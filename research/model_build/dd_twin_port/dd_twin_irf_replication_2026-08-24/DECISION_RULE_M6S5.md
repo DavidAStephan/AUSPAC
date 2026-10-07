@@ -9,7 +9,7 @@ edit**. Follows §1.-193 (`be22c2a9`). Production READ-ONLY. Gates **G1–G14 at
 
 ## §1 ⭑⭑⭑ WHY THIS STAGE, AND WHAT IT PAYS
 
-`dd_twin/aux/equivalence_ledger.txt:65` carries **`UP-financial-null | PORT | 123 legs`** with the
+`auspac/aux/equivalence_ledger.txt:65` carries **`UP-financial-null | PORT | 123 legs`** with the
 ground *"the whole shock is a NULL PORT until the UIP foreign leg ports (ex PD-8)"*. Row
 `UP-financial` (23 legs) names the remaining items individually, and **(c) is the foreign block**:
 `pibar_us`, `ibar_us`, `ustp_gap`, `pi_us`, `cp_gap`.

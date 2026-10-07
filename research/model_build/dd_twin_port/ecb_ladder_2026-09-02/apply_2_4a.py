@@ -6,7 +6,7 @@
 # term from apply_2_3a.py (the [IH] family); every anchor is asserted to occur exactly once (a
 # missing anchor aborts BEFORE any file is written).
 import io, os
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 def load(p): return io.open(p, encoding='utf-8').read()
 def save(p, s): io.open(p, 'w', encoding='utf-8').write(s)
 edits = {}
@@ -22,7 +22,7 @@ AU_P_C_L
 // ⭑⭑⭑ LADDER ROW 2.4a (2026-09-03, PREREG_2_4A_EXPORT_DEFLATOR_FAMILY.md): PHASE F, production's
 // EXPORT-DEFLATOR family, au_pac.mod :3075 (p_X_star_level), :3078 (p_X_level), :3081 (pi_x). See the
 // [X] block at the foot of the model. INERT BY DESIGN: production's only readers of p_X_level are the
-// nominal-overlay reporting identities share_x_nom (:2567) and ln_XN (:2910), neither of which the twin
+// nominal-overlay reporting identities share_x_nom (:2567) and ln_XN (:2910), neither of which the auspac
 // carries; nothing outside [X] reads any of the three.
 AU_PI_X
 AU_P_X_L
@@ -64,7 +64,7 @@ rep('blocks/prices.mod', """  [name='AU_P_C_L']
   // ⭑⭑⭑ [X] LADDER ROW 2.4a (2026-09-03) -- PHASE F: PRODUCTION'S EXPORT-DEFLATOR FAMILY.
   // "Two-step ECM onto commodity-in-AUD (AU is a price-taker)" -- au_pac.mod:3073. The same shape as
   // [IH]/[C] above: every term PERCENT, no bridge. ⛔ THE SUBSTITUTIONS, NAMED: (i) production's
-  // alpha_px*piQ reads WHOLE-ECONOMY VA inflation; the twin reads 100*diff(log(AU_PQ_NM)) (the PHASE C
+  // alpha_px*piQ reads WHOLE-ECONOMY VA inflation; the auspac reads 100*diff(log(AU_PQ_NM)) (the PHASE C
   // STEP 1 ruling, §1.-264(4), reused) -- so pi_x is PARTIAL; (ii) pQ_level_nm and pQ_level_nm_cyc are
   // the ruled-PERMANENT DFD-IPD substitutes AU_P_QNM_L / AU_PQ_NM_CYC (the food star's own shape,
   // prices.mod [E]/[F]) -- so p_X_star_level is SUBST. ⛔ INERT BY DESIGN: no equation outside [X]
@@ -131,7 +131,7 @@ assert(~isempty(i0x) && i0x >= i0n, 'prices ROW 2.4a: the pi_x launch (%d) prece
 wbar_x = 1 - port_px.au_rho_px - port_px.au_alpha_px;
 pix  = nan(size(Bq)); pix(1:i0x)  = Bq(i0x);          % a PERCENT rate with SS = pibar: seeds at AU_PIBAR
 pxl  = nan(size(Bq)); pxl(1:i0x)  = pxstar(i0x);      % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
-pix0 = pix;                                            % the no-ECM twin, for 2.4a-C4
+pix0 = pix;                                            % the no-ECM auspac, for 2.4a-C4
 necm_x = 0;
 for t = i0x+1:numel(Bq)
     if finx(t)
@@ -206,7 +206,7 @@ fprintf(fid, '  CONTROLS: C1 five coefficients to 1e-12 PASS; C2 three laws to 1
 fprintf(fid, '            C4 ECM bites (max |with - without| %.4e) PASS; C5 Check D sweep PASS; C6 RULE 15 PASS; C7 all three move PASS.\n', ecm_bite_x);
 fprintf(fid, '    std(AU_PI_X) = %.6e   range(AU_P_X_L) = %.6e\n', pix_std, pxl_rng);
 fprintf(fid, '  ⛔ INERT BY DESIGN: nothing outside [X] reads any of the three -- production''s readers of p_X_level are the\n');
-fprintf(fid, '     nominal-overlay reporting identities share_x_nom and ln_XN, which the twin does not carry. 0 of 145 legs\n');
+fprintf(fid, '     nominal-overlay reporting identities share_x_nom and ln_XN, which the auspac does not carry. 0 of 145 legs\n');
 fprintf(fid, '     moving is this stage''s PREDICTION, evidence only once the dimension triple and Check S say the three\n');
 fprintf(fid, '     equations are IN the joint model (§8.9).\n');
 fprintf(fid, '\n=== M6 STAGE 8 ITEM C: THE BUSINESS-INVESTMENT DEFLATOR PAIR ===\n');

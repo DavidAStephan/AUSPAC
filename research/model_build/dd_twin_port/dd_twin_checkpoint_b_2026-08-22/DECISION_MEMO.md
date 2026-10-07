@@ -8,7 +8,7 @@ its STOP line** — no belief-layer build, no model edit, no estimation; the roa
 3) forbids any build before the ratification. No MATLAB was run: every number below is
 cited to a report or research artefact already on file (`[stated]` unless marked), and the
 battery tokens were re-verified by READING the tracked reports at session start —
-`PF PHASE-2 PROBE: PASS` (`dd_twin/probes/pf_phase2_report.txt`), `PILOT GATE: ALL PASS`,
+`PF PHASE-2 PROBE: PASS` (`auspac/probes/pf_phase2_report.txt`), `PILOT GATE: ALL PASS`,
 `PARITY 2: ALL WALLS PASS`, `PARITY 3: WALLS PASS`, `CUTOVER PACKAGE: ALL WALLS PASS`,
 `PF PHASE-0: PASS`, `PF BLIP PROBE: MEASURED — M`, §6.2 `WALLS MISS — MEASURED,
 ATTRIBUTED`, §6.3 `ALL WALLS PASS`, §6.5 `WALLS MISS — MEASURED, ATTRIBUTED` — all as
@@ -18,7 +18,7 @@ EXISTENCE only, never parity or uniqueness.
 **Relation to the §1.-76 ratification (so this checkpoint is not double-counted).**
 Checkpoint 1 (§1.-76, principal-directed 2026-08-20) ratified Design II for the **mint
 machinery** — and step 5's own report bounds that ruling: *"Step 5 closes the DESIGN
-question, not the STATE question"* (`dd_twin/blocks/step5_belief_layer_report.txt`).
+question, not the STATE question"* (`auspac/blocks/step5_belief_layer_report.txt`).
 Checkpoint B is the second, stage-3 gate the scoping doc and roadmap require: ratify the
 design **as the carrier of the belief-layer STATE port** (§2 below — the actual build),
 now with stage 1's measured price on file, plus one NEW scope question stage 1 surfaced
@@ -28,7 +28,7 @@ now with stage 1's measured price on file, plus one NEW scope question stage 1 s
 **trend-OFF §1.-86 vintage** (frozen in `research/model_build/dd_twin_port/dd_twin_trend_flip_2026-08-22/before/`);
 the live trend-ON §1.-88 re-read moved every entry in the third decimal only (consumption
 −0.1970 → −0.1974%, fwd/bwd ratio 0.3744 → 0.3793, misses still 0.63–0.97;
-`dd_twin/parity/pf_monetary_irf_report.txt`). The step-5 evidence predates both baselines
+`auspac/parity/pf_monetary_irf_report.txt`). The step-5 evidence predates both baselines
 (run stamp 2026-08-20) and is baseline-independent: mint units are never simulated. Each
 number below says which vintage it is.
 
@@ -51,7 +51,7 @@ and multiplied monetary transmission ~8× when restored).
 **Evidence, all on file:**
 
 * **Bit-level reproduction of production's forward transmission on production's OWN
-  companions** (`dd_twin/blocks/step5_belief_layer_report.txt`, §1.-76): all six
+  companions** (`auspac/blocks/step5_belief_layer_report.txt`, §1.-76): all six
   production PAC blocks — five Design II composites + mining as the simple-target
   control — reproduce their frozen `h_pac_*` literals bijectively, worst |diff|
   4.163e-17…6.939e-17. Mining is what keeps the per-block precondition from being
@@ -74,7 +74,7 @@ and multiplied monetary transmission ~8× when restored).
 **Cost / residual risk**: the open items are exactly §2's state questions — the
 I(1)-state idiom in a `var_model` companion (the old R0 blow-up class) and the
 grown-companion estimation. Known preprocessor traps are documented with reproducers in
-`dd_twin/README.md` (the two-`diff(log())` abort, the `kind` declaration rules, the
+`auspac/README.md` (the two-`diff(log())` abort, the `kind` declaration rules, the
 `pac.print` crash). Post-cutover, Design II is what lets Tier-3 Leg A and the
 frozen-literal drift class RETIRE (scoping §6): `pac.update.expectation` runs at build
 time, so the splice Leg A guards stops existing.
@@ -155,7 +155,7 @@ lesson, and the Check-J failure mode of wiring channels at invented weights).
 
 ## §3 — NEW SCOPE QUESTION: do the NON-PAC expectation channels join the port?
 
-**Evidence (§1.-86, measured; `dd_twin/parity/pf_e2_e3_report.txt`):** under dated
+**Evidence (§1.-86, measured; `auspac/parity/pf_e2_e3_report.txt`):** under dated
 monetary shocks the twin-PF 10y and `s_gap` impact responses are **exactly 0 for every
 k > 1**, while production's R1 10y impact declines 0.2755 → 0.1478 with k. Cause by
 construction: `build_joint_mce` transforms the TEN PAC HOSTS only — the financial block's

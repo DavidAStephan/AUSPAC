@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 5 (ledger 5.6) — THE PF EXHIBIT GOES MULTI-SHOCK (probe-only; HY filed separately)
 Tag: L44P (PROBE-ONLY — no `.mod` change, no battery owed; the 4c-H1/L36P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/model/pf_exhibit_setup.m, dd_twin/probes/pf_class_shocks_probe.m, dd_twin/probes/pf_class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/model/pf_exhibit_setup.m, auspac/probes/pf_class_shocks_probe.m, auspac/probes/pf_class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6/
 
 ## Object
@@ -20,8 +20,8 @@ pin or ratchet — which is what §7.6(2) asks and R9-P (§1.-314) ruled. `pf_ex
 **RESULT, never a thing to fix** (clause 4). **HY NOT attempted** — filed as row **`5.6b`**.
 
 ## Edits
-1. `dd_twin/model/pf_exhibit_setup.m` — optional 3rd arg `shk`; the default reproduces today's exactly.
-2. `dd_twin/probes/pf_class_shocks_probe.m` (NEW) + report — per arm of `shock_defs('class')`: no-shock
+1. `auspac/model/pf_exhibit_setup.m` — optional 3rd arg `shk`; the default reproduces today's exactly.
+2. `auspac/probes/pf_class_shocks_probe.m` (NEW) + report — per arm of `shock_defs('class')`: no-shock
    and shocked PF solve, differenced, peak/Q1 for the D-table series; convergence per arm.
 
 ## Predictions
@@ -33,7 +33,7 @@ pin or ratchet — which is what §7.6(2) asks and R9-P (§1.-314) ruled. `pf_ex
 | P4 | ⭐ CONTROL: for `eps_i` the probe reproduces `pf_monetary_irf_report.txt`'s own numbers | different physics on the one shock that already has a walled exhibit ⇒ the generalisation is wrong |
 | P5+P6 | no wall/pin/ratchet (`fx_phase_pin`, `fx_q1_pos_pin` byte-identical); `mod_sha1` UNCHANGED `737d70bf9331`; `dynare/` clean; 0 of 145 legs move | this row must add no blocking surface, and it is probe-only |
 
-## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/pf_class_shocks_report.txt`)
+## VERDICT — 2026-09-07 (numbers from `auspac/probes/pf_class_shocks_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | **MET** | the no-3rd-arg branch is HEAD's **seven statements** verbatim, same position, same consumer `pf_map_twin(…, S.ishk, S.shock)`; runtime `S.ishk = 47`, `S.shock = 0.250000`; all **ten** callers pass 1–2 args and are untouched. ⚠ the `git diff` is the evidence, not the probe's 3-statement regex |

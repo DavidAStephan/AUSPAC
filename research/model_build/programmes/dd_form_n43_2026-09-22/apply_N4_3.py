@@ -12,7 +12,7 @@ def edit(rel, pairs):
     open(p, 'w', encoding='utf-8').write(s); print('edited', rel)
 
 # ---- 1. the MCE builder: the object, and the exogenous's name
-edit('dd_twin/model/build_joint_mce.m', [
+edit('auspac/model/build_joint_mce.m', [
  ("    % ROW N1.12: the BASE now carries production's DEMAND leg (apply_live_n_target 'demand'); the MCE form REPLACES it with the REFERENCED two-leg\n"
   "    % form, exactly as it replaced the proxy before. Either base anchor is accepted, so a base built before N1.12 still generates.\n",
   "    % ROW N1.12: the BASE now carries production's DEMAND leg (apply_live_n_target 'demand'); the MCE form REPLACES it with the REFERENCED two-leg\n"
@@ -33,7 +33,7 @@ edit('dd_twin/model/build_joint_mce.m', [
   "        txt2 = regexprep(txt2, '^varexo\\n', ['varexo' newline sprintf('\\tX_AU_YGAPREF\\n\\tX_AU_RWREF\\n')], 'once', 'lineanchors');   % ROW N4.3: was X_AU_DEMREF"),
 ])
 # ---- 2. the reference producer: column 2 is the output gap
-edit('dd_twin/model/pf_uref_twin.m', [
+edit('auspac/model/pf_uref_auspac.m', [
  ("% ROW 10.2m: three columns -- AU_U_GAP, AU_YHAT_NM_DEM and AU_RW_L on the drive-OFF path (both drives off).",
   "% ROW 10.2m: three columns -- AU_U_GAP, AU_Y_GAP and AU_RW_L on the drive-OFF path (both drives off).\n"
   "% ⭐ ROW N4.3 (2026-09-22, register 1.-519): column 2 is AU_Y_GAP. [superseded] AU_YHAT_NM_DEM -- the employment target's object moved to the\n"
@@ -42,14 +42,14 @@ edit('dd_twin/model/pf_uref_twin.m', [
   "% Columns 2-3 (the employment target's output-gap and real-wage references) are still read."),
  ("idm = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1); u = [u, ooR.endo_simul(idm, a.mlP + (1:N)).', ooR.endo_simul(irw, a.mlP + (1:N)).'];",
   "idm = find(strcmp(M_.endo_names, 'AU_Y_GAP'), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1);   % ROW N4.3: column 2 was AU_YHAT_NM_DEM\n"
-  "assert(~isempty(idm) && ~isempty(irw), 'pf_uref_twin ROW N4.3: AU_Y_GAP / AU_RW_L not in the compiled model');\n"
+  "assert(~isempty(idm) && ~isempty(irw), 'pf_uref_auspac ROW N4.3: AU_Y_GAP / AU_RW_L not in the compiled model');\n"
   "u = [u, ooR.endo_simul(idm, a.mlP + (1:N)).', ooR.endo_simul(irw, a.mlP + (1:N)).'];"),
- ("fprintf('pf_uref_twin: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f\\n', N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1));",
-  "fprintf('pf_uref_twin: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f; ROW N4.3 reference AU_Y_GAP Q1 %+.6f Q%d %+.6f (near zero on a rebased baseline, as intended)\\n', ...\n"
+ ("fprintf('pf_uref_auspac: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f\\n', N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1));",
+  "fprintf('pf_uref_auspac: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f; ROW N4.3 reference AU_Y_GAP Q1 %+.6f Q%d %+.6f (near zero on a rebased baseline, as intended)\\n', ...\n"
   "        N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1), u(1,2), N, u(N,2));"),
 ])
 # ---- 3. the forward solver: the exogenous's name and the endogenous it seeds the lag from
-edit('dd_twin/model/pf_solve_twin.m', [
+edit('auspac/model/pf_solve_auspac.m', [
  ("    idr = find(strcmp(M_.exo_names, 'X_AU_DEMREF'), 1);\n    if ~isempty(idr)\n"
   "        % X_AU_DEMREF is read CONTEMPORANEOUSLY against AU_YHAT_NM_DEM(-1): column t carries the reference at t-1 (t=1: the launch value).\n"
   "        idm0 = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1); d0 = oo.endo_simul(idm0, a.mlP);",

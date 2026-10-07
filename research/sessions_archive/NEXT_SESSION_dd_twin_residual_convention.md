@@ -8,10 +8,10 @@
 clean. If the principal delegates again ("implement your recommendations"), the recommended order
 is in §3 and every pass below is pre-scoped.
 
-**Read first, in order:** register **§1.-105**, §1.-104, §1.-103; `dd_twin/README.md` — the two
+**Read first, in order:** register **§1.-105**, §1.-104, §1.-103; `auspac/README.md` — the two
 newest trap-ledger entries are this chain's and they are the load-bearing ones;
 `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_E.md` (the memo) and `DECISION_RULE_{E,F,G,H,I}.md`
-(the pre-registrations); the five probe reports under `dd_twin/probes/`. Memory:
+(the pre-registrations); the five probe reports under `auspac/probes/`. Memory:
 `project_dd_twin_residual_convention_2026_08_22` and neighbours.
 
 ---

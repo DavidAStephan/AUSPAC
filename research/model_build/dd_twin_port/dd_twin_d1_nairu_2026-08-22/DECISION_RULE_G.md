@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-105. Successor to `DECISION_RULE_F.md`. Probe `dd_twin/probes/target_level_probe.m`.
+Register §1.-105. Successor to `DECISION_RULE_F.md`. Probe `auspac/probes/target_level_probe.m`.
 **Report-only.**
 
 ## Why this pass exists — rule F's clause 5 concluded more than rule F measured

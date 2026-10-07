@@ -27,7 +27,7 @@ assignments per block. This is the property apply_R49 broke, stated as a check r
 import re, sys, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-PAR  = os.path.join(ROOT, 'dd_twin', 'parity')
+PAR  = os.path.join(ROOT, 'auspac', 'parity')
 
 EDITS = [
     ('monetary_irf.m',

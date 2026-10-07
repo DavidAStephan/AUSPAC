@@ -1,11 +1,11 @@
 #!/bin/zsh
 # PROBE P56A rung runner. Usage: p56a_rung.sh N1|N2|N3|N4
-# Edits dd_twin/model/consumption_joint.mod (the ONLY source the equivalence battery reads),
+# Edits auspac/model/consumption_joint.mod (the ONLY source the equivalence battery reads),
 # runs run_equivalence_battery, copies the report to p56_killed/, restores the joint byte-for-byte.
 set -e
 R=$1
 REPO=/Users/davidstephan/Documents/AUSPAC
-J=$REPO/dd_twin/model/consumption_joint.mod
+J=$REPO/auspac/model/consumption_joint.mod
 K=$REPO/research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/p56_killed
 M=/Applications/MATLAB_R2026a.app/bin/matlab
 cd $REPO
@@ -27,9 +27,9 @@ if r=='N4':
     assert s==n0
 open(j,'w').write(s); print('rung',r,'edited; changed =',s!=n0)
 EOF
-$M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > dd_twin/p56a_$R.log 2>&1 || true
+$M -batch "run('auspac/parity/run_equivalence_battery.m')" > auspac/p56a_$R.log 2>&1 || true
 sleep 5
-cp dd_twin/parity/equivalence_report.txt $K/equivalence_$R.txt; cp dd_twin/parity/equivalence_legs.csv $K/equivalence_legs_$R.csv
+cp auspac/parity/equivalence_report.txt $K/equivalence_$R.txt; cp auspac/parity/equivalence_legs.csv $K/equivalence_legs_$R.csv
 cp $J.p56ref $J; rm $J.p56ref
 echo "RUNG $R DONE: $(tail -1 $K/equivalence_$R.txt)"
 echo "joint restored: $(git hash-object $J)"

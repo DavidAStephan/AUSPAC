@@ -7,7 +7,7 @@ Evidence here: `units.csv` / `units_log.txt` (the impact derivative of every res
 renamed). All runs were at the R0 record launch 2026Q2 with H = 40 and beliefs `partnered`.
 
 ## 1. The mechanism `[stated]`
-`dd_twin/scenario/condition_path.m` updates `X(q, j) += e`, where e is the variable's miss. That is a Gauss–Seidel step with slope 1, so
+`auspac/scenario/condition_path.m` updates `X(q, j) += e`, where e is the variable's miss. That is a Gauss–Seidel step with slope 1, so
 it converges only where d = ∂var(q)/∂res(q) satisfies |1 − d| < 1. The forward loop `condition_path_fwd.m` measures its Jacobian, so it
 is not affected.
 

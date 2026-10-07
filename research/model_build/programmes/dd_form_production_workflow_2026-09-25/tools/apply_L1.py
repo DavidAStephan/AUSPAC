@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """apply_L1.py -- ROW L1 (register 1.-588): R89 on the employment host. au_ecm_pac_n stays production's b0_n (native t 1.85, not
 significant); au_n_pac_L1 and au_n_dy are RE-ESTIMATED by a second pac.estimate.nls CONDITIONAL on that EC speed and each is adopted
-iff |t| >= 1.96 (else b1_n / 0). The unconstrained fit stays the comparator. Edits dd_twin/blocks/employment.m (+ a comment in .mod).
-Usage: python3 apply_L1.py --root <dd_twin dir>"""
+iff |t| >= 1.96 (else b1_n / 0). The unconstrained fit stays the comparator. Edits auspac/blocks/employment.m (+ a comment in .mod).
+Usage: python3 apply_L1.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW L1 (register 1.-588)'
 

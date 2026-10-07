@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Rule `DECISION_RULE_P15.md`, pre-registered and not edited. Probe `dd_twin/probes/pf_legb_probe.m`
+Rule `DECISION_RULE_P15.md`, pre-registered and not edited. Probe `auspac/probes/pf_legb_probe.m`
 — a seventh successor, and deliberately **not** `pf_legb_tol_probe.m`, whose §1.-107 verdict was
 recorded and not accepted because it omitted `termPE` from LEG B's real call. **No default moved;
 the 1e-10 wall untouched; nothing adopted.**

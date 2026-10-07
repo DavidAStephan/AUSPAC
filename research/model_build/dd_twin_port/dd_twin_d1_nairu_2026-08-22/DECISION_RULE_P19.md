@@ -3,8 +3,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (dirty — §1.-115, P18) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Register §1.-115 → the principal's *"keep working and implementing"* → course **(a)** of
-`NEXT_SESSION_dd_twin_stopping_rule.md` §4. Probe `dd_twin/probes/pf_pereq_probe.m` (an ELEVENTH
-successor) and a new solver wrapper `dd_twin/model/pf_solve_pereq.m`.
+`NEXT_SESSION_dd_twin_stopping_rule.md` §4. Probe `auspac/probes/pf_pereq_probe.m` (an ELEVENTH
+successor) and a new solver wrapper `auspac/model/pf_solve_pereq.m`.
 
 ⚠⚠ **PROTOTYPE ONLY — THIS PASS SHIPS NOTHING.** `pf_solve_twin.m`, `pf_solve_ramp.m` and every
 battery item are **UNTOUCHED**; `pf_solve_pereq.m` is a **new file nothing calls**. No default

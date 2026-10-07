@@ -1,5 +1,5 @@
 % bl1_host_residuals -- DIAGNOSIS ONLY. The model of record's HISTORY host residuals (the baseline's own calibrateresiduals inversion,
-% copied from twin_baseline.m:86-139) over the launch window: are the Q1 no-shock jumps the zeroed launch residuals?
+% copied from auspac_baseline.m:86-139) over the launch window: are the Q1 no-shock jumps the zeroed launch residuals?
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')));
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>

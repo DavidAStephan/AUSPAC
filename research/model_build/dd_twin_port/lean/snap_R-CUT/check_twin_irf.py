@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""check_twin_irf.py -- CHECK U: the twin's exhibit NUMBERS and DECLARED DEFAULTS, against
+"""check_auspac_irf.py -- CHECK U: the auspac's exhibit NUMBERS and DECLARED DEFAULTS, against
 the artefacts that produce them.
 
 WHY THIS EXISTS (register 1.-119; driver research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md 3(1))
 
 Production carries Check P (dynare/aux/check_paper_irf.py) because RDP 11.1's whole regime
 table was found a vintage behind -- output-gap troughs -0.535/-0.489/-0.527 against a live
--0.336/-0.325/-0.342 -- under a note claiming every row was read from the pin file. The twin
-had no analogue, and 1.-118's convention flip re-pinned the 6.2 exhibit (twin-PF business
+-0.336/-0.325/-0.342 -- under a note claiming every row was read from the pin file. The auspac
+had no analogue, and 1.-118's convention flip re-pinned the 6.2 exhibit (auspac-PF business
 investment -0.0703 @Q11 -> -0.0783 @Q12, GDP -0.1554 @Q20 -> -0.1590 @Q19, parity-1 business
 investment 6.45 -> 7.41 % of certified). Nothing mechanical could see a doc left quoting the
 old peaks.
 
-The twin's ten existing guards read report NUMBERS; Check T reads report PROSE, but only
+The auspac's ten existing guards read report NUMBERS; Check T reads report PROSE, but only
 ABSENCE claims ("X has no driver") and a fixed table of CAPABILITY phrases. Neither can see
 a quoted IRF value, and neither can see a stated DEFAULT.
 
 WHAT THE FIRST RUN FOUND, which is why section 2 exists at all. The sweep behind this guard
-found the dominant live-staleness class in the twin was not IRF numbers but DECLARED DEFAULTS
+found the dominant live-staleness class in the auspac was not IRF numbers but DECLARED DEFAULTS
 and STATUS claims, all left behind by two ruled flips:
-  * twin_baseline.m said "DEFAULT 'none'" and "res_window (default 1)" -- eighty lines above
+  * auspac_baseline.m said "DEFAULT 'none'" and "res_window (default 1)" -- eighty lines above
     res_carry = 'hosts' and res_window = 12, which 1.-118 had made the defaults;
   * monetary_irf.m and cutover_package.m both printed "all residuals zero except the shock",
     which the same flip had made false, into the reports parity is read from -- and nothing
@@ -30,9 +30,9 @@ and STATUS claims, all left behind by two ruled flips:
     live pair on its own line 50 gives 42.3 % -- a hardcoded baseline decoupled by ~12x;
   * monetary_irf.m's summary said "prices miss sign" three lines above its own "SIGN passes on
     ALL EIGHT legs", and directly under WALL P8 reading ": true";
-  * cutover_package.m listed 6.2, 6.3 and 6.5 as OWED, on the ground that "the twin is
+  * cutover_package.m listed 6.2, 6.3 and 6.5 as OWED, on the ground that "the auspac is
     BACKWARD only ... the single largest remaining piece of the cutover package" -- false since
-    1.-80 built the PF twin, and all three DELIVERED at 1.-86.
+    1.-80 built the PF auspac, and all three DELIVERED at 1.-86.
 
 WHAT IT CHECKS
 
@@ -46,8 +46,8 @@ Section 3 -- INTRA-REPORT CONSISTENCY (added 1.-120). A report's PROSE against t
   report's OWN wall verdicts. This class has now bitten THREE TIMES and no guard could see any
   of them, because every one of them is internally sourced -- the number is live, the wall is
   green, and the sentence describing them is wrong:
-    * 1.-97   monetary_irf said "THERE IS STILL NO TERM STRUCTURE IN THE TWIN" three screens
-              below its own WALL P13/P14, which were reading the twin's 10y response.
+    * 1.-97   monetary_irf said "THERE IS STILL NO TERM STRUCTURE IN THE AUSPAC" three screens
+              below its own WALL P13/P14, which were reading the auspac's 10y response.
     * 1.-119  the same report's summary said "prices miss sign" three lines above its own
               "SIGN passes on ALL EIGHT legs" and directly under WALL P8 reading ": true".
     * 1.-120  the same report's summary said "PHASE exactly on both investment legs" while
@@ -58,7 +58,7 @@ Section 3 -- INTRA-REPORT CONSISTENCY (added 1.-120). A report's PROSE against t
   and the two must agree. Registry-based like section 1, for the same reason -- an unguarded
   claim is a visible gap, a heuristic over English is a stream of false positives.
 
-Section 4 -- CONVENTION PINNING (added 1.-121). A `twin_baseline` config LABELLED with a
+Section 4 -- CONVENTION PINNING (added 1.-121). A `auspac_baseline` config LABELLED with a
   convention name must PIN that convention, never inherit it from the default.
   WHY: 1.-118 made res_carry='hosts' the default, and THIRTEEN probe configurations written as
   `NONE = struct('trend', true)` -- control arms whose entire purpose is to be the UN-CARRIED
@@ -74,11 +74,11 @@ Section 4 -- CONVENTION PINNING (added 1.-121). A `twin_baseline` config LABELLE
   CLAUDE.md names -- "a superseded tool that still runs is a hazard; one that checks itself
   against the authoritative artefact is not".
 
-Section 2 -- DECLARED DEFAULTS. Every prose claim of the form "default X" about a twin option,
+Section 2 -- DECLARED DEFAULTS. Every prose claim of the form "default X" about a auspac option,
   resolved against the LIVE assignment parsed from the source. This is mechanical, not
   linguistic: the option's default is read from its own `name = value;` line in the file that
   owns it, and the prose must agree. Over-inclusive by the Check M / Check J doctrine, with a
-  hand-adjudicated verdict per candidate in twin_irf_pin.txt, so the guard fires on the NEXT
+  hand-adjudicated verdict per candidate in auspac_irf_pin.txt, so the guard fires on the NEXT
   case rather than restating the known ones.
 
 STATED LIMITS, because a guard that oversells itself is worse than none:
@@ -89,35 +89,35 @@ STATED LIMITS, because a guard that oversells itself is worse than none:
     that is correct but wrong for the model, and it cannot see a claim about behaviour ("the
     option is bit-identical when unused") that was true only under the old default. Those need
     a reader.
-  * Neither section reads the model. A number can be internally consistent across every twin
+  * Neither section reads the model. A number can be internally consistent across every auspac
     artefact and still be wrong; that is what the battery walls are for.
   * It reads GENERATED reports, so it is only as current as the last battery run. A report
     older than its generator is the one thing this cannot detect -- run the battery first.
 
 Exit 0 = PASS. Exit 1 = a stale claim, an unadjudicated default candidate, or a missing artefact.
-Usage: python3 dd_twin/aux/check_twin_irf.py [--verbose]
+Usage: python3 auspac/aux/check_auspac_irf.py [--verbose]
 """
 import os
 import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TWIN = os.path.join(REPO, 'dd_twin')
-PIN = os.path.join(TWIN, 'aux', 'twin_irf_pin.txt')
+AUSPAC = os.path.join(REPO, 'auspac')
+PIN = os.path.join(AUSPAC, 'aux', 'auspac_irf_pin.txt')
 
 NUM = r'[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?'
 VERBOSE = '--verbose' in sys.argv
 
 
 def rd(rel):
-    p = os.path.join(TWIN, rel)
+    p = os.path.join(AUSPAC, rel)
     return open(p).read() if os.path.exists(p) else None
 
 
 def norm(t):
     """Normalise a doc for claim matching.
 
-    ⚠ THE UNICODE MINUS IS NOT COSMETIC. Every twin doc writes negative peaks with U+2212
+    ⚠ THE UNICODE MINUS IS NOT COSMETIC. Every auspac doc writes negative peaks with U+2212
     (−), not ASCII hyphen, because they are prose. A registry written with `-` matched NOTHING
     and reported five 'claim not found' gaps that looked like registry drift -- a guard that
     silently checks nothing is the failure mode this file exists to prevent, so the gaps are
@@ -132,14 +132,14 @@ def norm(t):
 
 # =============================================================== the authoritative side
 def authority():
-    """Quantities READ from the twin's own generated exhibit reports.
+    """Quantities READ from the auspac's own generated exhibit reports.
 
-    These reports are the twin's CURRENT_IRF_PINS.txt: each is written end to end by its
+    These reports are the auspac's CURRENT_IRF_PINS.txt: each is written end to end by its
     generator on every battery run, from objects the generator computes. Nothing here is typed.
     """
     A, missing = {}, []
 
-    # ---- 6.2, twin-PF vs certified ll-R1 (pf_monetary_irf_report.txt) ----------------
+    # ---- 6.2, auspac-PF vs certified ll-R1 (pf_monetary_irf_report.txt) ----------------
     t = rd('parity/pf_monetary_irf_report.txt')
     if t is None:
         missing.append('parity/pf_monetary_irf_report.txt')
@@ -155,7 +155,7 @@ def authority():
         if m:
             A[('pf62', 'fb ratio')] = (float(m.group(1)), None)
 
-    # ---- parity 1, twin-R0 as % of certified (monetary_irf_report.txt) ---------------
+    # ---- parity 1, auspac-R0 as % of certified (monetary_irf_report.txt) ---------------
     t = rd('parity/monetary_irf_report.txt')
     if t is None:
         missing.append('parity/monetary_irf_report.txt')
@@ -193,19 +193,19 @@ def authority():
         if m:
             A[('pf', 'legc')] = (float(m.group(1)), None)
 
-    # ---- the TWIN's compiled dimensions (aux/twin_model_object.json) ------------------
-    # ⭑ The twin analogue of production's Check I, added at §1.-133 with the RDP's new
-    # §2 "Two Model Forms" subsection: the paper now STATES the twin's dimensions, and before
+    # ---- the AUSPAC's compiled dimensions (aux/auspac_model_object.json) ------------------
+    # ⭑ The auspac analogue of production's Check I, added at §1.-133 with the RDP's new
+    # §2 "Two Model Forms" subsection: the paper now STATES the auspac's dimensions, and before
     # this nothing mechanical could see them go stale. Read from the exported model object,
     # never from the .mod and never typed.
     import json as _json
-    _tmo = os.path.join(TWIN, 'aux', 'twin_model_object.json')
+    _tmo = os.path.join(AUSPAC, 'aux', 'auspac_model_object.json')
     if not os.path.exists(_tmo):
-        missing.append('aux/twin_model_object.json')
+        missing.append('aux/auspac_model_object.json')
     else:
         _c = _json.load(open(_tmo))['counts']
         for _k in ('endo', 'orig_endo', 'aux', 'exo', 'param'):
-            A[('twindim', _k)] = (float(_c[_k]), None)
+            A[('auspacdim', _k)] = (float(_c[_k]), None)
 
     # ---- STAGE 1: the six-shock battery (shock_battery_report.txt) -------------------
     # ⭑ ADDED AT §1.-133, driver NEXT_SESSION_dd_twin_RDP.md STAGE 2: "Build the guard BEFORE
@@ -268,19 +268,19 @@ def authority():
             A[('pa', 'p43a resid')] = (float(m.group(1)), None)
 
     # ---- ladder row 0.2/0.6 (2026-09-02): the CLASS BANDS block (equivalence_report.txt) ----
-    # Comparator numbers quoted in the RDP's twin class note are READ from the block the battery
+    # Comparator numbers quoted in the RDP's auspac class note are READ from the block the battery
     # prints; the block computes no flag, and neither does this -- it only keeps the prose honest.
     t = rd('parity/equivalence_report.txt')
     if t is None:
         missing.append('parity/equivalence_report.txt')
     else:
-        m = re.search(r'(\d+) leg-bands read; TWIN outside (\d+), PRODUCTION outside (\d+)\.', t)
+        m = re.search(r'(\d+) leg-bands read; AUSPAC outside (\d+), PRODUCTION outside (\d+)\.', t)
         if m:
-            A[('cb', 'n')] = (float(m.group(1)), None); A[('cb', 'twin out')] = (float(m.group(2)), None)
+            A[('cb', 'n')] = (float(m.group(1)), None); A[('cb', 'auspac out')] = (float(m.group(2)), None)
             A[('cb', 'prod out')] = (float(m.group(3)), None)
         m = re.search(r'^  eps_i\s+cpi_inflation_yy_pp@RBA\s+\S+\s+(%s) @Q(\d+)\s+(\w+)\s+(%s) @Q(\d+)\s+(\w+)' % (NUM, NUM), t, re.M)
         if m:
-            A[('cb', 'rba twin')] = (float(m.group(1)), int(m.group(2))); A[('cb', 'rba cert')] = (float(m.group(4)), int(m.group(5)))
+            A[('cb', 'rba auspac')] = (float(m.group(1)), int(m.group(2))); A[('cb', 'rba cert')] = (float(m.group(4)), int(m.group(5)))
 
     # ---- WALL T7, the projection output-gap level (tot_parking_report.txt) -----------
     t = rd('parity/tot_parking_report.txt')
@@ -294,11 +294,11 @@ def authority():
 
 
 # ============================================================ SECTION 1: the registry
-# (label, file under dd_twin/ or REPO, regex with ONE capturing group, authority key)
+# (label, file under auspac/ or REPO, regex with ONE capturing group, authority key)
 # A claim site is listed here EXPLICITLY. Adding a claim to a doc without adding it here is
 # invisible to this guard -- that is Check P's trade, made knowingly.
 REGISTRY = [
-    # -- dd_twin/README.md, the trap ledger's live 1.-118 entry
+    # -- auspac/README.md, the trap ledger's live 1.-118 entry
     # P49 (§1.-137): the §1.-118 re-pin sentence is [superseded] in the README; these three
     # rows now guard the P49 re-pin sentence that replaced it as the live claim.
     # ⭐⭐ REPAIRED 2026-09-01 (§1.-249). THE `business inv` ROW'S REGEX MATCHED NOTHING and had
@@ -312,11 +312,11 @@ REGISTRY = [
     # anchor on it, so the next re-pin cannot silently orphan one of them. NON-GREEDY on
     # purpose: the normaliser collapses whitespace, so a greedy [^\n]* would run past this
     # sentence to the last matching pair anywhere later in the file.
-    ('README 6.2 business inv peak', 'dd_twin/README.md',
+    ('README 6.2 business inv peak', 'auspac/README.md',
      r'LIVE §6\.2 PIN[^\n]*?business inv \*\*(-[\d.]+)\*\*', ('pf62', 'business inv')),
-    ('README 6.2 GDP peak', 'dd_twin/README.md',
+    ('README 6.2 GDP peak', 'auspac/README.md',
      r'LIVE §6\.2 PIN[^\n]*?GDP \*\*(-[\d.]+)\*\*', ('pf62', 'GDP')),
-    ('README parity-1 business inv %', 'dd_twin/README.md',
+    ('README parity-1 business inv %', 'auspac/README.md',
      r'parity-1\s+business inv \*\*([\d.]+) %\*\*', ('p1pct', 'business inv')),
     # -- the standing roadmap ledger (stage-6 row)
     ('roadmap LEG C after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md',
@@ -338,7 +338,7 @@ REGISTRY = [
     ('findings pop-B GDP long run', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'gives long-run GDP \*\*\+([\d.]+) %\*\*', ('sb', 'pop gdp lr')),
     ('findings ustar GDP', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
-     r'Twin `\+([\d.]+) % @Q71`', ('sb', 'ustar gdp')),
+     r'Auspac `\+([\d.]+) % @Q71`', ('sb', 'ustar gdp')),
     ('findings null-port control', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r"over \*\*production's own `au_pac\.mod`\*\* returns \*\*(\d+) matches\*\*",
      ('sb', 'nullport ctrl')),
@@ -354,28 +354,28 @@ REGISTRY = [
     ('findings P43-A residual', 'research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md',
      r'measured with no differencing, is \*\*([\d.]+e-\d+)\*\*', ('pa', 'p43a resid')),
     # -- ⭑ THE RDP's NEW §2 SUBSECTION (§1.-133). Driver criterion 5: "every IRF number in the
-    #    rewritten paper is covered by a Check P analogue reading the twin's own pin file, with an
+    #    rewritten paper is covered by a Check P analogue reading the auspac's own pin file, with an
     #    explicit claim registry so an unguarded claim shows up as a VISIBLE REGISTRY GAP rather
-    #    than silence." Extended here to the twin's DIMENSIONS for the same reason.
-    ('RDP twin endo count', 'documentation/rdp/sections/S02_overview.tex',
-     r'twin compiles to \\textbf\{(\d+) endogenous variables\}', ('twindim', 'endo')),
-    ('RDP twin declared count', 'documentation/rdp/sections/S02_overview.tex',
-     r'endogenous variables\} \((\d+) declared', ('twindim', 'orig_endo')),
-    ('RDP twin aux count', 'documentation/rdp/sections/S02_overview.tex',
-     r'declared, (\d+) preprocessor', ('twindim', 'aux')),
-    # ⚠⚠ ANCHORED ON THE TWIN'S OWN SENTENCE, AND THAT IS NOT FUSSiness. The first draft of
+    #    than silence." Extended here to the auspac's DIMENSIONS for the same reason.
+    ('RDP auspac endo count', 'documentation/rdp/sections/S02_overview.tex',
+     r'auspac compiles to \\textbf\{(\d+) endogenous variables\}', ('auspacdim', 'endo')),
+    ('RDP auspac declared count', 'documentation/rdp/sections/S02_overview.tex',
+     r'endogenous variables\} \((\d+) declared', ('auspacdim', 'orig_endo')),
+    ('RDP auspac aux count', 'documentation/rdp/sections/S02_overview.tex',
+     r'declared, (\d+) preprocessor', ('auspacdim', 'aux')),
+    # ⚠⚠ ANCHORED ON THE AUSPAC'S OWN SENTENCE, AND THAT IS NOT FUSSiness. The first draft of
     # this entry read r'\\textbf\{(\d+) exogenous shocks\}' and matched PRODUCTION's "92
-    # exogenous shocks" three paragraphs earlier IN THE SAME FILE -- so it reported the twin's
+    # exogenous shocks" three paragraphs earlier IN THE SAME FILE -- so it reported the auspac's
     # exogenous count as 92 against a live 47 and Check U went FAIL on its first run. The
     # guard caught it, which is the point; but an UNANCHORED claim regex in a file that
     # describes TWO models is the §1.-111 class ("a device meant to remove a wall's influence
-    # re-creating it elsewhere") in registry form -- it would have "guarded" a twin number
+    # re-creating it elsewhere") in registry form -- it would have "guarded" a auspac number
     # against a production one and printed PASS for as long as the two happened to agree.
-    ('RDP twin exo count', 'documentation/rdp/sections/S02_overview.tex',
-     r'twin compiles to \\textbf\{\d+ endogenous variables\} \(\d+ declared, \d+ preprocessor '
-     r'auxiliaries\), \\textbf\{(\d+) exogenous shocks\}', ('twindim', 'exo')),
-    ('RDP twin param count', 'documentation/rdp/sections/S02_overview.tex',
-     r'\\textbf\{(\d+) parameters\}, across thirteen blocks', ('twindim', 'param')),
+    ('RDP auspac exo count', 'documentation/rdp/sections/S02_overview.tex',
+     r'auspac compiles to \\textbf\{\d+ endogenous variables\} \(\d+ declared, \d+ preprocessor '
+     r'auxiliaries\), \\textbf\{(\d+) exogenous shocks\}', ('auspacdim', 'exo')),
+    ('RDP auspac param count', 'documentation/rdp/sections/S02_overview.tex',
+     r'\\textbf\{(\d+) parameters\}, across thirteen blocks', ('auspacdim', 'param')),
     ('RDP parity T1 pass', 'documentation/rdp/sections/S02_overview.tex',
      r'agrees on \\textbf\{(\d+)\} of \d+ decidable legs', ('sb', 't1pass')),
     ('RDP parity T1 n', 'documentation/rdp/sections/S02_overview.tex',
@@ -390,7 +390,7 @@ REGISTRY = [
      r'of \d+\s*and misses on \\textbf\{(\d+)\}', ('sb', 't2miss')),
     ('RDP parity T3 outside', 'documentation/rdp/sections/S02_overview.tex',
      r'and \\textbf\{(\d+)\} of \d+ relative-magnitude', ('sb', 't3out')),
-    ('RDP twin pop multiplier', 'documentation/rdp/sections/S02_overview.tex',
+    ('RDP auspac pop multiplier', 'documentation/rdp/sections/S02_overview.tex',
      r'long-run output multiplier is \\textbf\{\$\+([\d.]+)\$ per cent\}', ('sb', 'pop gdp lr')),
     # -- ⭑ T10 (2026-08-31): §2's de-drift paragraph quotes the BALANCED-GROWTH COHERENCE
     #    TRIPLE. Registered in the same edit as the prose (K3). Each regex is anchored on its
@@ -405,7 +405,7 @@ REGISTRY = [
     ('RDP coherence transition', 'documentation/rdp/sections/S02_overview.tex',
      r'sector value-added and sector potential is \\textbf\{([\d.]+)\} against 0\.020',
      ('bgp', 'trans')),
-    # -- S11's PROVENANCE paragraph repeats the three parity tallies. K3: a twin number in a
+    # -- S11's PROVENANCE paragraph repeats the three parity tallies. K3: a auspac number in a
     #    .tex is registered IN THE SAME EDIT, or it is an unguarded claim that LOOKS guarded.
     ('RDP S11 T1 pass', 'documentation/rdp/sections/S11_properties.tex',
      r'agrees on the \\emph\{sign\} of (\d+) of \d+ decidable', ('sb', 't1pass')),
@@ -415,15 +415,15 @@ REGISTRY = [
      r'on the \\emph\{peak quarter\} of (\d+) of \d+', ('sb', 't2pass')),
     ('RDP S11 T3 outside', 'documentation/rdp/sections/S11_properties.tex',
      r'one-per-cent relative band on (\d+) of \d+ magnitude', ('sb', 't3out')),
-    # -- ladder row 0.6 (2026-09-02): the RDP's twin CLASS note, read from the CLASS BANDS block
-    ('RDP twin class bands n', 'documentation/rdp/sections/S02_overview.tex',
+    # -- ladder row 0.6 (2026-09-02): the RDP's auspac CLASS note, read from the CLASS BANDS block
+    ('RDP auspac class bands n', 'documentation/rdp/sections/S02_overview.tex',
      r'across \\textbf\{(\d+)\} leg-band comparisons', ('cb', 'n')),
-    ('RDP twin class outside', 'documentation/rdp/sections/S02_overview.tex',
-     r'the twin sits outside its band on \\textbf\{(\d+)\}', ('cb', 'twin out')),
+    ('RDP auspac class outside', 'documentation/rdp/sections/S02_overview.tex',
+     r'the auspac sits outside its band on \\textbf\{(\d+)\}', ('cb', 'auspac out')),
     ('RDP prod class outside', 'documentation/rdp/sections/S02_overview.tex',
      r'the \\emph\{ll\} form on \\textbf\{(\d+)\}', ('cb', 'prod out')),
-    ('RDP twin RBA yy', 'documentation/rdp/sections/S02_overview.tex',
-     r'the twin\'s year-ended CPI trough of \$(-[\d.]+)\$', ('cb', 'rba twin')),
+    ('RDP auspac RBA yy', 'documentation/rdp/sections/S02_overview.tex',
+     r'the auspac\'s year-ended CPI trough of \$(-[\d.]+)\$', ('cb', 'rba auspac')),
     ('RDP prod RBA yy', 'documentation/rdp/sections/S02_overview.tex',
      r'the certified \$(-[\d.]+)\$ sits just outside', ('cb', 'rba cert')),
     # -- the live cutover driver
@@ -432,7 +432,7 @@ REGISTRY = [
     ('driver WALL T7 after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'WALL T7 \+0\.06330 -> (-[\d.]+) : true', ('t7', 'ygap')),
     ('driver 6.2 business inv peak', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
-     r'twin-PF business inv \*\*-0\.0703 @Q11 -> (-[\d.]+) @Q12\*\*', ('pf62', 'business inv')),
+     r'auspac-PF business inv \*\*-0\.0703 @Q11 -> (-[\d.]+) @Q12\*\*', ('pf62', 'business inv')),
     ('driver 6.2 GDP peak', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
      r'GDP \*\*-0\.1554 @Q20 -> (-[\d.]+) @Q19\*\*', ('pf62', 'GDP')),
     ('driver parity-1 business inv %', 'research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md',
@@ -479,7 +479,7 @@ def section1(A, pin):
         # ⚠ Sections 2 and 3 get away with the same heuristic only because their candidates are
         # DECLARATIONS and REPORT TOKENS, which do not attract correction notes.
         # ⇒ Retiring a section-1 claim needs an EXPLICIT PER-CLAIM VERDICT (Check T's
-        # twin_claims_pin.txt is the pattern in this repo), not a proximity test.
+        # auspac_claims_pin.txt is the pattern in this repo), not a proximity test.
         # ⭑ IMPLEMENTED 2026-08-31 per that note (the design the STAGE 8d deferral named): the
         # pin key is  S1|<label>|<quoted-text>  -- the QUOTED VALUE IS PART OF THE KEY, so a pin
         # retires exactly ONE vintage of one claim and self-expires the moment the document's
@@ -507,34 +507,34 @@ def section1(A, pin):
 DEFAULTS = [
     # ⚠ EVERY PROSE PATTERN IS ANCHORED ON ITS OWN OPTION NAME. An unanchored
     # r"DEFAULT '([a-z_]+)'" matched the FIRST such string in the file, which -- after this
-    # guard's own motivating note was written into twin_baseline.m's header -- was the note
+    # guard's own motivating note was written into auspac_baseline.m's header -- was the note
     # QUOTING the bug ("a comment still reading `DEFAULT 'none'`"). A guard that reads its own
     # explanation as a declaration is the §1.-111 class in a new place: the read looks right.
-    ('res_carry', 'parity/twin_baseline.m',
+    ('res_carry', 'parity/auspac_baseline.m',
      r"^res_carry = '([a-z_]+)';", r"`opts\.res_carry`[^\n]*DEFAULT '([a-z_]+)'"),
-    ('res_window', 'parity/twin_baseline.m',
+    ('res_window', 'parity/auspac_baseline.m',
      r'^res_window = (\d+);', r'`opts\.res_window`[^\n]*DEFAULT (\d+)'),
-    ('res_decay', 'parity/twin_baseline.m',
+    ('res_decay', 'parity/auspac_baseline.m',
      r'^res_decay = ([0-9.]+);', r'`opts\.res_decay`[^\n]*DEFAULT ([0-9.]+)'),
-    ('trend', 'parity/twin_baseline.m',
+    ('trend', 'parity/auspac_baseline.m',
      r"if ~isfield\(opts, 'trend'\), opts\.trend = (\w+);", r'`opts\.trend` \(DEFAULT (\w+) since'),
-    ('eff_regime', 'parity/twin_baseline.m',
+    ('eff_regime', 'parity/auspac_baseline.m',
      r"^\s{4}effreg = '(\w+)';", r"`opts\.eff_regime`[^\n]*DEFAULT '(\w+)'"),
-    ('nsup_mode', 'parity/twin_baseline.m',
+    ('nsup_mode', 'parity/auspac_baseline.m',
      r"^\s{4}nsupmode = '(\w+)';", r"`opts\.nsup_mode`[^\n]*DEFAULT '(\w+)'"),
-    ('qm_trend_mode', 'parity/twin_baseline.m',
+    ('qm_trend_mode', 'parity/auspac_baseline.m',
      r"^\s{4}qmmode = '(\w+)';", r"`opts\.qm_trend_mode`[^\n]*DEFAULT '(\w+)'"),
-    ('wdr_dedrift_mode', 'parity/twin_baseline.m',
+    ('wdr_dedrift_mode', 'parity/auspac_baseline.m',
      r"^\s{4}wdrded = '(\w+)';", r"`opts\.wdr_dedrift_mode`[^\n]*DEFAULT '(\w+)'"),
-    ('iad_dedrift_mode', 'parity/twin_baseline.m',
+    ('iad_dedrift_mode', 'parity/auspac_baseline.m',
      r"^\s{4}iadded = '(\w+)';", r"`opts\.iad_dedrift_mode`[^\n]*DEFAULT '(\w+)'"),
-    ('qnm_dedrift_mode', 'parity/twin_baseline.m',
+    ('qnm_dedrift_mode', 'parity/auspac_baseline.m',
      r"^\s{4}qnmded = '(\w+)';", r"`opts\.qnm_dedrift_mode`[^\n]*DEFAULT '(\w+)'"),
-    ('rest_growth', 'parity/twin_baseline.m',
+    ('rest_growth', 'parity/auspac_baseline.m',
      r"^\s{4}restg = '(\w+)';", r"DEFAULT '(\w+)': flipped with wdr_window"),
 ]
 
-# Prose ANYWHERE under dd_twin/ that states a default for one of the options above is a
+# Prose ANYWHERE under auspac/ that states a default for one of the options above is a
 # CANDIDATE. Deliberately over-inclusive: a [superseded] marker is what retires one, and that
 # is adjudicated in the pin, not guessed here.
 CANDIDATE = re.compile(
@@ -592,10 +592,10 @@ def section2(live):
         if decl != act:
             fails.append('  %-12s declared %-10s vs live %-10s  [%s]' % (opt, decl, act, rel))
 
-    # -- 2b. the RATCHET over every other default claim under dd_twin/
+    # -- 2b. the RATCHET over every other default claim under auspac/
     pin = load_pin()
     unadjudicated = []
-    for dirpath, _, names in os.walk(TWIN):
+    for dirpath, _, names in os.walk(AUSPAC):
         for n in sorted(names):
             if not (n.endswith('.m') or n.endswith('.mod') or n.endswith('.md')):
                 continue
@@ -653,7 +653,7 @@ CONSISTENCY = [
      r'(?i)PHASE exact(?:ly)? on (both investment legs)', r'WALL P7q[^\n]*: (true|false)', 'true',
      'the same claim, for dwelling; WALL P7q decides it'),
     ('parity-1 term-structure absence', 'parity/monetary_irf_report.txt',
-     r'(THERE IS STILL NO TERM STRUCTURE IN THE TWIN)',
+     r'(THERE IS STILL NO TERM STRUCTURE IN THE AUSPAC)',
      r'WALL P13[^\n]*: (true|false)', 'false',
      'the §1.-97 fossil; WALL P13 reads whether the long rate responds at all'),
 ]
@@ -701,19 +701,19 @@ CONVENTIONS = ['none', 'targets', 'hosts_real', 'hosts', 'all']
 
 
 def section4():
-    """A config LABELLED with a convention must PIN it. Ratcheted in twin_irf_pin.txt."""
+    """A config LABELLED with a convention must PIN it. Ratcheted in auspac_irf_pin.txt."""
     pin = load_pin()
     fails, checked, cands = [], 0, []
-    for dirpath, _, names in os.walk(TWIN):
+    for dirpath, _, names in os.walk(AUSPAC):
         for n in sorted(names):
             if not n.endswith('.m'):
                 continue
             path = os.path.join(dirpath, n)
             rel = os.path.relpath(path, REPO)
-            if rel.endswith('twin_baseline.m'):
+            if rel.endswith('auspac_baseline.m'):
                 continue
             txt = open(path, errors='replace').read()
-            if 'twin_baseline(' not in txt:
+            if 'auspac_baseline(' not in txt:
                 continue
             # (a) NAMED configs:  NONE = struct(...)   /  HOSTS = struct(...)
             # (b) LABELLED cells: 'none', struct(...)
@@ -728,7 +728,7 @@ def section4():
                              or label == c.replace('_', '')), None)
                 if conv is None:
                     continue
-                if not re.search(r'twin_baseline\(', txt):
+                if not re.search(r'auspac_baseline\(', txt):
                     continue
                 checked += 1      # count EVERY labelled config, so the run reports COVERAGE
                 if "res_carry" in body:
@@ -744,14 +744,14 @@ def section4():
 
 
 def main():
-    print('[twin-irf] Check U -- the twin exhibit numbers and declared defaults\n')
+    print('[auspac-irf] Check U -- the auspac exhibit numbers and declared defaults\n')
     A, amiss = authority()
     if amiss:
         print('  FATAL: authoritative report(s) absent -- run the battery first:')
         for m in amiss:
             print('    - %s' % m)
         return 1
-    print('  authority: %d quantities read from the twin\'s own generated reports' % len(A))
+    print('  authority: %d quantities read from the auspac\'s own generated reports' % len(A))
 
     f1, c1, gaps, retired = section1(A, load_pin())
     print('\n  S1 EXHIBIT NUMBERS: %d registry claim(s) checked' % c1)
@@ -781,7 +781,7 @@ def main():
         print('\n'.join(f2))
     if unadj:
         print('\n  S2 UNADJUDICATED DEFAULT CLAIM(S) -- mark [superseded] at the site, correct it,')
-        print('  or add a verdict to dd_twin/aux/twin_irf_pin.txt:')
+        print('  or add a verdict to auspac/aux/auspac_irf_pin.txt:')
         print('\n'.join(unadj))
 
     f4, c4, cands4 = section4()
@@ -804,12 +804,12 @@ def main():
         print('\n'.join(f3))
 
     if f1 or f2 or unadj or f3 or f4:
-        print('\n[twin-irf] Check U FAIL.')
-        print('  The generated reports are authoritative. Re-run the twin battery, then correct')
+        print('\n[auspac-irf] Check U FAIL.')
+        print('  The generated reports are authoritative. Re-run the auspac battery, then correct')
         print('  the claim -- or, if you are deliberately quoting a superseded vintage, mark it')
         print('  [superseded] at the site rather than leaving it in live prose.')
         return 1
-    print('\n[twin-irf] Check U PASS.')
+    print('\n[auspac-irf] Check U PASS.')
     return 0
 
 

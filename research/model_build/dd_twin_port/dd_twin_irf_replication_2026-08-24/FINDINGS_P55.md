@@ -7,7 +7,7 @@ Rule: `DECISION_RULE_P55.md` (pre-registered, **not edited after the run**). Pro
 `p55_killed/` (the chain's eleven reports, both PF reports, every ladder rung's `pf_phase2_L*.txt`,
 all nine ladder logs, the live parameter files, and `ladder_rung.py`) and `p55_code.patch`.
 
-**`dd_twin/` is RESTORED to HEAD `2013b0c3`** — `git hash-object dd_twin/model/consumption_joint.mod`
+**`auspac/` is RESTORED to HEAD `2013b0c3`** — `git hash-object auspac/model/consumption_joint.mod`
 = `fd1ba315…` = the twin object's `stamp.mod_sha1`; Checks W/V/T/X/U/Y **PASS**, Check Z **FAIL at
 its pinned 14**, byte-for-byte the state at session start. `p55_code.patch` **applies forward** onto
 the restored tree (verified). Production untouched and not re-run. **Nothing committed.**

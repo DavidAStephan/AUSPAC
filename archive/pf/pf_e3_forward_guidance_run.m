@@ -2,7 +2,7 @@
 % (register 1.-67; Phase 2 of the 1.-65 scope). Run from repo root:
 %   matlab -sd archive -batch "pf_e3_forward_guidance_run"
 %
-% Exercise (wp736 section 6.3 twin): a +100bp policy shock ANNOUNCED at t=1 but dated
+% Exercise (wp736 section 6.3 auspac): a +100bp policy shock ANNOUNCED at t=1 but dated
 % quarter k, for k in {1,4,8,12,16}, REGIME=1 (the family-MCE analogue). PF semantics make
 % the announcement structure exact: the whole path is revealed at simulation start.
 %

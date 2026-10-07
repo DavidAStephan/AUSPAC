@@ -1,4 +1,4 @@
-% dd-twin STRUCTURAL supply block estimation (register §1.-76). CWD = dd_twin/blocks/.
+% dd-auspac STRUCTURAL supply block estimation (register §1.-76). CWD = auspac/blocks/.
 % Estimates the Okun relation and pins the five calibrated production-function
 % constants from the SAME source the series were built with.
 
@@ -56,7 +56,7 @@ end
 % ⛔⛔ THE WORLD-DEMAND DE-DRIFT RATE IS **NOT** PORTED AND — since S1 (Stage 2, 2026-08-31,
 % PREREG_S1_WDR_SEAM.md) — NOT A PARAMETER. It is the varexo AU_G_WORLD: production's ONE
 % g_world serves history and projection because dln_wdr = g_world + eps_wdr makes the
-% de-drift net to zero absent shocks; the twin runs on REAL data, where the history
+% de-drift net to zero absent shocks; the auspac runs on REAL data, where the history
 % demeaning constant (the sample mean, C.au_g_world = 1.2994 %/q, the declared
 % normalisation — 28×-harm fence, FINDINGS_BGP_TRENDS.md §3) cannot equal the projection
 % rate (~0.556 %/q). One constant shipped a −0.74 %/q AU_WDR_CAP ramp on the projection
@@ -67,10 +67,10 @@ end
 gwh = dbase.AU_G_WORLD.data;
 assert(all(abs(gwh(isfinite(gwh)) - C.au_g_world) < 1e-12), ...
        'supply: dbase AU_G_WORLD history does not equal supply_calib au_g_world — the paired seam broke');
-fprintf('supply: AU_G_WORLD history = %.6f %%/q (twin sample, seam-asserted) vs production g_world = %.4f %%/q — DECLARED normalisation\n', ...
+fprintf('supply: AU_G_WORLD history = %.6f %%/q (auspac sample, seam-asserted) vs production g_world = %.4f %%/q — DECLARED normalisation\n', ...
         C.au_g_world, pprod('g_world'));
 % ⛔ ASSERTED, NOT ASSUMED. chi_wdrcap = 1 makes the (1-chi)*AU_WDR_DD leg weightless; if
-% production ever moves it off 1 that leg becomes live and this fires instead of the twin
+% production ever moves it off 1 that leg becomes live and this fires instead of the auspac
 % quietly carrying a term it never tested. kappa_mqc/psi_dw/theta_dem are the same class
 % (FINDINGS_M5_SCOPING.md §2) and are NOT asserted here — they belong to STEP B/C.
 assert(pprod('chi_wdrcap') == 1, 'supply: production chi_wdrcap is no longer 1 — the AU_WDR_DD leg of AU_QN_NM_L is now live and needs a test.');
@@ -90,15 +90,15 @@ m5names = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','chi_csup','eta_xm', ...
     'lambda_iv','psi_iv','chi_ivag','chi_ivm','chi_ivmcap','w_qn_ag','ag_xag_c', ...
     'w_qn_m','w_nm_g','rho_ynm'};
 % ⭐⭐ ROW N1.0b / PRINCIPAL RULING R69 (register §1.-464): SEVEN of the fifty-one names below are
-% the growth constants g_y/g_c/g_ib/g_ih/g_g/g_x/g_m, and they take the TWIN's own derived
+% the growth constants g_y/g_c/g_ib/g_ih/g_g/g_x/g_m, and they take the AUSPAC's own derived
 % balanced-growth rate rather than production's 0.75. They sit inside this cell array rather than in
 % a direct call, which is why the first wiring pass missed them and aggregate() refused the build.
-% The name set is twin_bgp_rate's own `det.names`, shared with the five other builders so it cannot
+% The name set is auspac_bgp_rate's own `det.names`, shared with the five other builders so it cannot
 % drift. DERIVED, NEVER TYPED — typing the number re-creates the defect at the next window revision.
 % ⛔ The AU_G_IAD and AU_G_QNM history seams below are NOT touched: those are varexos whose HISTORY
 % is production's constant by the S2/S10 rulings, and they still read pprod. Nine identity de-drifts
 % moved ONTO AU_G_QNM for exactly that reason (register §1.-465).
-[g_bgp_n10b, bgp_n10b] = twin_bgp_rate();
+[g_bgp_n10b, bgp_n10b] = auspac_bgp_rate();
 m5worst = 0; m5worstname = '';
 for k = 1:numel(m5names)
     tw = ['au_' m5names{k}];
@@ -133,7 +133,7 @@ assert(all(abs(gqh(isfinite(gqh)) - pprod('g_qnm')) < 1e-12), ...
 % ⛔ THE ONE-RATE PREMISE, ASSERTED NOT ASSUMED: replacing per-leg constants with ONE series
 % is history-bit-identical ONLY because production's g_j are identically one rate
 % (au_pac.mod:1195-1201,1610). If production ever splits its rates this fires instead of
-% the twin silently misporting a leg.
+% the auspac silently misporting a leg.
 gjall = cellfun(pprod, {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','g_qnm'});
 assert(all(abs(gjall - gjall(1)) < 1e-12), ...
        'supply: production''s g_j are no longer ONE rate — the AU_G_QNM one-rate port premise broke');
@@ -143,7 +143,7 @@ fprintf('supply: AU_G_QNM history = %.6f %%/q (= production g_qnm, seam-asserted
 % ⭑ THE MINING-CAPEX PAIR. phi_mcapex_dom and m_ib being EQUAL is what makes the C4
 % add-back annihilate the subtraction it offsets, so dln_ib_m leaves dln_Q_nm_dem
 % entirely. Both legs are written out in supply.mod; this asserts the cancellation is
-% still real rather than assumed, so if production ever separates them the twin fires
+% still real rather than assumed, so if production ever separates them the auspac fires
 % instead of quietly carrying a term nobody tested. (Check J's class, in an equation.)
 assert(pprod('phi_mcapex_dom') == pprod('m_ib'), ...
     'supply: phi_mcapex_dom ~= m_ib — the mining-capex pair in AU_Q_NM_DEM_L no longer cancels');
@@ -151,12 +151,12 @@ assert(pprod('phi_mcapex_dom') == pprod('m_ib'), ...
 % DECISION_RULE_M5A.md left explicitly to STEP B/C).
 assert(pprod('theta_dem')  == 0, 'supply: theta_dem is no longer 0 — the demand EC leg is live');
 assert(pprod('kappa_mqc')  == 0, 'supply: kappa_mqc is no longer 0 — AU_QNM_ABS is live in the gap');
-assert(pprod('psi_dw')     == 0, 'supply: psi_dw is no longer 0 — AU_YHAT_DW_GAP needs a ph_gap object the twin does not have');
+assert(pprod('psi_dw')     == 0, 'supply: psi_dw is no longer 0 — AU_YHAT_DW_GAP needs a ph_gap object the auspac does not have');
 assert(pprod('b_xres')     == 0, 'supply: b_xres is no longer 0 — the s_gap leg of AU_X_RES_USE is live');
 % ⚠ M5 STEP D: chi_ivmcap = 1 in the COMPILED model, while production's comment on
 % au_pac.mod:3119 calls 0 the "Stage O-CAP candidate ... default". Model state is never
 % established by prose (CLAUDE.md), so BOTH legs of AU_IV_M are written live. Asserted so
-% that if production ever does set it to 0 the twin says so instead of carrying a dead leg.
+% that if production ever does set it to 0 the auspac says so instead of carrying a dead leg.
 assert(pprod('chi_ivmcap') == 1, ...
     'supply: production chi_ivmcap is no longer 1 — AU_IV_M''s capacity leg is now dead and the comment at au_pac.mod:3119 has become true');
 assert(pprod('beta_m_ne') == 1 && pprod('beta_m_e') == 1, ...
@@ -172,7 +172,7 @@ assert(abs(pval('au_yhat_nmdem_const') - C.au_yhat_nmdem_const) < 1e-12, ...
 % Independent re-derivation of the production-function identity ON DATA, before the
 % model ever runs. If the .mod's algebra and build_dbase.m's algebra ever drift apart
 % this fires here rather than surfacing as an inexplicable replication miss ten steps
-% later. It is the data-side twin of gate WALL 8.
+% later. It is the data-side counterpart of gate WALL 8.
 xi   = (C.sigma_nm - 1)/C.sigma_nm;
 kk   = dbase.AU_K(rangeOLS).data;
 elsl = dbase.AU_ELS_L(rangeOLS).data;
@@ -195,7 +195,7 @@ assert(qnm_resid < 1e-12, 'supply: the .mod AU_QN_NM_L and build_dbase disagree 
 %     dyn_ols(dbase, {}, {'AU_U_GAP'}, {}, {{'au_u_rho', 'au_okun'}}, rangeOLS);
 % AU_U_GAP is production's accounting identity now (au_pac.mod:2684), so there is nothing
 % left in this block to estimate. THIS BLOCK NOW ESTIMATES NOTHING AT ALL, and that is the
-% point of the stage: the twin's last reduced-form slack relation had no production
+% point of the stage: the auspac's last reduced-form slack relation had no production
 % counterpart to be a simplification OF.
 %
 % ---- production's labour constants, READ from the compiled model and asserted to 1e-12,
@@ -223,7 +223,7 @@ assert(lworst < 1e-12, 'supply: M6 STAGE 3 labour port failed, worst |diff| %.3e
 
 % ⛔ ASSERTED, NOT ASSUMED — the same idiom as chi_wdrcap/theta_dem above. If production
 % ever moves phi_lfp off 0.5 the identity's participation leg changes weight, and this
-% says so rather than the twin quietly carrying a stale number.
+% says so rather than the auspac quietly carrying a stale number.
 assert(abs(pprod('phi_lfp') - 0.5) < 1e-12, ...
     'supply: production phi_lfp has moved off 0.5 — the u_gap identity''s participation leg needs re-reading');
 
@@ -259,7 +259,7 @@ assert(std(c1_B) > 100*std(c1_A) && std(c1_B) > 0.05, ...
 % ======================================================================
 
 fid = fopen('supply_block_report.txt', 'w');
-fprintf(fid, 'dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
+fprintf(fid, 'dd-auspac STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: %s..%s (DERIVED)\n\n', char(rangeOLS(1)), char(rangeOLS(end)));
 
@@ -267,7 +267,7 @@ fprintf(fid, 'WHAT REPLACED WHAT (§1.-75 -> §1.-76):\n');
 fprintf(fid, '  AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth\n');
 fprintf(fid, '              -> CES PRODUCTION FUNCTION over perpetual-inventory capital and\n');
 fprintf(fid, '                 trend effective labour, at the compiled model''s own sigma_nm\n');
-fprintf(fid, '                 and alpha_nm. Capital accumulates the TWIN''S OWN investment,\n');
+fprintf(fid, '                 and alpha_nm. Capital accumulates the AUSPAC''S OWN investment,\n');
 fprintf(fid, '                 so potential output is ENDOGENOUS and reads ACTUAL capital —\n');
 fprintf(fid, '                 production''s own standing ruling.\n');
 fprintf(fid, '  AU_PROD_TR  cumulated trailing-mean of measured productivity\n');
@@ -292,7 +292,7 @@ fprintf(fid, '      CES weight 1-alpha = 0.65, so a NAIRU identified FROM the ou
 fprintf(fid, '      no independent content. The fixed point collapses onto u* = u: y_gap sd\n');
 fprintf(fid, '      falls to 0.9%% and u_gap sd to 0.33pp, i.e. no cycle at all.\n');
 fprintf(fid, '  Production escapes the same circularity by making u_star_gap EXOGENOUS\n');
-fprintf(fid, '  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. The twin now\n');
+fprintf(fid, '  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. The auspac now\n');
 fprintf(fid, '  does the same thing with the same object. NAMED DEBT, open.\n');
 fprintf(fid, '  What the swap DID fix, and it is not cosmetic: the trailing mean is ONE-SIDED\n');
 fprintf(fid, '  and carried a measured 0.68pp end-of-sample bias — a permanent phantom\n');
@@ -314,10 +314,10 @@ fprintf(fid, '  %-24s = %+.10f   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CE
 
 fprintf(fid, 'estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.\n');
 fprintf(fid, '  The reduced-form Okun this block used to estimate is RETIRED. It was the\n');
-fprintf(fid, '  twin''s only estimated slack relation and production has NO COUNTERPART FOR\n');
+fprintf(fid, '  auspac''s only estimated slack relation and production has NO COUNTERPART FOR\n');
 fprintf(fid, '  IT AT ALL — au_pac.mod:2684 makes the unemployment gap an ACCOUNTING\n');
 fprintf(fid, '  IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:2608 makes\n');
-fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.\n');
+fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the auspac.\n');
 fprintf(fid, '  [superseded] the estimates it used to print (au_u_rho, au_okun) and the\n');
 fprintf(fid, '  0.5 / 0.66 Okun-ratio comparators that went with them.\n');
 fprintf(fid, '\nported labour constants (every one READ from model_object.json, asserted 1e-12):\n');
@@ -329,7 +329,7 @@ fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw
 for nm = fn_l'
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '  worst |twin - production| over the seven = %.3e\n', lworst);
+fprintf(fid, '  worst |auspac - production| over the seven = %.3e\n', lworst);
 fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:\n');
 fprintf(fid, '  arm A  shipped history satisfies the identity : sd %.3e  max %.3e pp\n', std(c1_A), max(abs(c1_A)));
 fprintf(fid, '  arm B  RETIRED history against the same identity: sd %.4f  max %.4f pp\n', std(c1_B), max(abs(c1_B)));
@@ -338,13 +338,13 @@ fprintf(fid, '  ⭑ Had the history been left on the observed gap, res_AU_U_GAP 
 fprintf(fid, '  absorbed that wedge and the identity would have been decoration.\n');
 
 fprintf(fid, '\n⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The\n');
-fprintf(fid, 'twin''s AU_U_GAP is no longer the observed unemployment gap; it is what\n');
+fprintf(fid, 'auspac''s AU_U_GAP is no longer the observed unemployment gap; it is what\n');
 fprintf(fid, 'production''s identity implies from employment and participation. The two\n');
 fprintf(fid, 'agree closely but not exactly, and the difference is REPORTED by build_dbase\n');
 fprintf(fid, 'rather than filtered away. AU_UBAR is unchanged and is still a TREND OF THE\n');
 fprintf(fid, 'UNEMPLOYMENT RATE — the NAIRU debt this header records is NOT paid by G4.\n');
 
-fprintf(fid, '\nUNITS, and they matter more here than anywhere else in the twin:\n');
+fprintf(fid, '\nUNITS, and they matter more here than anywhere else in the auspac:\n');
 fprintf(fid, '  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production''s yhat_nm_dem\n');
 fprintf(fid, '             EXACTLY, so loadings on it port with NO bridge.\n');
 fprintf(fid, '  AU_U_GAP   PERCENT class (pp) while production''s u_gap is FRACTION — so\n');
@@ -388,14 +388,14 @@ fprintf(fid, '  data-side CES re-derivation |resid| = %.3e   (wall 1e-12)\n', qn
 % that is NOT ported, and Check V reads the class from the nearest header above the value
 % line. As the parameter au_g_world it surfaced as a SILENT PORT (caught 2026-08-27); since
 % S1 (Stage 2, 2026-08-31) it is the varexo AU_G_WORLD, seam-asserted above.
-fprintf(fid, '\n  ESTIMATED (native to the twin, disclosed — deliberately NOT production''s value):\n');
-fprintf(fid, '    %-16s = %.10f   (varexo; history = twin sample mean of dlog(AU_WDR_L), %%%%/q)\n', 'AU_G_WORLD', C.au_g_world);
-fprintf(fid, '  ⛔ AU_G_WORLD''s history = %.6f %%/q is a DECLARED NORMALISATION (twin sample mean of\n', C.au_g_world);
+fprintf(fid, '\n  ESTIMATED (native to the auspac, disclosed — deliberately NOT production''s value):\n');
+fprintf(fid, '    %-16s = %.10f   (varexo; history = auspac sample mean of dlog(AU_WDR_L), %%%%/q)\n', 'AU_G_WORLD', C.au_g_world);
+fprintf(fid, '  ⛔ AU_G_WORLD''s history = %.6f %%/q is a DECLARED NORMALISATION (auspac sample mean of\n', C.au_g_world);
 fprintf(fid, '     dlog(AU_WDR_L)), NOT production''s ported g_world = %.4f %%/q. Production defines\n', pprod('g_world'));
 fprintf(fid, '     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it\n');
 fprintf(fid, '     put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.\n');
 fprintf(fid, '  ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its\n');
-fprintf(fid, '     own rate (twin_baseline wdr_dedrift_mode) without touching this history constant.\n');
+fprintf(fid, '     own rate (auspac_baseline wdr_dedrift_mode) without touching this history constant.\n');
 fprintf(fid, '  P2  mean growth  AU_QN_NM_L %+.4f %%/q  vs  AU_YSTAR_L %+.4f %%/q  (|gap| %.4f pp)\n', ...
         g_qnm_pq, g_ys_pq, abs(g_qnm_pq - g_ys_pq));
 fprintf(fid, '  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean %+.4f  min %+.4f  max %+.4f\n', ...
@@ -432,7 +432,7 @@ assert(abs(pval('au_lfpstar_rho') - pprod('rho_lfpstar')) < 1e-12, ...
     'supply STEP I: au_lfpstar_rho did not land production''s rho_lfpstar.');
 % ⭐ CONTROL I-C2 — THE ZERO IS ASSERTED, AND ITS PREMISE IS ASSERTED SEPARATELY. If
 % AU_H_STAR_GAP ever gains a non-zero history, AU_DLN_H_STAR stops being zero and this fires
-% rather than the twin carrying a channel nobody re-read.
+% rather than the auspac carrying a channel nobody re-read.
 si_hsf = si_hs(isfinite(si_hs));
 assert(~isempty(si_hsf) && max(abs(si_hsf)) < 1e-12, ...
     ['supply STEP I C2: AU_H_STAR_GAP is NO LONGER ZERO on history (max |.| = %.3e). ' ...
@@ -444,7 +444,7 @@ assert(max(abs(si_dhf)) < 1e-12, 'supply STEP I C2: AU_DLN_H_STAR is not zero (m
 % SEPARATELY FROM THE CONCLUSION. AU_LFP_STAR_GAP is a pure AR(0.97) on its OWN unfired shock with
 % SS = 0, so a zero history is EXPECTED and DERIVED (trap 21/29) -- the `== 0` form, not the `> 0`
 % form that would ABORT the block on a correct port. If AU_LFP_STAR_GAP ever gains a non-zero
-% history, THE PREMISE fires here rather than the twin carrying a channel nobody re-read.
+% history, THE PREMISE fires here rather than the auspac carrying a channel nobody re-read.
 si_lfpf = si_lfp(isfinite(si_lfp));
 assert(~isempty(si_lfpf) && max(abs(si_lfpf)) < 1e-12, ...
     ['supply STEP L1 C6: AU_LFP_STAR_GAP is NO LONGER ZERO on history (max |.| = %.3e). ' ...
@@ -495,24 +495,24 @@ fprintf(['STEP I/L1 supply: au_lfpstar_rho %.4f; AU_LFP_STAR_GAP, AU_DLN_H_STAR 
         pval('au_lfpstar_rho'));
 
 % ---- ⭐⭐⭐ M6 STAGE 7 STEP L2: production's dln_k (au_pac.mod:2366), the LOG-LINEARISED PIM.
-% ⛔ PORTED WITH A MEASUREMENT, because the twin already has an EXACT counterpart and the two are
+% ⛔ PORTED WITH A MEASUREMENT, because the auspac already has an EXACT counterpart and the two are
 % NOT the same series. Everything below is RECOMPUTED here rather than quoted from the .mod comment
 % or from the findings document -- a number in a standing comment is a claim and decays (trap 23).
 l2map = {'delta_k','au_delta_k'; 'g_y','au_g_y'; 'g_ib','au_g_ib'};
 l2worst = 0; l2worstname = '';
 for k = 1:size(l2map,1)
-    % ROW N1.0b / R69: g_y and g_ib take the twin's derived BGP; delta_k stays production's.
+    % ROW N1.0b / R69: g_y and g_ib take the auspac's derived BGP; delta_k stays production's.
     if ismember(l2map{k,1}, bgp_n10b.names), l2src = g_bgp_n10b; else, l2src = pprod(l2map{k,1}); end
     set_param_value(l2map{k,2}, l2src);
     d = abs(pval(l2map{k,2}) - l2src);
     if d > l2worst, l2worst = d; l2worstname = l2map{k,2}; end
 end
 % ⭐ CONTROL L2-C2 -- each of the three landed its OWN source, READ not typed: au_delta_k
-% production's, au_g_y and au_g_ib the twin's derived BGP (ROW N1.0b / R69).
+% production's, au_g_y and au_g_ib the auspac's derived BGP (ROW N1.0b / R69).
 assert(l2worst < 1e-12, 'supply STEP L2 (C2): port failed, worst |diff| %.3e on %s', l2worst, l2worstname);
 
-% HISTORY. The recursion is seeded at its steady state (0) and driven by the twin's OWN investment
-% growth, exactly as the .mod equation will run it. FRACTION class throughout: the twin's
+% HISTORY. The recursion is seeded at its steady state (0) and driven by the auspac's OWN investment
+% growth, exactly as the .mod equation will run it. FRACTION class throughout: the auspac's
 % diff(log(AU_IB)) is a plain log difference and au_g_ib is %/q, hence the visible /100.
 l2_ib   = dbase.AU_IB_M.data + dbase.AU_IB_NM.data;
 l2_dib  = [NaN; diff(log(l2_ib))];
@@ -527,7 +527,7 @@ end
 dbase.AU_DLN_KAGG = dseries(l2_k, dbase.dates(1), 'AU_DLN_KAGG');
 
 % ⭐⭐⭐ CONTROL L2-C3 -- THE DISCLOSURE IS MEASURED HERE, AND IT IS A BAND RATHER THAN A POINT.
-% The claim this row ships is "production's linearised recursion and the twin's exact level PIM are
+% The claim this row ships is "production's linearised recursion and the auspac's exact level PIM are
 % RELATED BUT MATERIALLY DIFFERENT objects". Both a correlation of ~1 and one of ~0 would falsify
 % that claim, in opposite directions, so a point assertion would be the wrong instrument.
 l2_kb   = log(dbase.AU_KB.data);
@@ -536,15 +536,15 @@ l2_ok   = isfinite(l2_k) & isfinite(l2_dkb); l2_ok(1:8) = false;   % drop the re
 l2_corr = corr(l2_k(l2_ok), l2_dkb(l2_ok));
 l2_mad  = mean(abs(l2_k(l2_ok) - l2_dkb(l2_ok)));
 assert(l2_corr > 0.40 && l2_corr < 0.95, ...
-    ['supply STEP L2 (C3): corr(ported recursion, twin dlog(AU_KB)) = %.4f is OUTSIDE the band ' ...
+    ['supply STEP L2 (C3): corr(ported recursion, auspac dlog(AU_KB)) = %.4f is OUTSIDE the band ' ...
      '[0.40, 0.95] this row''s disclosure asserts. Above it the two forms would be equivalent and ' ...
      'the row should be DDFORM; below it they would be unrelated and the port would need a reason ' ...
      'this file does not carry. Either way the disclosure must be re-read, not the band widened.'], l2_corr);
-% and the I/K ratio production FIXES must genuinely VARY in the twin -- that is the mechanism.
+% and the I/K ratio production FIXES must genuinely VARY in the auspac -- that is the mechanism.
 l2_ik = [NaN; l2_ib(2:end)./exp(l2_kb(1:end-1))];
 l2_ikf = l2_ik(l2_ok);
 assert(std(l2_ikf) > 1e-6, ...
-    'supply STEP L2 (C3): the twin''s I/K ratio does not vary; production''s fixed-weight assumption would be exact and the disclosure is wrong.');
+    'supply STEP L2 (C3): the auspac''s I/K ratio does not vary; production''s fixed-weight assumption would be exact and the disclosure is wrong.');
 
 % ⭐ CONTROL L2-C1 -- AU_DLN_KAGG IS UNWIRED, asserted STRUCTURALLY from the start rather than by a
 % count (trap 40: STEP L1's count-based version of this control aborted the block on a CORRECT
@@ -557,11 +557,11 @@ l2_shape = strcmp(l2_hits, 'AU_DLN_KAGG') ...
          | startsWith(l2_hits, '+ (au_delta_k');                 % the equation's continuation line
 assert(all(l2_shape), ...
     ['supply STEP L2 (C1): AU_DLN_KAGG is READ by another equation in supply.mod (offending line: ' ...
-     '"%s"). It is ported DELIBERATELY UNWIRED -- the twin already reaches non-mining capital ' ...
+     '"%s"). It is ported DELIBERATELY UNWIRED -- the auspac already reaches non-mining capital ' ...
      'EXACTLY via AU_KB_NM, and two disagreeing capital objects must not both go live. STAGE 8b ' ...
      'must CHOOSE.'], strjoin(l2_hits(~l2_shape), ' | '));
-fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs twin dlog(AU_KB) = %+.4f, ' ...
-         'mean|diff| = %.5f, twin I/KB %.6f..%.6f vs production''s FIXED %.6f\n'], ...
+fprintf(['STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs auspac dlog(AU_KB) = %+.4f, ' ...
+         'mean|diff| = %.5f, auspac I/KB %.6f..%.6f vs production''s FIXED %.6f\n'], ...
         l2_corr, l2_mad, min(l2_ikf), max(l2_ikf), l2_winv);
 
 % ---- ⭐ M6 STAGE 8b TRANCHE 1: wave 0's five PORTABLE rows (four of them here).
@@ -650,7 +650,7 @@ fprintf('STAGE 8b supply: au_kappa_qh %.4f; AU_KDW_L/AU_DLN_YSTAR_DW_REP/AU_YHAT
 % tranche newly DEPENDS on is re-asserted rather than assumed.
 % ⛔⛔ au_n_gi COST A BLOCK CHECK, AND THE LESSON IS TRAP 35, NOT TRAP 41. It IS already live at
 % production's exact 0.019174845957 -- in the JOINT model, declared by fiscal.mod. I checked
-% existence against twin_model_object.json, which is the JOINT namespace, and concluded supply.mod
+% existence against auspac_model_object.json, which is the JOINT namespace, and concluded supply.mod
 % needed no declaration. A block compiles against its OWN .mod: the preprocessor refused with
 % `Unknown symbol: au_n_gi`. It is now declared in supply.mod AND re-asserted (not set) below,
 % because fiscal.mod owns its value.
@@ -746,7 +746,7 @@ assert(~any(contains(b82code, 'AU_YHAT_NMK_DEM')), ...
 
 % ======================================================================================
 % ⭑⭑ M6 STAGE 8 ITEM E — PRODUCTION'S THREE DIVISION COMPOSITION TILTS (au_pac.mod:3159,
-% :3161, :3163). Report-only in production's OWN declarations (:167-169), so the twin
+% :3161, :3163). Report-only in production's OWN declarations (:167-169), so the auspac
 % reproduces its inertness rather than manufacturing a channel.
 % ⛔ This file runs NO dyn_ols (its own report line says so), so trap 17's ordering rule is
 % vacuous here -- but the histories are built above the cherrypick regardless.
@@ -1024,15 +1024,15 @@ assert(max(abs(sk_d(isfinite(sk_d)))) < 1e-12, ...
     ['supply STEP K (U2): AU_UBAR_EFF differs from AU_UBAR on history — this step would move the ' ...
      'baseline, and its whole premise is that it cannot.']);
 % ⭐⭐⭐ CONTROL U3 -- THE CLAIM THE WHOLE STEP RESTS ON, COMPUTED RATHER THAN BELIEVED.
-% The twin writes log(1 - u/100) where production writes -(Delta u)/(100 - u_star_ss). Those are
+% The auspac writes log(1 - u/100) where production writes -(Delta u)/(100 - u_star_ss). Those are
 % the same channel only because production LINEARISES the log at u_star_ss. If that ever stops
 % being true -- production re-specifying dln_emprate, or u_star_ss moving far from the data mean --
-% the twin's exact log is no longer production's channel and this port's premise is void.
+% the auspac's exact log is no longer production's channel and this port's premise is void.
 sk_u  = pval('au_u_star_ss'); sk_h = 1e-6;
 sk_ex = (log(1 - (sk_u + sk_h)/100) - log(1 - sk_u/100)) / sk_h;
 sk_li = -1/(100 - sk_u);
 assert(abs(sk_ex - sk_li)/abs(sk_li) < 1e-4, ...
-    ['supply STEP K (U3): the twin''s exact log(1-u/100) is NO LONGER production''s linearised ' ...
+    ['supply STEP K (U3): the auspac''s exact log(1-u/100) is NO LONGER production''s linearised ' ...
      '-1/(100-u_star_ss) channel (exact %.10f vs linear %.10f). The port''s premise is void.'], ...
     sk_ex, sk_li);
 % ⭐ CONTROL U4 -- EVERY NAIRU CONSUMER READS THE SAME OBJECT, ON CODE LINES ONLY.
@@ -1055,18 +1055,18 @@ fprintf(fid, '\n=== M6 STAGE 7 STEP K: u_star_gap, nairu_rep (au_pac.mod:2714, :
 fprintf(fid, '  au_rho_ustar = %+.16g   <- production rho_ustar\n', pval('au_rho_ustar'));
 fprintf(fid, '  au_u_star_ss = %+.16g   <- production u_star_ss\n', pval('au_u_star_ss'));
 fprintf(fid, '⭐⭐ THE TRANSMISSION WAS NEVER THE GAP; THE PROCESS WAS. Production reaches activity\n');
-fprintf(fid, '   through dln_emprate = -(Delta u_star_gap)/(100 - u_star_ss); the twin writes\n');
+fprintf(fid, '   through dln_emprate = -(Delta u_star_gap)/(100 - u_star_ss); the auspac writes\n');
 fprintf(fid, '   log(1 - AU_UBAR/100). MEASURED equivalent: exact derivative %.10f vs production''s\n', sk_ex);
 fprintf(fid, '   linearised %.10f, relative difference %.2e. Production LINEARISES the log; the\n', sk_li, abs(sk_ex-sk_li)/abs(sk_li));
-fprintf(fid, '   twin takes the EXACT one. What the twin lacked was the stationary AR(0.97) STATE.\n');
+fprintf(fid, '   auspac takes the EXACT one. What the auspac lacked was the stationary AR(0.97) STATE.\n');
 fprintf(fid, '⭑ ADDITIVE, AND THE DATA TREND IS KEPT. AU_UBAR is unchanged; the gap is added, is\n');
 fprintf(fid, '   ZERO on history, and AU_UBAR_EFF == AU_UBAR on history is ASSERTED (U2) -- which is\n');
 fprintf(fid, '   the assertion that this step cannot move WALL 1.\n');
-fprintf(fid, '⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED (production''s defect as much as the twin''s).\n');
+fprintf(fid, '⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED (production''s defect as much as the auspac''s).\n');
 fprintf(fid, '⛔⛔ AND THE SHOCK ARMS ARE DELIBERATELY UNCHANGED. shock_defs.m still shocks AU_UBAR as\n');
 fprintf(fid, '   a permanent level (ARM A) and its 0.97 decay (ARM B). ARM A''s stated justification is\n');
 fprintf(fid, '   now FALSE -- a production-faithful stationary alternative exists -- but changing the\n');
-fprintf(fid, '   arms changes WHAT THE TWIN IS SCORED ON for 13 eps_ustar legs, and improving a score\n');
+fprintf(fid, '   arms changes WHAT THE AUSPAC IS SCORED ON for 13 eps_ustar legs, and improving a score\n');
 fprintf(fid, '   by changing the test is ruled against at P67D. Structure lands here; the arms are a\n');
 fprintf(fid, '   separate step with the principal sighted.\n');
 
@@ -1112,7 +1112,7 @@ fprintf(fid, '  au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)\n');
 fprintf(fid, '  au_pac.mod:3161 tilt_gds -> AU_TILT_GDS   (PORT)\n');
 fprintf(fid, '  au_pac.mod:3163 tilt_svc -> AU_TILT_SVC   (PORT)\n');
 fprintf(fid, '  REPORT-ONLY IN PRODUCTION''S OWN DECLARATIONS (au_pac.mod:167-169), and their only\n');
-fprintf(fid, '  readers yhat_*_rep are report-only too -- so the twin reproduces production''s\n');
+fprintf(fid, '  readers yhat_*_rep are report-only too -- so the auspac reproduces production''s\n');
 fprintf(fid, '  inertness instead of manufacturing a weightless channel.\n');
 fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:\n');
 for tlk = 1:size(tlp,1)
@@ -1158,7 +1158,7 @@ fprintf(fid, '  the three tilts -- which E-C1b above already measured as NON-zer
 fprintf(fid, '  partition fails on the c and x legs. So this row is the SIZE of that incompleteness,\n');
 fprintf(fid, '  and T9-C2 is the control that would have refused the row had it been vacuous.\n');
 fprintf(fid, '  ⛔ NOT TAKEN in this tranche: ln_q_{cst,gds,svc}_rep (au_pac.mod:3176-3180). They read\n');
-fprintf(fid, '  ln_QN_nm_cyc, production''s NON-MINING capacity, and the twin''s similarly-spelled\n');
+fprintf(fid, '  ln_QN_nm_cyc, production''s NON-MINING capacity, and the auspac''s similarly-spelled\n');
 fprintf(fid, '  AU_QNM_CYC is the MINING time-to-build chain (mining.mod:368). A NAME COLLISION,\n');
 fprintf(fid, '  established by reading both equations rather than matching names (trap 42).\n');
 
@@ -1166,14 +1166,14 @@ fprintf(fid, '\n=== T9 TRANCHE 2: TWO IDENTITIES OVER OBJECTS THIS BLOCK ALREADY
 fprintf(fid, '  au_pac.mod:3024 ln_d_iad_e  -> AU_D_IAD_E    (PORT)\n');
 fprintf(fid, '  ⛔⛔ au_pac.mod:2423 dln_k_nm -> AU_DLN_K_NM   REFUSED, and by THIS FILE''S OWN GUARD.\n');
 fprintf(fid, '  It was written; CONTROL L2-C1 refused it on the block check, before a battery was\n');
-fprintf(fid, '  spent: AU_DLN_KAGG is ported DELIBERATELY UNWIRED because the twin already reaches\n');
+fprintf(fid, '  spent: AU_DLN_KAGG is ported DELIBERATELY UNWIRED because the auspac already reaches\n');
 fprintf(fid, '  non-mining capital EXACTLY via AU_KB_NM, and two disagreeing capital objects must\n');
 fprintf(fid, '  not both go live -- "STAGE 8b must CHOOSE". Every read the row needs EXISTS, so it\n');
 fprintf(fid, '  is blocked by a DEFERRED DESIGN DECISION, not by absence. The guard was not silenced.\n');
 fprintf(fid, '  CONTROL T9B-C4  (AU_D_IAD_E satisfies its recursion at EVERY evaluable date\n');
 fprintf(fid, '                   including the first -- the early seed, Check H''s head class:\n');
 fprintf(fid, '                   %.1e; and it accumulates, range %.4e)                  : PASS\n', die_c4, die_rng);
-fprintf(fid, '  ⛔ PORTED UNWIRED: nothing in the twin reads either, and that is the tranche''s own\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED: nothing in the auspac reads either, and that is the tranche''s own\n');
 fprintf(fid, '  falsifiable prediction (P1: zero legs move). Inertness never justifies refusing a\n');
 fprintf(fid, '  port; it does oblige saying so.\n');
 fprintf(fid, '  ⚠ AU_D_IAD_E''s input AU_IAD_E is adjudicated PARTIAL, so the EQUATION is\n');

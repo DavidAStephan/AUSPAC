@@ -1,15 +1,15 @@
-% p1123_cons -- ROW 11.23 M1: WHICH LEG makes the twin's R0 eps_i consumption response -1.29 % (4.3x the class far edge; production -0.73)?
+% p1123_cons -- ROW 11.23 M1: WHICH LEG makes the auspac's R0 eps_i consumption response -1.29 % (4.3x the class far edge; production -0.73)?
 % Decomposes 100*diff(log AU_HH_COR) (shock minus base) into the compiled host's addends, cumulated to levels, and the target's addends at the
 % same quarters. Arm = class_table_probe's eps_i arm at its own impulse IMP (read from the report by the caller). MEASUREMENT ONLY. Repo root.
 assert(exist('IMP','var') == 1);
-REPO = '/Users/davidstephan/Documents/AUSPAC'; root = fullfile(REPO,'dd_twin');
+REPO = '/Users/davidstephan/Documents/AUSPAC'; root = fullfile(REPO,'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(fullfile(REPO,'research','model_build/dd_twin_port/ecb_ladder_2026-09-02','ROW_11_23','p1123_cons_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 P = @(nm) M_.params(strcmp(M_.param_names, nm));
-T = 200; [init, innov0, exon, last] = twin_baseline(T); sim0 = simul_backward_model(init, T, innov0);
+T = 200; [init, innov0, exon, last] = auspac_baseline(T); sim0 = simul_backward_model(init, T, innov0);
 ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_i') & [ARMS.primary],1));
 [s1, ~] = shock_run_arm(sh, IMP, innov0, exon, init, T, last);
 r = (last+1):(last+T); rL = last:(last+T-1); rL2 = (last-1):(last+T-2);

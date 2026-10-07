@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 27185d18 (clean; P21 REVERTED) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Register §1.-117. Successor to `DECISION_RULE_P21.md`, whose **clause 10 fired**. ⚠⚠ Same scope as
-P21: **one file**, `dd_twin/model/pf_solve_ramp.m` (plus the inner-wall line in
+P21: **one file**, `auspac/model/pf_solve_ramp.m` (plus the inner-wall line in
 `pf_solve_pereq.m`), the shipped convention untouched, `pf_solve_twin.m` and its 16 direct call
 sites untouched, the 1e-10 wall untouched.
 

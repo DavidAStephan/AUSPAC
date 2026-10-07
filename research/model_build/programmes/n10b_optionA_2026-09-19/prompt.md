@@ -13,7 +13,7 @@ Written 2026-09-19 at the end of the session that diagnosed the defect, ruled it
 2. **`research/model_build/dd_twin_port/lean/ROW_N1.5.md`** — the whole diagnosis, every measurement, and three reverted attempts. It is the authority for
    what is already known. Do not re-derive it.
 3. Register **§1.-464** (ruling R69) and **§1.-462** (row N1.3, with its 2026-09-19 correction).
-4. `dd_twin/aux/STANDING_CLAUSES.md` **v8** (R69).
+4. `auspac/aux/STANDING_CLAUSES.md` **v8** (R69).
 5. Ledger `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md`, rows **N1.0b**, N1.5, N1.6.
 
 ## 1. The task, in one paragraph
@@ -31,7 +31,7 @@ follow the twin's own derived BGP rate instead of production's.**
 itself is explicitly **set aside** — *"that's something to worry about when we have a fully built model"*.
 
 ## 3. What already exists, verified — do not rebuild it
-- **`dd_twin/blocks/twin_bgp_rate.m`** — COMMITTED AND VERIFIED. The single source of truth. Reproduces `twin_baseline`'s `gder`
+- **`auspac/blocks/auspac_bgp_rate.m`** — COMMITTED AND VERIFIED. The single source of truth. Reproduces `twin_baseline`'s `gder`
   recipe exactly (same `mean(diff(finite(h)))`, same 1994Q1 slice, same `G_PROD_RBA` literal). Returns %/q:
   ```
   g_EFF  0.175000  IMPOSED (RBA, eff_regime 'rba' = twin_baseline's default)
@@ -52,7 +52,7 @@ More than one assigment for parameter au_g_ih with different values
 ⭐ **That guard is your friend — it verifies completeness every iteration.** It refuses a parameter two blocks assign differently, so
 it will keep firing until *every* assigner agrees. Run the pilot, read the name it gives you, patch that site, repeat.
 
-**Which blocks assign what** (from `dd_twin/simulation/estimation/*/parameter-values.inc`, which `aggregate()` writes):
+**Which blocks assign what** (from `auspac/simulation/estimation/*/parameter-values.inc`, which `aggregate()` writes):
 
 | constant | assigned by |
 |---|---|
@@ -82,8 +82,8 @@ The battery is retired for this stage by the principal: *"i thought you had reti
 forecast and 1 scenario?"* Use:
 ```
 LR_ARMS=eps_eff_bar TWIN_RES_DECAY=0.95 LR_REGIMES=R0 LR_T=800 PF_SETUP_CACHE=1 \
-  /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_lr_probe.m')"
-grep LRBASE dd_twin/probes/lr_neutrality_report.txt
+  /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_lr_probe.m')"
+grep LRBASE auspac/probes/lr_neutrality_report.txt
 ```
 ~2 min. Drop `LR_REGIMES`/`LR_T` for all three regimes at T=400 (~4 min). ⚠ **Env vars do not persist between tool calls — put them
 in the same command as the `matlab` call.**
@@ -103,7 +103,7 @@ only setting under which the forward regimes solve at all (`res_carry='none'` wi
 Then run all three regimes and check MCE/HY still solve.
 
 ## 6. TRAPS — each one cost this session real time
-1. ⛔ **`.gitignore:309` ignores `dd_twin/**/*.mat`, so `dbase_updated.mat` is NOT in git.** An aborted pilot rewrites it and
+1. ⛔ **`.gitignore:309` ignores `auspac/**/*.mat`, so `dbase_updated.mat` is NOT in git.** An aborted pilot rewrites it and
    `git checkout` cannot restore it — Check H and Check U fail on the inconsistency. Recovery is re-running the pilot on a clean
    tree. **Do not run the pilot with a half-mapped change.**
 2. ⛔ **A runtime `M_.params` mutation survives only until the next `dynare()` call.** `pf_exhibit_setup:80` compiles, `:81` calls
@@ -115,7 +115,7 @@ Then run all three regimes and check MCE/HY still solve.
 
 ## 7. Exit
 - The minimal check reproduces §5's targets in R0, and MCE/HY still solve at T=400.
-- `bash dd_twin/aux/run_guard_sweep.sh` back at the session baseline: **Check Z 55 and Check Q 30/3/0 are PRE-EXISTING disclosures**;
+- `bash auspac/aux/run_guard_sweep.sh` back at the session baseline: **Check Z 55 and Check Q 30/3/0 are PRE-EXISTING disclosures**;
   H / O / MF / U / W must be PASS.
 - Register entry for the landing; ledger row N1.0b updated; `ROW_N1.5.md` appended.
 - ⛔ **Do not commit or push unless the principal asks.**

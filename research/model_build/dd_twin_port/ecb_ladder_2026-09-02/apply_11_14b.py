@@ -20,8 +20,8 @@ DRY RUN by default; --apply writes. Idempotent both nesting directions. Every an
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-PMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.mod')
-PM   = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.m')
+PMOD = os.path.join(REPO, 'auspac', 'blocks', 'prices.mod')
+PM   = os.path.join(REPO, 'auspac', 'blocks', 'prices.m')
 APPLY = '--apply' in sys.argv
 
 

@@ -1,13 +1,13 @@
 function ir2_f1_solver()
-% ir2_f1_solver -- IR2.F1 (F2): the backward solver at real launches. For each T0 launch (TWIN_LAUNCH, the record model and calibration),
+% ir2_f1_solver -- IR2.F1 (F2): the backward solver at real launches. For each T0 launch (AUSPAC_LAUNCH, the record model and calibration),
 % simulate the no-shock R0 baseline with Dynare's default solve_algo and with each alternative; record errorcode/message (the Newton shim
 % on the path surfaces the real message) and, where the default and an alternative both converge, the max |difference| of the paths.
 % Includes two CONTROL launches that converge (2015Q4, 2026Q2), on which a fallback must be bit-identical. Writes evidence/ir2/F1/ only.
-% CWD: dd_twin/model. Judge by solver_log.txt's last line 'IR2.F1: DONE'.
+% CWD: auspac/model. Judge by solver_log.txt's last line 'IR2.F1: DONE'.
 % 2026-10-06 correction: simul_backward_model does NOT throw on a Newton failure -- it prints 'Newton failed' and returns NaN from that
 % period on -- and MATLAB's max() omits NaN, so the first version scored NaN paths 'ok, diff 0'. A run is now 'ok' only if the whole
 % forecast block is finite; the failing period is read from the captured text. The first version's grid is kept as *_v1_nanblind.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f1_solver: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f1_solver: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity'));
 here = fileparts(mfilename('fullpath')); addpath(fullfile(here, 'newton_shim'));
 od = fullfile(here, '..', 'evidence', 'ir2', 'F1'); if ~isfolder(od), mkdir(od); end
@@ -22,13 +22,13 @@ fprintf(fl, 'ir2_f1_solver | %s | default solve_algo %d\n', char(datetime('now',
 ORIG = {'2010Q3', '2011Q1', '2020Q3', '2020Q4', '2023Q1', '2015Q4', '2026Q2'};
 ALGS = [alg0, 0, 2, 3, 9, 14];
 H = 40;   % the forecast evaluation's own horizon and launch options (forecast_eval_origin.m:15, :47); an H = 12 default-options run reproduced nothing (solver_log_H12_defaults.txt)
-c0 = onCleanup(@() setenv('TWIN_LAUNCH', ''));
+c0 = onCleanup(@() setenv('AUSPAC_LAUNCH', ''));
 for io = 1:numel(ORIG)
-    if strcmp(ORIG{io}, '2026Q2'), setenv('TWIN_LAUNCH', ''); else, setenv('TWIN_LAUNCH', ORIG{io}); end
+    if strcmp(ORIG{io}, '2026Q2'), setenv('AUSPAC_LAUNCH', ''); else, setenv('AUSPAC_LAUNCH', ORIG{io}); end
     try
         [~, init, innov0, ~, last] = evalc_tb(H);
     catch err
-        fprintf(fl, '\n== %s: twin_baseline FAILED: %s\n', ORIG{io}, err.message); fprintf(fc, '%s,NA,BASELINE_FAILED,,\n', ORIG{io}); continue
+        fprintf(fl, '\n== %s: auspac_baseline FAILED: %s\n', ORIG{io}, err.message); fprintf(fc, '%s,NA,BASELINE_FAILED,,\n', ORIG{io}); continue
     end
     ref = [];
     for ia = 1:numel(ALGS)
@@ -57,7 +57,7 @@ fprintf(fl, '\nIR2.F1: DONE\n');
 end
 
 function varargout = evalc_tb(H)
-txt = evalc('[o1, o2, o3, o4] = twin_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));'); %#ok<NASGU>
+txt = evalc('[o1, o2, o3, o4] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));'); %#ok<NASGU>
 varargout = {txt, o1, o2, o3, o4};
 end
 

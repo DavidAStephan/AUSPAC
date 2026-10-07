@@ -1,11 +1,11 @@
 % run_b2_openloop_probe -- runner for b2_openloop_probe.m (ROW B2 pre-registration measurement).
 %   matlab -sd research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B2_evidence -batch "run_b2_openloop_probe"
-% Compiles the TRACKED joint model (the landed B1b state) and runs the probe with CWD = dd_twin/model.
+% Compiles the TRACKED joint model (the landed B1b state) and runs the probe with CWD = auspac/model.
 % Writes only its CSV under ROW_B2_evidence; the Dynare build dir it rebuilds is gitignored.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
-here = pwd; repo = fileparts(fileparts(fileparts(fileparts(fileparts(here))))); root = fullfile(repo, 'dd_twin');
+here = pwd; repo = fileparts(fileparts(fileparts(fileparts(fileparts(here))))); root = fullfile(repo, 'auspac');
 addpath(here); addpath(root); addpath(fullfile(root, 'parity'));
 try
     cd(fullfile(root, 'model'));

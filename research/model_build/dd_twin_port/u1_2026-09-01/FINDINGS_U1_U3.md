@@ -73,7 +73,7 @@ checks, none of them H). **The sweep list lived only in the §E command block of
 `NEW_SESSION_PROMPT.md` — a prose driver rewritten from scratch every session.** A list of guards
 kept in prose is a list that silently shrinks, and nothing in the repo could tell that it had.
 
-⇒ **`dd_twin/aux/run_guard_sweep.sh`** now holds the canonical list **in code**, with the header
+⇒ **`auspac/aux/run_guard_sweep.sh`** now holds the canonical list **in code**, with the header
 recording why. Sixteen guards, Check H included. A guard can now only leave the sweep through an
 edit that appears in a diff.
 

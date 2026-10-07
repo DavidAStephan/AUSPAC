@@ -1,5 +1,5 @@
 # ROW IG5 — industry employment, N = Σ Nᵢ (P-1): the phase, its decisions, and its Tier-0 plan — FOR THE PRINCIPAL'S REVIEW (register §1.-550)
-<!-- written 2026-09-23 BEFORE any build. Model of record dd_twin/model/consumption_joint.mod 0524dac58514 (_mce 960c4d0b0600, _hyb 219514441e7a):
+<!-- written 2026-09-23 BEFORE any build. Model of record auspac/model/consumption_joint.mod 0524dac58514 (_mce 960c4d0b0600, _hyb 219514441e7a):
      IG4 built on the mini, NOT landed; head d9973b97 (L120A). NOTHING IN THIS DOCUMENT IS BUILT. Tier-0 evidence in evidence/ig5_*.txt and
      evidence/ig5dw_diag.txt (R0 only; scratch copies deleted). The stamp at the foot is PRODUCTION's (model_facts reads dynare/), as in every
      module document; the twin's hash is the one above. -->
@@ -195,7 +195,7 @@ The recommendation was "(ii), but measure both first"; the measurement overturne
 
 ### Built as (`apply_IG5.py`, then two hand fixes; model 7997866d2dd0)
 
-**IG5-D, data.** `dd_twin/emp_division_shares.m` is the one source. It reads ABS Labour Account M19 SA shares for A, B and O+P+Q (fetched
+**IG5-D, data.** `auspac/emp_division_shares.m` is the one source. It reads ABS Labour Account M19 SA shares for A, B and O+P+Q (fetched
 to 2026Q2) and applies them to the LFS `AU_N`; the heads, market employment and `AU_NSTAR_MKT_L` are built in `build_dbase.m`. The leaves'
 `AU_NADJ_*` are time-varying on history and held at launch. The shares are the launch-window means, generated into the identities block by
 `build_sector_layer.m`: mining 0.0152, non-market 0.3054, farm 0.0294 (production typed 0.02 / 0.31 / 0.026).

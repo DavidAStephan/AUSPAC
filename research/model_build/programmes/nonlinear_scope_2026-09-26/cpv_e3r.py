@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """cpv_e3r.py -- C-PV for row NL4-E3r (ruling R118, PREREG_NL4E3R.md). Compares every block's
-dd_twin/simulation/estimation/<block>/parameter-values.inc against a pre-build snapshot <pre>/<block>.inc.
+auspac/simulation/estimation/<block>/parameter-values.inc against a pre-build snapshot <pre>/<block>.inc.
 
 The rule, stated BEFORE the build:
   supply                          : the ONLY change allowed is the addition of the 8 au_ldsh_* launch shares.
@@ -13,7 +13,7 @@ The rule, stated BEFORE the build:
 A parameter added or removed outside supply's 8 shares is a STOP.
 NEGATIVE CONTROLS (--selftest), each must STOP: a move in an untouched block; an extra supply parameter; the closed
 au_ecm_pac_w moving in wages (the verifier's case); a block deleted from the tree; au_w_anchor breaking its identity.
-Exit 0 = PASS, 1 = STOP.   Usage: python3 cpv_e3r.py <dd_twin dir> <pre dir> | --selftest"""
+Exit 0 = PASS, 1 = STOP.   Usage: python3 cpv_e3r.py <auspac dir> <pre dir> | --selftest"""
 import os, re, sys, tempfile, shutil
 
 HOSTS = ('dwelling', 'wages', 'employment')

@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 7.5 — the PF harness repairs from the 2026-09-12 solver review
 Tag: L50A (BATTERY OF RECORD — shared with rows 7.4 and 7.6)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ eab3e7a3
-Files: dd_twin/model/pf_own_rate.m, dd_twin/model/pf_solve_fp.m, dd_twin/model/build_joint_mce.m, dd_twin/probes/mce_native_xcheck_probe.m, research/model_build/dd_twin_port/lean/ROW_7.5.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ eab3e7a3
+Files: auspac/model/pf_own_rate.m, auspac/model/pf_solve_fp.m, auspac/model/build_joint_mce.m, auspac/probes/mce_native_xcheck_probe.m, research/model_build/dd_twin_port/lean/ROW_7.5.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_7.5/
 
 ## Object
@@ -29,7 +29,7 @@ code and is reported rather than implemented** — see P1.
 ## VERDICT — 2026-09-12, batteries `L50A` (with the guard) and `L50B`/`L50C` (after the revert)
 | # | MET? | evidence |
 |---|---|---|
-| P1 | **MET — (i) is REPORTED, not rebuilt** | the lead-auxiliary terminal pin is explicit and pre-registered (`pf_solve_twin.m:163-205`, `leadterm='flat'`, `DECISION_RULE §2.2`), has a named alternative (`opt.leadterm='ar'`), and the HY Q200 hump is already classified in code by an amended control-backed rule (`classify_terminal_rule`, R19 (b′), §1.-338) — this battery prints `Q200-CLASSIFICATION FOR THE RECORD: TERMINAL-ARTEFACT`. **Adding a third terminal treatment nobody reads would be adding a hazard.** ⭐ What (i)'s ask *does* expose is a real gap one regime over: the **PF** row has never been classified, and `pf_monetary_irf.m:367` discloses the exposure in its own words. `dd_twin/probes/pf_fx_phase_horizon_probe.m` is built for it and is row 8.1's P4 instrument |
+| P1 | **MET — (i) is REPORTED, not rebuilt** | the lead-auxiliary terminal pin is explicit and pre-registered (`pf_solve_twin.m:163-205`, `leadterm='flat'`, `DECISION_RULE §2.2`), has a named alternative (`opt.leadterm='ar'`), and the HY Q200 hump is already classified in code by an amended control-backed rule (`classify_terminal_rule`, R19 (b′), §1.-338) — this battery prints `Q200-CLASSIFICATION FOR THE RECORD: TERMINAL-ARTEFACT`. **Adding a third terminal treatment nobody reads would be adding a hazard.** ⭐ What (i)'s ask *does* expose is a real gap one regime over: the **PF** row has never been classified, and `pf_monetary_irf.m:367` discloses the exposure in its own words. `auspac/probes/pf_fx_phase_horizon_probe.m` is built for it and is row 8.1's P4 instrument |
 | P2 | **MET as built** | the guard is on the **numerator** (`max(f3)-min(f3)`, a difference of drifts, so GAPW is already its tolerance — no new constant); `SPRW` unchanged at 0.30; controls **11/11** including S9 (AU_IB_M's own live profile, `numerator 6.425e-06 < GAPW 2.812e-03`, spread would have been **3.000**), S9b (AU_HH_COR disclosed), S10 (a resolvable drift still refuses), S11 (the guard's edge fails on cue at 0.95×/1.05×). ⛔ My **first** build guarded on `max|window drift| < GAPW` — a category slip, GAPW being a tolerance on a *difference* and never on a *level* — which would have exempted AU_HH_COR's ~5e-4/q trend half, ~12 % of the model's own ~5e-3/q growth rate |
 | P3 | ⭐⭐⭐ **MET, AND ITS CONSEQUENCE IS THE ROW'S HEADLINE — SEE BELOW** | both `pf_termpe` refusals cleared, exactly as pre-registered. What was **not** pre-registered is what that unmasked |
 | P4 | **MET** | LEG B's `377-by-402 / 376-by-402` message is a **stale solve map**, not a non-convergence: `S.a`/`S.PESTAR` are built against `consumption_joint_mce` (376 endo) while the spliced `PE_MCE_AU_IH(+2)` mints one more `AUX_ENDO_LEAD_*` (377). `pf_map_twin`'s own header says the map "is NOT a bijection in either direction" and numbers auxiliaries **by equation index**. Repaired: the map is rebuilt against the model actually compiled, PE\* carried **BY NAME** (a positional copy would pin the wrong state), the guess widened by name. ⚠ **The probe has been reporting a HARNESS defect as an economics REFUSAL at every run since it was written** |
@@ -47,7 +47,7 @@ The source justifies keeping route 1 with an explicit proof:
 
 ⛔ **THAT PROOF IS FALSE, AND IT IS FALSIFIED BY A COMMITTED ARTEFACT.** Row 4b-M5's own-rate
 classifier gave `pf_termpe` a **GAP WALL** and a **SPREAD WALL**, and neither refuses on `p`. At
-HEAD the refusal message is (`git show HEAD:dd_twin/probes/pf_phase2_report.txt:133-136`):
+HEAD the refusal message is (`git show HEAD:auspac/probes/pf_phase2_report.txt:133-136`):
 > `pf_termpe REFUSED (own-rate classifier, row 4b-M5) … 2 host(s):`
 > `host AU_HH_COR …: SPREAD WALL: … (spread/|mean| 0.472, wall 0.30)`
 > `host AU_IB_M   …: SPREAD WALL: … (spread/|mean| 3.000, wall 0.30)`

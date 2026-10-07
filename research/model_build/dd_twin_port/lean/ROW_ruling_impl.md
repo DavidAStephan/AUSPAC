@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 4 — IMPLEMENTING THE RULINGS LEFT WITH THE PRINCIPAL (no battery, no model change)
 Tag: (none — no battery; the ledger edit is a LICENCE RESTATEMENT, not a model change)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/equivalence_ledger.txt, research/model_build/dd_twin_port/lean/ROW_ruling_impl.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/equivalence_ledger.txt, research/model_build/dd_twin_port/lean/ROW_ruling_impl.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_ruling_impl/
 
 ## Object — three items were left with the principal; the principal says implement
@@ -19,7 +19,7 @@ body to a sign exemption is corrected. ⚠ The R18 MECHANISM question is **not**
 measurement I have decides it — and is filed as row **`M10`**.
 
 ## Edits
-1. `dd_twin/aux/equivalence_ledger.txt:64` — a dated `[CORRECTED 2026-09-07, §1.-346]` clause in the
+1. `auspac/aux/equivalence_ledger.txt:64` — a dated `[CORRECTED 2026-09-07, §1.-346]` clause in the
    row's own idiom (it already carries `[RESTATED 2026-08-25]` and `[CORRECTED 2026-09-01, D2]`),
    **QUOTING the superseded words rather than deleting them**. 2. R14/R18 notes; row `M10`; §1.-346.
 

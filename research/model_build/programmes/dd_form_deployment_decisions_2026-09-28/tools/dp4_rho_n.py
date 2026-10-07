@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """dp4_rho_n.py -- DP4.1 (R141, WORKFLOW_DEPLOYMENT_DECISIONS.md): the persistence rho_N of the market employment host's distance from its
-target, on the twin's OWN history (dd_twin/data/dbase_updated.mat, the pilot's database), MATLAB-free.
+target, on the auspac's OWN history (auspac/data/dbase_updated.mat, the pilot's database), MATLAB-free.
   dist_t = AU_N_TARGET_t - log(AU_N_MKT_t)       (the host's error-correction distance, log points)
   S1 FULL SAMPLE  dist_t = c + rho*dist_{t-1} + e_t     [DECIDES -- named in the workflow (DP4.1) before this estimate existed]
   S2 excluding 2020Q1-2021Q4                            (disclosure)
@@ -8,7 +8,7 @@ Also prints the distance at launch (last finite quarter) and the launch-window (
 Writes research/model_build/programmes/dd_form_deployment_decisions_2026-09-28/evidence/dp4/rho_n.txt; the RHO_N line is what unconditional_close.m READS."""
 import numpy as np, scipy.io as sio, pathlib, sys
 R = pathlib.Path(__file__).resolve().parents[3]
-d = sio.loadmat(str(R/'dd_twin'/'data'/'dbase_updated.mat'), squeeze_me=True, struct_as_record=False)
+d = sio.loadmat(str(R/'auspac'/'data'/'dbase_updated.mat'), squeeze_me=True, struct_as_record=False)
 names = [str(x).strip() for x in d['NAMES__']]; DATA = np.asarray(d['DATA__'], float); init = d.get('INIT__')
 col = lambda n: DATA[:, names.index(n)]
 tgt, n = col('AU_N_TARGET'), col('AU_N_MKT')

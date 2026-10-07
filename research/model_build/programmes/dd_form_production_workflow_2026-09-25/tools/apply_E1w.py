@@ -3,9 +3,9 @@
 in the compiled equation's form UNDER DYNAMIC HOMOGENEITY (au_w_anchor = au_w_prod_sr = 1 - au_w_pac_L1, production's own restriction,
 kept); the EC speed au_ecm_pac_w = lambda_rw_lvl is a CLOSED item (register 5) and is held, as are the slope, the rw-gap and the spill
 legs. Adopted iff |t| >= 1.96; the two homogeneity legs then move with it.
-Usage: python3 apply_E1w.py --root <dd_twin dir>"""
+Usage: python3 apply_E1w.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-w (register 1.-605)'
 def edit(rel, pairs):

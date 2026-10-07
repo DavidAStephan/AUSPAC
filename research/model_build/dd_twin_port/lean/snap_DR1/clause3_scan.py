@@ -7,12 +7,12 @@ on fields a reader has to hold in their head: `t1_label`, `t1b_sign_ok` BEFORE a
 ratio, and whether the R8 block is empty. §1.-351's cause column was wrong twice for want of a side
 test; this is the same class of work and it should not be eyeballed either.
 
-WHAT IT DOES. Compares `dd_twin/parity/biphasic_legs.csv` at a GIT REF (default HEAD, i.e. the
+WHAT IT DOES. Compares `auspac/parity/biphasic_legs.csv` at a GIT REF (default HEAD, i.e. the
 pre-stage state) against the live file, and classifies TWO kinds of movement.
 
 (1) every leg whose `t1b_sign_ok` moved (the sign at production's own peak quarter):
 
-  1 -> 0, |twin| < NEGL BOTH sides  knife-edge, NOT a kill      (row KE2: the sign flipped
+  1 -> 0, |auspac| < NEGL BOTH sides  knife-edge, NOT a kill      (row KE2: the sign flipped
                                     between two rounding errors; BOTH-sides closes the loophole)
   1 -> 0, label INVERTED            CLAUSE-3(b) KILL          (the §1.-299 refinement's own trigger)
   1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
@@ -29,7 +29,7 @@ pre-stage state) against the live file, and classifies TWO kinds of movement.
   HELPER, never this PATH. The test is unchanged; it now runs before the INVERTED kill.
 
 (2) ⭐ ROW T2.1: every leg whose ARGMAX (`reported` -- MEASURED equal, on all 135 shared legs at HEAD
-    2026-09-11, to the `twin` column of equivalence_legs.csv that diff_legs.py flips on) crossed
+    2026-09-11, to the `auspac` column of equivalence_legs.csv that diff_legs.py flips on) crossed
     the certified sign -- the L34A class. §1.-321 reverted L34A on `eps_g/exports_pct` flipping
     AWAY at argmax with `t1b_sign_ok` 0 -> 0 (INVERTED, ratio 0.6645), and §1.-343 REFUSED R14(iii)
     because it "would exempt the leg class that reverted L34A". Until T2.1 this scanner skipped every
@@ -58,9 +58,9 @@ assertion.
 ⭐ AND IT PRINTS THE LEGS A ROW PRE-REGISTERED AS ITS KILL RISK, whether or not they moved, because
 "the leg I predicted would flip did not" is a result and a silent absence is not.
 
-USAGE:  python3 dd_twin/aux/clause3_scan.py [--ref HEAD] [--pre FILE] [--post FILE] [--watch shock/leg ...]
+USAGE:  python3 auspac/aux/clause3_scan.py [--ref HEAD] [--pre FILE] [--post FILE] [--watch shock/leg ...]
         --pre/--post score two saved CSVs instead of (git ref, live file) -- a REPLAY, never evidence
-        about the working tree (dd_twin/aux/revert_replay.py uses them).
+        about the working tree (auspac/aux/revert_replay.py uses them).
 EXIT:   0 no clause-3 kill, 1 at least one.
 """
 import argparse, csv, io, os, re, subprocess, sys
@@ -70,10 +70,10 @@ ROOT = os.path.dirname(HERE)
 REPO = os.path.dirname(ROOT)
 CSV = os.path.join(ROOT, 'parity', 'biphasic_legs.csv')
 PIN = os.path.join(HERE, 'equivalence_pin.txt')
-REL = 'dd_twin/parity/biphasic_legs.csv'
+REL = 'auspac/parity/biphasic_legs.csv'
 
 
-# ⚠ READ THE FLOOR FROM THE SINGLE SOURCE, never typed here. dd_twin/parity/negl_floor.m is the one
+# ⚠ READ THE FLOOR FROM THE SINGLE SOURCE, never typed here. auspac/parity/negl_floor.m is the one
 # definition; this PARSES it, so the two cannot drift apart silently. Refuses rather than guesses.
 def _negl_floor():
     p = os.path.join(ROOT, 'parity', 'negl_floor.m')
@@ -99,9 +99,9 @@ KNIFE = _knife()
 
 
 def _both_negligible(o, n):
-    """True when |twin at the certified peak| is below the floor BEFORE *and* AFTER."""
+    """True when |auspac at the certified peak| is below the floor BEFORE *and* AFTER."""
     try:
-        return abs(float(o['twin_at_cert_peak'])) < NEGL and abs(float(n['twin_at_cert_peak'])) < NEGL
+        return abs(float(o['auspac_at_cert_peak'])) < NEGL and abs(float(n['auspac_at_cert_peak'])) < NEGL
     except (TypeError, ValueError, KeyError):
         return False
 
@@ -164,7 +164,7 @@ def classify_t1b(k, o, n, R8):
         if 'LOBE-ORDER' in lab:
             return 'lobe-order switch, pinned OPEN -- NOT a kill', False
         if _both_negligible(o, n):
-            # ⭐⭐⭐ THE TWIN-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a twin-side
+            # ⭐⭐⭐ THE AUSPAC-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a auspac-side
             # floor because "drive a leg to zero and it can never be killed". That loophole is
             # real for a floor on the AFTER value alone. It is CLOSED by requiring BOTH sides:
             # a stage cannot manufacture its own exemption, because the BEFORE value is HEAD's
@@ -178,8 +178,8 @@ def classify_t1b(k, o, n, R8):
             # so it was UNREACHABLE for row 3.1's leg (eps_g/real_exchange_rate_pct, labelled
             # INVERTED, -0.000752 -> +0.00504 against cert -0.1276) -- the case it was built for.
             # The INVERTED branch above now defers to this test; the test itself is unchanged.
-            return ('KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor %.0e on BOTH sides (%s -> %s)'
-                    % (NEGL, (o['twin_at_cert_peak'] or '?')[:11], (n['twin_at_cert_peak'] or '?')[:11]), False)
+            return ('KNIFE-EDGE, NOT a kill: |auspac@certQ| below the floor %.0e on BOTH sides (%s -> %s)'
+                    % (NEGL, (o['auspac_at_cert_peak'] or '?')[:11], (n['auspac_at_cert_peak'] or '?')[:11]), False)
         if 'T1b-NEGL' in lab:
             # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
             # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and
@@ -210,7 +210,7 @@ def classify_argmax(k, o, n, R8):
         return None
     so, sn = o['t1b_sign_ok'].strip(), n['t1b_sign_ok'].strip()
     lab = (n['t1_label'] or '').strip()
-    ratio = f(n.get('twin_lobe_ratio'))
+    ratio = f(n.get('auspac_lobe_ratio'))
     if so == '1' and sn == '0':
         return 'AWAY, and t1b 1 -> 0 on the same leg -- scored ONCE, in the t1b section above', False, 'DEFER'
     if k in R8:
@@ -273,13 +273,13 @@ def main():
           % (len(OLD), len(NEW), len(R8), R8 if R8 else '(empty -- the R8 sentence exempts nothing)'))
     for k, text, kill in res['t1b']:
         o, n = OLD[k], NEW[k]
-        ratio = f(n['twin_lobe_ratio'])
+        ratio = f(n['auspac_lobe_ratio'])
         print('  %-13s %-24s t1b_sign_ok %s -> %s  label %-14s lobe_ratio %-7s '
-              'twin_at_cert_peak %-12s cert %s   => %s'
+              'auspac_at_cert_peak %-12s cert %s   => %s'
               % (k[0], k[1], o['t1b_sign_ok'].strip() or '-', n['t1b_sign_ok'].strip() or '-',
                  (n['t1_label'] or '').strip() or '(none)',
                  ('%.4f' % ratio) if ratio is not None else 'NaN',
-                 (n['twin_at_cert_peak'] or '')[:12], n['cert'], text))
+                 (n['auspac_at_cert_peak'] or '')[:12], n['cert'], text))
     if not res['t1b']:
         print('  no leg changed t1b_sign_ok')
     print('')
@@ -297,7 +297,7 @@ def main():
     for k in sorted(NEW):
         n = NEW[k]
         if n['t1b_sign_ok'].strip() == '0' and 'INVERTED' in (n['t1_label'] or ''):
-            r = f(n['twin_lobe_ratio'])
+            r = f(n['auspac_lobe_ratio'])
             print('    %-13s %-24s lobe_ratio %s %s' % (k[0], k[1],
                   ('%.4f' % r) if r is not None else 'NaN',
                   '(FRAGILE >= %.2f)' % KNIFE if (r is not None and r >= KNIFE) else ''))
@@ -312,9 +312,9 @@ def main():
             o, n = OLD.get((sh, lg)), NEW.get((sh, lg))
             if not o or not n:
                 print('    %-13s %-24s ABSENT from one side -- cannot be scored' % (sh, lg)); continue
-            print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s twin_at_cert_peak %s -> %s'
+            print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s auspac_at_cert_peak %s -> %s'
                   % (sh, lg, o['t1b_sign_ok'], n['t1b_sign_ok'], (n['t1_label'] or '(none)').strip(),
-                     (o['twin_at_cert_peak'] or '')[:11], (n['twin_at_cert_peak'] or '')[:11]))
+                     (o['auspac_at_cert_peak'] or '')[:11], (n['auspac_at_cert_peak'] or '')[:11]))
     kills = res['kills']
     print('')
     print('CLAUSE 3: %s' % ('PASS -- no kill' if not kills else

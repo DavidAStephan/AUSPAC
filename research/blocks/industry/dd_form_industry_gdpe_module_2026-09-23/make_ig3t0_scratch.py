@@ -13,7 +13,7 @@
 import csv, pathlib, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-MODEL = REPO / 'dd_twin' / 'model'
+MODEL = REPO / 'auspac' / 'model'
 src = (MODEL / 'consumption_joint.mod').read_text()
 B = {r[0]: float(r[1]) for r in csv.reader(open(REPO / 'data' / 'io_bridge_coefficients.csv')) if r and r[0][:3] in ('mn_', 'ag_')}
 

@@ -19,13 +19,13 @@ Supersedes `NEXT_SESSION_dd_twin_convention_ruling.md`. Standing driver:
 
 **Read first:** register **§1.-117**, then §1.-116 and §1.-115, and §1.-95 (which named the debt);
 `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P21_P22,P20,P19,P18,P16}.md`; rules
-`DECISION_RULE_{P16..P22}.md`; `dd_twin/README.md` (the three newest trap blocks are this chain's).
-Reports: `dd_twin/probes/pf_pereq2_probe_report.txt`, `pf_pereq_probe_report.txt`,
+`DECISION_RULE_{P16..P22}.md`; `auspac/README.md` (the three newest trap blocks are this chain's).
+Reports: `auspac/probes/pf_pereq2_probe_report.txt`, `pf_pereq_probe_report.txt`,
 `pf_convention_solve_probe_report.txt`, `pf_convention_window_probe_report.txt`,
 `pf_hostsreal_window_probe_report.txt`.
 
 ⚠ **What IS adopted, and what is not.** ⭑ **Live**: the per-equation stopping rule on the ramped
-path — `dd_twin/model/pf_solve_ramp.m` + `pf_solve_pereq.m` (§1.-117, battery-clean).
+path — `auspac/model/pf_solve_ramp.m` + `pf_solve_pereq.m` (§1.-117, battery-clean).
 **Untouched**: `res_carry='none'`, `res_window=1`, `TOL_REL=1e-13`, the 1e-10 wall,
 `pf_solve_twin.m` and its 16 direct call sites, and every battery item. The eleven battery reports
 on disk are the **post-adoption** record and every token is unchanged from before it.
@@ -147,9 +147,9 @@ with the business-investment IRF re-published (**14.9 %**, measured at `res_wind
 
 ## §6 Standing traps and hard rules
 
-See `dd_twin/README.md`. Load-bearing here: judge by report **tokens**, never exit codes — and note
+See `auspac/README.md`. Load-bearing here: judge by report **tokens**, never exit codes — and note
 that a shell `&&` chain that short-circuits leaves **no report at all** while the task still reports
-success (hit this session); never `run()` twin scripts — call BY NAME with CWD = `dd_twin/model/`;
+success (hit this session); never `run()` twin scripts — call BY NAME with CWD = `auspac/model/`;
 **`dynatol.f` is a STOPPING rule and `d.relres` the CORRECTNESS test** — the whole of §1 turns on it;
 **a stalled Newton can be a finished, correct solve** — print `relres` beside `ok` before calling
 anything a failure; print `d.ok`/`d.iter`/`d.tolf`/`d.absres`/`d.fp` **for every solve an item needs,

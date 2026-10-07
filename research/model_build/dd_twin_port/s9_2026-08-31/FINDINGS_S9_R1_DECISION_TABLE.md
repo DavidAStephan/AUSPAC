@@ -19,7 +19,7 @@
 Every Class-A host in the twin fits its own AU speeds and is then overwritten by
 production's literal one line later, so the AU answer already exists inside every pilot
 run and is thrown away. R1 built a documented, default-off probe switch
-(`dd_twin/r1_native.m`, `AUSPAC_R1_NATIVE`) that declines that overwrite for ONE named
+(`auspac/r1_native.m`, `AUSPAC_R1_NATIVE`) that declines that overwrite for ONE named
 host, and ran **eight pilots**: the shipped baseline plus one per Class-A host.
 **0 aborts in all eight.** Nothing landed: the tree ends the stage on the default path,
 re-validated by a second full battery. The table below is the output; the principal picks
@@ -225,7 +225,7 @@ production's favour** — which is exactly the input the principal needs to deci
 | `probes/*_reports/` | the archived `monetary_irf` / `pilot_gate` / `tot_parking` / `govt_shock` / `cutover_package` / block report per probe |
 | `probes/R1_probe_driver_output.txt` | the probe driver's output verbatim, with each run's ABORT COUNTER (run-rule 2). ⚠ The raw MATLAB console logs are run-detritus under the repo's `*.log` convention and are NOT tracked; this file is the evidence they carried |
 | `r1_fiscal_native_se_report.txt` | fiscal's native significance, computed here because the block never printed it |
-| `dd_twin/r1_native.m` | the instrument, default-off and asserted inert |
+| `auspac/r1_native.m` | the instrument, default-off and asserted inert |
 
 **S9 R1: COMPLETE — the decision table is the principal's.**
 
@@ -250,7 +250,7 @@ stores `oo_.pac.<model>.covariance` and `.student` at 247-248, and **prints** `E
 `t-statistic` / `Std. Error` via `dyn_table` at 266-268. The block runs **after** the optimiser
 branch, so it applies to `'annealing'` too. The scoping cited line 244 (`.residual`); the
 covariance is five lines below it. ⭐ **The t-statistics were already printed in
-`dd_twin/T15A_pilot.log` — this session's own predecessor battery — for all five PAC hosts.**
+`auspac/T15A_pilot.log` — this session's own predecessor battery — for all five PAC hosts.**
 
 ## What the numbers decide
 

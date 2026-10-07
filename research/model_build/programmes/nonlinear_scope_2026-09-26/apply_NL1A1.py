@@ -2,9 +2,9 @@
 """apply_NL1A1.py -- ROW NL1-A1 (register 1.-621): dwelling VA reads the EXACT dwelling stock. AU_KDW_L = log(AU_KH) (the live exact PIM,
 same delta_h) replaces the log-linear accumulator AU_KDW_L(-1) + AU_K_DW_G + au_g_y/100; its history is log(AU_KH); build_sector_layer
 re-inverts AU_QADJ_DW on it, so dwelling VA at launch is unchanged. AU_K_DW_G (the growth-gap state the demand accumulators read) is NOT
-touched -- row A3 owns it. Usage: python3 apply_NL1A1.py --root <dd_twin dir>"""
+touched -- row A3 owns it. Usage: python3 apply_NL1A1.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL1-A1 (register 1.-621)'
 def edit(rel, pairs):

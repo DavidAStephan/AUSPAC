@@ -1,16 +1,16 @@
 function [oo, d] = pf_solve_pereq(Tn, a, opt)
-% pf_solve_pereq — a PER-EQUATION stopping rule for the twin's PF solve, as an OUTER LOOP
-% around pf_solve_twin. Rule DECISION_RULE_P19.md. Register §1.-115.
+% pf_solve_pereq — a PER-EQUATION stopping rule for the auspac's PF solve, as an OUTER LOOP
+% around pf_solve_auspac. Rule DECISION_RULE_P19.md. Register §1.-115.
 %
 % ⭑ LIVE ON THE RAMPED PATH SINCE §1.-117 (rules DECISION_RULE_P21/P22.md): `pf_solve_ramp.m` calls
 % this at every rung with `pereq = 0`. [superseded] it was a prototype at §1.-116 and this header
 % then read "NOTHING IN THE BATTERY CALLS THIS", which stopped being true when the ramp adopted it.
-% ⚠ `pf_solve_twin.m` IS still untouched and its 16 DIRECT call sites — every seed, every negative
+% ⚠ `pf_solve_auspac.m` IS still untouched and its 16 DIRECT call sites — every seed, every negative
 % control, every exhibit leg — keep the infinity-norm rule. The adoption was scoped to the ramped
 % path deliberately: it owns every solve that failed, and it is three call sites, not sixteen.
 %
 % WHY IT EXISTS. §1.-95 named the debt: `options_.dynatol.f` is a single INFINITY-NORM ABSOLUTE
-% scalar (`dynatol.f = tolrel * max|endo|`) while the CORRECTNESS test, `pf_resid_twin`'s d.relres,
+% scalar (`dynatol.f = tolrel * max|endo|`) while the CORRECTNESS test, `pf_resid_auspac`'s d.relres,
 % normalises each equation by its own scale. One scalar cannot be tight where LEG B's residual lives
 % and loose where the shocked path's does. §1.-115 measured that costing the ruled `res_carry`
 % flip: the shocked solve stalls at ramp rung T = 100 with `absres` 2.047e-09 against `dynatol.f`
@@ -38,9 +38,9 @@ function [oo, d] = pf_solve_pereq(Tn, a, opt)
 %   .inner      Newton iterations per outer burst (default 1)
 %   .tolrel     the LOOSE inner stopping rule (default 1e-11, deliberately looser than TOL_REL so
 %               Dynare stops on `maxit` rather than on its own wall)
-%   .guess      initial path; everything else is passed through to pf_solve_twin unchanged.
+%   .guess      initial path; everything else is passed through to pf_solve_auspac unchanged.
 %
-% Returns pf_solve_twin's `d` from the LAST burst, plus:
+% Returns pf_solve_auspac's `d` from the LAST burst, plus:
 %   d.pereq_mode  'CONVERGED' | 'NON-CONVERGED' | 'DIVERGED' | 'STALLED' (D-PEREQ, rule P19 §4)
 %   d.outer       outer iterations used
 %   d.hist        [outer, absres, relres, dyn_ok] per burst — the descent path, never summarised away
@@ -85,7 +85,7 @@ oo = []; d = struct('ok', false, 'relres', NaN, 'absres', NaN);
 prev_rel = Inf;
 for k = 1:outer_max
     if ~isempty(guess), o.guess = guess; end
-    [oo, d] = pf_solve_twin(Tn, a, o);
+    [oo, d] = pf_solve_auspac(Tn, a, o);
     hist(end+1, :) = [k, d.absres, d.relres, double(d.ok)];  %#ok<AGROW>
     d.dynare_ok = d.ok;
     % ⚠ `d.iter` is re-reported as the CUMULATIVE Newton count. The last burst's own value is

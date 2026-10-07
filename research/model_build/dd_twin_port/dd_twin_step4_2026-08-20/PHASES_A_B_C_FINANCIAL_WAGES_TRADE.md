@@ -201,4 +201,4 @@ supply block, no Taylor rule, and reduced belief companions.
    than §1.-73 thought.
 4. **Fiscal** is the last block of §4 and is not built; the supply side is not in §4's scope at all
    and is the natural next scoping question.
-5. R6 holds: nothing in `dd_twin/` is conformance evidence for production, or the reverse.
+5. R6 holds: nothing in `auspac/` is conformance evidence for production, or the reverse.

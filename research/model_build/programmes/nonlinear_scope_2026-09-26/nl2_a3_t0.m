@@ -1,6 +1,6 @@
 % nl2_a3_t0 -- ROW NL2-A3 Tier 0: the EXACT non-market IO-content level against the RECORD's
 % recorded (growth-form) AU_Q_NMK_DEM_L, decomposed by leg, on HISTORY (dbase_updated, NO MODEL
-% CHANGE) and on the R0 no-shock projection (CWD dd_twin/model, mirrors nl2_a2_t0.m / nl_baseline_snap.m).
+% CHANGE) and on the R0 no-shock projection (CWD auspac/model, mirrors nl2_a2_t0.m / nl_baseline_snap.m).
 % S = au_n_cnr*(HH_COR - C_RK) + au_n_crent*C_RK*e^{chi_csup*YDW} + au_n_ib*IB_NM + phi_mcapex_nmk*IB_M
 %   + au_n_ih*IH + au_w_nm_g*G + au_n_gi*IG + au_n_xoth*X_NR + au_n_xres*X_RES        (SPEC_NL2-A3.md Sec.0)
 % C_RK = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent, au_od_rent = dw_c/s_crent_val (the IO bridge, DATA).
@@ -8,7 +8,7 @@
 % cumulant). Neither model nor data is touched here -- au_od_rent and all au_n_*/au_w_* legs are
 % READ from the CURRENT (pre-row) compiled model and the IO bridge CSV, exactly as build_sector_layer.m
 % and the retired supply.m history block already read them.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl2_a3: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl2_a3: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'nl2_a3_t0.txt');
@@ -67,7 +67,7 @@ for k = 1:numel(Lh)
 end
 
 % ---- R0 NO-SHOCK PROJECTION (T=200), the base path this row will run against ------------------
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 sg = @(nm) s0.(nm)(rs).data;
 YDWp = sg('AU_YHAT_DW_GAP'); QDWp = sg('AU_Q_DW');
 CRKp = QDWp.*exp(-YDWp)/od_rent;

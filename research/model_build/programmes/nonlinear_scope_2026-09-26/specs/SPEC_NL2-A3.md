@@ -58,7 +58,7 @@ q_dwellings); `au_od_rent` (`data/io_bridge_coefficients.csv`).
 changed.
 
 ## §1 Edit list (every anchor verbatim; each occurs once)
-**E1 `dd_twin/blocks/supply.mod`**
+**E1 `auspac/blocks/supply.mod`**
 - (a) After the var-list line `AU_Q_NMK_DEM_L` (:126) insert `AU_C_RENT_K   // ROW NL2-A3: rent consumption at a zero dwelling gap, $bn (OD output at the capital stock / au_od_rent)`.
 - (b) Anchor `AU_Q_M AU_Q_NMK AU_Q_AG AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads` → `AU_Q_M AU_Q_NMK AU_Q_AG AU_Q_DW AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads; ROW NL2-A3: AU_Q_DW, the rent base`.
 - (c) After `AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod` insert
@@ -80,7 +80,7 @@ changed.
   Rewrite the comment block at :853-901 (the §0 proof, the farm disclosure, and the dropped θ_dem_nmk leg: a level carries no increment
   for an error-correction term). Mark the fused-accumulator and capex text `[superseded]`.
 
-**E2 `dd_twin/blocks/supply.m`**
+**E2 `auspac/blocks/supply.m`**
 - (a) Replace from `b82g = @(x) [NaN; diff(log(x))];` through the C5 assert (:723-743):
   - `au_od_rent` read from `../../data/io_bridge_coefficients.csv` (the build_sector_layer:140-142 regex, with the `dw_cnr == 0` assert).
   - `QDW` = panel q_dwellings/1000, aligned as build_sector_layer:16-21.
@@ -93,16 +93,16 @@ changed.
 - (d) Anchor `     'AU_Q_NMK_DEM_L', ...   % M6 STAGE 8b TRANCHE 2` → `     'AU_Q_NMK_DEM_L', 'AU_C_RENT_K', ...   % M6 STAGE 8b TRANCHE 2; ROW NL2-A3: RULE 15, the name in the list in the same edit`.
 - (e) Report prose at :1007-1008, :1104, :1124-1138 and :1169 restated.
 
-**E3 `dd_twin/blocks/fiscal.m`**: no numeric edit. The comment at :628-631 becomes "both are RAW log levels (×w); the constant carries
+**E3 `auspac/blocks/fiscal.m`**: no numeric edit. The comment at :628-631 becomes "both are RAW log levels (×w); the constant carries
 log(Q_NMK/S)". C-D4's message anchor `'The build-order deferral that keeps AU_Q_NMK_DEM_L PARTIAL is over: restore ' ...` (+2 lines) →
 "a non-zero theta_dem_nmk needs a partial-adjustment respecification of AU_Q_NMK_L".
 
 **E4 `fiscal.mod`**: prose comments at :200, :959-977 and :1024-1025.
 
-**E5 `dd_twin/data/build_sector_layer.m`**: after `TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];` add C-A3-3a (supply's value
+**E5 `auspac/data/build_sector_layer.m`**: after `TP = [TP; {'au_od_rent', bw('dw_c')/bw('s_crent_val')}];` add C-A3-3a (supply's value
 equals the identities value, relative < 1e-12). After the sector loop (:42) add C-A3-3b.
 
-**E6 `dd_twin/aux/check_zero_lock.py`**: anchor `'AU_Q_NMK_DEM_L and disclosed at supply.mod:734-735 / fiscal.m:623-644. Guarded on '` →
+**E6 `auspac/aux/check_zero_lock.py`**: anchor `'AU_Q_NMK_DEM_L and disclosed at supply.mod:734-735 / fiscal.m:623-644. Guarded on '` →
 `'AU_Q_NMK_DEM_L, now the exact LEVEL of the IO-content sum (ROW NL2-A3), which has no increment to carry it; see fiscal.m C-D4. Guarded on '`. The lock itself is unchanged.
 
 **E7 Pins (hand acts after the pilot, never before the result):**

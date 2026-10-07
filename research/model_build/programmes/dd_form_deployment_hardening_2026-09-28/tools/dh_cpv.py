@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""dh_cpv.py save|compare <dir> [--allow NAME ...] -- C-PV strict for the DH rows: every dd_twin/simulation/**/*.inc byte-identical and every
-h_pac_*/pac_* parameter literal in every compiled dd_twin/model/consumption_joint*.mod value-identical to the snapshot. --allow names
+"""dh_cpv.py save|compare <dir> [--allow NAME ...] -- C-PV strict for the DH rows: every auspac/simulation/**/*.inc byte-identical and every
+h_pac_*/pac_* parameter literal in every compiled auspac/model/consumption_joint*.mod value-identical to the snapshot. --allow names
 parameter literals a row is pre-registered to move (printed, never silently)."""
 import sys, pathlib, re, json, hashlib
-R = pathlib.Path(__file__).resolve().parents[3]; T = R/'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3]; T = R/'auspac'
 mode, d = sys.argv[1], pathlib.Path(sys.argv[2]); allow = set(sys.argv[sys.argv.index('--allow')+1:]) if '--allow' in sys.argv else set()
 def snap():
     inc = {str(p.relative_to(T)): p.read_text(errors='replace') for p in sorted((T/'simulation').rglob('*.inc'))}

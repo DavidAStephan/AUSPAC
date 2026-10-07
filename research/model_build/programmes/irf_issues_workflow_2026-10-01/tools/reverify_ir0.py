@@ -3,7 +3,7 @@
 
 Each claim names candidate arms (the real-held arm AND its '_neer' clone where the reviewer did not say which -- SUMMARY_peaks.md reads
 the '_neer' arm wherever the paper holds the nominal rate), regimes, a variable, a unit and a statistic. A claim MATCHES if some
-candidate reproduces the reviewer's number within rounding: |twin - claim| <= max(ATOL, RTOL*|claim|) and, for min/max claims with a
+candidate reproduces the reviewer's number within rounding: |auspac - claim| <= max(ATOL, RTOL*|claim|) and, for min/max claims with a
 stated h, the same h within +/-1. Every candidate's value is printed, so a MATCH says WHICH arm/regime the reviewer read.
 
   python3 reverify_ir0.py > ../evidence/ir0/reverify_numbers.md
@@ -81,8 +81,8 @@ claim('M1 R', 'R0 output gap -0.75 at Q1 (h=1)', nr(A), ['R0'], 'output_gap', 'p
 claim('M1 R', 'R0 output gap -0.75 at Q1 (h=0)', nr(A), ['R0'], 'output_gap', 'pp', ('at', 0), -0.75)
 for h, v in zip([0, 1, 4], [0.47, 0.74, 0.94]):
     claim('M1 R', 'nominal wage level', nr(A), R3, 'nominal_wage', 'pct_dev_level', ('at', h), v)
-claim('M1 R', 'FR-BDF 5.2.7 twin CPI +0.04@11', nr('prod_1pct_phased_ruleoff'), ['R0'], 'inflation_cpi', 'pct_yoy_pp', ('at', 11), 0.04)
-claim('M1 R', 'Fig 9 anticipated twin CPI +0.14@26', nr('prod_1pct_ant20_fxfix'), R3, 'inflation_cpi', 'pct_yoy_pp', ('at', 26), 0.14)
+claim('M1 R', 'FR-BDF 5.2.7 auspac CPI +0.04@11', nr('prod_1pct_phased_ruleoff'), ['R0'], 'inflation_cpi', 'pct_yoy_pp', ('at', 11), 0.04)
+claim('M1 R', 'Fig 9 anticipated auspac CPI +0.14@26', nr('prod_1pct_ant20_fxfix'), R3, 'inflation_cpi', 'pct_yoy_pp', ('at', 26), 0.14)
 # ------------------------------------------------------------------------------------------------ M2
 A = 'mon_100bp'
 for (r, h, v) in [('R0', 8, -0.157), ('R0', 20, 0.156), ('HY', 8, -0.18), ('HY', 20, 0.177), ('MCE', 4, -0.137), ('MCE', 16, 0.105)]:
@@ -102,8 +102,8 @@ for (r, h, v) in [('MCE', 1, 0.44), ('MCE', 20, -0.078), ('MCE', 30, -0.114), ('
 claim('M3 V', 'nominal FX MCE peak', [A], ['MCE'], 'exchange_rate', 'pct_dev_level', ('max',), 0.624, 4)
 claim('M3 V', 'nominal FX HY peak', [A], ['HY'], 'exchange_rate', 'pct_dev_level', ('max',), 0.559, 4)
 claim('M3 V', 'policy MCE +0.203@30', [A], ['MCE'], 'policy_rate', 'pp_ann', ('at', 30), 0.203)
-claim('M3 R', 'FR-BDF 6.2.5 easing twin HY FX -0.24 at impact (h=0)', ['mon_m100bp'], ['HY'], 'exchange_rate', 'pct_dev_level', ('at', 0), -0.24)
-claim('M3 R', 'FR-BDF 6.2.5 easing twin HY FX -0.24 at impact (h=1)', ['mon_m100bp'], ['HY'], 'exchange_rate', 'pct_dev_level', ('at', 1), -0.24)
+claim('M3 R', 'FR-BDF 6.2.5 easing auspac HY FX -0.24 at impact (h=0)', ['mon_m100bp'], ['HY'], 'exchange_rate', 'pct_dev_level', ('at', 0), -0.24)
+claim('M3 R', 'FR-BDF 6.2.5 easing auspac HY FX -0.24 at impact (h=1)', ['mon_m100bp'], ['HY'], 'exchange_rate', 'pct_dev_level', ('at', 1), -0.24)
 # ------------------------------------------------------------------------------------------------ M4
 A = 'tp_100bp_rho06'
 claim('M4 R', '|FX| <= 0.07 (largest |FX|, R0)', [A], ['R0'], 'exchange_rate', 'pct_dev_level', ('absmax',), 0.07)
@@ -221,9 +221,9 @@ claim('C1 R', 'wdr GDP nominal-held +0.98 (max)', ['wdr_ar09_1pctgdp_fxfix_neer'
 claim('C1 R', 'wdr GDP real-held +0.64 (max)', ['wdr_ar09_1pctgdp_fxfix'], R3, 'gdp', 'pct_dev_level', ('max',), 0.64)
 # ------------------------------------------------------------------------------------------------ C3 / C4 / C5 / C6
 claim('C3 R', 'productivity potential +0.66@0', nr('prod_1pct_sustained_fxfix'), R3, 'potential_output', 'pct_dev_level', ('at', 0), 0.66)
-claim('C4 R', 'FR-BDF 5.2.1 twin real FX +0.589@5', ['mon_100bp'], ['R0'], 'real_exchange_rate', 'pct_dev_level', ('at', 5), 0.589)
-claim('C4 R', 'FR-BDF 5.2.1 twin nominal FX +0.478@5', ['mon_100bp'], ['R0'], 'exchange_rate', 'pct_dev_level', ('at', 5), 0.478)
-claim('C4 R', 'FR-BDF 5.2.1 twin price level -0.151@5', ['mon_100bp'], ['R0'], 'price_level', 'pct_dev_level', ('at', 5), -0.151)
+claim('C4 R', 'FR-BDF 5.2.1 auspac real FX +0.589@5', ['mon_100bp'], ['R0'], 'real_exchange_rate', 'pct_dev_level', ('at', 5), 0.589)
+claim('C4 R', 'FR-BDF 5.2.1 auspac nominal FX +0.478@5', ['mon_100bp'], ['R0'], 'exchange_rate', 'pct_dev_level', ('at', 5), 0.478)
+claim('C4 R', 'FR-BDF 5.2.1 auspac price level -0.151@5', ['mon_100bp'], ['R0'], 'price_level', 'pct_dev_level', ('at', 5), -0.151)
 claim('C4 R', 'sustained oil trade balance +0.02', nr('oil_10pct_sustained_fxfix'), R3, 'trade_balance', 'pp', ('at', 40), 0.02)
 A = nr('mon_100bp_16q_ruleoff')
 claim('C5 R', 'Fig 9 R0 employment +0.50@34', A, ['R0'], 'employment', 'pct_dev_level', ('at', 34), 0.50)
@@ -245,10 +245,10 @@ claim('C7 R', 'comparator fiscal unemployment HY -0.41', nr('fisc_1pct_rho09_rul
 claim('C7 R', 'comparator fiscal unemployment MCE -0.30', nr('fisc_1pct_rho09_ruleoff'), ['MCE'], 'unemployment_rate', 'pp', ('min',), -0.30)
 
 # ------------------------------------------------------------------------------------------------ output
-print(f"# IR0.4 re-verification, twin side (generated by tools/reverify_ir0.py)\n\nCSV `{D['csv']}` (mtime {D['mtime']:.0f}).")
-print(f"Tolerance: |twin - claim| <= max({ATOL}, {RTOL:.0%} x |claim|); min/max claims with a stated h must agree on h to +/-1.")
+print(f"# IR0.4 re-verification, auspac side (generated by tools/reverify_ir0.py)\n\nCSV `{D['csv']}` (mtime {D['mtime']:.0f}).")
+print(f"Tolerance: |auspac - claim| <= max({ATOL}, {RTOL:.0%} x |claim|); min/max claims with a stated h must agree on h to +/-1.")
 print("Arms tried: the arm named and its `_neer` clone wherever the finding does not say which; every regime the finding allows.\n")
-print('| finding | verdict | claim | variable | statistic | claimed | twin (matching candidates, else nearest 3) |\n|---|---|---|---|---|---|---|')
+print('| finding | verdict | claim | variable | statistic | claimed | auspac (matching candidates, else nearest 3) |\n|---|---|---|---|---|---|---|')
 for r in OUT:
     print('| ' + ' | '.join(r) + ' |')
 n = {k: sum(1 for r in OUT if r[1] == k) for k in ('MATCH', 'DIFFERS', 'NO DATA')}

@@ -2,9 +2,9 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 29292b3e | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01 -->
 
-Source: `dd_twin/parity/shock_battery_report.txt` at `29292b3e`, its own
+Source: `auspac/parity/shock_battery_report.txt` at `29292b3e`, its own
 *"THE NEW FINDINGS, in full"* block. Registry coverage read from
-`dd_twin/parity/shock_battery.m:118-193` (the `ATTR` table).
+`auspac/parity/shock_battery.m:118-193` (the `ATTR` table).
 
 ⛔ **THIS MEMO ADDS NO REGISTRY ENTRY.** Rule P40 K6 forbids attributing a miss after seeing
 it. Everything below is recorded in the form K6 itself prescribes — *"a NEW FINDING WITH A
@@ -143,7 +143,7 @@ non-primary". It is 1. Recorded because the wrong version is the useful half of 
 ## §4 NINE ALREADY CARRY A WRITTEN VERDICT — IN A GUARD THAT CANNOT SEE THEM
 
 ⭐ **This is the second structural finding.** Nine of the twelve independent legs already have a
-written, reasoned adjudication in `dd_twin/aux/equivalence_pin.txt` (Check Z's DEFECT pin). The
+written, reasoned adjudication in `auspac/aux/equivalence_pin.txt` (Check Z's DEFECT pin). The
 shock battery cannot see it, because the two guards keep **separate registries of the same
 facts** — Check Z's pin and `shock_battery.m`'s frozen `ATTR` table.
 

@@ -2,17 +2,17 @@
 dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
 ==============================================================================================
 run stamp: 2026-10-06 21:39:41
-bands    : dd_twin/parity/class_bands.txt  [09-25 13:21]  42 banded rows, 29 sign-only, 30 regime rows, 4 order rows
+bands    : auspac/parity/class_bands.txt  [09-25 13:21]  42 banded rows, 29 sign-only, 30 regime rows, 4 order rows
 artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
-   table     [10-06 21:39] dd_twin/probes/class_table_report.txt          <- class_table_probe (row 7.4)
-   pf0       [10-06 11:11] dd_twin/probes/pf_phase0_report.txt            <- run_pf_battery
-   pf2       [10-06 11:27] dd_twin/probes/pf_phase2_report.txt            <- run_pf_battery
-   pfgates   [10-06 11:35] dd_twin/gates/pf_gates_twin_report.txt         <- run_pf_battery
-   pfmon     [10-06 11:33] dd_twin/parity/pf_monetary_irf_report.txt      <- run_pf_battery
-   hybmon    [10-06 11:40] dd_twin/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
-   mon       [10-06 11:10] dd_twin/parity/monetary_irf_report.txt         <- run_pilot
-   e2e3      [10-06 11:34] dd_twin/parity/pf_e2_e3_report.txt             <- run_pf_battery
-   pilot     [10-06 11:10] dd_twin/gates/pilot_gate_report.txt            <- run_pilot
+   table     [10-06 21:39] auspac/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [10-06 11:11] auspac/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [10-06 11:27] auspac/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [10-06 11:35] auspac/gates/pf_gates_auspac_report.txt         <- run_pf_battery
+   pfmon     [10-06 11:33] auspac/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [10-06 11:40] auspac/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [10-06 11:10] auspac/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [10-06 11:34] auspac/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [10-06 11:10] auspac/gates/pilot_gate_report.txt            <- run_pilot
 
 ----------------------------------------------------------------------------------------------
 FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
@@ -25,7 +25,7 @@ FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
 D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
    efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
 ----------------------------------------------------------------------------------------------
-  report [10-06 11:59] dd_twin/probes/lr_neutrality_report.txt; pin present
+  report [10-06 11:59] auspac/probes/lr_neutrality_report.txt; pin present
   horizon: report T=200
   LR1  R0 PASS | MCE PASS | HY PASS
   LR2  R0 PASS | MCE PASS | HY PASS
@@ -176,7 +176,7 @@ D6 PRODUCTION PARITY -- RETIRED (row P0.1 = N0.3, register §1.-580; the charter
 ----------------------------------------------------------------------------------------------
    Nothing is read and nothing is scored here. The shock battery, phase attribution, equivalence battery,
    Check Z and Check Q no longer run in any battery; their LAST MEASURED RUN (L135A, model 12468d041339)
-   is sealed in dd_twin/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).
+   is sealed in auspac/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).
    The production value per banded cell stays printed in the class table as a COMPARATOR (R88).
    D6: RETIRED
 

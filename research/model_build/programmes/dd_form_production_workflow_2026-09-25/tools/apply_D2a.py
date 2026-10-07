@@ -3,8 +3,8 @@
 the auto-mode permission check reserves edits to the repository's model-state tool for the principal's own hand.
 
 What it does to dynare/aux/model_facts.py (nothing else):
-  * DEFAULT source becomes the dd-form MODEL OF RECORD: dd_twin/aux/twin_model_object.json, freshness-checked against the git
-    blob hash of dd_twin/model/consumption_joint.mod, assignment sites read from that joint model.
+  * DEFAULT source becomes the dd-form MODEL OF RECORD: auspac/aux/auspac_model_object.json, freshness-checked against the git
+    blob hash of auspac/model/consumption_joint.mod, assignment sites read from that joint model.
   * `--prod` queries the FEATURE REFERENCE dynare/au_pac.mod exactly as before.
   * A name missing from the dd-form model that exists in au_pac.mod gets an explicit "rerun with --prod" note -- never a silent
     answer from the other model.
@@ -32,19 +32,19 @@ rep('''SOURCE
 `dynare/aux/model_object.json`, produced by `dynare/paper/export_model_object.m`.''',
     '''SOURCE -- ⚖ THE CUTOVER (row D.2a, register §1.-614, 2026-09-26)
 ------
-DEFAULT: the dd-form MODEL OF RECORD -- `dd_twin/aux/twin_model_object.json`, produced by
-`dd_twin/aux/export_twin_model_object.m` (the battery's export leg), freshness-checked against the git blob
-hash of `dd_twin/model/consumption_joint.mod`, assignment sites read from that joint model.
+DEFAULT: the dd-form MODEL OF RECORD -- `auspac/aux/auspac_model_object.json`, produced by
+`auspac/aux/export_auspac_model_object.m` (the battery's export leg), freshness-checked against the git blob
+hash of `auspac/model/consumption_joint.mod`, assignment sites read from that joint model.
 `--prod`: the FEATURE REFERENCE `dynare/au_pac.mod` (the ll production model until 2026-09-26), exactly as
 before -- `dynare/aux/model_object.json`, produced by `dynare/paper/export_model_object.m`.''')
 rep('''JSON_PATH = os.path.join(HERE, "model_object.json")
 MOD_PATH = os.path.join(REPO, "dynare", "au_pac.mod")
 ''', '''# ⚖ D.2a: two models, one selected per call (never mixed). DEFAULT = the dd-form model of record.
 MODELS = {
-    "dd":   {"json": os.path.join(REPO, "dd_twin", "aux", "twin_model_object.json"),
-             "mod": os.path.join(REPO, "dd_twin", "model", "consumption_joint.mod"),
+    "dd":   {"json": os.path.join(REPO, "auspac", "aux", "auspac_model_object.json"),
+             "mod": os.path.join(REPO, "auspac", "model", "consumption_joint.mod"),
              "label": "consumption_joint.mod (dd-form, model of record)",
-             "regen": "the battery's export leg: matlab -batch \\"addpath('dd_twin/aux'); export_twin_model_object\\""},
+             "regen": "the battery's export leg: matlab -batch \\"addpath('auspac/aux'); export_auspac_model_object\\""},
     "prod": {"json": os.path.join(HERE, "model_object.json"),
              "mod": os.path.join(REPO, "dynare", "au_pac.mod"),
              "label": "au_pac.mod (feature reference)",

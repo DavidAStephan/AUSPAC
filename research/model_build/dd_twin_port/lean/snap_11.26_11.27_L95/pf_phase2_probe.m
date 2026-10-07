@@ -1,9 +1,9 @@
-% pf_phase2_probe — THE FORWARD-EXPECTATIONS TWIN (register §1.-80 Phase 2, §1.-81 fixed).
+% pf_phase2_probe — THE FORWARD-EXPECTATIONS AUSPAC (register §1.-80 Phase 2, §1.-81 fixed).
 %
-% Phase 0 established that the twin solves under perfect foresight and that, with no
+% Phase 0 established that the auspac solves under perfect foresight and that, with no
 % leads, PF reproduces the backward recursion bit-for-bit. This probe adds the thing PF
 % exists for: MODEL-CONSISTENT EXPECTATIONS, production's m=1 recursion (au_pac.mod
-% REGIME==1), on all ten PAC hosts — the twin's analogue of production's R1/R2, which
+% REGIME==1), on all ten PAC hosts — the auspac's analogue of production's R1/R2, which
 % register §1.-68 ruled would migrate as PF rather than as a stochastic MCE solve.
 %
 % THREE LEGS, IN THE ONLY ORDER THAT MAKES THEM SEPARABLE:
@@ -12,7 +12,7 @@
 %   LEG B  Does it SOLVE, and is the solution ACCURATE IN EACH EQUATION'S OWN UNITS?
 %          ⚠ §1.-81 CHANGED WHAT THIS LEG ASSERTS, and the change is the session's
 %          finding. Dynare's convergence test (`sim1.m:151`) is the ABSOLUTE ∞-norm of
-%          the stacked residual against `dynatol.f`. On the twin — cvm levels ~1e5, a
+%          the stacked residual against `dynatol.f`. On the auspac — cvm levels ~1e5, a
 %          nominal wage bill ~1.5e7 and PAC auxiliaries ~1e-4 in ONE Newton vector — that
 %          number is uninterpretable. So LEG B now tests the RELATIVE residual, the worst
 %          over every equation and period, each divided by the scale of the variables its
@@ -33,7 +33,7 @@
 % T=120 and T=140 had been passing on rounding luck. The failure was a mis-specified wall,
 % not economics. The staged attribution below shows exactly what each correction is worth.
 %
-% ⚠ WHAT A PASS HERE WOULD AND WOULD NOT MEAN. It would mean the twin has a working
+% ⚠ WHAT A PASS HERE WOULD AND WOULD NOT MEAN. It would mean the auspac has a working
 % forward regime and scoping §6.2/§6.3 become constructible. It would NOT be parity
 % evidence: R6 stands, and production's own rule (§1.-65 R6, restated in pf_run.m) is
 % that PF certifies EXISTENCE only, never uniqueness — no pin, battery item or
@@ -52,16 +52,16 @@
 % 3.6e-13 pp, terminal machinery acquitted by a termPE = 0 control ladder), so a longer
 % horizon can be read. Rule: research/model_build/dd_twin_port/dd_twin_leg_c_horizon_2026-08-21/DECISION_RULE.md.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. Judge by the report's token.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME. Judge by the report's token.
 % ⚠ MATLAB segfaults at TEARDOWN after a PF run (§1.-66) — the exit code is not the
 % verdict here, and never was.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_phase2_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_phase2_probe: CWD must be auspac/model');
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'pf_phase2_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) twin (§1.-80, fixed §1.-81)\n');
+frep('dd-auspac PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) auspac (§1.-80, fixed §1.-81)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
@@ -102,7 +102,7 @@ else
 end
 if isfield(binfo, 'anchor') && binfo.anchor
     frep('  ⭐⭐ FORWARD-ONLY ANCHOR OVERRIDE **ON**: au_omega_pibar = 0 in this variant ONLY\n');
-    frep('    (production 0.30; the backward twin is untouched). PREREG_PF_ANCHOR_OMEGA0.md.\n');
+    frep('    (production 0.30; the backward auspac is untouched). PREREG_PF_ANCHOR_OMEGA0.md.\n');
 else
     frep('  anchor override OFF: au_omega_pibar keeps production''s 0.30 in the forward variant\n');
 end
@@ -110,7 +110,7 @@ frep('\n');
 
 % -------------------------------------------------- the backward side, for reference
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[init, innov0, exon, last] = twin_baseline(2*T);
+[init, innov0, exon, last] = auspac_baseline(2*T);
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 pintxt = fileread(fullfile(fileparts(root), 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
@@ -138,7 +138,7 @@ for j = 1:numel(xnames), Xall(:,j) = innov0{xnames{j}}.data; end
 % to relres Inf (probes/pf_seed_convention_probe_report.txt M0 vs M1). THE GENERAL LESSON:
 % PINNING IS NOT A ONE-TIME ACT. A leg pinned against one option's default flip must be
 % re-pinned against every option that gains a default afterwards.
-[initH, innovH, ~, lastH] = twin_baseline(2*T, struct('trend', false, 'res_carry', 'none'));
+[initH, innovH, ~, lastH] = auspac_baseline(2*T, struct('trend', false, 'res_carry', 'none'));
 BinitH = zeros(numel(enames), mlB);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-mlB+1:lastH).data; end
 XallH  = zeros(2*T, numel(xnames));
@@ -154,12 +154,12 @@ nLeadAux = 0; if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars), nLeadAux = su
 frep('      ⚠ maximum_lead = 1 is the PREPROCESSED lead: orig_maximum_endo_lead = %d, carried by %d\n', ...
      M_.orig_maximum_endo_lead, nLeadAux);
 frep('      AUX_ENDO_LEAD auxiliaries (R-B3(a): 0 before the financial extension; their terminal\n');
-frep('      column binds — pf_solve_twin holds the led variable flat beyond T+1, LEG C measures it)\n');
+frep('      column binds — pf_solve_auspac holds the led variable flat beyond T+1, LEG C measures it)\n');
 if ~okA, allpass = false; end
 assert(M_.maximum_lag == mlB, 'pf_phase2_probe: maximum_lag moved between the two models');
 
-a  = pf_map_twin(enames, xnames, init,  last,  Binit,  Xall,  ishk, shock);
-aH = pf_map_twin(enames, xnames, initH, lastH, BinitH, XallH, ishk, shock);  % pinned record only
+a  = pf_map_auspac(enames, xnames, init,  last,  Binit,  Xall,  ishk, shock);
+aH = pf_map_auspac(enames, xnames, initH, lastH, BinitH, XallH, ishk, shock);  % pinned record only
 
 % ⚠ THE MAP IS NOT A BIJECTION IN EITHER DIRECTION, AND §1.-80 CHECKED ONLY ONE OF THEM.
 frep('\n      THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):\n');
@@ -171,7 +171,7 @@ frep('        ⚠ MCE-only and NOT a PE state           : %d — these carried N
 frep('          condition at all under §1.-80''s by-name map. Dynare numbers auxiliaries\n');
 frep('          by equation index and the transform adds ten equations, so the same object\n');
 frep('          has a different name in the two models. Reconstructed from the MCE model''s\n');
-frep('          own generated dynamic_set_auxiliary_series (see pf_map_twin).\n');
+frep('          own generated dynamic_set_auxiliary_series (see pf_map_auspac).\n');
 frep('        auxiliaries reconstructed               : %d (%d new, %d shared by name,\n', ...
      numel(a.auxIdx), a.auxNew, a.auxShared);
 frep('          of which %d had a DIFFERENT value under the MCE model''s own definition —\n', a.auxSharedChanged);
@@ -243,7 +243,7 @@ stages = { ...
 % DIFFERENT terminal conditions — which is a horizon dependence introduced by the harness
 % on top of the one LEG C exists to measure. Measured: LEG C went from 4.977e-03 under
 % PE = 0 to 5.054e-02 under a per-run fixed point, a factor of ten the wrong way. Derived
-% ONCE here, at the longest horizon the twin can reach, and then held fixed at every
+% ONCE here, at the longest horizon the auspac can reach, and then held fixed at every
 % horizon and in both the shocked and unshocked run.
 % LIVE PESTAR (trend-ON default baseline). ⚠ RAMPED since §1.-88: a cold flat guess
 % at T = 200 DIVERGES under trend-ON (measured, see pf_solve_ramp) — the ramp reaches
@@ -363,7 +363,7 @@ end
 % slack while the adaptive PIBAR follows realized inflation down), so `pf_termpe`'s
 % structural classifier CORRECTLY refuses to classify AU_PQ there (early drift near
 % neither gR = 0 nor gR + pi_ss/100). Phase-2's PESTAR is the TREND-ON one above — the
-% twin's actual BGP, where gR = drift(AU_ELS_L) is real again.
+% auspac's actual BGP, where gR = drift(AU_ELS_L) is real again.
 % ⚠ WHAT STAYS: the trend-off SEED solve below — it still solves, and it remains the
 % pinned §1.-85/§1.-88 record's baseline for the staged-attribution rows.
 % ⚠ WHAT REPLACES THE DERIVATION: a NEGATIVE CONTROL (§1.-56: a control that does not
@@ -406,7 +406,7 @@ frep('\nHISTORICAL SEED (trend-OFF, RAMPED at P64): relres %.3e (wall %.0e) : %s
 % ⛔⛔ WHAT WAS *NOT* CHANGED, AND A FUTURE READER MUST NOT COME AWAY THINKING OTHERWISE:
 % pf_termpe's OWN 0.45 classifier is untouched — no threshold, no expression, no error. It
 % is a LIVE SAFETY ASSERT on whether PE* may be pinned for a host, it protects every forward
-% number the twin reports, and it was behaving CORRECTLY throughout. §1.-248(4). The only
+% number the auspac reports, and it was behaving CORRECTLY throughout. §1.-248(4). The only
 % edit to pf_termpe is four additive REPORTING fields (p, gObs, gR, gN).
 %
 % ⭐ AND THE NEW TEST IS A STRICT SUPERSET OF THE OLD, WHICH IS A PROOF: pf_termpe refuses
@@ -440,7 +440,7 @@ catch MEH
     % Row 4b-M5 gave it a GAP WALL and a SPREAD WALL, and NEITHER refuses on p -- so
     % `contains(msg,'pf_termpe REFUSED')` matches refusals that carry no information about the
     % spiral at all. MEASURED on the committed artefact
-    % (git show HEAD:dd_twin/probes/pf_phase2_report.txt:133-136): the only refusal is
+    % (git show HEAD:auspac/probes/pf_phase2_report.txt:133-136): the only refusal is
     %   "SPREAD WALL: the trend half's drift is NOT SUSTAINED ... (spread/|mean| 0.472 / 3.000)"
     % on AU_HH_COR and AU_IB_M -- NO 'near NEITHER' anywhere -- while route 2's own table said
     % ABSENT for every host, at p-values byte-identical before and after. ⇒ THE CONTROL HAS BEEN
@@ -647,12 +647,12 @@ for s = 1:size(stages,1)
         contfn = @(Y) pf_grow_continue(Y, mlP, T_ATT, 2*T_ATT, aH.mldP);
     end
     bs = base; bs.shock = true;
-    [ooT0, dT0] = pf_solve_twin(T_ATT, aH, base);
+    [ooT0, dT0] = pf_solve_auspac(T_ATT, aH, base);
     o20 = base; o20.guess = contfn(ooT0.endo_simul);
-    [oo20, d20] = pf_solve_twin(2*T_ATT, aH, o20);
-    [ooT1, dT1] = pf_solve_twin(T_ATT, aH, bs);
+    [oo20, d20] = pf_solve_auspac(2*T_ATT, aH, o20);
+    [ooT1, dT1] = pf_solve_auspac(T_ATT, aH, bs);
     o21 = bs; o21.guess = contfn(ooT1.endo_simul);
-    [oo21, d21] = pf_solve_twin(2*T_ATT, aH, o21);
+    [oo21, d21] = pf_solve_auspac(2*T_ATT, aH, o21);
     % ⚠⚠ RE-POINTED 2026-08-24 (RULING R4-4, principal-DELEGATED; register §1.-156). This gate
     % read Dynare's `ok` flag — i.e. `dynatol.f`, which §1.-95 RULES is a STOPPING rule, where
     % `d.relres` is the CORRECTNESS test. Under the old gate a solve that was CORRECT but had
@@ -746,7 +746,7 @@ if fdT0.ok && fd20.ok && fdT1.ok && fd21.ok
     full.hz = mx / max(abs(full.irfM(w)));
 end
 okB  = full.dT0.ok && full.d20.ok && full.dT1.ok && full.d21.ok;
-frep('LEG B the forward twin SOLVES from the twin''s own history, %d quarters:\n', T);
+frep('LEG B the forward auspac SOLVES from the auspac''s own history, %d quarters:\n', T);
 frep('      converged = %s   iterations = %g\n', string(full.dT0.ok), full.dT0.iter);
 frep('      absolute residual %.3e against a DERIVED wall of %.3e, worst on %s @ Q%d\n', ...
      full.dT0.absres, full.dT0.tolf, full.dT0.eq, full.dT0.per);
@@ -764,14 +764,14 @@ if ~okB || ~okBrel, allpass = false; end
 % that does not visibly fail proves nothing). The relative-residual wall is new, so here
 % is the identical model and configuration stopped three Newton iterations in.
 nc = full.base; nc.maxit = 3;
-[~, dNC] = pf_solve_twin(T, a, nc);
+[~, dNC] = pf_solve_auspac(T, a, nc);
 frep('      NEGATIVE CONTROL — the identical solve stopped at 3 Newton iterations:\n');
 frep('        converged %s, absolute %.3e, RELATIVE %.3e on %s @ Q%d\n', ...
      string(dNC.ok), dNC.absres, dNC.relres, dNC.releq, dNC.relper);
 frep('        the relative wall FIRES on the control : %s\n\n', string(dNC.relres >= RELWALL));
 
 % --------------------------------------------------------- the terminal condition
-frep('THE TERMINAL CONDITION, derived from the twin''s own drift to a fixed point, ONCE, and\n');
+frep('THE TERMINAL CONDITION, derived from the auspac''s own drift to a fixed point, ONCE, and\n');
 frep('held fixed at every horizon (§1.-70''s pinning doctrine on a boundary condition):\n');
 % ⭐ ROW 4b-M5 (2026-09-03, battery M5B ABORTED HERE, PREREG_4BM5B addendum): this table is the terminal
 % condition the exhibits USE, so it is printed from the 2T fixed point's OWN table (dPS.termpe_tbl —
@@ -826,7 +826,7 @@ frep('    the scale is the path, not g)\n');
 % are mean-zero, so its forward sum converges to zero and PE_{T+1} = 0 is correct there.
 % ECB-MC reaches the same place by a different route: its growth-neutrality correction
 % loads the trending target ONLY AT LAG, so the present-value operator runs on a bounded
-% gap by construction (wp3119; reference_ecbmc_appendixe_no_leads). The twin is in
+% gap by construction (wp3119; reference_ecbmc_appendixe_no_leads). The auspac is in
 % dd/LEVELS. Measured below: whether its targets have a constant drift to pin to.
 frep('  ⚠⚠⚠ IS THERE AN ASYMPTOTIC DRIFT TO PIN TO AT ALL? mean dTARGET over four DISJOINT\n');
 frep('  20-quarter windows of the 2T no-shock path. A constant terminal condition exists\n');
@@ -944,7 +944,7 @@ end
 frep('  ⭑ last/first step << 1 means the level is CONVERGING; ~1 means a near-unit root and the\n');
 frep('  400-quarter window is nowhere near long enough to pin a terminal condition.\n');
 frep('  ⭑ READ IT THIS WAY: a stable REAL driver beside a decaying NOMINAL one localises the\n');
-frep('  terminal-condition failure to the twin''s nominal anchor rather than to the dd form or\n');
+frep('  terminal-condition failure to the auspac''s nominal anchor rather than to the dd form or\n');
 frep('  to the MCE transform. The opposite pattern falsifies that reading.\n');
 frep('  ⚠ A spread of order 1 or more means the target has NO asymptotic drift, so NO\n');
 frep('  constant terminal condition is correct — which is §1.-72''s "no balanced growth\n');
@@ -953,7 +953,7 @@ frep('  REGIME==1 recursion is the SAME form (au_pac.mod:2125 and its five sibli
 frep('  works there because production''s targets are GAP-SPACE objects whose changes are\n');
 frep('  mean-zero. ECB-MC gets to the same place by its growth-neutrality correction, which\n');
 frep('  loads the trending target ONLY AT LAG so the present-value operator runs on a\n');
-frep('  BOUNDED GAP by construction (wp3119 App E). The twin is in dd/LEVELS and has\n');
+frep('  BOUNDED GAP by construction (wp3119 App E). The auspac is in dd/LEVELS and has\n');
 frep('  neither device.\n');
 frep('    ⚠⚠ MEASURED AND RECORDED RATHER THAN QUIETLY FIXED: deriving this PER RUN — a\n');
 frep('    separate fixed point for the T and the 2T solve — took LEG C from 4.977e-03 to\n');
@@ -992,7 +992,7 @@ frep('\n');
 % (§1.-74's T4, §1.-76's T6, §1.-79's EH leg, and this). Production's G3 compares T400 and
 % T600 on a model that HAS a steady state, where both horizons are many decay lengths past
 % anything that matters. LEG C ported the FORM of that test and inherited a premise the
-% twin does not satisfy: that its forward sums have converged well inside T_valid. When
+% auspac does not satisfy: that its forward sums have converged well inside T_valid. When
 % this was written T_valid was 168 and left no room to go further; §1.-84's re-read
 % (T_valid = 520 coarse) is what made the §1.-85 horizon raise possible. The WALLED ladder
 % below stays rungs 40..160 exactly as §1.-81 wrote it — its criterion is a wall, and a
@@ -1025,8 +1025,8 @@ for r = 1:numel(LAD)
         b0.guess = pf_grow_continue(prev0, mlP, prevT, Th, a.mldP);
         b1.guess = pf_grow_continue(prev1, mlP, prevT, Th, a.mldP);
     end
-    [o0, q0] = pf_solve_twin(Th, a, b0);
-    [o1, q1] = pf_solve_twin(Th, a, b1);
+    [o0, q0] = pf_solve_auspac(Th, a, b0);
+    [o1, q1] = pf_solve_auspac(Th, a, b1);
     if ~(q0.ok && q1.ok)
         % ⚠ REPORTED, NOT SWALLOWED: a rung that will not solve is evidence about the
         % model's usable horizon, and dropping it silently would flatter the ladder.
@@ -1063,7 +1063,7 @@ if ladok
     frep('  ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond\n');
     frep('  T = %d: %.4e pp on the consumption IRF, i.e. %.3e RELATIVE to the peak of\n', ...
          LAD(end), resid, resid/max(abs(ref)));
-    frep('  %.4f%%. Every forward number this twin reports carries that error, and §6.2 may\n', max(abs(ref)));
+    frep('  %.4f%%. Every forward number this auspac reports carries that error, and §6.2 may\n', max(abs(ref)));
     frep('  use one only with the disclosure attached. This is NOT a claim of horizon\n');
     frep('  independence; it is a measured bound on horizon dependence.\n');
     okLAD = mono && isfinite(rho) && rho > 0 && rho < 1;
@@ -1110,8 +1110,8 @@ if ladok && okB
             b0.guess = pf_grow_continue(prev0, mlP, prevT, Th, a.mldP);
             b1.guess = pf_grow_continue(prev1, mlP, prevT, Th, a.mldP);
         end
-        [o0, q0] = pf_solve_twin(Th, a, b0);
-        [o1, q1] = pf_solve_twin(Th, a, b1);
+        [o0, q0] = pf_solve_auspac(Th, a, b0);
+        [o1, q1] = pf_solve_auspac(Th, a, b1);
         if ~(q0.ok && q1.ok)
             frep('  T = %d : a solve did not converge (no shock %s, shocked %s) — RUNG DROPPED\n', ...
                  Th, string(q0.ok), string(q1.ok));
@@ -1157,8 +1157,8 @@ frep('\n');
 if okB && all(isfinite(irfM))
     [pB, qB] = max(abs(irfB)); pB = irfB(qB);
     [pM, qM] = max(abs(irfM)); pM = irfM(qM);
-    frep('WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, twin only):\n');
-    frep('  backward (h-vector, the twin''s R0)  peak %+.6f %% @Q%d\n', pB, qB);
+    frep('WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, auspac only):\n');
+    frep('  backward (h-vector, the auspac''s R0)  peak %+.6f %% @Q%d\n', pB, qB);
     frep('  forward  (m=1 MCE, this probe)      peak %+.6f %% @Q%d\n', pM, qM);
     frep('  ratio forward/backward              %.4f\n', abs(pM)/max(abs(pB),eps));
     if okC
@@ -1177,7 +1177,7 @@ end
 
 frep('\n');
 if allpass
-    frep('PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime\n');
+    frep('PF PHASE-2 PROBE: PASS — the auspac has a forward-expectations regime\n');
 else
     frep('PF PHASE-2 PROBE: FAIL\n');
 end

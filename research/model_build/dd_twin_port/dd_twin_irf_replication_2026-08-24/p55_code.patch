@@ -143,7 +143,7 @@ index face4462..09b8e35e 100644
 +++ b/dd_twin/blocks/consumption_design2_mint.txt
 @@ -1,7 +1,7 @@
  dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion
- block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim
+ block: consumption_design2 (auspac/blocks) | companion: esat_consumption, parameters verbatim
  frozen-literal source: dynare/au_pac.mod (read-only)
 -run stamp: 2026-08-24 07:43:22 | au_pac.mod mtime: 2026-08-20 11:51:21
 +run stamp: 2026-08-24 11:56:44 | au_pac.mod mtime: 2026-08-20 11:51:21
@@ -308,11 +308,11 @@ index 36ab5010..e3856f47 100644
 +++ b/dd_twin/blocks/prices.m
 @@ -1,6 +1,31 @@
 -% dd-twin price block estimation (register §1.-73 Step 4). Runs with CWD =
--% dd_twin/blocks/. Cherrypicks to ../simulation/estimation/prices/ and re-saves
+-% auspac/blocks/. Cherrypicks to ../simulation/estimation/prices/ and re-saves
 -% dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 +% dd-twin price block — the HOST FIDELITY-PORTED (register §1.-73 built it; rule P55
 +% ports it, driver NEXT_SESSION_dd_twin_NOMINAL_FIRST.md §1 row 1 under RE-ORDER RULE R1).
-+% Runs with CWD = dd_twin/blocks/. Cherrypicks to ../simulation/estimation/prices/ and
++% Runs with CWD = auspac/blocks/. Cherrypicks to ../simulation/estimation/prices/ and
 +% re-saves dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 +%
 +% WHAT P55 CHANGED, and what it did NOT. The COMPANION half of the port order's row 1 was
@@ -881,10 +881,10 @@ index 0f0291e8..201c6ca0 100644
 +++ b/dd_twin/blocks/wages.m
 @@ -1,7 +1,21 @@
 -% dd-twin wage block estimation (register §1.-74 Phase B). Runs with CWD =
--% dd_twin/blocks/, after employment and prices. Cherrypicks to
+-% auspac/blocks/, after employment and prices. Cherrypicks to
 +% dd-twin wage block — FIDELITY-PORTED (register §1.-74 built it; rule P55 ports it,
 +% driver NEXT_SESSION_dd_twin_NOMINAL_FIRST.md §1 row 1 under RE-ORDER RULE R1). Runs
-+% with CWD = dd_twin/blocks/, after employment and prices. Cherrypicks to
++% with CWD = auspac/blocks/, after employment and prices. Cherrypicks to
  % ../simulation/estimation/wages/ and re-saves dbase_updated.
  % RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 +%
@@ -1458,7 +1458,7 @@ index 6afc72ad..0747b224 100644
 +++ b/dd_twin/gates/pilot_gate_report.txt
 @@ -1,57 +1,57 @@
  dd-twin consumption-pilot gate — composite target (Design II), 11 walls
- model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
+ model: consumption_joint (auspac/model) | mint article: blocks/consumption_design2
 -run stamp: 2026-08-24 07:43:42
 +run stamp: 2026-08-24 11:57:05
  
@@ -2106,7 +2106,7 @@ index d7b69ebe..ee7682f4 100644
 --- a/dd_twin/parity/monetary_irf.m
 +++ b/dd_twin/parity/monetary_irf.m
 @@ -23,6 +23,11 @@
- root   = fileparts(pwd);                                  % dd_twin/
+ root   = fileparts(pwd);                                  % auspac/
  repo   = fileparts(root);                                 % repo root
  pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
 +% Production parameter reader (P55): the report quotes production's own constants beside
@@ -2525,7 +2525,7 @@ index f2d764c7..18e52d71 100644
 +run stamp: 2026-08-24 11:57:18
  Dynare: 7.0
  
- Both files are dd_twin/blocks/dwelling.mod (which compiles, estimates and
+ Both files are auspac/blocks/dwelling.mod (which compiles, estimates and
 diff --git a/dd_twin/probes/pf_phase0_report.txt b/dd_twin/probes/pf_phase0_report.txt
 index 2bccbde5..ca82e925 100644
 --- a/dd_twin/probes/pf_phase0_report.txt

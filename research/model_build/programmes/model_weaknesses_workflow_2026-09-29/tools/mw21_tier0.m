@@ -1,4 +1,4 @@
-% mw21_tier0 -- ROW MW2.1 Tier 0 (register §1.-701, R151/R152). SCRATCH ONLY: runs in a scratch copy of dd_twin whose
+% mw21_tier0 -- ROW MW2.1 Tier 0 (register §1.-701, R151/R152). SCRATCH ONLY: runs in a scratch copy of auspac whose
 % consumption_joint.mod carries one extra parameter, au_cg_imp, in the capital-gains law
 %     AU_CG_K = au_rho_cg*AU_CG_K(-1) + au_cg_imp*(AU_RP_K - AU_RP_K(-1))      (the record: au_cg_imp = 1 - au_rho_cg).
 % Candidates, all with the long-run weight au_rkb_cgk = (1 - ar)(1 - delta_k) untouched:
@@ -10,7 +10,7 @@
 % R151's statistic: on costpush_1pct (res_AU_PQ_NM one quarter, normalised to +1 % on AU_PQ_NM at Q1) with the policy rule off and
 % the NOMINAL rate held (rulefix_neerfix: the fxfix overrides plus an AU_S_GAP path, belief partner fired, iterated so AU_E_L equals
 % its no-shock path), R0: the GDP lobe ratio |max positive| / |max negative| over Q1-Q40. Side condition: the same ratio on eps_i
-% (res_AU_I_GAP + partner, 0.25 at Q1, rule on). CWD = the scratch dd_twin/model. Output: $MW21OUT.
+% (res_AU_I_GAP + partner, 0.25 at Q1, rule on). CWD = the scratch auspac/model. Output: $MW21OUT.
 assert(isfile(fullfile(pwd,'consumption_joint.mod')));
 s_mod = fileread('consumption_joint.mod'); assert(contains(s_mod, 'au_cg_imp*(AU_RP_K-AU_RP_K(-1))'), 'not the scratch model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
@@ -20,7 +20,7 @@ T = 200; H = 40;
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0 = M_.params; pv = @(n) M_.params(strcmp(M_.param_names, n));
-[init, innov0, exon, last, ~] = twin_baseline(T);
+[init, innov0, exon, last, ~] = auspac_baseline(T);
 rs = (last+1):(last+T);
 P('mw21_tier0 | %s | scratch model with au_cg_imp | T=%d, window Q1-Q%d\n', char(datetime('now','Format','yyyy-MM-dd HH:mm')), T, H);
 P('record: au_rho_cg %.4f, au_rkb_cgk %.6f, au_rkb_ar_L1 %.6f, au_lambda_ppp %.4f\n\n', pv('au_rho_cg'), pv('au_rkb_cgk'), pv('au_rkb_ar_L1'), pv('au_lambda_ppp'));

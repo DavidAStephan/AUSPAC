@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e44b54e3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-107. Successor to `DECISION_RULE_M.md`, whose clause 1 fired. Targets
-`dd_twin/probes/pf_phase2_probe.m:128` (the pin) and `dd_twin/parity/twin_baseline.m` (the default).
+`auspac/probes/pf_phase2_probe.m:128` (the pin) and `auspac/parity/auspac_baseline.m` (the default).
 
 ## What rules L and M established
 

@@ -8,7 +8,7 @@ ships, **WALL T7 not re-scoped**. §1.-115 ran it and K5 fired; the obstruction 
 stopping rule, which §1.-117 replaced on the ramped path and proved battery-clean. **No new decision
 is taken here — the ruling is unchanged and the blocker is gone.**
 
-**One change**: `dd_twin/parity/twin_baseline.m`, `res_carry` `'none'`→`'hosts'`, `res_window` 1→12.
+**One change**: `auspac/parity/auspac_baseline.m`, `res_carry` `'none'`→`'hosts'`, `res_window` 1→12.
 `pf_solve_ramp.m` / `pf_solve_pereq.m` / `pf_solve_twin.m` / `TOL_REL` / the 1e-10 wall: untouched.
 
 ## §1 What has changed since the kill, and what has not

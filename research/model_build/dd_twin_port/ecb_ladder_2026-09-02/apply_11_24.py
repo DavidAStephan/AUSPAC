@@ -7,7 +7,7 @@ d.floorstall = true. A no-op for any solve that STALLs or converges normally. Ex
 Usage: python3 apply_11_24.py --root <repo-root> [--apply]"""
 import argparse, os
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); M = lambda f: os.path.join(R, 'dd_twin', 'model', f)
+R = os.path.abspath(A.root); M = lambda f: os.path.join(R, 'auspac', 'model', f)
 EDITS = {
  M('pf_solve_pereq.m'): [
   ("""    if k >= 3 && abs(prev_rel - d.relres) <= 1e-3 * abs(prev_rel)

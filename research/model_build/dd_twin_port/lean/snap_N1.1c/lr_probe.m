@@ -22,7 +22,7 @@
 %       FR-BDF, MARTIN) exhibits base drift in the price LEVEL after a temporary nominal shock; the charter's LR1 row already
 %       treats price levels as a design output. Real levels and stock ratios are walled.
 %   (2) LR4's permanent target shift is a PERMANENT residual on AU_PIBAR's own law, sized (1-lambda)(1-omega)*0.25 so the
-%       law's fixed point moves by exactly 0.25 %/q = 1 pp annualised (lambda, omega READ from the compiled M_.params). The twin
+%       law's fixed point moves by exactly 0.25 %/q = 1 pp annualised (lambda, omega READ from the compiled M_.params). The auspac
 %       carries no separate target-level parameter an exogenous path can move; this is the exact equivalent of au_pi_ss + 0.25
 %       inside that one equation.
 %   (3) Temporary arm SIZES are the class table's own normalised impulses, PARSED from class_table_report.txt (never typed);
@@ -31,12 +31,12 @@
 %
 % UNITS: '%' = 100*log-difference; 'pp' = percentage points of a percent-class object (fraction-class gaps *100, visible
 % below); 'pp_ann' = annualised pp (4 * a %/q difference). Stock proxies: cumulated flow balances (AU_B_ROW, AU_B_G are
-% FRACTION-of-GDP flows, *100 visible) -- the twin has no NFA or debt STOCK object (ledger row 8.1); the proxy is labelled.
+% FRACTION-of-GDP flows, *100 visible) -- the auspac has no NFA or debt STOCK object (ledger row 8.1); the proxy is labelled.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
 % PF runs (§1.-66) -- judge by the report token (last line: "LR NEUTRALITY PROBE: ...").
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 report  = fullfile(root, 'probes', 'lr_neutrality_report.txt');
@@ -69,7 +69,7 @@ t0 = tic;
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-form LR NEUTRALITY PROBE -- Phase N0 (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.\n');
-[~, sha] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 frep('run stamp: %s | consumption_joint.mod %s | T=%d, half-horizon %d, settlement window %d (x(T) vs x(%d))\n', ...
      char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H, SETW, S);
 frep('R70 (register §1.-468): T=%d is the ONLY scoreable horizon; this run is %s\n', TSCORE, ...
@@ -133,16 +133,16 @@ nA = numel(A);
 
 % ============================================================================ R0 (backward VAR)
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-% ⭐ TWIN_G_TYPED (2026-09-18, ROW N1.6 / N1.0b): set the TYPED growth constants au_g_* AFTER compile.
-% WHY: au_g_ih = 0.75 is PRODUCTION's BGP (g_y = g_prod + g_pop), but the twin's own BGP is 0.556 %/q.
+% ⭐ AUSPAC_G_TYPED (2026-09-18, ROW N1.6 / N1.0b): set the TYPED growth constants au_g_* AFTER compile.
+% WHY: au_g_ih = 0.75 is PRODUCTION's BGP (g_y = g_prod + g_pop), but the auspac's own BGP is 0.556 %/q.
 % AU_K_DW_G's fixed point is (growth of AU_IH) - au_g_ih/100, so the wrong constant parks it at -0.0019
 % rather than 0 -- and that constant is added to the ACCUMULATING AU_Q_NM_DEM_L every quarter, which is a
 % linear drift by construction. UNSET => untouched. Token downgraded. Applied at BOTH dynare call sites.
-gt = getenv('TWIN_G_TYPED');
+gt = getenv('AUSPAC_G_TYPED');
 if ~isempty(gt)
     gtv = str2double(gt);
     % PERCOMP: production de-drifts each component by its OWN g_j (dln_c-g_c, dln_ib-g_ib, ...),
-    % au_pac.mod:3110/3150. A single common rate is the twin's simplification; these are each
+    % au_pac.mod:3110/3150. A single common rate is the auspac's simplification; these are each
     % component's MEASURED baseline growth (ROW N1.6). gtv<0 selects this per-component set.
     PERC = {'au_g_c',0.55677;'au_g_g',0.55653;'au_g_ib',0.55668;'au_g_ih',0.55886; ...
             'au_g_m',0.56080;'au_g_x',0.55769;'au_g_y',0.55635};
@@ -182,19 +182,19 @@ VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU
                                   % and AU_NFA_GDP is ROW N2.1's stock (the 'AU_NFA' placeholder until N2.1 built it).
                                   % Printed as REPORT so N2.1b/N2.3 can be MEASURED from the report, MATLAB-free.
 
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
-% ⭐ TWIN_G_QNM (2026-09-18, ROW N1.6): force the de-drifting rate AU_G_QNM on the FORWARD path, to
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
+% ⭐ AUSPAC_G_QNM (2026-09-18, ROW N1.6): force the de-drifting rate AU_G_QNM on the FORWARD path, to
 % measure d(gap drift)/d(AU_G_QNM). AU_G_QNM is a varexo whose history supply.m seam-asserts equals
-% production's g_qnm = 0.75, but the twin's OWN potential grows at 0.556 %/q -- so production's
+% production's g_qnm = 0.75, but the auspac's OWN potential grows at 0.556 %/q -- so production's
 % construction guarantee ("the VA-weighted dln_y_star stays EXACTLY g_y") does not carry over, and
 % AU_Q_NM_DEM_L and au_w_qn_nm*AU_QN_NM_L grow 4.459e-5/q apart. UNSET => untouched. Token downgraded.
-gq = getenv('TWIN_G_QNM');
+gq = getenv('AUSPAC_G_QNM');
 if ~isempty(gq)
     iq = find(strcmp(exonB, 'AU_G_QNM'), 1);
     assert(~isempty(iq), 'lr_probe: AU_G_QNM is not in the backward model''s exogenous set');
     Xq = innov0B.data; Xq(:, iq) = str2double(gq);
     innov0B = dseries(Xq, lastB+1, exonB);
-    frep('⚠ TWIN_G_QNM OVERRIDE: AU_G_QNM forced to %s %%/q on the forward path. NOT SCOREABLE.\n', gq);
+    frep('⚠ AUSPAC_G_QNM OVERRIDE: AU_G_QNM forced to %s %%/q on the forward path. NOT SCOREABLE.\n', gq);
 end
 rs = (lastB+1):(lastB+T);
 sim0 = simul_backward_model(initB, T, innov0B);
@@ -223,7 +223,7 @@ okM = false; PATH.MCE = cell(nA,1); WHY.MCE = repmat({'regime not selected (LR_R
 if any(strcmp(REGSEL, 'MCE'))
 S0 = pf_exhibit_setup(T/2);                 % PESTAR derived at 2*(T/2) = T and held fixed; a.Xall carries T rows
 b0 = S0.fullb; b0.guess = S0.oo2T0.endo_simul;
-[oo0, d0] = pf_solve_twin(T, S0.a, b0);
+[oo0, d0] = pf_solve_auspac(T, S0.a, b0);
 okM = d0.ok && d0.relres < 1e-10;
 frep('MCE NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e (seed: pf_exhibit_setup''s 2T fixed-point solve) : %s\n', T, d0.ok, d0.relres, string(okM));
 PATH.MCE = cell(nA,1); WHY.MCE = cell(nA,1); ROUTE.MCE = cell(nA,1);
@@ -255,8 +255,8 @@ if okM
                 end
             end
         end
-        [oo1, d1] = pf_solve_twin(T, a_arm, b1);
-        ROUTE.MCE{k} = 'pf_solve_twin';
+        [oo1, d1] = pf_solve_auspac(T, a_arm, b1);
+        ROUTE.MCE{k} = 'pf_solve_auspac';
         if ~(d1.ok && isfinite(d1.relres) && d1.relres < 1e-10)
             b2 = b1; b2.pereq = 0;
             [oo1, d1b] = pf_solve_pereq(T, a_arm, b2);
@@ -280,16 +280,16 @@ frep('MCE solved (%.0f s)\n', toc(t0));
 PATH.HY = cell(nA,1); WHY.HY = repmat({'regime not selected (LR_REGIMES)'}, nA, 1); ROUTE.HY = cell(nA,1);
 if any(strcmp(REGSEL, 'HY'))
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-% ⭐ TWIN_G_TYPED (2026-09-18, ROW N1.6 / N1.0b): set the TYPED growth constants au_g_* AFTER compile.
-% WHY: au_g_ih = 0.75 is PRODUCTION's BGP (g_y = g_prod + g_pop), but the twin's own BGP is 0.556 %/q.
+% ⭐ AUSPAC_G_TYPED (2026-09-18, ROW N1.6 / N1.0b): set the TYPED growth constants au_g_* AFTER compile.
+% WHY: au_g_ih = 0.75 is PRODUCTION's BGP (g_y = g_prod + g_pop), but the auspac's own BGP is 0.556 %/q.
 % AU_K_DW_G's fixed point is (growth of AU_IH) - au_g_ih/100, so the wrong constant parks it at -0.0019
 % rather than 0 -- and that constant is added to the ACCUMULATING AU_Q_NM_DEM_L every quarter, which is a
 % linear drift by construction. UNSET => untouched. Token downgraded. Applied at BOTH dynare call sites.
-gt = getenv('TWIN_G_TYPED');
+gt = getenv('AUSPAC_G_TYPED');
 if ~isempty(gt)
     gtv = str2double(gt);
     % PERCOMP: production de-drifts each component by its OWN g_j (dln_c-g_c, dln_ib-g_ib, ...),
-    % au_pac.mod:3110/3150. A single common rate is the twin's simplification; these are each
+    % au_pac.mod:3110/3150. A single common rate is the auspac's simplification; these are each
     % component's MEASURED baseline growth (ROW N1.6). gtv<0 selects this per-component set.
     PERC = {'au_g_c',0.55677;'au_g_g',0.55653;'au_g_ib',0.55668;'au_g_ih',0.55886; ...
             'au_g_m',0.56080;'au_g_x',0.55769;'au_g_y',0.55635};
@@ -300,7 +300,7 @@ if ~isempty(gt)
     end
 end
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH] = twin_baseline(T);
+[initH, innov0H, exonH, lastH] = auspac_baseline(T);
 enames = M_.endo_names; xnamesB = M_.exo_names;
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag);
@@ -311,7 +311,7 @@ bHyb = build_joint_mce(struct('mode', 'hybrid', 'fin', true));
 frep('HY MODEL BUILT HERE: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode', 'relative', 'auxinit', true);
 [oo0h, d0h] = pf_solve_ramp(T, a0h, opt);
 okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;
@@ -453,7 +453,7 @@ for r = 1:3
     end
 end
 frep('\n%s: %s -- %d PASS, %d FAIL, %d ABSENT arm-regimes over %d arms x 3 regimes\n', ...
-     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('TWIN_RES_CARRY')) || ~isempty(getenv('TWIN_RES_DECAY')) || ~isempty(getenv('TWIN_G_QNM')) || ~isempty(getenv('TWIN_G_TYPED')) || T ~= TSCORE, 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...
+     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('AUSPAC_RES_CARRY')) || ~isempty(getenv('AUSPAC_RES_DECAY')) || ~isempty(getenv('AUSPAC_G_QNM')) || ~isempty(getenv('AUSPAC_G_TYPED')) || T ~= TSCORE, 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...
      ternary(nfail == 0 && nabs == 0, 'ALL WALLS PASS', 'WALLS OPEN'), npass, nfail, nabs, nA);
 fclose(fid);
 fprintf('lr_probe: done in %.0f s -- %d PASS %d FAIL %d ABSENT\n', toc(t0), npass, nfail, nabs);

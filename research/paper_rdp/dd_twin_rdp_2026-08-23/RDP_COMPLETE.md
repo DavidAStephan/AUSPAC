@@ -92,7 +92,7 @@ pre-registered, **none edited after its run**.
 `Check W PASS` · `CHECK X: 2 OPEN/FAIL` (by design) · `CHECK Y: PASS`.** The parity record is still
 **SEALED** and was never written to. `git hash-object dynare/au_pac.mod` =
 `81152876c356c591092d579de017fe671ace2b20`, **verified before and after** the one production
-recompile (gitignored derived files only). `dd_twin/model/consumption_joint.mod` =
+recompile (gitignored derived files only). `auspac/model/consumption_joint.mod` =
 `e74c964f62c3629075c33495c22dc31ad03df6b0`, untouched.
 
 **Seven pre-registered rules. Twenty-six predictions scored verbatim — three refuted, one held

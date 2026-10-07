@@ -2,12 +2,12 @@
 """
 T16 / STAGE 8a -- STEP 1, THE MEASUREMENT (report-only, no model edit).
 
-QUESTION. Production's `pv_yh` (au_pac.mod:2753) is a 15-leg literal. The twin does not
+QUESTION. Production's `pv_yh` (au_pac.mod:2753) is a 15-leg literal. The auspac does not
 carry it; consumption.m instead collapses the same forecast into four LIVE target weights
 (`au_c_tw_*_live`) using a HAND-BUILT 7-state companion `F` (consumption.m:265-277).
 
 The driver frames the port as a fork: (a) copy production's literal, or (b) re-derive from
-the twin's own core. This script tests whether that fork is real, by reconstructing the PV
+the auspac's own core. This script tests whether that fork is real, by reconstructing the PV
 weight row from FIRST PRINCIPLES two ways:
 
   ROUTE P (THE CONTROL -- MUST PASS)  build F from PRODUCTION's own insulated belief VAR
@@ -18,11 +18,11 @@ weight row from FIRST PRINCIPLES two ways:
       >>> If this does not reproduce the literal, my reading of the construction is WRONG
       >>> and T16 STOPS. This control can visibly fail.
 
-  ROUTE T  build the same object from the TWIN's belief core (belief_core_eqns.inc +
-      belief_core_vals.inc, 15 states) plus the twin's AU_YH_RATIO companion law
+  ROUTE T  build the same object from the AUSPAC's belief core (belief_core_eqns.inc +
+      belief_core_vals.inc, 15 states) plus the auspac's AU_YH_RATIO companion law
       (consumption.mod), in PRODUCTION units, and compare to the literal.
 
-  ROUTE C  the twin's CURRENT 7-state collapse (consumption.m:265-277), same formula,
+  ROUTE C  the auspac's CURRENT 7-state collapse (consumption.m:265-277), same formula,
       to price what is actually live today.
 
 All claims [stated] from the compiled model object / the .mod sources cited per line.

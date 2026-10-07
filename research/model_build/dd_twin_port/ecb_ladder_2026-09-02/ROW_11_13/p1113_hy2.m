@@ -7,7 +7,7 @@
 assert(exist('SCR','var') == 1, 'set SCR first');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR, 'dd_twin');
+root = fullfile(SCR, 'auspac');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model'));
@@ -21,7 +21,7 @@ tk = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once'); eps_
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH, ~] = twin_baseline(2*T);
+[initH, innov0H, exonH, lastH, ~] = auspac_baseline(2*T);
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
@@ -38,7 +38,7 @@ is_ = find(strcmp(M_.endo_names,'AU_S_GAP')); ib_ = find(strcmp(M_.endo_names,'A
 ipc = find(strcmp(M_.endo_names,'AU_PI_C')); irl = find(strcmp(M_.endo_names,'AU_RLONG_DIFF')); i10 = find(strcmp(M_.endo_names,'AU_I10Y_GAP'));
 for v = [0 0.5 2.0]
     set_param_value('au_s_rlong', v);
-    a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
+    a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
     mlP = a0h.mlP; q = mlP + [1 8 40 100 200];
     opt = struct('tolmode','relative','auxinit',true);
     [oo0, d0] = pf_solve_ramp(T, a0h, opt); route0 = 'RAMP';

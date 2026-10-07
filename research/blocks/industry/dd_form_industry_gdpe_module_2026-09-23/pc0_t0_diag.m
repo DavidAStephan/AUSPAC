@@ -1,13 +1,13 @@
-% pc0_t0_diag -- ROW PC0-prime Tier 0 on the BUILT model (ROW_PC0_SPEC.md bar B2), R0, T = 200, CWD dd_twin/model. Derived from
+% pc0_t0_diag -- ROW PC0-prime Tier 0 on the BUILT model (ROW_PC0_SPEC.md bar B2), R0, T = 200, CWD auspac/model. Derived from
 % ig7a_t0b_diag.m (same measurements, no switches). Re-calibrates YUP/NADD/MUP as that script does.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pc0_t0_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pc0_t0_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'pc0_t0.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
@@ -19,8 +19,8 @@ for cs = 4   % the BUILT model (PC0-prime); case-4 report rows kept
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     for it = 0:14
         M_.params = Pv;
-        setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [initB, innov0B, exonB, lastB] = twin_baseline(T);
+        setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [initB, innov0B, exonB, lastB] = auspac_baseline(T);
         s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
         g0 = @(x) s0{x}(rs).data; yg = g0('AU_Y_GAP'); ug = g0('AU_U_GAP'); mg = g0('AU_YHAT_NM_DEM');
         if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005 && abs(100*mg(end)) < 0.005, break, end

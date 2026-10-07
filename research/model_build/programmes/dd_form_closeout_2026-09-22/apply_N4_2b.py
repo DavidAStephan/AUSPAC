@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apply_N4_2b.py -- ROW N4.2 AMENDMENT (same day): the FEER's fundamental is read against an EXOGENOUS REFERENCE, AU_WDR_DD_BAR, equal to AU_WDR_DD on
-history and held at its launch value on the projection (twin_baseline holds every non-res_ exogenous at launch). MEASURED reason: on history AU_WDR_DD
+history and held at its launch value on the projection (auspac_baseline holds every non-res_ exogenous at launch). MEASURED reason: on history AU_WDR_DD
 is a cumulant against the SAMPLE-MEAN drift and reads -0.163 at launch (the post-GFC world-trade slowdown), so a launch-normalised leg swung AU_S_BAR
 by ~10 pp through the sample and prices.m's B-C5 (S_BAR mean zero) refused it; it would also have rewritten AU_E_L / AU_PCM_AUD_L / AU_RER_PQ_GAP
 on history. With the reference the leg is IDENTICALLY ZERO on history and on the no-shock path, and moves only when world demand is shocked.
@@ -14,7 +14,7 @@ def edit(rel, pairs):
         s = s.replace(old, new, 1)
     open(p, 'w', encoding='utf-8').write(s); print('edited', rel)
 
-edit('dd_twin/blocks/financial.mod', [
+edit('auspac/blocks/financial.mod', [
  ("au_theta_feer au_feer_launch   // ROW N4.2: DERIVED in financial.m (feer_theta.m) and the launch value of AU_WDR_DD\n",
   "au_theta_feer   // ROW N4.2: DERIVED in financial.m (feer_theta.m)\n"),
  ("au_theta_feer = 0.0; au_feer_launch = 0.0;   // ROW N4.2: cold-build placeholders, SET in financial.m",
@@ -31,7 +31,7 @@ edit('dd_twin/blocks/financial.mod', [
  ("           - au_theta_feer * 100 * (AU_WDR_DD - au_feer_launch);",
   "           - au_theta_feer * 100 * (AU_WDR_DD - AU_WDR_DD_BAR);"),
 ])
-edit('dd_twin/blocks/financial_anchors.m', [
+edit('auspac/blocks/financial_anchors.m', [
  ("% ROW N4.2: the FEER leg on the SAME series and the SAME formula financial.m uses (feer_theta.m; launch = AU_WDR_DD's last finite quarter).\n"
   "% SB-N1 above is asserted on the COMMODITY leg alone: the launch normalisation is not the sample mean, so the SUM is not mean-zero.\n"
   "h24b_wdd = h24b_db.AU_WDR_DD.data; h24b_fl = find(isfinite(h24b_wdd), 1, 'last');\n"
@@ -45,7 +45,7 @@ edit('dd_twin/blocks/financial_anchors.m', [
  ("fprintf('financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us %.6f) and AU_S_BAR (theta_rer_com %.6f, norm %.6f; ROW N4.2 theta_feer %.6f, launch %.6f) built ahead of mining/prices; financial runs at 7c-ii\\n', ...\n        h24b_piss_us, h24b_theta, h24b_norm, h24b_thf, h24b_wdd(h24b_fl));",
   "fprintf('financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us %.6f) and AU_S_BAR (theta_rer_com %.6f, norm %.6f; ROW N4.2 theta_feer %.6f, leg zero on history) built ahead of mining/prices; financial runs at 7c-ii\\n', ...\n        h24b_piss_us, h24b_theta, h24b_norm, h24b_thf);"),
 ])
-edit('dd_twin/blocks/financial.m', [
+edit('auspac/blocks/financial.m', [
  ("% ⭐ ROW N4.2 (2026-09-22): THE FEER LEG. theta DERIVED (feer_theta.m, Marshall-Lerner on production's trade elasticities), the launch value READ\n"
   "% from the series; both SET on the block model so cherrypick carries them. The history is the law evaluated on the two fundamentals (trap 2).\n"
   "[n42_theta, n42_parts] = feer_theta(pprod);\n"
@@ -74,14 +74,14 @@ edit('dd_twin/blocks/financial.m', [
   "dbase.AU_S_BAR = dseries(-port_sb.au_theta_rer_com * 100 * (sb_pcb - sb_norm), ...\n                         dbase.dates(1), 'AU_S_BAR');\n"),
 ])
 # ---- the reference series, built beside AU_WDR_DD and registered as an EXOGENOUS of the database
-edit('dd_twin/data/build_dbase.m', [
+edit('auspac/data/build_dbase.m', [
  ("         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A\n",
   "         'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_DD_BAR', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2\n"),
  ("                 AU_KB_NM AU_WDR_DD AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A",
   "                 AU_KB_NM AU_WDR_DD AU_WDR_DD_BAR AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2"),
  ("AU_WDR_CAP = nan(size(AU_WDR_DD));\nAU_WDR_CAP(i0w) = AU_WDR_DD(i0w);\n",
   "% ROW N4.2 (2026-09-22): the FEER's REFERENCE -- an EXOGENOUS equal to AU_WDR_DD on history, so financial.mod's leg -theta*100*(AU_WDR_DD -\n"
-  "% AU_WDR_DD_BAR) is identically zero here; twin_baseline holds it at launch on the projection (it is not res_*), where AU_WDR_DD moves only if\n"
+  "% AU_WDR_DD_BAR) is identically zero here; auspac_baseline holds it at launch on the projection (it is not res_*), where AU_WDR_DD moves only if\n"
   "% world demand is shocked. Registered in the EXOGENOUS list of the database, never in the endogenous one.\n"
   "AU_WDR_DD_BAR = AU_WDR_DD;\nAU_WDR_CAP = nan(size(AU_WDR_DD));\nAU_WDR_CAP(i0w) = AU_WDR_DD(i0w);\n"),
 ])

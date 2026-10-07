@@ -6,7 +6,7 @@
 the §1.-66 production PF gate constructions (`dynare/pf/pf_gates.m` R4/G4) ported to
 the twin. T400-vs-T600 does NOT port — LEG C at T = 200/400 already IS that wall
 (§1.-85); duplicating it here is explicitly out of scope per the brief. Executed by the
-new `dd_twin/gates/pf_gates_twin.m` (CWD = `dd_twin/model/`, judged by its token).
+new `auspac/gates/pf_gates_auspac.m` (CWD = `auspac/model/`, judged by its token).
 R6: these gates assert the PF MACHINERY, never the model against a PF path; nothing
 here is conformance evidence for production. §1.-85 configuration; PESTAR derived once
 at 2T = 400, held fixed; trend-OFF baseline; T = 200.

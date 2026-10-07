@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """apply_4a_b3.py -- LADDER ROW 4a-B3 (LIVE, tag L37A): production's full 14-term pv_u_gap
-literal (au_pac.mod:2686-2691) into the twin's wage curve as AU_PV_U, replacing the
+literal (au_pac.mod:2686-2691) into the auspac's wage curve as AU_PV_U, replacing the
 one-loading substitute au_w_slack*AU_U_GAP(-1) (which carried ONLY the b_u_gap term). Probe
 P4B3 MEASURED the omission MATERIAL on every probed shock (register §1.-327,
 ADJUDICATION_P4B3.md) -- (i) trips on 20/25 shock x leg certified-quarter tests, (ii) on 5/5
@@ -9,9 +9,9 @@ shocks by cumulated PE wage bound -- so this stage is LIVE, not disclosure-only.
 
 Spec: STAGE_SPEC_4A_B3_PV_U_GAP.md. Prereg: PREREG_4A_B3_PV_U_GAP.md. Adjudication:
 ADJUDICATION_P4B3.md (the orchestrator's V1 note there names FIVE live readers of
-au_w_slack, not three -- pf_gates_twin.m, fragility_probe.m, brake_loop_probe.m,
-brake_strength_probe.m, PLUS dd_twin/parity/tot_parking.m and
-dd_twin/probes/pf_price_host_rate_probe.m, both battery scripts that would ABORT (the
+au_w_slack, not three -- pf_gates_auspac.m, fragility_probe.m, brake_loop_probe.m,
+brake_strength_probe.m, PLUS auspac/parity/tot_parking.m and
+auspac/probes/pf_price_host_rate_probe.m, both battery scripts that would ABORT (the
 PREREG_3_1 A2 class) if au_w_slack were retired without re-pointing them here).
 
 Idiom of record: apply_3_1_3_2_joint.py's sub() (idempotent: a re-run on an already-applied
@@ -29,14 +29,14 @@ import os, sys, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-WMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'wages.mod')
-WM   = os.path.join(REPO, 'dd_twin', 'blocks', 'wages.m')
-PFG  = os.path.join(REPO, 'dd_twin', 'gates', 'pf_gates_twin.m')
-FRGP = os.path.join(REPO, 'dd_twin', 'probes', 'fragility_probe.m')
-BLP  = os.path.join(REPO, 'dd_twin', 'probes', 'brake_loop_probe.m')
-BSP  = os.path.join(REPO, 'dd_twin', 'probes', 'brake_strength_probe.m')
-TOTP = os.path.join(REPO, 'dd_twin', 'parity', 'tot_parking.m')
-PFPH = os.path.join(REPO, 'dd_twin', 'probes', 'pf_price_host_rate_probe.m')
+WMOD = os.path.join(REPO, 'auspac', 'blocks', 'wages.mod')
+WM   = os.path.join(REPO, 'auspac', 'blocks', 'wages.m')
+PFG  = os.path.join(REPO, 'auspac', 'gates', 'pf_gates_auspac.m')
+FRGP = os.path.join(REPO, 'auspac', 'probes', 'fragility_probe.m')
+BLP  = os.path.join(REPO, 'auspac', 'probes', 'brake_loop_probe.m')
+BSP  = os.path.join(REPO, 'auspac', 'probes', 'brake_strength_probe.m')
+TOTP = os.path.join(REPO, 'auspac', 'parity', 'tot_parking.m')
+PFPH = os.path.join(REPO, 'auspac', 'probes', 'pf_price_host_rate_probe.m')
 
 APPLY = '--apply' in sys.argv
 
@@ -75,7 +75,7 @@ pfph = open(PFPH, encoding='utf-8').read()
 n_anchors = 0
 
 # =====================================================================================================
-# ---- A. dd_twin/blocks/wages.mod (spec §1, edits 1-7) --------------------------------------------------
+# ---- A. auspac/blocks/wages.mod (spec §1, edits 1-7) --------------------------------------------------
 # =====================================================================================================
 
 # Edit 1 -- var list gains AU_PV_U.
@@ -122,30 +122,30 @@ AU_PV_U_BLOCK = (
 "  // LIVE, register §1.-327 / ADJUDICATION_P4B3.md): production's pv_u_gap\n"
 "  // (au_pac.mod:2686-2691), the belief-companion VAR-PV literal for the unemployment gap,\n"
 "  // beta_w = 0.98, weight (1-beta_w) = 0.02, flow selector e_{u_gap}, NO ANCHOR PASSTHROUGH\n"
-"  // (build_pv_var.m:40,77) -> SS 0 (every twin gap -> 0, AU_PI_M -> au_pi_ss,\n"
+"  // (build_pv_var.m:40,77) -> SS 0 (every auspac gap -> 0, AU_PI_M -> au_pi_ss,\n"
 "  // AU_DPCOM -> 0). [superseded 2026-09-05, P55]: this REPLACES au_w_slack*AU_U_GAP(-1),\n"
 "  // the one-loading substitute that carried ONLY the b_u_gap term of the 14-term literal.\n"
 "  // RETIRED (au_w_kappa now carries kappa_w 1:1, the /100 VISIBLE on AU_PV_U below).\n"
 "  //\n"
 "  // FIVE BRIDGES, VISIBLE ON THE VARIABLE, the SAME set AU_PV_I/AU_PV_I_UIP carry: AU_S_GAP,\n"
-"  // AU_S_GAP_LAG /100 (twin PERCENT, production FRACTION b_s_gap/b_s_gap_lag); AU_U_GAP /100\n"
-"  // (twin pp, production FRACTION b_u_gap); AU_YHAT_US /100 (twin PERCENT copy, production\n"
-"  // FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (twin FRACTION, production PERCENT\n"
+"  // AU_S_GAP_LAG /100 (auspac PERCENT, production FRACTION b_s_gap/b_s_gap_lag); AU_U_GAP /100\n"
+"  // (auspac pp, production FRACTION b_u_gap); AU_YHAT_US /100 (auspac PERCENT copy, production\n"
+"  // FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (auspac FRACTION, production PERCENT\n"
 "  // dln_pcom, build_dbase.m:939). NO BRIDGE on the other eight, ASSERTED AS AN ABSENCE:\n"
 "  // AU_G_GAP, AU_YHAT_NM, AU_QM_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_I_GAP, AU_PI_GAP,\n"
 "  // AU_PI_M (deviation only, no scale).\n"
 "  //\n"
 "  // piQ REFUSED: production's +0.000000108099*(piQ(-1)-pi_ss_au) leg (0.000124 % of\n"
-"  // Sigma|coef|) is a DATA blocker -- the twin's AU_PQ is au_cpi, not a non-mining VA\n"
+"  // Sigma|coef|) is a DATA blocker -- the auspac's AU_PQ is au_cpi, not a non-mining VA\n"
 "  // deflator. Dropped, not zeroed-and-hidden -- exactly AU_PV_I's row 3.1 precedent.\n"
 "  //\n"
 "  // THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT INTRODUCED -- exactly what AU_PV_YH\n"
 "  // already does (consumption.mod:639-644): production's pv_u_gap reads the insulated b_*\n"
-"  // shadows; the twin carries none (Design II, Check C NC4), so AU_PV_U reads the twin's\n"
+"  // shadows; the auspac carries none (Design II, Check C NC4), so AU_PV_U reads the auspac's\n"
 "  // LIVE states of the same name.\n"
 "  //\n"
-"  // THE CARRIED TERM IS BIT-PRESERVED (Sec0's arithmetic, control C-EQ): twin LHS is\n"
-"  // diff(log(AU_W)) = pi_w/100; twin AU_U_GAP is pp, production u_gap is FRACTION\n"
+"  // THE CARRIED TERM IS BIT-PRESERVED (Sec0's arithmetic, control C-EQ): auspac LHS is\n"
+"  // diff(log(AU_W)) = pi_w/100; auspac AU_U_GAP is pp, production u_gap is FRACTION\n"
 "  // (u_gap = AU_U_GAP/100). -kappa_w*0.063269927274*(AU_U_GAP(-1)/100)/100 =\n"
 "  // -kappa_w*0.063269927274*1e-4*AU_U_GAP(-1) = the retired au_w_slack*AU_U_GAP(-1) leg,\n"
 "  // IDENTICALLY -- the LIVE port changes only the presence of the other 13 terms.\n"
@@ -205,7 +205,7 @@ wmod = sub(wmod,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- B. dd_twin/blocks/wages.m (spec §1, edits A-G) -----------------------------------------------------
+# ---- B. auspac/blocks/wages.m (spec §1, edits A-G) -----------------------------------------------------
 # =====================================================================================================
 
 # top-of-file PROVENANCE paragraph: [superseded] restated (C8: retire the one literal mention
@@ -229,7 +229,7 @@ EDIT_A = (
 "% ---- LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md): parse ALL FOURTEEN of\n"
 "% pv_u_gap's coefficients from the SAME matched line (rule 19: parsed, not typed) into ONE\n"
 "% table shared with the history (edit B, below) and C5b's .mod comparison. piQ is the only\n"
-"% production regressor with no twin state (DATA blocker: twin AU_PQ is au_cpi) and is the\n"
+"% production regressor with no auspac state (DATA blocker: auspac AU_PQ is au_cpi) and is the\n"
 "% ONLY one allowed to be unmapped.\n"
 "r4b3_ptok = regexp(pv_line, '([-+]\\d+\\.\\d+)\\*\\(?(b_\\w+|piQ|pi_m|dln_pcom)\\(-1\\)(-pi_ss_au)?\\)?', 'tokens');\n"
 "assert(numel(r4b3_ptok) == 14, 'wages ROW 4a-B3 (edit A): pv_u_gap parsed %d terms, expected 14', numel(r4b3_ptok));\n"
@@ -462,11 +462,11 @@ REPORT_BLOCK = (
 "fprintf(fid, '  (Q7), eps_tot_perm -147.13 OFFSETTING (Q2, off a near-zero C), eps_ustar -0.60\\n');\n"
 "fprintf(fid, '  OFFSETTING (Q4) -- driven by b_i_gap (94.9%% of O) on eps_i and b_pi_au_gap\\n');\n"
 "fprintf(fid, '  (102.2%%) on eps_tot_perm, NOT b_yhat_nm as Sec0''s Okun-arithmetic prior guessed.\\n\\n');\n"
-"fprintf(fid, '  the 14 compiled coefficients (production regressor -> twin state, bridge, value):\\n');\n"
+"fprintf(fid, '  the 14 compiled coefficients (production regressor -> auspac state, bridge, value):\\n');\n"
 "for k4f = 1:numel(r4b3_names)\n"
 "    fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f\\n', r4b3_prodnm_kept{k4f}, r4b3_names{k4f}, r4b3_bridge{k4f}, r4b3_coef(k4f));\n"
 "end\n"
-"fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f   (DROPPED: DATA blocker, twin AU_PQ is au_cpi)\\n', ...\n"
+"fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f   (DROPPED: DATA blocker, auspac AU_PQ is au_cpi)\\n', ...\n"
 "    'piQ', 'ABSENT', 'n/a', r4b3_pcoef(r4b3_is_piq));\n"
 "fprintf(fid, '  Sigma|coef| WRITTEN 99.999876%% of production''s full literal (piQ dropped, 0.000124%%).\\n');\n"
 "fprintf(fid, '  F2 DISCLOSURE (ADJUDICATION_P4B3.md; not a defect -- Check J''s stated blind spot):\\n');\n"
@@ -521,7 +521,7 @@ REPORT_BLOCK = (
 "fprintf(fid, '  C-EQ  pre-compile : %.15f vs retired au_w_slack %.15f, |d| %.3e : PASS\\n', r4b3_ceq_new, r4b3_ceq_old, r4b3_ceq_maxd);\n"
 "fprintf(fid, '  C-EQ2 post-compile: %.15f vs retired au_w_slack %.15f, |d| %.3e : %s\\n', r4b3_ceq2_new, r4b3_ceq2_old, r4b3_ceq2_d, string(r4b3_ceq2_d < 1e-14));\n"
 "fprintf(fid, '  C8 retirement complete (comment-stripped grep = 0 for a LIVE au_w_slack read in\\n');\n"
-"fprintf(fid, '    wages.mod/wages.m/pf_gates_twin.m/fragility_probe.m/brake_loop_probe.m/\\n');\n"
+"fprintf(fid, '    wages.mod/wages.m/pf_gates_auspac.m/fragility_probe.m/brake_loop_probe.m/\\n');\n"
 "fprintf(fid, '    brake_strength_probe.m/tot_parking.m/pf_price_host_rate_probe.m) : checked by\\n');\n"
 "fprintf(fid, '    apply_4a_b3.py, not this script.\\n');\n"
 "fprintf(fid, '  pv_u_gap_mce (row 4b-M6) and chi_i10y_pv (=0, register §1.-57) are UNTOUCHED.\\n\\n');\n"
@@ -542,7 +542,7 @@ wm = sub(wm,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- C. dd_twin/gates/pf_gates_twin.m -- MUST be re-pointed or run_pf_battery.m ABORTS -----------------
+# ---- C. auspac/gates/pf_gates_auspac.m -- MUST be re-pointed or run_pf_battery.m ABORTS -----------------
 # =====================================================================================================
 
 pfg = sub(pfg,
@@ -562,7 +562,7 @@ pfg = sub(pfg,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- D. dd_twin/probes/fragility_probe.m ----------------------------------------------------------------
+# ---- D. auspac/probes/fragility_probe.m ----------------------------------------------------------------
 # =====================================================================================================
 
 frgp = sub(frgp,
@@ -571,7 +571,7 @@ frgp = sub(frgp,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- E. dd_twin/probes/brake_loop_probe.m -- multiplier family preserved (it now scales the -----------
+# ---- E. auspac/probes/brake_loop_probe.m -- multiplier family preserved (it now scales the -----------
 #         whole PV slack channel; the header restates, does not re-argue rule E/F) ------------------------
 # =====================================================================================================
 
@@ -618,7 +618,7 @@ blp = sub(blp,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- F. dd_twin/probes/brake_strength_probe.m ------------------------------------------------------------
+# ---- F. auspac/probes/brake_strength_probe.m ------------------------------------------------------------
 # =====================================================================================================
 
 bsp = sub(bsp, "SLACK = {'au_w_slack'};\n", "SLACK = {'au_w_kappa'};\n")
@@ -658,7 +658,7 @@ bsp = sub(bsp,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- G. dd_twin/parity/tot_parking.m (V1 addition) ---------------------------------------------------
+# ---- G. auspac/parity/tot_parking.m (V1 addition) ---------------------------------------------------
 # =====================================================================================================
 
 totp = sub(totp,
@@ -681,7 +681,7 @@ totp = sub(totp,
 n_anchors += 1
 
 # =====================================================================================================
-# ---- H. dd_twin/probes/pf_price_host_rate_probe.m (V1 addition) --------------------------------------
+# ---- H. auspac/probes/pf_price_host_rate_probe.m (V1 addition) --------------------------------------
 # =====================================================================================================
 
 # getP is generic over M_.endo_names (verified: getP = @(nm) Y(find(strcmp(nmM, nm), 1), :)),
@@ -698,7 +698,7 @@ n_anchors += 1
 # Read (a) STOPPED the build twice in wages.m: STOP 1 -- C-EQ/C-EQ2 read the retired au_w_slack
 # from the live wages_block_report.txt that wages.m itself regenerates without that line (passes
 # the first battery, aborts every later one); STOP 2 -- C5b/C7 were prose, not controls. The
-# orchestrator applied both fixes directly in dd_twin/blocks/wages.m (blocks marked
+# orchestrator applied both fixes directly in auspac/blocks/wages.m (blocks marked
 # "verifier (a) STOP 1/2"): the frozen L35R report in snapshot_pre_4a_B3/ is read via a
 # self-located path with asserts; C5b parses the 13 typed .mod literals and asserts them by
 # name to 1e-12 against the production parse; C7 asserts piQ ABSENT and the five bridges

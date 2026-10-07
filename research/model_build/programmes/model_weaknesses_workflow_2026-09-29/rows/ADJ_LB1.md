@@ -24,7 +24,7 @@ Pre-registration: `PREREG_LB1.md` + Amendment 1 (verifier read (a) STOP, then PA
 **After recalibration** (`evidence/lb1/noshock_path_LB1.txt`), the launch u-gap is +0.262 at Q1, **peaking at +1.190 pp @Q8** (L168A:
 +0.179 → +1.085 @Q9; L167A: +0.03 → +0.87 @Q9).
 
-**Battery L169A** (`dd_twin/L169A.done`, scoreboard of 11:42; every artefact stamped inside the battery):
+**Battery L169A** (`auspac/L169A.done`, scoreboard of 11:42; every artefact stamped inside the battery):
 - **D0 OPEN, no new failure.** 37 standing, each with its owner. LR1/LR2 PASS; LR3 R0 9 / MCE 11 / HY 15; LR4 HY 2 (R143).
   - 4 R96 siblings disclosed at 1.01–1.05× tol: eps_g/HY/NFA_GDP, eps_g/HY/X (moving), eps_pibar_au/HY/YER, eps_pibar_au/MCE/HH_COR.
   - ⚠ [corrected after read (b)] Some standing rows ARE worse than their L168A pins: HY eps_pibar_au AU_G −0.0106 vs −0.0096 (10 %),

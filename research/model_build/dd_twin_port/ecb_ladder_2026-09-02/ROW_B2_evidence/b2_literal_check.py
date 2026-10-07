@@ -4,7 +4,7 @@ For AU_PV_YH (consumption.mod) and AU_PV_U (wages.mod), read the equation at git
 both (linear, b1_check.coeffs), and require: every eleven BELIEF slot now reads AU_BS_<X> with EXACTLY HEAD's coefficient
 on AU_<X>; the REALISED terms (AU_YH_RATIO, AU_DPCOM, AU_PI_M) unchanged; no live belief-slot name left; nothing else.
     python3 research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B2_evidence/b2_literal_check.py [--joint] [--negative] [--only AU_PV_YH]
---joint reads dd_twin/model/consumption_joint.mod (HEAD vs working) instead of the block files -- what is simulated.
+--joint reads auspac/model/consumption_joint.mod (HEAD vs working) instead of the block files -- what is simulated.
 --negative plants one slot left LIVE (AU_BS_U_GAP -> AU_U_GAP in AU_PV_U) and requires the check to report it.
 """
 import re, subprocess, sys
@@ -46,8 +46,8 @@ def check(name, old_txt, new_txt, label):
 
 def main():
     joint = '--joint' in sys.argv
-    files = ([('dd_twin/model/consumption_joint.mod', 'AU_PV_YH'), ('dd_twin/model/consumption_joint.mod', 'AU_PV_U')]
-             if joint else [('dd_twin/blocks/consumption.mod', 'AU_PV_YH'), ('dd_twin/blocks/wages.mod', 'AU_PV_U')])
+    files = ([('auspac/model/consumption_joint.mod', 'AU_PV_YH'), ('auspac/model/consumption_joint.mod', 'AU_PV_U')]
+             if joint else [('auspac/blocks/consumption.mod', 'AU_PV_YH'), ('auspac/blocks/wages.mod', 'AU_PV_U')])
     fails = 0
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None   # ROW B2a: one literal
     print('B2 LITERAL CHECK (' + ('aggregated joint model' if joint else 'block files') + ', HEAD vs working tree'

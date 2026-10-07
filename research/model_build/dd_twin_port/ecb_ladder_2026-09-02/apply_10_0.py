@@ -10,7 +10,7 @@ a lead (the R0 literals) are untouched, so R0 and every build without a forward 
 Usage: python3 apply_10_0.py --root <root> [--apply]"""
 import argparse, os, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-P = os.path.join(os.path.abspath(A.root), 'dd_twin', 'model', 'pf_solve_twin.m')
+P = os.path.join(os.path.abspath(A.root), 'auspac', 'model', 'pf_solve_auspac.m')
 OLD = """if isfield(opt, 'termPE') && ~isempty(opt.termPE)
     oo.endo_simul(a.ipe, end) = opt.termPE(:);
 else

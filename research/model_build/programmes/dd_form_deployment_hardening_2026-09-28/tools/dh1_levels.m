@@ -1,14 +1,14 @@
 % dh1_levels -- DH1: the no-shock R0 path to T=200 on the LIVE rebase calibration (whatever rebase_calibration.txt holds now).
 % Writes evidence/dh1/levels_<DH1_TAG>.txt. Run from the repo root:
 %   DH1_TAG=held matlab -batch "addpath('research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/tools'); dh1_levels"
-repo = pwd; root = fullfile(repo, 'dd_twin'); tag = getenv('DH1_TAG'); if isempty(tag), tag = 'live'; end
+repo = pwd; root = fullfile(repo, 'auspac'); tag = getenv('DH1_TAG'); if isempty(tag), tag = 'live'; end
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh1', ['levels_' tag '.txt']);
 cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 dynare consumption_joint.mod nograph noclearall nopreprocessoroutput;
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
-H = 200; [init, innov0, ~, last, desc] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+H = 200; [init, innov0, ~, last, desc] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 Q = [1 4 8 20 40 100 160 200];
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 md = strtrim(regexp(cal, 'model_md5=(\w+)', 'tokens', 'once')); md = md{1};

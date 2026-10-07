@@ -59,7 +59,7 @@ run: 2026-08-23 09:24:56   baseline: research/model_build/dd_twin_port/dd_twin_c
 
 == ⛔ A LATE FINDING, RECORDED WHERE IT HAPPENED ==
   `rb3a_probe` was run LAST to close the eleventh token, and it left
-  `dd_twin/model/consumption_joint_mce.mod` in its COUNTERFACTUAL state — it calls
+  `auspac/model/consumption_joint_mce.mod` in its COUNTERFACTUAL state — it calls
   build_joint_mce(struct('fin', true)) and does not restore, against a FIN_DEFAULT of false,
   so AU_I10Y_GAP was left as the 40-quarter forward average. Detected by `git status` on a
   TRACKED generated artefact; NO gate reads it, NO token moves, and the probe prints
@@ -67,7 +67,7 @@ run: 2026-08-23 09:24:56   baseline: research/model_build/dd_twin_port/dd_twin_c
   leg calls build_joint_mce() with no argument); `git diff` on the file is now EMPTY.
   This is the twin's instance of the production hazard CLAUDE.md already documents ("running
   the REGIME=1 gate LAST leaves the build artefacts in MCE state"). Trap written into
-  dd_twin/README.md. ⚠ RUN rb3a_probe BEFORE THE PF BATTERY, NEVER AFTER.
+  auspac/README.md. ⚠ RUN rb3a_probe BEFORE THE PF BATTERY, NEVER AFTER.
   ⚠ Also recorded: a report read taken while the battery was still flushing showed
   pf_monetary_irf_report.txt truncated and TOKENLESS. It was mid-write. Re-read after the run
   settled: 104 lines, token present. Judge a report only after its run has finished.

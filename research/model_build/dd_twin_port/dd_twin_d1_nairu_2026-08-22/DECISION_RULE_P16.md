@@ -21,7 +21,7 @@ statements do not survive contact with the artefacts, and each changes what this
 
 **§0.1 — the memo's §3 caveat 3 is PAID.** It reads *"`TOL_REL` = 1e-13 is uncommitted. Every PF
 number above depends on it."* The tree is **clean at `a98d2179`**, which carries §1.-110..-114
-including `TOL_REL = 1e-13` (`dd_twin/model/pf_solve_twin.m:80`, verified). §6's *"diff-read against
+including `TOL_REL = 1e-13` (`auspac/model/pf_solve_auspac.m:80`, verified). §6's *"diff-read against
 a git-clean pre-flip record"* is therefore available exactly as written, and it is checked below
 rather than assumed.
 
@@ -53,8 +53,8 @@ than adjudicated after it.
 ## §1 The change — two lines, one file
 
 ```
-dd_twin/parity/twin_baseline.m:  res_carry  = 'none';   ->   res_carry  = 'hosts';
-dd_twin/parity/twin_baseline.m:  res_window = 1;        ->   res_window = 12;
+auspac/parity/auspac_baseline.m:  res_carry  = 'none';   ->   res_carry  = 'hosts';
+auspac/parity/auspac_baseline.m:  res_window = 1;        ->   res_window = 12;
 ```
 
 Nothing else. `res_decay` stays 1.0 (rule H's H2 leg, the undecayed carry — the decay legs H4/H5 are
@@ -193,17 +193,17 @@ attributable to the flip and not to a machine or vintage difference.
 
 | # | invocation | items |
 |---|---|---|
-| 1 | `matlab -batch "run('dd_twin/probes/run_pf_battery.m')"` | `pf_phase0_probe` → `pf_phase2_probe` → `pf_monetary_irf` → `pf_e2_e3` → `pf_gates_twin` |
-| 2 | `matlab -batch "run('dd_twin/gates/run_gate_only.m')"` | `pilot_gate` |
-| 3 | `matlab -batch "run('dd_twin/parity/run_parity.m')"` | `monetary_irf` → `tot_parking` → `govt_shock` → `cutover_package` |
-| 4 | `matlab -batch "run('dd_twin/probes/run_rb3a_probe.m')"` | `rb3a_probe` |
+| 1 | `matlab -batch "run('auspac/probes/run_pf_battery.m')"` | `pf_phase0_probe` → `pf_phase2_probe` → `pf_monetary_irf` → `pf_e2_e3` → `pf_gates_twin` |
+| 2 | `matlab -batch "run('auspac/gates/run_gate_only.m')"` | `pilot_gate` |
+| 3 | `matlab -batch "run('auspac/parity/run_parity.m')"` | `monetary_irf` → `tot_parking` → `govt_shock` → `cutover_package` |
+| 4 | `matlab -batch "run('auspac/probes/run_rb3a_probe.m')"` | `rb3a_probe` |
 
 ⚠ Parity and the gate **must** be invoked through `run_parity.m` / `run_gate_only.m` — the standing
 does-not-compile trap (README). Judged by **report tokens**, never exit codes. A background launch
 returns before MATLAB does; every run is confirmed by its report's own **run stamp**, not by a
 "completed" notification.
 
-Then: `python3 dd_twin/aux/check_twin_claims.py` and `python3 dd_twin/aux/check_provenance.py`.
+Then: `python3 auspac/aux/check_auspac_claims.py` and `python3 auspac/aux/check_provenance.py`.
 
 ---
 
@@ -300,7 +300,7 @@ Nothing is committed — the tree is left dirty and reported.
 ## §9 Hard rules carried in
 
 Judge by report **tokens**, never exit codes. Never `run()` twin scripts by path — call BY NAME with
-CWD = `dd_twin/model/`, through the four runners in §5. `dynatol.f` is a **stopping** rule;
+CWD = `auspac/model/`, through the four runners in §5. `dynatol.f` is a **stopping** rule;
 `d.relres` is the **correctness** test. Print `d.ok` / `d.iter` / `d.tolf` / `d.absres` / `d.fp` in
 every PF diagnostic. A diverged ramp is a **measurement** — guard on non-finite `dP.relres`.
 Comparator bands WARN; gate walls BLOCK. Never impose against a significant estimate. Register entry

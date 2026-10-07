@@ -4,7 +4,7 @@
 
 Register §1.-105. Driver `research/sessions_archive/NEXT_SESSION_dd_twin_level_boom.md` STEP 3, under the
 standing §1.-103 delegation ("implement your recommendations then keep implementing",
-`FINDINGS_C.md` RULING). Probe `dd_twin/probes/brake_strength_probe.m`. **Report-only. Nothing
+`FINDINGS_C.md` RULING). Probe `auspac/probes/brake_strength_probe.m`. **Report-only. Nothing
 is fixed, no parameter is left moved, no wall is added.**
 
 ## Why this probe exists — the recommendation is challenged by an artefact already on disk

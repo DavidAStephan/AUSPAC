@@ -119,7 +119,7 @@ compiled parameter set.
 
 **63-66 (the G10 production-readiness run, 2026-09-01, §1.-245..-247):**
 63. ⭐⭐⭐ **A SINGLE-BLOCK CHECK TRUNCATES A SHARED, GITIGNORED DATABASE.**
-    `dd_twin/data/dbase_updated.mat` is built INCREMENTALLY by every block in sequence, but
+    `auspac/data/dbase_updated.mat` is built INCREMENTALLY by every block in sequence, but
     `consumption.m:45` loads **`dbase.mat`, the BASE database**, and `:1141` saves
     `dbase_updated` — and consumption runs FIRST. So `run_block_check.sh consumption` resets the
     shared database to base+consumption and DISCARDS ten blocks' contributions. The file is

@@ -135,7 +135,7 @@ all three counts; the §2A closure re-run to show `p_Qg_level` gone; register en
 
 # RESULTS — SCORED, ON BATTERY `T13A` (2026-09-01)
 
-`zsh dd_twin/run_step.sh T13A`, **0 aborts**, every token in its baseline class; the `prices`
+`zsh auspac/run_step.sh T13A`, **0 aborts**, every token in its baseline class; the `prices`
 block was block-checked first and came back clean on the first attempt.
 
 | | prediction | result |

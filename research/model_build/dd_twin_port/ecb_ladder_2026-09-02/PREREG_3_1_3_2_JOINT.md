@@ -186,7 +186,7 @@ C-W1/W2/W3 [SCRIPT 1, already run on L34W] — not this script's to re-run.
    with these pre-registered qualifications — **both sentences VERBATIM from
    `PREREG_2_4C_CG_K.md:145-146`:**
    - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of
-     `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry,
+     `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry,
      with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every
      state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the
      block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a
@@ -270,7 +270,7 @@ sentences verbatim, P4b live, snapshot 17 files, BEFORE csvs cmp-identical) -- s
 
 ## ADDENDUM A1 (2026-09-05; mid-build, before any battery run — three coordinator-directed additions to `apply_3_1_3_2_joint.py`, still dry run, anchors once, idempotent)
 
-**(A10) `dd_twin/aux/check_mce_form.py`'s `FIN_OFF_PAT` keyed only on the pre-stage
+**(A10) `auspac/aux/check_mce_form.py`'s `FIN_OFF_PAT` keyed only on the pre-stage
 `au_i10y_i0*AU_I_GAP` form.** After this stage, the fin-OFF (PF-of-record) `AU_I10Y_GAP` line
 reads `AU_I10Y_GAP = AU_PV_I+res_AU_I10Y;` — a THIRD text shape the classifier had never seen,
 and (per CLAUDE.md's "a gate report is not proof the gate ran" lesson) a guard that silently
@@ -285,7 +285,7 @@ does **not** carry this pattern — no edit owed there, disclosed rather than si
 `AU_I10Y_GAP = AU_PV_I+res_AU_I10Y;` → `fin-OFF`; `AU_I10Y_GAP = (1/40)*(AU_I_GAP+...)` → `Form-A`;
 the pre-stage AR(2) line → `fin-OFF` (unchanged). All three PASS.
 
-**(A11) `dd_twin/aux/fx_q1_pos_pin.txt` — the R10-P ratchet's two live rows would BREACH by
+**(A11) `auspac/aux/fx_q1_pos_pin.txt` — the R10-P ratchet's two live rows would BREACH by
 construction.** L34W pinned the SHIPPED twin's negative Q1 (`R0 -4.1246e-02`, `PF -4.1258e-02`,
 both against production's `+3.735e-05`). This stage's Part D predicts `irf_s(1) = +4.43e-03`
 (positive) — a sign flip in the pinned quantity, which a RATCHET (grow-only) would score as a
@@ -300,7 +300,7 @@ predicts the new pinned values** (+4.43e-03 R0; PF by the same M1 arithmetic); *
 addendum does not weaken that control, it re-bases what the control is pinned against, on the
 stage's own measurement, never a typed value.
 
-**(A12) `dd_twin/blocks/financial.m` ~:925 — the STEP-A "INERT BY CONSTRUCTION" comment is now
+**(A12) `auspac/blocks/financial.m` ~:925 — the STEP-A "INERT BY CONSTRUCTION" comment is now
 false.** `AU_PV_I_UIP` reads `AU_I_US` at lag 0 (the contemporaneous `(AU_I_US-AU_IBAR_US)` term,
 A9); the claim that `AU_I_US`'s only reader is a belief-VAR literal the twin does not carry is
 FALSIFIED by this stage's own A9 literal. Comment-only fix: `[superseded 2026-09-05, §1.-321:

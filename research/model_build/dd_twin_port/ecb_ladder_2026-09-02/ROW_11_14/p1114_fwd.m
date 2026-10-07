@@ -3,16 +3,16 @@
 % (class_table_probe.m's own arm construction), primary route then pf_solve_pereq, and BOUNDEDNESS of the path
 % (the ROW 11.13 lesson: relres inside the wall is not a solution). MEASUREMENT ONLY.
 assert(exist('SCR','var') == 1); addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
+root = fullfile(SCR,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen('/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_14/p1114_fwd_report.txt','w'); rep = @(varargin) fprintf(fid, varargin{:});
 T = 200; ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_i') & [ARMS.primary],1));
 % ---------------- PF (the MCE file of record), class-table idiom
 S0 = pf_exhibit_setup(T);
-b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul; [oo0, d0] = pf_solve_twin(T, S0.a, b0);
+b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul; [oo0, d0] = pf_solve_auspac(T, S0.a, b0);
 rep('PF no-shock: ok %d relres %.3e | max|AU_S_GAP| %.3f max|AU_PQ_NM_CYC| %.3f\n', d0.ok, d0.relres, bnd(T,oo0,S0.mlP,'AU_S_GAP'), bnd(T,oo0,S0.mlP,'AU_PQ_NM_CYC'));
 a = S0.a; a.ishk = find(ismember(S0.xnames, sh.exo)); a.shock = 0.25; a.shape = [1; zeros(T-1,1)];
-b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul; [oo1, d1] = pf_solve_twin(T, a, b1);
+b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul; [oo1, d1] = pf_solve_auspac(T, a, b1);
 rep('PF eps_i primary: ok %d iter %g relres %.3e\n', d1.ok, d1.iter, d1.relres);
 b2 = b1; b2.pereq = 0; [oo1b, d1b] = pf_solve_pereq(T, a, b2);
 rep('PF eps_i pereq: mode %s iter %g relres %.3e\n', d1b.pereq_mode, d1b.iter, d1b.relres);
@@ -30,13 +30,13 @@ if isfield(d1, 'resid_by_eq') && ~isempty(d1.resid_by_eq), [~, ix] = sort(abs(d1
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH] = twin_baseline(2*T); ishkH = find(strcmp(exonH,'res_AU_I_GAP'));
+[initH, innov0H, exonH, lastH] = auspac_baseline(2*T); ishkH = find(strcmp(exonH,'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag); for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
 XallH = zeros(2*T, numel(xnamesB)); for j = 1:numel(xnamesB), XallH(:,j) = innov0H{xnamesB{j}}.data; end
 build_joint_mce(struct('mode','hybrid','fin',true));
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode','relative','auxinit',true);
 [h0, e0] = pf_solve_ramp(T, a0h, opt); rf = ''; if isfield(e0,'rampfail'), rf = sprintf(' rampfail T=%g', e0.rampfail); end
 rep('\nHY no-shock ramp: ok %d relres %.3e%s\n', e0.ok, e0.relres, rf);

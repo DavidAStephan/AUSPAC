@@ -2,9 +2,9 @@
 """apply_FC2a.py -- ROW FC2a (register 1.-609): the vintage hard-codes found by FC2's rehearsal, made vintage-relative. The panel's
 launch quarter is DERIVED (the last quarter AU_YER is observed) instead of typed as 2026Q1/2025Q4. At the record vintage the derived
 dates equal the typed ones, so the compiled model must be byte-identical (asserted by the pilot's hash).
-Usage: python3 apply_FC2a.py --root <dd_twin dir>"""
+Usage: python3 apply_FC2a.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW FC2a (register 1.-609)'
 def edit(rel, pairs):

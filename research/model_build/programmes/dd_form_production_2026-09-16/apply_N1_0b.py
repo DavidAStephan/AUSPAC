@@ -14,7 +14,7 @@ ON_NEW = """    % ⭐⭐⭐ ROW N1.0b (PRINCIPAL RULING R69, register §1.-464):
     % THE SAME DERIVED DRIFT THIS PROJECTION USES. Before this row au_g_c/g/ib/ih/m/x/y were
     % set_param_value'd from PRODUCTION's g_* in four block builders (business_inv, exports, fiscal,
     % supply) and SEAM-ASSERTED equal to them -- and that assert is why the inconsistency survived,
-    % because it locked the constants to production's BGP while this projection ran on the twin's own
+    % because it locked the constants to production's BGP while this projection ran on the auspac's own
     % rate: AU_EFF_L IMPOSED at the RBA's 0.175 %/q (G_PROD_RBA above) plus the derived AU_LSUP_L drift.
     % ⭐ WHY IT MATTERED: AU_K_DW_G's fixed point is growth(AU_IH) - au_g_ih/100, so a 0.19 %/q
     % disagreement parked it at -0.0019114 (measured AU_K_DW_USE -0.001869) and that CONSTANT was then
@@ -25,16 +25,16 @@ ON_NEW = """    % ⭐⭐⭐ ROW N1.0b (PRINCIPAL RULING R69, register §1.-464):
     % revision. Typing a number here would re-create the defect one revision later.
     if g_align
         g_bgp = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
-        assert(isfinite(g_bgp) && g_bgp > 0, 'twin_baseline ROW N1.0b: derived BGP rate is not positive');
+        assert(isfinite(g_bgp) && g_bgp > 0, 'auspac_baseline ROW N1.0b: derived BGP rate is not positive');
         for kg = 1:numel(GNAMES_N10B)
             ixg = find(strcmp(M_.param_names, GNAMES_N10B{kg}), 1);
-            assert(~isempty(ixg), 'twin_baseline ROW N1.0b: %s is not a compiled parameter', GNAMES_N10B{kg});
+            assert(~isempty(ixg), 'auspac_baseline ROW N1.0b: %s is not a compiled parameter', GNAMES_N10B{kg});
             M_.params(ixg) = g_bgp;
         end
         % asserted, not assumed (the C2 idiom used for AU_G_WORLD below)
         for kg = 1:numel(GNAMES_N10B)
             assert(abs(M_.params(strcmp(M_.param_names, GNAMES_N10B{kg})) - g_bgp) < 1e-15, ...
-                   'twin_baseline ROW N1.0b: %s did not land the derived BGP rate', GNAMES_N10B{kg});
+                   'auspac_baseline ROW N1.0b: %s did not land the derived BGP rate', GNAMES_N10B{kg});
         end
     end
     if strcmp(wdrded, 'bgp')
@@ -42,7 +42,7 @@ ON_NEW = """    % ⭐⭐⭐ ROW N1.0b (PRINCIPAL RULING R69, register §1.-464):
 
 OFF_ANCHOR = """    for rn = {'AU_G_QNM', 'AU_G_WORLD', 'AU_G_IAD'}
         j = find(strcmp(exon, rn{1}), 1);
-        assert(~isempty(j), 'twin_baseline ROW N1.0: %s is not an exogenous of the joint model', rn{1});
+        assert(~isempty(j), 'auspac_baseline ROW N1.0: %s is not an exogenous of the joint model', rn{1});
         X0(:, j) = 0;
     end
 """
@@ -52,7 +52,7 @@ OFF_NEW = OFF_ANCHOR + """    % ROW N1.0b (R69): the TYPED constants get N1.0's 
     if g_align
         for kg = 1:numel(GNAMES_N10B)
             ixg = find(strcmp(M_.param_names, GNAMES_N10B{kg}), 1);
-            assert(~isempty(ixg), 'twin_baseline ROW N1.0b: %s is not a compiled parameter', GNAMES_N10B{kg});
+            assert(~isempty(ixg), 'auspac_baseline ROW N1.0b: %s is not a compiled parameter', GNAMES_N10B{kg});
             M_.params(ixg) = 0;
         end
     end
@@ -64,7 +64,7 @@ OPT_NEW = """% ROW N1.0b (R69, §1.-464): au_g_* follow the derived drift. DEFAU
 % ruling, not an option -- and opts.g_align = false exists only so the A/B can be measured.
 g_align = true;
 if isfield(opts, 'g_align'), g_align = logical(opts.g_align); end
-if strcmp(getenv('TWIN_G_ALIGN'), '0'), g_align = false; end
+if strcmp(getenv('AUSPAC_G_ALIGN'), '0'), g_align = false; end
 GNAMES_N10B = {'au_g_c','au_g_g','au_g_ib','au_g_ih','au_g_m','au_g_x','au_g_y'};
 res_decay = 1.0;
 """
@@ -77,7 +77,7 @@ EDITS = [(OPT_ANCHOR, OPT_NEW), (ON_ANCHOR, ON_NEW), (OFF_ANCHOR, OFF_NEW), (DES
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--revert', action='store_true')
     a = ap.parse_args()
-    p = pathlib.Path(a.root) / 'dd_twin' / 'parity' / 'twin_baseline.m'
+    p = pathlib.Path(a.root) / 'auspac' / 'parity' / 'auspac_baseline.m'
     if not p.is_file(): sys.exit(f'apply_N1_0b: not found: {p}')
     s = p.read_text()
     pairs = [(b, x) for x, b in EDITS] if a.revert else EDITS

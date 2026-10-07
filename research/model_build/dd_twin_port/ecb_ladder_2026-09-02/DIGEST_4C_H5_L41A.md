@@ -3,15 +3,15 @@
 
 # DIGEST — ladder row 4c-H5, battery of record L41A
 
-## (1) Token diff, `dd_twin/L38D.done` vs `dd_twin/L41A.done` (stamps normalised)
+## (1) Token diff, `auspac/L38D.done` vs `auspac/L41A.done` (stamps normalised)
 
-`diff <(sed -E 's/\[[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}\]/[S]/' dd_twin/L38D.done) <(... dd_twin/L41A.done)`:
+`diff <(sed -E 's/\[[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}\]/[S]/' auspac/L38D.done) <(... auspac/L41A.done)`:
 - `1c1`: title only, `== L38D TOKENS ==` → `== L41A TOKENS ==`.
 - `L38D.done:25` → `L41A.done:25`: `parity/hyb_monetary_irf_report.txt [S] Q200-CLASSIFICATION FOR THE RECORD: UNDECIDED` → `... TERMINAL-ARTEFACT`.
 - `L38D.done:53` → `L41A.done:53`: `check_workflow_status CHECK O (workflow ledger): PASS -- 47/79 rows LANDED/RULED, 14 OPEN, 11 BLOCKED` → `PASS -- 50/80 rows LANDED/RULED, 10 OPEN, 11 BLOCKED`.
-- No other line differs. Compile triple line `L38D.done:35` = `L41A.done:35` = `endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331` (also `dd_twin/L41A_export.log:21`) — **unchanged**.
+- No other line differs. Compile triple line `L38D.done:35` = `L41A.done:35` = `endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331` (also `auspac/L41A_export.log:21`) — **unchanged**.
 
-Every named guard line, `dd_twin/L41A_guards.log` (identical between L38D and L41A per the diff above):
+Every named guard line, `auspac/L41A_guards.log` (identical between L38D and L41A per the diff above):
 | letter | log line | text |
 |---|---|---|
 | C | `:3` | `check_coverage CHECK C: PASS` |
@@ -25,9 +25,9 @@ Every named guard line, `dd_twin/L41A_guards.log` (identical between L38D and L4
 | MF | `:20` | `check_mce_form CHECK MF (MCE form): PASS — on-disk form (fin-OFF) matches the declared form of record [S4 hybrid: PASS]` |
 | Q | `:21` | `check_pin_freshness CHECK Q: PASS (0 hard-stale, 20 drift-only, 0 not-in-leg-set)` |
 
-`grep -h 'ABORTED\|UNREGENERATED' dd_twin/L41A_*.log`: 0 matches (grep exit 1).
+`grep -h 'ABORTED\|UNREGENERATED' auspac/L41A_*.log`: 0 matches (grep exit 1).
 
-## (2) `dd_twin/parity/hyb_monetary_irf_report.txt` in full detail
+## (2) `auspac/parity/hyb_monetary_irf_report.txt` in full detail
 
 **Four terminal runs** (`:38-45`):
 | run | T | terminal | leadrho | no-shock relres | shocked relres | hump | hump_q | trough | trough_q | ratio |
@@ -105,7 +105,7 @@ Token (`:243-247`): `HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): 
 
 ## (3) Both pin files, full text after the battery, and per-row diff vs `snapshot_pre_4c_H5/`
 
-`dd_twin/aux/fx_q1_pos_pin.txt` (26 lines; `diff` vs `snapshot_pre_4c_H5/fx_q1_pos_pin.txt`: **0 lines differ, byte-identical**):
+`auspac/aux/fx_q1_pos_pin.txt` (26 lines; `diff` vs `snapshot_pre_4c_H5/fx_q1_pos_pin.txt`: **0 lines differ, byte-identical**):
 ```
 # fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
 # dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
@@ -124,7 +124,7 @@ Token (`:243-247`): `HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): 
 # Format: regime | twin_q1_value | tol | production_q1_value
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
@@ -136,7 +136,7 @@ HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05
 ```
 Row lines: R0 `:24`, PF `:25`, HY `:26` — same line numbers, same bytes, in both the live file and `snapshot_pre_4c_H5/fx_q1_pos_pin.txt`.
 
-`dd_twin/aux/fx_phase_pin.txt` (60 lines; BEFORE `snapshot_pre_4c_H5/fx_phase_pin.txt` was 44 lines):
+`auspac/aux/fx_phase_pin.txt` (60 lines; BEFORE `snapshot_pre_4c_H5/fx_phase_pin.txt` was 44 lines):
 ```
 # fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
 # |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
@@ -171,7 +171,7 @@ Row lines: R0 `:24`, PF `:25`, HY `:26` — same line numbers, same bytes, in bo
 # it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
@@ -203,13 +203,13 @@ Per-row diff vs `snapshot_pre_4c_H5/fx_phase_pin.txt` (`diff`, 44 lines → 60 l
 
 ## (4) `diff_legs` on both csvs vs the BEFORE copies
 
-`python3 dd_twin/aux/diff_legs.py research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_4c_H5.csv`: `145 leg(s) before, 145 after` — `no leg changed -- verdict, peak quarter or value. IDENTICAL.` **0 legs moved.**
-`diff research/model_build/dd_twin_port/ecb_ladder_2026-09-02/biphasic_legs_BEFORE_4c_H5.csv dd_twin/parity/biphasic_legs.csv`: 0 lines differ — **byte-identical** (diff_legs.py's schema does not cover this file's columns; plain `diff` used instead, exit 0).
-`diff research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_4c_H5.csv dd_twin/parity/equivalence_legs.csv`: 0 lines differ — **byte-identical**.
-`python3 dd_twin/aux/check_equivalence.py` (live re-run, read-only, no mutation observed in git status before/after): `S4 TOTAL GAP (DEFECT 41 + UNPORTED 62) = 103 against a pin of 103`; `S5 INSIDE ratchet (monotone UPWARD): 22 against a pin of 22`; `CHECK Z: FAIL (41 finding(s))` — same count as `dd_twin/L41A_guards.log:12` and `dd_twin/L38D.done`'s prior Check Z line (unchanged by the token diff in §1).
+`python3 auspac/aux/diff_legs.py research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_4c_H5.csv`: `145 leg(s) before, 145 after` — `no leg changed -- verdict, peak quarter or value. IDENTICAL.` **0 legs moved.**
+`diff research/model_build/dd_twin_port/ecb_ladder_2026-09-02/biphasic_legs_BEFORE_4c_H5.csv auspac/parity/biphasic_legs.csv`: 0 lines differ — **byte-identical** (diff_legs.py's schema does not cover this file's columns; plain `diff` used instead, exit 0).
+`diff research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_4c_H5.csv auspac/parity/equivalence_legs.csv`: 0 lines differ — **byte-identical**.
+`python3 auspac/aux/check_equivalence.py` (live re-run, read-only, no mutation observed in git status before/after): `S4 TOTAL GAP (DEFECT 41 + UNPORTED 62) = 103 against a pin of 103`; `S5 INSIDE ratchet (monotone UPWARD): 22 against a pin of 22`; `CHECK Z: FAIL (41 finding(s))` — same count as `auspac/L41A_guards.log:12` and `auspac/L38D.done`'s prior Check Z line (unchanged by the token diff in §1).
 
-## (5) `git status --short dd_twin/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`
+## (5) `git status --short auspac/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`
 
-Modified: `dd_twin/aux/fx_phase_pin.txt`, `dd_twin/aux/twin_model_object.json`, and 38 regenerated `*_report.txt` / mint artefacts under `dd_twin/blocks/`, `dd_twin/data/`, `dd_twin/gates/`, `dd_twin/parity/` (incl. `hyb_monetary_irf.m`, `hyb_monetary_irf_report.txt`, `equivalence_report.txt`), `dd_twin/probes/`.
-Untracked: `dd_twin/L35A.done`, `L37A.done`, `L37B.done`, `L38A.done`, `L38B.done`, `L41A.done`; `dd_twin/probes/hybrid_exhibit_report.txt`, `mce_native_xcheck_report.txt`; `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_4C_H5_TERMINAL_RULE_AMENDED.md`, `biphasic_legs_BEFORE_4c_H5.csv`, `equivalence_legs_BEFORE_4c_H5.csv`, `hyb_monetary_irf_report_BEFORE_4c_H5.txt`, `snapshot_pre_4c_H5/`.
-`dd_twin/aux/fx_q1_pos_pin.txt` and `dd_twin/parity/{equivalence_legs,biphasic_legs}.csv`: **absent from the status list** — unmodified against git HEAD.
+Modified: `auspac/aux/fx_phase_pin.txt`, `auspac/aux/auspac_model_object.json`, and 38 regenerated `*_report.txt` / mint artefacts under `auspac/blocks/`, `auspac/data/`, `auspac/gates/`, `auspac/parity/` (incl. `hyb_monetary_irf.m`, `hyb_monetary_irf_report.txt`, `equivalence_report.txt`), `auspac/probes/`.
+Untracked: `auspac/L35A.done`, `L37A.done`, `L37B.done`, `L38A.done`, `L38B.done`, `L41A.done`; `auspac/probes/hybrid_exhibit_report.txt`, `mce_native_xcheck_report.txt`; `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_4C_H5_TERMINAL_RULE_AMENDED.md`, `biphasic_legs_BEFORE_4c_H5.csv`, `equivalence_legs_BEFORE_4c_H5.csv`, `hyb_monetary_irf_report_BEFORE_4c_H5.txt`, `snapshot_pre_4c_H5/`.
+`auspac/aux/fx_q1_pos_pin.txt` and `auspac/parity/{equivalence_legs,biphasic_legs}.csv`: **absent from the status list** — unmodified against git HEAD.

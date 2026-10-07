@@ -386,7 +386,7 @@ control (+0.333 → +0.425, `AU_K_DW_USE` −0.001869).
 ⚠ Cost: the block builders run in the pilot leg (~13 min), so each iteration is slower than the 2-minute R0 check used above.
 
 ## N1.0b ATTEMPT 2 — the foundation is IN and verified; the wiring is a build-pipeline change
-`dd_twin/blocks/twin_bgp_rate.m` — **the single source of truth for the twin's own BGP rate**, reproducing
+`auspac/blocks/auspac_bgp_rate.m` — **the single source of truth for the twin's own BGP rate**, reproducing
 `twin_baseline.m:563-572` and `:100` exactly (same `mean(diff(finite(h)))`, same 1994Q1 slice, same `G_PROD_RBA` literal):
 ```
 g_EFF  = 0.175000 %/q   IMPOSED (RBA 0.7 %/yr, eff_regime 'rba' -- the DEFAULT)
@@ -399,7 +399,7 @@ long-run assumption; `au_g_*` were left on production's. R69 is better grounded 
 
 ### ⚠ Why the wiring is not a block-builder edit after all
 Tracing the chain: `build_joint.m` (27 lines) calls Dynare's `aggregate()`, which assembles `consumption_joint.mod` from
-`dd_twin/simulation/estimation/<block>/parameter-values.inc`. **`au_g_y` is written into TWO of them** (`fiscal` and `supply`), and
+`auspac/simulation/estimation/<block>/parameter-values.inc`. **`au_g_y` is written into TWO of them** (`fiscal` and `supply`), and
 no block builder names those files — they are emitted by the mint machinery. So the setters are in three different places:
 
 | constant | set by |
@@ -443,7 +443,7 @@ production's value. My 7-site map missed them because the names sit inside cell 
 into ~12 bulk ports and re-basing each one's faithfulness assert. That is fighting the design at every site.
 
 ### ⛔ AND IT DAMAGED UNTRACKED STATE — the lesson worth keeping
-`.gitignore:309` ignores `dd_twin/**/*.mat`, so **`dbase_updated.mat` is not in git**. The aborted pilot rewrote it with the wiring
+`.gitignore:309` ignores `auspac/**/*.mat`, so **`dbase_updated.mat` is not in git**. The aborted pilot rewrote it with the wiring
 half-applied; `git checkout` restored every tracked file and could not touch it, and **Check H and Check U failed on the
 inconsistency**. Recovered by re-running the pilot on the reverted tree (PILOT GATE: ALL PASS). ⚠ **Running a build with a
 half-mapped change can corrupt state git cannot restore** — the same class CLAUDE.md names for the production `.mat` files.

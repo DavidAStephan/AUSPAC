@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 371b5d0b | written: 2026-09-07 -->
 # ROW 21 (ledger 4c-H7) — C-H8's STRUCTURAL NEGATIVE, EXECUTED — AND THE SENTENCE IT NAMED IS FALSE
 Tag: H7P (probe-only; L49A the battery of record — no `.mod`, no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/h7_ch8_negative_probe.m, dd_twin/probes/h7_ch8_negative_report.txt, dd_twin/model/build_joint_mce.m, dd_twin/parity/hyb_monetary_irf.m, research/model_build/dd_twin_port/lean/ROW_4c-H7.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/h7_ch8_negative_probe.m, auspac/probes/h7_ch8_negative_report.txt, auspac/model/build_joint_mce.m, auspac/parity/hyb_monetary_irf.m, research/model_build/dd_twin_port/lean/ROW_4c-H7.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_4c-H7/
 
 ## Object
@@ -14,7 +14,7 @@ exercises the byte **comparator** and not the regeneration path. §3 Tier A: *"p
 ⭐⭐ **THE ROW TESTS THE SENTENCE'S PREMISE BEFORE ANYTHING ELSE.** The anchor it names is the
 `au_omega_pibar` override at `:217`, inside `if opts.anchor` with `ANCHOR_DEFAULT = false` (`:78`) —
 and C-H8(i) calls `build_joint_mce()` **with no args**. Every arm runs a **renamed copy** in a temp root
-carrying its own inputs, so `root` resolves there and `dd_twin/model/` is never written.
+carrying its own inputs, so `root` resolves there and `auspac/model/` is never written.
 
 ## Predictions
 | # | prediction (band) | what else would produce this |
@@ -24,7 +24,7 @@ carrying its own inputs, so `root` resolves there and `dd_twin/model/` is never 
 | P3 | ⭐ **THE REAL NEGATIVE (C-H7c)** — perturbing an anchor that **is** on the no-args path makes C-H8(i) report **FALSE** | if no perturbation could, C-H8(i) would not discriminate on the regeneration path at all, and §1.-337's demotion of C-R7 would leave it with **no** negative arm |
 | P4 | no `.mod` file, no pin, no wall, no leg scored; `dynare/` clean; `consumption_joint_mce.mod` **byte-identical** entry and exit | probe-only row |
 
-## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/h7_ch8_negative_report.txt`)
+## VERDICT — 2026-09-07 (numbers from `auspac/probes/h7_ch8_negative_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐⭐ **MET** | arm `pos`: **108115 bytes, byte-identical = 1**, asserted before any negative is read |

@@ -1,0 +1,23 @@
+== M2PQ7 BLOCK CHECK (prices) ==
+auspac/M2PQ7_block.log:0
+auspac/M2PQ7_joint.log:0
+build_joint: consumption_joint compiled (149 endo, 52 exo)
+auspac/blocks/prices_block_report.txt       PRICES BLOCK: PORTED
+-- CHECK B --
+==== SUMMARY ====
+  block       states present   REPRODUCED      sign   missing  comparator
+  c                    92.7%        83.3%       6/6         7  LIVE
+  ib_nm                 5.3%         5.3%       1/1        12  DORMANT
+  ih                    1.1%         1.1%       1/1        11  DORMANT
+  n_nm                 14.9%        14.9%       1/1         7  DORMANT
+  pQ_nm                72.9%        72.9%       6/6        10  LIVE
+  ib_m                100.0%       100.0%       4/4         0  LIVE
+  MEAN(LIVE)           88.5%        85.4%     16/16        17  <== THE FIDELITY NUMBER
+  (all six)            47.8%        46.2%                      memo only -- NOT the acceptance number
+  ⛔ 3 block(s) DORMANT (ib_nm, ih, n_nm): production REGIME=0 runs the
+     analytical kappa_pac_* form, not these literals (au_pac.mod:2246-2249 calls them
+     'dormant-but-regenerated'). They are MEASURED and PRINTED but NEITHER RATCHETED
+     NOR AVERAGED, and they have NO acceptance test until the comparator is recomputed
+     at the live b0_* (satellite_fidelity_pin.txt:60 -- Check N's own instruction).
+  ** REPRODUCED is the fidelity number. STATES PRESENT is not -- mining is 97.6% present
+CHECK B: PASS

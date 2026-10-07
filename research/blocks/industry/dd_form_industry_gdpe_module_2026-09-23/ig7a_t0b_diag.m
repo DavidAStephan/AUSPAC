@@ -1,10 +1,10 @@
-% ig7a_t0b_diag -- ROW IG7a Tier 0b, DIAGNOSIS ONLY (never scoreable). R0, T = 200, CWD = dd_twin/model with the scratch ig7a.mod. The dbase of
+% ig7a_t0b_diag -- ROW IG7a Tier 0b, DIAGNOSIS ONLY (never scoreable). R0, T = 200, CWD = auspac/model with the scratch ig7a.mod. The dbase of
 % record, unpatched; au_ig7_on = 0 throughout. Question: are IG7a's P3/P4 failures the AU_PI_C level-EC's MIXED CONVENTION (AU_P_QNM_L is a raw
 % cumulation, AU_P_C_L and AU_P_M_L are net of the anchor AU_P_STAR_L)? Case A = the record; case B = au_pcfix = 1 (the bracket reads
 % AU_P_QNM_L - AU_P_STAR_L), with au_pc_lvl0 moved by -(1-omega)*AU_P_STAR_L(launch) so the LAUNCH-QUARTER gap is the record's (no launch pull
 % added). Case C (env IG7A_T0B_CASES=3, file ig7a_t0c.txt) = au_qnmfix = 1: AU_P_QNM_L's projection law subtracts the AU_P_STAR_L increment, so
 % every reader compares net-of-anchor levels (history untouched: the projection continues from the launch level). Reads the consumption-deflator flow from simulated series: log COE - (P_C_L + P_STAR_L)/100 - NSTAR - PROD_LAB (PADJ is a constant).
-assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7a_t0b_diag: CWD must be dd_twin/model with ig7a.mod');
+assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7a_t0b_diag: CWD must be auspac/model with ig7a.mod');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7a_t0b.txt');
@@ -12,7 +12,7 @@ if ~isempty(getenv('IG7A_T0B_CASES')), out = strrep(out, 'ig7a_t0b.txt', sprintf
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('ig7a', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
@@ -25,13 +25,13 @@ for cs = CS
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     for it = 0:14
         M_.params = Pv;
-        setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [initB, innov0B, exonB, lastB] = twin_baseline(T);
-        if cs == 4 && it == 0, Pv(ip('au_s0')) = initB{'AU_P_STAR_L'}.data(end); M_.params = Pv; fprintf(fid, '\nCASE D: au_s0 = AU_P_STAR_L(launch) = %+.4f\n', Pv(ip('au_s0'))); [initB, innov0B, exonB, lastB] = twin_baseline(T); end
+        setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [initB, innov0B, exonB, lastB] = auspac_baseline(T);
+        if cs == 4 && it == 0, Pv(ip('au_s0')) = initB{'AU_P_STAR_L'}.data(end); M_.params = Pv; fprintf(fid, '\nCASE D: au_s0 = AU_P_STAR_L(launch) = %+.4f\n', Pv(ip('au_s0'))); [initB, innov0B, exonB, lastB] = auspac_baseline(T); end
         if cs == 2 && it == 0   % the launch-quarter gap preserved: lvl0 absorbs -(1-omega)*P_STAR_L(launch)
             pl = initB{'AU_P_STAR_L'}.data(end); Pv(ip('au_pc_lvl0')) = P0(ip('au_pc_lvl0')) - (1 - Pv(ip('au_pc_omega')))*pl; M_.params = Pv;
             fprintf(fid, '\nCASE B: AU_P_STAR_L(launch) = %+.4f -> au_pc_lvl0 %+.6f -> %+.6f\n', pl, P0(ip('au_pc_lvl0')), Pv(ip('au_pc_lvl0')));
-            [initB, innov0B, exonB, lastB] = twin_baseline(T);
+            [initB, innov0B, exonB, lastB] = auspac_baseline(T);
         end
         s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
         g0 = @(x) s0{x}(rs).data; yg = g0('AU_Y_GAP'); ug = g0('AU_U_GAP'); mg = g0('AU_YHAT_NM_DEM');

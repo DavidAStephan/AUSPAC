@@ -22,12 +22,12 @@
 | SS acceptance | `:4240-4245` | strict | **`options_.steadystate.nocheck = 1`** — the real-side literals read live `piQ`/`pi_m` at tiny loadings ⇒ machine-small gap-SS residuals accepted FOR HYBRID ONLY | strict |
 | `i_10y_eh` | `:2832-2835` | `pv_i + tp + cp_gap + eps_10y`; `chi_*` both 0 ⇒ `i_10y = i_10y_eh` | same | same |
 
-**The twin's analogue, leg by leg** (all against `dd_twin/model/consumption_joint.mod` as SHIPPED, `mod_sha1 6d584195df63`):
+**The twin's analogue, leg by leg** (all against `auspac/model/consumption_joint.mod` as SHIPPED, `mod_sha1 6d584195df63`):
 
 | twin leg | `file:line` | today (R0 / fin-OFF PF) | under this mode |
 |---|---|---|---|
 | `AU_I10Y_GAP` | `consumption_joint.mod:2106-2107` | `au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res_AU_I10Y`, weights DERIVED in `blocks/financial.m` from `au_taylor_rho=0.9576` | **Form A**: `(1/H)*(AU_I_GAP+AU_I_GAP(+1)+…+AU_I_GAP(+H-1)) + res_AU_I10Y` |
-| `H` | READ from `dd_twin/blocks/financial_block_report.txt:14` (`"H = 40 quarters"`), never typed — `build_joint_mce.m:161-164` | 40 [stated] | 40, same read |
+| `H` | READ from `auspac/blocks/financial_block_report.txt:14` (`"H = 40 quarters"`), never typed — `build_joint_mce.m:161-164` | 40 [stated] | 40, same read |
 | `au_i10y_i0 / i1` | `financial_block_report.txt:15-16` | `+0.4854053822 / +0.0000000000` [stated] | absent from the rewritten line; asserted absent at `:175` |
 | `AU_S_GAP` | `:2110` | reads `AU_I10Y_GAP` contemporaneously via `au_s_uip` | **NOT rewritten** — becomes forward THROUGH the 10y |
 | `AU_RKB_GAP` | `:2116` | reads `AU_I10Y_GAP*au_rkb_i10y` | **NOT rewritten** — same |
@@ -55,7 +55,7 @@
 
 ## §1 THE CHANGE
 
-All edits in **`dd_twin/model/build_joint_mce.m`** unless stated. Each anchor is verbatim and occurs **exactly once** — assert that before replacing.
+All edits in **`auspac/model/build_joint_mce.m`** unless stated. Each anchor is verbatim and occurs **exactly once** — assert that before replacing.
 
 **E1** — after line 80, resolve the mode. Anchor (replace):
 ```
@@ -126,16 +126,16 @@ Fields are **added only**; every existing field keeps its name, order and value 
 
 **E8** — the closing report line `:243-247`: add a third branch printing `mode`, `pac_on`, `H` and `dst`. Purely narrative.
 
-**E9** — `.gitignore`: add `dd_twin/model/consumption_joint_hyb.mod` and `dd_twin/model/consumption_joint_hyb.PRODUCER.txt` beside the existing sidecar entry at `:317-320`. Generated, single producer, never a file of record.
+**E9** — `.gitignore`: add `auspac/model/consumption_joint_hyb.mod` and `auspac/model/consumption_joint_hyb.PRODUCER.txt` beside the existing sidecar entry at `:317-320`. Generated, single producer, never a file of record.
 
-**E10** — `dd_twin/aux/check_mce_form.py`: **additive S4 only.** A new section that fires **only if** `consumption_joint_hyb.mod` exists, and asserts (i) its `AU_I10Y_GAP` line matches `FORM_A_PAT`, (ii) the file contains **no** `PE_MCE_` token, (iii) its sidecar, if present, reads `FORM Hybrid`. S1/S2/S3 and the final verdict line are untouched — Check MF's verdict on the file of record is unchanged, and C-MF2 must show S4 failing.
+**E10** — `auspac/aux/check_mce_form.py`: **additive S4 only.** A new section that fires **only if** `consumption_joint_hyb.mod` exists, and asserts (i) its `AU_I10Y_GAP` line matches `FORM_A_PAT`, (ii) the file contains **no** `PE_MCE_` token, (iii) its sidecar, if present, reads `FORM Hybrid`. S1/S2/S3 and the final verdict line are untouched — Check MF's verdict on the file of record is unchanged, and C-MF2 must show S4 failing.
 
-**E11** — a new probe **`dd_twin/probes/hybrid_exhibit_probe.m`** (+ runner `dd_twin/probes/run_hybrid_exhibit_probe.m`), CWD = `dd_twin/model/`, report `dd_twin/probes/hybrid_exhibit_report.txt`. It touches no shipped file. Sequence:
+**E11** — a new probe **`auspac/probes/hybrid_exhibit_probe.m`** (+ runner `auspac/probes/run_hybrid_exhibit_probe.m`), CWD = `auspac/model/`, report `auspac/probes/hybrid_exhibit_report.txt`. It touches no shipped file. Sequence:
 1. **C6 first** (the battery-substituting self-test, below), then `build_joint_mce(struct('mode','hybrid','fin',true))`.
 2. `dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput','notime')`; `twin_baseline(2*T)`; shock read from `CURRENT_IRF_PINS.txt` (`pf_exhibit_setup.m:67-72`'s idiom, never typed); backward reference sims while the backward model is current.
 3. `dynare('consumption_joint_hyb', 'nopreprocessoroutput','notime')`; assert `M_.maximum_lead==1`, `M_.orig_maximum_endo_lead == H-1`, `AUX_ENDO_LEAD` count `== H-2`, `M_.maximum_lag` unchanged (`rb3a_probe.m:111-112`'s K1 form), and **`isempty(find(startsWith(M_.endo_names,'PE_MCE_')))`**.
 4. `pf_map_twin`; **`pf_solve_ramp(T, a, struct('tolmode','relative','auxinit',true))`** for the no-shock and shocked runs. **`pf_solve_fp` / `pf_termpe` / `PESTAR` are NOT called** — `a.ipe` is empty and `pf_termpe:190` would error. Correctness wall `relres < 1e-10` on both, plus the `maxit=3` cold negative control (`pf_monetary_irf.m:184-189`).
-5. Print the eight legs in `pf_monetary_irf.m:215-224`'s exact construction, with the **R2 pin column** read from `CURRENT_IRF_PINS.txt` (never typed); `fx_ok` in R10-P's form (`pf_monetary_irf.m:281-286`); the `fx_phase` ratio in row 4a-B8's form (`:353-354`). **PRINTED ONLY — the probe must NOT create, read-to-gate, append to or rewrite `dd_twin/aux/fx_q1_pos_pin.txt` or `fx_phase_pin.txt`.** Those ratchets are the PF regime's and their hybrid rows are **row 4c-H3's**.
+5. Print the eight legs in `pf_monetary_irf.m:215-224`'s exact construction, with the **R2 pin column** read from `CURRENT_IRF_PINS.txt` (never typed); `fx_ok` in R10-P's form (`pf_monetary_irf.m:281-286`); the `fx_phase` ratio in row 4a-B8's form (`:353-354`). **PRINTED ONLY — the probe must NOT create, read-to-gate, append to or rewrite `auspac/aux/fx_q1_pos_pin.txt` or `fx_phase_pin.txt`.** Those ratchets are the PF regime's and their hybrid rows are **row 4c-H3's**.
 6. **Restore**: end with `build_joint_mce(struct('fin',false))` (rb3a's B7 idiom, `rb3a_probe.m:337-339`) and assert the restored file is byte-identical to the entry copy.
 
 **Minimal call, for the record:** `pf_solve_twin` takes **no model name** — it reads globals `M_/options_/oo_` (`:77`), so the model is chosen by the preceding `dynare('<name>', …)`. A new runner is required; `pf_exhibit_setup.m` cannot be reused because it hardcodes `build_joint_mce()` (`:60`), `'consumption_joint_mce'` (`:89`) and the `PESTAR` fixed point (`:99-110`).
@@ -174,8 +174,8 @@ Each names the line computing its verdict; each can be **seen to fail**; each sw
 - **C4 (compile invariants).** H3's four counts, from `M_` after the hyb compile. **Seen to fail:** any typed H breaks `orig_maximum_endo_lead == H-1`.
 - **C5 (solve correctness + the negative control).** `d0.relres`, `d1.relres` `< 1e-10`; the `maxit=3` COLD control's `relres ≥ 1e-10`. **Seen to fail by construction** — that is what the control is.
 - **C6 (the self-test that substitutes for the battery — MANDATORY, runs FIRST).** Before any hybrid build: save `txtRef = fileread(consumption_joint_mce.mod)` and `infoRef` at entry; call `build_joint_mce()` with **no arguments**; assert (i) the written file is **byte-identical** to `txtRef`, (ii) `isequal` on every field name and value `infoRef` carried, (iii) the sidecar path resolved to `consumption_joint_mce.PRODUCER.txt` with `FORM fin-OFF`. **Seen to fail:** insert one space into the anchor line and re-run — it must report the byte difference. *This is the control that says E1–E8 are inert on the default path.*
-- **C7 (no shipped file moved).** `git hash-object` on `consumption_joint.mod` = `6d584195df63…` at entry AND exit; `git status --porcelain -- dd_twin/model dd_twin/parity dd_twin/gates` names no file other than the two generated + gitignored ones. Sweeps the directories, not one path.
-- **C8 (no pin moved).** `git hash-object` on `dd_twin/aux/fx_q1_pos_pin.txt`, `fx_phase_pin.txt`, `equivalence_pin.txt`, `coverage_map_pin.txt`, `minted_loadings_pin.txt` — identical at entry and exit. **Seen to fail:** it fires if the probe copies `pf_monetary_irf.m`'s pin-writing block.
+- **C7 (no shipped file moved).** `git hash-object` on `consumption_joint.mod` = `6d584195df63…` at entry AND exit; `git status --porcelain -- auspac/model auspac/parity auspac/gates` names no file other than the two generated + gitignored ones. Sweeps the directories, not one path.
+- **C8 (no pin moved).** `git hash-object` on `auspac/aux/fx_q1_pos_pin.txt`, `fx_phase_pin.txt`, `equivalence_pin.txt`, `coverage_map_pin.txt`, `minted_loadings_pin.txt` — identical at entry and exit. **Seen to fail:** it fires if the probe copies `pf_monetary_irf.m`'s pin-writing block.
 - **C9 (restore).** After the final `build_joint_mce(struct('fin',false))`, `consumption_joint_mce.mod` is byte-identical to `txtRef` and `check_mce_form.py` exits 0 with `S1 PASS`. **Seen to fail:** omit the restore ⇒ MF S1 FAILs naming the other producer.
 - **C-MF2 (the new guard is seen to fail).** Hand-mutate a COPY of `consumption_joint_hyb.mod` — one with the perceived-law 10y line, one carrying a `PE_MCE_` token — and show S4 FAILing on each, then PASSing on the real file. A guard that has never failed is not a guard (§1.-56).
 
@@ -186,7 +186,7 @@ Each names the line computing its verdict; each can be **seen to fail**; each sw
 1. **Clause 1 — walls / refusals.** A `pf_termpe` own-rate **REFUSAL on any host**, a `fx_ok` FALSE at a site this stage did not create, an ABORT in a shipped script, or **any change to a shipped file's bytes** (`consumption_joint.mod`, `consumption_joint_mce.mod` after restore, `pf_*`, `monetary_irf.m`) ⇒ **REVERT** (`git checkout` the three edited tracked files; delete the two generated files and the two new probe files). Note: `pf_termpe` is **not called** in this mode, so a refusal here can only come from the mce-mode self-test C6 — and that is exactly clause 1. Widening a wall inside the stage is the forbidden move.
 2. **Clause 2 — Check Z / TOTALGAP / INSIDE.** Not measurable: no battery, no leg moves. If any of them is nevertheless found to have moved, that is evidence the shipped model changed ⇒ clause 1, and Check Z growing **unadjudicated** ⇒ REVERT.
 3. **Clause 3 — sign flips.** Any leg SIGN-FLIPS **AWAY** from its certificate ⇒ REVERT (on a net-positive count too), with these pre-registered qualifications — **both sentences VERBATIM:**
-   - ⚖ **R8 (§1.-288):** *"a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."*
+   - ⚖ **R8 (§1.-288):** *"a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."*
    - **(b)** *"a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**"*
    - **THE R8 BLOCK IS EMPTY AT THIS STAGE AND EXEMPTS NOTHING.** It was emptied by register entry **§1.-323** at row 3.3, and **§1.-324 records that §1.-323 STANDS after the L35B revert** — "a battery revert does not undo a register entry", member count **0**. Re-admission would take a further register entry (**R16**, filed for the principal, not ruled here). **The block does not empty AT this stage — it is already empty when this stage opens.** [stated]
    - Applicability: **no leg can move** (§2 P4b). Clause 3 is therefore expected NOT TRIPPED, and any flip found is prima facie evidence of a shipped-file change ⇒ clause 1.
@@ -204,7 +204,7 @@ Run 1 of `hybrid_exhibit_probe.m` (report archived as `hybrid_exhibit_report_L36
 2. **C2** predicted **0** `au_i10y_i0/i1` tokens in the hyb file and measured **4**. This was a **spec error** (§3 C2, carried verbatim into this prereg): the two parameters are declared (`:451-452`) and assigned (`:1281-1282`) in every generated file and Form A rewrites the EQUATION only (`build_joint_mce.m:188-191`). The spec's own seen-to-fail line ("fin-OFF returns 0") measured 6 (= 4 + the equation's two). Amended predicate: hyb count == Form-A mce count == fin-OFF count − 2, AND the hyb `AU_I10Y_GAP` line carries no `au_i10y_` token. `PE_MCE_ = 0` and `pe_ ≥ 6` were TRUE in run 1 (0 and 56; fin-OFF 30 and 42).
 3. **C5**'s negative control was built as `nc = b1` — `b1` carries the shocked solve's WARM guess (`pf_solve_twin.m:134` reads `opt.guess`), so it was never cold and converged at 7.7e-16 in 3 iterations. Amended to the template's form (`pf_monetary_irf.m:184`, `rb3a_probe.m:186`): the guess-free base options with `maxit = 3`; the wall test made NaN/Inf-safe (`~(relres < 1e-10)`). C5's positive legs were TRUE in run 1 (no-shock 6.9e-16 / shocked 7.4e-16, 5 iterations each).
 
-Also amended BEFORE run 1 (V2): **C7**'s git-status scope narrowed to `dd_twin/model` (the only directory the probe writes) with `dd_twin/parity`+`gates` PRINTED as a disclosure — a concurrent LIVE build (row 4a-B3) edits those two directories.
+Also amended BEFORE run 1 (V2): **C7**'s git-status scope narrowed to `auspac/model` (the only directory the probe writes) with `auspac/parity`+`gates` PRINTED as a disclosure — a concurrent LIVE build (row 4a-B3) edits those two directories.
 
 Predictions H1–H11 are unchanged and were NOT read for verdict from run 1; run 2 is the run of record.
 
@@ -216,7 +216,7 @@ Predictions H1–H11 are unchanged and were NOT read for verdict from run 1; run
 
 | # | predicted (band) | measured | verdict |
 |---|---|---|---|
-| H1 | `mod_sha1` = 6d584195df63 unchanged; status = 3 tracked edits + 2 probe files | hash entry=exit `6d584195df63…` (L94); ` M .gitignore / check_mce_form.py / build_joint_mce.m` (digest L56-59); probe files exist untracked in `dd_twin/probes/` (outside the scoped status) [stated hash, inferred probe-file listing] | **MET** |
+| H1 | `mod_sha1` = 6d584195df63 unchanged; status = 3 tracked edits + 2 probe files | hash entry=exit `6d584195df63…` (L94); ` M .gitignore / check_mce_form.py / build_joint_mce.m` (digest L56-59); probe files exist untracked in `auspac/probes/` (outside the scoped status) [stated hash, inferred probe-file listing] | **MET** |
 | H2 | hyb vs fin-OFF mce differs in exactly 1 line + 6 `PE_MCE_` decls + 6 recursions + 6 hosts | not measurable as stated: line counts 2549 vs 2530 (Δ19), a position-aligned diff is not well-posed (L19-21) | **MISSED-AS-STATED, RE-STATED and MET by C2**: hyb `PE_MCE_`=0 vs fin-OFF 30, `au_i10y_i0/i1`=4 vs 6, `pe_`=56 vs 42 (L27,L30) — both named failure modes ("exactly 1 line" = pac_on ungated; "12/13 with the 10y unchanged" = fin unreached) are excluded by those counts |
 | H3 | lead 1 / orig 39 / AUX 38 / `PE_MCE_*` 0 | 1 / 39 / 38 / 0, `maximum_lag` 1 unchanged (L45-46) | **MET** |
 | H4 | both `relres<1e-10`; maxit-3 control fires | 6.864e-16, 7.378e-16 (5 iter each); cold 4.510e-03 FIRES (L52-54) | **MET** |
@@ -238,4 +238,4 @@ Run-1 defects, classified: **C6(ii) INSTRUMENT** (`build_joint_mce.m:175` sets `
 4. **NOT TRIPPED on the run of record** — C1–C9 + C-MF2 all print and hold (L14,24,31,37,47,55,88,92,97,105). Disclosed: run 1 tripped it and stopped, as designed.
 5. **NOT TRIPPED** — no Check H row owned, no identity touched (L107).
 
-**(4) VERDICT: LAND.** The three tracked edits (`dd_twin/model/build_joint_mce.m` E1–E8, `dd_twin/aux/check_mce_form.py` S4, `.gitignore:324-325`) and the two new probe files (`/Users/davidstephan/Documents/AUSPAC/dd_twin/probes/hybrid_exhibit_probe.m`, `run_hybrid_exhibit_probe.m`) LAND. Generated artefacts stay gitignored (`consumption_joint_hyb.mod/.PRODUCER.txt` at `.gitignore:324-325`, the `.log` by `:308`). No pin edit is required by this stage — pin-edit list is **empty**.
+**(4) VERDICT: LAND.** The three tracked edits (`auspac/model/build_joint_mce.m` E1–E8, `auspac/aux/check_mce_form.py` S4, `.gitignore:324-325`) and the two new probe files (`/Users/davidstephan/Documents/AUSPAC/auspac/probes/hybrid_exhibit_probe.m`, `run_hybrid_exhibit_probe.m`) LAND. Generated artefacts stay gitignored (`consumption_joint_hyb.mod/.PRODUCER.txt` at `.gitignore:324-325`, the `.log` by `:308`). No pin edit is required by this stage — pin-edit list is **empty**.

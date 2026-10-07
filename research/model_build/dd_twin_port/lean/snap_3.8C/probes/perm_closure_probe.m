@@ -1,14 +1,14 @@
-% perm_closure_probe — ON A PERMANENT SHOCK, WHERE DOES THE TWIN'S UNEMPLOYMENT SIGN
+% perm_closure_probe — ON A PERMANENT SHOCK, WHERE DOES THE AUSPAC'S UNEMPLOYMENT SIGN
 % COME FROM, AND DOES PRODUCTION'S CLOSURE DIFFER IN STRUCTURE OR ONLY IN SPEED?
 %
 % ⚠ WHY THIS PROBE EXISTS. research/sessions_archive/NEXT_SESSION_dd_twin_INVERTED.md §3 records a `[stated]`
-% finding off equivalence_report.txt's T1b table: on PERMANENT level shocks the twin's
+% finding off equivalence_report.txt's T1b table: on PERMANENT level shocks the auspac's
 % unemployment moves OPPOSITE to production's, IN BOTH DIRECTIONS.
 %
-%     eps_pop_bar  unemployment_rate_pp  cert -0.21092 @Q3   twin AT Q3  +0.22439
-%     eps_pop_bar  unemployment_gap_pp   cert -0.21962 @Q3   twin AT Q3  +0.22439
-%     eps_tot_perm unemployment_rate_pp  cert +0.06870 @Q11  twin AT Q11 -0.13091
-%     eps_tot_perm unemployment_gap_pp   cert +0.08893 @Q13  twin AT Q13 -0.15160
+%     eps_pop_bar  unemployment_rate_pp  cert -0.21092 @Q3   auspac AT Q3  +0.22439
+%     eps_pop_bar  unemployment_gap_pp   cert -0.21962 @Q3   auspac AT Q3  +0.22439
+%     eps_tot_perm unemployment_rate_pp  cert +0.06870 @Q11  auspac AT Q11 -0.13091
+%     eps_tot_perm unemployment_gap_pp   cert +0.08893 @Q13  auspac AT Q13 -0.15160
 %
 % A sign error that FLIPS WITH THE SHOCK is not a coefficient. The driver attributes it to the
 % trend/supply layer and marks that attribution `[inferred]`, requiring it be PROBED — by
@@ -21,13 +21,13 @@
 % THE TWO CLOSURES, READ FROM THE COMPILED MODELS (§2(B): read the EQUATION on BOTH sides;
 % a value that matches proves nothing, and here the OBJECTS do not even match):
 %
-%   TWIN      dd_twin/model/consumption_joint.mod:1061   (source dd_twin/blocks/supply.mod:210)
+%   AUSPAC      auspac/model/consumption_joint.mod:1061   (source auspac/blocks/supply.mod:210)
 %       AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP + res_AU_U_GAP
 %       AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP                              (:1076)
 %       AU_YSTAR_L = AU_ELS_L + au_ces_gamma_l + CES(log(AU_K) - AU_ELS_L)               (:1055)
 %       AU_ELS_L  = log(1-AU_UBAR/100) + AU_EFF_L + AU_LSUP_L                            (:1052)
 %     => an ESTIMATED OKUN REGRESSION on the AGGREGATE OUTPUT GAP. au_okun/au_u_rho are
-%     estimated by dyn_ols in the twin's own supply block (dd_twin/blocks/supply.m:49) --
+%     estimated by dyn_ols in the auspac's own supply block (auspac/blocks/supply.m:49) --
 %     they are NOT production's belief-VAR okun_coeff/rho_u_gap (au_pac.mod:2106), which was
 %     the first hypothesis and is REFUTED by reading before it was ever published.
 %
@@ -43,18 +43,18 @@
 %     NON-MINING demand, the REAL WAGE, and POPULATION GROWTH (a_n_pop = 1).
 %
 % ⭑ THE CANDIDATE CAUSE, and it is ONE cause for BOTH shocks: production's unemployment reads
-% NON-MINING EMPLOYMENT DEMAND net of the labour-supply trend; the twin's reads the AGGREGATE
+% NON-MINING EMPLOYMENT DEMAND net of the labour-supply trend; the auspac's reads the AGGREGATE
 % OUTPUT GAP. A permanent population shift moves those two objects in OPPOSITE directions
-% because production nets it out of the composite while the twin routes it through POTENTIAL
+% because production nets it out of the composite while the auspac routes it through POTENTIAL
 % into the gap; a permanent terms-of-trade gain moves them in opposite directions because it
 % raises aggregate output while (in production) lowering non-mining employment demand and
 % raising the real wage. THAT IS A STRUCTURE DIFFERENCE, NOT A SPEED DIFFERENCE -- and the
 % claim is falsifiable term by term below.
 %
-% ⚠ The twin HAS a full employment PAC block, AU_N (:956), whose target is
+% ⚠ The auspac HAS a full employment PAC block, AU_N (:956), whose target is
 %       AU_N_TARGET = AU_N_O + AU_Y_GAP*a_n_y_w                                          (:962)
 %       AU_N_O      = res + au_emp_tar_const + au_emp_scale*AU_NSTAR_L(-1)                (:959)
-% AU_U_GAP DOES NOT READ IT. So the twin already carries production's object and does not use
+% AU_U_GAP DOES NOT READ IT. So the auspac already carries production's object and does not use
 % it in the closure -- which is what makes P3 below a real test rather than a restatement.
 %
 % ---------------------------------------------------------------------------------------
@@ -62,34 +62,34 @@
 %
 %   P1  THE DRIVER'S OWN FALSIFICATION CLAUSE (§3.1(3)), on eps_pop_bar. Removing the
 %       LABOUR-SUPPLY leg of the shock (LEG 2 = AU_POP_L + AU_NSUP_L, WITHOUT AU_LSUP_L, the
-%       only population content of AU_ELS_L and hence of AU_YSTAR_L) FLIPS the twin's
+%       only population content of AU_ELS_L and hence of AU_YSTAR_L) FLIPS the auspac's
 %       AU_U_GAP at PRODUCTION'S OWN PEAK QUARTER from POSITIVE to NEGATIVE, i.e. to
 %       production's sign.
 %       ⛔ IF LEG 2 IS STILL POSITIVE THERE, THE TREND/POTENTIAL ATTRIBUTION IS REFUTED and is
 %       WITHDRAWN, not re-explained -- the cause is elsewhere and the next step must find it.
 %
-%   P2  THE CONTROL, and it must visibly fire (§1.-56). With au_okun = 0 the twin's AU_U_GAP
+%   P2  THE CONTROL, and it must visibly fire (§1.-56). With au_okun = 0 the auspac's AU_U_GAP
 %       response is IDENTICALLY ZERO (max|.| < 1e-8) on BOTH shocks -- proving 100 % of the
-%       twin's unemployment response arrives through AU_Y_GAP and through nothing else, so the
+%       auspac's unemployment response arrives through AU_Y_GAP and through nothing else, so the
 %       decomposition in P1 is a decomposition OF the whole response.
 %
 %   P3  THE CLOSURE TEST. Read the SHIPPED simulation through PRODUCTION'S closure using the
-%       twin's OWN employment block -- the cyclical employment deviation
+%       auspac's OWN employment block -- the cyclical employment deviation
 %           n_cyc = 100*(dlog AU_N - au_emp_scale*dAU_NSTAR_L),   u_prod = -n_cyc
 %       -- and it carries PRODUCTION'S SIGN at production's own peak quarter on BOTH shocks,
 %       while the shipped AU_U_GAP carries the opposite sign on both.
 %       ⛔ IF u_prod DOES NOT CARRY PRODUCTION'S SIGN ON BOTH, then the u_gap CLOSURE ALONE is
-%       NOT the cause: the twin's EMPLOYMENT TARGET is implicated too (it has no a_n_pop
+%       NOT the cause: the auspac's EMPLOYMENT TARGET is implicated too (it has no a_n_pop
 %       population-growth leg, no non-mining split and no real-wage leg), and THAT is reported
 %       as the finding rather than the closure being re-explained to fit.
 %       ⚠ NAMED OMISSION (§0(d)): production's closure also carries phi_lfp*lfp_gap
-%       (phi_lfp = 0.5, alpha_lfp_u = -0.15). The twin has NO participation object at all --
+%       (phi_lfp = 0.5, alpha_lfp_u = -0.15). The auspac has NO participation object at all --
 %       verified mechanically in §1 -- so u_prod omits that leg and is a PARTIAL restatement.
 %
 %   P4  STRUCTURE, NOT SPEED (driver §3.1(2)), asserted MECHANICALLY by scanning both .mod
 %       files rather than narrated: production's u_gap equation contains NO output-gap term and
-%       the twin's AU_U_GAP equation contains NO employment term; production's n_hat target
-%       reads yhat_nm_dem / ln_rw_level / dln_pop_bar and the twin's AU_N_TARGET reads
+%       the auspac's AU_U_GAP equation contains NO employment term; production's n_hat target
+%       reads yhat_nm_dem / ln_rw_level / dln_pop_bar and the auspac's AU_N_TARGET reads
 %       AU_Y_GAP and AU_NSTAR_L only.
 %       ⛔ IF EITHER SCAN FAILS the "structure not speed" reading is REFUTED.
 %
@@ -101,10 +101,10 @@
 % ZERO by construction, so renormalising it is undefined. Same-size shock, different transmission.
 %
 % NOTHING IS CHANGED: every parameter override is restored and the restoration is ASSERTED.
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with probes/ and parity/ on the path.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with probes/ and parity/ on the path.
 % Judge by perm_closure_probe_report.txt's final token, never the exit code (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'perm_closure_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'perm_closure_probe: CWD must be auspac/model');
 for v = {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YSTAR_L','AU_ELS_L','AU_N','AU_NSTAR_L','AU_YER'}
     assert(any(strcmp(M_.endo_names, v{1})), 'perm_closure_probe: %s is not in the joint model', v{1});
 end
@@ -112,7 +112,7 @@ root   = fileparts(pwd); repo = fileparts(root);
 csvdir = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 report = fullfile(root, 'probes', 'perm_closure_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PERMANENT-CLOSURE PROBE — where does the twin''s unemployment sign come from on a\n');
+frep('dd-auspac PERMANENT-CLOSURE PROBE — where does the auspac''s unemployment sign come from on a\n');
 frep('  PERMANENT shock, and does production''s closure differ in STRUCTURE or only in SPEED?\n');
 frep('driver research/sessions_archive/NEXT_SESSION_dd_twin_INVERTED.md §3.1 (STEP 1; predictions pre-registered in the script header)\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
@@ -121,9 +121,9 @@ frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 ANCHOR = '81152876c356c591092d579de017fe671ace2b20';
 [st, out] = system(sprintf('cd %s && git hash-object dynare/au_pac.mod', repo));
 anchor_ok = (st == 0) && strcmp(strtrim(out), ANCHOR);
-[~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, twh] = system(sprintf('cd %s && git hash-object auspac/model/consumption_joint.mod', repo));
 frep('\nCERTIFIED ANCHOR dynare/au_pac.mod = %s ; ANCHOR HOLDS : %s\n', strtrim(out), string(anchor_ok));
-frep('TWIN .mod                          = %s\n', strtrim(twh));
+frep('AUSPAC .mod                          = %s\n', strtrim(twh));
 assert(anchor_ok, 'perm_closure_probe: the reference vintage MOVED — stop.');
 
 % ======================================================================== §1  P4: the scans
@@ -135,17 +135,17 @@ prmod = fileread(fullfile(repo, 'dynare', 'au_pac.mod'));
 grab = @(txt, pat) regexp(txt, pat, 'match', 'once');
 % ⛔⛔⛔ M6 STAGE 3, GATE G4 — THIS PROBE'S PREMISE IS NOW HISTORICAL, AND IT SAYS SO
 % INSTEAD OF SILENTLY PRODUCING NUMBERS FROM IT.
-% The whole investigation (§1.-168) rested on the twin's u_gap closure being an ESTIMATED
+% The whole investigation (§1.-168) rested on the auspac's u_gap closure being an ESTIMATED
 % OKUN REGRESSION where production's is an ACCOUNTING IDENTITY. Gate G4 retired the Okun
-% and the twin now runs production's identity, so P2's control (au_okun = 0 kills the
+% and the auspac now runs production's identity, so P2's control (au_okun = 0 kills the
 % entire unemployment response) is STRUCTURALLY VOID — there is no such coefficient any
 % more, and the employment leg enters through an identity with no free coefficient at all.
 % ⭑ The project's own rule is that a superseded tool which still runs is a hazard and one
 % that checks itself against the authoritative artefact is not. So this asserts its own
-% premise against the compiled twin and STOPS, rather than reporting a comparison whose
+% premise against the compiled auspac and STOPS, rather than reporting a comparison whose
 % left-hand side no longer exists. Its FINDINGS remain valid AS A RECORD OF §1.-168.
 tw_u   = grab(twmod, 'AU_U_GAP\s*=\s*au_u_rho[^;]*;');
-assert(~isempty(tw_u), ['perm_closure_probe: the twin''s AU_U_GAP is NO LONGER the ' ...
+assert(~isempty(tw_u), ['perm_closure_probe: the auspac''s AU_U_GAP is NO LONGER the ' ...
     'reduced-form Okun this probe was written to compare. M6 STAGE 3 (gate G4) replaced ' ...
     'it with production''s own identity u_gap = -ln_n_level + phi_lfp*lfp_gap, which is ' ...
     'the very thing this probe measured the ABSENCE of. Its P2 control (au_okun = 0) can ' ...
@@ -155,9 +155,9 @@ tw_nt  = grab(twmod, 'AU_N_TARGET\s*=\s*AU_N_O[^;]*;');
 tw_no  = grab(twmod, 'AU_N_O\s*=\s*res_AU_N_O[^;]*;');
 pr_u   = grab(prmod, '\n\tu_gap\s*=\s*-ln_n_level[^;]*;');
 pr_nh  = grab(prmod, 'n_hat\s*=\s*rho_n_aux[^;]*;');
-frep('  TWIN        AU_U_GAP    : %s\n', strtrim(tw_u));
-frep('  TWIN        AU_N_TARGET : %s\n', strtrim(tw_nt));
-frep('  TWIN        AU_N_O      : %s\n', strtrim(tw_no));
+frep('  AUSPAC        AU_U_GAP    : %s\n', strtrim(tw_u));
+frep('  AUSPAC        AU_N_TARGET : %s\n', strtrim(tw_nt));
+frep('  AUSPAC        AU_N_O      : %s\n', strtrim(tw_no));
 frep('  PRODUCTION  u_gap       : %s\n', strtrim(pr_u));
 frep('  PRODUCTION  n_hat       : %s\n', strtrim(regexprep(pr_nh, '\s+', ' ')));
 s_tw_u_has_y  = contains(tw_u, 'AU_Y_GAP');
@@ -171,40 +171,40 @@ s_tw_nt_y     = contains(tw_nt, 'AU_Y_GAP');
 s_tw_nt_nostar= ~contains(tw_nt, 'rw') && ~contains(tw_nt, 'POP') && ~contains(tw_no, 'POP');
 tw_has_lfp    = ~isempty(regexpi(twmod, 'lfp|particip', 'once'));
 frep('\n  scan                                                                     result\n');
-frep('  %-70s %s\n', 'twin  AU_U_GAP reads the AGGREGATE output gap AU_Y_GAP',            string(s_tw_u_has_y));
-frep('  %-70s %s\n', 'twin  AU_U_GAP reads NO employment object',                          string(s_tw_u_no_n));
+frep('  %-70s %s\n', 'auspac  AU_U_GAP reads the AGGREGATE output gap AU_Y_GAP',            string(s_tw_u_has_y));
+frep('  %-70s %s\n', 'auspac  AU_U_GAP reads NO employment object',                          string(s_tw_u_no_n));
 frep('  %-70s %s\n', 'prod  u_gap is an IDENTITY on ln_n_level',                           string(s_pr_u_has_n));
 frep('  %-70s %s\n', 'prod  u_gap reads NO output gap',                                    string(s_pr_u_no_y));
 frep('  %-70s %s\n', 'prod  n_hat reads NON-MINING demand (yhat_nm_dem)',                  string(s_pr_nh_nm));
 frep('  %-70s %s\n', 'prod  n_hat reads the REAL WAGE (ln_rw_level)',                      string(s_pr_nh_rw));
 frep('  %-70s %s\n', 'prod  n_hat reads POPULATION GROWTH (dln_pop_bar, a_n_pop)',         string(s_pr_nh_pop));
-frep('  %-70s %s\n', 'twin  AU_N_TARGET reads the AGGREGATE output gap only',              string(s_tw_nt_y));
-frep('  %-70s %s\n', 'twin  AU_N target carries NO real-wage and NO population leg',       string(s_tw_nt_nostar));
-frep('  %-70s %s\n', 'twin  has NO participation object at all (named omission for P3)',   string(~tw_has_lfp));
+frep('  %-70s %s\n', 'auspac  AU_N_TARGET reads the AGGREGATE output gap only',              string(s_tw_nt_y));
+frep('  %-70s %s\n', 'auspac  AU_N target carries NO real-wage and NO population leg',       string(s_tw_nt_nostar));
+frep('  %-70s %s\n', 'auspac  has NO participation object at all (named omission for P3)',   string(~tw_has_lfp));
 P4 = s_tw_u_has_y && s_tw_u_no_n && s_pr_u_has_n && s_pr_u_no_y && s_pr_nh_nm && s_pr_nh_rw && ...
      s_pr_nh_pop && s_tw_nt_y && s_tw_nt_nostar;
 frep('\n  P4 (STRUCTURE, NOT SPEED) : %s\n', string(P4));
 frep('  ⭑ The two closures are not the same equation estimated differently. Production''s\n');
 frep('  unemployment is an ACCOUNTING IDENTITY on a cyclical employment composite driven by\n');
-frep('  NON-MINING demand, the real wage and population GROWTH; the twin''s is an ESTIMATED\n');
+frep('  NON-MINING demand, the real wage and population GROWTH; the auspac''s is an ESTIMATED\n');
 frep('  OKUN REGRESSION on the AGGREGATE output gap. A speed difference cannot flip a sign\n');
 frep('  with the shock; a different driving object can, and does.\n');
 
 frep('\n  THE COEFFICIENTS, read from the live compiled models (pval / model_facts):\n');
 au_okun_keep = pval('au_okun'); au_u_rho_k = pval('au_u_rho'); emp_scale = pval('au_emp_scale');
-frep('    twin  au_okun       = %+.10f   au_u_rho     = %+.10f  (LR gain %.4f pp per 1%% gap)\n', ...
+frep('    auspac  au_okun       = %+.10f   au_u_rho     = %+.10f  (LR gain %.4f pp per 1%% gap)\n', ...
      au_okun_keep, au_u_rho_k, au_okun_keep/(1-au_u_rho_k)/100);
-frep('    twin  au_emp_scale  = %+.10f   a_n_y_w      = %+.10f\n', emp_scale, pval('a_n_y_w'));
+frep('    auspac  au_emp_scale  = %+.10f   a_n_y_w      = %+.10f\n', emp_scale, pval('a_n_y_w'));
 frep('    prod  a_n_pop = 1 ; a_n_rw = -0.0159 ; a_n_y = 0.257 ; phi_lfp = 0.5  (au_pac.mod:2199/:2684)\n');
 frep('    ⚠ prod okun_coeff = -0.1143 / rho_u_gap = 0.8261 live ONLY in the INSULATED BELIEF VAR\n');
-frep('    (au_pac.mod:2106). The twin''s au_okun/au_u_rho are estimated by dyn_ols in the twin''s\n');
-frep('    own supply block (dd_twin/blocks/supply.m:49) and are NOT a port of those. The\n');
-frep('    "the twin ported the belief-VAR Okun" hypothesis is REFUTED BY READING, and is\n');
+frep('    (au_pac.mod:2106). The auspac''s au_okun/au_u_rho are estimated by dyn_ols in the auspac''s\n');
+frep('    own supply block (auspac/blocks/supply.m:49) and are NOT a port of those. The\n');
+frep('    "the auspac ported the belief-VAR Okun" hypothesis is REFUTED BY READING, and is\n');
 frep('    recorded here rather than published as a finding it never was.\n');
 
 % ======================================================================== §2  the setup
 T = 200;
-[init, innov0, exon, last, bdesc] = twin_baseline(T);
+[init, innov0, exon, last, bdesc] = auspac_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
 IX   = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
@@ -282,7 +282,7 @@ frep('  PRODUCTION''S OWN PEAK: unemployment_rate_pp %+.5f @Q%d ; unemployment_g
 frep('  ⭑ production''s own path REVERSES: Q1 %+.5f Q2 %+.5f Q3 %+.5f then POSITIVE from Q4 --\n', ...
      Ct.unemployment_rate_pp(1), Ct.unemployment_rate_pp(2), Ct.unemployment_rate_pp(3));
 frep('    an early demand boom that LOWERS unemployment, then a reversal that RAISES it. The\n');
-frep('    twin keeps the early sign and DEEPENS it. A pure-Okun object cannot reverse against\n');
+frep('    auspac keeps the early sign and DEEPENS it. A pure-Okun object cannot reverse against\n');
 frep('    its own output gap; production''s can, because its driver is NON-MINING employment\n');
 frep('    demand and the real wage, which move against aggregate output on a ToT gain.\n');
 armT = mkarm('eps_tot_perm', 'res', {'res_AU_PCOM_BAR'}, 'lr_AU_PCOM_L');
@@ -295,12 +295,12 @@ frep(rowfmt, 'AU_U_GAP pp',   Pt.u_gap(QSHOW));
 frep(rowfmt, 'AU_Y_GAP frac', Pt.y_gap(QSHOW));
 frep(rowfmt, 'AU_YSTAR_L %',  Pt.ystar(QSHOW));
 frep(rowfmt, 'AU_YER %',      Pt.yer(QSHOW));
-frep('  ⭑ AT PRODUCTION''S OWN PEAK Q%d — cert %+.5f (POSITIVE), twin %+.5f : %s\n', ...
+frep('  ⭑ AT PRODUCTION''S OWN PEAK Q%d — cert %+.5f (POSITIVE), auspac %+.5f : %s\n', ...
      qpk_tot, cert_tot, Pt.u_gap(qpk_tot), signword(Pt.u_gap(qpk_tot), cert_tot));
 
 % ======================================================================== §5  P2 the control
 frep('\n================================================================================\n');
-frep('§5 P2 — THE CONTROL. au_okun = 0 MUST kill the twin''s ENTIRE unemployment response.\n');
+frep('§5 P2 — THE CONTROL. au_okun = 0 MUST kill the auspac''s ENTIRE unemployment response.\n');
 frep('================================================================================\n');
 set_param_value('au_okun', 0);
 c_sim0 = simul_backward_model(init, T, innov0);
@@ -320,9 +320,9 @@ frep('  ⭑ This is what makes §3 a decomposition OF THE WHOLE RESPONSE rather 
 % ======================================================================== §6  P3 closure test
 frep('\n================================================================================\n');
 frep('§6 P3 — THE CLOSURE TEST. The SHIPPED runs read through PRODUCTION''S closure, using the\n');
-frep('   TWIN''S OWN employment block:  u_prod = -100*(dlog AU_N - au_emp_scale*dAU_NSTAR_L)\n');
+frep('   AUSPAC''S OWN employment block:  u_prod = -100*(dlog AU_N - au_emp_scale*dAU_NSTAR_L)\n');
 frep('================================================================================\n');
-frep('  ⚠ NAMED OMISSION: production also carries phi_lfp*lfp_gap (phi_lfp = 0.5). The twin has\n');
+frep('  ⚠ NAMED OMISSION: production also carries phi_lfp*lfp_gap (phi_lfp = 0.5). The auspac has\n');
 frep('    NO participation object (§1 scan), so u_prod omits it and is a PARTIAL restatement.\n');
 frep('  ⚠ au_emp_scale = %.6f; the row below is also shown at exactly 1.0 so the reading cannot\n', emp_scale);
 frep('    hinge on that choice.\n');
@@ -364,10 +364,10 @@ if ~P2
 end
 if P2 && P1
     frep('\n  (1) ⭑ THE DRIVER''S FALSIFICATION CLAUSE IS *NOT* TRIGGERED: removing the labour-supply\n');
-    frep('  leg FLIPS the twin''s eps_pop_bar unemployment to production''s sign at production''s own\n');
+    frep('  leg FLIPS the auspac''s eps_pop_bar unemployment to production''s sign at production''s own\n');
     frep('  quarter (%+.5f -> %+.5f against cert %+.5f). The trend/potential attribution SURVIVES\n', u1, u2, cert_pop);
     frep('  its own test and is upgraded from [inferred] to [stated] FOR eps_pop_bar.\n');
-    frep('  ⚠ WHAT THAT DOES NOT LICENSE: it says the twin routes a permanent labour-supply shift\n');
+    frep('  ⚠ WHAT THAT DOES NOT LICENSE: it says the auspac routes a permanent labour-supply shift\n');
     frep('  through POTENTIAL into the OUTPUT GAP and hence into unemployment. It does NOT say\n');
     frep('  production has no potential response -- production nets the SAME shift out of its\n');
     frep('  employment composite by construction (au_pac.mod:2446/:2501/:2516), which is why its\n');
@@ -381,18 +381,18 @@ elseif P2 && ~P1
     frep('  through the other closure.\n');
 end
 if P2 && P3
-    frep('\n  (2) ⭑⭑⭑ P3 HOLDS: the twin''s OWN employment block, read through PRODUCTION''S closure,\n');
+    frep('\n  (2) ⭑⭑⭑ P3 HOLDS: the auspac''s OWN employment block, read through PRODUCTION''S closure,\n');
     frep('  carries PRODUCTION''S SIGN ON BOTH SHOCKS while the shipped AU_U_GAP carries the\n');
-    frep('  opposite on both. THE TWIN ALREADY CONTAINS THE OBJECT PRODUCTION USES AND DOES NOT\n');
+    frep('  opposite on both. THE AUSPAC ALREADY CONTAINS THE OBJECT PRODUCTION USES AND DOES NOT\n');
     frep('  USE IT. The inverted cluster is then the CLOSURE -- AU_U_GAP''s Okun regression on\n');
     frep('  the aggregate output gap -- and not the employment block, not a coefficient, and not\n');
     frep('  a speed. That is a PORTABLE object and it is what the P71 rule should aim at.\n');
 elseif P2
-    frep('\n  (2) ⛔ P3 IS FALSE AS STATED, AND THE FAILURE IS THE FINDING, not a nuisance. The twin''s\n');
+    frep('\n  (2) ⛔ P3 IS FALSE AS STATED, AND THE FAILURE IS THE FINDING, not a nuisance. The auspac''s\n');
     frep('  employment block read through production''s closure does NOT reproduce production''s\n');
     frep('  sign on both shocks (eps_pop_bar u_prod %+.5f vs cert %+.5f ; eps_tot_perm u_prod\n', ...
          P{1}.u_prod(qpk_pop), cert_pop);
-    frep('  %+.5f vs cert %+.5f). ⭑ SO THE CLOSURE ALONE IS NOT THE WHOLE CAUSE: the twin''s\n', ...
+    frep('  %+.5f vs cert %+.5f). ⭑ SO THE CLOSURE ALONE IS NOT THE WHOLE CAUSE: the auspac''s\n', ...
          Pt.u_prod(qpk_tot), cert_tot);
     frep('  EMPLOYMENT TARGET is implicated too. It carries NO a_n_pop population-growth leg, NO\n');
     frep('  non-mining/mining split and NO real-wage leg (§1 scan) -- production''s n_hat carries\n');
@@ -401,11 +401,11 @@ elseif P2
     frep('  ⚠ WHICH HALF DOMINATES IS NOT SETTLED HERE and must not be asserted: this probe reads\n');
     frep('  SIGNS through two closures, not a variance decomposition between them.\n');
 end
-frep('\n  ⚠ STATED LIMITS. (a) u_prod is a RESTATEMENT of the twin''s own paths through a different\n');
-frep('  accounting identity, NOT a re-solve of the twin under production''s closure -- wiring\n');
+frep('\n  ⚠ STATED LIMITS. (a) u_prod is a RESTATEMENT of the auspac''s own paths through a different\n');
+frep('  accounting identity, NOT a re-solve of the auspac under production''s closure -- wiring\n');
 frep('  AU_U_GAP to AU_N would feed back through the Taylor rule, the wage curve and the\n');
 frep('  consumption target, and this probe does not measure that. (b) It omits phi_lfp*lfp_gap,\n');
-frep('  which the twin has no object for. (c) It reads eps_pop_bar and eps_tot_perm ONLY;\n');
+frep('  which the auspac has no object for. (c) It reads eps_pop_bar and eps_tot_perm ONLY;\n');
 frep('  eps_ustar is OBJECT-MISMATCH (P40 C4) and eps_wdr''s two INVERTED legs (business\n');
 frep('  investment, the real exchange rate) are NOT unemployment and are NOT tested here.\n');
 

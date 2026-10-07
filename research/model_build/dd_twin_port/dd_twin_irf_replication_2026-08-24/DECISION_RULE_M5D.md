@@ -62,7 +62,7 @@ correlation production imposes by construction. **One residual, two loadings, re
 drift. Production's equations are homogeneous of degree one in that scaling, so every coefficient
 ports **1:1** — the §1.-186(5) result, applied rather than re-derived.
 
-All in `dd_twin/blocks/supply.mod` / `supply.m`, alongside the M5 STEP B+C block.
+All in `auspac/blocks/supply.mod` / `supply.m`, alongside the M5 STEP B+C block.
 
 | # | twin object | production | note |
 |---|---|---|---|

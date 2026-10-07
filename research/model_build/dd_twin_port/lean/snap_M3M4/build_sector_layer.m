@@ -1,6 +1,6 @@
 % build_sector_layer -- STAGE M1 (register 1.-510): the HISTORY of the five sector value-added levels, their add-factors and the wedge to GDP.
 % RUN BY run_pilot AFTER THE LAST BLOCK, because it reads series every block writes (AU_QNM_CYC mining, AU_Q_NMK_L fiscal, the supply gaps).
-% Reads data/sector_va_panel.csv (ABS 5206 T6, built by data/build_sector_va_panel.m) and dd_twin/data/dbase_updated.mat; writes back to it.
+% Reads data/sector_va_panel.csv (ABS 5206 T6, built by data/build_sector_va_panel.m) and auspac/data/dbase_updated.mat; writes back to it.
 % ⛔ NOTHING IS ESTIMATED OR TYPED: au_kappa_qh and au_w_qn_nm are READ from the compiled production model, as the supply block reads them.
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
 dbase = dseries(fullfile(here, 'dbase_updated.mat'));

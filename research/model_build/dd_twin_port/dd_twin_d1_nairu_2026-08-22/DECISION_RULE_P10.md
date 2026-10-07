@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-110 → the live item of `research/sessions_archive/NEXT_SESSION_dd_twin_pf_horizon_wall.md` §2. Probe
-`dd_twin/probes/pf_wall520_probe.m`, a third successor (PASSES 6–9's probes and reports untouched).
+`auspac/probes/pf_wall520_probe.m`, a third successor (PASSES 6–9's probes and reports untouched).
 **Report-only; `res_carry` default `'none'`; no default flipped; no wall widened; nothing shipped.**
 
 ## The failure this rule must explain, and it is under the SHIPPED convention

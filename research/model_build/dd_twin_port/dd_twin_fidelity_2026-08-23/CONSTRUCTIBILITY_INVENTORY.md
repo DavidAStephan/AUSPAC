@@ -9,8 +9,8 @@ state nothing loads is not an obstacle.
 **Derivation, not typing** (`derive_inventory.py`, raw listing
 `derive_inventory_output.txt`): production side = the compiled model object's frozen
 `h_pac_<blk>_var_<state>_lag*_1` literals (`dynare/aux/model_object.json`, FRESH at
-`81152876…`); twin side = `dd_twin/aux/twin_model_object.json` (current at `e74c964f62c3…`)
-plus the defining equations in `dd_twin/model/consumption_joint.mod` cited per row.
+`81152876…`); twin side = `auspac/aux/auspac_model_object.json` (current at `e74c964f62c3…`)
+plus the defining equations in `auspac/model/consumption_joint.mod` cited per row.
 **Cross-check PASS**: every h-loaded production state is declared in its `_design2` mint unit
 (P47-A holds; K3 not fired).
 

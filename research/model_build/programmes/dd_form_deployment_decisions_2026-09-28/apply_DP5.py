@@ -10,10 +10,10 @@ au_n_dy a REVERT, not a landing at 0.
                             column build_sector_layer.m reads (the E4c precedent: an identity's history reconstructed once).
   D data/build_sector_layer.m : CONTROL C-DP5 -- where the dbase already carries AU_Q_NM, the layer's series equals it to 1e-10 on every
                             quarter both are finite (the pre-block history IS the layer's).
-Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_DP5.py [--root <dd_twin dir>] [--dry]"""
+Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_DP5.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib, re
 args = sys.argv[1:]; dry = '--dry' in args
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW DP5 (R142'
 F = {'mod': root/'blocks'/'employment.mod', 'm': root/'blocks'/'employment.m', 'db': root/'data'/'build_dbase.m', 'sl': root/'data'/'build_sector_layer.m'}
 T = {k: p.read_text() for k, p in F.items()}

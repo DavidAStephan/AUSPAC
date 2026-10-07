@@ -17,7 +17,7 @@ variants (`neerfix`, `rulefix_neerfix`): the `fxfix` overrides plus a `res_AU_S_
 
 **R150 (R-MW3, disclosures): outcome (a).** DISCLOSURES.txt gains the five lines drafted in WORKFLOW §3 MW1.5: the investment swing on
 price-level shocks; the consumption rate over-response; world demand at about half the class; the ~30 q real-side traces; and the
-real-gap meaning of a scenario exchange-rate path. The last goes in only if `dd_twin/scenario/README.md` confirms that `AU_S_GAP` is the
+real-gap meaning of a scenario exchange-rate path. The last goes in only if `auspac/scenario/README.md` confirms that `AU_S_GAP` is the
 conditioned object. Each line is owned by a register entry (Check SCN S2), and every number is re-derived at writing.
 
 **R151 (R-MW4, the UC1 decision rule, applied at MW3.1 to MW2.1's numbers, and fixed here):**

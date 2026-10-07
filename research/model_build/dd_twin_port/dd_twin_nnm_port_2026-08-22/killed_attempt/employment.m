@@ -1,5 +1,5 @@
-% dd-twin employment block estimation (register §1.-73 Step 4). Runs with CWD =
-% dd_twin/blocks/. Cherrypicks to ../simulation/estimation/employment/ and re-saves
+% dd-auspac employment block estimation (register §1.-73 Step 4). Runs with CWD =
+% auspac/blocks/. Cherrypicks to ../simulation/estimation/employment/ and re-saves
 % dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 
 rng(20260820, 'twister');
@@ -26,7 +26,7 @@ if isfolder(sprintf('%s/employment', pwd())), rmdir('employment', 's'); end
 dynare('employment', 'nopreprocessoroutput', 'notime')
 
 % Target: constant AND scale elasticity estimated. The elasticity is estimated here
-% and imposed in every other twin block, deliberately — the twin has no productivity
+% and imposed in every other auspac block, deliberately — the auspac has no productivity
 % trend to impose unit homogeneity against, so log N* on log Y is the cointegrating
 % regression that stands in for it. Disclosed in the report and in employment.mod.
 dbase = dyn_ols(dbase, {'AU_EMP_TARGET', 'AU_N_O'}, {'AU_EMP_TARGET'}, {}, ...
@@ -66,7 +66,7 @@ catch ME_print
 end
 
 fid = fopen('employment_block_report.txt', 'w');
-fprintf(fid, 'dd-twin employment — DESIGN II composite target, THREE components (production''s n_nm)\n');
+fprintf(fid, 'dd-auspac employment — DESIGN II composite target, THREE components (production''s n_nm)\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
@@ -84,7 +84,7 @@ fprintf(fid, '    a_n_y   -> AU_Y_GAP (§1.-75)      a_n_pop -> AU_DPOP (§1.-98
 fprintf(fid, '    a_n_i / a_n_pi / a_n_u -> DEAD in production, never to be declared\n');
 fprintf(fid, '    a_n_rw  -> NOT DECLARED, deferred one pass — see the bound below\n');
 fprintf(fid, '  verdict: DESIGN II, THREE components. ⚠⚠ THE VERDICT THAT STOOD HERE UNTIL THE\n');
-fprintf(fid, '  §1.-98 FOLLOW-UP WAS "SIMPLE target ... the twin CANNOT CONSTRUCT [the gap] ... no\n');
+fprintf(fid, '  §1.-98 FOLLOW-UP WAS "SIMPLE target ... the auspac CANNOT CONSTRUCT [the gap] ... no\n');
 fprintf(fid, '  supply block" [superseded] — correct at §1.-73, void from §1.-75, and the block\n');
 fprintf(fid, '  had ALREADY been Design II for several sessions while this paragraph said\n');
 fprintf(fid, '  otherwise. The third outcome of the precondition (LIVE-BUT-UNAVAILABLE) is a\n');
@@ -97,25 +97,25 @@ for nm = {'au_emp_tar_const','au_emp_scale','au_n_o_drift','au_n_o_ar_L1', ...
 end
 fprintf(fid, '\n⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.\n');
 fprintf(fid, 'Until then the O-target was an accelerator on OBSERVED output and au_emp_scale was\n');
-fprintf(fid, 'the ONE twin target elasticity that was estimated — 0.6661 — disclosed at §1.-73\n');
-fprintf(fid, 'with its reason: "the twin has no productivity trend to impose unit homogeneity\n');
+fprintf(fid, 'the ONE auspac target elasticity that was estimated — 0.6661 — disclosed at §1.-73\n');
+fprintf(fid, 'with its reason: "the auspac has no productivity trend to impose unit homogeneity\n');
 fprintf(fid, 'against; imposing 1 would make employment grow at GDP''s rate". THAT REASON IS\n');
-fprintf(fid, 'VOID: the twin has a supply block, and production''s own decomposition is\n');
+fprintf(fid, 'VOID: the auspac has a supply block, and production''s own decomposition is\n');
 fprintf(fid, 'ln_N = ln_N_star + ln_n_level (au_pac.mod:2607) with ln_N_star = population x\n');
 fprintf(fid, 'participation x (1 - u*), i.e. TREND EMPLOYMENT, the PAC block error-correcting\n');
 fprintf(fid, 'only the GAP on top of it. The driver is now AU_NSTAR_L.\n');
 fprintf(fid, 'THE ELASTICITY WAS LEFT FREE RATHER THAN IMPOSED, and it comes out at\n');
 fprintf(fid, '  au_emp_scale = %+.10f  against the theory value of 1.\n', pval('au_emp_scale'));
 fprintf(fid, 'Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is\n');
-fprintf(fid, 'an identity, not a regression), and the twin''s data does not reject it. That is a\n');
+fprintf(fid, 'an identity, not a regression), and the auspac''s data does not reject it. That is a\n');
 fprintf(fid, 'stronger statement than imposing it would have been, and imposing would have\n');
 fprintf(fid, 'destroyed the evidence — 0.6661 on observed GDP and ~1.00 on trend employment is\n');
 fprintf(fid, 'the same data saying the second object is the right one.\n');
 fprintf(fid, '\n⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257\n');
-fprintf(fid, 'sat on an output gap the twin could not construct — the third outcome,\n');
+fprintf(fid, 'sat on an output gap the auspac could not construct — the third outcome,\n');
 fprintf(fid, 'LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II\n');
 fprintf(fid, 'and the loading is IMPOSED at production''s own value with NO unit bridge: both\n');
-fprintf(fid, 'sides are FRACTION class. It is the one loading in the whole twin that ports\n');
+fprintf(fid, 'sides are FRACTION class. It is the one loading in the whole auspac that ports\n');
 fprintf(fid, 'verbatim. This is what a named debt was for — a debt that can be paid.\n');
 fprintf(fid, '  a_n_y_w = %+.10f\n', pval('a_n_y_w'));
 fprintf(fid, '\nimposed (disclosed):\n');
@@ -128,7 +128,7 @@ fprintf(fid, '  au_n_dy      vs b5_n              : %+.4f vs -0.0231 (GDP growth
 fprintf(fid, '\n⚠⚠ THE POPULATION LEG IS PORTED (§1.-98 follow-up). It stood as NOT PORTED with the\n');
 fprintf(fid, 'reason "no population trend on the bridge" [superseded] — true until §1.-96 built\n');
 fprintf(fid, 'AU_POP_L for the ih scarcity port, and false since. a_n_pop = 1 is the LARGEST\n');
-fprintf(fid, 'coefficient in production''s employment target and it reached the twin through\n');
+fprintf(fid, 'coefficient in production''s employment target and it reached the auspac through\n');
 fprintf(fid, 'nothing at all.\n');
 fprintf(fid, '  a_n_pop_w        = %+.10f   (= a_n_pop, NO unit bridge — both sides log class;\n', pval('a_n_pop_w'));
 fprintf(fid, '                                 READ from model_object.json, never typed)\n');
@@ -140,7 +140,7 @@ fprintf(fid, 'employment = population x participation x (1 - NAIRU)) and once as
 fprintf(fid, 'production has ONE pop_bar feeding both ln_N_star and n_hat. ⚠ It is NOT\n');
 fprintf(fid, 'double-counting the same number — AU_NSTAR_L''s growth is population growth PLUS\n');
 fprintf(fid, 'trend-participation growth MINUS the NAIRU drift, and production carries the same\n');
-fprintf(fid, 'two pieces from one source — but the twin builds them as SEPARATE exogenous states\n');
+fprintf(fid, 'two pieces from one source — but the auspac builds them as SEPARATE exogenous states\n');
 fprintf(fid, 'from the same labour-survey columns, so a coherent population experiment must move\n');
 fprintf(fid, 'both. Wiring them together re-baselines every gate; NOT done here (§1.-78).\n');
 fprintf(fid, '\n⚠ a_n_rw = -0.0159 STAYS UNDECLARED THIS PASS, and its inherited reason is being\n');
@@ -182,7 +182,7 @@ else
     fprintf(fid, '  units and not merely as a raw-coefficient claim. That is the first inherited\n');
     fprintf(fid, '  immateriality argument in this repo to survive re-verification.\n');
 end
-fprintf(fid, '  ⚠ THE SECOND STATED REASON IS SEPARATE AND SURVIVES EITHER WAY: the twin''s real\n');
+fprintf(fid, '  ⚠ THE SECOND STATED REASON IS SEPARATE AND SURVIVES EITHER WAY: the auspac''s real\n');
 fprintf(fid, '  wage is ENTANGLED with employment itself (AU_W''s host reads diff(log(AU_YER/AU_N)),\n');
 fprintf(fid, '  au_pac.mod''s analogue being a productivity leg), so declaring it would close a\n');
 fprintf(fid, '  loop the constructibility question does not touch.\n');

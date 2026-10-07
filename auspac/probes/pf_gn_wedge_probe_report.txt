@@ -1,0 +1,184 @@
+dd-twin PF GN WEDGE PROBE — ladder row 4b-M4: GN on a trending target under PF
+STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_4BM4.md
+run stamp: 2026-09-08 10:30:38
+
+LIVE BUILD (dims from M_, hashes taken before this run touched anything): endo 377 | exo 122 | param 738
+  mod_sha1(consumption_joint.mod)          = 737d70bf9331
+  mod_sha1(consumption_joint_mce.mod) ENTRY (pre-setup, INFORMATIONAL, two-producer file) = 5ca057b445a4 [fin-OFF (PF-of-record, perceived-law backward)]
+  mod_sha1(consumption_joint_mce.mod) GATING (post-setup, this probe's own producer)     = 5ca057b445a4 [fin-OFF (PF-of-record, perceived-law backward)]
+
+G1 THE SIX GN TERMS, parsed off the BACKWARD .mod (R1: the widened regex captures the full
+   parameter name, not just its trend-half argument), and their MCE-model read count
+  host       cc (GN parameter)                              trend half     ec                           mce#
+  AU_HH_COR  pac_consumption_component1_pac_growth_neutrality_correction AU_HH_OCOR_L   au_ecm_pac_consumption          2
+  AU_IB_M    pac_mining_pac_growth_neutrality_correction    AU_IB_M_O      au_ecm_pac_mining               2
+  AU_IB_NM   pac_binv_component1_pac_growth_neutrality_correction AU_IB_NM_O     au_ecm_pac_binv                 2
+  AU_IH      pac_ih_component1_pac_growth_neutrality_correction AU_IH_O        au_ecm_pac_ih                   2
+  AU_N       pac_n_component1_pac_growth_neutrality_correction AU_N_O         au_ecm_pac_n                    2
+  AU_PQ_NM   pac_pq_component1_pac_growth_neutrality_correction AU_PQ_O        au_ecm_pac_pq                   2
+  C1 6 host(s) parsed in the backward .mod (6 with a GN term, 0 STATIONARY) : true
+  each GN parameter mentioned exactly twice in consumption_joint_mce.mod (declare+value,
+  zero equation reads), over the 6 host(s) that HAVE one : true
+
+G2 THE PF PATH, per host, window w = round(0.25*Tn):round(0.50*Tn) (pf_termpe's own; R5: gObs/
+   gOwn/ec/dist/spread read ONCE from S.d2T0.termpe_tbl, the table that made pf_phase2_report.txt)
+  host              gObs        gOwn        ec   cc*dTREND/q frac hostgrow     frac WALL level=cc*g/ec PF actual[LABEL]
+  AU_HH_COR  +5.4239e-03 +5.4714e-03    0.2006   +3.9330e-04       +0.0739       +0.1398   +1.9606e-03      0 (absent)
+  AU_IB_M    +5.5601e-03 +5.5601e-03    0.1269   +5.6209e-04       +0.0985       +0.1999   +4.4294e-03      0 (absent)
+  AU_IB_NM   +5.4531e-03 +5.5602e-03    0.0960   +3.3716e-04       +0.0663       +0.1199   +3.5121e-03      0 (absent)
+  AU_IH      +5.5094e-03 +5.5602e-03    0.5397   -3.8242e-05       -0.0071       -0.0136   -7.0858e-05      0 (absent)
+  AU_N       +3.8127e-03 +3.8102e-03    0.5034   -5.8051e-06       -0.0015       -0.0021   -1.1532e-05      0 (absent)
+  AU_PQ_NM   +6.6452e-03 +6.6453e-03    0.2577   +7.7106e-05       +0.0108       +0.0274   +2.9921e-04      0 (absent)
+  C2 cc*d(TREND) nonzero on 6 of 6 host(s) WITH a trend half, over the whole 399-q path : true
+
+G3 THE BACKWARD PATH, TERM BY TERM (R9: EVALUATED off the compiled RHS text -- the SUM is
+   by construction the compiled RHS, so this control tests the evaluator, not a
+   transcription), window w (same indices as G2); R11: the WALL is now DERIVED, not typed --
+   wall_h = max(2*K_h*dynatol.f, 1e-8), K_h = max over the path of max|term| among the
+   evaluated RHS terms of host h, dynatol.f re-asserted and read fresh (never typed)
+  canonical triple re-asserted before G3: dynatol.f=1.000e-09 dynatol.x=1.000e-12 maxit=200 (twin_baseline.m:70-72)
+  host       nT         worst           K_h       LHS max        wall_h       (<wall)    ok
+  AU_HH_COR  17     1.132e-10     3.105e-02     5.504e-03     1.000e-08     (derived)  true
+  AU_IB_M     6     1.092e-09     8.564e-02     5.560e-03     1.000e-08     (derived)  true
+  AU_IB_NM    9     8.569e-11     4.362e-03     5.664e-03     1.000e-08     (derived)  true
+  AU_IH      10     8.767e-11     1.024e-01     5.559e-03     1.000e-08     (derived)  true
+  AU_N       10     2.085e-11     6.884e-03     3.856e-03     1.000e-08     (derived)  true
+  AU_PQ_NM   10     1.419e-10     8.345e-03     6.366e-03     1.000e-08     (derived)  true
+  the term-by-term identity holds on 6 of 6 hosts (derived wall) : true
+  TEETH host DERIVED as the smallest non-zero |cc*gOwn| : AU_N (the 4b-M4 by-name rule said AU_N: true)
+  TEETH: |AU_N cc*gOwn| = 5.8051e-06 lp/q is 580.5x that host's own wall (1.000e-08) -- a dropped/mis-signed
+         term is still O(1) fraction of the RHS, five-plus orders above this floor : true
+
+G3-RUNG (R14, run 4): re-run the SAME shipped backward sim at dynatol.f=1e-10 (dynatol.x/maxit
+   re-asserted, the canonical triple minus dynatol.f) and recompute the identity residual per
+   host. LEVEL rule (not a ratio; R11's by-name AU_PQ_NM exemption repeated run 2's typed-wall
+   disease): pass_h = worst_tight_h <= max(2*tight_tol, worst_loose_h), tight_tol read off
+   options_.dynatol.f AFTER the tight re-run. No host is exempted by name.
+  host        worst(loose)  worst(tight)       ceiling    ratio  pass
+  AU_HH_COR      1.132e-10     8.596e-16     2.000e-10 131672.34  true
+  AU_IB_M        1.092e-09     1.045e-10     1.092e-09    10.45  true
+  AU_IB_NM       8.569e-11     6.758e-11     2.000e-10     1.27  true
+  AU_IH          8.767e-11     7.910e-16     2.000e-10 110828.19  true
+  AU_N           2.085e-11     2.085e-11     2.000e-10     1.00  true
+  AU_PQ_NM       1.419e-10     9.558e-16     2.000e-10 148407.62  true
+G3-RUNG: PASS -- no host carries a tolerance-independent residual above tolerance (6 of 6)
+  a dropped/mis-signed term sits at ~1e-4..1e-3 at every rung; AU_N's own GN term 5.8051e-06 is
+  29025x the 2.0e-10 ceiling
+
+  MCE variant RECOMPILED after G3/G3-RUNG so G4-G6 see the shipped (MCE) model
+
+G4 THE REGIME WEDGE: kappa = TARGET - log(X) on the PF and BACKWARD paths at Q100/200/300/400
+  host       kPF@Q100  kPF@Q200  kPF@Q300  kPF@Q400  kBW@Q100  kBW@Q200  kBW@Q300  kBW@Q400  dK@Q400 sign(GNadd) match
+  AU_HH_COR    +0.0475   +0.0474   +0.0475   +0.0477   +0.0618   +0.0612   +0.0613   +0.0613  +0.0136 false
+  AU_IB_M      +0.6408   +0.6408   +0.6408   +0.6408   +0.6749   +0.6749   +0.6749   +0.6749  +0.0341 false
+  AU_IB_NM     +0.0058   +0.0003   -0.0017   -0.0020   +0.0200   +0.0216   +0.0185   +0.0170  +0.0190 false
+  AU_IH        +0.1657   +0.1653   +0.1653   +0.1653   +0.1894   +0.1889   +0.1882   +0.1875  +0.0222 true
+  AU_N         -0.0160   -0.0154   -0.0151   -0.0148   -0.0136   -0.0132   -0.0129   -0.0127  +0.0022 true
+  AU_PQ_NM     +0.0270   +0.0271   +0.0271   +0.0271   +0.0324   +0.0318   +0.0319   +0.0319  +0.0048 false
+  P4 sign(dK@Q400) matches sign(GN would add) on exactly AU_IH and AU_N (2 of 6, predicted) : true (got 2)
+
+G5 THE ALGEBRA TABLE (from live M_.params only; C3: kappa_MCE == beta-term + AR-term to < 1e-14)
+  host          g=gOwn        ec       Sar  beta-trm%    AR-trm%      kMCE%     GNadd%   kWithGN%
+  AU_HH_COR  +5.4714e-03    0.2006    0.0100      0.201     -0.027      0.174     -0.196     -0.022
+  AU_IB_M    +5.5601e-03    0.1269    0.0742      0.530     -0.325      0.205     -0.443     -0.238
+  AU_IB_NM   +5.5602e-03    0.0960    0.4400      0.918     -2.548     -1.630     -0.351     -1.982
+  AU_IH      +5.5602e-03    0.5397    0.2910      0.017     -0.300     -0.283      0.007     -0.275
+  AU_N       +3.8102e-03    0.5034    0.2544      0.015     -0.193     -0.178      0.001     -0.177
+  AU_PQ_NM   +6.6453e-03    0.2577    0.3037      0.140     -0.783     -0.643     -0.030     -0.673
+  C3 identity kappa_MCE = beta-term + AR-term closes to < 1e-14 on 6 of 6 : true
+
+G6 THE MCE-CLONE COUNTERFACTUAL (S0.3's premise): zero all six GN params on the MCE model,
+   re-solve at the SHIPPED S.PESTAR/S.fullb, assert max|dY| == 0 exactly (C4)
+  no-op re-solve (shipped params) reproduces the path: max|d| = 0.000e+00 (relres 1.135e-15)
+  ZEROED (MCE model does not read these params): max|dY| = 0.000000e+00, re-solve relres = 1.135e-15 (finite: true) : C4 true
+  RESTORED on the MCE model, max|d| = 0.000e+00 < 1e-15 : true
+
+G7-JOINT (R10, INFORMATIONAL, NO PASS/FAIL -- run 2's six-together re-solve, kept because it is
+   the finding that the six GN terms interact through the cross-regressors; the pass/fail test
+   is now G7'/C8' below, one host at a time): zero/double all six GN params TOGETHER on the
+   model that READS them, re-run simul_backward_model over 400 q, read the per-host level
+   offset vs the shipped path; ratio@w100/50/20/10 traces convergence
+  canonical triple re-asserted after the backward recompile: dynatol.f=1.000e-09 dynatol.x=1.000e-12 maxit=200
+  host           offset(0)     predicted    ratio   ratio@w100/50/20/10
+  AU_HH_COR    -2.6385e-03   -1.9606e-03    1.346   1.348/1.346/1.344/1.344
+  AU_IB_M      -4.4294e-03   -4.4294e-03    1.000   1.000/1.000/1.000/1.000
+  AU_IB_NM     -2.2307e-03   -3.5121e-03    0.635   0.635/0.635/0.635/0.635
+  AU_IH        +4.8739e-04   +7.0858e-05    6.878   6.339/6.878/7.203/7.311
+  AU_N         +4.4797e-05   +1.1532e-05    3.885   3.889/3.885/3.881/3.879
+  AU_PQ_NM     -1.2695e-02   -2.9921e-04   42.429   39.714/42.429/44.059/44.603
+  RESTORED on the backward model (leg 1, zeroed) : max|d| = 0.000e+00 < 1e-15 : true
+C8-JOINT (R8, INFORMATIONAL): cc -> 2*cc on ALL SIX TOGETHER; doubled-vs-zeroed vs -2x the
+   (zeroed-vs-shipped) offset
+  host        doubled-zero     predicted          diff   ratio@w100/50/20/10
+  AU_HH_COR    +5.2780e-03   +5.2769e-03   +1.1229e-06   1.000/1.000/1.000/1.000
+  AU_IB_M      +8.8589e-03   +8.8589e-03   +3.0777e-10   1.000/1.000/1.000/1.000
+  AU_IB_NM     +4.4647e-03   +4.4615e-03   +3.2757e-06   1.001/1.001/1.001/1.001
+  AU_IH        -9.8002e-04   -9.7478e-04   -5.2359e-06   1.005/1.005/1.005/1.005
+  AU_N         -8.9608e-05   -8.9593e-05   -1.4275e-08   1.000/1.000/1.000/1.000
+  AU_PQ_NM     +2.5511e-02   +2.5390e-02   +1.2148e-04   1.005/1.005/1.005/1.005
+  RESTORED on the backward model (leg 2, doubled) : max|d| = 0.000e+00 < 1e-15 : true
+
+G7'/C8' ONE-AT-A-TIME (R12, the analyst's -cc*gOwn/ec single-equation reading): each host's cc
+   zeroed/doubled ALONE, the OTHER FIVE asserted unchanged on M_.params before every leg;
+   predicted = -cc_h*gOwn_h/ec_h (P0, theoretical) for the zeroed leg and -2*P0 for the doubled
+   leg (not the empirical zero-offset R10 used). SETTLING GATE first: a host whose ratio moves
+   > 5% across w100/50/20/10 is UNRESOLVED, never MISS; the +/-15% band applies only to
+   settled hosts, read at w50
+  host            leg        offset     predicted ratio@w50   settled?   trace@w100/50/20/10
+  AU_HH_COR      zero   -2.1314e-03   -1.9606e-03    1.087       true   1.087/1.087/1.087/1.087
+  AU_HH_COR    double   +4.2633e-03   +3.9212e-03    1.087       true   1.087/1.087/1.087/1.087
+  AU_IB_M        zero   -4.4294e-03   -4.4294e-03    1.000       true   1.000/1.000/1.000/1.000
+  AU_IB_M      double   +8.8589e-03   +8.8588e-03    1.000       true   1.000/1.000/1.000/1.000
+  AU_IB_NM       zero   -2.0353e-03   -3.5121e-03    0.580       true   0.579/0.580/0.580/0.580
+  AU_IB_NM     double   +4.0709e-03   +7.0242e-03    0.580       true   0.579/0.580/0.580/0.580
+  AU_IH          zero   +7.1222e-05   +7.0858e-05    1.005       true   1.005/1.005/1.005/1.005
+  AU_IH        double   -1.4244e-04   -1.4172e-04    1.005       true   1.005/1.005/1.005/1.005
+  AU_N           zero   +1.0058e-05   +1.1532e-05    0.872       true   0.872/0.872/0.872/0.872
+  AU_N         double   -2.0115e-05   -2.3064e-05    0.872       true   0.872/0.872/0.872/0.872
+  AU_PQ_NM       zero   -1.1580e-02   -2.9921e-04   38.704      false   36.301/38.704/40.146/40.627
+  AU_PQ_NM     double   +2.3270e-02   +5.9841e-04   38.886      false   36.472/38.886/40.335/40.819
+  RESTORED after all 12 one-at-a-time legs, every leg < 1e-15, M_.params equality asserted on the
+  other five before every leg : true
+  P7' one-at-a-time within 15% on 4 of 6 (settled 5 of 6, unresolved 1)
+  C8' doubling reproduces -2x on 4 of 5 settled hosts (of 6 with a GN term, 1 unresolved)
+
+  AU_IB_NM   settled OUTSIDE the band (ratio 0.580): packet (a1) cost for this host REPLACED by the measured ratio
+  P7'/C8' aggregate = the pre-stated bar (>= 4 of 6 settled AND inside; spec A1) : true / true
+the MCE variant was RECOMPILED after G7/C8 so the working model is the shipped one
+
+C6 THE NO-OVERRIDE PF RUN REPRODUCES pf_phase2_report.txt:74-79 (R2: compared after the SAME
+   sprintf rounding the report itself used, not as raw doubles)
+  AU_HH_COR  gObs 5.4239e-03=5.4239e-03 gOwn 5.4714e-03=5.4714e-03 dist 0.017=0.017 spread 0.026=0.026 worst 0.00e+00 : true
+  AU_IB_M    gObs 5.5601e-03=5.5601e-03 gOwn 5.5601e-03=5.5601e-03 dist 0.000=0.000 spread 0.001=0.001 worst 0.00e+00 : true
+  AU_IB_NM   gObs 5.4531e-03=5.4531e-03 gOwn 5.5602e-03=5.5602e-03 dist 0.038=0.038 spread 0.000=0.000 worst 0.00e+00 : true
+  AU_IH      gObs 5.5094e-03=5.5094e-03 gOwn 5.5602e-03=5.5602e-03 dist 0.018=0.018 spread 0.000=0.000 worst 0.00e+00 : true
+  AU_N       gObs 3.8127e-03=3.8127e-03 gOwn 3.8102e-03=3.8102e-03 dist 0.001=0.001 spread 0.000=0.000 worst 0.00e+00 : true
+  AU_PQ_NM   gObs 6.6452e-03=6.6452e-03 gOwn 6.6453e-03=6.6453e-03 dist 0.000=0.000 spread 0.109=0.109 worst 0.00e+00 : true
+  C6 all six rows reproduce to print-rounded precision : true
+
+C9 pf_own_rate('--selftest')
+  S1  the L22B profile (typed classifier REFUSED it) with a stationary gap half -> CLASSIFIES at own rate 1.5180e-02, dist 0.000, spread 0.025 : 1
+  S2  the same with the gap half drifting 5e-3/q -> REFUSES on the GAP wall (dist 1.778), spread still ok : 1
+  S3  the 2026-08-30 spiral profile (1.124e-2 -> 1.528e-3) -> REFUSES on the SPREAD wall (spread 0.958 vs 0.30), gap wall ok : 1
+  S4  spread wall edge: a trend half at spread 0.29 -> CLASSIFIES (expected CLASSIFIES) : 1
+  S5  spread wall edge: a trend half at spread 0.31 -> REFUSES (expected REFUSES) : 1
+  S6  gap wall edge: gap drift at 0.95 of the wall -> CLASSIFIES (expected CLASSIFIES), dist 0.950 : 1
+  S7  gap wall edge: gap drift at 1.05 of the wall -> REFUSES (expected REFUSES), dist 1.050 : 1
+  S8  the LIVE walls are the pinned GAPW = 0.45*au_pi_ss/100 = 2.8125e-03 and SPRW = 0.30 : 1
+  C9 all 8 legs PASS : true
+
+G8 DETREND AND GN-RESTORED-UNDER-PF — OUT OF SCOPE for this probe (§0.3(3), §1.3); the closed
+   forms only, from numbers already computed above:
+  (a1) restore GN at the backward coefficient: kappa moves to kWithGN% (G5 table above),
+       aggregate |kappa| 3.113% -> 3.367% (+8.2%)
+  (b)  detrend at unit coefficient: kappa -> -g*Sar/ec = [-0.027 -0.325 -2.548 -0.300 -0.193 -0.783 ]%, aggregate |kappa| 4.176%
+  (c)  publish (this probe): free — no model file, generator, pin or mod_sha1 touched.
+
+  git command (backward, GATING): git -C /Users/davidstephan/Documents/AUSPAC status --porcelain -- auspac/model/consumption_joint.mod
+C7 mod_sha1 unchanged: consumption_joint 737d70bf9331->737d70bf9331 (git-clean true) ; consumption_joint_mce 5ca057b445a4->5ca057b445a4 (post-setup producer, sha-stable) : true
+
+  consumption_joint_mce.mod on-disk form unchanged from entry (fin-OFF (PF-of-record, perceived-law backward)) -- no restore needed.
+
+SHARES: AR-lag term as a fraction of |kappa_MCE|, per host: [0.16 1.59 1.56 1.06 1.08 1.22 ]
+CONTROLS C1..C9 (+G3 identity/RUNG, +P4, +P7'/C8' settled-host bands) all pass : true
+PF GN WEDGE PROBE: MEASURED — GN absent under PF (0 of 6 read, 0 host(s) STATIONARY and carrying none at all); kappa_MCE % = 0.174/0.205/-1.630/-0.283/-0.178/-0.643; GN-would-add pp = -0.196/-0.443/-0.351/0.007/0.001/-0.030; AR-lag share of |kappa| on 5 of 6 hosts > 50 %; C4 max|dY| = 0.000e+00; VERDICT: PUBLISH (option c)

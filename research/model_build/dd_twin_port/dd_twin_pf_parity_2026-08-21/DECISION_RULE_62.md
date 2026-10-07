@@ -6,7 +6,7 @@
 `research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md`; brief
 `research/sessions_archive/NEXT_SESSION_dd_twin_pf_parity.md`; doctrine
 `research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md` §6 item 2. Executed by the new
-`dd_twin/parity/pf_monetary_irf.m` (CWD = `dd_twin/model/`, judged by its report token).
+`auspac/parity/pf_monetary_irf.m` (CWD = `auspac/model/`, judged by its report token).
 
 ## The object
 

@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 8.5 — `au_s_pi × S_BRIDGE`: the FX inflation-differential leg's ×100 bridge (T1)
 Tag: L52A
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ eab3e7a3   <!-- v2 -->
-Files: dd_twin/blocks/financial.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_8_5.py, research/model_build/dd_twin_port/lean/ROW_8.5.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ eab3e7a3   <!-- v2 -->
+Files: auspac/blocks/financial.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_8_5.py, research/model_build/dd_twin_port/lean/ROW_8.5.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_8.5/
 <!-- HEAD bytes AND hashes both kept, applying snap_8.1's lesson. -->
 

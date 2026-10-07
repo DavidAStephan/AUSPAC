@@ -11,11 +11,11 @@ Scratch measurement before the build: investment trough -5.4 -> -1.9 %, capital 
 Dry-run by default; --apply writes. Anchors asserted exactly once."""
 import os, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); B = lambda f: os.path.join(R, 'dd_twin/blocks', f); E = []
+R = os.path.abspath(A.root); B = lambda f: os.path.join(R, 'auspac/blocks', f); E = []
 VXD = "AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline\n"
 VXE = "AU_PITAR_EFF   // ROW N3.4: the PERCEIVED target deviation (policy block), %/q -- IDENTICALLY ZERO in history and on every baseline\n"
 # data: the new state's history is zero by definition
-D = os.path.join(R, 'dd_twin/data/build_dbase.m')
+D = os.path.join(R, 'auspac/data/build_dbase.m')
 E.append((D, "AU_PITAR_DEV = zeros(numel(AU_YER), 1);", "AU_PITAR_EFF = zeros(numel(AU_YER), 1);   % ROW N3.4: the PERCEIVED target deviation -- zero on history by definition\nAU_PITAR_DEV = zeros(numel(AU_YER), 1);"))
 E.append((D, "         'AU_PITAR_DEV', ...   % ROW N3.1\n", "         'AU_PITAR_DEV', ...   % ROW N3.1\n         'AU_PITAR_EFF', ...   % ROW N3.4\n"))
 E.append((D, "                 AU_PITAR_DEV ...   % ROW N3.1\n", "                 AU_PITAR_DEV ...   % ROW N3.1\n                 AU_PITAR_EFF ...   % ROW N3.4\n"))

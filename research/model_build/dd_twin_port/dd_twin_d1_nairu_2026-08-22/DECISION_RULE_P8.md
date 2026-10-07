@@ -4,7 +4,7 @@
 
 Register §1.-109 clause 5, pre-registered in `FINDINGS_P67.md` §"PASS 8" and carried into
 `research/sessions_archive/NEXT_SESSION_dd_twin_pf_truncation.md` §2. Probe: **a successor**,
-`dd_twin/probes/pf_horizon_probe.m` — `pf_fixedpoint_probe.m` is NOT extended in place, because its
+`auspac/probes/pf_horizon_probe.m` — `pf_fixedpoint_probe.m` is NOT extended in place, because its
 report is §1.-109's tracked record and re-running it would overwrite the evidence for a closed pass
 (the §1.-107 "pinning is not a one-time act" class, applied to a *report* rather than an option).
 **Report-only; `res_carry` default stays `'none'`; no battery re-run; nothing shipped.**

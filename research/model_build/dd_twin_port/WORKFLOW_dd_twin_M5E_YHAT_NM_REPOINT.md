@@ -137,16 +137,16 @@ guard's own comment.
 
 ## §5 HOW TO RUN IT
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>       # block -> build_joint -> Check B, <1 min
-zsh dd_twin/run_step.sh <tag>                      # the full battery, ~15 min
-python3 dd_twin/aux/check_frozen_states.py         # CHECK F
-python3 dd_twin/aux/diff_legs.py <before.csv>      # LEG VERDICTS, never the totals
+zsh auspac/run_block_check.sh <block> <tag>       # block -> build_joint -> Check B, <1 min
+zsh auspac/run_step.sh <tag>                      # the full battery, ~15 min
+python3 auspac/aux/check_frozen_states.py         # CHECK F
+python3 auspac/aux/diff_legs.py <before.csv>      # LEG VERDICTS, never the totals
 ```
 ⛔⛔ **`run_block_check.sh` LOADS `dbase_updated.mat`, WHICH IS WRITTEN BY THE PREVIOUS BLOCK IN THE
 CHAIN.** A change to `build_dbase.m` therefore does **not** reach a single-block check — it needs the
 **FULL pilot**. §1.-186 lost a run to exactly this. ⭑ **Snapshot
-`dd_twin/parity/equivalence_legs.csv` BEFORE the battery** so `diff_legs.py` has a before-image.
-⭑ **`run_step.sh` detaches** — wait on `dd_twin/<TAG>.done`, and **judge aborts PER LOG**; the
+`auspac/parity/equivalence_legs.csv` BEFORE the battery** so `diff_legs.py` has a before-image.
+⭑ **`run_step.sh` detaches** — wait on `auspac/<TAG>.done`, and **judge aborts PER LOG**; the
 `M5*_pilot.log` always carries **one** abort, the intentional preprocessor-bug probe (§1.-73).
 ⭑ **Run the whole tree TWICE.**
 

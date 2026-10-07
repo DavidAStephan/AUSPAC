@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """apply_E1ih.py -- ROW E1-ih (register 1.-601): R89 on the dwelling host. EC speed (native t 1.41) and the GDP-growth leg (t 1.39) are
 unidentified and keep their imposed values (b0_ih; 0); the lag is RE-ESTIMATED CONDITIONAL on them and adopted iff |t| >= 1.96.
-Usage: python3 apply_E1ih.py --root <dd_twin dir>"""
+Usage: python3 apply_E1ih.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-ih (register 1.-601)'
 def edit(rel, pairs):

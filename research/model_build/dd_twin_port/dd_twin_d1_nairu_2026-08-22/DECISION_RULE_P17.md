@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (clean; P16's flip REVERTED) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Register §1.-115 (PASS 16). Successor to `DECISION_RULE_P16.md`, whose **K5 fired**. Probe
-`dd_twin/probes/pf_convention_window_probe.m` (a NINTH successor; `pf_convention_solve_probe.m` and
+`auspac/probes/pf_convention_window_probe.m` (a NINTH successor; `pf_convention_solve_probe.m` and
 its report are UNTOUCHED). **DIAGNOSE ONLY — no default moves, no battery item is re-run, the 1e-10
 wall is untouched, nothing is adopted.**
 

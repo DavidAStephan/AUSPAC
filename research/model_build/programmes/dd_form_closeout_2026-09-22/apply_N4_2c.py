@@ -13,7 +13,7 @@ def edit(rel, pairs):
         assert s.count(old) == 1, (rel, old[:70], s.count(old))
         s = s.replace(old, new, 1)
     open(p, 'w', encoding='utf-8').write(s); print('edited', rel)
-edit('dd_twin/blocks/financial.mod', [
+edit('auspac/blocks/financial.mod', [
  ("AU_WDR_DD   // ROW N4.2: the FEER's fundamental, supply.mod:577 (de-drifted world demand; FRACTION)\n",
   "AU_WDR_DD   // ROW N4.2: the FEER's fundamental, supply.mod:577 (de-drifted world demand; FRACTION) -- a FOREIGN READ, hence varexo here\n"),
  ("AU_CA_GAP\nAU_GNI_GAP\n", "AU_CA_GAP\nAU_GNI_GAP\nAU_FEER_L   // ROW N4.2: the SMOOTHED fundamental the FEER leg reads (FRACTION; zero on history)\n"),
@@ -29,7 +29,7 @@ edit('dd_twin/blocks/financial.mod', [
   "  // RESIDUAL-FREE; identically zero on history because its input is.\n"
   "  [name='AU_FEER_L']\n  AU_FEER_L = au_rho_wdrcap*AU_FEER_L(-1) + (1 - au_rho_wdrcap)*(AU_WDR_DD - AU_WDR_DD_BAR);"),
 ])
-edit('dd_twin/blocks/financial.m', [
+edit('auspac/blocks/financial.m', [
  ("set_param_value('au_theta_feer', n42_theta);\nassert(abs(pval('au_theta_feer') - n42_theta) < 1e-12, 'financial ROW N4.2: au_theta_feer did not land');\n",
   "set_param_value('au_theta_feer', n42_theta); set_param_value('au_rho_wdrcap', pprod('rho_wdrcap'));\n"
   "assert(abs(pval('au_theta_feer') - n42_theta) < 1e-12 && abs(pval('au_rho_wdrcap') - pprod('rho_wdrcap')) < 1e-12, 'financial ROW N4.2: the FEER parameters did not land');\n"),

@@ -1,15 +1,15 @@
 function dbase = build_dbase()
-% build_dbase — the dd-twin dseries bridge (register §1.-69 §3: scoped once, shared
+% build_dbase — the dd-auspac dseries bridge (register §1.-69 §3: scoped once, shared
 % with the inversion-forecasting design). READ-ONLY over the production data chain:
 % reads data/manual_data_quarterly.csv (the only source reaching 2026Q1), writes
-% dd_twin/data/dbase.mat. Never touches the ll estimation data path.
+% auspac/data/dbase.mat. Never touches the ll estimation data path.
 %
 % Pilot scope (consumption block): four series + the demand remainder for the GDP
 % identity. Series construction notes:
 %   AU_HH_COR  — household consumption, ABS 5206 HH FCE cvm (au_consumption_cvm);
 %                the same series class production's b0_c was estimated on.
 %   AU_HH_DIR  — real labour income proxy: au_coe / au_cpi. PILOT-ONLY driver,
-%                disclosed; the twin's real income object is an estimation-plan
+%                disclosed; the auspac's real income object is an estimation-plan
 %                decision at the block's migration.
 %   AU_H_Q_YER — trend quarterly output growth (log units): trailing 40q mean of
 %                dlog(au_gdp_cvm). PILOT-ONLY construction, disclosed; the ll
@@ -57,9 +57,9 @@ function dbase = build_dbase()
 %                + AU_X - AU_M + AU_REST_DEM. Ends 2025Q4, like mining — ranges stay
 %                DERIVED. ⚠ Same stale-comment fix as above (driver §3.6).
 %   AU_N       — employment (persons, au_employment on the manual panel). NOT a
-%                demand component: it is the host of the twin's labour block and
+%                demand component: it is the host of the auspac's labour block and
 %                enters no identity.
-%   AU_PQ      — the price level the twin's price block error-corrects onto:
+%   AU_PQ      — the price level the auspac's price block error-corrects onto:
 %                au_cpi. OBJECT MISMATCH, disclosed — production's pQ_nm block is
 %                the non-mining VA deflator, and the manual panel carries no VA
 %                deflator. Consequences are stated in blocks/prices.mod.
@@ -86,12 +86,12 @@ function dbase = build_dbase()
 %   AU_PIBAR   — the inflation anchor, production's own law at production's own
 %                compiled constants. NEW at §1.-79.
 %   AU_PI_GAP  — the inflation gap pi_au - pibar, %/q. NEW at §1.-79, and the object
-%                the Taylor rule needs. §1.-74 disclosed that the twin's nominal level
+%                the Taylor rule needs. §1.-74 disclosed that the auspac's nominal level
 %                has a unit root because it had neither an inflation target nor a
 %                policy rule; this is the first half of that.
 
 root = fileparts(mfilename('fullpath'));
-addpath(fileparts(root));   % dd_twin/ — iad_weights.m, pval.m. run_pilot adds it too;
+addpath(fileparts(root));   % auspac/ — iad_weights.m, pval.m. run_pilot adds it too;
                             % this makes the bridge runnable on its own.
 csvpath = fullfile(root, '..', '..', 'data', 'manual_data_quarterly.csv');
 T = readtable(csvpath);
@@ -123,8 +123,8 @@ q1 = dates(sprintf('%dQ%d', year(d1), floor((month(d1)-1)/3)+1));
 % ⚠ These are SCALE bridges. They are NOT the /100 unit-class bridges between the
 % percent and fraction classes, which are untouched — confusing the two is the 100x
 % error class the repo has been bitten by repeatedly.
-M_PER_BN    = 1000;    % ABS cvm / nominal series arrive in $m; the twin carries $bn
-PER_MILLION = 1e6;     % ABS labour series arrive in persons; the twin carries millions
+M_PER_BN    = 1000;    % ABS cvm / nominal series arrive in $m; the auspac carries $bn
+PER_MILLION = 1e6;     % ABS labour series arrive in persons; the auspac carries millions
 
 AU_YER    = T.au_gdp_cvm / M_PER_BN;                 % $m -> $bn
 AU_HH_COR = T.au_consumption_cvm / M_PER_BN;         % $m -> $bn
@@ -158,7 +158,7 @@ r_10y_q    = i_10y_q - pi_au_q_pre;
 AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
 
 %   AU_I10Y_GAP— 10-year bond rate gap, PERCENT PER QUARTER, demeaned (au_10y/4 less
-%                its sample mean). The twin's term structure error-corrects nothing:
+%                its sample mean). The auspac's term structure error-corrects nothing:
 %                it is an EXPECTATIONS-HYPOTHESIS identity on the policy path, so
 %                this series exists to estimate against and to invert the term
 %                premium out of, not to drive anything exogenously.
@@ -200,14 +200,14 @@ AU_PQ  = T.au_cpi;
 % sigma moved 4.6x on nothing but the deflator swap, because a domestic ABSORPTION deflator
 % strips the mining/ToT export-price contamination that disqualifies both the CPI and the GDP
 % IPD; and (ii) production's OWN gamma_ulc_nm / gamma_uck_nm were identified against `dfd_ipd`,
-% so this is the §1.-136 FULL FIDELITY direction rather than a twin-local invention.
+% so this is the §1.-136 FULL FIDELITY direction rather than a auspac-local invention.
 %
 % ⚠⚠ THE RESIDUAL WEDGE IS DISCLOSED AND NOT CLOSED, and it is not cosmetic: DFD is an
 % EXPENDITURE deflator and pQ_level_nm is a VALUE-ADDED price. They differ by the import-price
 % wedge, and no quarterly AU series closes that gap. A ruled cap, and still a cap.
 %
 % ⭐⭐⭐ [superseded 2026-09-01, STAGE PQ1] IT IS NO LONGER INERT. This paragraph used to read
-% "IT IS BUILT INERT AND NOTHING READS IT YET, DELIBERATELY", and twin_claims_pin.txt:319 pinned
+% "IT IS BUILT INERT AND NOTHING READS IT YET, DELIBERATELY", and auspac_claims_pin.txt:319 pinned
 % that claim SCOPED with a STATED EXPIRY: "the whole point of AU_PQ_NM is that a later stage will
 % give it readers. When it does, this claim becomes FALSE, the comment must be rewritten at the
 % site, and this pin line must be RETIRED rather than re-hashed." That stage is PQ1 and this is
@@ -261,7 +261,7 @@ AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
 % and where production wants a REAL rate it writes the difference explicitly:
 %     alpha_ph_r = -0.8253;   // REAL-rate-gap forcing (i_gap - pi_au_gap)
 %                                                         au_pac.mod:1788
-% So every twin block loading AU_I_GAP at one of production's own coefficients —
+% So every auspac block loading AU_I_GAP at one of production's own coefficients —
 % a_c_i in the consumption target, a_ih_uc/a_ih_i in dwelling, a_pQ_i in prices — has
 % been applying a NOMINAL-rate coefficient to a REAL-rate state. This is the §1.-49
 % failure mode ("estimated on an HP gap, multiplied by a four-times-more-persistent
@@ -269,7 +269,7 @@ AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
 % recording: UNDER A MONETARY SHOCK THE TWO OBJECTS MOVE TOGETHER — a tightening
 % raises the nominal rate and, with sticky prices, the real one — so every sign leg
 % parity 1 tests passes either way. They come apart under an INFLATION shock, which
-% the twin could not construct because it had no inflation target.
+% the auspac could not construct because it had no inflation target.
 %
 % WHY IT WAS DONE, and it was not careless: demeaning the NOMINAL rate over
 % 1993-2026 is indefensible on its own — Australian cash rates fell from ~5.75%/yr to
@@ -287,8 +287,8 @@ AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
 % and register §5.47 RULED that Fisher wiring "not worth doing" — so porting it would
 % be porting a wiring production ruled against.
 %
-% AU_PI_GAP arrives with this and is the second thing the twin has never had: an
-% INFLATION GAP, i.e. a nominal anchor. §1.-74 disclosed that the twin's nominal level
+% AU_PI_GAP arrives with this and is the second thing the auspac has never had: an
+% INFLATION GAP, i.e. a nominal anchor. §1.-74 disclosed that the auspac's nominal level
 % has a unit root because there is no inflation target and no Taylor rule. This closes
 % the first half of that; blocks/policy.mod closes the second.
 % ======================================================================
@@ -367,7 +367,7 @@ AU_ABS = AU_YER - AU_X + AU_M;
 
 
 % --- fiscal and supply blocks (register §1.-75). Government consumption completes the
-% demand identity; the labour series give the twin its first SLACK objects.
+% demand identity; the labour series give the auspac its first SLACK objects.
 AU_G = align_on(qkey(P.date), P.A2304080V, mk) / M_PER_BN;   % govt final consumption, cvm, $m -> $bn
 
 % --- GENERAL-GOVERNMENT GFCF (M5 STEP B+C; DECISION_RULE_M5BC.md §3 D1). Production's
@@ -391,7 +391,7 @@ AU_G = align_on(qkey(P.date), P.A2304080V, mk) / M_PER_BN;   % govt final consum
 % ⭑ REUSE the guarded reader rather than copy it: load_abs_csv_col carries the SA
 % assertion and the day-first ABS date parse, and copying a guarded helper is how this
 % repo's staleness failure mode starts. Path added locally, not globally, so nothing in
-% production's data/ can shadow a twin function.
+% production's data/ can shadow a auspac function.
 addpath(fullfile(root, '..', '..', 'data', 'pac_blocks', 'matlab_io'));
 [igk, igv, igType] = load_abs_csv_col(fullfile(root, '..', '..', 'data', 'abs_rba', ...
                                      'abs_5206_vol.csv'), 115);
@@ -403,7 +403,7 @@ assert(any(isfinite(AU_IG)), 'build_dbase: AU_IG is all-NaN after alignment');
 % THE STRUCTURAL SUPPLY SIDE (register §1.-76). This replaces the §1.-75
 % trailing-mean filters. What is built here, and what each object IS:
 %
-%   AU_KB/AU_KH/AU_K — PERPETUAL-INVENTORY capital, from the twin's OWN
+%   AU_KB/AU_KH/AU_K — PERPETUAL-INVENTORY capital, from the auspac's OWN
 %       investment flows at the compiled model's OWN depreciation rates
 %       (delta_k for business, delta_h for dwellings). In $bn — and since
 %       §1.-94 SO ARE THE FLOWS, so the accumulation carries NO bridge at
@@ -463,7 +463,7 @@ UGAPl = Ul - UBARl;
 %   lfp_gap  au_pac.mod:2731   participation-rate gap  (FRACTION, SS = 0)
 %   h_gap    au_pac.mod:2736   hours-per-worker gap    (FRACTION, SS = 0)
 % ⛔ FRACTION, NOT PERCENT. Production writes both as log deviations and reads lfp_gap
-% into u_gap (:2684) alongside ln_n_level, which is also a log deviation. The twin's
+% into u_gap (:2684) alongside ln_n_level, which is also a log deviation. The auspac's
 % AU_U_GAP is PERCENT, so the bridge lives in supply.mod's identity as a VISIBLE 100*
 % and NOT in either of these series. A percent series here would be the 100x error this
 % project has paid for three times.
@@ -487,9 +487,9 @@ LSTARl = NSTARl .* exp(HRS_TR);                                % trend labour in
 % Production's dwelling target loads a SCARCITY gap at a_ih_hd = 0.301 — as large as the
 % income loading itself (au_pac.mod:2192), on
 %     hd_gap = rho_hd*hd_gap(-1) + (dln_pop_bar - dln_k_dw)          au_pac.mod:2533
-% i.e. it rises when population outgrows the dwelling stock. The twin could not carry it
+% i.e. it rises when population outgrows the dwelling stock. The auspac could not carry it
 % at §1.-73 because it had neither a dwelling stock nor a population series. It has both
-% now: AU_KH is the twin's OWN perpetual-inventory dwelling stock (§1.-76, walled by
+% now: AU_KH is the auspac's OWN perpetual-inventory dwelling stock (§1.-76, walled by
 % pilot_gate WALL 7 and settled at delta_h+g to -0.37% relative, §1.-84), and population
 % is EXACT from the labour survey's own two columns — labour force over participation
 % rate — the same pair NSTARl is built from a few lines below.
@@ -530,7 +530,7 @@ AU_H_STAR_GAP(~isfinite(AU_UBAR)) = NaN;
 % counterpart at all. Production has no such equation: au_pac.mod:2684 makes the
 % unemployment gap an ACCOUNTING IDENTITY,
 %       u_gap = -ln_n_level + phi_lfp*lfp_gap                      phi_lfp = 0.5
-% and au_pac.mod:2608 makes ln_n_level its own residual, ln_N - ln_N_star. The twin has
+% and au_pac.mod:2608 makes ln_n_level its own residual, ln_N - ln_N_star. The auspac has
 % both halves already: AU_N (employment) and AU_NSTAR_L (trend employment).
 %
 % ⛔⛔ THE EQUATION AND THE HISTORY MUST AGREE (driver §6 trap 2; it broke WALL 1 twice).
@@ -546,7 +546,7 @@ AU_H_STAR_GAP(~isfinite(AU_UBAR)) = NaN;
 %
 % ⚠ AND IT IS A DISCLOSED AGGREGATION. Production DETERMINES ln_n_level at :2196 as a
 % four-sector VA-weighted composite whose three non-market legs are STAGE 8
-% quasi-industries. The twin's single aggregate host stands in for the composite, so
+% quasi-industries. The auspac's single aggregate host stands in for the composite, so
 % :2194 adjudicates SUBST while :2684 adjudicates PORT.
 au_phi_lfp   = 0.5;                                            % au_pac.mod:2684, PORTED
 AU_N_LEVEL   = log(AU_N) - AU_NSTAR_L;                         % au_pac.mod:2608 rearranged; FRACTION
@@ -593,7 +593,7 @@ AU_K    = AU_KB + AU_KH;
 %   k_nonmining_market = k_market - k_mining. So k_nonmining_market is market, EX-mining,
 % EX-dwellings — production's own `nm` partition, the one w_qn_nm = 0.583 weights.
 % ⛔ AND THE FLOW IS AU_IB_NM ALONE, not AU_IB_M + AU_IB_NM. That is the whole point: the
-% twin's AU_K feeds the CES with mining AND dwelling capital included, where production's
+% auspac's AU_K feeds the CES with mining AND dwelling capital included, where production's
 % ln_QN_nm (:2482) is fed ln_K_nm. FINDINGS_M5_SCOPING.md §3.1 measured that as one of the
 % only two differences between AU_YSTAR_L and production's sector potential.
 sh_nm     = 3623683/8888463;   % k_nonmining_market/k_all, 2025 (data/market_sector_capital.csv)
@@ -608,11 +608,11 @@ AU_KB_NM  = pim_stock(AU_IB_NM, delta_k, sh_nm*kabs_q);
 % AU_WDR_DD / AU_WDR_CAP are FRACTION, which is what lets au_kappa_xq port 1:1 into a
 % FRACTION-log AU_QN_NM_L with no second bridge. fiscal.mod:97 and exports.mod:162 carry the
 % identical idiom on the identical 0.75.
-% ⛔⛔ THE DRIFT IS THE TWIN'S OWN SAMPLE MEAN, **NOT** PRODUCTION'S g_world, AND THAT IS A
+% ⛔⛔ THE DRIFT IS THE AUSPAC'S OWN SAMPLE MEAN, **NOT** PRODUCTION'S g_world, AND THAT IS A
 % DECLARED NORMALISATION — made in response to a MEASUREMENT, not chosen up front.
 % DECISION_RULE_M5A.md P2 predicted AU_QN_NM_L would grow within 0.02 pp/q of AU_YSTAR_L.
 % Built with production's g_world = 0.75 %/q (au_pac.mod:1198, g_world = g_y) IT FAILED at
-% 0.1401 pp, and the decomposition put the whole miss in ONE leg: the twin's AU_WDR_L grows
+% 0.1401 pp, and the decomposition put the whole miss in ONE leg: the auspac's AU_WDR_L grows
 % +1.2994 %/q on 1993Q1-2026Q1 against that ported 0.75, so 0.5494 pp/q of pure drift
 % survived the de-drifting and kappa_xq = 0.24 carried 0.1319 pp of it straight into sector
 % potential growth. The capital split — this step's actual content — was +0.0183 pp, INSIDE
@@ -620,7 +620,7 @@ AU_KB_NM  = pim_stock(AU_IB_NM, delta_k, sh_nm*kabs_q);
 % ⭑ WHY THE SAMPLE MEAN IS THE FAITHFUL CHOICE AND 0.75 IS NOT. Production DEFINES ln_wdr_dd
 % (:2470) as de-drifted world demand with **SS = 0**, and it IS that in production because
 % dln_wdr = g_world + eps_wdr + eps_gprod (:2956) makes world demand grow at exactly g_world
-% by construction. On the twin's OBSERVED world-demand series it does not: g_world = g_y is
+% by construction. On the auspac's OBSERVED world-demand series it does not: g_world = g_y is
 % production's ASSUMPTION that world demand grows at the DOMESTIC BGP, and the data says
 % 5.3 %/yr, not 3 %. De-drifting at 0.75 therefore ships a TRENDING "gap" — not production's
 % object — and feeds a spurious +0.49 pp/yr into non-mining-market potential, which would
@@ -632,11 +632,11 @@ AU_KB_NM  = pim_stock(AU_IB_NM, delta_k, sh_nm*kabs_q);
 % ⚠ Production's own 0.75 is recorded here as the value this REPLACES, and why.
 rho_wdrcap = 0.90;   % au_pac.mod, compiled
 wdrraw     = [NaN; diff(AU_WDR_L)];
-au_g_world = 100*mean(wdrraw, 'omitnan');   % %/q, the twin's OWN world-demand drift
+au_g_world = 100*mean(wdrraw, 'omitnan');   % %/q, the auspac's OWN world-demand drift
 wdrdev     = wdrraw - au_g_world/100;       % => AU_WDR_DD is stationary BY CONSTRUCTION
 % ---- S1 (Stage 2, PREREG_S1_WDR_SEAM.md): the de-drift rate as a SERIES. supply.mod's
 % AU_WDR_DD now reads the varexo AU_G_WORLD instead of a parameter, so the projection can
-% carry its own rate (twin_baseline wdr_dedrift_mode) while history keeps THIS constant.
+% carry its own rate (auspac_baseline wdr_dedrift_mode) while history keeps THIS constant.
 % ⛔ THE PAIRED TREATMENT: the series is the SAME au_g_world wdrdev is built with, in the
 % SAME scope — AU_WDR_DD's history is bit-identical by construction, and blocks/supply.m
 % seam-asserts the saved series against supply_calib's au_g_world (BGP2's C1 class).
@@ -661,7 +661,7 @@ for t = i0w+1:numel(AU_WDR_DD)
     AU_WDR_CAP(t) = rho_wdrcap*AU_WDR_CAP(t-1) + (1 - rho_wdrcap)*AU_WDR_DD(t);
 end
 
-% The scarcity gap itself, production's law evaluated on the twin's own data (§1.-96).
+% The scarcity gap itself, production's law evaluated on the auspac's own data (§1.-96).
 % Written as ONE diff of a difference — dlog(POP/KH) — which is also the single-unary-op
 % form blocks/supply.mod must use (the §1.-73/§1.-78 preprocessor-abort shape).
 % ladder row 1.5 / T9 (2026-09-02): DEVIATIONS from each drift, as production's drivers are
@@ -711,7 +711,7 @@ lE = log(el.^(1/xi) ./ L_act);
 % and that is what makes it a MODEL STATE rather than a bridge constant. AU_NSUP_L and
 % AU_LSUP_L are trend labour supply in heads and in hours EXCLUDING the (1 - u*/100)
 % factor; blocks/supply.mod multiplies it back in. Without this split a NAIRU shock —
-% one of the ten certified standard shocks — has no transmission at all in the twin,
+% one of the ten certified standard shocks — has no transmission at all in the auspac,
 % because AU_UBAR would only ever have entered through data already built.
 AU_NSUP_L  = align_on(lk, log((1000/PER_MILLION)*LFl .* exp(LFPR_TR) ./ LFPRl), mk);   % log trend heads (MILLIONS) ex-NAIRU
 AU_LSUP_L  = AU_NSUP_L + align_on(lk, HRS_TR, mk);                       % log trend hours ex-NAIRU
@@ -722,7 +722,7 @@ AU_YSTAR_L = log(au_ces_gamma) + AU_ELS_L + (sigma_nm/(sigma_nm - 1)) * ...
 AU_Y_GAP   = log(AU_YER) - AU_YSTAR_L;                         % FRACTION class (0.01 = 1pp)
 AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L;                          % TREND log labour productivity
 
-% ---- THE NON-MINING-MARKET SECTOR POTENTIAL. au_pac.mod:2482 term for term, on the twin's
+% ---- THE NON-MINING-MARKET SECTOR POTENTIAL. au_pac.mod:2482 term for term, on the auspac's
 % own inputs. Same CES, same sigma_nm/alpha_nm (supply.m reads both from supply_calib.mat,
 % which is the compiled model's own pair), same AGGREGATE effective labour — production's
 % ln_N_eff (:2468) is pop x partrate x hours x (1-u*) and ln_lambdaN (:2670) is aggregate
@@ -774,7 +774,7 @@ supply_construction_report(root, T.date, AU_U_OBS, AU_UBAR, AU_U_OBS - AU_UBAR, 
 % AU_IB_M + AU_IB_NM + AU_IH tracks PRIVATE GFCF (+1.64 $bn) while missing ALL-SECTORS
 % GFCF by -20.21 $bn. ⇒ PUBLIC INVESTMENT SITS IN AU_REST_DEM, NOT IN THE INVESTMENT
 % SERIES. AU_IG (above) is therefore a genuinely new series, not a re-slice of one the
-% twin already had.
+% auspac already had.
 % ⚠ AND THAT MAKES A FUTURE DOUBLE-COUNT POSSIBLE, RECORDED WHILE IT IS FREE: nothing
 % double-counts today because AU_REST_DEM is EXOGENOUS and dln_Q_nm_dem is its own object
 % outside the AU_YER identity. The moment AU_REST_DEM becomes behavioural, or a fiscal
@@ -787,7 +787,7 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU
 % ======================================================================
 % THE IMPORT-CONTENT-WEIGHTED FINAL-DEMAND INDEX (register §1.-78).
 %
-% AU_IAD_L is the twin's port of production's `ln_d_iad_ne` (au_pac.mod:3003), the
+% AU_IAD_L is the auspac's port of production's `ln_d_iad_ne` (au_pac.mod:3003), the
 % object production imposes beta_m_ne = 1 on. It REPLACES raw domestic absorption
 % AU_ABS as the import block's scale driver, and it exists so that the imposed
 % elasticity is a restriction on the SAME OBJECT production restricts.
@@ -815,14 +815,14 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU
 %     q_iad_xoth  = (1 - w_x_res*q_iad_xres - w_x_ag_val*q_iad_xag)
 %                   /(1 - w_x_res - w_x_ag_val)                    au_pac.mod:1753
 % so they redistribute import content ACROSS sub-components and contribute exactly
-% ZERO aggregate elasticity. Dropping them — which the twin must, having no
+% ZERO aggregate elasticity. Dropping them — which the auspac must, having no
 % rent/non-rent consumption split and no resource/farm/other export split — costs
-% the twin no aggregate elasticity at all, only the composition refinement. That is
+% the auspac no aggregate elasticity at all, only the composition refinement. That is
 % a much smaller simplification than the prompt supposed, and it is the reason this
 % port can be exact where it matters.
 %
 % WHAT ACTUALLY MAKES 1.731 AND 1 DIFFERENT OBJECTS is the w_iad_i, which are NOT
-% expenditure shares. Measured against the twin's own 2026Q1 decomposition (§1.-75):
+% expenditure shares. Measured against the auspac's own 2026Q1 decomposition (§1.-75):
 %   government   0.0833 here against a 22.9% expenditure share — G has the LOWEST
 %                import content of any component (mu_iad_g = 0.0959), so absorption
 %                over-weights it by a factor of ~2.7;
@@ -833,23 +833,23 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU
 %
 % THE LEVEL FORM. Production accumulates weighted growth rates because its variables
 % ARE growth rates. With constant weights the accumulator is the weighted sum of log
-% levels up to a constant of integration, and the twin's O-target carries a free
+% levels up to a constant of integration, and the auspac's O-target carries a free
 % constant (au_imp_tar_const), so the level form is exact and simpler:
 %     AU_IAD_L = SUM_i w_iad_i * log(X_i)
 %
 % ⛔⛔ THE ig LEG IS NOW ITS OWN LEG, AND THE PARAGRAPH THAT USED TO SIT HERE IS
-% WITHDRAWN. It read: "The twin has no public investment series — and it does not need
+% WITHDRAWN. It read: "The auspac has no public investment series — and it does not need
 % one: AU_IB_NM ... CONTAINS government-owned entities' capital formation, and §1.-75
 % established independently that public investment must already sit inside one of the
-% twin's investment series because the demand remainder (-0.16% of GDP) is far too small
+% auspac's investment series because the demand remainder (-0.16% of GDP) is far too small
 % to hold it. So the ig weight is FOLDED INTO the non-mining business investment leg."
 % [superseded]  Both halves are false: the -0.16% was a hardcoded literal (it is +4.25%),
-% and the twin's investment series are PRIVATE GFCF, missing all-sectors GFCF by -20.21
+% and the auspac's investment series are PRIVATE GFCF, missing all-sectors GFCF by -20.21
 % $bn (FINDINGS_M5_GOVT_INVESTMENT.md §0). ⇒ mu_iad_ig = 0.2633, the HIGHEST import
 % content of the seven legs, was loaded onto a series that does not contain those dollars.
 % M5 STEP B+C builds AU_IG, so the leg is UN-FOLDED onto its own series (§1.3 of the rule).
 %
-% THE ENERGY TWIN. AU_IAD_E_L is production's `iad_e` (au_pac.mod:2996) — the SAME seven
+% THE ENERGY AUSPAC. AU_IAD_E_L is production's `iad_e` (au_pac.mod:2996) — the SAME seven
 % legs on the energy weight set w_iad_e_*. ⭑ It needed NO new data: `iad_e` is an
 % I-O-weighted sum of final-demand growth, not an import volume, which is why the missing
 % energy-import volume series was never the blocker the driver held it open as.
@@ -868,7 +868,7 @@ AU_IAD_E_L = iadw.e.c   *log(AU_HH_COR) + iadw.e.ibnm*log(AU_IB_NM) + iadw.e.ibm
            + iadw.e.ih  *log(AU_IH)     + iadw.e.g   *log(AU_G)     + iadw.e.x  *log(AU_X) ...
            + iadw.e.ig  *log(AU_IG);
 
-% The compositional difference, measured on the twin's own sample rather than argued.
+% The compositional difference, measured on the auspac's own sample rather than argued.
 % If the two indices grew alike the whole exercise would be cosmetic; they do not.
 iad_ok = isfinite(AU_IAD_L) & isfinite(AU_ABS);
 fprintf('build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)\n');
@@ -910,7 +910,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
 % block reads AU_QNM_CYC (P52's phi_fo slice) BEFORE mining runs, so the state is born here.
 delta_k_m = pprod('delta_k_m'); kappa_qk_m = pprod('kappa_qk_m');
-% BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the DLN_KM chain is de-drifted by the TWIN'S OWN
+% BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the DLN_KM chain is de-drifted by the AUSPAC'S OWN
 % mining-capital BGP rate au_g_km = 0.175 (RBA, §1.-221) + derived g_LSUP — NOT production's
 % g_y = 0.75. The .mod law (mining.mod AU_DLN_KM/AU_KM_L) carries the same constant; mining.m
 % re-runs this recursion against the compiled value and asserts < 1e-9 (the residual-free seam).
@@ -965,7 +965,7 @@ AU_XDD = AU_XDD_BASE;   % overwritten period-by-period inside the M5 loop
 % ======================================================================
 % M5 STEP B+C — THE MARKET DEMAND AGGREGATE, ON HISTORY.
 % DECISION_RULE_M5BC.md §3. Every history below is production's OWN EQUATION run on the
-% twin's observed forcing — the belief_core_dbase.m idiom — never a proxy for an unbuilt
+% auspac's observed forcing — the belief_core_dbase.m idiom — never a proxy for an unbuilt
 % series. They exist so the block can be estimated and seeded; the LAW is the .mod's.
 %
 % ⛔⛔ UNITS: FRACTION throughout (0.01 = 1pp), production's PERCENT class over 100. That
@@ -1004,7 +1004,7 @@ AU_G_IAD = g_iad_s * ones(numel(AU_YER), 1);
 % ---- S10 (Stage 2, PREREG_S10_ONE_RATE.md): the demand identity's ONE rate as a SERIES.
 % supply.mod's AU_Q_NM_DEM_L now reads the varexo AU_G_QNM in every de-drift AND the READD
 % (production's one-rate homogeneity restored; au_g_qnm retired — it was the READD's only
-% form), so the projection can carry g_y* (twin_baseline qnm_dedrift_mode) while history
+% form), so the projection can carry g_y* (auspac_baseline qnm_dedrift_mode) while history
 % keeps THIS constant. ⛔ THE PAIRED TREATMENT: the series is the SAME m5.g_qnm the QDEM
 % history recursion below uses (and production's g_j are ONE rate, so it equals every
 % m5.g_* the recursion's legs subtract — supply.m asserts that premise across all 8);
@@ -1165,7 +1165,7 @@ fprintf('  corr(AU_YHAT_NM, AU_Y_GAP) = %+.4f   AU_YHAT_DOM sd %.6f\n', ...
 fprintf('  inventory netting factors: ag %+.6f  mining %+.6f\n', nf_ag, nf_m);
 
 % ---- M5 STEP B+C, TIER B: the non-market supply chain on history (GATE 2, ruled).
-% Every one is a cumulator or an AR(1) in objects the twin already carries — no new data.
+% Every one is a cumulator or an AR(1) in objects the auspac already carries — no new data.
 f5 = struct();
 for f = {'rho_ig','b_ig','delta_k_g','rho_nt','kappa_qk_g','chi_gnmk','w_nm_g','n_gi'}
     f5.(f{1}) = pprod(f{1});
@@ -1218,7 +1218,7 @@ AU_YHAT_NM_DEM = YNMD;
 % Until this step both were CONSTRUCTED states in the belief core, and AU_YHAT_DW_GAP's
 % history was an explicit STAND-IN: production's yhat_dw_gap is a pure AR(1) whose only
 % forcing is eps_q_dw, so "its own law run on observed forcing" would have been identically
-% ZERO and a dead channel — so the core used the twin's dwelling-investment cyclical
+% ZERO and a dead channel — so the core used the auspac's dwelling-investment cyclical
 % deviation instead, disclosed as "a series with the right persistence class", used only as
 % the NLS auxiliary. ⭑ THAT STAND-IN IS NOW RETIRED: the LIVE laws (au_pac.mod:2285/:2288)
 % read yhat_nm_dem, which this step builds, so both histories are production's OWN
@@ -1244,7 +1244,7 @@ fprintf('  AU_YHAT_NMK_GAP  sd %.6f   AU_YHAT_DW_GAP sd %.6f\n', ...
 % 3.4x AU_Y_GAP and looked like a same-unit-class pass; the TREND said the object walks -10.85 pp
 % across the sample and is not a gap at all, while DETRENDED it is only 1.32x. Production makes
 % the same difference stationary BY CONSTRUCTION (dln_Q_nm_dem SS = w_qn_nm*g_qnm, au_pac.mod:3728,
-% cancels ln_QN_nm's g_qnm trend at :2486); the twin puts one side on a ported constant
+% cancels ln_QN_nm's g_qnm trend at :2486); the auspac puts one side on a ported constant
 % (au_w_qn_nm*AU_G_QNM/100 since S10 — history ≡ the same ported 0.75, so this HISTORY
 % measurement is unchanged by the exogenisation) and the other on its own data, so a wedge
 % accumulates.
@@ -1308,7 +1308,7 @@ function supply_construction_report(root, dts, U, UBAR, UGAP, K, KB, KH, KABS, I
 p = fullfile(root, 'supply_construction_report.txt');
 fid = fopen(p, 'w');
 f = @(varargin) fprintf(fid, varargin{:});
-f('dd-twin STRUCTURAL SUPPLY SIDE — construction record (register §1.-76)\n');
+f('dd-auspac STRUCTURAL SUPPLY SIDE — construction record (register §1.-76)\n');
 f('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 f('WHAT THIS REPLACES (§1.-75''s three trailing-mean filters):\n');
 f('  AU_UBAR     40q trailing mean of u        -> full-history two-sided HP(1e5)\n');
@@ -1347,7 +1347,7 @@ f('    size sitting under every block that loads slack. corr(HP, trailing) = %.3
    corr(UBARl(okl), UB40(okl)));
 f('  NAMED DEBT (open): a structural NAIRU. What it would take is a jointly estimated\n');
 f('  wage-price system with a labour-supply block, i.e. the object (a) failed to\n');
-f('  identify on 33 years of AU data with the twin''s reduced-form wage equation.\n');
+f('  identify on 33 years of AU data with the auspac''s reduced-form wage equation.\n');
 
 f('\n--- 2. CAPITAL ---------------------------------------------------------\n');
 ok = find(isfinite(K) & isfinite(KABS));
@@ -1369,12 +1369,12 @@ f('  business / dwelling split at the end: %.0f / %.0f $bn ; mean I/K %.5f/q\n',
    KB(ok(end)), KH(ok(end)), mean(INV(ok)./K(ok),'omitnan'));
 f('  WHICH ONE IS USED, AND WHY — the PIM. (i) the ABS series is ANNUAL and linearly\n');
 f('  interpolated, so it carries no genuine quarterly information; (ii) only a stock\n');
-f('  accumulated from the twin''s OWN investment can be an endogenous state with an\n');
+f('  accumulated from the auspac''s OWN investment can be an endogenous state with an\n');
 f('  exact accumulation identity to wall-test, which is the whole point of making\n');
 f('  potential output structural. A single-stock PIM at delta_k was also built: it\n');
 f('  undershoots the ABS growth by 23%% against the two-stock''s 10%%, which is what\n');
 f('  settled the two-rate split. The residual ~9%% level gap is PUBLIC INVESTMENT,\n');
-f('  which §1.-75 already disclosed the twin does not separately identify.\n');
+f('  which §1.-75 already disclosed the auspac does not separately identify.\n');
 
 f('\n--- 3. THE CES PRODUCTION FUNCTION -------------------------------------\n');
 f('  sigma_nm = %.4f, alpha_nm = %.2f — IMPOSED, both read off the compiled model.\n', sigma_nm, alpha_nm);
@@ -1476,7 +1476,7 @@ end
 function trend = hp_trend(y, lambda)
 % Two-sided HP. VERBATIM port of hp_trend_loc in data/build_u_meas_rep_observable.m
 % (itself a copy of the local hp_trend in data/compute_trend_objects.m:308), so the
-% twin's NAIRU proxy is the SAME OBJECT production's 11th observable is built from
+% auspac's NAIRU proxy is the SAME OBJECT production's 11th observable is built from
 % rather than a second construction that happens to look like it.
 y = y(:); n = numel(y); trend = nan(n,1);
 vi = find(~isnan(y));

@@ -39,7 +39,7 @@ line -- fid is opened well after C-E1 runs (STEP F precedes it in the file), so 
 E3 restates the [H13] header comment (a supersession note, not a deletion) directly under the
 existing "component (production's Ricardian netting). IDENTITY." line; it names no Check-T claim
 phrase (this script also scans every NEW string literal it writes for the CLASS_D-style absence/
-reader/exogeneity phrases dd_twin/aux/check_twin_claims.py polices, and refuses to write if one
+reader/exogeneity phrases auspac/aux/check_auspac_claims.py polices, and refuses to write if one
 appears -- belt-and-braces, since none of E1-E6's text is a structural claim of that kind).
 
 CHECK C-LIVE-SRC (post-edit, MATLAB-free): a static substitute for the spec's full C-LIVE (sec3
@@ -60,15 +60,15 @@ until this hand act runs, Amendment 1's third disclosure) are both battery-time 
 of this apply script, on the apply_NL5D1.py/apply_NL6C1b.py precedent (those scripts do not run
 evidence snapshots or coverage regeneration either).
 
-Usage: python3 apply_NL4E1.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E1.py [--root <auspac dir>]"""
 import pathlib, re, sys
 
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL4-E1'
 
-# ⚠ Check-T-style claim phrases (dd_twin/aux/check_twin_claims.py CLASS_D_PHRASES and neighbours):
+# ⚠ Check-T-style claim phrases (auspac/aux/check_auspac_claims.py CLASS_D_PHRASES and neighbours):
 # refuse to write any NEW text that contains one of these. Applied to every `new` string below.
 CLAIM_PHRASE_RE = re.compile(
     r'\bhas\s+no\b|\bhad\s+no\b|\bno\s+reader\b|\bnothing\s+(?:reads|drives|feeds)\b|'
@@ -99,7 +99,7 @@ def edit(rel, pairs):
 
 
 # ==================================================================================================
-# E1-E3: dd_twin/blocks/fiscal.mod -- AU_YH_INC_AGG's exact form (E1), AU_YH_DIS_REP's matching exact
+# E1-E3: auspac/blocks/fiscal.mod -- AU_YH_INC_AGG's exact form (E1), AU_YH_DIS_REP's matching exact
 # form (E2, D2 = yes), and the [H13] header supersession note (E3).
 # ==================================================================================================
 E1_OLD = (
@@ -135,7 +135,7 @@ edit('blocks/fiscal.mod', [
 ])
 
 # ==================================================================================================
-# E4-E6: dd_twin/blocks/fiscal.m -- yhi(t)'s exact law (E4, must equal E1's law -- CONTROL C-E1's
+# E4-E6: auspac/blocks/fiscal.m -- yhi(t)'s exact law (E4, must equal E1's law -- CONTROL C-E1's
 # "history" check), yhd(t)'s matching exact law (E5, must equal E2), and CONTROL C-E1 itself (E6),
 # inserted before the anchor that follows STEP F's household chain loop.
 # ==================================================================================================

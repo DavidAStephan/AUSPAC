@@ -6,7 +6,7 @@ Rule: `DECISION_RULE_P54.md` (pre-registered, **not edited after the run**). Pro
 `PROBE_P54A.md` (pre-registered, with a pre-run amendment recording that its first execution was
 void — see §3). Evidence: `p54_killed/` (the chain reports, both PF reports, the two run logs, the
 live parameter files) and `p54_code.patch` (the complete code diff; `git apply` re-creates it).
-**`dd_twin/` is RESTORED to HEAD `0f27270f`** — `git hash-object dd_twin/model/consumption_joint.mod`
+**`auspac/` is RESTORED to HEAD `0f27270f`** — `git hash-object auspac/model/consumption_joint.mod`
 = `fd1ba315…` = the twin object's stamp; Check W PASS; T/V/X/Y/U PASS; Check Z FAIL at its pinned 14.
 Production untouched and not re-run. **Nothing committed.**
 
@@ -88,8 +88,8 @@ moves nothing in the 4th significant figure has not arrived; it is not a finding
 parameter. It had not arrived:
 
 - `pf_phase0_probe:64` → `build_joint_pf`, which aggregates
-  `dd_twin/simulation/estimation/*/parameter-values.inc`. That build **did** take the probe value.
-- `pf_phase2_probe:87` → **`build_joint_mce()`, which TRANSFORMS `dd_twin/model/consumption_joint.mod`**
+  `auspac/simulation/estimation/*/parameter-values.inc`. That build **did** take the probe value.
+- `pf_phase2_probe:87` → **`build_joint_mce()`, which TRANSFORMS `auspac/model/consumption_joint.mod`**
   — the stochastic joint the CHAIN wrote — and never reads the estimation folder. So the MCE
   variant still carried the ported value and the terminal fixed point was re-measured on the thing
   the probe was trying to remove.
@@ -106,7 +106,7 @@ ported rule reaching the MCE model, not a build artefact.
 
 Found while deriving the object, before any edit; it is the reason this rule ported the speeds only.
 
-The ruled ledger (`dd_twin/aux/equivalence_ledger.txt`) says, twice:
+The ruled ledger (`auspac/aux/equivalence_ledger.txt`) says, twice:
 
 - `UP-policy … speeds; endogenous AU_PIBAR with indexation vs production's **exogenous** pibar_au (C-3)`
 - `UP-policy-pibar | PORT | 23 | * | eps_pibar_au | | policy | the instrument object itself differs on this shock (C-3): a residual impulse to an AR-with-indexation is not a clean target step`
@@ -153,7 +153,7 @@ compiled model. Rulings that embed a factual premise should carry the `file:line
 ## §5 THE SMALLER FINDINGS
 
 - ⚠⚠ **The P48 "ARCHIVED NATIVE" template self-erases, and it would have FAILED Check V here.**
-  It archives the superseded value by reading `dd_twin/aux/twin_model_object.json` — which the seal
+  It archives the superseded value by reading `auspac/aux/auspac_model_object.json` — which the seal
   cycle **re-exports at the end of every cycle**. By the next run the "archive" is the PORTED value.
   It is already visible: `blocks/consumption_block_report.txt`'s ARCHIVED NATIVE
   `au_ecm_pac_consumption` +0.2006000000 is byte-identical to its PORTED +0.2006000000. Consumption

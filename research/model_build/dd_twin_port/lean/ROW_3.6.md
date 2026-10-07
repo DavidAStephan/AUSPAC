@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: da0719e0 | written: 2026-09-08 -->
 # ROW 3.6 — THE DRIVER'S §3 RE-ORDERING GROUND, RE-CHECKED **ON EVIDENCE**: R22(β) IS **INERT** ON 3.6's WHOLE NAMED CHAIN
 Tag: L55R (battery of record; **documentary** — no MATLAB, no `.mod`, no coefficient, every number read from a committed artefact)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
 Files: research/model_build/dd_twin_port/lean/ROW_3.6.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_3.6/
 
@@ -16,7 +16,7 @@ BLOCKED behind 3.3 **on evidence**, not on the ledger's old note.*"
 ⭐ **Row 3.8C supplies exactly that evidence at ZERO further cost** — its `L55A` arm built R22(β) and its
 equivalence legs are committed at `L55A_evidence/equivalence_legs.csv`. ⚠ **PROVENANCE AND ITS LIMIT FIRST:**
 `L55A` **ABORTED at the PF leg**, and these legs are valid anyway for a **checkable** reason — `grep -c
-'pf_monetary_irf_report\|pf_e2_e3_report\|pf_phase2_report' dd_twin/parity/equivalence_battery.m` returns
+'pf_monetary_irf_report\|pf_e2_e3_report\|pf_phase2_report' auspac/parity/equivalence_battery.m` returns
 **0**, the battery re-simulates R0 itself and ran to completion after the abort; the comparator is the same
 file at `HEAD`. ⛔ **This row reads an existing artefact; it pre-registers nothing and claims no prediction**
 — the question pre-dates the reading, the numbers do not.

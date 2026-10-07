@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """apply_11_23.py -- ROW 11.23 (re-scoped by measurement, register §1.-435): the 100x UNIT SEAM on the transfers gap's slack leg.
-MEASURED (ROW_11_23/p1123_m3_report.txt): on eps_i the twin's AU_TR_H_REAL_GAP rises +8.77 % @Q10 against production's tr_H_real_gap +0.05 %.
+MEASURED (ROW_11_23/p1123_m3_report.txt): on eps_i the auspac's AU_TR_H_REAL_GAP rises +8.77 % @Q10 against production's tr_H_real_gap +0.05 %.
 Production (au_pac.mod:3380) writes alpha_tr_u * u_gap(-1) with u_gap FRACTION; fiscal.mod:785 writes au_alpha_tr_u*AU_U_GAP(-1) with AU_U_GAP PERCENT
 (= 100*(...)) and the coefficient ported 1:1 -- NO bridge. That transfers spike lifts AU_YH_INC_AGG, which makes every c_hat composition tilt
-(beta_cl/beta_cp/au_c_w x (component - YH_INC_AGG)) collapse, which is the twin's consumption target falling -1.17 % @Q10 vs production -0.17 %
+(beta_cl/beta_cp/au_c_w x (component - YH_INC_AGG)) collapse, which is the auspac's consumption target falling -1.17 % @Q10 vs production -0.17 %
 (p1123_prod/p1123_cons) -- the R58-implausible eps_i consumption response. The same raw form stands on AU_WT_H_REAL_GAP's slack leg, INERT today
 (alpha_wtH_u = 0 both sides), bridged too so the seam cannot arm the day production estimates it. fiscal.m's history recursion gets the same /100
 (Check H). Both coefficients enter Check BR's registry. Usage: python3 apply_11_23.py [--apply]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-J = lambda *p: os.path.join(REPO, 'dd_twin', *p)
+J = lambda *p: os.path.join(REPO, 'auspac', *p)
 EDITS = {
  J('blocks', 'fiscal.mod'): [
   ("                   + au_alpha_wth_u*AU_U_GAP(-1)\n",

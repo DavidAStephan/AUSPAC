@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (pre-build) | repo-head: d90b909d | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-11 -->
 # ROW 3.2b — ROW 3.2 RE-BUILT ON THE INSULATED BELIEF STATES (Phase 3's LAST revert)
 Tag: L68A (armed `DD_TWIN_REPIN_RULED="R25a:fx_q1_pos_pin.txt,R30:fx_q1_pos_pin.txt"`)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/blocks/financial.mod, dd_twin/blocks/financial.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_3_2b.py, dd_twin/probes/w32b_uip_probe.m, dd_twin/probes/run_w32b_uip_probe.m, dd_twin/model/consumption_joint.mod, dd_twin/model/consumption_joint_pf.mod, dd_twin/model/consumption_joint_mce.mod, dd_twin/simulation/estimation/financial/model.inc, dd_twin/simulation/estimation/financial/endogenous.inc, dd_twin/simulation/estimation/financial/exogenous.inc, dd_twin/simulation/estimation/financial/parameter-values.inc, dd_twin/aux/fx_q1_pos_pin.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/blocks/financial.mod, auspac/blocks/financial.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_3_2b.py, auspac/probes/w32b_uip_probe.m, auspac/probes/run_w32b_uip_probe.m, auspac/model/consumption_joint.mod, auspac/model/consumption_joint_pf.mod, auspac/model/consumption_joint_mce.mod, auspac/simulation/estimation/financial/model.inc, auspac/simulation/estimation/financial/endogenous.inc, auspac/simulation/estimation/financial/exogenous.inc, auspac/simulation/estimation/financial/parameter-values.inc, auspac/aux/fx_q1_pos_pin.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_3.2b/
 ## Object
 `apply_3_2b.py` = `apply_3_2.py` (§1.-386) with the literal's eleven BELIEF slots on `AU_BS_*` (B1/B1b/B2a), the realised

@@ -1,13 +1,13 @@
 % dh1b_hump -- DH1b: decompose the no-shock u-gap hump (R0, live rebase calibration) by identity.
 %   AU_U_GAP = 100(1-UBAR_EFF/100)(1-exp(AU_N_LEVEL - phi_lfp*AU_LFP_GAP)),  AU_N_LEVEL = log AU_N - AU_NSTAR_L,
 %   AU_N = N_MKT + N_M + N_NMK + N_AG.  Prints each leg and the market host's launch distance to its target.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh1', 'hump_decomp.txt');
 cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 dynare consumption_joint.mod nograph noclearall nopreprocessoroutput;
-H = 200; [init, innov0, ~, last, desc] = twin_baseline(H); s = simul_backward_model(init, H, innov0);
+H = 200; [init, innov0, ~, last, desc] = auspac_baseline(H); s = simul_backward_model(init, H, innov0);
 Q = [0 1 2 3 4 6 8 10 12 16 20 30 40]; rs = last + Q;           % Q0 = the launch quarter (history)
 g = @(n) s.(n)(rs).data; p = @(n) M_.params(strcmp(M_.param_names, n));
 phi = p('au_phi_lfp');

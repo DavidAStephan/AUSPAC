@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-111 → the live item of `research/sessions_archive/NEXT_SESSION_dd_twin_tolrel_repin.md` §2, step 2.
-Probe `dd_twin/probes/pf_tolbracket_probe.m`, a fifth successor. **Report-only; `TOL_REL` NOT
+Probe `auspac/probes/pf_tolbracket_probe.m`, a fifth successor. **Report-only; `TOL_REL` NOT
 changed in this pass; no battery re-run; the 1e-10 correctness wall untouched; nothing shipped.**
 
 ## Why a bracket, and why the selection rule must be written down first

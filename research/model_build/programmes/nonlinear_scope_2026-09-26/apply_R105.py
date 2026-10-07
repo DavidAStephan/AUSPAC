@@ -2,7 +2,7 @@
 """apply_R105.py -- RULING R105 (the principal, 2026-09-26): a sixth Check C relation, PORT-EXACT.
 
 PORT-EXACT = production's equation and production's coefficients, with ONE named first-order approximation replaced by its exact form (the
-linearisation programme, register 1.-620). It COUNTS in COVERAGE: the twin reproduces production's economic object more faithfully, not less.
+linearisation programme, register 1.-620). It COUNTS in COVERAGE: the auspac reproduces production's economic object more faithfully, not less.
 A row that also changes a coefficient or adds a term (e.g. fiscal rev_res_gap / tau_G_res / w_G_res under NL5-D1/D3: derived chi',
 interest on the resource stock) is PARTIAL instead, and the COVERAGE ratchet is re-pinned down by exactly those rows, reason recorded.
 
@@ -15,7 +15,7 @@ Edits (each anchor asserted exactly once; a sentinel refuses a second run):
 then regenerates coverage_inventory.csv and runs Check C.
 Run from the repo root:  python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_R105.py"""
 import pathlib, subprocess, sys
-ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'dd_twin' / 'aux'
+ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'auspac' / 'aux'
 SENT = 'R105 (register 1.-625)'
 def edit(p, pairs):
     t = p.read_text()
@@ -53,7 +53,7 @@ old = 'ln_K_dw | AU_KDW_L | PORT | '
 assert t.count(old) == 1, 'ln_K_dw row'
 t = t.replace(old, 'ln_K_dw | AU_KDW_L | PORT-EXACT | ' + SENT + ', ROW NL1-A1 (register 1.-621/-624): AU_KDW_L = log(AU_KH), the EXACT PIM of the '
               'same stock at the same delta_h, replaces the first-order accumulator below. [superseded text follows] ')
-b1 = 'ROW NL3-B1' in (ROOT / 'dd_twin' / 'blocks' / 'supply.mod').read_text()
+b1 = 'ROW NL3-B1' in (ROOT / 'auspac' / 'blocks' / 'supply.mod').read_text()
 if b1:
     old = 'u_gap | AU_U_GAP | PORT | '
     assert t.count(old) == 1, 'u_gap row'

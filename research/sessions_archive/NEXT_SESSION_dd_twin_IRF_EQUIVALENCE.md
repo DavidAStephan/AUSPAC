@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — THE EQUIVALENCE TEST: if the mapping is right, the IRFs must say so
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: post-P50 (read twin_model_object.json's stamp and VERIFY it matches dd_twin/model/consumption_joint.mod before anything) | repo-head: read `git log -1` at session start | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: post-P50 (read twin_model_object.json's stamp and VERIFY it matches auspac/model/consumption_joint.mod before anything) | repo-head: read `git log -1` at session start | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **How to invoke, every session, unchanged:**
 

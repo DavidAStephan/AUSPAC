@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 70cbc41a | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-26 | READ-ONLY stage: no MATLAB run, no file edited outside this one -->
 
-Block: `pQ_nm`. Twin PAC host `AU_PQ` (`dd_twin/blocks/prices.mod:424`). Production PAC block
+Block: `pQ_nm`. Twin PAC host `AU_PQ` (`auspac/blocks/prices.mod:424`). Production PAC block
 `pac_pQ_nm`, host `pQ_level_nm` (`dynare/au_pac.mod:2211`). Shared-core weight 66.2 %,
 block-specific 33.8 %.
 
@@ -63,7 +63,7 @@ positive).
 
 ### 0.2 CAUSE 2 — a MODEL defect: the twin's companion is BLOCK-DIAGONAL
 
-`dd_twin/model/consumption_joint.mod:970-986` `[stated]`: `pe_pq_component<j>` loads **only its
+`auspac/model/consumption_joint.mod:970-986` `[stated]`: `pe_pq_component<j>` loads **only its
 own state** — `component2` has `h_…_AU_PIW_GAP = 0.000814` and every other `h` exactly `0`;
 `component3` only `AU_I_GAP = 0.2427`; `component4` only `AU_Y_GAP = 0.1238`; `component5` only
 `AU_PI_GAP = 0.0180`; `component6` only `AU_U_GAP = 0.2080`. This is the §1.-97 / §1.-173(4)
@@ -160,7 +160,7 @@ blocker, and is named as one.
 
 | leg | object | status | milestone that owns it |
 |---|---|---|---|
-| `a_pQ_GST*tau_GST_gap(-1)` | GST tax gap | **BLOCKER** | **DATA** — no GST or tax-rate series exists in `data/manual_data_quarterly.csv` or `dd_twin/data/build_dbase.m` (`prices.mod:29-31`, standing disclosure). Worth **4.84 %** of `|h_pac_pQ_nm|`. |
+| `a_pQ_GST*tau_GST_gap(-1)` | GST tax gap | **BLOCKER** | **DATA** — no GST or tax-rate series exists in `data/manual_data_quarterly.csv` or `auspac/data/build_dbase.m` (`prices.mod:29-31`, standing disclosure). Worth **4.84 %** of `|h_pac_pQ_nm|`. |
 
 Every other leg's object exists: `AU_Y_GAP`, `AU_I_GAP`, `AU_PI_GAP`, `AU_U_GAP` come from the
 shared core; `AU_PIW_GAP` is already a twin state (`build_dbase.m:198`).
@@ -370,12 +370,12 @@ the live one, `consumption.mod:291-297`) is the cost of getting this backwards.
 ### 4.1 `AU_PQ_HAT` — **CHERRYPICK**
 
 Its companion law is its **only** law: the twin has no live `piQ_hat` anywhere
-(`grep -c "name='AU_PQ_HAT'" dd_twin/model/consumption_joint.mod` = 0 today, and nothing else
+(`grep -c "name='AU_PQ_HAT'" auspac/model/consumption_joint.mod` = 0 today, and nothing else
 defines it). This is the `AU_IH_HAT` / `AU_YH_RATIO` case exactly. Left out, `aggregate()`
 resolves it exogenous-from-dbase and the target — 11.11 % of production's weight plus the
 partial-adjustment structure that carries the *other* legs — is dead while every wall stays green.
 
-**Exact edit, `dd_twin/blocks/prices.m:399-400`:**
+**Exact edit, `auspac/blocks/prices.m:399-400`:**
 ```matlab
 cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
     {'AU_PRICE_PAC', 'AU_PRICE_TARGET', 'AU_PQ_TARGET', 'AU_PIW_LIVE', 'AU_PQ_HAT'}, false);
@@ -573,7 +573,7 @@ Current line 20 (`prices`' contribution) plus the stray `'pe_pq_ygap'` on line 2
 attempt died at `calibrateresiduals` because two hardcoded copies drifted; do not re-introduce a
 copy.
 
-**Companion edit to `dd_twin/gates/pilot_gate.m:291-295`** (WALL 6's hand-maintained table — the
+**Companion edit to `auspac/gates/pilot_gate.m:291-295`** (WALL 6's hand-maintained table — the
 dwelling diff carries the same warning: *"this table is hand-maintained and MUST follow a block's
 component set, or WALL 6 tests a component that no longer exists and the pilot dies in `pval()`"*):
 ```matlab
@@ -616,7 +616,7 @@ assume the map is extended; **P2b** states the number if it is not.
 `pe_pq_hat` will carry **at least six** non-zero cross-state `h` (`AU_Y_GAP`, `AU_I_GAP`,
 `AU_PI_GAP`, `AU_U_GAP`, `AU_G_GAP`, `AU_YHAT_US`) plus `AU_PIW_GAP` and `AU_PQ_HAT` itself —
 **eight** non-zero entries, against today's **one per component**.
-*Instrument:* `dd_twin/blocks/prices_block_report.txt`, the "minted PAC expectation parameters"
+*Instrument:* `auspac/blocks/prices_block_report.txt`, the "minted PAC expectation parameters"
 block. **KILL if fewer than four are non-zero** — that would mean the core did not wire in and
 the whole step is a no-op.
 
@@ -674,7 +674,7 @@ both **back-derived from the current report's own contribution numbers**, so the
 falsifiable rather than hand-waved).
 **KILL if the ratio falls below the 1e−3 wall** — that would mean the target-law component
 arrives weightless, i.e. the port bought a structure and lost the channel.
-*Instrument:* `dd_twin/gates/pilot_gate_report.txt`, WALL 6 `prices component2`.
+*Instrument:* `auspac/gates/pilot_gate_report.txt`, WALL 6 `prices component2`.
 
 ### P6 — the variant that would FAIL, pre-registered so it is not discovered as a surprise
 If the implementer keeps all twelve core states as members (the dwelling template, §4.3), then
@@ -731,7 +731,7 @@ consistency across the fan-out has value, and P6 quantifies what the template co
 fan-out-level decision and I am flagging it rather than taking it unilaterally.**
 
 **R5 — `AU_G_GAP` and `AU_S_GAP_LAG` have no equation in the joint model.**
-`grep -c "name='AU_G_GAP'" dd_twin/model/consumption_joint.mod` = 0, same for `AU_S_GAP_LAG`
+`grep -c "name='AU_G_GAP'" auspac/model/consumption_joint.mod` = 0, same for `AU_S_GAP_LAG`
 `[stated]`. Their companion law is their **only** law, so by the workflow's item-4 rule they
 *should* be cherrypicked — yet the dwelling proof cherrypicked neither, and `aggregate()` will
 resolve `AU_G_GAP` exogenous-from-dbase in the joint model, driving a live 0.64 %-weight channel

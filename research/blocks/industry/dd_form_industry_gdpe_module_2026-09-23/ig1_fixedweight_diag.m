@@ -3,14 +3,14 @@
 % (1) CONTROL: reproduce diff(AU_Q_NM_DEM_L) term by term from the path -- must match the model to ~1e-12, else the test is VOID.
 % (2) the same increment with every fixed share w_j replaced by the component's ACTUAL lagged share D_j(-1)/AU_YER(-1).
 % (3) cumulate (2)-(1), express as market VA % of GDP (AU_Q_NM = exp(... + AU_YHAT_NM_DEM/au_w_qn_nm ...)), compare with the SD drift.
-% Call by name with CWD = dd_twin/model.
+% Call by name with CWD = auspac/model.
 global M_ options_ %#ok<NUSED>
 T = 200;
 out = fullfile(fileparts(fileparts(pwd)), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig1_fixedweight_diag.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s = simul_backward_model(initB, T, innov0B);
 rs = lastB:(lastB+T);                                   % launch quarter + projection (index 1 = Q0)
 G = @(v) s{v}(rs).data; p = @(n) M_.params(strcmp(M_.param_names, n));

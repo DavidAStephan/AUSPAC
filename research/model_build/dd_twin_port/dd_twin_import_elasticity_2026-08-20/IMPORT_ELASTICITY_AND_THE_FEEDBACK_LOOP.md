@@ -7,7 +7,7 @@ ruling of 2026-08-20: **the twin's long-run import elasticity is 1.** Production
 `dynare/au_pac.mod`, the gates, `dynare/pins/CURRENT_IRF_PINS.txt` and
 `research/comparators/standard_shocks_2026-08-19/` were all READ, none regenerated. R6 holds.
 
-Reproduce: `matlab -batch "run('dd_twin/run_pilot.m')"`.
+Reproduce: `matlab -batch "run('auspac/run_pilot.m')"`.
 
 ---
 
@@ -28,7 +28,7 @@ loop through the demand identity — and the over-unit import elasticity had bee
 ### 1.1 The port, and it is exact
 
 `AU_IAD_L` is the twin's port of `ln_d_iad_ne` (`au_pac.mod:3003`). Production's construction,
-reproduced in `dd_twin/iad_weights.m` and again in `dd_twin/blocks/imports.mod`:
+reproduced in `auspac/iad_weights.m` and again in `auspac/blocks/imports.mod`:
 
 ```
 N        = Σ_i mu_i · w_i                          au_pac.mod:1713
@@ -181,7 +181,7 @@ variable with no unary operator anywhere in the term. The mathematically identic
 `diff(AU_Y_GAP(-1))` compiles.
 
 I wrote the prediction "AU_Y_GAP is not a log, so this cannot trip the abort" into a `.mod`
-comment before compiling. It was wrong, and it cost a run. Recorded in `dd_twin/README.md` rather
+comment before compiling. It was wrong, and it cost a run. Recorded in `auspac/README.md` rather
 than quietly deleted. **RULE: write a difference with `diff()`, never as an explicit two-lag
 subtraction, anywhere in a PAC host.**
 

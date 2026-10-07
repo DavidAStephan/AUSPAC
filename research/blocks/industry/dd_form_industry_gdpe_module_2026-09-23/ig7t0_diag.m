@@ -1,16 +1,16 @@
-% ig7t0_diag -- ROW IG7-T0, DIAGNOSIS ONLY, never scoreable. R0, T = 200. CWD = dd_twin/model; scratch ig7a.mod from make_ig7t0_scratch.py.
+% ig7t0_diag -- ROW IG7-T0, DIAGNOSIS ONLY, never scoreable. R0, T = 200. CWD = auspac/model; scratch ig7a.mod from make_ig7t0_scratch.py.
 % Two variants on ONE compiled scratch: au_ig7_on = 0 (the ported labour-income PROXY = the model of record, the CONTROL) and = 1 (the FLOW:
 % the real wage bill against its trend). The flow variant's launch constant makes its launch-window mean equal the proxy's, and the three
 % steady-state scalars are re-calibrated for it (ig3t0_diag.m's loop). Measured: no-shock path; monetary 100 bp; LR1 population, LR2
 % efficiency, LR4 inflation target (the flow must be neutral: a price-level shift moves COE and P together).
-assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7t0_diag: CWD must be dd_twin/model with ig7a.mod');
+assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7t0_diag: CWD must be auspac/model with ig7a.mod');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7t0_ig7a.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('ig7a', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
@@ -20,8 +20,8 @@ for v = [0 1]
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     Pv = P0; Pv(ip('au_ig7_on')) = v;
     if v == 1   % the launch constant: the flow's launch-window mean = the proxy's
-        M_.params = Pv; setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [iB, ~, ~, lB] = twin_baseline(T); nB = lB - iB.dates(1) + 1; h = @(x) iB{x}.data(1:nB);
+        M_.params = Pv; setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [iB, ~, ~, lB] = auspac_baseline(T); nB = lB - iB.dates(1) + 1; h = @(x) iB{x}.data(1:nB);
         payg = [NaN; h('AU_TAU_PAYG_GAP')]; payg = payg(1:end-1);
         fl = h('AU_RW_L') + h('AU_N_LEVEL') + Pv(ip('au_alpha_wth_payg'))*payg;   % IG7a-p: the PRODUCT-wage bill gap
         px = h('AU_WT_H_REAL_GAP'); d = fl - px; k = find(isfinite(d), 12, 'last');
@@ -31,8 +31,8 @@ for v = [0 1]
     end
     for it = 0:14
         M_.params = Pv;
-        setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+        setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
         g = @(x) s0{x}(rs).data; yg = g('AU_Y_GAP'); ug = g('AU_U_GAP'); mg = g('AU_YHAT_NM_DEM');
         if v == 0 || (abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005 && abs(100*mg(end)) < 0.005), break, end
         yup = yup - yg(end); nadd = nadd + 1.5*ug(end)/100; mup = mup + mg(end)/Pv(ip('au_w_qn_nm'));

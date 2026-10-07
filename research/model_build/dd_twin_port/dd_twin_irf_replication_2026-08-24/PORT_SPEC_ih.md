@@ -6,8 +6,8 @@ Executes STAGE 1 of `research/model_build/dd_twin_port/WORKFLOW_dd_twin_BELIEF_C
 Read-only: no MATLAB was run, `dynare/` was not touched, and no twin source was edited.
 
 **This block is not like the other four.** The port was already executed by hand, measured, and
-**reverted by its own acceptance test**; the working sources are `dd_twin/CORE_proof/*.ported`
-and the measurement is `dd_twin/CORE_proof/README.txt`. So §§1–7 below mostly **point at those
+**reverted by its own acceptance test**; the working sources are `auspac/CORE_proof/*.ported`
+and the measurement is `auspac/CORE_proof/README.txt`. So §§1–7 below mostly **point at those
 files as the answer**, and the work of this spec is §A (why the overshoot happened), §B (is
 there a port-faithful fix), §C (why `AU_U_GAP` flipped) and §8 (what an implementer changes).
 
@@ -24,7 +24,7 @@ h-vector formula**, `hVectors.m` / `buildGmatrixWithAlphaAndBeta.m` / `a2alpha.m
 | test | result |
 |---|---|
 | reproduce production's 20 frozen `h_pac_ih_var_*` literals (`dynare/au_pac.mod:1010-1027,1136,1142,1148`) from `dynare/aux/aux_housing_inv.mod`'s companion + parameters | **max abs err 4.66e-17** `[stated]` |
-| reproduce the twin's three minted `h_pac_ih_component*` values (`dd_twin/blocks/dwelling_block_report.txt`) from `dd_twin/model/consumption_joint.mod`'s companion | **max abs err 1.6e-11** (= the printed precision of the SUR-estimated ARs) `[stated]` |
+| reproduce the twin's three minted `h_pac_ih_component*` values (`auspac/blocks/dwelling_block_report.txt`) from `auspac/model/consumption_joint.mod`'s companion | **max abs err 1.6e-11** (= the printed precision of the SUR-estimated ARs) `[stated]` |
 | reproduce the **reverted run's** measured effective loadings | `AU_IH_HAT` **0.329513** (README: 2.58×), `AU_Y_GAP` **0.195159** (README quotes `+0.195159` to six dp), `AU_U_GAP` **negative** (README: "flipped") — **all three exact** `[stated]` |
 
 `kind` was not assumed: `ll` matches, `dl` and `dd` are off by 2.7e-01. `[stated]`
@@ -38,7 +38,7 @@ re-estimates them in a two-equation SUR and they will differ in the last digits.
 
 ## §A — IS THE 2.58× / 3.02× OVERSHOOT THE `w_qn_*` WEIGHT SPLIT? **NO. THE RECORDED HYPOTHESIS IS WRONG.**
 
-`dd_twin/CORE_proof/README.txt` records: *"The overshoot is consistent with AU_Y_GAP standing in
+`auspac/CORE_proof/README.txt` records: *"The overshoot is consistent with AU_Y_GAP standing in
 for yhat_nm while yhat_nmk_gap and yhat_dw_gap are unbuilt, so the aggregate carries weight
 production splits four ways — M3 content."*
 
@@ -62,7 +62,7 @@ block, is refuted.** `[stated]`
 | `b0_ih` in the compiled **live** model | **0.5397** | `dynare/au_pac.mod:3937` (via `model_facts.py`) `[stated]` |
 | `b0_ih` in the **satellite that generated `h_pac_ih_*`** | **0.2974** | `dynare/aux/aux_housing_inv.mod:117` `[stated]` |
 | `b1_ih` live / satellite | 0.2910 / **0.0609** | `au_pac.mod:3938` / `aux_housing_inv.mod:118` `[stated]` |
-| twin `au_ecm_pac_ih` / `au_ih_pac_L1` | **0.5397 / 0.2910** — the LIVE values, ported under rule P61 | `dd_twin/blocks/dwelling_block_report.txt` `[stated]` |
+| twin `au_ecm_pac_ih` / `au_ih_pac_L1` | **0.5397 / 0.2910** — the LIVE values, ported under rule P61 | `auspac/blocks/dwelling_block_report.txt` `[stated]` |
 
 Recompute production's own h vector at production's own **live** `b0_ih`/`b1_ih`, changing
 nothing else:
@@ -409,7 +409,7 @@ Recommended build = **V2** (§B.3). Scored exactly as `check_belief_fidelity.py`
 | **P9** | ⚠ **TOTALGAP GETS WORSE.** Predicted here so it cannot be spun later (workflow §5): the twin's live speeds were estimated against a weightless companion | *not* a kill — R2: TOTALGAP is recorded, not gating |
 
 **⛔ THE KILL CLAUSE.** If **P2, P3, P4, P6 or P8** fails, **revert the block** exactly as
-2026-08-26 did, restore `dd_twin/CORE_proof/` as the record, and report. `ih` is **not** a block
+2026-08-26 did, restore `auspac/CORE_proof/` as the record, and report. `ih` is **not** a block
 to land red: R3's whole purpose is that only a *new* defect turns a guard red, and — see §8.3 —
 `belief_fidelity_verdicts.txt` **cannot** adjudicate a `scale`, `SIGN` or REPRODUCED-fall row.
 
@@ -421,7 +421,7 @@ to land red: R3's whole purpose is that only a *new* defect turns a guard red, a
 `dwelling.m.ported`. `pe_eval_names.m.ported` and `pilot_gate.m.ported` are correct as they
 stand.** `[stated]`
 
-### 8.1 `dd_twin/CORE_proof/dwelling.mod.ported` → `dd_twin/blocks/dwelling.mod`
+### 8.1 `auspac/CORE_proof/dwelling.mod.ported` → `auspac/blocks/dwelling.mod`
 
 **(a) parameter block** — add two, beside `au_ih_hat_rho` / `au_ih_hat_y` / `au_ih_hat_w`:
 ```
@@ -452,7 +452,7 @@ both** and is therefore not written.
 `AU_IH_TARGET` / `AU_IH_TARGET_LIVE` Zimic pair; the removal of the bare `AU_I_GAP` AR(1);
 `au_ih_hat_w = 1.0` as a **named** parameter so WALL 6 can read it. `[stated]`
 
-### 8.2 `dd_twin/CORE_proof/dwelling.m.ported` → `dd_twin/blocks/dwelling.m`
+### 8.2 `auspac/CORE_proof/dwelling.m.ported` → `auspac/blocks/dwelling.m`
 
 **(a)** after the two existing `set_param_value` calls, add
 ```matlab

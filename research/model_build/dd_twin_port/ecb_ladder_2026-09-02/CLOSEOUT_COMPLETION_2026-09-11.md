@@ -79,6 +79,6 @@ equations in production:** the five VA shares `share_Q{ag,dw,m,nm,nmk}_nom` by `
 Standing, unchanged: Check W's re-freeze (needs new authorisation); `equivalence_pin.txt` has no writer; retire S4 for PP?
 
 ## 6. What the next session should do
-If ruling 1 is granted: `zsh dd_twin/probes/clause3_dryrun.sh` with `apply_3_2.py` applied, **then** a battery only on a
+If ruling 1 is granted: `zsh auspac/probes/clause3_dryrun.sh` with `apply_3_2.py` applied, **then** a battery only on a
 dry-run PASS. If not, the port's live remainder is Tier 5 on blocks the FX/employment chain does not feed — read the
-order off `dd_twin/aux/port_order_map_report.txt`, and run every candidate through the dry run first.
+order off `auspac/aux/port_order_map_report.txt`, and run every candidate through the dry run first.

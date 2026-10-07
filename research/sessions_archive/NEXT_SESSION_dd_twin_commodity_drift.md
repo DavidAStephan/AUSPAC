@@ -7,7 +7,7 @@ session and ended by finding, in answer to a principal question about sectoral p
 object that has been driving the twin's long-run instability all along.
 
 **Read first, in order:** register §1.-77 → §1.-81 (§1.-81 is long and has three marked
-continuations: the PF horizon, "ITEM 3", and "ITEM 3 STEP (i)"); `dd_twin/README.md` — every
+continuations: the PF horizon, "ITEM 3", and "ITEM 3 STEP (i)"); `auspac/README.md` — every
 measured trap, read it *before* writing anything; then the four memos under
 `research/model_build/dd_twin_port/dd_twin_pf_terminal_2026-08-21/` and `research/model_build/dd_twin_port/dd_twin_bgp_2026-08-21/`, of which
 **`FINDINGS_step_i.md` is the one this prompt continues**. Memory:
@@ -76,7 +76,7 @@ across sectors. It is — and checking it found the actual culprit.**
 ### The finding, and the arithmetic is exact
 
 The twin's real commodity price is a random walk **with drift**
-(`dd_twin/simulation/estimation/mining/model.inc:11`):
+(`auspac/simulation/estimation/mining/model.inc:11`):
 
 ```
 AU_PCOM_L = au_pcom_drift + AU_PCOM_L(-1) + res_AU_PCOM;     au_pcom_drift = 0.010012
@@ -115,7 +115,7 @@ exactly what the twin's inversion machinery already recovers into `res_AU_PCOM`.
 
 ### ⚠⚠⚠ THE HARD PART, AND DO NOT SKIP IT: `au_pcom_drift` IS A SIGNIFICANT ESTIMATE
 
-It is **estimated by `dyn_ols`** (`dd_twin/blocks/mining.m:36`), not calibrated. The standing rule
+It is **estimated by `dyn_ols`** (`auspac/blocks/mining.m:36`), not calibrated. The standing rule
 is **never impose a stylised fact against a significant estimate** (CLAUDE.md, lesson of 2026-06-14), and
 setting it to zero looks exactly like that. **The justification has to be made properly or not at
 all:**
@@ -215,7 +215,7 @@ In the order the dependencies allow, from §1.-81 (18):
 
 ## Everything already measured — do not rediscover it
 
-Beyond `dd_twin/README.md`, which carries the full list:
+Beyond `auspac/README.md`, which carries the full list:
 
 - **The convergence wall is DERIVED now, and the assertion is the RELATIVE residual.** `dynatol.f`
   is absolute; on this model 1e-9 is 0.54 ULP of `AU_COE`'s scale. Use `pf_solve_twin` /
@@ -251,7 +251,7 @@ Beyond `dd_twin/README.md`, which carries the full list:
 - **Judge by the report FILE's final token**, never the exit code. MATLAB segfaults at teardown
   after a PF run.
 - ⚠ **Call twin scripts BY NAME with the right folders on the path, never via `run()`.**
-  `run_gate_only.m` does not add `dd_twin/` itself, so `pval` is undefined under it — met and
+  `run_gate_only.m` does not add `auspac/` itself, so `pval` is undefined under it — met and
   recorded at §1.-81.
 
 ## Named, unresolved — carried forward
@@ -294,15 +294,15 @@ Beyond `dd_twin/README.md`, which carries the full list:
 ## Reproduce the current state
 
 ```
-matlab -batch "run('dd_twin/run_pilot.m')"                        # everything (13 blocks, gate, 4 parity)
-# probes — CWD = dd_twin/model, called BY NAME:
+matlab -batch "run('auspac/run_pilot.m')"                        # everything (13 blocks, gate, 4 parity)
+# probes — CWD = auspac/model, called BY NAME:
 P="addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; \
    r=fileparts(pwd); addpath(r,fullfile(r,'parity'),fullfile(r,'probes'),fullfile(r,'model'),fullfile(r,'gates'));"
-matlab -sd dd_twin/model -batch "$P pf_phase3_probe"    # the ULP ladder      -> MEASURED
-matlab -sd dd_twin/model -batch "$P pf_phase2_probe"    # the forward twin    -> FAIL (LEG C)
-matlab -sd dd_twin/model -batch "$P bgp_probe"          # the BGP decomposition -> MEASURED
-matlab -sd dd_twin/model -batch "$P trend_probe"        # step (i)            -> MEASURED
-matlab -sd dd_twin/model -batch "$P dynare('consumption_joint','stochastic','nopreprocessoroutput','notime'); pilot_gate"
+matlab -sd auspac/model -batch "$P pf_phase3_probe"    # the ULP ladder      -> MEASURED
+matlab -sd auspac/model -batch "$P pf_phase2_probe"    # the forward twin    -> FAIL (LEG C)
+matlab -sd auspac/model -batch "$P bgp_probe"          # the BGP decomposition -> MEASURED
+matlab -sd auspac/model -batch "$P trend_probe"        # step (i)            -> MEASURED
+matlab -sd auspac/model -batch "$P dynare('consumption_joint','stochastic','nopreprocessoroutput','notime'); pilot_gate"
 ```
 
 Current tokens: `PILOT GATE: ALL PASS` (eleven walls, re-run 2026-08-21 after the `twin_baseline`

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """apply_E1ibm.py -- ROW E1-ibm (register 1.-602): R89 on the mining-investment host. The commodity-price leg (native t 0.33) is unidentified
 and keeps production's b3_ibm; the EC speed and the lag are RE-ESTIMATED by pac.estimate.nls CONDITIONAL on it, each adopted iff |t| >= 1.96.
-Usage: python3 apply_E1ibm.py --root <dd_twin dir>"""
+Usage: python3 apply_E1ibm.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-ibm (register 1.-602)'
 def edit(rel, pairs):

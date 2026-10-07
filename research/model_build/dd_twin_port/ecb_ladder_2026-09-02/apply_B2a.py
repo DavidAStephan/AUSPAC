@@ -14,9 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
 spec = importlib.util.spec_from_file_location('apply_B2', os.path.join(HERE, 'apply_B2.py'))
 B2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(B2)
-KEEP = ('dd_twin/blocks/consumption.mod', 'dd_twin/blocks/consumption.m', 'dd_twin/blocks/belief_state_arrival.m')
+KEEP = ('auspac/blocks/consumption.mod', 'auspac/blocks/consumption.m', 'auspac/blocks/belief_state_arrival.m')
 EDITS = [e for e in B2.EDITS if e[0] in KEEP]
-assert len(EDITS) == 6 and not any(e[0].startswith('dd_twin/blocks/wages') for e in EDITS), 'apply_B2a: unexpected edit set'
+assert len(EDITS) == 6 and not any(e[0].startswith('auspac/blocks/wages') for e in EDITS), 'apply_B2a: unexpected edit set'
 
 
 def main():

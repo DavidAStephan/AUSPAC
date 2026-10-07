@@ -1,7 +1,7 @@
 % nl3_b1_controls -- ROW NL3-B1 controls C-LIVE (eps_g R0 u-gap at Q1 against the NL0 exact ex-post -0.5495 +- 0.005) and the eps_g policy-rate
-% and u-gap paths for the record (C-TAYLOR is scored at the phase battery by the class-table diff). R0, T = 200, CWD dd_twin/model. Same
+% and u-gap paths for the record (C-TAYLOR is scored at the phase battery by the class-table diff). R0, T = 200, CWD auspac/model. Same
 % shock mechanics as nl0_wedge_probe.m (class normalisation, shock_base_of = 1).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl3_b1_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl3_b1_controls: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'nl3_b1_controls.txt');
@@ -9,7 +9,7 @@ fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 fprintf(fid, 'nl3_b1_controls | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class'); sh = ARMS(strcmp({ARMS.cert}, 'eps_g') & strcmp({ARMS.arm}, ''));
 p1 = 1.0;
 while true

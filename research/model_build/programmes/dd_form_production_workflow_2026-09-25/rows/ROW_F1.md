@@ -15,7 +15,7 @@ table's argmax lands on the late lobe for business investment, imports and CPI.
 
 **Provenance of the two speeds** `[stated]`: production's `rho_g = 0.85` and `b0_g = 0.05` (`au_pac.mod:1474, 1483`), which
 production itself calls "calibrated structural devices: a behavioural level-EC is data-rejected" (`au_pac.mod:3090`). Ported 1:1 at
-P66 (`fiscal.m:744`). **Estimated today on the twin's own history** (`dd_twin/data/dbase_updated.mat`, 1995Q3–2026Q1, T = 123,
+P66 (`fiscal.m:744`). **Estimated today on the twin's own history** (`auspac/data/dbase_updated.mat`, 1995Q3–2026Q1, T = 123,
 OLS + Newey-West(4), with a constant): momentum −0.154 (t −1.44), ECM −0.0054 (t −0.44), R² 0.02. Pre-2020 (T = 97): momentum −0.210
 (t −1.95), ECM +0.025 (t 0.53). **Neither is significant.** The momentum's point estimate has the opposite sign to the ported 0.85.
 

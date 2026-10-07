@@ -3,7 +3,7 @@
 This script applied row 12.7's FIRST landed form, with the joint-model rewrite written INLINE in
 build_joint.m. Battery L97A then died at `pf_phase0_probe: endogenous sets differ`, because
 build_joint_pf.m calls aggregate() INDEPENDENTLY and so never saw that rewrite. The rewrite now lives
-in dd_twin/model/apply_live_n_target.m and BOTH build_joint.m and build_joint_pf.m call it. The edits
+in auspac/model/apply_live_n_target.m and BOTH build_joint.m and build_joint_pf.m call it. The edits
 below to blocks/employment.mod and model/build_joint_mce.m still stand exactly as written; the
 build_joint.m edit was replaced by a one-line call. See research/model_build/dd_twin_port/lean/ROW_12.7.md.
 
@@ -12,7 +12,7 @@ from the MCE-only generator into the JOINT model, so R0 and HY read it too.
 
 THE OBJECT. Production's employment target (au_pac.mod:2199) is
     n_hat = rho_n_aux*n_hat(-1) + (yhat_nm_dem/w_qn_nm)*a_n_y + (ln_rw_level/100)*a_n_rw + a_n_pop*dln_pop_bar(-1)
-The twin carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the raw
+The auspac carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the raw
 non-mining gap rather than production's demand-determined one over the market share -- and NO real-wage
 leg at all. Row 10.2m put production's form into build_joint_mce.m, the MCE-ONLY generator, so as of
 L96B the MCE column reads the live target and R0 and HY read the proxy.
@@ -35,7 +35,7 @@ refuses the block.
 ⭐ THAT IS A FINDING, NOT AN OBSTACLE, and it is why row 10.2m worked at the joint level:
   - the belief VAR is the EXPECTATION COMPANION -- minted, frozen (h_pac_* literals, Check F, Tier-3
     Leg A), deliberately simplified. Its job is to FORECAST this target, not to be it. Changing its
-    variable set would change what the twin's expectations ARE, which this row does not propose.
+    variable set would change what the auspac's expectations ARE, which this row does not propose.
   - aggregate() STRIPS every var_model when it builds consumption_joint.mod. Verified: zero var_model
     lines there, and AU_RW_L is a proper endogenous with its own equation at :2500.
   => So the live target goes in build_joint.m, right after aggregate(). R0 compiles that file directly;
@@ -60,7 +60,7 @@ there" -- the same ALGEBRA, reached by a different route.
   ⛔ If (i) fails, the row STOPS.
 
 WHY THE JOINT FORM CARRIES NO REFERENCE. X_AU_DEMREF / X_AU_RWREF are drive-OFF no-shock paths from
-pf_uref_twin.m, which exist to stop a FORWARD present value pricing a parked baseline into levels
+pf_uref_auspac.m, which exist to stop a FORWARD present value pricing a parked baseline into levels
 forever (R62). The employment target is a BACKWARD AR recursion and has no such sum. R0 solves as
 deviations from baseline, where a constant exogenous cancels identically. ⚠ HY is PF-solved and its
 level baseline DOES matter, so whether HY needs the reference is an OPEN QUESTION this row MEASURES
@@ -92,7 +92,7 @@ ap.add_argument('--root', required=True)
 ap.add_argument('--apply', action='store_true')
 A = ap.parse_args()
 R = os.path.abspath(A.root)
-J = lambda *p: os.path.join(R, 'dd_twin', *p)
+J = lambda *p: os.path.join(R, 'auspac', *p)
 
 # The live target, written once here so the joint-model edit and the generator's asserts agree.
 LIVE = ("au_nlive*au_n_mkt_w*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y"
@@ -104,7 +104,7 @@ BJ = [
     "% HERE so all three expectation regimes carry it -- R0 compiles this file directly, and",
     "% build_joint_mce.m generates BOTH the hybrid and the mce models from it.",
     "%   production   n_hat = rho*n_hat(-1) + (yhat_nm_dem/w_qn_nm)*a_n_y + (ln_rw_level/100)*a_n_rw + ...",
-    "%   twin before  au_n_hat_y*AU_YHAT_NM(-1)        <- the RAW gap, and NO real-wage leg at all",
+    "%   auspac before  au_n_hat_y*AU_YHAT_NM(-1)        <- the RAW gap, and NO real-wage leg at all",
     "% MEASURED need (§1.-448): under the proxy a government spending increase RAISES unemployment",
     "% (+0.158 against a class band of -0.44..-0.19) and CUTS the policy rate, in R0 and HY. MCE already",
     "% reads the live form (row 10.2m) and is right-signed on both.",
@@ -112,7 +112,7 @@ BJ = [
     "% equation may not read non-member variables -- the preprocessor refuses the block. aggregate()",
     "% strips the var_model, so the joint model is the first place the live form is legal.",
     "% ⚠ UNITS: AU_YHAT_NM_DEM and AU_RW_L are both LOG levels (fraction class), as is the target.",
-    "% production's /100 bridges its PERCENT ln_rw_level, which the twin does not carry -- so NO bridge",
+    "% production's /100 bridges its PERCENT ln_rw_level, which the auspac does not carry -- so NO bridge",
     "% belongs here, and adding one would be a 100x error (CLAUDE.md's two unit classes).",
     "jp  = fullfile(root, 'model', 'consumption_joint.mod');",
     "txt = fileread(jp);",
@@ -143,7 +143,7 @@ BJ = [
 MCE = [
     "    % ⭐⭐ ROW 12.7 (2026-09-16, §1.-448): THE TARGET ITSELF IS NOW APPLIED IN build_joint.m, so every",
     "    % regime reads it. What is MCE-specific is ONLY the drive-OFF REFERENCE subtraction (R62): a",
-    "    % forward-solved LEVEL path must not price the twin's parked baseline into the target forever.",
+    "    % forward-solved LEVEL path must not price the auspac's parked baseline into the target forever.",
     "    % So this rewrite narrows to 'subtract the reference paths from the terms already there'. The",
     "    % ALGEBRA this file emits is unchanged by row 12.7 -- that is the row's acceptance test.",
     "    % ⚠ ORDER-AGNOSTIC BY CONSTRUCTION: aggregate() re-prints expressions (the block's",
@@ -170,7 +170,7 @@ MCE_PARAMS = [
 BLOCK_NOTE = [
     "  // ⭐⭐ ROW 12.7 (2026-09-16, §1.-448) -- READ THIS BEFORE 'FIXING' THE PROXY BELOW.",
     "  // production's n_hat (au_pac.mod:2199) reads (yhat_nm_dem/w_qn_nm)*a_n_y PLUS a real-wage leg",
-    "  // (ln_rw_level/100)*a_n_rw. The twin's LIVE model now carries exactly that -- but it is applied",
+    "  // (ln_rw_level/100)*a_n_rw. The auspac's LIVE model now carries exactly that -- but it is applied",
     "  // in build_joint.m, AFTER aggregate(), and deliberately NOT here.",
     "  // ⛔ WHY NOT HERE, MEASURED (run_pilot on a scratch clone, 2026-09-16): this equation is a member",
     "  // of the belief VAR esat_n (the var_model above). A VAR equation's RHS may read only that VAR's",
@@ -178,7 +178,7 @@ BLOCK_NOTE = [
     "  //   'in Equation AU_N_HAT. A VAR model may not have lagged or leaded exogenous variables'",
     "  // That is correct behaviour, not an obstacle. The belief VAR is the EXPECTATION COMPANION --",
     "  // minted, frozen (h_pac_* literals, Check F, Tier-3 Leg A), deliberately simplified. Its job is",
-    "  // to FORECAST this target, not to be it; changing its variable set would change what the twin's",
+    "  // to FORECAST this target, not to be it; changing its variable set would change what the auspac's",
     "  // expectations ARE. aggregate() strips every var_model, which is why the live form is legal in",
     "  // the joint model and not here.",
 ]

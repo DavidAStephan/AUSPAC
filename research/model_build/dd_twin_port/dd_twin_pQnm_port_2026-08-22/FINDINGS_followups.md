@@ -10,7 +10,7 @@ untouched; R6 holds; nothing committed by the delegate.
 
 ## §1 — CHECK T: the twin's Check E analogue, and it found four more live stale claims
 
-`dd_twin/aux/check_twin_claims.py` + `dd_twin/aux/twin_claims_pin.txt`. §1.-97 recorded that
+`auspac/aux/check_auspac_claims.py` + `auspac/aux/auspac_claims_pin.txt`. §1.-97 recorded that
 **three guards read the parity reports' NUMBERS every run and not one reads their PROSE**, and
 named the guard as a session of its own. This is it.
 

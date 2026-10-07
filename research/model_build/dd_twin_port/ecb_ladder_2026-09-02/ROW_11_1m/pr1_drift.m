@@ -7,7 +7,7 @@ dr = oo_.dr; iv = dr.order_var; ns = M_.nstatic; np = M_.npred; nb = M_.nboth; s
 endo = cellstr(M_.endo_names); gi = @(n) find(strcmp(endo,n),1); pn = cellstr(M_.param_names); pp = @(n) M_.params(strcmp(pn,n));
 j = find(strcmp(cellstr(M_.exo_names),'eps_tot_perm')); T = 400; Y = zeros(M_.endo_nbr,T); u = zeros(M_.exo_nbr,1); u(j) = 1;
 Y(iv,1) = dr.ghu*u; for t = 2:T, Y(iv,t) = dr.ghx*Y(sidx,t-1); end
-Y = Y * (log(1.10)/Y(gi('pcom_bar'),399)) ;   % the twin's W3 size: log(1.10) on the log level
+Y = Y * (log(1.10)/Y(gi('pcom_bar'),399)) ;   % the auspac's W3 size: log(1.10) on the log level
 g = @(n) Y(gi(n),:); lag = @(x) [0 x(1:end-1)];
 nh = g('n_hat'); demleg = pp('a_n_y')*lag(g('yhat_nm_dem'))/pp('w_qn_nm'); rwleg = pp('a_n_rw')*lag(g('ln_rw_level'))/100;
 q = [20 40 80 120 160 186 190 200];

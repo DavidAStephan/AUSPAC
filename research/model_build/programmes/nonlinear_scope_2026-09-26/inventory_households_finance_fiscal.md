@@ -1,10 +1,10 @@
 <!-- model-sha1: bd5a45a58922e39dd28790bd326d0ace029b7ff7 | repo-head: 9f48b6a | flags:  | written: 2026-09-26 -->
-<!-- dd-form joint file: dd_twin/model/consumption_joint.mod  sha1 c812dfc9fffbfde437f74cba8cae911267c70c34 -->
+<!-- dd-form joint file: auspac/model/consumption_joint.mod  sha1 c812dfc9fffbfde437f74cba8cae911267c70c34 -->
 
 # Remaining linearisations in the dd-form model: consumption, financial, fiscal and policy blocks
 
-**Scope.** These are the equations that `dd_twin/blocks/{consumption,financial,fiscal,policy}.mod` contribute to
-`dd_twin/model/consumption_joint.mod`. The joint model's line numbers are the equation-body lines, which sit one below the tag.
+**Scope.** These are the equations that `auspac/blocks/{consumption,financial,fiscal,policy}.mod` contribute to
+`auspac/model/consumption_joint.mod`. The joint model's line numbers are the equation-body lines, which sit one below the tag.
 The block `file:line` is the `[name=...]` tag. The production lines refer to `dynare/au_pac.mod`.
 Readers were computed by parsing every equation of the joint model for the token (script in the session scratchpad,
 not committed). **READ-ONLY scoping: no model edit, no MATLAB run.**

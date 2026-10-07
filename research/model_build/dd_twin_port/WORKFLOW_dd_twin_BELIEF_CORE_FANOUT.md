@@ -75,17 +75,17 @@ controls demonstrated firing.
 ⭑ **A parallel fan-out over an UNPROVEN artefact is reckless**, so the shared core was built and
 integrated once, by hand, before any of §4:
 
-- **`dd_twin/aux/make_belief_core.py`** — GENERATES the core from `model_object.json` (the compiled
+- **`auspac/aux/make_belief_core.py`** — GENERATES the core from `model_object.json` (the compiled
   production model). **Errors rather than emitting a default** for a missing parameter, because a
   silent default is how a wired-but-weightless channel is born.
 - **`belief_core_decl.inc` / `_vals.inc` / `_eqns.inc`** — **12 states**, 33 parameters, every
   equation citing its `au_pac.mod` line, every excluded state naming the milestone that owns it.
-- **`dd_twin/blocks/belief_core_dbase.m`** — builds a history for core states the dbase lacks, and
+- **`auspac/blocks/belief_core_dbase.m`** — builds a history for core states the dbase lacks, and
   **ASSERTS the result varies**, because a constant series mints a loading of exactly zero.
 - ✅ **PROVEN on `dwelling.mod`**: compiles, estimates, mints, and the previously-diagonal companion
   now produces **six non-zero cross-state loadings** (`AU_Y_GAP` 0.332, `AU_I_GAP` 0.488,
   `AU_PI_GAP` 0.019, `AU_U_GAP` −0.028, `AU_G_GAP` 0.011, `AU_YHAT_US` 0.001).
-- **`dd_twin/aux/check_belief_fidelity.py` (CHECK B)** — the acceptance test, ratcheted, 3 negative
+- **`auspac/aux/check_belief_fidelity.py` (CHECK B)** — the acceptance test, ratcheted, 3 negative
   + 2 ratchet + 2 adjudication controls all demonstrated firing.
 
 ---
@@ -94,7 +94,7 @@ integrated once, by hand, before any of §4:
 
 ⛔⛔ **THE HARD SERIALISATION, and it is not negotiable: ONE MATLAB AT A TIME.** Every block
 compile, mint, pilot and battery contends for the same Dynare/MATLAB install and the same
-`dd_twin/data/dbase_updated.mat`. **Two blocks building at once corrupt each other's dbase.**
+`auspac/data/dbase_updated.mat`. **Two blocks building at once corrupt each other's dbase.**
 ⭑ **So the parallelism is in the READING and the WRITING, not in the RUNNING.**
 
 **STAGE 1 — PARALLEL (read-only, no MATLAB, fully concurrent).** One agent per block, five at once.

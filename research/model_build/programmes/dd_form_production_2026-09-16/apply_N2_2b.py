@@ -32,7 +32,7 @@ A1_NEW = """        rho_pv_anchor = str2double(tkr2{1}{1});
     % ⚠ AU_PV_ANCHOR_UIP (ROW 9.2 above) DELIBERATELY KEEPS production's rho_pv_anchor: a global change
     % would move the FX anchor, whose fx_phase_pin / fx_q1_pos_pin are kill-clause objects.
     % ⛔ If P1 fails at this value the row REVERTS; a faster rho would be tuning toward the wall (§1.-339).
-    rho_pv_anchor_w = getenv('DD_TWIN_WAGEPV_RHO');
+    rho_pv_anchor_w = getenv('AUSPAC_WAGEPV_RHO');
     if isempty(rho_pv_anchor_w); rho_pv_anchor_w = %RHO_W%; else; rho_pv_anchor_w = str2double(rho_pv_anchor_w); end
     assert(isscalar(rho_pv_anchor_w) && rho_pv_anchor_w > 0 && rho_pv_anchor_w < 1, ...
            'build_joint_mce ROW N2.2b: rho_pv_anchor_w out of range');
@@ -47,7 +47,7 @@ def main():
     ap.add_argument('--revert', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
-    p = os.path.join(a.root, 'dd_twin', 'model', 'build_joint_mce.m')
+    p = os.path.join(a.root, 'auspac', 'model', 'build_joint_mce.m')
     if not os.path.isfile(p):
         sys.exit(f'FATAL: not found: {p}')
     s = open(p, encoding='utf-8').read()

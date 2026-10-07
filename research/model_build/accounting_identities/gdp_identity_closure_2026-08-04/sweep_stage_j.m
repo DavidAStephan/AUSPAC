@@ -263,7 +263,7 @@ end
 function setiad(o)
 % Re-derive the ENTIRE iad weight vector from the mu's, transcribed from the au_pac.mod parameter
 % block. Options (all optional; omitted => compiled value): chi_mcapex, phi_ig, x_scale, ih_scale.
-% Both twins' scaled contents move by the SAME factor (the w_iad audit's twin rule).
+% Both twins' scaled contents move by the SAME factor (the w_iad audit's auspac rule).
     if ~isfield(o,'chi_mcapex'), o.chi_mcapex = []; end
     if ~isfield(o,'phi_ig'),     o.phi_ig = [];     end
     if ~isfield(o,'x_scale'),    o.x_scale = 1;     end
@@ -278,7 +278,7 @@ function setiad(o)
     mu_ih = g('mu_iad_ih')*o.ih_scale;
     mu_x  = g('mu_iad_x') *o.x_scale;
     e_c=g('mu_iad_e_c'); e_ib=g('mu_iad_e_ib'); e_g=g('mu_iad_e_g');
-    e_ih = g('mu_iad_e_ih')*o.ih_scale;        % SAME factor as the non-energy twin
+    e_ih = g('mu_iad_e_ih')*o.ih_scale;        % SAME factor as the non-energy counterpart
     e_x  = g('mu_iad_e_x') *o.x_scale;
     om_ne = (1-chi)*om + chi*mu_ib;            % au_pac.mod om_iad_ibm
     om_e  = chi*e_ib;                          % au_pac.mod om_iad_e_ibm

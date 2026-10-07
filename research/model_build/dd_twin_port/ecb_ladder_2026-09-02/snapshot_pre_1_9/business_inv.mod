@@ -65,7 +65,7 @@ AU_IB_STAR_L
 ;
 
 // ---- THE SHARED BELIEF CORE (register §1.-173): 12 states, GENERATED from the compiled
-// production model by dd_twin/aux/make_belief_core.py -- never edited here. ⭑ THIS REPLACES
+// production model by auspac/aux/make_belief_core.py -- never edited here. ⭑ THIS REPLACES
 // M2 AMENDMENT 3's HAND-ROLLED FIVE-STATE VAR and its ten hand-set coefficients; that
 // duplication is the whole difference between this port and the killed one.
 @#include "belief_core_decl.inc"

@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e44b54e3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-107. Successor to `DECISION_RULE_L.md`, which returned **INCONCLUSIVE** by its own
-clause 3. Probe `dd_twin/probes/pf_ramp_convention_probe.m`. **Report-only.**
+clause 3. Probe `auspac/probes/pf_ramp_convention_probe.m`. **Report-only.**
 
 ## What rule L settled, and what it could not
 

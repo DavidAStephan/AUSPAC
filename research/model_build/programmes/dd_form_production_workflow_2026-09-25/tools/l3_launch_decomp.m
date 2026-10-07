@@ -1,22 +1,22 @@
-% l3_launch_decomp -- ROW L3: the no-shock u-gap hump at launch, decomposed. R0, T = 40, CWD dd_twin/model, the calibration of record.
+% l3_launch_decomp -- ROW L3: the no-shock u-gap hump at launch, decomposed. R0, T = 40, CWD auspac/model, the calibration of record.
 % The market employment host, quarter by quarter (NOT cumulated -- each term's contribution to that quarter's dlog N_MKT):
 %   dlog N_MKT = ecm*(N_TARGET(-1) - log N_MKT(-1)) + L1*dlog N_MKT(-1) + L2*DLN_N2 + L3*DLN_N2(-1) + pe_n_o + gn*diff(N_O(-1))
 %                + hat_w*pe_n_hat + ygap_sr*YHAT_NM_DEM + dy*dlog YER + res
 % plus the u-gap identity and the launch distances. The history quarter (Q0 = launch) is printed beside the projection.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'l3: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'l3: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 40; out = fullfile(fileparts(root), 'research', 'model_build/programmes/dd_form_production_workflow_2026-09-25', 'evidence', ['l3_launch_decomp' getenv('L3_SUFFIX') '.txt']);
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
-setenv('TWIN_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('TWIN_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('TWIN_REBASE_MUP', sprintf('%.14g', rd('MUP')));
+setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', rd('MUP')));
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 fprintf(fid, 'l3_launch_decomp | %s | R0 | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B);
 rs = (lastB-3):(lastB+12);   % 4 history quarters then Q1..Q12
 x = @(v) s0{v}(rs).data; lagv = @(z) [NaN; z(1:end-1)];
 lab = [arrayfun(@(k) sprintf('H%d', k), -3:0, 'UniformOutput', false), arrayfun(@(k) sprintf('Q%d', k), 1:12, 'UniformOutput', false)];

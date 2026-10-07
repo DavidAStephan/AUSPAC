@@ -7,10 +7,10 @@ run stamp: 2026-09-06 06:51:38
 C5 (start) hashed 7 ASSERTED files (consumption_joint[_mce].mod, dynare/au_pac.mod, dwelling.mod + 3 includes) BEFORE any edit; 18 other block .mod files DISCLOSED only
 
 E1 SCRATCH DWELLING BLOCK -- one anchor edit, asserted to occur exactly once
-  anchor found once in dwelling.mod:296; scratch written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/mce_xcheck_dwelling_native.mod
-  R1: compile-time twin placed at /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/mce_xcheck_dwelling_native.mod (deleted at the end of E2, asserted)
+  anchor found once in dwelling.mod:296; scratch written to /Users/davidstephan/Documents/AUSPAC/auspac/probes/mce_xcheck_dwelling_native.mod
+  R1: compile-time twin placed at /Users/davidstephan/Documents/AUSPAC/auspac/blocks/mce_xcheck_dwelling_native.mod (deleted at the end of E2, asserted)
 
-E2 COMPILE & EXTRACT (CWD = dd_twin/blocks/)
+E2 COMPILE & EXTRACT (CWD = auspac/blocks/)
   compiled; canonical triple re-asserted: dynatol.f=1.000e-09 dynatol.x=1.000e-12 maxit=200
   R2: M_.pac.pac_ih.model_consistent_expectations AFTER pac.initialize('pac_ih') = true
   alpha (M_.params(mce.alpha), natural order per the double-flip in +pac/+mce/parameters.m) = [-0.9000000000, 0.1000000000]
@@ -30,7 +30,7 @@ C2 alpha PROVENANCE: M_.params(mce.alpha) = [-0.9, 0.1]; independent flip(a2alph
     dd GN correction: pac_ih_component1_pac_growth_neutrality_correction*diff(AU_IH_O(-1))
     ll (AU_IH_HAT): -mce_alpha_pac_ih_1*(au_beta_discount_ih^1)*pe_ih_hat(1)-mce_alpha_pac_ih_2*(au_beta_discount_ih^2)*pe_ih_hat(2)+(1+mce_alpha_pac_ih_1+mce_alpha_pac_ih_2)*(1+mce_alpha_pac_ih_1*au_beta_discount_ih^1+mce_alpha_pac_ih_2*au_beta_discount_ih^2)*AU_IH_HAT
 
-R1 compile-time twin deleted from dd_twin/blocks/: true
+R1 compile-time twin deleted from auspac/blocks/: true
 
 E3 PARAMETER TRANSPORT, asserted against consumption_joint_mce.mod's own literals (READ, never typed)
   au_ecm_pac_ih literal = 0.539700  au_ih_pac_L1 literal = 0.291000 (consumption_joint_mce.mod)
@@ -69,4 +69,4 @@ PREDICTION 5 (closed form / gOwn cross-check): pf_termpe gOwn(AU_IH) = 0.5560 %/
   epsi     |S1|/|WEDGE| = 0.4448 (pred [0.005,0.10])  |S2|/|WEDGE| = 0.1402 (pred >=0.50)
 
 E5 LEG B (in vivo) -- native Z recursion spliced into a scratch joint model
-  scratch written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/mce_xcheck_joint_native.mod; Z* (derived terminal pin) = 4.696468e-03
+  scratch written to /Users/davidstephan/Documents/AUSPAC/auspac/probes/mce_xcheck_joint_native.mod; Z* (derived terminal pin) = 4.696468e-03

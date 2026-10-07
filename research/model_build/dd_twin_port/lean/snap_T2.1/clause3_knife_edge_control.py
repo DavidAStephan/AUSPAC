@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""clause3_knife_edge_control.py -- controls for row KE2's twin-side knife-edge rule.
+"""clause3_knife_edge_control.py -- controls for row KE2's auspac-side knife-edge rule.
 
 ⭐ EVERY CASE DRIVES THE REAL FUNCTION (`clause3_scan._both_negligible`) AGAINST REAL HISTORICAL
 NUMBERS, not a re-implementation. Two of them MUST come back KILL: a rule that never kills is not a
@@ -14,7 +14,7 @@ rule, and the loophole §1.-377 refused to open must be shown closed rather than
   R7  NEGATIVE CONTROL ON THE CONTROLS: the floor is read from negl_floor.m, not typed here, and a
       deliberately wrong expectation is shown FALSE.
 
-Run:  python3 dd_twin/aux/clause3_knife_edge_control.py
+Run:  python3 auspac/aux/clause3_knife_edge_control.py
 """
 import importlib.util, os, sys
 
@@ -27,8 +27,8 @@ spec.loader.exec_module(c3)
 
 def verdict(before, after):
     """NOT-A-KILL iff the real rule exempts this 1 -> 0 transition."""
-    o = {'twin_at_cert_peak': str(before)}
-    n = {'twin_at_cert_peak': str(after)}
+    o = {'auspac_at_cert_peak': str(before)}
+    n = {'auspac_at_cert_peak': str(after)}
     return 'NOT A KILL' if c3._both_negligible(o, n) else 'KILL'
 
 

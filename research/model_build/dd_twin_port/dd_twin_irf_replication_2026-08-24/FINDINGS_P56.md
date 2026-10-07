@@ -8,8 +8,8 @@ Evidence: `p56_killed/` (the chain's reports, all five PF reports, RB3A, shock b
 attribution, the equivalence report and every rung's report + legs CSV, the live parameter files, the
 exported twin object, every run log, the rung scripts and `parse_equiv.py`) and `p56_code.patch`.
 
-**`dd_twin/` and `documentation/` are RESTORED to HEAD `d1e7a1f3`** — `git hash-object
-dd_twin/model/consumption_joint.mod` = `fd1ba315…` = the twin object's `stamp.mod_sha1`; Checks
+**`auspac/` and `documentation/` are RESTORED to HEAD `d1e7a1f3`** — `git hash-object
+auspac/model/consumption_joint.mod` = `fd1ba315…` = the twin object's `stamp.mod_sha1`; Checks
 W/V/T/X/U/Y **PASS**, Check Z **FAIL at its pinned 14**, byte-for-byte the state at session start.
 `p56_code.patch` **applies forward** (verified). The frozen record was **never unsealed** — the
 equivalence battery is upstream of the seal step in the driver's order, so nothing sealed moved.

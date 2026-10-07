@@ -35,7 +35,7 @@ solvers mind).
 `apply_NL4E4c.py [--root <dd_twin dir>]`. Dry-run on a scratch copy: every anchor applies exactly
 once (verified on both the current tree and `git show HEAD:...`, since the tree carries E3r's
 uncommitted `au_ldsh_*`/`AU_YHAT_DOM`/`AU_YHAT_NM` edits, which share no anchor with this row).
-- **A0 (E0), before any write:** MATLAB-free scipy read of `dd_twin/data/dbase_updated.mat`.
+- **A0 (E0), before any write:** MATLAB-free scipy read of `auspac/data/dbase_updated.mat`.
   Computed on this tree (2026-09-27): K-REP0 max\|diff\| = 4.441e-16 (bar 4.508e-12, relative to
   `max|AU_IV_L|`=4.508) : PASS. NaN mask `AU_IV_L`==`AU_YSTAR_L` : PASS. **H** = 2.180002e-01 $bn
   (n=131 both-finite quarters). **BAR_L** = 0.5·H = 1.090001e-01 $bn. **Launch seam**: k=131
@@ -56,7 +56,7 @@ present on this tree) value-identical -- no allowed set. Self-test negatives (pe
 parameter, deleted block) all fire.
 
 **NEG-LOCK + C-LIVE** (`nl4_e4c_controls.py`, MATLAB-free once the joint is rebuilt): imports
-`dd_twin/aux/check_identity_histories.py`'s own `parse_mod`/`translate`/`make_env`/`load_dbase` and
+`auspac/aux/check_identity_histories.py`'s own `parse_mod`/`translate`/`make_env`/`load_dbase` and
 evaluates the NEW joint `AU_IV_L` equation on `evidence_E4c/pre/dbase_updated.mat` -- must breach
 Check H's wall, with max residual == an independently recomputed H to 1e-9 relative. C-LIVE reads
 A5's token counts off the compiled joint's own `AU_IV_L` line (order-independent, Dynare's
@@ -65,7 +65,7 @@ Both directions verified against a hand-edited synthetic joint on the scratch db
 joint carries the new law (residual 2.180002e-01 == H to 2.9e-15 relative); correctly STOPs (no
 breach, wrong token counts) when the joint still carries the old law.
 
-**C-NS arm L** (`nl4_e4c_controls.m`, R0, CWD `dd_twin/model`, the `nl4_e4_t0.m` idiom): bar
+**C-NS arm L** (`nl4_e4c_controls.m`, R0, CWD `auspac/model`, the `nl4_e4_t0.m` idiom): bar
 1.386346e-02 $bn (half of T0's own no-shock reading 2.772691e-02, `nl4_e4_t0.txt:49`). Not run here
 (no MATLAB in this session); reviewed by eye against the `nl4_e4_t0.m`/`nl4_e4a_controls.m`
 precedents line-for-line.
@@ -108,9 +108,9 @@ Restated exactly as the amendment §2 marks them:
    unadjudicated falls here too.
 3. NL4 wave-2 phase battery: a new D0 outside R96/R99; a lost D3 sign; any D5 wall (W3E-R FAIL or VOID); a D2′ implausible cell; LR1/LR2 not exact → REVERT.
    The R8 block holds 0 members (emptied by §1.-323, standing per §1.-324) and exempts nothing at this row; its instrument (the D6 parity battery) is retired (§1.-580). [Corrected 2026-09-27 per verifier (a) on E4b: earlier text said the block was "in force but inert" with "no register entry" emptying it, which misstated §1.-323/-324; no kill changes.]
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
-   **Fragile pairs (lobe ratio ≥ 0.95, generated from `dd_twin/parity/biphasic_legs.csv` at pre-registration; the class table carries no lobe column, so this CSV is the only lobe source):**
+   **Fragile pairs (lobe ratio ≥ 0.95, generated from `auspac/parity/biphasic_legs.csv` at pre-registration; the class table carries no lobe column, so this CSV is the only lobe source):**
   - `eps_s,business_investment_pct`: twin ratio 0.843116891039692, cert ratio 0.971497610061232, `t1b_sign_ok` 1, label LOBE-ORDER
   - `eps_ustar,cpi_inflation_qtr_pp`: twin ratio 0.999408453361844, cert ratio NaN, `t1b_sign_ok` 0, label T1b-NEGL
   - `eps_g,business_investment_pct`: twin ratio 0.465701091807692, cert ratio 0.98782663537861, `t1b_sign_ok` 1, label -

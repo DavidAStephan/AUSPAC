@@ -3,12 +3,12 @@
 Spec: SPEC_LD1.md sec1 candidate C1 / sec5 item 2 ("Tier 0 + C1 (a REPORT arm)"), beside this file.
 
 WHAT THIS DOES (NO MODEL CHANGE -- it touches only the probe and its checker, never a .mod file):
-  1. dd_twin/probes/lr_probe.m: adds ONE new arm, 'eps_tot_perm' (LR5, kind='res', exo=res_AU_PCOM_BAR,
+  1. auspac/probes/lr_probe.m: adds ONE new arm, 'eps_tot_perm' (LR5, kind='res', exo=res_AU_PCOM_BAR,
      size=log(1.10)), immediately after the existing 'eps_wdr_perm' addA line (lr_probe.m:135), and
      folds it into the SAME REPORT-only `case` arm of `walls_for` that 'eps_wdr_perm' already uses
      (lr_probe.m:591) so the new arm produces ONLY 'report'-class rows -- no wall, no change to the
      993 wall-row count `lr_pin.txt`'s ROWS ratchet carries.
-  2. dd_twin/aux/check_lr_neutrality.py: adds a one-line LD1 DISCLOSURE (AU_Y_GAP / AU_U_GAP / AU_I_AU
+  2. auspac/aux/check_lr_neutrality.py: adds a one-line LD1 DISCLOSURE (AU_Y_GAP / AU_U_GAP / AU_I_AU
      @Q200, all three regimes), placed immediately after the existing N4.1 disclosure block it mirrors.
 
 VERIFIED BEFORE WRITING (read, not assumed -- see the report this apply script's caller returns):
@@ -27,18 +27,18 @@ VERIFIED BEFORE WRITING (read, not assumed -- see the report this apply script's
     same REPORT-only row set for the new arm (Q, G, R plus the extra external/level objects), with NO
     further code needed.
   - GREP SWEEP for any arm-count / arm-list assert or pin this new REPORT arm could break (spec's own
-    instruction: extend, never loosen). Searched: dd_twin/aux/*.py, dd_twin/probes/*.m, dd_twin/run_mini.sh,
-    dd_twin/aux/check_three_regime.py, dd_twin/aux/lr_pin.txt.
-      * dd_twin/aux/check_lr_neutrality.py:254 -- the ONLY other 'eps_wdr_perm'/'LR5' hit outside
+    instruction: extend, never loosen). Searched: auspac/aux/*.py, auspac/probes/*.m, auspac/run_mini.sh,
+    auspac/aux/check_three_regime.py, auspac/aux/lr_pin.txt.
+      * auspac/aux/check_lr_neutrality.py:254 -- the ONLY other 'eps_wdr_perm'/'LR5' hit outside
         lr_probe.m itself; it is the N4.1 disclosure line this apply script mirrors for LD1 (item 2
         above), not a count/list assert.
-      * dd_twin/aux/lr_pin.txt carries `ROWS | 993` (a WALL-row ratchet, ratcheted by --repin, a HAND
+      * auspac/aux/lr_pin.txt carries `ROWS | 993` (a WALL-row ratchet, ratcheted by --repin, a HAND
         action the battery never runs) and per-row `LR_OPEN`/`LR_VAL`/`LR_REF` lines keyed on
         (wall, arm, regime, object) tuples for arms that ALREADY have wall rows. Since the new arm
         contributes ONLY 'report'-class rows (see `walls_for` above), it adds ZERO wall rows, so
         `ROWS | 993` needs NO change and no new arm/regime tuple needs a pin entry. Not extended,
         because there is nothing of its class to extend.
-      * dd_twin/run_mini.sh's MINI_ARMS default list (`eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm`)
+      * auspac/run_mini.sh's MINI_ARMS default list (`eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm`)
         does not name 'eps_wdr_perm' either, and is an OPT-IN allowlist (unlisted arms are simply not
         run by the mini battery) rather than a count assert -- nothing to extend.
       * check_three_regime.py: no 'eps_wdr_perm' / 'LR5' hit at all.
@@ -54,7 +54,7 @@ import sys
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 if '--root' in sys.argv:
     root = os.path.abspath(sys.argv[sys.argv.index('--root') + 1])
-DD = os.path.join(root, 'dd_twin')
+DD = os.path.join(root, 'auspac')
 APPLY = '--apply' in sys.argv
 SENT = 'ROW LD1'
 
@@ -75,7 +75,7 @@ def edit(rel, pairs, sent=True):
         print('apply_LD1_C1: DRY RUN ok --', rel, '(%d anchor(s) matched exactly once)' % len(pairs))
 
 
-# ================================================================ 1. dd_twin/probes/lr_probe.m
+# ================================================================ 1. auspac/probes/lr_probe.m
 edit('probes/lr_probe.m', [
     # 1a. the new arm, immediately after the existing eps_wdr_perm addA (lr_probe.m:135)
     ("A = addA(A, 'eps_wdr_perm', 'LR5', {'AU_WDR_L'}, 'level', 0.01, NaN, 'world demand +1 % PERMANENT (ROW N4.1: REPORT rows only, no wall)');\n",
@@ -90,7 +90,7 @@ edit('probes/lr_probe.m', [
      "  case {'eps_wdr_perm', 'eps_tot_perm'}   % ROW N4.1 / ROW LD1: REPORT every gap, rate, level and external object; nothing is walled\n"),
 ])
 
-# ================================================================ 2. dd_twin/aux/check_lr_neutrality.py
+# ================================================================ 2. auspac/aux/check_lr_neutrality.py
 edit('aux/check_lr_neutrality.py', [
     ("        L.append('  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- ' + ' | '.join(cells))\n",
      "        L.append('  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- ' + ' | '.join(cells))\n"

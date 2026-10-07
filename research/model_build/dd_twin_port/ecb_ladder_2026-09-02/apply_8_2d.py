@@ -24,8 +24,8 @@ ones are present exactly once.
 import os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-BJM = os.path.join(ROOT, 'dd_twin', 'model', 'build_joint_mce.m')
-FMOD = os.path.join(ROOT, 'dd_twin', 'blocks', 'financial.mod')
+BJM = os.path.join(ROOT, 'auspac', 'model', 'build_joint_mce.m')
+FMOD = os.path.join(ROOT, 'auspac', 'blocks', 'financial.mod')
 
 OLD_1 = """    % ⚠ Under HY/MCE the AU_PV_I equation then has NO READER; production does not even emit its VAR
     % literal under the forward branch (au_pac.mod:2821-2830, `@#if PVMODE_i == 0`). Disclosed, and
@@ -48,7 +48,7 @@ NEW_2 = """  // ⭐ CORRECTED 2026-09-13 (row 8.2, after Check T failed this cla
   // WIRED: AU_TP_GAP / AU_CP_GAP into AU_I10Y_GAP" -- HALF of that is now false: ROW 7.6 (2026-09-12)
   // wired AU_TP_GAP, and the law three lines below reads `AU_PV_I + AU_TP_GAP + res_AU_I10Y`, which is
   // production's own `i_10y = pv_i + tp + cp_gap` (au_pac.mod:1263) minus the foreign half.
-  // STILL NOT WIRED, and the reason is unchanged: AU_CP_GAP, which the twin does not carry (foreign,
+  // STILL NOT WIRED, and the reason is unchanged: AU_CP_GAP, which the auspac does not carry (foreign,
   // disclosed). The R-B3(a) forward branch stays OFF (build_joint_mce.m, FIN_DEFAULT = false)."""
 
 

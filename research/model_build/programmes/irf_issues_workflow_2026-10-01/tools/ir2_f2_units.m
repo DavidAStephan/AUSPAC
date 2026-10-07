@@ -1,10 +1,10 @@
 function ir2_f2_units()
 % ir2_f2_units -- IR2.F2 (F5), DIAGNOSIS ONLY. For every residual of the joint model and the variable its tagged equation defines
 % (pairs from the .mod, IRF2_PAIRS csv 'var,res'), measure the impact derivative d = d var(q) / d res(q) on the R0 record baseline
-% (twin_baseline(H), the scenario tool's launch), at q = 1 and q = 4, by a +h probe with the belief partner fed the same innovation (the
+% (auspac_baseline(H), the scenario tool's launch), at q = 1 and q = 4, by a +h probe with the belief partner fed the same innovation (the
 % scenario tool's default 'partnered' convention). condition_path.m's step X += e is exact only where d = 1; |d| = 90 is the AU_G
-% overshoot (F5). Writes evidence/ir2/F2/units.csv and units_log.txt (last line 'IR2.F2 UNITS: DONE'). CWD: dd_twin/model.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f2_units: CWD must be dd_twin/model');
+% overshoot (F5). Writes evidence/ir2/F2/units.csv and units_log.txt (last line 'IR2.F2 UNITS: DONE'). CWD: auspac/model.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f2_units: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'scenario'));
 here = fileparts(mfilename('fullpath')); od = fullfile(here, '..', 'evidence', 'ir2', 'F2'); if ~isfolder(od), mkdir(od); end
 fl = fopen(fullfile(od, 'units_log.txt'), 'w'); c1 = onCleanup(@() fclose(fl));
@@ -12,7 +12,7 @@ fc = fopen(fullfile(od, 'units.csv'), 'w'); c2 = onCleanup(@() fclose(fc));
 fprintf(fc, 'var,res,partner,level_q1,d_q1,d_q4,class\n');
 global M_ options_ %#ok<GVMIS,NUSED>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-H = 8; evalc('[init, innov0, exon, last] = twin_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
+H = 8; evalc('[init, innov0, exon, last] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
 fprintf(fl, 'ir2_f2_units | %s | launch %s | dynatol.f %g\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), char(last), options_.dynatol.f);
 P = readtable(getenv('IRF2_PAIRS'), 'Delimiter', ',', 'TextType', 'char');
 X0 = innov0.data; s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);

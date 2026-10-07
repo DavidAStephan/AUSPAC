@@ -5,7 +5,7 @@ function scen = pf_scen_e2_double_shock()
 % ~+1.25pp at peak in long-horizon forecasts), both reverting gradually; the terminal leg
 % contributes ~half of peak GDP/inflation responses (COMPARATOR, warning only).
 %
-% ADJUDICATED SIZING (register 1.-67, 2026-08-20): stylised twin --
+% ADJUDICATED SIZING (register 1.-67, 2026-08-20): stylised auspac --
 %   SR leg: eps_i = +1.00 (100bp) at Q1 (identical to E1 for comparability)
 %   TR leg: ibar held at +1.00 for Q1-16 via eps_ibar_1 = 1, eps_ibar_{2..16} = 1-lambda_ibar
 %           (= 0.015 at lambda_ibar 0.985), then natural decay (half-life ~46q).

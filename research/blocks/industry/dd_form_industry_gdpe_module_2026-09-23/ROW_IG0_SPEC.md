@@ -25,7 +25,7 @@ Hand estimate before the build (to be replaced by the builder's number): τ_c = 
    `AU_SD_GDP = 100·AU_SD/AU_YER`; nominal `AU_TLS_N`, `AU_SD_N = AU_YEN − AU_GVAN − AU_TLS_N`; `AU_COE_{M,NMK,AG,MKT} = AU_W·AU_N_i`;
    `AU_GOS_{M,NM,NMK,AG} = AU_VN_i − AU_COE_i`; `AU_GDPI_N = ΣCOE + ΣGOS + AU_VN_DW + AU_TLS_N`.
 2. **Parameters** `au_tlsp_{c,ibx,ih,gc,gi,x,inv}` — generated into `simulation/identities/parameters.inc` / `parameter-values.inc` by
-   `build_sector_layer.m` from `dd_twin/tls_weights.m` (the `iad_weights` pattern), and **pilot WALL 13** asserts the compiled values equal
+   `build_sector_layer.m` from `auspac/tls_weights.m` (the `iad_weights` pattern), and **pilot WALL 13** asserts the compiled values equal
    a fresh `tls_weights()`. (`gc`, not `g`: `au_tlsp_g` would be a substring of `au_tlsp_gi` — Check D's hazard.)
 3. **History** (`build_sector_layer.m`): `AU_XR_TLS = q_tls/ΣτD` so `AU_TLS` reproduces ABS 5206 taxes less subsidies (chain volume)
    exactly; `AU_SD` is then the ABS discrepancy + chain non-additivity. Every other history by its own law. Pilot WALL 1 gains

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """apply_RW1.py -- ROW RW1 (ROW_RW1_SPEC.md): the real-wage level anchor joins the launch rebase. Anchors asserted once; a sentinel."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW RW1 (register 1.-559)'
 def edit(rel, pairs):
     p = R / rel; t = p.read_text()
@@ -12,14 +12,14 @@ def edit(rel, pairs):
         t = t.replace(old, new)
     p.write_text(t); print(f'apply_RW1: edited {rel}')
 edit('blocks/wages.mod', [
-    ('\nres_AU_W_O\n', '\nres_AU_W_O\nAU_RW_REB   // ' + SENT + ': the real-wage level rebase, 0 on history, the launch-window mean on the projection (twin_baseline)\n', 'varexo'),
+    ('\nres_AU_W_O\n', '\nres_AU_W_O\nAU_RW_REB   // ' + SENT + ': the real-wage level rebase, 0 on history, the launch-window mean on the projection (auspac_baseline)\n', 'varexo'),
     ('  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const;   // ROW 11.26',
      '  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const - AU_RW_REB;   // ' + SENT + ': - the launch rebase (0 on history). ROW 11.26', 'the identity'),
 ])
 edit('blocks/wages.m', [("dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...\n",
      "dbase.AU_RW_REB = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_RW_REB');   % " + SENT + ": 0 on history, so this history is unchanged\n"
      "dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...\n", 'the RW_L history')])
-edit('parity/twin_baseline.m', [(
+edit('parity/auspac_baseline.m', [(
     "        fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});\n    end\nend\n",
     "        fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});\n    end\n"
     "    % " + SENT + " (the principal's ruling (1), register 1.-557): the REAL-WAGE LEVEL ANCHOR joins the rebase. AU_RW_REB (0 on history) takes the\n"
@@ -29,7 +29,7 @@ edit('parity/twin_baseline.m', [(
     "    jrw = find(strcmp(exon, 'AU_RW_REB'), 1);\n"
     "    if ~isempty(jrw)\n"
     "        Drw = mean(dbase_full{'AU_RW_L'}(wfirst:last).data);\n"
-    "        assert(isfinite(Drw), 'twin_baseline ROW RW1: no finite launch-window AU_RW_L');\n"
+    "        assert(isfinite(Drw), 'auspac_baseline ROW RW1: no finite launch-window AU_RW_L');\n"
     "        X0(:, jrw) = Drw;\n"
     "        fprintf('  %-14s D = %+8.4f  the real-wage level rebase (ROW RW1) on AU_RW_REB\\n', 'AU_RW_L', Drw);\n"
     "    end\nend\n", 'the end of the rebase block')])

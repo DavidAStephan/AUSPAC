@@ -1,11 +1,11 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit, no battery) | repo-head: 93aef530 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW PP2 — NO *MEASURING RUN* WRITES THE CHECK Z PIN; THE ONE WRITER IS AN UNSTAMPED ONE-SHOT PATCHER, AND THE DEFECT IS WIDER THAN ONE FILE
 Tag: PP2P (documentary + instrument investigation; no MATLAB, no battery, no `.done`, no guard edited, NO pin file touched)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/open project issues.md, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_PP2_evidence/pin_write_census.py, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_PP2_evidence/pin_write_census_output.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_PP2/
 ## Object
-⛔ **NO `dd_twin/` FILE IS TOUCHED BY THIS ROW** — not a guard, not a pin (D1/D2, and D2's S4 disclosure). I recommended closing Check
+⛔ **NO `auspac/` FILE IS TOUCHED BY THIS ROW** — not a guard, not a pin (D1/D2, and D2's S4 disclosure). I recommended closing Check
 PP's OPEN finding (`pin_provenance_pin.txt:25`) by "reclassifying the ratchet numbers" and the principal authorised it. **The
 investigation killed it: the finding's stated basis is WRONG, its true basis NARROWER, the defect WIDER, and neither remedy is mine. OPEN.**
 - ⛔ **THE STATED BASIS IS FALSE — the pin DOES have a writer.** `apply_0_7.py` binds it (`:16`), writes it (`:279`, `--apply`) and
@@ -26,13 +26,13 @@ investigation killed it: the finding's stated basis is WRONG, its true basis NAR
 | # | prediction; ⇒ what else would produce it |
 |---|---|
 | D1 | no guard file is edited (`check_pin_provenance.py`, `check_equivalence.py`, `check_stage.py`) ⇒ a diff means I changed a guard to fit my case |
-| D2 | **no pin file is touched at all** ⇒ any `dd_twin/` diff means the record went somewhere a guard governs |
+| D2 | **no pin file is touched at all** ⇒ any `auspac/` diff means the record went somewhere a guard governs |
 | D3 | Check PP still PASSes, all **9** controls True ⇒ a change means this row reached behaviour, not just the record |
 | D4 | the ratchet line is **UNTOUCHED** and stays **STRUCTURAL** ⇒ editing it, or marking it OK, would alter a live defect record to suit this row |
 ## Controls — each with what would make it fire
 - **C1 — SEEN TO FAIL (my own instrument):** census v1 reported `writers~0` for **all 20** pins, including the two FX pins
   `repin_hy_row.m` demonstrably writes. A census missing two known writers establishes nothing.
-- **C2 — SEEN TO FAIL, SAME DEFECT ONE LEVEL OUT, caught by the verifier:** v2 inspected three candidates **inside `dd_twin/`**; the real
+- **C2 — SEEN TO FAIL, SAME DEFECT ONE LEVEL OUT, caught by the verifier:** v2 inspected three candidates **inside `auspac/`**; the real
   writer is in `research/`, invisible to that scope ⇒ the sweep is now repo-wide.
 - **C3** `check_pin_provenance_control.py` — 9 cases including P9, route (b)'s refusal.
 - **C4 — THE ROOT CAUSE FIXED, THEN EXERCISED:** v1–v3 were each wrong because each lived in prose with nothing re-runnable behind it. The
@@ -42,7 +42,7 @@ None as kills: documentary, no model file, no battery, no guard, no pin. Clause 
 ## VERDICT — documentary (`PP2P`)
 | # | MET? + evidence |
 |---|---|
-| D1 | **MET** — no `dd_twin/` file is modified; the three guards are byte-identical to HEAD |
+| D1 | **MET** — no `auspac/` file is modified; the three guards are byte-identical to HEAD |
 | D2 | **MET, after a corrected attempt — disclosed:** I first appended the measurement to `pin_provenance_pin.txt`'s STRUCTURAL line, assuming Check PP's ADJUDICATED exemption carried over. **It does not — `check_stage` S4 is a different guard with a different rule** (a changed live pin row needs a run-written stamp; no ADJUDICATED exemption for this file), and **S4 FAILED the row**, correctly. Reverted by file copy from `snap_PP2/` |
 | D3 | **MET** — `CHECK PP: PASS`; controls **9/9 True** (P1–P9), unchanged from the pre-row baseline |
 | D4 | **MET** — the ratchet line is byte-identical to HEAD and stays **STRUCTURAL**; the record lives in this row and §1.-399 |

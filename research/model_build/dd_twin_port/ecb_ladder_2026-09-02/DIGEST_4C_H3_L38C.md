@@ -6,16 +6,16 @@ archived `hyb_monetary_irf_report_L38A_run1_aborted.txt` / `_L38B_run2_aborted.t
 
 ## (1) Token diff, L37D.done vs L38C.done (stamps normalised)
 
-`dd_twin/L37D.done` → `dd_twin/L38C.done`:
+`auspac/L37D.done` → `auspac/L38C.done`:
 - line 25 NEW: `parity/hyb_monetary_irf_report.txt [S] Q200-CLASSIFICATION FOR THE RECORD: UNDECIDED`
 - `check_workflow_status` (Check O): `45/76 rows LANDED/RULED, 12 OPEN, 12 BLOCKED` → `46/78 rows LANDED/RULED, 13 OPEN, 12 BLOCKED`
 - `check_mce_form` (Check MF) line: unchanged text + appended ` [S4 hybrid: PASS]`
 - No other line differs.
-No `ABORTED`/`UNREGENERATED` string in any `dd_twin/L38C_*.log`.
-Compile triple: `dd_twin/L38C_export.log`: `endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331` — unchanged from L37D.
-`pf_termpe: AU_PQ_NM | AU_IH | AU_IB_NM` (`dd_twin/L38C_pf.log`): all rows `-> OWN`, values match L37D pattern (no REFUSAL).
+No `ABORTED`/`UNREGENERATED` string in any `auspac/L38C_*.log`.
+Compile triple: `auspac/L38C_export.log`: `endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331` — unchanged from L37D.
+`pf_termpe: AU_PQ_NM | AU_IH | AU_IB_NM` (`auspac/L38C_pf.log`): all rows `-> OWN`, values match L37D pattern (no REFUSAL).
 
-## (2) `dd_twin/parity/hyb_monetary_irf_report.txt`
+## (2) `auspac/parity/hyb_monetary_irf_report.txt`
 
 PF PHASE-2 PROBE: `PASS asserted`.
 C-H8: (i) byte-identical no-arg build `true`; (ii) `isequaln` field match `true`; (iii) sidecar `FORM fin-OFF` `true`, sidecar line `PRODUCER hyb_monetary_irf | FORM fin-OFF | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | built 2026-09-06T16:39:13`. `C-H8 : true`.
@@ -70,13 +70,13 @@ Token: `HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCT
 
 ## (3) Pin files, full text after the battery (`fx_q1_pos_pin.txt` last 3 live rows / `fx_phase_pin.txt` last 2)
 
-`dd_twin/aux/fx_q1_pos_pin.txt`:
+`auspac/aux/fx_q1_pos_pin.txt`:
 ```
 R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
 PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
 HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05
 ```
-`dd_twin/aux/fx_phase_pin.txt`:
+`auspac/aux/fx_phase_pin.txt`:
 ```
 R0 | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
 PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
@@ -86,11 +86,11 @@ PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
 ## (4) `diff_legs` vs BEFORE snapshots
 
 `equivalence_legs.csv` vs `snapshot_pre_4c_H3/equivalence_legs_BEFORE_4c_H3.csv`: `145 leg(s) before, 145 after` — `no leg changed — verdict, peak quarter or value. IDENTICAL.` (0 legs moved.)
-`biphasic_legs.csv` vs `snapshot_pre_4c_H3/biphasic_legs_BEFORE_4c_H3.csv`: `diff_legs.py` cannot diff this file (hardcoded `AFTER=dd_twin/parity/equivalence_legs.csv`, raises `KeyError: 'twin_q'` on the biphasic schema — a tool limitation, not a finding). Direct `diff`: both files 136 lines, **byte-identical**, exit 0.
+`biphasic_legs.csv` vs `snapshot_pre_4c_H3/biphasic_legs_BEFORE_4c_H3.csv`: `diff_legs.py` cannot diff this file (hardcoded `AFTER=auspac/parity/equivalence_legs.csv`, raises `KeyError: 'twin_q'` on the biphasic schema — a tool limitation, not a finding). Direct `diff`: both files 136 lines, **byte-identical**, exit 0.
 `check_equivalence.py` (Check Z): `CHECK Z: FAIL (41 finding(s))` — all printed findings are pre-existing `S3: OPEN DEFECT … ratchet is at ZERO` entries (`eps_i/*`, `eps_g/*`, `eps_tot_perm/*`); no new finding text attributable to this stage (P8: TOTALGAP/INSIDE/coverage/finding-count untouched — count not independently re-verified against L37D's Check Z count in this pass beyond visual match of the 41-line list).
 
-## (5) `git status --short dd_twin/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`
+## (5) `git status --short auspac/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`
 
-Modified (7 functional + reports): `dd_twin/aux/check_mce_form.py` (+10/−2, E5a/E5b), `dd_twin/aux/fx_phase_pin.txt` (+9, E7 header), `dd_twin/aux/fx_q1_pos_pin.txt` (+7, E6 header), `dd_twin/model/build_joint_mce.m` (+4, E1), `dd_twin/probes/run_pf_battery.m` (+4, E3), `dd_twin/run_step.sh` (+2/−1, E4); plus regenerated `*_report.txt`/mint/json artefacts from the battery run and `dd_twin/aux/twin_model_object.json`.
-Untracked: `dd_twin/L35A.done, L37A.done, L37B.done, L38A.done, L38B.done, L38C.done`; `dd_twin/parity/hyb_monetary_irf.m`, `hyb_monetary_irf_report.txt`; `dd_twin/probes/hybrid_exhibit_report.txt`, `mce_native_xcheck_report.txt`; the row's prereg/spec/apply/snapshot files under `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`.
-`git check-ignore -v`: `dd_twin/model/consumption_joint_hyb.mod` → `.gitignore:324`; `dd_twin/model/consumption_joint_hyb_info.mat` → `.gitignore:309` (`dd_twin/**/*.mat`). Both generated files gitignored, none staged.
+Modified (7 functional + reports): `auspac/aux/check_mce_form.py` (+10/−2, E5a/E5b), `auspac/aux/fx_phase_pin.txt` (+9, E7 header), `auspac/aux/fx_q1_pos_pin.txt` (+7, E6 header), `auspac/model/build_joint_mce.m` (+4, E1), `auspac/probes/run_pf_battery.m` (+4, E3), `auspac/run_step.sh` (+2/−1, E4); plus regenerated `*_report.txt`/mint/json artefacts from the battery run and `auspac/aux/auspac_model_object.json`.
+Untracked: `auspac/L35A.done, L37A.done, L37B.done, L38A.done, L38B.done, L38C.done`; `auspac/parity/hyb_monetary_irf.m`, `hyb_monetary_irf_report.txt`; `auspac/probes/hybrid_exhibit_report.txt`, `mce_native_xcheck_report.txt`; the row's prereg/spec/apply/snapshot files under `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`.
+`git check-ignore -v`: `auspac/model/consumption_joint_hyb.mod` → `.gitignore:324`; `auspac/model/consumption_joint_hyb_info.mat` → `.gitignore:309` (`auspac/**/*.mat`). Both generated files gitignored, none staged.

@@ -1,8 +1,8 @@
-% p38_twin_ugap_probe -- LADDER ROW 3.8, a MEASUREMENT-first row (no model change). Tag 3.8A.
-% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3, ARM T (twin,
+% p38_auspac_ugap_probe -- LADDER ROW 3.8, a MEASUREMENT-first row (no model change). Tag 3.8A.
+% STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3, ARM T (auspac,
 % the SHIPPED tree, compiled as it stands, NO EDIT). Runs T-L1..T-L6 for eps_ustar/eps_pop_bar.
 %
-% TEMPLATE: dd_twin/probes/m5_twin_cpi_perm_probe.m's ARM-S skeleton (the amended T1 [S.primary]
+% TEMPLATE: auspac/probes/m5_auspac_cpi_perm_probe.m's ARM-S skeleton (the amended T1 [S.primary]
 % fix as C1; cq_run_norm_arm; the LHS-tagged C-M7-style compiled equation scan as C6; C-M9-style
 % solver triple as C10; C-M10-style dbase pre-flight via c0dbase.name as C8; the LEVEL-2 flow
 % discipline -- m3_propagate_filter returns the STATE, a diff(log) host needs l2flow of the level
@@ -21,15 +21,15 @@
 % recursion -- p38_arp_filter (a LOCAL function below, self-tested against m3_propagate_filter's
 % OWN algebra at p=1 before any model object is touched, exactly M5's bECM=0-collapse idiom).
 %
-% CWD CONTRACT: a SCRIPT, matching m4/m5's own contract -- runs with CWD = dd_twin/model and
+% CWD CONTRACT: a SCRIPT, matching m4/m5's own contract -- runs with CWD = auspac/model and
 % M_/oo_/options_ ALREADY COMPILED by the runner. Re-asserts the solver triple immediately after.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_p38_twin_ugap_probe.m')"
+%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_p38_auspac_ugap_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
-    'p38_twin_ugap_probe: CWD must be dd_twin/model (run via run_p38_twin_ugap_probe.m)');
+    'p38_auspac_ugap_probe: CWD must be auspac/model (run via run_p38_auspac_ugap_probe.m)');
 
-root = fileparts(pwd);                                 % dd_twin/ (self-resolved, real repo only)
+root = fileparts(pwd);                                 % auspac/ (self-resolved, real repo only)
 repo = fileparts(root);                                % repo root
 REAL_REPO = repo;
 
@@ -39,7 +39,7 @@ global M_ options_ %#ok<TLEV>
 cqStamp = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
 cqfid = fopen(reportPath, 'w');
 cqrep = @(varargin) fprintf(cqfid, varargin{:}) + fprintf(varargin{:});
-cqrep('dd-twin 3.8A MEASUREMENT -- ladder row 3.8, LABOUR-side (no model change), ARM T twin\n');
+cqrep('dd-auspac 3.8A MEASUREMENT -- ladder row 3.8, LABOUR-side (no model change), ARM T auspac\n');
 cqrep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_3_8_LABOUR_UGAP.md Sec1.3 (run stamp %s)\n\n', cqStamp);
 
 % ---- SELF-TEST 1: m3_propagate_filter (single-lag), b0=1-rho b1=0 denom=1 collapse ----
@@ -79,28 +79,28 @@ cqrep('SELF-TEST 3 (p38_arp_filter, genuine 3-lag recursion vs its own closed fo
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;   % C10 (1 of 2)
 cqrep('C10 (1 of 2) solver triple re-asserted post-compile: dynatol.f=%.3e dynatol.x=%.3e simul.maxit=%d\n', ...
     options_.dynatol.f, options_.dynatol.x, options_.simul.maxit);
-cqrep('twin recompiled OK (by the runner): endo %d | exo %d | param %d\n\n', M_.endo_nbr, M_.exo_nbr, numel(M_.param_names));
+cqrep('auspac recompiled OK (by the runner): endo %d | exo %d | param %d\n\n', M_.endo_nbr, M_.exo_nbr, numel(M_.param_names));
 
 allctrl = selfTestOK && selfTest2OK && selfTest3OK; failNote = '';
 if ~allctrl, failNote = 'SELF-TEST(S) FAILED; '; end
 QS = [1 2 3 4 5 6 7 8 9 10 11 12 16 20 30 40 100 200];
 
 % ================================================================================================
-% C9 SCOPE (the T10-amended scope control + the L37C lesson): git hash/status AND the twin object
-% stamp (dd_twin/aux/twin_model_object.json), asserted START==END, PLUS "no battery in flight"
-% (no dd_twin/model/*.mod newer than the stamp's own 'generated' time) -- measured at START.
+% C9 SCOPE (the T10-amended scope control + the L37C lesson): git hash/status AND the auspac object
+% stamp (auspac/aux/auspac_model_object.json), asserted START==END, PLUS "no battery in flight"
+% (no auspac/model/*.mod newer than the stamp's own 'generated' time) -- measured at START.
 % ================================================================================================
-[stH0, hashOut0] = system(sprintf('git -C %s hash-object dd_twin/model/consumption_joint.mod', REAL_REPO));
+[stH0, hashOut0] = system(sprintf('git -C %s hash-object auspac/model/consumption_joint.mod', REAL_REPO));
 realHashBefore = strtrim(hashOut0);
 [stS0, statusOut0] = system(sprintf('git -C %s status --porcelain', REAL_REPO));
 linesBefore = strsplit(statusOut0, newline);
 linesBefore = linesBefore(~cellfun(@isempty, linesBefore));
 reachable = @(L) L(cellfun(@(l) numel(l) > 3 && any(strncmp(strtrim(l(4:end)), {'dynare/', 'data/', 'documentation/'}, 7)), L));
-tmoPath = fullfile(REAL_REPO, 'dd_twin', 'aux', 'twin_model_object.json');
+tmoPath = fullfile(REAL_REPO, 'auspac', 'aux', 'auspac_model_object.json');
 tmoTxt0 = fileread(tmoPath);
 tmoStamp0 = regexp(tmoTxt0, '"generated"\s*:\s*"([^"]+)"', 'tokens', 'once');
 tmoSha0 = regexp(tmoTxt0, '"mod_sha1"\s*:\s*"([^"]+)"', 'tokens', 'once');
-modDir = fullfile(REAL_REPO, 'dd_twin', 'model');
+modDir = fullfile(REAL_REPO, 'auspac', 'model');
 modFiles = dir(fullfile(modDir, '*.mod'));
 tmoGenTime0 = datenum(tmoStamp0{1}, 'yyyy-mm-ddTHH:MM:SS'); %#ok<DATNM>
 newerThanStamp = {};
@@ -112,7 +112,7 @@ for mfk = 1:numel(modFiles)
         % consumption_joint_mce.mod from its snapshot after two ON runs), NOT a battery in
         % flight -- the control's object. Run 1 failed C9 on exactly that. Untracked/generated
         % .mod files keep the mtime rule.
-        relp = ['dd_twin/model/' modFiles(mfk).name];
+        relp = ['auspac/model/' modFiles(mfk).name];
         [stT, ~] = system(sprintf('git -C %s ls-files --error-unmatch %s', REAL_REPO, relp));
         isHeadIdentical = false;
         if stT == 0
@@ -131,8 +131,8 @@ noBatteryInFlight0 = isempty(newerThanStamp);
 c9okStart = (stH0 == 0) && (stS0 == 0) && ~isempty(realHashBefore) && strcmp(tmoSha0{1}, realHashBefore);
 cqrep('--- C9 SCOPE (real repo %s), measured at START ---\n', REAL_REPO);
 cqrep('  hash-object consumption_joint.mod = %s\n', realHashBefore);
-cqrep('  twin_model_object.json: generated=%s mod_sha1=%s (== hash-object: %d)\n', tmoStamp0{1}, tmoSha0{1}, strcmp(tmoSha0{1}, realHashBefore));
-cqrep('  no dd_twin/model/*.mod newer than the stamp (no battery in flight): %d', noBatteryInFlight0);
+cqrep('  auspac_model_object.json: generated=%s mod_sha1=%s (== hash-object: %d)\n', tmoStamp0{1}, tmoSha0{1}, strcmp(tmoSha0{1}, realHashBefore));
+cqrep('  no auspac/model/*.mod newer than the stamp (no battery in flight): %d', noBatteryInFlight0);
 if ~noBatteryInFlight0, cqrep(' -- NEWER: %s', strjoin(newerThanStamp, ', ')); end
 if ~isempty(headIdentical), cqrep(' -- NEWER mtime but HEAD-identical content (a restore, not a battery): %s', strjoin(headIdentical, ', ')); end
 cqrep('\n');
@@ -149,10 +149,10 @@ end
 % C11: shipped Check Z count (evidence, not a wall -- clause 2) PRINTED at START, plus sha1 of the
 % four standing pins/legs at both ends (M4's/M5's own standing disclosure gap, closed here).
 % ================================================================================================
-[~, czOut0] = system(sprintf('cd %s && python3 dd_twin/aux/check_equivalence.py 2>&1 | tail -3', REAL_REPO));
+[~, czOut0] = system(sprintf('cd %s && python3 auspac/aux/check_equivalence.py 2>&1 | tail -3', REAL_REPO));
 cqrep('--- C11 Check Z (shipped, PRINTED not asserted) at START ---\n%s\n', czOut0);
-pinFiles = {'dd_twin/aux/equivalence_pin.txt', 'dd_twin/parity/equivalence_legs.csv', ...
-            'dd_twin/parity/biphasic_legs.csv', 'dd_twin/aux/identity_history_pin.txt'};
+pinFiles = {'auspac/aux/equivalence_pin.txt', 'auspac/parity/equivalence_legs.csv', ...
+            'auspac/parity/biphasic_legs.csv', 'auspac/aux/identity_history_pin.txt'};
 sha1Before = struct();
 for pfk = 1:numel(pinFiles)
     [~, shOut] = system(sprintf('shasum -a1 %s | cut -d" " -f1', fullfile(REAL_REPO, pinFiles{pfk})));
@@ -193,17 +193,17 @@ try
     if ~c0OK
         allctrl = false;
         failNote = [failNote, sprintf('C8 dbase truncated (missing=%s); ', strjoin(c0missing, ','))];
-        error('p38_twin_ugap_probe: C8 FAIL -- dbase truncated');
+        error('p38_auspac_ugap_probe: C8 FAIL -- dbase truncated');
     end
     cqrep('C8 PASS\n\n');
 
     T = 200;
-    [init, innov0, exon, last, bdesc] = twin_baseline(T); %#ok<ASGLU>
+    [init, innov0, exon, last, bdesc] = auspac_baseline(T); %#ok<ASGLU>
     sim0 = simul_backward_model(init, T, innov0);
     rs = (last+1):(last+T);
     assert(options_.dynatol.f == 1e-9 && options_.dynatol.x == 1e-12 && options_.simul.maxit == 200, ...
-        'p38_twin: C10 (2 of 2): canonical solver triple not asserted after twin compile/baseline');
-    cqrep('C10 (2 of 2) solver triple re-asserted after twin_baseline: PASS\n\n');
+        'p38_auspac: C10 (2 of 2): canonical solver triple not asserted after auspac compile/baseline');
+    cqrep('C10 (2 of 2) solver triple re-asserted after auspac_baseline: PASS\n\n');
 
     S = shock_defs('equivalence');
     IX = readtable(fullfile(REAL_REPO, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
@@ -261,7 +261,7 @@ try
     % ---- AU_PV_U's AU_U_GAP(-1) coefficient: extracted with its /100 bridge CONFIRMED present in
     % the SAME regex match (the M5 defect this row must not repeat) ----
     coefUMatch = regexp(pvuBlk, '([+-]?[\d.]+)\*AU_U_GAP\(-1\)/100', 'tokens', 'once');
-    assert(~isempty(coefUMatch), 'p38_twin: AU_PV_U AU_U_GAP(-1)/100 term not found by regex (with its /100 bridge)');
+    assert(~isempty(coefUMatch), 'p38_auspac: AU_PV_U AU_U_GAP(-1)/100 term not found by regex (with its /100 bridge)');
     coefU = str2double(coefUMatch{1});
     cqrep('AU_PV_U on AU_U_GAP(-1)/100 (regex CONFIRMED /100 in the match, then applied explicitly): coef=%+.12f\n\n', coefU);
 
@@ -288,21 +288,21 @@ try
     HT = 200;
     shockList = {'eps_ustar', 'eps_pop_bar'};
 
-    % ---- C5 reproduction targets: RE-READ from equivalence_legs.csv fields 5/6 (twin, twin_q),
+    % ---- C5 reproduction targets: RE-READ from equivalence_legs.csv fields 5/6 (auspac, auspac_q),
     % never typed, and from m5_twin_cpi_perm_report_M5A_SHIPPED.txt:106 by regexp ----
-    eqTxt = fileread(fullfile(REAL_REPO, 'dd_twin', 'parity', 'equivalence_legs.csv'));
+    eqTxt = fileread(fullfile(REAL_REPO, 'auspac', 'parity', 'equivalence_legs.csv'));
     eqLines = strsplit(eqTxt, newline);
     c5Q1 = containers.Map('KeyType', 'char', 'ValueType', 'double');
     for shN0 = shockList
         hit = eqLines(startsWith(eqLines, [shN0{1} ',unemployment_gap_pp,']));
-        assert(numel(hit) == 1, 'p38_twin: C5 live row count for %s/unemployment_gap_pp = %d', shN0{1}, numel(hit));
+        assert(numel(hit) == 1, 'p38_auspac: C5 live row count for %s/unemployment_gap_pp = %d', shN0{1}, numel(hit));
         f = split(hit{1}, ',');
-        c5Q1(shN0{1}) = str2double(f{5});   % field 5 = twin (its own argmax value, field 6 = twin_q)
-        assert(str2double(f{6}) == 1, 'p38_twin: C5 assumed twin_q==1 for %s but read %s', shN0{1}, f{6});
+        c5Q1(shN0{1}) = str2double(f{5});   % field 5 = auspac (its own argmax value, field 6 = auspac_q)
+        assert(str2double(f{6}) == 1, 'p38_auspac: C5 assumed auspac_q==1 for %s but read %s', shN0{1}, f{6});
     end
     % ⭐ RUN-3 AMENDMENT (§1.-336's own filed defect): P8 needs the CERTIFICATE's OWN path, which
-    % `c5Q1` is NOT -- that map holds the TWIN's argmax value (field 5), the C5 reproduction target.
-    % Reading it as "cert" printed twin-cert = -0.000000 on both shocks, which reads as a perfect
+    % `c5Q1` is NOT -- that map holds the AUSPAC's argmax value (field 5), the C5 reproduction target.
+    % Reading it as "cert" printed auspac-cert = -0.000000 on both shocks, which reads as a perfect
     % match rather than as a degenerate comparison. The certificate path is the standard-shock csv
     % the ARM P probe also reproduces; both sides now carry a PRINTED PROVENANCE and a control
     % (C-P8PROV) fails if they resolve to the same file.
@@ -313,16 +313,16 @@ try
         CT = readtable(cpath, 'TextType', 'string');
         cvar = CT.Properties.VariableNames;
         icol = find(strcmp(cvar, 'unemployment_gap_pp'), 1);
-        assert(~isempty(icol), 'p38_twin: unemployment_gap_pp absent from %s (P8 cert side)', cpath);
+        assert(~isempty(icol), 'p38_auspac: unemployment_gap_pp absent from %s (P8 cert side)', cpath);
         certQ(shN0{1}) = CT{:, icol};
         certSrc(shN0{1}) = cpath;
     end
-    p8provOK = ~strcmp(certSrc('eps_ustar'), fullfile(REAL_REPO, 'dd_twin', 'parity', 'equivalence_legs.csv'));
-    cqrep('C-P8PROV (the two sides of P8 come from DIFFERENT files): twin side = dd_twin/parity/equivalence_legs.csv field 5 (twin) ; cert side = research/comparators/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=%d\n\n', p8provOK);
+    p8provOK = ~strcmp(certSrc('eps_ustar'), fullfile(REAL_REPO, 'auspac', 'parity', 'equivalence_legs.csv'));
+    cqrep('C-P8PROV (the two sides of P8 come from DIFFERENT files): auspac side = auspac/parity/equivalence_legs.csv field 5 (auspac) ; cert side = research/comparators/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=%d\n\n', p8provOK);
     if ~p8provOK, allctrl = false; failNote = [failNote, 'C-P8PROV: P8 sides share a source; ']; end
     shippedTxt = fileread(fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm5_twin_cpi_perm_report_M5A_SHIPPED.txt'));
     q6Match = regexp(shippedTxt, 'Q6\s+AU_U_GAP\s+([+-][\d.]+e[+-]\d+)\s*\|\s*AU_S_GAP\s+[+-][\d.]+e[+-]\d+\s*\|\s*AU_PIW_GAP\s+([+-][\d.]+e[+-]\d+)', 'tokens', 'once');
-    assert(~isempty(q6Match), 'p38_twin: C5 could not regexp SHIPPED.txt:106 for the AU_U_GAP/AU_PIW_GAP @Q6 pair');
+    assert(~isempty(q6Match), 'p38_auspac: C5 could not regexp SHIPPED.txt:106 for the AU_U_GAP/AU_PIW_GAP @Q6 pair');
     c5Q6_ugap = str2double(q6Match{1}); c5Q6_piwgap = str2double(q6Match{2});
     cqrep('C5 reproduction targets (RE-READ, never typed): eps_ustar Q1 AU_U_GAP=%.15f (equivalence_legs.csv) | eps_pop_bar Q1 AU_U_GAP=%.15f\n', ...
         c5Q1('eps_ustar'), c5Q1('eps_pop_bar'));
@@ -331,7 +331,7 @@ try
     % ---- rho_pop, READ from au_pac.mod by regexp, never typed (T-L6 ramp arm) ----
     prodModTxt = fileread(fullfile(REAL_REPO, 'dynare', 'au_pac.mod'));
     rhoPopMatch = regexp(prodModTxt, 'rho_pop\s*=\s*([\d.]+)', 'tokens', 'once');
-    assert(~isempty(rhoPopMatch), 'p38_twin: rho_pop not found in au_pac.mod by regexp');
+    assert(~isempty(rhoPopMatch), 'p38_auspac: rho_pop not found in au_pac.mod by regexp');
     rho_pop_prod = str2double(rhoPopMatch{1});
     cqrep('T-L6 ramp arm: rho_pop = %.6f (READ from dynare/au_pac.mod by regexp, never typed)\n\n', rho_pop_prod);
 
@@ -342,7 +342,7 @@ try
     % not compiled, and P2's evidence (measured per-shock, above) is VOID. This DOES gate allctrl.
     % ================================================================================================
     iiDpop = find(strcmp(exon, 'res_b_dpopbar'), 1);
-    assert(~isempty(iiDpop), 'p38_twin: C4 -- res_b_dpopbar not found in M_.exo_names (exon)');
+    assert(~isempty(iiDpop), 'p38_auspac: C4 -- res_b_dpopbar not found in M_.exo_names (exon)');
     X1c4 = innov0.data; X1c4(1, iiDpop) = X1c4(1, iiDpop) + 1e-3;
     s1C4 = simul_backward_model(init, T, dseries(X1c4, last+1, exon));
     dv_DPOPBAR_C4 = s1C4{'AU_DPOP_BAR'}(rs).data(1:5) - sim0{'AU_DPOP_BAR'}(rs).data(1:5);
@@ -362,7 +362,7 @@ try
     for si = 1:numel(shockList)
         shName = shockList{si};
         shidx = find(strcmp({S.cert}, shName) & [S.primary], 1);   % T1, MANDATORY (C1)
-        assert(~isempty(shidx), 'p38_twin: %s: no PRIMARY arm found in shock_defs(''equivalence'')', shName);
+        assert(~isempty(shidx), 'p38_auspac: %s: no PRIMARY arm found in shock_defs(''equivalence'')', shName);
         sh = S(shidx);
         ixr = IX(strcmp(IX.shock, shName), :); target = ixr.target_size;
 
@@ -590,25 +590,25 @@ try
             partShareQ6, empShareQ6, dv_UGAP(6), p6ok);
 
         % ---- P8: stated arithmetic (not a run) -- signed repair direction on AU_PIW_GAP.
-        % A repair moves AU_U_GAP FROM twin TOWARD cert, i.e. by (cert - twin); each pp of that
+        % A repair moves AU_U_GAP FROM auspac TOWARD cert, i.e. by (cert - auspac); each pp of that
         % move changes AU_PIW_GAP by -au_w_kappa/100 pp (the wage curve's own coefficient,
         % au_w_kappa=289.8781, /100 bridge visible) -- arithmetic only, no run. ----
         % ⭐ RUN-3 AMENDMENT (§1.-336): the cert side is the certificate's OWN path (certQ), never
-        % c5Q1 (the twin's C5 target); and the loading is the FULL chain the spec derives at :56 --
+        % c5Q1 (the auspac's C5 target); and the loading is the FULL chain the spec derives at :56 --
         % AU_PV_U reads +0.063269927274*AU_U_GAP(-1)/100 and the wage host reads
         % -au_w_kappa*AU_PV_U/100, so per pp of AU_U_GAP the move on AU_PIW_GAP (pp) is
         % -au_w_kappa*au_pvu_ugap/100/100*100 = -0.183406, NOT -au_w_kappa/100 = -2.898781 (15.8x).
         au_pvu_ugap = 0.063269927274;   % READ below from the compiled AU_PV_U line, asserted
         pvuLine = regexp(modTxt, '^\s*AU_PV_U\s*=[^\n]*$', 'match', 'once', 'lineanchors');
         pvuTok = regexp(pvuLine, '([+-]?[0-9]+\.[0-9]+)\*AU_U_GAP\(-1\)/100', 'tokens', 'once');
-        assert(~isempty(pvuTok), 'p38_twin: could not read AU_PV_U''s AU_U_GAP loading (P8 chain)');
+        assert(~isempty(pvuTok), 'p38_auspac: could not read AU_PV_U''s AU_U_GAP loading (P8 chain)');
         au_pvu_ugap = str2double(pvuTok{1});
         piwPerPP = -au_w_kappa * au_pvu_ugap / 100 / 100 * 100;   % pp of AU_PIW_GAP per pp of AU_U_GAP
         certPath = certQ(shName);
         for qq = [1 6]
-            gapQ = dv_UGAP(qq) - certPath(qq);          % twin minus cert, pp (>0 = twin too HIGH)
-            piwgapMoveQ = piwPerPP * (-gapQ);           % the repair moves u_gap by (cert - twin)
-            cqrep('P8 (stated arithmetic, not a run) @Q%d: AU_U_GAP twin=%+.6f [equivalence path] cert=%+.6f [%s] (twin-cert=%+.6f pp) ; a repair to cert implies AU_PIW_GAP moves by %+.6f pp (loading %+.6f pp/pp = -au_w_kappa*%.12f/100/100*100)\n', ...
+            gapQ = dv_UGAP(qq) - certPath(qq);          % auspac minus cert, pp (>0 = auspac too HIGH)
+            piwgapMoveQ = piwPerPP * (-gapQ);           % the repair moves u_gap by (cert - auspac)
+            cqrep('P8 (stated arithmetic, not a run) @Q%d: AU_U_GAP auspac=%+.6f [equivalence path] cert=%+.6f [%s] (auspac-cert=%+.6f pp) ; a repair to cert implies AU_PIW_GAP moves by %+.6f pp (loading %+.6f pp/pp = -au_w_kappa*%.12f/100/100*100)\n', ...
                 qq, dv_UGAP(qq), certPath(qq), 'standard_shocks csv', gapQ, piwgapMoveQ, piwPerPP, au_pvu_ugap);
         end
         cqrep('\n');
@@ -621,7 +621,7 @@ try
         % ============================================================================
         if strcmp(shName, 'eps_ustar')
             shidxB = find(strcmp({S.cert}, 'eps_ustar') & strcmp({S.arm}, 'B'), 1);
-            assert(~isempty(shidxB), 'p38_twin: T-L6 -- eps_ustar ARM B not found in shock_defs');
+            assert(~isempty(shidxB), 'p38_auspac: T-L6 -- eps_ustar ARM B not found in shock_defs');
             shB = S(shidxB);
             [s1B, allctrl, failNote] = cq_run_norm_arm(shB, target, innov0, exon, init, T, last, sim0, rs, cqrep, allctrl, failNote);
             if ~isempty(s1B)
@@ -648,15 +648,15 @@ try
         end
     end
 
-    twinOK = true;
+    auspacOK = true;
 catch ME
-    twinOK = false;
+    auspacOK = false;
     allctrl = false;
-    cqrep('P38 TWIN UGAP PROBE -- ABORTED\n%s\n', getReport(ME, 'extended', 'hyperlinks', 'off'));
+    cqrep('P38 AUSPAC UGAP PROBE -- ABORTED\n%s\n', getReport(ME, 'extended', 'hyperlinks', 'off'));
 end
 
 % ---- C9 SCOPE, measured at END ----
-[stH1, hashOut1] = system(sprintf('git -C %s hash-object dd_twin/model/consumption_joint.mod', REAL_REPO));
+[stH1, hashOut1] = system(sprintf('git -C %s hash-object auspac/model/consumption_joint.mod', REAL_REPO));
 realHashAfter = strtrim(hashOut1);
 [stS1, statusOut1] = system(sprintf('git -C %s status --porcelain', REAL_REPO));
 linesAfter = strsplit(statusOut1, newline);
@@ -674,7 +674,7 @@ if ~c9okEnd
 end
 
 % ---- C11: Check Z + pin sha1, measured at END (evidence, not a wall) ----
-[~, czOut1] = system(sprintf('cd %s && python3 dd_twin/aux/check_equivalence.py 2>&1 | tail -3', REAL_REPO));
+[~, czOut1] = system(sprintf('cd %s && python3 auspac/aux/check_equivalence.py 2>&1 | tail -3', REAL_REPO));
 cqrep('--- C11 Check Z (shipped, PRINTED not asserted) at END ---\n%s\n', czOut1);
 allSha1Stable = true;
 for pfk = 1:numel(pinFiles)
@@ -690,7 +690,7 @@ if ~allSha1Stable
     failNote = [failNote, 'C11 pin/leg sha1 NOT stable START==END; ']; %#ok<AGROW>
 end
 
-if exist('twinOK', 'var') && twinOK && allctrl
+if exist('auspacOK', 'var') && auspacOK && allctrl
     U = TOK.eps_ustar; PB = TOK.eps_pop_bar;
     cqrep('P38b: MEASURED -- eps_ustar AU_U_GAP@Q1=%+.6e AU_U_GAP@Q6=%+.6e | eps_pop_bar AU_U_GAP@Q1=%+.6e AU_U_GAP@Q6=%+.6e | all identities PASS both shocks, C9/C11 stable\n', ...
         U.ugapQ1, U.ugapQ6, PB.ugapQ1, PB.ugapQ6);
@@ -698,7 +698,7 @@ else
     cqrep('P38b: FAIL -- %s\n', failNote);
 end
 fclose(cqfid);
-fprintf('p38_twin_ugap_probe: report written to %s\n', reportPath);
+fprintf('p38_auspac_ugap_probe: report written to %s\n', reportPath);
 
 
 % ================================================================================================
@@ -728,7 +728,7 @@ end
 end
 
 function [s1, allctrl, failNote] = cq_run_norm_arm(sh, target, innov0, exon, init, T, last, sim0, rs, frep, allctrl, failNote)
-% UNCHANGED from m4_twin_sgap_legs_probe.m / m5_twin_cpi_perm_probe.m's own copy.
+% UNCHANGED from m4_auspac_sgap_legs_probe.m / m5_auspac_cpi_perm_probe.m's own copy.
 p1 = 1.0; s1p = [];
 while true
     try

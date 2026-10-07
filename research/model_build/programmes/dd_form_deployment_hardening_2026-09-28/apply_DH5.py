@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """apply_DH5.py -- ROW DH5.2 (R135, PREREG_DH5.md): the residents' real trading gain in the household income anchor, LIVE-ONLY at the
-joint level. Writes dd_twin/model/apply_tg_income.m and calls it from build_joint.m and build_joint_pf.m after apply_wage_slack.
-Anchors asserted once; a sentinel refuses a second run. Usage: apply_DH5.py [--root <dd_twin dir>] [--dry]"""
+joint level. Writes auspac/model/apply_tg_income.m and calls it from build_joint.m and build_joint_pf.m after apply_wage_slack.
+Anchors asserted once; a sentinel refuses a second run. Usage: apply_DH5.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib
 args = sys.argv[1:]; dry = '--dry' in args
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 F = root / 'model' / 'apply_tg_income.m'
 if F.exists(): sys.exit('apply_DH5: REFUSED -- apply_tg_income.m exists (already applied)')
 CALLS = {root/'model'/'build_joint.m': ("apply_wage_slack(fullfile(root, 'model', 'consumption_joint.mod'), root, wsl);",

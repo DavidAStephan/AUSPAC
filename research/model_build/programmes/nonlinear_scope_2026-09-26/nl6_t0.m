@@ -1,6 +1,6 @@
 % nl6_t0 -- SPEC_NL6-C.md (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL6-C.md) Tier 0, sec2 items 1-5.
-% CHANGES NO MODEL FILE. R0 (backward) only. Mirrors nl5_t0.m / nl2_a2_t0.m: dynare(...) from CWD dd_twin/model,
-% twin_baseline, simul_backward_model, shock_defs/shock_run_arm, lr_probe.m's own arm table idiom. dseries names
+% CHANGES NO MODEL FILE. R0 (backward) only. Mirrors nl5_t0.m / nl2_a2_t0.m: dynare(...) from CWD auspac/model,
+% auspac_baseline, simul_backward_model, shock_defs/shock_run_arm, lr_probe.m's own arm table idiom. dseries names
 % are checked with ismember(nm, s.name) -- NEVER isfield on a dseries (always false; nl5_d3_controls.m:120).
 %
 % ⚠ CORRECTED (verifier read; the first cut of this script wrongly described AU_YEN's determination).
@@ -12,7 +12,7 @@
 % compiles ONLY -- Dynare's `aggregate.m` (called by model/build_joint.m) makes any name that is the LHS of an
 % equation ANYWHERE in the merged cherrypicked set endogenous, overriding a block's local varexo declaration
 % of that same name. So AU_YEN, AU_SHE_X and AU_SHE_M are ALL genuinely live, model-determined objects in the
-% compiled twin. twin_baseline.m's generic terminal-value default for exogenous levels it does not name explicitly
+% compiled auspac. auspac_baseline.m's generic terminal-value default for exogenous levels it does not name explicitly
 % never applies to any of the three, because all three are endogenous in the joint model to begin with. Items 1,
 % 2 and 4 below MEASURE what the compiled identity actually does on the R0
 % no-shock baseline and under six shocks; none of them predicts the answer.
@@ -25,10 +25,10 @@
 % must also VALIDATE (max|Shat(t0)| <= 0.25) or the STOP line's own absence-of-seam reading is
 % not trustworthy. Two controls prove the code path has power: PC-A (a synthetic, arithmetic-only
 % level step -- no model re-run) and PC-M (a genuinely model-propagated seam, the
-% TWIN_RES_CARRY=none arm, yen_seam_probe.m's own idiom). The legacy quantity |d_1| (the old
+% AUSPAC_RES_CARRY=none arm, yen_seam_probe.m's own idiom). The legacy quantity |d_1| (the old
 % item 2's STOP line) is now printed as REPORTED ONLY, per Amendment 2's own finding that it is
 % no longer a STOP.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_t0: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
 global M_ options_ %#ok<NUSED>
@@ -47,15 +47,15 @@ P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 
 % au_pi_ss is ALREADY a live compiled parameter (financial.m:1038, set before C1c's row -- SPEC_NL6-C.md sec1
 % C1c's "intentional earlier duplicate" note is about a DIFFERENT, not-yet-built, call site). au_g_y is NOT
-% yet compiled (C1c has not landed): read the SAME twin_bgp_rate() function C1c will assign it from, the
-% single source of truth for the twin's own BGP (register R69), never typed here.
+% yet compiled (C1c has not landed): read the SAME auspac_bgp_rate() function C1c will assign it from, the
+% single source of truth for the auspac's own BGP (register R69), never typed here.
 pi_ss = P('au_pi_ss'); assert(~isempty(pi_ss) && isfinite(pi_ss), 'nl6_t0: au_pi_ss not live in the compiled model');
-g_y = twin_bgp_rate();
+g_y = auspac_bgp_rate();
 n_bgp = g_y + pi_ss;   % SPEC_NL6-C.md sec0: "n = g_y + pi_ss = 1.1776175 %/q"
 Dbar_ss = exp(-n_bgp/100);   % SPEC_NL6-C.md sec0: "e^(-n/100) = 0.9882929"
 phi_fo = P('au_phi_fo');
-frep('PARAMS (M_.params of the compiled twin; g_y from twin_bgp_rate(), the D1-precedent single source):\n');
-frep('  au_pi_ss=%.7f  g_y=twin_bgp_rate()=%.7f  n=g_y+pi_ss=%.7f  Dbar_ss=exp(-n/100)=%.7f  au_phi_fo=%.6f\n', ...
+frep('PARAMS (M_.params of the compiled auspac; g_y from auspac_bgp_rate(), the D1-precedent single source):\n');
+frep('  au_pi_ss=%.7f  g_y=auspac_bgp_rate()=%.7f  n=g_y+pi_ss=%.7f  Dbar_ss=exp(-n/100)=%.7f  au_phi_fo=%.6f\n', ...
      pi_ss, g_y, n_bgp, Dbar_ss, phi_fo);
 spec_n = 1.1776175; spec_D = 0.9882929;
 frep('  spec sec0 cross-check: |n - 1.1776175| = %.3e | |Dbar_ss - 0.9882929| = %.3e (STOP, do not proceed on stale numbers, if either is not tiny)\n', ...
@@ -64,7 +64,7 @@ assert(abs(n_bgp - spec_n) < 1e-3 && abs(Dbar_ss - spec_D) < 1e-6, ...
     'nl6_t0: compiled g_y/au_pi_ss diverge from SPEC_NL6-C.md sec0''s Live n / Dbar_ss -- STOP');
 
 % ================================================================= R0 no-shock baseline
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s0 = simul_backward_model(initB, T, innov0B);
 rs = (lastB+1):(lastB+T);
 assert(max(abs(s0.AU_PITAR_DEV(rs).data)) < 1e-12, 'nl6_t0: AU_PITAR_DEV is not zero on the R0 baseline -- the fixed-PITAR_DEV=0 reading of item 1/2 fails');
@@ -127,15 +127,15 @@ for delta = [2*si.b, -2*si.b]
 end
 assert(pcA_ok, 'nl6_t0: PC-A FAILED -- the Shat code path does not respond exactly to a synthetic Q1 level step');
 
-% ---- PC-M: model-propagated seam, the TWIN_RES_CARRY=none arm (yen_seam_probe.m's own env idiom,
+% ---- PC-M: model-propagated seam, the AUSPAC_RES_CARRY=none arm (yen_seam_probe.m's own env idiom,
 % restored after). Predicted from P-Y1's printed E(t): Shat ~ -1.03, Shat(2) ~ -0.47 -- both flags
 % should trip (NOT-PASS: STOP fires or FC INVALID). This shows the line is not blind to a real,
 % model-propagated seam; it does not by itself show the line ISOLATES that class (A2.1's own limit).
-frep('\n  PC-M (model-propagated seam, TWIN_RES_CARRY=none):\n');
-oldcarry = getenv('TWIN_RES_CARRY'); hadcarry = true;
-setenv('TWIN_RES_CARRY', 'none');
-restore_pcm = onCleanup(@() restore_env_nl6t0('TWIN_RES_CARRY', oldcarry, hadcarry));
-[initM, innov0M, ~, lastM] = twin_baseline(T);
+frep('\n  PC-M (model-propagated seam, AUSPAC_RES_CARRY=none):\n');
+oldcarry = getenv('AUSPAC_RES_CARRY'); hadcarry = true;
+setenv('AUSPAC_RES_CARRY', 'none');
+restore_pcm = onCleanup(@() restore_env_nl6t0('AUSPAC_RES_CARRY', oldcarry, hadcarry));
+[initM, innov0M, ~, lastM] = auspac_baseline(T);
 s0m = simul_backward_model(initM, T, innov0M);
 YENm_hist10 = s0m.AU_YEN((lastM-9):lastM).data;
 dlogYENm_hist = 100*diff(log(YENm_hist10));
@@ -148,7 +148,7 @@ pass_pcm = (~sim.stop) && sim.valid;
 frep('    Shat = %.6f (STOP fires = %s) | FC(2)=%.6f FC(3)=%.6f (VALID = %s)\n', ...
      Shat_m, string(sim.stop), sim.FC2, sim.FC3, string(sim.valid));
 frep('    PC-M must read NOT-PASS: %s\n', string(~pass_pcm));
-assert(~pass_pcm, 'nl6_t0: PC-M FAILED -- the TWIN_RES_CARRY=none arm PASSED the Shat line, which should have flagged it');
+assert(~pass_pcm, 'nl6_t0: PC-M FAILED -- the AUSPAC_RES_CARRY=none arm PASSED the Shat line, which should have flagged it');
 clear restore_pcm
 
 % ================================================================= T0 ITEM 3: PE increments (ALGEBRA, not measured)

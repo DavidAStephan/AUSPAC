@@ -6,14 +6,14 @@ IR4.1 and IR4.4 are closed RULED and not built (R178). No equation, parameter or
 ## 1. What was built `[stated]`
 | row | file | change |
 |---|---|---|
-| IR4.2 (R180) | **`dd_twin/parity/twin_simul_bw.m`** (new) | the production backward simulation. It runs the default solver first and returns its result untouched where it converges. On a throw or any non-finite endogenous value it retries with 9 → 0 → 2, prints `TWIN_SIMUL_BW: solve_algo k (fallback after …)`, restores `solve_algo`, and throws `twin:simul_bw` if every solver fails. |
+| IR4.2 (R180) | **`auspac/parity/auspac_simul_bw.m`** (new) | the production backward simulation. It runs the default solver first and returns its result untouched where it converges. On a throw or any non-finite endogenous value it retries with 9 → 0 → 2, prints `TWIN_SIMUL_BW: solve_algo k (fallback after …)`, restores `solve_algo`, and throws `twin:simul_bw` if every solver fails. |
 | IR4.2 | 9 production files, 15 call sites | `simul_backward_model(` → `twin_simul_bw(`:<br>`scenario/condition_path.m`, `scenario_run.m`, `scenario_bands.m`, `optcontrol_run.m`;<br>`parity/shock_run_arm.m`, `monetary_irf.m`;<br>`gates/pilot_gate.m` (WALL 1, WALL 3);<br>`probes/class_table_probe.m`, `unconditional_close.m`.<br>The research probes are unchanged. |
-| IR4.3 (R181) | `dd_twin/scenario/condition_path.m` | measured impact derivative per inverted leg (one probe solve); step e/d where \|d − 1\| ≥ 0.5, unit step otherwise; finite-miss assert; `info.step_divisor` |
-| IR4.3 | `dd_twin/scenario/README.md` | log-form hosts are conditioned in their own level units |
-| IR4.5 (R182) | **`dd_twin/aux/newton_diag/dynamic_backward_model_for_simulation.m`** (new) | the fail-loud Newton helper; `twin_simul_bw` puts it on the path |
-| IR4.5 (R183) | `dd_twin/gates/pilot_gate.m` | WALL 1's replication solve at `dynatol.f` 1e-11 / x 1e-14, restored to 1e-9 / 1e-12 for every later wall; NaN-aware gap (`'includenan'`, a non-finite gap counts as Inf); the "three orders below" comment corrected to the measured amplification; the report line names the tolerance; `parity/` added to the gate's path |
+| IR4.3 (R181) | `auspac/scenario/condition_path.m` | measured impact derivative per inverted leg (one probe solve); step e/d where \|d − 1\| ≥ 0.5, unit step otherwise; finite-miss assert; `info.step_divisor` |
+| IR4.3 | `auspac/scenario/README.md` | log-form hosts are conditioned in their own level units |
+| IR4.5 (R182) | **`auspac/aux/newton_diag/dynamic_backward_model_for_simulation.m`** (new) | the fail-loud Newton helper; `twin_simul_bw` puts it on the path |
+| IR4.5 (R183) | `auspac/gates/pilot_gate.m` | WALL 1's replication solve at `dynatol.f` 1e-11 / x 1e-14, restored to 1e-9 / 1e-12 for every later wall; NaN-aware gap (`'includenan'`, a non-finite gap counts as Inf); the "three orders below" comment corrected to the measured amplification; the report line names the tolerance; `parity/` added to the gate's path |
 
-**Location note `[stated]`.** R180's text named `dd_twin/aux/twin_simul_bw.m`. The wrapper sits in **`dd_twin/parity/`** instead,
+**Location note `[stated]`.** R180's text named `auspac/aux/auspac_simul_bw.m`. The wrapper sits in **`auspac/parity/`** instead,
 because every production caller already has `parity/` (`twin_baseline`'s folder) on its path and most do not have `aux/`. Only the
 location changed; the helper is in `aux/newton_diag/` as ruled.
 
@@ -72,7 +72,7 @@ A fresh T2 2010Q1 build (`cond_T2_2010Q1/`, WALLS PASS, clone kept) ran the new 
 The control passes.
 
 ## 5. The phase battery and the specs `[stated]`
-- **`run_step_fast.sh IR4`** (`dd_twin/ledger/IR4.done`):
+- **`run_step_fast.sh IR4`** (`auspac/ledger/IR4.done`):
   - joint byte-identical (3ccc44b8f675);
   - `class_table_report.txt` changes in its run stamp only;
   - the long-run report (37 FAIL standing, unchanged), the PF and the parity reports change in stamps and timings only;

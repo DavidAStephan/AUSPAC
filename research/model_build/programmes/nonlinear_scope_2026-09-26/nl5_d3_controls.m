@@ -1,5 +1,5 @@
 % nl5_d3_controls -- ROW NL5-D3 controls (SPEC_NL5-D.md, the R104 section at the end + REVISION 1).
-% R0, T = 200, CWD dd_twin/model. Same shock mechanics as nl5_d2_controls.m/nl3_b1_controls.m (class
+% R0, T = 200, CWD auspac/model. Same shock mechanics as nl5_d2_controls.m/nl3_b1_controls.m (class
 % normalisation via shock_base_of for the class arms; a hand-built `sh` struct for eps_wdr_perm, which
 % is lr_probe.m's own LR5 arm and is not in shock_defs('class')).
 %
@@ -15,7 +15,7 @@
 % NOT reproduce NL5_RES_OFF's effect on fiscal.m's own HISTORY REBUILD (the launch state at e7t1 is
 % built once, at compile time, with the real chi -- unaffected by a post-hoc set_param_value), which is
 % why this is a proxy: it tests the FORWARD netting from the SAME (real-history) launch state, not a
-% from-1993 res-off history. twin_baseline(T) is called ONCE (its `init` is read from dbase history,
+% from-1993 res-off history. auspac_baseline(T) is called ONCE (its `init` is read from dbase history,
 % independent of chi), then RES-ON and RES-OFF each call shock_run_arm from that SAME init with only
 % au_chi_cit_gos/au_chi_roy_vn toggled via set_param_value immediately beforehand.
 %
@@ -30,12 +30,12 @@
 % prediction's "only ... move" list (SPEC_NL5-D.md Sec2), so C5 asserts every OTHER endogenous is
 % BIT-INVARIANT and (AU_TAU_G_GAP - AU_TAU_G_RES) is invariant even though the two terms separately move.
 %
-% NEGATIVE CONTROL NOT BUILT: "a resource twin with constant ero and no interest must differ by > 1e-7"
+% NEGATIVE CONTROL NOT BUILT: "a resource auspac with constant ero and no interest must differ by > 1e-7"
 % needs a STRUCTURALLY different AU_W_G_RES/AU_TAU_G_RES law (the pre-D1 form), not a parameter change --
 % set_param_value cannot rewrite an equation on an already-compiled model, and building a second .mod
 % variant is out of scope for a controls script (no model edit, no pilot/battery permitted here). NOT
 % feasible within this instrument; would need its own compiled variant (out of scope here).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl5_d3_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl5_d3_controls: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'nl5_d3_controls.txt');
@@ -53,7 +53,7 @@ fprintf(fid, 'compiled au_chi_cit_gos = %.10g, au_chi_roy_vn = %.10g (both must 
     au_chi_cit_gos0, au_chi_roy_vn0);
 assert(au_chi_cit_gos0 > 0 && au_chi_roy_vn0 > 0, 'nl5_d3_controls: au_chi_cit_gos/au_chi_roy_vn are not live in the compiled model');
 
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class');
 
 % ================================================================================================
@@ -78,7 +78,7 @@ fprintf(fid, 'C12 (peak |REV_RES| > 1e-4 pp): %s\n', string(okC12));
 
 % ================================================================================================
 % CONTROL C5 (exact netting): eps_tot_perm, eps_s, eps_wdr_perm, RES-ON vs RES-OFF (au_chi_cit_gos/
-% au_chi_roy_vn zeroed via set_param_value on the SAME compiled model, SAME twin_baseline init).
+% au_chi_roy_vn zeroed via set_param_value on the SAME compiled model, SAME auspac_baseline init).
 % ================================================================================================
 FISCAL_MOVERS = {'AU_REV_RES_GAP', 'AU_B_G', 'AU_W_G_GAP', 'AU_TAU_G_GAP', 'AU_B_G_RES', 'AU_W_G_RES', ...
                   'AU_TAU_G_RES', 'AU_GOV_DEBT_RES', 'AU_CP_GAP', 'AU_B_ROW', 'AU_YF_H'};
@@ -88,7 +88,7 @@ arms = struct('name', {'eps_tot_perm', 'eps_s', 'eps_wdr_perm'}, ...
               'sh', {sh_tot(1), sh_s(1), sh_wdr}, ...
               'scale', {[], sc, 0.01});   % eps_tot_perm gets its own class-normalised scale below; eps_s reuses C12's sc
 
-fprintf(fid, '\nCONTROL C5 (exact netting, D1/D3): RES-ON (compiled chi) vs RES-OFF (chi zeroed), same twin_baseline init\n');
+fprintf(fid, '\nCONTROL C5 (exact netting, D1/D3): RES-ON (compiled chi) vs RES-OFF (chi zeroed), same auspac_baseline init\n');
 c5_allok = true;
 for a = 1:numel(arms)
     arm = arms(a);
@@ -145,7 +145,7 @@ for a = 1:numel(arms)
     c5_allok = c5_allok && okA && okN;
 end
 fprintf(fid, 'C5 (exact netting, all 3 arms, both legs): %s\n', string(c5_allok));
-fprintf(fid, '\nNEGATIVE CONTROL ("constant ero, no interest" resource twin) NOT BUILT: needs a structurally\n');
+fprintf(fid, '\nNEGATIVE CONTROL ("constant ero, no interest" resource auspac) NOT BUILT: needs a structurally\n');
 fprintf(fid, 'different AU_W_G_RES/AU_TAU_G_RES law (the pre-D1 form), not a parameter change -- out of scope\n');
 fprintf(fid, 'for a set_param_value-only controls script; would need its own compiled .mod variant.\n');
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""apply_4b_m6.py -- LADDER ROW 4b-M6: the wage curve's FORWARD slack PV under the twin's
+"""apply_4b_m6.py -- LADDER ROW 4b-M6: the wage curve's FORWARD slack PV under the auspac's
 MCE/PF mode -- production's REGIME=1 pv_u_gap_mce analogue (au_pac.mod:2693-2704). Two NEW
 MCE-only variables AU_PVU_ANCH / AU_PVU_MCE, one token swap in the compiled wage host line,
-AU_PV_U's own law LEFT IN PLACE (dd_twin/blocks/wages.mod, ladder row 4a-B3, untouched).
-PF-ONLY, default OFF via WAGEPV_DEFAULT = false + DD_TWIN_WAGEPV=1. Tag L39A.
+AU_PV_U's own law LEFT IN PLACE (auspac/blocks/wages.mod, ladder row 4a-B3, untouched).
+PF-ONLY, default OFF via WAGEPV_DEFAULT = false + AUSPAC_WAGEPV=1. Tag L39A.
 
 Every anchor asserted EXACTLY ONCE, IN ITS OWN FILE. DRY RUN by default, --apply to write.
 Idempotent: re-running --apply against an already-applied tree re-asserts every anchor as
@@ -15,22 +15,22 @@ Prereg: PREREG_4B_M6_PV_U_MCE.md. Spec: STAGE_SPEC_4B_M6_PV_U_MCE.md.
 
 Four files, nine anchors (the spec's table groups them as 5 + 2 + 1 = 8 in the three model/
 gate files; C-IPE in pf_termpe.m is the ninth, added as "a fourth file" per the brief):
-  dd_twin/model/build_joint_mce.m   (6 anchors: the 5 table rows + the consequential
+  auspac/model/build_joint_mce.m   (6 anchors: the 5 table rows + the consequential
                                       info-struct/diagnostic-print addition the spec's own
                                       prose requires alongside edit 4/5 -- "info gains
                                       'wagepv', ugap ... and the fprintf at :268 gains one
                                       line, printed only when ugap.on")
-  dd_twin/model/pf_solve_twin.m     (2 anchors: A initial, B terminal)
-  dd_twin/gates/pf_gates_twin.m     (1 anchor: C, the live-PV resolution)
-  dd_twin/model/pf_termpe.m         (1 anchor: C-IPE)
+  auspac/model/pf_solve_auspac.m     (2 anchors: A initial, B terminal)
+  auspac/gates/pf_gates_auspac.m     (1 anchor: C, the live-PV resolution)
+  auspac/model/pf_termpe.m         (1 anchor: C-IPE)
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-BJM  = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-PST  = os.path.join(REPO, 'dd_twin', 'model', 'pf_solve_twin.m')
-PGT  = os.path.join(REPO, 'dd_twin', 'gates', 'pf_gates_twin.m')
-PTP  = os.path.join(REPO, 'dd_twin', 'model', 'pf_termpe.m')
+BJM  = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+PST  = os.path.join(REPO, 'auspac', 'model', 'pf_solve_auspac.m')
+PGT  = os.path.join(REPO, 'auspac', 'gates', 'pf_gates_auspac.m')
+PTP  = os.path.join(REPO, 'auspac', 'model', 'pf_termpe.m')
 APPLY = '--apply' in sys.argv
 
 def sub(s, old, new, label):
@@ -44,7 +44,7 @@ pgt = open(PGT, encoding='utf-8').read()
 ptp = open(PTP, encoding='utf-8').read()
 
 # ================================================================================================
-# dd_twin/model/build_joint_mce.m -- 6 anchors
+# auspac/model/build_joint_mce.m -- 6 anchors
 # ================================================================================================
 
 # ---- edit 1: WAGEPV_DEFAULT, the FIN_DEFAULT idiom exactly -------------------------------------
@@ -57,15 +57,15 @@ bjm = sub(bjm,
 # ---- edit 2: opts.wagepv resolution, outside the opts.anchor if, anded with pac_on --------------
 bjm = sub(bjm,
 "if ~isfield(opts, 'anchor') || isempty(opts.anchor)\n"
-"    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('DD_TWIN_ANCHOR0'), '1');\n"
+"    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('AUSPAC_ANCHOR0'), '1');\n"
 "end\n",
 "if ~isfield(opts, 'anchor') || isempty(opts.anchor)\n"
-"    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('DD_TWIN_ANCHOR0'), '1');\n"
+"    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('AUSPAC_ANCHOR0'), '1');\n"
 "end\n"
 "% ROW 4b-M6: the wage curve's forward slack PV, the ANCHOR_DEFAULT/opts.anchor idiom exactly,\n"
 "% anded with pac_on because production's own switch (au_pac.mod:55-62, PVMODE_ugap = 0 under\n"
 "% REGIME=2) makes this a 'mce'-mode-only rewrite -- the hybrid skips it too (§0's HYBRID QUESTION).\n"
-"if ~isfield(opts,'wagepv') || isempty(opts.wagepv), opts.wagepv = WAGEPV_DEFAULT || strcmp(getenv('DD_TWIN_WAGEPV'),'1'); end\n"
+"if ~isfield(opts,'wagepv') || isempty(opts.wagepv), opts.wagepv = WAGEPV_DEFAULT || strcmp(getenv('AUSPAC_WAGEPV'),'1'); end\n"
 "opts.wagepv = opts.wagepv && pac_on;\n",
 "build_joint_mce.m edit 2")
 
@@ -146,7 +146,7 @@ bjm = sub(bjm,
 "build_joint_mce.m edit 5 (wagepv_tag)")
 
 # ================================================================================================
-# dd_twin/model/pf_solve_twin.m -- 2 anchors (A initial, B terminal)
+# auspac/model/pf_solve_auspac.m -- 2 anchors (A initial, B terminal)
 # ================================================================================================
 
 pst = sub(pst,
@@ -158,7 +158,7 @@ pst = sub(pst,
 "end\n"
 "\n"
 "% ⭐ ROW 4b-M6 -- the wage curve's forward slack PV INITIAL condition. AU_PVU_ANCH and\n"
-"% AU_PVU_MCE land in pf_map_twin's a.mceOnlyNonPE (§0) -- neither a.e2p nor a.ipe gives them\n"
+"% AU_PVU_MCE land in pf_map_auspac's a.mceOnlyNonPE (§0) -- neither a.e2p nor a.ipe gives them\n"
 "% one, so without this block they would enter every solve with NO initial condition at all\n"
 "% (§1.-81's own defect #3, verbatim). The anchor is initialised AT its own fixed point given\n"
 "% the launch slack, so the priced deviation (AU_U_GAP/100 - AU_PVU_ANCH) starts at exactly 0;\n"
@@ -168,10 +168,10 @@ pst = sub(pst,
 "iA = find(strcmp(M_.endo_names, 'AU_PVU_ANCH'), 1);\n"
 "iU = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1);\n"
 "if ~isempty(iA)\n"
-"    assert(~isempty(iU), 'pf_solve_twin: AU_PVU_ANCH is declared but AU_U_GAP is not (row 4b-M6)');\n"
+"    assert(~isempty(iU), 'pf_solve_auspac: AU_PVU_ANCH is declared but AU_U_GAP is not (row 4b-M6)');\n"
 "    oo.endo_simul(iA, 1:a.mlP) = oo.endo_simul(iU, 1:a.mlP)/100;\n"
 "end\n",
-"pf_solve_twin.m edit A")
+"pf_solve_auspac.m edit A")
 
 pst = sub(pst,
 "if isfield(opt, 'termPE') && ~isempty(opt.termPE)\n"
@@ -195,10 +195,10 @@ pst = sub(pst,
 "% when the variable is absent (wagepv OFF, the default).\n"
 "iM = find(strcmp(M_.endo_names, 'AU_PVU_MCE'), 1);\n"
 "if ~isempty(iM), oo.endo_simul(iM, end) = 0; end\n",
-"pf_solve_twin.m edit B")
+"pf_solve_auspac.m edit B")
 
 # ================================================================================================
-# dd_twin/gates/pf_gates_twin.m -- 1 anchor (C, the live-PV resolution)
+# auspac/gates/pf_gates_auspac.m -- 1 anchor (C, the live-PV resolution)
 # ================================================================================================
 
 pgt = sub(pgt,
@@ -213,18 +213,18 @@ pgt = sub(pgt,
 "for pvc = 1:numel(pvCand)\n"
 "    if any(strcmp(M_.endo_names, pvCand{pvc})), pvName = pvCand{pvc}; break; end\n"
 "end\n"
-"assert(~isempty(pvName), 'pf_gates_twin: neither AU_PVU_MCE nor AU_PV_U is in the compiled model (W3d4)');\n"
+"assert(~isempty(pvName), 'pf_gates_auspac: neither AU_PVU_MCE nor AU_PV_U is in the compiled model (W3d4)');\n"
 "frep('  W3d4 live PV resolved: %s\\n', pvName);\n"
 "iPVU = find(strcmp(M_.endo_names, pvName), 1);\n",
-"pf_gates_twin.m edit C (resolve)")
+"pf_gates_auspac.m edit C (resolve)")
 
 pgt = sub(pgt,
 "if ~isempty(iPVU), w4(end+1,:) = {'  -au_w_kappa*(AU_PV_U/100)', -pv_('au_w_kappa')*dev(iPVU)/100}; end\n",
 "if ~isempty(iPVU), w4(end+1,:) = {sprintf('  -au_w_kappa*(%s/100)', pvName), -pv_('au_w_kappa')*dev(iPVU)/100}; end   % ROW 4b-M6: label = resolved name\n",
-"pf_gates_twin.m edit C (:283 label)")
+"pf_gates_auspac.m edit C (:283 label)")
 
 # ================================================================================================
-# dd_twin/model/pf_termpe.m -- C-IPE, after :105
+# auspac/model/pf_termpe.m -- C-IPE, after :105
 # ================================================================================================
 
 ptp = sub(ptp,
@@ -240,8 +240,8 @@ ptp = sub(ptp,
 "pf_termpe.m C-IPE")
 
 print('[build_joint_mce.m] 8 anchors (5 table rows + info/print/wagepv_tag consequential edits)')
-print('[pf_solve_twin.m] 2 anchors (A initial, B terminal)')
-print('[pf_gates_twin.m] 2 anchors (C resolve + :283 label)')
+print('[pf_solve_auspac.m] 2 anchors (A initial, B terminal)')
+print('[pf_gates_auspac.m] 2 anchors (C resolve + :283 label)')
 print('[pf_termpe.m] 1 anchor (C-IPE)')
 if APPLY:
     open(BJM, 'w', encoding='utf-8').write(bjm)

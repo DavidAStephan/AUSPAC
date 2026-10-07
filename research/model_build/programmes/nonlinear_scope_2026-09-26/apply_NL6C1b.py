@@ -40,7 +40,7 @@ au_w_x and au_w_x_res keep their declarations, placeholders and VALUES untouched
 (au_w_x in AU_GNI_GAP, unchanged by this row; au_w_x_res in the new TB_GAP law). au_w_m does not: its only
 equation-level use in financial.mod was the OLD linear TB_GAP law this row replaces, and nothing else in this
 file reads it. ⚠ CORRECTED (verifier read): the first cut of this script relied on
-dd_twin/aux/check_twin_structure.py's CHECK X-S2 (per-block-file, Dynare's question -- does an EQUATION read
+auspac/aux/check_auspac_structure.py's CHECK X-S2 (per-block-file, Dynare's question -- does an EQUATION read
 it?) reporting UNREAD unchanged at 0 after the edit, and left au_w_m declared. That reliance was WRONG: X-S2
 strips `var`/`varexo`/`parameters` declaration-LIST blocks only, not a parameter's own placeholder-assignment
 line ("au_w_m = 0.23;"), so that line's own left-hand side counts as a "use" under its regex -- the guard
@@ -61,10 +61,10 @@ neither is touched; both also have independent copies elsewhere (supply.mod: au_
 au_w_x_res) which is unaffected either way.
 
 coverage_map_pin.txt:788 (tb_gap): relation STAYS PARTIAL -- the import-gap composite leg that row already
-named (production splits w_m_ne*m_ne_gap + w_m_e*m_e_gap; the twin reads one composite AU_M_O - log(AU_M)) is
+named (production splits w_m_ne*m_ne_gap + w_m_e*m_e_gap; the auspac reads one composite AU_M_O - log(AU_M)) is
 UNCHANGED by this row -- and gains an NL6 note (the NL1-A1 / R105 precedent: prepend, mark the superseded
 clause inline, never delete). NOTE: SPEC_NL6-C.md's own §1 C1b text says "keep PORT and add an NL6 note" but
-the LIVE entry at :788 is PARTIAL, not PORT (verified: `grep -n '^tb_gap ' dd_twin/aux/coverage_map_pin.txt`)
+the LIVE entry at :788 is PARTIAL, not PORT (verified: `grep -n '^tb_gap ' auspac/aux/coverage_map_pin.txt`)
 -- read as the author's shorthand for "keep [the existing relation] and add a note" (C1c's own :789-790 rows
 really are PORT), not as a licence to reclassify tb_gap; the reason for PARTIAL is untouched by this row, so
 reclassifying it would be an unjustified edit. Flagged for the principal in the BUILD REPORT.
@@ -75,9 +75,9 @@ against the compiled paths to 1e-10; since this row the compiled AU_TB_GAP is th
 is not updated (the probe is in no runner -- SPEC_NL6-C.md's own finding). Header only; the algebra at line
 ~68 is left as a dated historical record, per this repo's own [superseded] convention (restate, never delete).
 
-Usage: python3 apply_NL6C1b.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL6C1b.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL6-C1b'
 
@@ -93,7 +93,7 @@ def edit(rel, pairs):
 
 
 # ==================================================================================================
-# F1-F5: dd_twin/blocks/financial.mod -- the [H5] prose supersession, the AU_SHE_X/AU_SHE_M varexo
+# F1-F5: auspac/blocks/financial.mod -- the [H5] prose supersession, the AU_SHE_X/AU_SHE_M varexo
 # declarations, the AU_TB_GAP law itself (two of its three lines; res_AU_TB_GAP, the third line, is
 # untouched), and au_w_m's declaration + placeholder REMOVAL (verifier read: genuinely dead here).
 # ==================================================================================================
@@ -101,7 +101,7 @@ H5_OLD = (
     "  // [H5] ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12; rulings R32/R36): PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock\n"
     "  // the FEER leg of AU_S_GAP reads. Every bridge visible:\n"
     "  //   x_gap, m_gap, q_m_gap FRACTION both sides. AU_X_GAP = AU_X_O - log(AU_X) is production's ln_x_eq - ln_x_level;\n"
-    "  //   the twin's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +\n"
+    "  //   the auspac's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +\n"
     "  //   w_m_e*m_e_gap (w_m_ne + w_m_e = 1, asserted in financial.m) -- an AGGREGATION, disclosed.\n"
     "  //   pcom PERCENT in production, a raw log level here: x100 and the au_pcom_norm normalisation ([H4]'s class).\n"
     "  //   s_gap FRACTION in production, AU_S_GAP PERCENT here: production's 100*(s_gap - s_gap(-1)) IS\n"
@@ -118,7 +118,7 @@ H5_NEW = (
     "  // are UNCHANGED by this row and this header still describes them.]: PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock\n"
     "  // the FEER leg of AU_S_GAP reads. Every bridge visible:\n"
     "  //   x_gap, m_gap, q_m_gap FRACTION both sides. AU_X_GAP = AU_X_O - log(AU_X) is production's ln_x_eq - ln_x_level;\n"
-    "  //   the twin's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +\n"
+    "  //   the auspac's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +\n"
     "  //   w_m_e*m_e_gap (w_m_ne + w_m_e = 1, asserted in financial.m) -- an AGGREGATION, disclosed.\n"
     "  //   pcom PERCENT in production, a raw log level here: x100 and the au_pcom_norm normalisation ([H4]'s class).\n"
     "  //   s_gap FRACTION in production, AU_S_GAP PERCENT here: production's 100*(s_gap - s_gap(-1)) IS\n"
@@ -167,7 +167,7 @@ edit('blocks/financial.mod', [
      "  AU_TB_GAP = 100*(AU_SHE_X*(1 - exp(AU_X_GAP)) - AU_SHE_M*(1 - exp(AU_M_O - log(AU_M))))   // " + SENT + ": EXACT form\n"
      "            + 100*au_w_x_res*AU_SHE_X*exp(AU_X_GAP)*(1 - exp(AU_PCOM_BAR - AU_PCOM_L))\n",
      1, 'AU_TB_GAP law (res_AU_TB_GAP, the third line, is untouched)'),
-    # ---- F3: au_w_m is now genuinely dead in THIS file (verifier read, after check_twin_structure.py's X-S2
+    # ---- F3: au_w_m is now genuinely dead in THIS file (verifier read, after check_auspac_structure.py's X-S2
     # blind spot was named): its only equation-level use was the OLD TB_GAP law just replaced, and nothing else
     # in financial.mod reads it. REMOVED (declaration + placeholder), not left dead, the REVISION-1/apply_NL5D3.py
     # precedent (four names removed there rather than zeroed). Checked, not assumed: supply.mod declares its OWN
@@ -188,7 +188,7 @@ edit('blocks/financial.mod', [
 ])
 
 # ==================================================================================================
-# F6: dd_twin/blocks/financial.m -- C-37a (ROW 3.7) r37map stops porting au_w_m, which no longer
+# F6: auspac/blocks/financial.m -- C-37a (ROW 3.7) r37map stops porting au_w_m, which no longer
 # exists as a declared parameter of financial.mod after the edit above (set_param_value/pval on a
 # name absent from the compiled standalone financial model would error).
 # ==================================================================================================
@@ -202,14 +202,14 @@ edit('blocks/financial.m', [
 ])
 
 # ==================================================================================================
-# F7: dd_twin/aux/coverage_map_pin.txt:788 (tb_gap) -- NL6 note, relation STAYS PARTIAL (see the
+# F7: auspac/aux/coverage_map_pin.txt:788 (tb_gap) -- NL6 note, relation STAYS PARTIAL (see the
 # module docstring above for why "keep PORT" in SPEC_NL6-C.md's own text is read as shorthand here).
 # ==================================================================================================
 edit('aux/coverage_map_pin.txt', [
     ("tb_gap | AU_TB_GAP | PARTIAL | au_pac.mod:2934. ⭐ BUILT by dd-form ROW N2.1 (2026-09-19, register §1.-472); "
      "this row read ABSENT/DEFERRED until 2026-09-21 (§1.-507). Same form and weights: "
      "100*(-w_x*x_gap + w_m*m_gap) + w_x_res*w_x*pcom_gap. ⛔ PARTIAL, leg named: production splits the import gap "
-     "w_m_ne*m_ne_gap + w_m_e*m_e_gap; the twin reads the COMPOSITE AU_M_O - log(AU_M), because it has no "
+     "w_m_ne*m_ne_gap + w_m_e*m_e_gap; the auspac reads the COMPOSITE AU_M_O - log(AU_M), because it has no "
      "energy-import VOLUME (the m_e rows below, DATA).\n",
      "tb_gap | AU_TB_GAP | PARTIAL | au_pac.mod:2934. ⭐ BUILT by dd-form ROW N2.1 (2026-09-19, register §1.-472); "
      "this row read ABSENT/DEFERRED until 2026-09-21 (§1.-507). " + SENT + " (2026-09-26, SPEC_NL6-C.md, the "
@@ -219,13 +219,13 @@ edit('aux/coverage_map_pin.txt', [
      "by this row -- the leg named below is untouched. [superseded, " + SENT + ": the compiled equation is no "
      "longer this form] Same form and weights: "
      "100*(-w_x*x_gap + w_m*m_gap) + w_x_res*w_x*pcom_gap. ⛔ PARTIAL, leg named: production splits the import gap "
-     "w_m_ne*m_ne_gap + w_m_e*m_e_gap; the twin reads the COMPOSITE AU_M_O - log(AU_M), because it has no "
+     "w_m_ne*m_ne_gap + w_m_e*m_e_gap; the auspac reads the COMPOSITE AU_M_O - log(AU_M), because it has no "
      "energy-import VOLUME (the m_e rows below, DATA).\n",
      1, 'tb_gap NL6 note'),
 ])
 
 # ==================================================================================================
-# F8: dd_twin/probes/w37_nfa_probe.m -- [superseded] header line (SPEC_NL6-C.md §6.3(i)). Header
+# F8: auspac/probes/w37_nfa_probe.m -- [superseded] header line (SPEC_NL6-C.md §6.3(i)). Header
 # only; the algebra at line ~68 is left as a dated historical record, per this repo's own
 # [superseded] convention.
 # ==================================================================================================
@@ -242,7 +242,7 @@ edit('probes/w37_nfa_probe.m', [
 
 print('apply_NL6C1b: done')
 print('apply_NL6C1b: au_w_m REMOVED from financial.mod (declaration + placeholder) and from financial.m''s C-37a')
-print('  r37map -- verifier read: genuinely dead in this file after the edit, check_twin_structure.py X-S2 misses')
+print('  r37map -- verifier read: genuinely dead in this file after the edit, check_auspac_structure.py X-S2 misses')
 print('  it (a blind spot, disclosed, not relied on). supply.mod keeps its own independent, CALIBRATED copy.')
 print('apply_NL6C1b: NOT BUILT HERE: C1c (exact NFA/GDP dilution), C2 (reconciliation instrument), C1a (R103 (C):')
 print('  not built). The C-NL6-4 joint-side counts (AU_YEN(-1)/AU_YEN, AU_NFA_GDP(-1)*au_theta_nfa) are C1c-only')

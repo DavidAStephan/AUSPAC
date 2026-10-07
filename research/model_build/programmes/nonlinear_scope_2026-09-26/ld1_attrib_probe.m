@@ -13,10 +13,10 @@
 %                                + [everything else]  (exact: the two brackets sum to dev(Y_GAP)).
 %       With the mining output gap AU_QM_GAP printed, so "mining at capacity" is read, not assumed.
 %
-% ⚠ CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); ld1_attrib_probe"
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ld1_attrib_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ld1_attrib_probe: CWD must be auspac/model');
 root = fileparts(pwd);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
 global M_ options_
@@ -31,7 +31,7 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 pv = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 
 T = 400; pshk = log(1.10);
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s0 = simul_backward_model(initB, T, innov0B);
 ii = find(strcmp(exonB, 'res_AU_PCOM_BAR'), 1); assert(~isempty(ii), 'res_AU_PCOM_BAR not exogenous');
 X1 = innov0B.data; X1(1, ii) = X1(1, ii) + pshk;

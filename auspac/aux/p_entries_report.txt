@@ -1,0 +1,254 @@
+dd-twin THE OWED P-ENTRIES -- ROW 5.3d (WORKFLOW_UNBLOCK W0.2 + W0.3)
+==============================================================================================
+
+  INPUTS, all CONSUMED, none typed:
+    objects         auspac/aux/miss_adjudicate_report.txt   (§1.-361's ADJUDICATION block)
+    bands           auspac/parity/class_bands.txt
+    production      research/standard_shocks_2026-08-19/csv/<shock>.csv  (regime 0)
+    normalisation   research/standard_shocks_2026-08-19/csv/shock_index.csv
+    parameters      dynare/aux/model_object.json  mod_sha1 81152876c356
+                    generated 2026-08-20T11:44:45  flags {'REGIME': 0, 'COMFX': 0, 'OPS': 0}
+    direction test  auspac/aux/miss_adjudicate.py, IMPORTED (MA.survives) -- the same code
+                    that judged P1..P14 at §1.-361, not a re-implementation.
+
+  ⛔ A .mod SAYS WHERE A VARIABLE ENTERS, NEVER WHERE AN OVER-RESPONSE LIVES. Every entry
+     below NAMES A TERM SET and declares a DIRECTION. None attributes the excess to one term.
+     The one exception is P18, where a LONG-RUN IDENTITY makes it an attribution, and that
+     identity's RESIDUAL is printed as the evidence.
+
+----------------------------------------------------------------------------------------------
+H -- THE HORIZON, PARSED (control C5)
+----------------------------------------------------------------------------------------------
+  longest horizon any class_bands.txt source quotes: 5 y => H = Q20
+  the line it was read from:
+    eps_tot_perm   | consumption_pct          | 0.24    | NA      | AGREE+ | 2.4: RSH +0.24 still rising at 5 y, n
+
+----------------------------------------------------------------------------------------------
+C5 REPRODUCTION and H1/H2 -- all 12 objects §1.-361 adjudicated
+----------------------------------------------------------------------------------------------
+  shock         leg                          argmax     q     at Q20     band H1     H2       
+  eps_i         consumption_pct             -0.7276    10    -0.4443 -0.30..-0.12 .      .        
+  eps_s         exports_pct                 -3.8333     4     0.5025 -3.55..-2.25 .      .        
+  eps_s         unemployment_rate_pp         0.5698     6    -0.2707 0.353..0.353 .      .        
+  eps_tot_perm  gdp_pct                      0.7534   200    -0.1136 0.33..0.35 FIRES  ⛔ KILLS  
+  eps_tot_perm  real_exchange_rate_pct      -2.1330   200    -1.8899 -1.5..-1.0 FIRES  SURVIVES 
+  eps_wdr       imports_pct                  0.2517   200     0.2193 0.43..0.565 FIRES  SURVIVES 
+  eps_g         cpi_inflation_yy_pp         -0.0251    16    -0.0128 0.147..0.445 .      .        
+  eps_g         exports_pct                 -0.0578    19    -0.0565 -0.83..-0.28 .      .        
+  eps_i         cpi_inflation_yy_pp         -0.2732     7     0.1790 -0.157..-0.054 .      .        
+  eps_s         cpi_inflation_yy_pp         -0.9043     3    -0.1855 -0.8..-0.386 .      .        
+  eps_tot_perm  cpi_inflation_yy_pp          0.2346     2    -0.0148 0.01..0.1 .      .        
+  eps_wdr       policy_rate_ann_pp           0.0252    47     0.0165 0.06..0.06 FIRES  SURVIVES 
+
+  the y/y CPI legs are DERIVED, not CSV columns (shock_cert_derived.m's 4-quarter trailing
+  sum, reproduced here); its own control L01-C1 re-run: PASS
+  C5 argmax reproduced against §1.-361's own `prod` column : 12 of 12 object(s), tol 5e-4
+  C1 H1/H2 discrimination: killed 1, spared 3 (both must be > 0)
+
+----------------------------------------------------------------------------------------------
+C6 -- every parameter any entry cites, READ from the compiled model object
+----------------------------------------------------------------------------------------------
+  N-LFP  alpha_lfp_u=-0.15, rho_lfp=0.85, phi_lfp=0.5
+  P16    b2_c=0, alpha_c_r=0, alpha_c_w=0, b_HtM=0, b_HtM_tr=0, b_HtM_pr=0, a_c_i=-1.14558, alpha_DSR=-0.1006, alpha_dep=0.05, omega_lh=1
+  P17    b3_x=0.1, gamma_x=0.3928, b0_x=0.3749, chi_xdd=1, chi_xsup=1, b_xres=0, w_x_res=0.515788
+  P18    theta_rer_com=0.214, beta_s_tot=0.0003
+  P19    beta_m_ne=1, chi_m_cyc=0.5, b0_m_ne=0.048, q_iad_xres=0.630964, q_iad_xoth=1.41059, w_x_res=0.515788, w_iad_ne_x=0.131649, kappa_xq=0.24
+  C6: 30 citation(s), 29 DISTINCT parameter name(s), all resolved in model_object.json
+
+----------------------------------------------------------------------------------------------
+THE PROPOSED ENTRIES, each direction-tested by MA.survives()
+----------------------------------------------------------------------------------------------
+
+  N-LFP  eps_s / unemployment_rate_pp
+      PROPOSED AND REJECTED -- the participation leg damps the MEASURED unemployment leg, so it cannot own a TOO-LARGE miss
+      band 0.353..0.353   production +0.5698 @Q6    measured TOO-LARGE
+      band source: 2.3: FR-BDF, the only source, n=1 (a point, not a band)
+      H1 does not fire (argmax Q6 <= H=Q20): the band's own horizon covers it
+      DIRECTION TEST : REJECT -- declares TOO-SMALL on unemployment, measured TOO-LARGE
+      C2 ANTI-ARM    : ACCEPTED -- declares TOO-LARGE on unemployment, measured TOO-LARGE   [C2 wants EXACTLY ONE of the two accepted: OK]
+        | u_meas_rep = 100*(-ln_n_level + lfp_gap) (:2739) loads the participation gap at 1.0, while the
+        | u_gap the Taylor rule reads loads it at phi_lfp (:2684) -- a real and non-obvious asymmetry.
+        | But lfp_gap = rho_lfp*lfp_gap(-1) + alpha_lfp_u*u_gap(-1) with alpha_lfp_u NEGATIVE, so a rise in
+        | unemployment LOWERS participation and SUBTRACTS from the measured rate. The leg declares
+        | TOO-SMALL on the unemployment class; the measured direction is TOO-LARGE. REJECTED.
+      => NO TICKET
+
+  P16  eps_i / consumption_pct
+      Consumption is the deepest leg of production's monetary transmission, and every DIRECT rate channel in its short-run equation is exactly zero
+      band -0.30..-0.12   production -0.7276 @Q10   measured TOO-LARGE
+      band source: 2.1: ECB, FR-BDF -0.152/-0.171, RSH -0.29, MARTIN contrib -0.145
+      H1 does not fire (argmax Q10 <= H=Q20): the band's own horizon covers it
+      DIRECTION TEST : EARNS -- declares TOO-LARGE on consumption, measured TOO-LARGE
+      C2 ANTI-ARM    : REJECTED -- declares TOO-SMALL on consumption, measured TOO-LARGE   [C2 wants EXACTLY ONE of the two accepted: OK]
+        | Production's consumption trough is 2.4x the class deep edge on a 100 bp tightening while its GDP
+        | trough is INSIDE its own band -- a C/GDP ratio of 1.144 against FR-BDF 1.03/0.81 and RSH 0.48.
+        | (⚠ peak-to-peak across DIFFERENT quarters, the same disclosure the u/gdp factorisation below
+        | carries; production's own same-quarter ratios are COMPUTED and printed after P18 below, and they
+        | bracket it. FR-BDF publishes no path, so peak-to-peak is the only object on their side.)
+        | In the SR equation (au_pac.mod:2131) the direct policy-rate leg b2_c and the real-rate PV leg
+        | alpha_c_r are BOTH ZERO, and so is the wealth/hand-to-mouth quartet alpha_c_w / b_HtM / b_HtM_tr /
+        | b_HtM_pr. The whole monetary transmission to consumption therefore sits in TWO objects: the
+        | permanent-income target c_hat's a_c_i on i_gap(-1)/100 (:2138), and the cash-flow pair alpha_DSR
+        | (mortgage debt service, at omega_lh = 1 -- ALL mortgages variable-rate) and alpha_dep (deposit
+        | interest income). Both live legs push consumption DOWN on a tightening, which is the direction
+        | measured. WHICH of the two carries the excess is NOT measured here.
+        | DISCLOSE, do not "fix": alpha_c_r = 0 is a CLAUDE.md CLOSED item and load-bearing (ECB-(RE)BASE's
+        | device against the forward-guidance puzzle) and b2_c CLOSED NEGATIVE at register 1.-49.
+      => FILE
+
+  P17  eps_s / exports_pct
+      Exports over-respond to an APPRECIATION on an RER elasticity that was IMPOSED because the Australian estimate was wrong-signed
+      band -3.55..-2.25   production -3.8333 @Q4    measured TOO-LARGE
+      band source: 2.3: ECB-MC -2.25...-3.55, FR-BDF -3.081, RSH -2.5
+      H1 does not fire (argmax Q4 <= H=Q20): the band's own horizon covers it
+      DIRECTION TEST : EARNS -- declares TOO-LARGE on exports, measured TOO-LARGE
+      C2 ANTI-ARM    : REJECTED -- declares TOO-SMALL on exports, measured TOO-LARGE   [C2 wants EXACTLY ONE of the two accepted: OK]
+        | The appreciation reaches AGGREGATE exports through: the DIRECT leg b3_x*s_gap in dln_x (:2966),
+        | whose value is IMPOSED TO THEORY at :1320 with the .mod's own reason "AU OLS wrong-signed/insig";
+        | and ln_x_eq's competitiveness term gamma_x*((pcm_aud_level - pQ_level_nm_cyc)/100) (:2961),
+        | reaching dln_x through b0_x*x_gap(-1). The SAME equation also carries a domestic-absorption term
+        | at chi_xdd and a mining-utilisation term at chi_xsup, both of which an appreciation moves and
+        | NEITHER of which is tested here. The entry names the set; it does not decompose it.
+        | THIS IS NOT A CONTRADICTION OF P11, and the two must be read together. P11 declares exports
+        | TOO-SMALL to WORLD DEMAND (b_xres = 0, w_x_res capacity-tied, psi_qm = 0) and is direction-
+        | REJECTED on THIS object at 1.-361 for exactly that reason. The driver here is the RER. They are
+        | independent parameters and production can be -- and is -- out of family on both, in opposite
+        | directions.
+      => FILE
+
+  P18  eps_tot_perm / real_exchange_rate_pct
+      The whole permanent terms-of-trade appreciation is ONE UNRATIFIED PARAMETER, and that is a LONG-RUN IDENTITY rather than an attribution
+      band -1.5..-1.0     production -2.1330 @Q200  measured TOO-LARGE
+      band source: 2.4: RSH +1.5 % appreciation, +1 % at 5 y (certified sign: NEGATIVE = appreciation); PEER-B's +0.5 %/1
+      H1 FIRES (argmax Q200 > H=Q20); at Q20 production is -1.8899, side BELOW vs BELOW => H2 SURVIVES
+      DIRECTION TEST : EARNS -- declares TOO-LARGE on fx, measured TOO-LARGE
+      C2 ANTI-ARM    : REJECTED -- declares TOO-SMALL on fx, measured TOO-LARGE   [C2 wants EXACTLY ONE of the two accepted: OK]
+        | The certified leg is 100*s_gap + s_bar (make_shock_csvs.m:128) and s_bar = -theta_rer_com*pcom_bar
+        | (au_pac.mod:2380) is the ONLY PERMANENT commodity->FX channel: s_gap reads the TRANSITORY
+        | pcom_gap at beta_s_tot -- "Small by design", a CLAUDE.md CLOSED value -- and pcom_gap goes to zero
+        | under a permanent pcom_bar shift. So at the argmax the identity -theta_rer_com * (the certified
+        | impulse, read from shock_index.csv) should reproduce the measured leg; its RESIDUAL is printed
+        | below and IS the measurement that s_gap contributes nothing THERE -- asymptotically, not at 5 y.
+        | theta_rer_com's own assignment line reads "PERMANENT Dutch-disease real appreciation. CANDIDATE
+        | 2026-08-08" -- it was never ratified, and it sets the LONG-RUN appreciation on its own.
+        | ⚠ THE ATTRIBUTION IS LICENSED IN THE LONG RUN ONLY, and the row's own horizon test is what says
+        | so: at H = Q20 -- the horizon at which this ticket's H2 verdict was taken -- the identity's
+        | residual is 13.2 %, not 0.33 %, because the transitory s_gap has not died by 5 years and
+        | offsets 39 % of the identity's band excess. Both are COMPUTED below, and this sentence
+        | INTERPOLATES them rather than repeating them -- a constant typed into a measurement instrument
+        | is a claim (§1.-358). The TICKET is unaffected:
+        | the leg is outside the SAME edge at BOTH horizons (H1 trips, H2 SURVIVES), so the miss is not a
+        | reading artefact -- but "one parameter explains the whole miss" is true asymptotically, not at 5 y.
+      => FILE
+
+  P19  eps_wdr / imports_pct
+      A world-demand boom that lands on RESOURCE exports imports less, and no output gap opens to make up the difference
+      band 0.43..0.565    production +0.2517 @Q200  measured TOO-SMALL
+      band source: 2.5: ECB-BASE, n=1
+      H1 FIRES (argmax Q200 > H=Q20); at Q20 production is +0.2193, side BELOW vs BELOW => H2 SURVIVES
+      DIRECTION TEST : EARNS -- declares TOO-SMALL on imports, measured TOO-SMALL
+      C2 ANTI-ARM    : REJECTED -- declares TOO-LARGE on imports, measured TOO-SMALL   [C2 wants EXACTLY ONE of the two accepted: OK]
+        | Production's GDP response to a permanent +1 % world-demand rise is INSIDE its band while imports
+        | are ~2x too small, so the miss is the import elasticity TO ACTIVITY, not the activity response.
+        | Imports are an I-O-weighted absorption index iad entering dln_m_ne at a UNIT coefficient (:3015)
+        | with beta_m_ne on ln_d_iad_ne in the target (:3008), so the COMPOSITION of the demand rise decides
+        | the import response. Two named, direction-consistent features: (i) the boom lands on exports, and
+        | the resource half of exports carries import content q_iad_xres against q_iad_xoth for the rest at
+        | a resource weight w_x_res -- the ratio is COMPUTED below, not asserted; (ii) no output gap opens
+        | (P7's kappa_xq mechanism -- potential +0.196 vs output +0.198, CITED from audit D §2.5 and NOT
+        | re-measured here), so ln_m_ne_eq's cyclical leg chi_m_cyc*yhat_nm_dem(-1)/w_qn_nm is silent.
+        | Both push imports TOO SMALL, which is the direction measured. WHICH carries the shortfall is NOT
+        | measured here, and P7 is NOT hereby extended to the import leg: it declares gdp and inflation.
+      => FILE
+
+----------------------------------------------------------------------------------------------
+P18 -- THE LONG-RUN IDENTITY, and its residual (the row's prediction P4)
+----------------------------------------------------------------------------------------------
+  s_bar = -theta_rer_com * pcom_bar ; theta_rer_com = 0.214 (au_pac.mod:1297, "CANDIDATE")
+  certified impulse on pcombar, READ from shock_index.csv : +10.0000
+  identity  -theta_rer_com * impulse = -2.1400
+  measured  real_exchange_rate_pct   = -2.1330  (argmax)
+  RESIDUAL  = 0.327 % of the measured leg  => s_gap's contribution there
+
+  ⚠ AND AT THE ROW'S OWN HORIZON H = Q20, WHERE THE TICKET'S H2 VERDICT WAS TAKEN:
+    measured @Q20   = -1.8899  => RESIDUAL 13.24 % of the leg -- the transitory s_gap has NOT
+    died by 5 years, and it offsets 39.1 % of the identity's own band excess (identity is
+    0.6400 outside the 1.5 edge, the measured leg 0.3899).
+    ⇒ THE ONE-PARAMETER ATTRIBUTION IS LICENSED IN THE LONG RUN ONLY. theta_rer_com sets the
+      PERMANENT appreciation; it does NOT alone set how far outside the class this leg sits
+      at the comparator's horizon, where s_gap is still ~13 % of the leg. P18's TICKET is
+      unaffected -- the leg is outside the SAME edge at BOTH horizons (H2 SURVIVES).
+
+  P19's import-content ratio, COMPUTED from the same object: q_iad_xres / q_iad_xoth = 0.447
+  (< 0.5 is what "less than half the content per dollar" means; the resource weight is w_x_res = 0.5158)
+  P16's C/GDP ratio, COMPUTED: peak-to-peak 1.1442 (C @Q10, GDP @Q9); same-quarter Q9 1.1202, Q10 1.1595 -- they BRACKET it
+
+----------------------------------------------------------------------------------------------
+THE TWO OBJECTS THAT GET NO TICKET, AND WHY
+----------------------------------------------------------------------------------------------
+  eps_tot_perm / gdp_pct  -- OBJECT-MISMATCH (horizon), MEASURED, not asserted.
+    production +0.7534 @Q200, but -0.1136 at the peers' own horizon Q20 -- side BELOW vs ABOVE.
+    The band's own source says so in advance: "2.4: RSH, DINGO -- TEMPORARY shocks vs AUSPAC's PERMANENT one (weak comparator, disclosed)"
+    So the "TOO-LARGE" the direction test consumes is a property of reading a PERMANENT
+    shock at Q200 against a TEMPORARY shock's peak. At the comparator's horizon the sign is
+    OPPOSITE. This is the P40 C4 category -- a SCORING object mismatch, not a production
+    defect -- and no production ticket may be filed on it. NO NEW P-ENTRY.
+
+  eps_s / unemployment_rate_pp -- NO TICKET: the one named candidate is direction-REJECTED,
+    and the residual excess is mostly the GDP leg's own position INSIDE its band.
+    u    production +0.5698 @Q6  vs the band 0.353..0.353 (a POINT: "2.3: FR-BDF, the only source, n=1 (a point, not a band)")
+    gdp  production -1.2982 @Q4  vs -1.42..-0.30  -> IN
+    Against the SAME source on both legs (FR-BDF gdp -0.977, u +0.353):
+      gdp 1.329x  x  (u/gdp ratio) 1.215x  =  u 1.614x   [0.5698/-1.2982 vs 0.3530/-0.9770]
+      => 59 % of the LOG excess on the u leg is the GDP leg, which its OWN band
+         (-1.42..-0.30, spanning 1.12) scores INSIDE. The u band is one model's single point.
+      ⚠ peak-to-peak across DIFFERENT quarters (u @Q6, gdp @Q4): FR-BDF publishes one
+        number per leg and no path, so that is the only object on their side. On OURS,
+        production's own u/gdp at a COMMON quarter: Q4 0.257, Q6 0.521
+        peak-to-peak u/gdp = 0.439, and the two same-quarter readings BRACKET it (0.257, 0.521)
+    N-LFP (the participation leg) is proposed above and REJECTED on direction: it DAMPS the
+    measured rate. NO NEW P-ENTRY; the object is recorded CONDITIONALLY INHERITED on
+    eps_s/gdp_pct, which is INSIDE its band and carries no ticket either.
+
+----------------------------------------------------------------------------------------------
+C3 REGRESSION -- the 6 objects §1.-361 already FILED, re-judged under the widened table
+----------------------------------------------------------------------------------------------
+  eps_g         cpi_inflation_yy_pp      owner P6   HOLDS    H1 .      H2 .       
+  eps_g         exports_pct              owner P11  HOLDS    H1 .      H2 .       
+  eps_i         cpi_inflation_yy_pp      owner P1   HOLDS    H1 .      H2 .       
+  eps_s         cpi_inflation_yy_pp      owner P14  HOLDS    H1 .      H2 .       
+  eps_tot_perm  cpi_inflation_yy_pp      owner P1   HOLDS    H1 .      H2 .       
+  eps_wdr       policy_rate_ann_pp       owner P1   HOLDS    H1 FIRES  H2 SURVIVES
+  0 of 6 FILED objects moved owner (0 expected).
+
+----------------------------------------------------------------------------------------------
+W0.3 -- THE HOMELESS OWED ITEM: the PF cell of eps_s/unemployment_rate_pp
+----------------------------------------------------------------------------------------------
+  §1.-361 routed the PF cell (OPPOSED: twin BELOW the band, production ABOVE) to a TWIN
+  STAGE, and the driver's §8 named that stage as 3.8C -- "measure it there". §1.-369 then
+  put 3.8C BLOCKED, so the item has no home.
+
+  MEASURED, not asserted: 3.8C's own measurement run NEVER REACHED THE PF LEG. Battery
+  L55A ABORTED at pf_termpe on the row's own typed stationary-host wall
+  (research/ecb_ladder_2026-09-02/L55A_evidence/L55A_token_ABORTED.txt: "PF BATTERY:
+  ABORTED", "RB3A PROBE: ABORTED"). So the PF cell was not merely left unrouted by the
+  revert -- it was NOT MEASURABLE in that run either.
+
+  RE-ROUTE: the item stays on 3.8C AND gains a named precondition it did not have --
+  §1.-369(ii)'s OWED pf_termpe stationary-host wall repair (proposed there, reverted with
+  the row, never re-run). Without that repair a 3.8C re-land aborts the PF leg again and
+  the cell is unmeasurable a second time. Recorded as: BLOCKED on 3.8C, whose own PF leg is
+  blocked on the pf_termpe repair. NOT re-routed to another row: no other ledger row moves
+  the employment basing, and the PF/R0 difference is not evidence that the object is the PF
+  transform -- R22(β) moves R0 too (§1.-369: three of four labour legs flip 0 -> 1).
+
+==============================================================================================
+ADJUDICATION (ROW 5.3d): 4 NEW P-ENTRIES FILED, 2 NO TICKET
+   FILE      P16    eps_i         consumption_pct           Consumption is the deepest leg of production
+   FILE      P17    eps_s         exports_pct               Exports over-respond to an APPRECIATION on a
+   FILE      P18    eps_tot_perm  real_exchange_rate_pct    The whole permanent terms-of-trade appreciat
+   FILE      P19    eps_wdr       imports_pct               A world-demand boom that lands on RESOURCE e
+   NO TICKET --     eps_tot_perm  gdp_pct                   OBJECT-MISMATCH (horizon), MEASURED
+   NO TICKET N-LFP  eps_s         unemployment_rate_pp      the one candidate is direction-REJECTED
+
+P-ENTRIES: PASS

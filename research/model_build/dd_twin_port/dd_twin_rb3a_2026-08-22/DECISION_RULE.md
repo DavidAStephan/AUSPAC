@@ -16,7 +16,7 @@ FINDINGS is a `diff` against those files, not a memory of them.
 
 ## §1 — What is changed, stated from the compiled twin
 
-`dd_twin/model/consumption_joint_mce.mod:678` (the MCE variant, as generated today):
+`auspac/model/consumption_joint_mce.mod:678` (the MCE variant, as generated today):
 
 ```
 AU_I10Y_GAP =  au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+res_AU_I10Y;

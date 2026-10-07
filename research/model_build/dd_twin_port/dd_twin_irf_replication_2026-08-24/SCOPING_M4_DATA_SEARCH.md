@@ -83,7 +83,7 @@ five ways — mining `m`, non-mining market `nm`, non-market `nmk`, dwellings `d
 **It is `yhat_nm`'s actual.**
 
 ⛔⛔ **AND IT HAS BEEN IN THE REPO, UNUSED BY THE TWIN, SINCE 2026-07-23.** The twin reads it
-**nowhere** `[stated: grep over dd_twin/ returns nothing]`. It was looked at **once**, on
+**nowhere** `[stated: grep over auspac/ returns nothing]`. It was looked at **once**, on
 2026-08-22, by `research/model_build/dd_twin_port/dd_twin_trade_2026-08-22/FINDINGS.md:44` — **for a different purpose**:
 exports needs *mining* and *agriculture* columns, which this file correctly does not have. **The
 column it does have is the one nobody was looking for.**

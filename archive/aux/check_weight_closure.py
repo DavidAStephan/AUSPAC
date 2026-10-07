@@ -89,7 +89,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 MOD_PATH = os.path.join(REPO, "archive", "au_pac.mod")
 
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(REPO, 'dd_twin', 'aux'))   # model_facts.py moved there at the archive move (§1.-714); found at the first UNFREEZE (§1.-732)
+sys.path.insert(0, os.path.join(REPO, 'auspac', 'aux'))   # model_facts.py moved there at the archive move (§1.-714); found at the first UNFREEZE (§1.-732)
 os.environ['MODEL_FACTS_MODEL'] = 'prod'   # D.2b (§1.-615): this guard judges au_pac.mod's prose -- pinned to the feature reference
 import model_facts as mf  # noqa: E402  (freshness semantics reused verbatim, not copied)
 

@@ -10,7 +10,7 @@ function apply_live_n_target(modpath, root)
 % THE OBJECT. Production's employment target (au_pac.mod:2199):
 %     n_hat = rho_n_aux*n_hat(-1) + (yhat_nm_dem/w_qn_nm)*a_n_y + (ln_rw_level/100)*a_n_rw
 %           + a_n_pop*dln_pop_bar(-1)
-% The twin carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the
+% The auspac carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the
 % RAW non-mining gap rather than production's demand-determined one over the market share -- and
 % NO real-wage leg at all. Row 10.2m put production's form into build_joint_mce.m, the MCE-ONLY
 % generator, so at L96B the MCE column read the live target and R0 and HY read the proxy.
@@ -40,7 +40,7 @@ function apply_live_n_target(modpath, root)
 % legal here and not there.
 %
 % ⚠ UNITS: AU_YHAT_NM_DEM and AU_RW_L are both LOG levels (fraction class), as is the target.
-% Production's /100 bridges its PERCENT ln_rw_level, which the twin does not carry -- so NO
+% Production's /100 bridges its PERCENT ln_rw_level, which the auspac does not carry -- so NO
 % bridge belongs here, and adding one would be a 100x error (CLAUDE.md's two unit classes).
 
 assert(nargin == 2, 'apply_live_n_target: (modpath, root) both required');

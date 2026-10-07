@@ -32,7 +32,7 @@ LIVE-BUT-UNAVAILABLE trap §1.-73 named and §1.-75 paid off four times.
 
 ## Where the program stands
 
-**Thirteen blocks** in one joint model, `dd_twin/run_pilot.m` end to end with **zero aborts**:
+**Thirteen blocks** in one joint model, `auspac/run_pilot.m` end to end with **zero aborts**:
 consumption, policy, financial, supply, mining, business investment, dwelling, employment, prices,
 wages, exports, imports, fiscal.
 
@@ -45,7 +45,7 @@ wages, exports, imports, fiscal.
 | `parity/govt_shock_report.txt` | `WALLS PASS` (multiplier 1.04; crowding-out legs miss, attributed) |
 | `probes/pac_host_probe_report.txt` | `REPRODUCED, CONTROL PASSES` |
 
-**Read first, in order:** register §1.-68 through §1.-75; `dd_twin/README.md` (every measured trap
+**Read first, in order:** register §1.-68 through §1.-75; `auspac/README.md` (every measured trap
 — read it *before* writing a block); then the three §1.-73/-74/-75 memos under
 `research/model_build/dd_twin_port/dd_twin_step4_2026-08-20/`. Memory: `project_dd_twin_supply_2026_08_20`,
 `project_dd_twin_phases_abc_2026_08_20`, `project_dd_twin_step4_2026_08_20`,
@@ -57,7 +57,7 @@ wages, exports, imports, fiscal.
 
 ### What exactly is being replaced
 
-Three objects, all built by trailing-mean filters in `dd_twin/data/build_dbase.m` and all declared
+Three objects, all built by trailing-mean filters in `auspac/data/build_dbase.m` and all declared
 as filters in `blocks/supply.mod`'s header:
 
 | object | current construction | replaces with |
@@ -186,7 +186,7 @@ as asserting scripts with report tokens, hash-stamped.
 
 ## Everything already measured — do not rediscover it
 
-Beyond `dd_twin/README.md`, which carries the full list:
+Beyond `auspac/README.md`, which carries the full list:
 
 - **The host EC term reads the composite target variable** (§1.-74). Three of four grammars are
   rejected; the `_ns` auxiliary is no longer generated; **the target equation must be cherrypicked
@@ -216,7 +216,7 @@ Beyond `dd_twin/README.md`, which carries the full list:
 
 - **Production untouched**: `au_pac.mod`, `dynare/` gates, pins, the RDP. Both certified artefacts
   — `dynare/pins/CURRENT_IRF_PINS.txt` and `research/comparators/standard_shocks_2026-08-19/` — are **read**,
-  never regenerated. R6 holds: nothing in `dd_twin/` is conformance evidence for production, or
+  never regenerated. R6 holds: nothing in `auspac/` is conformance evidence for production, or
   the reverse.
 - **NEVER commit/push/branch/stash unless the principal asks.** Leave the tree dirty and report.
 - Coefficient policy: impose theory targets, estimate speeds, disclose calibrations; never impose a
@@ -231,8 +231,8 @@ Beyond `dd_twin/README.md`, which carries the full list:
 ## Reproduce the current state
 
 ```
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_pilot.m')"        # everything
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_design2_mint.m')" # the mint alone
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/gates/run_gate_only.m')"
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/parity/run_parity.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_pilot.m')"        # everything
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_design2_mint.m')" # the mint alone
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/gates/run_gate_only.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_parity.m')"
 ```

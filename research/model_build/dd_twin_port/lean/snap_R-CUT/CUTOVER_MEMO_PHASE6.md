@@ -5,8 +5,8 @@
 under its cutover memo, **or the phase PARKED with the finding**."* This memo is the finding, and it
 recommends the park. **Nothing in the model moved to write it** — no coefficient, no pin, no wall.
 
-The evidence table is **GENERATED, not quoted**: `dd_twin/aux/phase6_estimation_table.py` →
-`dd_twin/aux/phase6_estimation_report.txt`. It carries a **staleness wall** (S1): the ported column
+The evidence table is **GENERATED, not quoted**: `auspac/aux/phase6_estimation_table.py` →
+`auspac/aux/phase6_estimation_report.txt`. It carries a **staleness wall** (S1): the ported column
 that every `t` and `z` below is computed against must still equal the live compiled value, or the
 table fails rather than misleads. It passes at `mod_sha1 737d70bf9331`, all ten rows.
 
@@ -42,15 +42,15 @@ partner `au_s_uip` is Class-C calibrated and unidentified, so the pair cannot be
    `employment` (peaks leave the window, Q8 → Q56; PARITY 3 **flips a sign** the ported speed gets
    right) and `business_inv` (magnitude "match" bought by cutting the demand accelerator 26×, the
    channel that carries ≈ 87 % of the response). **A closer leg is not fidelity** (§1.-237).
-3. **One MCE host cannot be re-estimated at all today.** `dd_twin/blocks/consumption.m` **has no
+3. **One MCE host cannot be re-estimated at all today.** `auspac/blocks/consumption.m` **has no
    `pac.estimate.nls` call any more** — verified as a source-text rule with a control that
    discriminates a real call from the mention inside its own `fprintf` (5 real callers, 2
    mention-only files). So the literal instruction "re-estimate the speeds" cannot be carried out on
    `AU_HH_COR` without **restoring an estimator first**, which is a behaviour change, not a park.
 
 ### Leg (b) — "companion VAR on AU data"
-The twin's belief companion is **not an estimated object**. `dd_twin/blocks/belief_core_eqns.inc` is
-**GENERATED** by `dd_twin/aux/make_belief_core.py` and its own header says *"DO NOT EDIT BY HAND …
+The twin's belief companion is **not an estimated object**. `auspac/blocks/belief_core_eqns.inc` is
+**GENERATED** by `auspac/aux/make_belief_core.py` and its own header says *"DO NOT EDIT BY HAND …
 every value below is read from PRODUCTION — from the COMPILED MODEL"*: **15 of production's 19 shared
 companion states**, each equation cited to `au_pac.mod:2074-2108`.
 
@@ -83,7 +83,7 @@ principal has not made** — plus one leg that is blocked by an earned data abse
 | # | decision | if YES | if NO | reversal |
 |---|---|---|---|---|
 | **R-CUT-1** | Does the twin **stop being a port** on any leg where AU data significantly rejects production's value? | opens `mining`, `prices`, `policy`'s π-leg. **Cost:** `mining` alone takes WALLS T2/T3 UNAVAILABLE (parking horizon Q866 > T_valid 520) — that is a measured loss of the long-run ToT test, not a risk | §1.-136 stands; the twin remains a faithful port and the three t-statistics are recorded as **disclosures in the RDP**, not as defects | a register entry restoring the ported value; nothing is minted until R-CUT-3 |
-| **R-CUT-2** | If YES to any of R-CUT-1, **which legs**, one at a time or jointly? | `policy`'s π-leg is the cheapest (it is the only run in R1's set to **PASS a Tier-2 phase wall**, P5q Q11 = certified Q11) and costs magnitude everywhere (business inv 176 → 200 % of certified) | — | per-leg, from the kept R1 probe machinery (`dd_twin/r1_native.m`) |
+| **R-CUT-2** | If YES to any of R-CUT-1, **which legs**, one at a time or jointly? | `policy`'s π-leg is the cheapest (it is the only run in R1's set to **PASS a Tier-2 phase wall**, P5q Q11 = certified Q11) and costs magnitude everywhere (business inv 176 → 200 % of certified) | — | per-leg, from the kept R1 probe machinery (`auspac/r1_native.m`) |
 | **R-CUT-3** | Is leg (b) **re-estimating** the companion's coefficients, or **re-specifying** it? | re-estimation needs a `make_belief_core.py` change and still cannot cover `piQ` | re-specification is **closed** (§1.-191) and needs that ruling reopened first | — |
 
 ## 4. What this memo does NOT claim

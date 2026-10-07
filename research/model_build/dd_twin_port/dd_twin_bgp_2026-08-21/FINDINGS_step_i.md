@@ -4,7 +4,7 @@
 
 Step (i) of the common-trend job scoped in `FINDINGS.md` beside this file. Decision rule
 pre-registered in `DECISION_RULE_step_i.md`, written before the run and not edited after.
-Reproduce (CWD = `dd_twin/model/`, by name): `trend_probe`, then `bgp_probe` (STAGE 5).
+Reproduce (CWD = `auspac/model/`, by name): `trend_probe`, then `bgp_probe` (STAGE 5).
 Production untouched.
 
 ---

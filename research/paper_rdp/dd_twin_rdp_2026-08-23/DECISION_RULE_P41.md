@@ -43,8 +43,8 @@ GDP `+0.954 @Q71` against a certified `+0.612 @Q12`).
 
 ## §1 WHAT THIS PASS BUILDS
 
-`dd_twin/parity/phase_attribution.m` (+ `run_phase_attribution.m`), writing
-`dd_twin/parity/phase_attribution_report.txt` — again a **NEW** report, writing nothing in the
+`auspac/parity/phase_attribution.m` (+ `run_phase_attribution.m`), writing
+`auspac/parity/phase_attribution_report.txt` — again a **NEW** report, writing nothing in the
 sealed record and re-running no battery item.
 
 Plus a small refactor of P40's own three shock helpers into shared functions

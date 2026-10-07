@@ -104,8 +104,8 @@ E.append(("""            if strcmp(cls, 'report')
 
 # --- 1e. the token downgrade: LR_T set -> T ~= TSCORE
 # ⭐ R70/W0.1: the horizon leg of the token is T ~= TSCORE, NOT "LR_T is set" -- LR_T=200 IS scoreable.
-E.append(("""     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('TWIN_RES_CARRY')) || ~isempty(getenv('TWIN_RES_DECAY')) || ~isempty(getenv('TWIN_G_QNM')) || ~isempty(getenv('TWIN_G_TYPED')) || ~isempty(getenv('LR_T')), 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...""",
-"""     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('TWIN_RES_CARRY')) || ~isempty(getenv('TWIN_RES_DECAY')) || ~isempty(getenv('TWIN_G_QNM')) || ~isempty(getenv('TWIN_G_TYPED')) || T ~= TSCORE, 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ..."""))
+E.append(("""     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('AUSPAC_RES_CARRY')) || ~isempty(getenv('AUSPAC_RES_DECAY')) || ~isempty(getenv('AUSPAC_G_QNM')) || ~isempty(getenv('AUSPAC_G_TYPED')) || ~isempty(getenv('LR_T')), 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ...""",
+"""     ternary(DIAG || numel(REGSEL) < 3 || ~isempty(ARMSEL) || ~isempty(getenv('AUSPAC_RES_CARRY')) || ~isempty(getenv('AUSPAC_RES_DECAY')) || ~isempty(getenv('AUSPAC_G_QNM')) || ~isempty(getenv('AUSPAC_G_TYPED')) || T ~= TSCORE, 'LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)', 'LR NEUTRALITY PROBE'), ..."""))
 
 # --- 1f. VARS: add the two STOCK objects
 E.append(("""        'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_W','AU_RW_L','AU_S_GAP','AU_S_BAR','AU_B_ROW','AU_B_G','AU_GOV_DEBT_RES', ...
@@ -177,7 +177,7 @@ E.append(("""            if ~okobj
                 continue
             end"""))
 
-patch('dd_twin/probes/lr_probe.m', E)
+patch('auspac/probes/lr_probe.m', E)
 
 # ============================================================ 2. check_lr_neutrality.py
 C = []
@@ -187,7 +187,7 @@ C.append(('''⚠ STATED LIMITS.
   (1) It sees only the terminal and half-horizon values the probe printed; a wall passing at T with a large T/2 deviation is
       flagged HDEP (horizon-dependent) and DISCLOSED, never failed -- the charter walls the terminal.
   (2) The probe's stock objects for NFA and government debt are PROXIES (cumulated flow balances, AU_NFA_BAR, the revenue
-      residual stock); the twin carries no NFA or debt STOCK (ledger row 8.1). A pass on a proxy is a pass on the proxy.
+      residual stock); the auspac carries no NFA or debt STOCK (ledger row 8.1). A pass on a proxy is a pass on the proxy.
   (3) A truncated report (no completion token) is NOT MEASURED -- never a pass, never a kill.
 ''', '''⭐⭐ R70 -- THE HORIZON AND THE SETTLED CLAUSE (PRINCIPAL RULING, register §1.-468; STANDING_CLAUSES v9; ROW W0.1, 2026-09-19).
   "on the horizon, let's make it T=200; if it hasn't converged by then it never will." T = 200 is the ONLY scoreable horizon
@@ -204,7 +204,7 @@ C.append(('''⚠ STATED LIMITS.
   (1) It sees only the terminal, the half-horizon and the T-40 values the probe printed; a wall passing at T with a large T/2
       deviation is flagged HDEP (horizon-dependent) and DISCLOSED, never failed -- the charter walls the terminal.
   (2) The probe's stock objects for NFA and government debt are PROXIES (cumulated flow balances, AU_NFA_BAR, the revenue
-      residual stock); the twin carries no NFA or debt STOCK (ledger row 8.1). A pass on a proxy is a pass on the proxy.
+      residual stock); the auspac carries no NFA or debt STOCK (ledger row 8.1). A pass on a proxy is a pass on the proxy.
   (3) A truncated report (no completion token) is NOT MEASURED -- never a pass, never a kill.
   (4) ⚠ THE SETTLED LEG IS TWO POINTS, NOT A PATH. It reads x(T) and x(T-40) only, so a path OSCILLATING with a period near
       40 quarters (or any multiple) can sit at the same value at both reads and score SETTLED while still moving. It catches
@@ -456,7 +456,7 @@ C.append(("""    case('S10 a HEALED pinned row is disclosed, no kill', _syn(good
          'FAIL', True, 'VERDICT MISMATCH')
     shutil.rmtree(d, ignore_errors=True)"""))
 
-patch('dd_twin/aux/check_lr_neutrality.py', C)
+patch('auspac/aux/check_lr_neutrality.py', C)
 
 # ============================================================ 3. cmp_lr_verdicts.py (historical evidence, made format-aware)
 V = []

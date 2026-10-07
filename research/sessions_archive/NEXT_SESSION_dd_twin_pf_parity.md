@@ -1,15 +1,15 @@
 # NEXT SESSION — dd-twin: the PF parity exhibits (§6.2/§6.3 + PF §6.5), unblocked by §1.-85
 
 > **EXECUTED at §1.-86 (2026-08-21).** Evidence: `research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/`
-> (rules + FINDINGS), reports `dd_twin/parity/pf_monetary_irf_report.txt`,
-> `dd_twin/parity/pf_e2_e3_report.txt`, `dd_twin/gates/pf_gates_twin_report.txt`.
+> (rules + FINDINGS), reports `auspac/parity/pf_monetary_irf_report.txt`,
+> `auspac/parity/pf_e2_e3_report.txt`, `auspac/gates/pf_gates_auspac_report.txt`.
 > Stage 2 of the roadmap (⛔ Checkpoint A) is next. This file is retained as the
 > stage-1 brief of record; do not re-execute.
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 20b4c6e6 (WORKING TREE DIRTY — §1.-85 uncommitted) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-21 -->
 
 **Read first, in order:** register §1.-85 (and §1.-84(6) for how LEG C got here);
-`dd_twin/README.md` §1.-85 bullet; `research/model_build/dd_twin_port/dd_twin_leg_c_horizon_2026-08-21/FINDINGS.md`
+`auspac/README.md` §1.-85 bullet; `research/model_build/dd_twin_port/dd_twin_leg_c_horizon_2026-08-21/FINDINGS.md`
 (§3 has the one FAILED prediction and what it sharpens);
 `research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md` §6 (the parity doctrine this
 session executes against). Memory: `project_dd_twin_leg_c_horizon_2026_08_21`.

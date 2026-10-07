@@ -1,0 +1,53 @@
+MANIFEST -- the AUSPAC FROZEN PARITY RECORD
+==============================================================================
+
+WHY THIS EXISTS. §1.-68 accepted the loss of the R1/R2 BK uniqueness certificate
+on the understanding that the PARITY RECORD carries the evidence in its place,
+anchored to the last certified ll vintage. A record that can be silently re-run or
+edited after cutover carries nothing. These hashes are what make it evidence.
+
+SEALED: yes
+  -- RE-FROZEN and re-sealed under the register entry cited below (a versioned
+     re-freeze, not a fresh take). Drift against the live reports is again a FAILURE.
+taken:  2026-10-07
+auspac model consumption_joint.mod sha256: 13fef0f89b9e7985be81ce28be4161721d922af4290839a16863d847da6a46af
+register: §1.-735 2026-10-07 (dd_twin/ renamed auspac/; battery RN2, model 3ccc44b8f675 unchanged)
+
+file                               sha256                                                                bytes
+pf_phase0_report.txt               cf80334a4eada2a6271557c619f162fe8d4d608dbab48fc0c52732b34b4d3bd0       2898
+pf_phase2_report.txt               4d1177395cc16ed810f57a18a56b71addc6a2d2cdf691eb0b899dbd20a51f8be      24987
+pf_monetary_irf_report.txt         c1f19a1697de14e4e5e8b7bdd965786d7a55f09ecb50e425eab37b49fc1e4964      12275
+pf_e2_e3_report.txt                c1a0f94b4090b75938f2234f20e3a2cd0a6825e1725b2db1041c1807b1eca398       7669
+pf_gates_auspac_report.txt         dc808ec22244e758419423247dd5d6fbac0689e4f317019f084dce76e6ec9015      15414
+pilot_gate_report.txt              1acfc26dd76e9f6b35ad5dcbad2921a07a498b14dcde982b244dd26e21531d30      13870
+monetary_irf_report.txt            4c725d3e6d6050f191d95e04b30c7f51b920da732a350c94c40471c791d4cdad      19834
+tot_parking_report.txt             cccea2780fdc7bfd2e8ac9ae0e853d04f63e86e4521c2e22a102330be366cbe0      15592
+govt_shock_report.txt              94425a67c116bbf5af61950a28116054f14afdf2c3a8fbc5ffc939198113a266       3911
+cutover_package_report.txt         9dc23f7de1c5b467dc6a1aec5f2a6726ff7b6c79957a1d79271bc8ea7ca896a3      11455
+rb3a_probe_report.txt              7e35cef63d432c33aa5064d82777aa2efa6c506172a1149370094fd857293329       6774
+
+source paths (under auspac/):
+  pf_phase0_report.txt               <- probes/pf_phase0_report.txt
+  pf_phase2_report.txt               <- probes/pf_phase2_report.txt
+  pf_monetary_irf_report.txt         <- parity/pf_monetary_irf_report.txt
+  pf_e2_e3_report.txt                <- parity/pf_e2_e3_report.txt
+  pf_gates_auspac_report.txt         <- gates/pf_gates_auspac_report.txt
+  pilot_gate_report.txt              <- gates/pilot_gate_report.txt
+  monetary_irf_report.txt            <- parity/monetary_irf_report.txt
+  tot_parking_report.txt             <- parity/tot_parking_report.txt
+  govt_shock_report.txt              <- parity/govt_shock_report.txt
+  cutover_package_report.txt         <- parity/cutover_package_report.txt
+  rb3a_probe_report.txt              <- probes/rb3a_probe_report.txt
+
+VERDICT TOKENS AT THE TIME OF FREEZING:
+  pf_phase0_report.txt               PF PHASE-0 PROBE: PASS — AUSPAC solves under perfect foresight
+  pf_phase2_report.txt               PF PHASE-2 PROBE: PASS — AUSPAC has a forward-expectations regime
+  pf_monetary_irf_report.txt         PF PARITY (§6.2 monetary, auspac-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+  pf_e2_e3_report.txt                PF E2/E3 (§6.3): ALL WALLS PASS
+  pf_gates_auspac_report.txt         PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+  pilot_gate_report.txt              PILOT GATE: ALL PASS
+  monetary_irf_report.txt            PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 5 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+  tot_parking_report.txt             PARITY 2 (permanent ToT parking): WALL FAILURE
+  govt_shock_report.txt              PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+  cutover_package_report.txt         CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+  rb3a_probe_report.txt              RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)

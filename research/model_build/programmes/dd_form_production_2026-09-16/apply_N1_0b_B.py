@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROW N1.0b OPTION (B) — PRINCIPAL RULING, 2026-09-19. The twin's forward efficiency trend is
+"""ROW N1.0b OPTION (B) — PRINCIPAL RULING, 2026-09-19. The auspac's forward efficiency trend is
 DERIVED from its own history ('full') instead of IMPOSED at the RBA assumption ('rba').
 
 Principal: "do the (b) i dont care about the assumption, that's something to worry about when we
@@ -11,7 +11,7 @@ projection must AGREE; which of the two moves is, at this stage, an implementati
 import argparse, sys, pathlib
 
 EDITS = [
- ('dd_twin/parity/twin_baseline.m',
+ ('auspac/parity/auspac_baseline.m',
   "    G_PROD_RBA = 0.175 / 100;          % 0.7 %/yr, RBA long-run productivity assumption\n    effreg = 'rba';",
   "    G_PROD_RBA = 0.175 / 100;          % 0.7 %/yr, RBA long-run productivity assumption\n"
   "    % ⭐⭐ ROW N1.0b OPTION (B), PRINCIPAL RULING 2026-09-19 (register §1.-465). DEFAULT FLIPPED\n"
@@ -26,17 +26,17 @@ EDITS = [
   "    % ⚠ 0.7324 is NOT 0.75, so this SHRINKS the disagreement ~10x rather than removing it.\n"
   "    % 'rba' and 'terminal' remain available as sensitivity modes, unchanged.\n"
   "    effreg = 'full';"),
- ('dd_twin/blocks/twin_bgp_rate.m',
+ ('auspac/blocks/auspac_bgp_rate.m',
   "%   eff_regime  the efficiency convention. DEFAULT 'rba' (the RBA assumption, IMPOSED).\n%               Pass the alternative explicitly to read AU_EFF_L's own history instead.",
-  "%   eff_regime  the efficiency convention, in twin_baseline's own vocabulary. DEFAULT 'full'\n"
-  "%               (AU_EFF_L's own history), matching twin_baseline's default since ROW N1.0b (B).\n"
+  "%   eff_regime  the efficiency convention, in auspac_baseline's own vocabulary. DEFAULT 'full'\n"
+  "%               (AU_EFF_L's own history), matching auspac_baseline's default since ROW N1.0b (B).\n"
   "%               Pass 'rba' to impose the RBA assumption instead."),
- ('dd_twin/blocks/twin_bgp_rate.m',
+ ('auspac/blocks/auspac_bgp_rate.m',
   "if nargin < 2 || isempty(eff_regime), eff_regime = 'rba'; end",
   "if nargin < 2 || isempty(eff_regime), eff_regime = 'full'; end"),
- ('dd_twin/blocks/twin_bgp_rate.m',
+ ('auspac/blocks/auspac_bgp_rate.m',
   "  case 'derived'\n    det.g_EFF = drift('AU_EFF_L');\n    det.eff_source = 'derived from AU_EFF_L history';",
-  "  case 'full'\n    det.g_EFF = drift('AU_EFF_L');\n    det.eff_source = 'derived from AU_EFF_L''s own history (twin_baseline ''full'')';"),
+  "  case 'full'\n    det.g_EFF = drift('AU_EFF_L');\n    det.eff_source = 'derived from AU_EFF_L''s own history (auspac_baseline ''full'')';"),
 ]
 
 def main():

@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit) | repo-head: 2fbc2ebc | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW DR3 — THE DELEGATED RULINGS AFTER §1.-396, AND THE RE-ORDER QUESTION MEASURED (row M13)
-Tag: DR3P (documentary + a measurement from archived artefacts; no MATLAB, no battery, no `.done`, no `dd_twin/` file edited)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Tag: DR3P (documentary + a measurement from archived artefacts; no MATLAB, no battery, no `.done`, no `auspac/` file edited)
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_M13_evidence/m13_overlap.py, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_M13_evidence/m13_overlap_output.txt, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_M13_evidence/scan_head_to_3_8C.txt, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_M13_evidence/scan_head_to_3_7.txt, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_M13_evidence/head_biphasic_legs.csv
 Snapshot: research/model_build/dd_twin_port/lean/snap_DR3/
 ## Object

@@ -1,5 +1,5 @@
-% build_joint_pf — the PERFECT-FORESIGHT variant of the twin's joint simulation model
-% (register §1.-80). Runs with CWD = dd_twin/model/.
+% build_joint_pf — the PERFECT-FORESIGHT variant of the auspac's joint simulation model
+% (register §1.-80). Runs with CWD = auspac/model/.
 %
 % IT IS THE SAME MODEL. Identical cherrypicked inputs, identical equations, identical
 % parameters — the ONLY difference is the preprocessor option line that `aggregate`
@@ -11,17 +11,17 @@
 % PAID FOR THE LESSON. §1.-66 recorded it as "unknown-#1 blocker": production's PFMODE
 % could not be made to work until the line-1 `options: stochastic` directive was
 % REMOVED, and the suspicion that perfect foresight was incompatible with trending
-% variables turned out to be false — "PF + trend-vars is FINE". The twin's joint model
+% variables turned out to be false — "PF + trend-vars is FINE". The auspac's joint model
 % has carried `stochastic` on line 1 since §1.-70 because `build_joint.m` asks for it,
 % so a PF solve of `consumption_joint.mod` would have hit exactly the same wall.
 %
 % The two .mod files are kept SIDE BY SIDE rather than one being switched, because the
-% backward model is the twin's production object — every gate and every parity exercise
+% backward model is the auspac's production object — every gate and every parity exercise
 % runs against it — and a build that silently changed its solve mode would be the
 % §1.-56 failure mode. Both are TRACKED, and their equation blocks must be identical;
 % probes/pf_phase0_probe.m asserts that byte-for-byte.
 
-root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 
 inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption');
                         fullfile(root, 'simulation', 'estimation', 'policy');

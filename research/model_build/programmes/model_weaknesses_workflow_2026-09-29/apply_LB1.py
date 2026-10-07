@@ -5,11 +5,11 @@ estimation copy of employment.mod (the dummies never reach the joint model). The
   A blocks/employment_xcovid_nls.m : NEW (copied from research/model_build/programmes/model_weaknesses_workflow_2026-09-29/staged/).
   B blocks/employment.m            : after the full-sample conditional NLS, call it and adopt its legs (the R89 rule below is unchanged).
   C blocks/employment.m            : the block report prints both fits.
-Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_LB1.py [--root <dd_twin dir>] [--dry]"""
+Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_LB1.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib, re, shutil
 args = sys.argv[1:]; dry = '--dry' in args
 here = pathlib.Path(__file__).resolve().parent
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else here.parents[1] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else here.parents[1] / 'auspac'
 SENT = 'ROW LB1'
 F = {'m': root / 'blocks' / 'employment.m'}; NEW = root / 'blocks' / 'employment_xcovid_nls.m'; STG = here / 'staged' / 'employment_xcovid_nls.m'
 T = {k: p.read_text() for k, p in F.items()}

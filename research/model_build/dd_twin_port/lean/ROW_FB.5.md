@@ -68,7 +68,7 @@ If they do not, this joins FB.2 and FB.3 and the answer is that the battery's co
 # ATTEMPTED VERIFICATION (2026-09-18) — **NOT COMPLETED. THE INSTRUMENT DISAGREES WITH THE PROFILER, AND THE MACHINE IS SWAPPING.**
 
 The three checks were built and two of three runs completed. **Neither result is reportable**, for two independent reasons. The
-patch is fully reverted — `git status` shows `dd_twin/model/` clean.
+patch is fully reverted — `git status` shows `auspac/model/` clean.
 
 ## What was built
 `PF_R1_LAST` (opt-in, default off): run the R1 step only on the pass about to exit the `kfp` loop. The worst-boundary-move block

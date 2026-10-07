@@ -21,14 +21,14 @@ document's §0 (rulings P-1…P-8), §3 (design principles) and §5 (standing ru
 ## 1. V0 — verify before the first edit (report the table to the principal)
 | item | value at writing | verify with |
 |---|---|---|
-| model of record | `consumption_joint.mod` **dd2caa585727**; `_mce` 2f59c5616299; `_hyb` c82a0ef649b5 | `md5 -q dd_twin/model/consumption_joint*.mod` |
+| model of record | `consumption_joint.mod` **dd2caa585727**; `_mce` 2f59c5616299; `_hyb` c82a0ef649b5 | `md5 -q auspac/model/consumption_joint*.mod` |
 | head / tree | c883f1b5; §1.-523…-536 and the IG0/IG1s edits UNCOMMITTED on top | `git log --oneline -1; git status --short` |
-| last scored battery | **L118A** (IG1s). Next tag **L119A** | `ls -t dd_twin/*.done \| head -1` |
-| D0 | OPEN — 12 standing rows, no new failure | `python3 dd_twin/aux/check_lr_neutrality.py` |
-| D1–D5 | PASS; scoreboard NO KILL | `python3 dd_twin/aux/check_three_regime.py` |
-| guards | only **Z** (45) and **Q** (32) fail | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| calibration | stamped dd2caa585727: YUP −0.00127173539579, NADD −0.00355566555505 | `python3 dd_twin/aux/check_rebase_calibration.py` |
-| discrepancy | wall-in-waiting FAILS: max \|SD\|/GDP 9.354e-03, drift **+0.651 pp** Q1→Q200 | `zsh dd_twin/run_sector_probe.sh`; section (D) of `probes/sector_layer_report.txt` |
+| last scored battery | **L118A** (IG1s). Next tag **L119A** | `ls -t auspac/*.done \| head -1` |
+| D0 | OPEN — 12 standing rows, no new failure | `python3 auspac/aux/check_lr_neutrality.py` |
+| D1–D5 | PASS; scoreboard NO KILL | `python3 auspac/aux/check_three_regime.py` |
+| guards | only **Z** (45) and **Q** (32) fail | `zsh auspac/aux/run_guard_sweep.sh` |
+| calibration | stamped dd2caa585727: YUP −0.00127173539579, NADD −0.00355566555505 | `python3 auspac/aux/check_rebase_calibration.py` |
+| discrepancy | wall-in-waiting FAILS: max \|SD\|/GDP 9.354e-03, drift **+0.651 pp** Q1→Q200 | `zsh auspac/run_sector_probe.sh`; section (D) of `probes/sector_layer_report.txt` |
 | machine | 1-min idle sleep; hold `caffeinate -dimsu` for the session | `pgrep -fl caffeinate` |
 | `dynare/` | untouched | `git status --short dynare/` |
 

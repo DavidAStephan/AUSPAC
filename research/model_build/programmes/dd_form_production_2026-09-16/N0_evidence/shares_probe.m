@@ -2,7 +2,7 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_conf
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-T = 400; [init, innov0, exon, last] = twin_baseline(T); s = simul_backward_model(init, T, innov0);
+T = 400; [init, innov0, exon, last] = auspac_baseline(T); s = simul_backward_model(init, T, innov0);
 v = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_IG','AU_IV_L','AU_REST_DEM'};
 for q = [1 50 100 200 300 400]
   d = last + q; y = s.AU_YER(d).data; fprintf('Q%-3d YER %10.1f |', q, y);

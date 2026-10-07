@@ -2,8 +2,8 @@
 % No solve: this tests the GENERATOR and the compiled dimensions (P1), nothing economic.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'dd_twin');
-assert(isfolder(root), 'n14: dd_twin not at %s', root);
+root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'auspac');
+assert(isfolder(root), 'n14: auspac not at %s', root);
 addpath(root); addpath(fullfile(root,'model')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'blocks'));
 cd(fullfile(root,'model'));
 info = build_joint_mce(struct('mode','mce','fin',true));  %#ok<NASGU>

@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-105. Successor to `DECISION_RULE_G.md`. Probe `dd_twin/probes/baseline_residual_probe.m`.
+Register §1.-105. Successor to `DECISION_RULE_G.md`. Probe `auspac/probes/baseline_residual_probe.m`.
 **Report-only.** `twin_baseline` gains `opts.res_carry` / `opts.res_decay`, **default `'none'`,
 which leaves the shipped baseline bit-identical**; only this probe passes anything else.
 

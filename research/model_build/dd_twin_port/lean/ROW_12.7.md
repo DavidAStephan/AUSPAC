@@ -113,7 +113,7 @@ never rewritten. Had they been left in place, five L96B reports would have sat t
 passes (Trap 43).
 
 **The fix — one adjudicated fix, as the working rule allows.** The rewrite moves into a shared
-function [`dd_twin/model/apply_live_n_target.m`](../../dd_twin/model/apply_live_n_target.m), called by
+function [`auspac/model/apply_live_n_target.m`](../../dd_twin/model/apply_live_n_target.m), called by
 **both** `build_joint.m` and `build_joint_pf.m`. Two call sites that must agree are a drift hazard;
 now the generated text is identical by construction rather than by inspection. Verified on a scratch
 clone: all three joint models carry the live target, and `consumption_joint` still compiles 391 endo /

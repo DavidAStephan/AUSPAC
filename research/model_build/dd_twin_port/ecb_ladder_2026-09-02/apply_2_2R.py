@@ -1,5 +1,5 @@
 import os
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')  # apply_2_2R.py: apply_2_2.py re-cut for the POST-2.1 layout (2026-09-03); anchors re-verified against snapshot_pre_2_2R/
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')  # apply_2_2R.py: apply_2_2.py re-cut for the POST-2.1 layout (2026-09-03); anchors re-verified against snapshot_pre_2_2R/
 def load(p): return open(p).read()
 def save(p,s): open(p,'w').write(s)
 def rep(s,old,new,cnt=1):
@@ -14,7 +14,7 @@ s=rep(s,"""  [name='AU_CPI']
                       + au_pc_omega*AU_PI_M/100 )
   + au_pc_gst*AU_TAU_GST_GAP/100
   + res_AU_PQ_C;
-""","""  // ⭑⭑⭑ LADDER ROW 2.2 / STAGE 3b (2026-09-03, PREREG_2_2_STAGE_3B_AU_PQ_REPOINT.md): THE TWIN's CPI
+""","""  // ⭑⭑⭑ LADDER ROW 2.2 / STAGE 3b (2026-09-03, PREREG_2_2_STAGE_3B_AU_PQ_REPOINT.md): THE AUSPAC's CPI
   // IS PRODUCTION's HEADLINE pi_au (au_pac.mod:2293), the object the certified cpi_inflation_* legs
   // measure (§1.-272). AU_PI_AU is PERCENT (STAGE 3a), so /100 is the ONE visible bridge and the only
   // term. TWO repairs land in this line: the AGGREGATE (food, energy, rent join the core) and the AR
@@ -80,9 +80,9 @@ save(p,s); print('prices.m ok')
 # ---------------- shock_legs.m : the comment that said "until row 2.2 repoints it"
 p='parity/shock_legs.m'; s=load(p)
 s=rep(s,"""% certified cpi_inflation_* columns are production's HEADLINE pi_au (make_shock_csvs.m:22); the
-% twin's AU_PQ law is pi_c-SHAPED (CORE) until row 2.2 repoints it to AU_PI_AU. §1.-272 measured
+% auspac's AU_PQ law is pi_c-SHAPED (CORE) until row 2.2 repoints it to AU_PI_AU. §1.-272 measured
 ""","""% certified cpi_inflation_* columns are production's HEADLINE pi_au (make_shock_csvs.m:22); the
-% twin's AU_PQ law WAS pi_c-SHAPED (CORE) until row 2.2 / STAGE 3b (2026-09-03) repointed it to
+% auspac's AU_PQ law WAS pi_c-SHAPED (CORE) until row 2.2 / STAGE 3b (2026-09-03) repointed it to
 % AU_PI_AU -- from then on the scored leg is the HEADLINE and this shadow is the CORE beside it,
 % which is what makes the two readable apart. §1.-272 measured
 """)

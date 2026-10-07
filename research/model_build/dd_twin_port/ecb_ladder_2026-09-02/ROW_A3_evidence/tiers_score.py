@@ -13,7 +13,7 @@ missing magnitude alone contributes 3. Summing it is arithmetic over labels, and
 positional decode exactly.
 
 NOTHING IS TYPED THAT CAN BE READ. The RECORDED clause-2 pairs every attempt must reproduce (control
-C2) are PARSED out of `dd_twin/aux/revert_replay_report.txt`, never re-keyed; so are each attempt's
+C2) are PARSED out of `auspac/aux/revert_replay_report.txt`, never re-keyed; so are each attempt's
 counted clauses and the per-row states. The tier thresholds are irrelevant here because the tier
 decision is already encoded in the committed `tiers_missed` field.
 
@@ -23,8 +23,8 @@ EXIT:   0 if every control passes, 1 otherwise.
 import csv, io, math, os, re, subprocess, sys
 
 E = 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/'
-EQREL = 'dd_twin/parity/equivalence_legs.csv'
-REPORT = 'dd_twin/aux/revert_replay_report.txt'
+EQREL = 'auspac/parity/equivalence_legs.csv'
+REPORT = 'auspac/aux/revert_replay_report.txt'
 
 # (tag, ledger rows) -> (pre, post). IDENTICAL to revert_replay.py's EQV, which is the precedent.
 EQV = {
@@ -39,11 +39,11 @@ ORDER = ['L31C', 'L34A', 'L35B', 'L54A', 'L55A', 'L26A']
 # Attempts with NO scored csv -- named so they are visibly UNSCORED rather than silently absent.
 NOCSV = {'L14A': '1.4', 'L38D': '4b-M6'}
 # Post-T2.1 reverts, scored as CONTEXT (they are not in T2.1's historical set).
-CONTEXT = [('3.7 (L67A)', 'dd_twin/parity/equivalence_legs.csv',
+CONTEXT = [('3.7 (L67A)', 'auspac/parity/equivalence_legs.csv',
             E + 'ROW_3_7_evidence/dryrun_clause3/equivalence_legs.csv'),
-           ('3.2b (L67A)', 'dd_twin/parity/equivalence_legs.csv',
+           ('3.2b (L67A)', 'auspac/parity/equivalence_legs.csv',
             E + 'ROW_3_2b_evidence/dryrun/equivalence_legs.csv'),
-           ('B2 (L65B)', 'dd_twin/parity/equivalence_legs.csv',
+           ('B2 (L65B)', 'auspac/parity/equivalence_legs.csv',
             E + 'ROW_B2_evidence/dryrun/equivalence_legs.csv')]
 
 out = []

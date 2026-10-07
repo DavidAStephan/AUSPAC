@@ -1,4 +1,4 @@
-% mw22_consumption_accounting -- ROW MW2.2 (register §1.-701), MEASUREMENT ONLY on the live tree (CWD dd_twin/model, called by name).
+% mw22_consumption_accounting -- ROW MW2.2 (register §1.-701), MEASUREMENT ONLY on the live tree (CWD auspac/model, called by name).
 % Exact additive accounting of consumption's response: log C's level deviation at h equals the cumulative sum over quarters 1..h of
 % every term of its growth equation (consumption_joint.mod, AU_HH_COR), shocked minus no-shock. The error-correction term
 % ecm*(TARGET(-1) - log C(-1)) is split into one part per TARGET component plus the own-level feedback -ecm*log C(-1).
@@ -12,7 +12,7 @@ T = 200; H = [1 2 3 4 6 8 10 12 16 20 30 40];
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0 = M_.params; pv = @(n) M_.params(strcmp(M_.param_names, n));
-[init, innov0, exon, last, ~] = twin_baseline(T); rs = (last-1):(last+T);   % two pre-launch quarters for the lags
+[init, innov0, exon, last, ~] = auspac_baseline(T); rs = (last-1):(last+T);   % two pre-launch quarters for the lags
 P('mw22_consumption_accounting | %s | model %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm')), strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
 RF = {'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0,'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0};
 iPQ = find(strcmp(exon,'res_AU_PQ_NM'));

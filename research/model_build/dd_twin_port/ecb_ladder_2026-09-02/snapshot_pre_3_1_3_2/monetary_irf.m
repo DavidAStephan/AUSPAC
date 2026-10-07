@@ -1,33 +1,33 @@
 % monetary_irf — THE FIRST PARITY EXERCISE (register §1.-70 Step 2; parity doctrine
 % in research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md §6).
 %
-% Compares the twin-R0 response to a 100bp policy-rate innovation against the
+% Compares the auspac-R0 response to a 100bp policy-rate innovation against the
 % CERTIFIED ll R0 answer, leg by leg: consumption, business investment, dwelling
 % investment, prices and employment (register §1.-73 extends the last three).
 % Both sides of the comparison are READ, never
 % assumed: the certified peak and the shock convention come out of
 % dynare/pins/CURRENT_IRF_PINS.txt at run time (read-only; hardcoded baselines have
-% silently decoupled from the model at least three times), and the twin side is
+% silently decoupled from the model at least three times), and the auspac side is
 % simulated from the compiled joint model.
 %
-% THE TWIN IS EXPECTED TO MISS, AND BY A LOT. It carries one behavioural block. The
+% THE AUSPAC IS EXPECTED TO MISS, AND BY A LOT. It carries one behavioural block. The
 % point of this script is to stand the harness up and MEASURE the gap, attributing
 % every part of it to missing blocks or to the form change. Walls are the §6
 % provisional values and they are NEVER tuned toward.
 %
-% CWD CONTRACT: runs with CWD = dd_twin/model/ (needs the compiled
+% CWD CONTRACT: runs with CWD = auspac/model/ (needs the compiled
 % consumption_joint), called BY NAME with parity/ on the path — never via run().
 % Judge by monetary_irf_report.txt's final token, never the exit code.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'monetary_irf: CWD must be dd_twin/model');
-root   = fileparts(pwd);                                  % dd_twin/
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'monetary_irf: CWD must be auspac/model');
+root   = fileparts(pwd);                                  % auspac/
 repo   = fileparts(root);                                 % repo root
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
 report  = fullfile(root, 'parity', 'monetary_irf_report.txt');
 
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):\n');
+frep('dd-auspac PARITY EXERCISE 1 — monetary IRF, EIGHT legs (auspac-R0 vs certified ll R0):\n');
 frep('  consumption | business investment | dwelling investment | prices | employment |\n');
 frep('  term structure | exchange rate | unemployment\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
@@ -42,13 +42,13 @@ allpass = true;
 % exercise 15x-148x, §6.2 11x-19x) while SIGN passed on 15 of 15 and every structural wall was
 % green. The misses are attributed to belief-layer content that is MEASURED ABSENT AND
 % PERMANENT — yh_ratio_hat (54.6 % of production's consumption expectation, no constructible
-% twin state), ih's a_ih_ph/a_ih_pnew (no house-price index, no IH deflator, §1.-96), n_nm's
+% auspac state), ih's a_ih_ph/a_ih_pnew (no house-price index, no IH deflator, §1.-96), n_nm's
 % population leg (KILLED at K7 on a perceived persistence of 0.9863, above the MEASURED kind-ll
 % ceiling, §1.-99) and exports' w_x_res/w_x_ag (61.6 % of that block's weight, §1.-100). NO
 % SCHEDULED WORK CLOSES THESE, so a BLOCKING magnitude wall tests the roadmap, not the model.
 %
 % ⚠⚠ AND THE COST IS STATED, NOT MINIMISED: BY THE 2026-08-18 RULING'S OWN TEST — "does a gate
-% script compute a pass/fail flag from it?" — MAGNITUDE STOPS BEING A WALL HERE. THE TWIN SHIPS
+% script compute a pass/fail flag from it?" — MAGNITUDE STOPS BEING A WALL HERE. THE AUSPAC SHIPS
 % WITH NO BLOCKING TEST THAT ITS RESPONSES ARE THE RIGHT SIZE. That is a real weakening and the
 % register carries it in those words.
 %
@@ -85,7 +85,7 @@ ll_lnC_peak  = str2double(tok{1});
 ll_lnIB_peak = str2double(tok{2});
 ll_lnIH_peak = str2double(tok{3});
 
-% Certified CPI inflation peak (object-matched to the twin's CPI price host) and the
+% Certified CPI inflation peak (object-matched to the auspac's CPI price host) and the
 % VA-deflator line beside it as a COMPARATOR ONLY — no flag is computed from piQ.
 tok = regexp(pintxt, '100bp eps_i: pi_au\s+peak ([-+][0-9.]+) %/q @Q(\d+)', 'tokens', 'once');
 assert(~isempty(tok), 'monetary_irf: certified pi_au peak not found in the pin file');
@@ -94,7 +94,7 @@ tok = regexp(pintxt, '100bp eps_i: piQ\s+peak ([-+][0-9.]+) %/q @Q(\d+)', 'token
 ll_piQ_peak = str2double(tok{1}); ll_piQ_q = str2double(tok{2});
 
 % Certified unemployment-gap peak. Employment under eps_i is NOT in the registry —
-% see the employment leg below — so this is what the twin's employment sign is read
+% see the employment leg below — so this is what the auspac's employment sign is read
 % against: unemployment rises on a tightening, so employment must fall.
 tok = regexp(pintxt, '100bp eps_i: u_gap peak ([-+][0-9.]+) pp @Q(\d+)', 'tokens', 'once');
 ll_ugap_peak = str2double(tok{1}); ll_ugap_q = str2double(tok{2});
@@ -145,22 +145,22 @@ frep('\n  shock convention 100bp eps_i      = %.4f /q\n', shock_size);
 frep('  ln_C peak                         = %+.4f %% @Q%d\n', ll_lnC_peak, ss_lnC_q);
 frep('  ln_IB peak                        = %+.4f %% @Q%d\n', ll_lnIB_peak, ss_lnIB_q);
 frep('  ln_IH peak                        = %+.4f %% @Q%d\n', ll_lnIH_peak, ss_lnIH_q);
-frep('  pi_au peak                        = %+.4f %%/q @Q%d  (object-matched to the twin CPI host)\n', ...
+frep('  pi_au peak                        = %+.4f %%/q @Q%d  (object-matched to the auspac CPI host)\n', ...
      ll_piau_peak, ll_piau_q);
 frep('  piQ peak                          = %+.4f %%/q @Q%d  COMPARATOR ONLY — no flag is\n', ...
      ll_piQ_peak, ll_piQ_q);
-frep('    computed from it; production''s pQ_nm is a VA deflator and the twin''s host is CPI\n');
+frep('    computed from it; production''s pQ_nm is a VA deflator and the auspac''s host is CPI\n');
 frep('  u_gap peak                        = %+.4f pp @Q%d   (the employment leg''s sign reference)\n', ...
      ll_ugap_peak, ll_ugap_q);
 frep('  yhat_au peak (context)            = %+.4f %% @Q%d\n\n', ll_yhat_peak, ll_yhat_q);
 
-% ------------------------------------------------------- the twin side (SIMULATED)
+% ------------------------------------------------------- the auspac side (SIMULATED)
 % Baseline construction (inversion on history, then a no-shock forward path with
-% derived dates) is shared with every other parity exercise — see twin_baseline.m.
+% derived dates) is shared with every other parity exercise — see auspac_baseline.m.
 T = 60;
-global options_   % R10-P (§1.-319): options_.dynatol.f is set inside twin_baseline (global
+global options_   % R10-P (§1.-319): options_.dynatol.f is set inside auspac_baseline (global
                   % M_ options_); declared here so the Q1 ratchet's tolerance can read it below.
-[init, innov0, exon, last, bdesc] = twin_baseline(T);
+[init, innov0, exon, last, bdesc] = auspac_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 
 % Shocked: +100bp (in the pin file's own units) on the policy-rate residual, Q1.
@@ -173,78 +173,78 @@ sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
 rng_sim = (last+1):(last+T);
 irf_C     = 100*(log(sim1.AU_HH_COR(rng_sim).data) - log(sim0.AU_HH_COR(rng_sim).data));
 irf_igap  = sim1.AU_I_GAP(rng_sim).data - sim0.AU_I_GAP(rng_sim).data;
-% Business investment: the twin's analogue of production's ln_IB composite. Object
+% Business investment: the auspac's analogue of production's ln_IB composite. Object
 % difference disclosed — production's ln_IB is the SHARE-WEIGHTED log composite
-% w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc of two de-drifted legs; the twin's is
+% w_ib_nm*ln_ib_level_nm + w_ib_m*ln_ib_m_cyc of two de-drifted legs; the auspac's is
 % the log of the summed levels. Close, not identical.
 ib1 = sim1.AU_IB_M(rng_sim).data + sim1.AU_IB_NM(rng_sim).data;
 ib0 = sim0.AU_IB_M(rng_sim).data + sim0.AU_IB_NM(rng_sim).data;
 irf_IB = 100*(log(ib1) - log(ib0));
 [~, iqb] = max(abs(irf_IB));
-twin_IB_peak = irf_IB(iqb); twin_IB_peak_q = iqb;
+auspac_IB_peak = irf_IB(iqb); auspac_IB_peak_q = iqb;
 
 [~, iq]     = max(abs(irf_C));
-twin_peak   = irf_C(iq);
-twin_peak_q = iq;
+auspac_peak   = irf_C(iq);
+auspac_peak_q = iq;
 
 % ⚠ THE BASELINE DESCRIPTION IS DERIVED, NOT TYPED (§1.-119). It read "all residuals zero
 % except the shock" from §1.-72 until §1.-119, which was true until §1.-118 made
-% res_carry='hosts'/res_window=12 the twin_baseline DEFAULT — after which this report
-% described a baseline the twin had stopped producing. The convention is INERT for this
+% res_carry='hosts'/res_window=12 the auspac_baseline DEFAULT — after which this report
+% described a baseline the auspac had stopped producing. The convention is INERT for this
 % exercise (parity 1 differences two simulations, so a carried residual cancels), which is
 % precisely why nothing here moved and nothing caught it. Read it off the function.
-frep('TWIN R0 (backward simulation, %d quarters from %s; baseline res_carry = ''%s'',\n', ...
+frep('AUSPAC R0 (backward simulation, %d quarters from %s; baseline res_carry = ''%s'',\n', ...
      T, char(last+1), bdesc.res_carry);
-frep('  res_window = %d, res_decay = %.3g, trend %s — READ from twin_baseline, never typed;\n', ...
+frep('  res_window = %d, res_decay = %.3g, trend %s — READ from auspac_baseline, never typed;\n', ...
      bdesc.res_window, bdesc.res_decay, string(bdesc.trend));
 frep('  only the shock column differs between the two runs, so the carry cancels here):\n');
 frep('  policy-rate impulse Q1            = %+.4f %%/q  (decays at the estimated rule persistence)\n', irf_igap(1));
-frep('  AU_HH_COR peak                    = %+.6f %% @Q%d\n', twin_peak, twin_peak_q);
+frep('  AU_HH_COR peak                    = %+.6f %% @Q%d\n', auspac_peak, auspac_peak_q);
 frep('  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = %+.6f / %+.6f / %+.6f / %+.6f / %+.6f %%\n', ...
      irf_C(1), irf_C(2), irf_C(4), irf_C(8), irf_C(20));
 frep('  reverts by Q%d                     : %s (|Q%d| = %.2e vs peak %.2e)\n', ...
-     T, string(abs(irf_C(end)) < 0.25*abs(twin_peak)), T, abs(irf_C(end)), abs(twin_peak));
+     T, string(abs(irf_C(end)) < 0.25*abs(auspac_peak)), T, abs(irf_C(end)), abs(auspac_peak));
 
 % ------------------------------------------------------------------- the walls
-rel = abs(twin_peak - ll_lnC_peak) / abs(ll_lnC_peak);
-sign_ok = sign(twin_peak) == sign(ll_lnC_peak) && twin_peak ~= 0;
+rel = abs(auspac_peak - ll_lnC_peak) / abs(ll_lnC_peak);
+sign_ok = sign(auspac_peak) == sign(ll_lnC_peak) && auspac_peak ~= 0;
 
-frep('\n--- §6 PROVISIONAL WALLS (twin-R0 vs ll-R0: 1e-2 relative on peak, sign and peak\n');
+frep('\n--- §6 PROVISIONAL WALLS (auspac-R0 vs ll-R0: 1e-2 relative on peak, sign and peak\n');
 frep('    quarter exact). NEVER tuned toward; every miss disclosed. ---\n');
 frep('WALL P1 sign of the consumption peak matches the certified ll answer : %s\n', string(sign_ok));
 if ~sign_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P2 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', rel, BAND_R0, rel/BAND_R0, string(rel < BAND_R0));
 t3_n = t3_n + 1; if ~(rel < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if rel/BAND_R0 > t3_worst, t3_worst = rel/BAND_R0; t3_worst_leg = 'consumption'; end
-frep('WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
-     twin_peak_q, ss_lnC_q, string(twin_peak_q == ss_lnC_q));
-if twin_peak_q ~= ss_lnC_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
+frep('WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q%d vs certified Q%d : %s\n', ...
+     auspac_peak_q, ss_lnC_q, string(auspac_peak_q == ss_lnC_q));
+if auspac_peak_q ~= ss_lnC_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
 % --- second leg: business investment.
-relB = abs(twin_IB_peak - ll_lnIB_peak) / abs(ll_lnIB_peak);
-signB_ok = twin_IB_peak ~= 0 && sign(twin_IB_peak) == sign(ll_lnIB_peak);
-frep('\nTWIN R0 business investment (AU_IB_M + AU_IB_NM):\n');
+relB = abs(auspac_IB_peak - ll_lnIB_peak) / abs(ll_lnIB_peak);
+signB_ok = auspac_IB_peak ~= 0 && sign(auspac_IB_peak) == sign(ll_lnIB_peak);
+frep('\nAUSPAC R0 business investment (AU_IB_M + AU_IB_NM):\n');
 frep('  peak %+.6f %% @Q%d against a certified ln_IB peak of %+.4f %%\n', ...
-     twin_IB_peak, twin_IB_peak_q, ll_lnIB_peak);
+     auspac_IB_peak, auspac_IB_peak_q, ll_lnIB_peak);
 frep('WALL P4 sign of the business-investment peak matches : %s\n', string(signB_ok));
 if ~signB_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P5 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relB, BAND_R0, relB/BAND_R0, string(relB < BAND_R0));
 t3_n = t3_n + 1; if ~(relB < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if relB/BAND_R0 > t3_worst, t3_worst = relB/BAND_R0; t3_worst_leg = 'business inv'; end
-frep('WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
-     twin_IB_peak_q, ss_lnIB_q, string(twin_IB_peak_q == ss_lnIB_q));
-if twin_IB_peak_q ~= ss_lnIB_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
+frep('WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q%d vs certified Q%d : %s\n', ...
+     auspac_IB_peak_q, ss_lnIB_q, string(auspac_IB_peak_q == ss_lnIB_q));
+if auspac_IB_peak_q ~= ss_lnIB_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
-% --- third leg: DWELLING INVESTMENT, the first twin block with a live policy-rate
+% --- third leg: DWELLING INVESTMENT, the first auspac block with a live policy-rate
 % channel into investment (its kind-ll component is AU_I_GAP at the imposed a_ih_uc).
 irf_IH = 100*(log(sim1.AU_IH(rng_sim).data) - log(sim0.AU_IH(rng_sim).data));
 [~, iqh] = max(abs(irf_IH));
-twin_IH_peak = irf_IH(iqh); twin_IH_peak_q = iqh;
-relH = abs(twin_IH_peak - ll_lnIH_peak) / abs(ll_lnIH_peak);
-signH_ok = twin_IH_peak ~= 0 && sign(twin_IH_peak) == sign(ll_lnIH_peak);
-frep('\nTWIN R0 dwelling investment (AU_IH):\n');
+auspac_IH_peak = irf_IH(iqh); auspac_IH_peak_q = iqh;
+relH = abs(auspac_IH_peak - ll_lnIH_peak) / abs(ll_lnIH_peak);
+signH_ok = auspac_IH_peak ~= 0 && sign(auspac_IH_peak) == sign(ll_lnIH_peak);
+frep('\nAUSPAC R0 dwelling investment (AU_IH):\n');
 frep('  peak %+.6f %% @Q%d against a certified ln_IH peak of %+.4f %%\n', ...
-     twin_IH_peak, twin_IH_peak_q, ll_lnIH_peak);
+     auspac_IH_peak, auspac_IH_peak_q, ll_lnIH_peak);
 frep('  path Q1/Q2/Q4/Q8/Q20              = %+.6f / %+.6f / %+.6f / %+.6f / %+.6f %%\n', ...
      irf_IH(1), irf_IH(2), irf_IH(4), irf_IH(8), irf_IH(20));
 frep('WALL P6 sign of the dwelling-investment peak matches : %s\n', string(signH_ok));
@@ -252,22 +252,22 @@ if ~signH_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P7 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relH, BAND_R0, relH/BAND_R0, string(relH < BAND_R0));
 t3_n = t3_n + 1; if ~(relH < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if relH/BAND_R0 > t3_worst, t3_worst = relH/BAND_R0; t3_worst_leg = 'dwelling'; end
-frep('WALL P7q (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
-     twin_IH_peak_q, ss_lnIH_q, string(twin_IH_peak_q == ss_lnIH_q));
-if twin_IH_peak_q ~= ss_lnIH_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
+frep('WALL P7q (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q%d vs certified Q%d : %s\n', ...
+     auspac_IH_peak_q, ss_lnIH_q, string(auspac_IH_peak_q == ss_lnIH_q));
+if auspac_IH_peak_q ~= ss_lnIH_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 
 % --- fourth leg: PRICES. Object-matched against pi_au, the CONSUMER price line,
-% because the twin's price host is the CPI (the manual panel carries no VA deflator).
+% because the auspac's price host is the CPI (the manual panel carries no VA deflator).
 % This leg has something the consumption leg does not: a certified PEAK QUARTER.
 irf_PQ = 100*(log(sim1.AU_PQ(rng_sim).data) - log(sim0.AU_PQ(rng_sim).data));
 infl1  = [irf_PQ(1); diff(irf_PQ)];      % %/q inflation deviation
 [~, iqp] = max(abs(infl1));
-twin_pi_peak = infl1(iqp); twin_pi_peak_q = iqp;
-relP = abs(twin_pi_peak - ll_piau_peak) / abs(ll_piau_peak);
-signP_ok = twin_pi_peak ~= 0 && sign(twin_pi_peak) == sign(ll_piau_peak);
-frep('\nTWIN R0 prices (AU_PQ, a CPI host — object mismatch vs production''s VA deflator):\n');
+auspac_pi_peak = infl1(iqp); auspac_pi_peak_q = iqp;
+relP = abs(auspac_pi_peak - ll_piau_peak) / abs(ll_piau_peak);
+signP_ok = auspac_pi_peak ~= 0 && sign(auspac_pi_peak) == sign(ll_piau_peak);
+frep('\nAUSPAC R0 prices (AU_PQ, a CPI host — object mismatch vs production''s VA deflator):\n');
 frep('  inflation peak %+.6f %%/q @Q%d against a certified pi_au peak of %+.4f %%/q @Q%d\n', ...
-     twin_pi_peak, twin_pi_peak_q, ll_piau_peak, ll_piau_q);
+     auspac_pi_peak, auspac_pi_peak_q, ll_piau_peak, ll_piau_q);
 frep('  price LEVEL Q4/Q8/Q20             = %+.6f / %+.6f / %+.6f %%\n', ...
      irf_PQ(4), irf_PQ(8), irf_PQ(20));
 % ⚠ DERIVED, NOT TYPED (§1.-119): the summary paragraph at the foot of this report said
@@ -280,9 +280,9 @@ if ~signP_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P9 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relP, BAND_R0, relP/BAND_R0, string(relP < BAND_R0));
 t3_n = t3_n + 1; if ~(relP < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if relP/BAND_R0 > t3_worst, t3_worst = relP/BAND_R0; t3_worst_leg = 'prices'; end
-frep('WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: twin Q%d vs certified Q%d : %s\n', ...
-     twin_pi_peak_q, ss_piau_q, string(twin_pi_peak_q == ss_piau_q));
-if twin_pi_peak_q ~= ss_piau_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
+frep('WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q%d vs certified Q%d : %s\n', ...
+     auspac_pi_peak_q, ss_piau_q, string(auspac_pi_peak_q == ss_piau_q));
+if auspac_pi_peak_q ~= ss_piau_q, allpass = false; t2_ok = false; end   % TIER 2 PHASE
 frep('\n        THE PRICE LEG, and the history of its sign, because three sessions attributed\n');
 frep('        it wrongly before it was localised. §1.-73 measured the response POSITIVE on a\n');
 frep('        tightening and blamed the missing wage block; §1.-74 built wages, it HALVED and\n');
@@ -299,7 +299,7 @@ frep('        result of this pass: the fix was not an artefact of the particular
 % observed at §1.-119, NOT fixed, because it is malformed output rather than a stale claim and
 % this pass is scoped to the latter. Named in FINDINGS_P24.md §4 so it is a debt, not a shrug.)
 frep('        The magnitude is %.1f%% of certified and the peak is late, both attributed below.\n', ...
-     100*abs(twin_pi_peak)/abs(ll_piau_peak));
+     100*abs(auspac_pi_peak)/abs(ll_piau_peak));
 
 % --- sixth leg: THE TERM STRUCTURE, new at §1.-74 and the reason the block was built.
 % The certified 10y peak is in the pin file in percent/quarter and in the components
@@ -313,12 +313,12 @@ ll_i10y_ann = str2double(tok{1});
 
 irf_i10y = sim1.AU_I10Y_GAP(rng_sim).data - sim0.AU_I10Y_GAP(rng_sim).data;
 [~, iqt] = max(abs(irf_i10y));
-twin_i10y_peak = irf_i10y(iqt); twin_i10y_peak_q = iqt;
-relT = abs(twin_i10y_peak - ll_i10y_peak) / abs(ll_i10y_peak);
-signT_ok = twin_i10y_peak > 0;
-frep('\nTWIN R0 term structure (AU_I10Y_GAP, percent/quarter):\n');
+auspac_i10y_peak = irf_i10y(iqt); auspac_i10y_peak_q = iqt;
+relT = abs(auspac_i10y_peak - ll_i10y_peak) / abs(ll_i10y_peak);
+signT_ok = auspac_i10y_peak > 0;
+frep('\nAUSPAC R0 term structure (AU_I10Y_GAP, percent/quarter):\n');
 frep('  peak %+.6f %%/q @Q%d = %+.4f pp annualised, against a certified %+.4f %%/q @Q%d\n', ...
-     twin_i10y_peak, twin_i10y_peak_q, 4*twin_i10y_peak, ll_i10y_peak, ll_i10y_q);
+     auspac_i10y_peak, auspac_i10y_peak_q, 4*auspac_i10y_peak, ll_i10y_peak, ll_i10y_q);
 frep('  (= %+.4f pp ann. in the components table; the x4 is the only unit bridge here)\n', ll_i10y_ann);
 frep('WALL P13 the long rate RISES on a tightening : %s\n', string(signT_ok));
 if ~signT_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
@@ -328,12 +328,12 @@ if relT/BAND_R0 > t3_worst, t3_worst = relT/BAND_R0; t3_worst_leg = 'term struct
 frep('        ATTRIBUTION, stated in blocks/financial.mod BEFORE this was run: the EH mapping\n');
 frep('        is IDENTICAL in both models — production''s long rate is the same identity — so\n');
 frep('        the whole difference is PERCEIVED PERSISTENCE. Production''s pv_i runs off the\n');
-frep('        belief VAR at a1_i = 0.93; the twin''s runs off the realized TAYLOR RULE''s own-lag\n');
+frep('        belief VAR at a1_i = 0.93; the auspac''s runs off the realized TAYLOR RULE''s own-lag\n');
 frep('        persistence %.4f (§1.-79 — it was a reduced-form AR(2) until then, and the\n', ...
      pval('au_taylor_rho'));
 frep('        §1.-74 prediction "about a third as far" was built on that). The measured\n');
 frep('        ratio is %.2f. Nothing structural is missing; a belief law is.\n', ...
-     abs(twin_i10y_peak)/abs(ll_i10y_peak));
+     abs(auspac_i10y_peak)/abs(ll_i10y_peak));
 
 % --- seventh leg: THE EXCHANGE RATE, and the fx_ok SIGN WALL ported from production's
 % own gate battery on day one of the block existing. Production carries this leg in
@@ -343,30 +343,30 @@ tok = regexp(pintxt, '100bp eps_i: s_gap peak ([-+][0-9.]+)% @Q(\d+)', 'tokens',
 ll_s_peak = str2double(tok{1}); ll_s_q = str2double(tok{2});
 irf_s = sim1.AU_S_GAP(rng_sim).data - sim0.AU_S_GAP(rng_sim).data;
 [~, iqs] = max(abs(irf_s));
-twin_s_peak = irf_s(iqs); twin_s_peak_q = iqs;
-% R10-P §1.-319: a Q1-ONLY relaxation of the twin's own wall to production's window form
-% (check_bk_var.m:180, 4d184af1); Q2–Q12 strict; twin_s_peak<0 load-bearing; the twin carries
+auspac_s_peak = irf_s(iqs); auspac_s_peak_q = iqs;
+% R10-P §1.-319: a Q1-ONLY relaxation of the auspac's own wall to production's window form
+% (check_bk_var.m:180, 4d184af1); Q2–Q12 strict; auspac_s_peak<0 load-bearing; the auspac carries
 % NO fx_phase ratchet (candidate row 4a-B8).
 % [superseded 2026-09-05, R10-P] old predicate, kept below as a printed diagnostic, never
 % gating again:
-%   fx_ok = all(irf_s(1:min(12,numel(irf_s))) <= 0) && twin_s_peak < 0;
+%   fx_ok = all(irf_s(1:min(12,numel(irf_s))) <= 0) && auspac_s_peak < 0;
 FX_WIN = 12;                                     % production's window, check_bk_var.m:170
 sw = irf_s(1:min(FX_WIN, numel(irf_s)));
 [~, fx_tq] = min(irf_s);                         % trough quarter over the whole path (production's fx_tq idiom)
 pos = find(sw > 0);
 fx_strict = all(sw <= 0);                        % the OLD predicate -- PRINTED, never gating again
-fx_ok = (min(sw) < 0) && (mean(sw) < 0) && (fx_tq <= FX_WIN) && (twin_s_peak < 0) && ...
+fx_ok = (min(sw) < 0) && (mean(sw) < 0) && (fx_tq <= FX_WIN) && (auspac_s_peak < 0) && ...
         (isempty(pos) || isequal(pos, 1));
-relS = abs(twin_s_peak - ll_s_peak) / abs(ll_s_peak);
-frep('\nTWIN R0 exchange rate (AU_S_GAP; NEGATIVE = APPRECIATION, production''s convention):\n');
+relS = abs(auspac_s_peak - ll_s_peak) / abs(ll_s_peak);
+frep('\nAUSPAC R0 exchange rate (AU_S_GAP; NEGATIVE = APPRECIATION, production''s convention):\n');
 frep('  peak %+.6f %% @Q%d against a certified %+.4f %% @Q%d\n', ...
-     twin_s_peak, twin_s_peak_q, ll_s_peak, ll_s_q);
+     auspac_s_peak, auspac_s_peak_q, ll_s_peak, ll_s_q);
 frep('  path Q1/Q2/Q4/Q8/Q12              = %+.6f / %+.6f / %+.6f / %+.6f / %+.6f %%\n', ...
      irf_s(1), irf_s(2), irf_s(4), irf_s(8), irf_s(12));
 frep('WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,\n');
 frep('        peak negative). This is production''s own gate leg, ported the day the block\n');
 frep('        existed rather than after a wrong sign survived a re-pin cycle : %s\n', string(fx_ok));
-frep('  fx_ok (R10-P §1.-319: production''s window form + twin_s_peak<0 + positives confined\n');
+frep('  fx_ok (R10-P §1.-319: production''s window form + auspac_s_peak<0 + positives confined\n');
 frep('  to Q1) : %s\n', string(fx_ok));
 frep('  strict all(irf_s(1:12)<=0) [diagnostic, not gating] : %s ; irf_s(1) = %+.3e ;\n', ...
      string(fx_strict), irf_s(1));
@@ -382,12 +382,12 @@ tol = 2*options_.dynatol.f;                      % READ from the solver, never t
 pinfile_q1 = fullfile(root, 'aux', 'fx_q1_pos_pin.txt');
 if ~isfile(pinfile_q1)
     pfh = fopen(pinfile_q1, 'w');
-    fprintf(pfh, ['# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin''s Q1 FX\n' ...
+    fprintf(pfh, ['# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the auspac''s Q1 FX\n' ...
                   '# positive dust, monetary_irf.m''s R0 leg and pf_monetary_irf.m''s PF leg.\n' ...
                   '# Ratchet: the value may not GROW past pinned+tol. Shrink -> RE-PIN candidate\n' ...
                   '# (printed, never auto-rewritten -- adjudicate, then re-pin).\n' ...
                   '# Production s_gap(Q1) on eps_i, REGIME=0 (M1 run 6): +3.735e-05.\n' ...
-                  '# Format: regime | twin_q1_value | tol | production_q1_value\n']);
+                  '# Format: regime | auspac_q1_value | tol | production_q1_value\n']);
     fprintf(pfh, 'R0 | %.12e | %.3e | %.6e\n', irf_s(1), tol, prod_s_q1);
     fclose(pfh);
     frep('FX_Q1_POS_PIN: WRITTEN (first pin) -- irf_s(1) = %+.6e, tol = %.3e\n', irf_s(1), tol);
@@ -418,7 +418,7 @@ if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P16 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relS, BAND_R0, relS/BAND_R0, string(relS < BAND_R0));
 t3_n = t3_n + 1; if ~(relS < BAND_R0), t3_out = t3_out + 1; end   % TIER 3 COMPARATOR: no flag
 if relS/BAND_R0 > t3_worst, t3_worst = relS/BAND_R0; t3_worst_leg = 'exchange rate'; end
-frep('        OBJECT MISMATCH, disclosed: the twin''s is a NOMINAL TWI gap, production''s a REAL\n');
+frep('        OBJECT MISMATCH, disclosed: the auspac''s is a NOMINAL TWI gap, production''s a REAL\n');
 frep('        exchange rate gap. The sign and phase legs are unaffected by that; the magnitude\n');
 frep('        leg is not strictly comparable and is reported rather than leaned on.\n');
 
@@ -429,25 +429,25 @@ frep('        leg is not strictly comparable and is reported rather than leaned 
 % employment. Reported as a visible registry gap — the Check P discipline.
 irf_N = 100*(log(sim1.AU_N(rng_sim).data) - log(sim0.AU_N(rng_sim).data));
 [~, iqn] = max(abs(irf_N));
-twin_N_peak = irf_N(iqn); twin_N_peak_q = iqn;
-signN_ok = twin_N_peak < 0;   % unemployment rises on a tightening => employment falls
-frep('\nTWIN R0 employment (AU_N):\n');
-frep('  peak %+.6f %% @Q%d\n', twin_N_peak, twin_N_peak_q);
+auspac_N_peak = irf_N(iqn); auspac_N_peak_q = iqn;
+signN_ok = auspac_N_peak < 0;   % unemployment rises on a tightening => employment falls
+frep('\nAUSPAC R0 employment (AU_N):\n');
+frep('  peak %+.6f %% @Q%d\n', auspac_N_peak, auspac_N_peak_q);
 frep('WALL P11 employment MAGNITUDE : still UNAVAILABLE — ln_N under a 100bp eps_i is absent\n');
 frep('        from both certified artefacts. But the leg is no longer BLIND: §1.-75''s supply\n');
-frep('        block gives the twin an unemployment rate, and unemployment IS certified.\n');
+frep('        block gives the auspac an unemployment rate, and unemployment IS certified.\n');
 
 % --- eighth leg: UNEMPLOYMENT, new at §1.-75. This replaces a registry gap with a real
 % magnitude comparison — the certified u_gap has been sitting in the pin file all along,
-% and until the supply block existed the twin had nothing to compare against it.
+% and until the supply block existed the auspac had nothing to compare against it.
 irf_u = sim1.AU_U_GAP(rng_sim).data - sim0.AU_U_GAP(rng_sim).data;
 [~, iqu] = max(abs(irf_u));
-twin_u_peak = irf_u(iqu); twin_u_peak_q = iqu;
-relU = abs(twin_u_peak - ss_ugap_peak) / abs(ss_ugap_peak);
-signU_ok = twin_u_peak > 0;
-frep('\nTWIN R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):\n');
+auspac_u_peak = irf_u(iqu); auspac_u_peak_q = iqu;
+relU = abs(auspac_u_peak - ss_ugap_peak) / abs(ss_ugap_peak);
+signU_ok = auspac_u_peak > 0;
+frep('\nAUSPAC R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):\n');
 frep('  peak %+.6f pp @Q%d against a certified %+.4f pp @Q%d\n', ...
-     twin_u_peak, twin_u_peak_q, ss_ugap_peak, ss_ugap_q);
+     auspac_u_peak, auspac_u_peak_q, ss_ugap_peak, ss_ugap_q);
 frep('WALL P17 unemployment RISES on a tightening : %s\n', string(signU_ok));
 if ~signU_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 frep('COMPARATOR P18 relative peak miss = %.4f  (reference band %.0e, %.0fx it) — TIER 3,\n  NO FLAG since §1.-120: inside band = %s, and that verdict blocks NOTHING\n', relU, BAND_R0, relU/BAND_R0, string(relU < BAND_R0));
@@ -464,9 +464,9 @@ if ~signN_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 
 % ------------------------------------------------------------- the attribution
 frep('\n--- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---\n');
-frep('twin %+.6f %% vs certified %+.4f %% — the twin delivers %.2f%% of the certified magnitude.\n', ...
-     twin_peak, ll_lnC_peak, 100*abs(twin_peak)/abs(ll_lnC_peak));
-frep('\nThe twin has EXACTLY ONE monetary channel into consumption: the kind-ll component of\n');
+frep('auspac %+.6f %% vs certified %+.4f %% — the auspac delivers %.2f%% of the certified magnitude.\n', ...
+     auspac_peak, ll_lnC_peak, 100*abs(auspac_peak)/abs(ll_lnC_peak));
+frep('\nThe auspac has EXACTLY ONE monetary channel into consumption: the kind-ll component of\n');
 frep('the composite PAC target. The rate gap does not enter the error-correction term at all —\n');
 frep('pac_target_nonstationary() resolves to the trend alone — so the entire response runs\n');
 frep('through au_c_tw_i * pe_i_gap, the forward-expectation leg Design II exists to preserve.\n');
@@ -474,23 +474,23 @@ frep('Effective loading on AU_I_GAP(-1) in the host = h1_igap + au_c_tw_i*h2_iga
      pval('h_pac_consumption_component1_var_AU_I_GAP_lag_1') + ...
      pval('au_c_tw_i')*pval('h_pac_consumption_component2_var_AU_I_GAP_lag_1'));
 % ⚠⚠⚠ THIS PARAGRAPH WAS STALE FOR FIVE SESSIONS AND ASSERTED THE OPPOSITE OF THE
-% COMPILED TWIN. Written at §1.-72/-73, it read: "NONE of that response comes from a rate
-% channel, because the twin has none for investment ... non-mining investment's kind-ll
-% component is the real 10y gap AU_RKB_GAP, whose law in the twin is driven by its own
-% residual alone. THERE IS STILL NO TERM STRUCTURE IN THE TWIN", and separately that
+% COMPILED AUSPAC. Written at §1.-72/-73, it read: "NONE of that response comes from a rate
+% channel, because the auspac has none for investment ... non-mining investment's kind-ll
+% component is the real 10y gap AU_RKB_GAP, whose law in the auspac is driven by its own
+% residual alone. THERE IS STILL NO TERM STRUCTURE IN THE AUSPAC", and separately that
 % "non-mining investment's O-target is built on observed GDP". §1.-74 built
 % blocks/financial.mod (which gives AU_RKB_GAP a realized law on AU_I10Y_GAP) and §1.-77
 % moved the O-target to AU_ELS_L, and neither pass revisited this text — while the SAME
-% report's WALL P13/P14 were reading the twin's own 10y response three screens above.
+% report's WALL P13/P14 were reading the auspac's own 10y response three screens above.
 % The superseded reading is kept and dated here rather than deleted (the repo's
 % [superseded] convention), and what replaces it is MEASURED, not re-asserted:
 % probes/rkb_channel_probe.m decomposes this very leg by re-solving with each channel's
 % own weight zeroed. Corrected at §1.-97 (the ib_nm null-port verification).
-frep('\nThe business-investment leg is where the twin''s remaining monetary gap lives. The peak\n');
+frep('\nThe business-investment leg is where the auspac''s remaining monetary gap lives. The peak\n');
 frep('is %+.6f%% against a certified %+.4f%% — %.2f%% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE\n', ...
-     twin_IB_peak, ll_lnIB_peak, 100*abs(twin_IB_peak)/abs(ll_lnIB_peak));
+     auspac_IB_peak, ll_lnIB_peak, 100*abs(auspac_IB_peak)/abs(ll_lnIB_peak));
 frep('UNTIL §1.-97 WAS STALE AND IS CORRECTED AGAINST A MEASUREMENT. It read "NONE of that\n');
-frep('response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN THE TWIN"\n');
+frep('response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN THE AUSPAC"\n');
 frep('[superseded] — true when written at §1.-72/-73, false since §1.-74 built the financial\n');
 frep('block, and contradicted by WALL P13/P14 in this same report. Measured now\n');
 frep('(probes/rkb_channel_probe_report.txt, each channel''s own zeroed-weight counterfactual):\n');
@@ -501,11 +501,11 @@ frep('%+.4f) -> the target (sigma_nm_w = %+.6f) is LIVE at every link, and the u
 frep('component carries about 14%% of AU_IB_NM''s peak response with production''s sign. The\n');
 frep('other ~87%% is the §1.-78 demand ACCELERATOR. So the miss is a channel-STRENGTH result —\n');
 frep('the §1.-79 D2 weak-rate-channels debt — and NOT a target-CONTENT gap: production''s\n');
-frep('ib_hat (au_pac.mod:2147) has exactly two drivers and BOTH already have twin components,\n');
+frep('ib_hat (au_pac.mod:2147) has exactly two drivers and BOTH already have auspac components,\n');
 frep('which is why §1.-97 adjudicated ib_nm a NULL PORT rather than porting a state.\n');
 frep('\nDWELLING investment reaches the rate through its own kind-ll component AU_I_GAP, at\n');
 frep('production''s own a_ih_uc, because production''s uc_h_gap is a real HOUSING-LOAN rate gap\n');
-frep('and Australian mortgages are priced off the cash rate — the first such path the twin\n');
+frep('and Australian mortgages are priced off the cash rate — the first such path the auspac\n');
 frep('had (§1.-73 Step 4). It gained a second component, the dwellings-per-capita scarcity\n');
 frep('gap AU_HD_GAP, at §1.-96; ⚠ that one is a SLOW NEGATIVE FEEDBACK and moved this leg by\n');
 frep('only 0.23pp, which is a structural fact about the monetary shock and not a weak wiring\n');
@@ -524,7 +524,7 @@ frep('    (CLOSED NEGATIVE 2026-08-18, asserted by blocks/consumption.m). This b
 frep('    [superseded] until P52 — a stale value inside a sealed generator, corrected 2026-08-24;\n');
 frep('    it is a host regressor, not target content, and it arrives with the host''s full spec\n');
 frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:\n');
-frep('    production''s rule REACTS to the downturn and damps it; the twin''s policy process is\n');
+frep('    production''s rule REACTS to the downturn and damps it; the auspac''s policy process is\n');
 frep('    a reduced-form AR" [superseded]. §1.-79 MIGRATED THE RULE — blocks/policy.mod ships\n');
 frep('    production''s own form with the activity leg on the unemployment gap, and its free\n');
 frep('    speeds are PORTED at P59 (P54''s port, re-applied under R3): rho %.4f IS lambda_i 0.9576,\n', ...
@@ -532,12 +532,12 @@ frep('    speeds are PORTED at P59 (P54''s port, re-applied under R3): rho %.4f 
 frep('    and the native fit that used to land near it is a comparator, not the live value. What remains is the\n');
 frep('    BELIEF/REALIZED wedge below, which is production''s own design and not a defect\n');
 frep('  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,\n');
-frep('    employment, wealth, house-price or FX response exists in the twin". Income,\n');
+frep('    employment, wealth, house-price or FX response exists in the auspac". Income,\n');
 frep('    employment and FX all exist now (§1.-74/-75). WEALTH and HOUSE PRICES do not, and\n');
 frep('    they are production''s two largest remaining indirect consumption channels\n');
 frep('  - trade, fiscal and financial/FX have all landed. ALL SIX production PAC blocks now\n');
-frep('    have a twin counterpart (c, ib_m, ib_nm, ih, n_nm, pQ_nm), so the miss is no longer\n');
-frep('    a PAC-block count at all — what is outstanding is the BELIEF LAYER, i.e. the twin''s\n');
+frep('    have a auspac counterpart (c, ib_m, ib_nm, ih, n_nm, pQ_nm), so the miss is no longer\n');
+frep('    a PAC-block count at all — what is outstanding is the BELIEF LAYER, i.e. the auspac''s\n');
 frep('    two-to-four-state reduced companions against production''s 23-24 state gap-space\n');
 frep('    ones. That is Step 5\n');
 frep('  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and\n');
@@ -571,29 +571,29 @@ frep('    split production makes deliberately and register §5 closed as the ins
 frep('    property. It is no longer a defect to be closed; it is a design choice, disclosed.\n');
 frep('  - the belief companion is REDUCED: 2 states here against production''s 24. The frozen\n');
 frep('    vector''s dominant gap loading is yh_ratio_hat (+0.1130, 54.6%% of the expectation);\n');
-frep('    the twin carries no income-ratio state yet, so the largest forward channel is absent\n');
+frep('    the auspac carries no income-ratio state yet, so the largest forward channel is absent\n');
 frep('FORM CHANGE (the dd migration itself): NONE identified in this leg. The composite target\n');
 frep('  reproduces the frozen ll gap loadings bit for bit (pilot gate WALL 5), so the dd form\n');
 frep('  is not what makes this number small — the missing model is.\n');
 
 frep('\nREAD THIS RESULT AS: the harness works, the magnitude gap is fully accounted for by\n');
-frep('absent blocks, and the twin now passes parity on TWO dimensions rather than one —\n');
+frep('absent blocks, and the auspac now passes parity on TWO dimensions rather than one —\n');
 % ⚠⚠⚠ DERIVED, NOT TYPED (§1.-120). This read "PHASE exactly on both investment legs" and it
 % was FALSE WHEN WRITTEN — git show 6d4a5587 has WALL P5q already false (Q13 vs Q11). It then
 % stood through every re-pin, three screens below the two walls that contradict it, and was
 % carried verbatim into the DECISION MEMO the principal ruled the wall question on. THIRD
 % instance of a summary paragraph contradicting its own report's walls (§1.-97 "no term
 % structure" vs P13/P14; §1.-119 "prices miss sign" vs P8). Check U section 3 now tests it.
-nph_ = (twin_IB_peak_q == ss_lnIB_q) + (twin_IH_peak_q == ss_lnIH_q);
+nph_ = (auspac_IB_peak_q == ss_lnIB_q) + (auspac_IH_peak_q == ss_lnIH_q);
 phw_ = {'NEITHER investment leg', 'ONE investment leg', 'BOTH investment legs'};
 frep('SIGN on four of five legs, and PHASE exact on %s (business\n', phw_{nph_+1});
 frep('investment peaks Q%d against a certified Q%d; dwelling Q%d against Q%d). Phase is the\n', ...
-     twin_IB_peak_q, ss_lnIB_q, twin_IH_peak_q, ss_lnIH_q);
-frep('first parity dimension the twin has actually met, and it was not tuned for: the peak\n');
+     auspac_IB_peak_q, ss_lnIB_q, auspac_IH_peak_q, ss_lnIH_q);
+frep('first parity dimension the auspac has actually met, and it was not tuned for: the peak\n');
 frep('quarter is set by the EC speed, the AR lag and the expectation''s persistence, all\n');
-frep('estimated on twin data with no reference to the certified answer. Consumption misses\n');
+frep('estimated on auspac data with no reference to the certified answer. Consumption misses\n');
 frep('phase (Q%d vs Q%d) and prices miss %s, both attributed above. It is NOT evidence for\n', ...
-     twin_peak_q, ss_lnC_q, sigP_word);
+     auspac_peak_q, ss_lnC_q, sigP_word);
 frep('or against the dd form, and it is NOT conformance evidence for production (R6).\n');
 
 frep('\n');
@@ -601,7 +601,7 @@ frep('\n');
 % "ALL WALLS PASS" here would be the §1.-56 failure in its purest form: seven legs stopped
 % being tested and the headline got GREENER. Every token below names the tier-3 count.
 % ladder row 0.2 (2026-09-02): the 10-y CLASS BAND, read from parity/class_bands.txt, printed beside the
-% twin's own annualised 10-y peak. WARNING ONLY -- nothing below computes a flag from it. The other
+% auspac's own annualised 10-y peak. WARNING ONLY -- nothing below computes a flag from it. The other
 % eps_i bands are printed in equivalence_report.txt's CLASS BANDS block, in the certified legs' units.
 try
     cbL = strsplit(fileread(fullfile(fileparts(mfilename('fullpath')), 'class_bands.txt')), newline);
@@ -609,10 +609,10 @@ try
     for q = 1:numel(cbL)
         ln = strtrim(cbL{q}); if isempty(ln) || ln(1) == '#', continue, end
         pp = strtrim(strsplit(ln, '|')); if numel(pp) < 5 || ~strcmp(pp{1}, 'eps_i') || ~startsWith(pp{2}, 'i10y_ann_pp'), continue, end
-        lo = str2double(pp{3}); hi = str2double(pp{4}); x = 4*twin_i10y_peak; xp = 4*ll_i10y_peak;
+        lo = str2double(pp{3}); hi = str2double(pp{4}); x = 4*auspac_i10y_peak; xp = 4*ll_i10y_peak;
         vt = 'OUTSIDE'; if x >= lo && x <= hi, vt = 'INSIDE'; end
         vp = 'OUTSIDE'; if xp >= lo && xp <= hi, vp = 'INSIDE'; end
-        frep('  %-16s band %+.3f..%+.3f pp : twin %+.4f (%s) ; production %+.4f (%s) -- NO FLAG\n', pp{2}, lo, hi, x, vt, xp, vp);
+        frep('  %-16s band %+.3f..%+.3f pp : auspac %+.4f (%s) ; production %+.4f (%s) -- NO FLAG\n', pp{2}, lo, hi, x, vt, xp, vp);
     end
 catch cbe
     frep('  (class band block unavailable: %s)\n', cbe.message);
@@ -621,7 +621,7 @@ frep('\n--- THE THREE TIERS, SINCE §1.-120 (the principal''s ruling, option C) 
 frep('  TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : %s\n', string(t1_ok));
 frep('  TIER 2 PHASE      (BLOCKS): peak-quarter exactness, 4 legs               : %s\n', string(t2_ok));
 frep('  TIER 3 MAGNITUDE  (COMPARATOR, NO FLAG): %d of %d legs outside the %.0e reference\n', t3_out, t3_n, BAND_R0);
-frep('    band; worst %s at %.0fx the band. ⚠⚠ THE TWIN HAS NO BLOCKING TEST THAT ITS\n', t3_worst_leg, t3_worst);
+frep('    band; worst %s at %.0fx the band. ⚠⚠ THE AUSPAC HAS NO BLOCKING TEST THAT ITS\n', t3_worst_leg, t3_worst);
 frep('    RESPONSES ARE THE RIGHT SIZE. That is what the ruling bought and it is disclosed\n');
 frep('    here, at every read, rather than recorded once in a register entry.\n');
 frep('  ⚠ TIER 2 WAS NOT DEMOTED. The memo the ruling was taken on said phase was "exact on\n');
@@ -635,13 +635,13 @@ else
     % TRUE FROM §1.-73 TO §1.-78 AND IS FALSE SINCE §1.-79. It is recomputed rather
     % than restated, so it cannot go stale again the way it just did: a hardcoded
     % summary of a measured quantity is the §1.-56 failure mode in prose form.
-    frep('  MAGNITUDE, recomputed every run rather than asserted (twin as %%%% of certified):\n');
-    magleg = {'consumption', abs(twin_peak), abs(ll_lnC_peak); ...
-              'business inv', abs(twin_IB_peak), abs(ll_lnIB_peak); ...
-              'dwelling',     abs(twin_IH_peak), abs(ll_lnIH_peak); ...
-              'term struct',  abs(4*twin_i10y_peak), abs(4*ll_i10y_peak); ...
-              'exchange rate',abs(twin_s_peak), abs(ll_s_peak); ...
-              'unemployment', abs(twin_u_peak),   abs(ll_ugap_peak)};
+    frep('  MAGNITUDE, recomputed every run rather than asserted (auspac as %%%% of certified):\n');
+    magleg = {'consumption', abs(auspac_peak), abs(ll_lnC_peak); ...
+              'business inv', abs(auspac_IB_peak), abs(ll_lnIB_peak); ...
+              'dwelling',     abs(auspac_IH_peak), abs(ll_lnIH_peak); ...
+              'term struct',  abs(4*auspac_i10y_peak), abs(4*ll_i10y_peak); ...
+              'exchange rate',abs(auspac_s_peak), abs(ll_s_peak); ...
+              'unemployment', abs(auspac_u_peak),   abs(ll_ugap_peak)};
     for mk_ = 1:size(magleg,1)
         frep('    %-14s %8.2f%%%%\n', magleg{mk_,1}, 100*magleg{mk_,2}/magleg{mk_,3});
     end

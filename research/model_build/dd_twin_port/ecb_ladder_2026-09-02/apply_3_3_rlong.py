@@ -31,9 +31,9 @@ import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-FMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.mod')
-FM   = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.m')
-FRGP = os.path.join(REPO, 'dd_twin', 'probes', 'fragility_probe.m')
+FMOD = os.path.join(REPO, 'auspac', 'blocks', 'financial.mod')
+FM   = os.path.join(REPO, 'auspac', 'blocks', 'financial.m')
+FRGP = os.path.join(REPO, 'auspac', 'probes', 'fragility_probe.m')
 
 APPLY = '--apply' in sys.argv
 
@@ -68,7 +68,7 @@ n_m = 0
 n_frgp = 0
 
 # =====================================================================================================
-# ---- dd_twin/blocks/financial.mod ----------------------------------------------------------------
+# ---- auspac/blocks/financial.mod ----------------------------------------------------------------
 # =====================================================================================================
 
 # R1 -- varexo: AU_PI_C, the FOURTH foreign read this block never declared before.
@@ -128,7 +128,7 @@ RLONG_EQ = (
 "  //                     - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) )\n"
 "  //\n"
 "  // cp_gap CANCELS EXACTLY: au_pac.mod:2833's i_10y_eh = pv_i + tp + cp_gap + eps_10y makes the\n"
-"  // AU half (pv_i(-1)-i_ss)+(tp(-1)-tp_ss)+eps_10y(-1)-(pi_c(-1)-pi_ss_au) -- the twin needs NO\n"
+"  // AU half (pv_i(-1)-i_ss)+(tp(-1)-tp_ss)+eps_10y(-1)-(pi_c(-1)-pi_ss_au) -- the auspac needs NO\n"
 "  // AU_CP_GAP wiring and this equation MUST NEVER read it (C-R2 greps for its absence).\n"
 "  //\n"
 "  // eps_10y DROPPED, DISCLOSED: no certified shock in the 145-leg battery is eps_10y, so the\n"
@@ -152,7 +152,7 @@ RLONG_EQ = (
 "  //\n"
 "  // RESIDUAL-FREE: production carries no shock on this bracket (Check H reads AU_RLONG_DIFF).\n"
 "  //\n"
-"  // THE HISTORY BASE, DISCLOSED: au_pi_ss is a model CONSTANT; the twin's AU_PI_C history is\n"
+"  // THE HISTORY BASE, DISCLOSED: au_pi_ss is a model CONSTANT; the auspac's AU_PI_C history is\n"
 "  // DATA-DRIVEN with a drifting mean, so (AU_PI_C - au_pi_ss) is NOT zero-mean on history where\n"
 "  // production's bracket has SS 0. A constant/level shift cancels exactly in every IRF (linear\n"
 "  // model, no leg affected); AU_S_GAP's PF terminal path inherits 8.889x AU_PI_C's own PF\n"
@@ -205,7 +205,7 @@ fmod = sub(fmod,
 n_mod += 1
 
 # =====================================================================================================
-# ---- dd_twin/blocks/financial.m --------------------------------------------------------------------
+# ---- auspac/blocks/financial.m --------------------------------------------------------------------
 # =====================================================================================================
 
 # R9 -- the AU_RLONG_DIFF HISTORY block, right after h7_win (STEP H has already computed
@@ -266,7 +266,7 @@ RLONG_HISTORY = (
 "fprintf('financial ROW 3.3 (C-R1): mean = %.6f, sd(AU_RLONG_DIFF) = %.6f vs sd(AU_PV_I) = %.6f, sd(AU_PI_C) = %.6f\\n', ...\n"
 "        r34_mean, r34_sd, r34_sd_pv_i, r34_sd_pi_c);\n"
 "\n"
-"% C-R2: the twin bracket does NOT read AU_CP_GAP (word-boundary grep = 0 in the COMPILED\n"
+"% C-R2: the auspac bracket does NOT read AU_CP_GAP (word-boundary grep = 0 in the COMPILED\n"
 "% equation). au_pac.mod:2833: i_10y_eh = pv_i + tp + cp_gap + eps_10y, so the AU half of\n"
 "% alpha_s_rlong's bracket is (pv_i-i_ss)+(tp-tp_ss)+eps_10y-(pi_c-pi_ss_au) -- cp_gap CANCELS\n"
 "% EXACTLY against i_10y_eh's own +cp_gap term and must never be read here.\n"
@@ -424,7 +424,7 @@ fm = sub(fm,
 n_m += 1
 
 # =====================================================================================================
-# ---- dd_twin/probes/fragility_probe.m ----------------------------------------------------------------
+# ---- auspac/probes/fragility_probe.m ----------------------------------------------------------------
 # =====================================================================================================
 
 # R14 -- au_s_rlong joins ARM_A (a ported structural gain, same class as au_s_uip).

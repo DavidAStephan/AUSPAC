@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mw23_labour_iv.py -- ROW MW2.3 part B (register §1.-701). MEASUREMENT on the pilot's history (dd_twin/data/dbase_updated.mat). Prints.
+"""mw23_labour_iv.py -- ROW MW2.3 part B (register §1.-701). MEASUREMENT on the pilot's history (auspac/data/dbase_updated.mat). Prints.
 
 (1) The market employment host's short-run leg au_n_dy on CONTEMPORANEOUS market GVA growth (R142: 0.482, t 4.56, conditional NLS).
     Reduced form, conditional on the host's fixed EC speed (au_ecm_pac_n 0.5034, moved to the left as employment.m does):
@@ -21,7 +21,7 @@ import numpy as np
 import scipy.io as sio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-m = sio.loadmat(os.path.join(HERE, '..', '..', '..', '..', '..', 'dd_twin', 'data', 'dbase_updated.mat'), squeeze_me=True)
+m = sio.loadmat(os.path.join(HERE, '..', '..', '..', '..', '..', 'auspac', 'data', 'dbase_updated.mat'), squeeze_me=True)
 N = list(m['NAMES__']); D = m['DATA__']
 y0 = int(str(m['INIT__'])[:4]); q0 = int(str(m['INIT__'])[-1])
 dates = [(y0 + (q0 - 1 + i) // 4, (q0 - 1 + i) % 4 + 1) for i in range(D.shape[0])]

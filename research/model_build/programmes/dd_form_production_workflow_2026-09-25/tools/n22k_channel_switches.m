@@ -3,7 +3,7 @@
 % n22a_channel_switches -- ROW N2.2a: ATTRIBUTE the slow forward-regime mode (workflow §3 Phase N2).
 %
 % ⛔ IT MEASURES AND FIXES NOTHING. No .mod edit, no recompile, no model change: all four candidate channels
-% are PURE PARAMETER SWITCHES set post-compile on M_.params, the TWIN_G_TYPED idiom lr_probe already uses.
+% are PURE PARAMETER SWITCHES set post-compile on M_.params, the AUSPAC_G_TYPED idiom lr_probe already uses.
 % The switched value is restored after each arm set.
 %
 % ⚖ THE FOUR CANDIDATES, named by the workflow, each located and each a single parameter:
@@ -24,24 +24,24 @@
 %     DECAY RATIO := |x(200)| / |x(100)|,  target <= 0.5,
 % which is also the orientation §1.-462 used when it measured Q400/Q200 = 0.86-0.87 on eps_s.
 %
-% CWD CONTRACT: CWD = dd_twin/model, as lr_probe. Judge by the report's last line.
+% CWD CONTRACT: CWD = auspac/model, as lr_probe. Judge by the report's last line.
 % ⚠ CALL IT BY NAME, NOT VIA run(). MATLAB's run() TEMPORARILY CHANGES THE CURRENT FOLDER to the script's own
 % directory when the script is not on the path, so `cd(model); run('../probes/n22a_channel_switches.m')` lands in
 % probes/ and the assert below fires. That is why lr_probe.m's header says "called BY NAME with parity/ and probes/
 % on the path", and why run_lr_probe.m does `cd(model); lr_probe;` rather than run(). Measured here, twice:
-%   matlab -batch "addpath(<dynare>); dynare_config; r='<repo>/dd_twin'; addpath(r); addpath([r '/parity']); ...
+%   matlab -batch "addpath(<dynare>); dynare_config; r='<repo>/auspac'; addpath(r); addpath([r '/parity']); ...
 %                  addpath([r '/probes']); cd([r '/model']); n22a_channel_switches"
 % ✅ The assert is what caught it. A probe that silently ran from the wrong folder would have written its Dynare
 % artefacts beside the wrong .mod.
 
-assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'n22k: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'n22k: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 rep = fullfile(repo,'research','model_build/programmes/dd_form_production_workflow_2026-09-25','evidence','n22k_channel_switch_report.txt');
 global M_ options_ %#ok<NUSED>
 T = 200; H = T/2;
 fid = fopen(rep,'w'); frep = @(varargin) fprintf(fid, varargin{:});
-[~,sha] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~,sha] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 frep('ROW N2.2k -- THE 21 STANDING D0 ROWS'' SLOW MODE, RE-ATTRIBUTED BY CHANNEL SWITCH (MCE). MEASURES; FIXES NOTHING.\n');
 frep('stamp %s | consumption_joint.mod %s | T=%d, reads at Q%d and Q%d\n', ...
      char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H, T);
@@ -84,7 +84,7 @@ for s = 1:size(SW,1)
         frep('=== %-27s : every parameter at its compiled value\n', nm);
     end
     b0 = S0.fullb; b0.guess = S0.oo2T0.endo_simul;
-    [oo0, d0] = pf_solve_twin(T, S0.a, b0);
+    [oo0, d0] = pf_solve_auspac(T, S0.a, b0);
     if ~(d0.ok && d0.relres < 1e-10)
         frep('  ⛔ no-shock reference did not converge (ok %d relres %.2e) -- SWITCH NOT MEASURED\n\n', d0.ok, d0.relres);
         if ~isempty(pn), M_.params(find(strcmp(M_.param_names,pn),1)) = orig(pn); end
@@ -117,7 +117,7 @@ for s = 1:size(SW,1)
         end
         a = S0.a; a.ishk = find(ismember(S0.xnames, sh.exo)); a.shock = sz; a.shape = [1; zeros(T-1,1)];
         b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
-        [oo1, d1] = pf_solve_twin(T, a, b1);
+        [oo1, d1] = pf_solve_auspac(T, a, b1);
         if ~(d1.ok && d1.relres < 1e-10)
             frep('  N22ROW | %-20s | %-7s | REFUSED (ok %d relres %.2e)\n', nm, ARMS{k}, d1.ok, d1.relres); continue
         end

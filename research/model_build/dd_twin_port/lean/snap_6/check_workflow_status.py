@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_workflow_status.py -- CHECK O: the dd-twin ECB-audit workflow ledger is consistent with
+"""check_workflow_status.py -- CHECK O: the dd-auspac ECB-audit workflow ledger is consistent with
 the plan it tracks, with the batteries it cites, and with the register.
 
 WHY THIS EXISTS (2026-09-02). research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md §7
@@ -11,7 +11,7 @@ REVERTED / RULED without its evidence a FAILURE rather than a sentence.
 CHECKS
   S1  every ledger row has a valid status and its id is mentioned in the SYNTHESIS §7 (a row for a
       stage the plan does not contain is a silent plan change -- supersede in the plan first)
-  S2  a LANDED or REVERTED row cites a battery tag whose dd_twin/<TAG>.done exists, and a register
+  S2  a LANDED or REVERTED row cites a battery tag whose auspac/<TAG>.done exists, and a register
       entry `§1.-N` that exists in research/open project issues.md
   S3  a RULED row cites a register entry that exists
   S4  a BLOCKED row names the row it waits on, and that row is not LANDED (else the block is stale)
@@ -56,8 +56,8 @@ def main():
             f.append(f"S1 {i}: not mentioned in SYNTHESIS §7 -- supersede the plan before adding a row")
         if r['status'] in ('LANDED','REVERTED'):
             tag = r['battery']
-            if not tag or not (ROOT/'dd_twin'/f'{tag}.done').exists():
-                f.append(f"S2 {i}: {r['status']} cites battery '{tag}' but dd_twin/{tag}.done does not exist")
+            if not tag or not (ROOT/'auspac'/f'{tag}.done').exists():
+                f.append(f"S2 {i}: {r['status']} cites battery '{tag}' but auspac/{tag}.done does not exist")
         if r['status'] in ('LANDED','REVERTED','RULED'):
             m = re.search(r'§1\.-(\d+)', r['register'])
             if not m or not re.search(r'^### 1\.-' + m.group(1) + r'\b', reg, re.M):

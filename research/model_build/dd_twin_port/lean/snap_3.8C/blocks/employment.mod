@@ -88,7 +88,7 @@ AU_DPOP_BAR
 ;
 
 // ---- THE SHARED BELIEF CORE (register §1.-173). GENERATED from the compiled production
-// model by dd_twin/aux/make_belief_core.py -- never edited here.
+// model by auspac/aux/make_belief_core.py -- never edited here.
 @#include "belief_core_decl.inc"
 
 varexo

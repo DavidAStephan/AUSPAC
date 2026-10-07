@@ -1,4 +1,4 @@
-% pf_e2_double_shock_run.m -- E2, the FR-BDF "double shock", stylised AUSPAC twin
+% pf_e2_double_shock_run.m -- E2, the FR-BDF "double shock", stylised AUSPAC auspac
 % (register 1.-67; Phase 2 of the 1.-65 scope). Run from repo root:
 %   matlab -sd archive -batch "pf_e2_double_shock_run"
 %
@@ -11,7 +11,7 @@
 % terminal value, so shocking both narrows the gap) while financial-forward regimes tighten
 % via the term structure. AUSPAC has the same mechanics natively: the belief companion and
 % E-SAT-analogue read i_gap = i_au - ibar, pv_i passes ibar through 1:1 (:2827 anchor
-% comment), and the stylised twin is:
+% comment), and the stylised auspac is:
 %   leg SR : eps_i = +1.00 (100bp) at Q1                        [= E1, comparability]
 %   leg TR : eps_ibar path holding ibar at +1.00 for Q1-16, then natural decay
 %            (lambda_ibar = 0.985 -> half-life ~46q, "reverts gradually")
@@ -26,7 +26,7 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 
 fid = fopen('pf/pf_e2_report.txt','w');
 fprintf(fid, 'E2 double-shock exhibit -- %s\n', datestr(now,'yyyy-mm-dd HH:MM'));
-fprintf(fid, 'Stylised FR-BDF section-6.4 twin: SR = 100bp eps_i @Q1; TR = ibar held +100bp Q1-16 then decay.\n');
+fprintf(fid, 'Stylised FR-BDF section-6.4 auspac: SR = 100bp eps_i @Q1; TR = ibar held +100bp Q1-16 then decay.\n');
 fprintf(fid, 'Comparator (WARNING only): FR-BDF finds the TR leg ~= half of peak GDP/inflation responses.\n\n');
 
 vars = {'yhat_au','pi_au','i_au','i_10y','s_gap','ln_C','ln_IB','u_gap'};

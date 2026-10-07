@@ -4,9 +4,9 @@
 <!-- twin: endo 330 (aux 65) | exo 115 | param 683 | mod_sha1 ef004854ab30 | COVERAGE 133/377 = 35.3 % -->
 
 Prereg: `PREREG_B_SPIRAL_CONTROL.md`, written **before any edit**. Register §1.-248 (the
-principal's ruling). Instrument: `dd_twin/model/pf_spiral_present.m` (new),
-`dd_twin/model/pf_termpe.m` (four additive reporting fields),
-`dd_twin/probes/pf_phase2_probe.m` (the control block).
+principal's ruling). Instrument: `auspac/model/pf_spiral_present.m` (new),
+`auspac/model/pf_termpe.m` (four additive reporting fields),
+`auspac/probes/pf_phase2_probe.m` (the control block).
 
 > ## THE ONE-LINE RESULT
 > **`PF PHASE-2 PROBE: PASS`.** The control is satisfied **on its merits** — measured directly,

@@ -1,5 +1,5 @@
 % ig5dw_diag -- DWELLING-SUPPLY-SHOCK REVIEW and IG5's u-gap question (register §1.-550), DIAGNOSIS ONLY, never scoreable. R0, T = 200.
-% Call by name with CWD = dd_twin/model after make_ig5dw_scratch.py. Evidence: evidence/ig5dw_diag.txt.
+% Call by name with CWD = auspac/model after make_ig5dw_scratch.py. Evidence: evidence/ig5dw_diag.txt.
 % PART A (dwellings). One scratch model, three options as switches (see make_ig5dw_scratch.py): (c) record, (b) the gap shock re-cast as rent,
 %   (a) the rent device in reference form. Two arms: the dwelling SUPPLY gap (res_AU_YHAT_DW_GAP +0.01, one quarter) and dwelling INVESTMENT
 %   (res_AU_IH +0.01, one quarter), whose OD output arrives later through the stock. Per $ of OD GVA change: GDP, market GVA, TLS, consumption.
@@ -7,23 +7,23 @@
 %   reproduces the sector probe's independent leak line (GDP +0.0000, other -1.0000, dQ +0.60338 $bn).
 % PART B (IG5). The record's composite u-gap (au_nsec = 1) against the exact sum (au_nsec = 0) on four arms: monetary, non-market, farm,
 %   dwellings. The Okun sign on each: the u-gap's extremum over Q1-Q20 against GDP in the same quarter.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')) && isfile(fullfile(pwd, 'ig5dw.mod')), 'ig5dw_diag: CWD must be dd_twin/model with ig5dw.mod present');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')) && isfile(fullfile(pwd, 'ig5dw.mod')), 'ig5dw_diag: CWD must be auspac/model with ig5dw.mod present');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200;
 out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig5dw_diag.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
-setenv('TWIN_SCRATCH_ZERO_FILL', '1');
+setenv('AUSPAC_SCRATCH_ZERO_FILL', '1');
 dynare('ig5dw', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
-setenv('TWIN_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('TWIN_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('TWIN_REBASE_MUP', sprintf('%.14g', rd('MUP')));
+setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', rd('MUP')));
 fprintf(fid, 'ig5dw_diag | %s | scratch ig5dw of consumption_joint.mod | T=%d | R0 | calibration from the record: YUP %+.8g NADD %+.8g MUP %+.8g\n', ...
         char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, rd('YUP'), rd('NADD'), rd('MUP'));
 P0 = M_.params; ip = @(n) find(strcmp(M_.param_names, n), 1);
 fprintf(fid, 'au_od_rent = %.6f (OD VA per $ of rent, dw_c/s_crent_val); au_kappa_qh = %g; au_rho_dw = %g; au_nsec = %g\n', P0(ip('au_od_rent')), P0(ip('au_kappa_qh')), P0(ip('au_rho_dw')), P0(ip('au_nsec')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 rs = (lastB+1):(lastB+T);   % element q = quarter Qq of the projection
 s0 = simul_backward_model(initB, T, innov0B);
 g0 = @(v) s0{v}(rs).data;

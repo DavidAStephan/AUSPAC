@@ -12,13 +12,13 @@ Read `research/sessions_archive/workflow_sep2.md` §1, §1.1, §2A and §6 (the 
 (A1.2 the T-status table, A1.4 the per-phase distances, A1.5–A1.7 the rows added and the T15 finding), then `WORKFLOW_STATUS.md`
 (every row and §8), then register entries §1.-297 to §1.-299 in `research/open project issues.md`.
 Verify §1's table before touching anything: `git status && git log --oneline -6` (head `f9207833`, tree CLEAN and PUSHED),
-`python3 dd_twin/aux/check_repoint_readiness.py` (`endo 366 (aux 66) | exo 122 | param 732 | mod_sha1 71cf3a4c19ca`),
-`dd_twin/L26R.done` (the row 2.5 RESTORE, 0 aborts, token-identical to `L25D` bar the tag lines; C, T, U, Q, H, O PASS; Z 43 all
-pinned; W and BR FAIL by design), `grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH \|pf_termpe: AU_IB_NM' dd_twin/L26R_pf.log`
+`python3 auspac/aux/check_repoint_readiness.py` (`endo 366 (aux 66) | exo 122 | param 732 | mod_sha1 71cf3a4c19ca`),
+`auspac/L26R.done` (the row 2.5 RESTORE, 0 aborts, token-identical to `L25D` bar the tag lines; C, T, U, Q, H, O PASS; Z 43 all
+pinned; W and BR FAIL by design), `grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH \|pf_termpe: AU_IB_NM' auspac/L26R_pf.log`
 (`AU_PQ_NM … own +1.5769e-02 [AU_PQ_O] -> OWN, gap-drift 0.000, spread 0.031`; `AU_IH … -> OWN, gap-drift 0.174 of the wall`;
 `AU_IB_NM … -> OWN, gap-drift 0.009` — THREE lines now, all clause 1 for any user-cost or CPI-chain stage),
-`python3 dd_twin/aux/check_coverage.py` (151/377 = 40.1 %; UNADJUDICATED 96; the `PORTABLE NOW` count is a TEXT column, do not scope
-from it), `python3 dd_twin/aux/check_equivalence.py` (TOTALGAP 109 / INSIDE 16, both at pin).
+`python3 auspac/aux/check_coverage.py` (151/377 = 40.1 %; UNADJUDICATED 96; the `PORTABLE NOW` count is a TEXT column, do not scope
+from it), `python3 auspac/aux/check_equivalence.py` (TOTALGAP 109 / INSIDE 16, both at pin).
 
 **WHAT THE LAST SESSION LEFT (§1.-297..-299).** The audit was re-read against L24B and a dated ADDENDUM A1 appended (the SYNTHESIS body
 is never rewritten; a review is an addendum). Row 2.4b LANDED on its third build (T14: `AU_RP_K`, the `rp_k` and CIT legs on
@@ -40,7 +40,7 @@ ADDENDUM A1 for what each row means; a stage that changes the plan names its new
 S1 fails. Every stage gets a prereg under driver §6 in `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`; snapshot the pre-stage files and
 `equivalence_legs.csv` + `biphasic_legs.csv` (BEFORE_<row>) before the first edit; every edit through an `apply_<row>.py` whose anchors are
 asserted exactly once and which DRY-RUNS before `--apply`; one battery per stage (`zsh <abs path>/dd_twin/run_step.sh <TAG>` from a shell
-whose cwd is the repo root, after `git ls-files dd_twin/<TAG>.done` shows the tag FREE — `L27*` onward is free; `L25A`, `L25B`, `L26A`
+whose cwd is the repo root, after `git ls-files auspac/<TAG>.done` shows the tag FREE — `L27*` onward is free; `L25A`, `L25B`, `L26A`
 are ABORTED/REVERTED records and stay); `zsh research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/refresh_before.sh <TAG> "<note>"` after a green landing
 and a closing pass before the commit; write the register entry BEFORE the closing pass so Check O sees it; commit and push each LANDED
 stage on its green state, and each REVERTED stage with its finding, register entry and ledger row in the same commit.
@@ -50,7 +50,7 @@ stage on its green state, and each REVERTED stage with its finding, register ent
    `dln_wdr`/`ln_wdr` — read `liveness` and Check C's REPORTING-ONLY count of 53 before calling any of them a defect), 17 in the DWELLINGS
    rent-capacity report block, 9 NON-FARM measures, 6 AGRICULTURE, 1 NON-MARKET. Judge by DEFECTS CLOSED, never by the count: an
    adjudication that assigns SUBST/DDFORM/PARTIAL is a pin edit (no battery; Check C regenerates once and the inventory is a tracked
-   file — `git diff dd_twin/aux/coverage_inventory.csv` before staging); a new PORT equation is a stage with a battery. The prereg's first
+   file — `git diff auspac/aux/coverage_inventory.csv` before staging); a new PORT equation is a stage with a battery. The prereg's first
    section is the RULE you apply row by row (`coverage_map_pin.txt:102`: a DIRECT read of a ruled substitute demotes, an INDIRECT one does
    not) and the hard ceiling [38.7 %, 91.2 %] (`research/model_build/dd_twin_port/coverage_ceiling_2026-09-01/FINDINGS_D3_THE_HONEST_CEILING.md`). The capital chain
    named in §7.3 — `dln_k_nm` (:2423), `ln_K_nm` (:2466), `dln_y_star_nm` (:2425), `ln_QN_nm_cyc` (:2486) — is NOT a cheap PORT: the twin

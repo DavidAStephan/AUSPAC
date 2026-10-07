@@ -1,5 +1,5 @@
-% dd-twin export block — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64 under
-% RE-ORDER RULE R3; register §1.-146/-153). Runs with CWD = dd_twin/blocks/, after mining
+% dd-auspac export block — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64 under
+% RE-ORDER RULE R3; register §1.-146/-153). Runs with CWD = auspac/blocks/, after mining
 % (the target reads AU_QNM_CYC). Cherrypicks to ../simulation/estimation/exports/ and
 % re-saves dbase_updated. The block is no longer a PAC host (exports.mod's header says
 % why); nothing is fitted by NLS. The ONLY estimated object is the target's OLS constant.
@@ -33,18 +33,18 @@ assert(abs(M_.params(strcmp(M_.param_names, 'au_x_qm_leff')) - (1 - pprod('kappa
 assert(pprod('psi_qm') == 0, 'exports: production psi_qm is nonzero — the commodity-gap leg of q_m_gap must be re-examined.');
 assert(pprod('beta_x') == 1, 'exports: production beta_x is not 1 — the world-demand elasticity map is void.');
 
-% ⭐ ROW N1.0b / R69 (register §1.-464): the five growth constants below take the TWIN's own
+% ⭐ ROW N1.0b / R69 (register §1.-464): the five growth constants below take the AUSPAC's own
 % derived BGP rate, not production's g_*. Everything else in port_x stays production's and the
 % port_ok control below is unchanged in meaning — it still checks each field landed its source.
 % ⛔ AU_XDD's de-drift is NOT one of them: it moved to the varexo AU_G_QNM (register §1.-465),
 % because its history is built at production's rate in build_dbase.m and must stay there.
-g_bgp_n10b = twin_bgp_rate();
+g_bgp_n10b = auspac_bgp_rate();
 port_x = struct( ...
     'au_ecm_pac_x', pprod('b0_x'), ...
     'au_x_pac_L1',  pprod('b1_x'), ...
     'au_x_us',      pprod('b2_x'), ...
     'au_x_fx',      pprod('b3_x'), ...
-    'au_g_x',       g_bgp_n10b, ...        % ROW N1.0b / R69: the twin's own BGP, not production's g_x
+    'au_g_x',       g_bgp_n10b, ...        % ROW N1.0b / R69: the auspac's own BGP, not production's g_x
     'au_w_x_res',   pprod('w_x_res'), ...
     'au_rho_qm',    pprod('rho_qm'), ...
     'au_psi_qm',    pprod('psi_qm'), ...
@@ -77,7 +77,7 @@ end
 % ⭐ CONTROL L1-C3 -- THE REWRITE IS ALL-OR-NOTHING, MEASURED ON CODE LINES ONLY (trap 22/37).
 % Pre-edit measurement, run before this control was written (rule 26): the inline form occurred
 % EXACTLY ONCE and 'AU_X_GAP' occurred ZERO times in exports.mod. A half-landed rewrite -- the
-% named state declared but the ECM still carrying the inline difference -- would leave the twin
+% named state declared but the ECM still carrying the inline difference -- would leave the auspac
 % with a live gap nothing reads, which is precisely the Check-J class this programme keeps finding.
 x1_src  = fileread('exports.mod');
 x1_ln   = splitlines(x1_src);
@@ -118,7 +118,7 @@ fprintf('STEP L1 exports: AU_X_GAP named (was inline); std %.6f over %d finite o
 dbase.res_AU_X = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_X');
 
 fid = fopen('exports_block_report.txt', 'w');
-fprintf(fid, 'dd-twin exports — PRODUCTION''S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host\n');
+fprintf(fid, 'dd-auspac exports — PRODUCTION''S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target constant %s..%s (the only estimated object)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)));
@@ -135,7 +135,7 @@ fprintf(fid, '  %-24s = %+.10f   <- b3_x  on AU_S_GAP/100   [percent gap -> frac
 fprintf(fid, '  %-24s = %+.10f   <- w_x_ag_val  on AU_X_AG_USE (supply''s port of dln_x_ag_use; ladder row 1.7 / T16, both FRACTION growth terms, no bridge)\n', 'au_x_ag_val', pval('au_x_ag_val'));
 fprintf(fid, '  %-24s = %+.10f   <- g_x   (%%/q; /100 in the fraction host)\n', 'au_g_x', pval('au_g_x'));
 fprintf(fid, '  %-24s = %+.10f   <- w_x_res on (AU_QNM_CYC + AU_QM_TREND); AU_QM_TREND is\n', 'au_w_x_res', pval('au_w_x_res'));
-fprintf(fid, '                              EXOGENOUS — a TREND DRIVER in twin_baseline''s TRENDS list, drift\n');
+fprintf(fid, '                              EXOGENOUS — a TREND DRIVER in auspac_baseline''s TRENDS list, drift\n');
 fprintf(fid, '                              DERIVED from its own history (rule P64 §4(2); the §1.-82/-84 class)\n');
 fprintf(fid, '  %-24s = %+.10f   <- rho_qm    (q_m_gap AR, :2282)\n', 'au_rho_qm', pval('au_rho_qm'));
 fprintf(fid, '  %-24s = %+.10f   <- psi_qm    (DEAD in production at 0; carried, not dropped)\n', 'au_psi_qm', pval('au_psi_qm'));
@@ -166,7 +166,7 @@ fprintf(fid, '                              production''s competitiveness LEVEL;
 
 fprintf(fid, '\nSUBSTITUTED / ABSENT, disclosed: ln_Q_ag (farm capacity) rides the world-demand trend\n');
 fprintf(fid, 'at w_x_ag (no farm block); the IG, k_dw_use, x_res_use and x_ag sub-terms of xdd_absm\n');
-fprintf(fid, 'are absent (no series); production''s eps_q_m has no twin counterpart, so AU_QM_GAP\n');
+fprintf(fid, 'are absent (no series); production''s eps_q_m has no auspac counterpart, so AU_QM_GAP\n');
 fprintf(fid, 'carries no residual — it is still DRIVEN (by AU_YHAT_US, and by the commodity gap at\n');
 fprintf(fid, 'production''s compiled psi_qm = 0); it is not a deterministic path.\n');
 fprintf(fid, 'The P64-RETIRED objects: pac_x, the h_pac_x mint, the GN correction, the perceived\n');

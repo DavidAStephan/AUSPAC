@@ -47,7 +47,7 @@ The exact form is `IV_STOCK·e^{Y*} − IV_STOCK(−1)·e^{Y*(−1)} + BUF_M`. I
 ## §1 THE CHANGE: `research/model_build/programmes/nonlinear_scope_2026-09-26/apply_NL4E4c.py [--root <dd_twin>]`
 All anchors were verified on the current tree with count = 1 [S grep]. SENT = `ROW NL4-E4c`. The apply refuses if SENT is already present in supply.mod, supply.m or build_dbase.m. No parameter, no variable, no new equation, so no cherrypick or declaration edit and no dyn_ols substring risk (supply.m calls no dyn_ols [S spec:105]).
 
-**A0: E0, before any write.** MATLAB-free: a scipy read of `dd_twin/data/dbase_updated.mat` (NAMES__/DATA__, the apply_NL4E3 precedent).
+**A0: E0, before any write.** MATLAB-free: a scipy read of `auspac/data/dbase_updated.mat` (NAMES__/DATA__, the apply_NL4E3 precedent).
 - **(a) K-REP0.** `AU_IV_L` must equal `fin(IV_GAP)·e^{Y*} + fin(BUF_M)` to ≤ 1e-12·max|IV_L|, with its NaN mask equal to `AU_YSTAR_L`'s. Otherwise refuse (the dbase is not the pre-row one).
 - **(b) H.** H = max over t of |fin(IVS(t−1))·(e^{Y*(t)} − e^{Y*(t−1)})| on quarters where both Y* values are finite. Then BAR_L = 0.5·H, printed as %.6e and substituted into A4.
 - **(c) The launch seam.** k = `find(isfinite(AU_IB_M),1,'last')`; assert `AU_REST_DEM(k)` and `AU_YER(k)` are finite. S = IVS(k−1)·(e^{Y*(k)} − e^{Y*(k−1)}). Print S, S/YER(k) and the date.
@@ -137,7 +137,7 @@ Also run `nl_baseline_snap` (`NL_TAG=E4cpre`), calibrate HY-S and C-HY on the pr
 | P8 | pf_phase2 PASS; gates-only ALL WALLS PASS; W3E-R HH_COR within ±4e-4 of the pre-row reading (0.98825 on L162A) [I, weak: ε ≲ 1 % ⇒ \|Δρ\| ≤ (1/50)·ln(1.01/0.99)]; other hosts within ±1e-3 | a REFUSAL is clause 1; the W3E-R wall is clause 3 | — |
 | P9 | C-NS arm L on the R0 no-shock ≈ 2.77e-2 $bn, above its 1.386346e-02 bar | STOP if below | 0 = the old law is still compiled |
 
-**P4b.** In `dd_twin/parity/biphasic_legs.csv` (retired D6 parity battery, §1.-580), one pair has twin lobe ratio ≥ 0.95: `eps_ustar,cpi_inflation_qtr_pp` (0.9994; `t1b_sign_ok` 0; label T1b-NEGL) [S]. Two pairs have a cert-side ratio ≥ 0.95, both with `t1b_sign_ok` 1: `eps_g,business_investment_pct` (0.988) and `eps_s,business_investment_pct` (0.972, LOBE-ORDER). No T1 label is scored this phase. Under the refined 3(b), an `INVERTED` label kills only if `t1b_sign_ok` changes 1 → 0.
+**P4b.** In `auspac/parity/biphasic_legs.csv` (retired D6 parity battery, §1.-580), one pair has twin lobe ratio ≥ 0.95: `eps_ustar,cpi_inflation_qtr_pp` (0.9994; `t1b_sign_ok` 0; label T1b-NEGL) [S]. Two pairs have a cert-side ratio ≥ 0.95, both with `t1b_sign_ok` 1: `eps_g,business_investment_pct` (0.988) and `eps_s,business_investment_pct` (0.972, LOBE-ORDER). No T1 label is scored this phase. Under the refined 3(b), an `INVERTED` label kills only if `t1b_sign_ok` changes 1 → 0.
 
 **D3 knife edges at risk** [I]:
 - R0 eps_g dwelling investment +0.3015/−0.3014 (§1.-626). E4c's eps_g PE GDP wedge (~0.003 %) times IH's GDP-growth loading (~0.22) is about 7e-4 pp, 7× the 1e-4 pp lobe gap.
@@ -151,7 +151,7 @@ None is pre-exempted. The builder lists the pre-tree class cells with lobe ratio
 3. **Pilot WALL 1 on AU_IV_L and WALL 2** (pilot_gate.m:137, :208). These are the simulation side of the lockstep.
 4. **Check H PASS with the owned rows, plus NEG-LOCK.** `nl4_e4c_controls.py` imports Check H's `parse_mod`/`translate`/`evaluate` and evaluates the NEW joint `AU_IV_L` equation on `evidence_E4c/pre/dbase_updated.mat`. It must breach Check H's wall, with a max residual equal to H to 1e-9 relative. That is the lockstep's negative.
 5. **C-LIVE** on the `[name='AU_IV_L']` equation line of `consumption_joint.mod`, then of `_hyb`, `_mce` and `_pf` once rebuilt (check their mtimes [A]). A5's counts apply, and outside that line `AU_IV_GAP` must still be read on ≥ 2 model lines.
-6. **C-NS arm L** (`nl4_e4c_controls.m`, R0, CWD dd_twin/model, the nl4_e4_t0 idiom). On the no-shock path, max|AU_IV_L − (AU_IV_GAP·e^{Y*} + AU_BUF_M)| ≥ 1.386346e-02 $bn (half of T0's 2.772691e-02 [S nl4_e4_t0.txt:49]).
+6. **C-NS arm L** (`nl4_e4c_controls.m`, R0, CWD auspac/model, the nl4_e4_t0 idiom). On the no-shock path, max|AU_IV_L − (AU_IV_GAP·e^{Y*} + AU_BUF_M)| ≥ 1.386346e-02 $bn (half of T0's 2.772691e-02 [S nl4_e4_t0.txt:49]).
 7. **C-PV strict** (`cpv_e4c.py`, with a `--selftest` whose three negatives fire: a perturbed inc, an extra parameter, a deleted block). There is no allowed set.
 8. **HY-S and C-HY** (P5), each calibrated first on the pre-tree.
 9. **C-Q1** (P6).
@@ -163,7 +163,7 @@ None is pre-exempted. The builder lists the pre-tree class cells with lobe ratio
 2. Mini: a new unpinned LR FAIL/MOVING, or an arm NOT SOLVED/ABSENT → REVERT. Check Z growing unadjudicated also falls here.
 3. NL4 wave-2 phase battery: a new D0 outside R96/R99; a lost D3 sign; any D5 wall (W3E-R FAIL or VOID); a D2′ implausible cell; LR1/LR2 not exact → REVERT.
    The R8 block holds 0 members (emptied by §1.-323, standing per §1.-324) and exempts nothing at this row; its instrument (the D6 parity battery) is retired (§1.-580). [Corrected 2026-09-27 per verifier (a) on E4b: earlier text said the block was "in force but inert" with "no register entry" emptying it, which misstated §1.-323/-324; no kill changes.]
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
 4. Any §3 control fails → STOP. This includes any C-PV move, the Q1 C-Q1 bound, C-NS, NEG-LOCK, and the E0 refusal (which means no build at all).
 5. Check H breaks an identity this row does not own → fix the construction, never the pin.
@@ -184,15 +184,15 @@ A T0 CLOSE-LOW does not apply (T0 read BUILD, §1.-659). Comparator bands are wa
 No pin edit is expected. At landing, regenerating `twin_model_object.json` is the usual hand act [A].
 
 Files:
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/supply.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/supply.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/data/build_dbase.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/data/build_sector_layer.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/twin_baseline.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/tot_parking.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pilot_gate.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/check_identity_histories.py
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/biphasic_legs.csv
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/data/build_sector_layer.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/tot_parking.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/gates/pilot_gate.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/check_identity_histories.py
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/biphasic_legs.csv
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e4_t0.txt
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/PREREG_NL4E3R.md

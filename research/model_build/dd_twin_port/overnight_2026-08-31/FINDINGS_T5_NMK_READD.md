@@ -12,7 +12,7 @@ scaled (≈ +0.011 %/q; ≈ +0.06 %/q in NMK growth units) — an order below th
 **The materiality ruling comes from the READER CLOSURE, swept this session [stated]:**
 `AU_Q_NMK_DEM_L → AU_YHAT_NMK_DEM` (:2320) `→ AU_Q_NMK_L` (:2323) `→ AU_DLN_Q_NMK`
 (:2326) `→ NOTHING`. No model equation, probe, gate, or parity script reads the chain's
-end (verified by grep across dd_twin/{model,probes,gates,parity}; the h_pac belief
+end (verified by grep across auspac/{model,probes,gates,parity}; the h_pac belief
 loadings reference `AU_YHAT_NMK_GAP`, a DIFFERENT object — the AR gap :2405, which reads
 `AU_YHAT_NM_DEM`, not this chain). The bias reaches no wall, no host, no exhibit.
 

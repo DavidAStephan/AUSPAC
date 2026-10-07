@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Rules `DECISION_RULE_P8.md` and `DECISION_RULE_P9.md`, both pre-registered before their runs and
-**neither edited after**. Probes `dd_twin/probes/pf_horizon_probe.m` and
+**neither edited after**. Probes `auspac/probes/pf_horizon_probe.m` and
 `pf_horizon_ext_probe.m` — **successors**, so `pf_fixedpoint_probe.m` and its §1.-109 report are
 untouched. Production untouched; `res_carry` default `'none'`; no battery re-run; nothing shipped;
 WALL T7 not re-scoped.

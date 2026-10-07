@@ -19,7 +19,7 @@ this ruling **before the answer was known**, and ten passes (§1.-105 … §1.-1
 What has changed is that the reservation is **no longer waiting on a diagnosis**.
 
 **Read first:** register **§1.-114**, §1.-113, §1.-112, §1.-111, §1.-110, then §1.-107 and §1.-105;
-`dd_twin/README.md` (the newest ~18 trap entries are this chain's);
+`auspac/README.md` (the newest ~18 trap entries are this chain's);
 `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P15,P14,P1213,P1011,P89,P67,G,F,E}.md`.
 
 ⚠ **The working tree carries an uncommitted DEFAULT CHANGE**: `pf_solve_twin.m`,
@@ -121,10 +121,10 @@ bit-for-bit** (§1.-106's discipline: every battery report restored).
 
 ## §7 Standing traps and hard rules
 
-See `dd_twin/README.md` — the full ledger. The load-bearing ones for this pass: judge by report
+See `auspac/README.md` — the full ledger. The load-bearing ones for this pass: judge by report
 **tokens**, never exit codes; **a `nohup … &` launch returns before MATLAB does**, so a "completed"
 notification is not a finished run; never `run()` twin scripts, call BY NAME with CWD =
-`dd_twin/model/`; `dynatol.f` is a **stopping** rule and `d.relres` the **correctness** test; print
+`auspac/model/`; `dynatol.f` is a **stopping** rule and `d.relres` the **correctness** test; print
 `d.ok`/`d.iter`/`d.tolf`/`d.absres`/`d.fp` in every PF diagnostic; a **diverged ramp is a
 measurement** — guard on non-finite `dP.relres`; write each pass as a **successor probe with its own
 report**; **a pre-registered clause that turns out wrong is recorded in its SUCCESSOR, never edited

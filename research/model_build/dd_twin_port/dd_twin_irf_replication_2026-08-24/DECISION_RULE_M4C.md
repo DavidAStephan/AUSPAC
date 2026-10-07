@@ -63,7 +63,7 @@ as `PRESENT` vs `REPRODUCED` (§1.-173), one level up — and **no guard reads i
 
 ## §2 THE CHANGE, IN FULL
 
-**C1 — `dd_twin/blocks/financial.mod`:** declare `AU_S_GAP_LAG` in the block's `var`, and add
+**C1 — `auspac/blocks/financial.mod`:** declare `AU_S_GAP_LAG` in the block's `var`, and add
 ```
   [name='AU_S_GAP_LAG']
   AU_S_GAP_LAG = AU_S_GAP(-1);
@@ -71,7 +71,7 @@ as `PRESENT` vs `REPRODUCED` (§1.-173), one level up — and **no guard reads i
 ⛔ **NO RESIDUAL.** It is an identity, not a behavioural equation; a residual would let the "lag"
 drift from the actual lag. That is `policy.mod:168`'s own choice for the same object class.
 
-**C2 — `dd_twin/blocks/financial.m`:** `dbase.AU_S_GAP_LAG = dbase.AU_S_GAP.lag(1);` and
+**C2 — `auspac/blocks/financial.m`:** `dbase.AU_S_GAP_LAG = dbase.AU_S_GAP.lag(1);` and
 `'AU_S_GAP_LAG'` into the `cherrypick` list — the `policy.m:45,251` pattern exactly.
 ⚠ `financial` runs **before** the core blocks in `run_pilot`, so `belief_core_dbase`'s
 `need('AU_S_GAP_LAG')` will correctly skip its own construction. **Verified, not assumed.**
@@ -96,7 +96,7 @@ rescale is "the seam that has caused repeated 100× errors."** It is worth **0.4
 rule. Settling it is a scoping task with a written answer, not a guess made mid-step.
 
 ### 2.3 ⭑⭑⭑ C3 — **CHECK F**, THE GUARD §0.1 SHOWS IS MISSING
-`dd_twin/aux/check_frozen_states.py`. For every state the shared belief core declares: is it
+`auspac/aux/check_frozen_states.py`. For every state the shared belief core declares: is it
 **endogenous in the compiled joint model**? Report production's |h| share carried by the frozen
 ones, **per block**, and **ratchet that share downward** in `frozen_states_pin.txt`.
 * ⭑ **It is the exact analogue of production's Check J one level up.** Check J catches "a channel

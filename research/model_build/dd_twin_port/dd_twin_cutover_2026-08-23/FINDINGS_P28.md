@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 2a1429b3 + working tree | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Rule `DECISION_RULE_P28.md`, pre-registered, **not edited after the run**. Driver §3(2) and
-§3(3). Register §1.-122. Report `dd_twin/probes/pf_coexist_probe_report.txt`.
+§3(3). Register §1.-122. Report `auspac/probes/pf_coexist_probe_report.txt`.
 
 ---
 

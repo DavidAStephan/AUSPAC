@@ -1,4 +1,4 @@
-<!-- model-sha1: 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | written: 2026-10-06 after the row chain (evidence/ir62_chain.out), battery IR6 (dd_twin/ledger/IR6.done), and R145's test (evidence/ir62/r145.txt) | R184, R186 -->
+<!-- model-sha1: 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | written: 2026-10-06 after the row chain (evidence/ir62_chain.out), battery IR6 (auspac/ledger/IR6.done), and R145's test (evidence/ir62/r145.txt) | R184, R186 -->
 # Adjudication: IR6.2 — the employment launch add-factor as the forecasting-mode default
 
 **Verdict: LAND** (R184; confirmed after the battery by R186). Every named STOP passed. Each prediction is scored below.
@@ -14,7 +14,7 @@
 | P4 recalibration + RC | YUP −0.029488073 → −0.029488736; NADD −0.0028797029 → −0.0028797114; Check RC PASS | `ir62/unconditional.log`, RC |
 | P6 mini | 0 new kill-class rows; arms not SOLVED []; 0 R96/R99 family | `ir62/mini_score.txt` |
 | P7 | PF PHASE-2 PROBE PASS; PF GATES ALL WALLS PASS | `ir62_chain.out` |
-| battery IR6 | NO KILL; D1 / D2′ / D3 / D4 / D5 PASS, D0 OPEN, D6 RETIRED — identical to IR4; joint byte-identical | `dd_twin/ledger/IR6.done` |
+| battery IR6 | NO KILL; D1 / D2′ / D3 / D4 / D5 PASS, D0 OPEN, D6 RETIRED — identical to IR4; joint byte-identical | `auspac/ledger/IR6.done` |
 | class table | 567 changed numbers with \|x\| > 0.05; worst 1.36 % (HY `unemployment_rate_pp` peak +0.2139 → +0.2110); R0 cells ≤ 0.74 %; the PF column ≤ 0.82 % | `ir62/classtable_movement.txt` |
 | guards (battery) | FAIL: Check U (README §6.2: −1.8145 → −1.8126, −0.4487 → −0.448, 99.95 → 99.89), Check O (SYNTHESIS A59 since added → PASS), Check W (the sealed parity record: five PF/monetary reports moved, no token flip, IRF numbers ≤ 0.4 %, solver diagnostics ≤ 4.2 % — `evidence/ir62/parity_drift.txt`) and Check TT (the regime table stale on the re-run class table). W, TT and U are this prereg's hand acts; W and TT were also FAIL in IR4.done's block before that phase's hand acts. All others PASS. | `IR6.done` guard block |
 | R145 test (record launch) | off: u-gap Q1/Q4/Q8 +0.262/+0.862/+1.190, max\|u\| Q1–40 1.190; on: +0.131/+0.553/+1.269, max 1.269; L1 FAIL for both; L2/L3/L4 PASS | `ir62/r145.txt` |

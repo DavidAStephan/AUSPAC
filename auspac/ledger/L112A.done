@@ -1,0 +1,439 @@
+== L112A TOKENS ==
+blocks/consumption_block_report.txt      [09-21 19:40] CONSUMPTION BLOCK: PORTED + MINTED
+blocks/prices_block_report.txt           [09-21 19:40]   (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).
+blocks/wages_block_report.txt            [09-21 19:40] WAGES BLOCK: PORTED
+blocks/policy_block_report.txt           [09-21 19:40] POLICY BLOCK: PORTED
+blocks/employment_block_report.txt       [09-21 19:40] EMPLOYMENT BLOCK: PORTED
+blocks/dwelling_block_report.txt         [09-21 19:40] DWELLING BLOCK: PORTED
+blocks/business_inv_block_report.txt     [09-21 19:40] BUSINESS INV BLOCK: PORTED
+blocks/mining_block_report.txt           [09-21 19:40] MINING BLOCK: PORTED
+blocks/exports_block_report.txt          [09-21 19:40] EXPORTS BLOCK: PORTED
+blocks/imports_block_report.txt          [09-21 19:40] IMPORTS BLOCK: PORTED
+blocks/fiscal_block_report.txt           [09-21 19:40] FISCAL BLOCK: PORTED
+blocks/financial_block_report.txt        [09-21 19:40] FINANCIAL BLOCK: PORTED
+gates/pilot_gate_report.txt              [09-21 19:40] PILOT GATE: ALL PASS
+probes/bgp_coherence_probe_report.txt    [09-21 20:18] BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)
+parity/monetary_irf_report.txt           [09-21 19:40] PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 6 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+parity/tot_parking_report.txt            [09-21 19:40] PARITY 2 (permanent ToT parking): WALL FAILURE
+parity/govt_shock_report.txt             [09-21 19:40] PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+parity/cutover_package_report.txt        [09-21 19:41] CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+probes/pac_host_probe_report.txt         [09-21 19:41] PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+blocks/step5_belief_layer_report.txt     [09-21 19:40] STEP 5 BELIEF LAYER: ALL PASS
+probes/pf_phase0_report.txt              [09-21 19:41] PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+probes/pf_phase2_report.txt              [09-21 19:57] PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+parity/pf_monetary_irf_report.txt        [09-21 20:04]   TIER-3 COMPARATORS OUTSIDE BAND — MEASURED, ATTRIBUTED, NOT WALLED
+parity/hyb_monetary_irf_report.txt       [09-21 20:13] Q200-CLASSIFICATION FOR THE RECORD: PHASE-PROPERTY
+parity/pf_e2_e3_report.txt               [09-21 20:05] PF E2/E3 (§6.3): ALL WALLS PASS
+gates/pf_gates_twin_report.txt           [09-21 20:06] PF GATES (twin, §6.5 PF half): ALL WALLS PASS
+probes/class_table_report.txt            [09-21 20:28] CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P2=PASS P4=PASS P5=PASS (P3/P6 disclosure)
+probes/lr_neutrality_report.txt          [09-21 20:34] LR NEUTRALITY PROBE: WALLS OPEN -- 982 PASS, 11 FAIL, 0 ABSENT arm-regimes over 14 arms x 3 regimes
+parity/shock_battery_report.txt          [09-21 20:14] SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 12 leg(s); TIER 2 PHASE MISS on 66; 89 of 92 TIER-3 COMPARATORS OUTSIDE BAND; 10 UNATTRIBUTED
+parity/phase_attribution_report.txt      [09-21 20:16] PHASE ATTRIBUTION: 23 of 25 LOCALISED (I 17 / H-up 3 / H-speed 2 / S 1); 2 MULTI-SOURCE; 0 OPEN
+parity/equivalence_report.txt            [09-21 20:18]     still be wrong. It removes one specific false reading; it certifies nothing.
+-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and
+--   its token describes whatever model it was last written against (trap 43).
+      terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 1.745e-15 (wall 1e-10) : true
+  endo 397 (aux 68) | exo 138 | param 747 | mod_sha1 2b7bca63bc3b
+== L112A GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L112A_guards.log) ==
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_twin_claims            CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_twin_structure         CHECK X: PASS (18 adjudicated EXPECTED)
+check_twin_alignment         CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_equivalence            CHECK Z: FAIL (45 finding(s))
+check_twin_irf               [twin-irf] Check U FAIL.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 187/238 rows LANDED/RULED, 30 OPEN, 2 BLOCKED, 0 PARKED
+check_unit_bridges           CHECK BR: PASS
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+check_pin_freshness          CHECK Q: FAIL (32 hard-stale, 1 drift-only, 0 not-in-leg-set)
+check_pin_provenance         CHECK PP: FAIL (1 finding(s))
+check_twin_regime_table      CHECK TT (twin regime table): FAIL -- TWIN REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_twin_three_regime.tex differs from a regeneration off the live class table
+check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model a2729186c39b, 2026-09-21 16:06:30): YUP 0.00361104969457, NADD -0.00313749859104; terminal AU_Y_GAP -0.003353 %, AU_U_GAP +0.003750 pp
+check_spiral_drift           CHECK SD (spiral drift): PASS
+== L112A THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
+==============================================================================================
+dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+==============================================================================================
+run stamp: 2026-09-21 20:34:55
+bands    : auspac/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
+artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
+   table     [09-21 20:28] auspac/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [09-21 19:41] auspac/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [09-21 19:57] auspac/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [09-21 20:06] auspac/gates/pf_gates_auspac_report.txt         <- run_pf_battery
+   pfmon     [09-21 20:04] auspac/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [09-21 20:13] auspac/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [09-21 19:40] auspac/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [09-21 20:05] auspac/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [09-21 19:40] auspac/gates/pilot_gate_report.txt            <- run_pilot
+   equiv     [09-21 20:18] auspac/parity/equivalence_report.txt          <- run_equivalence_battery
+   magpin    [09-12 14:49] auspac/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
+
+----------------------------------------------------------------------------------------------
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+----------------------------------------------------------------------------------------------
+  + the class table was written at or after class_bands.txt, and every scored cell's
+    printed band matches the live file. D2/D3 are readable.
+  192 cell(s) parsed from the table.
+
+----------------------------------------------------------------------------------------------
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+----------------------------------------------------------------------------------------------
+  report [09-21 20:34] auspac/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 PASS | MCE PASS | HY PASS
+  LR2  R0 PASS | MCE PASS | HY PASS
+  LR3  R0 1 FAIL | MCE 5 FAIL | HY 5 FAIL
+  LR4  R0 PASS | MCE PASS | HY PASS
+  993 wall row(s) scored; 11 failing (incl. unsolved arms / absent objects); 97 MOVING (R70 settled leg); 387 HDEP pass(es) disclosed
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 115 row(s) -- R0 25 / MCE 58 / HY 32; |d200|/tol median 1.7, max 33.2 (LR3/eps_pibar_au/MCE/AU_KB_NM: +1.0705 -> +0.5386 -> +0.3322)
+  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/RER: MOVING: |dev@T - dev@T-40| = 0.0224 > tol 0.0100 (dev@T-40 +0.0192) HDEP
+  o OPEN-KNOWN LR3/eps_i/HY/AU_NFA_GDP -> Phase N2 (dev@T +0.1163, pinned +0.2023)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_X -> Phase N2 (dev@T -0.0037, pinned -0.0072)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_NFA_GDP -> Phase N2 (dev@T +0.1549, pinned +0.1805)
+  o OPEN-KNOWN LR3/eps_i/MCE/AU_X -> Phase N2 (dev@T -0.0048, pinned -0.0061)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_NFA_GDP -> Phase N2 (dev@T +0.0923, pinned +0.0257)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_W_G_GAP -> Phase N2 (dev@T +0.1012, pinned +0.2167)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_Y_GAP -> Phase N2 (dev@T +0.0116, pinned +0.0242)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/RER -> Phase N2 (dev@T -0.0115, pinned -0.0063)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_IB -> Phase N2 (dev@T -0.0198, pinned -0.0193)
+  o OPEN-KNOWN LR3/eps_tp/HY/AU_NFA_GDP -> Phase N2 (dev@T -0.0502, pinned -0.0357)
+  + HEALED (pinned OPEN, now passing): LR1/eps_pop_bar_B/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR2/eps_eff_bar/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR2/eps_eff_bar/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR2/eps_hours_bar/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR2/eps_hours_bar/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR2/eps_part_bar/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR2/eps_ustar_A/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_c/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_YHAT_NM_DEM
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/AU_Y_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/HY/RER
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/RER
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/R0/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/R0/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/R0/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_IH
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_YHAT_NM_DEM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/HY/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_IH
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_N
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_U
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_U_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_YHAT_NM_DEM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_IH
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_YHAT_NM_DEM
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/HY/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/MCE/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/R0/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_tp/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_X
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_X
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_G
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_X
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_YER
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_G
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_IG
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_IH
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_K
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_M
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_YER
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_IH
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_I_AU
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_Q_NMK_L
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/real_policy_rate
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/MCE/real_wage
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/R0/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/R0/AU_IH
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/R0/AU_K
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/R0/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/R0/AU_M
+  D0: FAIL (KILL) -- 1 new failure(s)
+
+----------------------------------------------------------------------------------------------
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+----------------------------------------------------------------------------------------------
+  terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 1.745e-15 (wall 1e-10) : true
+  + pf_phase0 (the PF regime solves)
+  + pf_phase2 (terminal fixed point)
+  + no NEW regime REFUSAL
+  + no pf_termpe own-rate REFUSAL
+  D1: PASS
+
+----------------------------------------------------------------------------------------------
+D2 CLASS CONFORMANCE -- >= 80 % of banded cells INSIDE per regime (DISCLOSURE RATCHET);
+   no cell beyond 2x the nearer band edge (KILL, driver §2 clause 6); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg and
+   §1.2 makes this a PORTFOLIO EXIT TEST, not a tuning target.
+----------------------------------------------------------------------------------------------
+  R0   INSIDE  14 /  40 banded scored ( 35.0 %)  BELOW 80 %    [0 cell(s) not scorable]
+       D2c TWIN-OWN   14 /  26 ( 53.8 %)  BELOW 80 %    [14 INHERITED excluded: production is OUTSIDE the SAME SIDE]
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp +0.2747 (2.75x)
+       ratchet: pinned 21/40 -> now 14/40 (-7) -- DISCLOSURE, adjudicate in the landing verdict
+  MCE  INSIDE  19 /  40 banded scored ( 47.5 %)  BELOW 80 %    [0 cell(s) not scorable]
+       D2c TWIN-OWN   19 /  30 ( 63.3 %)  BELOW 80 %    [10 INHERITED excluded: production is OUTSIDE the SAME SIDE]
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp +0.2732 (2.73x)
+       ratchet: pinned 19/40 -> now 19/40 (+0) -- DISCLOSURE, adjudicate in the landing verdict
+  HY   INSIDE  14 /  40 banded scored ( 35.0 %)  BELOW 80 %    [0 cell(s) not scorable]
+       D2c TWIN-OWN   14 /  27 ( 51.9 %)  BELOW 80 %    [13 INHERITED excluded: production is OUTSIDE the SAME SIDE]
+       worst OUTSIDE: eps_wdr/business_investment_pct -0.8022 (4.86x)
+       ratchet: pinned 18/40 -> now 14/40 (-4) -- DISCLOSURE, adjudicate in the landing verdict
+  2x-EDGE: 10 cell(s) beyond 2x the nearer edge; pinned 5; NEW 5; cleared 0
+     ⛔ NEW beyond-2x: HY eps_g/business_investment_pct
+     ⛔ NEW beyond-2x: HY eps_wdr/business_investment_pct
+     ⛔ NEW beyond-2x: R0 eps_g/business_investment_pct
+     ⛔ NEW beyond-2x: R0 eps_g/cpi_inflation_yy_pp
+     ⛔ NEW beyond-2x: R0 eps_wdr/policy_rate_ann_pp
+  CAUSE coverage: 0 OUTSIDE cell(s) with NO CAUSE line
+  D2 RAW count: NOT MET -- DISCLOSURE (dominated by INHERITED cells; see D2c)
+  D2 EXIT CRITERION (D2c, the twin-own count): NOT YET MET (this is the programme's exit test, not a stage kill)
+
+----------------------------------------------------------------------------------------------
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+   IMPLAUSIBLE = |x| > 3x the band's FAR edge, or a wrong sign vs an AGREE consensus with |x| >= 100 % of the NEARER edge.
+----------------------------------------------------------------------------------------------
+     ⛔ HY   eps_wdr/business_investment_pct = -0.8022 : material wrong LEAD-lobe sign -0.2411 (146 % of the nearer edge 0.165)
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+
+----------------------------------------------------------------------------------------------
+D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, the twin agrees in EVERY regime
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+----------------------------------------------------------------------------------------------
+  123 (cell, regime) sign tests with a class consensus: 98 agree, 25 DISAGREE.
+  9 cell(s) are SPLIT or NA and are reported only, never killed.
+     ~ R0   eps_g/cpi_inflation_yy_pp: class AGREE+, twin -0.3100 @Q21  (was +0.0893 @Q24)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.3100| < 100 % of the nearer band edge
+     o MCE  eps_g/cpi_inflation_yy_pp: class AGREE+, twin -0.0105 @Q19  (was -0.0563 @Q13)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/cpi_inflation_yy_pp: class AGREE+, twin -0.2747 @Q21  (was -0.0851 @Q15)  [band]  OPEN-KNOWN (ratcheted)
+     ~ R0   eps_g/exports_pct: class AGREE-, twin +0.0756 @Q32  (was -0.0173 @Q3)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |0.0756| < 100 % of the nearer band edge
+     ~ HY   eps_g/exports_pct: class AGREE-, twin +0.1628 @Q30  (was -0.0244 @Q33)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |0.1628| < 100 % of the nearer band edge
+     ~ R0   eps_g/imports_pct: class AGREE+, twin -0.5055 @Q18  (was +0.3864 @Q5)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.5055| < 100 % of the nearer band edge
+     ~ HY   eps_g/imports_pct: class AGREE+, twin -0.6143 @Q17  (was +0.3871 @Q5)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.6143| < 100 % of the nearer band edge
+     o R0   eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.4795 @Q4  (was +0.4608 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     ~ MCE  eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.3509 @Q4  (was -0.3521 @Q8)  [sign-only]  ⚖ R50 LOBE-CROSSING, NOT A KILL: |-0.3521| vs |0.3509| within KNIFE 0.95 (ratio 0.9966) and the argmax moved Q8 -> Q4
+     o HY   eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.4790 @Q4  (was +0.4605 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     ⛔ R0   eps_pQ_nm/gdp_pct: class AGREE-, twin +0.1474 @Q16  (was -0.1349 @Q6)  [sign-only]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ HY   eps_pQ_nm/gdp_pct: class AGREE-, twin +0.1555 @Q16  (was -0.1318 @Q6)  [sign-only]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ R0   eps_pQ_nm/policy_rate_ann_pp: class AGREE+, twin -0.0433 @Q14  (was +0.0291 @Q4)  [sign-only]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ HY   eps_pQ_nm/policy_rate_ann_pp: class AGREE+, twin -0.0436 @Q14  (was +0.0291 @Q4)  [sign-only]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     o R0   eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.2056 @Q4  (was +0.2084 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.2102 @Q4  (was +0.2099 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.1394 @Q57  (was -0.0709 @Q42)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.1180 @Q36  (was -0.0401 @Q18)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/business_investment_pct: class AGREE+, twin -0.3189 @Q41  (was -0.1445 @Q33)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/business_investment_pct: class AGREE+, twin -0.0390 @Q16  (was -0.0881 @Q24)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/business_investment_pct: class AGREE+, twin -0.8022 @Q160  (was -0.1879 @Q14)  [band]  OPEN-KNOWN (ratcheted)
+     ~ HY   eps_wdr/gdp_pct: class AGREE+, twin -0.1048 @Q160  (was +0.1301 @Q160)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.1048| < 100 % of the nearer band edge
+     ~ R0   eps_wdr/imports_pct: class AGREE+, twin -0.1168 @Q200  (was +0.0409 @Q200)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.1168| < 100 % of the nearer band edge
+     ~ HY   eps_wdr/imports_pct: class AGREE+, twin -0.2636 @Q160  (was +0.0727 @Q7)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.2636| < 100 % of the nearer band edge
+     ~ MCE  eps_wdr/policy_rate_ann_pp: class AGREE+, twin -0.0204 @Q91  (was +0.0113 @Q14)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.0204| < 100 % of the nearer band edge
+     ✅ REGAINED: HY   eps_g/policy_rate_ann_pp now agrees with the class
+     ✅ REGAINED: HY   eps_g/unemployment_gap_pp now agrees with the class
+     ✅ REGAINED: HY   eps_g/unemployment_rate_pp now agrees with the class
+     ✅ REGAINED: R0   eps_g/policy_rate_ann_pp now agrees with the class
+     ✅ REGAINED: R0   eps_g/unemployment_gap_pp now agrees with the class
+     ✅ REGAINED: R0   eps_g/unemployment_rate_pp now agrees with the class
+     ⚖ 1 cell(s) scored LOBE-CROSSING under R50 — pinned OPEN, adjudication owed, NOT a kill. ⚠ R50 reads the extremums VALUE and QUARTER, not the two lobes
+       ratio: biphasic_legs.csv decomposes lobes for R0 ONLY, so a PF/HY lobe ratio
+       is still unmeasured and this is evidence of a crossing, not a decomposition.
+  D3: FAIL (KILL) -- 4 NEWLY LOST sign(s)
+
+----------------------------------------------------------------------------------------------
+D4 REGIME ORDERING -- the fan on eps_i.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+   class_bands.txt's #ORDER block records ECB-(RE)BASE DAMPENING toward MCE while BOTH
+   FR-BDF vintages AMPLIFY, seven years apart. Driver §1.2: where the class is SPLIT,
+   reported only. The ANTICIPATION clauses below are NOT split and DO kill.
+----------------------------------------------------------------------------------------------
+   class: ECB-(RE)BASE           full MCE -0.38 < bwd+fin+UIP -0.56 < Hybrid -0.59 < backward -0.68
+   class: FR-BDF 2019            VAR 0.148 < MCE 0.190 < Hybrid 0.281 (an easing)
+   class: FR-BDF 2026            VBE -0.211 < MCE -0.276 < Hybrid -0.341 (a tightening)
+   class: AUSPAC production      R1 -0.599 < R0 -0.636 < R2 -0.701
+   twin (class table eps_i/gdp_pct, ONE convention): R0 -0.5529 | MCE -0.4420 | HY -0.6264
+   cross-check, the three exhibits (each its OWN baseline/window -- NOT comparable across regimes, printed only; R0 has no gdp_pct leg in its exhibit BY DESIGN): R0 NOT PARSED | MCE -0.4420 | HY -0.6264
+   twin ordering: MCE < R0 in magnitude ⇒ the twin DAMPENS toward MCE (agreeing with ECB-(RE)BASE,
+     disagreeing with FR-BDF). DISCLOSED; neither is the class's sign.
+   HY between R0 and MCE, or within 10 % of either: False (|HY| = 0.6264 vs [0.4420, 0.5529])
+   ANTICIPATION (E3a/E3c: the 10-y and FX impacts DECLINE with the announcement horizon k)
+     live (pf_e2_e3, computed): 10-y IMPACT declines with k under twin-PF: true  (production 0.2755 -> 0.1478)
+     historical (TYPED in pf_e2_e3.m, the 2026-08-22 rb3a FIN build, NOT this run): 10-y impact 0.4020 -> 0.2915 over k = 1..16
+   + pf_e2_e3 token: ALL WALLS PASS
+   D4: ordering DISCLOSED; anticipation PASS
+
+----------------------------------------------------------------------------------------------
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+----------------------------------------------------------------------------------------------
+  + PILOT gate                     True
+  + PF wall W2                     True
+  + PF wall W3a                    True
+  + PF wall W3b                    True
+  + PF wall W3c                    True
+  + PF wall W3e                    True
+  + pf_e2_e3 walls                 True
+  + PF monetary exhibit TIER 1     True
+  + HY monetary exhibit TIER 1     True
+  + R0 monetary exhibit TIER 1     True
+  D5: PASS (every open wall is ratcheted)
+
+----------------------------------------------------------------------------------------------
+D6 DISCLOSURE -- production parity PRINTED, never adjudicated as a stop (R41's form)
+----------------------------------------------------------------------------------------------
+   EQUIVALENCE (DIAGNOSTIC): INSIDE 19; NEAR 32; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 76 [ib_nm 6, employment 16, housing 6, pQ 3, wages 5, exports 5, imports 6, fiscal 7, policy 10, financial 7, supply 4, consumption-remainder 1]; NULL 9; DEFECT 30
+   class-band block: 40 leg-bands, twin outside 26, production outside 20
+   R41 magnitude ratchet: median |ln(twin/cert)| = 0.3269 over 103 sign-correct legs
+   ⇒ these are DISCLOSURES. None of them can stop a landing (driver §2, clause 2 becomes
+     a disclosure ratchet; §7.4 keeps the equivalence battery running and unadjudicated).
+   D6: DISCLOSED
+
+==============================================================================================
+  D0 long-run neutral    FAIL
+  D1 solves              PASS
+  D2' plausibility       NOT MET
+  D3 class sign          FAIL
+  D4 regime ordering     PASS
+  D5 walls               PASS
+  D6 disclosure          DISCLOSED
+
+THREE-REGIME SCOREBOARD: KILL(S): D0; D3
+==============================================================================================

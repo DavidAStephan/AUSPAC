@@ -5,7 +5,7 @@
 
 ### ⚠ First: the headline number has moved
 - R124 and register §1.-649 cite **+1.0810** as the record, measured at L159A. [stated]
-- The tracked `/Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_neutrality_report.txt` (run 2026-09-27 17:33, model 491d626c3d17) reads HY AU_KB_NM at **+1.0643 / +1.0750 / +1.0734** for Q100 / Q160 / Q200. That is 0.0347 over the required value, about 69 % of the tolerance, against 84 % at L159A. [stated, report:478]
+- The tracked `/Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_neutrality_report.txt` (run 2026-09-27 17:33, model 491d626c3d17) reads HY AU_KB_NM at **+1.0643 / +1.0750 / +1.0734** for Q100 / Q160 / Q200. That is 0.0347 over the required value, about 69 % of the tolerance, against 84 % at L159A. [stated, report:478]
 - D-KB must be measured on the current tree and cite that stamp.
 
 ### (1) The algebra
@@ -42,7 +42,7 @@ x − ΔELS = [ ecm·(scale−1)·ΔELS + (ecm·σ_w − kacc·θ_kq/uc)·ΔRKB 
 
 ### (2) Hypotheses, ranked, each with a deciding measurement
 
-The instrument is a new read-only script `dd_twin/probes/dkb_probe.m`, run with CWD `dd_twin/model` and called by name:
+The instrument is a new read-only script `auspac/probes/dkb_probe.m`, run with CWD `auspac/model` and called by name:
 `caffeinate -i matlab -batch "addpath('../probes'); dkb_probe"`
 - **Env knobs:** DKB_T (default 200), DKB_CUT (a parameter name or empty), DKB_REGIMES (default R0,HY).
 - **Output:** `research/model_build/programmes/nonlinear_scope_2026-09-26/evidence_DKB/dkb_T<T>_<cut>.txt` only.
@@ -67,7 +67,7 @@ The instrument is a new read-only script `dd_twin/probes/dkb_probe.m`, run with 
 | **H6** | The reference is wrong (scale ≠ 1, or the permanent shift in AU_UBAR_EFF is not exactly −1) | Control C2 | Fails | Passes |
 | **H5** | HY solver acceptance | Arm relres | — | Already 6.25e-14 CONVERGED on the record, so ruled out [stated] |
 
-**M0 (MATLAB-free, read-only, do first).** For each committed version of `lr_neutrality_report.txt` (`git log`, then `git show <sha>:dd_twin/probes/lr_neutrality_report.txt`), extract HY−R0 KB_NM at Q160 against the HY I10Y at Q160. This also recovers the L159A 10y value that went with +1.081.
+**M0 (MATLAB-free, read-only, do first).** For each committed version of `lr_neutrality_report.txt` (`git log`, then `git show <sha>:auspac/probes/lr_neutrality_report.txt`), extract HY−R0 KB_NM at Q160 against the HY I10Y at Q160. This also recovers the L159A 10y value that went with +1.081.
 
 **Controls.** Each can fail; any failure stops the run and is **not** a measurement.
 - **C0, reproduction:** the uncut T=200 run reproduces R0 +1.046077 and HY +1.073409 to 1e-5.
@@ -90,11 +90,11 @@ The instrument is a new read-only script `dd_twin/probes/dkb_probe.m`, run with 
 - **UNATTRIBUTABLE.** If W_dyn plus the unexplained remainder is more than 30 % of the excess at T, stop and report. No row.
 
 **Files:**
-- `/Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_probe.m` (:57, :115-123, :150-361, :595-612)
-- `/Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_neutrality_report.txt` (:395-512)
-- `/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint.mod` (:2219, :2326-2345, :2360, :2369, :2440-2444, :2984, :3005)
-- `/Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv.mod` (:238, :263, :288, :378-461)
-- `/Users/davidstephan/Documents/AUSPAC/dd_twin/model/build_joint_mce.m` (:109, :180-183, :243-265)
+- `/Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_probe.m` (:57, :115-123, :150-361, :595-612)
+- `/Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_neutrality_report.txt` (:395-512)
+- `/Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint.mod` (:2219, :2326-2345, :2360, :2369, :2440-2444, :2984, :3005)
+- `/Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.mod` (:238, :263, :288, :378-461)
+- `/Users/davidstephan/Documents/AUSPAC/auspac/model/build_joint_mce.m` (:109, :180-183, :243-265)
 - `/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/evidence_A2_R112_reverted/lr_neutrality_report_A2mini.txt` and `NL2A2r_pilot.log`
 - `/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/DECISIONS_2026-09-27.md` (R124)
 - `"/Users/davidstephan/Documents/AUSPAC/research/open project issues.md"` (§1.-649, line 487)

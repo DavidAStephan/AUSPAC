@@ -1,12 +1,12 @@
-"""pin_write_census.py -- ROW PP2 (§1.-399): WHICH SCRIPTS WRITE A LIVE dd_twin/aux/*_pin.txt, repo-wide.
+"""pin_write_census.py -- ROW PP2 (§1.-399): WHICH SCRIPTS WRITE A LIVE auspac/aux/*_pin.txt, repo-wide.
 
 ⛔ WHY THIS EXISTS AS A FILE RATHER THAN A SENTENCE. FOUR successive censuses in this row were WRONG,
 the first three in prose with nothing re-runnable behind it, the fourth in this script:
-  v1  a heuristic over dd_twin/ only -> reported `writers~0` for ALL 20 pins, including fx_q1_pos_pin.txt and
+  v1  a heuristic over auspac/ only -> reported `writers~0` for ALL 20 pins, including fx_q1_pos_pin.txt and
       fx_phase_pin.txt which repin_hy_row.m demonstrably writes (control C1, seen to fail);
-  v2  line-by-line inspection of THREE candidates, still dd_twin/-scoped -> missed apply_0_7.py, which lives
+  v2  line-by-line inspection of THREE candidates, still auspac/-scoped -> missed apply_0_7.py, which lives
       in research/ and writes the Check Z pin (control C2, caught by the verifier, not by me);
-  v3  repo-wide but idiom-blind -> missed apply_2_3a.py, which os.chdir()s into dd_twin and writes two live
+  v3  repo-wide but idiom-blind -> missed apply_2_3a.py, which os.chdir()s into auspac and writes two live
       pins through a save()/edits dict, and understated the legitimate-writer bucket by eleven pairs;
   v4  THIS FILE's first version -> missed IDIOM 5 below (so the two functions that actually write the live FX
       pins were absent) and counted a FIXTURE-ONLY writer as a live one (repin_hy_row_control.m). Caught by
@@ -40,7 +40,7 @@ paths). Run from the repo root. Prints the census, tagged by the idiom that foun
 """
 import os, re, sys
 
-PINDIR = os.path.join('dd_twin', 'aux')
+PINDIR = os.path.join('auspac', 'aux')
 pins = sorted(f for f in os.listdir(PINDIR) if f.endswith('_pin.txt'))
 # ⚠ THIS FILE IS EXCLUDED FROM ITS OWN SWEEP, and the exclusion is one line and stated. It quotes pin
 # names and a `tmpd` fixture binding in the comments above, so it matched its own fixture-disclosure

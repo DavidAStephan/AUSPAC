@@ -3,8 +3,8 @@
 % closing apps if the peak requirement exceeds what closing them frees. T from the environment.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'dd_twin');
-assert(isfolder(root), 'fb6: dd_twin not at %s', root);
+root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'auspac');
+assert(isfolder(root), 'fb6: auspac not at %s', root);
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 global M_ options_ %#ok<NUSED>
 cd(fullfile(root,'model'));

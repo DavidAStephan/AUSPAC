@@ -1,4 +1,4 @@
-"""b1_check.py -- ROW B1's control C1: the twin's AU_BS_* laws are production's 12 insulated belief laws,
+"""b1_check.py -- ROW B1's control C1: the auspac's AU_BS_* laws are production's 12 insulated belief laws,
 SLOT FOR SLOT and SIGNED, after the unit bridges. Extends ROW_BS1_evidence/bs1_check.py (v2's lessons kept:
 signed comparison, belief slots counted apart from realised ones, a claim checked as numbers not names).
 
@@ -9,19 +9,19 @@ Run from the repo root:
 
 HOW. Every law is LINEAR, so each coefficient is read by EVALUATION, not by parsing terms: substitute the
 compiled parameter values, set one regressor to 1 and the rest to 0. Production's law is read from
-au_pac.mod by its name tag; the twin's from the generated belief_state_eqns.inc (and, with --joint, from
-the aggregated consumption_joint.mod that is actually simulated). A twin regressor X_T = s * X_P, so the
-coefficient the twin IMPLIES for production is c_T * s_regressor / s_LHS -- a missing or doubled bridge
+au_pac.mod by its name tag; the auspac's from the generated belief_state_eqns.inc (and, with --joint, from
+the aggregated consumption_joint.mod that is actually simulated). A auspac regressor X_T = s * X_P, so the
+coefficient the auspac IMPLIES for production is c_T * s_regressor / s_LHS -- a missing or doubled bridge
 comes out 100x off, which is what the negative control plants.
 """
 import json, re, sys
 
 PROD = open('dynare/au_pac.mod').read()
 PAR = {p['name']: p['value'] for p in json.load(open('dynare/aux/model_object.json'))['param']}
-INC = 'dd_twin/blocks/belief_state_eqns.inc'
-JOINT = 'dd_twin/model/consumption_joint.mod'
+INC = 'auspac/blocks/belief_state_eqns.inc'
+JOINT = 'auspac/model/consumption_joint.mod'
 
-# production state -> (twin state, production class, twin class). Twin class = the belief core's CORE table
+# production state -> (auspac state, production class, auspac class). Auspac class = the belief core's CORE table
 # (make_belief_core.py), Check B's adjudicated bridges; production class from production's own equations
 # (b_i_gap writes 100*b_u_gap; the core's comments for s_gap and yhat_us).
 MAP = {
@@ -37,7 +37,7 @@ MAP = {
     'b_pi_au_gap':    ('AU_BS_PI_GAP',       'percent',  'percent'),
     'b_u_gap':        ('AU_BS_U_GAP',        'fraction', 'percent'),
     'b_yhat_us':      ('AU_BS_YHAT_US',      'fraction', 'percent'),
-    # the REALISED inputs: the twin's LIVE states
+    # the REALISED inputs: the auspac's LIVE states
     'dln_pcom':       ('AU_DPCOM',           'percent',  'fraction'),
     'pi_m':           ('AU_PI_M',            'percent',  'percent'),
     'pibar_au':       ('AU_PIBAR',           'percent',  'percent'),
@@ -74,7 +74,7 @@ def coeffs(rhs, params):
     return c0, {k: v for k, v in out.items() if v != 0.0}
 
 
-def twin_to_prod(tsym):
+def auspac_to_prod(tsym):
     base, lag = (tsym[:-4], '(-1)') if tsym.endswith('(-1)') else (tsym, '')
     for p, (t, pc, tc) in MAP.items():
         if t == base:
@@ -100,8 +100,8 @@ def check(src_label, text, anchor_fmt, plant=None):
         sL = SC[(pc, tc)]
         implied, innov_t = {}, False
         for ts, c in tco.items():
-            ps, s = twin_to_prod(ts)
-            assert ps is not None, f'{t}: twin regressor {ts} maps to no production state'
+            ps, s = auspac_to_prod(ts)
+            assert ps is not None, f'{t}: auspac regressor {ts} maps to no production state'
             if ps.startswith('INNOV:'):
                 innov_t = abs(c - 1.0) < 1e-15; continue
             implied[ps] = c * s / sL
@@ -115,13 +115,13 @@ def check(src_label, text, anchor_fmt, plant=None):
             nslots += 1
             if not ok and not exp:
                 bad += 1
-            rows.append(f"      {k:22} prod {a:+.12g}  twin-implied {b:+.12g}  "
+            rows.append(f"      {k:22} prod {a:+.12g}  auspac-implied {b:+.12g}  "
                         + ('EQUAL' if ok else ('EXPECTED (piQ leg dropped, DATA)' if exp else '⛔ DIFFERS')))
-        inn = (f"innovation: production {list(prod_innov) or 'NONE'} ; twin {RES[p]} coefficient 1 "
+        inn = (f"innovation: production {list(prod_innov) or 'NONE'} ; auspac {RES[p]} coefficient 1 "
                f"{'yes' if innov_t else 'NO'}" + ('' if prod_innov else '  [ADDED, never fired -- disclosed]'))
         if not innov_t or (prod_innov and abs(list(prod_innov.values())[0] - 1.0) > 1e-15):
             bad += 1
-        const = f"constant: prod {pc0:+.3g} twin {tc0:+.3g}"
+        const = f"constant: prod {pc0:+.3g} auspac {tc0:+.3g}"
         if abs(pc0) > 0 or abs(tc0) > 0:
             bad += 1
         print(f'   {p:15} -> {t:19} (LHS x{sL:g})  {inn} ; {const}')

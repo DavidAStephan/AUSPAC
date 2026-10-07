@@ -17,7 +17,7 @@
 - Error chain (run1.log:699-716): pf_termpe.m line 210 -> pf_solve_fp.m line 43 -> wagepv_probe.m line 173 -> run_wagepv_probe.m line 21 -> run.m line 100
 - Segfault: "Segmentation violation detected at 2026-09-06 17:52:04 +1000" (run1.log:726, also 750)
 
-## (2) OFF reference — dd_twin/L38D_pf.log, same call, AU_PQ_NM + five hosts
+## (2) OFF reference — auspac/L38D_pf.log, same call, AU_PQ_NM + five hosts
 - First occurrence (L38D_pf.log:507-512): AU_HH_COR OWN gap-drift 0.017 spread 0.026/0.30; AU_IB_M OWN 0.000/0.001; AU_IB_NM OWN 0.038/0.000; AU_IH OWN 0.018/0.000; AU_N OWN 0.001/0.000; AU_PQ_NM OWN gObs +6.6452e-03 own +6.6453e-03 gap-drift 0.000, spread 0.109/0.30, typed p +0.17360, nearest REAL 0.386
 - Second occurrence (L38D_pf.log:527-533): identical six lines/values to first (byte-for-byte repeat)
 - Third occurrence (L38D_pf.log:987-992): AU_HH_COR REFUSED gap-drift 0.053 spread 0.471/0.30; AU_IB_M REFUSED gap-drift 0.000 spread 3.000/0.30; AU_IB_NM OWN 0.258/0.000; AU_IH OWN 0.040/0.000; AU_N OWN 0.002/0.000; AU_PQ_NM OWN gObs +1.0041e-02 own +1.0035e-02 gap-drift 0.002, spread 0.198/0.30, typed p +1.60656, nearest typed NOMINAL 1.348
@@ -35,12 +35,12 @@
 - Segfault: "Segmentation violation detected at 2026-09-06 17:56:32 +1000" (armZ.log:757, also 781)
 
 ## (4) Tree state
-- `git status --short dd_twin/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`: modified — dd_twin/gates/pf_gates_twin.m, dd_twin/model/build_joint_mce.m, dd_twin/model/pf_solve_twin.m, dd_twin/model/pf_termpe.m; remainder untracked (probe scripts, logs, reports, snapshot_pre_4b_M6/, prereg/spec/apply files) — no staged/deleted files.
-- `git hash-object dd_twin/model/consumption_joint_mce.mod` = 5ca057b445a41b1825cda95c959b5844ae069d52; `git rev-parse HEAD:dd_twin/model/consumption_joint_mce.mod` = 5ca057b445a41b1825cda95c959b5844ae069d52 — MATCH, == HEAD.
-- `git hash-object dd_twin/model/pf_solve_twin.m` = b9d889358e1eda194da5e0161a4cdfe307f884a3 — MATCH to the recorded stage hash (not the arm's edited version).
-- Sidecar `dd_twin/model/consumption_joint_mce.PRODUCER.txt`: `PRODUCER wagepv_probe | FORM fin-OFF | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | WAGEPV on | built 2026-09-06T17:56:14`
+- `git status --short auspac/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`: modified — auspac/gates/pf_gates_auspac.m, auspac/model/build_joint_mce.m, auspac/model/pf_solve_auspac.m, auspac/model/pf_termpe.m; remainder untracked (probe scripts, logs, reports, snapshot_pre_4b_M6/, prereg/spec/apply files) — no staged/deleted files.
+- `git hash-object auspac/model/consumption_joint_mce.mod` = 5ca057b445a41b1825cda95c959b5844ae069d52; `git rev-parse HEAD:auspac/model/consumption_joint_mce.mod` = 5ca057b445a41b1825cda95c959b5844ae069d52 — MATCH, == HEAD.
+- `git hash-object auspac/model/pf_solve_auspac.m` = b9d889358e1eda194da5e0161a4cdfe307f884a3 — MATCH to the recorded stage hash (not the arm's edited version).
+- Sidecar `auspac/model/consumption_joint_mce.PRODUCER.txt`: `PRODUCER wagepv_probe | FORM fin-OFF | SOURCE mod_sha1 737d70bf9331 | ANCHOR off | WAGEPV on | built 2026-09-06T17:56:14`
 
 ## (5) diff_legs vs *_BEFORE_4b_M6.csv
-- equivalence_legs.csv: `python3 dd_twin/aux/diff_legs.py equivalence_legs_BEFORE_4b_M6.csv` — 145 legs before, 145 after, "no leg changed -- verdict, peak quarter or value. IDENTICAL." Raw `diff` BEFORE-vs-current: exit 0, no output (byte-identical).
+- equivalence_legs.csv: `python3 auspac/aux/diff_legs.py equivalence_legs_BEFORE_4b_M6.csv` — 145 legs before, 145 after, "no leg changed -- verdict, peak quarter or value. IDENTICAL." Raw `diff` BEFORE-vs-current: exit 0, no output (byte-identical).
 - biphasic_legs.csv: 135 legs before, 135 after (row count reported by diff_legs.py before erroring `KeyError: 'twin_q'` — that column is not in biphasic_legs.csv's schema, which is shock,leg,verdict,...,t1_label; the instrument is built for equivalence_legs.csv's schema). Raw `diff` BEFORE-vs-current: exit 0, no output (byte-identical).
 - 0 legs moved on both files; no battery ran.

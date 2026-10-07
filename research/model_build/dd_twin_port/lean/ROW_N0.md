@@ -8,10 +8,10 @@ Evidence: `research/model_build/programmes/dd_form_production_2026-09-16/N0_evid
 
 | file | what |
 |---|---|
-| `dd_twin/probes/lr_probe.m` + `run_lr_probe.m` | 14 arms × R0/MCE/HY at T = 400; deviation from the no-shock path at T/2 and T; `LRROW` lines; token `LR NEUTRALITY PROBE:` |
-| `dd_twin/aux/check_lr_neutrality.py` | D0: recomputes every verdict from the printed numbers; ratchet on `lr_pin.txt`; self-test **10/10** (new failure kills, pinned failure OPEN, truncated report NOT MEASURED, shrinking row set kills, unsolved arm kills, printed-PASS-with-failing-numbers caught, HDEP disclosed, healed disclosed) |
-| `dd_twin/aux/check_three_regime.py` | D0 line above D1, in the token; self-test **22/22** (C18: a new D0 failure kills the scoreboard; D0 isolated from the D1–D3 fixtures) |
-| `dd_twin/run_step.sh` | LR leg after the class table (it parses the table's normalised impulses), before the sweep; report in the token block |
+| `auspac/probes/lr_probe.m` + `run_lr_probe.m` | 14 arms × R0/MCE/HY at T = 400; deviation from the no-shock path at T/2 and T; `LRROW` lines; token `LR NEUTRALITY PROBE:` |
+| `auspac/aux/check_lr_neutrality.py` | D0: recomputes every verdict from the printed numbers; ratchet on `lr_pin.txt`; self-test **10/10** (new failure kills, pinned failure OPEN, truncated report NOT MEASURED, shrinking row set kills, unsolved arm kills, printed-PASS-with-failing-numbers caught, HDEP disclosed, healed disclosed) |
+| `auspac/aux/check_three_regime.py` | D0 line above D1, in the token; self-test **22/22** (C18: a new D0 failure kills the scoreboard; D0 isolated from the D1–D3 fixtures) |
+| `auspac/run_step.sh` | LR leg after the class table (it parses the table's normalised impulses), before the sweep; report in the token block |
 
 Diagnostic mode (scratch only): `LR_DIAG=1` adds decomposition arms, `LR_REGIMES=R0` restricts regimes; either writes
 `LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE)`, which D0 refuses to score.

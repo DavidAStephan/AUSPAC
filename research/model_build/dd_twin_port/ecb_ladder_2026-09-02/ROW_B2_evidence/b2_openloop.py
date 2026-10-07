@@ -1,6 +1,6 @@
 """b2_openloop.py -- ROW B2's pre-registration measurement, the arithmetic half (b2_openloop_probe.m dumps paths).
 
-For each primary certified arm, evaluate the two landed PV literals, as compiled in dd_twin/model/consumption_joint.mod,
+For each primary certified arm, evaluate the two landed PV literals, as compiled in auspac/model/consumption_joint.mod,
 TWICE on the same simulated deviation paths: (LIVE) as they stand, and (BELIEF) with each of the eleven belief slots
 read from its AU_BS_* state -- the re-point row B2 makes. The realised terms (AU_YH_RATIO, AU_DPCOM, AU_PI_M) are read
 live both times. OPEN-LOOP: the belief evaluation is not fed back, so this sizes the FIRST-ROUND change only.
@@ -11,9 +11,9 @@ import collections, csv, re, sys
 sys.path.insert(0, 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B1_evidence')
 from b1_check import coeffs  # noqa: E402
 
-JOINT = open('dd_twin/model/consumption_joint.mod').read()
+JOINT = open('auspac/model/consumption_joint.mod').read()
 PAR = {}
-for m in re.finditer(r'^\s*(\w+)\s*=\s*([-+0-9.eE]+);', open('dd_twin/model/consumption_joint.mod').read(), re.M):
+for m in re.finditer(r'^\s*(\w+)\s*=\s*([-+0-9.eE]+);', open('auspac/model/consumption_joint.mod').read(), re.M):
     PAR[m.group(1)] = float(m.group(2))
 BELIEF = ['AU_YHAT_NM', 'AU_U_GAP', 'AU_YHAT_DW_GAP', 'AU_QM_GAP', 'AU_YHAT_US', 'AU_YHAT_NMK_GAP', 'AU_G_GAP',
           'AU_I_GAP', 'AU_PI_GAP', 'AU_S_GAP_LAG', 'AU_S_GAP']

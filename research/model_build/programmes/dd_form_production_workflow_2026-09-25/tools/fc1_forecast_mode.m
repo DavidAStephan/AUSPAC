@@ -9,7 +9,7 @@
 %   S1 the unconditional projection is finite; S2 the path is hit to 1e-10 in every conditioned quarter; S3 only the named instrument moved,
 %   only inside the window; S4 the conditioned GDP and CPI differ from the unconditional run and are finite.
 % Run from the repo root: matlab -batch "addpath('research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools'); fc1_forecast_mode"
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(fullfile(root, 'scenario'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_production_workflow_2026-09-25', 'evidence', 'fc1_forecast_mode.txt');
@@ -21,9 +21,9 @@ H = 40; Q = [1 4 8 20 40]; ok = true;
 % ---- (A) the baseline under each carry
 rep('\n==== (A) THE UNCONDITIONAL BASELINE BY RESIDUAL CARRY (R95) -- Q1/Q4/Q8/Q20/Q40\n');
 for c = {'rebase', 'hosts', 'none'}
-    setenv('TWIN_RES_CARRY', c{1});
+    setenv('AUSPAC_RES_CARRY', c{1});
     try
-        [init, innov0, ~, last, desc] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+        [init, innov0, ~, last, desc] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
         g = 400*diff(log(s0.AU_YER((last):(last+H)).data));
         rep('  -- res_carry = %s (desc says %s)\n', c{1}, desc.res_carry);
         rep('     GDP growth %% ann     %s\n', sprintf(' %+8.3f', g(Q)));
@@ -37,9 +37,9 @@ for c = {'rebase', 'hosts', 'none'}
         rep('  -- res_carry = %s: DID NOT SOLVE (%s)\n', c{1}, ME.message);
     end
 end
-setenv('TWIN_RES_CARRY', '');
+setenv('AUSPAC_RES_CARRY', '');
 % ---- (B) conditional paths on the default baseline
-[init, innov0, exon, last, desc] = twin_baseline(H); sim0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+[init, innov0, exon, last, desc] = auspac_baseline(H); sim0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 rep('\n==== (B) CONDITIONAL PATHS on the default baseline (res_carry = %s)\n', desc.res_carry);
 S1 = all(isfinite(sim0.AU_YER(rs).data)); rep('S1 the unconditional projection is finite over %d q: %d\n', H, S1); ok = ok && S1;
 P = struct('name', {'B1 policy rate +100 bp ann, 4 q', 'B2 commodity price +10 %, 8 q', 'B3 world demand +1 %, 8 q'}, ...
@@ -48,7 +48,7 @@ P = struct('name', {'B1 policy rate +100 bp ann, 4 q', 'B2 commodity price +10 %
 for k = 1:numel(P)
     p = P(k); j = find(strcmp(exon, p.instr)); X = innov0.data; X0 = X;
     if isempty(j), rep('\n-- %s: %s is not in the exogenous set -> NOT RUN\n', p.name, p.instr); ok = false; continue, end
-    % ROW DH6.1 (register §1.-675): THE ONE COPY of the loop is dd_twin/scenario/condition_path.m (Check SCN S1). beliefs = 'naive' is
+    % ROW DH6.1 (register §1.-675): THE ONE COPY of the loop is auspac/scenario/condition_path.m (Check SCN S1). beliefs = 'naive' is
     % EXPLICIT: FC1 was measured with the live residual only (§1.-610), and this keeps its record reproducible; the scenario tool's
     % default is 'partnered' (R132).
     leg = struct('var', p.var, 'instr', p.instr, 'mode', 'delta', 'path', p.d*ones(p.nc, 1), 'window', [1 p.nc]);

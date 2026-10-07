@@ -15,7 +15,7 @@ yourself (CLAUDE.md), and do not treat "uncommitted" as "absent": the working tr
 
 ## Your task
 
-Build a **properly specified dd-form production model** for AUSPAC. The dd-form twin (`dd_twin/`) is the starting point and
+Build a **properly specified dd-form production model** for AUSPAC. The dd-form twin (`auspac/`) is the starting point and
 becomes the production model; the current production model (`dynare/au_pac.mod`, `ll` form) becomes a **read-only feature
 reference** — its features are ported, its results are not chased.
 
@@ -70,7 +70,7 @@ disclose, with measured causes, why it cannot be done. **Do not commit or push u
 4. `research/model_build/dd_twin_port/dd_twin_three_regime_2026-09-14/PRODUCTION_READY_DECLARATION_v2.md` **Amendment 5** — the L96B model of record.
 5. `research/model_build/dd_twin_port/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §3 (the three-regime architecture and the three bounding
    devices) — the harness this programme keeps.
-6. `dd_twin/aux/STANDING_CLAUSES.md` v5 (R58–R61) — the plausibility standard that becomes the BALLPARK tier.
+6. `auspac/aux/STANDING_CLAUSES.md` v5 (R58–R61) — the plausibility standard that becomes the BALLPARK tier.
 7. `research/model_build/dd_twin_port/lean/ROW_12.7.md` — two structural findings any block change must respect (§9).
 8. `references/`: ECB-MC wp3119 (Appendix E is the equation listing; §2.1 pp. 13–14 the mechanics), ECB-(RE)BASE WP 2965 (the
    forward regimes and the three bounding devices), FR-BDF wp736 §4 (block by block). Memory files `reference_ecbmc_code_appendix`,
@@ -81,7 +81,7 @@ disclose, with measured causes, why it cannot be done. **Do not commit or push u
 ## 3. Where things stand (verify every line against the tree before relying on it)
 
 **Branch** `dd-twin/three-regime-declared-2026-09-15`; the tree at the end of 2026-09-16 (L96B model of record, R64, R65, the row 12.7
-revert) is expected to be committed before this prompt is run. **Battery of record `dd_twin/L96B.done`**: EXIT CONDITION MET (R58),
+revert) is expected to be committed before this prompt is run. **Battery of record `auspac/L96B.done`**: EXIT CONDITION MET (R58),
 D1–D5 PASS in all three regimes; the MCE column runs forward every object production's REGIME=1 runs forward.
 
 **What "dd-form" means here** (the term is the repo's): the Dynare-native PAC layout ECB-MC uses — every PAC host has a long-run
@@ -94,12 +94,12 @@ opposite on each count: everything a stationary gap, all steady states zero, `st
 
 | object | where | keep? |
 |---|---|---|
-| PF harness: `pf_solve_twin.m`, `pf_solve_ramp.m`, `pf_solve_pereq.m`, `pf_termpe.m`, `pf_uref_twin.m`, `pf_exhibit_setup.m` | `dd_twin/model/` | yes |
-| three-regime generation: `build_joint.m` (R0), `build_joint_mce.m` modes `hybrid`/`mce`, `build_joint_pf.m` (PF variant of R0) | `dd_twin/model/` | yes — see §9 for the two call sites |
-| the battery `run_step.sh`, its legs, the tokens, the guard sweep (23 checks) | `dd_twin/` | yes |
-| the scoreboard `check_three_regime.py` (D1–D5, D2′, D3 ratchet, D2c), pin `three_regime_pin.txt` | `dd_twin/aux/` | yes; D-line semantics change per §5 |
-| class bands `dd_twin/parity/class_bands.txt` v2 (5 shocks, 40 banded cells) | | yes; extend (§5) |
-| the twin's blocks and their `.mod`/`.m` builders, the belief core, the mint | `dd_twin/blocks/` | yes as the starting model, re-specified block by block |
+| PF harness: `pf_solve_twin.m`, `pf_solve_ramp.m`, `pf_solve_pereq.m`, `pf_termpe.m`, `pf_uref_twin.m`, `pf_exhibit_setup.m` | `auspac/model/` | yes |
+| three-regime generation: `build_joint.m` (R0), `build_joint_mce.m` modes `hybrid`/`mce`, `build_joint_pf.m` (PF variant of R0) | `auspac/model/` | yes — see §9 for the two call sites |
+| the battery `run_step.sh`, its legs, the tokens, the guard sweep (23 checks) | `auspac/` | yes |
+| the scoreboard `check_three_regime.py` (D1–D5, D2′, D3 ratchet, D2c), pin `three_regime_pin.txt` | `auspac/aux/` | yes; D-line semantics change per §5 |
+| class bands `auspac/parity/class_bands.txt` v2 (5 shocks, 40 banded cells) | | yes; extend (§5) |
+| the twin's blocks and their `.mod`/`.m` builders, the belief core, the mint | `auspac/blocks/` | yes as the starting model, re-specified block by block |
 
 **The standard shock set today** (the class table's ARM lines): `eps_c`, `eps_i`, `eps_g`, `eps_s`, `eps_pibar_au` (temporary);
 `eps_ustar` A (permanent NAIRU −1 pp) and B (decaying); `eps_pop_bar` B (**permanent +1 % on `AU_POP_L`, `AU_NSUP_L`, `AU_LSUP_L`
@@ -196,8 +196,8 @@ as the sanctioned closure that ruling itself names. Adopt or decline in the regi
 
 ### How the walls are wired
 
-A new battery leg **`run_lr_probe.m`** → `dd_twin/probes/lr_neutrality_report.txt`, one table per arm per regime, terminal and
-half-horizon deviations, and a pin `dd_twin/aux/lr_pin.txt` (MEASURED class). The scoreboard gains **D0 — LONG-RUN NEUTRALITY**
+A new battery leg **`run_lr_probe.m`** → `auspac/probes/lr_neutrality_report.txt`, one table per arm per regime, terminal and
+half-horizon deviations, and a pin `auspac/aux/lr_pin.txt` (MEASURED class). The scoreboard gains **D0 — LONG-RUN NEUTRALITY**
 above D1: PASS only when every LR wall passes in every regime; a NEW failure is a KILL; a standing failure is OPEN with its owning
 row. Self-test it with synthetic tables before it scores anything real (the repo's rule: a guard that has never been seen to fail is
 not evidence). The BGP coherence probe stays as the growth-rate companion.
@@ -229,7 +229,7 @@ as any kind of evidence. Keep it runnable for one more battery so the retirement
 
 ## 6. THE FEATURE TIER — what is ported, and the form each takes
 
-The coverage inventory (`dd_twin/aux/coverage_inventory.csv`, Check C) is the starting list, **re-read as features rather than
+The coverage inventory (`auspac/aux/coverage_inventory.csv`, Check C) is the starting list, **re-read as features rather than
 equations**: a production equation is "covered" when the dd-form model carries the economic feature it implements, in ECB-MC form —
 not when it reproduces the equation's coefficients. Group the 377 by feature; each feature gets one ledger row with an owner, a
 form, and a status. Absence needs a ground: **DATA-BLOCKED** (the series does not exist and a documented search failed) or
@@ -340,8 +340,8 @@ recorded; `dynare/au_pac.mod` banner-marked as the feature reference.
 - **Delete the tokens a battery will write before launching it** (`pilot_gate_report`, `pf_*`, `class_table_report`, …). A report's
   mtime is the only proof its leg ran. L97A's PF leg died and left no token; had the L96B tokens been in place, five reports would
   have sat there looking like passes.
-- **Battery:** `zsh dd_twin/run_step.sh <TAG>` (~100 min; the class-table leg alone ~75 with the current arm set — more once §4's
-  arms are added). Tags continue from `L98`. Wait with `until [ -f dd_twin/<TAG>.done ]`, never on a sleep. Kill only your own
+- **Battery:** `zsh auspac/run_step.sh <TAG>` (~100 min; the class-table leg alone ~75 with the current arm set — more once §4's
+  arms are added). Tags continue from `L98`. Wait with `until [ -f auspac/<TAG>.done ]`, never on a sleep. Kill only your own
   MATLAB pid.
 - **Read the `.done` token, then the class-table diff cell by cell against the previous battery of record** (the 192-cell
   comparison), before any sentence about what moved. Equal counts hide offsetting moves.
@@ -355,8 +355,8 @@ recorded; `dynare/au_pac.mod` banner-marked as the feature reference.
   `aggregate()`, and the companion is re-minted, never hand-edited to match.
 - ⭐ **Every post-`aggregate()` rewrite goes through one function called at every `aggregate()` site.** `build_joint.m` and
   `build_joint_pf.m` aggregate independently; a rewrite applied to one leaves the PF variant with a different endogenous set
-  (`pf_phase0_probe: endogenous sets differ`, L97A). `dd_twin/model/apply_live_n_target.m` is the pattern.
-- **Verify a landed change reached the COMPILED model** by grepping `dd_twin/model/consumption_joint*.mod`; never trust a green PILOT.
+  (`pf_phase0_probe: endogenous sets differ`, L97A). `auspac/model/apply_live_n_target.m` is the pattern.
+- **Verify a landed change reached the COMPILED model** by grepping `auspac/model/consumption_joint*.mod`; never trust a green PILOT.
 - **Walls block, bands do not.** Exit per phase is stated in §8; the ratchets (D0, D3, EDGE2X, the pins) kill on a NEW failure only.
 - **Records per row:** `research/model_build/dd_twin_port/lean/ROW_<id>.md` with the prediction *before* the battery and the adjudication line by line after;
   one register entry (`research/open project issues.md`, next number after §1.-450); the ledger row
@@ -364,7 +364,7 @@ recorded; `dynare/au_pac.mod` banner-marked as the feature reference.
   `SYNTHESIS_AND_WORKFLOW.md`); evidence under `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_<id>_<TAG>/`.
 - **After a landing, pay the re-pins**: `repin_check_u.py --apply` plus the README §6.2 line by hand; `check_three_regime.py --repin`;
   `make_twin_regime_table.py` then `check_twin_regime_table.py`; `freeze_parity_record.py --refreeze --register=…`; then
-  `zsh dd_twin/aux/run_guard_sweep.sh`. Checks Z and Q are by-design disclosures until §5's retirement lands.
+  `zsh auspac/aux/run_guard_sweep.sh`. Checks Z and Q are by-design disclosures until §5's retirement lands.
 - **Stop rule:** one build plus one adjudicated fix per row, then REVERT from the snapshot (verify the bytes) and disclose the
   measured cause. Net-positive does not excuse a ratchet loss.
 - **`dynare/` is read-only**, except for a REGIME=0 compile a probe restores.

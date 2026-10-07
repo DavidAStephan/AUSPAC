@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """STAGE M1 of WORKFLOW_MULTI_INDUSTRY_LAYER.md (register 1.-510): FIVE REAL SECTOR OUTPUT LEVELS + the wedge to GDP, as EXACT LEVEL
-IDENTITIES in dd_twin/simulation/identities (the hand-maintained identities input of aggregate()), with their history written by
-dd_twin/data/build_sector_layer.m AFTER the last block. INERT BY CONSTRUCTION: nothing reads the six new variables.
+IDENTITIES in auspac/simulation/identities (the hand-maintained identities input of aggregate()), with their history written by
+auspac/data/build_sector_layer.m AFTER the last block. INERT BY CONSTRUCTION: nothing reads the six new variables.
   AU_Q_i = exp( capacity_i + gap_i + AU_QADJ_i )      i = M (mining), NM (non-mining market), NMK (non-market), DW (dwellings), AG (farm)
   AU_Q_WEDGE = AU_YER - sum_i AU_Q_i                  taxes less subsidies on products + the statistical discrepancy (GDP vs GVA)
 AU_QADJ_i is an EXOGENOUS LEVEL (log points), = log(ABS chain-volume VA) - the model-law part on history. ⚠ NOT a `res_` name, deliberately:
-twin_baseline zeroes every `res_*` on the projection (a launch JUMP in every sector level) and holds every other exogenous at its launch value.
+auspac_baseline zeroes every `res_*` on the projection (a launch JUMP in every sector level) and holds every other exogenous at its launch value.
 Dry-run by default; --apply writes. Anchors asserted exactly once."""
 import os, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); I = os.path.join(R, 'dd_twin/simulation/identities'); E = []
+R = os.path.abspath(A.root); I = os.path.join(R, 'auspac/simulation/identities'); E = []
 E.append((os.path.join(I, 'endogenous.inc'), "\tAU_HH_DIR;", "\tAU_HH_DIR\n\tAU_Q_M\n\tAU_Q_NM\n\tAU_Q_NMK\n\tAU_Q_DW\n\tAU_Q_AG\n\tAU_Q_WEDGE;"   # ONE NAME PER LINE: aggregate() reads endogenous.inc line by line))
 E.append((os.path.join(I, 'exogenous.inc'), "\tres_AU_HH_DIR;", "\tres_AU_HH_DIR\n\tAU_QADJ_M\n\tAU_QADJ_NM\n\tAU_QADJ_NMK\n\tAU_QADJ_DW\n\tAU_QADJ_AG;"))
 MODEL = """
@@ -33,7 +33,7 @@ AU_Q_WEDGE = AU_YER - AU_Q_M - AU_Q_NM - AU_Q_NMK - AU_Q_DW - AU_Q_AG;   // GDP 
 """
 pm = os.path.join(I, 'model.inc')
 E.append((pm, "AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;", "AU_HH_DIR = AU_COE / AU_PQ + res_AU_HH_DIR;\n" + MODEL))
-pr = os.path.join(R, 'dd_twin/run_pilot.m')
+pr = os.path.join(R, 'auspac/run_pilot.m')
 E.append((pr, "    fiscal;\n\n    fprintf('=== PILOT step 7: aggregate + compile joint model ===\\n');",
  "    fiscal;\n\n    fprintf('=== PILOT step 6z: STAGE M1 -- the five-sector value-added history (AFTER the last block: it reads every block''s series) ===\\n');\n    run(fullfile(root, 'data', 'build_sector_layer.m'));\n\n    fprintf('=== PILOT step 7: aggregate + compile joint model ===\\n');"))
 for f, o, n in E:

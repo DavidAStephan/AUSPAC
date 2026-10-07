@@ -245,7 +245,7 @@ dd port must not copy without a decision. `[stated]`
   backward (max|eig(T)| = 1.000000, §1.-64), so nothing tests the nominal block's long-run gain;
   under **perfect foresight**, which is how the dd twin and the whole family solve MCE, a nominal
   block whose LR policy response is 0.21 has no well-defined terminal condition. The twin has
-  already hit exactly this: `dd_twin/model/build_joint_mce.m:63-78` measures the no-shock T=400
+  already hit exactly this: `auspac/model/build_joint_mce.m:63-78` measures the no-shock T=400
   path with realised inflation *"still falling at 0.149 by Q392"* and `AU_PQ_TARGET`'s drift spread
   at 1.51 against 0.00–0.05 for the other five hosts, and sets `au_omega_pibar = 0` in the forward
   variant only.

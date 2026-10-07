@@ -225,7 +225,7 @@
 \texttt{w\_sav\_T} & Transfer-income share of GDI (SA re-pin 2026-07-10; was 0.152) & 0.154 & Cal \\
 
 \multicolumn{4}{l}{\textit{Trade and external}}\\[2pt]
-\texttt{N\_iad\_e} & Energy import-content normaliser: the energy twin of \texttt{N\_iad\_ne}, denominator of every \texttt{w\_iad\_e\_*} absorption weight & 0.02084 & Cmp \\
+\texttt{N\_iad\_e} & Energy import-content normaliser: the energy counterpart of \texttt{N\_iad\_ne}, denominator of every \texttt{w\_iad\_e\_*} absorption weight & 0.02084 & Cmp \\
 \texttt{N\_iad\_ne} & Non-energy import-content normaliser: expenditure-weighted sum of the non-energy import contents, the denominator of every \texttt{w\_iad\_ne\_*} absorption weight & 0.2303 & Cmp \\
 \texttt{alpha\_pm\_e} & Fuel-price loading & 0.05 & Est \\
 \texttt{alpha\_pm\_ne} & World-price loading & 0.0568 & Est \\
@@ -266,8 +266,8 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{rho\_pm\_e} & Energy import price AR & 0.10 & Est \\
 \texttt{rho\_pm\_ne} & Non-energy import price AR & 0.2230 & Est \\
 \texttt{rho\_px} & Export price AR & 0.0379 & Est \\
-\texttt{s\_iad\_ne\_ibm} & Share of the non-energy import-content normaliser carried by the mining-capex slot; the non-energy twin of \texttt{s\_iad\_e\_ibm} & 0.1772 & Cmp \\
-\texttt{w\_iad\_e\_ig} & Energy absorption: general-government-investment weight; the energy twin of \texttt{w\_iad\_ne\_ig} & 0.01282 & Cmp \\
+\texttt{s\_iad\_ne\_ibm} & Share of the non-energy import-content normaliser carried by the mining-capex slot; the non-energy counterpart of \texttt{s\_iad\_e\_ibm} & 0.1772 & Cmp \\
+\texttt{w\_iad\_e\_ig} & Energy absorption: general-government-investment weight; the energy counterpart of \texttt{w\_iad\_ne\_ig} & 0.01282 & Cmp \\
 \texttt{w\_iad\_ne\_c} & Non-energy absorption: consumption weight & 0.5146 & Cal \\
 \texttt{w\_iad\_ne\_g} & Non-energy absorption: government weight & 0.08332 & Cal \\
 \texttt{w\_iad\_ne\_ib} & Non-energy absorption: business investment weight & 0.1772 & Cal \\
@@ -486,9 +486,9 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{mn\_xres\_c} & mining VA content per \$ of resource exports (I-O, raw basis)\,\textsuperscript{\dag} & 0.735062 & \textsc{[status?]} \\
 \texttt{mu\_iad\_c} & = io\_bridge imp\_c (was wp1044 0.193, never AU-re-derived)\,\textsuperscript{\dag} & 0.215480000000 & \textsc{[status?]} \\
 \texttt{mu\_iad\_e\_c} & = 0.027 x (imp\_c/0.193)\,\textsuperscript{\dag} & 0.030144870466 & \textsc{[status?]} \\
-\texttt{mu\_iad\_e\_ig} & = 0.007 x (imp\_gi/0.276) --- energy twin, ib-pattern scaling\,\textsuperscript{\dag} & 0.006677766304 & \textsc{[status?]} \\
-\texttt{mu\_iad\_e\_ih} & SAME factor as the non-energy twin -- see chi\_iad\_ih\,\textsuperscript{\dag} & 0.001133 & \textsc{[status?]} \\
-\texttt{mu\_iad\_e\_x} & SAME factor as the non-energy twin -- see chi\_iad\_x\,\textsuperscript{\dag} & 0.005038 & \textsc{[status?]} \\
+\texttt{mu\_iad\_e\_ig} & = 0.007 x (imp\_gi/0.276) --- energy counterpart, ib-pattern scaling\,\textsuperscript{\dag} & 0.006677766304 & \textsc{[status?]} \\
+\texttt{mu\_iad\_e\_ih} & SAME factor as the non-energy counterpart -- see chi\_iad\_ih\,\textsuperscript{\dag} & 0.001133 & \textsc{[status?]} \\
+\texttt{mu\_iad\_e\_x} & SAME factor as the non-energy counterpart -- see chi\_iad\_x\,\textsuperscript{\dag} & 0.005038 & \textsc{[status?]} \\
 \texttt{mu\_iad\_ig} & = io\_bridge imp\_gi (own content; was the mu\_iad\_ib proxy)\,\textsuperscript{\dag} & 0.263295 & \textsc{[status?]} \\
 \texttt{mu\_iad\_ih} & import content of dwelling investment, x the AU factor chi\_iad\_ih\,\textsuperscript{\dag} & 0.1824 & \textsc{[status?]} \\
 \texttt{n\_c} & private health/edu consumption (chuc) VA content & 0.101176288196 & \textsc{[status?]} \\
@@ -518,7 +518,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{o\_svc\_ib} & \textsc{[undescribed]} & 0.3247 & \textsc{[status?]} \\
 \texttt{o\_svc\_x} & A1 INTERMEDIATE-COST PASS-THROUGH (candidate channel, DEFAULT OFF theta\_cost=0 -> bit-identical). & 0.2983 & \textsc{[status?]} \\
 \texttt{okun\_coeff} & belief-Okun slope, CONTEMPORANEOUS combination (ESAT-BVAR 2026-07-03) & -0.1143 & \textsc{[status?]} \\
-\texttt{om\_iad\_e\_ibm} & STAGE J energy twin: exactly 0 at chi\_mcapex=0 (the slot was structurally absent)\,\textsuperscript{\dag} & 0.00796 & \textsc{[status?]} \\
+\texttt{om\_iad\_e\_ibm} & STAGE J energy counterpart: exactly 0 at chi\_mcapex=0 (the slot was structurally absent)\,\textsuperscript{\dag} & 0.00796 & \textsc{[status?]} \\
 \texttt{om\_iad\_ibm} & import content of the mining-capex slot (switched by chi\_mcapex)\,\textsuperscript{\dag} & 0.3139 & \textsc{[status?]} \\
 \texttt{omega\_bbb} & CASH-rate share of BBB-bond anchor (long-duration bonds) & 0.10 & \textsc{[status?]} \\
 \texttt{omega\_c} & \textsc{[undescribed]} & 0.369 & \textsc{[status?]} \\
@@ -580,7 +580,7 @@ $q^{iad}_{xoth}$ \texttt{q\_iad\_xoth} & Derived three-way residual import-conte
 \texttt{s\_div\_gds} & goods-ex-construction (mfg + utilities) nominal VA share & 0.138829 & \textsc{[status?]} \\
 \texttt{s\_div\_svc} & market services = exact residual & 0.7314 & \textsc{[status?]} \\
 \texttt{s\_fw} & STRUCTURAL flow-to-stock rate = (S/Y)/(FW/Y) with household financial wealth ~16x quarterly GDP -> 1/16. A saving boom now accumulates into wealth at the ACCOUNTING rate instead of the free 0.10.\,\textsuperscript{\dag} & 0.0625 & \textsc{[status?]} \\
-\texttt{s\_iad\_e\_ibm} & STAGE J energy twin of s\_iad\_ne\_ibm; exactly 0 at chi\_mcapex=0\,\textsuperscript{\dag} & 0.04966 & \textsc{[status?]} \\
+\texttt{s\_iad\_e\_ibm} & STAGE J energy counterpart of s\_iad\_ne\_ibm; exactly 0 at chi\_mcapex=0\,\textsuperscript{\dag} & 0.04966 & \textsc{[status?]} \\
 \texttt{s\_inc\_dom} & DERIVED steady-state domestic private\,\textsuperscript{\dag} & 0.8012 & \textsc{[status?]} \\
 \texttt{s\_rent\_m} & resource-rent share of mining GOS accruing to the FIXED factor & 0.50 & \textsc{[status?]} \\
 \texttt{share\_n\_ag} & AGRICULTURE (forestry \& fishing) share of TOTAL employment (labour-intensive; > VA share) & 0.026 & \textsc{[status?]} \\

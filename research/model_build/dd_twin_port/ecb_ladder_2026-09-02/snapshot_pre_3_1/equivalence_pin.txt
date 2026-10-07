@@ -1,4 +1,4 @@
-# equivalence_pin.txt — the CHECK Z ratchet (dd_twin/aux/check_equivalence.py; rule P51; register §1.-140).
+# equivalence_pin.txt — the CHECK Z ratchet (auspac/aux/check_equivalence.py; rule P51; register §1.-140).
 #
 # DEFECT   | shock | leg | verdict | rule-or-note
 #   verdict OPEN                 the DEFECT stands; Check Z FAILS while any OPEN line exists (the driver ratchets
@@ -57,7 +57,7 @@
 #
 # THE AUDIT: research/model_build/dd_twin_port/g10_2026-09-01/audit_z_pin_freshness.py -- every `<value> @Q<quarter>` pair
 # written in a DEFECT note, matched against that leg's live cert/twin in
-# dd_twin/parity/equivalence_legs.csv. GRADED, because "not equal" spans two different things:
+# auspac/parity/equivalence_legs.csv. GRADED, because "not equal" spans two different things:
 #     MATCH  quarter equal and value within the precision it was written to
 #     DRIFT  a stale DIGIT -- quarter within one (or 5 %) and value within 5 %; story intact
 #     STALE  the quarter or the magnitude has MOVED -- the note's STORY is in question
@@ -192,7 +192,7 @@ DEFECT | eps_tot_perm | policy_rate_qtr_pp      | OPEN | inherits policy_rate_an
 # ON PURPOSE for this session to adjudicate rather than silently re-baseline.
 #
 # ⭑ THE FULL TRANSITION SET — all TEN legs that moved between 70cbc41a (M1) and 55bb1d08 (M2).
-#   Measured by diffing dd_twin/parity/equivalence_legs.csv across the two commits, NOT inferred
+#   Measured by diffing auspac/parity/equivalence_legs.csv across the two commits, NOT inferred
 #   from the counts. Class totals: DEFECT 25 -> 26, UNPORTED 74 -> 73, INSIDE 12 -> 12.
 #
 #   IMPROVEMENTS (a TIER-1 sign miss was PAID; §1.-167(1) rules the per-block RISE EXPECTED):

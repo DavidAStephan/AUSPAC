@@ -21,7 +21,7 @@ from that file; the outcome table (§5) is filled after the landing battery `L29
 - `:2783` `uc_k_gap = uc_k - uc_k_ss` (read by `rKB_hat`). `rho_cg = 0.85` (`:1236`, CALIBRATED-DISCLOSED), `delta_k = 0.0134` (`:1253`).
 - **Production's leg carries NO `/100`**: `-(1-delta_k)` is dimensionless, PERCENT in → %/q out. The 2.4b `/100` exists only because production wrote `chi_rpk*(uc_k_ss/100)*rp_k`.
 
-**Twin** (`dd_twin/blocks/financial.mod`, verbatim):
+**Twin** (`auspac/blocks/financial.mod`, verbatim):
 - `:543-547` `AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_ar_L1*AU_RKB_GAP(-1) - au_rkb_fisher*(AU_PIBAR - au_pi_ss) + au_rkb_rpk*(AU_RP_K/100) + au_rkb_cit*AU_TAU_CIT_GAP + res_AU_RKB_GAP;` — the twin's `uc_k_gap`, **PERCENT/q**, SS 0, own AR. Live: `au_rkb_ar_L1 = +0.2084355741`, `au_rkb_i10y = +0.7438685099` (`financial_block_report.txt:190-191`) [stated].
 - `:558-559` `AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch;` — PORT, residual-free, **PERCENT**, SS 0, **0 at the family launch 1993Q2** by the `au_rpk_launch` re-centring (ADDENDUM A1); base convention: `AU_P_IB_L` **ECM-zero-at-launch** (§8.3's third), `AU_P_QNM_L` **launch-zero one quarter earlier**; sd 2.5559 (`report:185`).
 - **Data END dates:** `AU_P_IB_L`/`AU_P_QNM_L`/`AU_RP_K` end **2025Q4**; `AU_TAU_CIT_GAP` ends 2025Q4; block `rangeOLS = 1995Q1..2026Q1`; user-cost `rangeRKB = 1995Q1..2025Q4` (ADDENDUM A2, `financial.m:75-87`).
@@ -33,7 +33,7 @@ from that file; the outcome table (§5) is filled after the landing battery `L29
 
 ## §1 THE CHANGE — `apply_2_4c.py`, every anchor asserted to occur EXACTLY ONCE (dry-run first)
 
-**`dd_twin/blocks/financial.mod`** (5 edits)
+**`auspac/blocks/financial.mod`** (5 edits)
 
 | # | anchor (verbatim, exactly one occurrence) | becomes |
 |---|---|---|
@@ -45,7 +45,7 @@ from that file; the outcome table (§5) is filled after the landing battery `L29
 
 Comment block for edit 5 (the sign and the absent bridge, in writing): *"au_pac.mod:2780, PORT, residual-free. ⛔ NO UNIT BRIDGE AND THAT IS THE POINT: `AU_RP_K` is PERCENT, so its smoothed change is PERCENT/q and `AU_RKB_GAP` is PERCENT/q — production's own leg `-(1-delta_k)*cg_k` carries no `/100` either (the 2.4b `/100` was production's `(uc_k_ss/100)`, not a class bridge). ⭑ SIGN, VISIBLE: production SUBTRACTS the expected capital gain from the user cost, so the twin writes `- au_rkb_cgk*AU_CG_K` with `au_rkb_cgk > 0` (the `au_rkb_fisher` idiom) and the term's LONG-RUN gain on `AU_CG_K` is `-(1-delta_k) = -0.9866`. NO LONG-RUN LEVEL EFFECT: `cg_k → 0` whenever `rp_k` settles, so this is a transition/phase term, not a level term."*
 
-**`dd_twin/blocks/financial.m`** (edits A–K; every new name prefixed `r24c_`/`h24c_`)
+**`auspac/blocks/financial.m`** (edits A–K; every new name prefixed `r24c_`/`h24c_`)
 
 | # | anchor (verbatim, one occurrence) | inserted / changed |
 |---|---|---|
@@ -142,7 +142,7 @@ assert(h24c_sd > 0.01 && h24c_sd < 2, 'ROW 2.4c (C3b): sd(AU_CG_K) %.4f is not P
 1. `PILOT GATE` not ALL PASS / any BGP wall / a PF wall set regresses / any PF exhibit ABORTS / **an own-rate REFUSAL on ANY host (`AU_IB_NM`, `AU_IH`, `AU_PQ_NM`)** ⇒ **REVERT** (restore `financial.mod`, `financial.m` from `snapshot_pre_2_4C/`; full restore battery). ⚠ An abort in this stage's OWN instrument code on a non-pinning call is diagnosed and re-run under this prereg with an addendum (the M5B→M5C / A1 / A2 precedent); an abort in `pf_termpe`'s classification is clause 1.
 2. Check **Z** grows **unadjudicated**, or TOTALGAP/INSIDE worsens **and** is unattributable ⇒ **REVERT**.
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT** (on a net-positive count too), with these pre-registered qualifications:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
    - **The R8 block IS IN FORCE for this stage** and does NOT empty at it: `eps_pibar_au/real_exchange_rate_pct` stays SIGN-NOT-LICENSED (only a register entry empties the block; Phase 3 / Tranche B is where it is licensed).
 4. Any control (C1c, C2, C3b, C4b, C5, C6, C7, C8, C11) fails ⇒ **STOP**.

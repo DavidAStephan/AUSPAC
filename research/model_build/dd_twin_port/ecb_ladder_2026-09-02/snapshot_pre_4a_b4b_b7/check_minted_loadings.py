@@ -3,7 +3,7 @@
 
 WHY THIS EXISTS. Check J (dynare/aux/check_zero_loaded.py) closed the "wired live, weightless
 everywhere" blind spot ONE LEVEL UP -- inside PRODUCTION's frozen h_pac_*/pv_* literals. Nothing
-asked the same question of the TWIN's OWN minted h-vectors (the eleven `dd_twin/simulation/
+asked the same question of the AUSPAC's OWN minted h-vectors (the eleven `auspac/simulation/
 estimation/{consumption,dwelling,business_inv,employment,prices,mining}/parameter-values.inc`
 vectors): a state that is wired into a minted vector but weightless in EVERY vector it appears
 in is the identical signature, one layer down, and nothing was watching for it.
@@ -25,15 +25,15 @@ counted, never merged into a bogus catch-all vector (the classic non-greedy-rege
 trap -- verified against it directly).
 
 UNIT CLASS -- the HARDCODED table below, sourced from the LANDED bridge
-(`dd_twin/blocks/consumption.mod:645-658`, `AU_PV_YH`'s explicit `/100`/`*100` bridges) and
+(`auspac/blocks/consumption.mod:645-658`, `AU_PV_YH`'s explicit `/100`/`*100` bridges) and
 Check J's own CLASS idiom (`dynare/aux/check_zero_loaded.py:91-105`). The script ABORTS on any
 state found in a vector that is in NEITHER this table NOR the UNCLASSED list -- class
 completeness is asserted, never inferred.
 
 USAGE
-  python3 dd_twin/aux/check_minted_loadings.py             # check against the pins
-  python3 dd_twin/aux/check_minted_loadings.py --repin      # accept the current zero-set as pin
-  python3 dd_twin/aux/check_minted_loadings.py --verbose    # print every (vector, state) ratio
+  python3 auspac/aux/check_minted_loadings.py             # check against the pins
+  python3 auspac/aux/check_minted_loadings.py --repin      # accept the current zero-set as pin
+  python3 auspac/aux/check_minted_loadings.py --verbose    # print every (vector, state) ratio
 
 Exits 0 on PASS, 1 on FAIL. MATLAB-free.
 """
@@ -43,7 +43,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-SIM = os.path.join(REPO, 'dd_twin', 'simulation', 'estimation')
+SIM = os.path.join(REPO, 'auspac', 'simulation', 'estimation')
 VERDICTS = os.path.join(HERE, 'minted_loadings_verdicts.txt')
 PIN = os.path.join(HERE, 'minted_loadings_pin.txt')
 
@@ -61,7 +61,7 @@ FILES = {
 
 # ---------------------------------------------------------------------------------------------
 # UNIT CLASS. 'p' = percent (%/q or pp); 'f' = fraction (log-deviation, 0.01 = 1pp).
-# Source: dd_twin/blocks/consumption.mod:645-658 (AU_PV_YH's explicit bridges -- states there
+# Source: auspac/blocks/consumption.mod:645-658 (AU_PV_YH's explicit bridges -- states there
 # divided by 100 are 'p', states multiplied by 100 are 'f') and the spec's own table (§0.3).
 # ---------------------------------------------------------------------------------------------
 CLASS = {
@@ -77,7 +77,7 @@ CLASS = {
 # UNCLASSED, skipped with a printed note (never a Section-1 candidate):
 #   AUX_DIFF_10 -- a Dynare auxiliary variable, not an economic state.
 #   AU_G_GAP    -- its unit class is an OPEN QUESTION ABOUT PRODUCTION, confined at
-#                  dynare/aux/... frozen_states_pin.txt:15 (dd_twin/aux/frozen_states_pin.txt:15).
+#                  dynare/aux/... frozen_states_pin.txt:15 (auspac/aux/frozen_states_pin.txt:15).
 #                  MJ must NOT classify it (spec §0.3). See kappa_live_report.txt's P5
 #                  diagnostic for its (non-weightless) ratio if it WERE classed fraction.
 UNCLASSED = {'AUX_DIFF_10', 'AU_G_GAP'}
@@ -174,7 +174,7 @@ def section2(vectors, repin=False):
     if repin or not os.path.exists(PIN):
         with open(PIN, 'w') as fh:
             fh.write("# minted_loadings_pin.txt -- pinned SET of exactly-zero minted h_pac_* loadings.\n")
-            fh.write("# Guarded by dd_twin/aux/check_minted_loadings.py Section 2 (a RATCHET, not a\n")
+            fh.write("# Guarded by auspac/aux/check_minted_loadings.py Section 2 (a RATCHET, not a\n")
             fh.write("# threshold, mirroring dynare/aux/zero_loaded_pin.txt): the check fails when this\n")
             fh.write("# SET CHANGES. Format: <vector>:<STATE>. No @Qn tokens (Check Q).\n")
             fh.write("# Re-pin with --repin AND say why in the commit.\n")
@@ -196,7 +196,7 @@ def main():
     repin = '--repin' in sys.argv
 
     vectors, skipped_components = load_vectors()
-    print(f"CHECK MJ -- twin minted h-vector zero-loaded guard (Check J's pattern, one level down)")
+    print(f"CHECK MJ -- auspac minted h-vector zero-loaded guard (Check J's pattern, one level down)")
     print(f"  vectors examined: {len(vectors)} ({sorted(vectors)})")
     allstates = assert_class_completeness(vectors)
     print(f"  states classed: {len(allstates)} ({sum(1 for s in allstates if CLASS.get(s)=='p')} percent, "

@@ -42,7 +42,7 @@ ported constants land at production's to 1e-12. KILL-3 — the data-side CES re-
 
 ## §1 WHAT LANDED
 
-Four equations in `dd_twin/blocks/supply.mod`, four histories in `dd_twin/data/build_dbase.m`,
+Four equations in `auspac/blocks/supply.mod`, four histories in `auspac/data/build_dbase.m`,
 verbatim from production and **additive only** — no existing equation, parameter or series was
 modified:
 

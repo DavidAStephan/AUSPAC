@@ -1,7 +1,7 @@
 % p1120_ugap -- ROW 11.20 M1: WHY does production's policy rate park +0.14 pp ann after a permanent +10% commodity price level while the
-% twin's parks -0.05? Production's rule reads 100*u_gap(-1) and pi_au_gap(-1); at Q200 pi = 0 and u_gap = -0.058 pp. Decompose u_gap =
-% -ln_n_level + phi_lfp*lfp_gap and the employment target n_hat's drivers (au_pac.mod:2199) beside the twin's AU_U_GAP/AU_N legs.
-% Production: REGIME=0 decision rule, make_shock_csvs.m normalisation (pcom_bar @Q399 = 10). Twin: R0 backward, class-table arm, IMP 0.1.
+% auspac's parks -0.05? Production's rule reads 100*u_gap(-1) and pi_au_gap(-1); at Q200 pi = 0 and u_gap = -0.058 pp. Decompose u_gap =
+% -ln_n_level + phi_lfp*lfp_gap and the employment target n_hat's drivers (au_pac.mod:2199) beside the auspac's AU_U_GAP/AU_N legs.
+% Production: REGIME=0 decision rule, make_shock_csvs.m normalisation (pcom_bar @Q399 = 10). Auspac: R0 backward, class-table arm, IMP 0.1.
 % MEASUREMENT ONLY; dynare/ recompiled at REGIME=0 at the end (restores the build). Run from repo root.
 REPO = '/Users/davidstephan/Documents/AUSPAC'; IMP = 0.1;
 fid = fopen(fullfile(REPO,'research','model_build/dd_twin_port/ecb_ladder_2026-09-02','ROW_11_20','p1120_ugap_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});
@@ -26,16 +26,16 @@ pr = {'4*i_gap (pp ann)', 4*g('i_gap'); 'pi_au_gap', g('pi_au_gap'); '100*u_gap'
   '100*yhat_nm_dem', 100*g('yhat_nm_dem'); '100*ln_Q', 100*g('ln_Q'); '100*ln_QN', 100*g('ln_QN')};
 for r = 1:size(pr,1), rep('%-34s', pr{r,1}); rep('%+9.4f', pr{r,2}(qs)); rep('\n'); end
 rep('params: lambda_i %.4f alpha_i_live %.4f beta_u %.4f phi_lfp %.3f rho_n_aux %.4f a_n_y %.4f a_n_u %.4f w_qn_nm %.4f\n', pp('lambda_i'), pp('alpha_i_live'), pp('beta_u'), pp('phi_lfp'), pp('rho_n_aux'), pp('a_n_y'), pp('a_n_u'), pp('w_qn_nm'));
-% ---------------- twin R0
-root = fullfile(REPO,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
+% ---------------- auspac R0
+root = fullfile(REPO,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 P = @(nm) M_.params(strcmp(M_.param_names, nm));
-[initB, innov0B, exonB, lastB] = twin_baseline(200); sim0 = simul_backward_model(initB, 200, innov0B);
+[initB, innov0B, exonB, lastB] = auspac_baseline(200); sim0 = simul_backward_model(initB, 200, innov0B);
 ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_tot_perm'),1));
 [s1, ~] = shock_run_arm(sh, IMP, innov0B, exonB, initB, 200, lastB);
 rs = (lastB+1):(lastB+200); d = @(nm) s1{nm}(rs).data - sim0{nm}(rs).data; dl = @(nm) log(s1{nm}(rs).data) - log(sim0{nm}(rs).data);
-rep('\nTWIN R0 eps_tot_perm (IMP %.2f):\n%-34s', IMP, 'quarter'); rep('%9d', qs); rep('\n');
+rep('\nAUSPAC R0 eps_tot_perm (IMP %.2f):\n%-34s', IMP, 'quarter'); rep('%9d', qs); rep('\n');
 tw = {'4*AU_I_GAP (pp ann)', 4*d('AU_I_GAP'); 'AU_PI_GAP', d('AU_PI_GAP'); 'AU_U_GAP', d('AU_U_GAP'); '-100*AU_N_LEVEL', -100*d('AU_N_LEVEL'); ...
   '100*phi_lfp*AU_LFP_GAP', 100*P('au_phi_lfp')*d('AU_LFP_GAP'); ' 100*dlog AU_N', 100*dl('AU_N'); ' 100*AU_NSTAR_L', 100*d('AU_NSTAR_L'); ...
   ' 100*AU_NSUP_L', 100*d('AU_NSUP_L'); ' AU_UBAR_EFF', d('AU_UBAR_EFF'); '100*AU_N_TARGET', 100*d('AU_N_TARGET'); ' 100*AU_N_O', 100*d('AU_N_O'); ...

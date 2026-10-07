@@ -30,10 +30,10 @@ same model, same parameters, same driving path:
 
 | | production line | twin line |
 |---|---|---|
-| host equation | `dynare/au_pac.mod:2157` (`pac_expectation_pac_ih`, REGIME==1) | `dd_twin/model/consumption_joint_mce.mod:2546` |
+| host equation | `dynare/au_pac.mod:2157` (`pac_expectation_pac_ih`, REGIME==1) | `auspac/model/consumption_joint_mce.mod:2546` |
 | host | `dynare/au_pac.mod` dwelling PAC host | `consumption_joint_mce.mod:2095` `diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1))) + au_ih_pac_L1*diff(log(AU_IH(-1))) + … + PE_MCE_AU_IH + res_AU_IH;` |
-| generator | hand-written in the `.mod` | `dd_twin/model/build_joint_mce.m:153-155` (parsed, generated) |
-| native machinery | **ABSENT** — `grep pac_model\|var_model\|model_consistent_expectations dynare/au_pac.mod` → **0 matches** `[stated]` | `dd_twin/blocks/dwelling.mod:294-323` (`var_model` `esat_ih`, `pac_model(pac_ih)`, `pac_target_info` 2 components) |
+| generator | hand-written in the `.mod` | `auspac/model/build_joint_mce.m:153-155` (parsed, generated) |
+| native machinery | **ABSENT** — `grep pac_model\|var_model\|model_consistent_expectations dynare/au_pac.mod` → **0 matches** `[stated]` | `auspac/blocks/dwelling.mod:294-323` (`var_model` `esat_ih`, `pac_model(pac_ih)`, `pac_target_info` 2 components) |
 
 **Legs, unit classes, bases.**
 - `PE_MCE_AU_IH`, `AU_IH_TARGET`, `log(AU_IH)`: **FRACTION** (log deviation, `0.01 = 1pp`); `PE` is a per-quarter log difference. Base: the twin's dd/level space, launch-zero on `AU_IH_O`'s own launch re-centring; **no `/100` anywhere in this stage** — all three arms share one unit class.
@@ -65,10 +65,10 @@ same model, same parameters, same driving path:
 
 ## §1 THE CHANGE — the probe (new files only)
 
-**No anchor line in any shipped file is replaced. Nothing shipped is edited.** New files, all under `dd_twin/probes/`:
+**No anchor line in any shipped file is replaced. Nothing shipped is edited.** New files, all under `auspac/probes/`:
 `mce_native_xcheck_probe.m`, `run_mce_native_xcheck_probe.m`, generated `mce_xcheck_dwelling_native.mod`, `mce_xcheck_joint_native.mod`, report `mce_native_xcheck_report.txt`.
 
-**E1 — scratch block model.** Copy `dd_twin/blocks/dwelling.mod` verbatim to `dd_twin/probes/mce_xcheck_dwelling_native.mod`; ONE textual edit, asserted to occur **once**:
+**E1 — scratch block model.** Copy `auspac/blocks/dwelling.mod` verbatim to `auspac/probes/mce_xcheck_dwelling_native.mod`; ONE textual edit, asserted to occur **once**:
 - anchor (verbatim, `dwelling.mod:296`): `pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);`
 - new: same line with `, model_consistent_expectations` before the `)`.
 
@@ -80,7 +80,7 @@ same model, same parameters, same driving path:
 `ARM0` hand; `ARM1` native full; `ARM2` native, `cc:=0`; `ARM3` `ARM2` with `α := flip(a2alpha([ec;0]))`; `ARM4` `ARM3` collapsed onto the composite target as one `dd` component.
 `S1 = ARM1−ARM2`, `S2 = ARM2−ARM3`, `S4 = ARM3−ARM4`, `S3 ≡ 0`, `WEDGE = ARM1−ARM0`.
 
-**E5 — LEG B (in vivo, PF).** Write `dd_twin/probes/mce_xcheck_joint_native.mod` = a copy of `consumption_joint_mce.mod` with the single equation at `:2546` replaced by the native `Z` recursion + `cc·diff(AU_IH_O(-1))` (α, cc as **numeric literals from E2**, one derived coefficient per fixed term — no product of two parameters). Terminal pin for the native `Z` **derived, never typed**: `Z* = A(1)(1−α₂β²)g / (1+α₁β+α₂β²)`, `g` = the same `gOwn` `pf_termpe` reads off `AU_IH_O`. Solve with `pf_solve_twin` on the same shock, same `res_carry`/`res_window`/guess/`tolmode`; report `log AU_IH` native − hand at Q1..Q40 and max|·| to Q400.
+**E5 — LEG B (in vivo, PF).** Write `auspac/probes/mce_xcheck_joint_native.mod` = a copy of `consumption_joint_mce.mod` with the single equation at `:2546` replaced by the native `Z` recursion + `cc·diff(AU_IH_O(-1))` (α, cc as **numeric literals from E2**, one derived coefficient per fixed term — no product of two parameters). Terminal pin for the native `Z` **derived, never typed**: `Z* = A(1)(1−α₂β²)g / (1+α₁β+α₂β²)`, `g` = the same `gOwn` `pf_termpe` reads off `AU_IH_O`. Solve with `pf_solve_twin` on the same shock, same `res_carry`/`res_window`/guess/`tolmode`; report `log AU_IH` native − hand at Q1..Q40 and max|·| to Q400.
 **Refusal path, pre-registered:** if `pf_own_rate` refuses the native arm's terminal pin, or the native arm does not converge, **leg B REFUSES and is disclosed**; the row lands on leg A alone. That is *not* clause 1 (which covers the shipped PF-of-record path only) and *not* clause 4.
 
 ---
@@ -96,7 +96,7 @@ same model, same parameters, same driving path:
 7. **[instrument]** `mod_sha1` **UNCHANGED**; **0 of 145** legs move; `equivalence_legs.csv`, `equivalence_pin.txt`, `coverage_pin`, `zero_loaded_pin`, `twin_structure_pin` all byte-identical; mint files **stamps-only** (nothing minted); Check H rows: **this stage owns none**. *What else would produce "0 of 145":* the §8.1 failure mode — a probe that never ran, or that ran against a stale model. **Separated by C5** (entry/exit git hashes printed) **and by leg A's own non-zero wedge number**: a probe that produced 0 of 145 *and* a zero wedge has failed, not passed.
 8. **[production]** production's REGIME=1 (`au_pac.mod:2157`) is the SAME m=1 form with the same AR omission and no native machinery anywhere in the file `[stated]`. Predict the arithmetic transfers verbatim ⇒ this row **names a PRODUCTION TICKET, ticketed not fixed**.
 
-**P4b — the fragile pairs, stated before the data.** Every pair in `dd_twin/parity/biphasic_legs.csv` with `twin_lobe_ratio ≥ 0.95`, today:
+**P4b — the fragile pairs, stated before the data.** Every pair in `auspac/parity/biphasic_legs.csv` with `twin_lobe_ratio ≥ 0.95`, today:
 
 | shock/leg | twin_lobe_ratio | `t1b_sign_ok` today | `t1_label` today |
 |---|---|---|---|
@@ -113,7 +113,7 @@ Under the refined 3(b) (§1.-299) an `INVERTED` label kills **only if `t1b_sign_
 - **C2 α provenance.** `α` read from `M_.params` after `pac.mce.parameters`; independently recompute `flip(a2alpha([ec;ar]))` in the probe; assert bit-equality. Fails if the compiled block's ec/ar mapping is not what the probe assumed.
 - **C3 additivity, swept.** `max_t |WEDGE − (S1+S2+S4)| ≤ FLOOR_A` over **all** of Q1..Q400 and on both paths — not only the quarters the report prints.
 - **C4 common driving path.** `max_t |y_arm − y_ARM0| == 0` **exactly** for every arm: a wedge may not come from a moved target.
-- **C5 nothing shipped moved.** `git hash-object` at entry and exit for `consumption_joint_mce.mod`, `consumption_joint.mod`, `dd_twin/blocks/*.mod`, `dynare/au_pac.mod`; equal, printed. Then run `python3 dd_twin/aux/check_mce_form.py` and require **PASS** (the §1.-310 C7 two-producers trap: a probe that leaves Form-A on disk has broken the PF-of-record).
+- **C5 nothing shipped moved.** `git hash-object` at entry and exit for `consumption_joint_mce.mod`, `consumption_joint.mod`, `auspac/blocks/*.mod`, `dynare/au_pac.mod`; equal, printed. Then run `python3 auspac/aux/check_mce_form.py` and require **PASS** (the §1.-310 C7 two-producers trap: a probe that leaves Form-A on disk has broken the PF-of-record).
 - **C6 tolerance rung.** Re-run leg A at two `FLOOR_A` scalings; a residual that does not shrink with the tolerance is an evaluator defect, not a wedge.
 - **C7 solver triple.** Print `dynatol.f/x/v` immediately before every PF solve and assert the canonical triple; §1.-310 withdrew a finding for exactly this.
 - **C8 units.** Assert the probe introduces no `/100` or `*100`; all arms differ only in the expectation term (diff the two generated `.mod` texts and assert exactly one equation differs).
@@ -125,7 +125,7 @@ Under the refined 3(b) (§1.-299) an `INVERTED` label kills **only if `t1b_sign_
 1. **A PF own-rate REFUSAL on any host** — of the **shipped** PF-of-record run only (the probe's ARM0 baseline). A refusal on the probe-local native arm is a DISCLOSED REFUSAL of leg B (§1 E5), not clause 1. **Predicted NOT TRIPPED** (nothing shipped changes).
 2. **Check Z growing unadjudicated.** Vacuous — no battery, no new equation in a shipped file. Predicted NOT TRIPPED.
 3. **Sign-licensed legs.** Vacuous — 0 of 145 legs. Both sentences, pasted **VERBATIM** from `PREREG_1_9_T20_TARGET_LAG.md:40-41` (per the orchestrator's V1 correction — NOT the stage spec's own paraphrase):
-   > ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   > ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    > **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
 
    **R8 block status, CORRECTED (orchestrator V1, 2026-09-05): the R8 block is EMPTY at this stage.** Register §1.-323 (executed at the joint stage `L35B`) emptied it and §1.-324 records it STANDS after that stage's REVERT — Phase 3 is **PARKED**, not "IN FORCE at the joint 3.1+3.2 stage with row 3.3 un-landed" as the stage spec's own text (pre-V1) read; that text described the state as of §1.-320/-321 and is stale. Because the block is empty, clause 3's R8 exemption has **no member to apply to** at this stage regardless — vacuous for the same reason (0 of 145 legs), stated for the record so a reader does not need to chase the block's history to confirm the vacuity.
@@ -138,7 +138,7 @@ Under the refined 3(b) (§1.-299) an `INVERTED` label kills **only if `t1b_sign_
 
 ## §5 TAG (of record, run pending)
 
-**M7A.** Probe run of record: `dd_twin/probes/mce_native_xcheck_report.txt`; earlier runs archived as
+**M7A.** Probe run of record: `auspac/probes/mce_native_xcheck_report.txt`; earlier runs archived as
 `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/mce_native_xcheck_report_RUN{n}.txt`. No battery, no `.done`, no
 `mod_sha1` change. Token = the report's last line, in `pf_gn_wedge_probe`'s idiom: sources, shares,
 `FLOOR_A`, C1's visible failure size, VERDICT. §5 OUTCOME is filed once the probe has actually run
@@ -147,7 +147,7 @@ dated addendum is filed, per the DOCS discipline).
 
 ## INSTRUMENT AMENDMENT before run 1 (orchestrator V2, 2026-09-06; appended, nothing above edited)
 
-**C5's scope narrowed from "every `dd_twin/blocks/*.mod` hash unchanged" to "the files this probe reads or compiles unchanged"** — `consumption_joint.mod`, `consumption_joint_mce.mod`, `dynare/au_pac.mod`, `dwelling.mod` and every file it `@#include`s — with the remaining block `.mod` hashes PRINTED as a disclosure (BEFORE → AFTER, equal or not) rather than asserted. Reason: a concurrent LIVE build (row 4a-B3) edits `wages.mod`/`wages.m` during this run; the probe neither reads nor touches them, and an assert over them would fail on another agent's edit exactly as P4B3 run 2's PC6 did. Not a relaxation of any model control: the scratch dwelling copy and the scratch joint copy are the only files the probe writes, both under refuse-to-overwrite asserts and deleted with the deletion asserted.
+**C5's scope narrowed from "every `auspac/blocks/*.mod` hash unchanged" to "the files this probe reads or compiles unchanged"** — `consumption_joint.mod`, `consumption_joint_mce.mod`, `dynare/au_pac.mod`, `dwelling.mod` and every file it `@#include`s — with the remaining block `.mod` hashes PRINTED as a disclosure (BEFORE → AFTER, equal or not) rather than asserted. Reason: a concurrent LIVE build (row 4a-B3) edits `wages.mod`/`wages.m` during this run; the probe neither reads nor touches them, and an assert over them would fail on another agent's edit exactly as P4B3 run 2's PC6 did. Not a relaxation of any model control: the scratch dwelling copy and the scratch joint copy are the only files the probe writes, both under refuse-to-overwrite asserts and deleted with the deletion asserted.
 
 ## INSTRUMENT AMENDMENT after run 1 (orchestrator, 2026-09-06; appended)
 

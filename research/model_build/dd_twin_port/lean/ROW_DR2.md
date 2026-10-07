@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit) | repo-head: a9bab148 | written: 2026-09-12 -->
 # ROW DR2 — THE DELEGATED RULINGS AFTER §1.-394 (R32–R35), AND THE SCANNER'S PRINT FIX
 Tag: DR2P (instrument + documentary; no MATLAB, no battery, no `.done`)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/aux/clause3_scan.py
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/aux/clause3_scan.py
 Snapshot: research/model_build/dd_twin_port/lean/snap_DR2/
 ## Object
 §1.-394 / `EXIT_BELIEF_STATES_2026-09-12.md` §4 filed five items for the principal. On 2026-09-12 the principal answered

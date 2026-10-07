@@ -7,10 +7,10 @@ data do not identify (evidence/mw2/mw21_rho_cg_profile.txt). The long-run weight
   C blocks/financial.m   : the block report's provenance label for au_rho_cg.
   D blocks/financial.mod : the declaration comment and the placeholder comment say what sets the value now.
 Every anchor asserted exactly once; a sentinel refuses a second run; E0 and the Check T phrase scan run before any write.
-Usage: apply_UC1.py [--root <dd_twin dir>] [--dry]"""
+Usage: apply_UC1.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib, re
 args = sys.argv[1:]; dry = '--dry' in args
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW UC1'
 F = {'m': root / 'blocks' / 'financial.m', 'mod': root / 'blocks' / 'financial.mod'}
 T = {k: p.read_text() for k, p in F.items()}

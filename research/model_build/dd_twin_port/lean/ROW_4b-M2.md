@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 6d567476 | written: 2026-09-07 -->
 # ROW 24 (ledger 4b-M2) — `FIN_DEFAULT`: RULED **STAYS FALSE**, ON 4b-M1's MEASUREMENT
 Tag: (none — a RULING on 4b-M1's evidence; no MATLAB, no battery, no model file)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
 Files: research/model_build/dd_twin_port/lean/ROW_4b-M2.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_4b-M2/
 

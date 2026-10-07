@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: a678a4a3 | written: 2026-09-11 -->
 # ROW W1.1 (+ W1.3) — ARM C: GIVE THE TWIN PRODUCTION'S OWN `eps_ustar`, AND DECOMPOSE ITS POLICY RULE
 Tag: W11P (probe-only: no `.done`, no battery owed; a MEASUREMENT with no stage on the tree — Gate 1's own condition)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/parity/shock_defs.m, dd_twin/parity/shock_base_of.m, dd_twin/probes/w11_armc_probe.m, dd_twin/probes/run_w11_armc_probe.m, dd_twin/probes/w11_armc_probe_report_LIVE.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/parity/shock_defs.m, auspac/parity/shock_base_of.m, auspac/probes/w11_armc_probe.m, auspac/probes/run_w11_armc_probe.m, auspac/probes/w11_armc_probe_report_LIVE.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_W1.1/
 ## Object
 Production fires `u_star_gap = 0.97·u_star_gap(-1) + eps_ustar` (`au_pac.mod:2714`) and normalises on

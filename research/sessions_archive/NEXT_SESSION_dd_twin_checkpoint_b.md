@@ -11,11 +11,11 @@ re-verified by READING the reports (cheap), not by re-running.
 
 **Read first, in order:** register §1.-88 (and the [dd-twin] chain §1.-85..87 as
 needed); `research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md` (the standing driver — stage 3 is
-the first not-DONE stage; update its ledger at session end); `dd_twin/README.md`
+the first not-DONE stage; update its ledger at session end); `auspac/README.md`
 top-to-bottom (the trap ledger — note the NEW §1.-88 bullet: trend-ON default,
 `pf_solve_ramp`, the pinned trend-OFF attribution);
 `research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md` §5 (the three designs) and §4
-block 6; `dd_twin/blocks/step5_belief_layer_report.txt` (the Design II mint evidence);
+block 6; `auspac/blocks/step5_belief_layer_report.txt` (the Design II mint evidence);
 `research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/FINDINGS.md` (§1 the priced case, §2 the
 non-PAC-channels finding); `research/model_build/dd_twin_port/dd_twin_trend_flip_2026-08-22/FINDINGS.md`.
 Memory: `project_dd_twin_trend_flip_2026_08_22` and neighbours.

@@ -69,7 +69,7 @@ mining capacity de-drift constant (`au_g_y` inside `AU_DLN_KM`/`AU_KM_L`) to the
 identity < 1e-12 (a failed assert aborts the block, nothing half-patched); NC1/NC2 in
 `bgp_split_probe` re-fire (trend detector sees `AU_QM_TREND`'s ramp; exact 0 on a held-flat
 exogenous). Battery `BGP1` judged by report tokens, never exit codes; wait on
-`dd_twin/BGP1.done` (trap 25).
+`auspac/BGP1.done` (trap 25).
 
 **G7:** nothing re-pinned in either direction. **`dynare/` READ-ONLY** — production cited, only read.
 

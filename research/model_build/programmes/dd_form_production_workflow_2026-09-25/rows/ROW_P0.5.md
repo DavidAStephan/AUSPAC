@@ -6,7 +6,7 @@ comparator. The cause labels INHERITED / TWIN-OWN are disclosure only. D2c (R64)
 16 / 21 / 15 of 40. Acceptance: "the scoreboard prints one D2 count per regime, ratcheted from L135A's numbers; the R64 branch
 REMOVED, not bypassed".
 
-**Change (guard only; no model change)** — `dd_twin/aux/check_three_regime.py`:
+**Change (guard only; no model change)** — `auspac/aux/check_three_regime.py`:
 - The D2c computation, its print line, its "exit criterion" line and its two 80 % disclosures are **deleted**. The 80 % framing on the
   raw count goes too, because charter v6 retired the 80 % count as an exit test. D2 prints one `INSIDE n / N banded` line per regime
   and, beside it, how many OUTSIDE cells carry a COMPUTED INHERITED label (disclosure).

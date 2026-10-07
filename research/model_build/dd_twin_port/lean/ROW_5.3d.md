@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 4a95be9e | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-08 -->
 # ROW 5.3d (WORKFLOW_UNBLOCK W0.2 + W0.3) — THE SIX OWED P-ENTRIES, AND THE HOMELESS PF CELL
 Tag: NONE (documentary + one MATLAB-free instrument; no battery, no `.mod`, no pin, no wall)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76ef3d2
-Files: dd_twin/aux/p_entries.py, dd_twin/aux/p_entries_report.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76ef3d2
+Files: auspac/aux/p_entries.py, auspac/aux/p_entries_report.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.3d/
 
 ## Object
@@ -30,7 +30,7 @@ Paths come from the certified CSVs the `cert` column is derived from, so H2 cann
 | P6 | ⛔ **C3 REGRESSION**: the 6 objects 5.3b FILED keep their owners, H1/H2 printed for them too. ⚠ `eps_wdr/policy_rate_ann_pp` (`cert_q = 47`) **will trip H1**; if it also trips H2 that is a **finding against a FILED ticket** | a regression control that cannot touch the prior row's verdicts is not one |
 | P7 | **W0.3** is settled with a **measured** reason, not a routing assertion | asserting "it waits on 3.8C" without reading 3.8C's own run repeats the §1.-369 class |
 
-## VERDICT — 2026-09-08 (`dd_twin/aux/p_entries_report.txt`, exit 0; no battery)
+## VERDICT — 2026-09-08 (`auspac/aux/p_entries_report.txt`, exit 0; no battery)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | **MET** | 6 + 6 parsed; **C5 reproduces the argmax against §1.-361's own `prod` column 12 of 12** (tol 5e-4); **C6** all **30 citations / 29 distinct names** resolve at `mod_sha1 81152876c356` — the count is PRINTED BY THE RUN (settle 5) |

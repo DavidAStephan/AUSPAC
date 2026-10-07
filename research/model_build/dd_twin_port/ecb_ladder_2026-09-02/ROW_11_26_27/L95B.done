@@ -35,7 +35,7 @@ parity/equivalence_report.txt            [09-15 18:08]     still be wrong. It re
 PF BATTERY: ABORTED
       terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 1.386e-15 (wall 1e-10) : true
   endo 391 (aux 66) | exo 134 | param 736 | mod_sha1 3c165da3a2f5
-== L95B GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; L95B_guards.log) ==
+== L95B GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L95B_guards.log) ==
 check_belief_fidelity        CHECK B: PASS
 check_frozen_states          CHECK F: PASS
 check_coverage               CHECK C: PASS
@@ -59,24 +59,24 @@ check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A)
 check_pin_freshness          CHECK Q: FAIL (30 hard-stale, 3 drift-only, 0 not-in-leg-set)
 check_pin_provenance         CHECK PP: PASS
 check_twin_regime_table      CHECK TT (twin regime table): FAIL -- TWIN REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_twin_three_regime.tex differs from a regeneration off the live class table
-== L95B THREE-REGIME SCOREBOARD (dd_twin/aux/check_three_regime.py; driver §1) ==
+== L95B THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
 ==============================================================================================
 dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
 ==============================================================================================
 run stamp: 2026-09-15 18:15:04
-bands    : dd_twin/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
+bands    : auspac/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
 artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
-   table     [09-15 18:14] dd_twin/probes/class_table_report.txt          <- class_table_probe (row 7.4)
-   pf0       [09-15 17:41] dd_twin/probes/pf_phase0_report.txt            <- run_pf_battery
-   pf2       [09-15 17:59] dd_twin/probes/pf_phase2_report.txt            <- run_pf_battery
-   pfgates   [09-15 14:19] dd_twin/gates/pf_gates_twin_report.txt         <- run_pf_battery
-   pfmon     [09-15 14:13] dd_twin/parity/pf_monetary_irf_report.txt      <- run_pf_battery
-   hybmon    [09-15 14:22] dd_twin/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
-   mon       [09-15 17:40] dd_twin/parity/monetary_irf_report.txt         <- run_pilot
-   e2e3      [09-15 14:16] dd_twin/parity/pf_e2_e3_report.txt             <- run_pf_battery
-   pilot     [09-15 17:40] dd_twin/gates/pilot_gate_report.txt            <- run_pilot
-   equiv     [09-15 18:08] dd_twin/parity/equivalence_report.txt          <- run_equivalence_battery
-   magpin    [09-12 14:49] dd_twin/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
+   table     [09-15 18:14] auspac/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [09-15 17:41] auspac/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [09-15 17:59] auspac/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [09-15 14:19] auspac/gates/pf_gates_auspac_report.txt         <- run_pf_battery
+   pfmon     [09-15 14:13] auspac/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [09-15 14:22] auspac/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [09-15 17:40] auspac/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [09-15 14:16] auspac/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [09-15 17:40] auspac/gates/pilot_gate_report.txt            <- run_pilot
+   equiv     [09-15 18:08] auspac/parity/equivalence_report.txt          <- run_equivalence_battery
+   magpin    [09-12 14:49] auspac/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
 
 ----------------------------------------------------------------------------------------------
 FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?

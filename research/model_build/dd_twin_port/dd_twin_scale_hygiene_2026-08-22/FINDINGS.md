@@ -15,7 +15,7 @@ Archives: `before/` (the §1.-88/§1.-91 green battery, 44 reports + the pre-cha
 
 ## §1 — S1: the inventory, and the driver's own prediction corrected
 
-`dd_twin/probes/scale_inventory.m` (new) + `run_scale_inventory.m`. Every endogenous and
+`auspac/probes/scale_inventory.m` (new) + `run_scale_inventory.m`. Every endogenous and
 exogenous of the compiled model, max |value| over the inversion history and at Q346 of the
 trend-ON baseline, against the double-precision residual floor `8·eps(S)` its scale implies.
 Verdict `SCALE INVENTORY: MEASURED`.
@@ -43,7 +43,7 @@ list — but it is the number the success criterion and the §5 horizon disclosu
 ## §2 — S2: the units map, verified at the bridge before anything downstream ran
 
 Two bridges, named and applied **once per series at the point it is read**
-(`dd_twin/data/build_dbase.m`): `M_PER_BN = 1000` (`$m → $bn`, every cvm flow plus `AU_COE` plus
+(`auspac/data/build_dbase.m`): `M_PER_BN = 1000` (`$m → $bn`, every cvm flow plus `AU_COE` plus
 the ABS capital anchor) and `PER_MILLION = 1e6` (`persons → millions`, `AU_N` and the head-count
 log trends it is compared against). Everything derived — `AU_ABS`, `AU_REST_DEM`, `AU_HH_DIR`,
 `AU_W`, the CES, `AU_IAD_L` — inherits the units and carries no second division.
@@ -55,7 +55,7 @@ now `$bn` a division there is the double-bridge 1000× the §1.-84 `ik_closure_p
 VOID on. Asserted, not inspected: WALL 7 (capital accumulation) inverts to machine zero and its
 negative control still fires.
 
-`dd_twin/probes/scale_map_check.m` (new) scores the map series by series against the archived
+`auspac/probes/scale_map_check.m` (new) scores the map series by series against the archived
 pre-change bridge, **before any block was re-estimated**. Verdict `SCALE MAP CHECK: ALL PASS`:
 
 * 18 level movers at their predicted ratio, worst deviation **2.2e-16** (`AU_N` ÷1e6, `AU_W`
@@ -174,7 +174,7 @@ PESTAR seed solve — `pf_solve_ramp`'s rung 100 stalls **bit-exactly** at 3.978
 Newton iterations against a wall of 1e-9. §6.2 / §6.3 / §6.5 therefore did not run.
 
 This is **not** a model change and **not** a regression in the twin's own correctness assertion.
-It is measured, not argued — `dd_twin/probes/pf_stall_probe.m` (new), which walks the ramp and
+It is measured, not argued — `auspac/probes/pf_stall_probe.m` (new), which walks the ramp and
 prints Dynare's absolute reading and the twin's relative one side by side:
 
 | rung | ok | iter | max\|endo\| | wall `dynatol.f` | abs resid | worst abs eq | **rel resid** | worst rel eq |

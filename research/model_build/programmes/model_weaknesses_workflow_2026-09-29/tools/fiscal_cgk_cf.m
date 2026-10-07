@@ -8,7 +8,7 @@ T = 200;
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0 = M_.params; pv = @(n) P0(strcmp(M_.param_names, n));
-[init, innov0, exon, last, ~] = twin_baseline(T);
+[init, innov0, exon, last, ~] = auspac_baseline(T);
 rs = (last+1):(last+T);
 s00 = simul_backward_model(init, T, innov0); L = last+1;
 dG = 0.01 / (s00.AU_G(L).data / s00.AU_YER(L).data);

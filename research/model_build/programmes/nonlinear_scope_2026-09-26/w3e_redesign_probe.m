@@ -5,12 +5,12 @@
 % [W_start, L2_end]. R109: rho_bar = min(0.995, sqrt(max rho of the controls IH and N_MKT)) -- the root with twice
 % the slower control's half-life, capped. G-A and G-B at 260 are MEASURED and REPORTED only; they select nothing.
 %
-% ⚠ CWD = dd_twin/model, called BY NAME, under caffeinate, one MATLAB at a time, never beside a battery:
+% ⚠ CWD = auspac/model, called BY NAME, under caffeinate, one MATLAB at a time, never beside a battery:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); w3e_redesign_probe"
-% ⚠ Construction byte-identical to pf_gates_twin.m (setup :38, ramp control :51, permanent :123-131, W2 :92-93);
+% ⚠ Construction byte-identical to pf_gates_auspac.m (setup :38, ramp control :51, permanent :123-131, W2 :92-93);
 %   controls at 260/320/380 are GROWN by pf_grow_continue in 60-q steps (the gate's own W1 chain-B device, :60).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w3e_redesign_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w3e_redesign_probe: CWD must be auspac/model');
 root = fileparts(pwd);
 addpath(root); addpath(fullfile(root, 'parity'));
 outdir = fileparts(mfilename('fullpath'));
@@ -34,7 +34,7 @@ Wrev = 186:190; pshk = log(1.10);
 % K1 targets: w3e_horizon_probe_report.txt ARM H-a (the shipped construction on this blob)
 K1T = struct('AU_HH_COR', 1.2549e-02, 'AU_IB_M', 3.0125e-09, 'AU_IB_NM', 4.9477e-02, 'AU_IH', 9.7753e-04, ...
              'AU_N_MKT', 3.9040e-02, 'AU_PQ_NM', 8.2682e-04);
-% K2 targets: gates/pf_gates_twin_report.txt (run stamp 2026-09-26 17:23:08, L155A) W3d2 rows, printed "Q50/Q100/Q190"
+% K2 targets: gates/pf_gates_auspac_report.txt (run stamp 2026-09-26 17:23:08, L155A) W3d2 rows, printed "Q50/Q100/Q190"
 % = diff(dv)(n) = dg_{n+1}
 K2T = struct('AU_HH_COR', [1.567e-06 -1.886e-05 -5.914e-06], 'AU_IB_M', [5.430e-05 2.799e-07 2.132e-11], ...
              'AU_IB_NM', [-1.072e-04 -6.878e-05 -8.683e-06], 'AU_IH', [-2.508e-06 -2.991e-06 -3.206e-07], ...
@@ -51,15 +51,15 @@ try
     rel = [];
     t0 = tic; [C200, d] = pf_solve_ramp(200, S.a, S.fullb); rel(end+1) = d.relres; tim(end+1,:) = {'control 200 (ramp)', toc(t0)};
     b = S.fullb; b.guess = C200.endo_simul;
-    t0 = tic; [P200, d] = pf_solve_twin(200, aP, b); rel(end+1) = d.relres; tim(end+1,:) = {'permanent 200', toc(t0)};
+    t0 = tic; [P200, d] = pf_solve_auspac(200, aP, b); rel(end+1) = d.relres; tim(end+1,:) = {'permanent 200', toc(t0)};
     sol = struct('T', 200, 'C', C200.endo_simul, 'P', P200.endo_simul);
     % ---------------------------------------------------------------- P2: the chain 260 / 320 / 380
     Cprev = C200.endo_simul; Tprev = 200;
     for Tn = [260 320 380]
         b = S.fullb; b.guess = pf_grow_continue(Cprev, S.mlP, Tprev, Tn, S.a.mldP);
-        t0 = tic; [Cn, d] = pf_solve_twin(Tn, S.a, b); rel(end+1) = d.relres; tim(end+1,:) = {sprintf('control %d (grown)', Tn), toc(t0)}; %#ok<AGROW>
+        t0 = tic; [Cn, d] = pf_solve_auspac(Tn, S.a, b); rel(end+1) = d.relres; tim(end+1,:) = {sprintf('control %d (grown)', Tn), toc(t0)}; %#ok<AGROW>
         b = S.fullb; b.guess = Cn.endo_simul;
-        t0 = tic; [Pn, d] = pf_solve_twin(Tn, aP, b); rel(end+1) = d.relres; tim(end+1,:) = {sprintf('permanent %d', Tn), toc(t0)}; %#ok<AGROW>
+        t0 = tic; [Pn, d] = pf_solve_auspac(Tn, aP, b); rel(end+1) = d.relres; tim(end+1,:) = {sprintf('permanent %d', Tn), toc(t0)}; %#ok<AGROW>
         sol(end+1) = struct('T', Tn, 'C', Cn.endo_simul, 'P', Pn.endo_simul); %#ok<AGROW>
         Cprev = Cn.endo_simul; Tprev = Tn;
     end
@@ -164,7 +164,7 @@ try
     % NC-R: a REAL permanent pcom growth change through the whole model (the gate's data-path negative control)
     aR = aP; aR.Xall(1:end, ipc) = aR.Xall(1:end, ipc) + 2.5e-4;
     b = S.fullb; b.guess = sol(s320).P;
-    t0 = tic; [PR, d] = pf_solve_twin(320, aR, b); tim(end+1,:) = {'NC-R permanent growth 320', toc(t0)};
+    t0 = tic; [PR, d] = pf_solve_auspac(320, aR, b); tim(end+1,:) = {'NC-R permanent growth 320', toc(t0)};
     frep('NC-R relres %.3e\n', d.relres);
     if d.relres >= 1e-10, error('W3ER:stop', 'NC-R solve relres >= 1e-10'); end
     solR = struct('T', 320, 'C', sol(s320).C, 'P', PR.endo_simul);
@@ -177,7 +177,7 @@ try
          max(zR.rho(kbm,:)), ternary(ncr, 'FIRES', 'DOES NOT FIRE'), zR.chat(kbm), 0.9949*2.5e-4);
     % PC: W2's transitory monetary shock at T* -- every host must PASS or be DUST
     b = S.fullb; b.shock = true; b.guess = sol(s320).C;
-    t0 = tic; [SPC, d] = pf_solve_twin(320, S.a, b); tim(end+1,:) = {'PC transitory 320', toc(t0)};
+    t0 = tic; [SPC, d] = pf_solve_auspac(320, S.a, b); tim(end+1,:) = {'PC transitory 320', toc(t0)};
     if d.relres >= 1e-10, error('W3ER:stop', 'PC solve relres >= 1e-10'); end
     solS = struct('T', 320, 'C', sol(s320).C, 'P', SPC.endo_simul);
     GS = cell(1, numel(hosts));
@@ -189,7 +189,7 @@ try
     % K-G: ramp-built control at 320 vs the chained one -> the dg noise floor
     t0 = tic; [CG, d] = pf_solve_ramp(320, S.a, S.fullb); tim(end+1,:) = {'K-G control 320 (ramp)', toc(t0)};
     Y1 = CG.endo_simul(:, S.mlP+(1:320)); Y2 = sol(s320).C(:, S.mlP+(1:320));
-    % W1's OWN metric (pf_gates_twin.m:70-75): per variable, max|diff| / max(1, max|path|). Run 1 of this probe used an
+    % W1's OWN metric (pf_gates_auspac.m:70-75): per variable, max|diff| / max(1, max|path|). Run 1 of this probe used an
     % element-wise |diff|/max(|y|,1e-8) instead -- NOT W1's metric -- and STOPPED on it (5.1e-6); kept REPORTED below.
     kgrel = 0;
     for kgi = 1:size(Y1, 1), kgrel = max(kgrel, max(abs(Y1(kgi,:) - Y2(kgi,:))) / max(1, max(abs(Y2(kgi,:))))); end

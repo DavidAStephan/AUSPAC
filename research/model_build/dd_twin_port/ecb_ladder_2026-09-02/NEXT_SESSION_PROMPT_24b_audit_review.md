@@ -10,10 +10,10 @@ IN FULL (§1 the verdict, §3 the twin's defect register T1–T20, §4 what a po
 comparison, §7 the seven-phase ladder with its acceptance lines at §7.4/§7.5/§7.7, §8 the rulings referred up), then its
 ledger `WORKFLOW_STATUS.md` (every row and §8), then register entries §1.-292 to §1.-296 in `research/open project issues.md`.
 Verify §1's table before touching anything: `git status && git log --oneline -6` (head `7aa5fd3e`, tree CLEAN and PUSHED),
-`python3 dd_twin/aux/check_repoint_readiness.py` (`endo 365 (aux 66) | exo 122 | param 729 | mod_sha1 db059db95f06`),
-`dd_twin/L24B.done` (0 aborts; C, T, U, Q, H, O PASS; Z 44 all pinned; W and BR FAIL by design),
-`grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH ' dd_twin/L24B_pf.log` (`AU_PQ_NM … own +1.5219e-02 [AU_PQ_O] -> OWN, gap-drift 0.000,
-spread 0.021`; `AU_IH … -> OWN, gap-drift 0.165 of the wall`), `python3 dd_twin/aux/check_coverage.py` (150/377).
+`python3 auspac/aux/check_repoint_readiness.py` (`endo 365 (aux 66) | exo 122 | param 729 | mod_sha1 db059db95f06`),
+`auspac/L24B.done` (0 aborts; C, T, U, Q, H, O PASS; Z 44 all pinned; W and BR FAIL by design),
+`grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH ' auspac/L24B_pf.log` (`AU_PQ_NM … own +1.5219e-02 [AU_PQ_O] -> OWN, gap-drift 0.000,
+spread 0.021`; `AU_IH … -> OWN, gap-drift 0.165 of the wall`), `python3 auspac/aux/check_coverage.py` (150/377).
 
 **FIRST, BEFORE ANY STAGE: REVIEW THE AUDIT AGAINST THE PROJECT's GOAL, AND RECONCILE ITS LEDGER.** The goal, in the
 principal's words (2026-08-23, `research/AU_PAC_MODEL_RATIONALE.md` and the register): *"port production over to a structure
@@ -46,7 +46,7 @@ NEVER rewritten; an addendum is dated, signed with the head it was written at, a
 5. **Add to the ledger** whatever the review shows is missing: a row for any defect the six landed stages exposed that no row
    owns (candidates: the `eps_s/policy_rate` knife-edge argmax, third crossing at §1.-294; the PF drift of the dwelling target's new
    regressor, §1.-295(5); the leave-one-out over the `'hosts'` carry set named at §1.-292 as R9's next measurement). Never delete
-   a row; supersede in the note. Run `python3 dd_twin/aux/check_workflow_status.py` (Check O) after every ledger edit.
+   a row; supersede in the note. Run `python3 auspac/aux/check_workflow_status.py` (Check O) after every ledger edit.
 Commit the review (addendum + ledger + a register entry §1.-297 summarising what it changed) BEFORE the first model stage, so the
 map is current when the next stage is judged against it.
 
@@ -56,7 +56,7 @@ token; cite `SYNTHESIS_AND_WORKFLOW.md` §7 (and the new addendum) for what each
 §6 in `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/` whose clause 3 carries the R8 sentence verbatim (driver §6) and whose clause 3(b) is tied
 to `biphasic_legs.csv`'s `T1:LOBE-ORDER` / `T1:INVERTED` label; snapshot the pre-stage files and `equivalence_legs.csv` before the
 first edit; one battery per stage (`zsh <abs path>/dd_twin/run_step.sh <TAG>` from a shell whose cwd is the repo root, after
-`git ls-files dd_twin/<TAG>.done` shows the tag is FREE — the whole `M5*` prefix is August's and a mis-tagged launch deleted a
+`git ls-files auspac/<TAG>.done` shows the tag is FREE — the whole `M5*` prefix is August's and a mis-tagged launch deleted a
 tracked token this evening); `refresh_before.sh <TAG>` after a green landing and a closing pass before the commit; commit and
 push each LANDED stage on its green state, and each REVERTED stage with its finding, register entry and ledger row in the same commit.
 

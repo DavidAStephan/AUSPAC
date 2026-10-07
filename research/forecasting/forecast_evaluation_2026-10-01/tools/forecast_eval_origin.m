@@ -1,26 +1,26 @@
 function forecast_eval_origin()
 % forecast_eval_origin -- E5 of the dd forecast evaluation (register §1.-715; PREREG.md §1, §8). ONE origin -> the R0 forecast of
 % record's recipe launched there, its walls, and a paths CSV for the MATLAB-free scorer (score.py).
-% CWD = <clone>/dd_twin/model (the joint model's CWD contract). Reads the environment:
+% CWD = <clone>/auspac/model (the joint model's CWD contract). Reads the environment:
 %   FE_ORIGIN  YYYYQn, the origin t (= the launch the walls require)       FE_TIER  T0 | T1 | T2
 %   FE_OUT     output folder                                                FE_H     horizon (default 40)
 %   FE_LEGS    optional: a conditional-run leg file (PREREG §10); absent = the ex-ante forecast
 % Writes FE_OUT/paths.csv and FE_OUT/walls.txt; walls.txt's LAST line "FE_DONE <origin> <tier> <stamp> <verdict>" is written only
 % after everything else, so an absent or stale token means the run did not finish (feedback: a crashed run must not read as a pass).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'forecast_eval_origin: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'forecast_eval_origin: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'blocks')); addpath(fullfile(root, 'scenario'));
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 global M_ options_ oo_ %#ok<GVMIS,NUSED>
-setenv('TWIN_RES_CARRY', '');
+setenv('AUSPAC_RES_CARRY', '');
 orgs = strsplit(getenv('FE_ORIGIN'), ','); tier = getenv('FE_TIER'); outroot = getenv('FE_OUT'); H = 40;
 if ~isempty(getenv('FE_H')), H = str2double(getenv('FE_H')); end
 assert(all(~cellfun(@isempty, regexp(orgs, '^\d{4}Q[1-4]$', 'once'))) && any(strcmp(tier, {'T0','T1','T2'})) && ~isempty(outroot), 'forecast_eval_origin: FE_ORIGIN/FE_TIER/FE_OUT');
-% several origins (T0: one session, TWIN_LAUNCH set per origin) write to FE_OUT/<origin>; one origin writes to FE_OUT itself
+% several origins (T0: one session, AUSPAC_LAUNCH set per origin) write to FE_OUT/<origin>; one origin writes to FE_OUT itself
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-if ~isempty(getenv('TWIN_SOLVE_ALGO')), options_.solve_algo = str2double(getenv('TWIN_SOLVE_ALGO')); end   % T2-F (PREREG A1)
+if ~isempty(getenv('AUSPAC_SOLVE_ALGO')), options_.solve_algo = str2double(getenv('AUSPAC_SOLVE_ALGO')); end   % T2-F (PREREG A1)
 for io = 1:numel(orgs)
     org = orgs{io}; out = outroot; if numel(orgs) > 1, out = fullfile(outroot, org); end
-    if any(strcmp(tier, {'T0','T1'})), setenv('TWIN_LAUNCH', org); end
+    if any(strcmp(tier, {'T0','T1'})), setenv('AUSPAC_LAUNCH', org); end
     try, one_origin(root, org, tier, out, H);
     catch e, fprintf('forecast_eval_origin %s %s: ERROR %s\n', org, tier, e.message); fprintf('%s\n', getReport(e, 'extended', 'hyperlinks', 'off'));
         f = fopen(fullfile(out, 'walls.txt'), 'a'); fprintf(f, 'ERROR %s\nFE_DONE %s %s %s A WALL FAILED\n', e.message, org, tier, char(datetime('now'), 'yyyy-MM-dd HH:mm:ss')); fclose(f);
@@ -36,15 +36,15 @@ fid = fopen(fullfile(out, 'walls.txt'), 'w'); c1 = onCleanup(@() fclose(fid)); W
 W('forecast_eval_origin | origin %s | tier %s | start %s | H %d\n', org, tier, stamp, H);
 [~, sha] = system('git hash-object consumption_joint.mod'); W('model sha1 %s\n', strtrim(sha));
 W('cal: %s\n', strjoin(strtrim(splitlines(string(fileread(fullfile(root, 'parity', 'rebase_calibration.txt'))))'), ' | '));
-W('env: TWIN_DATA_END=[%s] TWIN_LAUNCH=[%s] TWIN_RES_CARRY=[%s] TWIN_SOLVE_ALGO=[%s] solve_algo %d\n', getenv('TWIN_DATA_END'), getenv('TWIN_LAUNCH'), getenv('TWIN_RES_CARRY'), getenv('TWIN_SOLVE_ALGO'), options_.solve_algo);
+W('env: AUSPAC_DATA_END=[%s] AUSPAC_LAUNCH=[%s] AUSPAC_RES_CARRY=[%s] AUSPAC_SOLVE_ALGO=[%s] solve_algo %d\n', getenv('AUSPAC_DATA_END'), getenv('AUSPAC_LAUNCH'), getenv('AUSPAC_RES_CARRY'), getenv('AUSPAC_SOLVE_ALGO'), options_.solve_algo);
 
-setenv('TWIN_RES_CARRY', '');
+setenv('AUSPAC_RES_CARRY', '');
 ok = true;
 % WALL 3 (cut-off guard) -- T2 only: T0/T1 launch inside today's database by design (PREREG §2)
 if strcmp(tier, 'T2')
-    try, twin_cut_guard(fullfile(root, 'data', 'dbase_updated.mat')); g3 = true; catch e, g3 = false; W('WALL3 error: %s\n', e.message); end
+    try, auspac_cut_guard(fullfile(root, 'data', 'dbase_updated.mat')); g3 = true; catch e, g3 = false; W('WALL3 error: %s\n', e.message); end
 else, g3 = true; end
-txt = evalc('[init, innov0, exon, last, desc] = twin_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
+txt = evalc('[init, innov0, exon, last, desc] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
 W('%s', regexprep(txt, '(?m)^', '  | '));
 calok = contains(txt, 'model hash MATCHES'); W('calibration source matches the model: %d\n', calok);
 g3 = g3 && strcmp(char(last), org); W('WALL3 cut-off/launch: launch %s, origin %s : %d\n', char(last), org, g3);
@@ -102,7 +102,7 @@ fprintf('forecast_eval_origin %s %s: %s -> %s\n', org, tier, v, out);
 end
 
 function [err, win] = inversion_wall(root, last, desc)
-% The data the inversion reads (twin_baseline's own steps, abbreviated): every residual twin_baseline inverts is replaced by the
+% The data the inversion reads (auspac_baseline's own steps, abbreviated): every residual auspac_baseline inverts is replaced by the
 % inverted one, then the history t-7..t is re-simulated from data initial conditions and compared with the data.
 global M_ %#ok<GVMIS>
 R = desc.residuals;
@@ -110,7 +110,7 @@ db = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
 drop = intersect(db.name, R.name); for k = 1:numel(drop), db{drop{k}} = []; end
 db = equation.evaluate(db, pe_eval_names());
 db = db(dates('1994Q1'):last);
-firstinv = R.dates(1) - 2;                                   % twin_baseline inverts on firstinv+2..last
+firstinv = R.dates(1) - 2;                                   % auspac_baseline inverts on firstinv+2..last
 [db, ~] = checkdatabaseforinversion(db(firstinv:last), M_);  % adds the auxiliary lag variables the simulator needs
 full = merge(db, R);
 innov = full{M_.exo_names{:}};

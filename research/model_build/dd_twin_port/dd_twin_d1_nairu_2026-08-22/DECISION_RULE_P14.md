@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-112 unblocked this. Probe `dd_twin/probes/pf_wedge520_probe.m`, a sixth successor.
+Register §1.-112 unblocked this. Probe `auspac/probes/pf_wedge520_probe.m`, a sixth successor.
 **Report-only; `res_carry` default stays `'none'`; `TOL_REL` = 1e-13 as re-pinned at §1.-112 and NOT
 overridden per-leg; the 1e-10 correctness wall untouched; nothing shipped.**
 

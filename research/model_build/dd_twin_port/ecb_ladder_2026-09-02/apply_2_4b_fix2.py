@@ -3,10 +3,10 @@
 # C4 ("AU_RP_K is not finite over the whole OLS range"). Measured on the aborted run's database: AU_P_IB_L /
 # AU_P_QNM_L / AU_P_M_L end at 2025Q4 (the composite's inputs) and AU_TAU_CIT_GAP's window ends 2025Q4, while the
 # block's `ok` range reaches 2026Q1. The user-cost OLS runs on rangeRKB (cut to the last quarter every regressor
-# exists, ONE quarter shorter, this equation only) and the sample effect is measured against the previous twin
+# exists, ONE quarter shorter, this equation only) and the sample effect is measured against the previous auspac
 # export. Applied on top of apply_2_4b.py + apply_2_4b_fix.py. Dry run without --apply.
 import io, os, sys
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 APPLY = '--apply' in sys.argv
 def load(p): return io.open(p, encoding='utf-8').read()
 def save(p, s): io.open(p, 'w', encoding='utf-8').write(s)
@@ -21,7 +21,7 @@ rep(FF, "for h24b_nm = {'AU_RP_K', 'AU_TAU_CIT_GAP', 'AU_P_IB_L', 'AU_P_QNM_L'}\
 % estimated at a quarter where its regressors do not exist, and a fabricated quarter is forbidden (§8.4). The AU_RKB_GAP
 % OLS therefore runs on rangeRKB, the OLS range cut to the LAST quarter every regressor exists -- ONE quarter shorter --
 % for THIS equation only (rangeOLS is unchanged for AU_S_GAP and the 10-y comparator). The sample effect is MEASURED,
-% not assumed: pass 0 below (new terms at 0) on rangeRKB is compared with the previous twin export's estimates.
+% not assumed: pass 0 below (new terms at 0) on rangeRKB is compared with the previous auspac export's estimates.
 h24b_fin  = isfinite(dbase.AU_RP_K.data) & isfinite(dbase.AU_TAU_CIT_GAP.data) ...
           & isfinite(dbase.AU_P_IB_L.data) & isfinite(dbase.AU_P_QNM_L.data);
 h24b_last = find(h24b_fin, 1, 'last');
@@ -41,9 +41,9 @@ rep(FF, "fprintf('financial ROW 2.4b: OLS range %s..%s; AU_RP_K launch %s = %.2e
 rep(FF, "dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeOLS);\nr24b_i10y_pre = pval('au_rkb_i10y');  r24b_ar_pre = pval('au_rkb_ar_L1');\nfprintf('ROW 2.4b pass 0 (pre-stage reproduction, new terms at 0): au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f\\n', r24b_i10y_pre, r24b_ar_pre);\n",
 """dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeRKB);
 r24b_i10y_pre = pval('au_rkb_i10y');  r24b_ar_pre = pval('au_rkb_ar_L1');
-% ADDENDUM A2: the previous twin export's estimates (READ, never typed) against pass 0 on the one-quarter-shorter
+% ADDENDUM A2: the previous auspac export's estimates (READ, never typed) against pass 0 on the one-quarter-shorter
 % rangeRKB = the SAMPLE effect of the cut, separated from the effect of conditioning on the new terms.
-h24b_TJ = jsondecode(fileread(fullfile('..', 'aux', 'twin_model_object.json')));
+h24b_TJ = jsondecode(fileread(fullfile('..', 'aux', 'auspac_model_object.json')));
 h24b_tp = @(nm) h24b_TJ.param(find(strcmp({h24b_TJ.param.name}, nm), 1)).value;
 r24b_i10y_prev = h24b_tp('au_rkb_i10y');  r24b_ar_prev = h24b_tp('au_rkb_ar_L1');  r24b_prev_stamp = h24b_TJ.stamp.generated;
 fprintf('ROW 2.4b pass 0 (new terms at 0, on rangeRKB %s..%s): au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f; previous export (%s) %+.10f / %+.10f -> sample effect %+.3e / %+.3e\\n', ...
@@ -56,7 +56,7 @@ rep(FF, "    dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_
 rep(FF, "fprintf(fid, '  OLS fixed point on ar: %d pass(es). Pass 0 (pre-stage reproduction, new terms at 0, Fisher at the .mod placeholder):\\n', r24b_it);\n",
 """fprintf(fid, '  ADDENDUM A2: the user-cost OLS runs on %s..%s, ONE quarter short of the block range %s..%s -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4\\n', char(rangeRKB(1)), char(rangeRKB(end)), char(rangeOLS(1)), char(rangeOLS(end)));
 fprintf(fid, '    (the composite''s inputs; fiscal''s window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous\\n');
-fprintf(fid, '    twin export (%s: au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f) = %+.3e / %+.3e.\\n', r24b_prev_stamp, r24b_i10y_prev, r24b_ar_prev, r24b_i10y_pre - r24b_i10y_prev, r24b_ar_pre - r24b_ar_prev);
+fprintf(fid, '    auspac export (%s: au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f) = %+.3e / %+.3e.\\n', r24b_prev_stamp, r24b_i10y_prev, r24b_ar_prev, r24b_i10y_pre - r24b_i10y_prev, r24b_ar_pre - r24b_ar_prev);
 fprintf(fid, '  OLS fixed point on ar: %d pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):\\n', r24b_it);
 """)
 print('every anchor matched exactly once in', len(edits), 'files:', sorted(edits))

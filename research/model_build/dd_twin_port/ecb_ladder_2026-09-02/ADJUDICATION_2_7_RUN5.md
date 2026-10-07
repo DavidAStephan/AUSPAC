@@ -1,6 +1,6 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 5ae77150+ | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-04 -->
 # ADJUDICATION — ladder row 2.7 (T19 probe), run 5 (within-clone, floored shares; run 6 = the same measurement with C10 re-specified) — analyst (Opus); orchestrator-checked
-<!-- reports: t19_prod_loop_probe_report_RUN5_C10.txt (309 ln), t19_identity_test_report_RUN3.txt (95 ln); code dd_twin/probes/t19_prod_loop_probe.m; twin state L31R = row 2.4c's model, measured against the RESTORED model -->
+<!-- reports: t19_prod_loop_probe_report_RUN5_C10.txt (309 ln), t19_identity_test_report_RUN3.txt (95 ln); code auspac/probes/t19_prod_loop_probe.m; twin state L31R = row 2.4c's model, measured against the RESTORED model -->
 
 **A2's premise RETRACTED:** the "compile-to-compile floor" was a tolerance-reset artefact (`dynare()` resets `options_` to 1e-5/1e-5/50); with `twin_baseline.m:70-72`'s triple re-asserted on both sides, I-A = 0.000e+00 (bit-identical), I-B 3.882e-13, I-C (dynatol.f 1e-9 vs 5e-10) 7.306e-06 rel / 2.011e-05 abs on `AU_E_L`@Q200. The parity instrument is reproducible. A2's within-clone measurement design stands on its own merits; every graded number below is from ONE compile (C9 NULL-CUT = 0.000e+00 over all names, 200 q).
 

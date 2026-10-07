@@ -5,13 +5,13 @@ cd(fullfile(root,'model')); global M_
 T = 200;
 binfo = build_joint_mce();
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[init, innov0, exon, last] = twin_baseline(2*T);
+[init, innov0, exon, last] = auspac_baseline(2*T);
 enames = M_.endo_names; xnames = M_.exo_names; mlB = M_.maximum_lag;
 Binit = zeros(numel(enames), mlB); for i = 1:numel(enames), Binit(i,:) = init{enames{i}}(last-mlB+1:last).data; end
 Xall = zeros(2*T, numel(xnames)); for j = 1:numel(xnames), Xall(:,j) = innov0{xnames{j}}.data; end
 ishk = find(strcmp(xnames,'res_AU_I_GAP'));
 dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
-a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, 0.25);
+a = pf_map_auspac(enames, xnames, init, last, Binit, Xall, ishk, 0.25);
 ix = @(n) find(strcmp(M_.endo_names,n),1); ip = find(strcmp(M_.param_names,'au_pvu_live'),1);
 fprintf('DIAG102 au_pvu_live = %g (compiled)\n', M_.params(ip));
 for live = [0 1]

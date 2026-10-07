@@ -1,6 +1,6 @@
 % p1120_dem -- ROW 11.20 M3: leg-by-leg LEVEL contribution to the non-mining DEMAND accumulation under eps_tot_perm, production
-% (dln_Q_nm_dem, au_pac.mod:3150) beside the twin (AU_Q_NM_DEM_L, consumption_joint.mod). Cumulated deviations x100; constants cancel.
-% Production REGIME=0, pcom_bar@Q399 = 10; twin R0 class arm IMP 0.1. MEASUREMENT ONLY; dynare/ restored at REGIME=0.
+% (dln_Q_nm_dem, au_pac.mod:3150) beside the auspac (AU_Q_NM_DEM_L, consumption_joint.mod). Cumulated deviations x100; constants cancel.
+% Production REGIME=0, pcom_bar@Q399 = 10; auspac R0 class arm IMP 0.1. MEASUREMENT ONLY; dynare/ restored at REGIME=0.
 REPO = '/Users/davidstephan/Documents/AUSPAC'; IMP = 0.1;
 fid = fopen(fullfile(REPO,'research','model_build/dd_twin_port/ecb_ladder_2026-09-02','ROW_11_20','p1120_dem_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
@@ -24,12 +24,12 @@ rep('PRODUCTION eps_tot_perm: cumulated leg contributions to ln_Q_nm_dem (x100)\
 tot = zeros(1,T); for r = 1:size(L,1), rep('%-66s', L{r,1}); rep('%+9.4f', L{r,2}(qs)); rep('\n'); tot = tot + L{r,2}; end
 rep('%-66s', 'SUM of legs'); rep('%+9.4f', tot(qs)); rep('\n%-66s', '100*ln_Q_nm_dem (solve)'); rep('%+9.4f', 100*g('ln_Q_nm_dem')); rep('\n');
 x = 100*g('ln_Q_nm_dem'); rep('%-66s', '100*ln_Q_nm_dem @qs'); rep('%+9.4f', x(qs)); rep('\n');
-% ---------------- twin R0
-root = fullfile(REPO,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
+% ---------------- auspac R0
+root = fullfile(REPO,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 P = @(nm) M_.params(strcmp(M_.param_names, nm));
-[initB, innov0B, exonB, lastB] = twin_baseline(200); sim0 = simul_backward_model(initB, 200, innov0B);
+[initB, innov0B, exonB, lastB] = auspac_baseline(200); sim0 = simul_backward_model(initB, 200, innov0B);
 ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_tot_perm'),1));
 [s1, ~] = shock_run_arm(sh, IMP, innov0B, exonB, initB, 200, lastB);
 rs = (lastB+1):(lastB+200); rs0 = lastB:(lastB+200);
@@ -41,11 +41,11 @@ TL = {'C: w_c*m_cnr*AU_DLN_C', tc(P('au_w_c')*P('au_m_cnr')*d('AU_DLN_C')); 'C r
   'X oth', tc(P('au_w_x')*P('au_m_xoth')*dd('AU_X')); 'X res', tc(P('au_w_x')*P('au_w_x_res')*(P('au_m_xres')-P('au_m_xoth'))*d('AU_X_RES_USE')); ...
   'X ag', tc(P('au_w_x')*P('au_w_x_ag_val')*(P('au_m_xag')-P('au_m_xoth'))*d('AU_X_AG_USE')); ...
   'M sub', tc(-P('au_w_m')*P('au_phi_msub')*(dd('AU_M')-(d('AU_IAD')*P('au_w_m_ne')+d('AU_IAD_E')*P('au_w_m_e'))))};
-rep('\nTWIN R0 eps_tot_perm: cumulated leg contributions to AU_Q_NM_DEM_L (x100)\n%-66s', 'quarter'); rep('%9d', qs); rep('\n');
+rep('\nAUSPAC R0 eps_tot_perm: cumulated leg contributions to AU_Q_NM_DEM_L (x100)\n%-66s', 'quarter'); rep('%9d', qs); rep('\n');
 tot = zeros(1,200); for r = 1:size(TL,1), rep('%-66s', TL{r,1}); rep('%+9.4f', TL{r,2}(qs)); rep('\n'); tot = tot + TL{r,2}; end
 rep('%-66s', 'SUM of legs'); rep('%+9.4f', tot(qs)); rep('\n');
 x = 100*d('AU_Q_NM_DEM_L'); rep('%-66s', '100*AU_Q_NM_DEM_L (solve)'); rep('%+9.4f', x(qs)); rep('\n');
-rep('twin eq: '); rep('%s\n', 'see consumption_joint.mod AU_Q_NM_DEM_L');
+rep('auspac eq: '); rep('%s\n', 'see consumption_joint.mod AU_Q_NM_DEM_L');
 fclose(fid); cd(fullfile(REPO,'dynare')); dynare au_pac.mod -DREGIME=0 nograph nolog noclearall fast
 fprintf('P1120DEM DONE\n');
 function r = rowor(i, Y)

@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 8372187 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 12 (ledger 5.6f) — pf_termpe.m's FALSE HALF-LIFE PROSE, CORRECTED AND MADE SELF-ASSERTING
 Tag: L49A (the battery of record — this row makes NO computational change; no battery is owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/model/pf_termpe.m, dd_twin/aux/check_mce_form.py, research/model_build/dd_twin_port/lean/ROW_5.6f.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/model/pf_termpe.m, auspac/aux/check_mce_form.py, research/model_build/dd_twin_port/lean/ROW_5.6f.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6f/
 
 ## Object
@@ -20,14 +20,14 @@ re-frozen one commit ago**. No runtime change, no printed output, no new field.
 ## Controls measured AT SPEC TIME (stated as such — not pre-registered blind)
 | # | control | measured |
 |---|---|---|
-| C1 | INDEPENDENT re-derivation, from the three sources `build_joint_mce.m:106/171` itself uses — the `PE_MCE_<H> = (1-<ec>)*<beta>*PE_MCE_<H>(+1)` lines of the GENERATED `consumption_joint_mce.mod`, `ec` from `dd_twin/aux/twin_model_object.json`, `beta_pac` SUBSTITUTED in that text — must reproduce the probe's band, or the probe's number is a probe artefact | 6 hosts parsed; **[0.871, 5.722] q** — reproduces `pf_terminal_window_report.txt:127-134` to 3 dp |
+| C1 | INDEPENDENT re-derivation, from the three sources `build_joint_mce.m:106/171` itself uses — the `PE_MCE_<H> = (1-<ec>)*<beta>*PE_MCE_<H>(+1)` lines of the GENERATED `consumption_joint_mce.mod`, `ec` from `auspac/aux/auspac_model_object.json`, `beta_pac` SUBSTITUTED in that text — must reproduce the probe's band, or the probe's number is a probe artefact | 6 hosts parsed; **[0.871, 5.722] q** — reproduces `pf_terminal_window_report.txt:127-134` to 3 dp |
 | C2 | the withdrawn pair's INTERNAL consistency: does "14 q" imply "13 % at 40 q"? | `aa` with `aa^40 = 0.13` is 0.950273 ⇒ **13.59 q**. **Self-consistent** — so this is ONE wrong band, not two independent slips |
 
 ## Predictions
 | # | prediction (band) | what else would produce this |
 |---|---|---|
 | P1 | ⛔ **KILL** — **no host in the compiled model COULD produce the withdrawn claim**: a 14-q half-life needs `ec = 0.028882`, and the slowest of the six live hosts is `au_ecm_pac_binv = 0.096`. Even over ALL TEN `au_ecm_pac_*` (four are not MCE hosts) the band tops out at **9.989 q** (`au_ecm_pac_m`) | if ANY live `ec <= 0.0289` existed the claim would be defensible for some host and **the correction itself would be wrong** — this must be able to fail |
-| P2 | ⛔ **KILL / SCOPE** — the `pf_termpe.m` diff is **comment-only**: every changed line starts with `%`, and `dd_twin/model/consumption_joint*.mod` is byte-identical (`mod_sha1 737d70bf9331`) | a changed code line makes this a code row that owes a battery — **STOP and re-file** |
+| P2 | ⛔ **KILL / SCOPE** — the `pf_termpe.m` diff is **comment-only**: every changed line starts with `%`, and `auspac/model/consumption_joint*.mod` is byte-identical (`mod_sha1 737d70bf9331`) | a changed code line makes this a code row that owes a battery — **STOP and re-file** |
 | P3 | Check MF gains **S5**, which RE-DERIVES the band by C1's route and compares it against the band **PARSED out of `pf_termpe.m`'s prose**, at the prose's OWN precision (3 dp) — never typed in the guard, never typed twice | a typed constant in the guard is trap 3 (the "derive walls from the source's precision" trap): it would pass by construction |
 | P4 | ⭐ **S5 MUST BE ABLE TO FAIL** — a scratch copy with one digit of the quoted band changed makes S5 **FAIL** and name both numbers; the unmodified file **PASSES** | a control that cannot be seen to fail proves nothing (§1.-56) |
 | P5 | S5 **SKIPS, never FAILS, when the recursion lines are absent** (a clean checkout, or the hyb/Form-A .mod on disk) — S4's own idiom | a guard that fails on a clean clone breaks the T1 clean-clone leg |
@@ -37,7 +37,7 @@ re-frozen one commit ago**. No runtime change, no printed output, no new field.
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⛔ **REFUTED — my premise was wrong, and the verifier's read is what found it** | P1 claimed no host **could** produce the withdrawn band. **It was the model.** At `cdcb0908` (2026-08-21, §1.-81) the twin carried **TEN** PE hosts on its own ESTIMATED speeds, slowest `au_ecm_pac_g = 0.0283618` ⇒ band **[4.26, 14.15] q** and **14.1 %** at 40 quarters — *"4 to 14 quarters ... 13 %"*, correct as written. It stopped being true at **`764c55ae` (2026-08-24, §1.-157)**, which re-pinned the ec speeds to production's AND cut the hosts ten→six **in one commit**. ⇒ the label is **`[SUPERSEDED]`, not "FALSE"**, exactly as CLAUDE.md's Check G doctrine requires; P1's kill clause fired **on the vintage the sentence describes** |
-| P2 | ⛔→✅ **MET** | `git diff -U0 dd_twin/model/pf_termpe.m`: **0 changed lines that are not `%` comments**; `consumption_joint*.mod` untouched, `mod_sha1 737d70bf9331`; `checkcode` reports only the two pre-existing warnings (globals L123, unused L179) |
+| P2 | ⛔→✅ **MET** | `git diff -U0 auspac/model/pf_termpe.m`: **0 changed lines that are not `%` comments**; `consumption_joint*.mod` untouched, `mod_sha1 737d70bf9331`; `checkcode` reports only the two pre-existing warnings (globals L123, unused L179) |
 | P3 | **MET, and widened to 9** | Check MF **S5**: band, host count + beta, the extreme hosts and their `ec`, the 20- and 40-q survivals, the count under 1 % at 20 q, the all-ten band **and its non-host count** (S5i, added on the verifier's read), and the `ec` a 14-q half-life needs. Sources are the three `build_joint_mce.m:106/171` itself uses — the GENERATED `.mod`'s `PE_MCE_` lines (which carry the ec NAME and the beta VALUE) and `twin_model_object.json`. Compared **at the prose's own precision**; the guard holds no constant of its own |
 | P4 | ⭐ **MET, both directions** | one digit (5.722→5.723) ⇒ `S5a: prose says 5.723, model gives 5.722`, **FAIL, exit 1**; **deleting** the phrase ⇒ `S5a: the guarded phrase is GONE`, also FAIL. Both fired again for real mid-row: reframing the paragraph dropped the S5g/S5h sentences and **the guard failed the row**, which is how a ratchet is supposed to behave |
 | P5 | **MET** | pointed at a `.mod` with no `PE_MCE_` recursion (the hyb file), S5 prints **SKIPPED** and is not the cause of the exit code |

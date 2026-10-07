@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 26cb1bc4 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-108. Probe: `dd_twin/probes/rb3a_probe.m`, re-run under the carried-residual baseline.
+Register §1.-108. Probe: `auspac/probes/rb3a_probe.m`, re-run under the carried-residual baseline.
 **Report-only; `res_carry` stays `'none'` by default and the probe's parameterisation is
 default-inert.**
 

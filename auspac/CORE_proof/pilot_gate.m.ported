@@ -1,0 +1,554 @@
+% pilot_gate — the consumption-pilot correctness WALL (G1-pattern, register §1.-69
+% §6, extended at §1.-70 Step 1 part 2 for the Design II composite target).
+%
+%   WALL 1  BASELINE REPLICATION. Invert the residuals on history, re-simulate the
+%           joint model with the INVERTED residuals, assert the simulation
+%           reproduces the observed series (solver-tolerance-sized, measured).
+%   WALL 2  the identity residual inverted to machine zero.
+%   WALL 3  the zero-residual counterfactual stays finite.
+%   WALL 4  the Design II composite mint on the PRODUCTION 23-state companion is
+%           finite per component, with a finite nonzero growth-neutrality scalar.
+%   WALL 6  the auspac-side zero-loaded-channel guard: every declared kind-ll
+%           component arrives in its host with material weight, measured in
+%           contribution units, with an inline negative control (§1.-73).
+%   WALL 5  the kind-ll component of that mint reproduces the frozen h_pac_c_*
+%           literals in au_pac.mod — a BIJECTION (every frozen literal matched)
+%           at bit level. This is the §1.-69 leg-A/leg-C closure in its third
+%           encoding and the evidence checkpoint 1 turns on.
+%
+%   WALL 7  the capital accumulation identity inverts to machine zero (§1.-76).
+%   WALL 8  the CES production function holds END TO END THROUGH THE SIMULATION —
+%           on the simulated paths, not on the database, so it tests the compiled
+%           equation, the cherrypicked parameters and the solver together.
+%   WALL 9  the structural output gap is mean-zero and driftless WITHOUT having
+%           been re-centred. §1.-75's construction re-centred explicitly, which
+%           made any such check a tautology; this one can fail.
+%
+%   WALL 10 the import-content-weighted demand index AU_IAD_L agrees between the
+%           bridge that built the series and the compiled model that carries the
+%           identity (§1.-78) — the guard on a deliberate two-copy construction.
+%   WALL 11 the same, for the NOMINAL ANCHOR AU_PIBAR / AU_PI_GAP (§1.-79). It is the
+%           guard that would have caught §1.-79's own defect: AU_I_GAP was the wrong
+%           object for four sessions because nothing compared the auspac's rate state
+%           against production's definition of it.
+%
+% (Walls are listed in the order they were built, not the order they run.)
+%
+% Runs with CWD = auspac/model/ (needs the compiled consumption_joint). Writes
+% ../gates/pilot_gate_report.txt; the report's final token is the verdict —
+% judge by it, never by exit codes (§1.-66 discipline).
+
+% CWD CONTRACT: this script runs with CWD = auspac/model/ (the joint model's json
+% lookups are CWD-relative) and is called BY NAME with gates/ on the path — never
+% via run(), whose evalin execution breaks mfilename and cd anchoring.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pilot_gate: CWD must be auspac/model');
+root = fileparts(pwd);                                 % auspac/
+addpath(fullfile(root, 'blocks'));                     % design2_spec, for WALL 5b
+report = fullfile(root, 'gates', 'pilot_gate_report.txt');
+fid = fopen(report, 'w');
+frep = @(varargin) fprintf(fid, varargin{:});
+frep('dd-auspac consumption-pilot gate — composite target (Design II), 11 walls\n');
+frep('model: consumption_joint (auspac/model) | mint article: blocks/consumption_design2\n');
+% Self-dating: a gate report is not proof the gate ran (§1.-2). On 2026-08-20 a
+% pilot run died at step 2 and the PREVIOUS run''s complete report sat on disk
+% reading ALL PASS. The stamp makes that visible without opening a log.
+frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+
+allpass = true;
+
+% The backward simulator's Newton reads options_.dynatol.{f,x} (defaults 1e-5 —
+% shipped +backward_model/simul_nonlinear_model.m:83). The replication wall is
+% solver-tolerance-sized, so pin the tolerance well below the wall.
+%
+% ⚠ dynatol.f IS AN ABSOLUTE RESIDUAL TOLERANCE, and the demand identity WAS written
+% on cvm LEVELS of order 1e5, so double precision floored the achievable residual at
+% ~1e-10 there. 1e-12 is therefore UNREACHABLE — measured 2026-08-20 (§1.-73), where
+% it surfaced as `Newton failed on iteration i = 1` and then as a SECOND, misleading
+% error, because Dynare's own failure-reporting path calls a function that does not
+% exist in 7.0 (`dynamic_backward_model_for_simulation`, +backward_model/
+% simul_nonlinear_model.m:148) — so a tolerance that cannot be met is reported as an
+% undefined-function crash. It never bit before because until dwelling investment
+% arrived NO equation read AU_YER contemporaneously: the model was fully recursive
+% and Newton hit the solution in one step. The dwelling host's b3_ih-analogue leg
+% makes the identity simultaneous, and the iteration then has to converge for real.
+% 1e-9 absolute is 1e-14 relative on that identity and three orders below the 1e-6
+% replication wall in log space.
+options_.dynatol.f = 1e-9;
+options_.dynatol.x = 1e-12;
+options_.simul.maxit = 200;
+
+dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
+dbase{'res_AU_HH_COR'} = [];   % residuals are re-derived by inversion below
+dbase{'res_AU_IB_M'}   = [];
+dbase{'res_AU_IB_NM'}  = [];
+dbase{'res_AU_IH'}     = [];
+dbase{'res_AU_N'}      = [];
+dbase{'res_AU_PQ'}     = [];
+dbase{'res_AU_I10Y'}   = [];
+dbase{'res_AU_S_GAP'}  = [];
+dbase{'res_AU_W'}      = [];
+dbase{'res_AU_X'}      = [];
+dbase{'res_AU_M'}      = [];
+dbase{'res_AU_G'}      = [];
+dbase{'res_AU_U_GAP'}  = [];
+dbase{'res_AU_KB'}     = [];   % §1.-76: the two capital accumulation identities
+dbase{'res_AU_KH'}     = [];
+dbase{'res_AU_HD_GAP'} = [];   % §1.-96
+
+% The composite target replaces the single pac_expectation_pac_<model> variable of
+% part 1 with one auxiliary per component (pe_ocor, pe_i_gap) plus the TARGET itself —
+% all endogenous in the joint model, so the inversion needs them observed. Note it is
+% the composite target variable now, not its `_ns` auxiliary: since §1.-74 the hosts
+% error-correct to the full target, so `pac_target_nonstationary` is no longer
+% referenced and the `_ns` variable is not generated at all.
+% §1.-91: the evaluate list is FACTORED — auspac/pe_eval_names.m is the one copy
+% (auspac_baseline.m reads the same function). Extend THAT list when a block gains a
+% pac_target_info component (the §1.-90 calibrateresiduals lesson).
+dbase = equation.evaluate(dbase, pe_eval_names());
+
+% Ranges are DERIVED, never hardcoded: blocks arrive with different vintages (mining
+% investment ends a quarter before the consumption panel) and a fixed end date would
+% invert off a row of NaNs. lastobs is the last period at which EVERY model variable
+% is observed.
+dbase = dbase(dates('1994Q1'):dbase.dates(end));
+mv    = intersect(dbase.name, [M_.endo_names; M_.exo_names]);
+obs   = all(isfinite(dbase{mv{:}}.data), 2);
+lastobs  = dbase.dates(find(obs, 1, 'last'));
+firstinv = max(dates('1995Q1'), dbase.dates(find(obs, 1, 'first')));
+frep('derived sample: inversion %s..%s (last period with every model variable observed)\n\n', ...
+     char(firstinv), char(lastobs));
+
+[dbase, info] = checkdatabaseforinversion(dbase(firstinv:lastobs), M_);
+[residuals, info] = calibrateresiduals(dbase(firstinv+2:lastobs), info, M_);
+
+% --- WALL 2 (checked first, it needs only the residuals): the identity residual
+% res_AU_YER must invert to machine zero — AU_REST_DEM was built as AU_YER-AU_HH_COR.
+%
+% ⚠ RESTATED, NOT WIDENED, at §1.-94 (the scale-hygiene pass). The wall was written
+% as the literal `1e-9*1e5`, i.e. "1e-9 RELATIVE on cvm levels ~1e5" — a DERIVED wall
+% frozen into a literal. The scale-hygiene pass moved the cvm flows from $m to $bn, so
+% the literal would have become 100x LOOSER in the relative terms it was written in:
+% a silent weakening, which is the one thing a wall may never do quietly. The scale is
+% now MEASURED from the series the wall is read on (§1.-81's doctrine — measure the
+% offending equation's OWN scale, never infer it), so the wall means the same thing
+% before and after, and BOTH numbers are printed so the change can be seen to tighten
+% rather than loosen. Nothing about the criterion moved: 1e-9 relative, as always.
+r = residuals.res_AU_YER.data; r = r(isfinite(r));
+idmax = max(abs(r));
+sc2   = max(abs(dbase.AU_YER(firstinv:lastobs).data));      % the identity's OWN scale
+w2    = 1e-9*sc2;
+frep('WALL 2 identity residual: max|res_AU_YER| = %.3e (wall 1e-9 relative on the\n', idmax);
+frep('       identity''s own measured scale %.4e => %.3e; the retired §1.-73 literal\n', sc2, w2);
+frep('       1e-9*1e5 = 1.000e-04 would now be %.0fx looser) : %s\n', 1e-4/w2, string(idmax < w2));
+if ~(idmax < w2), allpass = false; end
+
+% --- WALL 1: replication. Simulate 2013Q1..2015Q4 with the INVERTED residuals;
+% the paths must reproduce the observed data. AU_HH_OCOR_L is already a LOG (the
+% composite-target API forbids unary ops in the target equation, so the O-target
+% is carried as a log variable) — comparing it in logs again would be a log of a
+% log, so it is differenced in its own space.
+start_date = dates('2013Q1'); end_date = dates('2015Q4');
+dbase_full = merge(dbase, residuals);
+innovations = dbase_full{M_.exo_names{:}};
+all_vars  = [setdiff(M_.exo_names, residuals.name); M_.endo_names];
+dbase_mod = dbase{all_vars{:}};
+sim = simul_backward_model(dbase_mod(firstobservedperiod(dbase_mod):start_date-1), ...
+    length(start_date:end_date), innovations(start_date:end_date));
+
+worst = 0; worstname = '';
+repvars = {'AU_HH_COR', true; 'AU_HH_OCOR_L', false; 'AU_YER', true; ...
+           'AU_IB_M', true; 'AU_IB_M_O', false; 'AU_PCOM_L', false; ...
+           'AU_IB_NM', true; 'AU_IB_NM_O', false; ...
+           'AU_IH', true; 'AU_IH_O', false; ...
+           'AU_N', true; 'AU_N_O', false; ...
+           'AU_PQ', true; 'AU_PQ_O', false; 'AU_PIW_GAP', false; ...
+           'AU_I10Y_GAP', false; 'AU_S_GAP', false; 'AU_RKB_GAP', false; ...
+           'AU_W', true; 'AU_W_O', false; 'AU_COE', true; 'AU_HH_DIR', true; ...
+           'AU_X', true; 'AU_X_O', false; 'AU_M', true; 'AU_M_O', false; 'AU_ABS', true; ...
+           'AU_IAD_L', false; ...
+           'AU_I_GAP', false; 'AU_PIBAR', false; 'AU_PI_GAP', false; ...
+           'AU_G', true; 'AU_G_O', false; 'AU_U_GAP', false; 'AU_Y_GAP', false; ...
+           'AU_KB', true; 'AU_KH', true; 'AU_K', true; ...
+           'AU_YSTAR_L', false; 'AU_PROD_TR', false; 'AU_U', false; ...
+           'AU_NSTAR_L', false; 'AU_ELS_L', false};
+for k = 1:size(repvars,1)
+    v = repvars{k,1}; takelog = repvars{k,2};
+    a = sim{v}(start_date:end_date).data; b = dbase{v}(start_date:end_date).data;
+    if takelog, a = log(a); b = log(b); end
+    gap = max(abs(a - b));
+    frep('WALL 1 replication %-14s max|log-space sim-data| = %.3e\n', v, gap);
+    if gap > worst, worst = gap; worstname = v; end
+end
+frep('WALL 1 replication worst = %.3e on %s (wall 1e-6, solver-tolerance-sized) : %s\n', ...
+    worst, worstname, string(worst < 1e-6));
+if ~(worst < 1e-6), allpass = false; end
+
+% --- WALL 3: the zero-residual counterfactual is finite (the forecast mode exists)
+% AND it actually MOVES. Finiteness alone cannot fail if simul_backward_model were
+% silently echoing the input database — which is the failure mode WALL 1's
+% machine-zero replication would also survive. Zeroing the host residual must
+% change the consumption path by an economically visible amount (§1.-56: a control
+% that cannot visibly FAIL proves nothing).
+innovations0 = innovations;
+innovations0.res_AU_HH_COR = innovations0.res_AU_HH_COR*0;
+sim0 = simul_backward_model(dbase_mod(firstobservedperiod(dbase_mod):start_date-1), ...
+    length(start_date:end_date), innovations0(start_date:end_date));
+fin0 = all(isfinite(sim0.AU_HH_COR(start_date:end_date).data)) && all(isfinite(sim0.AU_YER(start_date:end_date).data));
+moved = max(abs(log(sim0.AU_HH_COR(start_date:end_date).data) - log(dbase.AU_HH_COR(start_date:end_date).data)));
+ok0 = fin0 && moved > 1e-4;
+frep('WALL 3 zero-residual counterfactual: finite = %s, max|dlog vs data| = %.3e (must exceed 1e-4) : %s\n', ...
+     string(fin0), moved, string(ok0));
+if ~ok0, allpass = false; end
+
+% --- WALLS 4 and 5: the Design II mint on the PRODUCTION companion. Read from the
+% artefact blocks/consumption_design2.m saved this run — never re-derived here and
+% never hardcoded (hardcoded baselines have silently decoupled three times).
+mintmat = fullfile(root, 'blocks', 'consumption_design2_mint.mat');
+if ~isfile(mintmat)
+    frep('\nWALL 4/5 SKIPPED: %s absent — run blocks/consumption_design2 first\n', mintmat);
+    allpass = false;
+else
+    S = load(mintmat); d2 = S.d2;
+    n1 = numel(d2.vals_c1); n2 = numel(d2.vals_c2);
+    ok4 = all(isfinite(d2.vals_c1)) && all(isfinite(d2.vals_c2)) && isfinite(d2.gn1) && d2.gn1 ~= 0;
+    frep('\nWALL 4 Design II per-component mint on the production 23-state companion:\n');
+    frep('       component1 (c_star, dd): %d h-params, max|h| = %.6e\n', n1, max(abs(d2.vals_c1)));
+    frep('       component2 (c_hat,  ll): %d h-params, max|h| = %.6e\n', n2, max(abs(d2.vals_c2)));
+    frep('       growth-neutrality correction = %.16f (finite and nonzero)\n', d2.gn1);
+    frep('WALL 4 all component h finite AND dd GN finite/nonzero : %s\n', string(ok4));
+    if ~ok4, allpass = false; end
+
+    bijective = (d2.nmatched == d2.nfrozen);
+    ok5 = bijective && (d2.worst_reconciliation < 1e-12);
+    frep('\nWALL 5 ll component vs the frozen h_pac_c_* literals in dynare/au_pac.mod:\n');
+    frep('       matched %d of %d frozen literals (bijection required) : %s\n', ...
+         d2.nmatched, d2.nfrozen, string(bijective));
+    frep('       worst |diff| = %.3e on %s (wall 1e-12, a BIT-LEVEL claim)\n', ...
+         d2.worst_reconciliation, d2.worstname);
+    frep('WALL 5 composite target preserves production''s forward transmission : %s\n', string(ok5));
+    if ~ok5, allpass = false; end
+
+    % --- WALL 5b (§1.-76 Step 5): the same bijection on the OTHER FIVE production
+    % companions. WALL 5 alone cannot separate "the composite target preserves the
+    % forward transmission" from "consumption's companion happens to be block-diagonal
+    % in a way that makes it work". Five more companions, with different state sets,
+    % member counts and target economics, can — and mining is the control that keeps
+    % the precondition from being decorative: it reads DEAD (sigma_ibm = 0) and takes a
+    % SIMPLE kind-dl target rather than a composite.
+    frep('\nWALL 5b the same bijection on the other five production companions (Step 5):\n');
+    ok5b = true; nb = 0;
+    for s5 = design2_spec()
+        m5 = fullfile(root, 'blocks', [s5.key '_design2_mint.mat']);
+        if ~isfile(m5)
+            frep('       %-16s MINT ABSENT — run run_design2_mint or the pilot\n', s5.key);
+            ok5b = false; continue
+        end
+        Q = load(m5); q = Q.d2; nb = nb + 1;
+        okq = q.bijective && q.worst_reconciliation < 1e-12 && q.allpass;
+        frep('       %-16s %-8s %2d/%2d frozen literals, worst |diff| = %.3e : %s\n', ...
+             q.key, q.form, q.nmatched, q.nfrozen, q.worst_reconciliation, string(okq));
+        if ~okq, ok5b = false; end
+    end
+    frep('WALL 5b all %d further companions reproduce their frozen vectors bijectively : %s\n', ...
+         nb, string(ok5b));
+    frep('       ⚠ AND THE FIVE SHIP THE §1.-74 CORRECTED HOST EC FORM while consumption\n');
+    frep('       ships the §1.-71 one. Both reconcile at bit level, which MEASURES that the\n');
+    frep('       minted h-vector is invariant to the host''s error-correction expression —\n');
+    frep('       what hVectors.m implies but nothing had tested. The §1.-74 defect was\n');
+    frep('       therefore a SIMULATION defect only: the expectation was always right.\n');
+    if ~ok5b, allpass = false; end
+end
+
+% --- WALL 6: THE AUSPAC-SIDE ZERO-LOADED-CHANNEL GUARD (register §1.-73; production
+% analogue Check J). Every kind-ll component the auspac declares exists to carry a
+% production loading that the precondition read as LIVE. Nothing so far checked that
+% it arrives in the host with weight: a component can be declared, mint an h, compile,
+% invert, replicate at machine precision and still be multiplied by something
+% negligible — which is exactly how uc_h_gap, beta1_tp and b_s_gap got into production.
+%
+% The comparison is in CONTRIBUTION units, not coefficients. The dd component's h
+% multiplies a growth state (~5e-3) and an ll component's h multiplies a gap in
+% percent/quarter (~1), so comparing the coefficients directly would be the
+% percent-vs-fraction category error Check J was built to avoid. Both legs are
+% therefore scaled by the sample standard deviation of the state they multiply, which
+% puts them in the same units — contributions to one quarterly growth rate.
+%
+% NEGATIVE CONTROL, inline and mandatory (§1.-56): the same flag is recomputed with
+% the ll weight forced to zero and must come out FALSE. A wall that cannot be seen
+% failing proves nothing, and this one is cheap enough to demonstrate every run.
+frep('\nWALL 6 auspac-side zero-loaded-channel guard (declared kind-ll components must arrive\n');
+frep('       in the host with weight; contributions = |h| x std(state), not raw coefficients):\n');
+llblocks = { ...
+  'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','au_c_tw_i'}, ...
+                                                       {'component3','AU_PI_GAP','au_c_tw_pi'}, ...
+                                                       {'component4','AU_YH_RATIO','au_c_tw_yh'}, ...
+                                                       {'component5','AU_Y_GAP','au_c_tw_y'}, ...
+                                                       {'component6','AU_U_GAP','au_c_tw_u'}, ...
+                                                       {'component7','AU_TAU_PAYG_GAP','au_c_tw_tau'}}; ...
+  'business_inv','h_pac_binv',        'AU_IB_NM_O',   {{'component2','AU_RKB_GAP','sigma_nm_w'}}; ...
+  ... % M2 BELIEF CORE: dwelling's two loose ll components (AU_I_GAP @ a_ih_uc_w, AU_HD_GAP @
+  ... % a_ih_hd_w) were replaced by ONE carrying production's var_ih (aux_housing_inv.mod:171).
+  ... % ⚠ THIS TABLE IS HAND-MAINTAINED AND MUST FOLLOW A BLOCK'S COMPONENT SET, or WALL 6 tests
+  ... % a component that no longer exists and the pilot dies in pval().
+  'dwelling',    'h_pac_ih',          'AU_IH_O',      {{'component2','AU_IH_HAT','au_ih_hat_w'}}; ...
+  'prices',      'h_pac_pq',          'AU_PQ_O',      {{'component2','AU_PIW_GAP','a_pQ_w_w'}, ...
+                                                       {'component3','AU_I_GAP','a_pQ_i_w'}, ...
+                                                       {'component4','AU_Y_GAP','a_pQ_y_w'}, ...
+                                                       {'component5','AU_PI_GAP','a_pQ_pi_w'}, ...
+                                                       {'component6','AU_U_GAP','a_pQ_u_w'}}; ...
+  ... % P64 (R3): the exports/imports rows are GONE — trade is production's growth-form ECMs
+  ... % since P64, not PAC hosts; there is no h_pac_x / h_pac_m mint to weigh any more. Their
+  ... % stationary legs (gamma_x_w, gamma_m_w, chi_m_cyc_w) now sit INSIDE the O-objects.
+  'employment',  'h_pac_n',           'AU_N_O',       {{'component2','AU_Y_GAP','a_n_y_w'}} };
+ratio_wall = 1e-3;
+ok6 = true; ctrl_fires = true;
+for b = 1:size(llblocks,1)
+    prefix = llblocks{b,2};
+    ddstate = dbase{llblocks{b,3}}(firstinv:lastobs).data;
+    dd_sd   = std(diff(ddstate), 'omitnan');
+    ddh = 0;
+    for i = 1:numel(M_.param_names)
+        nm = M_.param_names{i};
+        if startsWith(nm, [prefix '_component1_var_']) && endsWith(nm, '_lag_1')
+            ddh = max(ddh, abs(M_.params(i)));
+        end
+    end
+    dd_contrib = ddh * dd_sd;
+    for c = 1:numel(llblocks{b,4})
+        comp = llblocks{b,4}{c};
+        hname = sprintf('%s_%s_var_%s_lag_1', prefix, comp{1}, comp{2});
+        llh   = pval(hname);
+        w     = pval(comp{3});
+        ll_sd = std(dbase{comp{2}}(firstinv:lastobs).data, 'omitnan');
+        ll_contrib = abs(w * llh) * ll_sd;
+        rat = ll_contrib / dd_contrib;
+        okc = rat > ratio_wall;
+        frep('       %-13s %-11s (%s @ %-11s) contribution %.3e vs dd %.3e, ratio %.3e : %s\n', ...
+             llblocks{b,1}, comp{1}, comp{2}, comp{3}, ll_contrib, dd_contrib, rat, string(okc));
+        if ~okc, ok6 = false; end
+        % negative control: the same flag with the weight zeroed must be FALSE
+        if (abs(0 * llh) * ll_sd) / dd_contrib > ratio_wall, ctrl_fires = false; end
+    end
+end
+frep('WALL 6 every declared kind-ll component is materially loaded (wall %g) : %s\n', ...
+     ratio_wall, string(ok6));
+frep('WALL 6 NEGATIVE CONTROL — the same flag with each weight forced to zero comes out\n');
+frep('       FALSE (i.e. the wall can visibly fail) : %s\n', string(ctrl_fires));
+if ~ok6 || ~ctrl_fires, allpass = false; end
+frep('       NOT CHECKED HERE, by design: MINING declares a SIMPLE target because its\n');
+frep('       precondition reads all-dead (sigma_ibm = 0), and a component there would be the\n');
+frep('       very channel this wall exists to catch. ⚠ This note named EMPLOYMENT alongside\n');
+frep('       it until the §1.-98 follow-up, on the §1.-73 reading that a_n_y sat on an\n');
+frep('       unconstructible gap [superseded] — §1.-75 CONSTRUCTED that gap and the block has\n');
+frep('       declared an AU_Y_GAP component ever since, so employment IS checked above like any\n');
+frep('       other block. ⚠ Its population leg (a_n_pop = 1, the largest loading in n_hat) was\n');
+frep('       ported and KILLED at K7 (§1.-98 follow-up) — see the register; it is a DEBT again,\n');
+frep('       now a measured one rather than an unavailable one.\n');
+frep('       STATED LIMIT, inherited from Check J: a loading ratio is not a variance\n');
+frep('       contribution. This catches "the weight is orders of magnitude too small". It\n');
+frep('       cannot catch "the weight is right but the state never moves".\n');
+
+% ===================== THE STRUCTURAL SUPPLY SIDE: WALLS 7, 8, 9 =====================
+% Three walls the §1.-76 supply block owes, each with a negative control that can be
+% seen failing in the report (§1.-56).
+
+% --- WALL 7: the capital accumulation identity. Same class as WALL 2's res_AU_YER —
+% AU_KB and AU_KH were built in build_dbase.m as exact perpetual inventories of the
+% auspac's own investment, so inverting them must return machine zero. The wall is
+% ABSOLUTE on $bn levels ~8e3, where double precision floors the residual at ~2e-12.
+% Carrying the stock in $m would have put that floor at ~1e-9 — the wall itself.
+frep('\nWALL 7 capital accumulation identity (register §1.-76):\n');
+ok7 = true;
+for v = {'res_AU_KB', 'res_AU_KH'}
+    r = residuals.(v{1}).data; r = r(isfinite(r));
+    m7 = max(abs(r));
+    frep('       max|%-11s| = %.3e (wall 1e-9 on $bn stocks ~8e3) : %s\n', v{1}, m7, string(m7 < 1e-9));
+    if ~(m7 < 1e-9), ok7 = false; end
+end
+% NEGATIVE CONTROL: what the same residual would be if the depreciation rate were
+% wrong by 1e-4/q. It is arithmetic on the inverted series rather than a re-solve, and
+% it demonstrates the wall's sensitivity rather than merely asserting it.
+kb_lag = dbase.AU_KB(firstinv+1:lastobs).data;
+ctrl7  = 1e-4*max(abs(kb_lag));
+frep('WALL 7 all capital identities invert to machine zero : %s\n', string(ok7));
+frep('WALL 7 NEGATIVE CONTROL — a depreciation rate wrong by 1e-4/q would put %.3e in\n', ctrl7);
+frep('       this residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl7/1e-9, string(ctrl7 > 1e-9));
+if ~ok7 || ~(ctrl7 > 1e-9), allpass = false; end
+
+% --- WALL 8: THE PRODUCTION FUNCTION HOLDS END TO END THROUGH THE SIMULATION. Not on
+% the database — that would only re-test build_dbase.m against itself — but on the
+% SIMULATED paths of WALL 1, so it tests the compiled equation, the cherrypicked
+% parameters and the solver together. This is the tot_parking T6 pattern (a homogeneity
+% identity tested through the simulation) applied to the CES.
+sg = pval('au_ces_sigma'); al = pval('au_ces_alpha'); gl = pval('au_ces_gamma_l');
+xi8   = (sg - 1)/sg;
+k8    = sim.AU_K(start_date:end_date).data;
+els8  = sim.AU_ELS_L(start_date:end_date).data;   % SIMULATED, not the database:
+% AU_ELS_L became endogenous at §1.-76 (it carries the live NAIRU margin), so reading it
+% off the database would have quietly turned this into a data-vs-data check.
+ys8   = sim.AU_YSTAR_L(start_date:end_date).data;
+ces   = @(a) gl + els8 + (1/xi8)*log(a*exp(xi8*(log(k8) - els8)) + (1 - a));
+w8    = max(abs(ces(al) - ys8));
+ok8   = w8 < 1e-10;
+frep('\nWALL 8 CES production function, END TO END THROUGH THE SIMULATION:\n');
+frep('       simulated AU_YSTAR_L vs the CES recomputed from the simulated AU_K and the\n');
+frep('       exogenous AU_ELS_L at sigma = %.4f, alpha = %.2f (both cherrypicked):\n', sg, al);
+frep('       max|diff| = %.3e (wall 1e-10) : %s\n', w8, string(ok8));
+c8 = max(abs(ces(al + 0.01) - ys8));
+frep('WALL 8 NEGATIVE CONTROL — the same comparison with the capital share perturbed by\n');
+frep('       0.01 gives %.3e, which MUST exceed the wall : %s\n', c8, string(c8 > 1e-10));
+if ~ok8 || ~(c8 > 1e-10), allpass = false; end
+frep('       STATED LIMIT: this tests that the model computes the CES it declares. It\n');
+frep('       does NOT test that the CES is the right production function — sigma and\n');
+frep('       alpha are IMPOSED from the compiled ll model and are not identified here.\n');
+
+% --- WALL 9: the output gap is mean-zero and driftless WITHOUT having been re-centred.
+% §1.-75's construction added mean(log Y - ystar) explicitly, which made any such check
+% a tautology. The structural gap's scale constant is pinned by the wp1044 normalisation
+% at a base period chosen as the quarter closest to potential, so the mean and the drift
+% are OUTCOMES and this wall can fail. It matters because every EC term that loads the
+% gap inherits a constant from a non-zero mean.
+yg   = dbase.AU_Y_GAP(firstinv:lastobs).data;
+yg   = yg(isfinite(yg));
+ng   = numel(yg);
+pfit = polyfit((1:ng)', yg, 1);
+mg   = mean(yg); dg = pfit(1)*ng;
+ok9  = abs(mg) < 5e-3 && abs(dg) < 2e-2;
+frep('\nWALL 9 output-gap centring and drift (NOT re-centred by construction):\n');
+frep('       mean(AU_Y_GAP) = %+.6f (wall |.| < 5e-3 = 0.5pp)\n', mg);
+frep('       drift over the sample = %+.6f (wall |.| < 2e-2 = 2pp), OLS slope %+.3e/q\n', dg, pfit(1));
+frep('WALL 9 the structural gap is centred and driftless on its own : %s\n', string(ok9));
+yg_c = yg + 0.02 + 0.03*((1:ng)'/ng);
+pf_c = polyfit((1:ng)', yg_c, 1);
+c9   = ~(abs(mean(yg_c)) < 5e-3 && abs(pf_c(1)*ng) < 2e-2);
+frep('WALL 9 NEGATIVE CONTROL — the same test on the gap plus a 2pp level shift and a\n');
+frep('       3pp sample drift comes out FALSE : %s\n', string(c9));
+if ~ok9 || ~c9, allpass = false; end
+
+% --- WALL 10: THE IMPORT-CONTENT-WEIGHTED DEMAND INDEX IS THE SAME OBJECT ON BOTH
+% SIDES (register §1.-78). AU_IAD_L is built twice from the same ported I-O
+% primitives: once in data/build_dbase.m (via ../iad_weights.m) to make the series the
+% target is estimated on, and once in blocks/imports.mod as a compiled identity so it
+% can be endogenous in the joint model. Both copies are needed and neither can be
+% eliminated; this wall is what makes the duplication safe rather than a staleness
+% hazard of exactly the kind this repo's dominant failure mode is made of.
+%
+% The test is the WALL 2 pattern: invert res_AU_IAD_L on history and require machine
+% zero. It can only be zero if every one of the six weights agrees between the two
+% copies, because the demand components in the identity are the same series the bridge
+% used. The index is a LOG level of order 11.5, so double precision floors the
+% achievable residual at ~1e-15 and the wall sits at 1e-12.
+frep('\nWALL 10 the weighted demand index agrees between the bridge and the compiled\n');
+frep('        model (register §1.-78; the guard on a DELIBERATE duplication):\n');
+r10 = residuals.res_AU_IAD_L.data; r10 = r10(isfinite(r10));
+m10 = max(abs(r10));
+ok10 = m10 < 1e-12;
+frep('        max|res_AU_IAD_L| = %.3e (wall 1e-12 on a log level ~11.5) : %s\n', m10, string(ok10));
+% NEGATIVE CONTROL: what the same residual would read if ONE weight were wrong by
+% 1e-6 — arithmetic on the inverted series rather than a re-solve, so it demonstrates
+% the wall's sensitivity in the report rather than merely asserting it. The government
+% leg is used because it is the one the §1.-78 re-specification moves furthest from
+% its expenditure share, so a slip there is the most likely real failure.
+ctrl10 = 1e-6*max(abs(log(dbase.AU_G(firstinv:lastobs).data)));
+frep('WALL 10 NEGATIVE CONTROL — one weight wrong by 1e-6 would put %.3e in this\n', ctrl10);
+frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl10/1e-12, string(ctrl10 > 1e-12));
+if ~ok10 || ~(ctrl10 > 1e-12), allpass = false; end
+% What this wall does NOT establish, stated: it checks that the two copies agree, not
+% that either reproduces production's construction. That is CHECK A in
+% blocks/imports.m, which compares the reconstruction against the compiled ll model's
+% own w_iad_ne_* in dynare/aux/model_object.json and asserts at 1e-14.
+frep('        STATED LIMIT: this proves the two copies AGREE, not that either is\n');
+frep('        production''s construction. That is CHECK A in blocks/imports.m, which\n');
+frep('        reconciles the reconstruction against the compiled ll model''s own\n');
+frep('        w_iad_ne_* at 1e-14 and would fail on a wrong mu_iad_* or w_*.\n');
+
+% --- WALL 11: THE NOMINAL ANCHOR AGREES BETWEEN THE BRIDGE AND THE COMPILED MODEL
+% (register §1.-79). Same class as WALL 10 and for the same reason: AU_PIBAR and
+% AU_PI_GAP are each built twice — once in data/build_dbase.m to make the series the
+% Taylor rule is estimated on, once in blocks/policy.mod as compiled equations so they
+% can be endogenous in the joint model. The bridge reads production's five anchor
+% constants out of dynare/aux/model_object.json; the .mod carries its own copies. If
+% those ever diverge, or if the bridge's recursion and the compiled law stop being the
+% same recursion, these residuals stop inverting to zero.
+%
+% ⚠ THIS IS THE GUARD THAT WOULD HAVE CAUGHT THE §1.-79 DEFECT ITSELF. AU_I_GAP was
+% the wrong object for four sessions because nothing compared the auspac's rate state
+% against production's definition of it. A residual that must invert to machine zero
+% is a comparison that cannot be forgotten.
+frep('\nWALL 11 the nominal anchor agrees between the bridge and the compiled model\n');
+frep('        (register §1.-79; the WALL 10 pattern applied to AU_PIBAR / AU_PI_GAP):\n');
+ok11 = true;
+for v = {'res_AU_PIBAR', 'res_AU_PI_GAP'}
+    if ~ismember(v{1}, residuals.name)
+        frep('        %-16s ABSENT from the inverted residuals — the policy block did not\n', v{1});
+        frep('                         cherrypick its anchor equations\n');
+        ok11 = false; continue
+    end
+    r11 = residuals.(v{1}).data; r11 = r11(isfinite(r11));
+    m11 = max(abs(r11));
+    frep('        max|%-14s| = %.3e (wall 1e-12 on %%/q objects ~0.6) : %s\n', ...
+         v{1}, m11, string(m11 < 1e-12));
+    if ~(m11 < 1e-12), ok11 = false; end
+end
+% NEGATIVE CONTROL: what the same residual would read if lambda_pibar were wrong by
+% 1e-6. Arithmetic on the inverted series, not a re-solve, so the wall's sensitivity
+% is demonstrated in the report rather than asserted.
+ctrl11 = 1e-6*max(abs(dbase.AU_PIBAR(firstinv:lastobs).data));
+frep('WALL 11 both anchor identities invert to machine zero : %s\n', string(ok11));
+frep('WALL 11 NEGATIVE CONTROL — lambda_pibar wrong by 1e-6 would put %.3e in this\n', ctrl11);
+frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl11/1e-12, string(ctrl11 > 1e-12));
+if ~ok11 || ~(ctrl11 > 1e-12), allpass = false; end
+
+% --- WALL 12: THE DWELLINGS-PER-CAPITA SCARCITY GAP AGREES BETWEEN THE BRIDGE AND THE
+% COMPILED MODEL (register §1.-96; the WALL 10/11 pattern, third instance). AU_HD_GAP is
+% built twice by construction — once in data/build_dbase.m so the block can estimate the
+% perceived AR and the inversion has something to match, once in blocks/supply.mod as the
+% REALIZED law that makes it endogenous — and the two must be the same object.
+%
+% ⚠ WHAT THIS WALL IS ACTUALLY PROTECTING, stated so it is not mistaken for a formality.
+% The gap accumulates dlog(POP/K_dw) at a PORTED persistence, and it is the only state in
+% the auspac whose law reads a CAPITAL STOCK the model itself builds. Three ways it could
+% silently stop being production's object: the bridge and the .mod drifting on rho_hd
+% (the §1.-79 class); a unit slip, since AU_POP_L is a log LEVEL in millions and AU_KH a
+% $bn LEVEL — their DIFFERENCE is unit-free but only if both are logs, and one raw level
+% here would read as an enormous drift rather than as an error; and the burn-in, since
+% the bridge seeds the recursion at zero and the .mod inherits whatever history hands it.
+% A residual that must invert to machine zero catches all three at once.
+frep('\nWALL 12 the dwellings-per-capita scarcity gap agrees between the bridge and the\n');
+frep('        compiled model (register §1.-96; the WALL 10/11 pattern):\n');
+ok12 = true;
+if ~ismember('res_AU_HD_GAP', residuals.name)
+    frep('        res_AU_HD_GAP ABSENT from the inverted residuals — the supply block did\n');
+    frep('                      not cherrypick the scarcity law\n');
+    ok12 = false;
+else
+    r12 = residuals.res_AU_HD_GAP.data; r12 = r12(isfinite(r12));
+    m12 = max(abs(r12));
+    sc12 = max(abs(dbase.AU_HD_GAP(firstinv:lastobs).data));
+    frep('        max|res_AU_HD_GAP| = %.3e (wall 1e-12; the gap''s own scale is %.4e, so\n', m12, sc12);
+    frep('        this is %.1e relative — a FRACTION-class object, no /100 anywhere) : %s\n', ...
+         m12/max(sc12,eps), string(m12 < 1e-12));
+    if ~(m12 < 1e-12), ok12 = false; end
+end
+% NEGATIVE CONTROL, same construction as WALL 11's: what a rho_hd wrong by 1e-6 would
+% put in this residual. Arithmetic on the inverted series, never a re-solve.
+ctrl12 = 1e-6*max(abs(dbase.AU_HD_GAP(firstinv:lastobs).data));
+frep('WALL 12 the scarcity identity inverts to machine zero : %s\n', string(ok12));
+frep('WALL 12 NEGATIVE CONTROL — au_rho_hd wrong by 1e-6 would put %.3e in this\n', ctrl12);
+frep('        residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
+     ctrl12/1e-12, string(ctrl12 > 1e-12));
+if ~ok12 || ~(ctrl12 > 1e-12), allpass = false; end
+
+
+frep('\n');
+if allpass
+    frep('PILOT GATE: ALL PASS\n');
+else
+    frep('PILOT GATE: FAIL\n');
+end
+fclose(fid);
+fprintf('pilot_gate: report written to %s\n', report);
+type(report);

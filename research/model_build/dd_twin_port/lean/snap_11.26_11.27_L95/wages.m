@@ -1,9 +1,9 @@
-% dd-twin wage block — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58 under
-% RE-ORDER RULE R3; register §1.-146/-147). Runs with CWD = dd_twin/blocks/, after
+% dd-auspac wage block — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58 under
+% RE-ORDER RULE R3; register §1.-146/-147). Runs with CWD = auspac/blocks/, after
 % employment and prices. Cherrypicks to ../simulation/estimation/wages/ and re-saves
 % dbase_updated. The block is no longer a PAC host (wages.mod's header says why); nothing
 % is fitted by NLS. The ONLY estimated objects are the wage norm's OLS markup (the constant
-% AU_RW_L is centred on) and the norm's own AR law (the twin's objects, no production
+% AU_RW_L is centred on) and the norm's own AR law (the auspac's objects, no production
 % counterpart). Every wage coefficient is READ from the compiled model.
 %
 % ⚠⚠ PROVENANCE: the report tags the (now seven) production-derived coefficients PORTED, the
@@ -41,7 +41,7 @@ assert(isfinite(pv_bu) && pv_bu > 0, 'wages: pv_u_gap b_u_gap coefficient %g is 
 % ---- LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md): parse ALL FOURTEEN of
 % pv_u_gap's coefficients from the SAME matched line (rule 19: parsed, not typed) into ONE
 % table shared with the history (edit B, below) and C5b's .mod comparison. piQ is the only
-% production regressor with no twin state (DATA blocker: twin AU_PQ is au_cpi) and is the
+% production regressor with no auspac state (DATA blocker: auspac AU_PQ is au_cpi) and is the
 % ONLY one allowed to be unmapped.
 r4b3_ptok = regexp(pv_line, '([-+]\d+\.\d+)\*\(?(b_\w+|piQ|pi_m|dln_pcom)\(-1\)(-pi_ss_au)?\)?', 'tokens');
 assert(numel(r4b3_ptok) == 14, 'wages ROW 4a-B3 (edit A): pv_u_gap parsed %d terms, expected 14', numel(r4b3_ptok));
@@ -87,10 +87,10 @@ assert(pprod('gamma_w') == 0, 'wages: production gamma_w is nonzero — a price-
 
 % ---- ⭐⭐ M6 STAGE 8 D2 (2026-08-30): THE MINING-INVESTMENT WAGE SPILLOVER --------------
 % au_pac.mod:2707 carries  kappa_spill*share_n_m*(100*(dln_ib_m - dln_k_m)).  The line this
-% block used to print said "NOT PORTED: no mining capital stock in the twin (S-3(d))", and it
+% block used to print said "NOT PORTED: no mining capital stock in the auspac (S-3(d))", and it
 % was FALSE — mining.mod:329 carries AU_DLN_KM, production's dln_k_m PIM (:2409) verbatim, and
 % mining.m:139 already said so.  The omission was §6.1's INVERSE error class: a NON-ZERO
-% production coefficient proving a twin leg missing.  Both coefficients are asserted non-zero
+% production coefficient proving a auspac leg missing.  Both coefficients are asserted non-zero
 % here (C2), so this port turns into a REFUSAL by itself if production ever zeroes either.
 kappa_spill = pprod('kappa_spill');
 share_n_m   = pprod('share_n_m');
@@ -111,7 +111,7 @@ assert(c1_ok, 'wages C1: au_pac.mod:pi_w no longer carries kappa_spill*share_n_m
 % de-drifts diff(log(AU_IB_M)) by the SAME constant mining.mod's AU_DLN_KM uses — that shared
 % convention is the invariant, and this port is only correct while the two blocks move in
 % LOCKSTEP. ⚠ UPGRADED at BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the constant is now
-% au_g_km (the twin's mining-capital BGP rate, RBA 0.175 + derived g_LSUP) in BOTH files —
+% au_g_km (the auspac's mining-capital BGP rate, RBA 0.175 + derived g_LSUP) in BOTH files —
 % production's au_g_y = 0.75 was the constant while production's BGP was the reference; the
 % principal's one-g_y* ruling moved it, and THIS control fired on the change exactly as
 % designed (BGP2 battery, first run — the abort is on record). The upgraded form asserts BOTH
@@ -281,7 +281,7 @@ assert(r4b3_ceq2_d < 1e-14, 'wages ROW 4a-B3 (C-EQ2): compiled b_u_gap loading x
 % The ported bracket is  (diff(log(AU_IB_M)) - au_g_km/100) - AU_DLN_KM, i.e. production's
 % (dln_ib_m - dln_k_m).  Given mining.mod:329's PIM  dln_k = (1-a)dln_k(-1) + a*dln_ib  with
 % a = delta_k_m + au_g_km/100, that bracket is IDENTICALLY ((1-a)/a)*diff(dln_k).  C3 checks
-% the identity on the twin's own history, so it tests the OBJECT and not the arithmetic: fed
+% the identity on the auspac's own history, so it tests the OBJECT and not the arithmetic: fed
 % the UN-de-drifted growth it fails by exactly au_g_km/100 (negative control NC-1, run).
 % BGP2: BOTH the bracket's constant and the PIM's `a` moved to au_g_km with the dbase
 % construction — mixing the constants makes the identity fail by construction, which run 3 of
@@ -320,13 +320,13 @@ ec_p = pval_block(fullfile('..'), 'prices_block_report.txt', 'au_ecm_pac_pq');
 real_root = 1 - (ec_w + ec_p);
 
 fid = fopen('wages_block_report.txt', 'w');
-fprintf(fid, 'dd-twin wages — PRODUCTION''S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host\n');
+fprintf(fid, 'dd-auspac wages — PRODUCTION''S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s (the only estimated objects)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)));
 fprintf(fid, 'WHY NOT A PAC HOST (wages.mod header): production''s wage equation (au_pac.mod:2707) is a\n');
 fprintf(fid, 'backward Phillips curve with no forward expectation and no growth-neutrality term. The\n');
-fprintf(fid, 'twin''s dd-PAC encoding added both; §1.-143 measured that lambda_w = 0.4979 inside that\n');
+fprintf(fid, 'auspac''s dd-PAC encoding added both; §1.-143 measured that lambda_w = 0.4979 inside that\n');
 fprintf(fid, 'encoding diverges the PF seed, and §1.-145 that the price block''s pibar netting needs\n');
 fprintf(fid, 'this block''s pibar indexation. The architecture kept here is production''s own.\n\n');
 
@@ -340,17 +340,17 @@ fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap
 fprintf(fid, '  %-24s = %+.10f   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
 fprintf(fid, '  %-24s = %+.16g   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)\n', 'au_wage_mspill', pval('au_wage_mspill'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod\n', 'au_g_km', pval('au_g_km'));
-fprintf(fid, '  %-24s = %+.16g   <- BGP2: the twin''s mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)\n', 'au_g_km', pval('au_g_km'));
+fprintf(fid, '  %-24s = %+.16g   <- BGP2: the auspac''s mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n', string(port_ok));
 fprintf(fid, '  WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,\n');
 fprintf(fid, '   -au_w_kappa*(AU_PV_U/100)) : %s\n', string(kappa_ok));
 fprintf(fid, '  gamma_w = 0 in production (asserted) -> no price-indexation leg.\n');
 fprintf(fid, '\n=== D2 (2026-08-30): THE MINING-INVESTMENT WAGE SPILLOVER, au_pac.mod:2707 =========\n');
 fprintf(fid, '  This block USED TO PRINT, on this line: "NOT PORTED ... no mining capital stock in the\n');
-fprintf(fid, '  twin (S-3(d))". THAT SENTENCE WAS FALSE. mining.mod:329 carries AU_DLN_KM = production''s\n');
+fprintf(fid, '  auspac (S-3(d))". THAT SENTENCE WAS FALSE. mining.mod:329 carries AU_DLN_KM = production''s\n');
 fprintf(fid, '  dln_k_m PIM (:2409) verbatim, plus AU_DLN_KM_L1..L15 and AU_KM_L (:408), and mining.m:139\n');
 fprintf(fid, '  says so in as many words. The leg is now PORTED. It was the INVERSE error class: a\n');
-fprintf(fid, '  NON-ZERO production coefficient proving a twin leg MISSING.\n');
+fprintf(fid, '  NON-ZERO production coefficient proving a auspac leg MISSING.\n');
 fprintf(fid, '  production kappa_spill %+.6f x share_n_m %+.6f = %+.10f (printed WITHOUT an "=")\n', kappa_spill, share_n_m, kappa_spill*share_n_m);
 fprintf(fid, '  ⭑ NO NET UNIT BRIDGE, and this is the whole unit argument: production''s pi_w is PERCENT\n');
 fprintf(fid, '    and its leg carries an EXPLICIT *100 on a fraction bracket; this host''s LHS is\n');
@@ -362,7 +362,7 @@ fprintf(fid, '    a CONSTANT %+.3e to steady-state wage growth. mining.mod:329 d
 fprintf(fid, '  C1 au_pac.mod:pi_w still carries kappa_spill*share_n_m (comments stripped) : %s\n', string(c1_ok));
 fprintf(fid, '     >> %s\n', strtrim(regexprep(pw_line, '\s+', ' ')));
 fprintf(fid, '  C2 BOTH production coefficients non-zero (else the leg does not exist)    : %s\n', string(kappa_spill ~= 0 && share_n_m ~= 0));
-fprintf(fid, '  C3 PIM IDENTITY on the twin''s own history: the ported bracket equals\n');
+fprintf(fid, '  C3 PIM IDENTITY on the auspac''s own history: the ported bracket equals\n');
 fprintf(fid, '     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = %.6f. max dev %.4e : %s\n', d2_a, d2_c3, string(d2_c3ok));
 fprintf(fid, '     (NC-1, RUN before this control was written: fed the UN-de-drifted growth the same\n');
 fprintf(fid, '      identity fails by %.4e = exactly au_g_km/100, so C3 tests the OBJECT.)\n', pval('au_g_km')/100);
@@ -375,7 +375,7 @@ fprintf(fid, '    this port (D2 closed the mspill; LADDER ROW 4a-B3 closes the p
 fprintf(fid, '    substitution) -- TWO DIFFERENT grounds remain open (dln_prod SUBST,\n');
 fprintf(fid, '    ln_rw_level/AU_RW_L SUBST), both read DIRECTLY by AU_WAGE_PC. Rewriting the\n');
 fprintf(fid, '    pin text is docs-time work on a pin file, not this script''s job.\n\n');
-fprintf(fid, 'production''s own, READ (printed WITHOUT "=" — not twin parameters):\n');
+fprintf(fid, 'production''s own, READ (printed WITHOUT "=" — not auspac parameters):\n');
 fprintf(fid, '  lambda_w       %+.10f   lambda_rw   %+.10f   lambda_rw_lvl  %+.10f   kappa_w  %+.10f\n', lambda_w, lambda_rw, lambda_rw_lvl, kappa_w);
 fprintf(fid, '  pv_u_gap b_u_gap(-1) literal  %+.12f   (au_pac.mod:2691; the matched line, ">>"-prefixed):\n', pv_bu);
 fprintf(fid, '    >> %s\n', strtrim(pv_line));
@@ -388,11 +388,11 @@ fprintf(fid, '  REINFORCING (Q3), eps_g +7.54 REINFORCING (Q3), eps_pibar_au +0.
 fprintf(fid, '  (Q7), eps_tot_perm -147.13 OFFSETTING (Q2, off a near-zero C), eps_ustar -0.60\n');
 fprintf(fid, '  OFFSETTING (Q4) -- driven by b_i_gap (94.9%% of O) on eps_i and b_pi_au_gap\n');
 fprintf(fid, '  (102.2%%) on eps_tot_perm, NOT b_yhat_nm as Sec0''s Okun-arithmetic prior guessed.\n\n');
-fprintf(fid, '  the 14 compiled coefficients (production regressor -> twin state, bridge, value):\n');
+fprintf(fid, '  the 14 compiled coefficients (production regressor -> auspac state, bridge, value):\n');
 for k4f = 1:numel(r4b3_names)
     fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f\n', r4b3_prodnm_kept{k4f}, r4b3_names{k4f}, r4b3_bridge{k4f}, r4b3_coef(k4f));
 end
-fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f   (DROPPED: DATA blocker, twin AU_PQ is au_cpi)\n', ...
+fprintf(fid, '    %-14s -> %-16s  bridge=%-9s  %+.12f   (DROPPED: DATA blocker, auspac AU_PQ is au_cpi)\n', ...
     'piQ', 'ABSENT', 'n/a', r4b3_pcoef(r4b3_is_piq));
 fprintf(fid, '  Sigma|coef| WRITTEN 99.999876%% of production''s full literal (piQ dropped, 0.000124%%).\n');
 fprintf(fid, '  F2 DISCLOSURE (ADJUDICATION_P4B3.md; not a defect -- Check J''s stated blind spot):\n');
@@ -446,12 +446,12 @@ fprintf(fid, '  C6 hand evaluation at 3 dates, 13 contributions at the last     
 fprintf(fid, '  C-EQ  pre-compile : %.15f vs retired au_w_slack %.15f, |d| %.3e : PASS\n', r4b3_ceq_new, r4b3_ceq_old, r4b3_ceq_maxd);
 fprintf(fid, '  C-EQ2 post-compile: %.15f vs retired au_w_slack %.15f, |d| %.3e : %s\n', r4b3_ceq2_new, r4b3_ceq2_old, r4b3_ceq2_d, string(r4b3_ceq2_d < 1e-14));
 fprintf(fid, '  C8 retirement complete (comment-stripped grep = 0 for a LIVE au_w_slack read in\n');
-fprintf(fid, '    wages.mod/wages.m/pf_gates_twin.m/fragility_probe.m/brake_loop_probe.m/\n');
+fprintf(fid, '    wages.mod/wages.m/pf_gates_auspac.m/fragility_probe.m/brake_loop_probe.m/\n');
 fprintf(fid, '    brake_strength_probe.m/tot_parking.m/pf_price_host_rate_probe.m) : checked by\n');
 fprintf(fid, '    apply_4a_b3.py, not this script.\n');
 fprintf(fid, '  pv_u_gap_mce (row 4b-M6) and chi_i10y_pv (=0, register §1.-57) are UNTOUCHED.\n\n');
 
-fprintf(fid, 'estimated (the wage norm — the twin''s own objects; production has no counterpart):\n');
+fprintf(fid, 'estimated (the wage norm — the auspac''s own objects; production has no counterpart):\n');
 for nm = {'au_wage_tar_const','au_w_o_drift','au_w_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end

@@ -4,7 +4,7 @@ bridge. ONE FACTOR. Source: research/model_build/dd_twin_port/ecb_ladder_2026-09
 
 ⛔⛔ ROW 1.3 WAS **ALREADY BUILT, MEASURED AND REVERTED** — battery `L13A`, register §1.-280 — and
 this script must not pretend otherwise. `unit_bridges_pin.txt:35` carries the verdict verbatim:
-  "with the x100 the leg is UNIT-CORRECT but lands ALONE -- the twin has no UIP present-value
+  "with the x100 the leg is UNIT-CORRECT but lands ALONE -- the auspac has no UIP present-value
    counterweight (au_s_uip on a 10-y average, rows 3.1/3.2) -- and 5 legs flipped sign AWAY from
    certificate (eps_pibar_au/pop_bar/ustar RER, eps_s policy x2). Stays OPEN; closes WITH Phase 3,
    not before."
@@ -16,8 +16,8 @@ outside it, each on a ground already written into `class_bands.txt` v2 and none 
   eps_pibar_au / RER   `#NOBAND eps_pibar_au | ALL`  -- D §2.6(7): NO CLASS BAND EXISTS for this arm
   eps_pop_bar  / RER   `#NOBAND eps_pop_bar  | ALL`  -- no class source publishes a population shock
   eps_ustar    / RER   `#NOBAND eps_ustar    | ALL`  -- no class source publishes a NAIRU shock
-  eps_s / policy_rate_ann_pp (x2)                    -- class AGREE- (n=1), and the twin is ALREADY
-      on the wrong side of it (a standing D3_OPEN, R0 +0.2117): a flip on a cell whose sign the twin
+  eps_s / policy_rate_ann_pp (x2)                    -- class AGREE- (n=1), and the auspac is ALREADY
+      on the wrong side of it (a standing D3_OPEN, R0 +0.2117): a flip on a cell whose sign the auspac
       never had is NOT a LOST sign, which is clause 3''s explicit rule.
 ⇒ **3′ sees none of the five.** What remains of the old verdict is its ECONOMICS — "the leg lands
 alone, without its UIP counterweight" — and under v2 that is a MAGNITUDE question, which is D2
@@ -28,9 +28,9 @@ verdict is re-confirmed on the new criterion.
 THE DEFECT, and it is CLAUDE.md's own named class.
   production  s_gap = ... + alpha_s_pi*(pi_au_gap - pi_us_gap) ...   (au_pac.mod:2877)
               s_gap is FRACTION; both inflation gaps are PERCENT; alpha_s_pi = 0.01.
-  twin        AU_S_GAP is PERCENT (financial.m:626 `S_BRIDGE = 100`, applied to au_s_tot at :651)
+  auspac        AU_S_GAP is PERCENT (financial.m:626 `S_BRIDGE = 100`, applied to au_s_tot at :651)
               and AU_PI_GAP / AU_PI_US_GAP are PERCENT.
-  => the twin's coefficient must be alpha_s_pi x S_BRIDGE = 1.0, and financial.m:249 ports it RAW.
+  => the auspac's coefficient must be alpha_s_pi x S_BRIDGE = 1.0, and financial.m:249 ports it RAW.
   ⛔ THE LEG HAS BEEN RUNNING AT 1/100 OF PRODUCTION'S STRENGTH. Check BR has carried it OPEN since
      ladder row 0.4 and is FAILING BY DESIGN on this one row; it is the guard's founding case.
   ⚠ AND THE REASON IT SURVIVED TWO AUDITS IS THE LESSON: it was audited as "bit-equal to
@@ -51,7 +51,7 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-FM = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.m')
+FM = os.path.join(REPO, 'auspac', 'blocks', 'financial.m')
 
 OLD_M = """    'au_s_pi',            pprod('alpha_s_pi'));           % au_pac.mod:2877, the DIFFERENTIAL leg"""
 NEW_M = """    ... % ⭐⭐⭐ ROW 8.5 (2026-09-12): THE x100 BRIDGE. au_pac.mod:2877's s_gap is FRACTION and both

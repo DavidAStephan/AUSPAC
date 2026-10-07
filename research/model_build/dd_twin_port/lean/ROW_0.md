@@ -2,8 +2,8 @@
 # ROW 0 — the LEAN ladder's own tooling (no model change, no battery)
 
 Tag: (none — no battery)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/STANDING_CLAUSES.md, dd_twin/aux/check_stage.py
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/STANDING_CLAUSES.md, auspac/aux/check_stage.py
 Snapshot: research/model_build/dd_twin_port/lean/snap_0/
 
 ## Object
@@ -12,10 +12,10 @@ that: clause 3 pasted ONCE and cited by sha, and a SCRIPT doing the four mechani
 fresh-context agent was doing before every battery.
 
 ## Edits
-1. `dd_twin/aux/STANDING_CLAUSES.md` (NEW) — clause 3's two sentences verbatim from
+1. `auspac/aux/STANDING_CLAUSES.md` (NEW) — clause 3's two sentences verbatim from
    `PREREG_1_9_T20_TARGET_LAG.md:40-41` (diff-verified identical), the R8-EMPTY status, the
    §1.-299 refinement, and the other four clauses in one line each. APPEND-ONLY.
-2. `dd_twin/aux/check_stage.py` (NEW) — S1 declared-file scope (bookkeeping paths allowed and
+2. `auspac/aux/check_stage.py` (NEW) — S1 declared-file scope (bookkeeping paths allowed and
    printed), S2 clause-sha citation, S3 snapshot == HEAD blobs, S4 no LIVE pin row edited at
    build time, S5 `dynare/` clean.
 

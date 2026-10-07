@@ -176,12 +176,12 @@ inventory produces **FAIL on the first run and PASS on every run after**, becaus
 ## A2 REPRODUCED DELIBERATELY, NOT INFERRED
 
 ```
-$ printf '\n' >> dd_twin/aux/coverage_inventory.csv      # one byte of staleness
-$ python3 dd_twin/aux/check_coverage.py
+$ printf '\n' >> auspac/aux/coverage_inventory.csv      # one byte of staleness
+$ python3 auspac/aux/check_coverage.py
   S1 inventory FRESH (committed == regenerated) : False
   ✗ S1: coverage_inventory.csv was STALE and has been regenerated -- commit it
 CHECK C: FAIL (1 finding(s))
-$ python3 dd_twin/aux/check_coverage.py        # same command, nothing else changed
+$ python3 auspac/aux/check_coverage.py        # same command, nothing else changed
   S1 inventory FRESH (committed == regenerated) : True
 CHECK C: PASS
 ```
@@ -212,7 +212,7 @@ line by line, and it is correct**: STAGE 1's two new PORT rows plus the blocker 
 unreviewed slipped in, this time.**
 
 ⇒ **The standing instruction that replaces §8's false one: after any guard sweep, `git diff
-dd_twin/aux/coverage_inventory.csv` BEFORE staging.** The file is a guard output, not a hand-edited
+auspac/aux/coverage_inventory.csv` BEFORE staging.** The file is a guard output, not a hand-edited
 source, and it changes without you touching it.
 
 ⭐ **AND THE SIDE EFFECT PAID FOR ITSELF:** that regeneration is what revealed `piQ_dom`'s blocker

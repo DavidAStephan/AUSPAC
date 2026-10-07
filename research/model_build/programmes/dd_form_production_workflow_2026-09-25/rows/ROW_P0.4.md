@@ -27,12 +27,12 @@ res_AU_I10Y`), and on L135A the eps_tp arm moves R0 GDP −0.52 @Q9 and business
 Phase P2, where it is closed by measurement.
 
 **Changes (instrument only; no model change):**
-- `dd_twin/parity/class_bands.txt`: v3 header block + 13 `#SIGN` rows tagged `R93-v3`. Every v2 row is byte-identical.
-- `dd_twin/parity/shock_defs.m`: an `eps_eff_bar` arm in `'class'` mode only (so `shock_defs()` and `('equivalence')` are
+- `auspac/parity/class_bands.txt`: v3 header block + 13 `#SIGN` rows tagged `R93-v3`. Every v2 row is byte-identical.
+- `auspac/parity/shock_defs.m`: an `eps_eff_bar` arm in `'class'` mode only (so `shock_defs()` and `('equivalence')` are
   byte-identical). Kind `level`, `AU_EFF_L`, the twin's own LR2 size.
-- `dd_twin/probes/class_table_probe.m`: an `eps_eff_bar` branch. IMP = 0.01, run once, and the realised `AU_EFF_L` shift at T is
+- `auspac/probes/class_table_probe.m`: an `eps_eff_bar` branch. IMP = 0.01, run once, and the realised `AU_EFF_L` shift at T is
   ASSERTED to be 0.01, read back off the path. No certified CSV, so no production column.
-- `dd_twin/aux/check_three_regime.py`: **R93 disclosure-first**. A D3 violation on an `R93-v3` row with NO pinned history (in neither
+- `auspac/aux/check_three_regime.py`: **R93 disclosure-first**. A D3 violation on an `R93-v3` row with NO pinned history (in neither
   `D3_OPEN` nor `D3_VAL`) prints `R93 DISCLOSURE-FIRST` and is not a kill. The first `--repin` records the row, and the exemption
   expires by itself. Self-tests C19 (the exemption fires), C20 (the same row with pinned history KILLS on a lost sign) and C21 (a v2
   row without history still kills) all PASS; **self-test 27/27**.

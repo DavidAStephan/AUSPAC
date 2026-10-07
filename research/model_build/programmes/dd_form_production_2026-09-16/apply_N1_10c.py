@@ -12,29 +12,29 @@ The leg: + au_eta_xm*au_xres_leff*(diff(AU_ELS_L) - diff(AU_QM_TREND)),  au_xres
 (both drift at the same rate); in HISTORY AU_QM_TREND's slope is g_qm/100 (build_dbase.m:949), so the dbase builds the same term and
 the identity's history stays exact (Check H). ⚠ This CHANGES THE HISTORY of AU_X_RES_USE and everything that cumulates it
 (AU_IAD, AU_Q_NM_DEM_L, AU_YHAT_NM_DEM) -- which is why it is its own row and not part of N1.10.
-Files: dd_twin/data/build_dbase.m, dd_twin/blocks/supply.mod, dd_twin/blocks/supply.m. --root REQUIRED. DRY RUN unless --apply.
+Files: auspac/data/build_dbase.m, auspac/blocks/supply.mod, auspac/blocks/supply.m. --root REQUIRED. DRY RUN unless --apply.
 """
 import os, sys
 if '--root' not in sys.argv:
     sys.exit('apply_N1_10c.py: --root <repo root> is required')
 ROOT = os.path.abspath(sys.argv[sys.argv.index('--root') + 1]); APPLY = '--apply' in sys.argv
-assert os.path.isfile(os.path.join(ROOT, 'dd_twin', 'model', 'consumption_joint.mod')), 'not a repo root: %s' % ROOT
+assert os.path.isfile(os.path.join(ROOT, 'auspac', 'model', 'consumption_joint.mod')), 'not a repo root: %s' % ROOT
 EDITS = [
-  ('dd_twin/data/build_dbase.m',
+  ('auspac/data/build_dbase.m',
    "        XRES(t) = m5.eta_xm*fin(dQNMC(t)) + m5.b_xres*sg/100 ...\n",
    "        % ROW N1.10c: the effective-labour leg of mining capacity (ROW N1.2's target leg, on the USE side). AU_QM_TREND's history slope is g_qm/100 (:949).\n"
    "        XRES(t) = m5.eta_xm*fin(dQNMC(t)) + m5.eta_xm*(1 - kappa_qk_m)*fin(dELS(t) - g_qm/100) + m5.b_xres*sg/100 ...\n"),
-  ('dd_twin/blocks/supply.mod', "varexo\nAU_IB_M\n",
+  ('auspac/blocks/supply.mod', "varexo\nAU_IB_M\n",
    "varexo\nAU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it\nAU_IB_M\n"),
-  ('dd_twin/blocks/supply.mod', "au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c\n",
+  ('auspac/blocks/supply.mod', "au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c\n",
    "au_chi_csup au_eta_xm au_b_xres au_chi_xsup au_chi_xdd au_mn_xres_c\nau_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m\n"),
-  ('dd_twin/blocks/supply.mod', "au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;",
+  ('auspac/blocks/supply.mod', "au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;",
    "au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;\nau_xres_leff = 0.49;   % ROW N1.10c placeholder -- supply.m SETS it to 1 - kappa_qk_m"),
-  ('dd_twin/blocks/supply.mod',
+  ('auspac/blocks/supply.mod',
    "  AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC) + au_b_xres*AU_S_GAP/100\n",
    "  // ROW N1.10c: + the effective-labour leg of mining capacity, so the USE side cumulates what ROW N1.2's TARGET leg delivers.\n"
    "  AU_X_RES_USE = au_eta_xm*diff(AU_QNM_CYC) + au_eta_xm*au_xres_leff*(diff(AU_ELS_L) - diff(AU_QM_TREND)) + au_b_xres*AU_S_GAP/100\n"),
-  ('dd_twin/blocks/supply.m', "set_param_value('au_kappa_qh', pprod('kappa_qh'));\n",
+  ('auspac/blocks/supply.m', "set_param_value('au_kappa_qh', pprod('kappa_qh'));\n",
    "set_param_value('au_kappa_qh', pprod('kappa_qh'));\nset_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed\n"),
 ]
 touched = {}

@@ -1,13 +1,13 @@
 % nl4_e4b_controls -- ROW NL4-E4b controls C-LIVE, C-LAUNCH, C-NS, C-CARRY, C-W3
-% (SPEC_NL4-E4b_AMENDMENT.md sec1 item 6 / sec3 items 3-4,6-9). CWD dd_twin/model, called BY NAME,
+% (SPEC_NL4-E4b_AMENDMENT.md sec1 item 6 / sec3 items 3-4,6-9). CWD auspac/model, called BY NAME,
 % R0 ONLY (F6: HY-S/C-HY are lr_probe.m's own arms, run separately per the amendment's per-row
 % gate list; this script never touches HY/MCE). Never `run()` this file; it forces its own fresh
 % `dynare('consumption_joint', ...)` compile, matching nl4_e4a_controls.m's own idiom.
 %
-% USAGE (CWD dd_twin/model):
+% USAGE (CWD auspac/model):
 %   NL_TAG=<name> [NL_SNAP=save|compare] [NL_REF=<name>] matlab -batch "nl4_e4b_controls"
 %   NL_SNAP defaults to 'save'. Call ONCE on the PRE tree (before apply_NL4E4b.py --root <real
-%   dd_twin> runs) with NL_SNAP=save NL_TAG=E4bpre -- this is the ONLY call that can read C-LAUNCH's
+%   auspac> runs) with NL_SNAP=save NL_TAG=E4bpre -- this is the ONLY call that can read C-LAUNCH's
 %   pre state, because before the build AU_LOWE_R_* do not exist as compiled endogenous names, so
 %   only `last`/`dates(1)` (scalars every build carries) are saved, never the R-vector itself. Call
 %   AGAIN on the POST tree with NL_SNAP=compare NL_REF=E4bpre to score C-LAUNCH, C-NS and C-CARRY;
@@ -16,7 +16,7 @@
 %
 % Per-run output: research/model_build/programmes/nonlinear_scope_2026-09-26/evidence_E4b/controls_<NL_TAG>.txt
 % (the task's own required path -- NOT nl4_e4a_controls.m's flat research/ layout).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e4b_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e4b_controls: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'blocks'));
 global M_ options_ %#ok<NUSED>
@@ -39,7 +39,7 @@ fprintf(fid, 'nl4_e4b_controls | tag=%s | %s | CWD=%s\n', tag, char(datetime('no
 % reorder operands, F3(c)'s lesson from the E4a build -- this is exactly why it is written
 % order-independent rather than trusting the source's own token order).
 % ================================================================================================
-jm = fullfile(pwd, 'consumption_joint.mod');   % CWD is dd_twin/model -- where build_joint.m writes it
+jm = fullfile(pwd, 'consumption_joint.mod');   % CWD is auspac/model -- where build_joint.m writes it
 okC_live = false;
 if isfile(jm)
     jt = fileread(jm);
@@ -78,12 +78,12 @@ else
 end
 
 % ================================================================================================
-% C-LAUNCH (sec3 item 4, F2's implementation): [init,~,~,last] = twin_baseline(T) pre and post.
+% C-LAUNCH (sec3 item 4, F2's implementation): [init,~,~,last] = auspac_baseline(T) pre and post.
 % Requires: last unchanged; init.dates(1) unchanged; max_j |init.AU_LOWE_R_j(last)| <= 1e-12.
 % Negative: the same read at last-1 exceeds 1e-8 (the base is launch-zero, NOT last-1-zero).
 % ================================================================================================
 T = 4;   % only the launch STATE is read; no forward simulation needed for C-LAUNCH
-[initC, ~, ~, lastC] = twin_baseline(T);
+[initC, ~, ~, lastC] = auspac_baseline(T);
 S = struct('tag', tag, 'last', lastC, 'dates1', initC.dates(1));
 have_lowe = all(ismember({'AU_LOWE_R_FOOD','AU_LOWE_R_EN','AU_LOWE_R_RENT','AU_LOWE_R_CORE'}, initC.name));
 if have_lowe
@@ -106,7 +106,7 @@ end
 % retired linear form and the Lowe form are identical whenever no AU_LOWE_R_* history exists yet.
 % ================================================================================================
 TNS = 200;
-[initB, innov0B, ~, lastB] = twin_baseline(TNS);
+[initB, innov0B, ~, lastB] = auspac_baseline(TNS);
 s0 = simul_backward_model(initB, TNS, innov0B);
 rs = (lastB+1):(lastB+TNS);
 okC_ns = false; wedge_max = NaN;
@@ -126,16 +126,16 @@ S.wedge_max = wedge_max;
 
 % ================================================================================================
 % C-CARRY (sec3 item 9 / F1 disclosure): default-path res_AU_PQ_C == 0 exactly on the projection
-% (F1: twin_baseline.m:272 res_carry='rebase' default, :148 zeroes every res_*). Under
-% TWIN_RES_CARRY=hosts the SAME projection carries a window mean; this prints both readings.
+% (F1: auspac_baseline.m:272 res_carry='rebase' default, :148 zeroes every res_*). Under
+% AUSPAC_RES_CARRY=hosts the SAME projection carries a window mean; this prints both readings.
 % ================================================================================================
 if ismember('res_AU_PQ_C', initB.name)
     respqc = initB.res_AU_PQ_C(rs).data;
     default_zero = all(respqc == 0);
-    fprintf(fid, '\nC-CARRY (env TWIN_RES_CARRY=%s): res_AU_PQ_C on the projection: all==0 : %s (max|.|=%.3e)\n', ...
-        getenv('TWIN_RES_CARRY'), string(default_zero), max(abs(respqc)));
+    fprintf(fid, '\nC-CARRY (env AUSPAC_RES_CARRY=%s): res_AU_PQ_C on the projection: all==0 : %s (max|.|=%.3e)\n', ...
+        getenv('AUSPAC_RES_CARRY'), string(default_zero), max(abs(respqc)));
     if have_lowe && exist('wedge', 'var')
-        fprintf(fid, '  disclosure (F1): under TWIN_RES_CARRY=hosts the carried window mean would move by approximately -mean(Delta J) over the carry window (not independently re-derived here; C-NS''s own wedge series is the DIRECT reading)\n');
+        fprintf(fid, '  disclosure (F1): under AUSPAC_RES_CARRY=hosts the carried window mean would move by approximately -mean(Delta J) over the carry window (not independently re-derived here; C-NS''s own wedge series is the DIRECT reading)\n');
     end
 else
     fprintf(fid, '\nC-CARRY SKIPPED -- res_AU_PQ_C not found on this dseries\n');
@@ -143,11 +143,11 @@ end
 
 % ================================================================================================
 % C-W3 (sec3 item 9, disclosure only): per-host epsilon read from the gate's OWN
-% pf_gates_twin_report.txt (E(M)/E(L1)/E(L2)), if a battery has already regenerated it on this
+% pf_gates_auspac_report.txt (E(M)/E(L1)/E(L2)), if a battery has already regenerated it on this
 % tree. Not computed independently here -- this is a READ of the gate's own printed numbers, on
 % the amendment's own instruction ("C-W3: ... disclosure only").
 % ================================================================================================
-rep = fullfile(root, 'gates', 'pf_gates_twin_report.txt');
+rep = fullfile(root, 'gates', 'pf_gates_auspac_report.txt');
 if isfile(rep)
     rt = fileread(rep);
     hostlines = regexp(rt, '(?m)^\s*(AU_\w+)\s+ec\s+[\d.]+\s+rho1\s+([\d.]+)\s+rho2\s+([\d.]+)\s+E\(M\)\s+([\d.eE+-]+)\s+E\(L1\)\s+([\d.eE+-]+)\s+E\(L2\)\s+([\d.eE+-]+)', 'tokens');

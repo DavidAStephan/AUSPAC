@@ -1,6 +1,6 @@
 <!-- Filed by the orchestrator from the ladder-analyst's return, 2026-09-06 (the analyst has no Write tool); verbatim except the clause-3 substitution noted in §4.3 and the repo-head. V1 read pending. -->
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 6bae1e1f (filed) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-06 -->
-<!-- twin object of record: dd_twin/model/consumption_joint.mod @ git hash-object 737d70bf9331ce2db74b1ced8e85d0b3292debca (post-L37C/L37D, 373 endo / 122 exo / 738 param) -->
+<!-- twin object of record: auspac/model/consumption_joint.mod @ git hash-object 737d70bf9331ce2db74b1ced8e85d0b3292debca (post-L37C/L37D, 373 endo / 122 exo / 738 param) -->
 
 # STAGE SPEC — ledger row M6 (MEASUREMENT, no model change). Tag M6A.
 Ledger: `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md:67` (M6, OPEN). RECOMMENDED at register §1.-332
@@ -21,7 +21,7 @@ upstream owners**: `AU_PQ_O` is owned by `AU_W` (the wage LEVEL, via the wage ho
 
 | # | line | equation (verbatim shape) | unit class | base |
 |---|---|---|---|---|
-| A | `dd_twin/model/consumption_joint.mod:2261` | `diff(log(AU_PQ_NM)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1))) + au_pq_pac_L1*diff(log(AU_PQ_NM(-1))) + pe_pq_o + gn*diff(AU_PQ_O(-1)) + au_pq_hat_tw*pe_pq_hat + AU_PIW_GAP*au_pq_ulc_sr/100 + au_pq_rer*AU_RER_PQ_GAP(-1) + au_pq_ygap_sr*AU_YHAT_NM_DEM + au_pq_uck_sr*diff(AU_RKB_GAP) + res_AU_PQ_NM` | FRACTION (log-diff/q); printed ×100 | ECM-zero-at-launch (dv, launch-zero) |
+| A | `auspac/model/consumption_joint.mod:2261` | `diff(log(AU_PQ_NM)) = au_ecm_pac_pq*(AU_PQ_TARGET(-1)-log(AU_PQ_NM(-1))) + au_pq_pac_L1*diff(log(AU_PQ_NM(-1))) + pe_pq_o + gn*diff(AU_PQ_O(-1)) + au_pq_hat_tw*pe_pq_hat + AU_PIW_GAP*au_pq_ulc_sr/100 + au_pq_rer*AU_RER_PQ_GAP(-1) + au_pq_ygap_sr*AU_YHAT_NM_DEM + au_pq_uck_sr*diff(AU_RKB_GAP) + res_AU_PQ_NM` | FRACTION (log-diff/q); printed ×100 | ECM-zero-at-launch (dv, launch-zero) |
 | B | `:2267` | `AU_PQ_TARGET = AU_PQ_O + AU_PQ_HAT*au_pq_hat_tw` | FRACTION (log level) | launch-zero in dv |
 | C | `:2264` | `AU_PQ_O = res_AU_PQ_O + au_price_tar_const + au_pq_ulc*(log(AU_W(-1)) - AU_PROD_TR(-1))` | FRACTION (log level) | `au_price_tar_const = 5.4195089` drops in dv |
 | D | `:2273` | `AU_PQ_HAT = au_pq_hat_rho*AU_PQ_HAT(-1) + AU_YHAT_NM(-1)*au_pq_hat_y + AU_I_GAP(-1)*au_pq_hat_i + AU_PI_GAP(-1)*au_pq_hat_pi + AU_U_GAP(-1)/100*au_pq_hat_u + AU_PIW_GAP(-1)*au_pq_hat_w + AU_TAU_GST_GAP(-1)*au_pq_hat_gst + res_b_pqhat` | PERCENT-ish aux index; scaled into B by `au_pq_hat_tw = 0.01` | launch-zero |
@@ -68,7 +68,7 @@ two parts. That structural difference is `[stated]` and is **not** what M6 decid
 
 ### 0.5 What this stage does NOT change
 No `.mod`, no parameter, no pin, no history, no `equivalence_legs.csv`, no `biphasic_legs.csv`, no mint file, no
-`dd_twin/M6A.done`. The ruling that says so: M5's own precedent — a MEASUREMENT row lands as a measurement with
+`auspac/M6A.done`. The ruling that says so: M5's own precedent — a MEASUREMENT row lands as a measurement with
 `C-M8 START==END` on the real repo's hash and reachable-path `git status` set (`ADJUDICATION_M5…:68`), verdict LAND.
 
 ### 0.6 PRE-STATED OUTCOMES (declared before the run)
@@ -92,8 +92,8 @@ printed against a near-zero denominator.
 
 ## §1 THE PROBE
 
-**No model change. No edit list.** The only new artefact is `dd_twin/probes/m6_twin_target_split_probe.m` (+ its runner
-`dd_twin/probes/run_m6_twin_target_split_probe.m`), written fresh from the M5 probe's ARM-S idiom.
+**No model change. No edit list.** The only new artefact is `auspac/probes/m6_auspac_target_split_probe.m` (+ its runner
+`auspac/probes/run_m6_auspac_target_split_probe.m`), written fresh from the M5 probe's ARM-S idiom.
 
 ### 1.1 ONE ARM, and the L35B decision
 **ONE arm, `ARM S`, on the SHIPPED twin, compiled in place, no edit** — `REAL_REPO = /Users/davidstephan/Documents/AUSPAC`,
@@ -151,7 +151,7 @@ Read the `AU_PQ_HAT` block from the compiled `consumption_joint.mod` by
 named drivers `V ∈ {AU_YHAT_NM, AU_I_GAP, AU_PI_GAP, AU_U_GAP, AU_PIW_GAP, AU_TAU_GST_GAP}` recover the **parameter NAME
 and the bridge** with
 `\<V\>\(-1\)(?<br>/100)?\*(?<par>\w+)`, and the AR term with `(?<par>\w+)\*\<AU_PQ_HAT\>\(-1\)`. Values come from
-`pval(par)` (exact `strcmp` on `M_.param_names`, `dd_twin/pval.m:8`) — **never typed, never inferred from the name**.
+`pval(par)` (exact `strcmp` on `M_.param_names`, `auspac/pval.m:8`) — **never typed, never inferred from the name**.
 Forcings: `f_j(q) = coef_j * bridge_j * dv(V_j)(q−1)`, plus `f_res(q) = dv(res_b_pqhat)(q)`.
 Propagation: `y_j = m3_propagate_filter(f_j, 1−au_pq_hat_rho, 0, 1)` — the `b0=1−rho, b1=0, denom=1` idiom whose own
 self-test proves `y_t = rho*y_{t−1} + f_t` (`m5_twin_cpi_perm_probe.m:110-117`). **`AU_PQ_HAT` is a LEVEL/state, so NO
@@ -188,7 +188,7 @@ onward contribution to the wage host `−au_w_kappa*dv(AU_PV_U)/100 = −2.89878
 | id | what | verdict computed at | how it fails |
 |---|---|---|---|
 | C-N0 | liveness + normaliser, both shocks | `cq_run_norm_arm` err `< 1 %`; `s1` empty ⇒ `allctrl=false` | a dead shock prints `err` ≥ 1 % or `PASS-1 PROBE FAILED` |
-| C-N1a | reproduction, LIVE csv | re-read `dd_twin/parity/equivalence_legs.csv` field 5 at field-6 quarter; `|dv(AU_PI_AU)(q*) − csv| < 1e-5` | the model moved since M5 |
+| C-N1a | reproduction, LIVE csv | re-read `auspac/parity/equivalence_legs.csv` field 5 at field-6 quarter; `|dv(AU_PI_AU)(q*) − csv| < 1e-5` | the model moved since M5 |
 | C-N1b | reproduction, M5 ARM-S LEVEL-2 | re-read `m5_twin_cpi_perm_report_M5A_SHIPPED.txt` by regex `^  Q6\s+100\*dlogPQNM`, compare TARGET and ULC at Q6 (`eps_ustar −1.896e-01 / +7.446e-02`; `eps_pop_bar −1.800e-01 / +7.315e-02`), tol **1e-4 = one ULP of the `%+.3e` format at that magnitude** (derived from the print width, not tuned) | any drift in state or in the LEVEL-2 construction |
 | C-N2 | five identities: 2b, 2c, 2d, 4, PV_U | each vs its derived floor above, `max` over **Q1..Q200** (whole sweep, never the printed grid) | a mis-transcribed leg, a dropped bridge, a wrong lag |
 | C-N3 | two superpositions: LEVEL-4 (`5.681e-09`), TARGET split (`3.840e-09`) | as §1.5/§1.6 | a filter-convention error |
@@ -196,7 +196,7 @@ onward contribution to the wage host `−au_w_kappa*dv(AU_PV_U)/100 = −2.89878
 | C-N5 | substring-collision sweep | for every recovered parameter NAME, report any other compiled name that strictly contains it or is strictly contained by it. **Known live case: `au_pq_ulc` ⊂ `au_pq_ulc_sr`.** Assert `pval` resolves by `strcmp` (exact) and print the assertion | a substring lookup would return the wrong parameter |
 | C-N6 | flow-vs-level declaration | print `LEVEL-4 compares LEVELS (no l2flow); LEVEL-2e compares FLOWS (l2flow applied)`; the two identities are its verdict | wrong object ⇒ C-N2/C-N3 fail loudly |
 | C-N7 | compiled-equation scan, VERBATIM | print `AU_PQ_NM`, `AU_PQ_O`, `AU_PQ_TARGET`, `AU_PQ_HAT`, `AU_PIW_GAP`, `AU_W`, `AU_PV_U`, `pe_pq_o`, `pe_pq_hat`; assert each found | a regenerated joint model |
-| C-N8 | scope | `git -C REAL_REPO hash-object dd_twin/model/consumption_joint.mod` at START and END, equal, and printed; reachable-path (`dynare/`, `data/`, `documentation/`) `git status --porcelain` set-equal START==END; **assert `~isfile('dd_twin/M6A.done')` at END** | any write |
+| C-N8 | scope | `git -C REAL_REPO hash-object auspac/model/consumption_joint.mod` at START and END, equal, and printed; reachable-path (`dynare/`, `data/`, `documentation/`) `git status --porcelain` set-equal START==END; **assert `~isfile('auspac/M6A.done')` at END** | any write |
 | C-N9 | solver triple ×2 | `dynatol.f=1e-9`, `dynatol.x=1e-12`, `simul.maxit=200`, re-asserted post-compile and post-`twin_baseline` | a runner that resets them |
 | C-N10 | dbase pre-flight | sentinels `AU_PQ_NM, AU_PQ_O, AU_PQ_TARGET, AU_PQ_HAT, AU_PIW_GAP, AU_W, AU_PROD_TR, AU_PV_U, AU_U_GAP, AU_PI_C, AU_PI_AU, pe_pq_o, pe_pq_hat, res_AU_PQ_O, res_b_pqhat`; tail spread ≤ 1 q | a truncated series |
 | C-N11 | denominator guard | `DECIDABLE=0` and `NaN` whenever `|denominator| < 1e-6` | prevents a 10 000 % share |
@@ -234,7 +234,7 @@ The run token is `M6: MEASURED` only if **all** controls PASS; otherwise `M6: FA
 - **P7 — identities.** All five C-N2 residuals and both C-N3 residuals below their derived floors, `max` over Q1..Q200.
 - **P8 — stamps only.** `consumption_joint.mod` hash `737d70bf9331…` identical START==END; reachable-path `git status`
   set-equal; **0 of 145 legs moved** because **no battery runs**; `equivalence_legs.csv` and `biphasic_legs.csv`
-  unchanged; `dd_twin/mint/` untouched; **`dd_twin/M6A.done` NOT minted**; `mod_sha1` unchanged.
+  unchanged; `auspac/mint/` untouched; **`auspac/M6A.done` NOT minted**; `mod_sha1` unchanged.
   ⚠ *What else:* **`0 of 145 legs moved` is byte-identical to the §8.1 failure mode** (the probe never ran, or ran
   against a stale object, and measured nothing). The controls that separate them: **C-N0** prints two non-zero
   normalisation scales with achieved bases; **C-N1a/b** print two independent reproductions against files written by a
@@ -242,7 +242,7 @@ The run token is `M6: MEASURED` only if **all** controls PASS; otherwise `M6: FA
   `dv(AU_PQ_TARGET)`, `dv(AU_PQ_O)`, `dv(AU_PQ_HAT)`. A silent no-op cannot produce those.
 
 ### P4b — THE FRAGILE PAIRS, stated before the data
-Every pair in `dd_twin/parity/biphasic_legs.csv` (LIVE) with `twin_lobe_ratio ≥ 0.95`, with today's `t1b_sign_ok`:
+Every pair in `auspac/parity/biphasic_legs.csv` (LIVE) with `twin_lobe_ratio ≥ 0.95`, with today's `t1b_sign_ok`:
 
 | shock / leg | ratio | `t1b_sign_ok` today | `t1_label` today | csv line |
 |---|---|---|---|---|
@@ -269,7 +269,7 @@ loop wrote is not a control.
    emptied by register entry §1.-323, and stays empty at this stage** — a battery revert does not undo a register entry
    (§1.-324 §5), and M6 proposes none, so **the R8 sentence exempts nothing here**.
    The two pre-registered qualifications, pasted VERBATIM by the orchestrator from `PREREG_1_9_T20_TARGET_LAG.md:40-41` (the analyst's brief had not carried them; its `[assumed-absent]` slot is replaced here):
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
    **THE R8 BLOCK IS EMPTY (§1.-323) AND EXEMPTS NOTHING AT THIS STAGE** — emptied by a register entry that §1.-324 records as standing after the L35B revert; M6 proposes no register entry. The R8 bullet's trailing sentence ("Today the block holds one leg…") is verbatim and `[superseded]` by §1.-323.
 4. **A control failing is a STOP.** All 14 controls are **own-code** — they live in the new probe, not in the model.
@@ -279,11 +279,11 @@ loop wrote is not a control.
    carried. If a Check H row the stage does not own is implicated, **fix the construction, never the pin**.
 
 ## §5 ARTEFACTS AND TAG — M6A
-- `dd_twin/probes/m6_twin_target_split_probe.m`, `dd_twin/probes/run_m6_twin_target_split_probe.m` (new, untracked-OK).
+- `auspac/probes/m6_auspac_target_split_probe.m`, `auspac/probes/run_m6_auspac_target_split_probe.m` (new, untracked-OK).
 - `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/m6_twin_target_split_report_M6A.txt` (report of record) and `..._M6A.log`.
 - `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/DIGEST_M6_TWIN_TARGET_SPLIT_M6A.md` (numbers only, no verdict), then
   `ADJUDICATION_M6_TWIN_TARGET_SPLIT_M6A.md`.
-- **`dd_twin/M6A.done` MUST NOT be minted** (C-N8 asserts its absence at END). No mint file is written; mint stamps only.
+- **`auspac/M6A.done` MUST NOT be minted** (C-N8 asserts its absence at END). No mint file is written; mint stamps only.
 - **Battery cell:** per Check O the cell cites the model state MEASURED, and **M6 runs no battery** — the cell reads
   `L37D (shipped, printed hash 737d70bf9331ce2db74b1ced8e85d0b3292debca, 373 endo / 122 exo / 738 param)`.
 - Ledger `WORKFLOW_STATUS.md:67` row M6 moves OPEN → LANDED (as a measurement) or FAIL, on the adjudication.

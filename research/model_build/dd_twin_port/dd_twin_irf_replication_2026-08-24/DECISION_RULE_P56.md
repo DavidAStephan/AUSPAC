@@ -1,6 +1,6 @@
 # DECISION RULE P56 — PORT ROW #1 (RE-ORDER RULE R2): **pQ ALONE**, the price HOST, wages native
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (VERIFIED = `git hash-object dd_twin/model/consumption_joint.mod` AND = twin_model_object.json's stamp.mod_sha1, at session start) | repo-head: d1e7a1f3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (VERIFIED = `git hash-object auspac/model/consumption_joint.mod` AND = twin_model_object.json's stamp.mod_sha1, at session start) | repo-head: d1e7a1f3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **PRE-REGISTERED BEFORE ANY EDIT OR RUN.** Driver `research/sessions_archive/NEXT_SESSION_dd_twin_PQ_FIRST.md` §1
 **row 1**, which executes **RE-ORDER RULE R2** (`REORDER_RULE_R2.md`, register §1.-144). Numbering
@@ -14,9 +14,9 @@ Check Z is the acceptance wall · comparator bands are WARNINGS, gate walls BLOC
 
 ## §0 BASELINE, VERIFIED BEFORE ANYTHING (driver §2 step 1)
 
-`git hash-object dd_twin/model/consumption_joint.mod` = `fd1ba3158293ea70de260c09a5f3b1e51848f4df`
+`git hash-object auspac/model/consumption_joint.mod` = `fd1ba3158293ea70de260c09a5f3b1e51848f4df`
 = `twin_model_object.json`'s `stamp.mod_sha1` ✅ (counts 132 endo / 82 declared / 50 aux / 48 exo /
-265 param). HEAD `d1e7a1f3`; `dd_twin/` and `documentation/` clean (the only dirty files are the
+265 param). HEAD `d1e7a1f3`; `auspac/` and `documentation/` clean (the only dirty files are the
 driver, R2 and the register — the ruling's own artefacts). `model_facts.py --check`: **FRESH**,
 `mod_sha1=81152876…`. `git apply --check p55_code.patch`: **applies forward** ✅.
 
@@ -168,7 +168,7 @@ Named tokens in the register entry. None moves a number in the price port.
 ### §3a THE DIAGNOSTIC LADDER, pre-registered so a kill is ISOLABLE in one pass
 
 If K1/K2 fires, the diagnosis runs `pf_phase2_probe` (⚠ editing **BOTH** sources —
-`simulation/estimation/*/parameter-values.inc` AND `dd_twin/model/consumption_joint.mod` — and
+`simulation/estimation/*/parameter-values.inc` AND `auspac/model/consumption_joint.mod` — and
 using `pgrep -x MATLAB`, one wait-loop at a time; a 4-significant-figure-identical result is a
 broken probe):
 

@@ -18,7 +18,7 @@ none.**
 
 ⛔ **WHAT HAPPENED INSTEAD.** `research/model_build/dd_twin_port/dd_twin_fidelity_2026-08-23/COVERAGE_PORT_PLAN.md` §4 —
 written the day **before** that ruling — recommended **"⚖ never ports"** for five structural items.
-Those recommendations were carried into `dd_twin/aux/equivalence_ledger.txt` as **RATIFIED** rows on
+Those recommendations were carried into `auspac/aux/equivalence_ledger.txt` as **RATIFIED** rows on
 2026-08-24, under a ledger ruling the register records as *"the principal ruled the ledger and the
 band **by delegation**"*. **No session flagged that a delegated ledger ruling was ratifying permanent
 absences one day after full recreation was ordered.**
@@ -212,7 +212,7 @@ W1.1): both its stated grounds are paid by P66. It folds into P0.2.
 
 ## §4 PHASE 1 — THE COVERAGE INVENTORY  ✅ **DONE 2026-08-25 (register §1.-171/-172)**
 
-> Delivered: `dd_twin/aux/make_coverage_inventory.py` → `coverage_inventory.csv` (377 rows),
+> Delivered: `auspac/aux/make_coverage_inventory.py` → `coverage_inventory.csv` (377 rows),
 > `coverage_map_pin.txt` (53 adjudicated mappings), **`check_coverage.py` = CHECK C** + its ratchet,
 > and the solver floor (§2.1). **COVERAGE = 26/377 = 6.9 %** with SUBST 15, PARTIAL 12, UNADJUDICATED
 > 324. ⚠ **324 mappings remain unadjudicated** — adjudicating them is ongoing work that rides the
@@ -221,7 +221,7 @@ W1.1): both its stated grounds are paid by P66. It folds into P0.2.
 **This is the artefact that does not exist and whose absence caused everything above.** Today's
 ledger is a **licence list**. What is needed is a **coverage list**.
 
-**P1.1 Generate `dd_twin/aux/coverage_inventory.csv`** — one row per production equation, **generated,
+**P1.1 Generate `auspac/aux/coverage_inventory.csv`** — one row per production equation, **generated,
 never hand-maintained** (a hand-maintained inventory is this repo's documented dominant failure mode):
 
 | column | source | notes |

@@ -6,14 +6,14 @@
 % control so a build that silently left the OLD law compiled (in which case AU_IV_L IS the pre-row
 % form and the gap would read ~0) is caught (P9: "0 = the old law is still compiled").
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); nl4_e4c_controls"
 % NEVER run(). dseries names checked with ismember(nm, s.name), never isfield.
 %
 % ⚠ MATLAB SCRIPT-FUNCTION RULE: every local function used below is defined in ONE block at the
 % very END of this file. Local functions take EXPLICIT ARGS ONLY -- no closures over script vars.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e4c_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e4c_controls: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity'));
 global M_ options_ %#ok<NUSED>
@@ -34,7 +34,7 @@ REQNAMES = {'AU_IV_STOCK', 'AU_IV_GAP', 'AU_YSTAR_L', 'AU_BUF_M', 'AU_IV_L', 'AU
 
 okall = true;
 for Th = [200 400]
-    [initB, innov0B, exonB, lastB] = twin_baseline(Th); %#ok<ASGLU>
+    [initB, innov0B, exonB, lastB] = auspac_baseline(Th); %#ok<ASGLU>
     s0 = simul_backward_model(initB, Th, innov0B);
     assert(all(ismember(REQNAMES, s0.name)), ...
         'nl4_e4c_controls: one of the required names missing from the R0 backward dseries at T=%d', Th);

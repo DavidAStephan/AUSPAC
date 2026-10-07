@@ -1,17 +1,17 @@
 % w3e_anatomy_probe -- P-W1 (SPEC_W3E_DIAG.md sec1(e)). Anatomy of PF wall W3e's margin for AU_IB_NM
-% under the permanent +10%% commodity shock. Construction BYTE-IDENTICAL to pf_gates_twin.m:36-51
+% under the permanent +10%% commodity shock. Construction BYTE-IDENTICAL to pf_gates_auspac.m:36-51
 % (SETUP/T=200), :123-131 (the W3 permanent shock on res_AU_PCOM_BAR) and :621-649 (the W3e ratio
-% itself, all six hosts). NO MODEL CHANGE -- a diagnosis instrument, kept OUT of dd_twin/probes.
+% itself, all six hosts). NO MODEL CHANGE -- a diagnosis instrument, kept OUT of auspac/probes.
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare matlab>'); addpath('<this dir>'); w3e_anatomy_probe"
 % NEVER run() (changes CWD). Set PF_SETUP_CACHE=1 in the environment to reuse pf_exhibit_setup's cache
 % (explicitly allowed by the spec); unset is byte-identical to a cold run.
 %
 % ⚠ ARMS. This script is arm-AGNOSTIC by construction: every path is derived from `pwd` (root =
-% fileparts(pwd), exactly pf_gates_twin.m/pf_exhibit_setup.m's own idiom), never a hardcoded repo path,
-% so it runs unchanged on a SCRATCH CLONE OF THE FULL REPO (not just dd_twin -- pf_exhibit_setup reads
-% dynare/pins/CURRENT_IRF_PINS.txt via ../dynare from root, so a dd_twin-only clone is not enough).
+% fileparts(pwd), exactly pf_gates_auspac.m/pf_exhibit_setup.m's own idiom), never a hardcoded repo path,
+% so it runs unchanged on a SCRATCH CLONE OF THE FULL REPO (not just auspac -- pf_exhibit_setup reads
+% dynare/pins/CURRENT_IRF_PINS.txt via ../dynare from root, so a auspac-only clone is not enough).
 %   A0 = this repo, unpatched (the record, L155A / model 4a329d5e18f9).
 %   A1 = a scratch clone with research/model_build/programmes/nonlinear_scope_2026-09-26/evidence_D1D3_reverted/nl5_d1_d3.patch
 %        applied and the model recompiled.
@@ -21,10 +21,10 @@
 % for A0's sidecar when this arm is not A0. It does not select or apply a patch.
 %
 % ⚠ dseries traps do not apply here (no dseries objects -- everything below reads M_.endo_simul /
-% M_.params directly, the pf_gates_twin.m idiom). Every local function is at the END, explicit args,
+% M_.params directly, the pf_gates_auspac.m idiom). Every local function is at the END, explicit args,
 % no closure over script variables (frep is never passed to one; every print is inline).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w3e_anatomy_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w3e_anatomy_probe: CWD must be auspac/model');
 root = fileparts(pwd);
 addpath(root); addpath(fullfile(root, 'parity'));
 outdir = fileparts(mfilename('fullpath'));
@@ -42,14 +42,14 @@ S = pf_exhibit_setup(T);
 frep('SETUP: %d PAC hosts, beta %.4f, PESTAR at 2T=%d (fp %d iters, last move %.1e)\n\n', ...
      S.binfo.n_hosts, S.binfo.beta, 2*T, numel(S.fpPS), S.fpPS(end));
 
-% ============================ THE W3 CONSTRUCTION, byte-identical to pf_gates_twin.m:36-51,123-131
+% ============================ THE W3 CONSTRUCTION, byte-identical to pf_gates_auspac.m:36-51,123-131
 [ooC, dC] = pf_solve_ramp(T, S.a, S.fullb);
 pshk = log(1 + 0.10);
 ipc  = find(strcmp(S.xnames, 'res_AU_PCOM_BAR'));
 assert(~isempty(ipc), 'w3e_anatomy_probe: res_AU_PCOM_BAR not an exogenous of the joint model');
 aP = S.a; aP.Xall = S.a.Xall; aP.Xall(1, ipc) = S.a.Xall(1, ipc) + pshk;
 bP = S.fullb; bP.guess = ooC.endo_simul;
-[ooP, dP] = pf_solve_twin(T, aP, bP);
+[ooP, dP] = pf_solve_auspac(T, aP, bP);
 okP = dC.relres < 1e-10 && dP.relres < 1e-10;
 frep('SOLVES: control relres=%.3e (ok=%d) | permanent relres=%.3e (ok=%d)\n', dC.relres, dC.ok, dP.relres, dP.ok);
 assert(okP, 'w3e_anatomy_probe: control/permanent solve did not reach the 1e-10 correctness wall -- STOP');
@@ -59,7 +59,7 @@ devf = @(nm) ooP.endo_simul(idx(nm), S.mlP+(1:T)) - ooC.endo_simul(idx(nm), S.ml
 pv   = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 
 % ============================ K1: reproduce the gate's SIX W3e ratios ==============================
-% Reference: dd_twin/gates/pf_gates_twin_report.txt (L155A, model 4a329d5e18f9 -- the SAME model this
+% Reference: auspac/gates/pf_gates_auspac_report.txt (L155A, model 4a329d5e18f9 -- the SAME model this
 % arm-A0 run compiles). ⚠ DISCLOSED DEPARTURE from the spec's literal "to 1e-6": the report prints only
 % ~4 significant figures, so the tightest check this artefact SUPPORTS is ~2e-4 relative -- tightened
 % past that would be checking noise in the citation, not the construction. Printed both ways.
@@ -67,7 +67,7 @@ pen = M_.endo_names(S.a.ipe);
 refhost = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_N_MKT','AU_PQ_NM'};
 refpeak = [4.230e-04, 5.234e-03, 9.901e-05, 4.190e-04, 1.473e-04, 9.560e-06];
 refrat  = [1.255e-02, 3.012e-09, 4.948e-02, 9.775e-04, 3.904e-02, 8.268e-04];
-frep('\nK1 REPRODUCTION (ref: dd_twin/gates/pf_gates_twin_report.txt, L155A):\n');
+frep('\nK1 REPRODUCTION (ref: auspac/gates/pf_gates_auspac_report.txt, L155A):\n');
 frep('  %-10s %-12s %-12s %-12s %-12s %s\n', 'host', 'peak here', 'peak ref', 'ratio here', 'ratio ref', 'ok(2e-4)');
 k1 = true; hostpeak = struct(); hostratio = struct(); hostec = struct();
 for k = 1:S.binfo.n_hosts
@@ -126,7 +126,7 @@ for i = 1:numel(drvnames), sumc = sumc + c.(drvnames{i}); end
 peakRKB = max(abs(devRKB));
 k4err = max(abs(sumc - devRKB));
 % ⚠ DISCLOSED DEPARTURE: the spec asks "to 1e-12"; the underlying PF solves carry their own floor noise
-% (pf_solve_twin.m's 'relative' tolmode header: achieved residuals typically 1e-13..1e-15 of scale, but
+% (pf_solve_auspac.m's 'relative' tolmode header: achieved residuals typically 1e-13..1e-15 of scale, but
 % the WALL is only 1e-10, so a rung accepted at the wall can itself carry that much noise). 1e-7 ABSOLUTE
 % is used instead -- already ~1000x tighter than these variables' own O(1e-4) magnitude -- and the actual
 % achieved value is printed so the reader can judge whether it in fact sits far below even 1e-12.

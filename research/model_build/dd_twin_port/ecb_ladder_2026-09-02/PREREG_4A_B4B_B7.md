@@ -9,7 +9,7 @@
 
 ## §0 THE OBJECT
 
-**A. Check MJ's scope (row 4a-B4b).** `dd_twin/aux/check_minted_loadings.py`:
+**A. Check MJ's scope (row 4a-B4b).** `auspac/aux/check_minted_loadings.py`:
 - `:85` `LINE_PAT = re.compile(r'^h_pac_([a-z_0-9]+)_var_([A-Z0-9_]+)_lag_1\s*=\s*([-\d.eE+]+);')` [stated]
 - `:103-109` assigns `component1`/`component2` to vectors and **skips + counts** `_component[3-9]` [stated]
 - `:151-153` a finding = a state whose **best ratio over all vectors** (`best[st]`, a max) is `< REL_THRESH = 1e-3`; ratio = |coef| / largest **same-unit-class** |coef| in that vector; a vector whose same-class dominant is 0.0 contributes no ratio at all (`:142`) [stated]
@@ -17,27 +17,27 @@
 - `:171-191` Section 2 = the exactly-zero SET ratchet over `minted_loadings_pin.txt` (99 entries, lines 6-104) [stated]
 - `:260-262` `fail = findings or new or gone`; under `--repin`, `fail = findings` only [stated]
 
-The out-of-scope data, verbatim (`dd_twin/simulation/estimation/consumption/parameter-values.inc`):
+The out-of-scope data, verbatim (`auspac/simulation/estimation/consumption/parameter-values.inc`):
 - `:114` `h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1 = 0.1434602626031178;` -- **percent** class; the ONLY non-zero loading in component5, its own vector's percent dominant [stated]
 - `:101` `h_pac_consumption_component4_var_AU_YH_RATIO_lag_1 = 0.08853166091318004;` -- **fraction** class; component4's fraction dominant (next largest `AU_YHAT_NM` 0.02067) [stated]
 - `_component[3-9]_var_` occurs **54 times, in consumption's `.inc` only**; no other block has components beyond 2; mining has one `simple` vector [stated]
 
 Unit classes are unchanged; components 3/4/5 introduce **no new state name** (the same 18 states as c1/c2), so `assert_class_completeness` cannot newly ABORT [stated].
 
-**B. The prose (row 4a-B4b(iv)).** `dd_twin/blocks/dwelling.mod:315-316` claimed both `AU_I_GAP` and `AU_HD_GAP` "predict" while no longer decomposing the target. Measured falsifier: `dwelling/parameter-values.inc:41,60` both give `h_pac_ih_component1|2_var_AU_HD_GAP_lag_1 = 0;` -- AU_HD_GAP predicts **nothing** in either component. AU_I_GAP does (`:63` -0.003563276) [stated].
+**B. The prose (row 4a-B4b(iv)).** `auspac/blocks/dwelling.mod:315-316` claimed both `AU_I_GAP` and `AU_HD_GAP` "predict" while no longer decomposing the target. Measured falsifier: `dwelling/parameter-values.inc:41,60` both give `h_pac_ih_component1|2_var_AU_HD_GAP_lag_1 = 0;` -- AU_HD_GAP predicts **nothing** in either component. AU_I_GAP does (`:63` -0.003563276) [stated].
 
-**C. The two producers (row 4a-B7).** `dd_twin/model/build_joint_mce.m` writes `dst = dd_twin/model/consumption_joint_mce.mod` (`:90`, `:207`). `FIN_DEFAULT = false` (`:62`); `opts.fin` true rewrites exactly one line to Form A (`:158-176`).
+**C. The two producers (row 4a-B7).** `auspac/model/build_joint_mce.m` writes `dst = auspac/model/consumption_joint_mce.mod` (`:90`, `:207`). `FIN_DEFAULT = false` (`:62`); `opts.fin` true rewrites exactly one line to Form A (`:158-176`).
 - fin-OFF producers: `pf_exhibit_setup.m:60` and ~18 `pf_*` probes calling `build_joint_mce()` bare [stated]
 - Form-A producers: `rb3a_probe.m:52` (after `:48`'s OFF build; **no restore** before this stage) and `rb3a_termcond_probe.m:16` [stated]
 - `run_step.sh:14-15` runs the PF battery first, rb3a second -- the battery ends with Form A on disk. `README.md:1446-1460` instructs the opposite order; code and doc disagree [stated]
 - HEAD's committed copy was **Form A** at task start: `consumption_joint_mce.mod:2045` contained `(1/40)`, sha1 `3f215fe3e871`, git-clean [stated; orchestrator-verified 2026-09-04 night].
 - **`rb3a_probe.m:50-51,56-57` is the constraint that decides B7's form**: `k0a = strcmp(txtOff, txtRef)` against the ARCHIVE copy, `k0b = (ndiff == 1)` between OFF and ON texts. Any provenance line inside the `.mod` carrying a time or producer name breaks `k0a`; any line encoding the FORM breaks `k0b` [stated]
 
-**Sealed-record check:** `dd_twin/parity/frozen_parity_record/MANIFEST.txt` seals eleven report `.txt` files and one `consumption_joint.mod` sha256. `consumption_joint_mce.mod` is **NOT** in the sealed manifest, and no file under `dd_twin/aux/` mentions it -- **no guard hashes it**. Row 4a-B7 is **NOT blocked on R6/R12** [stated; orchestrator-verified].
+**Sealed-record check:** `auspac/parity/frozen_parity_record/MANIFEST.txt` seals eleven report `.txt` files and one `consumption_joint.mod` sha256. `consumption_joint_mce.mod` is **NOT** in the sealed manifest, and no file under `auspac/aux/` mentions it -- **no guard hashes it**. Row 4a-B7 is **NOT blocked on R6/R12** [stated; orchestrator-verified].
 
 **What this stage does NOT change:** no `.mod` equation, no parameter, no mint file, no `h`-vector value, no `equivalence_pin.txt` row, no Check H identity, no `REL_THRESH`, no `FIN_DEFAULT`, no run_step.sh ordering. `mod_sha1` of `consumption_joint.mod` is `git hash-object` of the generated file, and block comments do not reach it.
 
-⚠ **TRAP, load-bearing:** `export_twin_model_object.m:57-66` ABORTS `UNREGENERATED` if any `dd_twin/blocks/*.mod` is newer than `consumption_joint.mod`. A comment-only touch of `dwelling.mod` therefore **requires** a `build_joint` re-run (inside `run_pilot.m:199`), after which the bytes must be identical.
+⚠ **TRAP, load-bearing:** `export_twin_model_object.m:57-66` ABORTS `UNREGENERATED` if any `auspac/blocks/*.mod` is newer than `consumption_joint.mod`. A comment-only touch of `dwelling.mod` therefore **requires** a `build_joint` re-run (inside `run_pilot.m:199`), after which the bytes must be identical.
 
 ## §1 THE CHANGE (algebra: none beyond the regex; B7 is a decision)
 
@@ -49,7 +49,7 @@ Unit classes are unchanged; components 3/4/5 introduce **no new state name** (th
 
 **E4 (B4b, verdicts).** `minted_loadings_verdicts.txt`: **DELETE** the `AU_TAU_PAYG_GAP` and `AU_YH_RATIO` lines and re-file them as a `#`-comment history block (`load_verdicts` skips `#`). Keep `AU_I_GAP_LAG` and `AU_HD_GAP` verbatim.
 
-**E5 (B4b, pin).** `python3 dd_twin/aux/check_minted_loadings.py --repin`, reason: *the set grew by the three consumption components the scope now reads; no channel was switched on or off.*
+**E5 (B4b, pin).** `python3 auspac/aux/check_minted_loadings.py --repin`, reason: *the set grew by the three consumption components the scope now reads; no channel was switched on or off.*
 
 **E6 (B4b, prose).** `dwelling.mod:315-316` replaced with the AU_I_GAP/AU_HD_GAP correction (verbatim in the spec, E6). Comment-only; `mod_sha1` predicted unchanged (P7).
 
@@ -57,9 +57,9 @@ Unit classes are unchanged; components 3/4/5 introduce **no new state name** (th
 
 **E8 (B7, single producer).** `rb3a_probe.m`, immediately before the verdict print (after the last use of `bOn`): a `bOff2 = build_joint_mce(struct('fin', false))` restore + an assert against `txtOff` + `frep('B7 RESTORE: ...')`. Runs on every non-error path. Disclosed limit: an ERROR-path abort still leaves Form A on disk; E9 catches that.
 
-**E9 (B7, the guard).** New MATLAB-free `dd_twin/aux/check_mce_form.py` -- Check MF, token `CHECK MF (MCE form): PASS|FAIL -- ...`.
+**E9 (B7, the guard).** New MATLAB-free `auspac/aux/check_mce_form.py` -- Check MF, token `CHECK MF (MCE form): PASS|FAIL -- ...`.
 - **S1** derives the on-disk form from the `AU_I10Y_GAP` line; derives the declared form by reading `FIN_DEFAULT = (true|false);` from `build_joint_mce.m:62` (never typed). Disagreement -> FAIL, naming the other-form producer.
-- **S2** sidecar `dd_twin/model/consumption_joint_mce.PRODUCER.txt`, written by `build_joint_mce` beside `:207` (one line: `PRODUCER <caller> | FORM fin-OFF|Form-A | SOURCE mod_sha1 <12> | ANCHOR on|off | built <ISO>`), gitignored. Present + disagreeing FORM -> FAIL. Absent -> WARN, never FAIL.
+- **S2** sidecar `auspac/model/consumption_joint_mce.PRODUCER.txt`, written by `build_joint_mce` beside `:207` (one line: `PRODUCER <caller> | FORM fin-OFF|Form-A | SOURCE mod_sha1 <12> | ANCHOR on|off | built <ISO>`), gitignored. Present + disagreeing FORM -> FAIL. Absent -> WARN, never FAIL.
 - **S3** prints the file's `git hash-object` and HEAD's, informational.
 - Wired into `run_guard_sweep.sh` `GUARDS[]` immediately after the `check_minted_loadings # MJ` entry.
 
@@ -80,7 +80,7 @@ Unit classes are unchanged; components 3/4/5 introduce **no new state name** (th
 | P9 | rb3a token unchanged vs L32B; PF `pf_termpe` own-rate lines unchanged; PILOT ALL PASS | tokens exact |
 | P10 | guard sweep gains exactly one line, `check_mce_form  CHECK MF (MCE form): PASS`; Check O moves from the LIVE pre-battery count (32/64 at head edba5d55, after the five provisional rulings) by exactly the two rows LANDED -> 34/64 (REWRITE-1: the typed 27/64 was stale); every other sweep line byte-identical | exact |
 
-**P4b -- the fragile pairs, READ FROM THE LIVE `dd_twin/parity/biphasic_legs.csv` (byte-identical to `biphasic_legs_BEFORE_4A_B4B_B7.csv`) at verifier read (a), 2026-09-05 (REWRITE-1: the first draft typed the L28B-vintage 0.993 for `eps_tot_perm/unemployment_*`; today that pair reads 0.8838 and is DORMANT in the FRAGILE pin).** No leg is re-scored by either row (P7). Pairs with `twin_lobe_ratio` >= 0.95 (the row-0.7 KNIFE-EDGE definition): `eps_g/unemployment_rate_pp` twin_lobe_ratio 0.9775, `t1b_sign_ok` 1, label none; `eps_g/unemployment_gap_pp` twin_lobe_ratio 0.9775, `t1b_sign_ok` 1, label none. Pairs with `cert_lobe_ratio` >= 0.95 (the certificate's own two-lobe shape, informational): `eps_s/business_investment_pct` cert_lobe_ratio 0.9715 (t1b 1); `eps_g/business_investment_pct` cert_lobe_ratio 0.9878 (t1b 1); `eps_g/govt_investment_pct` cert_lobe_ratio 0.9785 (t1b 1). All carried forward unchanged; the DIGEST must re-read both columns after L33A. Clause 3 predicted **VACUOUS** (no leg re-scored).
+**P4b -- the fragile pairs, READ FROM THE LIVE `auspac/parity/biphasic_legs.csv` (byte-identical to `biphasic_legs_BEFORE_4A_B4B_B7.csv`) at verifier read (a), 2026-09-05 (REWRITE-1: the first draft typed the L28B-vintage 0.993 for `eps_tot_perm/unemployment_*`; today that pair reads 0.8838 and is DORMANT in the FRAGILE pin).** No leg is re-scored by either row (P7). Pairs with `twin_lobe_ratio` >= 0.95 (the row-0.7 KNIFE-EDGE definition): `eps_g/unemployment_rate_pp` twin_lobe_ratio 0.9775, `t1b_sign_ok` 1, label none; `eps_g/unemployment_gap_pp` twin_lobe_ratio 0.9775, `t1b_sign_ok` 1, label none. Pairs with `cert_lobe_ratio` >= 0.95 (the certificate's own two-lobe shape, informational): `eps_s/business_investment_pct` cert_lobe_ratio 0.9715 (t1b 1); `eps_g/business_investment_pct` cert_lobe_ratio 0.9878 (t1b 1); `eps_g/govt_investment_pct` cert_lobe_ratio 0.9785 (t1b 1). All carried forward unchanged; the DIGEST must re-read both columns after L33A. Clause 3 predicted **VACUOUS** (no leg re-scored).
 
 ## §3 CONTROLS
 
@@ -88,7 +88,7 @@ Unit classes are unchanged; components 3/4/5 introduce **no new state name** (th
 - **C2** (positive): clean-tree post-edit findings = exactly `{AU_I_GAP_LAG, AU_HD_GAP}`; E3 shows AU_HD_GAP at 0.0 in both dwelling components.
 - **C3** (MJ's four originals): C5 synthetic zero (`AU_PIW_GAP = 0` in prices ⇒ UNEXPLAINED + FAIL); C6 every-vector rule (AU_QM_GAP not reported on the clean tree); C7 ratchet both ways; C8 class completeness (fake `AU_FOO` ⇒ ABORT). All on scratch copies.
 - **C4** (E2 seen to fail): drop one component4 line from the vector assignment while still counting it matched ⇒ reconciliation assert must ABORT.
-- **C5** (regeneration): after the `dwelling.mod` edit, `build_joint` + compile; `git hash-object dd_twin/model/consumption_joint.mod == 6d584195df63...`, `git diff --stat` empty on it.
+- **C5** (regeneration): after the `dwelling.mod` edit, `build_joint` + compile; `git hash-object auspac/model/consumption_joint.mod == 6d584195df63...`, `git diff --stat` empty on it.
 - **C6** (mis-stamp): hand-write a sidecar `FORM Form-A` beside a fin-OFF `.mod` ⇒ Check MF FAIL (S2). Restore.
 - **C7** (wrong form on disk): `build_joint_mce(struct('fin',true))` by hand ⇒ Check MF FAIL (S1), naming rb3a; rebuild fin-OFF ⇒ PASS. Retrospective: S1 fails on the pre-state tree, unaided.
 - **C8** (the restore is real): in the L33A `rb3a` log, `B7 RESTORE` present, assert did not trip, post-battery on-disk form fin-OFF (Check MF PASS in the same sweep).
@@ -99,7 +99,7 @@ Unit classes are unchanged; components 3/4/5 introduce **no new state name** (th
 1. `PILOT GATE` not ALL PASS / any BGP wall / a PF wall set regresses / any PF exhibit ABORTS / **an own-rate REFUSAL on ANY host (`AU_IB_NM`, `AU_IH`, `AU_PQ_NM`)** ⇒ **REVERT** (delete `check_mce_form.py`, restore `check_minted_loadings.py`, `minted_loadings_{pin,verdicts}.txt`, `run_guard_sweep.sh`, `rb3a_probe.m`, `dwelling.mod`, `build_joint_mce.m`, and `git checkout --` the MCE `.mod`). No model equation is edited, so a clause-1 trip means the BASELINE moved and the stage stops for diagnosis.
 2. Check **Z** grows **unadjudicated**, or TOTALGAP/INSIDE worsens **and** is unattributable ⇒ **REVERT** (predicted: none; no leg is re-scored).
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT** (on a net-positive count too), with these pre-registered qualifications, pasted VERBATIM from `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_4C_CG_K.md:145-146`:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
    - **The R8 block IS IN FORCE for this stage and does NOT empty at it** (only a register entry empties it; Phase 3 / Tranche B is where `eps_pibar_au/real_exchange_rate_pct` is licensed).
 4. Any control (C1-C9) fails ⇒ **STOP**. (Check MF's pre-fix S1 FAIL is the measured pre-state, not a control failure.)

@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (dirty — §1.-115) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Register §1.-115. Successor to `DECISION_RULE_P19.md`, whose **clause 4** fired (P-EE3 held, P-EE5
-failed). Probe `dd_twin/probes/pf_pereq2_probe.m`. ⚠⚠ **PROTOTYPE ONLY**, same scope as P19: nothing
+failed). Probe `auspac/probes/pf_pereq2_probe.m`. ⚠⚠ **PROTOTYPE ONLY**, same scope as P19: nothing
 in the battery calls the per-equation solver, no default moves, the 1e-10 wall is untouched.
 
 ## What P19 measured, and the defect it exposes in P19's own code

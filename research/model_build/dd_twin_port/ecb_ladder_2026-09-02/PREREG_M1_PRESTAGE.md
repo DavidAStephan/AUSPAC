@@ -4,7 +4,7 @@
 <!-- twin CURRENT (post row 2.4c, battery L29B): endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | coverage 157/377 | UNADJUDICATED 0 | TOTALGAP 107 / INSIDE 18 -->
 <!-- NO SNAPSHOT, NO APPLY SCRIPT. M1 is a MEASUREMENT: it edits no twin model file and moves no pin. The only
      parameter perturbation (`au_s_uip = 0`, backward twin) is a live `set_param_value` override, restored
-     before the probe returns (`dd_twin/probes/m1_prestage_probe.m`). "BEFORE"/"AFTER" below therefore both
+     before the probe returns (`auspac/probes/m1_prestage_probe.m`). "BEFORE"/"AFTER" below therefore both
      name the SAME shipped model; there is nothing to diff a leg-mover script against. -->
 
 ## §1 THIS STAGE'S SPEC FILE
@@ -40,7 +40,7 @@ formula, no new solver path); (b) the twin's `irf_s(1)` at R0 (`monetary_irf.m`'
 verbatim vs bridged, using the LIVE compiled `au_s_uip` (financial.m:701-706's P64 override, 0.3400358480)
 beside (d); (d) Φ and the `pv_i_uip` h-vector recomputed INDEPENDENTLY via the STAGE SPEC's own C5 licensed
 route (`dynare/aux/build_pv_var.m` + `dynare/aux/aux_consumption.mod`, copied into a scratch directory under
-`dd_twin/probes/` and run there — reads `dynare/`, writes scratch only), correcting row 3.1's text-parse-only
+`auspac/probes/` and run there — reads `dynare/`, writes scratch only), correcting row 3.1's text-parse-only
 Φ control.
 
 ## §2 PREDICTIONS
@@ -56,7 +56,7 @@ route (`dynare/aux/build_pv_var.m` + `dynare/aux/aux_consumption.mod`, copied in
 ## §3 CONTROLS
 
 **C0 (dbase integrity pre-flight, added after run 2's failure).** Trap-63 class: a PARTIAL block
-pipeline (e.g. `run_pilot.m` stopped mid-way at `mining`) truncates `dd_twin/data/dbase_updated.mat`
+pipeline (e.g. `run_pilot.m` stopped mid-way at `mining`) truncates `auspac/data/dbase_updated.mat`
 — gitignored, so `git checkout` cannot restore it — and `twin_baseline.m`'s
 `equation.evaluate(dbase, pe_eval_names())` then dies deep inside `dseries` with an opaque
 `dseries::plus: wrong inputs` rather than a legible message. C0 is DERIVED, not a bare mtime check:
@@ -90,7 +90,7 @@ called. **C5 (Φ independence, STAGE_SPEC's own control).** the fresh `build_pv_
 copy) vs the spec-text literal, keyed by belief-VAR name, `maxdiff` printed at `%.3e`; missing names ⇒ STOP.
 **C6 (no residue).** `au_s_uip` is restored to its pre-override compiled value via `set_param_value`
 immediately after RUN2; no twin model file (`.mod`/`.m`) is modified by this probe (`git status` on
-`dd_twin/blocks/`, `dd_twin/model/` clean of anything but the new probe pair and the gitignored scratch/report
+`auspac/blocks/`, `auspac/model/` clean of anything but the new probe pair and the gitignored scratch/report
 artefacts).
 
 ## §4 KILL CLAUSES — WRITTEN BEFORE THE BATTERY
@@ -101,7 +101,7 @@ mis-set; a control failure STOPS the measurement rather than reverting a build. 
 
 > 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT** (on a net-positive count too), with these
 > pre-registered qualifications:
->    - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt`
+>    - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt`
 > — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a
 > twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT
 > a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check

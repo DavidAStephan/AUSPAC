@@ -2,7 +2,7 @@
 # Rows L1b, F2, F3, F4 — re-measured on the record after F1 and L1 (measurement only; no model change)
 
 All numbers `[stated]` from the L140A class table, `evidence/l1b_ugap_decomp.txt` (R0, every closure 0.0000), `evidence/f3_t0.txt`,
-the block reports' own NLS / OLS fits, and the twin's history (`dd_twin/data/dbase_updated.mat`, NW(4)).
+the block reports' own NLS / OLS fits, and the twin's history (`auspac/data/dbase_updated.mat`, NW(4)).
 
 ## L1b — why unemployment over-reacts
 - **Identity decomposition (R0).** eps_g @Q2: u −0.634 = employment −0.677 + participation +0.043. Employment +0.68 % = market

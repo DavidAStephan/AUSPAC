@@ -5,7 +5,7 @@
 
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — the RATE LEG, the biphasic-metric blind spot, and the remaining clusters
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: 976c1ede (P67C/P67D/eps_c probe COMMITTED 2026-08-25; tree dirty again with §1.-166) | flags: REGIME=0 | written: 2026-08-25 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object auspac/model/consumption_joint.mod` BEFORE anything) | repo-head: 976c1ede (P67C/P67D/eps_c probe COMMITTED 2026-08-25; tree dirty again with §1.-166) | flags: REGIME=0 | written: 2026-08-25 -->
 
 **Invoke:** *"read and implement research/sessions_archive/NEXT_SESSION_dd_twin_RATE_LEG.md"*
 
@@ -95,7 +95,7 @@ variable's OWN steady state — never by 100.**
 `eps_c`/business investment reported `+0.788 → −0.814` and **nothing inverted**: the path is
 **biphasic** (accelerator hump early, user-cost tail late), the two lobes sit within **4.4%**, and
 P67D deepened the tail 8% so the **argmax crossed**. **Before treating any sign or phase change as
-structural, plot or tabulate BOTH LOBES.** `dd_twin/probes/epsc_sign_probe.m` §4b is the pattern.
+structural, plot or tabulate BOTH LOBES.** `auspac/probes/epsc_sign_probe.m` §4b is the pattern.
 
 **AND: A GREEN TOKEN SET IS NOT EVIDENCE.** P68 pass 3 was fully green and bit-identical.
 ⭑ **It can fail INSIDE THE INSTRUMENT too:** pass 1 of the `eps_c` probe printed `PASS` and a gloss
@@ -154,7 +154,7 @@ legs multiply — `ph_gap`, the new-dwelling relative price `(p_IH_level − p_C
 ## §4 STANDING TRAPS
 - **`pgrep -x MATLAB`** never matches — it is `MATLAB_maca64`.
 - **A background launch must be `nohup … &`;** `setsid` failed silently here and the step never ran.
-  **Confirm `dd_twin/P<n>_pilot.log` EXISTS before waiting on it.**
+  **Confirm `auspac/P<n>_pilot.log` EXISTS before waiting on it.**
 - **`dyn_ols` cannot parse a constant expression inside an equation** (`au_g_g/100`).
 - **A new state must be CHERRYPICKED** or `aggregate()` resolves it exogenous-from-dbase and the
   channel is dead. **Check S catches this — run it.**
@@ -172,19 +172,19 @@ Cumulative steps on an unsealed, uncommitted tree. Pre-register each in
 **compiled model** with `file:line`, predictions, **a falsification clause**, kill clauses
 **K1/K2/K4/K6**. Amendments **between** passes, never after. Check Z is a per-step diagnostic and the
 final acceptance; `equivalence_pin.txt` does not move.
-**Run:** `zsh dd_twin/run_step.sh P<n>` (~15 min). **Judge by the tokens in `dd_twin/P<n>.done`,
+**Run:** `zsh auspac/run_step.sh P<n>` (~15 min). **Judge by the tokens in `auspac/P<n>.done`,
 never the exit code.** ⚠ **If the pilot aborts, every later token is STALE.**
 Preserve evidence under `p<n>_step/` (or `p<n>_killed/` + the reverted diff).
 
 ## §6 GUARDS — all seven after every step
 ```
-python3 dd_twin/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
-python3 dd_twin/aux/check_twin_claims.py       # T  absence-claims in dd_twin sources
-python3 dd_twin/aux/check_twin_structure.py    # X
-python3 dd_twin/aux/check_ledger_freshness.py  # L  no ledger row licenses on PAID grounds
-python3 dd_twin/aux/check_claim_names.py       # R  model-state claims name REAL objects
-python3 dd_twin/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned 14, live 24) — diagnostic
+python3 auspac/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
+python3 auspac/aux/check_auspac_claims.py       # T  absence-claims in dd_twin sources
+python3 auspac/aux/check_auspac_structure.py    # X
+python3 auspac/aux/check_ledger_freshness.py  # L  no ledger row licenses on PAID grounds
+python3 auspac/aux/check_claim_names.py       # R  model-state claims name REAL objects
+python3 auspac/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned 14, live 24) — diagnostic
 ```
 Limits, stated: **R** checks EXISTENCE not correctness — **§2(A) is its second live miss**.
 **S** proves an equation SURVIVED, not that it is correct, and cannot see a state endogenous but

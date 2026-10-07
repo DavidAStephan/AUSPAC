@@ -19,18 +19,18 @@ CONSEQUENCES, each handled here:
     au_pq_o_drift = au_piss_au/100 and au_pq_o_ar_L1 = 0 are IMPOSED (the identity), asserted on history.
   * au_price_tar_const (the ULC markup) and au_pq_ulc (imposed ULC elasticity) are RETIRED -- no gate, block or runner
     reads them; FOUR HISTORICAL PROBES still call pval('au_pq_ulc') and will error if re-run standalone
-    (m6_twin_target_split_probe.m:176, p38_twin_ugap_probe.m:258, t19_prod_loop_probe.m:112,
+    (m6_auspac_target_split_probe.m:176, p38_auspac_ugap_probe.m:258, t19_prod_loop_probe.m:112,
     pf_price_host_rate_probe.m:223) -- disclosed, not battery members.
-  * pf_gates_twin.m W3d3's identity CONTROL asserted the ULC form; restated to the new identity.
+  * pf_gates_auspac.m W3d3's identity CONTROL asserted the ULC form; restated to the new identity.
 Nothing else moves: the host, the ll component AU_PQ_HAT, every ported speed and cost leg, the wage block.
 DRY RUN by default; --apply writes. Idempotent. Every anchor asserted exactly once.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-PMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.mod')
-PM   = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.m')
-PFG  = os.path.join(REPO, 'dd_twin', 'gates', 'pf_gates_twin.m')
+PMOD = os.path.join(REPO, 'auspac', 'blocks', 'prices.mod')
+PM   = os.path.join(REPO, 'auspac', 'blocks', 'prices.m')
+PFG  = os.path.join(REPO, 'auspac', 'gates', 'pf_gates_auspac.m')
 APPLY = '--apply' in sys.argv
 
 
@@ -152,7 +152,7 @@ pm = sub(pm,
     "    'prices ROW 11.14: the imposed perceived law did not land on M_');\n",
     'P2 perceived law imposed')
 pm = sub(pm,
-    "fprintf(fid, '\\nestimated (the companion''s own AR laws and the target markup — the twin''s own\\n');\n"
+    "fprintf(fid, '\\nestimated (the companion''s own AR laws and the target markup — the auspac''s own\\n');\n"
     "fprintf(fid, 'objects, which production has no counterpart to read):\\n');\n"
     "for nm = {'au_price_tar_const','au_pq_o_drift','au_pq_o_ar_L1'}\n"
     "    fprintf(fid, '  %-24s = %+.10f\\n', nm{1}, pval(nm{1}));\n"
@@ -170,7 +170,7 @@ pm = sub(pm,
     "fprintf(fid, '  are RETIRED with the ULC-level target (§1.-73/-75 -> row 11.14).\\n');\n",
     'P3 report block')
 
-# ---------------------------------------------------------------- pf_gates_twin.m (W3d3's identity control)
+# ---------------------------------------------------------------- pf_gates_auspac.m (W3d3's identity control)
 pfg = sub(pfg,
     "    lhs = w3d3(end).v(2:end); rhs = w3d3(1).v(1:end-1) - w3d3(2).v(1:end-1);\n"
     "    idres = max(abs(lhs - rhs));\n"
@@ -185,7 +185,7 @@ pfg = sub(pfg,
     "    frep('      log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (its drift is au_piss_au/100 in both paths)\\n');\n",
     'G1 W3d3 identity control')
 
-print('[prices.mod] [prices.m] [pf_gates_twin.m] all anchors OK')
+print('[prices.mod] [prices.m] [pf_gates_auspac.m] all anchors OK')
 if APPLY:
     open(PMOD, 'w', encoding='utf-8').write(pmod)
     open(PM, 'w', encoding='utf-8').write(pm)

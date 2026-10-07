@@ -2,14 +2,14 @@
 % no `.mod` edit, no battery owed (the 4c-H1/L36P precedent), NO WALL/PIN/RATCHET added.
 %
 % WHAT THIS IS: the D-style class table across all THREE regimes (R0/PF/HY), legs down,
-% regimes across, scored against dd_twin/parity/class_bands.txt (WARNINGS, no flag).
+% regimes across, scored against auspac/parity/class_bands.txt (WARNINGS, no flag).
 %
 % ⭐ THE LEG MAP IS shock_legs.m, NOT A SECOND ONE. pf_class_shocks_probe.m and
 % hyb_class_shocks_probe.m each carry an AD-HOC 11-leg D-table map (yhat_au/s_gap/pi_au/
 % pi_c/piQ/i_10y/i_au/ln_C/ln_IB/ln_X/ln_M) in their OWN namespace, restated from
 % class_shocks_probe.m. This row does NOT reuse that map (ROW_5.2.md's own warning: hand-
 % mapping it onto the certified legs is how an object mismatch enters, shock_legs.m:20-30).
-% Instead it calls shock_legs.m -- THE certified-column -> twin-object map -- exactly as
+% Instead it calls shock_legs.m -- THE certified-column -> auspac-object map -- exactly as
 % equivalence_battery.m does, and gets PF/HY paths into the SAME shape shock_legs.m already
 % consumes (a dseries indexable by variable name and a date range) by constructing a
 % dseries from oo.endo_simul via the constructor idiom ALREADY used throughout this
@@ -17,7 +17,7 @@
 % accessor. This is packaging, not a new leg definition.
 %
 % WHAT IS REUSED, VERBATIM OR BY DIRECT CALL, AND FROM WHERE:
-%   - shock_legs.m               THE leg map (certified column -> twin object), called twice
+%   - shock_legs.m               THE leg map (certified column -> auspac object), called twice
 %                                 (once per date-range convention: backward-offset for R0,
 %                                 zero-based for PF/HY) -- same function, same formulas.
 %   - shock_defs('class')        THE 12-arm shock table (ROW 5.1).
@@ -32,7 +32,7 @@
 %   - equivalence_battery.m's own peak-vs-horizon (`ph_un`) rule for the R0 column, so R0
 %     here can be compared row-for-row against equivalence_report.txt's own CLASS BANDS
 %     block (P2). PHQ=0.95, matching that file.
-%   - pf_exhibit_setup.m / pf_map_twin.m / pf_solve_twin.m / pf_solve_ramp.m, the a.shape
+%   - pf_exhibit_setup.m / pf_map_auspac.m / pf_solve_auspac.m / pf_solve_ramp.m, the a.shape
 %     per-kind switch (ROW 5.6c), the compile/normalise/solve sequence -- pf_class_shocks_
 %     probe.m's (PF) and hyb_class_shocks_probe.m's (HY) own idiom, restated because both
 %     are SCRIPTS.
@@ -55,17 +55,17 @@
 %     measured reason, never a fabricated number.
 %
 % ⭐⭐ THE CAUSE COLUMN IS A CITATION OR IT IS UNATTRIBUTED. For every OUTSIDE band verdict
-% this file looks up (in order): a `why` entry in dd_twin/parity/equivalence_legs.csv keyed
-% on (shock,leg); a DEFECT/RULED line in dd_twin/aux/equivalence_pin.txt keyed the same way;
+% this file looks up (in order): a `why` entry in auspac/parity/equivalence_legs.csv keyed
+% on (shock,leg); a DEFECT/RULED line in auspac/aux/equivalence_pin.txt keyed the same way;
 % a "research/open project issues.md" line naming both the shock and the leg, cited by its
 % nearest preceding "### 1.-NNN" header. If none of the three match, the cell prints
 % UNATTRIBUTED. Nothing here composes a mechanism from memory (clause 4).
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ and probes/ on the path.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ and probes/ on the path.
 % MATLAB may segfault at teardown after a PF/HY run (§1.-66) -- judge by the report token.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'class_table_probe: CWD must be dd_twin/model');
-root = fileparts(pwd);                                     % dd_twin/
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'class_table_probe: CWD must be auspac/model');
+root = fileparts(pwd);                                     % auspac/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 csvdir   = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
@@ -83,7 +83,7 @@ T = 200; W = 160;   % T = solved horizon; W = the INNER WINDOW an extremum may b
 
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin CLASS TABLE PROBE -- ROW 9 (ledger 5.2, register), tag L48P, PROBE-ONLY.\n');
+frep('dd-auspac CLASS TABLE PROBE -- ROW 9 (ledger 5.2, register), tag L48P, PROBE-ONLY.\n');
 frep('rule: research/model_build/dd_twin_port/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin/ratchet.\n');
 frep('legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m''s own\n');
 frep('ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m''s idiom.\n');
@@ -91,11 +91,11 @@ frep('every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doc
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 % ================================================================ P5 ENTRY SNAPSHOT
-[~, sha1raw] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha1raw] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 shaEntry = strtrim(sha1raw);
-[~, pinEntry] = system(sprintf('cd %s && git --no-pager status --porcelain -- dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt dd_twin/aux/equivalence_pin.txt', repo));
+[~, pinEntry] = system(sprintf('cd %s && git --no-pager status --porcelain -- auspac/aux/fx_phase_pin.txt auspac/aux/fx_q1_pos_pin.txt auspac/aux/equivalence_pin.txt', repo));
 [~, legEntry] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
-    'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
+    'auspac/parity/equivalence_legs.csv auspac/parity/biphasic_legs.csv'], repo));
 
 % ==================================================================== THE 12-ARM TABLE
 ARMS = shock_defs('class');
@@ -105,7 +105,7 @@ IX = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
 % -------------------------------------------------------- BACKWARD MODEL (shared, once)
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
-[initB, innov0B, exonB, lastB, bdescB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB, bdescB] = auspac_baseline(T);
 sim0B = simul_backward_model(initB, T, innov0B);
 rs0   = (lastB+1):(lastB+T);                    % R0's own convention (dates-range), UNCHANGED
 [LEGS0, SHADOW0] = shock_legs(rs0);
@@ -216,7 +216,7 @@ for k = 1:nA
     if SKIP(k), continue, end
     for j = 1:nL
         cname = LEGNAMES{j};
-        if isempty(LEGS0{j,3}), continue, end   % NULL leg, no twin object
+        if isempty(LEGS0{j,3}), continue, end   % NULL leg, no auspac object
         x = LEGS0{j,3}(S1B{k}, sim0B);
         if HASCSV(k)
             C = CTAB{k}; cv = C.(cname); HC = height(C);
@@ -225,8 +225,8 @@ for k = 1:nA
             if ph_un, cref = clr; tref = x(end); qused = HC;
             else,     cref = cp;  [~, tq] = max(abs(x)); tref = x(tq); qused = cq;
             end
-            % ROW 11.16: the twin's OWN argmax quarter (tq) is carried beside the cert quarter, because
-            % R50's lobe rule (§1.-409) asks whether THE TWIN's argmax moved, and qused is production's.
+            % ROW 11.16: the auspac's OWN argmax quarter (tq) is carried beside the cert quarter, because
+            % R50's lobe rule (§1.-409) asks whether THE AUSPAC's argmax moved, and qused is production's.
             if ph_un, tqq = NaN; else, tqq = tq; end
             R0.(field_key(sh)).(cname) = struct('val', tref, 'q', qused, 'ph_un', ph_un, ...
                 'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', false, 'tq', tqq);
@@ -247,7 +247,7 @@ DATE0 = dates('1900Q1'); rsF = DATE0:(DATE0+(T-1));
 [LEGSf, SHADOWf] = shock_legs(rsF);
 mk_ds = @(oo) dseries(oo.endo_simul(:, mlP_pf+(1:T))', DATE0, M_.endo_names);
 b0pf = S0.fullb; b0pf.guess = S0.ooT0.endo_simul;
-[oo0pf, d0pf] = pf_solve_twin(T, S0.a, b0pf);
+[oo0pf, d0pf] = pf_solve_auspac(T, S0.a, b0pf);
 okBasePF = d0pf.ok && d0pf.relres < 1e-10;
 frep('PF NO-SHOCK REFERENCE: converged %s, relres %.3e : %s\n\n', string(d0pf.ok), d0pf.relres, string(okBasePF));
 if ~okBasePF, allpass = false; end
@@ -301,7 +301,7 @@ for k = 1:nA
     % ⚠ AND THE CELL IS LABELLED. A number produced by a different route than its neighbours must
     %    SAY so or the table quietly mixes two objects: the reason string carries FALLBACK-PEREQ.
     b1 = S0.fullb; b1.shock = true; b1.guess = oo0pf.endo_simul;
-    [oo1, d1] = pf_solve_twin(T, a_arm, b1);
+    [oo1, d1] = pf_solve_auspac(T, a_arm, b1);
     conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
     route_pf = '';
     if ~conv
@@ -335,7 +335,7 @@ frep('\n');
 % ================================================================ THE HY COLUMN (per arm/leg)
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');   % re-assert BACKWARD is current before re-baselining (hyb_class_shocks_probe.m's own order)
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH, ~] = twin_baseline(2*T);
+[initH, innov0H, exonH, lastH, ~] = auspac_baseline(2*T);
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 assert(~isempty(ishkH), 'class_table_probe: res_AU_I_GAP not exogenous of the backward model');
 BinitH = zeros(numel(enames), M_.maximum_lag);
@@ -347,7 +347,7 @@ for j = 1:numel(xnamesB), XallH(:,j) = innov0H{xnamesB{j}}.data; end
 % of that file is hyb_monetary_irf.m -- LAST inside run_pf_battery.m, a different MATLAB process,
 % an earlier leg of run_step.sh. So the HY column of the D2/D3 instrument scored whatever the
 % previous leg left behind. Row 8.1 met the LOUD form (the PF battery aborted, the stale file
-% lacked 8.1's three new exogenous, and pf_map_twin handed pf_solve_twin:127 a zero index).
+% lacked 8.1's three new exogenous, and pf_map_auspac handed pf_solve_auspac:127 a zero index).
 % ⛔ The SILENT form is worse: a COEFFICIENT-ONLY change leaves every name list identical, so
 % nothing throws and this column simply scores THE PREVIOUS MODEL -- a wrong number, not a stop.
 % ⇒ the coupling is REMOVED rather than detected: same builder, same arguments as the exhibit's,
@@ -357,7 +357,7 @@ frep('HY MODEL BUILT HERE (row 11.6; NOT inherited): mode=%s pac=%d fin.on=%d fi
      bHybCT.mode, bHybCT.pac, bHybCT.fin.on, bHybCT.fin.H);
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
 frep('HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=%d, a0.shock=%.6f, a0.mlP=%d\n\n', a0h.ishk, a0h.shock, a0h.mlP);
 mlP_hy = a0h.mlP;
 mk_dsH = @(oo) dseries(oo.endo_simul(:, mlP_hy+(1:T))', DATE0, M_.endo_names);
@@ -449,7 +449,7 @@ regtxt = fileread(regfile); reglines = splitlines(regtxt);
 hdrq = find(~cellfun(@isempty, regexp(reglines, '^### 1\.-\d+', 'once')));
 
 % ---- PRODUCTION verdicts, parsed from the STANDING equivalence_report.txt CLASS BANDS block.
-% Needed for the INHERITED/TWIN-OWN split (§7.6(3)): "is production ALSO outside this band?" is a
+% Needed for the INHERITED/AUSPAC-OWN split (§7.6(3)): "is production ALSO outside this band?" is a
 % COMPUTED fact, not an attribution. ⚠ the standing block covers R0's rows only, so a leg absent
 % from it yields prod verdict '' and the split is reported UNKNOWN rather than guessed.
 PRODMAP = {};
@@ -466,7 +466,7 @@ try
 catch
 end
 frep('PRODUCTION verdicts parsed from the standing CLASS BANDS block: %d row(s) -- used ONLY for\n', size(PRODMAP,1));
-frep('the INHERITED/TWIN-OWN split, which is COMPUTED from them, never composed.\n\n');
+frep('the INHERITED/AUSPAC-OWN split, which is COMPUTED from them, never composed.\n\n');
 
 % ==================================================================== THE TABLE ITSELF
 frep('================================================================================\n');
@@ -493,7 +493,7 @@ for k = 1:nA
     for j = 1:nL
         cname = LEGNAMES{j};
         if isempty(LEGS0{j,3})
-            frep('  %-28s NULL LEG (no twin counterpart, all regimes)\n', cname);
+            frep('  %-28s NULL LEG (no auspac counterpart, all regimes)\n', cname);
             continue
         end
         % ---- band lookup for this (shock,leg) ----
@@ -510,9 +510,9 @@ for k = 1:nA
         if isfield(R0.(fk), cname)
             m = R0.(fk).(cname); n_scorable.R0 = n_scorable.R0 + 1;
             % ⚠ m.q is the CERTIFICATE's argmax quarter (equivalence_battery's own convention),
-            % NOT the twin's own. Labelled as such so the column is not misread as a twin peak.
-            % ROW 11.16: `twin-qN` = the twin's own argmax quarter (read by check_three_regime's R50 test).
-            qtag = ternary(m.ph_un, sprintf('Q%d(cert-q,horizon)', m.q), sprintf('Q%d(cert-q,twin-q%d)', m.q, m.tq));
+            % NOT the auspac's own. Labelled as such so the column is not misread as a twin peak.
+            % ROW 11.16: `auspac-qN` = the auspac's own argmax quarter (read by check_three_regime's R50 test).
+            qtag = ternary(m.ph_un, sprintf('Q%d(cert-q,horizon)', m.q), sprintf('Q%d(cert-q,auspac-q%d)', m.q, m.tq));
             r0s = sprintf('%+9.4f @%s', m.val, qtag);
             if hasband, r0v = band_verdict(m.val, lo, hi); end
         else
@@ -533,7 +533,7 @@ for k = 1:nA
             pfs = sprintf('%+9.4f @Q%-3d%s', m.val, m.q, bnd);
             if hasband, pfv = band_verdict(m.val, lo, hi); end
         else
-            pfs = '(no twin object)'; n_unscorable.PF{end+1} = sprintf('%s%s/%s: no twin object', sh.cert, sh.arm, cname);
+            pfs = '(no auspac object)'; n_unscorable.PF{end+1} = sprintf('%s%s/%s: no auspac object', sh.cert, sh.arm, cname);
         end
         % ---- HY ----
         hys = ''; hyv = 'NA';
@@ -548,7 +548,7 @@ for k = 1:nA
             hys = sprintf('%+9.4f @Q%-3d%s', m.val, m.q, bnd);
             if hasband, hyv = band_verdict(m.val, lo, hi); end
         else
-            hys = '(no twin object)'; n_unscorable.HY{end+1} = sprintf('%s%s/%s: no twin object', sh.cert, sh.arm, cname);
+            hys = '(no auspac object)'; n_unscorable.HY{end+1} = sprintf('%s%s/%s: no auspac object', sh.cert, sh.arm, cname);
         end
         bandtxt = ternary(hasband, sprintf('%s..%s', num2str(lo), num2str(hi)), '(no band)');
         frep('  %-28s %-9s %-24s %-9s %-24s %-9s %-24s\n', cname, bandtxt, r0s, r0v, pfs, pfv, [hys ' (' hyv ')']);
@@ -561,22 +561,22 @@ for k = 1:nA
         % ---- CAUSE, only for OUTSIDE ----------------------------------------------------
         % ⛔ CORRECTED 2026-09-07 BEFORE LANDING. The first build cited equivalence_legs.csv's
         % `why` for EVERY outside verdict and reported 64 of 64 CITED, 0 UNATTRIBUTED. That was a
-        % CATEGORY ERROR: `why` explains the leg's PARITY verdict (twin against the CERTIFICATE),
-        % while a class-band OUTSIDE is twin against the REFERENCE MODELS. Different questions --
+        % CATEGORY ERROR: `why` explains the leg's PARITY verdict (auspac against the CERTIFICATE),
+        % while a class-band OUTSIDE is auspac against the REFERENCE MODELS. Different questions --
         % and it produced e.g. `exports_pct` OUTSIDE in all three regimes with the cause reading
         % "inside the certificate band". A citation that is ALWAYS available discriminates nothing.
         % ⇒ the split below is COMPUTED from the PRODUCTION verdict already in this table, which is
         % also what SYNTHESIS §7.6(3) asks for (inherited vs own), and a citation is DEMANDED ONLY
-        % where the miss is the twin's OWN.
+        % where the miss is the auspac's OWN.
         verds = struct('R0', r0v, 'PF', pfv, 'HY', hyv);
         for rg = {'R0','PF','HY'}
             rgn = rg{1};
             if ~strcmp(verds.(rgn), 'OUTSIDE'), continue; end
-            % ⛔ CORRECTED 2026-09-07 ON THE VERIFIER READ: "both OUTSIDE" does NOT imply the twin
+            % ⛔ CORRECTED 2026-09-07 ON THE VERIFIER READ: "both OUTSIDE" does NOT imply the auspac
             % reproduces production. They can be outside on OPPOSITE SIDES (measured: eps_s/
-            % policy_rate_ann_pp twin +0.2088 above hi against production -0.3615 below lo), or
+            % policy_rate_ann_pp auspac +0.2088 above hi against production -0.3615 below lo), or
             % outside the same side with OPPOSITE SIGNS. INHERITED now requires SAME SIDE and same
-            % sign; otherwise it is OPPOSED, which is a twin-own miss of the worst kind, not an
+            % sign; otherwise it is OPPOSED, which is a auspac-own miss of the worst kind, not an
             % inherited one. The side is COMPUTED from the band, never asserted.
             switch rgn, case 'R0', tvs = r0s; case 'PF', tvs = pfs; otherwise, tvs = hys; end
             tv = NaN; if ~isempty(regexp(tvs, '[-+][0-9.]+', 'once')), tv = str2double(regexp(tvs, '[-+][0-9.]+', 'match', 'once')); end
@@ -587,18 +587,18 @@ for k = 1:nA
             samesign = isfinite(tv) && isfinite(pv) && (sign(tv) == sign(pv));
             if isempty(prodv)
                 n_unknown = n_unknown + 1;
-                frep('      CAUSE[%s]: SPLIT UNKNOWN -- production''s verdict on this band is not in the standing CLASS BANDS block %s, so INHERITED-vs-TWIN-OWN cannot be computed and is NOT guessed.\n', rgn, prods);
+                frep('      CAUSE[%s]: SPLIT UNKNOWN -- production''s verdict on this band is not in the standing CLASS BANDS block %s, so INHERITED-vs-AUSPAC-OWN cannot be computed and is NOT guessed.\n', rgn, prods);
             elseif strcmp(prodv, 'OUTSIDE') && ~(strcmp(sideT, sideP) && samesign)
                 n_opposed = n_opposed + 1;
-                frep('      CAUSE[%s]: ⛔ OPPOSED -- production is also OUTSIDE (%s) but NOT the same miss: twin %s the band, production %s it%s. "Both outside" does NOT make this inherited; the twin does NOT reproduce production here. TWIN-OWN of the worst kind.\n', ...
+                frep('      CAUSE[%s]: ⛔ OPPOSED -- production is also OUTSIDE (%s) but NOT the same miss: auspac %s the band, production %s it%s. "Both outside" does NOT make this inherited; the auspac does NOT reproduce production here. AUSPAC-OWN of the worst kind.\n', ...
                      rgn, prods, sideT, sideP, ternary(samesign, '', ', and their SIGNS DIFFER'));
             elseif strcmp(prodv, 'OUTSIDE')
                 % production is outside the same band: the miss is INHERITED, and that is a
                 % COMPUTED fact from this table's own PRODUCTION column, not an attribution.
                 n_inherit = n_inherit + 1;
-                frep('      CAUSE[%s]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (%s; both %s, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the twin reproduces production''s miss, so it is a ticket, not a twin stage (§7.6(3)).\n', rgn, prods, sideT);
+                frep('      CAUSE[%s]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (%s; both %s, same sign). COMPUTED from the PRODUCTION column and the band, not cited: the auspac reproduces production''s miss, so it is a ticket, not a auspac stage (§7.6(3)).\n', rgn, prods, sideT);
             else
-                % production INSIDE, twin OUTSIDE: the miss is the TWIN'S OWN and needs a citation.
+                % production INSIDE, auspac OUTSIDE: the miss is the AUSPAC'S OWN and needs a citation.
                 % ⛔ CORRECTED ON THE VERIFIER READ: find_cause is keyed on (shock,leg) ONLY, so a
                 % PF/HY miss was being cited to R0's PARITY `why`. That is the same category error
                 % one level down. A citation drawn from an R0-only source may be quoted for R0; for
@@ -609,10 +609,10 @@ for k = 1:nA
                 end
                 if isempty(ctxt)
                     n_unattr = n_unattr + 1;
-                    frep('      CAUSE[%s]: TWIN-OWN, UNATTRIBUTED (production INSIDE at %s; no equivalence_pin.txt row or register line names both %s and %s)\n', rgn, prods, sh.cert, cname);
+                    frep('      CAUSE[%s]: AUSPAC-OWN, UNATTRIBUTED (production INSIDE at %s; no equivalence_pin.txt row or register line names both %s and %s)\n', rgn, prods, sh.cert, cname);
                 else
                     n_cited = n_cited + 1;
-                    frep('      CAUSE[%s]: TWIN-OWN -- [%s] %s\n', rgn, csrc, wraptxt(ctxt, 100, 16));
+                    frep('      CAUSE[%s]: AUSPAC-OWN -- [%s] %s\n', rgn, csrc, wraptxt(ctxt, 100, 16));
                 end
             end
         end
@@ -685,16 +685,16 @@ frep('   P2 can reproduce the standing report byte-for-byte).\n\n');
 % ==================================================================== P4: CAUSE COUNTS
 frep('P4 ⭐⭐ CONTROL -- CAUSE COLUMN, split as SYNTHESIS §7.6(3) asks:\n');
 frep('   INHERITED (production ALSO outside the band -- COMPUTED, not cited) : %d\n', n_inherit);
-frep('   OPPOSED (production also outside but the OTHER side/sign -- twin-own) : %d\n', n_opposed);
-frep('   TWIN-OWN, CITED (production INSIDE; citation printed)              : %d\n', n_cited);
-frep('   TWIN-OWN, UNATTRIBUTED (production INSIDE; no citation found)      : %d\n', n_unattr);
+frep('   OPPOSED (production also outside but the OTHER side/sign -- auspac-own) : %d\n', n_opposed);
+frep('   AUSPAC-OWN, CITED (production INSIDE; citation printed)              : %d\n', n_cited);
+frep('   AUSPAC-OWN, UNATTRIBUTED (production INSIDE; no citation found)      : %d\n', n_unattr);
 frep('   SPLIT UNKNOWN (production not in the standing block; NOT guessed)   : %d\n', n_unknown);
 frep('   INVENTED (a mechanism composed here rather than cited)             : %d\n', n_invented);
 % ⚠ the historical figure must count EVERY outside cell the first build cited, which includes
 % the 7 now re-classed OPPOSED -- omitting them printed 57 against the row file's 64.
 frep('   ⚠ THE FIRST BUILD OF THIS PROBE REPORTED %d CITED / 0 UNATTRIBUTED by quoting\n', n_inherit + n_opposed + n_cited + n_unattr + n_unknown);
-frep('   equivalence_legs.csv''s `why` for EVERY outside verdict. That column answers twin-vs-\n');
-frep('   CERTIFICATE and a class band asks twin-vs-REFERENCE-MODELS: a citation that is always\n');
+frep('   equivalence_legs.csv''s `why` for EVERY outside verdict. That column answers auspac-vs-\n');
+frep('   CERTIFICATE and a class band asks auspac-vs-REFERENCE-MODELS: a citation that is always\n');
 frep('   available discriminates nothing, and it produced an OUTSIDE whose cause read "inside\n');
 frep('   the certificate band". Corrected before landing; UNATTRIBUTED is now a real outcome.\n');
 frep('   (INVENTED must be 0 by construction -- every printed cause is either a citation lookup\n');
@@ -714,12 +714,12 @@ for ii = 1:numel(n_unscorable.HY), frep('       %s\n', n_unscorable.HY{ii}); end
 frep('\n');
 
 % ==================================================================== P5: NO NEW SURFACE
-[~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
 [~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
-[~, pinExit] = system(sprintf('cd %s && git --no-pager status --porcelain -- dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt dd_twin/aux/equivalence_pin.txt', repo));
+[~, pinExit] = system(sprintf('cd %s && git --no-pager status --porcelain -- auspac/aux/fx_phase_pin.txt auspac/aux/fx_q1_pos_pin.txt auspac/aux/equivalence_pin.txt', repo));
 [~, legExit] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
-    'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
+    'auspac/parity/equivalence_legs.csv auspac/parity/biphasic_legs.csv'], repo));
 % ⭐⭐⭐ ROW 7.4 (2026-09-12): THE HARDCODED MODEL HASH IS REMOVED, AND IT IS EXACTLY THE HAZARD
 % CLAUDE.md NAMES ("Never hardcode pin values into scripts or doc headers ... hardcoded baselines
 % have silently decoupled from the model at least three times").
@@ -765,7 +765,7 @@ frep('CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): %s -- P1=%s P2=%s P4=%s P5=%s
 fclose(fid);
 
 if ~allpass
-    error('class_table_probe: one or more controls FAILED -- see dd_twin/probes/class_table_report.txt');
+    error('class_table_probe: one or more controls FAILED -- see auspac/probes/class_table_report.txt');
 end
 
 % ======================================================================== LOCAL FNS

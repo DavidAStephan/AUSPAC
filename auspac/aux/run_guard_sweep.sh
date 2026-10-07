@@ -1,0 +1,104 @@
+#!/bin/zsh
+# run_guard_sweep.sh — THE CANONICAL AUSPAC GUARD SWEEP.
+#
+# ⭐⭐⭐ WHY THIS FILE EXISTS, and it is the fix for a root cause rather than for one guard.
+# Until 2026-09-01 the sweep list lived ONLY in the §E command block of
+# research/sessions_archive/NEW_SESSION_PROMPT.md — a PROSE driver that is rewritten from scratch every
+# session. `check_identity_histories.py` (CHECK H) was never in that list, was in no other
+# automated path either (not run_step.sh, not run_block_check.sh, not .githooks/pre-commit),
+# and was therefore NEVER RUN. It had been FAILING since 2026-08-31: BGP2 moved the AU_KM_L
+# re-trend rate in mining.mod to au_g_km and left mining.m's history on au_g_y, so the
+# history disagreed with its own compiled equation by exactly (au_g_km - au_g_y)/100 =
+# -0.0020026 per quarter — the identical 0.0020026 that sat in every PF Newton-failure
+# diagnostic for a day while every other guard stayed green.
+#
+# ⛔ THE LESSON IS NOT "ADD CHECK H". It is that a list of guards kept in prose is a list
+# that silently shrinks. The list belongs in code, where a guard can only leave it by an
+# edit that shows up in a diff.
+#
+#   zsh auspac/aux/run_guard_sweep.sh
+#
+# Judge by the printed verdicts, never by the exit code (§1.-66). Guards that are FAILING
+# BY DESIGN at any moment (e.g. U and W between a landing and its re-pin) are still run and
+# still printed — this script states the state, it does not decide whether the state is ok.
+set -u
+cd "$(dirname "$0")/../.."
+
+# ⚖ ROW P0.1 (= N0.3, register §1.-580, 2026-09-25): CHECK Z (check_equivalence, the production-parity DEFECT
+#   ratchet) and CHECK Q (check_pin_freshness, the notes of equivalence_pin.txt) are RETIRED from the sweep with
+#   the parity battery they read. A guard that fails in every battery is not a guard. Both stay runnable by hand;
+#   their last runs on L135A are sealed in auspac/parity/retired_parity_L135A/check_{Z,Q}_last_run.txt.
+GUARDS=(
+  check_belief_fidelity      # B  belief-vector fidelity vs production's frozen h
+  check_frozen_states        # F  a belief state the LIVE model cannot move
+  check_coverage             # C  the full-fidelity COVERAGE ratchet
+  check_provenance           # V
+  check_claim_names          # R
+  check_auspac_claims          # T  absence-claims contradicted by the compiled model
+  check_cherrypick           # S
+  check_ledger_freshness     # L
+  check_auspac_structure       # X  zero-loaded / structural ratchet
+  check_auspac_alignment       # Y
+  check_param_shadowing      # D
+  check_auspac_irf             # U  AUSPAC-IRF pin
+  check_frozen_parity        # W  the SEALED parity record
+  check_zero_lock            # A
+  check_identity_histories   # H  ⭐ ADDED 2026-09-01 (U1). See the header. It was in NO path.
+  check_workflow_status      # O  ⭐ ADDED 2026-09-02: the ECB-audit workflow ledger
+  check_unit_bridges         # BR ⭐ ADDED 2026-09-02 (ladder row 0.4): LHS/RHS unit-class bridge
+                             #    products on ported scale coefficients. FAILS BY DESIGN on T1
+                             #    (au_s_pi, OPEN) until ladder row 1.3 lands the x100 bridge.
+                             #    (research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md) must
+                             #    cite a real battery token and register entry for every LANDED /
+                             #    REVERTED / RULED row. A plan kept in prose has no status.
+  check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
+                             #    weightless states inside the AUSPAC's MINTED h-vectors, same-unit-class,
+                             #    across all eleven vectors.
+  check_mce_form             # MF ⭐ ADDED 2026-09-04 (ladder row 4a-B7): derives consumption_joint_mce.mod's
+                             #    on-disk AU_I10Y_GAP FORM and compares it to build_joint_mce.m's declared
+                             #    FIN_DEFAULT; the sidecar stamp is read for the message only (S2), never
+                             #    trusted for the verdict (S1). Not in the sealed manifest -- no other guard
+                             #    reads this file.
+  check_pin_provenance       # PP ⭐ ADDED 2026-09-08 (register §1.-376, the principal's ruling).
+                             #    The POST-COMMIT half of pin provenance: a MEASURED pin row may
+                             #    change only in a commit that ALSO carries the battery token whose
+                             #    run produced it. check_stage S4 asks the same question BEFORE the
+                             #    commit exists, so it can only ever answer it from in-file evidence
+                             #    a hand can also write -- nine designs, eight accepting paths
+                             #    (§1.-375). The two are COMPLEMENTARY, not redundant: S4 blocks a
+                             #    stage, PP audits the record, retroactively and forever.
+  check_auspac_regime_table    # TT ⭐ ADDED 2026-09-14 (row 12.1): the RDP's three-regime auspac table
+  check_rdp_estimates_table  # RDP-H ⭐ ADDED 2026-09-26 (row RDP1, §1.-618): the RDP Appendix H table of the dd-form model's R89 estimates
+                             #    (tables/tab_s11_auspac_three_regime.tex) must regenerate byte-identically
+                             #    from the live class table -- a generated .tex that can go stale silently
+                             #    is Check U's defect in a new place.
+  check_scenario_tool        # SCN ⭐ ADDED 2026-09-28 (row DH6.1, register §1.-675): one conditioning loop (auspac/scenario/condition_path.m),
+                             #    disclosures owned by register entries, example scenario reports fresh on the live model and walled.
+  check_rebase_calibration   # RC ⭐ ADDED 2026-09-21 (ROW N1.6d, register §1.-492): auspac_baseline's DEFAULT convention READS two
+                             #    steady-state scalars from parity/rebase_calibration.txt, stamped with the MD5 of the model they
+                             #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
+                             #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
+  check_sector_layer         # SEC ⭐ ADDED 2026-09-21 (multi-industry layer, registers §1.-510..-512): the five sector levels + the wedge
+                             #    ADD UP to GDP, the nominal shares SUM TO ONE on three paths, every sector SCALES on a permanent
+                             #    productivity shock, and the mining share RISES on a permanent terms-of-trade rise. Reads
+                             #    probes/sector_layer_report.txt (zsh auspac/run_sector_probe.sh); a report made on another model,
+                             #    or a truncated one, is NOT MEASURED -- never a pass.
+  check_spiral_drift         # SD ⭐ ADDED 2026-09-16 (R65, register §1.-449): R51 pins the spiral
+                             #    state as `STATE | host | p | margin` and its comparator tests the
+                             #    STATE WORD ONLY -- so the most-parked HOST can change identity
+                             #    under an unchanged word and pass in silence. SD compares the host,
+                             #    prints the pinned p trajectory so a creep along the band edge reads
+                             #    as a TREND rather than as a run of binary flips, and DISCLOSES the
+                             #    knife-edge without failing on it. ⛔ It is the hardening that PAID
+                             #    for refusing §1.-446's proposed dead band, not a softening of R51.
+)
+
+for g in "${GUARDS[@]}"; do
+  printf "%-28s " "$g"
+  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1
+done
+
+# ⭐ ADDED 2026-09-29 (register §1.-695): CHECK FZ -- the feature reference archive/au_pac.mod is FROZEN. It lives in archive/aux
+#    beside the reference's other guards, so it is run here by path rather than through the GUARDS list.
+printf "%-28s " "check_frozen_reference"
+python3 auspac/aux/check_frozen_reference.py 2>&1 | grep -E "^CHECK FZ" | tail -1

@@ -19,7 +19,7 @@ committed, branched or stashed.
 The typed 1e-9 is only a meaningful wall while every equation's own variables are
 small enough that 1e-9 sits **above** the double-precision floor `8·eps(S)` of the
 scale `S` they are written on. S1 measured that it does not
-(`dd_twin/probes/scale_inventory_report.txt`, run 2026-08-22, trend-ON baseline,
+(`auspac/probes/scale_inventory_report.txt`, run 2026-08-22, trend-ON baseline,
 T = T_ec = 346 derived from `au_ecm_pac_mining` = 0.034715):
 
 | variable | S_hist | S at Q346 | 8·eps(S) | above the typed 1e-9? |
@@ -53,7 +53,7 @@ off, and it is why §5's horizon disclosure exists.
 ## §1 — THE UNITS MAP (what rescales, by what, and where the visible bridge is)
 
 Two bridges, each named, each applied **ONCE per series at the point the raw series is
-read in `dd_twin/data/build_dbase.m`**, each carrying a one-line comment naming the
+read in `auspac/data/build_dbase.m`**, each carrying a one-line comment naming the
 unit class (the two-unit-class doctrine; the §1.-76 `/1000` precedent).
 
 ### Bridge 1 — `$m → $bn`, divide by 1000
@@ -184,7 +184,7 @@ restore discipline).
 **Any unexplained mover is a STOP** — the change is reverted and the finding written
 up, exactly as §1.-90 did.
 
-**S4 (the re-applied port) passes iff:** with `dd_twin/probes/scale_inventory.m`'s
+**S4 (the re-applied port) passes iff:** with `auspac/probes/scale_inventory.m`'s
 wall UNCHANGED at the typed 1e-9 and `dynatol.f` UNCHANGED at 1e-9,
 
 7. `nairu_probe_A` LEG A1 reads **D ≥ 347** (the full T_ec) — the §1.-93 measurement

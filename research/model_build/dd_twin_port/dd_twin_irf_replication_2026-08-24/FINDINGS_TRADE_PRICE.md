@@ -3,8 +3,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-25 -->
 <!-- twin-mod-sha1: 6bedf259de8e10aab131498e7b8f3a2168f56c52 (VERIFIED at run time by the probe itself) -->
 
-Instrument `dd_twin/probes/trade_price_probe.m` (+ `run_trade_price_probe.m`), report
-`dd_twin/probes/trade_price_probe_report.txt`, log `dd_twin/trade_price.log`.
+Instrument `auspac/probes/trade_price_probe.m` (+ `run_trade_price_probe.m`), report
+`auspac/probes/trade_price_probe_report.txt`, log `auspac/trade_price.log`.
 Token: **`TRADE PRICE PROBE: MEASURED`**. 17 mechanical scans, 4 controls, 3 passes with the
 amendment between passes recorded in the script header (§0.2). Predictions were pre-registered
 in the script header (§0.1) before the first run; both anchors are verified inside the script.
@@ -282,6 +282,6 @@ standing note that the two `AU_S_BAR` lines must be **pruned, not left standing*
 lands. **The guard is working exactly as built: it checks EXISTENCE, and an absence claim is
 indistinguishable from a wrong one until a human adjudicates it.**
 
-New files: the two probe scripts, the probe report, `dd_twin/trade_price.log`, four lines in
+New files: the two probe scripts, the probe report, `auspac/trade_price.log`, four lines in
 `claim_names_pin.txt`, this memo, `SCOPING_P72_TRADE_PRICE.md`, and the successor driver
 `research/sessions_archive/NEXT_SESSION_dd_twin_TOT_BUNDLE.md`.

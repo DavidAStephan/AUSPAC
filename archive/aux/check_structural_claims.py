@@ -242,7 +242,7 @@ def main():
 
 
 # =====================================================================================
-# Section 2 -- POSITIVE-LIVENESS claims (2026-09-02, dd-twin ECB-audit ladder row 0.4; P12).
+# Section 2 -- POSITIVE-LIVENESS claims (2026-09-02, dd-auspac ECB-audit ladder row 0.4; P12).
 # Check E's original grammar judges ABSENCE claims ("X feeds nothing live"). The 2026-09-02 audit
 # (research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/E_production_errors_vs_ecb.md, P12) found the mirror
 # class in au_pac.mod's own comments: POSITIVE claims that name consumers the graph does not have --
@@ -265,7 +265,7 @@ def main():
 # @#define macro indirection) for it, where <key> is the first 10 hex of the
 # sha1 of the normalised comment text -- keyed on TEXT, not line number, so the pin survives
 # edits elsewhere in the file. A TICKETED claim is printed every run and never re-flagged; the
-# guard fires on the NEXT one. archive/ is READ-ONLY for the twin programme, so the two P12 sites
+# guard fires on the NEXT one. archive/ is READ-ONLY for the auspac programme, so the two P12 sites
 # are TICKETED (production ticket P12) rather than edited here.
 # CONTROLS: --controls runs three synthetic cases that must produce the stated verdicts.
 import hashlib

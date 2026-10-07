@@ -232,7 +232,7 @@ through NFA → S_GAP for the first time.
 
 ## Amendment 2: row NL6-C1c on L158A + C1b (written 2026-09-27, before any C1c build; nothing edited, nothing run)
 
-Record: L158A (mod_sha1 76a0d45c6116) with C1b in the tree. C1b's edits are present in `dd_twin/blocks/financial.mod`, for example :232-238 and :303-305 [S]. Binding rulings: R109, R110 and R111 (register §1.-641). Marks used below: [S] read in code or an artefact · [I] inferred · [PE] partial-equilibrium algebra · [A] assumed-absent. §1's C1c equations are unchanged. This amendment replaces §2 lines 135-139, §4 clauses 4-5 as they concern the Tier 0 line, and the anchors in §1 C1c.
+Record: L158A (mod_sha1 76a0d45c6116) with C1b in the tree. C1b's edits are present in `auspac/blocks/financial.mod`, for example :232-238 and :303-305 [S]. Binding rulings: R109, R110 and R111 (register §1.-641). Marks used below: [S] read in code or an artefact · [I] inferred · [PE] partial-equilibrium algebra · [A] assumed-absent. §1's C1c equations are unchanged. This amendment replaces §2 lines 135-139, §4 clauses 4-5 as they concern the Tier 0 line, and the anchors in §1 C1c.
 
 ### A2.1 The Tier 0 STOP line, restated (R111)
 **Statistic.** On the R0 no-shock path (`twin_baseline(200)`, `simul_backward_model`):
@@ -381,10 +381,10 @@ Files:
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/yen_seam_probe_report.txt
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/yen_tail_probe_report.txt
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/apply_NL6C1b.py
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/financial.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/financial.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pf_gates_twin_report.txt
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_probe.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/financial.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/financial.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/gates/pf_gates_auspac_report.txt
+- /Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_probe.m
 
 ---
 
@@ -397,5 +397,5 @@ Files:
    - The statement "HH_COR's PASS is not predicted" stands on A2.3's own [A] ("I cannot bound this"), not on the table.
    - HH_COR's band [0.9890, 0.9950] stays as a disclosure. **D5 decides; a FAIL is REVERT.**
 3. **(minor) A2.2's ΔNFA sign is REPORTED, not predicted.** ΔNFA/G and the sign at Q20/Q200 are measured disclosures; any miss (above G or negative) is disclosed and attributed to a named channel, never a kill. This is §1.-645 P8's lesson.
-4. **(minor) P4b is pasted.** Today's `dd_twin/parity/biphasic_legs.csv` has exactly one pair with lobe ratio ≥ 0.95: `eps_ustar/cpi_inflation_qtr_pp`, ratio 0.9994, t1b_sign_ok 0, T1b-NEGL (CERT-NEGLIGIBLE). It is in the FRAGILE class, and the file itself belongs to the parity battery retired at §1.-580.
+4. **(minor) P4b is pasted.** Today's `auspac/parity/biphasic_legs.csv` has exactly one pair with lobe ratio ≥ 0.95: `eps_ustar/cpi_inflation_qtr_pp`, ratio 0.9994, t1b_sign_ok 0, T1b-NEGL (CERT-NEGLIGIBLE). It is in the FRAGILE class, and the file itself belongs to the parity battery retired at §1.-580.
 5. **(note) R8:** clause 3's status "not in force" for this battery is consistent with the register (R44 retired the R8 block with clause 3 for this battery).

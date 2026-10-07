@@ -49,7 +49,7 @@ Mass accounting (Σ\|coef\| = 7.652254): WRITTEN 99.99972 %; MOVABLE on an IRF 8
 ## §1 THE CHANGE
 **(b) PORT THE LITERAL** (bit-equal coefficients, production's Φ): recomputing over the twin's own Φ needs a companion the twin does not compile (the core is mint-only); ROUTE T (`consumption.mod:593-599`) ran exactly that for `pv_yh` and returned production's literal to 4.9e-13 — a recompute is a probe, not this stage. **(d) NEW STATE `AU_PV_I`, `AU_I10Y_GAP` re-pointed to it:** `AU_I10Y_GAP` keeps its name and residual, so all eight readers inherit the new law with zero textual change (`fiscal.mod` untouched); matches production's object boundary; leaves `res_AU_I10Y` where the inversion expects it; gives Check H a new residual-free row. endo +1. The readers' comments ("the analogue of `pv_i` alone", `financial.mod:628`, `fiscal.mod:649`) become exactly true — restated, not superseded.
 
-### `dd_twin/blocks/financial.mod` (6 edits; every anchor exactly once)
+### `auspac/blocks/financial.mod` (6 edits; every anchor exactly once)
 | # | anchor | becomes |
 |---|---|---|
 | 1 | the bare declaration line `AU_I10Y_GAP` (`:61`, whole line) | that line, then `// ---- LADDER ROW 3.1: production's pv_i (au_pac.mod:2821-2825), the belief-companion VAR-PV of the policy-rate gap over the twin's LIVE core states, PERCENT/q, SS 0 (deviation form); RESIDUAL-FREE.` and `AU_PV_I` |
@@ -83,7 +83,7 @@ Mass accounting (Σ\|coef\| = 7.652254): WRITTEN 99.99972 %; MOVABLE on an IRF 8
 ```
 Comment block must state: the object and κ₁₀; SS-exact deviation form (`AU_PV_I → 0` at SS: every gap 0, `AU_IBAR → au_iss_dom`, `AU_PI_M → au_pi_ss`, `AU_DPCOM → 0`); the five bridges and the ASSERTED ABSENCE of a bridge on the other nine; `piQ` refused with its mass and DATA ground; the live-vs-belief substitution inherited from `AU_PV_YH`; the `s_gap` resonance disclosure with 2.97e-5; `AU_TP_GAP`/`AU_CP_GAP` still not wired.
 
-### `dd_twin/blocks/financial.m`
+### `auspac/blocks/financial.m`
 | # | anchor | change |
 |---|---|---|
 | A | `M_.params(strcmp(M_.param_names, 'au_i10y_i0')) = w(1);` / `…'au_i10y_i1')) = w(2);` (`:182-183`) | DELETE both; keep the `Hq`/`A`/`w`/`span40` derivation and its stationarity assert as a REPORT-ONLY comparator (`r31_w0 = w(1); r31_w1 = w(2);`) printed beside the literal's `AU_I_GAP(-1)` loading |
@@ -105,10 +105,10 @@ dbase.AU_PV_I = dseries(h31, dbase.dates(1), 'AU_PV_I');
 ### Other live files reading the retired names
 | file | site | change |
 |---|---|---|
-| `dd_twin/parity/monetary_irf.m` | `:435-436` `pval('au_i10y_i0')` | rewrite the attribution sentence: `AU_I_GAP → AU_PV_I (+0.206162 at lag 1) → AU_I10Y_GAP → AU_RKB_GAP` (in the battery) |
-| `dd_twin/probes/rkb_channel_probe.m` | `:53,56,63` | same substitution (its report is cited in `monetary_irf_report.txt:134`) |
-| `dd_twin/probes/fragility_probe.m` | `:100` name list | drop `'au_i10y_i0'` (the `au_okun`/`au_u_rho` precedent `:101-102`) |
-| `dd_twin/model/build_joint_mce.m` | `:165` regex, `:49` comment | DO NOT EDIT: `FIN_DEFAULT = false` (`:62`), R-B3(a) CLOSED, the branch is dead; its assert at `:167` is the correct loud failure if flipped. DISCLOSE in the prereg and in `financial.mod`'s comment |
+| `auspac/parity/monetary_irf.m` | `:435-436` `pval('au_i10y_i0')` | rewrite the attribution sentence: `AU_I_GAP → AU_PV_I (+0.206162 at lag 1) → AU_I10Y_GAP → AU_RKB_GAP` (in the battery) |
+| `auspac/probes/rkb_channel_probe.m` | `:53,56,63` | same substitution (its report is cited in `monetary_irf_report.txt:134`) |
+| `auspac/probes/fragility_probe.m` | `:100` name list | drop `'au_i10y_i0'` (the `au_okun`/`au_u_rho` precedent `:101-102`) |
+| `auspac/model/build_joint_mce.m` | `:165` regex, `:49` comment | DO NOT EDIT: `FIN_DEFAULT = false` (`:62`), R-B3(a) CLOSED, the branch is dead; its assert at `:167` is the correct loud failure if flipped. DISCLOSE in the prereg and in `financial.mod`'s comment |
 Name collisions (Check D): `AU_PV_I` vs `AU_PV_YH` — neither a substring of the other [stated]. FORWARD HAZARD: row 3.2's `AU_PV_I_UIP` CONTAINS `AU_PV_I` — every regexp written here uses word boundaries; row 3.2 re-checks.
 
 ## §2 PREDICTIONS
@@ -136,7 +136,7 @@ C1 range: first/last finite date of each of the 14 regressors and `AU_I10Y_GAP` 
 1. `PILOT GATE` not ALL PASS / any BGP wall / a PF wall set regresses / any PF exhibit ABORTS / an own-rate REFUSAL on ANY host / **`fx_ok` false in any regime** ⇒ REVERT (restore `financial.mod`, `financial.m`, `monetary_irf.m`, both probes from `snapshot_pre_3_1/`; full restore battery). An abort in this stage's OWN instrument code on a non-pinning call is diagnosed and re-run under this prereg with an addendum; an abort in `pf_termpe`'s classification is clause 1.
 2. Check Z grows unadjudicated, or TOTALGAP/INSIDE worsens AND is unattributable ⇒ REVERT.
 3. ⛔ Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT (on a net-positive count too), with these pre-registered qualifications:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
    - **The R8 block IS IN FORCE for this stage and does NOT empty at it.** The channel the R8 leg needs is `alpha_s_uip·pv_i_uip`, which lands at row 3.2 — this row builds `pv_i`, a different object (`financial.mod:323-333` records that confusion costing a build at P65). Only a register entry empties the block.
 4. Any control (C1–C13) fails ⇒ STOP.
@@ -146,7 +146,7 @@ C1 range: first/last finite date of each of the 14 regressors and `AU_I10Y_GAP` 
 
 ## ADDENDUM A1 (2026-09-04; battery L31A ABORTED on C1 before any model ran — the L25A/L25B class)
 
-**FACT.** `L31A` ABORTED in this stage's own C1 (`dd_twin/L31A_pilot.log:4114-4132`): `financial ROW 3.1
+**FACT.** `L31A` ABORTED in this stage's own C1 (`auspac/L31A_pilot.log:4114-4132`): `financial ROW 3.1
 (C1): AU_IBAR is not on the dbase -- AU_PV_I cannot be built` at `financial.m:111`. Cause: `dbase.AU_IBAR
 = anch(port_f.au_iss_dom)` and `dbase.AU_IBAR_US` are STEP I anchor series `financial.m` builds ITSELF,
 at (pre-fix) `financial.m:422-423` — **after** the row-3.1 history block, which §1's edit B placed
@@ -156,7 +156,7 @@ that point (the C1 print shows 11 ranges before the abort; `AU_PI_M` comes from 
 distinguish a regressor this block reads from a regressor this block itself constructs downstream — that
 distinction is the whole defect.
 
-**FIX (`apply_3_1.py --fix-a1`, plus the direct edit to `dd_twin/blocks/financial.m`).** The entire
+**FIX (`apply_3_1.py --fix-a1`, plus the direct edit to `auspac/blocks/financial.m`).** The entire
 contiguous row-3.1 block (`r31_names`/`r31_coef`/`r31_bridge`, C5's text-parse, C1's range print +
 launch assert, the `h31 → dbase.AU_PV_I` history build, C2, C3, C6, C7) is relocated from immediately
 after `dbase.AU_CG_K = …` to immediately after `dbase.AU_IBAR_US = anch(port_f.au_iss_us); …
@@ -169,7 +169,7 @@ dbase, which is exactly this defect's shape one line further down — and the id
 (`dbase.AU_PV_I(rangeRKB).data` all finite) is re-added *inside* the moved block, where `rangeRKB`
 (defined earlier in execution order, before the old and the new insertion point alike) is already in
 scope. Confirmed by grep: nothing between the block's old site and the new site reads `AU_PV_I`,
-`r31_coef`, or `h31` outside prose comments. The moved block now runs at `dd_twin/blocks/financial.m`
+`r31_coef`, or `h31` outside prose comments. The moved block now runs at `auspac/blocks/financial.m`
 lines 297–435 (was 75–206 plus the non-contiguous 616–617). **No `.mod` change** — `financial.mod`'s
 compiled `AU_PV_I` equation, coefficients and bridges are untouched by this fix; only the `.m`
 estimation script's construction ORDER moved. `checkcode` on `financial.m` reports the same three
@@ -202,12 +202,12 @@ degrades no observation the family needs).
 
 **FACT.** `L31B` — PILOT ALL PASS, triple 373/122/736, Check S PASS, PF all OWN (`AU_IB_NM 0.032`,
 `AU_IH 0.175`, `AU_PQ_NM` own `1.5840e-2`), the 10y leg `+0.2058 pp` INSIDE both class bands, C1–C7
-printing clean at `dd_twin/L31B_pilot.log:4117-4150` — but `RB3A PROBE: ABORTED`
-(`dd_twin/L31B_rb3a.log:8-13`): `build_joint_mce: expected exactly one perceived-law AU_I10Y_GAP
-equation, found 0 — the block shape has moved` at `dd_twin/model/build_joint_mce.m:167`.
+printing clean at `auspac/L31B_pilot.log:4117-4150` — but `RB3A PROBE: ABORTED`
+(`auspac/L31B_rb3a.log:8-13`): `build_joint_mce: expected exactly one perceived-law AU_I10Y_GAP
+equation, found 0 — the block shape has moved` at `auspac/model/build_joint_mce.m:167`.
 
 **THE SPEC PREMISE WAS WRONG.** §1's table (`:111`) said "DO NOT EDIT `build_joint_mce.m`... the branch
-is dead" (R-B3(a), `FIN_DEFAULT = false`). It is not dead: `dd_twin/probes/rb3a_probe.m:52` calls
+is dead" (R-B3(a), `FIN_DEFAULT = false`). It is not dead: `auspac/probes/rb3a_probe.m:52` calls
 `build_joint_mce(struct('fin', true))` **every battery**, regardless of the committed default, and that
 extension (`:158-172`) regex-matches the OLD perceived-law line
 (`AU_I10Y_GAP = au_i10y_i0*AU_I_GAP+au_i10y_i1*AU_I_GAP(-1)+res_AU_I10Y;`). Row 3.1 aggregated that line
@@ -228,7 +228,7 @@ guard gained a paired `~contains(fin.eq, 'AU_PV_I')` clause (still true — the 
 the `:46-52` header comment gained a `[superseded 2026-09-04, row 3.1]` note stating the compiled line
 moved and that `AU_PV_I`'s own equation is left in the model, unread under FIN ON, exactly as it
 replaced the old inline weights. **No model equation, pin or prediction changes** — this is a probe
-harness fix, not a row edit. `checkcode('dd_twin/model/build_joint_mce.m','-string')` reports the same
+harness fix, not a row edit. `checkcode('auspac/model/build_joint_mce.m','-string')` reports the same
 two pre-existing notices as before the edit (line-shifted only: an `isscalar` note on the unchanged
 `numel(hit) == 1` idiom, an unused-assignment note in the untouched `opts.anchor` block) — no new
 finding.

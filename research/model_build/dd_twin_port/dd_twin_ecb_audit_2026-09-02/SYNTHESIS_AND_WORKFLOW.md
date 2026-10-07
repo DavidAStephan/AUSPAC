@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-02 -->
 <!-- twin: endo 358 (aux 68) | exo 121 | param 713 | mod_sha1 9e5ba48a39e6 | COVERAGE 146/377 = 38.7 % | register §1.-274 -->
 
-**Question asked.** Is `dd_twin/` close to replicating the mechanics of an ECB-BASE-type model for
+**Question asked.** Is `auspac/` close to replicating the mechanics of an ECB-BASE-type model for
 Australia? Where it differs from production `dynare/au_pac.mod`, why? What in the twin is a
 mistake, what in production is a mistake, and what is the workflow that gets the dd-form model
 producing economically sensible IRFs under VAR, hybrid and MCE expectations, broadly in line with
@@ -37,7 +37,7 @@ the host error-corrects to the composite target variable (the §1.-74 correction
 growth-neutrality correction is used. The discount is production's `beta_pac = 0.98` on every host,
 read never typed. The pilot gate replicates history to 1e-9, the identity residual is at solver
 floor, and the minted h-vectors reproduce production's frozen `h_pac_*` literals bijectively to
-~5e-17 on all six companions. `[stated]` — `dd_twin/gates/pilot_gate_report.txt` WALL 1/2/5/5b.
+~5e-17 on all six companions. `[stated]` — `auspac/gates/pilot_gate_report.txt` WALL 1/2/5/5b.
 
 **2. Economics: partly.** Coverage of production's 377 equations is **146 PORT / 65 PARTIAL /
 35 SUBST / 104 UNADJUDICATED / 15 DDFORM / 12 MINT**. The demand side is close (consumption,
@@ -135,7 +135,7 @@ only perfect foresight exposes it), a long rate with no domestic cyclical channe
 | **T14** | **`AU_RKB_GAP` carries only the 10y**; production's `uc_k` also carries `100*delta_k`, `rp_k`, `cg_k`, `alpha_CIT*tau_CIT_gap`; three ingredients exist in the twin and no pin row adjudicates them. (The credit-spread chain is separately a closed ruling — not proposed.) | `consumption_joint.mod:2049`; `au_pac.mod:2774` | `[stated]` | adjudicate and port the three constructible terms as their own rows. |
 | **T15** | **Business investment's LR user-cost elasticity ≈ 77 % of production's**: `AU_IB_NM_O` scales on exogenous `AU_ELS_L`, so the CES fixed point that turns `−sigma_nm` into `−sigma_nm/(1−alpha_nm)` never closes. | `consumption_joint.mod:2016-2019`; `au_pac.mod:2147` | `[stated]` mechanism / `[inferred]` blend | either read a potential-output-based scale in `AU_IB_NM_O` or rescale `sigma_nm_w` by `1/(1−alpha_nm)` and disclose. |
 | **T16** | **`dln_x`'s live farm-capacity leg (0.0405) dropped although `AU_X_AG_USE` exists.** | `consumption_joint.mod:2325,2597`; `au_pac.mod:2967` | `[stated]` | add it. |
-| **T17** | **Instruments that score the wrong object.** `shock_legs.m:56` scores `govt_investment_pct` NULL in all ten shocks while `AU_IG` is a live ported ECM read by eight equations; `gdp_deflator_inflation_qtr_pp` NULL on a falsified ground (§1.-270); no y/y CPI leg exists, so the RBA band cannot be read off the twin. | `dd_twin/parity/shock_legs.m:7,19,56` | `[stated]` | Phase 0 of the workflow. |
+| **T17** | **Instruments that score the wrong object.** `shock_legs.m:56` scores `govt_investment_pct` NULL in all ten shocks while `AU_IG` is a live ported ECM read by eight equations; `gdp_deflator_inflation_qtr_pp` NULL on a falsified ground (§1.-270); no y/y CPI leg exists, so the RBA band cannot be read off the twin. | `auspac/parity/shock_legs.m:7,19,56` | `[stated]` | Phase 0 of the workflow. |
 | **T18** | **`pf_termpe`'s two-rate classifier pins employment's terminal PE 46 % too high** (g 5.56e-3 vs its own 3.81e-3). | `model/pf_termpe.m`; `pf_phase2_report.txt` | `[stated]` | admit potential-employment drift as a third BGP rate, or derive g per host from its own target law. |
 | **T19** | **`AU_PROD_TR` reads aggregate (business + housing) capital, opening a housing→productivity→wage→price loop production has not got.** The object substitution is closed (§1.-200(5)); the loop is unmeasured. | `consumption_joint.mod:2547,2559,2316,2196` | `[stated]` wiring / `[inferred]` size | zeroed-weight counterfactual on `au_w_prod_sr` and `au_pq_ulc` under `eps_ih`; record the size; then decide. |
 | **T20** | Gap legs on `AU_IB_NM_TARGET` and `AU_IH_TARGET` are contemporaneous where production lags them; disclosed only for consumption. `[stated]` | `A` §0.2 | | lag them, or disclose in the pin. |
@@ -240,7 +240,7 @@ then `policy`+`employment`, then `wages`, `housing`, `ib_nm` (`D` §3.1).
 1. **One stage, one battery, one pre-registration** (`research/<topic>_<date>/PREREG_*.md` with a
    `model-sha1` stamp, predictions with bands in the instrument's units, controls that can be seen
    to fail, kill clauses). Snapshot `equivalence_legs.csv` before; `diff_legs.py` after.
-   `zsh dd_twin/run_step.sh <TAG>` (~12 min); judge by `<TAG>.done` token mtimes; guard sweep
+   `zsh auspac/run_step.sh <TAG>` (~12 min); judge by `<TAG>.done` token mtimes; guard sweep
    adjudicated in pins, never silenced. **The human commits per landed stage.**
 2. **Parity first, class second.** A stage is accepted on the 136-leg parity battery (sign, phase,
    7 % certificate / 36 % diagnostic bands) and Check Z's ratchet. Class bands are printed beside
@@ -467,11 +467,11 @@ far each phase's acceptance line is from being met. **It supersedes nothing in t
 sentence of the body is now false it is named here and the body keeps it.** The living checklist remains
 `WORKFLOW_STATUS.md`; this addendum names five new ledger rows (A1.5) so that Check O's S1 resolves them.
 
-**Evidence, all read at `L24B` (2026-09-03 15:45–16:00 stamps), never from memory:** `dd_twin/L24B.done`,
-`dd_twin/parity/equivalence_report.txt` (SUMMARY and CLASS BANDS blocks), `dd_twin/parity/shock_battery_report.txt`
-(SUMMARY), `dd_twin/parity/monetary_irf_report.txt`, `dd_twin/parity/pf_monetary_irf_report.txt`,
-`dd_twin/parity/pf_e2_e3_report.txt`, `dd_twin/probes/pf_phase2_report.txt`, `dd_twin/L24B_pf.log`,
-`python3 dd_twin/aux/check_coverage.py`, `dd_twin/aux/equivalence_pin.txt`, `dd_twin/parity/biphasic_legs.csv`,
+**Evidence, all read at `L24B` (2026-09-03 15:45–16:00 stamps), never from memory:** `auspac/L24B.done`,
+`auspac/parity/equivalence_report.txt` (SUMMARY and CLASS BANDS blocks), `auspac/parity/shock_battery_report.txt`
+(SUMMARY), `auspac/parity/monetary_irf_report.txt`, `auspac/parity/pf_monetary_irf_report.txt`,
+`auspac/parity/pf_e2_e3_report.txt`, `auspac/probes/pf_phase2_report.txt`, `auspac/L24B_pf.log`,
+`python3 auspac/aux/check_coverage.py`, `auspac/aux/equivalence_pin.txt`, `auspac/parity/biphasic_legs.csv`,
 and the register entries cited per row. Grades: `[stated]` = read from one of those; `[inferred]` marked.
 
 ### A1.1 §1 THE VERDICT, RE-READ
@@ -788,7 +788,7 @@ to the shock set — what "× three regimes" actually costs); row 5.2 is re-poin
 
 **A2.0 — WHY §4's TABLE IS NOT EDITED.** `§4` is part of the dated body. The four entries below are
 **additions**, numbered on from `P15`, and every one is produced by an artefact rather than by prose:
-`dd_twin/aux/p_entries.py` writes `p_entries_report.txt`, which carries each entry's band, production's
+`auspac/aux/p_entries.py` writes `p_entries_report.txt`, which carries each entry's band, production's
 own path, the direction test's verdict, the anti-arm, and every parameter value read from
 `dynare/aux/model_object.json`. **Read the report, not this table, for the evidence.** New ledger rows
 named here so Check O's S1 resolves them: **`5.3d`** (the owed P-entries + the homeless PF cell),
@@ -978,7 +978,7 @@ ids; nothing above is edited: **W0.1 W0.2 · N2.1b N2.2a N2.2b N2.3 · N1.7 N1.8
 
 ## ADDENDUM A7 (2026-09-19) — THE MINI BATTERY (register §1.-470, principal direction R71)
 
-The iteration instrument becomes `dd_twin/run_mini.sh`: **one LR arm per wall** (`eps_pop_bar_B` LR1 · `eps_eff_bar` LR2 · `eps_s` LR3 · `eps_pibar_perm` LR4), all three
+The iteration instrument becomes `auspac/run_mini.sh`: **one LR arm per wall** (`eps_pop_bar_B` LR1 · `eps_eff_bar` LR2 · `eps_s` LR3 · `eps_pibar_perm` LR4), all three
 regimes, R70's T = 200, ~10 min against `run_step_fast.sh`'s ~64. **Every row is checked on the mini battery; the full battery runs only before a LANDING or a re-pin.**
 ⛔ It is a DIAGNOSTIC and may never become D0 — the principal ruled against making the reduced set scoreable, so `LR_ARMS` keeps downgrading the probe's token,
 `check_lr_neutrality.py` keeps reading NOT MEASURED, and `run_mini.sh` writes no `.done`. ⚠ A mini run does not measure the other 10 arms (most of LR2, seven of eight LR3)
@@ -1317,7 +1317,7 @@ The principal took the recommendation. The mining cash flow stays production's c
 
 
 ## ADDENDUM A45 (2026-09-25) — PHASE P0 COMPLETE ON L136A (register §1.-580..-586)
-P0.1 (= N0.3) retired the production-parity object (sealed last run: `dd_twin/parity/retired_parity_L135A/`); P0.2 closed IG1, CPI1,
+P0.1 (= N0.3) retired the production-parity object (sealed last run: `auspac/parity/retired_parity_L135A/`); P0.2 closed IG1, CPI1,
 8.1 and N1.14 by measurement; P0.3 (= N1.6e) landed by citation on L135A (the code had run since L109A); P0.4 (= E.2) landed class
 bands v3 (13 R93 sign rows; a new twin-own finding: eps_eff_bar CPI y/y is biphasic, +0.11..+0.13 @Q6 against the class's
 disinflation); P0.5 built R88 (D2 = 16/21/15 of 40, D2c deleted); P0.6's decomposition re-aimed Phase P1: the eps_g "wrong signs"
@@ -1346,13 +1346,13 @@ C-EQ control), **DH2b** (the convention documented and guarded), **DH3.0** (labo
 **DH3.2** (θ_h estimated on ABS hours), **DH3.3** (the labour-hoarding row: spec, prereg, apply, gates, mini), **DH4.1** (the eps_g CPI
 decomposition), **DH4.2** (the Taylor u-weight re-estimate), **DH4.3** (the price demand leg, only if still wrong-signed), **DH4.4** (the
 fiscal-CPI ruling), **DH5.1** (the ToT consumption decomposition), **DH5.2** (the trading-gain income row), **DH5.6** (CPI commodity
-pass-through measured), **DH6.1** (the `dd_twin/scenario` wrapper and Check SCN), **DH6.2** (the diagnostic fans), **DH7.1** (the scoring
+pass-through measured), **DH6.1** (the `auspac/scenario` wrapper and Check SCN), **DH6.2** (the diagnostic fans), **DH7.1** (the scoring
 battery), **DH7.2** (hand acts and RDP §11), **DH7.3** (Amendment 2 to the declaration). Battery scale per the principal: minis per row,
 one fast battery at DH7.
 
 ## ADDENDUM A49 (2026-09-28) — DEPLOYMENT HARDENING FINISHED (register §1.-669..-678)
 Battery L164A (DH1 + DH3 + DH4 + DH5, model 748c3d2e2144): NO KILL; D3 11 signs regained (13 standing); D2 18/23/17. The dd-form model is
-declared deployment-ready for R0 scenarios (Amendment 2 to PRODUCTION_READY_DECLARATION_v3.md) with the `dd_twin/scenario` tool and Check
+declared deployment-ready for R0 scenarios (Amendment 2 to PRODUCTION_READY_DECLARATION_v3.md) with the `auspac/scenario` tool and Check
 SCN. Open for the principal: θ_h's deciding specification, F-DH5a (mining slice), F-DH5b (oil-into-food), R137 (c), the fiscal Okun impact.
 
 ## ADDENDUM A50 (2026-09-28) — THE FIVE DEPLOYMENT DECISIONS (register §1.-679; rulings R138–R142, the principal)

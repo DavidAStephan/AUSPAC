@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 1e40c162 (the audit review §1.-297, tree CLEAN and PUSHED) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-03 -->
 <!-- twin BEFORE (battery L24B): endo 365 (aux 66) | exo 122 | param 729 | mod_sha1 db059db95f06 | coverage 150/377 | TOTALGAP 108 / INSIDE 17 -->
-<!-- BEFORE snapshot: equivalence_legs_BEFORE_2_4B.csv + biphasic_legs_BEFORE_2_4B.csv (copied after L24B, before any edit; md5 of the legs file identical to dd_twin/parity/equivalence_legs.csv at copy time) -->
+<!-- BEFORE snapshot: equivalence_legs_BEFORE_2_4B.csv + biphasic_legs_BEFORE_2_4B.csv (copied after L24B, before any edit; md5 of the legs file identical to auspac/parity/equivalence_legs.csv at copy time) -->
 <!-- PRE-STAGE FILES: snapshot_pre_2_4B/ (financial.m, financial.mod, run_pilot.m, fiscal.m, mining.m at HEAD 1e40c162); prices.m and dwelling.mod receive COMMENT restatements only (restored by git on a revert); financial_anchors.m and fiscal_cit_history.m are NEW and are deleted on a revert -->
 
 ## §0 THE OBJECT — a GAP with its own AR receiving terms from a static LEVEL identity
@@ -38,7 +38,7 @@ the impact is deliberately `(1 − ar)` of production's (disclosed in `financial
 ## §0.1 THE ORDERING DECISION — measured, then chosen (the row 2.3b method)
 The financial block estimates `AU_RKB_GAP` at PILOT step 4b; `AU_P_IB_L`/`AU_P_QNM_L` are prices' (7c) products and `AU_TAU_CIT_GAP`'s history is fiscal's (7g).
 `dyn_ols` PARSES the `.mod` (trap 17), so the regressors must be on the dbase when financial runs. Facts read from the source (2026-09-03, after L24B):
-1. **`financial.m` writes 23 series to the dbase; of those, blocks that run between 4b and 7c read exactly TWO** (`dd_twin/aux`-style sweep over every `.mod`
+1. **`financial.m` writes 23 series to the dbase; of those, blocks that run between 4b and 7c read exactly TWO** (`auspac/aux`-style sweep over every `.mod`
    declaration and every `dbase.<name>` read): `AU_PIBAR_US` (mining, step 5: `mining.m:236`, a CONSTANT `pi_ss_us` series, `financial.m:162`) and `AU_S_BAR`
    (prices, 7c: `prices.m:408`, `= −theta_rer_com·100·(AU_PCOM_BAR − mean)`, `financial.m:228`). `AU_S_GAP_LAG` (`financial.m:15`) is also built by
    `belief_core_dbase.m:29` when absent (`need()`), so the belief core is unaffected. Every OTHER financial product (`AU_I_AU`, `AU_I_LH`, the credit spreads …) is
@@ -102,7 +102,7 @@ the `.mod` AND the cherrypick list. **C7** post-build grep of the compiled joint
    an addendum (the M5B → M5C precedent); an abort in `pf_termpe`'s classification is clause 1.
 2. Check **Z** grows **unadjudicated**, or TOTALGAP/INSIDE worsens **and** is unattributable ⇒ **REVERT**.
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT**, with these pre-registered qualifications:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill; `T1:INVERTED` kills.
 4. Any control fails ⇒ **STOP**.
 5. Check **H** disagrees with any residual-free identity this touches (`AU_RP_K`, the hoisted anchors) ⇒ fix the construction.
@@ -112,7 +112,7 @@ The credit-spread chain (`wacc`, `i_LB_firms`, `i_BBB`) is a CLOSED ruling (R-B3
 capital gain, `−(1 − delta_k)·cg_k`) is not built here: it is constructible once `AU_RP_K` exists (`cg_k = rho_cg·cg_k(−1) + (1 − rho_cg)·ΔAU_RP_K`) and is filed as
 row 2.4c so that this stage's attribution stays on the two terms T14 named. No coefficient is tuned; T15's number is disclosed beside the legs, never targeted.
 
-Battery **`L25A`** (`git ls-files dd_twin/L25A.done` empty — FREE); on green: `refresh_before.sh L25A`, pins/RDP, closing pass **`L25B`**. Ledger row 2.4 → LANDED
+Battery **`L25A`** (`git ls-files auspac/L25A.done` empty — FREE); on green: `refresh_before.sh L25A`, pins/RDP, closing pass **`L25B`**. Ledger row 2.4 → LANDED
 (2.4a + 2.4b) with the register entry in the same commit; row 2.4c (cg_k) named in the SYNTHESIS addendum before it is added to the ledger.
 
 ## §A1 ADDENDUM (2026-09-03, after battery `L25A`) — the build ABORTED in its OWN control C3, before any model ran

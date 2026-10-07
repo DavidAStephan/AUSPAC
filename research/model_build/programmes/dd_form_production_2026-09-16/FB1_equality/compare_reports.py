@@ -54,7 +54,7 @@ for rel in reports:
     if 'rb3a' in rel:
         print('%-45s NOT RUN by the fast battery (record-only leg; on-disk file is the record battery\'s)' % rel)
         continue
-    b = norm(os.path.join(ROOT, 'dd_twin', rel))
+    b = norm(os.path.join(ROOT, 'auspac', rel))
     if b is None:
         print('%-45s NOT PRODUCED by the fast battery%s' % (rel, ' (expected: RB3A is record-only)' if 'rb3a' in rel else ''))
         if 'rb3a' not in rel:

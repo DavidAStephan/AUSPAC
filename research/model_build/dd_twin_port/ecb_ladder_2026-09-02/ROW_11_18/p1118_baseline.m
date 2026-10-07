@@ -1,9 +1,9 @@
-% p1118_baseline -- ROW 11.18 M1: does the twin's add-factored no-shock baseline DRIFT the demand-side gap AU_YHAT_NM_DEM, and from which carried
-% residual? twin_baseline's defaults (READ from desc). Prints the gap identity's legs (AU_Q_NM_DEM_L, au_w_qn_nm*AU_QN_NM_L, au_kappa_mqc*AU_QNM_ABS,
+% p1118_baseline -- ROW 11.18 M1: does the auspac's add-factored no-shock baseline DRIFT the demand-side gap AU_YHAT_NM_DEM, and from which carried
+% residual? auspac_baseline's defaults (READ from desc). Prints the gap identity's legs (AU_Q_NM_DEM_L, au_w_qn_nm*AU_QN_NM_L, au_kappa_mqc*AU_QNM_ABS,
 % the constant and eps_q) at Q1/Q10/Q50/Q100/Q200, the unemployment gap and its legs, and the carried residuals ranked by their Q1 size among the
 % equations that feed the demand aggregate. Also a counterfactual: the same projection with res_carry='none' (no residual carried).
 % MEASUREMENT ONLY; run from repo root.
-REPO = '/Users/davidstephan/Documents/AUSPAC'; root = fullfile(REPO,'dd_twin');
+REPO = '/Users/davidstephan/Documents/AUSPAC'; root = fullfile(REPO,'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
@@ -12,7 +12,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 P = @(nm) M_.params(strcmp(M_.param_names, nm));
 T = 200; qs = [1 10 50 100 150 200];
 for mode = {'hosts', 'none'}
-    [init, innov0, exon, last, desc] = twin_baseline(T, struct('res_carry', mode{1}));
+    [init, innov0, exon, last, desc] = auspac_baseline(T, struct('res_carry', mode{1}));
     s = simul_backward_model(init, T, innov0); rs = (last+1):(last+T);
     g = @(nm) s{nm}(rs).data;
     rep('\n===== res_carry = %s (window %d, decay %.3g, trend %d)\n', desc.res_carry, desc.res_window, desc.res_decay, desc.trend);

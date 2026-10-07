@@ -24,7 +24,7 @@ finished at **§1.-132**, all seven of its falsifiable DONE criteria met. Standi
 
 **Read first, in order:** §0 and §1 here — then `research/model_build/dd_twin_port/dd_twin_finish_2026-08-23/PORT_COMPLETE.md`
 (especially its §6, *what a reader must not conclude*), then register **§1.-132 … §1.-125**, then
-`dd_twin/README.md` once per fresh context.
+`auspac/README.md` once per fresh context.
 
 ---
 
@@ -35,7 +35,7 @@ archived in place and runnable, `git hash-object 81152876c356c591092d579de017fe6
 parity record is **SEALED**.
 
 ⛔⛔ **AND THE SEAL CHANGES THE RULES OF ENGAGEMENT. READ THIS BEFORE TOUCHING ANYTHING.**
-`dd_twin/parity/frozen_parity_record/MANIFEST.txt` reads `SEALED: yes`. **Check W now FAILS (exit 1)
+`auspac/parity/frozen_parity_record/MANIFEST.txt` reads `SEALED: yes`. **Check W now FAILS (exit 1)
 on ANY drift between a live battery report and its frozen copy** — proved, not assumed: §1.-130
 appended one line to a live report and watched it fail, then restored it byte-for-byte.
 
@@ -44,7 +44,7 @@ protocol is:**
 
 1. **Establish first that the change is worth breaking a seal for**, and record why.
 2. **Pre-register** the change and its expected effect on each of the eleven tokens.
-3. `python3 dd_twin/aux/freeze_parity_record.py` **refuses while sealed** — that refusal is the
+3. `python3 auspac/aux/freeze_parity_record.py` **refuses while sealed** — that refusal is the
    guard working. Unsealing is a deliberate edit to `MANIFEST.txt`'s flag, recorded in the register.
 4. Re-run the battery, **read what moved before re-freezing**, re-freeze, **re-seal**.
 5. The register entry names every token that changed and why.
@@ -198,7 +198,7 @@ another try). Otherwise: **decide, record, proceed.**
 4. **Verify**: tokens; Checks T/U/V/W/X/Y; the paper **builds**; and every new guard's
    visible-failing control.
 5. **Record**: a register entry in `research/open project issues.md`, the §3 table updated in place,
-   `dd_twin/README.md` given any new trap, memory updated, a findings memo written.
+   `auspac/README.md` given any new trap, memory updated, a findings memo written.
 6. **Re-invoke.** When all five of §1 hold, write `research/dd_twin_rdp_<date>/RDP_COMPLETE.md` and
    a final register entry, **then stop and say plainly that it is finished.**
 
@@ -226,7 +226,7 @@ if anyone tries to synthesise a counterpart, and to `eps_pibar_au`.
 report while reporting success. **MATLAB segfaults at teardown** (`_pthread_exit` in the trace) —
 that is the documented trap, so **judge the report, not the exit code**. ⚠ **Judge a report only
 after its run has settled** — a mid-write read shows a truncated, tokenless file. Never `run()` twin
-scripts — call **BY NAME** with CWD = `dd_twin/model/`, through `run_pf_battery.m` / `run_gate_only.m`
+scripts — call **BY NAME** with CWD = `auspac/model/`, through `run_pf_battery.m` / `run_gate_only.m`
 / `run_parity.m`. ⛔ **Run `rb3a_probe` BEFORE the PF battery, never after.** **Cold flat guesses
 DIVERGE trend-ON** — every live legacy solve is warm-started, and **a probe that reproduces the CALL
 but not the SEED is not measuring the shipped object** (§1.-122).

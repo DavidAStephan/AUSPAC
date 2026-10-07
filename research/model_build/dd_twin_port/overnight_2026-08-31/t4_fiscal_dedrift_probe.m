@@ -4,10 +4,10 @@
 % the LIVE consumption-side legs they feed, plus C1 (each B_* equation reproduced leg
 % by leg to < 1e-9 — the PB-1 class).
 % UNITS: the B_*/W_*/TAU_*/TR_* gaps are FRACTION-class deviation objects (log/share
-% units); printed raw AND ×1e4 for legibility. CWD CONTRACT: CWD = dd_twin/model/,
+% units); printed raw AND ×1e4 for legibility. CWD CONTRACT: CWD = auspac/model/,
 % compiled joint loaded, parity/ on path.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 't4_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 't4_probe: CWD must be auspac/model');
 report = fullfile(fileparts(fileparts(pwd)), 'research', 'model_build/dd_twin_port/overnight_2026-08-31', ...
                   't4_fiscal_dedrift_probe_report.txt');
 fid  = fopen(report, 'w');
@@ -17,7 +17,7 @@ frep('measured on the shipped trend-ON baseline. PREREG_T4_FISCAL_DEDRIFT.md.\n'
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 400;
-[init0, iv0, ~, last0, desc0] = twin_baseline(T, struct('res_carry','none', 'trend', true));
+[init0, iv0, ~, last0, desc0] = auspac_baseline(T, struct('res_carry','none', 'trend', true));
 sim0 = simul_backward_model(init0, T, iv0);
 frep('baseline: shipped defaults, trend=true, res_carry ''none''; solves to Q%d\n', T);
 frep('resolved: eff_regime=%s qnm_dedrift=%s\n\n', desc0.eff_regime, desc0.qnm_dedrift_mode);

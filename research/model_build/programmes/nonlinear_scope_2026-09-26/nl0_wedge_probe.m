@@ -1,12 +1,12 @@
 % nl0_wedge_probe -- PHASE NL0 (register §1.-620/-621): the size of three linearisation wedges on the standard shocks, R0, T = 200,
-% CWD dd_twin/model, the record. For each arm the EXACT object is computed EX POST from the same simulated inputs the model's LINEAR object
+% CWD auspac/model, the record. For each arm the EXACT object is computed EX POST from the same simulated inputs the model's LINEAR object
 % is built from, so the wedge is what the linear object gets wrong along that path (no feedback -- that is the row's own Tier 0):
 %   A1  dwelling capital: 100*dlog AU_KH (exact PIM, live) against 100*d AU_KDW_L (the linear chain AU_Q_DW reads);
 %   A2  mining capital: 100*dlog KM_exact, KM_exact = (1-delta_m)KM(-1) + AU_IB_M from a launch stock KM0 = IB_M(launch)/0.0172
 %       ([assumed] the launch I/K the inventory measured), against 100*d AU_KM_L (the log-linear PIM AU_NLEAF_M and AU_QNM_CYC read);
 %   B1  unemployment gap: the exact 100(1-u*/100)(1-exp(N_LEVEL - phi*LFP_GAP)) against the linear 100(phi*LFP_GAP - N_LEVEL) (pp).
 % Arms: eps_i +0.25 %/q; eps_g, eps_tot_perm, eps_s and eps_pop_bar at the class table's own normalisation (shock_base_of = 1).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl0: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'nl0_wedge_probe.txt');
@@ -15,7 +15,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 fprintf(fid, 'nl0_wedge_probe | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class'); Q = [1 2 4 8 12 20 40 100 200];
 qlab = arrayfun(@(q) sprintf('Q%d', q), Q, 'UniformOutput', false); qh = sprintf(' %9s', qlab{:});
 dm = P('au_delta_k_m'); phi = P('au_phi_lfp');

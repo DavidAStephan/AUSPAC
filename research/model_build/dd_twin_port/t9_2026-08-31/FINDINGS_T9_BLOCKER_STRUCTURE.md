@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01 -->
 <!-- twin: endo 324 (aux 65) | exo 112 | param 680 | mod_sha1 3db420df5733 | COVERAGE 128/377.
      Report-only stage: NO model change, NO battery. Measured off the committed
-     dd_twin/aux/coverage_inventory.csv at 9938416c. -->
+     auspac/aux/coverage_inventory.csv at 9938416c. -->
 
 ## §0 WHY THIS EXISTS
 

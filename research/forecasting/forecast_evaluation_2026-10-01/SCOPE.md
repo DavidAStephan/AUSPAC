@@ -1,7 +1,7 @@
 <!-- model-sha1: 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | repo-head: 75a008a6 | written: 2026-10-01 -->
 # Scope: test the dd model as a forecaster
 
-**Question.** How well does the dd model's forecasting mode (R0, add-factored; `dd_twin/FORECASTING_MODE.md`) forecast Australian
+**Question.** How well does the dd model's forecasting mode (R0, add-factored; `auspac/FORECASTING_MODE.md`) forecast Australian
 GDP, inflation, unemployment and the cash rate, against simple benchmarks, out of sample? And, as a second deliverable, what does the
 model say drove 2019–2026?
 
@@ -13,10 +13,10 @@ model say drove 2019–2026?
 | fact | source | implication |
 |---|---|---|
 | The forecast is: invert every residual on history, carry add-factors (`res_carry 'rebase'`), extrapolate trend drivers, simulate R0 | `FORECASTING_MODE.md`; `parity/twin_baseline.m` | the thing to test is exactly this pipeline, launched at past quarters |
-| The launch quarter is the last fully observed quarter of `dd_twin/data/dbase_updated.mat` | `twin_baseline.m:133-135` | a historical launch needs a data cut-off, nothing else in the baseline |
-| `dbase_updated.mat` is WRITTEN by the pilot: the bridge (`dd_twin/data/build_dbase.m`) reads raw CSVs, then every block adds its derived series | `run_pilot.m` steps 1–7 | an honest backtest re-runs the pilot per origin on truncated raw data |
+| The launch quarter is the last fully observed quarter of `auspac/data/dbase_updated.mat` | `twin_baseline.m:133-135` | a historical launch needs a data cut-off, nothing else in the baseline |
+| `dbase_updated.mat` is WRITTEN by the pilot: the bridge (`auspac/data/build_dbase.m`) reads raw CSVs, then every block adds its derived series | `run_pilot.m` steps 1–7 | an honest backtest re-runs the pilot per origin on truncated raw data |
 | The bridge builds its trends with TRAILING (one-sided) filters | `build_dbase.m:412` ff. | truncation is mostly exact; any two-sided object (a smoother, an HP filter) leaks the future and must be found |
-| A pilot (all blocks re-estimated, joint compiled, gates) takes about 2 minutes | `dd_twin/ARCH1_pilot.log`, 07:03:23 → 07:05:17 | recursive re-estimation per origin is affordable (a few hours for ~50 origins) |
+| A pilot (all blocks re-estimated, joint compiled, gates) takes about 2 minutes | `auspac/ARCH1_pilot.log`, 07:03:23 → 07:05:17 | recursive re-estimation per origin is affordable (a few hours for ~50 origins) |
 | The `rebase` scalars YUP/NADD/MUP are fitted so the no-shock path ends with closed gaps, AT THE CURRENT LAUNCH | `parity/rebase_calibration.txt`; `probes/unconditional_close.m` | they must be re-fitted per origin, or the test borrows the 2026 launch's calibration |
 | Only one hard-coded sample date in the pipeline: LB1's eight COVID quarters, which the estimator ASSERTS exist | `blocks/employment_xcovid_nls.m:13,42` | origins before 2021Q4 crash unless LB1 handles absent quarters (drop the dummies that fall outside the sample) |
 | Only the latest data vintage is in the repo | `data/manual_data_quarterly.csv` (1993Q1–2026Q2) | this is PSEUDO out-of-sample on final-revised data, not real-time; say so on every table |
@@ -72,7 +72,7 @@ report the interaction remainder and use a symmetric ordering (Shapley over the 
 | E1 cut-off | one option, `TWIN_DATA_END=<YYYYQn>`, honoured by `build_dbase.m` (truncate every raw read) and by `get_series` | one place; a guard asserts no series in `dbase_updated.mat` extends past the cut-off |
 | E2 look-ahead audit | list every derived object in the bridge and blocks; classify one-sided / two-sided / full-sample constant; fix or disclose each | the audit table is a deliverable; a two-sided object found here is a real-time-bias finding in its own right |
 | E3 LB1 at early origins | dummies for COVID quarters outside the sample are dropped, not asserted | must leave the record (2026Q2) estimate bit-identical |
-| E4 isolation | each origin runs in a scratch clone (the CS1 pattern: symlinked data, separate `dd_twin/`), so the main tree is never written | serial (8 GB machine); `caffeinate` |
+| E4 isolation | each origin runs in a scratch clone (the CS1 pattern: symlinked data, separate `auspac/`), so the main tree is never written | serial (8 GB machine); `caffeinate` |
 | E5 harness | `forecast_eval_origin.m` (one origin → forecast paths CSV + walls) and a Python scorer (benchmarks, statistics, report) | the scorer is MATLAB-free and re-runnable on saved paths |
 | E6 shock decomposition | `hist_decomp.m` on the record launch | R0 only |
 

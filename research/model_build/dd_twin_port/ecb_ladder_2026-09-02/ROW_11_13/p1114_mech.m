@@ -1,13 +1,13 @@
 % p1114_mech -- ROW 11.14 MECHANISM PROBE (not a port), inside the ROW 11.13 scratch clone (row 8.3 applied).
 % ONE question: if the price PAC target's ULC LEVEL were replaced by production's gap object -- i.e. the EC gap
 % becomes (AU_PQ_HAT - AU_PQ_NM_CYC)/100, production's b0_pQ*(piQ_hat - pQ_level_nm_cyc) in the host's fraction
-% units -- does the twin's monetary CPI turn like production's, and does 8.3's RER trough come back inside FX_WIN?
+% units -- does the auspac's monetary CPI turn like production's, and does 8.3's RER trough come back inside FX_WIN?
 % Done on a COPY of the generated joint model (consumption_joint_p1114.mod), everything else as minted (so the
 % pe_pq_o expectation still reflects the ULC perceived law -- a disclosed approximation; its leg was -0.02).
 %   target identity:  AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 + au_price_tar_const + res_AU_PQ_O
 %   => AU_PQ_TARGET(-1) - log AU_PQ_NM(-1) = const + (au_pq_hat_tw*100*AU_PQ_HAT(-1) - AU_PQ_NM_CYC(-1))/100
 assert(exist('SCR','var') == 1); addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
+root = fullfile(SCR,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen('/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_13/p1114_mech_report.txt','a'); rep = @(varargin) fprintf(fid, varargin{:});
 src = fileread('consumption_joint.mod');
@@ -20,7 +20,7 @@ if ~exist('VI','var'), VI = 1:2; end
 for vi = VI
     fh = fopen('consumption_joint_p1114.mod','w'); fwrite(fh, variants{vi,2}); fclose(fh);
     dynare('consumption_joint_p1114', 'stochastic', 'nopreprocessoroutput', 'notime');
-    [initB, innov0B, exonB, lastB] = twin_baseline(T); rs0 = (lastB+1):(lastB+T);
+    [initB, innov0B, exonB, lastB] = auspac_baseline(T); rs0 = (lastB+1):(lastB+T);
     ARMS = shock_defs('class');
     for arm = {'eps_i','eps_s'}
       sh = ARMS(find(strcmp({ARMS.cert},arm{1}) & [ARMS.primary],1));

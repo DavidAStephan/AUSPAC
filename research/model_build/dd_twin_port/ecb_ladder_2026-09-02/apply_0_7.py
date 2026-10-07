@@ -12,9 +12,9 @@ import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-BAT  = os.path.join(REPO, 'dd_twin', 'parity', 'equivalence_battery.m')
-PIN  = os.path.join(REPO, 'dd_twin', 'aux', 'equivalence_pin.txt')
-CHK  = os.path.join(REPO, 'dd_twin', 'aux', 'check_equivalence.py')
+BAT  = os.path.join(REPO, 'auspac', 'parity', 'equivalence_battery.m')
+PIN  = os.path.join(REPO, 'auspac', 'aux', 'equivalence_pin.txt')
+CHK  = os.path.join(REPO, 'auspac', 'aux', 'check_equivalence.py')
 APPLY = '--apply' in sys.argv
 
 def sub(s, old, new):
@@ -38,28 +38,28 @@ bat = sub(bat,
 
 # E2 :194 -- two legend lines after the per-shock header, before the dashed rule
 bat = sub(bat,
-"    frep('\\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\\n', 'certified leg', 'CERTIFIED (R0)', 'TWIN', 'sign', 'dq', 'ln-ratio', 'VERDICT');\n"
+"    frep('\\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\\n', 'certified leg', 'CERTIFIED (R0)', 'AUSPAC', 'sign', 'dq', 'ln-ratio', 'VERDICT');\n"
 "    frep('  %s\\n', repmat('-',1,118));\n",
-"    frep('\\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\\n', 'certified leg', 'CERTIFIED (R0)', 'TWIN', 'sign', 'dq', 'ln-ratio', 'VERDICT');\n"
-"    frep('  (row 0.7) a trailing \"| r 0.978 KNIFE-EDGE\" = the twin path is biphasic with lobes within 5 %% (ratio >= %.2f):\\n', KNIFE);\n"
+"    frep('\\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\\n', 'certified leg', 'CERTIFIED (R0)', 'AUSPAC', 'sign', 'dq', 'ln-ratio', 'VERDICT');\n"
+"    frep('  (row 0.7) a trailing \"| r 0.978 KNIFE-EDGE\" = the auspac path is biphasic with lobes within 5 %% (ratio >= %.2f):\\n', KNIFE);\n"
 "    frep('  the reported extremum can hop lobes on a small move. IT CHANGES NO VERDICT, TIER, COUNT OR CSV ROW - P51 unchanged.\\n');\n"
 "    frep('  %s\\n', repmat('-',1,118));\n")
 
 # E3 :237-238 -- lobe_row moved earlier (ONE lobe measurement, printed AND stored); kelab appended
 bat = sub(bat,
-"        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, ...\n"
+"        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\\n', cname, m.cert, qtag(m,HC), m.auspac, m.tq, ...\n"
 "             ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v);\n",
 "        lb = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL);   % row 0.7: ONE lobe measurement, printed AND stored\n"
-"        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s%s\\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, ...\n"
+"        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s%s\\n', cname, m.cert, qtag(m,HC), m.auspac, m.tq, ...\n"
 "             ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v, kelab(lb, KNIFE));\n")
 
 # E4 :248 -- reuse `lb` computed at E3; the :214/:222 calls (OBJECT-MISMATCH / CERT-NEGLIGIBLE) are NOT touched.
 # Anchored on the preceding ROWS(end+1,:) line (8-space indent) so the 12-space :214/:222 calls cannot match
 # as a substring of a differently-indented anchor.
 bat = sub(bat,
-"        ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>\n"
+"        ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.auspac, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>\n"
 "        LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>\n",
-"        ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>\n"
+"        ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.auspac, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>\n"
 "        LOB{end+1,1} = lb; %#ok<SAGROW>\n")
 
 # E5 -- end of file, after band_verdict's closing `end`
@@ -213,14 +213,14 @@ chk = sub(chk,
 chk = sub(chk,
 "def report_token(path):\n",
 "def load_bip(path):\n"
-"    # row 0.7's S7 reads biphasic_legs.csv for the SAME twin_lobe_ratio the harness already wrote;\n"
+"    # row 0.7's S7 reads biphasic_legs.csv for the SAME auspac_lobe_ratio the harness already wrote;\n"
 "    # an absent file prints a note rather than failing silently (E12: 'load bip ... else a printed note').\n"
 "    bip = {}\n"
 "    if not os.path.isfile(path):\n"
 "        print('S7: biphasic_legs.csv not found')\n"
 "        return bip\n"
 "    for r in csv.DictReader(open(path, encoding='utf-8')):\n"
-"        try: ratio = float(r.get('twin_lobe_ratio', ''))\n"
+"        try: ratio = float(r.get('auspac_lobe_ratio', ''))\n"
 "        except ValueError: ratio = float('nan')\n"
 "        try: rep = float(r.get('reported', ''))\n"
 "        except ValueError: rep = None\n"

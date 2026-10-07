@@ -12,7 +12,7 @@ every target its `dyn_ols` with elasticities imposed and constants estimated, ev
 pair its `sur`, the belief companions their generated Design II mint, and the non-PAC equations
 (financial, supply, policy) `dyn_ols`. What the ledger still owed was the **exit criterion** —
 *"every live twin coefficient carries a provenance tag, none left silently ported"* — which was a
-sentence and not a test. `dd_twin/aux/check_provenance.py` (**Check V**) makes it one: the LIVE
+sentence and not a test. `auspac/aux/check_provenance.py` (**Check V**) makes it one: the LIVE
 set is read from `simulation/estimation/*/parameter-values.inc` (what `aggregate()` actually
 writes into the joint model), each parameter is classified from the labelled sections of the
 block reports, the report's printed value must be the live one, and an untagged parameter is a

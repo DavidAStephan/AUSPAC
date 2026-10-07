@@ -1,5 +1,5 @@
 % ig7e_tilt_estimation -- ROW IG7e Tier 0, DIAGNOSIS ONLY: can the consumption target's income-composition tilts be estimated on the new
-% ABS-based income flows (IG7a labour, IG7c property)? CWD dd_twin/model, the model of record.
+% ABS-based income flows (IG7a labour, IG7c property)? CWD auspac/model, the model of record.
 % The target carries  sum_i beta_i*(x_i(-1) - YH(-1)),  i = labour, transfers net of fiscal, property, wealth, with YH the w_sav-weighted
 % mean of the three INCOME gaps -- so the three income regressors are EXACTLY collinear (sum_i w_i*(x_i - YH) = 0) and only TWO income
 % net tilts plus the wealth tilt are identified. The host reads TARGET(-1), so a change d_beta_i moves consumption growth at t by

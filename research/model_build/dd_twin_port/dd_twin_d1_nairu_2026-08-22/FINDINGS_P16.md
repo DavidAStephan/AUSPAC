@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (clean; the flip is REVERTED) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Rule `DECISION_RULE_P16.md` (pre-registered, **not edited after**). Successor rule
-`DECISION_RULE_P17.md`. Probes `dd_twin/probes/pf_convention_solve_probe.m` (new),
+`DECISION_RULE_P17.md`. Probes `auspac/probes/pf_convention_solve_probe.m` (new),
 `pf_convention_window_probe.m` (new). **Nothing is committed; nothing is adopted; the two flipped
 lines and all eleven battery reports are reverted bit-for-bit.**
 
@@ -31,7 +31,7 @@ therefore attributable to the flip.
 
 ## §2 The flip, and the eight clauses
 
-Two behavioural lines in `dd_twin/parity/twin_baseline.m` — `res_carry` `'none'`→`'hosts'`,
+Two behavioural lines in `auspac/parity/auspac_baseline.m` — `res_carry` `'none'`→`'hosts'`,
 `res_window` `1`→`12` — and nothing else. Battery run in ladder order through the four runners.
 
 | clause | result |

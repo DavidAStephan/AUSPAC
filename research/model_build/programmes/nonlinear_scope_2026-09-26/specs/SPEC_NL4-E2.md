@@ -1,7 +1,7 @@
 <!-- model-sha1: ebd983ad09be (record L159A, commit 066a18c1) | written 2026-09-27 | ladder-analyst | read-only: no edit, no MATLAB -->
 # SPEC NL4-E2: the household saving, wealth, transfer, income-base and rent-share linearisations, split into sub-rows
 
-**Record:** L159A, `dd_twin/model/consumption_joint.mod` ebd983ad09be. The R102 calibration hold is in force.
+**Record:** L159A, `auspac/model/consumption_joint.mod` ebd983ad09be. The R102 calibration hold is in force.
 **Binding rulings:** R101–R113, and R109 W3E-R with ρ̄ 0.99288. The record's HH_COR reading is 0.99198, a margin of 0.0009.
 **Marks:** [S] = read at the cited line. [I] = inferred. [A] = assumed absent; the builder must verify it.
 
@@ -182,7 +182,7 @@
   - D0: the R96/R99 LR3 family on HH_COR/YER/KB_NM/NFA.
   - D3: the known equal-lobe cells (HY eps_s/dwelling +1.3841@Q9 vs −1.3840@Q4; R0 eps_g/dwelling +0.3015 vs −0.3014; MCE eps_c/business investment). **An argmax swap on a class-signed D3 cell is a loss of sign (the C1c precedent); no lobe grace exists.**
   - D2 warnings (not clauses): HY eps_s/consumption +0.3103 and R0 +0.3181 against the 0.3 edge.
-- **P4b, the fragile pairs.** `dd_twin/parity/biphasic_legs.csv` belongs to the parity battery, retired at §1.-580 (D6). No T1 label is scored, so no pair is pre-registered. Under the refined 3(b), an `INVERTED` label kills only if `t1b_sign_ok` changes 1 → 0.
+- **P4b, the fragile pairs.** `auspac/parity/biphasic_legs.csv` belongs to the parity battery, retired at §1.-580 (D6). No T1 label is scored, so no pair is pre-registered. Under the refined 3(b), an `INVERTED` label kills only if `t1b_sign_ok` changes 1 → 0.
 
 ## §3 Controls (each can be seen to fail)
 1. **K-A, K-B1..3, K-D, K-E (T0).** A wrong share or sign fails them.
@@ -207,7 +207,7 @@
 1. PILOT ABORTED (by its log), a PF own-rate REFUSAL on any host, or Check H FAIL on a row this sub-row owns → STOP (fix the construction).
 2. Mini: a new unpinned LR FAIL/MOVING (P4a included), or any arm NOT SOLVED/ABSENT → REVERT. Check Z growing unadjudicated also falls here.
 3. NL4 phase battery: a new D0 outside R96/R99; a lost D3 sign; any D5 wall (including W3E-R: any host FAIL under ρ̄ 0.99288, or VOID); a D2′ implausible cell; or LR1/LR2 not exact → REVERT.
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
    - **The R8 block is IN FORCE BUT INERT for this stage.** It does not empty: no register entry empties it. Its instrument (the D6 parity battery) was retired at §1.-580, per SPEC_LD1:112 and SPEC_NL4-E1 Amendment 1 item 4.
 4. Any §3 control fails → STOP. **This includes C-HY false**: the sub-row is reverted without a mini, and the HY arms are recorded ABSENT with no measurement.
@@ -229,13 +229,13 @@
   - If the E1 diagnosis finds a generic mechanism (any exp/log on a variable AU_HH_TARGET reads), every sub-row waits on its fix. Otherwise C-HY separates them, at about 5 minutes per sub-row.
 
 **Files cited:**
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/fiscal.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/fiscal.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/data/build_dbase.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_probe.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/twin_baseline.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/identity_history_pin.txt
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/coverage_map_pin.txt
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/consumption.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/consumption.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_probe.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/identity_history_pin.txt
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/coverage_map_pin.txt
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e1_t0.m

@@ -14,7 +14,7 @@ Report of record: `hybrid_exhibit_report_L36P.txt` (111 lines, run stamp 2026-09
 - C5: no-shock converged true, iter 5, relres 6.864e-16 (wall 1e-10) : true (L52); shocked converged true, iter 5, relres 7.378e-16 : true (L53); NEGATIVE CONTROL (cold, maxit=3) relres 4.510e-03, wall FIRES : true (L54); C5 : true (L55)
 - C-MF2: perceived-law copy matches FORM_A_PAT : false (want false); PE_MCE-contaminated copy contains PE_MCE_ : true (want true); real hyb file FORM_A true (want true), PE_MCE_ present false (want false) (L85-87); C-MF2 : true (L88)
 - C9: consumption_joint_mce.mod byte-identical to entry copy : true; check_mce_form.py exits 0 with S1 PASS : true (L90-91); C9 : true (L92)
-- C7: consumption_joint.mod hash entry=6d584195df63a1a45db6a94d5c807707a0c2e082 exit=6d584195df63a1a45db6a94d5c807707a0c2e082 : true (L94); new git-status lines (dd_twin/model) beyond generated/gitignored set: none (empty list, L95); DISCLOSED not asserted: dd_twin/parity+gates status entry [] exit [] (L96); C7 : true (L97)
+- C7: consumption_joint.mod hash entry=6d584195df63a1a45db6a94d5c807707a0c2e082 exit=6d584195df63a1a45db6a94d5c807707a0c2e082 : true (L94); new git-status lines (auspac/model) beyond generated/gitignored set: none (empty list, L95); DISCLOSED not asserted: auspac/parity+gates status entry [] exit [] (L96); C7 : true (L97)
 - C8 pin hashes (entry=exit each): fx_q1_pos_pin.txt 8b46c7dfa9bc (L100) | fx_phase_pin.txt 09a9de2cca02 (L101) | equivalence_pin.txt 9c62db951890 (L102) | coverage_map_pin.txt beb9f07196c4 (L103) | minted_loadings_pin.txt ac45cec79a6b (L104); C8 : true (L105)
 
 ## (2) The eight legs (L61-68) + backward reference
@@ -49,16 +49,16 @@ Backward reference (R0): consumption peak -1.3131% @Q18 (L43).
 - C6 top-line / probe verdict: run1 `C6 : false` → `HYBRID EXHIBIT PROBE: CONTROL FAILURE at C6 -- clause 4 STOP`; run3 `C6 : true` → `HYBRID EXHIBIT PROBE: PASS`.
 - Only other run1/run3 diffs: run stamp (L3) and sidecar built-time (L13) — cosmetic.
 - run2 vs run3: diff shows exactly 3 hunks — line 3 (stamp), line 13 (sidecar built-time), and lines 28-519 (run2's C2 excerpt regexp `.*$` matched across newlines in MATLAB and dumped ~490 lines of the .mod, from the AU_I10Y_GAP equation through `end;]`; run3's fixed `[^\n]*` regexp prints only the single equation line). Confirmed: no eight-leg number, no H5/H6/H7/H9/employment/fx_phase number, and no other control value differs between run2 and run3.
-- PREREG's INSTRUMENT AMENDMENTS section (verbatim facts): "Predictions H1–H11 are unchanged and were NOT read for verdict from run 1; run 2 is the run of record" [superseded by the C2 print-defect fix] — "run 3 is the run of record, numerically identical by construction." Also amended BEFORE run 1 (V2): C7's git-status scope narrowed to `dd_twin/model` with `dd_twin/parity`+`gates` PRINTED as disclosure (concurrent row 4a-B3 build).
+- PREREG's INSTRUMENT AMENDMENTS section (verbatim facts): "Predictions H1–H11 are unchanged and were NOT read for verdict from run 1; run 2 is the run of record" [superseded by the C2 print-defect fix] — "run 3 is the run of record, numerically identical by construction." Also amended BEFORE run 1 (V2): C7's git-status scope narrowed to `auspac/model` with `auspac/parity`+`gates` PRINTED as disclosure (concurrent row 4a-B3 build).
 
 ## (5) git status + check_mce_form.py
 
-`git status --short dd_twin/model dd_twin/aux .gitignore`:
+`git status --short auspac/model auspac/aux .gitignore`:
 ```
  M .gitignore
- M dd_twin/aux/check_mce_form.py
- M dd_twin/model/build_joint_mce.m
+ M auspac/aux/check_mce_form.py
+ M auspac/model/build_joint_mce.m
 ```
-(`dd_twin/model/consumption_joint_hyb.mod` and `consumption_joint_mce.PRODUCER.txt` are gitignored, per `.gitignore:324` / `:320`.)
+(`auspac/model/consumption_joint_hyb.mod` and `consumption_joint_mce.PRODUCER.txt` are gitignored, per `.gitignore:324` / `:320`.)
 
-`python3 dd_twin/aux/check_mce_form.py` (exit 0): S1 PASS (on-disk fin-OFF form matches declared form of record) | S2 PASS (sidecar FORM matches derived on-disk form) | S3 informational: hash-object == HEAD blob == 2dcf89807b482ae4fde97987e0f2308d6fb7511b | S4 ran as PASS, not SKIPPED — `consumption_joint_hyb.mod` exists on disk at run time (leftover generated artefact): S4a PASS (Form-A EH average), S4b PASS (no PE_MCE_ token), S4c PASS (sidecar reads FORM Hybrid) | CHECK MF overall: PASS.
+`python3 auspac/aux/check_mce_form.py` (exit 0): S1 PASS (on-disk fin-OFF form matches declared form of record) | S2 PASS (sidecar FORM matches derived on-disk form) | S3 informational: hash-object == HEAD blob == 2dcf89807b482ae4fde97987e0f2308d6fb7511b | S4 ran as PASS, not SKIPPED — `consumption_joint_hyb.mod` exists on disk at run time (leftover generated artefact): S4a PASS (Form-A EH average), S4b PASS (no PE_MCE_ token), S4c PASS (sidecar reads FORM Hybrid) | CHECK MF overall: PASS.

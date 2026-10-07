@@ -55,7 +55,7 @@ move a RULING, not a third approach.** See `RULING_NEEDED_S4.md`.
 ## §4 STATE LEFT BEHIND
 
 The record was unsealed for the second cycle and P53's PF reports were written over P52's live copies;
-with the pass killed, **`dd_twin/` and `documentation/` are restored to HEAD (`0f27270f`, the committed
+with the pass killed, **`auspac/` and `documentation/` are restored to HEAD (`0f27270f`, the committed
 P51 state, sealed, Check W PASS)** — the §1.-90 precedent for a killed pass. Everything P52/P53
 produced lives here: the two rules, `FINDINGS_P52.md`, this memo, `p52_killed/` (P52's eleven sealed
 reports + its equivalence report and legs CSV), `p53_killed/`, and `p52_p53_code.patch` (the complete

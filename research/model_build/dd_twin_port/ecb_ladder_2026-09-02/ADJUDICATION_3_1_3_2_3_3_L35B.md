@@ -110,7 +110,7 @@ Three consecutive REVERTs inside Phase 3: **L31B** (row 3.1, §1.-306), **L34A**
 # ADDENDUM (verifier read (b)) — L35B ADJUDICATION, two corrections. The body stands; these two supersede.
 
 ## (1) CLAUSE 2 — my "two leavers not printed" was WRONG. I own it; it repeats L34A's defect (1).
-The INSIDE lists **are** printed: `dd_twin/L34C_equiv.log` (18 rows) and `dd_twin/L35B_equiv.log:1394` (17 rows) [stated, verifier]. Diffed by certificate value: **4 ENTRANTS / 5 LEAVERS**, net −1 ⇒ 18 → 17. Three of my four "candidates" were **never INSIDE**; `eps_pop_bar/RER`, `eps_ustar/RER` and `eps_ustar/exports_pct` were DEFECT/ATTRIBUTED before the stage, so my inference invented a transition that did not occur.
+The INSIDE lists **are** printed: `auspac/L34C_equiv.log` (18 rows) and `auspac/L35B_equiv.log:1394` (17 rows) [stated, verifier]. Diffed by certificate value: **4 ENTRANTS / 5 LEAVERS**, net −1 ⇒ 18 → 17. Three of my four "candidates" were **never INSIDE**; `eps_pop_bar/RER`, `eps_ustar/RER` and `eps_ustar/exports_pct` were DEFECT/ATTRIBUTED before the stage, so my inference invented a transition that did not occur.
 
 | move | leg | verdict after | host | mechanism |
 |---|---|---|---|---|

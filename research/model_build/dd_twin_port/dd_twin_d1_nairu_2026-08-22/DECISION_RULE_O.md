@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e44b54e3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-107. Successor to `DECISION_RULE_N.md`, whose clause 7 fired. Probe
-`dd_twin/probes/pf_legb_tol_probe.m`. **Report-only; the default stays `'none'`.** This pass
+`auspac/probes/pf_legb_tol_probe.m`. **Report-only; the default stays `'none'`.** This pass
 **diagnoses and does not re-flip** — a third flip attempt is not licensed by a diagnostic.
 
 ## What PASS 4 established

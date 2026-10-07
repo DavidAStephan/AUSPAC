@@ -1,9 +1,9 @@
-% ig7a_t0_diag -- ROW IG7a Tier 0 (ROW_IG7A_SPEC.md), DIAGNOSIS ONLY, never scoreable. R0, T = 200. CWD = dd_twin/model with the scratch
+% ig7a_t0_diag -- ROW IG7a Tier 0 (ROW_IG7A_SPEC.md), DIAGNOSIS ONLY, never scoreable. R0, T = 200. CWD = auspac/model with the scratch
 % ig7a.mod from make_ig7a_t0_scratch.py. v = 0 is the CONTROL (the model of record on the dbase of record). v = 1 is IG7a on a PATCHED dbase
 % (IG7a-D: AU_PADJ_C time-varying so the consumption deflator is the ABS HFCE IPD on history; AU_HH_DIR = AU_COE/(IPD/100); AU_WB_L netted by
 % AU_NSTAR_L + AU_PROD_LAB and re-centred at launch as consumption.m does; AU_WT_H_REAL_GAP = AU_WB_L + the PAYG leg). The dbase of record is
 % backed up first and restored by onCleanup, with its md5 re-checked. Bars P1-P5 are the spec's, pre-registered before this ran.
-assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7a_t0_diag: CWD must be dd_twin/model with ig7a.mod');
+assert(isfile(fullfile(pwd, 'ig7a.mod')), 'ig7a_t0_diag: CWD must be auspac/model with ig7a.mod');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 addpath(fullfile(fileparts(root), 'data'));   % get_series
 global M_ options_ %#ok<NUSED>
@@ -14,7 +14,7 @@ md5 = @(f) strtrim(evalc(sprintf('system(''md5 -q "%s"'');', f)));
 m0 = md5(dbf); c2 = onCleanup(@() restore_db(bak, dbf, m0, md5));
 dynare('ig7a', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
@@ -50,8 +50,8 @@ for v = [0 1]
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     for it = 0:14
         M_.params = Pv;
-        setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+        setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
         g0 = @(x) s0{x}(rs).data; yg = g0('AU_Y_GAP'); ug = g0('AU_U_GAP'); mg = g0('AU_YHAT_NM_DEM');
         if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005 && abs(100*mg(end)) < 0.005, break, end
         if v == 0 && it == 0, fprintf(fid, '  control: the record''s stamped scalars leave terminal Y %+.4f %% u %+.4f NMdem %+.4f %% -- iterating\n', 100*yg(end), ug(end), 100*mg(end)); end

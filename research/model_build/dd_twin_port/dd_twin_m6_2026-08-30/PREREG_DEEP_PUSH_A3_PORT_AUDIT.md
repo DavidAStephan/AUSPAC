@@ -22,7 +22,7 @@ wrong; a row can name none and be right.
 only what it flags. The driver's 5 rows are a subset and are audited regardless. This is strictly
 more of the driver's own stated method, not less.
 
-## THE INSTRUMENT — `dd_twin/aux/audit_port_claims.py`
+## THE INSTRUMENT — `auspac/aux/audit_port_claims.py`
 
 For each `PORT` row: locate production's equation in `dynare/au_pac.mod`, collect every **production
 parameter** it reads, and look for each one's **value** among the **659 compiled twin parameters**

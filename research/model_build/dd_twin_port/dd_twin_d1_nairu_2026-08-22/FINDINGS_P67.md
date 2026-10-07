@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a43c62c0 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register **§1.-109**. Rules `DECISION_RULE_P6.md` and `DECISION_RULE_P7.md`, both pre-registered,
-neither edited after its run. Probe `dd_twin/probes/pf_fixedpoint_probe.m`. Production untouched;
+neither edited after its run. Probe `auspac/probes/pf_fixedpoint_probe.m`. Production untouched;
 `res_carry` default `'none'`; nothing shipped.
 
 ## Both of my hypotheses were refuted, and the second one within the same run

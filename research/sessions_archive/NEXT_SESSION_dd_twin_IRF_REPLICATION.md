@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — REPLICATING PRODUCTION'S IRFs IN THE TWIN, on the RE-DERIVED port order
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (0f27270f + this file's commit at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object auspac/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (0f27270f + this file's commit at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 > ⛔⛔ **SUPERSEDED 2026-08-24 by `research/sessions_archive/NEXT_SESSION_dd_twin_NOMINAL_FIRST.md`** (register
 > §1.-142). Its row 1 ran as **P54**, landed the port exactly, kept every chain wall, and was killed
@@ -66,7 +66,7 @@ write `research/dd_twin_irf_equiv_<date>/EQUIVALENCE_COMPLETE.md`.
 ## §2 THE TEMPLATE PER ROW — P52's, verbatim, plus what P52/P53 added
 
 1. Baseline: eleven sealed tokens + Check W + guards T/U/V/W/X/Y + Check Z at its pinned state +
-   `git hash-object dd_twin/model/consumption_joint.mod` = the twin object's stamp.
+   `git hash-object auspac/model/consumption_joint.mod` = the twin object's stamp.
 2. Pre-register `DECISION_RULE_P5n.md` in `research/dd_twin_irf_replication_<date>/`
    — **numbering tracks RUNS in order**, as P52/P53 did; the original parenthetical "P54 is row 3"
    is superseded, P54 was the policy run (§1.-142) and **the next rule is P55**: the block's ratchet number AFTER the port, which DEFECT
@@ -81,7 +81,7 @@ write `research/dd_twin_irf_equiv_<date>/EQUIVALENCE_COMPLETE.md`.
    ⚠ Each MATLAB run is 6–10 min and they cannot overlap; a background task caps at 10 min — run
    the chain and the PF battery as SEPARATE background jobs.
 5. **Kill = stop + diagnose + preserve** (P52/P53 precedent): copy the killed pass's reports to
-   `research/…/p5n_killed/`, save the code as a patch, restore `dd_twin/` and `documentation/` to
+   `research/…/p5n_killed/`, save the code as a patch, restore `auspac/` and `documentation/` to
    HEAD, write `FINDINGS_P5n.md`. Never pin, lower or license off a killed run. The SAME row failing
    twice → S-4, a ruling.
 

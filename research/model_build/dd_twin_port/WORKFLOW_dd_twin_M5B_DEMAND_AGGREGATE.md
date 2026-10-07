@@ -123,17 +123,17 @@ hand.** ⛔ **Production is never run and never written.**
 
 ## §5 HOW TO RUN IT
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>       # block -> build_joint -> Check B, <1 min
-zsh dd_twin/run_step.sh <tag>                      # the full battery, ~15 min
-python3 dd_twin/aux/check_frozen_states.py         # CHECK F — the inert-share ratchet
-python3 dd_twin/aux/check_frozen_states.py --negative   # ... and it must FAIL
-python3 dd_twin/aux/diff_legs.py <before.csv>      # LEG VERDICTS, never the totals
+zsh auspac/run_block_check.sh <block> <tag>       # block -> build_joint -> Check B, <1 min
+zsh auspac/run_step.sh <tag>                      # the full battery, ~15 min
+python3 auspac/aux/check_frozen_states.py         # CHECK F — the inert-share ratchet
+python3 auspac/aux/check_frozen_states.py --negative   # ... and it must FAIL
+python3 auspac/aux/diff_legs.py <before.csv>      # LEG VERDICTS, never the totals
 ```
 ⛔⛔ **`consumption` IS HEAD-OF-CHAIN and `run_block_check.sh consumption` IS INVALID.** Use
 `run_pilot.m`. ⭑ **A change to `build_dbase.m` is a SHARED-FILE change ⇒ the FULL pilot re-runs.**
-⭑ **Snapshot `dd_twin/parity/equivalence_legs.csv` BEFORE the battery** so `diff_legs.py` has a
+⭑ **Snapshot `auspac/parity/equivalence_legs.csv` BEFORE the battery** so `diff_legs.py` has a
 before-image. ⭑ **`run_step.sh` detaches** — the wrapper exits immediately and MATLAB keeps
-running; wait on `dd_twin/<TAG>.done`, and **judge aborts PER LOG** (the shared tag-prefix grep
+running; wait on `auspac/<TAG>.done`, and **judge aborts PER LOG** (the shared tag-prefix grep
 cries wolf). ⭑ **Run the whole tree TWICE** — M5 STEP A's second run proved the first run's
 2.7e-13 was a one-off, not jitter.
 

@@ -7,7 +7,7 @@ settle on its own. **The principal has now ruled: the twin's long-run import ela
 1.** This prompt executes that ruling — and the first item is how to execute it so that it is a
 *restriction on the right object* rather than an override of an estimate.
 
-**Read first, in order:** register §1.-68 → §1.-77; `dd_twin/README.md` (every measured trap —
+**Read first, in order:** register §1.-68 → §1.-77; `auspac/README.md` (every measured trap —
 read it *before* writing anything); then the §1.-76 and §1.-77 memos under
 `research/model_build/dd_twin_port/dd_twin_supply_2026-08-20/`. Memory: `project_dd_twin_supply_to_demand_2026_08_20`,
 `project_dd_twin_structural_supply_2026_08_20`, `project_iad_two_basis_candidate_2026_08_07`,
@@ -32,7 +32,7 @@ ruling and the estimate do not conflict at all, and it is the first thing to tes
 > **1.731 and 1 may not be estimates of the same thing.** Production imposes `beta_m_ne = 1.00`
 > — its own comment says *"theory unit demand elasticity (imposed)"* — on `ln_d_iad_ne`, an
 > **I-O import-content-weighted** index of final demand (`au_pac.mod:2992-3008`). The twin
-> estimates 1.731 on `AU_ABS = AU_YER − AU_X + AU_M` (`dd_twin/data/build_dbase.m:179`), raw and
+> estimates 1.731 on `AU_ABS = AU_YER − AU_X + AU_M` (`auspac/data/build_dbase.m:179`), raw and
 > unweighted. Production's weights carry import INTENSITIES above one — `q_iad_cnr` = 1.251,
 > `q_iad_xoth` = 1.411 — so the weighted index grows FASTER than raw absorption by construction.
 > **An elasticity above one on the unweighted object is what rising import content looks like
@@ -147,7 +147,7 @@ until the principal rules.
 
 ## Everything already measured — do not rediscover it
 
-Beyond `dd_twin/README.md`, which carries the full list:
+Beyond `auspac/README.md`, which carries the full list:
 
 - **The long-horizon baseline is DEGENERATE from Q137 and the Newton fails around Q558.**
   §1.-72's rule "read shares at the launch point" was applied to the REPORTING; the walls read
@@ -190,10 +190,10 @@ Beyond `dd_twin/README.md`, which carries the full list:
 ## Reproduce the current state
 
 ```
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_pilot.m')"        # everything
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_design2_mint.m')" # the six mints
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/gates/run_gate_only.m')"
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/parity/run_parity.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_pilot.m')"        # everything
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_design2_mint.m')" # the six mints
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/gates/run_gate_only.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_parity.m')"
 ```
 
 Current tokens, all from one run: 13 blocks `ESTIMATED`; `PILOT GATE: ALL PASS` (9 walls +

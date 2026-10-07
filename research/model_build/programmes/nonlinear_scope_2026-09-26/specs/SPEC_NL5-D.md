@@ -347,7 +347,7 @@ and re-saves dbase_updated.mat whole (:186); model.inc is written by neither pas
    interest) and w_G_res (actual-YEN dilution plus interest) are not that. Keeping PORT is a relabel that holds the ratchet by assertion.
    The same question applies to NL1-A1's ln_K_dw (landed, kept PORT), NL3-B1's u_gap (kept PORT) and NL6's TB/NFA rows. **D1 and D3 are
    not built until it is ruled.** D2 is unaffected (b_G is already PARTIAL).
-3. Note: the lockstep path is `fullfile('..','simulation','estimation','financial','parameter-values.inc')` from CWD dd_twin/blocks.
+3. Note: the lockstep path is `fullfile('..','simulation','estimation','financial','parameter-values.inc')` from CWD auspac/blocks.
 4. **Verified PASS:** every Revision-1 anchor; C8's moduli (0.9053 / 1.0016 / 1.0883; κ = 0 alone 0.9948); the seed quarter (e7t0
    1993Q2, e7t1 2025Q4, YEN(e7t0−1) NaN, Check H masks non-finite rows); the removals are safe for aggregate() and every guard.
 

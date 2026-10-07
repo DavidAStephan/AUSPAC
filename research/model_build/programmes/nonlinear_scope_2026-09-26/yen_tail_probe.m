@@ -9,11 +9,11 @@
 %                   + resid2                              accounting leftover (Tornqvist weights)
 % Arms: T=200 (reproduces epsilon, CT0) and T=400 (the same windows plus Q361-400: a transition or a drift?).
 %
-% ⚠ CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); yen_tail_probe"
 % ⚠ dseries: ismember(nm, s.name), never isfield.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'yen_tail_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'yen_tail_probe: CWD must be auspac/model');
 root = fileparts(pwd);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
 outdir = fileparts(mfilename('fullpath'));
@@ -28,7 +28,7 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 [~, sha] = system('git hash-object consumption_joint.mod');
 frep('consumption_joint.mod %s\n', strtrim(sha));
 pv = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
-pi_ss = pv('au_pi_ss'); g_y = twin_bgp_rate(); n_bgp = g_y + pi_ss;
+pi_ss = pv('au_pi_ss'); g_y = auspac_bgp_rate(); n_bgp = g_y + pi_ss;
 frep('BGP: au_pi_ss=%.7f g_y=%.7f n=%.7f %%/q\n', pi_ss, g_y, n_bgp);
 
 cid  = {'C','IB','IH','G','IG','X','M'};
@@ -46,10 +46,10 @@ TARGET_EPS = 0.026130;
 Tlist = [200 400];
 for T = Tlist
     frep('\n================================================================================\n');
-    frep('ARM T=%d (no-shock baseline, twin_baseline(%d), simul_backward_model)\n', T, T);
-    [initB, innov0B, ~, lastB, bdesc] = twin_baseline(T);
+    frep('ARM T=%d (no-shock baseline, auspac_baseline(%d), simul_backward_model)\n', T, T);
+    [initB, innov0B, ~, lastB, bdesc] = auspac_baseline(T);
     s0 = simul_backward_model(initB, T, innov0B);
-    frep('  twin_baseline: res_carry=%s res_window=%d\n', bdesc.res_carry, bdesc.res_window);
+    frep('  auspac_baseline: res_carry=%s res_window=%d\n', bdesc.res_carry, bdesc.res_window);
     rs = lastB:(lastB+T);                      % Q0..QT
     gv = @(nm) s0.(nm)(rs).data';
     EN = zeros(nC, T+1); V = EN; PI = EN; PADJ = EN;

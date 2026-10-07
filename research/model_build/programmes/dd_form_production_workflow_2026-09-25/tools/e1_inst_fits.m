@@ -1,16 +1,16 @@
 % e1_inst_fits -- PHASE P6 E1-inst: the estimation instrument for the unfitted backward hosts (imports, non-resource exports, wages),
-% measured on the pilot's own history (dd_twin/data/dbase_updated.mat) with the LIVE parameter values (aux/twin_model_object.json).
+% measured on the pilot's own history (auspac/data/dbase_updated.mat) with the LIVE parameter values (aux/auspac_model_object.json).
 % Each host is fitted CONDITIONAL on its imposed legs, exactly in the compiled equation's form (no constant the equation lacks); classical
 % OLS s.e. (dyn_ols's own convention); range from 1995Q1, the blocks' own start. Adoption is by rule (|t| >= 1.96) in each host's own row;
 % this script adopts nothing. The wage EC speed is lambda_rw_lvl, a CLOSED item (register §5) -- not estimated; the wage lag is estimated
 % under the equation's dynamic-homogeneity restriction (au_w_anchor = au_w_prod_sr = 1 - au_w_pac_L1, asserted on the live values).
 % Run from the repo root: matlab -batch "addpath('research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools'); e1_inst_fits"
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config();
-J = jsondecode(fileread('dd_twin/aux/twin_model_object.json')); P = @(n) J.param(strcmp({J.param.name}, n)).value;
-db = load('dd_twin/data/dbase_updated.mat'); if isfield(db, 'dbase'), db = db.dbase; end
-if ~isa(db, 'dseries'), db = dseries('dd_twin/data/dbase_updated.mat'); end
+J = jsondecode(fileread('auspac/aux/auspac_model_object.json')); P = @(n) J.param(strcmp({J.param.name}, n)).value;
+db = load('auspac/data/dbase_updated.mat'); if isfield(db, 'dbase'), db = db.dbase; end
+if ~isa(db, 'dseries'), db = dseries('auspac/data/dbase_updated.mat'); end
 out = 'research/model_build/programmes/dd_form_production_workflow_2026-09-25/evidence/e1_inst_fits.txt'; fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
-fprintf(fid, 'e1_inst_fits | %s | twin model_object stamp: %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), jsonencode(J.stamp));
+fprintf(fid, 'e1_inst_fits | %s | auspac model_object stamp: %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), jsonencode(J.stamp));
 v = @(n) db.(n).data; L = @(x) [NaN; x(1:end-1)]; D = @(x) [NaN; diff(x)];
 t0 = find(db.dates == dates('1995Q1'));
 % ---- imports: dlog M = g_m/100 + ecm*(M_O(-1) - log M(-1)) + L1*(dlog M(-1) - g_m/100) + dIAD - G_IAD

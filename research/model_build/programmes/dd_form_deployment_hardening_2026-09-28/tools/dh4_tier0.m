@@ -2,7 +2,7 @@
 % A. eps_g: the price host's terms cumulated (why the CPI y/y argmax is negative) at the record au_pq_ygap_sr.
 % B. the rule: au_pq_ygap_sr in {record, 0.09 (FR-BDF wp736 Table 4.4.3)}; CPI y/y argmax Q1-40 on eps_g, eps_i, eps_s, eps_tot_perm,
 %    eps_tp (normalised: Q1 AU_I10Y_GAP = +0.25 %/q), eps_eff_bar (+0.01 on AU_EFF_L, permanent); prints the three rule lines and DECISION.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh4', 'tier0.txt');
@@ -20,7 +20,7 @@ vals = {{'record', P0(ip('au_pq_ygap_sr'))}, {'FR-BDF 0.09 unbridged (run 1-2 va
 R = struct();
 for v = 1:numel(vals)
     M_.params = P0; M_.params(ip('au_pq_ygap_sr')) = vals{v}{2};
-    [init, innov0, exon, last] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+    [init, innov0, exon, last] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
     rep('\n==== au_pq_ygap_sr = %+.4f (%s)\n', vals{v}{2}, vals{v}{1});
     for a = 1:numel(arms)
         A = arms{a}; j = cellfun(@(c) find(strcmp(exon, c)), A{2}); X = innov0.data; x = A{3};

@@ -1,21 +1,21 @@
-% f1_t0 -- ROW F1 Tier 0 (R0, T = 200, CWD dd_twin/model): the G host's momentum, measured by PARAMETER OVERRIDE on the compiled
+% f1_t0 -- ROW F1 Tier 0 (R0, T = 200, CWD auspac/model): the G host's momentum, measured by PARAMETER OVERRIDE on the compiled
 % record (a Tier 0 scan, not the build). Configs: RECORD (au_g_pac_L1 0.85, au_ecm_pac_g 0.05), CAND (au_g_pac_L1 0, the one
 % pre-registered change), SENS (au_g_pac_L1 0, au_ecm_pac_g 0.10 = 1 - FR-BDF's rho 0.9; a sensitivity, never the candidate).
 % For each: the eps_g arm normalised as the class table (g_gdp_pk two-pass) -> class legs, argmax over Q1-160, early lobe;
 % the eps_i arm (100 bp, 0.25 on res_AU_I_GAP + res_bs_i_gap) -> GDP / business investment / CPI y/y; the three LR arms
 % (population B, efficiency, inflation target) -> AU_G and GDP at Q100/Q160/Q200 against their required values.
 % ⚠ Override only: history residuals and the belief companions are the record's; the build (apply_F1.py) re-derives them.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'f1_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'f1_t0: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/dd_form_production_workflow_2026-09-25', 'evidence', 'f1_t0.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
-setenv('TWIN_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('TWIN_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('TWIN_REBASE_MUP', sprintf('%.14g', rd('MUP')));
+setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', rd('MUP')));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
 fprintf(fid, 'f1_t0 | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
 CFG = {'RECORD', 0.85, 0.05; 'CAND L1=0', 0, 0.05; 'SENS L1=0 ecm=0.10', 0, 0.10};
@@ -25,7 +25,7 @@ yy4 = @(q) arrayfun(@(t) sum(q(max(1,t-3):t)), (1:numel(q))');
 LRA = {'eps_pop_bar_B', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L'}, 0.01, 1.0; 'eps_eff_bar', {'AU_EFF_L'}, 0.01, 1.0; 'eps_pibar_perm', {'AU_PITAR_DEV'}, 0.25, 0};
 for c = 1:size(CFG, 1)
     M_.params = P0; M_.params(ip('au_g_pac_L1')) = CFG{c, 2}; M_.params(ip('au_ecm_pac_g')) = CFG{c, 3};
-    [initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+    [initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
     cr = roots([1, -(1 + CFG{c, 2} - CFG{c, 3}), CFG{c, 2}]);
     fprintf(fid, '\n==== %s: au_g_pac_L1 %.2f au_ecm_pac_g %.2f | G-host roots %s (%s)\n', CFG{c, 1}, CFG{c, 2}, CFG{c, 3}, mat2str(cr.', 4), ternary(isreal(cr), 'real', 'COMPLEX'));
     % ---- eps_g, class normalisation

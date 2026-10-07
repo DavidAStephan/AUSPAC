@@ -1,4 +1,4 @@
-ld1_t0_probe | 2026-09-26 20:15:42 | SPEC_LD1.md sec3 Tier 0 | CWD=/Users/davidstephan/Documents/AUSPAC/dd_twin/model
+ld1_t0_probe | 2026-09-26 20:15:42 | SPEC_LD1.md sec3 Tier 0 | CWD=/Users/davidstephan/Documents/AUSPAC/auspac/model
 consumption_joint.mod 4a329d5e18f9add2231ffa7956f7fda571434856
 ARMS SELECTED (LD1_ARMS): R0-520,R0-400,MCE-200,MCE-260,HY-200
 SHOCK: res_AU_PCOM_BAR = log(1.10) = 0.0953102, one quarter (Q1) [res kind]
@@ -155,7 +155,7 @@ SWITCH TABLE S1-S6 (R0, in-session M_.params only; restored to the ORIGINAL comp
   S4   au_n_ygap_sr         -0.039623 -> 0.000000 : |dU|@Q200 0.071604 (cut -0.2%) | |dU|@Q520 0.075523 (cut -0.4%) : CARRIER=false
   S5   au_taylor_u_r        -0.027306 -> 0.000000 : |dU|@Q200 0.104634 (cut -46.5%) | |dU|@Q520 0.111099 (cut -47.7%) : CARRIER=false
   S6   au_ibm_cf_load       1.989800 -> 0.000000 : |dU|@Q200 0.071421 (cut +0.0%) | |dU|@Q520 0.075245 (cut -0.0%) : CARRIER=false
-  S7 (scratch clone, IB_M out of AU_KB): CONDITIONAL on (e2)'s K-leg share >= 50% -- see decomposition (e2) above; NOT EXECUTED here (would require a scratch-cloned dd_twin/model, a model edit, out of this Tier-0 script's scope).
+  S7 (scratch clone, IB_M out of AU_KB): CONDITIONAL on (e2)'s K-leg share >= 50% -- see decomposition (e2) above; NOT EXECUTED here (would require a scratch-cloned auspac/model, a model edit, out of this Tier-0 script's scope).
   K5 (null switch: au_nlive reset to itself): max|dU_null - dU_baseline| = 0.000e+00 (must be ~0): true
 
 ================================================================================
@@ -190,7 +190,7 @@ ARM MCE-260: MCE (pf_exhibit_setup/pf_solve_ramp + a Tier-0 reimplementation of 
   AU_I_AU (pp_ann)  -0.028015  -0.019345  +0.070575  +0.135160  +0.137853  +0.150778
 
 ================================================================================
-ARM HY-200: hybrid regime, REPORT ONLY (lr_probe.m's own embedded HY block, dd_twin/probes/lr_probe.m:290-360)
+ARM HY-200: hybrid regime, REPORT ONLY (lr_probe.m's own embedded HY block, auspac/probes/lr_probe.m:290-360)
   HY MODEL BUILT HERE: mode=hybrid fin.on=1
   HY NO-SHOCK REFERENCE: ok 1 relres 2.464e-15 : true
   HY SHOCKED SOLVE: route=pf_solve_pereq(seeded) relres=4.611e-15
@@ -208,7 +208,7 @@ P3: MCE and R0 agree in sign at Q190 within x2, else MCE terminal excess
   R0 dU@Q190=-0.070823  MCE dU@Q190=+0.011079  same sign=false  |MCE|/|R0|=0.156 (P3 needs <=2, else >2 => MCE terminal excess)
 
 ================================================================================
-P5 / PRODUCTION COMPARATOR: eps_tot_perm u_gap / i_gap (dd_twin/parity/biphasic_legs.csv, grepped, NEVER typed)
+P5 / PRODUCTION COMPARATOR: eps_tot_perm u_gap / i_gap (auspac/parity/biphasic_legs.csv, grepped, NEVER typed)
   unemployment_gap_pp    cert(production)=0.08893 @Q13 | twin_hump=0.122173826891326 @Q16 [NOTE: not exactly Q200/Q399, printed as found -- see CLAUDE.md evidence discipline]
   policy_rate_ann_pp     cert(production)=0.143573 @Q200 | twin_hump=0.179719291407404 @Q200 [AT Q200/Q399]
   THIS PROBE (log(1.10) shock, R0 R0-520): u_gap dev@Q200=-0.071434  policy_rate_ann_pp dev@Q200=+0.161925

@@ -5,7 +5,7 @@
 Register §1.-106. Under the principal's delegation *"commit, push then keep implementing"*. PASS 1
 (rule J) landed: WALL T7 untouched and still failing, T7-D reproducing −0.00749 from `tot_parking`'s
 own call site, **every other line of the report bit-identical**. This is option 1 of the §1.-105
-ruling. Targets `dd_twin/parity/twin_baseline.m` (the default) + the full battery.
+ruling. Targets `auspac/parity/auspac_baseline.m` (the default) + the full battery.
 
 ## The risk is smaller than `FINDINGS_E` priced it, and the correction is worth stating
 

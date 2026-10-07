@@ -5,7 +5,7 @@
 Executes **Step 1 of `research/sessions_archive/NEXT_SESSION_dd_twin_build.md`** (consumption pilot, part 2),
 which is the evidence package for **standing checkpoint 1** — belief-layer design ratification
 (scoping doc §5, register §1.-68/-69/-70). Production (`dynare/au_pac.mod`, its gates, pins and
-the RDP) is **untouched**; everything below lives under `dd_twin/`, and the only thing this work
+the RDP) is **untouched**; everything below lives under `auspac/`, and the only thing this work
 does to `dynare/` is *read* `au_pac.mod` for the frozen literals.
 
 **Recommendation to the principal: ratify Design II.** It is not merely feasible on the real
@@ -18,14 +18,14 @@ expectation, bit for bit, while adding the native growth-neutrality treatment th
 
 | Step-1 ask | delivered | artefact |
 |---|---|---|
-| Port the production 23-equation `var_model` esat, parameters verbatim, add the I(1) trend as a companion member | done | `dd_twin/blocks/consumption_design2.mod` |
+| Port the production 23-equation `var_model` esat, parameters verbatim, add the I(1) trend as a companion member | done | `auspac/blocks/consumption_design2.mod` |
 | Declare `pac_target_info(pac_consumption)`: kind-dd trend + kind-ll gap components | done | same file, `pac_target_info(pac_c)` |
-| Per-component h-vectors and GN finite | PASS | `dd_twin/blocks/consumption_design2_mint.txt` WALL A |
+| Per-component h-vectors and GN finite | PASS | `auspac/blocks/consumption_design2_mint.txt` WALL A |
 | Reconciliation vs the frozen `h_pac_c_*` literals | PASS, **bit level, 24/24** | same, WALL B; gate WALL 5 |
-| Re-estimate the host by `pac.estimate.nls` (seeded) | done, on the estimable block | `dd_twin/blocks/consumption.{mod,m}` |
-| Re-run `run_pilot.m` end to end | PASS | `dd_twin/gates/pilot_gate_report.txt` |
+| Re-estimate the host by `pac.estimate.nls` (seeded) | done, on the estimable block | `auspac/blocks/consumption.{mod,m}` |
+| Re-run `run_pilot.m` end to end | PASS | `auspac/gates/pilot_gate_report.txt` |
 | Extend `gates/pilot_gate.m` with (i) and (ii) | done, WALL 4 and WALL 5 | same |
-| Resolve §5(iii): how the I(1) trend enters a `var_model` companion | done, 4 idioms measured | `dd_twin/probes/trend_entry_probe_report.txt` |
+| Resolve §5(iii): how the I(1) trend enters a `var_model` companion | done, 4 idioms measured | `auspac/probes/trend_entry_probe_report.txt` |
 | Kill criterion: reproducible failure of the composite machinery with no workaround | **NOT TRIPPED** | — |
 
 **Two files, two questions.** The step needed both and neither substitutes for the other:
@@ -122,7 +122,7 @@ mint from offline to build time; it does not open the companion to the live mode
 ## 4. §5(iii) resolved: how the I(1) trend enters a `var_model` companion — and one caveat
 
 The scoping doc named the `{c_star, c_bel}` cointegrated pair as the candidate answer. Four
-idioms were built and minted on one toy (`dd_twin/probes/`, all four compile, initialize and mint):
+idioms were built and minted on one toy (`auspac/probes/`, all four compile, initialize and mint):
 
 | variant | companion member | kind | dd h vector | GN |
 |---|---|---|---|---|
@@ -206,7 +206,7 @@ model's host equation carries `pe_ocor + GN·diff(...) + a_c_i·pe_i_gap`.
 
 ## 6. Gate state
 
-`dd_twin/gates/pilot_gate_report.txt` — **PILOT GATE: ALL PASS**, five walls, self-dated:
+`auspac/gates/pilot_gate_report.txt` — **PILOT GATE: ALL PASS**, five walls, self-dated:
 
 | wall | claim | measured |
 |---|---|---|
@@ -224,7 +224,7 @@ Two of these walls were rebuilt this session after they were found unable to fai
 - **The mint script's invariance checks** were vacuous on their first run: parameters were read
   through an anonymous handle `@(nm) M_.params(...)`, which captures `M_` **by value at
   creation**, so every post-re-mint read returned the pre-re-mint number and every "invariant"
-  check passed trivially. Fixed with `dd_twin/pval.m` (reads the live global on every call), and
+  check passed trivially. Fixed with `auspac/pval.m` (reads the live global on every call), and
   the check replaced with one that provably bites: perturb `b0_c` → both components and GN must
   move (measured 1.69e-2, 4.38e-2, 0.0719→0.0550), restore → **bit-exact round trip, 0.000e+00**.
 
@@ -267,7 +267,7 @@ is not tripped.
 
 **Not settled, and not claimed.**
 - **No parity evidence.** Nothing here compares a twin IRF to a certified ll IRF. That is Step 2,
-  and it needs a policy-rate process in the twin. R6 discipline holds: nothing in `dd_twin/` is
+  and it needs a policy-rate process in the twin. R6 discipline holds: nothing in `auspac/` is
   conformance evidence for production, or the reverse.
 - **The estimable pilot is not the model.** Its companion carries two states against production's
   twenty-four, and its `AU_I_GAP` and `AU_H_Q_YER` are disclosed pilot-only constructions. Its
@@ -288,9 +288,9 @@ rename. No decision is forced by this session.
 ## 9. Reproduce
 
 ```
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_pilot.m')"          # all five steps
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_design2_mint.m')"   # the mint alone
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_trend_entry_probe.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_pilot.m')"          # all five steps
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_design2_mint.m')"   # the mint alone
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_trend_entry_probe.m')"
 ```
 
 Judge by the report files' final tokens, never the exit code (§1.-66 teardown-segfault class):

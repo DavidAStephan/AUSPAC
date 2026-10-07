@@ -34,7 +34,7 @@ the diagnosis step. **No wall is touched and nothing is pinned off it.**
 ## The probe — ONE run, and it discriminates
 
 Restore **`au_taylor_pi_r` alone** to its native value (+0.04111171180216968) in the LIVE set
-(`dd_twin/simulation/estimation/policy/parameter-values.inc`), leaving `au_taylor_rho` and
+(`auspac/simulation/estimation/policy/parameter-values.inc`), leaving `au_taylor_rho` and
 `au_taylor_u_r` PORTED and every other block exactly as P54 left it — including
 `simulation/estimation/financial/` at its P54 weights, so **rho's term-structure channel is held
 constant across the comparison**. Then run the PF battery only.
@@ -72,7 +72,7 @@ change never arrived, not a finding about the parameter. It had not:
   `simulation/estimation/*/parameter-values.inc` — that build DID take the probe value
   (`consumption_joint_pf.mod:441 = 0.04111171180216968`).
 - **`pf_phase2_probe:87` calls `build_joint_mce()`, which TRANSFORMS
-  `dd_twin/model/consumption_joint.mod`** — the stochastic joint the CHAIN wrote — and never
+  `auspac/model/consumption_joint.mod`** — the stochastic joint the CHAIN wrote — and never
   reads the estimation folder. So `consumption_joint_mce.mod:448` still carried the PORTED
   `0.01272424`, and the terminal-condition fixed point — an MCE object — was re-measured on the
   unmodified port.
@@ -83,8 +83,8 @@ returns the number it was trying to test. It is also the reassuring half of the 
 confirms the killed run's 1.384e-10 IS the ported rule and not a build artefact.
 
 **Second run, corrected:** `au_taylor_pi_r` is set to the native value in **both**
-`dd_twin/model/consumption_joint.mod` and `simulation/estimation/policy/parameter-values.inc`, so
+`auspac/model/consumption_joint.mod` and `simulation/estimation/policy/parameter-values.inc`, so
 the PF and the MCE variants agree. Nothing else changes. The discrimination rule (H1 vs H2) above
 is unchanged and is not re-written after the fact. ⚠ Hand-editing a GENERATED `.mod` is a probe-only
 action: it desyncs `consumption_joint.mod` from the twin object's stamp for the duration, and
-`dd_twin/` is restored to HEAD at the end of the session regardless of the outcome.
+`auspac/` is restored to HEAD at the end of the session regardless of the outcome.

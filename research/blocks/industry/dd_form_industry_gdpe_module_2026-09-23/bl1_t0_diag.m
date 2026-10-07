@@ -1,5 +1,5 @@
-% bl1_t0_diag -- ROW BL1 Tier 0 (ROW_BL1_SPEC.md), R0, T = 200, CWD dd_twin/model, the model of record. Case 0 = the record (window-mean D),
-% case 1 = TWIN_REBASE_LAUNCHQ=1 (launch-quarter D). Each re-calibrated (YUP/NADD/MUP loop). Bars Q1-Q3 scored; monetary cells reported.
+% bl1_t0_diag -- ROW BL1 Tier 0 (ROW_BL1_SPEC.md), R0, T = 200, CWD auspac/model, the model of record. Case 0 = the record (window-mean D),
+% case 1 = AUSPAC_REBASE_LAUNCHQ=1 (launch-quarter D). Each re-calibrated (YUP/NADD/MUP loop). Bars Q1-Q3 scored; monetary cells reported.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')));
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
@@ -7,19 +7,19 @@ T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_in
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
 fprintf(fid, 'bl1_t0_diag | %s | R0 | T=%d\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T);
 V = {'AU_YER','AU_IH','AU_IB','AU_HH_COR','AU_X','AU_M','AU_G','AU_Q_NM'};
 for cs = 0:1
-    setenv('TWIN_REBASE_TGTSHIFT', num2str(cs));
+    setenv('AUSPAC_REBASE_TGTSHIFT', num2str(cs));
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     for it = 0:14
         M_.params = P0;
-        setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+        setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
         g0 = @(x) s0{x}(rs).data; yg = g0('AU_Y_GAP'); ug = g0('AU_U_GAP'); mg = g0('AU_YHAT_NM_DEM');
         if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005 && abs(100*mg(end)) < 0.005, break, end
         yup = yup - yg(end); nadd = nadd + 1.5*ug(end)/100; mup = mup + mg(end)/P0(ip('au_w_qn_nm'));
@@ -47,7 +47,7 @@ for cs = 0:1
         fprintf(fid, '\nBL1b T0 VERDICT: Q1 %s | Q2 %s | Q3 %s (peak %.4f vs record %.4f)\n', pf(q1ok), pf(closed && all(abs(inf(4:8) - 2.5) <= 0.5)), pf(mx <= ug0 + 0.1), mx, ug0);
     end
 end
-setenv('TWIN_REBASE_TGTSHIFT', '');
+setenv('AUSPAC_REBASE_TGTSHIFT', '');
 fprintf(fid, 'BL1 T0 DIAG: DONE\n');
 function r = ifelse(c, a, b)
 if c, r = a; else, r = b; end

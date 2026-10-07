@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """apply_DH3.py -- ROW DH3.3 (R133, PREREG_DH3.md): labour hoarding as an hours share theta_h in the LIVE employment target.
 Multiplies the live target's output-gap loading by (1 - au_theta_h) in apply_live_n_target.m (ygap / ygap_rw) and in build_joint_mce.m
-(ancY / ancYR / mceform). au_theta_h = 1 - 0.30/(1 - 0.67) (FR-BDF wp736 Table 4.5.7 p.52; the twin's own estimate is not identified).
-Every anchor applied exactly once; a sentinel refuses a second run. Usage: apply_DH3.py [--root <dd_twin dir>] [--dry]"""
+(ancY / ancYR / mceform). au_theta_h = 1 - 0.30/(1 - 0.67) (FR-BDF wp736 Table 4.5.7 p.52; the auspac's own estimate is not identified).
+Every anchor applied exactly once; a sentinel refuses a second run. Usage: apply_DH3.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib, re
 args = sys.argv[1:]; dry = '--dry' in args
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW DH3 (R133'
 A = root / 'model' / 'apply_live_n_target.m'; B = root / 'model' / 'build_joint_mce.m'
 ta, tb = A.read_text(), B.read_text()
 if SENT in ta or SENT in tb: sys.exit('apply_DH3: REFUSED -- sentinel present (already applied)')
-# E0: au_theta_h must be a new name anywhere in dd_twin sources
+# E0: au_theta_h must be a new name anywhere in auspac sources
 for p in list(root.rglob('*.m')) + list(root.rglob('*.mod')) + list(root.rglob('*.inc')):
     if '/+' in str(p) or re.search(r'/consumption_joint[^/]*/', str(p)): continue
     if 'au_theta_h' in p.read_text(errors='replace'): sys.exit(f'apply_DH3: REFUSED -- au_theta_h already used in {p}')
-TH = "au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the twin's own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)\\n"
+TH = "au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap. CALIBRATED: FR-BDF wp736 Table 4.5.7 p.52 (n_hat = 0.30*y_hat(-1) + 0.67*n_hat(-1), long-run 0.909); the auspac's own estimate is 0.0665, t 0.46, not identified (evidence/dh3/theta_h_fit.txt)\\n"
 edits_a = [
  ("live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y+au_n_rw*AU_RW_L(-1))';",
   "live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_rw*AU_RW_L(-1))';   % ROW DH3 (R133: hours absorb theta_h of the gap leg)"),

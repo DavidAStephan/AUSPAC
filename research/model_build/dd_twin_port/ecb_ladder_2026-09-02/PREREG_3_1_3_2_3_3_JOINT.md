@@ -190,7 +190,7 @@ re-use: **PASS, all 30 anchors OK(old=1), none moved.** The tree at BUILD time d
 | R11 | `financial.m` | the `au_s_tot` line in `port_s` | + `au_s_rlong` entry |
 | R12 | `financial.m` | the cherrypick list (as SCRIPT 1 leaves it) | + `'AU_RLONG_DIFF'` |
 | R13 | `financial.m` | the `=== LADDER ROWS 3.1+3.2 (+1.3) ===` report header | renamed + the row-3.3 report block (C-R1..C-R6, C-P65, C-Q16) |
-| R14 | `dd_twin/probes/fragility_probe.m` | the ARM_A parameter name-list | + `'au_s_rlong'` |
+| R14 | `auspac/probes/fragility_probe.m` | the ARM_A parameter name-list | + `'au_s_rlong'` |
 
 **The `AU_RLONG_DIFF` equation (R6), the exact text:**
 ```
@@ -301,7 +301,7 @@ Row 3.3's own:
 3. ⛔ Any leg SIGN-FLIPS **AWAY** from its certificate ⇒ REVERT (on a net-positive count too),
    with these pre-registered qualifications — **both sentences VERBATIM:**
    - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of
-     `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry,
+     `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry,
      with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every
      state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the
      block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a
@@ -348,7 +348,7 @@ on**; P7's magnitude band; P5's possible overshoot; C-P65's t-stat.
 4. Provenance: the clause-3(b) parenthetical "(2026-09-03, carried FORWARD from row 2.5's revert, not applied backward)" the verifier flagged had been restored (lines 314–320, whitespace-normalised VERBATIM against `PREREG_1_9_T20_TARGET_LAG.md:41`) before its read completed.
 
 ## ADDENDUM A2 (2026-09-05, own-controls ABORT #1, L35A)
-**Failing line:** `dd_twin/blocks/financial.m:797` — `assert(isfield(dbase, 'AU_PI_C'), 'financial ROW 3.3: AU_PI_C absent -- this block runs at PILOT 7c-ii AFTER prices (financial.mod:182)');`, fired at PILOT step 7c-ii. **Diagnosis** (orchestrator, in MATLAB, on the on-disk dbase): `ismember('AU_PI_C', d.name)` = `1` (finite 1993Q2..2025Q4) but `isfield(d, 'AU_PI_C')` = `0` — `dbase` is a `dseries` OBJECT, so `isfield` is ALWAYS false regardless of content; the data was present the whole time. Per spec §4 clause 1, this is "an abort in the stage's own instrument code on a non-pinning call" — diagnosed and re-run under this addendum, not a model or history defect. **Fix (one line):** the guard now reads `assert(ismember('AU_PI_C', dbase.name), ...)` (same message), with a comment noting `isfield` is false on every `dseries` — the same trap `m1_prestage_probe`'s C0 avoided by testing `dbase.name`. Applied in both `dd_twin/blocks/financial.m:797` and `apply_3_3_rlong.py`'s R9 text so the script and the tree agree; the script's post-fix dry run reports `NOOP(new present)` for all 15 anchors. **Re-tagging:** the landing battery becomes **L35B** (`L35A`'s tag is spent on the aborted run and is never reused), the closing pass **L35C**, the restore on a revert **L35R**. The aborted `L35A.done` is kept on disk as the record but is **NOT committed** — left untracked until `L35B` lands.
+**Failing line:** `auspac/blocks/financial.m:797` — `assert(isfield(dbase, 'AU_PI_C'), 'financial ROW 3.3: AU_PI_C absent -- this block runs at PILOT 7c-ii AFTER prices (financial.mod:182)');`, fired at PILOT step 7c-ii. **Diagnosis** (orchestrator, in MATLAB, on the on-disk dbase): `ismember('AU_PI_C', d.name)` = `1` (finite 1993Q2..2025Q4) but `isfield(d, 'AU_PI_C')` = `0` — `dbase` is a `dseries` OBJECT, so `isfield` is ALWAYS false regardless of content; the data was present the whole time. Per spec §4 clause 1, this is "an abort in the stage's own instrument code on a non-pinning call" — diagnosed and re-run under this addendum, not a model or history defect. **Fix (one line):** the guard now reads `assert(ismember('AU_PI_C', dbase.name), ...)` (same message), with a comment noting `isfield` is false on every `dseries` — the same trap `m1_prestage_probe`'s C0 avoided by testing `dbase.name`. Applied in both `auspac/blocks/financial.m:797` and `apply_3_3_rlong.py`'s R9 text so the script and the tree agree; the script's post-fix dry run reports `NOOP(new present)` for all 15 anchors. **Re-tagging:** the landing battery becomes **L35B** (`L35A`'s tag is spent on the aborted run and is never reused), the closing pass **L35C**, the restore on a revert **L35R**. The aborted `L35A.done` is kept on disk as the record but is **NOT committed** — left untracked until `L35B` lands.
 
 ## §5 OUTCOME (2026-09-05, battery L35B; register §1.-324) — REVERTED, restore L35R; PHASE 3 PARKED
 
@@ -410,7 +410,7 @@ Whole-table `t1b` sweep `D:40` — **1→0 (5)**: `eps_ustar/exports_pct`, `eps_
 **ADDENDUM (verifier read (b)) — two corrections to clauses 1 and 2 above; the body stands, these two supersede:**
 
 ## (1) CLAUSE 2 — my "two leavers not printed" was WRONG. I own it; it repeats L34A's defect (1).
-The INSIDE lists **are** printed: `dd_twin/L34C_equiv.log` (18 rows) and `dd_twin/L35B_equiv.log:1394` (17 rows) [stated, verifier]. Diffed by certificate value: **4 ENTRANTS / 5 LEAVERS**, net −1 ⇒ 18 → 17. Three of my four "candidates" were **never INSIDE**; `eps_pop_bar/RER`, `eps_ustar/RER` and `eps_ustar/exports_pct` were DEFECT/ATTRIBUTED before the stage, so my inference invented a transition that did not occur.
+The INSIDE lists **are** printed: `auspac/L34C_equiv.log` (18 rows) and `auspac/L35B_equiv.log:1394` (17 rows) [stated, verifier]. Diffed by certificate value: **4 ENTRANTS / 5 LEAVERS**, net −1 ⇒ 18 → 17. Three of my four "candidates" were **never INSIDE**; `eps_pop_bar/RER`, `eps_ustar/RER` and `eps_ustar/exports_pct` were DEFECT/ATTRIBUTED before the stage, so my inference invented a transition that did not occur.
 
 | move | leg | verdict after | host | mechanism |
 |---|---|---|---|---|

@@ -3,8 +3,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 70cbc41a | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-25 -->
 <!-- twin-mod-sha1: 6bedf259de8e10aab131498e7b8f3a2168f56c52 (VERIFIED at run time by the probe) -->
 
-Instrument `dd_twin/probes/solver_floor_probe.m` (+ runner), report
-`dd_twin/probes/solver_floor_probe_report.txt`, log `dd_twin/solver_floor.log`.
+Instrument `auspac/probes/solver_floor_probe.m` (+ runner), report
+`auspac/probes/solver_floor_probe_report.txt`, log `auspac/solver_floor.log`.
 Token **`SOLVER FLOOR PROBE: MEASURED`**. 3 scans, 3 pre-registered predictions, 54 legs.
 
 ---
@@ -116,4 +116,4 @@ is honoured; the max is reported beside it so nobody reads a comfortable headlin
 
 ## §6 STATE — nothing landed, nothing changed
 No model file, no parameter. Twin still `6bedf259de8e`; `TOTALGAP` 99, DEFECT 25. New files: the two
-probe scripts, the report, `dd_twin/solver_floor.log`, and this memo.
+probe scripts, the report, `auspac/solver_floor.log`, and this memo.

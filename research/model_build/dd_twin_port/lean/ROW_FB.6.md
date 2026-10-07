@@ -25,8 +25,8 @@ free pages ~64 MB, load average 24.26. RSS by application: VS Code 771 MB, Chrom
 8,192 − 2,000 wired − 2,300 apps = **~3.9 GB for a process that peaks at 3.3 GB.** It fits only with nothing to spare, and the
 measured swap growth says that in practice it did not fit.
 
-⭐ **Spotlight indexes the battery's own output** — confirmed with `mdfind -onlyin`, which returns `dd_twin/L104R_classtab.log`
-and `dd_twin/model/consumption_joint.log`. Every battery writes megabytes of `.log` and `.mat`, and `mdworker_shared` re-indexes
+⭐ **Spotlight indexes the battery's own output** — confirmed with `mdfind -onlyin`, which returns `auspac/L104R_classtab.log`
+and `auspac/model/consumption_joint.log`. Every battery writes megabytes of `.log` and `.mat`, and `mdworker_shared` re-indexes
 them, competing for memory and disk in exactly the window MATLAB needs both.
 
 ## What this settles

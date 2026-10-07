@@ -1,7 +1,7 @@
 CHECK T -- dd-twin absence-claim guard (the twin analogue of production Check E)
-  joint model : dd_twin/model/consumption_joint.mod
+  joint model : auspac/model/consumption_joint.mod
   parsed      : 407 endogenous, 163 exogenous, 407 equations with a driver set
-  sources     : 399 tracked .m/.mod files under dd_twin/
+  sources     : 399 tracked .m/.mod files under auspac/
   candidates  : 261 claims contradicted by the compiled joint model / the repo
   NEGATIVE CONTROL: the §1.-72 sentence "AU_RKB_GAP ... driven by its own residual
     alone" is re-detected by the live detector+resolver : True (AU_RKB_GAP has 6
@@ -12,31 +12,31 @@ CHECK T -- dd-twin absence-claim guard (the twin analogue of production Check E)
     re-detected and refuted by its live readers : True (AU_BUF_M, AU_NLEAF_M, AU_Q_NM, AU_Q_WEDGE, AU_VN_M, AU_X_RES_O)
   ADVISORY: 20 pin entries no longer match any candidate (the prose was rewritten
     or removed). Safe to prune:
-      SCOPED      dd_twin/blocks/business_inv.mod|AU_Y_GAP|bee0d2e9a2
-      SCOPED      dd_twin/blocks/dwelling.mod|AU_PI_IH|3a9913c798
-      SCOPED      dd_twin/blocks/dwelling.mod|AU_P_C_L|3a9913c798
-      SCOPED      dd_twin/blocks/dwelling.mod|AU_P_IH_L|3a9913c798
-      SCOPED      dd_twin/blocks/dwelling.mod|AU_P_IH_STAR_L|3a9913c798
-      SCOPED      dd_twin/blocks/employment.mod|AU_Y_GAP|122f517e15
-      SCOPED      dd_twin/blocks/employment.m|AU_DPOP_BAR|3ae2f86224
-      SCOPED      dd_twin/blocks/exports.mod|AU_XDD|aedc175707
-      TRUE        dd_twin/blocks/exports.mod|AU_X_GAP|e9945f568e
-      TRUE        dd_twin/blocks/exports.mod|AU_X_O|e9945f568e
-      TRUE        dd_twin/blocks/exports.mod|AU_X|e9945f568e
-      SUPERSEDED  dd_twin/blocks/imports.mod|no-supply-block|1fda1c46e5
-      SCOPED      dd_twin/blocks/imports.m|AU_IB_NM|7eb0223f4b
-      SCOPED      dd_twin/blocks/prices.mod|AU_PIBAR|b224e54814
-      SCOPED      dd_twin/blocks/prices.mod|AU_QM_GAP|b224e54814
-      SCOPED      dd_twin/blocks/prices.mod|AU_S_GAP|b224e54814
-      SCOPED      dd_twin/blocks/prices.mod|AU_Y_GAP|122f517e15
-      TRUE        dd_twin/blocks/supply.m|AU_N_LEVEL_AGG|e446dce0e7
-      SCOPED      dd_twin/data/build_dbase.m|AU_IB_NM|a37f43f7e2
-      SCOPED      dd_twin/model/pf_termpe.m|AU_ELS_L|48229ebcba
+      SCOPED      auspac/blocks/business_inv.mod|AU_Y_GAP|bee0d2e9a2
+      SCOPED      auspac/blocks/dwelling.mod|AU_PI_IH|3a9913c798
+      SCOPED      auspac/blocks/dwelling.mod|AU_P_C_L|3a9913c798
+      SCOPED      auspac/blocks/dwelling.mod|AU_P_IH_L|3a9913c798
+      SCOPED      auspac/blocks/dwelling.mod|AU_P_IH_STAR_L|3a9913c798
+      SCOPED      auspac/blocks/employment.mod|AU_Y_GAP|122f517e15
+      SCOPED      auspac/blocks/employment.m|AU_DPOP_BAR|3ae2f86224
+      SCOPED      auspac/blocks/exports.mod|AU_XDD|aedc175707
+      TRUE        auspac/blocks/exports.mod|AU_X_GAP|e9945f568e
+      TRUE        auspac/blocks/exports.mod|AU_X_O|e9945f568e
+      TRUE        auspac/blocks/exports.mod|AU_X|e9945f568e
+      SUPERSEDED  auspac/blocks/imports.mod|no-supply-block|1fda1c46e5
+      SCOPED      auspac/blocks/imports.m|AU_IB_NM|7eb0223f4b
+      SCOPED      auspac/blocks/prices.mod|AU_PIBAR|b224e54814
+      SCOPED      auspac/blocks/prices.mod|AU_QM_GAP|b224e54814
+      SCOPED      auspac/blocks/prices.mod|AU_S_GAP|b224e54814
+      SCOPED      auspac/blocks/prices.mod|AU_Y_GAP|122f517e15
+      TRUE        auspac/blocks/supply.m|AU_N_LEVEL_AGG|e446dce0e7
+      SCOPED      auspac/data/build_dbase.m|AU_IB_NM|a37f43f7e2
+      SCOPED      auspac/model/pf_termpe.m|AU_ELS_L|48229ebcba
 
-FAIL -- 1 candidate(s) with no verdict in dd_twin/aux/twin_claims_pin.txt:
-  dd_twin/blocks/employment.m:281  AU_DPOP_BAR  [class D] drivers: res_b_dpopbar
+FAIL -- 1 candidate(s) with no verdict in auspac/aux/auspac_claims_pin.txt:
+  auspac/blocks/employment.m:281  AU_DPOP_BAR  [class D] drivers: res_b_dpopbar
       fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_n_dy', pval('au_n_dy'), dy_tag);   % ROW L1 (register 1.-588) (the parity ground 'production has no GDP
       pin line to add, once adjudicated:
-      TRUE|SUPERSEDED|SCOPED   dd_twin/blocks/employment.m|AU_DPOP_BAR|0184264ab1
+      TRUE|SUPERSEDED|SCOPED   auspac/blocks/employment.m|AU_DPOP_BAR|0184264ab1
 
 CHECK T: FAIL

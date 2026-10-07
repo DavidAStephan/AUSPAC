@@ -105,7 +105,7 @@ for — not a stage cut short.
 
 ### 3.1 ⭐ G4 — RETIRE THE TWIN-NATIVE OKUN FOR PRODUCTION'S IDENTITY
 
-**What is there now** (`dd_twin/blocks/supply.mod:369`), a reduced form with **no production
+**What is there now** (`auspac/blocks/supply.mod:369`), a reduced form with **no production
 counterpart at all**, its two coefficients ESTIMATED by `dyn_ols` in `supply.m`:
 
     AU_U_GAP = au_u_rho*AU_U_GAP(-1) - au_okun*AU_Y_GAP + res_AU_U_GAP
@@ -135,7 +135,7 @@ inputs is a substituted object, and saying which is which is the whole point of 
 
 ### 3.2 THE TWO DATA GAPS — ⭑ AND THE DRIVER'S CLAIM THAT THEY ARE ONE LINE EACH IS **VERIFIED**
 
-`dd_twin/data/build_dbase.m:414-415` already runs `detrend_cyc` on `log(participation_rate_sa)`
+`auspac/data/build_dbase.m:414-415` already runs `detrend_cyc` on `log(participation_rate_sa)`
 and `log(avg_monthly_hours_per_worker_sa)` and **keeps only the trend**. The gap is the residual
 of that same decomposition. Measured `[stated]`, on the twin's own 132-quarter grid:
 
@@ -280,7 +280,7 @@ judged by its **own printed residual figures**, in the block report, side by sid
 
 ## §8 ORDER OF EXECUTION
 
-1. Snapshot `dd_twin/parity/equivalence_legs.csv` (driver §4.5).
+1. Snapshot `auspac/parity/equivalence_legs.csv` (driver §4.5).
 2. Edit `build_dbase.m` (two new series + the repointed `AU_U_GAP`/`AU_U` histories), `supply.mod`
    (four new equations, the Okun retired), `supply.m` (retire the `dyn_ols` Okun estimate, add the
    ported constants with 1e-12 asserts, run control C1, extend the cherrypick list).

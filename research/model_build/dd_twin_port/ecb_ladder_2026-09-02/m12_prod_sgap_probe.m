@@ -2,10 +2,10 @@
 % BELIEF TERM (research/model_build/dd_twin_port/lean/ROW_M12.md). READ-ONLY ON PRODUCTION: it compiles dynare/au_pac.mod at REGIME=0
 % exactly as make_shock_csvs.m does (the certified csv's own generator) and edits nothing under dynare/.
 %
-% WHY. Row M11 (§1.-387) found 87 % of the twin's wrong-sign eps_g/RER at the certified quarter (Q17) on the
-% UIP literal's AU_U_GAP term, reading the twin's REALISED u_gap, and INFERRED that production avoids it by
+% WHY. Row M11 (§1.-387) found 87 % of the auspac's wrong-sign eps_g/RER at the certified quarter (Q17) on the
+% UIP literal's AU_U_GAP term, reading the auspac's REALISED u_gap, and INFERRED that production avoids it by
 % reading the insulated b_u_gap -- while naming the alternative it could not exclude: production's s_gap also
-% carries alpha_s_rlong and alpha_s_nfa legs the twin lacks. This measures both, on production's own paths.
+% carries alpha_s_rlong and alpha_s_nfa legs the auspac lacks. This measures both, on production's own paths.
 %
 % ⛔ NOTHING IS TYPED: the pv_i_uip literal is PARSED from au_pac.mod's PVMODE_iuip == 0 line; every s_gap
 % coefficient is read from M_.params by name. Controls: C0 the probe's RER path reproduces the certified csv

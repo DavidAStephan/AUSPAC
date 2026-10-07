@@ -82,7 +82,7 @@
 // (they were typed literals here while build_dbase.m read them: two copies of one
 // constant, the WALL 10 pattern; the literals below are now placeholders).
 // ⭑ AND PRODUCTION'S pibar_au IS ENDOGENOUS, NOT EXOGENOUS. The ruled ledger's C-3
-// (dd_twin/aux/equivalence_ledger.txt rows UP-policy / UP-policy-pibar) contrasts the
+// (auspac/aux/equivalence_ledger.txt rows UP-policy / UP-policy-pibar) contrasts the
 // twin's "endogenous AU_PIBAR with indexation" against "production's exogenous
 // pibar_au". Against the compiled model that is FALSE — pibar_au is ENDOGENOUS
 // (model_object.json; au_pac.mod:2335) and its law is the one below, term for term, at

@@ -1,19 +1,19 @@
-% pc1_t0_diag -- ROW PC1 Tier 0, DIAGNOSIS ONLY (never scoreable). R0, T = 200, CWD = dd_twin/model, the BUILT PC0-prime model, calibration READ
+% pc1_t0_diag -- ROW PC1 Tier 0, DIAGNOSIS ONLY (never scoreable). R0, T = 200, CWD = auspac/model, the BUILT PC0-prime model, calibration READ
 % from rebase_calibration.txt (hash-matched). Question: what drives the no-shock rise of the consumption deflator against the VA deflator
 % (+0.86 % at Q200 on the built model), and so the IG7a flow's no-shock level (-1.30 %)? Measured on AU_PI_C's own law:
 %   pi_C = rho*pi_C(-1) + (1-rho)*[(1-omega)*(w_nm*pi_Q + w_nmk*pi_G) + omega*pi_M] + gst*TAU_GST_GAP + b*G(-1) + res,  w_nm + w_nmk = 1
 % so, cumulated, P_C - P_QNM moves with: omega*(P_M_actual - P_QNM) + (1-omega)*w_nmk*(P_G - P_QNM) + [GST + EC]/(1-rho) terms + dynamics.
 % Each piece is reported as its CHANGE SINCE LAUNCH (percent), with the flow's other components (real product wage, employment gap).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pc1_t0_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pc1_t0_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'pc1_t0.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 ip = @(n) M_.params(strcmp(M_.param_names, n));
-[initB, innov0B, ~, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, ~, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 nL = lastB - s0.dates(1) + 1; W = nL:(nL+T);   % launch quarter and the projection
 g = @(x) s0{x}.data(W); cs = @(v) [0; cumsum(v(2:end))];
 om = ip('au_pc_omega'); rho = ip('au_pc_rho'); wnmk = ip('au_pc_w_nmk'); b = ip('au_b_ecm_pc'); gst = ip('au_pc_gst'); l0 = ip('au_pc_lvl0');

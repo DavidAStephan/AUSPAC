@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """apply_4a_b8_fx_phase.py -- LADDER ROW 4a-B8 (Phase 4a INSTRUMENT, a wall; register §1.-326).
 Ports production's `fx_phase_ok` |hump|/|trough| ratchet (check_bk_var.m:173-181,
-check_bk.m:118-137) to the twin's two FX parity legs (W1 monetary_irf.m R0, W2
-pf_monetary_irf.m PF), pinned at the TWIN'S OWN measured ratio (never at production's
+check_bk.m:118-137) to the auspac's two FX parity legs (W1 monetary_irf.m R0, W2
+pf_monetary_irf.m PF), pinned at the AUSPAC'S OWN measured ratio (never at production's
 0.929477/0.769819/0.371863 -- those are printed for comparator context only, per
 STAGE_SPEC_4A_B8_FX_PHASE_RATCHET.md §4 "NOT PROPOSED, SAID PLAINLY").
 
@@ -25,9 +25,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-MON = os.path.join(REPO, 'dd_twin', 'parity', 'monetary_irf.m')
-PF = os.path.join(REPO, 'dd_twin', 'parity', 'pf_monetary_irf.m')
-PIN = os.path.join(REPO, 'dd_twin', 'aux', 'fx_phase_pin.txt')
+MON = os.path.join(REPO, 'auspac', 'parity', 'monetary_irf.m')
+PF = os.path.join(REPO, 'auspac', 'parity', 'pf_monetary_irf.m')
+PIN = os.path.join(REPO, 'auspac', 'aux', 'fx_phase_pin.txt')
 
 APPLY = '--apply' in sys.argv
 
@@ -51,7 +51,7 @@ n_anchors = 0
 # ==================================================================================================
 
 PIN_HEADER = (
-"# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's\n"
+"# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the auspac's\n"
 "# |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok\n"
 "# (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and\n"
 "# pf_monetary_irf.m's PF leg. A SEPARATE file from fx_q1_pos_pin.txt on purpose: both\n"
@@ -71,13 +71,13 @@ PIN_HEADER = (
 "# production's own tolerance, not derived and not tuned.\n"
 "#\n"
 "# Production's own three ratios, for comparator context ONLY (each is a WALL on its own\n"
-"# gate_ok, never a target for the twin's pin -- the twin's FEER leg is unported, so its\n"
+"# gate_ok, never a target for the auspac's pin -- the auspac's FEER leg is unported, so its\n"
 "# pin is EXPECTED to differ):\n"
 "#   R0 (check_bk_var.m:175, gate_ok at check_bk_var.m:198): 0.929477\n"
 "#   R2 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.769819\n"
 "#   R1 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.371863\n"
 "#\n"
-"# Format: regime | twin_ratio | tol | production_ratio\n"
+"# Format: regime | auspac_ratio | tol | production_ratio\n"
 "# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run\n"
 "# after this apply -- never typed here.\n"
 )
@@ -89,7 +89,7 @@ PIN_HEADER = (
 mon = sub(mon,
 """if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL""",
 """% ROW 4a-B8 (register §1.-326): port production's fx_phase_ok |hump|/|trough| ratchet
-% (check_bk_var.m:173-181) to the twin's R0 parity leg, pinned at the TWIN'S OWN measured
+% (check_bk_var.m:173-181) to the auspac's R0 parity leg, pinned at the AUSPAC'S OWN measured
 % ratio. hump = max and trough = min OVER THE WHOLE irf_s (T=60) -- NOT the Q1-12 window,
 % which belongs to fx_ok, not this ratchet. fx_ratio is dimensionless (a ratio of two `%`
 % numbers) -- no unit-class bridge needed, the one instrument in the ladder with no /100
@@ -110,11 +110,11 @@ frep('  C5 self-test [-1 -0.5 1.05] -> ratio %.6f ; vs 0-pin: %s ; vs 0.929477-p
 fxp_pinfile = fullfile(root, 'aux', 'fx_phase_pin.txt');
 if ~isfile(fxp_pinfile)
     phh = fopen(fxp_pinfile, 'w');
-    fprintf(phh, ['# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin''s\\n' ...
+    fprintf(phh, ['# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the auspac''s\\n' ...
                   '# |hump|/|trough| FX PHASE ratio, ported from production''s fx_phase_ok\\n' ...
                   '# (check_bk_var.m:173-181, check_bk.m:118-137). See the file header written by\\n' ...
                   '# apply_4a_b8_fx_phase.py for the full provenance.\\n' ...
-                  '# Format: regime | twin_ratio | tol | production_ratio\\n']);
+                  '# Format: regime | auspac_ratio | tol | production_ratio\\n']);
     fprintf(phh, 'R0 | %.12e | %.3e | %.6e\\n', fxp_ratio, FX_PHASE_TOL, 0.929477);
     fclose(phh);
     fxp_pinned = fxp_ratio; fxp_pintol = FX_PHASE_TOL; fx_phase_ok = true;
@@ -174,7 +174,7 @@ n_anchors += 1
 pf = sub(pf,
 """if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL""",
 """% ROW 4a-B8 (register §1.-326): port production's fx_phase_ok |hump|/|trough| ratchet
-% (check_bk_var.m:173-181) to the twin's PF parity leg, pinned at the TWIN'S OWN measured
+% (check_bk_var.m:173-181) to the auspac's PF parity leg, pinned at the AUSPAC'S OWN measured
 % ratio. hump = max and trough = min OVER THE WHOLE irf.S (T=200) -- NOT the Q1-12 window,
 % which belongs to fx_ok, not this ratchet. fx_ratio is dimensionless -- no unit-class
 % bridge needed.
@@ -200,11 +200,11 @@ frep('  C5 self-test [-1 -0.5 1.05] -> ratio %.6f ; vs 0-pin: %s ; vs 0.929477-p
 fxp_pinfile = fullfile(root, 'aux', 'fx_phase_pin.txt');
 if ~isfile(fxp_pinfile)
     phh = fopen(fxp_pinfile, 'w');
-    fprintf(phh, ['# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin''s\\n' ...
+    fprintf(phh, ['# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the auspac''s\\n' ...
                   '# |hump|/|trough| FX PHASE ratio, ported from production''s fx_phase_ok\\n' ...
                   '# (check_bk_var.m:173-181, check_bk.m:118-137). See the file header written by\\n' ...
                   '# apply_4a_b8_fx_phase.py for the full provenance.\\n' ...
-                  '# Format: regime | twin_ratio | tol | production_ratio\\n']);
+                  '# Format: regime | auspac_ratio | tol | production_ratio\\n']);
     fprintf(phh, 'PF | %.12e | %.3e | %.6e\\n', fxp_ratio, FX_PHASE_TOL, 0.929477);
     fclose(phh);
     fxp_pinned = fxp_ratio; fxp_pintol = FX_PHASE_TOL; fx_phase_ok = true;

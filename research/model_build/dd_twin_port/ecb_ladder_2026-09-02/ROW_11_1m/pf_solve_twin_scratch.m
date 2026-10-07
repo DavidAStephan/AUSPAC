@@ -1,9 +1,9 @@
-function [oo, d] = pf_solve_twin(Tn, a, opt)
-% pf_solve_twin — ONE perfect-foresight solve of the twin's MCE variant, with the four
-% corrections §1.-81 measured. Register §1.-81. Runs with CWD = dd_twin/model/.
+function [oo, d] = pf_solve_auspac(Tn, a, opt)
+% pf_solve_auspac — ONE perfect-foresight solve of the auspac's MCE variant, with the four
+% corrections §1.-81 measured. Register §1.-81. Runs with CWD = auspac/model/.
 %
 % ⚠⚠⚠ WHY THIS FILE EXISTS, AND IT IS NOT THE REASON §1.-80 EXPECTED.
-% §1.-80 found that the forward twin solves at T = 80 and not at T = 160, ruled out the
+% §1.-80 found that the forward auspac solves at T = 80 and not at T = 160, ruled out the
 % horizon and the initial guess, and inferred that what remained was the TERMINAL
 % CONDITION. `pf_phase3_probe` measured it instead. The inference was wrong:
 %
@@ -62,14 +62,14 @@ function [oo, d] = pf_solve_twin(Tn, a, opt)
 %                condition at all. Reconstructed here from the model's own generated
 %                `dynamic_set_auxiliary_series`.
 %
-%   opt.termPE   terminal PE per host. §1.-80 pinned PE_{T+1} = 0; the twin's targets
+%   opt.termPE   terminal PE per host. §1.-80 pinned PE_{T+1} = 0; the auspac's targets
 %                DRIFT, so the stationary value is ec*g/(1-(1-ec)*beta). See
 %                `pf_termpe`, where g is MEASURED from each host's own target drift.
 %
 % Also pinned on every solve, both for stated reasons:
 %   options_.dynatol.* — dynare() hands back a FRESH options_ per compile (§1.-80).
 %   options_.no_homotopy — Dynare 7 runs a homotopy loop whose base scenario is
-%   oo_.steady_state repeated. The twin HAS no steady state (§1.-72), so only homotopy
+%   oo_.steady_state repeated. The auspac HAS no steady state (§1.-72), so only homotopy
 %   iteration 1 is an honest attempt and everything after it interpolates toward a
 %   non-solution. Off, so a failure is a failure and `deterministic_simulation.error` is
 %   readable as that attempt's final residual.
@@ -103,7 +103,7 @@ TOL_REL = 1e-13;                   % 'relative' tolmode (§1.-95): the STOPPING 
 
 % ⭐ ROW 10.2r: the reference path is computed (lazily, cached) BEFORE this call's own setup -- its nested solves overwrite
 % options_.periods and would leave oo_.endo_simul the wrong size (measured on scratch: 'endo_simul has wrong size').
-if any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(a, 'uref') || isempty(a.uref)), a.uref = pf_uref_twin(a); end
+if any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(a, 'uref') || isempty(a.uref)), a.uref = pf_uref_auspac(a); end
 options_.periods     = Tn;
 options_.dynatol.x   = 1e-12;
 options_.simul.maxit = 200;
@@ -130,10 +130,10 @@ oo.exo_simul(:) = 0;
 oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
 for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1, :); end
 % ⭐ ROW 10.2r (2026-09-15): the wage-slack PV's REFERENCE path, in builds that carry it. Computed ONCE per (model, params, baseline) by
-% pf_uref_twin -- the no-shock path with the slack drive OFF -- and never from a shocked a.Xall. No X_AU_UREF => untouched.
+% pf_uref_auspac -- the no-shock path with the slack drive OFF -- and never from a shocked a.Xall. No X_AU_UREF => untouched.
 iuref = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1);
 if ~isempty(iuref)
-    assert(size(a.uref,1) >= Tn, 'pf_solve_twin ROW 10.2r: the reference path has %d quarters, the solve needs %d', size(a.uref,1), Tn);
+    assert(size(a.uref,1) >= Tn, 'pf_solve_auspac ROW 10.2r: the reference path has %d quarters, the solve needs %d', size(a.uref,1), Tn);
     oo.exo_simul(:, iuref) = a.uref(Tn,1);
     oo.exo_simul(1:a.mlP, iuref) = a.uref(1,1);
     oo.exo_simul(a.mlP+1:a.mlP+Tn, iuref) = a.uref(1:Tn,1);
@@ -222,7 +222,7 @@ if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
     % shock seeded from the no-shock path kept the no-shock policy gap (L86A W3e 0.387). 'flat' and 'ar' stay reachable for attribution.
     leadterm = 'fp'; leadrho = 1;
     if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), leadterm = opt.leadterm; end
-    assert(any(strcmp(leadterm, {'fp', 'flat', 'ar'})), 'pf_solve_twin: unknown opt.leadterm ''%s''', leadterm);
+    assert(any(strcmp(leadterm, {'fp', 'flat', 'ar'})), 'pf_solve_auspac: unknown opt.leadterm ''%s''', leadterm);
     if strcmp(leadterm, 'ar'), leadrho = opt.leadrho; end
     isLead = [M_.aux_vars.type] == 0;              % Dynare type 0 = endogenous lead
     for av = M_.aux_vars(isLead)
@@ -236,7 +236,7 @@ if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
             guard = guard + 1;
         end
         src = find(strcmp(M_.endo_names, nm), 1);
-        assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
+        assert(~isempty(src), 'pf_solve_auspac: cannot resolve lead auxiliary %s', av.orig_expr);
         ilaux(end+1) = av.endo_index; ilsrc(end+1) = src;                          %#ok<AGROW>
         if ~strcmp(leadterm, 'fp'), oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end); end
     end
@@ -262,7 +262,7 @@ switch tolmode
         % ⚠⚠⚠ `dynatol.f` IS A STOPPING RULE. `d.relres` IS THE CORRECTNESS TEST.
         % Conflating them was the defect, and the §1.-94 scale-hygiene pass is what
         % exposed it: 'derived' was ALREADY a relative wall — 8*eps(S) ~ 1.78e-15*S —
-        % and it only ever passed because the twin's units were 1000x too big, so the
+        % and it only ever passed because the auspac's units were 1000x too big, so the
         % same relative demand bought a 1000x larger absolute budget. Measured at
         % §1.-94: the stacked PF Newton reaches ~2.7e-13 of max|endo| on this model, not
         % 1.78e-15, and the achieved ABSOLUTE residual does not move with the units
@@ -284,17 +284,17 @@ switch tolmode
         if isfield(opt, 'tolrel') && ~isempty(opt.tolrel)
             tolrel = opt.tolrel;
             assert(isscalar(tolrel) && isfinite(tolrel) && tolrel > 0, ...
-                   'pf_solve_twin: opt.tolrel must be a positive scalar');
+                   'pf_solve_auspac: opt.tolrel must be a positive scalar');
         end
         scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
         options_.dynatol.f = tolrel * scale;
     otherwise
-        error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
+        error('pf_solve_auspac: unknown tolmode ''%s''', tolmode);
 end
 
 % ⭐ ROW 10.0b (2026-09-14): the UNANCHORED forward PV's terminal is its OWN fixed point, solved, not guessed. AU_PV_YH = (1-b)*AU_YH_RATIO
 % + b*AU_PV_YH(+1) has fixed point AU_PV_YH = AU_YH_RATIO for a constant driver, so AU_PV_YH(T+1) = AU_YH_RATIO(T) of the SOLVED path --
-% iterated to 1e-14 inside this call (the PESTAR device). MEASURED NEED (L82A): 10.0's 0 pin fails W3e under a permanent shock (the twin's
+% iterated to 1e-14 inside this call (the PESTAR device). MEASURED NEED (L82A): 10.0's 0 pin fails W3e under a permanent shock (the auspac's
 % output gap parks, so AU_YH_RATIO(T) ~= 0 and the pin is a terminal wedge); a per-burst copy stalls at 2.9e-10. Anchored PVs keep the 0 pin.
 iyhT = []; iyhD = [];
 if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
@@ -361,7 +361,7 @@ if ~isempty(ilaux)
 end
 if fpmv <= 1e-14, break; end
 end
-d  = pf_resid_twin(oo, Tn, a);
+d  = pf_resid_auspac(oo, Tn, a);
 d.termfp = ntermfp;
 d.nleadfp = numel(ilaux);                                               % ROW 7.5(i): lead auxiliaries on the fixed-point terminal (0 = no-op)
 d.polish = npolish;

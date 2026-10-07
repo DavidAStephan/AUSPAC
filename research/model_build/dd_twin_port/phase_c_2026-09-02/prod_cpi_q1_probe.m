@@ -1,7 +1,7 @@
 % prod_cpi_q1_probe — WHERE DOES PRODUCTION'S +0.1965 CPI SPIKE AT Q1 COME FROM?
 %
 % Register §1.-269/-270 measured that the certified eps_tot_perm CPI response is a ONE-QUARTER
-% POSITIVE SPIKE (+0.196527 @Q1, +0.0381 @Q2, then NEGATIVE from Q3), and that the twin misses
+% POSITIVE SPIKE (+0.196527 @Q1, +0.0381 @Q2, then NEGATIVE from Q3), and that the auspac misses
 % the impulse. §1.-270(6) recorded plainly that the spike had NOT been traced to any channel.
 % This traces it, by DECOMPOSING production's own pi_c equation at Q1 from a production run.
 %
@@ -120,7 +120,7 @@ frep('  dln_uc_k    @Q1 = %+.6f  ->  gamma_uck_nm*dln_uc_k = %+.6f\n', ...
 
 % ---- ⭐⭐⭐ THE CERTIFIED LEG IS pi_au, NOT pi_c, AND THEY ARE DIFFERENT OBJECTS ---------------
 % make_shock_csvs.m:22 defines cpi_inflation_qtr_pp as `pi_au, %/q`. au_pac.mod:2293 makes pi_au
-% a FOUR-COMPONENT structural aggregate (food / energy / rent / core), while the twin's AU_CPI
+% a FOUR-COMPONENT structural aggregate (food / energy / rent / core), while the auspac's AU_CPI
 % is modelled on pi_c (:3063) -- rho, an omega import weight, VA and govt weights, plus GST.
 % ⇒ decompose pi_au too, or the whole comparison rests on an object nobody checked.
 frep('\n================================================================================\n');
@@ -144,11 +144,11 @@ frep('%-34s%10.4f%10.4f%10.4f%10.4f\n','pi_au ACTUAL (the CERTIFIED leg)', ...
      g('pi_au',1),g('pi_au',2),g('pi_au',3),g('pi_au',4));
 r2 = sum(V2,1) - [g('pi_au',1) g('pi_au',2) g('pi_au',3) g('pi_au',4)];
 frep('%-34s%10.2e%10.2e%10.2e%10.2e\n','decomposition residual', r2);
-frep('%-34s%10.4f%10.4f%10.4f%10.4f\n','pi_c   (what the TWIN models)', ...
+frep('%-34s%10.4f%10.4f%10.4f%10.4f\n','pi_c   (what the AUSPAC models)', ...
      g('pi_c',1),g('pi_c',2),g('pi_c',3),g('pi_c',4));
 frep(['\n⛔⛔ READ THE LAST TWO ROWS TOGETHER. pi_au is the CERTIFIED leg; pi_c is the equation\n' ...
-      'the twin''s AU_CPI is modelled on. If they differ in SIGN at Q1 they are different\n' ...
-      'objects, and the parity leg has been comparing the twin''s pi_c-shaped CPI against\n' ...
+      'the auspac''s AU_CPI is modelled on. If they differ in SIGN at Q1 they are different\n' ...
+      'objects, and the parity leg has been comparing the auspac''s pi_c-shaped CPI against\n' ...
       'production''s pi_au all along.\n']);
 frep('\nCOMPONENT DRIVERS at Q1..Q4:\n');
 for n3 = {'pi_au_food','pi_au_energy','pi_au_core','pi_Q_dw','p_fuel_aud_level','p_oil_aud_level'}

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 # apply_2_4b.py -- LADDER ROW 2.4b (2026-09-03): T14, production's NON-CREDIT uc_k terms (au_pac.mod:2774)
-# on the twin's user-cost gap AU_RKB_GAP, with AU_RP_K minted (rp_k :2777) and the FINANCIAL BLOCK MOVED
+# on the auspac's user-cost gap AU_RKB_GAP, with AU_RP_K minted (rp_k :2777) and the FINANCIAL BLOCK MOVED
 # to PILOT 7c-ii on two hoisted histories (financial_anchors.m at 4b, fiscal_cit_history.m at 7c-i).
 # Prereg PREREG_2_4B_UCK_TERMS_T14.md. Every anchor is asserted to occur exactly once BEFORE any file is
 # written (the apply_2_4a.py pattern); `python3 apply_2_4b.py` is a DRY RUN, `--apply` writes.
 import io, os, sys
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 APPLY = '--apply' in sys.argv
 def load(p): return io.open(p, encoding='utf-8').read()
 def save(p, s): io.open(p, 'w', encoding='utf-8').write(s)
@@ -61,7 +61,7 @@ rep(FM, "  [name='AU_RKB_GAP']\n  AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_
 """  // ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md) -- T14, PRODUCTION'S NON-CREDIT USER-COST TERMS.
   // Production's uc_k (au_pac.mod:2774) is a STATIC identity in %/q:
   //     uc_k = (wacc - pibar_au) + 100*delta_k - (1-delta_k)*cg_k + chi_rpk*(uc_k_ss/100)*rp_k + alpha_CIT*tau_CIT_gap
-  // and uc_k_gap = uc_k - uc_k_ss (:2783) is what rKB_hat reads. AU_RKB_GAP is the twin's uc_k_gap (the demeaned
+  // and uc_k_gap = uc_k - uc_k_ss (:2783) is what rKB_hat reads. AU_RKB_GAP is the auspac's uc_k_gap (the demeaned
   // real 10-y standing in for wacc - pibar, the CLOSED credit-chain ruling R-B3), so each term enters as the
   // DEVIATION of production's term from its own steady state: rp_k - 0 and tau_CIT_gap - 0 (both SS 0 in
   // production); 100*delta_k is a CONSTANT and drops in gap form; cg_k is NOT carried (row 2.4c, constructible
@@ -90,9 +90,9 @@ rep(FM, "  [name='AU_RKB_GAP']\n  AU_RKB_GAP = au_rkb_i10y*AU_I10Y_GAP + au_rkb_
 
 # ================================================================ financial.m
 FF = 'blocks/financial.m'
-rep(FF, "% dd-twin financial / FX block estimation (register §1.-74 Phase A). Runs with\n% CWD = dd_twin/blocks/, AFTER the policy block (it reads its estimates). Cherrypicks\n% to ../simulation/estimation/financial/ and re-saves dbase_updated.\n",
-"""% dd-twin financial / FX block estimation (register §1.-74 Phase A). Runs with
-% CWD = dd_twin/blocks/, AFTER the policy block (it reads its estimates). Cherrypicks
+rep(FF, "% dd-auspac financial / FX block estimation (register §1.-74 Phase A). Runs with\n% CWD = auspac/blocks/, AFTER the policy block (it reads its estimates). Cherrypicks\n% to ../simulation/estimation/financial/ and re-saves dbase_updated.\n",
+"""% dd-auspac financial / FX block estimation (register §1.-74 Phase A). Runs with
+% CWD = auspac/blocks/, AFTER the policy block (it reads its estimates). Cherrypicks
 % to ../simulation/estimation/financial/ and re-saves dbase_updated.
 % ⭑ LADDER ROW 2.4b (2026-09-03): AND AFTER PRICES -- PILOT step 7c-ii, because AU_RKB_GAP now reads prices'
 % AU_P_IB_L / AU_P_QNM_L and fiscal's AU_TAU_CIT_GAP (hoisted to 7c-i). The two histories earlier blocks need
@@ -172,7 +172,7 @@ assert(isequal(isfinite(h24b_c), isfinite(h24b_sbar_hoist)) && ...
 """)
 rep(FF, "dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeOLS);\n",
 """% ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md) -- T14: production's NON-CREDIT user-cost terms
-% (au_pac.mod:2774) enter the twin's user-cost gap as LONG-RUN gains under the P67D doctrine:
+% (au_pac.mod:2774) enter the auspac's user-cost gap as LONG-RUN gains under the P67D doctrine:
 %     chi_rpk*(uc_k_ss/100)*rp_k  ->  au_rkb_rpk*(AU_RP_K/100),   au_rkb_rpk = (1 - ar)*chi_rpk*uc_k_ss
 %     alpha_CIT*tau_CIT_gap       ->  au_rkb_cit*AU_TAU_CIT_GAP,  au_rkb_cit = (1 - ar)*alpha_CIT
 % (100*delta_k is a constant and drops in gap form; cg_k is NOT carried -- row 2.4c). The /100 on AU_RP_K is

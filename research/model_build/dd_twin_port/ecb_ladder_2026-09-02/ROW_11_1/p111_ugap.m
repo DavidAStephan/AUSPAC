@@ -1,6 +1,6 @@
-% p111_ugap -- ROW 11.1 M1: WHY is the twin's eps_g unemployment gap 1/3 of production's (-0.13 vs -0.385)? Decompose both models'
-% u_gap = -n_level + phi_lfp*lfp_gap (au_pac.mod:2684; twin AU_U_GAP = 100*(-AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP)) on eps_g, and the
-% twin's employment-host legs. Production: REGIME=0 decision rule, make_shock_csvs.m's own normalisation (g_gdp_pk = 1.00). Twin: R0
+% p111_ugap -- ROW 11.1 M1: WHY is the auspac's eps_g unemployment gap 1/3 of production's (-0.13 vs -0.385)? Decompose both models'
+% u_gap = -n_level + phi_lfp*lfp_gap (au_pac.mod:2684; auspac AU_U_GAP = 100*(-AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP)) on eps_g, and the
+% auspac's employment-host legs. Production: REGIME=0 decision rule, make_shock_csvs.m's own normalisation (g_gdp_pk = 1.00). Auspac: R0
 % backward, class table's eps_g impulse IMP. MEASUREMENT ONLY. Run from repo root with nothing else compiling dynare/.
 assert(exist('IMP','var') == 1);
 REPO = '/Users/davidstephan/Documents/AUSPAC';
@@ -20,16 +20,16 @@ pr = {'100*u_gap', 100*Y(gi('u_gap'),:); '-100*ln_n_level', -100*Y(gi('ln_n_leve
       '100*n_hat', 100*Y(gi('n_hat'),:); '100*yhat_nm_dem', 100*Y(gi('yhat_nm_dem'),:); 'i_gap', Y(gi('i_gap'),:); '100*ln_Q', 100*Y(gi('ln_Q'),:)};
 for r = 1:size(pr,1), rep('%-26s', pr{r,1}); rep('%+9.4f', pr{r,2}(qs)); rep('\n'); end
 rep('params: phi_lfp %.4f alpha_lfp_u %.4f rho_lfp %.4f b0_n %.4f b5_n %.4f a_n_y %.4f w_qn_nm %.4f\n', pp('phi_lfp'), pp('alpha_lfp_u'), pp('rho_lfp'), pp('b0_n'), pp('b5_n'), pp('a_n_y'), pp('w_qn_nm'));
-% ---------------- twin R0
-root = fullfile(REPO,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
+% ---------------- auspac R0
+root = fullfile(REPO,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 P = @(nm) M_.params(strcmp(M_.param_names, nm));
-[initB, innov0B, exonB, lastB] = twin_baseline(200); sim0 = simul_backward_model(initB, 200, innov0B);
+[initB, innov0B, exonB, lastB] = auspac_baseline(200); sim0 = simul_backward_model(initB, 200, innov0B);
 ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_g'),1));
 [s1, ~] = shock_run_arm(sh, IMP, innov0B, exonB, initB, 200, lastB);
 rs = (lastB+1):(lastB+200); d = @(nm) s1{nm}(rs).data - sim0{nm}(rs).data; dl = @(nm) log(s1{nm}(rs).data) - log(sim0{nm}(rs).data);
-rep('\nTWIN R0 eps_g:\n%-26s', 'quarter'); rep('%9d', qs); rep('\n');
+rep('\nAUSPAC R0 eps_g:\n%-26s', 'quarter'); rep('%9d', qs); rep('\n');
 tw = {'AU_U_GAP', d('AU_U_GAP'); '-100*AU_N_LEVEL', -100*d('AU_N_LEVEL'); '100*phi_lfp*AU_LFP_GAP', 100*P('au_phi_lfp')*d('AU_LFP_GAP'); ...
       '100*AU_N_HAT', 100*d('AU_N_HAT'); '100*AU_YHAT_NM_DEM', 100*d('AU_YHAT_NM_DEM'); 'AU_I_GAP', d('AU_I_GAP'); '100*dl AU_YER', 100*dl('AU_YER'); ...
       '100*dl AU_N', 100*dl('AU_N'); '100*AU_N_TARGET', 100*d('AU_N_TARGET')};

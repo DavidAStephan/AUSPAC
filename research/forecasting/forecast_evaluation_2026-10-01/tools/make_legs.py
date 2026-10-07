@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_legs.py ORIGIN [RUNSET] -- the conditional run's leg file (PREREG §10): each foreign/fiscal driver set to its outturn over t+1..t+8,
 CHANGE-ANCHORED: path(h) = the origin build's value at t + [record-build value(t+h) - record-build value(t)]. The origin build's value is
-read from runs/<RUNSET>/T2/<ORIGIN>/paths.csv, the record build's from dd_twin/data/dbase_updated.mat (the record pilot's database).
+read from runs/<RUNSET>/T2/<ORIGIN>/paths.csv, the record build's from auspac/data/dbase_updated.mat (the record pilot's database).
 Writes runs/cond/T2/<ORIGIN>/legs.txt in forecast_eval_origin's leg format (var,instr,v1..v8; mode level, window [1 8])."""
 import csv, os, sys
 import scipy.io as sio
@@ -11,7 +11,7 @@ LEGS = [('AU_WDR_L', 'AU_WDR_L'), ('AU_PCOM_L', 'res_AU_PCOM'), ('AU_YHAT_US', '
 o = sys.argv[1]; rs = sys.argv[2] if len(sys.argv) > 2 else 'exante'
 k0 = int(o[:4]) * 4 + int(o[5]) - 1
 P = {r['quarter']: r for r in csv.DictReader(open(os.path.join(FE, 'runs', rs, 'T2', o, 'paths.csv')))}
-m = sio.loadmat(os.path.join(REPO, 'dd_twin', 'data', 'dbase_updated.mat'))
+m = sio.loadmat(os.path.join(REPO, 'auspac', 'data', 'dbase_updated.mat'))
 names = [str(x[0][0]) for x in m['NAMES__']]; D = m['DATA__']; init = str(m['INIT__'][0]); ki = int(init[:4]) * 4 + int(init[5]) - 1
 rec = lambda v, k: float(D[k - ki, names.index(v)])
 out = os.path.join(FE, 'runs', 'cond', 'T2', o); os.makedirs(out, exist_ok=True)

@@ -1,5 +1,5 @@
-% dd-twin dwelling investment block estimation (register §1.-73 Step 4).
-% Runs with CWD = dd_twin/blocks/, after consumption/policy/mining/business_inv.
+% dd-auspac dwelling investment block estimation (register §1.-73 Step 4).
+% Runs with CWD = auspac/blocks/, after consumption/policy/mining/business_inv.
 % Cherrypicks to ../simulation/estimation/dwelling/ and re-saves dbase_updated.
 % RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 
@@ -32,7 +32,7 @@ set_param_value('au_ih_ygap_sr', pprod('b3_ih'));
 % ---- THE SHARED BELIEF CORE. Its coefficients are LITERALS generated from the compiled
 % production model into belief_core_vals.inc, so they cannot drift; this asserts a sample of
 % them anyway, because a generated file that stops being regenerated is exactly the staleness
-% hazard the twin's guards exist for.
+% hazard the auspac's guards exist for.
 bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
      && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
      && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
@@ -162,7 +162,7 @@ assert(hpworst < 1e-12, 'dwelling: STAGE 7A house-price port failed, worst |diff
 % ⛔⛔ THE THREE ZERO LEGS OF ph_eq ARE ASSERTED AGAINST THE COMPILED PRODUCTION MODEL, NOT
 % ASSUMED. AU_PH_EQ omits beta_phy's three income gaps, beta_phuc's uc_h_gap and
 % beta_rent_ph's p_Qdw_level -- an omission that is FAITHFUL only while those three weights
-% are exactly zero. If production turns one on, the twin's house-price target silently loses
+% are exactly zero. If production turns one on, the auspac's house-price target silently loses
 % a channel and every stability and identity test still passes. This is the whole reason the
 % unit is seven equations instead of twelve, so it is the assertion that carries the step.
 assert(pprod('beta_phy') == 0 && pprod('beta_phuc') == 0 && pprod('beta_rent_ph') == 0, ...
@@ -228,7 +228,7 @@ assert(sum(isfinite(ph_al)) > 100, ...
     ['dwelling: the house-price join matched only %d of %d quarters from %s -- a DATE ' ...
      'ALIGNMENT failure, not a data gap (the file carries 267 obs to 2026Q1).'], ...
     sum(isfinite(ph_al)), nT_hp, ph_ds);
-ph_cpi = log(dbase.AU_PQ.data);                               % the twin's CPI == AU_PQ
+ph_cpi = log(dbase.AU_PQ.data);                               % the auspac's CPI == AU_PQ
 ph_re  = ph_al - ph_cpi;                                      % log REAL house price
 ph_ok  = isfinite(ph_re);
 assert(sum(ph_ok) > 100, 'dwelling: real house-price series has only %d usable obs', sum(ph_ok));
@@ -372,7 +372,7 @@ catch ME_print
 end
 
 fid = fopen('dwelling_block_report.txt', 'w');
-fprintf(fid, 'dd-twin dwelling investment — COMPOSITE (Design II) target\n');
+fprintf(fid, 'dd-auspac dwelling investment — COMPOSITE (Design II) target\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
@@ -417,7 +417,7 @@ fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', na
 fprintf(fid, '  au_ih_pac_L1  native %+.10f   ported %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
 fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);
 fprintf(fid, 'NOT PORTED, S-3, sized: c_eg %+.4f on dln_ph(-1), a_ih_ph %+.4f, a_ih_pnew %+.4f — no house-price /\n', pprod('c_eg'), pprod('a_ih_ph'), pprod('a_ih_pnew'));
-fprintf(fid, '  IH-deflator series in the twin (UP-housing); rho_ih_aux %+.4f (target AR; LR gap response %.2fx impact).\n\n', pprod('rho_ih_aux'), 1/(1-pprod('rho_ih_aux')));
+fprintf(fid, '  IH-deflator series in the auspac (UP-housing); rho_ih_aux %+.4f (target AR; LR gap response %.2fx impact).\n\n', pprod('rho_ih_aux'), 1/(1-pprod('rho_ih_aux')));
 fprintf(fid, 'estimated:\n');
 for nm = {'au_dwl_tar_const','au_ih_o_drift','au_ih_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
@@ -443,7 +443,7 @@ fprintf(fid, '  %-24s = %+.10f   (= production a_ih_ph, RAW: AU_PH_GAP is FRACTI
         'au_ih_ph', pval('au_ih_ph'));
 fprintf(fid, '                              production''s ph_gap. PORTED at M6 STAGE 7 STEP B —\n');
 fprintf(fid, '                              the house-price leg of the live dwelling target,\n');
-fprintf(fid, '                              which the twin had OMITTED entirely until now.)\n');
+fprintf(fid, '                              which the auspac had OMITTED entirely until now.)\n');
 fprintf(fid, '  %-24s = %+.10f   (= production c_eg, RAW: the HOST''s capital-gains momentum\n', ...
         'au_ih_ceg', pval('au_ih_ceg'));
 fprintf(fid, '                              leg c_eg*dln_ph(-1), au_pac.mod:2186. PORTED at M6\n');
@@ -468,13 +468,13 @@ fprintf(fid, 'ln_Leff_cyc as the scale driver (same substitution class as busine
 fprintf(fid, 'DISCLOSED ABSENCES, all LIVE in production and all needing data the bridge has not\n');
 fprintf(fid, 'got: hd_gap (a_ih_hd = 0.301, dwellings per capita), ph_gap (a_ih_ph = 0.0434) and\n');
 fprintf(fid, 'the new-dwelling relative price (a_ih_pnew = 0.1736). They are NOT wired at zero —\n');
-fprintf(fid, 'a component over a weight the twin cannot construct would be a Check-J channel.\n');
-fprintf(fid, '\nFIRST LIVE POLICY-RATE CHANNEL INTO TWIN INVESTMENT. §1.-72 measured that no policy\n');
+fprintf(fid, 'a component over a weight the auspac cannot construct would be a Check-J channel.\n');
+fprintf(fid, '\nFIRST LIVE POLICY-RATE CHANNEL INTO AUSPAC INVESTMENT. §1.-72 measured that no policy\n');
 fprintf(fid, 'innovation could then reach investment by any path (mining sigma_ibm = 0; AU_RKB_GAP\n');
 fprintf(fid, 'driven by its own residual AT THAT TIME). This component opened the first one.\n');
 fprintf(fid, '⚠ CORRECTED AT §1.-97: the tail "It is NOT a term structure" [superseded] read as a\n');
-fprintf(fid, 'standing claim that the twin had none. §1.-74 built blocks/financial.mod — AU_RKB_GAP\n');
-fprintf(fid, 'reads AU_I10Y_GAP at 0.6811 and the twin HAS a term structure. Found by Check T.\n');
+fprintf(fid, 'standing claim that the auspac had none. §1.-74 built blocks/financial.mod — AU_RKB_GAP\n');
+fprintf(fid, 'reads AU_I10Y_GAP at 0.6811 and the auspac HAS a term structure. Found by Check T.\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
 for i = 1:numel(M_.param_names)
     nm = M_.param_names{i};
@@ -492,7 +492,7 @@ fprintf(fid, 'Production: ih_hat = rho*ih_hat(-1) + ln_Leff_cyc(-1)*a_ih_y + ...
 fprintf(fid, 'a_ih_y = 1 - rho_ih_aux = 0.3010 EXACTLY, a unit long-run elasticity\n');
 fprintf(fid, '(au_pac.mod:2192). ⚠ Production is explicit about why it is the EXOGENOUS labour\n');
 fprintf(fid, 'trend and NOT capital-inclusive potential: "housing chased its own capital ->\n');
-fprintf(fid, '+1.43 overshoot". The twin honours that distinction — dwelling reads AU_ELS_L,\n');
+fprintf(fid, '+1.43 overshoot". The auspac honours that distinction — dwelling reads AU_ELS_L,\n');
 fprintf(fid, 'business investment reads AU_YSTAR_L, exactly as production splits them.\n');
 % §1.-96: the two persistences of the scarcity gap, side by side. The PERCEIVED one is
 % estimated here; the REALIZED one is production's rho_hd, ported into supply.mod. They
@@ -522,7 +522,7 @@ fprintf(fid, 'dynare/aux/model_object.json, asserted to 1e-12, never typed:\n');
 for nmh = fn_hp'
     fprintf(fid, '  %-24s = %+.10f\n', nmh{1}, pval(nmh{1}));
 end
-fprintf(fid, '  worst |twin - production| = %.3e   (au_lh_anchor is DERIVED from\n', hpworst);
+fprintf(fid, '  worst |auspac - production| = %.3e   (au_lh_anchor is DERIVED from\n', hpworst);
 fprintf(fid, '  production''s own SS expression at au_pac.mod:3614, not typed)\n');
 fprintf(fid, '  ⭐ SEVEN EQUATIONS, NOT TWELVE, AND THE REASON IS MEASURED: beta_phy,\n');
 fprintf(fid, '  beta_phuc and beta_rent_ph are ALL EXACTLY ZERO in the compiled model, so\n');
@@ -564,7 +564,7 @@ fprintf(fid_fd, '\n=== M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (PORTED
 fprintf(fid_fd, '  %-24s = %+.16g   <- production rho_pdw\n', 'au_rho_pdw', pval('au_rho_pdw'));
 fprintf(fid_fd, '  %-24s = %+.16g   <- production phi_w_pdw\n', 'au_phi_w_pdw', pval('au_phi_w_pdw'));
 fprintf(fid_fd, '  CONTROLS: std(AU_PI_Q_DW) = %.6e, std(AU_DLN_IH_L1) = %.6e. Both > 0.\n', fd_piqdw_std, fd_dlnih_std);
-fprintf(fid_fd, '  ⚠ INERT AND SAID SO: ph_eq''s beta_rent_ph is EXACTLY ZERO, so nothing in the twin\n');
+fprintf(fid_fd, '  ⚠ INERT AND SAID SO: ph_eq''s beta_rent_ph is EXACTLY ZERO, so nothing in the auspac\n');
 fprintf(fid_fd, '  reads the dwelling deflator today. Carried because the object is real and cheap.\n');
 fprintf(fid_fd, '\nDWELLING BLOCK: PORTED\n');   % re-emitted last: run_step.sh reads `tail -1`
 fclose(fid_fd);

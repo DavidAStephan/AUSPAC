@@ -1,6 +1,6 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath'))); addpath(root); addpath(fullfile(root,'probes')); addpath(fullfile(root,'parity')); addpath(fullfile(root,'gates')); addpath(fullfile(root,'model'));
-cd(fullfile(root,'model')); pf_gates_twin; global M_; tagw = 'c102';
+cd(fullfile(root,'model')); pf_gates_auspac; global M_; tagw = 'c102';
   ix = @(n) find(strcmp(M_.endo_names,n),1); mlP = S.a.mlP; q = 1:60;
   lw = 100*(log(ooS.endo_simul(ix('AU_W'), mlP+q)) - log(ooC.endo_simul(ix('AU_W'), mlP+q)));
   dw = 100*(diff(log(ooS.endo_simul(ix('AU_W'), mlP+(0:60)))) - diff(log(ooC.endo_simul(ix('AU_W'), mlP+(0:60)))));

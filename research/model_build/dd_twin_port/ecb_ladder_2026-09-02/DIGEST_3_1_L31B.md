@@ -17,7 +17,7 @@
 (45 diff lines total, all shown above)
 
 ## (2) ABORTED / UNREGENERATED
-`grep -h 'ABORTED\|UNREGENERATED' dd_twin/L31B_*.log` -> one hit: `RB3A PROBE: ABORTED`
+`grep -h 'ABORTED\|UNREGENERATED' auspac/L31B_*.log` -> one hit: `RB3A PROBE: ABORTED`
 
 L31B_rb3a.log first Error block (verbatim, ≤12 lines):
 ```
@@ -103,9 +103,9 @@ Verdict changes (lines with '->' in the verdict field, quarter-only arrows exclu
 
 ## (10) check_equivalence.py / check_coverage.py / B / BR / F / D
 check_equivalence.py: `S4 TOTAL GAP (DEFECT 42 + UNPORTED 63) = 105 against a pin of 107` ; `S5 INSIDE ratchet (monotone UPWARD): 20 against a pin of 18` ; new Z lines: `S3 note: pinned DEFECT eps_c/real_exchange_rate_pct no longer appears -- retire its pin line` ; `S3 note: pinned DEFECT eps_s/govt_investment_pct no longer appears -- retire its pin line` ; `✗ S3: UNPINNED DEFECT eps_i/gdp_pct -- adjudicate it in equivalence_pin.txt` ; no `ROSE`/`UNPINNED` (ceiling) lines found. `CHECK Z: FAIL (42 finding(s))`.
-check_coverage.py (standalone re-run, post-battery): `S4 COVERAGE = 157/377 = 41.6 % (relation=PORT ONLY)` (unchanged from BEFORE's 157) ; `SUM CONTROL ... = 377 of 377 : True` ; `S3 ratchet: COVERAGE >= 157 : True ; UNADJUDICATED <= 0 : True` ; `CHECK C: PASS`. Note: the guard-sweep line captured mid-battery read `CHECK C: FAIL (1 finding(s))`; `dd_twin/aux/coverage_map_pin.txt`'s `pv_i` line still reads `relation=SUBST` describing the RETIRED `au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res` law (not reclassified PORT, not in `git status`'s modified-file list) — coverage stayed 157, not the 158 P9 named.
+check_coverage.py (standalone re-run, post-battery): `S4 COVERAGE = 157/377 = 41.6 % (relation=PORT ONLY)` (unchanged from BEFORE's 157) ; `SUM CONTROL ... = 377 of 377 : True` ; `S3 ratchet: COVERAGE >= 157 : True ; UNADJUDICATED <= 0 : True` ; `CHECK C: PASS`. Note: the guard-sweep line captured mid-battery read `CHECK C: FAIL (1 finding(s))`; `auspac/aux/coverage_map_pin.txt`'s `pv_i` line still reads `relation=SUBST` describing the RETIRED `au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res` law (not reclassified PORT, not in `git status`'s modified-file list) — coverage stayed 157, not the 158 P9 named.
 Check B: `check_belief_fidelity CHECK B: PASS`. Check F: `check_frozen_states CHECK F: PASS`. Check D: `check_param_shadowing CHECK D: PASS`.
-Check BR: `check_unit_bridges.py` -> `CHECK BR: FAIL (1 finding(s))` — the finding is the pre-existing `au_s_pi` T1 defect (`live ratio 1, expected 100`), same as before this stage. `dd_twin/aux/unit_bridges_pin.txt` is unmodified (55 lines, `git diff` empty) — no new AU_PV_I bridge rows (`AU_S_GAP`, `AU_S_GAP_LAG`, `AU_U_GAP`, `AU_YHAT_US`, `AU_DPCOM`) were added, against P9's "+5 bridge rows."
+Check BR: `check_unit_bridges.py` -> `CHECK BR: FAIL (1 finding(s))` — the finding is the pre-existing `au_s_pi` T1 defect (`live ratio 1, expected 100`), same as before this stage. `auspac/aux/unit_bridges_pin.txt` is unmodified (55 lines, `git diff` empty) — no new AU_PV_I bridge rows (`AU_S_GAP`, `AU_S_GAP_LAG`, `AU_U_GAP`, `AU_YHAT_US`, `AU_DPCOM`) were added, against P9's "+5 bridge rows."
 
 ## (11) L31B_guards.log, one line per guard
 ```

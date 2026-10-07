@@ -34,9 +34,9 @@ Also deleted (coordinator instruction, same edit() call): fiscal.m's SCC-loop dl
 NL5-D2v. dlnIG has no reader anywhere in the file; dlnG is silently REASSIGNED at :571 (the B1 section)
 before any read in between (checked by grep: only :250-251 and :571/:574-575 mention either name).
 
-Usage: python3 apply_NL5D1.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL5D1.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL5-D1'
 def edit(rel, pairs):
@@ -49,11 +49,11 @@ def edit(rel, pairs):
     p.write_text(t); print(f'apply_NL5D1: edited {rel} ({len(pairs)} anchors)')
 
 # ==================================================================================================
-# E1-E6: dd_twin/blocks/fiscal.mod -- declarations, the interest leg, the two exact laws
+# E1-E6: auspac/blocks/fiscal.mod -- declarations, the interest leg, the two exact laws
 # ==================================================================================================
 edit('blocks/fiscal.mod', [
     ("AU_W_G_GAP\nAU_W_H_GAP\nAU_W_N_GAP\nAU_W_G_RES\nAU_TAU_G_RES\n",
-     "AU_W_G_GAP\nAU_W_H_GAP\nAU_W_N_GAP\nAU_B_G_RES   // " + SENT + ": the resource twin's own stock leg (was folded into AU_W_G_RES's law)\n"
+     "AU_W_G_GAP\nAU_W_H_GAP\nAU_W_N_GAP\nAU_B_G_RES   // " + SENT + ": the resource auspac's own stock leg (was folded into AU_W_G_RES's law)\n"
      "AU_W_G_RES\nAU_TAU_G_RES\n",
      1, 'AU_B_G_RES var declaration'),
     ("AU_YER                 // ROW NL5-D2v (R104): real GDP, foreign read -- built by data/build_dbase.m, already in dbase at fiscal.m time (unlike AU_YEN)\n",
@@ -115,8 +115,8 @@ edit('blocks/fiscal.mod', [
 ])
 
 # ==================================================================================================
-# E7-E17: dd_twin/blocks/fiscal.m -- e7map port, NL5_RES_OFF, E.AU_YEN + C-SEED, i_ss/tp_ss/Jss +
-# the AU_PITAR_DEV=0 assert, the loop's dil/Jt/interest-leg/exact-law/resource-twin edits, dead
+# E7-E17: auspac/blocks/fiscal.m -- e7map port, NL5_RES_OFF, E.AU_YEN + C-SEED, i_ss/tp_ss/Jss +
+# the AU_PITAR_DEV=0 assert, the loop's dil/Jt/interest-leg/exact-law/resource-auspac edits, dead
 # dlnG/dlnIG removal, CONTROL C7, CONTROL C8, the cherrypick addition.
 # ==================================================================================================
 C8_BLOCK = """
@@ -181,7 +181,7 @@ edit('blocks/fiscal.m', [
      "assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);\n"
      "\n"
      "% \u2b50 PROBE SWITCH NL5_RES_OFF (SPEC_NL5-D.md, for CONTROL C5 at D3's landing): on THIS row (D1, before D3\n"
-     "% lands) it zeroes the CIT/royalty commodity-windfall coefficients so the resource twin carries zero\n"
+     "% lands) it zeroes the CIT/royalty commodity-windfall coefficients so the resource auspac carries zero\n"
      "% revenue while the exact dilution law is still live. NOT exercised by the default battery.\n"
      "if isequal(getenv('NL5_RES_OFF'), '1')\n"
      "    set_param_value('au_chi_cit_gdp', 0); set_param_value('au_chi_roy_gdp', 0);\n"
@@ -238,7 +238,7 @@ edit('blocks/fiscal.m', [
      "    tGr(t) = ((1-r1)*tGr(t-1) + r2*Xr + r1*kap*wGr(t-1)) / (1 + r2);\n"
      "    bGr(t) = Xr - tGr(t);   % " + SENT + ": AU_B_G_RES's own history (was implicit; now cherrypicked)\n"
      "    wGr(t) = wGr(t-1)*dil + bGr(t);\n",
-     1, 'SCC2 resource twin Xr/bGr'),
+     1, 'SCC2 resource auspac Xr/bGr'),
     ("wGr=Z(); tGr=Z(); trH=Z(); bROW=Z(); rev=Z(); gdr=Z(); tCIT=Z(); cp=Z();\n",
      "wGr=Z(); tGr=Z(); bGr=Z(); trH=Z(); bROW=Z(); rev=Z(); gdr=Z(); tCIT=Z(); cp=Z();   % " + SENT + ": bGr added\n",
      1, 'Z() bGr'),
@@ -264,32 +264,32 @@ edit('blocks/fiscal.m', [
 ])
 
 # ==================================================================================================
-# E18: dd_twin/run_pilot.m -- the pre-fiscal layer pass (a SECOND, isolated build_sector_layer.m run,
-# before fiscal), and the DD_TWIN_LAYER_PASS env var that gates C-SHE inside that file.
+# E18: auspac/run_pilot.m -- the pre-fiscal layer pass (a SECOND, isolated build_sector_layer.m run,
+# before fiscal), and the AUSPAC_LAYER_PASS env var that gates C-SHE inside that file.
 # ==================================================================================================
 edit('run_pilot.m', [
     ("    fprintf('=== PILOT step 7g: fiscal block (\u00a71.-75, the last \u00a74 block) ===\\n');\n",
      "    fprintf('=== PILOT step 6y: pre-fiscal layer pass (" + SENT + ": AU_YEN/AU_SHE_G/AU_SHE_IG/AU_GOS_M/AU_VN_M\\n"
      "             must exist before fiscal reads AU_YEN; run_isolated keeps its locals off this script''s workspace) ===\\n');\n"
-     "    setenv('DD_TWIN_LAYER_PASS', 'pre');\n"
+     "    setenv('AUSPAC_LAYER_PASS', 'pre');\n"
      "    run_isolated(fullfile(root, 'data', 'build_sector_layer.m'));\n"
      "\n"
      "    fprintf('=== PILOT step 7g: fiscal block (\u00a71.-75, the last \u00a74 block) ===\\n');\n",
      1, 'pre-fiscal layer pass call'),
     ("    run(fullfile(root, 'data', 'build_sector_layer.m'));\n",
-     "    setenv('DD_TWIN_LAYER_PASS', 'final');\n"
+     "    setenv('AUSPAC_LAYER_PASS', 'final');\n"
      "    run(fullfile(root, 'data', 'build_sector_layer.m'));\n",
      1, 'final pass env var'),
 ])
 
 # ==================================================================================================
-# E19: dd_twin/data/run_isolated.m -- NEW FILE, a 3-line function wrapper. build_sector_layer.m
+# E19: auspac/data/run_isolated.m -- NEW FILE, a 3-line function wrapper. build_sector_layer.m
 # computes its own `here`/`root` from mfilename('fullpath') (CWD-independent) but does not `clear`
 # its dozens of short generic locals (n, g, m, k, q, x, i, ...) at entry; run_pilot.m and every block
 # it chains to SHARE one script workspace (script-calls-script), so a bare run() of the pre-fiscal
 # pass would spill those names into it. A function workspace is isolated from its caller's.
 # ==================================================================================================
-RUN_ISOLATED = R / 'run_isolated.m'   # dd_twin root: on the pilot's path (run_pilot.m:99), like pval.m; data/ is NOT on the path
+RUN_ISOLATED = R / 'run_isolated.m'   # auspac root: on the pilot's path (run_pilot.m:99), like pval.m; data/ is NOT on the path
 if RUN_ISOLATED.exists():
     sys.exit('apply_NL5D1: run_isolated.m already exists')
 RUN_ISOLATED_TEXT = """function run_isolated(script_path)
@@ -302,10 +302,10 @@ run(script_path);
 end
 """
 RUN_ISOLATED.write_text(RUN_ISOLATED_TEXT)
-print('apply_NL5D1: wrote run_isolated.m (dd_twin root)')
+print('apply_NL5D1: wrote run_isolated.m (auspac root)')
 
 # ==================================================================================================
-# E20-E23: dd_twin/data/build_sector_layer.m -- the AU_Q_NMK_L placeholder branch (PRE-pass has no
+# E20-E23: auspac/data/build_sector_layer.m -- the AU_Q_NMK_L placeholder branch (PRE-pass has no
 # fiscal-written series yet), CONTROL C3 (the layer lockstep), gating CONTROL C-SHE to the FINAL pass
 # only. CONTROL C-A3-3 is left UNGATED (its inputs do not depend on fiscal's state -- verified above).
 # ==================================================================================================
@@ -313,7 +313,7 @@ C3_BLOCK = """
 % \u2b50\u2b50 CONTROL C3 (""" + SENT + """, the layer lockstep): the PRE-FISCAL pass (run_pilot.m step 6y) and the
 % FINAL pass (step 6z, after fiscal) must compute an IDENTICAL layer -- the five series this row's
 % pre-pass exists to provide, and the two identities parameter files this pass writes whole (above).
-dd_pass = getenv('DD_TWIN_LAYER_PASS');
+dd_pass = getenv('AUSPAC_LAYER_PASS');
 c3_sidecar = fullfile(here, 'nl5_prepass_layer.mat');
 c3_series = {'AU_YEN','AU_SHE_G','AU_SHE_IG','AU_GOS_M','AU_VN_M'};
 if strcmp(dd_pass, 'pre')
@@ -374,7 +374,7 @@ edit('data/build_sector_layer.m', [
      "% \u2b50\u2b50 CONTROL C-SHE (ROW NL5-D2v, R104), GATED to the FINAL pass (" + SENT + "): at PRE-pass time fiscal's\n"
      "% parameter-values.inc still holds the PREVIOUS pilot run's au_she_gx0 (or a placeholder on a cold checkout) --\n"
      "% fiscal has not run YET this pilot, so the lockstep would fail on every pre-pass rather than test anything.\n"
-     "if ~strcmp(getenv('DD_TWIN_LAYER_PASS'), 'pre')\n"
+     "if ~strcmp(getenv('AUSPAC_LAYER_PASS'), 'pre')\n"
      "c_she_ein = {'AU_I10Y_GAP','AU_Y_GAP','AU_TAU_GST_GAP','AU_TAU_PAYG_GAP','AU_PCOM_L','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG'};\n"
      "c_she_ok = true(n, 1);\n"
      "for c_she_k = 1:numel(c_she_ein), c_she_ok = c_she_ok & isfinite(g(c_she_ein{c_she_k})); end\n"
@@ -399,7 +399,7 @@ edit('data/build_sector_layer.m', [
     ("function v = local_col(x, tf, loc, n)\nv = nan(n, 1); v(tf) = double(x(loc(tf)));\nend\n",
      "function v = local_col(x, tf, loc, n)\nv = nan(n, 1); v(tf) = double(x(loc(tf)));\nend\n"
      "\n"
-     "function h = dd_sha1(path)   % " + SENT + ": the twin_baseline.m / unconditional_close.m MessageDigest idiom, SHA-1\n"
+     "function h = dd_sha1(path)   % " + SENT + ": the auspac_baseline.m / unconditional_close.m MessageDigest idiom, SHA-1\n"
      "fid = fopen(path, 'rb'); bytes = fread(fid, Inf, '*uint8'); fclose(fid);\n"
      "md = java.security.MessageDigest.getInstance('SHA-1'); md.update(bytes);\n"
      "h = sprintf('%02x', typecast(md.digest(), 'uint8'));\n"

@@ -5,7 +5,7 @@
 on IRFs, re-score the T0 tier (reporting only), and return to the principal before anything lands.
 
 ## 1. What was built `[stated]`
-The opt-in is **`TWIN_REBASE_NTGT_DECAY=ρ`** in `dd_twin/parity/twin_baseline.m`, OFF by default. It follows the
+The opt-in is **`TWIN_REBASE_NTGT_DECAY=ρ`** in `auspac/parity/auspac_baseline.m`, OFF by default. It follows the
 `TWIN_REBASE_STOCKFLOW` precedent: a measurement path that changes nothing unless set.
 
 When set, it does three things:

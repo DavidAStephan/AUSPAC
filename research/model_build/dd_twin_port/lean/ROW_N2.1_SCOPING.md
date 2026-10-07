@@ -2,7 +2,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 8b761e73 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod, REGIME=0) — the form CLAUDE.md's investigation
      protocol item 5 asks for. THIS DOCUMENT'S CLAIMS ARE AGAINST THE dd-form TWIN:
-     dd_twin/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
+     auspac/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
 
 <!-- workflow §3 Phase N2 row N2.1. TWO ATTEMPTS ONLY — this document is spent on neither.
      model of record: consumption_joint.mod 92d3165b07fa. No model change. MATLAB-free. -->

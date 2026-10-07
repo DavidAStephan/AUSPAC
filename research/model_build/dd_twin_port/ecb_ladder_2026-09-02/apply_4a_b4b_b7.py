@@ -16,14 +16,14 @@ import os, sys, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-MJ   = os.path.join(REPO, 'dd_twin', 'aux', 'check_minted_loadings.py')
-VER  = os.path.join(REPO, 'dd_twin', 'aux', 'minted_loadings_verdicts.txt')
-DW   = os.path.join(REPO, 'dd_twin', 'blocks', 'dwelling.mod')
-BJM  = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-RB3A = os.path.join(REPO, 'dd_twin', 'probes', 'rb3a_probe.m')
-GS   = os.path.join(REPO, 'dd_twin', 'aux', 'run_guard_sweep.sh')
+MJ   = os.path.join(REPO, 'auspac', 'aux', 'check_minted_loadings.py')
+VER  = os.path.join(REPO, 'auspac', 'aux', 'minted_loadings_verdicts.txt')
+DW   = os.path.join(REPO, 'auspac', 'blocks', 'dwelling.mod')
+BJM  = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+RB3A = os.path.join(REPO, 'auspac', 'probes', 'rb3a_probe.m')
+GS   = os.path.join(REPO, 'auspac', 'aux', 'run_guard_sweep.sh')
 GI   = os.path.join(REPO, '.gitignore')
-MF   = os.path.join(REPO, 'dd_twin', 'aux', 'check_mce_form.py')  # NEW FILE
+MF   = os.path.join(REPO, 'auspac', 'aux', 'check_mce_form.py')  # NEW FILE
 
 APPLY = '--apply' in sys.argv
 
@@ -133,7 +133,7 @@ n_anchors += 1
 # ---- main(): call site + header line + E2 reconciliation assert
 mj = sub(mj,
 '''    vectors, skipped_components = load_vectors()
-    print(f"CHECK MJ -- twin minted h-vector zero-loaded guard (Check J's pattern, one level down)")
+    print(f"CHECK MJ -- auspac minted h-vector zero-loaded guard (Check J's pattern, one level down)")
     print(f"  vectors examined: {len(vectors)} ({sorted(vectors)})")
     allstates = assert_class_completeness(vectors)
     print(f"  states classed: {len(allstates)} ({sum(1 for s in allstates if CLASS.get(s)=='p')} percent, "
@@ -141,7 +141,7 @@ mj = sub(mj,
           f"{sum(1 for s in allstates if s in UNCLASSED)} unclassed)")
     print(f"  component[3-9] lines out of scope (skipped, per spec pattern): {skipped_components}")''',
 '''    vectors, n_matched = load_vectors()
-    print(f"CHECK MJ -- twin minted h-vector zero-loaded guard (Check J's pattern, one level down)")
+    print(f"CHECK MJ -- auspac minted h-vector zero-loaded guard (Check J's pattern, one level down)")
     print(f"  vectors examined: {len(vectors)} ({sorted(vectors)})")
     # E2 (ladder row 4a-B4b): the widened scope has no more out-of-scope components, so this
     # reconciliation must hold exactly -- a mismatch means a line matched LINE_PAT but landed in
@@ -198,14 +198,14 @@ n_anchors += 1
 # block (load_verdicts skips '#'). Keep AU_I_GAP_LAG and AU_HD_GAP verbatim.
 # ==================================================================================================
 ver = sub(ver,
-'''AU_I_GAP_LAG     EXPECTED  Dead-by-construction second lag: read only by belief_core_eqns.inc:46 at production's compiled a2_i = 0 (model_object.json:830); a state read at coefficient zero predicts nothing, and the twin's exact-zero loading in all ten composite vectors mirrors production's own zero (pre-stated in make_belief_core.py:88-94).
+'''AU_I_GAP_LAG     EXPECTED  Dead-by-construction second lag: read only by belief_core_eqns.inc:46 at production's compiled a2_i = 0 (model_object.json:830); a state read at coefficient zero predicts nothing, and the auspac's exact-zero loading in all ten composite vectors mirrors production's own zero (pre-stated in make_belief_core.py:88-94).
 
 AU_TAU_PAYG_GAP  EXPECTED  Scope gap not an estimation gap: loaded 0.1434602626 in consumption component5 (parameter-values.inc:114), which MJ's component[12]-only scope does not read; widening the scope is filed as follow-on instrument row 4a-B4b.
 
 AU_YH_RATIO      EXPECTED  Scope gap not an estimation gap: loaded 0.0885316609 in consumption component4 (parameter-values.inc:101), which MJ's component[12]-only scope does not read; widening the scope is filed as follow-on instrument row 4a-B4b.
 
 AU_HD_GAP''',
-'''AU_I_GAP_LAG     EXPECTED  Dead-by-construction second lag: read only by belief_core_eqns.inc:46 at production's compiled a2_i = 0 (model_object.json:830); a state read at coefficient zero predicts nothing, and the twin's exact-zero loading in all ten composite vectors mirrors production's own zero (pre-stated in make_belief_core.py:88-94).
+'''AU_I_GAP_LAG     EXPECTED  Dead-by-construction second lag: read only by belief_core_eqns.inc:46 at production's compiled a2_i = 0 (model_object.json:830); a state read at coefficient zero predicts nothing, and the auspac's exact-zero loading in all ten composite vectors mirrors production's own zero (pre-stated in make_belief_core.py:88-94).
 
 # SUPERSEDED 2026-09-04 (ladder row 4a-B4b, scope widened to _component(\\d+)): the two EXPECTED
 # lines below were a SCOPE-GAP verdict, not an estimation-gap one -- MJ's old component[12]-only
@@ -242,7 +242,7 @@ bjm = sub(bjm,
 % ⭐ LADDER ROW 4a-B7 (2026-09-04, E7's decision (C)): a SIDECAR provenance stamp beside the
 % generated .mod, NEVER a byte inside it -- rb3a_probe.m's K0 byte-identity (k0a) and one-line-
 % diff (k0b) checks would break on any in-file PRODUCER/FORM line. Gitignored (.gitignore).
-% Check MF (dd_twin/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
+% Check MF (auspac/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
 % FORM verdict itself (S1) is always derived from the .mod's own AU_I10Y_GAP line, never from
 % this stamp.
 [~, src_sha_raw] = system(sprintf('git hash-object %s', src));
@@ -287,11 +287,11 @@ n_anchors += 1
 # ==================================================================================================
 gs = sub(gs,
 '''  check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
-                             #    weightless states inside the TWIN's MINTED h-vectors, same-unit-class,
+                             #    weightless states inside the AUSPAC's MINTED h-vectors, same-unit-class,
                              #    across all eleven vectors.
 ''',
 '''  check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
-                             #    weightless states inside the TWIN's MINTED h-vectors, same-unit-class,
+                             #    weightless states inside the AUSPAC's MINTED h-vectors, same-unit-class,
                              #    across all eleven vectors.
   check_mce_form             # MF ⭐ ADDED 2026-09-04 (ladder row 4a-B7): derives consumption_joint_mce.mod's
                              #    on-disk AU_I10Y_GAP FORM and compares it to build_joint_mce.m's declared
@@ -302,22 +302,22 @@ gs = sub(gs,
 n_anchors += 1
 
 # ==================================================================================================
-# .gitignore -- the sidecar is gitignored (re-excludes past the blanket !dd_twin/**/*.txt negation).
+# .gitignore -- the sidecar is gitignored (re-excludes past the blanket !auspac/**/*.txt negation).
 # ==================================================================================================
 gi = sub(gi,
-'''# run-time clone generated by dd_twin/probes/t19_prod_loop_probe.m (ladder row 2.7); never committed
-dd_twin/model/consumption_joint_t19.mod
-dd_twin/model/consumption_joint_t19ia.mod
-dd_twin/model/consumption_joint_t19ib.mod''',
-'''# run-time clone generated by dd_twin/probes/t19_prod_loop_probe.m (ladder row 2.7); never committed
-dd_twin/model/consumption_joint_t19.mod
-dd_twin/model/consumption_joint_t19ia.mod
-dd_twin/model/consumption_joint_t19ib.mod
+'''# run-time clone generated by auspac/probes/t19_prod_loop_probe.m (ladder row 2.7); never committed
+auspac/model/consumption_joint_t19.mod
+auspac/model/consumption_joint_t19ia.mod
+auspac/model/consumption_joint_t19ib.mod''',
+'''# run-time clone generated by auspac/probes/t19_prod_loop_probe.m (ladder row 2.7); never committed
+auspac/model/consumption_joint_t19.mod
+auspac/model/consumption_joint_t19ia.mod
+auspac/model/consumption_joint_t19ib.mod
 
 # sidecar provenance stamp for consumption_joint_mce.mod (ladder row 4a-B7, E7/E9): written by
 # build_joint_mce.m beside its fwrite, read only by check_mce_form.py's S2 for the message, never
-# for the verdict; re-excluded past the !dd_twin/**/*.txt negation above.
-dd_twin/model/consumption_joint_mce.PRODUCER.txt''')
+# for the verdict; re-excluded past the !auspac/**/*.txt negation above.
+auspac/model/consumption_joint_mce.PRODUCER.txt''')
 n_anchors += 1
 
 # ==================================================================================================
@@ -331,15 +331,15 @@ mce.mod is the fin-OFF (perceived-law backward) form. Two producers -- rb3a_prob
 rb3a_termcond_probe.m:16 -- call build_joint_mce(struct('fin', true)) to build Form A (the
 40-quarter forward EH average) and, before row 4a-B7's E8 fix, rb3a_probe.m did not restore the
 default on its non-error path. The tracked .mod is NOT in the sealed parity manifest
-(dd_twin/parity/frozen_parity_record/MANIFEST.txt) and no file under dd_twin/aux/ hashes it, so
+(auspac/parity/frozen_parity_record/MANIFEST.txt) and no file under auspac/aux/ hashes it, so
 nothing was watching which form sat on disk. Check MF is that guard.
 
 S1 (derived vs declared) -- the on-disk form is derived from the .mod's own single
-    `^\\\\s*AU_I10Y_GAP\\\\s*=` line (classifyMceForm's idiom, dd_twin/probes/pf_gn_wedge_probe.m:996,
+    `^\\\\s*AU_I10Y_GAP\\\\s*=` line (classifyMceForm's idiom, auspac/probes/pf_gn_wedge_probe.m:996,
     transcribed here MATLAB-free). The DECLARED form of record is derived by READING
     `FIN_DEFAULT = (true|false);` out of build_joint_mce.m:62 -- never typed. Disagreement FAILS,
     naming the producer that writes the other form.
-S2 (the stamp) -- the gitignored sidecar dd_twin/model/consumption_joint_mce.PRODUCER.txt,
+S2 (the stamp) -- the gitignored sidecar auspac/model/consumption_joint_mce.PRODUCER.txt,
     written by build_joint_mce.m beside its fwrite (one line: PRODUCER/FORM/SOURCE/ANCHOR/built).
     Present and disagreeing with the derived on-disk form is a mis-stamp: FAIL. Absent: WARN,
     never FAIL -- a clean checkout has no sidecar and S1 is correct without it (the T1 clean-
@@ -355,9 +355,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
-MOD = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.mod')
-BUILDER = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.PRODUCER.txt')
+MOD = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_mce.mod')
+BUILDER = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+SIDECAR = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_mce.PRODUCER.txt')
 
 FORM_A_PAT = re.compile(r'^\\s*AU_I10Y_GAP\\s*=\\s*\\(1/\\d+\\)\\*\\(', re.M)
 FIN_OFF_PAT = re.compile(r'^\\s*AU_I10Y_GAP\\s*=\\s*au_i10y_i0\\*AU_I_GAP', re.M)
@@ -495,7 +495,7 @@ if APPLY:
     os.chmod(MF, 0o755)
     print('WRITTEN', MJ, VER, DW, BJM, RB3A, GS, GI, MF)
     print('NOTE: --repin (E5) is NOT run by this script -- run '
-          '`python3 dd_twin/aux/check_minted_loadings.py --repin` separately after this apply.')
+          '`python3 auspac/aux/check_minted_loadings.py --repin` separately after this apply.')
 else:
     if os.path.exists(MF):
         print(f'[note] {MF} already exists on disk (dry run does not check its contents)')

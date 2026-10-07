@@ -4,7 +4,7 @@
 % Arms (R0, the live rebase baseline): eps_g (res_AU_G, the class table's normalised impulse, READ from class_table_report.txt) and
 % eps_i (+0.25 on res_AU_I_GAP and its belief partner). Also: the heads host decomposed term by term at theta = 0, and a DISCLOSURE-ONLY
 % sensitivity to the EC speed at FR-BDF's 0.06 (wp736 Table 4.5.6) -- not a candidate change (R133 rejected speed overrides).
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh3', 'tier0.txt');
@@ -25,7 +25,7 @@ for c = 1:numel(cases)
     M_.params = P0; cs = cases{c};
     M_.params(ip('au_n_hat_y')) = P0(ip('au_n_hat_y'))*(1 - cs{2});
     if ~isnan(cs{3}), M_.params(ip('au_ecm_pac_n')) = cs{3}; end
-    [init, innov0, exon, last] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+    [init, innov0, exon, last] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
     jg = find(strcmp(exon, 'res_AU_G')); ji = find(strcmp(exon, 'res_AU_I_GAP')); jp = find(strcmp(exon, 'res_bs_i_gap'));
     Xg = innov0.data; Xg(1, jg) = Xg(1, jg) + gimp; sg = simul_backward_model(init, H, dseries(Xg, last+1, exon));
     Xi = innov0.data; Xi(1, [ji jp]) = Xi(1, [ji jp]) + 0.25; si = simul_backward_model(init, H, dseries(Xi, last+1, exon));

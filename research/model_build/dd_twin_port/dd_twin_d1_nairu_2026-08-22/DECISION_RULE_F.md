@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-105. Successor to `DECISION_RULE_E.md`, which returned **VOID** by its own clause 5.
-Probe `dd_twin/probes/brake_loop_probe.m`. **Report-only.**
+Probe `auspac/probes/brake_loop_probe.m`. **Report-only.**
 
 ## Why rule E voided, and the defect in it that I am disclosing rather than editing
 

@@ -8,7 +8,7 @@ MCE (the report's PF column) -- printing the six D-lines of
   D1 solves              every regime solves the standard shock set
   D2 class conformance   >= 80 % of BANDED cells INSIDE per regime; no cell beyond 2x the
                          nearer band edge; every OUTSIDE carries a CAUSE
-  D3 class sign          where class_bands.txt v2's SIGN column says AGREE, the twin agrees
+  D3 class sign          where class_bands.txt v2's SIGN column says AGREE, the auspac agrees
   D4 regime ordering     the fan on eps_i, and the anticipation walls
   D5 correctness walls   the existing gate tokens
   D6 disclosure          production parity printed, never adjudicated as a stop
@@ -50,7 +50,7 @@ paragraph argues for: fail on the NEXT case rather than restate the known ones.
   (3) A band verdict is a peak-statistic comparison. INSIDE at the peak says nothing about the
       path between peaks, and 2x-an-edge is a magnitude test that cannot see a phase error.
 
-USAGE:  python3 dd_twin/aux/check_three_regime.py [--repin] [--selftest]
+USAGE:  python3 auspac/aux/check_three_regime.py [--repin] [--selftest]
 EXIT:   0 no KILL fired, 1 a KILL fired, 2 the instrument could not read what it needs.
 """
 import os
@@ -59,12 +59,12 @@ import sys
 import datetime
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DD = os.path.join(REPO, 'dd_twin')
+DD = os.path.join(REPO, 'auspac')
 BANDS = os.path.join(DD, 'parity', 'class_bands.txt')
 TABLE = os.path.join(DD, 'probes', 'class_table_report.txt')
 PIN = os.path.join(DD, 'aux', 'three_regime_pin.txt')
 
-REGIMES = ('R0', 'MCE', 'HY')          # the twin's three; the table's PF column IS the MCE one
+REGIMES = ('R0', 'MCE', 'HY')          # the auspac's three; the table's PF column IS the MCE one
 COLKEY = {'R0': 'R0', 'MCE': 'PF', 'HY': 'HY'}
 
 # Artefacts every D-line reads, with the leg of run_step.sh that writes each.
@@ -72,7 +72,7 @@ ART = {
     'table':    (TABLE,                                        'class_table_probe (row 7.4)'),
     'pf0':      (os.path.join(DD, 'probes', 'pf_phase0_report.txt'),      'run_pf_battery'),
     'pf2':      (os.path.join(DD, 'probes', 'pf_phase2_report.txt'),      'run_pf_battery'),
-    'pfgates':  (os.path.join(DD, 'gates', 'pf_gates_twin_report.txt'),   'run_pf_battery'),
+    'pfgates':  (os.path.join(DD, 'gates', 'pf_gates_auspac_report.txt'),   'run_pf_battery'),
     'pfmon':    (os.path.join(DD, 'parity', 'pf_monetary_irf_report.txt'), 'run_pf_battery'),
     'hybmon':   (os.path.join(DD, 'parity', 'hyb_monetary_irf_report.txt'), 'run_pf_battery'),
     'mon':      (os.path.join(DD, 'parity', 'monetary_irf_report.txt'),   'run_pilot'),
@@ -162,9 +162,9 @@ CELL_RE = re.compile(
     # carry no bands) but D3's sign tests were, because eps_pQ_nm has #SIGN rows.
     # ⚠ A PARSER THAT SILENTLY DROPS ROWS UNDERSTATES ITS OWN DENOMINATOR, the same class of defect
     #   as the vacuous pass this file was fixed for an hour earlier, one level finer.
-    r'(?P<pf>ABSENT \(.*?\)|\(no twin object\)|[-+][0-9.]+ @Q\d+\s*(?:BOUNDARY)?\s*(?:FB-PEREQ)?)\s+'
+    r'(?P<pf>ABSENT \(.*?\)|\(no auspac object\)|[-+][0-9.]+ @Q\d+\s*(?:BOUNDARY)?\s*(?:FB-PEREQ)?)\s+'
     r'(?P<pfv>INSIDE|OUTSIDE|NA)\s+'
-    r'(?P<hy>ABSENT \(.*?\)|\(no twin object\)|[-+][0-9.]+ @Q\d+\s*(?:BOUNDARY)?\s*(?:FB-PEREQ)?)\s+'
+    r'(?P<hy>ABSENT \(.*?\)|\(no auspac object\)|[-+][0-9.]+ @Q\d+\s*(?:BOUNDARY)?\s*(?:FB-PEREQ)?)\s+'
     r'\((?P<hyv>INSIDE|OUTSIDE|NA)\)\s*$')
 ARM_RE = re.compile(r'^-- (?P<shock>eps_\S+?)(?P<arm>[AB])? \(')
 CAUSE_RE = re.compile(r'^      CAUSE\[(R0|PF|HY)\]:')
@@ -324,7 +324,7 @@ def main(argv):
     bands, signs, regbands, order, noband = parse_bands(bt)
 
     p('=' * 94)
-    p('dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.')
+    p('dd-auspac THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.')
     p('=' * 94)
     p('run stamp: %s' % datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
     p('bands    : %s  [%s]  %d banded rows, %d sign-only, %d regime rows, %d order rows'
@@ -542,7 +542,7 @@ def main(argv):
 
     # =============================================================== D3 CLASS SIGN (KILL)
     p('-' * 94)
-    p('D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, the twin agrees in EVERY regime')
+    p('D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, the auspac agrees in EVERY regime')
     p('   (KILL: clause 3\', which REPLACES the production sign-flip kill). SPLIT/NA: reported.')
     p('-' * 94)
     d3_viol, d3_split, d3_ok = [], 0, 0
@@ -582,7 +582,7 @@ def main(argv):
         p('  %d cell(s) are SPLIT or NA and are reported only, never killed.' % d3_split)
         # ⭐⭐⭐ D3 RATCHETS, EXACTLY AS CLAUSE 3' DOES, AND THE FIRST BUILD OF THIS LEG DID NOT.
         # Clause 3' (STANDING_CLAUSES.md v2, §1.-405) kills only where the stage LOSES a class
-        # sign; a sign the twin NEVER HAD is a standing OPEN disclosure, "not a kill the next
+        # sign; a sign the auspac NEVER HAD is a standing OPEN disclosure, "not a kill the next
         # unrelated stage inherits". D3 as first built killed on ANY disagreement -- so on its
         # first live run it returned KILL on 19 (cell, regime) pairs that are SIX known-open
         # cells times three regimes, every one of them a wrong sign `D` §2 already records.
@@ -651,7 +651,7 @@ def main(argv):
                 mark, note = '⛔', '  ⛔ NEW -- THE STAGE LOST THIS SIGN'
             else:
                 mark, note = 'o', '  (BASELINE)'
-            p('     %s %-4s %s/%s: class %s, twin %+.4f%s%s  [%s]%s'
+            p('     %s %-4s %s/%s: class %s, auspac %+.4f%s%s  [%s]%s'
               % (mark, reg, sh, leg, want, val, '' if qnow is None else ' @Q%d' % qnow,
                  wastxt, src, note))
         for reg, sh, leg in d3_gone:
@@ -695,10 +695,10 @@ def main(argv):
         for reg in REGIMES:
             v, _ = ct[COLKEY[reg]]
             troughs[reg] = None if ct['absent'][COLKEY[reg]] else v
-        p('   twin (class table eps_i/gdp_pct, ONE convention): %s'
+        p('   auspac (class table eps_i/gdp_pct, ONE convention): %s'
           % ' | '.join('%s %s' % (r, fmt(troughs.get(r))) for r in REGIMES))
     else:
-        p('   twin (class table): NOT MEASURED -- the table is stale or carries no eps_i/gdp_pct')
+        p('   auspac (class table): NOT MEASURED -- the table is stale or carries no eps_i/gdp_pct')
     p('   cross-check, the three exhibits (each its OWN baseline/window -- NOT comparable across'
       ' regimes, printed only; R0 has no gdp_pct leg in its exhibit BY DESIGN): R0 %s | MCE %s |'
       ' HY %s'
@@ -707,7 +707,7 @@ def main(argv):
     if all(troughs.get(r) is not None for r in REGIMES):
         r0, mce, hy = troughs['R0'], troughs['MCE'], troughs['HY']
         damp = abs(mce) < abs(r0)
-        p('   twin ordering: MCE %s R0 in magnitude ⇒ the twin %s toward MCE (%s ECB-(RE)BASE,'
+        p('   auspac ordering: MCE %s R0 in magnitude ⇒ the auspac %s toward MCE (%s ECB-(RE)BASE,'
           % ('<' if damp else '>=', 'DAMPENS' if damp else 'AMPLIFIES',
              'agreeing with' if damp else 'agreeing with'))
         p('     %s FR-BDF). DISCLOSED; neither is the class\'s sign.'
@@ -792,9 +792,9 @@ def main(argv):
     if eq:
         m = re.search(r'^EQUIVALENCE \(DIAGNOSTIC\):.*$', eq, re.M)
         p('   %s' % (m.group(0) if m else '⚠ no EQUIVALENCE token line found'))
-        m = re.search(r'(\d+) leg-bands read; TWIN outside (\d+), PRODUCTION outside (\d+)', eq)
+        m = re.search(r'(\d+) leg-bands read; AUSPAC outside (\d+), PRODUCTION outside (\d+)', eq)
         if m:
-            p('   class-band block: %s leg-bands, twin outside %s, production outside %s'
+            p('   class-band block: %s leg-bands, auspac outside %s, production outside %s'
               % m.groups())
     else:
         p('   ⚠ equivalence_report.txt unreadable')
@@ -802,7 +802,7 @@ def main(argv):
     if mp:
         m = re.search(r'^MEDIAN \| ([0-9.]+) \| (\d+)', mp, re.M)
         if m:
-            p('   R41 magnitude ratchet: median |ln(twin/cert)| = %s over %s sign-correct legs'
+            p('   R41 magnitude ratchet: median |ln(auspac/cert)| = %s over %s sign-correct legs'
               % m.groups())
     p('   ⇒ these are DISCLOSURES. None of them can stop a landing (driver §2, clause 2 becomes')
     p('     a disclosure ratchet; §7.4 keeps the equivalence battery running and unadjudicated).')
@@ -934,10 +934,10 @@ def _syn_table(gdp_r0='-0.5000', cons_pf='-0.2000', gdp_g_hy='+1.0000', exp_r0='
              (leg, band, '%s @Q%d(cert-q)' % (r0, r0q), vs[0], '%s @Q9  ' % pf, vs[1],
               '%s @Q9   (%s)' % (hy, vs[2])))
         for c in cause:
-            l += '\n      CAUSE[%s]: TWIN-OWN -- [selftest] a cause line' % c
+            l += '\n      CAUSE[%s]: AUSPAC-OWN -- [selftest] a cause line' % c
         return l
 
-    out = ['dd-twin CLASS TABLE PROBE -- SYNTHETIC (self-test)', '',
+    out = ['dd-auspac CLASS TABLE PROBE -- SYNTHETIC (self-test)', '',
            '-- eps_i (synthetic monetary) ------------------------------------------------']
     out.append(row('gdp_pct', -0.68, -0.147, gdp_r0, '-0.3000', '-0.5000', cause=('R0', 'PF', 'HY'),
                    r0q=gdp_r0_q))
@@ -1042,7 +1042,7 @@ def selftest():
         return txt
 
     # ⭐ EVERY D3 CASE NOW CARRIES A PIN, and that is not bookkeeping. D3 was changed to RATCHET
-    # (clause 3': a kill is a sign the stage LOSES, never one the twin never had), so with no pin
+    # (clause 3': a kill is a sign the stage LOSES, never one the auspac never had), so with no pin
     # file at all NOTHING can be a D3 kill -- the BASELINE state. A control for "does the kill
     # fire?" must therefore supply a pin that does NOT already carry the violation, and C8 below
     # supplies one that DOES. Without that pair the ratchet is untested.
@@ -1073,7 +1073,7 @@ def selftest():
     # C3 -- a NEWLY LOST AGREE sign kills D3.
     run('C3 a NEWLY lost AGREE sign KILLS D3', _SYN_BANDS,
         _syn_table(gdp_r0='+0.2000'), pin_txt=pinbase, expect_kill=True,
-        expect_in=['D3: FAIL (KILL)', 'class AGREE-, twin +0.2000',
+        expect_in=['D3: FAIL (KILL)', 'class AGREE-, auspac +0.2000',
                    'NEW -- THE STAGE LOST THIS SIGN'])
     # C4 -- the IDENTICAL flip on a SPLIT cell does NOT kill. The only difference from C3 is the
     # SIGN COLUMN, which is what makes C3 evidence about clause 3' rather than about arithmetic.
@@ -1089,7 +1089,7 @@ def selftest():
     # C5 -- a #SIGN-only cell is live for D3 too, so the block is not decorative.
     run('C5 a NEWLY lost #SIGN-only sign KILLS D3', _SYN_BANDS,
         _syn_table(exp_r0='+0.0700'), pin_txt=pinbase, expect_kill=True,
-        expect_in=['exports_pct: class AGREE-, twin +0.0700', 'sign-only'])
+        expect_in=['exports_pct: class AGREE-, auspac +0.0700', 'sign-only'])
     # ⭐ C8 -- THE D3 RATCHET ITSELF: C3's identical violation, PINNED, is OPEN-KNOWN and does not
     # kill. This is the pair that proves D3 asks clause 3''s question ("did the STAGE lose it?")
     # and not the old clause 3's ("is it wrong?"). Its first live run killed on 19 pairs that were

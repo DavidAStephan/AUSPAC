@@ -6,8 +6,8 @@ global M_ options_ %#ok<NUSED>
 out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7c_launch_seam_sectors.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; setenv('TWIN_RES_CARRY', 'rebase'); T = 200;
-[initB, innov0B, ~, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B);
+options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; setenv('AUSPAC_RES_CARRY', 'rebase'); T = 200;
+[initB, innov0B, ~, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B);
 nL = lastB - s0.dates(1) + 1; W = [nL-4:nL, nL+(1:8), nL+40, nL+100, nL+200];
 V = {'AU_YER','AU_TLS','AU_SD','AU_Q_M','AU_Q_NMK','AU_Q_DW','AU_Q_AG','AU_Q_NM','AU_Q_WEDGE','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG','AU_X','AU_M','AU_IV_L','AU_QADJ_NM','AU_QADJ_M','AU_QADJ_NMK'};
 fprintf(fid, 'ig7c_launch_seam | launch %s | columns: L-4..L, Q1..Q8, Q40, Q100, Q200\n', char(lastB));

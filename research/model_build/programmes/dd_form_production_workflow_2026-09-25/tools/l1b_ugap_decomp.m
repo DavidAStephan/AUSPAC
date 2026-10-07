@@ -1,9 +1,9 @@
-% l1b_ugap_decomp -- ROW L1b: the Okun over-response decomposed, R0, T = 200, CWD dd_twin/model. Arms eps_g (class normalisation
+% l1b_ugap_decomp -- ROW L1b: the Okun over-response decomposed, R0, T = 200, CWD auspac/model. Arms eps_g (class normalisation
 % g_gdp_pk) and eps_i (0.25 on res_AU_I_GAP + belief partner). EXACT identities, each with its closure:
 %   AU_U_GAP = 100*(au_phi_lfp*AU_LFP_GAP - AU_N_LEVEL) + res ;  AU_N_LEVEL = log(AU_N) - AU_NSTAR_L ;  AU_N = N_MKT + N_M + N_NMK + N_AG
 % so d u-gap = 100*phi*dLFP - 100*sum_k (N_k0/N0)*dlog N_k  (to first order; the closure line prints the exact residual), and the
 % output side: dY_GAP (aggregate) against the MARKET and NON-MARKET output it contains. Output: evidence/<L1B_TAG>.txt.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'l1b: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'l1b: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; tag = getenv('L1B_TAG'); if isempty(tag), tag = 'l1b_ugap_decomp'; end
@@ -11,13 +11,13 @@ out = fullfile(fileparts(root), 'research', 'model_build/programmes/dd_form_prod
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
-setenv('TWIN_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('TWIN_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('TWIN_REBASE_MUP', sprintf('%.14g', rd('MUP')));
+setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', rd('MUP')));
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 fprintf(fid, 'l1b_ugap_decomp | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class'); Q = [1 2 3 4 6 8 12 16 20];
 qlab = arrayfun(@(q) sprintf('Q%d', q), Q, 'UniformOutput', false); qh = sprintf(' %8s', qlab{:});
 for arm = {'eps_g', 'eps_i'}

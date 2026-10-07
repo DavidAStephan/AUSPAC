@@ -10,7 +10,7 @@ M=/Applications/MATLAB_R2026a.app/bin/matlab
 export PF_SETUP_CACHE=1
 run_batch() {
   echo "[$(date '+%H:%M:%S')] batch $2 ($1): ${3:-ALL}"
-  COMPARM_REGIMES=$1 COMPARM_SUFFIX=$2 COMPARM_ONLY=${3:-} caffeinate -i $M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); addpath('$HERE'); cd('$REPO/dd_twin/model'); comparator_arms_probe" > $LOG/$2.log 2>&1
+  COMPARM_REGIMES=$1 COMPARM_SUFFIX=$2 COMPARM_ONLY=${3:-} caffeinate -i $M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); addpath('$HERE'); cd('$REPO/auspac/model'); comparator_arms_probe" > $LOG/$2.log 2>&1
   echo "[$(date '+%H:%M:%S')] batch $2 exit $? : $(grep -c 'relres\|^R0 ' $HERE/comparator_arms_report_$2.txt 2>/dev/null) rows, $(grep -c 'FAILED\|REFUSED\|ABSENT' $HERE/comparator_arms_report_$2.txt 2>/dev/null) failed"
 }
 typeset -A B

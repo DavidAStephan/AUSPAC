@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """apply_IG6.py -- ROW IG6 (ROW_IG6_SPEC.md): the non-market shock recast as a non-market EFFICIENCY shock. Anchors asserted once; a sentinel."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW IG6 (register 1.-555)'
 
 

@@ -1,19 +1,19 @@
 function hist_decomp()
 % hist_decomp -- E6 / P3 of the dd forecast evaluation (PREREG §13, R159): the R0 historical shock decomposition of 2019Q1..launch on the
-% record launch. CWD = <clone>/dd_twin/model. Re-simulates the window from data initial conditions with the inverted residuals of each
+% record launch. CWD = <clone>/auspac/model. Re-simulates the window from data initial conditions with the inverted residuals of each
 % SUBSET of the seven groups of P3_GROUPS.txt switched on (the others zero over the window; every non-residual exogenous held at its
 % data path), all 2^7 = 128 subsets, and writes v(S) for CPI year-ended inflation, GDP year-ended growth and the unemployment rate to
 % FE_OUT/decomp_vS.csv. decomp.py computes the one-at-a-time and Shapley contributions from it (MATLAB-free).
 % WALL D1: the all-on subset reproduces the data (the inversion) to 1e-6; WALL D2: every subset simulates and is finite.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hist_decomp: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hist_decomp: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'blocks'));
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 global M_ options_ oo_ %#ok<GVMIS,NUSED>
 fe = fileparts(fileparts(mfilename('fullpath'))); out = getenv('FE_OUT'); if isempty(out), out = fullfile(fe, 'results', 'decomp'); end
 if ~isfolder(out), mkdir(out); end
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-setenv('TWIN_RES_CARRY', '');
-[~, ~, ~, last, desc] = twin_baseline(8, struct('res_carry', 'rebase', 'trend', true));
+setenv('AUSPAC_RES_CARRY', '');
+[~, ~, ~, last, desc] = auspac_baseline(8, struct('res_carry', 'rebase', 'trend', true));
 R = desc.residuals;
 db = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
 drop = intersect(db.name, R.name); for k = 1:numel(drop), db{drop{k}} = []; end

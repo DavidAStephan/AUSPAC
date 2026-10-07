@@ -1,0 +1,147 @@
+# provenance_pin.txt — the Check V ratchet (auspac/aux/check_provenance.py, §1.-102).
+# PIN-CLASS: ADJUDICATED
+# PIN-CLASS-WHY: PORTED/name -- a provenance verdict
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
+#
+# A LIVE parameter with no provenance tag in any block report FAILS Check V unless it carries a
+# hand-adjudicated verdict here. The block report is the RIGHT place for a tag; this pin is the
+# ratchet that makes an untagged parameter a visible, adjudicated debt instead of a silent port.
+#
+# FORMAT   <verdict>   <parameter>   # why (cite the equation / register entry)
+# VERDICTS ESTIMATED | IMPOSED | PORTED | DERIVED | MINTED   an adjudicated class
+#          OPEN                                               a live silent port — Check V FAILS
+#
+# (empty on first adjudication, 2026-08-22: the three first-run findings — au_ibm_leff,
+#  au_rkb_ar_L1's perceived/realized name clash, a_pQ_u_w/a_ih_hd_w tagged only in prose — were
+#  all fixed in the block GENERATORS, which is where a tag belongs)
+
+# --- P63 adjudication (2026-08-24, post-landing closeout): the mining time-to-build chain's
+# constants are READ from production 1:1 (DECISION_RULE_P63 §1: "δ 0.0154, g 0.75, κ 0.51,
+# w_ttb4..16 READ"; au_pac.mod's w_ttb4..w_ttb16 and g_y). The RIGHT fix is a tag in
+# blocks/mining.m's report writer — owed to the mining generator's next regeneration; pinned
+# here so the debt is adjudicated and visible rather than silent.
+PORTED   au_g_y       # = production g_y 0.75 (au_pac.mod:1198 class); DECISION_RULE_P63 §1 READ
+PORTED   au_w_ttb4    # = production w_ttb4  (time-to-build weight, au_pac.mod); P63 §1 READ
+PORTED   au_w_ttb5    # = production w_ttb5  ; P63 §1 READ
+PORTED   au_w_ttb6    # = production w_ttb6  ; P63 §1 READ
+PORTED   au_w_ttb7    # = production w_ttb7  ; P63 §1 READ
+PORTED   au_w_ttb8    # = production w_ttb8  ; P63 §1 READ
+PORTED   au_w_ttb9    # = production w_ttb9  ; P63 §1 READ
+PORTED   au_w_ttb10   # = production w_ttb10 ; P63 §1 READ
+PORTED   au_w_ttb11   # = production w_ttb11 ; P63 §1 READ
+PORTED   au_w_ttb12   # = production w_ttb12 ; P63 §1 READ
+PORTED   au_w_ttb13   # = production w_ttb13 ; P63 §1 READ
+PORTED   au_w_ttb14   # = production w_ttb14 ; P63 §1 READ
+PORTED   au_w_ttb15   # = production w_ttb15 ; P63 §1 READ
+PORTED   au_w_ttb16   # = production w_ttb16 ; P63 §1 READ
+
+# --- P67C adjudication (2026-08-25): the CES user-cost bridge divisor. au_uc_k_ss is READ from
+# model_object.json (business_inv.m: set_param_value('au_uc_k_ss', pprod('uc_k_ss'))), never typed,
+# and is production's own uc_k_ss = 2.473908 (au_pac.mod:1778). It replaces the /100 in AU_Q_GAP —
+# see DECISION_RULE_P67C.md §2. The tag IS added to blocks/business_inv.m's report writer in the
+# same commit; pinned here because the report on disk regenerates on the next full block run.
+PORTED   au_uc_k_ss   # = production uc_k_ss 2.473908 (au_pac.mod:1778); P67C §4 READ, not typed
+
+# ====================================================================
+# M5 STEP B+C — the market demand aggregate `yhat_nm_dem` and the two quasi-industry
+# gaps, plus TIER B's non-market supply chain (GATE 2, ruled by the principal).
+# DECISION_RULE_M5BC.md §3. Every PORTED line below is READ from
+# dynare/aux/model_object.json by blocks/supply.m or blocks/fiscal.m and ASSERTED equal
+# to production's to 1e-12 in the block report — none is typed into a .mod as a value.
+# ====================================================================
+PORTED   au_b_ig   # = production b_ig (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_b_xres   # = production b_xres (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_beta_dw_c   # = production beta_dw_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_beta_nmk_c   # = production beta_nmk_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_beta_nmk_xed   # = production beta_nmk_xed (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_csup   # = production chi_csup (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_gnmk   # = production chi_gnmk (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xag   # = production chi_xag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xagcap   # = production chi_xagcap (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xdd   # = production chi_xdd (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_xsup   # = production chi_xsup (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_delta_k_g   # = production delta_k_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_eta_xag   # = production eta_xag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_eta_xm   # = production eta_xm (au_pac.mod), READ via pprod, asserted 1e-12
+DERIVED  au_g_iad_e   # = g_y/100: both iad weight sets sum to exactly 1 and every component
+#          drifts at g_y, so the index drift is g_y — DERIVED in supply.m, not typed
+DERIVED  au_g_iad_s   # = g_y/100: both iad weight sets sum to exactly 1 and every component
+#          drifts at g_y, so the index drift is g_y — DERIVED in supply.m, not typed
+PORTED   au_g_qnm   # = production g_qnm (au_pac.mod), READ via pprod, asserted 1e-12
+DERIVED  au_ig_tar_const   # DECLARED NORMALISATION, not production's: fixes a LEVEL AUSPAC's own
+#          construction leaves behind. Solved in data/build_dbase.m and read from
+#          supply_calib.mat so the equation and the history cannot disagree
+#          (the au_g_world doctrine, M5 STEP A).
+PORTED   au_kappa_mqc   # = production kappa_mqc (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_kappa_qk_g   # = production kappa_qk_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_cnr   # = production m_cnr (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_crent   # = production m_crent (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_g   # = production m_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_gi   # = production m_gi (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_ib   # = production m_ib (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_ih   # = production m_ih (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_xag   # = production m_xag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_xoth   # = production m_xoth (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_m_xres   # = production m_xres (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_mn_xres_c   # = production mn_xres_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_n_gi   # = production n_gi (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_phi_mcapex_dom   # = production phi_mcapex_dom (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_phi_msub   # = production phi_msub (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_abs   # = production rho_abs (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_ag   # = production rho_ag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_dw   # = production rho_dw (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_ig   # = production rho_ig (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_nmk   # = production rho_nmk (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_nt   # = production rho_nt (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_s_crent   # = production s_crent (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_theta_dem   # = production theta_dem (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_c   # = production w_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_gc   # = production w_gc (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_gi   # = production w_gi (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_ib   # = production w_ib (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_ib_m   # = production w_ib_m (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_ih   # = production w_ih (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_m   # = production w_m (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_m_e   # = production w_m_e (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_m_ne   # = production w_m_ne (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_nm_g   # = production w_nm_g (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_qn_nm   # = production w_qn_nm (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_x   # = production w_x (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_x_ag_val   # = production w_x_ag_val (au_pac.mod), READ via pprod, asserted 1e-12
+DERIVED  au_yhat_nmdem_const   # DECLARED NORMALISATION, not production's: fixes a LEVEL AUSPAC's own
+#          construction leaves behind. Solved in data/build_dbase.m and read from
+#          supply_calib.mat so the equation and the history cannot disagree
+#          (the au_g_world doctrine, M5 STEP A).
+
+# --- M5 STEP D (DECISION_RULE_M5D.md): yhat_nm and its expenditure/inventory chain.
+# All READ from dynare/aux/model_object.json by blocks/supply.m and ASSERTED to 1e-12.
+PORTED   au_ag_xag_c   # = production ag_xag_c (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_ivag   # = production chi_ivag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_ivm   # = production chi_ivm (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_chi_ivmcap   # = production chi_ivmcap (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_lambda_iv   # = production lambda_iv (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_psi_iv   # = production psi_iv (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_rho_ynm   # = production rho_ynm (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_qn_ag   # = production w_qn_ag (au_pac.mod), READ via pprod, asserted 1e-12
+PORTED   au_w_qn_m   # = production w_qn_m (au_pac.mod), READ via pprod, asserted 1e-12
+# ---- ROW N2.1 (2026-09-19, register §1.-472): production's NFA block and its FEER leg.
+# Both are READ from the compiled production model by financial.m and asserted to 1e-12 (control C-37a),
+# never typed. financial.mod carries placeholders that financial.m overwrites on every build.
+PORTED   au_nfa_reval   # production's nfa_reval, the valuation term of au_pac.mod:2938; set from pprod('nfa_reval')
+PORTED   au_s_nfa       # = (1-rho_s)*alpha_s_nfa, ONE constant built from production's own two (au_pac.mod:2878)
+# ROW N3.3 (2026-09-21, register 1.-494): the CPI-LEVEL error correction in AU_PI_C.
+PORTED   au_b_ecm_pc    # production's b_ECM_pc (au_pac.mod:3063), READ by prices.m through port_pc and guarded by control PQ1-E
+DERIVED  au_pc_lvl0     # the launch value of the CPI level gap (1-omega)*AU_P_QNM_L + omega*AU_P_M_L - AU_P_C_L, computed by prices.m from its OWN series; a declared normalisation, never typed
+DERIVED  au_theta_feer   # ROW N4.2 (§1.-518), the FEER coefficient: w_x*x_wdr_eff/(w_x*gamma_x - w_m*(g_m_ne_w*(1-beta0_pm) + g_m_e_w*beta0_pm_e)) = 0.5895, Marshall-Lerner at internal balance on production's READ trade elasticities (blocks/feer_theta.m); the income channel omitted and disclosed (GE full closure needed 0.64)
+DERIVED  au_qm_els0     # ROW MI8 (§1.-522): the launch value of AU_ELS_L - AU_QM_TREND, computed by supply.m from the dbase by the SAME rule consumption.m uses for au_elsqmt_launch (the last finite quarter), and asserted equal to it. A declared normalisation, never typed: AU_QNM_CYC is a de-drifted cycle at SS 0, so the effective-labour leg must enter against its launch value
+DERIVED  w_iad_e_ibnm   # ROW MI6 (§1.-522): mu_iad_e_ib*iad_w_ib*(1-iad_w_ib_m)/N_iad_e -- the ENERGY absorption weight on non-mining business investment, from production's own compiled primitives (au_pac.mod:1722 and the shared io-bridge shares), in lockstep with auspac/iad_weights.m and walled by pilot_gate WALL 10's energy leg. The un-folded ib split is AUSPAC-only, which is why this name has no production counterpart
+DERIVED  w_iad_e_ibm    # ROW MI6 (§1.-522): om_iad_e_ibm*iad_w_ib*iad_w_ib_m/N_iad_e -- the mining half of the same un-folded split; same source, same lockstep, same wall

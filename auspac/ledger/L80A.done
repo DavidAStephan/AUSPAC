@@ -1,0 +1,211 @@
+== L80A TOKENS ==
+blocks/consumption_block_report.txt      [09-14 08:26] CONSUMPTION BLOCK: PORTED + MINTED
+blocks/prices_block_report.txt           [09-14 08:26]   (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).
+blocks/wages_block_report.txt            [09-14 08:26] WAGES BLOCK: PORTED
+blocks/policy_block_report.txt           [09-14 08:26] POLICY BLOCK: PORTED
+blocks/employment_block_report.txt       [09-14 08:26] EMPLOYMENT BLOCK: PORTED
+blocks/dwelling_block_report.txt         [09-14 08:26] DWELLING BLOCK: PORTED
+blocks/business_inv_block_report.txt     [09-14 08:26] BUSINESS INV BLOCK: PORTED
+blocks/mining_block_report.txt           [09-14 08:26] MINING BLOCK: PORTED
+blocks/exports_block_report.txt          [09-14 08:26] EXPORTS BLOCK: PORTED
+blocks/imports_block_report.txt          [09-14 08:26] IMPORTS BLOCK: PORTED
+blocks/fiscal_block_report.txt           [09-14 08:26] FISCAL BLOCK: PORTED
+blocks/financial_block_report.txt        [09-14 08:26] FINANCIAL BLOCK: PORTED
+gates/pilot_gate_report.txt              [09-14 08:26] PILOT GATE: ALL PASS
+probes/bgp_coherence_probe_report.txt    [09-14 08:42] BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)
+parity/monetary_irf_report.txt           [09-14 08:26] PARITY 1 (monetary): TIER 1 STRUCTURAL MISS — a SIGN or DIRECTION leg failed, which is a REGRESSION
+parity/tot_parking_report.txt            [09-14 08:26] PARITY 2 (permanent ToT parking): WALL FAILURE — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)
+parity/govt_shock_report.txt             [09-14 08:26] PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+parity/cutover_package_report.txt        [09-14 08:27] CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+probes/pac_host_probe_report.txt         [09-14 08:27] PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+blocks/step5_belief_layer_report.txt     [09-14 08:26] STEP 5 BELIEF LAYER: ALL PASS
+probes/pf_phase0_report.txt              [09-14 08:27] PF PHASE-0 PROBE: PASS — the twin solves under perfect foresight
+probes/pf_phase2_report.txt              [09-14 08:35] PF PHASE-2 PROBE: PASS — the twin has a forward-expectations regime
+parity/pf_monetary_irf_report.txt        [09-14 08:35]   DIRECTION leg failed, which is a REGRESSION (8 of 8 legs also outside the band)
+parity/hyb_monetary_irf_report.txt       [09-14 08:37] Q200-CLASSIFICATION FOR THE RECORD: UNDECIDED
+parity/pf_e2_e3_report.txt               [09-14 08:36] PF E2/E3 (§6.3): ALL WALLS PASS
+gates/pf_gates_twin_report.txt           [09-14 08:36] PF GATES (twin, §6.5 PF half): ALL WALLS PASS
+probes/rb3a_probe_report.txt             [09-14 08:38] RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)
+probes/class_table_report.txt            [09-14 08:45] CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P2=PASS P4=PASS P5=PASS (P3/P6 disclosure)
+parity/shock_battery_report.txt          [09-14 08:39] SHOCK BATTERY (6 shocks + 1 null port): TIER 1 STRUCTURAL MISS on 12 leg(s); TIER 2 PHASE MISS on 66; 88 of 92 TIER-3 COMPARATORS OUTSIDE BAND; 6 UNATTRIBUTED
+parity/phase_attribution_report.txt      [09-14 08:41] PHASE ATTRIBUTION: 23 of 25 LOCALISED (I 17 / H-up 2 / H-speed 3 / S 1); 2 MULTI-SOURCE; 0 OPEN
+parity/equivalence_report.txt            [09-14 08:42]     still be wrong. It removes one specific false reading; it certifies nothing.
+-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and
+--   its token describes whatever model it was last written against (trap 43).
+      terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 1.229e-15 (wall 1e-10) : true
+  endo 389 (aux 66) | exo 134 | param 735 | mod_sha1 8726b897a9fe
+== L80A GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L80A_guards.log) ==
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_twin_claims            CHECK T: FAIL
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_twin_structure         CHECK X: PASS (18 adjudicated EXPECTED)
+check_twin_alignment         CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_equivalence            CHECK Z: FAIL (54 finding(s))
+check_twin_irf               [twin-irf] Check U FAIL.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 115/146 rows LANDED/RULED, 13 OPEN, 4 BLOCKED, 0 PARKED
+check_unit_bridges           CHECK BR: FAIL (1 finding(s))
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (fin-OFF) matches the declared form of record [S4 hybrid: PASS]
+check_pin_freshness          CHECK Q: FAIL (30 hard-stale, 3 drift-only, 0 not-in-leg-set)
+check_pin_provenance         CHECK PP: FAIL (1 finding(s))
+== L80A THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
+==============================================================================================
+dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+==============================================================================================
+run stamp: 2026-09-14 08:45:30
+bands    : auspac/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
+artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
+   table     [09-14 08:45] auspac/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [09-14 08:27] auspac/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [09-14 08:35] auspac/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [09-14 08:36] auspac/gates/pf_gates_auspac_report.txt         <- run_pf_battery
+   pfmon     [09-14 08:35] auspac/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [09-14 08:37] auspac/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [09-14 08:26] auspac/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [09-14 08:36] auspac/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [09-14 08:26] auspac/gates/pilot_gate_report.txt            <- run_pilot
+   equiv     [09-14 08:42] auspac/parity/equivalence_report.txt          <- run_equivalence_battery
+   magpin    [09-12 14:49] auspac/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
+
+----------------------------------------------------------------------------------------------
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+----------------------------------------------------------------------------------------------
+  + the class table was written at or after class_bands.txt, and every scored cell's
+    printed band matches the live file. D2/D3 are readable.
+  180 cell(s) parsed from the table.
+
+----------------------------------------------------------------------------------------------
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+----------------------------------------------------------------------------------------------
+  terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 1.229e-15 (wall 1e-10) : true
+  + pf_phase0 (the PF regime solves)
+  + pf_phase2 (terminal fixed point)
+  + no NEW regime REFUSAL
+  + no pf_termpe own-rate REFUSAL
+  D1: PASS
+
+----------------------------------------------------------------------------------------------
+D2 CLASS CONFORMANCE -- >= 80 % of banded cells INSIDE per regime (DISCLOSURE RATCHET);
+   no cell beyond 2x the nearer band edge (KILL, driver §2 clause 6); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg and
+   §1.2 makes this a PORTFOLIO EXIT TEST, not a tuning target.
+----------------------------------------------------------------------------------------------
+  R0   INSIDE  14 /  39 banded scored ( 35.9 %)  BELOW 80 %    [0 cell(s) not scorable]
+       worst OUTSIDE: eps_i/consumption_pct -1.4489 (4.83x)
+       ratchet: pinned 15/39 -> now 14/39 (-1) -- DISCLOSURE, adjudicate in the landing verdict
+  MCE  INSIDE  10 /  39 banded scored ( 25.6 %)  BELOW 80 %    [0 cell(s) not scorable]
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp +0.2678 (2.68x)
+       ratchet: pinned 14/39 -> now 10/39 (-4) -- DISCLOSURE, adjudicate in the landing verdict
+  HY   INSIDE  11 /  39 banded scored ( 28.2 %)  BELOW 80 %    [0 cell(s) not scorable]
+       worst OUTSIDE: eps_i/consumption_pct -1.8328 (6.11x)
+       ratchet: pinned 15/39 -> now 11/39 (-4) -- DISCLOSURE, adjudicate in the landing verdict
+  2x-EDGE: 11 cell(s) beyond 2x the nearer edge; pinned 10; NEW 1; cleared 0
+     ⛔ NEW beyond-2x: HY eps_i/gdp_pct
+  CAUSE coverage: 0 OUTSIDE cell(s) with NO CAUSE line
+  D2 EXIT CRITERION: NOT YET MET (this is the programme's exit test, not a stage kill)
+
+----------------------------------------------------------------------------------------------
+D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, the twin agrees in EVERY regime
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+----------------------------------------------------------------------------------------------
+  120 (cell, regime) sign tests with a class consensus: 92 agree, 28 DISAGREE.
+  9 cell(s) are SPLIT or NA and are reported only, never killed.
+     ⛔ R0   eps_g/exports_pct: class AGREE-, twin +0.1139 @Q32  (was -0.0176 @Q3)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ MCE  eps_g/exports_pct: class AGREE-, twin +0.0466 @Q27  (was -0.0127 @Q3)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ HY   eps_g/exports_pct: class AGREE-, twin +0.1132 @Q32  (was -0.0177 @Q3)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     o R0   eps_g/imports_pct: class AGREE+, twin -0.3952 @Q23  (was -0.3939 @Q23)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/imports_pct: class AGREE+, twin -0.3857 @Q23  (was -0.3839 @Q23)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_g/policy_rate_ann_pp: class AGREE+, twin -0.0732 @Q22  (was -0.0682 @Q22)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_g/policy_rate_ann_pp: class AGREE+, twin -0.0271 @Q18  (was -0.0259 @Q18)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_g/policy_rate_ann_pp: class AGREE+, twin -0.0724 @Q22  (was -0.0676 @Q22)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_g/unemployment_gap_pp: class AGREE-, twin +0.0532 @Q12  (was +0.0526 @Q12)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_g/unemployment_rate_pp: class AGREE-, twin +0.0532 @Q12  (was +0.0526 @Q12)  [band]  OPEN-KNOWN (ratcheted)
+     ⛔ MCE  eps_i/unemployment_gap_pp: class AGREE+, twin -0.0547 @Q18  (was +0.0377 @Q6)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ MCE  eps_i/unemployment_rate_pp: class AGREE+, twin -0.0547 @Q18  (was +0.0377 @Q6)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     o R0   eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.5583 @Q4  (was +0.4340 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_pQ_nm/dwelling_investment_pct: class AGREE-, twin +0.5585 @Q4  (was +0.4341 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o R0   eps_pQ_nm/gdp_pct: class AGREE-, twin +0.1630 @Q5  (was +0.0978 @Q18)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_pQ_nm/gdp_pct: class AGREE-, twin +0.1949 @Q6  (was +0.0804 @Q13)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_pQ_nm/gdp_pct: class AGREE-, twin +0.1644 @Q5  (was +0.0953 @Q18)  [sign-only]  OPEN-KNOWN (ratcheted)
+     ⛔ MCE  eps_s/policy_rate_ann_pp: class AGREE-, twin +0.0975 @Q18  (was -0.0812 @Q7)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     ⛔ MCE  eps_s/unemployment_rate_pp: class AGREE+, twin -0.2006 @Q12  (was +0.1696 @Q4)  [band]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+     o R0   eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.2585 @Q4  (was +0.2396 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.1632 @Q4  (was +0.1547 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tot_perm/dwelling_investment_pct: class AGREE-, twin +0.2585 @Q4  (was +0.2396 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o R0   eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.0437 @Q200  (was -0.0444 @Q200)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.0400 @Q160  (was -0.0398 @Q160)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tot_perm/policy_rate_ann_pp: class AGREE+, twin -0.0391 @Q160  (was -0.0387 @Q160)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/business_investment_pct: class AGREE+, twin -0.1721 @Q33  (was -0.1756 @Q35)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/business_investment_pct: class AGREE+, twin -0.0973 @Q24  (was -0.0950 @Q26)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/business_investment_pct: class AGREE+, twin -0.1886 @Q32  (was -0.2001 @Q34)  [band]  OPEN-KNOWN (ratcheted)
+     ✅ REGAINED: HY   eps_g/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: MCE  eps_g/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: R0   eps_g/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: R0   eps_s/policy_rate_ann_pp now agrees with the class
+  D3: FAIL (KILL) -- 7 NEWLY LOST sign(s)
+
+----------------------------------------------------------------------------------------------
+D4 REGIME ORDERING -- the fan on eps_i.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+   class_bands.txt's #ORDER block records ECB-(RE)BASE DAMPENING toward MCE while BOTH
+   FR-BDF vintages AMPLIFY, seven years apart. Driver §1.2: where the class is SPLIT,
+   reported only. The ANTICIPATION clauses below are NOT split and DO kill.
+----------------------------------------------------------------------------------------------
+   class: ECB-(RE)BASE           full MCE -0.38 < bwd+fin+UIP -0.56 < Hybrid -0.59 < backward -0.68
+   class: FR-BDF 2019            VAR 0.148 < MCE 0.190 < Hybrid 0.281 (an easing)
+   class: FR-BDF 2026            VBE -0.211 < MCE -0.276 < Hybrid -0.341 (a tightening)
+   class: AUSPAC production      R1 -0.599 < R0 -0.636 < R2 -0.701
+   twin (class table eps_i/gdp_pct, ONE convention): R0 -0.9346 | MCE -0.5201 | HY -1.3673
+   cross-check, the three exhibits (each its OWN baseline/window -- NOT comparable across regimes, printed only; R0 has no gdp_pct leg in its exhibit BY DESIGN): R0 NOT PARSED | MCE -0.5201 | HY -1.3673
+   twin ordering: MCE < R0 in magnitude ⇒ the twin DAMPENS toward MCE (agreeing with ECB-(RE)BASE,
+     disagreeing with FR-BDF). DISCLOSED; neither is the class's sign.
+   HY between R0 and MCE, or within 10 % of either: False (|HY| = 1.3673 vs [0.5201, 0.9346])
+   ANTICIPATION (E3a/E3c: the 10-y and FX impacts DECLINE with the announcement horizon k)
+     measured: 10-y impact 0.4020 -> 0.2915 over k = 1..16
+   + pf_e2_e3 token: ALL WALLS PASS
+   D4: ordering DISCLOSED; anticipation PASS
+
+----------------------------------------------------------------------------------------------
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+----------------------------------------------------------------------------------------------
+  + PILOT gate                     True
+  + PF wall W2                     True
+  + PF wall W3a                    True
+  + PF wall W3b                    True
+  + PF wall W3c                    True
+  + PF wall W3e                    True
+  + pf_e2_e3 walls                 True
+  - PF monetary exhibit TIER 1     False  ⛔ NEW FAILURE
+  + HY monetary exhibit TIER 1     True
+  - R0 monetary exhibit TIER 1     False  ⛔ NEW FAILURE
+  D5: FAIL (KILL) -- PF monetary exhibit TIER 1, R0 monetary exhibit TIER 1
+
+----------------------------------------------------------------------------------------------
+D6 DISCLOSURE -- production parity PRINTED, never adjudicated as a stop (R41's form)
+----------------------------------------------------------------------------------------------
+   EQUIVALENCE (DIAGNOSTIC): INSIDE 18; NEAR 26; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 68 [ib_nm 6, employment 15, housing 7, pQ 2, wages 6, exports 7, imports 5, fiscal 8, financial 3, supply 7, consumption-remainder 2]; NULL 9; DEFECT 39
+   class-band block: 40 leg-bands, twin outside 26, production outside 20
+   R41 magnitude ratchet: median |ln(twin/cert)| = 0.3269 over 103 sign-correct legs
+   ⇒ these are DISCLOSURES. None of them can stop a landing (driver §2, clause 2 becomes
+     a disclosure ratchet; §7.4 keeps the equivalence battery running and unadjudicated).
+   D6: DISCLOSED
+
+==============================================================================================
+  D1 solves              PASS
+  D2 class conformance   DISCLOSED
+  D3 class sign          FAIL
+  D4 regime ordering     PASS
+  D5 walls               FAIL
+  D6 disclosure          DISCLOSED
+
+THREE-REGIME SCOREBOARD: KILL(S): D2 (2x edge); D3; D5 (new wall failure: PF monetary exhibit TIER 1, R0 monetary exhibit TIER 1)
+==============================================================================================

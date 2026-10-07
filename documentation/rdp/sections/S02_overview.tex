@@ -321,15 +321,15 @@ $\lambda_{hyst}=0$ (long-run neutral).
 
 AUSPAC is carried in \emph{two} model forms, and a reader needs to know which one every claim
 in this paper rests on.  The \textbf{model of record} is the \textbf{difference-form (\emph{dd})
-model} on the native Dynare PAC stack, compiled from \texttt{dd\_twin/model/consumption\_joint.mod}
-and solved under backward, hybrid and fully model-consistent expectations.  It was built as a twin
+model} on the native Dynare PAC stack, compiled from \texttt{dd\_auspac/model/consumption\_joint.mod}
+and solved under backward, hybrid and fully model-consistent expectations.  It was built as an AUSPAC
 of the \textbf{levels-and-levels (\emph{ll}) form} compiled from \texttt{dynare/au\_pac.mod}, which
 is described and quantified in Sections~\ref{sec:supply}--\ref{sec:properties:optcontrol} and is now
 the \textbf{feature reference}.  The two are not alternative calibrations of one file: they are
 separate implementations of the same economics in two representations, built so that the
 representation itself could be tested rather than assumed.
 
-The twin exists because the \emph{ll} form reaches its polynomial-adjustment-cost expectations
+AUSPAC exists because the \emph{ll} form reaches its polynomial-adjustment-cost expectations
 through frozen belief vectors spliced into the model file, while the ECB-MC toolchain's native
 \emph{dd} form mints them at build time from a companion declared inside each block.  Migrating
 was the only way to establish whether any published property depended on the splice.  The
@@ -361,7 +361,7 @@ queried through \texttt{model\_facts.py --prod}. \\
 \end{tabular}
 \end{table}
 
-The twin compiles to \textbf{483 endogenous variables} (409 declared, 74 preprocessor
+AUSPAC compiles to \textbf{483 endogenous variables} (409 declared, 74 preprocessor
 % ⭐ UPDATED 2026-09-24 after battery L125A (row IG6, §1.-555: the non-market shock recast as a non-market efficiency shock, AU_NMKS): 473/401 -> 474/402 [superseded 2026-09-24, row IG6: 473 / 401].%
 auxiliaries), \textbf{163 exogenous shocks} and \textbf{785 parameters}, across thirteen blocks
 % ⭐ UPDATED 2026-09-28 after battery L165A (row DP5, §1.-683/-685: the employment host reads diff(log(AU_Q_NM)), whose lag adds one auxiliary): 482/73 -> 483/74 [superseded 2026-09-28: 482 / 73].%
@@ -424,7 +424,7 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % ⚠ NO NEW EXOGENOUS: AU_P_OIL_USD_L is a foreign read that mining already cherrypicks.
 % ⭐⭐ WHY IT MATTERS: §1.-272 decomposed the certified cpi_inflation_qtr_pp leg on a PRODUCTION
 % run and found it is pi_au, a FOUR-COMPONENT aggregate whose ENTIRE Q1 spike is food and energy,
-% while pi_au_core IS pi_c -- the equation the twin's AU_CPI already models. The twin was not
+% while pi_au_core IS pi_c -- the equation AUSPAC's AU_CPI already models. AUSPAC was not
 % wrong-signed on the object it models; it had no food or energy component at all.
 % ⚠ THE STAGE IS INERT BY DESIGN -- nothing reads the two component rates -- so 0 of 136 legs
 % move and this triple is again the PRIMARY evidence the equations reached the joint model.
@@ -459,7 +459,7 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % ⚠ It read 117 for one battery (A1A2) because AU_P_IB_STAR_L landed as a VAREXO -- the
 % cherrypick-list omission Checks S and F caught. A dimension triple is a cheap tripwire
 % for that class and it is why this comment records the exo count even though it did not move.
-% ⛔ CHECK I. These five numbers are READ from dd_twin/aux/twin_model_object.json (counts:
+% ⛔ CHECK I. These five numbers are READ from auspac/aux/auspac_model_object.json (counts:
 % endo 329, orig_endo 264, aux 65, exo 115, param 686) after the T15A battery (pi_w_m ->
 % AU_PI_W_M, the mining wage satellite and the LAST one-hop row; register §1.-242).
 % ⚠⚠ FOURTH CORRECTION IN ONE SESSION (317/252 -> 321/256 -> 324/259 -> 328/263 -> 329/264),
@@ -516,7 +516,7 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % wrong number in a pre-registration four times); this is why.
 % ⭑ ITEMS C+D MOVED FOUR OF THE FIVE COUNTS, and the parameter count is again the one that
 % caught its own author out. ELEVEN parameter names were added across the two blocks, but FIVE
-% were already declared elsewhere in the twin (au_rho_nmk / au_beta_nmk_xed / au_beta_nmk_c at
+% were already declared elsewhere in AUSPAC (au_rho_nmk / au_beta_nmk_xed / au_beta_nmk_c at
 % supply.mod:296, au_w_qn_nmk / au_w_qn_nm at supply.mod:283), so the JOINT model gained six,
 % and a sixth row reverted under default 3.6 gave one back: 663 -> 668, against a
 % pre-registered 674. ⛔ EXACTLY the failure D2 recorded two steps earlier, and the lines that
@@ -524,7 +524,7 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % measurement already taken is not evidence unless it is applied.
 % ⭑ exo 108 -> 109 is ONE residual, res_AU_PI_IB. Item D added FIVE equations and ZERO shocks,
 % because production's eps_nmk -- which drives three of its equations -- was recovered by
-% INVERTING the twin's already-ported AU_YHAT_NMK_GAP rather than by building a carrier
+% INVERTING AUSPAC's already-ported AU_YHAT_NMK_GAP rather than by building a carrier
 % (measured exact at 2.1684e-18).
 % ⭑ D2 MOVED **ONE** COUNT AND ONLY ONE, and the reason is worth keeping: the leg needs TWO
 % parameters, au_wage_mspill and au_g_y, but au_g_y was ALREADY declared in four other blocks,
@@ -558,7 +558,7 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % PRE-REGISTERED, and the missing one is the finding: the step UNFOLDED the mining target's folded
 % theta_ibm into production's own au_ibm_cf_load and au_s_rent_m, and theta_ibm's ONLY REMAINING
 % READER IS THE BELIEF LAW, WHICH IS NOT CHERRYPICKED. So the joint model GAINED two parameters
-% and LOST one. ⭐ A PORT CAN REMOVE A LIVE NAME, and nothing in the twin's guard set predicted
+% and LOST one. ⭐ A PORT CAN REMOVE A LIVE NAME, and nothing in AUSPAC's guard set predicted
 % that: it surfaced when the COLD run_pilot aborted inside tot_parking.m on pval('theta_ibm'),
 % a WALL whose premise an edit in another file had silently invalidated.
 % ⭐ STEP L2 IS THE SIXTH CONSECUTIVE, and its arithmetic is the plainest of the six: TWO declared
@@ -584,7 +584,7 @@ carrying \textbf{seven} error-correcting PAC hosts.%
 % sentence at 210/76/530. ⭐ THE PRE-COMMIT CHECK I GATE CAUGHT IT AND BLOCKED THE COMMIT.
 % That is the whole argument for a mechanical guard over a written instruction: the
 % instruction was present, correct, prominent, and ignored by its own author.
-  Three of the ten equations the twin
+  Three of the ten equations AUSPAC
 originally encoded as PAC hosts --- the wage curve, and the export and import equations --- are
 \emph{not} PAC blocks in the \emph{ll} model: they carry no forward expectation and no
 growth-neutrality term, and they are now ported in the reduced-form the \emph{ll} model itself
@@ -600,7 +600,7 @@ programme then retired parity as the benchmark and scores the model of record ag
 instead (Section~\ref{sec:properties:record}).  The record is kept sealed as evidence.
 The bridge between the two forms is a frozen, hashed and sealed \emph{parity record} of eleven
 verdict-bearing reports, anchored to the reference vintage above.  Its structural results are
-strong: the twin reproduces the frozen belief vectors bit-for-bit, satisfies the demand and
+strong: AUSPAC reproduces the frozen belief vectors bit-for-bit, satisfies the demand and
 capital-accumulation identities exactly, meets a $10^{-10}$ relative perfect-foresight solution
 wall unwidened, and passes every sign and direction wall on the monetary, commodity and
 government-spending exercises---including the exchange-rate sign leg that a wrong sign once
@@ -608,7 +608,7 @@ survived several re-pin cycles in the \emph{ll} model.
 
 \FloatBarrier
 Its quantitative results are not, and this paper states that plainly rather than leaving it to
-be inferred.  Across the ten standard shocks, comparing the twin against the certified
+be inferred.  Across the ten standard shocks, comparing AUSPAC against the certified
 \emph{ll} answers leg by leg: the \textbf{sign} of the response agrees on \textbf{78} of 92
 decidable legs and misses on \textbf{14}; the \textbf{peak quarter} agrees on \textbf{11} of 81
 and misses on \textbf{70}; and \textbf{88} of 92 relative-magnitude comparisons sit outside a
@@ -649,64 +649,64 @@ one-per-cent reference band.%
 % correction is only true until the next port lands -- which is precisely why the pre-commit
 % Check I gate, not this comment, is what actually keeps the section honest. ⭑ THE SIGN TALLY WENT
 % DOWN (73 -> 69) AND THAT IS NOT A REGRESSION THE PROSE SHOULD HIDE: M6 STAGE 3 retired the
-% twin's reduced-form Okun for production's accounting identity, and §1.-192 measured the drop as
+% AUSPAC's reduced-form Okun for production's accounting identity, and §1.-192 measured the drop as
 % an inconsistency BECOMING VISIBLE rather than one being introduced. The peak-quarter tally rose
 % 4 -> 12 over the same stages.  Those magnitude bands are printed comparators and compute no
-pass/fail flag, which means---in the words the project register uses---\emph{the twin ships with
+pass/fail flag, which means---in the words the project register uses---\emph{AUSPAC ships with
 no blocking test that its responses are the right size}.  (The production programme has since added two:
 no response of implausible magnitude, and no class-consensus sign lost; Section~\ref{sec:properties:record}.)
 The misses are measured and attributed
-rather than unexplained: they trace to belief-layer content that is absent from the twin by
-construction and to error-correction speeds estimated on the twin's own data --- except the
+rather than unexplained: they trace to belief-layer content that is absent from AUSPAC by
+construction and to error-correction speeds estimated on AUSPAC's own data --- except the
 consumption block, whose belief companion and speeds are ported from the \emph{ll} model under
 the fidelity-first ruling (register \S1.-136) --- and every leg carries a written attribution
 or is reported as not localised.
 
-\paragraph{The twin against the reference class.}
-The parity battery measures the twin against the \emph{ll} form; a second, deliberately weaker
+\paragraph{AUSPAC against the reference class.}
+The parity battery measures AUSPAC against the \emph{ll} form; a second, deliberately weaker
 comparison measures both against the family of models this one belongs to.  From 2026-09-02 the
 battery prints, beside every certified leg for which a reference range exists, the range spanned
 by FR-BDF (2019 and 2026), ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO and the RBA's RSH model at the
-same normalisation, and marks the twin and the \emph{ll} form inside or outside it.  Those bands
+same normalisation, and marks AUSPAC and the \emph{ll} form inside or outside it.  Those bands
 are warnings and compute no flag (the project's standing ruling on comparator bands).  On the
-first read, across \textbf{40} leg-band comparisons the twin sits outside its band on
-\textbf{25} and the \emph{ll} form on \textbf{20}: most of the twin's distance from the class
-% ⭐ UPDATED 2026-09-24 after battery L124A (row IG5, §1.-554: industry employment -- the market host, ABS shares, the exact u-gap): parity T3 outside 89 -> 90; twin class-band outside 23 -> 25 [superseded 2026-09-24, row IG5: 89 / 23].%
+first read, across \textbf{40} leg-band comparisons AUSPAC sits outside its band on
+\textbf{25} and the \emph{ll} form on \textbf{20}: most of AUSPAC's distance from the class
+% ⭐ UPDATED 2026-09-24 after battery L124A (row IG5, §1.-554: industry employment -- the market host, ABS shares, the exact u-gap): parity T3 outside 89 -> 90; AUSPAC class-band outside 23 -> 25 [superseded 2026-09-24, row IG5: 89 / 23].%
 is inherited from the model it replicates, and the block shows it as inherited on every line.%
 % ⭐ UPDATED 2026-09-12 after L50D (ledger row 7.1, register §1.-405): 36 / 25 / 17 -> 40 / 28 / 20
 % [superseded 36 / 25 / 17]. The counts moved because class_bands.txt v2 ADDED four banded legs
 % the class publishes and v1 omitted (eps_g consumption / business investment / imports on their
-% biphasic lobes, and eps_s dwelling investment); NO band edge moved and no twin number moved --
+% biphasic lobes, and eps_s dwelling investment); NO band edge moved and no AUSPAC number moved --
 % asserted by a 4-field projection diff of v1 against v2, 0 rows missing and order preserved.
-% ⚠ The RATIOS are almost unchanged (twin 25/36 = 69.4 % -> 28/40 = 70.0 %; ll 17/36 = 47.2 % ->
+% ⚠ The RATIOS are almost unchanged (AUSPAC 25/36 = 69.4 % -> 28/40 = 70.0 %; ll 17/36 = 47.2 % ->
 % 20/40 = 50.0 %), so the sentence's CLAIM is unaffected; only its denominators moved.
 The one band with an institutional owner is the RBA's year-ended CPI response to a 100-basis-point
 tightening ($-0.10$ to $-0.25$ percentage points): the certified $-0.2732$ sits just outside it,
-and the twin's year-ended CPI trough now reads $-0.5143$---this stage's full 14-term wage-curve
-port deepened the monetary pass-through into CPI rather than correcting it, so the twin has left
+and AUSPAC's year-ended CPI trough now reads $-0.5143$---this stage's full 14-term wage-curve
+port deepened the monetary pass-through into CPI rather than correcting it, so AUSPAC has left
 the band on the same (far) side as the certificate, now roughly twice as far outside it, a
 comparator-band exit disclosed here and not tuned back (the project's standing ruling on
 comparator bands).%
 % ⭐ UPDATED 2026-09-06 after L37C (ladder row 4a-B3, §1.-331, the full 14-term pv_u_gap wage curve):
-% twin outside 23 -> 24; twin RBA yy trough -0.126 -> -0.5143, crossing from INSIDE the band (for the
+% AUSPAC outside 23 -> 24; AUSPAC RBA yy trough -0.126 -> -0.5143, crossing from INSIDE the band (for the
 % wrong reason) to OUTSIDE it, deepened by the port's monetary-CPI channel [superseded 2026-09-06,
 % row 4a-B3: 23 / -0.126, "sits inside it ... under half the certified one"].
-% UPDATED 2026-09-04 after L29A (ladder row 2.4c, §1.-302, the cg_k user-cost leg): twin outside 21 -> 23,
+% UPDATED 2026-09-04 after L29A (ladder row 2.4c, §1.-302, the cg_k user-cost leg): AUSPAC outside 21 -> 23,
 % RBA trough -0.1305 -> -0.126 [superseded 2026-09-04, row 2.4c: 21 / -0.1305].
 % UPDATED 2026-09-03 after L28A (ladder row 1.9, register 1.-301: the two live investment targets read their gap legs at (-1)): RBA trough -0.1316 -> -0.1305 [superseded -0.1316].
 % ⭐ UPDATED 2026-09-03 after L25C (row 2.4b): population multiplier 0.762 -> 0.809565 (the CIT-gap and relative-price legs on the user cost raise the long-run capital response; a sixteen-per-cent miss now), RBA trough -0.1294 -> -0.1316 [superseded 0.762 / -0.1294 / twenty-one-per-cent].
 % ⭐ UPDATED 2026-09-03 after L23C (row 2.3b): population multiplier 0.764 -> 0.762451 (the dwelling leg trims the long-run housing response) [superseded 0.764].
-% ⭐ UPDATED 2026-09-03 after L22D (row 2.2, STAGE 3b): twin outside 20 -> 21, RBA trough -0.1289 -> -0.1294 [superseded].
-% ⭐ UPDATED 2026-09-03 after L21D (row 2.1): twin outside 21 -> 20, RBA trough -0.1209 -> -0.1289 [superseded].
-% ⭐ UPDATED 2026-09-03 after L16B (row 1.6): twin outside 20 -> 21, RBA trough -0.1194 -> -0.1209 [superseded].
+% ⭐ UPDATED 2026-09-03 after L22D (row 2.2, STAGE 3b): AUSPAC outside 20 -> 21, RBA trough -0.1289 -> -0.1294 [superseded].
+% ⭐ UPDATED 2026-09-03 after L21D (row 2.1): AUSPAC outside 21 -> 20, RBA trough -0.1209 -> -0.1289 [superseded].
+% ⭐ UPDATED 2026-09-03 after L16B (row 1.6): AUSPAC outside 20 -> 21, RBA trough -0.1194 -> -0.1209 [superseded].
 % ⛔ CHECK U (ladder row 0.6). All five numbers READ from parity/equivalence_report.txt's CLASS
 % BANDS block after battery L01B (2026-09-02); the block is regenerated by every battery and
-% check_twin_irf.py's 'cb' entries fail this paragraph when it drifts. Bands from
+% check_auspac_irf.py's 'cb' entries fail this paragraph when it drifts. Bands from
 % research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/D_cross_model_irf_comparison.md §2, transcribed to
-% dd_twin/parity/class_bands.txt.
+% auspac/parity/class_bands.txt.
 
 One result runs the other way and is worth recording.  On a permanent one-per-cent population
-increase the twin's long-run output multiplier is \textbf{$+0.986$ per cent} against the
+increase AUSPAC's long-run output multiplier is \textbf{$+0.986$ per cent} against the
 certified $+0.963$---a seventeen-per-cent miss, in a battery where misses of fifty to five hundred
 per cent are ordinary.%
 % ⭐ UPDATED 2026-09-11 after battery L67A (ladder row B2a, §1.-393: the consumption PV literal reads the
@@ -730,17 +730,17 @@ per cent are ordinary.%
 % miss"), then $+0.678$ ("a thirty-per-cent miss") [superseded]. ⭑ THE DERIVED CLAUSE IS
 % UPDATED WITH THE NUMBER, which is the whole of §6 trap 14: (0.963 - 0.723)/0.963 = 24.9 %,
 % so the previous adjective would have gone false the moment the multiplier moved and NOTHING
-% in the guard set reads an adjective.  The twin reproduces the \emph{ll} model's long-run supply arithmetic closely
+% in the guard set reads an adjective.  AUSPAC reproduces the \emph{ll} model's long-run supply arithmetic closely
 and its short-run demand transmission poorly, and the reader should treat those two facts
 separately.
 
 
 \paragraph{What Australian data says about the ported adjustment speeds.}
-Every error-correction speed in the twin is production's, ported rather than re-fitted, under the
+Every error-correction speed in AUSPAC is production's, ported rather than re-fitted, under the
 project's standing rule that a replication establishes fidelity before it establishes fit.  The
-twin's own blocks nevertheless estimate several of them natively on Australian data by non-linear
+AUSPAC's own blocks nevertheless estimate several of them natively on Australian data by non-linear
 least squares, and that comparison is a statement about the parent model rather than about the
-twin.  Of the \textbf{10} error-correction speeds the twin compiles, \textbf{5} carry a native
+AUSPAC.  Of the \textbf{10} error-correction speeds AUSPAC compiles, \textbf{5} carry a native
 estimate with a standard error, and on \emph{all five} the ported value sits more than two standard
 errors from the native point estimate.  That distance is not on its own a reason to move.  On three
 of the five the native estimate cannot itself be distinguished from zero ($t=1.07$, $1.46$, $1.50$):
@@ -757,8 +757,8 @@ replication's own substitutions---four of seven hosts move \emph{closer} to the 
 response at their native speeds, which is what that looks like.  Both are disclosed here and left in
 place, in the same spirit as the comparator-band exit above.%
 % ⭐ ADDED 2026-09-07 (ladder Phase 6, register §1.-357; R-CUT-1 ruled NO). Every number in this
-% paragraph is registered in dd_twin/aux/check_twin_irf.py (Check U) against the GENERATED
-% dd_twin/aux/phase6_estimation_report.txt, which itself carries a two-part staleness wall.
+% paragraph is registered in auspac/aux/check_auspac_irf.py (Check U) against the GENERATED
+% auspac/aux/phase6_estimation_report.txt, which itself carries a two-part staleness wall.
 % Evidence: research/model_build/dd_twin_port/s9_2026-08-31/FINDINGS_S9_R1_DECISION_TABLE.md (R1) and
 % research/model_build/dd_twin_port/t16_2026-09-01/T17_NLS_STANDARD_ERRORS.txt (T17). ⚠ The z-statistics are ONE-SAMPLE
 % and overstate; native and ported are not estimates of the same object (T17 findings §4).
@@ -770,8 +770,8 @@ place, in the same spirit as the comparator-band exit above.%
 % -- not the absence of conflict on the other three.
 
 \paragraph{The de-drift repairs, and the coherence walls that now hold.}
-A second round of work on the twin, completed 2026-08-31, was not about closing the parity gap
-above but about a different and more basic property: whether the twin's \emph{projection} grows
+A second round of work on AUSPAC, completed 2026-08-31, was not about closing the parity gap
+above but about a different and more basic property: whether AUSPAC's \emph{projection} grows
 coherently.  Four seams were found in which a rate constant had been frozen into an identity
 where a live series belonged --- world demand, import absorption, the demand identity's own
 growth rate, and the fiscal flow accumulators --- and each was repaired by pointing the identity
@@ -783,12 +783,12 @@ had to fail before the repair could be believed.%
 % entry is the one to read first if only one is read: its P2 kill FIRED, and the attribution that
 % followed named a SECOND class the prereg had mis-attributed.
 \ These are fidelity restorations, not tuning: the histories are bit-identical
-across every repair --- asserted at the seam --- so no estimate in the twin was re-fitted and
+across every repair --- asserted at the seam --- so no estimate in AUSPAC was re-fitted and
 none became sample-invalid.  What changed is the environment the estimated and ported speeds
 operate in on a counterfactual path.
 
 The result is a three-part balanced-growth coherence check that now passes on walls it did not
-previously meet.  On the twin's no-shock trend-on projection the economy-wide gap between
+previously meet.  On AUSPAC's no-shock trend-on projection the economy-wide gap between
 potential and expenditure growth is \textbf{0.0002} per cent per quarter against a wall of
 0.013; the gap between potential and sector value-added growth is \textbf{0.0032} against 0.022;
 and the gap between sector value-added and sector potential is \textbf{0.0029} against 0.020.
@@ -807,22 +807,22 @@ and the gap between sector value-added and sector potential is \textbf{0.0029} a
 % 2026-09-06, row 4a-B3: 0.0005 / 0.0070 / 0.0070].
 % ⭐ UPDATED 2026-09-03 after L25C (ladder row 2.4b): economy-wide 0.0004 -> 0.0005, transition 0.0069 -> 0.0070, inside their walls [superseded 0.0004 / 0.0069].
 % ⭐ UPDATED 2026-09-03 after L23C (ladder row 2.3b): sector VA 0.0072 -> 0.0070, transition 0.0066 -> 0.0069, both inside their walls [superseded 0.0072 / 0.0066].%
-% ⛔ CHECK U. All three READ from dd_twin/probes/bgp_coherence_probe_report.txt, whose generator
-% recomputes them on every battery; registered in check_twin_irf.py's claim registry IN THIS SAME
-% EDIT (the K3 rule: "a twin number in a .tex is registered IN THE SAME EDIT, or it is an
+% ⛔ CHECK U. All three READ from auspac/probes/bgp_coherence_probe_report.txt, whose generator
+% recomputes them on every battery; registered in check_auspac_irf.py's claim registry IN THIS SAME
+% EDIT (the K3 rule: "an AUSPAC number in a .tex is registered IN THE SAME EDIT, or it is an
 % unguarded claim that LOOKS guarded"). The second and third walls were ARMED at M8A and S10
 % respectively -- they are recent, and they are walls, not comparator bands.
 \ ⚠ The third of these is measured at the \emph{sector} level and not economy-wide,
-because the twin carries no value-added aggregate distinct from its expenditure sum; the probe
+because AUSPAC carries no value-added aggregate distinct from its expenditure sum; the probe
 reports that limitation rather than hiding it.
 
 \paragraph{Where the port and the Australian data disagree most, disclosed.}
-The twin is a \emph{port} of the reference model, not a rival estimate of the Australian economy,
+AUSPAC is a \emph{port} of the reference model, not a rival estimate of the Australian economy,
 and its coefficients are therefore imposed rather than fitted.  It is nonetheless worth recording
-where that imposition is at odds with what the twin's own sample would have chosen, because the
+where that imposition is at odds with what AUSPAC's own sample would have chosen, because the
 disagreement is not spread evenly---it is concentrated in one structural place.  Fitting each
-polynomial-adjustment-cost host by non-linear least squares on the twin's own data and comparing
-with the imposed value, the twin's sample \emph{rejects the imposed error-correction speed in all
+polynomial-adjustment-cost host by non-linear least squares on AUSPAC's own data and comparing
+with the imposed value, AUSPAC's sample \emph{rejects the imposed error-correction speed in all
 five hosts}, while \emph{accepting the imposed short-run persistence in three of the five}.  The
 three widest disagreements are the mining investment speed (fitted $0.0135$ with a standard error
 of $0.0039$, against an imposed $0.1269$), the non-mining value-added price speed (fitted $0.0549$,
@@ -831,8 +831,8 @@ error $0.0312$, against $0.5034$).  Of the five fitted speeds only two---mining 
 themselves distinguishable from zero at conventional levels, so for the other three the sample
 cannot support overriding the imposed value in either direction.
 
-The imposed values stand.  A twin that fitted Australian data better than the model it is porting
-would not be a better twin; it would be a different model, and the whole claim being made for it
+The imposed values stand.  an AUSPAC that fitted Australian data better than the model it is porting
+would not be a better AUSPAC; it would be a different model, and the whole claim being made for it
 is that it reproduces the reference structure in a difference-and-forward-solved form.  The
 disagreement is reported here as a property of the port rather than resolved, and a reader who
 wants the full table will find it, with every standard error, at
@@ -843,7 +843,7 @@ wants the full table will find it, with every standard error, at
 % battery rewrites, so there is no live report for Check U's claim registry to re-read them
 % against and they are deliberately NOT registered. Per CLAUDE.md's evidence taxonomy a
 % measurement in prose IS a pointer -- it is dated and it cites its artefact, which is what makes
-% it a record rather than a claim. ⛔ Do NOT register these in check_twin_irf.py: a registry entry
+% it a record rather than a claim. ⛔ Do NOT register these in check_auspac_irf.py: a registry entry
 % pointing at a file no run regenerates would go stale silently, which is the exact failure Check
 % U exists to prevent. If these are ever re-estimated, re-date this paragraph.
 % Provenance: register §1.-245 (S0.3), on the T17 decision that the three significant legs

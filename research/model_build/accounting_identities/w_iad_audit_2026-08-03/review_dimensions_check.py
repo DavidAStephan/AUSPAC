@@ -57,8 +57,8 @@ for nm, v, ref in [("c",k['c'],0.412810),("ib",k['ib'],0.153243),("ih",k['ih'],0
 recomb = k['c'] + k['ib']*(1-w_ib_m) + k['ibm']*w_ib_m + k['ih'] + k['g'] + k['x']
 print(f"  recombined sum = {recomb:.12f}  (must be 1)")
 
-# ---- 4. energy twin: the mu_ib restatement inconsistency ----------------------
-hdr("4. energy twin - two possible N_iad_e")
+# ---- 4. energy counterpart: the mu_ib restatement inconsistency ----------------------
+hdr("4. energy counterpart - two possible N_iad_e")
 N_e_audit = me_c*w_c + me_ib*w_ib*(1-w_ib_m) + me_ih*w_ih + me_g*w_gc + me_x*w_x
 me_ib_nm  = (me_ib - w_ib_m*0.0)/(1-w_ib_m)          # energy content of mining capex = 0 (model's choice)
 N_e_cons  = me_c*w_c + me_ib_nm*w_ib*(1-w_ib_m) + me_ih*w_ih + me_g*w_gc + me_x*w_x

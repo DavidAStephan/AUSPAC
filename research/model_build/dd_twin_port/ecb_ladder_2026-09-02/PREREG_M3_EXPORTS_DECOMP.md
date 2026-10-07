@@ -2,7 +2,7 @@
 <!-- BEFORE triple (unchanged by this stage -- a MEASUREMENT, no model edit, no pin, no ledger row):
      endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | TOTALGAP 107 / INSIDE 18 | coverage 157/377
      (battery of record L34C). No snapshot directory and no equivalence_legs_BEFORE_<row>.csv /
-     biphasic_legs_BEFORE_<row>.csv are owed at this stage: nothing under dynare/ or dd_twin/ is
+     biphasic_legs_BEFORE_<row>.csv are owed at this stage: nothing under dynare/ or auspac/ is
      edited, no pin moves, `mod_sha1` is asserted UNCHANGED by the probe's own C9 control rather
      than protected by a revert mechanism. -->
 
@@ -38,7 +38,7 @@ That level splits again: `pcm_aud_level = pcm_f_level + e_level` (:2648), `e_lev
 :2374/:2380; the probe ASSERTS it]. `xdd_absm` (:3121) splits SIX ways: c-net-of-rent, ib, ih, gc, gi, xoth.
 `p_x_level`/deflators are not in this chain. [all rows stated from the pasted lines]
 
-**TWIN chain** (`dd_twin/blocks/exports.mod` = `consumption_joint.mod:2437,2440,2443,2452`; leg =
+**TWIN chain** (`auspac/blocks/exports.mod` = `consumption_joint.mod:2437,2440,2443,2452`; leg =
 `100*(log AU_X₁ − log AU_X₀)`, `shock_legs.m:43,77`; two NONLINEAR runs differenced ⇒ the launch-zero /
 `au_pcom_norm` / ECM-zero-at-launch bases **all cancel in the difference** [stated: dl() is a difference]):
 T1 `au_ecm_pac_x*AU_X_GAP(-1)` 0.3749 | T2 `au_x_pac_L1*(…(-1))` 0.0979 (filter) | T3 `au_x_us*AU_YHAT_US/100`
@@ -73,8 +73,8 @@ typed. **View (B) answers "owns the sign of the level at Q19"; view (A) answers 
 
 ## §1 THE CHANGE — the probe (no model edit anywhere)
 
-Files created: `dd_twin/probes/m3_exports_decomp_probe.m`, `dd_twin/probes/run_m3_exports_decomp_probe.m`,
-report `dd_twin/probes/m3_exports_decomp_report.txt`; this prereg. Shape follows `m2_r8_channel_probe.m`
+Files created: `auspac/probes/m3_exports_decomp_probe.m`, `auspac/probes/run_m3_exports_decomp_probe.m`,
+report `auspac/probes/m3_exports_decomp_report.txt`; this prereg. Shape follows `m2_r8_channel_probe.m`
 exactly: root self-resolved, `allctrl` gate, per-control PASS flag, terminal token `M3: MEASURED -- …` or
 `M3: FAIL -- …`. Every coefficient read from `M_.params` via `pval`, never typed.
 
@@ -85,7 +85,7 @@ typed. Extract the P1–P8 terms, the four `ln_x_eq` components, the three compe
 (`e_level`, `pcm_f_level`, `−pQ_level_nm_cyc`) and e_level's own two parts (the `100*s_gap` accumulation and the
 `−lambda_ppp*Σ(comp(-1)−s_bar(-1))` anchor accumulation), and the six `xdd_absm` components. Emit view (A) and view (B).
 
-**PART (b) TWIN.** C0 dbase pre-flight (`m1_prestage_probe.m:161-179` idiom, trap 63); `cd dd_twin/model`;
+**PART (b) TWIN.** C0 dbase pre-flight (`m1_prestage_probe.m:161-179` idiom, trap 63); `cd auspac/model`;
 `dynare('consumption_joint','stochastic','nopreprocessoroutput','notime')` — recompile the on-disk file, do NOT run the
 block pipeline (`m1:117-138`). Re-assert the solver triple after the compile (`twin_baseline.m:70-72`; `dynare()`
 resets `options_` on every compile). Baseline `T=200; [init,innov0,exon,last,bdesc]=twin_baseline(T);
@@ -201,7 +201,7 @@ builds. For the record, under the refined 3(b) an `INVERTED` label kills only if
   relative. FAILS if a twin coefficient has drifted from production's — which would make P8's attribution false.
 - **C8 OWN-LOADING DERIVATION.** The two own-`dln_x` filter loadings are derived in code from `M_.params` and printed;
   view (B) must reproduce each side's path with them. A mis-derived loading FAILS C1/C4's view-(B) leg.
-- **C9 SCOPE.** `git status` clean for `dynare/` and `dd_twin/` model files at the end; `mod_sha1` re-read and equal
+- **C9 SCOPE.** `git status` clean for `dynare/` and `auspac/` model files at the end; `mod_sha1` re-read and equal
   to `6d584195df63`; the probe writes only its own report. FAILS on any tracked model/pin edit.
 
 ## §4 KILL CLAUSES (a MEASUREMENT's clauses — the five landing clauses do not apply)
@@ -213,7 +213,7 @@ builds. For the record, under the refined 3(b) an `INVERTED` label kills only if
 3. **No ruling is taken here.** R14 is the principal's and M3 does not gate it. The `AU_S_BAR` base on
    `au_pcom_norm` and the `pQ_level` SUBST are closed items and are not re-opened, re-argued or re-measured.
 4. **No model change.** If a question can only be answered by editing a `.mod`, the probe stops and the question is
-   filed for the joint spec. Any tracked edit under `dynare/` or `dd_twin/` (C9) voids the run.
+   filed for the joint spec. Any tracked edit under `dynare/` or `auspac/` (C9) voids the run.
 5. **The five landing-stage clauses 1–5 are NOT engaged** (no leg moves, no PF host, no Check Z/H row, no pin).
    **The R8 block is neither in force nor emptied at M3** — only a register entry empties it, and M3 writes none.
    Comparator bands (class bands, RBA, event-study) are not consulted; nothing here is tuned toward anything.

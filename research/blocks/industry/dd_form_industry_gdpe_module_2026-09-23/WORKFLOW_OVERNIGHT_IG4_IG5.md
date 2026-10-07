@@ -12,7 +12,7 @@
   unless the measurement says otherwise (D2); IG5-D data first (D3, may fold into the IG5 build); the u-gap exact (D4); the short-run legs to
   the market host (D5); the monetary cell judged on D2′ with disclosure, not the band (D6); IG5-0 (employment launch) as its own row first;
   dwelling option (b) as a small row after IG4.
-- **Commits:** only IG4 was asked for. Later rows are left UNCOMMITTED, each with a pre-build snapshot of `dd_twin/` in the scratchpad.
+- **Commits:** only IG4 was asked for. Later rows are left UNCOMMITTED, each with a pre-build snapshot of `auspac/` in the scratchpad.
 
 ## Order
 1. L121A → adjudicate IG4 → hand acts → commit IG4 (with §1.-548…-551 records).

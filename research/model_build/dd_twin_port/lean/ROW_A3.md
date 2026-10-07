@@ -1,11 +1,11 @@
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit, no battery; dd_twin/ and dynare/ byte-identical across 93aef530..4b338dcd) | repo-head: 4b338dcd | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit, no battery; auspac/ and dynare/ byte-identical across 93aef530..4b338dcd) | repo-head: 4b338dcd | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW A3 — WHAT A MAGNITUDE-AWARE RATCHET WOULD HAVE SCORED, AND WHY `tiers_missed` CANNOT BE THE ONE
 Tag: A3P (documentary + instrument; ARCHIVED ARTEFACTS ONLY — no MATLAB, no battery, no `.done`, no guard edited, NO pin touched)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/open project issues.md, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_A3_evidence/tiers_score.py, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_A3_evidence/tiers_score_output.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_A3/
 ## Object
-⛔ **NO `dd_twin/` OR `dynare/` FILE IS TOUCHED.** A(iii) (§1.-398, FILED, the principal's) asks whether a
+⛔ **NO `auspac/` OR `dynare/` FILE IS TOUCHED.** A(iii) (§1.-398, FILED, the principal's) asks whether a
 **magnitude-aware** clause-2 ratchet would have scored the historical reverts differently. Its motivating
 measurement: `tiers_missed` **FELL 3587 → 3251** under row 3.7 while the count ratchet **ROSE** (TOTALGAP
 103→105, INSIDE 22→20), and rose to **4110** under 3.8C — the two measures disagreeing in sign on both rows.
@@ -55,4 +55,4 @@ None as kills: documentary, no model file, no battery, no guard, no pin. Clause 
 ⛔ **THE FOUR RATCHETS ARE NOT INTERCHANGEABLE — THEY DISAGREE ON 5 OF THE 6 ATTEMPTS** (only L26A has all four agreeing). "Magnitude-aware" is therefore not one option but a **family**, and choosing a member is a ruling, not an implementation detail.
 ⭐⭐⭐ **AND A(iii) FAILS ON ITS OWN MOTIVATING CASE.** A *properly* magnitude-aware rule — paired `Σ|lr|` over legs where `lr` is defined on **both** sides — **TRIPS on 3.7** (62.080 → 62.447) and on L54A (63.314 → 64.062). So the filed statistic's disagreement with the count ratchet is **not** evidence that the magnitudes improved; on 3.7 they worsened while the label-sum fell.
 ⚠ **A BUILD DEFECT IN THIS ROW'S OWN INSTRUMENT, caught before any number was quoted:** the first parser hunted `revert_replay.py`'s *internal* phrase *"Check Z grew UNADJUDICATED"*, which the **report never prints**. It would have scored L54A's NAMING trip as a COUNT trip and **manufactured the single exoneration this row exists to test for.** Fixed to read what the artefact prints.
-⚖ **FILED; RULES NOTHING.** A(iii) is **inert for the historical set** and the count ratchet is **vindicated** on it — said plainly, as pre-registered, rather than re-scoped. No ruling taken, no pin, guard, ledger row, `dd_twin/` or `dynare/` file touched. **The principal's.**
+⚖ **FILED; RULES NOTHING.** A(iii) is **inert for the historical set** and the count ratchet is **vindicated** on it — said plainly, as pre-registered, rather than re-scoped. No ruling taken, no pin, guard, ledger row, `auspac/` or `dynare/` file touched. **The principal's.**

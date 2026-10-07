@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-**PRE-REGISTERED before the run, not edited after.** Probe `dd_twin/probes/ygap_level_probe.m`,
+**PRE-REGISTERED before the run, not edited after.** Probe `auspac/probes/ygap_level_probe.m`,
 report-only, backward model, nothing changed.
 
 ## The construction (the §1.-84 identity device on the LEVEL)

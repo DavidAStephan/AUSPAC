@@ -19,7 +19,7 @@ freely, but the ⛔ points below are memo-and-STOP. **Re-usable: one block per s
 the first block in §3's order not yet marked DONE, then updating the roadmap ledger.
 
 **Read first, in order:** register **§1.-100** and **§1.-99** (then §1.-98/-97, and the chain §1.-89..96);
-`dd_twin/README.md` top-to-bottom once per fresh context — it is the trap ledger, and its newest
+`auspac/README.md` top-to-bottom once per fresh context — it is the trap ledger, and its newest
 entries (the four §1.-97 ones at the top, then §1.-94 scale hygiene, §1.-95 the PF stopping rule,
 §1.-96 the `ih` port) are the ones this session will touch; `research/model_build/dd_twin_port/dd_twin_ih_port_2026-08-22/DECISION_RULE.md` +
 `FINDINGS.md` — **the template for everything below, and the source of the discipline that made
@@ -37,13 +37,13 @@ in place). Memory: `project_dd_twin_ih_port_2026_08_22` and neighbours.
   `T_valid` 520) · parity 3 `WALLS PASS` · cutover `ALL WALLS PASS` · `PF PHASE-0/2: PASS`
   (LEG C **1.178e-04** under the unwidened 1e-3) · §6.3 `ALL WALLS PASS` · §6.2 MISS-attributed ·
   `RKB CHANNEL PROBE: PASS` · `PIGAP CHANNEL PROBE: PASS` · `UGAP CHANNEL PROBE: PASS` ·
-  **`CHECK T: PASS`** (`python3 dd_twin/aux/check_twin_claims.py`, MATLAB-free — run it after any
+  **`CHECK T: PASS`** (`python3 auspac/aux/check_auspac_claims.py`, MATLAB-free — run it after any
   block gains a realized law, and after any prose edit to a parity generator).
 * **Stage 3 sessions 1–3 are DONE**: consumption (§1.-95, backward parity 71.55 → **84.79 %**,
   twin-PF **37.4 → 46.1 %**), `ih` (§1.-96, full K-ladder green first attempt, zero downstream
   contamination), and **§1.-97 — `ib_nm` verified a NULL PORT and `pQ_nm`'s `a_pQ_pi` component
   ported, full ladder green, zero downstream contamination, pilot reproducible three times**;
-  and **§1.-98 — the three §1.-97 follow-ups**: **Check T** built (`dd_twin/aux/check_twin_claims.py`,
+  and **§1.-98 — the three §1.-97 follow-ups**: **Check T** built (`auspac/aux/check_auspac_claims.py`,
   the twin's Check E analogue — its first run found FOUR more live stale claims), all four price
   weights derived from `model_object.json`, and **`a_pQ_u` settled by WALL 6 and KEPT**, so
   `pQ_nm` now declares a component for EVERY live loading in its precondition table (six).
@@ -84,7 +84,7 @@ Three things follow for every remaining block:
   was a RAW-COEFFICIENT argument; WALL 6 is a CONTRIBUTION test, and redone properly the bound
   lands **ABOVE** the wall. **RE-OPENED** — neither confirmed nor refuted, and the named first
   candidate for a price-block pass of its own.
-* **When a block gains a realized law, run `python3 dd_twin/aux/check_twin_claims.py` (Check T)
+* **When a block gains a realized law, run `python3 auspac/aux/check_auspac_claims.py` (Check T)
   — it is the sentence-that-said-it-did-not-have-one guard, built at §1.-98 for exactly this.**
   `parity/monetary_irf.m` asserted "THERE IS STILL NO TERM STRUCTURE IN THE TWIN" for five
   sessions after §1.-74 built one, three screens below its own WALL P13 reading the 10y response;
@@ -226,7 +226,7 @@ relative miss — the worst of the eight legs — is NOT a target-content gap.**
    clause** (§1.-96 achieved exactly zero — that is the standard).
 6. **Measure the channel on the shock it is about** if the standard battery cannot see it, with
    the loading-zeroed counterfactual as the control.
-7. FINDINGS + register entry + roadmap ledger + `dd_twin/README.md` trap entry + memory. **Leave
+7. FINDINGS + register entry + roadmap ledger + `auspac/README.md` trap entry + memory. **Leave
    the tree dirty; the human commits.**
 
 ---

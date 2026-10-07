@@ -1,5 +1,5 @@
-function a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock)
-% pf_map_twin — the by-name map between the twin's backward model and its MCE variant,
+function a = pf_map_auspac(enames, xnames, init, last, Binit, Xall, ishk, shock)
+% pf_map_auspac — the by-name map between the auspac's backward model and its MCE variant,
 % plus everything a PF solve needs that is not the guess. Register §1.-81.
 % Call with the MCE model COMPILED and current in the globals.
 %
@@ -24,7 +24,7 @@ function a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock)
 % Returned in `a`: e2p/x2p (the by-name map, §1.-80's, kept so the staged attribution in
 % pf_phase2_probe can run without it), auxIdx/auxVal (the reconstructed auxiliary initial
 % conditions), ipe, mlP/mldP, Binit, Xall, the shock, and the equation-name and
-% equation-variable maps `pf_resid_twin` needs to divide a residual by its own scale.
+% equation-variable maps `pf_resid_auspac` needs to divide a residual by its own scale.
 
 global M_
 ny = M_.endo_nbr;
@@ -36,12 +36,12 @@ keep = e2p > 0;
 % NAME DIFFERENTLY, AND ONLY ONE OF THEM WAS EVER FIXED.
 % `keep = e2p > 0` filters the ENDOGENOUS map's zeros — that is §1.-81's repair, and this file's own
 % header is about it ("THE MAP IS NOT A BIJECTION IN EITHER DIRECTION, AND ONLY ONE DIRECTION HAD
-% BEEN CHECKED"). The EXOGENOUS map is handed back WITH its zeros, and `pf_solve_twin:127` then does
+% BEEN CHECKED"). The EXOGENOUS map is handed back WITH its zeros, and `pf_solve_auspac:127` then does
 %     oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
 % so a single unmatched exogenous name makes MATLAB throw `Index in position 2 is invalid` — an
 % opaque index error, hundreds of lines from the cause, naming nothing.
 % MEASURED: that is exactly how row 8.1 died in battery L55A (`class_table_probe:349` -> ramp ->
-% pereq -> `pf_solve_twin:127`). ⚠ THE CAUSE, TRACED (§1.-414): NOT a map defect in itself. 8.1 adds
+% pereq -> `pf_solve_auspac:127`). ⚠ THE CAUSE, TRACED (§1.-414): NOT a map defect in itself. 8.1 adds
 % three exogenous to consumption_joint.mod; consumption_joint_hyb.mod is a GENERATED file that only
 % hyb_monetary_irf regenerates (build_joint_mce mode 'hybrid'), and in L55A the PF battery had ABORTED
 % before hyb_monetary_irf ran (pf_monetary_irf:443, apply_R49's own defect -- see apply_R49a.py). So the
@@ -54,7 +54,7 @@ keep = e2p > 0;
 %    not reach the model, which is the Check J family and far worse than a stop. A map that cannot
 %    carry a driver must SAY so.
 x2p_missing = xnames(x2p == 0);
-assert(all(x2p > 0), ['pf_map_twin: %d exogenous name(s) of the source model have NO counterpart ' ...
+assert(all(x2p > 0), ['pf_map_auspac: %d exogenous name(s) of the source model have NO counterpart ' ...
     'in the compiled target model, so the by-name exogenous map carries a ZERO and any ' ...
     'oo.exo_simul(:, x2p) write fails with an opaque index error: %s. Either the target was built ' ...
     'from a different vintage of the source, or it legitimately drops these and the caller must ' ...
@@ -123,7 +123,7 @@ a.auxShared = 0; a.auxSharedChanged = 0; a.auxNew = 0;
 try
     ds = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
 catch ME
-    warning('pf_map_twin: dynamic_set_auxiliary_series failed (%s) — auxinit unavailable', ME.message);
+    warning('pf_map_auspac: dynamic_set_auxiliary_series failed (%s) — auxinit unavailable', ME.message);
     return
 end
 dsn = ds.name;

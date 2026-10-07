@@ -3,7 +3,7 @@
 data through non-mining business investment? (The user-cost equation cannot identify it: its dependent history AU_RKB_GAP is the
 demeaned real 10-year rate, prices.m:2133, with the capital-gains term imposed.)
 
-Reduced-form profile on the pilot's own history (dd_twin/data/dbase_updated.mat):
+Reduced-form profile on the pilot's own history (auspac/data/dbase_updated.mat):
     dlog IB_NM_t = c + a1 dlog IB_NM_{t-1} + a2 dlog IB_NM_{t-2} + e (IB_NM_TARGET - log IB_NM)_{t-1} + g dYHAT_NM_DEM_{t-1}
                    + k Q_GAP_{t-1} + r RP_K_{t-1} + beta * CG(rho)_{t-1} + u
     CG(rho)_t = rho CG(rho)_{t-1} + (1 - rho) dRP_K_t          (the record's law; rho = 0.85 reproduces AU_CG_K's history)
@@ -19,7 +19,7 @@ import numpy as np
 import scipy.io as sio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(HERE, '..', '..', '..', '..', '..', 'dd_twin', 'data', 'dbase_updated.mat')
+DB = os.path.join(HERE, '..', '..', '..', '..', '..', 'auspac', 'data', 'dbase_updated.mat')
 m = sio.loadmat(DB, squeeze_me=True)
 N = list(m['NAMES__']); D = m['DATA__']
 y0 = int(str(m['INIT__'])[:4]); q0 = int(str(m['INIT__'])[-1])

@@ -15,11 +15,11 @@ Production (`dynare/au_pac.mod`, REGIME=0):
 ⭐ **Therefore, identically:** `yhat_au = w_qn_m*q_m_gap + yhat_nm_dem + yhat_nmk_dem + w_qn_dw*yhat_dw_gap + iv_gap + w_qn_ag*yhat_ag_gap`.
 Every sector-potential level cancels. The gap is a sum of the six sector gaps; no level constant, no base normalisation.
 
-The twin (`dd_twin/model/consumption_joint.mod`, L96B) carries all six gaps (mapping, register §1.-453 evidence):
+The twin (`auspac/model/consumption_joint.mod`, L96B) carries all six gaps (mapping, register §1.-453 evidence):
 `AU_QM_GAP` (:2521), `AU_YHAT_NM_DEM` (:2809), `AU_YHAT_NMK_DEM` (:2725), `AU_YHAT_DW_GAP` (:2815), `AU_IV_GAP` (:2821),
 `AU_YHAT_AG_GAP` (:2788); weights `au_w_qn_m` 0.118, `au_w_qn_ag` 0.0213 (:1800-1801), dwelling weight only as the belief-core copy
 `bc_w_qn_dw` 0.0928 (:1371). Its GDP today is the expenditure identity `AU_YER` and `AU_Y_GAP = log(AU_YER) - AU_YSTAR_L`
-(`dd_twin/simulation/identities/model.inc`). **No live equation reads `AU_YER` itself** (both growth reads `au_ih_dy`, `au_n_dy` are 0).
+(`auspac/simulation/identities/model.inc`). **No live equation reads `AU_YER` itself** (both growth reads `au_ih_dy`, `au_n_dy` are 0).
 
 ## The change (minimal faithful port)
 

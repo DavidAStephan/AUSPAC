@@ -1,7 +1,7 @@
-% dd-twin price block — the HOST FIDELITY-PORTED (register §1.-73 built it; rule P55
+% dd-auspac price block — the HOST FIDELITY-PORTED (register §1.-73 built it; rule P55
 % wrote the port and was killed on the WAGE side (§1.-143); rule P56 LANDS the price host
 % ALONE, driver NEXT_SESSION_dd_twin_PQ_FIRST.md §1 row 1 under RE-ORDER RULE R2).
-% Runs with CWD = dd_twin/blocks/. Cherrypicks to ../simulation/estimation/prices/ and
+% Runs with CWD = auspac/blocks/. Cherrypicks to ../simulation/estimation/prices/ and
 % re-saves dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 %
 % WHAT P55 CHANGED, and what it did NOT. The COMPANION half of the port order's row 1 was
@@ -14,7 +14,7 @@
 %
 % ⚠⚠⚠ THE NATIVE FIT IS KEPT AND RE-RUN EVERY CYCLE, and that is deliberate (rule P55 §5
 % F-2, P54's finding). The P48 "ARCHIVED NATIVE" template reads the superseded value out
-% of aux/twin_model_object.json — which the seal cycle RE-EXPORTS at the end of every
+% of aux/auspac_model_object.json — which the seal cycle RE-EXPORTS at the end of every
 % cycle, so by the next run the "archive" IS the ported value. check_provenance.py
 % (Check V) compares EVERY tagged value line against the live value, so a classified
 % archive line carrying a superseded number is a hard FAIL. An estimate RE-DERIVED FROM
@@ -62,8 +62,8 @@ port_new = struct( ...
     'au_pq_uck_sr',  pprod('gamma_uck_nm') / 100);                    % percent/q -> fraction
 
 % ---- PQ1: production's pi_c law (au_pac.mod:3063), READ and never typed. All five are 1:1 --
-% every term of that equation is PERCENT in production and every term of the twin's AU_CPI is
-% PERCENT too, so NO bridge belongs here; the two *100 the twin needs are in the .mod, on the
+% every term of that equation is PERCENT in production and every term of the auspac's AU_CPI is
+% PERCENT too, so NO bridge belongs here; the two *100 the auspac needs are in the .mod, on the
 % log-difference terms, and visible there.
 port_pc = struct( ...
     'au_pc_rho',       pprod('rho_pc'), ...
@@ -151,7 +151,7 @@ assert(abs(pval('au_pq_hat_rho') + 0 - pprod('rho_pQ_aux')) < 1e-15, 'M2/pQ: rho
 % ---- M2: production's var_pi_w_gap (aux_pQ_nm.mod:203-204).
 % ⛔⛔ THESE THREE ARE COMPANION-ONLY: model_facts.py answers "not a parameter" for all of them,
 % so they CANNOT be read from model_object.json and must be TYPED with a file:line citation --
-% the one case the twin's "never type a ported number" rule cannot cover. It is made
+% the one case the auspac's "never type a ported number" rule cannot cover. It is made
 % SELF-ASSERTING instead: the guard below re-reads the companion file and fails if the literal
 % here ever stops matching it, which is the same protection pprod() gives everywhere else.
 piw_port = struct('rho', 0.21, 'pi', 0.35, 'u', -0.05);   % aux_pQ_nm.mod:96 (READ-ONLY)
@@ -165,7 +165,7 @@ set_param_value('au_piw_pi',  piw_port.pi);
 set_param_value('au_piw_u',   piw_port.u);
 
 % ---- M2: AU_PQ_HAT is a CONSTRUCTED companion state, so PAC's NLS needs a history. Run
-% production's own var_piQ_hat on the twin's observed forcing. PERCENT class, SS = 0.
+% production's own var_piQ_hat on the auspac's observed forcing. PERCENT class, SS = 0.
 % ⭑⭑⭑ M6 STAGE 7 STEP D. THE a_pQ_GST LEG IS NOW IN BOTH -- and the sentence that stood here,
 % "⚠ The a_pQ_GST leg is absent from the CONSTRUCTION as well as from the equation", is
 % DISCHARGED rather than deleted: it named the exact obligation this step pays, which is that
@@ -173,7 +173,7 @@ set_param_value('au_piw_u',   piw_port.u);
 % the model cannot reproduce (§6 trap 2; it broke WALL 1 at two earlier steps).
 %
 % tau_GST_gap's history: unobserved directly, built recursively from production's LIVE law
-% (au_pac.mod:3345, rho_tau_GST + alpha_tau*yhat_au(-1)) on the twin's Y-gap data with ZERO
+% (au_pac.mod:3345, rho_tau_GST + alpha_tau*yhat_au(-1)) on the auspac's Y-gap data with ZERO
 % innovations -- the SAME construction consumption.m:196-200 uses for the sibling tau_PAYG_gap
 % (au_pac.mod:3348), which is adjudicated PORT. res_pq_taugst = 0 then fits the live law
 % EXACTLY by construction, and the state gets an honest, non-degenerate history rather than
@@ -231,7 +231,7 @@ assert(std(dbase.AU_PQ_HAT.data(isfinite(dbase.AU_PQ_HAT.data))) > 0, ...
 
 % ======================================================================
 % ⭑ M6 STAGE 4 — production's report-only deflator Phillips (au_pac.mod:3454), the ONLY
-% row of that stage whose inputs the twin has AND whose production reader closure is empty.
+% row of that stage whose inputs the auspac has AND whose production reader closure is empty.
 % Pre-registered in DECISION_RULE_M6S4.md; the blocker map for the other 33 is in its §1.
 % Every constant READ from the compiled model, asserted to 1e-12, never typed.
 port_yed = struct('au_lambda_yed', pprod('lambda_yed'), ...
@@ -290,7 +290,7 @@ assert(max(abs(chk(isfinite(chk)))) < 1e-12, ...
 assert(pprod('alpha_pib') == 0, ...
     ['prices ITEM C (C-C2): alpha_pib is NO LONGER ZERO (%.12g). The alpha_pib*piQ leg is ' ...
      'OMITTED from AU_PI_IB on the ground that it is identically zero, so the equation now ' ...
-     'UNDERSTATES production. Write the leg (the twin''s only piQ is the AU_PI_GAP + AU_PIBAR ' ...
+     'UNDERSTATES production. Write the leg (the auspac''s only piQ is the AU_PI_GAP + AU_PIBAR ' ...
      'CPI-for-VA substitution, so it lands SUBST) or re-adjudicate the row.'], pprod('alpha_pib'));
 assert(pprod('b_ECM_pib') ~= 0, ...
     ['prices ITEM C (C-C2): b_ECM_pib is now ZERO. The dropped ECM leg was the ONLY reason ' ...
@@ -319,7 +319,7 @@ for k = 1:numel(fn_pib)
 end
 assert(pibworst < 1e-12, 'prices ITEM C: port failed, worst |diff| %.3e on %s', pibworst, pibname);
 
-% ⚠ NO DATA. The twin's panel carries no business-investment deflator, so the history is
+% ⚠ NO DATA. The auspac's panel carries no business-investment deflator, so the history is
 % GENERATED BY THE PORTED LAW with res_AU_PI_IB identically zero -- the res_pq_taugst /
 % AU_PIQ_PHIL_REP idiom above. Seeded at AU_PIBAR's own first finite level, NOT at 0: pi_ib
 % is PERCENT-class with SS = pibar_au (its four weights sum to 1), and seeding a percent
@@ -352,7 +352,7 @@ end
 
 % [A1]/[A2a] the two VA-deflator levels. ⛔ THE 100* IS THE PERCENT BRIDGE AND IT IS THE ONE
 % REAL RISK HERE (trap 40): AU_PQ_NM is an INDEX, au_piss_au is %/q. dpq IS production's
-% (pQ_level_nm - pQ_level_nm(-1)), because the twin hosts the same PAC equation in diff(log)
+% (pQ_level_nm - pQ_level_nm(-1)), because the auspac hosts the same PAC equation in diff(log)
 % form. ⚠ AU_PQ_NM's LAST quarter is NaN by construction (source ends 2025Q4, panel reaches
 % 2026Q1), so the carry-forward guard is the AU_DLN_KM / AU_QNM_CYC idiom, not defensiveness.
 pqnm = dbase.AU_PQ_NM.data;
@@ -416,11 +416,11 @@ assert(ecm_rng > 1e-8, ...
 % ⛔ A JOINT RECURSION, the pib/pibl precedent above: AU_E_L(t) needs AU_PCM_AUD_L(t-1) and
 % AU_PCM_AUD_L(t) needs AU_E_L(t), so ONE loop in time order.
 % ⚠ NO DATA: the history is GENERATED BY THE PORTED LAW with res_AU_E_L identically zero (the
-% AU_PI_IB / res_pq_taugst idiom). The twin HAS a TWI series, but production's e_level is a
+% AU_PI_IB / res_pq_taugst idiom). The auspac HAS a TWI series, but production's e_level is a
 % MODEL-DETERMINED object and substituting data for it would be a different, undisclosed port.
 sgp  = dbase.AU_S_GAP.data; sbr = dbase.AU_S_BAR.data; pcmf = dbase.AU_PCM_F_L.data;
 % ⭐⭐⭐ THE INITIAL CONDITION IS THE WHOLE FIX, AND IT IS A FREE NORMALISATION USED ON PURPOSE.
-% e_level's base is genuinely free: the twin has no e_level data, and the only reader of AU_E_L
+% e_level's base is genuinely free: the auspac has no e_level data, and the only reader of AU_E_L
 % is AU_PCM_AUD_L (this pair's own identity), which nothing outside the pair reads either.
 % ⚠ THAT PRECISION IS CHECK T's DOING -- the first draft said "NOTHING else reads AU_E_L",
 % which is FALSE, and the guard refused to let it stand.
@@ -502,7 +502,7 @@ dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
 % Prereg research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_PHASE_C1_IMPORT_PRICE_BLOCK.md.
 %
 % ⭐⭐⭐ NO DATA IS TOUCHED, AND THE DRIVER SAID OTHERWISE. next_session_2sept.md §3.1 measured
-% correctly that the twin carries NO import-price data, then inferred that PHASE C must start
+% correctly that the auspac carries NO import-price data, then inferred that PHASE C must start
 % with a build_dbase.m change. It does not: pi_m_ne and pi_m_e are FULLY MODEL-DETERMINED
 % endogenous equations, so their histories are GENERATED BY THE PORTED LAWS with residuals
 % identically zero -- the res_AU_PI_IB / res_AU_E_L / res_pq_taugst idiom, stated at :322 of
@@ -535,7 +535,7 @@ assert(pmxworst < 1e-12, 'prices PHASE C: port failed, worst |diff| %.3e on %s',
 for c8 = {'alpha_pm_ne','alpha_pm_e','b_ECM_pm_ne','b_ECM_pm_e','b_sr_pm','b_sr_pm_e','rho_pm_ne','rho_pm_e'}
     assert(pprod(c8{1}) ~= 0, ...
         ['prices PHASE C (C1-C8): production''s %s is now ZERO. The corresponding leg is a ' ...
-         'structural zero and should be written OUT of the twin, not carried. If it is ' ...
+         'structural zero and should be written OUT of the auspac, not carried. If it is ' ...
          'alpha_pm_ne or alpha_pm_e, the piQ SUBSTITUTION this block takes is no longer ' ...
          'needed and the row''s adjudication changes.'], c8{1});
 end
@@ -574,7 +574,7 @@ stare  = pqnml + port_pmx.au_pme_w      *(fuelaud - pqcyc);
 
 % ⛔⛔ THE SEED IS THE §7.5 DECISION AND IT IS NOT THE FAMILY'S DEFAULT. Production's SS sets
 % p_M_ne_star_level = p_M_ne_level = 0 (:3670-3671), so ITS ECM disequilibrium is zero at
-% steady state. The twin's would NOT be at a launch-zero seed, because PHASE B's anchor
+% steady state. The auspac's would NOT be at a launch-zero seed, because PHASE B's anchor
 % error-corrects (AU_PCM_AUD_L - AU_PQ_NM_CYC) to AU_S_BAR rather than to zero -- so a
 % launch-zero AU_P_M_NE_L starts this ECM at (1-au_pmne_w)*AU_S_BAR, a CONSTANT injected into
 % an error-correction term. That is battery PHB1's abort verbatim.
@@ -700,7 +700,7 @@ assert(dpq_mean > 0.1 && dpq_mean < 3.0, ...
 % ======================================================================
 % ⭑⭑⭑ STAGE 1 — THE MINING VA DEFLATOR (2026-09-02). au_pac.mod:2453 and :2405.
 % Prereg research/model_build/dd_twin_port/phase_c_2026-09-02/PREREG_MINING_VA_DEFLATOR.md. §1.-270 located this as the
-% twin's missing ToT IMPACT impulse: production's pi_Q_m reads eps_tot_perm DIRECTLY and
+% auspac's missing ToT IMPACT impulse: production's pi_Q_m reads eps_tot_perm DIRECTLY and
 % contemporaneously. ⛔ INERT BY CONSTRUCTION -- nothing reads either object yet (the consumer
 % is pQ_level -> piQ, a separate and much larger stage). The §1.-251 idiom.
 port_pqm = struct('au_pqm_rho',    pprod('rho_pQm'), ...
@@ -720,7 +720,7 @@ assert(pqmworst < 1e-12, 'prices STAGE 1: port failed, worst |diff| %.3e on %s',
 for c8m = {'rho_pQm','alpha_pQm','alpha_pQm1'}
     assert(pprod(c8m{1}) ~= 0, ...
         ['prices STAGE 1 (MQ-C8): production''s %s is now ZERO. The corresponding leg is a ' ...
-         'structural zero and should be written OUT of the twin, not carried.'], c8m{1});
+         'structural zero and should be written OUT of the auspac, not carried.'], c8m{1});
 end
 % ⭐⭐ CONTROL MQ-C4 -- CHECK D, BOTH DIRECTIONS, INCLUDING THE NEW NAMES AGAINST EACH OTHER.
 % ⚠ THIS IS NOT A FORMALITY HERE: production's OWN alpha_pQm is a SUBSTRING of its OWN
@@ -742,14 +742,14 @@ dpcom_f = dbase.AU_DPCOM.data;         % FRACTION (build_dbase.m:153: AU_PCOM_L 
 pbar_f  = dbase.AU_PCOM_BAR.data;      % FRACTION log level -- the eps_tot_perm carrier
 % ⭐⭐ CONTROL MQ-C5 -- THE UNIT CONTROL, AND IT GUARDS A COMMENT THAT IS WRONG ABOUT THIS OBJECT.
 % belief_core_decl.inc:38 annotates AU_DPCOM as "dln_pcom percent". That names PRODUCTION's
-% class; the TWIN's AU_DPCOM is FRACTION, and every 100* below depends on it. Measured sd is
+% class; the AUSPAC's AU_DPCOM is FRACTION, and every 100* below depends on it. Measured sd is
 % ~0.067; percent would be ~6.7. ⚠ If AU_DPCOM is ever rebased to percent this fires FIRST,
 % before the bridges silently become a 100x error -- CLAUDE.md's named seam.
 dp_fin = dpcom_f(isfinite(dpcom_f));
 assert(std(dp_fin) < 1.0, ...
     ['prices STAGE 1 (MQ-C5): AU_DPCOM has sd %.4f, which is PERCENT-sized, not FRACTION. The ' ...
      '100* bridges in AU_PI_Q_M are then a 100x error. belief_core_decl.inc:38''s "percent" ' ...
-     'annotation names production''s class, not the twin''s -- re-derive the bridges.'], std(dp_fin));
+     'annotation names production''s class, not the auspac''s -- re-derive the bridges.'], std(dp_fin));
 % ⭐ CONTROL MQ-C6 -- THE eps_tot_perm IDENTITY, asserted against mining.m's OWN construction
 % (mining.m:246, b1_eps = [NaN; diff(b1_pbar)]). The substitution is an identity, not an
 % approximation, and this is what says so rather than the comment above it.
@@ -850,7 +850,7 @@ assert(efworst < 1e-12, 'prices STAGE 2: port failed, worst |diff| %.3e on %s', 
 % Production writes `+ delta_{energy,food}_pcom*(dln_pcom + e_level - e_level(-1))` on both
 % inflation equations and BOTH COEFFICIENTS SHIP ZERO, with production's own comment saying so.
 % Carrying them would ship a DEAD CHANNEL WEARING A LIVE LEG'S NAME. This re-opens the decision
-% the day production makes either non-zero, rather than leaving the twin silently wrong.
+% the day production makes either non-zero, rather than leaving the auspac silently wrong.
 for c6e = {'delta_energy_pcom','delta_food_pcom'}
     assert(pprod(c6e{1}) == 0, ...
         ['prices STAGE 2 (EF-C6): production''s %s is NO LONGER ZERO (%.6g). The pcom ' ...
@@ -877,7 +877,7 @@ end
 oilusd = dbase.AU_P_OIL_USD_L.data;
 % ⭐ CONTROL EF-C5 -- THE UNIT CONTROL. Every level input is PERCENT-class, which is what makes
 % the ABSENCE of a bridge correct. Asserted rather than assumed: STAGE 1's AU_DPCOM lesson, where
-% a declaration comment named production's class and not the twin's.
+% a declaration comment named production's class and not the auspac's.
 for c5e = {{oilusd,'AU_P_OIL_USD_L'}, {pmel,'AU_P_M_E_L'}, {pqnml,'AU_P_QNM_L'}, {eL,'AU_E_L'}}
     v5 = c5e{1}{1}; v5 = v5(isfinite(v5));
     assert(~isempty(v5) && std(v5) > 1.0, ...
@@ -1113,9 +1113,9 @@ dbase.AU_MN_L  = dseries(mnl,  dbase.dates(1), 'AU_MN_L');
 dbase.AU_IBN_L = dseries(ibnl, dbase.dates(1), 'AU_IBN_L');
 
 % ⭐⭐ CONTROL T9B-C1 — THE GROWTH DECOMPOSITION, and it is chosen precisely because it is
-% LEVEL-BASE INVARIANT. The twin's AU_M / AU_IB are ACTUAL levels where production's
+% LEVEL-BASE INVARIANT. The auspac's AU_M / AU_IB are ACTUAL levels where production's
 % ln_m_level / ln_IB are deviation accumulators (both adjudicated DDFORM), so these two rows
-% carry the twin's own base; their FIRST DIFFERENCE is production's exactly, and that is the
+% carry the auspac's own base; their FIRST DIFFERENCE is production's exactly, and that is the
 % only content a nominal log level has. A std() test would pass on a wrong bridge; this does
 % not -- it fails on a missing or folded /100, a dropped term, or a wrong operand.
 t9b_d = @(v) v(2:end) - v(1:end-1);
@@ -1194,7 +1194,7 @@ assert(pprod('rho_pg') == 0 && pprod('prod_pub') == 0, ...
 % ---- the histories. Both residual-bearing rows are generated BY THEIR OWN LAWS, so their
 % residuals are EXACTLY zero on history and calibrateresiduals has nothing to absorb -- the
 % AU_TAU_GST_LIVE convention this block already uses, and CONTROL T13-C4 asserts it.
-% ⛔⛔ THE x100 IS THE FIRST OF THE TWO BRIDGES: production's pi_w is PERCENT and the twin has
+% ⛔⛔ THE x100 IS THE FIRST OF THE TWO BRIDGES: production's pi_w is PERCENT and the auspac has
 % no variable holding it -- AU_W is the wage LEVEL (wages.mod:49).
 g13_lw  = log(dbase.AU_W.data);
 g13_piw = [NaN; 100*(g13_lw(2:end) - g13_lw(1:end-1))];
@@ -1463,7 +1463,7 @@ fprintf(['T15 prices: AU_PI_W_M built UNWIRED (production reads it nowhere eithe
 
 % ---- the SHARED BELIEF CORE: assert a sample of its generated coefficients against the compiled
 % production model, because a generated file that stops being regenerated is exactly the staleness
-% hazard the twin's guards exist for.
+% hazard the auspac's guards exist for.
 bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
      && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
      && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
@@ -1571,7 +1571,7 @@ catch ME_print
 end
 
 fid = fopen('prices_block_report.txt', 'w');
-fprintf(fid, 'dd-twin prices — COMPOSITE (Design II) target, THREE components\n');
+fprintf(fid, 'dd-auspac prices — COMPOSITE (Design II) target, THREE components\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
@@ -1611,7 +1611,7 @@ fprintf(fid, '⚠ THE COMPANION HALF OF THE PORT ORDER''S ROW 1 WAS ALREADY PAID
 fprintf(fid, 'every live piQ_hat loading is a declared Design II component with a weight read\n');
 fprintf(fid, 'off the compiled model (the imposed block below). What had NEVER been ported\n');
 fprintf(fid, 'until now is the HOST: production''s speeds and its two cost legs.\n');
-fprintf(fid, 'production''s own five, READ (printed WITHOUT "=" — they are not twin\n');
+fprintf(fid, 'production''s own five, READ (printed WITHOUT "=" — they are not auspac\n');
 fprintf(fid, 'parameters and must not be read as a provenance claim about one):\n');
 fprintf(fid, '  b0_pQ        (au_pac.mod:3918)   %+.10f\n', pprod('b0_pQ'));
 fprintf(fid, '  b1_pQ        (au_pac.mod:3919)   %+.10f\n', pprod('b1_pQ'));
@@ -1638,27 +1638,27 @@ fprintf(fid, '\n⚠ THE USER-COST LEG''S CARRIER IS PARTIAL, AND THE DISCLOSURE 
 fprintf(fid, 'new. AU_RKB_GAP is the real 10y rate, %%/q, demeaned (build_dbase.m:145) and is\n');
 fprintf(fid, 'already production''s rKB_hat analogue (business_inv.mod:136). Production''s uc_k\n');
 fprintf(fid, '(au_pac.mod:2774) is the same unit class but also carries corporate spreads,\n');
-fprintf(fid, 'depreciation, capital gains and CIT — none of which is in the twin''s bridge.\n');
+fprintf(fid, 'depreciation, capital gains and CIT — none of which is in the auspac''s bridge.\n');
 fprintf(fid, 'That is build_dbase.m:33-35''s own standing disclosure. Mean of the series over\n');
 fprintf(fid, 'the panel: %+.3e (K6 wall 1e-3, asserted before the run — a level regressor with\n', rkb_mean);
 fprintf(fid, 'a zero cold init is what killed P53, and diff() of a mean-zero state cannot).\n');
 fprintf(fid, '\n⛔ NOT PORTED — S-3 items, SIZED AND RECORDED (DECISION_RULE_P55.md §4), never\n');
 fprintf(fid, 'silently dropped:\n');
 fprintf(fid, '  rho_pQ_aux  %+.4f  production''s target is an AR(1) in its gap composite;\n', pprod('rho_pQ_aux'));
-fprintf(fid, '              Design II''s composite is CONTEMPORANEOUS, so the twin''s LONG-RUN\n');
+fprintf(fid, '              Design II''s composite is CONTEMPORANEOUS, so the auspac''s LONG-RUN\n');
 fprintf(fid, '              target gap response is 1/(1-rho) = %.4fx TOO SMALL. Porting it\n', 1/(1-pprod('rho_pQ_aux')));
 fprintf(fid, '              collapses six components to two and re-opens §1.-98''s WALL 6\n');
 fprintf(fid, '              adjudication of a_pQ_u. The block''s largest remaining unported item.\n');
 fprintf(fid, '  theta_rer   %+.4f  production loads (pcm_aud_level(-1) - pQ_level_nm_cyc(-1)),\n', pprod('theta_rer'));
-fprintf(fid, '              both DE-DRIFTED percent levels. The twin''s AU_PCOM_L is a driftless\n');
-fprintf(fid, '              RW and log(AU_PQ) TRENDS at pi_ss_au, so the twin analogue is I(1)\n');
+fprintf(fid, '              both DE-DRIFTED percent levels. The auspac''s AU_PCOM_L is a driftless\n');
+fprintf(fid, '              RW and log(AU_PQ) TRENDS at pi_ss_au, so the auspac analogue is I(1)\n');
 fprintf(fid, '              WITH DRIFT — wiring it routes a trending object into a gap, the\n');
 fprintf(fid, '              §1.-63 / commodity-trend class this repo has ruled it never does.\n');
 fprintf(fid, '  (a_pQ_GST IS NOW PORTED — M6 STAGE 7 STEP D, 2026-08-29. The row that stood\n');
 fprintf(fid, '   here, "no GST or tax-rate series exists in the panel (unchanged)", is\n');
 fprintf(fid, '   WITHDRAWN: the state needs no series. See the PORTED block below.)\n');
 fprintf(fid, '  theta_cost  %+.4f  CLOSED (register §5) — nothing to port.\n', pprod('theta_cost'));
-fprintf(fid, '\nestimated (the companion''s own AR laws and the target markup — the twin''s own\n');
+fprintf(fid, '\nestimated (the companion''s own AR laws and the target markup — the auspac''s own\n');
 fprintf(fid, 'objects, which production has no counterpart to read):\n');
 for nm = {'au_price_tar_const','au_pq_o_drift','au_pq_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
@@ -1684,7 +1684,7 @@ for nm = {'au_piw_rho','au_piw_pi','au_piw_u'}
 end
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   IMPOSED host-unit bridge: production piQ_hat is PERCENT\n', 'au_pq_hat_tw', pval('au_pq_hat_tw'));
-fprintf(fid, '                              (pQ_level_nm, au_pac.mod:2211) and the twin target is a\n');
+fprintf(fid, '                              (pQ_level_nm, au_pac.mod:2211) and the auspac target is a\n');
 fprintf(fid, '                              LOG LEVEL. 1/100 exactly; the only block of six needing one.\n');
 fprintf(fid, '\nM2 BELIEF-LAYER PORT, narrative:\n');
 fprintf(fid, '  var_piQ_hat PORTED as an EQUATION (aux_pQ_nm.mod:211-212), replacing FIVE loose\n');
@@ -1692,7 +1692,7 @@ fprintf(fid, '    ll components with production own partial adjustment at rho_pQ
 fprintf(fid, '    a_pQ_y %+.4f (RAW - the /w_qn_nm the loose form carried is RETIRED, 1.715x),\n', pval('au_pq_hat_y'));
 fprintf(fid, '    a_pQ_i %+.4f, a_pQ_pi %+.4f, a_pQ_u %+.4f (/100 visible), a_pQ_w %+.4f\n', ...
         pval('au_pq_hat_i'), pval('au_pq_hat_pi'), pval('au_pq_hat_u'), pval('au_pq_hat_w'));
-fprintf(fid, '    host-unit bridge au_pq_hat_tw = %+.4f (production piQ_hat PERCENT vs twin\n', pval('au_pq_hat_tw'));
+fprintf(fid, '    host-unit bridge au_pq_hat_tw = %+.4f (production piQ_hat PERCENT vs auspac\n', pval('au_pq_hat_tw'));
 fprintf(fid, '    target LOG-LEVEL) - the only block of the six that needs one.\n');
 fprintf(fid, '  var_pi_w_gap PORTED (aux_pQ_nm.mod:203-204), 17.8%% of the vector - MORE than\n');
 fprintf(fid, '    piQ_hat 11.1%%: rho %+.4f, a_w_pi %+.4f, a_w_u %+.4f. COMPANION-ONLY values,\n', ...
@@ -1735,7 +1735,7 @@ fprintf(fid, '    the tension above VISIBLE; it is reported, not acted on.\n');
 % (research/model_build/dd_twin_port/dd_twin_pQnm_port_2026-08-22/DECISION_RULE_apQu.md).
 fprintf(fid, '\n⚠⚠⚠ a_pQ_u = %+.4f — DECLARED at the §1.-97 follow-up, and WALL 6 DECIDES.\n', pprod('a_pQ_u'));
 fprintf(fid, 'From §1.-75 to §1.-97 it was excluded on "about 1:2000, immaterial" — a RAW-COEFFICIENT\n');
-fprintf(fid, 'argument, where WALL 6 (the twin''s Check J) is a CONTRIBUTION test |w*h| x std(state).\n');
+fprintf(fid, 'argument, where WALL 6 (the auspac''s Check J) is a CONTRIBUTION test |w*h| x std(state).\n');
 fprintf(fid, 'Redone in the wall''s own units the UPPER BOUND was 1.998e-03, ABOVE the 1e-3 wall, so\n');
 fprintf(fid, 'the exclusion was neither confirmed nor refuted. It could not be settled without\n');
 fprintf(fid, 'declaring the component: the bound was loose exactly where this block estimated\n');
@@ -1775,7 +1775,7 @@ fprintf(fid, 'price TARGET responds to slack an order of magnitude less than to 
 fprintf(fid, 'its demand response runs through WAGES. Only the quantitative immateriality claim was\n');
 fprintf(fid, 'withdrawn, and only because it was measured on the wrong test.\n');
 fprintf(fid, '\nNATIVE FIT — comparator only, RE-DERIVED FROM DATA THIS CYCLE, never archived\n');
-fprintf(fid, '(rule P55 §5 F-2: an archive read back out of twin_model_object.json self-erases,\n');
+fprintf(fid, '(rule P55 §5 F-2: an archive read back out of auspac_model_object.json self-erases,\n');
 fprintf(fid, 'because the seal cycle re-exports that file at the end of every cycle. An estimate\n');
 fprintf(fid, 're-derived from data cannot go stale. Printed WITHOUT "=" so Check V reads no\n');
 fprintf(fid, 'provenance claim from a superseded number, and so pval_block''s first-match rule\n');
@@ -1792,10 +1792,10 @@ fprintf(fid, '    re-verification and disclosure, not tuning.\n');
 fprintf(fid, '\n⚠⚠ THE TARGET USES *TREND* UNIT LABOUR COST (§1.-75), and this is the first thing in\n');
 fprintf(fid, 'the migration attributable to the dd FORM rather than to a missing block. Production''s\n');
 fprintf(fid, 'piQ_hat carries NO trend — actual ULC reaches it only as a SHORT-RUN host leg. The dd\n');
-fprintf(fid, 'form REQUIRES a trend in the target and ULC is the only one available, so the twin was\n');
+fprintf(fid, 'form REQUIRES a trend in the target and ULC is the only one available, so the auspac was\n');
 fprintf(fid, 'forced to put in the target an object production keeps out of it. With ACTUAL ULC there\n');
 fprintf(fid, 'a downturn raised desired prices PERSISTENTLY (employment falls less than output at the\n');
-fprintf(fid, 'twin''s own 0.67 elasticity, so measured productivity falls and W - prod rises). §1.-73\n');
+fprintf(fid, 'auspac''s own 0.67 elasticity, so measured productivity falls and W - prod rises). §1.-73\n');
 fprintf(fid, 'blamed wages, §1.-74 blamed slack; §1.-75 built BOTH and the response barely moved,\n');
 fprintf(fid, 'which is what localised the cause HERE. Trend productivity fixes it inside the family\n');
 fprintf(fid, 'form: firms price off NORMAL unit labour cost and the cyclical part still reaches\n');
@@ -1811,7 +1811,7 @@ fprintf(fid, '⚠ The output-gap debt CLOSED at §1.-75 and the INFLATION-GAP de
 fprintf(fid, 'latter had never been written down as a debt at all, which is why it survived.\n');
 fprintf(fid, '\n⚠⚠⚠ CORRECTED AT §1.-97 — THE REAL-INCOME CHANNEL IS WIRED AND THIS PARAGRAPH SAID\n');
 fprintf(fid, 'THE OPPOSITE FOR SIX SESSIONS. It read "DELIBERATELY NOT WIRED [inferred]: AU_HH_DIR\n');
-fprintf(fid, 'could become the identity AU_COE/AU_PQ ... the twin has no wage block, so nominal COE\n');
+fprintf(fid, 'could become the identity AU_COE/AU_PQ ... the auspac has no wage block, so nominal COE\n');
 fprintf(fid, 'would stay fixed while prices moved" [superseded] — correct at §1.-73, false from\n');
 fprintf(fid, '§1.-74, which built the wage block AND made AU_HH_DIR that very identity\n');
 fprintf(fid, '(simulation/identities/model.inc:14). The condition it set for closing — "this closes\n');
@@ -1827,7 +1827,7 @@ fprintf(fid, 'READ from dynare/aux/model_object.json, asserted to 1e-12, never t
 for nm = fn_yed'
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '  worst |twin - production| over the three = %.3e\n', yedworst);
+fprintf(fid, '  worst |auspac - production| over the three = %.3e\n', yedworst);
 fprintf(fid, '  ⛔ NO BRIDGE ANYWHERE IN THIS EQUATION: piQ_phil_rep, pibar_au and pi_w_gap are\n');
 fprintf(fid, '  all PERCENT and so are AU_PIBAR and AU_PIW_GAP; theta_yed is production''s own\n');
 fprintf(fid, '  percent-per-FRACTION coefficient on yhat_au and AU_Y_GAP is that same fraction\n');
@@ -1835,7 +1835,7 @@ fprintf(fid, '  class, so it carries 1:1 and a /100 on that leg would be an erro
 fprintf(fid, '  ⭑ The equation is RESIDUAL-FREE because production''s carries no shock, so the\n');
 fprintf(fid, '  history is generated by the law and asserted to satisfy it to machine precision\n');
 fprintf(fid, '  before the model runs -- there is nothing for calibrateresiduals to absorb.\n');
-fprintf(fid, '  ⚠ It is a LEAF, in production (reader closure empty) and therefore in the twin.\n');
+fprintf(fid, '  ⚠ It is a LEAF, in production (reader closure empty) and therefore in the auspac.\n');
 fprintf(fid, '  That inertness is REPRODUCED, not manufactured -- the AU_H_GAP adjudication.\n');
 
 fprintf(fid, '\nminted PAC expectation parameters:\n');
@@ -1901,7 +1901,7 @@ fprintf(fid, '  ⚠ THE ROWS ARE SUBST/PARTIAL, NOT PORT, and the reason is prod
 fprintf(fid, '  alpha_pm_ne = %.4f and alpha_pm_e = %.4f are BOTH NON-ZERO, so the leg cannot be\n', ...
         port_pmx.au_pmne_alpha, port_pmx.au_pme_alpha);
 fprintf(fid, '  omitted on the alpha_pib = 0 precedent. It is written against the NARROWER of the\n');
-fprintf(fid, '  twin''s two substitutes -- 100*diff(log(AU_PQ_NM)), non-mining VA inflation --\n');
+fprintf(fid, '  auspac''s two substitutes -- 100*diff(log(AU_PQ_NM)), non-mining VA inflation --\n');
 fprintf(fid, '  rather than the standing CPI-for-VA one. Adjudicated in coverage_map_pin.txt.\n');
 fprintf(fid, '  ⛔ THE LEVEL BASE IS NOT THE FAMILY DEFAULT: AU_P_M_NE_L / AU_P_M_E_L are seeded so\n');
 fprintf(fid, '  each ECM disequilibrium is EXACTLY 0 at launch (ne %.3e, e %.3e), NOT at level 0.\n', ecm0_ne, ecm0_e);
@@ -1940,12 +1940,12 @@ for nmq = {'au_pqm_rho', 'au_pqm_alpha0', 'au_pqm_alpha1'}
     fprintf(fid, '  %-24s = %+.10f   PORTED from model_object.json via pprod (asserted 1e-12)\n', ...
             nmq{1}, pval(nmq{1}));
 end
-fprintf(fid, '  ⭐⭐⭐ WHY: §1.-270 measured that the twin''s MISSING ToT IMPACT IMPULSE is exactly\n');
+fprintf(fid, '  ⭐⭐⭐ WHY: §1.-270 measured that the auspac''s MISSING ToT IMPACT IMPULSE is exactly\n');
 fprintf(fid, '  this object. Production''s pi_Q_m reads eps_tot_perm DIRECTLY and contemporaneously\n');
 fprintf(fid, '  ("a permanent ToT shift durably lifts the mining VA deflator", its own comment), and\n');
-fprintf(fid, '  the twin had NO mining VA deflator at all -- so a commodity boom reached its price\n');
+fprintf(fid, '  the auspac had NO mining VA deflator at all -- so a commodity boom reached its price\n');
 fprintf(fid, '  system only through the exchange rate. Certified piQ spikes +1.1888 %%/q @Q1 against\n');
-fprintf(fid, '  the twin''s non-mining substitute at -0.0223.\n');
+fprintf(fid, '  the auspac''s non-mining substitute at -0.0223.\n');
 fprintf(fid, '  ⛔ INERT BY CONSTRUCTION: nothing reads either object. The consumer is pQ_level ->\n');
 fprintf(fid, '  piQ, which needs four ENDOGENOUS VA-share equations and collides with the standing\n');
 fprintf(fid, '  pQ_level -> AU_PQ SUBST ruling. §1.-251''s idiom, as PHASE C STEP 1 used it.\n');
@@ -1957,7 +1957,7 @@ fprintf(fid, '        forced by the container forbidding one residual in two equ
 fprintf(fid, '    [2] 100* on the commodity terms: AU_DPCOM/AU_PCOM_BAR are FRACTION, production''s\n');
 fprintf(fid, '        dln_pcom/pcom_bar are PERCENT (mining.m:248-250). AU_E_L takes NO bridge.\n');
 fprintf(fid, '  ⚠⚠ belief_core_decl.inc:38 annotates AU_DPCOM as "percent" -- that names PRODUCTION''s\n');
-fprintf(fid, '  class, NOT the twin''s. Measured sd = %.4f (percent would be ~100x that). Building\n', std(dp_fin));
+fprintf(fid, '  class, NOT the auspac''s. Measured sd = %.4f (percent would be ~100x that). Building\n', std(dp_fin));
 fprintf(fid, '  from that annotation without the 100* bridge is a 100x error; MQ-C5 guards it.\n');
 fprintf(fid, '  ⭐ SEEDED AT ZERO, not at AU_PIBAR: pi_Q_m carries NO pibar anchor, so its steady\n');
 fprintf(fid, '  state is 0. And AU_P_QM_L carries NO (-AU_PIBAR + au_piss_au) offset, because\n');
@@ -1981,7 +1981,7 @@ fprintf(fid, '  ⭐⭐⭐ WHY: §1.-272 decomposed the certified cpi_inflation_q
 fprintf(fid, '  run (residual ~1e-17). That leg is pi_au, a FOUR-COMPONENT aggregate, and its ENTIRE\n');
 fprintf(fid, '  +0.1965 Q1 spike is FOOD (+0.1055) and ENERGY (+0.1335) against CORE at -0.0424.\n');
 fprintf(fid, '  ⭐ AND pi_au_core IS pi_c -- the equation THIS BLOCK''s AU_CPI already models, both\n');
-fprintf(fid, '  -0.0610 at Q1. ⇒ THE TWIN IS NOT WRONG-SIGNED ON THE OBJECT IT MODELS; it had no\n');
+fprintf(fid, '  -0.0610 at Q1. ⇒ THE AUSPAC IS NOT WRONG-SIGNED ON THE OBJECT IT MODELS; it had no\n');
 fprintf(fid, '  food or energy component at all, and the parity leg has been comparing a CORE-shaped\n');
 fprintf(fid, '  CPI against production''s HEADLINE. That is what these seven equations start to fix.\n');
 fprintf(fid, '  ⛔ INERT BY CONSTRUCTION: nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD. The aggregate\n');
@@ -2023,7 +2023,7 @@ fprintf(fid, '  LAGGED HEADLINE -- where production''s pi_c writes rho_pc*pi_c(-
 fprintf(fid, '  AU_PI_C uses AU_PI_C(-1). The repair changes NO leg here because AU_PI_C is inert;\n');
 fprintf(fid, '  it lands with 3b, whose attribution therefore names BOTH repairs, not one.\n');
 fprintf(fid, '  ⛔ THE b_ECM_pc CPI-LEVEL LEG IS DELIBERATELY ABSENT: §1.-268 built it, measured it\n');
-fprintf(fid, '  and REVERTED on kill clause 3. AU_PI_C reproduces THE TWIN''S EXISTING LAW, so this\n');
+fprintf(fid, '  and REVERTED on kill clause 3. AU_PI_C reproduces THE AUSPAC''S EXISTING LAW, so this\n');
 fprintf(fid, '  is a restructure and not a re-litigation. The pi_c row stays PARTIAL, leg named.\n');
 fprintf(fid, '  CONTROL AG-C1 (AU_PI_C satisfies its own law, FULL series): PASS\n');
 fprintf(fid, '  CONTROL AG-C2 (AU_PI_AU_CORE == AU_PI_C to 1e-12): PASS\n');
@@ -2046,12 +2046,12 @@ fprintf(fid, '  ⛔ NOTHING LIVE READS EITHER OBJECT YET -- production''s reader
 fprintf(fid, '  theta_rer leg, ln_x_eq, the trade-price family) are unported. Expect 0 of 136\n');
 fprintf(fid, '  legs to move; that is a claim about READERS, and it is only meaningful because\n');
 fprintf(fid, '  the dimension triple and Check S say the equations ARE in the joint model.\n');
-fprintf(fid, '  ⛔ THE OMITTED LEG IS A DIFFERENT THING: alpha_pib*piQ at alpha_pib = 0. The twin\n');
+fprintf(fid, '  ⛔ THE OMITTED LEG IS A DIFFERENT THING: alpha_pib*piQ at alpha_pib = 0. The auspac\n');
 fprintf(fid, '  has no piQ NAME (AU_PI_GAP + AU_PIBAR is a CPI-for-VA SUBSTITUTION), so writing it\n');
 fprintf(fid, '  would import a SUBST for zero numerical content -- the AU_YHAT_DW_GAP/psi_dw\n');
 fprintf(fid, '  precedent. au_alpha_pib is still READ, in the intercept weight.\n');
 fprintf(fid, '  ⚠ AU_PI_M IS FROZEN (varexo in the joint model), so AU_PI_IB moves only on its own\n');
-fprintf(fid, '  residual until the twin gains an import-price block. Disclosed, not a defect here.\n');
+fprintf(fid, '  residual until the auspac gains an import-price block. Disclosed, not a defect here.\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED: nothing live reads either object -- AU_P_IB_L''s only production\n');
 fprintf(fid, '  reader IS the dropped ECM leg -- so this pair shares item D''s prediction that 0 of\n');
 fprintf(fid, '  136 parity legs move.\n');
@@ -2086,14 +2086,14 @@ fprintf(fid, '                  wall 1e-12 -- see prices.m for why it is not EXA
 fprintf(fid, '  CONTROL T9B-C3 (the percent->log /100 bridge is VISIBLE in prices.mod, asserted\n');
 fprintf(fid, '                  STRUCTURALLY by regexp over code lines, not by its number) : PASS\n');
 fprintf(fid, '  std(AU_MN_L) = %.6e   std(AU_IBN_L) = %.6e   (floor 1e-4)\n', t9b_mnstd, t9b_ibnstd);
-fprintf(fid, '  ⚠ THE LEVEL BASE IS THE TWIN''S, NOT PRODUCTION''S, AND NO CONSTANT IS INVENTED.\n');
+fprintf(fid, '  ⚠ THE LEVEL BASE IS THE AUSPAC''S, NOT PRODUCTION''S, AND NO CONSTANT IS INVENTED.\n');
 fprintf(fid, '  AU_M / AU_IB are ACTUAL levels in $bn where production''s ln_m_level / ln_IB are\n');
-fprintf(fid, '  deviation accumulators (both adjudicated DDFORM), so these rows carry the twin''s\n');
+fprintf(fid, '  deviation accumulators (both adjudicated DDFORM), so these rows carry the auspac''s\n');
 fprintf(fid, '  base and their FIRST DIFFERENCE is production''s exactly -- which is why C1 tests\n');
 fprintf(fid, '  the growth and std() is only a floor.\n');
 fprintf(fid, '  ⛔ PORTED UNWIRED. Their five overlay siblings (ln_YEN/XN/CN/IHN/GN) CANNOT follow:\n');
-fprintf(fid, '  p_C_level / p_X_level / p_IH_level / p_Qg_level have no twin counterpart, because\n');
-fprintf(fid, '  the twin carries no pi_c / pi_x / pi_ih / pi_g.\n');
+fprintf(fid, '  p_C_level / p_X_level / p_IH_level / p_Qg_level have no auspac counterpart, because\n');
+fprintf(fid, '  the auspac carries no pi_c / pi_x / pi_ih / pi_g.\n');
 
 fprintf(fid, '\n=== T13 [G]: THE GOVERNMENT-DEFLATOR CASCADE ===\n');
 fprintf(fid, '  au_pac.mod:2452 pi_w_nmk   -> AU_PI_W_NMK  (PORT)\n');
@@ -2125,11 +2125,11 @@ fprintf(fid, '  std = %.4e %.4e %.4e %.4e ; range(AU_P_QG_L) = %.4e\n', ...
         g13std(1), g13std(2), g13std(3), g13std(4), g13rng);
 fprintf(fid, '  ⛔⛔ TWO UNIT BRIDGES IN OPPOSITE DIRECTIONS IN ONE CHAIN. production''s pi_w /\n');
 fprintf(fid, '  pi_w_nmk / pi_g / pibar_au / pi_ss_au / p_Qg_level are ALL PERCENT, so [G2] and\n');
-fprintf(fid, '  [G3] carry no bridge at all -- but the twin has NO VARIABLE HOLDING pi_w (AU_W is\n');
+fprintf(fid, '  [G3] carry no bridge at all -- but the auspac has NO VARIABLE HOLDING pi_w (AU_W is\n');
 fprintf(fid, '  the wage LEVEL, wages.mod:49), so [G1] needs a visible x100 and [G4] the usual\n');
 fprintf(fid, '  /100. The x100 is not a new pattern here: AU_PIW_LIVE already writes one.\n');
 fprintf(fid, '  ⚠⚠ DISCLOSED: pi_w_nmk and pi_g are LIVE in production and this chain sits on a\n');
-fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the TWIN it is PORTED UNWIRED\n');
+fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the AUSPAC it is PORTED UNWIRED\n');
 fprintf(fid, '  -- nothing reads any of the four -- which is the tranche''s own prediction, not a\n');
 fprintf(fid, '  claim that the partiality does not matter.\n');
 fprintf(fid, '  ⛔ au_rho_pg and au_prod_pub are ZERO and are WRITTEN OUT, not folded away\n');
@@ -2147,16 +2147,16 @@ fprintf(fid, '  %-24s = %+.10f   <- production omega_pc\n',     'au_pc_omega', p
 fprintf(fid, '  %-24s = %+.10f   <- production w_c_nm_core\n',  'au_pc_w_nm',  pval('au_pc_w_nm'));
 fprintf(fid, '  %-24s = %+.10f   <- production w_c_nmk_core\n', 'au_pc_w_nmk', pval('au_pc_w_nmk'));
 fprintf(fid, '  %-24s = %+.10f   <- production alpha_GST\n',    'au_pc_gst',   pval('au_pc_gst'));
-fprintf(fid, '  worst |twin - production| = %.3e  (CONTROL PQ1-E, threshold 1e-3 relative)\n', ...
+fprintf(fid, '  worst |auspac - production| = %.3e  (CONTROL PQ1-E, threshold 1e-3 relative)\n', ...
         max([abs(pval('au_pc_rho')-pprod('rho_pc')), abs(pval('au_pc_omega')-pprod('omega_pc')), ...
              abs(pval('au_pc_w_nm')-pprod('w_c_nm_core')), abs(pval('au_pc_w_nmk')-pprod('w_c_nmk_core')), ...
              abs(pval('au_pc_gst')-pprod('alpha_GST'))]));
-fprintf(fid, '  ⛔ THE TWIN-SIDE SPELLING IS au_pc_* AND NOT production''s, because CHECK D FAILED:\n');
+fprintf(fid, '  ⛔ THE AUSPAC-SIDE SPELLING IS au_pc_* AND NOT production''s, because CHECK D FAILED:\n');
 fprintf(fid, '  au_rho_pc sits inside the existing au_rho_pcom, and au_w_c_nm_core/au_w_c_nmk_core\n');
 fprintf(fid, '  contain the existing au_w_c. Renamed rather than pinned — the pin is for collisions\n');
 fprintf(fid, '  that CANNOT be avoided, and these can.\n');
 fprintf(fid, '  ⛔ THE DROPPED LEG: b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)). p_C_star_level\n');
-fprintf(fid, '  (au_pac.mod:2306) is (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level, and the twin''s\n');
+fprintf(fid, '  (au_pac.mod:2306) is (1-omega_pc)*pQ_level_nm + omega_pc*p_M_ne_level, and the auspac''s\n');
 fprintf(fid, '  AU_P_M_L is production''s p_M_level (:2302, the COMPOSITE pi_m), a DIFFERENT object\n');
 fprintf(fid, '  from p_M_ne_level (:3059, the NON-ENERGY rate). Substituting a composite into a LEVEL\n');
 fprintf(fid, '  ANCHOR is the mining-pcom_gap class, so the leg is DROPPED and pi_c lands PARTIAL.\n');
@@ -2318,17 +2318,17 @@ end
 % recorded in draft as "the live channel is real but nearly inert". IT WAS NOT INERT, IT WAS
 % ABSENT -- Check F's class (a varexo state cannot move) reached by a DIFFERENT route, and a
 % dead channel is exactly what makes a magnitude look reassuring. ⭑ Check C found the SAME defect
-% independently from the other side (coverage_map_pin -> "twin equation does not exist"), which is
+% independently from the other side (coverage_map_pin -> "auspac equation does not exist"), which is
 % the guard fleet working: two instruments, one defect, neither trusting the other.
 %   ⭑ WHY THE *LIVE* ONE AND NOT AU_TAU_GST_GAP: the belief AR(1) must stay companion-only so the
 % mint keeps seeing production's belief form -- that is the Zimic split. Cherrypicking the belief
 % law would ship the WRONG form and silently un-do the split (AU_PIW_LIVE is the precedent).
 % ⭑ AU_PQ_HAT IS CHERRYPICKED because its COMPANION LAW IS ITS ONLY LAW -- nothing else in the
-% twin defines it. Omitted, aggregate() resolves it exogenous-from-dbase and the channel is
+% auspac defines it. Omitted, aggregate() resolves it exogenous-from-dbase and the channel is
 % DEAD while every stability, reversion and identity test passes trivially. Check S caught
 % exactly that on the first pass of this port. ⛔ It reaches the joint model by CHERRYPICK,
-% not by a Zimic rename: production's belief and live piQ_hat are identical in the twin's
-% namespace (they differ only in an activity object the twin has one of), so there is no
+% not by a Zimic rename: production's belief and live piQ_hat are identical in the auspac's
+% namespace (they differ only in an activity object the auspac has one of), so there is no
 % second form to rename. Those are different mechanisms and this block needs the first.
 % ⚠ NONE of the shared core's equations is cherrypicked -- the joint model keeps its LIVE laws.
 

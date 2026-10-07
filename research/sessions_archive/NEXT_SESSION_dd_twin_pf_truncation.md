@@ -8,7 +8,7 @@ The standing multi-session driver is still `research/sessions_archive/NEXT_SESSI
 current as of §1.-108) — this file is the live item inside its stage 6 blocker.
 
 **Read first, in order:** register **§1.-109**, §1.-108, §1.-107, §1.-106, §1.-105 (the chain reads
-as one argument, and each entry corrects the one before it); `dd_twin/README.md` — the newest
+as one argument, and each entry corrects the one before it); `auspac/README.md` — the newest
 trap-ledger entries are this chain's and they are the load-bearing ones;
 `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_{E,F,G,P67}.md` and
 `DECISION_RULE_{E,F,G,H,I,J,K,L,M,N,O,P6,P7}.md`;
@@ -52,7 +52,7 @@ shipped behaviour.** Nothing is shipped.
 
 ## §2 THE LIVE ITEM — PASS 8, pre-registered in `FINDINGS_P67.md` §"PASS 8"
 
-**Split the residual field by horizon.** Extend `dd_twin/probes/pf_fixedpoint_probe.m` (or write its
+**Split the residual field by horizon.** Extend `auspac/probes/pf_fixedpoint_probe.m` (or write its
 successor) to report, under **all three** conventions, the worst relative residual over the
 **interior** (Q1…T−20) **separately** from the **terminal band** (T−19…T), plus the profile of the
 worst-per-quarter ratio so the reader can see where it turns up rather than trusting two summary
@@ -122,7 +122,7 @@ are next re-run** — deliberately not edited blind in a pass that cannot re-run
 ## §6 Standing traps (the README ledger is the full set)
 
 Judge by report **tokens**, never exit codes — MATLAB segfaults at teardown. Never `run()` twin
-scripts; call BY NAME with CWD = `dd_twin/model/`. `dynatol` is pinned inside `twin_baseline`;
+scripts; call BY NAME with CWD = `auspac/model/`. `dynatol` is pinned inside `twin_baseline`;
 `dynatol.f` is a **stopping** rule and `d.relres` the **correctness** test. `pval` vs `pval_block`.
 Run `check_twin_claims.py` **and** `check_provenance.py` after any block or prose change. MATLAB at
 `/Applications/MATLAB_R2026a.app/bin/matlab`, background + poll. **A wall passing at 7 % of its

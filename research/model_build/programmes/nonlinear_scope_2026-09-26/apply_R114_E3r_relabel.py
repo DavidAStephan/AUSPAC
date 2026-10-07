@@ -2,16 +2,16 @@
 """apply_R114_E3r_relabel.py -- the coverage relabel owed at NL4-E3r's landing (R114/R118; register 1.-668), applied by the agent
 under the principal's 2026-09-27 instruction. R114: E3 reweights AU_YHAT_DOM/AU_YHAT_NM by REAL launch expenditure shares, a coefficient
 change beyond one named first-order approximation, so both rows go PORT -> PARTIAL (R105's rule) and COVERAGE 154 -> 152.
-Pre-asserts: supply.mod carries ROW NL4-E3; dd_twin/L163A.done reads NO KILL; each row is PORT exactly once; COVERAGE | 154.
+Pre-asserts: supply.mod carries ROW NL4-E3; auspac/L163A.done reads NO KILL; each row is PORT exactly once; COVERAGE | 154.
 Run from the repo root."""
 import pathlib, subprocess, sys
-ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'dd_twin' / 'aux'
+ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'auspac' / 'aux'
 SENT = 'R114 E3r relabel (register 1.-668)'
-if 'ROW NL4-E3' not in (ROOT / 'dd_twin' / 'blocks' / 'supply.mod').read_text():
+if 'ROW NL4-E3' not in (ROOT / 'auspac' / 'blocks' / 'supply.mod').read_text():
     sys.exit('apply_R114_E3r_relabel: supply.mod does not carry ROW NL4-E3 -- refused')
-done = ROOT / 'dd_twin' / 'L163A.done'
+done = ROOT / 'auspac' / 'L163A.done'
 if not done.is_file() or 'THREE-REGIME SCOREBOARD: NO KILL' not in done.read_text():
-    sys.exit('apply_R114_E3r_relabel: dd_twin/L163A.done missing or not NO KILL -- refused')
+    sys.exit('apply_R114_E3r_relabel: auspac/L163A.done missing or not NO KILL -- refused')
 why = ("NL4-E3r (register 1.-664, R114/R118): the weights are the REAL launch expenditure shares D_j/AU_YER (au_ldsh_*) and the "
        "IB_M netting the launch IB_M/YER -- a coefficient change beyond one named first-order approximation")
 pin = AUX / 'coverage_map_pin.txt'; t = pin.read_text()

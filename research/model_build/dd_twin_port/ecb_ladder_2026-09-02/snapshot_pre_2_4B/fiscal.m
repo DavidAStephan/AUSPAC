@@ -1,4 +1,4 @@
-% dd-twin fiscal block estimation (register §1.-75). CWD = dd_twin/blocks/.
+% dd-auspac fiscal block estimation (register §1.-75). CWD = auspac/blocks/.
 
 rng(20260820, 'twister');
 
@@ -26,7 +26,7 @@ PJe   = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.
 pprod_e = @(nm) PJe.param(find(strcmp({PJe.param.name}, nm), 1)).value;
 
 % Every value READ from the compiled model and asserted to 1e-12 — never typed. The map is
-% production name -> twin name; identical names carry the au_ prefix only.
+% production name -> auspac name; identical names carry the au_ prefix only.
 e7map = { ...
     'rho_i_asset','au_rho_i_asset'; 'w_F_ss','au_w_F_ss'; 'w_G_ss','au_w_G_ss'; ...
     'w_N_ss','au_w_N_ss'; 'rho_stab_1','au_rho_stab_1'; 'rho_stab_2','au_rho_stab_2'; ...
@@ -49,7 +49,7 @@ assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e
 
 % ⛔ ASSERTED, NOT ASSUMED — the three structural zeros the deviation form exposes. Each is
 % ported verbatim and is inert; if production ever moves one off zero the channel goes live
-% and this fires, instead of the twin carrying an untested term. (uc_h_gap precedent.)
+% and this fires, instead of the auspac carrying an untested term. (uc_h_gap precedent.)
 assert(pprod_e('w_N_ss') == 0, ...
     'fiscal STEP E: production w_N_ss is no longer 0 — b_N and w_N are live and need a test');
 assert(pprod_e('tau_N_ss') == 0, ...
@@ -65,7 +65,7 @@ assert(contains(e7_mod_txt, e7_tauF_txt) && contains(e7_mod_txt, e7_tauN_txt), .
      'the "identically zero in deviation form" disclosure in fiscal.mod is now FALSE']);
 
 % ⭐ au_pcom_norm — THE ONE DECLARED NORMALISATION. Production's pcom_level has SS = 0
-% (au_pac.mod:3770); the twin's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of
+% (au_pac.mod:3770); the auspac's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of
 % order +4.5. Without this, AU_REV_RES_GAP would carry a constant of ~100*4.5 = 450 pp of GDP
 % straight into AU_B_G. Set from the DATA, from the same series the equation reads.
 e7_pcl  = dbase.AU_PCOM_L.data;
@@ -286,7 +286,7 @@ assert(~isempty(f7t0) && f7t1 > f7t0 + 8, 'fiscal STEP F: no usable window for t
 % WHAT IT GUARDS: production's ln_c_level / ln_ih_level are STATIONARY, SS = 0 objects that each
 % EC-correct to a stationary target inside production. ⛔ STEP G4 CORRECTION: they are PLAIN LOGS,
 % not "100*log" as this comment said -- au_pac.mod:71 and :2353 settle it and the eight x100
-% factors that inference produced are gone. The twin's AU_HH_COR / AU_IH are
+% factors that inference produced are gone. The auspac's AU_HH_COR / AU_IH are
 % RAW TRENDING $bn levels whose logs EC to the TRENDING dd-targets AU_HH_OCOR_L / AU_IH_O, so the
 % structural counterpart is the EC GAP log(X) - X_O. Getting that wrong would route an I(1) object
 % into wealth_gap and s_H_gap — which production's own wealth_gap comment forbids in terms ("the
@@ -302,9 +302,9 @@ assert(~isempty(f7t0) && f7t1 > f7t0 + 8, 'fiscal STEP F: no usable window for t
 %     AU_HH_COR  raw sd 0.2725 drift +0.9243  ->  de-trended sd 0.0427 drift +0.1181
 % Both improve on BOTH axes, which is what the port requires and what this control now tests. But
 % the AU_IH gap is only 1.7x tighter than its raw level and still carries ~2.3 sd of drift across
-% the sample: the twin's dwelling EC gap is MORE PERSISTENT than production's ln_ih_level, because
+% the sample: the auspac's dwelling EC gap is MORE PERSISTENT than production's ln_ih_level, because
 % AU_IH_O is an ESTIMATED dd-target where production's ih_hat is a stationary PAC target.
-% ⇒ wealth_gap's housing-QUANTITY leg carries more low-frequency content in the twin than in
+% ⇒ wealth_gap's housing-QUANTITY leg carries more low-frequency content in the auspac than in
 % production. That is a REAL fidelity limitation, it is one of the reasons wealth_gap is
 % adjudicated PARTIAL, and it is stated here, in the block report and in the coverage pin rather
 % than left for someone to rediscover.
@@ -495,7 +495,7 @@ assert(max(abs(b1_nres)) < 1e-12, ...
      'history construction above is wrong.'], max(abs(b1_nres)));
 
 % ⛔⛔ CONTROL B1-C2 — A STRUCTURAL DEBT GUARD, and it is the reason [B1d] is a NEW object.
-% g_dem_gap is production's PERCENT-class cumulated government-demand gap; the twin's FROZEN
+% g_dem_gap is production's PERCENT-class cumulated government-demand gap; the auspac's FROZEN
 % AU_G_GAP is the belief companion's FRACTION-class b_g_gap. No single scale is faithful to
 % both (the h-ratio test read 3.46 against 0.747), so this step builds g_dem_gap in ITS OWN
 % class and leaves the frozen state alone. THE DAY SOMEONE WIRES AU_G_GAP THROUGH THIS FILE,
@@ -589,7 +589,7 @@ dbase.AU_Q_NMK_L      = dseries(d8_q,   dbase.dates(1), 'AU_Q_NMK_L');
 dbase.AU_DLN_Q_NMK    = dseries(d8_dq,  dbase.dates(1), 'AU_DLN_Q_NMK');
 
 % ⭐⭐⭐ CONTROL C-D1 — THE INVERSION IS EXACT, AND THE CONTROL CARRIES ITS OWN POWER TEST.
-% [D0] claims AU_EPS_NMK == res_AU_YHAT_NMK_GAP identically. The twin's AU_YHAT_NMK_GAP history
+% [D0] claims AU_EPS_NMK == res_AU_YHAT_NMK_GAP identically. The auspac's AU_YHAT_NMK_GAP history
 % is generated by its own law with an unfired shock, so the inversion must return MACHINE ZERO
 % -- and if it does not, either that history has stopped satisfying supply.mod:887 or one of
 % the three coefficients is not production's, and either way [D5] and [D2] are reading
@@ -714,7 +714,7 @@ assert(f5worst < 1e-12, 'fiscal: TIER B port failed, worst |diff| %.3e on %s', f
 % ⛔ ASSERTED, NOT ASSUMED. chi_gnmk = 1 is what makes [F8]'s repair the faithful reading:
 % production's government-consumption target cumulates NON-MARKET potential at FULL weight.
 % If production ever moves it off 1, the (1-chi_gnmk)*dln_y_star leg goes live and this
-% fires rather than the twin quietly carrying a term nobody tested.
+% fires rather than the auspac quietly carrying a term nobody tested.
 assert(pprod('chi_gnmk') == 1, ...
     'fiscal: production chi_gnmk is no longer 1 — the aggregate-potential leg of AU_QN_GC_TARGET is live and needs a test');
 
@@ -735,10 +735,10 @@ gshare = dbase.AU_G(rangeOLS(end)).data / dbase.AU_YER(rangeOLS(end)).data;
 % so the remainder IS AU_REST_DEM, and it is +4.25 % of GDP at 2025Q4, not -0.16 %.
 % ⛔ THE OLD NUMBER'S INFERENCE WAS ALSO BACKWARDS. Measured over 1993Q1-2025Q4 (n=132)
 % against ABS 5206 SA chain-volume GFCF:
-%   twin AU_IB_M+AU_IB_NM+AU_IH  vs  PRIVATE GFCF : mean gap +1.64 $bn, corr 0.9968
+%   auspac AU_IB_M+AU_IB_NM+AU_IH  vs  PRIVATE GFCF : mean gap +1.64 $bn, corr 0.9968
 %                                vs  ALL SECTORS  : mean gap -20.21 $bn
-%   twin AU_REST_DEM             vs  PUBLIC GFCF  : mean gap +1.28 $bn, corr 0.7845
-% ⇒ the twin's investment series ARE private GFCF, and PUBLIC INVESTMENT SITS IN THE
+%   auspac AU_REST_DEM             vs  PUBLIC GFCF  : mean gap +1.28 $bn, corr 0.7845
+% ⇒ the auspac's investment series ARE private GFCF, and PUBLIC INVESTMENT SITS IN THE
 % REMAINDER — the remainder is exactly the right size to hold it, and the investment
 % series do NOT contain it. The old text asserted the opposite of both.
 % ⚠ NOT rangeOLS(end). This block's range ends 2026Q1, but AU_REST_DEM inherits AU_IB_M's
@@ -752,12 +752,12 @@ rem_share = rd_all(rd_ok);
 rem_date  = char(dbase.dates(rd_ok));
 
 fid = fopen('fiscal_block_report.txt', 'w');
-fprintf(fid, 'dd-twin fiscal — government consumption, SIMPLE kind=dd target\n');
+fprintf(fid, 'dd-auspac fiscal — government consumption, SIMPLE kind=dd target\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not\n');
-fprintf(fid, 'a behavioural block: the twin gives it the standard long-run closure (a stable\n');
+fprintf(fid, 'a behavioural block: the auspac gives it the standard long-run closure (a stable\n');
 fprintf(fid, 'government SHARE of output, unit elasticity IMPOSED) and lets res_AU_G be the eps_g\n');
 fprintf(fid, 'analogue. That is what opens the third parity exercise.\n\n');
 fprintf(fid, 'estimated:\n');
@@ -775,10 +775,10 @@ fprintf(fid, '  phi_g = 0 in production, ASSERTED not assumed — the whole subj
 fprintf(fid, '  C-2 row. NO output-gap leg: production''s government spending does NOT chase the cycle.\n');
 fprintf(fid, '  NATIVE FIT — comparator only (no "="): au_ecm_pac_g native %+.6f ported %+.6f ;\n', nat_ec_g, pval('au_ecm_pac_g'));
 fprintf(fid, '    au_g_pac_L1 native %+.6f ported %+.6f\n', nat_L1_g, pval('au_g_pac_L1'));
-fprintf(fid, '  ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: the twin read LAGGED ACTUAL\n');
+fprintf(fid, '  ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: the auspac read LAGGED ACTUAL\n');
 fprintf(fid, '  GDP (a share rule, so G MOVED WITH the cycle — opposite-signed to production by\n');
 fprintf(fid, '  construction); production''s ln_QN_gc_target cumulates POTENTIAL growth at\n');
-fprintf(fid, '  (g_g - g_y) = 0, so its level IS potential. The twin now reads AU_YSTAR_L(-1).\n');
+fprintf(fid, '  (g_g - g_y) = 0, so its level IS potential. The auspac now reads AU_YSTAR_L(-1).\n');
 fprintf(fid, '\nestimated:\n');
 for nm = {'au_fisc_tar_const','au_g_o_drift','au_g_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
@@ -794,7 +794,7 @@ fprintf(fid, '  ⭑ COMPUTED, not asserted. This line read a HARDCODED "-0.16 %%
 fprintf(fid, '    under a heading promising "checkable arithmetic rather than an assumption".\n');
 fprintf(fid, '  ⛔ AND ITS INFERENCE WAS BACKWARDS. It said public investment "already sits inside\n');
 fprintf(fid, '    one of the investment series" because the remainder was "far too small". Measured\n');
-fprintf(fid, '    over 1993Q1-2025Q4 (n=132) against ABS 5206 SA chain-volume GFCF: the twin''s\n');
+fprintf(fid, '    over 1993Q1-2025Q4 (n=132) against ABS 5206 SA chain-volume GFCF: the auspac''s\n');
 fprintf(fid, '    AU_IB_M+AU_IB_NM+AU_IH tracks PRIVATE GFCF (mean gap +1.64 $bn, corr 0.9968) and\n');
 fprintf(fid, '    NOT all sectors (-20.21 $bn), while AU_REST_DEM tracks PUBLIC GFCF (+1.28 $bn).\n');
 fprintf(fid, '  ⇒ PUBLIC INVESTMENT IS IN THE REMAINDER, NOT IN THE INVESTMENT SERIES. The block\n');
@@ -802,7 +802,7 @@ fprintf(fid, '    still ships CONSUMPTION only, but the reason is scope, not dou
 fprintf(fid, '    dln_ig (au_pac.mod:3102) is therefore PORTABLE without double-counting AU_IB_*.\n');
 fprintf(fid, '\n=== M6 STAGE 7 STEP E: THE FISCAL SECTOR ACCOUNTS — THE NAMED DEBT, PAID ===\n');
 fprintf(fid, 'The line that stood here until 2026-08-29 read: "NAMED DEBT: production''s fiscal RULE\n');
-fprintf(fid, 'is not ported. The twin has no debt, no deficit and no tax block, so a rule reacting to\n');
+fprintf(fid, 'is not ported. The auspac has no debt, no deficit and no tax block, so a rule reacting to\n');
 fprintf(fid, 'any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THREE. 27 rows ported from\n');
 fprintf(fid, 'au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window %s.\n', e7_win);
 fprintf(fid, '  PORT LANDED (all %d values equal production''s to 1e-12): worst |diff| %.3e on %s\n', ...
@@ -814,12 +814,12 @@ end
 fprintf(fid, '\n=== DERIVED (computed from the data by this script, not read and not typed) ===\n');
 fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample. DECLARED\n', 'au_pcom_norm', pval('au_pcom_norm'));
 fprintf(fid, '    NORMALISATION: production''s pcom_level has SS = 0 (au_pac.mod:3770) where the\n');
-fprintf(fid, '    twin''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\n');
+fprintf(fid, '    auspac''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\n');
 fprintf(fid, '    ~%.0f pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.\n', 100*pval('au_pcom_norm'));
-fprintf(fid, '\n⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live twin objects and is\n');
-fprintf(fid, 'READ BY NOTHING. Production''s four escape routes are all closed twin-side today:\n');
+fprintf(fid, '\n⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live auspac objects and is\n');
+fprintf(fid, 'READ BY NOTHING. Production''s four escape routes are all closed auspac-side today:\n');
 fprintf(fid, '  tr_H_fisc/tau_G -> tr_H_real_gap -> c_hat : consumption.mod:19, the beta_cl/ct/cp\n');
-fprintf(fid, '                                             legs "read states the twin lacks"\n');
+fprintf(fid, '                                             legs "read states the auspac lacks"\n');
 fprintf(fid, '  tau_G           -> ph_eq                  : same, not wired\n');
 fprintf(fid, '  cp_gap          -> i_10y_eh -> s_gap      : AU_I10Y_GAP reads AU_I_GAP only, and\n');
 fprintf(fid, '                                             alpha_s_rlong is S-3 (financial.mod:252)\n');
@@ -850,7 +850,7 @@ fprintf(fid, '⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_R
 fprintf(fid, '  std(AU_WEALTH_GAP) = %.6e. Both > 0. PASSED.\n', f7_wlt_std);
 fprintf(fid, '⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.\n');
 fprintf(fid, '  It guards the two seams where production''s ln_c_level / ln_ih_level are STATIONARY\n');
-fprintf(fid, '  SS=0 objects and the twin''s AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it\n');
+fprintf(fid, '  SS=0 objects and the auspac''s AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it\n');
 fprintf(fid, '  wrong routes an I(1) object into wealth_gap/s_H_gap, which production''s own comment\n');
 fprintf(fid, '  forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").\n');
 fprintf(fid, '                    raw sd    raw drift   det sd    det drift\n');
@@ -863,7 +863,7 @@ fprintf(fid, '  ⭐ AND THE MEASUREMENT IT FORCED IS A REAL, DISCLOSED FIDELITY 
 fprintf(fid, '  is only 1.7x tighter than its raw level and still carries ~2.3 sd of drift, because\n');
 fprintf(fid, '  AU_IH_O is an ESTIMATED dd-target where production''s ih_hat is a stationary PAC\n');
 fprintf(fid, '  target. ⇒ wealth_gap''s housing-QUANTITY leg carries MORE low-frequency content in\n');
-fprintf(fid, '  the twin than in production. That is one of the reasons wealth_gap is PARTIAL.\n');
+fprintf(fid, '  the auspac than in production. That is one of the reasons wealth_gap is PARTIAL.\n');
 fprintf(fid, '  ⚠ C3 carries a NEGATIVE CONTROL (de-mean-only must NOT pass the drift test), so it\n');
 fprintf(fid, '  cannot be vacuously true — the §1.-121 class.\n');
 fprintf(fid, '⛔ DEAD LEGS, ASSERTED NOT ASSUMED: alpha_wtH_u = 0 (wt_H''s slack leg) and\n');
@@ -871,7 +871,7 @@ fprintf(fid, '  kappa_nfa = 0 (wealth_gap''s nfa_gdp leg). ⭐ THE SECOND IS A C
 fprintf(fid, '  STANDING WORKFLOW: M6_STAGES_6_TO_8.md §3.3 files wealth_gap under STAGE 6 with\n');
 fprintf(fid, '  nfa_gdp as its blocker. The coefficient is ZERO and is a CLOSED register item, so\n');
 fprintf(fid, '  the row was never STAGE 6''s. It is ported here, PARTIAL (the zero-weighted leg is\n');
-fprintf(fid, '  DROPPED, not written out, because nfa_gdp cannot exist in the twin yet — i_lh''s rule).\n');
+fprintf(fid, '  DROPPED, not written out, because nfa_gdp cannot exist in the auspac yet — i_lh''s rule).\n');
 fprintf(fid, '\n=== PORTED, STEP F (READ from model_object.json — never typed) ===\n');
 for k = 1:size(f7map,1)
     fprintf(fid, '  %-24s = %+.16g   <- production %s\n', f7map{k,2}, pval(f7map{k,2}), f7map{k,1});
@@ -913,10 +913,10 @@ fprintf('STEP G4 E1: no surviving x100 on a log-level or log-difference object i
 fprintf(fid, '\n⭐ UNITS — every regressor bridged into PRODUCTION''s own class, coefficient VERBATIM.\n');
 fprintf(fid, '  yhat_au FRACTION -> AU_Y_GAP FRACTION : no bridge\n');
 fprintf(fid, '  dln_x - g_x PERCENT -> diff(log)-g/100 : x100. MEASURED, not argued — production\n');
-fprintf(fid, '    yhat_dom (:3110) and the twin''s AU_YHAT_DOM share the coefficient and differ by\n');
+fprintf(fid, '    yhat_dom (:3110) and the auspac''s AU_YHAT_DOM share the coefficient and differ by\n');
 fprintf(fid, '    /100 on the regressor. ⛔ STEP G4: the CONCLUSION drawn from that in STEP F --\n');
 fprintf(fid, '    "so production''s ln_*_level is 100*log" -- is REFUTED; see the STEP G3/G4\n');
-fprintf(fid, '    section below. The /100 is a fact about the TWIN''s own g constant.\n');
+fprintf(fid, '    section below. The /100 is a fact about the AUSPAC''s own g constant.\n');
 fprintf(fid, '  pcom_level PERCENT, SS=0 -> AU_PCOM_L RAW log : x100 AND de-meaned by\n');
 fprintf(fid, '    the DECLARED NORMALISATION au_pcom_norm — value and reason in the DERIVED\n');
 fprintf(fid, '    section above, at full precision.\n');
@@ -934,7 +934,7 @@ fprintf(fid, '     SUBTRACTED INSIDE ONE BRACKET, so a +1pp output gap and a +1p
 fprintf(fid, '     deviation enter b_H a factor of 100 apart. Ported with each leg in its own\n');
 fprintf(fid, '     production class, so AU_B_H reproduces the seam exactly. FOR M8, beside G20.\n');
 fprintf(fid, '\n⛔ PARTIAL, PERMANENTLY, FOR 20 OF THE 27: everything reading i_F/i_G/i_H/i_N inherits\n');
-fprintf(fid, 'the CLOSED R-B3 ruling (i_10y IS i_10y_eh; chi_i10y_u = chi_i10y_pv = 0). The twin has\n');
+fprintf(fid, 'the CLOSED R-B3 ruling (i_10y IS i_10y_eh; chi_i10y_u = chi_i10y_pv = 0). The auspac has\n');
 fprintf(fid, 'AU_I10Y_GAP, the analogue of pv_i ALONE where production''s i_10y_eh = pv_i + tp + cp_gap.\n');
 fprintf(fid, 'That is a RULING, not a data gap — do not open a search for i_10y.\n');
 fprintf(fid, '⭑ cp_gap is NOT wired into AU_I10Y_GAP here. It would be a real fidelity gain AND a\n');
@@ -952,13 +952,13 @@ for i = 1:numel(M_.param_names)
 end
 fprintf(fid, '\n⭐⭐⭐ M6 STAGE 7 STEP G3/G4 — EIGHT 100x FACTORS REMOVED, AND THE INFERENCE THAT\n');
 fprintf(fid, 'PUT THEM HERE IS REFUTED BY PRODUCTION''S OWN WORDS.\n');
-fprintf(fid, '  STEP F argued [stated]: "production yhat_dom (:3110) and the twin''s AU_YHAT_DOM\n');
+fprintf(fid, '  STEP F argued [stated]: "production yhat_dom (:3110) and the auspac''s AU_YHAT_DOM\n');
 fprintf(fid, '  share the coefficient and differ by /100 on the regressor, SO production''s\n');
 fprintf(fid, '  ln_*_level is 100*log and its dln_* are %%/q." The measurement is right; the\n');
 fprintf(fid, '  INFERENCE IS BACKWARDS. au_pac.mod:71 declares dln_c as "de-drifted Delta\n');
 fprintf(fid, '  ln_c_level plus the %%/q drift g_y; live uses take (dln_c - g_c)", and :2353 gives\n');
 fprintf(fid, '  dln_c = (ln_c_level - ln_c_level(-1)) + g_y with g_c = g_y = 0.75. The drift\n');
-fprintf(fid, '  CANCELS. Production needs no bridge; the TWIN needs /100 on its own g CONSTANT.\n');
+fprintf(fid, '  CANCELS. Production needs no bridge; the AUSPAC needs /100 on its own g CONSTANT.\n');
 fprintf(fid, '  ⇒ (dln_z - g_z) is FRACTION for every z and ln_*_level are PLAIN LOGS.\n');
 fprintf(fid, '  REMOVED: [H12] AU_S_H_GAP, [H17] AU_WEALTH_GAP (LIVE via STEP G, G3);\n');
 fprintf(fid, '           [S7] AU_B_G x2, [S9] AU_B_H x2, [S8] AU_B_F, [H5] AU_MAPU_HAT (G4).\n');
@@ -966,7 +966,7 @@ fprintf(fid, '  ⛔ NOT TOUCHED, and the contrast is the point: the AU_PCOM_L x1
 fprintf(fid, '  AU_REV_RES_GAP and AU_PROP_H_REAL_GAP are CORRECT -- pcom_level IS percent and\n');
 fprintf(fid, '  production divides it by 100 itself (:3385). One bridge wrong, one right.\n');
 fprintf(fid, '  ⚖ G21 IS WITHDRAWN. It raised b_H''s w_c*(yhat_au - (dln_c - g_c)) as a 100x seam\n');
-fprintf(fid, '  INSIDE PRODUCTION. There is none: both legs are fraction. The seam was the twin''s.\n');
+fprintf(fid, '  INSIDE PRODUCTION. There is none: both legs are fraction. The seam was the auspac''s.\n');
 fprintf(fid, '  ⭐ AU_B_G WAS NOT A SINK. It feeds AU_TAU_G_GAP -> AU_TR_H_REAL_GAP -> the LIVE\n');
 fprintf(fid, '  c_hat at beta_ct -- a path STEP G opened. At x100 a 1%% government-consumption\n');
 fprintf(fid, '  growth deviation moved the consumption target by -0.176 in LOG units.\n');
@@ -997,7 +997,7 @@ fprintf(fid, '  AU_NMK_TREND identically zero on history, so its accumulation mu
 fprintf(fid, '  The upstream half of C1b is a DEBT GUARD: the day AU_NMK_TREND gains a\n');
 fprintf(fid, '  history it fires and names the control that has to be restored.\n');
 fprintf(fid, '  CONTROL B1-C2 (AU_G_GAP still absent from fiscal.mod code): PASS\n');
-fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live auspac equation reads any of the four, so\n');
 fprintf(fid, '  the tranche predicts 0 of 136 parity legs move. Recording it here so a later\n');
 fprintf(fid, '  reader knows the zero was PREDICTED, not discovered.\n');
 
@@ -1034,7 +1034,7 @@ fprintf(fid, '  Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ra
 fprintf(fid, '  pf_phase2_probe.m:259 -- which PASSED at relres 1.012e-14 the run before -- failed\n');
 fprintf(fid, '  at CORRECTNESS relres 2.600e-03 on AU_SUP_REC_E @Q187 against a 1e-10 wall, then\n');
 fprintf(fid, '  stopped, taking LEG B, the terminal-condition table and LEG C with it.\n');
-fprintf(fid, '  ⭐ CAUSE, and it is the MIRROR IMAGE of the artefact 1.-95 fixed: pf_resid_twin.m\n');
+fprintf(fid, '  ⭐ CAUSE, and it is the MIRROR IMAGE of the artefact 1.-95 fixed: pf_resid_auspac.m\n');
 fprintf(fid, '  divides each residual by its own equation''s scale and guards only S == 0 EXACTLY.\n');
 fprintf(fid, '  sup_rec_E''s three variables are all NEAR zero and none is exactly zero, so the\n');
 fprintf(fid, '  denominator is ~1e-7 while the numerator is the solver''s ordinary absolute floor\n');
@@ -1048,7 +1048,7 @@ fprintf(fid, '  builds AU_K_G_L in the data layer, so only AU_NMK_RESID -- built
 fprintf(fid, '  the chain out of supply. Moving it to build_dbase.m is a DATA-LAYER change for\n');
 fprintf(fid, '  exactly zero numerical content (theta_dem_nmk = 0), which the principal owns.\n');
 fprintf(fid, '  CONTROL C-D4 watches that precondition, so it fires the day the deferral ends.\n');
-fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so\n');
+fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live auspac equation reads any of the five, so\n');
 fprintf(fid, '  this tranche shares TRANCHE B1''s prediction -- 0 of 136 parity legs move.\n');
 
 fprintf(fid, '\nFISCAL BLOCK: PORTED\n');

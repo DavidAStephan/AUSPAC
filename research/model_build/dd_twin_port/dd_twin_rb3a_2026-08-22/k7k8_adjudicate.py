@@ -23,7 +23,7 @@ BACKWARD = ['gates/pilot_gate_report.txt', 'parity/monetary_irf_report.txt',
             'parity/tot_parking_report.txt', 'parity/govt_shock_report.txt',
             'parity/cutover_package_report.txt']
 FORWARD = ['probes/pf_phase2_report.txt', 'parity/pf_monetary_irf_report.txt',
-           'parity/pf_e2_e3_report.txt', 'gates/pf_gates_twin_report.txt']
+           'parity/pf_e2_e3_report.txt', 'gates/pf_gates_auspac_report.txt']
 STAMP = re.compile(r'run stamp|stamp:|wall = |built 20')
 
 
@@ -53,8 +53,8 @@ def head_bytes(relpath):
 def main():
     out, fails = [], []
     p = out.append
-    p('dd-twin R-B3(a) K7/K8 -- ROW 4b-M1, scored from two archives (before/ = FIN-OFF at L49A,')
-    p('after_FIN_ON/ = the same battery with DD_TWIN_FIN=1). READ-ONLY: FIN_DEFAULT unchanged.')
+    p('dd-auspac R-B3(a) K7/K8 -- ROW 4b-M1, scored from two archives (before/ = FIN-OFF at L49A,')
+    p('after_FIN_ON/ = the same battery with AUSPAC_FIN=1). READ-ONLY: FIN_DEFAULT unchanged.')
     p('=' * 94)
     p('')
     # ---- P1/P2 the pre-check, recomputed so the row quotes an artefact -------------------------
@@ -66,7 +66,7 @@ def main():
         hb = head_bytes('research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/before/' + f)
         if hb is None:
             continue
-        d = sum(1 for x in difflib.unified_diff(hb, lines(os.path.join(REPO, 'dd_twin', f)))
+        d = sum(1 for x in difflib.unified_diff(hb, lines(os.path.join(REPO, 'auspac', f)))
                 if x[:1] in '+-' and not x.startswith(('---', '+++')))
         if d:
             nfile += 1; nline += d
@@ -91,29 +91,29 @@ def main():
         p('    %-40s re-run: %-5s (%s -> %s)' % (f, rerun, sb, sa))
         if not rerun:
             fails.append('K8 CONTROL: %s was NOT re-run with FIN on -- its 0-diff is a copy' % f)
-    p('  ⭐ STRUCTURAL, and stated NARROWLY -- 41 files under dd_twin/ call build_joint_mce, so')
-    p('     "exactly one script in the twin" would be false. What is true and checked here: NONE')
+    p('  ⭐ STRUCTURAL, and stated NARROWLY -- 41 files under auspac/ call build_joint_mce, so')
+    p('     "exactly one script in the auspac" would be false. What is true and checked here: NONE')
     p('     of K8''s five scripts calls it, and neither does their runner run_pilot.m.')
     for nm in ('gates/pilot_gate.m', 'parity/monetary_irf.m', 'parity/tot_parking.m',
                'parity/govt_shock.m', 'parity/cutover_package.m', 'run_pilot.m'):
-        src = open(os.path.join(REPO, 'dd_twin', nm), encoding='utf-8').read()
+        src = open(os.path.join(REPO, 'auspac', nm), encoding='utf-8').read()
         c = src.count('build_joint_mce')
         p('       %-32s build_joint_mce occurrences: %d' % (nm, c))
         if c:
             fails.append('K8 STRUCTURAL: %s calls build_joint_mce' % nm)
     p('')
     p('  ⛔⛔ ARM 1 IS TRUE BY CONSTRUCTION AND IS NOT A CONTROL -- SAID BEFORE IT IS READ.')
-    p('     DD_TWIN_FIN has EXACTLY ONE reader in the whole twin (build_joint_mce.m), and no')
+    p('     AUSPAC_FIN has EXACTLY ONE reader in the whole auspac (build_joint_mce.m), and no')
     p('     backward-battery script calls build_joint_mce, so the isolated arm COULD NOT HAVE')
     p('     MOVED whatever the state. Its zero is a consequence of the wiring, not a measurement.')
     p('     ⭐ K8 IS ANSWERED STRUCTURALLY; the arms CONFIRM that answer, they do not establish it.')
-    rd = subprocess.run(['grep', '-rl', 'DD_TWIN_FIN', os.path.join(REPO, 'dd_twin')],
+    rd = subprocess.run(['grep', '-rl', 'AUSPAC_FIN', os.path.join(REPO, 'auspac')],
                         capture_output=True, text=True).stdout.split()
     rd = [x for x in rd if x.endswith('.m')]
-    p('     DD_TWIN_FIN readers under dd_twin/: %d -- %s'
+    p('     AUSPAC_FIN readers under auspac/: %d -- %s'
       % (len(rd), ', '.join(os.path.relpath(x, REPO) for x in rd)))
     if len(rd) != 1:
-        fails.append('K8 STRUCTURAL: DD_TWIN_FIN has %d readers, not 1 -- re-derive the argument' % len(rd))
+        fails.append('K8 STRUCTURAL: AUSPAC_FIN has %d readers, not 1 -- re-derive the argument' % len(rd))
     p('')
     p('  ARM 1 -- ISOLATED: the pilot re-run with FIN on while the FORWARD reports on disk are the')
     p('  FIN-OFF ones. CONFIRMS the structural answer; see the caveat above.')
@@ -156,7 +156,7 @@ def main():
             ('§6.2 verdict line', 'parity/pf_monetary_irf_report.txt', r'PF PARITY \(§6\.2'),
             ('§6.2 fx pin', 'parity/pf_monetary_irf_report.txt', r'FX_Q1_POS_PIN: '),
             ('§6.3 ALL WALLS PASS', 'parity/pf_e2_e3_report.txt', r'PF E2/E3 \(§6\.3\):'),
-            ('PF gates', 'gates/pf_gates_twin_report.txt', r'PF GATES \(twin')]
+            ('PF gates', 'gates/pf_gates_auspac_report.txt', r'PF GATES \(auspac')]
     for name, f, pat in CRIT:
         b, a = token(os.path.join(BEF, f), pat), token(os.path.join(AFT, f), pat)
         moved = (b != a)
@@ -189,8 +189,8 @@ def main():
     p('  K7 §6.2: %s  (DECISION_RULE.md:113 -- "fx_ok flips in §6.2" is a NAMED KILL)' % k7)
     if k7 == 'KILL':
         fails.append('K7: fx_ok flipped in §6.2 under FIN ON')
-    gb = token(os.path.join(BEF, 'gates/pf_gates_twin_report.txt'), r'PF GATES \(twin')
-    ga = token(os.path.join(AFT, 'gates/pf_gates_twin_report.txt'), r'PF GATES \(twin')
+    gb = token(os.path.join(BEF, 'gates/pf_gates_auspac_report.txt'), r'PF GATES \(auspac')
+    ga = token(os.path.join(AFT, 'gates/pf_gates_auspac_report.txt'), r'PF GATES \(auspac')
     p('  ⚠ PF gates read the SAME token in both states, so criterion 4 was ALREADY not met with')
     p('    FIN OFF and is NOT a consequence of the extension: %s' % ('identical' if gb == ga else 'DIFFERENT'))
     p('  ⛔ hyb_monetary_irf_report.txt is VOID (C-H8 false: the env var changes the default path,')

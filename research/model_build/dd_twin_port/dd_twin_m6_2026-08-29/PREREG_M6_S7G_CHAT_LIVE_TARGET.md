@@ -189,15 +189,15 @@ structurally if any share or propensity is misread.
 ## §7 RUN PLAN — rules 1–17
 
 1. Snapshot `parity/equivalence_legs.csv` — **DONE, 11:23**, to the scratchpad. (rule 2)
-2. `zsh dd_twin/run_block_check.sh consumption S7G1` — the P1/K1 test. ⭑ For **this** block a
+2. `zsh auspac/run_block_check.sh consumption S7G1` — the P1/K1 test. ⭑ For **this** block a
    block check is genuinely cold w.r.t. the six states (§2.4), which is *not* true in general
    (rule 17).
 3. Guards off the critical path while MATLAB runs (rule 6).
-4. `zsh dd_twin/run_step.sh S7G2` — the full battery. Poll for `dd_twin/S7G2.done`, and accept it
+4. `zsh auspac/run_step.sh S7G2` — the full battery. Poll for `auspac/S7G2.done`, and accept it
    only if **newer than `S7G2_pilot.log`** (rule 3) and the after-image's mtime beats the run's
    start (rule 2 / trap 30).
 5. `diff_legs.py` on the snapshot — **leg verdicts, never totals** (rule 3 of the tool list).
-6. ⭐ **THE COLD-START TEST — run it whether or not P1 holds.** `rm dd_twin/data/dbase_updated.mat`,
+6. ⭐ **THE COLD-START TEST — run it whether or not P1 holds.** `rm auspac/data/dbase_updated.mat`,
    full battery again as `S7G3`; it must reproduce `S7G2` with the same `mod_sha1`, the same
    dims and 136 identical legs. That is §3.2's acceptance test for (C), and it is equally the
    acceptance test for "no second pass was needed".

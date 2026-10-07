@@ -5,7 +5,7 @@
 **Pre-registered BEFORE the run and not edited after.** Stage 1(b) of the roadmap;
 production's own E2/E3 exhibits are `dynare/pf/pf_e2_double_shock_run.m` /
 `pf_e3_forward_guidance_run.m` (§1.-67), whose constructions this ports. Executed by the
-new `dd_twin/parity/pf_e2_e3.m` (CWD = `dd_twin/model/`, judged by its report token).
+new `auspac/parity/pf_e2_e3.m` (CWD = `auspac/model/`, judged by its report token).
 R6 and the §1.-85 horizon disclosure travel with every forward number. Both twin
 regimes run: twin-R0 (backward) and twin-PF (the m=1 MCE variant), the §1.-85
 configuration, PESTAR derived once at 2T = 400 and held fixed, trend-OFF baseline.

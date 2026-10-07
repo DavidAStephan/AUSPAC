@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 2 (ledger 3.3b) — THE R8 ADMISSION MEASUREMENT (no battery, no MATLAB, no model change)
 Tag: (none — measured from artefacts already on disk)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/r8_admission_probe.py, dd_twin/probes/r8_admission_report.txt, research/model_build/dd_twin_port/lean/ROW_3.3b.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/r8_admission_probe.py, auspac/probes/r8_admission_report.txt, research/model_build/dd_twin_port/lean/ROW_3.3b.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_3.3b/
 
 ## Object — what §1.-343 left unmeasured
@@ -14,7 +14,7 @@ object is `twin_at_cert_peak / cert`, NOT the argmax** — validated at P4 again
 **unread — the cert-peak ratios for L35B, pre_4c_H3 and shipped**, which P1/P2/P3 predict.
 
 ## Edits
-1. `dd_twin/probes/r8_admission_probe.py` (NEW) — per leg × state prints cert, `twin_at_cert_peak`, the
+1. `auspac/probes/r8_admission_probe.py` (NEW) — per leg × state prints cert, `twin_at_cert_peak`, the
    ratio, BOTH lobes and `t1b_sign_ok`, and localises the flip by ported-row count; the 0.05 wall is
    **PARSED from STANDING_CLAUSES.md**, never typed. 2. `r8_admission_report.txt` (NEW) — the evidence.
 
@@ -28,7 +28,7 @@ object is `twin_at_cert_peak / cert`, NOT the argmax** — validated at P4 again
 | P7 | both lobes printed for every leg × state | trap 1: a decomposition printing two halves gets read as one half |
 | P8 | shipped state: both legs `t1b_sign_ok = 1` (sign CORRECT); L35B: both `0` | if the shipped legs were already wrong-signed, the "the port breaks a working leg" reading is false and R18's upstream-prices attribution survives |
 
-## VERDICT — 2026-09-07 (every number from `dd_twin/probes/r8_admission_report.txt`)
+## VERDICT — 2026-09-07 (every number from `auspac/probes/r8_admission_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1+P2 | **MET** | `eps_ustar` min **0.7043** (14.1× the wall), `eps_pop_bar` min **0.7908** (15.8×); every state above the wall, both legs |

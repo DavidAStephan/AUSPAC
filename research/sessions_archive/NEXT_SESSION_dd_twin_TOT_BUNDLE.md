@@ -9,7 +9,7 @@
 > wrong. ⭑ **Its MEASUREMENTS all stand and are reused by the successor; its VERDICTS do not.**
 
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 | written: 2026-08-25 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object auspac/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 | written: 2026-08-25 -->
 
 **Invoke:** *"read and implement research/sessions_archive/NEXT_SESSION_dd_twin_TOT_BUNDLE.md"*
 
@@ -183,7 +183,7 @@ the import price elasticity, which is a real negative result to start from.
 - **A NEW PROBE'S OWN PROSE CAN TRIP CHECK T.** Adjudicate once, with the reason.
 - **`T7` reads −0.01630 vs `|.| < 0.01` since P66** — ruled NOT a K1 (§1.-157). Expect it.
 - **`rb3a_probe` has not solved since P67C** — NOT a K1 (§1.-163(7)).
-- **Blocks run with CWD = their own directory**; probes run with **CWD = `dd_twin/model/`** and are
+- **Blocks run with CWD = their own directory**; probes run with **CWD = `auspac/model/`** and are
   called BY NAME with `probes/` and `parity/` on the path.
 - ⚠ **A per-block UNPORTED rise is EXPECTED when DEFECTs are paid** (§1.-167(1)). **`TOTALGAP` is
   the ratchet that carries the monotone claim.**
@@ -195,20 +195,20 @@ Cumulative steps on an unsealed, uncommitted tree. Pre-register each in
 **K1/K2/K4/K6**. Amendments **between** passes, never after — and **record them in the artefact**
 (§1.-169's §0.2 is the worked example). Check Z is a per-step diagnostic and the final acceptance;
 `equivalence_pin.txt`'s DEFECT ratchet stays at ZERO.
-**Run:** `zsh dd_twin/run_step.sh P<n>` (~15 min). **Judge by the tokens in `dd_twin/P<n>.done`,
+**Run:** `zsh auspac/run_step.sh P<n>` (~15 min). **Judge by the tokens in `auspac/P<n>.done`,
 never the exit code.** A probe alone needs only its own `run_*.m` and its report token.
 Preserve evidence under `p<n>_step/` (or `p<n>_killed/` + the reverted diff).
 
 ## §6 GUARDS — all seven after every step
 ```
-python3 dd_twin/aux/check_provenance.py        # V
-python3 dd_twin/aux/check_twin_claims.py       # T
-python3 dd_twin/aux/check_twin_structure.py    # X
-python3 dd_twin/aux/check_ledger_freshness.py  # L
-python3 dd_twin/aux/check_claim_names.py       # R
-python3 dd_twin/aux/check_cherrypick.py        # S
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the 24 OPEN DEFECTs
-python3 dd_twin/aux/check_equivalence.py --controls   # five controls; ALL must fire
+python3 auspac/aux/check_provenance.py        # V
+python3 auspac/aux/check_auspac_claims.py       # T
+python3 auspac/aux/check_auspac_structure.py    # X
+python3 auspac/aux/check_ledger_freshness.py  # L
+python3 auspac/aux/check_claim_names.py       # R
+python3 auspac/aux/check_cherrypick.py        # S
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the 24 OPEN DEFECTs
+python3 auspac/aux/check_equivalence.py --controls   # five controls; ALL must fire
 ```
 Limits, stated: **R** checks EXISTENCE not correctness (**`gamma_x_w` was its third live miss —
 every name existed and only the OBJECT was one term short**). **S** proves an equation SURVIVED, not

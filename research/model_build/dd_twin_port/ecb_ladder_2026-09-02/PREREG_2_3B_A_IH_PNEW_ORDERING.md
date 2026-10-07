@@ -37,12 +37,12 @@ from that measurement with the reason. The history itself is not switched to the
 state of every dwelling leg for a reason unrelated to the leg (a separate row if ever).
 
 ## §1 WHAT IS BUILT — five files
-- **`dd_twin/blocks/dwelling_deflator.m`** (NEW, PILOT 7a): the STEP F history, hoisted verbatim (parameters via `pprod`, no model).
-- **`dd_twin/run_pilot.m`**: 7a `dwelling_deflator`, 7b employment, 7c prices, **7d dwelling**, 7e wages, 7f trade, 7g fiscal.
-- **`dd_twin/blocks/dwelling.mod`**: `varexo` gains `AU_P_IH_L`, `AU_P_C_L` (foreign reads, trap 35/41); `parameters` gains
+- **`auspac/blocks/dwelling_deflator.m`** (NEW, PILOT 7a): the STEP F history, hoisted verbatim (parameters via `pprod`, no model).
+- **`auspac/run_pilot.m`**: 7a `dwelling_deflator`, 7b employment, 7c prices, **7d dwelling**, 7e wages, 7f trade, 7g fiscal.
+- **`auspac/blocks/dwelling.mod`**: `varexo` gains `AU_P_IH_L`, `AU_P_C_L` (foreign reads, trap 35/41); `parameters` gains
   `au_ih_pnew` (placeholder 0.1736, READ in `.m`); the LIVE target line gains the leg with its `/100` VISIBLE (both levels PERCENT →
   the gap is FRACTION, like `AU_UC_H_GAP`); the ordering comment restated `[superseded]`.
-- **`dd_twin/blocks/dwelling.m`**: `set_param_value('au_ih_pnew', pprod('a_ih_pnew'))` + assert to 1e-12; STEP F becomes a
+- **`auspac/blocks/dwelling.m`**: `set_param_value('au_ih_pnew', pprod('a_ih_pnew'))` + assert to 1e-12; STEP F becomes a
   VERIFICATION of the hoisted series (rebuilt locally, asserted identical to 1e-12 — 2.3b-C2); the two levels join the range mask;
   the live-law control (2.3b-C3) and the unit-class guard (2.3b-C4); report lines restated (`a_ih_pnew` PORTED, the "absent for an
   ordering reason" paragraph `[superseded]`).
@@ -75,7 +75,7 @@ coefficient on a fraction regressor; 2.3b-C5 RULE 15: no new equation, but the t
    restore battery). A K0 kill from R-B3(a) is the per-vintage archive, not a kill.
 2. Check **Z** grows **unadjudicated**, or TOTALGAP/INSIDE worsens **and** is unattributable ⇒ **REVERT**.
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT**, with these pre-registered qualifications:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill; `T1:INVERTED` kills.
 4. Any control fails ⇒ **STOP**.
 5. Check **H**: the `AU_IH_TARGET` ZIMIC row may be RE-PINNED from the measured wedge (its history is belief-form by design, §0); any

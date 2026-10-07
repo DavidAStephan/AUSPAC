@@ -5,7 +5,7 @@ addpath('/Applications/MATLAB_R2026a.app/bin'); %#ok<MCAP>
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))));  % .../AUSPAC/research
-root = fullfile(fileparts(root), 'dd_twin');
+root = fullfile(fileparts(root), 'auspac');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 global M_ options_ %#ok<NUSED>
 cd(fullfile(root,'model'));

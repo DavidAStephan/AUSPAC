@@ -4,28 +4,28 @@
 % (the R-B3(a) financial extension) with the m=1 PAC host rewrite SKIPPED. No shipped file
 % is edited; no pin is written; no battery is owed (C7/C8 assert mod_sha1/pins unchanged).
 %
-% TEMPLATE: dd_twin/probes/rb3a_probe.m (the K-leg structure, the B7 restore idiom, the
-% k0b byte-diff counter) + dd_twin/parity/pf_monetary_irf.m:150-390 (the eight-leg
-% construction, fx_ok, fx_phase) + dd_twin/probes/cq16_sgap_legs_probe.m (report/token
+% TEMPLATE: auspac/probes/rb3a_probe.m (the K-leg structure, the B7 restore idiom, the
+% k0b byte-diff counter) + auspac/parity/pf_monetary_irf.m:150-390 (the eight-leg
+% construction, fx_ok, fx_phase) + auspac/probes/cq16_sgap_legs_probe.m (report/token
 % idiom). pf_exhibit_setup.m is NOT reusable here (E1's note): it hardcodes
 % build_joint_mce() with no mode, 'consumption_joint_mce', and the PESTAR fixed point --
 % none of which exist in this mode (a.ipe is empty; pf_termpe:189 would assert-fail on an
 % empty PE index set).
 %
 % ⚠ PRINTED ONLY. This probe must NOT create, read-to-gate, append to or rewrite
-% dd_twin/aux/fx_q1_pos_pin.txt or fx_phase_pin.txt -- those ratchets are the PF regime's
+% auspac/aux/fx_q1_pos_pin.txt or fx_phase_pin.txt -- those ratchets are the PF regime's
 % (fin-OFF / Form-A MCE) and their HYBRID rows are row 4c-H3's, not built here.
 %
-% CWD = dd_twin/model/, called BY NAME (rb3a's contract). MATLAB may segfault at teardown
+% CWD = auspac/model/, called BY NAME (rb3a's contract). MATLAB may segfault at teardown
 % after PF runs (§1.-66) -- judge by the report token, never the exit code.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hybrid_exhibit_probe: CWD must be dd_twin/model');
-root   = fileparts(pwd);                                  % dd_twin/
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hybrid_exhibit_probe: CWD must be auspac/model');
+root   = fileparts(pwd);                                  % auspac/
 repo   = fileparts(root);                                 % repo root
 report = fullfile(root, 'probes', 'hybrid_exhibit_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin HYBRID EXHIBIT PROBE -- ladder row 4c-H1 (register, instrument stage; probe-only\n');
+frep('dd-auspac HYBRID EXHIBIT PROBE -- ladder row 4c-H1 (register, instrument stage; probe-only\n');
 frep('tag L36P, no battery owed). Rule: STAGE_SPEC_4C_H1_HYBRID_MODE.md.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('R6: PF certifies EXISTENCE only. Units: AU_I_GAP and AU_I10Y_GAP are both percent/quarter;\n');
@@ -50,12 +50,12 @@ for i = 1:numel(pinNames)
     [~, r] = system(sprintf('git hash-object %s', fullfile(root,'aux',pinNames{i})));
     pinShaEntry{i} = strtrim(r);
 end
-% C7 scope (orchestrator V2, 2026-09-06, BEFORE the first run): dd_twin/model ONLY -- the one
-% directory this probe writes. dd_twin/parity and dd_twin/gates are being edited by a
+% C7 scope (orchestrator V2, 2026-09-06, BEFORE the first run): auspac/model ONLY -- the one
+% directory this probe writes. auspac/parity and auspac/gates are being edited by a
 % concurrent LIVE build (row 4a-B3) that this probe neither reads nor touches; their status
 % is PRINTED as a disclosure at exit, not asserted (the P4B3 run-2 PC6 precedent).
-[~, gitBeforeRaw] = system(sprintf('cd %s && git status --porcelain -- dd_twin/model', repo));
-[~, gitOtherBeforeRaw] = system(sprintf('cd %s && git status --porcelain -- dd_twin/parity dd_twin/gates', repo));
+[~, gitBeforeRaw] = system(sprintf('cd %s && git status --porcelain -- auspac/model', repo));
+[~, gitOtherBeforeRaw] = system(sprintf('cd %s && git status --porcelain -- auspac/parity auspac/gates', repo));
 
 % ------------------------------------------------------------------ C6: THE SELF-TEST
 % MANDATORY, runs FIRST. Substitutes for the battery (§5): a file-level and struct-level
@@ -180,13 +180,13 @@ if ~c3 && isempty(kill), kill = 'C3'; allctrl = false; end
 % ------------------------------------------------------- the backward side + baseline
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;  % re-assert (dynare() resets on every compile)
-[init, innov0, exon, last, bdesc] = twin_baseline(2*T);
+[init, innov0, exon, last, bdesc] = auspac_baseline(2*T);
 enames = M_.endo_names; xnames = M_.exo_names;
 ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
 pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
-frep('BASELINE, READ from twin_baseline: res_carry = ''%s'', res_window = %d, res_decay = %.3g,\n', ...
+frep('BASELINE, READ from auspac_baseline: res_carry = ''%s'', res_window = %d, res_decay = %.3g,\n', ...
      bdesc.res_carry, bdesc.res_window, bdesc.res_decay);
 frep('   trend %s, eff_regime %s, rest_g %s\n', string(bdesc.trend), bdesc.eff_regime, bdesc.rest_g);
 frep('shock: +%.4f %%/q on res_AU_I_GAP at Q1 (pin convention, READ)\n\n', shock);
@@ -224,7 +224,7 @@ frep('   C4 : %s\n\n', string(c4));
 if ~c4 && isempty(kill), kill = 'C4'; allctrl = false; end
 
 % ------------------------------------------------------------------ the map + C5 solves
-a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock);
+a = pf_map_auspac(enames, xnames, init, last, Binit, Xall, ishk, shock);
 frep('a.ipe (PE_MCE_ index set) is EMPTY : %s -- pf_termpe/pf_solve_fp/PESTAR are NOT called\n\n', ...
      string(isempty(a.ipe)));
 LIVEB = struct('tolmode','relative','auxinit',true);
@@ -233,10 +233,10 @@ b1 = LIVEB; b1.shock = true; if d0.ok, b1.guess = oo0.endo_simul; end
 [oo1, d1] = pf_solve_ramp(T, a, b1);
 okB = d0.ok && d1.ok && d0.relres < RELWALL && d1.relres < RELWALL;
 % run-1 amendment (orchestrator, 2026-09-06): run 1 copied b1 -- which CARRIES the warm guess
-% (pf_solve_twin.m:134 reads opt.guess) -- so the control was never cold. The template's form
+% (pf_solve_auspac.m:134 reads opt.guess) -- so the control was never cold. The template's form
 % (pf_monetary_irf.m:184, rb3a_probe.m:186) copies the guess-free base options.
 nc = LIVEB; nc.shock = true; nc.maxit = 3;
-[~, dNC] = pf_solve_twin(T, a, nc);
+[~, dNC] = pf_solve_auspac(T, a, nc);
 ncfired = ~(dNC.relres < RELWALL);   % NaN/Inf-safe: a diverged cold solve also FIRES the wall
 c5 = okB && ncfired;
 frep('C5 SOLVE CORRECTNESS + NEGATIVE CONTROL (pf_solve_ramp, NO pf_solve_fp/pf_termpe/PESTAR):\n');
@@ -402,7 +402,7 @@ rmdir(tmpDir, 's');
 % ------------------------------------------ B7-style restore + C9 --------------------
 bRestoreFinal = build_joint_mce(struct('fin', false));
 c9a = strcmp(fileread(bRestoreFinal.file), txtRef);
-[c9status, c9out] = system(sprintf('cd %s && python3 dd_twin/aux/check_mce_form.py', repo));
+[c9status, c9out] = system(sprintf('cd %s && python3 auspac/aux/check_mce_form.py', repo));
 c9b = (c9status == 0) && contains(c9out, 'S1 PASS');
 c9 = c9a && c9b;
 frep('C9 RESTORE: consumption_joint_mce.mod byte-identical to the entry copy : %s | check_mce_form.py\n', string(c9a));
@@ -413,19 +413,19 @@ if ~c9 && isempty(kill), kill = 'C9'; allctrl = false; end
 % ------------------------------------------------------------------ C7: no shipped file moved
 [~, srcShaExitRaw] = system(sprintf('git hash-object %s', srcFile));
 srcShaExit = strtrim(srcShaExitRaw);
-[~, gitAfterRaw] = system(sprintf('cd %s && git status --porcelain -- dd_twin/model', repo));
-[~, gitOtherAfterRaw] = system(sprintf('cd %s && git status --porcelain -- dd_twin/parity dd_twin/gates', repo));
+[~, gitAfterRaw] = system(sprintf('cd %s && git status --porcelain -- auspac/model', repo));
+[~, gitOtherAfterRaw] = system(sprintf('cd %s && git status --porcelain -- auspac/parity auspac/gates', repo));
 gitBeforeLines = strsplit(strtrim(gitBeforeRaw), newline);
 gitAfterLines  = strsplit(strtrim(gitAfterRaw), newline);
 newLines = setdiff(gitAfterLines, gitBeforeLines);
-allowedNew = {'?? dd_twin/model/consumption_joint_hyb.mod', '?? dd_twin/model/consumption_joint_hyb.PRODUCER.txt', ...
-              '?? dd_twin/model/consumption_joint_mce.PRODUCER.txt', ''};
+allowedNew = {'?? auspac/model/consumption_joint_hyb.mod', '?? auspac/model/consumption_joint_hyb.PRODUCER.txt', ...
+              '?? auspac/model/consumption_joint_mce.PRODUCER.txt', ''};
 extraNew = newLines(~ismember(strtrim(newLines), strtrim(allowedNew)));
 c7 = strcmp(srcShaEntry, srcShaExit) && strncmp(srcShaEntry, '6d584195df63', 12) && isempty(extraNew);
 frep('C7 NO SHIPPED FILE MOVED: consumption_joint.mod hash entry=%s exit=%s (want 6d584195df63...) : %s\n', ...
      srcShaEntry, srcShaExit, string(strcmp(srcShaEntry, srcShaExit) && strncmp(srcShaEntry,'6d584195df63',12)));
-frep('   new git-status lines (dd_twin/model) beyond the generated/gitignored set : %s\n', strjoin(extraNew, ' | '));
-frep('   DISCLOSED, not asserted (concurrent 4a-B3 build): dd_twin/parity+gates status entry [%s] exit [%s]\n', ...
+frep('   new git-status lines (auspac/model) beyond the generated/gitignored set : %s\n', strjoin(extraNew, ' | '));
+frep('   DISCLOSED, not asserted (concurrent 4a-B3 build): auspac/parity+gates status entry [%s] exit [%s]\n', ...
      strrep(strtrim(gitOtherBeforeRaw), newline, ' | '), strrep(strtrim(gitOtherAfterRaw), newline, ' | '));
 frep('   C7 : %s\n\n', string(c7));
 if ~c7 && isempty(kill), kill = 'C7'; allctrl = false; end
@@ -447,7 +447,7 @@ if ~c8 && isempty(kill), kill = 'C8'; allctrl = false; end
 
 % ---------------------------------------------------------------------- verdict
 frep('MINT FILES WRITTEN: none. Check H: no row owned by this stage. mod_sha1 of the shipped\n');
-frep('twin: %s (unchanged).\n\n', srcShaExit(1:12));
+frep('auspac: %s (unchanged).\n\n', srcShaExit(1:12));
 if isempty(kill) && allctrl
     frep('HYBRID EXHIBIT PROBE: PASS -- all controls C1-C9 + C-MF2 print and hold; the H1-H11\n');
     frep('  predictions are MEASURED above, disclosed, none is a clause-3 kill (no leg can move).\n');

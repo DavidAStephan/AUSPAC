@@ -9,12 +9,12 @@ pin's own definition; 28 further `PORT` rows carry a note under 80 characters.
 ## §0 SCOPE — **PIN-ONLY. NO `.mod`, NO `.m`, NO BATTERY.**
 
 Per driver §5 rule 10 (*"a stage with no model change needs no battery — say so rather than running
-one for form"*). The only file edited is `dd_twin/aux/coverage_map_pin.txt` (+ the regenerated
+one for form"*). The only file edited is `auspac/aux/coverage_map_pin.txt` (+ the regenerated
 `coverage_inventory.csv` if Check C's S1 freshness leg requires it). `mod_sha1` MUST NOT move.
 
 ## §1 METHOD — the three questions, answered from the EQUATIONS
 
-For each of the 28 rows, from `dynare/au_pac.mod` and `dd_twin/model/consumption_joint.mod`:
+For each of the 28 rows, from `dynare/au_pac.mod` and `auspac/model/consumption_joint.mod`:
 
 1. Does the twin carry **the same object**, or a differently-constructed one?
 2. Does the twin carry **production's coefficients**? ⭐ **Name-absence is NOT disproof** — the twin

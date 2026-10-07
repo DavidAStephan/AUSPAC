@@ -38,7 +38,7 @@ In run (line 100)
 In run_pilot (line 103)
 In run (line 100)
 ] 
-build_dbase: supply construction record -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/data/supply_construction_report.txt
+build_dbase: supply construction record -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/data/supply_construction_report.txt
 build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)
   weights  c 0.5146  ib_nm 0.1400  ib_m 0.0372  ih 0.0475  g 0.0833  x 0.1316  (sum 0.954268850682)
   mean growth 0.8201%/q vs raw absorption 0.7156%/q over 110 common quarters
@@ -64,7 +64,7 @@ build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)
   AU_IG            sd(dln) 0.113901   share of GDP at end 0.0407
 twin_cut: abs_labour_account_emp_by_division_q.csv       TWIN_DATA_END=2020Q2 keeps 624 of 768 rows
 build_dbase IG5-D at 2020Q2: employment shares (ABS Labour Account) mining 0.0144 | non-market 0.2818 | farm 0.0333 | market 0.6704
-build_dbase: 110 obs 1993Q1..2020Q2 -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/data/dbase.mat
+build_dbase: 110 obs 1993Q1..2020Q2 -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/data/dbase.mat
   AU_IB_M    observed 1993Q1..2020Q2 (110 obs)
   AU_PCOM_L  observed 1993Q1..2020Q2 (110 obs)
   AU_I_GAP   observed 1993Q1..2020Q2 (110 obs)
@@ -114,10 +114,10 @@ build_dbase: 110 obs 1993Q1..2020Q2 -> /private/tmp/claude-501/-Users-davidsteph
   AU_YHAT_NM_DEM observed 1993Q2..2020Q2 (109 obs)
 === PILOT step 2: DESIGN II mint on the production 23-state companion ===
 Note: 1 warning(s) encountered in the preprocessor
-consumption_design2: mint report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/consumption_design2_mint.txt
+consumption_design2: mint report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/consumption_design2_mint.txt
 
 dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion
-block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim
+block: consumption_design2 (auspac/blocks) | companion: esat_consumption, parameters verbatim
 frozen-literal source: archive/au_pac.mod (read-only)
 run stamp: 2026-10-01 14:21:19 | au_pac.mod mtime: 2026-10-01 14:21:12
 
@@ -217,7 +217,7 @@ pac.print on this composite target: FAILS — Index in position 2 exceeds array 
 DESIGN II MINT: ALL PASS
 === PILOT step 2b: STEP 5 — Design II across the other FIVE production companions ===
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(business_inv_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/business_inv_nm_design2_mint.txt
+design2_mint(business_inv_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/business_inv_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — business_inv_nm (register §1.-76 Step 5)
 generated from archive/aux/aux_business_inv_nm.mod (read-only) | companion esat_business_inv | pac pac_ib_nm | form DESIGN2
@@ -291,7 +291,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT BUSINESS_INV_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(housing_inv): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/housing_inv_design2_mint.txt
+design2_mint(housing_inv): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/housing_inv_design2_mint.txt
 
 dd-twin DESIGN II mint — housing_inv (register §1.-76 Step 5)
 generated from archive/aux/aux_housing_inv.mod (read-only) | companion esat_housing_inv | pac pac_ih | form DESIGN2
@@ -363,7 +363,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT HOUSING_INV: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(employment_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/employment_nm_design2_mint.txt
+design2_mint(employment_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/employment_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — employment_nm (register §1.-76 Step 5)
 generated from archive/aux/aux_employment_nm.mod (read-only) | companion esat_employment | pac pac_n_nm | form DESIGN2
@@ -436,7 +436,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT EMPLOYMENT_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(pQ_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/pQ_nm_design2_mint.txt
+design2_mint(pQ_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/pQ_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — pQ_nm (register §1.-76 Step 5)
 generated from archive/aux/aux_pQ_nm.mod (read-only) | companion esat_pQ | pac pac_pQ_nm | form DESIGN2
@@ -510,7 +510,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT PQ_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(business_inv_m): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/business_inv_m_design2_mint.txt
+design2_mint(business_inv_m): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/business_inv_m_design2_mint.txt
 
 dd-twin DESIGN II mint — business_inv_m (register §1.-76 Step 5)
 generated from archive/aux/aux_business_inv_m.mod (read-only) | companion esat_business_inv_m | pac pac_ib_m | form SIMPLE
@@ -572,7 +572,7 @@ WALL C  re-mint bites : true | bit-exact round trip : true
     on a composite target and is stripped by the generator) ---
 
 DESIGN II MINT BUSINESS_INV_M: ALL PASS
-step5: report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/blocks/step5_belief_layer_report.txt
+step5: report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/blocks/step5_belief_layer_report.txt
 
 dd-twin STEP 5 — the Design II belief layer across ALL SIX production PAC blocks
 register §1.-76. run stamp: 2026-10-01 14:21:22
@@ -710,7 +710,7 @@ not taken here.
   au_ecm_pac_consumption   archived +0.2006000000
   au_hh_cor_pac_L1         archived +0.0100000000
 
-PORTED (READ from dd_twin/ported/model_object.json — companion laws, host speeds):
+PORTED (READ from auspac/ported/model_object.json — companion laws, host speeds):
   rho_tau_PAYG                 = +0.9200000000000000
   alpha_tau                    = +0.0500000000000000
   rho_yh_aux                   = +0.7837000000000000
@@ -735,7 +735,7 @@ PORTED (READ from dd_twin/ported/model_object.json — companion laws, host spee
 M3 STAGE C — the ten PERCEIVED companion-law coefficients this block used to own,
 now supplied by the SHARED BELIEF CORE (belief_core_vals.inc, generated from the compiled
 production model). Printed as core-literal beside the pv chain's local copy; consumption.m
-ASSERTS every pair equal to 1e-12, and dd_twin/aux/nc_m3c_control.py checked the same
+ASSERTS every pair equal to 1e-12, and auspac/aux/nc_m3c_control.py checked the same
 ten offline, |diff| 0.00e+00, BEFORE the migration:
   bc_lambda_q            = +0.6768999999999999   (perceived core literal; pv-chain copy +0.6768999999999999)
   bc_sigma_q             = +0.0042000000000000   (perceived core literal; pv-chain copy +0.0042000000000000)
@@ -991,7 +991,7 @@ HOST LEG, where neither Check J nor the twin's Check F looks.
   production's); tr_H_real_gap is FRACTION on both sides and gets none.
 
 ⭐ M6 STAGE 8 ITEM B — THE RENT LEG OF production's dln_c, PORTED (READ from
-  dd_twin/ported/model_object.json). Both already existed in the joint model via
+  auspac/ported/model_object.json). Both already existed in the joint model via
   supply.mod:231/233, so the joint parameter count does NOT move; they are declared
   here because a block compiles against its OWN .mod (trap 35).
   au_chi_csup      = +1   <- production chi_csup
@@ -1063,7 +1063,7 @@ not assumed. The certified column is unemployment_gap_pp = 100*u_gap
 (parity/shock_legs.m:25), so the two are the same object in PERCENTAGE POINTS
 and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed) ====
 THE LIVE VALUES. Production's compiled constants, re-expressed in the twin's
 algebraically identical reduced form:
   au_taylor_rho            = +0.9741845665   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 44.80, T 102)
@@ -1840,7 +1840,7 @@ estimation range: target/companion 1995Q1..2020Q2, host 1996Q2..2020Q2 (DERIVED 
 
 declared kind = dl   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P63 under R3) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ====
   au_ecm_pac_mining        = +0.1269000000   <- b0_ibm
   au_ib_m_pac_L1           = +0.0742000000   <- b1_ibm
   au_ib_m_pcom_sr          = +0.0986000000   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)
@@ -2345,7 +2345,7 @@ estimation range: target/companion 1995Q1..2020Q2, host 1996Q2..2020Q2 (DERIVED)
 form: Design II BECAUSE production's sigma_nm = 0.5366 is LIVE — the target
 carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P62 under R3) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P62 under R3) ====
   au_ecm_pac_binv          = +0.0960000000   <- b0_ib
   au_ib_nm_pac_L1          = +0.3300000000   <- b1_ib
   au_ib_nm_pac_L2          = +0.1100000000   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)
@@ -3532,7 +3532,7 @@ the case that gives the ruling a THIRD outcome:
   correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for
   several sessions while this paragraph said otherwise.
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P60 under R3) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P60 under R3) ====
   au_ecm_pac_n             = +0.5034000000   <- b0_n
   au_n_pac_L1              = +0.7576662454   <- ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t 3.12)
   au_n_pac_L2              = -0.0048000000   <- b2_n (second lag, separate regressor)
@@ -4412,7 +4412,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   composite had never been minted in this repo before this block — so the Design II
   scaling answer is now measured across four, not asserted for two.
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed) ====
   au_ecm_pac_pq            = +0.2577000000   <- b0_pQ        (1:1, both EC gaps own-unit)
   au_pq_pac_L1             = +2.2095452279   <- ESTIMATED (ROW E1-pq, R89: NLS conditional on the fixed EC and ULC legs, t 22.26)
   au_pq_ulc_sr             = +0.3488000000   <- gamma_ulc_nm (1:1, ON THE DEMEANED ULC LEG)
@@ -4619,7 +4619,7 @@ not fixed (AU_COE = AU_W*AU_N with AU_W an estimated host), so the sign concern 
 answered by the wage block rather than by leaving the channel out. Found by Check T.
 
 M6 STAGE 4 — production's report-only deflator Phillips, PORTED (au_pac.mod:3454).
-READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
+READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_lambda_yed            = +0.5000000000
   au_theta_yed             = +0.4286000000
   au_gamma_yed_w           = +0.3000000000
@@ -5430,7 +5430,7 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
 
 M6 STAGE 5 — PRODUCTION'S FOREIGN BLOCK, PORTED (au_pac.mod:2271/2326/2329/2338/3336/3339/3342)
 plus the alpha_s_pi differential leg of s_gap (au_pac.mod:2877). READ from
-dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
+auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_lam_pibarus           = +0.9300000000
   au_piss_us               = +0.5000000000
   au_lam_ibar_dom          = +0.9850000000
@@ -5467,7 +5467,7 @@ dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
   the DOMESTIC halves of production's differentials.
 
 M6 STEP s_bar — PRODUCTION'S RER TREND, PORTED (au_pac.mod:2381)
-READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
+READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_theta_rer_com         = +0.2140000000   <- theta_rer_com
   worst |twin - production| = 0.000e+00
   ⛔ THE ONE BRIDGE: 100* on AU_PCOM_BAR. production's pcom_bar is PERCENT --
@@ -5493,7 +5493,7 @@ READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
   adding s_bar to it would be a DEFECT. DECISION_RULE_M6_SBAR.md §5.
 
 M6 STAGE 7 STEP A — THE DOMESTIC RATE CHAIN, PORTED (au_pac.mod:2260, :3199)
-READ from dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
+READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_rho_lh                = +0.7917000000
   au_spread_lh             = +0.6183000000
   au_omega_lh              = +1.0000000000
@@ -6410,7 +6410,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   rate/inflation/slack legs consumption loads are all zero here, so a composite
   built by analogy with consumption would have declared the wrong components.
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P61 under R3) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P61 under R3) ====
   au_ecm_pac_ih            = +0.5397000000   <- b0_ih
   au_ih_pac_L1             = +0.5393485840   <- ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.73; b2_ih = 0 asserted)
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)
@@ -6584,7 +6584,7 @@ DWELLING BLOCK: PORTED
 
 M6 STAGE 7 STEP A — PRODUCTION'S HOUSE-PRICE / USER-COST CHAIN, PORTED
 (au_pac.mod :3205 :3210 :3352 :3428 :3432 :3436 :3441). READ from
-dd_twin/ported/model_object.json, asserted to 1e-12, never typed:
+auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_rho_tau_prop          = +0.9000000000
   au_rho_tau_stamp         = +0.9500000000
   au_rho_uc_tr             = +0.9500000000
@@ -6760,7 +6760,7 @@ WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mo
 is a growth-form ECM with no forward expectation and no growth-neutrality term — the
 P58 wages class (R3 §5 amendment). The architecture kept here is production's own.
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed) ====
   au_ecm_pac_x             = +0.3749000000   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)
   au_x_pac_L1              = +0.0979000000   <- b1_x  on (dlog X(-1) - g_x/100)
   au_x_us                  = +0.0220000000   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]
@@ -6901,7 +6901,7 @@ b0_m_e/b1_m_e not carried, disclosed). TIMING is production's (:3007): the index
 contemporaneous in the target, the output gap at (-1) — the old twin target lagged the
 index and read the gap contemporaneously.
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed) ====
+=== PORTED (READ from auspac/ported/model_object.json — never typed) ====
   au_ecm_pac_m             = +0.0480000000   <- b0_m_ne, ported (ROW E1-m: joint OLS +0.0229, t 1.85 < 1.96)
   au_m_pac_L1              = +0.2427035515   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form conditional on the held speed, t 2.91, T 100)
   au_g_m                   = +0.4684676814   <- g_m (%/q; /100 in the fraction host)
@@ -7027,7 +7027,7 @@ build_sector_layer IG0 at 2020Q2: TLS 5.791 % of GDP (tax ratio AU_XR_TLS 0.9650
   discrepancy AU_SD 0.560 $bn = 0.098 % of GDP (history range -0.89 .. 0.73 %); nominal SD_N -19.810 % of GDP(E); GOS share of nominal GVA 0.681
 WARNING: package sun.awt.X11 not in java.desktop
 WARNING: package sun.awt.X11 not in java.desktop
-build_sector_layer C3 (ROW NL5-D1): PRE-FISCAL PASS -- saved /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/data/nl5_prepass_layer.mat
+build_sector_layer C3 (ROW NL5-D1): PRE-FISCAL PASS -- saved /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/data/nl5_prepass_layer.mat
 build_sector_layer: M1 (sector levels + wedge), M2 (the exact nominal layer) and M3/M4 (sector employment + the composite gap) written to dbase_updated
 === PILOT step 7g: fiscal block (§1.-75, the last §4 block) ===
 Note: 3 warning(s) encountered in the preprocessor
@@ -7140,7 +7140,7 @@ any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THREE. 27 rows por
 au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2020Q2.
   PORT LANDED (all 29 values equal production's to 1e-12): worst |diff| 0.000e+00 on 
 
-=== PORTED (READ from dd_twin/ported/model_object.json — never typed; rule P63 under R3) ===
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ===
   au_rho_i_asset           = +0.983   <- production rho_i_asset
   au_w_F_ss                = -7   <- production w_F_ss
   au_w_G_ss                = -0.9   <- production w_G_ss
@@ -7447,21 +7447,21 @@ build_sector_layer IG0 at 2020Q2: TLS 5.791 % of GDP (tax ratio AU_XR_TLS 0.9650
   discrepancy AU_SD 0.560 $bn = 0.098 % of GDP (history range -0.89 .. 0.73 %); nominal SD_N -19.810 % of GDP(E); GOS share of nominal GVA 0.681
 build_sector_layer C3 (ROW NL5-D1): FINAL PASS -- five series + two identities-file hashes match the pre-fiscal pass; AU_QADJ_NMK placeholder did not survive (max|x| 1.2901e+00); sidecar deleted
 build_sector_layer: M1 (sector levels + wedge), M2 (the exact nominal layer) and M3/M4 (sector employment + the composite gap) written to dbase_updated
-twin_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/data/dbase.mat -- 127 series, last dated quarter 2020Q2, nothing after TWIN_DATA_END=2020Q2 : PASS
-twin_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/data/dbase_updated.mat -- 497 series, last dated quarter 2020Q2, nothing after TWIN_DATA_END=2020Q2 : PASS
+twin_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/data/dbase.mat -- 127 series, last dated quarter 2020Q2, nothing after TWIN_DATA_END=2020Q2 : PASS
+twin_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/data/dbase_updated.mat -- 497 series, last dated quarter 2020Q2, nothing after TWIN_DATA_END=2020Q2 : PASS
 === PILOT step 7: aggregate + compile joint model ===
 apply_live_n_target ROW 12.7: live employment target applied to consumption_joint.mod (au_n_mkt_w 1, au_n_rw -0.0159)
-apply_wage_slack ROW N1.15: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/model/consumption_joint.mod -- AU_PV_U reads a CURRENT LAGGED u-gap; implied direct slack coefficient au_w_kappa*(1-beta_w)/100 with beta_w = 0.98
-apply_tg_income: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/model/consumption_joint.mod -- launch relative price 3.720095 (row 110)
+apply_wage_slack ROW N1.15: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/model/consumption_joint.mod -- AU_PV_U reads a CURRENT LAGGED u-gap; implied direct slack coefficient au_w_kappa*(1-beta_w)/100 with beta_w = 0.98
+apply_tg_income: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/model/consumption_joint.mod -- launch relative price 3.720095 (row 110)
 Note: 1 warning(s) encountered in the preprocessor
 build_joint: consumption_joint compiled (483 endo, 163 exo)
 === PILOT step 8: gates ===
 85 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-pilot_gate: report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/dd_twin/gates/pilot_gate_report.txt
+pilot_gate: report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/e89b6c86-858e-4907-a701-40f64d212f8c/scratchpad/fe_clones/T2_2020Q2/AUSPAC/auspac/gates/pilot_gate_report.txt
 
 dd-twin consumption-pilot gate — composite target (Design II), 11 walls
-model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
+model: consumption_joint (auspac/model) | mint article: blocks/consumption_design2
 run stamp: 2026-10-01 14:21:57
 
 derived sample: inversion 1996Q4..2020Q2 (last period with every model variable observed)
@@ -7657,7 +7657,7 @@ PILOT GATE: FAIL
 === PILOT step 9: parity exercises ===
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.029344 (launch gap removed, +YUP -0.029488), NADD -0.002880
   AU_HH_COR      D =  +0.0114  mode T  add-factor = +0.011390 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.5531  mode T  add-factor = -0.553104 on res_AU_IB_M_O

@@ -110,14 +110,14 @@ from the §1.-82 T6 diagnosis — a targeted probe (the same shocked path with
      failure-reporting path instead of going UNAVAILABLE. A wall-machinery gap,
      recorded for the principal; fixing it is a wall change and was not done
      mid-session.
-  3. `dd_twin/probes/run_pf_battery.m` (new, kept): the PF half of the battery in the
+  3. `auspac/probes/run_pf_battery.m` (new, kept): the PF half of the battery in the
      ladder order as one runner.
 * Attempt-2 downstream invariance held exactly as the rule required: every other
   block's estimates bit-identical.
 
 ## §5 — The revert, and the state left behind
 
-Per the kill clause: all tracked `dd_twin/` sources and artefacts reverted to the
+Per the kill clause: all tracked `auspac/` sources and artefacts reverted to the
 §1.-88 state (`git checkout`), and the FULL pipeline re-run on the reverted sources so
 the runtime artefacts (`dbase_updated`, build dirs, compiled joint) are regenerated
 consistently and the green tokens are re-verified LIVE, not trusted from archive (a
@@ -169,5 +169,5 @@ The full pipeline re-run on the reverted sources reproduces the §1.-88 battery
 PF probe/exhibit reports stand at their §1.-88 vintage (never invalidated — the
 PF/MCE joint variants were not regenerated before the kill fired). The tree is left
 dirty for the human: `research/` evidence + this folder, the §1.-89/§1.-90 register
-and roadmap edits, `dd_twin/probes/run_pf_battery.m` (new), and restore-run stamp
+and roadmap edits, `auspac/probes/run_pf_battery.m` (new), and restore-run stamp
 drift in the tracked twin reports.

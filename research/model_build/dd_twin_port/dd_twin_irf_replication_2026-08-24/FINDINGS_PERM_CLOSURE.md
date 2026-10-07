@@ -3,8 +3,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-25 -->
 <!-- twin-mod-sha1: 6bedf259de8e10aab131498e7b8f3a2168f56c52 (VERIFIED at run time by the probe itself) -->
 
-Instrument `dd_twin/probes/perm_closure_probe.m` (+ `run_perm_closure_probe.m`), report
-`dd_twin/probes/perm_closure_probe_report.txt`, log `dd_twin/perm_closure.log`.
+Instrument `auspac/probes/perm_closure_probe.m` (+ `run_perm_closure_probe.m`), report
+`auspac/probes/perm_closure_probe_report.txt`, log `auspac/perm_closure.log`.
 Token: **`PERM CLOSURE PROBE: MEASURED`**. Predictions were pre-registered in the script header
 before the run; the certified anchor and the twin hash are verified inside the script.
 
@@ -60,7 +60,7 @@ Every leaf of production's composite is de-drifted by `dln_pop_bar` (`au_pac.mod
 ⭑ **A hypothesis REFUTED BY READING, recorded rather than published.** The first candidate was that
 the twin had ported production's *belief-VAR* Okun law (`okun_coeff`/`rho_u_gap`, `au_pac.mod:2106`)
 as its **live** closure — §2(B)'s object-mismatch class exactly. It is false: `au_okun`/`au_u_rho`
-are estimated by `dyn_ols` in the twin's own supply block (`dd_twin/blocks/supply.m:49`), and the
+are estimated by `dyn_ols` in the twin's own supply block (`auspac/blocks/supply.m:49`), and the
 values do not match (13.083/0.8332 vs −0.1143/0.8261). Checked before it was written down.
 
 ## §3 P1 — WHY IT FAILED, AND THE FAILURE IS SHARPER THAN THE PREDICTION
@@ -174,4 +174,4 @@ named here as the candidate a principal's ruling would decide, not taken.
 No model file changed; `au_okun` restored and the restoration asserted (`max|d| = 0`). Twin still
 `6bedf259de8e`. `TOTALGAP` unchanged at **99** (DEFECT 24 + UNPORTED 75). All seven guards
 **PASS** (Check T after the one adjudication in §7.2). New/changed files: the two probe scripts, the
-probe report, `dd_twin/perm_closure.log`, one line in `twin_claims_pin.txt`, and this memo.
+probe report, `auspac/perm_closure.log`, one line in `twin_claims_pin.txt`, and this memo.

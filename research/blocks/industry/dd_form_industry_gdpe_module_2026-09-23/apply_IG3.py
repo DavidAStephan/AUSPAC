@@ -6,7 +6,7 @@ import os, re, sys
 
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 if '--root' in sys.argv: root = os.path.abspath(sys.argv[sys.argv.index('--root') + 1])
-DD = os.path.join(root, 'dd_twin')
+DD = os.path.join(root, 'auspac')
 SENT = 'ROW IG3 (register 1.-545)'
 
 
@@ -78,7 +78,7 @@ MODEL = """model;
   // THE RESOURCE TARGET IS THE IO IDENTITY, NOT A LOADING: mining output net of its IO use at home and in non-resource exports, divided by the
   // resource content. Homogeneous by construction; a permanent capacity rise is delivered in full; domestic absorption crowds resource exports out
   // one-for-one (production's xdd_absm made exact). AU_XR_M is exogenous: its history is the smoothed exact ratio, its projection the exact launch
-  // ratio (twin_baseline.m), so target = actual at launch. ⛔ NO rebase add-factor may sit on this target: it would be a permanent buffer flow.
+  // ratio (auspac_baseline.m), so target = actual at launch. ⛔ NO rebase add-factor may sit on this target: it would be a permanent buffer flow.
   [name='AU_X_RES_O']
   AU_X_RES_O = log((AU_Q_M - AU_XR_M*AU_MN_DOM)/(au_mn_xres_c*AU_XR_M));
 
@@ -230,8 +230,8 @@ edit('blocks/supply.mod', [
      "AU_BUF_M AU_BUF_AG   // ROW IG3 (register 1.-545): the supply buffers (exports.mod), foreign reads\n"),
 ])
 
-# ================================================================ 5. twin_baseline.m -- rebase, hosts, the ratios' projection
-edit('parity/twin_baseline.m', [
+# ================================================================ 5. auspac_baseline.m -- rebase, hosts, the ratios' projection
+edit('parity/auspac_baseline.m', [
     ("dbase{'res_AU_X'}      = [];", "dbase{'res_AU_X_NR'}   = [];   % ROW IG3 (register 1.-545): the split's two host residuals\ndbase{'res_AU_X_RES'}  = [];"),
     ("          'res_AU_X_O',    'AU_X',     'AU_X_O',         'T','',''; ...",
      "          'res_AU_X_NR_O', 'AU_X_NR',  'AU_X_NR_O',      'T','',''; ...   % ROW IG3: NON-RESOURCE only -- the resource target must carry NO add-factor"),
@@ -246,9 +246,9 @@ edit('parity/twin_baseline.m', [
      "    dom3 = iw3.mn.c*L3('AU_HH_COR') + iw3.mn.ibx*L3('AU_IB') + iw3.mn.ih*L3('AU_IH') + iw3.mn.gc*L3('AU_G') + iw3.mn.gi*L3('AU_IG') + iw3.mn.xnr*L3('AU_X_NR');\n"
      "    agc3 = iw3.ag.c*L3('AU_HH_COR') + iw3.ag.ibx*L3('AU_IB') + iw3.ag.ih*L3('AU_IH') + iw3.ag.gc*L3('AU_G') + iw3.ag.gi*L3('AU_IG') + iw3.ag.xnr*L3('AU_X_NR') + iw3.ag.xres*L3('AU_X_RES');\n"
      "    xm3 = L3('AU_Q_M')/(dom3 + iw3.mn.xres*L3('AU_X_RES')); xa3 = L3('AU_Q_AG')/agc3;\n"
-     "    assert(isfinite(xm3) && isfinite(xa3) && xm3 > 0 && xa3 > 0, 'twin_baseline ROW IG3: no finite launch IO ratio');\n"
+     "    assert(isfinite(xm3) && isfinite(xa3) && xm3 > 0 && xa3 > 0, 'auspac_baseline ROW IG3: no finite launch IO ratio');\n"
      "    X0(:, jxm) = xm3; X0(:, jxa) = xa3;\n"
-     "    fprintf('twin_baseline ROW IG3: the IO ratios held at their EXACT launch values: mining %.6f, farm %.6f\\n', xm3, xa3);\n"
+     "    fprintf('auspac_baseline ROW IG3: the IO ratios held at their EXACT launch values: mining %.6f, farm %.6f\\n', xm3, xa3);\n"
      "end\n"
      "jsd = find(strcmp(exon, 'AU_SD'), 1);\n"),
 ])

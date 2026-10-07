@@ -10,7 +10,7 @@ Battery tag **L38A** (closing pass **L38B**; revert **L38R**). `≤250 lines`.
 ## §0 THE OBJECT
 
 **What exists today** (all `[stated]`): row 4c-H1 landed at §1.-329 (`WORKFLOW_STATUS.md:90`) a probe,
-`dd_twin/probes/hybrid_exhibit_probe.m`, that builds `consumption_joint_hyb.mod` via
+`auspac/probes/hybrid_exhibit_probe.m`, that builds `consumption_joint_hyb.mod` via
 `build_joint_mce(struct('mode','hybrid','fin',true))` and **prints** eight legs, `fx_ok` and an
 `fx_phase` ratio. It is explicitly forbidden from touching either ratchet
 (`hybrid_exhibit_probe.m:15-17`), and C8 asserted it did not (`hybrid_exhibit_report_L36P.txt:99-105`).
@@ -57,7 +57,7 @@ boundary. That is a hypothesis, not a verdict.
 | A | `T = 200` | flat (default) | the exhibit **of record**; hump/hump_q/trough/trough_q/ratio |
 | B | `T = 300` | flat | same five |
 | C | `T = 400` | flat | same five |
-| D | `T = 200` | `opt.leadterm='ar'`, `opt.leadrho` = the Taylor own-lag persistence **READ from `dd_twin/blocks/financial_block_report.txt`**, never typed (C3's idiom) — the report-only alternative that already exists at `pf_solve_twin.m:172-177` | same five |
+| D | `T = 200` | `opt.leadterm='ar'`, `opt.leadrho` = the Taylor own-lag persistence **READ from `auspac/blocks/financial_block_report.txt`**, never typed (C3's idiom) — the report-only alternative that already exists at `pf_solve_twin.m:172-177` | same five |
 
 `pf_solve_ramp` propagates `opt` to **every rung** (`pf_solve_ramp.m:16-17`), so `leadterm`/`leadrho`
 travel correctly `[stated]`.
@@ -101,7 +101,7 @@ the `R0` and `PF` rows, one file one object, no format change. What the classifi
 
 Every anchor is verbatim and must be asserted to occur **exactly once in its own file** before replacement.
 
-**E1 — `dd_twin/model/build_joint_mce.m`, the trailing-newline fix** (verifier note, 2026-09-06:
+**E1 — `auspac/model/build_joint_mce.m`, the trailing-newline fix** (verifier note, 2026-09-06:
 `consumption_joint_hyb.mod` has no trailing newline). **Mechanism**: in `hybrid` mode `nrw = 0`, so the
 `end;` re-append at `:204` — which is what terminates the `mce` file with a newline — is skipped
 (`build_joint_mce.m:200-205`) `[inferred, strong]`. Anchor (`:229`):
@@ -117,12 +117,12 @@ if ~endsWith(txt2, newline), txt2 = [txt2 newline]; end
 fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 ```
 
-**E2 — NEW `dd_twin/parity/hyb_monetary_irf.m`, the hybrid parity leg.**
+**E2 — NEW `auspac/parity/hyb_monetary_irf.m`, the hybrid parity leg.**
 **Decision: a NEW parity script, not the probe promoted.** `hybrid_exhibit_probe.m` is the landed
 record of 4c-H1's measurement and its contract is *printed-only, no pin touched* (`:15-17`), asserted by
 a control that LANDED (C8). Mutating it into a pin writer would rewrite a landed exhibit's contract.
 The probe stays byte-identical; the new script is built **from its construction**:
-- **E2.1** preconditions: `assert` CWD = `dd_twin/model` (probe `:22`); **assert the standing
+- **E2.1** preconditions: `assert` CWD = `auspac/model` (probe `:22`); **assert the standing
   `PF PHASE-2 PROBE: PASS` token** (`pf_monetary_irf.m:29-31`) — a hybrid exhibit built on a terminal
   condition in question would be a fabricated number.
 - **E2.2** C-H8 self-test FIRST (the probe's C6, `:60-97`), then `build_joint_mce(struct('mode','hybrid','fin',true))`.
@@ -149,9 +149,9 @@ The probe stays byte-identical; the new script is built **from its construction*
 - **E2.10** the token line must carry the tier split, never a bare pass (rule P25 K3,
   `pf_monetary_irf.m:502-505`): `HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1
   STRUCTURAL WALLS PASS; n of 8 TIER-3 COMPARATORS OUTSIDE BAND`.
-Report: `dd_twin/parity/hyb_monetary_irf_report.txt`.
+Report: `auspac/parity/hyb_monetary_irf_report.txt`.
 
-**E3 — `dd_twin/probes/run_pf_battery.m`, the battery.** Anchor (occurs once):
+**E3 — `auspac/probes/run_pf_battery.m`, the battery.** Anchor (occurs once):
 ```
     pf_gates_twin;
 ```
@@ -164,11 +164,11 @@ Report: `dd_twin/parity/hyb_monetary_irf_report.txt`.
                         % on purpose, so Check MF S4 cannot SKIP (E5).
 ```
 
-**E4 — `dd_twin/run_step.sh:58`, the token list.** Replace the substring (occurs once):
+**E4 — `auspac/run_step.sh:58`, the token list.** Replace the substring (occurs once):
 `parity/pf_monetary_irf_report.txt parity/pf_e2_e3_report.txt` →
 `parity/pf_monetary_irf_report.txt parity/hyb_monetary_irf_report.txt parity/pf_e2_e3_report.txt`.
 
-**E5 — `dd_twin/aux/check_mce_form.py`: S4 made explicit, two defects closed.**
+**E5 — `auspac/aux/check_mce_form.py`: S4 made explicit, two defects closed.**
 **(a) S4 could SKIP silently.** `consumption_joint_hyb.mod` is gitignored, so on a clean tree S4 gave
 zero coverage — H1's own disclosure (`ADJUDICATION_4C_H1_L36P.md:43`). E3 fixes the *cause*: the
 battery now builds the file. **(b) S4's verdict was invisible in the battery token**:
@@ -181,14 +181,14 @@ battery now builds the file. **(b) S4's verdict was invisible in the battery tok
 - **E5b**, both final prints (`:192` and `:194-195`) gain the suffix ` [S4 hybrid: {s4_state}]`, so
   the sweep's `tail -1` line carries the S4 state.
 
-**E6 — `dd_twin/aux/fx_q1_pos_pin.txt`, header only, NO row typed.** Anchor (occurs once **in this file**):
+**E6 — `auspac/aux/fx_q1_pos_pin.txt`, header only, NO row typed.** Anchor (occurs once **in this file**):
 ```
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
 ```
 → same two lines plus:
 ```
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
@@ -196,7 +196,7 @@ battery now builds the file. **(b) S4's verdict was invisible in the battery tok
 # The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
 ```
 
-**E7 — `dd_twin/aux/fx_phase_pin.txt`, header only, NO row typed.** The **same two-line anchor**, asserted
+**E7 — `auspac/aux/fx_phase_pin.txt`, header only, NO row typed.** The **same two-line anchor**, asserted
 once **in this file** (it also occurs in E6's file; scope each edit to its own path). Appended text: the
 `HY` tag and substring note as in E6, plus: *the `HY` row carries the FULL-PATH ratio at the exhibit's own
 `T = 200`, the same object as `R0`/`PF`; §0's terminal classification is recorded beside it; a change of
@@ -226,7 +226,7 @@ measured floor and is a *disclosure* band, never a target.
 | **P9** | mint files: **stamps only**, Check MJ `0 unexplained / 0 new zero`; Check H rows this stage OWNS: **none**; Check O count **+1** from the live pre-battery token (read it, never typed) | a Check H move ⇒ clause 5, fix the construction |
 
 **P4b — the fragile pairs, stated before the data.** **No leg can move**: no equation, no coefficient,
-no scoring script is touched `[stated]`. The only pairs in `dd_twin/parity/biphasic_legs.csv` with
+no scoring script is touched `[stated]`. The only pairs in `auspac/parity/biphasic_legs.csv` with
 `twin_lobe_ratio ≥ 0.95`:
 
 | pair | lobe ratio | `t1b_sign_ok` today | label |
@@ -267,7 +267,7 @@ Under the refined 3(b) an `INVERTED` label kills **only if `t1b_sign_ok` changes
   (`isequal(NaN,NaN)` is false — the run-1 lesson), sidecar `FORM fin-OFF`. *Seen to fail:* insert one
   space into the anchor line.
 - **C-H9 (nothing shipped moved).** `git hash-object consumption_joint.mod` = `6d584195df63…` at entry
-  **and** exit; `git status --porcelain -- dd_twin/model` names nothing beyond the two generated,
+  **and** exit; `git status --porcelain -- auspac/model` names nothing beyond the two generated,
   gitignored files; the restored `mce` file is byte-identical to entry.
 - **C-H10 (pins not widened by deletion, and the token diff).** Both pin files re-printed **verbatim**
   after the run: `R0`/`PF` rows unchanged, `N comment lines skipped, live rows found = K` printed for
@@ -292,7 +292,7 @@ Under the refined 3(b) an `INVERTED` label kills **only if `t1b_sign_ok` changes
    movement is prima facie evidence a shipped byte changed ⇒ clause 1.
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT** (on a net-positive count too), with these
    pre-registered qualifications, pasted **VERBATIM** from `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_1_9_T20_TARGET_LAG.md:40-41`:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
    - **THE R8 BLOCK IS EMPTY (§1.-323) AND EXEMPTS NOTHING AT THIS STAGE.** It was emptied by register
      entry **§1.-323** at row 3.3; **§1.-324 records that §1.-323 STANDS after the L35B revert** — a
@@ -320,14 +320,14 @@ column, the 1.7005× 10y ratio, the ECB `−18 %` / FR-BDF `+61…+90 %` financi
 `L37A` is claimed by row 4a-B3, IN-PROGRESS (`WORKFLOW_STATUS.md:75`).
 
 1. `mkdir research/model_build/dd_twin_port/ecb_ladder_2026-09-02/snapshot_pre_4c_H3/` and copy, **before any edit**:
-   `dd_twin/model/build_joint_mce.m`, `dd_twin/probes/run_pf_battery.m`, `dd_twin/run_step.sh`,
-   `dd_twin/aux/check_mce_form.py`, `dd_twin/aux/fx_q1_pos_pin.txt`, `dd_twin/aux/fx_phase_pin.txt`,
-   `dd_twin/parity/pf_monetary_irf.m` (untouched, snapshotted anyway — the L35R restore lesson).
-2. **BEFORE snapshots** of `dd_twin/parity/equivalence_legs.csv` and `dd_twin/parity/biphasic_legs.csv`
+   `auspac/model/build_joint_mce.m`, `auspac/probes/run_pf_battery.m`, `auspac/run_step.sh`,
+   `auspac/aux/check_mce_form.py`, `auspac/aux/fx_q1_pos_pin.txt`, `auspac/aux/fx_phase_pin.txt`,
+   `auspac/parity/pf_monetary_irf.m` (untouched, snapshotted anyway — the L35R restore lesson).
+2. **BEFORE snapshots** of `auspac/parity/equivalence_legs.csv` and `auspac/parity/biphasic_legs.csv`
    into the same directory (P8/P4b are checked against these, not against memory).
 3. Apply E1, E3–E7 through one `apply_4c_h3.py` in the `apply_r10p_wall.py` idiom, `--dry-run` printed
    first, **every anchor asserted exactly once in its own file**. Write E2 by hand; `checkcode` it.
-4. Run battery **`L38A`** (`zsh dd_twin/run_step.sh L38A`). One MATLAB at a time.
+4. Run battery **`L38A`** (`zsh auspac/run_step.sh L38A`). One MATLAB at a time.
 5. Digest prints: the full 200-quarter `irf.S`; the four runs' hump/hump_q/trough/trough_q/ratio and the
    classification token; the eight legs with both certified columns; `fx_ok`'s five terms; both pin files
    **verbatim** before and after; C-H1…C-H11; the token diff against the last green `.done`; the live

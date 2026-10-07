@@ -7,11 +7,11 @@
 % consumption +0.0370 — and shifting all seven target constants by minus those gaps took mean
 % Y_GAP from +0.06330 to +0.01235. Four fifths of the boom is LAUNCH DISEQUILIBRIUM.
 %
-% twin_baseline zeroes every residual from Q1. That does not hold the economy where the data left
+% auspac_baseline zeroes every residual from Q1. That does not hold the economy where the data left
 % it: it TELEPORTS each target to its fitted value, and the projection is the model walking to its
 % own internal fixed point. The walk IS the boom. ⚠ AND THAT IS A BASELINE-CONSTRUCTION CHOICE
 % THAT OVERRIDES NO ESTIMATE — the first candidate in this whole chain that does not require
-% moving a number the twin ported, imposed or estimated.
+% moving a number the auspac ported, imposed or estimated.
 %
 % THE DISTINCTION THIS PROBE MUST SETTLE, and it is not cosmetic. Each O-target series on the
 % database is the FITTED value of its own target regression, so calibrateresiduals should return
@@ -19,14 +19,14 @@
 % PAC HOST residual. So 'targets' should be inert and 'hosts' should be the mode that works. That
 % is MEASURED — the terminal residual magnitudes are printed so a reader can see why.
 %
-% NOTHING SHIPPED CHANGES. twin_baseline's opts.res_carry defaults to 'none' and only this probe
-% passes anything else. CWD = dd_twin/model/, called BY NAME. Judge by the report token (§1.-66).
+% NOTHING SHIPPED CHANGES. auspac_baseline's opts.res_carry defaults to 'none' and only this probe
+% passes anything else. CWD = auspac/model/, called BY NAME. Judge by the report token (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'baseline_residual_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'baseline_residual_probe: CWD must be auspac/model');
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'baseline_residual_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin BASELINE-RESIDUAL PROBE (§1.-103 step 3a, 4th pass; rule DECISION_RULE_H.md, PRE-REGISTERED)\n');
+frep('dd-auspac BASELINE-RESIDUAL PROBE (§1.-103 step 3a, 4th pass; rule DECISION_RULE_H.md, PRE-REGISTERED)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 200; W7 = 41:200; T7_WALL = 0.01; T7_SHIPPED = 0.06330;
@@ -46,7 +46,7 @@ for k = 1:numel(LEGS)
     L = LEGS{k};
     R(k).id = L.id; R(k).carry = L.carry; R(k).dec = L.dec;
     try
-        [init, innov0, exon, last] = twin_baseline(T, struct('res_carry', L.carry, 'res_decay', L.dec));
+        [init, innov0, exon, last] = auspac_baseline(T, struct('res_carry', L.carry, 'res_decay', L.dec));
         if strcmp(L.carry, 'all') && isempty(resrow)
             resrow = innov0.data(1, :); resnames = exon;   % terminal residual values, read once
         end

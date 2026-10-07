@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: edba5d55 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-05 -->
 # ADJUDICATION — rows 4a-B4b + 4a-B7 (+ row 1.8 DISCLOSURE), closing battery **L33A**
 
-Evidence read directly: `dd_twin/L33A.done` (56 lines), `dd_twin/parity/equivalence_report.txt`, `dd_twin/L33A_pf.log`. Instrument-internal numbers (MJ body, controls) are `[stated by the coder's build report]`; I have no Bash and did not re-run them.
+Evidence read directly: `auspac/L33A.done` (56 lines), `auspac/parity/equivalence_report.txt`, `auspac/L33A_pf.log`. Instrument-internal numbers (MJ body, controls) are `[stated by the coder's build report]`; I have no Bash and did not re-run them.
 
 ## §5 OUTCOME
 
@@ -56,9 +56,9 @@ Mid-build, an external `git checkout` removed E6 (`dwelling.mod` prose) and the 
 
 ## Pins to write
 
-- `dd_twin/aux/minted_loadings_pin.txt` — **123** entries, already written pre-battery by `--repin` as §5 of the spec ordered. **Confirmed correct**: +24, 0 removed, names = P4.
-- `dd_twin/aux/minted_loadings_verdicts.txt` — two lines deleted into a `#` history block, already written pre-battery. **Confirmed correct** (MJ prints no `stale, remove it`).
-- `dd_twin/aux/twin_structure_verdicts` (Check X's file) — row 1.8's `S4:beta_ct` adjudication, already written. Confirm its note names the disclosure, not a fix.
+- `auspac/aux/minted_loadings_pin.txt` — **123** entries, already written pre-battery by `--repin` as §5 of the spec ordered. **Confirmed correct**: +24, 0 removed, names = P4.
+- `auspac/aux/minted_loadings_verdicts.txt` — two lines deleted into a `#` history block, already written pre-battery. **Confirmed correct** (MJ prints no `stale, remove it`).
+- `auspac/aux/auspac_structure_verdicts` (Check X's file) — row 1.8's `S4:beta_ct` adjudication, already written. Confirm its note names the disclosure, not a fix.
 - **No other pin moves.** `equivalence_pin.txt` (legs byte-identical), `twin_irf_pin.txt` (Check U PASS), `coverage_map_pin.txt` (Check C PASS), `zero_loaded_pin`, `target_convention_pin`, `pf` walls: all untouched. No INSIDE/TOTALGAP re-pin is owed (18/107 unchanged).
 
 ## Text to carry
@@ -75,6 +75,6 @@ Mid-build, an external `git checkout` removed E6 (`dwelling.mod` prose) and the 
 > A1.20 (2026-09-05, `L33A`, §1.-317): rows **4a-B4b** and **4a-B7** LANDED and row **1.8** closed by DISCLOSURE on one instrument battery — Check MJ now reads all five consumption components (findings 4 → 2, pin 99 → 123), `consumption_joint_mce.mod` has one producer and a derived-form guard (Check MF) rather than a stamp that would have broken rb3a's K0, and Check X's `S4:beta_ct` is adjudicated; **no new row id is filed by this stage.**
 
 **`README.md:1446-1460` rewrite sentence.**
-> ⛔ `rb3a_probe` no longer leaves `consumption_joint_mce.mod` in its counterfactual state: since row 4a-B7 (§1.-317) it rebuilds `build_joint_mce(struct('fin', false))` after its Form-A leg and asserts the result is K0's own OFF text, so the on-disk and committed copy is always the PF-of-record fin-OFF form whatever order `run_step.sh` runs the legs in. `[superseded]` the old note's "`git status` is the detector here, and only because the file is TRACKED" — the detector is now **Check MF** (`dd_twin/aux/check_mce_form.py`, in the guard sweep), which derives the form from the `AU_I10Y_GAP` line and compares it to `FIN_DEFAULT` read from `build_joint_mce.m:62`; the one case it still owns is an **error-path abort** inside the probe, which leaves Form A on disk and which Check MF is what catches.
+> ⛔ `rb3a_probe` no longer leaves `consumption_joint_mce.mod` in its counterfactual state: since row 4a-B7 (§1.-317) it rebuilds `build_joint_mce(struct('fin', false))` after its Form-A leg and asserts the result is K0's own OFF text, so the on-disk and committed copy is always the PF-of-record fin-OFF form whatever order `run_step.sh` runs the legs in. `[superseded]` the old note's "`git status` is the detector here, and only because the file is TRACKED" — the detector is now **Check MF** (`auspac/aux/check_mce_form.py`, in the guard sweep), which derives the form from the `AU_I10Y_GAP` line and compares it to `FIN_DEFAULT` read from `build_joint_mce.m:62`; the one case it still owns is an **error-path abort** inside the probe, which leaves Form A on disk and which Check MF is what catches.
 
 <!-- orchestrator V4: the clause-1 disclosure (L33A_pf.log REFUSED lines on a later control leg) verified byte-identical to L32B_pf.log -->

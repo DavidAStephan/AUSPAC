@@ -2,17 +2,17 @@ function ir5_2_scenario_check()
 % ir5_2_scenario_check -- ROW IR5.2 (R169, register §1.-720): is the PRODUCTION scenario tool exposed to the C8 belief-partner
 % accumulation? Reproduces scenario_run.m:37-42 (the R0 path) for the shipped EXAMPLE_policy_rate leg (+100 bp held 4 quarters, rule ON,
 % beliefs 'partnered') and for the same leg held 16 quarters, and reads the belief rate AU_BS_I_GAP against the live AU_I_GAP and the
-% partner residual res_bs_i_gap. Writes ONLY evidence/ir5/scenario_check.txt; touches no report of dd_twin/scenario (Check SCN's examples).
-% CWD CONTRACT: dd_twin/model. Judge by the file's last line 'IR5.2 CHECK: DONE'.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir5_2_scenario_check: CWD must be dd_twin/model');
+% partner residual res_bs_i_gap. Writes ONLY evidence/ir5/scenario_check.txt; touches no report of auspac/scenario (Check SCN's examples).
+% CWD CONTRACT: auspac/model. Judge by the file's last line 'IR5.2 CHECK: DONE'.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir5_2_scenario_check: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'scenario'));
 here = fileparts(mfilename('fullpath')); od = fullfile(here, '..', 'evidence', 'ir5'); if ~isfolder(od), mkdir(od); end
 fd = fopen(fullfile(od, 'scenario_check.txt'), 'w'); c = onCleanup(@() fclose(fd));
 global M_ options_ oo_ %#ok<GVMIS,NUSED>
 spec = jsondecode(fileread(fullfile(root, 'scenario', 'specs', 'EXAMPLE_policy_rate.json')));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-setenv('TWIN_RES_CARRY', '');
-H = spec.H; [init, innov0, exon, last] = twin_baseline(H, struct('res_carry', spec.res_carry, 'trend', logical(spec.trend)));
+setenv('AUSPAC_RES_CARRY', '');
+H = spec.H; [init, innov0, exon, last] = auspac_baseline(H, struct('res_carry', spec.res_carry, 'trend', logical(spec.trend)));
 s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 fprintf(fd, 'ir5_2_scenario_check | %s | spec %s | beliefs %s | H %d\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), spec.name, spec.beliefs, H);
 for nq = [4 16]

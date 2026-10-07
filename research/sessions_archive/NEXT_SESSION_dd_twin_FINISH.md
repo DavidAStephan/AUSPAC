@@ -23,7 +23,7 @@ Supersedes `NEXT_SESSION_dd_twin_handover.md` and `NEXT_SESSION_dd_twin_cutover.
 superseded in place). Standing ledger: `research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md`.
 
 **Read first, in order:** §0 and §1 of this file (the delegation and what DONE means) — then
-register **§1.-123 … §1.-119**, then `dd_twin/README.md` top-to-bottom once per fresh context,
+register **§1.-123 … §1.-119**, then `auspac/README.md` top-to-bottom once per fresh context,
 then the stage brief in §4 for the first stage not marked DONE in §3.
 
 ---
@@ -146,7 +146,7 @@ going green (it is a real open item, and it ships disclosed if Stage 4 cannot cl
    (no solve's `relres` worse than pre-change by more than one order), and every new wall's
    visible-failing control.
 6. **Record**: a register entry in `research/open project issues.md`, the §3 ledger updated in
-   place, `dd_twin/README.md` given any new trap, memory updated, findings memo written.
+   place, `auspac/README.md` given any new trap, memory updated, findings memo written.
 7. **Re-invoke** with the same prompt. If every stage is DONE, write the §6 completion report
    instead and stop.
 
@@ -188,7 +188,7 @@ Those are not the same phenomenon and must not be ruled together.
 **The measurement, and it is the whole stage.** The peak quarter of an EC/PAC host is set by its
 **EC speed, its AR lag, and its expectation's persistence** — all estimated on twin data with no
 reference to the certified answer. So phase, unlike magnitude, has a *mechanical* determinant that
-can be inspected. Build `dd_twin/probes/phase_probe.m`:
+can be inspected. Build `auspac/probes/phase_probe.m`:
 * per leg, report the EC speed, AR lag(s) and the perceived persistence of the dominant
   expectation component, beside the twin and certified peak quarters;
 * a **counterfactual per leg**: set that leg's EC speed to production's and re-read the peak
@@ -241,7 +241,7 @@ running green or attributed.
 
 ### STAGE 3 — Re-point / retire the consumer-side checks
 
-**Costed at §1.-123** — run `python3 dd_twin/aux/check_repoint_readiness.py` first; it prints the
+**Costed at §1.-123** — run `python3 auspac/aux/check_repoint_readiness.py` first; it prints the
 table and cross-checks itself against the AST.
 
 * **4 schema-READY** (`check_appendix_tables`, `check_appendix_b`, `check_paper_dims`,
@@ -298,7 +298,7 @@ convention caveats; the `T7-D` tautology named at §1.-119.
 **Gate: stages 1–5 each DONE or DISCLOSED.** Then, in this order, and one change at a time:
 
 1. **SEAL the frozen record** — refresh it against the final battery (reading what moved first),
-   then `python3 dd_twin/aux/freeze_parity_record.py --seal`. After this, drift is a **FAILURE**.
+   then `python3 auspac/aux/freeze_parity_record.py --seal`. After this, drift is a **FAILURE**.
 2. **Swap to the post-cutover gate list** (scoping §6 tail): backward-R0 stability (max|eig| +
    reversion), PF gates, `fx_ok` in all regime-analogues, SANE + nominal walls, GN identity,
    unit-class bridge visibility. **Retire** Tier-3 Leg A and the frozen-literal drift class with
@@ -332,8 +332,8 @@ silently NOT BUILD** (2026-07-31), so check the build, not just the diff.
 * **Guards**: `check_twin_irf.py` (**U** — exhibit numbers, declared defaults, intra-report
   consistency, convention pinning), `check_frozen_parity.py` (**W**), `check_twin_claims.py`
   (**T**), `check_provenance.py` (**V**), `check_repoint_readiness.py`.
-* **Artefacts**: `dd_twin/parity/frozen_parity_record/` (11 reports + `MANIFEST.txt`, **SEALED:
-  no**), `dd_twin/aux/twin_model_object.json` (129 endo / 49 aux / 47 exo / 240 param, production's
+* **Artefacts**: `auspac/parity/frozen_parity_record/` (11 reports + `MANIFEST.txt`, **SEALED:
+  no**), `auspac/aux/auspac_model_object.json` (129 endo / 49 aux / 47 exo / 240 param, production's
   schema), `export_twin_model_object.m`, `freeze_parity_record.py`, `pf_coexist_probe.m`.
 * **Ruled and closed — do not re-litigate**: the residual convention (`res_carry='hosts'` /
   `res_window=12`, §1.-118); `res_decay` = 1.0 (§1.-120); the parity **magnitude** demotion
@@ -364,7 +364,7 @@ Then stop, and say plainly that it is finished.
 Judge by report **tokens**, never exit codes; ⚠ a shell `&&` chain that short-circuits leaves no
 report at all while reporting success. MATLAB segfaults at teardown. ⚠ **Judge a report only after
 its run has settled** — a mid-write read shows a truncated, tokenless file. Never `run()` twin
-scripts — call BY NAME with CWD = `dd_twin/model/`, through `run_pf_battery.m` / `run_gate_only.m`
+scripts — call BY NAME with CWD = `auspac/model/`, through `run_pf_battery.m` / `run_gate_only.m`
 / `run_parity.m`. ⛔ **Run `rb3a_probe` BEFORE the PF battery, never after** — it leaves
 `consumption_joint_mce.mod` in its counterfactual state. **Cold flat guesses DIVERGE trend-ON** —
 every live legacy solve is warm-started, and a probe that reproduces the call but not the seed is

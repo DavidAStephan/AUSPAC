@@ -1,24 +1,24 @@
 function ir6_1_h1()
 % ir6_1_h1 -- IR6.1 (R171), DIAGNOSIS ONLY: what moves unemployment in the FIRST forecast quarter once the employment host starts at its
-% target (TWIN_REBASE_NTGT_DECAY = 0.9; h1 does not depend on rho). The launch quarter (init at `last`) against h1 and h2 of the no-shock
+% target (AUSPAC_REBASE_NTGT_DECAY = 0.9; h1 does not depend on rho). The launch quarter (init at `last`) against h1 and h2 of the no-shock
 % forecast, for every link of AU_U = AU_UBAR_EFF + AU_U_GAP, AU_U_GAP = 100(1 - UBAR_EFF/100)(1 - exp(N_LEVEL - phi*LFP_GAP)) + res,
 % N_LEVEL = log AU_N - NSTAR_L, AU_N = N_MKT + N_M + N_NMK + N_AG; and the terms of the market-employment host at h1.
-% Writes evidence/ir6/h1.txt. CWD: dd_twin/model.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir6_1_h1: CWD must be dd_twin/model');
+% Writes evidence/ir6/h1.txt. CWD: auspac/model.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir6_1_h1: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity'));
 here = fileparts(mfilename('fullpath')); fd = fopen(fullfile(here, '..', 'evidence', 'ir6', 'h1.txt'), 'w'); c1 = onCleanup(@() fclose(fd));
 global M_ options_ %#ok<GVMIS,NUSED>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-c0 = onCleanup(@() cellfun(@(v) setenv(v, ''), {'TWIN_LAUNCH', 'TWIN_REBASE_NTGT_DECAY'}));
+c0 = onCleanup(@() cellfun(@(v) setenv(v, ''), {'AUSPAC_LAUNCH', 'AUSPAC_REBASE_NTGT_DECAY'}));
 P = @(n) M_.params(strcmp(M_.param_names, n));
 H = 12; V = {'AU_U', 'AU_UBAR_EFF', 'AU_U_GAP', 'AU_N_LEVEL', 'AU_LFP_GAP', 'AU_NSTAR_L', 'AU_N_MKT', 'AU_N_M', 'AU_N_NMK', 'AU_N_AG', 'AU_N'};
 fprintf(fd, 'ir6_1_h1 | %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 for o = {'2010Q1', '2015Q4', '2017Q4', '2023Q2', '2026Q2'}
     for mode = {'', '0.9'}
-        if strcmp(o{1}, '2026Q2'), setenv('TWIN_LAUNCH', ''); else, setenv('TWIN_LAUNCH', o{1}); end
-        setenv('TWIN_REBASE_NTGT_DECAY', mode{1});
-        evalc('[init, innov0, exon, last] = twin_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
-        s = twin_simul_bw(init, H, innov0); lab = mode{1}; if isempty(lab), lab = 'off'; end
+        if strcmp(o{1}, '2026Q2'), setenv('AUSPAC_LAUNCH', ''); else, setenv('AUSPAC_LAUNCH', o{1}); end
+        setenv('AUSPAC_REBASE_NTGT_DECAY', mode{1});
+        evalc('[init, innov0, exon, last] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
+        s = auspac_simul_bw(init, H, innov0); lab = mode{1}; if isempty(lab), lab = 'off'; end
         fprintf(fd, '\n== %s  convention %s\n', o{1}, lab);
         for k = 1:numel(V)
             x0 = init.(V{k})(last).data; x1 = s.(V{k})(last+1).data; x2 = s.(V{k})(last+2).data;

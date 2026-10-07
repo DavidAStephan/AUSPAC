@@ -15,7 +15,7 @@ def mat(p):
     return names, m['DATA__'], k
 
 
-for f in ('dd_twin/data/dbase.mat', 'dd_twin/data/dbase_updated.mat'):
+for f in ('auspac/data/dbase.mat', 'auspac/data/dbase_updated.mat'):
     n1, d1, k1 = mat(os.path.join(ra, f)); n2, d2, k2 = mat(os.path.join(pa, f))
     same_names = n1 == n2 and k1 == k2
     rows = k0 - k1 + 1
@@ -25,9 +25,9 @@ for f in ('dd_twin/data/dbase.mat', 'dd_twin/data/dbase_updated.mat'):
     print(f'C4 {f}: {len(n1)} series, {rows} quarters <= {o}: {"BIT-IDENTICAL" if eq else "DIFFERS"}' + (f' ({len(bad)} series: {", ".join(bad[:12])})' if bad else '') +
           ('' if same_names else ' (series names or start differ)'))
     ok &= eq
-files = ['dd_twin/model/consumption_joint.mod', 'dd_twin/parity/rebase_calibration.txt', 'dd_twin/data/supply_calib.mat'] + \
-        sorted(os.path.relpath(p, ra) for p in glob.glob(os.path.join(ra, 'dd_twin/simulation/estimation/*/parameter-values.inc'))) + \
-        sorted(os.path.relpath(p, ra) for p in glob.glob(os.path.join(ra, 'dd_twin/simulation/identities/parameter*.inc')))
+files = ['auspac/model/consumption_joint.mod', 'auspac/parity/rebase_calibration.txt', 'auspac/data/supply_calib.mat'] + \
+        sorted(os.path.relpath(p, ra) for p in glob.glob(os.path.join(ra, 'auspac/simulation/estimation/*/parameter-values.inc'))) + \
+        sorted(os.path.relpath(p, ra) for p in glob.glob(os.path.join(ra, 'auspac/simulation/identities/parameter*.inc')))
 for f in files:
     if f.endswith('rebase_calibration.txt'):   # its stamp line carries the run time
         s1 = [l for l in open(os.path.join(ra, f)) if not l.startswith('stamp=')]; s2 = [l for l in open(os.path.join(pa, f)) if not l.startswith('stamp=')]

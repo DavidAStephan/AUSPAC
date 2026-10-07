@@ -10,7 +10,7 @@ This supersedes `research/model_build/dd_twin_port/dd_twin_three_regime_2026-09-
 production-parity and 80 %-class tests). The standard here is the 2026-09-16 charter (register §1.-451) as the workflow to production
 (`WORKFLOW_TO_PRODUCTION_2026-09-25.md`, phases P0–P7) implements it. The verdict was taken under the principal's 2026-09-25 delegation
 ("finish the entire workflow; make the decisions you would recommend"). **It is the agent's assessment and is reversible by a register
-entry.** Every status below is READ from `dd_twin/L147A.done` (full battery, model 16dac6acf252, `NO KILL`) and the reports it seals.
+entry.** Every status below is READ from `auspac/L147A.done` (full battery, model 16dac6acf252, `NO KILL`) and the reports it seals.
 None is typed from memory.
 
 ## 1. The checklist, per regime
@@ -118,7 +118,7 @@ Check C PASSES: every production equation is DDFORM, PORT, PARTIAL, SUBST or MIN
     PASS).
   - The default `res_carry = 'rebase'` baseline closes its gaps (Y-gap −0.07 %, u-gap +0.06 pp at Q40).
   - 'hosts' is retired: it parks a recession (u-gap +4.3 pp).
-  - A quarterly vintage update is rehearsed and written down: `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`, about 7 minutes of machine time
+  - A quarterly vintage update is rehearsed and written down: `auspac/QUARTERLY_UPDATE_PROCEDURE.md`, about 7 minutes of machine time
     for a projection, and the pipeline is now vintage-relative (FC2a).
 - **Impulse responses in all three regimes.** Every arm solves, no magnitude is implausible, no class sign is newly lost, and anticipation
   works. Permanent supply shocks scale output 1:1 **exactly** in every regime (LR1/LR2), which is the charter's own headline property.
@@ -132,7 +132,7 @@ Check C PASSES: every production equation is DDFORM, PORT, PARTIAL, SUBST or MIN
 `dynare/au_pac.mod` stays the repository's production model. `model_facts.py`, `export_model_object` and Checks G/I/P keep pointing at
 it, and register §3's battery is unchanged. Making the dd-form model the repo's authority while it fails the one property the principal
 insisted on "to small precision" would certify the wrong thing. That is v2's reasoning for not re-freezing, applied to the cutover. The
-cutover package itself is ready (`dd_twin/parity/cutover_package_report.txt`: ALL WALLS PASS; the parity record re-frozen at §1.-607).
+cutover package itself is ready (`auspac/parity/cutover_package_report.txt`: ALL WALLS PASS; the parity record re-frozen at §1.-607).
 When D0 passes, D.2 is mechanical.
 
 ## 7. Deliberately NOT done
@@ -190,7 +190,7 @@ R131–R137, each taken by the agent before the measurement it governed, on the 
 | # | item | outcome | evidence |
 |---|---|---|---|
 | E1 | calibration on the record | **MET.** R102's hold lifted (R131); Check RC FRESH on every model since; recalibrated at each row | §1.-670, §1.-672..-674 |
-| E2 | scenarios tied to the published IRFs | **MET.** C-EQ: a partnered +100 bp one-quarter path equals the eps_i arm to 0.0, in every scenario run | §1.-671, `dd_twin/scenario/` |
+| E2 | scenarios tied to the published IRFs | **MET.** C-EQ: a partnered +100 bp one-quarter path equals the eps_i arm to 0.0, in every scenario run | §1.-671, `auspac/scenario/` |
 | E3 | the belief convention stated and guarded | **MET.** `opts.beliefs` DEFAULT 'partnered' (R132), Check U section 2; naive drops a third of the monetary GDP effect | §1.-671 |
 | E4 | the Okun over-response | **PARTLY.** θ_h (hours share, calibrated 0.0909) landed; the fiscal impact (−0.63 pp) is the host's estimated short-run leg and is untouched; the monetary peak is +0.33 pp on the record (DH4/DH5 offset DH3's −0.035); **disclosed as an upper bound** | §1.-672, §1.-676 |
 | E5 | the fiscal CPI sign | **MET.** +0.22/+0.18/+0.19 pp (R0/MCE/HY), inside the class band; the price host's demand leg calibrated to FR-BDF | §1.-673, §1.-676 |
@@ -201,7 +201,7 @@ R131–R137, each taken by the agent before the measurement it governed, on the 
 
 **Class conformance on the record (D2, a disclosure):** INSIDE 18/40 (R0), 23/40 (MCE), 17/40 (HY), from 16/20/16.
 
-**Standing disclosures** (printed on every scenario report from `dd_twin/scenario/DISCLOSURES.txt`): the unemployment over-response; the two
+**Standing disclosures** (printed on every scenario report from `auspac/scenario/DISCLOSURES.txt`): the unemployment over-response; the two
 calibrated coefficients (θ_h, the price demand leg); the ToT caveats (F-DH5a mining slice, F-DH5b oil-into-food CPI, the larger permanent
 output-gap trace); the Baumol nominal drift; the launch u-gap hump; the N4.1 permanent-gap class; the insulated beliefs on unpartnered drivers.
 
@@ -293,7 +293,7 @@ own no-shock path only**, with no levels and no bands (R9-P). The record stays *
 | item | outcome | evidence |
 |---|---|---|
 | Forward-regime scenarios | **BUILT.** A `regime` spec field; `condition_path_fwd.m` (a whole-path Newton on the anticipated residual path); one leg convention shared with R0 (`condition_legs.m`, the R0 loop reproduced to max\|dX\| = 0) | §1.-697 |
-| Tie to the published IRFs | **MET** in every forward run. C-EQ 0.0 (a conditioned one-quarter +100 bp path equals the fired eps_i arm); C-CT exact (GDP −0.4469 MCE, −0.6500 HY) | §1.-697, `dd_twin/scenario/out/EXAMPLE_*_{MCE,HY}/report.txt` |
+| Tie to the published IRFs | **MET** in every forward run. C-EQ 0.0 (a conditioned one-quarter +100 bp path equals the fired eps_i arm); C-CT exact (GDP −0.4469 MCE, −0.6500 HY) | §1.-697, `auspac/scenario/out/EXAMPLE_*_{MCE,HY}/report.txt` |
 | Examples | +100 bp for 4 q: GDP trough R0 −0.60 %, MCE −0.53 %, HY −0.76 %; world demand +1 % for 8 q (MCE): +0.08 % | the example reports |
 | The ll reference | **FROZEN** by Check FZ (pin + hook + sweep); its battery is owed only after an UNFREEZE ruling | §1.-695 |
 | Prose guards | **RE-POINTED.** Check G judges each name against its owning model; Check I checks the dd object's freshness and scopes claims by the nearest model marker; Check PD gates the dd model's numbers in the paper at commit time | §1.-696 |

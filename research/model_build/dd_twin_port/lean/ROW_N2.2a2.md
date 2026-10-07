@@ -1,7 +1,7 @@
 # ROW N2.2a2 — THE WAGE BLOCK'S FIFTH CANDIDATE, MEASURED. Measure only; N2.2b UNBLOCKED.
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod, REGIME=0). THIS DOCUMENT'S CLAIMS ARE AGAINST THE
-     dd-form TWIN: dd_twin/model/consumption_joint.mod 8a0a94e621fc. Both recorded so neither is mistaken. -->
+     dd-form TWIN: auspac/model/consumption_joint.mod 8a0a94e621fc. Both recorded so neither is mistaken. -->
 
 <!-- Closes N2.2a's OWN stated gap (§1.-474): "NONE of the four fixes the REAL WAGE ... N2.2b needs a FIFTH
      candidate on the WAGE BLOCK", under N2.2a's kill clause "a candidate proposed without the measurement".

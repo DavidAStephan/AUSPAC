@@ -1,9 +1,9 @@
 % nl2_a2_t0 -- ROW NL2-A2 Tier 0: what the EXACT mining capital stock would do to the NO-SHOCK projection (R0, T = 200, the record, CWD
-% dd_twin/model). The exact PIM K = (1-delta_m)K(-1) + IB_M is run over the dbase history from the ABS 1993 anchor (data/market_sector_capital.csv
+% auspac/model). The exact PIM K = (1-delta_m)K(-1) + IB_M is run over the dbase history from the ABS 1993 anchor (data/market_sector_capital.csv
 % k_mining, June 1993, $m -> the dbase IB_M units) and then along the BASE projection's own IB_M path; its de-drifted growth is set against
 % the model's linear AU_DLN_KM on the same path. The cumulative difference is the log mining-capital LEVEL the exact form would remove
 % (or add) relative to the linear chain -- the object that sets mining capacity (AU_QNM_CYC at kappa_qk_m) and the NLEAF_M I/K term.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl2: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl2: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'nl2_a2_t0.txt');
@@ -12,7 +12,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 dm = P('au_delta_k_m'); gkm = P('au_g_km'); kq = P('au_kappa_qk_m');
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 db = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
 ib = db.AU_IB_M.data; dts = db.dates;
 C = readtable(fullfile(fileparts(root), 'data', 'market_sector_capital.csv'));

@@ -25,13 +25,13 @@ Both go to the principal in one message. **Stop there.** Read §§0–3 before a
 ## 1. V0 — verify before writing (report the table in the first message)
 | item | value at writing | verify with |
 |---|---|---|
-| model of record | `consumption_joint.mod` **0524dac58514**; `_mce` 960c4d0b0600; `_hyb` 219514441e7a | `md5 -q dd_twin/model/consumption_joint*.mod` |
+| model of record | `consumption_joint.mod` **0524dac58514**; `_mce` 960c4d0b0600; `_hyb` 219514441e7a | `md5 -q auspac/model/consumption_joint*.mod` |
 | head / tree | d9973b97 (IG3); IG4 and §1.-548/-549 UNCOMMITTED on top | `git log --oneline -1; git status --short` |
-| last scored battery | **L120A** (IG3). IG4 has no battery. Next tag **L121A** | `ls -t dd_twin/*.done \| head -2` (`L119A.done` is an INCOMPLETE run, deliberately uncommitted) |
-| D0 / D1–D5 | L120A: D0 OPEN 11 standing, NO KILL | `python3 dd_twin/aux/check_lr_neutrality.py`; `check_three_regime.py` |
-| guards | Z (49) and Q (32) standing; **W fails until IG4's landing battery** (the pilot regenerated four sealed parity reports under κ = 1; re-freezing is a post-landing act) | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| calibration | stamped 0524dac58514: YUP −0.00509942552916, NADD −0.00247082222906, MUP +0.014301165942 | `python3 dd_twin/aux/check_rebase_calibration.py` |
-| discrepancy wall | PASS 3.5e-16 (Check SEC S5) | `zsh dd_twin/run_sector_probe.sh` |
+| last scored battery | **L120A** (IG3). IG4 has no battery. Next tag **L121A** | `ls -t auspac/*.done \| head -2` (`L119A.done` is an INCOMPLETE run, deliberately uncommitted) |
+| D0 / D1–D5 | L120A: D0 OPEN 11 standing, NO KILL | `python3 auspac/aux/check_lr_neutrality.py`; `check_three_regime.py` |
+| guards | Z (49) and Q (32) standing; **W fails until IG4's landing battery** (the pilot regenerated four sealed parity reports under κ = 1; re-freezing is a post-landing act) | `zsh auspac/aux/run_guard_sweep.sh` |
+| calibration | stamped 0524dac58514: YUP −0.00509942552916, NADD −0.00247082222906, MUP +0.014301165942 | `python3 auspac/aux/check_rebase_calibration.py` |
+| discrepancy wall | PASS 3.5e-16 (Check SEC S5) | `zsh auspac/run_sector_probe.sh` |
 | machine | 1-min idle sleep; hold `caffeinate -dimsu`; check AC vs battery before any long run | `pgrep -fl caffeinate; pmset -g batt` |
 | `dynare/` | untouched | `git status --short dynare/` |
 
@@ -66,14 +66,14 @@ Both go to the principal in one message. **Stop there.** Read §§0–3 before a
 5. **Short-run legs.** `au_n_ygap_sr·AU_YHAT_NM_DEM` and `au_n_dy·Δlog AU_YER`: which belong to the market host after the split?
 6. **Pre-registered tests (from the original workflow §4):** Okun right-signed on every sector arm (the sector probe's leak report prints the
    u-gap per arm); `AU_U_GAP` reads the sum with no residual sector; the monetary unemployment cell stays inside its class band
-   (+0.11…+0.22 pp; read the live cell from `dd_twin/probes/class_table_report.txt`); both goals hold; D3 no lost sign.
+   (+0.11…+0.22 pp; read the live cell from `auspac/probes/class_table_report.txt`); both goals hold; D3 no lost sign.
 7. **Cost and cadence:** a phase (the original estimate is 2–3 days). State which parts can be proven on the mini and which need Tier 3/4,
    and put the cadence question to the principal.
 
 ## 4. The dwelling-supply-shock review (`DWELLING_SUPPLY_SHOCK_REVIEW.md`, one page, measured)
 **The fact.** In the sector probe's leak report a +1 % dwelling supply gap (`res_AU_YHAT_DW_GAP`) delivers **0.00 to GDP and −1.00 to other
 sectors** at Q1: market GVA falls one-for-one. At IG2 (L119B) it read GDP −0.02 / other −1.02, and before IG2 the discrepancy absorbed it
-(−1.21). `[stated]`, `dd_twin/probes/sector_layer_report.txt` section (D).
+(−1.21). `[stated]`, `auspac/probes/sector_layer_report.txt` section (D).
 
 **Why, and it matters for a ruling.** §1.-534 WITHDREW the PEER-A rent device (ruling A) on the ground that the market-demand ACCUMULATOR
 already routed rent through dwelling capital (`AU_K_DW_USE·au_s_crent·(au_m_crent − au_m_cnr)` inside `AU_Q_NM_DEM_L`). **IG2 then made that

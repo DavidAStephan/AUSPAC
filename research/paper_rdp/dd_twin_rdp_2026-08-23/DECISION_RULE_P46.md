@@ -32,7 +32,7 @@ from the model — `model_facts` for values"*, and its taxonomy says prose is **
 for a parameter value. **I did not run `model_facts.py`, and this is the exact failure mode this
 project names as its dominant one.**
 
-**Four sites, all mine:** `dd_twin/parity/shock_battery.m:150`; five occurrences in
+**Four sites, all mine:** `auspac/parity/shock_battery.m:150`; five occurrences in
 `shock_battery_report.txt` (generated from it); `S10_fiscal_monetary.tex:29`;
 `RDP_SECTION_VERDICTS.md:46`.
 

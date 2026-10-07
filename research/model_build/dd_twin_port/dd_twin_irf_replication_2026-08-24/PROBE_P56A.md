@@ -39,7 +39,7 @@ moves `AU_PIBAR` on impact) and are hypothesised to be the **EC speed** (0.0491 
 real-income object `AU_HH_DIR = COE/PQ` on shocks whose price path is long-lived. Two mechanisms,
 two rungs.
 
-## §2 THE LADDER — `run_equivalence_battery` on an EDITED `dd_twin/model/consumption_joint.mod`
+## §2 THE LADDER — `run_equivalence_battery` on an EDITED `auspac/model/consumption_joint.mod`
 
 The battery reads ONLY the compiled joint (`equivalence_battery.m:19`), so the joint is the one source
 to edit (the P54 trap runs the other way: `parameter-values.inc` would be a silent no-op here). The

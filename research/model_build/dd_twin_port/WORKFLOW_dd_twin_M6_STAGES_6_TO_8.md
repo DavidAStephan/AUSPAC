@@ -1,6 +1,6 @@
 # ⛔⛔ STANDING DRIVER — M6, WHAT REMAINS: `s_bar`, STAGE 7, STAGE 8, STAGE 6. **IN THAT ORDER, AND THE ORDER IS THE FINDING.**
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(dd_twin/model/consumption_joint.mod)=dc3aa6ea3349 | repo-head: f68a5969 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-28 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(auspac/model/consumption_joint.mod)=dc3aa6ea3349 | repo-head: f68a5969 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-28 -->
 
 **Invoke in a NEW session:** *"read and implement research/model_build/dd_twin_port/WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md"*
 
@@ -225,10 +225,10 @@ then, run it FIRST instead — it is the stage that search unlocks.**
 ## §4 HOW TO RUN — each rule from a measured failure
 
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
-zsh dd_twin/run_step.sh <tag>                  # the full battery                  ~5 min
-python3 dd_twin/aux/check_frozen_states.py --negative     # NOTE: --negative, not --neg
-python3 dd_twin/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
+zsh auspac/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
+zsh auspac/run_step.sh <tag>                  # the full battery                  ~5 min
+python3 auspac/aux/check_frozen_states.py --negative     # NOTE: --negative, not --neg
+python3 auspac/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
 ```
 
 **The guard sweep, in one line** (⭑ **Check D is new — `check_param_shadowing`**):
@@ -237,10 +237,10 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
          check_claim_names check_twin_claims check_cherrypick check_ledger_freshness \
          check_twin_structure check_twin_alignment check_param_shadowing check_equivalence \
          check_twin_irf check_frozen_parity; do printf "%-26s " "$g"; \
-  python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
+  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
 ```
 
-1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED (`nohup … &`).** Poll for `dd_twin/<TAG>.done` — **the
+1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED (`nohup … &`).** Poll for `auspac/<TAG>.done` — **the
    token, not the exit code.**
 2. ⛔⛔ **A DIFF AGAINST A STALE ARTEFACT ALWAYS PASSES**, and it did again at §1.-194: an aborted
    run wrote no legs file and `diff_legs.py` cheerfully reported **IDENTICAL**. **Check the
@@ -249,7 +249,7 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
    control by **its own token line**.
 4. ⛔ **`run_block_check.sh` LOADS `dbase_updated.mat` FROM THE PREVIOUS BLOCK.** A `build_dbase.m`
    change needs the **full pilot**.
-5. ⭑ **SNAPSHOT `dd_twin/parity/equivalence_legs.csv` BEFORE EVERY BATTERY.**
+5. ⭑ **SNAPSHOT `auspac/parity/equivalence_legs.csv` BEFORE EVERY BATTERY.**
 6. ⭑ **ONE MATLAB AT A TIME** — but guards, greps, inventory work and adjudication are MATLAB-free
    and belong **off** the critical path. Do STAGE-8d's documentation work while a battery runs.
 7. ⭑ **Judge by report tokens, not exit codes.** The pilot log always carries **one** intentional
@@ -268,7 +268,7 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
 ---
 
 ## §5 THE RUN LEDGER
-`dd_twin/aux/m6_run_ledger.txt`, one line per step:
+`auspac/aux/m6_run_ledger.txt`, one line per step:
 ```
 <stage> | <date> | LANDED/PARTIAL/BLOCKED/KILLED | COVERAGE | TOTALGAP | INSIDE | CheckB MEAN(LIVE) | residue
 ```

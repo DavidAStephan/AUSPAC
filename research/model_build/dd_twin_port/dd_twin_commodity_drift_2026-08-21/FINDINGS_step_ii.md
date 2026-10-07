@@ -6,7 +6,7 @@ Principal-delegated ("implement what you recommend and keep working on implement
 continuing §1.-82 in the same session. Decision rules pre-registered in
 `DECISION_RULE_step_ii.md` and `DECISION_RULE_step_ii_b.md` beside this file, each
 written before its measurement and not edited after. Probe:
-`dd_twin/probes/trade_drift_probe.m` (token `TRADE DRIFT PROBE: MEASURED`).
+`auspac/probes/trade_drift_probe.m` (token `TRADE DRIFT PROBE: MEASURED`).
 Production untouched; R6 holds.
 
 ---

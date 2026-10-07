@@ -12,12 +12,12 @@ Read `research/sessions_archive/workflow_sep2.md` §1, §1.1, §2A and §6 (the 
 exercised once at row 1.9), then `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/SYNTHESIS_AND_WORKFLOW.md` §3 T14/T19, ADDENDUM A1.6–A1.9,
 then `WORKFLOW_STATUS.md` (every row and §8), then register entries §1.-298 to §1.-301 in `research/open project issues.md`.
 Verify §1's table before touching anything: `git status && git log --oneline -6` (tree CLEAN and PUSHED),
-`python3 dd_twin/aux/check_repoint_readiness.py` (`endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 b5371d97a5d3`),
-`dd_twin/L28B.done` (row 1.9's closing pass, 0 aborts; C, T, U, Q, H, O PASS; Z 45 all pinned; W and BR FAIL by design),
-`grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH \|pf_termpe: AU_IB_NM' dd_twin/L28B_pf.log` (`AU_PQ_NM … own +1.5739e-02 -> OWN`;
+`python3 auspac/aux/check_repoint_readiness.py` (`endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 b5371d97a5d3`),
+`auspac/L28B.done` (row 1.9's closing pass, 0 aborts; C, T, U, Q, H, O PASS; Z 45 all pinned; W and BR FAIL by design),
+`grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH \|pf_termpe: AU_IB_NM' auspac/L28B_pf.log` (`AU_PQ_NM … own +1.5739e-02 -> OWN`;
 `AU_IH … -> OWN, gap-drift 0.173 of the wall`; `AU_IB_NM … -> OWN, gap-drift 0.009` — THREE lines, all clause 1 for any user-cost or
-CPI-chain stage), `python3 dd_twin/aux/check_coverage.py` (156/377 = 41.4 %; UNADJUDICATED 1 = `cg_k`; ABSENT 62; SUM CONTROL 377;
-ratchet floors 156 / 1), `python3 dd_twin/aux/check_equivalence.py` (TOTALGAP 110 / INSIDE 15, both at pin).
+CPI-chain stage), `python3 auspac/aux/check_coverage.py` (156/377 = 41.4 %; UNADJUDICATED 1 = `cg_k`; ABSENT 62; SUM CONTROL 377;
+ratchet floors 156 / 1), `python3 auspac/aux/check_equivalence.py` (TOTALGAP 110 / INSIDE 15, both at pin).
 
 **WHAT THE LAST SESSION LEFT (§1.-300, §1.-301).** Row 2.6 adjudicated the 94 UNADJUDICATED rows (the `ABSENT` class, five inert
 reporting-only PORTs, 0 of 145 legs). Row 1.9 paid T20: both live investment targets read their gap legs at (−1) — 133 legs moved,

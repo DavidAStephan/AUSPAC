@@ -19,7 +19,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
    `if opts.anchor` and ANCHOR_DEFAULT = false, so the no-args path never reaches it.
    C-H8 : true
 
-HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_hyb.mod
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_hyb.mod
 
 C-H11 (the newline): hyb file's last byte is newline (E1's fix) : true | mce file bytes
    unchanged by this build : true | C-H11 : true
@@ -161,7 +161,7 @@ C-H7 (S4 cannot SKIP silently -- three invocations of check_mce_form.py):
    C-H7 : true
 
 C-H10 (pins re-printed VERBATIM after the run):
---- dd_twin/aux/fx_q1_pos_pin.txt ---
+--- auspac/aux/fx_q1_pos_pin.txt ---
 # fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
 # PIN-CLASS: MEASURED
 # PIN-CLASS-WHY: value|tol|production-comparator, written by the same three runs
@@ -186,7 +186,7 @@ C-H10 (pins re-printed VERBATIM after the run):
 # NO LONGER THE PROCEDURE and was never satisfiable -- check_stage S4 forbids a hand-edited pin row
 # ("written BY A RUN, never by a build"), so the header and the guard contradicted each other while
 # the code had no replace path at all. A re-pin is now performed BY THE RUN, at %.12e, via
-# dd_twin/parity/repin_hy_row.m, armed per-file and explicitly:
+# auspac/parity/repin_hy_row.m, armed per-file and explicitly:
 #     DD_TWIN_REPIN="<this file's basename>" matlab -batch "..."
 # UNARMED it is a no-op and this ratchet behaves exactly as before. ARMED it REFUSES a BREACH and
 # REFUSES any UPWARD move even inside tolerance (a pin nudged up each run is a slow leak, not a
@@ -201,7 +201,7 @@ C-H10 (pins re-printed VERBATIM after the run):
 # Format: regime | twin_q1_value | tol | production_q1_value
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
@@ -229,7 +229,7 @@ PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
 # RE-PIN 2026-09-08T14:17:43 by repin_hy_row.m (armed DD_TWIN_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY -3.455934765016e-02 -> -3.455934765016e-02 | tol 1.594e-09 -> 1.594e-09 | dir NO-GROW
 HY | -3.455934765016e-02 | 1.594e-09 | 3.735000e-05
 
---- dd_twin/aux/fx_phase_pin.txt ---
+--- auspac/aux/fx_phase_pin.txt ---
 # fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
 # PIN-CLASS: MEASURED
 # PIN-CLASS-WHY: value|tol|production-comparator, written by monetary_irf/pf_monetary_irf/hyb_monetary_irf
@@ -261,7 +261,7 @@ HY | -3.455934765016e-02 | 1.594e-09 | 3.735000e-05
 # NO LONGER THE PROCEDURE and was never satisfiable -- check_stage S4 forbids a hand-edited pin row
 # ("written BY A RUN, never by a build"), so the header and the guard contradicted each other while
 # the code had no replace path at all. A re-pin is now performed BY THE RUN, at %.12e, via
-# dd_twin/parity/repin_hy_row.m, armed per-file and explicitly:
+# auspac/parity/repin_hy_row.m, armed per-file and explicitly:
 #     DD_TWIN_REPIN="<this file's basename>" matlab -batch "..."
 # UNARMED it is a no-op and this ratchet behaves exactly as before. ARMED it REFUSES a BREACH and
 # REFUSES any UPWARD move even inside tolerance (a pin nudged up each run is a slow leak, not a
@@ -285,7 +285,7 @@ HY | -3.455934765016e-02 | 1.594e-09 | 3.735000e-05
 # it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is

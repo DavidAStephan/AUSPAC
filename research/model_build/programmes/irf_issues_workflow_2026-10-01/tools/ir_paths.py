@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ir_paths.py -- MATLAB-free reader of the comparator twin CSV (IR0.3 tool 1, WORKFLOW_IRF_ISSUES.md §2).
+"""ir_paths.py -- MATLAB-free reader of the comparator auspac CSV (IR0.3 tool 1, WORKFLOW_IRF_ISSUES.md §2).
 
 One path = arm (CSV `source_ref`) x regime (CSV `variant`: R0/HY/MCE) x variable x unit, indexed by h = 0..99
 (CSV column `h`; `horizon_q` = h + 1). Every number is a deviation from that regime's own no-shock path (R9-P).

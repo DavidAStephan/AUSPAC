@@ -21,7 +21,7 @@ against.** ⛔ Nothing here licenses a widening of any wall, tolerance or ratche
   ⭐ **This is the existence proof that Dynare accepts the (β) form**, in this repo, today.
 - `au_pac.mod:2684` `u_gap = -ln_n_level + phi_lfp*lfp_gap`.
 
-**The twin today** (`dd_twin/`):
+**The twin today** (`auspac/`):
 - `blocks/employment.mod:307-323` host on the **LEVEL**: `diff(log(AU_N)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N(-1))) + ...`
 - `blocks/employment.mod:342` `AU_N_tmp = au_emp_tar_const + au_emp_scale*AU_NSTAR_L(-1) + res_AU_N_O;` (renamed to `AU_N_O`)
 - `blocks/employment.mod:302` `AU_N_TARGET = AU_N_O + au_n_hat_w*AU_N_HAT;`
@@ -48,7 +48,7 @@ twin's **component2** vector already reproduces production's to ~0.4 %
 
 ## §1 THE EDITS
 
-### E1 `dd_twin/blocks/employment.mod`
+### E1 `auspac/blocks/employment.mod`
 1. **var**: delete `AU_N_O`, `AU_N_tmp`, `AU_N_TARGET`; add `AU_N_LEVEL`. Keep `AU_N` (the identity's LHS).
    Keep `AU_DLN_N1/2/3`, `AU_N_HAT`, `AU_DPOP_BAR`.
 2. **varexo**: delete `res_AU_N_O`. Keep `AU_NSTAR_L` (now read by the identity), `AU_YHAT_NM_DEM`, `AU_YER`, `res_AU_N`, `res_b_nhat`, `res_b_dpopbar`.
@@ -81,7 +81,7 @@ twin's **component2** vector already reproduces production's to ~0.4 %
    log(AU_N) = AU_NSTAR_L + AU_N_LEVEL;
    ```
 
-### E2 `dd_twin/blocks/supply.mod`
+### E2 `auspac/blocks/supply.mod`
 Delete the `[name='AU_N_LEVEL']` equation (`:620-621`); move `AU_N_LEVEL` from the `var` list to the
 `varexo` list, and leave `AU_N` in `varexo` where it already is. Block-locally `AU_U_GAP` then reads
 `AU_N_LEVEL` from the dbase, exactly as it reads any other block's host object.
@@ -90,7 +90,7 @@ must each be determined by **exactly one** equation in `consumption_joint.mod` �
 `[name='AU_EMP_PAC']` for `AU_N_LEVEL` and employment's `[name='AU_N']` for `AU_N`. A leftover copy
 in supply is an over-determination and Dynare's endo/equation count is the check.
 
-### E3 `dd_twin/blocks/employment.m`
+### E3 `auspac/blocks/employment.m`
 1. Drop the `AU_N_tmp` construction, the two `dyn_ols` calls (`AU_EMP_TARGET`/`AU_N_O` and the
    `au_n_o_drift`/`au_n_o_ar_L1` companion fit), the `au_emp_scale` free-estimate/imposition block
    and CONTROLS E1/E2 with it. **Keep the whole §1.-77/§1.-219 narrative in the report as
@@ -110,11 +110,11 @@ in supply is an over-determination and Dynare's endo/equation count is the check
 6. `rangeOLS`'s finite filter no longer needs `AU_NSTAR_L`… it still does (the identity reads it) —
    leave the filter alone and say so.
 
-### E4 `dd_twin/blocks/supply.m`
+### E4 `auspac/blocks/supply.m`
 Only if the C1 control or the cherrypick list breaks: `AU_N_LEVEL` leaves supply's cherrypick list
 (`:1177`). C1 (`:231-234`) reads the DBASE, not the model, so it is untouched — **verify, don't assume**.
 
-### E5 `dd_twin/model/build_joint_mce.m` — ⭐ **ADD THE VERB (§6.8)**
+### E5 `auspac/model/build_joint_mce.m` — ⭐ **ADD THE VERB (§6.8)**
 The host parser (`:131-148`) recognises exactly one shape: LHS `diff(log(` and an EC term
 `(\w+)\*\((\w+)\(-1\)-log\((\w+)\(-1\)\)\)`, and it **asserts** every host carries a
 `_pac_growth_neutrality_correction*diff(<TREND>(-1))` term. Under (β) the employment host matches
@@ -129,7 +129,7 @@ every wall stayed green — Check S's exact class. So:
    **assert that exactly one host is in that class**, by name — a ratchet, not a silent branch.
 3. `assert(numel(hosts) >= 5)` must still see **6** hosts. Print the list.
 
-### E6 `dd_twin/model/pf_termpe.m` — the stationary-host branch
+### E6 `auspac/model/pf_termpe.m` — the stationary-host branch
 `mode 'own'` pins each host's `PE_MCE_*` terminal value to the drift of its GN term's trend half
 (`:163-165,:202`). A stationary host has **no trend half and a long-run drift of ZERO**. Add that
 branch explicitly: for a host with `trend == ''`, the own-rate is **0 by construction**, and the
@@ -138,30 +138,30 @@ happened to come out small. ⚠ **Its sustained-drift wall then becomes the shar
 battery** — a stationary host whose PE* wants a nonzero drift is a REFUSAL and a clause-1 stop.
 
 ### E7 the four live consumers of the retired names
-- `dd_twin/gates/pilot_gate.m:163` — drop `'AU_N_O', false` from `repvars`; `'AU_N_LEVEL', false` is
+- `auspac/gates/pilot_gate.m:163` — drop `'AU_N_O', false` from `repvars`; `'AU_N_LEVEL', false` is
   already there and now walls the host object itself. Keep `'AU_N', true`.
-- `dd_twin/gates/pilot_gate.m:367` — WALL 6's `llblocks` row for employment tests a **dd-vs-ll
+- `auspac/gates/pilot_gate.m:367` — WALL 6's `llblocks` row for employment tests a **dd-vs-ll
   contribution ratio** that ceases to exist. ⛔ Deleting a wall row is the move §5(5) forbids when it
   is done to pass; here the row's OBJECT is gone. **Precedent in-repo: `mining` has a simple target
   and carries NO WALL 6 row.** So: delete the employment row AND add, in the block report, an
   explicit assertion that the single minted vector's largest loading is materially nonzero
   (`|h_pac_n_var_AU_DPOP_BAR_lag_1| > 1e-3`), so the "wired but weightless" question the wall asked
   is still asked. **Write the substitution down in the row file; do not let a wall quietly vanish.**
-- `dd_twin/pe_eval_names.m:34` — `'pe_n_o'` retires; `pac_expectation_pac_n` (or `pe_n_hat`'s
+- `auspac/pe_eval_names.m:34` — `'pe_n_o'` retires; `pac_expectation_pac_n` (or `pe_n_hat`'s
   successor name, READ from the generated `.mod`, never typed) replaces the pair.
-- `dd_twin/probes/baseline_residual_probe.m:84` — drop `'res_AU_N_O'` from `TARGS`.
-- `dd_twin/probes/target_level_probe.m:43` and `dd_twin/probes/perm_closure_probe.m` — both read the
+- `auspac/probes/baseline_residual_probe.m:84` — drop `'res_AU_N_O'` from `TARGS`.
+- `auspac/probes/target_level_probe.m:43` and `auspac/probes/perm_closure_probe.m` — both read the
   retired names. `perm_closure_probe`'s §-comment block quotes the OLD equations: mark them
   `[superseded 3.8C]` rather than deleting the history, and repoint the live `grab()` regexes.
-- `dd_twin/probes/pf_price_host_rate_probe.m:149` and `dd_twin/probes/pf_gn_wedge_probe.m:84` —
+- `auspac/probes/pf_price_host_rate_probe.m:149` and `auspac/probes/pf_gn_wedge_probe.m:84` —
   both name `AU_N_O` in a host/trend list. Repoint; if a leg becomes undefined for the employment
   host, print it as **N/A (stationary host)** with the reason, never as a zero.
-- `dd_twin/probes/p38_twin_ugap_probe.m` — this row's own instrument. Repoint T-L3 onto the new
+- `auspac/probes/p38_auspac_ugap_probe.m` — this row's own instrument. Repoint T-L3 onto the new
   decomposition (`TARGET | PE | YGAP | RES`, no PEO, no GN) and keep T-L1/T-L2/T-L4 unchanged.
   ⚠ **T-L3's residual floor is DERIVED in the probe; it is re-derived, never raised (clause 4).**
 
 ### E8 pins and ratchets
-`dd_twin/aux/minted_loadings_pin.txt` (Check MJ §2) pins the exactly-zero set by **vector name**;
+`auspac/aux/minted_loadings_pin.txt` (Check MJ §2) pins the exactly-zero set by **vector name**;
 `h_pac_n_component1/2_*` become `h_pac_n_*`. That is a **rename inside a ratchet**, not a widening:
 re-pin with `--repin` ONLY after the battery, record the before/after zero COUNT in the row, and
 state that no state left the zero set except by its vector being renamed. ⛔ If any state's zero

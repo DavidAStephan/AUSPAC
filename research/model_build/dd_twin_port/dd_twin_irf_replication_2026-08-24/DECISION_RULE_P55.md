@@ -1,6 +1,6 @@
 # DECISION RULE P55 — PORT ROW #1 (RE-ORDER RULE R1): the NOMINAL BLOCK, pQ + WAGES
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (VERIFIED = `git hash-object dd_twin/model/consumption_joint.mod` AND = twin_model_object.json's stamp.mod_sha1, at session start) | repo-head: 2013b0c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (VERIFIED = `git hash-object auspac/model/consumption_joint.mod` AND = twin_model_object.json's stamp.mod_sha1, at session start) | repo-head: 2013b0c3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **PRE-REGISTERED BEFORE ANY EDIT OR RUN.** Driver `research/sessions_archive/NEXT_SESSION_dd_twin_NOMINAL_FIRST.md`
 §1 **row 1**, which executes **RE-ORDER RULE R1** (`REORDER_RULE_R1.md`, register §1.-142(3)).
@@ -13,7 +13,7 @@ Check Z is the acceptance wall · comparator bands are WARNINGS, gate walls BLOC
 
 ## §0 BASELINE, VERIFIED BEFORE ANYTHING (driver §2 step 1)
 
-`git hash-object dd_twin/model/consumption_joint.mod` = `fd1ba3158293ea70de260c09a5f3b1e51848f4df`
+`git hash-object auspac/model/consumption_joint.mod` = `fd1ba3158293ea70de260c09a5f3b1e51848f4df`
 = `twin_model_object.json`'s `stamp.mod_sha1` ✅ (counts 132 endo / 50 aux / 48 exo / 265 param).
 Tree **clean** at `2013b0c3`. `model_facts.py --check`: **FRESH**, `mod_sha1=81152876…` — the
 driver's anchor.
@@ -307,7 +307,7 @@ the diagnosis runs **`pf_phase2_probe` on this ladder**, in this order, and noth
 | L5 | L4 + the four wage speeds (= P55) | the wage side |
 
 ⚠⚠⚠ **The probe MUST edit BOTH sources** — `simulation/estimation/*/parameter-values.inc` *and*
-`dd_twin/model/consumption_joint.mod` — because `pf_phase2_probe:87` → `build_joint_mce()`
+`auspac/model/consumption_joint.mod` — because `pf_phase2_probe:87` → `build_joint_mce()`
 transforms the joint and never reads the estimation folder (driver §3, P54's silent no-op).
 **A result identical in the 4th significant figure is a broken probe, never a finding.**
 
@@ -337,7 +337,7 @@ Each of these needs **new economics or a new encoding**, not a coefficient. None
   ruled it never does. Size: 0.0067 per unit log gap, i.e. an EC toward the AUD commodity price with
   a ≈103-quarter half-life. **Needs a de-drifted twin VA-price companion; recorded.**
 - **S-3(c) `a_pQ_GST` = 0.05 — not constructible.** No GST or tax-rate series in
-  `data/manual_data_quarterly.csv` or `dd_twin/data/build_dbase.m` (both re-checked at §1.-73).
+  `data/manual_data_quarterly.csv` or `auspac/data/build_dbase.m` (both re-checked at §1.-73).
   Unchanged disclosed absence, the `a_ih_ph`/`a_ih_pnew` class. **Do not invent a proxy.**
 - **S-3(d) `kappa_spill·share_n_m` = 0.3908 × 0.02 = 0.007816** on `100·(dln_ib_m − dln_k_m)` — the
   mining build-phase wage spillover. The twin has `AU_IB_M` but **no mining capital stock**, so the

@@ -9,7 +9,7 @@
 (**8.10×** on `eps_pop_bar_B`, **8.01×** on `eps_eff_bar`). ⛔ **It is not a fix:** the same switch makes GDP
 **worse** (`AU_YER` miss −0.0649 → **−0.1871**) and leaves 7 of 9 walled objects still missing.
 
-Evidence `research/model_build/programmes/dd_form_production_2026-09-16/ROW_N2_2j/`; probe `dd_twin/probes/n22j_supply_split.m`.
+Evidence `research/model_build/programmes/dd_form_production_2026-09-16/ROW_N2_2j/`; probe `auspac/probes/n22j_supply_split.m`.
 ⛔ Measures and fixes nothing: no `.mod` edit, no recompile, no battery. `dynare/` untouched, nothing committed.
 
 ---

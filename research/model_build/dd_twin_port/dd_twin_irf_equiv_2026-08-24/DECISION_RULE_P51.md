@@ -8,7 +8,7 @@ Successor to P50. Numbering continues from P50.
 
 ## §0 What is built
 
-1. `dd_twin/parity/equivalence_battery.m` + `run_equivalence_battery.m` — **an extension, not a
+1. `auspac/parity/equivalence_battery.m` + `run_equivalence_battery.m` — **an extension, not a
    fork**: reuses `shock_defs`/`shock_run_arm`/`shock_base_of`/`twin_baseline` unchanged, and ADDS
    three `shock_defs` entries flagged `equiv_only=true` (so `shock_battery.m` and
    `phase_attribution.m` are byte-unchanged in behaviour — asserted by re-running their tokens):
@@ -20,7 +20,7 @@ Successor to P50. Numbering continues from P50.
    | ATTRIBUTED(unported:blk) | NULL | DEFECT}` and ONE token line:
    `EQUIVALENCE (DIAGNOSTIC): INSIDE a; NEAR b; ATTRIBUTED-LEDGER c; ATTRIBUTED-UNPORTED d [mining m, ib_nm i, employment e, housing h, pQ p, other o]; NULL n; DEFECT z`
    plus a machine-readable `equivalence_legs.csv`.
-3. `dd_twin/aux/check_equivalence.py` (**CHECK Z**): reads the report token + CSV + the ledger's
+3. `auspac/aux/check_equivalence.py` (**CHECK Z**): reads the report token + CSV + the ledger's
    column R; **ratchets DEFECT at 0** and each unported-block count **monotonically downward**
    against `equivalence_pin.txt`; refuses to run if the ledger has any entry cited by a leg whose
    R column is not `RATIFIED`. Controls: (i) a planted DEFECT row in a scratch CSV must FAIL;

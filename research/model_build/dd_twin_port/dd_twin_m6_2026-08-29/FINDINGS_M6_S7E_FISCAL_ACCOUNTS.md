@@ -43,7 +43,7 @@ name itself** (`== S7E2 TOKENS ==` vs `== S7E3 TOKENS ==`); every report line, i
 and so does this run. Attribution checked rather than assumed, because the failure dump lists this
 step's own new variables and would otherwise read as caused by them.
 
-⭐ **`dd_twin/blocks/fiscal.mod`'s own header ended, until today:** *"the twin has no debt, no
+⭐ **`auspac/blocks/fiscal.mod`'s own header ended, until today:** *"the twin has no debt, no
 deficit and no tax block, so a rule reacting to any of them would be reacting to nothing. NAMED
 DEBT."* **It now has all three.**
 
@@ -56,7 +56,7 @@ live block left."*
 
 ⭐ **Measured before building, and it decided the whole step's predictions: THE BLOCK IS A DYNAMIC
 SINK.** None of the 27 names existed twin-side, and **no existing twin equation reads any of
-them** (grep, all 27 uppercased, over `dd_twin/blocks/*.mod`: zero hits). In production the block
+them** (grep, all 27 uppercased, over `auspac/blocks/*.mod`: zero hits). In production the block
 is very live — it escapes four ways, and **every one is closed twin-side today**:
 
 | production route | site | twin reader present? |

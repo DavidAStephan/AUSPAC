@@ -49,7 +49,7 @@ of evidence existed. It is written before the step it governs and enacts nothing
 ## §2 THE ONE NEW GUARD — CHECK L, the ledger-freshness ratchet
 
 **Measurement 3 is mechanically checkable and must not be left to prose.** Each ledger row's
-grounds cite named twin parameters and production values; `dd_twin/aux/check_ledger_freshness.py`
+grounds cite named twin parameters and production values; `auspac/aux/check_ledger_freshness.py`
 (**Check L**, to be built as this rule's first deliverable) parses each row's grounds, resolves
 every `name vs value` pair it cites against `twin_model_object.json` and `model_object.json`, and
 reports any row whose cited gap **is now closed to 1e-12**. Ratchet, not threshold, on

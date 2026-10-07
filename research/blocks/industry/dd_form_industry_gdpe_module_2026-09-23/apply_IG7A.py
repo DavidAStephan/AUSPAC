@@ -6,9 +6,9 @@ deflated by the CONSUMPTION DEFLATOR (the principal's ruling 1.-557(3)).
           AU_WB_L netted by trend employment + trend productivity (AU_NSTAR_L + AU_PROD_LAB, written as its identity
           AU_EFF_L + AU_LSUP_L - AU_NSUP_L so consumption.m, pilot step 3, has every input).
   IG7a-2  AU_WT_H_REAL_GAP = AU_WB_L + the PAYG leg: the income flow replaces the ported AR proxy (rho_wtH, alpha_wtH_y, alpha_wtH_u retire).
-Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second application. Usage: python3 apply_IG7A.py [--root <dd_twin dir>]."""
+Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second application. Usage: python3 apply_IG7A.py [--root <auspac dir>]."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW IG7a (register 1.-568)'
 

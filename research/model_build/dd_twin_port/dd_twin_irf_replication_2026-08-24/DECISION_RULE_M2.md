@@ -17,7 +17,7 @@ Rests on `CONSTRUCTIBILITY_INVENTORY_M2.md` (STEP 1). **Principal ruled 2026-08-
 - ⭑ **So production's construction is: weights minted from the BELIEF system, applied to the
   REALIZED system.** The two differ deliberately — that is what "INSULATED BELIEF VAR" `:2072` means.
 
-**Twin (`dd_twin/blocks/consumption.mod`, `dd_twin/model/consumption_joint.mod`):**
+**Twin (`auspac/blocks/consumption.mod`, `auspac/model/consumption_joint.mod`):**
 - `consumption.mod:177` — `var_model(... eqtags = ['AU_HH_OCOR_L','AU_I_GAP','AU_I_GAP_LAG',
   'AU_PI_GAP','AU_YH_RATIO','AU_Y_GAP','AU_U_GAP','AU_TAU_PAYG_GAP'])` — **8 states**, and every one
   of those eqtags names a **LIVE** twin equation.
@@ -156,9 +156,9 @@ production's own `h` there is ≈ 0.0002. It is excluded from the conclusions ab
 ## §4 THE ARCHITECTURE — ALREADY CORRECT, AND MY FIRST TWO READINGS OF IT ARE WITHDRAWN
 
 ⭑⭑⭑ **THE TWIN ALREADY MINTS FROM BELIEF AND APPLIES TO REALIZED — production's construction,
-implemented.** `[stated]`: `dd_twin/blocks/consumption.mod:232` writes the companion's rate law as
+implemented.** `[stated]`: `auspac/blocks/consumption.mod:232` writes the companion's rate law as
 production's `b_i_gap` (`au_pac.mod:2097`), state-mapped, under *"PORTED perceived laws: production's
-belief VAR"*; `dd_twin/blocks/consumption.m:48-67` sets **every** companion coefficient from the
+belief VAR"*; `auspac/blocks/consumption.m:48-67` sets **every** companion coefficient from the
 compiled production model via `pprod('a1_i')`, `pprod('alpha_i_belief')`, `pprod('beta_u_belief')`,
 `pprod('lambda_q')`, `pprod('sigma_q')`, `pprod('okun_coeff')` …; and `consumption.mod:270` states
 the mechanism — the live law is *"written on a dummy and renamed at cherrypick (the Zimic idiom), so
@@ -234,14 +234,14 @@ the worked case: a port measured, paid three tier-1 signs, and was still refused
 - **K6** any guard in V/T/X/L/R/S/C flips to FAIL, or a Check Z control stops firing ⇒ revert.
 
 ## §9 SCOPE OF PASS 1 — ⭑ **BUSINESS INVESTMENT, not consumption**
-**`dd_twin/blocks/business_inv.mod` only.** §3's arithmetic chooses it: **81.7 % of production's
+**`auspac/blocks/business_inv.mod` only.** §3's arithmetic chooses it: **81.7 % of production's
 vector recoverable from objects the twin already carries, zero new equations**, against
 consumption's ≈ 1.5 %. ⛔ **Consumption is explicitly SCOPED OUT of M2a** and returns after M3.
 Add `AU_U_GAP`, `AU_IB_NM_TARGET` and `AU_I_GAP` to the `esat_binv` companion at
 `business_inv.mod:126` as **belief laws** (production's `b_*` forms, coefficients via `pprod`,
 the `consumption.mod:232-270` pattern including the Zimic dummy-rename so the JOINT model keeps its
 LIVE laws). The other four blocks follow only if pass 1 lands. **One MATLAB at a time**;
-`zsh dd_twin/run_step.sh M2a`; judge by the tokens in `dd_twin/M2a.done`, never the exit code.
+`zsh auspac/run_step.sh M2a`; judge by the tokens in `auspac/M2a.done`, never the exit code.
 **Leave the tree dirty. Nothing committed.**
 
 
@@ -298,7 +298,7 @@ which the twin's Design II has no target-AR layer to carry (§3).
 
 ## §11 PASS 2 RESULT — MEASURED, AND IT FAILS THE WORKFLOW'S OWN PER-BLOCK ACCEPTANCE TEST
 
-**Run:** `zsh dd_twin/run_step.sh M2a`. No abort; `PILOT GATE: ALL PASS`; PF phase-0/phase-2 pass.
+**Run:** `zsh auspac/run_step.sh M2a`. No abort; `PILOT GATE: ALL PASS`; PF phase-0/phase-2 pass.
 Twin `6bedf259de8e` → **`780c30923722`**; params 300 → 310.
 
 ### 11.1 ✅ WHAT THE PORT BOUGHT — the predictions that passed
@@ -369,7 +369,7 @@ is the principal's call, not mine** (§0: I may not re-baseline the parity recor
 (this repo's dominant failure mode). **Verified back at baseline:**
 twin **`6bedf259de8e`**, params 310 → **300**, `PILOT GATE: ALL PASS`, no aborts,
 **DEFECT 25 + UNPORTED 74 = TOTALGAP 99 against a pin of 99**, guards **V/T/X/L/R/S/C PASS**,
-`CONTROLS: ALL FIRE`, production clean. Evidence preserved under **`dd_twin/M2a_killed/`**
+`CONTROLS: ALL FIRE`, production clean. Evidence preserved under **`auspac/M2a_killed/`**
 (logs, the `.done` token set, and the killed sources as `*.bak`). **Nothing committed.**
 
 ---

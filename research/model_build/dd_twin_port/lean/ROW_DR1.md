@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: d85c57e7 | written: 2026-09-11 -->
 # ROW DR1 — THE DELEGATED RULINGS (R25–R29), AND R14(ii) IMPLEMENTED IN THE SCORER
 Tag: DR1P (instrument + documentary; no MATLAB, no battery, no `.done`)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/aux/clause3_scan.py, dd_twin/aux/clause3_knife_edge_control.py
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/aux/clause3_scan.py, auspac/aux/clause3_knife_edge_control.py
 Snapshot: research/model_build/dd_twin_port/lean/snap_DR1/
 ## Object
 §1.-384 filed six questions for the principal. On 2026-09-11 the principal answered **"implement what you

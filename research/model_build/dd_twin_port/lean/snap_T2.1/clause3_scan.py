@@ -7,12 +7,12 @@ on fields a reader has to hold in their head: `t1_label`, `t1b_sign_ok` BEFORE a
 ratio, and whether the R8 block is empty. §1.-351's cause column was wrong twice for want of a side
 test; this is the same class of work and it should not be eyeballed either.
 
-WHAT IT DOES. Compares `dd_twin/parity/biphasic_legs.csv` at a GIT REF (default HEAD, i.e. the
+WHAT IT DOES. Compares `auspac/parity/biphasic_legs.csv` at a GIT REF (default HEAD, i.e. the
 pre-stage state) against the live file, and classifies every leg whose `t1b_sign_ok` moved:
 
   1 -> 0, label INVERTED            CLAUSE-3(b) KILL          (the §1.-299 refinement's own trigger)
   1 -> 0, label LOBE-ORDER          pinned OPEN, NOT a kill   (clause 3(b) first sentence)
-  1 -> 0, |twin| < NEGL BOTH sides  knife-edge, NOT a kill      (row KE2: the sign flipped
+  1 -> 0, |auspac| < NEGL BOTH sides  knife-edge, NOT a kill      (row KE2: the sign flipped
                                     between two rounding errors; BOTH-sides closes the loophole)
   1 -> 0, label T1b-NEGL            left the scored set, NOT a kill (row KE1: production says
                                     nothing happens -- certified |peak| < NEGL = 1e-2)
@@ -28,7 +28,7 @@ assertion.
 ⭐ AND IT PRINTS THE LEGS A ROW PRE-REGISTERED AS ITS KILL RISK, whether or not they moved, because
 "the leg I predicted would flip did not" is a result and a silent absence is not.
 
-USAGE:  python3 dd_twin/aux/clause3_scan.py [--ref HEAD] [--watch shock/leg ...]
+USAGE:  python3 auspac/aux/clause3_scan.py [--ref HEAD] [--watch shock/leg ...]
 EXIT:   0 no clause-3 kill, 1 at least one.
 """
 import argparse, csv, io, os, re, subprocess, sys
@@ -38,10 +38,10 @@ ROOT = os.path.dirname(HERE)
 REPO = os.path.dirname(ROOT)
 CSV = os.path.join(ROOT, 'parity', 'biphasic_legs.csv')
 PIN = os.path.join(HERE, 'equivalence_pin.txt')
-REL = 'dd_twin/parity/biphasic_legs.csv'
+REL = 'auspac/parity/biphasic_legs.csv'
 
 
-# ⚠ READ THE FLOOR FROM THE SINGLE SOURCE, never typed here. dd_twin/parity/negl_floor.m is the one
+# ⚠ READ THE FLOOR FROM THE SINGLE SOURCE, never typed here. auspac/parity/negl_floor.m is the one
 # definition; this PARSES it, so the two cannot drift apart silently. Refuses rather than guesses.
 def _negl_floor():
     p = os.path.join(ROOT, 'parity', 'negl_floor.m')
@@ -55,9 +55,9 @@ NEGL = _negl_floor()
 
 
 def _both_negligible(o, n):
-    """True when |twin at the certified peak| is below the floor BEFORE *and* AFTER."""
+    """True when |auspac at the certified peak| is below the floor BEFORE *and* AFTER."""
     try:
-        return abs(float(o['twin_at_cert_peak'])) < NEGL and abs(float(n['twin_at_cert_peak'])) < NEGL
+        return abs(float(o['auspac_at_cert_peak'])) < NEGL and abs(float(n['auspac_at_cert_peak'])) < NEGL
     except (TypeError, ValueError, KeyError):
         return False
 
@@ -115,15 +115,15 @@ def main():
         o, n = OLD[k], NEW[k]
         so, sn = o['t1b_sign_ok'].strip(), n['t1b_sign_ok'].strip()
         lab = (n['t1_label'] or '').strip()
-        ratio = f(n['twin_lobe_ratio'])
+        ratio = f(n['auspac_lobe_ratio'])
         if so == sn:
             continue
         moves.append(k)
         line = ('  %-13s %-24s t1b_sign_ok %s -> %s  label %-14s lobe_ratio %-7s '
-                'twin_at_cert_peak %-12s cert %s'
+                'auspac_at_cert_peak %-12s cert %s'
                 % (k[0], k[1], so or '-', sn or '-', lab or '(none)',
                    ('%.4f' % ratio) if ratio is not None else 'NaN',
-                   (n['twin_at_cert_peak'] or '')[:12], n['cert']))
+                   (n['auspac_at_cert_peak'] or '')[:12], n['cert']))
         if so == '1' and sn == '0':
             if k in R8:
                 print(line + '   => SIGN-NOT-LICENSED (R8 member) -- NOT a kill')
@@ -133,7 +133,7 @@ def main():
             elif 'LOBE-ORDER' in lab:
                 print(line + '   => lobe-order switch, pinned OPEN -- NOT a kill')
             elif _both_negligible(o, n):
-                # ⭐⭐⭐ THE TWIN-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a twin-side
+                # ⭐⭐⭐ THE AUSPAC-SIDE KNIFE-EDGE (row KE2, §1.-378). §1.-377 refused a auspac-side
                 # floor because "drive a leg to zero and it can never be killed". That loophole is
                 # real for a floor on the AFTER value alone. It is CLOSED by requiring BOTH sides:
                 # a stage cannot manufacture its own exemption, because the BEFORE value is HEAD's
@@ -145,9 +145,9 @@ def main():
                 # which are separately guarded. Recorded rather than claimed away.
                 # ⭐ THIS IS ROW 3.1's CASE: eps_g/real_exchange_rate_pct -0.000752 -> +0.00504
                 # against cert -0.1276 -- a stage reverted on a flip between two rounding errors.
-                print(line + '   => KNIFE-EDGE, NOT a kill: |twin@certQ| below the floor %.0e on '
-                             'BOTH sides (%s -> %s)' % (NEGL, (o['twin_at_cert_peak'] or '?')[:11],
-                                                        (n['twin_at_cert_peak'] or '?')[:11]))
+                print(line + '   => KNIFE-EDGE, NOT a kill: |auspac@certQ| below the floor %.0e on '
+                             'BOTH sides (%s -> %s)' % (NEGL, (o['auspac_at_cert_peak'] or '?')[:11],
+                                                        (n['auspac_at_cert_peak'] or '?')[:11]))
             elif 'T1b-NEGL' in lab:
                 # ⭐ THE LEG LEFT THE SIGN-SCORED SET (row KE1, §1.-377). Its CERTIFIED peak is below
                 # equivalence_battery.m's own NEGL = 1e-2, i.e. production says nothing happens, and
@@ -172,7 +172,7 @@ def main():
     for k in sorted(NEW):
         n = NEW[k]
         if n['t1b_sign_ok'].strip() == '0' and 'INVERTED' in (n['t1_label'] or ''):
-            r = f(n['twin_lobe_ratio'])
+            r = f(n['auspac_lobe_ratio'])
             print('    %-13s %-24s lobe_ratio %s %s' % (k[0], k[1],
                   ('%.4f' % r) if r is not None else 'NaN',
                   '(FRAGILE >= 0.95)' if (r is not None and r >= 0.95) else ''))
@@ -187,9 +187,9 @@ def main():
             o, n = OLD.get((sh, lg)), NEW.get((sh, lg))
             if not o or not n:
                 print('    %-13s %-24s ABSENT from one side -- cannot be scored' % (sh, lg)); continue
-            print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s twin_at_cert_peak %s -> %s'
+            print('    %-13s %-24s t1b_sign_ok %s -> %s  label %-14s auspac_at_cert_peak %s -> %s'
                   % (sh, lg, o['t1b_sign_ok'], n['t1b_sign_ok'], (n['t1_label'] or '(none)').strip(),
-                     (o['twin_at_cert_peak'] or '')[:11], (n['twin_at_cert_peak'] or '')[:11]))
+                     (o['auspac_at_cert_peak'] or '')[:11], (n['auspac_at_cert_peak'] or '')[:11]))
     print('')
     print('CLAUSE 3: %s' % ('PASS -- no kill' if not kills else
                             'KILL (%d): %s' % (len(kills), ', '.join('%s/%s' % k for k in kills))))

@@ -1,14 +1,14 @@
-% ig7a_t0cd_dump -- DIAGNOSIS ONLY. R0, record dbase, scratch ig7a.mod (CWD dd_twin/model). LR4 (+1 pp target) responses under case C
+% ig7a_t0cd_dump -- DIAGNOSIS ONLY. R0, record dbase, scratch ig7a.mod (CWD auspac/model). LR4 (+1 pp target) responses under case C
 % (au_qnmfix) and case D (au_absfix), each re-calibrated as ig7a_t0b_diag does; every endogenous variable's response at Q20/Q100/Q200,
 % ranked by |D - C| at Q200. Positive-valued variables in 100*log, others in levels.
-assert(isfile(fullfile(pwd, 'ig7a.mod')), 'CWD must be dd_twin/model with ig7a.mod');
+assert(isfile(fullfile(pwd, 'ig7a.mod')), 'CWD must be auspac/model with ig7a.mod');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7a_t0cd_dump.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('ig7a', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params; en = cellstr(M_.endo_names);
@@ -18,9 +18,9 @@ for cs = 1:2   % 1 = C, 2 = D
     yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
     for it = 0:14
         M_.params = Pv;
-        setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-        [initB, innov0B, exonB, lastB] = twin_baseline(T);
-        if cs == 2 && it == 0, Pv(ip('au_s0')) = initB{'AU_P_STAR_L'}.data(end); M_.params = Pv; [initB, innov0B, exonB, lastB] = twin_baseline(T); end
+        setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+        [initB, innov0B, exonB, lastB] = auspac_baseline(T);
+        if cs == 2 && it == 0, Pv(ip('au_s0')) = initB{'AU_P_STAR_L'}.data(end); M_.params = Pv; [initB, innov0B, exonB, lastB] = auspac_baseline(T); end
         s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
         yg = s0{'AU_Y_GAP'}(rs).data; ug = s0{'AU_U_GAP'}(rs).data; mg = s0{'AU_YHAT_NM_DEM'}(rs).data;
         if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005 && abs(100*mg(end)) < 0.005, break, end

@@ -20,8 +20,8 @@ conversation — `grep` the lines you need. A number in prose and in no artefact
 1. **PREREG** — `research/model_build/dd_twin_port/lean/ROW_<id>.md`: `Tag:` / `Clauses:` / `Files:` / `Snapshot:`, the OBJECT,
    then predictions **with bands** and at least one control **that can be seen to fail**.
 2. **BUILD** — one `ladder-coder` call, brief ≤ 15 lines, return ≤ 25 lines.
-3. **PRE-BATTERY CHECK** — `python3 dd_twin/aux/check_stage.py <id>` must PASS.
-4. **RUN** — `zsh dd_twin/run_step.sh <TAG>` (~15 min), or the probe's own runner. MATLAB at
+3. **PRE-BATTERY CHECK** — `python3 auspac/aux/check_stage.py <id>` must PASS.
+4. **RUN** — `zsh auspac/run_step.sh <TAG>` (~15 min), or the probe's own runner. MATLAB at
    `/Applications/MATLAB_R2026a.app/bin/matlab`, **one process at a time**, background, poll.
 5. **VERDICT** — into the same row file: prediction by prediction, one clause line, then LAND /
    REVERT / PARK / RULED.

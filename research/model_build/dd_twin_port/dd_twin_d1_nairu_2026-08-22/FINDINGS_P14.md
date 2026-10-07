@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Rule `DECISION_RULE_P14.md`, pre-registered and not edited. Probe
-`dd_twin/probes/pf_wedge520_probe.m`, a sixth successor. Run at the **shipped defaults**
+`auspac/probes/pf_wedge520_probe.m`, a sixth successor. Run at the **shipped defaults**
 (`TOL_REL` = 1e-13 as re-pinned at §1.-112, **no per-leg override**). Nothing shipped.
 
 ## Every prediction held, and three of them were PASS 9's, written blind two passes earlier

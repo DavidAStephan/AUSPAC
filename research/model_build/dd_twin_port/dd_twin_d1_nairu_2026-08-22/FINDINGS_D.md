@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-104. Rule `DECISION_RULE_D.md` (pre-registered). Probe `dd_twin/probes/ygap_level_probe.m`
+Register §1.-104. Rule `DECISION_RULE_D.md` (pre-registered). Probe `auspac/probes/ygap_level_probe.m`
 (report tracked); wall `parity/tot_parking.m` WALL T7 (driver `research/sessions_archive/NEXT_SESSION_dd_twin_level_boom.md`
 STEP 2, the number stated before the run). Production untouched; nothing committed.
 

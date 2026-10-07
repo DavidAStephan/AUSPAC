@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (P67D) | repo-head: 03ec7b67 (tree DIRTY) | written: 2026-08-25 -->
 
-Probe `dd_twin/probes/epsc_sign_probe.m` (predictions pre-registered **in the script header**),
+Probe `auspac/probes/epsc_sign_probe.m` (predictions pre-registered **in the script header**),
 report `p67d_step/epsc_sign_probe_report.txt`. Nothing in the model changed; every override restored
 (`max |d| = 0.000e+00`). **This was "probe before rule", and the probe refuted my own framing.**
 

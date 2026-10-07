@@ -2,7 +2,7 @@
 % response was 2.0x the VAR regime (pi_w trough -0.822 vs -0.404 ann) where ECB-(RE)BASE /
 % FRB-US MCE deliver a LOWER nominal response than backward.
 %
-% Hypothesis (register 1.-48 measured its premium-leg twin): kappa_w's calibration target is an
+% Hypothesis (register 1.-48 measured its premium-leg auspac): kappa_w's calibration target is an
 % EFFECTIVE contemporANEOUS slack slope of 34.32 (guarded invariant kappa_w * lambda = 34.32,
 % Tier-3 Leg D) in BELIEF-object space -- but under REGIME=1 the wage curve reads pv_u_gap_mce,
 % a larger object, so the effective slope runs at 34.32 * (lambda_mce / lambda_belief).

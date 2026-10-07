@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 27185d18 (dirty — §1.-117) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Rules `DECISION_RULE_P21.md` / `DECISION_RULE_P22.md` (pre-registered, neither edited after).
-Register §1.-117. **Live change: `dd_twin/model/pf_solve_ramp.m` + `pf_solve_pereq.m`.**
+Register §1.-117. **Live change: `auspac/model/pf_solve_ramp.m` + `pf_solve_pereq.m`.**
 `res_carry` stays `'none'`; the convention is **not** touched. `pf_solve_twin.m`, `TOL_REL`, the
 1e-10 wall and every battery item are untouched.
 

@@ -2,7 +2,7 @@
 
 # D — Cross-model IRF comparison: the dd-twin, AUSPAC production, and the class
 
-**Purpose.** Anchor a workflow for getting `dd_twin/` to produce economically sensible IRFs
+**Purpose.** Anchor a workflow for getting `auspac/` to produce economically sensible IRFs
 "broadly in line with its class". This document assembles, shock by shock, what the twin does,
 what production does in all three expectation regimes, and what the reference models publish —
 then says where each of the three AUSPAC objects sits against the class, and where production
@@ -25,8 +25,8 @@ itself is the outlier.
 
 | row | source | status |
 |---|---|---|
-| **TWIN R0** | `dd_twin/parity/equivalence_legs.csv` + `equivalence_report.txt` (run stamp 2026-09-02 16:57:23), `monetary_irf_report.txt` (16:37:24), `shock_battery_report.txt`, `biphasic_legs.csv` | `[stated]` — artefact numbers |
-| **TWIN PF** | `dd_twin/parity/pf_monetary_irf_report.txt` (16:48:10), `pf_e2_e3_report.txt` (16:48:57) | `[stated]` — **monetary shock only**; the PF harness runs no other shock |
+| **TWIN R0** | `auspac/parity/equivalence_legs.csv` + `equivalence_report.txt` (run stamp 2026-09-02 16:57:23), `monetary_irf_report.txt` (16:37:24), `shock_battery_report.txt`, `biphasic_legs.csv` | `[stated]` — artefact numbers |
+| **TWIN PF** | `auspac/parity/pf_monetary_irf_report.txt` (16:48:10), `pf_e2_e3_report.txt` (16:48:57) | `[stated]` — **monetary shock only**; the PF harness runs no other shock |
 | **PROD R0/R1/R2** | `research/comparators/standard_shocks_2026-08-19/csv/*.csv` (written 2026-08-20 09:17) and `dynare/pins/CURRENT_IRF_PINS.txt` (mtime 2026-08-20 11:41:26) | `[stated]` — the two agree; cross-checked at 3.5e-05 by the twin's own instrument |
 | PROD, term-premium & cost-push only | `research/comparators/standard_shocks_2026-08-19/auspac_shock_matrix.txt` (2026-08-19 07:33) + pins | `[stated]`, **but see §5.1 — the matrix and the pins disagree on `ln_IB` and on nothing else** |
 | **FR-BDF 2019 (wp736)** | `references/wp736.pdf` Figs 5.2.1–5.2.7 (pp.106–115), 6.2.2 (p.119), 6.2.5 (p.123), A.2 (p.139) | **`[vec]`** — numeric extraction from the PDFs' vector path data, axis-calibrated; validated against seven text-printed values (e.g. §5.2.1's printed "−0.15 % GDP, +0.1 pp unemployment, −0.10 pp VA inflation, long rate +0.16 pp, NEER +0.40 %" returns −0.147/+0.110/−0.103/+0.156/+0.399). Treat as ±0.002 abs |
@@ -84,7 +84,7 @@ Every table below reports **peak by max |·|**. Memory records this trap (§1.-2
 statistic cannot tell "wrong sign" from "missing transient") and it fires again here, hard. On the
 fiscal shock, production's imports peak **−0.533 @Q15** but reach **+0.470 @Q4**; the twin's peak
 **+0.366 @Q4** with a tail **−0.288 @Q23**. Both models have both lobes; the verdict "WRONG SIGN"
-is an artefact of which lobe is larger. `dd_twin/parity/biphasic_legs.csv` carries the alternate
+is an artefact of which lobe is larger. `auspac/parity/biphasic_legs.csv` carries the alternate
 lobe for every leg, and **13 of the twin's 21 apparent sign flips carry `alt_gain = 1`** — the
 correctly-signed lobe is present, it is simply not the peak. §3.1 separates the two cases.
 
@@ -677,6 +677,6 @@ correct for **PEER-A**, which publishes no coefficient anywhere.
   MARTIN-RDP +0.30 pp must not be cited until the primary paper is in the repo.
 - **ECB-MC is a bracket, not a band edge** — its own paper says its BMEs cannot be read as IRFs
   (WP3119 p.29 fn.12).
-- **No `dd_twin/` or `dynare/` file was run, read-modified, or committed**, and no file outside
+- **No `auspac/` or `dynare/` file was run, read-modified, or committed**, and no file outside
   `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/` was written. The corrections in §5.2 and §5.5 are
   recorded, not applied.

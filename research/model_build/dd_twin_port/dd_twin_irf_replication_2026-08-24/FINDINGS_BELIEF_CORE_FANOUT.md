@@ -100,7 +100,7 @@ corrupts the whole minted h-vector, not one display number.
 these legs. ⭑ **A proof on one block is not a proof of a SHARED artefact**, and that is the
 general lesson: the fan-out's value was in the READING, exactly as §4 predicted.
 
-**FIXED** in `dd_twin/aux/make_belief_core.py` and regenerated; the diff on
+**FIXED** in `auspac/aux/make_belief_core.py` and regenerated; the diff on
 `belief_core_eqns.inc` is exactly four lines and nothing else. The fourth is `bc_psi_qm*AU_DPCOM`
 → `bc_psi_qm*(100*AU_DPCOM)`: `psi_qm = 0` today so the term is inert, but **a bridge that is
 only right while a coefficient is zero is a trap for whoever revives it**.
@@ -183,7 +183,7 @@ REPRODUCED-fall have NO adjudication path at all** — the verdicts file reaches
 
 - **Six `PORT_SPEC_*.md`** — the five of §4's table plus **`PORT_SPEC_ib_nm.md`**, the block the
   table OMITS while §5's acceptance demands it ("all six blocks on the core").
-- **`dd_twin/run_block_check.sh`** — Stage 2's per-block cycle (block → `build_joint` → Check B).
+- **`auspac/run_block_check.sh`** — Stage 2's per-block cycle (block → `build_joint` → Check B).
   ⭑ `build_joint` is in the loop because Check B reads the JOINT model; a block run alone would
   score the PREVIOUS wiring and report "no change" for a port that landed.
   ✅ **CONTROL: on an unchanged tree it rebuilt `consumption_joint.mod` BIT-IDENTICAL

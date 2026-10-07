@@ -3,7 +3,7 @@
 (research/model_build/dd_twin_port/lean/ROW_11.15.md, M5 and M6), each repaired only where it bites, so every solve that does not hit it is
 byte-identical.
 
-  R1  pf_solve_twin.m -- Dynare 7.0's lin_solve.m:39-42 returns x = 0 whenever norm(b,2) < sqrt(eps), an ABSOLUTE
+  R1  pf_solve_auspac.m -- Dynare 7.0's lin_solve.m:39-42 returns x = 0 whenever norm(b,2) < sqrt(eps), an ABSOLUTE
       short-circuit. With the 'relative' stopping wall dynatol.f = 1e-13*max|endo| (~2.4e-9) an iterate with
       norm_inf >= dynatol.f and norm_2 < sqrt(eps) gets a ZERO Newton step at every later iteration (M5: 11.14 PF
       eps_i, 201 iterations frozen at relres 1.310e-10; one J\\res step -> 7.6e-16). The repair takes the Newton step
@@ -25,7 +25,7 @@ nesting directions, the 11.14 lesson).
 import argparse, hashlib, os, sys
 
 R1_OLD = """oo = perfect_foresight_solver(M_, options_, oo);
-d  = pf_resid_twin(oo, Tn, a);
+d  = pf_resid_auspac(oo, Tn, a);
 """
 R1_NEW = """oo = perfect_foresight_solver(M_, options_, oo);
 
@@ -60,7 +60,7 @@ if polish && ~oo.deterministic_simulation.status && M_.maximum_lead > 0
         oo.deterministic_simulation.status = all(isfinite(resp)) && norm(resp, Inf) < options_.dynatol.f;
     end
 end
-d  = pf_resid_twin(oo, Tn, a);
+d  = pf_resid_auspac(oo, Tn, a);
 d.polish = npolish;
 """
 
@@ -117,9 +117,9 @@ o.polish = true;   % ROW 11.15 R1: a burst IS maxit = inner, so it must opt in t
 """
 
 EDITS = [
-    ('dd_twin/model/pf_solve_twin.m',  [(R1_OLD, R1_NEW)]),
-    ('dd_twin/model/pf_solve_ramp.m',  [(R2_OLD, R2_NEW), (R2b_OLD, R2b_NEW)]),
-    ('dd_twin/model/pf_solve_pereq.m', [(R3_OLD, R3_NEW)]),
+    ('auspac/model/pf_solve_auspac.m',  [(R1_OLD, R1_NEW)]),
+    ('auspac/model/pf_solve_ramp.m',  [(R2_OLD, R2_NEW), (R2b_OLD, R2b_NEW)]),
+    ('auspac/model/pf_solve_pereq.m', [(R3_OLD, R3_NEW)]),
 ]
 
 

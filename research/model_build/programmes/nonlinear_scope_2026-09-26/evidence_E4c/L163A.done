@@ -31,7 +31,7 @@ probes/lr_neutrality_report.txt          [09-28 01:29] LR NEUTRALITY PROBE: WALL
 --   its token describes whatever model it was last written against (trap 43).
       terminal-condition fixed point: absolute 3.638e-11 (ok = true), CORRECTNESS relres = 1.066e-14 (wall 1e-10) : true
   endo 481 (aux 72) | exo 163 | param 781 | mod_sha1 24eb6e0ba45d
-== L163A GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; L163A_guards.log) ==
+== L163A GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L163A_guards.log) ==
 check_belief_fidelity        CHECK B: PASS
 check_frozen_states          CHECK F: PASS
 check_coverage               CHECK C: PASS
@@ -55,24 +55,24 @@ check_pin_provenance         CHECK PP: PASS
 check_twin_regime_table      CHECK TT (twin regime table): FAIL -- TWIN REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_twin_three_regime.tex differs from a regeneration off the live class table
 check_rdp_estimates_table    CHECK RDP-H (R89 estimates table): PASS (regenerates byte-identically) -- 9 rows
 check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model 8db7b8b8dc4f, 2026-09-26 10:46:03): YUP -0.00718858680862, NADD -0.00769643750755; terminal AU_Y_GAP -0.003424 %, AU_U_GAP -0.000724 pp
-check_sector_layer           CHECK SEC: NOT MEASURED -- the report was made on model 2c3b1db18f87, the live consumption_joint.mod is c8b1c29030c9; re-run dd_twin/run_sector_probe.sh
+check_sector_layer           CHECK SEC: NOT MEASURED -- the report was made on model 2c3b1db18f87, the live consumption_joint.mod is c8b1c29030c9; re-run auspac/run_sector_probe.sh
 check_spiral_drift           CHECK SD (spiral drift): PASS
-== L163A THREE-REGIME SCOREBOARD (dd_twin/aux/check_three_regime.py; driver §1) ==
+== L163A THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
 ==============================================================================================
 dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
 ==============================================================================================
 run stamp: 2026-09-28 01:29:18
-bands    : dd_twin/parity/class_bands.txt  [09-25 13:21]  42 banded rows, 29 sign-only, 30 regime rows, 4 order rows
+bands    : auspac/parity/class_bands.txt  [09-25 13:21]  42 banded rows, 29 sign-only, 30 regime rows, 4 order rows
 artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
-   table     [09-28 01:07] dd_twin/probes/class_table_report.txt          <- class_table_probe (row 7.4)
-   pf0       [09-28 00:08] dd_twin/probes/pf_phase0_report.txt            <- run_pf_battery
-   pf2       [09-28 00:25] dd_twin/probes/pf_phase2_report.txt            <- run_pf_battery
-   pfgates   [09-28 00:35] dd_twin/gates/pf_gates_twin_report.txt         <- run_pf_battery
-   pfmon     [09-28 00:32] dd_twin/parity/pf_monetary_irf_report.txt      <- run_pf_battery
-   hybmon    [09-28 00:51] dd_twin/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
-   mon       [09-28 00:07] dd_twin/parity/monetary_irf_report.txt         <- run_pilot
-   e2e3      [09-28 00:33] dd_twin/parity/pf_e2_e3_report.txt             <- run_pf_battery
-   pilot     [09-28 00:07] dd_twin/gates/pilot_gate_report.txt            <- run_pilot
+   table     [09-28 01:07] auspac/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [09-28 00:08] auspac/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [09-28 00:25] auspac/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [09-28 00:35] auspac/gates/pf_gates_auspac_report.txt         <- run_pf_battery
+   pfmon     [09-28 00:32] auspac/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [09-28 00:51] auspac/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [09-28 00:07] auspac/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [09-28 00:33] auspac/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [09-28 00:07] auspac/gates/pilot_gate_report.txt            <- run_pilot
 
 ----------------------------------------------------------------------------------------------
 FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
@@ -85,7 +85,7 @@ FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
 D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
    efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
 ----------------------------------------------------------------------------------------------
-  report [09-28 01:29] dd_twin/probes/lr_neutrality_report.txt; pin present
+  report [09-28 01:29] auspac/probes/lr_neutrality_report.txt; pin present
   horizon: report T=200
   LR1  R0 PASS | MCE PASS | HY PASS
   LR2  R0 PASS | MCE PASS | HY PASS
@@ -237,7 +237,7 @@ D6 PRODUCTION PARITY -- RETIRED (row P0.1 = N0.3, register §1.-580; the charter
 ----------------------------------------------------------------------------------------------
    Nothing is read and nothing is scored here. The shock battery, phase attribution, equivalence battery,
    Check Z and Check Q no longer run in any battery; their LAST MEASURED RUN (L135A, model 12468d041339)
-   is sealed in dd_twin/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).
+   is sealed in auspac/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).
    The production value per banded cell stays printed in the class table as a COMPARATOR (R88).
    D6: RETIRED
 

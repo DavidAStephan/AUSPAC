@@ -1,16 +1,16 @@
 % yen_seam_probe -- P-Y1 (SPEC_W3E_DIAG.md §2, research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_W3E_DIAG.md).
 % Diagnoses the AU_YEN launch-quarter step (blocks NL6-C1c). R0 (backward) ONLY, NO model change.
-% Mirrors nl6_t0.m's own pattern: dynare(...) from CWD dd_twin/model, twin_baseline, simul_backward_model.
+% Mirrors nl6_t0.m's own pattern: dynare(...) from CWD auspac/model, auspac_baseline, simul_backward_model.
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME (matlab -batch "addpath(...); addpath('<this dir>');
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME (matlab -batch "addpath(...); addpath('<this dir>');
 % yen_seam_probe"). NEVER run() -- run() changes CWD and the assert below would fire on the wrong directory
 % for the wrong reason.
 % ⚠ dseries existence checks use ismember(nm, s.name); isfield on a dseries is ALWAYS false (project trap,
 % nl5_d3_controls.m:120).
-% ⚠ Output is written NEXT TO THIS SCRIPT (research/model_build/programmes/nonlinear_scope_2026-09-26/), never into dd_twin/probes:
+% ⚠ Output is written NEXT TO THIS SCRIPT (research/model_build/programmes/nonlinear_scope_2026-09-26/), never into auspac/probes:
 % this is a diagnosis instrument, not part of the model tree.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'yen_seam_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'yen_seam_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root); %#ok<NASGU>
 % nl6_t0.m's own idiom: this script is invoked BY NAME (no driver), so it addpaths itself.
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
@@ -28,8 +28,8 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 frep('consumption_joint.mod %s\n', strtrim(sha));
 pv = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 
-pi_ss = pv('au_pi_ss'); g_y = twin_bgp_rate(); n_bgp = g_y + pi_ss;
-frep('BGP (single source, D1-precedent): au_pi_ss=%.7f g_y=twin_bgp_rate()=%.7f n=g_y+pi_ss=%.7f %%/q\n\n', ...
+pi_ss = pv('au_pi_ss'); g_y = auspac_bgp_rate(); n_bgp = g_y + pi_ss;
+frep('BGP (single source, D1-precedent): au_pi_ss=%.7f g_y=auspac_bgp_rate()=%.7f n=g_y+pi_ss=%.7f %%/q\n\n', ...
      pi_ss, g_y, n_bgp);
 
 % ================================================================= THE SEVEN COMPONENTS OF AU_YEN's IDENTITY
@@ -46,7 +46,7 @@ cPI  = {'AU_PI_C','AU_PI_IB','AU_PI_IH','AU_PI_G','AU_PI_G','AU_PI_X','AU_PI_M'}
 cPADJ= {'AU_PADJ_C','AU_PADJ_IB','AU_PADJ_IH','AU_PADJ_NMK','AU_PADJ_NMK','AU_PADJ_X','AU_PADJ_IMP'};
 cRES = {{'res_AU_PI_C'}, {'res_AU_PI_IB'}, {'res_AU_PI_IH'}, {'res_AU_PI_G'}, {'res_AU_PI_G'}, ...
         {'res_AU_PI_X'}, {'res_AU_PI_M_NE','res_AU_PI_M_E'}};
-% the law text, READ from prices.mod at the cited lines, embedded (not re-parsed at runtime -- the pf_gates_twin.m
+% the law text, READ from prices.mod at the cited lines, embedded (not re-parsed at runtime -- the pf_gates_auspac.m
 % w3d3/w3d4 idiom: a diagnostic prints the equation it is testing, so staleness is visible at read time, not hidden).
 cLAW = { ...
   ['AU_PI_C = au_pc_rho*AU_PI_C(-1) + (1-au_pc_rho)*((1-au_pc_omega)*(au_pc_w_nm*100*diff(log(AU_PQ_NM)) + au_pc_w_nmk*AU_PI_G)' ...
@@ -67,11 +67,11 @@ cLAW = { ...
 nC = numel(cid);
 
 % ================================================================= THE FIVE ARMS (env toggles VERIFIED to exist
-% in dd_twin/parity/twin_baseline.m before use -- TWIN_REBASE_WINDOW:360, TWIN_REBASE_TGTSHIFT:462,
-% TWIN_REBASE_YGAP:367, TWIN_RES_CARRY:290-291 (feeds res_carry, 'none' is a valid value at :294)).
-arms = struct('id', {'default', 'TWIN_REBASE_WINDOW=1', 'TWIN_REBASE_TGTSHIFT=0', 'TWIN_REBASE_YGAP=0', ...
+% in auspac/parity/auspac_baseline.m before use -- AUSPAC_REBASE_WINDOW:360, AUSPAC_REBASE_TGTSHIFT:462,
+% AUSPAC_REBASE_YGAP:367, AUSPAC_RES_CARRY:290-291 (feeds res_carry, 'none' is a valid value at :294)).
+arms = struct('id', {'default', 'AUSPAC_REBASE_WINDOW=1', 'AUSPAC_REBASE_TGTSHIFT=0', 'AUSPAC_REBASE_YGAP=0', ...
                       'res_carry=none (reference only)'}, ...
-              'var', {'', 'TWIN_REBASE_WINDOW', 'TWIN_REBASE_TGTSHIFT', 'TWIN_REBASE_YGAP', 'TWIN_RES_CARRY'}, ...
+              'var', {'', 'AUSPAC_REBASE_WINDOW', 'AUSPAC_REBASE_TGTSHIFT', 'AUSPAC_REBASE_YGAP', 'AUSPAC_RES_CARRY'}, ...
               'val', {'', '1', '0', '0', 'none'});
 
 TARGET_Q1  = 2.141178;   % SPEC_W3E_DIAG.md sec2 "Measured": 100*Dlog(YEN)(Q1), reproduced in nl6_t0.txt T0(2)
@@ -88,9 +88,9 @@ for ia = 1:numel(arms)
     end
     restore = onCleanup(@() restore_env(arm.var, oldval, hadold));
 
-    [initB, innov0B, exonB, lastB, bdesc] = twin_baseline(T); %#ok<ASGLU>
+    [initB, innov0B, exonB, lastB, bdesc] = auspac_baseline(T); %#ok<ASGLU>
     s0 = simul_backward_model(initB, T, innov0B);
-    frep('  twin_baseline resolved: res_carry=%s res_window=%d\n', bdesc.res_carry, bdesc.res_window);
+    frep('  auspac_baseline resolved: res_carry=%s res_window=%d\n', bdesc.res_carry, bdesc.res_window);
 
     % ---- pull every needed series once, over a CONTIGUOUS DATES RANGE (lastB is a Dynare `dates` OBJECT, not
     % a plain integer -- comparing it to a bare number throws "Input arguments have to be dates objects!";
@@ -236,7 +236,7 @@ for ia = 1:numel(arms)
     frep('      term (au_b_ecm_p*) that was offset in HISTORY by a nonzero res_AU_PI_* and that residual is\n');
     frep('      0 forward, the ECM term fires un-offset at Q1 -- extending RW1b/RW1c''s launch-quarter rebase\n');
     frep('      to the named price hosts would be the fix (a ruling).\n');
-    frep('    Y-b [the step vanishes under TWIN_REBASE_WINDOW=1]: compare THIS arm''s Q1 dlogYEN/E(t) to the\n');
+    frep('    Y-b [the step vanishes under AUSPAC_REBASE_WINDOW=1]: compare THIS arm''s Q1 dlogYEN/E(t) to the\n');
     frep('      default arm''s above -- if the WINDOW=1 arm''s Q1 value collapses toward n while the others do\n');
     frep('      not, the real-demand targets'' 12-q window rebase (not the launch quarter) is implicated.\n');
     frep('    Y-c [a smooth Q1-Q8 excess concentrated on the PCOM/X legs]: look at the price[X] leg''s own\n');

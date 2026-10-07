@@ -11,7 +11,7 @@ a mismatch is a STOP. The ABSENT branch and every other control are unchanged.
 Usage: python3 apply_r51b.py --root <repo-root> [--apply]"""
 import argparse, os
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-P = os.path.join(os.path.abspath(A.root), 'dd_twin', 'probes', 'pf_phase2_probe.m')
+P = os.path.join(os.path.abspath(A.root), 'auspac', 'probes', 'pf_phase2_probe.m')
 OLD = """    if ~isempty(ctrlMsg) && ~ctrlFired
         frep('  (the solve errored, but NOT on the classification: %s)\\n', ctrlMsg);
         frep('  ⛔ an unexplained error is not evidence of the spiral. Attribute it.\\n');

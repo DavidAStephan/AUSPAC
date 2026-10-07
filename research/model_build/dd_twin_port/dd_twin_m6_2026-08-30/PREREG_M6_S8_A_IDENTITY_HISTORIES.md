@@ -9,8 +9,8 @@ Driver: `research/sessions_archive/NEW_SESSION_PROMPT.md` §3A. Prior: `FINDINGS
 
 ## §1 WHAT IS BEING BUILT, AND WHAT IT IS NOT
 
-**Claim the guard makes:** *every residual-free equation of `dd_twin/model/consumption_joint.mod`
-is satisfied by the hand-built history in `dd_twin/data/dbase_updated.mat`.*
+**Claim the guard makes:** *every residual-free equation of `auspac/model/consumption_joint.mod`
+is satisfied by the hand-built history in `auspac/data/dbase_updated.mat`.*
 
 Nothing in the battery asserts this. `pilot_gate.m`'s WALL 1 catches a violation only **indirectly**
 — at D3 it showed as 46 of 58 walled series degrading from ~1e-10 to ~1e-4 **at once, with no

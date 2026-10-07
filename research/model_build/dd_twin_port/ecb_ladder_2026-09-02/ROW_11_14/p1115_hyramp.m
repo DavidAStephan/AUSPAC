@@ -8,7 +8,7 @@
 % MEASUREMENT ONLY; scratch clone (SCR), writes only its report. LAB names the clone.
 assert(exist('SCR','var') == 1 && exist('LAB','var') == 1);
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
+root = fullfile(SCR,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(sprintf('/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_14/p1115_hyramp_report_%s.txt', LAB),'w');
 rep = @(varargin) fprintf(fid, varargin{:});
@@ -16,14 +16,14 @@ T = 200;
 % ---- HY construction: p1114_fwd.m's HY section, verbatim in effect
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
-[initH, innov0H, exonH, lastH] = twin_baseline(2*T); ishkH = find(strcmp(exonH,'res_AU_I_GAP'));
+[initH, innov0H, exonH, lastH] = auspac_baseline(2*T); ishkH = find(strcmp(exonH,'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag); for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
 XallH = zeros(2*T, numel(xnamesB)); for j = 1:numel(xnamesB), XallH(:,j) = innov0H{xnamesB{j}}.data; end
 build_joint_mce(struct('mode','hybrid','fin',true));
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 [~, h] = system(sprintf('shasum %s | cut -c1-40', fullfile(root,'model','consumption_joint_hyb.mod'))); rep('p1115_hyramp LAB=%s  consumption_joint_hyb.mod sha1: %s', LAB, h);
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode','relative','auxinit',true);
 
 % ---- the ramp, rung by rung (pf_solve_ramp.m:49-81 reproduced)

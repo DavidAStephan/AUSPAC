@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (pre-build) | repo-head: 1654160e | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-11 -->
 # ROW B1 — PRODUCTION'S 12 INSULATED BELIEF LAWS AS JOINT-MODEL STATES, READ BY NOTHING (a null by construction)
 Tag: L64A (L63A is ROW_3.2.md's declared, never-minted tag — skipped so no token is ambiguous)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/aux/make_belief_core.py, dd_twin/blocks/belief_state_decl.inc, dd_twin/blocks/belief_state_eqns.inc, dd_twin/blocks/belief_state_arrival.m, dd_twin/blocks/consumption.mod, dd_twin/blocks/consumption.m, dd_twin/model/consumption_joint.mod, dd_twin/model/consumption_joint_pf.mod, dd_twin/model/consumption_joint_mce.mod, dd_twin/simulation/estimation/consumption/endogenous.inc, dd_twin/simulation/estimation/consumption/exogenous.inc, dd_twin/simulation/estimation/consumption/model.inc
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/aux/make_belief_core.py, auspac/blocks/belief_state_decl.inc, auspac/blocks/belief_state_eqns.inc, auspac/blocks/belief_state_arrival.m, auspac/blocks/consumption.mod, auspac/blocks/consumption.m, auspac/model/consumption_joint.mod, auspac/model/consumption_joint_pf.mod, auspac/model/consumption_joint_mce.mod, auspac/simulation/estimation/consumption/endogenous.inc, auspac/simulation/estimation/consumption/exogenous.inc, auspac/simulation/estimation/consumption/model.inc
 Snapshot: research/model_build/dd_twin_port/lean/snap_B1/
 ## Object
 Scope memo §3 option 1, first row (`SCOPE_BELIEF_STATES_2026-09-11.md`; BS1 §1.-389). `make_belief_core.py` now also emits

@@ -2,7 +2,7 @@
 <!-- ⚠ The stamp above is PRODUCTION's model (dynare/au_pac.mod), which this document does
      not change. The object under test here is the TWIN; its landed build is
      consumption_joint.mod sha256 b155b150be8462bd4df6a212843446fbb6e1d4556903cdaad45657f38a9a1a9d,
-     recorded in dd_twin/parity/frozen_parity_record/MANIFEST.txt. -->
+     recorded in auspac/parity/frozen_parity_record/MANIFEST.txt. -->
 
 # ROW N1.0b OPTION (A) — BUILT, MEASURED, **REVERTED**. THE SITE MAP IS NOW COMPLETE AND VERIFIED; THE PARAMETER ROUTE IS NOT.
 
@@ -29,7 +29,7 @@ round-trips **byte-exactly** (verified twice against `git diff`), `checkcode` cl
 
 ### 1.1 The site set, and the only test of completeness that is authoritative
 ⛔ **The assigner list is not the site list.** `build_joint.m` hands `aggregate()` the directories
-`dd_twin/simulation/estimation/<block>/`, so **only a block that CHERRYPICKS one of the seven can collide.** Measured
+`auspac/simulation/estimation/<block>/`, so **only a block that CHERRYPICKS one of the seven can collide.** Measured
 2026-09-19 by reading the `parameter-values.inc` files themselves:
 
 | block | cherrypicks |
@@ -178,7 +178,7 @@ Order of work:
 ## 6. ⚠ TWO OPERATING NOTES, FILED NOT FIXED
 1. **The sealed parity record is order-dependent.** The restore pilot reproduced HEAD **bit-identically apart from run
    stamps** in all 27 generated artefacts — strong evidence the tree is genuinely restored — **except**
-   `dd_twin/parity/cutover_package_report.txt`, where three `§6 COVERAGE` lines flip `OWED → DELIVERED`. The report reads
+   `auspac/parity/cutover_package_report.txt`, where three `§6 COVERAGE` lines flip `OWED → DELIVERED`. The report reads
    whether the PF report FILES exist on disk at pilot time, and they do now; the sealed version was written when they did
    not. ⇒ the SEALED record understates coverage, and a clean pilot at HEAD does not reproduce it. Restored from git so
    Check W stays green. **Filed, not fixed.**
@@ -368,7 +368,7 @@ pf_exhibit_setup: CACHE STORED caa97aebe9d4c48c
 WALLS OPEN -- 40 PASS, 35 FAIL, 0 ABSENT arm-regimes over 1 arms x 3 regimes
 ```
 **All three regimes, zero ABSENT, residuals at machine precision**, and the warm cache
-(`dd_twin/model/pf_setup_cache/setup_caa97aebe9d4c48c.mat`) is stored so repeat runs at this horizon are fast.
+(`auspac/model/pf_setup_cache/setup_caa97aebe9d4c48c.mat`) is stored so repeat runs at this horizon are fast.
 Report kept at `research/model_build/programmes/n10b_optionA_2026-09-19/lr_three_regime_T100_landed.txt`.
 
 ⛔ **THIS IS A SOLVABILITY RESULT, NOT A LONG-RUN ONE, AND MUST NOT BE READ AS ONE.** It is `LR_T=100`

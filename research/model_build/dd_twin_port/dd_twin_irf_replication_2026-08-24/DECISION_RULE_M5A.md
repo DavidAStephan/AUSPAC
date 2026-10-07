@@ -47,7 +47,7 @@ zero-weighted, so the port is verbatim and Check J's class is visible rather tha
 **⭑ ADDITIVE ONLY. No existing equation, parameter or series is modified.** Nothing in the twin
 reads the new objects; they exist for M5 STEP B. That is what makes §3's acceptance test sharp.
 
-### C1 — `dd_twin/data/build_dbase.m`: four histories, on the block's own idioms
+### C1 — `auspac/data/build_dbase.m`: four histories, on the block's own idioms
 ```matlab
 sh_nm     = 3623683/8888463;   % k_nonmining_market/k_all, 2025 (data/market_sector_capital.csv)
 AU_KB_NM  = pim_stock(AU_IB_NM, delta_k, sh_nm*kabs_q);   % the AU_KH line, one column over
@@ -61,7 +61,7 @@ share*kabs_q)`, copied, not reinvented (the M4 STEP C doctrine).
 is **exactly** the capital-narrowing plus the capacity term and nothing else. A second gamma would
 be a normalisation choice; declining to make one is the minimal-choice option and is disclosed.
 
-### C2 — `dd_twin/blocks/supply.mod`: the four equations, production's lines term for term
+### C2 — `auspac/blocks/supply.mod`: the four equations, production's lines term for term
 ```
 [name='AU_KB_NM']    AU_KB_NM  = (1-au_delta_k)*AU_KB_NM(-1) + AU_IB_NM + res_AU_KB_NM;
 [name='AU_WDR_DD']   AU_WDR_DD  = AU_WDR_DD(-1) + (diff(AU_WDR_L) - au_g_world/100);      // :2470
@@ -83,7 +83,7 @@ identity must be invertible against an interpolated annual anchor — exactly `A
 own comment says *"the residuals exist so the identity can be INVERTED and walled"*. The other
 three are identities in objects the twin already carries; a residual would let them drift.
 
-### C3 — `dd_twin/blocks/supply.m`: production's values, READ not typed
+### C3 — `auspac/blocks/supply.m`: production's values, READ not typed
 `au_kappa_xq`, `au_rho_wdrcap`, `au_chi_wdrcap`, `au_g_world` assigned from
 `dynare/aux/model_object.json` through the `pprod` handle (`exports.m:27`'s pattern), each
 **asserted equal to production's to 1e-12** in the block report, as P56–P67 do. Plus a **data-side

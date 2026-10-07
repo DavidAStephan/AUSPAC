@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — M2, THE BELIEF LAYER: 137 of the twin's 300 parameters, and the machine already proves it can be done
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-25 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object auspac/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-25 -->
 
 **Invoke:** *"read and implement research/sessions_archive/NEXT_SESSION_dd_twin_M2_BELIEF.md"*
 
@@ -36,7 +36,7 @@ phase two), or **commit/push**.
 
 - Twin **`6bedf259de8e`**, unchanged since P67D. Production **`81152876…`**, READ-ONLY, never re-run.
 - Repo head **`70cbc41a`** (M1). ⚠ **THE TREE IS DIRTY AND UNCOMMITTED**: the P1.5 solver-floor
-  deliverables (`dd_twin/probes/solver_floor_probe.m` + runner + report, `dd_twin/solver_floor.log`,
+  deliverables (`auspac/probes/solver_floor_probe.m` + runner + report, `auspac/solver_floor.log`,
   `FINDINGS_SOLVER_FLOOR.md`), the workflow update and register §1.-172. **Confirm with the principal
   whether to commit before starting.**
 - `TOTALGAP` **99** = DEFECT **25** + ATTRIBUTED-UNPORTED **74**. INSIDE 12. **ATTRIBUTED-LEDGER 0 —
@@ -72,7 +72,7 @@ parameters being a structurally different object, and it is why all six `pac_exp
 would invalidate every acceptance test taken before it.
 
 ### 3.1 ⭑⭑⭑ THE PRECONDITION IS ALREADY PAID, AND THIS IS THE WHOLE REASON M2 IS TRACTABLE
-`dd_twin/gates/pilot_gate_report.txt`, `[stated]`:
+`auspac/gates/pilot_gate_report.txt`, `[stated]`:
 
 ```
 WALL 5   ll component vs the frozen h_pac_c_* literals in dynare/au_pac.mod:
@@ -130,7 +130,7 @@ prominently as what improved, and do not tune anything to recover a number.**
   `AU_X_O` contaminates the `eps_wdr` normalisation base unless netted there too.
 - **`T7` reads −0.01630 against `|.| < 0.01` since P66** — ruled NOT a K1 (§1.-157). Expect it.
 - **`rb3a_probe` has not solved since P67C** — NOT a K1 (§1.-163(7)).
-- **Blocks run with CWD = their own directory; probes with CWD = `dd_twin/model/`**, called BY NAME.
+- **Blocks run with CWD = their own directory; probes with CWD = `auspac/model/`**, called BY NAME.
 - ⚠ **A per-block UNPORTED rise is EXPECTED when DEFECTs are paid** (§1.-167(1)).
 
 ## §5 PROTOCOL
@@ -141,21 +141,21 @@ way and recorded**; the **coefficient arithmetic** (how much can this object pos
 **collateral scan** (what else does it touch, and in which direction?); numbered falsifiable
 predictions **including one that could kill the step**; a falsification clause; kill clauses
 **K1/K2/K4/K6**. Amendments **between passes, never after — and recorded in the artefact**.
-**Run:** `zsh dd_twin/run_step.sh <tag>` (~15 min). **Judge by the tokens in `dd_twin/<tag>.done`,
+**Run:** `zsh auspac/run_step.sh <tag>` (~15 min). **Judge by the tokens in `auspac/<tag>.done`,
 never the exit code.** ⚠ **If the pilot aborts, every later token is STALE.** A probe alone needs only
 its own `run_*.m` and its report token. Preserve evidence under `<tag>_step/` or `<tag>_killed/`.
 
 ## §6 GUARDS — all eight, on ONE tree, after every step
 ```
-python3 dd_twin/aux/check_provenance.py        # V
-python3 dd_twin/aux/check_twin_claims.py       # T
-python3 dd_twin/aux/check_twin_structure.py    # X
-python3 dd_twin/aux/check_ledger_freshness.py  # L
-python3 dd_twin/aux/check_claim_names.py       # R
-python3 dd_twin/aux/check_cherrypick.py        # S
-python3 dd_twin/aux/check_coverage.py          # C  ⭑ NEW at M1 — the COVERAGE ratchet
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the open DEFECTs
-python3 dd_twin/aux/check_equivalence.py --controls    # five controls; ALL must fire
+python3 auspac/aux/check_provenance.py        # V
+python3 auspac/aux/check_auspac_claims.py       # T
+python3 auspac/aux/check_auspac_structure.py    # X
+python3 auspac/aux/check_ledger_freshness.py  # L
+python3 auspac/aux/check_claim_names.py       # R
+python3 auspac/aux/check_cherrypick.py        # S
+python3 auspac/aux/check_coverage.py          # C  ⭑ NEW at M1 — the COVERAGE ratchet
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the open DEFECTs
+python3 auspac/aux/check_equivalence.py --controls    # five controls; ALL must fire
 python3 dynare/aux/check_prose_staleness.py --files <your new .md>   # G, on the lines you ADD
 ```
 Limits, stated: **R** checks EXISTENCE not correctness. **C** verifies a mapping was ADJUDICATED, not

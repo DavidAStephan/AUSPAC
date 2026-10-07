@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a43c62c0 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-109. Probe `dd_twin/probes/pf_fixedpoint_probe.m`. **Report-only.** Successor to
+Register §1.-109. Probe `auspac/probes/pf_fixedpoint_probe.m`. **Report-only.** Successor to
 `DECISION_RULE_O.md`, whose verdict was recorded and **not accepted** (its device omitted `termPE`
 and so did not reproduce the failure — its own P-P2 said so).
 

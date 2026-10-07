@@ -142,4 +142,4 @@ accelerators.
 3. **Scoping §4 is now complete** — every block on its list exists. What this session added beyond
    it (the supply block) is a filter-based stand-in, and replacing it with a structural supply side
    is the natural next scoping question.
-4. R6 holds: nothing in `dd_twin/` is conformance evidence for production, or the reverse.
+4. R6 holds: nothing in `auspac/` is conformance evidence for production, or the reverse.

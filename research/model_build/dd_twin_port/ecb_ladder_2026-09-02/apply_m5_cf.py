@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """apply_m5_cf.py -- LADDER ROW M5, ARM CF (the counterfactual). Adds production's absent CPI-
-level ECM leg (au_pac.mod:3063's b_ECM_pc term) to the TWIN's AU_PI_C, as its own residual-free
-identity AU_P_C_STAR_L (au_pac.mod:2306 term for term). Applies ONLY to $SCR/dd_twin/blocks/
+level ECM leg (au_pac.mod:3063's b_ECM_pc term) to the AUSPAC's AU_PI_C, as its own residual-free
+identity AU_P_C_STAR_L (au_pac.mod:2306 term for term). Applies ONLY to $SCR/auspac/blocks/
 prices.mod and prices.m -- E1-E8 exactly as STAGE_SPEC_M5_TWIN_CPI_PERMANENT.md Sec1 PART(b)'s
 own edit table gives them, plus EX1/EX2 (see below). Every anchor asserted to occur EXACTLY ONCE;
 DRY RUN by default, --apply to write. Prereg: PREREG_M5_TWIN_CPI_PERMANENT.md.
 
-⚠ RUN ONLY AGAINST A SCRATCH ($SCR/dd_twin/blocks/{prices.mod,prices.m}), NEVER the real repo's
-dd_twin/. The coder's own dry-run check (this file's __main__ guard, invoked with --check-real)
+⚠ RUN ONLY AGAINST A SCRATCH ($SCR/auspac/blocks/{prices.mod,prices.m}), NEVER the real repo's
+auspac/. The coder's own dry-run check (this file's __main__ guard, invoked with --check-real)
 runs read-only against the REAL repo purely to demonstrate the eight anchors count 1 each there
 too (spec's ladder-build discipline, item 5) -- it NEVER writes, regardless of --apply, when
 pointed at the real repo path (see the REFUSE_REAL_WRITE guard below).
@@ -32,8 +32,8 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))   # $SCR when
                                                           # research/ path (see m4_scratch_build.sh's
                                                           # own PATH-RESOLUTION FINDING) -- purely
                                                           # syntactic os.path.abspath, never realpath
-PM   = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.mod')
-PY   = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.m')
+PM   = os.path.join(REPO, 'auspac', 'blocks', 'prices.mod')
+PY   = os.path.join(REPO, 'auspac', 'blocks', 'prices.m')
 APPLY = '--apply' in sys.argv
 CHECK_REAL = '--check-real' in sys.argv
 REAL_REPO = '/Users/davidstephan/Documents/AUSPAC'
@@ -42,8 +42,8 @@ if CHECK_REAL:
     # Read-only anchor census against the REAL repo's shipped blocks -- NEVER writes, regardless
     # of --apply, because REPO is overridden below and no open(..., 'w') is reachable this path.
     REPO = REAL_REPO
-    PM = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.mod')
-    PY = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.m')
+    PM = os.path.join(REPO, 'auspac', 'blocks', 'prices.mod')
+    PY = os.path.join(REPO, 'auspac', 'blocks', 'prices.m')
     APPLY = False
 
 def sub(s, old, new, count_only=False):

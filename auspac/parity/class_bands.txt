@@ -1,0 +1,226 @@
+# class_bands.txt -- THE CLASS-BAND COMPARATOR TABLE, in ONE place (ladder row 0.2, 2026-09-02).
+# ⭐ v3, 2026-09-25 (row P0.4 = E.2, ruling R93, register §1.-584). APPENDED, NOTHING EDITED: every v2 row above and
+#    below is byte-identical. v3 adds SIGN-ONLY rows (the #SIGN block, tagged `R93-v3`) for two arms the class publishes
+#    but at normalisations AUSPAC's arms do not share -- so, by this file's own #SIGN doctrine, a sign and never a level:
+#    eps_eff_bar (labour efficiency +1 % PERMANENT; FR-BDF wp736 Fig 5.2.7 p.115 and ECB-(RE)BASE WP2965 Fig 8 p.39) and
+#    eps_c (household consumption; ECB-(RE)BASE WP2965 Fig 14 p.45, n=1 family). Read off the figures in session [read].
+#    ⚖ R93: a row tagged `R93-v3` is DISCLOSURE for its FIRST landing battery -- check_three_regime.py scores a v3 row with
+#    NO pinned history as `R93 DISCLOSURE-FIRST`, never a kill; the first --repin after that battery records it, and from
+#    then on it is an ordinary D3 row (the rule expires by itself, no edit needed).
+#    NOT ADDED, WITH THE READ GROUND: eps_pop_bar and eps_pibar_au (the #NOBAND lines below stand -- D §0.3 verified no
+#    reference model publishes either, re-checked 2026-09-25 by text search of all ten reference PDFs); eps_tp gains
+#    nothing (its #SIGN rows below were already live); the eps_i 10-y leg is already a SCORED banded cell (row 11.12).
+#    ⚠ CORRECTED by row X4 (§1.-589): eps_tp DID need rows -- D §1.8 publishes six more legs than the three #SIGN rows carried;
+#    they are added below, tagged R93-v3 (disclosure-first on the next landing battery).
+# ⭐ v2, 2026-09-12 (row 7.1, driver research/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md
+#    §4 Phase 7). Read by parity/equivalence_battery.m, parity/monetary_irf.m,
+#    probes/class_table_probe.m, aux/p_entries.py and aux/check_three_regime.py (row 7.2).
+#
+# WHAT A ROW IS (v2). shock | leg | lo | hi | SIGN | source. lo/hi bracket the range spanned by the
+# reference models on that leg, in the CERTIFIED LEG'S OWN UNITS and at the certified
+# normalisation (shock_index.csv: eps_i = +100 bp for one quarter; eps_g = G +1 % of GDP at peak,
+# transitory; eps_s = 10 % appreciation at Q1; eps_tot_perm = +10 % PERMANENT; eps_wdr = +1 %
+# PERMANENT). Values are transcribed from research/dd_twin_ecb_audit_2026-09-02/
+# D_cross_model_irf_comparison.md §1 (the per-model tables, each cell carrying its own
+# [vec]/[read]/[stated] status and its PDF page in D §0.1) and §2 (the verdict tables); FR-BDF
+# 2019/2026, ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO, RSH. ECB-MC is quoted only as a BRACKET there
+# and is used here only where a row says so. Where the sources disagree on SIGN the band is left
+# OPEN on that side (lo or hi = NA) and the row says so.
+#
+# ⛔⛔ THESE ARE WARNINGS, NOT WALLS (CLAUDE.md ruling 2026-08-18): the readers print
+# INSIDE / OUTSIDE / NA beside a number and compute NO pass/fail flag from it. A result outside a
+# band obliges a re-check and a disclosure, never a retune. ⚖ The ONE thing v2 adds that is NOT a
+# warning is the SIGN column, which clause 3′ (row 7.3) reads as a KILL where it says AGREE: that
+# is a SIGN test against the class consensus, never a magnitude test, and §1.2 of the driver is
+# its ground. D2's INSIDE COUNT is a portfolio disclosure ratchet, never a per-leg wall.
+#
+# ---- THE SIGN COLUMN (v2) ----------------------------------------------------------------
+#   AGREE+   every source that publishes this leg publishes a POSITIVE peak response
+#   AGREE-   every source that publishes this leg publishes a NEGATIVE peak response
+#   SPLIT    the sources disagree on sign (the band then spans zero, or the row says which split)
+#   NA       no source establishes a sign (a bracket-only or magnitude-only entry)
+# ⚠ A single-source row is marked `n=1` in its source text: it is an AGREE, but a kill resting on
+#   it rests on ONE model and must be adjudicated knowing that. A value that is 0 by CONSTRUCTION
+#   (FR-BDF's policy rate and, on eps_tp, its exchange rate -- a monetary union) is NOT a sign
+#   source and is excluded from the AGREE test, with the exclusion stated in the row.
+#
+# ---- THE BIPHASIC RULE (v2, stated once) -------------------------------------------------
+# Where the class publishes TWO lobes (D §2.2's eps_g consumption and business investment), the
+# band is placed on the lobe with the LARGER CLASS MAGNITUDE, because the scored statistic is an
+# argmax of |.| over the window; the other lobe is stated in the source column and is NOT scored.
+# v1 simply omitted those legs; naming the rule is the point.
+# ⛔⛔ AND A BIPHASIC LEG'S **SIGN** IS ALWAYS `SPLIT`, NEVER AGREE (corrected at row 7.3, before
+# landing, BY THE ROW'S OWN INSTRUMENT). The band goes on the lobe with the larger CLASS magnitude;
+# the scored statistic is an argmax over the AUSPAC's lobes -- and those need not be the same lobe.
+# clause3_scan.py duly reported eps_g/business_investment_pct as a class-sign violation at -0.7218
+# against an AGREE+ band, when -0.7218 is AUSPAC's LATE lobe (hump +0.61691 @Q28 vs tail -0.72180
+# @Q15) and D §2.2 puts AUSPAC INSIDE BOTH PHASES. The class publishes both signs on a biphasic
+# leg, so there IS no single sign for clause 3' to test; an AGREE there kills a LOBE MISMATCH
+# wearing a sign error's clothes. The magnitude band is unaffected and stays where it is.
+#
+# Units: *_pct legs are % level deviations; *_pp legs are pp. cpi_inflation_yy_pp is YEAR-ENDED
+# (the 4-quarter sum, ladder row 0.1), the object every class band for inflation is quoted in.
+# A band on the y/y leg is NEVER applied to the q/q leg.
+#
+# ---- COMPATIBILITY -----------------------------------------------------------------------
+# Every v1 row survives with its shock/leg/lo/hi fields byte-identical; v2 inserts the SIGN column
+# as field 5 and adds rows. equivalence_battery.m:309, class_table_probe.m:396 and
+# monetary_irf.m:722 parse fields 1-4 under a `numel >= 5` guard and read no later field, so the
+# insertion is a no-op for all three. aux/p_entries.py:216 took field 5 (the SOURCE) and now takes
+# the LAST field, which is the source in v1 and in v2 alike.
+# REGIME-SPECIFIC rows and SIGN-ONLY rows are carried in the #REGIME / #SIGN blocks BELOW, as
+# comment lines: every existing reader skips them by the leading '#', and only the row-7.2
+# scoreboard parses them. That is deliberate -- a regime band scored against the R0 column would
+# be an object mismatch, and a sign-only row written as `NA..NA` would score INSIDE for free.
+#
+# shock        | leg                      | lo      | hi      | SIGN   | source (D §1/§2)
+eps_i          | gdp_pct                  | -0.68   | -0.147  | AGREE- | 2.1: FR-BDF 2019 -0.147 / 2026 -0.211 ... ECB-(RE)BASE bwd -0.68; MARTIN -0.45, DINGO -0.40/-0.50, RSH -0.60, ECB-BASE -0.535
+eps_i          | consumption_pct          | -0.30   | -0.12   | AGREE- | 2.1: ECB, FR-BDF -0.152/-0.171, RSH -0.29, MARTIN contrib -0.145
+eps_i          | business_investment_pct  | -3.3    | -0.67   | AGREE- | 2.1: FR-BDF -0.667/-0.712 ... ECB-(RE)BASE -3.3; ECB-BASE -2.13, RSH -2.9
+eps_i          | dwelling_investment_pct  | -2.5    | -0.64   | AGREE- | 2.1: FR-BDF -0.641/-0.813; MARTIN ~-2, DINGO -2.5 [stated]
+eps_i          | exports_pct              | -0.95   | -0.16   | AGREE- | 2.1: FR-BDF -0.163/-0.273; ECB-BASE -0.39 (ECB-MC and RSH opposite-signed, excluded). ⚠ SIGN CAVEAT: ECB-MC's +0.08..+0.21 is excluded on the frozen rule (D §0.4) and RSH's +0.4 is an IMPACT lobe of a path that is -0.3 by Q20, the horizon the band is quoted at; every non-frozen source is negative AT THE BAND'S HORIZON
+eps_i          | imports_pct              | -1.52   | -0.25   | SPLIT  | 2.1: FR-BDF -0.247/-0.278; ECB -0.74...-1.52. ⚠ SPLIT: MARTIN's -0.19 is a CONTRIBUTION, i.e. imports RISE, against DINGO's +0.09 contribution, i.e. imports FALL -- D §1.1's notes call this the two models' headline disagreement. The band is the FR-BDF/ECB range; the SIGN is not the class's to agree on
+eps_i          | unemployment_rate_pp     | 0.11    | 0.22    | AGREE+ | 2.1: FR-BDF only for the LEVEL (AU peers publish no unemployment IRF), but the SIGN is agreed across families through employment: ECB-BASE empl -0.255, ECB-(RE)BASE empl -0.15, ECB-MC empl -0.27..-0.88 all fall
+eps_i          | unemployment_gap_pp      | 0.11    | 0.22    | AGREE+ | 2.1: as unemployment_rate_pp (same object off the NAIRU)
+eps_i          | cpi_inflation_yy_pp      | -0.157  | -0.054  | AGREE- | 2.1: FR-BDF -0.054/-0.082, MARTIN -0.105, ECB -0.10...-0.15, DINGO -0.157
+eps_i          | cpi_inflation_yy_pp@RBA  | -0.25   | -0.10   | AGREE- | 2.1: the RBA comparator band, year-ended CPI per +100 bp (CLAUDE.md)
+eps_i          | real_exchange_rate_pct   | -2.4    | -0.40   | AGREE- | 2.1: appreciation 0.40...2.4 % (FR-BDF bwd +0.399/+0.722, fwd +1.477; ECB-BASE -1.73; ECB-(RE)BASE -0.85...-2.4; RSH +1.05); NEGATIVE = appreciation in the certified sign convention, and every source appreciates
+eps_g          | gdp_pct                  | 0.855   | 1.24    | AGREE+ | 2.2: peak multiplier, FR-BDF 1.151/0.855 transitory; ECB-(RE)BASE 1.15-1.24 sustained
+eps_g          | consumption_pct          | -0.75   | -0.24   | SPLIT  | ⭐ v2 NEW. 2.2: the LATE lobe, FR-BDF/ECB -0.24...-0.75, the larger class magnitude and so the one an argmax of |.| finds (BIPHASIC RULE above). The EARLY lobe is +0.34 (FR-BDF) and is NOT scored; AUSPAC has no early positive lobe at all (D §2.2), which is a phase finding, not a band one. ⛔ SIGN = SPLIT, NOT AGREE-, AND THE REASON IS THE BIPHASIC RULE ITSELF (corrected at row 7.3 before landing): the class publishes BOTH signs on this leg, so there is no single sign for clause 3' to test, and an AGREE here would kill an AUSPAC whose argmax happens to sit on the OTHER lobe from the band's -- a LOBE mismatch wearing a sign error's clothes
+eps_g          | business_investment_pct  | 0.58    | 1.32    | SPLIT  | ⭐ v2 NEW. 2.2: the EARLY lobe, FR-BDF/ECB +0.58...+1.32, the larger class magnitude (BIPHASIC RULE). The LATE lobe is -0.53...-0.78 (ECB) and is NOT scored. ⛔ SIGN = SPLIT for the biphasic reason above, and THIS ROW IS WHY THE CORRECTION WAS MADE: clause3_scan.py flagged AUSPAC at -0.7218 against an AGREE+ band, but -0.7218 is AUSPAC's LATE lobe (equivalence_report: hump +0.61691 @Q28 vs tail -0.72180 @Q15) and D §2.2 scores AUSPAC INSIDE BOTH PHASES. The 'wrong sign' was the two sides reading different lobes
+eps_g          | imports_pct              | 0.41    | 1.13    | AGREE+ | ⭐ v2 NEW. 2.2: on impact, FR-BDF +0.41...+1.13; ECB-MC's +0.30...+1.90 bracket is consistent and not used for the edges. ⚠ AGREE+ is safe HERE because the class publishes ONE lobe on this leg, but D §2.2 records that PRODUCTION has a -0.533 REVERSAL peak 'which no class model has': if a future stage moves AUSPAC's argmax onto such a lobe, this row must be re-read as the two eps_g rows above were, not scored as a sign error
+eps_g          | exports_pct              | -0.83   | -0.28   | AGREE- | 2.2: FR-BDF, ECB-MC
+eps_g          | cpi_inflation_yy_pp      | 0.147   | 0.445   | AGREE+ | 2.2: ECB +0.147...+0.19, FR-BDF +0.190/+0.445
+eps_g          | policy_rate_ann_pp       | 0.22    | 0.28    | AGREE+ | 2.2: ECB only, n=1 family (FR-BDF is 0 BY CONSTRUCTION, a monetary union -- excluded from the AGREE test, not counted as a disagreement)
+eps_g          | unemployment_rate_pp     | -0.44   | -0.19   | AGREE- | 2.2: FR-BDF, n=1 family
+eps_g          | unemployment_gap_pp      | -0.44   | -0.19   | AGREE- | 2.2: as unemployment_rate_pp
+eps_s          | gdp_pct                  | -1.42   | -0.30   | AGREE- | 2.3: RSH -0.3, DINGO -0.5, FR-BDF -0.977, ECB-MC -0.72...-1.42
+eps_s          | consumption_pct          | -0.90   | 0.30    | SPLIT  | 2.3: the class is SPLIT on sign (RSH +0.30 rises; FR-BDF -0.68; ECB-MC -0.13...-0.90)
+eps_s          | business_investment_pct  | -2.60   | 1.7     | SPLIT  | 2.3: SPLIT on sign (RSH +1.7; FR-BDF -0.72; ECB-MC -0.62...-2.60)
+eps_s          | dwelling_investment_pct  | -0.65   | 3.0     | SPLIT  | ⭐ v2 NEW. 2.3: SPLIT on sign -- DINGO +3.0 RISES [stated], FR-BDF -0.65. ECB does not split dwelling out
+eps_s          | exports_pct              | -3.55   | -2.25   | AGREE- | 2.3: ECB-MC -2.25...-3.55, FR-BDF -3.081, RSH -2.5
+eps_s          | imports_pct              | -2.05   | 1.2     | SPLIT  | 2.3: SPLIT on sign (RSH +1.2; ECB-MC -1.02...-2.05; FR-BDF -1.445)
+eps_s          | cpi_inflation_yy_pp      | -0.8    | -0.386  | AGREE- | 2.3: FR-BDF -0.386 y/y, RSH -0.4 ann., DINGO -0.8 ann. (annualised sources read as y/y)
+eps_s          | policy_rate_ann_pp       | -0.28   | 0       | AGREE- | 2.3: RSH -0.28, n=1 (FR-BDF's 0 is BY CONSTRUCTION, a monetary union -- excluded from the AGREE test)
+eps_s          | unemployment_rate_pp     | 0.353   | 0.353   | AGREE+ | 2.3: FR-BDF, the only source, n=1 (a point, not a band)
+eps_tot_perm   | gdp_pct                  | 0.33    | 0.35    | AGREE+ | 2.4: RSH, DINGO -- TEMPORARY shocks vs AUSPAC's PERMANENT one (weak comparator, disclosed)
+eps_tot_perm   | consumption_pct          | 0.24    | NA      | AGREE+ | 2.4: RSH +0.24 still rising at 5 y, n=1 (lower edge only)
+eps_tot_perm   | business_investment_pct  | 0.37    | 3.0     | AGREE+ | 2.4: RSH +0.37 total ... DINGO resource inv +3.0 @Q12
+eps_tot_perm   | real_exchange_rate_pct   | -1.5    | -1.0    | AGREE- | 2.4: RSH +1.5 % appreciation, +1 % at 5 y (certified sign: NEGATIVE = appreciation); PEER-B's +0.5 %/1 % ToT coefficient agrees on the sign
+eps_tot_perm   | cpi_inflation_yy_pp      | 0.01    | 0.1     | AGREE+ | 2.4: RSH +0.01 ('almost no effect') ... DINGO +0.1 ann., quickly decaying
+eps_tot_perm   | policy_rate_ann_pp       | 0.12    | NA      | AGREE+ | 2.4: RSH +0.12, DINGO rises (lower edge only)
+eps_wdr        | gdp_pct                  | 0.105   | 0.21    | AGREE+ | 2.5: ECB-BASE +0.178; ECB-MC bracket +0.105...+0.21
+eps_wdr        | exports_pct              | 0.34    | 0.95    | AGREE+ | 2.5: ECB-BASE +0.95; ECB-MC +0.34...+0.52
+eps_wdr        | imports_pct              | 0.43    | 0.565   | AGREE+ | 2.5: ECB-BASE, n=1
+eps_wdr        | business_investment_pct  | 0.165   | 0.55    | AGREE+ | 2.5: ECB-MC bracket, n=1 and a BRACKET source (D §0.4) -- an AGREE resting on the weakest source class in this file
+eps_wdr        | policy_rate_ann_pp       | 0.06    | 0.06    | AGREE+ | 2.5: ECB-BASE (a point), n=1
+eps_i          | i10y_ann_pp              | 0.108   | 0.275   | AGREE+ | 2.1: the 10-y rate per +100 bp, FR-BDF bwd +0.108/+0.156, fwd +0.251; ECB +0.22..+0.27 (read by monetary_irf.m only; not a certified leg)
+eps_i          | i10y_ann_pp@AU           | 0.20    | 0.40    | AGREE+ | 2.1: the AU event-study band per +100 bp (register §1.-48; CLAUDE.md comparator)
+#
+# =========================================================================================
+# #SIGN — SIGN-ONLY ROWS. The class establishes a DIRECTION and no normalisation-comparable
+# magnitude. Format: `#SIGN shock | leg | SIGN | source`. Every existing reader skips these as
+# comments; the row-7.2 scoreboard reads them for D3 and NEVER for D2 (they are not banded cells).
+# ⛔ THE REASON eps_pQ_nm AND eps_tp HAVE NO MAGNITUDE BANDS. D §2.6 quotes the class at each
+#    source's OWN cost-push / term-premium normalisation, while AUSPAC's eps_pQ_nm arm is
+#    normalised on production's pin block (certified piQ Q1 = +0.6649 %/q, shock_defs.m) and its
+#    eps_tp arm on +100 bp of term premium. A band transcribed across that mismatch would be a
+#    fabricated number wearing a citation. Sign survives a rescaling; a level does not.
+# =========================================================================================
+#SIGN eps_tot_perm | dwelling_investment_pct | AGREE- | 2.4: DINGO, dwelling investment FALLS [stated] ('cash rate rises'), no magnitude published, n=1
+#SIGN eps_wdr | unemployment_rate_pp | AGREE- | 2.5: ECB-BASE employment +0.076, i.e. unemployment falls; no unemployment level published, n=1
+#SIGN eps_pQ_nm | gdp_pct | AGREE- | 2.6(6): the LEVEL falls -- ECB-BASE -0.172, FR-BDF -0.472. ⚠ D §2.6 also records that AUSPAC's GAP RISES (+0.088 @Q5) while its LEVEL falls (-0.090 @Q13): the old 'wrong sign' claim was partly a level-vs-gap object mismatch. This row is on the LEVEL leg gdp_pct
+#SIGN eps_pQ_nm | unemployment_rate_pp | SPLIT | 2.6(6): the class is SPLIT -- ECB-BASE has employment RISING (+0.188 @Q18), FR-BDF has unemployment rising (+0.180 @Q13). Reported only; no kill
+#SIGN eps_pQ_nm | dwelling_investment_pct | AGREE- | 2.6(6): FR-BDF -0.764 @Q12, the only source that splits dwelling out, n=1. AUSPAC production is +0.660 @Q4 against it -- a PRODUCTION finding recorded in D, not an AUSPAC one
+#SIGN eps_pQ_nm | policy_rate_ann_pp | AGREE+ | 2.6(6): ECB +0.365 per comparable inflation impulse, n=1 (FR-BDF's 0 is a monetary union, excluded)
+#SIGN eps_pQ_nm | real_exchange_rate_pct | AGREE+ | 2.6(6): ECB-BASE +0.59 DEPRECIATION; the certified convention is POSITIVE = depreciation, n=1
+#SIGN eps_tp | gdp_pct | AGREE- | 2.6(8): FR-BDF -0.052/-0.186, ECB-BASE -0.27 impact -> -0.10 plateau. ⚠ AUSPAC production's -0.533 is 2.9-10x the class and the PROFILE differs (no impact-quarter transmission); that is a disclosed production finding
+#SIGN eps_tp | business_investment_pct | AGREE- | 2.6(8): FR-BDF 2019 -0.466, 2026 -0.862, ECB-BASE -0.60, each PER +1 pp of 10-y. The RATIO is comparable and the LEVEL is not, which is why this is a sign row
+#SIGN eps_tp | real_exchange_rate_pct | NA | 2.6(8): NOT ESTABLISHED -- ECB-BASE has an instantaneous -4.0 % FX jump, FR-BDF holds FX at exactly 0 BY CONSTRUCTION (a monetary union). One source and one constructional zero do not make a class sign
+#SIGN eps_tp | consumption_pct | AGREE- | R93-v3 (row X4, §1.-589): D §1.8 -- FR-BDF 2019 -0.102 @Q3, FR-BDF 2026 -0.218, ECB-MC -0.09..-0.55 [vec/read per D §0.1]
+#SIGN eps_tp | imports_pct | AGREE- | R93-v3 (row X4): D §1.8 -- FR-BDF 2019 -0.103 @Q5, FR-BDF 2026 -0.178, ECB-MC -0.24..-0.98
+#SIGN eps_tp | unemployment_rate_pp | AGREE+ | R93-v3 (row X4): D §1.8 -- FR-BDF 2019 +0.023 @Q9, FR-BDF 2026 +0.061; ECB-BASE employment -0.093, ECB-MC employment -0.16..-0.34 (all: labour demand falls)
+#SIGN eps_tp | dwelling_investment_pct | AGREE- | R93-v3 (row X4): D §1.8 -- FR-BDF 2019 -0.296 @Q12, FR-BDF 2026 -2.049, n=1 family (ECB does not split dwelling)
+#SIGN eps_tp | cpi_inflation_yy_pp | AGREE- | R93-v3 (row X4): D §1.8 -- FR-BDF 2019 -0.020 y/y @Q7, FR-BDF 2026 -0.044 y/y, ECB-MC HICP LEVEL -0.12..-0.22 (inflation falls); production R0 -0.143 agrees
+#SIGN eps_tp | exports_pct | SPLIT | R93-v3 (row X4): D §1.8 -- FR-BDF +0.044/+0.088 and ECB-MC +0.055..+0.16 (real depreciation) against ECB-BASE -0.80 on impact (a -4.0 % FX jump). Reported only
+#SIGN eps_eff_bar | gdp_pct | AGREE+ | R93-v3: FR-BDF wp736 Fig 5.2.7 +0.8 @Q40 still rising; ECB-(RE)BASE Fig 8 +0.9..+1.0 @Q40, all three regimes [read]. Normalisations differ (FR-BDF phases the +1 % level in with estimated persistence; ECB scales potential GDP +1 % on impact) -- a SIGN, not a level
+#SIGN eps_eff_bar | consumption_pct | AGREE+ | R93-v3: FR-BDF +0.72 @Q40; ECB-(RE)BASE +1.0..+1.3 @Q40, all three regimes [read]
+#SIGN eps_eff_bar | business_investment_pct | AGREE+ | R93-v3: FR-BDF +0.6 @Q40 rising; ECB-(RE)BASE hump +2.5..+3.2 @Q10-15, all three regimes [read]
+#SIGN eps_eff_bar | dwelling_investment_pct | AGREE+ | R93-v3: FR-BDF household investment +0.8 @Q40 (a -0.02 dip @Q4 is the minor lobe), n=1 -- ECB does not split dwelling out [read]
+#SIGN eps_eff_bar | exports_pct | AGREE+ | R93-v3: FR-BDF +0.4 @Q40 through the real depreciation, n=1 (ECB-(RE)BASE runs this arm with the exchange rate FIXED, so it is not a source) [read]
+#SIGN eps_eff_bar | imports_pct | AGREE+ | R93-v3: FR-BDF +0.24 @Q5 then +0.22 @Q40, n=1 [read]
+#SIGN eps_eff_bar | unemployment_rate_pp | SPLIT | R93-v3: FR-BDF unemployment +0.13 @Q9 (labour demand falls first); ECB-(RE)BASE employment -0.2 @Q1 then +0.3 @Q12 (bwd/HY), ~0 (full MCE) -- the argmax sign is not the class's to agree on. Reported only
+#SIGN eps_eff_bar | cpi_inflation_yy_pp | AGREE- | R93-v3: FR-BDF CPI y/y -0.07 @Q8; ECB-(RE)BASE HICP y/y -0.2 @Q5, all three regimes [read]
+#SIGN eps_eff_bar | policy_rate_ann_pp | AGREE- | R93-v3: ECB-(RE)BASE -0.2..-0.25 @Q3-5, all three regimes, n=1 (FR-BDF's 0 is a monetary union, excluded) [read]
+#SIGN eps_eff_bar | real_exchange_rate_pct | AGREE+ | R93-v3: FR-BDF 'continuously depreciates', -0.5 @Q40 in FR-BDF's convention = +0.5 in the certified one (POSITIVE = depreciation), n=1 (ECB-(RE)BASE holds FX fixed by construction, excluded) [read]
+#SIGN eps_eff_bar | i10y_ann_pp | AGREE- | R93-v3: ECB-(RE)BASE long-term rate -0.07..-0.15, all three regimes, n=1 (FR-BDF publishes no 10-y leg on this shock) [read]
+#SIGN eps_c | gdp_pct | AGREE+ | R93-v3: ECB-(RE)BASE WP2965 Fig 14 household consumption shock, 1 % of GDP ex-ante, GDP peak ~+1.1 @Q1-2 in all three regimes, n=1 family [read]. AUSPAC's arm is +1 % of GDP at the CONSUMPTION peak -- a different normalisation, hence a sign
+#SIGN eps_c | policy_rate_ann_pp | AGREE+ | R93-v3: ECB-(RE)BASE Fig 14, short-term rate +0.17..+0.20 @Q2-4 in all three regimes, n=1 family [read]
+#
+# =========================================================================================
+# #REGIME — THE REGIME FAN. Bands per EXPECTATION REGIME where the class publishes one.
+# Format: `#REGIME shock | leg | regime | lo | hi | SIGN | source`. regime ∈ {R0, HY, MCE}, the
+# AUSPAC's own three. Mapping, D §1.1's own row labels:
+#   R0  <- FR-BDF 2019 VAR, FR-BDF 2026 VBE, ECB-BASE (bwd), ECB-(RE)BASE bwd
+#   HY  <- FR-BDF 2026 Hybrid, ECB-(RE)BASE bwd+fin+UIP   (WP2965's reference setting)
+#   MCE <- FR-BDF 2026 MCE, ECB-(RE)BASE full MCE
+# ⛔ These are comment lines to every existing reader BY DESIGN: scoring an MCE band against the
+#    R0 column is an object mismatch, and that is precisely the error this block exists to avoid.
+# =========================================================================================
+#REGIME eps_i | gdp_pct | R0 | -0.68 | -0.147 | AGREE- | 1.1: FR-BDF 2019 -0.147, FR-BDF 2026 VBE -0.211, ECB-BASE -0.535, ECB-(RE)BASE bwd -0.68
+#REGIME eps_i | gdp_pct | HY | -0.56 | -0.341 | AGREE- | 1.1: FR-BDF 2026 Hybrid -0.341, ECB-(RE)BASE bwd+fin+UIP -0.56
+#REGIME eps_i | gdp_pct | MCE | -0.38 | -0.276 | AGREE- | 1.1: FR-BDF 2026 MCE -0.276, ECB-(RE)BASE full MCE -0.38
+#REGIME eps_i | consumption_pct | R0 | -0.30 | -0.152 | AGREE- | 1.1: FR-BDF -0.152/-0.171, ECB-BASE -0.275, ECB-(RE)BASE bwd ~-0.30
+#REGIME eps_i | consumption_pct | HY | -0.245 | -0.23 | AGREE- | 1.1: FR-BDF 2026 Hybrid -0.245, ECB-(RE)BASE bwd+fin+UIP -0.23
+#REGIME eps_i | consumption_pct | MCE | -0.137 | -0.12 | AGREE- | 1.1: FR-BDF 2026 MCE -0.137, ECB-(RE)BASE full MCE -0.12
+#REGIME eps_i | business_investment_pct | R0 | -3.3 | -0.667 | AGREE- | 1.1: FR-BDF -0.667/-0.712, ECB-BASE -2.13 (TOTAL inv.), ECB-(RE)BASE bwd -3.3
+#REGIME eps_i | business_investment_pct | HY | -3.2 | -1.010 | AGREE- | 1.1: FR-BDF 2026 Hybrid -1.010, ECB-(RE)BASE bwd+fin+UIP -3.2
+#REGIME eps_i | business_investment_pct | MCE | -2.6 | -0.731 | AGREE- | 1.1: FR-BDF 2026 MCE -0.731, ECB-(RE)BASE full MCE -2.6
+#REGIME eps_i | dwelling_investment_pct | R0 | -0.813 | -0.641 | AGREE- | 1.1: FR-BDF 2019 -0.641, FR-BDF 2026 VBE -0.813, n=1 family (ECB does not split dwelling)
+#REGIME eps_i | dwelling_investment_pct | HY | -1.160 | -1.160 | AGREE- | 1.1: FR-BDF 2026 Hybrid -1.160, n=1 (a point)
+#REGIME eps_i | dwelling_investment_pct | MCE | -0.600 | -0.600 | AGREE- | 1.1: FR-BDF 2026 MCE -0.600, n=1 (a point)
+#REGIME eps_i | exports_pct | R0 | -0.39 | -0.163 | AGREE- | 1.1: FR-BDF -0.163/-0.273, ECB-BASE -0.39
+#REGIME eps_i | exports_pct | HY | -0.560 | -0.560 | AGREE- | 1.1: FR-BDF 2026 Hybrid -0.560, n=1 (a point)
+#REGIME eps_i | exports_pct | MCE | -0.553 | -0.553 | AGREE- | 1.1: FR-BDF 2026 MCE -0.553, n=1 (a point)
+#REGIME eps_i | imports_pct | R0 | -0.74 | -0.247 | AGREE- | 1.1: FR-BDF -0.247/-0.278, ECB-BASE -0.74
+#REGIME eps_i | imports_pct | HY | -0.410 | -0.410 | AGREE- | 1.1: FR-BDF 2026 Hybrid -0.410, n=1 (a point)
+#REGIME eps_i | imports_pct | MCE | -0.326 | -0.326 | AGREE- | 1.1: FR-BDF 2026 MCE -0.326, n=1 (a point)
+#REGIME eps_i | unemployment_rate_pp | R0 | 0.110 | 0.129 | AGREE+ | 1.1: FR-BDF 2019 +0.110, FR-BDF 2026 VBE +0.129, n=1 family
+#REGIME eps_i | unemployment_rate_pp | HY | 0.174 | 0.174 | AGREE+ | 1.1: FR-BDF 2026 Hybrid +0.174, n=1 (a point)
+#REGIME eps_i | unemployment_rate_pp | MCE | 0.216 | 0.216 | AGREE+ | 1.1: FR-BDF 2026 MCE +0.216, n=1 (a point)
+#REGIME eps_i | cpi_inflation_yy_pp | R0 | -0.15 | -0.054 | AGREE- | 1.1: FR-BDF -0.054/-0.082, ECB-BASE -0.15 y/y, ECB-(RE)BASE bwd -0.15 y/y
+#REGIME eps_i | cpi_inflation_yy_pp | HY | -0.13 | -0.101 | AGREE- | 1.1: FR-BDF 2026 Hybrid -0.101 y/y, ECB-(RE)BASE bwd+fin+UIP -0.13 y/y
+#REGIME eps_i | cpi_inflation_yy_pp | MCE | -0.115 | -0.10 | AGREE- | 1.1: FR-BDF 2026 MCE -0.115 y/y, ECB-(RE)BASE full MCE ~-0.10 y/y
+#REGIME eps_i | real_exchange_rate_pct | R0 | -1.73 | -0.399 | AGREE- | 1.1: FR-BDF 2019 +0.399 and 2026 VBE +0.722 APPRECIATION (FR-BDF's sign convention is the opposite of the certified one, so they enter as -0.399/-0.722), ECB-BASE -1.73, ECB-(RE)BASE bwd -0.85
+#REGIME eps_i | real_exchange_rate_pct | HY | -2.4 | -1.477 | AGREE- | 1.1: FR-BDF 2026 Hybrid +1.477 appreciation (enters as -1.477), ECB-(RE)BASE bwd+fin+UIP -2.4 impact
+#REGIME eps_i | real_exchange_rate_pct | MCE | -2.4 | -1.477 | AGREE- | 1.1: FR-BDF 2026 MCE +1.477 appreciation (enters as -1.477), ECB-(RE)BASE full MCE -2.4 impact
+#REGIME eps_i | i10y_ann_pp | R0 | 0.108 | 0.275 | AGREE+ | 1.1: FR-BDF bwd +0.108/+0.156, ECB-BASE +0.245, ECB-(RE)BASE bwd +0.27 hump
+#REGIME eps_i | i10y_ann_pp | HY | 0.22 | 0.251 | AGREE+ | 1.1: FR-BDF 2026 Hybrid +0.251, ECB-(RE)BASE bwd+fin+UIP +0.22
+#REGIME eps_i | i10y_ann_pp | MCE | 0.22 | 0.251 | AGREE+ | 1.1: FR-BDF 2026 MCE +0.251, ECB-(RE)BASE full MCE +0.22
+#
+# =========================================================================================
+# #ORDER — THE REGIME FAN'S DIRECTION. ⛔⛔ THE CLASS IS SPLIT ON IT, AND THAT IS A RESULT.
+# Format: `#ORDER family | ordering | vartofin | vartomce | source`.
+# D §1.1's own ordering table, transcribed: ECB-(RE)BASE DAMPENS toward MCE while BOTH FR-BDF
+# vintages AMPLIFY, seven years apart, so the disagreement is not an artefact of one figure.
+# ⇒ D4's "MCE trough shallower than R0" is ONE FAMILY'S sign, not the class consensus, and the
+# row-7.2 scoreboard therefore scores D4's ORDERING clause as a SPLIT-CLASS DISCLOSURE and never
+# as a kill (driver §1.2: where the class is SPLIT, reported only). D4's ANTICIPATION clauses
+# (E3a/E3c: 10-y and FX impact decline with the announcement horizon k) are NOT split and stay
+# kills -- no forward-looking model in any family anticipates less the further ahead it sees.
+# =========================================================================================
+#ORDER ECB-(RE)BASE | full MCE -0.38 < bwd+fin+UIP -0.56 < Hybrid -0.59 < backward -0.68 | -18% (dampens) | -44% | 1.1 ordering table, corrected reads per D §5.4
+#ORDER FR-BDF 2019 | VAR 0.148 < MCE 0.190 < Hybrid 0.281 (an easing) | +90% (amplifies) | +28% | 1.1 ordering table, wp736 Fig 6.2.2 p.119
+#ORDER FR-BDF 2026 | VBE -0.211 < MCE -0.276 < Hybrid -0.341 (a tightening) | +61% (amplifies) | +31% | 1.1 ordering table, FR-BDF-update Fig 5.1.1 p.104
+#ORDER AUSPAC production | R1 -0.599 < R0 -0.636 < R2 -0.701 | +10.2% (amplifies) | -5.8% | 1.1 ordering table; production R0/R1/R2 pins. Takes FR-BDF's sign on the financial step and ECB's on the net step, matching neither exactly, with a fan 1/7 of ECB's and 1/6 of FR-BDF's
+#
+# =========================================================================================
+# #NOBAND — arms and legs for which NO class band exists, recorded so that their absence is a
+# READ FACT and not an oversight. Format: `#NOBAND shock | leg | reason`.
+# =========================================================================================
+#NOBAND eps_pibar_au | ALL | 2.6(7): NO CLASS BAND EXISTS -- D compares AUSPAC to production only on this arm. Three misses are recorded there (exports -0.038 vs +0.542, policy rate -0.055 vs +0.150, RER +0.008 vs +0.919) and they are PRODUCTION-PARITY findings, never class ones
+#NOBAND eps_ustar | ALL | no class source publishes a NAIRU shock; D §1 has no table for it
+#NOBAND eps_pop_bar | ALL | no class source publishes a population shock; D §1 has no table for it
+#NOBAND eps_ibar_us | ALL | the NULL port (driver §1.1): the arm stays NULL, so there is nothing to band
+#NOBAND ALL | gdp_deflator_inflation_qtr_pp | the leg is NULL on AUSPAC side (shock_legs.m): the certified column is production's CES VA-price composite piQ including the mining slice, and AUSPAC's AU_PQ_NM is NON-MINING. Ruling R2, open
+#NOBAND eps_tot_perm | unemployment_rate_pp | 2.4: 'none published' -- neither AU peer publishes an unemployment response to a terms-of-trade shock

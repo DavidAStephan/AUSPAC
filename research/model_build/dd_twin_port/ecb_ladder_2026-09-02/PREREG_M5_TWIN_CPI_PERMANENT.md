@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-06 (python3 dynare/aux/model_facts.py --stamp) -->
-<!-- twin state CURRENTLY ON DISK (measured at BUILD time, 2026-09-06): mod_sha1 737d70bf9331ce2db74b1ced8e85d0b3292debca | endo 373 (orig 307, aux 66) | exo 122 | param 738, generated 2026-09-06T11:47:25 (dd_twin/aux/twin_model_object.json:2-16). This is battery L37C's (row 4a-B3 LIVE) in-flight regeneration -- its LAND/REVERT is UNDER ADJUDICATION as this prereg is filed, and is NOT asserted as a stable BEFORE. `git status --porcelain` shows a dirty tree (equivalence_pin.txt, twin_model_object.json, and ~15 *_block_report.txt/mint files under dd_twin/blocks/) from that concurrent battery -- untouched by this build, disclosed here rather than snapshotted (M5 changes no shipped model file; there is no snapshot_pre_M5/ to take, per §0 I below). -->
-<!-- BUILD-TIME CORRECTION (repeated from the STAGE SPEC's own header because it governs every probe this prereg licenses): each arm PRINTS its compiled equations (C-M7) and the shipped hash (C-M8) and NAMES the state it measured; NONE of the three MATLAB probe files below is permitted to assume LAND or REVERT of row 4a-B3. ARM S's C-M1 target is RE-READ from the CURRENT dd_twin/parity/equivalence_legs.csv at run time (measured today: eps_ustar/cpi_inflation_qtr_pp = -0.0854235665070924 @Q5, eps_pop_bar/cpi_inflation_qtr_pp = -0.0805694532069801 @Q5 -- BOTH THE VALUE AND THE QUARTER have moved from the STAGE SPEC's quoted -0.095905/-0.090738 @Q6, confirming the drift the spec's own header warned of). ARM S was ALSO found, at build time, to carry NO au_s_rlong leg and to read AU_S_GAP's UIP term directly off AU_I10Y_GAP (not AU_PV_I_UIP) -- the pre-3.1/3.2/3.3 form, matching the STAGE SPEC's own §0 D account of a SHIPPED tree that predates row 3.3's rlong port. ARM L/CF are unaffected: they are built from the FIXED snapshot_pre_3_1_3_2_3_3 + the two apply_3_1_3_2_joint.py/apply_3_3_rlong.py scripts (m4_scratch_build.sh), a reproducible historical state, not this week's moving shipped tree. -->
-<!-- P4b (§2), REFRESHED from today's LIVE dd_twin/parity/biphasic_legs.csv rather than the STAGE SPEC's own (now stale) quoted values -- see the REFRESHED P4b block below. -->
+<!-- twin state CURRENTLY ON DISK (measured at BUILD time, 2026-09-06): mod_sha1 737d70bf9331ce2db74b1ced8e85d0b3292debca | endo 373 (orig 307, aux 66) | exo 122 | param 738, generated 2026-09-06T11:47:25 (auspac/aux/auspac_model_object.json:2-16). This is battery L37C's (row 4a-B3 LIVE) in-flight regeneration -- its LAND/REVERT is UNDER ADJUDICATION as this prereg is filed, and is NOT asserted as a stable BEFORE. `git status --porcelain` shows a dirty tree (equivalence_pin.txt, twin_model_object.json, and ~15 *_block_report.txt/mint files under auspac/blocks/) from that concurrent battery -- untouched by this build, disclosed here rather than snapshotted (M5 changes no shipped model file; there is no snapshot_pre_M5/ to take, per §0 I below). -->
+<!-- BUILD-TIME CORRECTION (repeated from the STAGE SPEC's own header because it governs every probe this prereg licenses): each arm PRINTS its compiled equations (C-M7) and the shipped hash (C-M8) and NAMES the state it measured; NONE of the three MATLAB probe files below is permitted to assume LAND or REVERT of row 4a-B3. ARM S's C-M1 target is RE-READ from the CURRENT auspac/parity/equivalence_legs.csv at run time (measured today: eps_ustar/cpi_inflation_qtr_pp = -0.0854235665070924 @Q5, eps_pop_bar/cpi_inflation_qtr_pp = -0.0805694532069801 @Q5 -- BOTH THE VALUE AND THE QUARTER have moved from the STAGE SPEC's quoted -0.095905/-0.090738 @Q6, confirming the drift the spec's own header warned of). ARM S was ALSO found, at build time, to carry NO au_s_rlong leg and to read AU_S_GAP's UIP term directly off AU_I10Y_GAP (not AU_PV_I_UIP) -- the pre-3.1/3.2/3.3 form, matching the STAGE SPEC's own §0 D account of a SHIPPED tree that predates row 3.3's rlong port. ARM L/CF are unaffected: they are built from the FIXED snapshot_pre_3_1_3_2_3_3 + the two apply_3_1_3_2_joint.py/apply_3_3_rlong.py scripts (m4_scratch_build.sh), a reproducible historical state, not this week's moving shipped tree. -->
+<!-- P4b (§2), REFRESHED from today's LIVE auspac/parity/biphasic_legs.csv rather than the STAGE SPEC's own (now stale) quoted values -- see the REFRESHED P4b block below. -->
 
 # PREREG — ledger row **M5**, a PARKED-PHASE MEASUREMENT (no shipped model change). Tag **M5A**.
 
@@ -73,7 +73,7 @@ disclosed at `prices.mod:1633-1636` and again at `:1057-1068` ("b_ECM_pc = 0.03 
 this is a real debt"). Twin parameters are production's, read via `pprod` (`prices.m:69-74`):
 `au_pc_rho 0.6609, au_pc_omega 0.2162, au_pc_w_nm 0.8484, au_pc_w_nmk 0.1516, au_pc_gst 0.05`
 (compiled: `consumption_joint.mod:1480-1482`) [stated] — VERIFIED at build time still current
-(read directly off `dd_twin/blocks/prices.mod` today, 2026-09-06).
+(read directly off `auspac/blocks/prices.mod` today, 2026-09-06).
 
 **F. THE FOUR CANDIDATE MECHANISMS, each with its pre-data arithmetic. None is assumed; all four
 are printed.**
@@ -118,7 +118,7 @@ are printed.**
 
 **G. WHICH MODEL STATE THE MEASUREMENT CITES — stated, because it moved this week.** `AU_PV_U` is
 **already LIVE in the shipped joint model** at the object's own stamp
-(`dd_twin/model/consumption_joint.mod:2429` reads `−au_w_kappa*AU_PV_U/100`; `:2437-2438` defines
+(`auspac/model/consumption_joint.mod:2429` reads `−au_w_kappa*AU_PV_U/100`; `:2437-2438` defines
 it; `twin_model_object.json` stamp `6d584195df63…`) [stated, read 2026-09-06]. Row 4a-B3 is
 nevertheless recorded IN-PROGRESS with a LIVE stage L37A owed (`WORKFLOW_STATUS.md:75`) [stated].
 ⇒ **M5 never cites "after 4a-B3" as a premise.** Each arm PRINTS its own compiled `AU_WAGE_PC`,
@@ -144,7 +144,7 @@ launch-zero** — it is seeded so *its own* ECM disequilibrium is exactly zero a
 OLS ranges of the blocks that estimated them; M5 adds no data regressor.
 
 **I. WHAT M5 DOES NOT CHANGE.** Nothing under `dynare/`, and nothing under the REAL repo's
-`dd_twin/` — the counterfactual arm exists only inside `$SCR`. Phase 3 stays PARKED. The R8 block
+`auspac/` — the counterfactual arm exists only inside `$SCR`. Phase 3 stays PARKED. The R8 block
 stays at **0 members** (§1.-323). No closed item is touched (`theta_cost=0`, `lambda_hyst=0`,
 `kappa_nfa=0`, `beta_s_tot=0.0003`, `lambda_rw_lvl=0.055`, `theta_dem` LOCKED, `alpha_c_r=0`, the
 +1 PV restriction, the insulated belief VAR, the m=1 MCE recursion, `ln_Leff_cyc`, the `s_bar`
@@ -153,14 +153,14 @@ re-calibrated or tuned** — the counterfactual reads it through `pprod('b_ECM_p
 `snapshot_pre_M5/` is taken by this build for exactly this reason: no shipped file changes, so
 there is nothing to snapshot for a before/after real-repo comparison. The four new files this
 build adds — two probe/runner pairs, `apply_m5_cf.py`, this prereg — are all either under
-`dd_twin/probes/`, entirely new, or under `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`, also new, so a
+`auspac/probes/`, entirely new, or under `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`, also new, so a
 BEFORE/AFTER diff of them would be vacuous.)
 
 ## §1 THE PROBES
 
 ### PART (a) — production, `pi_c` and `pi_au`, two-view decomposition. RUN FIRST. `dynare/`
 read-only, one compile.
-NEW `dd_twin/probes/m5_prod_cpi_perm_probe.m` + runner, **copied from
+NEW `auspac/probes/m5_prod_cpi_perm_probe.m` + runner, **copied from
 `m4_prod_sgap_legs_probe.m`** (same `dynare au_pac.mod -DREGIME=0 nograph nolog noclearall fast`,
 `assert_ss_resid`, `T=-(J0\Jm1)` / `R=-(J0\Jexo)`, `pval` off `M_.params`, `H=400`, the two `sc`
 normalisations of A3 verbatim, targets read from `shock_index.csv`).
@@ -184,7 +184,7 @@ normalisations of A3 verbatim, targets read from `shock_index.csv`).
 
 ### PART (b) — the twin, THREE ARMS.
 **ARM S (SHIPPED).** The real repo's `dd_twin`, compiled as it stands, **no edit**. NEW
-`dd_twin/probes/m5_twin_cpi_perm_probe.m` + runner, copied from `m4_twin_sgap_legs_probe.m` (T1's
+`auspac/probes/m5_auspac_cpi_perm_probe.m` + runner, copied from `m4_twin_sgap_legs_probe.m` (T1's
 `& [S.primary]`, T2/T3/T4 re-pointed, `QS = [1 2 4 6 8 10 11 12 16 20 30 40 100 200]`, the
 two-pass normaliser, `certVal` READ from `csv/<shock>.csv`, never typed).
 **ARM L (L35B scratch).** `zsh research/model_build/dd_twin_port/ecb_ladder_2026-09-02/m4_scratch_build.sh <SCR>` verbatim,
@@ -253,7 +253,7 @@ each sweeps Q1..Q200 / Q1..Q400, never only the range its own loop wrote)
   `AU_S_GAP+AU_S_BAR @Q8 = −0.522801786881509` / `−0.507922319648963` to `1e-6`, and
   `(AU_PI_C−0.625) @Q8 = −7.486e-02` / `−6.910e-02` and `@Q6 = −1.058e-01` / `−1.007e-01` to
   `1e-6` (twin report T:67-68, T:143-144, split from the file, never typed). **ARM S must
-  reproduce `cpi_inflation_qtr_pp` against the LIVE `dd_twin/parity/equivalence_legs.csv`,
+  reproduce `cpi_inflation_qtr_pp` against the LIVE `auspac/parity/equivalence_legs.csv`,
   RE-READ at run time — NOT the spec's own now-stale `−0.095905 @Q6` / `−0.090738 @Q6` (see the
   header correction).** **FAIL ⇒ STOP.**
 - **C-M2 (equation identities, every arm).** `AU_PI_C`, `AU_PI_AU`, `AU_PRICE_PAC`,
@@ -285,7 +285,7 @@ each sweeps Q1..Q200 / Q1..Q400, never only the range its own loop wrote)
   the symlink-reachable paths `dynare/`, `data/`, `documentation/`; every non-`??` line printed as
   a disclosure."* **M5 PRINTS the shipped hash and asserts START==END; it does NOT assert the
   literal `6d584195df63` prefix** (§0 G). Zero non-`??` lines on the reachable paths is the
-  assertion; `dd_twin/` lines are disclosed, not asserted.
+  assertion; `auspac/` lines are disclosed, not asserted.
 - **C-M9 (solver triple).** `options_.dynatol.f = 1e-9; dynatol.x = 1e-12; simul.maxit = 200`
   re-asserted AFTER each compile and again after `twin_baseline`, and **PRINTED** — M4 left this
   unevidenced (adjudication §1) and M5 closes it.
@@ -311,7 +311,7 @@ twin PERCENT, production printed with a visible `*100` where it is a fraction)
 | **P8** | ARM L minus ARM S on `cpi_inflation_qtr_pp @Q6` reproduces **−0.020757** (`eps_ustar`) and **−0.020214** (`eps_pop_bar`) to `1e-4`, and this difference is attributable at LEVEL 1 to the import/FX sources, not to the VA source | if it lands on the VA source instead, the FX→prices channel runs through `AU_RER_PQ_GAP`/ULC rather than `AU_PI_M`, which changes 3.3b's object |
 | **P9** | ARM CF's pilot reaches **PILOT GATE ALL PASS** and its BGP walls; the triple is ARM L's **+1/+0/+1**; `mod_sha1` of the REAL repo's `consumption_joint.mod` is IDENTICAL at START and END on every arm | "no diff" is also what a probe that never ran produces — P4/C-M1's reproduced numbers are the liveness evidence; a zero-length report is the §8.1 failure mode and C-M0 separates them |
 
-**P4b — the fragile pairs, REFRESHED from TODAY's LIVE `dd_twin/parity/biphasic_legs.csv`
+**P4b — the fragile pairs, REFRESHED from TODAY's LIVE `auspac/parity/biphasic_legs.csv`
 (2026-09-06), rather than the STAGE SPEC's own now-stale quoted values.** Measured today: the
 `twin_lobe_ratio` set nearest 0.95 is **`eps_g/unemployment_rate_pp` (0.971905357234878,
 `t1b_sign_ok = 1`, `biphasic FRAGILE cert-fragile`, `:115`)** and **`eps_g/unemployment_gap_pp`
@@ -343,7 +343,7 @@ header correction names — none of these rows is scored or pinned by M5.)
 3. **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT (on a net-positive count too), with
    these pre-registered qualifications — both sentences VERBATIM:**
    - **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of
-     `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry,
+     `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry,
      with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every
      state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the
      block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a

@@ -1,7 +1,7 @@
 <!-- model: joint blob 44b24ff0677f (L164A + DP3 + DP5 landed provisional; DP1/DP2 reverted §1.-680/-681; DP4 parked §1.-684) | written 2026-09-28 BEFORE the scoring battery L165A -->
 # Pre-registration: DP7.1 — the scoring battery L165A for DP3 (§1.-682) and DP5 (§1.-683), landed provisional
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527. R8 block status: EMPTY (§1.-323/-324).
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527. R8 block status: EMPTY (§1.-323/-324).
 
 ## The pre-run (the battery's own instrument, run standalone on the same model: `evidence/dp7_pre_class_table_report.txt`, scored by
 ## `check_three_regime.py` against the L164A pins: `evidence/dp7_pre_scoreboard.txt`)
@@ -27,12 +27,12 @@ Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527. R8 block status: EMPTY 
 - D1, D4 anticipation, D5 (PILOT, W2, W3a/b/c, W3E-R, E2/E3, tier 1 ×3, BGP coherence) PASS; the PF joint is rebuilt and must carry
   au_food_omega = 0 and the AU_Q_NM leg (grep after the battery; then Check A turns GREEN).
 
-## Kill clauses: `dd_twin/aux/STANDING_CLAUSES.md` and the scoreboard's D0–D5. A kill is bisected DP5 → DP3 (reverse landing order) with a
+## Kill clauses: `auspac/aux/STANDING_CLAUSES.md` and the scoreboard's D0–D5. A kill is bisected DP5 → DP3 (reverse landing order) with a
 mini per step.
 
 ## Hand acts after a NO KILL (the §1.-677 recipe): `check_three_regime.py --repin`, `check_lr_neutrality.py --repin`; README §6.2 numbers
 (Check U); RDP dimensions only if a count changed (none expected: no parameter added; AU_Q_NM is an existing endogenous); parity record
 re-frozen citing the landing entry (Check W); regime table (TT); `make_rdp_estimates_table.py` (RDP-H: au_n_dy's re-estimate); sector
-probe (SEC); twin model object export (model_facts); the three DH6 example scenarios re-run (SCN); `dd_twin/scenario/DISCLOSURES.txt`
+probe (SEC); twin model object export (model_facts); the three DH6 example scenarios re-run (SCN); `auspac/scenario/DISCLOSURES.txt`
 lines 1–4 and 6 rewritten from the record (each citing its entry); prices.m's au_food_omega report text; pf_gates_twin.m:341 comment;
 the sweep 26/26.

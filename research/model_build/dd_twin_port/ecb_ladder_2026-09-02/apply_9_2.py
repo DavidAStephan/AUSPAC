@@ -2,12 +2,12 @@
 """apply_9_2.py -- ROW 9.2 (driver §4 Phase 9): the forward UIP present value under the FIN-ON builds (HY; MCE when row 10.4 turns FIN on).
 
 WHAT. In every FIN-ON build `build_joint_mce.m` replaces the belief-state VAR literal for AU_PV_I_UIP with PRODUCTION's OWN forward
-branch (au_pac.mod:2866-2868, `@#if PVMODE_iuip != 0`, i.e. production's REGIME=2 -- the twin's HY analogue):
+branch (au_pac.mod:2866-2868, `@#if PVMODE_iuip != 0`, i.e. production's REGIME=2 -- the auspac's HY analogue):
     AU_PV_I_UIP      = (1-beta_uip)*((AU_I_GAP - (AU_I_US-AU_IBAR_US)) - AU_PV_ANCHOR_UIP) + beta_uip*AU_PV_I_UIP(+1)
     AU_PV_ANCHOR_UIP = rho_pv_anchor*AU_PV_ANCHOR_UIP(-1) + (1-rho_pv_anchor)*(AU_I_GAP - (AU_I_US-AU_IBAR_US))
 This IS the driver's "one-period UIP jumper" (WP2965 Eq 10) solved forward: a discounted sum of expected policy differentials,
 premium VAR/exogenous (AU_S_GAP keeps res_AU_S_GAP), foreign block exogenous (AU_I_US, AU_IBAR_US unchanged) -- bounding device (C).
-Units: AU_PV_I_UIP is production's pv_i_uip unit (percent, the twin's own literal already is), AU_S_GAP reads it through the existing
+Units: AU_PV_I_UIP is production's pv_i_uip unit (percent, the auspac's own literal already is), AU_S_GAP reads it through the existing
 visible `au_s_uip*100*` bridge, unchanged. Terminal: cycle-anchored fixed point 0 (production's comment); beta_uip^200 ~ 6e-8.
 R0 is untouched (consumption_joint.mod keeps 8.4's belief-state literal). Values READ: beta_uip from dynare/aux/model_object.json,
 rho_pv_anchor from its single assignment in dynare/au_pac.mod (it is compiled only under the forward macro branch, so it is absent
@@ -16,7 +16,7 @@ Usage: python3 apply_9_2.py [--apply]     (dry run without --apply; every anchor
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-P = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
+P = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
 
 A1 = """PJ    = jsondecode(fileread(fullfile(root, '..', 'dynare', 'aux', 'model_object.json')));
 beta  = PJ.param(find(strcmp({PJ.param.name}, 'beta_pac'), 1)).value;

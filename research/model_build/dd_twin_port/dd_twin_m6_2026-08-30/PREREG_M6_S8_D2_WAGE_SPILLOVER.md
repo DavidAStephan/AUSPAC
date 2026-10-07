@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: d3b2bcfd (tree dirty, previous session's SCC0 work) | twin: endo 304 (aux 64) | orig_endo 240 | exo 108 | param 662 | mod_sha1 739c32df9895 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-30 -->
 
 Driver: `research/sessions_archive/NEW_SESSION_PROMPT.md` §3 row **D2**. Method: `DEEP_PUSH_dd_twin_M6_STAGE8.md`
-§5/§6/§10. Written **before** any edit to `dd_twin/`.
+§5/§6/§10. Written **before** any edit to `auspac/`.
 
 ---
 
@@ -21,7 +21,7 @@ pi_w = lambda_w*pi_w(-1) + gamma_w*pi_c - kappa_w*pv_u_gap + (1-lambda_w-gamma_w
 `kappa_spill = 0.3908` (`:1692`, param #109) and `share_n_m = 0.02` (`:1587`, param #70), **both
 compiled, neither zero** `[stated — model_facts.py, mod-sha1 8115287]`. Product **0.007816**.
 
-The twin's `AU_WAGE_PC` (`dd_twin/blocks/wages.mod:117`) carries every other term and **not this
+The twin's `AU_WAGE_PC` (`auspac/blocks/wages.mod:117`) carries every other term and **not this
 one**. `coverage_map_pin.txt:105` already names it as the reason `pi_w` is `PARTIAL` (M6 STAGE 8
 STEP 1's audit). This is §6.1's **inverse error class**: a NON-ZERO production coefficient proving a
 twin leg missing.
@@ -46,7 +46,7 @@ settled it; the twin renames and pre-multiplies.
 **Measured `[stated]`:**
 * `wages.mod` contains **no** `pac_model` and no `pac_expectation`. Its only `var_model` is
   `eqtags = ['AU_W_O']`, which does **not** contain `AU_WAGE_PC`.
-* The **whole joint model** `dd_twin/model/consumption_joint.mod` has exactly **one** PAC host,
+* The **whole joint model** `auspac/model/consumption_joint.mod` has exactly **one** PAC host,
   `pac_mining` (`:1745`/`:1749`). The wage equation at `:2040` is an ordinary equation.
 * `wages.mod`'s own header states it: *"WHY THIS BLOCK IS NOT A PAC HOST ANY MORE"* (rule P58).
 
@@ -161,9 +161,9 @@ executed rather than reasoned about.
 
 ## §7 THE SEQUENCE
 1. edit `wages.mod` + `wages.m` together (rule 8 — two encodings of one equation set)
-2. `zsh dd_twin/run_block_check.sh wages DQb1` → **read line 2 of the summary first**
-3. `matlab -batch "run('dd_twin/run_pilot.m')"` (rule 12 — the block check runs on a WARM dbase)
-4. `zsh dd_twin/run_step.sh DQB1` — the full battery
+2. `zsh auspac/run_block_check.sh wages DQb1` → **read line 2 of the summary first**
+3. `matlab -batch "run('auspac/run_pilot.m')"` (rule 12 — the block check runs on a WARM dbase)
+4. `zsh auspac/run_step.sh DQB1` — the full battery
 5. guard repairs V / T / D / C (§6 of the deep-push doc: expected, budget five minutes)
-6. `zsh dd_twin/run_step.sh DQB2` — the seal; diff the whole token block
+6. `zsh auspac/run_step.sh DQB2` — the seal; diff the whole token block
 7. record in `DEEP_PUSH_LOG.md`, the register, and `coverage_map_pin.txt:105`

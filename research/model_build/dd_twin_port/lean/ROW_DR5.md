@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit, no battery) | repo-head: 47a93949 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW DR5 — THE DELEGATED RULINGS, AND TWO OF MY OWN RECOMMENDATIONS WERE ALREADY ANSWERED BEFORE I IMPLEMENTED THEM
-Tag: DR5P (documentary; no MATLAB, no battery, no `.done`, no guard edited, NO pin touched, no `dd_twin/` or `dynare/` file)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Tag: DR5P (documentary; no MATLAB, no battery, no `.done`, no guard edited, NO pin touched, no `auspac/` or `dynare/` file)
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/open project issues.md, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_DR5/
 ## Object
@@ -10,7 +10,7 @@ The principal answered §1.-400 / §1.-401 with *"implement what you recommend, 
 **class** before implementing, which is §1.-397's lesson holding one row later. A delegation to implement my
 recommendations is not a licence to re-open a closed one, and it is not a licence to re-build a landed one either.
 - ⛔ **(1) T0.2 IS LANDED, AND §1.-401 SAYS IT DOES NOT EXIST.** I was about to rule "T0.2's port-order map is the live
-  work". It was built and landed at **§1.-379** (commit `3a2d0d0a`): `dd_twin/aux/port_order_map.py` +
+  work". It was built and landed at **§1.-379** (commit `3a2d0d0a`): `auspac/aux/port_order_map.py` +
   `port_order_map_report.txt`, tracked and clean, whose own controls read **C1 PARTIAL 71/71 · SUBST 60/60 ·
   ABSENT/DEFERRED 39/39 PASS**, **C2 33/33**, **C3 0 orphan blocks**, over 170 work-set rows in 121 SCCs. So the
   ABSENT sub-split I called "workflow prose only" in §1.-401 **is** artefact-checked, against `coverage_map_pin.txt`.
@@ -31,7 +31,7 @@ routine writer for `equivalence_pin.txt`, a fourth PIN-CLASS, T5.3's 20 ABSENT/D
 ## Predictions
 | # | prediction; ⇒ what else would produce it |
 |---|---|
-| D1 | **no `dd_twin/` and no `dynare/` file is edited** (`git diff HEAD --stat` on both EMPTY) ⇒ a diff means a rulings row reached behaviour |
+| D1 | **no `auspac/` and no `dynare/` file is edited** (`git diff HEAD --stat` on both EMPTY) ⇒ a diff means a rulings row reached behaviour |
 | D2 | `PROVISIONAL_RULINGS.md` is **APPEND-ONLY**: numstat **deletions = 0**, exactly **2** rows added (R39, R40), and **R38/R38a byte-identical** to HEAD ⇒ any deletion is an append-only breach |
 | D3 | **R39 reverses nothing.** No existing ruling row is struck; R14(i), R29 and R-CUT-1 stay byte-identical, and R39 cites them as its ground ⇒ a struck row means I reversed the principal's ruling to land my own |
 | D4 | §1.-401's false sentence carries a **SUPERSEDED marker naming §1.-402**, and §1.-402 states the corrected fact (T0.2 landed at §1.-379, C1 71/71·60/60·39/39) ⇒ a silent edit of §1.-401 would hide that I filed a false claim |
@@ -47,7 +47,7 @@ None as kills: documentary, no model file, no battery, no guard, no pin. Clause 
 ## VERDICT — documentary (`DR5P`); every figure below is a command's own printed line
 | # | MET? + evidence |
 |---|---|
-| D1 | **MET** — `git diff HEAD --stat -- dd_twin/ dynare/` **EMPTY**. A rulings row reached no behaviour |
+| D1 | **MET** — `git diff HEAD --stat -- auspac/ dynare/` **EMPTY**. A rulings row reached no behaviour |
 | D2 | **MET** — numstat **2 added / 0 deleted**: append-only. **R36, R37, R37a, R38, R38a all byte-identical** to HEAD (1 occurrence each, `diff` IDENTICAL), and exactly two rows were added |
 | D3 | **MET** — **R14(i), R14(ii), R14(iii) and R29 are byte-identical**, and the diff introduces **0** strikethrough rows. R39 **cites** R14(i) and R29 as its ground and reverses neither; R-CUT-1 (§1.-357) is not touched |
 | D4 | **MET** — §1.-401's false clause now carries **"[THIS LAST CLAUSE IS FALSE AND IS SUPERSEDED AT §1.-402…]"** (1 occurrence) and its NOT-AUTHORISED item carries **"[MOOT — T0.2 was already landed at §1.-379…]"** (1 occurrence); §1.-402 states the corrected fact with T0.2's own C1/C2/C3 figures. **Nothing was silently edited** |
@@ -55,4 +55,4 @@ None as kills: documentary, no model file, no battery, no guard, no pin. Clause 
 | D6 | **MET** — `check_stage.py DR5` **PASS**: S2 clauses `2e6547d5fb1a`, S3 snapshot **2 files == HEAD**, **S4 no pin file modified**, S5 `dynare/` clean |
 **Controls.** ⚠ **C1 IS RETROSPECTIVE AND IS NOT A MECHANICAL CONTROL — corrected after the verifier's note, because calling it one flatters it.** What it reports is my own drafting history, which no command can falsify. Its **verifiable core, which is checkable**: §1.-401's false sentence *is* in HEAD (`47a93949`) and the landed artefact (§1.-379, `3a2d0d0a`) refutes it — that much is evidence; "I nearly shipped it" is testimony. **C2 ✅** the class grep returned **R14(i), R29, R-CUT-1**, which is why R39 is framed as recording a fence rather than inventing a ruling — verifiable by re-running the grep. **C3 ✅ MECHANICAL** — D5's pipe/field counts. **C4 ✅ MECHANICAL, NEGATIVE, DID NOT FIRE** — R39's scope paragraph names `tiers_missed` as its object and leaves T6's median ratchet as `ROW_T6.md` has it. ⇒ **the mechanically falsifiable controls here are C3 and C4**; C1 and C2 are a documented check and a piece of testimony respectively, and are labelled as such.
 ⭐⭐⭐ **WHAT THIS ROW ACTUALLY SETTLES.** Of the items I surfaced for the principal, **two were already answered and I nearly re-did both**: T0.2 was landed (so §1.-401 filed a false claim, corrected here one turn later), and A(iii) was already fenced by R14(i)+R29 (so refusing it is the **status quo**, and A3's contribution is the measurement R29 never had). The third, Tier 5, already had a written route in `CLOSEOUT` §6, which R40 adopts instead of my own binary. ⚠ **The general lesson, twice in three rows:** the class grep must precede the recommendation, not the implementation — at §1.-397 it caught a *closed* item, here it caught a *landed* one and an *already-fenced* one.
-⚖ **LAND.** Two rulings appended (R39, R40), one register entry filed (§1.-402), one of my own entries corrected in place with a superseded marker. No ruling reversed, no pin, guard, ledger row, `dd_twin/` or `dynare/` file touched. **Nothing is built under R40 yet** — it names the route and the gate (`clause3_dryrun.sh` first), and deriving which blocks qualify is the next row's work.
+⚖ **LAND.** Two rulings appended (R39, R40), one register entry filed (§1.-402), one of my own entries corrected in place with a superseded marker. No ruling reversed, no pin, guard, ledger row, `auspac/` or `dynare/` file touched. **Nothing is built under R40 yet** — it names the route and the gate (`clause3_dryrun.sh` first), and deriving which blocks qualify is the next row's work.

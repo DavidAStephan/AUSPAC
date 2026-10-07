@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — closing the twin's remaining IRF gap against production
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: d62d3438fb2543d6c96641193643d1b24b9fa592 (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: 03ec7b67 | flags: REGIME=0 | written: 2026-08-25 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: d62d3438fb2543d6c96641193643d1b24b9fa592 (VERIFY with `git hash-object auspac/model/consumption_joint.mod` BEFORE anything) | repo-head: 03ec7b67 | flags: REGIME=0 | written: 2026-08-25 -->
 
 ⛔⛔ **SUPERSEDED 2026-08-25 by `research/sessions_archive/NEXT_SESSION_dd_twin_RATE_LEG.md` (register §1.-165).**
 Kept as the record. Its §3 STEP 1 hypothesis was **REFUTED** (§1.-163: the 28× was ONE divisor, not
@@ -121,7 +121,7 @@ production closes a permanent ToT boom with consumption RISING +0.34 % where the
 `data/house_price_spliced_ext.csv`: **267 obs, 1959Q3 → 2026Q1, zero blanks**, terminal quarter the
 same as the manual panel. ⚠ It is **not** exposed through `get_series`, and that is **not** a
 blocker — the driver line below slightly mis-states the contract: CLAUDE.md's rule is *builders read
-raw files, estimators read through `get_series`*, and `dd_twin/data/build_dbase.m` is a **builder**
+raw files, estimators read through `get_series`*, and `auspac/data/build_dbase.m` is a **builder**
 that already `readtable`s five raw CSVs. ⚠ **STILL UNSCOPED, and it must be before the rule:**
 whether the twin can build the *objects* the legs multiply — `ph_gap`, the new-dwelling relative
 price `(p_IH_level − p_C_level)/100`, and `c_eg`. A price LEVEL clearing is not its GAP clearing.
@@ -137,19 +137,19 @@ Cumulative steps on an unsealed, uncommitted tree. Pre-register each in
 **compiled model**, predictions, **a falsification clause**, kill clauses **K1/K2/K4/K6**.
 Amendments written **between** passes, never after. Check Z is a diagnostic per step and the final
 acceptance; `equivalence_pin.txt` does not move.
-**Run:** `zsh dd_twin/run_step.sh P<n>` (~15 min). **Judge by the tokens in `dd_twin/P<n>.done`,
+**Run:** `zsh auspac/run_step.sh P<n>` (~15 min). **Judge by the tokens in `auspac/P<n>.done`,
 never the exit code.** ⚠ **If the pilot aborts, every later token is STALE** — do not read them.
 Preserve each step's evidence under `p<n>_step/` (or `p<n>_killed/` + the reverted diff).
 
 ## §5 GUARDS — all seven after every step
 ```
-python3 dd_twin/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
-python3 dd_twin/aux/check_twin_claims.py       # T  absence-claims in dd_twin sources
-python3 dd_twin/aux/check_twin_structure.py    # X
-python3 dd_twin/aux/check_ledger_freshness.py  # L  no ledger row licenses on PAID grounds
-python3 dd_twin/aux/check_claim_names.py       # R  model-state claims in rules name REAL objects
-python3 dd_twin/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint model
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned 14, live 27) — a diagnostic, not a gate
+python3 auspac/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
+python3 auspac/aux/check_auspac_claims.py       # T  absence-claims in dd_twin sources
+python3 auspac/aux/check_auspac_structure.py    # X
+python3 auspac/aux/check_ledger_freshness.py  # L  no ledger row licenses on PAID grounds
+python3 auspac/aux/check_claim_names.py       # R  model-state claims in rules name REAL objects
+python3 auspac/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint model
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned 14, live 27) — a diagnostic, not a gate
 ```
 Limits, stated: **R** checks EXISTENCE not correctness (it would not have caught `pv_i_uip`).
 **S** proves an equation SURVIVED not that it is correct, and **cannot see a state that is

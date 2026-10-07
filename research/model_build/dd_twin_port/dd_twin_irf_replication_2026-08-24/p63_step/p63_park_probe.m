@@ -2,7 +2,7 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath'))); addpath(root); addpath(fullfile(root,'parity'));
 cd(fullfile(root,'model')); dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
-T = 200; [init, innov0, exon, last] = twin_baseline(T);
+T = 200; [init, innov0, exon, last] = auspac_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 X1 = innov0.data; ishk = find(strcmp(exon,'res_AU_PCOM_BAR')); X1(1,ishk) = X1(1,ishk) + log(1.10);
 sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));

@@ -9,15 +9,15 @@ Every anchor below is asserted to occur EXACTLY ONCE (sub() below). Edits are CO
 report/print strings only -- no code, no assert CONDITION is touched (an assert MESSAGE string
 is touched twice, mining.m and prices.m, both because the message itself carries the stale
 phrase, per the row's own rule). DRY RUN by default; --apply to write. --root <path> retargets
-the whole edit set at a clone (e.g. a scratch rsync of dd_twin/) instead of the real tree --
+the whole edit set at a clone (e.g. a scratch rsync of auspac/) instead of the real tree --
 apply scripts write where their path points, so the real tree is untouched unless --root names it.
 
 Sentinel: this script refuses to run a second time against the same tree -- every edited file
 would already carry the literal token 'NL7-F2' this run stamps into its FIRST anchor, so a
 second run's SENTINEL check aborts before any anchor is touched.
 
-Each site was individually re-verified against the compiled joint model, dd_twin/model/
-consumption_joint.mod (via check_twin_claims.py's own parse_joint()/readers_of()), NOT assumed
+Each site was individually re-verified against the compiled joint model, auspac/model/
+consumption_joint.mod (via check_auspac_claims.py's own parse_joint()/readers_of()), NOT assumed
 from the inventory that named it -- one inventory site (consumption.mod:75) was found still
 TRUE and SCOPED on re-check and is skipped; see the apply's own report for the reasoning.
 """
@@ -36,7 +36,7 @@ if ROOT_ARG:
 else:
     REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 
-B = os.path.join(REPO, 'dd_twin', 'blocks')
+B = os.path.join(REPO, 'auspac', 'blocks')
 MINING_MOD  = os.path.join(B, 'mining.mod')
 MINING_M    = os.path.join(B, 'mining.m')
 SUPPLY_MOD  = os.path.join(B, 'supply.mod')
@@ -146,8 +146,8 @@ texts[MINING_M] = mining_m
 # ================================================================================================
 supply_mod = texts[SUPPLY_MOD]
 supply_mod = sub(supply_mod,
-'  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET.\n',
-'  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE TWIN READS THESE FOUR YET. '
+'  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE AUSPAC READS THESE FOUR YET.\n',
+'  // ADDITIVE ONLY: nothing above changes, and NOTHING IN THE AUSPAC READS THESE FOUR YET. '
 '[superseded] NL7-F2 2026-09-27: all four (AU_KB_NM, AU_WDR_DD, AU_WDR_CAP, AU_QN_NM_L) are now read '
 "-- AU_QN_NM_L by AU_YHAT_NM_DEM (M5 STEP B+C), and AU_KB_NM/AU_WDR_DD/AU_WDR_CAP feed "
 'AU_QN_NM_L\'s own law.\n', SUPPLY_MOD)
@@ -197,7 +197,7 @@ texts[DWELLING_M] = dwelling_m
 # consumption.mod -- the twelve AU_BS_* insulated belief states: ROW B2 wired the eleven b_* PV
 # slots onto them, so 11 of 12 are now read (AU_BS_I_GAP_LAG alone remains unread).
 # consumption.mod:75 (AU_S_GAP/AU_S_GAP_LAG/AU_PIBAR "no reader ... IN THE CORE") is RE-VERIFIED
-# TRUE and SCOPED (already pinned SCOPED at twin_claims_pin.txt:503-505) -- skipped, not edited.
+# TRUE and SCOPED (already pinned SCOPED at auspac_claims_pin.txt:503-505) -- skipped, not edited.
 # ================================================================================================
 consumption_mod = texts[CONSUMPTION_MOD]
 consumption_mod = sub(consumption_mod,
@@ -291,8 +291,8 @@ prices_m = sub(prices_m,
 "fprintf(['T13 prices: the government-deflator cascade built UNWIRED. [superseded] NL7-F2 " +
 DATE + ": 3 of 4 now read (AU_GN_L alone unread). C1 law %.3e (wall 1e-12); ' ...\n", PRICES_M)
 prices_m = sub(prices_m,
-"fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the TWIN it is PORTED UNWIRED\\n');\n",
-"fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the TWIN it is PORTED "
+"fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the AUSPAC it is PORTED UNWIRED\\n');\n",
+"fprintf(fid, '  wage host the coverage pin adjudicates PARTIAL. In the AUSPAC it is PORTED "
 "UNWIRED [superseded] NL7-F2 " + DATE + ": 3 of 4 now read, AU_GN_L alone unread.\\n');\n",
 PRICES_M)
 prices_m = sub(prices_m,
@@ -340,8 +340,8 @@ fiscal_m = sub(fiscal_m,
 '2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain unread. so 0 of 136 '
 'parity legs\n', FISCAL_M)
 fiscal_m = sub(fiscal_m,
-"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the four, so\\n');\n",
-"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the "
+"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live auspac equation reads any of the four, so\\n');\n",
+"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live auspac equation reads any of the "
 "four, [superseded] NL7-F2 " + DATE + ": AU_NMK_RESID now read by AU_QN_NMK_L; the other three "
 "remain unread. so\\n');\n", FISCAL_M)
 fiscal_m = sub(fiscal_m,
@@ -350,22 +350,22 @@ fiscal_m = sub(fiscal_m,
 "[superseded] NL7-F2 " + DATE + ": AU_QN_NMK_L/AU_YHAT_NMK_DEM/AU_Q_NMK_L now read each other "
 "and AU_Q_NMK; AU_EPS_NMK and AU_DLN_Q_NMK remain unread. so 0 of\n", FISCAL_M)
 fiscal_m = sub(fiscal_m,
-"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the five, so\\n');\n",
-"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live twin equation reads any of the "
+"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live auspac equation reads any of the five, so\\n');\n",
+"fprintf(fid, '  ⛔ PORTED UNWIRED, DELIBERATELY: no live auspac equation reads any of the "
 "five, [superseded] NL7-F2 " + DATE + ": three of the five now read each other/AU_Q_NMK; "
 "AU_EPS_NMK and AU_DLN_Q_NMK remain unread. so\\n');\n", FISCAL_M)
 texts[FISCAL_M] = fiscal_m
 
 # ================================================================================================
-# financial.m -- AU_I_US: the twin DOES carry pv_i_uip, as AU_PV_I_UIP, which reads AU_I_US.
+# financial.m -- AU_I_US: the auspac DOES carry pv_i_uip, as AU_PV_I_UIP, which reads AU_I_US.
 # The stale phrase is on the SECOND line of this two-line fprintf sentence (financial.m:1286);
 # the inventory's line 1281 is where the sentence NAMES AU_I_US, one line before the phrase.
 # ================================================================================================
 financial_m = texts[FINANCIAL_M]
 financial_m = sub(financial_m,
-"fprintf(fid, '  (its reader pv_i_uip is a belief-VAR literal the twin does not carry) and\\n');\n",
-"fprintf(fid, '  (its reader pv_i_uip is a belief-VAR literal the twin does not carry) "
-"[superseded] NL7-F2 " + DATE + ": the twin DOES carry it, as AU_PV_I_UIP, which reads "
+"fprintf(fid, '  (its reader pv_i_uip is a belief-VAR literal the auspac does not carry) and\\n');\n",
+"fprintf(fid, '  (its reader pv_i_uip is a belief-VAR literal the auspac does not carry) "
+"[superseded] NL7-F2 " + DATE + ": the auspac DOES carry it, as AU_PV_I_UIP, which reads "
 "AU_I_US. and\\n');\n", FINANCIAL_M)
 texts[FINANCIAL_M] = financial_m
 

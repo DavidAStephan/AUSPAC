@@ -5,16 +5,16 @@ WHY. Driver §1.1 lists twelve arms and `eps_tp` is one of them. It does not cur
 economy AT ALL: `res_AU_TP` feeds `AU_TP_GAP` and **no equation reads `AU_TP_GAP`** -- row 5.1
 refused the term-premium half of its ask on exactly that ground ("res_AU_TP is structurally inert,
 no equation reads AU_TP_GAP", ROW_5.1.md §Object item 1). So the arm is not merely unscored, it is
-unscoreable, and the twin has no term-premium channel while production has a large one (D §2.6(8):
+unscoreable, and the auspac has no term-premium channel while production has a large one (D §2.6(8):
 GDP -0.533, investment -3.365 per +1 pp of 10 y).
 
 WHAT. Production's own term, ported, in deviation form:
     au_pac.mod:2833   i_10y_eh = pv_i + tp + cp_gap + eps_10y;
     au_pac.mod:3557   i_10y_eh = i_ss + tp_ss;            (the SS, so every constant cancels)
   => in gaps:         AU_I10Y_GAP = <the pv_i analogue> + AU_TP_GAP
-The twin's AU_I10Y_GAP is the pv_i analogue alone (financial.mod's own comment at :628-633 says so
--- "the twin approximates by AU_I10Y_GAP (the analogue of pv_i alone)"). This adds the tp term.
-`cp_gap` is NOT added: the twin carries no sovereign-premium state and inventing one is out of
+The auspac's AU_I10Y_GAP is the pv_i analogue alone (financial.mod's own comment at :628-633 says so
+-- "the auspac approximates by AU_I10Y_GAP (the analogue of pv_i alone)"). This adds the tp term.
+`cp_gap` is NOT added: the auspac carries no sovereign-premium state and inventing one is out of
 scope for a row whose object is making an existing arm reach the model.
 
 UNITS -- NO BRIDGE, AND THE CHECK IS EXPLICIT. AU_I10Y_GAP is PERCENT (%/q, financial.mod's own
@@ -31,7 +31,7 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-TGT = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.mod')
+TGT = os.path.join(REPO, 'auspac', 'blocks', 'financial.mod')
 
 OLD = """  // THE TERM STRUCTURE. Expectations hypothesis: the 10-year rate gap is the average
   // expected policy-rate gap over 40 quarters, plus a premium that is the residual.
@@ -50,9 +50,9 @@ NEW = """  // THE TERM STRUCTURE. Expectations hypothesis: the 10-year rate gap 
   // PRODUCTION, term for term (au_pac.mod:2833):
   //    i_10y_eh = pv_i + tp + cp_gap + eps_10y      with SS  i_10y_eh = i_ss + tp_ss (:3557)
   // so in DEVIATIONS every constant cancels and the EH long rate is <pv_i analogue> + tp gap.
-  // The twin's AU_I10Y_GAP was the pv_i analogue ALONE -- this file's own comment at the
+  // The auspac's AU_I10Y_GAP was the pv_i analogue ALONE -- this file's own comment at the
   // AU_I_COE_GAP block says so ("the analogue of pv_i alone").
-  // ⛔ `cp_gap` IS NOT ADDED. The twin carries no sovereign-premium state, and minting one is a
+  // ⛔ `cp_gap` IS NOT ADDED. The auspac carries no sovereign-premium state, and minting one is a
   //    different row; its absence is a disclosed gap, not an oversight.
   // ⛔ NO BRIDGE, AND THAT IS A CLAIM ABOUT BOTH SIDES. AU_I10Y_GAP is PERCENT; AU_TP_GAP's LIVE
   //    drivers are AU_USTP_GAP (PERCENT, SS = 0 -- see the AU_TP_GAP block below) and res_AU_TP.

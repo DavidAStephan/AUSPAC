@@ -1,18 +1,18 @@
 %% H_record.tex — Appendix H: the model of record (row RDP1, register §1.-618)
-%% Dimensions are twin-scoped claims checked by Check I against dd_twin/aux/twin_model_object.json; the estimates table is GENERATED
-%% by dd_twin/aux/make_rdp_estimates_table.py (--check guards it). No number in this appendix is typed from memory.
+%% Dimensions are AUSPAC-scoped claims checked by Check I against auspac/aux/auspac_model_object.json; the estimates table is GENERATED
+%% by auspac/aux/make_rdp_estimates_table.py (--check guards it). No number in this appendix is typed from memory.
 
 \section{The Model of Record}
 \label{app:record}
 
-This appendix collects what is specific to the \emph{dd} model of record (the difference-form twin of
+This appendix collects what is specific to the \emph{dd} model of record (the difference-form counterpart of
 Section~\ref{sec:overview:twoforms}).  Its block-level economics are those of the \emph{ll} feature
 reference documented in Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary}; what differs is the
 representation, the estimates the \emph{dd} model makes on its own history, and the properties it was
 declared on (Section~\ref{sec:properties:record}).
 
 \paragraph{Dimensions.}
-The twin compiles to 483 endogenous variables (409 declared and 74 preprocessor auxiliaries),
+AUSPAC compiles to 483 endogenous variables (409 declared and 74 preprocessor auxiliaries),
 163 exogenous shocks and 785 parameters across thirteen blocks.  Model state is queried with
 \texttt{python3 dynare/aux/model\_facts.py <name>}, which answers from the compiled \emph{dd} model
 and refuses to answer from a stale model object; \texttt{--prod} queries the \emph{ll} feature

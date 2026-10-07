@@ -3,7 +3,7 @@
 # C — Expectations regimes: the twin against production and against the ECB family
 
 **Scope.** The three expectation regimes of `dynare/au_pac.mod` (REGIME=0 backward belief-VAR,
-REGIME=1 full MCE, REGIME=2 HYBRID) and their analogues — where they exist — in `dd_twin/`.
+REGIME=1 full MCE, REGIME=2 HYBRID) and their analogues — where they exist — in `auspac/`.
 Six questions: VAR expectations, MCE, hybrid, the ECB-(RE)BASE regime ordering, defects, and
 what closing the gap would take.
 
@@ -14,8 +14,8 @@ reasoning I performed on `[stated]` inputs; the arithmetic is shown so it can be
 
 **No MATLAB was run.** Every number below is read from a tracked artefact or from the compiled
 `dynare/aux/model_object.json` via `model_facts.py`. Twin numbers come from the 2026-09-02
-16:36–16:50 battery run (`dd_twin/gates/pilot_gate_report.txt`, `dd_twin/probes/pf_phase*_report.txt`,
-`dd_twin/probes/rb3a_probe_report.txt`, `dd_twin/parity/pf_*_report.txt`). Production IRF numbers
+16:36–16:50 battery run (`auspac/gates/pilot_gate_report.txt`, `auspac/probes/pf_phase*_report.txt`,
+`auspac/probes/rb3a_probe_report.txt`, `auspac/parity/pf_*_report.txt`). Production IRF numbers
 come from `dynare/pins/CURRENT_IRF_PINS.txt` (2026-08-20 vintage), which per `CLAUDE.md` is the
 authoritative IRF record.
 
@@ -30,7 +30,7 @@ is added back outside the PAC block (`dln_c = Δln_c_level + g_y`, `:2353`). `[s
 
 The twin is a **dd/levels** model. Every PAC target is a composite `AU_*_TARGET` = an I(1) `kind dd`
 trend component **plus** `kind ll` stationary gap components, and the host LHS is
-`diff(log(AU_X))` on the raw level (`dd_twin/blocks/consumption.mod:384-419`, `:791-796`). `[stated]`
+`diff(log(AU_X))` on the raw level (`auspac/blocks/consumption.mod:384-419`, `:791-796`). `[stated]`
 
 Almost every finding below is a consequence of that one difference:
 
@@ -79,7 +79,7 @@ headline lines:
    with no production counterpart in the PAC block; production's counterpart of the GN content is
    the separate host leg `kappa_c_gn*(dln_y_star(-1)-g_y)` (`:2134`). The twin's coverage map
    grades this row `SUBST`, not `PORT` — "5 twin terms for 1 production equation"
-   (`dd_twin/aux/coverage_map_pin.txt:50`). `[stated]`
+   (`auspac/aux/coverage_map_pin.txt:50`). `[stated]`
 
    One genuinely striking cross-check: Dynare's *natively computed* GN correction for consumption
    is **0.0718817812118743** (`model/consumption_joint.mod:1132`) and production's hand-assigned
@@ -121,7 +121,7 @@ through the forward expectation, whereas production error-corrects to the full t
 (`b0_c*(c_hat(-1) - ln_c_level(-1))` with `c_hat` carrying `a_c_i*i_gap`). The measured cost of the
 wrong form was a **×8** understatement of monetary transmission (consumption −0.008155 % →
 −0.063911 %; business investment −0.001792 % → −0.014842 %; dwelling −0.007242 % → −0.063695 %).
-`[stated]` The correction is right and the grammar table in `dd_twin/README.md` (three of four
+`[stated]` The correction is right and the grammar table in `auspac/README.md` (three of four
 forms rejected by the preprocessor) is the useful artefact.
 
 A subtle and important corollary the twin recorded and that is worth restating: WALL 5b measures
@@ -447,9 +447,9 @@ WALL 5.
 
 ## 3. HYBRID — does one exist in the twin? (No.) What should it be?
 
-**No twin hybrid exists.** `dd_twin/parity/pf_monetary_irf.m:11` states it flatly: *"the twin has no
+**No twin hybrid exists.** `auspac/parity/pf_monetary_irf.m:11` states it flatly: *"the twin has no
 hybrid regime"* — production's R2 is read from the pin file and reported as context only, never
-walled. `[stated]` I searched `dd_twin/` for any hybrid build path and found none. `[assumed-absent]`
+walled. `[stated]` I searched `auspac/` for any hybrid build path and found none. `[assumed-absent]`
 
 Worse than absent: **the twin's PF regime is the mirror image of production's R2.** Production
 REGIME=2 = *financial forward, real side backward*. The twin's PF = *real side (6 PAC hosts)
@@ -481,7 +481,7 @@ That it does not exist is a scope decision, not a technical obstacle. `[inferred
 
 This is the sharpest finding in the audit. Register §1.-101 records R-B3(a) as
 "**BUILT, MEASURED AND KILLED AT K6 (LEG C 1.510e-03 > 1e-3); OPTION (b) IS THE PERMANENT STANCE**".
-`[stated]` The current tracked run (`dd_twin/probes/rb3a_probe_report.txt`, stamp 2026-09-02
+`[stated]` The current tracked run (`auspac/probes/rb3a_probe_report.txt`, stamp 2026-09-02
 16:50:42) reads:
 
 | rung | 2026-08-22 (the kill) | 2026-09-02 (current) | wall |
@@ -743,7 +743,7 @@ copied rather than estimated is the *parameter values*. Doing this properly woul
    unwidened **1e-3** wall (it was 1.510e-03 when killed); K1/K3/K4/K5, P-E1, P-E2, the §11.1 10y
    sign and `fx_ok` all pass; the verdict token is "KILL at K0", and K0's failing leg is
    byte-identity against a 2026-08-22 `before/model/` snapshot. The report also strikes §1.-101's
-   own attribution. `dd_twin/probes/rb3a_probe_report.txt`. **One instrument repair away from a
+   own attribution. `auspac/probes/rb3a_probe_report.txt`. **One instrument repair away from a
    forward-looking term structure.**
 
 2. **Three of the twin's six PAC hosts carry an expectation form production has retired, and by the
@@ -751,7 +751,7 @@ copied rather than estimated is the *parameter values*. Doing this properly woul
    h-vectors; production runs `kappa_pac_ib/ih/n` (`au_pac.mod:2226`, `:2172`, `:2247`). The `ih`
    vector is the one production measured as **wrong-signed** (`:2166`). WALL 5b's headline reads as
    parity against production; it is parity against three dormant vectors.
-   `dd_twin/aux/belief_fidelity_pin.txt:10-19`.
+   `auspac/aux/belief_fidelity_pin.txt:10-19`.
 
 3. **Under "MCE", the twin's term structure, exchange rate and wage curve are bit-identical to its
    backward regime.** `build_joint_mce.m` rewrites PAC hosts only. `i_10y` impact is +0.4854 pp in
@@ -807,7 +807,7 @@ PV block :2686-2890; parameters :1210-1360, :1812, :1925-1955, :3465-3535, :4141
 `dynare/aux/build_pv_var.m`; `dynare/pins/CURRENT_IRF_PINS.txt`; `dynare/aux/model_object.json` via
 `dynare/aux/model_facts.py`.
 
-Twin: `dd_twin/README.md`; `blocks/consumption.mod`, `dwelling.mod`, `business_inv.mod`,
+Twin: `auspac/README.md`; `blocks/consumption.mod`, `dwelling.mod`, `business_inv.mod`,
 `employment.mod`, `prices.mod`, `mining.mod`, `wages.mod`, `financial.mod`, `financial.m`,
 `consumption.m`, `financial_block_report.txt`, `consumption_design2_mint.txt`;
 `model/build_joint_mce.m`, `model/pf_termpe.m`, `model/consumption_joint.mod`;

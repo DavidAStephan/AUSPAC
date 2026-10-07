@@ -8,21 +8,21 @@ tools for you (register §1.-614).
 > AUSPAC is an Australian semi-structural **polynomial adjustment cost (PAC)** macro model in the Banque de France **FR-BDF** / ECB-MC
 > family, multi-industry, with a belief/expectations layer, written in **MATLAB + Dynare**.
 >
-> **Model of record (cutover 2026-09-26, register §1.-614):** the dd-form model in `dd_twin/`. It has three regimes: R0 backward (the
-> forecast mode, `dd_twin/FORECASTING_MODE.md`), HY and full MCE. It was declared in
+> **Model of record (cutover 2026-09-26, register §1.-614):** the dd-form model in `auspac/`. It has three regimes: R0 backward (the
+> forecast mode, `auspac/FORECASTING_MODE.md`), HY and full MCE. It was declared in
 > `research/model_build/programmes/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md` (Amendment 1).
 > `dynare/au_pac.mod` is the **feature reference**, the ll model the dd-form model was ported from. It stays compiled, gated and guarded.
 >
 > - **Model state:** `python3 dynare/aux/model_facts.py <name>` answers from the dd-form model; add `--prod` for `au_pac.mod`.
-> - **Battery for a dd-form change:** `zsh dd_twin/run_step_fast.sh <TAG>` (full) or `zsh dd_twin/run_mini.sh <TAG>` (per row, R97), plus
->   `zsh dd_twin/aux/run_guard_sweep.sh`.
-> - **Quarterly vintage update:** `dd_twin/QUARTERLY_UPDATE_PROCEDURE.md`.
+> - **Battery for a dd-form change:** `zsh auspac/run_step_fast.sh <TAG>` (full) or `zsh auspac/run_mini.sh <TAG>` (per row, R97), plus
+>   `zsh auspac/aux/run_guard_sweep.sh`.
+> - **Quarterly vintage update:** `auspac/QUARTERLY_UPDATE_PROCEDURE.md`.
 
 The rest of CLAUDE.md (the production toolchain, the §3 battery, Checks E–P) stays as written, and applies when `au_pac.mod` changes.
 
 ## 2. Register §3: prepend
 
-> **§3.0 (cutover 2026-09-26): the dd-form model's standing battery.** After any change to `dd_twin/`:
+> **§3.0 (cutover 2026-09-26): the dd-form model's standing battery.** After any change to `auspac/`:
 > - one mini per row (`run_mini.sh`; any LR FAIL reverts the row, R97);
 > - one full battery per phase (`run_step_fast.sh`), with the landing hand acts: the lr and three-regime re-pins, the parity re-freeze,
 >   the §11 table (`make_twin_regime_table.py`), README §6.2, and the sector probe;

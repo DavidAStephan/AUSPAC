@@ -175,7 +175,7 @@ number it is.
    filler.
 3. **Only cherrypicked parameters reach the joint model.** A block's *perceived* companion law
    stays behind in the estimation `.mod`, so `au_i_gap_ar_L1` and `au_ib_m_o_drift` are absent
-   from `M_` at simulation time. Added `dd_twin/pval_block.m`. Both times this was hit it
+   from `M_` at simulation time. Added `auspac/pval_block.m`. Both times this was hit it
    killed a parity script **after** its walls had been evaluated and **before** its token was
    written — exactly what the token discipline exists to expose, and it did.
 4. ⚠ **The long-horizon baseline is not a balanced growth path.** WALL T5 originally read the

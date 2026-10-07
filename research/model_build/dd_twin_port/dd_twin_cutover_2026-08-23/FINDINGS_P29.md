@@ -35,7 +35,7 @@ a paper section asserting the twin is production, months before it is.
 that the parity record carries the evidence in its place, anchored to the last certified ll
 vintage. **That trade is only real if the record cannot move.**
 
-`dd_twin/parity/frozen_parity_record/` — eleven reports, a SHA-256 each, the twin `.mod`'s own
+`auspac/parity/frozen_parity_record/` — eleven reports, a SHA-256 each, the twin `.mod`'s own
 hash, and **the verdict token each report carried at the moment of freezing**.
 
 **⚠⚠ THE `SEALED` FLAG IS THE DESIGN.** It does not change what is compared; it changes what a

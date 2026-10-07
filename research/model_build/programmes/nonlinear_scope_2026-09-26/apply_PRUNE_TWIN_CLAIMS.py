@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apply_PRUNE_TWIN_CLAIMS.py -- PIN CHANGE for the principal (ruling R124, register 1.-657): prune the Check T ratchet's
-DEAD entries -- the 36 rows of dd_twin/aux/twin_claims_pin.txt that check_twin_claims.py's own ADVISORY reports as matching
+DEAD entries -- the 36 rows of auspac/aux/auspac_claims_pin.txt that check_auspac_claims.py's own ADVISORY reports as matching
 no live candidate ("the prose was rewritten or removed. Safe to prune"). Two of them (prices.mod AU_PI_AU_EN/FOOD 6d5db99281,
 TRUE) were already factually stale (register 1.-652); the rest are cruft left when NL7-F2 and earlier rows rewrote prose.
 
@@ -10,27 +10,27 @@ A dead entry is inert (the key is prose-text-hashed, so it can never re-match), 
 Run from the repo root:  python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_PRUNE_TWIN_CLAIMS.py"""
 import pathlib, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PIN = ROOT / 'dd_twin' / 'aux' / 'twin_claims_pin.txt'
-CHK = ['python3', str(ROOT / 'dd_twin' / 'aux' / 'check_twin_claims.py'), '--verbose']
+PIN = ROOT / 'auspac' / 'aux' / 'auspac_claims_pin.txt'
+CHK = ['python3', str(ROOT / 'auspac' / 'aux' / 'check_auspac_claims.py'), '--verbose']
 REVIEWED = {
-    'dd_twin/blocks/business_inv.mod|AU_Y_GAP|bee0d2e9a2', 'dd_twin/blocks/dwelling.mod|AU_PI_IH|3a9913c798',
-    'dd_twin/blocks/dwelling.mod|AU_P_C_L|3a9913c798', 'dd_twin/blocks/dwelling.mod|AU_P_IH_L|3a9913c798',
-    'dd_twin/blocks/dwelling.mod|AU_P_IH_STAR_L|3a9913c798', 'dd_twin/blocks/dwelling.m|AU_I_GAP|3aec0204b5',
-    'dd_twin/blocks/employment.mod|AU_Y_GAP|122f517e15', 'dd_twin/blocks/employment.m|AU_DPOP_BAR|3ae2f86224',
-    'dd_twin/blocks/exports.mod|AU_XDD|aedc175707', 'dd_twin/blocks/exports.mod|AU_X_GAP|e9945f568e',
-    'dd_twin/blocks/exports.mod|AU_X_O|e9945f568e', 'dd_twin/blocks/exports.mod|AU_X|e9945f568e',
-    'dd_twin/blocks/fiscal.mod|AU_YHAT_NMK_DEM|ae743b8b33', 'dd_twin/blocks/imports.mod|no-supply-block|1fda1c46e5',
-    'dd_twin/blocks/imports.m|AU_IB_NM|7eb0223f4b', 'dd_twin/blocks/prices.mod|AU_PIBAR|b224e54814',
-    'dd_twin/blocks/prices.mod|AU_PI_AU_EN|6d5db99281', 'dd_twin/blocks/prices.mod|AU_PI_AU_FOOD|6d5db99281',
-    'dd_twin/blocks/prices.mod|AU_PI_C|77e258b07a', 'dd_twin/blocks/prices.mod|AU_QM_GAP|b224e54814',
-    'dd_twin/blocks/prices.mod|AU_S_GAP|b224e54814', 'dd_twin/blocks/prices.mod|AU_Y_GAP|122f517e15',
-    'dd_twin/blocks/prices.m|AU_PI_AU_EN|7515aace90', 'dd_twin/blocks/prices.m|AU_PI_AU_EN|fcdc93cdc3',
-    'dd_twin/blocks/prices.m|AU_PI_AU_FOOD|7515aace90', 'dd_twin/blocks/prices.m|AU_PI_AU_FOOD|fcdc93cdc3',
-    'dd_twin/blocks/prices.m|AU_PI_IB|18dde8a23c', 'dd_twin/blocks/prices.m|AU_P_IB_L|18dde8a23c',
-    'dd_twin/blocks/supply.mod|AU_Q_NMK_DEM_L|727dab5cf6', 'dd_twin/blocks/supply.mod|AU_YHAT_NMK_DEM|150c94a4de',
-    'dd_twin/blocks/supply.m|AU_N_LEVEL_AGG|e446dce0e7', 'dd_twin/blocks/supply.m|AU_QN_NM_L|eea197b7f1',
-    'dd_twin/blocks/supply.m|AU_Q_NMK_DEM_L|7be256d51a', 'dd_twin/blocks/supply.m|AU_Q_NMK_DEM_L|afc8b62e45',
-    'dd_twin/data/build_dbase.m|AU_IB_NM|a37f43f7e2', 'dd_twin/model/pf_termpe.m|AU_ELS_L|48229ebcba',
+    'auspac/blocks/business_inv.mod|AU_Y_GAP|bee0d2e9a2', 'auspac/blocks/dwelling.mod|AU_PI_IH|3a9913c798',
+    'auspac/blocks/dwelling.mod|AU_P_C_L|3a9913c798', 'auspac/blocks/dwelling.mod|AU_P_IH_L|3a9913c798',
+    'auspac/blocks/dwelling.mod|AU_P_IH_STAR_L|3a9913c798', 'auspac/blocks/dwelling.m|AU_I_GAP|3aec0204b5',
+    'auspac/blocks/employment.mod|AU_Y_GAP|122f517e15', 'auspac/blocks/employment.m|AU_DPOP_BAR|3ae2f86224',
+    'auspac/blocks/exports.mod|AU_XDD|aedc175707', 'auspac/blocks/exports.mod|AU_X_GAP|e9945f568e',
+    'auspac/blocks/exports.mod|AU_X_O|e9945f568e', 'auspac/blocks/exports.mod|AU_X|e9945f568e',
+    'auspac/blocks/fiscal.mod|AU_YHAT_NMK_DEM|ae743b8b33', 'auspac/blocks/imports.mod|no-supply-block|1fda1c46e5',
+    'auspac/blocks/imports.m|AU_IB_NM|7eb0223f4b', 'auspac/blocks/prices.mod|AU_PIBAR|b224e54814',
+    'auspac/blocks/prices.mod|AU_PI_AU_EN|6d5db99281', 'auspac/blocks/prices.mod|AU_PI_AU_FOOD|6d5db99281',
+    'auspac/blocks/prices.mod|AU_PI_C|77e258b07a', 'auspac/blocks/prices.mod|AU_QM_GAP|b224e54814',
+    'auspac/blocks/prices.mod|AU_S_GAP|b224e54814', 'auspac/blocks/prices.mod|AU_Y_GAP|122f517e15',
+    'auspac/blocks/prices.m|AU_PI_AU_EN|7515aace90', 'auspac/blocks/prices.m|AU_PI_AU_EN|fcdc93cdc3',
+    'auspac/blocks/prices.m|AU_PI_AU_FOOD|7515aace90', 'auspac/blocks/prices.m|AU_PI_AU_FOOD|fcdc93cdc3',
+    'auspac/blocks/prices.m|AU_PI_IB|18dde8a23c', 'auspac/blocks/prices.m|AU_P_IB_L|18dde8a23c',
+    'auspac/blocks/supply.mod|AU_Q_NMK_DEM_L|727dab5cf6', 'auspac/blocks/supply.mod|AU_YHAT_NMK_DEM|150c94a4de',
+    'auspac/blocks/supply.m|AU_N_LEVEL_AGG|e446dce0e7', 'auspac/blocks/supply.m|AU_QN_NM_L|eea197b7f1',
+    'auspac/blocks/supply.m|AU_Q_NMK_DEM_L|7be256d51a', 'auspac/blocks/supply.m|AU_Q_NMK_DEM_L|afc8b62e45',
+    'auspac/data/build_dbase.m|AU_IB_NM|a37f43f7e2', 'auspac/model/pf_termpe.m|AU_ELS_L|48229ebcba',
 }
 assert len(REVIEWED) == 36
 
@@ -71,5 +71,5 @@ if sorted(gone) != sorted(REVIEWED):
 PIN.write_text(''.join(keep))
 dead2, out2 = advisory()
 if dead2 or 'CHECK T: PASS' not in out2:
-    sys.exit('apply_PRUNE_TWIN_CLAIMS: after pruning, Check T is not a clean PASS -- inspect (git diff dd_twin/aux/twin_claims_pin.txt):\n' + out2[-800:])
-print('apply_PRUNE_TWIN_CLAIMS: removed 36 dead entries from dd_twin/aux/twin_claims_pin.txt; Check T PASS, no ADVISORY')
+    sys.exit('apply_PRUNE_TWIN_CLAIMS: after pruning, Check T is not a clean PASS -- inspect (git diff auspac/aux/auspac_claims_pin.txt):\n' + out2[-800:])
+print('apply_PRUNE_TWIN_CLAIMS: removed 36 dead entries from auspac/aux/auspac_claims_pin.txt; Check T PASS, no ADVISORY')

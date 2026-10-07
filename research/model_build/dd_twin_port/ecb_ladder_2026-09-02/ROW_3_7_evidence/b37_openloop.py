@@ -1,30 +1,30 @@
 """b37_openloop.py -- ROW 3.7's pre-registration measurement, the arithmetic half (b37_openloop_probe.m dumps HEAD's
 deviation paths, Q1..Q60, on every primary certified arm, battery-normalised). Production's NFA block, evaluated
-OPEN-LOOP on the twin's own paths (au_pac.mod:2934-2938, the s_gap leg at :2878):
+OPEN-LOOP on the auspac's own paths (au_pac.mod:2934-2938, the s_gap leg at :2878):
   tb_gap      = 100*(-w_x*x_gap + w_m*(w_m_ne*m_ne_gap + w_m_e*m_e_gap)) + w_x_res*w_x*pcom_gap
   inc_out_gap = phi_fo*w_qn_m*(pcom_level + 100*q_m_gap) - chi_nfa_i*((i_ss+tp_ss)/100)*nfa_gdp(-1)
   nfa_gdp     = nfa_gdp(-1) - theta_nfa*(nfa_gdp(-1) - nfa_gdp_ss) + tb_gap - inc_out_gap + nfa_reval*(100*(s_gap - s_gap(-1)))
   s_gap      += -(1-rho_s)*alpha_s_nfa*(nfa_gdp(-1) - nfa_bar(-1))
-TWIN MAPPING (deviations; every constant cancels in a difference of paths):
+AUSPAC MAPPING (deviations; every constant cancels in a difference of paths):
   x_gap -> AU_X_GAP (fraction, target - actual as production's ln_x_eq - ln_x_level);
-  w_m_ne*m_ne_gap + w_m_e*m_e_gap -> AU_M_O - log(AU_M): the twin has ONE import equation; w_m_ne + w_m_e = 1 (asserted);
+  w_m_ne*m_ne_gap + w_m_e*m_e_gap -> AU_M_O - log(AU_M): the auspac has ONE import equation; w_m_ne + w_m_e = 1 (asserted);
   pcom_level -> 100*(AU_PCOM_L - au_pcom_norm), pcom_gap -> 100*(AU_PCOM_L - AU_PCOM_BAR)  (x100: production's pcom is
-     PERCENT, the twin's a log level -- the class financial.mod's AU_NFA_BAR law already carries; CONTROL C2 re-derives
+     PERCENT, the auspac's a log level -- the class financial.mod's AU_NFA_BAR law already carries; CONTROL C2 re-derives
      that law's path from AU_PCOM_BAR with this bridge and must reproduce the compiled AU_NFA_BAR);
-  q_m_gap -> AU_QM_GAP (fraction both sides); s_gap -> AU_S_GAP/100 (the twin's AU_S_GAP is PERCENT: au_s_tot = 3 =
+  q_m_gap -> AU_QM_GAP (fraction both sides); s_gap -> AU_S_GAP/100 (the auspac's AU_S_GAP is PERCENT: au_s_tot = 3 =
      100*beta_s_tot*100), so 100*(s_gap - s_gap(-1)) = AU_S_GAP - AU_S_GAP(-1) and the s_gap leg enters AU_S_GAP x100.
 OPEN-LOOP: the NFA leg is NOT fed back (its RER change does not reach exports/imports here); it sizes the FIRST-ROUND
-leg. Columns at each arm's CERTIFIED quarter: HEAD twin RER; 3.7 = HEAD + NFA leg; 3.2b = b32b_openloop.py's
+leg. Columns at each arm's CERTIFIED quarter: HEAD auspac RER; 3.7 = HEAD + NFA leg; 3.2b = b32b_openloop.py's
 construction (the shortcut replaced by the belief literal); 3.2c = 3.2b + NFA leg (its revaluation term on 3.2b's dS).
 Run from the repo root.
 """
 import collections, csv, json, re, sys
 
 PATHS = 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_3_7_evidence/b37_openloop_paths.csv'
-JOINT = open('dd_twin/model/consumption_joint.mod').read()
+JOINT = open('auspac/model/consumption_joint.mod').read()
 PAR = {m.group(1): float(m.group(2)) for m in re.finditer(r'^\s*(\w+)\s*=\s*([-+0-9.eE]+);', JOINT, re.M)}
 PROD = {p['name']: p['value'] for p in json.load(open('dynare/aux/model_object.json'))['param']}
-# CONTROL C0 (Check K's doctrine): every production parameter the twin already carries holds the same value.
+# CONTROL C0 (Check K's doctrine): every production parameter the auspac already carries holds the same value.
 SHARED = [('au_s_rho', 'rho_s'), ('au_theta_nfa', 'theta_nfa'), ('au_chi_nfa_i', 'chi_nfa_i'), ('au_i_ss', 'i_ss'),
           ('au_tp_ss', 'tp_ss'), ('au_w_x', 'w_x'), ('au_w_m', 'w_m'), ('au_w_x_res', 'w_x_res'), ('au_phi_fo', 'phi_fo'),
           ('au_wqn_m', 'w_qn_m'), ('au_w_m_ne', 'w_m_ne'), ('au_w_m_e', 'w_m_e')]
@@ -70,7 +70,7 @@ def accum(x):
 
 
 def nfa_leg(g, Q, dS):
-    """production's NFA block on the twin's paths -> (AU_S_GAP leg accumulated, nfa gap path, tb, inc)."""
+    """production's NFA block on the auspac's paths -> (AU_S_GAP leg accumulated, nfa gap path, tb, inc)."""
     nfa, drive, gap, TB, INC = 0.0, [], [], [], []
     for q in range(1, Q + 1):
         d_s = dS[q - 1] - (dS[q - 2] if q > 1 else 0.0)
@@ -87,7 +87,7 @@ def nfa_leg(g, Q, dS):
 print(f'C0 PASS: {len(SHARED)} shared parameters equal to production; alpha_s_nfa {a_nfa}, nfa_reval {reval} (production, to be PORTED)')
 worst1 = worst2 = 0.0
 print(f'{"shock":13} {"cert @Q":>16} {"HEAD":>10} {"NFA leg":>10} {"NFA/cert":>9} {"3.7":>10} {"3.2b":>10} {"3.2c":>10}   '
-      f'sign vs cert: HEAD 3.7 3.2b 3.2c   (twin RER at the certified quarter; + = depreciation)')
+      f'sign vs cert: HEAD 3.7 3.2b 3.2c   (auspac RER at the certified quarter; + = depreciation)')
 for shk, d in P.items():
     Q = max(d['AU_S_GAP'])
     g = lambda v, q, d=d: d[v].get(q, 0.0)

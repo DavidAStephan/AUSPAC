@@ -1,6 +1,6 @@
 # DECISION RULE P54 — PORT ROW #1: the POLICY block (the Taylor rule's speeds)
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (VERIFIED = `git hash-object dd_twin/model/consumption_joint.mod` AND = twin_model_object.json's stamp, at session start) | repo-head: 0f27270f | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (VERIFIED = `git hash-object auspac/model/consumption_joint.mod` AND = twin_model_object.json's stamp, at session start) | repo-head: 0f27270f | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **PRE-REGISTERED BEFORE ANY EDIT OR RUN.** Driver `research/sessions_archive/NEXT_SESSION_dd_twin_IRF_REPLICATION.md`
 §1 **row 1**, executing the principal's delegated ruling (§0 of that driver = memo recommendation (A),
@@ -13,7 +13,7 @@ driver's row-3 label is corrected in place to "the P52/P53 re-application" with 
 
 ## §0 BASELINE, VERIFIED BEFORE ANYTHING (driver §2 step 1)
 
-`git hash-object dd_twin/model/consumption_joint.mod` = `fd1ba315…` = `twin_model_object.json`'s
+`git hash-object auspac/model/consumption_joint.mod` = `fd1ba315…` = `twin_model_object.json`'s
 `stamp.mod_sha1` ✅ (counts 132 endo / 82 orig / 50 aux / 48 exo / 265 param).
 Check W **PASS** (11 frozen reports, no drift, 11 verdict tokens). Checks T, V, X, Y, U **PASS**.
 Check Z **FAIL (14 findings)** — the pinned state, not a broken guard.
@@ -66,7 +66,7 @@ What the port does, in structural terms:
 
 ### ⛔ C-3 IS FALSE AGAINST THE COMPILED MODEL — and the driver's row-1 text inherits it
 
-The ruled ledger says (`dd_twin/aux/equivalence_ledger.txt`, rows `UP-policy` and `UP-policy-pibar`;
+The ruled ledger says (`auspac/aux/equivalence_ledger.txt`, rows `UP-policy` and `UP-policy-pibar`;
 prose `PERMANENT_DIFFERENCE_LEDGER.md` §C-3): *"endogenous `AU_PIBAR` with indexation vs production's
 **exogenous** `pibar_au`"*, and the driver's row 1 repeats it as *"C-3 exogenous `pibar_au` —
 production's target object"*. **Both are wrong.** From the compiled model:

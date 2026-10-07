@@ -11,7 +11,7 @@ SW[b1_dyfull]="au_n_dy=0.482"          # the growth leg at its full-sample estim
 SW[b1_ecmhalf]="au_ecm_pac_n=0.2517"   # the ECM speed halved
 SW[b1_ecmdbl]="au_ecm_pac_n=1.0068"    # the ECM speed doubled
 SW[b1_L1zero]="au_n_pac_L1=0"          # no growth persistence: the level-gap dynamics have real roots
-cd $REPO/dd_twin/model
+cd $REPO/auspac/model
 for tag in b1_base b1_L1pre b1_dyfull b1_ecmhalf b1_ecmdbl b1_L1zero; do
   echo "[$(date '+%H:%M:%S')] $tag [${SW[$tag]}]"
   IRP_ARM=$ARMS IRP_SET="${SW[$tag]}" IRP_TAG=$tag caffeinate -i $M -batch "$D" > $T/../evidence/probe/$tag.log 2>&1

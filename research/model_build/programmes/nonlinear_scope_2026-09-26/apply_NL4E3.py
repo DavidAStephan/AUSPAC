@@ -10,7 +10,7 @@ THE CHANGE. AU_YHAT_DOM's fixed production weights (au_w_c/ib/ih/gc/gi/x/m, the 
 mining-investment netting) are REPLACED, in the equation only, by eight NEW parameters
 au_ldsh_c/ibt/ih/gc/gi/x/m/ibm -- the SAME growth-share form at LAUNCH-QUARTER REAL expenditure
 shares D_j(k)/AU_YER(k), k = the last quarter all nine of {HH_COR,IB,IH,G,IG,X,M,IB_M,YER} are
-finite (asserted == the twin_baseline launch, find(isfinite(IB_M),1,'last')). au_w_* themselves
+finite (asserted == the auspac_baseline launch, find(isfinite(IB_M),1,'last')). au_w_* themselves
 are UNCHANGED and stay read elsewhere (AU_Q_DIV_L at the FULL weight, the three division tilts) --
 this row touches ONLY the AU_YHAT_DOM/AU_YHAT_NM equations' own coefficients. The (1-au_w_nm_g)
 market-input slice on government consumption is KEPT (an IO/behavioural coefficient, not a share).
@@ -21,7 +21,7 @@ both legs (no-shock max|dYNM| 2.940e-04 > 1e-4; worst arm ratio 6.23e-02 > 0.01 
 K-ID/NEG all pass. The T0 script ALSO printed the launch shares at 2025Q4 (c=0.512909
 ibt=0.148171 ih=0.053286 gc=0.229960 gi=0.038201 x=0.250138 m=0.237009 ibm=0.027842) and the
 "Arm-L bar" CONTROL C-E3 below re-uses verbatim (half of the T=400 no-shock history-max wedge,
-1.469823e-04) -- both independently reproduced here from dd_twin/data/dbase_updated.mat before
+1.469823e-04) -- both independently reproduced here from auspac/data/dbase_updated.mat before
 any edit (a python read of the v5 .mat's NAMES__/DATA__ arrays, since this script runs no MATLAB):
 every one of the eight launch shares above matches the T0 txt to the printed 6 d.p., and a plain
 history reconstruction (production weights, no RENTV, no fin() -- au_g_qnm/100 is a SINGLE
@@ -30,7 +30,7 @@ AU_G_QNM regressor already IS build_dbase.m's own per-leg drift on the historica
 reproduces dbase.AU_YHAT_NM to 0.0 -- CONTROL C-E3 below is built on that same reconstruction.
 
 Controls implemented: E2/E3 substring collision check (au_ldsh_* both ways against
-twin_model_object.json, before any edit -- G18/Check D, the NL6-C1c precedent); CHECK C-LIVE-SRC
+auspac_model_object.json, before any edit -- G18/Check D, the NL6-C1c precedent); CHECK C-LIVE-SRC
 (post-edit, MATLAB-free static substitute for spec sec3 item 5's C-LIVE, on the just-edited
 supply.mod source: 'au_ldsh_c' once / 'au_w_c' 0 times on the AU_YHAT_DOM line, 'au_ldsh_ibm' once
 / 'au_w_ib_m' 0 times on the AU_YHAT_NM line -- the apply_NL4E1.py precedent for a MATLAB-free
@@ -55,19 +55,19 @@ principal's re-pin script, the NL5 precedent" -- explicitly not this script's ac
 built by this script at all). HY-S (spec sec3 item 6, a pre-mini MATLAB gate) is battery-time,
 not an apply-time check.
 
-Usage: python3 apply_NL4E3.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E3.py [--root <auspac dir>]"""
 import json
 import pathlib
 import re
 import sys
 
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL4-E3'
 
 # ======================================================================================================
-# Check T (dd_twin/aux/check_twin_claims.py) phrase lists, REPRODUCED verbatim (not imported: this
+# Check T (auspac/aux/check_auspac_claims.py) phrase lists, REPRODUCED verbatim (not imported: this
 # script must also work against a scratch clone that may not carry a fully-wired aux/ path) -- the
 # apply_NL6C1c.py precedent. A hit in NEWLY WRITTEN text refuses the whole apply.
 # ======================================================================================================
@@ -103,7 +103,7 @@ def scan_check_t(where, text):
     m = CHECK_T_RE.search(text)
     if m:
         sys.exit(f'apply_NL4E3: {where}: Check T claim phrase {m.group(0)!r} found in NEWLY WRITTEN '
-                  f'text -- refusing (dd_twin/aux/check_twin_claims.py phrase list)')
+                  f'text -- refusing (auspac/aux/check_auspac_claims.py phrase list)')
 
 
 def edit(rel, pairs):
@@ -134,14 +134,14 @@ def new_file(rel, content):
 
 
 # ======================================================================================================
-# Substring collision check (both directions) against twin_model_object.json, BEFORE any edit --
+# Substring collision check (both directions) against auspac_model_object.json, BEFORE any edit --
 # dyn_ols resolves parameters by substring (parse_ols_style_equation.m:322); G18/Check D, the
 # apply_NL6C1c.py precedent. `au_ldsh_ib` is DELIBERATELY absent (spec sec1 E2) so that `ibt`/`ibm`
 # do not collide with each other or with a future `au_ldsh_ib`.
 # ======================================================================================================
 LDSH_NAMES = ['au_ldsh_c', 'au_ldsh_ibt', 'au_ldsh_ih', 'au_ldsh_gc',
               'au_ldsh_gi', 'au_ldsh_x', 'au_ldsh_m', 'au_ldsh_ibm']
-obj_path = R / 'aux' / 'twin_model_object.json'
+obj_path = R / 'aux' / 'auspac_model_object.json'
 if obj_path.is_file():
     obj = json.loads(obj_path.read_text())
     names = []
@@ -156,23 +156,23 @@ if obj_path.is_file():
         contains_others = [n for n in names if target in n and n != target]
         contained_in_others = [n for n in names if n in target and n != target]
         if exact:
-            sys.exit(f'apply_NL4E3: {target} already exists in twin_model_object.json -- refusing (expected NEW)')
+            sys.exit(f'apply_NL4E3: {target} already exists in auspac_model_object.json -- refusing (expected NEW)')
         if contains_others or contained_in_others:
             sys.exit(f'apply_NL4E3: {target} collides by SUBSTRING with {contains_others + contained_in_others} '
-                      f'in twin_model_object.json -- refusing (G18/Check D)')
+                      f'in auspac_model_object.json -- refusing (G18/Check D)')
     # also pairwise among the 8 new names themselves (deliberate ldsh_ib absence, spec sec1 E2)
     for a in LDSH_NAMES:
         for b in LDSH_NAMES:
             if a != b and a in b:
                 sys.exit(f'apply_NL4E3: new name {a} is a substring of new name {b} -- refusing (G18/Check D)')
-    print('apply_NL4E3: substring check (both directions, +pairwise) against twin_model_object.json: PASS '
+    print('apply_NL4E3: substring check (both directions, +pairwise) against auspac_model_object.json: PASS '
           '-- all 8 au_ldsh_* names are new and collide with nothing')
 else:
     print(f'apply_NL4E3: WARNING: {obj_path} not found -- substring check SKIPPED, said plainly rather than assumed')
 
 
 # ======================================================================================================
-# E2/E3/E4/E5: dd_twin/blocks/supply.mod -- ONE edit() call (declarations, placeholders, the
+# E2/E3/E4/E5: auspac/blocks/supply.mod -- ONE edit() call (declarations, placeholders, the
 # AU_YHAT_DOM equation, the AU_YHAT_NM netting term).
 # ======================================================================================================
 E2_OLD = "au_w_qn_ag au_ag_xag_c au_w_qn_m au_w_nm_g au_rho_ynm\n"
@@ -261,7 +261,7 @@ check_live_src()
 
 
 # ======================================================================================================
-# E1: dd_twin/ydom_launch_shares.m -- NEW helper, dd_twin ROOT (on the pilot path, the NL5-D1
+# E1: auspac/ydom_launch_shares.m -- NEW helper, auspac ROOT (on the pilot path, the NL5-D1
 # lesson: run_pilot.m:99 addpath(root) precedes :111 addpath(blocks), so supply.m can call it).
 # ======================================================================================================
 YDOM_HELPER = '''function s = ydom_launch_shares(L)
@@ -270,7 +270,7 @@ YDOM_HELPER = '''function s = ydom_launch_shares(L)
 % (supply.mod's au_w_*, which stay READ elsewhere -- AU_Q_DIV_L at the FULL weight, the three
 % division tilts -- and are UNCHANGED by this row). ONE definition, called by data/build_dbase.m
 % (which builds the AU_YHAT_DOM/AU_YHAT_NM HISTORY on these shares) and by blocks/supply.m (which
-% sets the compiled au_ldsh_* parameters and runs CONTROL C-E3 against them). Lives in the dd_twin
+% sets the compiled au_ldsh_* parameters and runs CONTROL C-E3 against them). Lives in the auspac
 % ROOT, not blocks/ -- on the pilot path (the NL5-D1 lesson: run_pilot.m:99 addpath(root) precedes
 % :111 addpath(fullfile(root,'blocks'))), so both callers reach it.
 %
@@ -280,7 +280,7 @@ YDOM_HELPER = '''function s = ydom_launch_shares(L)
 % change; verified to reproduce that line's 6 d.p. values before this file was written).
 %
 % Launch index: the LAST quarter every one of the nine is finite. Asserted to equal
-% find(isfinite(L.IB_M),1,'last') -- the twin_baseline launch convention (register 1.-628):
+% find(isfinite(L.IB_M),1,'last') -- the auspac_baseline launch convention (register 1.-628):
 % AU_IB_M (mining capex) is the shortest-history series of the nine, so if the two disagree the
 % "last-9-finite" quarter is not the launch quarter the rest of the pilot uses.
 fields9 = {'HH_COR', 'IB', 'IH', 'G', 'IG', 'X', 'M', 'IB_M', 'YER'};
@@ -292,7 +292,7 @@ end
 kAll = find(mask, 1, 'last');
 kIBM = find(isfinite(L.IB_M), 1, 'last');
 assert(kAll == kIBM, ['ydom_launch_shares: launch index (all-9-finite, %d) does not equal ' ...
-    'find(isfinite(IB_M),1,''last'') (%d) -- STOP, the launch quarter has moved off the twin_baseline convention'], ...
+    'find(isfinite(IB_M),1,''last'') (%d) -- STOP, the launch quarter has moved off the auspac_baseline convention'], ...
     kAll, kIBM);
 k = kAll;
 YERk = L.YER(k);
@@ -317,7 +317,7 @@ new_file('ydom_launch_shares.m', YDOM_HELPER)
 
 
 # ======================================================================================================
-# E6: dd_twin/blocks/supply.m -- ONE edit() call: the launch-share set + CONTROL C-E3, inserted
+# E6: auspac/blocks/supply.m -- ONE edit() call: the launch-share set + CONTROL C-E3, inserted
 # before the CONTROL 8b-C3 anchor; the shared reconstruction local function, appended after
 # assignp() (supply.m's own script-function rule: every local function lives in ONE block at the
 # very end of the file).
@@ -326,7 +326,7 @@ E6_ANCHOR = "% ⭐⭐⭐ CONTROL 8b-C3 -- AU_Q_DIV_L MUST NOT HAVE SILENTLY BECO
 E6_BLOCK = (
     "% ================================================================================================\n"
     "% ⭐⭐⭐ " + SENT + " (R101(d)/R114): LAUNCH REAL EXPENDITURE SHARES for AU_YHAT_DOM/AU_YHAT_NM.\n"
-    "% e3 = ydom_launch_shares.m (dd_twin root, on the pilot path). Sets the 8 au_ldsh_* placeholders\n"
+    "% e3 = ydom_launch_shares.m (auspac root, on the pilot path). Sets the 8 au_ldsh_* placeholders\n"
     "% supply.mod declares (E2/E3), each asserted to land to 1e-15. CONTROL C-E3 (whole series) follows.\n"
     "% ================================================================================================\n"
     "e3 = ydom_launch_shares(struct('HH_COR', dbase.AU_HH_COR.data, 'IB', dbase.AU_IB.data, ...\n"
@@ -417,7 +417,7 @@ edit('blocks/supply.m', [
 
 
 # ======================================================================================================
-# E7: dd_twin/data/build_dbase.m -- ONE edit() call: the launch-share call before the M5 STEP D
+# E7: auspac/data/build_dbase.m -- ONE edit() call: the launch-share call before the M5 STEP D
 # accumulators, and the YDOM/YNM loop's weights (m5.w_* -> e3.*; the (1-d5.w_nm_g) market slice and
 # the m5.g_* de-drift are KEPT, the history seam).
 # ======================================================================================================
@@ -459,7 +459,7 @@ edit('data/build_dbase.m', [
 
 print('apply_NL4E3: done')
 print('apply_NL4E3: supply.mod -- au_ldsh_* declared+placeholders; AU_YHAT_DOM/AU_YHAT_NM equations moved to launch shares')
-print('apply_NL4E3: ydom_launch_shares.m -- NEW helper, dd_twin root')
+print('apply_NL4E3: ydom_launch_shares.m -- NEW helper, auspac root')
 print('apply_NL4E3: supply.m -- launch-share set (8 params, each asserted <1e-15) + CONTROL C-E3 (i)/(ii)/(iii); e3c3_recon appended')
 print('apply_NL4E3: build_dbase.m -- e3 call before M5 STEP D; YDOM/YNM loop weights -> e3.*')
 print('apply_NL4E3: NOT BUILT HERE: E0 (already run, BUILD verdict); E8 evidence_E3/pre snapshot + h_pac_*')

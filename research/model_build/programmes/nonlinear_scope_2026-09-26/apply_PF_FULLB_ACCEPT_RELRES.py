@@ -9,11 +9,11 @@ gate reads ALL WALLS PASS, W3E-R PASS (HH_COR 0.99210).
 The option acts ONLY on a rung the stall rule would fail AND whose relres < 1e-10 (the same wall every exhibit gates d.relres on);
 maxit, dynatol and every wall are untouched; on the record every rung already converges, so it is byte-identical there.
 
-Edits: dd_twin/model/pf_exhibit_setup.m, the two `S.fullb = struct(...)` lines (the cache-hit branch and the compute branch).
+Edits: auspac/model/pf_exhibit_setup.m, the two `S.fullb = struct(...)` lines (the cache-hit branch and the compute branch).
 Sentinel refuses a second run. Run from the repo root:
-    python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_PF_FULLB_ACCEPT_RELRES.py [--root <dd_twin dir>]"""
+    python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_PF_FULLB_ACCEPT_RELRES.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'fullb accept_relres (register 1.-652)'

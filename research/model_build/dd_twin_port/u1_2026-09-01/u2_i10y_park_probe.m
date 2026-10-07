@@ -9,9 +9,9 @@
 %   (a) 0.4854*AU_I_GAP  parking off zero  -> a MODEL property
 %   (b) res_AU_I10Y      a calibrated varexo -> NOT a model property at all
 % This probe decides between them, and CHECKS THE STATIC CLAIM at the same time.
-% CWD CONTRACT: CWD = dd_twin/model/ (t4_fiscal_dedrift_probe.m's own contract).
+% CWD CONTRACT: CWD = auspac/model/ (t4_fiscal_dedrift_probe.m's own contract).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'u2_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'u2_probe: CWD must be auspac/model');
 report = fullfile(fileparts(fileparts(pwd)), 'research', 'model_build/dd_twin_port/u1_2026-09-01', ...
                   'U2_I10Y_PARK_PROBE_REPORT.txt');
 fid  = fopen(report, 'w');
@@ -20,7 +20,7 @@ frep('U2 — THE -0.103 PARK, DECOMPOSED. research/model_build/dd_twin_port/u1_2
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 400;
-[init0, iv0, ~, last0, desc0] = twin_baseline(T, struct('res_carry','none', 'trend', true));
+[init0, iv0, ~, last0, desc0] = auspac_baseline(T, struct('res_carry','none', 'trend', true));
 sim0 = simul_backward_model(init0, T, iv0);
 frep('baseline: shipped defaults, trend=true, res_carry ''none'', T=%d\n', T);
 frep('resolved: eff_regime=%s qnm_dedrift=%s\n\n', desc0.eff_regime, desc0.qnm_dedrift_mode);

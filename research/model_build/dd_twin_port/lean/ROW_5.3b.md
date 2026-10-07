@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: caad2f2c | written: 2026-09-07 -->
 # ROW 19 (ledger 5.3b) — THE MAPPINGS 5.3 LEFT OWED: 7 CANDIDATE + 2 UNMAPPED + 1 MIXED-CLASS
 Tag: (none — documentary; no MATLAB, no battery, no model file)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/miss_adjudicate.py, dd_twin/aux/miss_adjudicate_report.txt, research/model_build/dd_twin_port/lean/ROW_5.3b.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/miss_adjudicate.py, auspac/aux/miss_adjudicate_report.txt, research/model_build/dd_twin_port/lean/ROW_5.3b.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.3b/
 
 ## Object
@@ -23,7 +23,7 @@ declared effect prints the P-entry's own words, since a typed constant is a clai
 | P6 | no model file, no pin, no MATLAB; `mod_sha1 737d70bf9331`; `dynare/` clean | documentary row |
 ⚠ **DISCLOSURE:** the twelve adjudications were reasoned **by hand first**; the script is the mechanisation and the **falsifier**. C1–C4 are exit codes, not paragraphs.
 
-## VERDICT — 2026-09-07 (numbers from `dd_twin/aux/miss_adjudicate_report.txt`, exit 0)
+## VERDICT — 2026-09-07 (numbers from `auspac/aux/miss_adjudicate_report.txt`, exit 0)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐⭐ **MET** | C1: **10 rejections** across **7 entries** (P4, P5, P6, P7, P11, P12, P14); C2: **3 of 3** survive (P6 `eps_g`/CPI, P1 `eps_i`/CPI, P14 `eps_s`/CPI) |

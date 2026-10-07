@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 7.2 — `check_three_regime.py`, the §1 scoreboard (instrument-only)
 Tag: L49I (INSTRUMENT-ONLY — MATLAB-free, reads artefacts, runs nothing)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5
-Files: dd_twin/aux/check_three_regime.py, dd_twin/run_step.sh, research/model_build/dd_twin_port/lean/ROW_7.2.md, dd_twin/parity/class_bands.txt, dd_twin/aux/p_entries.py, dd_twin/aux/p_entries_report.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5
+Files: auspac/aux/check_three_regime.py, auspac/run_step.sh, research/model_build/dd_twin_port/lean/ROW_7.2.md, auspac/parity/class_bands.txt, auspac/aux/p_entries.py, auspac/aux/p_entries_report.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_7.2/
 <!-- ⚠ THE LAST THREE `Files:` ENTRIES ARE ROW 7.1's, NOT THIS ROW'S. The human commits (CLAUDE.md),
      so a multi-row session carries every earlier row's edits in the working tree and S1 sees them
@@ -40,14 +40,14 @@ clause becomes a kill again. **Filed for the principal at the register entry.**
 ## VERDICT — 2026-09-12 (instrument-only; every number below is re-runnable)
 | # | MET? | evidence |
 |---|---|---|
-| P1 | ⭐⭐ **MET, 7 of 7** | `python3 dd_twin/aux/check_three_regime.py --selftest` → `SELF-TEST: PASS (7 of 7)`: C1 clean · C2 stale · C3 AGREE flip KILLS D3 · C4 the identical flip on a SPLIT cell does **not** · C5 a `#SIGN`-only flip KILLS D3 · C6 a new beyond-2× cell KILLS D2 · C7 the same cell pinned is OPEN-KNOWN. ⚠ **Two defects in the fixture, both caught and both instructive.** *(a)* The first build **hand-typed** the synthetic verdicts, so a `-5.0` sat beside a typed `INSIDE` that the D2 leg never examined — C6's kill came from a **different cell** (`eps_i/imports_pct` HY at 4.0×) than the one C7 pinned, and C7 failed. Verdicts are now **computed from the band** inside the fixture. *(b)* C6/C7's pin carried no wall state, so both also killed on the live `D5`/W3e and C6's "a kill fired" was not evidence the D2 leg fired at all; `pin0` now carries the **live** open-wall and open-refusal sets, read from the gate reports, never typed. ⇒ **a fixture whose own output disagrees with itself is a second bug, not a test** |
+| P1 | ⭐⭐ **MET, 7 of 7** | `python3 auspac/aux/check_three_regime.py --selftest` → `SELF-TEST: PASS (7 of 7)`: C1 clean · C2 stale · C3 AGREE flip KILLS D3 · C4 the identical flip on a SPLIT cell does **not** · C5 a `#SIGN`-only flip KILLS D3 · C6 a new beyond-2× cell KILLS D2 · C7 the same cell pinned is OPEN-KNOWN. ⚠ **Two defects in the fixture, both caught and both instructive.** *(a)* The first build **hand-typed** the synthetic verdicts, so a `-5.0` sat beside a typed `INSIDE` that the D2 leg never examined — C6's kill came from a **different cell** (`eps_i/imports_pct` HY at 4.0×) than the one C7 pinned, and C7 failed. Verdicts are now **computed from the band** inside the fixture. *(b)* C6/C7's pin carried no wall state, so both also killed on the live `D5`/W3e and C6's "a kill fired" was not evidence the D2 leg fired at all; `pin0` now carries the **live** open-wall and open-refusal sets, read from the gate reports, never typed. ⇒ **a fixture whose own output disagrees with itself is a second bug, not a test** |
 | P2 | **MET** | live run: `⛔ STALE: the class table (09-07 15:52) is OLDER than class_bands.txt (09-12 17:50)`; D2 and D3 both print **NOT MEASURED**, and the report says in terms that this is not a failure verdict. 165 cells parse cleanly, so the parser is exercised even when the count is withheld |
 | P3 | **MET** | `PF wall W3e  False` and the two REFUSALs print; with no pin file yet the run reports **BASELINE** and cannot kill. `D1: PASS`, `D5: BASELINE — 1 wall recorded OPEN`. Exit code **0** |
 | P4 | **MET** | ordering read from the class table's `eps_i/gdp_pct` row (one convention, three regimes); exhibits printed beside it — **R0 NOT PARSED by design**, `monetary_irf_report.txt` has no `gdp_pct` leg and its `yhat_au` is a GAP. MCE −0.4172, HY −0.7134 from the exhibits' own GDP rows |
 | P5 | **MET** | `run_step.sh` runs it after the guard sweep with `|| true`; `check_stage.py 7.2` **PASS** (S1 6 declared / 4 modified, S4 no pin row, S5 `dynare/` clean) |
 
 **Clause line:** clauses 1–5 **NOT MEASURED** (instrument-only, no battery). ⚖ **LAND.**
-**Pins:** `dd_twin/aux/three_regime_pin.txt` is **NOT written yet** — `--repin` is a hand action and
+**Pins:** `auspac/aux/three_regime_pin.txt` is **NOT written yet** — `--repin` is a hand action and
 the first honest pin needs a **non-stale** class table, which row 7.4's battery produces. Until then
 every ratchet reports BASELINE, which is the correct state and is printed as such.
 **Departure recorded:** D4's ordering clause is wired as a **disclosure** on row 7.1's measurement

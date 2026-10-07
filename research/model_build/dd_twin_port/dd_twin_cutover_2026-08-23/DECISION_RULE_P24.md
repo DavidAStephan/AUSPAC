@@ -24,8 +24,8 @@ window or convention is touched.**
 ### 0.1 The predicate this rule ranges over — stated, per §1.-115
 
 The objects are: the **eleven battery reports** listed in the driver §7, the **generators**
-that write them (`dd_twin/parity/*.m`, `dd_twin/gates/*.m`, `dd_twin/model/pf_exhibit_setup.m`),
-and `dd_twin/parity/twin_baseline.m`. It does **not** range over `dd_twin/probes/*.m`
+that write them (`auspac/parity/*.m`, `auspac/gates/*.m`, `auspac/model/pf_exhibit_setup.m`),
+and `auspac/parity/auspac_baseline.m`. It does **not** range over `auspac/probes/*.m`
 (each probe report is the dated record of its own pass — history, never touched), over
 register entries, over `FINDINGS_*.md`, or over superseded drivers.
 
@@ -53,7 +53,7 @@ including the flipped `PARITY 2 ... ALL WALLS PASS`. **[stated]**
   * **RESTATE** a status/default claim to what the source now does, keeping the superseded
     text as a dated `[superseded]` clause where it carries history worth keeping.
 
-**C2 — build `dd_twin/aux/check_twin_irf.py` (CHECK U)**, MATLAB-free, two sections:
+**C2 — build `auspac/aux/check_auspac_irf.py` (CHECK U)**, MATLAB-free, two sections:
   * **S1 EXHIBIT NUMBERS** — an **explicit claim registry** (Check P's doctrine: explicit,
     so a false positive is impossible and an unguarded claim is a visible registry gap).
     Each entry names a claim site, a regex with one capturing group, and the authoritative

@@ -1,5 +1,5 @@
 % costpush_cf -- scratch R0 counterfactuals for the comparator cost-push arm (costpush_1pct_ruleoff).
-% PROBE-ONLY, writes only to the scratchpad. CWD = dd_twin/model, called by name.
+% PROBE-ONLY, writes only to the scratchpad. CWD = auspac/model, called by name.
 assert(isfile(fullfile(pwd,'consumption_joint.mod')));
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 out = fullfile(getenv('SCR'), 'costpush_cf_report.txt'); fid = fopen(out,'w'); P = @(varargin) fprintf(fid, varargin{:});
@@ -8,7 +8,7 @@ T = 200;
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0 = M_.params;
-[init, innov0, exon, last, ~] = twin_baseline(T);
+[init, innov0, exon, last, ~] = auspac_baseline(T);
 rs = (last+1):(last+T);
 RF = {'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0,'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0};
 iPQ = find(strcmp(exon,'res_AU_PQ_NM')); iE = find(strcmp(exon,'res_AU_E_L')); iS = find(strcmp(exon,'res_AU_S_GAP'));

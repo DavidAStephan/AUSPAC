@@ -118,7 +118,7 @@ fprintf('%s\n', strjoin(L(bs:end),'\n'));
 %           touched anything: it died at M1 and wrote only a partial report. Caught 2026-08-04.
 %   1.3872  Stage A (cap_rec_E mirror ON), measured 2026-08-04.
 %   1.2739  consumption rent/non-rent VA content split, measured 2026-08-04. NOTE this value was
-%           never actually pinned here: the split was still uncommitted when the iad twin landed on
+%           never actually pinned here: the split was still uncommitted when the iad auspac landed on
 %           top of it, so 1.3872 -> 1.2624 is a TWO-change move. Recorded so the arithmetic of the
 %           next re-pin is auditable rather than a single unexplained jump.
 %   1.2624  + the iad rent/non-rent IMPORT split (both twins), measured 2026-08-04.
@@ -345,7 +345,7 @@ s_crent=P('s_crent'); m_cnr=P('m_cnr'); m_crent=P('m_crent'); n_cnr=P('n_cnr'); 
 % Both accumulators in au_pac.mod read dln_x_res_cap. This row read dln_x_res until 2026-08-04
 % and was WRONG the whole time -- invisible only because the split was disabled, so the
 % coefficient (m_xres-m_xnr) was exactly 0 and the two drivers were multiplied by nothing.
-% Caught in the shock-conditional twin, where it surfaced as eps_q_m failing (D) at 9.8e-04.
+% Caught in the shock-conditional auspac, where it surfaced as eps_q_m failing (D) at 9.8e-04.
 d_x_res = gv('dln_x_res_use');
 % STAGE I (2026-08-04): the export leg is now THREE-way (resource / agriculture / other), so
     % the uncovered content is total export demand minus what all three legs route. Collapses to

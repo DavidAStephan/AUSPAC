@@ -1,5 +1,5 @@
 function [s1, X, info] = condition_path(init, H, innov0, exon, last, s0, legs, opts)
-% ⚠ IR2.F2 PROTOTYPE (research scratch, shadows dd_twin/scenario/condition_path.m only when this folder is first on the path).
+% ⚠ IR2.F2 PROTOTYPE (research scratch, shadows auspac/scenario/condition_path.m only when this folder is first on the path).
 % Change: each inverted leg's impact derivative d = dvar/dres is MEASURED once (one probe solve per leg, at its first window quarter);
 % the step is e/d where the unit step would not converge (|d - 1| >= 0.5: the diff(log) hosts, d = the variable's level), and the unit
 % step otherwise (bit-identical to the production loop on every additive leg). A non-finite simulation now stops the loop (D1).
@@ -10,14 +10,14 @@ function [s1, X, info] = condition_path(init, H, innov0, exon, last, s0, legs, o
 % backward (R0) model. An exogenous level driver (e.g. AU_WDR_L) is set directly. Several legs are solved JOINTLY per quarter
 % (Gauss-Seidel over the legs until every leg hits to 1e-12), so paths on interacting variables are exact together.
 %
-% ⚖ `opts.beliefs` -- DEFAULT 'partnered' (R132, 2026-09-28). The live residual's belief partner (dd_twin/belief_partner.m: res_AU_I_GAP ->
+% ⚖ `opts.beliefs` -- DEFAULT 'partnered' (R132, 2026-09-28). The live residual's belief partner (auspac/belief_partner.m: res_AU_I_GAP ->
 %   res_bs_i_gap, res_AU_S_GAP -> res_bs_s_gap) receives the SAME innovation inside the loop, which is how the certified IRF arms fire
 %   (parity/shock_defs.m). Measured (DH2a, evidence/dh2/belief_conventions.txt): a partnered one-quarter +100 bp path equals the eps_i arm
 %   exactly (C-EQ 0.0); 'naive' gives a GDP trough of -0.34 % instead of -0.54 % and almost no exchange-rate response, because the UIP
 %   leg reads the belief state. 'naive' stays available as a sensitivity. Drivers with no partner (res_AU_G, res_AU_PCOM, AU_WDR_L, ...)
 %   leave the insulated belief VAR alone under either convention -- a disclosed limit, not a choice (AU_G_GAP is a frozen state).
 %
-% INPUTS  init, H, innov0, exon, last  -- exactly twin_baseline(H)'s outputs;  s0 -- simul_backward_model(init, H, innov0)
+% INPUTS  init, H, innov0, exon, last  -- exactly auspac_baseline(H)'s outputs;  s0 -- simul_backward_model(init, H, innov0)
 %         legs(k).var     endogenous variable to condition (or the exogenous driver's own name)
 %         legs(k).instr   the residual that carries it (or the exogenous driver itself)
 %         legs(k).mode    'delta' (path is a deviation from s0) | 'level' (path is the level to hit)

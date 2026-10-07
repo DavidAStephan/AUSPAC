@@ -1,10 +1,10 @@
-% run_pf_battery — the PF half of the twin battery, in the ladder order (§1.-90 K7):
+% run_pf_battery — the PF half of the auspac battery, in the ladder order (§1.-90 K7):
 % phase-0 (rebuilds the PF joint) -> phase-2 (rebuilds the MCE joint, re-derives
 % PESTAR at 2T = 400) -> the three §6 exhibits. Each script asserts its own
-% preconditions (CWD = dd_twin/model, the phase-2 token) and writes its own report;
+% preconditions (CWD = auspac/model, the phase-2 token) and writes its own report;
 % judge by the report tokens, never the exit code (§1.-66). pf_blip_probe is NOT
 % run here — a pinned historical attribution (§1.-85).
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_pf_battery.m')"
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
 set(0,'DefaultFigureVisible','off');
@@ -24,7 +24,7 @@ try
     cd(fullfile(root, 'model'));
     pf_e2_e3;
     cd(fullfile(root, 'model'));
-    pf_gates_twin;
+    pf_gates_auspac;
 catch ME
     fprintf('PF BATTERY: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off'));
 end

@@ -328,7 +328,7 @@ returns **2 OPEN/FAIL items**, and **both predate this step** `[stated]`:
 
 * **`X-S3 AU_DPOP_BAR`** — `employment.mod`'s, and `git diff` on that file is **empty**.
 * **`X-S4 structural-zero count`** — the pin says `n=100`. Replicating S4's own computation on
-  `git show HEAD:dd_twin/model/consumption_joint.mod` gives **113 at HEAD**. ⇒ **the ratchet was
+  `git show HEAD:auspac/model/consumption_joint.mod` gives **113 at HEAD**. ⇒ **the ratchet was
   already breached by 13 before this step touched anything.**
 
 **This step took it 113 → 125, and every one of the 12 is accounted for** `[stated]`:
@@ -438,13 +438,13 @@ by the run's own token first, then read the artefact.**
 ## §8 ⭑ A SEPARATE STALENESS DEFECT FOUND WHILE VERIFYING §0'S STARTING POINT
 
 The driver's §0 cites the twin as **`e7700e966cde`**. That is the `mod_sha1` inside
-`dd_twin/aux/twin_model_object.json`'s stamp. **At `HEAD` (`5b3065d7`) the committed
-`dd_twin/model/consumption_joint.mod` hashes to `c0e0cd694358…`.** `[stated]` Reproduce:
+`auspac/aux/auspac_model_object.json`'s stamp. **At `HEAD` (`5b3065d7`) the committed
+`auspac/model/consumption_joint.mod` hashes to `c0e0cd694358…`.** `[stated]` Reproduce:
 
 ```
-git show HEAD:dd_twin/model/consumption_joint.mod | shasum
+git show HEAD:auspac/model/consumption_joint.mod | shasum
 python3 -c "import json,subprocess; print(json.loads(subprocess.check_output(
-  ['git','show','HEAD:dd_twin/aux/twin_model_object.json']))['stamp']['mod_sha1'])"
+  ['git','show','HEAD:auspac/aux/auspac_model_object.json']))['stamp']['mod_sha1'])"
 ```
 
 ⇒ **the tracked twin model object was committed ONE BUILD STALE** — STAGE B ran

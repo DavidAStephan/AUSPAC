@@ -1,6 +1,6 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-23 -->
 # WORKFLOW — the industry / GDP(E) module for the dd-form model (register §1.-528)
-<!-- ⚠ the stamp above is PRODUCTION's. This workflow acts on the dd-form twin, dd_twin/model/consumption_joint.mod md5 1b33f84ecf77 at writing
+<!-- ⚠ the stamp above is PRODUCTION's. This workflow acts on the dd-form twin, auspac/model/consumption_joint.mod md5 1b33f84ecf77 at writing
      (the L116B model, commit c883f1b5). Every "today" claim is a file:line; every design claim about what a goal implies is marked [inferred]. -->
 
 **Written for:** the session that implements this cold. Read §§0–3 before touching anything; §4 is the row ladder; §5 the rules that bind
@@ -25,13 +25,13 @@ QA'd, with the 2026-09-23 amendment in its §5), `PEERA_CROSSCHECK.md` (the clas
 ## 1. V0 — verify every line before relying on it (the orchestrator's first act)
 | item | value at writing | verify with |
 |---|---|---|
-| model of record | `consumption_joint.mod` **1b33f84ecf77**; `_mce` 3ce73c82b868; `_hyb` 6aa37e5faad7 | `md5 -q dd_twin/model/consumption_joint*.mod` |
+| model of record | `consumption_joint.mod` **1b33f84ecf77**; `_mce` 3ce73c82b868; `_hyb` 6aa37e5faad7 | `md5 -q auspac/model/consumption_joint*.mod` |
 | head | **c883f1b5** (`land(dd-form): rows MI6 and MI8 on L116B`); the records of §1.-523…-527 may be uncommitted on top | `git log --oneline -1; git status --short` |
-| last SCORED battery | **L116B** (§1.-522). Next tag **L117A** | `ls -t dd_twin/*.done | head -1` |
-| D0 | **OPEN — 12 standing rows, no new failure** (all LR3: `eps_i` 4, `eps_pibar_au` 8) | `python3 dd_twin/aux/check_lr_neutrality.py` |
-| D1–D5 | PASS on L116B; D2′ PASS | `python3 dd_twin/aux/check_three_regime.py` |
-| guards | only **Check Z** and **Check Q** fail, by design | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| calibration | `rebase_calibration.txt` stamped for 1b33f84ecf77 | `python3 dd_twin/aux/check_rebase_calibration.py` |
+| last SCORED battery | **L116B** (§1.-522). Next tag **L117A** | `ls -t auspac/*.done | head -1` |
+| D0 | **OPEN — 12 standing rows, no new failure** (all LR3: `eps_i` 4, `eps_pibar_au` 8) | `python3 auspac/aux/check_lr_neutrality.py` |
+| D1–D5 | PASS on L116B; D2′ PASS | `python3 auspac/aux/check_three_regime.py` |
+| guards | only **Check Z** and **Check Q** fail, by design | `zsh auspac/aux/run_guard_sweep.sh` |
+| calibration | `rebase_calibration.txt` stamped for 1b33f84ecf77 | `python3 auspac/aux/check_rebase_calibration.py` |
 | the machine | `pmset -g \| grep sleep` reads 1 min idle-sleep; a 12-h `caffeinate -dimsu` must be running on AC power before any battery | `pgrep -fl caffeinate` |
 | `dynare/` | read-only, untouched | `git status --short dynare/` |
 | P-8 | ⚠ confirm with the principal in the first message if not already recorded in a register entry later than §1.-527 | `grep -n "P-8\|market non-mining GVA is the demand residual" "research/open project issues.md"` |
@@ -180,8 +180,8 @@ rest; the wedge share DRIFTS +0.59 pp of GDP over the no-shock path (6.68 → 7.
 ### IG8 (UNSCHEDULED) — the price FOC. PEER-A's `pg<ind> → pst<ind>` ECM is the comparator; ROW 11.14's history is the warning. Not in this
 workflow; opened only by a principal's ruling.
 
-## 5. Standing rules for every row (in addition to CLAUDE.md and `dd_twin/aux/STANDING_CLAUSES.md` v1–v17)
-1. **Tier 0 first, always** — `dd_twin/run_r0_diag.sh` with `R0D_MOD` on a SCRATCH copy of the joint model (22 s) before any block edit; then
+## 5. Standing rules for every row (in addition to CLAUDE.md and `auspac/aux/STANDING_CLAUSES.md` v1–v17)
+1. **Tier 0 first, always** — `auspac/run_r0_diag.sh` with `R0D_MOD` on a SCRATCH copy of the joint model (22 s) before any block edit; then
    Tier 1 (`run_mini.sh`), Tier 2 (`run_tier2.sh`, ~6 min), Tier 3 (class table, ~14 min) as the row needs; **Tier 4 (`run_step_fast.sh <TAG>`,
    ~49 min awake) at the row's landing only.** One MATLAB at a time; `caffeinate -dimsu` held for the session.
 2. **Pre-register** the row's predictions and kill clauses in `ROW_<id>_SPEC.md` BEFORE the build (the N4.2/N4.3 specs are the template).

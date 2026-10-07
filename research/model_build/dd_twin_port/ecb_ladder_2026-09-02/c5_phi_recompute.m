@@ -11,7 +11,7 @@
 %
 % READS dynare/ (build_pv_var.m, aux_consumption.mod, via a scratch copy under
 % research/model_build/dd_twin_port/ecb_ladder_2026-09-02/c5_scratch/); WRITES scratch only. Reuses m1_prestage_probe.m
-% PART (d)'s scratch idiom (dd_twin/probes/m1_prestage_probe.m:359-390) verbatim in structure.
+% PART (d)'s scratch idiom (auspac/probes/m1_prestage_probe.m:359-390) verbatim in structure.
 % MATLAB-only (build_pv_var.m calls `dynare aux_consumption.mod`); no --apply flag, this is a
 % probe/control, not an edit script.
 
@@ -71,7 +71,7 @@ specPvi = containers.Map( ...
   {0.184840183326, 0.002967893292, -0.024559316990, 1.314594692433, 0.035919672713, ...
    0.040829900866, 0.106713367904, 0.206162049959, 0.019305785109, -4.589843851045, ...
    0.125890785884, 1.000000000000, 0.000461181849});
-% NOTE: dln_pcom carries the *100 bridge on the TWIN side only; build_pv_var.m's raw literal
+% NOTE: dln_pcom carries the *100 bridge on the AUSPAC side only; build_pv_var.m's raw literal
 % coefficient is the UN-bridged production number -- printed and diffed separately below.
 specPvi_dlnpcom = 0.000143220683;
 

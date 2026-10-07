@@ -1,5 +1,5 @@
 % p1113_cpi_prod -- ROW 11.13 extension: production's pi_c flow decomposition on eps_i (REGIME=0 state-space,
-% the p1113_prod.m idiom), cumulated through rho_pc, with the b_ECM_pc level leg the twin lacks. MEASUREMENT ONLY.
+% the p1113_prod.m idiom), cumulated through rho_pc, with the b_ECM_pc level leg the auspac lacks. MEASUREMENT ONLY.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 cd('/Users/davidstephan/Documents/AUSPAC/dynare'); run('startup.m'); global M_ oo_ options_ %#ok<GVMIS>
 dynare au_pac.mod -DREGIME=0 nograph nolog noclearall fast

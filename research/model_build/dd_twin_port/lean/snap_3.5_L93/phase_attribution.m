@@ -30,8 +30,8 @@
 %
 % (2) THE CLOSURE IS FOLLOWED TRANSITIVELY, which is §1.-125's ACTUAL device. §1.-125 did not
 %     stop at one level: it classified on a DERIVED REFERENCE CLOSURE — the README's words are
-%     "a component whose derived reference closure reaches a twin PAC host". So each dominant
-%     driver is decomposed in turn until the chain terminates at a twin PAC HOST or an
+%     "a component whose derived reference closure reaches a auspac PAC host". So each dominant
+%     driver is decomposed in turn until the chain terminates at a auspac PAC HOST or an
 %     EXOGENOUS, and the attribution is the TERMINAL's own already-ruled verdict, reached by a
 %     computed path.
 %
@@ -43,7 +43,7 @@
 % RUN. A wrong table cannot pass silently.
 %
 % ⭑⭑ AND THE WALL IS DERIVED, NOT TYPED — P42's FIRST VERSION USED A FLAT 1e-8 RELATIVE WALL
-% AND IT FIRED ON A NODE THAT WAS CORRECT (rule P43 §0). `twin_baseline` pins `dynatol.f = 1e-9`,
+% AND IT FIRED ON A NODE THAT WAS CORRECT (rule P43 §0). `auspac_baseline` pins `dynatol.f = 1e-9`,
 % an ABSOLUTE Newton tolerance (§1.-73), so each simulation satisfies every equation only to
 % ~1e-9 and a node amplifies that by its own coefficient scale K. `AU_PI_GAP` carries a 100x
 % unit bridge (%/q against a log level), K = 101, floor ~2e-7 — and its measured error is
@@ -66,10 +66,10 @@
 % ⭑ (M) AND (O) ARE THE POINT. A classifier that cannot say "I did not localise it" attributes
 % everything and measures nothing. Both bars are fixed in the rules, before the run.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ on the path. Judge by
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ on the path. Judge by
 % phase_attribution_report.txt's final token, never the exit code.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'phase_attribution: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'phase_attribution: CWD must be auspac/model');
 root    = fileparts(pwd);
 repo    = fileparts(root);
 csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
@@ -77,7 +77,7 @@ report  = fullfile(root, 'parity', 'phase_attribution_report.txt');
 
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin STAGE 1b — MEASURED ATTRIBUTION for the legs shock_battery left UNATTRIBUTED\n');
+frep('dd-auspac STAGE 1b — MEASURED ATTRIBUTION for the legs shock_battery left UNATTRIBUTED\n');
 frep('rules DECISION_RULE_P41.md (built it) + DECISION_RULE_P42.md (fixed it), both\n');
 frep('pre-registered and neither edited after its run\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
@@ -88,7 +88,7 @@ MAXHOP = 6;       % rule P42 K3: a chain that does not terminate in six hops is 
 T      = 200;
 IX     = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
 
-[init, innov0, exon, last, bdesc] = twin_baseline(T);
+[init, innov0, exon, last, bdesc] = auspac_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
 frep('\nbaseline: T = %d from %s ; res_carry ''%s'' / window %d / decay %.3g ; trend %s\n', ...
@@ -147,7 +147,7 @@ OWED = {
  'eps_wdr',      '',  'policy_rate_ann_pp',      '2'
 };
 
-% ---- the certified column -> the twin NODE the chain starts at, and its shape
+% ---- the certified column -> the auspac NODE the chain starts at, and its shape
 START = { 'gdp_pct',                 'AU_YER',    1
           'unemployment_rate_pp',    'AU_U_GAP',  2
           'unemployment_gap_pp',     'AU_U_GAP',  2
@@ -192,11 +192,11 @@ for k = 1:size(OWED,1)
         x  = 100*(log(s1{node0}(rs).data) - log(sim0{node0}(rs).data));
         [~, tq] = max(abs(x)); tp = x(tq);
         [gp, gq, tab] = decomp_target(s1, sim0, rs, tgt);
-        frep('  twin      %+11.6f @Q%d\n', tp, tq);
+        frep('  auspac      %+11.6f @Q%d\n', tp, tq);
         frep('  SHAPE 3 — the PAC host %s over its composite target %s.\n', node0, tgt);
         frep('  §1.-125''s device: does the lateness live UPSTREAM, in the target''s own\n');
         frep('  components, or in the HOST''s estimated speed?\n');
-        frep('    target %s peaks %+11.6f @Q%d ; certified host quarter Q%d ; twin host Q%d\n', ...
+        frep('    target %s peaks %+11.6f @Q%d ; certified host quarter Q%d ; auspac host Q%d\n', ...
              tgt, gp, gq, cq, tq);
         frep('    host EC speed %.4f, AR lag %.4f (READ from the compiled model)\n', ...
              pval(ecn), pval(arn));
@@ -212,7 +212,7 @@ for k = 1:size(OWED,1)
             frep('\n  ⭑ TIER-1 SIGN, LOCALISED: the dominant target component is %s at %.1f %% of the\n', dom, 100*dsh);
             frep('    target response, carrying sign %+d against a certified host sign %+d.\n', ...
                  sign(tab{iD,2}), sign(cp));
-            frep('    The twin''s %s target carries exactly the components listed above and NO\n', node0);
+            frep('    The auspac''s %s target carries exactly the components listed above and NO\n', node0);
             frep('    channel of the opposing sign. The ones production uses to oppose them are\n');
             frep('    the MEASURED-ABSENT ones already on the ledger.\n');
         elseif gq > cq
@@ -243,8 +243,8 @@ for k = 1:size(OWED,1)
         tp = 100*(log(s1.AU_YER(rs).data(q0)) - log(sim0.AU_YER(rs).data(q0)));
     end
     if strcmp(leg, 'policy_rate_ann_pp'), tp = 4*tp; end
-    frep('  twin      %+11.6f @Q%d\n', tp, q0);
-    frep('  THE DERIVED REFERENCE CLOSURE, followed from %s until it reaches a twin PAC HOST\n', node0);
+    frep('  auspac      %+11.6f @Q%d\n', tp, q0);
+    frep('  THE DERIVED REFERENCE CLOSURE, followed from %s until it reaches a auspac PAC HOST\n', node0);
     frep('  or an EXOGENOUS (rule P42 §2; max %d hops):\n\n', MAXHOP);
 
     node = node0; q = q0; hops = 0; cls = ''; chain = {node0};
@@ -303,7 +303,7 @@ for k = 1:size(OWED,1)
             frep('    ⚠ THE TERMINAL CARRIES A DISCLOSED DEBT OR A NAMED OBJECT DIFFERENCE, ⛔ NOT A\n');
             frep('      PHASE RULING — do not read it as one: %s\n', wrapt(verdict, 74, 6));
           case 'GAP'
-            frep('    ⚠⚠ THE TERMINAL IS A TWIN PAC HOST WITH **NO PHASE RULING AT ALL**, which is a\n');
+            frep('    ⚠⚠ THE TERMINAL IS A AUSPAC PAC HOST WITH **NO PHASE RULING AT ALL**, which is a\n');
             frep('      REAL GAP and is reported as one: %s\n', wrapt(verdict, 74, 6));
         end
       case 'M'
@@ -331,7 +331,7 @@ frep('  (S)  SIGN, LOCALISED     — carried by one opposite-signed component   
 frep('  ⛔ (M) MULTI-SOURCE       — NOT LOCALISED, no driver reaches %.0f %%        : %d\n', 100*BAR, tally.M);
 frep('  ⛔ (O) OPEN CHAIN         — did not terminate in %d hops                   : %d\n', MAXHOP, tally.O);
 frep('\n  worst node identity residual, AS A FRACTION OF ITS OWN DERIVED FLOOR = %.1f %%\n', 100*worst_resid);
-frep('  ⭑ THE FLOOR IS DERIVED FROM THE SOLVER, NOT TYPED (rule P43 §1). `twin_baseline` pins\n');
+frep('  ⭑ THE FLOOR IS DERIVED FROM THE SOLVER, NOT TYPED (rule P43 §1). `auspac_baseline` pins\n');
 frep('    dynatol.f = %.1e, an ABSOLUTE Newton tolerance (§1.-73), so each of the two solves\n', options_.dynatol.f);
 frep('    satisfies every equation only to ~that, and a node amplifies it by its own coefficient\n');
 frep('    scale K. ⚠ P42''s first version used a FLAT 1e-8 RELATIVE wall and it FIRED ON A NODE\n');
@@ -369,7 +369,7 @@ if ~isempty(OLIST)
 end
 frep('\n  ⛔ WHAT THIS DOES NOT DO. It attributes PHASE and SIGN. It does NOT close the\n');
 frep('     MAGNITUDE gap and does not try to: 81 of 83 tier-3 comparators sit outside the\n');
-frep('     reference band and the twin ships with NO BLOCKING TEST THAT ITS RESPONSES ARE THE\n');
+frep('     reference band and the auspac ships with NO BLOCKING TEST THAT ITS RESPONSES ARE THE\n');
 frep('     RIGHT SIZE (§1.-120). It changes NO wall, NO estimate and NO default — every number\n');
 frep('     is arithmetic over paths the battery already produced.\n');
 frep('\n');
@@ -419,7 +419,7 @@ end
 end
 
 % ---------------------------------------------------------------- THE NODE TABLE
-% ⚠⚠⚠ HAND-TRANSCRIBED FROM dd_twin/model/consumption_joint.mod, WITH LINE NUMBERS, AND EVERY
+% ⚠⚠⚠ HAND-TRANSCRIBED FROM auspac/model/consumption_joint.mod, WITH LINE NUMBERS, AND EVERY
 % ENTRY IS SELF-ASSERTED BY THE CALLER. See the header: a mis-transcribed node fails its own
 % identity check and stops the run, which is the only defence against the PASS-31 hazard that
 % does not rely on my care.
@@ -531,7 +531,7 @@ switch name
     tab = {'100*diff(log(AU_PQ)) [CPI inflation]', a(q), a(q)/dg(q), 'AU_PQ'
            '-AU_PIBAR            [the target]',    b(q), b(q)/dg(q), 'AU_PIBAR'};
 
-  % ---- TERMINALS: the twin's own PAC hosts, and the exogenous/supply nodes. Returning an
+  % ---- TERMINALS: the auspac's own PAC hosts, and the exogenous/supply nodes. Returning an
   % empty table is what stops the recursion, and it is the whole terminal definition.
   case {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_N','AU_PQ','AU_W', ...
         'AU_YSTAR_L','AU_PIBAR','AU_REST_DEM'}
@@ -553,7 +553,7 @@ function [v, prov] = terminal_verdict(name)
 % §1.-119 exists because of, committed by me one instrument later.
 %   'RULING'   a §1.-125 phase ruling genuinely applies
 %   'DEBT'     a disclosed debt or a named object difference — NOT a phase ruling
-%   'GAP'      a twin PAC host with NO phase ruling at all — a real gap, reported as one
+%   'GAP'      a auspac PAC host with NO phase ruling at all — a real gap, reported as one
 % ⚠ THIS TABLE CITES ALREADY-PUBLISHED RULINGS. It does not classify model structure — that is
 % what the decomposition above does — so it is a citation, not the PASS-31 hazard. A host with
 % NO ruling is reported as having none, which is a real and reportable outcome.
@@ -561,7 +561,7 @@ prov = 'RULING';
 switch name
   case 'AU_HH_COR'
     v = ['§1.-125 (C) — consumption phase is UNREACHABLE at any host speed in the ' ...
-         'twin-to-production range. RULED and RED, and it MUST NOT be demoted on "the forcing ' ...
+         'auspac-to-production range. RULED and RED, and it MUST NOT be demoted on "the forcing ' ...
          'is late": its target does peak late (Q28) but the lateness is dominated by a ' ...
          'component whose derived closure reaches AU_HH_OCOR_L at 86.1 %, which is the same ' ...
          'estimated-speed fact restated one equation upstream.'];
@@ -581,12 +581,12 @@ switch name
          'ruling exists for it — parity 1 aggregates it into business investment.'];
     prov = 'GAP';
   case {'AU_X','AU_M'}
-    v = ['a twin PAC host with NO §1.-125 phase ruling: parity 1 does not carry trade, and ' ...
+    v = ['a auspac PAC host with NO §1.-125 phase ruling: parity 1 does not carry trade, and ' ...
          '§1.-100 adjudicated production''s trade blocks NOT PAC blocks, so no certified ' ...
          'per-block phase verdict was ever owed. THIS IS A REAL GAP, reported as one.'];
     prov = 'GAP';
   case 'AU_G'
-    v = ['the twin''s fiscal host. Its target AU_G_O = au_fisc_tar_const + ' ...
+    v = ['the auspac''s fiscal host. Its target AU_G_O = au_fisc_tar_const + ' ...
          'au_g_share*log(AU_YER(-1)) is a SHARE RULE on lagged GDP, so it moves WITH GDP ' ...
          'against production''s COUNTERcyclical phi_g = -0.1. No phase ruling exists.'];
     prov = 'GAP';
@@ -600,8 +600,8 @@ switch name
   case 'AU_YSTAR_L'
     prov = 'DEBT';
     v = ['POTENTIAL OUTPUT — an exogenous-driven supply terminal (CES over AU_K and AU_ELS_L). ' ...
-         '⚠⚠ A chain landing here lands on D1: the twin''s NAIRU is gap-identified and ' ...
-         'therefore CIRCULAR, and this is PRODUCTION''S defect as much as the twin''s. ' ...
+         '⚠⚠ A chain landing here lands on D1: the auspac''s NAIRU is gap-identified and ' ...
+         'therefore CIRCULAR, and this is PRODUCTION''S defect as much as the auspac''s. ' ...
          'DISCLOSED, ships, and NOT fixed here.'];
   case 'AU_PIBAR'
     prov = 'DEBT';

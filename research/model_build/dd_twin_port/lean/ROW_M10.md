@@ -1,9 +1,9 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: e2ac69f | written: 2026-09-07 -->
 # ROW 16 (ledger M10) — DOES THE RER FLIP COME FROM UPSTREAM PRICES, OR DOES THE FX PORT INTRODUCE IT?
 Tag: L49A (battery of record — PARKED-PHASE MEASUREMENT, no `.mod`, no coefficient, no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/m10_rlong_split_probe.m, dd_twin/probes/run_m10_prod_pass.m, dd_twin/probes/run_m10_rlong_split_probe.m, dd_twin/probes/m10_rlong_split_report.txt, dd_twin/aux/twin_claims_pin.txt, dd_twin/aux/check_stage.py, research/model_build/dd_twin_port/lean/ROW_M10.md
-(`dd_twin/probes/m10_prod_pass.mat` is the PASS-1 → PASS-2 handoff and is GITIGNORED by `dd_twin/**/*.mat` — regenerable, never evidence)
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/m10_rlong_split_probe.m, auspac/probes/run_m10_prod_pass.m, auspac/probes/run_m10_rlong_split_probe.m, auspac/probes/m10_rlong_split_report.txt, auspac/aux/auspac_claims_pin.txt, auspac/aux/check_stage.py, research/model_build/dd_twin_port/lean/ROW_M10.md
+(`auspac/probes/m10_prod_pass.mat` is the PASS-1 → PASS-2 handoff and is GITIGNORED by `auspac/**/*.mat` — regenerable, never evidence)
 Snapshot: research/model_build/dd_twin_port/lean/snap_M10/
 
 ## Object

@@ -89,7 +89,7 @@ wall was moved.**
 
 # §1 E1 — GUARDS CLEAN ✅ **MET**
 
-`zsh dd_twin/aux/run_guard_sweep.sh` — **17 guards** (16 at handover, +Check Q):
+`zsh auspac/aux/run_guard_sweep.sh` — **17 guards** (16 at handover, +Check Q):
 
 ```
 B PASS · F PASS · C PASS · V PASS · R PASS · T PASS · S PASS · L PASS · Y PASS · D PASS
@@ -126,7 +126,7 @@ to discriminate); Check U **repaired** FAIL → PASS; the sweep wired into the b
 
 # §2 E2 — BATTERY CLEAN ✅ **MET** (§1.-249), and it cleared ON THE MERITS
 
-`dd_twin/B1A.done`: pilot 0 aborts · **PF 0 aborts** · rb3a 0 · shock 0 · phase-attribution 0 ·
+`auspac/B1A.done`: pilot 0 aborts · **PF 0 aborts** · rb3a 0 · shock 0 · phase-attribution 0 ·
 export 0 · equivalence 0. **`PF PHASE-2 PROBE: PASS`.**
 
 ### §2.1 WHAT THE ABORT WAS, AND WHY IT WAS NOT A MODEL DEFECT
@@ -387,9 +387,9 @@ packet's ~+24 rows**, the largest single move on the board. **Not claimed as ach
 
 # §7 E7 — REPRODUCIBLE ✅ **MET**
 
-**Procedure (T1's, §1.-233, recipe in `dd_twin/BOOTSTRAP.md`):** `git clone` the repo to a scratch
+**Procedure (T1's, §1.-233, recipe in `auspac/BOOTSTRAP.md`):** `git clone` the repo to a scratch
 path — **a cold clone, with ZERO `.mat` files** (`dbase.mat`, `supply_calib.mat` and every mint
-are gitignored and rebuilt by the run) — then `zsh dd_twin/run_step.sh CLEAN2` inside it, and diff
+are gitignored and rebuilt by the run) — then `zsh auspac/run_step.sh CLEAN2` inside it, and diff
 against the main tree's `G0A`.
 
 ### §7.1 THE RESULT
@@ -399,7 +399,7 @@ against the main tree's `G0A`.
 | `.done` **verdict tokens** | **28 of 28 IDENTICAL** ⚠ the token list has since grown to **29** — the BGP coherence probe was wired into the battery at the close of this session (§7.4), *after* `CLEAN2` ran. 28 is what was measured and is left standing as the record |
 | **guard sweep**, all 17 guards | **IDENTICAL** (13 PASS + A GREEN + H + Q; X 1 `beta_ct`; Z 33; U PASS; W FAIL) |
 | **dimensions** | `endo 330 (aux 65) \| exo 115 \| param 683 \| mod_sha1 ef004854ab30` — identical |
-| `dd_twin/model/consumption_joint.mod` | **byte-identical** |
+| `auspac/model/consumption_joint.mod` | **byte-identical** |
 | `parity/equivalence_legs.csv` | **byte-identical**; `diff_legs` — *"no leg changed — verdict, peak quarter or value. IDENTICAL."* |
 | `aux/twin_model_object.json` | identical **except its provenance stamp** (`generated`, `repo_head`) — which is what a provenance stamp is for |
 | monetary consumption peak | **−1.338689 % @Q18** in both, to every printed digit |
@@ -554,13 +554,13 @@ run for the first time since 01:19. ⭐ **Three unmet things from one ruling, ex
 
 | claim | check it with |
 |---|---|
-| E2 is met | `dd_twin/B1A.done` — 0 aborts, and `PF PHASE-2 PROBE: PASS` |
+| E2 is met | `auspac/B1A.done` — 0 aborts, and `PF PHASE-2 PROBE: PASS` |
 | the control passes on its merits, not by waiver | `probes/pf_phase2_report.txt` — the per-host `p`/margin table and the C-B1..C-B7 controls |
 | the band was not tuned | `research/model_build/dd_twin_port/spiral_control_2026-09-01/PREREG_B_SPIRAL_CONTROL.md` §2, written **before** any edit |
-| no safety wall was moved | `git diff b7e55738~1 b7e55738 -- dd_twin/model/pf_termpe.m` — additive fields only |
+| no safety wall was moved | `git diff b7e55738~1 b7e55738 -- auspac/model/pf_termpe.m` — additive fields only |
 | the change is reporting-only | the 2-line phase-2 diff in §2.3; `diff_legs` 136 IDENTICAL |
 | the exhibits' movement is T16's | `1.284e-10` was already in the pre-edit phase-2 report |
 | the re-freeze is single-vintage | `frozen_parity_record/MANIFEST.txt` `register:` line, and all eleven mtimes inside `B1A` |
-| the 33 Z rows are true | `python3 dd_twin/aux/check_pin_freshness.py` |
+| the 33 Z rows are true | `python3 auspac/aux/check_pin_freshness.py` |
 | no quarterly AU non-mining VA deflator | `abs_5206_industry_gva.xlsx`, Index cell **B6** |
-| the twin is unchanged by all of this | `git diff --quiet dd_twin/model/consumption_joint.mod` |
+| the twin is unchanged by all of this | `git diff --quiet auspac/model/consumption_joint.mod` |

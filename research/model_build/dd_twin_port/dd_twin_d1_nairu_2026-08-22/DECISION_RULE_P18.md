@@ -4,7 +4,7 @@
 
 Register §1.-115 → the principal's *"keep working and implementing"* → §5 of
 `NEXT_SESSION_dd_twin_stopping_rule.md` recommended **(c) first, then (a)**. This is (c).
-Probe `dd_twin/probes/pf_hostsreal_window_probe.m` (a TENTH successor). **DIAGNOSE ONLY** — no
+Probe `auspac/probes/pf_hostsreal_window_probe.m` (a TENTH successor). **DIAGNOSE ONLY** — no
 default moves, no battery item is re-run, the 1e-10 wall is untouched, nothing is adopted.
 
 ## Why this is worth one probe and not a recommendation

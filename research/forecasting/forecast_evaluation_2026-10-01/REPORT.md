@@ -192,7 +192,7 @@ enough that one-at-a-time and Shapley attributions differ materially, so the Sha
   vintage artefact handled by ruling A2.
 - T2 is not fully real-time: about 86 % of the joint's parameters are full-sample or fixed (§2).
 - Small N: 25 overlapping origins; DM tests have little power, and p-values are unadjusted for 16 cells.
-- Engineering changes to `dd_twin/` made for the evaluation are inert without `TWIN_DATA_END`, `TWIN_LAUNCH` or `TWIN_SOLVE_ALGO`
+- Engineering changes to `auspac/` made for the evaluation are inert without `TWIN_DATA_END`, `TWIN_LAUNCH` or `TWIN_SOLVE_ALGO`
   (C1 proves the record bit-identical): `twin_cut`, `twin_cut_guard`, `twin_min_obs`, `twin_bar`, `twin_data_end`, `get_series`, the
   LB1 dummy rule (E3), the WALL 1 window, two reference-year rules, the solver switch. Guard sweep 27/27 PASS after all of them.
 - Found and filed, not fixed: `AU_IG` (public investment) sits one quarter late in the record database (`build_dbase.m:404-409`); the

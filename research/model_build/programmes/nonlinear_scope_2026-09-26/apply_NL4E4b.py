@@ -5,13 +5,13 @@ a growth-rate law over four new launch-zero relative-level accumulators AU_LOWE_
 CORE (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E3_E4.md A2.1, amended in full by
 specs/SPEC_NL4-E4b_AMENDMENT.md -- F1-F7, sec1 E1-E9, sec2 predictions, sec3 controls, sec4 kills;
 rulings R120 (BUILD stands, own row, HY-S mandatory) and R129 (P-rows are predictions unless the
-spec makes them STOPs); register 1.-664). `--root <dd_twin dir>` retargets at a scratch clone --
+spec makes them STOPs); register 1.-664). `--root <auspac dir>` retargets at a scratch clone --
 REQUIRED by CLAUDE.md: this script resolves its own target from `__file__` and must NEVER run
 against the real tree without `--root`.
 
 THE CHANGE, in one paragraph (amendment sec0). AU_PI_AU is currently a RESIDUAL-FREE weighted sum
 of four component PERCENT rates (food/energy/rent/core). The Lowe form instead carries the
-relative PRICE LEVEL of each component (FRACTION, unit-root, launch-zero at kL = the twin_baseline
+relative PRICE LEVEL of each component (FRACTION, unit-root, launch-zero at kL = the auspac_baseline
 launch quarter, tied by the identity Sum_j w_j*e^{R_j} == 1 which the law preserves exactly) and
 recovers the headline RATE as 100*log(Sum_j w_j*e^{R_j(-1)+pi_j/100}) every quarter -- Jensen's
 inequality makes this level-consistent rate >= the linear sum, by a wedge that is a SECOND-ORDER
@@ -23,14 +23,14 @@ and Check D has nothing new to sweep.
 F1-F7 (amendment, read first, each fixes a specific defect in the ORIGINAL A2.1 spec text this row
 also amends -- SEE mark_spec_superseded() below for the ONE mark this script itself applies):
   F1: A2.1's "res_AU_PQ_C ... is CARRIED (trailing-window mean)" is FALSE under the default
-      baseline (twin_baseline.m:272 res_carry='rebase' default; :148 zeroes every res_* on the
+      baseline (auspac_baseline.m:272 res_carry='rebase' default; :148 zeroes every res_* on the
       projection; the :490 carry block only runs when res_carry NOT IN {none,rebase}). So
       res_AU_PQ_C == 0 on every default-path projection, before and after this row -- C-CARRY
       (nl4_e4b_controls.m) is disclosure-only on the default path, live only under
-      TWIN_RES_CARRY=hosts. This script marks A2.1's own sentence [superseded NL4-E4b] --
-      research/, not a Check-T-scanned dd_twin source, so it uses the CLAUDE.md bracketed-name
+      AUSPAC_RES_CARRY=hosts. This script marks A2.1's own sentence [superseded NL4-E4b] --
+      research/, not a Check-T-scanned auspac source, so it uses the CLAUDE.md bracketed-name
       form rather than Check T's bare-bracket form (see the SUPERSEDED_RE note below).
-  F2: the base quarter is kL = the last finite dbase.AU_IB_M (the twin_baseline launch, register
+  F2: the base quarter is kL = the last finite dbase.AU_IB_M (the auspac_baseline launch, register
       1.-628, read at prices.m:1861 in the CURRENT tree -- an exact line cite is not re-verified
       here since it is outside this row's edit list), NOT literally "last all-finite quarter"
       (kE): CPI data may reach a later quarter than the launch series. The law is generated on
@@ -52,14 +52,14 @@ also amends -- SEE mark_spec_superseded() below for the ONE mark this script its
       check finds NO block whose ESTIMATOR reads the closure {AU_PI_AU, AU_LOWE_R_*} -> prices'
       own estimator does not read them either) -- see cpv_e4b.py's own docstring for the method.
 
-Sentinel: `ROW NL4-E4b` and `AU_LOWE` each occur 0 times under dd_twin/ before this script runs
+Sentinel: `ROW NL4-E4b` and `AU_LOWE` each occur 0 times under auspac/ before this script runs
 (checked tree-wide below, not just in the two edited files); the script exits before touching
 anything if either is already present, so a second run is refused.
 
-Files touched: dd_twin/blocks/prices.mod, dd_twin/blocks/prices.m (E1-E9, sec1) and (research-side,
-NOT dd_twin) specs/SPEC_NL4-E3_E4.md's own A2.1 "CARRIED" sentence, marked [superseded NL4-E4b]
+Files touched: auspac/blocks/prices.mod, auspac/blocks/prices.m (E1-E9, sec1) and (research-side,
+NOT auspac) specs/SPEC_NL4-E3_E4.md's own A2.1 "CARRIED" sentence, marked [superseded NL4-E4b]
 per F1, resolved relative to --root's PARENT (the amendment's own instruction -- --root is the
-dd_twin dir, so its parent is the scratch/repo root that also holds research/).
+auspac dir, so its parent is the scratch/repo root that also holds research/).
 
 NOT BUILT HERE (battery-time hand acts, apply_NL4E4a.py precedent): the evidence_E4b/pre/ snapshot
 (every *.inc, joint, dbase, `NL_TAG=E4bpre nl_baseline_snap`); Check H, C-LIVE (the COMPILED
@@ -68,11 +68,11 @@ just-edited prices.mod SOURCE, since this row's C-LIVE line (unlike E4a's) is on
 itself declares and Dynare's own aggregation does not reorder the block-local `[name='AU_PI_AU']`
 tag before it exists as a joint equation -- disclosed as a substitute regardless, on the
 apply_NL4E4a.py C-LIVE-SRC precedent); HY-S, C-HY, C-NS, C-LAUNCH, C-W3 (all need a compiled
-model -- nl4_e4b_controls.m, run by name, CWD dd_twin/model); C-PV (cpv_e4b.py, run post-battery
+model -- nl4_e4b_controls.m, run by name, CWD auspac/model); C-PV (cpv_e4b.py, run post-battery
 against the dbase/inc snapshots); the coverage_map_pin.txt `pi_au` PORT -> PORT-EXACT relabel and
 the D-b4 landing hand act (the principal's act, per the amendment's sec5 RISKS).
 
-Usage: python3 apply_NL4E4b.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E4b.py [--root <auspac dir>]"""
 import argparse
 import pathlib
 import re
@@ -81,7 +81,7 @@ import sys
 SENT = 'ROW NL4-E4b'
 
 # ---------------------------------------------------------------------------------------------
-# Check-T phrase hygiene (dd_twin/aux/check_twin_claims.py CLASS_D/X/R_PHRASES, :84-109),
+# Check-T phrase hygiene (auspac/aux/check_auspac_claims.py CLASS_D/X/R_PHRASES, :84-109),
 # reproduced verbatim (not imported: this script must also work against a scratch clone, the
 # apply_NL4E4a.py precedent) so every NEWLY INSERTED comment/code line is swept before it is
 # written. A hit refuses the whole apply.
@@ -103,9 +103,9 @@ CLASS_R_PHRASES = [
     r'\bread\s+by\s+nothing\b', r'\bnothing\s+reads\b', r'\bno\s+reader\b', r'\bnot\s+read\s+by\s+any\b',
 ]
 CLAIM_PHRASE_RE = re.compile('|'.join(CLASS_D_PHRASES + CLASS_X_PHRASES + CLASS_R_PHRASES), re.I)
-# check_twin_claims.py's SUPERSEDED_RE is the LITERAL bracket `[superseded]` (no content) or
+# check_auspac_claims.py's SUPERSEDED_RE is the LITERAL bracket `[superseded]` (no content) or
 # `[historical]` / `SUPERSEDED:` / `HISTORICAL:` -- NOT CLAUDE.md's `[superseded ROW]` form (a
-# space plus content between the word and the closing bracket defeats it). The ONE dd_twin-side
+# space plus content between the word and the closing bracket defeats it). The ONE auspac-side
 # comment this row inserts that must survive Check T (E3, below) is written in Check T's own
 # literal form for exactly this reason -- disclosed here, not assumed.
 SUPERSEDED_RE = re.compile(r'\[superseded\]|\[historical\]|\bSUPERSEDED:|\bHISTORICAL:', re.I)
@@ -137,7 +137,7 @@ def edit(root, rel, pairs):
 
 def assert_sentinel_absent(root):
     """Sentinel (amendment sec1 header): `ROW NL4-E4b` and `AU_LOWE` each occur 0 times under
-    dd_twin/ before this script touches anything. Swept tree-wide (not just prices.mod/prices.m),
+    auspac/ before this script touches anything. Swept tree-wide (not just prices.mod/prices.m),
     excluding generated Dynare +namespaces and .git, on the apply_NL4E4a.py check_n_iad_tw_retired
     precedent."""
     hits_sent, hits_lowe = [], []
@@ -232,7 +232,7 @@ def edit_m(root):
         "lw_fin = all(isfinite(lw_PJ),2); lw_kE = find(lw_fin,1,'last');\n"
         "lw_s0 = find(~lw_fin(1:lw_kE),1,'last') + 1; if isempty(lw_s0), lw_s0 = 1; end\n"
         "assert(lw_s0 >= 2 && all(lw_fin(lw_s0:lw_kE)) && ~any(lw_fin(1:lw_s0-1)), 'prices " + SENT + ": component rates not one contiguous block (s0 %d kE %d)', lw_s0, lw_kE);\n"
-        "lw_kL = find(isfinite(dbase.AU_IB_M.data),1,'last');   % the twin_baseline launch (register 1.-628)\n"
+        "lw_kL = find(isfinite(dbase.AU_IB_M.data),1,'last');   % the auspac_baseline launch (register 1.-628)\n"
         "assert(lw_kL >= lw_s0 && lw_kL <= lw_kE, 'prices " + SENT + ": launch %d outside [%d,%d]', lw_kL, lw_s0, lw_kE);\n"
         "lw_X0 = -sum(lw_PJ(lw_s0:lw_kL,:),1)/100;\n"
         "lw_R = nan(numel(Bq),4); lw_R(lw_s0-1,:) = lw_X0 - log(lw_W*exp(lw_X0)');\n"
@@ -411,7 +411,7 @@ def check_live_src(root):
 
 # ==================================================================================================
 # Mark SPEC_NL4-E3_E4.md's A2.1 "CARRIED" sentence [superseded NL4-E4b] (F1). This is a
-# research/-side file, NOT a Check-T-scanned dd_twin source, resolved relative to --root's PARENT
+# research/-side file, NOT a Check-T-scanned auspac source, resolved relative to --root's PARENT
 # per the amendment's own instruction.
 # ==================================================================================================
 def mark_spec_superseded(root):
@@ -425,11 +425,11 @@ def mark_spec_superseded(root):
     NEW = (
         "res_AU_PQ_C = Δlog CPI − AU_PI_AU/100 moves by −ΔJ(t). "
         "[superseded NL4-E4b] \"it is CARRIED (trailing-window mean)\" is FALSE under the DEFAULT "
-        "baseline (F1: twin_baseline.m:272 defaults res_carry='rebase'; :148 zeroes every res_* on "
+        "baseline (F1: auspac_baseline.m:272 defaults res_carry='rebase'; :148 zeroes every res_* on "
         "the projection; the :490 carry block runs only when res_carry is NOT in {none, rebase} -- "
         "so res_AU_PQ_C == 0 exactly on every default-path projection, before and after this row). "
         "Near k, ΔJ → 0 [I]. C-CARRY (nl4_e4b_controls.m) prints the carried value's move; it "
-        "is live content only under TWIN_RES_CARRY=hosts."
+        "is live content only under AUSPAC_RES_CARRY=hosts."
     )
     t = spec.read_text(encoding='utf-8')
     if '[superseded NL4-E4b]' in t:
@@ -446,7 +446,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default=None)
     args = ap.parse_args()
-    root = pathlib.Path(args.root).resolve() if args.root else (pathlib.Path(__file__).resolve().parents[2] / 'dd_twin')
+    root = pathlib.Path(args.root).resolve() if args.root else (pathlib.Path(__file__).resolve().parents[2] / 'auspac')
     if not root.is_dir():
         sys.exit(f'apply_NL4E4b: --root {root} is not a directory')
 

@@ -31,7 +31,7 @@ it writes -- otherwise a second pass would rewrite its own output.
 import os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-F = os.path.join(ROOT, 'dd_twin', 'model', 'build_joint_mce.m')
+F = os.path.join(ROOT, 'auspac', 'model', 'build_joint_mce.m')
 
 OLD = """    pat = ['^\\s*AU_I10Y_GAP\\s*=\\s*au_i10y_i0\\*AU_I_GAP\\+au_i10y_i1\\*AU_I_GAP\\(-1\\)' ...
            '(\\+AU_TP_GAP)?\\+res_AU_I10Y;\\s*$'];"""

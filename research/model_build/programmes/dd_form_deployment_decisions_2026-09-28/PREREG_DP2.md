@@ -1,7 +1,7 @@
 <!-- model-sha1: 748c3d2e2144d5878706cc67ae6617079fa1b14d (L164A record; DP1 reverted, §1.-680) | written 2026-09-28 BEFORE apply_DP2.py ran | R139 -->
 # Pre-registration: DP2 — the foreign-owned mining deduction re-weighted to potential's own mining elasticity (R139)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object

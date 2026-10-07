@@ -146,7 +146,7 @@ Bands come from W3d2 at T=200 and H-b at T=260, both truncation-contaminated lat
 
 ## §3 Probe first: `research/model_build/programmes/nonlinear_scope_2026-09-26/w3e_redesign_probe.m` (record, unchanged)
 
-**Contract:** CWD dd_twin/model, called by name, caffeinate, clean tree, one MATLAB at a time, never beside a battery; PF_SETUP_CACHE=1 allowed.
+**Contract:** CWD auspac/model, called by name, caffeinate, clean tree, one MATLAB at a time, never beside a battery; PF_SETUP_CACHE=1 allowed.
 - Reuse w3e_horizon_probe.m's scaffolding and local functions (explicit args; frep is never called inside a local).
 - Report `w3e_redesign_probe_report.txt`, with tic/toc per solve.
 
@@ -190,7 +190,7 @@ Principal-facing runtime: about 60–90 min [I; H-a+H-b 35 min, H-c 40 min measu
 - Blob 4a329d5e18f9 now.
 - Every anchor occurs exactly once; `--root` is supported, and the script writes only where its path points (memory trap).
 
-**File `dd_twin/gates/pf_gates_twin.m`**
+**File `auspac/gates/pf_gates_auspac.m`**
 
 **E1.** After the anchor `% (§1.-66 — MATLAB segfaults at teardown after PF runs).` insert:
 ```
@@ -270,12 +270,12 @@ if ~w3e, allpass = false; end
 - No new W3E-R line may end in `true`/`false`. Every line starts `W3E-R`, an indent + host, or `WALL`. Python is case-sensitive, so `W3E` never matches `W3e\b`.
 - Name hygiene: only `w3*` names and `Tn3`, never `dev`, `T`, `r`, `aP`. `dev` is reused at :273/:634, and NC3 reads `T` and `aP`.
 
-**File `dd_twin/aux/check_three_regime.py` (E6, recommended)**
+**File `auspac/aux/check_three_regime.py` (E6, recommended)**
 - At :957, replace `m = re.search(r'^\s*WALL W3e : (true|false)', pg, re.M)` with a `re.findall` of `^\s*WALL W3e : (true|false)\s*$`. Exactly one match → that verdict; otherwise None ('NOT PARSED'). The token and D5's semantics are unchanged.
 - Apply the same count-once at :1176 for W3e.
 
 **Post-apply (principal's run)**
-1. `python3 dd_twin/aux/check_twin_claims.py` (Check T). New text avoids the class D/X/R phrases ("has no", "held fixed/flat", "never moves", "no reader", "is exogenous", "cannot reach"); any hit is reworded, never pinned.
+1. `python3 auspac/aux/check_auspac_claims.py` (Check T). New text avoids the class D/X/R phrases ("has no", "held fixed/flat", "never moves", "no reader", "is exogenous", "cannot reach"); any hit is reworded, never pinned.
 2. `probes/run_pf_gates_only.m`. K-APPLY-a: the T=200 legacy column equals today's report. K-APPLY-b: the ρ/E values equal the probe's to 1e-10 relative.
 3. Check W re-freeze and the register entry.
 4. Battery delta for G-B: 3 grown controls + 2 permanents ≈ +10–30 min per phase battery [I; the probe's timing table states it]. For G-A: 1+1 ≈ +5–12 min. No change to run_step*.sh or run_pf_battery.m.

@@ -19,8 +19,8 @@ measurement. **Quote the battery you are sealing, never a digest** (§1.-353's o
 1. **PREREG** — write `research/model_build/dd_twin_port/lean/ROW_<id>.md`: `Tag:` / `Clauses:` / `Files:` / `Snapshot:`, the
    OBJECT, then predictions **with bands** and at least one control **that can be seen to fail**.
 2. **BUILD** — one `ladder-coder` call, brief ≤ 15 lines, return ≤ 25 lines.
-3. **PRE-BATTERY CHECK** — `python3 dd_twin/aux/check_stage.py <id>` must PASS.
-4. **RUN** — `zsh dd_twin/run_step.sh <TAG>` for a battery (~14 min), or the probe's runner.
+3. **PRE-BATTERY CHECK** — `python3 auspac/aux/check_stage.py <id>` must PASS.
+4. **RUN** — `zsh auspac/run_step.sh <TAG>` for a battery (~14 min), or the probe's runner.
    MATLAB at `/Applications/MATLAB_R2026a.app/bin/matlab`, **one at a time**, background, poll.
 5. **VERDICT** — into the same row file. Prediction by prediction, then one clause line, then LAND /
    REVERT / PARK / RULED.

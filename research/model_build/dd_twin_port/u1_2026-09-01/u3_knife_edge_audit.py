@@ -6,7 +6,7 @@ on a 0.79 % move, and then printed a CAUSE — "the spiral healed silently" — 
 did not support. A verdict that flips on noise is bad; a verdict that flips on noise AND narrates
 a mechanism is worse, because the narration is what a reader carries away.
 
-⭐ THE QUESTION THIS ANSWERS. Which OTHER twin guards are close enough to a threshold that the
+⭐ THE QUESTION THIS ANSWERS. Which OTHER auspac guards are close enough to a threshold that the
 next landing would flip them, and which of those would narrate a cause when they do?
 
 METHOD. Parse each guard's OWN printed output — not the pins — so every margin is computed with
@@ -32,7 +32,7 @@ def add(guard, item, cur, thr, kind, note=''):
     rows.append(dict(guard=guard, item=item, cur=cur, thr=thr, margin=m, kind=kind, note=note))
 
 # ---- CHECK H: identity histories. ZIMIC/CONVENTION ceilings ride a CEIL_SLACK = 2.0 multiplier.
-h = run('python3 dd_twin/aux/check_identity_histories.py')
+h = run('python3 auspac/aux/check_identity_histories.py')
 CEIL_SLACK = 2.0
 for m in re.finditer(r'^\s+(\S+)\s+(ZIMIC|CONVENTION)\s+([\d.e+-]+) vs pinned ceiling ([\d.e+-]+)',
                      h, re.M):
@@ -44,20 +44,20 @@ for m in re.finditer(r'^\s+(\S+)\s+HEAD\s+first obs \S+, tail ([\d.e+-]+) vs wal
         float(m.group(3)), 'continuous', 'tail vs absolute wall')
 
 # ---- CHECK F: F2 inert share, ratchet monotone DOWNWARD (current must stay <= pinned).
-f = run('python3 dd_twin/aux/check_frozen_states.py')
+f = run('python3 auspac/aux/check_frozen_states.py')
 for m in re.finditer(r'^\s+(\w+)\s+([\d.]+)\s+([\d.]+)%\s+([\d.]+)%', f, re.M):
     add('F  frozen-states', f'{m.group(1)} INERT%', float(m.group(3)), float(m.group(4)),
         'continuous', 'monotone downward')
 
 # ---- BGP coherence: the three walls, from the probe's own report.
-b = open('/Users/davidstephan/Documents/AUSPAC/dd_twin/probes/bgp_coherence_probe_report.txt').read()
+b = open('/Users/davidstephan/Documents/AUSPAC/auspac/probes/bgp_coherence_probe_report.txt').read()
 for m in re.finditer(r'=\s*([\d.]+)\s*%/q\s*\(WALLED,\s*([\d.]+)', b):
     add('BGP coherence', 'triple leg', float(m.group(1)), float(m.group(2)), 'continuous', 'wall')
 
 # ---- pf_termpe: the 0.45 classification wall. The probe PRINTS its own normalised distance,
 # where >= 1.000 refuses. This is the guard that stopped the ladder.
 try:
-    pf = open('/Users/davidstephan/Documents/AUSPAC/dd_twin/T16A_pf.log').read()
+    pf = open('/Users/davidstephan/Documents/AUSPAC/auspac/T16A_pf.log').read()
     seen = set()
     for m in re.finditer(r'pf_termpe: (\S+) \(\S+\) gObs (\S+) -> (\w+) \(distance ([\d.]+)', pf):
         key = (m.group(1), m.group(4))
@@ -71,9 +71,9 @@ except FileNotFoundError:
 # ---- guards with NO continuous margin, named rather than omitted
 nomargin += [
  ('Z  equivalence',    'a COUNT of OPEN DEFECT rows (33) against a ratchet at ZERO — set-valued'),
- ('T  twin-claims',    'a SET of unadjudicated claims — set-valued'),
+ ('T  auspac-claims',    'a SET of unadjudicated claims — set-valued'),
  ('C  coverage',       'COVERAGE >= 26 and UNADJUDICATED <= 324 — ratchets with enormous headroom'),
- ('X  twin-structure', 'a SET of OPEN zero-loaded parameters'),
+ ('X  auspac-structure', 'a SET of OPEN zero-loaded parameters'),
  ('B  belief-fidelity','per-state ratio band (0.5, 2.0) with an H_FLOOR; margin is per-state and '
                        'is reported by the guard itself as `ok`/`scale`'),
  ('U/W',               'currently FAILING BY DESIGN pending the T16 ruling — a margin is meaningless'),
@@ -82,7 +82,7 @@ nomargin += [
 L = []
 def say(s=''): L.append(s); print(s)
 say('='*100)
-say('U3 — KNIFE-EDGE AUDIT: which twin guards sit close enough to a threshold to flip on noise?')
+say('U3 — KNIFE-EDGE AUDIT: which auspac guards sit close enough to a threshold to flip on noise?')
 say('='*100)
 say(f'flagging anything within {WARN:.0f} % of its threshold\n')
 rows.sort(key=lambda r: r['margin'])

@@ -1,4 +1,4 @@
-% dd-twin STRUCTURAL supply block estimation (register §1.-76). CWD = dd_twin/blocks/.
+% dd-auspac STRUCTURAL supply block estimation (register §1.-76). CWD = auspac/blocks/.
 % Estimates the Okun relation and pins the five calibrated production-function
 % constants from the SAME source the series were built with.
 
@@ -38,7 +38,7 @@ assignp('au_rho_hd',      C.au_rho_hd);      % §1.-96, ported from au_pac.mod:2
 % Independent re-derivation of the production-function identity ON DATA, before the
 % model ever runs. If the .mod's algebra and build_dbase.m's algebra ever drift apart
 % this fires here rather than surfacing as an inexplicable replication miss ten steps
-% later. It is the data-side twin of gate WALL 8.
+% later. It is the data-side counterpart of gate WALL 8.
 xi   = (C.sigma_nm - 1)/C.sigma_nm;
 kk   = dbase.AU_K(rangeOLS).data;
 elsl = dbase.AU_ELS_L(rangeOLS).data;
@@ -51,7 +51,7 @@ dyn_ols(dbase, {}, {'AU_U_GAP'}, {}, {{'au_u_rho', 'au_okun'}}, rangeOLS);
 okun = pval('au_okun'); urho = pval('au_u_rho');
 
 fid = fopen('supply_block_report.txt', 'w');
-fprintf(fid, 'dd-twin STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
+fprintf(fid, 'dd-auspac STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: %s..%s (DERIVED)\n\n', char(rangeOLS(1)), char(rangeOLS(end)));
 
@@ -59,7 +59,7 @@ fprintf(fid, 'WHAT REPLACED WHAT (§1.-75 -> §1.-76):\n');
 fprintf(fid, '  AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth\n');
 fprintf(fid, '              -> CES PRODUCTION FUNCTION over perpetual-inventory capital and\n');
 fprintf(fid, '                 trend effective labour, at the compiled model''s own sigma_nm\n');
-fprintf(fid, '                 and alpha_nm. Capital accumulates the TWIN''S OWN investment,\n');
+fprintf(fid, '                 and alpha_nm. Capital accumulates the AUSPAC''S OWN investment,\n');
 fprintf(fid, '                 so potential output is ENDOGENOUS and reads ACTUAL capital —\n');
 fprintf(fid, '                 production''s own standing ruling.\n');
 fprintf(fid, '  AU_PROD_TR  cumulated trailing-mean of measured productivity\n');
@@ -84,7 +84,7 @@ fprintf(fid, '      CES weight 1-alpha = 0.65, so a NAIRU identified FROM the ou
 fprintf(fid, '      no independent content. The fixed point collapses onto u* = u: y_gap sd\n');
 fprintf(fid, '      falls to 0.9%% and u_gap sd to 0.33pp, i.e. no cycle at all.\n');
 fprintf(fid, '  Production escapes the same circularity by making u_star_gap EXOGENOUS\n');
-fprintf(fid, '  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. The twin now\n');
+fprintf(fid, '  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. The auspac now\n');
 fprintf(fid, '  does the same thing with the same object. NAMED DEBT, open.\n');
 fprintf(fid, '  What the swap DID fix, and it is not cosmetic: the trailing mean is ONE-SIDED\n');
 fprintf(fid, '  and carried a measured 0.68pp end-of-sample bias — a permanent phantom\n');
@@ -121,7 +121,7 @@ fprintf(fid, 'restriction and this regression a tautology. The NAIRU is built fr
 fprintf(fid, 'unemployment rate alone and the output gap from the production function alone,\n');
 fprintf(fid, 'so their agreement is evidence.\n');
 
-fprintf(fid, '\nUNITS, and they matter more here than anywhere else in the twin:\n');
+fprintf(fid, '\nUNITS, and they matter more here than anywhere else in the auspac:\n');
 fprintf(fid, '  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production''s yhat_nm_dem\n');
 fprintf(fid, '             EXACTLY, so loadings on it port with NO bridge.\n');
 fprintf(fid, '  AU_U_GAP   PERCENT class (pp) while production''s u_gap is FRACTION — so\n');

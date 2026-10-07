@@ -4,9 +4,9 @@ AU_U_GAP = 100*(1 - AU_UBAR_EFF/100)*(1 - exp(AU_N_LEVEL - au_phi_lfp*AU_LFP_GAP
 au_phi_lfp*AU_LFP_GAP). The trend side was already exact (AU_NSTAR_L = AU_NSUP_L + log(1 - AU_UBAR_EFF/100)); phi_lfp = 0.5 stays inside the
 exponent (production's behavioural half-weight on participation -- a disclosed hybrid). Law = history: build_dbase builds the same form with
 AU_UBAR (== AU_UBAR_EFF on history, supply.m U2). Ported per-pp u-gap coefficients are NOT rescaled (SPEC §5b).
-Usage: python3 apply_NL3B1.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL3B1.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL3-B1'
 def edit(rel, pairs):
@@ -76,8 +76,8 @@ edit('blocks/supply.m', [
      "     'AU_ELS_L, AU_U and AU_U_GAP (" + SENT + ") -- must read AU_UBAR_EFF or the shock reaches only part of the model.']);\n"
      "assert(count(sk_code, '" + EXACT_MOD + "') == 1, ...\n"
      "    'supply STEP K (U4, " + SENT + "): the exact u-gap is not defined exactly once in supply.mod.');", 1, 'U4'),
-    ("fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.\\n');",
-     "fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the twin.\\n');\n"
+    ("fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the auspac.\\n');",
+     "fprintf(fid, '  ln_n_level = ln_N - ln_N_star. Both halves already existed in the auspac.\\n');\n"
      "fprintf(fid, '  " + SENT + ": the identity is now EXACT, u_gap = 100(1-u*/100)(1-exp(ln_n_level - phi_lfp*lfp_gap));\\n');\n"
      "fprintf(fid, '  its first order is (1-u*/100) x the form above. Ported per-pp slack coefficients are not rescaled.\\n');", 1, 'report line'),
 ])

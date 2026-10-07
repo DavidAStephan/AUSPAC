@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """r1_read_probe.py — S9 STAGE R1: read one probe run's reports into a machine-comparable row.
 
-Reads only; it never runs MATLAB and never writes into dd_twin/. Usage:
+Reads only; it never runs MATLAB and never writes into auspac/. Usage:
 
     python3 research/model_build/dd_twin_port/s9_2026-08-31/r1_read_probe.py <label> [--out DIR]
 
@@ -14,7 +14,7 @@ that the aborted run never rewrote is exactly the failure this stage cannot affo
 import json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-DD   = os.path.join(ROOT, 'dd_twin')
+DD   = os.path.join(ROOT, 'auspac')
 
 REPORTS = {
     'monetary'  : 'parity/monetary_irf_report.txt',
@@ -82,7 +82,7 @@ def main():
         'prices'       : r'inflation peak\s+([-+0-9.eE]+) %/q @Q(\d+) against a certified pi_au',
         'term_struct'  : r'peak\s+([-+0-9.eE]+) %/q @Q(\d+) = [-+0-9.eE]+ pp annualised',
         'fx'           : r'peak\s+([-+0-9.eE]+) % @Q(\d+) against a certified -1\.3200',
-        'employment'   : r'TWIN R0 employment \(AU_N\):\s*\n\s*peak\s+([-+0-9.eE]+) % @Q(\d+)',
+        'employment'   : r'AUSPAC R0 employment \(AU_N\):\s*\n\s*peak\s+([-+0-9.eE]+) % @Q(\d+)',
         'u_gap'        : r'peak\s+([-+0-9.eE]+) pp @Q(\d+) against a certified \+0\.3334',
     }
     row['peak'] = {}
@@ -94,7 +94,7 @@ def main():
     row['miss'] = {m.group(1): float(m.group(2))
                    for m in re.finditer(r'COMPARATOR (P\d+) relative peak miss = ([0-9.]+)', mon)}
 
-    # ---- the closing MAGNITUDE table (twin as % of certified)
+    # ---- the closing MAGNITUDE table (auspac as % of certified)
     row['pct_of_cert'] = {m.group(1).strip().replace(' ', '_'): float(m.group(2))
                           for m in re.finditer(r'^\s{4}(consumption|business inv|dwelling|term struct|exchange rate|unemployment)\s+([0-9.]+)%',
                                                mon, re.M)}

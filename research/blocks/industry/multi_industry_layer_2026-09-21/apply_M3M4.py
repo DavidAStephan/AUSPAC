@@ -7,7 +7,7 @@ research/blocks/industry/multi_industry_layer_2026-09-21/M1_M4_final.patch (git 
 lists. Do not re-apply this script to a tree that already carries the layer.
 STAGES M3 + M4 (register 1.-512): SECTOR EMPLOYMENT. Production's employment gap is a FOUR-SECTOR composite (au_pac.mod:2196): the market
 PAC clone at weight share_n_nm - share_n_nmk - share_n_ag = 0.644, plus three Leontief leaves -- mining (:2446), non-market (:2501), farm (:2516).
-The twin has ONE employment host, read as the aggregate.
+The auspac has ONE employment host, read as the aggregate.
   M3 (reporting)   AU_NLEAF_i = n_q_i*(log(AU_Q_i) - AU_ELS_L) [+ a3_nem*(log(AU_IB_M) - AU_KM_L) for mining] + AU_NADJ_i
                    -- the leaf in LEVELS: sector output against effective labour supply, so a productivity or population shock leaves it at 0
                    in the long run (production nets the same labour-supply trend growth by growth). AU_NADJ_i centres it on the launch window.
@@ -18,7 +18,7 @@ The twin has ONE employment host, read as the aggregate.
 Applied AFTER apply_M2.py. Dry-run by default; --apply writes."""
 import os, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); I = os.path.join(R, 'dd_twin/simulation/identities'); E = []
+R = os.path.abspath(A.root); I = os.path.join(R, 'auspac/simulation/identities'); E = []
 ENDO = ['AU_NLEAF_M','AU_NLEAF_NMK','AU_NLEAF_AG','AU_N_M','AU_N_NMK','AU_N_AG','AU_N_MKT','AU_N_LEVEL_AGG']
 EXO = ['AU_NADJ_M','AU_NADJ_NMK','AU_NADJ_AG']
 E.append((os.path.join(I, 'endogenous.inc'), "\tAU_SHE_REST;", "\tAU_SHE_REST\n" + "\n".join("\t" + v for v in ENDO) + ";"))
@@ -30,7 +30,7 @@ EQ = [
  ("AU_N_M",   "au_share_n_m*exp(AU_NSTAR_L + AU_NLEAF_M)", "sector employment LEVELS (millions, AU_N's units): the sector's share of trend employment, moved by its leaf"),
  ("AU_N_NMK", "au_share_n_nmk*exp(AU_NSTAR_L + AU_NLEAF_NMK)", ""),
  ("AU_N_AG",  "au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG)", ""),
- ("AU_N_MKT", "AU_N - AU_N_M - AU_N_NMK - AU_N_AG", "MARKET employment is the RESIDUAL of the aggregate the twin's one host determines: adding-up is exact"),
+ ("AU_N_MKT", "AU_N - AU_N_M - AU_N_NMK - AU_N_AG", "MARKET employment is the RESIDUAL of the aggregate the auspac's one host determines: adding-up is exact"),
  ("AU_N_LEVEL_AGG", "au_share_n_mkt*AU_N_LEVEL + au_share_n_nmk*AU_NLEAF_NMK + au_share_n_m*AU_NLEAF_M + au_share_n_ag*AU_NLEAF_AG", "STAGE M4: production's FOUR-SECTOR employment gap (:2196) -- the host's gap at the market weight + the three leaves. Read by AU_U_GAP through the switch au_nsec"),
 ]
 txt = "".join("\n[name='%s', type='longrun']\n%s = %s;%s\n" % (n, n, r, ("   // " + c) if c else "") for n, r, c in EQ)
@@ -38,7 +38,7 @@ pm = os.path.join(I, 'model.inc'); s0 = open(pm).read(); anchor = "AU_SHE_REST =
 i = s0.index(anchor); j = s0.index("\n", i)
 E.append((pm, s0[i:j + 1], s0[i:j + 1] + txt))
 # ---- supply block: nine parameters, one varexo, the switch in AU_U_GAP
-sm = os.path.join(R, 'dd_twin/blocks/supply.mod'); sj = os.path.join(R, 'dd_twin/blocks/supply.m')
+sm = os.path.join(R, 'auspac/blocks/supply.mod'); sj = os.path.join(R, 'auspac/blocks/supply.m')
 E.append((sm, "// M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m\nau_kappa_qh\n",
  "// M6 STAGE 8b TRANCHE 1 -- READ from production's kappa_qh by supply.m\nau_kappa_qh\n// STAGES M3/M4 (register 1.-512): production's four-sector employment composite. All READ by supply.m; au_nsec is the VISIBLE SWITCH.\nau_share_n_m au_share_n_nmk au_share_n_ag au_share_n_mkt au_n_q_m au_n_q_nmk au_n_q_ag au_a3_nem au_nsec\n"))
 E.append((sm, "au_kappa_qh = 0.95;   // placeholder; supply.m READS production's kappa_qh\n",
@@ -49,7 +49,7 @@ E.append((sm, "  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU
 E.append((sj, "set_param_value('au_kappa_qh', pprod('kappa_qh'));\n",
  """set_param_value('au_kappa_qh', pprod('kappa_qh'));
 % STAGES M3/M4 (register 1.-512): production's sector employment constants, READ and asserted. au_share_n_mkt is production's own market weight
-% share_n_nm - share_n_nmk - share_n_ag (au_pac.mod:2196). au_nsec is NOT read from anywhere: it is the twin's visible switch and keeps its .mod value.
+% share_n_nm - share_n_nmk - share_n_ag (au_pac.mod:2196). au_nsec is NOT read from anywhere: it is the auspac's visible switch and keeps its .mod value.
 m34 = struct('au_share_n_m', pprod('share_n_m'), 'au_share_n_nmk', pprod('share_n_nmk'), 'au_share_n_ag', pprod('share_n_ag'), ...
              'au_share_n_mkt', pprod('share_n_nm') - pprod('share_n_nmk') - pprod('share_n_ag'), ...
              'au_n_q_m', pprod('n_q_m'), 'au_n_q_nmk', pprod('n_q_nmk'), 'au_n_q_ag', pprod('n_q_ag'), 'au_a3_nem', pprod('a3_nem'));
@@ -64,7 +64,7 @@ E.append((sj, "fprintf(fid, '  %-24s = %+.10f   (production kappa_qh, au_pac.mod
 for r34 = {'au_share_n_m','share_n_m'; 'au_share_n_nmk','share_n_nmk'; 'au_share_n_ag','share_n_ag'; 'au_share_n_mkt','share_n_nm - share_n_nmk - share_n_ag'; 'au_n_q_m','n_q_m'; 'au_n_q_nmk','n_q_nmk'; 'au_n_q_ag','n_q_ag'; 'au_a3_nem','a3_nem'}'
     fprintf(fid, '  %-24s = %+.10f   <- production %s   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)\\n', r34{1}, pval(r34{1}), r34{2});
 end
-fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the twin''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\\n', 'au_nsec', pval('au_nsec'));
+fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the auspac''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\\n', 'au_nsec', pval('au_nsec'));
 """))
 for f, o, n in E:
     s = open(f).read(); c = s.count(o); assert c == 1, (f, c, o[:70])

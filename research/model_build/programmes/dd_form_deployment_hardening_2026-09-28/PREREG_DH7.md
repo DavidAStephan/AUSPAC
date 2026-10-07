@@ -17,7 +17,7 @@
 - D1, D4 anticipation, D5 (PILOT, W2, W3a/b/c, W3E-R, E2/E3, tier 1 ×3) PASS; the PF joint is rebuilt by pf_phase0 and must carry both
   the θ_h leg and the trading-gain term (grep after the battery).
 
-## Kill clauses: `dd_twin/aux/STANDING_CLAUSES.md` and the scoreboard's D0–D5. A kill is bisected over the provisional rows DH5 → DH4 → DH3
+## Kill clauses: `auspac/aux/STANDING_CLAUSES.md` and the scoreboard's D0–D5. A kill is bisected over the provisional rows DH5 → DH4 → DH3
 → DH1 (the reverse landing order) with a mini per step.
 
 ## Hand acts after a NO KILL (the §1.-656 recipe): three-regime and LR re-pins; README §6.2 numbers (Check U); the parity record re-frozen

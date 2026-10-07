@@ -2,11 +2,11 @@
 
 # ADJUDICATION — probe P4B3 (row 4a-B3 pre-stage measurement)
 
-Filed verbatim by the orchestrator from the ladder-analyst's return, 2026-09-06. Report of record `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/p4b3_pv_u_gap_report_P4B3.txt` (= `dd_twin/probes/p4b3_pv_u_gap_report.txt`, run 3, 303 lines; token `:303`). Spec `STAGE_SPEC_4A_B3_PV_U_GAP.md`. The analyst edited nothing and ran nothing.
+Filed verbatim by the orchestrator from the ladder-analyst's return, 2026-09-06. Report of record `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/p4b3_pv_u_gap_report_P4B3.txt` (= `auspac/probes/p4b3_pv_u_gap_report.txt`, run 3, 303 lines; token `:303`). Spec `STAGE_SPEC_4A_B3_PV_U_GAP.md`. The analyst edited nothing and ran nothing.
 
 ---
 
-**ADJUDICATION — probe P4B3 (row 4a-B3 pre-stage measurement).** Report of record `/Users/davidstephan/Documents/AUSPAC/dd_twin/probes/p4b3_pv_u_gap_report.txt` (run 3, 303 lines; token `:303`). Spec `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4A_B3_PV_U_GAP.md`. I edited nothing and ran nothing.
+**ADJUDICATION — probe P4B3 (row 4a-B3 pre-stage measurement).** Report of record `/Users/davidstephan/Documents/AUSPAC/auspac/probes/p4b3_pv_u_gap_report.txt` (run 3, 303 lines; token `:303`). Spec `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4A_B3_PV_U_GAP.md`. I edited nothing and ran nothing.
 
 **1. CONTROLS PC0–PC6 — all PASS [stated]**
 
@@ -18,11 +18,11 @@ Filed verbatim by the orchestrator from the ladder-analyst's return, 2026-09-06.
 | PC3 NC-F (`AU_G_GAP` ≡ 0) | PASS ×5 | `PC3=1` in each header, and independently visible: `b_g_gap +0.000000e+00` in all five term tables (`:82,:131,:179,:227,:274`). |
 | PC4 drop-`b_yhat_nm` self-test | PASS ×5 | `PC4=1` in each `===` header (`:58,:107,:155,:203,:251`). |
 | PC5 bridge sd | PASS (printed) | `:68-80` etc.; see finding F2 below. |
-| PC6 scope | PASS | `:296-298` — `consumption_joint.mod` hash BEFORE=AFTER `6d584195…`; `dynare/` git status empty; `dd_twin/model` BEFORE=`M build_joint_mce.m` = AFTER (dirty from another coder, **unchanged by the probe**), scope note `:299-301`. |
+| PC6 scope | PASS | `:296-298` — `consumption_joint.mod` hash BEFORE=AFTER `6d584195…`; `dynare/` git status empty; `auspac/model` BEFORE=`M build_joint_mce.m` = AFTER (dirty from another coder, **unchanged by the probe**), scope note `:299-301`. |
 
 Ancillary: the ported-term arithmetic is already verified pre-stage — `−kappa_w·b_u_gap·1e-4 = −0.00183405663053` = compiled `au_w_slack`, max dev `4.337e-19`, `PASS=1` (`:50`). That is control C-EQ measured on the shipped model, one stage early. Compile triple `endo 372 | exo 122 | param 738` (`:3`) = §0's shipped twin [stated]. `kappa_w = +289.8781` read from `model_object.json` (`:40`), never typed.
 
-**DISCLOSURES (three, none of them adjudications):** (a) run 1 ABORTED in the probe's own instrument code on a `dvState.AU_PIBAR` field bug — fixed, re-run; own-controls abort #1 for this row, clause 4's "abort in this stage's OWN instrument code on a non-pinning call" path, diagnosed and re-run, not a stage failure. (b) run 2 is numerically IDENTICAL to run 3 and is archived at `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/p4b3_pv_u_gap_report_RUN2_PC6_concurrency.txt`; its only FAIL was PC6's scope check, tripped by another coder editing `dd_twin/model/build_joint_mce.m` mid-run — a **concurrency artefact**, not a probe defect (the same file is dirty-but-unchanged in run 3, `:298`). (c) §2's bands below are written AFTER the measurement and are disclosed as such; none is tuned toward.
+**DISCLOSURES (three, none of them adjudications):** (a) run 1 ABORTED in the probe's own instrument code on a `dvState.AU_PIBAR` field bug — fixed, re-run; own-controls abort #1 for this row, clause 4's "abort in this stage's OWN instrument code on a non-pinning call" path, diagnosed and re-run, not a stage failure. (b) run 2 is numerically IDENTICAL to run 3 and is archived at `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/p4b3_pv_u_gap_report_RUN2_PC6_concurrency.txt`; its only FAIL was PC6's scope check, tripped by another coder editing `auspac/model/build_joint_mce.m` mid-run — a **concurrency artefact**, not a probe defect (the same file is dirty-but-unchanged in run 3, `:298`). (c) §2's bands below are written AFTER the measurement and are disclosed as such; none is tuned toward.
 
 **2. PER SHOCK — C / O / N / R, dominant omitted term, PE bounds** [all stated]
 
@@ -88,7 +88,7 @@ Either branch alone carries it. **VERDICT: LIVE.** The omission is not immateria
 | §0b decision | LIVE or MEASURED-OMISSION | token `:303` `P4B3: MEASURED -- LIVE (…)` | **LIVE** |
 | scope | `dynare/` untouched, no model edit | `:296-297` hash unchanged, git status empty | MET |
 
-*Prereg-for-the-LIVE-stage instruction:* sign `PREREG_4A_B3.md` copying spec §0/§1/§3/§4 **verbatim**, with §2 carrying the P4/P4-Q1/P5/P10 bands above and the sentence "these bands are written after the P4B3 measurement and are disclosed as post-measurement; none is tuned toward". Carry into §1's edit list the orchestrator's V1 finding — **five** live readers of `au_w_slack`, not three: `dd_twin/gates/pf_gates_twin.m:256,:282`, `dd_twin/probes/fragility_probe.m:107`, `dd_twin/probes/brake_loop_probe.m`, `dd_twin/probes/brake_strength_probe.m`, **plus `dd_twin/parity/tot_parking.m:406,426` and `dd_twin/probes/pf_price_host_rate_probe.m:206`** — all re-pointed in the same edit, and C8's `grep -c 'au_w_slack' = 0` extended to both new files or the PREREG_3_1 A2 abort shape recurs. Snapshot per §5 item 2 before any edit.
+*Prereg-for-the-LIVE-stage instruction:* sign `PREREG_4A_B3.md` copying spec §0/§1/§3/§4 **verbatim**, with §2 carrying the P4/P4-Q1/P5/P10 bands above and the sentence "these bands are written after the P4B3 measurement and are disclosed as post-measurement; none is tuned toward". Carry into §1's edit list the orchestrator's V1 finding — **five** live readers of `au_w_slack`, not three: `auspac/gates/pf_gates_auspac.m:256,:282`, `auspac/probes/fragility_probe.m:107`, `auspac/probes/brake_loop_probe.m`, `auspac/probes/brake_strength_probe.m`, **plus `auspac/parity/tot_parking.m:406,426` and `auspac/probes/pf_price_host_rate_probe.m:206`** — all re-pointed in the same edit, and C8's `grep -c 'au_w_slack' = 0` extended to both new files or the PREREG_3_1 A2 abort shape recurs. Snapshot per §5 item 2 before any edit.
 
 ---
 

@@ -7,7 +7,7 @@ ahead of the measurements they govern (memory `feedback_delegation_cannot_rejudg
 
 **R160 (R-IR1, instrument scope).** Question: may the comparator probe's conditioning change (C1 release the nominal FX pin, C2 hold the
 fiscal rule, C3 re-size shocks to the papers' normalisation) and the 47 overlays be regenerated? Answer: **"Yes (Recommended)"**.
-- IR1 changes `research/comparators/comparator_overlays_2026-09-29/` only (probe, map, summariser, overlay drawer, README), never `dd_twin/`.
+- IR1 changes `research/comparators/comparator_overlays_2026-09-29/` only (probe, map, summariser, overlay drawer, README), never `auspac/`.
 - The L169A as-is outputs are kept (`auspac_ddform_L169A_asis.csv`, `overlays_L169A_asis/`) so every change is diffable.
 - No model number changes; IR1 rows end RULED (instrument).
 
@@ -149,7 +149,7 @@ register's §4 (long-horizon, parked) as items 4.10 (the VA price host, −0.023
 On the cluster-F memos (`evidence/ir2/{F1..F4}/ROW_IR2_F*.md`, register §1.-726). All four are tool or gate-instrument rows; none touches
 an equation, a parameter or a published number on a converging run.
 
-**R180 (F2, backward solver): "Fallback wrapper (Recommended)".** IR4.2 builds ONE wrapper, `dd_twin/aux/twin_simul_bw.m`. It calls the
+**R180 (F2, backward solver): "Fallback wrapper (Recommended)".** IR4.2 builds ONE wrapper, `auspac/aux/auspac_simul_bw.m`. It calls the
 default solver first. On a throw or on any non-finite value in the simulated block, it retries with `solve_algo` 9, then 0, then 2
 (never 14, which fails the 2015Q4 control; never 3, which is identical to 9). It prints which solver ran, restores `options_.solve_algo`,
 and throws if every solver fails. The production callers are repointed to it. Bar: every currently-converging run is bit-identical (the
@@ -157,12 +157,12 @@ class table, the scenario examples, the forecast of record, the converging T0 la
 agree with 9 to ≤ 1e-6.
 
 **R181 (F5, conditioning loop): "Measured derivative (Recommended)".** IR4.3 puts the prototype's change into the ONE R0 loop
-`dd_twin/scenario/condition_path.m`. It measures each leg's impact derivative with one probe solve, steps by e/d where |d − 1| ≥ 0.5, and
+`auspac/scenario/condition_path.m`. It measures each leg's impact derivative with one probe solve, steps by e/d where |d − 1| ≥ 0.5, and
 asserts that every miss is finite. A README line says log-form hosts are conditioned in their own level units. Bar: Check SCN; the 13
 shipped specs bit-identical in their published paths; the forecast evaluation's 2010Q1 conditional run reproduced without `log_legs`.
 
 **R182 (F6, masked Newton error): "On default path (Recommended)".** IR4.5 ships the fail-loud helper, still named
-`dynamic_backward_model_for_simulation.m`, in `dd_twin/aux/newton_diag/`, on the joint model's path. It throws `twin:newton` with the
+`dynamic_backward_model_for_simulation.m`, in `auspac/aux/newton_diag/`, on the joint model's path. It throws `twin:newton` with the
 solver's errorcode, the period and the worst equations, and is inert on success. The plain forwarding shim stays a research tool and is
 never shipped.
 

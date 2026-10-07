@@ -12,9 +12,9 @@
 % channel decomposition: PQ_TARGET = au_pq_ulc*(log W - PROD_TR), PROD_TR untouched by
 % S1 (AU_YSTAR_L reads no WDR term — verified), so any Δ is the WAGE side via the gap.
 % UNITS: all drifts are per-quarter log/level differences x100 => %/q.
-% CWD CONTRACT: CWD = dd_twin/model/, compiled joint loaded, parity/ on path.
+% CWD CONTRACT: CWD = auspac/model/, compiled joint loaded, parity/ on path.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 's1_pq_attr: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 's1_pq_attr: CWD must be auspac/model');
 report = fullfile(fileparts(fileparts(pwd)), 'research', 'model_build/numerics_bgp/bgp_coherence_2026-08-31', ...
                   's1_pq_drift_attribution_report.txt');
 fid  = fopen(report, 'w');
@@ -33,7 +33,7 @@ pss  = M_.params(strcmp(M_.param_names, 'au_pi_ss'));
 MODES = {'bgp', 'sample'};
 out  = struct();
 for m = 1:2
-    [init0, iv0, ~, last0, desc0] = twin_baseline(T, struct('res_carry','none', 'trend', true, ...
+    [init0, iv0, ~, last0, desc0] = auspac_baseline(T, struct('res_carry','none', 'trend', true, ...
                                                   'wdr_dedrift_mode', MODES{m}));
     sim0 = simul_backward_model(init0, T, iv0);
     fet  = @(v) s1_fetch(v, sim0.name, sim0, iv0, last0, T);

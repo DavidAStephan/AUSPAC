@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: dca38d76 | written: 2026-09-11 -->
 # ROW T2.1 — REPLAY THE REVERTS, AND THE KILL RULE'S MECHANISATION AGAINST ITS OWN RULINGS
 Tag: T21P (probe-only: no `.done`; instrument row, no model edit; `L62A` stays the battery of record)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/aux/clause3_scan.py, dd_twin/aux/clause3_knife_edge_control.py, dd_twin/aux/revert_replay.py, dd_twin/aux/revert_replay_report.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/aux/clause3_scan.py, auspac/aux/clause3_knife_edge_control.py, auspac/aux/revert_replay.py, auspac/aux/revert_replay_report.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_T2.1/
 ## Object
 Row T0's replay of the **unmodified** `clause3_scan.main()` on the historical CSVs found three places where

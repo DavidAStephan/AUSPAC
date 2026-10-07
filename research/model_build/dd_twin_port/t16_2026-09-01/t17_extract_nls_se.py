@@ -6,19 +6,19 @@ The session driver's §0 records, as the blocker standing between S9 and R2:
      adjustment-cost speed ... R2 cannot begin on the PAC hosts."
 THAT IS FALSE, and this script is the disproof. +pac/+estimate/nls.m lines 224-249 compute a
 White-Domowitz (Econometrica 1984, thm 3.2) HAC covariance AFTER the optimiser branch -- so on
-ALL THREE branches including the twin's 'annealing' -- and store
+ALL THREE branches including the auspac's 'annealing' -- and store
     oo_.pac.<model>.covariance     and     oo_.pac.<model>.student
 then PRINT them via dyn_table with columns 'Estimates', 't-statistic', 'Std. Error'.
 The driver cited line 244 (`.residual`); `.covariance` and `.student` are five lines below it.
 
 So this script READS the numbers out of the battery log rather than building an estimator, and
-turns them into the test R1 could not run: is the PORTED speed consistent with the twin's own
+turns them into the test R1 could not run: is the PORTED speed consistent with the auspac's own
 NATIVE estimate?  Wald z = (ported - native)/se.
 """
 import re, sys, math
 
-LOG = sys.argv[1] if len(sys.argv) > 1 else 'dd_twin/T15A_pilot.log'
-PORTED = {   # dd_twin/aux/twin_model_object.json — the values the joint model actually runs
+LOG = sys.argv[1] if len(sys.argv) > 1 else 'auspac/T15A_pilot.log'
+PORTED = {   # auspac/aux/auspac_model_object.json — the values the joint model actually runs
  'au_ecm_pac_mining':0.1269,'au_ib_m_pac_L1':0.0742,
  'au_ecm_pac_binv':0.096,'au_ib_nm_pac_L1':0.33,
  'au_ecm_pac_ih':0.5397,'au_ih_pac_L1':0.291,
@@ -87,10 +87,10 @@ for r in rows:
         f"{p:9.4f} {z:15.3f} {('YES' if abs(z)>1.96 else 'no'):>9s}")
 say()
 say('READING OF THE COLUMNS, and the distinction matters:')
-say('  t_nat  tests "is the twin\'s NATIVE estimate different from ZERO?" -- this is the column')
+say('  t_nat  tests "is the auspac\'s NATIVE estimate different from ZERO?" -- this is the column')
 say('         the 2026-06-14 doctrine ("never impose a stylised fact against a SIGNIFICANT')
 say('         estimate") turns on. A native estimate that is INSIGNIFICANT cannot bind.')
-say('  z      tests "is the PORTED value consistent with the twin\'s native estimate?" -- i.e.')
+say('  z      tests "is the PORTED value consistent with the auspac\'s native estimate?" -- i.e.')
 say('         does §1.-136 FULL FIDELITY FIRST put the model somewhere the AU data rejects?')
 say('  ⚠ NEITHER decides a row on its own. R1\'s table decides rows, with the IRF read beside it.')
 open('research/model_build/dd_twin_port/t16_2026-09-01/T17_NLS_STANDARD_ERRORS.txt','w').write('\n'.join(L)+'\n')

@@ -3,8 +3,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: bbaf5ed9 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-02 -->
 <!-- twin: endo 345 (aux 67) | exo 119 | param 701 | mod_sha1 8e8a1d545158 -- UNCHANGED, this is a read-only probe -->
 
-**Instrument:** `dd_twin/probes/tot_impulse_probe.m` + `run_tot_impulse_probe.m`.
-**Report:** `dd_twin/probes/tot_impulse_probe_report.txt`. **No model change; no battery.**
+**Instrument:** `auspac/probes/tot_impulse_probe.m` + `run_tot_impulse_probe.m`.
+**Report:** `auspac/probes/tot_impulse_probe_report.txt`. **No model change; no battery.**
 Specified in advance by `workflow_sep2.md` §3.2 with three pre-registered outcomes.
 
 ---

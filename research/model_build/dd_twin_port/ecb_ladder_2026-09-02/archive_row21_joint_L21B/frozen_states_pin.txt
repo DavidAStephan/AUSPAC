@@ -1,8 +1,8 @@
-# frozen_states_pin.txt — the CHECK F ratchet (dd_twin/aux/check_frozen_states.py).
+# frozen_states_pin.txt — the CHECK F ratchet (auspac/aux/check_frozen_states.py).
 #
-# A belief-core state that is NOT endogenous in dd_twin/model/consumption_joint.mod is one the
+# A belief-core state that is NOT endogenous in auspac/model/consumption_joint.mod is one the
 # live model CANNOT MOVE. Its h — however faithfully minted against production's frozen literal
-# — contributes EXACTLY 0.000e+00 to any IRF (measured, dd_twin/probes/m4a_hprobe.m, eleven
+# — contributes EXACTLY 0.000e+00 to any IRF (measured, auspac/probes/m4a_hprobe.m, eleven
 # variants). Check B cannot see this: it compares COEFFICIENTS, not what the model can move.
 #
 # ⭑ EVERY FROZEN STATE NEEDS A VERDICT, and EXPECTED must NAME THE MILESTONE THAT OWNS IT.
@@ -12,13 +12,13 @@
 # FORMAT   EXPECTED|OPEN | <twin state> | <milestone> — <why it cannot be live YET>
 #          SHARE | <block> | <max inert % of |h| allowed>     (monotone DOWNWARD)
 
-EXPECTED | AU_G_GAP        | M5/CLOSED — ⭑⭑⭑ THE UNIT QUESTION IS SETTLED (FINDINGS_M5_SCOPING.md §4) AND THE REFUSAL IS UPHELD FOR A BETTER REASON. M4 STEP C refused because writing the law meant CHOOSING a bridge. It is now measured that NO CHOICE IS FAITHFUL, because the incommensurability is between two PRODUCTION objects: production's g_dem_gap (:2645) is PERCENT — it cumulates (dln_g - g_g) with g_g = g_y = 0.75 under :1981's log_trend_var(log_growth_factor = g_y), and dd_twin/blocks/fiscal.mod:94/:97 already adjudicated the same 0.75 as %/q with a visible /100 — while production's b_g_gap (:2078), the state h is MINTED off, is FRACTION, measured by an h-ratio test against b_yhat_us (predicted 3.46 vs measured 0.747, a x4.6 discrepancy, NOT x100; b_yhat_us is FRACTION per :3085's visible 100*yhat_us). Production mints off the FRACTION state and applies to the PERCENT one (:2127). ⚠ STATED LIMIT: a ~5x-accurate instrument separating 1x from 100x — legitimate at 20x its slop, and it would NOT be at 3x. ⛔ Reopening this needs a RULING ABOUT PRODUCTION, which is READ-ONLY; it is not a twin edit. Worth 0.20–0.91 % per block.
+EXPECTED | AU_G_GAP        | M5/CLOSED — ⭑⭑⭑ THE UNIT QUESTION IS SETTLED (FINDINGS_M5_SCOPING.md §4) AND THE REFUSAL IS UPHELD FOR A BETTER REASON. M4 STEP C refused because writing the law meant CHOOSING a bridge. It is now measured that NO CHOICE IS FAITHFUL, because the incommensurability is between two PRODUCTION objects: production's g_dem_gap (:2645) is PERCENT — it cumulates (dln_g - g_g) with g_g = g_y = 0.75 under :1981's log_trend_var(log_growth_factor = g_y), and auspac/blocks/fiscal.mod:94/:97 already adjudicated the same 0.75 as %/q with a visible /100 — while production's b_g_gap (:2078), the state h is MINTED off, is FRACTION, measured by an h-ratio test against b_yhat_us (predicted 3.46 vs measured 0.747, a x4.6 discrepancy, NOT x100; b_yhat_us is FRACTION per :3085's visible 100*yhat_us). Production mints off the FRACTION state and applies to the PERCENT one (:2127). ⚠ STATED LIMIT: a ~5x-accurate instrument separating 1x from 100x — legitimate at 20x its slop, and it would NOT be at 3x. ⛔ Reopening this needs a RULING ABOUT PRODUCTION, which is READ-ONLY; it is not a twin edit. Worth 0.20–0.91 % per block.
 # RETIRED 2026-09-03 (LADDER ROW 2.1, §1.-266(11) reorder + the composite in imports.mod): AU_PI_M is ENDOGENOUS in the joint model -- the LAST frozen belief-core state is LIVE. Kept verbatim: EXPECTED | AU_PI_M         | M4 — LANDED IN THE BELIEF CORE AT M4 STEP B AND FROZEN IN THE JOINT MODEL, recorded against that step rather than buried. Production's LIVE pi_m is au_pac.mod:3056, a two-way weighted composite of energy and non-energy import prices. [RESTATED 2026-09-02, ladder row 0.4: the clause that stood here, "the twin has no import-price block", is FALSE since PHASE C STEP 1 (§1.-264) -- prices.mod carries production's seven-equation import-price block (AU_PI_M_NE, AU_PI_M_E, their levels and targets). What is still true: the COMPOSITE AU_PI_M itself remains this frozen varexo; wiring it as w_ne*AU_PI_M_NE + w_e*AU_PI_M_E is ladder row 2.1 (twice reverted on a sign flip, §1.-266).] Worth 0.11 % of pQ_nm and ≤0.01 % elsewhere.
 
 # ---- RETIRED 2026-09-01 (driver PHASE A3). BOTH STATES WENT LIVE and Check F reported the
 # ---- rows as stale: 'NO LONGER FROZEN -- prune its pin line'. VERIFIED before pruning, not
 # ---- taken from the guard's word: each now has an EQUATION in the joint model —
-# ---- AU_YHAT_NMK_GAP at dd_twin/model/consumption_joint.mod:2465 and AU_YHAT_DW_GAP at :2468 —
+# ---- AU_YHAT_NMK_GAP at auspac/model/consumption_joint.mod:2465 and AU_YHAT_DW_GAP at :2468 —
 # ---- and each is READ by live channels (AU_PV_YH :1820, AU_IH_HAT :2039; DW also AU_DLN_C
 # ---- :1817 and AU_K_DW_USE :2435). A pin that outlives its claim is the §1.-166 decay these
 # ---- guards exist to catch, so the CLAIM is retired. The TEXT is kept, not deleted, because

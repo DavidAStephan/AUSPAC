@@ -1,7 +1,7 @@
 <!-- twin mod_sha1: 12468d041339 (record) | written 2026-09-25 | register §1.-590 -->
 # ROW N2.2k — the 21 standing D0 rows re-attributed on the record (measurement only)
 
-**Instrument.** `tools/n22k_channel_switches.m`, a copy of N2.2a's probe (`dd_twin/probes/n22a_channel_switches.m`) re-aimed at the
+**Instrument.** `tools/n22k_channel_switches.m`, a copy of N2.2a's probe (`auspac/probes/n22a_channel_switches.m`) re-aimed at the
 standing rows' own arms (`eps_pibar_au`, `eps_i`, plus `eps_g`, which F1 exposed) and objects, with the FEER leg added as a sixth
 switch. MCE (full forward), T = 200. Each switch has its own re-solved no-shock reference; every reference carries the known MCE
 no-shock drift flag (|Q200−Q100| 0.27–0.32 %, the standing MCE u-gap −0.30 pp), so decay *ratios* are unreliable. The comparison

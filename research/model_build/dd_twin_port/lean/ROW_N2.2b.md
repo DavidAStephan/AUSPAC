@@ -1,6 +1,6 @@
 # ROW N2.2b — SHORTEN THE MCE WAGE-SLACK ANCHOR. PRE-REGISTRATION (written before any build).
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
-     ⚠ PRODUCTION's stamp. Claims here are against the dd-form twin: dd_twin/model/consumption_joint.mod 8a0a94e621fc. -->
+     ⚠ PRODUCTION's stamp. Claims here are against the dd-form twin: auspac/model/consumption_joint.mod 8a0a94e621fc. -->
 
 <!-- workflow §3 Phase N2 row N2.2b. Candidate named with a measurement by N2.2a2 (§1.-476).
      ⚖ PRINCIPAL RULING, 2026-09-19: "Take it, value on R70 grounds" — the candidate, twice returned
@@ -184,7 +184,7 @@ larger parked slack. The effect is general-equilibrium and **non-monotone**, not
 ## Revert, verified
 
 `apply_N2_2b.py --revert` then rebuild. `build_joint_mce.m` **8ffdd292cb7e** and `consumption_joint_mce.mod`
-**5be5cc7943708c** — **both byte-identical to `snap_N2.2b/`**; `dd_twin/model/` clean. The live LR report was
+**5be5cc7943708c** — **both byte-identical to `snap_N2.2b/`**; `auspac/model/` clean. The live LR report was
 restored to `L106A`'s (the mini had overwritten it); `check_lr_neutrality.py` reads **D0 OPEN — 383 standing, no
 new failure**, i.e. exactly the pre-row state. `lr_pin.txt` never touched. `dynare/` untouched.
 

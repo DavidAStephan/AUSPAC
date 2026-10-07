@@ -14,7 +14,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
    at build_joint_mce.m's regexp would break (i) loudly, at the match itself.
    C-H8 : true
 
-HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint_hyb.mod
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_hyb.mod
 
 C-H11 (the newline): hyb file's last byte is newline (E1's fix) : true | mce file bytes
    unchanged by this build : true | C-H11 : true
@@ -139,7 +139,7 @@ C-H7 (S4 cannot SKIP silently -- three invocations of check_mce_form.py):
    C-H7 : true
 
 C-H10 (pins re-printed VERBATIM after the run):
---- dd_twin/aux/fx_q1_pos_pin.txt ---
+--- auspac/aux/fx_q1_pos_pin.txt ---
 # fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on the twin's Q1 FX positive
 # dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
 # relaxation to production's window form, check_bk_var.m:180 / commit 4d184af1); the
@@ -157,7 +157,7 @@ C-H10 (pins re-printed VERBATIM after the run):
 # Format: regime | twin_q1_value | tol | production_q1_value
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
@@ -167,7 +167,7 @@ R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
 PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
 HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05
 
---- dd_twin/aux/fx_phase_pin.txt ---
+--- auspac/aux/fx_phase_pin.txt ---
 # fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on the twin's
 # |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
 # (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and
@@ -201,7 +201,7 @@ HY | -3.452700764920e-02 | 1.594e-09 | 3.735000e-05
 # it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
 # Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
 # after this apply -- never typed here.
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is

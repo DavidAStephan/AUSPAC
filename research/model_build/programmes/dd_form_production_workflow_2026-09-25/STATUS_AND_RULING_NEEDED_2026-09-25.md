@@ -7,7 +7,7 @@ PASS). Next battery tag **L139A**.
 ## Done
 | row | result | register |
 |---|---|---|
-| P0.1 (= N0.3) | production-parity object retired; last run sealed (`dd_twin/parity/retired_parity_L135A/`) | §1.-580 |
+| P0.1 (= N0.3) | production-parity object retired; last run sealed (`auspac/parity/retired_parity_L135A/`) | §1.-580 |
 | P0.2 | IG1, CPI1, 8.1, N1.14 closed by measurement | §1.-581 |
 | P0.3 (= N1.6e) | landed by citation (the code had run since L109A); house-price no-shock gap +0.14 % vs −5.05 % population-flat | §1.-582 |
 | P0.4 (= E.2) | class bands v3: 13 R93 sign rows; new finding eps_eff_bar CPI biphasic (+0.11..+0.13 @Q6) | §1.-584, §1.-586 |

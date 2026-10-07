@@ -3,7 +3,7 @@
 # production's CES fixed-point value -theta_kq/uc_k_ss (= sigma_nm_w/(1-alpha_nm)); the belief form keeps sigma_nm_w.
 # Prereg PREREG_2_5_T15_LR_USER_COST.md. Every anchor asserted once before any write; dry run without --apply.
 import io, os, sys
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 APPLY = '--apply' in sys.argv
 def load(p): return io.open(p, encoding='utf-8').read()
 def save(p, s): io.open(p, 'w', encoding='utf-8').write(s)

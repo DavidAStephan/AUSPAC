@@ -12,10 +12,10 @@
 
 | | production line | twin line |
 |---|---|---|
-| host equation | `dynare/au_pac.mod:2157` (`pac_expectation_pac_ih`, REGIME==1) | `dd_twin/model/consumption_joint_mce.mod:2546` |
+| host equation | `dynare/au_pac.mod:2157` (`pac_expectation_pac_ih`, REGIME==1) | `auspac/model/consumption_joint_mce.mod:2546` |
 | host | `dynare/au_pac.mod` dwelling PAC host | `consumption_joint_mce.mod:2095` `diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1))) + au_ih_pac_L1*diff(log(AU_IH(-1))) + … + PE_MCE_AU_IH + res_AU_IH;` |
-| generator | hand-written in the `.mod` | `dd_twin/model/build_joint_mce.m:153-155` (parsed, generated) |
-| native machinery | **ABSENT** — `grep pac_model\|var_model\|model_consistent_expectations dynare/au_pac.mod` → **0 matches** `[stated]` | `dd_twin/blocks/dwelling.mod:294-323` (`var_model` `esat_ih`, `pac_model(pac_ih)`, `pac_target_info` 2 components) |
+| generator | hand-written in the `.mod` | `auspac/model/build_joint_mce.m:153-155` (parsed, generated) |
+| native machinery | **ABSENT** — `grep pac_model\|var_model\|model_consistent_expectations dynare/au_pac.mod` → **0 matches** `[stated]` | `auspac/blocks/dwelling.mod:294-323` (`var_model` `esat_ih`, `pac_model(pac_ih)`, `pac_target_info` 2 components) |
 
 **Legs, unit classes, bases.**
 - `PE_MCE_AU_IH`, `AU_IH_TARGET`, `log(AU_IH)`: **FRACTION** (log deviation, `0.01 = 1pp`); `PE` is a per-quarter log difference. Base: the twin's dd/level space, launch-zero on `AU_IH_O`'s own launch re-centring; **no `/100` anywhere in this stage** — all three arms share one unit class.
@@ -47,10 +47,10 @@
 
 ## §1 THE CHANGE — the probe (new files only)
 
-**No anchor line in any shipped file is replaced. Nothing shipped is edited.** New files, all under `dd_twin/probes/`:
+**No anchor line in any shipped file is replaced. Nothing shipped is edited.** New files, all under `auspac/probes/`:
 `mce_native_xcheck_probe.m`, `run_mce_native_xcheck_probe.m`, generated `mce_xcheck_dwelling_native.mod`, `mce_xcheck_joint_native.mod`, report `mce_native_xcheck_report.txt`.
 
-**E1 — scratch block model.** Copy `dd_twin/blocks/dwelling.mod` verbatim to `dd_twin/probes/mce_xcheck_dwelling_native.mod`; ONE textual edit, asserted to occur **once**:
+**E1 — scratch block model.** Copy `auspac/blocks/dwelling.mod` verbatim to `auspac/probes/mce_xcheck_dwelling_native.mod`; ONE textual edit, asserted to occur **once**:
 - anchor (verbatim, `dwelling.mod:296`): `pac_model(auxiliary_model_name = esat_ih, discount = au_beta_discount_ih, model_name = pac_ih);`
 - new: same line with `, model_consistent_expectations` before the `)`.
 
@@ -62,7 +62,7 @@
 `ARM0` hand; `ARM1` native full; `ARM2` native, `cc:=0`; `ARM3` `ARM2` with `α := flip(a2alpha([ec;0]))`; `ARM4` `ARM3` collapsed onto the composite target as one `dd` component.
 `S1 = ARM1−ARM2`, `S2 = ARM2−ARM3`, `S4 = ARM3−ARM4`, `S3 ≡ 0`, `WEDGE = ARM1−ARM0`.
 
-**E5 — LEG B (in vivo, PF).** Write `dd_twin/probes/mce_xcheck_joint_native.mod` = a copy of `consumption_joint_mce.mod` with the single equation at `:2546` replaced by the native `Z` recursion + `cc·diff(AU_IH_O(-1))` (α, cc as **numeric literals from E2**, one derived coefficient per fixed term — no product of two parameters). Terminal pin for the native `Z` **derived, never typed**: `Z* = A(1)(1−α₂β²)g / (1+α₁β+α₂β²)`, `g` = the same `gOwn` `pf_termpe` reads off `AU_IH_O`. Solve with `pf_solve_twin` on the same shock, same `res_carry`/`res_window`/guess/`tolmode`; report `log AU_IH` native − hand at Q1..Q40 and max|·| to Q400.
+**E5 — LEG B (in vivo, PF).** Write `auspac/probes/mce_xcheck_joint_native.mod` = a copy of `consumption_joint_mce.mod` with the single equation at `:2546` replaced by the native `Z` recursion + `cc·diff(AU_IH_O(-1))` (α, cc as **numeric literals from E2**, one derived coefficient per fixed term — no product of two parameters). Terminal pin for the native `Z` **derived, never typed**: `Z* = A(1)(1−α₂β²)g / (1+α₁β+α₂β²)`, `g` = the same `gOwn` `pf_termpe` reads off `AU_IH_O`. Solve with `pf_solve_twin` on the same shock, same `res_carry`/`res_window`/guess/`tolmode`; report `log AU_IH` native − hand at Q1..Q40 and max|·| to Q400.
 **Refusal path, pre-registered:** if `pf_own_rate` refuses the native arm's terminal pin, or the native arm does not converge, **leg B REFUSES and is disclosed**; the row lands on leg A alone. That is *not* clause 1 (which covers the shipped PF-of-record path only) and *not* clause 4.
 
 ---
@@ -78,7 +78,7 @@
 7. **[instrument]** `mod_sha1` **UNCHANGED**; **0 of 145** legs move; `equivalence_legs.csv`, `equivalence_pin.txt`, `coverage_pin`, `zero_loaded_pin`, `twin_structure_pin` all byte-identical; mint files **stamps-only** (nothing minted); Check H rows: **this stage owns none**. *What else would produce "0 of 145":* the §8.1 failure mode — a probe that never ran, or that ran against a stale model. **Separated by C5** (entry/exit git hashes printed) **and by leg A's own non-zero wedge number**: a probe that produced 0 of 145 *and* a zero wedge has failed, not passed.
 8. **[production]** production's REGIME=1 (`au_pac.mod:2157`) is the SAME m=1 form with the same AR omission and no native machinery anywhere in the file `[stated]`. Predict the arithmetic transfers verbatim ⇒ this row **names a PRODUCTION TICKET, ticketed not fixed**.
 
-**P4b — the fragile pairs, stated before the data.** Every pair in `dd_twin/parity/biphasic_legs.csv` with `twin_lobe_ratio ≥ 0.95`, today:
+**P4b — the fragile pairs, stated before the data.** Every pair in `auspac/parity/biphasic_legs.csv` with `twin_lobe_ratio ≥ 0.95`, today:
 
 | shock/leg | twin_lobe_ratio | `t1b_sign_ok` today | `t1_label` today |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Under the refined 3(b) (§1.-299) an `INVERTED` label kills **only if `t1b_sign_
 - **C2 α provenance.** `α` read from `M_.params` after `pac.mce.parameters`; independently recompute `flip(a2alpha([ec;ar]))` in the probe; assert bit-equality. Fails if the compiled block's ec/ar mapping is not what the probe assumed.
 - **C3 additivity, swept.** `max_t |WEDGE − (S1+S2+S4)| ≤ FLOOR_A` over **all** of Q1..Q400 and on both paths — not only the quarters the report prints.
 - **C4 common driving path.** `max_t |y_arm − y_ARM0| == 0` **exactly** for every arm: a wedge may not come from a moved target.
-- **C5 nothing shipped moved.** `git hash-object` at entry and exit for `consumption_joint_mce.mod`, `consumption_joint.mod`, `dd_twin/blocks/*.mod`, `dynare/au_pac.mod`; equal, printed. Then run `python3 dd_twin/aux/check_mce_form.py` and require **PASS** (the §1.-310 C7 two-producers trap: a probe that leaves Form-A on disk has broken the PF-of-record).
+- **C5 nothing shipped moved.** `git hash-object` at entry and exit for `consumption_joint_mce.mod`, `consumption_joint.mod`, `auspac/blocks/*.mod`, `dynare/au_pac.mod`; equal, printed. Then run `python3 auspac/aux/check_mce_form.py` and require **PASS** (the §1.-310 C7 two-producers trap: a probe that leaves Form-A on disk has broken the PF-of-record).
 - **C6 tolerance rung.** Re-run leg A at two `FLOOR_A` scalings; a residual that does not shrink with the tolerance is an evaluator defect, not a wedge.
 - **C7 solver triple.** Print `dynatol.f/x/v` immediately before every PF solve and assert the canonical triple; §1.-310 withdrew a finding for exactly this.
 - **C8 units.** Assert the probe introduces no `/100` or `*100`; all arms differ only in the expectation term (diff the two generated `.mod` texts and assert exactly one equation differs).
@@ -119,7 +119,7 @@ Under the refined 3(b) (§1.-299) an `INVERTED` label kills **only if `t1b_sign_
 
 ## §5 TAG
 
-**M7A.** Probe run of record: `dd_twin/probes/mce_native_xcheck_report.txt`; earlier runs archived as `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/mce_native_xcheck_report_RUN{n}.txt`. No battery, no `.done`, no `mod_sha1` change. Token = the report's last line, in `pf_gn_wedge_probe`'s idiom: sources, shares, `FLOOR_A`, C1's visible failure size, VERDICT.
+**M7A.** Probe run of record: `auspac/probes/mce_native_xcheck_report.txt`; earlier runs archived as `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/mce_native_xcheck_report_RUN{n}.txt`. No battery, no `.done`, no `mod_sha1` change. Token = the report's last line, in `pf_gn_wedge_probe`'s idiom: sources, shares, `FLOOR_A`, C1's visible failure size, VERDICT.
 
 ---
 

@@ -15,7 +15,7 @@ the §1.-86 E2 backward leg already did it once, ad hoc.
 
 ## The change (harness only; no model equation or parameter moves)
 
-1. **`dd_twin/model/bw_resid_twin.m`** (new): the relative residual of a BACKWARD
+1. **`auspac/model/bw_resid_auspac.m`** (new): the relative residual of a BACKWARD
    path — every equation's residual divided by the scale of the variables it contains
    (read from the compiled sparse Jacobian, exactly `pf_resid_twin`'s construction),
    evaluated through `perfect_foresight_problem` on the lead-0 compile (PF ≡ backward,

@@ -7,7 +7,7 @@ Run of record: `h4_terminal_rule_report_H4A.txt` (**run 3**, after the verifier 
 
 Run 1 archived as `h4_terminal_rule_report_H4A_run1_CR1wall.txt` (log `_run1.log`), token `H4: FAIL -- C-R1;` — an instrument defect in this probe's own wall, not a reproduction failure (§4 below).
 
-- C-R8 START `:5-8`: `hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca`; reachable-path status lines **0**; `dd_twin/4c_H4.done` ABSENT `1`.
+- C-R8 START `:5-8`: `hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca`; reachable-path status lines **0**; `auspac/4c_H4.done` ABSENT `1`.
 - C-R8 END `:92-103`: hash `737d70bf9331…` (`== START: 1`); reachable set-equal `1`; `consumption_joint_mce.mod` restored to entry bytes `1`, `consumption_joint_hyb.mod` `1`; `.done` ABSENT `1`; `C-R8 : 1 | pins/legs unchanged : 1`.
 - C-R9 `:11` START and `:97` END: `CHECK Z: FAIL (41 finding(s))` — unchanged. Five sha1s `:12-16` == `:98-102`, each `(== START: 1)`: `equivalence_pin.txt 84cc20e6…`, `equivalence_legs.csv f4b33bfd…`, `biphasic_legs.csv 451e21c9…`, `fx_phase_pin.txt 9223c95d…`, `fx_q1_pos_pin.txt 825d6fe9…`.
 
@@ -60,7 +60,7 @@ relres: A 7.813e-16 / 1.149e-12; B 1.164e-15 / 1.230e-15; C 1.191e-15 / 1.639e-1
 
 ## (7) Tree
 
-`git status --short dd_twin/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`: untracked only — the two new probe files, the two reports (run 1 archived, run 2 of record), the two logs, the spec, this digest; plus the five aborted battery tokens (`L35A/L37A/L37B/L38A/L38B.done`) and two earlier probe reports that predate this row. No tracked file modified. `dd_twin/4c_H4.done`: absent.
+`git status --short auspac/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/`: untracked only — the two new probe files, the two reports (run 1 archived, run 2 of record), the two logs, the spec, this digest; plus the five aborted battery tokens (`L35A/L37A/L37B/L38A/L38B.done`) and two earlier probe reports that predate this row. No tracked file modified. `auspac/4c_H4.done`: absent.
 
 ## (8) RUN 3 — the C-R4 upgrade (`:83-92` of run 3)
 

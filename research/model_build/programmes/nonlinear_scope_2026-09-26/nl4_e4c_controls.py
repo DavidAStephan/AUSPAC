@@ -5,7 +5,7 @@ the new AU_IV_L law (dynare('consumption_joint', ...) regenerates it from blocks
 same event nl4_e4a_controls.m's own C-LIVE piece waits for -- this script reads the TEXT the battery
 already produced, so it needs no Dynare/MATLAB session of its own).
 
-NEG-LOCK (the lockstep's negative, §3 item 4): imports dd_twin/aux/check_identity_histories.py's
+NEG-LOCK (the lockstep's negative, §3 item 4): imports auspac/aux/check_identity_histories.py's
 own parse_mod/translate/make_env/load_dbase (never re-implemented) and evaluates the NEW joint
 AU_IV_L equation on evidence_E4c/pre/dbase_updated.mat -- the FROZEN pre-row history, which
 satisfies the OLD law (AU_IV_GAP*exp(AU_YSTAR_L) + AU_BUF_M), not the new one. It MUST breach:
@@ -22,9 +22,9 @@ A5's counts (AU_IV_GAP 0x; AU_IV_STOCK(-1) 1x; AU_YSTAR_L(-1) 1x; AU_IV_STOCK 2x
 its other readers -- AU_YHAT_DOM, AU_Q_DIV_L -- spec sec0 "AU_IV_GAP keeps readers").
 
 Usage:
-  python3 nl4_e4c_controls.py [--dd-root <dd_twin dir>] [--joint <path to a consumption_joint*.mod>]
+  python3 nl4_e4c_controls.py [--dd-root <auspac dir>] [--joint <path to a consumption_joint*.mod>]
                               [--dbase <path to the frozen pre-row dbase_updated.mat>]
-Defaults: --dd-root resolves like the apply script (parents[2]/dd_twin unless overridden);
+Defaults: --dd-root resolves like the apply script (parents[2]/auspac unless overridden);
 --joint defaults to <dd-root>/model/consumption_joint.mod; --dbase defaults to
 <repo>/research/model_build/programmes/nonlinear_scope_2026-09-26/evidence_E4c/pre/dbase_updated.mat.
 Exit 0 = both controls PASS/fired as required; 1 = a STOP."""
@@ -139,7 +139,7 @@ def main():
     a = ap.parse_args()
 
     dd_root = (pathlib.Path(a.dd_root).resolve() if a.dd_root
-               else pathlib.Path(__file__).resolve().parents[2] / 'dd_twin')
+               else pathlib.Path(__file__).resolve().parents[2] / 'auspac')
     repo = dd_root.parent
     joint_path = pathlib.Path(a.joint).resolve() if a.joint else dd_root / 'model' / 'consumption_joint.mod'
     dbase_path = (pathlib.Path(a.dbase).resolve() if a.dbase else

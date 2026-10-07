@@ -10,7 +10,7 @@
 > P55's rung L1. **Do not invoke this file.**
 
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (ff961077 at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object auspac/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (ff961077 at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **How to invoke, every session, unchanged:**
 
@@ -38,8 +38,8 @@ the acceptance wall of every port**.
 shocks)"* — and:
 
 ```
-matlab -batch "run('dd_twin/parity/run_equivalence_battery.m')"   # ~8 min
-python3 dd_twin/aux/check_equivalence.py                          # CHECK Z
+matlab -batch "run('auspac/parity/run_equivalence_battery.m')"   # ~8 min
+python3 auspac/aux/check_equivalence.py                          # CHECK Z
 ```
 
 **DONE = `DEFECT 0` on the certificate band B-STRICT** → write
@@ -137,7 +137,7 @@ example.
   compiled model and state it, or size it and record it (S-3). `lambda_rw_lvl = 0.055` and
   `kappa_w = 289.8781` are CLOSED items (register §5) — do not re-litigate them, port them.
 - ⚠ **`a_pQ_GST` = 0.05 is NOT CONSTRUCTIBLE** — there is no GST or tax-rate series in
-  `data/manual_data_quarterly.csv` or `dd_twin/data/build_dbase.m` (both checked at §1.-73). A
+  `data/manual_data_quarterly.csv` or `auspac/data/build_dbase.m` (both checked at §1.-73). A
   disclosed absence of the `a_ih_ph`/`a_ih_pnew` class; do not invent a proxy.
 - ⚠ **Predict WALL 6 from the companion's PERCEIVED persistence BEFORE running** (§1.-99: the
   ceiling for a kind-ll component is ≈0.98; 0.9775 was fine, 0.9863 was not). The pQ composite
@@ -158,7 +158,7 @@ example.
 ## §2 THE TEMPLATE PER ROW — P52's, plus what P53 and P54 added
 
 1. **Baseline, verified before anything:** eleven sealed tokens + Check W + guards T/U/V/W/X/Y +
-   Check Z at its pinned state + `git hash-object dd_twin/model/consumption_joint.mod` =
+   Check Z at its pinned state + `git hash-object auspac/model/consumption_joint.mod` =
    `twin_model_object.json`'s `stamp.mod_sha1` (§1.-139 F-1: it did not match, once).
 2. **Pre-register `DECISION_RULE_P5n.md`** (numbering tracks RUNS in order — P52, P53, P54, P55 → **the
    next is P56**) in `research/dd_twin_irf_replication_<date>/`: the block's ratchet number AFTER the
@@ -175,7 +175,7 @@ example.
 3. Read every value from `model_object.json` (`model_facts.py`); tag for Check V; archive natives
    **by re-running them, not by reading a regenerated artefact** (§3); visible bridges; Zimic-rename
    live laws; **never a belief-form combo in the LIVE target** (§1.-137(2)).
-4. **Re-run the CHAIN** (`matlab -batch "run('dd_twin/run_pilot.m')"`), never a block driver — a
+4. **Re-run the CHAIN** (`matlab -batch "run('auspac/run_pilot.m')"`), never a block driver — a
    block's consumers run downstream of it (`financial.m` derives the 10y EH weights from
    `au_taylor_rho`; the price block feeds the rule). Then, as SEPARATE background jobs:
    `run_pf_battery` → `run_rb3a_probe` → `run_shock_battery` → `run_phase_attribution` →
@@ -186,7 +186,7 @@ example.
    10 min — launch each with `nohup … &` and wait on `until ! pgrep -f <runner>; do sleep 20; done`.
 5. **Kill = stop + diagnose + preserve.** Copy the killed pass's reports to
    `research/…/p5n_killed/`, save the code as a patch (`git diff -- dd_twin documentation`), verify
-   the patch applies (`git apply --check`), restore `dd_twin/` and `documentation/` to HEAD, write
+   the patch applies (`git apply --check`), restore `auspac/` and `documentation/` to HEAD, write
    `FINDINGS_P5n.md`. **Never pin, lower or license off a killed run.** ⭑ **A kill is not a
    failure — diagnose it with a pre-registered probe.** P54's kill produced the measurement that
    re-ordered the whole plan; a kill you only report is worth a fraction of a kill you isolate.
@@ -225,11 +225,11 @@ example.
 - ⭑⭑⭑ **NEW — a probe that edits `simulation/estimation/*/parameter-values.inc` is a SILENT NO-OP
   for every MCE / phase-2 object.** `pf_phase0_probe:64` → `build_joint_pf`, which aggregates that
   folder; **`pf_phase2_probe:87` → `build_joint_mce()`, which TRANSFORMS
-  `dd_twin/model/consumption_joint.mod`** and never reads it. P54's probe came back **bit-identical
+  `auspac/model/consumption_joint.mod`** and never reads it. P54's probe came back **bit-identical
   in every digit** to the thing it was trying to change — *that* is the tell. Edit **both** sources,
   and treat a 4-significant-figure-identical result as a broken probe, never as a finding.
 - ⭑⭑ **NEW — the P48 "ARCHIVED NATIVE" template SELF-ERASES and will FAIL Check V.** It reads the
-  superseded value out of `dd_twin/aux/twin_model_object.json`, which the seal cycle **re-exports at
+  superseded value out of `auspac/aux/auspac_model_object.json`, which the seal cycle **re-exports at
   the end of every cycle** — so next run's "archive" is the PORTED value. Already true in
   `blocks/consumption_block_report.txt` (ARCHIVED NATIVE `au_ecm_pac_consumption` +0.2006000000 is
   byte-identical to its PORTED +0.2006000000 — inert only because they coincide). `check_provenance.py`

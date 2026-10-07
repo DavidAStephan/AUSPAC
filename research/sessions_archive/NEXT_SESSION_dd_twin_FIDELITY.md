@@ -114,7 +114,7 @@ certified answer.
    production's frozen literals **bit for bit** (24/24, 23/23, 21/21, 22/22; worst 4.716e-17).
    **The mint is not the obstacle.**
 2. The `_design2.mod` units **already exist and already do this** — they port each production
-   companion VERBATIM to mint the composite target. `dd_twin/README.md`: *"where a block's
+   companion VERBATIM to mint the composite target. `auspac/README.md`: *"where a block's
    production belief companion is ported VERBATIM"*. **The machinery is built.**
 3. §1.-134 measured the companion as the **largest single difference** — and the consumption
    expectation's dominant gap loading, the income ratio at **54.6 %**, has no twin counterpart.
@@ -146,7 +146,7 @@ That is a **derivable inventory** and it is stage 1.
 
 ## §5 ⛔ THE SEAL PROTOCOL — unchanged, and stage 3 will trigger it
 
-`dd_twin/parity/frozen_parity_record/MANIFEST.txt` reads `SEALED: yes`, and **Check W FAILS on any
+`auspac/parity/frozen_parity_record/MANIFEST.txt` reads `SEALED: yes`, and **Check W FAILS on any
 drift** — proved live at §1.-130, not assumed. A change that moves a battery number is a **ruled
 act**:
 
@@ -195,7 +195,7 @@ approaches** (**S-4** — a third attempt needs a *ruling*). Otherwise: **decide
    wrong.
 3. **Work one stage, one change at a time.**
 4. **Verify**: tokens; T/U/V/W/X/Y; the paper still builds; every new guard's visible-failing control.
-5. **Record**: a register entry, this file's §4 table updated in place, `dd_twin/README.md` given
+5. **Record**: a register entry, this file's §4 table updated in place, `auspac/README.md` given
    any new trap, memory updated, a findings memo written.
 6. **Re-invoke.** When all five of §1 hold, write `research/dd_twin_fidelity_<date>/FIDELITY_COMPLETE.md`
    and a final register entry, **then stop and say plainly that it is finished.**
@@ -232,7 +232,7 @@ so if it fails, the instrument is broken.** Make it an `assert` (§1.-131).
 
 **Judge by report tokens, never exit codes.** MATLAB segfaults at teardown; a `&&` chain that
 short-circuits leaves no report while reporting success. **Judge a report only after its run has
-settled.** Never `run()` twin scripts — call **BY NAME** with CWD = `dd_twin/model/`, through
+settled.** Never `run()` twin scripts — call **BY NAME** with CWD = `auspac/model/`, through
 `run_pf_battery.m` / `run_gate_only.m` / `run_parity.m` / `run_shock_battery.m`.
 ⛔ **Run `rb3a_probe` BEFORE the PF battery, never after.**
 

@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 606ed335 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-08 -->
 # ROW 0.8 (WORKFLOW_UNBLOCK W0.4) — THE STATIONARY-HOST ASSUMPTION IN `pf_gn_wedge_probe`
 Tag: NONE (instrument repair + a new control; no `.mod`, no pin, no wall, no battery)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76ef3d2
-Files: dd_twin/probes/pf_gn_wedge_probe.m, dd_twin/probes/pf_gn_parse_hosts.m, dd_twin/probes/pf_gn_g1_stationary_control.m, dd_twin/probes/run_pf_gn_g1_stationary_control.m, dd_twin/probes/pf_gn_g1_stationary_control_report.txt, dd_twin/probes/pf_gn_wedge_probe_report.txt, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW08_pf_gn_wedge_teardown.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76ef3d2
+Files: auspac/probes/pf_gn_wedge_probe.m, auspac/probes/pf_gn_parse_hosts.m, auspac/probes/pf_gn_g1_stationary_control.m, auspac/probes/run_pf_gn_g1_stationary_control.m, auspac/probes/pf_gn_g1_stationary_control_report.txt, auspac/probes/pf_gn_wedge_probe_report.txt, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW08_pf_gn_wedge_teardown.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_0.8/
 
 ## Object

@@ -26,8 +26,8 @@ therefore that vintage's output and **production is not re-run** (§4 non-negoti
 
 ## §1 WHAT THIS PASS BUILDS
 
-One new parity artefact, `dd_twin/parity/shock_battery.m` (+ `run_shock_battery.m`), writing
-`dd_twin/parity/shock_battery_report.txt`. It is a **new report, not an edit to a frozen one** —
+One new parity artefact, `auspac/parity/shock_battery.m` (+ `run_shock_battery.m`), writing
+`auspac/parity/shock_battery_report.txt`. It is a **new report, not an edit to a frozen one** —
 none of the eleven sealed reports is written by it, so **the seal is not touched and no battery
 token moves.** If any sealed report changes, that is **S-1** and this pass stops.
 
@@ -164,7 +164,7 @@ Any K firing **stops the pass at that point**, and the result is recorded before
 * **K4** — a certified cross-check between the CSV and the pin file **disagrees**. Driver §2:
   *"two independently generated certified artefacts must agree; if they ever stop, that is itself a
   finding."* Stop and record it as the pass's result.
-* **K5** — I find myself wanting to **edit `dd_twin/parity/twin_baseline.m`**, any block, or any
+* **K5** — I find myself wanting to **edit `auspac/parity/auspac_baseline.m`**, any block, or any
   shipped `.mod`. That is a **model change** wearing a measurement's clothes (driver §0's warning).
   **Stop.** A comparison is read-only with respect to the twin.
 * **K6** — the ATTRIBUTION REGISTRY grows an entry **after** seeing a miss it would excuse. ⛔ The

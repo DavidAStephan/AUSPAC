@@ -1,9 +1,9 @@
-function [oo, d] = pf_solve_twin(Tn, a, opt)
-% pf_solve_twin — ONE perfect-foresight solve of the twin's MCE variant, with the four
-% corrections §1.-81 measured. Register §1.-81. Runs with CWD = dd_twin/model/.
+function [oo, d] = pf_solve_auspac(Tn, a, opt)
+% pf_solve_auspac — ONE perfect-foresight solve of the auspac's MCE variant, with the four
+% corrections §1.-81 measured. Register §1.-81. Runs with CWD = auspac/model/.
 %
 % ⚠⚠⚠ WHY THIS FILE EXISTS, AND IT IS NOT THE REASON §1.-80 EXPECTED.
-% §1.-80 found that the forward twin solves at T = 80 and not at T = 160, ruled out the
+% §1.-80 found that the forward auspac solves at T = 80 and not at T = 160, ruled out the
 % horizon and the initial guess, and inferred that what remained was the TERMINAL
 % CONDITION. `pf_phase3_probe` measured it instead. The inference was wrong:
 %
@@ -62,14 +62,14 @@ function [oo, d] = pf_solve_twin(Tn, a, opt)
 %                condition at all. Reconstructed here from the model's own generated
 %                `dynamic_set_auxiliary_series`.
 %
-%   opt.termPE   terminal PE per host. §1.-80 pinned PE_{T+1} = 0; the twin's targets
+%   opt.termPE   terminal PE per host. §1.-80 pinned PE_{T+1} = 0; the auspac's targets
 %                DRIFT, so the stationary value is ec*g/(1-(1-ec)*beta). See
 %                `pf_termpe`, where g is MEASURED from each host's own target drift.
 %
 % Also pinned on every solve, both for stated reasons:
 %   options_.dynatol.* — dynare() hands back a FRESH options_ per compile (§1.-80).
 %   options_.no_homotopy — Dynare 7 runs a homotopy loop whose base scenario is
-%   oo_.steady_state repeated. The twin HAS no steady state (§1.-72), so only homotopy
+%   oo_.steady_state repeated. The auspac HAS no steady state (§1.-72), so only homotopy
 %   iteration 1 is an honest attempt and everything after it interpolates toward a
 %   non-solution. Off, so a failure is a failure and `deterministic_simulation.error` is
 %   readable as that attempt's final residual.
@@ -198,7 +198,7 @@ if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars)
             guard = guard + 1;
         end
         src = find(strcmp(M_.endo_names, nm), 1);
-        assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
+        assert(~isempty(src), 'pf_solve_auspac: cannot resolve lead auxiliary %s', av.orig_expr);
         oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end);
     end
 end
@@ -221,7 +221,7 @@ switch tolmode
         % ⚠⚠⚠ `dynatol.f` IS A STOPPING RULE. `d.relres` IS THE CORRECTNESS TEST.
         % Conflating them was the defect, and the §1.-94 scale-hygiene pass is what
         % exposed it: 'derived' was ALREADY a relative wall — 8*eps(S) ~ 1.78e-15*S —
-        % and it only ever passed because the twin's units were 1000x too big, so the
+        % and it only ever passed because the auspac's units were 1000x too big, so the
         % same relative demand bought a 1000x larger absolute budget. Measured at
         % §1.-94: the stacked PF Newton reaches ~2.7e-13 of max|endo| on this model, not
         % 1.78e-15, and the achieved ABSOLUTE residual does not move with the units
@@ -243,12 +243,12 @@ switch tolmode
         if isfield(opt, 'tolrel') && ~isempty(opt.tolrel)
             tolrel = opt.tolrel;
             assert(isscalar(tolrel) && isfinite(tolrel) && tolrel > 0, ...
-                   'pf_solve_twin: opt.tolrel must be a positive scalar');
+                   'pf_solve_auspac: opt.tolrel must be a positive scalar');
         end
         scale = max(abs(oo.endo_simul(isfinite(oo.endo_simul))));
         options_.dynatol.f = tolrel * scale;
     otherwise
-        error('pf_solve_twin: unknown tolmode ''%s''', tolmode);
+        error('pf_solve_auspac: unknown tolmode ''%s''', tolmode);
 end
 
 oo = perfect_foresight_solver(M_, options_, oo);
@@ -284,7 +284,7 @@ if polish && ~oo.deterministic_simulation.status && M_.maximum_lead > 0
         oo.deterministic_simulation.status = all(isfinite(resp)) && norm(resp, Inf) < options_.dynatol.f;
     end
 end
-d  = pf_resid_twin(oo, Tn, a);
+d  = pf_resid_auspac(oo, Tn, a);
 d.polish = npolish;
 d.tolf    = options_.dynatol.f;
 d.tolmode = tolmode;

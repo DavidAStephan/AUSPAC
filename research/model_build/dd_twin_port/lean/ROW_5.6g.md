@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 000c03fa | written: 2026-09-07 -->
 # ROW 22 (ledger 5.6g) — HOW FAR INSIDE THE WINDOW A TERMINAL PE ERROR IS ACTUALLY VISIBLE
 Tag: L53P (probe-only; L49A the battery of record — no `.mod`, no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/pf_termreach_probe.m, dd_twin/probes/pf_termreach_join.m, dd_twin/probes/pf_termreach_report.txt, dd_twin/probes/pf_termreach_report_T200.txt, dd_twin/probes/pf_termreach_report_T300.txt, research/model_build/dd_twin_port/lean/ROW_5.6g.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/pf_termreach_probe.m, auspac/probes/pf_termreach_join.m, auspac/probes/pf_termreach_report.txt, auspac/probes/pf_termreach_report_T200.txt, auspac/probes/pf_termreach_report_T300.txt, research/model_build/dd_twin_port/lean/ROW_5.6g.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6g/
 
 ## Object
@@ -28,7 +28,7 @@ claim below is made on the **scale-free** one.
 | P4 | ⭐⭐ **THE UNIT-FREE DISCRIMINATOR** — measured scale-free reach against the eigenvalue's **own** reach, per host, at both horizons — **calibrated against a SYNTHETIC pure-decay path under the identical rule**, so a homogeneous decay gives exactly 1.000 | ⛔ normalising by each object's own peak could build an `aa`-dependence into the statistic and manufacture the pattern with no feedback at all; C3 shows the raw integer rule is off by up to **25 %** where predicted `k` is ~3, which is why the calibrated ratio and not the raw one is the statistic |
 | P5 | no `.mod`, no coefficient, no pin, no wall, no leg scored; `consumption_joint.mod` `737d70bf9331` byte-identical entry and exit | probe-only row |
 
-## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/pf_termreach_report.txt`, token PASS)
+## VERDICT — 2026-09-07 (numbers from `auspac/probes/pf_termreach_report.txt`, token PASS)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐ **MET** | C1 = **0.000e+00** both horizons; C1b = **0.000e+00** (index map correct — bookkeeping) |

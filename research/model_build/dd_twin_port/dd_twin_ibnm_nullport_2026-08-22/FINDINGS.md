@@ -4,7 +4,7 @@
 
 Register §1.-97. Rule pre-registered in `DECISION_RULE.md` (this folder) before any evidence
 was gathered and not edited after. Production untouched; R6 holds; nothing committed by the
-delegate. New: `dd_twin/probes/rkb_channel_probe.m` (+ runner, tracked report).
+delegate. New: `auspac/probes/rkb_channel_probe.m` (+ runner, tracked report).
 
 **Verdict: the `[inferred]` scoping handed forward at §1.-96 SURVIVES verification, and one of
 its three refutation clauses turned up a live defect elsewhere — a tracked parity artefact that

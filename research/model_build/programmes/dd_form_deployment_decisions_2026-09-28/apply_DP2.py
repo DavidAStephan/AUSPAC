@@ -3,11 +3,11 @@
 mining elasticity: phi_fo_w_qn_m := phi_fo * eps_mining, eps_mining READ from evidence/dp2/tier0.txt's 'RULE eps_mining(Q100) = x' line
 (the arm and statistic named in specs/SPEC_DP2_mining_arm.md, committed before the measurement), never typed.
 Two anchors: blocks/consumption.m (the port line) and blocks/consumption.mod (the placeholder, set to the derived value).
-Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_DP2.py [--root <dd_twin dir>] [--dry]"""
+Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_DP2.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib, re
 args = sys.argv[1:]; dry = '--dry' in args
 here = pathlib.Path(__file__).resolve().parent
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else here.parents[1] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else here.parents[1] / 'auspac'
 SENT = 'ROW DP2 (R139'
 m = re.search(r'^RULE eps_mining\(Q100\) = ([0-9.]+)\s+-> phi_fo_w_qn_m := au_phi_fo \* eps_mining = ([0-9.]+) \* [0-9.]+ = ([0-9.]+)',
               (here / 'evidence' / 'dp2' / 'tier0.txt').read_text(), re.M)

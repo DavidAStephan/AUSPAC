@@ -22,11 +22,11 @@ night), §5, §6, §8, §9, then `WORKFLOW_STATUS.md` rows 4a-B2/B3/B4b/B7, 3.1�
 `ADJUDICATION_3_1_L31B.md` (the finding that shapes Phase 3).
 
 **V0** (workflow §3): `git status && git log --oneline -3` (dirty is expected this session — do not
-discard it), `python3 dd_twin/aux/check_repoint_readiness.py` (`endo 372 (aux 66) | exo 122 | param
-738 | mod_sha1 6d584195df63` unchanged since row 2.4c), `dd_twin/L32B.done` (the battery of record;
-0 aborts), the three `pf_termpe` lines in `dd_twin/L32B_pf.log`, `python3 dd_twin/aux/check_coverage.py`
-(157/377), `python3 dd_twin/aux/check_equivalence.py` (TOTALGAP 107 / INSIDE 18, 2 ACTIVE FRAGILE
-pairs), `zsh dd_twin/aux/run_guard_sweep.sh` (20 guards; Check O 26/63), `git ls-files dd_twin/ |
+discard it), `python3 auspac/aux/check_repoint_readiness.py` (`endo 372 (aux 66) | exo 122 | param
+738 | mod_sha1 6d584195df63` unchanged since row 2.4c), `auspac/L32B.done` (the battery of record;
+0 aborts), the three `pf_termpe` lines in `auspac/L32B_pf.log`, `python3 auspac/aux/check_coverage.py`
+(157/377), `python3 auspac/aux/check_equivalence.py` (TOTALGAP 107 / INSIDE 18, 2 ACTIVE FRAGILE
+pairs), `zsh auspac/aux/run_guard_sweep.sh` (20 guards; Check O 26/63), `git ls-files auspac/ |
 grep -o 'L[0-9]*[A-Z]*\.done' | sort | tail -2` (`L33*` free — do NOT reuse `L32*`, it is fully spent).
 
 **OPEN / BLOCKED ROWS TABLE** (read from `WORKFLOW_STATUS.md`; this session's candidates are marked ►):

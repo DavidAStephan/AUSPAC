@@ -9,7 +9,7 @@ regenerates it. The only script that writes that file is `hyb_monetary_irf.m`
 scores whatever hybrid model the previous leg happened to leave behind.
 
 ⛔ ROW 8.1 MET THE LOUD VERSION: the PF battery aborted before `hyb_monetary_irf` ran, the stale
-hybrid file lacked 8.1's three new exogenous, and `pf_map_twin` handed `pf_solve_twin:127` a zero
+hybrid file lacked 8.1's three new exogenous, and `pf_map_auspac` handed `pf_solve_auspac:127` a zero
 index -- an opaque `Index in position 2 is invalid` (§1.-412).
 ⛔⛔ THE SILENT VERSION IS WORSE AND IS NOT HYPOTHETICAL: a COEFFICIENT-ONLY change leaves every
 name list identical, so nothing throws and the HY column simply scores THE PREVIOUS MODEL. That is
@@ -32,7 +32,7 @@ compile must still appear exactly once.
 import os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-F = os.path.join(ROOT, 'dd_twin', 'probes', 'class_table_probe.m')
+F = os.path.join(ROOT, 'auspac', 'probes', 'class_table_probe.m')
 
 COMPILE = "dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');\n"
 
@@ -41,7 +41,7 @@ NEW = """% ⭐⭐⭐ ROW 11.6 (2026-09-13, register §1.-414): THIS PROBE BUILDS
 % of that file is hyb_monetary_irf.m -- LAST inside run_pf_battery.m, a different MATLAB process,
 % an earlier leg of run_step.sh. So the HY column of the D2/D3 instrument scored whatever the
 % previous leg left behind. Row 8.1 met the LOUD form (the PF battery aborted, the stale file
-% lacked 8.1's three new exogenous, and pf_map_twin handed pf_solve_twin:127 a zero index).
+% lacked 8.1's three new exogenous, and pf_map_auspac handed pf_solve_auspac:127 a zero index).
 % ⛔ The SILENT form is worse: a COEFFICIENT-ONLY change leaves every name list identical, so
 % nothing throws and this column simply scores THE PREVIOUS MODEL -- a wrong number, not a stop.
 % ⇒ the coupling is REMOVED rather than detected: same builder, same arguments as the exhibit's,

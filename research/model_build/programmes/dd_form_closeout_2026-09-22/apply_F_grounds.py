@@ -4,7 +4,7 @@ Every ABSENT row whose ground was DEFERRED ('constructible, not built') gets a F
 DEFERRED stays in the vocabulary -- a future row may need it -- but coverage_pin.txt now ratchets its count at 0."""
 import os, re, sys
 R = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.getcwd()
-PIN = os.path.join(R, 'dd_twin/aux/coverage_map_pin.txt')
+PIN = os.path.join(R, 'auspac/aux/coverage_map_pin.txt')
 TAG = '[R78 2026-09-22, was DEFERRED] '
 OOC_EULER = 'OUT-OF-CHARTER: ' + TAG + 'the real-rate Euler channel exists to carry alpha_c_r, which is 0 and LOAD-BEARING (CLAUDE.md closed item; bounding device B; workflow row F.7). '
 OOC_REP = 'OUT-OF-CHARTER: ' + TAG + 'reporting-only in effect (read by no behavioural equation in production), SUBST at most if built, and no dd-form consumer -- no RDP table, forecast product or gate reads it. The recipe below is kept. '
@@ -12,10 +12,10 @@ GROUND = {
  'pv_r_lh_gap': OOC_EULER, 'dln_c_star_bar': OOC_EULER, 'dln_ih_star_bar': OOC_EULER,
  'ln_C_star':  'DESIGN: ' + TAG + 'an ll-form TREND LEVEL; the dd form has no such object -- the host\'s composite target carries the trend itself (gate G9). ',
  'ln_IH_star': 'DESIGN: ' + TAG + 'an ll-form TREND LEVEL; the dd form has no such object -- the host\'s composite target carries the trend itself (gate G9). ',
- 'dln_wdr': 'DESIGN: ' + TAG + 'the twin holds world demand as the exogenous LEVEL AU_WDR_L and the shock battery perturbs it directly (eps_wdr, a permanent level shift); a law on two shocks would be a second copy of an exogenous series. ',
- 'ln_wdr':  'DESIGN: ' + TAG + 'the twin holds world demand as the exogenous LEVEL AU_WDR_L and the shock battery perturbs it directly (eps_wdr, a permanent level shift); a law on two shocks would be a second copy of an exogenous series. ',
- 'sup_rec_E': 'DESIGN: ' + TAG + 'the twin has ONE GDP -- the expenditure-side level identity -- and since M1 (register 1.-510) sector output adds up to it EXACTLY through AU_Q_WEDGE; a term reconciling a supply-side GDP with an expenditure-side one has nothing to reconcile. ',
- 'ln_Q_nonfarm': 'DESIGN: ' + TAG + 'since M1 the level is AU_YER - AU_Q_AG by subtraction of two levels the twin carries; an equation would be a second copy. The GAP form AU_YHAT_NONFARM stays the PORT. ',
+ 'dln_wdr': 'DESIGN: ' + TAG + 'the auspac holds world demand as the exogenous LEVEL AU_WDR_L and the shock battery perturbs it directly (eps_wdr, a permanent level shift); a law on two shocks would be a second copy of an exogenous series. ',
+ 'ln_wdr':  'DESIGN: ' + TAG + 'the auspac holds world demand as the exogenous LEVEL AU_WDR_L and the shock battery perturbs it directly (eps_wdr, a permanent level shift); a law on two shocks would be a second copy of an exogenous series. ',
+ 'sup_rec_E': 'DESIGN: ' + TAG + 'the auspac has ONE GDP -- the expenditure-side level identity -- and since M1 (register 1.-510) sector output adds up to it EXACTLY through AU_Q_WEDGE; a term reconciling a supply-side GDP with an expenditure-side one has nothing to reconcile. ',
+ 'ln_Q_nonfarm': 'DESIGN: ' + TAG + 'since M1 the level is AU_YER - AU_Q_AG by subtraction of two levels the auspac carries; an equation would be a second copy. The GAP form AU_YHAT_NONFARM stays the PORT. ',
 }
 for n in ('ln_m_e_level', 'ln_m_e_eq', 'm_e_gap', 'dln_m_e'):
     GROUND[n] = 'DATA-BLOCKED: ' + TAG + 'no energy-import VOLUME series is in the repo -- data/abs_6457_mpi_fuels.csv is a PRICE index (register 1.-186(2)) [stated by this pin; ABS not searched again]. The energy import DEFLATOR AU_PI_M_E is carried. '

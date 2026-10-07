@@ -1,13 +1,13 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 7.3 — THE RULING: `STANDING_CLAUSES.md` v2, clause 3′, and what is retired with clause 3
 Tag: L49I (INSTRUMENT + RULING — no `.mod` change, no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5
 <!-- ⚠ THE CITATION IS THE **v1** SHA DELIBERATELY: this row is the one that appends v2, so it is
      written under v1 and cannot cite its own output. check_stage S2 was taught at this row to
      accept a cited sha that is a PAST VERSION of the file in git history, printing it as such --
      otherwise an append-only file's own append would retroactively falsify every prereg written
      before it, which is S2 punishing the discipline it exists to enforce. -->
-Files: dd_twin/aux/STANDING_CLAUSES.md, dd_twin/aux/clause3_scan.py, dd_twin/aux/check_stage.py, dd_twin/parity/class_bands.txt, dd_twin/aux/check_three_regime.py, dd_twin/run_step.sh, dd_twin/aux/p_entries.py, dd_twin/aux/p_entries_report.txt, research/model_build/dd_twin_port/lean/ROW_7.3.md
+Files: auspac/aux/STANDING_CLAUSES.md, auspac/aux/clause3_scan.py, auspac/aux/check_stage.py, auspac/parity/class_bands.txt, auspac/aux/check_three_regime.py, auspac/run_step.sh, auspac/aux/p_entries.py, auspac/aux/p_entries_report.txt, research/model_build/dd_twin_port/lean/ROW_7.3.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_7.3/
 
 ## Object
@@ -38,7 +38,7 @@ verdicts unreadable — and the file's **kill** now comes from clause 3′.
 ## VERDICT — 2026-09-12 (scored under the **v1** clause set, which is the set this row replaces)
 | # | MET? | evidence |
 |---|---|---|
-| P1 | **MET** | `clause3_scan.py`'s `class_signs()` reads `dd_twin/parity/class_bands.txt` — the same file, the same SIGN column and the same `#SIGN` block as `check_three_regime.py`'s D3. The token line is now `CLAUSE 3': PASS -- no kill` and the return value is clause 3′'s; the v1 kill list prints as *"WOULD HAVE BEEN a v1 clause-3 kill … now a DISCLOSURE"* (empty today) |
+| P1 | **MET** | `clause3_scan.py`'s `class_signs()` reads `auspac/parity/class_bands.txt` — the same file, the same SIGN column and the same `#SIGN` block as `check_three_regime.py`'s D3. The token line is now `CLAUSE 3': PASS -- no kill` and the return value is clause 3′'s; the v1 kill list prints as *"WOULD HAVE BEEN a v1 clause-3 kill … now a DISCLOSURE"* (empty today) |
 | P2 | ⭐⭐ **MET, 6 of 6** | the standing OPENs are `eps_g/cpi_inflation_yy_pp`, `eps_g/policy_rate_ann_pp`, `eps_s/policy_rate_ann_pp`, `eps_tot_perm/dwelling_investment_pct`, `eps_tot_perm/policy_rate_ann_pp`, `eps_wdr/business_investment_pct`. **Every one is a WRONG SIGN that D §2 records independently** — §2.2 "−0.039 %/q → WRONG SIGN" and "−0.056 → WRONG SIGN vs ECB"; §2.3's `eps_s` policy rate is the class table's own OPPOSED cell; §2.4 "+0.068 → WRONG SIGN" and "−0.048 → WRONG SIGN"; §2.5 "−0.134 → WRONG SIGN". Nothing invented, nothing D names omitted |
 | P3 | **MET** | all six print `o OPEN … standing, NOT this stage's`; `CLAUSE 3': PASS`. A LOST sign would print `⛔ KILL … THE STAGE LOST THE SIGN` |
 | P4 | **MET** | S2 on rows 7.1 / 7.2 / 7.3 (cited `2e6547d5`) and on the older row 5.2 (`10cca76e`) all print `a PAST version … ACCEPTED`; a sha that is no blob of the file still fails |

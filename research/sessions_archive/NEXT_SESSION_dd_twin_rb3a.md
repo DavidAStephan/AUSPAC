@@ -12,12 +12,12 @@ delegated-implement freely, but the deliverable is a **phase-0-style feasibility
 kill criteria pre-registered**, and the ⛔ points below are memo-and-STOP.
 
 **Read first, in order:** register **§1.-100** and **§1.-99** (then §1.-98/-97/-96/-95, and the
-[dd-twin] chain §1.-89..94 as needed); `dd_twin/README.md` **top-to-bottom once per fresh
+[dd-twin] chain §1.-89..94 as needed); `auspac/README.md` **top-to-bottom once per fresh
 context** — it is the trap ledger and its newest entries are all from this chain;
 `research/model_build/dd_twin_port/dd_twin_checkpoint_b_2026-08-22/DECISION_MEMO.md` **§3 and the RULING** — that is the
-ruling this session executes, and it is the authority for scope; `dd_twin/blocks/financial.mod`
+ruling this session executes, and it is the authority for scope; `auspac/blocks/financial.mod`
 top-to-bottom (the block being changed, and its header already argues the design);
-`dd_twin/model/build_joint_mce.m` (the transform being extended). For the template of a
+`auspac/model/build_joint_mce.m` (the transform being extended). For the template of a
 pre-registered pass, `research/model_build/dd_twin_port/dd_twin_ih_port_2026-08-22/DECISION_RULE.md` + `FINDINGS.md`
 remain the worked example; for a pre-registered pass that **killed**, read
 `research/model_build/dd_twin_port/dd_twin_nnm_port_2026-08-22/FINDINGS.md` — it is the more useful one here.
@@ -41,7 +41,7 @@ Memory: `project_dd_twin_trade_classc_2026_08_22` and neighbours.
   parity 2 `ALL WALLS PASS` (`T_shk` 346, `T_valid` 520) · parity 3 `WALLS PASS` · cutover
   `ALL WALLS PASS` · `PF PHASE-0/2: PASS` (LEG C **1.177e-04** under the unwidened 1e-3) ·
   §6.3 `ALL WALLS PASS` · §6.2 MISS-attributed · `RKB`/`PIGAP`/`UGAP`/`HD CHANNEL PROBE: PASS` ·
-  **`CHECK T: PASS`** (`python3 dd_twin/aux/check_twin_claims.py`, MATLAB-free, ~1s).
+  **`CHECK T: PASS`** (`python3 auspac/aux/check_auspac_claims.py`, MATLAB-free, ~1s).
 
 ---
 
@@ -52,7 +52,7 @@ Memory: `project_dd_twin_trade_classc_2026_08_22` and neighbours.
 `build_joint_mce.m` rewrites **the ten PAC hosts only**, recognised by shape, and asserts it
 found exactly ten. The financial block's two forward objects are different shapes and are left
 running the **perceived AR companion** under PF. Consequence, measured in
-`dd_twin/parity/pf_e2_e3_report.txt` (E3, +100bp announced at Q1 and dated at quarter k):
+`auspac/parity/pf_e2_e3_report.txt` (E3, +100bp announced at Q1 and dated at quarter k):
 
 | impact (Q1) response | k=1 | k=4 | k=8 | k=12 | k=16 |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ correct. The twin's non-PAC forward machinery is not production-shaped **in eith
 
 ### §2 — The two objects, read from the compiled twin
 
-`dd_twin/blocks/financial.mod`:
+`auspac/blocks/financial.mod`:
 
 ```
 [name='AU_I10Y_GAP']   AU_I10Y_GAP = au_i10y_i0*AU_I_GAP + au_i10y_i1*AU_I_GAP(-1) + res_AU_I10Y;
@@ -171,7 +171,7 @@ pay-vs-disclose memo, and the roadmap ledger's stage 3 closes.
   wall (B1 refuted at §1.-93).
 * **`pval` vs `pval_block`**: a block's PERCEIVED companion law is not cherrypicked, so `pval`
   correctly asserts on it — use `pval_block`. It has now taken down three scripts.
-* **Run `python3 dd_twin/aux/check_twin_claims.py` (CHECK T) after any prose edit and after any
+* **Run `python3 auspac/aux/check_auspac_claims.py` (CHECK T) after any prose edit and after any
   block gains or loses a realized law.** It is MATLAB-free and takes a second. ⚠ It reads
   VARIABLE NAMES and a table of capability phrases; **a claim phrased in English is still
   invisible** — extend the CLASS C table when a fossil turns up.

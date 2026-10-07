@@ -10,14 +10,14 @@ Read `research/sessions_archive/workflow_sep2.md` §1, §1.1 and §2A, then the 
 entries §1.-288, §1.-289, §1.-290 and §1.-291 in `research/open project issues.md`, and the SYNTHESIS row
 T18 (`SYNTHESIS_AND_WORKFLOW.md` §3, and §7.5 row M5). Verify §1's table before touching anything:
 `git status && git log --oneline -6` (head `bab64883`, tree CLEAN and PUSHED),
-`python3 dd_twin/aux/check_repoint_readiness.py` (`endo 362 (aux 66) | exo 121 | param 723 | mod_sha1 e24c88a3244f`),
-`dd_twin/L23B.done` (0 aborts; C, T, U, Q, O PASS; Z 44 all pinned; W and BR FAIL by design),
-`grep 'pf_termpe: AU_PQ_NM' dd_twin/L23B_pf.log` (gObs +1.3509e-02 -> NOMINAL, distance 0.604, p 1.27177).
+`python3 auspac/aux/check_repoint_readiness.py` (`endo 362 (aux 66) | exo 121 | param 723 | mod_sha1 e24c88a3244f`),
+`auspac/L23B.done` (0 aborts; C, T, U, Q, O PASS; Z 44 all pinned; W and BR FAIL by design),
+`grep 'pf_termpe: AU_PQ_NM' auspac/L23B_pf.log` (gObs +1.3509e-02 -> NOMINAL, distance 0.604, p 1.27177).
 
 **The audit ledger is the spine of this session.** Every stage you land, revert or rule updates its row
 (status, battery tag, register §, date, note) in the same commit as the register entry and the battery token.
 Cite `SYNTHESIS_AND_WORKFLOW.md` §7 for what each row means; never rewrite the SYNTHESIS, only the ledger. Run
-`python3 dd_twin/aux/check_workflow_status.py` (Check O) after every ledger edit. Every stage gets a prereg under
+`python3 auspac/aux/check_workflow_status.py` (Check O) after every ledger edit. Every stage gets a prereg under
 driver §6 in `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/` whose clause 3 carries the R8 sentence verbatim (driver §6) and
 whose clause 3(b) is tied to `biphasic_legs.csv`'s `T1:LOBE-ORDER` / `T1:INVERTED` label; snapshot the pre-stage
 files and `equivalence_legs.csv` before the first edit; one battery per stage (`zsh <abs path>/dd_twin/run_step.sh
@@ -26,7 +26,7 @@ pass before the commit; commit and push each LANDED stage on its green state, an
 finding, with the register entry and the ledger row in the same commit.
 
 **1. Row 4b-M5 first — `pf_termpe`'s third BGP rate (T18). It gates row 2.2.** §1.-290 measured that
-`pf_termpe/pf_bgp_drift` (`dd_twin/model/pf_termpe.m`) knows two rates — REAL `gR` = the `AU_ELS_L` trend
+`pf_termpe/pf_bgp_drift` (`auspac/model/pf_termpe.m`) knows two rates — REAL `gR` = the `AU_ELS_L` trend
 (5.560e-3/q) and NOMINAL `gN = gR + au_pi_ss/100` (1.181e-2/q) — and classifies the PRICE host `AU_PQ_NM` as
 NOMINAL at gObs 1.3509e-02, p = 1.27, i.e. already ABOVE the nominal rate, 0.604 of the 0.45·gap wall. A
 price-LEVEL host's balanced drift is `au_pi_ss/100` = 6.25e-3/q, a rate the classifier does not carry; STAGE 3b on
@@ -45,7 +45,7 @@ top of row 2.1 took gObs to 1.518e-02 and the whole PF half (phase-2 probe, `pf_
   admit a third rate `gP = au_pi_ss/100` for price-level hosts, or derive g per host from its target law —
   with a control that can be seen to fail (the L22B abort message, `archive_row22R_3b_L22B/pf_abort_message.txt`,
   is the negative control: the changed classifier must classify the L22B drift and must STILL refuse a
-  genuinely mixed drift). `dynare/` is read-only; `dd_twin/model/pf_termpe.m` is the twin's. Do not widen the
+  genuinely mixed drift). `dynare/` is read-only; `auspac/model/pf_termpe.m` is the twin's. Do not widen the
   0.45 wall — a wider wall is the relaxed-guard move §1.-249 forbids; a NAMED rate is the fix.
   Ledger row 4b-M5 -> LANDED (or RULED, if the measurement shows the drift is the model's and not the
   instrument's — then it is referred up as a §8 ruling and row 2.2 stays BLOCKED, stated plainly).

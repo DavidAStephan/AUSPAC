@@ -206,7 +206,7 @@ def controls(ledger, pin):
     return ok
 
 def main():
-    print('dd-twin CHECK Z -- the equivalence ratchet (rule P51)')
+    print('dd-auspac CHECK Z -- the equivalence ratchet (rule P51)')
     ledger = read_ledger(LEDGER); pin = read_pin(PIN)
     if '--controls' in sys.argv:
         print('CONTROLS (each must fire as stated):')

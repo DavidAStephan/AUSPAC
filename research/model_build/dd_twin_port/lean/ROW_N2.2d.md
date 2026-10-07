@@ -3,7 +3,7 @@
      ⚠ PRODUCTION's stamp. Claims are against the dd-form twin at the REVERTED L106A state (consumption_joint.mod 8a0a94e621fc). -->
 
 <!-- ⛔ MEASURE ONLY: ONE no-shock MCE solve (relres 7.195e-16). No .mod edit, no recompile, no parameter change.
-     Probe dd_twin/probes/n22d_uref_baseline.m; evidence ROW_N2_2d/. Prompted by the principal's question
+     Probe auspac/probes/n22d_uref_baseline.m; evidence ROW_N2_2d/. Prompted by the principal's question
      "have we cross-checked the production version for clues?" -- the answer was no, and it broke the row open. -->
 
 ## 1. The production cross-check that prompted this

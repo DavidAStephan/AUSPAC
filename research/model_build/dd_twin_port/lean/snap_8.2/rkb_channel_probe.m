@@ -1,8 +1,8 @@
 % rkb_channel_probe — DOES A POLICY INNOVATION REACH BUSINESS INVESTMENT THROUGH THE
-% USER COST, AND HOW MUCH OF THE TWIN'S RESPONSE DOES THAT CHANNEL CARRY?
+% USER COST, AND HOW MUCH OF THE AUSPAC'S RESPONSE DOES THAT CHANNEL CARRY?
 %
 % ⚠ WHY THIS PROBE EXISTS. The stage-3 rollout scoped `ib_nm` as a likely NULL PORT —
-% both drivers of production's live target (au_pac.mod:2147) already have twin
+% both drivers of production's live target (au_pac.mod:2147) already have auspac
 % counterparts, so there is no missing belief-layer state to port and the block's
 % 0.9355 relative miss on parity 1 is a channel-STRENGTH result rather than a
 % target-CONTENT gap. That scoping was `[inferred]`. The pre-registered rule
@@ -11,8 +11,8 @@
 %
 %   the tracked parity/monetary_irf_report.txt ASSERTS IN PROSE that AU_RKB_GAP is
 %   "driven by its own residual alone" and that "THERE IS STILL NO TERM STRUCTURE IN
-%   THE TWIN". Both sentences predate §1.-74 (which built blocks/financial.mod) and
-%   §1.-77, and the same report's own WALL P13/P14 read a twin 10y response. An
+%   THE AUSPAC". Both sentences predate §1.-74 (which built blocks/financial.mod) and
+%   §1.-77, and the same report's own WALL P13/P14 read a auspac 10y response. An
 %   artefact that contradicts itself cannot adjudicate its own claim.
 %
 % So the channel is MEASURED, on the shock it is about. ⚠ Note this is the OPPOSITE
@@ -33,17 +33,17 @@
 % NOTHING IS CHANGED. No wall is added to the battery, no parameter is left moved: both
 % overrides are restored and the restoration is ASSERTED at the end of the script.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with probes/ on the path.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with probes/ on the path.
 % Judge by rkb_channel_probe_report.txt's final token, never the exit code (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'rkb_channel_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'rkb_channel_probe: CWD must be auspac/model');
 assert(any(strcmp(M_.endo_names, 'AU_RKB_GAP')),  'rkb_channel_probe: AU_RKB_GAP is not in the joint model');
 assert(any(strcmp(M_.endo_names, 'AU_I10Y_GAP')), 'rkb_channel_probe: AU_I10Y_GAP is not in the joint model');
 root   = fileparts(pwd);
 repo   = fileparts(root);
 report = fullfile(root, 'probes', 'rkb_channel_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin USER-COST CHANNEL PROBE — is the ib_nm rate channel LIVE, and what does it carry?\n');
+frep('dd-auspac USER-COST CHANNEL PROBE — is the ib_nm rate channel LIVE, and what does it carry?\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 % ---------------------------------------------------------------- the wiring, READ
@@ -73,7 +73,7 @@ frep('§2 THE SHOCK: 100bp eps_i = %.4f %%/q, READ from dynare/pins/CURRENT_IRF_
 frep('  (read-only; the same convention parity 1 uses, never hardcoded here)\n\n');
 
 T = 60;
-[init, innov0, exon, last] = twin_baseline(T);
+[init, innov0, exon, last] = auspac_baseline(T);
 ishk = find(strcmp(exon, 'res_AU_I_GAP'));
 assert(~isempty(ishk), 'rkb_channel_probe: res_AU_I_GAP is not an exogenous of the joint model');
 rs = (last+1):(last+T);
@@ -161,8 +161,8 @@ frep('\nPARAMETER RESTORATION asserted (no override is left applied): %s\n', str
 frep('\n§7 WHAT THIS SETTLES, and what it does NOT.\n');
 frep('SETTLED: the rate channel into non-mining investment is LIVE and carries the sign\n');
 frep('production''s spec implies. The superseded prose in parity/monetary_irf.m — "AU_RKB_GAP,\n');
-frep('whose law in the twin is driven by its own residual alone" and "THERE IS STILL NO TERM\n');
-frep('STRUCTURE IN THE TWIN" — was written before §1.-74 built blocks/financial.mod and is\n');
+frep('whose law in the auspac is driven by its own residual alone" and "THERE IS STILL NO TERM\n');
+frep('STRUCTURE IN THE AUSPAC" — was written before §1.-74 built blocks/financial.mod and is\n');
 frep('REFUTED by this measurement. It is corrected in the generator, dated, not deleted.\n');
 frep('NOT SETTLED, and it is the point: the channel is live and STILL small. That is the\n');
 frep('§1.-79 D2 weak-rate-channels debt, which §1.-91 ruled is paid by the R-B3(a) probe —\n');

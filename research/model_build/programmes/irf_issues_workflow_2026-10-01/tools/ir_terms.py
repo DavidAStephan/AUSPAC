@@ -15,7 +15,7 @@ LHS - sum(terms) on each path separately and must be ~0 (to the solver's toleran
   --depth N   also split a term of the form  param*(a + b - c)  into  param*a, param*b, -param*c, N levels down (default 1)
   --scale K   multiply every printed contribution by K (e.g. 4 for annualised %/q terms; 100 for fraction -> pp)
 
-The equations are read from dd_twin/model/<model>/model/json/modfile-original.json, <model> being the name the dump's _params.csv
+The equations are read from auspac/model/<model>/model/json/modfile-original.json, <model> being the name the dump's _params.csv
 records (M_.fname), so a forward-regime dump is decomposed against ITS OWN model's equations.
 """
 import argparse, ast, csv, json, math, os, re, sys
@@ -48,7 +48,7 @@ def load_params(d, arm, reg):
 
 
 def load_eqs(model):
-    f = os.path.join(ROOT, 'dd_twin', 'model', model, 'model', 'json', 'modfile-original.json')
+    f = os.path.join(ROOT, 'auspac', 'model', model, 'model', 'json', 'modfile-original.json')
     with open(f) as fh:
         return json.load(fh)['model'], f
 

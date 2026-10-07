@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 933ad2a | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 13 (ledger 5.6e) — eps_c's REFUSAL: IS IT THE REGIME, THE SOLVER PATH, OR THE HORIZON?
 Tag: L50P (PROBE-ONLY — no `.mod` change, no battery owed; `L49A` the battery of record)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/epsc_path_regime_probe.m, dd_twin/probes/run_epsc_path_regime_probe.m, dd_twin/probes/epsc_path_regime_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6e.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/epsc_path_regime_probe.m, auspac/probes/run_epsc_path_regime_probe.m, auspac/probes/epsc_path_regime_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6e.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6e/
 
 ## Object

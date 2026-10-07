@@ -52,7 +52,7 @@ and it IS present (`AU_IAD`)** — the list has grown since it was measured.
 `w_F w_G w_H w_N` · `w_G_res tau_G_res tr_H_fisc b_ROW` · `rev_res_gap gov_debt_res
 tau_CIT_gap cp_gap`.
 
-**Home:** `dd_twin/blocks/fiscal.{mod,m}`. ⭐ That block's own report ends *"NAMED DEBT:
+**Home:** `auspac/blocks/fiscal.{mod,m}`. ⭐ That block's own report ends *"NAMED DEBT:
 production's fiscal RULE is not ported. The twin has no debt, no deficit and no tax block, so a
 rule reacting to any of them would be reacting to nothing."* **This step pays that named debt.**
 
@@ -61,7 +61,7 @@ rule reacting to any of them would be reacting to nothing."* **This step pays th
 ## §2 ⭐⭐⭐ THE FINDING THAT SETS THE PREDICTIONS: THIS BLOCK IS A **DYNAMIC SINK**
 
 **Measured, not assumed** — none of the 27 names exists twin-side, and **no existing twin equation
-reads any of them** (grep over `dd_twin/blocks/*.mod`, all 27 uppercased: zero hits).
+reads any of them** (grep over `auspac/blocks/*.mod`, all 27 uppercased: zero hits).
 
 In **production** the block is very live — it escapes through four routes:
 

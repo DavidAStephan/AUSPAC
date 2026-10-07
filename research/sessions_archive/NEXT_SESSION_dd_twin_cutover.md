@@ -13,14 +13,14 @@ Supersedes `NEXT_SESSION_dd_twin_stopping_rule.md` and `NEXT_SESSION_dd_twin_con
 
 **Read first:** register **§1.-118**, §1.-117, §1.-116, §1.-115 — then the roadmap's **stage 6** row
 and scoping §6 tail + §8. Memos `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P23,P21_P22,P20,P18,P16}.md`.
-`dd_twin/README.md` — the newest trap blocks are this chain's.
+`auspac/README.md` — the newest trap blocks are this chain's.
 
 ---
 
 ## §0 STATUS after PASS 24 (§1.-119, 2026-08-23) — read this before §2 or §3
 
-* **§3(1) IS DONE.** The guard exists: `python3 dd_twin/aux/check_twin_irf.py` (**CHECK U**),
-  with `dd_twin/aux/twin_irf_pin.txt`. **16 stale live claims corrected at the generator**,
+* **§3(1) IS DONE.** The guard exists: `python3 auspac/aux/check_auspac_irf.py` (**CHECK U**),
+  with `auspac/aux/auspac_irf_pin.txt`. **16 stale live claims corrected at the generator**,
   battery-clean (11/11 tokens, every achieved solve residual bit-identical).
   ⛔⛔ **The worst was not an IRF number — it was the §6.2 exhibit's ATTRIBUTION paragraph,
   i.e. the evidence §2's ratification reads**: it promised the misses *"close at stage 3"* when
@@ -177,7 +177,7 @@ untouched. Do not let the blocker's closure read as D1's.
 
 Judge by report **tokens**, never exit codes — ⚠ and a shell `&&` chain that short-circuits leaves
 **no report at all** while the task still reports success (hit this session). MATLAB segfaults at
-teardown. Never `run()` twin scripts — call BY NAME with CWD = `dd_twin/model/`, through
+teardown. Never `run()` twin scripts — call BY NAME with CWD = `auspac/model/`, through
 `run_pf_battery.m` / `run_gate_only.m` / `run_parity.m` / `run_rb3a_probe.m`. `dynatol.f` is a
 **stopping** rule; `d.relres` is the **correctness** test. Print `d.ok`/`d.iter`/`d.tolf`/`d.absres`/
 `d.fp` **for every solve an item needs, not only the one that has failed before**. A diverged ramp is

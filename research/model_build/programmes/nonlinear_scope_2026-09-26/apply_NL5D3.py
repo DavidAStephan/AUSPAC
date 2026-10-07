@@ -14,7 +14,7 @@ NORMALISATION au_pcom_norm) onto mining's own EXACT nominal aggregates: au_chi_c
 (AU_GOS_M/AU_YEN - au_gosm_y0) [CIT on profits] + au_chi_roy_vn*100*(AU_VN_M(-1)/AU_YEN(-1) -
 au_vnm_y0) [royalties, ad valorem, one-quarter lag as before]. The four new parameters are all
 DERIVED at fiscal.m's launch date e7t1 (unit price pass-through, DISCLOSED): s_vn0 = VN_M(e7t1)/
-AU_YEN(e7t1); chi' = production's chi_cit_gdp / chi_roy_gdp (READ, never ported into a twin
+AU_YEN(e7t1); chi' = production's chi_cit_gdp / chi_roy_gdp (READ, never ported into a auspac
 parameter -- the two e7map rows that fed them are DELETED) divided by s_vn0; au_gosm_y0 and
 au_vnm_y0 are set so REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, <= 1e-12).
 
@@ -43,9 +43,9 @@ model and wait on the NL5 battery / research/model_build/programmes/nonlinear_sc
 No new equation NAME is introduced (AU_REV_RES_GAP already sits in fiscal.m's cherrypick list from
 STEP E) -- only its RHS and its four feeding parameters change, so the cherrypick list is untouched.
 
-Usage: python3 apply_NL5D3.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL5D3.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL5-D3'
 def edit(rel, pairs):
@@ -58,7 +58,7 @@ def edit(rel, pairs):
     p.write_text(t); print(f'apply_NL5D3: edited {rel} ({len(pairs)} anchors)')
 
 # ==================================================================================================
-# E1-E7: dd_twin/blocks/fiscal.mod -- AU_GOS_M/AU_VN_M foreign reads, the four dead-name removals
+# E1-E7: auspac/blocks/fiscal.mod -- AU_GOS_M/AU_VN_M foreign reads, the four dead-name removals
 # (AU_PCOM_L varexo, au_chi_cit_gdp, au_chi_roy_gdp, au_pcom_norm) paired with the four new
 # parameter declarations/placeholders, and the REV_RES_GAP law itself.
 # ==================================================================================================
@@ -112,7 +112,7 @@ edit('blocks/fiscal.mod', [
     # ---- E7: the [S16] prose block + the REV_RES_GAP law itself ----
     ("  // [S16] RESOURCE-FISCAL FLOW (au_pac.mod:2951), pp of GDP.\n"
      "  // ⛔⛔ THE ONE PLACE A NAME MATCH WOULD HAVE BEEN WRONG. Production's pcom_level has\n"
-     "  // SS = 0 (au_pac.mod:3770) — a de-drifted real price. The twin's AU_PCOM_L is\n"
+     "  // SS = 0 (au_pac.mod:3770) — a de-drifted real price. The auspac's AU_PCOM_L is\n"
      "  // log(pcom) RAW (build_dbase.m:153), a level whose mean is of order +4.5. Reading it\n"
      "  // directly would inject 100*4.5 = 450 pp of GDP into AU_REV_RES_GAP and thence into\n"
      "  // AU_B_G. ⭑ au_pcom_norm is a DECLARED NORMALISATION carrying that mean — the\n"
@@ -125,7 +125,7 @@ edit('blocks/fiscal.mod', [
      "  // [S16] RESOURCE-FISCAL FLOW (au_pac.mod:2951), pp of GDP. [superseded " + SENT + ": REV_RES reads\n"
      "  // AU_GOS_M/AU_VN_M; au_pcom_norm is a fiscal.m local -- see below.]\n"
      "  // ⛔⛔ [superseded " + SENT + "] THE ONE PLACE A NAME MATCH WOULD HAVE BEEN WRONG. Production's\n"
-     "  // pcom_level has SS = 0 (au_pac.mod:3770) — a de-drifted real price. The twin's AU_PCOM_L is\n"
+     "  // pcom_level has SS = 0 (au_pac.mod:3770) — a de-drifted real price. The auspac's AU_PCOM_L is\n"
      "  // log(pcom) RAW (build_dbase.m:153), a level whose mean is of order +4.5. [This drove the OLD\n"
      "  // law below; au_pcom_norm no longer exists as a parameter of THIS file -- see fiscal.m.]\n"
      "  // " + SENT + " (R104 tail, exact resource revenue): CIT is on mining's PROFITS (AU_GOS_M, gross\n"
@@ -142,7 +142,7 @@ edit('blocks/fiscal.mod', [
 ])
 
 # ==================================================================================================
-# E8-E14: dd_twin/blocks/fiscal.m -- e7map deletion, chi_cit0/chi_roy0 READ (replacing the D1-era
+# E8-E14: auspac/blocks/fiscal.m -- e7map deletion, chi_cit0/chi_roy0 READ (replacing the D1-era
 # NL5_RES_OFF zeroing at that location), the au_pcom_norm->e7_norm local + financial lockstep, the
 # E.AU_GOS_M/E.AU_VN_M loads + finiteness asserts, the D3 launch-constant derivation + CONTROL C4 +
 # the RELOCATED NL5_RES_OFF (D3 form), the rev(t) loop's GOS_M/VN_M form with the royalty seed
@@ -171,7 +171,7 @@ assert(abs(pval('au_chi_roy_vn') - au_chi_roy_vn) < 1e-12, 'fiscal ROW NL5-D3: a
 assert(abs(pval('au_gosm_y0') - au_gosm_y0) < 1e-12, 'fiscal ROW NL5-D3: au_gosm_y0 did not land');
 assert(abs(pval('au_vnm_y0') - au_vnm_y0) < 1e-12, 'fiscal ROW NL5-D3: au_vnm_y0 did not land');
 % CONTROL C4 (D3): REV_new(e7t1) == REV_old(e7t1) to 1e-12, using chi_cit0/chi_roy0 (production's OWN
-% values -- the OLD law's au_chi_cit_gdp/au_chi_roy_gdp twin parameters no longer exist to read).
+% values -- the OLD law's au_chi_cit_gdp/au_chi_roy_gdp auspac parameters no longer exist to read).
 d3_rev_old_T = chi_cit0*100*(E.AU_PCOM_L(e7t1) - e7_norm) + chi_roy0*100*(E.AU_PCOM_L(e7t1-1) - e7_norm);
 d3_rev_new_T = au_chi_cit_gos*100*(E.AU_GOS_M(e7t1)/E.AU_YEN(e7t1) - au_gosm_y0) ...
              + au_chi_roy_vn*100*(E.AU_VN_M(e7t1-1)/E.AU_YEN(e7t1-1) - au_vnm_y0);
@@ -190,10 +190,10 @@ end
 """
 
 edit('blocks/fiscal.m', [
-    # ---- E8: delete the chi_cit_gdp/chi_roy_gdp e7map row (those twin parameters no longer exist) ----
+    # ---- E8: delete the chi_cit_gdp/chi_roy_gdp e7map row (those auspac parameters no longer exist) ----
     ("    'chi_cit_gdp','au_chi_cit_gdp'; 'chi_roy_gdp','au_chi_roy_gdp'; ...\n",
      "    ... % " + SENT + ": the chi_cit_gdp/chi_roy_gdp e7map row is DELETED here -- au_chi_cit_gdp and\n"
-     "    % au_chi_roy_gdp no longer exist as twin parameters (REV_RES_GAP moved to AU_GOS_M/AU_VN_M).\n"
+     "    % au_chi_roy_gdp no longer exist as auspac parameters (REV_RES_GAP moved to AU_GOS_M/AU_VN_M).\n"
      "    % production's values are instead READ directly below (chi_cit0/chi_roy0), never ported.\n",
      1, 'e7map chi_cit_gdp/chi_roy_gdp row deletion'),
     # ---- E9: replace the D1-era NL5_RES_OFF block (right after the e7worst assert) with the
@@ -201,7 +201,7 @@ edit('blocks/fiscal.m', [
     ("assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);\n"
      "\n"
      "% ⭐ PROBE SWITCH NL5_RES_OFF (SPEC_NL5-D.md, for CONTROL C5 at D3's landing): on THIS row (D1, before D3\n"
-     "% lands) it zeroes the CIT/royalty commodity-windfall coefficients so the resource twin carries zero\n"
+     "% lands) it zeroes the CIT/royalty commodity-windfall coefficients so the resource auspac carries zero\n"
      "% revenue while the exact dilution law is still live. NOT exercised by the default battery.\n"
      "if isequal(getenv('NL5_RES_OFF'), '1')\n"
      "    set_param_value('au_chi_cit_gdp', 0); set_param_value('au_chi_roy_gdp', 0);\n"
@@ -209,7 +209,7 @@ edit('blocks/fiscal.m', [
      "end\n",
      "assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);\n"
      "\n"
-     "% " + SENT + ": production's OWN chi_cit_gdp/chi_roy_gdp, READ (not ported into a twin parameter --\n"
+     "% " + SENT + ": production's OWN chi_cit_gdp/chi_roy_gdp, READ (not ported into a auspac parameter --\n"
      "% au_chi_cit_gdp/au_chi_roy_gdp and the e7map row that fed them are REMOVED by this row) and used only\n"
      "% to derive chi' = chi/s_vn0 below (unit price pass-through, DISCLOSED). The NL5_RES_OFF probe switch\n"
      "% (CONTROL C5) MOVES to after the D3 derivation, further down this file -- see there for why.\n"
@@ -219,7 +219,7 @@ edit('blocks/fiscal.m', [
      1, 'D1 NL5_RES_OFF block -> chi_cit0/chi_roy0 read'),
     # ---- E10: au_pcom_norm -> a fiscal.m LOCAL (e7_norm), lockstepped against financial.mod's copy ----
     ("% ⭐ au_pcom_norm — THE ONE DECLARED NORMALISATION. Production's pcom_level has SS = 0\n"
-     "% (au_pac.mod:3770); the twin's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of\n"
+     "% (au_pac.mod:3770); the auspac's AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of\n"
      "% order +4.5. Without this, AU_REV_RES_GAP would carry a constant of ~100*4.5 = 450 pp of GDP\n"
      "% straight into AU_B_G. Set from the DATA, from the same series the equation reads.\n"
      "e7_pcl  = dbase.AU_PCOM_L.data;\n"
@@ -229,7 +229,7 @@ edit('blocks/fiscal.m', [
      "% ⭐ au_pcom_norm — [superseded " + SENT + " (REVISION 1): REV_RES_GAP no longer reads AU_PCOM_L, and\n"
      "% au_pcom_norm is REMOVED from fiscal.mod. e7_norm stays a fiscal.m LOCAL, used only to derive the D3\n"
      "% launch constants au_gosm_y0/au_vnm_y0 further down (matching REV_new(e7t1) to the OLD law's value at\n"
-     "% the same date, CONTROL C4).] Production's pcom_level has SS = 0 (au_pac.mod:3770); the twin's\n"
+     "% the same date, CONTROL C4).] Production's pcom_level has SS = 0 (au_pac.mod:3770); the auspac's\n"
      "% AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of order +4.5. Set from the DATA, from\n"
      "% the same series the OLD equation read.\n"
      "e7_pcl  = dbase.AU_PCOM_L.data;\n"
@@ -268,10 +268,10 @@ edit('blocks/fiscal.m', [
     # ---- E13: report -- au_pcom_norm -> e7_norm (the two remaining pval('au_pcom_norm') readers) ----
     ("fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample. DECLARED\\n', 'au_pcom_norm', pval('au_pcom_norm'));\n"
      "fprintf(fid, '    NORMALISATION: production''s pcom_level has SS = 0 (au_pac.mod:3770) where the\\n');\n"
-     "fprintf(fid, '    twin''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\\n');\n"
+     "fprintf(fid, '    auspac''s AU_PCOM_L is RAW log(pcom) (build_dbase.m:153). Without it a constant of\\n');\n"
      "fprintf(fid, '    ~%.0f pp of GDP enters AU_REV_RES_GAP and thence AU_B_G.\\n', 100*pval('au_pcom_norm'));\n",
      "fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample -- " + SENT + ": now a fiscal.m\\n', 'au_pcom_norm (LOCAL)', e7_norm);\n"
-     "fprintf(fid, '    LOCAL (e7_norm), not a twin parameter, lockstepped against financial.mod''s own copy.\\n');\n"
+     "fprintf(fid, '    LOCAL (e7_norm), not a auspac parameter, lockstepped against financial.mod''s own copy.\\n');\n"
      "fprintf(fid, '    Used only to derive au_gosm_y0/au_vnm_y0 below (CONTROL C4, REV_new(e7t1) == REV_old(e7t1)).\\n');\n"
      "fprintf(fid, '    Formerly [superseded]: a constant of ~%.0f pp of GDP would enter AU_REV_RES_GAP raw.\\n', 100*e7_norm);\n",
      1, 'report: au_pcom_norm -> e7_norm'),

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """apply_E1pq.py -- ROW E1-pq (register 1.-600): R89 on the price host. EC speed (native t 0.45) and ULC leg (t -1.03) are unidentified and
 keep production's values; the host's lag is RE-ESTIMATED by pac.estimate.nls CONDITIONAL on them and adopted iff |t| >= 1.96.
-Usage: python3 apply_E1pq.py --root <dd_twin dir>"""
+Usage: python3 apply_E1pq.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-pq (register 1.-600)'
 def edit(rel, pairs):

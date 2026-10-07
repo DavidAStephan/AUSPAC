@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: bb119452 (dirty — §1.-118) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Rule `DECISION_RULE_P23.md` (pre-registered, **not edited after**). **Live change**:
-`dd_twin/parity/twin_baseline.m`, two lines. This **executes the standing ruling** of
+`auspac/parity/auspac_baseline.m`, two lines. This **executes the standing ruling** of
 `DECISION_RULE_H.md` clause 1 — course (a) — reserved at §1.-105 and given on 2026-08-23. No new
 decision is taken here.
 

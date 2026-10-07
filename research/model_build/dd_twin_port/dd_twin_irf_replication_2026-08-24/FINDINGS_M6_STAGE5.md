@@ -33,7 +33,7 @@ shipped a latent corruption two stages ago and it was invisible.
 
 ### 1.1 ⭑ CHECK D, AND IT IS A RATCHET WITH A FIRING CONTROL
 
-`dd_twin/aux/check_param_shadowing.py` enumerates every ordered pair of compiled twin parameters
+`auspac/aux/check_param_shadowing.py` enumerates every ordered pair of compiled twin parameters
 where one contains the other. **21 pairs exist** — `au_delta_k` ⊂ `au_delta_k_m`, `au_w_m` ⊂
 `au_w_m_ne`, `bc_w_qn_nm` ⊂ `bc_w_qn_nmk` and so on — all pre-existing, all pinned once in
 `param_shadow_pin.txt` so the guard fires on the **next** one. Controls: NC1 a synthetic pair is

@@ -32,17 +32,17 @@ the Baumol drift (R110); beliefs partnered on the rate and the exchange rate onl
 
 ## §0 Ground rules (carried from WORKFLOW_DEPLOYMENT_HARDENING.md §0, not restated in full)
 
-0.1 **Model of record** `dd_twin/` on `a06d580c567d` (L167A, `dd_twin/L167A.done`, §1.-700). `dynare/au_pac.mod` is FROZEN (§1.-695):
-nothing here edits it. Values come from `python3 dynare/aux/model_facts.py`, IRFs from `dd_twin/probes/class_table_report.txt`.
+0.1 **Model of record** `auspac/` on `a06d580c567d` (L167A, `auspac/L167A.done`, §1.-700). `dynare/au_pac.mod` is FROZEN (§1.-695):
+nothing here edits it. Values come from `python3 dynare/aux/model_facts.py`, IRFs from `auspac/probes/class_table_report.txt`.
 
-0.2 **Batteries (R97).** A mini per LIVE row (`zsh dd_twin/run_mini.sh <label>`, ~10–12 min); a phase battery per phase
-(`zsh dd_twin/run_step_fast.sh <TAG>`, ~60 min); the guard sweep (`zsh dd_twin/aux/run_guard_sweep.sh`, must read 26/26). A row that
+0.2 **Batteries (R97).** A mini per LIVE row (`zsh auspac/run_mini.sh <label>`, ~10–12 min); a phase battery per phase
+(`zsh auspac/run_step_fast.sh <TAG>`, ~60 min); the guard sweep (`zsh auspac/aux/run_guard_sweep.sh`, must read 26/26). A row that
 changes no compiled number owes no battery. Judge a pilot by its log (`PILOT: ABORTED`) and every run by its report token, never by
 the exit code. Long runs go under `caffeinate -i`.
 
 0.3 **Pre-registration and verifier reads** as DH §0.3: `PREREG_<row>.md` before the build; `ladder-verifier` read (a) on prereg + diff
 before any battery, read (b) on adjudication + digest before LAND/REVERT. Only NAMED STOPs stop (R129). Kill clauses by reference to
-`dd_twin/aux/STANDING_CLAUSES.md` (sha `0955470c980d` at writing; re-read the sha at each prereg).
+`auspac/aux/STANDING_CLAUSES.md` (sha `0955470c980d` at writing; re-read the sha at each prereg).
 
 0.4 **Pre-register every shock a change can reach:** the 16 LR arms of the mini, the class-table arms, and the comparator arms of MW1.2.
 The user cost reaches every arm through capital and potential. Consumption and labour changes reach every arm through income and the
@@ -97,10 +97,10 @@ sessions each if built. MW7 half a session.
 
 **MW0.1** Folder exists (`specs/ evidence/ rows/ tools/`). Append the "Phase MW" ledger block with rows MW0.1–MW7.3 (§9), all OPEN.
 Register §1.-701: this workflow opened, citing `evidence/origin/costpush_cf_report.txt` and `fiscal_cgk_cf_report.txt`. The origin
-probes are `tools/costpush_cf.m` and `tools/fiscal_cgk_cf.m`. They run with CWD `dd_twin/model` and write to `$SCR`.
+probes are `tools/costpush_cf.m` and `tools/fiscal_cgk_cf.m`. They run with CWD `auspac/model` and write to `$SCR`.
 
-**MW0.2** Baseline read (evidence only, to `evidence/mw0/`): guard sweep 26/26; `python3 dd_twin/aux/check_three_regime.py`;
-`python3 dynare/aux/model_facts.py --check`; confirm `git hash-object dd_twin/model/consumption_joint.mod` = the stamp above. If it
+**MW0.2** Baseline read (evidence only, to `evidence/mw0/`): guard sweep 26/26; `python3 auspac/aux/check_three_regime.py`;
+`python3 dynare/aux/model_facts.py --check`; confirm `git hash-object auspac/model/consumption_joint.mod` = the stamp above. If it
 differs, stop and re-read every pointer in the findings table before continuing.
 
 **MW0.3 Rulings before any build** (one `AskUserQuestion` block, recommended option first):
@@ -161,9 +161,9 @@ class table or the MW1.2 probe, never from this file.
 - *World demand:* about half the class on every comparator figure, because resource exports are capacity-set (§1.-544, R74).
 - *Slow real-side traces:* transitory shocks leave capital and NFA traces with a half-life of about 30 quarters (§1.-613).
 - *Scenario exchange-rate paths condition the real gap* `AU_S_GAP`; the nominal rate follows through its PPP correction (§1.-70x).
-  Only if `dd_twin/scenario/README.md` confirms that `AU_S_GAP` is the conditioned object.
+  Only if `auspac/scenario/README.md` confirms that `AU_S_GAP` is the conditioned object.
 Then re-run the DH6 example scenarios so the example reports carry the current DISCLOSURES (the §1.-700 note). Run
-`python3 dd_twin/aux/check_scenario_tool.py` (Check SCN) and the guard sweep.
+`python3 auspac/aux/check_scenario_tool.py` (Check SCN) and the guard sweep.
 
 **MW1.6 The F9 text.** Re-measure the farm / dwelling / non-market supply-gap delivery to GDP on the record with the §1.-598 tool
 (`research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools/mi7_remeasure.m`). Put the numbers in the MW1.4 entry. No DISCLOSURES line
@@ -176,7 +176,7 @@ compiled number moved).
 
 ## §4 MW2 — Tier-0 diagnosis (scratch copies only; nothing lands)
 
-Every MW2 run goes on a scratch rsync of `dd_twin/` (`--root`), never on the tree. Evidence goes to `evidence/mw2/`, and each sub-row
+Every MW2 run goes on a scratch rsync of `auspac/` (`--root`), never on the tree. Evidence goes to `evidence/mw2/`, and each sub-row
 ends with a `rows/ROW_MW2x.md` memo that lists what was measured, what was not, and the candidate menu for MW3.
 
 ### MW2.1 The user cost's expected capital gain (F3)
@@ -271,7 +271,7 @@ after the costs were put (launch u-gap peak +0.2 pp; eps_pibar_au long-run rows 
 argument):** MW2.2 and MW2.3 run next, on the L168A record.
 
 - **Spec** `specs/SPEC_UC1.md` from the MW2.1 memo: the equation before and after (`AU_CG_K`, `AU_RKB_GAP`, visible unit bridges; CG_K
-  is %/q), where it is written (`dd_twin/blocks/financial.mod` + `financial.m` for the estimate; `build_joint.m` if the joint model's
+  is %/q), where it is written (`auspac/blocks/financial.mod` + `financial.m` for the estimate; `build_joint.m` if the joint model's
   form changes; `build_joint_mce.m` for the MCE/HY variant), and the pilot's WALL expectations.
 - **PREREG_UC1.md** as DH §0.3. Per-row STOPs: pilot, Check H, C-PV strict (form (c) moves no minted literal, so any `h_pac_*`/`pac_*`
   change is a STOP), recalibration with Check RC PASS, C-Q1 (|Δ YER@Q1| ≤ 0.005 %), mini, pf_phase2 + gates-only ALL WALLS PASS.
@@ -304,7 +304,7 @@ do, fixed now:
 2. **Re-run the comparator probe** (both conventions) and `summarise_overlays.py`. Regenerate overlays and README numbers.
 3. **Hand acts** (DH §0.12 list): lr / three-regime re-pins, Check U/W re-freeze citing the register entry, Check TT
    (`make_twin_regime_table.py`), README §6.2, `run_sector_probe.sh` (Check SEC), twin model object export
-   (`matlab -batch "addpath('dd_twin/aux'); export_twin_model_object"`), DH6 example scenarios, Check PD if the paper is staged. Then the
+   (`matlab -batch "addpath('auspac/aux'); export_twin_model_object"`), DH6 example scenarios, Check PD if the paper is staged. Then the
    sweep must read 26/26.
 4. **DISCLOSURES:** remove only the lines a landing closed, each in its landing's commit, and re-derive every surviving number.
 5. **Amendment 7** to `PRODUCTION_READY_DECLARATION_v3.md`: what landed, what was ruled "disclose", with pointers.

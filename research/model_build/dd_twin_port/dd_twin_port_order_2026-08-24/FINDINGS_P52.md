@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1 (P52 compile): cd70193543b3 | repo-head: 0f27270f | written: 2026-08-24 -->
 
 Rule: `DECISION_RULE_P52.md` (pre-registered, not edited). Every number below is read from a report
-written by this session's runs (`dd_twin/p52_*.log`).
+written by this session's runs (`auspac/p52_*.log`).
 
 ## §1 THE HEADLINE — the port delivered exactly what it was predicted to deliver, and K3 fired anyway
 

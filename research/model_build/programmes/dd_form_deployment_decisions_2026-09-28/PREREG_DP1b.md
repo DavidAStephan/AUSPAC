@@ -1,7 +1,7 @@
 <!-- model: record L165A 44b24ff0677f (DP3 + DP5) | written 2026-09-28 BEFORE apply_DP1.py re-ran | R138 + R143 -->
 # Pre-registration: DP1b — θ_h = 0.323 re-lands under R143
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 0955470c980d (v24, R143). R8 block status: EMPTY (§1.-323/-324).
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 0955470c980d (v24, R143). R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object
 PREREG_DP1.md §0 unchanged (one literal, `apply_DP1.py`, ESTIMATED S3 0.3230, t 2.05; live-only; C-PV strict, no allowance). What

@@ -10,9 +10,9 @@
 ---
 > == L36A TOKENS ==
 35c35
-< == L35R GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; L35R_guards.log) ==
+< == L35R GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L35R_guards.log) ==
 ---
-> == L36A GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; L36A_guards.log) ==
+> == L36A GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L36A_guards.log) ==
 38c38
 < check_coverage               CHECK C: FAIL (1 finding(s))
 ---
@@ -24,7 +24,7 @@
 ```
 (No parity-report diagnostic lines and no `.mod`/block/gate/probe token line differs. Check C flips FAIL→PASS; Check O moves 38/69→40/73, i.e. +2 LANDED/RULED and +4 total rows, not the +1 P5 predicted.)
 
-**(2)** `grep ABORTED\|UNREGENERATED dd_twin/L36A_*.log` → no output (empty).
+**(2)** `grep ABORTED\|UNREGENERATED auspac/L36A_*.log` → no output (empty).
 
 **(3)** `endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63` — matches P1 exactly.
 
@@ -42,7 +42,7 @@ R0: `n=60, min=-0.1268498@idx8, max=-0.0146765@idx60` → recompute ratio `= 0.0
 PF full T=200: `n=200, min=-0.1286368@idx8, max=-3.494062e-05@idx200` → recompute ratio `= 0.0` vs printed `0.000000` — agree.
 PF W=1:60: recompute ratio `= 0.0` vs printed `0.000000` — agree.
 
-**(6)** `dd_twin/aux/fx_phase_pin.txt` live rows verbatim:
+**(6)** `auspac/aux/fx_phase_pin.txt` live rows verbatim:
 `R0 | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01`
 `PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01`
 Field 2 vs script's printed ratio: R0 `0.000000000000e+00` = `0.000000` ✓ (1e-12); PF `0.000000000000e+00` = `0.000000` ✓ (1e-12).
@@ -63,11 +63,11 @@ Field 2 vs script's printed ratio: R0 `0.000000000000e+00` = `0.000000` ✓ (1e-
 `cmp equivalence_legs.csv vs BEFORE`: IDENTICAL. `cmp biphasic_legs.csv vs BEFORE`: IDENTICAL.
 `check_equivalence.py`: `S5 INSIDE ratchet (monotone UPWARD): 18 against a pin of 18`; `CHECK Z: FAIL (43 finding(s))` — unchanged count (matches P6's "43 at L34W, read live at L35R").
 
-**(10)** guard lines (`dd_twin/L36A_guards.log`):
+**(10)** guard lines (`auspac/L36A_guards.log`):
 `CHECK B: PASS` `CHECK F: PASS` `CHECK C: PASS` `CHECK V: PASS` `CHECK R: PASS` `CHECK T: PASS` `CHECK S: PASS` `CHECK L: PASS` `CHECK X: PASS (19 adjudicated EXPECTED)` `CHECK Y: PASS` `CHECK D: PASS` `CHECK Z: FAIL (43 finding(s))` `[twin-irf] Check U PASS.` `[frozen-parity] Check W FAIL.` `CHECK A: GREEN` `CHECK H: PASS` `CHECK O: PASS -- 40/73 rows LANDED/RULED, 15 OPEN, 11 BLOCKED` `CHECK BR: FAIL (1 finding(s))` `CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)` `CHECK MF: PASS` `CHECK Q: PASS (0 hard-stale, 19 drift-only, 0 not-in-leg-set)`.
 
 **(11)** `grep -c "if ~fx_ok || ~fx_phase_ok"` → `monetary_irf.m:1`, `pf_monetary_irf.m:1` (matches spec's 1/1).
 R10-P wall lines present, 5 each site — `monetary_irf.m:161,347,350,369,385`; `pf_monetary_irf.m:150,275,278,290,305`.
 
 ---
-Files read (no edits made): `dd_twin/L35R.done`, `dd_twin/L36A.done`, `dd_twin/L36A_*.log`, `dd_twin/L36A_guards.log`, `dd_twin/parity/monetary_irf_report.txt`, `dd_twin/parity/pf_monetary_irf_report.txt`, `dd_twin/aux/fx_phase_pin.txt`, `dd_twin/aux/fx_q1_pos_pin.txt`, `dd_twin/parity/equivalence_legs.csv`, `dd_twin/parity/biphasic_legs.csv`, `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_4a_B8.csv`, `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/biphasic_legs_BEFORE_4a_B8.csv`, `dd_twin/parity/monetary_irf.m`, `dd_twin/parity/pf_monetary_irf.m`, `dd_twin/aux/diff_legs.py`, `dd_twin/aux/check_equivalence.py`.
+Files read (no edits made): `auspac/L35R.done`, `auspac/L36A.done`, `auspac/L36A_*.log`, `auspac/L36A_guards.log`, `auspac/parity/monetary_irf_report.txt`, `auspac/parity/pf_monetary_irf_report.txt`, `auspac/aux/fx_phase_pin.txt`, `auspac/aux/fx_q1_pos_pin.txt`, `auspac/parity/equivalence_legs.csv`, `auspac/parity/biphasic_legs.csv`, `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_4a_B8.csv`, `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/biphasic_legs_BEFORE_4a_B8.csv`, `auspac/parity/monetary_irf.m`, `auspac/parity/pf_monetary_irf.m`, `auspac/aux/diff_legs.py`, `auspac/aux/check_equivalence.py`.

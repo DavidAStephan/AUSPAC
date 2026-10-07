@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 26cb1bc4 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register **§1.-108**. Rule `DECISION_RULE_REOPEN.md`, pre-registered, not edited after the run.
-Probe `dd_twin/probes/rb3a_probe.m` (parameterisation default-inert). Production untouched;
+Probe `auspac/probes/rb3a_probe.m` (parameterisation default-inert). Production untouched;
 `res_carry` default `'none'`; nothing shipped.
 
 ## The test, and it was set before either number was known

@@ -4,7 +4,7 @@
 Both rows share their mechanism, so they share one memo. Evidence in this folder: `switches_R0.md` (8 switch sets × 4 arms, R0),
 `switches_fwd.md` (3 switch sets × 2 arms, MCE and HY), `terms_*.txt` (ir_terms decompositions, every identity residual ≤ 3e-10);
 dumps `evidence/probe/a12_*`, `a12f_*` (each STAMP.txt ends `IR_PROBE: DONE`, model sha1 3ccc44b8…). Equations and rulings:
-`../PREREAD_A1_A2.md`. All switches are post-compile `M_.params` overrides on both paths; nothing in `dd_twin/` was edited.
+`../PREREAD_A1_A2.md`. All switches are post-compile `M_.params` overrides on both paths; nothing in `auspac/` was edited.
 
 ## 1. The findings on the IR1 instrument `[stated]`
 - **M1** (`prod_1pct_sustained_fxfix`, potential +1 % on impact): CPI y/y −0.22 @2 → **+0.21 @7** (R0), −0.22 / +0.22 (HY), −0.16 @1 /

@@ -2,16 +2,16 @@
 """apply_10_2.py -- ROW 10.2: the wage-slack PV FORWARD in the 'mce' generator mode (production REGIME=1, PVMODE_ugap = 1).
     AU_PV_U          = (1-beta_w)*(AU_U_GAP/100 - AU_PV_ANCHOR_U) + beta_w*AU_PV_U(+1)              (au_pac.mod:2701)
     AU_PV_ANCHOR_U   = rho_pv_anchor*AU_PV_ANCHOR_U(-1) + (1-rho_pv_anchor)*AU_U_GAP/100           (au_pac.mod:2703)
-UNITS (CORRECTED 2026-09-14 after a homotopy measured the 100x seam): AU_PV_U is in production's pv_u_gap units, FRACTION -- the twin's
+UNITS (CORRECTED 2026-09-14 after a homotopy measured the 100x seam): AU_PV_U is in production's pv_u_gap units, FRACTION -- the auspac's
 literal loads `0.063269927274*AU_U_GAP(-1)/100` -- so the forward form reads AU_U_GAP/100 with a VISIBLE bridge on both the PV and the anchor.
 [superseded] 'AU_PV_U is 100 x pv_u_gap ... no new bridge' was a grep truncated at the `-` of `(-1)`; it made the wage leg 100x strong
 (kappa x 0.25 already gave dlog W 55 %/q). AU_PV_U has ONE reader (the wage
-law); production's premium leg keeps the VAR pv_u_gap and the twin has no premium reader, so the in-place replacement is faithful.
+law); production's premium leg keeps the VAR pv_u_gap and the auspac has no premium reader, so the in-place replacement is faithful.
 beta_w READ from model_object.json; rho_pv_anchor READ from its single au_pac.mod assignment (compiled only under the forward branch).
 Independent of apply_9_2.py. Terminal: anchored => row 10.0's 0 pin (production's fixed point). Usage: python3 apply_10_2.py [--apply]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-P = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
+P = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
 # RE-ANCHORED 2026-09-15 (row 10.2 re-attempt): [superseded] the anchor was the section header immediately followed by `txt2 = strjoin(...)`; row 9.2
 # landed its forward-UIP newvars append BETWEEN them, so the old anchor counted 0. The block now goes AFTER 9.2's append (nrw recomputed there).
 A = "    nrw     = numel(newvars);\nend\ntxt2 = strjoin(lines, newline);\n"

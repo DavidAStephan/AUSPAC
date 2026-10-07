@@ -10,7 +10,7 @@ build_dbase: NOMINAL anchor (§1.-79) — AU_I_GAP is now i_nom - ibar, not a re
   AU_PI_GAP mean +0.0366 sd 0.5815   corr(nominal gap, retired real gap) = +0.5944
 build_dbase ROW NL3-B1: exact vs retired u-gap max|d| 0.2854 pp, sd ratio 0.9357
   M6S3 u_gap identity: corr(new, observed gap) +0.9378  sd 0.8145 -> 0.9724 pp  (ratio 1.1938)  max|d| 0.8711 pp
-build_dbase: supply construction record -> /Users/davidstephan/Documents/AUSPAC/dd_twin/data/supply_construction_report.txt
+build_dbase: supply construction record -> /Users/davidstephan/Documents/AUSPAC/auspac/data/supply_construction_report.txt
 build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)
   weights  c 0.5146  ib_nm 0.1400  ib_m 0.0372  ih 0.0475  g 0.0833  x 0.1316  (sum 0.954268850682)
   mean growth 0.8738%/q vs raw absorption 0.7995%/q over 132 common quarters
@@ -33,7 +33,7 @@ build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)
   GAP-STATIONARITY AU_YHAT_NM_DEM   sd 0.032308  trend -0.000780/q   -10.30 pp over sample  sd(detrended) 0.012379  corr(AU_Y_GAP) +0.089
   AU_IG            sd(dln) 0.104206   share of GDP at end 0.0389
 build_dbase IG5-D at 2026Q1: employment shares (ABS Labour Account) mining 0.0153 | non-market 0.3096 | farm 0.0284 | market 0.6468
-build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/dd_twin/data/dbase.mat
+build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/auspac/data/dbase.mat
   AU_IB_M    observed 1993Q1..2025Q4 (132 obs)
   AU_PCOM_L  observed 1993Q1..2026Q1 (133 obs)
   AU_I_GAP   observed 1993Q1..2026Q1 (133 obs)
@@ -83,10 +83,10 @@ build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/dd_t
   AU_YHAT_NM_DEM observed 1993Q2..2026Q1 (132 obs)
 === PILOT step 2: DESIGN II mint on the production 23-state companion ===
 Note: 1 warning(s) encountered in the preprocessor
-consumption_design2: mint report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption_design2_mint.txt
+consumption_design2: mint report written to /Users/davidstephan/Documents/AUSPAC/auspac/blocks/consumption_design2_mint.txt
 
 dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion
-block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim
+block: consumption_design2 (auspac/blocks) | companion: esat_consumption, parameters verbatim
 frozen-literal source: dynare/au_pac.mod (read-only)
 run stamp: 2026-09-26 13:33:20 | au_pac.mod mtime: 2026-08-20 11:51:21
 
@@ -186,7 +186,7 @@ pac.print on this composite target: FAILS — Index in position 2 exceeds array 
 DESIGN II MINT: ALL PASS
 === PILOT step 2b: STEP 5 — Design II across the other FIVE production companions ===
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(business_inv_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv_nm_design2_mint.txt
+design2_mint(business_inv_nm): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — business_inv_nm (register §1.-76 Step 5)
 generated from dynare/aux/aux_business_inv_nm.mod (read-only) | companion esat_business_inv | pac pac_ib_nm | form DESIGN2
@@ -260,7 +260,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT BUSINESS_INV_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(housing_inv): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/housing_inv_design2_mint.txt
+design2_mint(housing_inv): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/housing_inv_design2_mint.txt
 
 dd-twin DESIGN II mint — housing_inv (register §1.-76 Step 5)
 generated from dynare/aux/aux_housing_inv.mod (read-only) | companion esat_housing_inv | pac pac_ih | form DESIGN2
@@ -332,7 +332,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT HOUSING_INV: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(employment_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/employment_nm_design2_mint.txt
+design2_mint(employment_nm): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — employment_nm (register §1.-76 Step 5)
 generated from dynare/aux/aux_employment_nm.mod (read-only) | companion esat_employment | pac pac_n_nm | form DESIGN2
@@ -405,7 +405,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT EMPLOYMENT_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(pQ_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/pQ_nm_design2_mint.txt
+design2_mint(pQ_nm): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/pQ_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — pQ_nm (register §1.-76 Step 5)
 generated from dynare/aux/aux_pQ_nm.mod (read-only) | companion esat_pQ | pac pac_pQ_nm | form DESIGN2
@@ -479,7 +479,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT PQ_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(business_inv_m): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv_m_design2_mint.txt
+design2_mint(business_inv_m): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv_m_design2_mint.txt
 
 dd-twin DESIGN II mint — business_inv_m (register §1.-76 Step 5)
 generated from dynare/aux/aux_business_inv_m.mod (read-only) | companion esat_business_inv_m | pac pac_ib_m | form SIMPLE
@@ -541,7 +541,7 @@ WALL C  re-mint bites : true | bit-exact round trip : true
     on a composite target and is stripped by the generator) ---
 
 DESIGN II MINT BUSINESS_INV_M: ALL PASS
-step5: report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/step5_belief_layer_report.txt
+step5: report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/step5_belief_layer_report.txt
 
 dd-twin STEP 5 — the Design II belief layer across ALL SIX production PAC blocks
 register §1.-76. run stamp: 2026-09-26 13:33:24
@@ -702,7 +702,7 @@ PORTED (READ from dynare/aux/model_object.json — companion laws, host speeds):
 M3 STAGE C — the ten PERCEIVED companion-law coefficients this block used to own,
 now supplied by the SHARED BELIEF CORE (belief_core_vals.inc, generated from the compiled
 production model). Printed as core-literal beside the pv chain's local copy; consumption.m
-ASSERTS every pair equal to 1e-12, and dd_twin/aux/nc_m3c_control.py checked the same
+ASSERTS every pair equal to 1e-12, and auspac/aux/nc_m3c_control.py checked the same
 ten offline, |diff| 0.00e+00, BEFORE the migration:
   bc_lambda_q            = +0.6768999999999999   (perceived core literal; pv-chain copy +0.6768999999999999)
   bc_sigma_q             = +0.0042000000000000   (perceived core literal; pv-chain copy +0.0042000000000000)

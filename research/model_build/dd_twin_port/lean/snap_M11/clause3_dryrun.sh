@@ -6,9 +6,9 @@
 # clause 3?" -- before a ~17-minute battery is spent finding out.
 #
 # ⛔ WHY IT RUNS THE PILOT (the workflow's §F recipe did not, and was wrong as written).
-# run_equivalence_battery.m recompiles the TRACKED dd_twin/model/consumption_joint.mod. A stage edits
+# run_equivalence_battery.m recompiles the TRACKED auspac/model/consumption_joint.mod. A stage edits
 # blocks/*.mod, blocks/*.m or data/, and the joint .mod is re-aggregated from those only by
-# run_pilot.m (build_joint); twin_baseline.m reads data/dbase_updated.mat, also a pilot output. So an
+# run_pilot.m (build_joint); auspac_baseline.m reads data/dbase_updated.mat, also a pilot output. So an
 # equivalence-only run on a block-editing stage SCORES HEAD'S MODEL and reports "no kill". That form
 # survives here only as --equiv-only, the NEGATIVE CONTROL, and it prints STALE when it applies.
 #
@@ -17,20 +17,20 @@
 # and clause 5 (Check H). A dry-run PASS is "no clause-3 kill", never "the stage lands".
 #
 # RESTORE, STATED EXACTLY (verifier reads 1 and 2, row T0). BEFORE the run it tars, as working-tree
-# content: every TRACKED file under dd_twin/, every UNTRACKED non-ignored file already there (a stage's
+# content: every TRACKED file under auspac/, every UNTRACKED non-ignored file already there (a stage's
 # own new files -- so a pilot that rewrites one is reverted too), and every GITIGNORED .mat already there.
 # After the run, every one of those whose content changed OR WHICH IS GONE is extracted back, mtime included (so a
 # restored report does not masquerade as a fresh one -- trap 43). UNTRACKED non-ignored files the run
 # CREATED are listed and removed. GITIGNORED .mat files the run CREATED are listed and LEFT (a battery
-# creates them too). Logs and the Dynare build dirs are left rebuilt. Anything changed OUTSIDE dd_twin/
+# creates them too). Logs and the Dynare build dirs are left rebuilt. Anything changed OUTSIDE auspac/
 # shows as a git-status RESIDUE and is never touched. Never git checkout / restore / stash.
 #
-# ⛔ DO NOT EDIT OR CREATE ANY FILE UNDER dd_twin/ WHILE A DRY RUN IS IN FLIGHT: the restore reverts
+# ⛔ DO NOT EDIT OR CREATE ANY FILE UNDER auspac/ WHILE A DRY RUN IS IN FLIGHT: the restore reverts
 # every tracked file whose content changed during the run and deletes every file the run "created".
 # ⚠ IT SCORES CLAUSE 3 WITH clause3_scan.py AS THAT FILE STANDS -- it inherits that scorer's coverage,
 # including any class of flip the scorer does not examine.
 #
-# USAGE:  zsh dd_twin/probes/clause3_dryrun.sh [--keep] [--equiv-only] [--watch shock/leg ...]
+# USAGE:  zsh auspac/probes/clause3_dryrun.sh [--keep] [--equiv-only] [--watch shock/leg ...]
 #   --keep        leave the run's outputs on the tree (e.g. to follow with the real battery)
 #   --equiv-only  §F's recipe, kept ONLY as the negative control
 #   --watch       passed to clause3_scan.py: pre-registered kill risks, printed whether or not they move
@@ -47,7 +47,7 @@ cd "$(dirname "$0")/../.." || exit 2
 # C3DRY_MATLAB overrides the binary ONLY to exercise the failure paths (e.g. /usr/bin/false, /usr/bin/true).
 M=${C3DRY_MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
 # C3DRY_SCANNER overrides the scorer ONLY for clause3_dryrun_selftest.sh's disagreement path.
-SCAN=${C3DRY_SCANNER:-dd_twin/aux/clause3_scan.py}
+SCAN=${C3DRY_SCANNER:-auspac/aux/clause3_scan.py}
 # ⚠ NOT `WATCH`: that is a zsh SPECIAL parameter (a scalar tied to the `watch` array), and assigning
 # an array to it killed this script's first run at this line, before its snapshot (row T0, D1).
 KEEP=0; EQONLY=0; WATCHLEGS=()
@@ -65,8 +65,8 @@ if pgrep -f MATLAB_R2026a >/dev/null; then
 fi
 OUT=${C3DRY_OUT:-$(mktemp -d "${TMPDIR:-/tmp}/c3dry.XXXXXX")}
 mkdir -p "$OUT"
-JM=dd_twin/model/consumption_joint.mod
-DB=dd_twin/data/dbase_updated.mat
+JM=auspac/model/consumption_joint.mod
+DB=auspac/data/dbase_updated.mat
 T0=$(date +%s)
 
 banner() {
@@ -79,20 +79,20 @@ banner() {
 # tracked files, PLUS every gitignored .mat already present (the pilot rewrites blocks/*_mint.mat, the
 # blocks' Output/*_results.mat, data/dbase.mat, data/supply_calib.mat, data/dbase_updated.mat). Logs and
 # the Dynare build dirs are left rebuilt -- a battery regenerates them -- and that is printed.
-{ git ls-files -z dd_twin
-  git ls-files -z --others --exclude-standard dd_twin
-  git ls-files -z --others --ignored --exclude-standard dd_twin | tr '\0' '\n' | grep '\.mat$' | tr '\n' '\0'
+{ git ls-files -z auspac
+  git ls-files -z --others --exclude-standard auspac
+  git ls-files -z --others --ignored --exclude-standard auspac | tr '\0' '\n' | grep '\.mat$' | tr '\n' '\0'
 } > "$OUT/tracked.lst"
-git ls-files --others --ignored --exclude-standard dd_twin | grep '\.mat$' | sort > "$OUT/ignmat_pre.lst"
-ZPRE=$(python3 dd_twin/aux/check_equivalence.py 2>&1 | grep -m1 '^CHECK Z')
+git ls-files --others --ignored --exclude-standard auspac | grep '\.mat$' | sort > "$OUT/ignmat_pre.lst"
+ZPRE=$(python3 auspac/aux/check_equivalence.py 2>&1 | grep -m1 '^CHECK Z')
 tar -cf "$OUT/pre.tar" --null -T "$OUT/tracked.lst" 2>/dev/null || { echo "clause3_dryrun: snapshot tar FAILED"; exit 2; }
 xargs -0 shasum < "$OUT/tracked.lst" > "$OUT/pre.sha"
-git ls-files --others --exclude-standard dd_twin | sort > "$OUT/untracked_pre.lst"
+git ls-files --others --exclude-standard auspac | sort > "$OUT/untracked_pre.lst"
 git status --porcelain > "$OUT/status_pre.txt"
 [[ -f $DB ]] && cp -p "$DB" "$OUT/dbase_pre.mat"
 HEAD_JM=$(git rev-parse HEAD:$JM)
 PRE_JM=$(git hash-object $JM)
-SRC_DIRTY=$(git status --porcelain -- dd_twin/blocks dd_twin/data dd_twin/model dd_twin/simulation dd_twin/*.m | grep -v "consumption_joint" | wc -l | tr -d ' ')
+SRC_DIRTY=$(git status --porcelain -- auspac/blocks auspac/data auspac/model auspac/simulation auspac/*.m | grep -v "consumption_joint" | wc -l | tr -d ' ')
 
 restore() {
   (( KEEP )) && { echo "  --keep: the run's outputs are LEFT on the tree (pre-run tar: $OUT/pre.tar)"; return; }
@@ -108,13 +108,13 @@ restore() {
     tar -xpf "$OUT/pre.tar" --null -T "$OUT/changed.lst"
     echo "  RESTORED $(echo "$changed" | wc -l | tr -d ' ') file(s) (tracked, plus pre-existing gitignored .mat) from the pre-run tar (mtimes preserved)"
   fi
-  git ls-files --others --exclude-standard dd_twin | sort > "$OUT/untracked_post.lst"
+  git ls-files --others --exclude-standard auspac | sort > "$OUT/untracked_post.lst"
   local created; created=$(comm -13 "$OUT/untracked_pre.lst" "$OUT/untracked_post.lst")
   if [[ -n $created ]]; then
     echo "  REMOVING $(echo "$created" | wc -l | tr -d ' ') file(s) the run created:"; echo "$created" | sed 's/^/    /'
     echo "$created" | while read -r f; do rm -f -- "$f"; done
   fi
-  git ls-files --others --ignored --exclude-standard dd_twin | grep '\.mat$' | sort > "$OUT/ignmat_post.lst"
+  git ls-files --others --ignored --exclude-standard auspac | grep '\.mat$' | sort > "$OUT/ignmat_post.lst"
   local newign; newign=$(comm -13 "$OUT/ignmat_pre.lst" "$OUT/ignmat_post.lst")
   if [[ -n $newign ]]; then
     echo "  ⚠ LEFT IN PLACE -- gitignored .mat file(s) this run CREATED (a battery creates them too):"; echo "$newign" | sed 's/^/    /'
@@ -146,12 +146,12 @@ if (( EQONLY )); then
   echo "  ⚠⚠ --equiv-only: §F's recipe. The pilot is NOT run, so the scored model is the joint .mod AS IT"
   echo "     STANDS; a stage's edits to blocks/, data/ or the block .m scripts are INVISIBLE to this run."
 else
-  $M -batch "run('dd_twin/run_pilot.m')" > "$OUT/pilot.log" 2>&1; PST=$?
-  PG=$(tail -1 dd_twin/gates/pilot_gate_report.txt 2>/dev/null)
+  $M -batch "run('auspac/run_pilot.m')" > "$OUT/pilot.log" 2>&1; PST=$?
+  PG=$(tail -1 auspac/gates/pilot_gate_report.txt 2>/dev/null)
   # ⛔ FRESHNESS, NOT JUST CONTENT (verifier read, row T0). The gate report is TRACKED, so a MATLAB that
   # never started -- or died before run_pilot's try/catch could print ABORTED -- leaves HEAD's `ALL PASS`
   # in place. A report no newer than this run's snapshot DID NOT RUN (trap 43), whatever it says.
-  PFRESH=0; [[ dd_twin/gates/pilot_gate_report.txt -nt $OUT/pre.tar ]] && PFRESH=1
+  PFRESH=0; [[ auspac/gates/pilot_gate_report.txt -nt $OUT/pre.tar ]] && PFRESH=1
   if (( PST != 0 || ! PFRESH )) || grep -q "ABORTED" "$OUT/pilot.log" || [[ $PG != *"ALL PASS"* ]]; then
     echo "  ⛔ PILOT FAILED OR DID NOT RUN: matlab exit $PST ; gate report regenerated by this run: $PFRESH ; [$PG] ; $(grep -m1 ABORTED "$OUT/pilot.log")"
     echo "     A real battery stops here on clause 1. log: $OUT/pilot.log"
@@ -162,13 +162,13 @@ fi
 POST_JM=$(git hash-object $JM)
 
 # ---- equivalence ------------------------------------------------------------------------------
-$M -batch "run('dd_twin/parity/run_equivalence_battery.m')" > "$OUT/equiv.log" 2>&1; EST=$?
-EFRESH=0; [[ dd_twin/parity/equivalence_report.txt -nt $OUT/pre.tar && dd_twin/parity/biphasic_legs.csv -nt $OUT/pre.tar ]] && EFRESH=1
+$M -batch "run('auspac/parity/run_equivalence_battery.m')" > "$OUT/equiv.log" 2>&1; EST=$?
+EFRESH=0; [[ auspac/parity/equivalence_report.txt -nt $OUT/pre.tar && auspac/parity/biphasic_legs.csv -nt $OUT/pre.tar ]] && EFRESH=1
 if (( EST != 0 || ! EFRESH )) || grep -q "EQUIVALENCE: ABORTED" "$OUT/equiv.log"; then
   echo "  ⛔ EQUIVALENCE ABORTED OR DID NOT RUN: matlab exit $EST ; report + biphasic csv regenerated by this run: $EFRESH -- log: $OUT/equiv.log"
   echo "CLAUSE-3 DRY RUN: EQUIV-ABORTED -- PROBE ONLY"; finish 3
 fi
-SCORED=$(grep -m1 "TWIN .mod: git hash-object" dd_twin/parity/equivalence_report.txt | awk '{print $NF}')
+SCORED=$(grep -m1 "AUSPAC .mod: git hash-object" auspac/parity/equivalence_report.txt | awk '{print $NF}')
 echo "  SCORED MODEL: $SCORED (== joint .mod after the pilot: $([[ $SCORED == $POST_JM ]] && echo yes || echo ⛔NO)) ($(( $(date +%s) - T0 )) s)"
 echo "     (the hash is of the joint .mod TEXT; parameter values arriving through @#include'd .inc files are not in it)"
 # ⛔ BOTH OF THESE USED TO PRINT AND CARRY ON (verifier read, row T0). They now end the run with NO VERDICT.
@@ -185,9 +185,9 @@ if (( ! EQONLY )) && [[ $SCORED == $HEAD_JM && $SRC_DIRTY -gt 0 ]]; then
   echo "  ⚠ the rebuilt joint .mod TEXT equals HEAD's: expected for a stage that edits only a block .m, data/ or an .inc"
 fi
 for f in biphasic_legs.csv equivalence_legs.csv; do
-  cp -p dd_twin/parity/$f "$OUT/$f"
-  if git diff --quiet HEAD -- dd_twin/parity/$f; then echo "  $f: BYTE-IDENTICAL to HEAD"
-  else echo "  $f: DIFFERS from HEAD ($(git diff --numstat HEAD -- dd_twin/parity/$f | awk '{print $1}') line(s))"; fi
+  cp -p auspac/parity/$f "$OUT/$f"
+  if git diff --quiet HEAD -- auspac/parity/$f; then echo "  $f: BYTE-IDENTICAL to HEAD"
+  else echo "  $f: DIFFERS from HEAD ($(git diff --numstat HEAD -- auspac/parity/$f | awk '{print $1}') line(s))"; fi
 done
 
 # ---- clause 3, then clause 2's ratchets -------------------------------------------------------
@@ -205,14 +205,14 @@ SCANLINE=$(grep '^CLAUSE 3:' "$OUT/clause3.txt")
 # shock" is a STOP. So a pre/post leg-count mismatch, or any dropped shock, ends with NO VERDICT.
 NPRE=$(sed -nE 's/.*legs: ([0-9]+) pre, ([0-9]+) post.*/\1/p' "$OUT/clause3.txt" | head -1)
 NPOST=$(sed -nE 's/.*legs: ([0-9]+) pre, ([0-9]+) post.*/\2/p' "$OUT/clause3.txt" | head -1)
-NOLEGS=$(grep -c "contributes no legs\|PASS-1 PROBE FAILED" dd_twin/parity/equivalence_report.txt)
+NOLEGS=$(grep -c "contributes no legs\|PASS-1 PROBE FAILED" auspac/parity/equivalence_report.txt)
 echo "  LEG COUNT: ${NPRE:-?} pre, ${NPOST:-?} post ; shocks that contributed no legs: $NOLEGS"
 if [[ -z $NPRE || $NPRE != $NPOST ]] || (( NOLEGS > 0 )); then
   echo "  ⛔ legs were DROPPED -- a clause-4 stop (a probe that silently skips a shock)"
   echo "CLAUSE-3 DRY RUN: LEGS DROPPED -- NO VERDICT -- PROBE ONLY"; finish 3
 fi
 echo ""
-python3 dd_twin/aux/check_equivalence.py > "$OUT/check_equivalence.txt" 2>&1
+python3 auspac/aux/check_equivalence.py > "$OUT/check_equivalence.txt" 2>&1
 # S4/S5 match with a SPACE or a COLON: the failing form is `✗ S5: INSIDE FELL`, which the first grep
 # (`S5 `) dropped (verifier read 2). Check Z -- clause 2 proper -- is printed at BOTH ends.
 grep -E "S4[ :]|S5[ :]" "$OUT/check_equivalence.txt" | grep -v "^\s*OPEN" | head -6 | sed 's/^/  clause 2: /'

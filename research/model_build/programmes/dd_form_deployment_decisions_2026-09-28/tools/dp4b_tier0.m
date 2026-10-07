@@ -5,7 +5,7 @@
 % D = the 12-q launch-window mean of log AU_N_MKT - AU_N_TARGET on the dbase (mode 'T''s formula). THE TEST (every leg must hold):
 %   L1 max |u-gap| Q1-40 <= 0.30 pp; L2 max |Y-gap| Q1-40 <= record + 0.05 pp; L3 terminal u and Y within 0.001 of the record;
 %   L4 eps_i and eps_g u-gap peaks (differenced) within 0.01 of the record. Prints PASS/FAIL per leg and the RULE line.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 rt = fileread(fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_decisions_2026-09-28', 'evidence', 'dp4', 'rho_n.txt'));
@@ -20,7 +20,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 ecm = M_.params(strcmp(M_.param_names, 'au_ecm_pac_n'));
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
 T = 200; W = 40; Q = [1 2 3 4 6 8 12 20 40 200];
-[init, innov0, exon, last] = twin_baseline(T); rs = (last+1):(last+T);
+[init, innov0, exon, last] = auspac_baseline(T); rs = (last+1):(last+T);
 w = (last - 11):last; D = mean(log(db.AU_N_MKT(w).data) - db.AU_N_TARGET(w).data);
 rep('dp4b_tier0 | %s | model %s | D %+.6f | rhoN %.6f (c) | rhoB %.3f (b) | ecm %.4f\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), ...
     strtrim(evalc('system(''git hash-object consumption_joint.mod'');')), D, rhoN, rhoB, ecm);

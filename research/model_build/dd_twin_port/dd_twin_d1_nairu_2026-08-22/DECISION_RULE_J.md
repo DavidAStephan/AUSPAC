@@ -5,7 +5,7 @@
 Register §1.-106. Under the principal's 2026-08-22 delegation *"commit, push then keep
 implementing"*, which delegates the ruling `DECISION_RULE_H.md` clause 1 reserved. Recommended
 order was **option 3 (re-scope T7) then option 1 (adopt `'hosts'`, re-pin)**; this is option 3.
-Target `dd_twin/parity/tot_parking.m`.
+Target `auspac/parity/tot_parking.m`.
 
 ## ⚠ THE OBJECTION THIS RULE EXISTS TO ANSWER, stated first
 

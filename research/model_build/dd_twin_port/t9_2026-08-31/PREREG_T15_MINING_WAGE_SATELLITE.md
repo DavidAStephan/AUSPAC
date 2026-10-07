@@ -98,7 +98,7 @@ same commit; the closure re-run to show the frontier is all-adjudicated; registe
 
 # RESULTS — SCORED, ON BATTERY `T15A` (2026-09-01)
 
-`zsh dd_twin/run_step.sh T15A`, **0 aborts**, every token in class.
+`zsh auspac/run_step.sh T15A`, **0 aborts**, every token in class.
 
 | | prediction | result |
 |---|---|---|

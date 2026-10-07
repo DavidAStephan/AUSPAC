@@ -72,7 +72,7 @@ I edited nothing and ran nothing. Tags: [S] = read or grepped in the current tre
 - the COVERAGE count (D-b4).
 
 ### §1 THE CHANGE (apply_NL4E4b.py, `--root`; scratch dry run first, per E4a)
-Sentinel: `ROW NL4-E4b` occurs 0 times under `dd_twin/`, and `AU_LOWE` occurs 0 times [S]. The script refuses a second run.
+Sentinel: `ROW NL4-E4b` occurs 0 times under `auspac/`, and `AU_LOWE` occurs 0 times [S]. The script refuses a second run.
 
 | # | file | anchor (verbatim) | count | action |
 |---|---|---|---|---|
@@ -156,7 +156,7 @@ Whole-model, before the table:
 | P12 | Guard sweep clean: Checks T, V, X (S2 at its pin), D, H, S/F (endo +4). `rebase_calibration` prints STALE (hash moved; held under R102): disclosed | an S2 +4 means an R law was not written |
 | P13 | D3: CPI cells move ≤ 1 %. Before the build, the builder lists every CPI class cell (`probes/class_table_report.txt`, vintage read off its stamp) with \|peak\| < 1 % of its own scale [A] | — |
 
-**P4b (fragile pairs).** These are pairs in `dd_twin/parity/biphasic_legs.csv` with lobe ratio ≥ 0.95 [S]:
+**P4b (fragile pairs).** These are pairs in `auspac/parity/biphasic_legs.csv` with lobe ratio ≥ 0.95 [S]:
 - `eps_ustar | cpi_inflation_qtr_pp`: twin ratio 0.99941, `t1b_sign_ok` 0, T1b-NEGL.
 - `eps_s | business_investment_pct`: cert ratio 0.9715, sign_ok 1, LOBE-ORDER.
 - `eps_g | business_investment_pct`: cert ratio 0.9878, sign_ok 1.
@@ -177,7 +177,7 @@ Gate order: apply → pilot (by its log; C-E4b runs inside it) → Check H → C
    - Negative: the same read at `last−1` exceeds 1e-8.
    - This is F2's implementation of spec (i) and the mask statement, not a new bar.
 5. **C-PV** (`cpv_e4b.py`), derived mechanically before the build (F7). Method:
-   - (a) The moved-history closure is seeded with {AU_PI_AU, AU_LOWE_R_*}. It adds every series whose construction reads a member, by grep over `dd_twin/**/*.m` and every `simulation/**/*.inc`, iterated to a fixpoint. That gives {AU_PI_AU, AU_PI_AU_NONTRAD (prices.m:1746), res_AU_PQ_C (prices.m:2764)}. No other block `.m` or `.inc` names any of them [S grep: only `prices.m`, `simulation/estimation/prices/*.inc`, `twin_baseline`, probes and comments].
+   - (a) The moved-history closure is seeded with {AU_PI_AU, AU_LOWE_R_*}. It adds every series whose construction reads a member, by grep over `auspac/**/*.m` and every `simulation/**/*.inc`, iterated to a fixpoint. That gives {AU_PI_AU, AU_PI_AU_NONTRAD (prices.m:1746), res_AU_PQ_C (prices.m:2764)}. No other block `.m` or `.inc` names any of them [S grep: only `prices.m`, `simulation/estimation/prices/*.inc`, `twin_baseline`, probes and comments].
    - (b) A block is admissible iff its estimator inputs intersect the closure. Estimator inputs are its estimation `model/endogenous/exogenous.inc` names plus its `.m`'s `dbase.X` reads. Only prices qualifies, and its estimators (`pac.estimate.nls` :2011/:2027 on AU_PRICE_PAC) read none of the closure.
    - (c) Admissible blocks may move only their `<- ESTIMATED` names (grepped from `<block>_block_report.txt` at run time; prices has none [S]), identity complements, and own `h_pac_<h>_*`/`pac_<h>_*` re-mints.
    - ⇒ **Allowed parameter moves = ∅.** Every block's `parameter-values.inc` and `parameters.inc` is byte-identical. Only prices' `model.inc` and `endogenous.inc` may change.
@@ -207,7 +207,7 @@ The coder's digest must print:
 1. PILOT ABORTED by its log (including any C-E4b assert); HY-S or C-HY false; a PF own-rate REFUSAL on any host; or Check H FAIL on an owned row → **STOP** (fix the construction).
 2. Mini: a new unpinned LR FAIL/MOVING, or an arm NOT SOLVED/ABSENT → **REVERT**. Check Z growing unadjudicated also falls here.
 3. Per row: pf_phase2 FAIL, gates-only with any wall FAIL, or W3E-R FAIL/VOID on any host → **REVERT**. **The LR4 AU_PI_AU wall in any regime → REVERT.** The spec's clause 3, verbatim: "Own battery: a new D0 outside R96/R99; a lost D3 sign; any D5 wall (W3E-R FAIL/VOID); a D2′ implausible cell; LR1/LR2 not exact; (E4b) the LR4 AU_PI_AU wall → REVERT."
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
    - The R8 block holds 0 members (emptied by §1.-323, standing per §1.-324) and exempts nothing at this row; its instrument (the D6 parity battery) is retired (§1.-580). [Corrected 2026-09-27 per verifier (a) on E4b: earlier text said the block was "in force but inert" with "no register entry" emptying it, which misstated §1.-323/-324; no kill changes.]
 4. Any §3 control fails → **STOP**. This includes C-E4b, C-LIVE, C-LAUNCH, C-PV (any parameter move, any `h_pac_*` move, or a negative that does not fire), the C-NS floor, and Checks V, X, T or D.
@@ -226,14 +226,14 @@ Comparator bands are warnings. Only the gate walls block.
   - the `[superseded NL4-E4b]` mark on the spec's A2.1 "CARRIED" sentence (F1).
 
 Files:
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/prices.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/prices.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/twin_baseline.m (read only; :148, :272, :490, :538)
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint.mod (:2241, :2244, :2625, :2643, :2714-2715)
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/check_identity_histories.py
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/check_twin_claims.py
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/check_twin_structure.py
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_probe.m (:244, :334, :619-622)
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pf_gates_twin_report.txt (:173-179)
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/biphasic_legs.csv
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m (read only; :148, :272, :490, :538)
+- /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint.mod (:2241, :2244, :2625, :2643, :2714-2715)
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/check_identity_histories.py
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/check_auspac_claims.py
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/check_auspac_structure.py
+- /Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_probe.m (:244, :334, :619-622)
+- /Users/davidstephan/Documents/AUSPAC/auspac/gates/pf_gates_auspac_report.txt (:173-179)
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/biphasic_legs.csv
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/cpv_e4a.py (template)

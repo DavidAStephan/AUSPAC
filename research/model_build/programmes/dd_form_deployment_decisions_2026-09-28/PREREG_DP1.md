@@ -1,11 +1,11 @@
 <!-- model-sha1: 748c3d2e2144d5878706cc67ae6617079fa1b14d (L164A record) | written 2026-09-28 BEFORE apply_DP1.py ran | R138 -->
 # Pre-registration: DP1 — θ_h = 0.323, the S3 (ex-2020/21) estimate, decides (R138)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object
-`dd_twin/model/apply_live_n_target.m:128` assigns `au_theta_h = 1 - 0.30/(1 - 0.67);` (0.0909, the FR-BDF-derived class value R133 used
+`auspac/model/apply_live_n_target.m:128` assigns `au_theta_h = 1 - 0.30/(1 - 0.67);` (0.0909, the FR-BDF-derived class value R133 used [superseded]
 because the pre-set S1 estimate was not identified) into the joint `.mod`. The live employment target's gap leg reads
 `AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)` in the base (R0/HY/PF) and in the MCE form (`build_joint_mce.m`, which reads the NAME, unchanged).
 **R138 (principal, §1.-679)** makes S3 decisive: `research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/evidence/dh3/theta_h_fit.txt`,
@@ -21,12 +21,12 @@ is not carried as labour input; the labour-input identity is not closed in the r
 `apply_DP1.py [--root <dd_twin dir>] [--dry]`: ONE anchor in `apply_live_n_target.m` — the assignment text
 `au_theta_h = 1 - 0.30/(1 - 0.67);   // ROW DH3 (R133, register 1.-672): …` → `au_theta_h = 0.3230;   // ROW DP1 (R138, register 1.-680): …
 ESTIMATED S3 ex-2020/21 …`. Sentinel `ROW DP1`. E0 (before any write): the anchor found exactly once; no Check T phrase in the new text.
-Post-pilot check: `grep -c "au_theta_h = 0.3230"` = 1 in every compiled `dd_twin/model/consumption_joint*.mod` that declares au_theta_h.
+Post-pilot check: `grep -c "au_theta_h = 0.3230"` = 1 in every compiled `auspac/model/consumption_joint*.mod` that declares au_theta_h.
 
 ## Per-row gates (the DH row chain, `research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/tools/dh_row_chain.sh DP1`; a failed STOP reverts)
 1. **STOP P1:** pilot aborts (`grep "PILOT: ABORTED"`), or PILOT GATE not ALL PASS.
 2. **STOP P2:** Check H FAIL.
-3. **STOP P3 (C-PV strict, no allowance):** any `dd_twin/simulation/**/*.inc` or any `h_pac_*`/`pac_*` literal in any compiled joint
+3. **STOP P3 (C-PV strict, no allowance):** any `auspac/simulation/**/*.inc` or any `h_pac_*`/`pac_*` literal in any compiled joint
    differs from the pre snapshot.
 4. **STOP P5 (C-Q1):** the row's own no-shock effect at Q1, |100·Δlog AU_YER| ≤ 0.005 %.
 5. **STOP P4:** Check RC not PASS after `run_unconditional.sh 200`.
@@ -56,7 +56,7 @@ Post-pilot check: `grep -c "au_theta_h = 0.3230"` = 1 in every compiled `dd_twin
 - **MCE and HY:** no direction predicted; MEASURED DISCLOSURES at DP7 (the D3 kill applies to every cell).
 
 ## Kill clauses at DP7
-`dd_twin/aux/STANDING_CLAUSES.md` @ e06c8ded3527; D0–D5 as in `WORKFLOW_DEPLOYMENT_HARDENING.md` §0.5. A D3 sign NEWLY lost kills.
+`auspac/aux/STANDING_CLAUSES.md` @ e06c8ded3527; D0–D5 as in `WORKFLOW_DEPLOYMENT_HARDENING.md` §0.5. A D3 sign NEWLY lost kills.
 
 ## Hand acts
 At DP7: re-pins; RDP-H (θ_h becomes an ESTIMATED row: the ROW DP1 comment says "ESTIMATED"); Check X/T adjudication if flagged, ground

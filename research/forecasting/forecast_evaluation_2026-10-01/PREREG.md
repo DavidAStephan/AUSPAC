@@ -11,9 +11,9 @@ sha256 `138f398a2799a721…` (both to 2026Q2) `[stated]`. This is **pseudo** out
 
 ## 1. The object under test
 
-The R0 forecasting mode exactly as production runs it (`dd_twin/FORECASTING_MODE.md`): `twin_baseline(H, struct('res_carry','rebase',
+The R0 forecasting mode exactly as production runs it (`auspac/FORECASTING_MODE.md`): `twin_baseline(H, struct('res_carry','rebase',
 'trend',true))` with `TWIN_RES_CARRY` empty (the resolved defaults: `res_window` 12, `res_decay` 1), then
-`simul_backward_model(init, H, innov0)` with CWD = `dd_twin/model/`, H = 40. The launch is the last quarter in which every model
+`simul_backward_model(init, H, innov0)` with CWD = `auspac/model/`, H = 40. The launch is the last quarter in which every model
 variable is observed (`twin_baseline.m:133-135` `[stated]`), so the **origin t is the launch quarter** and the forecast for t+h is
 the simulation's h-th quarter. This is the same call the scenario tool makes for its `baseline.csv` (`scenario_run.m`) `[stated]`.
 
@@ -21,9 +21,9 @@ the simulation's h-th quarter. This is the same call the scenario tool makes for
 
 | tier | at each origin t | look-ahead left in it |
 |---|---|---|
-| **T0 fixed** | the record `dd_twin/data/dbase_updated.mat`, launched at t by `TWIN_LAUNCH=t` (inversion, rebase windows and every launch value stop at t; the `AU_EFF_L`/`AU_LSUP_L` trend drifts stay on the whole dbase, which R69's assert ties to the compiled `au_g_y`); the record `consumption_joint.mod` and `rebase_calibration.txt` | parameters, every filtered trend and drift, the rebase scalars |
-| **T1 relaunch** | T0, then the rebase scalars re-fitted at t by `dd_twin/probes/unconditional_close.m` (`UC_T=200`, the record's T; `UC_ITERS=30`) | parameters, filtered trends |
-| **T2 recursive (headline)** | a scratch clone; `TWIN_DATA_END=t`; the full pilot `dd_twin/run_pilot.m` (bridge, every block re-estimated, joint built, gates); then the T1 re-fit on that model; then the forecast | only what E2 lists as full-sample constants (§12) |
+| **T0 fixed** | the record `auspac/data/dbase_updated.mat`, launched at t by `TWIN_LAUNCH=t` (inversion, rebase windows and every launch value stop at t; the `AU_EFF_L`/`AU_LSUP_L` trend drifts stay on the whole dbase, which R69's assert ties to the compiled `au_g_y`); the record `consumption_joint.mod` and `rebase_calibration.txt` | parameters, every filtered trend and drift, the rebase scalars |
+| **T1 relaunch** | T0, then the rebase scalars re-fitted at t by `auspac/probes/unconditional_close.m` (`UC_T=200`, the record's T; `UC_ITERS=30`) | parameters, filtered trends |
+| **T2 recursive (headline)** | a scratch clone; `TWIN_DATA_END=t`; the full pilot `auspac/run_pilot.m` (bridge, every block re-estimated, joint built, gates); then the T1 re-fit on that model; then the forecast | only what E2 lists as full-sample constants (§12) |
 
 `UC_ITERS=30` only raises the cap: `unconditional_close` breaks at its own criterion, so a run that converged under the record's cap
 of 14 returns the same scalars `[stated: unconditional_close.m loop]`.
@@ -137,7 +137,7 @@ tier is re-run** and the fix disclosed.
 ## 9. Controls
 
 - **C1 (ties the harness to the forecast of record):** origin 2026Q2 under T2 (`TWIN_DATA_END=2026Q2`, full pilot, re-fit) reproduces
-  `dd_twin/scenario/out/EXAMPLE_policy_rate/baseline.csv` (launch 2026Q2, H 40, record model 3ccc44b8f675, WALLS PASS) in every
+  `auspac/scenario/out/EXAMPLE_policy_rate/baseline.csv` (launch 2026Q2, H 40, record model 3ccc44b8f675, WALLS PASS) in every
   column and quarter to |diff| ≤ 1e-9·max(1, |x|); the rebuilt `consumption_joint.mod` is byte-identical to the record; the re-fitted
   YUP/NADD/MUP equal `rebase_calibration.txt` to its printed precision.
 - **C2:** at origin 2026Q2, T0 = T1 = T2 under the same tolerance.
@@ -154,7 +154,7 @@ A control that fails stops the phase until it is understood; it is never re-scor
 ## 10. The conditional run (R157; P3)
 
 Beside the ex-ante headline, T2 is re-run with the foreign and fiscal drivers set to their outturns over t+1 … t+8 by the scenario
-tool's loop (`dd_twin/scenario/condition_path.m`, R0, beliefs `partnered`): world demand `AU_WDR_L` (driver), commodity prices
+tool's loop (`auspac/scenario/condition_path.m`, R0, beliefs `partnered`): world demand `AU_WDR_L` (driver), commodity prices
 `AU_PCOM_L` (`res_AU_PCOM`), US output gap `AU_YHAT_US` (`res_AU_YHAT_US`), US policy rate `AU_I_US` (`res_AU_I_US`), US inflation gap
 `AU_PI_US_GAP` (`res_AU_PI_US_GAP`), fuel price `AU_P_FUEL_USD_L` (`res_AU_P_FUEL_USD_L`), government consumption `AU_G` (`res_AU_G`)
 and public investment `AU_IG` (`res_AU_IG`). Each leg is change-anchored: path = the origin build's value at t + [record-build value
@@ -178,7 +178,7 @@ outturn `Δu(h) = u_obs(t+h) − u_obs(t)`.
 ## 12. Look-ahead disclosures known before any run
 
 - Final-vintage data (pseudo out-of-sample).
-- **Ported parameters** (read from `dd_twin/ported/model_object.json`, the frozen ll reference estimated on its full sample) and the
+- **Ported parameters** (read from `auspac/ported/model_object.json`, the frozen ll reference estimated on its full sample) and the
   **frozen belief-companion coefficients** read from `archive/aux/aux_*.mod` / `archive/au_pac.mod` are **full-sample constants in
   every tier, T2 included** `[stated: run_pilot.m:115, blocks/design2_mint.m:26, blocks/*.m "PORTED" reads]`. Re-estimating them would
   need an UNFREEZE (Check FZ) and is out of scope. E2 counts them and every other full-sample constant (typed literals such as the 2025

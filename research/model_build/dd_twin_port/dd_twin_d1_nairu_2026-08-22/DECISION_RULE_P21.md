@@ -37,7 +37,7 @@ lands today (~4e-16). It is P-GG2 and it is the first thing to disbelieve.
 
 ## §3 The change — one file
 
-`dd_twin/model/pf_solve_ramp.m`: each rung solved by `pf_solve_pereq` with `pereq = 0`, `STALLED`
+`auspac/model/pf_solve_ramp.m`: each rung solved by `pf_solve_pereq` with `pereq = 0`, `STALLED`
 accepted as that rung's fixed point. **`opt.maxit`, if set, keeps the LEGACY path entirely** — a
 single `pf_solve_twin` call with that budget — so every negative control that stops Newton short
 fires exactly as it does today.

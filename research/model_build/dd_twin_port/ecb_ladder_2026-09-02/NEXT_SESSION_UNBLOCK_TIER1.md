@@ -31,8 +31,8 @@ rules the clause-4 stop landable by disclosure, **LAND follows immediately and n
 `git status` is **not clean**. Row **`1.2b`** is built and on the tree, and three documents still carry
 a **LAND verdict that has been WITHDRAWN**. Do not commit anything until §B is finished.
 
-1. **Battery `L56B` was launched at 11:02 and may still be running.** Check `dd_twin/L56B.done`.
-   `zsh dd_twin/run_step.sh L56B` was the command; ~35–45 min end to end.
+1. **Battery `L56B` was launched at 11:02 and may still be running.** Check `auspac/L56B.done`.
+   `zsh auspac/run_step.sh L56B` was the command; ~35–45 min end to end.
 2. **`L56A` ABORTED and its token is deleted.** Its pilot threw at `tot_parking` T5b —
    *"AU_YER's identity gained component(s) {AU_IV_L} that this reference does not carry"* — because the
    row's prereg named **three** consumers of the `AU_YER` identity when there are **four**. Repaired by
@@ -43,20 +43,20 @@ a **LAND verdict that has been WITHDRAWN**. Do not commit anything until §B is 
    The L56A block is kept in `research/model_build/dd_twin_port/lean/ROW_1.2b.md` as the record and is marked withdrawn.
 
 ## §B [CONSUMED — HISTORY] WHAT TO DO FIRST — FINISH `1.2b`
-1. Wait for `dd_twin/L56B.done`. **Read `L56B.done`'s token block top to bottom, including the lines
+1. Wait for `auspac/L56B.done`. **Read `L56B.done`'s token block top to bottom, including the lines
    BELOW the `⚠ READ THE STAMPS` warning** — that is where `PILOT: ABORTED` sat and where I did not look.
-2. Re-run and re-read: `python3 dd_twin/aux/clause3_scan.py` · `python3 dd_twin/aux/diff_legs.py` ·
-   `python3 dd_twin/aux/check_equivalence.py` (TOTALGAP / INSIDE / FRAGILE against their pins) ·
+2. Re-run and re-read: `python3 auspac/aux/clause3_scan.py` · `python3 auspac/aux/diff_legs.py` ·
+   `python3 auspac/aux/check_equivalence.py` (TOTALGAP / INSIDE / FRAGILE against their pins) ·
    `fx_ok` and `fx_phase` in all three `*_monetary_irf_report.txt` · `pf_termpe` refusals against
-   `dd_twin/L55R_pf.log` · Check H · the `AU_YER` node in `phase_attribution_report.txt`.
+   `auspac/L55R_pf.log` · Check H · the `AU_YER` node in `phase_attribution_report.txt`.
 3. Re-write `ROW_1.2b.md`'s verdict against `L56B`, then **correct §1.-374 in `research/open project
    issues.md`, the `1.2` cell in `WORKFLOW_STATUS.md`, and `A2.3` in `SYNTHESIS_AND_WORKFLOW.md`** —
    all three currently quote L56A and its false "run_step.sh does not call run_parity" mechanism.
-4. `python3 dd_twin/aux/check_stage.py 1.2b` must PASS, then **one `ladder-verifier` call on `opus`**,
+4. `python3 auspac/aux/check_stage.py 1.2b` must PASS, then **one `ladder-verifier` call on `opus`**,
    then commit + push.
 
 ⚠ **Two guard states this row leaves red, both recorded, neither worked around:**
-- **Check Q FAIL(6 hard-stale).** Its rows live in `dd_twin/aux/equivalence_pin.txt`, and
+- **Check Q FAIL(6 hard-stale).** Its rows live in `auspac/aux/equivalence_pin.txt`, and
   `check_stage`'s **S4** demands a changed row be *"written BY A RUN"* — but **no script writes that
   file** (all ten referencing scripts only read it). S4 was built 2026-09-07 and `1.2b` is the first
   landing since that moves a scored number; `S1` got battery relief and S4 did not. The six re-pins
@@ -69,7 +69,7 @@ a **LAND verdict that has been WITHDRAWN**. Do not commit anything until §B is 
 ## §C WHAT LANDED THIS SESSION (pushed; do not redo)
 | row | register | result |
 |---|---|---|
-| `5.3d` | §1.-372 | The six P-entries §1.-361 left owed: **4 FILED (P16–P19), 2 NO TICKET.** New instrument `dd_twin/aux/p_entries.py`. ⭐ Its own **horizon test** killed one deliverable: `eps_tot_perm/gdp_pct` is **+0.7534 @Q200 but −0.1136 at the peers' 5-y horizon**, opposite in sign to their +0.33…+0.35 ⇒ a permanent-vs-temporary READING ARTEFACT, the P40 C4 category, not a production defect. **A direction test inherits the horizon of the number it is handed.** W0.3: the PF cell of `eps_s/unemployment_rate_pp` stays on `3.8C` and gains a measured precondition — 3.8C's own run never reached the PF leg (`L55A` ABORTED at `pf_termpe`). |
+| `5.3d` | §1.-372 | The six P-entries §1.-361 left owed: **4 FILED (P16–P19), 2 NO TICKET.** New instrument `auspac/aux/p_entries.py`. ⭐ Its own **horizon test** killed one deliverable: `eps_tot_perm/gdp_pct` is **+0.7534 @Q200 but −0.1136 at the peers' 5-y horizon**, opposite in sign to their +0.33…+0.35 ⇒ a permanent-vs-temporary READING ARTEFACT, the P40 C4 category, not a production defect. **A direction test inherits the horizon of the number it is handed.** W0.3: the PF cell of `eps_s/unemployment_rate_pp` stays on `3.8C` and gains a measured precondition — 3.8C's own run never reached the PF leg (`L55A` ABORTED at `pf_termpe`). |
 | `0.8` | §1.-373 | The stationary-host assumption is at **four** sites, not the one W0.4 names; **all four abort**, and `:363` aborts with the **wrong diagnosis**. New `pf_gn_parse_hosts.m` + a demonstrated stationary-host control. ⭐ *"In no automated path"* costs **staleness, not an abort**: the committed report was 3 model changes old; price-host drift ×2.37, §1.-310's headline 7.4 % → 8.2 %, **every conclusion of §1.-310/§1.-314 intact**. ⚠ Still owed: `pf_termpe`'s stationary handling (§1.-369(ii)) and **`build_joint_mce.m:144`, the same premise on the battery's MAIN path** — both belong to `3.8C`'s owed set. |
 
 ## §D THEN TIER 1 — AND IT IS THE DRIVER'S SPINE

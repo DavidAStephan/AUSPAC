@@ -16,10 +16,10 @@
 % AU_PCOM_L is I(1) and enters the mining target in LEVELS; nothing here converts it
 % to a gap, and the shock is a level shift that must NOT revert.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ on the path.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ on the path.
 % Judge by tot_parking_report.txt's final token, never the exit code.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'tot_parking: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'tot_parking: CWD must be auspac/model');
 root    = fileparts(pwd);
 repo    = fileparts(root);
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
@@ -27,7 +27,7 @@ report  = fullfile(root, 'parity', 'tot_parking_report.txt');
 
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)\n');
+frep('dd-auspac PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 allpass = true;
@@ -53,7 +53,7 @@ shock     = log(1 + shock_pct/100);             % as a permanent LOG-level shift
 %            against 0.028 at launch and issued the rule "read long-horizon SHARES at the
 %            launch point, never the terminal one" — but that rule was applied to the
 %            REPORTING and not to the WALLS, which are all read at the terminal quarter.
-%            Measured at §1.-77: the twin's demand composition leaves a [0.5x, 2x] band
+%            Measured at §1.-77: the auspac's demand composition leaves a [0.5x, 2x] band
 %            of its launch shares from Q128, and by Q520 imports are 13x GDP. Every
 %            long-run wall below is therefore evaluated at the last quarter where the
 %            baseline is still within that band, and if the EC needs longer than the
@@ -75,7 +75,7 @@ T_ec  = ceil(20 + max(log(1e-5)/log(1 - ec_m), log(1e-9)/log(1 - lam_pc)));
 T_max = 0; sim_probe = [];
 for cand = [520 400 300 240]
     try
-        [init, innov0, exon, last] = twin_baseline(cand);
+        [init, innov0, exon, last] = auspac_baseline(cand);
         sim_probe = simul_backward_model(init, cand, innov0);
         T_max = cand; break
     catch
@@ -123,7 +123,7 @@ cands = unique(min([T 300 240 180 120], T), 'stable');
 T_shk = 0;
 for cand = cands
     try
-        [init, innov0, exon, last] = twin_baseline(cand);
+        [init, innov0, exon, last] = auspac_baseline(cand);
         sim0 = simul_backward_model(init, cand, innov0);
         ishk = find(strcmp(exon, 'res_AU_PCOM_BAR'));   % P63 (R3): the permanent ToT shock is the TREND residual (production's eps_tot_perm -> pcom_bar)
         assert(~isempty(ishk), 'tot_parking: res_AU_PCOM_BAR is not an exogenous of the joint model');
@@ -291,7 +291,7 @@ frep('        IMPACT tests. Nothing that could be evaluated was declared unavail
 % elastic in real labour income AU_HH_DIR; from P52 it is unit-elastic in PRIVATE
 % POTENTIAL INCOME AU_HH_YPOT(-1) (production's live c_hat income object). Same wall,
 % same 5e-3 tolerance, the object the model actually imposes. dlog(AU_HH_DIR) is still
-% PRINTED as the disclosed wedge — a quantity nothing in the twin now restricts.
+% PRINTED as the disclosed wedge — a quantity nothing in the auspac now restricts.
 d_YPOT  = log(sim1.AU_HH_YPOT(rs).data) - log(sim0.AU_HH_YPOT(rs).data);
 d_HHDIR = log(sim1.AU_HH_DIR(rs).data)  - log(sim0.AU_HH_DIR(rs).data);
 c_gap   = abs(d_C(end) - d_YPOT(end));
@@ -312,7 +312,7 @@ if ~c_ok, allpass = false; end
 % TO END through the simulation rather than read off the .mod. Both unit elasticities
 % are IMPOSED — the real product wage equals labour productivity — so after a permanent
 % shock dlog(W) - dlog(P) - d(productivity) must go to zero. This is the loop's REAL
-% dimension, the one the twin pins; the nominal LEVEL has a unit root by construction
+% dimension, the one the auspac pins; the nominal LEVEL has a unit root by construction
 % and nothing here may test it.
 %
 % ⚠⚠ WHY IT IS RESTATED. As written at §1.-74 the wall compared against ACTUAL
@@ -327,7 +327,7 @@ if ~c_ok, allpass = false; end
 % dln_lambdaN), so the two error corrections pin the SAME object and this wall states
 % what is actually imposed. The old actual-productivity residual is still PRINTED
 % below, as the disclosed wedge between trend and measured productivity — a quantity
-% nothing in the twin restricts, and therefore not a wall.
+% nothing in the auspac restricts, and therefore not a wall.
 d_W    = log(sim1.AU_W(rs).data)  - log(sim0.AU_W(rs).data);
 d_ptr  = sim1.AU_PROD_TR(rs).data - sim0.AU_PROD_TR(rs).data;
 d_prod = (log(sim1.AU_YER(rs).data) - log(sim1.AU_N(rs).data)) ...
@@ -363,7 +363,7 @@ frep('        was inert under this shock; a structural one is not, and the wall 
 frep('        7.4e-03. The wall was right and the model was wrong — the WAGE target now\n');
 frep('        reads trend productivity too, a port of production''s dln_prod = dln_lambdaN.\n');
 frep('        DISCLOSED, not walled: the trend-vs-measured productivity wedge at Q%d is\n', T);
-frep('        dAU_PROD_TR %.6f - dlog(Y/N) %.6f = %+.3e. Nothing in the twin restricts\n', ...
+frep('        dAU_PROD_TR %.6f - dlog(Y/N) %.6f = %+.3e. Nothing in the auspac restricts\n', ...
      d_ptr(end), d_prod(end), d_ptr(end) - d_prod(end));
 frep('        it: potential output responds to the capital a permanent commodity boom\n');
 frep('        builds, while ACTUAL output is demand-determined and the employment\n');
@@ -376,7 +376,7 @@ if ~rw_ok, allpass = false; end
 % criterion is a LIMIT the baseline cannot reach", and it explicitly put T6 in the
 % EVALUATED class because the real-wage error correction is fast. The measurement
 % below says that classification was right about the EC speed and wrong about the
-% path: the twin's nominal level DIVERGES under a permanent real shock (the nominal
+% path: the auspac's nominal level DIVERGES under a permanent real shock (the nominal
 % unit root disclosed at §1.-74 and carried as register debt D3, still unpaid), so the
 % wall is an ABSOLUTE level comparison on an exponentially growing object.
 % ⚠ The parenthetical read "no inflation target and no Taylor rule" [superseded] until
@@ -406,7 +406,7 @@ frep('        the output gap reaches %+.4f. The wage host loads a LEVEL of slack
 frep('        au_w_slack = %+.6f — legitimate, it is a Phillips curve and production''s\n', pval('au_w_slack'));
 frep('        own form — but a Phillips curve is only well posed if the slack it reads\n');
 frep('        MEAN-REVERTS.\n');
-frep('        ⚠⚠ §1.-79 GAVE THE TWIN A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it\n');
+frep('        ⚠⚠ §1.-79 GAVE THE AUSPAC A TAYLOR RULE AND THE GAP STILL DOES NOT CLOSE — it\n');
 frep('        only CLOSES BY ABOUT TWO THIRDS. Measured across the two runs at the same\n');
 frep('        horizon convention: the T6 residual went 4.085e-02 -> %.3e and the terminal\n', ...
      abs(d_W(end) - d_PQ(end) - d_ptr(end)));
@@ -414,7 +414,7 @@ frep('        slack divergence -2.6038pp -> %+.4fpp, both about a 64%%%% reducti
 frep('        nominal spiral more than halved (dlog P at the horizon 0.2142 -> %.4f). The\n', d_PQ(end));
 frep('        rule is production''s own form at freely estimated coefficients that land\n');
 frep('        close to production''s. SO THE REMAINING GAP IS NOT THE MISSING RULE. What is\n');
-frep('        left is that a permanent commodity boom raises the twin''s ACTUAL employment\n');
+frep('        left is that a permanent commodity boom raises the auspac''s ACTUAL employment\n');
 frep('        above a TREND employment that cannot follow it: trend employment is built\n');
 frep('        from population, trend participation and an exogenous AR(0.97) NAIRU\n');
 frep('        (§1.-76), none of which a ToT boom moves. A rule can lean against that gap\n');
@@ -449,7 +449,7 @@ frep('        Taylor rule that was supposed to close it and named the next debt 
 % correctly wired model as broken. Baseline LEVELS are read at the impact quarter of
 % the no-shock run, not at the last data point, for the same reason.
 %
-% Checked on the IMPACT quarter, never the terminal one: the twin's baseline is not a
+% Checked on the IMPACT quarter, never the terminal one: the auspac's baseline is not a
 % balanced growth path, so terminal shares are drift artefacts (see the note below).
 d_IH  = log(sim1.AU_IH(rs).data) - log(sim0.AU_IH(rs).data);
 a_dy  = pval('au_ih_dy');
@@ -605,21 +605,21 @@ if ~t5b_ok, allpass = false; end
 share_data = s_ibm;
 
 % DISCLOSED baseline artefact, measured here and relevant to every long-horizon
-% exercise the twin will run: the same ratio at Q%d is %.4f, not %.4f. That is not a
-% defect in the shock — it is that the twin's no-shock baseline is NOT a balanced
+% exercise the auspac will run: the same ratio at Q%d is %.4f, not %.4f. That is not a
+% defect in the shock — it is that the auspac's no-shock baseline is NOT a balanced
 % growth path. Each block drifts at its own estimated rate (mining's O-target at
 % %.4f/q, the consumption target at its own) while AU_REST_DEM is held fixed, so the
 % composition of GDP drifts over a 240-quarter run and the terminal mining share is
 % an artefact of that, not an economic statement. Growth consistency across blocks
-% is not something the twin has yet; it arrives with the supply side.
-frep('\nDISCLOSED baseline artefact: the same ratio read at Q%d is %.4f, not %.4f. The twin''s\n', ...
+% is not something the auspac has yet; it arrives with the supply side.
+frep('\nDISCLOSED baseline artefact: the same ratio read at Q%d is %.4f, not %.4f. The auspac''s\n', ...
      T, d_Y(end)/d_ibm(end), share_data);
 frep('  no-shock baseline is NOT a balanced growth path — each block drifts at its own\n');
 % ⚠ M2/ib_m 2026-08-26: au_ib_m_o_drift NO LONGER EXISTS. The mining O-target was an estimated
 % RW+drift; it is now production's var_ib_m, a STATIC map of the commodity level at theta_ibm
 % (aux_business_inv_m.mod:189), so the block has no own drift to report. That RW+drift is exactly
 % what cancelled the -b0 slot and made the mining belief channel mint EXACTLY ZERO, so its removal
-% is the port, not a regression. ⭑ THE DISCLOSURE ITSELF STILL STANDS -- the twin's baseline is
+% is the port, not a regression. ⭑ THE DISCLOSURE ITSELF STILL STANDS -- the auspac's baseline is
 % still not a balanced growth path -- but mining's contribution to it is now the commodity
 % trend's drift, which is IMPOSED AT ZERO (§1.-82), not an estimated block rate.
 frep('  estimated rate, while AU_REST_DEM is held fixed, so GDP\n');
@@ -666,7 +666,7 @@ drift82 = 0.010012;
 ctrl_T = 0; simc = [];
 for cand = [min(T_max, 400) 300 240 160]
     try
-        [ic, in0c, exoc, lastc] = twin_baseline(cand);
+        [ic, in0c, exoc, lastc] = auspac_baseline(cand);
         Xc = in0c.data;
         Xc(:, strcmp(exoc, 'res_AU_PCOM_BAR')) = Xc(:, strcmp(exoc, 'res_AU_PCOM_BAR')) + drift82;   % P63: the drift is a TREND drift
         simc = simul_backward_model(ic, cand, dseries(Xc, lastc+1, exoc));
@@ -758,7 +758,7 @@ if ~(t7_ok && t7h_ok), allpass = false; end
 % failing`. TWO things were wrong with that line and §1.-119 records both rather than deleting
 % it quietly. (i) It was never REPORTED — assigned once, read by nothing, so the comment was a
 % claim about this script that this script did not honour. (ii) Its content is now vacuous: it
-% encoded "T7 fails while its history twin passes", which was the visible-failing pair while the
+% encoded "T7 fails while its history auspac passes", which was the visible-failing pair while the
 % wall was red, and §1.-118 made T7 pass. The pair the wall is now seen against is the FIVE-pass
 % kill chain recorded in T7-D below, not a same-run companion.
 
@@ -767,7 +767,7 @@ if ~(t7_ok && t7h_ok), allpass = false; end
 %
 % ⛔⛔ THIS BLOCK IS NOW A TAUTOLOGY AND IS LABELLED AS ONE (§1.-119). It was built to run
 % res_carry='hosts'/12 as a COUNTERFACTUAL against a wall computed on res_carry='none'. §1.-118
-% made 'hosts'/12 the twin_baseline DEFAULT, so both arms now resolve to the same baseline and
+% made 'hosts'/12 the auspac_baseline DEFAULT, so both arms now resolve to the same baseline and
 % the block re-derives WALL T7's own number and reports that it agrees with itself. It is left
 % COMPUTING EXACTLY WHAT IT COMPUTED — inverting the counterfactual to the superseded 'none' arm
 % is a BEHAVIOUR change, and this pass is prose-and-guard only (rule P24 §0, clause K2). The
@@ -782,7 +782,7 @@ if ~(t7_ok && t7h_ok), allpass = false; end
 % are now wrong — the principal RULED the convention at §1.-118 and T7 passes on its own
 % unedited terms, which is what §1.-106's refusal to re-scope the wall was protecting.
 %
-% WHAT §1.-105 MEASURED (rules E..I, memo FINDINGS_E.md). twin_baseline zeroes every residual from
+% WHAT §1.-105 MEASURED (rules E..I, memo FINDINGS_E.md). auspac_baseline zeroes every residual from
 % Q1. Each PAC block enters the projection carrying a real disequilibrium — at the launch quarter
 % mining's target sits at ~2x actual mining investment — and zeroing the residual removes the only
 % thing holding the block off its target, so the projection is the model SPRINTING to its own
@@ -815,7 +815,7 @@ if ~(t7_ok && t7h_ok), allpass = false; end
 % state-law residuals). 'hosts' is the only one of the three that isolates the disequilibrium.
 t7d_mean = NaN; t7d_maxres = NaN; t7d_mining = NaN;
 try
-    [initD, innovD, exonD, lastD] = twin_baseline(T, ...
+    [initD, innovD, exonD, lastD] = auspac_baseline(T, ...
         struct('res_carry', 'hosts', 'res_decay', 1.0, 'res_window', 12));
     simD  = simul_backward_model(initD, T, innovD);
     ygD   = simD.AU_Y_GAP((lastD+1):(lastD+T)).data;
@@ -829,7 +829,7 @@ catch ME_t7d
     fprintf('NOTE T7-D diagnostic did not solve: %s\n', ME_t7d.message);
 end
 frep('\nT7-D (§1.-107, DIAGNOSTIC — no flag. ⛔ SUPERSEDED BY §1.-118 AND NOW A TAUTOLOGY: it\n');
-frep('  re-runs res_carry = ''hosts'' / res_window = 12, which §1.-118 made the twin_baseline\n');
+frep('  re-runs res_carry = ''hosts'' / res_window = 12, which §1.-118 made the auspac_baseline\n');
 frep('  DEFAULT, so it necessarily agrees with WALL T7 above. Left computing exactly what it\n');
 frep('  computed; inverting it to the superseded ''none'' arm is a behaviour change and is a\n');
 frep('  named follow-up, not a side effect. WALL T7 above PASSES, on its own unedited terms.)\n');
@@ -866,9 +866,9 @@ frep('\nCOMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed
 if ~isempty(tok)
     frep('  certified ll R0, 10%% eps_pcom: dln_ib peak %s%% @Q%s — TOTAL business investment\n', tok{1}, tok{2});
     [mx, mq] = max(abs(diff([0; d_ibm])));
-    frep('  twin, same shock: mining investment GROWTH peak %+.4f%% @Q%d\n', 100*sign(d_ibm(2))*mx, mq);
+    frep('  auspac, same shock: mining investment GROWTH peak %+.4f%% @Q%d\n', 100*sign(d_ibm(2))*mx, mq);
     frep('  DIFFERENT OBJECTS: production''s dln_ib is total (mining + non-mining) business\n');
-    frep('  investment; the twin carries only the mining leg. Not a parity claim.\n');
+    frep('  investment; the auspac carries only the mining leg. Not a parity claim.\n');
 else
     frep('  registry gap: no dln_ib eps_pcom line found in the pin file.\n');
 end

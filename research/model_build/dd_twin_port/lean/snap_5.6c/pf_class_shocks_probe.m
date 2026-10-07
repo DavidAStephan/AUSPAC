@@ -5,16 +5,16 @@
 % fx_phase ratchet, two pin writes). Generalising it in place would put eight shocks
 % behind walls pinned for one. Instead this is a NEW REPORTING-ONLY probe beside it,
 % sweeping EVERY arm of shock_defs('class') (the twelve-arm class comparator, ROW 5.1)
-% through the FORWARD (PF/MCE) twin, using the pf_exhibit_setup.m OPTIONAL 3RD ARG this
+% through the FORWARD (PF/MCE) auspac, using the pf_exhibit_setup.m OPTIONAL 3RD ARG this
 % row built (P1: byte-identical to HEAD when omitted -- the ten existing callers are
 % untouched). R9-P doctrine: every number here is a DIFFERENCE (shocked minus no-shock),
 % baseline disclosed, never a level.
 %
-% ⚠⚠⚠ THE SHOCK SHAPE THIS PROBE CAN INJECT IS WHATEVER pf_solve_twin.m ALREADY
+% ⚠⚠⚠ THE SHOCK SHAPE THIS PROBE CAN INJECT IS WHATEVER pf_solve_auspac.m ALREADY
 % SUPPORTS, UNEDITED (out of this row's file list): a SINGLE Q1 innovation, added once
-% to `oo.exo_simul(a.mlP+1, a.x2p(a.ishk))` (pf_solve_twin.m:129-131). pf_exhibit_setup's
+% to `oo.exo_simul(a.mlP+1, a.x2p(a.ishk))` (pf_solve_auspac.m:129-131). pf_exhibit_setup's
 % new `shk` arg generalises WHICH exogenous (one name or several, applied identically --
-% pf_solve_twin's own scalar broadcast already gives shock_run_arm's multi-exogenous
+% pf_solve_auspac's own scalar broadcast already gives shock_run_arm's multi-exogenous
 % loop for free) and HOW MUCH, never WHEN. So a `res`-kind arm (eps_i, eps_c, eps_s,
 % eps_pibar_au, eps_g, eps_tot_perm, eps_pQ_nm) is injected in the SAME shape it is
 % NORMALISED in -- a one-quarter innovation -- and pass 2 is a faithful PF analogue of
@@ -23,7 +23,7 @@
 % phase_attribution.m:177-179's own machinery, reproduces `shock_run_arm`'s real 'level'
 % kind switch), then INJECTED as a Q1-only impulse of that computed size -- because a
 % permanent/decaying exogenous PATH is a shape this exhibit does not support without
-% touching pf_solve_twin.m. §Object's own words: "PESTAR is derived ONCE on the no-shock
+% touching pf_solve_auspac.m. §Object's own words: "PESTAR is derived ONCE on the no-shock
 % path, so a PERMANENT shock's own terminal condition is not the one it is solved
 % against." Whether THAT mismatch (or the shape mismatch disclosed here) manifests as a
 % refusal is MEASURED below, never assumed, and never cured by widening anything
@@ -35,9 +35,9 @@
 % forward PF `oo.endo_simul` matrices via the same `gv`/log-diff idiom pf_monetary_irf.m
 % uses) -- not reinvented. class_shocks_probe.m is a SCRIPT, not a function file, so its
 % local functions cannot be called cross-file; the formulas are restated, not the
-% mechanism (no new twin-name map, no new unit bridge).
+% mechanism (no new auspac-name map, no new unit bridge).
 %
-% EFFICIENCY, PROVEN NOT ASSUMED: pf_map_twin.m stores `ishk`/`shock` on the returned
+% EFFICIENCY, PROVEN NOT ASSUMED: pf_map_auspac.m stores `ishk`/`shock` on the returned
 % map and uses them for NOTHING else (e2p/x2p/auxIdx/eqvars/Xall/Binit are built before
 % and do not read them) -- so cloning `S0.a` and overriding `.ishk`/`.shock` is IDENTICAL
 % to a fresh `pf_exhibit_setup(T, [], shk)` call with the same T. CONTROL C0 below proves
@@ -45,11 +45,11 @@
 % the cheap clone rather than eleven more full dynare recompiles + PESTAR derivations
 % (which do not depend on shk at all: PESTAR's ramp/fp solves never set opt.shock).
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ and probes/ on the
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ and probes/ on the
 % path. MATLAB segfaults at teardown after PF runs (§1.-66) -- judge by the report token.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_class_shocks_probe: CWD must be dd_twin/model');
-root = fileparts(pwd);                                     % dd_twin/
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_class_shocks_probe: CWD must be auspac/model');
+root = fileparts(pwd);                                     % auspac/
 repo = fileparts(root);                                    % repo root
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
@@ -63,7 +63,7 @@ assert(contains(p2, 'PF PHASE-2 PROBE: PASS'), ...
 
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PF EXHIBIT -- ROW 5.6 (ledger, register), tag L44P, PROBE-ONLY.\n');
+frep('dd-auspac PF EXHIBIT -- ROW 5.6 (ledger, register), tag L44P, PROBE-ONLY.\n');
 frep('rule: research/model_build/dd_twin_port/lean/ROW_5.6.md. No .mod edit, no battery owed, no wall/pin/ratchet.\n');
 frep('every number is a DIFFERENCE (shocked minus no-shock PF path), R9-P doctrine.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
@@ -72,7 +72,7 @@ allpass = true;
 T = 200;
 
 % ================================================ P1: ENTRY SNAPSHOT (P5/P6 exit-checked)
-[~, sha1raw] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha1raw] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 shaEntry = strtrim(sha1raw);
 
 % ================================================================ THE PIN-FILE PARSE
@@ -90,12 +90,12 @@ UNIT_BRIDGE = 100;                                     % percent -> fraction, VI
 % NOT pf_exhibit_setup's internal 2T span, so shock_run_arm's 'decay' case, which sizes
 % its exponent vector off T, never mismatches Xall's row count).
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[initB, innov0B, exonB, lastB, bdescB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB, bdescB] = auspac_baseline(T);
 sim0B = simul_backward_model(initB, T, innov0B);
 rsB   = (lastB+1):(lastB+T);
 frep('BACKWARD NORMALISATION BASELINE: T = %d from %s ; res_carry ''%s'' / window %d / decay %.3g\n', ...
      T, char(lastB+1), bdescB.res_carry, bdescB.res_window, bdescB.res_decay);
-frep('(dedicated twin_baseline(T) call, phase_attribution.m''s own T -- NOT pf_exhibit_setup''s\n');
+frep('(dedicated auspac_baseline(T) call, phase_attribution.m''s own T -- NOT pf_exhibit_setup''s\n');
 frep('internal 2T span, so the ''decay'' arm''s exponent vector never dimension-mismatches)\n\n');
 
 IX = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
@@ -175,7 +175,7 @@ p1_runtime = isequal(S0.ishk, exp_ishk) && S0.shock == exp_shock;
 % moved, not rewritten. Built from HEAD's own text so a future HEAD move cannot go stale
 % silently: the three statements are read off HEAD, then searched for (indent-agnostic)
 % in the working file.
-[~, headtxt] = system(sprintf('cd %s && git --no-pager show HEAD:dd_twin/model/pf_exhibit_setup.m', repo));
+[~, headtxt] = system(sprintf('cd %s && git --no-pager show HEAD:auspac/model/pf_exhibit_setup.m', repo));
 esc  = @(s) regexptranslate('escape', s);
 tok3 = regexp(headtxt, ['(S\.shock = str2double\(tk\{1\}\);)\s*\n\s*' ...
     '(S\.ishk\s*=\s*find\(strcmp\(S\.xnames, ''res_AU_I_GAP''\)\);)\s*\n\s*' ...
@@ -195,7 +195,7 @@ if ~p1_pass, allpass = false; end
 
 % ---- the SHARED no-shock reference: arm-independent (opt.shock unset) --------------
 b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul;
-[oo0, d0] = pf_solve_twin(T, S0.a, b0);
+[oo0, d0] = pf_solve_auspac(T, S0.a, b0);
 okBase = d0.ok && d0.relres < 1e-10;
 frep('NO-SHOCK REFERENCE (shared across all %d arms): converged %s, relres %.3e (wall 1e-10) : %s\n\n', ...
      nA, string(d0.ok), d0.relres, string(okBase));
@@ -211,7 +211,7 @@ a_clone.shock = IMP(ix_i);
 c0_pass = isequaln(S_fresh.a, a_clone);
 frep('C0 %s -- pf_exhibit_setup(T,[],shk) FRESH for eps_i == S0.a cloned+overridden\n', pf(c0_pass));
 frep('   (isequaln on the whole map struct): %d. Proves the other 10 arms below may use\n', c0_pass);
-frep('   the cheap clone (pf_map_twin.m stores ishk/shock and uses them for nothing else).\n\n');
+frep('   the cheap clone (pf_map_auspac.m stores ishk/shock and uses them for nothing else).\n\n');
 if ~c0_pass, allpass = false; end
 
 % ================================================================ THE TWELVE-ARM SWEEP
@@ -246,7 +246,7 @@ for k = 1:nA
            'pf_class_shocks_probe: %s exogenous not mapped into the MCE model (x2p=0)', sh.cert);
     a_arm.shock = IMP(k);
     b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
-    [oo1, d1] = pf_solve_twin(T, a_arm, b1);
+    [oo1, d1] = pf_solve_auspac(T, a_arm, b1);
     conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
 
     irf_Y    = 100*dgap('AU_Y_GAP', oo1, oo0);
@@ -275,12 +275,12 @@ for k = 1:nA
     if d1.ok == 0 && isfield(oo1, 'deterministic_simulation')
         frep('  ⚠ Newton status=0 (NOT converged): iter=%g hit maxit=%g, oo.deterministic_simulation.error=%.4e\n', ...
              d1.iter, options_.simul.maxit, oo1.deterministic_simulation.error);
-        frep('  (pf_resid_twin''s OWN relres above is a DIFFERENT metric and can read small while\n');
+        frep('  (pf_resid_auspac''s OWN relres above is a DIFFERENT metric and can read small while\n');
         frep('  Dynare''s own status is 0 -- MEASURED as-is, maxit never raised to cure it, clause 4)\n');
     end
     if ~strcmp(sh.kind, 'res')
         frep('  ⚠ kind=%s NORMALISED on its TRUE shape (backward two-pass) but INJECTED as a\n', sh.kind);
-        frep('  Q1-only PF impulse (pf_solve_twin.m''s only mechanism) -- shape mismatch DISCLOSED,\n');
+        frep('  Q1-only PF impulse (pf_solve_auspac.m''s only mechanism) -- shape mismatch DISCLOSED,\n');
         frep('  not cured. CONVERGED/REFUSED here is MEASURED, per P3, never gated.\n');
     end
     for L = 1:numel(LN)
@@ -340,13 +340,13 @@ else
         frep('   one must not produce the same path, so the level/decay arms are NOT DELIVERABLE:\n');
         frep('   every such number here answers a Q1 BLIP, not the certified shock.\n');
         frep('   ⚠ READ THIS CONTROL CORRECTLY -- IT IS A TAUTOLOGY CHECK, NOT A MEASUREMENT OF\n');
-        frep('   pf_solve_twin. This probe never forwards sh.kind/sh.decay to the PF side, so A\n');
+        frep('   pf_solve_auspac. This probe never forwards sh.kind/sh.decay to the PF side, so A\n');
         frep('   and B are handed IDENTICAL structs and identity is forced by THIS PROBE''S OWN\n');
-        frep('   DESIGN. C2 would still fire after pf_solve_twin gained multi-quarter injection,\n');
+        frep('   DESIGN. C2 would still fire after pf_solve_auspac gained multi-quarter injection,\n');
         frep('   unless the probe were also taught to forward the shape. The shape-blindness\n');
-        frep('   itself is a [stated] CODE FACT at pf_solve_twin.m:129-131 (Q1-only injection),\n');
+        frep('   itself is a [stated] CODE FACT at pf_solve_auspac.m:129-131 (Q1-only injection),\n');
         frep('   not an inference from this line. ⇒ row 5.6c is TWO edits: multi-quarter injection\n');
-        frep('   in pf_solve_twin.m AND this probe forwarding kind/decay.\n\n');
+        frep('   in pf_solve_auspac.m AND this probe forwarding kind/decay.\n\n');
     else
         frep('   C2 does not fire: the arms differ, so the injection carries their shapes.\n\n');
     end
@@ -376,17 +376,17 @@ frep('  generalisation would be WRONG, reported loudly, never tuned toward.\n\n'
 if ~p4_pass, allpass = false; end
 
 % ==================================================================== P5: NO NEW SURFACE
-[~, pin1] = system(sprintf('cd %s && git --no-pager status --porcelain -- dd_twin/aux/fx_phase_pin.txt dd_twin/aux/fx_q1_pos_pin.txt', repo));
+[~, pin1] = system(sprintf('cd %s && git --no-pager status --porcelain -- auspac/aux/fx_phase_pin.txt auspac/aux/fx_q1_pos_pin.txt', repo));
 p5_pass = isempty(strtrim(pin1));
 frep('P5 %s -- fx_phase_pin.txt / fx_q1_pos_pin.txt byte-identical (git status clean): %d\n\n', pf(p5_pass), p5_pass);
 if ~p5_pass, allpass = false; end
 
 % ============================================================= P6: mod_sha1 + dynare/ + legs
-[~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha1rawX] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 shaExit = strtrim(sha1rawX);
 [~, dynstat] = system(sprintf('cd %s && git --no-pager status --porcelain -- dynare', repo));
 [~, legdiff] = system(sprintf(['cd %s && git --no-pager status --porcelain -- ' ...
-    'dd_twin/parity/equivalence_legs.csv dd_twin/parity/biphasic_legs.csv'], repo));
+    'auspac/parity/equivalence_legs.csv auspac/parity/biphasic_legs.csv'], repo));
 p6_pass = strcmp(shaEntry, shaExit) && startsWith(shaExit, '737d70bf9331') && ...
           isempty(strtrim(dynstat)) && isempty(strtrim(legdiff));
 frep('P6 %s -- mod_sha1 entry=%s exit=%s (expect 737d70bf9331...) ; dynare/ clean: %d ;\n', ...
@@ -400,7 +400,7 @@ frep('PF CLASS SHOCKS PROBE (ROW 5.6, L44P): %s -- P1=%s C0=%s P2=%s P4=%s P5=%s
 fclose(fid);
 
 if ~allpass
-    error('pf_class_shocks_probe: one or more controls FAILED -- see dd_twin/probes/pf_class_shocks_report.txt');
+    error('pf_class_shocks_probe: one or more controls FAILED -- see auspac/probes/pf_class_shocks_report.txt');
 end
 
 % ======================================================================== LOCAL FNS

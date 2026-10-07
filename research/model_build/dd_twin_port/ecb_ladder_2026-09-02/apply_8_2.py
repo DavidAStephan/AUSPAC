@@ -23,11 +23,11 @@ from a companion matrix. Named here and in the BUILD REPORT.
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-FMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.mod')
-FM   = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.m')
-MIRF = os.path.join(REPO, 'dd_twin', 'parity', 'monetary_irf.m')
-RKBP = os.path.join(REPO, 'dd_twin', 'probes', 'rkb_channel_probe.m')
-FRGP = os.path.join(REPO, 'dd_twin', 'probes', 'fragility_probe.m')
+FMOD = os.path.join(REPO, 'auspac', 'blocks', 'financial.mod')
+FM   = os.path.join(REPO, 'auspac', 'blocks', 'financial.m')
+MIRF = os.path.join(REPO, 'auspac', 'parity', 'monetary_irf.m')
+RKBP = os.path.join(REPO, 'auspac', 'probes', 'rkb_channel_probe.m')
+FRGP = os.path.join(REPO, 'auspac', 'probes', 'fragility_probe.m')
 APPLY = '--apply' in sys.argv
 FIX_A1 = '--fix-a1' in sys.argv
 
@@ -104,7 +104,7 @@ rkbp = open(RKBP, encoding='utf-8').read()
 frgp = open(FRGP, encoding='utf-8').read()
 
 # =================================================================================================
-# ---- dd_twin/blocks/financial.mod ---------------------------------------------------------------
+# ---- auspac/blocks/financial.mod ---------------------------------------------------------------
 # =================================================================================================
 
 # edit 1 -- the AU_I10Y_GAP var declaration gains AU_PV_I beside it
@@ -112,7 +112,7 @@ fmod = sub(fmod,
 "var\nAU_I10Y_GAP\n",
 "var\nAU_I10Y_GAP\n"
 "// ---- LADDER ROW 3.1: production's pv_i (au_pac.mod:2821-2825), the belief-companion VAR-PV of the\n"
-"// policy-rate gap over the twin's LIVE core states, PERCENT/q, SS 0 (deviation form); RESIDUAL-FREE.\n"
+"// policy-rate gap over the auspac's LIVE core states, PERCENT/q, SS 0 (deviation form); RESIDUAL-FREE.\n"
 "AU_PV_I\n")
 
 # edit 1b -- ⭐⭐⭐ ROW 8.2 (register §1.-416): DELETED AS REDUNDANT, and that is what dissolves the
@@ -141,29 +141,29 @@ CG_COMMENT_311 = (
 "  // off the policy block's own-lag persistence). AU_PV_I REPLACES that approximation with production's own belief-companion VAR-PV\n"
 "  // LITERAL (au_pac.mod:2821-2825, PVMODE_i==0), kappa_10 = 0.97, PORT (bit-equal coefficients on\n"
 "  // production's own Phi -- ROUTE T's class, consumption.mod:593-599, is the precedent that a recompute\n"
-"  // over the twin's own core reproduces this literal to 4.9e-13 rather than needing one; a recompute\n"
+"  // over the auspac's own core reproduces this literal to 4.9e-13 rather than needing one; a recompute\n"
 "  // here is a probe, not this stage). SS-EXACT DEVIATION FORM: AU_PV_I -> 0 at SS because every gap\n"
 "  // state -> 0, AU_IBAR -> au_iss_dom (so (AU_IBAR(-1)-au_iss_dom) -> 0), AU_PI_M -> au_pi_ss (so its\n"
 "  // leg -> 0), and AU_DPCOM -> 0.\n"
 "  //\n"
 "  // FIVE BRIDGES, VISIBLE ON THE VARIABLE (Check B's BRIDGE_CONST idiom, the AU_PV_YH precedent,\n"
-"  // consumption.mod:611-615): AU_S_GAP, AU_S_GAP_LAG /100 (twin PERCENT, production FRACTION\n"
-"  // b_s_gap/b_s_gap_lag); AU_U_GAP /100 (twin pp, production FRACTION b_u_gap); AU_YHAT_US /100 (twin\n"
-"  // PERCENT copy, production FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (twin FRACTION,\n"
+"  // consumption.mod:611-615): AU_S_GAP, AU_S_GAP_LAG /100 (auspac PERCENT, production FRACTION\n"
+"  // b_s_gap/b_s_gap_lag); AU_U_GAP /100 (auspac pp, production FRACTION b_u_gap); AU_YHAT_US /100 (auspac\n"
+"  // PERCENT copy, production FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (auspac FRACTION,\n"
 "  // production PERCENT dln_pcom, build_dbase.m:939). NO BRIDGE on the other nine, ASSERTED AS AN\n"
 "  // ABSENCE (not implied by silence): AU_G_GAP, AU_YHAT_NM, AU_QM_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP,\n"
 "  // AU_I_GAP, AU_PI_GAP, AU_IBAR (deviation only, no scale), AU_PI_M (deviation only, no scale).\n"
 "  //\n"
 "  // piQ REFUSED: production's -0.000021340868*(piQ(-1)-pi_ss_au) leg (0.00028 % of Sigma|coef|, <=\n"
-"  // 8.5e-6 pp ann on the leg) is a DATA blocker -- belief_core_decl.inc names it: the twin's AU_PQ is\n"
+"  // 8.5e-6 pp ann on the leg) is a DATA blocker -- belief_core_decl.inc names it: the auspac's AU_PQ is\n"
 "  // au_cpi, not a non-mining VA deflator. Dropped, not zeroed-and-hidden.\n"
 "  //\n"
 "  // THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT INTRODUCED -- exactly what AU_PV_YH already does\n"
-"  // (consumption.mod:639-644): production's pv_i reads the insulated b_* shadows -- [superseded] 'the twin carries none'; rows B1/B1b/B2 simulate them and ROW 8.2 reads them (AU_BS_*)\n"
-"  // (Design II, Check C NC4), so AU_PV_I reads the twin's LIVE states of the same name.\n"
+"  // (consumption.mod:639-644): production's pv_i reads the insulated b_* shadows -- [superseded] 'the auspac carries none'; rows B1/B1b/B2 simulate them and ROW 8.2 reads them (AU_BS_*)\n"
+"  // (Design II, Check C NC4), so AU_PV_I reads the auspac's LIVE states of the same name.\n"
 "  //\n"
 "  // NEW DISCLOSURE, the s_gap RESONANCE: production's insulation partly kills the i_gap -> pv -> s_gap\n"
-"  // loop (build_pv_var.m:86); the twin closes it at lag 1, gain au_s_uip*0.002967893292/100 = 2.97e-5\n"
+"  // loop (build_pv_var.m:86); the auspac closes it at lag 1, gain au_s_uip*0.002967893292/100 = 2.97e-5\n"
 "  // per quarter of policy gap -- stated with the number, tested by the PILOT/BGP walls, not tuned.\n"
 "  //\n"
 "  // STILL NOT WIRED: AU_TP_GAP / AU_CP_GAP into AU_I10Y_GAP (filed; would double-count res_AU_I10Y,\n"
@@ -194,7 +194,7 @@ fmod = sub(fmod,
 CG_COMMENT_311)
 
 # =================================================================================================
-# ---- dd_twin/blocks/financial.m -------------------------------------------------------------
+# ---- auspac/blocks/financial.m -------------------------------------------------------------
 # =================================================================================================
 
 # edit A -- au_i10y_i0/au_i10y_i1 RETIRED; the Hq/A/w/span40 derivation stays as a REPORT-ONLY
@@ -215,7 +215,7 @@ fm = sub(fm,
 HISTORY_311 = (
 "% ⭑⭑⭑ LADDER ROW 3.1 (2026-09-04, PREREG_3_1_AU_PV_I.md): AU_PV_I, production's belief-companion\n"
 "% VAR-PV literal for the policy-rate gap (au_pac.mod:2821-2825, PVMODE_i==0), generated by ITS OWN\n"
-"% LAW on the twin's LIVE core states -- residual-free, NaN wherever ANY of the 14 lagged inputs is\n"
+"% LAW on the auspac's LIVE core states -- residual-free, NaN wherever ANY of the 14 lagged inputs is\n"
 "% NaN (§8.4), never filled. r31_coef/r31_bridge is the ONE table shared with C2/C5/C6 below and with\n"
 "% the .mod equation (financial.mod, LADDER ROW 3.1) -- coefficients transcribed once, asserted, never\n"
 "% retyped.\n"

@@ -1,7 +1,7 @@
 # SESSION PROMPT — dd-form Phase N2: the MCE labour/potential block
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod). THIS DOCUMENT'S CLAIMS ARE AGAINST THE dd-form TWIN:
-     dd_twin/model/consumption_joint.mod 8a0a94e621fc (the reverted L106A state). -->
+     auspac/model/consumption_joint.mod 8a0a94e621fc (the reverted L106A state). -->
 
 **Written for:** the session that picks this up cold. Read §§1–3 before proposing anything; §4 is what not to
 re-chase; §5 is the work.
@@ -12,10 +12,10 @@ re-chase; §5 is the work.
 
 | item | value at writing | verify with |
 |---|---|---|
-| model of record | `consumption_joint.mod` **8a0a94e621fc**, `consumption_joint_mce.mod` **5be5cc794370** | `shasum dd_twin/model/consumption_joint*.mod` |
-| D0 | **OPEN — 383 standing, no new failure** (L106A's pin, T=200) | `python3 dd_twin/aux/check_lr_neutrality.py` |
-| last SCORED battery | **`L106A`** (§1.-473). Next tag **`L107A`** | `ls dd_twin/*.done` |
-| guards | only **Check Z 52** and **Check Q 30 hard-stale** — the by-design pair | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| model of record | `consumption_joint.mod` **8a0a94e621fc**, `consumption_joint_mce.mod` **5be5cc794370** | `shasum auspac/model/consumption_joint*.mod` |
+| D0 | **OPEN — 383 standing, no new failure** (L106A's pin, T=200) | `python3 auspac/aux/check_lr_neutrality.py` |
+| last SCORED battery | **`L106A`** (§1.-473). Next tag **`L107A`** | `ls auspac/*.done` |
+| guards | only **Check Z 52** and **Check Q 30 hard-stale** — the by-design pair | `zsh auspac/aux/run_guard_sweep.sh` |
 | tree | **dirty, nothing committed.** Two default-OFF switches + one guard change (§1.-477) + docs | `git status --short` |
 | `dynare/` | **untouched, read-only** | `git status --short dynare/` |
 
@@ -24,7 +24,7 @@ re-chase; §5 is the work.
 ⚠⚠ **`consumption_joint_mce.mod` is GENERATED.** It was regenerated at defaults at the end of the session, but a
 probe run with a switch set **rewrites it** — always check its sha1 before trusting a read of it.
 
-⚠ **`run_mini.sh` `rm -f`s `dd_twin/probes/lr_neutrality_report.txt`.** **Archive it before any mini run**, or D0
+⚠ **`run_mini.sh` `rm -f`s `auspac/probes/lr_neutrality_report.txt`.** **Archive it before any mini run**, or D0
 silently reads NOT MEASURED afterwards.
 
 ---
@@ -90,7 +90,7 @@ an explanation of the supply-arm cost.
 **N2.2j — attribute the MCE supply-arm labour split.** Why does MCE put a permanent population increase into
 unemployment and participation instead of employment, when R0/HY do not?
 
-- ⭐ **Use the channel-switch idiom** (`dd_twin/probes/n22a_channel_switches.m`, §1.-474): post-compile parameter
+- ⭐ **Use the channel-switch idiom** (`auspac/probes/n22a_channel_switches.m`, §1.-474): post-compile parameter
   switches on `M_.params`, **no rebuild, no battery**. ⚠ **N2.2a measured `eps_s`/`eps_tp`/`eps_c` only — the
   SUPPLY arms were never measured.** That is the gap.
 - Candidates with a prior: `au_phi_lfp` (Okun/participation — ⚠ §1.-474 found it **stabilising**, do not weaken it

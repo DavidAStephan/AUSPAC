@@ -6,10 +6,10 @@
 %   env DP_CASES = 'label1|name=value,name=value;label2|...'   (label 'record' with no overrides is always run first)
 %   env DP_OUT   = output text path (repo-relative)
 %   env DP_ARMS  = optional comma list of arm keys to restrict (e.g. 'eps_i,eps_g')
-%   env DP_MODEL = optional model name in dd_twin/model (default consumption_joint; DP5 uses a scratch joint with the host leg re-pointed)
+%   env DP_MODEL = optional model name in auspac/model (default consumption_joint; DP5 uses a scratch joint with the host leg re-pointed)
 % Output: one line per (case, arm, leg): value @quarter and Q200 level; a SIGN-CHANGE list against the record case.
 % A Tier-0 number is a PREDICTION source, never a STOP (R129). CWD = repo root.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(fullfile(root, 'probes'));
 csvdir = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv'); pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
@@ -48,7 +48,7 @@ for c = 1:numel(CASES)
         ovs = [ovs sprintf('%s: %.6g -> %.6g  ', ov{i, 1}, P0(j), ov{i, 2})]; %#ok<AGROW>
     end
     rep('\n==== CASE %s | %s\n', CASES{c}{1}, ovs);
-    [init, innov0, exon, last] = twin_baseline(T); sim0 = simul_backward_model(init, T, innov0); rs = (last+1):(last+T);
+    [init, innov0, exon, last] = auspac_baseline(T); sim0 = simul_backward_model(init, T, innov0); rs = (last+1):(last+T);
     [LEGS, ~] = shock_legs(rs); LEGS(end+1, :) = {'i10y_ann_pp', '4*AU_I10Y_GAP', @(a,b) 4*(a.AU_I10Y_GAP(rs).data - b.AU_I10Y_GAP(rs).data)};
     R = struct();
     for k = 1:numel(ARMS)

@@ -1,7 +1,7 @@
 # SESSION PROMPT — the industry / GDP(E) module (rows W1, IG0–IG7)
 **Written for:** the session that implements `WORKFLOW_INDUSTRY_GDPE_MODULE.md` cold.
 
-Read, in this order, before proposing anything: `CLAUDE.md`; `dd_twin/aux/STANDING_CLAUSES.md` (v1–v17); this folder's
+Read, in this order, before proposing anything: `CLAUDE.md`; `auspac/aux/STANDING_CLAUSES.md` (v1–v17); this folder's
 `GOALS_QA_AND_WORKFLOW.md` (§5 is the principal's 2026-09-23 amendment — the invariant is discrepancy ≡ 0, NOT GVA = GDP(E));
 `PEERA_CROSSCHECK.md`; `../dd_form_mi7_scope_2026-09-23/MI7_SCOPE.md`; then `WORKFLOW_INDUSTRY_GDPE_MODULE.md` §§0–5 in full.
 Register entries §1.-519 … §1.-528 are the recent history; §1.-522 records two process errors you must not repeat.

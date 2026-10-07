@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""apply_E1pol.py -- ROW E1-pol (register 1.-599): R89 on the policy block. The Taylor rule's u-gap weight is UNIDENTIFIED on the twin's
+"""apply_E1pol.py -- ROW E1-pol (register 1.-599): R89 on the policy block. The Taylor rule's u-gap weight is UNIDENTIFIED on the auspac's
 history (native t -1.02) and keeps its imposed value (production's -(1-lambda_i)*beta_u). The smoothing and the inflation weight are
 RE-ESTIMATED by OLS CONDITIONAL on it, and each is adopted iff |t| >= 1.96 (else production's value). The native unconstrained OLS stays
 the comparator. financial.m derives the 10-y EH weights from au_taylor_rho downstream, so the chain carries the move.
-Usage: python3 apply_E1pol.py --root <dd_twin dir>"""
+Usage: python3 apply_E1pol.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-pol (register 1.-599)'
 

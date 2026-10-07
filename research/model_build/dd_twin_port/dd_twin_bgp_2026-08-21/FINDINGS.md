@@ -10,7 +10,7 @@ closure** as its first step.
 The decision rule was written **before** the measurement, in `DECISION_RULE.md` beside this file,
 and explicitly allowed the measurement to **rule the closure out**. It did.
 
-Reproduce (CWD = `dd_twin/model/`, called by name): `bgp_probe`. Production untouched.
+Reproduce (CWD = `auspac/model/`, called by name): `bgp_probe`. Production untouched.
 
 ---
 

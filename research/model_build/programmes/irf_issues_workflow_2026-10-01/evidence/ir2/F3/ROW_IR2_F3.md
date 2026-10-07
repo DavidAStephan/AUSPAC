@@ -37,7 +37,7 @@ in `condition_path.m`'s `max(worst, abs(e))`, which the IR2.F2 prototype closes.
 ## 5. Candidate menu for IR3.F
 | candidate | kind | note |
 |---|---|---|
-| **(a) ship the fail-loud helper ON the default path** (`dd_twin/aux/newton_diag/`, added by the joint model's path setup) | tool | inert on success (bit-identical); every failure now names its errorcode, period and equations; semantics unchanged (it throws) |
+| **(a) ship the fail-loud helper ON the default path** (`auspac/aux/newton_diag/`, added by the joint model's path setup) | tool | inert on success (bit-identical); every failure now names its errorcode, period and equations; semantics unchanged (it throws) |
 | (b) ship it OFF the default path behind `TWIN_NEWTON_DIAG=1` (the workflow's draft) | tool | safe, but production failures keep the masked message unless someone re-runs with the flag |
 | (c) ship the plain shim behind the flag | — | rejected: silent NaN (§2) |
 

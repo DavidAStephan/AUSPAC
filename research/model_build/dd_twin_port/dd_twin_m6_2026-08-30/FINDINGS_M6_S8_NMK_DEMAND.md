@@ -108,7 +108,7 @@ it, and it is only a *falsifiable* prediction because the row is inert by constr
 The first block check **aborted**: `ERROR: supply.mod: line 724: Unknown symbol: au_n_gi`.
 
 My pre-flight (§3.0 item 3) checked every name I intended to introduce against
-`dd_twin/aux/twin_model_object.json` and reported `au_n_gi` as **"EXISTS"** at production's exact
+`auspac/aux/auspac_model_object.json` and reported `au_n_gi` as **"EXISTS"** at production's exact
 `0.019174845957`. That was **true and useless**: `twin_model_object.json` is the **JOINT** namespace,
 and **a block compiles against its OWN `.mod`** — trap 35, in the driver's own list. `au_n_gi` is
 declared in `fiscal.mod:167`; `supply.mod` had never had a reader for it.
@@ -121,7 +121,7 @@ the block** — and only the block one matters for compiling. Both comments are 
 ⭐ **THE ABORT COUNTER WAS THE ONLY LINE THAT DID NOT LIE.** The block-check summary showed
 `supply_block_report.txt  SUPPLY BLOCK: ESTIMATED` and `CHECK B: PASS` with a full green fidelity
 table — **all of it the previous run's** (trap 34) — and `297 endo` was still `296`. Line 2 read
-`dd_twin/S8T2A_block.log:1`. **Rule 21 is the entire reason this was caught in one minute.**
+`auspac/S8T2A_block.log:1`. **Rule 21 is the entire reason this was caught in one minute.**
 
 ## §6 ⚠ THREE GUARDS BROKE, ALL MINE, ALL FIXED — AND ONE WAS A REAL DEFECT
 

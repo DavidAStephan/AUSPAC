@@ -1,11 +1,11 @@
 #!/bin/zsh
 # run_origin.sh TIER ORIGINS [OUTDIR]  -- E4/E5 of the dd forecast evaluation (register §1.-715; PREREG.md §2, §8).
 #   TIER     T0 | T1 | T2
-#   ORIGINS  YYYYQn, or a comma list (T0 only: one MATLAB session launches each origin with TWIN_LAUNCH)
+#   ORIGINS  YYYYQn, or a comma list (T0 only: one MATLAB session launches each origin with AUSPAC_LAUNCH)
 #   OUTDIR   default research/forecasting/forecast_evaluation_2026-10-01/runs/${FE_RUNSET:-exante}/TIER[/ORIGIN]
 # Env: FE_DATA=<dir>  use this data/ folder in the clone instead of a copy of the repo's (control C4's perturbed copy)
 #      FE_LEGS=<file> conditional run (PREREG §10)     FE_KEEP=1 keep the clone     FE_SCRATCH clone root
-# Every origin runs in a SCRATCH CLONE (dd_twin copied without logs/ledger, data copied, archive/au_pac.mod + archive/aux copied), so
+# Every origin runs in a SCRATCH CLONE (auspac copied without logs/ledger, data copied, archive/au_pac.mod + archive/aux copied), so
 # nothing in the main tree is written; the script proves it by comparing the main tree's model, database and calibration mtimes
 # before and after. Judge a run by its walls.txt FE_DONE line and by the mtime of what it wrote, never by an exit code.
 set -u
@@ -24,11 +24,11 @@ mkdir -p "$OUT"
 LOG=$OUT/run_origin.log; : > "$LOG"
 say() { echo "$*" | tee -a "$LOG"; }
 say "run_origin $TIER $ORGS | $(date '+%Y-%m-%d %H:%M:%S') | clone $C"
-WITNESS="$REPO/dd_twin/data/dbase_updated.mat $REPO/dd_twin/model/consumption_joint.mod $REPO/dd_twin/parity/rebase_calibration.txt $REPO/dd_twin/gates/pilot_gate_report.txt $REPO/dd_twin/data/dbase.mat"
+WITNESS="$REPO/auspac/data/dbase_updated.mat $REPO/auspac/model/consumption_joint.mod $REPO/auspac/parity/rebase_calibration.txt $REPO/auspac/gates/pilot_gate_report.txt $REPO/auspac/data/dbase.mat"
 W0=$(stat -f '%m' ${=WITNESS} | tr '\n' ' ')
 
 rm -rf "$SCR/$TAG"; mkdir -p "$C/archive"
-rsync -a --exclude '*.log' --exclude 'ledger/' "$REPO/dd_twin/" "$C/dd_twin/"
+rsync -a --exclude '*.log' --exclude 'ledger/' "$REPO/auspac/" "$C/auspac/"
 if [[ -n "${FE_DATA:-}" ]]; then cp -R "$FE_DATA" "$C/data"; say "data: FE_DATA=$FE_DATA"; else cp -R "$REPO/data" "$C/data"; fi
 cp "$REPO/archive/au_pac.mod" "$C/archive/"; cp -R "$REPO/archive/aux" "$C/archive/aux"
 # the frozen research artefacts the pilot reads (wages C-EQ snapshot, parity comparators, dh3/dh5 evidence) -- found by the first C1 run
@@ -40,9 +40,9 @@ T_START=$(date +%s)
 FAIL=""
 
 if [[ $TIER == T2 ]]; then
-  say "== pilot (TWIN_DATA_END=$ORGS)"
-  TWIN_DATA_END=$ORGS $M -batch "run('dd_twin/run_pilot.m')" > "$OUT/pilot.log" 2>&1
-  GR=dd_twin/gates/pilot_gate_report.txt
+  say "== pilot (AUSPAC_DATA_END=$ORGS)"
+  AUSPAC_DATA_END=$ORGS $M -batch "run('auspac/run_pilot.m')" > "$OUT/pilot.log" 2>&1
+  GR=auspac/gates/pilot_gate_report.txt
   GM=$(stat -f '%m' $GR 2>/dev/null || echo 0)
   GV=$(grep -c '^PILOT GATE: ALL PASS' $GR 2>/dev/null)
   cp $GR "$OUT/pilot_gate_report.txt" 2>/dev/null
@@ -53,17 +53,17 @@ if [[ $TIER == T2 ]]; then
     if [[ -z "$S9L" || $ABL -lt $S9L ]]; then FAIL="WALL1 PILOT: ABORTED before step 9 (log line $ABL)"; else say "NOTE pilot aborted in step 9-10 (log line $ABL), after the gate"; fi
     grep -A6 'PILOT: ABORTED' "$OUT/pilot.log" | head -8 >> "$LOG"
   fi
-  grep -n '^twin_cut\|E3\|WALL 1 window' "$OUT/pilot.log" >> "$LOG" 2>/dev/null
+  grep -n '^auspac_cut\|E3\|WALL 1 window' "$OUT/pilot.log" >> "$LOG" 2>/dev/null
   say "pilot: gate ALL PASS lines $GV, gate mtime $GM ${FAIL:+| $FAIL}"
 fi
 
 if [[ -z "$FAIL" && ( $TIER == T1 || $TIER == T2 ) ]]; then
   say "== re-fit (unconditional_close, UC_T=200, UC_ITERS=30)"
-  CALF=dd_twin/parity/rebase_calibration.txt; CM0=$(stat -f '%m' $CALF)
-  if [[ $TIER == T1 ]]; then LE="TWIN_LAUNCH=$ORGS"; else LE="TWIN_DATA_END=$ORGS"; fi
-  env ${=LE} UC_T=200 UC_ITERS=30 $M -batch "addpath('$DYN'); dynare_config; r=fullfile(pwd,'dd_twin'); addpath(r); addpath([r '/parity']); addpath([r '/probes']); cd([r '/model']); unconditional_close" > "$OUT/uc.log" 2>&1
+  CALF=auspac/parity/rebase_calibration.txt; CM0=$(stat -f '%m' $CALF)
+  if [[ $TIER == T1 ]]; then LE="AUSPAC_LAUNCH=$ORGS"; else LE="AUSPAC_DATA_END=$ORGS"; fi
+  env ${=LE} UC_T=200 UC_ITERS=30 $M -batch "addpath('$DYN'); dynare_config; r=fullfile(pwd,'auspac'); addpath(r); addpath([r '/parity']); addpath([r '/probes']); cd([r '/model']); unconditional_close" > "$OUT/uc.log" 2>&1
   CM1=$(stat -f '%m' $CALF)
-  cp $CALF "$OUT/rebase_calibration.txt"; cp dd_twin/probes/unconditional_close_report.txt "$OUT/" 2>/dev/null
+  cp $CALF "$OUT/rebase_calibration.txt"; cp auspac/probes/unconditional_close_report.txt "$OUT/" 2>/dev/null
   CONV=$(python3 - "$CALF" <<'EOF'
 import sys,re
 s=open(sys.argv[1]).read()
@@ -78,8 +78,8 @@ fi
 
 if [[ -z "$FAIL" ]]; then
   say "== forecast"
-  if [[ $TIER == T2 ]]; then LE="TWIN_DATA_END=$ORGS"; else LE="FE_DUMMY=1"; fi
-  env ${=LE} FE_ORIGIN=$ORGS FE_TIER=$TIER FE_OUT=$OUT FE_LEGS=${FE_LEGS:-} $M -batch "addpath('$FE/tools'); cd('dd_twin/model'); forecast_eval_origin" > "$OUT/fe.log" 2>&1
+  if [[ $TIER == T2 ]]; then LE="AUSPAC_DATA_END=$ORGS"; else LE="FE_DUMMY=1"; fi
+  env ${=LE} FE_ORIGIN=$ORGS FE_TIER=$TIER FE_OUT=$OUT FE_LEGS=${FE_LEGS:-} $M -batch "addpath('$FE/tools'); cd('auspac/model'); forecast_eval_origin" > "$OUT/fe.log" 2>&1
   grep '^forecast_eval_origin' "$OUT/fe.log" | tee -a "$LOG"
 else
   say "FAILED: $FAIL"

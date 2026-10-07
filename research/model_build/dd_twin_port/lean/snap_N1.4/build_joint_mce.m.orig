@@ -1,6 +1,6 @@
 function info = build_joint_mce(opts)
 % build_joint_mce — the twin's FORWARD-EXPECTATIONS (MCE) variant, for perfect
-% foresight. Register §1.-80 Phase 2. Runs with CWD = dd_twin/model/.
+% foresight. Register §1.-80 Phase 2. Runs with CWD = auspac/model/.
 %
 % WHAT IT IS. The twin's R0 analogue is the backward VAR: every PAC expectation is a
 % frozen h-vector over lagged states, which is why M_.maximum_lead = 0 and why the PF
@@ -78,7 +78,7 @@ FIN_DEFAULT = true;   % ⭐ ROW 10.4 (2026-09-14): FIN inside the MCE-of-record 
 % 2026-08-30 MEASUREMENT AND BOTH ARE STALE. They are kept because they are the evidence the
 % ANCHOR_DEFAULT decision was taken on and a historical record is not edited (CLAUDE.md) — but a
 % reader must not carry them forward as the live state. LIVE, read from
-% `dd_twin/probes/pf_phase2_report.txt`'s own four-window table (Q52-100 / Q152-200 / Q252-300 /
+% `auspac/probes/pf_phase2_report.txt`'s own four-window table (Q52-100 / Q152-200 / Q252-300 /
 % Q348-396) rather than typed: AU_PQ_TARGET's spread is **0.11**, not 1.51, and the other five
 % hosts run **0.00-0.13**, not 0.00-0.05 — so AU_PQ_TARGET is no longer the outlier the sentence
 % describes; at this vintage it sits INSIDE the range of its peers. The decomposition in the same
@@ -97,7 +97,7 @@ if nargin < 1 || ~isstruct(opts), opts = struct(); end
 % "the tool has no verb for the ruled operation" trap (§6.5, four times on 2026-09-07). The verb
 % is added, exactly as DD_TWIN_ANCHOR0 does for the anchor twelve lines below, so the TEST is
 % explicit and reproducible while the committed default stays production-faithful.
-%     DD_TWIN_FIN=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+%     DD_TWIN_FIN=1 matlab -batch "run('auspac/probes/run_pf_battery.m')"
 if ~isfield(opts, 'fin') || isempty(opts.fin)
     opts.fin = FIN_DEFAULT || strcmp(getenv('DD_TWIN_FIN'), '1');
 end
@@ -111,12 +111,12 @@ assert(pac_on || opts.fin, ['build_joint_mce: mode ''hybrid'' with fin=false is 
        'backward twin minus its PAC expectations, which is not an object this repo defines']);
 % ⭑ The env var makes the TEST explicit and reproducible without flipping the committed
 % default, which must stay production-faithful until a PASS is recorded:
-%     DD_TWIN_ANCHOR0=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+%     DD_TWIN_ANCHOR0=1 matlab -batch "run('auspac/probes/run_pf_battery.m')"
 if ~isfield(opts, 'anchor') || isempty(opts.anchor)
     opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('DD_TWIN_ANCHOR0'), '1');
 end
 
-root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 src  = fullfile(root, 'model', 'consumption_joint.mod');
 if pac_on
     dst = fullfile(root, 'model', 'consumption_joint_mce.mod');
@@ -385,7 +385,7 @@ fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 % ⭐ LADDER ROW 4a-B7 (2026-09-04, E7's decision (C)): a SIDECAR provenance stamp beside the
 % generated .mod, NEVER a byte inside it -- rb3a_probe.m's K0 byte-identity (k0a) and one-line-
 % diff (k0b) checks would break on any in-file PRODUCER/FORM line. Gitignored (.gitignore).
-% Check MF (dd_twin/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
+% Check MF (auspac/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
 % FORM verdict itself (S1) is always derived from the .mod's own AU_I10Y_GAP line, never from
 % this stamp.
 [~, src_sha_raw] = system(sprintf('git hash-object %s', src));

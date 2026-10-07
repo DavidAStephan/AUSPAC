@@ -89,7 +89,7 @@ The first attempt to score P4/P5 used `run_parity.m` and **aborted** at
 ⛔ **I nearly recorded that as the retry's kill. The control refuted it:** `run_parity.m` aborts
 **identically in the restored `beta_ct = 0` state**. The abort has nothing to do with `beta_ct`.
 
-**The cause, `[stated]` from the code.** `dd_twin/data/dbase_updated.mat` is built **incrementally
+**The cause, `[stated]` from the code.** `auspac/data/dbase_updated.mat` is built **incrementally
 by every block in sequence** — each block loads, adds its own series and re-saves. But
 `consumption.m:45` loads **`dbase.mat`, the BASE database**, and `:1141` saves `dbase_updated.mat`.
 Consumption runs FIRST, and its own report says so: *"dbase_updated.mat, so this block can never
@@ -111,7 +111,7 @@ model (blocks estimated and aggregated on disk)"* — is true ONLY immediately a
 precondition assert** in place of a Dynare internal error.
 
 ⭐ **The restoration test.** Rebuilding with the switch OFF returned
-`dd_twin/model/consumption_joint.mod` **BIT-IDENTICAL** to the committed model (`git diff --quiet`
+`auspac/model/consumption_joint.mod` **BIT-IDENTICAL** to the committed model (`git diff --quiet`
 clean), and the whole `.mod` diff under the retry was **exactly one line** —
 `beta_ct = 0 → 0.273475702191506` — with **no** variable, equation or structural change. The probe
 switch has nothing to revert, which is §A.3's stopping rule made unnecessary rather than obeyed.

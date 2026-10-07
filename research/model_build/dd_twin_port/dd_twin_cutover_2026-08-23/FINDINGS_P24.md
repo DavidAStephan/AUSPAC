@@ -10,7 +10,7 @@ Driver `research/sessions_archive/NEXT_SESSION_dd_twin_cutover.md` §3(1). Regis
 ## §1 VERDICT
 
 **Delivered:** the twin's live prose corrected at the generator, and **CHECK U** built
-(`dd_twin/aux/check_twin_irf.py` + `twin_irf_pin.txt`) — the twin's Check P analogue, with a
+(`auspac/aux/check_auspac_irf.py` + `twin_irf_pin.txt`) — the twin's Check P analogue, with a
 second section for declared defaults, both sections **seen failing** on a planted defect.
 **Battery: eleven of eleven tokens unchanged. Every achieved solve residual bit-identical.**
 **Stopped at** the ⛔ stage-6 wall memo — no wall chosen, per driver §2.
@@ -104,7 +104,7 @@ sentence goes stale on the next flip; a derived one cannot.
    `FIN_DEFAULT` of `false`. **This is the twin's instance of the production hazard CLAUDE.md
    already documents** (*"running the REGIME=1 gate LAST leaves the build artefacts in MCE
    state"*) — same shape, different model, unrecorded here until it happened. Restored by
-   re-running the PF battery; **trap written into `dd_twin/README.md`**. ⚠ `git status` was the
+   re-running the PF battery; **trap written into `auspac/README.md`**. ⚠ `git status` was the
    only detector: no gate reads the file, no token moves, and the probe prints `KILL at K2`
    either way. **A tracked generated artefact is a guard; an untracked one would have been
    silent.**
@@ -118,7 +118,7 @@ sentence goes stale on the next flip; a derived one cannot.
 **S1 EXHIBIT NUMBERS** — 11 registry claims, explicit (Check P's doctrine), resolved against the
 twin's own generated reports (17 quantities). Tolerance: half a unit in the last published digit.
 **S2 DECLARED DEFAULTS** — 6 owning declarations checked unconditionally; a ratchet sweep over
-every other default claim under `dd_twin/`, 8 candidates, all adjudicated in `twin_irf_pin.txt`.
+every other default claim under `auspac/`, 8 candidates, all adjudicated in `twin_irf_pin.txt`.
 
 **⚠ S2's ratchet found nothing live on its first run, and that is recorded rather than dressed
 up.** Every live defect this pass found was either in the file S2a checks unconditionally

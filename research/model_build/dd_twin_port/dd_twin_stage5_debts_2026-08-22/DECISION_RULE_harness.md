@@ -12,7 +12,7 @@ under either branch of the pending sequencing ruling (FINDINGS §6 options A and
 `pilot_gate.m:103` and `twin_baseline.m:80` carry the SAME hardcoded
 `equation.evaluate` list of composite-target auxiliaries; §1.-90's grown component
 set died at `calibrateresiduals` because the list did not track the model's component
-set. New `dd_twin/pe_eval_names.m` is the ONE list; both callers read it. Pure
+set. New `auspac/pe_eval_names.m` is the ONE list; both callers read it. Pure
 refactor: the returned list is verbatim today's.
 
 ## Change 2 — `tot_parking` shocked-path solvability

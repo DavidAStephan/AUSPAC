@@ -43,19 +43,19 @@ state.** Verified by reference sweep over all twelve.
 ⚠ **A port worked off "17 `b_*` states" would drag the financial-accounts block into M2.**
 
 **(3) THE MINTING COMPANIONS ARE THE SIX STANDALONE `dynare/aux/aux_*.mod` VARs — AND THE TWIN
-ALREADY READS THEM.** `dd_twin/run_design2_mint.m:41` and `dd_twin/run_pilot.m:115` call
+ALREADY READS THEM.** `auspac/run_design2_mint.m:41` and `auspac/run_pilot.m:115` call
 `make_design2(S(i), <repo>/dynare/aux, blocks/)`. ⭑ **So "with no hand-feeding" (§3.3) misdescribes
-the state of play: nothing is hand-fed.** `dd_twin/blocks/consumption_design2.mod` is a permanent
+the state of play: nothing is hand-fed.** `auspac/blocks/consumption_design2.mod` is a permanent
 generated artefact built from `dynare/aux/aux_consumption.mod`.
 
 ⭑ **What is actually different is the SHIPPED block, and it is a one-line diff:**
 
 ```
-SHIPPED  dd_twin/blocks/consumption.mod:177
+SHIPPED  auspac/blocks/consumption.mod:177
   var_model(model_name = esat_consumption, structural, eqtags =
     ['AU_HH_OCOR_L','AU_I_GAP','AU_I_GAP_LAG','AU_PI_GAP','AU_YH_RATIO','AU_Y_GAP','AU_U_GAP','AU_TAU_PAYG_GAP']);   //  8 states
 
-PROOF    dd_twin/blocks/consumption_design2.mod:170   // production's 23-state gap-space companion
+PROOF    auspac/blocks/consumption_design2.mod:170   // production's 23-state gap-space companion
 ```
 
 ⛔⛔⭑⭑⭑ **A CORRECTION I PUBLISHED IN THIS DOCUMENT AND THEN REFUTED — RECORDED IN FULL, because
@@ -66,10 +66,10 @@ than its **BELIEF** `a1_i = 0.93`, and concluded *"the twin has collapsed produc
 production's **companion** law. They are supposed to differ.
 
 ⭑ **What the block actually does, `[stated]`:**
-`dd_twin/blocks/consumption.mod:232` writes the companion's rate law as
+`auspac/blocks/consumption.mod:232` writes the companion's rate law as
 `AU_I_GAP = a1_i*AU_I_GAP(-1) + a2_i*AU_I_GAP_LAG(-1) + alpha_i_belief*AU_PI_GAP(-1) - beta_u_belief*AU_U_GAP`,
 under the heading *"PORTED perceived laws: production's belief VAR, state-mapped"* and citing
-`au_pac.mod:2097`. `dd_twin/blocks/consumption.m:48-67` sets every one of those from the **compiled
+`au_pac.mod:2097`. `auspac/blocks/consumption.m:48-67` sets every one of those from the **compiled
 production model** — `pprod('a1_i')`, `pprod('alpha_i_belief')`, `pprod('beta_u_belief')`,
 `pprod('lambda_q')`, `pprod('sigma_q')`, `pprod('okun_coeff')`, … (the `.mod` literals `0.03`/`0.05`
 are placeholders the builder overwrites). And `consumption.mod:270` states the mechanism outright:

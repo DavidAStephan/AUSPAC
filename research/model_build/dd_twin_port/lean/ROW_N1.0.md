@@ -1,6 +1,6 @@
 # ROW N1.0 — the trend-OFF baseline's de-drift rates are aligned with its flat drivers — PRE-REGISTRATION
 
-Harness row (`dd_twin/parity/twin_baseline.m`), no model change. Opened by N1.1's L99A revert (§1.-455); re-scoped 2026-09-17 when
+Harness row (`auspac/parity/auspac_baseline.m`), no model change. Opened by N1.1's L99A revert (§1.-455); re-scoped 2026-09-17 when
 §1.-452 item 3's `theta_dem` reopening was WITHDRAWN against §1.-220 (the principal: the fix is ALIGNMENT, never `theta_dem > 0`).
 Script `research/model_build/programmes/dd_form_production_2026-09-16/apply_N1_0.py` (1 anchor, `--root` required). Lands AFTER N1.2b (one change per battery).
 

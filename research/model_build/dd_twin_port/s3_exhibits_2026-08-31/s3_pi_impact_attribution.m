@@ -1,4 +1,4 @@
-% s3_pi_impact_attribution — WHY IS THE TWIN-PF's IMPACT INFLATION POSITIVE ON A
+% s3_pi_impact_attribution — WHY IS THE AUSPAC-PF's IMPACT INFLATION POSITIVE ON A
 % TIGHTENING? (S3 attribution instrument, PREREG_S3_EXHIBITS.md §2.2; measurement only,
 % no model file moves.)
 %
@@ -12,20 +12,20 @@
 %   (ii) the wage law's slack leg au_w_slack*AU_U_GAP(-1);
 %   (iii) AU_U_GAP's deviation vs the RETIRED-Okun counterfactual
 %        u_cf(t) = 0.8332*u_cf(t-1) - 13.083*ygap_dev(t) — a DIAGNOSTIC restatement of
-%        the twin's own shocked paths (§1.-168's u_prod class, NOT a re-solve; the two
+%        the auspac's own shocked paths (§1.-168's u_prod class, NOT a re-solve; the two
 %        coefficients are quoted historical constants, [superseded] as model objects);
 %   (iv) the same objects on the backward (R0) solve, for the regime contrast.
 % UNITS: pi and dlogW legs are fraction/q x100 => %/q at print; U_GAP is PERCENT
 % (production's class, §1.-192's one visible bridge); Y_GAP is FRACTION (the retired
 % au_okun = 13.083 carried the x100 internally, so u_cf = 13.083*ygap_dev is percent).
-% CWD CONTRACT: CWD = dd_twin/model/, phase-2 state current, parity/ on path.
+% CWD CONTRACT: CWD = auspac/model/, phase-2 state current, parity/ on path.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 's3_pi_attr: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 's3_pi_attr: CWD must be auspac/model');
 report = fullfile(fileparts(fileparts(pwd)), 'research', 'model_build/dd_twin_port/s3_exhibits_2026-08-31', ...
                   's3_pi_impact_attribution_report.txt');
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('S3 PI IMPACT ATTRIBUTION — the twin-PF monetary impact inflation decomposed leg by\n');
+frep('S3 PI IMPACT ATTRIBUTION — the auspac-PF monetary impact inflation decomposed leg by\n');
 frep('leg, vs the backward regime and the retired-Okun counterfactual. PREREG_S3_EXHIBITS.md.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
@@ -37,9 +37,9 @@ mlP = S.mlP;
 
 % base + shocked PF solves, exactly the exhibit's construction
 b0 = S.fullb; b0.guess = S.ooT0.endo_simul;
-[oo0, d0] = pf_solve_twin(T, S.a, b0);
+[oo0, d0] = pf_solve_auspac(T, S.a, b0);
 b1 = S.fullb; b1.shock = true; if d0.ok, b1.guess = oo0.endo_simul; end
-[oo1, d1] = pf_solve_twin(T, S.a, b1);
+[oo1, d1] = pf_solve_auspac(T, S.a, b1);
 frep('SOLVES: base relres %.3e, shocked %.3e (wall 1e-10) : %s\n\n', d0.relres, d1.relres, ...
      string(d0.relres < 1e-10 && d1.relres < 1e-10));
 assert(d0.relres < 1e-10 && d1.relres < 1e-10, 's3_pi_attr: a PF solve failed the wall');

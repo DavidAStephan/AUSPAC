@@ -9,7 +9,7 @@ Archived: `mce_native_xcheck_report_M7A_run2.txt` + `mce_native_xcheck_M7A_run{1
 
 ## (1) E1/E2 — anchor, alpha, C2
 
-- Anchor `dwelling.mod:296` found once; scratch → `dd_twin/probes/mce_xcheck_dwelling_native.mod`.
+- Anchor `dwelling.mod:296` found once; scratch → `auspac/probes/mce_xcheck_dwelling_native.mod`.
 - R2: `M_.pac.pac_ih.model_consistent_expectations` after `pac.initialize('pac_ih')` = **true** (native, no override — the R2 override call is a no-op, per the "after run 1" amendment).
 - alpha (`M_.params(mce.alpha)`) = **[-0.7513000000, 0.2910000000]**; ec=0.5397000000, ar=0.2910000000, beta=0.9800000000.
 - exact-A1 identity: A(1) = 1+alpha1+alpha2 = 0.5397000000 vs ec = 0.5397000000 : **true**.
@@ -52,7 +52,7 @@ ec matches literal: **true**; ar matches literal: **true**; `au_beta_discount_ih
 - Z* (derived terminal pin) = **3.980394e-03**.
 - C8: **1** text line differs (one logical equation, wrapped) : true; no `/100` or `*100` introduced : true.
 - REFUSAL text verbatim: "Unable to perform assignment because the size of the left side is 377-by-402 and the size of the right side is 376-by-402."
-- Compile-time joint scratch deleted from `dd_twin/model/`: **true**.
+- Compile-time joint scratch deleted from `auspac/model/`: **true**.
 - "MCE variant (shipped, consumption_joint_mce) RECOMPILED so the working model is the shipped one."
 
 ## (5) C5 end
@@ -69,24 +69,24 @@ ec matches literal: **true**; ar matches literal: **true**; `au_beta_discount_ih
 
 ## (7) git status / scratch-file location
 
-`git status --short dd_twin/model dd_twin/blocks dd_twin/probes`:
+`git status --short auspac/model auspac/blocks auspac/probes`:
 ```
- M dd_twin/model/build_joint_mce.m
-?? dd_twin/probes/hybrid_exhibit_probe.m
-?? dd_twin/probes/hybrid_exhibit_report.txt
-?? dd_twin/probes/m4_prod_sgap_legs_probe.m
-?? dd_twin/probes/m4_prod_sgap_legs_report.txt
-?? dd_twin/probes/m4_twin_sgap_legs_probe.m
-?? dd_twin/probes/mce_native_xcheck_probe.m
-?? dd_twin/probes/mce_native_xcheck_report.txt
-?? dd_twin/probes/mce_xcheck_dwelling_native.mod
-?? dd_twin/probes/mce_xcheck_joint_native.mod
-?? dd_twin/probes/run_hybrid_exhibit_probe.m
-?? dd_twin/probes/run_m4_prod_sgap_legs_probe.m
-?? dd_twin/probes/run_m4_twin_sgap_legs_probe.m
-?? dd_twin/probes/run_mce_native_xcheck_probe.m
+ M auspac/model/build_joint_mce.m
+?? auspac/probes/hybrid_exhibit_probe.m
+?? auspac/probes/hybrid_exhibit_report.txt
+?? auspac/probes/m4_prod_sgap_legs_probe.m
+?? auspac/probes/m4_prod_sgap_legs_report.txt
+?? auspac/probes/m4_auspac_sgap_legs_probe.m
+?? auspac/probes/mce_native_xcheck_probe.m
+?? auspac/probes/mce_native_xcheck_report.txt
+?? auspac/probes/mce_xcheck_dwelling_native.mod
+?? auspac/probes/mce_xcheck_joint_native.mod
+?? auspac/probes/run_hybrid_exhibit_probe.m
+?? auspac/probes/run_m4_prod_sgap_legs_probe.m
+?? auspac/probes/run_m4_auspac_sgap_legs_probe.m
+?? auspac/probes/run_mce_native_xcheck_probe.m
 ```
-`dd_twin/model` shows only another coder's in-flight `build_joint_mce.m` (modified, not this stage's — per the prereg BEFORE-triple note); no scratch entry under `dd_twin/model`. `dd_twin/blocks` shows nothing (clean) — **confirmed**: neither `mce_xcheck_dwelling_native.mod` nor `mce_xcheck_joint_native.mod` appears under `dd_twin/blocks/` or `dd_twin/model/`; both are untracked artefacts of record solely under `dd_twin/probes/`.
+`auspac/model` shows only another coder's in-flight `build_joint_mce.m` (modified, not this stage's — per the prereg BEFORE-triple note); no scratch entry under `auspac/model`. `auspac/blocks` shows nothing (clean) — **confirmed**: neither `mce_xcheck_dwelling_native.mod` nor `mce_xcheck_joint_native.mod` appears under `auspac/blocks/` or `auspac/model/`; both are untracked artefacts of record solely under `auspac/probes/`.
 
 ## (8) RUN-4 ADDENDUM (report of record now run 4)
 
@@ -142,22 +142,22 @@ Drift case (disclosed, not gating; report line 46): closed=9.832285e-03; **fixed
 | Leg B refusal text | 377×402 vs 376×402 | 377×402 vs 376×402 | unchanged |
 | Token | FAIL on C2: 1.0423 | FAIL on C2: 1.0423 | unchanged |
 
-**`git status --short dd_twin/probes`:**
+**`git status --short auspac/probes`:**
 ```
- M dd_twin/probes/brake_loop_probe.m
- M dd_twin/probes/brake_strength_probe.m
- M dd_twin/probes/fragility_probe.m
- M dd_twin/probes/pf_price_host_rate_probe.m
-?? dd_twin/probes/hybrid_exhibit_report.txt
-?? dd_twin/probes/mce_native_xcheck_probe.m
-?? dd_twin/probes/mce_native_xcheck_report.txt
-?? dd_twin/probes/mce_xcheck_dwelling_native.mod
-?? dd_twin/probes/mce_xcheck_joint_native.mod
-?? dd_twin/probes/run_mce_native_xcheck_probe.m
+ M auspac/probes/brake_loop_probe.m
+ M auspac/probes/brake_strength_probe.m
+ M auspac/probes/fragility_probe.m
+ M auspac/probes/pf_price_host_rate_probe.m
+?? auspac/probes/hybrid_exhibit_report.txt
+?? auspac/probes/mce_native_xcheck_probe.m
+?? auspac/probes/mce_native_xcheck_report.txt
+?? auspac/probes/mce_xcheck_dwelling_native.mod
+?? auspac/probes/mce_xcheck_joint_native.mod
+?? auspac/probes/run_mce_native_xcheck_probe.m
 ```
-`dd_twin/blocks` and `dd_twin/model` each show nothing for these files under plain `git status`
-(gitignored compile artefacts only: `dd_twin/blocks/+mce_xcheck_dwelling_native/`,
-`dd_twin/blocks/mce_xcheck_dwelling_native.log` per `.gitignore:305,308`; parallel entries under
-`dd_twin/model/` for the joint scratch) — confirmed by `ls`: `dd_twin/blocks/mce_xcheck_dwelling_native.mod`
-and `dd_twin/model/mce_xcheck_joint_native.mod` do **not exist** on disk; both `.mod` scratch files
-are present solely under `dd_twin/probes/`.
+`auspac/blocks` and `auspac/model` each show nothing for these files under plain `git status`
+(gitignored compile artefacts only: `auspac/blocks/+mce_xcheck_dwelling_native/`,
+`auspac/blocks/mce_xcheck_dwelling_native.log` per `.gitignore:305,308`; parallel entries under
+`auspac/model/` for the joint scratch) — confirmed by `ls`: `auspac/blocks/mce_xcheck_dwelling_native.mod`
+and `auspac/model/mce_xcheck_joint_native.mod` do **not exist** on disk; both `.mod` scratch files
+are present solely under `auspac/probes/`.

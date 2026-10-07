@@ -5,7 +5,7 @@
 %   matlab -sd research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B1b_evidence -batch "b1b_c0_check"
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
-here = pwd; repo = fileparts(fileparts(fileparts(fileparts(fileparts(here))))); root = fullfile(repo, 'dd_twin');
+here = pwd; repo = fileparts(fileparts(fileparts(fileparts(fileparts(here))))); root = fullfile(repo, 'auspac');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(fullfile(root, 'probes'));
 out = fullfile(here, 'pf_class_C0.txt'); fid = fopen(out, 'w');
 try

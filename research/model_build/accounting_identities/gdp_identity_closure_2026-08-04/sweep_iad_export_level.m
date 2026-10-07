@@ -7,7 +7,7 @@
 % nominal I-O against 1993-2026 chain-volume shares, and there is no tracked artefact. All three
 % are about claiming the mu_j ARE the AU I-O contents. This sweep claims nothing of the kind: it
 % calibrates ONE leg to close the MODEL'S OWN accounting identity, which is a different object
-% with a different justification and is disclosed as a calibration. The audit's twin rule is
+% with a different justification and is disclosed as a calibration. The audit's auspac rule is
 % respected -- mu_iad_x and mu_iad_e_x are scaled by the SAME factor, so no composition shifts
 % between the twins.
 %
@@ -171,7 +171,7 @@ end
 
 function setiad(scale, phi_ig)
     % Re-derive the ENTIRE iad weight vector from the mu's, transcribed from au_pac.mod:2275-2313.
-    % Both twins' export contents are scaled by the SAME factor (the w_iad audit's twin rule).
+    % Both twins' export contents are scaled by the SAME factor (the w_iad audit's auspac rule).
     M_ = evalin('base','M_'); pn = M_.param_names; p = M_.params;
     g = @(s) p(find(strcmp(pn,s),1));
     w_c=g('w_c'); w_ib=g('w_ib'); w_ih=g('w_ih'); w_gc=g('w_gc'); w_gi=g('w_gi'); w_x=g('w_x');

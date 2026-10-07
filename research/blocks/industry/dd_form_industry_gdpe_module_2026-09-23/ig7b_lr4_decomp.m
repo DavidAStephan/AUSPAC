@@ -6,8 +6,8 @@ global M_ options_ %#ok<NUSED>
 out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig7b_lr4_decomp.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; setenv('TWIN_RES_CARRY', 'rebase'); T = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; setenv('AUSPAC_RES_CARRY', 'rebase'); T = 200;
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 X1 = innov0B.data; j = find(strcmp(exonB, 'AU_PITAR_DEV'), 1); X1(:, j) = X1(:, j) + 0.25;
 s1 = simul_backward_model(initB, T, dseries(X1, lastB+1, exonB));
 Q = [40 100 200]; d = @(x) s1{x}(rs).data(Q) - s0{x}(rs).data(Q); dl = @(x) 100*(log(s1{x}(rs).data(Q)) - log(s0{x}(rs).data(Q)));

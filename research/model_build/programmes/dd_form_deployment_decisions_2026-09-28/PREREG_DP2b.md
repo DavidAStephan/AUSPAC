@@ -1,7 +1,7 @@
 <!-- model: L165A + DP1b landed provisional (cd8355c0), joint blob 5c887c9bd23f | written 2026-09-28 BEFORE apply_DP2.py re-ran | R139 + R144 -->
 # Pre-registration: DP2b — the foreign-owned mining deduction re-weighted, re-landed with NL4-E2d's allowance (R139 + R144)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 0955470c980d. R8 block status: EMPTY.
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 0955470c980d. R8 block status: EMPTY.
 
 ## §0 The object and the rule (unchanged from PREREG_DP2 and `specs/SPEC_DP2_mining_arm.md`, committed eb7c71bf)
 φ_fo_w_qn_m := au_phi_fo × ε_mining, ε_mining = 100·Δlog Y*/100·Δq at Q100 on the permanent +0.01 res_AU_IB_M arm, measured on the tree as

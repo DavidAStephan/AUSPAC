@@ -7,7 +7,7 @@ PRODUCTION SIDE   AU_VN_i = AU_Q_i * exp(PL_i/100), PL_i the sector's ABSOLUTE l
 EXPENDITURE SIDE  AU_EN_j = volume_j * exp(PL_j/100); AU_YEN = nominal GDP(E), inventories+rest valued at the identified components' implicit
                   deflator; AU_PGDP = AU_YEN/AU_YER -- THE IMPLICIT GDP DEFLATOR (principal's decision 4); AU_SHE_j = AU_EN_j/AU_YEN and a
                   residual share so the eight sum to 1 EXACTLY.
-ABSOLUTE LEVELS. The twin's *_L price levels come in three conventions, and mixing them is the 100x-class seam of this layer:
+ABSOLUTE LEVELS. The auspac's *_L price levels come in three conventions, and mixing them is the 100x-class seam of this layer:
   absolute            AU_P_QNM_L (cumulated own inflation)
   net of the anchor   AU_P_C_L, AU_P_IB_L, AU_P_IH_L, AU_P_X_L, AU_P_M_L, AU_P_QG_L = sum(own inflation) - AU_P_STAR_L  => absolute = level + AU_P_STAR_L
   gap form            AU_P_QM_L (mining, vs steady inflation) => + AU_PTREND_L ; AU_P_QDW_LEVEL (rents, vs the anchor) => + AU_PTREND_L + AU_P_STAR_L
@@ -16,7 +16,7 @@ Agriculture has no deflator of its own and borrows the market sector's, as produ
 Applied AFTER apply_M1.py. Dry-run by default; --apply writes."""
 import os, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); I = os.path.join(R, 'dd_twin/simulation/identities'); E = []
+R = os.path.abspath(A.root); I = os.path.join(R, 'auspac/simulation/identities'); E = []
 ENDO = ['AU_PTREND_L','AU_VN_M','AU_VN_NM','AU_VN_NMK','AU_VN_DW','AU_VN_AG','AU_GVAN','AU_PGVA','AU_SH_M','AU_SH_NM','AU_SH_NMK','AU_SH_DW','AU_SH_AG',
         'AU_EN_C','AU_EN_IB','AU_EN_IH','AU_EN_G','AU_EN_IG','AU_EN_X','AU_EN_M','AU_YEN','AU_PGDP',
         'AU_SHE_C','AU_SHE_IB','AU_SHE_IH','AU_SHE_G','AU_SHE_IG','AU_SHE_X','AU_SHE_M','AU_SHE_REST']

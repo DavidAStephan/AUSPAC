@@ -1,0 +1,72 @@
+dd-twin M1 PRE-STAGE MEASUREMENT -- ladder rows 3.1+3.2 (JOINT), R10 dependency
+STAGE SPEC research/ecb_ladder_2026-09-02/STAGE_SPEC_3_1_3_2_JOINT.md Sec5(iii)/Sec3
+run stamp: 2026-09-05 07:58:07
+
+--- PART (a): PRODUCTION s_gap on eps_i, REGIME=0 (dynare/au_pac.mod, repin_irf.m T,R/g1 formula) ---
+  s_gap path Q1..Q4 = 3.735e-05 / -2.102e-03 / -5.186e-03 / -7.952e-03
+  cross-check: CURRENT_IRF_PINS.txt REGIME=0 line only prints peak/two-phase, no Q1 at %.3e (read, confirmed absent)
+
+--- PART (b0): twin model OBTAINED by recompiling the on-disk consumption_joint.mod (no block re-run) ---
+  twin recompiled OK: endo 372 | exo 122 | param 738
+
+--- PART (b) DRY: AU_S_GAP's compiled contemporaneous terms (financial.mod:376-388) ---
+  au_s_rho*AU_S_GAP(-1)                 au_s_rho = 0.775  (lagged -- zero at Q1 on a clean baseline)
+  -au_s_uip*AU_I10Y_GAP                 au_s_uip = 0.340035848  [LIVE compiled; P64-overridden, financial.m:701-706]
+  -au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)      au_s_tot = 3
+  +au_s_pi*AU_PI_GAP - au_s_pi*AU_PI_US_GAP  au_s_pi = 0.01
+
+--- C0: dbase integrity pre-flight (tail spread <= 1 quarter, NaN-not-fill by design) ---
+  AU_IB_NM   last non-NaN = 2026Q1 (tail gap 0 q from the latest sentinel)
+  AU_IH      last non-NaN = 2025Q4 (tail gap 1 q from the latest sentinel)
+  AU_PQ_NM   last non-NaN = 2025Q4 (tail gap 1 q from the latest sentinel)
+  AU_S_GAP   last non-NaN = 2026Q1 (tail gap 0 q from the latest sentinel)
+  dbase mtime 05-Sep-2026 07:44:23 vs last .done (L33A.done) mtime 05-Sep-2026 07:57:47 [informational only]
+M1 C0 dbase integrity: PASS
+
+--- CORE M1: RUN1 (shipped) vs RUN2 (au_s_uip=0) at Q1, %.6e ---
+  quantity                   RUN1 (shipped) RUN2 (au_s_uip=0)
+  AU_PI_GAP(1)                 1.761422e-03     4.170741e-03
+  AU_S_GAP(1)                 -4.124619e-02     4.170741e-05
+  (PCOM_L-PCOM_BAR)(1)         0.000000e+00     0.000000e+00
+  AU_PI_US_GAP(1)              0.000000e+00     0.000000e+00
+  AU_I10Y_GAP(1)               1.213513e-01     1.213513e-01
+  M1 CONTROL: RUN2 AU_S_GAP(1) == 0 (tol 1e-09): false
+  self-test: RUN1 report vs live irf_s(1): report=-0.041246 live=-4.124619e-02 : true
+
+  monetary_irf_report.txt copies: PRE=/Users/davidstephan/Documents/AUSPAC/auspac/probes/m1_scratch/monetary_irf_report_PRE.txt RUN1=/Users/davidstephan/Documents/AUSPAC/auspac/probes/m1_scratch/monetary_irf_report_RUN1.txt RUN2=/Users/davidstephan/Documents/AUSPAC/auspac/probes/m1_scratch/monetary_irf_report_RUN2.txt
+  record-of-record restored byte-for-byte after RUN2: true
+  RUN1 shipped verdict (record of record) PARITY 1 TIER 1 STRUCTURAL PASS: true
+
+  DERIVED: a (Q1 CPI response net of FX) = 4.170741e-03 ; g (FX->CPI Q1 pass-through) = 5.841313e-02
+  M1 BRANCH: a > 0: a Q1 price puzzle -- the bridge multiplies it by 100, fx_ok FAILS LOUDLY at Q1, defect is in the price block (principal's re-scoping)
+
+--- PART (b): twin irf_s(1) at R0 and PF, shipped model, %.3e ---
+  R0 (monetary_irf.m, irf_s):   Q1..Q4 = -4.125e-02 / -7.148e-02 / -9.324e-02 / -1.084e-01   fx_ok=true
+  PF (pf_monetary_irf.m, irf.S): Q1..Q4 = -4.126e-02 / -7.148e-02 / -9.320e-02 / -1.083e-01   fx_ok=true
+
+--- PART (d): Phi/h-vector recompute (dynare/aux/build_pv_var.m, scratch=/Users/davidstephan/Documents/AUSPAC/auspac/probes/m1_scratch) ---
+  b_g_gap          spec=+0.253693928187 fresh=+0.253693928187 diff=0.000e+00
+  b_i_gap          spec=+0.432276770508 fresh=+0.432276770508 diff=0.000e+00
+  b_pi_au_gap      spec=+0.034114627263 fresh=+0.034114627263 diff=0.000e+00
+  b_q_m_gap        spec=+0.055964094429 fresh=+0.055964094429 diff=0.000e+00
+  b_s_gap          spec=+0.010729372277 fresh=+0.010729372277 diff=0.000e+00
+  b_s_gap_lag      spec=-0.038491623043 fresh=-0.038491623043 diff=0.000e+00
+  b_u_gap          spec=-7.892865301408 fresh=-7.892865301408 diff=0.000e+00
+  b_yhat_dw_gap    spec=+0.114143322430 fresh=+0.114143322430 diff=0.000e+00
+  b_yhat_nm        spec=+2.049440936593 fresh=+2.049440936593 diff=0.000e+00
+  b_yhat_nmk_gap   spec=+0.068317768005 fresh=+0.068317768005 diff=0.000e+00
+  b_yhat_us        spec=-0.042706705601 fresh=-0.042706705601 diff=0.000e+00
+  dln_pcom         spec=+0.000232911872 fresh=+0.000232911872 diff=0.000e+00
+  i_us_m_ibar_us   spec=-0.080000000000 fresh=-0.080000000000 diff=0.000e+00
+  pi_us_gap        spec=-0.060167279357 fresh=-0.060167279357 diff=0.000e+00
+  Phi maxdiff (16 terms, %.10g compare) = 0.000e+00
+
+--- PART (c): alpha_s_uip x100 bridge arithmetic (Q2-scale illustration, b_i_gap @ (-1)*0.25) ---
+  LIVE compiled au_s_uip (financial.m P64 override)     = 0.340035848
+  production alpha_s_uip (au_pac.mod, pv_i_uip loading) = 0.0185
+  pv_i_uip b_i_gap loading: spec-literal=0.432276770508  fresh(d)=0.432276770508
+  ported-verbatim leg size  (au_s_uip * b_i_gap * 0.25)          = 3.674740e-02
+  bridged leg size (alpha_s_uip * 100 * b_i_gap * 0.25)          = 1.999280e-01
+  pre-stage au_s_uip Q1 leg (ADJUDICATION correction) = -0.3400358480 * 0.121351 = -4.126369e-02 (measured s_gap(1) -0.041246)
+
+M1: FAIL -- M1 CONTROL: RUN2 AU_S_GAP(1) = 4.171e-05 != 0; PART (d): fresh recompute missing terms: piQ,pi_m; 

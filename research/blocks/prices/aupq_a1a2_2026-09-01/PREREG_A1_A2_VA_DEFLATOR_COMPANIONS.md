@@ -17,7 +17,7 @@ cannot move a single equivalence leg. That makes leg attribution for A2 exact ev
 land together — the same argument §1.-251 used to separate the AU_PQ_NM *series* from the PQ1
 *swap*. **CONTROL A-1 below tests exactly that claim and can be seen to fail.**
 
-## §1 WHAT IS BUILT — four objects, all in `dd_twin/blocks/prices.mod`
+## §1 WHAT IS BUILT — four objects, all in `auspac/blocks/prices.mod`
 
 | # | twin object | production | class |
 |---|---|---|---|

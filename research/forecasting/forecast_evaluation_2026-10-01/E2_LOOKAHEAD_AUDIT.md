@@ -1,7 +1,7 @@
 <!-- written: 2026-10-01 by the E2 audit agent | repo-head: 75a008a6 -->
 # E2 — look-ahead audit of the T2 recursive pilot
 
-Read-only audit of `dd_twin/run_pilot.m` (steps 1–10), its helpers, `parity/twin_baseline.m` and `probes/unconditional_close.m`.
+Read-only audit of `auspac/run_pilot.m` (steps 1–10), its helpers, `parity/twin_baseline.m` and `probes/unconditional_close.m`.
 **Line numbers are repo-head 75a008a6.** The E1 cut-off (`twin_cut.m`, `twin_data_end.m`, the `get_series.m` edit, `twin_cut_guard`)
 was being written into the working tree during this audit, and it shifts `build_dbase.m` by +1 after line 406. §1 records which sites
 those edits cover. Tags: `[stated]` = read in code or measured in this session; `[inferred]` = not verified by a run.
@@ -24,20 +24,20 @@ block rows are therefore partial, and they are marked as such.
 | build_dbase.m:445 | data/labour_macro_series.csv | Q, `date` (1959/1978 grid) | yes (E1) | `capital_nonfarm_cvm_annual_interp` is an ANNUAL series, linearly interpolated (TWO-SIDED within the year). It is used only as the PIM anchor at the first quarter (≈1993), so it does not leak at origins ≥2010 `[inferred]` |
 | build_dbase.m:1227 | data/abs_bop_goods_exports_cvm_2026q2.csv | Q, `TIME_PERIOD` 'YYYY-Qn' | yes (E1) | |
 | build_dbase.m:1237 | data/sector_va_panel.csv | Q, `date` | yes (E1) | plain ABS 5206 T6 columns (one-sided) |
-| build_dbase.m:1395 → dd_twin/emp_division_shares.m:12 | data/abs_labour_account_emp_by_division_q.csv | Q, `TIME_PERIOD` | yes (E1) | shares held flat outside the ABS range |
-| build_dbase.m:311; blocks ×~20 (consumption.m:50, policy.m:58, financial.m:51/62/106/244, mining.m:26, business_inv.m:25, dwelling.m:27, employment.m:40, prices.m:45, wages.m:27, exports.m:28, imports.m:43, fiscal.m:25/951, supply.m:49, financial_anchors.m:16, fiscal_cit_history.m:16); build_sector_layer.m:8 | dd_twin/ported/model_object.json | none (constants) | **NO** | the frozen ll reference's full-sample values: LEAK class (§3) |
+| build_dbase.m:1395 → auspac/emp_division_shares.m:12 | data/abs_labour_account_emp_by_division_q.csv | Q, `TIME_PERIOD` | yes (E1) | shares held flat outside the ABS range |
+| build_dbase.m:311; blocks ×~20 (consumption.m:50, policy.m:58, financial.m:51/62/106/244, mining.m:26, business_inv.m:25, dwelling.m:27, employment.m:40, prices.m:45, wages.m:27, exports.m:28, imports.m:43, fiscal.m:25/951, supply.m:49, financial_anchors.m:16, fiscal_cit_history.m:16); build_sector_layer.m:8 | auspac/ported/model_object.json | none (constants) | **NO** | the frozen ll reference's full-sample values: LEAK class (§3) |
 | build_dbase.m:893 iad_weights; :1240 io_content_weights; tls_weights.m:24; build_sector_layer.m:168; supply.m:843 | data/io_bridge_coefficients.csv (and ported mu_iad_*) | none (AU I-O 2021-22) | **NO** | constants from a 2021-22 I-O table: LEAK for origins before 2022 |
 | make_design2.m (run_pilot.m:115); prices.m:160; wages.m:33,104; fiscal.m:86; financial.m:339 | archive/aux/aux_*.mod, archive/au_pac.mod | none | **NO** | frozen companion coefficients (Design II mint) and ll literals: LEAK |
-| consumption.m:40; financial.m:1104 | dd_twin/aux/twin_model_object.json | none | **NO** | the RECORD (2026Q2) dd model's compiled values, read at origin t. What is taken was not traced `[inferred: LEAK risk, to trace]` |
+| consumption.m:40; financial.m:1104 | auspac/aux/auspac_model_object.json | none | **NO** | the RECORD (2026Q2) dd model's compiled values, read at origin t. What is taken was not traced `[inferred: LEAK risk, to trace]` |
 | wages.m:232 | a frozen report (`r4b3_frozen_rep`) | none | **NO** | it reads `au_w_slack` from a frozen file `[stated]`: a full-sample constant |
 | blocks/dwelling.m:214 | data/house_price_spliced_ext.csv | Q, `date` | yes (E1) | spliced series (splice ratios full-sample `[inferred]`) |
 | blocks/financial.m:969 | data/au_mortgage_rate_q.csv | Q, `date` 'YYYYQn' | yes (E1) | |
 | blocks/fiscal.m:159, supply.m:837, build_sector_layer.m:7 | data/sector_va_panel.csv | Q, `date` | yes (E1) | |
 | blocks/fiscal.m:185, build_sector_layer.m:86 | `get_series('A2303940R')` | Q | yes (E1 via get_series) | |
-| supply.m:36, dwelling.m:559, fiscal.m:995 | dd_twin/data/supply_calib.mat | — | rebuilt in step 1 from truncated data | build_dbase.m:780,1313 write it, so it is re-computed per origin (`au_ces_gamma_l`, `au_ces_kl0_nm`, `au_g_world`, `au_yhat_nmdem_const`, `au_ig_tar_const`). Its `delta_k`, `delta_h`, `sigma_nm`, `alpha_nm`, `au_rho_hd` and `au_g_pop` are typed or ported (§3) |
+| supply.m:36, dwelling.m:559, fiscal.m:995 | auspac/data/supply_calib.mat | — | rebuilt in step 1 from truncated data | build_dbase.m:780,1313 write it, so it is re-computed per origin (`au_ces_gamma_l`, `au_ces_kl0_nm`, `au_g_world`, `au_yhat_nmdem_const`, `au_ig_tar_const`). Its `delta_k`, `delta_h`, `sigma_nm`, `alpha_nm`, `au_rho_hd` and `au_g_pop` are typed or ported (§3) |
 | build_sector_layer.m:12,117,176; fiscal.m:103 | simulation/estimation/{supply,fiscal,financial}/parameter-values.inc | — | rebuilt earlier in the same pilot | downstream reads, not raw |
-| build_sector_layer.m:271 | dd_twin/data/nl5_prepass_layer.mat | — | written in the same pilot (pre pass) | downstream |
-| every block (`dseries(.../dbase(_updated).mat)`) | dd_twin/data/dbase(_updated).mat | Q | downstream of the cut | `twin_cut_guard` (run_pilot, working tree) asserts it |
+| build_sector_layer.m:271 | auspac/data/nl5_prepass_layer.mat | — | written in the same pilot (pre pass) | downstream |
+| every block (`dseries(.../dbase(_updated).mat)`) | auspac/data/dbase(_updated).mat | Q | downstream of the cut | `twin_cut_guard` (run_pilot, working tree) asserts it |
 | parity/twin_baseline.m:87, :403-405 | dbase_updated.mat; parity/rebase_calibration.txt | — | rebase file re-fitted by unconditional_close.m:66 (T1) | |
 
 ## §2 Derived objects (bridge in full; blocks partial)
@@ -81,12 +81,12 @@ block rows are therefore partial, and they are marked as such.
 
 | source | what | count |
 |---|---|---|
-| dd_twin/ported/model_object.json | ll reference values, estimated on its full sample; read at ~22 sites | 242 joint params equal a ported param by name and value, and 136 more equal some ported value (§4) |
+| auspac/ported/model_object.json | ll reference values, estimated on its full sample; read at ~22 sites | 242 joint params equal a ported param by name and value, and 136 more equal some ported value (§4) |
 | archive/aux/aux_*.mod via make_design2/design2_mint (run_pilot.m:115) | frozen companion VARs → the h-vectors of consumption (4 components), binv, pq, mining | ≈130 h_pac/GN params that did not move with the vintage (§4) |
 | data/io_bridge_coefficients.csv, import_content_au.csv (I-O 2021-22) | au_tlsp_* (7), au_mnio_*, au_xdd_* (5), au_od_rent, w_iad_*, μ legs | ≈20 |
 | typed literals in build_dbase.m | sh_dw :598 and sh_nm :615 (2025 capital shares); delta_k :596, delta_h :597, sigma_nm :712, alpha_nm :713, au_rho_hd :518, au_phi_lfp :560, rho_wdrcap :649, kappa_xq :762, chi_wdrcap :763, 0.175 in g_km :950 | 12 |
 | typed or calibrated in blocks (examples from the joint: au_theta_h 0.323, au_s_tot 3, au_tg_res 0.3, au_uc_k_ss 2.4739, au_lh_anchor 1.6674) | calibrations | part of the 145 "other unmoved" in §4 |
-| dd_twin/aux/twin_model_object.json (consumption.m:40, financial.m:1104) | record-model values read at origin t | not traced: **verify (C4 control)** |
+| auspac/aux/auspac_model_object.json (consumption.m:40, financial.m:1104) | record-model values read at origin t | not traced: **verify (C4 control)** |
 | wages.m:232 frozen report | au_w_slack | 1 |
 | blocks/belief_core_vals.inc (generated from the ll model; `@#include`d by business_inv.mod:180, employment.mod:174, prices.mod:764; read at belief_core_dbase.m:25) | `bc_*`, rho_pm, b_pm_s_belief | ~all belief-core literals |
 | typed in business_inv, employment and prices (subagent read) | 0.175 RBA productivity (twin_bgp_rate.m:44), au_pq_ygap_sr = 0.09/w_qn_nm (FR-BDF), β_discount 0.98 ×3, au_*_scale 1, au_pq_hat_tw 0.01 | ~13 |
@@ -95,8 +95,8 @@ block rows are therefore partial, and they are marked as such.
 
 ## §4 Parameter provenance (785 joint parameters)
 
-Method `[stated]`: I compared `dd_twin/aux/twin_model_object.json` at HEAD (vintage 2026Q2, L169A) with the copy at c256d6d9 (L166A,
-one data vintage earlier) and with `dd_twin/ported/model_object.json` (735 params). A parameter that moved between the two copies is
+Method `[stated]`: I compared `auspac/aux/auspac_model_object.json` at HEAD (vintage 2026Q2, L169A) with the copy at c256d6d9 (L166A,
+one data vintage earlier) and with `auspac/ported/model_object.json` (735 params). A parameter that moved between the two copies is
 data-dependent. The comparison over-counts slightly, because UC1 and LB1 (specification changes) also landed between the two.
 
 | class | n | content |

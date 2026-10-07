@@ -33,7 +33,7 @@ commit that introduced the sentence (`6d4a5587`) has `P5q` already `false` (Q13 
 ## §1 THE PREDICATE — which objects this ruling ranges over (§1.-115's device)
 
 **IN SCOPE — exactly two files**, the two parity walls the memo named:
-`dd_twin/parity/monetary_irf.m` (**W-R0**, 1e-2) and `dd_twin/parity/pf_monetary_irf.m`
+`auspac/parity/monetary_irf.m` (**W-R0**, 1e-2) and `auspac/parity/pf_monetary_irf.m`
 (**W-PF**, 5e-2).
 
 **OUT OF SCOPE, and each for a stated reason** — nothing here is touched:

@@ -64,7 +64,7 @@ Agreement of the alternatives with 9:
 Not measured. It needs a patched Dynare routine, which is outside production. (a) makes it unnecessary.
 
 ## 3. Production callers `[stated]`
-85 files under `dd_twin/` call `simul_backward_model` directly. The production paths are:
+85 files under `auspac/` call `simul_backward_model` directly. The production paths are:
 - `twin_baseline` users;
 - `scenario/condition_path.m`, `scenario_run.m`, `optcontrol_run.m`, `scenario_bands.m`;
 - `gates/pilot_gate.m`;
@@ -98,7 +98,7 @@ The rest are research probes. Most callers do not test finiteness; 0 of 4 scenar
 ## 6. Candidate menu for IR3.F (IR4.2's bar: every converging run bit-identical; the failing launches converge and agree with 9 to ≤ 1e-6)
 | candidate | kind | note |
 |---|---|---|
-| **(a) one wrapper `dd_twin/aux/twin_simul_bw.m`** — call the default first; if the call throws OR returns any non-finite value in the simulated block, retry with 9, then 0, then 2 (never 14, which fails the 2015Q4 control; never 3, which is identical to 9 and checks nothing); print `TWIN_SIMUL_BW: solve_algo <k> (fallback after <reason>)`; restore `options_.solve_algo` in an `onCleanup`; **throw** if every solver fails, so D1's silent-NaN can never reach a caller | tool | bit-identical by construction where the default converges (it acts only on failure); point the production callers (§3) at it; the research probes stay as they are |
+| **(a) one wrapper `auspac/aux/auspac_simul_bw.m`** — call the default first; if the call throws OR returns any non-finite value in the simulated block, retry with 9, then 0, then 2 (never 14, which fails the 2015Q4 control; never 3, which is identical to 9 and checks nothing); print `TWIN_SIMUL_BW: solve_algo <k> (fallback after <reason>)`; restore `options_.solve_algo` in an `onCleanup`; **throw** if every solver fails, so D1's silent-NaN can never reach a caller | tool | bit-identical by construction where the default converges (it acts only on failure); point the production callers (§3) at it; the research probes stay as they are |
 | (b) tighter or looser `dynatol` | — | measured: rescues nothing |
 | (c) a better initial guess | — | needs a patched Dynare routine; not pursued |
 | (d) make 9 the default everywhere | tool | rejected: it moves every converging run by ~5e-7 (C5 fails its 1e-9 bar), so every pin, class table and scenario example changes for no gain |

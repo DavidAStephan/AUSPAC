@@ -595,8 +595,8 @@ cross-regime differences measure that wedge.
 
 
 %% ---------------------------------------------------------------------------
-\subsection{How the dd/PF Twin Forms the Same Expectations}
-\label{sec:expectations:twin}
+\subsection{How the dd/PF AUSPAC Forms the Same Expectations}
+\label{sec:expectations:AUSPAC}
 
 Expectations are where the two model forms of Section~\ref{sec:overview:twoforms} differ most,
 and the difference is one of \emph{provenance} rather than of content.  This subsection states
@@ -612,7 +612,7 @@ project solely to notice if it does.  In the \emph{dd} form there is no splice. 
 declares its companion inside its own model file as a \texttt{var\_model}, and Dynare's
 \texttt{pac.update.expectation} runs \emph{at build time}, in the same session that estimates
 the block.  There is no second artefact, and therefore no interval during which one could drift
---- which is why the satellite-fidelity guard is retired rather than ported in the twin.
+--- which is why the satellite-fidelity guard is retired rather than ported in AUSPAC.
 
 The economically load-bearing result is that this changes nothing.  All six PAC blocks reproduce
 their frozen $h$-vector literals \emph{bit for bit} under build-time minting, in both the
@@ -625,33 +625,33 @@ companions.  \textbf{The frozen literals of Section~\ref{sec:belief_var} are a s
 convention, not a modelling assumption.}
 
 \paragraph{Diagonal companions, and a property that is not a footnote.}
-The two forms do differ in the \emph{size} of the belief companion, and this is the twin's
+The two forms do differ in the \emph{size} of the belief companion, and this is AUSPAC's
 principal disclosed limitation on the expectations side.  The \emph{ll} companion is a
 23--24-state gap-space system whose off-diagonal entries let one belief state forecast another.
-The twin's companions are per-block and \emph{diagonal}: each declared component's perceived law
+AUSPAC's companions are per-block and \emph{diagonal}: each declared component's perceived law
 is an AR(1) in itself.  The consequence is exact and worth stating in its own sentence ---
-\textbf{every cross-state entry of every minted $h$-vector in the twin is exactly zero.}
+\textbf{every cross-state entry of every minted $h$-vector in AUSPAC is exactly zero.}
 
-That is not a numerical accident to be noted and passed over.  It means the twin's forward
+That is not a numerical accident to be noted and passed over.  It means AUSPAC's forward
 channel for any block is the sum of independent one-state forecasts, while the \emph{ll} form's
-is a genuinely multivariate one, and it is the largest single reason the twin's response
+is a genuinely multivariate one, and it is the largest single reason AUSPAC's response
 magnitudes fall short of the certified answers reported in Section~\ref{sec:properties}.  The
 dominant gap loading in the \emph{ll} consumption expectation, at 54.6 per cent of it, is the
-household income-ratio state; the twin carries no constructible counterpart, so that channel is
-absent rather than small.  A reader should therefore take the twin as authoritative for the
+household income-ratio state; AUSPAC carries no constructible counterpart, so that channel is
+absent rather than small.  A reader should therefore take AUSPAC as authoritative for the
 \emph{form} of the expectation---which components enter, at what weights, under what
 growth-neutrality restriction---when comparing the two representations.  The responses the model of
 record actually delivers are reported, and judged against its class of models, in
 Section~\ref{sec:properties:record}.
 
 \paragraph{The perfect-foresight route, and what it certifies.}
-The twin is solved by stacked-Newton perfect foresight rather than by a linear rational
+AUSPAC is solved by stacked-Newton perfect foresight rather than by a linear rational
 expectations solver, and it solves \emph{without a steady state}: the \emph{dd} form is written
 in trending levels with no balanced growth path, and there is nothing for a steady-state routine
 to find.  Perfect foresight certifies \emph{existence} of a solution path to a relative residual
 wall of $10^{-10}$, met unwidened.  It does not deliver the Blanchard--Kahn \emph{uniqueness}
 certificate that Section~\ref{sec:regimes} reports for \texttt{REGIME=1} and \texttt{REGIME=2},
-and no such certificate exists for the twin.  That is an accepted and recorded loss, not an
+and no such certificate exists for AUSPAC.  That is an accepted and recorded loss, not an
 oversight, and it is one of the reasons regime uniqueness remains a claim of the reference
 vintage in Table~\ref{tab:overview:authority}.
 

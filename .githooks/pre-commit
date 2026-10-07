@@ -43,15 +43,15 @@ Blocks on:
      2026-08-13): `_hat` used for something that is not one of the six PAC blocks (or a PAC
      block whose target is not `_hat`), or a new/removed error-correction target not reflected
      in archive/aux/target_convention_pin.txt. Fast, MATLAB-free, no model_object.json.
-  G. a line ADDED to research/, documentation/ or dd_twin/ prose (.md, and the paper's .tex) that
-     quotes a parameter value the compiled model contradicts (dd_twin/aux/check_prose_staleness.py,
+  G. a line ADDED to research/, documentation/ or auspac/ prose (.md, and the paper's .tex) that
+     quotes a parameter value the compiled model contradicts (auspac/aux/check_prose_staleness.py,
      2026-08-01; re-pointed 2026-09-29, §1.-696: each name is judged against the model that owns it,
      the dd-form model of record or the frozen reference). Judges added lines only, so historical
      records are never touched; mark a deliberate historical quote [superseded].
   PD. a paper edit that disagrees with the dd-form model of record (Checks TT, U and RDP-H from
-     dd_twin/aux, 2026-09-29, §1.-696).
+     auspac/aux, 2026-09-29, §1.-696).
   FZ. any change to the FROZEN feature reference archive/au_pac.mod, its satellites, build_pv_var.m,
-     model_object.json or CURRENT_IRF_PINS.txt (dd_twin/aux/check_frozen_reference.py, 2026-09-29,
+     model_object.json or CURRENT_IRF_PINS.txt (auspac/aux/check_frozen_reference.py, 2026-09-29,
      §1.-695). Admitted only with AUSPAC_UNFREEZE=1.-NNN citing a register entry headed UNFREEZE.
 
 Checks F and G have their OWN triggers (RDP sections / the pin file / prose .md) rather than
@@ -174,9 +174,9 @@ def main():
     # Fast, MATLAB-free. Reports MISMATCH (paper disagrees with a pin) and ABSENT (a published
     # IRF figure with no pin at all, so no guard can ever see it drift).
     paper_pin_files = re.compile(
-        r"^(documentation/rdp/sections/S\d+_.*\.tex|archive/pins/CURRENT_IRF_PINS\.txt|dd_twin/ported/CURRENT_IRF_PINS\.txt)$")
+        r"^(documentation/rdp/sections/S\d+_.*\.tex|archive/pins/CURRENT_IRF_PINS\.txt|auspac/ported/CURRENT_IRF_PINS\.txt)$")
     if check_all or any(paper_pin_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dd_twin", "aux", "check_paper_pins.py")
+        guard = os.path.join(REPO, "auspac", "aux", "check_paper_pins.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[paper-pins] WARN: check_paper_pins.py not found; skipped Check F{RST}")
         else:
@@ -201,11 +201,11 @@ def main():
     # line written in June quoting June's value is history and is never touched. Suppress a
     # deliberate historical quote with [superseded] on the line.
     # RE-POINTED 2026-09-29 (register §1.-696): the guard now judges each claim against the model that owns the name (the dd-form
-    # model of record or the frozen reference), and the trigger covers dd_twin/*.md and the paper's .tex, which the script already
+    # model of record or the frozen reference), and the trigger covers auspac/*.md and the paper's .tex, which the script already
     # read but the hook never staged it for.
-    prose_files = re.compile(r"^((research|documentation|dd_twin)/.*\.md|documentation/rdp/.*\.tex)$")
+    prose_files = re.compile(r"^((research|documentation|auspac)/.*\.md|documentation/rdp/.*\.tex)$")
     if check_all or any(prose_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dd_twin", "aux", "check_prose_staleness.py")
+        guard = os.path.join(REPO, "auspac", "aux", "check_prose_staleness.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[prose-stale] WARN: check_prose_staleness.py not found; "
                   f"skipped Check G{RST}")
@@ -225,10 +225,10 @@ def main():
     # hand sweep had missed. Compares every "N endogenous/exogenous/parameters/equations"
     # claim in the RDP prose against model_object.json. Exit 2 = model object stale (warn).
     # RE-POINTED 2026-09-29 (§1.-696): also fires on the dd-form model and its object, since the paper quotes both models' counts.
-    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|archive/au_pac\.mod|dd_twin/model/consumption_joint\.mod"
-                            r"|dd_twin/aux/twin_model_object\.json)$")
+    dims_files = re.compile(r"^(documentation/rdp/.*\.tex|archive/au_pac\.mod|auspac/model/consumption_joint\.mod"
+                            r"|auspac/aux/auspac_model_object\.json)$")
     if check_all or any(dims_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dd_twin", "aux", "check_paper_dims.py")
+        guard = os.path.join(REPO, "auspac", "aux", "check_paper_dims.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[paper-dims] WARN: check_paper_dims.py not found; skipped Check I{RST}")
         else:
@@ -238,9 +238,9 @@ def main():
             elif r.returncode != 0:
                 print(f"\n{RED}==== paper-dimensions gate (Check I): BLOCKED ===={RST}")
                 print(r.stdout.rstrip())
-                print(f"\n  Fix the RDP claim. Live counts: dd_twin/aux/twin_model_object.json (the dd-form model of record) or")
-                print(f"  dd_twin/ported/model_object.json (the frozen reference). If the dd model changed dimensions, re-export first:")
-                print(f"  matlab -batch \"addpath('dd_twin/aux'); export_twin_model_object\"")
+                print(f"\n  Fix the RDP claim. Live counts: auspac/aux/auspac_model_object.json (the dd-form model of record) or")
+                print(f"  auspac/ported/model_object.json (the frozen reference). If the dd model changed dimensions, re-export first:")
+                print(f"  matlab -batch \"addpath('auspac/aux'); export_auspac_model_object\"")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
 
@@ -253,9 +253,9 @@ def main():
     # pin file's provenance, Check G reads parameter VALUES, Check I reads DIMENSIONS -- none
     # reads an IRF number in prose. This does.
     irf_files = re.compile(r"^(documentation/rdp/(sections/S11_properties|tables/tab_s11_regime_comparison)\.tex"
-                           r"|archive/pins/CURRENT_IRF_PINS\.txt|dd_twin/ported/CURRENT_IRF_PINS\.txt)$")
+                           r"|archive/pins/CURRENT_IRF_PINS\.txt|auspac/ported/CURRENT_IRF_PINS\.txt)$")
     if check_all or any(irf_files.match(f) for f in staged):
-        guard = os.path.join(REPO, "dd_twin", "aux", "check_paper_irf.py")
+        guard = os.path.join(REPO, "auspac", "aux", "check_paper_irf.py")
         if not os.path.isfile(guard):
             print(f"{YEL}[paper-irf] WARN: check_paper_irf.py not found; skipped Check P{RST}")
         else:
@@ -271,16 +271,16 @@ def main():
 
     # ---- Check PD: the dd-form model's numbers in the paper (2026-09-29, register §1.-696) ----
     # Check P guards the ll reference's IRF numbers against CURRENT_IRF_PINS.txt, which is now FROZEN (§1.-695). The model of
-    # record's numbers in the paper were guarded only in the dd_twin guard sweep: Check TT (the §11 three-regime table must
-    # regenerate byte-identically from the live class table), Check U (the S02/S11 exhibit-number registry against the twin's
+    # record's numbers in the paper were guarded only in AUSPAC guard sweep: Check TT (the §11 three-regime table must
+    # regenerate byte-identically from the live class table), Check U (the S02/S11 exhibit-number registry against AUSPAC's
     # reports and object) and Check RDP-H (Appendix H's estimates table). A commit could publish a paper edit that disagreed with
     # the model of record, and the sweep would only say so afterwards. This runs all three at commit time (about one second).
-    dd_paper = re.compile(r"^(documentation/rdp/(sections|tables|appendix)/[^/]*\.tex|dd_twin/probes/class_table_report\.txt"
-                          r"|dd_twin/aux/twin_model_object\.json)$")
+    dd_paper = re.compile(r"^(documentation/rdp/(sections|tables|appendix)/[^/]*\.tex|auspac/probes/class_table_report\.txt"
+                          r"|auspac/aux/auspac_model_object\.json)$")
     if check_all or any(dd_paper.match(f) for f in staged):
-        for label, script in (("TT", "check_twin_regime_table.py"), ("U", "check_twin_irf.py"),
+        for label, script in (("TT", "check_auspac_regime_table.py"), ("U", "check_auspac_irf.py"),
                               ("RDP-H", "check_rdp_estimates_table.py")):
-            guard = os.path.join(REPO, "dd_twin", "aux", script)
+            guard = os.path.join(REPO, "auspac", "aux", script)
             if not os.path.isfile(guard):
                 print(f"{RED}==== dd-paper gate (Check PD/{label}): BLOCKED -- {script} missing ===={RST}")
                 return 1
@@ -290,7 +290,7 @@ def main():
                 print(f"\n{RED}==== dd-paper gate (Check PD/{label}): BLOCKED ===={RST}")
                 print(r.stdout.rstrip()[-3000:])
                 print(f"\n  The paper disagrees with the dd-form model of record. Fix the paper, or regenerate the table")
-                print(f"  (python3 dd_twin/aux/make_twin_regime_table.py / make_rdp_estimates_table.py) after a battery.")
+                print(f"  (python3 auspac/aux/make_auspac_regime_table.py / make_rdp_estimates_table.py) after a battery.")
                 print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
                 return 1
             print(f"[dd-paper] {last[0]}")
@@ -301,11 +301,11 @@ def main():
     # register entry whose heading contains UNFREEZE. Runs before the belief-sync early return so no
     # commit that touches the reference can skip it.
     frozen_files = re.compile(r"^archive/(au_pac\.mod|au_pac_model_data\.csv|aux/aux_[^/]*\.mod|aux/build_pv_var\.m"
-                              r"|aux/model_object\.json|pins/CURRENT_IRF_PINS\.txt)$|^dd_twin/ported/(model_object\.json|CURRENT_IRF_PINS\.txt)$")
+                              r"|aux/model_object\.json|pins/CURRENT_IRF_PINS\.txt)$|^auspac/ported/(model_object\.json|CURRENT_IRF_PINS\.txt)$")
     fz_staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=D"],
                                capture_output=True, text=True).stdout.split()
     if check_all or any(frozen_files.match(f) for f in staged + fz_staged):
-        guard = os.path.join(REPO, "dd_twin", "aux", "check_frozen_reference.py")
+        guard = os.path.join(REPO, "auspac", "aux", "check_frozen_reference.py")
         if not os.path.isfile(guard):
             print(f"{RED}==== frozen-reference gate (Check FZ): BLOCKED -- check_frozen_reference.py missing ===={RST}")
             return 1
@@ -313,7 +313,7 @@ def main():
         if r.returncode != 0:
             print(f"\n{RED}==== frozen-reference gate (Check FZ): BLOCKED ===={RST}")
             print(r.stdout.rstrip())
-            print(f"\n  archive/au_pac.mod is the FROZEN feature reference; the model of record is dd_twin/.")
+            print(f"\n  archive/au_pac.mod is the FROZEN feature reference; the model of record is auspac/.")
             print(f"  Bypass (not recommended): AUSPAC_SKIP_HOOKS=1 git commit ...\n")
             return 1
         print(r.stdout.rstrip())

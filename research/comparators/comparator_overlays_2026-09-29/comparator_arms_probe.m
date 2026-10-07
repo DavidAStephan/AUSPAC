@@ -1,17 +1,17 @@
 % comparator_arms_probe -- PROBE-ONLY (printed + CSV, no pin, no wall, no ratchet, no .mod edit).
-% Re-creates, in the dd-form twin, the shock experiments published as IRF figures by ECB-BASE (WP2315), ECB-(RE)BASE (WP2965),
+% Re-creates, in the dd-form auspac, the shock experiments published as IRF figures by ECB-BASE (WP2315), ECB-(RE)BASE (WP2965),
 % ECB-MC (WP3119), FR-BDF 2019 (wp736) and FR-BDF 2026 (WP1044), at each paper's OWN shock size and shape, and with the policy rule
 % and/or the exchange rate held fixed where the paper holds them fixed. Writes every path (100 quarters, three regimes) to
 % research/comparators/comparator_overlays_2026-09-29/auspac_ddform.csv in the schema of research/comparators/comparator_irfs_2026-09-26/README.md, so the
-% twin stacks against the digitised paper lines. The arm -> figure map is twin_arm_map.csv beside it.
+% auspac stacks against the digitised paper lines. The arm -> figure map is twin_arm_map.csv beside it.
 %
-% IDIOM: class_table_probe.m's (ROW 9) -- one backward compile + twin_baseline for R0; pf_exhibit_setup / pf_solve_twin for MCE;
-% build_joint_mce('hybrid') + pf_map_twin / pf_solve_ramp for HY; every forward number a DIFFERENCE from a no-shock path solved
-% under the SAME conditioning variant (R9-P). Shapes go through the harness's own a.shape mechanism (pf_solve_twin.m:157-162) and,
+% IDIOM: class_table_probe.m's (ROW 9) -- one backward compile + auspac_baseline for R0; pf_exhibit_setup / pf_solve_auspac for MCE;
+% build_joint_mce('hybrid') + pf_map_auspac / pf_solve_ramp for HY; every forward number a DIFFERENCE from a no-shock path solved
+% under the SAME conditioning variant (R9-P). Shapes go through the harness's own a.shape mechanism (pf_solve_auspac.m:157-162) and,
 % for R0, the innovation matrix directly (shock_run_arm.m's construction generalised to a T-vector path).
 %
 % CONDITIONING VARIANTS (post-compile M_.params overrides, reset before every variant; the SAME override on the no-shock reference):
-%   endo          nothing held fixed (the twin's own standard)
+%   endo          nothing held fixed (the auspac's own standard)
 %   rulefix       policy rule off: au_taylor_rho = au_taylor_pi_r = au_taylor_u_r = 0, so AU_I_GAP = res_AU_I_GAP exactly
 %   fxfix         exchange rate exogenised: au_s_rho = au_s_uip = au_s_tot = au_s_pi = au_s_nfa = 0, so AU_S_GAP = res_AU_S_GAP
 %   rulefix_fxfix both
@@ -37,8 +37,8 @@
 % ⚠ The belief VAR is insulated (register §1.-671): under rulefix the belief companion still believes in the estimated rule, and the
 %   R0 long rate (AU_PV_I, a belief-state sum) does not see a forced path except through the partnered residual. Disclosed.
 %
-% CWD CONTRACT: dd_twin/model. Judge by comparator_arms_report.txt.
-assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'comparator_arms_probe: CWD must be dd_twin/model');
+% CWD CONTRACT: auspac/model. Judge by comparator_arms_report.txt.
+assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'comparator_arms_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 outdir = fullfile(repo, 'research', 'comparators/comparator_overlays_2026-09-29');
@@ -58,7 +58,7 @@ csvf = fullfile(outdir, ['auspac_ddform' sfx '.csv']); repf = fullfile(outdir, [
 global M_ options_
 T = 200; HEXP = 100;                       % solved horizon (class table's); exported horizon (inner window, < 160)
 fid = fopen(repf, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-[~, sha1raw] = system(sprintf('cd "%s" && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha1raw] = system(sprintf('cd "%s" && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 frep('comparator_arms_probe | %s | model sha1 %s | T=%d exported %d\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha1raw), T, HEXP);
 fc = fopen(csvf, 'w');
 fprintf(fc, 'model,paper,source_ref,shock,shock_definition,variant,variable,variable_definition,unit,horizon,horizon_unit,horizon_q,value,method,precision,notes,h\n');
@@ -89,7 +89,7 @@ VN = fieldnames(VARIANTS);
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0B = M_.params; enames = M_.endo_names; xnamesB = M_.exo_names;
-[initB, innov0B, exonB, lastB, bdescB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB, bdescB] = auspac_baseline(T);
 sim0B = simul_backward_model(initB, T, innov0B);
 rs0 = (lastB+1):(lastB+T);
 L = lastB+1;
@@ -170,10 +170,10 @@ for iv = 1:numel(VN)
     if ~any(strcmp({ARMS.variant}, v)), continue, end
     M_.params = P0M; setparams(VARIANTS.(v)); setparams(XSET);
     b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul;
-    [oo0, d0] = pf_solve_twin(T, S0.a, b0);
+    [oo0, d0] = pf_solve_auspac(T, S0.a, b0);
     ok0 = d0.ok && d0.relres < 1e-10;
     if ~ok0 && isfield(S0, 'oo2T0')
-        bA = S0.fullb; bA.guess = S0.oo2T0.endo_simul; [oo0b, d0b] = pf_solve_twin(T, S0.a, bA);
+        bA = S0.fullb; bA.guess = S0.oo2T0.endo_simul; [oo0b, d0b] = pf_solve_auspac(T, S0.a, bA);
         if d0b.ok && d0b.relres < 1e-10, oo0 = oo0b; d0 = d0b; ok0 = true; end
     end
     frep('PF  no-shock [%s]: ok=%g relres %.3e : %s\n', v, d0.ok, d0.relres, string(ok0));
@@ -186,16 +186,16 @@ for iv = 1:numel(VN)
         a1.shock = A.scale; a1.shape = A.path(:);
         b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
         if A.neer || A.gpin
-            [oo1, d1, ntok, okp] = pf_pinned(@(aa, bb) pf_solve_twin(T, aa, bb), A, a1, b1, S0.xnames, SPIN, load_pin(pinf, A.id, T), mk_ds, s0, rsF, T, NEERTOL, NEERMAX_F, NEERSTEP, HEXP);
+            [oo1, d1, ntok, okp] = pf_pinned(@(aa, bb) pf_solve_auspac(T, aa, bb), A, a1, b1, S0.xnames, SPIN, load_pin(pinf, A.id, T), mk_ds, s0, rsF, T, NEERTOL, NEERMAX_F, NEERSTEP, HEXP);
             if ~okp, frep('MCE %-32s %-14s PIN FAILED (%s)\n', A.id, v, ntok); continue, end
             route = ntok;
         else
-        [oo1, d1] = pf_solve_twin(T, a1, b1); route = '';
+        [oo1, d1] = pf_solve_auspac(T, a1, b1); route = '';
         end
         conv = d1.ok && isfinite(d1.relres) && d1.relres < 1e-10;
         if ~conv && ~A.neer && ~A.gpin && isfield(S0, 'oo2T0')
             b1r = S0.fullb; b1r.shock = true; b1r.guess = S0.oo2T0.endo_simul;
-            [oo1r, d1r] = pf_solve_twin(T, a1, b1r);
+            [oo1r, d1r] = pf_solve_auspac(T, a1, b1r);
             if d1r.ok && isfinite(d1r.relres) && d1r.relres < 1e-10, oo1 = oo1r; d1 = d1r; conv = true; route = 'RETRY-2TSEED'; end
         end
         if ~conv && ~A.neer && ~A.gpin
@@ -220,7 +220,7 @@ end
 if any(strcmp(REGS, 'HY'))
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH, ~] = twin_baseline(2*T);
+[initH, innov0H, exonH, lastH, ~] = auspac_baseline(2*T);
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
@@ -230,7 +230,7 @@ bHyb = build_joint_mce(struct('mode', 'hybrid', 'fin', true));
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0H = M_.params;
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 mlH = a0h.mlP; mk_dsH = @(oo) dseries(oo.endo_simul(:, mlH+(1:T))', DATE0, M_.endo_names);
 optH = struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10);
 frep('\nHY MODEL BUILT: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
@@ -439,7 +439,7 @@ for j = 1:size(V,1)
     x = V{j,4};
     for h = 1:H
         n = n + 1;
-        R{n} = sprintf('AUSPAC-DD,dd_twin (this repository),"%s",%s,"%s",%s,%s,"%s",%s,%d,q,%d,%.6g,model,,"%s",%d', ...
+        R{n} = sprintf('AUSPAC-DD,auspac (this repository),"%s",%s,"%s",%s,%s,"%s",%s,%d,q,%d,%.6g,model,,"%s",%d', ...
             A.id, A.shock, sd, regime, V{j,1}, strrep(V{j,2}, '"', ''''), V{j,3}, h, h, x(h), strrep(note, '"', ''''), h-1);   % IR1.4: definitions may quote names
     end
 end
@@ -458,7 +458,7 @@ dated20 = z; dated20(20) = 1;
 sust = ones(T,1); sust20 = [zeros(19,1); ones(T-19,1)];
 q16 = [ones(16,1); zeros(T-16,1)]; q8then09 = [ones(8,1); 0.9.^((1:T-8)')];
 ar09 = 0.9.^(t-1);
-% open-loop residual paths for the twin's own laws (feedback legs stay live unless the variant zeroes them):
+% open-loop residual paths for the auspac's own laws (feedback legs stay live unless the variant zeroes them):
 olS  = @(p) p - rho_s*[0; p(1:end-1)];                   % AU_S_GAP = rho_s*S(-1) + ... + res
 olTP = @(p) p - rho_tp*[0; p(1:end-1)];                  % AU_TP_GAP = rho_tp*TP(-1) + ... + res
 olRW = @(p) p - [0; p(1:end-1)];                         % random-walk level: res = dp
@@ -471,10 +471,10 @@ mk = @(id, shock, def, variant, regimes, exo, path, check) struct('id', id, 'sho
 FIS = ' Fiscal rule held: the tax and transfer stabilisers'' feedback zeroed (IR1.2).';
 R3 = {'R0','MCE','HY'};
 ARMS = [
- mk('mon_100bp',            'monetary',       'policy rate +100bp (annualised) one quarter, the twin''s own rule (rho 0.953) thereafter; belief partner fired; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
+ mk('mon_100bp',            'monetary',       'policy rate +100bp (annualised) one quarter, the auspac''s own rule (rho 0.953) thereafter; belief partner fired; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
  mk('mon_100bp_fxfix',      'monetary',       'policy rate +100bp one quarter, rule on; REAL exchange-rate gap AU_S_GAP exogenised (held at baseline) [label corrected 2026-09-29, MW1.2: the code always held the real gap]', 'fxfix', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
  mk('mon_m100bp',           'monetary',       'policy rate -100bp (an EASING) one quarter, rule thereafter; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], -0.25*imp, 'rate')
- mk('mon_100bp_fiscfix',    'monetary',       ['policy rate +100bp one quarter, the twin''s own rule thereafter; ECB-BASE convention (exogenous fiscal block, PDF p.47-50).' FIS], 'fiscfix', {'R0'}, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
+ mk('mon_100bp_fiscfix',    'monetary',       ['policy rate +100bp one quarter, the auspac''s own rule thereafter; ECB-BASE convention (exogenous fiscal block, PDF p.47-50).' FIS], 'fiscfix', {'R0'}, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
  mk('mon_100bp_16q_ruleoff','monetary',       ['policy rate +100bp held 16 quarters then back to baseline; rule OFF; exchange rate exogenised (ECB-MC BME partialisation).' FIS], 'rulefix_fiscfix_fxfix', R3, [{'res_AU_I_GAP'}, bp], 0.25*q16, 'rate')
  mk('mon_100bp_ant20',      'monetary',       'policy rate +100bp one quarter dated Q20, announced Q1 (perfect foresight in MCE/HY; R0 cannot anticipate); rule on; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*dated20, 'rate')
  mk('fg_25bp_1q',           'other_forward_guidance', 'policy rate -25bp for 1 quarter then AR(0.92); rule OFF; exchange rate exogenised', 'rulefix_fxfix', {'MCE'}, [{'res_AU_I_GAP'}, bp], -0.0625*[ones(1,1); 0.92.^((1:T-1)')], 'rate')

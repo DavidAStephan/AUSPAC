@@ -1,6 +1,6 @@
 % p1115_linsolve -- ROW 11.15 M5: is the PF eps_i stall Dynare's lin_solve SHORT-CIRCUIT?
 % lin_solve.m (Dynare 7.0, perfect-foresight-models/lin_solve.m:39-42) returns x = 0 whenever
-% norm(b,2) < sqrt(eps) = 1.49e-8, an ABSOLUTE test. pf_solve_twin's 'relative' stopping wall is
+% norm(b,2) < sqrt(eps) = 1.49e-8, an ABSOLUTE test. pf_solve_auspac's 'relative' stopping wall is
 % dynatol.f = 1e-13*max|endo|. If an iterate lands with norm(res,Inf) >= dynatol.f but
 % norm(res,2) < sqrt(eps), every later Newton step is ZERO -- which would reproduce M4's
 % "identical to the digit at maxit 5/20/50/200". Tested, not argued: (1) the norms at the stalled
@@ -10,7 +10,7 @@
 % scratch clone (SCR), writes only its report. LAB names the clone (base B1115 / 11.14 S1114).
 assert(exist('SCR','var') == 1 && exist('LAB','var') == 1);
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
+root = fullfile(SCR,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab/perfect-foresight-models');
 fid = fopen(sprintf('/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_14/p1115_linsolve_report_%s.txt', LAB),'w');
@@ -19,10 +19,10 @@ rep('p1115_linsolve  LAB=%s  SCR=%s\nconsumption_joint_mce.mod sha1: ', LAB, SCR
 [~, h] = system(sprintf('shasum %s | cut -c1-40', fullfile(root,'model','consumption_joint_mce.mod'))); rep('%s', h);
 T = 200; ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_i') & [ARMS.primary],1));
 S0 = pf_exhibit_setup(T);
-b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul; [oo0, d0] = pf_solve_twin(T, S0.a, b0);
+b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul; [oo0, d0] = pf_solve_auspac(T, S0.a, b0);
 rep('no-shock: ok %d relres %.3e absres %.3e tolf %.3e\n', d0.ok, d0.relres, d0.absres, d0.tolf);
 a = S0.a; a.ishk = find(ismember(S0.xnames, sh.exo)); a.shock = 0.25; a.shape = [1; zeros(T-1,1)];
-b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul; [oo1, d1] = pf_solve_twin(T, a, b1);
+b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul; [oo1, d1] = pf_solve_auspac(T, a, b1);
 rep('eps_i harness solve: ok %d iter %g relres %.3e @ %s Q%d | absres %.3e @ %s Q%d | tolf %.3e\n', ...
     d1.ok, d1.iter, d1.relres, d1.releq, d1.relper, d1.absres, d1.eq, d1.per, d1.tolf);
 
@@ -45,7 +45,7 @@ for k = 1:4
     [res, J] = stk(oo2);
     dy = -(J \ res);
     oo2.endo_simul(:, mlP+(1:T)) = oo2.endo_simul(:, mlP+(1:T)) + reshape(dy, ny, T);
-    r = pf_resid_twin(oo2, T, a);
+    r = pf_resid_auspac(oo2, T, a);
     [res2, ~] = stk(oo2);
     rep('   step %d: |dy|inf %.3e -> absres %.3e @ %s Q%d, norm2 %.3e, relres %.3e @ %s Q%d\n', ...
         k, norm(dy,Inf), r.absres, r.eq, r.per, norm(res2,2), r.relres, r.releq, r.relper);

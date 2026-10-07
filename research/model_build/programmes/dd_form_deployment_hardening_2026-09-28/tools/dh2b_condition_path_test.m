@@ -1,12 +1,12 @@
-% dh2b_condition_path_test -- DH2b: dd_twin/scenario/condition_path.m reproduces the DH2a measurements and the eps_i arm.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+% dh2b_condition_path_test -- DH2b: auspac/scenario/condition_path.m reproduces the DH2a measurements and the eps_i arm.
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(fullfile(root, 'scenario'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh2', 'condition_path_test.txt');
 cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
-H = 60; [init, innov0, exon, last] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+H = 60; [init, innov0, exon, last] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 gdp = @(s) 100*(log(s.AU_YER(rs).data) - log(s0.AU_YER(rs).data)); pk = @(v) v(find(abs(v(1:40)) == max(abs(v(1:40))), 1));
 leg = @(v, i, p, w) struct('var', v, 'instr', i, 'mode', 'delta', 'path', p, 'window', w);
 ok = true;

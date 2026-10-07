@@ -12,7 +12,7 @@ Supersedes `NEXT_SESSION_dd_twin_cutover.md` (marked superseded in place). Stand
 
 **Read first:** register **§1.-123, -122, -121, -120, -119** — then
 `research/model_build/dd_twin_port/dd_twin_cutover_2026-08-23/DECISION_MEMO_walls.md` (**the open rulings live there**)
-and `FINDINGS_P29.md` §5. `dd_twin/README.md` — the newest trap blocks are this chain's.
+and `FINDINGS_P29.md` §5. `auspac/README.md` — the newest trap blocks are this chain's.
 
 ---
 
@@ -49,17 +49,17 @@ not delegable.
 
 ## §2 WHAT IS ALREADY BUILT AND WAITING — do not rebuild it
 
-* **The parity record is FROZEN and HASHED.** `dd_twin/parity/frozen_parity_record/` + `MANIFEST.txt`
+* **The parity record is FROZEN and HASHED.** `auspac/parity/frozen_parity_record/` + `MANIFEST.txt`
   (11 reports, SHA-256 each, the twin `.mod` hash, each report's verdict token at freeze time).
-  Guard: `python3 dd_twin/aux/check_frozen_parity.py` (**Check W**).
-  ⛔ **AT CUTOVER, SEAL IT**: `python3 dd_twin/aux/freeze_parity_record.py --seal`, in the **same
+  Guard: `python3 auspac/aux/check_frozen_parity.py` (**Check W**).
+  ⛔ **AT CUTOVER, SEAL IT**: `python3 auspac/aux/freeze_parity_record.py --seal`, in the **same
   commit** as the handover register entry. Sealing flips drift from a NOTE to a **FAILURE**, which
   is what makes the record evidence rather than a copy (§1.-68's accepted trade).
   ⚠ Until then, refresh it after any battery re-run — but **read what moved first**; never refresh
   to make a NOTE quiet.
-* **The twin has a MODEL OBJECT.** `matlab -batch "addpath('dd_twin/aux'); export_twin_model_object"`
-  → `dd_twin/aux/twin_model_object.json` (129 endo / 49 aux / 47 exo / 240 param), to production's
-  own schema. `python3 dd_twin/aux/check_repoint_readiness.py` costs item 2's re-point per check:
+* **The twin has a MODEL OBJECT.** `matlab -batch "addpath('auspac/aux'); export_twin_model_object"`
+  → `auspac/aux/auspac_model_object.json` (129 endo / 49 aux / 47 exo / 240 param), to production's
+  own schema. `python3 auspac/aux/check_repoint_readiness.py` costs item 2's re-point per check:
   **4 of 6 schema-READY (a path edit)**, `check_target_convention` reads `au_pac.mod` directly
   (larger), `check_satellite_fidelity` **collapses** by scoping §6.
   ⚠⚠ **Schema-ready is NOT semantically ready** and the tool lists the difference per check.
@@ -121,7 +121,7 @@ exercises; the 1e-2 / 5e-2 bands are printed and enforce nothing.
 Judge by report **tokens**, never exit codes; ⚠ a shell `&&` chain that short-circuits leaves no
 report at all. MATLAB segfaults at teardown. ⚠ **Judge a report only after its run has settled** —
 a mid-write read shows a truncated, tokenless file (§1.-119). Never `run()` twin scripts — call BY
-NAME with CWD = `dd_twin/model/`. ⛔ **Run `rb3a_probe` BEFORE the PF battery, never after** — it
+NAME with CWD = `auspac/model/`. ⛔ **Run `rb3a_probe` BEFORE the PF battery, never after** — it
 leaves `consumption_joint_mce.mod` in its counterfactual state (§1.-119). `dynatol.f` is a
 **stopping** rule; `d.relres` is the **correctness** test. Print `d.ok`/`iter`/`tolf`/`absres`/`fp`
 for **every** solve an item needs. **Never commit/push/branch/stash unless asked.** One change at a

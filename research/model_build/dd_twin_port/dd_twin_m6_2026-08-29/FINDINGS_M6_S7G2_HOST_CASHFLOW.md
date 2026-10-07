@@ -184,7 +184,7 @@ and that is now recorded in the file.
 ## §5 STAGE 8a — THE `MINT` RELATION (a guard change; **it rode nothing**, no battery)
 
 Production's insulated belief VAR (`au_pac.mod:2075`–`:2109`, 12 equations) is reproduced verbatim in
-`dd_twin/blocks/belief_core_eqns.inc`, generated from the compiled production model. It could not be
+`auspac/blocks/belief_core_eqns.inc`, generated from the compiled production model. It could not be
 adjudicated because **Check C's S2 resolves twin names against `consumption_joint.mod`, and the core
 is never cherrypicked** — deliberately, because the joint model must run its LIVE laws while the mint
 sees the BELIEF ones. So 12 rows sat `UNADJUDICATED` with no way out.

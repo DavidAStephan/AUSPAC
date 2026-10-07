@@ -2,7 +2,7 @@
 """ct_diff.py -- the class table, CELL BY CELL, before vs after (charter §9: "read the class-table diff cell by cell against the
 previous battery of record before any sentence about what moved"; equal counts hide offsetting moves).
 
-    python3 ct_diff.py                    # git HEAD's dd_twin/probes/class_table_report.txt vs the working tree
+    python3 ct_diff.py                    # git HEAD's auspac/probes/class_table_report.txt vs the working tree
     python3 ct_diff.py REV                # that git revision vs the working tree
     python3 ct_diff.py BEFORE.txt AFTER.txt
 Prints every (shock, leg, regime) whose value moved by more than --tol (default 0.005), every verdict change (INSIDE/OUTSIDE/NA),
@@ -10,9 +10,9 @@ every SIGN change, and cells present on one side only. Parses with check_three_r
 Exit 0 always: an instrument, not a gate."""
 import os, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'dd_twin', 'aux'))
+sys.path.insert(0, os.path.join(ROOT, 'auspac', 'aux'))
 import check_three_regime as C  # noqa: E402
-REL = 'dd_twin/probes/class_table_report.txt'
+REL = 'auspac/probes/class_table_report.txt'
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 tol = 0.005
 for a in sys.argv[1:]:

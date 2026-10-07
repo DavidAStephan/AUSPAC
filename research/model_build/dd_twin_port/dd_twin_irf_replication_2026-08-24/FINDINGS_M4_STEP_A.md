@@ -45,7 +45,7 @@ belief-side port. It is the ABSENCE OF THE LIVE SECTOR GAPS — which is M3's ow
 ## §1 ⭑⭑⭑ THE MECHANISM, ESTABLISHED RATHER THAN ASSERTED
 
 **1. In the SIMULATED model, M3 STAGE C changed exactly two things** `[stated: git diff HEAD --
-dd_twin/model/consumption_joint.mod]`. Everything that is neither a comment nor an `h_pac_*`
+auspac/model/consumption_joint.mod]`. Everything that is neither a comment nor an `h_pac_*`
 literal is six lines: the retirement of `w_qn_c_sum`, and C6b's `a_yh_y*w_qn_c_sum → a_yh_y` in
 `AU_YH_RATIO`. `FINDINGS_M3_STAGE_C.md` §7.5 measured the inversion on **C1–C5 alone**, before
 C6b existed ⇒ **the h-vector was the only channel left**, and h is a set of editable literals.
@@ -136,7 +136,7 @@ The driver's §3.4b says *"add X to the guard list you report, whatever else you
 Check X had been failing unreported for two sessions. **Running every MATLAB-free guard rather
 than the listed set finds two more in exactly that position:**
 
-* **Check U** (`check_twin_irf.py`) — FAIL: stale IRF/dimension claims in `dd_twin/README.md`,
+* **Check U** (`check_twin_irf.py`) — FAIL: stale IRF/dimension claims in `auspac/README.md`,
   `S02_overview.tex`, `S11_properties.tex`, `FINDINGS_P40_P44.md`.
 * **Check W** (`check_frozen_parity.py`) — FAIL: four frozen parity reports drift from their
   sealed copies, each with a **verdict-token** change.

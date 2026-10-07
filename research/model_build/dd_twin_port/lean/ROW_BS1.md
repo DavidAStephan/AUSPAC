@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (untouched) | repo-head: 79dee27b | written: 2026-09-11 -->
 # ROW BS1 — SCOPE: INSULATED BELIEF STATES FOR THE PRESENT-VALUE LITERALS
 Tag: BS1P (documentary; no MATLAB, no model file, no pin)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/model_build/dd_twin_port/ecb_ladder_2026-09-02/SCOPE_BELIEF_STATES_2026-09-11.md, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_BS1_evidence/bs1_check.py, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_BS1_evidence/bs1_check_output.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_BS1/
 ## Object

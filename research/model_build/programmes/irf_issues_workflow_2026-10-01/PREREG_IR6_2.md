@@ -2,7 +2,7 @@
 # Pre-registration: IR6.2 — the employment target's launch add-factor becomes the forecasting mode's default (R184)
 
 ## §0 The object
-`dd_twin/parity/twin_baseline.m`, the `res_carry = 'rebase'` branch (the forecasting mode of record, R74), as measured at IR6.1
+`auspac/parity/auspac_baseline.m`, the `res_carry = 'rebase'` branch (the forecasting mode of record, R74), as measured at IR6.1
 (`evidence/ir6/ROW_IR6_1.md`). Today the opt-in `TWIN_REBASE_NTGT_DECAY=ρ` is OFF unless set. When on, it:
 - measures D_n = `AU_N_TARGET` − log `AU_N_MKT` at the launch quarter;
 - adds −D_n·ρ^h to `res_AU_N_O` on the projection;

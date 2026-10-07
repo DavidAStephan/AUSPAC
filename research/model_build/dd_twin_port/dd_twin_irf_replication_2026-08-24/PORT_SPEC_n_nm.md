@@ -8,7 +8,7 @@ run, no file outside this one was written, `dynare/` was never touched. Every cl
 
 **Block weight (workflow §1(c)): 84.7 % of `h_pac_n_nm`'s weight is block-specific —
 `dln_pop_bar` 54.7 %, `n_hat` 30.0 %.** Baseline to beat, from
-`dd_twin/aux/belief_fidelity_pin.txt:9` `[stated]`: **`n_nm | 14.9215089206 | 1 | 1`**
+`auspac/aux/belief_fidelity_pin.txt:9` `[stated]`: **`n_nm | 14.9215089206 | 1 | 1`**
 (REPRODUCED 14.92 %, right-signed 1, wrong-signed 0).
 
 ---
@@ -26,7 +26,7 @@ The chain was measured, not inferred:
 
 **Two things have changed since, and both of them cut the kill's causal chain:**
 
-1. **⭑⭑⭑ `au_ecm_pac_n` IS NO LONGER ESTIMATED.** `dd_twin/blocks/employment.m:56-60` (rule P60,
+1. **⭑⭑⭑ `au_ecm_pac_n` IS NO LONGER ESTIMATED.** `auspac/blocks/employment.m:56-60` (rule P60,
    landed after the kill) sets `au_ecm_pac_n = pprod('b0_n') = 0.5034` **after** `pac.estimate.nls`
    and re-mints `[stated]`. So the contraction modulus is **fixed at `(1−0.5034)·0.98 = 0.4867`**
    whatever NLS does with the new companion. The 0.9501 that killed the port **cannot be reached**,
@@ -155,7 +155,7 @@ coefficient is dimensionless and cannot need a bridge in any case. **BRIDGE: NON
 ### Term 2 — `au_n_hat_y * AU_Y_GAP(-1)`. ⚠ THE COEFFICIENT CHANGES; DERIVE IT, DON'T COPY IT
 Production's **belief** form loads `a_n_y * yhat_nm(-1)` — the raw non-mining gap, FRACTION
 (`aux_employment_nm.mod:200`) `[stated]`. The twin's `AU_Y_GAP = log(AU_YER) − AU_YSTAR_L`,
-FRACTION (`dd_twin/data/build_dbase.m:489`, *"FRACTION class (0.01 = 1pp)"*) `[stated]`. Both
+FRACTION (`auspac/data/build_dbase.m:489`, *"FRACTION class (0.01 = 1pp)"*) `[stated]`. Both
 FRACTION ⇒ **BRIDGE: NONE.**
 
 **But the COEFFICIENT is `0.257`, not the `0.4408` the block carries today**, and this is the one
@@ -195,7 +195,7 @@ pp/q, a sane innovation for a fraction-class quarterly growth rate; as a percent
 **Derivation C — from a leg the twin has ALREADY SHIPPED AND GATED.** Production's dwelling host
 loads `+kappa_ih_pop*dln_pop_bar` into `diff(ln_ih_level)` (`au_pac.mod:2186`) `[stated]`. The twin
 writes `+ au_ih_pop*diff(AU_POP_L)` with `au_ih_pop = kappa_ih_pop = 1.0` and **no bridge**
-(`dd_twin/blocks/dwelling.mod:122, 220`; `dwelling.m:86`) `[stated]`, and that block passes the
+(`auspac/blocks/dwelling.mod:122, 220`; `dwelling.m:86`) `[stated]`, and that block passes the
 pilot gate today. ⇒ `diff(AU_POP_L)` is **already established in this repo as the same unit class as
 `dln_pop_bar`**, at coefficient 1, with no bridge.
 
@@ -299,7 +299,7 @@ stays green.* A state that also has a LIVE law elsewhere must NOT be cherrypicke
 | `AU_I_GAP`,`AU_I_GAP_LAG`,`AU_PI_GAP`,`AU_U_GAP`,`AU_QM_GAP`,`AU_S_GAP`,`AU_S_GAP_LAG`,`AU_G_GAP`,`AU_YHAT_US`,`AU_DPCOM`,`AU_PIBAR` | **Yes** — all shared-core states, live laws in the policy/supply/FX blocks; `belief_core_eqns.inc:6-9` states **"NONE of these equations may be cherrypicked"** `[stated]` | **DO NOT cherrypick** |
 | `AU_N_O` | belief AR(1) here, live `AU_EMP_TARGET` | unchanged: cherrypick `AU_EMP_TARGET`, not `AU_N_O` |
 
-**Exact edit — `dd_twin/blocks/employment.m:175-176`:**
+**Exact edit — `auspac/blocks/employment.m:175-176`:**
 
 ```matlab
 cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
@@ -407,7 +407,7 @@ variables, and lag/expectation helpers; **an AR state must NOT be listed** even 
 observed (`pe_eval_names.m:1-15`) `[stated]`. The list is order-sensitive (targets after their
 components) `[stated]`.
 
-**Exact edit — `dd_twin/pe_eval_names.m:21`:**
+**Exact edit — `auspac/pe_eval_names.m:21`:**
 
 ```
 -         'pe_n_o', 'pe_n_ygap', 'AU_N_TARGET', 'pe_pq_ygap', ...
@@ -440,9 +440,9 @@ core + `AU_N_HAT` + `AU_DPOP_BAR`, `au_n_hat_y = 0.257`). `[inferred]`, with its
 | **P2** | **REPRODUCED 14.92 % → 99.6 %–99.9 %** (point estimate **99.7 %**). Hard floor if every small state fails: **≥ 99.65 %** with the map line, **≥ 44.93 %** without it | Check B `** REPRODUCED **` | 14.9215089206 % |
 | **P3** | minted effective loadings: `AU_DPOP_BAR` **0.587** (band 0.50–0.68, ratio 0.998), `AU_N_HAT` **0.323** (band 0.28–0.37, ratio 1.002), `AU_Y_GAP` **0.164** (band 0.14–0.19, ratio 1.022) | Check B per-state table | `AU_Y_GAP` 0.173473 only |
 | **P4 ⛔ THE KILL** | **wrong-signed count stays 0.** ⚠ **`AU_U_GAP` is the exposure**: production's `h(u_gap)` is **−0.00065** while my instrument returns **+0.0017 for production itself** — i.e. **my toy gets production's own `u_gap` sign wrong**, so I predict its post-port sign **not at all** and say so | Check B `SIGN a/b` + the ratchet at `check_belief_fidelity.py:297-302` | sign 1/1, wrong-signed 0 |
-| **P5** | WALL 6's employment row becomes `component2 (AU_N_HAT @ au_n_hat_w)` and its contribution ratio **rises above the current 1.409e+01**, band **[5, 60]**, and stays the block's only `ll` row | `dd_twin/gates/pilot_gate_report.txt:96` | 1.810e-03 vs dd 1.285e-04, ratio 1.409e+01 |
-| **P6** | **the §1.-99 K7 kill does NOT recur**: `au_ecm_pac_n` reports **exactly 0.5034** in the block report (it is imposed post-NLS, `employment.m:56-60`), the PESTAR modulus is **0.4867**, and PF Phase 2 passes | `employment_block_report.txt` "PORT LANDED" line; `dd_twin/probes/pf_phase2_report.txt` LEG C | 0.5034 / 0.4867 (pre-port) |
-| **P7** | **TOTALGAP gets WORSE.** Pre-registered per workflow §5, and it does **not** gate (R2) | `dd_twin/parity/*_report.txt` | recorded, not gating |
+| **P5** | WALL 6's employment row becomes `component2 (AU_N_HAT @ au_n_hat_w)` and its contribution ratio **rises above the current 1.409e+01**, band **[5, 60]**, and stays the block's only `ll` row | `auspac/gates/pilot_gate_report.txt:96` | 1.810e-03 vs dd 1.285e-04, ratio 1.409e+01 |
+| **P6** | **the §1.-99 K7 kill does NOT recur**: `au_ecm_pac_n` reports **exactly 0.5034** in the block report (it is imposed post-NLS, `employment.m:56-60`), the PESTAR modulus is **0.4867**, and PF Phase 2 passes | `employment_block_report.txt` "PORT LANDED" line; `auspac/probes/pf_phase2_report.txt` LEG C | 0.5034 / 0.4867 (pre-port) |
+| **P7** | **TOTALGAP gets WORSE.** Pre-registered per workflow §5, and it does **not** gate (R2) | `auspac/parity/*_report.txt` | recorded, not gating |
 | **P8** | `std(AU_DPOP_BAR)` lands in **[2e-4, 1.5e-3]**; the §5.1 assert does not fire | the `assert` itself | untested |
 
 ### ⛔ KILL CLAUSES — pre-registered, and not to be edited after seeing the result
@@ -503,7 +503,7 @@ core + `AU_N_HAT` + `AU_DPOP_BAR`, `au_n_hat_y = 0.257`). `[inferred]`, with its
    the implementer disagrees, run 0.257 first and record the other as a control** — do not average.
 3. **⚠ TWO POPULATION OBJECTS WILL COEXIST IN THE TWIN, AND THE PARITY SHOCK ARM DOES NOT KNOW.**
    After the port the twin carries the exogenous level path `AU_POP_L` **and** the new state
-   `AU_DPOP_BAR`. `dd_twin/parity/shock_defs.m:40-41` defines `eps_pop_bar` as a **level arm on
+   `AU_DPOP_BAR`. `auspac/parity/shock_defs.m:40-41` defines `eps_pop_bar` as a **level arm on
    `AU_POP_L`** `[stated]`, which will **not** move `AU_DPOP_BAR`. ⇒ **the belief channel this port
    exists to build will read as dead under the very shock it is about** unless that arm is extended
    — §1.-96's rule, *"measure a channel on the shock it is about"*. `hd_channel_probe.m:94-104`

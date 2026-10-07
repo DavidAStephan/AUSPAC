@@ -6,7 +6,7 @@
 Supersedes `research/model_build/dd_twin_port/overnight_2026-08-31/PRODUCTION_READY_DECLARATION.md` (v1, single-regime, parity-to-production criterion) for the
 three-regime programme of `research/model_build/dd_twin_port/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md`. Taken under the principal's 2026-09-14
 instruction to decide autonomously; **the verdict below is the agent's assessment and is reversible by a register entry.**
-Every status is READ from a battery token — `dd_twin/L86R.done` (full battery, `NO KILL`) and `dd_twin/L87I.done` (class-table leg after
+Every status is READ from a battery token — `auspac/L86R.done` (full battery, `NO KILL`) and `auspac/L87I.done` (class-table leg after
 row 11.12) — and none is typed from memory.
 
 ## The checklist — the driver's six D-lines
@@ -31,7 +31,7 @@ starves the Taylor rule, which puts `eps_g/exports_pct` on a knife edge that eve
 ## What IS ready, and for what
 
 - **The backward (R0) twin as a forecasting and scenario tool** — add-factored projection with conditional paths, smoke-tested
-  (`dd_twin/FORECASTING_MODE.md`, `forecast_mode_smoke_report.txt: PASS`), with the parked-gap artefact disclosed in the note.
+  (`auspac/FORECASTING_MODE.md`, `forecast_mode_smoke_report.txt: PASS`), with the parked-gap artefact disclosed in the note.
 - **Differenced impulse responses in all three regimes** — every arm solves at the double-precision floor on the repaired harness (rows
   11.15, 10.0/10.0b), the monetary CPI response is inside the RBA band in all three regimes (row 11.14), the MCE regime carries
   model-consistent permanent income (row 10.1), and the correctness walls hold.
@@ -113,7 +113,7 @@ plausible and all passing the correctness walls; and the backward twin's add-fac
 - The MCE regime keeps VAR-based wage/price expectations and a fin-OFF 10-year rate (R60; row 10.4 reverted on W3e via the lead auxiliaries' flat
   terminal — follow-up row 7.5(i)). Production's REGIME=1 runs both forward.
 - Rows 11.1 and 10.2 are closed as not required (R60); `theta_dem = 0` and `res_carry = 'hosts'` stand, so the forecasting baseline parks the
-  demand-side gap (§1.-428), disclosed in `dd_twin/FORECASTING_MODE.md`.
+  demand-side gap (§1.-428), disclosed in `auspac/FORECASTING_MODE.md`.
 - Rows 8.1 (NFA/FEER leg) and 8.3 (long-rate leg) remain reverted; rows 11.19–11.21 remain open as refinement rows. None blocks the exit.
 - The exit standard is plausibility, not resemblance: 25 of 40 banded cells in HY, 23 in MCE and 20 in R0 sit outside the comparator band and are
   accepted as plausible (R58).

@@ -11,7 +11,7 @@ MEASUREMENT on a temporarily re-applied configuration, not a model change: the
 `research/model_build/dd_twin_port/dd_twin_state_port_2026-08-22/`) is re-applied verbatim for the probe and
 reverted afterwards unless a later rule says otherwise.
 
-## The probe (`dd_twin/probes/nairu_reanchor_probe.m`, CWD = dd_twin/model)
+## The probe (`auspac/probes/nairu_reanchor_probe.m`, CWD = auspac/model)
 
 Shocked path = the tot_parking convention (+10% permanent commodity LOG level on
 `res_AU_PCOM` at Q1), horizon `T_ec` = ceil(20 + log(1e-5)/log(1−ec_mining)) = 346.

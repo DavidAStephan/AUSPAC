@@ -28,7 +28,7 @@ The M4 driver's §3.4b says *"CHECK X HAS BEEN FAILING AND UNREPORTED FOR AT LEA
 … add X to the guard list you report, whatever else you do."* Running **every** MATLAB-free guard
 rather than the listed set finds **two more in exactly that position**:
 
-* **Check U** (`check_twin_irf.py`) — FAIL. Stale IRF/dimension claims in `dd_twin/README.md`,
+* **Check U** (`check_twin_irf.py`) — FAIL. Stale IRF/dimension claims in `auspac/README.md`,
   `documentation/rdp/sections/S02_overview.tex`, `S11_properties.tex` and
   `research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md`.
 * **Check W** (`check_frozen_parity.py`) — FAIL. Four frozen parity reports drift from their
@@ -43,7 +43,7 @@ create them and does not fix them; it **reports** them. The guard set for the tw
 
 ## §1 ⭑⭑⭑ THE FINDING THAT MAKES THE PROBE CHEAP — IN THE **SIMULATED** MODEL, M3 STAGE C CHANGED TWO THINGS
 
-`git diff HEAD -- dd_twin/model/consumption_joint.mod`, everything that is not a comment and not
+`git diff HEAD -- auspac/model/consumption_joint.mod`, everything that is not a comment and not
 an `h_pac_*` literal, is **six lines** `[stated]`:
 
 ```
@@ -121,8 +121,8 @@ prediction* (**P4**), and if the measurement refutes it, it is withdrawn in the 
 
 ## §3 THE PROBE, IN FULL
 
-`dd_twin/probes/m4a_hprobe.m`. For each variant: patch the `h_pac_consumption_*` literals in a
-**backed-up copy** of `dd_twin/model/consumption_joint.mod`, compile, run `twin_baseline` +
+`auspac/probes/m4a_hprobe.m`. For each variant: patch the `h_pac_consumption_*` literals in a
+**backed-up copy** of `auspac/model/consumption_joint.mod`, compile, run `twin_baseline` +
 `shock_run_arm` for `eps_s` on the battery's **own** two-pass normalisation, and read
 `consumption_pct`. Restore the file at the end.
 

@@ -5,18 +5,18 @@
 % Rule H also ARGUED, and did not measure, that a residual convention is inert for anything that
 % differences two simulations. ⚠ THAT ARGUMENT IS NOT FREE: parity/monetary_irf.m's walls
 % P2/P5/P7/P9/P14/P16/P18 are RELATIVE PEAK MISSES against certified production pins at a 1e-2
-% wall, and the twin's demand identity is written on LEVELS, so a different baseline level changes
+% wall, and the auspac's demand identity is written on LEVELS, so a different baseline level changes
 % the share weights a log-deviation is taken over. "The residual cancels" is a claim about a
 % NONLINEAR system and it is measured here before it licenses anything.
 %
 % NOTHING SHIPPED CHANGES: opts.res_carry stays 'none' by default and this probe passes 'hosts'
-% explicitly. CWD = dd_twin/model/, called BY NAME. Judge by the report token (§1.-66).
+% explicitly. CWD = auspac/model/, called BY NAME. Judge by the report token (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'convention_irf_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'convention_irf_probe: CWD must be auspac/model');
 root   = fileparts(pwd); repo = fileparts(root);
 report = fullfile(root, 'probes', 'convention_irf_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin CONVENTION-IRF PROBE (§1.-103 step 3a, 5th pass; rule DECISION_RULE_I.md, PRE-REGISTERED)\n');
+frep('dd-auspac CONVENTION-IRF PROBE (§1.-103 step 3a, 5th pass; rule DECISION_RULE_I.md, PRE-REGISTERED)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
@@ -29,7 +29,7 @@ T = 60;
 CONV = {'none', 'hosts'};
 IRF = cell(1, 2);
 for c = 1:2
-    [init, innov0, exon, last] = twin_baseline(T, struct('res_carry', CONV{c}, 'res_decay', 1.0));
+    [init, innov0, exon, last] = auspac_baseline(T, struct('res_carry', CONV{c}, 'res_decay', 1.0));
     ishk = find(strcmp(exon, 'res_AU_I_GAP'));
     assert(~isempty(ishk), 'convention_irf_probe: res_AU_I_GAP is not an exogenous');
     X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock_size;
@@ -98,7 +98,7 @@ end
 frep('\n§6 STATED LIMITS\n');
 frep('  - Peaks only. Two IRFs can share a peak and differ over the tail; the parity walls read\n');
 frep('    peaks and peak quarters, which is why those are what is compared.\n');
-frep('  - The certified production pins are NOT re-read here. This probe compares the twin to\n');
+frep('  - The certified production pins are NOT re-read here. This probe compares the auspac to\n');
 frep('    ITSELF under two conventions; whether either matches production is monetary_irf''s job.\n');
 frep('  - res_decay = 1.0 only. A decayed carry would sit between the two columns.\n');
 

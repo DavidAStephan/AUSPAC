@@ -10,7 +10,7 @@ function apply_live_n_target(modpath, root, legs)
 % THE OBJECT. Production's employment target (au_pac.mod:2199):
 %     n_hat = rho_n_aux*n_hat(-1) + (yhat_nm_dem/w_qn_nm)*a_n_y + (ln_rw_level/100)*a_n_rw
 %           + a_n_pop*dln_pop_bar(-1)
-% The twin carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the
+% The auspac carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the
 % RAW non-mining gap rather than production's demand-determined one over the market share -- and
 % NO real-wage leg at all. Row 10.2m put production's form into build_joint_mce.m, the MCE-ONLY
 % generator, so at L96B the MCE column read the live target and R0 and HY read the proxy.
@@ -40,7 +40,7 @@ function apply_live_n_target(modpath, root, legs)
 % legal here and not there.
 %
 % ⚠ UNITS: AU_YHAT_NM_DEM and AU_RW_L are both LOG levels (fraction class), as is the target.
-% Production's /100 bridges its PERCENT ln_rw_level, which the twin does not carry -- so NO
+% Production's /100 bridges its PERCENT ln_rw_level, which the auspac does not carry -- so NO
 % bridge belongs here, and adding one would be a 100x error (CLAUDE.md's two unit classes).
 
 % ROW N1.12 (2026-09-21, register 1.-492): legs = 'demand' applies production's DEMAND leg ONLY; 'both' (the row 12.7 form) keeps the real-wage leg.
@@ -50,7 +50,7 @@ function apply_live_n_target(modpath, root, legs)
 % ESTIMATED NEGATIVE short-run leg (b5_n = -0.0231) operates, because production offsets it through THIS target -- and the policy rate is RAISED
 % into a -0.67 % output gap. With the demand leg: unemployment +0.21 pp at Q4 (MCE's sign, and the textbook's), the policy rate CUT -0.10 pp,
 % and the long run unchanged (GDP +0.980, capital +0.997, u-gap -0.002). It REQUIRES a baseline whose demand gap closes: on 'hosts', which
-% parks that gap at -4.7 % for ever, it parks the u-gap at +2.16 pp -- which is why twin_baseline's default moved to 'rebase' in the same row.
+% parks that gap at -4.7 % for ever, it parks the u-gap at +2.16 pp -- which is why auspac_baseline's default moved to 'rebase' in the same row.
 assert(nargin >= 2, 'apply_live_n_target: (modpath, root) both required');
 if nargin < 3 || isempty(legs), legs = 'both'; end
 % ROW N1.13 (register 1.-493): legs = 'ygap' is 'demand' with the LEVEL output gap AU_Y_GAP(-1) in place of the accumulator. MEASURED NEED (1.-492):

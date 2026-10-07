@@ -2,9 +2,9 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 8b761e73 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod, REGIME=0) — the form CLAUDE.md's investigation
      protocol item 5 asks for. THIS DOCUMENT'S CLAIMS ARE AGAINST THE dd-form TWIN:
-     dd_twin/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
+     auspac/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
 
-<!-- repo-head: 358a28ca | dd_twin/model/consumption_joint.mod sha1 (plain file): 92d3165b07fa | last SCORED battery: L104R (model f45848fc0eca, D0 356/1041 OPEN at T=400)
+<!-- repo-head: 358a28ca | auspac/model/consumption_joint.mod sha1 (plain file): 92d3165b07fa | last SCORED battery: L104R (model f45848fc0eca, D0 356/1041 OPEN at T=400)
      | ledger: research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md, phases W0 · N2 · N1r · N3 · F · E · D (Check O; ids named in SYNTHESIS Addendum A6)
      | charter: prompt.md (§1.-452) | horizon ruling R70: register §1.-468 | supersedes DRIVER.md for PHASES, SEQUENCE AND EXITS (DRIVER.md keeps its instrument table) -->
 
@@ -46,12 +46,12 @@ What that changes, stated once:
 |---|---|---|
 | HEAD | `358a28ca` (N1.0b option (A) landed, committed by the principal) | `git log --oneline -1` |
 | tree | clean except 4 untracked `FB2_smoke/*.mat` | `git status --short` |
-| model of record | `dd_twin/model/consumption_joint.mod`, plain sha1 `92d3165b07fa`; ⚠ the T = 100 probe of 12:46 stamped `e96abd6e68d8` — reconcile at V0 (the probe's stamp may normalise) | `sha1sum dd_twin/model/consumption_joint.mod` |
-| last scored battery | `L104R` (model `f45848fc0eca`): D1–D5 PASS, D0 356/1041 OPEN at T = 400 | `dd_twin/L104R.done`; `python3 dd_twin/aux/check_three_regime.py` |
+| model of record | `auspac/model/consumption_joint.mod`, plain sha1 `92d3165b07fa`; ⚠ the T = 100 probe of 12:46 stamped `e96abd6e68d8` — reconcile at V0 (the probe's stamp may normalise) | `sha1sum auspac/model/consumption_joint.mod` |
+| last scored battery | `L104R` (model `f45848fc0eca`): D1–D5 PASS, D0 356/1041 OPEN at T = 400 | `auspac/L104R.done`; `python3 auspac/aux/check_three_regime.py` |
 | N1.0b(A) on the landed build | PILOT ALL PASS, Check H PASS, WALL 12 machine zero; R0/MCE/HY solve at `LR_T=100`; **no battery** | §1.-466 / §1.-467 |
-| `lr_neutrality_report.txt` on disk | a one-arm `LR_T=100` diagnostic — D0 reads NOT MEASURED | `python3 dd_twin/aux/check_lr_neutrality.py` |
-| guards | Z 55 / Q 30 stale / TT stale (all by design until N0.3 and the next re-pin); every other guard PASS | `zsh dd_twin/aux/run_guard_sweep.sh` |
-| next battery tag | **`L106A`** (`L105A` was spent on a stopped run, §1.-462; its logs exist, no token) | `ls dd_twin/*.done \| sort -V \| tail -1` |
+| `lr_neutrality_report.txt` on disk | a one-arm `LR_T=100` diagnostic — D0 reads NOT MEASURED | `python3 auspac/aux/check_lr_neutrality.py` |
+| guards | Z 55 / Q 30 stale / TT stale (all by design until N0.3 and the next re-pin); every other guard PASS | `zsh auspac/aux/run_guard_sweep.sh` |
+| next battery tag | **`L106A`** (`L105A` was spent on a stopped run, §1.-462; its logs exist, no token) | `ls auspac/*.done \| sort -V \| tail -1` |
 | machine | 8 GB, swapping; one T = 400 ramp peaked at 3.3 GB RSS (FB.6) | `vm_stat`, `sysctl vm.swapusage` |
 | production gates | `check_bk_var` / `check_bk` / REGIME=1 reports dated 2026-08-20 — a month stale | re-run before quoting (CLAUDE.md) |
 
@@ -78,7 +78,7 @@ The exit token stays `EXIT CONDITION MET (charter §13) -- D0-D5 PASS`.
 ## 3. The ladder
 
 ⚡⚖ **THE CADENCE, amended 2026-09-19 by R71 (register §1.-470, STANDING_CLAUSES v10).** Every row is checked on **every
-iteration** with the **mini battery** — `zsh dd_twin/run_mini.sh [label]`, one LR arm per wall (`eps_pop_bar_B` · `eps_eff_bar` ·
+iteration** with the **mini battery** — `zsh auspac/run_mini.sh [label]`, one LR arm per wall (`eps_pop_bar_B` · `eps_eff_bar` ·
 `eps_s` · `eps_pibar_perm`), all three regimes, T = 200, **~10 min**. `run_step_fast.sh` runs **only before a LANDING or when a
 re-pin is due** (~64 min). ⛔ The mini battery is a **DIAGNOSTIC and cannot become D0**: `LR_ARMS` downgrades the probe's token,
 `check_lr_neutrality.py` reads NOT MEASURED and exits 2, no pin moves, and `run_mini.sh` writes no `.done`. ⚠ A mini run does
@@ -102,8 +102,8 @@ report." — **the hardware question is ANSWERED and the stop does NOT fire**: a
 | row | object | exit | kill / stop |
 |---|---|---|---|
 | **W0.1** | **R70 in the instrument.** `lr_probe.m`: default `T = 200` (line 41); `LR_T` stays a diagnostic override and the token downgrade at line 376 fires on `T ≠ 200`, not on `LR_T` being set; a 12th printed field `dev@T-40` on every `LRROW`; the verdict word gains `MOVING` when `\|x(T) − x(T−40)\| > tol`, and a MOVING row is FAIL. `check_lr_neutrality.py`: parse the 12th field, recompute SETTLED from the printed numbers, **refuse to score an 11-field report as D0** (cannot read → exit 2), self-test extended (S10 a MOVING row inside band → FAIL; S11 an old-format report → cannot read). `AU_W_G_GAP` and the future NFA stock added to the printed REPORT list so N2.1b/N2.3 can be measured MATLAB-free. STANDING_CLAUSES v9 written (done with this workflow). | self-tests PASS; a one-arm smoke `LR_ARMS=eps_eff_bar LR_REGIMES=R0` prints the new column; `check_three_regime.py --selftest` 22/22 | any parser that reads `LRROW` breaks (grep them first: `check_lr_neutrality.py`, `check_three_regime.py`, `cmp_lr_verdicts.py`) |
-| **W0.2** | ✅⚡ **SPLIT BY R71 (§1.-470). Leg (a), the hardware question, is DISCHARGED** — measured 2026-09-19 at **3 m 08 s for all three regimes at T = 200 on a swapping machine**, MCE/HY no-shock references at 1.1e-15 / 2.1e-15. The ≥ 16 GB stop does **not** fire and **the ladder is no longer blocked on a reboot**. **Leg (b), the first T = 200 `lr_pin.txt`, is still OWED** — it needs a full 14-arm battery (`run_step_fast.sh L106A`) and the reboot conditions below, but it **no longer blocks** the rows behind it: they iterate on the mini battery and land against a full battery when each is ready. Original text follows. —— **The unswapped T = 200 baseline, and the first T = 200 pin.** Before launch: reboot; exclude `dd_twin/` from Spotlight; close Chrome and the Claude desktop app; confirm swap used < 1 GB and free pages > 1 GB. Run `memprobe.sh` beside `zsh dd_twin/run_step_fast.sh L106A` on the model of record. Record per leg: wall clock, peak RSS, swap growth. Then `python3 dd_twin/aux/check_lr_neutrality.py --repin` and `check_three_regime.py --repin` **by hand, citing §1.-468**. | every leg completes; the LR leg solves 14 arms × 3 regimes at T = 200; `lr_pin.txt` re-pinned with `T=200` in its header; the D0 count per wall × regime recorded in the register as the new baseline; one memory line with the wall clock as the denominator | the LR leg cannot set up MCE/HY at T = 200 unswapped ⇒ **the programme stops here with a hardware recommendation** (≥ 16 GB); FB.6's ⛔ holds — no solver-performance row is opened instead |
-| **N0.3** | Retire the production-parity shock battery, the equivalence battery and Check Z's DEFECT object from `run_step*.sh` and the sweep (charter §5/§10). ⚠ Not a deletion: `class_table_probe.m` P2 and its INHERITED/TWIN-OWN split, and Check U's `cb` source, read `equivalence_report.txt`'s CLASS BANDS block. Freeze that block once from `L104R` into `dd_twin/parity/production_class_column.txt` (production is frozen anyway) and point both readers at it. Re-adjudicate Check Q's 30 hard-stale pins. | battery `L107A` runs without the two legs; class table P2 PASS against the frozen column; Check Z removed from the sweep; Q PASS or every survivor adjudicated; wall clock saved recorded | the class table loses its P2 control, or D2/D3 read STALE |
+| **W0.2** | ✅⚡ **SPLIT BY R71 (§1.-470). Leg (a), the hardware question, is DISCHARGED** — measured 2026-09-19 at **3 m 08 s for all three regimes at T = 200 on a swapping machine**, MCE/HY no-shock references at 1.1e-15 / 2.1e-15. The ≥ 16 GB stop does **not** fire and **the ladder is no longer blocked on a reboot**. **Leg (b), the first T = 200 `lr_pin.txt`, is still OWED** — it needs a full 14-arm battery (`run_step_fast.sh L106A`) and the reboot conditions below, but it **no longer blocks** the rows behind it: they iterate on the mini battery and land against a full battery when each is ready. Original text follows. —— **The unswapped T = 200 baseline, and the first T = 200 pin.** Before launch: reboot; exclude `auspac/` from Spotlight; close Chrome and the Claude desktop app; confirm swap used < 1 GB and free pages > 1 GB. Run `memprobe.sh` beside `zsh auspac/run_step_fast.sh L106A` on the model of record. Record per leg: wall clock, peak RSS, swap growth. Then `python3 auspac/aux/check_lr_neutrality.py --repin` and `check_three_regime.py --repin` **by hand, citing §1.-468**. | every leg completes; the LR leg solves 14 arms × 3 regimes at T = 200; `lr_pin.txt` re-pinned with `T=200` in its header; the D0 count per wall × regime recorded in the register as the new baseline; one memory line with the wall clock as the denominator | the LR leg cannot set up MCE/HY at T = 200 unswapped ⇒ **the programme stops here with a hardware recommendation** (≥ 16 GB); FB.6's ⛔ holds — no solver-performance row is opened instead |
+| **N0.3** | Retire the production-parity shock battery, the equivalence battery and Check Z's DEFECT object from `run_step*.sh` and the sweep (charter §5/§10). ⚠ Not a deletion: `class_table_probe.m` P2 and its INHERITED/TWIN-OWN split, and Check U's `cb` source, read `equivalence_report.txt`'s CLASS BANDS block. Freeze that block once from `L104R` into `auspac/parity/production_class_column.txt` (production is frozen anyway) and point both readers at it. Re-adjudicate Check Q's 30 hard-stale pins. | battery `L107A` runs without the two legs; class table P2 PASS against the frozen column; Check Z removed from the sweep; Q PASS or every survivor adjudicated; wall clock saved recorded | the class table loses its P2 control, or D2/D3 read STALE |
 
 ### Phase N2 — LR3: temporary shocks leave no level or stock ratio (runs before N1.1's third attempt — R68, §1.-462)
 
@@ -180,16 +180,16 @@ owner, a form and a status. Absence needs DATA-BLOCKED or OUT-OF-CHARTER (a prin
 - **The machine rule (FB.6), as amended by R71.** No **full** battery launches while the machine is swapping: check
   `sysctl vm.swapusage` and free pages first. A **mini battery** is exempt — measured at 3 m 08 s for three regimes while
   swapping (§1.-470). No solver-performance row opens before W0.2(b)'s unswapped denominator exists.
-- **Check on the mini battery, land on the full one.** `zsh dd_twin/run_mini.sh <label>` on every iteration; a row that is about
-  to LAND, or that owes a re-pin, runs `zsh dd_twin/run_step_fast.sh <TAG>` first. A claim about anything a mini run does not
+- **Check on the mini battery, land on the full one.** `zsh auspac/run_mini.sh <label>` on every iteration; a row that is about
+  to LAND, or that owes a re-pin, runs `zsh auspac/run_step_fast.sh <TAG>` first. A claim about anything a mini run does not
   measure (the other 10 arms, D1–D5) is **`[unverified]` until the full battery runs** — never inferred from a mini pass.
 - **One MATLAB at a time. Tags continue from `L106A`.** Delete the tokens a battery will write before launching it. Wait on
-  `dd_twin/<TAG>.done`, never on a sleep.
+  `auspac/<TAG>.done`, never on a sleep.
 - **Horizon.** T = 200 is the only scoreable horizon. `LR_T` set to anything else is diagnosis and the report says so.
 - **Pre-register the reach.** A row that adds a READ of a variable lists every arm that moves it and predicts the sign on each
   (row 12.7's lesson). N2.1 reaches everything; say so.
 - **Snapshots and apply scripts.** `research/model_build/dd_twin_port/lean/snap_<row>/` first; `apply_<row>.py --root <path>` with every anchor asserted
-  once; smoke on a scratch clone; verify the change reached `dd_twin/model/consumption_joint*.mod`.
+  once; smoke on a scratch clone; verify the change reached `auspac/model/consumption_joint*.mod`.
 - **Records per row.** `research/model_build/dd_twin_port/lean/ROW_<id>.md` (prediction before, adjudication after); one register entry (next number after
   §1.-468); the ledger row with tag and §; SYNTHESIS Addendum A6 names any new id; evidence under
   `research/model_build/programmes/dd_form_production_2026-09-16/ROW_<id>_<TAG>/`.

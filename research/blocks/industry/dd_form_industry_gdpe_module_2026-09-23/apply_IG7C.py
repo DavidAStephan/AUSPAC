@@ -4,9 +4,9 @@
   build_dbase AU_PROPN (ABS 5206 A2302916W, SA) and AU_PROP_HR = AU_PROPN/(IPD/100) -- DATA on history
   build_sector_layer  AU_GOS_DIST history by its identity; AU_PROPADJ = log(AU_PROPN/AU_GOS_DIST) time-varying on history, held at launch
   fiscal.mod [H11]  AU_PROP_H_REAL_GAP = log(AU_PROP_HR) - (NSTAR + PROD_LAB) - au_prop_launch + res; the ported AR proxy retires
-Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second application. Usage: python3 apply_IG7C.py [--root <dd_twin dir>]."""
+Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second application. Usage: python3 apply_IG7C.py [--root <auspac dir>]."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW IG7c (register 1.-569)'
 

@@ -15,12 +15,12 @@ Phase 2, Phase 3, Phase 4 and §8, then the headlines of register entries §1.-2
 paragraph is current).
 
 **V0 before anything** (the workflow's §3): `git status && git log --oneline -6` (tree CLEAN and PUSHED at `b46212db`
-or a later commit that only adds this workflow's files), `python3 dd_twin/aux/check_repoint_readiness.py`
-(`endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 b5371d97a5d3`), `dd_twin/L28B.done` (0 aborts; C, T, U, Q, H, O PASS;
-Z 45 all pinned; W and BR FAIL by design), the three `pf_termpe` lines in `dd_twin/L28B_pf.log`
+or a later commit that only adds this workflow's files), `python3 auspac/aux/check_repoint_readiness.py`
+(`endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 b5371d97a5d3`), `auspac/L28B.done` (0 aborts; C, T, U, Q, H, O PASS;
+Z 45 all pinned; W and BR FAIL by design), the three `pf_termpe` lines in `auspac/L28B_pf.log`
 (`AU_PQ_NM … own +1.5739e-02 -> OWN`; `AU_IH … gap-drift 0.173`; `AU_IB_NM … gap-drift 0.009`),
-`python3 dd_twin/aux/check_coverage.py` (156/377; UNADJUDICATED 1 = `cg_k`), `python3 dd_twin/aux/check_equivalence.py`
-(TOTALGAP 110 / INSIDE 15), and `git ls-files dd_twin/ | grep -o 'L[0-9]*[A-Z]*\.done' | sort | tail -3` (`L29*` free).
+`python3 auspac/aux/check_coverage.py` (156/377; UNADJUDICATED 1 = `cg_k`), `python3 auspac/aux/check_equivalence.py`
+(TOTALGAP 110 / INSIDE 15), and `git ls-files auspac/ | grep -o 'L[0-9]*[A-Z]*\.done' | sort | tail -3` (`L29*` free).
 If any value disagrees with the driver's §1, correct §1 first.
 
 **THEN run the workflow's §4 ladder in order under its §3 pipeline and §2 tiers**: S1 (row 2.4c `cg_k`, LIVE,

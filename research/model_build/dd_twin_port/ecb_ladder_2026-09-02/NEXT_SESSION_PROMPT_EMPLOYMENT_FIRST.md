@@ -23,8 +23,8 @@ conversation — `grep` the lines you need. A number in prose and in no artefact
 1. **PREREG** — `research/model_build/dd_twin_port/lean/ROW_<id>.md`: `Tag:` / `Clauses:` / `Files:` / `Snapshot:`, the OBJECT,
    then predictions **with bands** and at least one control **that can be seen to fail**.
 2. **BUILD** — one `ladder-coder` call, brief ≤ 15 lines, return ≤ 25 lines.
-3. **PRE-BATTERY CHECK** — `python3 dd_twin/aux/check_stage.py <id>` must PASS.
-4. **RUN** — `zsh dd_twin/run_step.sh <TAG>` (~14 min), or the probe's runner. MATLAB at
+3. **PRE-BATTERY CHECK** — `python3 auspac/aux/check_stage.py <id>` must PASS.
+4. **RUN** — `zsh auspac/run_step.sh <TAG>` (~14 min), or the probe's runner. MATLAB at
    `/Applications/MATLAB_R2026a.app/bin/matlab`, **one at a time**, background, poll.
 5. **VERDICT** — into the same row file: prediction by prediction, then one clause line, then LAND /
    REVERT / PARK / RULED.
@@ -165,13 +165,13 @@ Row 3.1b asked what `FX_Q1_POS_PIN` is a number **of** and **closed PREMISE FALS
 ## §7 INSTRUMENTS BUILT THIS SESSION — reuse them, do not rebuild them
 | tool | what it answers |
 |---|---|
-| `dd_twin/aux/clause3_scan.py` | clause 3, **mechanically**: `t1b_sign_ok` moves pre-vs-post, the §1.-299 refinement, the R8 block read from `STANDING_CLAUSES.md`, and pre-registered kill risks printed whether or not they moved |
-| `dd_twin/aux/sweep_ratchets.py` | *is any Check Z / Check BR row closable today?* — re-runnable after every landing |
-| `dd_twin/aux/miss_adjudicate.py` | the P-table **direction test**: a naming match is not an attribution |
-| `dd_twin/aux/fx_q1_object.py` | the FX-Q1 disclosure, **with no distance computed** (§4) |
+| `auspac/aux/clause3_scan.py` | clause 3, **mechanically**: `t1b_sign_ok` moves pre-vs-post, the §1.-299 refinement, the R8 block read from `STANDING_CLAUSES.md`, and pre-registered kill risks printed whether or not they moved |
+| `auspac/aux/sweep_ratchets.py` | *is any Check Z / Check BR row closable today?* — re-runnable after every landing |
+| `auspac/aux/miss_adjudicate.py` | the P-table **direction test**: a naming match is not an attribution |
+| `auspac/aux/fx_q1_object.py` | the FX-Q1 disclosure, **with no distance computed** (§4) |
 | `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_3_2.py` | row 3.2, solo, verified, unrun |
 | `research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/run_k7k8_fin_on.sh` + `k7k8_adjudicate.py` | K7/K8 read-only with FIN on, restore-enforced |
-| `dd_twin/probes/pf_termreach_probe.m` + `_join.m` | terminal-PE reach, scale-free, two horizons |
+| `auspac/probes/pf_termreach_probe.m` + `_join.m` | terminal-PE reach, scale-free, two horizons |
 
 ## §8 STILL OWED
 - **Six new P-entries** (row 5.3b): aggregate export RER entry terms; monetary→consumption;

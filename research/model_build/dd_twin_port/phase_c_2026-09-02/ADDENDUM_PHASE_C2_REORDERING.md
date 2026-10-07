@@ -12,7 +12,7 @@ where a claim I inherited did **not** survive that measurement.
 ## §A1 THE STARTING STATE WAS NOT WHAT THE DRIVER SAID — AND IT IS NOW MEASURED
 
 `workflow_sep2.md` §1 asserts *"battery **C2R**, 0 ABORTS. PILOT ALL PASS"* and cites
-`dd_twin/C2R.done`. **At session start that file did not exist**: `run_step.sh C2R` (PID 59474)
+`auspac/C2R.done`. **At session start that file did not exist**: `run_step.sh C2R` (PID 59474)
 was **still running**, started 07:44:06. The row was a **prediction written before its own
 instrument finished** — the exact class §1 warns about two lines above it. `[stated]`
 

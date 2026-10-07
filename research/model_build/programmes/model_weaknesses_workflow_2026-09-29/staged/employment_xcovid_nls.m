@@ -8,7 +8,7 @@ function out = employment_xcovid_nls(dbase, rangePAC, eparams_c)
 % and growth legs), the eight dummy estimates, and the excluded quarters. The generator asserts every anchor exactly once.
 global M_ oo_ options_
 Msave = M_; osave = oo_; opsave = options_;
-here = pwd; assert(isfile(fullfile(here, 'employment.mod')), 'employment_xcovid_nls: CWD must be dd_twin/blocks');
+here = pwd; assert(isfile(fullfile(here, 'employment.mod')), 'employment_xcovid_nls: CWD must be auspac/blocks');
 src = fileread(fullfile(here, 'employment.mod'));
 Q = {'2020Q1','2020Q2','2020Q3','2020Q4','2021Q1','2021Q2','2021Q3','2021Q4'};
 dn = cellfun(@(q) ['AU_D' q(3:4) q(5:6)], Q, 'UniformOutput', false);      % AU_D20Q1 ...

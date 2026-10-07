@@ -17,7 +17,7 @@ each with its evidence:
 | 3 | Guards A–Z green or OPEN with dated adjudications | **13 PASS + A GREEN + W PASS**; X 2 OPEN by design (beta_ct = the G24 unpaid-debt ledger, §1.-232; hpac_structural same class); Z FAIL(33) BY DESIGN — the DEFECT ratchet at ZERO with every line an adjudicated OPEN defect (§1.-232) | ✅ |
 | 4 | The BGP coherent — walls armed and passing; deviations ruled | the triple **0.0005 / 0.0072 / 0.0066 %/q**, ALL THREE pairs walled at measured×3 (0.013/0.022/0.020) and PASSING (§1.-230); the S1/S2/S10 rate-series repairs are pre-registered fidelity restorations | ✅ |
 | 5 | S02 current — dims move in the same commit; tallies fresh | `endo 317 | exo 112 | param 680` in `S02_overview.tex`, Check I PASS, Check U PASS, Check P PASS | ✅ |
-| 6 | Reproducibility — S8 closed; the battery 0-abort on a clean checkout | S8 accepted in writing (§1.-232, the pthread-teardown stack); **CLEAN1 (§1.-233): a COLD CLONE reproduces the battery 0-abort with all 136 legs VALUE-IDENTICAL and the triple to the digit**; `dd_twin/BOOTSTRAP.md` is the recipe; the one path-hardcode defect found was fixed in the same stage | ✅ |
+| 6 | Reproducibility — S8 closed; the battery 0-abort on a clean checkout | S8 accepted in writing (§1.-232, the pthread-teardown stack); **CLEAN1 (§1.-233): a COLD CLONE reproduces the battery 0-abort with all 136 legs VALUE-IDENTICAL and the triple to the digit**; `auspac/BOOTSTRAP.md` is the recipe; the one path-hardcode defect found was fixed in the same stage | ✅ |
 
 ## The disclosed non-goals — what "production-ready" does NOT claim
 

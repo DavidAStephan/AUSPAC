@@ -23,7 +23,7 @@
 % unobtainable in-repo, single-year 2021-22 nominal frame vs 1993-2026 chain-volume shares, no
 % tracked artefact). None of them is engaged here: this calibrates ONE leg so the model's own
 % accounting closes, and is disclosed as a calibration, not as a measurement of AU import content.
-% The twin rule IS respected -- mu_iad_x and mu_iad_e_x scale by the same factor.
+% The auspac rule IS respected -- mu_iad_x and mu_iad_e_x scale by the same factor.
 %
 % Run from repo root (SERIALIZE):
 %   /Applications/MATLAB_R2026a.app/bin/matlab -sd dynare -batch \
@@ -55,7 +55,7 @@ SUM       = w_x_res*need_xres + (1-w_x_res)*need_xnr;   % the export leg's REQUI
 % undershoot -- which the census then scored at mean 19.9 vs a 16.7 baseline. The q's are ratios of
 % the two needs, so the level error cancelled out of them, which is why q reproduced the grid's
 % choice while the scale did not. CUR_X is read from the compiled weights, never typed.
-CUR_X     = w_m_content_x();                            % w_m*(twin-weighted w_iad_x)/w_x, compiled
+CUR_X     = w_m_content_x();                            % w_m*(auspac-weighted w_iad_x)/w_x, compiled
 % The one-shot ratio SUM/CUR_X UNDERSHOOTS, because iad is self-normalising: lowering mu_iad_x also
 % lowers N, which partly restores the export weight. Solve the fixed point instead -- the scale that
 % ACTUALLY delivers the target content. Bisection, and the achieved content is printed so the claim
@@ -167,7 +167,7 @@ fprintf('\nwrote iad_export_calibration.txt\n');
 
 % ================================ helpers ================================
 function v = w_m_content_x()
-    % implied import content per $ of exports at the COMPILED weights: w_m*(twin-weighted w_iad_x)/w_x
+    % implied import content per $ of exports at the COMPILED weights: w_m*(auspac-weighted w_iad_x)/w_x
     M_ = evalin('base','M_'); p = M_.params; pn = M_.param_names;
     g = @(s) p(find(strcmp(pn,s),1));
     v = g('w_m')*(g('w_m_ne')*g('beta_m_ne')*g('w_iad_ne_x') + g('w_m_e')*g('beta_m_e')*g('w_iad_e_x'))/g('w_x');

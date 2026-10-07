@@ -27,10 +27,10 @@
 % below); 'pp_ann' = annualised pp (4 * a %/q difference). Stock proxies: cumulated flow balances (AU_B_ROW, AU_B_G are
 % FRACTION-of-GDP flows, *100 visible) -- the twin has no NFA or debt STOCK object (ledger row 8.1); the proxy is labelled.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
 % PF runs (§1.-66) -- judge by the report token (last line: "LR NEUTRALITY PROBE: ...").
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 report  = fullfile(root, 'probes', 'lr_neutrality_report.txt');
@@ -45,7 +45,7 @@ t0 = tic;
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-form LR NEUTRALITY PROBE -- Phase N0 (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.\n');
-[~, sha] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 frep('run stamp: %s | consumption_joint.mod %s | T=%d, half-horizon %d\n', ...
      char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H);
 frep('row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T | verdict\n');

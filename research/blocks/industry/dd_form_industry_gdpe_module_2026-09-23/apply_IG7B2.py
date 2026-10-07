@@ -3,9 +3,9 @@
   identities  AU_CF_M = log(AU_GOS_M) - log(AU_Q_M) - (AU_P_IB_L + AU_P_STAR_L + AU_PADJ_IB)/100   (mining unit profit)
   mining.mod  AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_CF_M + AU_CFADJ    (AU_CFADJ time-varying on history so the CF history IS the proxy's)
   build_sector_layer  AU_CF_M history by its identity; AU_CFADJ = proxy - (1 - s_rent)*AU_CF_M on history, carried, held at launch
-Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second application. Usage: python3 apply_IG7B2.py [--root <dd_twin dir>]."""
+Anchors asserted with their EXPECTED COUNT; a sentinel refuses a second application. Usage: python3 apply_IG7B2.py [--root <auspac dir>]."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW IG7b2 (register 1.-574)'
 

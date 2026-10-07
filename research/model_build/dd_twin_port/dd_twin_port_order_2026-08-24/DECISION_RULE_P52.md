@@ -1,6 +1,6 @@
 # DECISION RULE P52 — PORT #1: the consumption INCOME OBJECT (production's live `c_hat` income leg)
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (verified = `git hash-object dd_twin/model/consumption_joint.mod` at session start) | repo-head: 0f27270f (§1.-136..-140 committed and pushed at session start on the principal's instruction) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293ea70de260c09a5f3b1e51848f4df (verified = `git hash-object auspac/model/consumption_joint.mod` at session start) | repo-head: 0f27270f (§1.-136..-140 committed and pushed at session start on the principal's instruction) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **PRE-REGISTERED BEFORE ANY EDIT OR RUN.** Driver `research/sessions_archive/NEXT_SESSION_dd_twin_PORT_ORDER.md`
 §1 row 1; §1.-140(3) is the finding it pays. Numbering continues from P51.

@@ -597,9 +597,9 @@ transplanting dwelling's diff wholesale will edit three files that must not be e
 
 ### 7.4 NUMBERED PREDICTIONS
 
-Instruments: **CB** = `python3 dd_twin/aux/check_belief_fidelity.py`; **MR** = the block's own
-`dd_twin/blocks/mining_block_report.txt` (its `minted PAC expectation parameters:` loop,
-`mining.m:129-134`); **PG** = `dd_twin/gates/pilot_gate.m`.
+Instruments: **CB** = `python3 auspac/aux/check_belief_fidelity.py`; **MR** = the block's own
+`auspac/blocks/mining_block_report.txt` (its `minted PAC expectation parameters:` loop,
+`mining.m:129-134`); **PG** = `auspac/gates/pilot_gate.m`.
 
 The bridge is `×0.01` (§2, B7), so each twin literal is **100× production's**.
 
@@ -662,13 +662,13 @@ TOTALGAP will probably get WORSE**, per workflow §5 — the twin's live mining 
 estimated against a weightless companion, and `au_ecm_pac_mining` is now doing work it was not
 fitted to do. A worse TOTALGAP is **not** grounds to revert; a failed Check B ratchet is.
 
-**P9 (Check V).** `python3 dd_twin/aux/check_provenance.py` stays PASS. `au_rho_pcomgap` reaches
+**P9 (Check V).** `python3 auspac/aux/check_provenance.py` stays PASS. `au_rho_pcomgap` reaches
 the live parameter set and must be printed in `mining_block_report.txt` under a **`derived:`**
 header as `au_rho_pcomgap = +0.9000000000  <- 1 - lambda_pcom (au_pac.mod:1541); NOT rho_pcomgap = 0.745, which is DEAD AND DIVERGENT (au_pac.mod:1534)`.
 `h_pac_mining_*` and the GN scalar are MINTED by name and need no tag. If the derived tag is
 omitted, Check V Section 4 fails it as a silent port — correctly.
 
-**P10 (Check T).** `python3 dd_twin/aux/check_twin_claims.py` will read **three absence claims in
+**P10 (Check T).** `python3 auspac/aux/check_auspac_claims.py` will read **three absence claims in
 `mining.mod` that this port makes FALSE**, and they must be rewritten in the same commit:
 - `:133-134` *"the O-target in LEVELS … and NOTHING ELSE"* — false: fifteen members.
 - `:147-152` *"agents here forecast the target as a random walk with drift, so the dl h vector is

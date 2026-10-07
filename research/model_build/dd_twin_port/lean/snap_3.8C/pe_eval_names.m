@@ -6,7 +6,7 @@ function names = pe_eval_names()
 % observed, and `equation.evaluate` builds each from the pieces already on the
 % database.
 %
-% Factored at §1.-91. `pilot_gate.m` and `twin_baseline.m` carried this SAME list
+% Factored at §1.-91. `pilot_gate.m` and `auspac_baseline.m` carried this SAME list
 % hardcoded, and the §1.-90 state-port attempt died at `calibrateresiduals` because
 % the copies did not track the model's component set (`dseries::extract: Variable
 % pe_pi_gap is not a member of o!`). When a block gains or loses a `pac_target_info`
@@ -23,7 +23,7 @@ function names = pe_eval_names()
 % comment-only line after it does NOT: MATLAB ends the row and the next entry starts a SECOND
 % ROW, giving "Dimensions of arrays being concatenated are not consistent" pointing at the
 % `names = {` line rather than at the comment. It aborted the whole pilot on 2026-08-26, AFTER
-% every per-block check had passed -- pe_eval_names is called by pilot_gate and twin_baseline,
+% every per-block check had passed -- pe_eval_names is called by pilot_gate and auspac_baseline,
 % never by a block, so no block check can catch it. Comments go ABOVE the assignment.
 names = {'AU_HH_TARGET', 'pe_ocor', 'pe_i_gap', 'pe_pi_gap', 'pe_yh', 'pe_c_tau', 'AU_I_GAP_LAG', ...
          'AU_PCOM_GAP', ...

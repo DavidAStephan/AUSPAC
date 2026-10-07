@@ -46,7 +46,7 @@ short-run coefficient is touched under this rule** — P47 is read-only.
    inventory is weighted — a state nothing loads is not an obstacle), from
    `dynare/aux/*` frozen literals as reproduced bit-for-bit by `pilot_gate` WALL 5/5b;
 3. per state, the twin verdict, one of:
-   - **CONSTRUCTIBLE-TODAY** — the compiled twin (`dd_twin/aux/twin_model_object.json`)
+   - **CONSTRUCTIBLE-TODAY** — the compiled twin (`auspac/aux/auspac_model_object.json`)
      carries the state or an exact deterministic transform of objects it carries;
    - **NAMED-WORK** — constructible from twin objects plus a *named, sized* addition
      (e.g. "needs a household-income identity: N eqs, reads X, Y");

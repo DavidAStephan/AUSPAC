@@ -4,7 +4,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 % of the roadmap; the §1.-85 configuration reproduced verbatim from pf_phase2_probe).
 %
 % ⚠ OPTIONAL 3RD ARG `shk` (ROW 5.6, L44P — research/model_build/dd_twin_port/lean/ROW_5.6.md): a struct with
-% fields `.name` (an exogenous name, or a cellstr of several — pf_solve_twin's own
+% fields `.name` (an exogenous name, or a cellstr of several — pf_solve_auspac's own
 % scalar-broadcast over `a.x2p(a.ishk)` already applies one shock SIZE to every listed
 % column, exactly `shock_run_arm`'s multi-exogenous loop) and `.size` (the impulse).
 % When `shk` is omitted or empty this whole block is BYTE-IDENTICAL to HEAD: P1 (the
@@ -12,10 +12,10 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 % args, see EXACTLY today's `S.ishk` (res_AU_I_GAP) and `S.shock` (the pin-read 100bp
 % size) — the `isempty(shk)` branch below is that exact code, moved, not rewritten.
 % shk generalises ONLY the WHICH/HOW-MUCH of the injection; the WHERE/WHEN is still
-% pf_solve_twin's own Q1-only mechanism (unedited — out of this row's file list), so a
+% pf_solve_auspac's own Q1-only mechanism (unedited — out of this row's file list), so a
 % `level`/`decay`-kind arm run through it is injected as a Q1 impulse of the
 % kind-correct normalised size, never as a permanent or decaying path — a shape this
-% exhibit does not support without touching pf_solve_twin.m. That mismatch, and
+% exhibit does not support without touching pf_solve_auspac.m. That mismatch, and
 % whether the shared PESTAR (derived below on the plain no-shock path, ALWAYS —
 % shk changes no PESTAR input) still holds under it, is exactly ROW 5.6's open
 % question, measured by `pf_class_shocks_probe.m`, never assumed here.
@@ -30,9 +30,9 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 % WHAT IT DOES, in the phase-2 probe's own order:
 %   1. build_joint_mce()               — the MCE variant, GENERATED from the compiled
 %                                        backward model (never hand-written)
-%   2. compile the backward joint      — the twin's R0, for reference sims
-%   3. twin_baseline(2*T)              — the shared inversion-then-forward baseline, at
-%                                        WHATEVER twin_baseline's defaults now are. The
+%   2. compile the backward joint      — the auspac's R0, for reference sims
+%   3. auspac_baseline(2*T)              — the shared inversion-then-forward baseline, at
+%                                        WHATEVER auspac_baseline's defaults now are. The
 %                                        resolved options come back as S.bdesc so an exhibit
 %                                        REPORTS the baseline it ran instead of typing one.
 %                                        [superseded] this line read "opts.trend DEFAULT
@@ -40,7 +40,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 %                                        NOT taken here"; the flip was ruled at §1.-87 and
 %                                        executed at §1.-88, and the line stood five sessions
 %                                        past it until §1.-119.
-%   4. compile the MCE variant, map it — pf_map_twin (the §1.-81 both-directions map)
+%   4. compile the MCE variant, map it — pf_map_auspac (the §1.-81 both-directions map)
 %   5. derive PESTAR ONCE at 2T        — §1.-85's doctrine: the terminal condition is a
 %                                        property of the MODEL, derived at the longest
 %                                        reachable horizon and HELD FIXED at every
@@ -48,7 +48,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 %                                        Deriving it per run measured 10x the wrong way.
 %
 % Returned struct S:
-%   bdesc                       — twin_baseline's RESOLVED options for this run (res_carry,
+%   bdesc                       — auspac_baseline's RESOLVED options for this run (res_carry,
 %                                 res_window, res_decay, trend, eff_regime, rest_g)
 %   binfo, a, PESTAR, fpPS      — transform info, solve map, terminal condition + trace
 %   fullb                       — the §1.-85 solve options (derived wall, auxinit,
@@ -59,7 +59,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 %   oo2T0, d2T0                 — the 2T no-shock solve AT the fixed point
 %   T, mlP
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. MATLAB segfaults at teardown
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME. MATLAB segfaults at teardown
 % after PF runs (§1.-66) — callers judge by their report token, never the exit code.
 
 % ⚠ EVERY SOLVE HERE RUNS ON tolmode 'relative' SINCE §1.-95 (rule
@@ -67,7 +67,7 @@ function S = pf_exhibit_setup(T, bwfn, shk)
 % STOPPING rule in the model's own units; the CORRECTNESS test is `d.relres`, which each
 % exhibit reports and gates on. The 'derived' mode is kept for pf_phase2_probe's PINNED
 % staged-attribution record only — see the long note there.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_exhibit_setup: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_exhibit_setup: CWD must be auspac/model');
 global M_
 
 S = struct();
@@ -78,7 +78,7 @@ S.binfo = build_joint_mce();
 
 % ---- 2./3. the backward side and the shared baseline ----------------------------
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[S.init, S.innov0, S.exon, S.last, S.bdesc] = twin_baseline(2*T);
+[S.init, S.innov0, S.exon, S.last, S.bdesc] = auspac_baseline(2*T);
 S.enames = M_.endo_names; S.xnames = M_.exo_names;
 
 % ---- the exogenous shock: DEFAULT (nargin<3 or shk empty) is BYTE-IDENTICAL TO HEAD ---
@@ -125,10 +125,10 @@ for j = 1:numel(S.xnames), Xall(:,j) = S.innov0{S.xnames{j}}.data; end
 dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
 assert(M_.maximum_lead == 1, 'pf_exhibit_setup: the MCE variant did not compile with leads');
 assert(M_.maximum_lag == mlB, 'pf_exhibit_setup: maximum_lag moved between the two models');
-S.a   = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xall, [S.ishk(:); S.ibs(:)], S.shock);   % ROW B1b
+S.a   = pf_map_auspac(S.enames, S.xnames, S.init, S.last, Binit, Xall, [S.ishk(:); S.ibs(:)], S.shock);   % ROW B1b
 % ⚠ a COLUMN, deliberately (verifier read, ROW B1b): pf_class_shocks_probe.m's CONTROL C0 compares a fresh
 % pf_exhibit_setup(T,[],shk) map with a clone whose ishk is find(ismember(S0.xnames, exo)) -- a column -- by
-% isequaln, so a row here would fail that control on shape alone. pf_solve_twin only INDEXES with a.ishk.
+% isequaln, so a row here would fail that control on shape alone. pf_solve_auspac only INDEXES with a.ishk.
 S.mlP = S.a.mlP;
 
 % ---- 5. PESTAR, derived once at 2T and held fixed everywhere --------------------

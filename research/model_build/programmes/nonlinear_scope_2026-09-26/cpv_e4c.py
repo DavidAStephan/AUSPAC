@@ -26,7 +26,7 @@ NEGATIVE CONTROLS (--selftest), each must STOP: a perturbed value inside an exis
 block); an extra parameter appended to an inc; a block's inc directory deleted from the tree.
 
 Exit 0 = PASS, 1 = STOP.
-Usage: python3 cpv_e4c.py <dd_twin dir> <pre dir> | --selftest <dd_twin dir> <pre dir>
+Usage: python3 cpv_e4c.py <auspac dir> <pre dir> | --selftest <auspac dir> <pre dir>
 
 <pre dir> layout (the hand-act snapshot, spec §1 "Hand acts before apply"):
   <block>.inc          one per simulation/estimation/<block>/parameter-values.inc

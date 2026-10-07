@@ -56,7 +56,7 @@ correct comparison read as broken; the bridge alone makes a 100×-wrong model re
 
 ## §2 THE CHANGE, IN FULL
 
-**B1 — `dd_twin/aux/make_belief_core.py`.**
+**B1 — `auspac/aux/make_belief_core.py`.**
 * `pi_m` moves from `BLOCKED` into `CORE` as `('pi_m', 'AU_PI_M', 'percent')`.
   ⛔ **Its BLOCKED reason was misclassified and that is recorded, not quietly dropped**: it cited
   `au_pac.mod:3056`, the **LIVE** import-price law, for a row the generator builds from the
@@ -80,7 +80,7 @@ correct comparison read as broken; the bridge alone makes a 100×-wrong model re
   `−(alpha_pc_belief + beta_pc_m_belief) = −0.0191`. **A 1.0105× under-port, disclosed here and
   expected in Check B as a `pibar_au` ratio near 1.01.**
 
-**B2 — `dd_twin/aux/check_belief_fidelity.py` (this is §2.2).**
+**B2 — `auspac/aux/check_belief_fidelity.py` (this is §2.2).**
 * `STATE` gains `AU_S_GAP→s_gap`, `AU_S_GAP_LAG→s_gap_lag`, `AU_PIBAR→pibar_au`,
   `AU_PI_M→pi_m`. Each is today counted **twice in opposite directions** — `EXTRA` on the twin
   side and `MISSING` on production's (`FINDINGS_M3_STAGE_C.md` §3).

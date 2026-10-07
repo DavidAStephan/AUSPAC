@@ -1,6 +1,6 @@
 # ⛔⛔ STANDING DRIVER — M6 STAGES 3–8: THE WHOLE REMAINING PORT, WITH EVERY WORK-LIST ENUMERATED BY `file:line`
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(dd_twin/model/consumption_joint.mod)=22dbd1892563 | repo-head: 80a10c95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-27 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(auspac/model/consumption_joint.mod)=22dbd1892563 | repo-head: 80a10c95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-27 -->
 
 > ⛔⛔⛔ **STAGES 3, 4 AND 5 ARE DONE (§1.-192, §1.-193, §1.-194). FOR EVERYTHING THAT REMAINS THE
 > LIVE DRIVER IS `research/model_build/dd_twin_port/WORKFLOW_dd_twin_M6_STAGES_6_TO_8.md`.** ⭑⭑⭑ **AND ITS STAGE ORDER IS
@@ -85,7 +85,7 @@ reverted), **G7** (⛔ **NEVER re-pin a ratchet, in either direction, in this wh
 
 > **Per stage:** pre-register `DECISION_RULE_M6S<n>.md` **before any edit** (P3.a) with predictions,
 > kill clauses and a control shown to FAIL → land → `FINDINGS_M6_STAGE<n>.md` → append
-> `dd_twin/aux/m6_run_ledger.txt` → **leave the tree dirty; do not commit unless asked.**
+> `auspac/aux/m6_run_ledger.txt` → **leave the tree dirty; do not commit unless asked.**
 
 ### 3.0 ⭑ THE MAP — all 278 unadjudicated rows, assigned
 
@@ -113,13 +113,13 @@ be blocked by STAGE 4. **G14 covers that: land what stands, name the blocker, mo
 
 ⭑⭑⭑ **AND IT IS NOT DATA-BLOCKED — VERIFIED, NOT ASSUMED.** `data/labour_macro_series.csv` carries
 **participation rate, average monthly hours per worker, unemployment rate and labour force, 267
-obs** `[stated]`, and `dd_twin/data/build_dbase.m:401-415` **already computes the trend/cycle
+obs** `[stated]`, and `auspac/data/build_dbase.m:401-415` **already computes the trend/cycle
 decomposition of both participation and hours** through `detrend_cyc` — and then keeps only the
 trend. **The gaps are one line each from series the twin already builds.**
 
 **THE SPINE — production's LIVE `u_gap` is an IDENTITY, and the twin does not have it.**
 `au_pac.mod:2684`: `u_gap = -ln_n_level + phi_lfp * lfp_gap`. The twin instead runs a **native
-reduced-form Okun** at `dd_twin/blocks/supply.mod:369` with **no production counterpart at all**.
+reduced-form Okun** at `auspac/blocks/supply.mod:369` with **no production counterpart at all**.
 ⛔ **G4 is paid here or nowhere**, and it must land **with** the identity's inputs, never before them.
 ⚠⚠ **THE BELIEF CORE'S OWN OKUN IS CORRECT AND MUST NOT BE TOUCHED** — `belief_core_eqns.inc`'s
 `AU_U_GAP` is production's `b_u_gap` (`:2106`), a *different* equation from the live one. **The live
@@ -331,10 +331,10 @@ do not dismiss it**); and **`eps_s/dwelling_investment_pct`**, the sign regressi
 ## §4 HOW TO RUN — the operating rules, each from a measured failure
 
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
-zsh dd_twin/run_step.sh <tag>                  # the full battery                  ~5 min
-python3 dd_twin/aux/check_frozen_states.py --negative     # NOTE: --negative, not --neg
-python3 dd_twin/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
+zsh auspac/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
+zsh auspac/run_step.sh <tag>                  # the full battery                  ~5 min
+python3 auspac/aux/check_frozen_states.py --negative     # NOTE: --negative, not --neg
+python3 auspac/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
 ```
 
 **The guard sweep, in one line:**
@@ -343,11 +343,11 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
          check_claim_names check_twin_claims check_cherrypick check_ledger_freshness \
          check_twin_structure check_twin_alignment check_equivalence check_twin_irf \
          check_frozen_parity; do printf "%-24s " "$g"; \
-  python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
+  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
 ```
 
 1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED (`nohup … &`).** The launcher exits, the harness reports
-   **exit code 0**, and the run is reaped after the pilot leg. **Poll for `dd_twin/<TAG>.done`** —
+   **exit code 0**, and the run is reaped after the pilot leg. **Poll for `auspac/<TAG>.done`** —
    the token, not the exit code, is the evidence.
 2. ⛔⛔ **A DIFF AGAINST A STALE ARTEFACT ALWAYS PASSES.** With no `.done`, `diff_legs.py` compared
    the previous legs CSV **to itself** and reported *"IDENTICAL"*. **Check the after-image is newer
@@ -356,7 +356,7 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
    negative control by its own token line, not by the guard's overall verdict.
 4. ⛔ **`run_block_check.sh` LOADS `dbase_updated.mat`, written by the PREVIOUS block.** A
    `build_dbase.m` change does **not** reach a single-block check — it needs the **full pilot**.
-5. ⭑ **SNAPSHOT `dd_twin/parity/equivalence_legs.csv` BEFORE every battery.**
+5. ⭑ **SNAPSHOT `auspac/parity/equivalence_legs.csv` BEFORE every battery.**
 6. ⭑ **ONE MATLAB AT A TIME** — but **guards, greps, inventory work and adjudication are MATLAB-free
    and belong off the critical path.** Do STAGE-8d's documentation work while a battery runs.
 7. ⭑ **Judge by report tokens, not exit codes.** The pilot log always carries **one** abort — the
@@ -369,7 +369,7 @@ for g in check_belief_fidelity check_frozen_states check_coverage check_provenan
 ---
 
 ## §5 THE RUN LEDGER
-`dd_twin/aux/m6_run_ledger.txt`, one line per stage:
+`auspac/aux/m6_run_ledger.txt`, one line per stage:
 ```
 <stage> | <date> | LANDED/PARTIAL/BLOCKED/KILLED | COVERAGE | TOTALGAP | INSIDE | CheckB MEAN(LIVE) | residue
 ```

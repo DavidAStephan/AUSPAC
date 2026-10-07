@@ -5,7 +5,7 @@
 **Pre-registered BEFORE any run and not edited after.** Executes the principal's
 "A then B" ruling (2026-08-22) on §1.-92's options. The §1.-90 port is re-applied by
 `apply_port.py` (this folder) for the measurement and reverted after. Production
-untouched; R6 holds. Probe `dd_twin/probes/nairu_probe_A.m`, CWD = dd_twin/model.
+untouched; R6 holds. Probe `auspac/probes/nairu_probe_A.m`, CWD = auspac/model.
 
 ## Three legs, all on the +10% permanent commodity shocked path at T = T_ec = 346
 

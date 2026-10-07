@@ -6,11 +6,11 @@ residual), not FR-BDF's anchor (production a_c_i/100 = -0.011456). A literal wit
 block has no estimation stage. The block asserts the literal against its evidence file, so a stale value fails loudly.
   A blocks/consumption.m : after direct_i/direct_pi, the anchor is kept as cs1_prod_* and direct_i/direct_pi take the estimate.
   B blocks/consumption.m : the M2/c assert checks the estimate (and, separately, that the anchor is still production's).
-Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_CS1.py [--root <dd_twin dir>] [--dry]"""
+Every anchor asserted exactly once; a sentinel refuses a second run. Usage: apply_CS1.py [--root <auspac dir>] [--dry]"""
 import sys, pathlib, re
 args = sys.argv[1:]; dry = '--dry' in args
 here = pathlib.Path(__file__).resolve().parent
-root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else here.parents[1] / 'dd_twin'
+root = pathlib.Path(args[args.index('--root') + 1]) if '--root' in args else here.parents[1] / 'auspac'
 SENT = 'ROW CS1'
 F = {'m': root / 'blocks' / 'consumption.m'}
 T = {k: p.read_text() for k, p in F.items()}

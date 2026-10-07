@@ -72,7 +72,7 @@ sets it non-zero to measure something, provided the value is reverted and never 
 
 ## §3 WHAT I WILL BUILD
 
-`dd_twin/aux/check_zero_lock.py` — **CHECK A**, Check J's doctrine on the twin side, scoped to
+`auspac/aux/check_zero_lock.py` — **CHECK A**, Check J's doctrine on the twin side, scoped to
 a LOCK LIST of parameters whose value is a RULING rather than an estimate. Three sections:
 
 - **S1 LIVE VALUE.** The twin's live value, read from `simulation/estimation/<block>/parameter-values.inc`
@@ -156,7 +156,7 @@ Two further controls, both fire:
    B/C/D/F/H/L/R/S/T/U/V/W/X/Y/Z) are **A, K, O, Q**. Check A = ADJUDICATED.
 
 ## State after this step
-- `dd_twin/aux/check_zero_lock.py` — **NEW**, Check A, GREEN, 6 locked entries, 3 controls fire.
+- `auspac/aux/check_zero_lock.py` — **NEW**, Check A, GREEN, 6 locked entries, 3 controls fire.
 - Added to the guard sweep in `research/model_build/dd_twin_port/DEEP_PUSH_dd_twin_M6_STAGE8.md` (an unrun guard is this
   project's dominant failure mode).
 - Register ruling **§1.-220**.

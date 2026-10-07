@@ -13,7 +13,7 @@ Instruments that recompute the sector CES are repointed in the same edit (supply
 Usage: python3 apply_11_27.py --root <repo-root> [--apply]"""
 import argparse, os
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); J = lambda *p: os.path.join(R, 'dd_twin', *p)
+R = os.path.abspath(A.root); J = lambda *p: os.path.join(R, 'auspac', *p)
 EDITS = {
  J('data', 'build_dbase.m'): [
   ("xi_nm        = (sigma_nm - 1)/sigma_nm;\nAU_QN_NM_L   = log(au_ces_gamma) + AU_ELS_L ...\n"
@@ -46,7 +46,7 @@ EDITS = {
   ("qnm_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kknm) - elsl)) + (1 - C.alpha_nm)) ...",
    "qnm_chk = C.au_ces_gamma_l + elsl + (1/xi)*log(C.alpha_nm*exp(xi*(log(kknm) - elsl - C.au_ces_kl0_nm)) + (1 - C.alpha_nm)) ...   % ROW 11.27"),
  ],
- J('gates', 'pf_gates_twin.m'): [
+ J('gates', 'pf_gates_auspac.m'): [
   ("kx_ = pv_('au_kappa_xq');  cw_ = pv_('au_chi_wdrcap');",
    "kx_ = pv_('au_kappa_xq');  cw_ = pv_('au_chi_wdrcap');\nk0_ = 0; if any(strcmp(M_.param_names, 'au_ces_kl0_nm')), k0_ = pv_('au_ces_kl0_nm'); end   % ROW 11.27: the normalised sector CES"),
   ("ces9 = @(e,k,wd,wc) e + (sg_/(sg_-1))*log( al_*exp(((sg_-1)/sg_)*(k - e)) + (1-al_) ) ...",

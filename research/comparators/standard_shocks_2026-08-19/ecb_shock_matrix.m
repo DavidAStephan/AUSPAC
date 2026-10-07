@@ -20,7 +20,7 @@
 %
 % Leaves the build in REGIME=0 (production) state -- see CLAUDE.md's MCE-artefact hazard.
 %
-% RE-RUN 2026-09-02 (dd-twin ECB-audit ladder row 0.3; D §5.1 / P15). The 2026-08-19 matrix and
+% RE-RUN 2026-09-02 (dd-auspac ECB-audit ladder row 0.3; D §5.1 / P15). The 2026-08-19 matrix and
 % dynare/pins/CURRENT_IRF_PINS.txt disagreed on ln_IB and on NOTHING else (eps_i R0 -3.533 vs
 % -2.157; eps_g +0.541 vs -0.418), the pins being authoritative. This run is at the pinned
 % vintage (au_pac.mod hash 81152876...), so the two must now agree; if they do not, that is a

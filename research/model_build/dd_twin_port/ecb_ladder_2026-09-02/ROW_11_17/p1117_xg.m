@@ -5,7 +5,7 @@
 % AU_G paths. MEASUREMENT ONLY; writes only its report. Run from repo root.
 assert(exist('IMP','var') == 1);
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-root = '/Users/davidstephan/Documents/AUSPAC/dd_twin'; addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
+root = '/Users/davidstephan/Documents/AUSPAC/auspac'; addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(fullfile(root,'..','research','model_build/dd_twin_port/ecb_ladder_2026-09-02','ROW_11_17','p1117_xg_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});
 T = 200;
@@ -13,7 +13,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 P = @(nm) M_.params(strcmp(M_.param_names, nm));
 pn = {'au_ecm_pac_x','au_x_pac_L1','au_g_x','au_x_us','au_x_fx','au_x_qm_sr','au_x_ag_val','au_x_xdd'}; pv = struct(); for i=1:numel(pn), pv.(pn{i}) = P(pn{i}); end
 enames = M_.endo_names; xnamesB = M_.exo_names;
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 sim0 = simul_backward_model(initB, T, innov0B);
 ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_g'),1));
 [s1, ~] = shock_run_arm(sh, IMP, innov0B, exonB, initB, T, lastB);
@@ -22,12 +22,12 @@ getR = @(nm, r) s1{nm}(r).data - sim0{nm}(r).data;
 getRl = @(nm, r) log(s1{nm}(r).data) - log(sim0{nm}(r).data);
 R0 = decomp(getR, getRl, rs, rsL, pv);
 % ---- HY
-[initH, innov0H, exonH, lastH] = twin_baseline(2*T); ishkH = find(strcmp(exonH,'res_AU_I_GAP'));
+[initH, innov0H, exonH, lastH] = auspac_baseline(2*T); ishkH = find(strcmp(exonH,'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag); for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
 XallH = zeros(2*T, numel(xnamesB)); for j = 1:numel(xnamesB), XallH(:,j) = innov0H{xnamesB{j}}.data; end
 build_joint_mce(struct('mode','hybrid','fin',true));
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode','relative','auxinit',true);
 [oo0, d0] = pf_solve_ramp(T, a0h, opt);
 a = a0h; a.ishk = find(ismember(xnamesB, sh.exo)); a.shock = IMP; a.shape = [1; zeros(T-1,1)];

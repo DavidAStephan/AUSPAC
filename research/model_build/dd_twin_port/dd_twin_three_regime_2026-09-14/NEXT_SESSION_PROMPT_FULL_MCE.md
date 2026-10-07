@@ -6,7 +6,7 @@ Paste everything below the line into a new Claude Code session opened at `/Users
 
 ## Your task
 
-Implement a **fully functional full-MCE (model-consistent expectations) regime** for the dd-form twin (`dd_twin/`). "Fully functional" means
+Implement a **fully functional full-MCE (model-consistent expectations) regime** for the dd-form twin (`auspac/`). "Fully functional" means
 the MCE build runs **every expectation object production's REGIME=1 runs forward**, solves the full 12-arm standard shock set, and passes the
 three-regime scoreboard's exit test **in the MCE column**. Work autonomously: make decisions as provisional rulings recorded in the register,
 do not pause for review, and finish the rows below or disclose, with measured causes, why one cannot be done. **Do not commit or push unless I ask.**
@@ -19,15 +19,15 @@ do not pause for review, and finish the rows below or disclose, with measured ca
    disclosed MCE deviations).
 3. `research/open project issues.md` §1.-420 to §1.-436 (the last session's work and rulings; newest first).
 4. `research/model_build/dd_twin_port/WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION_2026-09-12.md` §3 (regime architecture and the three bounding devices) and §4 Phase 10.
-5. `dd_twin/aux/STANDING_CLAUSES.md` **v5** (R58–R61: the exit standard is economic plausibility, not resemblance).
+5. `auspac/aux/STANDING_CLAUSES.md` **v5** (R58–R61: the exit standard is economic plausibility, not resemblance).
 6. The ledger: `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md` rows 7.5, 9.2, 10.0–10.4, 11.18, 11.23.
 
 ## Where the MCE regime stands (verify every item against the tree before relying on it)
 
 The last commit is `98566cb2` on branch `dd-twin/three-regime-declared-2026-09-15` (pushed, **not merged** to `main`). Start from that branch.
-The battery of record is `dd_twin/L91A.done`: `EXIT CONDITION MET (R58) -- D1-D5 PASS` in all three regimes.
+The battery of record is `auspac/L91A.done`: `EXIT CONDITION MET (R58) -- D1-D5 PASS` in all three regimes.
 
-The MCE model is **generated** by `dd_twin/model/build_joint_mce.m` (mode `'mce'`) into `consumption_joint_mce.mod` and solved by the
+The MCE model is **generated** by `auspac/model/build_joint_mce.m` (mode `'mce'`) into `consumption_joint_mce.mod` and solved by the
 perfect-foresight harness (`pf_exhibit_setup.m`, `pf_solve_twin.m`, `pf_solve_ramp.m`, `pf_solve_pereq.m`, `pf_termpe.m`).
 
 | production REGIME=1 object | forward in production | twin MCE today |
@@ -82,26 +82,26 @@ perfect-foresight harness (`pf_exhibit_setup.m`, `pf_solve_twin.m`, `pf_solve_ra
 
 - **One `.mod`/harness change per row, through an `apply_<row>.py`** with every anchor asserted exactly once and a NOOP when re-run. Snapshot
   the touched files to `research/model_build/dd_twin_port/lean/snap_<row>/` before applying. Note that `apply_8_5.py` applies by default, with no dry-run mode.
-- **Battery:** `zsh dd_twin/run_step.sh <TAG>` takes about 100 minutes now; the PF leg alone is 40–70. Run it in the background and wait on the
-  token with an `until [ -s dd_twin/<TAG>.done ]` loop. Tags continue from `L92`. Kill a stuck battery with `pkill -f "run_step.sh <TAG>"`
+- **Battery:** `zsh auspac/run_step.sh <TAG>` takes about 100 minutes now; the PF leg alone is 40–70. Run it in the background and wait on the
+  token with an `until [ -s auspac/<TAG>.done ]` loop. Tags continue from `L92`. Kill a stuck battery with `pkill -f "run_step.sh <TAG>"`
   plus the `dd_twin` MATLAB pid **only**: other MATLAB processes on this machine (for example `MCT-PCE`) are not yours.
-- **Smoke-test on a scratch clone first:** copy `dd_twin/` and symlink `dynare`, `research`, `data` and `documentation` into your scratchpad.
+- **Smoke-test on a scratch clone first:** copy `auspac/` and symlink `dynare`, `research`, `data` and `documentation` into your scratchpad.
   Row 10.1 was found exploding at 2T this way before any battery was spent.
-- **Verify that a landed change reached the COMPILED model**, by grepping `dd_twin/model/consumption_joint*.mod`, never trusting a green PILOT.
+- **Verify that a landed change reached the COMPILED model**, by grepping `auspac/model/consumption_joint*.mod`, never trusting a green PILOT.
   L88A was void because a block control aborted and the build silently kept the old parameter.
 - **Read tokens, not exit codes.** A report's mtime older than the battery means that leg did not run.
 - **Walls block and bands do not** (R58). Exit = D1, D2′, D3, D4 anticipation, D5 PASS in the scoreboard
-  (`python3 dd_twin/aux/check_three_regime.py`, selftest 19/19).
+  (`python3 auspac/aux/check_three_regime.py`, selftest 19/19).
 - **After a landing, pay the re-pins:**
   - `python3 research/model_build/dd_twin_port/ecb_ladder_2026-09-02/repin_check_u.py --apply`, with the README §6.2 line by hand;
   - `check_three_regime.py --repin`;
   - `make_twin_regime_table.py`, then check `check_twin_regime_table.py`;
   - any Check MJ/X zero-set moves, adjudicated before ratcheting.
 
-  Then run `zsh dd_twin/aux/run_guard_sweep.sh`. Checks Z, Q and W are by-design disclosures; Check W is SEALED at L91A, so a W FAIL after a
+  Then run `zsh auspac/aux/run_guard_sweep.sh`. Checks Z, Q and W are by-design disclosures; Check W is SEALED at L91A, so a W FAIL after a
   landing is expected until a versioned `freeze_parity_record.py --refreeze --register=...`.
 - **Records per row:** `research/model_build/dd_twin_port/lean/ROW_<id>.md` (predictions **before** the battery, adjudication after), one register entry in
-  `research/open project issues.md`, the ledger row in `WORKFLOW_STATUS.md` (`python3 dd_twin/aux/check_workflow_status.py` must PASS; new
+  `research/open project issues.md`, the ledger row in `WORKFLOW_STATUS.md` (`python3 auspac/aux/check_workflow_status.py` must PASS; new
   rows are also listed in `SYNTHESIS_AND_WORKFLOW.md`), and evidence under `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_<id>/`.
 - **Stop rule:** one build plus one adjudicated fix per row, then REVERT from the snapshot (verify the bytes against the snapshot) and disclose
   the measured cause.

@@ -9,10 +9,10 @@ function out = pf_spiral_present(p, PLO, PHI)
 %   out = pf_spiral_present(p, PLO, PHI)       % an explicit band (controls only)
 %   st  = pf_spiral_present('--selftest')      % ⭐ the controls, which must FAIL on cue
 %
-% THE OBJECT. On the trend-OFF no-shock path the twin runs an unanchored disinflation
+% THE OBJECT. On the trend-OFF no-shock path the auspac runs an unanchored disinflation
 % spiral: the mining capacity chain's mechanical drag feeds slack while the adaptive PIBAR
 % follows realized inflation down, and a host's price-target drift ends up PARKED BETWEEN
-% the twin's real BGP rate (gR, from AU_ELS_L) and its nominal one (gN = gR + au_pi_ss/100)
+% the auspac's real BGP rate (gR, from AU_ELS_L) and its nominal one (gN = gR + au_pi_ss/100)
 % instead of converging to either. That pathology is RULED AND KNOWN (§1.-225(3)) — it is
 % why the trend-off terminal-PE derivation was retired — and this is the direct test of it.
 %
@@ -22,7 +22,7 @@ function out = pf_spiral_present(p, PLO, PHI)
 % ⛔⛔ WHAT THIS IS NOT, AND IT IS THE MOST IMPORTANT LINE IN THE FILE. This is NOT
 % pf_termpe's 0.45 classifier and it does not replace, wrap or soften it. THAT classifier is
 % a LIVE SAFETY ASSERT deciding whether PE* may be pinned for a host; it protects every
-% forward number the twin reports, it is behaving correctly, and §1.-248(4) forbids touching
+% forward number the auspac reports, it is behaving correctly, and §1.-248(4) forbids touching
 % it. This is a SEPARATE negative control that had been using the classifier's EXCEPTION as a
 % PROXY for a question the classifier was never asked. Change the control; leave the
 % classifier alone.

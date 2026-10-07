@@ -17,11 +17,11 @@ check_three_regime.py: D5's and _live_open_walls' W3e regexes read the verdict o
 
 Pre-asserts: the probe report reads `W3E-R PROBE: VALID | record: PASS` and carries the SELECTED line with the pre-ruled
 geometry; consumption_joint.mod is blob 4a329d5e18f9... (the record); a sentinel refuses a second run; every anchor once.
-Run from the repo root:   python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_W3E_REDESIGN.py [--root <dd_twin dir>]
-Then: python3 dd_twin/aux/check_twin_claims.py ; the PF gate (or the next battery) ; Check W re-freeze ; register entry."""
+Run from the repo root:   python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_W3E_REDESIGN.py [--root <auspac dir>]
+Then: python3 auspac/aux/check_auspac_claims.py ; the PF gate (or the next battery) ; Check W re-freeze ; register entry."""
 import pathlib, re, subprocess, sys
 HERE = pathlib.Path(__file__).resolve().parent
-R = HERE.parents[1] / 'dd_twin'
+R = HERE.parents[1] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'W3E-R (register 1.-641, R109)'
@@ -51,10 +51,10 @@ def edit(p, pairs):
     return t
 
 
-GATE = R / 'gates' / 'pf_gates_twin.m'
+GATE = R / 'gates' / 'pf_gates_auspac.m'
 g0 = GATE.read_text()
 if SENT in g0:
-    sys.exit('apply_W3E_REDESIGN: pf_gates_twin.m already carries the sentinel')
+    sys.exit('apply_W3E_REDESIGN: pf_gates_auspac.m already carries the sentinel')
 i0 = g0.index('% W3e: PE reversion under the permanent shock; slow-ec hosts reported, not walled')
 j0 = g0.index('if ~w3e, allpass = false; end', i0) + len('if ~w3e, allpass = false; end')
 OLD_E5 = g0[i0:j0]
@@ -64,13 +64,13 @@ NEW_E5 = r'''% ⚖ W3E-R (@@SENT@@): W3e certifies NEUTRALITY -- each PAC host's
 % permanent shock decays -- on fixed calendar windows of a T* solve whose witness T*+60 must agree to 1 %. The
 % pre-W3E-R speed ratio is kept below as a REPORTED line. Inline loops only: a script-local function cannot see frep.
 assert(W3R_TW == W3R_T + 60 && W3R_TW <= 2*T && W3R_W(3,2) <= W3R_T - 40 && mod(W3R_T - T, 60) == 0, ...
-       'pf_gates_twin: W3E-R geometry');
+       'pf_gates_auspac: W3E-R geometry');
 frep('  LEGACY speed ratio (REPORTED since W3E-R; the pre-W3E-R wall was 5e-2 for ec >= 0.05) at T = %d:\n', T);
 w3h = S.binfo.hosts; w3n = S.binfo.n_hosts; w3leg = nan(2, w3n); w3ec = nan(1, w3n);
 for w3k = 1:w3n
     w3ec(w3k) = M_.params(strcmp(M_.param_names, S.binfo.ec{w3k}));
     w3jm = find(strcmp(pen, ['PE_MCE_' w3h{w3k}]), 1);
-    assert(~isempty(w3jm), 'pf_gates_twin: no PE state matches host %s', w3h{w3k});
+    assert(~isempty(w3jm), 'pf_gates_auspac: no PE state matches host %s', w3h{w3k});
     w3dp = ooP.endo_simul(S.a.ipe(w3jm), S.mlP+(1:T)) - ooC.endo_simul(S.a.ipe(w3jm), S.mlP+(1:T));
     if max(abs(w3dp)) >= 1e-8, w3leg(1, w3k) = mean(abs(w3dp(Wrev))) / max(abs(w3dp)); end
 end
@@ -78,24 +78,24 @@ end
 w3ok = true; w3sol = cell(0, 3); w3C = ooC.endo_simul; w3Tc = T;
 for w3T = (T+60):60:W3R_TW
     w3b = S.fullb; w3b.guess = pf_grow_continue(w3C, S.mlP, w3Tc, w3T, S.a.mldP);
-    [w3oc, w3d] = pf_solve_twin(w3T, S.a, w3b); w3C = w3oc.endo_simul; w3Tc = w3T; w3ok = w3ok && w3d.relres < 1e-10;
+    [w3oc, w3d] = pf_solve_auspac(w3T, S.a, w3b); w3C = w3oc.endo_simul; w3Tc = w3T; w3ok = w3ok && w3d.relres < 1e-10;
     if any(w3T == [W3R_T W3R_TW])
         w3b = S.fullb; w3b.guess = w3C;
-        [w3op, w3d] = pf_solve_twin(w3T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
+        [w3op, w3d] = pf_solve_auspac(w3T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
         w3sol(end+1, :) = {w3T, w3C, w3op.endo_simul}; %#ok<AGROW>
     end
 end
 % NC-R, the data-path negative control: a REAL permanent growth change in the commodity trend (+2.5e-4 every quarter)
 w3aR = aP; w3aR.Xall(1:end, ipc) = w3aR.Xall(1:end, ipc) + 2.5e-4;
 w3b = S.fullb; w3b.guess = w3sol{1, 3};
-[w3or, w3d] = pf_solve_twin(W3R_T, w3aR, w3b); w3ok = w3ok && w3d.relres < 1e-10;
+[w3or, w3d] = pf_solve_auspac(W3R_T, w3aR, w3b); w3ok = w3ok && w3d.relres < 1e-10;
 w3sol(end+1, :) = {W3R_T, w3sol{1, 2}, w3or.endo_simul};          % rows: 1 = T*, 2 = witness, 3 = NC-R
 w3E = nan(3, w3n, 3); w3rho = nan(3, w3n, 2); w3dust = false(3, w3n); w3c = nan(3, w3n); w3G = cell(1, w3n); w3LV = w3G;
 for w3s = 1:3
     w3Ts = w3sol{w3s, 1};
     for w3k = 1:w3n
         w3it = find(strcmp(M_.endo_names, S.binfo.target{w3k}), 1);
-        assert(~isempty(w3it), 'pf_gates_twin: target %s', S.binfo.target{w3k});
+        assert(~isempty(w3it), 'pf_gates_auspac: target %s', S.binfo.target{w3k});
         w3dv = w3sol{w3s, 3}(w3it, S.mlP+(1:w3Ts)) - w3sol{w3s, 2}(w3it, S.mlP+(1:w3Ts));
         w3g = [w3dv(1), diff(w3dv)];
         if w3s == 1, w3G{w3k} = w3g; w3LV{w3k} = w3dv; end
@@ -183,8 +183,8 @@ t = edit(GATE, [
      '% ⚖ ' + SENT + ': W3e certifies a MODEL property -- after a permanent LEVEL shock each PAC host\'s\n'
      '% TARGET GROWTH returns (dg -> 0) -- on fixed calendar windows at a horizon whose witness T*+60 must agree to 1 %.\n'
      '% The pre-W3E-R speed ratio is REPORTED at T = 200 and T*. R6\'s rule (no pin cites a number here) stands.\n', 'E1 header'),
-    ("report = fullfile(root, 'gates', 'pf_gates_twin_report.txt');\n",
-     "report = fullfile(root, 'gates', 'pf_gates_twin_report.txt');\n"
+    ("report = fullfile(root, 'gates', 'pf_gates_auspac_report.txt');\n",
+     "report = fullfile(root, 'gates', 'pf_gates_auspac_report.txt');\n"
      "W3R_T = 320; W3R_TW = W3R_T + 60;                  % W3E-R verdict horizon and invariance witness (" + SENT + ")\n"
      "W3R_W = [96 105; 146 155; 196 205]; W3R_DW = 50;   % the fixed calendar windows M, L1, L2\n"
      "W3R_RHO = " + RHO + ";                               % R109: twice the slower control's (IH/N_MKT) half-life, cap 0.995 -- the probe's number\n",
@@ -218,6 +218,6 @@ t = edit(CTR, [
 ])
 CTR.write_text(t)
 print(f'apply_W3E_REDESIGN: edited {CTR.name} (2 anchors)')
-r = subprocess.run([sys.executable, str(R / 'aux' / 'check_twin_claims.py')], capture_output=True, text=True)
+r = subprocess.run([sys.executable, str(R / 'aux' / 'check_auspac_claims.py')], capture_output=True, text=True)
 print('Check T:', (r.stdout.strip().splitlines() or ['(no output)'])[-1])
 print('apply_W3E_REDESIGN: DONE. Next: the PF gate / the phase battery re-scores the record under W3E-R.')

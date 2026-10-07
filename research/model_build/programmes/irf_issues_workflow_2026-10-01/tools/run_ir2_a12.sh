@@ -16,7 +16,7 @@ SW[a12_ppp0]="au_lambda_ppp=0"         # H2-a: the PPP correction in AU_E_L
 SW[a12_rer0]="au_pq_rer=0"             # H1-c: the real-exchange-rate leg of the price host
 SW[a12_taypi0]="au_taylor_pi_r=0"      # H2-d: the rule's inflation term
 SW[a12_nL1pre]="au_n_pac_L1=0.557"     # H2-c: the pre-LB1 employment lag (a MEASUREMENT, not a proposal to revert R153)
-cd $REPO/dd_twin/model
+cd $REPO/auspac/model
 for tag in a12_base a12_ulc0 a12_wprod1 a12_ecmpq0 a12_ppp0 a12_rer0 a12_taypi0 a12_nL1pre; do
   echo "[$(date '+%H:%M:%S')] $tag [${SW[$tag]}]"
   IRP_ARM=$ARMS IRP_SET="${SW[$tag]}" IRP_TAG=$tag caffeinate -i $M -batch "$D" > $T/../evidence/probe/$tag.log 2>&1

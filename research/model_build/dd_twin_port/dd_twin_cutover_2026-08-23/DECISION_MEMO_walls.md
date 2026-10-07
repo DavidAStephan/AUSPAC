@@ -238,8 +238,8 @@ is the §1.-105 pattern, and this chain has now spent thirteen passes on the las
 Ruled by the principal on 2026-08-23 (*"implement what you recommend"*). Executed under
 `DECISION_RULE_P25.md`, pre-registered before any edit.
 
-* **Option C is live** in `dd_twin/parity/monetary_irf.m` (W-R0) and
-  `dd_twin/parity/pf_monetary_irf.m` (W-PF), and **nowhere else** — `pf_gates_twin`'s `W3e`
+* **Option C is live** in `auspac/parity/monetary_irf.m` (W-R0) and
+  `auspac/parity/pf_monetary_irf.m` (W-PF), and **nowhere else** — `pf_gates_twin`'s `W3e`
   jumper-reversion wall is a correctness assertion, not a parity comparison, and was not touched.
   It still reads `WALLS MISS`, correctly.
 * **Tokens now carry the demotion** (clause K3 forbids a bare pass):

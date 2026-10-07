@@ -20,13 +20,13 @@
 % labour income read beside it because that is the object the B-b sign story turns on.
 %
 % NOTHING IS CHANGED. Every override restored; restoration ASSERTED.
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. Judge by the report token (§1.-66).
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME. Judge by the report token (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'brake_loop_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'brake_loop_probe: CWD must be auspac/model');
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'brake_loop_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin BRAKE-vs-LOOP PROBE (§1.-103 step 3a, 2nd pass; rule DECISION_RULE_F.md, PRE-REGISTERED)\n');
+frep('dd-auspac BRAKE-vs-LOOP PROBE (§1.-103 step 3a, 2nd pass; rule DECISION_RULE_F.md, PRE-REGISTERED)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 200; W7 = 41:200; T7_WALL = 0.01; T7_SHIPPED = 0.06330;
@@ -74,7 +74,7 @@ for k = 1:numel(LEGS)
     R(k).id = L.id; R(k).lab = L.lab; R(k).fam = L.fam;
     for j = 1:numel(L.nms), set_param_value(L.nms{j}, keep.(L.nms{j}) * L.v); end
     try
-        [init, innov0, ~, last] = twin_baseline(T);
+        [init, innov0, ~, last] = auspac_baseline(T);
         sim = simul_backward_model(init, T, innov0);
         rs  = (last+1):(last+T);
         yg  = sim.AU_Y_GAP(rs).data;
@@ -187,7 +187,7 @@ else
     end
     if pF3
         frep('  clause 2: B-c is REFUTED AS A COEFFICIENT CHANGE — closing the level needs x%g of three\n', rmin);
-        frep('  numbers the twin PORTS or IMPOSES from production. The CHANNEL is live (rkb_channel_probe);\n');
+        frep('  numbers the auspac PORTS or IMPOSES from production. The CHANNEL is live (rkb_channel_probe);\n');
         frep('  it is the LEVER that is refuted.\n');
     else
         frep('  clause 4: a rate multiplier of x%g closes the level. B-c is live at a defensible\n', rmin);
@@ -200,7 +200,7 @@ else
         frep('  its own and a design ruling.\n');
     end
     if pF3 && ~pF5
-        verdict = 'OPTION C — nothing in the twin''s coefficient space closes the level defensibly';
+        verdict = 'OPTION C — nothing in the auspac''s coefficient space closes the level defensibly';
         frep('  clause 5: no defensible lever found. Option C (disclose) is drafted for the principal.\n');
     elseif pF3 && pF5
         verdict = 'B-b REFUTED ON SIGN | B-c REFUTED AS A LEVER | NEW OPTION B-d (the loop gain) SCOPED';

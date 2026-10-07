@@ -1,13 +1,13 @@
 % ig1_ih_diag -- DIAGNOSIS ONLY: why does AU_IH grow ~0.29 %/q over the first 40 quarters of the no-shock path?
 % Decomposes diff(log(AU_IH)) term by term (consumption_joint.mod AU_IH equation) and the target AU_IH_TARGET into its legs.
-% Call by name with CWD = dd_twin/model (see ig1_drift_diag.m for the invocation).
+% Call by name with CWD = auspac/model (see ig1_drift_diag.m for the invocation).
 global M_ options_ %#ok<NUSED>
 T = 200;
 out = fullfile(fileparts(fileparts(pwd)), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig1_ih_diag.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s = simul_backward_model(initB, T, innov0B);
 rs = (lastB-11):(lastB+T);                     % 12 quarters of history, then the projection
 G = @(v) s{v}(rs).data; X = @(v) [NaN(12,1); innov0B.(v).data];

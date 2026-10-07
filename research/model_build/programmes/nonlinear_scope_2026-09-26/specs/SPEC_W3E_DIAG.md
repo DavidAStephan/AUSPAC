@@ -93,7 +93,7 @@ Anything else, or adopting it after a variant failed so that the variant passes,
 **Corollary [I]:** if G1 is real, L155A itself probably FAILS a corrected W3e; the fix cannot land D1 or C1b.
 
 ### (e) Measurement plan
-**Common rules:** a clean tree at L155A, CWD dd_twin/model, caffeinate, one MATLAB at a time, never beside a battery. Judge each run by its
+**Common rules:** a clean tree at L155A, CWD auspac/model, caffeinate, one MATLAB at a time, never beside a battery. Judge each run by its
 report token. Variants run only in scratch clones.
 
 **P-W1 `w3e_anatomy_probe.m`** (construction byte-identical to pf_gates_twin.m:36-51, :123-131; PF_SETUP_CACHE=1 allowed)
@@ -184,7 +184,7 @@ report token. Variants run only in scratch clones.
 5. P-W2 H-b on A1 and A2, only if A0 shows s > 2 %.
 
 Then STOP and bring the readings to the principal. Propose nothing to W3e in the same session; D1 and C1b stay reverted.
-**STOP rules:** any K or CY control fails; a variant pilot ABORTED (VOID arm); any change under dd_twin/{model,blocks,simulation,data} on the
+**STOP rules:** any K or CY control fails; a variant pilot ABORTED (VOID arm); any change under auspac/{model,blocks,simulation,data} on the
 real tree.
 
 ## §4 Decisions the principal would face

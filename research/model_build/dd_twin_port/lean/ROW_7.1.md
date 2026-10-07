@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 7.1 — `class_bands.txt` v2: the SIGN column, the missing arms, and the regime fan (instrument-only)
 Tag: L49I (INSTRUMENT-ONLY — no `.mod` change, no battery owed; the 5.2/L48P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5
-Files: dd_twin/parity/class_bands.txt, dd_twin/aux/p_entries.py, dd_twin/aux/p_entries_report.txt, research/model_build/dd_twin_port/lean/ROW_7.1.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5
+Files: auspac/parity/class_bands.txt, auspac/aux/p_entries.py, auspac/aux/p_entries_report.txt, research/model_build/dd_twin_port/lean/ROW_7.1.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_7.1/
 
 ## Object

@@ -3,11 +3,11 @@
 production's LABOUR-AUGMENTING trend, not trend output per worker.
 
 Production (read-only): dln_prod = dln_lambdaN (au_pac.mod:2676), read by rw_gap (:3192), dln_ulc (:2679) and pi_w's (1-lambda_w)*dln_prod.
-Twin today:  AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L = gamma + AU_EFF_L + (AU_LSUP_L - AU_NSUP_L) + CES(log AU_K - AU_ELS_L)   [supply.mod]
+Auspac today:  AU_PROD_TR = AU_YSTAR_L - AU_NSTAR_L = gamma + AU_EFF_L + (AU_LSUP_L - AU_NSUP_L) + CES(log AU_K - AU_ELS_L)   [supply.mod]
              i.e. labour-augmenting efficiency x hours per head PLUS CAPITAL DEEPENING. Under a permanent terms-of-trade gain the capital
              term rises (+0.54 %), the wage block counts it as productivity, and the real product wage falls back where production's holds
              (+1.31 % @Q190) -- the measured cause of row 11.25's last wall (§1.-442).
-Twin after:  AU_PROD_LAB = AU_EFF_L + AU_LSUP_L - AU_NSUP_L    (NEW named identity, supply.mod; efficiency x hours per head, NO capital term)
+Auspac after:  AU_PROD_LAB = AU_EFF_L + AU_LSUP_L - AU_NSUP_L    (NEW named identity, supply.mod; efficiency x hours per head, NO capital term)
              read in place of AU_PROD_TR by AU_RW_L, the wage Phillips curve's au_w_prod_sr*diff(.), the wage O-target, and AU_PIW_GAP.
   - Units: all three trend levels are LOG levels (fraction class), as AU_PROD_TR is; no bridge changes.
   - At a balanced growth path the CES term is constant, so d(AU_PROD_LAB) = d(AU_PROD_TR) there: the BGP rates are unchanged by construction;
@@ -17,7 +17,7 @@ Guards repointed in the same edit: parity/tot_parking.m WALL T6 (the real produc
 gate's W3d3 factor print. Usage: python3 apply_11_26.py --root <repo-root> [--apply]"""
 import argparse, os
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); J = lambda *p: os.path.join(R, 'dd_twin', *p)
+R = os.path.abspath(A.root); J = lambda *p: os.path.join(R, 'auspac', *p)
 EDITS = {
  J('blocks', 'supply.mod'): [
   ("AU_YSTAR_L\nAU_PROD_TR\nAU_U_GAP\nAU_U\n",
@@ -68,7 +68,7 @@ EDITS = {
   ("frep('        dlog P_VA %.6f - dAU_PROD_TR %.6f = %.3e (wall 5e-3) : %s\\n', ...",
    "frep('        dlog P_VA %.6f - dAU_PROD_LAB %.6f = %.3e (wall 5e-3) : %s\\n', ..."),
  ],
- J('gates', 'pf_gates_twin.m'): [
+ J('gates', 'pf_gates_auspac.m'): [
   ("iPT = find(strcmp(M_.endo_names, 'AU_PROD_TR'), 1);", "iPT = find(strcmp(M_.endo_names, 'AU_PROD_LAB'), 1);   % ROW 11.26: the wage block's productivity object"),
   ("    w3d3(end+1) = struct('nm', 'd(dAU_PROD_TR)', 'v', dp);", "    w3d3(end+1) = struct('nm', 'd(dAU_PROD_LAB)', 'v', dp);"),
  ],

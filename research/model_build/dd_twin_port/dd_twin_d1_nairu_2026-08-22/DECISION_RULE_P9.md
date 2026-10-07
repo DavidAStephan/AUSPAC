@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-109 clause 5 → PASS 8 → here. Probe `dd_twin/probes/pf_horizon_ext_probe.m`, a second
+Register §1.-109 clause 5 → PASS 8 → here. Probe `auspac/probes/pf_horizon_ext_probe.m`, a second
 successor (`pf_fixedpoint_probe.m` and `pf_horizon_probe.m` are both left untouched so PASSES 6–8's
 reports survive). **Report-only; `res_carry` default stays `'none'`; no battery re-run; nothing
 shipped; WALL T7 not re-scoped.**

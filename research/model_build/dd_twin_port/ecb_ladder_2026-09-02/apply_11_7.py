@@ -42,7 +42,7 @@ tree-state line.
 import os, sys, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-F = os.path.join(ROOT, 'dd_twin', 'probes', 'class_table_probe.m')
+F = os.path.join(ROOT, 'auspac', 'probes', 'class_table_probe.m')
 
 OLD_PASS = """p5_pass = strcmp(shaEntry, shaExit) && ...
           isempty(strtrim(dynstat)) && strcmp(strtrim(pinEntry), strtrim(pinExit)) && ...

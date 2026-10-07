@@ -20,7 +20,7 @@ Three independent mechanical legs, each `[stated]`:
 
 | # | measurement | source |
 |---|---|---|
-| 1 | The twin's **mint already reproduces the frozen literal**: `h_pac_pQ_nm_var_tau_GST_gap_lag_1  mint +0.0144757242650596  frozen +0.0144757242650596  |d| 3.123e-17` — and *"matched 23 of 23 frozen literals"* | `dd_twin/blocks/pQ_nm_design2_mint.txt:44` |
+| 1 | The twin's **mint already reproduces the frozen literal**: `h_pac_pQ_nm_var_tau_GST_gap_lag_1  mint +0.0144757242650596  frozen +0.0144757242650596  |d| 3.123e-17` — and *"matched 23 of 23 frozen literals"* | `auspac/blocks/pQ_nm_design2_mint.txt:44` |
 | 2 | The mint file is a **generated clone of production's read-only satellite**, carrying `rho_tau_GST = 0.90` and `a_pQ_GST = 0.05` verbatim. It never reads the twin's live block or the twin's data. | `pQ_nm_design2.mod:1-2, 103, 137, 231-236` |
 | 3 | `build_joint` copies mint h-values into the joint **verbatim** — verified on the neighbouring slot: mint `pi_m +0.0003193509168675` vs joint `h_pac_pq_component2_var_AU_PI_M_lag_1 = 0.0003193509168674915`, identical to 16 s.f. | `consumption_joint_pf.mod:1115` |
 
@@ -100,14 +100,14 @@ without re-testing it against that object's own dependency set.*
 
 | # | file | change |
 |---|---|---|
-| 1 | `dd_twin/blocks/prices.mod` | declare `AU_TAU_GST_GAP` + `AU_TAU_GST_tmp`, `res_pq_taugst` |
+| 1 | `auspac/blocks/prices.mod` | declare `AU_TAU_GST_GAP` + `AU_TAU_GST_tmp`, `res_pq_taugst` |
 | 2 | " | `[name='AU_TAU_GST_GAP']  AU_TAU_GST_GAP = au_tau_gst_rho*AU_TAU_GST_GAP(-1) + res_pq_taugst;` — the **BELIEF** AR(1) the mint sees (`aux_pQ_nm.mod:208`) |
 | 3 | " | `[name='AU_TAU_GST_LIVE', rename='AU_TAU_GST_tmp->AU_TAU_GST_GAP']  AU_TAU_GST_tmp = au_tau_gst_rho*AU_TAU_GST_tmp(-1) + au_tau_gst_y*AU_Y_GAP(-1) + res_pq_taugst;` — the **LIVE** law (`au_pac.mod:3345`) |
 | 4 | " | add `'AU_TAU_GST_GAP'` to `var_model(esat_pq)` eqtags |
 | 5 | " | add `+ au_pq_hat_gst*AU_TAU_GST_GAP(-1)` to `AU_PQ_HAT` — production's `a_pQ_GST` leg, **NO bridge** (percent-on-percent, as `a_pQ_w`) |
-| 6 | `dd_twin/blocks/prices.m` | build `dbase.AU_TAU_GST_GAP` by the sibling recursion, **ABOVE** the `AU_PQ_HAT` loop and above every `dyn_ols` (traps 11, 17); add the leg to that loop; port the three params; update the report |
-| 7 | `dd_twin/aux/check_belief_fidelity.py` | `'AU_TAU_GST_GAP': 'tau_GST_gap'` in the name map |
-| 8 | `dd_twin/aux/coverage_inventory.csv` | regenerate; `tau_GST_gap` → `PORT` |
+| 6 | `auspac/blocks/prices.m` | build `dbase.AU_TAU_GST_GAP` by the sibling recursion, **ABOVE** the `AU_PQ_HAT` loop and above every `dyn_ols` (traps 11, 17); add the leg to that loop; port the three params; update the report |
+| 7 | `auspac/aux/check_belief_fidelity.py` | `'AU_TAU_GST_GAP': 'tau_GST_gap'` in the name map |
+| 8 | `auspac/aux/coverage_inventory.csv` | regenerate; `tau_GST_gap` → `PORT` |
 
 ⚠ **Trap 18 discharged before the battery:** the only names introduced are new
 (`AU_TAU_GST_GAP`, `AU_TAU_GST_tmp`, `res_pq_taugst`, `au_tau_gst_rho`, `au_tau_gst_y`,

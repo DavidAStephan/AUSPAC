@@ -1,15 +1,15 @@
 % nl6_c1b_controls -- ROW NL6-C1b controls (SPEC_NL6-C.md, sec3 C-NL6-4 block-side / C-NL6-6, sec2 C1b no-shock
-% bounds). POST-BUILD (apply_NL6C1b.py already applied to dd_twin), R0, T=200, CWD dd_twin/model. Same shock/
+% bounds). POST-BUILD (apply_NL6C1b.py already applied to auspac), R0, T=200, CWD auspac/model. Same shock/
 % snapshot mechanics as nl5_d3_controls.m / nl_baseline_snap.m.
 %
 % ⚠ NEEDS A PRE-BUILD REFERENCE, WHICH THIS SCRIPT DOES NOT AND MUST NOT CREATE (it can only run AFTER the row
-% is applied, by which time "before" no longer exists on disk). Before applying apply_NL6C1b.py, from dd_twin/model:
+% is applied, by which time "before" no longer exists on disk). Before applying apply_NL6C1b.py, from auspac/model:
 %
 %     NL_TAG=NL6C1bpre NL_SNAP=save matlab -batch "nl_baseline_snap"
 %
 % (nl_baseline_snap.m's own V list was extended by this row, ROW NL6-C1b, to add AU_NFA_GDP/AU_TB_GAP/AU_S_GAP --
-% already landed in that file, NOT part of apply_NL6C1b.py's sentinel-gated dd_twin edits, since nl_baseline_snap.m
-% is a research/ script, not a dd_twin one.) This writes
+% already landed in that file, NOT part of apply_NL6C1b.py's sentinel-gated auspac edits, since nl_baseline_snap.m
+% is a research/ script, not a auspac one.) This writes
 % research/model_build/programmes/nonlinear_scope_2026-09-26/nl_snap_NL6C1bpre.mat. If that file is missing, this script prints the
 % instruction above and STOPS rather than inventing a "before" state.
 %
@@ -35,7 +35,7 @@
 % SAME nl_baseline_snap.m idiom nl2_a3_t0.m / nl5_d2_controls.m already use, so "nothing moved" and "the edit
 % was never applied" are told apart (sec2's own point: "An unapplied edit would give the same 'nothing moved',
 % so C-NL6-4 and the mod_sha1 change separate the two").
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_c1b_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_c1b_controls: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
@@ -73,7 +73,7 @@ frep('\nconsumption_joint.mod %s -- must differ from the record''s pre-row sha (
 frep('changes for C1b and C1c, not for C2).\n');
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s0 = simul_backward_model(initB, T, innov0B);
 rs = (lastB+1):(lastB+T);
 
@@ -101,7 +101,7 @@ ref = fullfile(repo, 'research', 'model_build/programmes/nonlinear_scope_2026-09
 if ~isfile(ref)
     frep('  PRE-BUILD REFERENCE NOT FOUND at %s\n', ref);
     frep('  This script CANNOT invent a "before" state after the row has landed. Before applying apply_NL6C1b.py,\n');
-    frep('  from dd_twin/model, run:\n');
+    frep('  from auspac/model, run:\n');
     frep('      NL_TAG=NL6C1bpre NL_SNAP=save matlab -batch "nl_baseline_snap"\n');
     frep('  (nl_baseline_snap.m''s V list already carries AU_NFA_GDP/AU_TB_GAP/AU_S_GAP, ROW NL6-C1b.) Re-run this\n');
     frep('  script once that file exists. STOPPING -- printed instructions, not run.\n');

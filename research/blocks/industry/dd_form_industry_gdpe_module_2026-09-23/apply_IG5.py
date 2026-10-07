@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apply_IG5.py -- ROW IG5 (ROW_IG5_SPEC.md; the principal's rulings §1.-551): industry employment, N = sum of N_i.
-  IG5-D   sector employment HISTORIES from ABS Labour Account SHARES applied to the LFS AU_N (dd_twin/emp_division_shares.m, one source);
+  IG5-D   sector employment HISTORIES from ABS Labour Account SHARES applied to the LFS AU_N (auspac/emp_division_shares.m, one source);
           the leaves' add-factors AU_NADJ_* become time-varying on history (they carry the care-economy and farm trends), held at launch;
           the sector shares READ from those histories over the launch window (were production's typed 0.02 / 0.31 / 0.026).
   HOST    MARKET employment AU_N_MKT is the PAC host (the ported speeds kept); its O-target is labour-supply-consistent market employment
@@ -15,7 +15,7 @@ Anchors asserted ONCE; a sentinel refuses a second run. Never run with stderr su
 import pathlib, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-R = REPO / 'dd_twin'
+R = REPO / 'auspac'
 SENT = 'ROW IG5 (register 1.-553)'
 
 
@@ -89,7 +89,7 @@ edit('data/build_sector_layer.m', [
 
 # ---------------------------------------------------------------- simulation/identities (AU_N the identity sum; AU_NSTAR_MKT_L)
 edit('simulation/identities/model.inc', [
-    ("[name='AU_N_MKT', type='longrun']\nAU_N_MKT = AU_N - AU_N_M - AU_N_NMK - AU_N_AG;   // MARKET employment is the RESIDUAL of the aggregate the twin's one host determines: adding-up is exact\n",
+    ("[name='AU_N_MKT', type='longrun']\nAU_N_MKT = AU_N - AU_N_M - AU_N_NMK - AU_N_AG;   // MARKET employment is the RESIDUAL of the aggregate the auspac's one host determines: adding-up is exact\n",
      f"[name='AU_N', type='longrun']\nAU_N = AU_N_MKT + AU_N_M + AU_N_NMK + AU_N_AG;   // {SENT}: total employment is the SUM of the industries' (P-1): market from its PAC host, the three others from their output-driven leaves\n\n"
      f"[name='AU_NSTAR_MKT_L', type='longrun']\nAU_NSTAR_MKT_L = log(exp(AU_NSTAR_L) - AU_N_M - AU_N_NMK - AU_N_AG);   // {SENT}: labour-supply-consistent MARKET employment (trend employment at the NAIRU less what the output-driven sectors employ) -- the market host's O-target driver, read at a lag\n",
      'the AU_N_MKT residual identity'),
@@ -100,7 +100,7 @@ ENDO = R / 'simulation/identities/endogenous.inc'
 et = ENDO.read_text()
 assert et.count('\tAU_N_MKT\n') == 1, 'identities endogenous: AU_N_MKT line'
 ENDO.write_text(et.replace('\tAU_N_MKT\n', '\tAU_N\n\tAU_NSTAR_MKT_L\n'))
-print('apply_IG5: edited dd_twin/simulation/identities/endogenous.inc')
+print('apply_IG5: edited auspac/simulation/identities/endogenous.inc')
 
 # ---------------------------------------------------------------- blocks/employment.mod (the market host)
 edit('blocks/employment.mod', [
@@ -110,7 +110,7 @@ edit('blocks/employment.mod', [
     ('  AU_DLN_N1 = diff(log(AU_N(-1)));\n', '  AU_DLN_N1 = diff(log(AU_N_MKT(-1)));\n', 'AU_DLN_N1'),
     ('  diff(log(AU_N)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N(-1)))\n  + au_n_pac_L1*diff(log(AU_N(-1)))\n',
      f'  // {SENT}: the host is MARKET employment. Production\'s ported speeds are kept (its host is non-mining employment, 98 % of the\n'
-     '  // total; the twin\'s market host is 65 %): DISCLOSED. The native NLS fit on the market series is reported beside the port.\n'
+     '  // total; the auspac\'s market host is 65 %): DISCLOSED. The native NLS fit on the market series is reported beside the port.\n'
      '  diff(log(AU_N_MKT)) = au_ecm_pac_n*(AU_N_TARGET(-1) - log(AU_N_MKT(-1)))\n  + au_n_pac_L1*diff(log(AU_N_MKT(-1)))\n', 'the host'),
     ('  + res_AU_N;\n', '  + res_AU_N_MKT;\n', 'the host residual'),
     ('  AU_N_tmp = au_emp_tar_const + au_emp_scale*AU_NSTAR_L(-1) + res_AU_N_O;\n',
@@ -161,7 +161,7 @@ edit('blocks/supply.m', [
      "fprintf(fid, '  au_share_n_m / _nmk / _ag MOVED (ROW IG5): ABS Labour Account shares, generated into simulation/identities by build_sector_layer.m\\n');\n", 'the nmkt_share report line'),
     ("for r34 = {'au_share_n_m','share_n_m'; 'au_share_n_nmk','share_n_nmk'; 'au_share_n_ag','share_n_ag'; 'au_n_q_m','n_q_m';",
      "for r34 = {'au_n_q_m','n_q_m';", 'the ported-constants report'),
-    ("fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the twin''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\\n', 'au_nsec', pval('au_nsec'));\n",
+    ("fprintf(fid, '  %-24s = %+.10f   (IMPOSED, STAGE M4: the auspac''s VISIBLE SWITCH -- 0 = the host''s gap alone, 1 = production''s four-sector composite)\\n', 'au_nsec', pval('au_nsec'));\n",
      "fprintf(fid, '  au_nsec / au_nmkt_share / AU_N_LEVEL_AGG RETIRED (ROW IG5): the u-gap reads the exact sum of the industries'' employment\\n');\n", 'the au_nsec report line'),
     ("     'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', 'AU_N_LEVEL_AGG', ...\n", "     'AU_NLEAF_M', 'AU_NLEAF_NMK', 'AU_NLEAF_AG', ...   % ROW IG5: AU_N_LEVEL_AGG RETIRED\n", 'the cherrypick list'),
 ])
@@ -172,7 +172,7 @@ t = alt.read_text()
 old_h = "% ⛔ NOT CALLED BY ANY BUILDER SINCE 2026-09-16: row 12.7 was KILLED on L97B (register §1.-450).\n"
 assert t.count(old_h) == 1, 'apply_live_n_target header'
 t = t.replace(old_h, "% ⛔ [superseded 2026-09-23, ROW IG5: this header said 'NOT CALLED BY ANY BUILDER SINCE 2026-09-16' -- FALSE since ROW N1.12:\n"
-              "%   build_joint.m and build_joint_pf.m BOTH call it, with legs = DD_TWIN_NLEG]. Row 12.7 was KILLED on L97B (register §1.-450).\n")
+              "%   build_joint.m and build_joint_pf.m BOTH call it, with legs = AUSPAC_NLEG]. Row 12.7 was KILLED on L97B (register §1.-450).\n")
 n0 = t.count("au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: ")
 assert n0 == 3, f'apply_live_n_target: au_n_mkt_w assignments {n0}'
 t = t.replace("au_n_mkt_w = %.16g;   // share_n_nm - share_n_nmk - share_n_ag, READ: production''s n_hat drives the MARKET employment clone only",
@@ -182,11 +182,11 @@ t = t.replace("n_mkt_w = pprod('share_n_nm') - pprod('share_n_nmk') - pprod('sha
               f"n_mkt_w = 1;   % {SENT}: the host IS market employment, so its target's live legs carry weight 1 (was production's market clone weight)")
 t = t.replace("assert(n_mkt_w > 0 && n_mkt_w < 1, ...", "assert(n_mkt_w > 0 && n_mkt_w <= 1, ...")
 alt.write_text(t)
-print('apply_IG5: edited dd_twin/model/apply_live_n_target.m')
+print('apply_IG5: edited auspac/model/apply_live_n_target.m')
 
 # ---------------------------------------------------------------- the readers of res_AU_N / the host name
 for rel, pairs in [
-    ('parity/twin_baseline.m', [("dbase{'res_AU_N'}      = [];", "dbase{'res_AU_N_MKT'}  = [];   % ROW IG5: the market host's residual"),
+    ('parity/auspac_baseline.m', [("dbase{'res_AU_N'}      = [];", "dbase{'res_AU_N_MKT'}  = [];   % ROW IG5: the market host's residual"),
                                 ("'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W', ...", "'res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W', ...")]),
     ('gates/pilot_gate.m', [("dbase{'res_AU_N'}      = [];", "dbase{'res_AU_N_MKT'}  = [];   % ROW IG5")]),
     ('parity/tot_parking.m', [("'res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W'};", "'res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W'};   % ROW IG5")]),
@@ -202,7 +202,7 @@ for rel in ['probes/pf_hosts_loo_probe.m', 'probes/pf_price_host_rate_probe.m', 
     p.write_text(t.replace("'res_AU_N'", "'res_AU_N_MKT'"))
     print(f'apply_IG5: {rel}: {k} res_AU_N -> res_AU_N_MKT')
 
-edit('gates/pf_gates_twin.m', [
+edit('gates/pf_gates_auspac.m', [
     ("iNN = find(strcmp(M_.endo_names, 'AU_N'), 1);\n", "iNN = find(strcmp(M_.endo_names, 'AU_N_MKT'), 1);   % ROW IG5: the employment HOST is market employment (AU_N is their identity sum)\n", 'iNN'),
     ("iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_N'), 1);", "iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_N_MKT'), 1);   % ROW IG5", 'iPEN'),
     ("if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_N', dev(iPEN)}; end", "if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_N_MKT', dev(iPEN)}; end", 'w6 PE row'),
@@ -227,7 +227,7 @@ t = t.replace(",'AU_NSTAR_MKT_L','AU_N_LEVEL_AGG'", ",'AU_NSTAR_MKT_L'")
 (R / 'probes/sector_layer_probe.m').write_text(t)
 
 edit('aux/check_belief_fidelity.py', [("    ('n_nm',   'AU_N',      'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250'),",
-                                       "    ('n_nm',   'AU_N_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: the twin host is MARKET employment'),", 'the Check B host row')],
+                                       "    ('n_nm',   'AU_N_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: the auspac host is MARKET employment'),", 'the Check B host row')],
      sentinel=False)
 print('apply_IG5: done')
 
@@ -239,8 +239,8 @@ assert len(hit) == 1, 'coverage map: ln_n_level row'
 L[hit[0]] = ("ln_n_level | AU_N_LEVEL | DDFORM | au_pac.mod:2196, the four-sector employment gap. ⭐ ROW IG5 (register §1.-553, 2026-09-23): EXACT -- "
              "AU_N is the SUM of the industries' employment (market from its PAC host, mining/non-market/farm from their output-driven leaves, "
              "ABS Labour Account shares on history), so its gap AU_N_LEVEL IS the four-sector gap and needs no composite; AU_N_LEVEL_AGG and au_nsec RETIRED. "
-             "DDFORM: production weights a market CLONE's gap at share_n_nm - share_n_nmk - share_n_ag and adds the leaves (au_pac.mod:2196); the twin's "
+             "DDFORM: production weights a market CLONE's gap at share_n_nm - share_n_nmk - share_n_ag and adds the leaves (au_pac.mod:2196); the auspac's "
              "hosts are the industries themselves. [superseded 2026-09-23, ROW IG5] PARTIAL on AU_N_LEVEL_AGG (the M4 composite, §1.-512).")
 cm.write_text('\n'.join(L))
-print('apply_IG5: edited dd_twin/aux/coverage_map_pin.txt')
+print('apply_IG5: edited auspac/aux/coverage_map_pin.txt')
 print('apply_IG5: complete')

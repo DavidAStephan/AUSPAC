@@ -2,7 +2,7 @@
 % READ), R0, the RECORD model and the scratch joint consumption_joint_dp5t0.mod (the host leg re-pointed to diff(log(AU_Q_NM)), au_n_dy
 % held at the record value): 100*dlog of AU_YER, AU_Q_NM, AU_Q_NMK, AU_G, AU_N_MKT, AU_N_NMK, AU_N and the u-gap at Q1..Q8, and the
 % host's growth-leg contribution au_n_dy*dlog(regressor). Disclosure only; never a STOP. CWD = repo root.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_decisions_2026-09-28', 'evidence', 'dp5', 'tier0_mechanism.txt');
@@ -15,7 +15,7 @@ H = 40; Q = 1:8;
 for mdl = {'consumption_joint', 'consumption_joint_dp5t0'}
     dynare(mdl{1}, 'stochastic', 'nopreprocessoroutput', 'notime');
     ip = @(n) find(strcmp(M_.param_names, n)); dy = M_.params(ip('au_n_dy'));
-    [init, innov0, exon, last] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+    [init, innov0, exon, last] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
     jg = find(strcmp(exon, 'res_AU_G')); X = innov0.data; X(1, jg) = X(1, jg) + gimp; s = simul_backward_model(init, H, dseries(X, last+1, exon));
     rep('\n==== %s (au_n_dy %.4f)\n  %-36s%s\n', mdl{1}, dy, 'quarter', sprintf('%9s', strcat('Q', string(Q))));
     for v = {'AU_YER', 'AU_Q_NM', 'AU_Q_NMK', 'AU_G', 'AU_N_MKT', 'AU_N_NMK', 'AU_N'}

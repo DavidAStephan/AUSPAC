@@ -2,9 +2,9 @@
 """apply_E1m.py -- ROW E1-m (register 1.-603): R89 on the import host (not a PAC host; production's growth-form ECM). The EC speed and the
 lag are fitted by OLS in the compiled equation's form (the demand leg dIAD - G_IAD 1:1, the unit elasticity inside AU_M_O, no constant);
 a speed with |t| < 1.96 keeps its ported value and the other is re-fitted CONDITIONAL on it (E1-ih's two-step). Adoption iff |t| >= 1.96.
-Usage: python3 apply_E1m.py --root <dd_twin dir>"""
+Usage: python3 apply_E1m.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-m (register 1.-603)'
 def edit(rel, pairs):

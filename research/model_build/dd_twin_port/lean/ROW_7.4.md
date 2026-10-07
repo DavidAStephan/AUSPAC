@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 7.4 — the class table into the battery, and the two REFUSED cells given a documented route
 Tag: L50A (BATTERY OF RECORD — shared with rows 7.5 and 7.6)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ eab3e7a3   <!-- v2: this row is the first scored under 3′ -->
-Files: dd_twin/probes/class_table_probe.m, dd_twin/probes/hyb_class_shocks_probe.m, dd_twin/probes/run_class_table_probe.m, dd_twin/run_step.sh, dd_twin/aux/check_three_regime.py, research/model_build/dd_twin_port/lean/ROW_7.4.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ eab3e7a3   <!-- v2: this row is the first scored under 3′ -->
+Files: auspac/probes/class_table_probe.m, auspac/probes/hyb_class_shocks_probe.m, auspac/probes/run_class_table_probe.m, auspac/run_step.sh, auspac/aux/check_three_regime.py, research/model_build/dd_twin_port/lean/ROW_7.4.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_7.4/
 
 ## Object
@@ -57,7 +57,7 @@ history. *"Hardcoded baselines have silently decoupled from the model at least t
 
 **Clause line:** 1 PASS (PILOT ALL PASS; `fx_ok` R0/PF/HY; `pf_e2_e3` ALL WALLS PASS; `pf_phase2`
 PASS) · 2 disclosure · 3′ no LOST sign · 4 clean · 5 not engaged. ⚖ **LAND.**
-**Pins:** `dd_twin/aux/three_regime_pin.txt` **established** by an explicit `--repin` (a hand
+**Pins:** `auspac/aux/three_regime_pin.txt` **established** by an explicit `--repin` (a hand
 action): INSIDE 12/13/15 of 39, 14 beyond-2× cells, 18 D3 OPENs, 1 open wall (`W3e`, row 11.2).
 
 ## PHASE-7 CLOSE-OUT — battery `L50D`, one model state, every artefact fresh

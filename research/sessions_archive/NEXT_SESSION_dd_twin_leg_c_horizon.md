@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a1f9f31c (WORKING TREE DIRTY — §1.-81/§1.-82/§1.-83/§1.-84 all uncommitted) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-21 -->
 
 **Read first, in order:** register §1.-84 (and §1.-81(6)-(8) for LEG C's history);
-`dd_twin/README.md` §1.-84 bullet; `research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/FINDINGS.md`
+`auspac/README.md` §1.-84 bullet; `research/model_build/dd_twin_port/dd_twin_step_ii_2026-08-21/FINDINGS.md`
 + its three decision rules. Memory: `project_dd_twin_step_ii_2026_08_21`.
 
 ⚠ The tree is DIRTY across four uncommitted sessions. Leave it dirty; the human commits.

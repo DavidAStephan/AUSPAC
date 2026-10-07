@@ -24,14 +24,14 @@
 %        The wedge is a LEVEL function w(x); what enters AU_DLN_C is its own first difference.
 %        Reader: AU_DLN_C (already a flow, no propagation needed).
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); nl4_e2_t0"
 % NEVER run(). dseries names checked with ismember(nm, s.name), never isfield.
 %
 % ⚠ MATLAB SCRIPT-FUNCTION RULE: every local function used below is defined in ONE block at the
 % very END of this file. Local functions take EXPLICIT ARGS ONLY -- no closures over script vars.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e2_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e2_t0: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks')); addpath(fullfile(root, 'data'));
 global M_ options_
@@ -120,7 +120,7 @@ frep('ALL KNOWN ANSWERS PASS (no spec erratum found for E2; every K reproduces t
 frep('\n================================================================================\nNO-SHOCK BASELINE (T=200, T=400): per-object T0-ARG, K0-style wedge levels, negative controls\n');
 NS = struct();
 for Th = [200 400]
-    [initB, innov0B, exonB, lastB] = twin_baseline(Th);
+    [initB, innov0B, exonB, lastB] = auspac_baseline(Th);
     s0 = simul_backward_model(initB, Th, innov0B);
     assert(all(ismember(REQNAMES, s0.name)), 'nl4_e2_t0: one of the required names missing from the R0 backward dseries at T=%d', Th);
     rs = (lastB + 1):(lastB + Th);
@@ -165,10 +165,10 @@ frep('rangeOLS = %s:%s (%d obs); Delta const = mean(delta lagged) over rangeOLS 
      char(rangeOLS(1)), char(rangeOLS(end)), numel(idxOLS), dconst);
 win = max(1, kH-11):kH;
 winmean = mean(delta_lag(win(isfinite(delta_lag(win)))));
-frep('12q launch-window (twin_baseline.m res_window=12) mean of delta lagged = %.8f  (the rebase''s add-factor absorbs a level shift of about this size)\n', winmean);
+frep('12q launch-window (auspac_baseline.m res_window=12) mean of delta lagged = %.8f  (the rebase''s add-factor absorbs a level shift of about this size)\n', winmean);
 
 % ================================================================================ ARM TABLE: 15 LR arms, READ from lr_probe.m's addA table (never typed)
-frep('\n================================================================================\nARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m''s addA table, never typed)\n');
+frep('\n================================================================================\nARM TABLE (15 LR arms, read from auspac/probes/lr_probe.m''s addA table, never typed)\n');
 CLS = shock_defs('class');
 ctabf = fullfile(root, 'probes', 'class_table_report.txt');
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');

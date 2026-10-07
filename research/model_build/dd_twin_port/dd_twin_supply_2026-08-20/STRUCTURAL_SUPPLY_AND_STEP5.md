@@ -55,8 +55,8 @@ is a genuine trend rather than a ~20-quarter-lagging average.
 | `AU_PROD_TR` | cumulated trailing-mean of measured productivity | **`Y*/N*`**, the production function's own, with a wp1044 Eq-7 **broken deterministic** efficiency trend |
 | `AU_UBAR` | 40-quarter **one-sided** trailing mean of `u` | production's own NAIRU proxy — full-history two-sided HP(1e5) |
 
-Everything is built in `dd_twin/data/build_dbase.m` and recorded in
-`dd_twin/data/supply_construction_report.txt`.
+Everything is built in `auspac/data/build_dbase.m` and recorded in
+`auspac/data/supply_construction_report.txt`.
 
 ### 1.2 The production function
 
@@ -364,8 +364,8 @@ had gone back.
 ## Reproduce
 
 ```
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_pilot.m')"        # everything
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_design2_mint.m')" # the six mints
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/gates/run_gate_only.m')"
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/parity/run_parity.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_pilot.m')"        # everything
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_design2_mint.m')" # the six mints
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/gates/run_gate_only.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_parity.m')"
 ```

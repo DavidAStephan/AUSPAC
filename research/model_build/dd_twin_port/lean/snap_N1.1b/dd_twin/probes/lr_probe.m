@@ -16,7 +16,7 @@
 %       FR-BDF, MARTIN) exhibits base drift in the price LEVEL after a temporary nominal shock; the charter's LR1 row already
 %       treats price levels as a design output. Real levels and stock ratios are walled.
 %   (2) LR4's permanent target shift is a PERMANENT residual on AU_PIBAR's own law, sized (1-lambda)(1-omega)*0.25 so the
-%       law's fixed point moves by exactly 0.25 %/q = 1 pp annualised (lambda, omega READ from the compiled M_.params). The twin
+%       law's fixed point moves by exactly 0.25 %/q = 1 pp annualised (lambda, omega READ from the compiled M_.params). The auspac
 %       carries no separate target-level parameter an exogenous path can move; this is the exact equivalent of au_pi_ss + 0.25
 %       inside that one equation.
 %   (3) Temporary arm SIZES are the class table's own normalised impulses, PARSED from class_table_report.txt (never typed);
@@ -25,12 +25,12 @@
 %
 % UNITS: '%' = 100*log-difference; 'pp' = percentage points of a percent-class object (fraction-class gaps *100, visible
 % below); 'pp_ann' = annualised pp (4 * a %/q difference). Stock proxies: cumulated flow balances (AU_B_ROW, AU_B_G are
-% FRACTION-of-GDP flows, *100 visible) -- the twin has no NFA or debt STOCK object (ledger row 8.1); the proxy is labelled.
+% FRACTION-of-GDP flows, *100 visible) -- the auspac has no NFA or debt STOCK object (ledger row 8.1); the proxy is labelled.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ and probes/ on the path. MATLAB may segfault at teardown after
 % PF runs (§1.-66) -- judge by the report token (last line: "LR NEUTRALITY PROBE: ...").
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'lr_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 report  = fullfile(root, 'probes', 'lr_neutrality_report.txt');
@@ -45,7 +45,7 @@ t0 = tic;
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('dd-form LR NEUTRALITY PROBE -- Phase N0 (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.\n');
-[~, sha] = system(sprintf('cd %s && git --no-pager hash-object dd_twin/model/consumption_joint.mod', repo));
+[~, sha] = system(sprintf('cd %s && git --no-pager hash-object auspac/model/consumption_joint.mod', repo));
 frep('run stamp: %s | consumption_joint.mod %s | T=%d, half-horizon %d\n', ...
      char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha(1:min(12,end))), T, H);
 frep('row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T | verdict\n');
@@ -109,7 +109,7 @@ VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU
         'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_W','AU_RW_L','AU_S_GAP','AU_S_BAR','AU_B_ROW','AU_B_G','AU_GOV_DEBT_RES', ...
         'AU_NFA_BAR','AU_UBAR_EFF','AU_PIBAR'};
 
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 rs = (lastB+1):(lastB+T);
 sim0 = simul_backward_model(initB, T, innov0B);
 P0.R0 = paths_ds(sim0, VARS, rs);
@@ -137,7 +137,7 @@ okM = false; PATH.MCE = cell(nA,1); WHY.MCE = repmat({'regime not selected (LR_R
 if any(strcmp(REGSEL, 'MCE'))
 S0 = pf_exhibit_setup(T/2);                 % PESTAR derived at 2*(T/2) = T and held fixed; a.Xall carries T rows
 b0 = S0.fullb; b0.guess = S0.oo2T0.endo_simul;
-[oo0, d0] = pf_solve_twin(T, S0.a, b0);
+[oo0, d0] = pf_solve_auspac(T, S0.a, b0);
 okM = d0.ok && d0.relres < 1e-10;
 frep('MCE NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e (seed: pf_exhibit_setup''s 2T fixed-point solve) : %s\n', T, d0.ok, d0.relres, string(okM));
 PATH.MCE = cell(nA,1); WHY.MCE = cell(nA,1); ROUTE.MCE = cell(nA,1);
@@ -151,8 +151,8 @@ if okM
         end
         a_arm.shock = A(k).size; a_arm.shape = shape_of(A(k), T);
         b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul;
-        [oo1, d1] = pf_solve_twin(T, a_arm, b1);
-        ROUTE.MCE{k} = 'pf_solve_twin';
+        [oo1, d1] = pf_solve_auspac(T, a_arm, b1);
+        ROUTE.MCE{k} = 'pf_solve_auspac';
         if ~(d1.ok && isfinite(d1.relres) && d1.relres < 1e-10)
             b2 = b1; b2.pereq = 0;
             [oo1, d1b] = pf_solve_pereq(T, a_arm, b2);
@@ -177,7 +177,7 @@ PATH.HY = cell(nA,1); WHY.HY = repmat({'regime not selected (LR_REGIMES)'}, nA, 
 if any(strcmp(REGSEL, 'HY'))
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH] = twin_baseline(T);
+[initH, innov0H, exonH, lastH] = auspac_baseline(T);
 enames = M_.endo_names; xnamesB = M_.exo_names;
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag);
@@ -188,7 +188,7 @@ bHyb = build_joint_mce(struct('mode', 'hybrid', 'fin', true));
 frep('HY MODEL BUILT HERE: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode', 'relative', 'auxinit', true);
 [oo0h, d0h] = pf_solve_ramp(T, a0h, opt);
 okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;

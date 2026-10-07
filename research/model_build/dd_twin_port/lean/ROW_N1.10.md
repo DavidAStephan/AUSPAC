@@ -22,7 +22,7 @@ MCE: the N2.2j labour split is **gone** (`AU_N` −0.062 → +0.020, `AU_U_GAP` 
 inflation and both rates all pass); 7 rows remain (§5). The monetary IRF moves in the 5th–6th decimal (`monetary_irf_report.txt`),
 so the change is confined to permanent supply shocks.
 
-## 2. The diagnosis — measured in R0 with a 22-second loop (`dd_twin/probes/r0_supply_diag.m`)
+## 2. The diagnosis — measured in R0 with a 22-second loop (`auspac/probes/r0_supply_diag.m`)
 
 The L106A failure was **not MCE-specific**: `AU_H_GAP` −0.19, `AU_Y_GAP` −0.155, `AU_YHAT_NM_DEM` −0.08 and GDP +0.82…0.93 appeared
 in all three regimes. R0 is a backward simulation (seconds), so the whole attribution was done there, dumping **every** endogenous
@@ -73,7 +73,7 @@ prices" logically requires; it is *not* FR-BDF's or ECB-MC's form, where the pri
 ## 5. ⛔ What is NOT done — MCE's 7 remaining supply-arm rows, attributed
 
 `AU_YER` +0.935, `AU_K` +0.881, `AU_KB_NM` +0.821, `AU_IB` +0.871, `AU_HH_COR` +0.919, `AU_RW_L` +0.255, `real_wage`. MCE now rests
-in a **settled** parked equilibrium (`dd_twin/probes/mce_supply_diag.m`, every endogenous): a residual demand gap of **+0.03 pp** →
+in a **settled** parked equilibrium (`auspac/probes/mce_supply_diag.m`, every endogenous): a residual demand gap of **+0.03 pp** →
 the live employment target → `AU_U_GAP` −0.0136 pp → the Taylor rule's u-leg → policy rate +0.0084 %/q (`−0.0273×−0.0136/(1−0.9576)`
 = +0.0088, **checks**) → `AU_RKB_GAP` → `AU_IB_NM_HAT` −0.148 → investment +0.85 → capital under-builds. **A chain of high-gain
 proportional links with no integral term**: a u-gap *inside its own wall* becomes −0.15 % investment.
@@ -110,4 +110,4 @@ Launch-window distances from target: `AU_IB_M` −71 %, `AU_IG` +30 %, `AU_M` +1
   which window, whether targets gain trend terms as ECB-MC's do), not a bug. The evidence is in `ROW_N1_10/`.
 
 **→ Continued at register §1.-489:** target 1 now CLOSES in R0 under the rebased baseline plus two calibrated steady-state scalars
-(`dd_twin/probes/unconditional_close.m`); HY and MCE solve on it and come close, not closed; the state-shift variant breaks the MCE terminal seed.
+(`auspac/probes/unconditional_close.m`); HY and MCE solve on it and come close, not closed; the state-shift variant breaks the MCE terminal seed.

@@ -1,15 +1,15 @@
-% pc0_lr3_dump -- DIAGNOSIS ONLY. The BUILT PC0-prime model (CWD dd_twin/model), R0, T = 200, calibration read from rebase_calibration.txt.
+% pc0_lr3_dump -- DIAGNOSIS ONLY. The BUILT PC0-prime model (CWD auspac/model), R0, T = 200, calibration read from rebase_calibration.txt.
 % Arm LR3/eps_pibar_au as lr_probe applies it: res_AU_PIBAR + 0.25 in Q1 only. Every endogenous variable's response at Q40/Q100/Q160/Q200,
 % ranked by |Q200|, positive-valued variables in 100*log. Plus the actual relative prices (X_L + S - 100 log PQ_NM) and AU_P_STAR_L.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'pc0_lr3_dump.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+setenv('AUSPAC_RES_CARRY', 'rebase');
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 X1 = innov0B.data; j = find(strcmp(exonB, 'res_AU_PIBAR'), 1); X1(1, j) = X1(1, j) + 0.25;
 s1 = simul_backward_model(initB, T, dseries(X1, lastB+1, exonB));
 en = cellstr(M_.endo_names); Q = [40 100 160 200]; R = nan(numel(en), 4); lg = false(numel(en), 1);

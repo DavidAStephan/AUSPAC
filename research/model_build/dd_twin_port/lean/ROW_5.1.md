@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 3 (ledger 5.1) — CLASS-COMPARATOR SHOCKS: cost-push BUILT, term-premium REFUSED
 Tag: L43P (PROBE-ONLY — no `.mod` change, no battery owed; the 4c-H1/L36P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/parity/shock_defs.m, dd_twin/parity/shock_base_of.m, dd_twin/probes/class_shocks_probe.m, dd_twin/probes/class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.1.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/parity/shock_defs.m, auspac/parity/shock_base_of.m, auspac/probes/class_shocks_probe.m, auspac/probes/class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.1.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.1/
 
 ## Object — ⛔ HALF THIS ROW IS REFUSED AT SPEC TIME
@@ -27,7 +27,7 @@ instruments". Scoping falsifies that for the term premium, and re-scopes "three 
 | P5+P6+P8 | `mod_sha1` UNCHANGED at `737d70bf9331`, `dynare/` untouched; `shock_defs()` and `shock_defs('equivalence')` byte-identical to HEAD element by element; 0 of 145 equivalence legs move and `equivalence_legs.csv` stays byte-identical | probe-only — any model change, or any perturbation of an existing call site, breaks P51-A; the battery does not use the new mode, so a moved leg means it leaked |
 | P7+P9 | ⭐ CONTROL: the certified side is **PARSED from `CURRENT_IRF_PINS.txt`**, never typed, and the probe FAILS if the parse misses; the object identification is printed as a DISCLOSURE | trap 3 — `eps_pQ_nm` has no `shock_index.csv` row, so the pin file is its only source. ⚠ The disclosure should have made the mismatch visible and did not (it named the wrong alternative); the verifier did |
 
-## VERDICT — 2026-09-07 (every number from `dd_twin/probes/class_shocks_report.txt`)
+## VERDICT — 2026-09-07 (every number from `auspac/probes/class_shocks_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐ **MET** | `res_AU_TP` moves **exactly 1** endogenous — `AU_TP_GAP` itself at 1.0000e+00 — nothing else above the derived floor 2.0e-09. **The spec-time refusal is MEASURED.** |

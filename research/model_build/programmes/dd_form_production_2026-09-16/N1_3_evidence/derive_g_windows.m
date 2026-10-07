@@ -1,5 +1,5 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
-root='/Users/davidstephan/Documents/AUSPAC/dd_twin'; addpath(fullfile(root,'data')); cd(fullfile(root,'data'));
+root='/Users/davidstephan/Documents/AUSPAC/auspac'; addpath(fullfile(root,'data')); cd(fullfile(root,'data'));
 D = dseries('dbase.mat');
 E = D.AU_EFF_L.data; L = D.AU_LSUP_L.data;
 E = E(isfinite(E)); L = L(isfinite(L));

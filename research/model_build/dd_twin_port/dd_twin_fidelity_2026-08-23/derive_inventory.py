@@ -4,8 +4,8 @@
 Derives, from the two COMPILED model objects (never typed):
   (a) production's six belief-companion h-vector state lists + loadings
       (dynare/aux/model_object.json, param names h_pac_<blk>_var_<state>_lag*_1);
-  (b) the twin's endogenous state list (dd_twin/aux/twin_model_object.json);
-  (c) a cross-check of (a)'s state sets against the twin's _design2 mint units'
+  (b) the auspac's endogenous state list (auspac/aux/auspac_model_object.json);
+  (c) a cross-check of (a)'s state sets against the auspac's _design2 mint units'
       companion declarations (K3 of rule P47 fires on disagreement).
 Output: raw listing to stdout; the adjudicated inventory is written by hand ON TOP
 of this listing (the judgments cite it), per rule P47 section 1.
@@ -14,10 +14,10 @@ import json, re, sys, os
 
 ROOT = os.path.dirname(os.path.abspath(__file__)) + "/../.."
 mo   = json.load(open(f"{ROOT}/dynare/aux/model_object.json"))
-tw   = json.load(open(f"{ROOT}/dd_twin/aux/twin_model_object.json"))
+tw   = json.load(open(f"{ROOT}/auspac/aux/auspac_model_object.json"))
 
 assert mo.get("stamp", mo).get("mod_sha1", "").startswith("81152876"), "production object stale"
-assert tw["stamp"]["mod_sha1"].startswith("e74c964f62c3"), "twin object stale"
+assert tw["stamp"]["mod_sha1"].startswith("e74c964f62c3"), "auspac object stale"
 
 # ---- (a) production h-vectors -------------------------------------------------
 params = { p["name"]: p["value"] for p in (mo["param"] if "param" in mo else mo["params"]) }
@@ -40,9 +40,9 @@ for b in BLOCKS:
         share = (v / tot * 100) if tot else 0.0
         print(f"   {s:22s} {v: .6e}  ({share:5.1f} %)")
 
-# ---- (b) twin endo list -------------------------------------------------------
+# ---- (b) auspac endo list -------------------------------------------------------
 tendo = [e["name"] if isinstance(e, dict) else e for e in tw["endo"]]
-print(f"\n== (b) TWIN endogenous ({len(tendo)}) ==")
+print(f"\n== (b) AUSPAC endogenous ({len(tendo)}) ==")
 print("   " + " ".join(sorted(tendo)))
 
 # ---- (c) cross-check vs _design2 mint units ----------------------------------
@@ -52,7 +52,7 @@ d2map = { "c": "consumption_design2", "ih": "housing_inv_design2",
           "ib_m": "business_inv_m_design2", "pQ_nm": "pQ_nm_design2" }
 ok = True
 for b, unit in d2map.items():
-    path = f"{ROOT}/dd_twin/blocks/{unit}.mod"
+    path = f"{ROOT}/auspac/blocks/{unit}.mod"
     txt  = open(path).read()
     # collect all declared vars (var ... ; blocks, incl. one-liners "var x;")
     decl = set()

@@ -3,7 +3,7 @@
 %  A. the consumption target's legs (AU_HH_TARGET, line-by-line) and the host's own short-run legs, deviations x100 at Q1..Q200;
 %  B. the 30 largest |deviation| movers at Q1 and at Q20 over EVERY endogenous variable (dump everything: the fast-regime lesson);
 %  C. channel switches (parameter overrides, one at a time): consumption peak/Q40/Q200, CPI y/y peak, GDP Q200.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh5', 'tot_decomp.txt');
@@ -71,6 +71,6 @@ M_.params = P0; fprintf('dh5 -> %s\n', out);
 
 function [s, s0, rs] = runarm(Pv, H, imp)
 global M_ %#ok<GVMIS>
-M_.params = Pv; [init, innov0, exon, last] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+M_.params = Pv; [init, innov0, exon, last] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 X = innov0.data; j = find(strcmp(exon, 'res_AU_PCOM_BAR')); X(1, j) = X(1, j) + imp; s = simul_backward_model(init, H, dseries(X, last+1, exon));
 end

@@ -5,12 +5,12 @@ from apply_3_2.py (2026-09-13, register §1.-416).
 WHY A DERIVATION AND NOT A RE-RUN. `apply_3_1.py` was written 2026-09-07. Rows B1/B1b/B2/B2a landed
 the insulated belief states `AU_BS_*` as simulated joint-model states on 2026-09-11, and row 8.4
 declared eleven of them in `financial.mod` on 2026-09-13. The script's own comment records the world
-it was written in -- "production's pv_i reads the insulated b_* shadows; THE TWIN CARRIES NONE" --
+it was written in -- "production's pv_i reads the insulated b_* shadows; THE AUSPAC CARRIES NONE" --
 and that sentence is now FALSE.
 
 ⛔ SO RUNNING IT UNCHANGED WOULD RE-INTRODUCE THE REALISED-FOR-BELIEF SUBSTITUTION. Production's
 `pv_i` (au_pac.mod:2824) reads ELEVEN `b_*(-1)` insulated states; `apply_3_1.py` points them at the
-twin's REALISED states, which is precisely the standing construction defect row BS1 named (§1.-389)
+auspac's REALISED states, which is precisely the standing construction defect row BS1 named (§1.-389)
 and rows B2a and 3.2b have been removing one literal at a time. The driver itself specifies row 8.2
 as "a geometric PV OVER THE BELIEF CORE", so the script is the stale artefact, not the specification.
 
@@ -23,7 +23,7 @@ WHAT CHANGES, and nothing else does:
   1. the eleven belief slots of the AU_PV_I equation      -> AU_BS_*
   2. the eleven belief entries of the r31_names history table -> AU_BS_*
   3. edit 1b (the colliding varexo insert)                -> DELETED as redundant
-  4. the stale "the twin carries none" comment            -> corrected in place
+  4. the stale "the auspac carries none" comment            -> corrected in place
 ⛔ UNCHANGED: every coefficient (production's pv_i, bit-equal), every unit bridge (`r31_bridge` and
 the equation's `/100` and `100*` are per-STATE-CLASS and already agree term-for-term with row 8.4's
 landed AU_PV_I_UIP literal), the C5 control (it extracts production's coefficients BY POSITION, not
@@ -90,7 +90,7 @@ n_sub += 1
 # ledger records that dropping it "would have silently disabled this arm under HY/MCE", i.e. eps_tp,
 # the twelfth driver arm, stops reaching the economy. PRODUCTION'S OWN STRUCTURE SETTLES THE NEW
 # FORM: au_pac.mod:1263 and :1960 both say the long rate is `pv_i + tp + cp_gap` (cp_gap is foreign
-# and absent from the twin, disclosed), so the twin's is AU_PV_I + AU_TP_GAP + res_AU_I10Y.
+# and absent from the auspac, disclosed), so the auspac's is AU_PV_I + AU_TP_GAP + res_AU_I10Y.
 OLD_TS = ('"  // THE TERM STRUCTURE. Expectations hypothesis: the 10-year rate gap is the average\\n"\n'
           '"  // expected policy-rate gap over 40 quarters, plus a premium that is the residual.\\n"\n'
           '"  [name=\'AU_I10Y_GAP\']\\n"\n'
@@ -133,7 +133,7 @@ n_sub += 2
 
 # ---- 3e. C3's FLOOR, re-derived for a belief-state object -- ROW 3.2b's LANDED PRECEDENT
 # apply_3_1.py asserts `r31_sd > 0.02 && r31_sd < 3` ("is PERCENT/q scaled"). That floor was
-# calibrated for an AU_PV_I built on the twin's LIVE states, which carry real variance. On the
+# calibrated for an AU_PV_I built on the auspac's LIVE states, which carry real variance. On the
 # BELIEF states it is a category error: R31/row B2 ruled the eleven AU_BS_* histories ZERO by
 # construction, so only AU_IBAR (identically zero -- `anch(au_iss_dom)` minus `au_iss_dom`),
 # AU_PI_M and AU_DPCOM carry any history at all.
@@ -172,9 +172,9 @@ for _s in SLOTS:
             n_sub += _c
 
 # ---- 4. the stale comment the script wrote about its own world
-OLD_C = "production's pv_i reads the insulated b_* shadows; the twin carries none"
+OLD_C = "production's pv_i reads the insulated b_* shadows; the auspac carries none"
 assert t.count(OLD_C) == 1
-t = t.replace(OLD_C, "production's pv_i reads the insulated b_* shadows -- [superseded] 'the twin "
+t = t.replace(OLD_C, "production's pv_i reads the insulated b_* shadows -- [superseded] 'the auspac "
                      "carries none'; rows B1/B1b/B2 simulate them and ROW 8.2 reads them (AU_BS_*)")
 n_sub += 1
 

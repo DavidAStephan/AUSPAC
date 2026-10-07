@@ -12,12 +12,12 @@ at launch, and the history (built without the leg) has drifted to -1.98. Dry-run
 import os, argparse
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
 R = os.path.abspath(A.root); E = []
-pm = os.path.join(R, 'dd_twin/blocks/prices.mod'); pj = os.path.join(R, 'dd_twin/blocks/prices.m')
+pm = os.path.join(R, 'auspac/blocks/prices.mod'); pj = os.path.join(R, 'auspac/blocks/prices.m')
 E.append((pm, "au_pc_w_nmk\nau_pc_gst\n", "au_pc_w_nmk\nau_pc_gst\nau_b_ecm_pc\nau_pc_lvl0\n"))
 E.append((pm, "au_pc_gst     = 0.05;\n", "au_pc_gst     = 0.05;\nau_b_ecm_pc   = 0.03;   // ROW N3.3: = b_ECM_pc, READ by prices.m (PQ1-E)\nau_pc_lvl0    = 0;      // ROW N3.3: the level gap's LAUNCH value, a DECLARED NORMALISATION written by prices.m from its own series\n"))
 E.append((pm, """  // ⛔ THE b_ECM_pc CPI-LEVEL LEG IS DELIBERATELY ABSENT, and that is scope, not oversight:
   // §1.-268 built it (with p_C_star_level / p_C_level), measured it and REVERTED on kill
-  // clause 3. This equation reproduces THE TWIN'S EXISTING LAW, so the stage is a restructure
+  // clause 3. This equation reproduces THE AUSPAC'S EXISTING LAW, so the stage is a restructure
   // and not a re-litigation. The row stays PARTIAL with the missing leg named.
 """, """  // ⭐ ROW N3.3 (2026-09-21, register §1.-494): THE b_ECM_pc CPI-LEVEL LEG IS PRESENT. §1.-268 built it and reverted it on a
   // production-parity kill clause; under the dd-form charter (§1.-451) the feature it supplies is EXACT-tier: without a level anchor a
@@ -40,11 +40,11 @@ fprintf('prices ROW N3.3: au_pc_lvl0 = %+.10f (the CPI level gap at its last fin
 """))
 E.append((pj, "fprintf(fid, '  ⛔ THE b_ECM_pc CPI-LEVEL LEG IS DELIBERATELY ABSENT: §1.-268 built it, measured it\\n');", "fprintf(fid, '  [superseded 2026-09-21, ROW N3.3 §1.-494: the leg is now PRESENT, launch-normalised] THE b_ECM_pc CPI-LEVEL LEG IS DELIBERATELY ABSENT: §1.-268 built it, measured it\\n');"))
 E.append((pj, "fprintf(fid, '  ⛔ THE DROPPED LEG: b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)). p_C_star_level\\n');", "fprintf(fid, '  [superseded 2026-09-21, ROW N3.3 §1.-494: the leg is now PRESENT, on the composite AU_P_M_L this equation''s own rate law reads] THE DROPPED LEG: b_ECM_pc*(p_C_star_level(-1) - p_C_level(-1)). p_C_star_level\\n');"))
-# ---- PART 2 (added after the first build FAILED the pilot gate's WALL 1 at 8.9e-02): the AU_PI_C HISTORY is the twin's law WITHOUT the leg, so
+# ---- PART 2 (added after the first build FAILED the pilot gate's WALL 1 at 8.9e-02): the AU_PI_C HISTORY is the auspac's law WITHOUT the leg, so
 # history carries the leg in res_AU_PI_C exactly, and au_pc_lvl0 is computed where pcl is built. Applied AFTER part 1 (anchors are part-1 text).
 E2 = []
 E2.append((pj, "dbase.AU_P_C_L = dseries(pcl, dbase.dates(1), 'AU_P_C_L');\n", """dbase.AU_P_C_L = dseries(pcl, dbase.dates(1), 'AU_P_C_L');
-% ⭐ ROW N3.3 (register §1.-494): the CPI-LEVEL EC leg is in the MODEL but the AU_PI_C HISTORY above is the twin's law WITHOUT it (so every
+% ⭐ ROW N3.3 (register §1.-494): the CPI-LEVEL EC leg is in the MODEL but the AU_PI_C HISTORY above is the auspac's law WITHOUT it (so every
 % series and every estimate downstream is byte-identical). History therefore carries the leg in res_AU_PI_C, exactly:
 % res(t) = -au_b_ecm_pc*(gap(t-1) - lvl0). WITHOUT THIS the pilot gate's WALL 1 (replication) fails at 8.9e-02 -- measured on the first build.
 pcgap_n33 = (1 - port_pc.au_pc_omega)*pqnml + port_pc.au_pc_omega*pml - pcl;

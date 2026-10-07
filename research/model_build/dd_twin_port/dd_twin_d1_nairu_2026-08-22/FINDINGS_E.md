@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register **§1.-105**. Rules `DECISION_RULE_E/F/G/H/I.md`, each pre-registered before its run and
-none edited after. Probes `dd_twin/probes/{brake_strength,brake_loop,target_level,baseline_residual,convention_irf}_probe.m`
+none edited after. Probes `auspac/probes/{brake_strength,brake_loop,target_level,baseline_residual,convention_irf}_probe.m`
 (reports tracked). Driver `research/sessions_archive/NEXT_SESSION_dd_twin_level_boom.md` STEP 3, under the standing
 §1.-103 delegation. **Production untouched. Nothing committed. `twin_baseline`'s new option
 defaults to the shipped behaviour, so no shipped path changed.**

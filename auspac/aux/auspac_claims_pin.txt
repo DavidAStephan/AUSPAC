@@ -1,0 +1,483 @@
+# auspac_claims_pin.txt — the Check T ratchet (auspac/aux/check_auspac_claims.py, §1.-97).
+# PIN-CLASS: MIXED
+# PIN-CLASS-WHY: TRUE/SUPERSEDED/SCOPED verdicts; a few rows quote numbers
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
+#
+# Detection is DELIBERATELY OVER-INCLUSIVE — prose is prose, and a guard tuned to avoid false
+# positives on English would have missed the sentence it exists because of. So every candidate
+# is adjudicated ONCE, here, by hand, and the guard then fires on the NEXT case instead of
+# restating the known ones. Check M's doctrine, applied to claims instead of to ECM targets.
+#
+# FORMAT   <verdict>   <file>|<AU_VAR>|<sha1-10 of the normalised claim text>   # why
+# VERDICTS TRUE       the claim is correct as written — the variable genuinely has no driver
+#          SUPERSEDED a dated historical quote, kept deliberately ([superseded] convention)
+#          SCOPED     the phrase is not a claim about this variable's drivers in the joint model
+#          OPEN       a live contradiction — Check T FAILS until it is fixed or re-adjudicated
+#
+# ⚠ THE HASH IS OF THE CLAIM TEXT. Reflowing or re-indenting a paragraph keeps the pin;
+# REWORDING it retires the pin and forces re-adjudication. That is deliberate: rewritten prose
+# is a new claim.
+#
+# ⚠ FOUR ENTRIES BELOW ARE THE §1.-97 CORRECTIONS THEMSELVES. Check T's first run found FOUR
+# live stale claims beyond the one it was built for — dwelling.mod's "the 10y ... is still
+# absent" and "AUSPAC has no supply block", and prices.mod/prices.m's "AU_HH_DIR ... is NOT
+# wired, deliberately: AUSPAC has no wage block", which argued at length against wiring a
+# channel that had been LIVE since §1.-74 (simulation/identities/model.inc:14). Each is
+# corrected in place with the false sentence quoted and dated, which is why they appear here
+# as SUPERSEDED rather than disappearing.
+
+SCOPED      auspac/blocks/dwelling.m|AU_RKB_GAP|c6ebf6fa02                  # past tense and explicitly dated ("AT THAT TIME"); the same paragraph states the §1.-74 correction
+SCOPED      auspac/blocks/financial.mod|AU_RKB_GAP|38343e11de               # past-tense narrative in the very block that GAVE AU_RKB_GAP its realized law — the claim is why the block exists
+SCOPED      auspac/blocks/financial.mod|AU_RKB_GAP|20bc888750               # past-tense narrative in the very block that GAVE AU_RKB_GAP its realized law — the claim is why the block exists
+SCOPED      auspac/blocks/financial.mod|AU_RKB_GAP|113c89c7b5               # past-tense narrative in the very block that GAVE AU_RKB_GAP its realized law — the claim is why the block exists
+SCOPED      auspac/blocks/mining.m|AU_ELS_L|17d273f20b                      # past tense ("HAD no supply block"); the next sentence records that the target now carries AU_ELS_L
+SUPERSEDED  auspac/blocks/prices.m|AU_HH_DIR|af24469977                     # the §1.-97 correction QUOTES the false sentence deliberately, dated in place
+SUPERSEDED  auspac/blocks/prices.m|AU_COE|f6d72a68d3                        # same quoted sentence, attributed to a second variable it names
+SUPERSEDED  auspac/blocks/prices.m|AU_PQ|f6d72a68d3                         # same quoted sentence, attributed to a third variable it names
+SUPERSEDED  auspac/blocks/prices.mod|AU_HH_DIR|3c20234eab                   # the §1.-97 correction quotes the false sentence in the .mod, dated in place
+SCOPED      auspac/parity/cutover_package.m|AU_PIBAR|5b959c506c             # a QUOTED retired reason; the next sentence records that the anchor now exists (§1.-79)
+SUPERSEDED  auspac/parity/monetary_irf.m|AU_RKB_GAP|507aa6a68f              # the §1.-97 correction quotes the sentence it retires, dated in place
+SCOPED      auspac/parity/pf_monetary_irf.m|AU_N|24298463d1                 # the claim is that CERTIFIED ln_N is absent from the pin/csv artefacts, not about AU_N's drivers
+SUPERSEDED  auspac/probes/rkb_channel_probe.m|AU_RKB_GAP|3383c73a7a         # the probe quotes the sentence it was built to refute
+SUPERSEDED  auspac/probes/rkb_channel_probe.m|AU_RKB_GAP|8ac132299a         # the probe quotes the sentence it was built to refute
+SCOPED      auspac/probes/perm_closure_probe.m|AU_N|e08d0b3791           # the claim is that AUSPAC has no PARTICIPATION object (production's phi_lfp*lfp_gap), not about AU_N's drivers; and it is TRUE — the probe's own §1 scan verifies it mechanically (regexpi 'lfp|particip' over the joint .mod is empty), which is why it is NAMED as P3's omission rather than assumed
+SCOPED      auspac/blocks/prices.m|AU_U_GAP|0776db9ccf                      # the claim is about AU_U_GAP's PERCEIVED law in this block's companion, a different object from its drivers in the joint model (supply.mod's Okun identity)
+SCOPED      auspac/blocks/prices.m|AU_U_GAP|914b55954f                      # same: perceived law vs realized drivers — and the sentence's own next clause says it has one now
+SCOPED      auspac/blocks/prices.mod|AU_U_GAP|38d728a28e                    # same: perceived law vs realized drivers, in the .mod
+SUPERSEDED  auspac/blocks/business_inv.mod|no-supply-block|cb27cf4730             # the §1.-99 correction quotes the doubly-stale sentence, dated in place
+SCOPED      auspac/blocks/design2_spec.m|cannot-construct-output-gap|c85e970686   # past-tense narrative, self-resolved in the same sentence ("§1.-75 paid the debt")
+SCOPED      auspac/blocks/dwelling.m|cannot-construct-output-gap|87b224b047       # a GENERAL statement about invented weights, not a claim that the output gap is unconstructible
+SUPERSEDED  auspac/blocks/dwelling.mod|no-supply-block|d56a7c2934                 # the §1.-98 correction quotes the false sentence, dated in place
+SUPERSEDED  auspac/blocks/employment.m|cannot-construct-output-gap|df7b104356     # the §1.-99 correction quotes the superseded verdict in the report, dated in place
+SUPERSEDED  auspac/blocks/employment.mod|cannot-construct-output-gap|01752cb3e0   # the §1.-99 correction quotes the superseded SIMPLE-target verdict, dated in place
+SUPERSEDED  auspac/blocks/employment.mod|no-supply-block|7ab74814fe               # the §1.-99 correction quotes the superseded SIMPLE-target verdict, dated in place
+SUPERSEDED  auspac/blocks/employment.mod|cannot-construct-output-gap|e254e0335b   # the §1.-99 correction quotes the superseded SIMPLE-target verdict, dated in place
+SCOPED      auspac/blocks/employment_nm_design2.mod|cannot-construct-output-gap|f266205e3b # GENERATED file (do not hand-edit); the text is design2_spec.m past-tense narrative, self-resolved in the same sentence
+SCOPED      auspac/blocks/mining.m|no-supply-block|17d273f20b                     # past tense ("HAD no supply block"); the next line records the target now carries AU_ELS_L
+SCOPED      auspac/blocks/mining.mod|no-supply-block|d0b6bd4a68                   # quotes the §1.-72 debt text and resolves it in the next sentence ("The supply block exists now")
+SUPERSEDED  auspac/blocks/prices.m|no-wage-block|f6d72a68d3                       # the §1.-98 correction quotes the same sentence in the report, dated in place
+SUPERSEDED  auspac/blocks/prices.mod|no-wage-block|3c20234eab                     # the §1.-98 correction quotes the false AU_HH_DIR sentence, dated in place
+SUPERSEDED  auspac/blocks/prices.mod|no-wage-block|7f717531d1                     # the §1.-98 correction quotes the false AU_HH_DIR sentence, dated in place
+SCOPED      auspac/data/build_dbase.m|no-inflation-target|41598f0f8f              # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      auspac/data/build_dbase.m|cannot-construct-output-gap|41598f0f8f      # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      auspac/data/build_dbase.m|no-policy-rule|78df55412e                   # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      auspac/data/build_dbase.m|no-inflation-target|78df55412e              # past-tense narrative of why the object was built; the same paragraph records that it closes the gap
+SCOPED      auspac/parity/cutover_package.m|cannot-construct-output-gap|ac398b03bd # a QUOTED retired reason / a general registry statement; the surrounding text records the debt as discharged
+SCOPED      auspac/parity/cutover_package.m|no-inflation-target|44f5ff93af        # a QUOTED retired reason / a general registry statement; the surrounding text records the debt as discharged
+SCOPED      auspac/parity/cutover_package.m|no-inflation-target|7d618c1397        # a QUOTED retired reason / a general registry statement; the surrounding text records the debt as discharged
+SUPERSEDED  auspac/parity/monetary_irf.m|no-term-structure|507aa6a68f             # the §1.-97 correction quotes the sentence it retires, dated in place
+SUPERSEDED  auspac/parity/monetary_irf.m|no-term-structure|a1b1941c01             # the §1.-97 correction quotes the sentence it retires, dated in place
+SCOPED      auspac/parity/tot_parking.m|no-policy-rule|817eea0af5                 # a QUOTED retired attribution ("THE ATTRIBUTION MOVES FROM ... TO ...")
+SCOPED      auspac/probes/hd_channel_probe.m|no-population-object|87b8ae6654      # past tense — the probe measures that the transmission was ABSENT BEFORE the §1.-96 port
+SCOPED      auspac/probes/hd_channel_probe.m|no-population-object|f33a75da7f      # past tense — the probe measures that the transmission was ABSENT BEFORE the §1.-96 port
+SUPERSEDED  auspac/probes/rkb_channel_probe.m|no-term-structure|3383c73a7a        # the probe quotes the sentence it was built to refute
+
+# --- THIRD ADJUDICATION, 2026-08-23 (§1.-133, driver NEXT_SESSION_dd_twin_RDP.md STAGE 1).
+# Three candidates, raised by two NEW artefacts (parity/shock_battery.m and
+# parity/phase_attribution.m). ⭑ ALL THREE ARE WINDOW ARTEFACTS OF THE OVER-INCLUSIVE DETECTOR
+# — in each, the no-driver claim is about a DIFFERENT variable and the flagged name merely sits
+# inside the detector's window. That is the Check M / Check J / Check T doctrine working as
+# designed: detect wide, adjudicate once, fire on the NEXT case rather than restating these.
+# ⚠ Adjudicated by READING the sentence, not by assuming a new file's claims must be sound —
+# the guard went FAIL and the first question asked was whether the CLAIMS were wrong, not the
+# guard.
+SCOPED      auspac/parity/shock_battery.m|AU_U|11d10bbf79           # the absence claim is that AUSPAC has no PARTICIPATION LEG counterpart; AU_U is named in the following clause as being a LEVEL, which is a units statement, not a driver claim
+
+# --- FOURTH ADJUDICATION, 2026-08-23 (§1.-133, rule P46: the phi_g correction).
+# ⭑ A NEW CANDIDATE CLASS, WORTH NAMING: a no-driver claim about **PRODUCTION'S** variable,
+# written inside a AUSPAC file, matched to a AUSPAC variable. The sentence is
+#   "Production's ln_G has NO output-gap feedback at all -- au_pac.mod:1475 reads phi_g = 0"
+# which is TRUE of production (verified with model_facts.py: phi_g = 0, RETIRED 2026-08-18,
+# register §1.-60) and says nothing whatever about AU_G_O or AU_YER. Check T resolves against
+# the AUSPAC's compiled model, so a cross-model comparison written in an AUSPAC file is
+# structurally invisible to it -- and this pass's whole Stage 1 is cross-model comparison, so
+# expect more of this class as the parity battery grows.
+# ⚠ THE SENTENCE WAS READ BEFORE BEING ADJUDICATED, and it is the corrected form: it said
+# "phi_g = -0.1 (COUNTERcyclical)" until rule P46, which was a value copied out of a §1.-57-era
+# register paragraph instead of looked up. The guard is not being silenced over a wrong claim.
+SCOPED      auspac/parity/shock_battery.m|AU_G_O|e2e9b02605   # the no-driver claim is about PRODUCTION's ln_G, not about AUSPAC's AU_G_O
+SCOPED      auspac/parity/shock_battery.m|AU_YER|e2e9b02605   # same sentence; AU_YER is named only as what AUSPAC's share rule reads
+
+# --- P63 adjudication (2026-08-24, post-landing closeout): nine candidates surfaced by the
+# P58/P60/P61/P63 comment edits, adjudicated once here. Two stale phase_attribution entries
+# pruned per the guard's own ADVISORY.
+SCOPED      auspac/blocks/employment.mod|AU_N|2077a0c7a8                    # "production has no such leg" is a claim about PRODUCTION's wage-bill leg (P60 retirement rationale), not about AU_N's drivers in the joint model
+SCOPED      auspac/blocks/employment.mod|AU_Y_GAP|2077a0c7a8                # same sentence, same scope: about production's absent leg, not AU_Y_GAP's drivers
+SCOPED      auspac/blocks/policy.m|AU_PQ|d317248e3c                         # report-generator narrative quoting §1.-142(4) (the anchor is already a faithful port); not a driver claim about AU_PQ
+TRUE        auspac/blocks/wages.mod|AU_N|4bbda9a803                         # correct as written: the P58 Phillips curve indexes productivity to the TREND (AU_PROD_TR), so measured Y/N has no leg in the wage equation
+TRUE        auspac/blocks/wages.mod|AU_YER|4bbda9a803                       # same sentence: AU_YER genuinely does not drive the wage equation (trend indexation, production :2676)
+SCOPED      auspac/blocks/wages.mod|AU_PQ|c5ba143760                        # "production's ln_rw_level(-1) has no such lag" is a claim about PRODUCTION's timing, not AU_PQ's drivers
+SCOPED      auspac/blocks/wages.mod|AU_PROD_TR|c5ba143760                   # same sentence, same scope
+TRUE        auspac/parity/tot_parking.m|AU_Y_GAP|726e81a2ac                 # correct as written: population IS exogenous on the ToT shock and au_ih_dy IS retired at 0 (P61); the T5 restatement rationale
+TRUE        auspac/probes/trend_probe.m|AU_PCOM_L|925ab5bc60                # correct on the P63 tree: AU_PCOM_L is endogenous and follows its own EC law to AU_PCOM_BAR (DECISION_RULE_P63 §1)
+
+# --- P64 adjudication (2026-08-24): three candidates from the trade re-specification.
+# The FIRST was a REAL defect and is fixed at the source, not pinned — exports.m claimed
+# "AU_QM_GAP is deterministic" when it is driven by AU_YHAT_US. Check T earned its keep.
+SCOPED      auspac/blocks/exports.mod|AU_QM_GAP|46f5931449                  # the claim is that production's eps_q_m has no AUSPAC RESIDUAL (there is no res_AU_QM_GAP), not that AU_QM_GAP has no drivers
+SCOPED      auspac/blocks/exports.m|AU_QM_GAP|2c2e56a54e                    # the CORRECTED sentence (P64): it says the RESIDUAL is absent and states explicitly that AU_QM_GAP is still driven by AU_YHAT_US — no longer a drivers claim
+
+# --- P65 adjudication (2026-08-24): both candidates are the RULING R4-2 registry corrections
+# themselves — they describe what production has and AUSPAC does not, not AUSPAC drivers.
+SCOPED      auspac/parity/shock_battery.m|AU_S_GAP|4e39991ed3               # the claim is that production's farm capacity ln_Q_ag has no AUSPAC series and its competitiveness object differs — not about AU_S_GAP's drivers
+SCOPED      auspac/parity/shock_battery.m|AU_PIBAR|1a81a0013f               # the claim is that production's kappa_xq market-potential channel is absent (P68's object) — not about AU_PIBAR's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_G|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_HH_COR|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_IB_M|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_IB_NM|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_IH|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_M|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_X|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+SCOPED      auspac/parity/tot_parking.m|AU_YER|5521eeb7d0                  # the T5 SELF-ASSERTION's own comment: the claim is that AU_REST_DEM is exogenous on this shock, not about this variable's drivers
+
+# ---- M2 step ib_m-A (target-law port of var_ib_m), 2026-08-26 --------------------------------
+SCOPED   auspac/blocks/mining.m|AU_IB_M_O|b9d0de3074   # "no native speed left in it to ESTIMATE" is a claim about ESTIMATION, not about the driver graph. AU_IB_M_O emphatically HAS drivers after this port — AU_PCOM_GAP(-1) and AU_PCOM_BAR(-1), mining.mod's var_ib_m — which is the entire point of the step. The sentence says the ported law leaves no free coefficient for dyn_ols, and that is why au_ib_m_o_drift was retired with it.
+SCOPED   auspac/blocks/mining.m|AU_PCOM_GAP|78df3fa6ef # the text is an ASSERT MESSAGE about the constructed HISTORY SERIES ("has no variation"), fired when std() == 0 on the dbase. It is not a claim that the VARIABLE has no drivers: AU_PCOM_GAP's belief law reads AU_DPCOM(-1) and its own lag, and its LIVE law is AU_PCOM_L - AU_PCOM_BAR. ⭑ The assert exists precisely BECAUSE a variation-free series would mint a loading of exactly zero — it is the guard against the defect this step removed, so reading it as the defect inverts its meaning.
+
+# ---- M2 step pQ_nm (shared core + var_piQ_hat + var_pi_w_gap), 2026-08-26 --------------------
+# ⭑ ALL SIX ARE THE SAME CLASS AND IT IS WORTH NAMING ONCE. The port's comments say a state has
+# "NO route to THIS BLOCK'S TARGET" or "no perceived law HERE". Check T reads that as the claim
+# "this variable has no drivers", which is a DIFFERENT AND STRONGER claim and is false for every
+# one of them: each has a driver (its own core law) and a live law elsewhere in the joint model.
+# The narrow claim is about a path INSIDE this block's companion to AU_PQ_HAT; the guard's claim
+# is about the reference graph. SCOPED, not TRUE -- pinning them TRUE would assert the strong
+# version, which is exactly the false-claim-in-a-tracked-artefact failure the guard exists for.
+SCOPED   auspac/blocks/prices.mod|AU_PIBAR|beb762f99c    # the varexo->endogenous note. It states AU_PIBAR is NOT cherrypicked and NOT a var_model member; it does NOT claim the variable is undriven. Its belief law is in belief_core_eqns.inc and its LIVE law stays policy.mod's -- the two differ by design (production's live pibar_au additionally loads omega_pibar*pi_au(-1)).
+SCOPED   auspac/blocks/prices.m|AU_PQ_O|08771de0c8       # the [superseded] paragraph recording that the THREE diagonal AR speeds this block used to estimate are retired. It is a claim about what is no longer ESTIMATED, not about drivers.
+SCOPED   auspac/blocks/prices.m|AU_U_GAP|08771de0c8      # same paragraph: "AU_U_GAP had no perceived law here" is quoted [superseded] as the PREMISE THE PORT REMOVED. AU_U_GAP now carries production's own b_u_gap law from the core. Reading the quoted premise as a live claim inverts its meaning.
+SCOPED   auspac/blocks/prices.m|AU_PQ_HAT|08771de0c8     # same paragraph, discussing where a_pQ_u now enters (inside the ported var_piQ_hat rather than as a loose ll component).
+SCOPED   auspac/blocks/prices.m|AU_PQ_HAT|e1a5f0edf1     # the cherrypick note. It says AU_PQ_HAT's COMPANION LAW IS ITS ONLY LAW -- which is a claim that it has EXACTLY ONE definition, and it is TRUE in that sense; but it is scoped here because the guard's question ("does this variable have drivers?") is answered YES: AU_Y_GAP, AU_I_GAP, AU_PI_GAP, AU_U_GAP and AU_PIW_GAP all drive it. That single law is precisely why it MUST be cherrypicked, which Check S enforced on this port's first pass.
+
+# ---- M3 STAGE A, 2026-08-26 (register §1.-176). Eight hits, ALL SCOPED, none TRUE and none
+# SUPERSEDED. Every one is the detector doing its job on a sentence containing "no ..." that is
+# NOT a claim about whether a variable has drivers. Each was read before it was dismissed.
+SCOPED   auspac/blocks/business_inv.m|AU_IB_NM_HAT|0cd7da4028   # an ASSERT MESSAGE on the CONSTRUCTED HISTORY SERIES, not on the equation: it fires only if std(dbase.AU_IB_NM_HAT) == 0. The assert exists precisely to guarantee the variable is NOT weightless (Check J's class). AU_IB_NM_HAT is driven by its own lag, AU_Y_GAP(-1) and AU_RKB_GAP(-1) in business_inv.mod.
+SCOPED   auspac/blocks/business_inv.m|AU_IB_NM_HAT|426ebca585   # a CONDITIONAL FAILURE MESSAGE in the post-cherrypick assertion. It states what would be true if the law had NOT arrived; the assert's whole purpose is to prove it did. Check S independently confirms survival.
+SCOPED   auspac/blocks/business_inv.mod|AU_I_GAP|dee725b084     # a UNIT-BRIDGE sentence -- "Both i_gap and AU_I_GAP are PERCENT, so there is no /100 here" -- about the CLASS of a coefficient, not about drivers. AU_I_GAP carries production's own b_i_gap law from belief_core_eqns.inc.
+SCOPED   auspac/blocks/dwelling.m|AU_IH_HAT|49d4870219          # same class as the business_inv history assert: a std() > 0 guard on the constructed series. AU_IH_HAT is driven by its own lag, AU_Y_GAP(-1), AU_I_GAP(-1) and AU_PI_GAP(-1).
+SCOPED   auspac/blocks/dwelling.m|AU_I_GAP|6b2b9cd43e           # "no native AR speed left to ESTIMATE here" is a claim about ESTIMATION, and it is TRUE in that sense -- the bare AR(1) was retired and the shared core supplies production's ported b_i_gap law instead. It is not a claim that AU_I_GAP is undriven; it is the opposite.
+SCOPED   auspac/blocks/employment.m|AU_N_HAT|760f69fa38         # the history std() > 0 assert again. AU_N_HAT is driven by its own lag, AU_Y_GAP(-1) and AU_DPOP_BAR(-1).
+SCOPED   auspac/blocks/employment.m|AU_N_TARGET|d1125dec0a      # "there is NO _LIVE AUSPAC" is a claim about the absence of a ZIMIC RENAME, not about drivers. It is TRUE and load-bearing: production's belief and live employment targets agree on every leg this port carries, so a rename would be decoration (unlike dwelling and business_inv, which both need one). AU_N_TARGET = AU_N_O + au_n_hat_w*AU_N_HAT.
+
+# --- M3 STAGE C (2026-08-27, register §1.-178) ------------------------------------------------
+# ⭑ CHECK T FIRED ON FIVE NEW CANDIDATES, ALL OF THEM THIS STEP'S OWN NEW PROSE, and FOUR were
+# fixed by REWRITING rather than by pinning — the pin header's own instruction:
+#   * consumption.mod:309 AU_I_GAP / AU_I_GAP_LAG matched `own residual` inside "plus the core's
+#     own residual on the lag copy" — a POSITIVE statement about what the core ADDS, which read
+#     as an absence claim to the guard and would have read that way to a person. Reworded.
+#   * consumption.mod:222 AU_S_GAP / AU_PIBAR matched `have no` inside "have NO reader anywhere in
+#     the core". True of the BELIEF CORE and false of the JOINT MODEL, where all three carry LIVE
+#     laws — the §1.-173 belief-vs-live class, and Check T resolves drivers in the JOINT model.
+#     Reworded to put the scope inside the sentence instead of leaving it to the reader.
+# The one below is genuinely SCOPED and could not be reworded away without losing the point.
+SCOPED      auspac/blocks/consumption.mod|AU_YH_RATIO|fd9f6fc066            # the subject is the RETIRED PARAMETER w_qn_c_sum ("the collapsed sum has no reader here"), not AU_YH_RATIO's drivers — which C6 has just INCREASED from one to five (AU_QM_GAP, AU_Y_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_U_GAP), exactly as the same comment says two lines up
+SCOPED      auspac/blocks/consumption.mod|AU_Y_GAP|b6ae600b48            # the subject is THE BELIEF VAR's lack of a `yhat_au` STATE ("the belief VAR has no yhat_au state") — a true absence claim about a DIFFERENT object, and the reason production's companion writes the four-sector combination out by hand while its LIVE law (au_pac.mod:2137) loads the aggregate. It is not a claim about AU_Y_GAP's drivers, which the same paragraph relies on being live.
+
+SUPERSEDED   auspac/data/build_dbase.m|AU_IB_NM|1ee566689f   # M5 STEP B+C. The comment this fires on is a QUOTATION of a claim being WITHDRAWN, not a claim being made: build_dbase.m now quotes the retired "AUSPAC has no public investment series - and it does not need one: AU_IB_NM ... CONTAINS government-owned entities' capital formation" in order to mark it [superseded]. FINDINGS_M5_GOVT_INVESTMENT.md §0 measured the reverse (AU_IB_M+AU_IB_NM+AU_IH tracks PRIVATE GFCF at +1.64 $bn and misses ALL-SECTORS by -20.21 $bn), and AU_IG is now built from ABS 5206 A2304108K. ⚠ The verdict is SUPERSEDED because the sentence is history kept visible above its refutation - the register's own convention - NOT because a live claim about AU_IB_NM is being asserted here.
+SUPERSEDED   auspac/data/build_dbase.m|AU_YHAT_NM|71e29ce412   # ⛔⛔ M5 STEP E: THE VERDICT EXPIRED EXACTLY AS IT SAID IT WOULD, ON SCHEDULE, AND IS RE-ADJUDICATED RATHER THAN CARRIED (driver §6 trap 8; the AU_QN_NM_L precedent at M5 STEP B+C). The claim was "NOTHING READS AU_YHAT_NM". It is now FALSE: the belief core binds the h-slot h_pac_*_var_yhat_nm_lag_1 to AU_YHAT_NM (belief_core_decl.inc), five block target laws read it (business_inv/dwelling/consumption/employment/prices), and consumption.mod:486 reads it in the LIVE target. ⭑ THE M5 STEP D MEASUREMENT REMAINS TRUE ABOUT M5 STEP D -- 136 legs IDENTICAL when the object was inert -- and that is precisely what makes M5 STEP E's IRF movement attributable to the REPOINT and to nothing else.
+SCOPED   auspac/blocks/consumption.mod|AU_Y_GAP|8a1bd5a3e1   # M5 STEP E. The claim is about THIS BLOCK'S DECLARATION and the cherrypick resolution -- "exogenous-from-dbase is correct here, and cherrypick resolves it against identities/model.inc:8" -- NOT a claim that AU_Y_GAP feeds nothing live, which would be FALSE and is not made. AU_Y_GAP left the companion when M5 STEP E renamed the member to AU_YHAT_NM; what still reads it in this block is a LIVE regressor whose production counterpart genuinely reads yhat_au, so it is data inside the block and endogenous in the joint model. Check T's class-X closure is reading the JOINT graph, which is exactly the graph the comment says it resolves into.
+SCOPED   auspac/blocks/dwelling.mod|AU_Y_GAP|122f517e15   # M5 STEP E. The claim is about THIS BLOCK'S DECLARATION and the cherrypick resolution -- "exogenous-from-dbase is correct here, and cherrypick resolves it against identities/model.inc:8" -- NOT a claim that AU_Y_GAP feeds nothing live, which would be FALSE and is not made. AU_Y_GAP left the companion when M5 STEP E renamed the member to AU_YHAT_NM; what still reads it in this block is a LIVE regressor whose production counterpart genuinely reads yhat_au, so it is data inside the block and endogenous in the joint model. Check T's class-X closure is reading the JOINT graph, which is exactly the graph the comment says it resolves into.
+
+# ---- M6 STAGE 3: LABOUR AND SLACK (gate G4). Six candidates, each VERIFIED before pinning. ----
+SCOPED   auspac/blocks/supply.mod|AU_N|cd16fd6885   # ⭑ The claim is EXPLICITLY about the two-level declaration and is TRUE in both halves: "AU_N is the EMPLOYMENT block's PAC host. Block-local it is exogenous; in the joint model it resolves to that host." SCOPED, not TRUE, because Check T's class-X test reads it as a claim about AU_N's driver closure IN THE JOINT MODEL, and the sentence is deliberately about the BLOCK file — the same adjudication the four AU_Y_GAP rows above carry for exactly this pattern (M5 STEP E).
+TRUE     auspac/blocks/supply.mod|AU_U_GAP|052e7165d3   # The claim is that au_u_rho and au_okun are gone with the equation they parameterised. VERIFIED mechanically: neither name survives in supply.mod's parameter block, and the joint model's AU_U_GAP now reads only AU_N_LEVEL and AU_LFP_GAP — which is exactly the driver set Check T computed for this line.
+TRUE     auspac/blocks/supply.mod|AU_H_GAP|7a7e7f3ebb   # The claim is that h_gap is a LEAF in production too, so an AUSPAC AU_H_GAP nothing reads reproduces production's own inertness rather than manufacturing a weightless channel. VERIFIED on BOTH sides: production's reader closure for h_gap is EMPTY (coverage_inventory.csv), and AU_H_GAP appears in consumption_joint.mod only in its own declaration, its residual's declaration and its own equation — no other equation reads it.
+TRUE     auspac/data/build_dbase.m|AU_N|a5905613e1   # The claim is that au_pac.mod:2608 makes ln_n_level = ln_N - ln_N_star and AUSPAC already had both halves. VERIFIED against the production source: :2608 is `ln_N = ln_N_star + ln_n_level`, and AU_N (employment host) and AU_NSTAR_L (trend employment) both pre-date this stage.
+TRUE     auspac/data/build_dbase.m|AU_NSTAR_L|a5905613e1   # Same claim, same verification, from the trend side. ⚠ AU_NSTAR_L's own construction is a LEVEL IDENTITY on exogenous labour-supply data, not production's accumulation — which is why coverage_map_pin.txt adjudicates ln_N_star SUBST rather than PORT. The claim here is only that AUSPAC HAS the object, and it does.
+TRUE     auspac/parity/phase_attribution.m|AU_U_GAP|07b48e432e   # The claim is that AU_U_GAP is now production's accounting identity with no own lag and therefore no AR convolution in this node. VERIFIED: the compiled joint equation carries no AU_U_GAP(-1) term, and the node's own residual leg reports the decomposition exact to the derived floor.
+
+# ---- M6 STAGE 4: the price core. Two candidates, both verified before pinning. ----
+TRUE     auspac/blocks/prices.m|AU_PIQ_PHIL_REP|d592611447   # The claim is the assert's own text — that the constructed history must satisfy AU_PIQ_PHIL_REP's RESIDUAL-FREE law. VERIFIED: production's piQ_phil_rep (au_pac.mod:3454) carries no shock, so AUSPAC equation carries no residual, and Check T's computed driver set {AU_PIBAR, AU_PIW_GAP, AU_Y_GAP} is EXACTLY the equation's forcing set plus its own lag. The assert fires on data, before the model runs, and is the reason there is nothing for calibrateresiduals to absorb.
+SCOPED   auspac/blocks/prices.mod|AU_H_GAP|ab54d9a5e9   # NOT a claim about AU_H_GAP's drivers in THIS block. The sentence cites M6 STAGE 3's AU_H_GAP adjudication as the PRECEDENT for treating a production leaf as an AUSPAC leaf; AU_H_GAP itself lives in blocks/supply.mod and is pinned there. A cross-block citation is not a model-state claim about the citing file — the same scoping the four AU_Y_GAP rows carry.
+
+# ---- M6 STAGE 5: production's foreign block. Three candidates, each verified before pinning. ----
+TRUE     auspac/blocks/financial.mod|AU_PI_US|e4d06ca6ab   # The claim is the [superseded] correction: six of the seven objects the old comment called "ABSENT AND DISCLOSED, all foreign" now exist, and cp_gap/tp_ss still do not. VERIFIED on both sides — AU_PI_US_GAP, AU_IBAR_US, AU_USTP_GAP, AU_PI_US, AU_IBAR and AU_PIBAR_US are declared and written in this file, while cp_gap (au_pac.mod:3459, driven by w_G/b_G) is STAGE 7 and tp_ss belongs to tp, the closed R-B3 ruling. Check T's computed driver set for AU_PI_US, {AU_PIBAR_US, AU_PI_US_GAP}, is exactly production's identity pi_us = pi_us_gap + pibar_us.
+TRUE     auspac/blocks/financial.mod|AU_PI_US_GAP|e4d06ca6ab   # Same correction, read against the other state it names. Check T's driver set {AU_YHAT_US} is exactly production's forcing at au_pac.mod:2326 — lambda_pi_us*lag is the own lag and kappa_pi_us*yhat_us(-1) the only external term.
+TRUE     auspac/blocks/financial.mod|AU_PI_US_GAP|a0a820f0bd   # The claim is that the alpha_s_pi leg has NO SUBSTITUTION and NO bridge: both halves are production's own objects and both are PERCENT. VERIFIED — pi_au_gap = pi_au - pibar_au (au_pac.mod:2265) is AU_PI_GAP's shape term for term, and AU_PI_US_GAP is production's own pi_us_gap ported above. The /100 bridges in this block are on AU_YHAT_US, not on this leg, and putting one here would be an error.
+TRUE        auspac/parity/shock_legs.m|AU_S_GAP|6acaa01c43                # M6 STEP s_bar. The sentence is "AUSPAC's reported RER had NO permanent component at all". VERIFIED BEFORE PINNING, not assumed: AU_S_GAP's own law (financial.mod) is au_s_rho*AU_S_GAP(-1) with au_s_rho < 1, and its ONE commodity leg is au_s_tot*(AU_PCOM_L - AU_PCOM_BAR) -- a GAP, in which AU_PCOM_BAR's permanent component CANCELS BY CONSTRUCTION. So AU_S_GAP is stationary and carried no permanent content, exactly as written. ⭑ The claim is PAST TENSE and describes the pre-step leg map; the step is what makes it past tense.
+TRUE        auspac/parity/shock_legs.m|AU_S_GAP|36dd49e621                # M6 STEP s_bar. The sentence is "BOTH TERMS ARE PERCENT and there is NO bridge on this line". VERIFIED ON BOTH SIDES: AU_S_GAP is PERCENT from build_dbase.m:603-604, which builds it as -(100*log(twi) - mean) -- a 100x log deviation; AU_S_BAR is PERCENT because its own equation (financial.mod) carries the 100* on the FRACTION-class AU_PCOM_BAR (build_dbase.m:153, AU_PCOM_L = log(pcom), a raw log). ⛔ A /100 or *100 on this leg-map line would therefore be a 100x ERROR, which is why the absence of a bridge is stated rather than left silent.
+TRUE        auspac/gates/pilot_gate.m|AU_UC_H_GAP|323934a8e6            # M6 STAGE 7 STEP A. The sentence is that AU_I_AU, AU_PH_EQ, AU_PH_GAP and AU_UC_H_GAP are RESIDUAL-FREE identities. VERIFIED BEFORE PINNING against dwelling.mod and financial.mod: none of the four has a res_* term in its equation and none has a res_* declared in the block's varexo list, while the five behavioural states in the same step (AU_I_LH, AU_TAU_PROP_GAP, AU_TAU_STAMP_GAP, AU_UC_TREND, AU_DLN_PH) each do -- which is exactly the exo count moving 76 -> 81 for NINE new endo. ⭑ The claim was FIRST WRITTEN NAMING ONLY THREE (it omitted AU_PH_EQ) and was corrected by REPHRASING, not by pinning the wrong version: Check R's standing instruction.
+TRUE        auspac/blocks/dwelling.m|AU_PH_GAP|81e0ac2ea2                # M6 STAGE 7 STEP B. Two claims in one report line, both VERIFIED BEFORE PINNING. (1) "AU_PH_GAP is FRACTION, as is production's ph_gap": AU_PH_GAP's history is a de-trended LOG real house price and its equation is a pure accumulation of AU_DLN_PH, which production's own comment at au_pac.mod:3204 calls fraction-class ("alpha_ph_r is pp-on-pp; the real-rate gap is percent-class, dln_ph fraction-class"); production's ph_gap accumulates the same object. ⇒ au_ih_ph takes NO bridge, exactly as a_ih_hd_w does not. (2) "the house-price leg ... which AUSPAC had OMITTED entirely until now": before STEP B the live target was AU_IH_TARGET_tmp = AU_IH_O + a_ih_uc_w*AU_I_GAP + a_ih_hd_w*AU_HD_GAP -- three terms, no ph_gap anywhere, while production's live housing expectation (au_pac.mod:2181) carries a_ih_ph*ph_gap(-1) at 0.0434. ⭑ The omission was real and is now closed; the remaining absent leg is a_ih_pnew's dwelling DEFLATOR, disclosed in the equation comment and NOT conflated with P69's house-price index.
+
+# ---- M6 STAGE 7 STEP D (tau_GST_gap), 2026-08-29 --------------------------------------------
+SCOPED      auspac/blocks/prices.m|AU_TAU_GST_GAP|c694aa9887               # a CONTROL's failure message (C2), describing the counterfactual the assert forbids — not a claim about the variable's drivers
+SUPERSEDED  auspac/blocks/prices.mod|AU_TAU_GST_GAP|800793f4fe             # the WITHDRAWN "no GST or tax-rate series" blocker, quoted verbatim and dated so the refutation is legible — the [superseded] convention exactly
+SCOPED      auspac/gates/pilot_gate.m|AU_TAU_GST_GAP|7aade9a513            # a claim about res_pq_taugst being identically zero (so WALL 1 has nothing to absorb an error), not about AU_TAU_GST_GAP's drivers
+SCOPED      auspac/blocks/fiscal.m|AU_B_G|3075401eda                      # M6 S7E: a CONTROL's failure message (C1), describing the counterfactual the assert FORBIDS — "AU_B_G has no variation" is the trap-21 outcome that would mean a failed port, not a claim that AU_B_G is inert. Measured std = 4.281e-01. The prices.m|AU_TAU_GST_GAP|c694aa9887 precedent exactly.
+SCOPED      auspac/blocks/fiscal.m|AU_I10Y_GAP|ce21bcb618                 # M6 S7E: a report line enumerating production's FOUR escape routes out of the fiscal accounts and which are closed AUSPAC-side. It is a claim about AUSPAC's READER GRAPH (nothing reads the sector accounts), not about AU_I10Y_GAP's own drivers.
+SCOPED      auspac/blocks/fiscal.m|AU_I_GAP|ce21bcb618                    # M6 S7E: same line, same ground.
+SCOPED      auspac/blocks/fiscal.m|AU_I10Y_GAP|788742b696                             # M6 S7E: the DELIBERATE-NON-ACTION note — cp_gap is NOT wired into AU_I10Y_GAP, scoped for the principal because it would be a LIVE change with IRF consequences. A scope statement, not a driver claim. ⭑ It IS a true statement about AU_I10Y_GAP's drivers TODAY (it reads AU_I_GAP and res_AU_I10Y only, financial.mod:233) and is written so the omission is legible rather than silent.
+SCOPED      auspac/blocks/fiscal.mod|AU_I10Y_GAP|2a301b54db               # M6 S7E: the .mod header's copy of the same two statements — the reader-graph enumeration and the cp_gap non-action. Same adjudication as the .m lines above.
+SCOPED      auspac/blocks/fiscal.mod|AU_I_GAP|2a301b54db                  # M6 S7E: same line, same ground.
+SCOPED      auspac/blocks/business_inv.m|AU_DLN_IB_AGG_L1|2b5cd5088e   # M6 S7F: a CONTROL's failure message ("has no variation ... the lag is dead") — the counterfactual the assert FORBIDS, not a claim about the state. Measured std 4.209e+00 > 0. The prices.m|AU_TAU_GST_GAP|c694aa9887 precedent.
+SCOPED      auspac/blocks/dwelling.m|AU_PI_Q_DW|7f9e11533e             # M6 S7F: same class — a CONTROL failure message asserting the pi_w_gap leg is NOT dead. Measured std 1.099797e-01.
+SCOPED      auspac/blocks/dwelling.m|AU_DLN_IH_L1|b1ed1cac31           # M6 S7F: same class — a CONTROL failure message. Measured std 4.209052e+00.
+SCOPED      auspac/blocks/fiscal.m|AU_WT_H_REAL_GAP|cd751ad0dd         # M6 S7F: CONTROL C1's failure message. It states the inert case the assert forbids; measured std 1.344135e-02 > 0.
+SCOPED      auspac/blocks/fiscal.m|AU_WEALTH_GAP|c06ea55d35            # M6 S7F: CONTROL C2's failure message ("the 4-wave recursion collapsed somewhere upstream") — the counterfactual, not a driver claim.
+TRUE        auspac/blocks/fiscal.mod|AU_FWSTOCK_GAP|3e933c8bb8         # M6 S7F: a TRUE statement about production's own specification, quoted from au_pac.mod:3388 — (1-theta_fw) is the accumulation carry, s_fw the structural flow-to-stock rate, and alpha_fw_y/alpha_fw_i are production's DISCLOSED revaluation proxies because it has no equity-price object. Verified against the compiled model: theta_fw 0.05, s_fw 0.0625, alpha_fw_y 0.1, alpha_fw_i -0.675, all live.
+SCOPED      auspac/blocks/consumption.mod|AU_I_LH|852d20757c            # M6 S7G2: the sentence describes AU_DSR_GAP's OWN law, not AU_I_LH's drivers. VERIFIED against the compiled joint model: consumption_joint.mod:2111 reads (AU_I_LH - au_lh_anchor)*(1-au_rho_dsr)*au_d2y_ss and :2072 reads AU_I_DEP_GAP*(1-au_rho_dep_inc)*au_dep2y_ss — exactly as the comment states. AU_I_LH's own law (:1805) is untouched by this step and keeps its AU_I_AU driver.
+SCOPED      auspac/blocks/employment.mod|AU_DLN_N3|87ea94aa10        # M6 S7I: the sentence claims nothing READS AU_DLN_N3, not that it has no DRIVERS. Both halves VERIFIED against the compiled joint model: consumption_joint.mod:1916 is its own law (driver AU_DLN_N2, exactly as the detector reports) and it appears in NO other equation — 3 occurrences total, all self. The claim is about the reader graph; Check T's class D is about drivers.
+SCOPED      auspac/blocks/employment.m|AU_DLN_N3|837f9e6ae5          # M6 S7I: the same sentence in the block report. Same adjudication, same verification.
+SCOPED      auspac/blocks/supply.mod|AU_ELS_L|f0fef60266             # M6 S7I: the sentence is not a claim that AU_ELS_L has no drivers — it is a claim that it ALREADY CARRIES ONE OF THEM, AU_LSUP_L (trend labour supply in hours), which is why wiring AU_DLN_H_STAR into it would double-count hours. VERIFIED at consumption_joint.mod:2159: AU_ELS_L = log(1-AU_UBAR/100)+AU_EFF_L+AU_LSUP_L. ⭐ The detector's own driver list is what confirms the claim rather than contradicting it.
+SCOPED      auspac/blocks/supply.m|AU_ELS_L|b9df239af2               # M6 S7I: the same sentence in the block report. Same adjudication, same verification.
+SUPERSEDED  auspac/blocks/supply.mod|AU_ELS_L|f5f27b1230               # M6 S7K: the line QUOTES the claim "AU_ELS_L is exogenous" in order to WITHDRAW it. It was TRUE until STEP K and is now FALSE — AU_ELS_L reads AU_UBAR_EFF, which carries the endogenous AU_USTAR_GAP. ⭐ Check T caught the original, which is exactly what the closure test is for; the correction quotes it so a reader sees what changed, and the [superseded] convention covers a deliberate historical quote.
+SUPERSEDED  auspac/blocks/supply.mod|AU_NSTAR_L|eadd10defe             # M6 S7K: same — the line quotes "AU_NSTAR_L is exogenous" to withdraw it. Trend productivity now has TWO channels a shock can reach it by (capital, and NEW a NAIRU shock via AU_USTAR_GAP); the second is identically zero across every experiment the harness runs today because no CERTIFIED shock fires res_AU_USTAR.
+SUPERSEDED  auspac/parity/phase_attribution.m|AU_NSTAR_L|1950473952    # M6 S7K: same withdrawal in the PARITY HARNESS, and it is the load-bearing one. The note used to justify dns == 0 STRUCTURALLY ("AU_NSTAR_L is exogenous"); after STEP K the zero holds NUMERICALLY instead. ⭐ THE HARNESS LOGIC IS UNAFFECTED — it already computes dns explicitly, on the stated ground that "a term dropped for being zero in THIS experiment is a term nobody checks in the next". That foresight is what makes this a comment fix rather than a harness bug.
+SUPERSEDED  auspac/parity/phase_attribution.m|AU_UBAR_EFF|1950473952   # M6 S7K: the same sentence, detected a second time under the new state's name. Same adjudication.
+TRUE        auspac/blocks/business_inv.mod|AU_DLN_H_STAR|e53c810c2f   # M6 S7L1: the AU_IB_STAR_L comment cites AU_DLN_H_STAR as the ported-but-not-wired PRECEDENT. Verified against supply.mod, which carries that equation with exactly that disclosure: the reader test scores it USEFUL, and it is deliberately unwired because AU_LSUP_L already carries hours. The citation is to a real object with the stated property.
+TRUE        auspac/blocks/exports.m|AU_X_O|a9ce7237db                 # M6 S7L1: the comment noting the control sits above the dyn_ols calls while the HISTORY sits below them. TRUE and load-bearing — see the AU_X_O|8e2720d073 line below for the measurement behind it.
+TRUE        auspac/blocks/exports.m|AU_X_O|8e2720d073                 # M6 S7L1: claims AU_X_O "is not in the COLD dbase — it does not exist until the dyn_ols directly above has estimated au_exp_tar_const and written it back". MEASURED: data/build_dbase.m contains zero references to AU_X_O, and the identical mistake one block over (business_inv reading AU_DLN_IB_STAR_BAR above its own write) PASSED its block check on the warm dbase and ABORTED the cold pilot with `dseries::subsref: Unknown public method`. Run-rule 17, paid in this step.
+TRUE        auspac/blocks/exports.m|AU_X_GAP|983fe3719e               # M6 S7L1: claims the `> 0` control form is right here where the tranche's two inert rows take `== 0`, because AU_X_GAP is a LIVE gap with data on both sides. MEASURED: std 0.103752 over 124 finite observations in the cold pilot. Trap 29's boundary, applied in advance rather than discovered by a failed run.
+TRUE        auspac/blocks/mining.m|AU_CF_IBM_GAP|632e2bde1c           # M6 S7L1: the control block claiming the unfold is BIT-EXACT and that AU_CF_IBM_GAP must not be an esat_mining eqtags member. Both asserted in code rather than in prose: the first with `==` (not a tolerance), the second on code lines only after stripping comments. MEASURED CONSEQUENCE: au_mining_tar_const re-estimated to -9.8334055238, unchanged to all ten printed decimals, and Check B's ib_m stayed at 100.00 %.
+TRUE        auspac/blocks/supply.m|AU_DLN_LFP_STAR|2098685710         # M6 S7L1: claims the row is ported DELIBERATELY UNWIRED because AU_LSUP_L already carries trend participation. The control asserts it STRUCTURALLY — every code line mentioning the name must be one of the three shapes an unwired port has — after a first version written with a DRAFTED count ("expected 2") aborted the block on a correct port. Run-rule 26.
+TRUE        auspac/blocks/supply.mod|AU_ELS_L|9cfa3c5b2e              # M6 S7L1: the [I3] comment quotes AU_ELS_L = AU_EFF_L + AU_LSUP_L + log(1 - AU_UBAR_EFF/100) as the reason wiring dln_lfp_star would double-count participation. Verified verbatim against supply.mod's own AU_ELS_L equation and against consumption_joint.mod's compiled line. ⭐ This is the SAME equation STEP K's superseded claim was about, now quoted in its CURRENT (post-STEP-K, AU_UBAR_EFF) form rather than the withdrawn one.
+TRUE        auspac/blocks/consumption.mod|AU_Q_NM_DEM_L|c4540719e2   # M6 S7L2: the AU_DLN_C comment states that AU_Q_NM_DEM_L is one of the four AUSPAC sites that computed production's dln_c inline, and (in the pin) that its own PORT verdict is NOT in question because supply.mod:684 carries au_s_crent*(au_m_crent - au_m_cnr)*AU_K_DW_USE -- production's iad-form rent term. Both halves verified by reading supply.mod's equation, not inferred from the name.
+TRUE        auspac/blocks/consumption.m|AU_DLN_C|9863d0d15d          # M6 S7L2: control C6's claim that production's dln_c rent leg chi_csup*s_crent is LIVE and absent from AUSPAC's consumption growth. MEASURED from the compiled model: chi_csup = 1, s_crent = 0.217552, and the assertion is written on those VALUES (~= 0) rather than on a reading of the text -- the inverse of the STEP F / STEP J idiom, where a structural zero justified writing a term out. If production ever zeroes either, C6 fires and the row is re-adjudicated as PORT rather than silently staying PARTIAL.
+TRUE        auspac/blocks/supply.mod|AU_DLN_YSTAR_DW_REP|ac71492604   # M6 STAGE 8b TRANCHE 1: the comment claims production names this object `_rep` and that it is REPORTING-ONLY in production too, so an AUSPAC counterpart nothing reads REPRODUCES that rather than manufacturing a channel. VERIFIED against the coverage inventory, which classes dln_y_star_dw_rep's own readers (dln_y_star_dw) as unadjudicated and later-wave, and against au_pac.mod:2535 where the equation is kappa_qh*dln_k_dw(-1) with no live consumer of its own beyond the dwelling potential. The row is ported UNWIRED and supply.m's control C2 asserts that structurally.
+TRUE        auspac/blocks/supply.m|AU_Q_NMK_DEM_L|cabbe87cbf   # M6 STAGE 8b TRANCHE 2: the claim that there is NO nmk cycle. VERIFIED TWO INDEPENDENT WAYS, neither inferred from text: (1) theta_dem_nmk = 0 read from the compiled production object, and the zero is already carried in production's own ratcheted Check-J zero set at dynare/aux/zero_loaded_pin.txt; (2) the edge is `yhat_nmk_dem(-1)`, a LAG, read from au_pac.mod:3183 itself — a predetermined reference can never be a simultaneity. The consequence claimed alongside it (that one lag-blind edge was reporting TWELVE rows blocked) was MEASURED by re-running the stage closure with contemporaneous edges only: 25-reachable/14-blocked becomes 36/3.
+TRUE        auspac/blocks/supply.m|AU_Q_NM_DEM_L|cabbe87cbf   # M6 STAGE 8b TRANCHE 2: the same comment names the MARKET sibling as the precedent for FUSING production's growth and level equations into one accumulator. Verified by reading supply.mod:853-856, where AU_Q_NM_DEM_L = AU_Q_NM_DEM_L(-1) + <the demand terms> in exactly that form, and against the coverage pin, which carries dln_Q_nm_dem|PORT and ln_Q_nm_dem|DDFORM against that one AUSPAC equation — which is the arrangement TRANCHE 2 copies.
+
+# ── M6 STAGE 8 ITEM B (2026-08-30) — consumption.mod's rent-leg unit note ─────────────────────
+# The comment claims supply.mod:783 already carries the identical au_chi_csup bracket into
+# AU_K_DW_USE, whose AU_K_DW_G is unambiguously FRACTION. All three verified from VALUES on the
+# dbase, not from the names: max|AU_K_DW_G| = 0.0039, max|AU_K_DW_USE| = 0.0059,
+# max|AU_YHAT_DW_GAP| = 0.0381 — every one O(1e-2), so fraction-class (a percent-class object of
+# the same economic size would be O(1)). Laws read from supply.mod:778 / :783 / :899.
+TRUE   auspac/blocks/consumption.mod|AU_K_DW_G|3b781ad94a
+TRUE   auspac/blocks/consumption.mod|AU_K_DW_USE|3b781ad94a
+TRUE   auspac/blocks/consumption.mod|AU_YHAT_DW_GAP|3b781ad94a
+
+# ---- ⭐⭐ M6 STAGE 8 ITEMS C + D (2026-08-30) --------------------------------------------------
+# ⭐⭐⭐ CHECK T EARNED ITS KEEP AGAIN, AND IN A FILE THIS STEP NEVER OPENED. Four claims in
+# supply.mod / supply.m read "AU_YHAT_NMK_DEM does not exist yet", and item D made every one of
+# them FALSE. They were REWRITTEN, not pinned away: a comment asserting an invariant is a
+# falsifiable claim about the code (§5 trap 13), and pinning a false claim SUPERSEDED would be
+# exactly the staleness this guard exists to stop. The rewritten text says what is now true —
+# the object exists in fiscal.mod and BUILD ORDER, not absence, is what defers the restore —
+# and the two entries below pin the amended paragraphs, which are SCOPED because they describe
+# a build-order fact rather than the joint model's reference graph.
+SCOPED auspac/blocks/fiscal.m|AU_K_G_L|126c75e666            # CONTROL C-D4's header, same paragraph, naming the three objects the withdrawn reading listed.
+SCOPED auspac/blocks/fiscal.m|AU_NMK_RESID|126c75e666        # same paragraph.
+SCOPED auspac/blocks/fiscal.m|AU_YHAT_NMK_DEM|126c75e666     # same paragraph.
+TRUE   auspac/blocks/fiscal.m|AU_NMK_RESID|9a8989cdc2        # the C-D4 report line: "AU_NMK_RESID still absent from build_dbase.m code". MEASURED, not asserted — the control itself computes it with a word-boundary regexp over comment-stripped lines and reads 0. That IS the claim.
+# ---- item C. AU_PI_IB's and AU_P_IB_L's drivers, and the piQ-substitution paragraph ------------
+# RETIRED 2026-09-03 (ladder row 2.1: AU_PI_M is now LIVE; the sentence is kept [superseded] in the source) -- was: TRUE   auspac/blocks/prices.mod|AU_PI_IB|0d66e052d3          # "AU_PI_M IS FROZEN, so AU_PI_IB moves only on its own residual." VERIFIED from the compiled joint model, not inferred: AU_PI_M is in consumption_joint.mod's varexo block (line 1583 region) and Check F lists it as one of AUSPAC's two remaining frozen states. AU_PI_IB's only other drivers are its own lag and AU_PIBAR, so on any shock but res_AU_PI_IB and res_AU_PIBAR it is dead.
+TRUE   auspac/blocks/prices.mod|AU_PIBAR|c5ea7ec3d0          # "AUSPAC has no piQ NAME: its single inflation rate AU_PI_GAP + AU_PIBAR is 100*diff(log(AU_PQ))." VERIFIED from policy.mod:123, which defines AU_PI_GAP = 100*diff(log(AU_PQ)) - AU_PIBAR, so the sum is identically 100*diff(log(AU_PQ)). The claim is about what AUSPAC CARRIES, and it is why alpha_pib*piQ is omitted rather than written as a substitute at weight zero.
+TRUE   auspac/blocks/prices.mod|AU_PI_GAP|c5ea7ec3d0         # same paragraph, same verification.
+TRUE   auspac/blocks/prices.mod|AU_PQ|c5ea7ec3d0             # same paragraph; AU_PQ is the VA price level the identity is built on.
+SCOPED auspac/blocks/prices.m|AU_P_IB_L|b06b64da1f           # CONTROL C-C1's header: a statement about the history satisfying a residual-free law, asserted on data at 1e-12, not a driver claim.
+SCOPED auspac/blocks/prices.m|AU_PI_IB|1e2468e13e            # the "NO DATA" construction note: a statement about AUSPAC's PANEL (no business-investment deflator) and about the seeding choice, not about the equation's drivers.
+SCOPED auspac/blocks/prices.m|AU_PIBAR|0ed002b9c1            # the report block's piQ paragraph, the prices.m echo of prices.mod|e13353a967 above.
+SCOPED auspac/blocks/prices.m|AU_PI_GAP|0ed002b9c1           # same paragraph.
+
+# ---- ⭑ M6 STAGE 8 ITEM E (2026-08-30) ---------------------------------------------------------
+# Only two claims this time, both in prices.m's CONTROL E-C6 header, and both are about the
+# ARITHMETIC of the two new accumulators rather than about what drives them in the joint model.
+TRUE   auspac/blocks/prices.m|AU_P_M_L|fde793974d      # "AU_P_M_L carries (inflation - target) + pi_ss like every other level in this family". VERIFIED from the written laws, not asserted: AU_P_IB_L (prices.mod, ITEM C), AU_P_QDW_LEVEL (dwelling.mod:576) and mining.mod's [B1e/f/g] all accumulate an inflation-minus-anchor increment, and AU_P_M_L is written the same way against production's au_pac.mod:2302. Its drivers ARE AU_PI_M and AU_PIBAR, exactly as the claim implies.
+TRUE   auspac/blocks/prices.m|AU_P_STAR_L|ef324fd514   # "AU_P_STAR_L carries (target - pi_ss)" -- the MIRROR sign, and the claim exists precisely to stop a later reader 'correcting' it. VERIFIED from au_pac.mod:2614 (ln_P_star = ln_P_star(-1) + (pibar_au - pi_ss_au)) and from its purpose at :2616 (ln_P = ln_P_star + pQ_level, the TARGET price path). Its only driver IS AU_PIBAR, which is what makes the sign the whole content of the row. ⭑ The two are checked by SEPARATE controls for this reason: one control assuming a shared form would hide a sign error in whichever it got wrong.
+
+# ---- ⭐⭐⭐ THE PF TERMINAL CONDITION (2026-08-30) ------------------------------------------------
+SCOPED      auspac/blocks/prices.m|AU_W|27b75628c5                          # T13: the claim is that AUSPAC has no variable holding production's PI_W (a rate); AU_W is the wage LEVEL and the rate is 100*diff(log(AU_W)) — it is a UNITS statement, not a claim about AU_W's drivers
+SCOPED      auspac/blocks/prices.mod|AU_W|02f0dc092b                        # T13: same claim in the .mod — a UNITS statement about pi_w's absence as a variable, not about AU_W's drivers; wages.mod:49 is quoted as its source
+
+# ⭐⭐⭐ T16 / STAGE 8a (2026-09-01) — FOUR CLAIMS ABOUT AU_PV_YH, ALL SCOPED. Check T flagged
+# them [class D] because AU_PV_YH plainly HAS thirteen drivers in the joint model. None of the
+# four says otherwise: each is about a DIFFERENT model (production's companion) or a DIFFERENT
+# file (the cherrypicked model.inc). Detection being over-inclusive on exactly this shape is the
+# guard behaving as designed, so they are adjudicated once here rather than reworded to hide.
+# ⭑ THE SUBSTANTIVE CLAIM IS VERIFIED, NOT ASSERTED: `pv` occurs ONCE in the whole of
+# dynare/aux/aux_consumption.mod, at :88, and it is a COMMENT recording c_hat:pv_yh as a pinned
+# MISSING-OK forward object. Production's companion var_c (:232) carries a_c_yh*yh_ratio_hat(-1)
+# and no PV term whatever. That asymmetry is production's own Zimic split and it is the reason
+# AU_PV_YH goes into the LIVE target and must never enter the BELIEF one.
+SCOPED auspac/blocks/consumption.m|AU_PV_YH|ca966a236b   # the retirement note for au_c_tw_y_live: "the collapsed weight has no meaning" is a claim about a PARAMETER that no longer exists, not about AU_PV_YH's drivers.
+SCOPED auspac/blocks/consumption.m|AU_PV_YH|b9455aab94   # "production's pv_yh is LIVE-ONLY -- var_c has no PV term" — a claim about PRODUCTION'S COMPANION (aux_consumption.mod:232), verified above. It is the justification for cherrypicking AU_PV_YH, and it says nothing about AUSPAC's joint reference graph.
+SCOPED auspac/blocks/consumption.m|AU_PV_YH|8cb4e0c04e   # CONTROL C-T16c(1): "the BELIEF target must NOT read it". A claim about which of AUSPAC's TWO target equations may read AU_PV_YH — and it is enforced by a regex assert in the same file, so it is a control, not prose.
+SCOPED auspac/blocks/consumption.m|AU_PV_YH|16feeb235b   # CONTROL C-T16c(2): the abort text for the OPPOSITE failure — AU_PV_YH ABSENT from the cherrypicked consumption/model.inc (Check F's F3 leak). A claim about a FILE's contents, asserted at run time to be FALSE.
+SCOPED auspac/blocks/mining.m|AU_KM_L|878a76f451   # U1 (2026-09-01): CONTROL 8b-C5's ABORT TEXT for the case where mining.mod's AU_KM_L equation carries no `+ au_g_*/100` re-trend term. It is a claim about a PARAMETER TERM in one equation, asserted at run time to be FALSE — not a claim about AU_KM_L's drivers (which are AU_DLN_KM and its own lag, exactly as Check T reports). Same class as the T16 C-T16c entries above: a control's failure message read as prose.
+# ⭐⭐⭐ RETIRED 2026-09-01 by STAGE PQ1, EXACTLY AS THE LINE ITSELF INSTRUCTED. It pinned
+# `build_dbase.m|AU_PQ|d2ff6dd98a` SCOPED and said: "THIS LINE HAS A KNOWN EXPIRY AND THAT IS
+# DELIBERATE: the whole point of AU_PQ_NM is that a later stage (the SPLIT) will give it
+# readers. When it does, this claim becomes FALSE, the comment must be rewritten at the site,
+# and this pin line must be RETIRED rather than re-hashed -- a pin that outlives its claim is
+# the §1.-166 decay this battery of guards exists to catch."
+# The claim it guarded ("AU_PQ_NM is BUILT INERT AND NOTHING READS IT YET") is now FALSE:
+# AU_PQ_NM is endogenous, hosts AU_PRICE_PAC, and is read by AU_CPI, AU_RW_L and AU_W_O.
+# build_dbase.m's paragraph was rewritten at the site in the same commit. RETIRED, not re-hashed.
+
+# ---- STAGE PQ1 (2026-09-01), the AU_PQ split. Two claims about AU_PQ, both adjudicated TRUE.
+TRUE   auspac/blocks/prices.mod|AU_PQ|2c0c6af08a   # "the CPI law's own residual, on AU_PQ. Distinct object from res_AU_PQ_NM above, which belongs to the PAC host and moved to AU_PQ_NM with it." VERIFIED from the compiled joint model, not asserted: res_AU_PQ_C appears in exactly one equation (AU_CPI, whose LHS is diff(log(AU_PQ))) and res_AU_PQ_NM in exactly one (AU_PRICE_PAC, whose LHS is diff(log(AU_PQ_NM))). They are two residuals on two equations on two variables. ⭐ The name res_AU_PQ was RETIRED rather than recycled for the CPI precisely so that this distinction cannot be blurred by a stale reference: every former user of res_AU_PQ now fails loudly instead of silently pointing at the other object.
+TRUE   auspac/blocks/wages.mod|AU_PQ|6393da46aa   # "AUSPAC had no VA deflator and used AU_PQ, a CPI -- the substitution this stage exists to end." TRUE AS A STATEMENT ABOUT THE STATE BEFORE PQ1, and that is what the sentence says. It is corroborated by the repo's own record rather than by assertion: coverage_map_pin.txt:100 pinned pQ_level_nm|AU_PQ|SUBST with the reason "AU_PQ is au_cpi, a CPI; production's pQ_level_nm is the NON-MINING VA DEFLATOR", and prices.mod's ITEM C recorded the same impossibility for p_IB_star_level. ⭐ AFTER PQ1 THE AUSPAC DOES HAVE A VA DEFLATOR (AU_PQ_NM), which is why this comment is written in the PAST TENSE at the site; any present-tense "AUSPAC has no VA deflator" elsewhere is now STALE and was fixed in this commit (prices.m's ITEM C report paragraph).
+SUPERSEDED auspac/data/build_dbase.m|AU_PQ_NM|e07db845c9   # ⭐ THE DETECTOR IS RIGHT AND THE SENTENCE IT FOUND IS FALSE — DELIBERATELY SO. The line it caught reads "IT IS BUILT INERT AND NOTHING READS IT YET, DELIBERATELY", which is now untrue: AU_PQ_NM is endogenous, hosts AU_PRICE_PAC, and the resolver correctly lists NINE drivers for it (AU_COE, AU_PIBAR, AU_PQ_O, AU_PQ_TARGET, AU_RKB_GAP, AU_YER, AU_YHAT_NM_DEM, pe_pq_hat, pe_pq_o). ⭑ IT SURVIVES ONLY AS A QUOTATION INSIDE THE PARAGRAPH THAT RETIRES IT: build_dbase.m:206-217 opens "⭐⭐⭐ [superseded 2026-09-01, STAGE PQ1] IT IS NO LONGER INERT. This paragraph used to read ...". Keeping the wrong version visible is this project's own rule; deleting it would erase the record of what the pin at the old line 319 was guarding and why it expired. ⭑ SUPERSEDED rather than TRUE precisely because the quoted claim is false — TRUE would assert it still holds. ⚠ IF THIS LINE EVER FIRES AGAIN with a different hash, check whether the [superseded] framing was edited away, because a bare copy of that sentence with no retiring paragraph around it is a genuine defect.
+# ---- STAGE A (driver PHASE A1/A2, 2026-09-01). Both candidates are THIS STAGE'S OWN prose,
+# ---- flagged by Check T on the commit that wrote them, which is the guard working.
+SUPERSEDED  auspac/blocks/prices.mod|AU_PQ|bcfd7f1bbc                       # STAGE A's [A] header QUOTES the two claims it retires ("cannot be written ... AUSPAC has NO VA DEFLATOR"; "would mean substituting AU_PQ (a CPI)"), verbatim and attributed, so the retired belief stays visible. Both were TRUE when written and both ended for one named reason: PQ1 made AU_PQ_NM endogenous. The quote is the [superseded] convention, not a live claim.
+SCOPED      auspac/blocks/prices.mod|AU_PQ_NM|0faad82fb6                    # the flagged sentence is the UNIT paragraph ("AU_PQ_NM is an INDEX ... the difference carries an explicit 100* at each site"). It is a statement about the percent/index BRIDGE, not about what drives AU_PQ_NM in the joint model — AU_PQ_NM is a PAC host with nine drivers and this stage neither adds nor removes one.
+# ---- PHASE B (2026-09-01). This stage's own prose, flagged by Check T on the commit that wrote it.
+TRUE        auspac/blocks/prices.m|AU_E_L|e096c60a63                        # the claim is about AU_E_L's READERS and is TRUE as finally written: its only reader is AU_PCM_AUD_L (the pair's own identity, prices.mod [PPP]), which nothing outside the pair reads. ⭐ THE FIRST DRAFT SAID "NOTHING else reads AU_E_L" AND CHECK T REFUSED IT -- AU_PCM_AUD_L does read it. The comment was corrected rather than the claim pinned; the correction is recorded at the site. The statement is load-bearing: it is why AU_E_L's base is a FREE normalisation and may be chosen so the PPP disequilibrium is zero at launch.
+# ---- STAGE 1 (2026-09-02): the MINING VA DEFLATOR. Register §1.-271.
+# Both claims are TRUE and both are about RUN ORDER / production's own equation, not about a
+# value, so neither can go stale on a re-estimate. They are adjudicated rather than reworded
+# because the comment is where the reasoning belongs.
+TRUE        auspac/blocks/prices.mod|AU_E_L|9d1c87e45c                    # the flagged sentence is the RUN-ORDER argument for this stage's home ("mining runs at step 5 where it does not exist yet; prices is the first block where all three inputs are live"). TRUE and checkable: AU_E_L is built by PHASE B in prices.m at PILOT step 7c and mining runs at step 5, so mining cannot read it. It is a claim about WHERE the equation can compile, not about what drives AU_E_L, and it cannot go stale on a re-estimate.
+TRUE        auspac/blocks/prices.mod|AU_PIBAR|60cd508a1b                   # the flagged sentence records what AU_P_QM_L does NOT carry: production's :2405 has no (- pibar_au + pi_ss_au) trending offset, unlike every other level in this family, because pi_Q_m has no pibar anchor at all. TRUE against au_pac.mod:2405 and :2453, and load-bearing -- adding the family's usual offset would inject a permanent +0.625 %/q drift into a level production leaves flat. A claim about production's own equation, not about AUSPAC's drivers.
+# ---- STAGE 2 (2026-09-02): the CPI's FOOD and ENERGY components. Register §1.-273.
+# Both claims are the SAME sentence, flagged once per name it mentions, and both are TRUE and
+# CHECKABLE: nothing in the joint model reads AU_PI_AU_EN or AU_PI_AU_FOOD -- the aggregate
+# pi_au and the AU_PQ repoint are STAGE 3, deliberately not built here. Verified the way the
+# claim invites: grep the joint model for readers and find only the components' own levels.
+# ⭐ The statement is LOAD-BEARING, not commentary: it is why this stage predicts `0 legs moved`
+# and why that prediction is admissible only after the dimension triple and Check S (§8.1).
+# ---- STAGE 2's REPORT PROSE, flagged by Check T on the commit that wrote it (§1.-273).
+# ⭐ Every one of these is the SAME two sentences in the block report, flagged once per name each
+# mentions. Both are TRUE, both are CHECKABLE, and both are load-bearing rather than commentary.
+#   (a) "nothing reads AU_PI_AU_EN or AU_PI_AU_FOOD" -- the INERT-BY-DESIGN claim, which is why
+#       this stage predicts 0 legs moved and why that prediction needs the dimension triple and
+#       Check S to be admissible (§8.1). Verified by grepping the joint model for readers.
+#   (b) "THE FAMILY HAS NO DEFAULT; each equation's own algebra decides" -- the seeding note,
+#       contrasting STAGE 2's AU_PIBAR/ECM-zero seeds with STAGE 1's zero/launch-zero ones. It is
+#       a claim about PRODUCTION's equations (au_pac.mod:2405/:2453 vs :3296/:3305/:3308) and
+#       cannot go stale on a re-estimate.
+TRUE        auspac/blocks/prices.m|AU_PI_Q_M|25f2950c28                     # (b) the seeding contrast. TRUE against au_pac.mod:2453: pi_Q_m carries NO pibar anchor, so its rest point is 0 -- which is why AU_PI_Q_M seeds at 0 where STAGE 2's rates seed at AU_PIBAR.
+TRUE        auspac/blocks/prices.m|AU_P_OIL_AUD_L|01d5f9e66e                # (b) the same sentence, flagged for a name it lists. AU_P_OIL_AUD_L is a pure identity and takes no seed decision at all; the sentence is about the family, not about this object's drivers.
+TRUE        auspac/blocks/prices.m|AU_P_QM_L|01d5f9e66e                     # (b) again. TRUE against au_pac.mod:2405: p_Qm_level carries NO (-pibar + pi_ss) offset, which is why AU_P_QM_L is launch-zero where STAGE 2's levels take ECM-ZERO-AT-LAUNCH.
+# ---- STAGE 3a (2026-09-02): the pi_au aggregate. Register §1.-274.
+SCOPED      auspac/parity/tot_parking.m|AU_IG|5521eeb7d0   # ladder row 1.2a (2026-09-02): the sentence 'what is EXOGENOUS on this shock and cannot move' describes REF_EXOG (AU_REST_DEM); AU_IG was ADDED to REF_USES, the components READ from the simulations, and is fully endogenous
+# ---- ladder row 2.1 (2026-09-03): the two "[superseded] ... AU_PI_IB moves only on its own residual" QUOTATIONS.
+# Both are the retired claim kept VERBATIM inside a dated [superseded] note (the repo's convention); the live
+# sentence beside each says AU_PI_M is the composite and AU_PI_IB moves on it. The joint model agrees: AU_PI_IB's
+# drivers are AU_PIBAR, AU_PI_M (endogenous since row 2.1), AU_P_IB_L, AU_P_IB_STAR_L.
+SUPERSEDED   auspac/blocks/prices.mod|AU_PI_IB|5081a877c0      # "[superseded 2026-09-03, ladder row 2.1] AU_PI_M IS FROZEN ... So AU_PI_IB moves only on its own residual" -- a dated quotation of the retired claim
+SUPERSEDED   auspac/blocks/prices.m|AU_PI_IB|fd51bb257d        # the same quotation in the block report's [superseded] note
+# ---- ladder row 2.1 RE-LANDED under R8 (2026-09-03, battery L21D, §1.-289): four class-D candidates on AU_PI_M, now LIVE.
+SUPERSEDED   auspac/blocks/consumption.mod|AU_PI_M|a99b3aa264      # :627 ladder row 2.1 (2026-09-03, L21D): the retired ground quoted VERBATIM inside a dated [superseded] note -- 'the joint model's AU_PI_M is a varexo whose zero is NOT pi_ss_au'. The live sentence beside it says AU_PI_M is now ENDOGENOUS with a structural rest point of pi_ss_au (prices.m C2-C3'), and that the pv_yh pi_m leg stays UNWRITTEN at this stage by choice (0.002 % of mass).
+SCOPED       auspac/blocks/imports.m|AU_PI_M|5420302a62      # :158 ladder row 2.1 (2026-09-03): the TEXT of an assert's FAILURE MESSAGE (CONTROL C2-C6, RULE 15) -- 'AU_PI_M has no equation in imports.mod' is what the control PRINTS IF it fails, not a claim about the model; the assert passed at L21B/L21D and imports.mod:203 carries [name='AU_PI_M'].
+SUPERSEDED   auspac/blocks/prices.m|AU_PI_M|fd51bb257d      # :2175 ladder row 2.1 (2026-09-03): the block report's dated [superseded] quotation of the retired 'AU_PI_IB moves only on its own residual' claim; the live sentence in the same fprintf says AU_PI_M is the live composite and AU_PI_IB moves on it (joint model: AU_PI_IB's drivers are AU_PIBAR, AU_PI_M, AU_P_IB_L, AU_P_IB_STAR_L).
+SUPERSEDED   auspac/blocks/prices.mod|AU_PI_M|be45fb7145      # :1285 ladder row 2.1 (2026-09-03, L21D): the [C] header's narrative of what the 2026-09-02 driver measured -- 'AU_PI_M's history is GENERATED by production's belief law (belief_core_dbase.m:112-125)'. TRUE at STEP 1 and superseded by row 2.1: prices.m now COMPOSES dbase.AU_PI_M from AU_PI_M_NE / AU_PI_M_E (its ROW 2.1 block, upstream of every consumer) and the belief-law series is kept only as Mp_ret for controls C2-C4 / C2-C8. The paragraph's point -- PHASE C needed NO data-layer change -- is unchanged and still true.
+SCOPED       auspac/blocks/prices.m|AU_PI_IH|b53c6b49e0      # :891 the TEXT of CONTROL 2.3a-C6's FAILURE MESSAGE ('%s has no equation in prices.mod'), printed only if the RULE-15 assert fails; it passed at L23A and prices.mod [IH] carries [name='AU_PI_IH'].
+SCOPED       auspac/blocks/prices.m|AU_P_C_L|b53c6b49e0      # :891 the TEXT of CONTROL 2.3a-C6's FAILURE MESSAGE ('%s has no equation in prices.mod'), printed only if the RULE-15 assert fails; it passed at L23A and prices.mod [IH] carries [name='AU_P_C_L'].
+SCOPED       auspac/blocks/prices.m|AU_P_IH_L|b53c6b49e0      # :891 the TEXT of CONTROL 2.3a-C6's FAILURE MESSAGE ('%s has no equation in prices.mod'), printed only if the RULE-15 assert fails; it passed at L23A and prices.mod [IH] carries [name='AU_P_IH_L'].
+SCOPED       auspac/blocks/prices.m|AU_P_IH_STAR_L|b53c6b49e0      # :891 the TEXT of CONTROL 2.3a-C6's FAILURE MESSAGE ('%s has no equation in prices.mod'), printed only if the RULE-15 assert fails; it passed at L23A and prices.mod [IH] carries [name='AU_P_IH_STAR_L'].
+TRUE         auspac/blocks/prices.mod|AU_PI_C|5711b93e6c      # :1174 'AU_P_C_L ... has NO error-correction reader in AUSPAC' -- TRUE and deliberate: production's b_ECM_pc*(p_C_star_level - p_C_level) leg is absent by §1.-268's ruling, so nothing reads AU_P_C_L until row 2.3b's a_ih_pnew leg; the flagged drivers are AU_PI_C's own, which is the level's INPUT, not a reader.
+SUPERSEDED   auspac/blocks/dwelling.mod|AU_P_C_L|884f606aee      # :473 the dated [superseded] quotation of 'one of its two objects, p_IH_level - p_C_level, does not exist in AUSPAC' (row 2.3a, 2026-09-03); the live clause beside it says both exist as AU_P_IH_L / AU_P_C_L in prices.mod [IH] and that b_ph_ih = 0 alone licenses dropping the Tobin-Q leg.
+SUPERSEDED   auspac/blocks/dwelling.mod|AU_P_IH_L|884f606aee      # :473 the dated [superseded] quotation of 'one of its two objects, p_IH_level - p_C_level, does not exist in AUSPAC' (row 2.3a, 2026-09-03); the live clause beside it says both exist as AU_P_IH_L / AU_P_C_L in prices.mod [IH] and that b_ph_ih = 0 alone licenses dropping the Tobin-Q leg.
+
+# ladder row 2.3b (2026-09-03, §1.-295): the [superseded] quotation of the row-2.3a ordering note in dwelling.mod names four prices
+# variables it does not read (class D: the quoted sentence is history, dated in place); dwelling_deflator.m's header names AU_PI_Q_DW
+# as the series it BUILDS (not an absence claim).
+SUPERSEDED  auspac/blocks/dwelling.mod|AU_PI_IH|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  auspac/blocks/dwelling.mod|AU_P_C_L|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  auspac/blocks/dwelling.mod|AU_P_IH_L|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  auspac/blocks/dwelling.mod|AU_P_IH_STAR_L|232f8d42ef                     # row 2.3b: the [superseded] ordering note quotes the row-2.3a sentence, dated in place
+SUPERSEDED  auspac/blocks/dwelling_deflator.m|AU_PI_Q_DW|7c90a8ba8c            # row 2.3b: the hoisted STEP F history -- the header says what it builds and where it moved from
+
+# ladder row 2.4a (2026-09-03, §1.-296): the [X] report/comment text names production's reporting readers of p_X_level
+# (share_x_nom, ln_XN) as ABSENT from AUSPAC -- true, and the reason the family is inert (class D on the three [X] names).
+SUPERSEDED  auspac/blocks/prices.m|AU_PI_X|46638417a7                     # row 2.4a: the report names the reporting identities AUSPAC does not carry -- the inertness claim, true
+SUPERSEDED  auspac/blocks/prices.m|AU_P_X_L|46638417a7                     # row 2.4a: the report names the reporting identities AUSPAC does not carry -- the inertness claim, true
+SUPERSEDED  auspac/blocks/prices.m|AU_P_X_STAR_L|46638417a7                     # row 2.4a: the report names the reporting identities AUSPAC does not carry -- the inertness claim, true
+TRUE        auspac/blocks/financial.mod|AU_RKB_GAP|f9ce2a4fa1                  # ladder row 2.4b: the P67D sentence 'uc_k has no own-lag and AU_RKB_GAP does' -- true of both compiled laws (au_pac.mod:2774 is static; financial.mod carries au_rkb_ar_L1); the drivers listed (AU_I10Y_GAP, AU_PIBAR, AU_RP_K, AU_TAU_CIT_GAP) are the live ones
+
+# ladder row 2.4c (2026-09-04, battery L29A, §1.-302): the new AU_CG_K law's own comment, class D.
+TRUE        auspac/blocks/financial.mod|AU_CG_K|d47dce2fa2                  # 'RESIDUAL-FREE (production has no eps on it); its history is generated by THIS law' -- true of both: production's au_pac.mod:2780 cg_k = rho_cg*cg_k(-1)+(1-rho_cg)*(rp_k-rp_k(-1)) carries no eps_cg_k shock, and AUSPAC's AU_CG_K (financial.mod:2173) is the identical form on au_rho_cg/AU_RP_K, also residual-free.
+TRUE        auspac/blocks/fiscal_cit_history.m|AU_TAU_CIT_GAP|3e5c60f10d               # ladder row 2.4b: an ASSERT message ('the stabiliser leg is dead' fires only if the hoisted series has no variation); the series has sd 0.00207 and the assert passed at L25C
+
+# ladder row 4a-B3 (2026-09-06, battery L37C, §1.-331): the LIVE stage's own F2 disclosure comment
+# (ADJUDICATION_P4B3.md), class D, naming two of the four sd=0 ported non-b_u_gap terms.
+TRUE        auspac/blocks/wages.mod|AU_DPCOM|88db4f61c7                  # TRUE on the P4B3 probed shock set (eps_i, eps_g, eps_pibar_au, eps_tot_perm, eps_ustar) -- sd(bridged dv) measured 0 on every one of those five shocks (ADJUDICATION_P4B3.md §1, F2 disclosure); the comment does not and cannot claim the state is dead on shocks it was not probed against, and the scope is written into this verdict, not into the .mod comment
+TRUE        auspac/blocks/wages.mod|AU_QM_GAP|88db4f61c7                  # same claim, same paragraph, same measured shock set -- TRUE on the P4B3 probed shock set (see AU_DPCOM's note, this file)
+# ladder row M6 (2026-09-06, probe M6A, §1.-335): the probe's own header comment naming AU_PV_U as ABSENT from the
+# L35B scratch (which predates row 4a-B3) -- a claim about a SCRATCH state, not about the shipped model; class D.
+TRUE        auspac/probes/m6_auspac_target_split_probe.m|AU_PV_U|cc9ee3ec84   # TRUE: the L35B scratch (joint hash 74ec895497d3, pre-4a-B3) carries no AU_PV_U; the shipped AUSPAC (737d70bf9331) does -- M6A ran on the shipped AUSPAC only
+# ladder row M10 (2026-09-07, probe L51P, §1.-358): the probe's header comment stating that the LIVE AUSPAC's
+# AU_S_GAP law carries no `au_s_rlong` term and no AU_RLONG_DIFF variable -- the premise that makes M10 a
+# MEASUREMENT rather than the reverted row-3.3 build. Class D. ADJUDICATED TRUE against the compiled law.
+TRUE        auspac/probes/m10_rlong_split_probe.m|AU_S_GAP|2bd82e3950       # TRUE: consumption_joint.mod:2111 reads au_s_rho, au_s_uip*AU_I10Y_GAP, au_s_tot*(AU_PCOM_L-AU_PCOM_BAR), au_s_pi*(AU_PI_GAP-AU_PI_US_GAP), res -- no rlong leg and no AU_RLONG_DIFF anywhere in the .mod; the probe's own control asserts the variable ABSENT and PASSES
+
+# ladder row 1.2b (2026-09-08, battery L56B, §1.-374): AU_IV_L joins REF_USES in tot_parking.m's T5b
+# self-assertion, so the SAME claim text (hash 5521eeb7d0) now has one more variable in scope. This is
+# the identical case row 1.2a adjudicated for AU_IG at line 373 above, on the same hash, in the same
+# sentence -- and it is the SECOND guard 1.2a's precedent fired on in this row (T5b was the first).
+# The sentence's "what is EXOGENOUS on this shock and cannot move" describes REF_EXOG (AU_REST_DEM),
+# NOT the REF_USES list AU_IV_L was added to; AU_IV_L is fully endogenous and is READ from the
+# simulations, which is the guard's own stated remedy. Class X, SCOPED.
+SCOPED      auspac/parity/tot_parking.m|AU_IV_L|5521eeb7d0   # ladder row 1.2b (2026-09-08): 'what is EXOGENOUS on this shock and cannot move' describes REF_EXOG (AU_REST_DEM); AU_IV_L was ADDED to REF_USES, read from the simulations, and is fully endogenous -- row 1.2a's AU_IG entry at :373 is the same adjudication on the same hash
+SCOPED      auspac/model/build_joint_mce.m|AU_PV_I|83a91310f1   # ladder row 8.2 (2026-09-13, register §1.-416): the claim is SCOPED to a FIN-ON
+# build and says so in its own words -- 'in any FIN-ON build ... AU_PV_I loses its only reader'. It is NOT a claim that AU_PV_I has no driver
+# (it has eleven: the AU_BS_* belief states) and NOT a claim about the shipped MCE file, which is built FIN-OFF and DOES read AU_PV_I at
+# `AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y`. ⭐ THE COMMENT REACHED THIS FORM BECAUSE CHECK T FAILED ITS FIRST ONE: I wrote 'under HY/MCE
+# the AU_PV_I equation has NO READER', the guard demanded an adjudication, and reading the two generated files showed the claim was true of the
+# HYBRID build and FALSE of the MCE file of record. Narrowed to what the files say, then scoped here. Falsifier: a FIN-ON build in which some
+# equation other than the rewritten AU_I10Y_GAP law reads AU_PV_I.
+TRUE        auspac/blocks/financial.mod|AU_CP_GAP|b88b6463b5   # ladder row 8.2 (2026-09-13, register §1.-416): the claim as NOW written is
+# narrow and true -- nothing wires AU_CP_GAP into AU_I10Y_GAP. ⛔ IT IS THE THIRD FORM OF THIS COMMENT AND THE FIRST TWO WERE BOTH WRONG, each
+# caught by Check T on the next run: (1) 'STILL NOT WIRED: AU_TP_GAP / AU_CP_GAP' was superseded by row 7.6, which wired AU_TP_GAP; (2) my
+# correction then said AUSPAC 'does not carry' AU_CP_GAP, which is FALSE -- fiscal.mod:653-654 gives it an AR law and it is in the joint model.
+# The line now asserts only the wiring, which is what can be checked. Falsifier: any equation reading AU_CP_GAP into the term structure.
+TRUE   auspac/probes/class_table_probe.m|AU_I10Y_GAP|12a1e6b50e   # row 11.12 (2026-09-14): monetary_irf.m:749 scores the 10-y class band as x = 4*auspac_i10y_peak, auspac_i10y_peak off irf_i10y = AU_I10Y_GAP deviation (monetary_irf.m:330) -- the class-table leg uses the same object; READ, not asserted
+# dd-form N0 (§1.-452, 2026-09-16): lr_probe.m:28 says AUSPAC has "no NFA or debt STOCK object" beside AU_B_ROW / AU_B_G. Verified before
+# pinning: AU_B_ROW = -(AU_B_N+AU_B_H+AU_B_G+AU_B_F) and AU_B_G are FRACTION-of-GDP FLOW balances (consumption_joint.mod:2596/2599); the only
+# stock-like object, AU_GOV_DEBT_RES = AU_GOV_DEBT_RES(-1) - AU_REV_RES_GAP, cumulates the revenue RESIDUAL gap, not debt; the NFA stock
+# AU_NFA_GDP (row 3.7/8.1) was never landed. Falsifier: any equation accumulating a trade/current-account or deficit flow into a level.
+SCOPED      auspac/probes/lr_probe.m|AU_B_G|b2f61779ae     # a claim about the absence of a STOCK, not about AU_B_G's drivers; true as verified above
+SCOPED      auspac/probes/lr_probe.m|AU_B_ROW|b2f61779ae   # same line, same ground
+
+# ⭐ ROW N2.1b (2026-09-19, register §1.-471). lr_probe.m's LR3 wall-list comment asserts that
+# AU_GOV_DEBT_RES, AU_NFA_BAR and AU_B_ROW are READ BY NOTHING. That is a falsifiable claim about
+# the reference graph, which is why Check T demands a verdict. Adjudicated TRUE, verified two
+# independent ways: (i) a parse of the 299 `NAME = …` equations in consumption_joint.mod found no
+# right-hand-side occurrence of any of the three; (ii) a raw grep of every occurrence of each name
+# in the whole file returned EXACTLY THREE lines each — the var declaration, the [name='…'] tag and
+# its own defining equation — inspected line by line:
+#   AU_GOV_DEBT_RES :74  :2636 :2637      AU_NFA_BAR :142 :2225 :2226      AU_B_ROW :22 :2630 :2631
+# Corroborated by measurement: AU_GOV_DEBT_RES and AU_NFA_BAR print +0.000000 at Q100/Q160/Q200 in
+# all three regimes on eps_s — nothing drives them, which is the same fact from the other side.
+# ⚠ The "drivers:" the check lists are what these variables READ, not what reads them; the claim is
+# about the OUT-edges being empty, and it is.
+TRUE   auspac/probes/lr_probe.m|AU_B_ROW|b403e2bfc1
+TRUE   auspac/probes/lr_probe.m|AU_GOV_DEBT_RES|b403e2bfc1
+TRUE   auspac/probes/lr_probe.m|AU_NFA_BAR|b403e2bfc1
+# ROW N1.10 / N1.6b (2026-09-20, register §1.-487). Five candidates, all raised by COMMENTS this session wrote, none an absence claim about the named variable:
+SCOPED      auspac/parity/auspac_baseline.m|AU_M|14fa09c9ac        # the rebase-mode comment reports a MEASURED first-draft result (a HOST add-factor left the trade gap parked); it asserts nothing about AU_M's drivers
+SCOPED      auspac/parity/auspac_baseline.m|AU_M_O|14fa09c9ac      # same line, same ground
+SCOPED      auspac/parity/auspac_baseline.m|AU_TB_GAP|14fa09c9ac   # same line: states AU_TB_GAP's DEFINITION (consumption_joint.mod AU_TB_GAP reads AU_X_GAP, AU_M_O, AU_M) -- consistent with the drivers listed
+SCOPED      auspac/parity/auspac_baseline.m|AU_X_GAP|14fa09c9ac    # same line, same ground
+SCOPED      auspac/probes/r0_supply_diag.m|AU_ELS_L|ce532458be   # the claim is about the DIFFERENCE AU_ELS_L - AU_QM_TREND being constant on the bgp baseline (auspac_baseline qm_trend_mode 'bgp'), not about AU_ELS_L
+TRUE        auspac/probes/class_table_probe.m|AU_ELS_L|d8db54a5b1   # ROW N1.10 (§1.-487): "the eps_pibar_au shock never moves AU_ELS_L" -- MEASURED, not reasoned: AU_ELS_L and AU_UBAR_EFF are ABSENT from the all-endogenous MCE deviation dump of that arm (mce_supply_diag, threshold 1e-7); its drivers AU_EFF_L / AU_LSUP_L / AU_UBAR_EFF are not reached by res_AU_PIBAR
+TRUE        auspac/blocks/supply.m|AU_U_GAP|e446dce0e7   # the same comment line, matched on AU_U_GAP: it says AU_N_LEVEL_AGG is a foreign read of AU_U_GAP behind au_nsec -- true (supply.mod, the M4 switch line)
+SCOPED      auspac/blocks/financial.mod|no-exchange-rate|bf1ba86853   # ROW N4.2 (§1.-518): the sentence says ECB-MC (the CLASS) has no exchange rate of its own -- a claim about wp3119, not AUSPAC; AUSPAC's AU_S_GAP/AU_E_L are the point of the departure it discloses
+TRUE        auspac/blocks/financial.mod|AU_S_BAR|bf1ba86853   # ROW N4.2: the comment says AU_S_BAR reads world demand relative to trend through AU_FEER_L (a smoothed AU_WDR_DD - AU_WDR_DD_BAR) -- the compiled drivers are AU_FEER_L and AU_PCOM_BAR, as stated
+TRUE        auspac/blocks/financial.mod|AU_WDR_DD|bf1ba86853   # ROW N4.2: the comment says AU_WDR_DD is the cumulated deviation of world-demand growth from its drift -- its compiled drivers are AU_WDR_L and AU_G_WORLD (supply.mod:577), as stated
+SCOPED      auspac/probes/lr_probe.m|no-exchange-rate|2af7fd6976   # ROW N4.1 (§1.-516): the arm's comment says ECB-MC has no exchange rate of its own -- a claim about the CLASS, not AUSPAC
+# ---- 2026-09-22, register §1.-520: the CLASS R (reader) adjudications, and the first .inc files the guard has ever read.
+SCOPED      auspac/blocks/belief_core_eqns.inc|AU_PIBAR|c0da4d324c   # "they have no reader IN THE CORE": the claim is scoped to the BELIEF-CORE namespace, which is never cherrypicked; these three are driven in the JOINT model, which is the graph the guard reads
+SCOPED      auspac/blocks/belief_core_eqns.inc|AU_S_GAP|c0da4d324c   # the same sentence, matched on a second name in its window
+SCOPED      auspac/blocks/belief_core_eqns.inc|AU_S_GAP_LAG|c0da4d324c   # the same sentence, third name
+SCOPED      auspac/blocks/belief_state_eqns.inc|AU_BS_YHAT_NMK_GAP|272c22b47c   # "PRODUCTION has no innovation here; res_bs_yhat_nmk_gap is never fired" -- a claim about PRODUCTION and about a RESIDUAL, not about AUSPAC state's drivers
+SCOPED      auspac/blocks/belief_state_eqns.inc|AU_BS_U_GAP|1e4120a00a   # the same claim on the u-gap belief state
+SCOPED      auspac/blocks/consumption.mod|AU_PIBAR|fd9259724b   # "no reader exists for them IN THE CORE": scoped to the belief core, as above
+SCOPED      auspac/blocks/consumption.mod|AU_S_GAP|fd9259724b   # the same sentence, second name
+SCOPED      auspac/blocks/consumption.mod|AU_S_GAP_LAG|fd9259724b   # the same sentence, third name
+SCOPED      auspac/blocks/consumption.mod|AU_DEP_INC_GAP|8811541e08   # "real PRODUCTION COEFFICIENTS read by NOTHING" -- the claim is about production's parameters (Check J's class), not about these two AUSPAC variables, which the window happened to catch
+SCOPED      auspac/blocks/consumption.mod|AU_DSR_GAP|8811541e08   # the same sentence, second name
+SCOPED      auspac/blocks/consumption.m|AU_DEP_INC_GAP|feea4b45e6   # the .m copy of the same sentence
+SCOPED      auspac/blocks/consumption.m|AU_DSR_GAP|feea4b45e6   # the .m copy, second name
+SCOPED      auspac/blocks/financial.mod|AU_PCOM_L|d96e6db50a   # PHASE F: "SINKS -- read by nothing" is about AU_CA_GAP and AU_GNI_GAP, and it is TRUE (each appears only in its declaration and its own equation, VERIFIED 2026-09-22); the window caught the two drivers on the equation lines below it
+SCOPED      auspac/blocks/financial.mod|AU_Y_GAP|d96e6db50a   # the same sentence, second driver
+SCOPED      auspac/model/build_joint_mce.m|AU_PV_I|a7c0510e6a   # the claim is explicitly about consumption_joint_HYB.mod ("this rewrite removed it"); the guard reads the BASE joint model, where AU_PV_I is read by AU_I10Y_GAP
+SCOPED      auspac/parity/phase_attribution.m|AU_I_GAP|917f950fb8   # "the fix landed where no reader looks" is prose about WHERE A CODE FIX WAS APPLIED, not a claim about AU_I_GAP's reader graph
+TRUE        auspac/probes/sector_layer_probe.m|AU_QM_GAP|0e1963fbe6     # ROW IG0 (register 1.-529): correct as written -- the compiled AU_QM_GAP law has no res_ term; its drivers are exactly AU_PCOM_L, AU_PCOM_BAR, AU_YHAT_US
+SCOPED      auspac/probes/sector_layer_probe.m|AU_PCOM_L|0e1963fbe6     # ROW IG0: the sentence lists AU_QM_GAP's drivers; it asserts nothing about AU_PCOM_L's own
+SCOPED      auspac/parity/tot_parking.m|AU_C_RDEV|5521eeb7d0     # ROW IGDW (register 1.-552): the comment's EXOGENOUS clause is about REF_EXOG (AU_REST_DEM); AU_C_RDEV sits in REF_USES, read from the simulations
+SCOPED      auspac/blocks/supply.mod|AU_DWS|184f49f3b4     # ROW IG6 (register 1.-555): the comment cites AU_DWS as the PRECEDENT for the inline-residual form; it claims nothing about AU_DWS's readers
+TRUE        auspac/blocks/supply.mod|AU_EPS_NMK|184f49f3b4     # ROW IG6: correct as written -- AU_NMKS recovers the residual inline and does NOT read AU_EPS_NMK (the form that stalled MCE's reference solve)
+SCOPED      auspac/blocks/employment.m|AU_DPOP_BAR|0184264ab1                  # row L1 (§1.-593): the phrase quotes the RETIRED parity ground ('production has no GDP-growth leg', a true statement about production's employment host) in a code comment; it is not a claim about AU_DPOP_BAR's drivers

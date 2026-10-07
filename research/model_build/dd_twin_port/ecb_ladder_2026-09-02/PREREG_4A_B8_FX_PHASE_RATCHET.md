@@ -29,15 +29,15 @@ fx_phase_ok = (fx_ratio <= FX_PHASE_PIN + FX_PHASE_TOL);
 - `gate_ok` ANDs `fx_phase_ok` at `:198` — it is a **WALL**, not a comparator (a gate script computes a pass/fail flag from it) [stated].
 - `dynare/gates/check_bk.m:118-137` is the same predicate over `sgap_path` for the forward regimes, `FX_PHASE_PIN = struct('R2',0.769819,'R1',0.371863)`, `FX_PHASE_TOL = 0.02`, ANDed into `gate_ok` at `:143` [stated].
 
-**The twin (today, L35R)** — carries `fx_ok` at five sites and **no phase ratchet anywhere** [stated, grep over `dd_twin/**/*.m`]:
+**The twin (today, L35R)** — carries `fx_ok` at five sites and **no phase ratchet anywhere** [stated, grep over `auspac/**/*.m`]:
 
 | site | file:line | path object | horizon | today |
 |---|---|---|---|---|
-| W1 | `dd_twin/parity/monetary_irf.m:344-359` | `irf_s = AU_S_GAP(sim1)−AU_S_GAP(sim0)`, `%` | **T = 60** (`:160`) | `fx_ok true` |
-| W2 | `dd_twin/parity/pf_monetary_irf.m:273-286` | `irf.S = dg('AU_S_GAP')`, `%` | **T = 200** (`:146`); peak window `W = 1:60` (`:192`) | `fx_ok true` |
-| W3 | `dd_twin/probes/fragility_probe.m:81` | per-draw sign leg 9 | Monte-Carlo | records, does not gate |
-| W4 | `dd_twin/probes/convention_irf_probe.m:74-79` | `fx0`/`fx1` → `pI3` | dated comparison | already run |
-| W5 | `dd_twin/probes/rb3a_probe.m:~314-331` | K7-preview kill | preview | kill |
+| W1 | `auspac/parity/monetary_irf.m:344-359` | `irf_s = AU_S_GAP(sim1)−AU_S_GAP(sim0)`, `%` | **T = 60** (`:160`) | `fx_ok true` |
+| W2 | `auspac/parity/pf_monetary_irf.m:273-286` | `irf.S = dg('AU_S_GAP')`, `%` | **T = 200** (`:146`); peak window `W = 1:60` (`:192`) | `fx_ok true` |
+| W3 | `auspac/probes/fragility_probe.m:81` | per-draw sign leg 9 | Monte-Carlo | records, does not gate |
+| W4 | `auspac/probes/convention_irf_probe.m:74-79` | `fx0`/`fx1` → `pI3` | dated comparison | already run |
+| W5 | `auspac/probes/rb3a_probe.m:~314-331` | K7-preview kill | preview | kill |
 
 **Measured twin paths today (L35R)** [stated]: R0 `monetary_irf_report.txt:90-91` peak (=trough) **−0.126850 % @Q8**, path Q1/Q2/Q4/Q8/Q12 = −0.041246 / −0.071482 / −0.108423 / −0.126850 / −0.112969; PF `pf_monetary_irf_report.txt:61` −0.0413/−0.0715/−0.1083/−0.1286/−0.1203, peak −0.1286 @Q8 (`:57`). **`pos quarters in Q1..Q12 = []`** at both sites (`:100`, `:67`) [stated].
 **The hump over the FULL path is NOT PRINTED at either site today, therefore NOT MEASURED** [stated]. The paths are recovering from the Q8 trough at ≈ +0.0035 %/q over Q8-Q12; under the Taylor own-lag persistence 0.9576 (`monetary_irf_report.txt:85`) a monotone decay to zero without an overshoot gives `fx_hump < 0` and hence **ratio exactly 0** [inferred]. Production's 0.929 hump is owned by its **FEER leg** (`check_bk_var.m:193`), which the twin does not carry [inferred]; that is the mechanical reason to expect a *different* pin, not a re-pin of production's.
@@ -46,7 +46,7 @@ fx_phase_ok = (fx_ratio <= FX_PHASE_PIN + FX_PHASE_TOL);
 
 **A zero pin IS a meaningful wall.** With `FX_PHASE_PIN = 0` and `TOL = 0.02` the ratchet asserts *any future hump ≤ 2 % of the trough depth* — at today's |trough| ≈ 0.127 % that is ≈ 2.5e-3 %, four orders above the Q1 numerical dust the other ratchet pins at 2e-9 [stated, arithmetic]. It protects against exactly the failure production's warning names: a hump growing until the published monetary FX peak becomes a **depreciation**, with the appreciation phase intact so `fx_ok` never notices [stated, from `:189-196`].
 
-**The pin file — `dd_twin/aux/fx_phase_pin.txt`**, same grammar as `fx_q1_pos_pin.txt` (`# ` comments, `regime | value | tol | production_value`, rows written by the scripts on their own first run, never typed). Reasons: (1) **mechanical collision** — both existing readers do `regexp(live_txt,'R0 \| ([-+0-9.eE]+) \| ([-+0-9.eE]+)','once')` (`monetary_irf.m:407`, `pf_monetary_irf.m:327`) and `'once'` takes the **first** live `R0` row; a second `R0` row in the same file is a live-row ambiguity that no assert catches [stated]; (2) the two pins have different objects (a `%` level vs a dimensionless ratio), different tolerances (`2*options_.dynatol.f` **read from the solver** vs `0.02` **typed**), and different ratchet grounds; (3) `fx_q1_pos_pin.txt`'s own header (`:1-17`) documents a single object and would become false.
+**The pin file — `auspac/aux/fx_phase_pin.txt`**, same grammar as `fx_q1_pos_pin.txt` (`# ` comments, `regime | value | tol | production_value`, rows written by the scripts on their own first run, never typed). Reasons: (1) **mechanical collision** — both existing readers do `regexp(live_txt,'R0 \| ([-+0-9.eE]+) \| ([-+0-9.eE]+)','once')` (`monetary_irf.m:407`, `pf_monetary_irf.m:327`) and `'once'` takes the **first** live `R0` row; a second `R0` row in the same file is a live-row ambiguity that no assert catches [stated]; (2) the two pins have different objects (a `%` level vs a dimensionless ratio), different tolerances (`2*options_.dynatol.f` **read from the solver** vs `0.02` **typed**), and different ratchet grounds; (3) `fx_q1_pos_pin.txt`'s own header (`:1-17`) documents a single object and would become false.
 **The `0.02` tolerance is a PORT** — a constant typed from `check_bk_var.m:176` / `check_bk.m:120`, not derived and not tuned; it is the only typed number in this stage and it is typed *because* it is production's own, stated as such in the file header.
 
 **Reader idiom (the fixed one, L34C `monetary_irf.m:396-406`):** strip `^\s*(#|$)` lines FIRST, then for the site's regime prefix `split` the line on `|`, **assert `numel(fields)==4`**, `str2double` fields 2 and 3. Print `N comment lines skipped, live rows found = K` as the Q1 reader does. Implemented with FRESH variable names (`phtxt`/`phtok`, not `pintxt`/`tokp`): `pintxt` is already clobbered inside both files' existing FX_Q1_POS_PIN reader block (`monetary_irf.m:395`, `pf_monetary_irf.m:315`).
@@ -57,18 +57,18 @@ fx_phase_ok = (fx_ratio <= FX_PHASE_PIN + FX_PHASE_TOL);
 
 **No `.mod`, no equation, no parameter, no cherrypick list, no history.**
 
-**E1 — `dd_twin/parity/monetary_irf.m`.** Anchor (exactly one occurrence, grep-verified `:428`):
+**E1 — `auspac/parity/monetary_irf.m`.** Anchor (exactly one occurrence, grep-verified `:428`):
 ```
 if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 ```
-Replaced with, in order: (a) the ratchet block — `[fxp_trough, fxp_tq] = min(irf_s); [fxp_hump, fxp_hq] = max(irf_s); fxp_ratio = max(fxp_hump,0)/max(abs(fxp_trough),eps);` (production's arithmetic verbatim, over the whole `irf_s`, T=60), `FX_PHASE_TOL = 0.02` (PORT), the C5 self-test (printed, never gating), seven printed diagnostics (hump, hump quarter, trough, trough quarter, ratio, pin, verdict) plus the production reference line, and write-first-pin-then-ratchet against `dd_twin/aux/fx_phase_pin.txt` (row `R0`); (b) the fold:
+Replaced with, in order: (a) the ratchet block — `[fxp_trough, fxp_tq] = min(irf_s); [fxp_hump, fxp_hq] = max(irf_s); fxp_ratio = max(fxp_hump,0)/max(abs(fxp_trough),eps);` (production's arithmetic verbatim, over the whole `irf_s`, T=60), `FX_PHASE_TOL = 0.02` (PORT), the C5 self-test (printed, never gating), seven printed diagnostics (hump, hump quarter, trough, trough quarter, ratio, pin, verdict) plus the production reference line, and write-first-pin-then-ratchet against `auspac/aux/fx_phase_pin.txt` (row `R0`); (b) the fold:
 ```
 if ~fx_ok || ~fx_phase_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL
 ```
 
-**E2 — `dd_twin/parity/pf_monetary_irf.m`.** Same anchor text, grep-verified once at `:348`; same block over `irf.S` (T=200) with pin row `PF`, plus one extra printed diagnostic: the ratio recomputed over the pre-registered window `W = 1:60` beside the full-path ratio. **The gate is on the FULL path.** Disclosed exposure: PF's Q61-200 is terminal-condition tail; if the two ratios give different verdicts that is printed as a disclosure and would need ruling **R18** (not pre-decided here).
+**E2 — `auspac/parity/pf_monetary_irf.m`.** Same anchor text, grep-verified once at `:348`; same block over `irf.S` (T=200) with pin row `PF`, plus one extra printed diagnostic: the ratio recomputed over the pre-registered window `W = 1:60` beside the full-path ratio. **The gate is on the FULL path.** Disclosed exposure: PF's Q61-200 is terminal-condition tail; if the two ratios give different verdicts that is printed as a disclosure and would need ruling **R18** (not pre-decided here).
 
-**E3 — `dd_twin/aux/fx_phase_pin.txt`** (NEW, tracked, header only; rows written by E1/E2 on their own first run — not yet run at BUILD time, no battery executed this session). Header states: object, ratchet direction, the PORTed `0.02`, production's three ratios beside the format line `# Format: regime | twin_ratio | tol | production_ratio`.
+**E3 — `auspac/aux/fx_phase_pin.txt`** (NEW, tracked, header only; rows written by E1/E2 on their own first run — not yet run at BUILD time, no battery executed this session). Header states: object, ratchet direction, the PORTed `0.02`, production's three ratios beside the format line `# Format: regime | twin_ratio | tol | production_ratio`.
 
 **Sites W3/W4/W5 get NOTHING** — production carries `fx_phase_ok` in its two gates only; R10-P made the same cut for the Q1 pin; a per-draw kill inside a Monte-Carlo loop (W3) would be an unlicensed scope expansion; W4 is a dated already-run comparison and W5 a preview kill. Residual exposure, disclosed: a hump appearing only under a perturbed draw is not caught by this row.
 
@@ -88,7 +88,7 @@ if ~fx_ok || ~fx_phase_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCT
 | P8 | Mint files: **stamps only**; no new minted loading (Check MJ `0 unexplained / 0 new zero`) | — |
 | P9 | Check H rows **this stage OWNS: none**. Any Check H movement is clause 5 | — |
 
-**P4b — the fragile pairs, stated before the data.** **No leg can move at this stage** (no equation, no coefficient, no scoring code). For the record, the only pairs in `dd_twin/parity/biphasic_legs.csv` with `twin_lobe_ratio ≥ 0.95`:
+**P4b — the fragile pairs, stated before the data.** **No leg can move at this stage** (no equation, no coefficient, no scoring code). For the record, the only pairs in `auspac/parity/biphasic_legs.csv` with `twin_lobe_ratio ≥ 0.95`:
 
 | pair | lobe ratio | `t1b_sign_ok` today | label |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Under the refined 3(b), an `INVERTED` label kills only if `t1b_sign_ok` changes 
 1. `PILOT GATE` not ALL PASS / any BGP wall / a PF wall set regresses / any PF exhibit ABORTS / a PF **own-rate REFUSAL on ANY host** / **any wall false on the shipped model, including the NEW `fx_phase_ok`** ⇒ **REVERT the instrument** (restore the two `.m` files from `snapshot_pre_4a_B8/` and delete `fx_phase_pin.txt`). A new wall failing at its own write-run means **the instrument is wrong, not the model** — the pin is written from the measurement, so a false verdict is a coding defect.
 2. Check **Z** grows **unadjudicated**, or TOTALGAP/INSIDE worsens **and** is unattributable ⇒ **REVERT** (predicted: none; no leg is re-scored).
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT** (on a net-positive count too), with these pre-registered qualifications, pasted VERBATIM from `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_4C_CG_K.md:145-146`:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill. ⚖ **Refined at §1.-299 (2026-09-03, carried FORWARD from row 2.5's revert, not applied backward): a `T1:INVERTED` label is a clause-3(b) kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class — pinned OPEN with both lobes' numbers, not a kill.**
    - **The R8 block is EMPTY by §1.-323 and no leg can move at an instrument stage.** The block does not empty *at* this stage and this stage does not refill it (only a register entry does either).
 

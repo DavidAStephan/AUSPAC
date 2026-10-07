@@ -6,8 +6,8 @@ Session prompt `research/sessions_archive/NEXT_SESSION_dd_twin_leg_c_horizon.md`
 **"read and implement"** (the §1.-83/§1.-84 delegation continued). Decision rule
 pre-registered beside this file (`DECISION_RULE.md`) before either run and not edited
 after. Production untouched; R6 holds. Changed files this session:
-`dd_twin/probes/pf_blip_probe.m` + `pf_blip_report.txt` (new),
-`dd_twin/probes/pf_phase2_probe.m` + `pf_phase2_report.txt` (horizon raise). No model,
+`auspac/probes/pf_blip_probe.m` + `pf_blip_report.txt` (new),
+`auspac/probes/pf_phase2_probe.m` + `pf_phase2_report.txt` (horizon raise). No model,
 baseline, gate or parity artefact was touched, so the committed battery tokens stand
 `[stated: the tree was clean at 20b4c6e6 and only the two probes changed]`.
 

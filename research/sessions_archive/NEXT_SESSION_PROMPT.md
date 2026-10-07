@@ -218,7 +218,7 @@ sentence in this codebase.** All three corrected; four detections pinned `SUPERS
 
 1. **READ THE COEFFICIENT, NOT THE TEXT.** `python3 dynare/aux/model_facts.py <param>`. Six measured
    cases, both directions (§4).
-2. **COUNT READERS *NOW*.** `grep -c` in `dd_twin/model/consumption_joint.mod`. ⭐ **STEP G2's own
+2. **COUNT READERS *NOW*.** `grep -c` in `auspac/model/consumption_joint.mod`. ⭐ **STEP G2's own
    pre-registration got this wrong for `AU_TR_H_REAL_GAP` three hours after trap 31 was written
    about that same state** — STEP G had just added a reader. A port changes the graph.
 3. **CHECK SUBSTRING SHADOWING IN BOTH DIRECTIONS** against `twin_model_object.json` before typing a
@@ -252,10 +252,10 @@ while i < len(src):
             j += 1
         eqs[nm] = '\n'.join(body); i = j
     i += 1
-rows = list(csv.DictReader(open('dd_twin/aux/coverage_inventory.csv')))
+rows = list(csv.DictReader(open('auspac/aux/coverage_inventory.csv')))
 byname = {r['eq_name']: r for r in rows}
 twin = set()
-for raw in open('dd_twin/model/consumption_joint.mod'):
+for raw in open('auspac/model/consumption_joint.mod'):
     for m in re.finditer(r"\[[^\]]*?\bname='([^']+)'", raw.split('//')[0]): twin.add(m.group(1))
 names = {r['eq_name'] for r in rows}
 done  = {r['eq_name'] for r in rows if r['relation'] in ('PORT','PARTIAL','SUBST','DDFORM')}
@@ -357,21 +357,21 @@ when one cannot — and a dropped leg makes the row `PARTIAL`.
 ## §5 ⛔ HOW TO RUN
 
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
-zsh dd_twin/run_step.sh <tag>                  # the full battery                  ~22 min
-matlab -batch "run('dd_twin/run_pilot.m')"     # PILOT ONLY, ~3 min — the PROBE tool (rule 20)
-python3 dd_twin/aux/check_frozen_states.py --negative     # NOTE: --negative, not --neg
-python3 dd_twin/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
+zsh auspac/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
+zsh auspac/run_step.sh <tag>                  # the full battery                  ~22 min
+matlab -batch "run('auspac/run_pilot.m')"     # PILOT ONLY, ~3 min — the PROBE tool (rule 20)
+python3 auspac/aux/check_frozen_states.py --negative     # NOTE: --negative, not --neg
+python3 auspac/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
 ```
 ```
 for g in check_belief_fidelity check_frozen_states check_coverage check_provenance \
          check_claim_names check_twin_claims check_cherrypick check_ledger_freshness \
          check_twin_structure check_twin_alignment check_param_shadowing check_equivalence \
          check_twin_irf check_frozen_parity; do printf "%-26s " "$g"; \
-  python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
+  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
 ```
 
-1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED.** Poll for `dd_twin/<TAG>.done` — the token, not the exit code.
+1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED.** Poll for `auspac/<TAG>.done` — the token, not the exit code.
 2. ⛔⛔ **A DIFF AGAINST A STALE ARTEFACT ALWAYS PASSES.** Snapshot `parity/equivalence_legs.csv` first and check the after-image's mtime beats the run's **start time**.
 3. ⛔⛔⛔ **A `.done` TOKEN CAN OUTLIVE ITS OWN RUN.** Evidence only if **newer than `<TAG>_pilot.log`**.
 4. ⛔⛔⛔ **`pgrep -x MATLAB_maca64` IS NOT A "IS IT FINISHED" TEST** — `run_step.sh` launches MATLAB **seven times sequentially**. **FRESH TAG per launch.**

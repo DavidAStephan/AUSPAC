@@ -2,7 +2,7 @@
 % B-a: THE OPTION RULES E AND F NEVER TESTED.
 %
 % ⚠ WHY THIS PASS EXISTS, and it is a correction to my own pre-registration. Rule F returned
-% "OPTION C — nothing in the twin's coefficient space closes the level defensibly". That token is
+% "OPTION C — nothing in the auspac's coefficient space closes the level defensibly". That token is
 % BROADER THAN THE EVIDENCE BEHIND IT: rule F tested BRAKES (B-b, B-c) and FEEDBACK GAINS (family
 % F) and never tested B-a, the target CONSTANTS. Clause 5's wording was over-stated when I wrote
 % it, exactly as rule E's clause 5 was, and it is recorded rather than edited. Option C is not
@@ -19,13 +19,13 @@
 %        which no constant can fix and which would need its own name.
 %
 % NOTHING IS CHANGED. Every override restored; restoration ASSERTED.
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME. Judge by the report token (§1.-66).
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME. Judge by the report token (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'target_level_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'target_level_probe: CWD must be auspac/model');
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'target_level_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin TARGET-LEVEL PROBE (§1.-103 step 3a, 3rd pass; rule DECISION_RULE_G.md, PRE-REGISTERED)\n');
+frep('dd-auspac TARGET-LEVEL PROBE (§1.-103 step 3a, 3rd pass; rule DECISION_RULE_G.md, PRE-REGISTERED)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 200; W7 = 41:200; T7_WALL = 0.01; T7_SHIPPED = 0.06330;
@@ -47,7 +47,7 @@ CONSTS = B(:,5)';  ELAST = B(:,6)';
 keep = struct(); for k = 1:numel(CONSTS), keep.(CONSTS{k}) = pval(CONSTS{k}); end
 
 % =============================================================== §A the ledger (no override)
-[init, innov0, ~, last] = twin_baseline(T);
+[init, innov0, ~, last] = auspac_baseline(T);
 sim = simul_backward_model(init, T, innov0);
 rs  = (last+1):(last+T);
 gv  = @(nm) local_get(nm, sim, init, rs, last);      % [launch; Q1..T]
@@ -100,7 +100,7 @@ for k = 1:numel(legs)
     L = legs{k}; LR(k).id = L.id; LR(k).lab = L.lab;
     for j = L.idx, set_param_value(CONSTS{j}, keep.(CONSTS{j}) - ecg0(j)); end
     try
-        [i2, n2, ~, l2] = twin_baseline(T);
+        [i2, n2, ~, l2] = auspac_baseline(T);
         s2 = simul_backward_model(i2, T, n2);
         y2 = s2.AU_Y_GAP((l2+1):(l2+T)).data;
         LR(k).yg = mean(y2(W7));

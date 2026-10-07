@@ -1,0 +1,30 @@
+# minted_loadings_verdicts.txt -- adjudicated verdicts for Section 1 of check_minted_loadings.py
+# (Check MJ, ladder row 4a-B4 / S13).
+#
+# Section 1 reports states that are WEIGHTLESS IN EVERY minted h_pac_* vector they appear in
+# (|loading| < 1e-3 x the largest same-unit-class loading in that vector, best case across the
+# fourteen component[0-9]+ + mining vectors, row 4a-B4b's widened scope). This is Check J's own idiom one level down
+# (dynare/aux/zero_loaded_verdicts.txt), applied to the AUSPAC's minted vectors rather than
+# production's frozen ones. As on first landing there, every finding here is recorded OPEN, not
+# adjudicated EXPECTED -- the orchestrator rules on each; this coder only builds the instrument
+# and states the evidence.
+#
+# FORMAT:  <state>  EXPECTED|OPEN  <one-line reason or evidence, or a pointer to the ruling>
+# Adding a line is an adjudication. Do not add one to silence the guard.
+#
+# ADJUDICATED 2026-09-04 (ladder rows 4a-B1/B4/B5, battery L32A, register §1.-309;
+# ADJUDICATION_0_7_4A_L32A.md sec (B)): all four EXPECTED.
+
+AU_I_GAP_LAG     EXPECTED  Dead-by-construction second lag: read only by belief_core_eqns.inc:46 at production's compiled a2_i = 0 (model_object.json:830); a state read at coefficient zero predicts nothing, and AUSPAC's exact-zero loading in all ten composite vectors mirrors production's own zero (pre-stated in make_belief_core.py:88-94).
+
+# SUPERSEDED 2026-09-04 (ladder row 4a-B4b, scope widened to _component(\d+)): the two EXPECTED
+# lines below were a SCOPE-GAP verdict, not an estimation-gap one -- MJ's old component[12]-only
+# regex did not read consumption's component3/4/5 lines. After the widening both states score
+# ratio 1.000 in their own vector (consumption_c5 / consumption_c4 respectively) and are no
+# longer Section-1 findings; a retained EXPECTED line for a non-finding prints "no longer
+# weightless -- verdict line is stale, remove it" forever (check_minted_loadings.py:226-228).
+# Restated here as history, per this repo's [superseded] convention -- never deleted outright.
+# AU_TAU_PAYG_GAP  EXPECTED  Scope gap not an estimation gap: loaded 0.1434602626 in consumption component5 (parameter-values.inc:114), which MJ's component[12]-only scope does not read; widening the scope is filed as follow-on instrument row 4a-B4b.
+# AU_YH_RATIO      EXPECTED  Scope gap not an estimation gap: loaded 0.0885316609 in consumption component4 (parameter-values.inc:101), which MJ's component[12]-only scope does not read; widening the scope is filed as follow-on instrument row 4a-B4b.
+
+AU_HD_GAP        EXPECTED  Mechanism, not a scope gap: a companion member whose perceived law is a bare AR(1), read by neither dwelling target component's companion equation (the diagonal-companion rule, dwelling.mod:331-336); production's a_ih_hd loading lives in the TARGET law, a different object entirely. dwelling.mod:315-316's "AU_HD_GAP ... they predict" prose is false for this state (0.0 in both components measured); a prose-only fix is filed alongside 4a-B4b, no model change.

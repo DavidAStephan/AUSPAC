@@ -8,7 +8,7 @@
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = '/Users/davidstephan/Documents/AUSPAC/dd_twin';
+root = '/Users/davidstephan/Documents/AUSPAC/auspac';
 addpath(root); addpath(fullfile(root,'probes')); addpath(fullfile(root,'parity'));
 addpath(fullfile(root,'gates')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model'));
@@ -19,7 +19,7 @@ frep('P64 HISTORICAL (trend-OFF) PF LEG — WHICH EQUATION BREAKS IT\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 200;
-% ⚠ ORDER MATTERS, and getting it wrong cost this probe a run: twin_baseline inverts
+% ⚠ ORDER MATTERS, and getting it wrong cost this probe a run: auspac_baseline inverts
 % residuals on the BACKWARD joint, so the MCE variant (whose PE_MCE_* states have no
 % history) must not be the compiled model when it is called. pf_phase2_probe compiles
 % consumption_joint first for exactly this reason.
@@ -27,8 +27,8 @@ dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 enames = M_.endo_names; xnames = M_.exo_names; mlB = M_.maximum_lag;
 
 % --- the two baselines, side by side -------------------------------------------------
-[initL, innovL, ~, lastL] = twin_baseline(2*T);                                       % trend ON  (live)
-[initH, innovH, ~, lastH] = twin_baseline(2*T, struct('trend', false, 'res_carry', 'none'));  % trend OFF
+[initL, innovL, ~, lastL] = auspac_baseline(2*T);                                       % trend ON  (live)
+[initH, innovH, ~, lastH] = auspac_baseline(2*T, struct('trend', false, 'res_carry', 'none'));  % trend OFF
 
 frep('=== 1. THE PROJECTED EXOGENOUS PATHS: does anything still drift under trend-OFF? ===\n');
 frep('%-16s %14s %14s   %s\n', 'exogenous', 'trendON d/q', 'trendOFF d/q', 'flat under trend-OFF?');
@@ -46,21 +46,21 @@ BinitH = zeros(numel(enames), mlB);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-mlB+1:lastH).data; end
 XallH = zeros(2*T, numel(xnames));
 for j = 1:numel(xnames), XallH(:,j) = innovH{xnames{j}}.data; end
-% pf_map_twin maps the BACKWARD model's names into the MCE variant, so the MCE variant must
+% pf_map_auspac maps the BACKWARD model's names into the MCE variant, so the MCE variant must
 % be the compiled model by now — pf_phase2_probe compiles it between the baselines and the map.
 dynare('consumption_joint_mce','nopreprocessoroutput','notime');
-aH = pf_map_twin(enames, xnames, initH, lastH, BinitH, XallH, [], []);
+aH = pf_map_auspac(enames, xnames, initH, lastH, BinitH, XallH, [], []);
 
 BinitL = zeros(numel(enames), mlB);
 for i = 1:numel(enames), BinitL(i,:) = initL{enames{i}}(lastL-mlB+1:lastL).data; end
 XallL = zeros(2*T, numel(xnames));
 for j = 1:numel(xnames), XallL(:,j) = innovL{xnames{j}}.data; end
-aL = pf_map_twin(enames, xnames, initL, lastL, BinitL, XallL, [], []);
+aL = pf_map_auspac(enames, xnames, initL, lastL, BinitL, XallL, [], []);
 
 for LEG = {{'LIVE  (trend ON )', aL}, {'HIST  (trend OFF)', aH}}
     lab = LEG{1}{1}; aa = LEG{1}{2};
     try
-        [oo_leg, d_leg] = pf_solve_twin(T, aa, struct('tolmode','relative','auxinit',true));
+        [oo_leg, d_leg] = pf_solve_auspac(T, aa, struct('tolmode','relative','auxinit',true));
         frep('%s T=%d : relres %.4e on %-26s @Q%d   (absres %.3e, ok %s, %d iter)\n', ...
              lab, T, d_leg.relres, d_leg.releq, d_leg.relper, d_leg.absres, string(d_leg.ok), d_leg.iter);
         if startsWith(lab, 'HIST'), ooH = oo_leg; end

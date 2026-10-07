@@ -15,8 +15,8 @@ law LEFT IN PLACE. PF-ONLY, default OFF via `WAGEPV_DEFAULT = false` + `DD_TWIN_
 `pv_u_gap`, the belief-VAR PV of the unemployment gap, 14 terms, all regressors at `(-1)`; read
 by `pi_w` `:2705-2708` through the macro `@{WAGE_PV}` (`:2703` selects `pv_u_gap` when
 `PVMODE_ugap == 0`) at `− kappa_w * @{WAGE_PV}`, `kappa_w = 289.8781` (`:1210`). Landed in the
-twin as `AU_PV_U` at row 4a-B3 (`dd_twin/blocks/wages.mod:223-238`, compiled
-`dd_twin/model/consumption_joint.mod:2437-2438`), 13 of 14 loadings live, `piQ` refused on a
+twin as `AU_PV_U` at row 4a-B3 (`auspac/blocks/wages.mod:223-238`, compiled
+`auspac/model/consumption_joint.mod:2437-2438`), 13 of 14 loadings live, `piQ` refused on a
 DATA ground.
 
 **PRODUCTION, REGIME=1 (this row's object).** `au_pac.mod:49-54` sets `PVMODE_ugap = 1`, which
@@ -44,7 +44,7 @@ point (zero) as its belief twin. ⛔ **An unanchored port is ruled out by produc
 §1.-47 finding, not by preference** — and it matters more in the twin, whose PF path starts
 from the backward twin's terminal state, where `AU_U_GAP ≠ 0`.
 
-**THE TWIN'S MCE VARIANT TODAY — YES, it has this defect.** `dd_twin/model/build_joint_mce.m`
+**THE TWIN'S MCE VARIANT TODAY — YES, it has this defect.** `auspac/model/build_joint_mce.m`
 rewrites exactly two things (six PAC hosts' expectation terms; under `opts.fin`,
 `AU_I10Y_GAP`'s perceived-law line). It contains **no** `AU_PV_U` / `au_w_kappa` / `AU_WAGE`
 reference — the parser needs an EC term `ec*(TARGET(-1)-log(X(-1)))` and the wage line
@@ -105,7 +105,7 @@ shock in the compiled model"; `model_object.json`'s `beta_w` = 0.98.
 
 ## §1 THE CHANGE — four files, PF-ONLY, default OFF (`apply_4b_m6.py`, every anchor once)
 
-**`dd_twin/model/build_joint_mce.m`** (6 anchors, grouped as the spec's 5 table rows + one
+**`auspac/model/build_joint_mce.m`** (6 anchors, grouped as the spec's 5 table rows + one
 consequential info-struct/print addition the spec's own prose requires alongside them):
 1. `WAGEPV_DEFAULT = false;` added beside `ANCHOR_DEFAULT`, the `FIN_DEFAULT` idiom exactly.
 2. `opts.wagepv` resolved outside the `opts.anchor` if-block, ANDED with `pac_on` (production's
@@ -129,19 +129,19 @@ consequential info-struct/print addition the spec's own prose requires alongside
 (literal values shown at the numbers `%.16g` currently resolves to: `rho_pv_anchor = 0.995`,
 `beta_w = 0.98`; the source is the regexp/JSON read, not these digits.)
 
-**`dd_twin/model/pf_solve_twin.m`** (2 anchors): edit A appends the ROW 4b-M6 **initial**
+**`auspac/model/pf_solve_auspac.m`** (2 anchors): edit A appends the ROW 4b-M6 **initial**
 block right after the `opt.auxinit` block — `iA=AU_PVU_ANCH`, `iU=AU_U_GAP`,
 `oo.endo_simul(iA,1:a.mlP) = oo.endo_simul(iU,1:a.mlP)/100` when `iA` resolves, a no-op
 otherwise. Edit B appends the ROW 4b-M6 **terminal** block after the whole `termPE` if/else —
 `iM=AU_PVU_MCE`, `oo.endo_simul(iM,end) = 0` when `iM` resolves.
 
-**`dd_twin/gates/pf_gates_twin.m`** (1 anchor, two edit sites): the `iPVU` resolution at W3d4
+**`auspac/gates/pf_gates_auspac.m`** (1 anchor, two edit sites): the `iPVU` resolution at W3d4
 now picks `AU_PVU_MCE` first, else `AU_PV_U`, errors if neither is present, and prints the
 resolved name; the `:283` label reads the resolved name instead of the hardcoded `AU_PV_U`.
 W3d4 is REPORTED, NOT WALLED — a stale index would be a false attribution, fixed because it
 would be wrong.
 
-**`dd_twin/model/pf_termpe.m`** (1 anchor, C-IPE): `assert(numel(ipe) == binfo.n_hosts, ...)`
+**`auspac/model/pf_termpe.m`** (1 anchor, C-IPE): `assert(numel(ipe) == binfo.n_hosts, ...)`
 inserted immediately after the `ipe = find(startsWith(M_.endo_names, 'PE_MCE_'))` line — a
 control against a FUTURE `PE_MCE_`-prefixed addition getting a silent zero terminal it was
 never classified for.
@@ -160,7 +160,7 @@ explicitly — in particular `pf_exhibit_setup.m:60`'s bare `build_joint_mce()`,
 `run_pf_battery.m`'s whole PF battery via `pf_phase2_probe`/`pf_monetary_irf`/`pf_gates_twin`/
 `hyb_monetary_irf` — inherits the OS-level environment variable set at the shell that launches
 MATLAB. `run_step.sh` needs no code change; the ON battery is launched as
-`DD_TWIN_WAGEPV=1 zsh dd_twin/run_step.sh L39A`. The OFF path (the committed default, no env
+`DD_TWIN_WAGEPV=1 zsh auspac/run_step.sh L39A`. The OFF path (the committed default, no env
 var) is the file of record and needs no launch-line change at all.
 
 ## §2 PREDICTIONS (bands are WARNINGS; walls are named in §4)
@@ -184,7 +184,7 @@ var) is the file of record and needs no launch-line change at all.
 does. `opts.wagepv = opts.wagepv && pac_on` makes the twin's hybrid skip it too; 4c-H3's walls
 are untouched whether or not 4c-H3 has landed (it has). C-HYB proves it byte-for-byte.
 
-**P4b — THE FRAGILE PAIRS, stated before the data** (`dd_twin/parity/biphasic_legs.csv`, read
+**P4b — THE FRAGILE PAIRS, stated before the data** (`auspac/parity/biphasic_legs.csv`, read
 today, L38D vintage; five pairs with lobe ratio ≥ 0.95, values confirmed unchanged since the
 spec was written):
 - `eps_c/cpi_inflation_yy_pp` ratio **0.966318**, `t1b_sign_ok = 0`, label (none) — pinned OPEN.
@@ -217,8 +217,8 @@ seven backward-twin hashes BEFORE == AFTER; the two legs CSVs byte-identical to
 `BEFORE_4b_M6`. **C-K0** `rb3a_probe` on the default OFF path; a stale `before/` archive is
 disclosed, not a clause-1 kill.
 
-Instrument stage `dd_twin/probes/wagepv_probe.m` (+ runner
-`dd_twin/probes/run_wagepv_probe.m`) implements C-BI, C-EQ, C-LIT, C-INIT, C-TERM, C-T2T,
+Instrument stage `auspac/probes/wagepv_probe.m` (+ runner
+`auspac/probes/run_wagepv_probe.m`) implements C-BI, C-EQ, C-LIT, C-INIT, C-TERM, C-T2T,
 C-MO, C-NZ, C-HYB, C-IPE and C-MF standalone (the flag-ON controls the L39A battery itself
 cannot run at its committed default), restoring the flag-OFF file and asserting byte-identity
 on exit. C-SCOPE and C-K0 are the landing battery's own controls, run at L39A/L39B.
@@ -237,7 +237,7 @@ on exit. C-SCOPE and C-K0 are the landing battery's own controls, run at L39A/L3
    qualifications (pasted VERBATIM from `PREREG_1_9_T20_TARGET_LAG.md:40-41`; diff below shows
    zero difference):
    - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of
-     `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not
+     `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not
      carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of
      certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a
      clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN
@@ -302,7 +302,7 @@ battery and its adjudication are owed before this section is filled).
 **VERDICT: REVERT.** Executed by file copy from `snapshot_pre_4b_M6/` with printed hash-equality on all five files; a revert battery is waived on that byte-identity, the tree being the L38D state.
 
 ### INSTRUMENT AMENDMENTS (appended 2026-09-06)
-1. **RUN 1 and ARM Z overlapped another coder's MATLAB compiles** in `dd_twin/model`. RUN 1b was re-run with nothing else alive and reproduced RUN 1 line for line (same six classifier lines, `AU_PQ_NM` spread 0.851). **RUN 1b is the run of record for the refusal.**
+1. **RUN 1 and ARM Z overlapped another coder's MATLAB compiles** in `auspac/model`. RUN 1b was re-run with nothing else alive and reproduced RUN 1 line for line (same six classifier lines, `AU_PQ_NM` spread 0.851). **RUN 1b is the run of record for the refusal.**
 2. The tracked `consumption_joint_mce.mod` was left flag-ON by each ON run — MATLAB segfaults at teardown after the abort (§1.-66 class), so the probe's own restore never executes — and was restored from the snapshot each time. Four occurrences. A future ON-path probe must restore in an `onCleanup`, not at the end of the script.
 3. ARM Y (report-only, no PE* pinned) and ARM W (`res_decay` 0.9, diagnostic) were added by the orchestrator after the adjudication asked for the first; both are in the artefact list.
 4. Verifier read (a) PASSED with disclosures D1–D5. Read (b) was **killed by the session rate limit** and is NOT ON RECORD for this row; the adjudication and its three addenda were filed without it, and this is disclosed in the register entry.

@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-113 → the live item of `research/sessions_archive/NEXT_SESSION_dd_twin_legb.md` §2. Probe
-`dd_twin/probes/pf_legb_probe.m`, a seventh successor. ⚠ **Not** `pf_legb_tol_probe.m` — that is
+`auspac/probes/pf_legb_probe.m`, a seventh successor. ⚠ **Not** `pf_legb_tol_probe.m` — that is
 §1.-107 PASS 5's device, whose verdict was **recorded and NOT accepted** because it omitted
 `termPE = PESTAR` from LEG B's real call and so never reproduced the failure. **Report-only; no
 default flipped; the 1e-10 wall untouched; nothing shipped.**

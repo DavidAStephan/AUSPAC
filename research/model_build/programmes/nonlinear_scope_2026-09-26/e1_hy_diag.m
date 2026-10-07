@@ -4,8 +4,8 @@
 % (C) pf_solve_pereq seeded from (B)'s or the ramp's best iterate. A route that converges to relres < 1e-10 means the
 % model HAS the solution and the harness's warm start is what failed (a basin problem); none converging points at
 % the model. Also prints the equations with the largest residual at the ramp's last iterate.
-% CWD = <tree>/dd_twin/model, called BY NAME. Run in a SCRATCH CLONE with E1 applied (and, as control, without).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'e1_hy_diag: CWD must be dd_twin/model');
+% CWD = <tree>/auspac/model, called BY NAME. Run in a SCRATCH CLONE with E1 applied (and, as control, without).
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'e1_hy_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 outdir = fileparts(mfilename('fullpath'));
 tag = getenv('E1DIAG_TAG'); if isempty(tag), tag = 'run'; end
@@ -17,7 +17,7 @@ global M_ options_ oo_
 T = 200;
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH] = twin_baseline(T);
+[initH, innov0H, exonH, lastH] = auspac_baseline(T);
 sR0 = simul_backward_model(initH, T, innov0H);          % the R0 no-shock path (route B's seed)
 enames = M_.endo_names; xnamesB = M_.exo_names;
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
@@ -29,7 +29,7 @@ bHyb = build_joint_mce(struct('mode', 'hybrid', 'fin', true));
 frep('HY model built: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode', 'relative', 'auxinit', true);
 t0 = tic; [oo0h, d0h] = pf_solve_ramp(T, a0h, opt); tt = toc(t0);
 okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;
@@ -82,7 +82,7 @@ try
         end
     end
     oB = opt; oB.guess = G;
-    [ooB, dB] = pf_solve_twin(T, a0h, oB);
+    [ooB, dB] = pf_solve_auspac(T, a0h, oB);
     frep('ROUTE B (Newton seeded from the R0 backward path): ok %d relres %.3e\n', dB.ok, dB.relres);
 catch ME, frep('ROUTE B threw: %s\n', ME.message); ooB = []; dB = struct('relres', Inf); end
 % ---- route C: per-equation solve seeded from the better of A/B

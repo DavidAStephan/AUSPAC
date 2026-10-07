@@ -1,31 +1,31 @@
-% pf_gates_twin — the PF HALF OF §6.5: production's §1.-66 PF gate constructions
-% (pf_gates.m R4/G4) ported to the twin. Register §1.-86 (stage 1(c) of the roadmap).
+% pf_gates_auspac — the PF HALF OF §6.5: production's §1.-66 PF gate constructions
+% (pf_gates.m R4/G4) ported to the auspac. Register §1.-86 (stage 1(c) of the roadmap).
 % Decision rule PRE-REGISTERED in research/model_build/dd_twin_port/dd_twin_pf_parity_2026-08-21/DECISION_RULE_65.md.
 %
 % WHAT PORTS AND WHAT DOES NOT. Production's R4 (zero-path returns the steady state)
-% ports as GUESS-INDEPENDENCE — the twin has no steady state (§1.-72), so the portable
+% ports as GUESS-INDEPENDENCE — the auspac has no steady state (§1.-72), so the portable
 % content is that the no-shock solve is unique-in-practice and at the solver's floor.
-% G4 (jumpers revert, I(1) accumulators park) ports directly: the twin's jumpers are
+% G4 (jumpers revert, I(1) accumulators park) ports directly: the auspac's jumpers are
 % its ten PE_MCE states and its I(1) accumulator is AU_PCOM_L (a driftless RW since
 % §1.-82, production's own pcom_bar device). T400-vs-T600 does NOT port: LEG C at
 % T = 200/400 already IS that wall (§1.-85) — duplicating it here is out of scope.
 %
 % R6: these gates assert the PF MACHINERY, never the model against a PF path. Nothing
 % here is conformance evidence for production, and no pin may cite any number below.
-% CWD = dd_twin/model/, called BY NAME with gates/ on the path. Judge by the token
+% CWD = auspac/model/, called BY NAME with gates/ on the path. Judge by the token
 % (§1.-66 — MATLAB segfaults at teardown after PF runs).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_gates_twin: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_gates_auspac: CWD must be auspac/model');
 root   = fileparts(pwd);
-report = fullfile(root, 'gates', 'pf_gates_twin_report.txt');
+report = fullfile(root, 'gates', 'pf_gates_auspac_report.txt');
 
 p2 = fileread(fullfile(root, 'probes', 'pf_phase2_report.txt'));
 assert(contains(p2, 'PF PHASE-2 PROBE: PASS'), ...
-       'pf_gates_twin: PF PHASE-2 PROBE is not at PASS — regression, stop the session');
+       'pf_gates_auspac: PF PHASE-2 PROBE is not at PASS — regression, stop the session');
 
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,\n');
+frep('dd-auspac PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,\n');
 frep('permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.\n');
@@ -51,14 +51,14 @@ frep('held fixed in every run below.\n\n');
 [ooC, dC] = pf_solve_ramp(T, S.a, S.fullb);
 % WARM: T = 100 solve (seeded from the setup's own T = 200 path), grown to 200.
 b100 = S.fullb; b100.guess = S.ooT0.endo_simul(:, 1:S.mlP+100+S.a.mldP);
-[oo100, d100] = pf_solve_twin(100, S.a, b100);
+[oo100, d100] = pf_solve_auspac(100, S.a, b100);
 bW = S.fullb;
 % P63: the seed is accepted by the CORRECTNESS criterion (relres < 1e-10), not by the Newton's
 % stopping rule alone — register §1.-95: dynatol.f is a STOPPING rule, d.relres the CORRECTNESS
 % test. Measured: the T=100 seed read ok=false at relres 3.22e-11 and the exhibit fell back to the
 % cold flat guess that §1.-88 measured as divergent, reading VOID for a seed that was correct.
 if d100.ok || d100.relres < 1e-10, bW.guess = pf_grow_continue(oo100.endo_simul, S.mlP, 100, T, S.a.mldP); end
-[ooW, dW] = pf_solve_twin(T, S.a, bW);
+[ooW, dW] = pf_solve_auspac(T, S.a, bW);
 % §1.-95/R4-4 RE-POINTED 2026-08-31 (the class's next instance — P63 above applied it to
 % the SEED and these three gates were missed, the same defect caught in one place and
 % missed in another): d.ok is the STOPPING rule, d.relres the CORRECTNESS test. On the
@@ -90,7 +90,7 @@ if ~w1, allpass = false; end
 
 % ============================ W2: jumper reversion (transitory shock) ============
 bs = S.fullb; bs.shock = true; bs.guess = ooC.endo_simul;
-[ooS, dS] = pf_solve_twin(T, S.a, bs);
+[ooS, dS] = pf_solve_auspac(T, S.a, bs);
 okS = dS.relres < 1e-10;   % §1.-95/R4-4 re-point 2026-08-31 (see W1's note)
 if ~okS, void = true; end
 
@@ -123,12 +123,12 @@ if ~w2, allpass = false; end
 % the same construction as parity 2 (tot_parking): +10% permanent commodity level
 pshk = log(1 + 0.10);
 ipc  = find(strcmp(S.xnames, 'res_AU_PCOM_BAR'));   % P63 (R3): the permanent shock is the TREND residual
-assert(~isempty(ipc), 'pf_gates_twin: res_AU_PCOM_BAR not an exogenous of the joint model');
+assert(~isempty(ipc), 'pf_gates_auspac: res_AU_PCOM_BAR not an exogenous of the joint model');
 aP = S.a;
 aP.Xall = S.a.Xall;
 aP.Xall(1, ipc) = S.a.Xall(1, ipc) + pshk;
 bP = S.fullb; bP.guess = ooC.endo_simul;
-[ooP, dP] = pf_solve_twin(T, aP, bP);
+[ooP, dP] = pf_solve_auspac(T, aP, bP);
 okP = dP.relres < 1e-10;   % §1.-95/R4-4 re-point 2026-08-31 (see W1's note)
 if ~okP, void = true; end
 
@@ -143,7 +143,7 @@ w3b = abs(dpc(190) - dpc(100)) <= 1e-9;
 dpcv = ooP.endo_simul(ipcLv, S.mlP+(1:T)) - ooC.endo_simul(ipcLv, S.mlP+(1:T));
 w3c = abs(dpcv(190)) >= 0.5*pshk;
 frep('W3 PERMANENT-SHOCK PARKING (+10%% commodity level on res_AU_PCOM, parity 2''s shock;\n');
-frep('AU_PCOM_L is the twin''s driftless-RW I(1) accumulator, §1.-82 = production pcom_bar):\n');
+frep('AU_PCOM_L is the auspac''s driftless-RW I(1) accumulator, §1.-82 = production pcom_bar):\n');
 frep('  W3a permanent : |d(Q190) - shock| = %.3e (wall 1e-9) : %s\n', abs(dpc(190) - pshk), string(w3a));
 frep('  W3b parks FLAT: |d(Q190) - d(Q100)| = %.3e (wall 1e-9) : %s\n', abs(dpc(190) - dpc(100)), string(w3b));
 frep('  W3c parks NONZERO (the LEVEL): |d(Q190)| = %.4f >= 0.5*shock %.4f : %s\n', abs(dpcv(190)), 0.5*pshk, string(w3c));
@@ -154,7 +154,7 @@ dibm = log(ooP.endo_simul(iibm, S.mlP+(1:T))) - log(ooC.endo_simul(iibm, S.mlP+(
 % ⛔⛔⛔ SYNTAX FIX 2026-08-30 — THIS FILE HAD NEVER PARSED, AND ITS REPORT LOOKED LIKE A VERDICT.
 % The frep() below ended in a `...` continuation and the explanatory block was inserted BETWEEN
 % the continuation and its arguments. A comment line after `...` TERMINATES the continuation, so
-% MATLAB failed at `Unexpected end of line` and pf_gates_twin never ran. Its committed report was
+% MATLAB failed at `Unexpected end of line` and pf_gates_auspac never ran. Its committed report was
 % two days stale and read `not fire; nothing is adjudicated from this run` -- a sentence that
 % parses as a soft verdict and was actually the residue of a script that could not be loaded.
 % ⭐ CLAUDE.md's own warning, realised: "a gate report is not proof the gate ran". NOTHING about
@@ -332,7 +332,7 @@ end
 %                   + au_n_ygap_sr*AU_YHAT_NM_DEM + au_n_dy*diff(log(AU_YER))
 %                   + PE_MCE_AU_N + res_AU_N
 % ⭑ THE PRIOR IS AU_YHAT_NM_DEM, AND IT IS DOCUMENTED RATHER THAN GUESSED: prices.mod records
-% from M5 STEP E that "the twin's AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample where
+% from M5 STEP E that "the auspac's AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample where
 % production's is stationary by construction" -- a demand GAP that trends. ⚠ BUT A TREND IS NOT
 % A DEVIATION: the same trend in both paths cancels. This measures the DEVIATION, which is the
 % only thing that can drive the permanent-minus-control gap. ⛔ REPORTED, NOT WALLED.
@@ -375,7 +375,7 @@ frep('    defect rather than a numerical one.\n');
 
 % ⭐⭐⭐ W3d7 — WHICH HALF OF THE GAP? W3d6 localises the employment host's non-neutrality on
 % AU_YHAT_NM_DEM (Q190/Q50 = 1.277), and register §1.-220 rules that the fix is ALIGNMENT and
-% never au_theta_dem (which is LOCKED at 0 by Check A, dd_twin/aux/check_zero_lock.py). But the
+% never au_theta_dem (which is LOCKED at 0 by Check A, auspac/aux/check_zero_lock.py). But the
 % gap is a DIFFERENCE OF TWO INDEPENDENTLY-BUILT OBJECTS,
 %   AU_YHAT_NM_DEM = const + AU_Q_NM_DEM_L - au_w_qn_nm*AU_QN_NM_L
 %                    - au_kappa_mqc*AU_QNM_ABS + au_w_qn_nm*AU_EPS_Q
@@ -606,7 +606,7 @@ for k = 1:S.binfo.n_hosts
     % match the host to its PE state by EXACT NAME (PE_MCE_<host>), never by list
     % position — the map's ordering and the transform's host ordering are separate
     jm = find(strcmp(pen, ['PE_MCE_' S.binfo.hosts{k}]), 1);
-    assert(~isempty(jm), 'pf_gates_twin: no PE state matches host %s', S.binfo.hosts{k});
+    assert(~isempty(jm), 'pf_gates_auspac: no PE state matches host %s', S.binfo.hosts{k});
     ip = S.a.ipe(jm);
     pename = pen{jm};
     dev = ooP.endo_simul(ip, S.mlP+(1:T)) - ooC.endo_simul(ip, S.mlP+(1:T));
@@ -637,7 +637,7 @@ dpcT = ooS.endo_simul(ipcL, S.mlP+(1:T)) - ooC.endo_simul(ipcL, S.mlP+(1:T));
 nc2 = abs(dpcT(190)) < 0.5*pshk;
 % NC3: solver control, COLD with maxit = 3 (instance #5 of the class).
 nc = S.fullb; nc.maxit = 3; ncA = aP;
-[~, dNC] = pf_solve_twin(T, ncA, nc);
+[~, dNC] = pf_solve_auspac(T, ncA, nc);
 nc3 = dNC.relres >= 1e-10;
 frep('NEGATIVE CONTROLS (every wall seen firing somewhere):\n');
 frep('  NC1 permanent AU_PCOM_L under W2''s reversion criterion: ratio %.3f > 1e-2 — FIRES : %s\n', ncr, string(nc1));
@@ -648,13 +648,13 @@ if ~(nc1 && nc2 && nc3), void = true; end
 
 frep('\n');
 if void
-    frep('PF GATES (twin, §6.5 PF half): VOID — a correctness leg failed or a control did\n');
+    frep('PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did\n');
     frep('not fire; nothing is adjudicated from this run\n');
 elseif allpass
-    frep('PF GATES (twin, §6.5 PF half): ALL WALLS PASS\n');
+    frep('PF GATES (auspac, §6.5 PF half): ALL WALLS PASS\n');
 else
-    frep('PF GATES (twin, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED\n');
+    frep('PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED\n');
 end
 fclose(fid);
-fprintf('pf_gates_twin: report written to %s\n', report);
+fprintf('pf_gates_auspac: report written to %s\n', report);
 type(report);

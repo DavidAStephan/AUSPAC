@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dh5_passthrough.py -- DH5.6 (measurement only): how far do AUD fuel import prices pass into CPI food and automotive fuel, on ABS data?
 Y/Y log changes, OLS with a constant, full sample and ex-2020/21; the implied CPI y/y response to an 8 % AUD fuel-price rise (the model's
-eps_tot_perm moves USD oil +10 % and the AUD about -2 %) uses the CPI weights the twin itself carries (au_cpi_w_food, au_cpi_w_en and the
+eps_tot_perm moves USD oil +10 % and the AUD about -2 %) uses the CPI weights the auspac itself carries (au_cpi_w_food, au_cpi_w_en and the
 fuel share of energy, 0.50 per data/DATA_DICTIONARY.md). Compared with the model's +0.275 (and +0.107 with the oil-into-food leg off)."""
 import csv, math, pathlib, re, numpy as np
 R = pathlib.Path(__file__).resolve().parents[3]
@@ -16,9 +16,9 @@ mpi = ser('abs_6457_mpi_fuels.csv', '6013004')
 q = sorted(set(food) & set(fuel) & set(mpi))
 def yy(s): return {t: math.log(s[t]) - math.log(s[u]) for t, u in zip(q[4:], q[:-4]) if t in s and u in s}
 F, U, M = yy(food), yy(fuel), yy(mpi)
-jm = open(R/'dd_twin'/'model'/'consumption_joint.mod').read(); par = lambda n: float(re.search(r'(?m)^%s = ([-0-9.e]+);' % n, jm).group(1))
+jm = open(R/'auspac'/'model'/'consumption_joint.mod').read(); par = lambda n: float(re.search(r'(?m)^%s = ([-0-9.e]+);' % n, jm).group(1))
 wf, we = par('au_cpi_w_food'), par('au_cpi_w_en')
-out = [f'dh5_passthrough | sample {q[4]}..{q[-1]} | twin CPI weights food {wf:.4f}, energy {we:.4f} (fuel 0.50 of energy)']
+out = [f'dh5_passthrough | sample {q[4]}..{q[-1]} | auspac CPI weights food {wf:.4f}, energy {we:.4f} (fuel 0.50 of energy)']
 res = {}
 for name, Y in (('food', F), ('fuel', U)):
     for tag, keep in (('full', lambda t: True), ('ex-2020/21', lambda t: not ('2020' <= t[:4] <= '2021'))):

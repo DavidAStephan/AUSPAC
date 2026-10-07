@@ -6,7 +6,7 @@
 kill clauses K1, K2, K4, K6; Check Z recorded and its DEFECT set must be explainable by blocks not
 yet landed; the pin does not move; nothing sealed touched; nothing committed.
 
-## §0 BASELINE = THE P57 TREE (filled from P57's `dd_twin/P57.done` before this run)
+## §0 BASELINE = THE P57 TREE (filled from P57's `auspac/P57.done` before this run)
 
 See `FINDINGS_P57.md` §1 (written before P58 launched): the P57 tokens, its PF numbers and its Check Z
 diagnostic are the baseline every P58 prediction is measured against.

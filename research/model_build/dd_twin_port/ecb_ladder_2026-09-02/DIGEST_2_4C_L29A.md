@@ -132,7 +132,7 @@ check_pin_freshness            CHECK Q: FAIL (18 hard-stale, 19 drift-only, 0 no
 
 ### (11) `twin_at_cert_peak` (col 21) — the 4 flipped legs + eps_s/business_investment_pct
 
-biphasic_legs_BEFORE_2_4C.csv (BEFORE) → dd_twin/parity/biphasic_legs.csv (AFTER)
+biphasic_legs_BEFORE_2_4C.csv (BEFORE) → auspac/parity/biphasic_legs.csv (AFTER)
 
 - `eps_c/business_investment_pct`: BEFORE `0.658067995426936` → AFTER `0.658151190100664`
 - `eps_g/imports_pct`: BEFORE `-0.136590421982596` → AFTER `-0.17792552987963`
@@ -140,7 +140,7 @@ biphasic_legs_BEFORE_2_4C.csv (BEFORE) → dd_twin/parity/biphasic_legs.csv (AFT
 - `eps_tot_perm/unemployment_rate_pp`: BEFORE `-0.0156862894240675` → AFTER `-0.00804408182015592`
 - `eps_s/business_investment_pct`: BEFORE `-0.831475911306701` → AFTER `-2.0854662669481`
 
-### (12) Check Q's 18 hard-stale rows (`python3 dd_twin/aux/check_pin_freshness.py`, verbatim)
+### (12) Check Q's 18 hard-stale rows (`python3 auspac/aux/check_pin_freshness.py`, verbatim)
 
 ```
 ⛔ STALE eps_tot_perm/unemployment_rate_pp

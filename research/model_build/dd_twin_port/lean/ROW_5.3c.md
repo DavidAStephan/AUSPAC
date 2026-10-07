@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: caad2f2c | written: 2026-09-07 -->
 # ROW 20 (ledger 5.3c) — IS ANY CHECK Z OR CHECK BR RATCHET ROW CLOSABLE TODAY?
 Tag: (none — documentary; no MATLAB, no battery, no model file)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/sweep_ratchets.py, dd_twin/aux/sweep_ratchets_report.txt, research/model_build/dd_twin_port/lean/ROW_5.3c.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/sweep_ratchets.py, auspac/aux/sweep_ratchets_report.txt, research/model_build/dd_twin_port/lean/ROW_5.3c.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.3c/
 
 ## Object
@@ -25,7 +25,7 @@ FROM THIS RATCHET"*.
 | P5 | ⚠ **MEASURED, no band**: how many standing rows name a candidate block that **no live leg is attributed to** | "wait for the block to land" is a story; whether any live attribution supports it is a number |
 | P6 | no model file, no pin, no MATLAB; `mod_sha1 737d70bf9331`; `dynare/` clean | documentary row |
 
-## VERDICT — 2026-09-07 (numbers from `dd_twin/aux/sweep_ratchets_report.txt`, exit 0)
+## VERDICT — 2026-09-07 (numbers from `auspac/aux/sweep_ratchets_report.txt`, exit 0)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | **MET** | **0 of 41** and **0 of 1**. Routes: BLOCK-PENDING **31**, NOATTR **5**, DERIVED **4**, DERIVED-ASSERTED **1**; **no** STALE, **no** RULED, **no** MAPPING-FIX |

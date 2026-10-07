@@ -1,4 +1,4 @@
-% ig3t0_x_diag -- ROW IG3-T0, the ruled closure (§1.-544): E-ref + EXPORTS ABSORB MINING CAPACITY. DIAGNOSIS ONLY; CWD = dd_twin/model; scratch ig3t0x.
+% ig3t0_x_diag -- ROW IG3-T0, the ruled closure (§1.-544): E-ref + EXPORTS ABSORB MINING CAPACITY. DIAGNOSIS ONLY; CWD = auspac/model; scratch ig3t0x.
 % (1) au_x_cap_load DERIVED at launch from the bridge: resource exports must carry the new mining VA in full in the long run,
 %     lambda = Q_M / (mn_xres * xr_m * w_x_res * X)   (a +1 % rise in the mining capacity CYCLE AU_QNM_CYC moves log X by w_x_res*lambda*1 %).
 %     lambda loads the CYCLE only; the trend legs (AU_QM_TREND, AU_ELS_L) keep unit weight, or exports would outgrow potential (measured: +17.5 %% Y gap).
@@ -6,18 +6,18 @@
 % CONTROL (clause 4): (3) reproduces (2) and the resource-export state AU_XRC is 0 on the no-shock path, else VOID.
 % ARMS: mining temporary, farm temporary, commodity prices +10 % PERMANENT -- the question is whether the permanent arm's inventory STOCK is bounded.
 % ⚠ NOT re-calibrated: lambda moves the no-shock path, so YUP/NADD/MUP would move; the terminal gaps are PRINTED to size that.
-assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig3t0_x_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig3t0_x_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_ %#ok<NUSED>
 T = 400; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig3t0_x.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('ig3t0x', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase'); setenv('TWIN_REBASE_YGAP', '1'); setenv('TWIN_REBASE_NMDEM', '');
+setenv('AUSPAC_RES_CARRY', 'rebase'); setenv('AUSPAC_REBASE_YGAP', '1'); setenv('AUSPAC_REBASE_NMDEM', '');
 P = @(n) find(strcmp(M_.param_names, n)); ib = P('au_chi_buf'); il = P('au_x_cap_load'); pv = @(n) M_.params(P(n));   % ⚠ pv CAPTURES M_ AT CREATION: never read a parameter this driver sets through it (lam is used directly)
 Bf = fileread(fullfile(fileparts(root), 'data', 'io_bridge_coefficients.csv')); b = @(nm) str2double(regexp(Bf, ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
 % ---- (1) lambda from the launch quarter (buffer OFF, lambda 1 for this read)
-M_.params(ib) = 0; M_.params(il) = 1; [initB, ~, ~, lastB] = twin_baseline(T); h = @(v) initB{v}(lastB).data;
+M_.params(ib) = 0; M_.params(il) = 1; [initB, ~, ~, lastB] = auspac_baseline(T); h = @(v) initB{v}(lastB).data;
 cm0 = b('mn_c')*h('AU_HH_COR') + b('mn_ibx')*h('AU_IB') + b('mn_ih_io')*h('AU_IH') + b('mn_g')*h('AU_G') + b('mn_gi_io')*h('AU_IG') + b('mn_x')*h('AU_X');
 xr0 = h('AU_Q_M')/cm0; lam = h('AU_Q_M')/(b('mn_xres')*xr0*pv('au_w_x_res')*h('AU_X'));
 M_.params(il) = lam;
@@ -27,8 +27,8 @@ fprintf(fid, 'ig3t0_x_diag | %s | T=%d | au_x_cap_load DERIVED = Q_M %.3f / (mn_
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt')); rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP'); P0 = M_.params;
 for it = 0:20
-    M_.params = P0; setenv('TWIN_REBASE_YUP', sprintf('%.12g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.12g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.12g', mup));
-    [iB, iv, ~, lB] = twin_baseline(T); sc = simul_backward_model(iB, T, iv); gg = @(v) sc{v}(lB:(lB+T)).data;
+    M_.params = P0; setenv('AUSPAC_REBASE_YUP', sprintf('%.12g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.12g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.12g', mup));
+    [iB, iv, ~, lB] = auspac_baseline(T); sc = simul_backward_model(iB, T, iv); gg = @(v) sc{v}(lB:(lB+T)).data;
     yg = gg('AU_Y_GAP'); ug = gg('AU_U_GAP'); mg = gg('AU_YHAT_NM_DEM');
     fprintf(fid, '  cal it %2d YUP %+.8f NADD %+.8f MUP %+.8f | Y_GAP(T) %+.5f %% U_GAP(T) %+.5f pp mkt gap x100 %+.5f\n', it, yup, nadd, mup, 100*yg(end), ug(end), 100*mg(end));
     if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005 && abs(100*mg(end)) < 0.005, break, end
@@ -36,7 +36,7 @@ for it = 0:20
 end
 fprintf(fid, 'RE-CALIBRATED with lambda: YUP %+.8f NADD %+.8f MUP %+.8f (record %+.8f / %+.8f / %+.8f)\n', yup, nadd, mup, rd('YUP'), rd('NADD'), rd('MUP'));
 % ---- (2) the reference solve with lambda (buffer OFF)
-[initB, innov0B, exonB, lastB] = twin_baseline(T); rs = lastB:(lastB+T); g = @(s, v) s{v}(rs).data;
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); rs = lastB:(lastB+T); g = @(s, v) s{v}(rs).data;
 capf = @(D) lam*D{'AU_QNM_CYC'}.data + D{'AU_QM_TREND'}.data + pv('au_x_qm_leff')*(D{'AU_ELS_L'}.data - D{'AU_QM_TREND'}.data);
 initB.AU_CAP_REF = dseries(capf(initB), initB.dates(1), 'AU_CAP_REF'); initB.AU_QMG_REF = dseries(initB{'AU_QM_GAP'}.data, initB.dates(1), 'AU_QMG_REF');
 initB.AU_XRC = dseries(zeros(initB.nobs, 1), initB.dates(1), 'AU_XRC');

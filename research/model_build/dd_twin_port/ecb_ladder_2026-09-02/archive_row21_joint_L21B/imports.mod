@@ -160,7 +160,7 @@ N_iad_tw = mu_iad_c*iad_w_c + mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m)
 // §1.-75" [superseded], which rests on the -0.16% demand-remainder claim that
 // FINDINGS_M5_GOVT_INVESTMENT.md §2 refuted: the remainder is +4.25%, and the twin's
 // investment series are PRIVATE GFCF (-20.21 $bn against all sectors). This step builds
-// AU_IG, so the leg gets its own series. ⛔ THIS FILE AND dd_twin/iad_weights.m MUST STAY
+// AU_IG, so the leg gets its own series. ⛔ THIS FILE AND auspac/iad_weights.m MUST STAY
 // IN LOCKSTEP — pilot_gate WALL 10 inverts res_AU_IAD_L to machine zero and is the guard.
 w_iad_c    =  mu_iad_c*iad_w_c / N_iad_tw;
 w_iad_ibnm =  mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m) / N_iad_tw;

@@ -1,7 +1,7 @@
 <!-- model-sha1: 775264808132 (DH3 + DH4 applied, committed a5028de6) | written 2026-09-28 BEFORE apply_DH5.py ran | R135 -->
 # Pre-registration: DH5.2 — the residents' real trading gain in the household income anchor (R135)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object, measured first (`evidence/dh5/tot_decomp.txt`, `ypot_decomp.txt`; R0, eps_tot_perm = +10 % commodity trend)
@@ -17,13 +17,13 @@ The joint anchor gains the log of one plus the residents' real trading gain rela
 `AU_HH_OCOR_L = … + au_hh_ypot·log(AU_HH_YPOT(−1)) + au_c_tg·log(1 + au_tg_res·(AU_VN_M(−1)/P_C(−1) − au_tg_rp0·AU_Q_M(−1))/AU_HH_YPOT(−1))`
 with P_C = exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100) (the deflator `AU_HH_DIR` uses), **au_tg_res = 1 − au_phi_fo** (the resident
 share, the model's own 0.3), **au_tg_rp0** = the relative price AU_VN_M/(AU_Q_M·P_C) at the launch quarter (last finite AU_IB_M, the E4c
-convention), READ from `dd_twin/data/dbase_updated.mat` at build time, and **au_c_tg = 1** IMPOSED (the anchor's income elasticity,
+convention), READ from `auspac/data/dbase_updated.mat` at build time, and **au_c_tg = 1** IMPOSED (the anchor's income elasticity,
 au_hh_ypot = 1, applied to purchasing-power income: YPOT becomes an RGDI concept). No /100 bridge is needed beyond the price-index one
 already inside P_C (the AU_HH_DIR idiom).
 - **Zero at launch by construction** (the term reads launch values at projection Q1), so the rebase add-factor (computed on the block's
   AU_HH_TARGET history, twin_baseline.m:431) and C-Q1 are unaffected; the inversion's res_AU_HH_OCOR absorbs the term on history.
 - **No estimate moves:** the consumption block's dyn_ols reads its own YPOT history, untouched. **C-PV strict with NO allowance.**
-- **Build:** a new `dd_twin/model/apply_tg_income.m`, called from `build_joint.m` and `build_joint_pf.m` right after
+- **Build:** a new `auspac/model/apply_tg_income.m`, called from `build_joint.m` and `build_joint_pf.m` right after
   `apply_wage_slack`; MCE and HY are generated from the base text and carry it (verified after the build by grepping every joint).
 
 ## Per-row gates: the DH row chain, STOPs P1–P7 as PREREG_DH3 (C-PV with no allowance).

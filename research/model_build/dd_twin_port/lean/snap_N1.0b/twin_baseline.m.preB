@@ -49,19 +49,19 @@ function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
 % baseline), no longer the default. §1.-78's one-change-at-a-time lesson is why the
 % flip travelled through a checkpoint rather than a session side effect.
 %
-% Runs with CWD = dd_twin/model/ (the joint model's json lookups are CWD-relative).
+% Runs with CWD = auspac/model/ (the joint model's json lookups are CWD-relative).
 % Every date is DERIVED: blocks arrive with different vintages (mining investment
 % ends a quarter before the consumption panel) and a hardcoded terminal date would
 % launch an experiment off a row of NaNs.
 %
-% Runs with CWD = dd_twin/model/ (the joint model's json lookups are CWD-relative).
+% Runs with CWD = auspac/model/ (the joint model's json lookups are CWD-relative).
 % Every date is DERIVED: blocks arrive with different vintages (mining investment
 % ends a quarter before the consumption panel) and a hardcoded terminal date would
 % launch an experiment off a row of NaNs.
 
 global M_ options_
 
-root = fileparts(pwd);                                    % dd_twin/
+root = fileparts(pwd);                                    % auspac/
 
 % dynatol.f is an ABSOLUTE residual tolerance and the demand identity is written on
 % cvm levels of order 1e5, so 1e-12 is below the double-precision floor there and the
@@ -92,7 +92,7 @@ dbase{'res_AU_U_GAP'}  = [];
 dbase{'res_AU_KB'}     = [];   % §1.-76: the two capital accumulation identities
 dbase{'res_AU_KH'}     = [];
 dbase{'res_AU_HD_GAP'} = [];   % §1.-96: the scarcity-gap identity
-% §1.-91: the evaluate list is FACTORED — dd_twin/pe_eval_names.m is the one copy
+% §1.-91: the evaluate list is FACTORED — auspac/pe_eval_names.m is the one copy
 % (pilot_gate.m reads the same function). Extend THAT list when a block gains a
 % pac_target_info component; the §1.-90 attempt died at calibrateresiduals because
 % the hardcoded copies did not track the component set.

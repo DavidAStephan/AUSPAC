@@ -19,7 +19,7 @@ result. T0's Delta const (mean(delta lagged) over rangeOLS, nl4_e2_t0.txt line 4
 
 The P63 comment at consumption.mod:856-858 is reworded to the exact form (the repo's
 `[superseded ...]` convention: restated, not deleted). Run Check T after the edit (this script's
-own static substitute, CHECK_TWIN_CLAIMS-style, scans every NEW string it writes, including this
+own static substitute, CHECK_AUSPAC_CLAIMS-style, scans every NEW string it writes, including this
 comment).
 
 D3's Delta-const assertion (au_consumption_tar_const_new - _old == T0's printed Delta const, to
@@ -49,10 +49,10 @@ item 6, which needs a MATLAB build/compile pass on consumption_joint.mod, not ru
 script re-reads the EDITED consumption.mod AU_HH_YPOT equation directly and asserts `exp(` occurs
 exactly twice and the old bare (un-exponentiated) leg substring occurs 0 times.
 
-Usage: python3 apply_NL4E2d.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E2d.py [--root <auspac dir>]"""
 import pathlib, re, sys
 
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL4-E2d'
@@ -65,14 +65,14 @@ DELTA_CONST = 3.12088e-03     # nl4_e2_t0.txt line 42: "Delta const = mean(delta
 # The OLD (pre-E2d) au_consumption_tar_const, read as a LITERAL from the CURRENT
 # simulation/estimation/consumption/parameter-values.inc AT APPLY TIME -- see the module docstring
 # for why a second estimation was not available to this script.
-_PVFILE = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin' / 'simulation' / 'estimation' / 'consumption' / 'parameter-values.inc'
+_PVFILE = pathlib.Path(__file__).resolve().parents[2] / 'auspac' / 'simulation' / 'estimation' / 'consumption' / 'parameter-values.inc'
 _m = re.search(r"au_consumption_tar_const\s*=\s*([-\d.eE]+);", _PVFILE.read_text())
 if not _m:
     sys.exit('apply_NL4E2d: could not read the CURRENT au_consumption_tar_const from '
               f'{_PVFILE} at apply time -- refusing to guess the old constant')
 CONST_OLD = float(_m.group(1))
 
-# Check-T-style claim phrases (dd_twin/aux/check_twin_claims.py CLASS_D_PHRASES and neighbours):
+# Check-T-style claim phrases (auspac/aux/check_auspac_claims.py CLASS_D_PHRASES and neighbours):
 # refuse to write any NEW text that contains one of these. Applied to every `new` string below.
 CLAIM_PHRASE_RE = re.compile(
     r'\bhas\s+no\b|\bhad\s+no\b|\bno\s+reader\b|\bnothing\s+(?:reads|drives|feeds)\b|'
@@ -103,7 +103,7 @@ def edit(rel, pairs):
 
 
 # ==================================================================================================
-# D1: dd_twin/blocks/consumption.mod -- AU_HH_YPOT's exact mining-slice factor, and the P63 comment
+# D1: auspac/blocks/consumption.mod -- AU_HH_YPOT's exact mining-slice factor, and the P63 comment
 # reworded to match (the [superseded] convention -- restated, not deleted).
 # ==================================================================================================
 P63_OLD = "  // (1 - phi_fo*w_qn_m*AU_QNM_CYC), zero at launch (AU_QNM_CYC is de-drifted, SS 0).\n"
@@ -125,7 +125,7 @@ edit('blocks/consumption.mod', [
 ])
 
 # ==================================================================================================
-# D2-D3: dd_twin/blocks/consumption.m -- the history law (D2, must equal D1) and CONTROL C-D (D3),
+# D2-D3: auspac/blocks/consumption.m -- the history law (D2, must equal D1) and CONTROL C-D (D3),
 # inserted right after :146 (finite/exact-linear/arm-L, whole-series) and right after the dyn_ols
 # call at :347 (the Delta-const identity, which needs rangeOLS and the LIVE pval()).
 # ==================================================================================================

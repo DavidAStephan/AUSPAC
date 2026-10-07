@@ -1,6 +1,6 @@
 % ld1_t0_probe -- SPEC_LD1.md (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_LD1.md) §3 Tier 0.
-% NO MODEL CHANGE. Diagnosis only, kept OUT of dd_twin/probes (research folder; run on a CLEAN tree).
-% Mirrors nl6_t0.m / lr_probe.m's own idiom: dynare(...) from CWD dd_twin/model, twin_baseline +
+% NO MODEL CHANGE. Diagnosis only, kept OUT of auspac/probes (research folder; run on a CLEAN tree).
+% Mirrors nl6_t0.m / lr_probe.m's own idiom: dynare(...) from CWD auspac/model, auspac_baseline +
 % simul_backward_model for R0, w3e_horizon_probe.m's H-a/H-b construction (pf_exhibit_setup +
 % pf_solve_ramp + a locally-reimplemented w3e_solve_permanent, since a script's local functions are
 % file-private and cannot be called from here) for MCE-200/MCE-260, lr_probe.m's own embedded HY
@@ -16,7 +16,7 @@
 % impulse (0.1, parsed, never typed) precisely so a mismatch between the two sizes is never silently
 % laundered into a "T0 vs certificate" discrepancy.
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare matlab>'); addpath('<this dir>'); ld1_t0_probe"
 % NEVER run(). dseries names are checked with ismember(nm, s.name) -- NEVER isfield on a dseries.
 %
@@ -29,7 +29,7 @@
 % PRINTED PLAINLY at the top of the report; it changes nothing about how each arm that DOES run is
 % built. K4 (R0-520 == R0-400) needs both R0 arms; K1/P3 need MCE-200; a control needing an
 % unselected arm prints SKIPPED, not a silent pass.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ld1_t0_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ld1_t0_probe: CWD must be auspac/model');
 root = fileparts(pwd);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
 global M_ options_
@@ -77,7 +77,7 @@ if runsel('R0-520') || runsel('R0-400')
         id = sprintf('R0-%d', Tk);
         if ~runsel(id), continue, end
         [s0, s1] = ld1_run_R0(Tk, pshk, 'res_AU_PCOM_BAR');
-        [~, ~, ~, lastB] = twin_baseline(Tk); rs = (lastB+1):(lastB+Tk);
+        [~, ~, ~, lastB] = auspac_baseline(Tk); rs = (lastB+1):(lastB+Tk);
         R0res.(strrep(id,'-','_')) = struct('s0', s0, 's1', s1, 'rs', rs, 'T', Tk);
         frep('================================================================================\n');
         frep('ARM %s: R0 backward, T=%d\n', id, Tk);
@@ -110,7 +110,7 @@ frep('==========================================================================
 if runsel('R0-520') || runsel('R0-400')
     Tk0 = 200;
     [s0k0, s1k0] = ld1_run_R0(Tk0, IMPK0, 'res_AU_PCOM_BAR');
-    [~, ~, ~, lastB0] = twin_baseline(Tk0); rsk0 = (lastB0+1):(lastB0+Tk0);
+    [~, ~, ~, lastB0] = auspac_baseline(Tk0); rsk0 = (lastB0+1):(lastB0+Tk0);
     gdp_pct = 100*(log(s1k0.AU_YER(rsk0).data) - log(s0k0.AU_YER(rsk0).data));
     pol_ann = 4*(s1k0.AU_I_GAP(rsk0).data - s0k0.AU_I_GAP(rsk0).data);
     pin_gdp = 0.5511; pin_pol = 0.1708;
@@ -126,7 +126,7 @@ end
 frep('\n================================================================================\nK2: R0 (THIS harness''s ''level''-kind path) reproduces lr_neutrality_report.txt''s eps_wdr_perm R0 dev@T (lines :1684,:1693,:1696) to 1e-6\n');
 if runsel('R0-520') || runsel('R0-400')
     Tk2 = 200;
-    [initB2, innov0B2, exonB2, lastB2] = twin_baseline(Tk2);
+    [initB2, innov0B2, exonB2, lastB2] = auspac_baseline(Tk2);
     s0k2 = simul_backward_model(initB2, Tk2, innov0B2);
     ii2 = find(strcmp(exonB2, 'AU_WDR_L'), 1);
     assert(~isempty(ii2), 'ld1_t0_probe: AU_WDR_L not in the backward exogenous set (K2)');
@@ -382,7 +382,7 @@ else
         M_.params = M0; ix = Pidx(pname); assert(~isempty(ix), 'ld1_t0_probe: %s not a compiled parameter (%s)', pname, lab);
         oldv = M_.params(ix); M_.params(ix) = pval;
         [s0sw, s1sw] = ld1_run_R0(Tsw, pshk, 'res_AU_PCOM_BAR');
-        [~,~,~,lastBsw] = twin_baseline(Tsw); rssw = (lastBsw+1):(lastBsw+Tsw);
+        [~,~,~,lastBsw] = auspac_baseline(Tsw); rssw = (lastBsw+1):(lastBsw+Tsw);
         dUsw = ld1_dev_of(s1sw, s0sw, 'AU_U_GAP', 'none', rssw);
         cut200 = 1 - abs(dUsw(200))/max(abs(baseU(200)),eps); cutT = 1 - abs(dUsw(Tsw))/max(abs(baseU(Tsw)),eps);
         frep('  %-4s %-20s %.6f -> %.6f : |dU|@Q200 %.6f (cut %+.1f%%) | |dU|@Q%d %.6f (cut %+.1f%%) : CARRIER=%s\n', ...
@@ -390,13 +390,13 @@ else
     end
     M_.params = M0;   % restore before S7/K5
     % S7: conditional, only if decomposition (e2)'s K-leg share >= 50% at Q200 -- NOT EXECUTED in this build/smoke
-    % (it requires a SCRATCH CLONE of dd_twin/model with AU_KB's accumulation law edited to exclude AU_IB_M, a
+    % (it requires a SCRATCH CLONE of auspac/model with AU_KB's accumulation law edited to exclude AU_IB_M, a
     % MODEL EDIT the hard constraints forbid on the real tree; see the report's closing note).
-    frep('  S7 (scratch clone, IB_M out of AU_KB): CONDITIONAL on (e2)''s K-leg share >= 50%% -- see decomposition (e2) above; NOT EXECUTED here (would require a scratch-cloned dd_twin/model, a model edit, out of this Tier-0 script''s scope).\n');
+    frep('  S7 (scratch clone, IB_M out of AU_KB): CONDITIONAL on (e2)''s K-leg share >= 50%% -- see decomposition (e2) above; NOT EXECUTED here (would require a scratch-cloned auspac/model, a model edit, out of this Tier-0 script''s scope).\n');
     % K5: a null switch (S1 re-set to its OWN value) leaves dU unchanged
     M_.params = M0; ix = Pidx('au_nlive'); M_.params(ix) = M0(ix);
     [s0n, s1n] = ld1_run_R0(Tsw, pshk, 'res_AU_PCOM_BAR');
-    [~,~,~,lastBn] = twin_baseline(Tsw); rsn = (lastBn+1):(lastBn+Tsw);
+    [~,~,~,lastBn] = auspac_baseline(Tsw); rsn = (lastBn+1):(lastBn+Tsw);
     dUn = ld1_dev_of(s1n, s0n, 'AU_U_GAP', 'none', rsn);
     diffK5 = max(abs(dUn - baseU));
     frep('  K5 (null switch: au_nlive reset to itself): max|dU_null - dU_baseline| = %.3e (must be ~0): %s\n', diffK5, string(diffK5 < 1e-10));
@@ -468,7 +468,7 @@ for lab = {'MCE-200','MCE-260'}
 end
 
 % ============================================================================ ARM: HY-200 (report only)
-frep('\n================================================================================\nARM HY-200: hybrid regime, REPORT ONLY (lr_probe.m''s own embedded HY block, dd_twin/probes/lr_probe.m:290-360)\n');
+frep('\n================================================================================\nARM HY-200: hybrid regime, REPORT ONLY (lr_probe.m''s own embedded HY block, auspac/probes/lr_probe.m:290-360)\n');
 if ~runsel('HY-200')
     frep('  SKIPPED (LD1_ARMS)\n');
 else
@@ -477,7 +477,7 @@ else
         M_.params = M0;
         options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
         Th = 200;
-        [initH, innov0H, exonH, lastH] = twin_baseline(Th);
+        [initH, innov0H, exonH, lastH] = auspac_baseline(Th);
         enames = M_.endo_names; xnamesB = M_.exo_names;
         ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
         BinitH = zeros(numel(enames), M_.maximum_lag);
@@ -488,7 +488,7 @@ else
         frep('  HY MODEL BUILT HERE: mode=%s fin.on=%d\n', bHyb.mode, bHyb.fin.on);
         dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
         options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-        a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
+        a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
         opt = struct('tolmode', 'relative', 'auxinit', true);
         [oo0h, d0h] = pf_solve_ramp(Th, a0h, opt);
         okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;
@@ -541,19 +541,19 @@ else
 end
 
 % ============================================================================ P5 / PRODUCTION COMPARATOR
-frep('\n================================================================================\nP5 / PRODUCTION COMPARATOR: eps_tot_perm u_gap / i_gap (dd_twin/parity/biphasic_legs.csv, grepped, NEVER typed)\n');
+frep('\n================================================================================\nP5 / PRODUCTION COMPARATOR: eps_tot_perm u_gap / i_gap (auspac/parity/biphasic_legs.csv, grepped, NEVER typed)\n');
 bfile = fullfile(root, 'parity', 'biphasic_legs.csv');
 if isfile(bfile)
     btxt = fileread(bfile);
     lines = strsplit(btxt, '\n');
     hdr = strsplit(lines{1}, ',');
-    icert = find(strcmp(hdr,'cert'),1); icertq = find(strcmp(hdr,'cert_q'),1); ihump = find(strcmp(hdr,'twin_hump'),1); ihumpq = find(strcmp(hdr,'twin_hump_q'),1);
+    icert = find(strcmp(hdr,'cert'),1); icertq = find(strcmp(hdr,'cert_q'),1); ihump = find(strcmp(hdr,'auspac_hump'),1); ihumpq = find(strcmp(hdr,'auspac_hump_q'),1);
     for tgt = {'unemployment_gap_pp','policy_rate_ann_pp'}
         row = find(startsWith(lines, ['eps_tot_perm,' tgt{1} ',']), 1);
         if isempty(row), frep('  %s: row not found in biphasic_legs.csv\n', tgt{1}); continue, end
         f = strsplit(lines{row}, ',');
         atq = strcmp(f{icertq},'200') || strcmp(f{icertq},'399');
-        frep('  %-22s cert(production)=%s @Q%s | twin_hump=%s @Q%s [%s]\n', tgt{1}, f{icert}, f{icertq}, f{ihump}, f{ihumpq}, ...
+        frep('  %-22s cert(production)=%s @Q%s | auspac_hump=%s @Q%s [%s]\n', tgt{1}, f{icert}, f{icertq}, f{ihump}, f{ihumpq}, ...
              ld1_ternary(atq, 'AT Q200/Q399', 'NOTE: not exactly Q200/Q399, printed as found -- see CLAUDE.md evidence discipline'));
     end
     if ~isempty(dsrc)
@@ -576,7 +576,7 @@ fprintf('ld1_t0_probe -> %s\n', out);
 % ============================================================================================================
 
 function [s0, sArm] = ld1_run_R0(T, pshk, ipc_name)
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s0 = simul_backward_model(initB, T, innov0B);
 ii = find(strcmp(exonB, ipc_name), 1);
 assert(~isempty(ii), 'ld1_t0_probe: %s not in the backward exogenous set', ipc_name);
@@ -609,7 +609,7 @@ if isempty(ipc)
 end
 aP = a; aP.Xall(1, ipc) = aP.Xall(1, ipc) + pshk;
 bP = bfull; bP.guess = ooC.endo_simul;
-[ooP, dP] = pf_solve_twin(T, aP, bP);
+[ooP, dP] = pf_solve_auspac(T, aP, bP);
 end
 
 function T10 = ld1_nmkt_terms(s, rs, ecmn, L1, L2, L3, gnc, nhw, nygs, ndy)

@@ -1,12 +1,12 @@
 % nl5_t0 -- SPEC_NL5-D.md (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL5-D.md) Tier 0, "before D2" (§1). CHANGES NO MODEL
-% FILE. (a) replays fiscal.m's SCC loop (dd_twin/blocks/fiscal.m:164-220, read on its own terms first) on the RECORD's
+% FILE. (a) replays fiscal.m's SCC loop (auspac/blocks/fiscal.m:164-220, read on its own terms first) on the RECORD's
 % dbase_updated.mat under the OLD law, D2, D2+D1 and D2+D1+D3. (b) replays the same recursion on R0 (backward) macro paths --
 % the no-shock baseline and each LR3 arm (read from lr_probe.m) plus eps_tot_perm and eps_wdr_perm -- held fixed, comparing
-% OLD vs NEW (D2+D1+D3) law. (c) prints the spec's STOP verdict. (d) C8's companion-matrix moduli. CWD dd_twin/model.
-% Params are READ from the COMPILED twin (M_.params, post dynare('consumption_joint',...)), never typed; the one exception is
-% au_tp_ss, which the twin does not declare yet (D1 has not landed), so its placeholder (production's own tp_ss) is READ from
+% OLD vs NEW (D2+D1+D3) law. (c) prints the spec's STOP verdict. (d) C8's companion-matrix moduli. CWD auspac/model.
+% Params are READ from the COMPILED auspac (M_.params, post dynare('consumption_joint',...)), never typed; the one exception is
+% au_tp_ss, which the auspac does not declare yet (D1 has not landed), so its placeholder (production's own tp_ss) is READ from
 % dynare/aux/model_object.json, exactly as SPEC_NL5-D.md D1 says fiscal.m will port it.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl5_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl5_t0: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
 global M_ options_ %#ok<NUSED>
@@ -32,19 +32,19 @@ par.rho_tr = P('au_rho_tr'); par.alpha_tr_tauG = P('au_alpha_tr_tauG'); par.tau_
 par.norm = P('au_pcom_norm');
 par.ero = exp(-(par.g_y + par.pi_ss)/100);   % D_ss
 % ⭐ AU_G_QNM (the varexo the spend leg's dedrift reads) is NOT one constant across history and the projection:
-% history is production's 0.75 %/q (fiscal.m:132-138 seam-asserts this), but twin_baseline.m:917 sets it to the
-% twin's OWN BGP (100*(g_EFF+g_LSUP) = au_g_y) on the 'bgp' (trend-on) forward path -- fiscal.m's own comment names
+% history is production's 0.75 %/q (fiscal.m:132-138 seam-asserts this), but auspac_baseline.m:917 sets it to the
+% auspac's OWN BGP (100*(g_EFF+g_LSUP) = au_g_y) on the 'bgp' (trend-on) forward path -- fiscal.m's own comment names
 % this exact discontinuity ("0.75 history -> the BGP on the projection"). History's run_scc_hist reads the historical
 % constant (par.gg, from AU_G_QNM's own history below); the forward run_scc_fwd must read par.gg_fwd instead.
 par.gg_fwd = par.g_y/100;
 
-% au_tp_ss does not exist in the compiled twin yet (D1 not landed) -- READ production's own tp_ss,
+% au_tp_ss does not exist in the compiled auspac yet (D1 not landed) -- READ production's own tp_ss,
 % exactly what fiscal.m's D1 edit will port (e7map gains 'tp_ss','au_tp_ss', precedent au_i_ss).
 PJ = jsondecode(fileread(fullfile(repo, 'dynare', 'aux', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 par.tp_ss = pprod('tp_ss');
 
-frep('PARAMS (M_.params of the compiled twin; au_tp_ss from production tp_ss, D1 precedent):\n');
+frep('PARAMS (M_.params of the compiled auspac; au_tp_ss from production tp_ss, D1 precedent):\n');
 frep('  rho1=%.6g rho2=%.6g kappa=%.6g a_y=%.6g alpha_bG_y=%.6g w_G_ss=%.6g w_gc=%.6g w_gi=%.6g\n', ...
      par.rho1, par.rho2, par.kappa, par.a_y, par.alpha_bG_y, par.w_G_ss, par.w_gc, par.w_gi);
 frep('  chi_cit=%.6g chi_roy=%.6g au_pcom_norm=%.7g g_y=%.6g pi_ss=%.6g i_ss=%.6g tp_ss=%.6g D_ss=%.10g\n', ...
@@ -142,13 +142,13 @@ for k = 1:4
          max(abs(Rk.wG(t0:t1)-Rold.wG(t0:t1))), max(abs(Rk.tG(t0:t1)-Rold.tG(t0:t1))), max(abs(Rk.trH(t0:t1)-Rold.trH(t0:t1))));
 end
 frep('  (P0''s ''record''s 24/24 LR3 W_G_GAP PASS'' clause is a claim about lr_neutrality_report.txt, NOT independently\n');
-frep('   re-run here -- lr_probe.m was not invoked in this script. See dd_twin/probes/lr_neutrality_report.txt.)\n');
+frep('   re-run here -- lr_probe.m was not invoked in this script. See auspac/probes/lr_neutrality_report.txt.)\n');
 
 % ================================================================= PART (b): PATH REPLAY (R0 only)
 frep('\n================================================================================\nT0(b) PATH REPLAY (R0 backward, T=%d)\n', T);
 [~, sha] = system('git hash-object consumption_joint.mod');
 frep('consumption_joint.mod %s\n', strtrim(sha));
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s0 = simul_backward_model(initB, T, innov0B);
 rs = (lastB+1):(lastB+T);
 
@@ -454,7 +454,7 @@ fprintf('nl5_t0 -> %s\n', out);
 
 % ============================================================================ LOCAL FUNCTIONS (see no script variables)
 function R = run_scc_hist(E, t0, t1, nT, par, opt)
-% Reproduces dd_twin/blocks/fiscal.m:164-220's SCC1 ({b_G,tau_G,w_G}) and SCC2 ({tau_G_res,w_G_res}) plus [S20]
+% Reproduces auspac/blocks/fiscal.m:164-220's SCC1 ({b_G,tau_G,w_G}) and SCC2 ({tau_G_res,w_G_res}) plus [S20]
 % AU_TR_H_FISC, under the OLD law (opt all false) or with D2/D1/D3 substituted per SPEC_NL5-D.md §1 / REVISION 1.
 % E fields (length nT, NaN outside [t0,t1]): I10Y_GAP, Y_GAP, PCOM_L, TAU_GST_GAP, TAU_PAYG_GAP, G, IG, YEN, SHE_G, SHE_IG, GOS_M, VN_M.
 Z = @() nan(nT,1);

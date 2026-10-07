@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: b141e2b8 | written: 2026-09-07 -->
 # ROW 18 (ledger 5.6h) — CHECK MF's S4: ADVISORY OR BLOCKING? RULED **BLOCKING**
 Tag: L49A (battery of record — a RULING plus a demonstrated control; no `.mod`, no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/check_mce_form.py, research/model_build/dd_twin_port/lean/ROW_5.6h.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/check_mce_form.py, research/model_build/dd_twin_port/lean/ROW_5.6h.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6h/
 
 ## Object

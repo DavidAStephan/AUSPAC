@@ -5,14 +5,14 @@ function ir2_f4_wall1()
 %       under solve_algo 9 -- does the gap scale with the tolerance (solver precision) or not (a defect)?
 %   (2) the contemporaneous Jacobian J = dF/dy(t) at each replication quarter: cond(J), and the amplification of a residual-sized
 %       solver error into the variable, a_v = || e_v' J^-1 ||_1 (worst over the window), with the equations that carry it.
-% CWD: <tree>/dd_twin/model. Writes IRF4_OUT (a file path). Last line 'IR2.F4 WALL1: DONE'.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f4_wall1: CWD must be dd_twin/model');
+% CWD: <tree>/auspac/model. Writes IRF4_OUT (a file path). Last line 'IR2.F4 WALL1: DONE'.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f4_wall1: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'blocks')); addpath(fullfile(root, 'gates'));
 fd = fopen(getenv('IRF4_OUT'), 'w'); c1 = onCleanup(@() fclose(fd));
 global M_ options_ oo_ %#ok<GVMIS>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [~, sha] = system('git hash-object consumption_joint.mod');
-fprintf(fd, 'ir2_f4_wall1 | %s | tree %s | joint sha1 %s | TWIN_DATA_END=[%s]\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), root, strtrim(sha), getenv('TWIN_DATA_END'));
+fprintf(fd, 'ir2_f4_wall1 | %s | tree %s | joint sha1 %s | AUSPAC_DATA_END=[%s]\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), root, strtrim(sha), getenv('AUSPAC_DATA_END'));
 alg0 = options_.solve_algo;
 % ---- pilot_gate.m's data steps (copied)
 dbase = dseries(fullfile(root, 'data', 'dbase_updated.mat'));

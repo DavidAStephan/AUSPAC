@@ -3,7 +3,7 @@ addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_conf
 root = fileparts(fileparts(mfilename('fullpath'))); addpath(root); addpath(fullfile(root,'probes')); addpath(fullfile(root,'parity')); addpath(fullfile(root,'gates')); addpath(fullfile(root,'model'));
 fprintf('SMOKE75 root = %s\n', root);
 t0 = tic;
-try, cd(fullfile(root,'model')); pf_gates_twin; catch ME, fprintf('PF GATES: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end
+try, cd(fullfile(root,'model')); pf_gates_auspac; catch ME, fprintf('PF GATES: ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end
 global M_
 try
   fprintf('SMOKE75 after gates %.1f min; maximum_lead %d\n', toc(t0)/60, M_.maximum_lead);

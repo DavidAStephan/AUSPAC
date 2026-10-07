@@ -8,9 +8,9 @@ and the dbase histories are untouched. Every anchor asserted EXACTLY ONCE; DRY R
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-BI   = os.path.join(REPO, 'dd_twin', 'blocks', 'business_inv.mod')
-DW   = os.path.join(REPO, 'dd_twin', 'blocks', 'dwelling.mod')
-DWM  = os.path.join(REPO, 'dd_twin', 'blocks', 'dwelling.m')
+BI   = os.path.join(REPO, 'auspac', 'blocks', 'business_inv.mod')
+DW   = os.path.join(REPO, 'auspac', 'blocks', 'dwelling.mod')
+DWM  = os.path.join(REPO, 'auspac', 'blocks', 'dwelling.m')
 APPLY = '--apply' in sys.argv
 
 def sub(s, old, new):

@@ -3,7 +3,7 @@
 Built as: the anchor catch-up on HEADLINE CPI as a whole (the core-only form of the spec left -1.09 % at Q200: food, energy and rent read
 the anchor too)."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW CPI1 (register 1.-558)'
 
 

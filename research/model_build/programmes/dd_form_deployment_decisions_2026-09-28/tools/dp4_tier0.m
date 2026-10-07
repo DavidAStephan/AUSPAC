@@ -1,11 +1,11 @@
 % dp4_tier0 -- DP4 (R141, WORKFLOW_DEPLOYMENT_DECISIONS.md): Tier 0 of the rebase mode 'D' on the backward model, no build and no edit of
-% twin_baseline.m. Mode 'D' adds D * rho_N.^(1:T) to res_AU_N_O on the projection (res_AU_N_O enters AU_N_O and hence AU_N_TARGET 1:1,
+% auspac_baseline.m. Mode 'D' adds D * rho_N.^(1:T) to res_AU_N_O on the projection (res_AU_N_O enters AU_N_O and hence AU_N_TARGET 1:1,
 % consumption_joint.mod), D = the launch-window (12 q) mean of log(AU_N_MKT) - AU_N_TARGET on the dbase history -- mode 'T''s own formula --
 % and rho_N READ from evidence/dp4/rho_n.txt (the RHO_N= line written by tools/dp4_rho_n.py). Emulated here by adding the same term to the
-% baseline innovations twin_baseline returns. Reports, no-shock (R0, T 200): the u-gap and Y-gap paths with and without the carry, their
+% baseline innovations auspac_baseline returns. Reports, no-shock (R0, T 200): the u-gap and Y-gap paths with and without the carry, their
 % peaks, Q1 and terminal values; the projection's Q1 distance of the host from its target; and eps_i / eps_g differenced u and GDP peaks
 % with and without the carry (the IRF arms move only through the baseline's nonlinearity). Disclosure / prediction source, never a STOP.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 ev = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_decisions_2026-09-28', 'evidence', 'dp4');
@@ -18,8 +18,8 @@ cd(fullfile(root, 'model')); global M_ options_ oo_ %#ok<GVMIS>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
 T = 200; Q = [1 2 4 6 8 12 20 40 100 200];
-[init, innov0, exon, last] = twin_baseline(T); rs = (last+1):(last+T);
-w = (last - 11):last; dist = log(db.AU_N_MKT(w).data) - db.AU_N_TARGET(w).data; nfin = sum(isfinite(dist)); D = mean(dist, 'omitnan');   % twin_baseline's mode T takes mean() over the same window; a NaN there would be its own defect -- counted and printed
+[init, innov0, exon, last] = auspac_baseline(T); rs = (last+1):(last+T);
+w = (last - 11):last; dist = log(db.AU_N_MKT(w).data) - db.AU_N_TARGET(w).data; nfin = sum(isfinite(dist)); D = mean(dist, 'omitnan');   % auspac_baseline's mode T takes mean() over the same window; a NaN there would be its own defect -- counted and printed
 dist = dist(isfinite(dist));
 rep('dp4_tier0 | %s | model %s | rho_N %.6f (READ) | D (12-q launch-window mean of log N_MKT - N_TARGET) %+.6f | launch-quarter distance %+.6f | finite quarters in window %d | launch %s\n', ...
     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(evalc('system(''git hash-object consumption_joint.mod'');')), rho, D, dist(end), nfin, char(last));

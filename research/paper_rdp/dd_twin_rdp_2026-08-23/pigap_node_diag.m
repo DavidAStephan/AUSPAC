@@ -7,7 +7,7 @@
 % If the two right-hand terms are of the SAME order as their difference, an error of 1.9e-08
 % means the transcription is WRONG. If they are ORDERS LARGER and nearly cancel, then the
 % residual is being normalised by a near-zero and the SCALE is wrong, not the node.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 out  = fullfile(repo, 'research', 'paper_rdp/dd_twin_rdp_2026-08-23', 'pigap_node_diag.txt');
 fid = fopen(out, 'w'); fr = @(varargin) fprintf(fid, varargin{:});
@@ -15,7 +15,7 @@ fr('AU_PI_GAP NODE DIAGNOSTIC (rule P42 K2)\nrun stamp: %s\n\n', ...
    char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T = 200;
-[init, innov0, exon, last] = twin_baseline(T);
+[init, innov0, exon, last] = auspac_baseline(T);
 s0 = simul_backward_model(init, T, innov0);
 rs = (last+1):(last+T);
 S  = shock_defs();

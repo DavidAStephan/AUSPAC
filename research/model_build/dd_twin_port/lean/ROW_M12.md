@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (untouched) | repo-head: 3b98d56a | written: 2026-09-11 -->
 # ROW M12 — PRODUCTION'S OWN s_gap ON eps_g, LEG BY LEG: IS ITS APPRECIATION THE UIP TERM OR THE LONG-RATE LEG?
 Tag: M12P (measurement; READ-ONLY on production — no model file, no pin, no battery)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/model_build/dd_twin_port/ecb_ladder_2026-09-02/m12_prod_sgap_probe.m
 Snapshot: research/model_build/dd_twin_port/lean/snap_M12/
 ## Object

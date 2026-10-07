@@ -5,9 +5,9 @@ price level together, e.g. a permanent inflation-target shift) moved the mining 
   - (au_pqm_alpha0 + au_pqm_alpha1 - 1 + au_pqm_rho)*(AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1))
 makes the long-run response to a uniform nominal shift exactly 1 (derived from the ported parameters, no new one); the commodity-price
 leverage is untouched. Law = history in prices.m (the loop, its evaluability mask and control MQ-C1).
-Usage: python3 apply_PM0.py [--root <dd_twin dir>]."""
+Usage: python3 apply_PM0.py [--root <auspac dir>]."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW PM0 (register 1.-573)'
 

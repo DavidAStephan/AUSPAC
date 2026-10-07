@@ -1,7 +1,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 3f741049191c (UNCHANGED — no model edit) | repo-head: 88eff592 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW DR4 — THE PRINCIPAL'S FOUR ANSWERS RULED, AND WHAT THEY DO NOT UNBLOCK
-Tag: DR4P (documentary; no MATLAB, no battery, no `.done`, no `dd_twin/` file edited, NO pin row touched)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Tag: DR4P (documentary; no MATLAB, no battery, no `.done`, no `auspac/` file edited, NO pin row touched)
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
 Files: research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PROVISIONAL_RULINGS.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_DR4/
 ## Object
@@ -44,7 +44,7 @@ R32's is spent — so **Phase 3 stays re-parked** and nothing lands today.
 | # | claim; ⇒ what would falsify it |
 |---|---|
 | D1 | no pin row changes in this commit ⇒ `check_stage` S4 would fail |
-| D2 | no `dd_twin/` or `dynare/` file changes ⇒ `git diff HEAD` would show one |
+| D2 | no `auspac/` or `dynare/` file changes ⇒ `git diff HEAD` would show one |
 | D3 | every number above is quoted from a committed artefact (`ROW_3_7_evidence/`, `equivalence_pin.txt`, `equivalence_battery.m:42`, and the 0.014279 base from `parity/pf_monetary_irf_report.txt:73`) ⇒ a mismatch is a STOP |
 - **C1** `check_stage.py DR4` PASS (S1–S5) and `check_workflow_status.py` PASS.
 ## Kill clauses
@@ -53,7 +53,7 @@ None as kills: documentary, no model file, no battery, no pin. Clause 4 (any con
 | # | MET? |
 |---|---|
 | D1 | **MET** — S4 "no pin file modified"; `equivalence_pin.txt` untouched at 103/22 |
-| D2 | **MET** — `git diff HEAD -- dd_twin/ dynare/` empty |
+| D2 | **MET** — `git diff HEAD -- auspac/ dynare/` empty |
 | D3 | **MET** — the eight class moves, the band 0.0677, the two log-ratios, 0.000735, 3587 → 3251 all trace to committed files |
 **Clause line:** documentary; clause 4 clean. ⚖ **LAND.** ⭐ **WHAT THIS SETTLES:** the FEER leg's obstacles are now TWO RULED ones — a PF
 phase pin whose licence the principal set to zero, and an argmax rule refused three times — **plus six unadjudicated Check Z pin rows

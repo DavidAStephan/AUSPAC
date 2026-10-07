@@ -1,4 +1,4 @@
-% ig2t0_diag -- ROW IG2-T0 (WORKFLOW_IG2_ONWARD.md §3), DIAGNOSIS ONLY, never scoreable. Call by name with CWD = dd_twin/model.
+% ig2t0_diag -- ROW IG2-T0 (WORKFLOW_IG2_ONWARD.md §3), DIAGNOSIS ONLY, never scoreable. Call by name with CWD = auspac/model.
 % QUESTION: once market non-mining GVA is the LEVEL RESIDUAL of GDP(E) (P-8), does the closed-loop R0 model keep the no-shock demand gap
 % closed (goal 1), or does it drift? Scratch copies from make_ig2t0_scratch.py: (a) the demand gap DERIVED from the residual, (b) the
 % accumulator ERROR-CORRECTED to it at theta_E. The control is the model of record, unchanged.
@@ -10,7 +10,7 @@
 % PROCEDURE: (1) the record's YUP/NADD; (2) re-calibrated by unconditional_close.m's PASS-1 rule (same update, same stopping rule), starting
 % from the record. ⛔ Writes NO calibration file and touches no model file.
 % CONTROL (clause 4): on the control model, step (1) must reproduce rebase_calibration.txt's terminal gaps to 1e-6; else the test is VOID.
-assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig2t0_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig2t0_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_ %#ok<NUSED>
 modn = getenv('IG2T0_MOD'); if isempty(modn), modn = 'consumption_joint'; end
@@ -30,7 +30,7 @@ rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once')
 yup0 = rd('YUP'); nadd0 = rd('NADD'); ty0 = rd('terminal_Y_GAP_pct'); tu0 = rd('terminal_U_GAP_pp'); Tcal = rd('T');
 fprintf(fid, 'ig2t0_diag | %s | model %s | T=%d | shift=%d | record YUP %+.12g NADD %+.12g (T=%d)\n', ...
         char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), modn, T, shiftOn, yup0, nadd0, Tcal);
-setenv('TWIN_RES_CARRY', 'rebase'); setenv('TWIN_REBASE_YGAP', '1'); setenv('TWIN_REBASE_NMDEM', '');
+setenv('AUSPAC_RES_CARRY', 'rebase'); setenv('AUSPAC_REBASE_YGAP', '1'); setenv('AUSPAC_REBASE_NMDEM', '');
 % ---------------------------------------------------------------- (1) the record's calibration
 [s, info] = run1(yup0, nadd0, T, P0, ctl, shiftOn, 0);
 fprintf(fid, '%s\n', info);
@@ -60,16 +60,16 @@ fprintf(fid, '\nIG2-T0 DIAG: DONE\n'); fprintf('ig2t0_diag -> %s\n', out);
 function [s, info] = run1(yup, nadd, T, P0, ctl, shiftOn, mup)
 global M_
 M_.params = P0;
-setenv('TWIN_REBASE_YUP', sprintf('%.12g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.12g', nadd));
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
-info = 'control: exogenous projection as twin_baseline builds it';
+setenv('AUSPAC_REBASE_YUP', sprintf('%.12g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.12g', nadd));
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
+info = 'control: exogenous projection as auspac_baseline builds it';
 if ~ctl
     X = innov0B.data; js = find(strcmp(exonB, 'AU_SD'), 1); jq = find(strcmp(exonB, 'AU_QADJ_NM'), 1);
     assert(~isempty(js) && ~isempty(jq), 'ig2t0_diag: AU_SD / AU_QADJ_NM are not exogenous of the scratch model');
     sd0 = initB{'AU_SD'}(lastB).data; qnm0 = initB{'AU_Q_NM'}(lastB).data; sdp = X(1, js);
     X(:, js) = 0; sh = 0;
     if shiftOn, sh = log((qnm0 + sd0)/qnm0); X(:, jq) = X(:, jq) + sh; end
-    info = sprintf('scratch: AU_SD at launch %.4f $bn (%.4f %% of market VA; twin_baseline would have held %.4f) -> 0 on the projection; AU_QADJ_NM shift %+.6f', ...
+    info = sprintf('scratch: AU_SD at launch %.4f $bn (%.4f %% of market VA; auspac_baseline would have held %.4f) -> 0 on the projection; AU_QADJ_NM shift %+.6f', ...
                    sd0, 100*sd0/qnm0, sdp, sh);
     % OPTION A (§1.-538): the launch offsets that make the new objects CONTINUOUS at the seam, computed from the launch quarter (never typed)
     h = @(v) initB{v}(lastB).data; P = @(n) M_.params(strcmp(M_.param_names, n));

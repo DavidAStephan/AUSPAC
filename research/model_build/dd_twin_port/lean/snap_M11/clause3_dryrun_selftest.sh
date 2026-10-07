@@ -16,15 +16,15 @@
 # D1 / D3 / D5. ⚠ The real STALE run was build 2 only (D3a), which still said PASS; the current exit-3
 # STALE path has been forced ONLY here (S16), never on a real run. This file covers the paths a real run
 # cannot be made to take on demand.
-# USAGE: zsh dd_twin/probes/clause3_dryrun_selftest.sh        EXIT: 0 every case as expected, 1 otherwise
+# USAGE: zsh auspac/probes/clause3_dryrun_selftest.sh        EXIT: 0 every case as expected, 1 otherwise
 set -u
 cd "$(dirname "$0")/../.." || exit 1
 if pgrep -f MATLAB_R2026a >/dev/null; then echo "selftest: REFUSING -- a MATLAB process is running"; exit 1; fi
-D=dd_twin/probes/clause3_dryrun.sh
+D=auspac/probes/clause3_dryrun.sh
 W=$(mktemp -d "${TMPDIR:-/tmp}/c3self.XXXXXX")
-DB=dd_twin/data/dbase_updated.mat
-MM=$(git ls-files --others --ignored --exclude-standard dd_twin/blocks | grep '_mint\.mat$' | head -1)
-RPT=dd_twin/blocks/wages_block_report.txt          # a TRACKED file the deletion case removes
+DB=auspac/data/dbase_updated.mat
+MM=$(git ls-files --others --ignored --exclude-standard auspac/blocks | grep '_mint\.mat$' | head -1)
+RPT=auspac/blocks/wages_block_report.txt          # a TRACKED file the deletion case removes
 cat > "$W/fakematlab" <<'EOF'
 #!/bin/zsh
 # FAKE MATLAB for clause3_dryrun_selftest.sh -- NEVER a model run. Edits only files the probe restores.
@@ -35,36 +35,36 @@ case "$*" in
     [[ -n ${FAKE_PILOT_ABORT:-} ]] && echo "PILOT: ABORTED (fake)"
     # the MOST LIKELY real failure (verifier read 4): pilot_gate.m writes `PILOT GATE: FAIL` and does not
     # error, so the run exits 0 with a FRESH report and no ABORTED -- only the `ALL PASS` test can catch it
-    [[ -n ${FAKE_GATE_FAIL:-} ]] && echo "PILOT GATE: FAIL (fake)" >> dd_twin/gates/pilot_gate_report.txt
-    [[ -z ${FAKE_PILOT_NOTOUCH:-} ]] && touch dd_twin/gates/pilot_gate_report.txt
+    [[ -n ${FAKE_GATE_FAIL:-} ]] && echo "PILOT GATE: FAIL (fake)" >> auspac/gates/pilot_gate_report.txt
+    [[ -z ${FAKE_PILOT_NOTOUCH:-} ]] && touch auspac/gates/pilot_gate_report.txt
     exit ${FAKE_PILOT_RC:-0} ;;
   *run_equivalence_battery.m*)
     case ${FAKE_MODE:-ok} in
       sleep) sleep 8 ;;
       abort) echo "EQUIVALENCE: ABORTED (fake)" ;;
-      nolegs) echo "  ⛔ NO FINITE PASS-1 RUN; this shock contributes no legs (P51 K3 class) (fake)" >> dd_twin/parity/equivalence_report.txt ;;
+      nolegs) echo "  ⛔ NO FINITE PASS-1 RUN; this shock contributes no legs (P51 K3 class) (fake)" >> auspac/parity/equivalence_report.txt ;;
       mismatch) python3 - <<'P'
-p='dd_twin/parity/equivalence_report.txt'; t=open(p).read().splitlines(True)
-t=[('TWIN .mod: git hash-object = 0000000000000000000000000000000000000000\n' if l.startswith('TWIN .mod:') else l) for l in t]
+p='auspac/parity/equivalence_report.txt'; t=open(p).read().splitlines(True)
+t=[('AUSPAC .mod: git hash-object = 0000000000000000000000000000000000000000\n' if l.startswith('AUSPAC .mod:') else l) for l in t]
 open(p,'w').write(''.join(t))
 P
       ;;
       droplegs) python3 - <<'P'
-p='dd_twin/parity/biphasic_legs.csv'; t=open(p).read().splitlines(True); open(p,'w').write(''.join(t[:-1]))
+p='auspac/parity/biphasic_legs.csv'; t=open(p).read().splitlines(True); open(p,'w').write(''.join(t[:-1]))
 P
       ;;
       kill) python3 - <<'P'
 import csv, io
-p='dd_twin/parity/biphasic_legs.csv'; rows=list(csv.DictReader(open(p))); f=list(rows[0].keys())
+p='auspac/parity/biphasic_legs.csv'; rows=list(csv.DictReader(open(p))); f=list(rows[0].keys())
 for r in rows:
     if r['shock']=='eps_s' and r['leg']=='imports_pct':
-        r.update(t1b_sign_ok='0', t1_label='INVERTED', twin_at_cert_peak='-1.0', reported='-1.0')
+        r.update(t1b_sign_ok='0', t1_label='INVERTED', auspac_at_cert_peak='-1.0', reported='-1.0')
 b=io.StringIO(); w=csv.DictWriter(b, fieldnames=f, lineterminator='\n'); w.writeheader(); w.writerows(rows)
 open(p,'w').write(b.getvalue())
 P
       ;;
     esac
-    [[ ${FAKE_MODE:-ok} != notouch ]] && touch dd_twin/parity/equivalence_report.txt dd_twin/parity/biphasic_legs.csv
+    [[ ${FAKE_MODE:-ok} != notouch ]] && touch auspac/parity/equivalence_report.txt auspac/parity/biphasic_legs.csv
     exit ${FAKE_EQUIV_RC:-0} ;;
 esac
 exit 0
@@ -123,14 +123,14 @@ run S21 3 "LEG COUNT: \? pre, \? post"                   "scanner prints no legs
 env MM_SELF="$MM" RPT_SELF="$RPT" FAKE_MODE=sleep C3DRY_MATLAB="$W/fakematlab" C3DRY_OUT="$W/S15" zsh $D > "$W/S15.txt" 2>&1 &
 P15=$!; sleep 3; kill -TERM $P15; wait $P15; judge S15 3 "INTERRUPTED -- restoring" "TERM mid-run -> restored" $?
 # S16 -- STALE: an untracked file in blocks/ makes the source dirty; --equiv-only must refuse
-echo "selftest" > dd_twin/blocks/_c3_selftest_dirty.txt; BASE=$(state)
+echo "selftest" > auspac/blocks/_c3_selftest_dirty.txt; BASE=$(state)
 run S16 3 "STALE -- NO VERDICT"                          "--equiv-only with a dirty block -> STALE" zsh $D --equiv-only
 # S17 -- a STAGE's own untracked file that the pilot rewrites must come back byte-identical
-echo "STAGE CONTENT" > dd_twin/blocks/_c3_selftest_stage.txt; BASE=$(state); h0=$(md5 -q dd_twin/blocks/_c3_selftest_stage.txt)
-run S17 0 "DRY RUN: PASS"                                "stage's untracked file rewritten -> restored" env FAKE_STAGEFILE=dd_twin/blocks/_c3_selftest_stage.txt zsh $D
-if [[ $(md5 -q dd_twin/blocks/_c3_selftest_stage.txt) == $h0 ]]; then echo "       S17 stage file md5 identical after the run"
+echo "STAGE CONTENT" > auspac/blocks/_c3_selftest_stage.txt; BASE=$(state); h0=$(md5 -q auspac/blocks/_c3_selftest_stage.txt)
+run S17 0 "DRY RUN: PASS"                                "stage's untracked file rewritten -> restored" env FAKE_STAGEFILE=auspac/blocks/_c3_selftest_stage.txt zsh $D
+if [[ $(md5 -q auspac/blocks/_c3_selftest_stage.txt) == $h0 ]]; then echo "       S17 stage file md5 identical after the run"
 else echo "       ⛔ S17 stage file CHANGED"; OK=0; fi
-rm -f dd_twin/blocks/_c3_selftest_dirty.txt dd_twin/blocks/_c3_selftest_stage.txt
+rm -f auspac/blocks/_c3_selftest_dirty.txt auspac/blocks/_c3_selftest_stage.txt
 echo ""
 echo "CLAUSE3_DRYRUN SELF-TEST: $([[ $OK == 1 ]] && echo PASS || echo FAIL) -- $N cases, each on exit code AND printed reason"
 exit $(( 1 - OK ))

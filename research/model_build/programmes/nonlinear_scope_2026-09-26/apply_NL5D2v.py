@@ -30,9 +30,9 @@ rule, SPEC_NL5-D.md C2) since it has no access to fiscal.m's workspace.
 RE-ANCHORED (register 1.-628/-629): the varexo-list anchor below is the START of the AU_Q_NMK_DEM_L line, present with or without A3's edited
 text (fiscal.mod's AU_Q_NMK_DEM_L comment), and none of this row's other anchors fall inside any
 text A3 touches (checked against apply_NL2A3.py's own anchor list).
-Usage: python3 apply_NL5D2v.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL5D2v.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL5-D2v'
 def edit(rel, pairs):
@@ -44,7 +44,7 @@ def edit(rel, pairs):
         t = t.replace(old, new)
     p.write_text(t); print(f'apply_NL5D2v: edited {rel} ({len(pairs)} anchors)')
 
-# ---- E1-E3 dd_twin/blocks/fiscal.mod: varexo foreign read, declared normalisations, AU_B_G spending legs ----------------------------
+# ---- E1-E3 auspac/blocks/fiscal.mod: varexo foreign read, declared normalisations, AU_B_G spending legs ----------------------------
 edit('blocks/fiscal.mod', [
     ("\nAU_Q_NMK_DEM_L         //",
      "\nAU_YER                 // " + SENT + " (R104): real GDP, foreign read -- built by data/build_dbase.m, already in dbase at fiscal.m time (unlike AU_YEN)"
@@ -72,7 +72,7 @@ edit('blocks/fiscal.mod', [
      1, 'AU_B_G spending legs'),
 ])
 
-# ---- E4-E7 dd_twin/blocks/fiscal.m: E.AU_YER load, au_rs0/au_she_gx0 derivation, SCC loop spending legs, report tag ------------------
+# ---- E4-E7 auspac/blocks/fiscal.m: E.AU_YER load, au_rs0/au_she_gx0 derivation, SCC loop spending legs, report tag ------------------
 D2V_BLOCK = """% ⭐⭐⭐ """ + SENT + """ (R104, "D2 in VOLUMES at launch relative prices"): au_rs0 (the REAL launch
 % volume share) and au_she_gx0 (the LAUNCH NOMINAL spending share, used only as the coefficient's
 % SCALE) -- both DERIVED here, never typed.
@@ -168,7 +168,7 @@ edit('blocks/fiscal.m', [
      1, 'report tag beside au_prop_launch'),
 ])
 
-# ---- E8: dd_twin/data/build_sector_layer.m: CONTROL C-SHE, the lockstep against fiscal.m's au_she_gx0 ----------------------------------
+# ---- E8: auspac/data/build_sector_layer.m: CONTROL C-SHE, the lockstep against fiscal.m's au_she_gx0 ----------------------------------
 edit('data/build_sector_layer.m', [
     ("for k = 1:7, dbase.(she{k}) = dseries(SHE(:, k), d0, she{k}); end\n",
      "for k = 1:7, dbase.(she{k}) = dseries(SHE(:, k), d0, she{k}); end\n"

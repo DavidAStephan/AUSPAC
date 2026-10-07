@@ -37,7 +37,7 @@ precision. The economy pair already passes (0.0143 < 0.05); the sector legs (pri
    (§1.-226). `theta_dem` stays locked.
 
 ## THE PLAN (measurement → instrument repair → wall — no model-file edits)
-1. **Probe** `dd_twin/probes/bgp_sector_seam_probe.m`: on the shipped baseline, decompose
+1. **Probe** `auspac/probes/bgp_sector_seam_probe.m`: on the shipped baseline, decompose
    drift(AU_Q_NM_DEM_L) leg by leg (identity, no residual in :2402 — the sum must
    reproduce the drift to machine precision); print each component's projected growth vs
    the 0.75 constant; the dispersion total D; g(KB_NM) early/late and the CES arithmetic

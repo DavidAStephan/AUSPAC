@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: a678a4a3 | written: 2026-09-11 -->
 # ROW W1.2 — WHAT IS `FX_Q1_POS_PIN` A NUMBER OF? (TWIN-INTERNAL ONLY)
 Tag: W12P (probe-only: no `.done`, no battery owed; no stage on the tree)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/probes/w12_fxq1_probe.m, dd_twin/probes/run_w12_fxq1_probe.m, dd_twin/probes/w12_fxq1_probe_report_LIVE.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/probes/w12_fxq1_probe.m, auspac/probes/run_w12_fxq1_probe.m, auspac/probes/w12_fxq1_probe_report_LIVE.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_W1.2/
 ## Object
 ⛔ **§1.-368's cross-model question is CLOSED PREMISE FALSE and stays closed: the probe reads NO production

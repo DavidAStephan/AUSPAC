@@ -5,7 +5,7 @@
 %   AU_U_GAP = 100*(1 - UBAR_EFF/100)*(1 - exp(AU_N_LEVEL - au_phi_lfp*AU_LFP_GAP)) + res
 % into the heads leg (-100*dN_LEVEL) and the participation leg (+100*phi_lfp*dLFP_GAP), first order, at the u peak.
 % Run: matlab -batch "addpath('research/model_build/programmes/dd_form_deployment_decisions_2026-09-28/tools'); dp1_tier0"  (CWD = repo root)
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_decisions_2026-09-28', 'evidence', 'dp1', 'tier0.txt');
@@ -24,7 +24,7 @@ rep('\n%-44s | %-66s | %-66s\n', 'case', 'eps_g: GDP pk / u pk / N_MKT pk / rate
 DEC = {};
 for c = 1:numel(cases)
     M_.params = P0; cs = cases{c}; M_.params(ip('au_theta_h')) = cs{2};
-    [init, innov0, exon, last] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+    [init, innov0, exon, last] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
     jg = find(strcmp(exon, 'res_AU_G')); ji = find(strcmp(exon, 'res_AU_I_GAP')); jp = find(strcmp(exon, 'res_bs_i_gap'));
     Xg = innov0.data; Xg(1, jg) = Xg(1, jg) + gimp; sg = simul_backward_model(init, H, dseries(Xg, last+1, exon));
     Xi = innov0.data; Xi(1, [ji jp]) = Xi(1, [ji jp]) + 0.25; si = simul_backward_model(init, H, dseries(Xi, last+1, exon));

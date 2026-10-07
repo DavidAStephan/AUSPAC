@@ -18,14 +18,14 @@ ORIGINAL HEADER FOLLOWS.
 apply_3_7.py -- ladder ROW 3.7 (research/model_build/dd_twin_port/lean/ROW_3.7.md; rulings R32, R35, R36): PRODUCTION'S NFA BLOCK
 (au_pac.mod:2934-2938: tb_gap, inc_out_gap, nfa_gdp) and the FEER leg of s_gap,
     -(1 - rho_s)*alpha_s_nfa*(nfa_gdp(-1) - nfa_bar(-1))                        (au_pac.mod:2878)
-ported into dd_twin/blocks/financial.mod, which already carries production's nfa_bar as AU_NFA_BAR ([H4], read by
+ported into auspac/blocks/financial.mod, which already carries production's nfa_bar as AU_NFA_BAR ([H4], read by
 nothing until now). NOT kappa_nfa (the wealth leg, CLOSED at 0, au_pac.mod:3392/:4124) -- untouched.
 
 Unit classes (b37_openloop.py's C2 re-derives the [H4] law with the same x100 pcom bridge to 2.45e-13):
   AU_S_GAP is PERCENT (= 100*s_gap), so the leg enters x100 and production's 100*(s_gap - s_gap(-1)) is
   AU_S_GAP - AU_S_GAP(-1); x_gap / m_gap / q_m_gap FRACTION both sides; pcom PERCENT in production, a raw log level
   here (x100 + au_pcom_norm, the [H4] class); nfa PERCENT of GDP both sides.
-The import leg reads the twin's ONE aggregate import gap AU_M_O - log(AU_M) for production's w_m_ne*m_ne_gap +
+The import leg reads the auspac's ONE aggregate import gap AU_M_O - log(AU_M) for production's w_m_ne*m_ne_gap +
 w_m_e*m_e_gap (w_m_ne + w_m_e = 1, asserted in financial.m) -- an aggregation, disclosed (R32).
 Histories (ruling R36): the gap nfa_gdp - nfa_bar is ZERO on history (AU_NFA_GDP := AU_NFA_BAR, same NaN pattern),
 AU_TB_GAP = AU_INC_OUT_GAP = 0; each law carries one residual that calibrateresiduals solves.
@@ -38,8 +38,8 @@ if '--root' in sys.argv:
     REPO = os.path.abspath(sys.argv[sys.argv.index('--root') + 1])
 else:
     REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
-FMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.mod')
-FM = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.m')
+FMOD = os.path.join(REPO, 'auspac', 'blocks', 'financial.mod')
+FM = os.path.join(REPO, 'auspac', 'blocks', 'financial.m')
 APPLY = '--apply' in sys.argv
 n_mod = 0
 n_m = 0
@@ -122,7 +122,7 @@ fmod = sub(fmod,
 "  // [H5] ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12; rulings R32/R36): PRODUCTION'S NFA BLOCK, au_pac.mod:2934-2938, the stock\n"
 "  // the FEER leg of AU_S_GAP reads. Every bridge visible:\n"
 "  //   x_gap, m_gap, q_m_gap FRACTION both sides. AU_X_GAP = AU_X_O - log(AU_X) is production's ln_x_eq - ln_x_level;\n"
-"  //   the twin's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +\n"
+"  //   the auspac's ONE import equation's gap AU_M_O - log(AU_M) stands for production's w_m_ne*m_ne_gap +\n"
 "  //   w_m_e*m_e_gap (w_m_ne + w_m_e = 1, asserted in financial.m) -- an AGGREGATION, disclosed.\n"
 "  //   pcom PERCENT in production, a raw log level here: x100 and the au_pcom_norm normalisation ([H4]'s class).\n"
 "  //   s_gap FRACTION in production, AU_S_GAP PERCENT here: production's 100*(s_gap - s_gap(-1)) IS\n"
@@ -149,8 +149,8 @@ n_mod += 1
 
 # A6 -- the two comments this row makes false.
 fmod = sub(fmod,
-"  //   alpha_s_nfa   0.000844 -> S-3, NOT PORTED: the twin carries no NFA stock (disclosed)\n",
-"  //   alpha_s_nfa   0.000844 -> [superseded] \"S-3, NOT PORTED: the twin carries no NFA stock\". LADDER ROW 3.7:\n"
+"  //   alpha_s_nfa   0.000844 -> S-3, NOT PORTED: the auspac carries no NFA stock (disclosed)\n",
+"  //   alpha_s_nfa   0.000844 -> [superseded] \"S-3, NOT PORTED: the auspac carries no NFA stock\". LADDER ROW 3.7:\n"
 "  //                                         PORTED -- au_s_nfa = (1-rho_s)*alpha_s_nfa on (AU_NFA_GDP(-1) -\n"
 "  //                                         AU_NFA_BAR(-1)), x100 S_BRIDGE; the stock is [H5] below\n")
 n_mod += 1
@@ -181,7 +181,7 @@ R37_BLOCK = (
 "assert(pprod('nfa_gdp_ss') == 0, 'financial ROW 3.7 (C-37b): nfa_gdp_ss ~= 0 -- the stock-EC term needs its anchor');\n"
 "% HISTORIES (ruling R36). nfa_gdp is an UNOBSERVED gap accumulator (SS 0) and the FEER leg reads only the GAP\n"
 "% nfa_gdp - nfa_bar, so the history is the gap at ZERO: AU_NFA_GDP := AU_NFA_BAR (the SAME NaN pattern, so\n"
-"% twin_baseline's all-finite launch quarter cannot move) and AU_TB_GAP = AU_INC_OUT_GAP = 0. Each law's residual\n"
+"% auspac_baseline's all-finite launch quarter cannot move) and AU_TB_GAP = AU_INC_OUT_GAP = 0. Each law's residual\n"
 "% absorbs its history and is zero on every forward path. Production's certified IRFs start every state at SS 0.\n"
 "r37_nb = dbase.AU_NFA_BAR.data;\n"
 "r37_z = zeros(size(r37_nb)); r37_z(~isfinite(r37_nb)) = NaN;\n"
@@ -217,11 +217,11 @@ n_m += 1
 
 # B3/B4 -- the two report lines this row makes false.
 fm = sub(fm,
-"fprintf(fid, '     alpha_s_nfa   %+.6f  multiplies an NFA stock the twin has no series for\\n', pprod('alpha_s_nfa'));\n",
-"fprintf(fid, '     [superseded] alpha_s_nfa \"multiplies an NFA stock the twin has no series for\" -- PORTED at ROW 3.7 (below)\\n');\n")
+"fprintf(fid, '     alpha_s_nfa   %+.6f  multiplies an NFA stock the auspac has no series for\\n', pprod('alpha_s_nfa'));\n",
+"fprintf(fid, '     [superseded] alpha_s_nfa \"multiplies an NFA stock the auspac has no series for\" -- PORTED at ROW 3.7 (below)\\n');\n")
 n_m += 1
 fm = sub(fm,
-"fprintf(fid, '  NOT PORTED, S-3: alpha_s_nfa %+.6f (the twin carries no NFA stock).\\n', pprod('alpha_s_nfa'));\n",
+"fprintf(fid, '  NOT PORTED, S-3: alpha_s_nfa %+.6f (the auspac carries no NFA stock).\\n', pprod('alpha_s_nfa'));\n",
 "fprintf(fid, '  PORTED (LADDER ROW 3.7): alpha_s_nfa %+.6f -> au_s_nfa = (1-rho_s)*alpha_s_nfa = %+.6e on 100*(AU_NFA_GDP(-1) - AU_NFA_BAR(-1));\\n', ...\n"
 "        pprod('alpha_s_nfa'), pval('au_s_nfa'));\n"
 "fprintf(fid, '    the stock: AU_TB_GAP / AU_INC_OUT_GAP / AU_NFA_GDP (au_pac.mod:2934-2938), import leg on the aggregate gap, disclosed.\\n');\n")

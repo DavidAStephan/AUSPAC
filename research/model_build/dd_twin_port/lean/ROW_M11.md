@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (HEAD; 3.2 applied only inside the harness) | repo-head: b648ad50 | written: 2026-09-11 -->
 # ROW M11 — WHICH TERM OF THE PORTED UIP OBJECT TURNS eps_g's EXCHANGE RATE?
 Tag: M11P (measurement + instrument; no battery, no `.done`, no landing)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/probes/clause3_dryrun.sh, dd_twin/probes/clause3_dryrun_selftest.sh, dd_twin/probes/w32g_uip_probe.m, dd_twin/probes/run_w32g_uip_probe.m, dd_twin/probes/w32g_parse_literal.m
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/probes/clause3_dryrun.sh, auspac/probes/clause3_dryrun_selftest.sh, auspac/probes/w32g_uip_probe.m, auspac/probes/run_w32g_uip_probe.m, auspac/probes/w32g_parse_literal.m
 Snapshot: research/model_build/dd_twin_port/lean/snap_M11/
 ## Object
 Row 3.2 (§1.-386) killed on `eps_g/real_exchange_rate_pct`: `twin_at_cert_peak` −0.00072 → **+0.0537** against cert
@@ -13,7 +13,7 @@ frozen in the twin — ⚠ already sized by arithmetic on production's compiled 
 loading 0.2537, ρ_g 0.7399, the certified `eps_g` impulse 0.016843): **1.1 %** of the Q17 gap. H2 is not the cause.
 **Instrument:** `clause3_dryrun.sh --probe FILE` runs a MATLAB run-file after the pilot on the stage-applied model and
 before the restore, passing `C3DRY_OUT` so the report survives it; a failed or aborted probe ⇒ exit 3, NO VERDICT.
-**Measurement:** `apply_3_2.py --apply` → `clause3_dryrun.sh --probe dd_twin/probes/run_w32g_uip_probe.m` → the two
+**Measurement:** `apply_3_2.py --apply` → `clause3_dryrun.sh --probe auspac/probes/run_w32g_uip_probe.m` → the two
 `financial` files restored from `snap_3.2/` by file copy. ⚠ **NOT A BUILD:** 3.2 is already REVERTED (§1.-386); nothing
 lands, no battery runs, and **Phase 3's revert count does not move** — this row cannot land the stage it measures.
 ## Predictions

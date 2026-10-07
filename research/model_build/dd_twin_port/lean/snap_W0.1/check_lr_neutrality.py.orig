@@ -5,7 +5,7 @@ Source: research/model_build/programmes/dd_form_production_2026-09-16/prompt.md 
 
 WHAT IT IS. The scoreboard line for the EXACT tier -- the only exact requirement the principal states: permanent supply shocks
 move output one-for-one with supply (LR1, LR2), temporary shocks leave every real level and stock ratio at baseline (LR3), and a
-permanent inflation-target shift leaves every real level unchanged (LR4). It READS `dd_twin/probes/lr_neutrality_report.txt`
+permanent inflation-target shift leaves every real level unchanged (LR4). It READS `auspac/probes/lr_neutrality_report.txt`
 (written by `run_lr_probe.m`) and RUNS NOTHING.
 
 ⚖ HOW IT BLOCKS (charter §4): D0 PASS only when every LR wall row passes in every regime and every arm solves in every regime.
@@ -23,7 +23,7 @@ permanent inflation-target shift leaves every real level unchanged (LR4). It REA
       residual stock); the twin carries no NFA or debt STOCK (ledger row 8.1). A pass on a proxy is a pass on the proxy.
   (3) A truncated report (no completion token) is NOT MEASURED -- never a pass, never a kill.
 
-USAGE:  python3 dd_twin/aux/check_lr_neutrality.py [--repin] [--selftest] [--report PATH] [--pin PATH]
+USAGE:  python3 auspac/aux/check_lr_neutrality.py [--repin] [--selftest] [--report PATH] [--pin PATH]
 EXIT:   0 no kill, 1 a D0 kill, 2 cannot read.
 """
 import os
@@ -32,7 +32,7 @@ import sys
 import datetime
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DD = os.path.join(REPO, 'dd_twin')
+DD = os.path.join(REPO, 'auspac')
 REPORT = os.path.join(DD, 'probes', 'lr_neutrality_report.txt')
 PIN = os.path.join(DD, 'aux', 'lr_pin.txt')
 TOKEN = 'LR NEUTRALITY PROBE:'

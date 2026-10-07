@@ -6,7 +6,7 @@ Principal-directed: *"do the PF twin"*. Production untouched — `au_pac.mod`, `
 `dynare/aux/` and `dynare/pins/CURRENT_IRF_PINS.txt` were all READ, none regenerated. R6 holds
 throughout, and applies twice over to everything in Phase 2.
 
-Reproduce (CWD = `dd_twin/model/`, called by name):
+Reproduce (CWD = `auspac/model/`, called by name):
 `pf_phase0_probe` · `pf_phase2_probe`.
 ⚠ MATLAB **segfaults at teardown** after a PF run (§1.-66). The exit code is not the verdict.
 

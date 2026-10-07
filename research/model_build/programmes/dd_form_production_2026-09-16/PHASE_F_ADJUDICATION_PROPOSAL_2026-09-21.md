@@ -1,6 +1,6 @@
 # PHASE F — the feature ledger: what is absent, and a proposed final ground for each row
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-21 -->
-<!-- ⚠ PRODUCTION's stamp. The twin side is dd_twin/aux/coverage_inventory.csv regenerated 2026-09-21 against twin model a2729186c39b. -->
+<!-- ⚠ PRODUCTION's stamp. The twin side is auspac/aux/coverage_inventory.csv regenerated 2026-09-21 against twin model a2729186c39b. -->
 
 **Status: a PROPOSAL for the principal, not an adjudication.** Nothing in `coverage_map_pin.txt` was changed on the strength of this
 document except the four rows of §1 (features that were *built* since the pin was last touched and were still marked ABSENT).

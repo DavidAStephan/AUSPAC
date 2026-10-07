@@ -8,7 +8,7 @@
 > it `[superseded]` at the site rather than leaving it in live prose."* **Rewriting a findings
 > document to today's numbers would falsify the record of what was measured then.** The file
 > already used this convention on two claims on 2026-08-23; the remaining ones are brought into
-> line. Live tallies belong in `documentation/rdp/` and `dd_twin/README.md`, which ARE corrected.
+> line. Live tallies belong in `documentation/rdp/` and `auspac/README.md`, which ARE corrected.
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: e74c964f62c3 | repo-head: 2a1429b3 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
@@ -16,7 +16,7 @@
 > [superseded] by §1.-137's consumption fidelity port (2026-08-24). Read the live reports.
 
 Rules `DECISION_RULE_P40 … P44`, each pre-registered before its run and **none edited afterwards**.
-Artefacts: `dd_twin/parity/shock_battery{.m,_report.txt}`, `phase_attribution{.m,_report.txt}`,
+Artefacts: `auspac/parity/shock_battery{.m,_report.txt}`, `phase_attribution{.m,_report.txt}`,
 the three shared helpers `shock_defs.m` / `shock_run_arm.m` / `shock_base_of.m`, and
 `run_shock_battery.m` / `run_phase_attribution.m`.
 

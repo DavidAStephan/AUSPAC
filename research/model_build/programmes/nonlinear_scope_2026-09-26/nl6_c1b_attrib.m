@@ -4,15 +4,15 @@
 %   curvature leg  100*[SHE_X*(1 - e^x + x) - SHE_M*(1 - e^m + m)]         (second order in the gaps)
 %   pcom leg       the commodity term, exact - linear
 % with x = AU_X_GAP, m = AU_M_O - log(AU_M). The sum is checked against exact - linear to 1e-12. Also prints the pre/post AU_TB_GAP and
-% AU_NFA_GDP differences against the pre-build snapshot nl_snap_NL6C1bpre.mat, and AU_S_GAP. CWD dd_twin/model. Writes nl6_c1b_attrib.txt.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_c1b_attrib: CWD must be dd_twin/model');
+% AU_NFA_GDP differences against the pre-build snapshot nl_snap_NL6C1bpre.mat, and AU_S_GAP. CWD auspac/model. Writes nl6_c1b_attrib.txt.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_c1b_attrib: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; dirv = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26');
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
-[initB, innov0B, ~, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, ~, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 v = @(n) s0.(n)(rs).data;
 x = v('AU_X_GAP'); m = v('AU_M_O') - log(v('AU_M')); shx = v('AU_SHE_X'); shm = v('AU_SHE_M');
 pl = v('AU_PCOM_L'); pb = v('AU_PCOM_BAR');

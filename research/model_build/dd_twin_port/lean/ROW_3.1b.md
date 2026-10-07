@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 70f08062 | written: 2026-09-07 -->
 # ROW 26 (ledger 3.1b) — THE ROW'S OWN PREMISE WAS FALSE: THE FX-Q1 COMPARISON IS **NOT AVAILABLE**
 Tag: L54R (battery of record; documentary — no MATLAB, every number from an existing artefact)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/fx_q1_object.py, dd_twin/aux/fx_q1_object_report.txt, research/model_build/dd_twin_port/lean/ROW_3.1b.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/fx_q1_object.py, auspac/aux/fx_q1_object_report.txt, research/model_build/dd_twin_port/lean/ROW_3.1b.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_3.1b/
 
 ## Object
@@ -20,7 +20,7 @@ to be false, say so and stop the row — that is a result.*
 | P3 | ⭐ **CONTROL, MUST BE SEEN TO REFUSE** — a "closer to production" test must REFUSE on the pre-stage twin and ACCEPT on row 3.1 | ⛔ a test accepting both would license every future breach — the tautological-control shape this session was caught on twice |
 | P4 | ⛔ **KILL / SCOPE**: nothing is re-pinned; `fx_ok`'s other legs and `fx_phase_pin` untouched | ruling *and* re-pinning with no stage on the table would be widening a wall (§5(5)) |
 
-## VERDICT — 2026-09-07 (`dd_twin/aux/fx_q1_object_report.txt`)
+## VERDICT — 2026-09-07 (`auspac/aux/fx_q1_object_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⛔ **NOT AVAILABLE — THE COMPARISON IS UNSOUND TWICE OVER** | production **+3.735e-05 FRACTION** = **+3.735e-03 %** in the twin's class; twin pin **−4.124619e-02 %**; row 3.1 **+2.361594e-08 %**. But see settles 1–2: neither the units nor the objects were commensurable as first compared |

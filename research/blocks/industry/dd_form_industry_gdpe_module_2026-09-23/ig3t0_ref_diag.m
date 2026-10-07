@@ -1,20 +1,20 @@
-% ig3t0_ref_diag -- ROW IG3-T0 (E-ref, ruled by the principal §1.-543), DIAGNOSIS ONLY. CWD = dd_twin/model; scratch ig3t0r.mod.
+% ig3t0_ref_diag -- ROW IG3-T0 (E-ref, ruled by the principal §1.-543), DIAGNOSIS ONLY. CWD = auspac/model; scratch ig3t0r.mod.
 % E-ref: the exact IO buffer (sector GVA less au_xr*IO content of actual final demand) with the ratio a PATH chosen so the NO-SHOCK buffer is
 % zero at every quarter. (1) reference solve, buffer OFF; (2) path = Q/content along it; (3) buffer ON with that path.
 % CONTROL (clause 4): (3) must reproduce (1) -- the buffer is identically zero on the no-shock path -- else the construction is VOID.
 % Then three arms, each with the buffer OFF (= today's model) and ON: mining temporary (scratch res_AU_QM_GAP), farm temporary, and the
 % PERMANENT +10 % commodity-price level (eps_tot_perm's carrier res_AU_PCOM_BAR = log 1.1). The question for the permanent arm: is the buffer's
 % stock BOUNDED (inventories a transition) or does a permanent flow accumulate?
-assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig3t0_ref_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig3t0_ref_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_ %#ok<NUSED>
 T = 400; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig3t0_ref.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('ig3t0r', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase'); setenv('TWIN_REBASE_YGAP', '1'); setenv('TWIN_REBASE_NMDEM', '');   % the record's YUP/NADD/MUP (hash matches)
+setenv('AUSPAC_RES_CARRY', 'rebase'); setenv('AUSPAC_REBASE_YGAP', '1'); setenv('AUSPAC_REBASE_NMDEM', '');   % the record's YUP/NADD/MUP (hash matches)
 ib = find(strcmp(M_.param_names, 'au_chi_buf'));
-M_.params(ib) = 0; [initB, innov0B, exonB, lastB] = twin_baseline(T); rs = lastB:(lastB+T);
+M_.params(ib) = 0; [initB, innov0B, exonB, lastB] = auspac_baseline(T); rs = lastB:(lastB+T);
 sref = simul_backward_model(initB, T, innov0B); g = @(s, v) s{v}(rs).data;
 Bf = fileread(fullfile(fileparts(root), 'data', 'io_bridge_coefficients.csv')); b = @(nm) str2double(regexp(Bf, ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
 cont = @(s, pre) b([pre '_c'])*g(s,'AU_HH_COR') + b([pre '_ibx'])*g(s,'AU_IB') + b([pre '_ih_io'])*g(s,'AU_IH') + b([pre '_g'])*g(s,'AU_G') + b([pre '_gi_io'])*g(s,'AU_IG') + b([pre '_x'])*g(s,'AU_X');

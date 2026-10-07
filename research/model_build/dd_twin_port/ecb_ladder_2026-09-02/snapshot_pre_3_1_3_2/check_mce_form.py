@@ -6,15 +6,15 @@ mce.mod is the fin-OFF (perceived-law backward) form. Two producers -- rb3a_prob
 rb3a_termcond_probe.m:16 -- call build_joint_mce(struct('fin', true)) to build Form A (the
 40-quarter forward EH average) and, before row 4a-B7's E8 fix, rb3a_probe.m did not restore the
 default on its non-error path. The tracked .mod is NOT in the sealed parity manifest
-(dd_twin/parity/frozen_parity_record/MANIFEST.txt) and no file under dd_twin/aux/ hashes it, so
+(auspac/parity/frozen_parity_record/MANIFEST.txt) and no file under auspac/aux/ hashes it, so
 nothing was watching which form sat on disk. Check MF is that guard.
 
 S1 (derived vs declared) -- the on-disk form is derived from the .mod's own single
-    `^\\s*AU_I10Y_GAP\\s*=` line (classifyMceForm's idiom, dd_twin/probes/pf_gn_wedge_probe.m:996,
+    `^\\s*AU_I10Y_GAP\\s*=` line (classifyMceForm's idiom, auspac/probes/pf_gn_wedge_probe.m:996,
     transcribed here MATLAB-free). The DECLARED form of record is derived by READING
     `FIN_DEFAULT = (true|false);` out of build_joint_mce.m:62 -- never typed. Disagreement FAILS,
     naming the producer that writes the other form.
-S2 (the stamp) -- the gitignored sidecar dd_twin/model/consumption_joint_mce.PRODUCER.txt,
+S2 (the stamp) -- the gitignored sidecar auspac/model/consumption_joint_mce.PRODUCER.txt,
     written by build_joint_mce.m beside its fwrite (one line: PRODUCER/FORM/SOURCE/ANCHOR/built).
     Present and disagreeing with the derived on-disk form is a mis-stamp: FAIL. Absent: WARN,
     never FAIL -- a clean checkout has no sidecar and S1 is correct without it (the T1 clean-
@@ -30,9 +30,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-MOD = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.mod')
-BUILDER = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.PRODUCER.txt')
+MOD = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_mce.mod')
+BUILDER = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+SIDECAR = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_mce.PRODUCER.txt')
 
 FORM_A_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*\(1/\d+\)\*\(', re.M)
 FIN_OFF_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP', re.M)

@@ -6,7 +6,7 @@
 assert(exist('SCR','var') == 1, 'set SCR first');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR, 'dd_twin');
+root = fullfile(SCR, 'auspac');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model'));
@@ -20,7 +20,7 @@ tk = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once'); eps_
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH, ~] = twin_baseline(2*T);
+[initH, innov0H, exonH, lastH, ~] = auspac_baseline(2*T);
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
@@ -34,7 +34,7 @@ pn = cellstr(M_.param_names); r0 = M_.params(strcmp(pn, 'au_s_rlong'));
 rep('au_s_rlong as compiled = %.6f\n\n', r0);
 for v = [0 0.5 1.0 1.5 2.0]
     set_param_value('au_s_rlong', v);
-    a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
+    a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
     opt = struct('tolmode', 'relative', 'auxinit', true);
     try
         [oo0, d0] = pf_solve_ramp(T, a0h, opt);
@@ -50,7 +50,7 @@ for v = [0 0.5 1.0 1.5 2.0]
     end
 end
 set_param_value('au_s_rlong', 2.0);
-a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
+a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
 try
     [~, dp] = pf_solve_pereq(T, a0h, struct('tolmode', 'relative', 'auxinit', true));
     rep('\npereq au_s_rlong 2.00 : ok=%d relres=%.3e mode=%s iter=%g\n', dp.ok, dp.relres, string(getfield_or(dp,'mode','?')), getfield_or(dp,'iter',NaN));

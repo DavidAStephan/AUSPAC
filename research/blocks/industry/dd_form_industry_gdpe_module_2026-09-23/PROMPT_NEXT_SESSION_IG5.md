@@ -1,7 +1,7 @@
 # SESSION PROMPT — IG5 (industry employment) to the principal's review, with the dwelling-supply-shock question
 **Written for:** the session that picks up the industry / GDP(E) module cold after IG4.
 
-Read, in this order, before proposing anything: `CLAUDE.md`; `dd_twin/aux/STANDING_CLAUSES.md` (v1–v18); this folder's
+Read, in this order, before proposing anything: `CLAUDE.md`; `auspac/aux/STANDING_CLAUSES.md` (v1–v18); this folder's
 `WORKFLOW_IG5_REVIEW.md` in full; `WORKFLOW_INDUSTRY_GDPE_MODULE.md` §0, §3, §5 and its IG5/IG6 rows; then register entries §1.-529 … §1.-549 in
 `research/open project issues.md` (IG2's form, the export split, IG4, and the entries that corrected earlier framings).
 

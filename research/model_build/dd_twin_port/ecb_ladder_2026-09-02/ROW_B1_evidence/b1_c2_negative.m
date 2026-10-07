@@ -5,10 +5,10 @@
 %       survives in model.inc inside AU_BS_I_GAP's law, so a name-presence test would pass this case.
 % Run by NAME with this folder as the start dir (run() re-anchors CWD, README 'Conventions'):
 %   matlab -sd research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_B1_evidence -batch "b1_c2_negative"
-% Writes nothing under dd_twin/ except the block's gitignored build dir. Judge by the final line.
+% Writes nothing under auspac/ except the block's gitignored build dir. Judge by the final line.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
-repo = fileparts(fileparts(fileparts(pwd))); root = fullfile(repo, 'dd_twin');
+repo = fileparts(fileparts(fileparts(pwd))); root = fullfile(repo, 'auspac');
 assert(isfile(fullfile(root, 'blocks', 'consumption.mod')), 'b1_c2_negative: start dir must be ROW_B1_evidence');
 addpath(root); addpath(fullfile(root, 'blocks'));
 scr = fullfile(tempdir, 'b1_c2_negative'); if isfolder(scr), rmdir(scr, 's'); end; mkdir(scr);

@@ -4,7 +4,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin: endo 304 (aux 64) | orig_endo 240 | exo 108 | param 663 | mod_sha1 23a8a7a13680 (UNCHANGED — item A writes no .mod and no .m) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-30 -->
 
 Pre-registration: `PREREG_M6_S8_A_IDENTITY_HISTORIES.md`. Driver: `NEW_SESSION_PROMPT.md` §3A.
-**Delivered:** `dd_twin/aux/check_identity_histories.py` + `dd_twin/aux/identity_history_pin.txt`.
+**Delivered:** `auspac/aux/check_identity_histories.py` + `auspac/aux/identity_history_pin.txt`.
 **Status: `CHECK H: PASS`, negative control `✅ FAILED as required`, guard baseline unmoved.**
 
 ---
@@ -139,8 +139,8 @@ has a **two-second acceptance test on the exact failure mode that reverted it**,
 20-minute pilot wall with no attribution. Run after rebuilding the dbase:
 
 ```
-python3 dd_twin/aux/check_identity_histories.py          # must stay PASS
-python3 dd_twin/aux/check_identity_histories.py --list   # every row, worst first
+python3 auspac/aux/check_identity_histories.py          # must stay PASS
+python3 auspac/aux/check_identity_histories.py --list   # every row, worst first
 ```
 
 ⭑ And the negative control is **the D3 case itself**, so the guard is regression-tested against the

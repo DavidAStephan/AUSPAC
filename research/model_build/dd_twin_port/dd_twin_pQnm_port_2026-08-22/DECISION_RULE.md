@@ -27,7 +27,7 @@ with, from `model_object.json` (exact, not rounded):
 | `a_pQ_y` on `yhat_nm_dem/w_qn_nm` | 0.043 | already ported (§1.-75) — `AU_Y_GAP`, `a_pQ_y_w` |
 | **`a_pQ_pi` on `pi_au_gap`** | **0.007** | **THE PORT — newly constructible, see §2** |
 | `a_pQ_u` on `u_gap` | −0.021 | **NOT declared, on RECORDED ARITHMETIC** — see §3, re-verified this session rather than inherited |
-| `a_pQ_GST` on `tau_GST_gap` | 0.05 | **NOT constructible** — no GST/tax series anywhere in `data/manual_data_quarterly.csv` or `dd_twin/data/build_dbase.m` (both checked). Disclosed absence |
+| `a_pQ_GST` on `tau_GST_gap` | 0.05 | **NOT constructible** — no GST/tax series anywhere in `data/manual_data_quarterly.csv` or `auspac/data/build_dbase.m` (both checked). Disclosed absence |
 
 ⚠ **`a_pQ_pi` is the one leg the block's own documentation never adjudicated.** `prices.mod`
 and `prices_block_report.txt` both LIST it in the precondition table, and the report's

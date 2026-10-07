@@ -1,7 +1,7 @@
 <!-- model: joint blob 5c887c9bd23f (L165A + DP1b landed provisional; DP2b reverted §1.-689; DP4b ruled (a) §1.-690) | written 2026-09-28 BEFORE the scoring battery L166A -->
 # Pre-registration: DP7b.1 — the scoring battery L166A for DP1b (§1.-688), landed provisional
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 0955470c980d (v24, R143). R8 block status: EMPTY.
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 0955470c980d (v24, R143). R8 block status: EMPTY.
 
 ## The pre-run (`evidence/dp7b_pre_class_table_report.txt`, scored against the L165A pins: `evidence/dp7b_pre_scoreboard.txt`)
 - **D2 (disclosure):** INSIDE R0 18/40 (+0), MCE 21/40 (+1), HY 19/40 (+2); 2×-edge 5 (pinned 6; NEW 0; cleared R0 eps_g/business investment).

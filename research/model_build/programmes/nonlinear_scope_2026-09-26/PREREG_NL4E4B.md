@@ -92,7 +92,7 @@ of that by construction (E4b adds no new sign-bearing GE channel to consumption/
    > implausible cell; LR1/LR2 not exact; (E4b) the LR4 AU_PI_AU wall → REVERT."
    >
    > **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of
-   > `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with
+   > `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with
    > "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state
    > measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that
    > carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying

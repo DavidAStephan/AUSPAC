@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: e44b54e3 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-107. Successor to `DECISION_RULE_K.md`. Probe `dd_twin/probes/pf_seed_convention_probe.m`.
+Register §1.-107. Successor to `DECISION_RULE_K.md`. Probe `auspac/probes/pf_seed_convention_probe.m`.
 **Report-only.** Under the *"keep implementing"* delegation.
 
 ## ⚠ Why this is a diagnostic and not the split design the driver scoped

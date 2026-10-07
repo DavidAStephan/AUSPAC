@@ -16,7 +16,7 @@ needing `pcm_aud_level`. ⭐ **Branch (ii) is available**: `pcm_aud_level` (`au_
 ⇒ **this build ADDS production's anchor; it does not remove one.** T18's refusal was of branch (i)
 and is not overridden — its premise is gone.
 
-## §1 WHAT IS BUILT — two objects in `dd_twin/blocks/financial.mod`
+## §1 WHAT IS BUILT — two objects in `auspac/blocks/financial.mod`
 
 ```
 [name='AU_E_L']                                        // au_pac.mod:2622-2627

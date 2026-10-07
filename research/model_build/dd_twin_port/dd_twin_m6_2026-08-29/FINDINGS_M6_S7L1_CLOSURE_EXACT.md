@@ -76,7 +76,7 @@ parameter: it has `cf_ibm_gap = (1 - s_rent_m)*pcom_level` and then
 > from `exports`/`supply`, so declaring it in `business_inv.mod` added nothing.)
 
 ⛔ **NOTHING PREDICTED THAT, AND NO GUARD CAUGHT IT.** It surfaced when the **cold `run_pilot`
-probe aborted** inside `dd_twin/parity/tot_parking.m:148` on `pval('theta_ibm')` — **WALL T3, a
+probe aborted** inside `auspac/parity/tot_parking.m:148` on `pval('theta_ibm')` — **WALL T3, a
 live wall, whose premise an edit in another file had silently invalidated.** A second dependant,
 `pf_gates_twin.m`'s W3d, would have followed.
 

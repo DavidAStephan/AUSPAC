@@ -2,7 +2,7 @@
 % phase-0-style feasibility probe with pre-registered kill criteria
 % (research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/DECISION_RULE.md, written before this file).
 %
-% THE OBJECT. The twin's 10y is a 40-quarter expectations-hypothesis average computed
+% THE OBJECT. The auspac's 10y is a 40-quarter expectations-hypothesis average computed
 % off the PERCEIVED policy law (blocks/financial.m). Under PF the model-consistent path
 % exists, so the extension replaces the expectation operator:
 %     AU_I10Y_GAP = (1/H) sum_{h=0}^{H-1} AU_I_GAP(+h) + res      (Form A, explicit leads)
@@ -15,17 +15,17 @@
 % script by their own runners and diffed against research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/before/).
 % The FIRST failure kills; the probe keeps going only to report, never to adjudicate.
 %
-% CWD = dd_twin/model/, called BY NAME. Judge by the token; MATLAB segfaults at teardown
+% CWD = auspac/model/, called BY NAME. Judge by the token; MATLAB segfaults at teardown
 % after PF runs (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'rb3a_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'rb3a_probe: CWD must be auspac/model');
 root   = fileparts(pwd);
 repo   = fileparts(root);
 rdir   = fullfile(repo, 'research', 'model_build/dd_twin_port/dd_twin_rb3a_2026-08-22');
 report = fullfile(root, 'probes', 'rb3a_probe_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,\n');
+frep('dd-auspac R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,\n');
 frep('the last stage-3 item). Rule: research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 % ladder row 0.5 (2026-09-02): the 'before' archive is DATED IN THE REPORT, never assumed. The
@@ -73,7 +73,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 % zeroing, -0.068 %/q with the PAC host residuals carried). §1.-103 pre-registered the test and
 % fixed the criterion BEFORE either number was known: T7 passes AND LEG C < 1e-3.
 if ~exist('RB3A_BASE', 'var'), RB3A_BASE = struct(); end
-[init, innov0, exon, last] = twin_baseline(2*T, RB3A_BASE);
+[init, innov0, exon, last] = auspac_baseline(2*T, RB3A_BASE);
 if isempty(fieldnames(RB3A_BASE))
     frep('BASELINE: the shipped default (res_carry = ''none'') — the §1.-101 configuration.\n\n');
 else
@@ -120,7 +120,7 @@ frep('   K1 : %s\n\n', string(k1));
 if ~k1 && isempty(kill), kill = 'K1'; end
 
 % ------------------------------------------------------------------ K2: the map
-a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock);
+a = pf_map_auspac(enames, xnames, init, last, Binit, Xall, ishk, shock);
 p2b = fileread(fullfile(rdir, 'before', 'probes', 'pf_phase2_report.txt'));
 tkm = regexp(p2b, 'MCE-only\s+:\s+(\d+), of which PE states (\d+)', 'tokens', 'once');
 tkd = regexp(p2b, 'dropped by the transform : (\d+)', 'tokens', 'once');
@@ -128,7 +128,7 @@ mceBefore = str2double(tkm{1}); peBefore = str2double(tkm{2}); dropBefore = str2
 leadNames = M_.endo_names([M_.aux_vars([M_.aux_vars.type] == 0).endo_index]);
 k2 = (numel(a.mceOnly) == mceBefore + nLeadAux) && (numel(a.ipe) == peBefore) ...
      && (numel(a.dropped) == dropBefore) && all(ismember(leadNames, a.mceOnly));
-frep('K2 the map, BOTH directions (pf_map_twin): dropped %d (before %d) | MCE-only %d (before %d,\n', ...
+frep('K2 the map, BOTH directions (pf_map_auspac): dropped %d (before %d) | MCE-only %d (before %d,\n', ...
      numel(a.dropped), dropBefore, numel(a.mceOnly), mceBefore);
 frep('   predicted before + %d lead auxiliaries = %d) | PE states %d (before %d) | auxiliaries\n', ...
      nLeadAux, mceBefore + nLeadAux, numel(a.ipe), peBefore);
@@ -184,7 +184,7 @@ if k4
     [ooT0, dT0] = pf_solve_ramp(T, a, fullb);
     [ooT1, dT1] = pf_solve_ramp(T, a, fbs);
     nc = fullb; nc.maxit = 3;
-    [~, dNC] = pf_solve_twin(T, a, nc);
+    [~, dNC] = pf_solve_auspac(T, a, nc);
     k5 = dT0.ok && dT1.ok && dT0.relres < RELWALL && dT1.relres < RELWALL && dNC.relres >= RELWALL;
 end
 frep('K5 LEG B at T = %d: no-shock converged %s (%g iter) relres %.3e | shocked %s (%g iter) relres\n', ...
@@ -268,7 +268,7 @@ if k5
         else
             a3 = a; a3.Xall = a.Xall; a3.Xall(k, ishk) = a.Xall(k, ishk) + shock;
             b3 = fullb; b3.guess = ooT1.endo_simul;
-            [o3, d3] = pf_solve_twin(T, a3, b3);
+            [o3, d3] = pf_solve_auspac(T, a3, b3);
             e3ok = e3ok && d3.ok && d3.relres < RELWALL;
             if ~d3.ok, break; end
         end

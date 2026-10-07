@@ -7,8 +7,8 @@
 and the house-price gap near −6 %.
 
 **The finding that changes the row's plan** `[stated]`. The build is **not pending**. The N1.6e block
-(`dd_twin/parity/twin_baseline.m:837-848`, the growth READ from the compiled `au_g_pop`) was committed in 6064ed3b (2026-09-21),
-with no switch, and it has run unchanged in every battery since (L109A … L135A). `git show 8cf84416:dd_twin/parity/twin_baseline.m`,
+(`auspac/parity/auspac_baseline.m:837-848`, the growth READ from the compiled `au_g_pop`) was committed in 6064ed3b (2026-09-21),
+with no switch, and it has run unchanged in every battery since (L109A … L135A). `git show 8cf84416:auspac/parity/auspac_baseline.m`,
 the last edit before L135A, contains it. The same commit's siblings N1.6d, N1.12, N1.13 and N3.3 were landed on L113A by citation
 (§1.-517). N1.6e's ledger row was missed and stayed OPEN "awaiting its landing battery". A mini now would measure the model of
 record against itself.

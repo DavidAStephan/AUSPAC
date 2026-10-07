@@ -1,12 +1,12 @@
 <!-- model-sha1: bd5a45a58922e39dd28790bd326d0ace029b7ff7 | repo-head: 9f48b6a | flags:  | written: 2026-09-26 -->
-<!-- dd-form object read: dd_twin/model/consumption_joint.mod sha1 c812dfc9fffbfde437f74cba8cae911267c70c34 (every equation quoted below is byte-identical in consumption_joint_pf/_hyb/_mce.mod [S]) -->
+<!-- dd-form object read: auspac/model/consumption_joint.mod sha1 c812dfc9fffbfde437f74cba8cae911267c70c34 (every equation quoted below is byte-identical in consumption_joint_pf/_hyb/_mce.mod [S]) -->
 
 # Remaining linearisations in the dd-form model: investment, dwellings, trade, and the GDP(E)/GDP(P) and external identities
 
 Scope: blocks `business_inv`, `dwelling`, `exports`, `imports`; the hand-written identities
-(`dd_twin/simulation/identities/model.inc`, which has no `.mod` source); the GDP(E)/GDP(P) aggregation equations that
+(`auspac/simulation/identities/model.inc`, which has no `.mod` source); the GDP(E)/GDP(P) aggregation equations that
 `supply.mod` owns; and the external accounts (`financial.mod`, `fiscal.mod`). This is a read-only scope. No MATLAB was run.
-Launch values were read from `dd_twin/data/dbase_updated.mat` (row 131 = 2025Q4) with scipy.
+Launch values were read from `auspac/data/dbase_updated.mat` (row 131 = 2025Q4) with scipy.
 
 Tags: **[S]** means read in the code or data. **[I]** means inferred.
 Line numbers are `consumption_joint.mod` equation lines; the equation tag sits on the line above.
@@ -159,7 +159,7 @@ target `AU_P_X_STAR_L`. All three are under "Cross-block" below.
 - **Current [S]:** `Σ w_iad_j·log(D_j) + res`. The weights sum to 1 (0.5146 C, 0.1400 IB_NM, 0.0372 IB_M, 0.0475 IH,
   0.0833 G, 0.1316 X, 0.0457 IG). This is a geometric mean, so it is log-linear in the components.
 - **Exact:** the arithmetic import-content sum `log(Σ m_j·D_j)`, with m_j in import dollars per dollar of the component, from
-  the same I-O primitives (`dd_twin/iad_weights.m`). The error is about ½·Var_w(Δlog D_j) [I]. It is second order and
+  the same I-O primitives (`auspac/iad_weights.m`). The error is about ½·Var_w(Δlog D_j) [I]. It is second order and
   **path-independent**, so LR3 is unaffected. It matters only under large compositional shifts (the mining capex boom).
 - **Readers:** `AU_M` (short-run unit elasticity `diff(AU_IAD_L)`, and the LR target at `au_m_abs` = 1) → `AU_YER`;
   `AU_IAD` → `AU_Q_NM_DEM_L` (reporting). `AU_IAD_E_L` → `AU_IAD_E` → `AU_Q_NM_DEM_L`, `AU_D_IAD_E` (sink).

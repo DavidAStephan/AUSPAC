@@ -535,7 +535,7 @@ au_pme_w
 
 // ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME states
 // rebuilt six times, so it is built ONCE and included. GENERATED from the compiled production
-// model by dd_twin/aux/make_belief_core.py -- never edited here. decl/vals/eqns are THREE
+// model by auspac/aux/make_belief_core.py -- never edited here. decl/vals/eqns are THREE
 // includes and all three are required: eqns alone gives "Unknown symbol: AU_Y_GAP".
 @#include "belief_core_decl.inc"
 
@@ -781,7 +781,7 @@ model;
 
   // Perceived law of the wage-inflation gap — the dominant cost leg.
   // ---- THE SHARED BELIEF CORE: production's insulated belief VAR (au_pac.mod:2074-2108),
-  // generated from the compiled model by dd_twin/aux/make_belief_core.py. ⛔ NONE of these may be
+  // generated from the compiled model by auspac/aux/make_belief_core.py. ⛔ NONE of these may be
   // cherrypicked -- the joint model keeps its LIVE laws and only the MINT sees these.
   @#include "belief_core_eqns.inc"
 

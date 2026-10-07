@@ -1,7 +1,7 @@
 <!-- model-sha1: 24eb6e0ba45dc3da2206a00c83f3dfb3bfcda803 (record; DH3 applied on the tree) | written 2026-09-28 BEFORE the DH4 Tier 0 ran | R134 -->
 # Pre-registration: DH4 — the fiscal price channel (eps_g → CPI y/y sign)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object
@@ -11,7 +11,7 @@ in DH3's Tier 0) against a class band +0.147..+0.445 (AGREE+). F2 (§1.-594): th
 insignificant", numerically negligible.
 
 ## DH4.2 (R134) — measured on the post-DH3 pilot, no model change
-`dd_twin/blocks/policy_block_report.txt` (07:55): native u-weight −0.01193 (s.e. 0.01176, t −1.01): NOT identified. Production's
+`auspac/blocks/policy_block_report.txt` (07:55): native u-weight −0.01193 (s.e. 0.01176, t −1.01): NOT identified. Production's
 −0.027306 stays. RULED (measurement).
 
 ## DH4.3 — the price demand leg, a sourced class value, decided by a rule fixed HERE, before the Tier 0
@@ -53,6 +53,6 @@ eps_tp −0.140 ± 0.01; eps_g rate peak +0.377 ± 0.01; eps_i GDP −0.525 ± 0
 CPI 0.01 past the class band's far edge (−0.157) though inside the RBA band; eps_s CPI 0.13 past its far edge (−0.8); eps_g rate outside
 +0.22..+0.28.
 
-**Build:** `apply_DH4.py` edits `dd_twin/blocks/prices.m:61` (`pprod('b2_pQ')/pprod('w_qn_nm')/100` → `0.09/pprod('w_qn_nm')`) and the
+**Build:** `apply_DH4.py` edits `auspac/blocks/prices.m:61` (`pprod('b2_pQ')/pprod('w_qn_nm')/100` → `0.09/pprod('w_qn_nm')`) and the
 report line that prints its derivation. **Gates:** the DH row chain (PREREG_DH3's P1–P7), C-PV with `--allow au_pq_ygap_sr` (the prices
 `parameter-values.inc` line for this one name may move; every other line and every h_pac literal must not).

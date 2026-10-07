@@ -8,9 +8,9 @@ by default, --apply to write. Prereg: PREREG_2_6_UNADJUDICATED_ADJUDICATION.md �
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-MOD  = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.mod')
-M    = os.path.join(REPO, 'dd_twin', 'blocks', 'prices.m')
-BR   = os.path.join(REPO, 'dd_twin', 'aux', 'unit_bridges_pin.txt')
+MOD  = os.path.join(REPO, 'auspac', 'blocks', 'prices.mod')
+M    = os.path.join(REPO, 'auspac', 'blocks', 'prices.m')
+BR   = os.path.join(REPO, 'auspac', 'aux', 'unit_bridges_pin.txt')
 APPLY = '--apply' in sys.argv
 
 def once(s, old):
@@ -48,9 +48,9 @@ mod = sub(mod, "au_cpi_w_food au_cpi_w_en au_cpi_w_rent\n",
 "au_delta_trad_pm au_delta_trad_pcom au_delta_trad_s au_cpi_trad_w\n")
 # (4) the [F] header sentence this stage falsifies (§8.10)
 mod = sub(mod,
-"  // ⛔ PORTED UNWIRED: nothing in the twin reads either. Their five overlay siblings\n"
+"  // ⛔ PORTED UNWIRED: nothing in the auspac reads either. Their five overlay siblings\n"
 "  // (ln_YEN/XN/CN/IHN/GN) are NOT here and cannot be -- p_C_level, p_X_level, p_IH_level and\n",
-"  // ⛔ PORTED UNWIRED: nothing in the twin reads either. [superseded 2026-09-03, ladder row 2.6: the\n"
+"  // ⛔ PORTED UNWIRED: nothing in the auspac reads either. [superseded 2026-09-03, ladder row 2.6: the\n"
 "  // sentence that follows was TRUE when written and is FALSE since rows 2.3a/2.4a built AU_P_C_L,\n"
 "  // AU_P_IH_L and AU_P_X_L (and T13 built AU_P_QG_L / AU_GN_L). ln_XN, ln_CN and ln_IHN LAND as\n"
 "  // [F3]-[F5] below; only ln_YEN cannot follow, because pQ_level is the §1.-245(7) substitute.]\n"
@@ -65,8 +65,8 @@ mod = sub(mod,
 "  // exists -- AU_P_X_L (row 2.4a), AU_P_C_L and AU_P_IH_L (row 2.3a). Same idiom, same two controls\n"
 "  // (prices.m R26-C1 growth decomposition, R26-C3 the /100 VISIBLE, asserted structurally), same\n"
 "  // level-base disclosure: AU_X / AU_HH_COR / AU_IH are ACTUAL levels (DDFORM for ln_x_level / ln_C /\n"
-"  // ln_IH), so each row carries the twin's base and its FIRST DIFFERENCE is production's exactly.\n"
-"  // ⛔ PORTED UNWIRED: nothing in the twin reads any of the three, and nothing live reads them in\n"
+"  // ln_IH), so each row carries the auspac's base and its FIRST DIFFERENCE is production's exactly.\n"
+"  // ⛔ PORTED UNWIRED: nothing in the auspac reads any of the three, and nothing live reads them in\n"
 "  // production either (REPORTING-ONLY: share_*_nom closures, tbn_gdp). AU_HH_COR IS total consumption\n"
 "  // (its growth law carries the rent leg since M6 STAGE 8 ITEM B), which is what makes it ln_C.\n"
 "  // ⚠ AU_CN_L sits one suffix from AU_CN_GAP, the CHINA IP gap (mining.mod): two objects, trap 42.\n"
@@ -78,11 +78,11 @@ mod = sub(mod,
 "  [name='AU_IHN_L']\n  AU_IHN_L = log(AU_IH) + AU_P_IH_L/100;\n"
 "\n"
 "  // ⭐ LADDER ROW 2.6 [T]: production's TRADABLES / NON-TRADABLES inflation proxies (au_pac.mod:3319,\n"
-"  // :3322), reporting-only there and PORTED UNWIRED here (read by nothing in the twin).\n"
+"  // :3322), reporting-only there and PORTED UNWIRED here (read by nothing in the auspac).\n"
 "  // ⛔⛔ TWO BRIDGES, BOTH VISIBLE, BOTH PRODUCTION'S OWN CLASS. (i) The commodity leg reads\n"
-"  // 100*AU_DPCOM + AU_E_L - AU_E_L(-1): the twin's AU_DPCOM is FRACTION where production's dln_pcom is\n"
+"  // 100*AU_DPCOM + AU_E_L - AU_E_L(-1): the auspac's AU_DPCOM is FRACTION where production's dln_pcom is\n"
 "  // PERCENT -- the STAGE 1 AU_PI_Q_M idiom (:2455's bracket), asserted structurally by R26-C4.\n"
-"  // (ii) Production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the twin's AU_S_GAP\n"
+"  // (ii) Production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the auspac's AU_S_GAP\n"
 "  // is ALREADY PERCENT, so the x100 DISAPPEARS -- the e_level precedent: a bridge that vanishes needs\n"
 "  // the comment and NOT the multiplier, and R26-C4 asserts the ABSENCE of any multiplier on AU_S_GAP\n"
 "  // here. Every other term is PERCENT (AU_PI_M, AU_PIBAR, AU_E_L, AU_PI_AU). Check BR: factor 1 x4.\n"
@@ -166,7 +166,7 @@ m = sub(m, "pcl_rng = max(pcl(isfinite(pcl))) - min(pcl(isfinite(pcl)));\n",
 "r26_pim = dbase.AU_PI_M.data;   r26_eL = dbase.AU_E_L.data;   r26_dpc = dbase.AU_DPCOM.data;\n"
 "r26_sg  = dbase.AU_S_GAP.data;  r26_piau = dbase.AU_PI_AU.data;\n"
 "r26_eLlag = [NaN; r26_eL(1:end-1)];\n"
-"% ⛔ 100*AU_DPCOM: the twin's AU_DPCOM is FRACTION, production's dln_pcom PERCENT (the AU_PI_Q_M idiom).\n"
+"% ⛔ 100*AU_DPCOM: the auspac's AU_DPCOM is FRACTION, production's dln_pcom PERCENT (the AU_PI_Q_M idiom).\n"
 "% ⛔ NO multiplier on AU_S_GAP: it is ALREADY PERCENT, so production's x100 on its FRACTION s_gap vanishes.\n"
 "pitrad = port_r26.au_delta_trad_pm*r26_pim + (1 - port_r26.au_delta_trad_pm)*Bq ...\n"
 "       + port_r26.au_delta_trad_pcom*(100*r26_dpc + r26_eL - r26_eLlag) ...\n"
@@ -209,8 +209,8 @@ m = sub(m,
 "fprintf(fid, '  ln_XN / ln_CN / ln_IHN LAND in the ROW 2.6 section below. Only ln_YEN cannot follow.]\\n');\n"
 "fprintf(fid, '  ⛔ PORTED UNWIRED. Their five overlay siblings (ln_YEN/XN/CN/IHN/GN) CANNOT follow:\\n');\n")
 m = sub(m,
-"fprintf(fid, '  the twin carries no pi_c / pi_x / pi_ih / pi_g.\\n');\n",
-"fprintf(fid, '  the twin carries no pi_c / pi_x / pi_ih / pi_g.\\n');\n"
+"fprintf(fid, '  the auspac carries no pi_c / pi_x / pi_ih / pi_g.\\n');\n",
+"fprintf(fid, '  the auspac carries no pi_c / pi_x / pi_ih / pi_g.\\n');\n"
 "\n"
 "fprintf(fid, '\\n=== LADDER ROW 2.6 (§1.-300): THREE NOMINAL LEVELS [F3]-[F5] + THE TRADABLES PAIR [T] -- PORTED, READ from model_object.json ===\\n');\n"
 "fprintf(fid, '  au_pac.mod:2910 ln_XN         -> AU_XN_L           (PORT)\\n');\n"
@@ -227,11 +227,11 @@ m = sub(m,
 "fprintf(fid, '  CONTROL R26-C3 (the percent->log /100 bridge VISIBLE in prices.mod, structurally, x3)   : PASS\\n');\n"
 "fprintf(fid, '  CONTROL R26-C2 (w*trad + (1-w)*nontrad == AU_PI_AU on every evaluable date: max %.3e)  : PASS\\n', r26_c2);\n"
 "fprintf(fid, '  CONTROL R26-C4 (100*AU_DPCOM PRESENT in [T1]; NO multiplier on AU_S_GAP -- production''s\\n');\n"
-"fprintf(fid, '                  x100 on a FRACTION s_gap VANISHES on the twin''s PERCENT AU_S_GAP)         : PASS\\n');\n"
+"fprintf(fid, '                  x100 on a FRACTION s_gap VANISHES on the auspac''s PERCENT AU_S_GAP)         : PASS\\n');\n"
 "fprintf(fid, '  CONTROL R26-C5 (Check D both directions over the live list, four names)              : PASS\\n');\n"
 "fprintf(fid, '  CONTROL R26-C7 (four constants READ, asserted 1e-12; delta_trad_s and _pcom NON-ZERO)   : PASS\\n');\n"
 "fprintf(fid, '  std(AU_PI_AU_TRAD) = %.6e   std(AU_PI_AU_NONTRAD) = %.6e   (floor 1e-4); %d NaN quarter(s), held NaN (§8.4)\\n', r26_tradstd, r26_nontradstd, r26_nnan);\n"
-"fprintf(fid, '  ⛔ ALL FIVE PORTED UNWIRED: nothing in the twin reads any of them, and all five are\\n');\n"
+"fprintf(fid, '  ⛔ ALL FIVE PORTED UNWIRED: nothing in the auspac reads any of them, and all five are\\n');\n"
 "fprintf(fid, '  REPORTING-ONLY in production too. The prediction they share is 0 of 145 legs (trap 25).\\n');\n"
 "fprintf(fid, '  ⚠ AU_CN_L (nominal consumption) sits one suffix from AU_CN_GAP (the CHINA IP gap): trap 42.\\n');\n")
 # (8) the cherrypick list (RULE 15)
@@ -248,11 +248,11 @@ m = sub(m, "                'AU_RER_PQ_GAP'};\n",
 # ============================== unit_bridges_pin.txt ========================================
 br = br.rstrip('\n') + (
 "\n# ladder row 2.6 (2026-09-03, §1.-300): the tradables-inflation proxy [T], reporting-only, PORTED UNWIRED. Every term PERCENT on\n"
-"# both sides. au_delta_trad_s: production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the twin's AU_S_GAP is\n"
+"# both sides. au_delta_trad_s: production writes delta_trad_s*(100*s_gap) because ITS s_gap is FRACTION; the auspac's AU_S_GAP is\n"
 "# ALREADY PERCENT so the x100 vanishes and the REGRESSOR is percent both sides -> factor 1 (prices.m R26-C4 asserts the absence).\n"
 "# au_delta_trad_pcom: the regressor is (100*AU_DPCOM + dAU_E_L), percent, as production's (dln_pcom + de_level) is -> factor 1.\n"
 "au_delta_trad_pm   | delta_trad_pm   | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: a weight between two PERCENT inflations (AU_PI_M, AU_PIBAR), no bridge\n"
-"au_delta_trad_pcom | delta_trad_pcom | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: PERCENT commodity-in-AUD change both sides; the twin's 100*AU_DPCOM bridge is on the VARIABLE (R26-C4)\n"
+"au_delta_trad_pcom | delta_trad_pcom | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: PERCENT commodity-in-AUD change both sides; the auspac's 100*AU_DPCOM bridge is on the VARIABLE (R26-C4)\n"
 "au_delta_trad_s    | delta_trad_s    | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T1]: per-pp of the FX gap both sides; production's x100 on s_gap vanishes on the percent AU_S_GAP (R26-C4)\n"
 "au_cpi_trad_w      | w_cpi_trad      | pct | pct | pct | pct | 1 | EXPECTED | ROW 2.6 [T2]: the tradables SHARE of the headline CPI, a weight, no bridge\n")
 

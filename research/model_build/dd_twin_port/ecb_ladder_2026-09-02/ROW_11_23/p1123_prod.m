@@ -1,5 +1,5 @@
 % p1123_prod -- ROW 11.23 M2: production's R0 eps_i consumption response decomposed into the addends of its own compiled host
-% (au_pac.mod:2134, diff(ln_c_level)) and target (c_hat, :2140), so each leg compares with the twin's (p1123_cons_report.txt).
+% (au_pac.mod:2134, diff(ln_c_level)) and target (c_hat, :2140), so each leg compares with the auspac's (p1123_cons_report.txt).
 % REGIME=0 decision rule; normalisation = make_shock_csvs.m's 'i_au_q1' (i_au at Q1 = 0.25 %/q). MEASUREMENT ONLY. Restores REGIME=0.
 REPO = '/Users/davidstephan/Documents/AUSPAC';
 fid = fopen(fullfile(REPO,'research','model_build/dd_twin_port/ecb_ladder_2026-09-02','ROW_11_23','p1123_prod_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});

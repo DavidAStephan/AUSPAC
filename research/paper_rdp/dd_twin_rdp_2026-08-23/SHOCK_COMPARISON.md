@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: e74c964f62c3 | repo-head: 2a1429b3 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 **The question this answers:** both sides are backward VAR solves in the same regime — *shouldn't
-they be identical?* Sources: `dd_twin/parity/shock_battery_report.txt`,
+they be identical?* Sources: `auspac/parity/shock_battery_report.txt`,
 `monetary_irf_report.txt`, `phase_probe_report.txt`, `pilot_gate_report.txt`, and the two
 compiled model objects.
 

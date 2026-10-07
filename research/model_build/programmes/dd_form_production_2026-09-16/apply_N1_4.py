@@ -108,7 +108,7 @@ def main():
     ap.add_argument('--root', required=True, help='tree to edit (REQUIRED; never defaults to the real tree)')
     ap.add_argument('--revert', action='store_true')
     a = ap.parse_args()
-    p = pathlib.Path(a.root) / 'dd_twin' / 'model' / 'build_joint_mce.m'
+    p = pathlib.Path(a.root) / 'auspac' / 'model' / 'build_joint_mce.m'
     if not p.is_file():
         sys.exit(f'apply_N1_4: not found: {p}')
     s = p.read_text()

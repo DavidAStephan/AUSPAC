@@ -1,6 +1,6 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 4875e556 | twin mod_sha1 (pre-row): 96e41f2110c7 (L74R) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-13 -->
 # ROW 11.14 — THE PRICE PAC TARGET's TREND HALF: production's de-drifted price path, not a nominal ULC level. Tag `L75A`
-Clauses: `dd_twin/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
+Clauses: `auspac/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
 Script: `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_11_14.py` — **12 anchors, all dry-run against HEAD and matched once**
 (prices.mod 8, prices.m 3, pf_gates_twin.m 1). Snapshot `research/model_build/dd_twin_port/lean/snap_11.14/`:
 > ⛔ **CORRECTED AFTER VERIFIER READ (a) STOPPED IT, before any adjudication.** The 12/12 above was printed by the script's

@@ -7,7 +7,7 @@ per $ of that leg's demand growth:
 
   unrouted   = 1 - m_leg - n_leg               (share not routed to market/non-market VA)
   iad cover  = the import netting the content aggregates apply when this leg moves alone
-             = w_m * sum_twin( w_twin * beta_twin * w_iad_twin_leg * q_factor_leg ) / w_leg
+             = w_m * sum_auspac( w_auspac * beta_auspac * w_iad_auspac_leg * q_factor_leg ) / w_leg
   I-O import = imp_<leg> from data/io_bridge_coefficients.csv (like-for-like carved basis)
   I-O tax    = tax_<leg>  (net product taxes: no door exists, by construction)
   I-O supply = unrouted - imports - taxes (mining/ag/dwellings VA content of the leg)

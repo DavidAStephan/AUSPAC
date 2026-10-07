@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: a678a4a3 | written: 2026-09-11 -->
 # ROW T6 — MAGNITUDE: THE SCOPING ROW THE WORKFLOW SAYS MUST COME BEFORE ANY TARGET DATE
 Tag: T6P (documentary + one generator; no MATLAB, no battery)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/aux/magnitude_scope.py, dd_twin/aux/magnitude_scope_report.txt
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/aux/magnitude_scope.py, auspac/aux/magnitude_scope_report.txt
 Snapshot: research/model_build/dd_twin_port/lean/snap_T6/
 ## Object
 §G Tier 6: the twin ships with **no blocking test that its responses are the right size** (§1.-120), and

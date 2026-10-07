@@ -3,7 +3,7 @@
 # Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_3A_PI_IH_FAMILY.md. Every anchor is asserted to
 # occur exactly once (a missing anchor aborts BEFORE any file is written).
 import os
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 def load(p): return open(p, encoding='utf-8').read()
 def save(p, s): open(p, 'w', encoding='utf-8').write(s)
 edits = {}
@@ -36,7 +36,7 @@ au_b_ecm_pib
 // prices.m overwrites all five from model_object.json via pprod and asserts each to 1e-12, AND
 // asserts beta_pih_m < 0 (production's import leg on this deflator is NEGATIVE: a sign no magnitude
 // gate catches). Named au_pih_wq for omega_pih on the au_pib_wq precedent (Check D substring hazard
-// against au_omega_pibar). Sweep on twin_model_object.json before writing: no substring relation.
+// against au_omega_pibar). Sweep on auspac_model_object.json before writing: no substring relation.
 au_rho_pih
 au_alpha_pih
 au_beta_pih_m
@@ -57,7 +57,7 @@ rep('blocks/prices.mod', "  AU_P_IB_L = AU_P_IB_L(-1) + (AU_PI_IB - AU_PIBAR) + 
   // ⭑⭑⭑ [IH] LADDER ROW 2.3a (2026-09-03) -- PRODUCTION'S HOUSING-INVESTMENT DEFLATOR FAMILY.
   // The same shape as [C]/[A2b] above, with production's pi_ih coefficients. Every term PERCENT, no
   // bridge. ⛔ THE SUBSTITUTION, NAMED (the pi_ib / pi_m_ne rule): production's alpha_pih*piQ reads
-  // WHOLE-ECONOMY VA inflation; the twin reads 100*diff(log(AU_PQ_NM)), NON-MINING VA inflation -- the
+  // WHOLE-ECONOMY VA inflation; the auspac reads 100*diff(log(AU_PQ_NM)), NON-MINING VA inflation -- the
   // substitution PHASE C STEP 1 ruled (§1.-264(4)), reused, not reopened. So pi_ih is PARTIAL.
   // ⛔ INERT BY DESIGN at this row: no equation outside [IH] reads any of the four. Row 2.3b lands
   // the reader (-a_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the dwelling target) and owns
@@ -80,7 +80,7 @@ rep('blocks/prices.mod', "  AU_P_IB_L = AU_P_IB_L(-1) + (AU_PI_IB - AU_PIBAR) + 
   AU_P_IH_STAR_L = au_pih_wq*AU_P_QNM_L + (1 - au_pih_wq)*AU_P_M_L;
   // au_pac.mod:2297  p_C_level = p_C_level(-1) + (pi_c - pibar_au) + pi_ss_au, the CONSUMPTION-
   // deflator LEVEL on STAGE 3a's AU_PI_C. LAUNCH-ZERO base: it has NO error-correction reader in the
-  // twin (the b_ECM_pc leg stays absent, §1.-268) and its future reader is a DIFFERENCE against
+  // auspac (the b_ECM_pc leg stays absent, §1.-268) and its future reader is a DIFFERENCE against
   // AU_P_IH_L; production's SS has both at 0. PORT, term for term.
   [name='AU_P_C_L']
   AU_P_C_L = AU_P_C_L(-1) + (AU_PI_C - AU_PIBAR) + au_piss_au;
@@ -128,7 +128,7 @@ assert(~isempty(i0h) && i0h >= i0n, 'prices ROW 2.3a: the pi_ih launch (%d) prec
 wbar_h = 1 - port_pih.au_rho_pih - port_pih.au_alpha_pih - port_pih.au_beta_pih_m;
 pih  = nan(size(Bq)); pih(1:i0h)  = Bq(i0h);          % a PERCENT rate with SS = pibar: seeds at AU_PIBAR
 pihl = nan(size(Bq)); pihl(1:i0h) = pihstar(i0h);     % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
-pih0 = pih;                                            % the no-ECM twin, for 2.3a-C4
+pih0 = pih;                                            % the no-ECM auspac, for 2.3a-C4
 necm_h = 0;
 for t = i0h+1:numel(Bq)
     if finh(t)
@@ -183,7 +183,7 @@ pih_std = std(pih(finh)); pihl_rng = max(pihl(finh)) - min(pihl(finh));
 rep('blocks/prices.m', "dbase.res_AU_PI_AU_CORE = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_AU_CORE');\n", r"""dbase.res_AU_PI_AU_CORE = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_AU_CORE');
 % ⭑⭑⭑ LADDER ROW 2.3a -- production's p_C_level (au_pac.mod:2297) on STAGE 3a's AU_PI_C, built HERE
 % because pic exists only from this point. LAUNCH-ZERO at AU_PI_C's first finite quarter (no ECM
-% reader in the twin; its future reader is the difference AU_P_IH_L - AU_P_C_L). NaN where the law
+% reader in the auspac; its future reader is the difference AU_P_IH_L - AU_P_C_L). NaN where the law
 % is not evaluable (§8.4). Residual-free; Check H reads it against the joint equation.
 i0pc = find(isfinite(pic) & isfinite(Bq), 1);
 pcl  = nan(size(Bq)); pcl(i0pc) = 0;
@@ -235,12 +235,12 @@ rep('blocks/dwelling.mod', """  // ⛔ a_ih_pnew STAYS ABSENT AND DISCLOSED: it 
   // (p_IH_level - p_C_level), which is P69's own OPEN question and is NOT the house-price
   // index P69 cleared -- the M6 driver warns in as many words against conflating them, and
   // both p_IH_level and p_C_level are among the seven production deflator LEVELS measured
-  // absent from the twin (STAGE7_SCOPING.md §1).
+  // absent from the auspac (STAGE7_SCOPING.md §1).
 """, """  // ⛔ a_ih_pnew STAYS ABSENT AND DISCLOSED: it needs the dwelling DEFLATOR
   // (p_IH_level - p_C_level), which is P69's own OPEN question and is NOT the house-price
   // index P69 cleared -- the M6 driver warns in as many words against conflating them.
   // [superseded 2026-09-03, ladder row 2.3a] "both p_IH_level and p_C_level are among the seven
-  // production deflator LEVELS measured absent from the twin (STAGE7_SCOPING.md §1)" -- TRUE until
+  // production deflator LEVELS measured absent from the auspac (STAGE7_SCOPING.md §1)" -- TRUE until
   // row 2.3a: prices.mod [IH] now carries AU_P_IH_L and AU_P_C_L (and AU_PI_IH, AU_P_IH_STAR_L).
   // The leg is STILL absent here for an ORDERING reason: this block runs at PILOT 7a and those
   // histories are built at 7c, so the leg cannot be written until row 2.3b resolves that (§8.5).
@@ -259,13 +259,13 @@ fprintf(fid, '    before prices builds those histories. a_ih_i/a_ih_pi/a_ih_u ar
 """)
 
 # ---------------------------------------------------------------- pins
-rep('aux/coverage_map_pin.txt', "def_p_IB_level | AU_P_IB_L | PORT |", """pi_ih | AU_PI_IH | PARTIAL | au_pac.mod:3069, the HOUSING-INVESTMENT deflator's inflation law. ⭐ BUILT 2026-09-03 (ladder row 2.3a, PREREG_2_3A_PI_IH_FAMILY.md), prices.mod [IH]. ALL FIVE of production's coefficients PORTED via pprod and asserted to 1e-12 -- rho_pih 0.356, alpha_pih 0.256 (LIVE and material), beta_pih_m -0.0318 (NEGATIVE, asserted), the (1-rho-alpha-beta) anchor on AU_PIBAR, b_ECM_pih 0.07 on the star-level gap -- and NOTHING is missing. ⛔ PARTIAL, NOT PORT, on the pi_ib / pi_m_ne rule (:545, :113): production's alpha_pih*piQ reads WHOLE-ECONOMY VA inflation and the twin reads 100*diff(log(AU_PQ_NM)), the NON-MINING VA substitution PHASE C STEP 1 ruled (§1.-264(4)) -- reused, not reopened. INERT BY DESIGN until row 2.3b lands the a_ih_pnew reader (the dwelling block runs at PILOT 7a, before prices builds this history at 7c).
+rep('aux/coverage_map_pin.txt', "def_p_IB_level | AU_P_IB_L | PORT |", """pi_ih | AU_PI_IH | PARTIAL | au_pac.mod:3069, the HOUSING-INVESTMENT deflator's inflation law. ⭐ BUILT 2026-09-03 (ladder row 2.3a, PREREG_2_3A_PI_IH_FAMILY.md), prices.mod [IH]. ALL FIVE of production's coefficients PORTED via pprod and asserted to 1e-12 -- rho_pih 0.356, alpha_pih 0.256 (LIVE and material), beta_pih_m -0.0318 (NEGATIVE, asserted), the (1-rho-alpha-beta) anchor on AU_PIBAR, b_ECM_pih 0.07 on the star-level gap -- and NOTHING is missing. ⛔ PARTIAL, NOT PORT, on the pi_ib / pi_m_ne rule (:545, :113): production's alpha_pih*piQ reads WHOLE-ECONOMY VA inflation and the auspac reads 100*diff(log(AU_PQ_NM)), the NON-MINING VA substitution PHASE C STEP 1 ruled (§1.-264(4)) -- reused, not reopened. INERT BY DESIGN until row 2.3b lands the a_ih_pnew reader (the dwelling block runs at PILOT 7a, before prices builds this history at 7c).
 def_p_IH_level | AU_P_IH_L | PORT | au_pac.mod:2317 = p_IH_level(-1) + (pi_ih - pibar_au) + pi_ss_au, the housing-investment deflator LEVEL accumulator. ⭐ BUILT 2026-09-03 (row 2.3a). EXACT, term for term, structurally IDENTICAL to AU_P_IB_L (:546) and AU_P_M_L (:592), PORT on their rule (an INDIRECT read of a PARTIAL rate). Seeded ECM-ZERO-AT-LAUNCH against AU_P_IH_STAR_L (§8.3; CONTROL 2.3a-C3 asserts the gap is 0 at launch and moves after). Reuses au_piss_au.
-def_p_IH_star_level | AU_P_IH_STAR_L | SUBST | au_pac.mod:2320 = omega_pih*pQ_level_nm + (1-omega_pih)*p_M_level, the IH deflator's long-run target. ⭐ BUILT 2026-09-03 (row 2.3a) at au_pih_wq = omega_pih = 0.9626 PORTED. ⛔ SUBST on the def_p_IB_star_level rule (:103) and by the same arithmetic, only more so: 96.26 % of this object IS pQ_level_nm, whose twin counterpart AU_P_QNM_L is the DFD-IPD substitute ruled PERMANENT at §1.-245(7), read DIRECTLY.
-def_p_C_level | AU_P_C_L | PORT | au_pac.mod:2297 = p_C_level(-1) + (pi_c - pibar_au) + pi_ss_au, the CONSUMPTION-deflator LEVEL accumulator on STAGE 3a's AU_PI_C. ⭐ BUILT 2026-09-03 (row 2.3a). EXACT, term for term, the same family as :546/:592, PORT on their rule. LAUNCH-ZERO base: its production ECM reader (b_ECM_pc on p_C_star_level - p_C_level) is deliberately absent from the twin (§1.-268), and its twin reader-to-be is row 2.3b's a_ih_pnew leg, a DIFFERENCE against AU_P_IH_L; production's SS has both at 0.
+def_p_IH_star_level | AU_P_IH_STAR_L | SUBST | au_pac.mod:2320 = omega_pih*pQ_level_nm + (1-omega_pih)*p_M_level, the IH deflator's long-run target. ⭐ BUILT 2026-09-03 (row 2.3a) at au_pih_wq = omega_pih = 0.9626 PORTED. ⛔ SUBST on the def_p_IB_star_level rule (:103) and by the same arithmetic, only more so: 96.26 % of this object IS pQ_level_nm, whose auspac counterpart AU_P_QNM_L is the DFD-IPD substitute ruled PERMANENT at §1.-245(7), read DIRECTLY.
+def_p_C_level | AU_P_C_L | PORT | au_pac.mod:2297 = p_C_level(-1) + (pi_c - pibar_au) + pi_ss_au, the CONSUMPTION-deflator LEVEL accumulator on STAGE 3a's AU_PI_C. ⭐ BUILT 2026-09-03 (row 2.3a). EXACT, term for term, the same family as :546/:592, PORT on their rule. LAUNCH-ZERO base: its production ECM reader (b_ECM_pc on p_C_star_level - p_C_level) is deliberately absent from the auspac (§1.-268), and its auspac reader-to-be is row 2.3b's a_ih_pnew leg, a DIFFERENCE against AU_P_IH_L; production's SS has both at 0.
 def_p_IB_level | AU_P_IB_L | PORT |""")
 s = edits.get('aux/coverage_map_pin.txt') or load('aux/coverage_map_pin.txt')
-old = "both p_IH_level and p_C_level are among the SEVEN production deflator LEVELS measured ABSENT from the twin (STAGE7_SCOPING.md §1)"
+old = "both p_IH_level and p_C_level are among the SEVEN production deflator LEVELS measured ABSENT from the auspac (STAGE7_SCOPING.md §1)"
 assert s.count(old) == 1
 edits['aux/coverage_map_pin.txt'] = s.replace(old, old + " [superseded 2026-09-03, ladder row 2.3a: BOTH NOW EXIST, prices.mod [IH] -- AU_P_IH_L and AU_P_C_L are model-generated levels (no data needed, the pi_ib idiom); the leg waits only on row 2.3b's ORDERING decision, since this block runs at PILOT 7a before prices builds them at 7c]")
 s = load('aux/unit_bridges_pin.txt').rstrip('\n') + "\n" + "\n".join([

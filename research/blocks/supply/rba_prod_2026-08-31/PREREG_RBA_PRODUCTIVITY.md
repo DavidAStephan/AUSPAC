@@ -128,7 +128,7 @@ I launched the battery with `nohup ... &` inside a background task. The harness 
 returning, **not the battery finishing**. Only `RBA1_pilot.log` existed and there was no `.done`.
 ⭑ **This is EXACTLY rule 1** (*"NEVER LAUNCH A BATTERY DETACHED. Poll for `<TAG>.done` — the
 token, not the exit code"*) **and following it is the only reason I did not read a stale tree as a
-result.** The correct wait is an `until [ -f dd_twin/RBA1.done ]` loop; `run_step.sh` writes the
+result.** The correct wait is an `until [ -f auspac/RBA1.done ]` loop; `run_step.sh` writes the
 token as its LAST action, after every leg, so its existence is real evidence — and rule 4 still
 applies: it must be newer than `RBA1_pilot.log`.
 

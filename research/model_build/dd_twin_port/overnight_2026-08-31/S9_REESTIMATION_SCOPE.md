@@ -93,7 +93,7 @@ supersedes §4's R1 row as the live description of that stage:
 - its pre-registration (verdict rule fixed before the runs):
   `research/model_build/dd_twin_port/s9_2026-08-31/PREREG_S9_R1_SPEED_ADJUDICATION.md`
 - the evidence: `R1_probe_matrix.txt`, `probes/` (eight runs), and the instrument
-  `dd_twin/r1_native.m` (default-off, twice asserted inert by full battery)
+  `auspac/r1_native.m` (default-off, twice asserted inert by full battery)
 
 **Two things in R1's result change this memo's own §4 plan and are recorded here so the
 next session does not re-derive them:**

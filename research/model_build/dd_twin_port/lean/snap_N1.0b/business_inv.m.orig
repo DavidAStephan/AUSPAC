@@ -1,5 +1,5 @@
 % dd-twin non-mining business investment block estimation (register §1.-70 Step 4).
-% Runs with CWD = dd_twin/blocks/, after consumption and mining. Cherrypicks to
+% Runs with CWD = auspac/blocks/, after consumption and mining. Cherrypicks to
 % ../simulation/estimation/business_inv/ and re-saves dbase_updated.
 % RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 
@@ -239,7 +239,7 @@ dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {},
 %      ported term produces a hybrid that is neither production's law nor a clean native fit.
 %      The n_nm port dropped au_i_gap_ar_L1 from its SUR for exactly this reason.
 %   2. It was MEASURED as a contributor to this block's one wrong-signed loading. Re-running
-%      production's OWN h at the twin's 0.2946 (dd_twin/aux/regen_prod_h.py) moves h(g_gap)
+%      production's OWN h at the twin's 0.2946 (auspac/aux/regen_prod_h.py) moves h(g_gap)
 %      from +0.00061523 to +0.00044308 -- a 28 % erosion of the very loading that came out
 %      negative in the twin. ⚠ IT DOES NOT FLIP IT IN PRODUCTION'S ARITHMETIC, so this is a
 %      CONTRIBUTOR and NOT a demonstrated sole cause. Recorded as measured, not as diagnosis.

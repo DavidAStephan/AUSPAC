@@ -4,7 +4,7 @@
 1 = IG7a (consumption-deflator AU_HH_DIR, AU_WB_L netted by trend employment + trend productivity, AU_WT_H_REAL_GAP = AU_WB_L + PAYG leg).
 The dbase history for the flow variant is patched by ig7a_t0_diag.m (IG7a-D: AU_PADJ_C time-varying so the deflator is the ABS HFCE IPD)."""
 import pathlib, sys
-MODEL = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin' / 'model'
+MODEL = pathlib.Path(__file__).resolve().parents[2] / 'auspac' / 'model'
 s = (MODEL / 'consumption_joint.mod').read_text()
 R = [('\tAU_HH_DIR =  AU_COE / AU_PQ + res_AU_HH_DIR;\n',
       '\tAU_HH_DIR =  AU_COE / (au_ig7_on*exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100) + (1-au_ig7_on)*AU_PQ) + res_AU_HH_DIR;\n'),

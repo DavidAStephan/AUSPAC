@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: fd538b94 | written: 2026-09-08 -->
 # ROW KE2 — THE TWIN-SIDE KNIFE-EDGE, AND THE SEVEN GATING SIGN WALLS
 Tag: L62A
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/parity/negl_floor.m, dd_twin/aux/clause3_scan.py, dd_twin/parity/monetary_irf.m, dd_twin/parity/pf_monetary_irf.m, dd_twin/parity/hyb_monetary_irf.m, dd_twin/parity/govt_shock.m, dd_twin/parity/equivalence_battery.m, dd_twin/parity/shock_battery.m
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/parity/negl_floor.m, auspac/aux/clause3_scan.py, auspac/parity/monetary_irf.m, auspac/parity/pf_monetary_irf.m, auspac/parity/hyb_monetary_irf.m, auspac/parity/govt_shock.m, auspac/parity/equivalence_battery.m, auspac/parity/shock_battery.m
 Snapshot: research/model_build/dd_twin_port/lean/snap_KE2/
 ## Object — the two items §1.-377 left with the principal, ruled
 ⛔ **BOTH CHANGE WHAT THE TWIN IS SCORED ON.** Pre-registered in full; neither invents a number.
@@ -24,7 +24,7 @@ must change nothing**. ⛔ **A FLOOR ON A WALL IS A GUARD THAT CAN GO DARK** —
 failure mode — so each disarm **PRINTS LOUDLY**; it is never silent.
 **AND THE FLOOR STOPS BEING A TYPED CONSTANT.** `NEGL = 1e-2` is typed in **three** places today. Four
 more copies would be the typed-constant defect this session has paid for repeatedly (C-H9's vintage
-literal, `pf_termpe`'s 1e-6). ⇒ new `dd_twin/parity/negl_floor.m` is the single source; `equivalence_battery`
+literal, `pf_termpe`'s 1e-6). ⇒ new `auspac/parity/negl_floor.m` is the single source; `equivalence_battery`
 and `shock_battery` are pointed at it and the four wall sites read it. ⚠ `t19_prod_loop_probe.m:103`
 keeps its own copy — a historical probe outside the battery — **disclosed, not churned**.
 ## Predictions
@@ -55,4 +55,4 @@ was found. **C4** no value moved. ⚖ **LAND.**
 **Settles:**
 1. ⭐⭐⭐ **THE LOOPHOLE THAT BLOCKED THIS FIX IN §1.-377 IS CLOSED BY REQUIRING BOTH SIDES, AND THE REASON IS STRUCTURAL, NOT A TOLERANCE CHOICE.** A floor on the **after** value alone lets a stage escape by collapsing a leg to zero. Requiring `|twin@certQ| < floor` **before AND after** makes that impossible: **the BEFORE value is HEAD's and no stage can change it.** A collapse from material to negligible leaves BEFORE material, so the next flip is still killable — demonstrated, not argued (E5, both directions). ⚠ **RESIDUAL, STATED:** a **two-step** evasion survives — collapse in one stage, flip in the next. Not free: step 1 degrades the magnitude verdict and moves the TOTALGAP / INSIDE ratchets, which are separately guarded.
 2. ⭐⭐ **AND THE PROPHYLACTIC HALF WAS NOT PROPHYLACTIC.** I predicted the seven gating walls would all stay scored, *because* the sweep measured certified peaks of 0.075…2.32 — and then one leg disarmed at **−0.0039**. The sweep had **already flagged that leg**; the prediction simply did not carry it. ⛔ **A prediction derived from a summary of my own measurement, rather than from the measurement.** It is harmless here — the leg gates nothing and the table is byte-identical — but the lesson is the session's own: **re-derive the prediction from the artefact, never from the sentence you wrote about the artefact.**
-3. ⭐⭐ **THE FLOOR STOPPED BEING A TYPED CONSTANT.** It was typed in **three** files and this row was about to add **four more** — the defect that produced C-H9's unprinted vintage literal and `pf_termpe`'s 1e-6 that aborted two battery legs. `dd_twin/parity/negl_floor.m` is now the single source; `equivalence_battery`, `shock_battery` and all seven wall sites read it, and `clause3_scan.py` **parses that file** rather than typing the number, so the Python and MATLAB halves cannot drift. ⚠ `t19_prod_loop_probe.m:103` keeps a copy — a historical probe outside the battery — **named, not churned**. ⚠ And `dd_twin/aux` is **not on the MATLAB path**, which is why the helper lives in `parity/`; a version in `aux/` would have been silently unreachable.
+3. ⭐⭐ **THE FLOOR STOPPED BEING A TYPED CONSTANT.** It was typed in **three** files and this row was about to add **four more** — the defect that produced C-H9's unprinted vintage literal and `pf_termpe`'s 1e-6 that aborted two battery legs. `auspac/parity/negl_floor.m` is now the single source; `equivalence_battery`, `shock_battery` and all seven wall sites read it, and `clause3_scan.py` **parses that file** rather than typing the number, so the Python and MATLAB halves cannot drift. ⚠ `t19_prod_loop_probe.m:103` keeps a copy — a historical probe outside the battery — **named, not churned**. ⚠ And `auspac/aux` is **not on the MATLAB path**, which is why the helper lives in `parity/`; a version in `aux/` would have been silently unreachable.

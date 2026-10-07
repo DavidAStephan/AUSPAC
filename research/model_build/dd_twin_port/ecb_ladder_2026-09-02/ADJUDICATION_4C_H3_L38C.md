@@ -6,7 +6,7 @@ Filed verbatim by the orchestrator from the ladder-analyst's return, 2026-09-06.
 
 ---
 
-**ADJUDICATION — ladder row 4c-H3, battery of record L38C. VERDICT: LAND.** Every number traced to `DIGEST_4C_H3_L38C.md` (D§n) or `dd_twin/parity/hyb_monetary_irf_report.txt` (R:line). All L36P-vintage bands in P2/P3/P4/P5 were pasted from a spec filed before L37C landed `AU_PV_U` (which moved 132 of 145 legs) — they are comparators against a **superseded model state**; scored MISSED-ON-VINTAGE where the sign/wall holds. [stated]
+**ADJUDICATION — ladder row 4c-H3, battery of record L38C. VERDICT: LAND.** Every number traced to `DIGEST_4C_H3_L38C.md` (D§n) or `auspac/parity/hyb_monetary_irf_report.txt` (R:line). All L36P-vintage bands in P2/P3/P4/P5 were pasted from a spec filed before L37C landed `AU_PV_U` (which moved 132 of 145 legs) — they are comparators against a **superseded model state**; scored MISSED-ON-VINTAGE where the sign/wall holds. [stated]
 
 ## (1) §5 OUTCOME
 | # | predicted | measured | verdict |
@@ -32,12 +32,12 @@ C-H1 R:85-89 `0.261724560544` both ways, `|diff| 0.000e+00`; W=1:60 sub-path `0.
 5. **NOT TRIPPED.** `CHECK H: PASS`, unchanged; this stage owns no Check H row.
 
 ## (4) VERDICT — **LAND**
-Land E1 (`build_joint_mce.m` newline), E2 (`dd_twin/parity/hyb_monetary_irf.m`, new), E3 (`run_pf_battery.m`), E4 (`run_step.sh` token list), E5 (`check_mce_form.py` S4 promotion), E6/E7 (pin headers, comment-only). Pin rows that moved — **written by the run, never re-typed**:
+Land E1 (`build_joint_mce.m` newline), E2 (`auspac/parity/hyb_monetary_irf.m`, new), E3 (`run_pf_battery.m`), E4 (`run_step.sh` token list), E5 (`check_mce_form.py` S4 promotion), E6/E7 (pin headers, comment-only). Pin rows that moved — **written by the run, never re-typed**:
 
 | row | old | new | reason |
 |---|---|---|---|
-| `dd_twin/aux/fx_q1_pos_pin.txt` `HY` | (absent) | `HY \| -3.452700764920e-02 \| 1.594e-09 \| 3.735000e-05` | first HY write, C-H2 true, tol read from the solver |
-| `dd_twin/aux/fx_phase_pin.txt` `HY` | (absent) | **(still absent — DEFERRED)** | classification UNDECIDED ⇒ §0's pre-declared fallback; ratio 0.261725 PRINTED, `fx_phase_ok(HY)` forced true |
+| `auspac/aux/fx_q1_pos_pin.txt` `HY` | (absent) | `HY \| -3.452700764920e-02 \| 1.594e-09 \| 3.735000e-05` | first HY write, C-H2 true, tol read from the solver |
+| `auspac/aux/fx_phase_pin.txt` `HY` | (absent) | **(still absent — DEFERRED)** | classification UNDECIDED ⇒ §0's pre-declared fallback; ratio 0.261725 PRINTED, `fx_phase_ok(HY)` forced true |
 
 ## (5) DISCLOSURES
 - **The two own-code aborts, neither a model failure.** L38A: the hybrid was compiled *before* `twin_baseline`, whose `calibrateresiduals` needs the backward joint model (`Each residual should appear in only one equation`, `twin_baseline:108`). L38B: `Binit` was built over the **hybrid's** `endo_names`, which carry `AUX_ENDO_LEAD` auxiliaries the backward baseline lacks (`AUX_DIFF_2223 is not a member`). Both are the 4c-H1 probe's **order** transcribed wrongly: the spec (E2.2–E2.4) cited the probe's line ranges but never stated that names → baseline → `Binit/Xall` on the BACKWARD model, then hybrid compile immediately before `pf_map_twin`, is a **sequence constraint**. Tokens untracked; L38C is the battery of record.
@@ -58,4 +58,4 @@ Land E1 (`build_joint_mce.m` newline), E2 (`dd_twin/parity/hyb_monetary_irf.m`, 
 **Prereg §5 lines:** `OUTCOME (L38C): P1 MET; P2 WALL MET (16/16 signs) / band MISSED-ON-VINTAGE (L36P pre-dates L37C); P3 MISSED-ON-VINTAGE (+0.4063, 1.5573× R2); P4 WALL MET / band MISSED-ON-VINTAGE; P5 band MISSED-ON-VINTAGE, classification UNDECIDED (predicted TERMINAL-ARTEFACT); P6 MET as the fallback specifies (HY Q1 row written, HY phase row deferred); P7 MET; P8 MET (0 legs, Check Z 41); P9 MET. Clauses 1–5 NOT TRIPPED (3 cannot trip: no leg computed, R8 block empty). VERDICT: LAND.`
 **Driver lesson:** *When a spec says "built from its construction" and cites line ranges, it has specified the CONTENT and not the ORDER — and here the order was the load-bearing part: two batteries died in the new leg's own code because the backward baseline must be built, and `Binit`/`Xall` taken, before the hybrid is compiled. A spec that transcribes an existing probe must name its sequence constraints explicitly, in words, beside the line numbers.*
 
-Files of record: `/Users/davidstephan/Documents/AUSPAC/dd_twin/parity/hyb_monetary_irf_report.txt`, `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/DIGEST_4C_H3_L38C.md`, `/Users/davidstephan/Documents/AUSPAC/dd_twin/aux/fx_q1_pos_pin.txt`, `/Users/davidstephan/Documents/AUSPAC/dd_twin/aux/fx_phase_pin.txt`, `/Users/davidstephan/Documents/AUSPAC/dd_twin/L38C.done`.
+Files of record: `/Users/davidstephan/Documents/AUSPAC/auspac/parity/hyb_monetary_irf_report.txt`, `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/DIGEST_4C_H3_L38C.md`, `/Users/davidstephan/Documents/AUSPAC/auspac/aux/fx_q1_pos_pin.txt`, `/Users/davidstephan/Documents/AUSPAC/auspac/aux/fx_phase_pin.txt`, `/Users/davidstephan/Documents/AUSPAC/auspac/L38C.done`.

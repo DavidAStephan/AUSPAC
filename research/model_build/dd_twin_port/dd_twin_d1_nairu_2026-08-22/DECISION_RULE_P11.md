@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-110 → PASS 10 → here. Probe `dd_twin/probes/pf_tolsweep_probe.m`, a fourth successor
+Register §1.-110 → PASS 10 → here. Probe `auspac/probes/pf_tolsweep_probe.m`, a fourth successor
 (PASSES 6–10's probes and reports untouched). **Report-only; `res_carry` default `'none'`; `TOL_REL`
 untouched; no wall widened; nothing shipped.**
 

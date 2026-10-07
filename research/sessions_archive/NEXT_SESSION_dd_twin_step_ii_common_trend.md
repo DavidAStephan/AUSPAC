@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a1f9f31c (WORKING TREE DIRTY — §1.-81/§1.-82/§1.-83 all uncommitted) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-21 -->
 
-**Read first, in order:** register §1.-82 and §1.-83; `dd_twin/README.md` (the two new §1.-82/§1.-83
+**Read first, in order:** register §1.-82 and §1.-83; `auspac/README.md` (the two new §1.-82/§1.-83
 bullets and every measured trap above them); the memos and pre-registered rules under
 `research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/` — `FINDINGS.md` then `FINDINGS_step_ii.md`.
 Memory: `project_dd_twin_commodity_drift_2026_08_21`, `project_dd_twin_pf_horizon_2026_08_21`.

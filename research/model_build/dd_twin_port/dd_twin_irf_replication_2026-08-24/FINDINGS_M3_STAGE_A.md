@@ -30,7 +30,7 @@ now prints that sentence under every run rather than leaving it to a reader.
 ## §1 ⚖ THE RULING: OPTION (a) RESYNC — AND IT BOUGHT LESS THAN THE DRIVER PREDICTED
 
 The principal ruled §1(a): recompute the comparator from production's compiled values at the
-**live** `b0_*`, read-only. **`dd_twin/aux/regen_prod_h.py` is that instrument** — a MATLAB-free
+**live** `b0_*`, read-only. **`auspac/aux/regen_prod_h.py` is that instrument** — a MATLAB-free
 reimplementation of Dynare 7.0's `hVectors.m` / `buildGmatrixWithAlphaAndBeta.m` / `a2alpha.m` /
 `iota.m`, which parses each satellite `.mod`, builds the companion `H = A0⁻¹A1`, and evaluates
 Brayton–Tinsley's h.
@@ -120,7 +120,7 @@ Ported from `CORE_proof/*.ported` as **V2**, `PORT_SPEC_ih.md`'s recommended for
   value for a **belief** equation. Check N adjudicates the divergence DELIBERATE
   (`satellite_fidelity_pin.txt:57-58`): the live target routes the rate through `uc_h_gap`, which
   the companion does not carry, so the companion carries `a_ih_i = −0.004966` instead.
-- ✅ **`dd_twin/psat.m`** now reads such coefficients **from the satellite**; `pprod()` would
+- ✅ **`auspac/psat.m`** now reads such coefficients **from the satellite**; `pprod()` would
   return 0 and silently re-create the defect. A live cross-check asserts `a_ih_uc_w` and the
   satellite's `a_ih_i` are the same object.
 - ✅ **`AU_U_GAP`'s sign flip — the thing that reverted the original port — IS REPAIRED** by the

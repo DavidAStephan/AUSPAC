@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""apply_8_3.py -- LEDGER ROW 8.3 (2026-09-13, WORKFLOW_dd_twin_THREE_REGIME_PRODUCTION §4 Phase 8).
+"""apply_8_3.py -- LEDGER ROW 8.3 (2026-09-13, WORKFLOW_dd_auspac_THREE_REGIME_PRODUCTION §4 Phase 8).
 DERIVED from apply_3_3_rlong.py (kept unchanged as the record), re-based onto HEAD after rows 8.4
 (§1.-415) and 8.2 (§1.-416) landed. research/model_build/dd_twin_port/lean/ROW_8.3.md carries the prereg. WHAT CHANGED vs 3.3:
   * R1-R11 UNCHANGED, all fourteen of those anchors dry-run against HEAD and matched exactly once.
@@ -18,7 +18,7 @@ DERIVED from apply_3_3_rlong.py (kept unchanged as the record), re-based onto HE
   * R14 RE-ANCHORED: fragility_probe.m's ARM_A comment was restated by row 8.2.
   * R15-R19 NEW, prose only: five sites still asserting "alpha_s_rlong NOT PORTED" that 3.3 never
     reached, restated [superseded 2026-09-13, row 8.3] -- never deleted.
-  * R20 NEW, dd_twin/model/build_joint_mce.m: in any FIN-ON build (the HY exhibit's), AU_RLONG_DIFF's
+  * R20 NEW, auspac/model/build_joint_mce.m: in any FIN-ON build (the HY exhibit's), AU_RLONG_DIFF's
     AU half reads the MODEL-CONSISTENT 10-y, not the belief PV. Production's REGIME=2 branch makes
     pv_i forward (au_pac.mod:2827) and alpha_s_rlong reads i_10y_eh = pv_i + tp + cp_gap (:2833), so
     under HY the leg must read Form A's expected-path half. Substitution is EXACT and adds no lead:
@@ -58,10 +58,10 @@ import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-FMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.mod')
-FM   = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.m')
-FRGP = os.path.join(REPO, 'dd_twin', 'probes', 'fragility_probe.m')
-BJM  = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
+FMOD = os.path.join(REPO, 'auspac', 'blocks', 'financial.mod')
+FM   = os.path.join(REPO, 'auspac', 'blocks', 'financial.m')
+FRGP = os.path.join(REPO, 'auspac', 'probes', 'fragility_probe.m')
+BJM  = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
 
 APPLY = '--apply' in sys.argv
 
@@ -98,7 +98,7 @@ n_m = 0
 n_frgp = 0
 
 # =====================================================================================================
-# ---- dd_twin/blocks/financial.mod ----------------------------------------------------------------
+# ---- auspac/blocks/financial.mod ----------------------------------------------------------------
 # =====================================================================================================
 
 # R1 -- varexo: AU_PI_C, the FOURTH foreign read this block never declared before.
@@ -158,7 +158,7 @@ RLONG_EQ = (
 "  //                     - ((ibar_us(-1)-i_ss_us+ustp_gap(-1))-(pi_us(-1)-pi_ss_us)) )\n"
 "  //\n"
 "  // cp_gap CANCELS EXACTLY: au_pac.mod:2833's i_10y_eh = pv_i + tp + cp_gap + eps_10y makes the\n"
-"  // AU half (pv_i(-1)-i_ss)+(tp(-1)-tp_ss)+eps_10y(-1)-(pi_c(-1)-pi_ss_au) -- the twin needs NO\n"
+"  // AU half (pv_i(-1)-i_ss)+(tp(-1)-tp_ss)+eps_10y(-1)-(pi_c(-1)-pi_ss_au) -- the auspac needs NO\n"
 "  // AU_CP_GAP wiring and this equation MUST NEVER read it (C-R2 greps for its absence).\n"
 "  //\n"
 "  // eps_10y DROPPED, DISCLOSED: no certified shock in the 145-leg battery is eps_10y, so the\n"
@@ -186,7 +186,7 @@ RLONG_EQ = (
 "  //\n"
 "  // RESIDUAL-FREE: production carries no shock on this bracket (Check H reads AU_RLONG_DIFF).\n"
 "  //\n"
-"  // THE HISTORY BASE, DISCLOSED: au_pi_ss is a model CONSTANT; the twin's AU_PI_C history is\n"
+"  // THE HISTORY BASE, DISCLOSED: au_pi_ss is a model CONSTANT; the auspac's AU_PI_C history is\n"
 "  // DATA-DRIVEN with a drifting mean, so (AU_PI_C - au_pi_ss) is NOT zero-mean on history where\n"
 "  // production's bracket has SS 0. A constant/level shift cancels exactly in every IRF (linear\n"
 "  // model, no leg affected); AU_S_GAP's PF terminal path inherits 8.889x AU_PI_C's own PF\n"
@@ -239,7 +239,7 @@ fmod = sub(fmod,
 n_mod += 1
 
 # =====================================================================================================
-# ---- dd_twin/blocks/financial.m --------------------------------------------------------------------
+# ---- auspac/blocks/financial.m --------------------------------------------------------------------
 # =====================================================================================================
 
 # R9 -- the AU_RLONG_DIFF HISTORY block, right after h7_win (STEP H has already computed
@@ -300,7 +300,7 @@ RLONG_HISTORY = (
 "fprintf('financial ROW 3.3 (C-R1): mean = %.6f, sd(AU_RLONG_DIFF) = %.6f vs sd(AU_PV_I) = %.6f, sd(AU_PI_C) = %.6f\\n', ...\n"
 "        r34_mean, r34_sd, r34_sd_pv_i, r34_sd_pi_c);\n"
 "\n"
-"% C-R2: the twin bracket does NOT read AU_CP_GAP (word-boundary grep = 0 in the COMPILED\n"
+"% C-R2: the auspac bracket does NOT read AU_CP_GAP (word-boundary grep = 0 in the COMPILED\n"
 "% equation). au_pac.mod:2833: i_10y_eh = pv_i + tp + cp_gap + eps_10y, so the AU half of\n"
 "% alpha_s_rlong's bracket is (pv_i-i_ss)+(tp-tp_ss)+eps_10y-(pi_c-pi_ss_au) -- cp_gap CANCELS\n"
 "% EXACTLY against i_10y_eh's own +cp_gap term and must never be read here.\n"
@@ -460,7 +460,7 @@ ROW33_REPORT + "fprintf(fid, '\\nestimated (dyn_ols):\\n');\n")
 n_m += 1
 
 # =====================================================================================================
-# ---- dd_twin/probes/fragility_probe.m ----------------------------------------------------------------
+# ---- auspac/probes/fragility_probe.m ----------------------------------------------------------------
 # =====================================================================================================
 
 # R14 -- au_s_rlong joins ARM_A (a ported structural gain, same class as au_s_uip).
@@ -509,7 +509,7 @@ fm = sub(fm,
 n_m += 1
 
 # =====================================================================================================
-# ---- R20 (NEW, row 8.3): dd_twin/model/build_joint_mce.m -- the rlong leg under FIN-ON ------------
+# ---- R20 (NEW, row 8.3): auspac/model/build_joint_mce.m -- the rlong leg under FIN-ON ------------
 # =====================================================================================================
 BJM_OLD = (
 "    fin.line = hit;\n"

@@ -1,11 +1,11 @@
 function ir2_f1_state()
 % 2026-10-06: TOL env -- 'default' leaves Dynare's dynatol/maxit (as the evaluation harness does); else the tight setting below.
 % ir2_f1_state -- IR2.F1 (F2), DIAGNOSIS ONLY: which global state does the forecast evaluation's WALL4 inversion step leave behind that makes
-% the next simul_backward_model fail? (2011Q1 T0: twin_baseline -> simulate = OK; twin_baseline -> inversion re-simulation -> simulate = errorcode 4.)
+% the next simul_backward_model fail? (2011Q1 T0: auspac_baseline -> simulate = OK; auspac_baseline -> inversion re-simulation -> simulate = errorcode 4.)
 % Reproduces forecast_eval_origin.m's inversion_wall body (a COPY, scratch, read-only intent), snapshots M_/options_/oo_ before and after it,
 % lists every changed top-level field, then restores each changed field alone and re-runs the forecast simulation.
-% Writes evidence/ir2/F1/state_diag.txt. CWD: dd_twin/model.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f1_state: CWD must be dd_twin/model');
+% Writes evidence/ir2/F1/state_diag.txt. CWD: auspac/model.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f1_state: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'blocks')); addpath(fullfile(root, 'scenario'));
 here = fileparts(mfilename('fullpath')); addpath(fullfile(here, 'newton_shim'));
 addpath(fullfile(root, '..', 'research', 'forecasting/forecast_evaluation_2026-10-01', 'tools'));   % pe_eval_names
@@ -13,11 +13,11 @@ fd = fopen(fullfile(here, '..', 'evidence', 'ir2', 'F1', ['state_diag_' getenv('
 global M_ options_ oo_ %#ok<GVMIS>
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 tolmode = getenv('IRF1_TOL'); if ~strcmp(tolmode, 'default'), options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200; end
-setenv('TWIN_LAUNCH', '2011Q1'); c0 = onCleanup(@() setenv('TWIN_LAUNCH', ''));
+setenv('AUSPAC_LAUNCH', '2011Q1'); c0 = onCleanup(@() setenv('AUSPAC_LAUNCH', ''));
 H = 40;
-evalc('[init, innov0, exon, last, desc] = twin_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
+evalc('[init, innov0, exon, last, desc] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
 fprintf(fd, 'ir2_f1_state | %s | launch %s | tol %s: dynatol.f %g x %g maxit %d solve_algo %d\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), char(last), tolmode, options_.dynatol.f, options_.dynatol.x, options_.simul.maxit, options_.solve_algo);
-fprintf(fd, 'A. forecast right after twin_baseline: %s\n', try_sim(init, H, innov0));
+fprintf(fd, 'A. forecast right after auspac_baseline: %s\n', try_sim(init, H, innov0));
 M0 = M_; O0 = options_; R0 = oo_;
 % ---- the inversion_wall body (forecast_eval_origin.m:104-125), copied
 R = desc.residuals;

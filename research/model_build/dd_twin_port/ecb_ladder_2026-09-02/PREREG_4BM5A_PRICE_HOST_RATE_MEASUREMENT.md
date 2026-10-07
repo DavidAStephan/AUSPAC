@@ -23,7 +23,7 @@ with a test that can come back the other way:
 They are not exclusive. The deliverable is the SHARE of each, with numbers, and the reading `[stated]` from those numbers.
 
 ## §1 WHAT IS BUILT — one probe, no model change
-`dd_twin/probes/pf_price_host_rate_probe.m` → `dd_twin/probes/pf_price_host_rate_probe_report.txt`. It runs
+`auspac/probes/pf_price_host_rate_probe.m` → `auspac/probes/pf_price_host_rate_probe_report.txt`. It runs
 `pf_exhibit_setup(200, bwfn)` (the exhibits' own chain: default baseline, MCE build, PESTAR at 2T = 400, so its
 default path IS the battery's), with `bwfn` running the BACKWARD twin over the same 400 quarters on the same baseline
 while the backward model is current. Then:
@@ -93,7 +93,7 @@ verbatim in the report (the error is the measurement, trap 33) and does not abor
 
 ---
 
-# OUTCOME — **MEASURED. THE 1.35 %/q IS THE JOINT MODEL's ON THE SHIPPED BASELINE, NOT THE INSTRUMENT's (0.00 %); AND THE TARGET's DRIFT IS ITS OWN TREND HALF's TO 4.7e-7.** Probe `dd_twin/probes/pf_price_host_rate_probe.m` → `pf_price_host_rate_probe_report.txt` (run 2, 13:18; run 1 archived as `pf_price_host_rate_probe_report_RUN1.txt`). Register §1.-292. No battery (no model change); `diff_legs.py` 0 of 145 by construction (checked in the closing pass of part (b)).
+# OUTCOME — **MEASURED. THE 1.35 %/q IS THE JOINT MODEL's ON THE SHIPPED BASELINE, NOT THE INSTRUMENT's (0.00 %); AND THE TARGET's DRIFT IS ITS OWN TREND HALF's TO 4.7e-7.** Probe `auspac/probes/pf_price_host_rate_probe.m` → `pf_price_host_rate_probe_report.txt` (run 2, 13:18; run 1 archived as `pf_price_host_rate_probe_report_RUN1.txt`). Register §1.-292. No battery (no model change); `diff_legs.py` 0 of 145 by construction (checked in the closing pass of part (b)).
 
 | # | predicted | measured | |
 |---|---|---|---|

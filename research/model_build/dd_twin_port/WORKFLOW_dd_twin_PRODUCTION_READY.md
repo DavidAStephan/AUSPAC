@@ -18,7 +18,7 @@ as milestones seal; do not renumber within a stage.
 3. **The BGP requirement**: *"a balanced growth path where everything is growing at our
    assumed pop+prody rates … (to a very small degree of precision) growth in potential is
    the same as growth in value-added is the same as the growth in expenditure."* The
-   acceptance instrument is `dd_twin/probes/bgp_coherence_probe.m` — **both pairs walled and
+   acceptance instrument is `auspac/probes/bgp_coherence_probe.m` — **both pairs walled and
    PASSING since M8A** (economy 0.0143 < 0.05; sector 0.0644 < 0.20). Stage 2 exists to
    shrink the remaining measured seams to the economy pair's precision.
 4. **2026-08-31 rulings consumed**: trend-ON terminal PE (SEALED); the R2 level-leg closure

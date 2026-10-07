@@ -1113,7 +1113,7 @@ model;
   // [G] the two import-content absorption indices in DEVIATION-GROWTH form. AU_IAD is
   // production's `iad` (:2993) and AU_IAD_E its energy twin `iad_e` (:2996); the twin
   // carries both as log-level indices built in build_dbase.m from the SAME I-O primitives
-  // (dd_twin/iad_weights.m), so their deviation growth is production's object.
+  // (auspac/iad_weights.m), so their deviation growth is production's object.
   // ⭑⭑⭑ GATE 1, RULED: `iad_e` IS AN EQUATION, NOT A SERIES. The driver held a 1.1%
   // residue open as the one place a `DATA:` row might be earned, because no energy-import
   // VOLUME series exists in the repo. That is TRUE and IRRELEVANT — this equation reads no

@@ -17,7 +17,7 @@
 > ## ✅ STATUS 2026-08-26 — §1 RULED AND BUILT, §2 ADJUDICATED, STAGE A COMPLETE.
 > Register **§1.-176**; findings `research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/FINDINGS_M3_STAGE_A.md`.
 > Twin `f2f994491e73` → **`a88a837bf64d`**. Nothing committed.
-> - **§1 → option (a) RESYNC**, built as `dd_twin/aux/regen_prod_h.py` (validated to **8.3e-17**
+> - **§1 → option (a) RESYNC**, built as `auspac/aux/regen_prod_h.py` (validated to **8.3e-17**
 >   against production's six frozen vectors). ⛔ **It is a NO-OP for five of six blocks** — only
 >   `ih` had PAC drift — so the driver's premise that all three lacked a valid comparator is
 >   **CORRECTED**: `ib_nm`'s and `n_nm`'s scores were real all along.
@@ -52,7 +52,7 @@ evidence for everything below — and the six `PORT_SPEC_*.md` beside it.
   `pQ_nm` 73.5 — all three LIVE. `ib_nm` 5.3, `ih` 1.1, `n_nm` 14.9 — all three **DORMANT**.
 - **TOTALGAP 99** = DEFECT **26** + ATTRIBUTED-UNPORTED **73**. INSIDE 12, ATTRIBUTED-LEDGER 0.
 - Guards **V/T/X/L/R/S/C/B PASS**; **Z FAIL(26)** by design; `CONTROLS: ALL FIRE`;
-  **PILOT GATE: ALL PASS**; battery clean, no aborts (`dd_twin/M2STAGE3D.done`).
+  **PILOT GATE: ALL PASS**; battery clean, no aborts (`auspac/M2STAGE3D.done`).
 - ⛔ **TWO RATCHETS LEFT DELIBERATELY FAILING FOR YOU** — see §2.
 
 ## §1 ⚖⚖ THE DECISION THAT GATES EVERYTHING ELSE — and it is the principal's
@@ -116,11 +116,11 @@ written, carries §4's seven items, and two carry findings that change the job:
   ρ=0.9863 was an artefact of estimating non-demeaned population growth against production's
   compiled `rho_pop` = 0.5579). ⚠ Its `AU_U_GAP` sign is the kill risk and the spec refuses to
   guess it.
-- **`ih`** — `PORT_SPEC_ih.md`. Sources already exist in `dd_twin/CORE_proof/*.ported`. ⭑ Its §(b)
+- **`ih`** — `PORT_SPEC_ih.md`. Sources already exist in `auspac/CORE_proof/*.ported`. ⭑ Its §(b)
   **REFUSES** the best-scoring option (`a_ih_y*w_qn_nm`, REPRODUCED 26.08 %) as anti-faithful —
   *"only argument for it is the score"*. Keep that refusal.
 - **`ib_nm`** — `PORT_SPEC_ib_nm.md`. 75.8 % shared core + one equation; recipe exists as M2
-  Amendment 3 under `dd_twin/M2c_killed/`.
+  Amendment 3 under `auspac/M2c_killed/`.
 
 **STAGE B — M3 proper**, which several M2 disclosures now name as the blocker:
 `yhat_nmk_gap` and `yhat_dw_gap` (non-market and dwellings VA gaps) are MISSING from every block's
@@ -132,14 +132,14 @@ so. Do not nudge it — fix the object.
 ## §4 HOW TO RUN IT — the machinery M2 built, and what it CANNOT see
 
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>    # block -> build_joint -> Check B, <1 min
-zsh dd_twin/run_step.sh <tag>                   # the full battery, ~15 min
+zsh auspac/run_block_check.sh <block> <tag>    # block -> build_joint -> Check B, <1 min
+zsh auspac/run_step.sh <tag>                   # the full battery, ~15 min
 ```
 ⭑ `build_joint` is IN the block loop deliberately: Check B reads the JOINT model, so a block run
 alone scores the PREVIOUS wiring and reports "no change" for a port that landed.
 
 ⛔⛔ **THE BLOCK CHECK STRUCTURALLY CANNOT SEE THREE THINGS, and each cost a 15-minute battery:**
-1. **`dd_twin/pe_eval_names.m`** — called by `pilot_gate` and `twin_baseline`, never by a block.
+1. **`auspac/pe_eval_names.m`** — called by `pilot_gate` and `twin_baseline`, never by a block.
    ⚠ **Never put a comment-only line inside its cell braces**: `...` continues a row but a
    comment line does not, and the next entry starts a SECOND ROW. The error points at
    `names = {`, not at the comment.
@@ -150,7 +150,7 @@ alone scores the PREVIOUS wiring and reports "no change" for a port that landed.
    `h_pac_<prefix>_component*_var_*` names.** Two asserts now fail loudly instead of dying inside
    `pval` — they were added because this cost a full battery.
 3. **`parity/*.m` readers of retired parameters** — `tot_parking` read `au_ib_m_o_drift` after the
-   port deleted it. **Grep the whole of `dd_twin/` for any parameter you retire.**
+   port deleted it. **Grep the whole of `auspac/` for any parameter you retire.**
 
 **ADDING THE SHARED CORE TO A BLOCK — the integration cost `prices` paid, so you don't:**
 - It is **THREE includes, not one**: `belief_core_decl.inc` after the `parameters` block,
@@ -180,7 +180,7 @@ alone scores the PREVIOUS wiring and reports "no change" for a port that landed.
 5. **SEPARATE INSTRUMENT FROM PORT IN EVERY NUMBER YOU QUOTE.** Of `pQ_nm`'s 2.2 → 73.5 %, about
    2.8 pp is measurement completion. The pin says so.
 6. **A BRIDGE WITHOUT A `STATE` ENTRY IS DEAD CODE THAT READS AS A FIX** (the `yhat_us` pair).
-7. **BACK UPS INSIDE `dd_twin/` ARE SCANNED AS LIVE SOURCE.** Suffix them (`.presession`), or
+7. **BACK UPS INSIDE `auspac/` ARE SCANNED AS LIVE SOURCE.** Suffix them (`.presession`), or
    Check T/R adjudicate your own backups.
 
 ## §6 NON-NEGOTIABLES

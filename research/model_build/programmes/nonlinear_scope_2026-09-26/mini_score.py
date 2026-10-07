@@ -1,7 +1,7 @@
 # score a DIAGNOSTIC (mini) lr report with check_lr_neutrality.evaluate's own rules (R75/R96/R99), by giving a temp copy the
 # completion token. The subset's ROW SET SHRANK line is expected for a mini and ignored; everything else is the checker's verdict.
 import sys, os, re, tempfile
-sys.path.insert(0, 'aux')   # run from dd_twin/: python3 ../research/model_build/programmes/nonlinear_scope_2026-09-26/mini_score.py [report]
+sys.path.insert(0, 'aux')   # run from auspac/: python3 ../research/model_build/programmes/nonlinear_scope_2026-09-26/mini_score.py [report]
 import check_lr_neutrality as c
 src = sys.argv[1] if len(sys.argv) > 1 else c.REPORT
 t = open(src, encoding='utf-8', errors='replace').read()

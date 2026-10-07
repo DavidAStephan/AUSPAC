@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-111 → PASS 12 selected **`tolrel` = 1e-13** → here. **This is the first pass in the
-chain that CHANGES A DEFAULT.** One line in `dd_twin/model/pf_solve_twin.m`: `TOL_REL = 1e-12` →
+chain that CHANGES A DEFAULT.** One line in `auspac/model/pf_solve_auspac.m`: `TOL_REL = 1e-12` →
 `1e-13`. The 1e-10 correctness wall is **not** touched. Production untouched. Nothing committed.
 
 ## What PASS 12 selected, and by a rule fixed before the run
@@ -32,7 +32,7 @@ so the flaw strengthens 1e-13 over 1e-14 rather than changing the answer.
 ## The change, and it is one line
 
 ```
-dd_twin/model/pf_solve_twin.m:  TOL_REL = 1e-12;   ->   TOL_REL = 1e-13;
+auspac/model/pf_solve_auspac.m:  TOL_REL = 1e-12;   ->   TOL_REL = 1e-13;
 ```
 
 `'absolute'` and `'derived'` modes are **untouched** (§1.-95's prohibition on redefining the pinned

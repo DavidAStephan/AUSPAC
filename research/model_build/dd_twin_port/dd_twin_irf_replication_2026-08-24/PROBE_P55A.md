@@ -67,8 +67,8 @@ FAILS**; that rung's increment is the culprit and the rungs above it are not run
 verdict is already determined. If **L0 fails**, no speed is implicated and the finding is H3 or the
 structure — a different and more important measurement.
 
-⚠⚠⚠ **BOTH SOURCES ARE EDITED AT EVERY RUNG** — `dd_twin/model/consumption_joint.mod` *and*
-`dd_twin/simulation/estimation/<block>/parameter-values.inc`. `pf_phase0_probe:64` →
+⚠⚠⚠ **BOTH SOURCES ARE EDITED AT EVERY RUNG** — `auspac/model/consumption_joint.mod` *and*
+`auspac/simulation/estimation/<block>/parameter-values.inc`. `pf_phase0_probe:64` →
 `build_joint_pf` aggregates the estimation folder; `pf_phase2_probe:87` → `build_joint_mce()`
 **transforms `consumption_joint.mod`** and never reads that folder (P54's silent no-op, driver §3).
 **A result identical in the 4th significant figure to the killed pass is a broken probe, never a
@@ -87,7 +87,7 @@ finding.**
   NATIVE `au_pq_ulc_sr` = −0.0159, so it contributes ≈ +1e-6 fraction/q. Numerically those rungs
   are the pre-P55 equation to within that.
 - ⚠ The probe **desyncs the block reports from the live set**, so Check V would read a value
-  mismatch while it runs. Stated here. `dd_twin/` is restored to HEAD at the end of the session
+  mismatch while it runs. Stated here. `auspac/` is restored to HEAD at the end of the session
   regardless of the outcome, and the guards are re-run to prove the restore.
 - Hand-editing the GENERATED `consumption_joint.mod` is a **probe-only** action; it desyncs the
   file from the twin object's stamp for the duration.

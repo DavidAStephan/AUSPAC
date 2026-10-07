@@ -1,5 +1,5 @@
 function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
-% pf_termpe — the twin's PF TERMINAL CONDITION for the forward expectation states,
+% pf_termpe — the auspac's PF TERMINAL CONDITION for the forward expectation states,
 % derived from the model's own no-shock path. Register §1.-81.
 %
 %   [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn)          % mode 'own' (DEFAULT since row 4b-M5)
@@ -13,7 +13,7 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 %
 % whose forward solution is  PE_t = sum_k ((1-ec)*beta)^k * ec * dTARGET_{t+k}.  §1.-80
 % pinned PE_{T+1} = 0. That is the correct terminal condition for a STATIONARY target and
-% the wrong one here: the twin is in dd/LEVELS space and its targets DRIFT (§1.-72 — no
+% the wrong one here: the auspac is in dd/LEVELS space and its targets DRIFT (§1.-72 — no
 % balanced growth path), so for a target growing at g the stationary expectation is
 %
 %     PE* = ec*g / (1 - (1-ec)*beta)
@@ -21,12 +21,12 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % and a wrong terminal value decays backward at (1-ec)*beta per quarter.
 %
 % ⛔ [SUPERSEDED 2026-08-24 by commit 764c55ae (§1.-157); CAUGHT 2026-09-07, ladder row 5.6f,
-% register §1.-354] this sentence continued: "which at beta = 0.98 and the twin's own estimated
+% register §1.-354] this sentence continued: "which at beta = 0.98 and the auspac's own estimated
 % speeds is slow — half-lives of 4 to 14 quarters, so at the slow end a terminal error is still
 % 13% of itself 40 quarters earlier."
 %
 % ⭐⭐ IT WAS TRUE WHEN IT WAS WRITTEN. At cdcb0908 (2026-08-21, §1.-81) this file's own
-% consumption_joint_mce.mod carried TEN PE hosts on the twin's ESTIMATED ec speeds, whose
+% consumption_joint_mce.mod carried TEN PE hosts on the auspac's ESTIMATED ec speeds, whose
 % slowest was au_ecm_pac_g = 0.0283618. That band is [4.26, 14.15] quarters and the slow end
 % keeps 14.1 % of a terminal error over forty quarters — "4 to 14", and 13 % for 14.1 %.
 % It stopped being true at 764c55ae, which RE-PINNED the ec speeds to production's values and
@@ -68,12 +68,12 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % (derived, consumption_joint_mce.mod); the 0.89-1.18 ratio has not been re-measured on them.
 %
 % ⚠ WHAT IT IS *NOT*. It is NOT why the 2T solve failed — that was an absolute
-% convergence wall below the double-precision floor (`pf_solve_twin`'s header). §1.-80
+% convergence wall below the double-precision floor (`pf_solve_auspac`'s header). §1.-80
 % named the terminal condition by elimination and the elimination was wrong. It is fixed
 % here because it is wrong, not because it was the blocker.
 %
 % ⚠ g IS MEASURED, NEVER TYPED, and it is measured from THAT HOST'S OWN TARGET on the
-% twin's own no-shock baseline — the §1.-70 pinning doctrine ("pin to the model's own
+% auspac's own no-shock baseline — the §1.-70 pinning doctrine ("pin to the model's own
 % sustained moments") applied to a boundary condition.
 %
 % INPUTS   binfo  from build_joint_mce (hosts, ec parameter names, target names, beta,
@@ -168,7 +168,7 @@ end
 % in mode 'typed')
 iELS = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
 assert(~isempty(iELS), ...
-    ['pf_termpe: AU_ELS_L is not in the MCE model, so the twin''s real balanced growth rate ' ...
+    ['pf_termpe: AU_ELS_L is not in the MCE model, so the auspac''s real balanced growth rate ' ...
      'cannot be read (it anchors the REPORTED typed rates and the band instrument''s p).']);
 dE = diff(Y(iELS, mlP+(1:Tn)));
 gR = mean(dE);

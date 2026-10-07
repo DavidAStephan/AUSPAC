@@ -14,7 +14,7 @@
 
 | tier | line | blocks how |
 |---|---|---|
-| EXACT | **D0** long-run neutrality — LR1 population, LR2 participation / hours / NAIRU / efficiency, LR3 temporary shocks, LR4 permanent target | wall in every regime; a NEW failure kills; standing failures OPEN with an owner in `dd_twin/aux/lr_pin.txt` |
+| EXACT | **D0** long-run neutrality — LR1 population, LR2 participation / hours / NAIRU / efficiency, LR3 temporary shocks, LR4 permanent target | wall in every regime; a NEW failure kills; standing failures OPEN with an owner in `auspac/aux/lr_pin.txt` |
 | BALLPARK | **D2′** plausibility (R58), **D3** class sign (clause 3′ + R50/R54/R59), **D4** anticipation (HY/MCE) | walls; the inside-band count and D2c are printed disclosures with no target |
 | FEATURES | the §6 feature list (Phase F), Check C re-based to features | an ABSENT-live feature needs a DATA-BLOCKED or OUT-OF-CHARTER ground |
 
@@ -22,10 +22,10 @@ Harness walls (W1/W2/W3a–e, E2/E3, TIER-1 monetary sign, BGP, PILOT, identity 
 
 ## Instruments
 
-- `dd_twin/probes/run_lr_probe.m` → `lr_probe.m` → `dd_twin/probes/lr_neutrality_report.txt` (14 arms × R0/MCE/HY at T = 400,
+- `auspac/probes/run_lr_probe.m` → `lr_probe.m` → `auspac/probes/lr_neutrality_report.txt` (14 arms × R0/MCE/HY at T = 400,
   deviations at T/2 and T). Runs after the class table in `run_step.sh` (it parses the class table's normalised impulses).
-- `dd_twin/aux/check_lr_neutrality.py` (self-test 10/10) — D0; recomputes every verdict from the printed numbers.
-- `dd_twin/aux/check_three_regime.py` (self-test 22/22) — calls D0; exit token `EXIT CONDITION MET (charter §13) -- D0-D5 PASS`.
+- `auspac/aux/check_lr_neutrality.py` (self-test 10/10) — D0; recomputes every verdict from the printed numbers.
+- `auspac/aux/check_three_regime.py` (self-test 22/22) — calls D0; exit token `EXIT CONDITION MET (charter §13) -- D0-D5 PASS`.
 
 ## Phases and exits
 

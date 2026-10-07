@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 0300e7bc978c01d13b14fa610c7af2036f382544 (UNCHANGED by this pass) | repo-head: 787e3e89 | written: 2026-08-24 -->
 
 Rule `RULING_R4_DELEGATED.md`. **No model file was touched by this pass** — `git hash-object
-dd_twin/model/consumption_joint.mod` is unchanged at `0300e7bc978c…`, so every number below is the
+auspac/model/consumption_joint.mod` is unchanged at `0300e7bc978c…`, so every number below is the
 effect of REMOVING EXCUSES and nothing else. That separation was pre-registered in the ruling's own
 closing clause and is why the battery was re-run before P65 rather than after.
 
@@ -35,7 +35,7 @@ route to a block **R3 §5 had no step for**. That is the coverage gap, measured 
 
 ## §2 CHECK L, BUILT AND RUN — and it found more than the hand pass did
 
-`dd_twin/aux/check_ledger_freshness.py` (**Check L**) parses each ledger row's cited `A vs B`
+`auspac/aux/check_ledger_freshness.py` (**Check L**) parses each ledger row's cited `A vs B`
 numbers and resolves them against the compiled twin. First run: **five** rows licensing on paid
 grounds — `UP-mining`, `UP-employment`, `UP-housing`, `UP-pQ`, `UP-exports`. **Two of those
 (`UP-employment`, `UP-pQ`) the hand pass that wrote R4 had missed**, which is the argument for the

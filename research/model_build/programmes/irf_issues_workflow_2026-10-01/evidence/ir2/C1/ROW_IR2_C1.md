@@ -28,7 +28,7 @@ The TARGET falls −0.64 on impact and stays −0.57..−0.63 for the 16 quarter
 consumption, so a G expansion lowers the consumption target at once, one-for-one with G's non-market content. The real-wage and
 property legs partly offset it (+0.16..+0.45, +0.14..+0.23 early).
 **INHERITED:** the frozen reference builds `ln_QN_g`, "cumulated tax-financed government output, netted out of the c_hat income base"
-(`archive/au_pac.mod:2435`); the twin's block ports it in levels (`dd_twin/blocks/consumption.mod:46`). No register entry rules on the term
+(`archive/au_pac.mod:2435`); the twin's block ports it in levels (`auspac/blocks/consumption.mod:46`). No register entry rules on the term
 itself (searched `w_nm_g`, `HH_YPOT`).
 **Class:** a ported design choice — households treat tax-financed public output as lowering their permanent income immediately (a
 Ricardian-flavoured anchor); the euro-area papers' consumption RISES (+0.94..+1.55 in ECB-MC). Not a code defect; a specification question.

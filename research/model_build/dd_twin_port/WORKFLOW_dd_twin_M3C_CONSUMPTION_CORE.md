@@ -20,13 +20,13 @@ this step should imitate), and `PORT_SPEC_c.md`.
   MEAN(RESYNC) **99.6 %**: `ib_nm` 98.83, `ih` 99.96, `n_nm` 99.99. Sign **21/21** on LIVE.
 - Guards **V/T/L/R/S/C/B PASS**; **Y 1 hit PRE-EXISTING** (`fiscal.m:36`, untouched since before
   §1.-176); **Z FAIL(31)**; `CONTROLS: ALL FIRE`; `PILOT GATE: ALL PASS`; battery clean, zero
-  aborts (`dd_twin/M3B2.done`), and it **reproduced bit-identically** across two full runs.
+  aborts (`auspac/M3B2.done`), and it **reproduced bit-identically** across two full runs.
 - **COVERAGE 27/377 = 7.2 %** (Check C). **TOTALGAP 103, DEFECT 29, INSIDE 8.**
 
 ## §1 ⚖ THE TWO DECISIONS STILL OUTSTANDING — they are the principal's, and they are stale by two sessions
 
 1. **TOTALGAP 99 → 103 and INSIDE 12 → 8**, left FAILING on purpose at §1.-176 with all twelve leg
-   movements written into `dd_twin/aux/equivalence_pin.txt`. §1.-167(1) says a **tightening** that
+   movements written into `auspac/aux/equivalence_pin.txt`. §1.-167(1) says a **tightening** that
    shows as a worse score should be re-pinned; a genuine **regression** should not. The four INSIDE
    departures still need adjudicating individually — `eps_pop_bar/gdp_pct` and
    `eps_pop_bar/imports_pct` especially, since `a_n_pop = 1` was absent from the twin entirely
@@ -57,7 +57,7 @@ carrying the ported target law (`AU_IH_HAT`, `AU_N_HAT`, `AU_PQ_HAT`, `AU_IB_NM_
 **`c` IS DIFFERENT, and the reason is measured, not stylistic** `[stated]`:
 
 > **production's own `h_pac_c_var_c_hat_lag_1` is EXACTLY 0.00000000** — verified against the
-> resynced comparator (`dd_twin/aux/prod_h_resync.json`), which reproduces production's frozen
+> resynced comparator (`auspac/aux/prod_h_resync.json`), which reproduces production's frozen
 > vectors to 8.3e-17.
 
 ⇒ **an `AU_C_HAT` state would be decoration.** `c`'s loose-component structure is already right.
@@ -126,9 +126,9 @@ this, per the standing programme §6 item 4.
 
 ## §5 HOW TO RUN IT
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>    # block -> build_joint -> Check B, <1 min
-zsh dd_twin/run_step.sh <tag>                   # the full battery, ~15 min
-python3 dd_twin/aux/regen_prod_h.py --validate  # the comparator's own control, MATLAB-free
+zsh auspac/run_block_check.sh <block> <tag>    # block -> build_joint -> Check B, <1 min
+zsh auspac/run_step.sh <tag>                   # the full battery, ~15 min
+python3 auspac/aux/regen_prod_h.py --validate  # the comparator's own control, MATLAB-free
 ```
 ⭑ **`build_joint` is IN the block loop deliberately** — Check B reads the JOINT model, so a block
 run alone scores the PREVIOUS wiring and reports "no change" for a port that landed.
@@ -146,7 +146,7 @@ STAGE B's core edit the four core blocks were re-run; reading Check B in between
    block **after** the port landed and the report token was written, and skipped `dbase.save`.
 4. ⛔ **`kind` MUST BE READ, NOT ASSUMED** (`ib_m` is `dl`, forced), **the AR list is only the terms
    on `diff(<host>(-k))`**, and **a line-anchored parameter scan loses co-located assignments**.
-5. ⛔ **`pprod()` IS THE WRONG OBJECT FOR A BELIEF COEFFICIENT.** Use `dd_twin/psat.m`, which reads
+5. ⛔ **`pprod()` IS THE WRONG OBJECT FOR A BELIEF COEFFICIENT.** Use `auspac/psat.m`, which reads
    the satellite. `pprod('a_ih_i')` returns the live 0 and silently re-creates the defect the `ih`
    port exists to fix.
 6. ⭑⭑⭑ **CLASSIFY FROM THE EQUATION THE INSTRUMENT READS, NOT FROM THE NAME OR THE LIVE LAW.**

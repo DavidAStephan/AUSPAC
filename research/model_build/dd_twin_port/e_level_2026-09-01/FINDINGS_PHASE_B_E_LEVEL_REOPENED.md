@@ -209,7 +209,7 @@ over-confident version stays visible.**
 
 ## §A6 ⭐⭐ THE CHEAP MEASUREMENT §A4 ASKED FOR — DONE, AND IT NARROWS THE DECISION SHARPLY
 
-Every consumer of the two objects in `dd_twin/model/consumption_joint.mod`, classified
+Every consumer of the two objects in `auspac/model/consumption_joint.mod`, classified
 level-reading vs difference-reading. **Read, not inferred.**
 
 **`AU_S_BAR` — ZERO CONSUMERS IN THE JOINT MODEL.** It is declared (`:186`), has its own equation
@@ -245,7 +245,7 @@ certificate leg is live — but it is a ONE-LINE, ONE-CONSUMER decision, not a r
 ## §A7 ⛔ A CORRECTION TO §A3 — THE BLOCKER **WAS** NAMED, AND I MISSED IT
 
 §A3 says `e_level` has *"a **SECOND** blocker nobody had named"*. **That is wrong.**
-`dd_twin/blocks/financial.mod:384-388`, written when `AU_S_BAR` was ported, says:
+`auspac/blocks/financial.mod:384-388`, written when `AU_S_BAR` was ported, says:
 
 > *"⚠ **DISCLOSED LEVEL WEDGE**: production's `pcom_bar` is DE-DRIFTED with SS=0
 > (`au_pac.mod:3566`) and the twin's `AU_PCOM_BAR` history is the RAW log index, so **`AU_S_BAR`'s

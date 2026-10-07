@@ -1,7 +1,7 @@
 <!-- model-sha1: 748c3d2e2144d5878706cc67ae6617079fa1b14d (L164A record; DP1 §1.-680 and DP2 §1.-681 reverted) | written 2026-09-28 BEFORE apply_DP3.py ran | R140 -->
 # Pre-registration: DP3 — the oil-into-food CPI leg removed, au_food_omega = 0 (R140)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object
@@ -16,7 +16,7 @@ au_food_omega = 0.** The equation's FORM is kept (a re-estimate re-opens it by o
   au_cpi_w_food) → AU_CPI/AU_PQ. AU_P_OIL_AUD_L stays LIVE through the export-price block (AU_PI_X, AU_P_X_STAR_L), so no variable goes dead.
 - **History:** prices.m rebuilds AU_P_FOOD_STAR_L, AU_PI_AU_FOOD, AU_P_FOOD_L and AU_PI_AU with the new ω, and res_AU_PQ_C (the data-CPI
   wedge) with them; EF-C1..C4/C9 and PQ1-F assert the laws on the full history, Check H re-checks law = history.
-- **Estimators that could re-fit (every dyn_ols/sur/nls call in dd_twin/blocks/*.m read):** none reads AU_P_FOOD_*, AU_PI_AU_FOOD,
+- **Estimators that could re-fit (every dyn_ols/sur/nls call in auspac/blocks/*.m read):** none reads AU_P_FOOD_*, AU_PI_AU_FOOD,
   AU_PI_AU or AU_CPI. The price host NLS reads AU_COE, AU_PIW_GAP, AU_PI_M, AU_PQ_NM, its target, AU_RER_PQ_GAP, AU_YER; the esat_pq
   companion's states are the shared core + AU_PQ_O/PIW_GAP/PQ_HAT; policy's rule reads AU_PI_GAP (a data-stage series); wages and
   fiscal read AU_PQ (data CPI) / AU_P_C_L (core). **So the C-PV allowance is `au_food_omega` ALONE**; anything else moving is a STOP.
@@ -26,7 +26,7 @@ au_food_omega = 0.** The equation's FORM is kept (a re-estimate re-opens it by o
 
 ## Build
 `apply_DP3.py [--root <dd_twin dir>] [--dry]`: (A) `prices.m:1052` `'au_food_omega', pprod('omega_food')` → `'au_food_omega', 0` with the
-ROW DP3 comment; (B) a two-line note after EF-C6; (C) `dd_twin/aux/check_zero_lock.py` LOCK gains
+ROW DP3 comment; (B) a two-line note after EF-C6; (C) `auspac/aux/check_zero_lock.py` LOCK gains
 `dict(twin='au_food_omega', block='prices', prod=None, value=0.0, why=…R140…)` (S1 reads prices/parameter-values.inc, S2 every .mod that
 assigns it). Sentinel `ROW DP3`; E0 anchors once each; dry-run on the live tree PASS.
 
@@ -72,12 +72,12 @@ CPI +0.107); Check X/T adjudication if flagged, ground "R140, a ruled zero on an
 
 ---
 ## AMENDMENT 1 (2026-09-28, after verifier read (a) returned STOP; written during chain step 5, BEFORE step 7 and any battery)
-**Verifier STOP (the post-chain sweep line):** Check A S2 scans every `.mod` under dd_twin/model; three GITIGNORED, stale probe joints
-`consumption_joint_t19{,ia,ib}.mod` (written 2026-09-04 by `dd_twin/probes/t19_prod_loop_probe.m`, regenerated only by that probe, read
+**Verifier STOP (the post-chain sweep line):** Check A S2 scans every `.mod` under auspac/model; three GITIGNORED, stale probe joints
+`consumption_joint_t19{,ia,ib}.mod` (written 2026-09-04 by `auspac/probes/t19_prod_loop_probe.m`, regenerated only by that probe, read
 by nothing in any pilot/chain/battery) still assign au_food_omega = 0.1171, so "26/26 with Check A ok" could not hold. The five older
 locks pass on them only because their values never changed. **Remedy (agent, disclosed, no checker edit and no lock edit):** the three
 files are archived to `evidence/dp3/stale_t19_joints_2026-09-04.tar.gz` (values recorded in `evidence/dp3/stale_t19_values.txt`) and
-removed from dd_twin/model; re-running the t19 probe regenerates them from the live joint. The pf/mce/hyb joints clear at step 7
+removed from auspac/model; re-running the t19 probe regenerates them from the live joint. The pf/mce/hyb joints clear at step 7
 (regenerated from the base joint). The sweep line stands as written.
 **Verifier advisories, recorded:** (a) `prices_block_report.txt` prints au_food_omega "PORTED ... via pprod" — false for a ruled zero;
 the report text is corrected at DP7 (the block's print line), not by hand-editing a generated report. (b) §1.-682 is forward-cited by the

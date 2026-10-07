@@ -227,25 +227,25 @@ so. **Record the impossibility (3.1); do not build a substitute (§8).**
 ## §5 ⛔ HOW TO RUN
 
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
-matlab -batch "run('dd_twin/run_pilot.m')"     # PILOT ONLY, ~2 min — THE diagnostic
-zsh dd_twin/run_step.sh <tag>                  # the full battery                  ~20 min
-python3 dd_twin/aux/diff_legs.py <before.csv>  # LEG VERDICTS, never totals
-python3 dd_twin/aux/check_frozen_states.py --negative    # NOTE: --negative, not --neg
+zsh auspac/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B   ~1 min
+matlab -batch "run('auspac/run_pilot.m')"     # PILOT ONLY, ~2 min — THE diagnostic
+zsh auspac/run_step.sh <tag>                  # the full battery                  ~20 min
+python3 auspac/aux/diff_legs.py <before.csv>  # LEG VERDICTS, never totals
+python3 auspac/aux/check_frozen_states.py --negative    # NOTE: --negative, not --neg
 ```
 ```
 for g in check_belief_fidelity check_frozen_states check_coverage check_provenance \
          check_claim_names check_twin_claims check_cherrypick check_ledger_freshness \
          check_twin_structure check_twin_alignment check_param_shadowing check_equivalence \
          check_twin_irf check_frozen_parity check_zero_lock; do printf "%-26s " "$g"; \
-  python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
+  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1; done
 ```
 
-1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED.** Poll for `dd_twin/<TAG>.done` — **the token, not the exit code.**
+1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED.** Poll for `auspac/<TAG>.done` — **the token, not the exit code.**
 2. ⛔⛔⛔ **RULE 21 IS THE ONE THAT SAVES YOU: THE ABORT COUNTER IS LINE 2 OF THE BLOCK-CHECK SUMMARY AND IT IS THE ONLY LINE THAT CANNOT LIE.** ⭐ **Measured again on 2026-08-30:** an aborted block showed a green report token, `CHECK B: PASS` and a full fidelity table — **all of it the previous run's** — while line 2 read `:1`. **Read line 2 first, every single time.**
-3. ⛔⛔ **A DIFF AGAINST A STALE ARTEFACT ALWAYS PASSES.** Snapshot `dd_twin/parity/equivalence_legs.csv` **before** launching; check the after-image's mtime beats the run's **start time**.
+3. ⛔⛔ **A DIFF AGAINST A STALE ARTEFACT ALWAYS PASSES.** Snapshot `auspac/parity/equivalence_legs.csv` **before** launching; check the after-image's mtime beats the run's **start time**.
 4. ⛔⛔⛔ **A `.done` TOKEN CAN OUTLIVE ITS OWN RUN.** Evidence only if **newer than `<TAG>_pilot.log`**.
-5. ⛔⛔⛔ **FRESH TAG PER LAUNCH, AND CHECK IT** (`ls dd_twin/<TAG>*`). ⛔ **A tag a BLOCK CHECK used POISONS a later battery** — `run_step.sh`'s abort grep globs `${S}_*.log`. Use a separate series, e.g. `DPb1` for block checks and `DPB1` for batteries.
+5. ⛔⛔⛔ **FRESH TAG PER LAUNCH, AND CHECK IT** (`ls auspac/<TAG>*`). ⛔ **A tag a BLOCK CHECK used POISONS a later battery** — `run_step.sh`'s abort grep globs `${S}_*.log`. Use a separate series, e.g. `DPb1` for block checks and `DPB1` for batteries.
 6. ⭑ **ONE MATLAB AT A TIME.** Guards, greps, pin edits and adjudication are MATLAB-free — keep them **off** the critical path while a battery runs.
 7. ⛔⛔⛔ **NEVER EDIT A `.m` OR `.mod` WHILE A BATTERY IS RUNNING.** A block file is an INPUT to a running battery, not an artefact of it. If it happens: **do not kill the run**, let it finish, **do not seal on it**, run a fresh pair.
 8. ⛔⛔⛔ **A `.mod` FIX WITHOUT ITS `.m` REPLICATION COSTS A WHOLE BATTERY.** They are **two encodings of one equation set**.
@@ -274,7 +274,7 @@ investigation.** Baseline to return to: **`B/C/D/F/L/R/S/T/V/Y` PASS, `X` 2 OPEN
 | guard | why it breaks | the fix |
 |---|---|---|
 | **V** provenance | every new parameter is a *silent port* until tagged in a block report | in the block's `fprintf(fid,...)` section: **one parameter per line**, each as `  au_x = %+.16g   <- production x`, under a header containing the word **PORTED** |
-| **T** twin claims | every new comment making a falsifiable claim needs a verdict | `python3 dd_twin/aux/check_twin_claims.py` prints the exact `TRUE\|SUPERSEDED\|SCOPED  <file>\|<name>\|<hash>` line — append it to `dd_twin/aux/twin_claims_pin.txt` **with the measurement behind it**, not just the word TRUE |
+| **T** twin claims | every new comment making a falsifiable claim needs a verdict | `python3 auspac/aux/check_auspac_claims.py` prints the exact `TRUE\|SUPERSEDED\|SCOPED  <file>\|<name>\|<hash>` line — append it to `auspac/aux/auspac_claims_pin.txt` **with the measurement behind it**, not just the word TRUE |
 | **D** shadowing | a new parameter name containing an existing one | append `<short><<long> \| EXPECTED \| <reason>` to `param_shadow_pin.txt`. ⚠ **The dangerous direction is SHORT-INSIDE-LONG** (`dyn_ols` resolves by substring) — I called that "harmless" once and was wrong. **Verify the reason from code**, e.g. "this block runs no `dyn_ols`". |
 | **C** coverage | `coverage_inventory.csv` goes stale on any pin edit | the check **regenerates it itself** and says `commit it` — just re-run and commit |
 
@@ -315,7 +315,7 @@ Name-absence proves absence **only when no twin parameter holds the value either
 
 | symptom | do this |
 |---|---|
-| block check line 2 ≠ 0 | **the block ABORTED and every token below it is the previous run's.** `grep -iE "error\|ERROR:" dd_twin/<TAG>_block.log` — the preprocessor names the symbol and the line. Fix, **fresh tag**, re-run. |
+| block check line 2 ≠ 0 | **the block ABORTED and every token below it is the previous run's.** `grep -iE "error\|ERROR:" auspac/<TAG>_block.log` — the preprocessor names the symbol and the line. Fix, **fresh tag**, re-run. |
 | `Unknown symbol: <name>` | **trap 35.** The name is live in the JOINT model but **not declared in THIS block's `.mod`**. Declare it there (duplicating a declaration across blocks is normal and Check D adjudicates it). |
 | pilot dies but the block check passed | **rule 12 — WARM vs COLD dbase.** The block check ran on the previous block's `dbase_updated.mat`; the pilot runs cold. The missing history is real. |
 | a battery regresses a ratchet | apply **3.4** (port ⇒ disclose) or **3.5** (discretionary ⇒ revert). **Either way run `diff_legs.py` and name the legs** — `TOTALGAP` is NOT injective; two legs moving opposite ways leave it unchanged. |

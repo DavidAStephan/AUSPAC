@@ -7,12 +7,12 @@
 Standing driver: `research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md` (ledger current as of §1.-113).
 
 **Read first, in order:** register **§1.-113**, §1.-112, §1.-111, §1.-110, §1.-107 (the chain reads
-as one argument); `dd_twin/README.md` — the newest thirteen trap entries are this chain's;
+as one argument); `auspac/README.md` — the newest thirteen trap entries are this chain's;
 `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P14,P1213,P1011,P89,P67}.md` and
 `DECISION_RULE_{P8..P14}.md`. Memory: `project_dd_twin_tolrel_repin_horizon_2026_08_22` and
 neighbours back to `project_dd_twin_residual_convention_2026_08_22`.
 
-⚠ **The working tree carries an uncommitted DEFAULT CHANGE**: `dd_twin/model/pf_solve_twin.m`,
+⚠ **The working tree carries an uncommitted DEFAULT CHANGE**: `auspac/model/pf_solve_auspac.m`,
 `TOL_REL = 1e-12 → 1e-13` (§1.-112), together with the battery reports regenerated under it. If the
 principal has not committed it, `git status` will show them; **do not re-run the battery expecting
 the old numbers**.
@@ -120,7 +120,7 @@ What remains against it is **LEG B**, which is §2.
 
 Judge by report **tokens**, never exit codes — MATLAB segfaults at teardown, and **a `nohup … &`
 launch returns before MATLAB does**, so a "completed" notification is not a finished run: check the
-report's run stamp. Never `run()` twin scripts; call BY NAME with CWD = `dd_twin/model/`.
+report's run stamp. Never `run()` twin scripts; call BY NAME with CWD = `auspac/model/`.
 `dynatol.f` is a **stopping** rule and `d.relres` the **correctness** test. `pval` vs `pval_block`.
 Run `check_twin_claims.py` **and** `check_provenance.py` after any block or prose change. **Print
 `d.ok`, `d.iter`, `d.tolf`, `d.absres`, `d.fp` in every PF diagnostic — free, and they separate the

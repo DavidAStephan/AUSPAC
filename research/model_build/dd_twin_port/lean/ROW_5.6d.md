@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 8 (ledger 5.6d) — DOES THE NO-SHOCK TERMINAL DISTORT A PERMANENT ARM INSIDE THE WINDOW?
 Tag: L47P (PROBE-ONLY — no `.mod` change, no battery owed; the 4c-H1/L36P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/pf_terminal_window_probe.m, dd_twin/probes/pf_terminal_window_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6d.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/pf_terminal_window_probe.m, auspac/probes/pf_terminal_window_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6d.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6d/
 
 ## Object — the last thing between here and row 5.2
@@ -19,7 +19,7 @@ distortion constrains what 5.2 may quote; the remedy is 5.2's call.
 |---|---|---|
 | P1 | ⭐⭐ **THE DISCRIMINATING CONTROL**: a `res` arm's T-vs-2T difference is **an order of magnitude smaller** than a `level` arm's (res < 10 % of level) | ⚠ **THIS PREMISE IS THE ROW'S OWN FAILURE POINT:** it assumes a `res` shock "has decayed to nothing by T, so its terminal state IS the no-shock one" — **unverified when written, and false** (finding 1). If the res arm shows the same difference, every other reading here is void; the control must be able to fail |
 | P2+P3 | the `level` arms' difference **peaks in the last 20 quarters**, not early, and ⭐ **decays backward** at `(1−ec)·β` with `ec`/`β` **DERIVED from the compiled model per host**, never typed | a difference peaking early is not a terminal artefact but the ramp/solver path (§1.-349's `5.6e` confound); a decay rate outside the derived band means the mechanism is not `pf_termpe`'s, whatever the magnitude looks like (trap 3) |
-| P4+P5+P6 | ⚠ **MEASURED**: `max\|diff\|` over the **inner window Q1..Q160** per arm and leg; do the 2T solves converge; and no pin/wall/ratchet, `mod_sha1` `737d70bf9331`, `dynare/` clean, 0 of 145 legs | P4 is the number 5.2 needs — whether an inner window is quotable when the tail is not. A 2T refusal is the finding, **filed never cured** (clause 4) |## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/pf_terminal_window_report.txt`)
+| P4+P5+P6 | ⚠ **MEASURED**: `max\|diff\|` over the **inner window Q1..Q160** per arm and leg; do the 2T solves converge; and no pin/wall/ratchet, `mod_sha1` `737d70bf9331`, `dynare/` clean, 0 of 145 legs | P4 is the number 5.2 needs — whether an inner window is quotable when the tail is not. A 2T refusal is the finding, **filed never cured** (clause 4) |## VERDICT — 2026-09-07 (numbers from `auspac/probes/pf_terminal_window_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⛔⛔ **FAILED — AND THE CONTROL'S OWN PREMISE IS FALSE**, so the failure licenses nothing (finding 1) | res `eps_i` `max\|diff\|` **8.384e-04** against the worst level/decay arm's **1.902e-03**, ratio **0.4409** |

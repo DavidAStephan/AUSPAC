@@ -45,7 +45,7 @@ both new report lines must be printed.
 import os, sys, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-F = os.path.join(ROOT, 'dd_twin', 'parity', 'hyb_monetary_irf.m')
+F = os.path.join(ROOT, 'auspac', 'parity', 'hyb_monetary_irf.m')
 
 OLD = """ratio_W = max(max(irf.S(W)), 0) / max(abs(min(irf.S(W))), eps);
 ch1b = abs(ratio_W - fxp_ratio) > 1e-12;    % SEEN TO FAIL: must be a DIFFERENT number

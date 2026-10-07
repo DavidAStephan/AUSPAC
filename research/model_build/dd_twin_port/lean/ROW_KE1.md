@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (UNCHANGED — no model edit) | repo-head: 01c68b35 | written: 2026-09-08 -->
 # ROW KE1 — `t1b_sign_ok` INHERITS THE HARNESS'S OWN NEGLIGIBILITY FLOOR
 Tag: L61B (L61A superseded — its own prediction K1 caught a label-precedence defect, fixed and re-run)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/parity/equivalence_battery.m, dd_twin/aux/clause3_scan.py
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/parity/equivalence_battery.m, auspac/aux/clause3_scan.py
 Snapshot: research/model_build/dd_twin_port/lean/snap_KE1/
 ## Object — ONE FUNCTION DISAGREEING WITH ITSELF, NOT A NEW RULE
 ⛔ **THIS CHANGES WHAT THE TWIN IS SCORED ON, WHICH IS THE P67D-CLASS MOVE. It is pre-registered in

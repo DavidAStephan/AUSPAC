@@ -30,19 +30,19 @@ named — is REFUTED by part (a): the path sustains 1.35e-2, not 6.25e-3, and a 
 the row 2.1 state (a regression of the exhibits, clause 1 of this prereg).
 
 ## §1 WHAT IS BUILT — five files, no model file
-- **`dd_twin/model/pf_own_rate.m`** (NEW): the PURE classifier — gObs, gOwn, the gap-drift distance against the GAP
+- **`auspac/model/pf_own_rate.m`** (NEW): the PURE classifier — gObs, gOwn, the gap-drift distance against the GAP
   wall, the trend half's spread against the SPREAD wall, `.ok`/`.msg`; `'--selftest'` with eight controls (S2, S3, S5,
   S7 must REFUSE on cue: a drifting gap half, the 2026-08-30 spiral, and both walls' far edges).
-- **`dd_twin/model/pf_termpe.m`**: mode `'own'` (DEFAULT) pins g = the trend half's early-window drift; the typed
+- **`auspac/model/pf_termpe.m`**: mode `'own'` (DEFAULT) pins g = the trend half's early-window drift; the typed
   classifier is KEPT VERBATIM as mode `'typed'` (a control); every host is tabled BEFORE any refusal and the table
   survives in `pf_termpe('--last')`; the typed `gR`/`gN`/`p`/nearest-rate distance stay on every row as DIAGNOSTICS.
-- **`dd_twin/model/build_joint_mce.m`**: reads each host's trend half off its own GN term
+- **`auspac/model/build_joint_mce.m`**: reads each host's trend half off its own GN term
   (`pac_<x>_growth_neutrality_correction*diff(<TREND>(-1))`) before stripping it; `info.trend`. **The generated `.mod`
   text is unchanged** (R-B3(a)'s K0 is the control).
-- **`dd_twin/probes/pf_phase2_probe.m`**: the refusal route recognises `'pf_termpe REFUSED'` and reads the last table;
+- **`auspac/probes/pf_phase2_probe.m`**: the refusal route recognises `'pf_termpe REFUSED'` and reads the last table;
   the margin table shows gObs / gOwn / distance / spread / typed p; the own-rate self-test prints every run; a `'typed'`
   control line (B-C2 below); the terminal-condition mode text restated.
-- **`dd_twin/model/pf_spiral_present.m`**: header paragraph restated `[superseded]`; logic untouched.
+- **`auspac/model/pf_spiral_present.m`**: header paragraph restated `[superseded]`; logic untouched.
 
 ## §2 PREDICTIONS
 | # | prediction | kill / action |
@@ -68,7 +68,7 @@ the row 2.1 state (a regression of the exhibits, clause 1 of this prereg).
 1. `PILOT GATE` not ALL PASS / any BGP wall / **a PF wall set regresses** (phase-0/2 PASS, `pf_e2_e3` walls, LEG C, the band control) or a PF exhibit ABORTS ⇒ **REVERT** (restore the four files from `snapshot_pre_4BM5/`, delete `pf_own_rate.m`, full restore battery).
 2. Check **Z** grows **unadjudicated**, or TOTALGAP/INSIDE moves at all (they must not: B-P2) ⇒ **REVERT**.
 3. ⛔ **Any leg SIGN-FLIPS AWAY from its certificate ⇒ REVERT** (none can: B-P2), with the pre-registered qualifications:
-   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
+   - ⚖ **R8 (§1.-288):** a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit. Today the block holds one leg, `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 @Q16 through `alpha_s_uip·pv_i_uip`; twin ±0.01 in every state measured), carried as **Phase 3's acceptance test** beside row 1.3's five legs (§1.-280(3)), where its sign IS licensed and a wrong sign kills.
    - **(b)** a flip `biphasic_legs.csv` labels `T1:LOBE-ORDER` with `t1b_sign_ok = 1` is pinned OPEN as a lobe-order switch, not a kill; `T1:INVERTED` kills.
 4. Any control fails ⇒ **STOP**.
 5. Check **H** disagrees with any residual-free identity this touches (it touches none) ⇒ fix the construction.

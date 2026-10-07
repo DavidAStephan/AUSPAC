@@ -4,7 +4,7 @@ Read-only literature check, 2026-09-29. Sources: `references/*.pdf`, text extrac
 Pages are given as **PDF page (printed page)**. Quotes are verbatim; OCR spacing is normalised and equation symbols are
 transcribed. "not stated" means the paper is silent, and nothing has been filled in from convention.
 
-AUSPAC status quo, for comparison (dd model `dd_twin/model/consumption_joint.mod:2393,2468`):
+AUSPAC status quo, for comparison (dd model `auspac/model/consumption_joint.mod:2393,2468`):
 `AU_RKB_GAP = … + au_rkb_rpk*AU_RP_K/100 - au_rkb_cgk*AU_CG_K + …`, with `AU_CG_K = au_rho_cg*AU_CG_K(-1) + (1-au_rho_cg)*(AU_RP_K - AU_RP_K(-1))`.
 The frozen reference `dynare/au_pac.mod:315` cites "FR-BDF eq.65 P_IB/P_Q; ECB-MC DE_Y_ITD" for the relative price.
 

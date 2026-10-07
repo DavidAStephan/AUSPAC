@@ -16,29 +16,29 @@ ONE-SHOT apply_* PATCHERS (no provenance stamp): 12 pair(s) / 9 script(s)
 
 OTHER WRITERS (guards writing their own pin; the parity exhibits' first-write/append branches;
 the two stamped re-pin verbs, reached through i5): 12 pair(s) / 8 script(s)
-  dd_twin/aux/check_belief_fidelity.py                   -> belief_fidelity_pin.txt    [i2]
-  dd_twin/aux/check_minted_loadings.py                   -> minted_loadings_pin.txt    [i2]
-  dd_twin/aux/kappa_live_comparator.py                   -> kappa_live_pin.txt         [i2]
-  dd_twin/parity/hyb_monetary_irf.m                      -> fx_phase_pin.txt           [i2]
-  dd_twin/parity/hyb_monetary_irf.m                      -> fx_q1_pos_pin.txt          [i2]
-  dd_twin/parity/monetary_irf.m                          -> fx_phase_pin.txt           [i2]
-  dd_twin/parity/monetary_irf.m                          -> fx_q1_pos_pin.txt          [i2]
-  dd_twin/parity/pf_monetary_irf.m                       -> fx_phase_pin.txt           [i2]
-  dd_twin/parity/pf_monetary_irf.m                       -> fx_q1_pos_pin.txt          [i2]
-  dd_twin/parity/repin_hy_row.m                          -> fx_phase_pin.txt           [i5]
-  dd_twin/parity/repin_hy_row.m                          -> fx_q1_pos_pin.txt          [i5]
-  dd_twin/parity/repin_ruled_row.m                       -> fx_q1_pos_pin.txt          [i5]
+  auspac/aux/check_belief_fidelity.py                   -> belief_fidelity_pin.txt    [i2]
+  auspac/aux/check_minted_loadings.py                   -> minted_loadings_pin.txt    [i2]
+  auspac/aux/kappa_live_comparator.py                   -> kappa_live_pin.txt         [i2]
+  auspac/parity/hyb_monetary_irf.m                      -> fx_phase_pin.txt           [i2]
+  auspac/parity/hyb_monetary_irf.m                      -> fx_q1_pos_pin.txt          [i2]
+  auspac/parity/monetary_irf.m                          -> fx_phase_pin.txt           [i2]
+  auspac/parity/monetary_irf.m                          -> fx_q1_pos_pin.txt          [i2]
+  auspac/parity/pf_monetary_irf.m                       -> fx_phase_pin.txt           [i2]
+  auspac/parity/pf_monetary_irf.m                       -> fx_q1_pos_pin.txt          [i2]
+  auspac/parity/repin_hy_row.m                          -> fx_phase_pin.txt           [i5]
+  auspac/parity/repin_hy_row.m                          -> fx_q1_pos_pin.txt          [i5]
+  auspac/parity/repin_ruled_row.m                       -> fx_q1_pos_pin.txt          [i5]
 
 IDIOM 5 CALL SITES (the writer is the CALLEE; the pin is resolved at the caller):
-  repin_hy_row.m             <- dd_twin/parity/hyb_monetary_irf.m :695   arg `fxp_pinfile` -> fx_phase_pin.txt
-  repin_hy_row.m             <- dd_twin/parity/hyb_monetary_irf.m :621   arg `pinfile_q1` -> fx_q1_pos_pin.txt
-  repin_ruled_row.m          <- dd_twin/parity/hyb_monetary_irf.m :590   arg `pinfile_q1` -> fx_q1_pos_pin.txt
-  repin_ruled_row.m          <- dd_twin/parity/monetary_irf.m  :437   arg `pinfile_q1` -> fx_q1_pos_pin.txt
-  repin_ruled_row.m          <- dd_twin/parity/pf_monetary_irf.m :339   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_hy_row.m             <- auspac/parity/hyb_monetary_irf.m :695   arg `fxp_pinfile` -> fx_phase_pin.txt
+  repin_hy_row.m             <- auspac/parity/hyb_monetary_irf.m :621   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_ruled_row.m          <- auspac/parity/hyb_monetary_irf.m :590   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_ruled_row.m          <- auspac/parity/monetary_irf.m  :437   arg `pinfile_q1` -> fx_q1_pos_pin.txt
+  repin_ruled_row.m          <- auspac/parity/pf_monetary_irf.m :339   arg `pinfile_q1` -> fx_q1_pos_pin.txt
 
 FIXTURE-ONLY writes EXCLUDED (a temp copy sharing a pin's filename is not a live pin):
-  dd_twin/parity/repin_hy_row_control.m                  -> fx_q1_pos_pin.txt          [fixture `p` via tmpd]
-  dd_twin/parity/repin_ruled_row_control.m               -> fx_q1_pos_pin.txt          [fixture `P` via tmpd]
+  auspac/parity/repin_hy_row_control.m                  -> fx_q1_pos_pin.txt          [fixture `p` via tmpd]
+  auspac/parity/repin_ruled_row_control.m               -> fx_q1_pos_pin.txt          [fixture `P` via tmpd]
 
 ⚠ SCOPE LIMIT, stated: a writer reaching a pin through a path these FIVE idioms do not spell
   would still be missed -- four earlier versions each missed one, which is why the limit is printed.

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""apply_IR8_2.py -- R185 (register §1.-728): installs dd_twin/model/apply_real_income_core.m (staged/apply_real_income_core.m, copied
+"""apply_IR8_2.py -- R185 (register §1.-728): installs auspac/model/apply_real_income_core.m (staged/apply_real_income_core.m, copied
 verbatim) and calls it in build_joint.m and build_joint_pf.m right after apply_tg_income. Two anchors (one per builder), each asserted exactly
-once; a sentinel refuses a second run. Usage: apply_IR8_2.py [--root <dd_twin dir>] [--dry]"""
+once; a sentinel refuses a second run. Usage: apply_IR8_2.py [--root <auspac dir>] [--dry]"""
 import sys, os, shutil
 here = os.path.dirname(os.path.abspath(__file__))
-root = os.path.join(here, '..', '..', '..', '..', 'dd_twin')
+root = os.path.join(here, '..', '..', '..', '..', 'auspac')
 if '--root' in sys.argv: root = sys.argv[sys.argv.index('--root') + 1]
 dry = '--dry' in sys.argv
 src = os.path.join(here, 'staged', 'apply_real_income_core.m'); dst = os.path.join(root, 'model', 'apply_real_income_core.m')

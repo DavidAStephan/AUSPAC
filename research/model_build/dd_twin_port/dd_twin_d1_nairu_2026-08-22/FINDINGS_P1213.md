@@ -4,7 +4,7 @@
 
 Rules `DECISION_RULE_P12.md` (bracket + selection) and `DECISION_RULE_P13.md` (flip + battery),
 both pre-registered before their runs and **neither edited after**. **PASS 13 is the first pass in
-this chain that CHANGES A DEFAULT**: `dd_twin/model/pf_solve_twin.m`, `TOL_REL = 1e-12 → 1e-13`.
+this chain that CHANGES A DEFAULT**: `auspac/model/pf_solve_auspac.m`, `TOL_REL = 1e-12 → 1e-13`.
 The 1e-10 correctness wall is untouched, `'absolute'` and `'derived'` are untouched, production is
 untouched, nothing is committed.
 

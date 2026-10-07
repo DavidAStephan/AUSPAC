@@ -6,7 +6,7 @@
 % Run from the repo root: FB45TAG=A matlab -batch "addpath('research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools'); fb45_harness"
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = '/Users/davidstephan/Documents/AUSPAC/dd_twin';
+root = '/Users/davidstephan/Documents/AUSPAC/auspac';
 outdir = '/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/dd_form_production_workflow_2026-09-25/evidence/fb45';
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 global M_ options_ %#ok<NUSED,GVMIS>

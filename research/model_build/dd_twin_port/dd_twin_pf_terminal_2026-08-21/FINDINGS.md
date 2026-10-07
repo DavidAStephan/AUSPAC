@@ -9,7 +9,7 @@ Takes up `research/sessions_archive/NEXT_SESSION_dd_twin_pf_terminal_condition.m
 The decision rule for every measurement below was written **before** the measurement, in
 `DECISION_RULE.md` beside this file, and was not edited afterwards.
 
-Reproduce (CWD = `dd_twin/model/`, called by name): `pf_phase3_probe` (the diagnostic ladder),
+Reproduce (CWD = `auspac/model/`, called by name): `pf_phase3_probe` (the diagnostic ladder),
 `pf_phase2_probe` (the fixed harness). ⚠ MATLAB segfaults at teardown after a PF run — judge by
 the report file's final token.
 
@@ -247,7 +247,7 @@ than `sigma_nm` = 0.5366, a 53.8 % amplification). Flagged since §1.-77. Produc
 ## 7. ⚠ A NAMED DEBT THIS SESSION CREATED THE EVIDENCE FOR
 
 `AU_COE` carries a scale of **1.516e+07** — twenty times the demand identity's 7e5 — in a Newton
-vector that also carries PAC auxiliaries at ~1e-4. `dd_twin/README.md` already states the doctrine
+vector that also carries PAC auxiliaries at ~1e-4. `auspac/README.md` already states the doctrine
 ("carry a big stock in $bn, not $m, and it is not cosmetic") for the capital stocks; the same
 argument applies to this flow and has not been applied. It is why the absolute wall was
 unreachable at all. The relative-residual test makes the twin robust to it, so this is a

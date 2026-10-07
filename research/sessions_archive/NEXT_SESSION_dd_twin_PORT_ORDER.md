@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — THE PORT ORDER, with the equivalence test as every block's acceptance wall
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything (§1.-139 F-1: it did not, once) | repo-head: read `git log -1` at session start | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object auspac/model/consumption_joint.mod` matches it BEFORE anything (§1.-139 F-1: it did not, once) | repo-head: read `git log -1` at session start | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 > ⛔⛔ **STOPPED AT S-4 (2026-08-24, §1.-141).** Row 1 ran as P52 (K3 fired) and P53 (K1 fired) —
 > `research/model_build/dd_twin_port/dd_twin_port_order_2026-08-24/RULING_NEEDED_S4.md` carries the ask and the recommendation
@@ -16,7 +16,7 @@
 Successor context: `NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md` ran stages 1–4 (§1.-139, §1.-140); its
 `EQUIVALENCE_COMPLETE.md` is deliberately NOT written — criterion 3's zero-DEFECT clause is THIS
 driver's to pay. Read first: **§1.-140**, then `research/model_build/dd_twin_port/dd_twin_irf_equiv_2026-08-24/FINDINGS_P51.md`
-§3/§5, then the ruled ledger `dd_twin/aux/equivalence_ledger.txt` (prose:
+§3/§5, then the ruled ledger `auspac/aux/equivalence_ledger.txt` (prose:
 `PERMANENT_DIFFERENCE_LEDGER.md` §0). Standing rulings: **§1.-136 FULL FIDELITY FIRST** and
 **§1.-140(1)**: *the twin is to REPLICATE production's VAR-regime IRFs; a difference is permanent only
 if it CANNOT be ported* (only PD-1 industry disaggregation, PD-4, PD-5 are permanent).
@@ -28,7 +28,7 @@ if it CANNOT be ported* (only PD-1 industry disaggregation, PD-4, PD-5 are perma
 *"a twin model version that replicates the production AUSPAC IRFs (at least for VAR-regime
 shocks)"* — and the equivalence test is what says whether it does:
 
-`python3 dd_twin/aux/check_equivalence.py` after `matlab -batch "run('dd_twin/parity/run_equivalence_battery.m')"`
+`python3 auspac/aux/check_equivalence.py` after `matlab -batch "run('auspac/parity/run_equivalence_battery.m')"`
 
 Today's token: `EQUIVALENCE (DIAGNOSTIC): INSIDE 4; NEAR 9; ATTRIBUTED-UNPORTED 93 [employment 15,
 policy 13, exports 11, imports 10, fiscal 10, ib_nm 9, financial 8, housing 5, wages 5, pQ 4,
@@ -70,7 +70,7 @@ what has been put into it, and nothing else. The job is to put the rest in.
 ## §2 THE PORT TEMPLATE — P48/P49 + the P51 step, per block
 
 1. Baseline: eleven sealed tokens + Check W + guards T/U/V/W/X/Y + **Check Z at its pinned state**
-   + `git hash-object dd_twin/model/consumption_joint.mod` = the twin object's stamp.
+   + `git hash-object auspac/model/consumption_joint.mod` = the twin object's stamp.
 2. Pre-register `DECISION_RULE_P5n.md` (numbering continues from P51): predictions must include the
    block's ratchet number AFTER the port, which DEFECT lines it retires, and WALL 6's verdict predicted
    from the companion's perceived persistence (§1.-99: ceiling ~0.98 for a kind-ll component).
@@ -79,7 +79,7 @@ what has been put into it, and nothing else. The job is to put the rest in.
    live laws; **never place a belief-form combo in the LIVE target** (§1.-137(2)).
 4. Re-run the CHAIN (`run_pilot.m`), never a single block driver (§1.-137 F4).
 5. Seal cycle: unseal → battery → re-freeze → re-seal; **re-export the twin object**
-   (`matlab -batch "addpath('dd_twin/aux'); export_twin_model_object"` — §1.-139 F-1: the P48 checklist
+   (`matlab -batch "addpath('auspac/aux'); export_twin_model_object"` — §1.-139 F-1: the P48 checklist
    lacked this and the RDP quoted a stale object for a session); RDP S02 dims via Check I/U.
 6. Equivalence: `run_equivalence_battery` → pin downward → `check_equivalence.py`; `check_twin_claims.py`
    (T), `check_provenance.py` (V).

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """apply_11_1.py -- ROW 11.1 (re-scoped by measurement, 2026-09-14): the employment target's LIVE law.
 
-MEASURED (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_1/p111_ugap_report.txt): on eps_g the twin's unemployment gap is -0.130 against production's
+MEASURED (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_1/p111_ugap_report.txt): on eps_g the auspac's unemployment gap is -0.130 against production's
 -0.385 because its employment TARGET moves 3.9x less (AU_N_HAT +0.0884 @Q4 vs n_hat +0.3455 @Q6) while the demand gap that drives it is
-similar (+0.24 vs +0.30). Cause: the twin's live model reads the BELIEF law (satellite var_n: a_n_y*yhat_nm(-1), aux_employment_nm.mod:200)
+similar (+0.24 vs +0.30). Cause: the auspac's live model reads the BELIEF law (satellite var_n: a_n_y*yhat_nm(-1), aux_employment_nm.mod:200)
 where production's LIVE n_hat reads a_n_y*(yhat_nm_dem(-1)/w_qn_nm) (au_pac.mod:2199). employment.mod's own comment -- "production's belief and
 live employment targets agree on every leg this port carries, so a rename would be decoration" -- is FALSE on the gap object and its 1/w_qn_nm
 conversion. This is the weak Taylor-rule input that makes every FX row die on eps_g exports (row 11.17).
@@ -19,8 +19,8 @@ Usage: python3 apply_11_1.py [--apply]   (every anchor asserted once; applied =>
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-MOD = os.path.join(REPO, 'dd_twin', 'blocks', 'employment.mod')
-M   = os.path.join(REPO, 'dd_twin', 'blocks', 'employment.m')
+MOD = os.path.join(REPO, 'auspac', 'blocks', 'employment.mod')
+M   = os.path.join(REPO, 'auspac', 'blocks', 'employment.m')
 
 EMOD = [
 ("AU_N_tmp\nAU_N_TARGET\n", "AU_N_tmp\nAU_N_TARGET\n// ROW 11.1: the LIVE target state and the Zimic rename target (dwelling's AU_IH_TARGET_LIVE precedent)\nAU_N_TARGET_tmp\nAU_N_HAT_LIVE\n"),
@@ -31,10 +31,10 @@ EMOD = [
  """  [name='AU_N_TARGET']
   AU_N_TARGET = AU_N_O + au_n_hat_w*AU_N_HAT;
 
-  // ⭐⭐ ROW 11.1 (2026-09-14): THE LIVE TARGET. [superseded] the paragraph above AU_N_TARGET said "there is NO _LIVE twin: production's belief and
+  // ⭐⭐ ROW 11.1 (2026-09-14): THE LIVE TARGET. [superseded] the paragraph above AU_N_TARGET said "there is NO _LIVE auspac: production's belief and
   // live employment targets agree on every leg this port carries". FALSE on the GAP: production's LIVE n_hat (au_pac.mod:2199) reads
   // a_n_y*(yhat_nm_dem(-1)/w_qn_nm) -- the VA-weighted DEMAND contribution converted to the gap -- while the SATELLITE var_n the mint sees reads
-  // a_n_y*yhat_nm(-1). MEASURED (ROW_11_1/p111_ugap_report.txt): on eps_g the twin's target moved 3.9x less than production's and its
+  // a_n_y*yhat_nm(-1). MEASURED (ROW_11_1/p111_ugap_report.txt): on eps_g the auspac's target moved 3.9x less than production's and its
   // unemployment gap 3x less, which starved the Taylor rule (row 11.17). The mint keeps AU_N_HAT/AU_N_TARGET (belief); the joint model
   // compiles the LIVE pair below via the Zimic rename, exactly as dwelling does. ⚠ a_n_rw (live-only, on ln_rw_level) is NOT ported: AU_RW_L's
   // history is built in wages.m, after this block; ~1.6e-4 per 1 % real-wage gap by this block's own measurement. Disclosed.

@@ -13,26 +13,26 @@ WHAT CHANGES, AND IT IS EXACTLY TWO CONJUNCTS IN THREE FILES.
 
 ⛔⛔ WHAT DOES **NOT** CHANGE, AND THIS IS THE POINT OF THE DESIGN.
   `fx_ok`'s SIGN AND WINDOW LEGS STAY BLOCKING, BIT FOR BIT:
-      fx_ok = (min(sw) < 0) && (mean(sw) < 0) && (fx_tq <= FX_WIN) && (twin_s_peak < 0) && ...
+      fx_ok = (min(sw) < 0) && (mean(sw) < 0) && (fx_tq <= FX_WIN) && (auspac_s_peak < 0) && ...
   i.e. the AUD must still APPRECIATE on a tightening over Q1-Q12, the trough must still be inside
   the window, and positives are still confined to Q1. **That leg is production's own gate leg and
   it is the founding case of CLAUDE.md's "a wrong SIGN passes every magnitude gate"** -- the
   production-VAR pin once carried a 100bp tightening DEPRECIATING the AUD across several re-pin
   cycles with magnitude sane and only the sign wrong. R49 does not go near it.
-  ⇒ AFTER R49 A WRONG FX SIGN STILL STOPS A ROW DEAD. What no longer stops a row is the twin
+  ⇒ AFTER R49 A WRONG FX SIGN STILL STOPS A ROW DEAD. What no longer stops a row is the auspac
     failing to reproduce ITS OWN PREVIOUS NUMBER.
 
 THE GROUND, measured, two independent rows on two different pins (§1.-407, §1.-408):
-  row 8.1  `fx_phase_pin` is pinned at EXACTLY 0.000000 -- the twin's own value when it had no FEER
+  row 8.1  `fx_phase_pin` is pinned at EXACTLY 0.000000 -- the auspac's own value when it had no FEER
            leg at all. The breach it blocks was classified by a four-run horizon sweep as a
            PHASE-PROPERTY (hump Q175, ratio 0.147809, IDENTICAL at T = 200/300/400): a real,
            stationary Dornbusch overshoot-and-reversal, the phase every comparator model has and
-           the twin does not. Production's own ratio is 0.929477.
+           the auspac does not. Production's own ratio is 0.929477.
   row 8.5  `fx_q1_pos_pin` rejected a 4.5 % change at a tolerance of 2.000e-09 while EVERY economic
            leg of fx_ok passed (`strict all(irf_s(1:12)<=0) : true`, `pos quarters = []`,
-           FX_PHASE_PIN HOLDS). Production's own s_gap(Q1) is +3.735e-05 against the twin's
-           -3.939e-02, so the rejected change moved the twin TOWARD production.
-  => Both pins are NO-GROW RATCHETS ON THE TWIN'S OWN CURRENT VALUES. A ratchet against production,
+           FX_PHASE_PIN HOLDS). Production's own s_gap(Q1) is +3.735e-05 against the auspac's
+           -3.939e-02, so the rejected change moved the auspac TOWARD production.
+  => Both pins are NO-GROW RATCHETS ON THE AUSPAC'S OWN CURRENT VALUES. A ratchet against production,
     or against a class band, tests resemblance to something external; a ratchet against yesterday's
     self tests only that nothing changed -- and "nothing changed" is not a property a MODEL UNDER
     REPAIR should be required to have. Between them they forbade essentially any change to the FX
@@ -49,7 +49,7 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-P = os.path.join(REPO, 'dd_twin', 'parity')
+P = os.path.join(REPO, 'auspac', 'parity')
 
 NOTE = ("                % R49 (2026-09-13, §1.-409): DISCLOSURE, NOT A KILL. Printed, pinned and\n"
         "                % adjudicated in the landing verdict; the SIGN/WINDOW legs above still decide\n"
@@ -108,7 +108,7 @@ if ~fx_ok, allpass = false; t1_ok = false; end   % TIER 1 STRUCTURAL (the SIGN l
 frep('R49 DISCLOSURE RATCHETS (printed, never gating): FX_Q1_POS_PIN breach = %s ; FX_PHASE_PIN breach = %s\\n', ...
      string(fx_q1_pin_breach), string(fx_phase_pin_breach));
 if fx_q1_pin_breach || fx_phase_pin_breach
-    frep('   ADJUDICATE BOTH IN THE LANDING VERDICT. A breach here is the twin failing to reproduce\\n');
+    frep('   ADJUDICATE BOTH IN THE LANDING VERDICT. A breach here is the auspac failing to reproduce\\n');
     frep('     ITS OWN previous number, which is not the same thing as being wrong -- and it is not\\n');
     frep('     silent: it is in this token, every run.\\n');
 end"""),

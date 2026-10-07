@@ -1,23 +1,23 @@
 % x_bi_decomp -- PHASE P2 (rows X1, X2, X4b): the business-investment response to eps_s, eps_wdr and eps_tp decomposed, R0, T = 200,
-% CWD dd_twin/model. Sizes are the class table's own (ARM lines: eps_s res -9.4165 on res_AU_S_GAP + belief partner, eps_wdr level
+% CWD auspac/model. Sizes are the class table's own (ARM lines: eps_s res -9.4165 on res_AU_S_GAP + belief partner, eps_wdr level
 % 0.01 on AU_WDR_L, eps_tp 0.25 on res_AU_TP). EXACT identities with closures, the P0.6 idiom:
 %   (a) the non-mining host law term by term, cumulated to a level contribution;
 %   (b) AU_RKB_GAP by input, each through its AR(1); (c) the relative price of capital AU_RP_K = P_IB + P* - P_QNM - launch, by leg.
 % Output: evidence/x_bi_decomp.txt.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'x_bi: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'x_bi: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/dd_form_production_workflow_2026-09-25', 'evidence', 'x_bi_decomp.txt');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
-setenv('TWIN_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('TWIN_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('TWIN_REBASE_MUP', sprintf('%.14g', rd('MUP')));
+setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', rd('MUP')));
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 fprintf(fid, 'x_bi_decomp | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class'); Q = [1 2 4 6 8 12 16 20 30 40];
 qlab = arrayfun(@(q) sprintf('Q%d', q), Q, 'UniformOutput', false); qh = sprintf(' %8s', qlab{:});
 SZ = {'eps_s', -9.4164779; 'eps_wdr', 0.01; 'eps_tp', 0.25};

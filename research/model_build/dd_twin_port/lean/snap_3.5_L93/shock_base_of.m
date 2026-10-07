@@ -1,10 +1,10 @@
 function b = shock_base_of(kind, s1, s0, rs, last)
-% shock_base_of — the CERTIFIED normalisation base, restated in twin objects. Each case
+% shock_base_of — the CERTIFIED normalisation base, restated in auspac objects. Each case
 % reproduces make_shock_csvs.m's OWN `base` definition for that shock. Shared by
 % shock_battery.m and phase_attribution.m (rule P41 §1).
 switch kind
   case 'c_gdp_pk'
-    % 100*ln_C*w_c at its Q1:40 peak. w_c is a STEADY-STATE share; the twin has no steady
+    % 100*ln_C*w_c at its Q1:40 peak. w_c is a STEADY-STATE share; the auspac has no steady
     % state, so the LAUNCH-QUARTER share is used — govt_shock.m's choice for w_gc, reused.
     dc = 100*(log(s1.AU_HH_COR(rs).data) - log(s0.AU_HH_COR(rs).data));
     sc = s0.AU_HH_COR(last+1).data / s0.AU_YER(last+1).data;
@@ -16,7 +16,7 @@ switch kind
     b = s1.AU_PIBAR(rs).data(1) - s0.AU_PIBAR(rs).data(1);
   case 'q1_AU_USTAR_GAP'
     % ARM C (completion workflow row W1.1): production normalises eps_ustar on u_star_gap @Q1
-    % (make_shock_csvs.m:104); the twin's ported counterpart is AU_USTAR_GAP. Read BACK off the
+    % (make_shock_csvs.m:104); the auspac's ported counterpart is AU_USTAR_GAP. Read BACK off the
     % simulated path, never trusted from the innovation.
     b = s1.AU_USTAR_GAP(rs).data(1) - s0.AU_USTAR_GAP(rs).data(1);
   case 'q1_AU_UBAR'
@@ -70,7 +70,7 @@ switch kind
     [~, q] = max(abs(w)); b = w(q);
   case 'lr_AU_PCOM_L'
     % eps_tot_perm (P51): pcom_bar @Q399 in production is a log-level in log-points (x100);
-    % AU_PCOM_L is the twin's log level (tot_parking.m applies log(1+10/100) to it).
+    % AU_PCOM_L is the auspac's log level (tot_parking.m applies log(1+10/100) to it).
     b = 100*(s1.AU_PCOM_L(rs).data(end) - s0.AU_PCOM_L(rs).data(end));
   otherwise
     error('shock_base_of: unknown normalisation base %s', kind);

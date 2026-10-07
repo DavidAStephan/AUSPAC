@@ -1,6 +1,6 @@
 # SPEC NL4-E3 and SPEC NL4-E4 (two specs, ladder-analyst; edit nothing; ≤ 350 lines)
 
-The record is L159A (mod_sha1 ebd983ad09be, commit 066a18c1). The R102 calibration hold is in force. Joint line numbers are `dd_twin/model/consumption_joint.mod` on the record.
+The record is L159A (mod_sha1 ebd983ad09be, commit 066a18c1). The R102 calibration hold is in force. Joint line numbers are `auspac/model/consumption_joint.mod` on the record.
 Marks: [S] = read in code at the cited line; [I] = inferred; [A] = assumed absent or unverified, and the builder must verify.
 
 ---
@@ -76,7 +76,7 @@ Marks: [S] = read in code at the cited line; [I] = inferred; [A] = assumed absen
 
 Every anchor is asserted to occur once. There are no new variables, so no cherrypick edits.
 
-**E0 (Tier 0, no model change).** New script `nl4_e3_t0.m` → `nl4_e3_t0.txt`, in the nl4_e1_t0.m idiom (CWD dd_twin/model, R0, arms read from lr_probe's addA).
+**E0 (Tier 0, no model change).** New script `nl4_e3_t0.m` → `nl4_e3_t0.txt`, in the nl4_e1_t0.m idiom (CWD auspac/model, R0, arms read from lr_probe's addA).
 - Inputs:
   - history (dbase_updated);
   - no-shock at T = 200 and 400;
@@ -93,7 +93,7 @@ Every anchor is asserted to occur once. There are no new variables, so no cherry
 - **Rule (fixed now):** CLOSE-LOW iff no-shock max|ΔYNM| < 1e-4 **and** on every arm max|ΔYNM| < 0.01·max|YNM|. Otherwise BUILD.
 - It also prints ε for C-W3 (below) and the history max|ΔYNM| (this calibrates C-E3's arm L at 0.5×).
 
-**E1 new helper `dd_twin/ydom_launch_shares.m`.** It goes in the dd_twin root, which is on the pilot path (NL5-D1 lesson).
+**E1 new helper `auspac/ydom_launch_shares.m`.** It goes in the dd_twin root, which is on the pilot path (NL5-D1 lesson).
 - Signature: `s = ydom_launch_shares(L)`, where L has numeric column fields HH_COR, IB, IH, G, IG, X, M, IB_M, YER.
 - Launch index: `k = find(all finite,1,'last')`. Assert that k equals `find(isfinite(L.IB_M),1,'last')`, the twin_baseline launch per §1.-628.
 - Returns `s.c=HH_COR/YER`, `s.ibt=IB/YER`, `s.ih`, `s.gc=G/YER`, `s.gi`, `s.x`, `s.m`, `s.ibm=IB_M/YER` (all at k), and `s.k`.
@@ -197,7 +197,7 @@ mod_sha1 changes. Every parameter-values.inc is byte-identical except supply.inc
 4. **C-PV:** a diff against `evidence_E3/pre`, with a perturbed-file negative. Any `h_pac_*` move is a STOP.
 5. **C-LIVE:** on the joint `[name='AU_YHAT_DOM']` line, `au_ldsh_c` appears once and `au_w_c` 0 times (1 today). On the `[name='AU_YHAT_NM']` line, `au_ldsh_ibm` appears once and `au_w_ib_m` 0 times (1 today).
 6. **HY-S** (pre-mini, P4).
-   - Run: `LR_REGIMES=HY LR_ARMS=eps_pop_bar_B` `run('dd_twin/probes/run_lr_probe.m')`; read the line from lr_probe.m:334 (pf_solve_ramp on build_joint_mce hybrid, :319-333).
+   - Run: `LR_REGIMES=HY LR_ARMS=eps_pop_bar_B` `run('auspac/probes/run_lr_probe.m')`; read the line from lr_probe.m:334 (pf_solve_ramp on build_joint_mce hybrid, :319-333).
    - Calibration: first on L159A, where it must read true. Its false branch was observed on the E1 build (§1.-648, `evidence_E1_reverted/` mini log).
    - If `LR_REGIMES` does not skip R0/MCE [A], run the one-arm probe in full.
 7. **C-Q1:** the P6 Q1 bounds.
@@ -214,7 +214,7 @@ mod_sha1 changes. Every parameter-values.inc is byte-identical except supply.inc
    - LR1/LR2 not exact.
 
    The R8 block holds 0 members (emptied by §1.-323, standing per §1.-324) and exempts nothing at this row; its instrument (the D6 parity battery) is retired (§1.-580). [Corrected 2026-09-27 per verifier (a) on E4b: earlier text said the block was "in force but inert" with "no register entry" emptying it, which misstated §1.-323/-324; no kill changes.]
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
 4. Any §3 control fails → STOP. An `h_pac_*` move under C-PV is a STOP and a re-spec.
 5. Check H breaks an identity this row does not own → fix the construction, never the pin.
@@ -278,7 +278,7 @@ So only E4a is expected to BUILD. E4b-e are expected to CLOSE-LOW by their T0 bl
    - Placeholder: `au_iad_lvl0 = 0;` after :206.
    - Grep `au_iad_lvl0` both ways against the live list (imports.m calls dyn_ols).
 2. **`imports.mod` :122 and :200-206.** Remove the 7 `w_iad_*` declarations and assignments, since they are now unread (Check X S2 would otherwise gain 7; the NL5-D3 precedent). `N_iad_tw` stays if it is read [A].
-3. **New helper `dd_twin/iad_exact_level.m`:** `[x, c0] = iad_exact_level(L, k)` returns `log(Σ μ D)` using μ read from `iad_weights()`, which is extended to export `w.mu` (a one-line struct; its asserts are unchanged), plus `c0 = Σ w_j log D_j(k) − log(Σ μ D)(k)`.
+3. **New helper `auspac/iad_exact_level.m`:** `[x, c0] = iad_exact_level(L, k)` returns `log(Σ μ D)` using μ read from `iad_weights()`, which is extended to export `w.mu` (a one-line struct; its asserts are unchanged), plus `c0 = Σ w_j log D_j(k) − log(Σ μ D)(k)`.
 4. **`build_dbase.m` :894-896** (the three `AU_IAD_L = iadw.c…` lines) become `[AU_IAD_L, iad_c0] = iad_exact_level(struct(...), e3.k); AU_IAD_L = AU_IAD_L + iad_c0;`. This comes after E3's E7 (e3.k); if E3 is not landed, use the helper's own k.
 5. **`imports.m`:**
    - `set_param_value('au_iad_lvl0', c0)` from the same helper on dbase, asserted to 1e-15;
@@ -307,7 +307,7 @@ So only E4a is expected to BUILD. E4b-e are expected to CLOSE-LOW by their T0 bl
 **§3 Controls:** T0 K-REP/K-HOM/NEG; C-IAD; WALL 10; Check H (`--negative` fires); C-PV; C-YNMD; C-LIVE; HY-S (as E3 §3.6, with the same calibration); C-Q1.
 
 **§4 Kill clauses:** as E3 §4 clauses 1-5, with "Check H/WALL 10 on AU_IAD_L" owned and C-YNMD added to clause 4. Clause 3 carries, verbatim:
-- **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+- **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
 - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
 
 The R8 block is in force but inert (D6 retired at §1.-580; no register entry empties it).
@@ -324,15 +324,15 @@ The R8 block is in force but inert (D6 retired at §1.-580; no register entry em
 - **D7: order.** E3 then E4a, each with its own mini, then the NL4 phase battery. Both are gated on HY-S until §1.-648's HY cause is diagnosed.
 
 **Files:**
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/supply.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/supply.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/data/build_dbase.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/imports.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/imports.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/iad_weights.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pilot_gate.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/lr_probe.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/coverage_map_pin.txt
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/imports.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/imports.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/iad_weights.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/gates/pilot_gate.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/probes/lr_probe.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/coverage_map_pin.txt
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e1_t0.m (template)
 
 
@@ -467,7 +467,7 @@ History: res_AU_W is CARRIED (twin_baseline:501); its history moves by −(X−1
 3. **C-LIVE** (joint, order-independent; each negative arm is 1 today [S]):
    - E4b, `[name='AU_PI_AU']` line: `log(` 1, `exp(` 4, each `AU_LOWE_R_<j>(-1)` 1; `AU_PI_AU_FOOD*au_cpi_w_food` must be 0.
    - E4e, `[name='AU_WAGE_PC']` line: `AU_WSPILL_X` 1; `au_wage_mspill*(diff(` must be 0. `[name='AU_WSPILL_X']` line: `au_wspill_sh0` 1, `AU_N_M` 1.
-4. **C-HY (mandatory, pre-mini):** `LR_REGIMES=MCE,HY LR_ARMS=eps_c`, `run('dd_twin/probes/run_lr_probe.m')`. Read lr_probe.m:244 and :334; both must end `: true`. Calibrate on the current tree first (must read true). Its false branch is on record (§1.-648).
+4. **C-HY (mandatory, pre-mini):** `LR_REGIMES=MCE,HY LR_ARMS=eps_c`, `run('auspac/probes/run_lr_probe.m')`. Read lr_probe.m:244 and :334; both must end `: true`. Calibrate on the current tree first (must read true). Its false branch is on record (§1.-648).
 5. C-PV (diff vs pre, with a perturbed-file negative); any h_pac_* move → STOP.
 6. C-NS arm L on the no-shock R0 path: E4b max|AU_PI_AU − ΣWJ·π_j| ≥ 1.145e-4 %/q; E4e-T max|m(X−1)·bracket| ≥ 6.45e-6 (half of T0).
 7. C-CARRY: carried res_AU_PQ_C / res_AU_W, before and after. C-TW (E4e). C-W3: ε per window, disclosure only.
@@ -477,7 +477,7 @@ History: res_AU_W is CARRIED (twin_baseline:501); its history moves by −(X−1
 2. Mini: a new unpinned LR FAIL/MOVING or an arm NOT SOLVED/ABSENT → REVERT. Check Z growing unadjudicated falls here.
 3. Own battery: a new D0 outside R96/R99; a lost D3 sign; any D5 wall (W3E-R FAIL/VOID); a D2′ implausible cell; LR1/LR2 not exact; (E4b) the LR4 AU_PI_AU wall → REVERT.
    The R8 block holds 0 members (emptied by §1.-323, standing per §1.-324) and exempts nothing at this row; its instrument (the D6 parity battery) is retired (§1.-580). [Corrected 2026-09-27 per verifier (a) on E4b: earlier text said the block was "in force but inert" with "no register entry" emptying it, which misstated §1.-323/-324; no kill changes.]
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
 4. Any §3 control fails → STOP. An h_pac_* move, or (E4e) an E1-w adoption flip → STOP and re-spec.
 5. Check H breaks an identity the row does not own → fix the construction, never the pin.
@@ -495,13 +495,13 @@ Comparator bands are warnings.
 ```
 
 Files the amendment anchors on:
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/prices.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/prices.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/wages.mod
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/wages.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pf_gates_twin.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/twin_baseline.m
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/check_identity_histories.py
-- /Users/davidstephan/Documents/AUSPAC/dd_twin/aux/coverage_map_pin.txt
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/wages.mod
+- /Users/davidstephan/Documents/AUSPAC/auspac/blocks/wages.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/gates/pf_gates_auspac.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/check_identity_histories.py
+- /Users/davidstephan/Documents/AUSPAC/auspac/aux/coverage_map_pin.txt
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e4_t0.m
 - /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e4_t0.txt

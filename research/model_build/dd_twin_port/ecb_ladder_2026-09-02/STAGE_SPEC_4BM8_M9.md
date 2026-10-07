@@ -2,7 +2,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin after L29A: endo 372 (aux 66) | exo 122 | param 738 | mod_sha1 6d584195df63 | written: 2026-09-04 -->
 <!-- Working artefact of research/model_build/dd_twin_port/WORKFLOW_dd_twin_ECB_LADDER_TIERED.md stages S3/S4. Both: NO model change, NO full battery, NO kill clauses on legs; each stops on a failed control. twin_baseline.m is NOT edited. -->
 
-Files read: `dd_twin/probes/pf_price_host_rate_probe.m` (in full) and its report; `dd_twin/parity/twin_baseline.m`; `dd_twin/model/pf_termpe.m`, `pf_own_rate.m`, `pf_exhibit_setup.m`, `pf_map_twin.m` (head); `dd_twin/blocks/dwelling.mod:422-457,560-589`; `dd_twin/blocks/prices.mod:1212-1232`; `dd_twin/model/consumption_joint_mce.mod:2095-2171`; register §1.-292/§1.-295; `WORKFLOW_STATUS.md` rows 4b-M5/M8/M9 + §8 R9.
+Files read: `auspac/probes/pf_price_host_rate_probe.m` (in full) and its report; `auspac/parity/auspac_baseline.m`; `auspac/model/pf_termpe.m`, `pf_own_rate.m`, `pf_exhibit_setup.m`, `pf_map_twin.m` (head); `auspac/blocks/dwelling.mod:422-457,560-589`; `auspac/blocks/prices.mod:1212-1232`; `auspac/model/consumption_joint_mce.mod:2095-2171`; register §1.-292/§1.-295; `WORKFLOW_STATUS.md` rows 4b-M5/M8/M9 + §8 R9.
 
 ## §0 THE OBJECT
 
@@ -40,9 +40,9 @@ Constants at the L23B vintage (`report:82-92`, re-measured every run, never type
 
 ## §1 THE CHANGE — two probe scripts, nothing else
 
-**No file under `dd_twin/blocks/`, `dd_twin/model/*.mod`, `dd_twin/parity/` is edited. `twin_baseline.m` is NOT edited** — the leave-one-out is built probe-side by post-processing the innovation MATRIX the baseline returns (`pf_exhibit_setup.m:85-86` builds `Xall(2T × nx)` from `S.innov0`; `pf_map_twin.m:41` stores it as `a.Xall`, and the PF solve reads nothing else exogenous).
+**No file under `auspac/blocks/`, `auspac/model/*.mod`, `auspac/parity/` is edited. `twin_baseline.m` is NOT edited** — the leave-one-out is built probe-side by post-processing the innovation MATRIX the baseline returns (`pf_exhibit_setup.m:85-86` builds `Xall(2T × nx)` from `S.innov0`; `pf_map_twin.m:41` stores it as `a.Xall`, and the PF solve reads nothing else exogenous).
 
-### 1.1 S3 — `dd_twin/probes/pf_ih_regressor_drift_probe.m` (+ `run_pf_ih_regressor_drift_probe.m`, report `pf_ih_regressor_drift_probe_report.txt`)
+### 1.1 S3 — `auspac/probes/pf_ih_regressor_drift_probe.m` (+ `run_pf_ih_regressor_drift_probe.m`, report `pf_ih_regressor_drift_probe_report.txt`)
 Idioms by line of `pf_price_host_rate_probe.m`: CWD assert `:32`; `global M_ options_ oo_` `:33`; `root/report/fid/frep` `:34-37`; windows `:42-48`; `S = pf_exhibit_setup(T, [])` `:56` (**no `bwfn`**); `Y` `:91`; `pv`/`getP`/`hasP` `:97-99`; the term-by-term block `:196-217`; `drift_stats` `:420-427`; `fclose`+`type` `:416-417`. Wrapper in the `run_pf_pereq_probe.m:1-14` shape, one `try/catch` printing `PF IH REGRESSOR DRIFT PROBE: ABORTED`.
 
 **B1 — reproduce the classified row.** Print `S.d2T0.termpe_tbl` verbatim (the `:73-78` loop). `kIH = find(strcmp(S.binfo.hosts,'AU_IH'),1)`.
@@ -50,7 +50,7 @@ Idioms by line of `pf_price_host_rate_probe.m`: CWD assert `:32`; `global M_ opt
 **B3 — the sustained rates.** `mean(AU_PI_IH(w))`, `mean(AU_PI_C(w))`, their difference, beside `AU_PIBAR`, `au_piss_au`, `100*dlog(AU_PQ_NM)`, `AU_PI_M`, `AU_P_IH_STAR_L`'s own drift (all `%/q`, `wstat` `:428-439`).
 **B4 — the wall arithmetic.** Print `GAPW`; `|gapdrift|/GAPW`; the factor `GAPW/|gapdrift|`; the differential at which the pnew leg ALONE reaches the wall, `100*GAPW/au_ih_pnew` `%/q` — computed, never typed.
 
-### 1.2 S4 — `dd_twin/probes/pf_hosts_loo_probe.m` (+ `run_pf_hosts_loo_probe.m`, report `pf_hosts_loo_probe_report.txt`)
+### 1.2 S4 — `auspac/probes/pf_hosts_loo_probe.m` (+ `run_pf_hosts_loo_probe.m`, report `pf_hosts_loo_probe_report.txt`)
 One `pf_exhibit_setup(200, [])`; then `mlB = M_.maximum_lag` (safe: `pf_exhibit_setup.m:91` asserts the two models share it), `Binit` by the `:353-355` idiom, `Xall0` by the `:356` idiom. **Per row:** copy `Xall0`, zero the ONE named column, `a = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xk, S.ishk, S.shock)`, then the A5 chain verbatim (`:309-324`): `pf_solve_ramp(T,...)` → `pf_solve_ramp(Tn,...)` → `pf_solve_fp(Tn, a, struct(...,'guess',oo_seed.endo_simul), S.binfo, 1e-4, 40)` inside `try/catch`; on a `pf_termpe` REFUSAL print the message verbatim (`:329`) and fall back to the ramp-seed drift (`:338-339`), labelling the row `REFUSED`. **No recompile per row.**
 
 **Rows, in this order** (each `fprintf`-ed to stdout and to the report as it completes): `ALL` · `NONE-11` · `PAIR` (`res_AU_W`+`res_AU_PQ_NM`) · the eleven singles `res_AU_N, res_AU_HH_COR, res_AU_W, res_AU_PQ_NM, res_AU_IB_M, res_AU_IH, res_AU_X, res_AU_M, res_AU_G, res_AU_IB_NM, res_AU_PQ_C`. A probe-local `opts.only = {…}` subset option is permitted (`ALL` in every run).
@@ -99,7 +99,7 @@ One `pf_exhibit_setup(200, [])`; then `mlB = M_.maximum_lag` (safe: `pf_exhibit_
 | **M8-C4** | `max_t \|d(P_IH_L−P_C_L) − (PI_IH − PI_C)\| < 1e-12`, whole series | the two compiled laws | substitute `AU_PI_AU` for `AU_PI_C` → fails |
 | **M8-C5** | every parameter READ with `pv` and PRINTED (`au_ih_pnew`, `au_ih_uc`, `a_ih_hd_w`, `au_ih_ph`, `au_dwl_scale`, `au_pi_ss`); `au_ih_pnew > 0` | before B2 | a typed value diverges on the next port |
 | **M8-C6** | `au_dwl_scale*gR = gOwn` to `1e-12` | B2 | a future `AU_IH_O` leg → fails, correctly |
-| **M8-C7** | nothing written outside `dd_twin/probes/`: `consumption_joint.mod` sha1 identical before/after | start and end | any `.mod` write → fails |
+| **M8-C7** | nothing written outside `auspac/probes/`: `consumption_joint.mod` sha1 identical before/after | start and end | any `.mod` write → fails |
 
 **S4**
 | id | assertion | computed at | seen to fail by |
@@ -131,8 +131,8 @@ PF HOSTS LOO PROBE: FAIL — <C-id>: <what failed, with the number>   [no share 
 ```
 
 ## §5 LEDGER / REGISTER CONSEQUENCES
-- **Row 4b-M8 → LANDED** with the sentence and the numbers; evidence `dd_twin/probes/pf_ih_regressor_drift_probe_report.txt`. §1.-295(5)'s "the margin the next CPI-chain stage must read" gains an owner and a number.
-- **Row 4b-M9 → LANDED as a measurement feeding R9** (it does not rule it); evidence `dd_twin/probes/pf_hosts_loo_probe_report.txt`. **R9's §8 note gains the pointer** (largest single carrier, its share, the additivity gap); **R9 stays OPEN**.
+- **Row 4b-M8 → LANDED** with the sentence and the numbers; evidence `auspac/probes/pf_ih_regressor_drift_probe_report.txt`. §1.-295(5)'s "the margin the next CPI-chain stage must read" gains an owner and a number.
+- **Row 4b-M9 → LANDED as a measurement feeding R9** (it does not rule it); evidence `auspac/probes/pf_hosts_loo_probe_report.txt`. **R9's §8 note gains the pointer** (largest single carrier, its share, the additivity gap); **R9 stays OPEN**.
 - **No SYNTHESIS §7 row is added** (both rows exist, A1.5). A SYNTHESIS addendum SENTENCE per row is owed.
 - Two register entries at the next free `§1.-30n` (verify at write time).
 - Run order: **S3 first** (cheaper; its `AU_IH` column is then a cross-check inside S4's table). S4 pays ~14 PF chains `[inferred ≈ 7× the price-host probe's A5 cost]` — if the session cannot hold it, split by `opts.only`, repeating `ALL` in each part.

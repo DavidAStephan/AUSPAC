@@ -7,8 +7,8 @@ function ir_probe()
 %   IRP_ARM      comp:<id>              a comparator arm (research/comparators/comparator_overlays_2026-09-29/comparator_arms_probe.m's arm_table),
 %                                       run THROUGH that probe's IR0.3 hooks, so the arm, its variant, its normalisation and its
 %                                       nominal pin are the comparator's own (never a second copy of the arm table);
-%                class:<cert>[:<arm>]   a class-table arm (dd_twin/parity/shock_defs('class')), R0 only, size IRP_SCALE
-%                                       (defaults: eps_i 0.25 = 100bp, exact by construction; eps_eff_bar 0.01 = +1 %, the twin's
+%                class:<cert>[:<arm>]   a class-table arm (auspac/parity/shock_defs('class')), R0 only, size IRP_SCALE
+%                                       (defaults: eps_i 0.25 = 100bp, exact by construction; eps_eff_bar 0.01 = +1 %, the auspac's
 %                                       own LR2 size). Other class arms need IRP_SCALE: this probe does not re-run the P66
 %                                       normalisation, so its size is stated, not certified.
 %   IRP_SET      'name=value,...'       switches, applied after the arm's variant to BOTH paths; reset per run
@@ -17,9 +17,9 @@ function ir_probe()
 %   IRP_SCALE    class arms: shock size (exogenous units)
 % OUTPUT  evidence/probe/<tag>/: dump/<id>_<REG>_s1.csv, _s0.csv, _params.csv; STAMP.txt (mod sha1, arm, switches, regimes, time);
 %         for comp arms also the comparator's own report and CSV rows.
-% CWD CONTRACT: dd_twin/model (the comparator probe and the class route both compile consumption_joint there). Judge by
+% CWD CONTRACT: auspac/model (the comparator probe and the class route both compile consumption_joint there). Judge by
 %         STAMP.txt's last line 'IR_PROBE: DONE' and the mtime of the dump files, never the exit code.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir_probe: CWD must be auspac/model');
 irp.root = fileparts(pwd); irp.repo = fileparts(irp.root);
 irp.here = fileparts(mfilename('fullpath'));
 irp.arm = getenv('IRP_ARM'); assert(~isempty(irp.arm), 'ir_probe: set IRP_ARM=comp:<id> or class:<cert>[:<arm>]');
@@ -29,7 +29,7 @@ pp = strsplit(irp.arm, ':'); irp.kind = pp{1}; irp.id = pp{2};
 if isempty(irp.tag), irp.tag = [strrep(strjoin(pp(2:end), '_'), ':', '_') '_base']; end
 irp.out = fullfile(irp.here, '..', 'evidence', 'probe', irp.tag); irp.dump = fullfile(irp.out, 'dump');
 if ~isfolder(irp.dump), mkdir(irp.dump); end
-[~, sha] = system(sprintf('cd "%s" && git --no-pager hash-object dd_twin/model/consumption_joint.mod', irp.repo));
+[~, sha] = system(sprintf('cd "%s" && git --no-pager hash-object auspac/model/consumption_joint.mod', irp.repo));
 irp.stamp = fullfile(irp.out, 'STAMP.txt');
 fs = fopen(irp.stamp, 'w');
 fprintf(fs, 'ir_probe | %s | model sha1 %s | arm %s | regimes %s | IRP_SET [%s]\n', ...
@@ -90,7 +90,7 @@ if ~isempty(irp.set)
         M_.params(ip) = str2double(q{2});
     end
 end
-[init, innov0, exon, last] = twin_baseline(T);
+[init, innov0, exon, last] = auspac_baseline(T);
 s0 = simul_backward_model(init, T, innov0);
 [s1, dbg] = shock_run_arm(sh, sc, innov0, exon, init, T, last);
 fprintf(fs, 'class arm %s (%s): scale %.6g, %s\n', sh.cert, sh.label, sc, dbg);

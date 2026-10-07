@@ -24,7 +24,7 @@ function [oo, d] = pf_solve_ramp(Tn, a, opt)
 % IMPROVING — its own Newton fixed point — and the caller's UNCHANGED 1e-10 correctness wall is the
 % only test. `pf_solve_pereq` does the work.
 %
-% [superseded] until §1.-117 every rung was one `pf_solve_twin` call stopped by `options_.dynatol.f`
+% [superseded] until §1.-117 every rung was one `pf_solve_auspac` call stopped by `options_.dynatol.f`
 % = `TOL_REL * max|endo|`, a single INFINITY-NORM ABSOLUTE scalar. §1.-95 named the defect — that
 % scalar cannot be tight where one equation's residual lives and loose where another's does — and
 % recorded it as "named, not fixed". §1.-115 measured it COSTING THE PRINCIPAL'S RULED CONVENTION:
@@ -42,7 +42,7 @@ function [oo, d] = pf_solve_ramp(Tn, a, opt)
 % code applied `maxit` to the FINAL RUNG ONLY, and copying that convention's SHAPE without its
 % REASON is what cost a pass.
 %
-% ⚠ `opt.maxit`, IF SET, KEEPS THE LEGACY PATH ENTIRELY -- one `pf_solve_twin` call at that budget.
+% ⚠ `opt.maxit`, IF SET, KEEPS THE LEGACY PATH ENTIRELY -- one `pf_solve_auspac` call at that budget.
 % Not a leftover: it is what preserves every NEGATIVE CONTROL that stops Newton short to make a wall
 % visibly fail (§1.-56). Those controls are the reason the walls mean anything.
 if nargin < 3, opt = struct(); end
@@ -68,7 +68,7 @@ while r < numel(rungs)
     if ~isempty(prev), o.guess = pf_grow_continue(prev, a.mlP, prevT, Th, a.mldP); end
     if Th == Tn && ~isempty(maxit_final)
         o.maxit = maxit_final;                 % LEGACY PATH — the negative controls, unchanged
-        [oo, d]  = pf_solve_twin(Th, a, o);
+        [oo, d]  = pf_solve_auspac(Th, a, o);
         okrung   = d.ok;
         modes(end+1) = "LEGACY-maxit";  %#ok<AGROW>
     else

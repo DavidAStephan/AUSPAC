@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Register §1.-103. Rule `DECISION_RULE_C.md` (this folder), pre-registered, not edited after.
-Probe `dd_twin/probes/policy_drift_probe.m`, report `probes/policy_drift_report.txt`
+Probe `auspac/probes/policy_drift_probe.m`, report `probes/policy_drift_report.txt`
 (tracked). Backward model only; no harness or block changed. Production untouched; nothing
 committed by the delegate.
 

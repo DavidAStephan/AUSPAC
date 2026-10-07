@@ -74,7 +74,7 @@ The pass surfaced this; it did **not** create it, and **nothing was changed** (s
 
 `pf_solve_twin`'s wall is `max(1e-9, 8·eps(scale))`. The `max`'s 1e-9 floor was there so the
 derived wall could never be *tighter* than §1.-80's typed value, and it was inert only because the
-scale was unhygienic. Measured now (`dd_twin/probes/pf_stall_probe.m`, new):
+scale was unhygienic. Measured now (`auspac/probes/pf_stall_probe.m`, new):
 
 | | before | after |
 |---|---|---|
@@ -113,7 +113,7 @@ wall redesigns in this migration are the principal's — §1.-85's ladder criter
 
 The session stops here for **R-S1** and **R-S2**. The port is left **APPLIED** so the principal
 can read the green battery on disk; the tree is dirty for the human, who commits. If R-S1 is
-declined, `git checkout` of the `dd_twin/` sources reverts the port and the scale-hygiene pass
+declined, `git checkout` of the `auspac/` sources reverts the port and the scale-hygiene pass
 alone stands (`after_s3/` is its archived battery).
 ---
 

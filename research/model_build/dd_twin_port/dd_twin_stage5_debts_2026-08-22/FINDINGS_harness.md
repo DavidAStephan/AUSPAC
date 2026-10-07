@@ -5,7 +5,7 @@
 Per `DECISION_RULE_harness.md` (pre-registered). **Verdict: `HARNESS §1.-91: PASS —
 battery content-identical + control fires`.**
 
-* **Change 1 (pe_* list factored)**: `dd_twin/pe_eval_names.m` is the one copy;
+* **Change 1 (pe_* list factored)**: `auspac/pe_eval_names.m` is the one copy;
   `pilot_gate.m` and `twin_baseline.m` read it. `PILOT GATE: ALL PASS`;
   pilot_gate/monetary_irf/govt_shock/cutover reports **identical to the §1.-90
   restore run except run stamps** (diff-verified against

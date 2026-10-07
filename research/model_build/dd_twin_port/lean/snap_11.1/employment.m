@@ -1,5 +1,5 @@
-% dd-twin employment block estimation (register §1.-73 Step 4). Runs with CWD =
-% dd_twin/blocks/. Cherrypicks to ../simulation/estimation/employment/ and re-saves
+% dd-auspac employment block estimation (register §1.-73 Step 4). Runs with CWD =
+% auspac/blocks/. Cherrypicks to ../simulation/estimation/employment/ and re-saves
 % dbase_updated. RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 
 rng(20260820, 'twister');
@@ -58,7 +58,7 @@ for fn = fieldnames(port_n_pre)', set_param_value(fn{1}, port_n_pre.(fn{1})); en
 
 % ---- THE BLOCK'S OWN TARGET LAW (production's var_n + var_dln_pop_bar). PORTED, not estimated.
 % ⚠ au_n_hat_y is a_n_y ITSELF, NOT a_n_y/w_qn_nm. The retired a_n_y_w carried that divisor
-% because the twin's AU_Y_GAP stood in for production's LIVE yhat_nm_dem (a VA-weighted
+% because the auspac's AU_Y_GAP stood in for production's LIVE yhat_nm_dem (a VA-weighted
 % CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm directly, and
 % the shared core substitutes b_yhat_nm -> AU_Y_GAP one-for-one. Applying both is a double
 % bridge worth 1/w_qn_nm = 1.715x. A CHANGE OF CONVENTION, not a correction -- both numbers are
@@ -76,7 +76,7 @@ assert(pval('au_n_hat_pop') == 1, 'var_n: a_n_pop is no longer exactly 1 -- re-d
 % ---- THE SHARED BELIEF CORE. Its coefficients are LITERALS generated from the compiled
 % production model into belief_core_vals.inc, so they cannot drift; this asserts a sample of
 % them anyway, because a generated file that stops being regenerated is exactly the staleness
-% hazard the twin's guards exist for.
+% hazard the auspac's guards exist for.
 bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
      && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
      && abs(pval('bc_lambda_q') - pprod('lambda_q')) < 1e-12 ...
@@ -92,7 +92,7 @@ dbase = belief_core_dbase(dbase, pprod);
 % structurally void here: rho_pop is a PORTED LITERAL and the mint reads the companion matrix,
 % not this series, so the history's own persistence can no longer BECOME the law.
 % ⚠ DISCLOSED, inherited not new: production's object is TREND growth; diff(AU_POP_L) is ACTUAL
-% growth. The twin already carries this substitution in the dwelling host (dwelling.mod:213) and
+% growth. The auspac already carries this substitution in the dwelling host (dwelling.mod:213) and
 % in build_dbase.m:403-405. Restated in the block report, never silently reused.
 dp = [NaN; diff(dbase.AU_POP_L.data)];        % AU_POP_L is ALREADY a log level (build_dbase.m:415)
 dp = dp - mean(dp(isfinite(dp)));             % SS = 0, as production's is
@@ -129,13 +129,13 @@ assert(std(dbase.AU_N_HAT.data(isfinite(dbase.AU_N_HAT.data))) > 0, 'AU_N_HAT ha
 % AT 1. Register: PREREG_PF_EMP_SCALE.md (2026-08-31).
 %
 % ⛔ WHY THE FREE ESTIMATE COULD NOT STAY IN THE MODEL. dyn_ols returns
-% au_emp_scale = 0.996898039967119. Every other O-target in the twin tracks its own trend
+% au_emp_scale = 0.996898039967119. Every other O-target in the auspac tracks its own trend
 % one-for-one (au_binv_scale 1, au_dwl_scale 1, au_hh_ypot 1, au_pq_ulc 1); this was the ONLY
 % one left free. AU_NSTAR_L drifts at 4.485e-03/q, so at 0.9969 the target drifts at
 % 4.472e-03 -- a shortfall of 1.3e-05 EVERY QUARTER, FOREVER. Over the 133-quarter backward
 % sample that is invisible; over a 400-quarter deterministic forward solve it is an UNBOUNDED
-% GAP, and the forward solve is what this twin is for.
-% ⭐ THE CHAIN, MEASURED END TO END in pf_gates_twin's W3d2/W3d3/W3d4:
+% GAP, and the forward solve is what this auspac is for.
+% ⭐ THE CHAIN, MEASURED END TO END in pf_gates_auspac's W3d2/W3d3/W3d4:
 %   scale 0.9969 -> AU_N_LEVEL = log(AU_N) - AU_NSTAR_L diverges LINEARLY
 %   -> AU_U_GAP deviation grows 6.356x (W3d4) -> au_w_slack*AU_U_GAP drags wage growth
 %   -> d(dlog AU_W) grows 2.979x (W3d3) -> the price target's drift falls (W3d2, 1.453x)
@@ -146,7 +146,7 @@ assert(std(dbase.AU_N_HAT.data(isfinite(dbase.AU_N_HAT.data))) > 0, 'AU_N_HAT ha
 %
 % ⭑ THIS IS A CORRECTION **TOWARD** PRODUCTION, NOT A DEVIATION. This file's own report already
 % said so: "Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is an
-% identity, not a regression), and the twin's data does not reject it." CLAUDE.md's coefficient
+% identity, not a regression), and the auspac's data does not reject it." CLAUDE.md's coefficient
 % policy is explicit -- "impose theory targets, estimate speeds and short-run dynamics" -- and a
 % long-run unit elasticity of employment to TREND EMPLOYMENT is a theory target.
 % ⭑ THE EVIDENCE IS PRESERVED, NOT DESTROYED, which was the original author's whole reason for
@@ -220,7 +220,7 @@ catch ME_print
 end
 
 fid = fopen('employment_block_report.txt', 'w');
-fprintf(fid, 'dd-twin employment — SIMPLE kind=dd PAC target (production''s n_nm)\n');
+fprintf(fid, 'dd-auspac employment — SIMPLE kind=dd PAC target (production''s n_nm)\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
@@ -238,7 +238,7 @@ fprintf(fid, '    a_n_y   -> AU_Y_GAP (§1.-75)   a_n_i / a_n_pi / a_n_u -> DEAD
 fprintf(fid, '    a_n_pop -> a MEASURED DEBT (§1.-99: ported, KILLED at K7, reverted)\n');
 fprintf(fid, '    a_n_rw  -> NOT DECLARED; its inherited raw-coefficient reason is retired\n');
 fprintf(fid, '  verdict: DESIGN II. ⚠⚠ THE VERDICT PRINTED HERE UNTIL §1.-99 WAS "SIMPLE target\n');
-fprintf(fid, '  ... the twin CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —\n');
+fprintf(fid, '  ... the auspac CANNOT CONSTRUCT [the gap] ... no supply block" [superseded] —\n');
 fprintf(fid, '  correct at §1.-73, void from §1.-75, and the block had ALREADY been Design II for\n');
 fprintf(fid, '  several sessions while this paragraph said otherwise.\n\n');
 fprintf(fid, '=== PORTED (READ from dynare/aux/model_object.json — never typed; rule P60 under R3) ====\n');
@@ -286,12 +286,12 @@ fprintf(fid, '  free (dyn_ols, rangeOLS)  au_emp_scale = %+.12f   au_emp_tar_con
 fprintf(fid, '  IMPOSED                   au_emp_scale = %+.12f   au_emp_tar_const = %+.10f\n', pval('au_emp_scale'), pval('au_emp_tar_const'));
 fprintf(fid, '  CONTROL E1 (the imposition reached the model)                     : PASS\n');
 fprintf(fid, '  CONTROL E2 (the free estimate is within 5%% of 1, so this CONFIRMS): PASS\n');
-fprintf(fid, '⛔ WHY. Every other O-target in the twin tracks its trend one-for-one (au_binv_scale,\n');
+fprintf(fid, '⛔ WHY. Every other O-target in the auspac tracks its trend one-for-one (au_binv_scale,\n');
 fprintf(fid, 'au_dwl_scale, au_hh_ypot, au_pq_ulc all 1); this was the ONLY one left free. AU_NSTAR_L\n');
 fprintf(fid, 'drifts at 4.485e-03/q, so at 0.9969 the target drifted at 4.472e-03 -- short by\n');
 fprintf(fid, '1.3e-05 EVERY QUARTER, FOREVER. Invisible over 133 backward quarters; an UNBOUNDED GAP\n');
-fprintf(fid, 'over a 400-quarter deterministic forward solve, which is what this twin is for.\n');
-fprintf(fid, '⭐ MEASURED CHAIN (pf_gates_twin W3d2/W3d3/W3d4): AU_N_LEVEL diverges linearly ->\n');
+fprintf(fid, 'over a 400-quarter deterministic forward solve, which is what this auspac is for.\n');
+fprintf(fid, '⭐ MEASURED CHAIN (pf_gates_auspac W3d2/W3d3/W3d4): AU_N_LEVEL diverges linearly ->\n');
 fprintf(fid, 'AU_U_GAP deviation grows 6.356x -> d(dlog AU_W) grows 2.979x -> the price target''s\n');
 fprintf(fid, 'drift falls 1.453x -> PE_MCE_AU_PQ cannot revert -> WALL W3e FAILS.\n');
 fprintf(fid, '⭑ IT HID BECAUSE A CONSTANT DRIFT ERROR IS INVISIBLE TO A DRIFT-SPREAD TEST: AU_N\n');
@@ -302,10 +302,10 @@ fprintf(fid, 'targets, estimate speeds and short-run dynamics". The evidence the
 fprintf(fid, 'is PRESERVED above rather than destroyed, which was the reason it was left free.\n');
 fprintf(fid, '\n⚠⚠ THE SCALE DRIVER CHANGED AT §1.-77, AND THE FREE ESTIMATE IS THE RESULT.\n');
 fprintf(fid, 'Until then the O-target was an accelerator on OBSERVED output and au_emp_scale was\n');
-fprintf(fid, 'the ONE twin target elasticity that was estimated — 0.6661 — disclosed at §1.-73\n');
-fprintf(fid, 'with its reason: "the twin has no productivity trend to impose unit homogeneity\n');
+fprintf(fid, 'the ONE auspac target elasticity that was estimated — 0.6661 — disclosed at §1.-73\n');
+fprintf(fid, 'with its reason: "the auspac has no productivity trend to impose unit homogeneity\n');
 fprintf(fid, 'against; imposing 1 would make employment grow at GDP''s rate". THAT REASON IS\n');
-fprintf(fid, 'VOID: the twin has a supply block, and production''s own decomposition is\n');
+fprintf(fid, 'VOID: the auspac has a supply block, and production''s own decomposition is\n');
 fprintf(fid, 'ln_N = ln_N_star + ln_n_level (au_pac.mod:2607) with ln_N_star = population x\n');
 fprintf(fid, 'participation x (1 - u*), i.e. TREND EMPLOYMENT, the PAC block error-correcting\n');
 fprintf(fid, 'only the GAP on top of it. The driver is now AU_NSTAR_L.\n');
@@ -313,12 +313,12 @@ fprintf(fid, '[SUPERSEDED 2026-08-31 -- the elasticity is now IMPOSED, see the b
 fprintf(fid, 'THE ELASTICITY WAS LEFT FREE RATHER THAN IMPOSED, and it comes out at\n');
 fprintf(fid, '  au_emp_scale = %+.10f  against the theory value of 1.\n', pval('au_emp_scale'));
 fprintf(fid, 'Production imposes that unit elasticity BY CONSTRUCTION (its trend employment is\n');
-fprintf(fid, 'an identity, not a regression), and the twin''s data does not reject it. That is a\n');
+fprintf(fid, 'an identity, not a regression), and the auspac''s data does not reject it. That is a\n');
 fprintf(fid, 'stronger statement than imposing it would have been, and imposing would have\n');
 fprintf(fid, 'destroyed the evidence — 0.6661 on observed GDP and ~1.00 on trend employment is\n');
 fprintf(fid, 'the same data saying the second object is the right one.\n');
 fprintf(fid, '\n⚠ THE §1.-73 DEBT IS DISCHARGED (§1.-75). This block was SIMPLE because a_n_y = 0.257\n');
-fprintf(fid, 'sat on an output gap the twin could not construct — the third outcome,\n');
+fprintf(fid, 'sat on an output gap the auspac could not construct — the third outcome,\n');
 fprintf(fid, 'LIVE-BUT-UNAVAILABLE. The supply block constructs it, so the block is now DESIGN II\n');
 fprintf(fid, 'and the loading is READ from production. ⚠ Until P60 this said "IMPOSED at\n');
 fprintf(fid, 'production''s own value with NO unit bridge ... ports verbatim" [superseded]: production\n');
@@ -338,7 +338,7 @@ fprintf(fid, 'wall. It is now a MEASURED debt; the attempt is archived and four 
 fprintf(fid, 'the principal. ⚠ The kind-ll persistence ceiling is bracketed: 0.9775 works, 0.9863\n');
 fprintf(fid, 'does not. THE REAL-WAGE LEG (a_n_rw): its "immaterial at 1.6e-4" is a\n');
 fprintf(fid, 'RAW-COEFFICIENT argument of the class §1.-98 withdrew for a_pQ_u, and WALL 6 is a\n');
-fprintf(fid, 'CONTRIBUTION test; its SECOND reason survives either way — the twin''s real wage is\n');
+fprintf(fid, 'CONTRIBUTION test; its SECOND reason survives either way — the auspac''s real wage is\n');
 fprintf(fid, 'ENTANGLED with employment itself (AU_W''s host reads diff(log(AU_YER/AU_N))).\n');
 fprintf(fid, 'Employment enters NO identity: it is a labour-block host, so it reads the demand\n');
 fprintf(fid, 'side and does not feed back into it until wages migrate.\n');
@@ -358,7 +358,7 @@ end
 fprintf(fid, '\n=== M6 STAGE 7 STEP I: dln_n_3 (au_pac.mod:2749) ===\n');
 fprintf(fid, '  AU_DLN_N3 = AU_DLN_N2(-1), production verbatim. No parameter, no residual.\n');
 fprintf(fid, '⛔ INERT ON ARRIVAL -- AND INERT IN PRODUCTION TOO. dln_n_3 is read by ZERO\n');
-fprintf(fid, '   production equations and is REPORTING-ONLY in the coverage inventory, so a twin\n');
+fprintf(fid, '   production equations and is REPORTING-ONLY in the coverage inventory, so a auspac\n');
 fprintf(fid, '   AU_DLN_N3 that nothing reads REPRODUCES that inertness rather than inventing it.\n');
 fprintf(fid, '   The host still stops at AU_DLN_N2 -- production''s own au_n_pac_L2 structure.\n');
 fprintf(fid, '⭑ CONTROL I-C1 asserts the chain IS a chain on history (AU_DLN_N3(t) == AU_DLN_N2(t-1)\n');
@@ -371,7 +371,7 @@ fclose(fid);
 % ⛔ AU_N_HAT and AU_DPOP_BAR MUST be cherrypicked: each block law is that state's ONLY law, so
 % without them aggregate() silently resolves the state exogenous-from-dbase and the channel is
 % DEAD while every wall stays green (the AU_YH_RATIO / AU_IH_HAT case, and Check S's class).
-% ⚠ AU_N_TARGET stays the BELIEF form -- unlike dwelling there is NO _LIVE twin, because
+% ⚠ AU_N_TARGET stays the BELIEF form -- unlike dwelling there is NO _LIVE auspac, because
 % production's belief and live employment targets agree on every leg this port carries (§3.3).
 cherrypick('employment', fullfile('..', 'simulation', 'estimation', 'employment'), ...
     {'AU_EMP_PAC', 'AU_EMP_TARGET', 'AU_N_TARGET', 'AU_DLN_N1', 'AU_DLN_N2', 'AU_DLN_N3', ...

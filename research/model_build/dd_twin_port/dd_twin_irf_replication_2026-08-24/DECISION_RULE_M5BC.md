@@ -53,7 +53,7 @@ weight is a **compiled parameter** `[stated: model_facts.py]`:
 | `w_iad_e_ig` | 0.012818247119 | `mu_iad_e_ig` | 0.006677766304 |
 | `N_iad_e` | 0.020838313513 | `s_iad_e_ibm` | 0.049660676510 |
 
-⭑ **And the twin's own `AU_IAD_L` is built the identical way** — `dd_twin/iad_weights.m` computes
+⭑ **And the twin's own `AU_IAD_L` is built the identical way** — `auspac/iad_weights.m` computes
 weights from `mu_iad_*` and `w_*` primitives and `build_dbase.m:678` forms
 `AU_IAD_L = Σ w_iad_i·log(X_i)`. **No import volume enters anywhere.** The energy twin is the same
 line with the energy weight set.
@@ -84,7 +84,7 @@ ln_n_level at share_n_nmk => NOT IRF-neutral"*).
 
 ### 1.3 ⚖ A THIRD RULING — THE `iad` `ig`-FOLD RESTS ON A REFUTED PREMISE
 
-`dd_twin/iad_weights.m` folds the government-investment import weight into the **non-mining
+`auspac/iad_weights.m` folds the government-investment import weight into the **non-mining
 business investment** leg (production's compiled `mu_iad_ig = 0.263295`). Its stated ground,
 verbatim in the file: *"§1.-75 established independently that public investment must already sit
 inside one of the twin's investment series, because the demand remainder is -0.16 % of GDP and
@@ -186,7 +186,7 @@ passes decisively. **Recorded rather than re-worded after the fact.**
 
 ## §3 THE CHANGE, IN FULL — additive except where §1.3 rules otherwise
 
-### D — DATA (`dd_twin/data/build_dbase.m`, `dd_twin/iad_weights.m`)
+### D — DATA (`auspac/data/build_dbase.m`, `auspac/iad_weights.m`)
 
 **D1 `AU_IG`** — `data/abs_rba/abs_5206_vol.csv`, descriptor `General government ;  Gross fixed
 capital formation ;`, **Seasonally Adjusted · $ Millions · Quarter** (col 114, 276 obs to 2026Q1).
@@ -208,7 +208,7 @@ test for D3.**
 **D4 `AU_YHAT_NMK_GAP` / `AU_YHAT_DW_GAP` histories** — re-based to PERCENT (§2.3). These become
 **endogenous**, so the histories serve only as the NLS auxiliary and the initial condition.
 
-### S — SUPPLY / DEMAND AGGREGATE (`dd_twin/blocks/supply.mod`, `supply.m`)
+### S — SUPPLY / DEMAND AGGREGATE (`auspac/blocks/supply.mod`, `supply.m`)
 
 `supply.mod` is the host, following M5 STEP A's precedent (`AU_QN_NM_L` lives there) and because
 it runs before every block that reads a gap. All inputs resolve from `dbase` at block level
@@ -229,7 +229,7 @@ simultaneously in the joint model.
 | S10 | `AU_YHAT_NMK_GAP` | `yhat_nmk_gap` `:2285` | **`varexo` → endogenous** |
 | S11 | `AU_YHAT_DW_GAP` | `yhat_dw_gap` `:2288` | **`varexo` → endogenous**; `psi_dw = 0` ⇒ `ph_gap` moot, written and zero-weighted |
 
-### F — TIER B NON-MARKET SUPPLY CHAIN (`dd_twin/blocks/fiscal.mod`, `fiscal.m`)
+### F — TIER B NON-MARKET SUPPLY CHAIN (`auspac/blocks/fiscal.mod`, `fiscal.m`)
 
 | # | twin object | production | note |
 |---|---|---|---|

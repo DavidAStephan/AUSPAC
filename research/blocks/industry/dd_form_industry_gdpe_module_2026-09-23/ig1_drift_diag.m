@@ -1,14 +1,14 @@
 % ig1_drift_diag -- ROW IG1 (= MI7a) DIAGNOSIS ONLY: why does the wedge / discrepancy share drift on the no-shock path?
 % R0, the live joint model, the default baseline. Prints, for the last 40 q of T = 200 and for Q1..Q40, the growth of every object on the
 % dwellings chain and of every expenditure component, so the drift is attributed by MEASUREMENT (feedback: predict nothing from one equation).
-% Run: matlab -batch "addpath('<dynare>'); dynare_config; r=fullfile(pwd,'dd_twin'); addpath(r); addpath([r '/parity']); addpath([r '/probes']); cd([r '/model']); run('../../research/blocks/industry/dd_form_industry_gdpe_module_2026-09-23/ig1_drift_diag.m')"
+% Run: matlab -batch "addpath('<dynare>'); dynare_config; r=fullfile(pwd,'auspac'); addpath(r); addpath([r '/parity']); addpath([r '/probes']); cd([r '/model']); run('../../research/blocks/industry/dd_form_industry_gdpe_module_2026-09-23/ig1_drift_diag.m')"
 global M_ options_ %#ok<NUSED>
 T = 200;
 out = fullfile(fileparts(fileparts(pwd)), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig1_drift_diag.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 rs = (lastB+1):(lastB+T); s = simul_backward_model(initB, T, innov0B);
 G = @(v) s{v}(rs).data;
 gr = @(x, a, b) 100*(log(x(b)) - log(x(a)))/(b - a);

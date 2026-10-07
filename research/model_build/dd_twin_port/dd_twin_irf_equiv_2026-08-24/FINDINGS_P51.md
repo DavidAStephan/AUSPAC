@@ -5,7 +5,7 @@
 ## §1 THE HEADLINE
 
 **The test now exists and it fails in the way it was built to fail.** Token
-(`dd_twin/parity/equivalence_report.txt`):
+(`auspac/parity/equivalence_report.txt`):
 
 `EQUIVALENCE (DIAGNOSTIC): INSIDE 4; NEAR 9; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 93 [mining 1, ib_nm 9, employment 15, housing 5, pQ 4, wages 5, exports 11, imports 10, fiscal 10, policy 13, financial 8, consumption-remainder 2]; NULL 18; DEFECT 14`
 
@@ -97,4 +97,4 @@ government; `eps_s`/IB; `eps_g`/G …).
 `shock_defs` MODE argument instead of a flag column; identity-decomposition instead of the closure walk
 (both in P51 §4, written before the run); the normalisation now iterates to four passes (after P51-D
 failed on `eps_g` — the rule said two); C4 restored after the first run exposed its absence. The first
-two runs' reports were overwritten by the third; the logs `dd_twin/p51_equiv{,2,3}.log` keep them.
+two runs' reports were overwritten by the third; the logs `auspac/p51_equiv{,2,3}.log` keep them.

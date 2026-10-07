@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """make_ig5dw_scratch.py -- DWELLING-SUPPLY-SHOCK REVIEW (register §1.-549/-550), DIAGNOSIS ONLY. Writes ONE scratch copy of the model of
-record, dd_twin/model/ig5dw.mod (consumption_joint.mod is READ, never written). Deleted with its Dynare outputs after ig5dw_diag.m.
+record, auspac/model/ig5dw.mod (consumption_joint.mod is READ, never written). Deleted with its Dynare outputs after ig5dw_diag.m.
 
 The copy carries a rent-consumption deviation AU_C_RDEV in GDP(E), behind two switches, so each option is measured on ONE model whose
 no-shock path is the model of record's by construction (the control):
@@ -19,7 +19,7 @@ bridge), so the market residual receives the whole non-OD share; consumption's o
 import csv, pathlib, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-MODEL = REPO / 'dd_twin' / 'model'
+MODEL = REPO / 'auspac' / 'model'
 src = (MODEL / 'consumption_joint.mod').read_text()
 B = {r[0]: float(r[1]) for r in csv.reader(open(REPO / 'data' / 'io_bridge_coefficients.csv')) if r and r[0] in ('dw_c', 's_crent_val', 'dw_cnr')}
 assert B['dw_cnr'] == 0.0, 'the bridge now puts dwellings VA in non-rent consumption; au_od_rent = dw_c/s is no longer the rent content'

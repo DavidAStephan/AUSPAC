@@ -25,10 +25,10 @@ NAMES__/DATA__ arrays, the apply_NL4E3.py precedent). Computes and REFUSES on:
       arm-L bar in supply.m (the apply_NL4E3.py "Arm-L bar" precedent: a printed number becomes a
       hardcoded literal in the generated MATLAB, not a symbolic reference the .m file cannot see).
   (c) the launch seam S = IV_STOCK(k-1)*(e^{Y*(k)} - e^{Y*(k-1)}), k = the last quarter AU_IB_M is
-      finite (the twin_baseline launch convention). REFUSE if |S|/AU_YER(k) >= 1e-4 (T0 rule (a)'s
+      finite (the auspac_baseline launch convention). REFUSE if |S|/AU_YER(k) >= 1e-4 (T0 rule (a)'s
       bar in GDP-fraction terms) -- above it the seam is first-order and this script does not have
       a ruling to rebase it; that would need the principal, per the amendment finding 2.
-  (d) a Check T phrase scan (dd_twin/aux/check_twin_claims.py's CLASS_D/X/R/C phrase lists,
+  (d) a Check T phrase scan (auspac/aux/check_auspac_claims.py's CLASS_D/X/R/C phrase lists,
       reproduced verbatim, the apply_NL4E3.py precedent) of every NEW text line this script writes.
 Everything E0 computes and prints goes to <root>/../research/model_build/programmes/nonlinear_scope_2026-09-26/
 evidence_E4c/e0.txt.
@@ -62,20 +62,20 @@ pre-tree; the pre-row W3E-R reading; pilot_gate WALL 1/WALL 2, Check H, HY-S, C-
 compiled model); cpv_e4c.py (strict C-PV); nl4_e4c_controls.py (NEG-LOCK + C-LIVE on the compiled
 joint); nl4_e4c_controls.m (C-NS arm L, needs a Dynare backward simulation).
 
-Usage: python3 apply_NL4E4c.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E4c.py [--root <auspac dir>]"""
 import re
 import sys
 import pathlib
 
 import numpy as np
 
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL4-E4c'
 
 # ======================================================================================================
-# Check T (dd_twin/aux/check_twin_claims.py) phrase lists, REPRODUCED VERBATIM (not imported: this
+# Check T (auspac/aux/check_auspac_claims.py) phrase lists, REPRODUCED VERBATIM (not imported: this
 # script must also work against a scratch clone that may not carry a fully-wired aux/ path) --
 # the apply_NL4E3.py precedent. A hit in NEWLY WRITTEN text refuses the whole apply.
 # ======================================================================================================
@@ -111,7 +111,7 @@ def scan_check_t(where, text):
     m = CHECK_T_RE.search(text)
     if m:
         sys.exit(f'apply_NL4E4c: {where}: Check T claim phrase {m.group(0)!r} found in NEWLY WRITTEN '
-                  f'text -- refusing (dd_twin/aux/check_twin_claims.py phrase list)')
+                  f'text -- refusing (auspac/aux/check_auspac_claims.py phrase list)')
 
 
 def edit(rel, pairs):
@@ -246,7 +246,7 @@ BAR_L_LIT = '%.6e' % BAR_L   # E0 prints/substitutes at %.6e (spec A0(b))
 
 
 # ======================================================================================================
-# A1/A2: dd_twin/blocks/supply.mod -- ONE edit() call (the exact equation + the superseding comment).
+# A1/A2: auspac/blocks/supply.mod -- ONE edit() call (the exact equation + the superseding comment).
 # ======================================================================================================
 A1_OLD = "  AU_IV_L = AU_IV_GAP*exp(AU_YSTAR_L) + AU_BUF_M;   // the FARM buffer withdrawn (exports.mod says why)\n"
 A1_NEW = (
@@ -297,7 +297,7 @@ check_live_src()
 
 
 # ======================================================================================================
-# A3: dd_twin/data/build_dbase.m -- ONE edit() call, the two-line history reconstruction.
+# A3: auspac/data/build_dbase.m -- ONE edit() call, the two-line history reconstruction.
 # ======================================================================================================
 A3_OLD = "AU_IV_L     = fin(AU_IV_GAP) .* exp(AU_YSTAR_L) + fin(AU_BUF_M);   % ROW IG3: the mining buffer is inventory investment (0 on history by construction)\n"
 A3_NEW = (
@@ -311,7 +311,7 @@ edit('data/build_dbase.m', [
 
 
 # ======================================================================================================
-# A4: dd_twin/blocks/supply.m -- ONE edit() call: CONTROL C-E4c inserted before CONTROL 8b-C3.
+# A4: auspac/blocks/supply.m -- ONE edit() call: CONTROL C-E4c inserted before CONTROL 8b-C3.
 # BAR_L is the E0 literal (spec: "printed as %.6e and substituted into A4").
 # ======================================================================================================
 A4_ANCHOR = "% ⭐⭐⭐ CONTROL 8b-C3 -- AU_Q_DIV_L MUST NOT HAVE SILENTLY BECOME AU_YHAT_DOM. Production's\n"

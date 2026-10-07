@@ -1,6 +1,6 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 4875e556 | base twin: L86R + R58/R58b/11.12 instruments | written: 2026-09-14 -->
 # ROW 11.22 — `beta_ct` lands at production's value (the consumption target's transfers tilt). Tag `L88A`
-One token in `dd_twin/blocks/consumption.m` (`g7_refused = {}`); snapshot `research/model_build/dd_twin_port/lean/snap_11.22/` (== HEAD). Ground: R58's plausibility exit
+One token in `auspac/blocks/consumption.m` (`g7_refused = {}`); snapshot `research/model_build/dd_twin_port/lean/snap_11.22/` (== HEAD). Ground: R58's plausibility exit
 leaves ONE implausible response — `eps_i/consumption_pct` −1.2558 (R0) / −1.4592 (HY), 4.19× / 4.86× the class far edge (−0.3); MCE −0.4842 is
 plausible; production −0.7276 @Q10. §1.-246 measured the beta_ct retry cutting the monetary consumption overshoot 7.8× and restoring the aggregate
 income loading to −1; its refusal grounds (production-certificate sign misses; count ratchets) are retired (clause 3′/R59; row 7.3).

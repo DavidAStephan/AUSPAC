@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""apply_3_5.py -- ROW 3.5 (+ its import twin, 3.5m): the export and import O-targets read production's PRICE-COMPETITIVENESS LEVELS in place of
+"""apply_3_5.py -- ROW 3.5 (+ its import auspac, 3.5m): the export and import O-targets read production's PRICE-COMPETITIVENESS LEVELS in place of
 the cyclical AU_S_GAP proxy. Filed by row 11.20 (register §1.-439; research/model_build/dd_twin_port/lean/ROW_11.20.md M3/M4).
 
 Production (read-only):
   ln_x_eq    ... + gamma_x    * ((pcm_aud_level - pQ_level_nm_cyc)/100)                    au_pac.mod:2961
   ln_m_ne_eq ... + gamma_m_pne* ((p_M_ne_level  - pQ_level_nm)/100)                        au_pac.mod:3008
   ln_m_e_eq  ... + gamma_m_pe * ((p_M_e_level   - pQ_level_nm)/100)                        au_pac.mod:3028
-Twin today: AU_X_O ... + gamma_x_w*AU_S_GAP (gamma_x/100 typed) and AU_M_O ... + gamma_m_w*AU_S_GAP (gamma_m_pne/100 typed). The cyclical gap
+Auspac today: AU_X_O ... + gamma_x_w*AU_S_GAP (gamma_x/100 typed) and AU_M_O ... + gamma_m_w*AU_S_GAP (gamma_m_pne/100 typed). The cyclical gap
 parks near zero under a PERMANENT terms-of-trade shock, where production's levels carry s_bar (e_level error-corrects to s_bar, §1.-169), so
-the twin's non-mining demand parks 22x production's and its policy rate parks with the wrong sign (§1.-437/§1.-439).
-Twin after (dyn_ols parses param*VARIABLE only -- measured: 'unexpected node' on param*(expr)/100 -- so each level is a NAMED state):
+the auspac's non-mining demand parks 22x production's and its policy rate parks with the wrong sign (§1.-437/§1.-439).
+Auspac after (dyn_ols parses param*VARIABLE only -- measured: 'unexpected node' on param*(expr)/100 -- so each level is a NAMED state):
   AU_X_O ... + au_gamma_x*AU_RER_PQ_GAP              AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100 ALREADY exists (prices.mod:1429, ladder
                                                       row 2.1), production's exact object with its /100 bridge visible in its own definition
   AU_M_O ... + au_gamma_m_ne_w*AU_RPM_NE_GAP + au_gamma_m_e_w*AU_RPM_E_GAP
              AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100,  AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100   (NEW identities, imports.mod)
-             au_gamma_m_ne_w = w_m_ne*gamma_m_pne, au_gamma_m_e_w = w_m_e*gamma_m_pe: the twin has ONE aggregate import volume, so production's two
+             au_gamma_m_ne_w = w_m_ne*gamma_m_pne, au_gamma_m_e_w = w_m_e*gamma_m_pe: the auspac has ONE aggregate import volume, so production's two
              relative-price loadings are weighted onto it by production's own composite weights (DERIVED from READ values, never typed).
   - PERCENT price levels -> FRACTION log targets via the visible /100. The prices block (pilot 7c) writes every level before the trade blocks.
   - The OLS constant is still the only estimated object in each target.
@@ -22,7 +22,7 @@ Guards that read the retired names are repointed in the same edit: parity/shock_
 (target decomposition). Usage: python3 apply_3_5.py --root <repo-root> [--apply]"""
 import argparse, os
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-R = os.path.abspath(A.root); J = lambda *p: os.path.join(R, 'dd_twin', *p)
+R = os.path.abspath(A.root); J = lambda *p: os.path.join(R, 'auspac', *p)
 EDITS = {
  J('blocks', 'exports.mod'): [
   ("AU_QNM_CYC\n// ⛔ M6 STAGE 7 STEP L2 REMOVED AU_HH_COR",

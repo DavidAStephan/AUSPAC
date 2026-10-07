@@ -1,9 +1,9 @@
 function ir2_b2_launch()
 % ir2_b2_launch -- IR2.B2 (F1): the unemployment launch dive at historical launches, decomposed by switching each launch-rebasing piece
 % off in turn. R0 no-shock baseline only (the forecast evaluation's T0 tier: today's model and today's calibration, launched at an earlier
-% observed quarter of the record dbase via TWIN_LAUNCH, an inert switch). twin_baseline writes nothing; this writes only
-% evidence/ir2/B2/launch_dive.csv and launch_log.txt.  CWD CONTRACT: dd_twin/model. Judge by the log's last line 'IR2.B2: DONE'.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_b2_launch: CWD must be dd_twin/model');
+% observed quarter of the record dbase via AUSPAC_LAUNCH, an inert switch). auspac_baseline writes nothing; this writes only
+% evidence/ir2/B2/launch_dive.csv and launch_log.txt.  CWD CONTRACT: auspac/model. Judge by the log's last line 'IR2.B2: DONE'.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_b2_launch: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity'));
 here = fileparts(mfilename('fullpath')); od = fullfile(here, '..', 'evidence', 'ir2', 'B2'); if ~isfolder(od), mkdir(od); end
 fl = fopen(fullfile(od, 'launch_log.txt'), 'w'); cl = onCleanup(@() fclose(fl));
@@ -17,16 +17,16 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 addpath(fullfile(here, 'newton_shim'));   % diagnosis only: a failed launch prints its real Newton message
 ORIG = {'2010Q1', '2013Q2', '2015Q4', '2017Q4', '2023Q2', '2026Q2'};
 if ~isempty(getenv('B2_ORIGINS')), ORIG = strsplit(getenv('B2_ORIGINS'), ','); end
-VAR = {'default', {}; 'tgtshift0', {'TWIN_REBASE_TGTSHIFT', '0'}; 'rwshift0', {'TWIN_REBASE_RWSHIFT', '0'}; ...
-       'nadd0', {'TWIN_REBASE_NADD', '0'}; 'ygap0', {'TWIN_REBASE_YGAP', '0'}; 'carrynone', {'TWIN_RES_CARRY', 'none'}};
-ENVS = {'TWIN_LAUNCH', 'TWIN_REBASE_TGTSHIFT', 'TWIN_REBASE_RWSHIFT', 'TWIN_REBASE_NADD', 'TWIN_REBASE_YGAP', 'TWIN_RES_CARRY'};
+VAR = {'default', {}; 'tgtshift0', {'AUSPAC_REBASE_TGTSHIFT', '0'}; 'rwshift0', {'AUSPAC_REBASE_RWSHIFT', '0'}; ...
+       'nadd0', {'AUSPAC_REBASE_NADD', '0'}; 'ygap0', {'AUSPAC_REBASE_YGAP', '0'}; 'carrynone', {'AUSPAC_RES_CARRY', 'none'}};
+ENVS = {'AUSPAC_LAUNCH', 'AUSPAC_REBASE_TGTSHIFT', 'AUSPAC_REBASE_RWSHIFT', 'AUSPAC_REBASE_NADD', 'AUSPAC_REBASE_YGAP', 'AUSPAC_RES_CARRY'};
 c0 = onCleanup(@() cellfun(@(e) setenv(e, ''), ENVS));
 fprintf(fl, 'ir2_b2_launch | %s | origins %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), strjoin(ORIG, ' '));
 H = 12;
 for io = 1:numel(ORIG)
     for iv = 1:size(VAR, 1)
         cellfun(@(e) setenv(e, ''), ENVS);
-        if ~strcmp(ORIG{io}, '2026Q2'), setenv('TWIN_LAUNCH', ORIG{io}); end
+        if ~strcmp(ORIG{io}, '2026Q2'), setenv('AUSPAC_LAUNCH', ORIG{io}); end
         kv = VAR{iv, 2}; for k = 1:2:numel(kv), setenv(kv{k}, kv{k+1}); end
         try
             [txt, init, innov0, ~, last] = evalc_baseline(H);
@@ -57,8 +57,8 @@ function [txt, init, innov0, exon, last] = evalc_baseline(H)
 end
 
 function varargout = evalc_wrap(H)
-% capture twin_baseline's printed rebase lines (the shifts it applies) while keeping its outputs
-cmd = '[o1, o2, o3, o4] = twin_baseline(H);';
+% capture auspac_baseline's printed rebase lines (the shifts it applies) while keeping its outputs
+cmd = '[o1, o2, o3, o4] = auspac_baseline(H);';
 txt = evalc(cmd); %#ok<NASGU>
 varargout = {txt, o1, o2, o3, o4};
 end

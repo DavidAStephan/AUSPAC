@@ -1,11 +1,11 @@
 function info = build_joint_mce(opts)
-% build_joint_mce — the twin's FORWARD-EXPECTATIONS (MCE) variant, for perfect
-% foresight. Register §1.-80 Phase 2. Runs with CWD = dd_twin/model/.
+% build_joint_mce — the auspac's FORWARD-EXPECTATIONS (MCE) variant, for perfect
+% foresight. Register §1.-80 Phase 2. Runs with CWD = auspac/model/.
 %
-% WHAT IT IS. The twin's R0 analogue is the backward VAR: every PAC expectation is a
+% WHAT IT IS. The auspac's R0 analogue is the backward VAR: every PAC expectation is a
 % frozen h-vector over lagged states, which is why M_.maximum_lead = 0 and why the PF
 % Phase-0 probe could prove PF ≡ backward exactly. Scoping §6.2 and §6.3 need the
-% twin's analogue of production's R1/R2 — expectations that are model-consistent — and
+% auspac's analogue of production's R1/R2 — expectations that are model-consistent — and
 % register §1.-68 ruled that those migrate as PF rather than as a stochastic MCE solve.
 % This file builds that variant.
 %
@@ -44,7 +44,7 @@ function info = build_joint_mce(opts)
 % probes rely on.
 
 % R-B3(a) (register §1.-89 ruling, probe research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/): the
-% FINANCIAL/FX extension of the transform. The twin's 10y is ALREADY a 40-quarter
+% FINANCIAL/FX extension of the transform. The auspac's 10y is ALREADY a 40-quarter
 % expectations-hypothesis average — computed off the PERCEIVED policy law
 % (au_i10y_i0/i1, DERIVED in blocks/financial.m from au_taylor_rho). Under perfect
 % foresight the model-consistent path is available, so the extension replaces that
@@ -56,14 +56,14 @@ function info = build_joint_mce(opts)
 % pp stays a REPORTING bridge in the exhibits. ⚠ The preprocessor reduces the leads to
 % lead-1 auxiliaries (AUX_ENDO_LEAD_*), so M_.maximum_lead stays 1 while
 % orig_maximum_endo_lead becomes H-1 — and the terminal column now binds on those
-% auxiliaries (handled in pf_solve_twin). opts.fin overrides FIN_DEFAULT below; the
+% auxiliaries (handled in pf_solve_auspac). opts.fin overrides FIN_DEFAULT below; the
 % probe runs both settings and asserts the OFF setting is byte-identical to the
 % pre-extension generator.
 FIN_DEFAULT = true;   % ⭐ ROW 10.4 (2026-09-14): FIN inside the MCE-of-record -- production REGIME=1 runs pv_i forward; driver §8(4) leaves it to 10.4's
                       % MEASUREMENT (battery L86A). [superseded] 'OFF until rb3a_probe PASSES': rb3a's standing K0 KILL compares a 2026-08-22 before/
                       % archive (endo 373) against today's model (388) -- a stale vintage, not a finding about FIN; its K1-K5 FIN legs measured FEASIBLE (§1.-101).
 % ⭐⭐⭐ ANCHOR_DEFAULT — au_omega_pibar = 0 in the FORWARD variant ONLY (2026-08-30).
-% ⛔ THIS MAKES THE FORWARD TWIN DELIBERATELY DIFFER FROM PRODUCTION ON ONE COEFFICIENT, and
+% ⛔ THIS MAKES THE FORWARD AUSPAC DELIBERATELY DIFFER FROM PRODUCTION ON ONE COEFFICIENT, and
 % it is the principal's call, recorded in PREREG_PF_ANCHOR_OMEGA0.md, not assumed here.
 % WHY. consumption_joint.mod:1797 blends the fixed target with LAGGED REALIZED inflation at
 % au_omega_pibar = 0.30, and :2109's wage law reads the anchor at au_w_anchor. That closes a
@@ -78,7 +78,7 @@ FIN_DEFAULT = true;   % ⭐ ROW 10.4 (2026-09-14): FIN inside the MCE-of-record 
 % 2026-08-30 MEASUREMENT AND BOTH ARE STALE. They are kept because they are the evidence the
 % ANCHOR_DEFAULT decision was taken on and a historical record is not edited (CLAUDE.md) — but a
 % reader must not carry them forward as the live state. LIVE, read from
-% `dd_twin/probes/pf_phase2_report.txt`'s own four-window table (Q52-100 / Q152-200 / Q252-300 /
+% `auspac/probes/pf_phase2_report.txt`'s own four-window table (Q52-100 / Q152-200 / Q252-300 /
 % Q348-396) rather than typed: AU_PQ_TARGET's spread is **0.11**, not 1.51, and the other five
 % hosts run **0.00-0.13**, not 0.00-0.05 — so AU_PQ_TARGET is no longer the outlier the sentence
 % describes; at this vintage it sits INSIDE the range of its peers. The decomposition in the same
@@ -88,18 +88,18 @@ FIN_DEFAULT = true;   % ⭐ ROW 10.4 (2026-09-14): FIN inside the MCE-of-record 
 % Phase-10 row (10.2, the anchor under MCE) is scoped to take.
 % ⚠ PRODUCTION IS NOT THEREBY WRONG. omega = 0.30 is its estimated de-anchoring weight and is
 % harmless in a BACKWARD STOCHASTIC solve, where a slow loop never gets 400 quarters to run. It
-% is the deterministic FORWARD solve that exposes it -- which is the twin's whole purpose.
+% is the deterministic FORWARD solve that exposes it -- which is the auspac's whole purpose.
 ANCHOR_DEFAULT = false;  % OFF until this probe records a PASS -- the FIN_DEFAULT idiom exactly
 if nargin < 1 || ~isstruct(opts), opts = struct(); end
 % ⭑ ROW 4b-M1 (2026-09-07): the ENV VERB, in this file's own idiom. R1 (§1.-343) authorises
 % "K7/K8 read-only, FIN_DEFAULT NOT flipped" -- and until now there was NO WAY to run them with
 % FIN on except by flipping the committed default, which the ruling forbids. That is the
 % "the tool has no verb for the ruled operation" trap (§6.5, four times on 2026-09-07). The verb
-% is added, exactly as DD_TWIN_ANCHOR0 does for the anchor twelve lines below, so the TEST is
+% is added, exactly as AUSPAC_ANCHOR0 does for the anchor twelve lines below, so the TEST is
 % explicit and reproducible while the committed default stays production-faithful.
-%     DD_TWIN_FIN=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+%     AUSPAC_FIN=1 matlab -batch "run('auspac/probes/run_pf_battery.m')"
 if ~isfield(opts, 'fin') || isempty(opts.fin)
-    opts.fin = FIN_DEFAULT || strcmp(getenv('DD_TWIN_FIN'), '1');
+    opts.fin = FIN_DEFAULT || strcmp(getenv('AUSPAC_FIN'), '1');
 end
 % ROW 4c-H1: opts.mode selects the OUTPUT OBJECT. 'mce' (DEFAULT, byte-identical to the
 % pre-4c-H1 generator) = production's REGIME=1 analogue. 'hybrid' = production's REGIME=2
@@ -108,15 +108,15 @@ if ~isfield(opts, 'mode') || isempty(opts.mode), opts.mode = 'mce'; end
 assert(any(strcmp(opts.mode, {'mce','hybrid'})), 'build_joint_mce: unknown mode ''%s''', opts.mode);
 pac_on = strcmp(opts.mode, 'mce');
 assert(pac_on || opts.fin, ['build_joint_mce: mode ''hybrid'' with fin=false is the shipped ' ...
-       'backward twin minus its PAC expectations, which is not an object this repo defines']);
+       'backward auspac minus its PAC expectations, which is not an object this repo defines']);
 % ⭑ The env var makes the TEST explicit and reproducible without flipping the committed
 % default, which must stay production-faithful until a PASS is recorded:
-%     DD_TWIN_ANCHOR0=1 matlab -batch "run('dd_twin/probes/run_pf_battery.m')"
+%     AUSPAC_ANCHOR0=1 matlab -batch "run('auspac/probes/run_pf_battery.m')"
 if ~isfield(opts, 'anchor') || isempty(opts.anchor)
-    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('DD_TWIN_ANCHOR0'), '1');
+    opts.anchor = ANCHOR_DEFAULT || strcmp(getenv('AUSPAC_ANCHOR0'), '1');
 end
 
-root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 src  = fullfile(root, 'model', 'consumption_joint.mod');
 if pac_on
     dst = fullfile(root, 'model', 'consumption_joint_mce.mod');
@@ -299,8 +299,8 @@ if pac_on
     end
     hpu = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_U\s*=.*;\s*$', 'once')));
     assert(numel(hpu) == 1, 'build_joint_mce ROW 10.2: expected exactly one AU_PV_U equation, found %d', numel(hpu));
-    % ⭐ ROW 10.2r (2026-09-15): the slack is REFERENCED to the no-shock path X_AU_UREF (pf_uref_twin), behind the visible switch au_pvu_live.
-    % ⭐⭐⭐ ROW N2.2g (2026-09-19, principal's direction): ECB-MC's WAGE-SLACK FORM, behind DD_TWIN_WAGE_SLACK.
+    % ⭐ ROW 10.2r (2026-09-15): the slack is REFERENCED to the no-shock path X_AU_UREF (pf_uref_auspac), behind the visible switch au_pvu_live.
+    % ⭐⭐⭐ ROW N2.2g (2026-09-19, principal's direction): ECB-MC's WAGE-SLACK FORM, behind AUSPAC_WAGE_SLACK.
     % ECBMC_APPENDIX_E_F_REFERENCE.md:318 -- ECB-MC's wage Phillips reads a CURRENT LAGGED unemployment gap
     % (-0.0921*DE_G_R_LUN(-1)), NOT a present value. It uses PV machinery freely elsewhere (_VE) but in this
     % equation over the WAGE GAP's own forward expectation (:317), never over the slack; and no slack anchor or
@@ -312,19 +312,19 @@ if pac_on
     % ⚠ ECB-MC's own 0.0921 sits on a GAP-equation LHS, not a growth LHS -- NOT unit-transferable; that it lands
     % in the same order of magnitude is corroboration, not the source.
     % ⚠ AU_PV_ANCHOR_U and X_AU_UREF stay DEFINED but become UNREAD BY THE PV -- disclosed, not deleted.
-    % ⭐ pf_solve_twin's AU_PV_U terminal block keys off M_.lead_lag_incidence(end,.) > 0 (:306-308), so with the
+    % ⭐ pf_solve_auspac's AU_PV_U terminal block keys off M_.lead_lag_incidence(end,.) > 0 (:306-308), so with the
     % lead gone it skips ITSELF -- no solver change needed.
-    % ⚖ ROW N2.2g ADOPTED 2026-09-21 (R74, register §1.-496): the DEFAULT is now 'ecbmc'; DD_TWIN_WAGE_SLACK=pv rebuilds the PV/anchor/reference
+    % ⚖ ROW N2.2g ADOPTED 2026-09-21 (R74, register §1.-496): the DEFAULT is now 'ecbmc'; AUSPAC_WAGE_SLACK=pv rebuilds the PV/anchor/reference
     % form as a control. MEASURED on the N3.3 build (mini N22G2, MCE only -- R0/HY are untouched by this branch): eps_s 6 -> 2 wall failures (both
     % real-wage rows, the fiscal gap and investment heal), supply arms 1/0 -> 1/1 (AU_K 0.943, CONVERGING under R75: 0.987 at Q400), LR4 7 -> 9
     % (real-wage rows heal, four marginal rows at -0.05..-0.06 join). ⚠ DISCLOSED: the no-shock u-gap reads -0.225 pp AT Q200, a TERMINAL
     % artefact confined to the last ~10 quarters (+0.019 @Q160, +0.012 @Q180, -0.028 @Q190; at T=400 the SAME quarter Q200 reads +0.023).
-    wslack = getenv('DD_TWIN_WAGE_SLACK'); if isempty(wslack), wslack = 'ecbmc'; end
-    assert(any(strcmp(wslack, {'ecbmc','pv'})), 'build_joint_mce: DD_TWIN_WAGE_SLACK must be ''ecbmc'' (default) or ''pv''');
+    wslack = getenv('AUSPAC_WAGE_SLACK'); if isempty(wslack), wslack = 'ecbmc'; end
+    assert(any(strcmp(wslack, {'ecbmc','pv'})), 'build_joint_mce: AUSPAC_WAGE_SLACK must be ''ecbmc'' (default) or ''pv''');
     if strcmp(wslack, 'ecbmc')
         lines{hpu} = sprintf('\tAU_PV_U =  (1-%.16g)*au_pvu_live*AU_U_GAP(-1)/100;', beta_w);
-        % ⚠ PJ is PRODUCTION's parse, where this parameter is called kappa_w -- the twin renames it au_w_kappa.
-        % My first draft looked up the TWIN's name, got an empty index, and a COSMETIC diagnostic took the whole
+        % ⚠ PJ is PRODUCTION's parse, where this parameter is called kappa_w -- the auspac renames it au_w_kappa.
+        % My first draft looked up the AUSPAC's name, got an empty index, and a COSMETIC diagnostic took the whole
         % build down. Guarded now: the message degrades, the build never does.
         ikw = find(strcmp({PJ.param.name}, 'kappa_w'), 1);
         if isempty(ikw)
@@ -349,7 +349,7 @@ if pac_on
     % form, exactly as it replaced the proxy before. Either base anchor is accepted, so a base built before N1.12 still generates.
     ancOld = 'AU_YHAT_NM(-1)*au_n_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';
     mceform = 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM(-1)-X_AU_DEMREF)/au_w_qn_nm*au_n_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
-    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % ROW N1.13: the base built with DD_TWIN_NLEG=ygap
+    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y';   % ROW N1.13: the base built with AUSPAC_NLEG=ygap
     base_y = contains(lines{hnh}, ancY); base_live = base_y || contains(lines{hnh}, ancNew);
     assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');
     if base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end
@@ -382,7 +382,7 @@ if exist('wagepv_ref', 'var') && wagepv_ref
     txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_pvu_live\n')], 'once', 'lineanchors');
     assert(numel(txt2) > n0, 'build_joint_mce ROW 10.2r: parameter au_pvu_live was not declared');
     n0 = numel(txt2);
-    txt2 = regexprep(txt2, '^model;', ['au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_twin' newline 'model;'], 'once', 'lineanchors');
+    txt2 = regexprep(txt2, '^model;', ['au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_auspac' newline 'model;'], 'once', 'lineanchors');
     assert(numel(txt2) > n0, 'build_joint_mce ROW 10.2r: au_pvu_live was not assigned');
     if exist('nlive_ref', 'var') && nlive_ref
         txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DEMREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');
@@ -430,7 +430,7 @@ fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 % ⭐ LADDER ROW 4a-B7 (2026-09-04, E7's decision (C)): a SIDECAR provenance stamp beside the
 % generated .mod, NEVER a byte inside it -- rb3a_probe.m's K0 byte-identity (k0a) and one-line-
 % diff (k0b) checks would break on any in-file PRODUCER/FORM line. Gitignored (.gitignore).
-% Check MF (dd_twin/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
+% Check MF (auspac/aux/check_mce_form.py) reads this ONLY for the reader's benefit (S2); the
 % FORM verdict itself (S1) is always derived from the .mod's own AU_I10Y_GAP line, never from
 % this stamp.
 [~, src_sha_raw] = system(sprintf('git hash-object %s', src));

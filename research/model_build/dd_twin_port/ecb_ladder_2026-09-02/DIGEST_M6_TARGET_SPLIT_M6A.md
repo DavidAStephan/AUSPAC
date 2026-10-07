@@ -9,7 +9,7 @@
 - Token: report:415 `M6: MEASURED`.
 - Hash: report:11 START `737d70bf9331ce2db74b1ced8e85d0b3292debca` (expect match: 1); report:410 END same, `== START: 1`.
 - reachable-path git status: report:12 START `0 non-empty line(s)`; report:411 END `START 0, END 0; set-equal: 1`.
-- `dd_twin/M6A.done`: report:13 ABSENT at START (1); report:412 ABSENT at END (1). C-N8 overall PASS=1 (report:413).
+- `auspac/M6A.done`: report:13 ABSENT at START (1); report:412 ABSENT at END (1). C-N8 overall PASS=1 (report:413).
 - Recompile: report:8 `endo 373 | exo 122 | param 738`.
 
 ## 2. Controls C-N0..C-N13
@@ -25,7 +25,7 @@
 - **C-N10**: report:15-27, 11 sentinels, all tail gap ≤1q, "C-N10 PASS" (report:27).
 - **C-N11**: DECIDABLE=0 rows at Q1 only, report:129,151,271,293 (denominator-guard triggered at the zero-shock quarter); DECIDABLE=1 elsewhere.
 - **C-N12**: report:5 `max|err|=4.441e-16 -- PASS=1`.
-- **C-N13**: report:123 `CHECK Z: FAIL (41 finding(s)) -- PASS=1`, read from `dd_twin/L38D.done` (confirmed: `dd_twin/L38D.done:48` = `check_equivalence CHECK Z: FAIL (41 finding(s))`). **Amendment (orchestrator, corrected): spec §288 names L37D.done; BOTH dd_twin/L37D.done and dd_twin/L38D.done exist on disk and are tracked (the digest's first draft wrongly said L37D.done was absent); the orchestrator pointed C-N13 at L38D.done as the post-§1.-333 battery of record; same mod_sha1 `737d70bf9331`, same Check Z count (41).**
+- **C-N13**: report:123 `CHECK Z: FAIL (41 finding(s)) -- PASS=1`, read from `auspac/L38D.done` (confirmed: `auspac/L38D.done:48` = `check_equivalence CHECK Z: FAIL (41 finding(s))`). **Amendment (orchestrator, corrected): spec §288 names L37D.done; BOTH auspac/L37D.done and auspac/L38D.done exist on disk and are tracked (the digest's first draft wrongly said L37D.done was absent); the orchestrator pointed C-N13 at L38D.done as the post-§1.-333 battery of record; same mod_sha1 `737d70bf9331`, same Check Z count (41).**
 
 ## 3. Per-shock LEVEL-4 / TARGET-split / PV_U (eps_ustar, eps_pop_bar)
 eps_ustar LEVEL-4 (report:215-223), leg shares of Σ|y_j|:
@@ -53,7 +53,7 @@ AU_PV_U 13-leg recovery, K_pvu=1.022532 (report:235,377): top legs by |contribut
 - **P7** (all 5 C-N2 + 2 C-N3 residuals below floors, max Q1..Q200): predicted PASS | measured: 7/7 PASS=1 both shocks (§2 above, all report:128-377 lines).
 - **P8** (stamps only, hash/status unchanged, M6A.done not minted): predicted unchanged | measured report:409-413, all match; §5 git status below shows the additional pre-existing untracked/modified files, none new from this run beyond the 3 report/log triples.
 
-## 5. git status --short dd_twin/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/
-5 modified (`dd_twin/gates/pf_gates_twin.m`, `dd_twin/model/build_joint_mce.m`, `dd_twin/model/consumption_joint_mce.mod`, `dd_twin/model/pf_solve_twin.m`, `dd_twin/model/pf_termpe.m`) — the 4b-M6 stage's 4b-M6 in-flight edits (per brief, "four modified .m files" — 4 of the 5 listed are .m, 1 is .mod).
+## 5. git status --short auspac/ research/model_build/dd_twin_port/ecb_ladder_2026-09-02/
+5 modified (`auspac/gates/pf_gates_auspac.m`, `auspac/model/build_joint_mce.m`, `auspac/model/consumption_joint_mce.mod`, `auspac/model/pf_solve_auspac.m`, `auspac/model/pf_termpe.m`) — the 4b-M6 stage's 4b-M6 in-flight edits (per brief, "four modified .m files" — 4 of the 5 listed are .m, 1 is .mod).
 Untracked, all pre-existing/expected: aborted tokens `L35A.done L37A.done L37B.done L38A.done L38B.done`; probes `hybrid_exhibit_report.txt m6_twin_target_split_probe.m mce_native_xcheck_report.txt p38_prod_ugap_probe.m p38_twin_ugap_probe.m run_m6_twin_target_split_probe.m run_p38_prod_ugap_probe.m run_p38_twin_ugap_probe.m run_wagepv_probe.m wagepv_probe.m wagepv_probe_report.txt` (wagepv_probe = row 4b-M6, RUNNING); research files `PREREG_4B_M6_PV_U_MCE.md STAGE_SPEC_3_8_LABOUR_UGAP.md STAGE_SPEC_M6_TARGET_SPLIT.md apply_4b_m6.py biphasic_legs_BEFORE_4b_M6.csv equivalence_legs_BEFORE_4b_M6.csv hyb_monetary_irf_report_BEFORE_4b_M6.txt p38_prod_ugap_report_3_8A.txt pf_gates_twin_report_BEFORE_4b_M6.txt pf_monetary_irf_report_BEFORE_4b_M6.txt pf_phase2_report_BEFORE_4b_M6.txt snapshot_pre_4b_M6/`; this stage's own 6 files: `m6_twin_target_split_M6A.log m6_twin_target_split_M6A_run1.log m6_twin_target_split_M6A_run2.log m6_twin_target_split_report_M6A.txt m6_twin_target_split_report_M6A_run1_aborted.txt m6_twin_target_split_report_M6A_run2_aborted.txt`. Nothing outside this set.
-`dd_twin/L38D.done` mod_sha1: not printed as a separate line in L38D.done; report's C-N8 hash `737d70bf9331ce2db74b1ced8e85d0b3292debca` matches STAGE_SPEC_M6_TARGET_SPLIT.md:3 header comment ("post-L37C/L37D, 373 endo/122 exo/738 param") and `dd_twin/L38D.done:48` Check Z line "FAIL (41 finding(s))" matches report:123 exactly.
+`auspac/L38D.done` mod_sha1: not printed as a separate line in L38D.done; report's C-N8 hash `737d70bf9331ce2db74b1ced8e85d0b3292debca` matches STAGE_SPEC_M6_TARGET_SPLIT.md:3 header comment ("post-L37C/L37D, 373 endo/122 exo/738 param") and `auspac/L38D.done:48` Check Z line "FAIL (41 finding(s))" matches report:123 exactly.

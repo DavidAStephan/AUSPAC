@@ -157,7 +157,7 @@ is ≈ 49 % without the NM deflator (its `DATA:` blocker is EARNED and stands), 
 
 # RESULTS — SCORED AGAINST §4, ON BATTERY `T9A` (2026-08-31)
 
-`zsh dd_twin/run_step.sh T9A`, **0 aborts** (ABORT lines read first, then MTIMES — trap 43);
+`zsh auspac/run_step.sh T9A`, **0 aborts** (ABORT lines read first, then MTIMES — trap 43);
 every token in its baseline class; supply block-checked before the battery was spent.
 
 | | prediction | result |

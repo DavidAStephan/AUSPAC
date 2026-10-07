@@ -12,7 +12,7 @@
 % owners carries it, each with a test that can come back the other way:
 %   (I)   the INSTRUMENT: pf_termpe's terminal pin (PE* at gN) feeds the drift it classifies
 %         -> A6: re-solve the same path with the price host's PE* at gN / gP / gR / 0
-%   (II)  the BASELINE: twin_baseline carries res_AU_W and res_AU_PQ_NM as PERMANENT constants
+%   (II)  the BASELINE: auspac_baseline carries res_AU_W and res_AU_PQ_NM as PERMANENT constants
 %         (res_carry = 'hosts', the shipped setting since register entry -118) into the block with the disclosed
 %         nominal-level unit root D3 -> A4 (the BACKWARD no-shock path on the same baseline)
 %         and A5 (PF under 'hosts_real' and 'none')
@@ -25,17 +25,17 @@
 % NO MODEL FILE IS EDITED BY THIS PROBE. It rebuilds the DEFAULT MCE variant at the end so the
 % working consumption_joint_mce.mod is the shipped one.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, run by name (the exhibits' contract). MATLAB segfaults at
+% CWD CONTRACT: CWD = auspac/model/, run by name (the exhibits' contract). MATLAB segfaults at
 % teardown after PF runs (§1.-66) — judge by the report token, never the exit code.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_price_host_rate_probe.m')"
+%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_price_host_rate_probe.m')"
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_price_host_rate_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_price_host_rate_probe: CWD must be auspac/model');
 global M_ options_ oo_ %#ok<NUSED>
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'pf_price_host_rate_probe_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PF PRICE-HOST RATE PROBE — ladder row 4b-M5 part (a): EXPLAIN p = 1.27\n');
+frep('dd-auspac PF PRICE-HOST RATE PROBE — ladder row 4b-M5 part (a): EXPLAIN p = 1.27\n');
 frep('PREREG research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_4BM5A_PRICE_HOST_RATE_MEASUREMENT.md\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
@@ -50,7 +50,7 @@ WALL  = NaN;   % set once au_pi_ss is read: 0.45*(gN-gR) = 0.45*au_pi_ss/100, to
 
 % ================================================================ A0 the default chain
 % pf_exhibit_setup is the exhibits' own chain (default baseline, MCE build, PESTAR at 2T), so
-% its default path IS the battery's. bwfn runs the BACKWARD twin over the same 400 quarters on
+% its default path IS the battery's. bwfn runs the BACKWARD auspac over the same 400 quarters on
 % the same baseline while the backward model is current (the setup's documented hook).
 bwfn = @(S) simul_backward_model(S.init, 2*S.T, S.innov0(S.last+1:S.last+2*S.T));
 S    = pf_exhibit_setup(T, bwfn);
@@ -225,7 +225,7 @@ frep('  AU_PQ_O''s identity over the same window: mean dPQ_O %+.4e = au_pq_ulc (
 resPQ = reshape(S.innov0{'res_AU_PQ_NM'}.data, 1, []);
 frep('  carried residuals over the window: res_AU_W mean %+.4e (min %+.4e max %+.4e), res_AU_PQ_NM mean %+.4e\n', ...
      mean(resW(tt)), min(resW(tt)), max(resW(tt)), mean(resPQ(tt)));
-% every residual the 'hosts' carry set holds (twin_baseline.m), its carried constant, so the reader can see
+% every residual the 'hosts' carry set holds (auspac_baseline.m), its carried constant, so the reader can see
 % WHICH standing disequilibria the 83 % of A5 is made of (a leave-one-out is the next measurement, not this one)
 frep('  the full ''hosts'' carry set, constant over the projection (lp/q or the residual''s own units):\n');
 for nmr = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X','res_AU_M','res_AU_G','res_AU_N','res_AU_PQ_NM','res_AU_W','res_AU_PQ_C'}
@@ -261,7 +261,7 @@ for k = 1:size(pins, 1)
     tp = S.PESTAR; tp(jPE) = ecPQ*pins{k,2}/(1-aaPQ);
     o  = S.fullb; o.termPE = tp; o.guess = S.oo2T0.endo_simul;
     try
-        [oo, d] = pf_solve_twin(Tn, S.a, o);
+        [oo, d] = pf_solve_auspac(Tn, S.a, o);
         Yk = oo.endo_simul(:, S.mlP+(1:Tn));
         stk = drift_stats(Yk(find(strcmp(nmM,'AU_PQ_TARGET'),1), :), wcls, wins, wlate);
         lk  = log(Yk(find(strcmp(nmM,'AU_PQ_NM'),1), :));
@@ -288,7 +288,7 @@ for rc = {'hosts_real', 'none'}
     r = struct('rc', rc{1}, 'gPF_seed', NaN, 'gPF_fp', NaN, 'gBW', NaN, 'cpiPF', NaN, 'anchorPF', NaN, 'msg', '');
     try
         dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-        [init2, innov2, ~, last2] = twin_baseline(Tn, struct('res_carry', rc{1}));
+        [init2, innov2, ~, last2] = auspac_baseline(Tn, struct('res_carry', rc{1}));
         % A-C5: the switch reached the baseline
         rW = innov2{'res_AU_W'}.data; rPQ = innov2{'res_AU_PQ_NM'}.data; rC = innov2{'res_AU_HH_COR'}.data;
         if strcmp(rc{1}, 'none')
@@ -306,7 +306,7 @@ for rc = {'hosts_real', 'none'}
         Xall2 = zeros(Tn, numel(S.xnames));
         for j = 1:numel(S.xnames), Xall2(:,j) = innov2{S.xnames{j}}.data; end
         dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
-        a2 = pf_map_twin(S.enames, S.xnames, init2, last2, Binit2, Xall2, S.ishk, S.shock);
+        a2 = pf_map_auspac(S.enames, S.xnames, init2, last2, Binit2, Xall2, S.ishk, S.shock);
         [~, dT2] = pf_solve_ramp(T, a2, struct('tolmode','relative','auxinit',true));
         [oo2s, d2s] = pf_solve_ramp(Tn, a2, struct('tolmode','relative','auxinit',true));
         frep('  [%s] ramp T relres %.3e (ok %s); ramp 2T relres %.3e (ok %s)\n', rc{1}, dT2.relres, string(dT2.ok), d2s.relres, string(d2s.ok));
@@ -356,7 +356,7 @@ try
     Xall = zeros(Tn, numel(S.xnames));
     for j = 1:numel(S.xnames), Xall(:,j) = S.innov0{S.xnames{j}}.data; end
     dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
-    a3 = pf_map_twin(S.enames, S.xnames, S.init, S.last, Binit, Xall, S.ishk, S.shock);
+    a3 = pf_map_auspac(S.enames, S.xnames, S.init, S.last, Binit, Xall, S.ishk, S.shock);
     [~, dT3] = pf_solve_ramp(T, a3, struct('tolmode','relative','auxinit',true));
     [oo3s, d3s] = pf_solve_ramp(Tn, a3, struct('tolmode','relative','auxinit',true));
     frep('  ramp T relres %.3e (ok %s); ramp 2T relres %.3e (ok %s)\n', dT3.relres, string(dT3.ok), d3s.relres, string(d3s.ok));

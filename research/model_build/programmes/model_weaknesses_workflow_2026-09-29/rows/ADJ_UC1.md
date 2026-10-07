@@ -1,7 +1,7 @@
 <!-- battery L168A | model blob c3891d07eabd | written 2026-09-30 after the battery, before LAND/REVERT -->
 # Adjudication: UC1 (MW4.1/MW4.2), au_rho_cg 0.85 → 0.975, battery L168A
 
-Pre-registration: `PREREG_UC1.md` + Amendment 1. Standing clauses `dd_twin/aux/STANDING_CLAUSES.md` @ 0955470c980d.
+Pre-registration: `PREREG_UC1.md` + Amendment 1. Standing clauses `auspac/aux/STANDING_CLAUSES.md` @ 0955470c980d.
 
 ## Digest (numbers only, read from the named artefacts)
 
@@ -34,7 +34,7 @@ Re-estimated in the block (disclosed before the build):
 `eps_pop_bar_B`, `eps_s`). Its "28 HEALED" rows are all on arms it did not run: `mini_score.py` counts an absent pinned row as healed
 ("row set shrank"). They were NOT healed. §1.-705's heal claim and its `[inferred]` cause are withdrawn.
 
-**Battery L168A** (`dd_twin/L168A.done`, scoreboard of 08:19; every artefact stamped inside the battery):
+**Battery L168A** (`auspac/L168A.done`, scoreboard of 08:19; every artefact stamped inside the battery):
 - **D0 OPEN, no new failure.** 33 standing rows, each with its owner. LR1/LR2 PASS in all regimes. LR3 R0 9 / MCE 10 / HY 12; LR4 HY 2
   (R143).
   - 4 R96 family siblings DISCLOSED at 1.19–1.34× tol, inside the 3× cap: eps_pibar_au/HY/Q_NMK_L, MCE/G, MCE/Q_NMK_L, R0/AU_YER.

@@ -33,17 +33,17 @@
 % a SIGN and a DECOMPOSITION; it does not read a magnitude against any certificate.
 %
 % NOTHING IS CHANGED: every override is restored and the restoration is ASSERTED.
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with probes/ on the path.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with probes/ on the path.
 % Judge by epsc_sign_probe_report.txt's final token, never the exit code (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'epsc_sign_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'epsc_sign_probe: CWD must be auspac/model');
 for v = {'AU_RKB_GAP','AU_I10Y_GAP','AU_PIBAR','AU_IB_NM'}
     assert(any(strcmp(M_.endo_names, v{1})), 'epsc_sign_probe: %s is not in the joint model', v{1});
 end
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'epsc_sign_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin eps_c SIGN PROBE — why business investment flipped at P67D (register §1.-164)\n');
+frep('dd-auspac eps_c SIGN PROBE — why business investment flipped at P67D (register §1.-164)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 % ---------------------------------------------------------------- the wiring, READ
@@ -59,7 +59,7 @@ frep('  P67D set au_rkb_fisher = 1 - au_rkb_ar_L1 = %.10f (was 1.0 at P67C)\n\n'
 
 % ---------------------------------------------------------------- the shock
 T = 60;
-[init, innov0, exon, last, desc] = twin_baseline(T);
+[init, innov0, exon, last, desc] = auspac_baseline(T);
 ishk = find(strcmp(exon, 'res_AU_HH_COR'));
 assert(~isempty(ishk), 'epsc_sign_probe: res_AU_HH_COR is not an exogenous of the joint model');
 rs = (last+1):(last+T);
@@ -148,7 +148,7 @@ frep('    models with the same shape, and only the ORDERING of their magnitudes 
 frep('    (hump %+.5f vs tail %+.5f on the shipped leg — they are within %.1f%% of each other).\n', ...
      hv1, tv1, 100*abs(abs(hv1)-abs(tv1))/max(abs(hv1),abs(tv1)));
 frep('  ⚠ PRODUCTION''S cert for this leg is +0.6150 @Q3 — a POSITIVE peak, so production''s own\n');
-frep('    tail is SHALLOWER than its hump. The twin''s tail is DEEPER than its hump. THAT is the\n');
+frep('    tail is SHALLOWER than its hump. The auspac''s tail is DEEPER than its hump. THAT is the\n');
 frep('    real, PRE-EXISTING difference; P67D did not create it, it only tipped the argmax.\n');
 
 frep('\n§5 THE PRE-REGISTERED PREDICTIONS (stated in the script header, before this ran)\n');
@@ -199,7 +199,7 @@ if opp && p2ok
     frep('  switched from the early POSITIVE hump to the late NEGATIVE tail once the tail grew\n');
     frep('  marginally deeper. NOTHING INVERTED. §1.-164''s "TIER-1 structural miss 11 -> 12" is\n');
     frep('  therefore NOT a structural regression, and that correction is owed to the register.\n');
-    frep('  (3) THE REAL, PRE-EXISTING DEFECT IT EXPOSES: the twin carries a deep negative late\n');
+    frep('  (3) THE REAL, PRE-EXISTING DEFECT IT EXPOSES: the auspac carries a deep negative late\n');
     frep('  tail on eps_c business investment that production does not (cert peaks POSITIVE at\n');
     frep('  +0.6150 @Q3). L4 measures its driver -- killing the RATE leg''s entry into AU_RKB_GAP\n');
     frep('  shrinks the tail furthest. ⚠ NOTE L5 zeroes only the TARGET weight; AU_RKB_GAP still\n');

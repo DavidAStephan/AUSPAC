@@ -20,14 +20,14 @@ NON-CONVERGED->ACCEPT-RELRES at every rung: the class is present from NL4-E1 on;
 Edits (probes/pf_phase2_probe.m only; each anchor exactly once; sentinel refuses a second run):
   1. LIVEB gains 'accept_relres', 1e-10 -- as seedopt (N1.6d) and S.fullb (1.-652). Acts ONLY on a rung the stall rule
      would fail AND whose relres < 1e-10 (the RELWALL the seed is asserted on); byte-identical where every rung converges.
-  1b. LEG B's `fullb` (:756) gains the same option (its ladder/LEG C copies inherit it; pf_solve_twin ignores it).
-  2. the seed assert ALSO requires a complete path (no rampfail, 2T columns) -- the check pf_uref_twin.m:71 already makes.
+  1b. LEG B's `fullb` (:756) gains the same option (its ladder/LEG C copies inherit it; pf_solve_auspac ignores it).
+  2. the seed assert ALSO requires a complete path (no rampfail, 2T columns) -- the check pf_uref_auspac.m:71 already makes.
      This TIGHTENS a wall: a truncated seed now fails AT the seed with its own message instead of downstream as relres Inf.
 The HISTORICAL (trend-OFF) seed's options are NOT touched: that leg is the pinned 1.-85/1.-88 record and its stopping
 mode is part of the pin (the probe's own comment at :268-270).
-Run from the repo root:  python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_PHASE2_LIVEB_ACCEPT_RELRES.py [--root <dd_twin dir>]"""
+Run from the repo root:  python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_PHASE2_LIVEB_ACCEPT_RELRES.py [--root <auspac dir>]"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'LIVEB accept_relres (register 1.-655)'

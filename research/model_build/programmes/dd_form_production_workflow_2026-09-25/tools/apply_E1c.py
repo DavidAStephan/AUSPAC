@@ -3,9 +3,9 @@
 pac.estimate.nls in the host's own equation, every other leg (b3_c, alpha_c_wb, the cash-flow legs, the composite target's PV weights)
 held at its live value; an insignificant speed keeps its ported value and the other is re-fitted CONDITIONAL on it (E1-m's two-step);
 adoption iff |t| >= 1.96. The PAC expectation is re-updated at the final values. alpha_c_r = 0 (load-bearing) is not touched.
-Usage: python3 apply_E1c.py --root <dd_twin dir>"""
+Usage: python3 apply_E1c.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[3] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[3] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW E1-c (register 1.-606)'
 def edit(rel, pairs):

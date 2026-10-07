@@ -1,9 +1,9 @@
 % build_joint — aggregate the cherrypicked block estimates + identities into the
-% twin's joint simulation model (dd_twin/model/consumption_joint.mod), then compile.
-% Runs with CWD = dd_twin/model/. The generated .mod is TRACKED (it carries the
+% auspac's joint simulation model (auspac/model/consumption_joint.mod), then compile.
+% Runs with CWD = auspac/model/. The generated .mod is TRACKED (it carries the
 % estimates the parity record cites); its build dirs are gitignored.
 
-root = fileparts(fileparts(mfilename('fullpath')));   % dd_twin/
+root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 
 inputs_for_aggregate = {fullfile(root, 'simulation', 'estimation', 'consumption');
                         fullfile(root, 'simulation', 'estimation', 'policy');

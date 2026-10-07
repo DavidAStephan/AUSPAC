@@ -142,7 +142,7 @@ that remains is the first two elements ← `diff(AU_WB_L(-1))`, which is a diffe
 ## A4 — ⛔ THE SINK MEASUREMENT IS WRONG IN TWO WAYS. D2 IS NARROWED. (trap 31)
 
 **Why:** §1 and D2 assert all three states are read by nothing, *"measured: 6 occurrences, all self"*.
-Re-measured in `dd_twin/model/consumption_joint.mod` today:
+Re-measured in `auspac/model/consumption_joint.mod` today:
 
 | state | occurrences | readers | verdict |
 |---|---|---|---|
@@ -277,8 +277,8 @@ BLOCK ABORTED
 The block-check summary for S7I1 read:
 
 ```
-dd_twin/S7I1_block.log:1            <-- the ABORT counter, and the only true line
-dd_twin/blocks/consumption_block_report.txt  CONSUMPTION BLOCK: PORTED + MINTED
+auspac/S7I1_block.log:1            <-- the ABORT counter, and the only true line
+auspac/blocks/consumption_block_report.txt  CONSUMPTION BLOCK: PORTED + MINTED
 CHECK B: PASS      MEAN(LIVE) 100.0% / 99.9% / sign 33-33 / missing 0
 ```
 

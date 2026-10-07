@@ -115,7 +115,7 @@ AU_P_QDW_LEVEL
 
 // ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME 19
 // states rebuilt six times, so it is built ONCE and included. GENERATED from the compiled
-// production model by dd_twin/aux/make_belief_core.py -- never edited here.
+// production model by auspac/aux/make_belief_core.py -- never edited here.
 @#include "belief_core_decl.inc"
 
 

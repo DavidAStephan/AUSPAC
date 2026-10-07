@@ -31,13 +31,13 @@ year-ended per +100 bp) cannot be read off the twin.
 
 | file | change |
 |---|---|
-| `dd_twin/parity/shock_legs.m` | `govt_investment_pct` → `AU_IG`; new row `cpi_inflation_yy_pp`; second output `SHADOW` for the NULL leg; header rewritten to state the TRUE grounds |
-| `dd_twin/parity/shock_cert_derived.m` | NEW. Appends `cpi_inflation_yy_pp` to a certified table; carries its own control (§3 C2) |
-| `dd_twin/parity/equivalence_battery.m` | call the derivation after `readtable`; `OWN` gains `govt_investment_pct→fiscal`, `cpi_inflation_yy_pp→pQ`; NULL row prints the SHADOW number |
-| `dd_twin/parity/shock_battery.m` | same three edits; the stale NULL comment corrected |
-| `dd_twin/aux/equivalence_ledger.txt` | `UP-fiscal` prose RESTATED: "the twin has no AU_IG" is false; legs/tiers **not** extended (what licenses the new leg is measured, not granted) |
+| `auspac/parity/shock_legs.m` | `govt_investment_pct` → `AU_IG`; new row `cpi_inflation_yy_pp`; second output `SHADOW` for the NULL leg; header rewritten to state the TRUE grounds |
+| `auspac/parity/shock_cert_derived.m` | NEW. Appends `cpi_inflation_yy_pp` to a certified table; carries its own control (§3 C2) |
+| `auspac/parity/equivalence_battery.m` | call the derivation after `readtable`; `OWN` gains `govt_investment_pct→fiscal`, `cpi_inflation_yy_pp→pQ`; NULL row prints the SHADOW number |
+| `auspac/parity/shock_battery.m` | same three edits; the stale NULL comment corrected |
+| `auspac/aux/equivalence_ledger.txt` | `UP-fiscal` prose RESTATED: "the twin has no AU_IG" is false; legs/tiers **not** extended (what licenses the new leg is measured, not granted) |
 
-Nothing under `dd_twin/blocks/`, `dd_twin/model/` or `dynare/` is touched.
+Nothing under `auspac/blocks/`, `auspac/model/` or `dynare/` is touched.
 
 ## §2 PREDICTIONS
 

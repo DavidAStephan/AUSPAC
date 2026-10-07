@@ -1,4 +1,4 @@
---- dd_twin/parity/twin_baseline.m	2026-09-25 16:10:53
+--- auspac/parity/auspac_baseline.m	2026-09-25 16:10:53
 +++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c6bb3bcd-708f-4b88-b6dc-9ce991703ff2/scratchpad/e4a_chain/dd_twin/parity/twin_baseline.m	2026-09-27 19:41:41
 @@ -454,6 +454,16 @@
              fprintf('  %-14s STOCK-FLOW: launch stock %s = %.2f -> balanced-growth flow %.3f (actual %.3f); D %+8.4f replaces the window mean %+8.4f\n', ...
@@ -17,7 +17,7 @@
          end
          D = D - ybar;   % the uniform cyclical removal (0 unless TWIN_REBASE_YGAP=1)
          if strcmp(RB{k,4}, 'T'), af = D; else, af = M_.params(strcmp(M_.param_names, RB{k,5})) * D; end
---- dd_twin/blocks/imports.mod	2026-09-24 20:12:48
+--- auspac/blocks/imports.mod	2026-09-24 20:12:48
 +++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c6bb3bcd-708f-4b88-b6dc-9ce991703ff2/scratchpad/e4a_chain/dd_twin/blocks/imports.mod	2026-09-27 19:45:41
 @@ -118,8 +118,7 @@
  mu_iad_e_c mu_iad_e_ib mu_iad_e_ih mu_iad_e_g mu_iad_e_x mu_iad_e_ig om_iad_e_ibm N_iad_e
@@ -25,7 +25,7 @@
  iad_w_c iad_w_ib iad_w_ih iad_w_gc iad_w_x iad_w_gi iad_w_ib_m
 -N_iad_tw
 -w_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x w_iad_ig
-+au_iad_lvl0   // ROW NL4-E4a: the launch-level constant, dd_twin/iad_exact_level.m
++au_iad_lvl0   // ROW NL4-E4a: the launch-level constant, auspac/iad_exact_level.m
  ;
  
  au_imp_tar_const = 0.0;
@@ -41,7 +41,7 @@
 +// the normaliser from the primitives directly) -- mu_iad_*/om_iad_ibm are read RAW by the
 +// exact AU_IAD_L law, below.
  // ⭐ ROW MI6 (2026-09-22, register 1.-522): THE ENERGY WEIGHT SET. Values are production's own compiled primitives, the SAME ones
- // dd_twin/iad_weights.m carries (its `e.*` fields), and this file must stay IN LOCKSTEP with it exactly as the non-energy set does --
+ // auspac/iad_weights.m carries (its `e.*` fields), and this file must stay IN LOCKSTEP with it exactly as the non-energy set does --
  // pilot_gate WALL 10 now inverts res_AU_IAD_E_L to machine zero beside res_AU_IAD_L and is the guard on BOTH duplications.
 @@ -185,10 +187,9 @@
  w_iad_e_x    =  mu_iad_e_x*iad_w_x / N_iad_e;
@@ -59,7 +59,7 @@
  // stated ground was "AU_IB_NM contains government-owned entities' capital formation —
 @@ -197,13 +198,7 @@
  // investment series are PRIVATE GFCF (-20.21 $bn against all sectors). This step builds
- // AU_IG, so the leg gets its own series. ⛔ THIS FILE AND dd_twin/iad_weights.m MUST STAY
+ // AU_IG, so the leg gets its own series. ⛔ THIS FILE AND auspac/iad_weights.m MUST STAY
  // IN LOCKSTEP — pilot_gate WALL 10 inverts res_AU_IAD_L to machine zero and is the guard.
 -w_iad_c    =  mu_iad_c*iad_w_c / N_iad_tw;
 -w_iad_ibnm =  mu_iad_ib*iad_w_ib*(1 - iad_w_ib_m) / N_iad_tw;
@@ -78,7 +78,7 @@
    // res_AU_IAD_L on history and requires machine zero.
 +  // [superseded ROW NL4-E4a] "unchanged" described the WEIGHTS/PRIMITIVES, not the assembly: the
 +  // equation below moved from the linear Sum_j w_j*log(D_j) to the EXACT log(Sum_j mu_j*D_j)
-+  // + au_iad_lvl0 (dd_twin/iad_exact_level.m). Same primitives, same WALL 10 guard.
++  // + au_iad_lvl0 (auspac/iad_exact_level.m). Same primitives, same WALL 10 guard.
    // ⭐ ROW 3.5m: production's relative import prices (p_M_ne_level - pQ_level_nm)/100 and (p_M_e_level - pQ_level_nm)/100. PERCENT price
    // levels -> FRACTION via the visible /100. No residual: an identity on prices.mod's own levels (imports.m asserts the history satisfies it).
    [name='AU_RPM_NE_GAP']
@@ -94,7 +94,7 @@
  
    // ⭐ ROW MI6: THE ENERGY TWIN OF THE INDEX ABOVE -- production's `iad_e` (au_pac.mod:2996), the SAME seven legs on the energy weight
    // set. Until 2026-09-22 AU_IAD_E_L was a VAREXO held at launch, so AU_IAD_E = diff(AU_IAD_E_L) - AU_G_IAD (supply.mod) was INERT in
---- dd_twin/blocks/imports.m	2026-09-25 19:57:31
+--- auspac/blocks/imports.m	2026-09-25 19:57:31
 +++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c6bb3bcd-708f-4b88-b6dc-9ce991703ff2/scratchpad/e4a_chain/dd_twin/blocks/imports.m	2026-09-27 19:45:41
 @@ -43,7 +43,11 @@
  PJ = jsondecode(fileread(fullfile('..', '..', 'dynare', 'aux', 'model_object.json')));
@@ -147,7 +147,7 @@
  
 +% ======================================================================
 +% ROW NL4-E4a: AU_IAD_L moves from the linear Sum_j w_j*log(D_j) (retired) to the EXACT
-+% log(Sum_j mu_j*D_j) + au_iad_lvl0 (imports.mod; dd_twin/iad_exact_level.m). au_iad_lvl0 is
++% log(Sum_j mu_j*D_j) + au_iad_lvl0 (imports.mod; auspac/iad_exact_level.m). au_iad_lvl0 is
 +% DERIVED so AU_IAD_L(launch) equals the retired linear form's own launch-quarter value
 +% (R101(e)). CONTROL C-IAD (whole series) follows.
 +% ======================================================================
@@ -258,7 +258,7 @@
  end
  fprintf(fid, '  ⛔ ig WAS FOLDED INTO w_iad_ibnm UNTIL M5 STEP B+C, on the ground that\n');
  fprintf(fid, '  "AU_IB_NM contains government-owned entities'' capital formation, §1.-75".\n');
---- dd_twin/data/build_dbase.m	2026-09-27 18:47:14
+--- auspac/data/build_dbase.m	2026-09-27 18:47:14
 +++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c6bb3bcd-708f-4b88-b6dc-9ce991703ff2/scratchpad/e4a_chain/dd_twin/data/build_dbase.m	2026-09-27 19:45:41
 @@ -891,9 +891,10 @@
  % checks in blocks/imports.m assert the reconstruction against production itself.
@@ -274,7 +274,7 @@
  AU_IAD_E_L = iadw.e.c   *log(AU_HH_COR) + iadw.e.ibnm*log(AU_IB_NM) + iadw.e.ibm*log(AU_IB_M) ...
             + iadw.e.ih  *log(AU_IH)     + iadw.e.g   *log(AU_G)     + iadw.e.x  *log(AU_X) ...
             + iadw.e.ig  *log(AU_IG);
---- dd_twin/iad_weights.m	2026-08-27 13:29:41
+--- auspac/iad_weights.m	2026-08-27 13:29:41
 +++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c6bb3bcd-708f-4b88-b6dc-9ce991703ff2/scratchpad/e4a_chain/dd_twin/iad_weights.m	2026-09-27 19:45:41
 @@ -139,4 +139,9 @@
  %     composition refinement. The twin has neither sub-split on the bridge.
@@ -282,16 +282,16 @@
  w.N = N;
 +
 +% ROW NL4-E4a: the RAW (non-normalised) import-content coefficients, for
-+% dd_twin/iad_exact_level.m's log(Sum_j mu_j*D_j) -- the SAME primitives above, exported
++% auspac/iad_exact_level.m's log(Sum_j mu_j*D_j) -- the SAME primitives above, exported
 +% rather than only consumed by the normalisation that produced w.c/.ibnm/.../.ig.
 +w.mu = struct('c', mu_c, 'ib', mu_ib, 'ih', mu_ih, 'g', mu_g, 'x', mu_x, 'ig', mu_ig, 'ibm', om_ibm);
  end
---- NEW FILE: dd_twin/iad_exact_level.m ---
+--- NEW FILE: auspac/iad_exact_level.m ---
 function [x, c0] = iad_exact_level(L, k)
 % iad_exact_level -- ROW NL4-E4a (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/
 % SPEC_NL4-E4a_AMENDMENT_R119.md sec1 N.6/E6): the EXACT import-content-weighted demand index,
 % log(Sum_j mu_j*D_j), against the RETIRED linear form Sum_j w_j*log(D_j) it replaces in
-% imports.mod's [name='AU_IAD_L'] equation (register §1.-78; dd_twin/iad_weights.m's mu/w
+% imports.mod's [name='AU_IAD_L'] equation (register §1.-78; auspac/iad_weights.m's mu/w
 % primitives, production's own I-O construction, unchanged). Called by data/build_dbase.m (the
 % history) and blocks/imports.m (the launch-level parameter au_iad_lvl0 and CONTROL C-IAD) -- ONE
 % definition, on the iad_weights.m precedent.
@@ -300,7 +300,7 @@ function [x, c0] = iad_exact_level(L, k)
 % series the retired linear law read (iad_weights.m's c/ibnm/ibm/ih/g/x/ig legs).
 %
 % k is the launch index. If omitted or empty, this function finds its own, on E3's OWN convention
-% (SPEC_NL4-E3_E4.md E3 sec1 item E1, dd_twin/ydom_launch_shares.m): the last index where every one
+% (SPEC_NL4-E3_E4.md E3 sec1 item E1, auspac/ydom_launch_shares.m): the last index where every one
 % of the seven series is finite, asserted to equal the last finite index of L.IB_M (the
 % twin_baseline launch, register §1.-628). E4a's own spec says explicitly to fall back to this
 % when NL4-E3 (a separate row) has not landed -- as of this row it has not, so build_dbase.m calls
@@ -336,7 +336,7 @@ end
  
  ## Disclosures fixed now (not kills)
 -- **E4a:** the D6 launch rebase is NOT built. `twin_baseline.m` is outside the spec's file list. The residual no-shock Q1 imports-target step equals Δconst, with ecm·Δconst = −2.57e-4 (the T0). **C-YNMD:** the histories of AU_YHAT_NM_DEM / AU_Q_NM_DEM_L move through the M5 fixed point; the spec bounds max|Δ| at 1e-3, and a breach STOPS the row. `probes/bgp_probe.m` (hand-run) will error after E4a because it reads `w_iad_*`; this is disclosed.
-+- **E4a:** [superseded NL4-E4a] the D6 launch rebase IS built, as its own `--stage rb` (N0, dd_twin/parity/twin_baseline.m), gated by control C-RB0, per ruling R126(a). The claim this bullet used to make -- "the residual no-shock Q1 imports-target step equals Δconst" -- was WRONG under the default baseline (SPEC_NL4-E4a_AMENDMENT_R119.md finding F1: the step is au_ecm_pac_m·Δconst = −2.57e-4 under res_carry='rebase''s default re-centring, not Δconst itself, and RW1c's launch-quarter mechanism removes it, not a hand −Δconst add-factor). **C-YNMD:** the histories of AU_YHAT_NM_DEM / AU_Q_NM_DEM_L move through the M5 fixed point; the spec bounds max|Δ| at 1e-3, and a breach STOPS the row. `probes/bgp_probe.m` (hand-run) will error after E4a because it reads `w_iad_*`; this is disclosed.
++- **E4a:** [superseded NL4-E4a] the D6 launch rebase IS built, as its own `--stage rb` (N0, auspac/parity/auspac_baseline.m), gated by control C-RB0, per ruling R126(a). The claim this bullet used to make -- "the residual no-shock Q1 imports-target step equals Δconst" -- was WRONG under the default baseline (SPEC_NL4-E4a_AMENDMENT_R119.md finding F1: the step is au_ecm_pac_m·Δconst = −2.57e-4 under res_carry='rebase''s default re-centring, not Δconst itself, and RW1c's launch-quarter mechanism removes it, not a hand −Δconst add-factor). **C-YNMD:** the histories of AU_YHAT_NM_DEM / AU_Q_NM_DEM_L move through the M5 fixed point; the spec bounds max|Δ| at 1e-3, and a breach STOPS the row. `probes/bgp_probe.m` (hand-run) will error after E4a because it reads `w_iad_*`; this is disclosed.
  - **E2d:** its consumption.m Δconst assert is a literal against the pre-row constant. It may fire spuriously if an earlier wave-1 row moved the consumption OLS inputs; the verifier's read decides.
  - **Coverage:** E3 takes yhat_dom/yhat_nm from PORT to PARTIAL (COVERAGE 154 → 152), the principal's relabel at landing. The others do not move the count.
  

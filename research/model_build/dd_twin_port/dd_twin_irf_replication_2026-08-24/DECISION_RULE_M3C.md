@@ -201,7 +201,7 @@ checkable with no MATLAB and no simulation:
 > distribution). A core term that is on neither list is an unaccounted change.
 
 If NC-M3C fails, a weight or a bridge is wrong and **the step stops before anything is scored**
-(KILL-1). It is implemented as `dd_twin/aux/nc_m3c_control.py`, MATLAB-free, and it must be
+(KILL-1). It is implemented as `auspac/aux/nc_m3c_control.py`, MATLAB-free, and it must be
 shown to **FAIL** on a deliberately corrupted weight before its pass is believed (§1.-56: a
 control that cannot visibly fail proves nothing).
 

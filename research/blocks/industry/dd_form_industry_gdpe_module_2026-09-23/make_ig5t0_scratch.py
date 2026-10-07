@@ -15,7 +15,7 @@ the record's (the O-target's belief law is not re-estimated); the short-run leg 
 import pathlib, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-MODEL = REPO / 'dd_twin' / 'model'
+MODEL = REPO / 'auspac' / 'model'
 src = (MODEL / 'consumption_joint.mod').read_text()
 
 

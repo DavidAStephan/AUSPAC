@@ -8,7 +8,7 @@ against the papers' +0.15..+0.17 @2–3.
 ## 2. Equation `[stated]`
 `AU_I_GAP = au_taylor_rho·AU_I_GAP(−1) + au_taylor_pi_r·AU_PI_GAP(−1) + au_taylor_u_r·AU_U_GAP(−1) + res_AU_I_GAP` (`.mod` :2243): BOTH
 feedback terms are lagged one quarter, so the rule cannot respond in the impact quarter to any non-rate shock; with ρ = 0.952 the
-response then builds slowly and peaks late. `au_taylor_pi_r` = 0.0380 is ESTIMATED (`dd_twin/blocks/policy.m:119`, row E1-pol under
+response then builds slowly and peaks late. `au_taylor_pi_r` = 0.0380 is ESTIMATED (`auspac/blocks/policy.m:119`, row E1-pol under
 R89: OLS conditional on the fixed u-weight, |t| ≥ 1.96) on the same lagged regressors; ρ and the u-weight are ported.
 
 ## 3. Reference convention `[stated from the PDFs]`

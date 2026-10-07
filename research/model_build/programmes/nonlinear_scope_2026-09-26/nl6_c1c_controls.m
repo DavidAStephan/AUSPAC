@@ -1,21 +1,21 @@
 % nl6_c1c_controls -- ROW NL6-C1c controls (SPEC_NL6-C.md sec3 C-NL6-1..8; Amendment 2 sec A2.1/A2.2,
-% R110/R111). POST-BUILD (apply_NL6C1c.py already applied to dd_twin), R0 only (the "all regimes" reach
+% R110/R111). POST-BUILD (apply_NL6C1c.py already applied to auspac), R0 only (the "all regimes" reach
 % of C-NL6-6/-7 is left to the phase battery -- disclosed below, not silently narrowed), T=200 for every
 % control that needs a "before" reference plus a separate T=400 no-shock arm (A2.2's own instruction) for
-% the accounting-only Q400 REPORT. CWD dd_twin/model. Mirrors nl6_c1b_controls.m's own mechanics.
+% the accounting-only Q400 REPORT. CWD auspac/model. Mirrors nl6_c1b_controls.m's own mechanics.
 %
 % ⚠ NEEDS A PRE-BUILD REFERENCE for the GE deltas (A2.2), WHICH THIS SCRIPT DOES NOT AND MUST NOT CREATE
-% (it can only run AFTER the row is applied). Before applying apply_NL6C1c.py, from dd_twin/model:
+% (it can only run AFTER the row is applied). Before applying apply_NL6C1c.py, from auspac/model:
 %
 %     NL_TAG=NL6C1cpre NL_SNAP=save matlab -batch "nl_baseline_snap"
 %
 % (nl_baseline_snap.m's own V list needed 'AU_NFA_BAR' added for this row's own ΔNFA_BAR≡0 control --
-% NOT part of apply_NL6C1c.py's sentinel-gated dd_twin edits, since nl_baseline_snap.m is a research/
+% NOT part of apply_NL6C1c.py's sentinel-gated auspac edits, since nl_baseline_snap.m is a research/
 % script, the SAME class of addition ROW NL6-C1b made to the same file for its own AU_NFA_GDP/AU_TB_GAP/
 % AU_S_GAP fields.) This writes research/model_build/programmes/nonlinear_scope_2026-09-26/nl_snap_NL6C1cpre.mat. If that file
 % is missing, the GE-delta section below prints the instruction and SKIPS (not a fatal error -- every
 % OTHER control in this script still runs and can still fail on its own terms).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_c1c_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl6_c1c_controls: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 addpath(fullfile(repo, 'research', 'model_build/programmes/nonlinear_scope_2026-09-26'));   % nl6_seam_stat.m, the single source
@@ -114,7 +114,7 @@ frep('changes for C1b and C1c, not for C2).\n');
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P = @(nm) M_.params(find(strcmp(M_.param_names, nm), 1));   % nl6_t0.m's own idiom, unchanged
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 s0 = simul_backward_model(initB, T, innov0B);
 rs = (lastB+1):(lastB+T);
 assert(max(abs(s0.AU_PITAR_DEV(rs).data)) < 1e-12, 'nl6_c1c_controls: AU_PITAR_DEV is not zero on the R0 baseline');
@@ -126,20 +126,20 @@ n_bgp = au_g_y + au_pi_ss;
 % ================================================================================================
 % CONTROL C-NL6-1 (joint, RE-CHECKED independently of financial.m's own asserts): au_nfa_rho0 == h7_ero
 % (recomputed HERE from the compiled joint parameters, 1e-12); 0 < theta_prime_ss < au_theta_nfa;
-% au_g_y == twin_bgp_rate() (1e-12, joint-level tolerance -- financial.m itself used 1e-15); au_pi_ss ==
+% au_g_y == auspac_bgp_rate() (1e-12, joint-level tolerance -- financial.m itself used 1e-15); au_pi_ss ==
 % pprod-sourced value -- RE-STATED per A2.4's own finding (financial.m:444 is a text-match list, not a
 % read; the true regressor MAY parse before financial.m's own au_pi_ss set, so "before any use" is
 % ASSERTED here as "the compiled value equals production's", not as a strict ordering claim).
 % ================================================================================================
 h7_ero_joint = 1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100);
 theta_prime_ss = au_nfa_carry*exp(-n_bgp/100) - au_nfa_rho0;
-g_bgp_check = twin_bgp_rate();
+g_bgp_check = auspac_bgp_rate();
 c1_ok = abs(au_nfa_rho0 - h7_ero_joint) < 1e-12 && (theta_prime_ss > 0) && (theta_prime_ss < au_theta_nfa) ...
         && abs(au_g_y - g_bgp_check) < 1e-12;
 frep('\nCONTROL C-NL6-1 (joint, re-checked):\n');
 frep('  au_nfa_rho0 = %.10f | h7_ero (recomputed) = %.10f | |diff| = %.3e (tol 1e-12)\n', au_nfa_rho0, h7_ero_joint, abs(au_nfa_rho0 - h7_ero_joint));
 frep('  theta_prime_ss = %.7f  (0 < . < au_theta_nfa=%.7f) : %s\n', theta_prime_ss, au_theta_nfa, string(theta_prime_ss > 0 && theta_prime_ss < au_theta_nfa));
-frep('  au_g_y = %.10f | twin_bgp_rate() = %.10f | |diff| = %.3e (tol 1e-12)\n', au_g_y, g_bgp_check, abs(au_g_y - g_bgp_check));
+frep('  au_g_y = %.10f | auspac_bgp_rate() = %.10f | |diff| = %.3e (tol 1e-12)\n', au_g_y, g_bgp_check, abs(au_g_y - g_bgp_check));
 frep('  au_pi_ss = %.10f (READ, never typed; C-NL6-1''s "before any use" is worded per A2.4: the compiled\n', au_pi_ss);
 frep('  value equals production''s, not a strict ordering claim -- financial.m:444 is a text-match list, not a read)\n');
 frep('  C-NL6-1: %s\n', string(c1_ok));
@@ -179,7 +179,7 @@ end
 
 % ================================================================================================
 % CONTROL C-NL6-5 (compiled SS root == au_nfa_rho0, for ANY PITAR_DEV) -- DISCLOSED BEST-EFFORT METHOD.
-% The twin has NO literal Dynare steady state (pf_phase0_probe.m / pf_phase3_probe.m's own finding:
+% The auspac has NO literal Dynare steady state (pf_phase0_probe.m / pf_phase3_probe.m's own finding:
 % "There is no steady state to find"), so this control evaluates at a REAL point on the R0 no-shock
 % projection (Q100, past any launch transient) with AU_YEN's OWN backward slot manually OVERRIDDEN to
 % ratio exp(-n/100) exactly (the spec's own construction), and takes a NUMERICAL (central-difference)
@@ -337,7 +337,7 @@ ref = fullfile(repo, 'research', 'model_build/programmes/nonlinear_scope_2026-09
 if ~isfile(ref)
     frep('  PRE-BUILD REFERENCE NOT FOUND at %s\n', ref);
     frep('  This script CANNOT invent a "before" state after the row has landed. Before applying\n');
-    frep('  apply_NL6C1c.py, from dd_twin/model, run:\n');
+    frep('  apply_NL6C1c.py, from auspac/model, run:\n');
     frep('      NL_TAG=NL6C1cpre NL_SNAP=save matlab -batch "nl_baseline_snap"\n');
     frep('  (nl_baseline_snap.m''s V list needs ''AU_NFA_BAR'' added for this row''s own ΔNFA_BAR≡0 control.)\n');
     frep('  Re-run this script once that file exists. SKIPPING the GE-delta section only.\n');
@@ -383,7 +383,7 @@ end
 % ================================================================================================
 frep('\nT=400 NO-SHOCK ARM (A2.2, accounting G(Q400) only -- no pre-build reference exists at T=400):\n');
 T400 = 400;
-[initB4, innov0B4, exonB4, lastB4] = twin_baseline(T400); %#ok<ASGLU>
+[initB4, innov0B4, exonB4, lastB4] = auspac_baseline(T400); %#ok<ASGLU>
 s04 = simul_backward_model(initB4, T400, innov0B4);
 rs4 = (lastB4+1):(lastB4+T400);
 NFA_path4 = [s04.AU_NFA_GDP(lastB4:lastB4).data; s04.AU_NFA_GDP(rs4).data];

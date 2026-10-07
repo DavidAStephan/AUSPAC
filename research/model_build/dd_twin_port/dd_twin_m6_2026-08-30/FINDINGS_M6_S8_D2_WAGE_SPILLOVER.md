@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin AFTER: endo 304 (aux 64) | orig_endo 240 | exo 108 | param 663 | mod_sha1 23a8a7a13680 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-30 -->
 
-Pre-registration: `PREREG_M6_S8_D2_WAGE_SPILLOVER.md`, written before any edit to `dd_twin/`.
+Pre-registration: `PREREG_M6_S8_D2_WAGE_SPILLOVER.md`, written before any edit to `auspac/`.
 Driver: `NEW_SESSION_PROMPT.md` §3 row **D2**. Batteries `DQB1` (result) and `DQB2` (seal).
 
 ---
@@ -35,7 +35,7 @@ the leg sat as an unadjudicated `DEFECT` while nothing tested its sign against c
 
 ## §2 THE EDIT
 
-`dd_twin/blocks/wages.mod`, one term in `AU_WAGE_PC`:
+`auspac/blocks/wages.mod`, one term in `AU_WAGE_PC`:
 ```
 + au_wage_mspill*(diff(log(AU_IB_M)) - au_g_y/100 - AU_DLN_KM)
 ```

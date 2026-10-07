@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 6 (ledger 5.6c) — MAKE THE PF INJECTION SHAPE-AWARE (probe-only)
 Tag: L45P (PROBE-ONLY — no `.mod` change, no battery owed; the 4c-H1/L36P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/model/pf_solve_twin.m, dd_twin/probes/pf_class_shocks_probe.m, dd_twin/probes/pf_class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6c.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/model/pf_solve_auspac.m, auspac/probes/pf_class_shocks_probe.m, auspac/probes/pf_class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6c.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6c/
 
 ## Object
@@ -28,7 +28,7 @@ clause-4 offence. This row promises a correct injection and an honest measuremen
 | P4 | ⚠ **MEASURED, not predicted**: each `level`/`decay` arm reported CONVERGED or REFUSED with its relres, against a terminal condition derived on the NO-SHOCK path | a refusal is the finding, **filed and never cured** (clause 4) |
 | P5+P6 | `eps_pQ_nm`'s `maxit` stop **unchanged** (a `res` arm, so its shape is today's); `mod_sha1` UNCHANGED `737d70bf9331`; `dynare/` clean; no pin/wall/ratchet; 0 of 145 legs move | a move in `eps_pQ_nm` would mean the `res` path was not preserved — P1(b) failing by another route |
 
-## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/pf_class_shocks_report.txt`)
+## VERDICT — 2026-09-07 (numbers from `auspac/probes/pf_class_shocks_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐⭐ **MET, both forms** | (a) the `else` branch is the deleted line **verbatim** (12 insertions, 1 deletion); (b) the strong form — `eps_i` with **no** `a.shape` against an explicit `[1;0;…;0]`: `max\|diff\|` over 11 legs = **0.000e+00** exactly, relres and iter identical. Both branches genuinely exercised |

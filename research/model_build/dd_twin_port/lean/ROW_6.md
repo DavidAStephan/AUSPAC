@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: c6acd46 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 14 (ledger 6) — PHASE 6, THE LAST ACCEPTANCE ITEM: PARKED WITH THE FINDING
 Tag: L49A (the battery of record — this row changes NO coefficient, pin or wall; no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/phase6_estimation_table.py, dd_twin/aux/phase6_estimation_report.txt, dd_twin/aux/phase6_s6_control.txt, dd_twin/aux/check_workflow_status.py, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/CUTOVER_MEMO_PHASE6.md, research/model_build/dd_twin_port/lean/ROW_6.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/phase6_estimation_table.py, auspac/aux/phase6_estimation_report.txt, auspac/aux/phase6_s6_control.txt, auspac/aux/check_workflow_status.py, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/CUTOVER_MEMO_PHASE6.md, research/model_build/dd_twin_port/lean/ROW_6.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_6/
 
 ## Object
@@ -25,10 +25,10 @@ decision (a principal ruling, not a row)**"*. §1.-353 discharged the 5.4 half o
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐ **MET, and the wall gained a second arm on the verifier's read** | **S1(i)** the export is asserted FRESH against the `.mod` it describes (`stamp.mod_sha1` == `git hash-object consumption_joint.mod` == `737d70bf9331`) — without it a re-pin that had not been re-exported would pass part (ii) silently; **S1(ii)** **all 10 T17 rows still match the live model** (`au_ecm_pac_binv/ih/mining/n/pq` and the five `*_pac_L1` lags), so the packet's `t` and `z` are about the values the model holds today |
-| P2 | **MET** | `dd_twin/aux/phase6_estimation_table.py` → `phase6_estimation_report.txt`; verdicts parsed from **both** R1 tables with the source printed per row (`[R1-table]` / `[T17-appendix]`), so a verdict superseded by a later measurement cannot be quoted as if it still stood |
+| P2 | **MET** | `auspac/aux/phase6_estimation_table.py` → `phase6_estimation_report.txt`; verdicts parsed from **both** R1 tables with the source printed per row (`[R1-table]` / `[T17-appendix]`), so a verdict superseded by a later measurement cannot be quoted as if it still stood |
 | P3 | ⭐ **MET** | **5 real callers** (`business_inv`, `dwelling`, `employment`, `mining`, `prices`) vs **2 mention-only files** (`consumption`, `consumption_design2`) — the rule is seen to discriminate, and the guard FAILS if it ever rejects nothing |
 | P4 | ⛔→✅ **MET** | no `.mod`, no coefficient, no pin, no wall; `dynare/` clean |
-| P5 | **MET** | `OK` gains `PARKED`; new **S6** requires a PARKED row to cite a register entry **and name the ruling it waits on** — a park that names no ruling is indistinguishable from an abandoned row. ⭐ **BOTH ARMS RECORDED, not asserted** — `dd_twin/aux/phase6_s6_control.txt`: note-names-no-ruling ⇒ `S6 6: PARKED but its note names no ruling it waits on`; register-does-not-exist ⇒ `S6 6: PARKED cites register '§1.-999' which does not exist`. ⛔ **The first form of the test was too loose** (`\bR-?[A-Z0-9]+\b` matches `RULINGS`, `REVERTED`, any all-caps R-word) and is tightened to a real ruling token; arm 1 is run against a note containing exactly those words |
+| P5 | **MET** | `OK` gains `PARKED`; new **S6** requires a PARKED row to cite a register entry **and name the ruling it waits on** — a park that names no ruling is indistinguishable from an abandoned row. ⭐ **BOTH ARMS RECORDED, not asserted** — `auspac/aux/phase6_s6_control.txt`: note-names-no-ruling ⇒ `S6 6: PARKED but its note names no ruling it waits on`; register-does-not-exist ⇒ `S6 6: PARKED cites register '§1.-999' which does not exist`. ⛔ **The first form of the test was too loose** (`\bR-?[A-Z0-9]+\b` matches `RULINGS`, `REVERTED`, any all-caps R-word) and is tightened to a real ruling token; arm 1 is run against a note containing exactly those words |
 
 **Clause line:** clauses 1–5 not engaged — nothing measured against a wall, nothing tuned. ⚖ **PARK.** **Settles:**
 1. ✅ **ACCEPTANCE ITEM 4 IS MET IN ITS SECOND FORM, AND THE FINDING IS THE DELIVERABLE:** `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/CUTOVER_MEMO_PHASE6.md`. **Phase 6's MEASUREMENT work is complete; its EXECUTION work is entirely gated on rulings**, plus one leg blocked by an earned data absence no ruling can lift.

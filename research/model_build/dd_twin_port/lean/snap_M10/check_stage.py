@@ -11,7 +11,7 @@ WHAT IT CHECKS, from research/model_build/dd_twin_port/lean/ROW_<id>.md's own de
   S1  every anchor in the `Files:` list is a real tracked path, and the working tree modifies
       EXACTLY that set (no more, no less) -- the scope claim a prereg makes is usually wrong by
       the ledger row it also had to touch, so ledger/plan/register paths are ALLOWED and PRINTED.
-  S2  the `Clauses:` citation's sha matches dd_twin/aux/STANDING_CLAUSES.md -- a stronger
+  S2  the `Clauses:` citation's sha matches auspac/aux/STANDING_CLAUSES.md -- a stronger
       guarantee than the hand diff of a pasted clause, at one line instead of thirty.
   S3  the snapshot named by `Snapshot:` exists, carries HASHES.txt, and every file it snapshots
       hashes equal to that file's CURRENT HEAD blob (so a revert can restore to a known state).
@@ -20,13 +20,13 @@ WHAT IT CHECKS, from research/model_build/dd_twin_port/lean/ROW_<id>.md's own de
       the live rows must be byte-identical to HEAD.
   S5  dynare/ is clean -- it is READ-ONLY and a production defect is a ticket, never an edit.
 
-USAGE:  python3 dd_twin/aux/check_stage.py <row-id>      # e.g. 3.3b, rulings, 4b-M1
+USAGE:  python3 auspac/aux/check_stage.py <row-id>      # e.g. 3.3b, rulings, 4b-M1
 EXIT:   0 all pass, 1 any fail. Prints one line per section.
 """
 import os, re, subprocess, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CLAUSES = os.path.join('dd_twin', 'aux', 'STANDING_CLAUSES.md')
+CLAUSES = os.path.join('auspac', 'aux', 'STANDING_CLAUSES.md')
 # Paths a stage is ALWAYS allowed to touch: the ladder's own bookkeeping. Check O's S1 requires
 # the ledger row and the plan paragraph to exist BEFORE the row does, so a prereg that declares
 # "only my two files" is routinely wrong by these -- that was a real disclosure on 2026-09-07.
@@ -39,13 +39,13 @@ BOOKKEEPING = ('research/model_build/dd_twin_port/lean/', 'research/model_build/
 # built for probe-only rows, where the touched set is two or three files. A BATTERY legitimately
 # rewrites ~50 tracked reports, and a `Files:` list naming all of them would be noise that hides
 # the row's actual edits -- the opposite of what S1 is for. So a row whose `Tag:` names a battery
-# token that EXISTS on disk (dd_twin/<TAG>.done, i.e. the battery really ran in this row) may also
+# token that EXISTS on disk (auspac/<TAG>.done, i.e. the battery really ran in this row) may also
 # touch the battery's own output set, and those files are PRINTED, never passed silently.
 # ⛔ NOT a blanket exemption: it needs a real .done token, covers only generated reports and the
 # exported model object, and anything else must still be declared. A row claiming a tag it did not
 # run gets no relief, because the token would not be there.
-BATTERY_OUTPUTS = ('dd_twin/blocks/', 'dd_twin/gates/', 'dd_twin/parity/', 'dd_twin/probes/',
-                   'dd_twin/data/', 'dd_twin/aux/twin_model_object.json')
+BATTERY_OUTPUTS = ('auspac/blocks/', 'auspac/gates/', 'auspac/parity/', 'auspac/probes/',
+                   'auspac/data/', 'auspac/aux/auspac_model_object.json')
 BATTERY_SUFFIX = ('.txt', '.csv', '.json')
 
 
@@ -111,7 +111,7 @@ def main():
         batt = []
         tagm = re.search(r'^Tag:\s*(\S+)', txt, re.M)
         tag = tagm.group(1).strip() if tagm else ''
-        if tag and os.path.exists(os.path.join(REPO, 'dd_twin', '%s.done' % tag)):
+        if tag and os.path.exists(os.path.join(REPO, 'auspac', '%s.done' % tag)):
             keep = []
             for p_ in extra:
                 if p_.startswith(BATTERY_OUTPUTS) and p_.endswith(BATTERY_SUFFIX):
@@ -119,7 +119,7 @@ def main():
                 else:
                     keep.append(p_)
             extra = keep
-            print('  + S1 battery %s ran (dd_twin/%s.done present): %d generated report(s)/artefact(s)'
+            print('  + S1 battery %s ran (auspac/%s.done present): %d generated report(s)/artefact(s)'
                   ' rewritten, allowed and counted' % (tag, tag, len(batt)))
         if extra:
             fails.append('S1: modified but NOT declared: %s' % ', '.join(extra))
@@ -168,7 +168,7 @@ def main():
                 print('  + S3 snapshot %s: %d file(s) == HEAD' % (sn, n))
 
     # ---- S4 no LIVE pin row edited ---------------------------------------------
-    pins = [p for p in real if p.startswith('dd_twin/aux/') and p.endswith('_pin.txt')]
+    pins = [p for p in real if p.startswith('auspac/aux/') and p.endswith('_pin.txt')]
     for p in pins:
         old = git('show', 'HEAD:%s' % p).stdout.splitlines()
         new = open(os.path.join(REPO, p)).read().splitlines()

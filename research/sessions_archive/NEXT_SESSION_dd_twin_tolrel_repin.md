@@ -8,7 +8,7 @@ Standing multi-session driver: `research/sessions_archive/NEXT_SESSION_dd_twin_r
 §1.-111).
 
 **Read first, in order:** register **§1.-111**, §1.-110, §1.-109, §1.-108, §1.-107 (the chain reads
-as one argument and each entry corrects the one before it); `dd_twin/README.md` — the newest nine
+as one argument and each entry corrects the one before it); `auspac/README.md` — the newest nine
 trap entries are this chain's; `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_{P1011,P89,P67}.md`
 and `DECISION_RULE_{P8,P9,P10,P11}.md`. Memory:
 `project_dd_twin_q520_stopping_rule_2026_08_22` and its neighbours back to
@@ -115,7 +115,7 @@ at every `twin_baseline` call site. ⚠ The pin rests on a **proof** of bit-iden
 
 Judge by report **tokens**, never exit codes — MATLAB segfaults at teardown, and **a `nohup … &`
 launch returns before MATLAB does, so a "completed" notification is not a finished run**: check the
-report's own run stamp. Never `run()` twin scripts; call BY NAME with CWD = `dd_twin/model/`.
+report's own run stamp. Never `run()` twin scripts; call BY NAME with CWD = `auspac/model/`.
 `dynatol.f` is a **stopping** rule and `d.relres` the **correctness** test. `pval` vs `pval_block`.
 Run `check_twin_claims.py` **and** `check_provenance.py` after any block or prose change. **Print
 `d.ok`, `d.iter`, `d.tolf`, `d.absres` and `d.fp` in every PF diagnostic — they are free and they

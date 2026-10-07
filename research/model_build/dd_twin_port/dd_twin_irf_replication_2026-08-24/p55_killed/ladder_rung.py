@@ -25,9 +25,9 @@ rung = sys.argv[1]
 base = rung.rstrip('abc') if rung.startswith('W1') else rung
 vals = {k:(PORT[k] if k in RUNG[base if base in RUNG else 'W1'] else NAT[k]) for k in PORT}
 if len(sys.argv)>2: vals['au_w_pac_L1']=sys.argv[2]
-files = [os.path.join(REPO,'dd_twin/model/consumption_joint.mod'),
-         os.path.join(REPO,'dd_twin/simulation/estimation/prices/parameter-values.inc'),
-         os.path.join(REPO,'dd_twin/simulation/estimation/wages/parameter-values.inc')]
+files = [os.path.join(REPO,'auspac/model/consumption_joint.mod'),
+         os.path.join(REPO,'auspac/simulation/estimation/prices/parameter-values.inc'),
+         os.path.join(REPO,'auspac/simulation/estimation/wages/parameter-values.inc')]
 for f in files:
     s=open(f).read(); n=0
     for k,v in vals.items():

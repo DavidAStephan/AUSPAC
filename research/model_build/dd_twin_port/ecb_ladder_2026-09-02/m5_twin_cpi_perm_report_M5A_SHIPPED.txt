@@ -9,14 +9,14 @@ C-M9 (1 of 2) solver triple re-asserted post-compile: dynatol.f=1.000e-09 dynato
 twin recompiled OK (by the runner): endo 373 | exo 122 | param 738
 
 --- C-M8 SCOPE (REAL repo /Users/davidstephan/Documents/AUSPAC), measured at START -- HASH PRINTED, no literal prefix asserted ---
-  hash-object dd_twin/model/consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
+  hash-object auspac/model/consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
   git status --porcelain: 28 non-empty line(s), 6 non-`??` (DISCLOSED; START==END asserted at END)
-     M dd_twin/aux/check_mce_form.py
-     M dd_twin/aux/fx_phase_pin.txt
-     M dd_twin/aux/fx_q1_pos_pin.txt
-     M dd_twin/model/build_joint_mce.m
-     M dd_twin/probes/run_pf_battery.m
-     M dd_twin/run_step.sh
+     M auspac/aux/check_mce_form.py
+     M auspac/aux/fx_phase_pin.txt
+     M auspac/aux/fx_q1_pos_pin.txt
+     M auspac/model/build_joint_mce.m
+     M auspac/probes/run_pf_battery.m
+     M auspac/run_step.sh
 
 --- C-M10: dbase integrity pre-flight (tail spread <= 1 quarter) ---
   AU_PI_C        last non-NaN = 2025Q4 (tail gap 1 q)
@@ -83,7 +83,7 @@ C-M1 (ARM S, RE-READ LIVE, never typed): eps_ustar cpi=-0.085423566507092 ; eps_
   Q200 AU_PI_C -1.103036e-03 | VA -6.141e-04 | PIG -6.457e-05 | PIMNE -2.723e-04 | GST -1.521e-04 | RES +0.000e+00
   P2 (VA source share of cumulated dv): @Q6 = 88.0 % ; @Q8 = 80.8 % (predicted >= 60%)
 
-  DIAG2: b0=au_ecm_pac_pq=+0.257700 b1=au_pq_pac_L1=+0.303700 | yACTUAL(1:3)=[+6.172e-04 -2.710e-04 -1.008e-03] lagv(yA)(1:3)=[+0.000e+00 +6.172e-04 -2.710e-04] | lagv(d)(1:3)=[+0.000e+00 +6.172e-04 -8.882e-04] | totalForcing(1:3)=[+6.172e-04 -9.166e-04 -5.374e-04] | dTot(1:3)=[+6.172e-04 -8.882e-04 -7.373e-04] | which m3_propagate_filter: /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/m3_propagate_filter.m
+  DIAG2: b0=au_ecm_pac_pq=+0.257700 b1=au_pq_pac_L1=+0.303700 | yACTUAL(1:3)=[+6.172e-04 -2.710e-04 -1.008e-03] lagv(yA)(1:3)=[+0.000e+00 +6.172e-04 -2.710e-04] | lagv(d)(1:3)=[+0.000e+00 +6.172e-04 -8.882e-04] | totalForcing(1:3)=[+6.172e-04 -9.166e-04 -5.374e-04] | dTot(1:3)=[+6.172e-04 -8.882e-04 -7.373e-04] | which m3_propagate_filter: /Users/davidstephan/Documents/AUSPAC/auspac/probes/m3_propagate_filter.m
   DIAG L2: max|filter(totalForcing)-d| = 0.000e+00 ; max|sum_j filter(f_j) - filter(totalForcing)| = 7.589e-19 ; d(1:3)=[+6.172e-04 -8.882e-04 -7.373e-04] ; Sum(1:3)=[+6.172e-04 -8.882e-04 -7.373e-04] ; numel d=200 f=200
 === eps_ustar LEVEL 2 (100*dlog(AU_PQ_NM)): identity+superposition max|resid|=7.589e-19 (floor 3.840e-09) PASS=1 ===
   Q1   100*dlogPQNM +6.172190e-02 | TARGET +0.000e+00 | PACEXP[accounting] -3.751e-15 | ULC +6.035e-02 | RER +0.000e+00 | YGAP +4.079e-04 | UCK +9.649e-04 | RES +0.000e+00
@@ -128,7 +128,7 @@ C-M1 (ARM S) @Q6: AU_PI_AU dv = -0.085423566507068 vs LIVE equivalence_legs.csv 
   Q200 AU_PI_C -1.058259e-03 | VA -5.889e-04 | PIG -6.249e-05 | PIMNE -2.603e-04 | GST -1.466e-04 | RES +0.000e+00
   P2 (VA source share of cumulated dv): @Q6 = 88.2 % ; @Q8 = 80.6 % (predicted >= 60%)
 
-  DIAG2: b0=au_ecm_pac_pq=+0.257700 b1=au_pq_pac_L1=+0.303700 | yACTUAL(1:3)=[+5.908e-04 -2.585e-04 -9.612e-04] lagv(yA)(1:3)=[+0.000e+00 +5.908e-04 -2.585e-04] | lagv(d)(1:3)=[+0.000e+00 +5.908e-04 -8.493e-04] | totalForcing(1:3)=[+5.908e-04 -8.765e-04 -5.114e-04] | dTot(1:3)=[+5.908e-04 -8.493e-04 -7.027e-04] | which m3_propagate_filter: /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/m3_propagate_filter.m
+  DIAG2: b0=au_ecm_pac_pq=+0.257700 b1=au_pq_pac_L1=+0.303700 | yACTUAL(1:3)=[+5.908e-04 -2.585e-04 -9.612e-04] lagv(yA)(1:3)=[+0.000e+00 +5.908e-04 -2.585e-04] | lagv(d)(1:3)=[+0.000e+00 +5.908e-04 -8.493e-04] | totalForcing(1:3)=[+5.908e-04 -8.765e-04 -5.114e-04] | dTot(1:3)=[+5.908e-04 -8.493e-04 -7.027e-04] | which m3_propagate_filter: /Users/davidstephan/Documents/AUSPAC/auspac/probes/m3_propagate_filter.m
   DIAG L2: max|filter(totalForcing)-d| = 1.084e-19 ; max|sum_j filter(f_j) - filter(totalForcing)| = 6.505e-19 ; d(1:3)=[+5.908e-04 -8.493e-04 -7.027e-04] ; Sum(1:3)=[+5.908e-04 -8.493e-04 -7.027e-04] ; numel d=200 f=200
 === eps_pop_bar LEVEL 2 (100*dlog(AU_PQ_NM)): identity+superposition max|resid|=6.505e-19 (floor 3.840e-09) PASS=1 ===
   Q1   100*dlogPQNM +5.907758e-02 | TARGET +0.000e+00 | PACEXP[accounting] -3.340e-14 | ULC +5.782e-02 | RER +0.000e+00 | YGAP +3.339e-04 | UCK +9.236e-04 | RES +0.000e+00

@@ -7,7 +7,7 @@
 | row | what | why it cannot land alone |
 |---|---|---|
 | **N1.12** | production's **demand leg** in the R0/HY employment target (`apply_live_n_target(…,'demand')`; row 12.7's real-wage leg stays out) | on the 'hosts' baseline it parks the u-gap at **+2.16 pp** — a labour market that reads demand cannot sit on a baseline that parks the demand gap at −4.7 % for ever |
-| **N1.6d** | `twin_baseline` default `'rebase'`; (YUP, NADD) **READ** from `dd_twin/parity/rebase_calibration.txt` (written by `unconditional_close.m` with the model's MD5); new **Check RC** in the sweep | without N1.12 it changes no verdict; with it, it is required |
+| **N1.6d** | `twin_baseline` default `'rebase'`; (YUP, NADD) **READ** from `auspac/parity/rebase_calibration.txt` (written by `unconditional_close.m` with the model's MD5); new **Check RC** in the sweep | without N1.12 it changes no verdict; with it, it is required |
 | **N1.6e** | `AU_POP_L` extrapolated at the compiled `au_g_pop` on the projection (it was **flat**) | found only because the closed baseline made parked gaps visible: `AU_HD_GAP` −1.23 % (predicted −1.22 %) → **−0.00007** |
 | **N1.6f** | stock-flow-consistent rebase — **measured, REJECTED as default**, kept opt-in (`TWIN_REBASE_STOCKFLOW=1`) | launch recession: u-gap +0.58 pp at Q20, policy rate −2.4 pp, `AU_Q_GAP` parks on the other side (+0.095) |
 

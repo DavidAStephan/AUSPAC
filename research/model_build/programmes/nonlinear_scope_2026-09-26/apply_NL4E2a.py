@@ -48,10 +48,10 @@ pass -- not run by this script per instruction). This script instead re-reads th
 fiscal.mod block source directly and asserts, per named equation, `log(` occurs exactly once and
 the old un-logged leg substring occurs 0 times.
 
-Usage: python3 apply_NL4E2a.py [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E2a.py [--root <auspac dir>]"""
 import pathlib, re, sys
 
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv:
     R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL4-E2a'
@@ -60,7 +60,7 @@ SENT = 'ROW NL4-E2a'
 # baked in as literals -- never re-derived by this script, never lowered after a result.
 ARM_L_BAR = 1.152414e-03   # nl4_e2_t0.txt line 167: "E2a: half of no-shock history max|loaded wedge| (T=400)"
 
-# Check-T-style claim phrases (dd_twin/aux/check_twin_claims.py CLASS_D_PHRASES and neighbours):
+# Check-T-style claim phrases (auspac/aux/check_auspac_claims.py CLASS_D_PHRASES and neighbours):
 # refuse to write any NEW text that contains one of these. Applied to every `new` string below.
 CLAIM_PHRASE_RE = re.compile(
     r'\bhas\s+no\b|\bhad\s+no\b|\bno\s+reader\b|\bnothing\s+(?:reads|drives|feeds)\b|'
@@ -91,7 +91,7 @@ def edit(rel, pairs):
 
 
 # ==================================================================================================
-# A1-A2: dd_twin/blocks/fiscal.mod -- the SAME tau_G leg, in BOTH readers. Anchored as FULL
+# A1-A2: auspac/blocks/fiscal.mod -- the SAME tau_G leg, in BOTH readers. Anchored as FULL
 # multi-line blocks (including the named preceding line for A2) so the two different-indentation
 # copies of the leg text cannot cross-match.
 # ==================================================================================================
@@ -123,7 +123,7 @@ edit('blocks/fiscal.mod', [
 ])
 
 # ==================================================================================================
-# A3-A5: dd_twin/blocks/fiscal.m -- trH(t)'s law (A3, must equal A1), trh(t)'s law (A4, must equal
+# A3-A5: auspac/blocks/fiscal.m -- trH(t)'s law (A3, must equal A1), trh(t)'s law (A4, must equal
 # A2), and CONTROL C-E2a + C-NET (A5), inserted before the "CONTROLS C1/C2" anchor.
 # ==================================================================================================
 A3_OLD = "              *(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');\n"

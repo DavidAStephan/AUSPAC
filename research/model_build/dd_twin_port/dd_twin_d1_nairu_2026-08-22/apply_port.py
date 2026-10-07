@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """apply_port.py — re-apply the §1.-90 attempt-2 consumption state port (PV-anchored)
-to the dd_twin working tree, verbatim, for D1 probes. Idempotent-ish: refuses if the
+to the auspac working tree, verbatim, for D1 probes. Idempotent-ish: refuses if the
 port is already applied. Revert with `git checkout -- <files>` + restoring
 pe_eval_names.m / pilot_gate.m to their §1.-91 state (see FINDINGS.md)."""
 import sys, os
@@ -11,7 +11,7 @@ def rep(p, pairs):
         assert a in s, f"{p}: anchor not found:\n{a[:80]}"
         s = s.replace(a, b, 1)
     open(p, 'w').write(s)
-mod = 'dd_twin/blocks/consumption.mod'
+mod = 'auspac/blocks/consumption.mod'
 if 'a_c_pv_yh' in open(mod).read():
     sys.exit("port already applied")
 rep(mod, [
@@ -103,7 +103,7 @@ a_yh_u     = -0.07;
 w_qn_c_sum =  0.9787;
 // THE PV-ANCHOR WEIGHTS (§1.-90 attempt-1 restatement): the live model loads the yh
 // channel as a_c_yh*pv_yh (a_c_pv = 1, au_pac.mod:2140/:2755), not the raw state; the
-// twin's weights come from its OWN companion, w' = (1-beta) e_yh' inv(I - beta F) over
+// auspac's weights come from its OWN companion, w' = (1-beta) e_yh' inv(I - beta F) over
 // {AU_YH_RATIO, AU_Y_GAP, AU_U_GAP}. Placeholders, overwritten after sur.
 a_c_pv_yh   = 0.086;
 a_c_pv_ygap = 0.028;
@@ -163,7 +163,7 @@ end;"""),
   AU_HH_TARGET = AU_HH_OCOR_L + a_c_i*AU_I_GAP + a_c_pi*AU_PI_GAP
                + a_c_pv_yh*AU_YH_RATIO + a_c_pv_ygap*AU_Y_GAP + a_c_pv_ugap*AU_U_GAP;"""),
 ])
-rep('dd_twin/blocks/consumption.m', [
+rep('auspac/blocks/consumption.m', [
 ("""dbase.AU_HH_COR_tmp = log(dbase.AU_HH_COR);
 
 % Estimation ranges: full panel minus the trend-observable burn-in.
@@ -215,9 +215,9 @@ fprintf(fid, '\\ncomparators (production values; WARNINGS, never walls):\\n');""
 ("""    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_TARGET'}, false);""",
  """    {'AU_CONSUMPTION_PAC', 'AU_HH_OCOR_TARGET', 'AU_HH_TARGET', 'AU_YH_RATIO'}, false);"""),
 ])
-rep('dd_twin/pe_eval_names.m', [("names = {'AU_HH_TARGET', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...",
+rep('auspac/pe_eval_names.m', [("names = {'AU_HH_TARGET', 'pe_ocor', 'pe_i_gap', 'AU_I_GAP_LAG', ...",
     "names = {'AU_HH_TARGET', 'pe_ocor', 'pe_i_gap', 'pe_pi_gap', 'pe_yh', 'pe_c_ygap', 'pe_c_ugap', 'AU_I_GAP_LAG', ...")])
-rep('dd_twin/gates/pilot_gate.m', [("""  'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','a_c_i'}}; ...""",
+rep('auspac/gates/pilot_gate.m', [("""  'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','a_c_i'}}; ...""",
 """  'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','a_c_i'}, ...
                                                        {'component3','AU_PI_GAP','a_c_pi'}, ...
                                                        {'component4','AU_YH_RATIO','a_c_pv_yh'}, ...

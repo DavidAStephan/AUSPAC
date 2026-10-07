@@ -83,7 +83,7 @@
 //     The retired w_qn_c_sum ALSO dropped agriculture, so AU_Y_GAP was over-loaded 1.6195x there
 //     on top of the core's own collapse. Measured separately from C1-C5, as C7 was.
 //   * the ten companion-law parameters this block owned are RETIRED (the core's bc_* literals
-//     replace them, verified equal to 0.00e+00 by dd_twin/aux/nc_m3c_control.py before the
+//     replace them, verified equal to 0.00e+00 by auspac/aux/nc_m3c_control.py before the
 //     edit); the pv chain in consumption.m keeps them as LOCALS and asserts the equality.
 
 // WHAT CHANGED AT M6 STAGE 7 STEP G (2026-08-29, register §1.-201;
@@ -140,7 +140,7 @@ AU_TAU_PAYG_GAP
 
 // ---- THE SHARED BELIEF CORE (register §1.-173/-177). 88 % of the belief layer is the SAME
 // states rebuilt six times, so it is built ONCE and included. GENERATED from the compiled
-// production model by dd_twin/aux/make_belief_core.py -- never edited here. `consumption` was
+// production model by auspac/aux/make_belief_core.py -- never edited here. `consumption` was
 // the LAST of the six blocks still carrying its own copy (DECISION_RULE_M3B.md §6.0), and that
 // is the whole content of M3 STAGE C.
 @#include "belief_core_decl.inc"
@@ -216,7 +216,7 @@ au_hh_ypot
 // ⚠ M3 STAGE C: lambda_q / sigma_q / a1_i / a2_i / alpha_i_belief / beta_u_belief /
 // lambda_pi_belief / kappa_pi_belief / rho_u_gap / au_okun_map ARE RETIRED. The five laws they
 // parameterised are now the shared core's, at the core's OWN bc_* literals -- which
-// dd_twin/aux/nc_m3c_control.py verified equal to these ten, to 0.00e+00, BEFORE the migration.
+// auspac/aux/nc_m3c_control.py verified equal to these ten, to 0.00e+00, BEFORE the migration.
 // consumption.m keeps them as a LOCAL `bel` struct for the pv chain only (see the comment on
 // au_c_tw_*_live below), and ASSERTS each equals its bc_* twin, so the two cannot drift.
 rho_tau_PAYG
@@ -433,7 +433,7 @@ model;
 
   // ---- THE SHARED BELIEF CORE: production's PERCEIVED laws, not its realized ones, and the
   // two DIFFER BY DESIGN (au_pac.mod:2072 'INSULATED BELIEF VAR'). GENERATED from the compiled
-  // model by dd_twin/aux/make_belief_core.py. ⛔ NONE of these may be cherrypicked -- the joint
+  // model by auspac/aux/make_belief_core.py. ⛔ NONE of these may be cherrypicked -- the joint
   // model must keep its LIVE laws (supply's AU_Y_GAP, policy's AU_I_GAP, prices' AU_PI_GAP and
   // AU_U_GAP) and the mint must see these. That is the Zimic split this block already makes for
   // AU_TAU_PAYG_GAP, one file down.
@@ -441,7 +441,7 @@ model;
   // ⭑⭑⭑ M3 STAGE C REPLACED FIVE HAND-ROLLED DUPLICATES HERE, and the five differ from the core
   // in exactly the ways the core's header discloses. The two forms are ALGEBRAICALLY IDENTICAL
   // when the sector gaps are equal and the dropped legs are zero -- checked, MATLAB-free and
-  // BEFORE this edit, by dd_twin/aux/nc_m3c_control.py (worst |core - block| 3.6e-15 over 200
+  // BEFORE this edit, by auspac/aux/nc_m3c_control.py (worst |core - block| 3.6e-15 over 200
   // draws; its negative control, a 1e-6 perturbation of bc_w_qn_nmk, visibly FAILS). So this is
   // a DISTRIBUTION change, not a re-parameterisation. What the core adds, each disclosed by the
   // duplicate it replaces:
@@ -490,7 +490,7 @@ model;
   // ⛔ NO BRIDGE ON THE FOUR GAP LEGS: all four are FRACTION and the weights are dimensionless.
   // The /100 on AU_U_GAP STAYS -- AU_U_GAP is PERCENT against production's FRACTION u_gap.
   // A bridge on a gap leg, or a missing one on the u leg, is an error.
-  // ⭑ THE FIVE WEIGHTS SUM TO EXACTLY 1 (dd_twin/aux/nc_m3c_control.py L1, |diff| 0.0), so this
+  // ⭑ THE FIVE WEIGHTS SUM TO EXACTLY 1 (auspac/aux/nc_m3c_control.py L1, |diff| 0.0), so this
   // REDISTRIBUTES a_yh_y rather than re-scaling it -- the distinction that separates STAGE B's C7
   // from the variant PORT_SPEC_ih.md §B.1 refused.
   // ⚠ w_qn_c_sum IS RETIRED, not re-valued. consumption.m keeps the collapsed number as a LOCAL
@@ -833,7 +833,7 @@ model;
   // blocks/supply.m (twice) -- and a residual-free identity has NOTHING to absorb a history that
   // disagrees with its equation. A first attempt (D3) added this one term without them and died on
   // WALL 1 with 46 of 58 series degrading at once. Those six, and the FIVE second-round identities
-  // that read them, are verified by dd_twin/aux/check_identity_histories.py (CHECK H).
+  // that read them, are verified by auspac/aux/check_identity_histories.py (CHECK H).
   [name='AU_DLN_C']
   AU_DLN_C = diff(log(AU_HH_COR)) + au_chi_csup*au_s_crent*(AU_YHAT_DW_GAP - AU_YHAT_DW_GAP(-1));
 

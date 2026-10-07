@@ -2,15 +2,15 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 8b761e73 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod, REGIME=0) — the form CLAUDE.md's investigation
      protocol item 5 asks for. THIS DOCUMENT'S CLAIMS ARE AGAINST THE dd-form TWIN:
-     dd_twin/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
+     auspac/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
 
 <!-- workflow: research/model_build/programmes/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md §3 Phase W0
-     ruling: R70, register §1.-468 | clauses: dd_twin/aux/STANDING_CLAUSES.md v9
+     ruling: R70, register §1.-468 | clauses: auspac/aux/STANDING_CLAUSES.md v9
      snapshot: research/model_build/dd_twin_port/lean/snap_W0.1/ (lr_probe.m.orig 652a30b1, check_lr_neutrality.py.orig 1c3f2757, cmp_lr_verdicts.py.orig b1c485dd)
-     model of record: dd_twin/model/consumption_joint.mod 92d3165b07fa — UNTOUCHED by this row -->
+     model of record: auspac/model/consumption_joint.mod 92d3165b07fa — UNTOUCHED by this row -->
 
 **No model change. No battery.** This row changes the *instrument* only: one MATLAB probe, one Python scorer, one
-historical comparison script. Nothing in `dd_twin/model/` and nothing in `dynare/` is edited.
+historical comparison script. Nothing in `auspac/model/` and nothing in `dynare/` is edited.
 
 ---
 
@@ -18,13 +18,13 @@ historical comparison script. Nothing in `dd_twin/model/` and nothing in `dynare
 
 | leg | file:line (before) | what is there today |
 |---|---|---|
-| the horizon | `dd_twin/probes/lr_probe.m:41` | `T = 400;` — the charter §11.9 horizon |
+| the horizon | `auspac/probes/lr_probe.m:41` | `T = 400;` — the charter §11.9 horizon |
 | the override | `lr_probe.m:45` | `LR_T` env var, integer ≥ 50, sets `T` |
 | the token | `lr_probe.m:376` | downgrades to `DIAGNOSTIC — NOT SCOREABLE` when **`LR_T` is set at all** |
 | the row format | `lr_probe.m:56` header, `:340` printf, `:325` ABSENT printf | 11 fields: `LRROW \| wall \| arm \| regime \| object \| unit \| required \| tol \| dev@T/2 \| dev@T \| verdict` |
 | the verdict | `lr_probe.m:331-336` | `okT = abs(x(T)-rT) <= tolT`; `HDEP` appended when the half-horizon is outside |
 | the REPORT list | `lr_probe.m:485` (`RPT`), `:496` (LR4), `:502` (LR3) | no government-debt STOCK, no NFA STOCK — only the cumulated FLOWS `cum_B_G` / `cum_B_ROW` and the commodity-trend `AU_NFA_BAR` |
-| the scorer | `dd_twin/aux/check_lr_neutrality.py:57` | `if len(f) < 11: continue` — an 11-field row is parsed, a shorter one is silently dropped |
+| the scorer | `auspac/aux/check_lr_neutrality.py:57` | `if len(f) < 11: continue` — an 11-field row is parsed, a shorter one is silently dropped |
 | the scorer's test | `check_lr_neutrality.py:115` | `ok = abs(devT - req) <= tol + SLACK` — the band, and nothing else |
 
 ## 2. The change, stated as five assertions
@@ -57,18 +57,18 @@ historical comparison script. Nothing in `dd_twin/model/` and nothing in `dynare
 
 | consumer | reached? | disposition |
 |---|---|---|
-| `dd_twin/aux/check_lr_neutrality.py` | YES, positional `f[:11]` | rewritten to 12 fields; refuses 11 |
-| `dd_twin/aux/check_three_regime.py` | YES, **indirectly** — its D0 fixture calls `_lrn._syn` (`:1257`) | `_syn` accepts a 9-tuple (settled by construction: `dev@T-40 = dev@T`) **and** a 10-tuple, so `check_three_regime.py` is **not edited** and must still self-test 22/22 |
+| `auspac/aux/check_lr_neutrality.py` | YES, positional `f[:11]` | rewritten to 12 fields; refuses 11 |
+| `auspac/aux/check_three_regime.py` | YES, **indirectly** — its D0 fixture calls `_lrn._syn` (`:1257`) | `_syn` accepts a 9-tuple (settled by construction: `dev@T-40 = dev@T`) **and** a 10-tuple, so `check_three_regime.py` is **not edited** and must still self-test 22/22 |
 | `research/.../N1_3_evidence/cmp_lr_verdicts.py` | YES, positional `f[5..10]` | made **format-aware** (reads 11- and 12-field rows) rather than left to mis-read silently — CLAUDE.md's "make it self-asserting" |
-| `dd_twin/aux/STANDING_CLAUSES.md` | mentions `LRROW` in prose only (v9) | no change; v9 already specifies this row |
+| `auspac/aux/STANDING_CLAUSES.md` | mentions `LRROW` in prose only (v9) | no change; v9 already specifies this row |
 | the archived reports under `research/` | read by humans, and by `cmp_lr_verdicts.py` | untouched history; all 11-field, all at T = 400 |
 
 ## 5. Pre-registered acceptance (workflow §3 W0.1)
 
 | # | test | prediction |
 |---|---|---|
-| A1 | `python3 dd_twin/aux/check_lr_neutrality.py --selftest` | PASS, **12 of 12** (S1–S10 unchanged, S11 MOVING-inside-band → FAIL, S12 an 11-field report → NOT MEASURED) |
-| A2 | `python3 dd_twin/aux/check_three_regime.py --selftest` | PASS **22 of 22**, unchanged and un-edited |
+| A1 | `python3 auspac/aux/check_lr_neutrality.py --selftest` | PASS, **12 of 12** (S1–S10 unchanged, S11 MOVING-inside-band → FAIL, S12 an 11-field report → NOT MEASURED) |
+| A2 | `python3 auspac/aux/check_three_regime.py --selftest` | PASS **22 of 22**, unchanged and un-edited |
 | A3 | the live `lr_neutrality_report.txt` on disk (an 11-field `LR_T=100` diagnostic) scored | `NOT MEASURED`, **exit 2** — it was already NOT MEASURED for want of a token; now it is also unreadable at the new wall |
 | A4 | one-arm smoke `LR_ARMS=eps_eff_bar LR_REGIMES=R0` | report header says `T=200, half-horizon 100`; every `LRROW` carries 12 fields; the `dev@T-40` column is populated; token reads `DIAGNOSTIC — NOT SCOREABLE` (LR_ARMS + LR_REGIMES, **not** the horizon) |
 | A5 | `cmp_lr_verdicts.py` on two archived 11-field reports | unchanged output |
@@ -83,7 +83,7 @@ HEALED case (`check_lr_neutrality.py:257`). They are added as **S11** (MOVING) a
 2. `check_lr_neutrality.py --selftest` loses a case (S1–S10 must all still pass; a wall cannot pass by leaving the table
    and neither can a control).
 3. The one-arm smoke does not solve at `T = 200` in R0, or prints an 11-field row.
-4. Any edit reaching `dd_twin/model/` or `dynare/`.
+4. Any edit reaching `auspac/model/` or `dynare/`.
 5. ⛔ **The machine rule (FB.6).** A4 is MATLAB. It is a one-arm, R0-only, backward-solve smoke — not a battery — but if
    the machine is swapping hard the smoke is deferred and A4 is reported **NOT MEASURED**, never guessed.
 
@@ -101,7 +101,7 @@ HEALED case (`check_lr_neutrality.py:257`). They are added as **S11** (MOVING) a
 **Verdict: LAND.** Every pre-registered acceptance met; no kill clause fired.
 
 ⚠ **The ledger row reads `IN-PROGRESS`, not `LANDED`, and that is deliberate — the two are not in conflict.**
-Check O's S2 defines `LANDED` *in that ledger* as battery-evidenced (`dd_twin/<TAG>.done` must exist), while this
+Check O's S2 defines `LANDED` *in that ledger* as battery-evidenced (`auspac/<TAG>.done` must exist), while this
 row's own exit (workflow §3 W0.1) is the self-tests plus a one-arm smoke and owes no battery. Rather than bend a
 verb or widen the guard as an unplanned side-effect (§1.-353's rule, quoted in `check_workflow_status.py`'s own
 docstring), the row waits for W0.2 — the first battery to run the new instrument — and flips to `LANDED | L106A`
@@ -125,7 +125,7 @@ battery spent, `dynare/` untouched, nothing committed.
    history; `check_lr_neutrality.py` is the rewritten consumer and self-tests 13/13.
 2. **No self-test case lost.** S1–S10 all PASS.
 3. **The smoke solved at T = 200 in R0** and printed no 11-field row.
-4. **Nothing reached `dd_twin/model/` or `dynare/`.** `git status` shows four files: `lr_probe.m`,
+4. **Nothing reached `auspac/model/` or `dynare/`.** `git status` shows four files: `lr_probe.m`,
    `check_lr_neutrality.py`, `cmp_lr_verdicts.py`, and `STANDING_CLAUSES.md` (v9, written at adoption, not by this row).
 5. **The machine rule held.** A4 is not a battery — one arm, R0 only, backward solve — and it cost 13 s. The machine
    was and is swapping (2.37 GB swap, ~60 MB free pages), so **W0.2's preconditions are not met and W0.2 has not been

@@ -39,7 +39,7 @@ This is the take-up for Step 4 onward.
 > that **the SUPPLY BLOCK gates the price and wage parity legs**, which is not in §4's scope at
 > all and is the natural next scoping question.
 
-**Where the program stands.** The twin is real and running. `dd_twin/run_pilot.m` executes the
+**Where the program stands.** The twin is real and running. `auspac/run_pilot.m` executes the
 whole chain — bridge → Design II mint → three block estimations → policy block → aggregate →
 gate → two parity exercises — with **zero aborts** and every report token green:
 
@@ -54,7 +54,7 @@ gate → two parity exercises — with **zero aborts** and every report token gr
 | `parity/monetary_irf_report.txt` | `WALLS MISS — EXPECTED, ATTRIBUTED` |
 | `parity/tot_parking_report.txt` | `ALL WALLS PASS` |
 
-**Read first, in order:** register §1.-68/-69/-70/-71/-72; `dd_twin/README.md` (conventions and
+**Read first, in order:** register §1.-68/-69/-70/-71/-72; `auspac/README.md` (conventions and
 every measured trap — read it *before* writing a block, most of what follows is there);
 `research/model_build/dd_twin_port/dd_twin_consumption_p2_2026-08-20/DESIGN_II_RATIFICATION.md` (Step 1) and
 `STEPS_2_3_PARITY_AND_MINING.md` (Steps 2–4a); `research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md`
@@ -130,7 +130,7 @@ literals are dead. Read the block's own spec; do not assume the consumption patt
 - **Trade.** The paused Phase-5 blocker (trending `ln_wdr` → I(2)) gets the native answer:
   `trend_component_model` on the wdr trend. Reopen memory `project_levels_phase5_trade` for the
   failure record *before* designing. Locate the data first — it was not found this session.
-- **Financial/FX.** Port the `fx_ok` sign wall (`s_gap < 0` on a tightening) into `dd_twin/gates/`
+- **Financial/FX.** Port the `fx_ok` sign wall (`s_gap < 0` on a tightening) into `auspac/gates/`
   **from day one** — a wrong FX sign passed every magnitude gate once already. R2-analogue jumpers
   move to PF solving. See the recommendation above for why this may want to come first.
 - **Fiscal.** Small, calibrated, last before beliefs.
@@ -178,7 +178,7 @@ with report tokens, hash-stamped.
   needs a second **real** one (`blocks/policy.mod` uses production's own AR(2) pair).
 - **Only cherrypicked parameters reach the joint model.** A block's *perceived* companion law stays
   in the estimation `.mod`, so `au_i_gap_ar_L1`, `au_ib_m_o_drift` and kin are absent from `M_` at
-  simulation time. Use `dd_twin/pval_block.m`.
+  simulation time. Use `auspac/pval_block.m`.
 - `pac.initialize` must be re-run after any companion parameter change (`get_companion_matrix`
   rebuilds from `M_.params`).
 
@@ -200,7 +200,7 @@ with report tokens, hash-stamped.
   shares at the launch point, never the terminal one.** The identity wall can never catch this —
   the remainder is built as a residual, so the identity holds whatever the composition does.
 - Twin scripts are called BY NAME with their folder addpath'd, **never `run()`**; CWD contract in
-  `dd_twin/README.md`; pin `options_.dynatol.{f,x}` (defaults 1e-5) before any
+  `auspac/README.md`; pin `options_.dynatol.{f,x}` (defaults 1e-5) before any
   solver-tolerance-sized wall.
 - 7.0: `pac_expectation_pac_<model>` tag for SIMPLE targets only; `dynare_config` before standalone
   `dseries`; `ygrowth`-then-window; MATLAB not on PATH
@@ -211,7 +211,7 @@ with report tokens, hash-stamped.
 ## Hard rules
 
 - **Production untouched**: `au_pac.mod`, `dynare/` gates, pins, the RDP. The pin file is **read**,
-  never regenerated. R6 holds: nothing in `dd_twin/` is conformance evidence for production, or the
+  never regenerated. R6 holds: nothing in `auspac/` is conformance evidence for production, or the
   reverse.
 - **NEVER commit/push/branch/stash unless the principal asks.** Leave the tree dirty and report.
 - Coefficient policy: impose targets, estimate speeds, disclose calibrations; never impose a
@@ -228,9 +228,9 @@ with report tokens, hash-stamped.
 ## Reproduce the current state
 
 ```
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_pilot.m')"        # everything
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_design2_mint.m')" # the mint alone
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/gates/run_gate_only.m')"
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/parity/run_parity.m')"
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_trend_entry_probe.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_pilot.m')"        # everything
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_design2_mint.m')" # the mint alone
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/gates/run_gate_only.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_parity.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_trend_entry_probe.m')"
 ```

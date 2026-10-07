@@ -285,7 +285,7 @@ from that regime's own no-shock path under the same conditioning variant (R9-P).
 - `R`: the world-demand nominal-held GDP is credited to the FEER, but it is partly the pin (C1).
 - The FX-shock non-reversion is not stated (M18).
 
-### C7 DISCLOSURES gaps (`dd_twin/scenario/DISCLOSURES.txt`)
+### C7 DISCLOSURES gaps (`auspac/scenario/DISCLOSURES.txt`)
 - **IR0.4 (2026-10-05)**: line 1 (R0 −0.49 / MCE −0.31 / HY −0.44) reproduces the class table's `eps_g` arm exactly (−0.4941 / −0.3115 / −0.4406, rule on); the comparator's −0.41/−0.41/−0.30 is `fisc_1pct_rho09_ruleoff` (rule and FX held). Both current; line 1 is not stale.
 - `R`: line 1 quotes R0 −0.49 / HY −0.44 for the fiscal unemployment peak; the comparator gives −0.41 / −0.41 / −0.30.
   Different conditioning, but re-derive which is current.
@@ -352,7 +352,7 @@ from that regime's own no-shock path under the same conditioning variant (R9-P).
 - Check every other `load_abs_csv_col` caller for the same key mismatch.
 
 ### F5 The scenario tool's conditioning loop overshoots on log-difference equations — MEDIUM (tool)
-- `E`: `dd_twin/scenario/condition_path.m` adds a LEVEL error to the conditioned residual. Exact only for additive same-unit residuals.
+- `E`: `auspac/scenario/condition_path.m` adds a LEVEL error to the conditioned residual. Exact only for additive same-unit residuals.
 - `AU_G`, `AU_IG` carry theirs in `diff(log(.))` (`:2804, :2813`): ~90× overshoot, Dynare's Newton fails.
 - The README says government consumption is conditioned through `res_AU_G`, which a user would hit.
 - The forecast evaluation's harness worked around it (`forecast_eval_origin.m` `log_legs`).

@@ -34,7 +34,7 @@ parity/equivalence_report.txt            [09-14 15:25]     still be wrong. It re
 --   its token describes whatever model it was last written against (trap 43).
       terminal-condition fixed point: absolute 1.455e-11 (ok = true), CORRECTNESS relres = 8.299e-16 (wall 1e-10) : true
   endo 388 (aux 66) | exo 134 | param 734 | mod_sha1 a3f5b996e5e4
-== L86A GUARD SWEEP (dd_twin/aux/run_guard_sweep.sh; L86A_guards.log) ==
+== L86A GUARD SWEEP (auspac/aux/run_guard_sweep.sh; L86A_guards.log) ==
 check_belief_fidelity        CHECK B: PASS
 check_frozen_states          CHECK F: PASS
 check_coverage               CHECK C: PASS
@@ -58,24 +58,24 @@ check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A)
 check_pin_freshness          CHECK Q: FAIL (26 hard-stale, 7 drift-only, 0 not-in-leg-set)
 check_pin_provenance         CHECK PP: PASS
 check_twin_regime_table      CHECK TT (twin regime table): FAIL -- TWIN REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_twin_three_regime.tex differs from a regeneration off the live class table
-== L86A THREE-REGIME SCOREBOARD (dd_twin/aux/check_three_regime.py; driver §1) ==
+== L86A THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
 ==============================================================================================
 dd-twin THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
 ==============================================================================================
 run stamp: 2026-09-14 15:38:29
-bands    : dd_twin/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
+bands    : auspac/parity/class_bands.txt  [09-12 18:02]  42 banded rows, 10 sign-only, 30 regime rows, 4 order rows
 artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
-   table     [09-14 15:38] dd_twin/probes/class_table_report.txt          <- class_table_probe (row 7.4)
-   pf0       [09-14 13:47] dd_twin/probes/pf_phase0_report.txt            <- run_pf_battery
-   pf2       [09-14 14:36] dd_twin/probes/pf_phase2_report.txt            <- run_pf_battery
-   pfgates   [09-14 14:56] dd_twin/gates/pf_gates_twin_report.txt         <- run_pf_battery
-   pfmon     [09-14 14:42] dd_twin/parity/pf_monetary_irf_report.txt      <- run_pf_battery
-   hybmon    [09-14 14:57] dd_twin/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
-   mon       [09-14 13:45] dd_twin/parity/monetary_irf_report.txt         <- run_pilot
-   e2e3      [09-14 14:49] dd_twin/parity/pf_e2_e3_report.txt             <- run_pf_battery
-   pilot     [09-14 13:45] dd_twin/gates/pilot_gate_report.txt            <- run_pilot
-   equiv     [09-14 15:25] dd_twin/parity/equivalence_report.txt          <- run_equivalence_battery
-   magpin    [09-12 14:49] dd_twin/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
+   table     [09-14 15:38] auspac/probes/class_table_report.txt          <- class_table_probe (row 7.4)
+   pf0       [09-14 13:47] auspac/probes/pf_phase0_report.txt            <- run_pf_battery
+   pf2       [09-14 14:36] auspac/probes/pf_phase2_report.txt            <- run_pf_battery
+   pfgates   [09-14 14:56] auspac/gates/pf_gates_auspac_report.txt         <- run_pf_battery
+   pfmon     [09-14 14:42] auspac/parity/pf_monetary_irf_report.txt      <- run_pf_battery
+   hybmon    [09-14 14:57] auspac/parity/hyb_monetary_irf_report.txt     <- run_pf_battery
+   mon       [09-14 13:45] auspac/parity/monetary_irf_report.txt         <- run_pilot
+   e2e3      [09-14 14:49] auspac/parity/pf_e2_e3_report.txt             <- run_pf_battery
+   pilot     [09-14 13:45] auspac/gates/pilot_gate_report.txt            <- run_pilot
+   equiv     [09-14 15:25] auspac/parity/equivalence_report.txt          <- run_equivalence_battery
+   magpin    [09-12 14:49] auspac/aux/magnitude_pin.txt                  <- magnitude_scope (R41)
 
 ----------------------------------------------------------------------------------------------
 FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?

@@ -15,7 +15,7 @@ and the exclusion of iv_ag / iv_m is not an omission: iv_ag = chi_ivag*(...)*yha
 ln_Q_ag = ln_QN_ag + yhat_ag_gap (:2511), and iv_m is proportional to q_m_gap while
 ln_Q_m = ln_QN_m + q_m_gap (:2440) -- the SAME gaps. Adding them to the GDP identity would
 DOUBLE-COUNT the farm and mining cycles. They belong to the EXPENDITURE-GROWTH object yhat_dom
-(:3110), which the twin already reproduces at supply.mod's AU_YHAT_DOM. ⇒ this row ports ONE
+(:3110), which the auspac already reproduces at supply.mod's AU_YHAT_DOM. ⇒ this row ports ONE
 term; the other two are already where production puts them.
 
 ⚠ PRODUCTION TICKET, NOT AN EDIT (dynare/ is read-only): au_pac.mod:1635's comment still says
@@ -37,19 +37,19 @@ WHAT IT BUILDS
 ⛔ WHAT THIS CHANGES, SAID BEFORE THE RUN: a NEW FEEDBACK LOOP, and production has the same one --
    AU_Y_GAP(-1) -> AU_IV_STOCK (au_psi_iv = 0.1978) -> AU_IV_GAP -> AU_YER -> AU_Y_GAP, an
    inventory ACCELERATOR at a one-quarter lag. Every leg will move and clause 3 is a real risk.
-   Production being determinate with it is the FIDELITY case, not a prediction that the twin is.
+   Production being determinate with it is the FIDELITY case, not a prediction that the auspac is.
 
 USAGE:  python3 research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_1_2b.py [--apply]
 """
 import os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-SUP  = os.path.join(ROOT, 'dd_twin', 'blocks', 'supply.mod')
-INC  = os.path.join(ROOT, 'dd_twin', 'simulation', 'identities', 'model.inc')
-DBM  = os.path.join(ROOT, 'dd_twin', 'data', 'build_dbase.m')
-PHA  = os.path.join(ROOT, 'dd_twin', 'parity', 'phase_attribution.m')
-FIS  = os.path.join(ROOT, 'dd_twin', 'blocks', 'fiscal.m')
-SUM  = os.path.join(ROOT, 'dd_twin', 'blocks', 'supply.m')
+SUP  = os.path.join(ROOT, 'auspac', 'blocks', 'supply.mod')
+INC  = os.path.join(ROOT, 'auspac', 'simulation', 'identities', 'model.inc')
+DBM  = os.path.join(ROOT, 'auspac', 'data', 'build_dbase.m')
+PHA  = os.path.join(ROOT, 'auspac', 'parity', 'phase_attribution.m')
+FIS  = os.path.join(ROOT, 'auspac', 'blocks', 'fiscal.m')
+SUM  = os.path.join(ROOT, 'auspac', 'blocks', 'supply.m')
 APPLY = '--apply' in sys.argv
 n = {}
 

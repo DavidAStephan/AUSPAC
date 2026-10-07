@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 9 (ledger 5.2) — THE D-STYLE CLASS TABLE ACROSS THREE REGIMES (probe-only)
 Tag: L48P (PROBE-ONLY — no `.mod` change, no battery owed; the 4c-H1/L36P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/class_table_probe.m, dd_twin/probes/class_table_report.txt, research/model_build/dd_twin_port/lean/ROW_5.2.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/class_table_probe.m, auspac/probes/class_table_report.txt, research/model_build/dd_twin_port/lean/ROW_5.2.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.2/
 
 ## Object
@@ -26,7 +26,7 @@ inventing a mechanism is the offence. ⚠ *(Insufficient — see verdict finding
 | P1+P2 | ⭐⭐ legs come from **`shock_legs`** with the R0 leg set **identical** to the battery's, and the R0 column **reproduces `equivalence_report.txt`'s standing CLASS BANDS block** (same numbers, same verdicts) | a second leg map is how two instruments drift apart. And R0 is already scored: if my assembly disagrees with the battery on the one regime that has an answer, the PF/HY columns cannot be trusted either |
 | P3 | every quoted extremum is an argmax over **Q1..160**, and any leg whose argmax lands on 160 is flagged **BOUNDARY, not a peak** | §1.-350 licenses the inner window only; trap 4 forbids quoting an edge |
 | P4 | ⭐⭐ **ZERO invented causes**: every OUTSIDE carries a citation or reads UNATTRIBUTED | a plausible-sounding cause with no citation is the seventh over-claim, and the one that would reach the RDP |
-| P5+P6 | no tune/pin/wall, `mod_sha1` `737d70bf9331`, `dynare/` clean, 0 of 145 legs move; and ⚠ **MEASURED**: per regime how many legs are scorable and **why each unscorable one is not** | class bands compute no flag, so this row must move nothing; and a table that silently omits legs overstates its coverage — the gaps are a result |## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/class_table_report.txt`)
+| P5+P6 | no tune/pin/wall, `mod_sha1` `737d70bf9331`, `dynare/` clean, 0 of 145 legs move; and ⚠ **MEASURED**: per regime how many legs are scorable and **why each unscorable one is not** | class bands compute no flag, so this row must move nothing; and a table that silently omits legs overstates its coverage — the gaps are a result |## VERDICT — 2026-09-07 (numbers from `auspac/probes/class_table_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | **MET** | the leg set is `shock_legs.m`'s own `LEGS(:,1)` (**16 legs**), and every leg parsed from the standing report is a member — no second leg map |

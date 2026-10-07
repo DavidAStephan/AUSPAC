@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 04b25960 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01 -->
 
-<!-- written 2026-09-01 | source: dd_twin/T15A_pilot.log (the CURRENT-state battery, 01:08)
+<!-- written 2026-09-01 | source: auspac/T15A_pilot.log (the CURRENT-state battery, 01:08)
      script: research/model_build/dd_twin_port/t16_2026-09-01/t17_extract_nls_se.py -->
 
 ## §1 ⭐⭐⭐ THE BLOCKER DOES NOT EXIST
@@ -29,7 +29,7 @@ Three facts make this decisive rather than a reading:
 1. The covariance block sits **after** the optimiser `if/elseif/else`, so it runs on **all three**
    branches — including the twin's `'annealing'`.
 2. `nls.m` declares `global M_ oo_ options_` (line 62), so the results **persist** to the caller.
-3. ⭐ **The numbers are already on disk.** `dd_twin/T15A_pilot.log` — last session's own battery,
+3. ⭐ **The numbers are already on disk.** `auspac/T15A_pilot.log` — last session's own battery,
    the current model state — carries a printed table with t-statistics and standard errors for
    **all five** PAC hosts.
 

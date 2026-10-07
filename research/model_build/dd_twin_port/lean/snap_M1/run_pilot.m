@@ -1,15 +1,15 @@
-% run_pilot — dd-twin consumption-pilot orchestrator (register §1.-69 §4 block 0,
+% run_pilot — dd-auspac consumption-pilot orchestrator (register §1.-69 §4 block 0,
 % extended at §1.-70 Step 1 part 2 with the Design II composite target).
 % Sequence: data bridge -> Design II mint on the production companion -> block
 % estimation -> aggregate joint model -> pilot gate.
-% Run from anywhere: matlab -batch "run('dd_twin/run_pilot.m')" or -sd dd_twin.
+% Run from anywhere: matlab -batch "run('auspac/run_pilot.m')" or -sd auspac.
 % Judge by the report FILES' final tokens, never the exit code (§1.-66):
 %   blocks/consumption_design2_mint.txt   DESIGN II MINT: ALL PASS
 %   blocks/consumption_block_report.txt   CONSUMPTION BLOCK: ESTIMATED
 %   blocks/policy_block_report.txt        POLICY BLOCK: PORTED
 %                                         (⚠ THE TAYLOR RULE since §1.-79 — it was a
 %                                          reduced-form AR(2) placeholder until then, and the
-%                                          twin's AU_I_GAP was a REAL rate gap where
+%                                          auspac's AU_I_GAP was a REAL rate gap where
 %                                          production's i_gap is NOMINAL. Both fixed together
 %                                          because the second blocked the first.
 %                                          ⚠⚠ THE TOKEN MOVED AT P54, from ESTIMATED: the

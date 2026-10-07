@@ -46,14 +46,14 @@ calls per row** (build, verify).
    `python3 dynare/aux/model_facts.py --stamp` (pre-commit Check G asks for it): object (3 lines), the edit list
    with `file:line` anchors, a prediction table (≤ 8 rows, each with a band and "what else would
    produce this number"), the tag, and the line
-   `Clauses: dd_twin/aux/STANDING_CLAUSES.md @ <sha>` — **cite, never paste**.
+   `Clauses: auspac/aux/STANDING_CLAUSES.md @ <sha>` — **cite, never paste**.
 2. **BUILD** — one `ladder-coder` call. Snapshot the files it will touch to
    `research/model_build/dd_twin_port/lean/snap_<id>/` with a `HASHES.txt` of their HEAD blobs.
-3. **PRE-BATTERY CHECK** — `python3 dd_twin/aux/check_stage.py <id>` (build it in row 0). It is a
+3. **PRE-BATTERY CHECK** — `python3 auspac/aux/check_stage.py <id>` (build it in row 0). It is a
    SCRIPT, not an agent: anchors occur exactly once, the diff touches only the declared files,
    the clause citation's sha matches, snapshot hashes equal HEAD, no pin ROW edited, `dynare/`
    clean. **This replaces last session's pre-battery verifier read.**
-4. **RUN** — `zsh dd_twin/run_step.sh <TAG>` for a LIVE stage; the probe's own runner for a probe.
+4. **RUN** — `zsh auspac/run_step.sh <TAG>` for a LIVE stage; the probe's own runner for a probe.
    ONE MATLAB at a time, always.
 5. **VERDICT** — you append to `ROW_<id>.md`, ≤ 30 lines: the prediction table with MET/MISSED and
    a `report:line` each, one clause line, `LAND` or `REVERT`, pins moved, what stays open.
@@ -74,7 +74,7 @@ in the verdict. Never `git checkout`.
   **`L42A`**. Register head **§1.-342** (next entry **§1.-343**). Next battery tags **`L43A`** on.
 - Guards: all PASS except **Check Z FAIL (41)** — every one a deliberately-pinned OPEN defect —
   and **Check BR FAIL (1)**, backlog by design. Both unchanged for several sessions.
-- ⛔ **Never commit** `dd_twin/L35A.done`, `L37A.done`, `L37B.done`, `L38A.done`, `L38B.done` —
+- ⛔ **Never commit** `auspac/L35A.done`, `L37A.done`, `L37B.done`, `L38A.done`, `L38B.done` —
   aborted battery tokens, permanently untracked.
 - `dynare/` is **READ-ONLY**. A production defect becomes a ticket, never an edit.
 - MATLAB: `/Applications/MATLAB_R2026a.app/bin/matlab`, **one at a time**, background, poll.
@@ -84,10 +84,10 @@ in the verdict. Never `git checkout`.
 ## §3 THE QUEUE — in order. Everything is blocked on rulings, so ruling comes first.
 
 ### ROW 0 — ✅ ALREADY DONE (2026-09-07, committed with this prompt). Verify, do not rebuild.
-`dd_twin/aux/STANDING_CLAUSES.md` — clause 3's two sentences pasted **once**, `diff`-verified
+`auspac/aux/STANDING_CLAUSES.md` — clause 3's two sentences pasted **once**, `diff`-verified
 byte-identical to `PREREG_1_9_T20_TARGET_LAG.md:40-41`, plus the R8-EMPTY status, the §1.-299
 refinement and the other four clauses in one line each. **APPEND-ONLY**; sha `10cca76e`.
-`dd_twin/aux/check_stage.py` — S1 scope · S2 clause-sha · S3 snapshot==HEAD · S4 no live pin row
+`auspac/aux/check_stage.py` — S1 scope · S2 clause-sha · S3 snapshot==HEAD · S4 no live pin row
 edited at build time · S5 `dynare/` clean. Demonstrated to FAIL on a wrong clause sha and on a
 missing row file. ⚠ It is **per-row and takes an argument**, so it is NOT in `run_guard_sweep.sh`
 — run it at §1 step 3. `research/model_build/dd_twin_port/lean/ROW_0.md` is the worked example of the row-file format;

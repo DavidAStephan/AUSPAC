@@ -10,10 +10,10 @@ ruled: **(1) decompose the level → (2) the level WALL (option A) → (3) the j
 (option B), staged and gated, each its own pre-registered pass.** Option C (disclose) is the
 recorded fallback if (3) kills.
 
-**Read first, in order:** register **§1.-103**, §1.-102, §1.-101; `dd_twin/README.md` top to
+**Read first, in order:** register **§1.-103**, §1.-102, §1.-101; `auspac/README.md` top to
 bottom (trap ledger; the newest entries are this chain's); `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/`
 (`FINDINGS_C.md`, the §1.-92/-93 history of the D1 pay session, `DECISION_RULE_C.md`);
-`dd_twin/probes/policy_drift_probe.m` + `ygap_level_probe.m` and their reports; the stage-5
+`auspac/probes/policy_drift_probe.m` + `ygap_level_probe.m` and their reports; the stage-5
 `DEBTS_MEMO.md` D1/D2 sections; `research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md` (the standing
 driver — stages 1–4 DONE, stage 6 blocked by §1.-103). Memory:
 `project_dd_twin_baseline_boom_2026_08_22` and neighbours.

@@ -30,7 +30,7 @@ pre-registration to imitate).
 ## §1 ⭑⭑⭑ THE ONE MEASUREMENT THAT SHOULD DRIVE THIS MILESTONE
 
 **Check B says the twin reproduces 95–100 % of production's belief vector. Check F says the twin
-CANNOT MOVE up to 11.5 % of it.** `python3 dd_twin/aux/check_frozen_states.py`:
+CANNOT MOVE up to 11.5 % of it.** `python3 auspac/aux/check_frozen_states.py`:
 
 | block | REPRODUCED | ⛔ IRF-INERT |
 |---|---:|---:|
@@ -39,7 +39,7 @@ CANNOT MOVE up to 11.5 % of it.** `python3 dd_twin/aux/check_frozen_states.py`:
 | `c` | 99.63 % | 4.59 % |
 
 ⭑ **A frozen state's h contributes EXACTLY 0.000e+00 to any IRF** — measured, eleven variants,
-`dd_twin/probes/m4a_hprobe.m`. So this is not a modelling nicety: **it is the difference between a
+`auspac/probes/m4a_hprobe.m`. So this is not a modelling nicety: **it is the difference between a
 coefficient being right and the model being able to use it.**
 
 ⭑⭑⭑ **AND TWO INDEPENDENT LINES OF EVIDENCE NOW POINT AT THE SAME WORK.**
@@ -101,7 +101,7 @@ both; do not assume the belief form.** (§1.-177(3) and §1.-179(7b) are both th
 3. **Check Y's `fiscal.m:36`** — carried, unadjudicated, for six sessions.
 4. **`tau_GST_gap`** — `pQ_nm`'s only remaining MISSING state, **4.84 %**. Not M4 work; nobody has
    scoped it.
-5. ⭑ **`run_step.sh`'s abort token can cry wolf** (§1.-180(8)): it greps `dd_twin/${S}_*.log`, so
+5. ⭑ **`run_step.sh`'s abort token can cry wolf** (§1.-180(8)): it greps `auspac/${S}_*.log`, so
    an earlier failed run sharing the tag prefix prints a **false** `BLOCK ABORTED`. Recorded, not
    fixed. **Judge by the per-log abort counts.**
 6. **HD-2** — `house_price_history_long.csv`'s pre-2003Q3 source is **undocumented**
@@ -114,12 +114,12 @@ retired by §2.1 alone** — an actual is not a gap. Do not claim it. ⛔ **Neit
 
 ## §5 HOW TO RUN IT
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>       # block -> build_joint -> Check B, <1 min
-zsh dd_twin/run_step.sh <tag>                      # the full battery, ~15 min
-python3 dd_twin/aux/check_frozen_states.py         # CHECK F — the inert-share ratchet
-python3 dd_twin/aux/check_frozen_states.py --negative   # ... and it must FAIL
-python3 dd_twin/aux/diff_legs.py <before.csv>      # LEG VERDICTS, never the totals
-python3 dd_twin/aux/nc_m4b_control.py              # M4 STEP B's control, still re-runnable
+zsh auspac/run_block_check.sh <block> <tag>       # block -> build_joint -> Check B, <1 min
+zsh auspac/run_step.sh <tag>                      # the full battery, ~15 min
+python3 auspac/aux/check_frozen_states.py         # CHECK F — the inert-share ratchet
+python3 auspac/aux/check_frozen_states.py --negative   # ... and it must FAIL
+python3 auspac/aux/diff_legs.py <before.csv>      # LEG VERDICTS, never the totals
+python3 auspac/aux/nc_m4b_control.py              # M4 STEP B's control, still re-runnable
 ```
 ⛔⛔ **`consumption` IS HEAD-OF-CHAIN and `run_block_check.sh consumption` IS INVALID** — it saves
 `dbase_updated.mat` from `dbase.mat` and drops every later block's series. **Use `run_pilot.m`.**

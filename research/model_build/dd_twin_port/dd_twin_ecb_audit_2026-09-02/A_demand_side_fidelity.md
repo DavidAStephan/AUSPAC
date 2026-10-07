@@ -1,12 +1,12 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1 9e5ba48a39e6 | written 2026-09-02 -->
 
-# A — Demand-side fidelity: `dynare/au_pac.mod` (production) vs `dd_twin/model/consumption_joint.mod` (twin)
+# A — Demand-side fidelity: `dynare/au_pac.mod` (production) vs `auspac/model/consumption_joint.mod` (twin)
 
 **Scope.** Consumption, business investment (non-mining + mining), dwelling investment, employment,
 exports, imports, government (consumption + GFCF), and the GDP identity. Both `.mod` files read
 equation by equation; every parameter value looked up with `python3 dynare/aux/model_facts.py`
 (production, `model_facts --check` = **FRESH**, `mod_sha1=8115287…`) or from
-`dd_twin/aux/twin_model_object.json` (twin, `git hash-object consumption_joint.mod` =
+`auspac/aux/auspac_model_object.json` (twin, `git hash-object consumption_joint.mod` =
 `9e5ba48a39e6…`, **matches**, 713 params / 358 endo).
 
 **Evidence grading.** `[stated]` = the exact lines / compiled values are cited and the claim is
@@ -35,7 +35,7 @@ the six PAC hosts:
 | **employment (nm)** | **analytic `kappa_pac_n` form** (`:2250`) | **h-vector** `pe_n_o`+`pe_n_hat` (`:2151`,`:2154`) |
 
 `[stated]`. The coverage pin discloses this ("the comparator is DORMANT (kappa_pac_ih,
-au_pac.mod:2181)", rows 75/86/92 of `dd_twin/aux/coverage_map_pin.txt`) — but only as a *reason not
+au_pac.mod:2181)", rows 75/86/92 of `auspac/aux/coverage_map_pin.txt`) — but only as a *reason not
 to score coverage*. The **economic** consequence is not drawn anywhere, and production's own
 comments say what it is:
 
@@ -55,7 +55,7 @@ single largest structural difference on the demand side. `[stated]` for the stru
 `[inferred]` for the IRF consequence.
 
 Corroborating measurement already on disk: of the six new DEFECTs recorded at
-`dd_twin/aux/equivalence_pin.txt:258-273`, **five are `dwelling_investment_pct`**.
+`auspac/aux/equivalence_pin.txt:258-273`, **five are `dwelling_investment_pct`**.
 
 ### 0.2 The twin's target gap-legs are one quarter early — in three blocks, disclosed in one
 
@@ -341,7 +341,7 @@ causal attribution.
 **D4 in full.** Production's `hd_gap` is built from `dln_pop_bar` (AR(0.5579), SS = 0, `:3333`) and
 `dln_k_dw` (`:2525`, a deviation because `dln_ih − g_ih` is 0 at SS), so `hd_gap` has SS = 0 by
 construction and its own line says "mean-reverting dwellings-per-capita gap … SS=0". The twin's
-`AU_HD_GAP` (`supply.mod:410`, history `dd_twin/data/build_dbase.m:666-673`) accumulates
+`AU_HD_GAP` (`supply.mod:410`, history `auspac/data/build_dbase.m:666-673`) accumulates
 `diff(AU_POP_L − log(AU_KH))` — the **raw** growth of population per dwelling. `AU_KH` `:2544` grows
 at `au_g_ih/100 = 0.0075` on the BGP; population grows at whatever the exogenous `AU_POP_L` path
 does (production's own trend constant is `g_pop = 0.35`). The forcing therefore has a non-zero mean
@@ -501,7 +501,7 @@ never mentions the composite lag. The pin scores the row `PORT` ("ported at P66 
 the speeds *are* 1e-12, the timing is not.
 
 **D8 — the government-investment leg is live in the twin and NULL in the parity battery.**
-`dd_twin/parity/shock_legs.m:56` reads
+`auspac/parity/shock_legs.m:56` reads
 ```
  'govt_investment_pct',            '<NULL>',            []
 ```

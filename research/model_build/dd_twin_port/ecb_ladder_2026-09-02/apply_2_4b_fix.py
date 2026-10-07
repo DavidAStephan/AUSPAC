@@ -7,7 +7,7 @@
 # re-centring constant au_rpk_launch (the AU_Q_GAP / au_q_gap_launch idiom, P57 class), its algebra asserted.
 # Applied ON TOP of apply_2_4b.py's state. Dry run without --apply.
 import io, os, sys
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 APPLY = '--apply' in sys.argv
 def load(p): return io.open(p, encoding='utf-8').read()
 def save(p, s): io.open(p, 'w', encoding='utf-8').write(s)
@@ -36,7 +36,7 @@ rep(FM, "  // au_pac.mod:2777  rp_k = p_IB_level - pQ_level_nm. PORT; residual-f
   // omega_pib*AU_P_QNM_L(i0n) + (1-omega_pib)*AU_P_M_L(i0n)) and AU_P_QNM_L on the launch-zero base one quarter
   // EARLIER (i0c = 1 vs i0n = 2), so the raw difference carries a BASE OFFSET of -(1-omega_pib)*(AU_P_QNM_L -
   // AU_P_M_L)(i0n) that production's rp_k (SS 0, both levels 0) does not. The object production's leg reads is
-  // the DEVIATION from that steady state, so the twin's AU_RP_K is the raw difference MINUS its launch value,
+  // the DEVIATION from that steady state, so the auspac's AU_RP_K is the raw difference MINUS its launch value,
   // carried as the NAMED constant au_rpk_launch (a constant, no economics -- the AU_Q_GAP / au_q_gap_launch
   // P57 idiom; cg_k, which reads the CHANGE, is untouched). financial.m asserts the offset's algebra (C3).
   [name='AU_RP_K']

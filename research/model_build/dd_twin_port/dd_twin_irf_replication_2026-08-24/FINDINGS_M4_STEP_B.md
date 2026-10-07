@@ -190,7 +190,7 @@ a literal single space and failed on aligned entries. **A control that fails on 
 testing the wrong thing**; made regex-based.
 
 **5.4 ⛔ AN INSTRUMENT DEFECT IN `run_step.sh`, FOUND BY ITS OWN FALSE ALARM.** The battery's token
-summary greps `dd_twin/${S}_*.log` for `ABORTED`. My earlier failed `prices` attempt was logged as
+summary greps `auspac/${S}_*.log` for `ABORTED`. My earlier failed `prices` attempt was logged as
 `M4B_pq_block.log` — **same tag prefix** — so the battery's summary printed `BLOCK ABORTED` while
 **all seven battery logs had zero aborts** `[stated]`. It errs in the safe direction, but a token
 that cries wolf trains you to ignore it. **Recorded, not fixed** (a `run_step.sh` change is its

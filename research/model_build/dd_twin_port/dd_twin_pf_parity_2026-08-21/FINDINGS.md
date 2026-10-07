@@ -17,12 +17,12 @@ Battery tokens re-verified before any baseline was read: `PILOT GATE: ALL PASS`,
 tokens, `PF BLIP PROBE: MEASURED — M`, `PF PHASE-2 PROBE: PASS` (standing; each exhibit
 script re-asserts it at launch and stops on a regression).
 
-New infrastructure: `dd_twin/model/pf_exhibit_setup.m` (the §1.-85 configuration
+New infrastructure: `auspac/model/pf_exhibit_setup.m` (the §1.-85 configuration
 factored once — transform, baseline, map, PESTAR derived ONCE at 2T = 400 and held
 fixed in shocked and unshocked runs; a `bwfn` callback runs an exhibit's backward sims
 at the one point in the sequence where the backward model is current in the globals).
-Exhibits: `dd_twin/parity/pf_monetary_irf.m`, `dd_twin/parity/pf_e2_e3.m`,
-`dd_twin/gates/pf_gates_twin.m`, each with a tracked report.
+Exhibits: `auspac/parity/pf_monetary_irf.m`, `auspac/parity/pf_e2_e3.m`,
+`auspac/gates/pf_gates_auspac.m`, each with a tracked report.
 
 ## §1 — §6.2, the monetary 100bp IRF: twin-PF vs certified ll-R1 (walled), ll-R2 (context)
 

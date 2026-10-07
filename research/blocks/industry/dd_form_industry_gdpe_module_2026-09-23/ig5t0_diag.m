@@ -1,9 +1,9 @@
-% ig5t0_diag -- ROW IG5-T0 (T0-b), DIAGNOSIS ONLY, never scoreable. R0, T = 200. CWD = dd_twin/model, scratch copies from make_ig5t0_scratch.py.
+% ig5t0_diag -- ROW IG5-T0 (T0-b), DIAGNOSIS ONLY, never scoreable. R0, T = 200. CWD = auspac/model, scratch copies from make_ig5t0_scratch.py.
 % ENV IG5T0_MOD = ig5c (control: the record with the exact u-gap) | ig5a (market host, aggregate-gap leg) | ig5b (market host, market-gap leg).
 % Every variant: au_nsec = 0 (the exact u-gap); ig5a/ig5b: au_n_mkt_w = 1. The three steady-state scalars are RE-CALIBRATED (unconditional_close's
 % PASS 1 rule, as ig3t0_diag.m). For ig5a/ig5b the market O-target's constant is the history mean of log N_MKT - log(N* - others) and the
 % O-target / target / growth-lag HISTORIES are rewritten to the market objects, so the launch quarter reads the same object the law does.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ig5t0_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ig5t0_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 modn = getenv('IG5T0_MOD'); T = 200; mkt = ~strcmp(modn, 'ig5c');
@@ -11,7 +11,7 @@ out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gd
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare(modn, 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
 yup = rd('YUP'); nadd = rd('NADD'); mup = rd('MUP');
@@ -21,8 +21,8 @@ if mkt, M_.params(ip('au_n_mkt_w')) = 1; end
 fprintf(fid, 'ig5t0_diag | %s | model %s | T=%d | R0 | au_nsec 0 | au_n_mkt_w %g\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), modn, T, M_.params(ip('au_n_mkt_w')));
 % ---- the market O-target constant, from history (same window rule as employment.m: 1995Q1 on, lagged N*)
 if mkt
-    setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-    [initB, ~, ~, lastB] = twin_baseline(T);
+    setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+    [initB, ~, ~, lastB] = auspac_baseline(T);
     [lm, sx] = mkt_objects(initB, lastB);
     k0 = max(1, dates('1995Q1') - initB.dates(1) + 1); k = find(isfinite(lm) & isfinite(sx)); k = k(k >= k0);
     M_.params(ip('au_emp_tar_mkt')) = mean(lm(k) - sx(k));
@@ -33,8 +33,8 @@ P0 = M_.params;
 % ---- re-calibrate YUP / NADD / MUP
 for it = 0:14
     M_.params = P0;
-    setenv('TWIN_REBASE_YUP', sprintf('%.14g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.14g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.14g', mup));
-    [initB, innov0B, exonB, lastB] = twin_baseline(T);
+    setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', mup));
+    [initB, innov0B, exonB, lastB] = auspac_baseline(T);
     if mkt, initB = fix_history(initB, lastB, P0(ip('au_emp_tar_mkt'))); end
     s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
     g = @(v) s0{v}(rs).data; yg = g('AU_Y_GAP'); ug = g('AU_U_GAP'); mg = g('AU_YHAT_NM_DEM');

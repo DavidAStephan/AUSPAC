@@ -179,7 +179,7 @@ twin went **+0.0042 → +0.0190** against cert **−0.0578**, 4.5× further away
 its counterweight and instead pushed it out.
 
 The brief's hypothesis was the FX→exports pass-through's sign. **Measured, it is not a sign error, and
-the twin has no RER regressor at all in that block** [stated, `dd_twin/blocks/exports.mod`]:
+the twin has no RER regressor at all in that block** [stated, `auspac/blocks/exports.mod`]:
 
 - `AU_EXP_ECM` (`exports.mod:182`): `+ au_x_fx*AU_S_GAP/100`, `au_x_fx = +0.1000000000` = production's
   `b3_x` (`dynare/au_pac.mod:1320`, `+ b3_x * s_gap` at `:2967`), bridge visible, class-correct
@@ -200,7 +200,7 @@ private demand growth falls, `AU_XDD` falls and the **minus** sign turns that in
 response — sign-correct FX being simply outvoted 100:1. **[inferred until M3 measures it.]** The second,
 structural candidate is upstream and already pinned: `ln_x_eq → AU_X_O` is **SUBST**, "`gamma_x_w`
 multiplies `AU_S_GAP`, a stationary FX gap, where production multiplies a competitiveness LEVEL that
-error-corrects to `s_bar`" (`dd_twin/aux/coverage_map_pin.txt:158`) — production's competitiveness term
+error-corrects to `s_bar`" (`auspac/aux/coverage_map_pin.txt:158`) — production's competitiveness term
 does not revert to zero, the twin's does, so the twin loses the level effect exactly at long horizons
 like Q19. **This is why an "exports-block fix" is not in 3.1+3.2's scope: the fix is `s_bar`, which is
 row 3.3.** [inferred from the pin's own words; not a proposal to re-open the `s_bar` base ruling]
@@ -361,4 +361,4 @@ verbatim, then score each flip against the pasted text with the ratio printed be
 
 ---
 
-Files that matter for the re-land: `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ADJUDICATION_3_1_3_2_L34A.md` (the STOP block is now answered here), `/Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/exports.mod` (`:182` `au_x_fx*AU_S_GAP/100`, `:185` `−au_x_xdd*AU_XDD`, `:209` `gamma_x_w*AU_S_GAP`), `/Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/exports_block_report.txt` (`au_x_fx +0.10`, `au_x_xdd +5.4417178415`, `gamma_x_w +0.003928`, `au_xdd_g +0.001234`), `/Users/davidstephan/Documents/AUSPAC/dd_twin/aux/coverage_map_pin.txt:158` (the `ln_x_eq` SUBST blocked on `s_bar`), `/Users/davidstephan/Documents/AUSPAC/dd_twin/parity/monetary_irf.m:56,59`, `/Users/davidstephan/Documents/AUSPAC/research/open project issues.md:467` (§1.-320), `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_3_1_3_2_JOINT.md:185-215`.
+Files that matter for the re-land: `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ADJUDICATION_3_1_3_2_L34A.md` (the STOP block is now answered here), `/Users/davidstephan/Documents/AUSPAC/auspac/blocks/exports.mod` (`:182` `au_x_fx*AU_S_GAP/100`, `:185` `−au_x_xdd*AU_XDD`, `:209` `gamma_x_w*AU_S_GAP`), `/Users/davidstephan/Documents/AUSPAC/auspac/blocks/exports_block_report.txt` (`au_x_fx +0.10`, `au_x_xdd +5.4417178415`, `gamma_x_w +0.003928`, `au_xdd_g +0.001234`), `/Users/davidstephan/Documents/AUSPAC/auspac/aux/coverage_map_pin.txt:158` (the `ln_x_eq` SUBST blocked on `s_bar`), `/Users/davidstephan/Documents/AUSPAC/auspac/parity/monetary_irf.m:56,59`, `/Users/davidstephan/Documents/AUSPAC/research/open project issues.md:467` (§1.-320), `/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_3_1_3_2_JOINT.md:185-215`.

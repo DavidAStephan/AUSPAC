@@ -1,13 +1,13 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: edb52c32cefd (unchanged by this row) | repo-head: fc61a1f6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-11 -->
 # ROW B1b — THE CERTIFIED SHOCKS FIRE THE BELIEF RESIDUALS (a scoring-instrument row; still a null)
 Tag: L65A
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/belief_partner.m, dd_twin/parity/shock_defs.m, dd_twin/parity/monetary_irf.m, dd_twin/parity/hyb_monetary_irf.m, dd_twin/parity/cutover_package.m, dd_twin/model/pf_exhibit_setup.m, dd_twin/parity/pf_monetary_irf.m, dd_twin/parity/pf_e2_e3.m, dd_twin/probes/pf_phase2_probe.m, dd_twin/probes/rb3a_probe.m, dd_twin/probes/b1b_partner_probe.m, dd_twin/probes/run_b1b_partner_probe.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_B1b.py
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/belief_partner.m, auspac/parity/shock_defs.m, auspac/parity/monetary_irf.m, auspac/parity/hyb_monetary_irf.m, auspac/parity/cutover_package.m, auspac/model/pf_exhibit_setup.m, auspac/parity/pf_monetary_irf.m, auspac/parity/pf_e2_e3.m, auspac/probes/pf_phase2_probe.m, auspac/probes/rb3a_probe.m, auspac/probes/b1b_partner_probe.m, auspac/probes/run_b1b_partner_probe.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_B1b.py
 Snapshot: research/model_build/dd_twin_port/lean/snap_B1b/
 ## Object
 Production writes ONE innovation into a live law AND a belief law (`eps_i`: `i_gap` `au_pac.mod:2291` + `b_i_gap` `:2097`;
 `eps_s`: `s_gap` `:2882` + `b_s_gap` `:2081`), so its certified shocks update beliefs. The twin cannot share a varexo
-(calibrateresiduals), so `dd_twin/belief_partner.m` holds the ONE table — `res_AU_I_GAP → res_bs_i_gap`, `res_AU_S_GAP →
+(calibrateresiduals), so `auspac/belief_partner.m` holds the ONE table — `res_AU_I_GAP → res_bs_i_gap`, `res_AU_S_GAP →
 res_bs_s_gap`, 1:1 — and `apply_B1b.py` (16 anchors asserted) makes every battery IMPULSE site fire the partner: the
 `eps_s`/`eps_i` arms of `shock_defs.m` (equivalence, shock battery, phase attribution); R0 `monetary_irf` (+ an
 in-exhibit outcome assert); PF via `pf_exhibit_setup` (`S.ibs`) into `pf_map_twin`'s impulse columns, `pf_monetary_irf`'s

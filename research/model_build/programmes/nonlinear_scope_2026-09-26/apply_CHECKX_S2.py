@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """apply_CHECKX_S2.py -- GUARD FIX for the principal (PROMPT_NEXT_SESSION workstream 7; register 1.-634's finding).
 
-Two blind spots in Check X S2 (declared-but-unread names in the hand-written dd_twin/blocks/*.mod):
+Two blind spots in Check X S2 (declared-but-unread names in the hand-written auspac/blocks/*.mod):
  (1) a parameter's own PLACEHOLDER ASSIGNMENT (`au_w_m = 0.23;`) counted as a use, so a parameter whose last equation
      reader was removed still passed as live -- how a dead au_w_m in financial.mod passed during NL6-C1b;
  (2) found while testing (1): the block files carry `;` inside `//` comments within their declaration lists, so S2's
@@ -23,14 +23,14 @@ Direction: STRICTER. Measured on the tree at L155A: 0 of 1119 -> 38 of 1882 decl
 These are NL7-F1 retirement candidates; this script deletes none of them.
 
 Edits (each anchor asserted exactly once; a sentinel refuses a second run):
-  check_twin_structure.py   module-level s2_strip() and s2_used(); S2 reads through both; NC4 calls the SAME path (it
+  check_auspac_structure.py   module-level s2_strip() and s2_used(); S2 reads through both; NC4 calls the SAME path (it
                             re-implemented it before); a new NC4b re-creates the au_w_m case on a text copy of
                             financial.mod and must report it
-  twin_structure_pin.txt    S2:count n=0 -> n=38 with the list: a principal's re-pin (the pin is a ratchet)
+  auspac_structure_pin.txt    S2:count n=0 -> n=38 with the list: a principal's re-pin (the pin is a ratchet)
 Then runs Check X with --controls and exits non-zero unless NC4b is True and Check X PASSES.
 Run from the repo root:  python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_CHECKX_S2.py"""
 import pathlib, subprocess, sys
-ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'dd_twin' / 'aux'
+ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'auspac' / 'aux'
 SENT = 'S2 placeholder-assignment fix (workstream 7, 2026-09-26)'
 
 
@@ -114,7 +114,7 @@ NC4B = OLD_NC4_PRINT + '''
         print(f"  NC4b a parameter left with ONLY its declaration and placeholder assignment is "
               f"reported (the au_w_m case, register 1.-634) : {nc4b}")'''
 
-edit(AUX / 'check_twin_structure.py', [
+edit(AUX / 'check_auspac_structure.py', [
     ('''def refs(rhs):
     return set(re.findall(r"\\bAU_[A-Z0-9_]+\\b", rhs))
 ''', '''def refs(rhs):
@@ -127,7 +127,7 @@ edit(AUX / 'check_twin_structure.py', [
     (OLD_NC4_PRINT, NC4B, 'NC4b'),
 ])
 
-edit(AUX / 'twin_structure_pin.txt', [
+edit(AUX / 'auspac_structure_pin.txt', [
     ('S2:count | EXPECTED | n=0 of 927 declared names across 19 hand-written block files; NC4 proves the path can fail.',
      '# ⭑ ' + SENT + ': the n=0 above had two blind spots -- a parameter\'s own placeholder\n'
      '#   assignment counted as a use, and a `;` inside a // comment ended a declaration list early (763 of 1882\n'
@@ -142,7 +142,7 @@ edit(AUX / 'twin_structure_pin.txt', [
      'S2 pin'),
 ])
 
-r = subprocess.run([sys.executable, str(AUX / 'check_twin_structure.py'), '--controls'], capture_output=True, text=True, cwd=ROOT)
+r = subprocess.run([sys.executable, str(AUX / 'check_auspac_structure.py'), '--controls'], capture_output=True, text=True, cwd=ROOT)
 out = r.stdout
 for ln in out.splitlines():
     if 'swept' in ln and 'block' in ln or 'UNREAD' in ln or ('ratchet' in ln and 'S2' in ln) or 'NC4' in ln or 'CHECK X' in ln:

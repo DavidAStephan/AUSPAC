@@ -8,7 +8,7 @@ pre-registration. The standing multi-session driver is `research/sessions_archiv
 (ledger current as of §1.-110) — this file is the live item inside its stage 6 blocker.
 
 **Read first, in order:** register **§1.-110**, §1.-109, §1.-108, §1.-107, §1.-106, §1.-105 (the
-chain reads as one argument and each entry corrects the one before it); `dd_twin/README.md` — the
+chain reads as one argument and each entry corrects the one before it); `auspac/README.md` — the
 newest five trap entries are this chain's and they are load-bearing;
 `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_P89.md` and `FINDINGS_P67.md`;
 `DECISION_RULE_{P8,P9}.md`. Memory: `project_dd_twin_pf_horizon_wedge_2026_08_22` and its
@@ -126,7 +126,7 @@ those probes — it rests on a proof that it is bit-identical (`twin_baseline` i
 
 Judge by report **tokens**, never exit codes — MATLAB segfaults at teardown, and a `nohup … &`
 launch returns before MATLAB does, so **a "completed" notification is not a finished run**: check the
-report's own run stamp. Never `run()` twin scripts; call BY NAME with CWD = `dd_twin/model/`.
+report's own run stamp. Never `run()` twin scripts; call BY NAME with CWD = `auspac/model/`.
 `dynatol` is pinned inside `twin_baseline`; `dynatol.f` is a **stopping** rule and `d.relres` the
 **correctness** test. `pval` vs `pval_block`. Run `check_twin_claims.py` **and**
 `check_provenance.py` after any block or prose change. MATLAB at

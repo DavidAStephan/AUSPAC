@@ -1,11 +1,11 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 0b349ca8 | twin mod_sha1: 8f25e86b9284 (the clean base) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-13 -->
-<!-- ⚠ NO MODEL MOVED IN EITHER ROW: both edit dd_twin/probes/class_table_probe.m only, and the twin's
-     mod_sha1 is the clean base's on both sides. Written 2026-09-13 12:43, ~5 min after `zsh dd_twin/run_step.sh L70R`
+<!-- ⚠ NO MODEL MOVED IN EITHER ROW: both edit auspac/probes/class_table_probe.m only, and the twin's
+     mod_sha1 is the clean base's on both sides. Written 2026-09-13 12:43, ~5 min after `zsh auspac/run_step.sh L70R`
      was launched at 12:38:27. NO L70R artefact has been read at the time these predictions were written —
      only log mtimes were listed. Stated rather than concealed. -->
 # ROWS 11.6 + 11.7 — two instrument defects in `class_table_probe.m`, found by row 8.1 attempt 3
-Tag: L70R (the clean base) · Clauses: `dd_twin/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
-Files: `dd_twin/probes/class_table_probe.m` (both rows), apply scripts
+Tag: L70R (the clean base) · Clauses: `auspac/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
+Files: `auspac/probes/class_table_probe.m` (both rows), apply scripts
 `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_11_6.py`, `apply_11_7.py`. **No `.mod`, no coefficient, no pin,
 no tolerance.** Model files verified **bit-identical to HEAD** before either was applied.
 

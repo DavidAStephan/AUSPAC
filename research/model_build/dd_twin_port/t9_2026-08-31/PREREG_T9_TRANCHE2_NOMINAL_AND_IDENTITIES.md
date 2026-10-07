@@ -163,7 +163,7 @@ in the prereg, in `prices.m` beside the assertion, and in the block report.
 
 # RESULTS — SCORED, ON BATTERY `T9B` (2026-09-01)
 
-`zsh dd_twin/run_step.sh T9B`, **0 aborts**; all eleven parity/gate tokens identical to T9A's.
+`zsh auspac/run_step.sh T9B`, **0 aborts**; all eleven parity/gate tokens identical to T9A's.
 Both blocks were block-checked first, and **two guards fired there** before a battery was
 spent — §8 records both.
 

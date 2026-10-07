@@ -1,4 +1,4 @@
-function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
+function [init, innov0, exon, last, desc] = auspac_baseline(T, opts)
 %
 % ⚠⚠ FIFTH OUTPUT `desc` (§1.-119), PURELY ADDITIVE — every existing four-output call site is
 % untouched. It returns the options THIS CALL ACTUALLY RESOLVED (`res_carry`, `res_window`,
@@ -9,7 +9,7 @@ function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
 % `DEFAULT 'none'`. Both reports kept saying it because the convention is INERT for an exercise
 % that differences two simulations, so no number moved and no wall fired. A typed description of
 % a default is a claim nothing collects on; a returned one cannot go stale.
-% twin_baseline — the common setup every parity exercise needs: invert the
+% auspac_baseline — the common setup every parity exercise needs: invert the
 % residuals on history, then build a no-shock forward baseline of T quarters in
 % which the exogenous LEVEL variables are held at their terminal values and every
 % residual is zero. An exercise then copies innov0, perturbs one column, and
@@ -18,11 +18,11 @@ function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
 % ⚠⚠⚠ OPTIONAL SECOND ARGUMENT `opts.trend` (DEFAULT TRUE since §1.-87; was FALSE
 % §1.-81..86 — see the ruling note below), added at §1.-81 ITEM 3
 % step (i). MEASURED by `probes/trend_probe.m`: holding every exogenous at its terminal
-% value means the twin's projection carries **NO TREND GROWTH IN ANY EXOGENOUS DRIVER** —
+% value means the auspac's projection carries **NO TREND GROWTH IN ANY EXOGENOUS DRIVER** —
 % `AU_NSUP_L`, `AU_LSUP_L`, `AU_EFF_L` and `AU_WDR_L` all grow at EXACTLY 0.000e+00 on the
 % projection against measured historical drifts of 0.447 / 0.380 / 0.316 / 1.064 %/q.
 % So there is no population growth, no efficiency growth and no world demand growth in
-% any forward baseline this function has ever produced, and "the twin has no balanced
+% any forward baseline this function has ever produced, and "the auspac has no balanced
 % growth path" (§1.-72, §1.-81 verdict D) is UPSTREAM OF EVERY BLOCK: nothing pulls the
 % blocks along a common trend because there is no trend in the projection to be pulled
 % along.
@@ -49,32 +49,32 @@ function [init, innov0, exon, last, desc] = twin_baseline(T, opts)
 % baseline), no longer the default. §1.-78's one-change-at-a-time lesson is why the
 % flip travelled through a checkpoint rather than a session side effect.
 %
-% Runs with CWD = dd_twin/model/ (the joint model's json lookups are CWD-relative).
+% Runs with CWD = auspac/model/ (the joint model's json lookups are CWD-relative).
 % Every date is DERIVED: blocks arrive with different vintages (mining investment
 % ends a quarter before the consumption panel) and a hardcoded terminal date would
 % launch an experiment off a row of NaNs.
 %
-% Runs with CWD = dd_twin/model/ (the joint model's json lookups are CWD-relative).
+% Runs with CWD = auspac/model/ (the joint model's json lookups are CWD-relative).
 % Every date is DERIVED: blocks arrive with different vintages (mining investment
 % ends a quarter before the consumption panel) and a hardcoded terminal date would
 % launch an experiment off a row of NaNs.
 
 global M_ options_
 
-root = fileparts(pwd);                                    % dd_twin/
+root = fileparts(pwd);                                    % auspac/
 
 % ⭐ ROW N1.0b / R69 (register §1.-465): `blocks/` ON THE PATH, ONCE, HERE — NOT AT THE CALL SITES.
-% The R69 guard below calls `twin_bgp_rate`, which lives in dd_twin/blocks/. Only `run_pilot` adds
+% The R69 guard below calls `auspac_bgp_rate`, which lives in auspac/blocks/. Only `run_pilot` adds
 % that folder; every other launcher of this function (run_lr_probe, pf_exhibit_setup, monetary_irf,
 % the gates) lists the folders IT needs, so the guard aborted with "Undefined function
-% 'twin_bgp_rate'" the first time the probe ran. ⛔ Fixing that by adding a line to each launcher is
+% 'auspac_bgp_rate'" the first time the probe ran. ⛔ Fixing that by adding a line to each launcher is
 % the move CLAUDE.md names as wrong — it multiplies the call sites and the next launcher forgets.
 % Self-locating from THIS file, so it survives a move and fixes every caller at once.
-if isempty(which('twin_bgp_rate'))
+if isempty(which('auspac_bgp_rate'))
     addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'blocks'));
 end
-assert(~isempty(which('twin_bgp_rate')), ...
-       'twin_baseline: twin_bgp_rate is not on the path and dd_twin/blocks/ does not supply it');
+assert(~isempty(which('auspac_bgp_rate')), ...
+       'auspac_baseline: auspac_bgp_rate is not on the path and auspac/blocks/ does not supply it');
 
 % dynatol.f is an ABSOLUTE residual tolerance and the demand identity is written on
 % cvm levels of order 1e5, so 1e-12 is below the double-precision floor there and the
@@ -105,7 +105,7 @@ dbase{'res_AU_U_GAP'}  = [];
 dbase{'res_AU_KB'}     = [];   % §1.-76: the two capital accumulation identities
 dbase{'res_AU_KH'}     = [];
 dbase{'res_AU_HD_GAP'} = [];   % §1.-96: the scarcity-gap identity
-% §1.-91: the evaluate list is FACTORED — dd_twin/pe_eval_names.m is the one copy
+% §1.-91: the evaluate list is FACTORED — auspac/pe_eval_names.m is the one copy
 % (pilot_gate.m reads the same function). Extend THAT list when a block gains a
 % pac_target_info component; the §1.-90 attempt died at calibrateresiduals because
 % the hardcoded copies did not track the component set.
@@ -116,7 +116,7 @@ dbase = dbase(dates('1994Q1'):dbase.dates(end));
 % FROM `dbase_full`. Measured 2026-09-19: `:107` below re-binds `dbase` to the inversion window and
 % `:110` merges the residuals, which start at `firstinv+2`, so `dbase_full` begins 1996Q4 — and the
 % projection was deriving every trend drift THERE. `AU_LSUP_L` reads 0.377618 %/q on this slice and
-% 0.381016 on that one, so the twin's BGP was 0.556016 while `twin_bgp_rate` (the build-time source
+% 0.381016 on that one, so the auspac's BGP was 0.556016 while `auspac_bgp_rate` (the build-time source
 % the block builders use) returned 0.552618. ⛔ A TREND'S DRIFT MUST NOT DEPEND ON WHEN THE
 % RESIDUALS BEGIN. Deriving here makes build time and baseline time the same number by
 % construction, which is what R69's "DERIVE, NEVER TYPE" actually requires — and the assert after
@@ -263,40 +263,40 @@ if ~isfield(opts, 'trend'), opts.trend = true; end   % §1.-87 ruling: trend-ON 
 % SO: the shipped configuration works, ONE named neighbour now works, and the per-run
 % fixed-point route at T = 200 still does not. Rules DECISION_RULE_P26/P27.md.
 res_carry = 'hosts';
-% ⭐ TWIN_RES_CARRY (2026-09-18, the principal's minimal check): a DIAGNOSTIC override, read HERE so every
-% caller -- R0, HY, and pf_exhibit_setup's MCE baseline (which calls twin_baseline(2*T) "at WHATEVER
-% twin_baseline's defaults now are") -- picks it up without threading opts through call sites. UNSET =>
+% ⭐ AUSPAC_RES_CARRY (2026-09-18, the principal's minimal check): a DIAGNOSTIC override, read HERE so every
+% caller -- R0, HY, and pf_exhibit_setup's MCE baseline (which calls auspac_baseline(2*T) "at WHATEVER
+% auspac_baseline's defaults now are") -- picks it up without threading opts through call sites. UNSET =>
 % 'hosts', the ruled default, byte-identical. Set to 'none' => the pure-model sensitivity that
 % FORECASTING_MODE.md names, which is what separates "the parked baseline gaps are add-factors BY
 % CONSTRUCTION" from "the model does not close".
 % ⚠ AN EXPLICIT opts.res_carry STILL WINS: a caller that ASKED for a convention must never be silently
 % overridden by the environment. That is why this sits ABOVE the isfield branch, not below it.
-envrc = getenv('TWIN_RES_CARRY');
+envrc = getenv('AUSPAC_RES_CARRY');
 if ~isempty(envrc), res_carry = envrc; end
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
     assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
-           'twin_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''');
+           'auspac_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''');
 end
 assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all'})), ...
-       'twin_baseline: res_carry (incl. TWIN_RES_CARRY) must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''; got ''%s''', res_carry);
+       'auspac_baseline: res_carry (incl. AUSPAC_RES_CARRY) must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''; got ''%s''', res_carry);
 res_decay = 1.0;
-% ⭐ TWIN_RES_DECAY (2026-09-18, the principal in session: "decay add factors to zero if u need them
-% for the solve"). Read HERE for the same reason as TWIN_RES_CARRY above -- every caller, including
+% ⭐ AUSPAC_RES_DECAY (2026-09-18, the principal in session: "decay add factors to zero if u need them
+% for the solve"). Read HERE for the same reason as AUSPAC_RES_CARRY above -- every caller, including
 % pf_exhibit_setup's MCE baseline, picks it up with no call-site edit; an explicit opts.res_decay wins.
 % ⚠ THE DEFAULT 1.0 IS ITSELF A PRINCIPAL RULING (§1.-120, 2026-08-23). This override exists because
 % res_carry='none' will not solve at all in the forward regimes (ROW N1.5: pf_exhibit_setup's terminal
 % seed does not converge), so decaying the add-factors is the only route to a long run that is the PURE
 % MODEL while the LAUNCH is still data-consistent and inside the solver's basin.
-envrd = getenv('TWIN_RES_DECAY');
+envrd = getenv('AUSPAC_RES_DECAY');
 if ~isempty(envrd), res_decay = str2double(envrd); end
 if isfield(opts, 'res_decay')
     res_decay = opts.res_decay;
     assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
-           'twin_baseline: opts.res_decay must be a scalar in [0, 1]');
+           'auspac_baseline: opts.res_decay must be a scalar in [0, 1]');
 end
 assert(isscalar(res_decay) && isfinite(res_decay) && res_decay >= 0 && res_decay <= 1, ...
-       'twin_baseline: res_decay (incl. TWIN_RES_DECAY) must be a scalar in [0, 1]; got %g', res_decay);
+       'auspac_baseline: res_decay (incl. AUSPAC_RES_DECAY) must be a scalar in [0, 1]; got %g', res_decay);
 % ⚠ 12 IS CHOSEN BY A RULE FIXED BEFORE ITS RUN (§1.-106 step A, rule DECISION_RULE_K.md): the
 % LARGEST trailing window that passes WALL T7, not the one with the smallest |mean|. Measured ladder
 % (res_window_probe_report.txt §1, res_carry = 'hosts', res_decay = 1.0): window 1 -> T7 -0.00749,
@@ -308,7 +308,7 @@ res_window = 12;
 if isfield(opts, 'res_window')
     res_window = opts.res_window;
     assert(isscalar(res_window) && res_window == round(res_window) && res_window >= 1, ...
-           'twin_baseline: opts.res_window must be a positive integer number of quarters');
+           'auspac_baseline: opts.res_window must be a positive integer number of quarters');
 end
 if ~strcmp(res_carry, 'none')
     isres = startsWith(exon, 'res_');
@@ -337,7 +337,7 @@ if ~strcmp(res_carry, 'none')
                  ... % CONTROL A runs the BGP coherence probe WITHOUT this entry and predicts the
                  ... % transition wall BREAKS by >= 0.05 %/q." ⭐ THAT CONTROL CANNOT DISCRIMINATE,
                  ... % and reading the code says so without running anything: bgp_coherence_probe.m:83
-                 ... % calls twin_baseline with res_carry='none', so the BGP probe carries NO
+                 ... % calls auspac_baseline with res_carry='none', so the BGP probe carries NO
                  ... % residual at all and never reaches this list. Its three walls passed at
                  ... % 0.013/0.022/0.020 with NOTHING carried, which is consistent with the carry
                  ... % being irrelevant to them rather than with my prediction.
@@ -379,7 +379,7 @@ if ~strcmp(res_carry, 'none')
       otherwise
         sel = isres;
     end
-    assert(any(sel), 'twin_baseline: opts.res_carry selected no residual');
+    assert(any(sel), 'auspac_baseline: opts.res_carry selected no residual');
     jj = find(sel);
     dk = res_decay .^ (1:T)';
     % The trailing window is DERIVED from the inversion's own range, never a typed date, and it is
@@ -387,7 +387,7 @@ if ~strcmp(res_carry, 'none')
     % quietly become "whatever history there was", which is not the object the option names.
     wfirst = last - (res_window - 1);
     assert(wfirst >= firstinv + 2, ...
-           'twin_baseline: opts.res_window = %d reaches before the inverted range', res_window);
+           'auspac_baseline: opts.res_window = %d reaches before the inverted range', res_window);
     Wres = Xterm(wfirst:last).data;
     for k = 1:numel(jj)
         X0(:, jj(k)) = mean(Wres(:, jj(k))) * dk;
@@ -409,7 +409,7 @@ if opts.trend
     % deterministic broken trend is a step function, so the terminal segment is
     % bit-constant and the assertion below can be seen failing if the series ever
     % stops being one). A DISCLOSED CALIBRATION, and the cost is disclosed with it:
-    % the twin's implied trend growth moves BELOW production's g_y = 0.75 (measured
+    % the auspac's implied trend growth moves BELOW production's g_y = 0.75 (measured
     % side by side in probes/eff_regime_probe_report.txt and
     % research/model_build/dd_twin_port/dd_twin_commodity_drift_2026-08-21/DECISION_RULE_item2.md — GDP-ON
     % 0.636 vs 0.779, worst differential 0.373 vs 0.248, finer T_valid Q183 vs Q73).
@@ -417,11 +417,11 @@ if opts.trend
     % is INERT unless opts.trend is true.
     % ⭐⭐⭐ `'rba'` (2026-08-31, PRINCIPAL'S RULING — research/blocks/supply/rba_prod_2026-08-31/): the
     % long-run productivity assumption is IMPOSED at the RBA's own 0.7 %/yr = 0.175 %/q,
-    % replacing a rate derived from the twin's history. This is a DISCLOSED CALIBRATION with
+    % replacing a rate derived from the auspac's history. This is a DISCLOSED CALIBRATION with
     % an INSTITUTIONAL CITATION, and CLAUDE.md's coefficient policy is the warrant: a long-run
     % growth rate is a theory/assumption target, not a speed (§1.-219 imposed au_emp_scale = 1
     % on the same reasoning). ⛔ IT DOES NOT IMPOSE A STYLISED FACT AGAINST AN ESTIMATE: 0.175
-    % sits BETWEEN the twin's own candidates and NEAREST the shipped one --
+    % sits BETWEEN the auspac's own candidates and NEAREST the shipped one --
     %   terminal 0.1491 (0.60 %/yr, the post-GFC regime, 67 of the last 70 quarters)
     %   RBA      0.1750 (0.70 %/yr)  <-- +0.0259 pp/q from shipped, toward the institution
     %   full     0.3710 (1.48 %/yr, contaminated by a 1993-2002 surge of 3.56 %/yr)
@@ -438,7 +438,7 @@ if opts.trend
     if isfield(opts, 'eff_regime')
         effreg = opts.eff_regime;
         assert(any(strcmp(effreg, {'full', 'terminal', 'rba'})), ...
-               'twin_baseline: opts.eff_regime must be ''full'', ''terminal'' or ''rba''');
+               'auspac_baseline: opts.eff_regime must be ''full'', ''terminal'' or ''rba''');
     end
     % ⚠ `opts.wdr_window` (§1.-83 STAGE 3; DEFAULT 'half2' — RULED §1.-84 under the
     % session delegation "read and implement", disclosed as delegated in
@@ -458,7 +458,7 @@ if opts.trend
     % production IMPOSES `g_world = g_y` (`au_pac.mod:1198` — "world-demand /
     % non-resource-export drift = BGP"; `dln_wdr = g_world + eps_wdr`, `:2956`, so
     % history's faster world-trade growth rides SHOCKS — §1.-82's pcom device). Under
-    % 'bgp' the projection's AU_WDR_L carries the twin's OWN derived common rate
+    % 'bgp' the projection's AU_WDR_L carries the auspac's OWN derived common rate
     % g_y* = g_EFF(effreg) + g_LSUP — the restriction is production's and cited, the
     % RATE is derived in-function, never typed. DISCLOSED IMPOSITION: the export
     % share stops drifting BY CONSTRUCTION, which is what a BGP requires and exactly
@@ -472,7 +472,7 @@ if opts.trend
     if isfield(opts, 'wdr_window')
         wdrwin = opts.wdr_window;
         assert(any(strcmp(wdrwin, {'full', 'half2', 'bgp'})), ...
-               'twin_baseline: opts.wdr_window must be ''full'', ''half2'' or ''bgp''');
+               'auspac_baseline: opts.wdr_window must be ''full'', ''half2'' or ''bgp''');
     end
     % ⚠ `opts.rest_growth` (§1.-84 step 1): AU_REST_DEM is a raw cvm LEVEL in the GDP
     % identity with no block behind it; held FLAT its share decays toward zero and it
@@ -486,7 +486,7 @@ if opts.trend
     if isfield(opts, 'rest_growth')
         restg = opts.rest_growth;
         assert(any(strcmp(restg, {'flat', 'bgp'})), ...
-               'twin_baseline: opts.rest_growth must be ''flat'' or ''bgp''');
+               'auspac_baseline: opts.rest_growth must be ''flat'' or ''bgp''');
     end
     % ⚠ `opts.nsup_mode` (BGP1, register §1.-223 follow-up; DEFAULT 'bgp' — RULED 2026-08-31,
     % the principal's "one g_y* everywhere" package): the projection extends AU_NSUP_L (trend
@@ -500,19 +500,19 @@ if opts.trend
     if isfield(opts, 'nsup_mode')
         nsupmode = opts.nsup_mode;
         assert(any(strcmp(nsupmode, {'sample', 'bgp'})), ...
-               'twin_baseline: opts.nsup_mode must be ''sample'' or ''bgp''');
+               'auspac_baseline: opts.nsup_mode must be ''sample'' or ''bgp''');
     end
     % ⚠ `opts.qm_trend_mode` (BGP2, PREREG_BGP2_ONE_RATE.md; DEFAULT 'bgp' — RULED 2026-08-31,
     % "everything grows at our assumed pop+prody rates"): the projection extends AU_QM_TREND
     % at g_y* = g_EFF + g_LSUP, so the export target's capacity leg trends at the SAME rate as
     % the rest of the economy. 'sample' keeps the history-ramp slope (production's g_qm = 0.75,
-    % which is production's OWN g_y and coheres only with production's BGP, not the twin's).
+    % which is production's OWN g_y and coheres only with production's BGP, not the auspac's).
     % The HISTORY ramp is untouched (the wdr_window precedent: projection rate, not history).
     qmmode = 'bgp';
     if isfield(opts, 'qm_trend_mode')
         qmmode = opts.qm_trend_mode;
         assert(any(strcmp(qmmode, {'sample', 'bgp'})), ...
-               'twin_baseline: opts.qm_trend_mode must be ''sample'' or ''bgp''');
+               'auspac_baseline: opts.qm_trend_mode must be ''sample'' or ''bgp''');
     end
     % ⚠ `opts.wdr_dedrift_mode` (S1, Stage 2, PREREG_S1_WDR_SEAM.md; DEFAULT 'bgp' — the
     % Stage-2 ladder's S1 repair, executing the M8A hand-off): the varexo AU_G_WORLD is the
@@ -521,7 +521,7 @@ if opts.trend
     % — the 28×-harm fence, FINDINGS_BGP_TRENDS.md §3); under 'bgp' the PROJECTION carries
     % g_y* = g_EFF(effreg) + g_LSUP — production's g_world = g_y restriction (au_pac.mod:1198;
     % dln_wdr = g_world + eps_wdr, :2956, nets the de-drift to ZERO absent shocks) on the
-    % twin's own derived rate, the SAME sum AU_WDR_L's 'bgp' projection carries, so the
+    % auspac's own derived rate, the SAME sum AU_WDR_L's 'bgp' projection carries, so the
     % cancellation is exact and AU_WDR_CAP stops ramping (the measured −0.74 %/q blend drift,
     % −0.178 %/q on sector potential — bgp_sector_seam_probe, §1.-227). 'sample' holds the
     % terminal history constant — the pre-S1 behaviour, kept as the failing control (NC-S1).
@@ -530,7 +530,7 @@ if opts.trend
     if isfield(opts, 'wdr_dedrift_mode')
         wdrded = opts.wdr_dedrift_mode;
         assert(any(strcmp(wdrded, {'sample', 'bgp'})), ...
-               'twin_baseline: opts.wdr_dedrift_mode must be ''sample'' or ''bgp''');
+               'auspac_baseline: opts.wdr_dedrift_mode must be ''sample'' or ''bgp''');
     end
     % ⚠ `opts.iad_dedrift_mode` (S2, Stage 2, PREREG_S2_IAD_SEAM.md; DEFAULT 'bgp' — the
     % principal's same-day ruling "IAD repair now, disclose rise"): the varexo AU_G_IAD is
@@ -551,7 +551,7 @@ if opts.trend
     if isfield(opts, 'iad_dedrift_mode')
         iadded = opts.iad_dedrift_mode;
         assert(any(strcmp(iadded, {'sample', 'bgp'})), ...
-               'twin_baseline: opts.iad_dedrift_mode must be ''sample'' or ''bgp''');
+               'auspac_baseline: opts.iad_dedrift_mode must be ''sample'' or ''bgp''');
     end
     % ⚠ `opts.qnm_dedrift_mode` (S10, Stage 2, PREREG_S10_ONE_RATE.md; DEFAULT 'bgp' — the
     % principal's one-rate packet, ruled 2026-08-31): the varexo AU_G_QNM is the demand
@@ -571,7 +571,7 @@ if opts.trend
     if isfield(opts, 'qnm_dedrift_mode')
         qnmded = opts.qnm_dedrift_mode;
         assert(any(strcmp(qnmded, {'sample', 'bgp'})), ...
-               'twin_baseline: opts.qnm_dedrift_mode must be ''sample'' or ''bgp''');
+               'auspac_baseline: opts.qnm_dedrift_mode must be ''sample'' or ''bgp''');
     end
     gder = struct();                       % per-series derived drifts, in loop order
     % ⚠ AU_QM_TREND joined this list at P64 (rule P64 §4(2)). It is the mining-capacity
@@ -587,7 +587,7 @@ if opts.trend
     TRENDS = {'AU_LSUP_L', 'AU_NSUP_L', 'AU_EFF_L', 'AU_WDR_L', 'AU_QM_TREND'};
     for k = 1:numel(TRENDS)
         j = find(strcmp(exon, TRENDS{k}), 1);
-        assert(~isempty(j), 'twin_baseline: %s is not an exogenous of the joint model', TRENDS{k});
+        assert(~isempty(j), 'auspac_baseline: %s is not an exogenous of the joint model', TRENDS{k});
         % ⭐ ROW N1.0b / R69: THE TWO BGP TRENDS derive from `dbase_trend` — see the note beside its
         % assignment — and ONLY those two, deliberately. R69's correction is worth 0.0034 %%/q and is
         % about the BGP sum; it has no business re-basing the window any OTHER trend is derived on.
@@ -608,19 +608,19 @@ if opts.trend
             h = dbase_full{TRENDS{k}}.data;
         end
         h = h(isfinite(h));
-        assert(numel(h) > 8, 'twin_baseline: %s has too little history to derive a drift', TRENDS{k});
+        assert(numel(h) > 8, 'auspac_baseline: %s has too little history to derive a drift', TRENDS{k});
         g = mean(diff(h));
         if strcmp(TRENDS{k}, 'AU_EFF_L') && strcmp(effreg, 'rba')
             g = G_PROD_RBA;                      % IMPOSED, not derived (see the block above)
             assert(abs(g - 0.00175) < 1e-15, ...
-                   'twin_baseline: the RBA productivity assumption is no longer 0.175 %%/q');
+                   'auspac_baseline: the RBA productivity assumption is no longer 0.175 %%/q');
         end
         if strcmp(TRENDS{k}, 'AU_EFF_L') && strcmp(effreg, 'terminal')
             d1 = diff(h);
             gT = d1(end);
             ibad = find(abs(d1 - gT) > 1e-10, 1, 'last');
             if isempty(ibad), runlen = numel(d1); else, runlen = numel(d1) - ibad; end
-            assert(runlen >= 8, ['twin_baseline: AU_EFF_L''s trailing diff is constant for ' ...
+            assert(runlen >= 8, ['auspac_baseline: AU_EFF_L''s trailing diff is constant for ' ...
                    'only %d quarters — it is no longer a deterministic broken trend and the ' ...
                    'terminal-regime derivation does not apply'], runlen);
             g = gT;
@@ -629,13 +629,13 @@ if opts.trend
             % heads track hours (see the nsup_mode block above): the SAME derived g_LSUP,
             % never a typed number.
             assert(isfield(gder, 'AU_LSUP_L'), ...
-                   'twin_baseline: AU_NSUP_L must be derived after AU_LSUP_L');
+                   'auspac_baseline: AU_NSUP_L must be derived after AU_LSUP_L');
             g = gder.AU_LSUP_L;
         end
         if strcmp(TRENDS{k}, 'AU_QM_TREND') && strcmp(qmmode, 'bgp')
-            % the capacity ramp grows at the twin's own g_y* (see the qm_trend_mode block above)
+            % the capacity ramp grows at the auspac's own g_y* (see the qm_trend_mode block above)
             assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
-                   'twin_baseline: AU_QM_TREND must be derived after AU_EFF_L and AU_LSUP_L');
+                   'auspac_baseline: AU_QM_TREND must be derived after AU_EFF_L and AU_LSUP_L');
             g = gder.AU_EFF_L + gder.AU_LSUP_L;
         end
         if strcmp(TRENDS{k}, 'AU_WDR_L')
@@ -645,14 +645,14 @@ if opts.trend
                     % probe's STAGE 3 formed this via an init-window ratio and disclosed
                     % a 2.775e-04/q impurity; deriving it here removes it.
                     h2 = h(floor(end/2):end);
-                    assert(numel(h2) > 8, 'twin_baseline: AU_WDR_L''s trailing half is too short to derive a drift');
+                    assert(numel(h2) > 8, 'auspac_baseline: AU_WDR_L''s trailing half is too short to derive a drift');
                     g = mean(diff(h2));
                 case 'bgp'
                     % g_y* = g_EFF(effreg) + g_LSUP, both ALREADY DERIVED above in this
                     % loop (order asserted): production's g_world = g_y restriction on
-                    % the twin's own derived rate.
+                    % the auspac's own derived rate.
                     assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
-                           'twin_baseline: AU_WDR_L must be derived after AU_EFF_L and AU_LSUP_L');
+                           'auspac_baseline: AU_WDR_L must be derived after AU_EFF_L and AU_LSUP_L');
                     g = gder.AU_EFF_L + gder.AU_LSUP_L;
             end
         end
@@ -661,25 +661,25 @@ if opts.trend
     end
     % ⭐⭐⭐ ROW N1.0b / R69 (register §1.-464/-465) — BUILD TIME AND BASELINE TIME CANNOT DIVERGE,
     % AND NOTHING USED TO CHECK IT. The compiled `au_g_*` are set by the block builders from
-    % `twin_bgp_rate`; the projection extends the trends from `gder` just above. Those are two
+    % `auspac_bgp_rate`; the projection extends the trends from `gder` just above. Those are two
     % encodings of the SAME rate, they never met, and for seven weeks the constant sat at
     % production's 0.75 while the extrapolation ran at ~0.556. `AU_K_DW_G`'s fixed point is
     % `growth(AU_IH) - de-drift`, so the disagreement parked it at -0.0019 and that CONSTANT entered
     % the accumulating `AU_Q_NM_DEM_L` every quarter — a linear drift by construction, and the whole
     % of the baseline's non-closure (ROW_N1.5.md / N1.6).
     % ⚠ It reads the dbase THIS function derived from, so the two cannot differ by sample. The
-    % `terminal` regime has no `twin_bgp_rate` counterpart and is skipped rather than approximated.
+    % `terminal` regime has no `auspac_bgp_rate` counterpart and is skipped rather than approximated.
     if any(strcmp(effreg, {'rba', 'full'}))
         if strcmp(effreg, 'rba'), r69reg = 'rba'; else, r69reg = 'derived'; end
         r69proj = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
-        r69rate = twin_bgp_rate(dbase_trend, r69reg);
+        r69rate = auspac_bgp_rate(dbase_trend, r69reg);
         assert(abs(r69rate - r69proj) < 1e-12, ...
-               ['twin_baseline (ROW N1.0b / R69): twin_bgp_rate returns %.9f %%/q but this ' ...
+               ['auspac_baseline (ROW N1.0b / R69): auspac_bgp_rate returns %.9f %%/q but this ' ...
                 'projection extends the trends at %.9f %%/q. They must be the same routine''s ' ...
-                'answer — twin_bgp_rate exists to reproduce THIS recipe exactly.'], r69rate, r69proj);
+                'answer — auspac_bgp_rate exists to reproduce THIS recipe exactly.'], r69rate, r69proj);
         r69par = M_.params(strcmp(M_.param_names, 'au_g_y'));
         assert(abs(r69par - r69proj) < 1e-10, ...
-               ['twin_baseline (ROW N1.0b / R69): the COMPILED au_g_y is %.9f %%/q but this ' ...
+               ['auspac_baseline (ROW N1.0b / R69): the COMPILED au_g_y is %.9f %%/q but this ' ...
                 'projection extends the trends at %.9f %%/q. THAT DISAGREEMENT IS THE DEFECT R69 ' ...
                 'RULES OUT. The constants are set at BUILD time by the block builders, so re-run ' ...
                 'the pilot rather than patching M_.params here: a runtime mutation is wiped by ' ...
@@ -692,13 +692,13 @@ if opts.trend
         % SAME derived sum AU_WDR_L's own projection used, so diff(AU_WDR_L) − AU_G_WORLD/100
         % nets to zero on the projection by construction — asserted, not assumed (C2).
         j = find(strcmp(exon, 'AU_G_WORLD'), 1);
-        assert(~isempty(j), 'twin_baseline: AU_G_WORLD is not an exogenous of the joint model');
+        assert(~isempty(j), 'auspac_baseline: AU_G_WORLD is not an exogenous of the joint model');
         assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
-               'twin_baseline: AU_G_WORLD must be set after AU_EFF_L and AU_LSUP_L are derived');
+               'auspac_baseline: AU_G_WORLD must be set after AU_EFF_L and AU_LSUP_L are derived');
         X0(:, j) = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
         assert(strcmp(wdrwin, 'bgp') == false || ...
                abs(X0(1, j)/100 - gder.AU_WDR_L) < 1e-15, ...
-               'twin_baseline: the de-drift rate does not match AU_WDR_L''s own projection rate');
+               'auspac_baseline: the de-drift rate does not match AU_WDR_L''s own projection rate');
     end
     if strcmp(iadded, 'bgp')
         % The IAD de-drift RATE series and its PAIRED level (see the iad_dedrift_mode
@@ -706,16 +706,16 @@ if opts.trend
         % 0.0075 unit class; AU_G_WORLD above is the %/q class and carries the ×100 —
         % the two lines differ deliberately and this comment is the visible bridge note).
         assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
-               'twin_baseline: AU_G_IAD must be set after AU_EFF_L and AU_LSUP_L are derived');
+               'auspac_baseline: AU_G_IAD must be set after AU_EFF_L and AU_LSUP_L are derived');
         giad = gder.AU_EFF_L + gder.AU_LSUP_L;
         j = find(strcmp(exon, 'AU_G_IAD'), 1);
-        assert(~isempty(j), 'twin_baseline: AU_G_IAD is not an exogenous of the joint model');
+        assert(~isempty(j), 'auspac_baseline: AU_G_IAD is not an exogenous of the joint model');
         X0(:, j) = giad;
         % AU_IAD_E_L (a varexo log level with no law) extends at the SAME rate, so
         % diff(AU_IAD_E_L) − AU_G_IAD = 0 exactly on the projection — production's
         % iad_e = 0 absent shocks, restored by construction rather than approximated.
         j = find(strcmp(exon, 'AU_IAD_E_L'), 1);
-        assert(~isempty(j), 'twin_baseline: AU_IAD_E_L is not an exogenous of the joint model');
+        assert(~isempty(j), 'auspac_baseline: AU_IAD_E_L is not an exogenous of the joint model');
         X0(:, j) = Xterm(last).data(j) + giad * (1:T)';
     end
     if strcmp(qnmded, 'bgp')
@@ -726,16 +726,16 @@ if opts.trend
         % above uses, so each leg's (dln − AU_G_QNM/100) nets to ~0 and the READD re-adds
         % w_qn_nm·g*/100 — homogeneity by construction.
         assert(isfield(gder, 'AU_EFF_L') && isfield(gder, 'AU_LSUP_L'), ...
-               'twin_baseline: AU_G_QNM must be set after AU_EFF_L and AU_LSUP_L are derived');
+               'auspac_baseline: AU_G_QNM must be set after AU_EFF_L and AU_LSUP_L are derived');
         j = find(strcmp(exon, 'AU_G_QNM'), 1);
-        assert(~isempty(j), 'twin_baseline: AU_G_QNM is not an exogenous of the joint model');
+        assert(~isempty(j), 'auspac_baseline: AU_G_QNM is not an exogenous of the joint model');
         X0(:, j) = 100 * (gder.AU_EFF_L + gder.AU_LSUP_L);
     end
     if strcmp(restg, 'bgp')
         j = find(strcmp(exon, 'AU_REST_DEM'), 1);
-        assert(~isempty(j), 'twin_baseline: AU_REST_DEM is not an exogenous of the joint model');
+        assert(~isempty(j), 'auspac_baseline: AU_REST_DEM is not an exogenous of the joint model');
         lvl = Xterm(last).data(j);
-        assert(isfinite(lvl) && lvl > 0, 'twin_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
+        assert(isfinite(lvl) && lvl > 0, 'auspac_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
         X0(:, j) = lvl * exp((gder.AU_EFF_L + gder.AU_LSUP_L) * (1:T)');
     end
 else
@@ -746,7 +746,7 @@ else
     % the adding-up defect §1.-220 names. Trend-ON is untouched (this branch runs only when opts.trend is false).
     for rn = {'AU_G_QNM', 'AU_G_WORLD', 'AU_G_IAD'}
         j = find(strcmp(exon, rn{1}), 1);
-        assert(~isempty(j), 'twin_baseline ROW N1.0: %s is not an exogenous of the joint model', rn{1});
+        assert(~isempty(j), 'auspac_baseline ROW N1.0: %s is not an exogenous of the joint model', rn{1});
         X0(:, j) = 0;
     end
 end

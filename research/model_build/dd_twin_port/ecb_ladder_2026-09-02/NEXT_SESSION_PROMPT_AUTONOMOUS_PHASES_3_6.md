@@ -88,7 +88,7 @@ last. Mark each row's cell in the ledger as it moves; this file's table below is
 |---|---|---|---|---|---|---|
 | 1 | 4a-B4b | 4 | instrument, MATLAB-free | — | Check MJ scope `_component[0-9]+`, out-of-scope loadings printed; `dwelling.mod:315-316` prose fix | ✅ L33A §1.-317 |
 | 2 | 4a-B7 | 4 | instrument, one probe | — | `consumption_joint_mce.mod` self-identifying (form + producer stamped) or single-producer; C7-style guard | ✅ L33A §1.-317 |
-| 2b | 4a-B8 | 4 | instrument, wall (own battery) | — | production's fx_phase_ok abs(hump)/abs(trough) ratchet in both twin FX parity legs, pinned at the twin's OWN measured ratio; new pin dd_twin/aux/fx_phase_pin.txt | ✅ LANDED L36A §1.-326 (ratio 0.000000 both sites; 0 legs moved; C5 seen-to-fail) |
+| 2b | 4a-B8 | 4 | instrument, wall (own battery) | — | production's fx_phase_ok abs(hump)/abs(trough) ratchet in both twin FX parity legs, pinned at the twin's OWN measured ratio; new pin auspac/aux/fx_phase_pin.txt | ✅ LANDED L36A §1.-326 (ratio 0.000000 both sites; 0 legs moved; C5 seen-to-fail) |
 | 3 | M1 | 3 | measurement, one probe | — | production's and the twin's `irf_s(1)` at `%.3e` on `eps_i`; the `alpha_s_uip` ×100 bridge arithmetic; Φ recomputed through `build_pv_var.m` | ✅ MEASURED §1.-318 (run 6) |
 | 4 | R10-P | 3 | ruling memo | M1 | the `fx_ok` Q1 tolerance, derived | ✅ §1.-319; wall LANDED L34W |
 | 4b | R13-P | 3 | ruling memo (M2 measured) | M2 | R8 block empties at 3.3 | ✅ §1.-320 |
@@ -133,12 +133,12 @@ programme is never idle on one row.
 ## §D SESSION MECHANICS (re-entrant; expect several sessions)
 
 1. **V0 every session** (workflow §3): `git status && git log --oneline -3`;
-   `python3 dd_twin/aux/check_repoint_readiness.py` (the triple in this file's header or the newer
-   one the ledger records); the latest `dd_twin/L*.done` (0 aborts); the three `pf_termpe` lines
-   of its `_pf.log`; `python3 dd_twin/aux/check_coverage.py`; `python3 dd_twin/aux/check_equivalence.py`
-   (TOTALGAP / INSIDE at pin); `zsh dd_twin/aux/run_guard_sweep.sh` (the only non-PASS lines allowed:
+   `python3 auspac/aux/check_repoint_readiness.py` (the triple in this file's header or the newer
+   one the ledger records); the latest `auspac/L*.done` (0 aborts); the three `pf_termpe` lines
+   of its `_pf.log`; `python3 auspac/aux/check_coverage.py`; `python3 auspac/aux/check_equivalence.py`
+   (TOTALGAP / INSIDE at pin); `zsh auspac/aux/run_guard_sweep.sh` (the only non-PASS lines allowed:
    X `S4:beta_ct` until row 17, Z all pinned, BR by design until row 7, W sealed until row 23);
-   `git ls-files dd_twin/ | grep -o 'L[0-9]*[A-Z]*\.done' | sort | tail -2` — never reuse a tag.
+   `git ls-files auspac/ | grep -o 'L[0-9]*[A-Z]*\.done' | sort | tail -2` — never reuse a tag.
    Then read `PROVISIONAL_RULINGS.md` and the ledger, and take the first row in §C whose `done`
    cell is empty and whose blocker is met.
 2. **Per stage**: the nine steps of workflow §3 without exception — spec → V1 → build → V2 →

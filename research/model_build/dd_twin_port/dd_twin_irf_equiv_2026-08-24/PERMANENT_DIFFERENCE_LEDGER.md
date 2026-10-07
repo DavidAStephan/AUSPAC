@@ -1,6 +1,6 @@
 # THE PERMANENT-DIFFERENCE LEDGER — driver §1 criterion 2
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293 | repo-head: c81d1a27 (WORKING TREE DIRTY, deliberate) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 | STATUS: ✅ RULED 2026-08-24 by delegation (§0) — the machine-readable form is dd_twin/aux/equivalence_ledger.txt -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: fd1ba3158293 | repo-head: c81d1a27 (WORKING TREE DIRTY, deliberate) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 | STATUS: ✅ RULED 2026-08-24 by delegation (§0) — the machine-readable form is auspac/aux/equivalence_ledger.txt -->
 
 **What this is.** One entry per named difference between the twin and certified production, each
 carrying: *what differs · why it is permanent · which legs/tiers it LICENSES · the register cite ·
@@ -45,7 +45,7 @@ the plan previously recommended. Consequences, entry by entry:
 Sign misses are licensed in exactly two places: `employment` on `eps_pop_bar` (the killed
 population leg, F3) and `fiscal` on `govt_consumption_pct` (opposite sign by construction, read
 off the equation). **Every other sign miss is a DEFECT.** The machine-readable ledger the harness
-and Check Z read is `dd_twin/aux/equivalence_ledger.txt`; this file is its prose record.
+and Check Z read is `auspac/aux/equivalence_ledger.txt`; this file is its prose record.
 
 ## §A — ⚖ PERMANENT (as first proposed; superseded entry-by-entry by §0): recommended never-ports (need ratification, column R)
 

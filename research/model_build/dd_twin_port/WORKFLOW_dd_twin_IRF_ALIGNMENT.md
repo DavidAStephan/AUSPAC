@@ -27,7 +27,7 @@ is a pointer, and a session must re-derive it. Everything here was measured on
 ## §1 THE TARGET, AND WHAT "ALIGNED" MEANS EXACTLY
 
 ### 1.1 The measurement
-`dd_twin/parity/equivalence_battery.m` compares the twin against **ten certified production shocks**
+`auspac/parity/equivalence_battery.m` compares the twin against **ten certified production shocks**
 (`research/comparators/standard_shocks_2026-08-19/csv/`, generated once at model-sha1 `81152876…`, production
 **READ-ONLY and never re-run**) across **13 certified legs**, giving **136 adjudicated legs** (of
 which 18 are NULL — no twin counterpart, and named as such).
@@ -49,7 +49,7 @@ term** (P40 C2). ⚠ **The tier-1 statistic is `max|·|`, which is DISCONTINUOUS
 structural.**
 
 ### 1.2 The scoreboard
-`TOTALGAP = DEFECT + ATTRIBUTED-UNPORTED`, ratcheted in `dd_twin/aux/equivalence_pin.txt`.
+`TOTALGAP = DEFECT + ATTRIBUTED-UNPORTED`, ratcheted in `auspac/aux/equivalence_pin.txt`.
 **The DEFECT ratchet is pinned at ZERO** — a new DEFECT is a stop.
 
 ⭑⭑⭑ **DONE IS NOT "136 LEGS INSIDE THE BAND", AND MISREADING THAT WOULD MAKE THE JOB IMPOSSIBLE.**
@@ -167,7 +167,7 @@ The row reads: *"AU_G_O share rule on LAGGED ACTUAL GDP vs production's `ln_G` E
 
 Both are paid, and the twin's own sources say so:
 - **the C-2 object**: `AU_G_O = … + au_g_share*AU_YSTAR_L(-1)` (`consumption_joint.mod:1037`) —
-  **potential**, not actual. `dd_twin/blocks/fiscal.mod:107`: *"Reading `AU_YSTAR_L` instead is what
+  **potential**, not actual. `auspac/blocks/fiscal.mod:107`: *"Reading `AU_YSTAR_L` instead is what
   pays it."*
 - **the speeds**: `fiscal_block_report.txt` — `au_ecm_pac_g = 0.05 ← b0_g`, `au_g_pac_L1 = 0.85 ←
   rho_g`, `au_g_g = 0.75 ← g_g`, **"PORT LANDED (live values equal production's to 1e-12) : true"**.
@@ -252,14 +252,14 @@ are the next ports — and if W1.2 finds their grounds already paid, they are th
 
 **W4.1 The guard set and its STATED blind spots.** Run all eight after every step:
 ```
-python3 dd_twin/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
-python3 dd_twin/aux/check_twin_claims.py       # T  absence-claims in dd_twin sources
-python3 dd_twin/aux/check_twin_structure.py    # X  host <-> target bijection
-python3 dd_twin/aux/check_ledger_freshness.py  # L  no row licenses on PAID grounds
-python3 dd_twin/aux/check_claim_names.py       # R  model-state claims name REAL objects
-python3 dd_twin/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the open DEFECTs
-python3 dd_twin/aux/check_equivalence.py --controls    # five controls; ALL must fire
+python3 auspac/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
+python3 auspac/aux/check_auspac_claims.py       # T  absence-claims in dd_twin sources
+python3 auspac/aux/check_auspac_structure.py    # X  host <-> target bijection
+python3 auspac/aux/check_ledger_freshness.py  # L  no row licenses on PAID grounds
+python3 auspac/aux/check_claim_names.py       # R  model-state claims name REAL objects
+python3 auspac/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the open DEFECTs
+python3 auspac/aux/check_equivalence.py --controls    # five controls; ALL must fire
 python3 dynare/aux/check_prose_staleness.py --files <new .md>   # G, on the lines you ADD
 ```
 | guard | blind spot, stated |
@@ -288,7 +288,7 @@ python3 dynare/aux/check_prose_staleness.py --files <new .md>   # G, on the line
 
 ### 4.0 Before anything
 ```bash
-git hash-object dd_twin/model/consumption_joint.mod   # must match the driver's stamp
+git hash-object auspac/model/consumption_joint.mod   # must match the driver's stamp
 python3 dynare/aux/model_facts.py --check             # production object FRESH?
 git status --porcelain                                # a clean start, or know why not
 ```
@@ -302,7 +302,7 @@ git status --porcelain                                # a clean start, or know w
    VALUES.** Four published attributions have been refuted by their own probes in four days
    (§1.-166/-167/-168/-169) — **a driver's §3 is a hypothesis, not a finding.**
 3. The findings/scoping memos the driver names.
-4. `dd_twin/parity/equivalence_legs.csv` — recompute the leg counts you are about to quote.
+4. `auspac/parity/equivalence_legs.csv` — recompute the leg counts you are about to quote.
 
 ### 4.2 Pre-register — **before any code runs**
 Write `research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/DECISION_RULE_P<n>.md` containing:
@@ -321,8 +321,8 @@ Write `research/model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24/DECI
 If a control's code is stricter than its prose, the code is a *prediction* — say so.
 
 ### 4.3 Run
-- `zsh dd_twin/run_step.sh P<n>` (~15 min) for a port. A **probe** needs only its own `run_*.m`.
-- **Judge by the tokens in `dd_twin/P<n>.done` or the probe's report token — never the exit code**
+- `zsh auspac/run_step.sh P<n>` (~15 min) for a port. A **probe** needs only its own `run_*.m`.
+- **Judge by the tokens in `auspac/P<n>.done` or the probe's report token — never the exit code**
   (MATLAB segfaults at teardown, §1.-66). ⚠ **If the pilot aborts, every later token is STALE.**
 - Background launches must be `nohup … &`; **confirm the log exists before waiting on it.**
 - **One MATLAB at a time**: `pgrep -x MATLAB_maca64` (`-x MATLAB` never matches).
@@ -402,7 +402,7 @@ on `tot_parking`'s T7 and `rb3a`'s refuted-attribution banner.
 15. **`AU_YSTAR_L` is built in BOTH `build_dbase.m` and the model**; **`AU_Q_GAP`'s bridge is built in
     BOTH `business_inv.mod` and `business_inv.m`.** Dual builds move together or decouple.
 16. **`dyn_ols` cannot parse a constant expression inside an equation.**
-17. **Blocks run with CWD = their own directory; probes with CWD = `dd_twin/model/`**, called by name
+17. **Blocks run with CWD = their own directory; probes with CWD = `auspac/model/`**, called by name
     with `probes/` and `parity/` on the path.
 
 ### 6.4 About doctrine

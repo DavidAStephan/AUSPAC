@@ -27,7 +27,7 @@ them** — and a frozen state's h contributes **exactly 0.000e+00** to any IRF (
 ⭑⭑⭑ **`pQ_nm` REPRODUCES 95 % OF PRODUCTION'S BELIEF VECTOR AND COULD NOT MOVE 14 % OF IT.**
 **Check B compares COEFFICIENTS; it does not ask whether the model can move the states they
 multiply.** Those are different claims — `PRESENT` vs `REPRODUCED` (§1.-173) one level up.
-**`dd_twin/aux/check_frozen_states.py` (CHECK F) now reads it, and ratchets it.**
+**`auspac/aux/check_frozen_states.py` (CHECK F) now reads it, and ratchets it.**
 
 ⛔⛔ **AND `AU_PI_M` — THE STATE M4 STEP B LANDED HOURS EARLIER — IS ONE OF THE FIVE.** Its |h| is
 0.11 % of `pQ_nm` so the number barely moves, but structurally that milestone shipped a state the
@@ -83,7 +83,7 @@ KILL-5 — the identity is in the compiled joint model verbatim (line 1218).
 
 ## §3 ⭑⭑⭑ CHECK F — WHAT IT IS, AND WHAT IT DELIBERATELY IS NOT
 
-`dd_twin/aux/check_frozen_states.py`, ratcheted by `frozen_states_pin.txt`.
+`auspac/aux/check_frozen_states.py`, ratcheted by `frozen_states_pin.txt`.
 
 * ⭑ **It is production's Check J one level up.** Check J catches *"the channel is wired and its
   coefficient is zero"*; Check F catches *"the coefficient is RIGHT and the state cannot move."*

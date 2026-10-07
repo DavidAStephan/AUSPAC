@@ -2,7 +2,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 8b761e73 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod, REGIME=0) — the form CLAUDE.md's investigation
      protocol item 5 asks for. THIS DOCUMENT'S CLAIMS ARE AGAINST THE dd-form TWIN:
-     dd_twin/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
+     auspac/model/consumption_joint.mod 92d3165b07fa. Both are recorded so neither is mistaken for the other. -->
 
 <!-- workflow: research/model_build/programmes/dd_form_production_2026-09-16/WORKFLOW_TO_DECLARATION_2026-09-19.md §3 Phase N2, row N2.1b
      PRINCIPAL-VISIBLE: proceeds under a PROVISIONAL ruling (feedback_autonomous_ladder_provisional_rulings)
@@ -119,7 +119,7 @@ run produced zero of.
 
 1. `AU_W_G_GAP` turns out to have no live reader (it has three; this would mean my closure is wrong).
 2. Promoting it *removes* a wall row without replacing it — the LR3 row count per arm must not fall.
-3. Any edit reaching `dd_twin/model/` or `dynare/`.
+3. Any edit reaching `auspac/model/` or `dynare/`.
 4. The change makes a currently-failing row pass **by leaving the table** rather than by being the right object.
 
 ## 7. What this row cannot decide
@@ -246,6 +246,6 @@ cleaner and more actionable finding than the drifting failure I predicted — **
 1. `AU_W_G_GAP` has three live readers. ✅
 2. The LR3 row count falls 4 → 2 on these objects — **disclosed** in §"Disclosed" above and in the `.mod` comment,
    grounds stated, all four still printed. Not hidden.
-3. Nothing reached `dd_twin/model/` or `dynare/`. ✅
+3. Nothing reached `auspac/model/` or `dynare/`. ✅
 4. No row passed by leaving the table: R0/HY's departing failure was an artefact of the wrong object, and the
    replacement passes on measured merit while failing in MCE. ✅

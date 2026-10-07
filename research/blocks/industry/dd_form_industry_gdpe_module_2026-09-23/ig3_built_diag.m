@@ -1,15 +1,15 @@
-% ig3_built_diag -- ROW IG3, Tier 0 on the BUILT model (consumption_joint.mod, the export split), R0, DIAGNOSIS ONLY. CWD = dd_twin/model.
+% ig3_built_diag -- ROW IG3, Tier 0 on the BUILT model (consumption_joint.mod, the export split), R0, DIAGNOSIS ONLY. CWD = auspac/model.
 % Reads the spec's P3-P5: (P3) the no-shock buffer is 0 at launch and stationary; (P4) on the PERMANENT commodity-price arm the inventory stock
 % deviation is BOUNDED; (P5) on LR2 (productivity +1 % permanent) exports and both components are +1 % +- 0.05. Plus the farm arm. And WHY the
 % re-calibration moved YUP to -0.0133: the no-shock composition (export shares, mining, market) against the IG2 path is printed.
-assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig3_built_diag: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'ig3_built_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_ %#ok<NUSED>
 T = 400; out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig3_built_diag.txt');
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T); rs = lastB:(lastB+T); g = @(s, v) s{v}(rs).data;
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); rs = lastB:(lastB+T); g = @(s, v) s{v}(rs).data;
 s0 = simul_backward_model(initB, T, innov0B); Y = g(s0,'AU_YER');
 Q = [0 1 4 20 100 200 400]; ix = Q + 1;
 buf = g(s0,'AU_BUF_M');

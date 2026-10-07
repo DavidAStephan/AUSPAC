@@ -14,5 +14,5 @@ for i = 1:numel(o)
     nm = int2str(o(i)); if numel(names) >= o(i) && ~isempty(names{o(i)}), nm = names{o(i)}; end
     parts{i} = sprintf('%s %.3g', nm, r(o(i)));
 end
-error('twin:newton', 'TWIN NEWTON FAILURE: %s | largest residuals at the Newton starting guess (y = the previous quarter): %s', msg, strjoin(parts, ', '));
+error('auspac:newton', 'AUSPAC NEWTON FAILURE: %s | largest residuals at the Newton starting guess (y = the previous quarter): %s', msg, strjoin(parts, ', '));
 end

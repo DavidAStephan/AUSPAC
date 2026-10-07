@@ -102,7 +102,7 @@ twin, not an addition.
 
 ## §3 THE EDIT
 
-**3.1 New endogenous `AU_PV_YH`** in `dd_twin/blocks/consumption.mod`, joint namespace, FRACTION
+**3.1 New endogenous `AU_PV_YH`** in `auspac/blocks/consumption.mod`, joint namespace, FRACTION
 class (the class of `AU_YH_RATIO`), SS = 0. Production's coefficients verbatim, every cross-class
 bridge VISIBLE (trap 40), bridges taken from Check B's own adjudicated `BRIDGE_CONST`:
 

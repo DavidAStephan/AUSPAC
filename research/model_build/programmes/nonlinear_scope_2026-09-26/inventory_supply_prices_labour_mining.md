@@ -1,14 +1,14 @@
 <!-- model-sha1: bd5a45a58922e39dd28790bd326d0ace029b7ff7 | repo-head: 9f48b6a | flags:  | written: 2026-09-26 -->
-<!-- dd-form object: dd_twin/model/consumption_joint.mod sha1 c812dfc9fffbfde437f74cba8cae911267c70c34 -->
+<!-- dd-form object: auspac/model/consumption_joint.mod sha1 c812dfc9fffbfde437f74cba8cae911267c70c34 -->
 
 # Remaining linearisations: supply, prices, wages, employment, mining
 
 This is a read-only scoping pass. Nothing was edited or run in MATLAB. The Python measurements
-in the notes below read `dd_twin/data/dbase_updated.mat` and `data/market_sector_capital.csv`
+in the notes below read `auspac/data/dbase_updated.mat` and `data/market_sector_capital.csv`
 directly.
 
 **Scope.** The equations that `blocks/{supply,prices,wages,employment,mining}.mod` contribute to
-`dd_twin/model/consumption_joint.mod`. It also covers the supply-side, labour-market and price-composite objects those
+`auspac/model/consumption_joint.mod`. It also covers the supply-side, labour-market and price-composite objects those
 equations feed, some of which live in `simulation/identities/model.inc`, `imports.mod` or
 `fiscal.mod`. Those are marked "(cross-block)".
 

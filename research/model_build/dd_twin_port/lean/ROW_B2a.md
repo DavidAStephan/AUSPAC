@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: edb52c32cefd (pre-build) | repo-head: 3f49b2e2 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-11 -->
 # ROW B2a — THE CONSUMPTION LITERAL `AU_PV_YH` ALONE READS THE INSULATED BELIEF STATES (a LIVE change to a landed row)
 Tag: L67A (L66A is ROW_B2.md's declared, never-minted tag)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/blocks/consumption.mod, dd_twin/blocks/consumption.m, dd_twin/blocks/belief_state_arrival.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_B2a.py, dd_twin/model/consumption_joint.mod, dd_twin/model/consumption_joint_pf.mod, dd_twin/model/consumption_joint_mce.mod, dd_twin/simulation/estimation/consumption/model.inc, dd_twin/simulation/estimation/consumption/exogenous.inc
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/blocks/consumption.mod, auspac/blocks/consumption.m, auspac/blocks/belief_state_arrival.m, research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_B2a.py, auspac/model/consumption_joint.mod, auspac/model/consumption_joint_pf.mod, auspac/model/consumption_joint_mce.mod, auspac/simulation/estimation/consumption/model.inc, auspac/simulation/estimation/consumption/exogenous.inc
 Snapshot: research/model_build/dd_twin_port/lean/snap_B2a/
 ## Object
 Row B2 (§1.-392) reverted: its two split dry runs put 3 of 4 kills and clause 2 on the WAGE literal alone and measured the

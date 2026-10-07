@@ -1,4 +1,4 @@
-% p1113_twin -- ROW 11.13 (register §1.-417), TWIN SIDE, run INSIDE the scratch clone built by
+% p1113_twin -- ROW 11.13 (register §1.-417), AUSPAC SIDE, run INSIDE the scratch clone built by
 % scratch_build_1113.sh (row 8.3 applied, model hash a5631bc1aade = L74A). MEASUREMENT ONLY.
 %   Q1 the AU_S_GAP leg decomposition on eps_i / eps_s, the rlong leg split into its four halves,
 %      cumulated through au_s_rho (the M4 recursion cum(q) = rho*cum(q-1) + f(q))
@@ -12,7 +12,7 @@
 assert(exist('SCR','var') == 1, 'set SCR to the scratch root first');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR, 'dd_twin');
+root = fullfile(SCR, 'auspac');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model'));
@@ -20,13 +20,13 @@ global M_ options_ oo_ %#ok<GVMIS>
 here = fileparts(mfilename('fullpath'));
 fid = fopen(fullfile(here, 'p1113_twin_report.txt'), 'w');
 rep = @(varargin) fprintf(fid, varargin{:});
-rep('ROW 11.13 TWIN PROBE (scratch %s)\nrun stamp %s\n', SCR, char(datetime('now')));
+rep('ROW 11.13 AUSPAC PROBE (scratch %s)\nrun stamp %s\n', SCR, char(datetime('now')));
 [~, h] = system(sprintf('git hash-object %s', fullfile(root,'model','consumption_joint.mod')));
 rep('scratch consumption_joint.mod hash %s (L74A = a5631bc1aade)\n\n', strtrim(h));
 
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 T = 200;
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 rs0 = (lastB+1):(lastB+T);
 pn = cellstr(M_.param_names);
 P = @(nm) M_.params(strcmp(pn, nm));

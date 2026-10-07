@@ -5,7 +5,7 @@
 approximations production needed at `order=1`. This scope lists every one that remains, says which are worth replacing, and sets an
 order that changes nothing that works until each change has proved itself.
 
-**Evidence.** Three read-only inventories of `dd_twin/model/consumption_joint.mod` (model bd5a45a58922), one per block group, each
+**Evidence.** Three read-only inventories of `auspac/model/consumption_joint.mod` (model bd5a45a58922), one per block group, each
 quoting file:line and marking what was read in code [S] versus inferred [I]:
 - [households, finance, fiscal, policy](inventory_households_finance_fiscal.md)
 - [supply, prices, labour, mining](inventory_supply_prices_labour_mining.md)
@@ -53,7 +53,7 @@ positive).
 1. **Measure before switching (Tier 0, no model change).** A probe computes the linear and exact objects side by side, on history and on
    the standard shocks in R0 (22 s). It reports the wedge. A row whose wedge is negligible on both is closed as LOW and not converted.
 2. **One object per row, pre-registered, applied by a script with asserted anchors.** The three builders (`build_joint`, `build_joint_pf`,
-   `build_joint_mce`) aggregate from the same block sources; any post-edit in `dd_twin/model/*.m` is checked for the same text.
+   `build_joint_mce`) aggregate from the same block sources; any post-edit in `auspac/model/*.m` is checked for the same text.
 3. **The history changes with the equation.** Where the exact form defines a different history (u-gap, mining capital), `build_dbase` /
    the block builds that history, and Check H (identity histories) must pass on it.
 4. **Launch treatment: the no-shock baseline must not jump.** Where the exact form sits at a different launch level (mining capital,

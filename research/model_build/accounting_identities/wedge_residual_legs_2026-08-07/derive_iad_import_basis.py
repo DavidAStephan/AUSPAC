@@ -10,11 +10,11 @@ WHAT THIS SCRIPT DOES: replicates the au_pac.mod parameter cascade (mu -> om/N -
 compiled contents -> derived q's) with the NEW basis, solves the one free x-leg allocation
 constant (q_iad_xnr), and prints the exact literals to paste into au_pac.mod. It then
 verifies, on the predicted cascade:
-  - each twin's weights sum to 1 (unit uniform elasticity, the pinned property);
+  - each auspac's weights sum to 1 (unit uniform elasticity, the pinned property);
   - the farm-export charge equals imp_xag EXACTLY (the §1.-16 ruled target, enforced by the
     in-mod q_iad_xag derivation);
   - the per-leg blended covers land near their I-O import contents (residual dispersion is
-    the energy twin's data-free French allocation, disclosed).
+    the energy counterpart's data-free French allocation, disclosed).
 
 BASIS MAPPING (the §1.-17 v1 trap — verified against compiled m_* provenance comments):
   model ib leg = io_bridge ibx rows (business GFCF ex-residential ex-general-government);
@@ -22,8 +22,8 @@ BASIS MAPPING (the §1.-17 v1 trap — verified against compiled m_* provenance 
   to imp_c/imp_g/imp_ih/imp_x with the cnr/xoth marginal splits via q ratios.
 
 Energy twins: no AU energy-by-leg data exists (estimate_trade_imports.m:7-9), so each energy
-mu is scaled by the SAME AU/FR factor as its non-energy twin — the chi_iad_ih/chi_iad_x
-precedent extended to all legs. The twin is scale-invariant (w_iad_e_j = mu w/N), so only
+mu is scaled by the SAME AU/FR factor as its non-energy counterpart — the chi_iad_ih/chi_iad_x
+precedent extended to all legs. The auspac is scale-invariant (w_iad_e_j = mu w/N), so only
 the ALLOCATION moves, and by the same disclosed assumption already in the model.
 
 Run from repo root: python3 research/model_build/accounting_identities/wedge_residual_legs_2026-08-07/derive_iad_import_basis.py
@@ -65,7 +65,7 @@ T = {"c": io["imp_c"], "ib": io["imp_ibx"], "ih": io["imp_ih"], "g": io["imp_g"]
 au = {k: T[k] / FR[k] for k in T}          # AU/FR factors (chi_iad_* semantics)
 
 mu = dict(T)                                # non-energy mu = the AU import content itself
-mu_e = {k: FR_E[k] * au[k] for k in FR_E}   # energy twin scaled by the same AU factor
+mu_e = {k: FR_E[k] * au[k] for k in FR_E}   # energy counterpart scaled by the same AU factor
 
 # ---- the .mod cascade ----
 om_ibm = (1 - chi_mcapex) * omega_m_imp + chi_mcapex * mu["ib"]
@@ -110,8 +110,8 @@ lines.append(f"blend factors: f_ne = {f_ne:.9f}  f_e = {f_e:.9f}   C_x = {C_x:.9
 # slot carries the w_ib_m slice — the N components below mirror the equation exactly.)
 sum_ne = (mu["c"]*w_c + mu["ib"]*w_ib*(1-w_ib_m) + om_ibm*w_ib*w_ib_m + mu["ih"]*w_ih
           + mu["g"]*w_gc + mu["x"]*w_x + phi_iad_ig*mu["ib"]*w_gi) / N_ne
-assert abs(sum_ne - 1) < 1e-12, "non-energy twin weights do not sum to 1"
-lines.append("CHECK unit elasticity: ne twin weights sum = 1 (exact)   [same for e twin by construction]")
+assert abs(sum_ne - 1) < 1e-12, "non-energy counterpart weights do not sum to 1"
+lines.append("CHECK unit elasticity: ne auspac weights sum = 1 (exact)   [same for e auspac by construction]")
 
 # farm charge exactness + weighted-q identity
 q_xag = io["imp_xag"] / C_x
@@ -137,7 +137,7 @@ for k, marg_q in [("c", q_cnr), ("ib", 1.0), ("ih", 1.0), ("g", 1.0), ("x", None
         label = k + (" (cnr marginal)" if k == "c" else "")
     lines.append(f"  {label:<16} cover {cover:.6f}   I-O imp {tgt:.6f}   ratio {cover/tgt:.4f}")
 lines.append("")
-lines.append("Residual dispersion around 1.0 is the energy twin's French allocation (no AU")
+lines.append("Residual dispersion around 1.0 is the energy counterpart's French allocation (no AU")
 lines.append("energy-by-leg source exists) plus the ig proxy (mu_iad_ib stands in for imp_gi")
 lines.append(f"{io['imp_gi']:.6f}); both disclosed in the .mod comments.")
 

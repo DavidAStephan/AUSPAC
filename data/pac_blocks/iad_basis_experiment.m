@@ -17,7 +17,7 @@
 %
 % Modelled on data/pac_blocks/estimate_trade_imports.m and estimate_trade_imports_dl.m for
 % data loading/alignment (READ, not modified, not overwritten). Parameter values are read
-% from dd_twin/ported/model_object.json (model_facts.py's own source) wherever the .mod already
+% from auspac/ported/model_object.json (model_facts.py's own source) wherever the .mod already
 % compiles them; the ONLY hand-typed "experimental" literal is wp1044's IG leg (sec 8.2,
 % Phase-3-prime "Tier 1a-prime"), which AUSPAC's compiled model does not read at all and so
 % cannot be sourced from model_object.json -- it lives in the single clearly-labelled block
@@ -73,15 +73,15 @@ L{end+1} = 'All t-ratios in Steps 1 and 1b are NON-STANDARD under no cointegrati
 L{end+1} = '';
 
 %% ================= SECTION 1: model parameters, read not re-typed =========================
-% dd_twin/ported/model_object.json is model_facts.py's own source (the compiled model object).
+% auspac/ported/model_object.json is model_facts.py's own source (the compiled model object).
 % Freshness is NOT re-checked here (this script never compiles/touches archive/au_pac/); if it
 % is stale, every number below is a mis-read of a superseded model and the run should be voided
 % -- flagged via P.stamp printed into the report so a human can compare against
-% `python3 dd_twin/aux/model_facts.py --check`.
+% `python3 auspac/aux/model_facts.py --check`.
 P = load_model_params(ROOT);
 L{end+1} = sprintf('model_object.json stamp: mod_sha1=%s generated=%s repo_head=%s', ...
     P.stamp.mod_sha1, P.stamp.generated, P.stamp.repo_head);
-L{end+1} = '(cross-check against `python3 dd_twin/aux/model_facts.py --check` before trusting the run)';
+L{end+1} = '(cross-check against `python3 auspac/aux/model_facts.py --check` before trusting the run)';
 L{end+1} = '';
 
 w_c    = mf_get(P, 'w_c');    w_ib  = mf_get(P, 'w_ib');   w_ih = mf_get(P, 'w_ih');
@@ -425,7 +425,7 @@ leakAU_ibm = w_m*w_m_ne*sAU_ibm*w_ib_m;
 leakAU_ih  = w_m*(w_m_ne*kAU_ih);
 leakAU_g   = w_m*(w_m_ne*kAU_g);
 leakAU_x   = w_m*(w_m_ne*kAU_x);
-L{end+1} = sprintf('  T1b leakage (energy-twin term omitted from this diagnostic -- non-energy only): c=%.6f ib_nm=%.6f ib_m=%.6f ih=%.6f g=%.6f x=%.6f', ...
+L{end+1} = sprintf('  T1b leakage (energy-auspac term omitted from this diagnostic -- non-energy only): c=%.6f ib_nm=%.6f ib_m=%.6f ih=%.6f g=%.6f x=%.6f', ...
     leakAU_c, leakAU_ibn, leakAU_ibm, leakAU_ih, leakAU_g, leakAU_x);
 
 %% ================= SECTION 4: data load + alignment (models estimate_trade_imports_dl.m) ===
@@ -840,7 +840,7 @@ fprintf('\n=== iad_basis_experiment.m done. Rollback check: git status --porcela
 
 %% ============================ local functions ================================================
 function P = load_model_params(root)
-jf = fullfile(root, 'dd_twin', 'ported', 'model_object.json');
+jf = fullfile(root, 'auspac', 'ported', 'model_object.json');
 assert(exist(jf,'file')==2, 'A1 FAIL: model_object.json missing at %s -- run export_model_object first', jf);
 raw = jsondecode(fileread(jf));
 n = numel(raw.param);

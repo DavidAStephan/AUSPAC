@@ -11,7 +11,7 @@ the exact failure Check U exists to catch.
 
 `documentation/rdp/sections/S02_overview.tex` claimed the twin compiles to **155 endogenous
 variables (104 declared, 51 auxiliaries), 50 exogenous shocks and 300 parameters**.
-Live, READ from `dd_twin/aux/twin_model_object.json`: **210 (148 declared, 62 aux), 76, 530**.
+Live, READ from `auspac/aux/auspac_model_object.json`: **210 (148 declared, 62 aux), 76, 530**.
 Corrected, with the superseded vintage recorded beside it and a note that these five numbers move
 on **every** landed port.
 
@@ -31,7 +31,7 @@ exhibit numbers: T1 pass 73→69, T2 pass **4→7**, T3 outside **82→80**."* M
 | T1 pass / miss / T2 pass / T2 miss / T3 outside | *unlisted* | 73→69, 10→14, 4→12, 70→62, 82→81 | `S02_overview.tex` | ✅ fixed |
 | twin pop multiplier | *unlisted* | 0.833→**0.7317** | `S02_overview.tex` | ✅ fixed |
 | 5 dimension claims | *(this is Check I)* | see §1 | `S02_overview.tex` | ✅ fixed |
-| 3 §6.2 exhibit peaks | *unlisted* | −0.1049→−2.4219, −0.1952→−0.3076, 12.47→179.39 | `dd_twin/README.md` | ⛔ see §3 |
+| 3 §6.2 exhibit peaks | *unlisted* | −0.1049→−2.4219, −0.1952→−0.3076, 12.47→179.39 | `auspac/README.md` | ⛔ see §3 |
 | 5 parity/attribution tallies | *unlisted* | 10→14, 20→25, 5→0, 5→1, 5→1 | `FINDINGS_P40_P44.md` | ⛔ see §3 |
 
 ⭑ **8d's own argument is what makes this matter**: it says the three checks are ONE job because
@@ -49,7 +49,7 @@ session.
 Both remaining files are **records, not specifications**:
 - `research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md` — a findings memo of what was measured on
   2026-08-23.
-- `dd_twin/README.md` §6.2 — a **changelog** paragraph, which says so itself: *"read the live
+- `auspac/README.md` §6.2 — a **changelog** paragraph, which says so itself: *"read the live
   reports, never this paragraph, for current values."*
 
 ⭑ **CLAUDE.md's doctrine is explicit** — *"a line written in June quoting June's value is history

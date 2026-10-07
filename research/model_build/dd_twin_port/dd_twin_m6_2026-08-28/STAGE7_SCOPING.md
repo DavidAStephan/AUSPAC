@@ -239,7 +239,7 @@ which deserves its own adjudication rather than being folded into a step about s
 
 ## §9 ⛔⛔ A HARNESS HAZARD FOUND BY WALKING INTO IT — A `.done` TOKEN CAN OUTLIVE ITS OWN RUN
 
-`run_step.sh <TAG>` does `rm -f dd_twin/<TAG>.done` at the start and writes the token at the end.
+`run_step.sh <TAG>` does `rm -f auspac/<TAG>.done` at the start and writes the token at the end.
 ⭑ **That is safe for sequential runs and UNSAFE the moment two overlap.** At STAGE 7 STEP A the
 first attempt aborted in the pilot (a duplicate declaration); I fixed it and relaunched **the same
 tag** before the first invocation had exited. Run 1 was still working through its downstream legs,

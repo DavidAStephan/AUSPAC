@@ -1,7 +1,7 @@
 # SESSION PROMPT — the industry / GDP(E) module from IG2 onward
 **Written for:** the session that continues this module cold.
 
-Read, in this order, before proposing anything: `CLAUDE.md`; `dd_twin/aux/STANDING_CLAUSES.md` (v1–v17); this folder's
+Read, in this order, before proposing anything: `CLAUDE.md`; `auspac/aux/STANDING_CLAUSES.md` (v1–v17); this folder's
 `WORKFLOW_IG2_ONWARD.md` in full (it supersedes `WORKFLOW_INDUSTRY_GDPE_MODULE.md` §4 for the rows it covers; that document's §0, §3 and §5
 still bind); then register entries §1.-529 … §1.-536 in `research/open project issues.md` (the history this session made, including two
 diagnoses it had to correct).

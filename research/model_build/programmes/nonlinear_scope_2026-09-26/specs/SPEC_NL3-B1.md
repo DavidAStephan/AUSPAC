@@ -6,9 +6,9 @@ Marks: [S] = read in code at the cited file:line; [I] = inferred; [A] = assumed 
 
 ## §0 The object
 **Current form** [S]:
-- `dd_twin/blocks/supply.mod:707`: `AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;`
+- `auspac/blocks/supply.mod:707`: `AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;`
 - The generated counterpart is `consumption_joint.mod:2985`. The builders carry no text anchored on this line.
-- The history is built at `dd_twin/data/build_dbase.m:561` with the same linear form.
+- The history is built at `auspac/data/build_dbase.m:561` with the same linear form.
 
 **Exact form.** The trend side is already exact: `AU_NSTAR_L = AU_NSUP_L + log(1 - AU_UBAR_EFF/100)` (supply.mod:521) [S]. Keeping
 production's behavioural φ_lfp = 0.5 (asserted, supply.m:233):
@@ -55,13 +55,13 @@ which is held by R102.
   of definition, not a jump in any level.
 
 ## §1 Edit list (each anchor must occur exactly once)
-- **E1 `dd_twin/blocks/supply.mod`**
+- **E1 `auspac/blocks/supply.mod`**
   - Anchor `  AU_U_GAP = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP ) + res_AU_U_GAP;` becomes the exact form, with a comment line.
   - Prose :659 `  // ⛔ UNITS — ONE VISIBLE 100x, AND IT IS THE ONLY BRIDGE IN THIS EQUATION.` → "TWO VISIBLE BRIDGES SINCE ROW NL3-B1…".
   - Prose :509 `  // ⭑ ONE PLACE FOR THE CONCEPT. The NAIRU is read in THREE equations below; three separate` → "…FOUR equations below (ROW NL3-B1:
     AU_U_GAP); separate".
   - No claim phrases ("feeds nothing", "reads only"), so Check TT stays clean.
-- **E2 `dd_twin/data/build_dbase.m:561`**
+- **E2 `auspac/data/build_dbase.m:561`**
   - Anchor `AU_U_GAP     = 100*( -AU_N_LEVEL + au_phi_lfp*AU_LFP_GAP );    % au_pac.mod:2684; PERCENT` becomes:
     - a local `ugap_lin_ctl` (the linear form, controls only, never saved);
     - the exact `AU_U_GAP` using `AU_UBAR`;
@@ -79,7 +79,7 @@ which is held by R102.
   `assert(count(sk_code, 'log(1 - AU_UBAR/100)') == 0 && count(sk_code, 'AU_U = AU_UBAR + AU_U_GAP') == 0, ...` → also no bare
   `(1 - AU_UBAR/100)`, and the exact u-gap line appears exactly once; the message lines are updated (four consumers).
 - **E6 `supply.m:325`.** A report line after the anchor.
-- **E7 `dd_twin/parity/phase_attribution.m:499-502`** (retired from the battery, runnable by hand): an exact two-run split (secant slope)
+- **E7 `auspac/parity/phase_attribution.m:499-502`** (retired from the battery, runnable by hand): an exact two-run split (secant slope)
   replaces the linear a/b/c split, with a new NAIRU-scale leg c.
 - **Checked unchanged** [S]: `policy.m`; `wages.m` C1–C6, C5b, C-EQ; `fiscal.m:398/411`; `consumption.m:277`; `prices.m:218`;
   `pilot_gate.m` WALL 1; `check_identity_histories.py`; `pf_uref_twin.m`; `build_joint_mce.m:325-341`; `pf_solve_twin.m:304-308`;

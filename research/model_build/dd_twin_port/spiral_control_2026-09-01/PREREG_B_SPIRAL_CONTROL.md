@@ -25,7 +25,7 @@ planning. Every claim held. `[stated]`
 | the 3 blocked exhibits | tokens from 01:18-01:19 | `01:18`, `01:19`, `01:19` | ✅ |
 
 ⚠ **ONE IMPRECISION, corrected here rather than carried:** the driver cites `pf_monetary_irf.m:30`
-without a folder; the file is `dd_twin/parity/pf_monetary_irf.m`, and the assert is at **:29-30**.
+without a folder; the file is `auspac/parity/pf_monetary_irf.m`, and the assert is at **:29-30**.
 Nothing turns on it.
 
 ### §0.1 §B.3's TABLE RE-DERIVED FROM THE REPORT ON DISK, NOT COPIED
@@ -50,12 +50,12 @@ that reports it.**
 
 ## §1 THE OBJECT, AND THE ONE BOUNDARY
 
-**LICENSED:** re-point the **negative control** at `dd_twin/probes/pf_phase2_probe.m:360-419` from
+**LICENSED:** re-point the **negative control** at `auspac/probes/pf_phase2_probe.m:360-419` from
 the binary proxy (*does `pf_termpe` throw?*) to a direct, continuous test of the thing it means
 (*is a host's trend-off drift still parked between the two BGP rates?*).
 
 ⛔ **NOT LICENSED, and it is the single most important line in this file:**
-**`dd_twin/model/pf_termpe.m`'s `if ~(min(...) < 0.45*gap)` classifier and its `error(...)` are NOT
+**`auspac/model/pf_termpe.m`'s `if ~(min(...) < 0.45*gap)` classifier and its `error(...)` are NOT
 being touched.** That is a live safety assert deciding whether `PE*` may be pinned for a host; it
 protects every forward number the twin reports and it is behaving correctly. The defect is that a
 **separate** control used its exception as a **proxy** for a question it was never asked.
@@ -130,7 +130,7 @@ is therefore a **consequence** of the definition and not a separate claim.
 
 ## §4 THE CONTROLS — A CONTROL THAT CANNOT BE SEEN TO FAIL PROVES NOTHING (§1.-56)
 
-The band test is a **pure function**, `dd_twin/model/pf_spiral_present.m`, with a self-test that
+The band test is a **pure function**, `auspac/model/pf_spiral_present.m`, with a self-test that
 runs **every time the probe runs** and prints into the report. Five controls, not the four the
 driver requires:
 

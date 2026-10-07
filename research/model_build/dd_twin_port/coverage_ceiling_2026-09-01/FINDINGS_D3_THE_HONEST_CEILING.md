@@ -98,7 +98,7 @@ imposing a verdict on an inference, which §8 forbids in exactly this direction.
 ## §5 REPRODUCE
 
 ```
-python3 dd_twin/aux/make_coverage_inventory.py     # regenerates coverage_inventory.csv
+python3 auspac/aux/make_coverage_inventory.py     # regenerates coverage_inventory.csv
 # then: read the `relation`, `reads`, `dead_edges` and `blocker` columns; the closure is a
 # fixed point over `reads` restricted to production-endogenous names (1012 edges of 377 rows).
 ```

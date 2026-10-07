@@ -1,6 +1,6 @@
 """b1_null.py -- the NULL control for a row that must move no scored leg (ROW B1 C3; reused by B1b).
 
-Compares dd_twin/parity/equivalence_legs.csv and biphasic_legs.csv in the working tree against git HEAD (or
+Compares auspac/parity/equivalence_legs.csv and biphasic_legs.csv in the working tree against git HEAD (or
 against the two files under a directory given as argv[1]), EVERY numeric field of EVERY leg, plus every
 verdict/label field. Two bands, both pre-registered in the row:
     PREDICTED  |d| <= 1e-9
@@ -9,7 +9,7 @@ Beyond the floor, or any changed verdict/label, is NOT a null.
 """
 import csv, io, os, subprocess, sys
 
-FILES = ['dd_twin/parity/equivalence_legs.csv', 'dd_twin/parity/biphasic_legs.csv']
+FILES = ['auspac/parity/equivalence_legs.csv', 'auspac/parity/biphasic_legs.csv']
 PRED, FLOOR = 1e-9, 2.0e-05
 
 

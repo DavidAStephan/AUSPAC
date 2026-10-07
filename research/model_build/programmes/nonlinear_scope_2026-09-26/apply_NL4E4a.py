@@ -6,7 +6,7 @@ R116, R119, R126, register 1.-657/-659). T0 verdict BUILD (nl4_e4_t0.m -> nl4_e4
 max|wedge| 2.543073e-03 >= 1e-4, worst arm ratio 2.264482e-01 on eps_g >= 0.01 on every LR arm).
 
 TWO STAGES, run SEPARATELY, so control C-RB0 can gate between them (R126(a)):
-  --stage rb     N0 ONLY: dd_twin/parity/twin_baseline.m's launch-quarter rebase on res_AU_M_O
+  --stage rb     N0 ONLY: auspac/parity/auspac_baseline.m's launch-quarter rebase on res_AU_M_O
                  (RW1c's own mechanism, register 1.-561 -- NOT the old "-Delta_const on
                  res_AU_M_O" proposal this docstring used to carry, which F1 showed would INJECT
                  a Q1 step of +2.57e-4 rather than remove one).
@@ -14,7 +14,7 @@ TWO STAGES, run SEPARATELY, so control C-RB0 can gate between them (R126(a)):
                  iad_weights.m, the new iad_exact_level.m helper).
 Each stage is sentinel-gated SEPARATELY (its own files, its own SENT check) and REFUSES a second
 run of that stage. Running only one stage is a valid, supported state (that is the whole point of
-C-RB0's gate). `--root <dd_twin dir>` retargets both stages at a scratch clone -- REQUIRED by
+C-RB0's gate). `--root <auspac dir>` retargets both stages at a scratch clone -- REQUIRED by
 CLAUDE.md: this script resolves its target from `__file__` and must never run against the real tree.
 
 ============================================================================================
@@ -28,7 +28,7 @@ wedge(t) = IAD_ex(t) - IAD_geo(t), AT THE LAUNCH QUARTER SPECIFICALLY:
 so the no-shock Q1 import-growth step is au_ecm_pac_m*Delta_const = -2.57360e-04 (T0), NOT
 -au_ecm_pac_m*Delta_const as the withdrawn proposal would have built (it would have INJECTED
 +2.57360e-04 instead of removing the actual step). R126(a) settles what closes it: RW1c's OWN
-mechanism -- the launch-quarter DISTANCE replaces the window-mean D in twin_baseline.m's general
+mechanism -- the launch-quarter DISTANCE replaces the window-mean D in auspac_baseline.m's general
 rebase table for res_AU_M_O specifically (N0, below), not a hand add-factor on Delta_const. C-RB0
 gates the result because RW1c's form ALSO removes the record's own imports window-versus-launch
 gap, which is unmeasured before this row.
@@ -38,7 +38,7 @@ removes) is imports.m:46 (`N_full = pval('N_iad_tw')`, CHECK A) -- fixed by N3, 
 N_iad_tw is read by no equation and NOT declared (N1 drops it from imports.mod's `parameters`
 list), so it is retired outright rather than kept-but-unread (which would need a Check X S2 +1
 re-pin the amendment says to avoid). Post-apply assertion, below: N_iad_tw occurs 0 times under
-dd_twin/{blocks,data,gates,probes,parity,aux} (excluding generated JSON).
+auspac/{blocks,data,gates,probes,parity,aux} (excluding generated JSON).
 
 F3: four defects in an EARLIER draft of this script, fixed here: (a) Check V -- the seven
 primitives become cherrypicked LIVE parameters and need explicit PORTED tags in the block report
@@ -66,7 +66,7 @@ h_pac_<h>_*/pac_<h>_* re-mints may move. Not this script's concern (cpv_e4a.py r
 
 Readers of the retired w_iad_* traced (grep, this session): besides imports.mod/imports.m/
 iad_weights.m (all rewritten below), the ONLY other SOURCE-level reader is
-dd_twin/probes/bgp_probe.m:193 (`WNM = {'w_iad_c', ...}; pval(WNM{i})`) -- the spec's own
+auspac/probes/bgp_probe.m:193 (`WNM = {'w_iad_c', ...}; pval(WNM{i})`) -- the spec's own
 "Re-derivers" list marks it "(hand-run; disclose)", NOT rebuilt here (apply_NL4E1.py precedent).
 It WILL error (undefined parameter) if run as-is after `--stage model`; disclosed, not fixed.
 Every other w_iad_* hit is a GENERATED artefact (model/+consumption_joint*/driver.m,
@@ -84,11 +84,11 @@ the pre-row AU_YHAT_NM_DEM/AU_Q_NM_DEM_L history save; the joint-model C-LIVE (n
 build/compile pass -- a static substitute, C-LIVE-SRC, is run below on the BLOCK source, which is
 unaffected by F3(c)'s aggregation-reordering defect because it reads blocks/imports.mod directly,
 before Dynare ever sees it); pilot_gate WALL 10 and Check H (need a compiled model); HY-S (needs
-lr_probe.m against a compiled build_joint_mce); C-RB0 (needs a compiled model, dd_twin/parity/
+lr_probe.m against a compiled build_joint_mce); C-RB0 (needs a compiled model, auspac/parity/
 nl_baseline_snap.m's own NL_TAG snapshot procedure, run between the two stages); C-Q1M + NEG-1
-(nl4_e4a_controls.m, CWD dd_twin/model, called by name).
+(nl4_e4a_controls.m, CWD auspac/model, called by name).
 
-Usage: python3 apply_NL4E4a.py --stage {rb,model} [--root <dd_twin dir>]"""
+Usage: python3 apply_NL4E4a.py --stage {rb,model} [--root <auspac dir>]"""
 import argparse
 import pathlib
 import re
@@ -96,7 +96,7 @@ import sys
 
 SENT = 'ROW NL4-E4a'
 
-# Check-T-style claim phrases (dd_twin/aux/check_twin_claims.py CLASS_D_PHRASES and neighbours),
+# Check-T-style claim phrases (auspac/aux/check_auspac_claims.py CLASS_D_PHRASES and neighbours),
 # reproduced (not imported: this script must also work against a scratch clone) on the
 # apply_NL4E1.py precedent. A hit in NEWLY INSERTED text refuses the whole apply.
 CLAIM_PHRASE_RE = re.compile(
@@ -128,28 +128,28 @@ def edit(root, rel, pairs, sentinel_check=True):
 
 
 # ==================================================================================================
-# STAGE "rb": N0 only -- dd_twin/parity/twin_baseline.m, the RW1c launch rebase on res_AU_M_O.
+# STAGE "rb": N0 only -- auspac/parity/auspac_baseline.m, the RW1c launch rebase on res_AU_M_O.
 # ==================================================================================================
 def stage_rb(root):
-    N0_OLD = "        D = D - ybar;   % the uniform cyclical removal (0 unless TWIN_REBASE_YGAP=1)\n"
+    N0_OLD = "        D = D - ybar;   % the uniform cyclical removal (0 unless AUSPAC_REBASE_YGAP=1)\n"
     N0_NEW = (
-        "        if strcmp(RB{k,1}, 'res_AU_M_O') && ~strcmp(getenv('TWIN_REBASE_MLAUNCH'), '0')   % " + SENT + " (R116/R119): ON by default; '0' disables\n"
+        "        if strcmp(RB{k,1}, 'res_AU_M_O') && ~strcmp(getenv('AUSPAC_REBASE_MLAUNCH'), '0')   % " + SENT + " (R116/R119): ON by default; '0' disables\n"
         "            % " + SENT + ": the RW1c mechanism (register 1.-561) on the IMPORT target -- the LAUNCH-QUARTER distance replaces the\n"
         "            % window mean, so AU_M_O(-1) - log(AU_M(-1)) read at Q1 is -ybar whatever constant the target's OLS absorbs (R101(e)).\n"
         "            % FRACTION throughout (log levels, a log distance); no bridge.\n"
         "            Dmw = D;\n"
         "            Dm  = log(dbase_full{'AU_M'}(last).data) - dbase_full{'AU_M_O'}(last).data;\n"
-        "            assert(isfinite(Dm), 'twin_baseline " + SENT + ": no finite launch-quarter AU_M / AU_M_O');\n"
+        "            assert(isfinite(Dm), 'auspac_baseline " + SENT + ": no finite launch-quarter AU_M / AU_M_O');\n"
         "            fprintf('  %-14s " + SENT + " launch-quarter D = %+.10f replaces window mean %+.10f (diff %+.10f)\\n', 'AU_M', Dm, Dmw, Dm - Dmw);\n"
         "            D = Dm;\n"
         "        end\n"
-        "        D = D - ybar;   % the uniform cyclical removal (0 unless TWIN_REBASE_YGAP=1)\n"
+        "        D = D - ybar;   % the uniform cyclical removal (0 unless AUSPAC_REBASE_YGAP=1)\n"
     )
-    edit(root, 'parity/twin_baseline.m', [
+    edit(root, 'parity/auspac_baseline.m', [
         (N0_OLD, N0_NEW, 1, 'N0: RW1c launch rebase on res_AU_M_O'),
     ])
     print('apply_NL4E4a: --stage rb done (N0 only). Run control C-RB0 now, BEFORE --stage model:')
-    print('  NL_TAG=E4aRB0 NL_REF=E4apre matlab -batch "nl_baseline_snap" (CWD dd_twin/model)')
+    print('  NL_TAG=E4aRB0 NL_REF=E4apre matlab -batch "nl_baseline_snap" (CWD auspac/model)')
     print('  A breach of the row-scope bar (P7''s bounds, every quarter to Q200) is a STOP.')
 
 
@@ -158,20 +158,20 @@ def stage_rb(root):
 # ==================================================================================================
 def stage_model(root):
     # --------------------------------------------------------------------------------------------
-    # E1 (unchanged by the amendment): dd_twin/iad_weights.m -- export w.mu, the RAW (non-normalised)
+    # E1 (unchanged by the amendment): auspac/iad_weights.m -- export w.mu, the RAW (non-normalised)
     # import-content coefficients, for iad_exact_level.m.
     # --------------------------------------------------------------------------------------------
     IW_OLD = (
-        "% ⭑ THE ENERGY TWIN IS NO LONGER ABSENT -- it is built above (M5 STEP B+C, GATE 1).\n"
+        "% ⭑ THE ENERGY AUSPAC IS NO LONGER ABSENT -- it is built above (M5 STEP B+C, GATE 1).\n"
         "w.N = N;\n"
         "end\n"
     )
     IW_NEW = (
-        "% ⭑ THE ENERGY TWIN IS NO LONGER ABSENT -- it is built above (M5 STEP B+C, GATE 1).\n"
+        "% ⭑ THE ENERGY AUSPAC IS NO LONGER ABSENT -- it is built above (M5 STEP B+C, GATE 1).\n"
         "w.N = N;\n"
         "\n"
         "% " + SENT + ": the RAW (non-normalised) import-content coefficients, for\n"
-        "% dd_twin/iad_exact_level.m's log(Sum_j mu_j*D_j) -- the SAME primitives above, exported\n"
+        "% auspac/iad_exact_level.m's log(Sum_j mu_j*D_j) -- the SAME primitives above, exported\n"
         "% rather than only consumed by the normalisation that produced w.c/.ibnm/.../.ig.\n"
         "w.mu = struct('c', mu_c, 'ib', mu_ib, 'ih', mu_ih, 'g', mu_g, 'x', mu_x, 'ig', mu_ig, 'ibm', om_ibm);\n"
         "end\n"
@@ -186,7 +186,7 @@ def stage_model(root):
     # (F2: N_iad_tw's only other reader is imports.m:46, rewritten by N3, so it is retired outright.)
     # --------------------------------------------------------------------------------------------
     N1_OLD = "N_iad_tw\nw_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x w_iad_ig\n"
-    N1_NEW = "au_iad_lvl0   // " + SENT + ": the launch-level constant, dd_twin/iad_exact_level.m\n"
+    N1_NEW = "au_iad_lvl0   // " + SENT + ": the launch-level constant, auspac/iad_exact_level.m\n"
 
     # E3 (unchanged): the placeholder-value block -- remove the 7 retired assignments, placeholder
     # au_iad_lvl0 = 0 (imports.m sets the DERIVED value later).
@@ -239,7 +239,7 @@ def stage_model(root):
         E4_HDR_OLD +
         "  // [superseded " + SENT + "] \"unchanged\" described the WEIGHTS/PRIMITIVES, not the assembly: the\n"
         "  // equation below moved from the linear Sum_j w_j*log(D_j) to the EXACT log(Sum_j mu_j*D_j)\n"
-        "  // + au_iad_lvl0 (dd_twin/iad_exact_level.m). Same primitives, same WALL 10 guard.\n"
+        "  // + au_iad_lvl0 (auspac/iad_exact_level.m). Same primitives, same WALL 10 guard.\n"
     )
     E4_EQ_OLD = (
         "  AU_IAD_L = w_iad_c*log(AU_HH_COR) + w_iad_ibnm*log(AU_IB_NM) + w_iad_ibm*log(AU_IB_M)\n"
@@ -261,8 +261,8 @@ def stage_model(root):
     ])
 
     # --------------------------------------------------------------------------------------------
-    # E5 (unchanged): dd_twin/data/build_dbase.m -- AU_IAD_L's history via the new helper.
-    # AU_IAD_E_L (the energy twin, two lines below) is UNCHANGED (spec sec0).
+    # E5 (unchanged): auspac/data/build_dbase.m -- AU_IAD_L's history via the new helper.
+    # AU_IAD_E_L (the energy counterpart, two lines below) is UNCHANGED (spec sec0).
     # --------------------------------------------------------------------------------------------
     E5_OLD = (
         "AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM) + iadw.ibm*log(AU_IB_M) ...\n"
@@ -280,7 +280,7 @@ def stage_model(root):
     ])
 
     # --------------------------------------------------------------------------------------------
-    # E6 (unchanged): dd_twin/iad_exact_level.m -- NEW FILE.
+    # E6 (unchanged): auspac/iad_exact_level.m -- NEW FILE.
     # --------------------------------------------------------------------------------------------
     HELPER = root / 'iad_exact_level.m'
     if HELPER.exists():
@@ -289,7 +289,7 @@ def stage_model(root):
 % iad_exact_level -- """ + SENT + """ (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/
 % SPEC_NL4-E4a_AMENDMENT_R119.md sec1 N.6/E6): the EXACT import-content-weighted demand index,
 % log(Sum_j mu_j*D_j), against the RETIRED linear form Sum_j w_j*log(D_j) it replaces in
-% imports.mod's [name='AU_IAD_L'] equation (register §1.-78; dd_twin/iad_weights.m's mu/w
+% imports.mod's [name='AU_IAD_L'] equation (register §1.-78; auspac/iad_weights.m's mu/w
 % primitives, production's own I-O construction, unchanged). Called by data/build_dbase.m (the
 % history) and blocks/imports.m (the launch-level parameter au_iad_lvl0 and CONTROL C-IAD) -- ONE
 % definition, on the iad_weights.m precedent.
@@ -298,9 +298,9 @@ def stage_model(root):
 % series the retired linear law read (iad_weights.m's c/ibnm/ibm/ih/g/x/ig legs).
 %
 % k is the launch index. If omitted or empty, this function finds its own, on E3's OWN convention
-% (SPEC_NL4-E3_E4.md E3 sec1 item E1, dd_twin/ydom_launch_shares.m): the last index where every one
+% (SPEC_NL4-E3_E4.md E3 sec1 item E1, auspac/ydom_launch_shares.m): the last index where every one
 % of the seven series is finite, asserted to equal the last finite index of L.IB_M (the
-% twin_baseline launch, register §1.-628). E4a's own spec says explicitly to fall back to this
+% auspac_baseline launch, register §1.-628). E4a's own spec says explicitly to fall back to this
 % when NL4-E3 (a separate row) has not landed -- as of this row it has not, so build_dbase.m calls
 % this function without k.
 %
@@ -320,7 +320,7 @@ if nargin < 2 || isempty(k)
     k = find(allfin, 1, 'last');
 end
 assert(k == find(isfinite(L.IB_M), 1, 'last'), ...
-    'iad_exact_level: launch index disagrees with the twin_baseline launch (last finite AU_IB_M)');
+    'iad_exact_level: launch index disagrees with the auspac_baseline launch (last finite AU_IB_M)');
 
 exist_k = iw.c*log(L.HH_COR(k)) + iw.ibnm*log(L.IB_NM(k)) + iw.ibm*log(L.IB_M(k)) ...
         + iw.ih*log(L.IH(k)) + iw.g*log(L.G(k)) + iw.x*log(L.X(k)) + iw.ig*log(L.IG(k));
@@ -329,7 +329,7 @@ end
 """
     scan_claims(HELPER_TEXT, 'iad_exact_level.m (new file)')
     HELPER.write_text(HELPER_TEXT)
-    print('apply_NL4E4a: wrote iad_exact_level.m (dd_twin root)')
+    print('apply_NL4E4a: wrote iad_exact_level.m (auspac root)')
 
     # --------------------------------------------------------------------------------------------
     # N3: imports.m:46 -- CHECK A no longer reads pval('N_iad_tw') (F2); it recomputes the
@@ -347,7 +347,7 @@ end
 
     # E7A (unchanged): CHECK B/C rewritten on iw (spec item 5 bullet 2).
     E7A_OLD = (
-        "% CHECK B — the six twin weights sum to ONE (what makes \"unit elasticity\" a restriction\n"
+        "% CHECK B — the six auspac weights sum to ONE (what makes \"unit elasticity\" a restriction\n"
         "% on the index rather than on the index times an arbitrary scale).\n"
         "% ⭑ SEVEN weights since M5 STEP B+C: ig is UN-FOLDED onto its own series AU_IG.\n"
         "W6 = [pval('w_iad_c') pval('w_iad_ibnm') pval('w_iad_ibm') ...\n"
@@ -362,7 +362,7 @@ end
     E7A_NEW = (
         "% CHECK B — [superseded " + SENT + ": w_iad_c/ibnm/ibm/ih/g/x/ig are no longer .mod\n"
         "% parameters -- the equation now reads mu_iad_*/om_iad_ibm directly (CHECK C, below)] the\n"
-        "% seven twin weights, read from iad_weights.m (iw.c/.ibnm/.../.ig, NOT .mod parameters since\n"
+        "% seven auspac weights, read from iad_weights.m (iw.c/.ibnm/.../.ig, NOT .mod parameters since\n"
         "% this row), sum to ONE (what makes \"unit elasticity\" a restriction on the index rather than\n"
         "% on the index times an arbitrary scale).\n"
         "iw  = iad_weights();\n"
@@ -402,7 +402,7 @@ end
         "\n"
         "% ======================================================================\n"
         "% " + SENT + ": AU_IAD_L moves from the linear Sum_j w_j*log(D_j) (retired) to the EXACT\n"
-        "% log(Sum_j mu_j*D_j) + au_iad_lvl0 (imports.mod; dd_twin/iad_exact_level.m). au_iad_lvl0 is\n"
+        "% log(Sum_j mu_j*D_j) + au_iad_lvl0 (imports.mod; auspac/iad_exact_level.m). au_iad_lvl0 is\n"
         "% DERIVED so AU_IAD_L(launch) equals the retired linear form's own launch-quarter value\n"
         "% (R101(e)). CONTROL C-IAD (whole series) follows.\n"
         "% ======================================================================\n"
@@ -467,7 +467,7 @@ end
     # E7d (extended by N5): CHECK B/C print lines + the au_iad_lvl0 DERIVED report line + the
     # SEVEN mu_iad_*/om_iad_ibm PORTED report tags (N5 -- Check V needs these).
     E7D_OLD = (
-        "fprintf(fid, 'CHECK B the six twin weights sum to %.16f (wall |.-1| < 1e-14) : %s\\n', sum(W6), string(okB));\n"
+        "fprintf(fid, 'CHECK B the six auspac weights sum to %.16f (wall |.-1| < 1e-14) : %s\\n', sum(W6), string(okB));\n"
         "fprintf(fid, 'CHECK C .mod weights == ../iad_weights.m (the bridge''s own copy) : %s\\n\\n', string(okC));\n"
     )
     E7D_NEW = (
@@ -558,7 +558,7 @@ end
     check_collision()
 
     # ==============================================================================================
-    # Post-apply assertion (F2): N_iad_tw occurs 0 times under dd_twin/{blocks,data,gates,probes,
+    # Post-apply assertion (F2): N_iad_tw occurs 0 times under auspac/{blocks,data,gates,probes,
     # parity,aux} sources, excluding generated JSON. "Sources" is read as CODE, on the
     # nl6_c1b_controls.m precedent (`regexprep(strsplit(src, newline), '//.*', '')`, its own
     # code-lines-only idiom for exactly this question): a line comment DISCLOSING the retirement
@@ -600,7 +600,7 @@ end
                     hits.append(str(f.relative_to(root)))
         if hits:
             sys.exit(f'apply_NL4E4a: N_iad_tw still occurs in live code in {hits} -- F2 retirement incomplete')
-        print(f'apply_NL4E4a: N_iad_tw retirement PASSED: 0 live-code occurrences under dd_twin/{{{",".join(dirs)}}} (excl. JSON, generated +namespaces, comments)')
+        print(f'apply_NL4E4a: N_iad_tw retirement PASSED: 0 live-code occurrences under auspac/{{{",".join(dirs)}}} (excl. JSON, generated +namespaces, comments)')
 
     check_n_iad_tw_retired()
 
@@ -610,14 +610,14 @@ end
     print('  the pre-row AU_YHAT_NM_DEM / AU_Q_NM_DEM_L history save (C-YNMD''s other half);')
     print('  the joint-model C-LIVE (needs a MATLAB build/compile pass; C-LIVE-SRC above is the static substitute);')
     print('  pilot_gate WALL 10, Check H, HY-S, C-RB0 (all need a compiled model);')
-    print('  dd_twin/probes/bgp_probe.m:193 (hand-run; reads the now-removed w_iad_* by pval -- WILL')
+    print('  auspac/probes/bgp_probe.m:193 (hand-run; reads the now-removed w_iad_* by pval -- WILL')
     print('    error until hand-patched to read iad_weights().c/.ibnm/... instead; disclosed, not fixed);')
     print('  cpv_e4a.py (C-PV, the R126(b) widening) and nl4_e4a_controls.m (C-Q1M + NEG-1).')
 
 
 # ==================================================================================================
 # Mark PREREG_NL4_WAVE1.md:42 [superseded] -- "this one edits research/, resolve it relative to
-# --root's parent" (the spec amendment's own instruction; --root is the dd_twin dir, so its parent
+# --root's parent" (the spec amendment's own instruction; --root is the auspac dir, so its parent
 # is the scratch/repo root that also holds research/).
 # ==================================================================================================
 def mark_prereg_superseded(root):
@@ -625,7 +625,7 @@ def mark_prereg_superseded(root):
     if not prereg.is_file():
         sys.exit(f'apply_NL4E4a: PREREG_NL4_WAVE1.md not found at {prereg}')
     OLD = (
-        "- **E4a:** the D6 launch rebase is NOT built. `twin_baseline.m` is outside the spec's file "
+        "- **E4a:** the D6 launch rebase is NOT built. `auspac_baseline.m` is outside the spec's file "
         "list. The residual no-shock Q1 imports-target step equals Δconst, with ecm·Δconst "
         "= −2.57e-4 (the T0). **C-YNMD:** the histories of AU_YHAT_NM_DEM / AU_Q_NM_DEM_L move "
         "through the M5 fixed point; the spec bounds max|Δ| at 1e-3, and a breach STOPS the row. "
@@ -633,7 +633,7 @@ def mark_prereg_superseded(root):
     )
     NEW = (
         "- **E4a:** [superseded NL4-E4a] the D6 launch rebase IS built, as its own `--stage rb` "
-        "(N0, dd_twin/parity/twin_baseline.m), gated by control C-RB0, per ruling R126(a). The claim "
+        "(N0, auspac/parity/auspac_baseline.m), gated by control C-RB0, per ruling R126(a). The claim "
         "this bullet used to make -- \"the residual no-shock Q1 imports-target step equals Δconst\" "
         "-- was WRONG under the default baseline (SPEC_NL4-E4a_AMENDMENT_R119.md finding F1: the "
         "step is au_ecm_pac_m·Δconst = −2.57e-4 under res_carry='rebase''s default "
@@ -659,7 +659,7 @@ def main():
     ap.add_argument('--stage', required=True, choices=['rb', 'model'])
     ap.add_argument('--root', default=None)
     args = ap.parse_args()
-    root = pathlib.Path(args.root).resolve() if args.root else (pathlib.Path(__file__).resolve().parents[2] / 'dd_twin')
+    root = pathlib.Path(args.root).resolve() if args.root else (pathlib.Path(__file__).resolve().parents[2] / 'auspac')
     if not root.is_dir():
         sys.exit(f'apply_NL4E4a: --root {root} is not a directory')
 

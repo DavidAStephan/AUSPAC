@@ -29,7 +29,7 @@ and keeps every wall that tests correctness rather than resemblance.
 
 Three causes, all measured in the register, none of them the toolchain.
 
-1. **The wrong objective function.** The equivalence battery (`dd_twin/parity/equivalence_battery.m`)
+1. **The wrong objective function.** The equivalence battery (`auspac/parity/equivalence_battery.m`)
    scores every leg on sign, phase and magnitude against `dynare/pins/CURRENT_IRF_PINS.txt`, and
    `STANDING_CLAUSES.md` clause 3 kills a stage on any sign flip away from that certificate. Production
    is itself a model with disclosed defects on exactly the legs that keep flipping (its 10y operator,
@@ -58,7 +58,7 @@ Phases 8–10 below are mostly re-landing measured work under the right criterio
 
 ---
 
-## §1 DEFINITION OF DONE — one machine-checked scoreboard, `dd_twin/aux/check_three_regime.py`
+## §1 DEFINITION OF DONE — one machine-checked scoreboard, `auspac/aux/check_three_regime.py`
 
 Built in Phase 7 (row 7.2). It reads the artefacts the battery already writes and prints one
 scoreboard per regime. **The programme is finished when all six read PASS on one battery.**
@@ -135,7 +135,7 @@ production's REGIME=1 to MCE.
 ## §4 THE PHASES — ledger rows 7.x–12.x (`WORKFLOW_STATUS.md`)
 
 Each row: one prereg (§6's short form), one `apply_<row>.py` where a `.mod` moves, **one battery**,
-one register entry. Batteries are `zsh dd_twin/run_step.sh <TAG>` (~12–15 min including the PF half and
+one register entry. Batteries are `zsh auspac/run_step.sh <TAG>` (~12–15 min including the PF half and
 the class table). A row that runs no battery reports clause 1 and D1 **NOT MEASURED**.
 
 ### Phase 7 — reset the acceptance and pay the harness debts (no model change; 2 sessions)
@@ -143,7 +143,7 @@ the class table). A row that runs no battery reports clause 1 and D1 **NOT MEASU
 | row | what | acceptance |
 |---|---|---|
 | **7.1** | `class_bands.txt` **v2**: bands for all 12 arms × the 16 scored legs where any comparator publishes one, a **SIGN column** (AGREE+/AGREE−/SPLIT/NA), and **regime-specific rows** where the class publishes a fan (WP2965 backward/hybrid/MCE on `eps_i`; FR-BDF wp736 §6 three regimes; production R0/R2/R1 pins). Every cell cites its source page. Reads `D_cross_model_irf_comparison.md` §2 plus the two PDFs; nothing typed from memory | the file parses; Check U registers it; a control row with a deliberately wrong sign is caught by 7.2 |
-| **7.2** | `dd_twin/aux/check_three_regime.py` — the §1 scoreboard, MATLAB-free, run at the end of every battery and printed into the `.done` token. Ratchets: D2's INSIDE count per regime (no-shrink, disclosure), D3 (kill), D5 (kill) | self-test: a perturbed class table fails D2/D3 on cue; the live table prints the current counts |
+| **7.2** | `auspac/aux/check_three_regime.py` — the §1 scoreboard, MATLAB-free, run at the end of every battery and printed into the `.done` token. Ratchets: D2's INSIDE count per regime (no-shrink, disclosure), D3 (kill), D5 (kill) | self-test: a perturbed class table fails D2/D3 on cue; the live table prints the current counts |
 | **7.3** | **the ruling**: `STANDING_CLAUSES.md` v2 per §2 (append-only, register entry with §1.2 as ground), `clause3_scan.py` reads the SIGN column, the R8 block / FRAGILE lobe machinery retired, Phase 3 **un-parked**, the three-revert rule retired | register entry; `check_stage.py` accepts the new clause sha |
 | **7.4** | `class_table_probe.m` promoted into `run_step.sh` (it is the D2 instrument and today runs only by hand); its HY column must not read ABSENT (`eps_c` HY ramp death, row 5.6i's object, is fixed here or the arm is marked NOT MEASURED) | every battery writes `class_table_report.txt` |
 | **7.5** | PF harness repairs from the 2026-09-12 review: (i) lead-auxiliary terminal pin made explicit in `pf_solve_twin.m` (`AU_I_GAP(T+1)` from a one-step fixed point on the solved `AU_I_GAP(T)`, or a stated 0 gap — measured on the HY Q200 hump, which today classifies TERMINAL-ARTEFACT); (ii) `pf_solve_fp.m` header aligned to the held-fixed PESTAR doctrine; (iii) `build_joint_mce.m` anchor-override comment restated to the live spread (0.108); (iv) `pf_own_rate.m` spread wall guarded at zero drift (a driftless trend half is a legitimate REAL host, not a refusal); (v) the native cross-check Leg B harness (377-vs-376 map) repaired and run once | PF gates and both exhibits byte-identical where the pin is a no-op; the HY hump moves off Q200 or is attributed |

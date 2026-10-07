@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 10 (ledger 5.3) — SPLIT THE MISSES INTO PRODUCTION TICKETS AND TWIN STAGES
 Tag: (none — documentary; no MATLAB, no battery, no model file)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/aux/miss_split.py, dd_twin/aux/miss_split_report.txt, research/model_build/dd_twin_port/lean/ROW_5.3.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/aux/miss_split.py, auspac/aux/miss_split_report.txt, research/model_build/dd_twin_port/lean/ROW_5.3.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.3/
 
 ## Object
@@ -27,7 +27,7 @@ has been caught on eight times. The rule, by script over the §4 P-table's own t
 | P4 | every OPPOSED object is routed to a **twin stage, never a ticket** | OPPOSED means production missed the *other* way: it is twin-own of the worst kind and a ticket would misfile it |
 | P5 | ⚠ **MEASURED**: how many inherited objects end UNMAPPED, i.e. have **no production ticket in the P-table at all** | this is the number that says how much of §4's P-table is missing, and it is a result, not a failure |
 | P6 | no model file, no pin, no MATLAB; `mod_sha1` `737d70bf9331`; `dynare/` clean | documentary row |
-## VERDICT — 2026-09-07 (numbers from `dd_twin/aux/miss_split_report.txt`)
+## VERDICT — 2026-09-07 (numbers from `auspac/aux/miss_split_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⚠ **MISSED, THEN MET AFTER TWO FIXES TO MY OWN SCRIPT** | run 1 gave **25** objects: keying on `(shock, leg)` alone collapsed classes. Re-keyed on `(shock, leg, class)` ⇒ **28: 12 / 5 / 11**. Run 2 still mis-parsed one-sided bands (finding 4); after both fixes the counts hold |

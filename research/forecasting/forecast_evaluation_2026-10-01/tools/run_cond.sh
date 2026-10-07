@@ -10,7 +10,7 @@ for O in $(python3 -c "import sys; sys.path.insert(0,'$FE/tools'); import score;
   C=$SCR/T2_$O/AUSPAC; OUT=$FE/runs/cond/T2/$O
   if ! grep -q 'WALLS PASS' $FE/runs/exante/T2/$O/walls.txt 2>/dev/null || [[ ! -d $C ]]; then echo "$(date '+%F %T') $O skipped (no passing T2 run or no clone)" >> $LOG; continue; fi
   python3 $FE/tools/make_legs.py $O > /dev/null
-  (cd $C && TWIN_DATA_END=$O FE_ORIGIN=$O FE_TIER=T2 FE_OUT=$OUT FE_LEGS=$OUT/legs.txt /Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('$FE/tools'); cd('dd_twin/model'); forecast_eval_origin" > $OUT/fe.log 2>&1)
+  (cd $C && AUSPAC_DATA_END=$O FE_ORIGIN=$O FE_TIER=T2 FE_OUT=$OUT FE_LEGS=$OUT/legs.txt /Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('$FE/tools'); cd('auspac/model'); forecast_eval_origin" > $OUT/fe.log 2>&1)
   echo "$(date '+%F %T') $O: $(tail -1 $OUT/walls.txt | cut -c1-120)" >> $LOG
 done
 echo "cond done $(date '+%F %T')" >> $LOG

@@ -12,8 +12,8 @@ printed three legs that were failing or aborting, plus two guards that failed in
 1. `run_step_fast.sh`, `run_step.sh`: the three MATLAB legs removed; their reports removed from the token block.
 2. `run_guard_sweep.sh`: Checks Z (`check_equivalence`) and Q (`check_pin_freshness`) removed.
 3. **The last measured run is sealed.** The three reports plus `equivalence_legs.csv` are `git mv`'d into
-   `dd_twin/parity/retired_parity_L135A/`, together with the Z and Q outputs run on 2026-09-25 against L135A's reports and
-   the L135A phase-attribution log, under a `MANIFEST.txt` (sha256 per file). A hand re-run writes `dd_twin/parity/*.txt`,
+   `auspac/parity/retired_parity_L135A/`, together with the Z and Q outputs run on 2026-09-25 against L135A's reports and
+   the L135A phase-attribution log, under a `MANIFEST.txt` (sha256 per file). A hand re-run writes `auspac/parity/*.txt`,
    which nothing reads.
 4. **Readers re-pointed, not left reading stale files** (found by grepping every consumer before the move):
    - `check_twin_irf.py` (Check U) stages 1 / 1b / class-bands block read the sealed copies. They guard doc claims that quote
@@ -27,13 +27,13 @@ printed three legs that were failing or aborting, plus two guards that failed in
    - `check_three_regime.py`: D6 reads nothing and prints `RETIRED` with the sealed location. The `equiv` and `magpin`
      artefacts are dropped from its freshness list. D6 was never in the exit conjunction (`lines[:6]`), so no verdict logic
      changes.
-5. `dd_twin/README.md`: the Check Z passage is marked `[superseded]` with the retirement line.
+5. `auspac/README.md`: the Check Z passage is marked `[superseded]` with the retirement line.
 
 **Acceptance (workflow §3 P0).** "The next battery's guard sweep has no standing FAIL and no ABORTED; `check_three_regime.py` no
 longer prints D6's equivalence line as if it scored anything."
 
 **Measured (2026-09-25, on the model of record):**
-- `zsh dd_twin/aux/run_guard_sweep.sh`: **every guard PASS** (24 guards; Check A GREEN). Before the change: Z FAIL (48), Q FAIL
+- `zsh auspac/aux/run_guard_sweep.sh`: **every guard PASS** (24 guards; Check A GREEN). Before the change: Z FAIL (48), Q FAIL
   (31 + 2 drift).
 - `check_three_regime.py`: exit 0; D0 OPEN (21 standing, none new); D1–D5 as L135A; `D6 prod. parity RETIRED`.
 - `class_table_probe.m`: `checkcode` reports 0 syntax errors. **Not yet executed.** Its first execution is the next landing

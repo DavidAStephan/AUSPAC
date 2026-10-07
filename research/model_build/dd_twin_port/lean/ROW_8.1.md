@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: adb82db6 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-12 -->
 # ROW 8.1 — production's NFA block and its FEER leg, RE-LANDED under the v2 clause set
 Tag: L51A
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ eab3e7a3   <!-- v2 -->
-Files: dd_twin/blocks/financial.mod, dd_twin/blocks/financial.m, dd_twin/model/consumption_joint.mod, dd_twin/model/consumption_joint_pf.mod, dd_twin/model/consumption_joint_mce.mod, dd_twin/model/consumption_joint_hyb.mod, dd_twin/simulation/estimation/financial/model.inc, dd_twin/simulation/estimation/financial/endogenous.inc, dd_twin/simulation/estimation/financial/exogenous.inc, dd_twin/simulation/estimation/financial/parameter-values.inc, research/model_build/dd_twin_port/lean/ROW_8.1.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ eab3e7a3   <!-- v2 -->
+Files: auspac/blocks/financial.mod, auspac/blocks/financial.m, auspac/model/consumption_joint.mod, auspac/model/consumption_joint_pf.mod, auspac/model/consumption_joint_mce.mod, auspac/model/consumption_joint_hyb.mod, auspac/simulation/estimation/financial/model.inc, auspac/simulation/estimation/financial/endogenous.inc, auspac/simulation/estimation/financial/exogenous.inc, auspac/simulation/estimation/financial/parameter-values.inc, research/model_build/dd_twin_port/lean/ROW_8.1.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_8.1/
 <!-- ⚠ NOT snap_3.7/: financial.mod has moved since 3.7 (row 7.6 added `+AU_TP_GAP`), so 3.7's
      snapshot no longer hashes == HEAD and check_stage S3 would fail on it. snap_8.1/ is the
@@ -176,15 +176,15 @@ unattributed PF sign leg, rather than on the two ratchets R49 retired.
 ---
 
 ## ATTEMPT 3 — PREREG, battery `L70A` (2026-09-13, register §1.-414)
-<!-- Written 10:05, two minutes after `zsh dd_twin/run_step.sh L70A` was launched at 10:04:09 and
+<!-- Written 10:05, two minutes after `zsh auspac/run_step.sh L70A` was launched at 10:04:09 and
      while its FIRST leg (run_pilot) was still solving. NO L70A artefact existed or was read when
      these predictions were written; the facts cited below are all from L51A/L55A, which are
      archived. The launch-before-prereg ordering is stated rather than concealed: the model edit
      under test is the PREVIOUS session's, already on the tree, and nothing in this attempt's own
      edits touches a `.mod`. -->
-Tag: L70A   ·   Clauses: `dd_twin/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
-New this attempt: `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_R49a.py`, `dd_twin/parity/monetary_irf.m`,
-`dd_twin/parity/pf_monetary_irf.m` (one line each), `dd_twin/model/pf_map_twin.m` (comment only).
+Tag: L70A   ·   Clauses: `auspac/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
+New this attempt: `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_R49a.py`, `auspac/parity/monetary_irf.m`,
+`auspac/parity/pf_monetary_irf.m` (one line each), `auspac/model/pf_map_auspac.m` (comment only).
 ⛔ **No `.mod`, no coefficient, no pin, no tolerance.** Row 8.1's port itself is byte-unchanged from
 attempt 2.
 

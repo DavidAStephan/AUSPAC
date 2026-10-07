@@ -25,7 +25,7 @@ by the 2026-08-30 structural-mode change — 8.137e-03 was the retired tail-mode
 `[stated]` The three exhibits derive their own PESTAR trend-ON via `pf_exhibit_setup`
 (`twin_baseline(2*T)` defaults) — NOT touched by this pass.
 
-## THE EDIT (all in `dd_twin/probes/pf_phase2_probe.m`; no model file moves)
+## THE EDIT (all in `auspac/probes/pf_phase2_probe.m`; no model file moves)
 1. The historical trend-off SEED solve (`:299`) STAYS — it still solves (the ruling's
    "the `aH` trend-off solve can stay as the pinned historical record where it still
    solves").

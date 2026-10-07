@@ -5,7 +5,7 @@
 Scope B of the 2026-09-02 audit. Production is `dynare/au_pac.mod` (4315 lines, compiled object
 `dynare/aux/model_object.json`, `model_facts.py --check` = **FRESH**, `mod_sha1
 81152876…`, build stamp `REGIME=0 BEVERIDGE=None COMFX=0 OPS=0`, **430 endo / 92 exo / 735
-param**). The twin is `dd_twin/model/consumption_joint.mod` (2728 lines, 290 tagged equations,
+param**). The twin is `auspac/model/consumption_joint.mod` (2728 lines, 290 tagged equations,
 `twin_model_object.json` counts **358 endo / 121 exo / 713 param**).
 
 > ⚠ `CLAUDE.md` states the compiled object holds "740 params / 438 endo / 93 exo". The live
@@ -15,13 +15,13 @@ param**). The twin is `dd_twin/model/consumption_joint.mod` (2728 lines, 290 tag
 ## 0. Method and evidence grading
 
 Every parameter value below was read from `dynare/aux/model_object.json` (production) or
-`dd_twin/aux/twin_model_object.json` (twin) — **never from prose**, per the investigation
+`auspac/aux/auspac_model_object.json` (twin) — **never from prose**, per the investigation
 protocol. Equations were read line by line from both `.mod` files. `[stated]` = directly
 supported by a code line or an artefact I read; `[inferred]` = a conclusion I drew from those.
 
-Artefacts read rather than re-derived: `dd_twin/parity/monetary_irf_report.txt`,
-`dd_twin/parity/equivalence_report.txt`, `dd_twin/blocks/{prices,financial,supply,wages,policy}.mod`
-and their `*_block_report.txt`, `dd_twin/aux/coverage_map_pin.txt`,
+Artefacts read rather than re-derived: `auspac/parity/monetary_irf_report.txt`,
+`auspac/parity/equivalence_report.txt`, `auspac/blocks/{prices,financial,supply,wages,policy}.mod`
+and their `*_block_report.txt`, `auspac/aux/coverage_map_pin.txt`,
 `research/comparators/ecb_shock_comparison_2026-08-18/ECB_SHOCK_COMPARISON_2026-08-18.md`.
 Family reference: `research/comparators/ECBMC_APPENDIX_E_F_REFERENCE.md`, `references/ecb-base.pdf`
 (WP 2315), `references/wp736.pdf` (FR-BDF), `references/ecb-re-base.pdf` (WP 2965).
@@ -122,7 +122,7 @@ which carries the cyclical labour share that production deliberately excludes. *
 coefficient (0.3488, `= gamma_ulc_nm` exactly) sits on an object production does not have.**
 `[stated]`
 
-This is not a hypothetical. `dd_twin/blocks/prices.mod:113-121` diagnoses precisely this
+This is not a hypothetical. `auspac/blocks/prices.mod:113-121` diagnoses precisely this
 mechanism — *"With ACTUAL ULC there, a downturn raised the desired price level PERSISTENTLY,
 because employment falls less than output (the twin's own estimated elasticity is 0.67),
 measured productivity falls, and ULC = W − prod rises"* — and fixes it **in the TARGET**
@@ -993,7 +993,7 @@ scoped to what the ruling does *not* cover — see §G.
 | **7** | PROD | **`piQ_dom`'s comment names three consumers it does not have.** `:2348-2349` says *"Consumed by food/trimmed-mean/pi_c SR"*; the live readers are `rw_gap :3192` and `pi_au_trim :3326` only — `pi_c :3063` reads `pQ_level_nm` differences and `p_food_star_level :3291` reads `pQ_level_nm`. Check E's grammar covers *"feeds nothing live"*, not *"is consumed by A, B, C"*. It also over-states §1.-272's mechanism: `pi_c` never touches `piQ_dom`, so the mining slice is kept out of the CPI more directly than the register's phrasing implies. `[stated]` | Correct the comment to the two real readers; extend `check_structural_claims.py` to parse `Consumed by X/Y/Z` as a reader-set assertion (same closure machinery, new claim shape). ⭐ Note this connects to an unrecorded lead: the inventory gives `piQ_dom` (`:2350`) **`blocker = NONE, wave = 1`**, reading only `pQ_level` and `p_Qm_level`, and it has no coverage-pin row — `FINDINGS_MINING_VA_DEFLATOR.md:219` forward-references a "§A5" that does not exist. |
 | **8** | BOTH | **⚠ `tau_GST_gap`'s unit class is OPEN and its two live readers disagree — one of them hides a 100.** §1.-195(10): `b_G`'s `w_c = 0.55` implies FRACTION; `pi_c`'s `alpha_GST = 0.05` (and `stderr 0.10`) imply PERCENT. *"One of `w_c`/`alpha_GST` is a DERIVED COEFFICIENT HIDING A 100."* The twin inherits both (`au_pc_gst = 0.05` at `:2307`, with the GST leg also in `AU_PQ_HAT :2199` at `au_pq_hat_gst = 0.05`). Same class as item 2 and still unresolved. `[stated]` | Resolve it on the estimator artefact — recover which of `w_c` / `alpha_GST` was fitted on which scale — then write the surviving one's class into the declaration and assert it. Until then neither the CPI's GST leg nor the fiscal one should be quoted as a magnitude. |
 | **9** | TWIN | **`b_ECM_pc = 0.03` is dropped on two grounds, and one of them has gone stale.** `prices.mod:963-970` says the leg cannot be written because `AU_P_M_L` is the composite import price, a different object from production's `p_M_ne_level` — **`AU_P_M_NE_L` now exists at `:2267-2268` and is that object exactly**, with `AU_P_QNM_L :2247` as the other half. The *operative* ground (§1.-268 built it, measured it, reverted on kill clause 3; `prices.mod:1456-1458`) stands. `[stated]` | Strike the constructibility half of the note; leave only the measured-and-reverted ground so the debt reads honestly. ⚖ Per driver §3.2a and §1.-274(6), **3b is not the place to re-open the leg** — re-price it after item 1, when the import half of `p_C_star_level` can actually move. Family note: this is the leg that makes production's CPI FR-BDF-canonical (eq. 79-80). |
-| **10** | BOTH | **Five artefacts in this scope describe objects the code no longer has.** (a) `wages.mod:69` and `coverage_map_pin.txt:372` say `AU_RW_L` deflates by `AU_PQ` / *"CPI inflation"*; `:2319` uses `log(AU_PQ_NM)` — the code is right. (b) `prices.mod:92-93` + `prices_block_report.txt:52` mis-describe `dln_ulc`. (c) `frozen_states_pin.txt`'s `AU_PI_M` row says *"the twin has no import-price block"* — false since §1.-264. (d) `dd_twin/parity/shock_legs.m:19` says *"piQ / p_Qm_level / pi_Q_m are all UNADJUDICATED"* — false since §1.-271 pinned two of them PORT. (e) `coverage_map_pin.txt:57` justifies the `AU_PIW_GAP` SUBST by *"the twin demeans wage growth by a SAMPLE MEAN"*; the live law at `:2196` demeans by `AU_PIBAR` and `AU_PROD_TR`, both endogenous. `[stated]` | (c) and (d) sit inside **guard pins and a parity instrument**, where §1.-270's lesson says nothing sweeps them — fix those two first. Then build the twin-side analogue of Check G: a MATLAB-free regex check over `dd_twin/blocks/*.mod`, `dd_twin/aux/*_pin.txt` and `dd_twin/parity/*.m` that re-derives each quoted claim about the joint model from the compiled joint model, and ratchets. There is currently **no guard of any kind** on twin-side prose. |
+| **10** | BOTH | **Five artefacts in this scope describe objects the code no longer has.** (a) `wages.mod:69` and `coverage_map_pin.txt:372` say `AU_RW_L` deflates by `AU_PQ` / *"CPI inflation"*; `:2319` uses `log(AU_PQ_NM)` — the code is right. (b) `prices.mod:92-93` + `prices_block_report.txt:52` mis-describe `dln_ulc`. (c) `frozen_states_pin.txt`'s `AU_PI_M` row says *"the twin has no import-price block"* — false since §1.-264. (d) `auspac/parity/shock_legs.m:19` says *"piQ / p_Qm_level / pi_Q_m are all UNADJUDICATED"* — false since §1.-271 pinned two of them PORT. (e) `coverage_map_pin.txt:57` justifies the `AU_PIW_GAP` SUBST by *"the twin demeans wage growth by a SAMPLE MEAN"*; the live law at `:2196` demeans by `AU_PIBAR` and `AU_PROD_TR`, both endogenous. `[stated]` | (c) and (d) sit inside **guard pins and a parity instrument**, where §1.-270's lesson says nothing sweeps them — fix those two first. Then build the twin-side analogue of Check G: a MATLAB-free regex check over `auspac/blocks/*.mod`, `auspac/aux/*_pin.txt` and `auspac/parity/*.m` that re-derives each quoted claim about the joint model from the compiled joint model, and ratchets. There is currently **no guard of any kind** on twin-side prose. |
 
 ### Also noted, below the line
 

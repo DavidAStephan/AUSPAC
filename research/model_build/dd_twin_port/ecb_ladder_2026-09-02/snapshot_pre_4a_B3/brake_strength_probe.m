@@ -23,18 +23,18 @@
 % family CAN move the level at all, not what a coefficient should be: a brake that cannot close
 % the level at 25x will not close it at a defensible value. Nothing here is a proposal.
 %
-% ⚠ twin_baseline is re-run INSIDE each leg, after the override, so each counterfactual
+% ⚠ auspac_baseline is re-run INSIDE each leg, after the override, so each counterfactual
 % re-inverts its own history rather than borrowing the shipped inversion.
 %
 % NOTHING IS CHANGED. Every override is restored and the restoration is ASSERTED at the end.
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with probes/ on the path.
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with probes/ on the path.
 % Judge by brake_strength_probe_report.txt's final token, never the exit code (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'brake_strength_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'brake_strength_probe: CWD must be auspac/model');
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'brake_strength_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin BRAKE-STRENGTH PROBE (§1.-103 step 3a; rule DECISION_RULE_E.md, PRE-REGISTERED)\n');
+frep('dd-auspac BRAKE-STRENGTH PROBE (§1.-103 step 3a; rule DECISION_RULE_E.md, PRE-REGISTERED)\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
 T       = 200;
@@ -81,7 +81,7 @@ for k = 1:numel(LEGS)
     R(k).id = L.id; R(k).lab = L.lab; R(k).fam = L.fam;
     for j = 1:numel(L.nms), set_param_value(L.nms{j}, keep.(L.nms{j}) * L.mult); end
     try
-        [init, innov0, ~, last] = twin_baseline(T);
+        [init, innov0, ~, last] = auspac_baseline(T);
         sim = simul_backward_model(init, T, innov0);
         rs  = (last+1):(last+T);
         yg  = sim.AU_Y_GAP(rs).data;

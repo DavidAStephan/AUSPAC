@@ -25,7 +25,7 @@ average -- checked FIRST so it can never be shadowed -- and UNKNOWN for an unrel
 import os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-F = os.path.join(ROOT, 'dd_twin', 'aux', 'check_mce_form.py')
+F = os.path.join(ROOT, 'auspac', 'aux', 'check_mce_form.py')
 
 OLD = "FIN_OFF_PAT = re.compile(r'^\\s*AU_I10Y_GAP\\s*=\\s*au_i10y_i0\\*AU_I_GAP', re.M)"
 NEW = ("# ⭐⭐⭐ ROW 8.2 (2026-09-13, register §1.-416): the BACKWARD law's left-hand side is now EITHER the\n"

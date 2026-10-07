@@ -1,4 +1,4 @@
---- dd_twin/blocks/employment.m	2026-09-28 15:53:22
+--- auspac/blocks/employment.m	2026-09-28 15:53:22
 +++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/c03fa17b-ee30-4de7-973d-c185b2bd0ee9/scratchpad/mw56_twin/dd_twin/blocks/employment.m	2026-09-30 10:03:42
 @@ -205,6 +205,14 @@
  cL1 = cnd_b(strcmp(cnd_nm, 'au_n_pac_L1')); tL1 = cnd_t(strcmp(cnd_nm, 'au_n_pac_L1'));
@@ -36,7 +36,7 @@
 +% and growth legs), the eight dummy estimates, and the excluded quarters. The generator asserts every anchor exactly once.
 +global M_ oo_ options_
 +Msave = M_; osave = oo_; opsave = options_;
-+here = pwd; assert(isfile(fullfile(here, 'employment.mod')), 'employment_xcovid_nls: CWD must be dd_twin/blocks');
++here = pwd; assert(isfile(fullfile(here, 'employment.mod')), 'employment_xcovid_nls: CWD must be auspac/blocks');
 +src = fileread(fullfile(here, 'employment.mod'));
 +Q = {'2020Q1','2020Q2','2020Q3','2020Q4','2021Q1','2021Q2','2021Q3','2021Q4'};
 +dn = cellfun(@(q) ['AU_D' q(3:4) q(5:6)], Q, 'UniformOutput', false);      % AU_D20Q1 ...

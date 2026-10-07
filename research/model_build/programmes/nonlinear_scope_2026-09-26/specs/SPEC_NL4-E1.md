@@ -7,7 +7,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
 ## §0 The object
 
 **Current form** [S]
-- Block source: `dd_twin/blocks/fiscal.mod:863-866`:
+- Block source: `auspac/blocks/fiscal.mod:863-866`:
   `AU_YH_INC_AGG = (au_w_sav_l*AU_WT_H_REAL_GAP + au_w_sav_t*(AU_TR_H_REAL_GAP - AU_TR_H_FISC) + au_w_sav_p*AU_PROP_H_REAL_GAP)/(Σw)`.
   This is an IDENTITY with no residual. The joint model carries it at `consumption_joint.mod:2921-2922`.
 - Weights: w = 0.896 / 0.154 / 0.132 (joint :1851-1853), sum 1.182. Normalised shares σ_A = 0.758037 / 0.130288 / 0.111675.
@@ -21,7 +21,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
 - `AU_HH_TARGET` (joint :2163), four tilts each netted against `AU_YH_INC_AGG(-1)`. The aggregate loading is −(β_cl+β_ct+β_cp+au_c_w) = −(0.513484 + 0 + 0.093708 + 0.119332) = **−0.726524**.
   - β_ct = 0 is Check X S4 EXPECTED (twin_structure_pin:167). **Not re-opened; this row does not touch it.**
 - `AU_YH_DIS_REP` (fiscal.mod:871-873, joint :2925), a reporting sink.
-- Nothing else. The object is host-only (consumption.mod:733-737): no belief companion, h-vector, PV literal, `h_pac_*` slot or Tier-3-style obligation reads it. A grep of `dd_twin/**/*.inc` finds only `simulation/estimation/{fiscal,consumption}` [S].
+- Nothing else. The object is host-only (consumption.mod:733-737): no belief companion, h-vector, PV literal, `h_pac_*` slot or Tier-3-style obligation reads it. A grep of `auspac/**/*.inc` finds only `simulation/estimation/{fiscal,consumption}` [S].
 
 **History** [S]
 - Built in `fiscal.m:458` and `:492-493`, with `yhd` at `:499`. Window `q0 = f7t0−1 .. f7t1`: 0 at q0 (`:454-457`), NaN outside (`Z2`).
@@ -82,7 +82,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
     - K-C: J(c, c, c) = 0 to 1e-15 for c = 0.1.
     - K-NEG: J on a dispersed vector must be > 0.
   - Rule (SCOPE §2.1, fixed now): **CLOSE-LOW (not converted)** iff no-shock max_t 0.726524·J_t < 1e-4 **and** on every arm max_t 0.726524·|ΔJ_t| < 0.01·max_t|Δ AU_HH_TARGET_t|. Otherwise build.
-- **E1 `dd_twin/blocks/fiscal.mod`.** Anchor, three lines verbatim:
+- **E1 `auspac/blocks/fiscal.mod`.** Anchor, three lines verbatim:
   `  AU_YH_INC_AGG = (au_w_sav_l*AU_WT_H_REAL_GAP` / `                 + au_w_sav_t*(AU_TR_H_REAL_GAP - AU_TR_H_FISC)` / `                 + au_w_sav_p*AU_PROP_H_REAL_GAP)/(au_w_sav_l + au_w_sav_t + au_w_sav_p);`
   becomes:
   ```
@@ -101,7 +101,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
 - **E3 `fiscal.mod`.** The anchor `  // component (production's Ricardian netting). IDENTITY.` is followed by:
   `  // ROW NL4-E1: the EXACT log of the share-weighted levels sum; production's weighted average is its first-order form. A common move passes 1:1 in both.`
   It contains no Check T claim phrases.
-- **E4 `dd_twin/blocks/fiscal.m`.** Anchor, two lines verbatim:
+- **E4 `auspac/blocks/fiscal.m`.** Anchor, two lines verbatim:
   `    yhi(t)  = (pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*(trh(t) - trH(t)) ...` / `             + pval('au_w_sav_p')*prh(t))/wsum;`
   becomes:
   ```
@@ -230,7 +230,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
 
 1. **§3 item 5, C-LIVE: order-independent.** Dynare re-serialises the joint text (`build_joint.m:23`) and reorders terms. On the `[name='AU_YH_INC_AGG']` equation line of consumption_joint.mod, each of these tokens must occur **exactly once**: `log(`, `exp(AU_WT_H_REAL_GAP)`, `exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC)` and `exp(AU_PROP_H_REAL_GAP)`. The negative arm stays: `(AU_PROP_H_REAL_GAP*au_w_sav_p+` must occur 0 times; it is 1 today, so the arm can be seen to fail.
 2. **§1 E6 and P1: the arm-L bar is now calibrated on a measurement, not on inventory prose.**
-   - The verifier's measurement is on `dd_twin/data/dbase_updated.mat` (pilot 2026-09-27 06:23).
+   - The verifier's measurement is on `auspac/data/dbase_updated.mat` (pilot 2026-09-27 06:23).
    - History PROP gap min is −0.6498. History **J max is 1.255e-2** at obs 36 (WT −0.2007 is co-negative, so dispersion is below the (0,0,−0.65) known answer). 56 of 122 observations exceed 1e-3, and J at launch is 5.8e-7.
    - C-E1 arm L (> 1e-3) holds with a 12.5× margin. **P1 is amended** to "C-E1 prints a history max ≈ 1.26e-2 (the measured value) and launch |J| ≤ 1e-6". The "0.018–0.03" is [superseded, Amendment 1].
 3. **§2, the W3E-R base, and ε's definition.**
@@ -238,7 +238,7 @@ Marks: [S] = read in code or data at the cited line; [I] = inferred; [A] = assum
    - ε is **growth over growth**: max over the forward envelopes [W_start, Q205] of |δ(0.7265·J)| / |δ(dTGT)|, with δ = the first difference of the deviation. This is what the corrected T0 script computes.
    - T0 (R0-indicative, on blob ebd983ad09be = L158A + NL6-C1b) reads ε 1.49 %, giving |Δρ| ≤ 5.9e-4.
 4. **§4 clause 3 carries R8 and §1.-299 verbatim**, marked **in force but inert, instrument retired at §1.-580** (the D6 parity battery; SPEC_LD1:112's reading; no register entry empties the block).
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b), carried forward:** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
 
 **Disclosures carried into the adjudication (not stops):**

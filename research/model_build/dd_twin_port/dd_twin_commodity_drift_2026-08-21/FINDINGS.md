@@ -102,7 +102,7 @@ step (ii) to re-read.
   β = 0.98) so the tracked generated models carry the new mining block; their stale
   gitignored compile dirs removed. **The PF probes were NOT re-run** — that is ITEM 3
   item 4, deliberately after ITEMs 1–2.
-* `run_pilot.m`'s header and `dd_twin/README.md` updated where they asserted the
+* `run_pilot.m`'s header and `auspac/README.md` updated where they asserted the
   tot_parking token is `WALL FAILURE` — a stale expected token would misjudge the next
   run (§1.-2's lesson applied to comments).
 
@@ -111,7 +111,7 @@ step (ii) to re-read.
 # ITEM 2 — the terminal-regime `g_prod`, measured both ways, PICKED NEITHER
 
 Separate pass, run after ITEM 1 was adjudicated. Rule pre-registered in
-`DECISION_RULE_item2.md`; probe `dd_twin/probes/eff_regime_probe.m`, report token
+`DECISION_RULE_item2.md`; probe `auspac/probes/eff_regime_probe.m`, report token
 `EFF REGIME PROBE: MEASURED` (stamp 18:00). `twin_baseline` gains **`opts.eff_regime`**,
 default **`'full'`** — the shipped behaviour is unchanged and the option is asserted INERT
 when `opts.trend` is false (control C1: max|diff| exactly 0). Under `'terminal'` the

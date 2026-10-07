@@ -8,7 +8,7 @@ is replaced by the FLOW: the real wage bill against its trend,
 launch-window mean of the flow equals the proxy's (no launch jump). The residual stays for HISTORY only (0 on the projection).
 """
 import pathlib, sys
-MODEL = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin' / 'model'
+MODEL = pathlib.Path(__file__).resolve().parents[2] / 'auspac' / 'model'
 src = (MODEL / 'consumption_joint.mod').read_text()
 old = '\tAU_WT_H_REAL_GAP =  au_rho_wth*AU_WT_H_REAL_GAP(-1)+AU_Y_GAP(-1)*au_alpha_wth_y+au_alpha_wth_u*AU_U_GAP(-1)/100+au_alpha_wth_payg*AU_TAU_PAYG_GAP(-1)+res_AU_WT_H;\n'
 if src.count(old) != 1: sys.exit('make_ig7t0_scratch: AU_WT_H_REAL_GAP anchor')

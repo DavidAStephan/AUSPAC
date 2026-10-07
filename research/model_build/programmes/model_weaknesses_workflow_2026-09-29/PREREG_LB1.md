@@ -44,7 +44,7 @@ The employment host reaches every arm through market employment → u-gap → ru
 ---
 
 ## AMENDMENT 1 (2026-09-30, after verifier read (a) returned STOP; written BEFORE the apply ran on the tree and before any gate)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 0955470c980d.
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 0955470c980d.
 1. **The build test's statistic is corrected to R153's own:** the class-table cell eps_g/unemployment_rate_pp is an argmax of |u| over the
    class window, not the minimum over Q1–Q8. `tools/mw3_lb1_effect.m` now prints the CLASS STATISTIC (argmax |u| over Q1–Q160).
    Re-measured (`evidence/mw3/lb1_effect_classwindow.txt`): record −0.541 @Q2; ex-2020–21 dy + L1 −0.461 @Q8 (the Q12+ lobe is

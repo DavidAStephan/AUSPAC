@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """apply_IG0.py -- ROW IG0 (register 1.-529): the discrepancy account, the income-side scaffolding, the WALL-IN-WAITING and the leak report.
-Spec: ROW_IG0_SPEC.md beside this file. Edits the dd_twin tree ONCE; every anchor is asserted to occur exactly once, and the script
+Spec: ROW_IG0_SPEC.md beside this file. Edits the auspac tree ONCE; every anchor is asserted to occur exactly once, and the script
 REFUSES to run on a tree that already carries its sentinel (register 1.-522: an apply script re-run on an edited tree put ten duplicate
 declarations into imports.mod). Usage:  python3 apply_IG0.py [--root <AUSPAC repo root>]   (never with stderr suppressed)."""
 import os, sys
 
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 if '--root' in sys.argv: root = os.path.abspath(sys.argv[sys.argv.index('--root') + 1])
-DD = os.path.join(root, 'dd_twin')
+DD = os.path.join(root, 'auspac')
 SENT = 'ROW IG0 (register 1.-529)'
 
 def edit(rel, pairs, sent=True):
@@ -44,7 +44,7 @@ AU_TLS_N = AU_XR_TLS*(au_tlsp_c*AU_EN_C + au_tlsp_ibx*AU_EN_IB + au_tlsp_ih*AU_E
 AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N;   // the NOMINAL discrepancy. REPORT, never a wall: it closes only if the VA deflators and the expenditure deflators are IO-consistent, which is the price side (PEER-A pg to pst, row IG8), not this module
 
 [name='AU_COE_M', type='longrun']
-AU_COE_M = AU_W*AU_N_M;   // THE INCOME SIDE: compensation of employees by sector at the AGGREGATE wage -- no sector wage LEVEL exists in the twin (disclosed). Dwellings employ nobody (ownership of dwellings, goal G7), so there is no AU_COE_DW
+AU_COE_M = AU_W*AU_N_M;   // THE INCOME SIDE: compensation of employees by sector at the AGGREGATE wage -- no sector wage LEVEL exists in the auspac (disclosed). Dwellings employ nobody (ownership of dwellings, goal G7), so there is no AU_COE_DW
 
 [name='AU_COE_NMK', type='longrun']
 AU_COE_NMK = AU_W*AU_N_NMK;

@@ -7,9 +7,9 @@ for finOn = [true false]
   s = regexprep(src0, 'FIN_DEFAULT = (true|false);', sprintf('FIN_DEFAULT = %s;', mat2str(finOn)), 'once'); fh=fopen(bj,'w'); fwrite(fh,s); fclose(fh); clear build_joint_mce
   cd(fullfile(root,'model')); T = 200;
   S0 = pf_exhibit_setup(T);
-  b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul; [oo0, d0] = pf_solve_twin(T, S0.a, b0);
+  b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul; [oo0, d0] = pf_solve_auspac(T, S0.a, b0);
   a = S0.a; a.ishk = find(strcmp(S0.xnames,'res_AU_PCOM_BAR')); a.shock = 0.1; a.shape = [1; zeros(T-1,1)];
-  b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul; [oo1, d1] = pf_solve_twin(T, a, b1);
+  b1 = S0.fullb; b1.shock = true; b1.guess = oo0.endo_simul; [oo1, d1] = pf_solve_auspac(T, a, b1);
   ix = @(n) find(strcmp(M_.endo_names,n),1); m = S0.mlP; q = [4 8 20 40 80 120 160 200];
   dv = @(n) oo1.endo_simul(ix(n), m+(1:T)) - oo0.endo_simul(ix(n), m+(1:T));
   dl = @(n) 100*(log(oo1.endo_simul(ix(n), m+(1:T))) - log(oo0.endo_simul(ix(n), m+(1:T))));

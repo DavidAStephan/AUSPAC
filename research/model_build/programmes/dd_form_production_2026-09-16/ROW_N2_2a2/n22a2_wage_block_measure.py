@@ -8,8 +8,8 @@ Usage: python3 n22a2_wage_block_measure.py [report] [model-dir]
 """
 import sys, math, os, re, hashlib
 
-REP = sys.argv[1] if len(sys.argv) > 1 else 'dd_twin/probes/lr_neutrality_report.txt'
-MDL = sys.argv[2] if len(sys.argv) > 2 else 'dd_twin/model'
+REP = sys.argv[1] if len(sys.argv) > 1 else 'auspac/probes/lr_neutrality_report.txt'
+MDL = sys.argv[2] if len(sys.argv) > 2 else 'auspac/model'
 TOL = 0.010
 
 d = {}

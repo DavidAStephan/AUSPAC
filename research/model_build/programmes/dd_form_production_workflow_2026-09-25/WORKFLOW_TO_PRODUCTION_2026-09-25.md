@@ -6,8 +6,8 @@ read from a battery artefact or a register entry named beside it; nothing is typ
 evidence rather than a printed fact it is marked `[inferred]`.
 
 **Read this beside:** the charter `research/model_build/programmes/dd_form_production_2026-09-16/prompt.md` (§13 "done means"), the declaration workflow
-`WORKFLOW_TO_DECLARATION_2026-09-19.md` (§2 "finished state"), the scoreboard `dd_twin/L135A.done`, the class table
-`dd_twin/probes/class_table_report.txt`, the ledger `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md`, and the register.
+`WORKFLOW_TO_DECLARATION_2026-09-19.md` (§2 "finished state"), the scoreboard `auspac/L135A.done`, the class table
+`auspac/probes/class_table_report.txt`, the ledger `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md`, and the register.
 The eight rulings it needed were taken under the principal's delegation on 2026-09-25 (R88–R95, register §1.-579; STANDING_CLAUSES v21); §5 records them. The ledger carries the rows (phases P0–P7, SYNTHESIS A44); `PROMPT_NEXT_SESSION.md` beside this file starts a session on them.
 
 ---

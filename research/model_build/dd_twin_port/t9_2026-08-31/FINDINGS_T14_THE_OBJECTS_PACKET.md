@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-01 -->
 <!-- twin: endo 328 (aux 65) | exo 114 | param 684 | mod_sha1 4d9098d33ceb | COVERAGE 132/377.
      Report-only: NO model change, NO battery. Measured off the committed
-     dd_twin/aux/coverage_inventory.csv after the T13A battery. This is the packet
+     auspac/aux/coverage_inventory.csv after the T13A battery. This is the packet
      §1.-240 §6 asked for, and it is FOR THE PRINCIPAL — it recommends nothing. -->
 
 ## §0 THE QUESTION THIS ANSWERS
@@ -116,7 +116,7 @@ word. What this changes is only that the word can now be an **informed** one: *d
 ## §4 REPRODUCING IT
 
 The closure and the greedy order are ten lines of Python over the committed
-`dd_twin/aux/coverage_inventory.csv`; nothing is typed and nothing is remembered. The method
+`auspac/aux/coverage_inventory.csv`; nothing is typed and nothing is remembered. The method
 is in `FINDINGS_T9_BLOCKER_STRUCTURE.md` §1 (an `UNADJUDICATED` row becomes reachable once
 every equation-read is adjudicated `PORT`/`PARTIAL`/`DDFORM`; `MINT` counts, **`SUBST` does
 not**), iterated to a fixed point, then greedy over single additions.

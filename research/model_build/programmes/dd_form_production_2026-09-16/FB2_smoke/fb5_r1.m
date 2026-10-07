@@ -3,8 +3,8 @@
 % (B) must equal (A) exactly, or the refactor itself is the defect.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'dd_twin');
-assert(isfolder(root), 'fb5_r1: dd_twin not at %s', root);
+root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'auspac');
+assert(isfolder(root), 'fb5_r1: auspac not at %s', root);
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 global M_ options_ FB5_R1COUNT %#ok<NUSED,GVMIS>
 cd(fullfile(root,'model'));

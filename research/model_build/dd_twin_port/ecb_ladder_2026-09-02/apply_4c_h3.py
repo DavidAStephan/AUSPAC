@@ -3,17 +3,17 @@
 """apply_4c_h3.py -- ladder row 4c-H3 (STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md), battery tag L38A.
 
 Applies E1, E3, E4, E5a/E5b, E6, E7 -- six anchors across five existing files. E2 (the new
-dd_twin/parity/hyb_monetary_irf.m parity leg) is written by hand, not by this script (the spec's
+auspac/parity/hyb_monetary_irf.m parity leg) is written by hand, not by this script (the spec's
 own instruction: "Write E2 by hand; checkcode it").
 
-  E1  dd_twin/model/build_joint_mce.m       -- the trailing-newline fix on the 'hybrid' path
-  E3  dd_twin/probes/run_pf_battery.m       -- add hyb_monetary_irf as the LAST battery step
-  E4  dd_twin/run_step.sh                   -- add hyb_monetary_irf_report.txt to the token list
-  E5a/b dd_twin/aux/check_mce_form.py       -- S4 made explicit: FAIL sets exit 1, SKIPPED stays
+  E1  auspac/model/build_joint_mce.m       -- the trailing-newline fix on the 'hybrid' path
+  E3  auspac/probes/run_pf_battery.m       -- add hyb_monetary_irf as the LAST battery step
+  E4  auspac/run_step.sh                   -- add hyb_monetary_irf_report.txt to the token list
+  E5a/b auspac/aux/check_mce_form.py       -- S4 made explicit: FAIL sets exit 1, SKIPPED stays
                                                 exit 0, both final prints carry the [S4 hybrid: ...]
                                                 suffix so run_guard_sweep.sh's tail -1 sees it
-  E6  dd_twin/aux/fx_q1_pos_pin.txt         -- header-only: the HY tag note (NO row typed)
-  E7  dd_twin/aux/fx_phase_pin.txt          -- header-only: the HY tag note (NO row typed)
+  E6  auspac/aux/fx_q1_pos_pin.txt         -- header-only: the HY tag note (NO row typed)
+  E7  auspac/aux/fx_phase_pin.txt          -- header-only: the HY tag note (NO row typed)
 
 DRY RUN by default (prints the diff summary only); `--apply` writes. Idempotent: a re-run after
 `--apply` is a no-op (idiom: apply_r10p_wall.py's `sub()`, with a `marker` argument used where a
@@ -25,12 +25,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 
-BJM = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-RPB = os.path.join(REPO, 'dd_twin', 'probes', 'run_pf_battery.m')
-RSH = os.path.join(REPO, 'dd_twin', 'run_step.sh')
-CMF = os.path.join(REPO, 'dd_twin', 'aux', 'check_mce_form.py')
-PINQ1 = os.path.join(REPO, 'dd_twin', 'aux', 'fx_q1_pos_pin.txt')
-PINPH = os.path.join(REPO, 'dd_twin', 'aux', 'fx_phase_pin.txt')
+BJM = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+RPB = os.path.join(REPO, 'auspac', 'probes', 'run_pf_battery.m')
+RSH = os.path.join(REPO, 'auspac', 'run_step.sh')
+CMF = os.path.join(REPO, 'auspac', 'aux', 'check_mce_form.py')
+PINQ1 = os.path.join(REPO, 'auspac', 'aux', 'fx_q1_pos_pin.txt')
+PINPH = os.path.join(REPO, 'auspac', 'aux', 'fx_phase_pin.txt')
 
 APPLY = '--apply' in sys.argv
 
@@ -54,7 +54,7 @@ cmf = open(CMF, encoding='utf-8').read()
 n_anchors = 0
 
 # ==================================================================================================
-# E1 -- dd_twin/model/build_joint_mce.m, the trailing-newline fix. 'hybrid' mode skips the `end;`
+# E1 -- auspac/model/build_joint_mce.m, the trailing-newline fix. 'hybrid' mode skips the `end;`
 # re-append at :204 (nrw == 0 there), which is what terminates the mce file with a newline, so
 # consumption_joint_hyb.mod ended without one. A NO-OP on the 'mce' path (txt2 already ends in a
 # newline there; C-H8's byte-identity is what says so).
@@ -70,14 +70,14 @@ fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);""")
 n_anchors += 1
 
 # ==================================================================================================
-# E3 -- dd_twin/probes/run_pf_battery.m, the battery: hyb_monetary_irf runs LAST (it compiles a
+# E3 -- auspac/probes/run_pf_battery.m, the battery: hyb_monetary_irf runs LAST (it compiles a
 # different .mod), restores fin-OFF on exit (C-H9) and deliberately LEAVES consumption_joint_hyb.mod
 # on disk (E5's reason: check_mce_form.py's S4 must not SKIP in a battery run).
 # ==================================================================================================
 
 rpb = sub(rpb,
-"""    pf_gates_twin;""",
-"""    pf_gates_twin;
+"""    pf_gates_auspac;""",
+"""    pf_gates_auspac;
     cd(fullfile(root, 'model'));
     hyb_monetary_irf;   % ROW 4c-H3: LAST, because it compiles a different .mod. It restores
                         % fin-OFF on exit (C-H9) and LEAVES consumption_joint_hyb.mod on disk
@@ -85,7 +85,7 @@ rpb = sub(rpb,
 n_anchors += 1
 
 # ==================================================================================================
-# E4 -- dd_twin/run_step.sh:58, the token list: add hyb_monetary_irf_report.txt.
+# E4 -- auspac/run_step.sh:58, the token list: add hyb_monetary_irf_report.txt.
 # ==================================================================================================
 
 rsh = sub(rsh,
@@ -94,7 +94,7 @@ rsh = sub(rsh,
 n_anchors += 1
 
 # ==================================================================================================
-# E5a/E5b -- dd_twin/aux/check_mce_form.py: S4 made explicit.
+# E5a/E5b -- auspac/aux/check_mce_form.py: S4 made explicit.
 #   E5a: S4 FAIL now sets exit 1 (fail=True + reasons.append); SKIPPED stays exit 0
 #        (s4_state = 'SKIPPED' in the else branch) -- a clean checkout has no hyb file and the
 #        T1 clean-clone leg must stay green (S2's precedent).
@@ -138,8 +138,8 @@ cmf = sub(cmf,
 n_anchors += 1
 
 # ==================================================================================================
-# E6 -- dd_twin/aux/fx_q1_pos_pin.txt, header only, NO row typed.
-# E7 -- dd_twin/aux/fx_phase_pin.txt, header only, NO row typed (same two-line anchor; scoped to
+# E6 -- auspac/aux/fx_q1_pos_pin.txt, header only, NO row typed.
+# E7 -- auspac/aux/fx_phase_pin.txt, header only, NO row typed (same two-line anchor; scoped to
 #       its own file/variable so each `sub()` counts only within its own path).
 # ==================================================================================================
 
@@ -147,7 +147,7 @@ HDR_ANCHOR = """# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m
 # after this apply -- never typed here."""
 
 HY_NOTE_E6 = HDR_ANCHOR + """
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \\| ...') over the joined live text, not a per-line match. The HY reader is
@@ -155,7 +155,7 @@ HY_NOTE_E6 = HDR_ANCHOR + """
 # The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here."""
 
 HY_NOTE_E7 = HDR_ANCHOR + """
-# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (dd_twin/parity/hyb_monetary_irf.m,
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
 # consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
 # are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
 # regexp ('PF \\| ...') over the joined live text, not a per-line match. The HY reader is
@@ -184,7 +184,7 @@ print(f'[apply_4c_h3] {n_anchors} anchors substituted across 6 files '
       f'check_mce_form.py x3 [E5a x2, E5b x1 -- printed as 3 sub() calls above], '
       f'fx_q1_pos_pin.txt x1 [E6], fx_phase_pin.txt x1 [E7])')
 print('No .gitignore edit -- consumption_joint_hyb.mod and its sidecar are already ignored.')
-print('E2 (dd_twin/parity/hyb_monetary_irf.m) is written BY HAND, not by this script.')
+print('E2 (auspac/parity/hyb_monetary_irf.m) is written BY HAND, not by this script.')
 
 if APPLY:
     open(BJM, 'w', encoding='utf-8').write(bjm)

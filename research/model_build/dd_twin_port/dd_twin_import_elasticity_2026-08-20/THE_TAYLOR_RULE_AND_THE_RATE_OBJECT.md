@@ -6,7 +6,7 @@ Principal-directed continuation of §1.-78 ("keep working on implementing"). Pro
 untouched — `au_pac.mod`, `dynare/aux/`, `dynare/pins/CURRENT_IRF_PINS.txt` and
 `research/comparators/standard_shocks_2026-08-19/` were all READ, none regenerated. R6 holds.
 
-Reproduce: `matlab -batch "run('dd_twin/run_pilot.m')"`.
+Reproduce: `matlab -batch "run('auspac/run_pilot.m')"`.
 
 ---
 

@@ -3,7 +3,7 @@
 
 AU_PV_YH (consumption.mod, read by AU_HH_TARGET_LIVE; stage 8a / T16) and AU_PV_U (wages.mod, read by the wage
 curve; row 4a-B3) carry production's pv_yh / pv_u_gap coefficients on eleven BELIEF slots, applied until now to
-the twin's LIVE states (row BS1, §1.-389). This re-points each belief slot onto its AU_BS_* state (row B1, §1.-390):
+the auspac's LIVE states (row BS1, §1.-389). This re-points each belief slot onto its AU_BS_* state (row B1, §1.-390):
 a pure NAME substitution -- every coefficient byte-identical, every bridge unchanged, because each AU_BS_* state
 carries the belief core's class. The REALISED terms production itself reads stay live: yh_ratio_hat
 (AU_YH_RATIO), dln_pcom (AU_DPCOM), pi_m (AU_PI_M).
@@ -61,8 +61,8 @@ PV_YH_NEW = repoint(PV_YH_OLD)
 PV_U_NEW = repoint(PV_U_OLD)
 
 YH_NOTE_OLD = """  // ⛔ THE STATES READ ARE LIVE, NOT BELIEF -- INHERITED, NOT INTRODUCED. Production's pv_yh
-  // reads the insulated b_* states; the twin's joint model carries none (Design II keeps the
-  // core mint-only, Check C NC4). So this equation reads the twin's LIVE states of the same
+  // reads the insulated b_* states; the auspac's joint model carries none (Design II keeps the
+  // core mint-only, Check C NC4). So this equation reads the auspac's LIVE states of the same
   // name -- which is EXACTLY what the collapse it replaces already did (au_c_tw_*_live multiply
   // live joint states). The port inherits the substitution rather than creating it, and it is
   // why coverage_map_pin.txt adjudicates this row PARTIAL and COVERAGE does NOT move."""
@@ -74,10 +74,10 @@ YH_NOTE_NEW = """  // [superseded 2026-09-11, ROW B2 §1.-392] "THE STATES READ 
   // realised-for-belief substitution row BS1 (§1.-389) found here is REMOVED, not worked around."""
 U_NOTE_OLD = """  // THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT INTRODUCED -- exactly what AU_PV_YH
   // already does (consumption.mod:639-644): production's pv_u_gap reads the insulated b_*
-  // shadows; the twin carries none (Design II, Check C NC4), so AU_PV_U reads the twin's
+  // shadows; the auspac carries none (Design II, Check C NC4), so AU_PV_U reads the auspac's
   // LIVE states of the same name."""
 U_NOTE_NEW = """  // [superseded 2026-09-11, ROW B2 §1.-392] "THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT
-  // INTRODUCED ... AU_PV_U reads the twin's LIVE states of the same name": true until row B1
+  // INTRODUCED ... AU_PV_U reads the auspac's LIVE states of the same name": true until row B1
   // (§1.-390). ⭐⭐⭐ ROW B2: the eleven BELIEF slots read production's insulated belief states AU_BS_*
   // (cherrypicked from consumption.mod), slot for slot, coefficients and bridges byte-identical; the
   // REALISED pi_m (AU_PI_M) and dln_pcom (AU_DPCOM) terms production itself reads stay live."""
@@ -110,31 +110,31 @@ AU_BS_YHAT_US
 AU_PI_M"""
 
 C_HIST_OLD = """            'b_yhat_nm',     'AU_YHAT_NM',      1      ; ...
-            'b_u_gap',       'AU_U_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_u_gap',       'AU_U_GAP',        1/100  ; ...   % auspac PERCENT / prod FRACTION
             'b_yhat_dw_gap', 'AU_YHAT_DW_GAP',  1      ; ...
             'b_q_m_gap',     'AU_QM_GAP',       1      ; ...
-            'b_yhat_us',     'AU_YHAT_US',      1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_us',     'AU_YHAT_US',      1/100  ; ...   % auspac PERCENT / prod FRACTION
             'b_yhat_nmk_gap','AU_YHAT_NMK_GAP', 1      ; ...
             'b_g_gap',       'AU_G_GAP',        1      ; ...
             'b_i_gap',       'AU_I_GAP',        1      ; ...
             'b_pi_au_gap',   'AU_PI_GAP',       1      ; ...
-            'b_s_gap_lag',   'AU_S_GAP_LAG',    1/100  ; ...   % twin PERCENT / prod FRACTION
-            'b_s_gap',       'AU_S_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION"""
+            'b_s_gap_lag',   'AU_S_GAP_LAG',    1/100  ; ...   % auspac PERCENT / prod FRACTION
+            'b_s_gap',       'AU_S_GAP',        1/100  ; ...   % auspac PERCENT / prod FRACTION"""
 C_HIST_NEW = """            'b_yhat_nm',     'AU_BS_YHAT_NM',      1      ; ...   % ROW B2: the eleven b_* slots read AU_BS_*
-            'b_u_gap',       'AU_BS_U_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_u_gap',       'AU_BS_U_GAP',        1/100  ; ...   % auspac PERCENT / prod FRACTION
             'b_yhat_dw_gap', 'AU_BS_YHAT_DW_GAP',  1      ; ...
             'b_q_m_gap',     'AU_BS_QM_GAP',       1      ; ...
-            'b_yhat_us',     'AU_BS_YHAT_US',      1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_us',     'AU_BS_YHAT_US',      1/100  ; ...   % auspac PERCENT / prod FRACTION
             'b_yhat_nmk_gap','AU_BS_YHAT_NMK_GAP', 1      ; ...
             'b_g_gap',       'AU_BS_G_GAP',        1      ; ...
             'b_i_gap',       'AU_BS_I_GAP',        1      ; ...
             'b_pi_au_gap',   'AU_BS_PI_GAP',       1      ; ...
-            'b_s_gap_lag',   'AU_BS_S_GAP_LAG',    1/100  ; ...   % twin PERCENT / prod FRACTION
-            'b_s_gap',       'AU_BS_S_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION"""
+            'b_s_gap_lag',   'AU_BS_S_GAP_LAG',    1/100  ; ...   % auspac PERCENT / prod FRACTION
+            'b_s_gap',       'AU_BS_S_GAP',        1/100  ; ...   % auspac PERCENT / prod FRACTION"""
 C_EARLY_OLD = "pv_data = zeros(size(dbase.AU_YH_RATIO.data));"
 C_EARLY_NEW = """% ---- ⭐⭐⭐ ROW B2 (register §1.-392): the AU_BS_* HISTORIES, set HERE because AU_PV_YH's history (next
 % lines) now reads them. ZERO -- the certificate's own construction: production's certified IRFs are
-% state-space recursions from zero (make_shock_csvs.m:94-96, every b_* at its SS 0), and the twin's scored
+% state-space recursions from zero (make_shock_csvs.m:94-96, every b_* at its SS 0), and the auspac's scored
 % objects are IRF DIFFERENCES, so a belief history enters only through the baseline's nonlinearity; ROW B2's
 % dry-run probe measured that sensitivity (ROW_B2.md). calibrateresiduals then solves each res_bs_* so the
 % states stay on their zero history, and the forward baseline zeroes every res_*.
@@ -146,7 +146,7 @@ end
 fprintf('ROW B2: %d AU_BS_* histories set to ZERO on dbase (%s..%s), before AU_PV_YH''s history reads them\\n', ...
         numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)));
 pv_data = zeros(size(dbase.AU_YH_RATIO.data));"""
-C_LATE_OLD = """% HISTORIES: ZERO. A new endogenous state needs a dbase series or twin_baseline's inversion aborts.
+C_LATE_OLD = """% HISTORIES: ZERO. A new endogenous state needs a dbase series or auspac_baseline's inversion aborts.
 % ⚠ ZERO IS ACCEPTABLE AT B1 ONLY BECAUSE NOTHING READS THESE STATES: calibrateresiduals then solves each
 % res_bs_* so the state stays on its zero history, and the forward baseline zeroes every res_*. Production's
 % b_* are unobserved; its certified IRFs are deviations from a steady state where every b_* = 0
@@ -182,17 +182,17 @@ W_C7_NEW = """r4b3_c7_bridges = [~isempty(strfind(r4b3_eqtxt, 'AU_BS_S_GAP(-1)/1
                    ~isempty(strfind(r4b3_eqtxt, 'AU_BS_U_GAP(-1)/100')), ~isempty(strfind(r4b3_eqtxt, 'AU_BS_YHAT_US(-1)/100')), ...   % ROW B2"""
 
 EDITS = [
-    ('dd_twin/blocks/consumption.mod', YH_NOTE_OLD, YH_NOTE_NEW),
-    ('dd_twin/blocks/consumption.mod', PV_YH_OLD, PV_YH_NEW),
-    ('dd_twin/blocks/wages.mod', U_NOTE_OLD, U_NOTE_NEW),
-    ('dd_twin/blocks/wages.mod', PV_U_OLD, PV_U_NEW),
-    ('dd_twin/blocks/wages.mod', WAGES_DECL_OLD, WAGES_DECL_NEW),
-    ('dd_twin/blocks/consumption.m', C_HIST_OLD, C_HIST_NEW),
-    ('dd_twin/blocks/consumption.m', C_EARLY_OLD, C_EARLY_NEW),
-    ('dd_twin/blocks/consumption.m', C_LATE_OLD, C_LATE_NEW),
-    ('dd_twin/blocks/belief_state_arrival.m', ARR_OLD, ARR_NEW),
-    ('dd_twin/blocks/wages.m', W_MAP_OLD, W_MAP_NEW),
-    ('dd_twin/blocks/wages.m', W_C7_OLD, W_C7_NEW),
+    ('auspac/blocks/consumption.mod', YH_NOTE_OLD, YH_NOTE_NEW),
+    ('auspac/blocks/consumption.mod', PV_YH_OLD, PV_YH_NEW),
+    ('auspac/blocks/wages.mod', U_NOTE_OLD, U_NOTE_NEW),
+    ('auspac/blocks/wages.mod', PV_U_OLD, PV_U_NEW),
+    ('auspac/blocks/wages.mod', WAGES_DECL_OLD, WAGES_DECL_NEW),
+    ('auspac/blocks/consumption.m', C_HIST_OLD, C_HIST_NEW),
+    ('auspac/blocks/consumption.m', C_EARLY_OLD, C_EARLY_NEW),
+    ('auspac/blocks/consumption.m', C_LATE_OLD, C_LATE_NEW),
+    ('auspac/blocks/belief_state_arrival.m', ARR_OLD, ARR_NEW),
+    ('auspac/blocks/wages.m', W_MAP_OLD, W_MAP_NEW),
+    ('auspac/blocks/wages.m', W_C7_OLD, W_C7_NEW),
 ]
 
 

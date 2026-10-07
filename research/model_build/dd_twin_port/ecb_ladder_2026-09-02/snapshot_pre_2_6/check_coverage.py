@@ -2,33 +2,33 @@
 """check_coverage.py -- CHECK C, the full-fidelity coverage ratchet.
 
 WHY THIS EXISTS (register §1.-170/-171; workflow WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md §4).
-The twin's ledger records which DIFFERENCES are excused. Under the charter reset the mandate is to
+The auspac's ledger records which DIFFERENCES are excused. Under the charter reset the mandate is to
 have none, so the quantity that must be watched is COVERAGE: how many of production's equations the
-twin actually reproduces. Nothing watched it, which is how a model reproducing 26 of production's
+auspac actually reproduces. Nothing watched it, which is how a model reproducing 26 of production's
 377 equations came to be described as a port.
 
 WHAT IT CHECKS
   S1 FRESHNESS   the committed coverage_inventory.csv equals what the generator produces NOW.
                  A stale inventory is the repo's documented dominant failure mode.
   S2 PIN SANITY  every coverage_map_pin.txt line names a production equation that EXISTS in the
-                 REGIME=0 build, and a twin equation that EXISTS. ⭑ This is the guard Check R could
+                 REGIME=0 build, and a auspac equation that EXISTS. ⭑ This is the guard Check R could
                  not be: R checks names in PROSE, this checks names in the MAPPING.
   S3 RATCHET     COVERAGE (relation=PORT) may not FALL; UNADJUDICATED may not RISE.
   ⭑ DDFORM        a FOURTH relation (gate G9, 2026-08-27) for production equations the `ll -> dd`
-                 rewrite folds into a named twin equation. Reported, NEVER added to COVERAGE.
+                 rewrite folds into a named auspac equation. Reported, NEVER added to COVERAGE.
   S4 HONESTY     SUBST and PARTIAL are reported beside COVERAGE and never added to it. An equation
                  whose counterpart is a different object is NOT coverage, and this guard refuses to
                  let the two be summed.
 
 ⛔ STATED LIMIT, and it is the important one: this checks that a mapping was ADJUDICATED, not that
-the adjudication is RIGHT. `relation = PORT` is a human claim that the twin equation is production's
+the adjudication is RIGHT. `relation = PORT` is a human claim that the auspac equation is production's
 equation with production's coefficients. Nothing here re-derives that -- the per-block `PORT LANDED
 ... to 1e-12` assertions and the per-block IRF test are what do. A wrong PORT line would pass.
 """
 import csv, os, subprocess, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-AUX  = os.path.join(REPO, 'dd_twin', 'aux')
+AUX  = os.path.join(REPO, 'auspac', 'aux')
 CSVF = os.path.join(AUX, 'coverage_inventory.csv')
 PIN  = os.path.join(AUX, 'coverage_map_pin.txt')
 RAT  = os.path.join(AUX, 'coverage_pin.txt')
@@ -48,7 +48,7 @@ def load_ratchet():
 
 def main():
     fails = []
-    P('CHECK C -- the full-fidelity COVERAGE ratchet (production equations the twin reproduces)')
+    P('CHECK C -- the full-fidelity COVERAGE ratchet (production equations the auspac reproduces)')
 
     # ---- S1 freshness ---------------------------------------------------------------------
     before = open(CSVF).read() if os.path.isfile(CSVF) else ''
@@ -64,15 +64,15 @@ def main():
     rows = list(csv.DictReader(open(CSVF)))
     n = len(rows)
     prod_names = {x['eq_name'] for x in rows}
-    twin_names = set()
+    auspac_names = set()
     import re
-    for raw in open(os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint.mod')):
+    for raw in open(os.path.join(REPO, 'auspac', 'model', 'consumption_joint.mod')):
         for m in re.finditer(r"\[[^\]]*?\bname='([^']+)'", raw.split('//')[0]):
-            twin_names.add(m.group(1))
+            auspac_names.add(m.group(1))
 
     # ---- ⭐⭐⭐ M6 STAGE 8a: THE SECOND NAMESPACE, and it is a DIFFERENT namespace ------------
     # Production's INSULATED BELIEF VAR (au_pac.mod:2075-2109) is reproduced verbatim in
-    # dd_twin/blocks/belief_core_eqns.inc, generated from the compiled production model. But the
+    # auspac/blocks/belief_core_eqns.inc, generated from the compiled production model. But the
     # core is NEVER cherrypicked -- deliberately: the joint model must run its LIVE laws while the
     # mint sees the BELIEF ones (the Zimic split). So those twelve equations could never be
     # resolved by S2 above and sat UNADJUDICATED with no way out.
@@ -81,7 +81,7 @@ def main():
     # Joint `AU_YHAT_NM` is au_pac.mod:2278, NOT b_yhat_nm at :2075, and the two differ BY DESIGN.
     # So relation MINT resolves HERE and nowhere else. NC4 below is what keeps the two apart.
     core_names = set()
-    core_path = os.path.join(REPO, 'dd_twin', 'blocks', 'belief_core_eqns.inc')
+    core_path = os.path.join(REPO, 'auspac', 'blocks', 'belief_core_eqns.inc')
     for raw in open(core_path):
         for m in re.finditer(r"\[[^\]]*?\bname='([^']+)'", raw.split('//')[0]):
             core_names.add(m.group(1))
@@ -105,10 +105,10 @@ def main():
             n_mint_rows += 1
             where, wname = core_names, 'the BELIEF CORE (belief_core_eqns.inc)'
         else:
-            where, wname = twin_names, 'the JOINT model (consumption_joint.mod)'
+            where, wname = auspac_names, 'the JOINT model (consumption_joint.mod)'
         for t in p[1].replace('+', ' ').split():
             if t not in where:
-                fails.append(f'S2: {PIN}:{i} maps to twin equation `{t}`, which does NOT exist in {wname}')
+                fails.append(f'S2: {PIN}:{i} maps to auspac equation `{t}`, which does NOT exist in {wname}')
                 bad += 1
     P(f'  S2 every pin line names REAL equations on both sides : {bad == 0}'
       f'   ({n_mint_rows} MINT row(s) resolved against the belief core)')
@@ -121,21 +121,21 @@ def main():
     # first twenty-two rows adjudicated were none of the other three: production carries an
     # `ll`-form artefact -- a de-drifted level, a growth identity, or a trend/cycle recomposition
     # -- that the `ll -> dd` REWRITE (the standing workflow's own P3.b, the ONE transformation a
-    # port is licensed to make) folds into a named twin equation. The twin computes production's
+    # port is licensed to make) folds into a named auspac equation. The auspac computes production's
     # QUANTITY; it does not carry a separate EQUATION for it.
     # ⛔ IT IS NOT COVERAGE, and that is the whole point of giving it a name: PORT would inflate
     # the number with no equation behind it (§1.-170's failure), SUBST is false (it is not a
     # different object), PARTIAL is false (nothing is missing), and UNADJUDICATED is false
     # because somebody looked. ⭑ It is NOT an escape hatch either: S2 still demands that the
-    # named twin equation EXISTS, which is exactly what refused three rows on 2026-08-27.
+    # named auspac equation EXISTS, which is exactly what refused three rows on 2026-08-27.
     # ⚠ OPEN, and deliberately not decided here (gate G10): whether `COVERAGE = 100 %` in the
     # standing workflow's definition of done should read PORT + DDFORM. Until it is ruled, DDFORM
     # is reported beside coverage and added to nothing.
     ddf  = sum(r['relation'].startswith('DDFORM') for r in rows)
     # ⭑⭑⭑ MINT (M6 STAGE 8a). The FIFTH class. Production's INSULATED BELIEF VAR is reproduced by
-    # dd_twin/blocks/belief_core_eqns.inc, which is GENERATED from the compiled production model and
+    # auspac/blocks/belief_core_eqns.inc, which is GENERATED from the compiled production model and
     # never cherrypicked into the joint. ⛔ NOT COVERAGE, and for a sharper reason than DDFORM's:
-    # the twin does carry production's EQUATION here, but it carries it in the BELIEF namespace,
+    # the auspac does carry production's EQUATION here, but it carries it in the BELIEF namespace,
     # feeding the mint rather than the simulated model. Calling that PORT would let the coverage
     # number be raised by equations the joint model never runs. MINT-PARTIAL is the same relation
     # with named legs missing (b_pi_au_gap's piQ leg, DATA-blocked).
@@ -149,11 +149,11 @@ def main():
     P(f'  S4   NOT coverage, reported beside it: SUBST {sub}, PARTIAL {par} -- a counterpart exists')
     P(f'  S4   and the object DIFFERS or is incomplete, so fidelity is NOT achieved')
     P(f'  S4   NOT coverage, reported beside it: DDFORM {ddf} -- the `ll -> dd` rewrite folds')
-    P(f'  S4   production\'s equation into a named twin one; the QUANTITY is reproduced, not the EQUATION')
+    P(f'  S4   production\'s equation into a named auspac one; the QUANTITY is reproduced, not the EQUATION')
     P(f'  S4   NOT coverage, reported beside it: MINT {mnt} + MINT-PARTIAL {mntp} -- production\'s')
     P(f'  S4   INSULATED BELIEF VAR, reproduced in the BELIEF namespace (never cherrypicked), so')
     P(f'  S4   the mint sees it and the simulated joint model does not')
-    P(f'  S4 UNADJUDICATED {una} ; PORTABLE NOW (all reads exist in the twin) {now}')
+    P(f'  S4 UNADJUDICATED {una} ; PORTABLE NOW (all reads exist in the auspac) {now}')
     P(f'  S4 ⚠ `PORTABLE NOW` is the `blocker == NONE` TEXT column and is documented to fail in BOTH')
     P(f'  S4   directions (§4 of the STAGE 7 driver, six measured cases). A one-hop closure over the')
     P(f'  S4   reference graph returns ~44, not {now}. DO NOT SCOPE FROM THIS NUMBER.')
@@ -193,13 +193,13 @@ def main():
     # demand that the core names at least one equation the joint lacks -- is TRUE TODAY only
     # because AU_G_GAP and AU_PI_M are Check F's FROZEN pair, and THIS PROGRAMME INTENDS TO PAY
     # THEM. The moment they gain joint laws, core_only empties and that form would fire on a
-    # SUCCESS. `core_names != twin_names` survives it: the joint carries ~199 equations the core
+    # SUCCESS. `core_names != auspac_names` survives it: the joint carries ~199 equations the core
     # never will, so the sets stay distinct for a reason that cannot be paid off.
     # ⚠ STATED LIMIT, honestly: with core_only empty the control still catches a full collapse
-    # (someone assigning core_names = twin_names) but no longer catches a partial one.
-    core_only  = core_names - twin_names
-    joint_only = twin_names - core_names
-    nc4 = bool(core_names) and core_names != twin_names
+    # (someone assigning core_names = auspac_names) but no longer catches a partial one.
+    core_only  = core_names - auspac_names
+    joint_only = auspac_names - core_names
+    nc4 = bool(core_names) and core_names != auspac_names
     P(f'  NEGATIVE CONTROL NC3: a bogus core name does not resolve for MINT             : {nc3}')
     P(f'  NEGATIVE CONTROL NC4: belief and joint namespaces are DISTINCT sets           : {nc4}'
       f'  (core-only {sorted(core_only)}, {len(joint_only)} joint-only)')

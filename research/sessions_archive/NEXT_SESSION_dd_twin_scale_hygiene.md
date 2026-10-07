@@ -9,13 +9,13 @@ This is a BUILD session with MATLAB runs; delegated-implement freely inside it, 
 ⛔ points below are memo-and-STOP.
 
 **Read first, in order:** register §1.-93 (and the [dd-twin] chain §1.-89..92);
-`dd_twin/README.md` top-to-bottom (the trap ledger — especially the `/1000` bridge
+`auspac/README.md` top-to-bottom (the trap ledger — especially the `/1000` bridge
 doctrine, the `dynatol.f`-is-ABSOLUTE notes, and the §1.-84 ik-probe "VOID on a missing
 visible bridge" precedent); `research/model_build/dd_twin_port/dd_twin_d1_nairu_2026-08-22/FINDINGS_AB.md` (why
 scale hygiene is the pay — probe A's MARGINAL verdict and the B1 refutation);
 `research/model_build/dd_twin_port/dd_twin_state_port_2026-08-22/FINDINGS.md` (the port itself, its K-ladder,
 and `apply_port.py` in the d1 folder — the port re-applies reproducibly);
-`dd_twin/data/build_dbase.m` (where every level enters). Memory:
+`auspac/data/build_dbase.m` (where every level enters). Memory:
 `project_dd_twin_scale_kill_2026_08_22` and neighbours.
 
 ## Where things stand (all `[stated]`, artefacts cited in the FINDINGS above)
@@ -40,7 +40,7 @@ and `apply_port.py` in the d1 folder — the port re-applies reproducibly);
 
 ### S1 — inventory + pre-registered rule (no model change yet)
 
-1. Write `dd_twin/probes/scale_inventory.m`: for every endogenous and exogenous level
+1. Write `auspac/probes/scale_inventory.m`: for every endogenous and exogenous level
    on the green twin, max |value| over history and at Q346 of the trend-ON baseline;
    sort; print the implied `8·eps(S)` per variable against the typed 1e-9. The
    report is the units map's evidence.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """apply_7_5i.py -- ROW 7.5(i): the LEAD AUXILIARIES' terminal condition becomes a STATED ONE-STEP FIXED POINT on the SOLVED path.
 Driver row 7.5(i): "AU_I_GAP(T+1) from a one-step fixed point on the solved AU_I_GAP(T)". Register §1.-429 (row 10.4's revert) names it.
-THE DEFECT IT REPAIRS [stated, pf_solve_twin.m:198-211 at HEAD]: the pre-registered FLAT rule sets every AUX_ENDO_LEAD_* terminal to the led
+THE DEFECT IT REPAIRS [stated, pf_solve_auspac.m:198-211 at HEAD]: the pre-registered FLAT rule sets every AUX_ENDO_LEAD_* terminal to the led
 variable's own column T+1 -- and that column is NEVER SOLVED (sim1 writes only 1..T, §1.-81), so it is the GUESS's value. Two consequences
 [inferred, measured by this row's smoke]: (a) two guesses give two terminal conditions (W1 A-vs-B 8.9e-5 at L86A); (b) a permanent-shock solve
 seeded from the no-shock path carries the no-shock policy gap as its terminal (W3e PE_MCE_AU_IB_NM 0.387 at L86A).
@@ -11,7 +11,7 @@ SOLVED value -- iterated inside the call (the 10.0b PESTAR device) with one Newt
 A no-op on a build with no lead auxiliaries (fin-OFF MCE, R0). Usage: python3 apply_7_5i.py --root <repo-root> [--apply]"""
 import argparse, os
 ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--apply', action='store_true'); A = ap.parse_args()
-P = os.path.join(os.path.abspath(A.root), 'dd_twin', 'model', 'pf_solve_twin.m')
+P = os.path.join(os.path.abspath(A.root), 'auspac', 'model', 'pf_solve_auspac.m')
 E = [
 # 1. resolve the chains ONCE; 'flat'/'ar' keep their pre-loop assignment; 'fp' is assigned inside the fixed-point loop
 ("""    leadterm = 'flat'; leadrho = 1;
@@ -25,15 +25,15 @@ E = [
     % shock seeded from the no-shock path kept the no-shock policy gap (L86A W3e 0.387). 'flat' and 'ar' stay reachable for attribution.
     leadterm = 'fp'; leadrho = 1;
     if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), leadterm = opt.leadterm; end
-    assert(any(strcmp(leadterm, {'fp', 'flat', 'ar'})), 'pf_solve_twin: unknown opt.leadterm ''%s''', leadterm);
+    assert(any(strcmp(leadterm, {'fp', 'flat', 'ar'})), 'pf_solve_auspac: unknown opt.leadterm ''%s''', leadterm);
     if strcmp(leadterm, 'ar'), leadrho = opt.leadrho; end
     isLead = [M_.aux_vars.type] == 0;              % Dynare type 0 = endogenous lead
     for av = M_.aux_vars(isLead)"""),
-("""        assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
+("""        assert(~isempty(src), 'pf_solve_auspac: cannot resolve lead auxiliary %s', av.orig_expr);
         oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end);
     end
 end""",
-"""        assert(~isempty(src), 'pf_solve_twin: cannot resolve lead auxiliary %s', av.orig_expr);
+"""        assert(~isempty(src), 'pf_solve_auspac: cannot resolve lead auxiliary %s', av.orig_expr);
         ilaux(end+1) = av.endo_index; ilsrc(end+1) = src;                          %#ok<AGROW>
         if ~strcmp(leadterm, 'fp'), oo.endo_simul(av.endo_index, end) = leadrho^depth * oo.endo_simul(src, end); end
     end

@@ -17,12 +17,12 @@ twin recompiled OK (by the runner): endo 373 | exo 122 | param 738
 --- C9 SCOPE (real repo /Users/davidstephan/Documents/AUSPAC), measured at START ---
   hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
   twin_model_object.json: generated=2026-09-06T17:16:40 mod_sha1=737d70bf9331ce2db74b1ced8e85d0b3292debca (== hash-object: 1)
-  no dd_twin/model/*.mod newer than the stamp (no battery in flight): 1 -- NEWER mtime but HEAD-identical content (a restore, not a battery): consumption_joint_mce.mod
+  no auspac/model/*.mod newer than the stamp (no battery in flight): 1 -- NEWER mtime but HEAD-identical content (a restore, not a battery): consumption_joint_mce.mod
   git status --porcelain: 49 non-empty line(s), 4 non-`??` (START; == END asserted below)
-     M dd_twin/gates/pf_gates_twin.m
-     M dd_twin/model/build_joint_mce.m
-     M dd_twin/model/pf_solve_twin.m
-     M dd_twin/model/pf_termpe.m
+     M auspac/gates/pf_gates_auspac.m
+     M auspac/model/build_joint_mce.m
+     M auspac/model/pf_solve_auspac.m
+     M auspac/model/pf_termpe.m
   C9 (at START) PASS=1
 
 --- C11 Check Z (shipped, PRINTED not asserted) at START ---
@@ -30,10 +30,10 @@ twin recompiled OK (by the runner): endo 373 | exo 122 | param 738
   ✗ S3: OPEN DEFECT eps_tot_perm/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
 CHECK Z: FAIL (41 finding(s))
 
-  sha1 dd_twin/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee
-  sha1 dd_twin/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78
-  sha1 dd_twin/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966
-  sha1 dd_twin/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63
+  sha1 auspac/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee
+  sha1 auspac/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78
+  sha1 auspac/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966
+  sha1 auspac/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63
 
 --- C8: dbase integrity pre-flight (tail spread <= 1 quarter) ---
   AU_N         last non-NaN = 2026Q1 (tail gap 0 q)
@@ -434,10 +434,10 @@ P8 (stated arithmetic, not a run): AU_U_GAP @Q1 twin=+0.989852 cert=+0.989852 (t
   ✗ S3: OPEN DEFECT eps_tot_perm/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
 CHECK Z: FAIL (41 finding(s))
 
-  sha1 dd_twin/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee (== START: 1)
-  sha1 dd_twin/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78 (== START: 1)
-  sha1 dd_twin/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966 (== START: 1)
-  sha1 dd_twin/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63 (== START: 1)
+  sha1 auspac/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee (== START: 1)
+  sha1 auspac/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78 (== START: 1)
+  sha1 auspac/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966 (== START: 1)
+  sha1 auspac/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63 (== START: 1)
   all four pins/legs byte-identical START==END: 1
 
 P38b: MEASURED -- eps_ustar AU_U_GAP@Q1=+1.026320e+00 AU_U_GAP@Q6=-3.115859e-01 | eps_pop_bar AU_U_GAP@Q1=+9.898515e-01 AU_U_GAP@Q6=-3.164968e-01 | all identities PASS both shocks, C9/C11 stable

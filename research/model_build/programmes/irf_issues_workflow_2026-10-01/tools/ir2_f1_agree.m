@@ -4,10 +4,10 @@ function ir2_f1_agree()
 %  (2) agreement with the reference solver (default 4 where it converges, else 9) on the four scored variables (log AU_YER, log AU_PQ:
 %      log points x100; AU_U, AU_I_AU: their own units) and scale-relative over every variable, |x - ref| / max(1, |ref|);
 %  (3) candidate (b): solve_algo 4 with looser and tighter dynatol at the failing launches.
-% 2026-10-06 v2: the reference tolerances are read from options_ AFTER twin_baseline (which sets dynatol 1e-9/1e-12, maxit 200,
-% twin_baseline.m:83-85); v1 (agree_*_v1_tol1e-5.*) reset to the bare .mod defaults 1e-5/1e-5 after every case, a confound.
-% Writes evidence/ir2/F1/agree.csv and agree_log.txt (last line 'IR2.F1 AGREE: DONE'). CWD: dd_twin/model.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f1_agree: CWD must be dd_twin/model');
+% 2026-10-06 v2: the reference tolerances are read from options_ AFTER auspac_baseline (which sets dynatol 1e-9/1e-12, maxit 200,
+% auspac_baseline.m:83-85); v1 (agree_*_v1_tol1e-5.*) reset to the bare .mod defaults 1e-5/1e-5 after every case, a confound.
+% Writes evidence/ir2/F1/agree.csv and agree_log.txt (last line 'IR2.F1 AGREE: DONE'). CWD: auspac/model.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ir2_f1_agree: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity'));
 here = fileparts(mfilename('fullpath')); addpath(fullfile(here, 'newton_shim'));
 od = fullfile(here, '..', 'evidence', 'ir2', 'F1');
@@ -20,12 +20,12 @@ alg0 = options_.solve_algo;
 fprintf(fl, 'ir2_f1_agree v2 | %s | bare .mod defaults: solve_algo %d dynatol.f %g dynatol.x %g maxit %d\n', ...
         char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), alg0, options_.dynatol.f, options_.dynatol.x, options_.simul.maxit);
 ORIG = {'2010Q3', '2011Q1', '2020Q3', '2020Q4', '2023Q1', '2015Q4', '2026Q2'};
-H = 40; c0 = onCleanup(@() setenv('TWIN_LAUNCH', ''));
+H = 40; c0 = onCleanup(@() setenv('AUSPAC_LAUNCH', ''));
 for io = 1:numel(ORIG)
-    if strcmp(ORIG{io}, '2026Q2'), setenv('TWIN_LAUNCH', ''); else, setenv('TWIN_LAUNCH', ORIG{io}); end
-    evalc('[init, innov0, ~, last] = twin_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
-    f0 = options_.dynatol.f; x0 = options_.dynatol.x;   % twin_baseline's production setting
-    if io == 1, fprintf(fl, 'after twin_baseline: dynatol.f %g dynatol.x %g maxit %d (the reference for every case)\n', f0, x0, options_.simul.maxit); end
+    if strcmp(ORIG{io}, '2026Q2'), setenv('AUSPAC_LAUNCH', ''); else, setenv('AUSPAC_LAUNCH', ORIG{io}); end
+    evalc('[init, innov0, ~, last] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
+    f0 = options_.dynatol.f; x0 = options_.dynatol.x;   % auspac_baseline's production setting
+    if io == 1, fprintf(fl, 'after auspac_baseline: dynatol.f %g dynatol.x %g maxit %d (the reference for every case)\n', f0, x0, options_.simul.maxit); end
     CASES = {'algo', 4, f0, x0; 'algo', 9, f0, x0; 'algo', 2, f0, x0; 'algo', 0, f0, x0; 'algo', 3, f0, x0; 'algo', 14, f0, x0; ...
              'tol', 4, 1e-5, 1e-5; 'tol', 4, 1e-7, 1e-9; 'tol', 4, 1e-11, 1e-14};
     S = cell(size(CASES, 1), 1); ok = false(size(S)); fp = repmat({''}, size(S));

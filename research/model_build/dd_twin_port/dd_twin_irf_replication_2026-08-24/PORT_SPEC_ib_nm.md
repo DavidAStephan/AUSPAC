@@ -9,8 +9,8 @@ sixth. It is not in the fan-out table because its target-law port was already wr
 measured as **M2 Amendment 3** — this spec re-expresses that work **on the shared core** and
 records what changes.
 
-Twin files: `dd_twin/blocks/business_inv.mod`, `dd_twin/blocks/business_inv.m`.
-Twin PAC host: `AU_IB_NM` (`dd_twin/model/consumption_joint.mod:908`).
+Twin files: `auspac/blocks/business_inv.mod`, `auspac/blocks/business_inv.m`.
+Twin PAC host: `AU_IB_NM` (`auspac/model/consumption_joint.mod:908`).
 Production companion: `dynare/aux/aux_business_inv_nm.mod` (READ-ONLY).
 
 ## §0 WHERE THIS BLOCK'S WEIGHT ACTUALLY IS  `[stated]`
@@ -27,7 +27,7 @@ Production's `h_pac_ib_nm_var_*` literals, |h| shares (computed from `dynare/au_
 | `tau_CIT_gap` | 0.49 % | ⛔ `DATA:` no CIT series in the twin |
 | `g_gap` `yhat_us` `q_m_gap` `pi_au_gap` `s_gap_lag` `s_gap` `pibar_au` `dln_pcom` | 1.11 % total | SHARED CORE |
 | `yhat_nmk_gap` `yhat_dw_gap` | 0.54 % | **M3** |
-| `piQ` | 0.00 % | `DATA:` (twin `AU_PQ` is `au_cpi`, `dd_twin/data/build_dbase.m:57`) |
+| `piQ` | 0.00 % | `DATA:` (twin `AU_PQ` is `au_cpi`, `auspac/data/build_dbase.m:57`) |
 | `pi_m` | 0.00 % | **M4** |
 | `i_gap_lag` `ibar` `pi_us_gap` `pibar_us` | 0.00 % | weightless, excluded on record (`belief_core_decl.inc`) |
 
@@ -35,7 +35,7 @@ Production's `h_pac_ib_nm_var_*` literals, |h| shares (computed from `dynare/au_
 the block where the core does the most work, and it is the reason M2a/M2c failed: they built a
 private five-state VAR inside `business_inv.mod` instead of the shared one.
 
-Check B today `[stated]`, `dd_twin/CTRL0_checkB.log`:
+Check B today `[stated]`, `auspac/CTRL0_checkB.log`:
 `STATES PRESENT 5.3 % · REPRODUCED 5.3 % · SIGN 1/1 · 12 states MISSING worth 94.6 %`.
 The one state it carries — `AU_RKB_GAP` vs `rKB_hat` — lands at **0.89x**, i.e. already `ok`.
 
@@ -146,7 +146,7 @@ caution. `AU_IB_NM_O` already supplies the live scale from `AU_ELS_L`, and the h
 carries production's short-run accelerator as `au_binv_ygap*diff(AU_Y_GAP(-1)) = b3_ib`
 (`consumption_joint.mod:908`), so putting the gap in the live target too would **double-count**
 it. P48 measured that exact failure on consumption: *"exploded to +3.35 % @Q60 and PARITY 1/2/3
-walls failed"* (`dd_twin/blocks/consumption.mod:283`) `[stated]`.
+walls failed"* (`auspac/blocks/consumption.mod:283`) `[stated]`.
 
 ⛔ **NO SHARED-CORE EQUATION MAY BE CHERRYPICKED.** `belief_core_eqns.inc`'s header states it:
 the joint model keeps its LIVE laws (from `policy.mod`, `supply.mod`, `prices.mod`,
@@ -174,7 +174,7 @@ A state that ALSO has a live law elsewhere must **NOT** be cherrypicked.
 cherrypick('business_inv', fullfile('..','simulation','estimation','business_inv'), ...
     {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET_LIVE', 'AU_DLN_IB1', 'AU_Q_GAP', 'AU_IB_NM_HAT'}, false);
 ```
-⚠ Verify with **Check S** (`python3 dd_twin/aux/check_cherrypick.py`) — its stated limit is that
+⚠ Verify with **Check S** (`python3 auspac/aux/check_cherrypick.py`) — its stated limit is that
 it proves an equation SURVIVED, not that it is correct.
 
 ## §5 DBASE HISTORY
@@ -183,7 +183,7 @@ Dynare's PAC NLS reads a data series for **every** `var_model` member
 (`pac.estimate.init -> dynamic_set_auxiliary_series`); a member with no history kills the block
 with a bare `dseries::subsref: Unknown public method` and no clue which variable `[stated]`.
 
-- **Shared-core states:** handled ONCE by `dd_twin/blocks/belief_core_dbase.m` — call
+- **Shared-core states:** handled ONCE by `auspac/blocks/belief_core_dbase.m` — call
   `dbase = belief_core_dbase(dbase, pprod);` after `pprod` is defined. It builds `AU_S_GAP_LAG`
   and `AU_G_GAP` and **asserts they vary**. Do not rebuild them here.
 - **`AU_IB_NM_HAT`:** needs one, and it must run **its own law on observed forcing** — the
@@ -261,7 +261,7 @@ it must be a **separately measured** amendment with its own Check B reading.
 
 Baseline `[stated]`: `ib_nm` STATES PRESENT **5.3 %**, REPRODUCED **5.3 %**, sign **1/1**,
 12 states missing worth 94.6 %. Instrument for every prediction below:
-`zsh dd_twin/run_block_check.sh business_inv <tag>` → `python3 dd_twin/aux/check_belief_fidelity.py`.
+`zsh auspac/run_block_check.sh business_inv <tag>` → `python3 auspac/aux/check_belief_fidelity.py`.
 
 **P1 — STATES PRESENT rises to 98.4 ± 1.0 %.** Arithmetic: core supplies `u_gap` 57.33 +
 `yhat_nm` 10.71 + `i_gap` 5.92 + `g_gap` 0.48 + `yhat_us` 0.23 + `q_m_gap` 0.20 + `pi_au_gap`

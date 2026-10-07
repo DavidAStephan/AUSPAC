@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e10aab131498e7b8f3a2168f56c52 | repo-head: 70cbc41a | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-26 -->
 
-Instrument `dd_twin/aux/check_belief_fidelity.py`, ratchet `dd_twin/aux/belief_fidelity_pin.txt`.
+Instrument `auspac/aux/check_belief_fidelity.py`, ratchet `auspac/aux/belief_fidelity_pin.txt`.
 MATLAB-free. **No model change: twin `6bedf259de8e`, TOTALGAP 99, DEFECT 25.**
 
 ## §0 WHY IT EXISTS — the metric that moved the wrong way

@@ -1,9 +1,9 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: c869f8f5 | twin mod_sha1 (pre-row, clean base): 8f25e86b9284 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-13 -->
 # ROW 8.4 — UIP on the insulated belief states; the Q1 shortcut retired
-Tag: L71A · Clauses: `dd_twin/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
+Tag: L71A · Clauses: `auspac/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
 Script: `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_3_2b.py`, **unchanged** — 6 anchors in `financial.mod`,
 8 in `financial.m`, **all 14 dry-run against HEAD and matched** before `--apply`.
-Files: `dd_twin/blocks/financial.mod`, `dd_twin/blocks/financial.m` (+ the generated joints).
+Files: `auspac/blocks/financial.mod`, `auspac/blocks/financial.m` (+ the generated joints).
 Snapshot: `research/model_build/dd_twin_port/lean/snap_8.4/` — **bytes**, not just hashes (row 8.1's lesson 2).
 
 ## ⭐⭐⭐ WHY THIS ROW IS UNBLOCKED TODAY, AND IT IS MEASURED, NOT ARGUED

@@ -48,7 +48,7 @@ re-import it either.
 
 ## Scoping deliverables (the plan the next sessions execute)
 
-- **Twin architecture:** folder (suggest `dd_twin/` at repo root or `dynare/dd/` — decide
+- **Twin architecture:** folder (suggest `auspac/` at repo root or `dynare/dd/` — decide
   against the cherrypick/aggregate workflow's own conventions: per-block estimation .mod
   files + identities .inc + aggregate()d simulation model, per the Zimic layout); data layer
   (the dseries bridge is shared infrastructure with the inversion-forecasting memo — scope

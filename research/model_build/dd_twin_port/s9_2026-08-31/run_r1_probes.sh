@@ -14,7 +14,7 @@ OUT=research/model_build/dd_twin_port/s9_2026-08-31/probes
 mkdir -p $OUT
 for H in "$@"; do
   echo "=== R1 PROBE: $H  ($(date '+%H:%M:%S')) ==="
-  AUSPAC_R1_NATIVE=$H $M -batch "run('dd_twin/run_pilot.m')" > $OUT/${H}_pilot.log 2>&1
+  AUSPAC_R1_NATIVE=$H $M -batch "run('auspac/run_pilot.m')" > $OUT/${H}_pilot.log 2>&1
   printf 'ABORT LINES: '; grep -c "PILOT: ABORTED\|ABORTED" $OUT/${H}_pilot.log
   grep -m3 "PILOT: ABORTED" -A6 $OUT/${H}_pilot.log 2>/dev/null | head -12
   grep -m1 "S9 R1 PROBE ACTIVE" -A3 $OUT/${H}_pilot.log 2>/dev/null | head -4

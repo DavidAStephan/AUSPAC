@@ -2,7 +2,7 @@
 # Pre-registration: DH3.3 — labour hoarding as an hours share θ_h in the live employment target
 
 ## §0 The object
-The live employment target's cyclical leg (written by `dd_twin/model/apply_live_n_target.m`, default legs `ygap_rw`):
+The live employment target's cyclical leg (written by `auspac/model/apply_live_n_target.m`, default legs `ygap_rw`):
 `AU_N_HAT = 0.743·AU_N_HAT(−1) + au_nlive·au_n_mkt_w·(AU_Y_GAP(−1)·0.257 + au_n_rw·AU_RW_L(−1)) + …`, so desired heads carry a long-run
 elasticity of exactly 1.0 to the output gap: heads take the whole cyclical labour requirement and hours none. The row multiplies the
 output-gap loading by (1 − θ_h) in the base (R0/HY/PF, via `apply_live_n_target.m`) and in the MCE form (`build_joint_mce.m`).
@@ -28,7 +28,7 @@ both files' anchors found exactly once; `au_theta_h` appears nowhere in dd_twin 
 ## Per-row gates (a failed STOP reverts the row)
 1. **STOP P1:** pilot aborts (`grep "PILOT: ABORTED"`), or PILOT GATE not ALL PASS.
 2. **STOP P2:** Check H FAIL.
-3. **STOP P3 (C-PV strict):** any `dd_twin/simulation/**/*.inc` differs, or any `h_pac_*`/`pac_*` literal in any compiled
+3. **STOP P3 (C-PV strict):** any `auspac/simulation/**/*.inc` differs, or any `h_pac_*`/`pac_*` literal in any compiled
    `consumption_joint*.mod` differs, from the pre snapshot.
 4. Recalibration (`run_unconditional.sh 200`) after the pilot; Check RC must read PASS (**STOP P4** on FAIL).
 5. **STOP P5 (C-Q1, calibration held):** the row's own no-shock effect at Q1, |100·Δlog AU_YER| ≤ 0.005 %.
@@ -46,7 +46,7 @@ both files' anchors found exactly once; `au_theta_h` appears nowhere in dd_twin 
 MCE and HY: disclosed at the DH7 battery. LR: θ_h multiplies a gap, so LR1/LR2/LR4 are untouched by construction (the mini asserts it).
 
 ## Kill clauses at DH7
-`dd_twin/aux/STANDING_CLAUSES.md`; D0–D5 as in the workflow §0.5. A D3 sign NEWLY lost kills.
+`auspac/aux/STANDING_CLAUSES.md`; D0–D5 as in the workflow §0.5. A D3 sign NEWLY lost kills.
 
 ## Hand acts
 At DH7: the battery re-pins; Check X/T adjudications if a new parameter is flagged, with the ground "R133, a cited class calibration".
@@ -55,7 +55,7 @@ At DH7: the battery re-pins; Check X/T adjudications if a new parameter is flagg
 
 ## AMENDMENT 1 (2026-09-28, after verifier read (a) returned STOP; written BEFORE step 7 (pf_phase2 + gates-only) of the row chain and before any battery)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (0 members; §1.-323, standing per §1.-324) — clause 3's R8 sentence exempts nothing.
 
 **Verifier STOP 1 (the deciding specification) — DISCLOSED, NOT RESOLVED BY THE AGENT.** Nothing committed before the fit names S1 as
@@ -78,7 +78,7 @@ structural target (eq. 55) carries −(1 − σ)·h with σ = 0.53.
   eps_pQ_nm, eps_eff_bar, or for MCE/HY. They are MEASURED DISCLOSURES at DH7; the standing kill clauses (a D3 sign newly lost, a new D0
   row, D2′) apply to every one of them. A Tier-0 all-arm R0 run is added before DH7 and its numbers are recorded as predictions for the
   DH7 battery in AMENDMENT 2 before that battery starts.
-- **Fragile pairs (read from `dd_twin/parity/biphasic_legs.csv`, lobe ratio ≥ 0.9):** eps_ustar/cpi_qtr 0.999 (t1b 0); eps_s/business
+- **Fragile pairs (read from `auspac/parity/biphasic_legs.csv`, lobe ratio ≥ 0.9):** eps_ustar/cpi_qtr 0.999 (t1b 0); eps_s/business
   investment 0.971 (t1b 1); eps_pop_bar/cpi_qtr 0.942 (t1b 0); eps_g/RER 0.938 (t1b 1). A lobe swap on these is the knife-edge class
   (§1.-299 refinement), adjudicated with both lobes' numbers.
 - **Latent, non-default build (disclosed):** a `demand`-legs base built into MCE would write `mceform` reading au_theta_h with no

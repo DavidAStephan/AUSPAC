@@ -1,5 +1,5 @@
 % p1115_imports -- ROW 11.15 M7: WHY does R0 eps_g/imports_pct read +0.3814 on base and -0.3939 on 11.14?
-% class_table_probe.m takes the twin's LARGEST-|x| extremum (tq = argmax|x|) and prints production's quarter, so the
+% class_table_probe.m takes the auspac's LARGEST-|x| extremum (tq = argmax|x|) and prints production's quarter, so the
 % "sign flip" may be the negative later phase outgrowing the early positive hump. This probe (1) prints the R0 path's
 % positive hump and negative trough, (2) decomposes the level response of AU_M into the addends of its own compiled
 % equation (consumption_joint.mod, [name='AU_M'] and [name='AU_M_O']), each cumulated to a level contribution in %,
@@ -8,13 +8,13 @@
 % MEASUREMENT ONLY; scratch clone SCR; writes only its report.
 assert(exist('SCR','var') == 1 && exist('LAB','var') == 1 && exist('IMP','var') == 1);
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
-root = fullfile(SCR,'dd_twin'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
+root = fullfile(SCR,'auspac'); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model')); addpath(fullfile(root,'gates'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(sprintf('/Users/davidstephan/Documents/AUSPAC/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_14/p1115_imports_report_%s.txt', LAB),'w');
 rep = @(varargin) fprintf(fid, varargin{:});
 T = 200;
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[initB, innov0B, exonB, lastB] = twin_baseline(T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T);
 sim0 = simul_backward_model(initB, T, innov0B);
 rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class'); sh = ARMS(find(strcmp({ARMS.cert},'eps_g'), 1));

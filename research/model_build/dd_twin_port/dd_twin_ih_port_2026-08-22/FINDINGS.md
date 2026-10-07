@@ -97,7 +97,7 @@ make an IRF move would be tuning a ported spec.
 
 ## §5 — What the port actually bought, measured on the right shock
 
-New `dd_twin/probes/hd_channel_probe.m` — a permanent **+1 % population level** shock, the shock
+New `auspac/probes/hd_channel_probe.m` — a permanent **+1 % population level** shock, the shock
 `hd_gap` exists to transmit. `HD CHANNEL PROBE: PASS`.
 
 | | Q4 | Q20 | Q60 | Q120 |

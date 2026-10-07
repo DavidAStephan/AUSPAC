@@ -143,17 +143,17 @@ and fail IRF parity. Where it must go in the twin is §5. [stated]
 
 ## 3. Twin architecture
 
-- **Folder: `dd_twin/` at repo root** (recommended over `dynare/dd/`). The §1.-68 boundary is
+- **Folder: `auspac/` at repo root** (recommended over `dynare/dd/`). The §1.-68 boundary is
   then *physical*: nothing under `dynare/` changes, the production battery can never read twin
   artefacts, and a twin compile can never overwrite `dynare/au_pac/` build products (the
   REGIME=1-gate artefact trap class). The twin gets its own CWD convention: everything runs
-  from `dd_twin/` root, per the Zimic layout. Needs its own `.gitignore` stanza (track
+  from `auspac/` root, per the Zimic layout. Needs its own `.gitignore` stanza (track
   `*.mod/*.m/*.inc` + evidence; ignore per-block `+<block>/`, `<block>/` build dirs) — write it
   with the pilot, and note `research/**` is already tracked by default (`!research/**`) so the
   evidence trail needs no `git add -f`.
 - **Layout** (per the canonical workflow):
   ```
-  dd_twin/
+  auspac/
     data/                    build_dbase.m — the dseries bridge (shared infra, see below)
     blocks/                  <block>.mod + <block>.m estimation pairs (Zimic consumption.m idiom)
     simulation/
@@ -164,7 +164,7 @@ and fail IRF parity. Where it must go in the twin is §5. [stated]
     gates/                   twin gate scripts (§6 list)
   ```
 - **Data layer — scope once, use twice** (with the inversion-forecasting memo): one builder,
-  `dd_twin/data/build_dbase.m`, read-only over the existing panel chain
+  `auspac/data/build_dbase.m`, read-only over the existing panel chain
   (`data/manual_data_quarterly.csv` + the built `dynare/estimation_data.mat` objects),
   emitting a saved dseries database. Probe 2 leg C is its proof of concept (133 obs to
   2026Q1). The estimation data path itself is not disturbed (the dyn_ols/dseries migration of

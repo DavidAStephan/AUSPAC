@@ -4,8 +4,8 @@
 %   nolive au_nlive = 0 (both live legs of the employment target off)
 %   norw   au_n_rw  = 0 (the CES real-wage leg off)
 %   (the output-gap leg alone is the difference between nolive and norw)
-% CWD = dd_twin/model.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ig50_diag: CWD must be dd_twin/model');
+% CWD = auspac/model.
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'ig50_diag: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 out = fullfile(fileparts(root), 'research', 'blocks/industry/dd_form_industry_gdpe_module_2026-09-23', 'evidence', 'ig50_diag.txt');
@@ -13,7 +13,7 @@ fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 T = 200; ip = @(n) find(strcmp(M_.param_names, n), 1); P0 = M_.params;
-[initB, innov0B, ~, lastB] = twin_baseline(T); rs = (lastB+1):(lastB+T);
+[initB, innov0B, ~, lastB] = auspac_baseline(T); rs = (lastB+1):(lastB+T);
 fprintf(fid, 'ig50_diag | %s | consumption_joint.mod (model of record) | R0 | T=%d | au_nlive %g au_n_mkt_w %.4f au_n_rw %.5f au_n_hat_y %.3f au_n_hat_rho %.3f\n', ...
         char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, P0(ip('au_nlive')), P0(ip('au_n_mkt_w')), P0(ip('au_n_rw')), P0(ip('au_n_hat_y')), P0(ip('au_n_hat_rho')));
 V = {'base', {}; 'nolive', {'au_nlive', 0}; 'norw', {'au_n_rw', 0}};

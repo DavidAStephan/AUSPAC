@@ -1,10 +1,10 @@
 # ROW N2.2c — WHAT FORCES THE PARKED REAL WAGE, AND WHETHER THE REFERENCE CAN FIX IT. Measure only.
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
-     ⚠ PRODUCTION's stamp. Claims are against the dd-form twin: dd_twin/model/consumption_joint.mod 8a0a94e621fc
+     ⚠ PRODUCTION's stamp. Claims are against the dd-form twin: auspac/model/consumption_joint.mod 8a0a94e621fc
      (the REVERTED, L106A state — N2.2b's change is not in the tree). -->
 
 <!-- ⛔ MEASURE ONLY: no .mod edit, no recompile, no parameter change, nothing committed.
-     Probe dd_twin/probes/n22c_wagepv_path.m; evidence research/model_build/programmes/dd_form_production_2026-09-16/ROW_N2_2c/. -->
+     Probe auspac/probes/n22c_wagepv_path.m; evidence research/model_build/programmes/dd_form_production_2026-09-16/ROW_N2_2c/. -->
 
 ## 1. Why
 

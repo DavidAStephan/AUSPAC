@@ -4,7 +4,7 @@
 % SS, valid because REGIME=0 is backward), on eps_i and eps_s, normalised exactly as make_shock_csvs.m
 % (i_au Q1 = 0.25; 100*s_gap+s_bar Q1 = -10). The counterfactual alpha_s_rlong = 0 re-evaluates g1 with
 % that one parameter changed (the leg is SS-neutral, so ss is unchanged -- asserted by the leg's form).
-% Production UNITS: s_gap FRACTION, everything in the bracket PERCENT/q. The x100 bridge to the twin's
+% Production UNITS: s_gap FRACTION, everything in the bracket PERCENT/q. The x100 bridge to the auspac's
 % PERCENT AU_S_GAP is applied VISIBLY where printed.
 %   matlab -batch "run('<repo>/research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_13/p1113_prod.m')"
 here = fileparts(mfilename('fullpath'));
@@ -67,7 +67,7 @@ for shk = {'eps_i', 'eps_s'}
         rep('=== %s alpha_s_rlong = %.4f : scale %.6g, base %.6f ; RER %s %+.6f @Q%d ; identity max|cum-s_gap| %.2e ; shockflow Q2..H max %.2e\n', ...
             shk{1}, v, sc, sc*base, ternary(strcmp(shk{1},'eps_i'),'trough','@Q8'), tr, tq, max(abs(tc - Pv.s_gap)), max(abs(shockflow(2:end))));
         rep('   RER path Q1/Q2/Q4/Q6/Q8/Q12/Q16/Q20 = %+.4f %+.4f %+.4f %+.4f %+.4f %+.4f %+.4f %+.4f\n', RER([1 2 4 6 8 12 16 20]));
-        rep('   cumulated legs @Q%d x100 (PERCENT, twin units; %% of s_gap):\n', tq);
+        rep('   cumulated legs @Q%d x100 (PERCENT, auspac units; %% of s_gap):\n', tq);
         for k = 1:numel(fn), rep('     %-6s %+.6f (%+6.1f %%)\n', fn{k}, 100*cum.(fn{k})(tq), 100*cum.(fn{k})(tq)/Pv.s_gap(tq)); end
         rep('     %-6s %+.6f (%+6.1f %%)\n', 'shock', 100*cs(tq), 100*cs(tq)/Pv.s_gap(tq));
         rl = cum.r_10y + cum.r_pic + cum.r_us;

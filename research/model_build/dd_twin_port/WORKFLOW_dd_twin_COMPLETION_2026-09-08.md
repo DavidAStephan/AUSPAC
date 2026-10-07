@@ -19,7 +19,7 @@ conversation — `grep` the lines you need. A number in prose and in no artefact
 
 **Row cycle, seven steps, at most two subagent calls per row:** PREREG (`research/model_build/dd_twin_port/lean/ROW_<id>.md`,
 ≤ 60 lines, predictions **with bands** and at least one control **that can be seen to fail**) → BUILD →
-`python3 dd_twin/aux/check_stage.py <id>` **must PASS** → RUN → VERDICT → **one `ladder-verifier` call
+`python3 auspac/aux/check_stage.py <id>` **must PASS** → RUN → VERDICT → **one `ladder-verifier` call
 on `opus`**, pre-tasked to hunt the next framing over-claim → FILE + COMMIT.
 
 ⛔ **The verifier stopped a row NINE times on 2026-09-08 and was right every time.** A second call is
@@ -34,18 +34,18 @@ dominant failure mode.
 
 | fact | value | re-derive with |
 |---|---|---|
-| twin `mod_sha1` | `f0d889d0778b` | `grep "endo " dd_twin/<TAG>_export.log` |
+| twin `mod_sha1` | `f0d889d0778b` | `grep "endo " auspac/<TAG>_export.log` |
 | dimensions | endo 374 (aux 66) · exo 122 · param 738 | same |
-| coverage | **157 / 377 PORT** | `grep -vE '^\s*(#\|$)' dd_twin/aux/coverage_pin.txt` |
-| scored legs | 145 (135 in `biphasic_legs.csv`) | `wc -l dd_twin/parity/equivalence_legs.csv` |
-| TOTAL GAP | **103** (DEFECT 41 + UNPORTED 62) at pin | `python3 dd_twin/aux/check_equivalence.py` |
+| coverage | **157 / 377 PORT** | `grep -vE '^\s*(#\|$)' auspac/aux/coverage_pin.txt` |
+| scored legs | 145 (135 in `biphasic_legs.csv`) | `wc -l auspac/parity/equivalence_legs.csv` |
+| TOTAL GAP | **103** (DEFECT 41 + UNPORTED 62) at pin | `python3 auspac/aux/check_equivalence.py` |
 | INSIDE | 22 at pin | same |
-| Tier 1 sign | **79 / 92** | `grep "TIER 1 STRUCTURAL" dd_twin/parity/shock_battery_report.txt` |
+| Tier 1 sign | **79 / 92** | `grep "TIER 1 STRUCTURAL" auspac/parity/shock_battery_report.txt` |
 | Tier 2 phase | **14 / 81** | same |
 | Tier 3 magnitude | **89 of 92 outside band** — and **NO blocking test exists** | same |
-| ledger | 64 LANDED · 24 RULED · 7 REVERTED · **7 BLOCKED** · 0 OPEN · 0 PARKED | `python3 dd_twin/aux/check_workflow_status.py` |
-| battery of record | `L62A` | `dd_twin/L62A.done` |
-| guards | A GREEN · B C D F H L MF MJ O PP R S T U X Y PASS · **Z FAIL(41) · BR FAIL(1) · Q FAIL(6) · W FAIL** | `zsh dd_twin/aux/run_guard_sweep.sh` |
+| ledger | 64 LANDED · 24 RULED · 7 REVERTED · **7 BLOCKED** · 0 OPEN · 0 PARKED | `python3 auspac/aux/check_workflow_status.py` |
+| battery of record | `L62A` | `auspac/L62A.done` |
+| guards | A GREEN · B C D F H L MF MJ O PP R S T U X Y PASS · **Z FAIL(41) · BR FAIL(1) · Q FAIL(6) · W FAIL** | `zsh auspac/aux/run_guard_sweep.sh` |
 
 **The four red guards are all standing and adjudicated** — Z and BR are OPEN-by-ruling, Q is the
 `equivalence_pin.txt`-has-no-writer defect (§1.-374, corroborated independently by Check PP at
@@ -81,20 +81,20 @@ Clause 3's text in `STANDING_CLAUSES.md` is **unchanged**; what changed is the f
 **−0.000752 → +0.00504** against a certified **−0.1276** — a whole stage lost on a value **0.6 % of its
 target**. Under the amended rule that is **not a kill**. ⛔ **But three of the other reverts still kill
 and must** (§1.-324's `+0.0269 → −0.5079` against cert `+0.0329`; row 1.4's `−0.237 → +0.226`), which
-is exactly what `dd_twin/aux/clause3_knife_edge_control.py` demonstrates — **run it before trusting
+is exactly what `auspac/aux/clause3_knife_edge_control.py` demonstrates — **run it before trusting
 this paragraph.**
 
 ### C2 — the seven gating sign WALLS have the same floor, and print when disarmed
 `monetary_irf` P1/P4/P6/P8, `pf_monetary_irf:253`, `hyb_monetary_irf:434`, `govt_shock` WALL G1 now go
-through `dd_twin/parity/sign_wall.m`. **One leg is disarmed today** — `govt_shock`'s `pi_au`, certified
+through `auspac/parity/sign_wall.m`. **One leg is disarmed today** — `govt_shock`'s `pi_au`, certified
 **−0.0039** — and it **gates nothing** (only `gdp_sgn` feeds WALL G1). ⛔ **A disarm is never silent:**
 it prints `⚠ SIGN NOT SCORED`. If you see that line on a leg that *does* gate, that is a finding.
 
 ### C3 — `NEGL` is no longer a typed constant
-`dd_twin/parity/negl_floor.m` is the **single source**. `equivalence_battery`, `shock_battery` and all
+`auspac/parity/negl_floor.m` is the **single source**. `equivalence_battery`, `shock_battery` and all
 seven wall sites read it; `clause3_scan.py` **parses that file**. ⛔ **Do not type `1e-2` anywhere.**
 ⚠ One copy survives at `t19_prod_loop_probe.m:103` — a historical probe, named not churned.
-⚠ **`dd_twin/aux` is NOT on the MATLAB path.** A helper placed there is silently unreachable; that is
+⚠ **`auspac/aux` is NOT on the MATLAB path.** A helper placed there is silently unreachable; that is
 why these live in `parity/`.
 
 ### C4 — two guards changed shape
@@ -112,7 +112,7 @@ why these live in `parity/`.
 
 ## §D THE "220 REMAINING EQUATIONS" IS NOT A WORK QUEUE
 
-⛔ **Do not plan from `377 − 157 = 220`.** Measured from `dd_twin/aux/coverage_map_pin.txt`:
+⛔ **Do not plan from `377 − 157 = 220`.** Measured from `auspac/aux/coverage_map_pin.txt`:
 
 | relation | n | what it actually means |
 |---|---|---|
@@ -133,7 +133,7 @@ The truly-empty set is 39, and it is mostly identities in dependency order.**
 already counted. **87 distinct (shock, object) failures.** And the "16 employment legs" are **8 shocks ×
 the same object twice** — one block, one Okun relation, not sixteen problems.
 
-⭐ **Re-derive this before planning:** `awk -F'|' '/^[^#]/{gsub(/^ +| +$/,"",$3); if($3!="")print $3}' dd_twin/aux/coverage_map_pin.txt | sort | uniq -c | sort -rn`
+⭐ **Re-derive this before planning:** `awk -F'|' '/^[^#]/{gsub(/^ +| +$/,"",$3); if($3!="")print $3}' auspac/aux/coverage_map_pin.txt | sort | uniq -c | sort -rn`
 
 ---
 
@@ -165,7 +165,7 @@ model itself** (`run_equivalence_battery.m` — *"Recompiles consumption_joint (
 
 ⇒ **THE CLAUSE-3 DRY RUN, ~1.5 minutes:**
 ```
-matlab -batch "run('dd_twin/parity/run_equivalence_battery.m')" && python3 dd_twin/aux/clause3_scan.py
+matlab -batch "run('auspac/parity/run_equivalence_battery.m')" && python3 auspac/aux/clause3_scan.py
 ```
 **A 10× cheaper answer to "will this port kill a stage?" before committing to a full battery.**
 
@@ -182,7 +182,7 @@ relief needs a real `.done` token, which a dry run does not mint.
 ## §G THE TIERS
 
 ### TIER 0 — the instruments that make the rest cheap (no model change)
-- **T0.1 THE CLAUSE-3 DRY RUN** (§F) as `dd_twin/probes/clause3_dryrun.sh`: run equiv-only, scan, print
+- **T0.1 THE CLAUSE-3 DRY RUN** (§F) as `auspac/probes/clause3_dryrun.sh`: run equiv-only, scan, print
   the verdict, and **restore the two CSVs by file copy on exit unless `--keep`**. Controls: it must be
   seen to (i) detect a kill a full battery also detects, and (ii) leave the tree clean.
 - **T0.2 THE PORT-ORDER MAP.** For each of the 71 PARTIAL and 60 SUBST rows, record **which scored legs

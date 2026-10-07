@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """make_ig2t0_scratch.py -- ROW IG2-T0 (WORKFLOW_IG2_ONWARD.md §3): DIAGNOSIS ONLY.
 
-Writes two hand-edited SCRATCH copies of the joint model next to it (dd_twin/model/ig2t0a.mod, ig2t0b.mod).
+Writes two hand-edited SCRATCH copies of the joint model next to it (auspac/model/ig2t0a.mod, ig2t0b.mod).
 The model of record, consumption_joint.mod, is READ, never written. Both copies make MARKET NON-MINING GVA the exact
 LEVEL RESIDUAL of GDP(E) (P-8), so the statistical discrepancy is exogenous data (history = ABS, projection set by the driver):
 
@@ -17,7 +17,7 @@ AU_SD = GDP - sum GVA - TLS, so the residual equals the data and the EC term is 
 """
 import pathlib, re, sys
 
-MODEL = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin' / 'model'
+MODEL = pathlib.Path(__file__).resolve().parents[2] / 'auspac' / 'model'
 src = (MODEL / 'consumption_joint.mod').read_text()
 
 

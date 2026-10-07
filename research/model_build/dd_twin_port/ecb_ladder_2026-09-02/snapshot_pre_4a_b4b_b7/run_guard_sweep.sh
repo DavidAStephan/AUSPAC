@@ -1,5 +1,5 @@
 #!/bin/zsh
-# run_guard_sweep.sh — THE CANONICAL dd-twin GUARD SWEEP.
+# run_guard_sweep.sh — THE CANONICAL dd-auspac GUARD SWEEP.
 #
 # ⭐⭐⭐ WHY THIS FILE EXISTS, and it is the fix for a root cause rather than for one guard.
 # Until 2026-09-01 the sweep list lived ONLY in the §E command block of
@@ -16,7 +16,7 @@
 # that silently shrinks. The list belongs in code, where a guard can only leave it by an
 # edit that shows up in a diff.
 #
-#   zsh dd_twin/aux/run_guard_sweep.sh
+#   zsh auspac/aux/run_guard_sweep.sh
 #
 # Judge by the printed verdicts, never by the exit code (§1.-66). Guards that are FAILING
 # BY DESIGN at any moment (e.g. U and W between a landing and its re-pin) are still run and
@@ -30,14 +30,14 @@ GUARDS=(
   check_coverage             # C  the full-fidelity COVERAGE ratchet
   check_provenance           # V
   check_claim_names          # R
-  check_twin_claims          # T  absence-claims contradicted by the compiled model
+  check_auspac_claims          # T  absence-claims contradicted by the compiled model
   check_cherrypick           # S
   check_ledger_freshness     # L
-  check_twin_structure       # X  zero-loaded / structural ratchet
-  check_twin_alignment       # Y
+  check_auspac_structure       # X  zero-loaded / structural ratchet
+  check_auspac_alignment       # Y
   check_param_shadowing      # D
   check_equivalence          # Z  the DEFECT ratchet
-  check_twin_irf             # U  the twin-IRF pin
+  check_auspac_irf             # U  the auspac-IRF pin
   check_frozen_parity        # W  the SEALED parity record
   check_zero_lock            # A
   check_identity_histories   # H  ⭐ ADDED 2026-09-01 (U1). See the header. It was in NO path.
@@ -49,7 +49,7 @@ GUARDS=(
                              #    cite a real battery token and register entry for every LANDED /
                              #    REVERTED / RULED row. A plan kept in prose has no status.
   check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
-                             #    weightless states inside the TWIN's MINTED h-vectors, same-unit-class,
+                             #    weightless states inside the AUSPAC's MINTED h-vectors, same-unit-class,
                              #    across all eleven vectors.
   check_pin_freshness        # Q  ⭐ ADDED 2026-09-01 (G10 S1.1). Check Z reads that a pin LINE
                              #    exists; it never reads the NOTE. Nine of twenty notes were
@@ -59,5 +59,5 @@ GUARDS=(
 
 for g in "${GUARDS[@]}"; do
   printf "%-28s " "$g"
-  python3 dd_twin/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1
+  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1
 done

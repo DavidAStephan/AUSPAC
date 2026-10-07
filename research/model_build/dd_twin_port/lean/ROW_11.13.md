@@ -1,6 +1,6 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 4875e556 | twin mod_sha1 (real tree): 96e41f2110c7 (L74R) ; scratch target: a5631bc1aade (L74A) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-13 -->
 # ROW 11.13 — MEASURE THE rlong LEG's FX→CPI LOOP (a measurement; no model change in the real tree). Tag `M1113`
-Clauses: `dd_twin/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3) — none can fire: no battery, no `.mod` edit in the real tree.
+Clauses: `auspac/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3) — none can fire: no battery, no `.mod` edit in the real tree.
 Files: `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_13/` (scratch build script, three probes, their reports).
 Scratch: a `cp -R dd_twin` clone with `apply_8_3.py` applied through a symlinked `research/` (the
 `m4_scratch_build.sh` idiom, §1.-328), pilot re-run inside it. **The real tree is asserted clean vs its
@@ -33,7 +33,7 @@ Three questions, each with the instrument that can see it:
 ## ⚖ ADJUDICATION — measured 2026-09-13 on the scratch clone (hash **a5631bc1aade = L74A**), production REGIME=0. **ROW 11.13 MEASURED.**
 Evidence: `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_11_13/` (8 probes, 8 reports, the scratch build script). Real tree:
 `git status --porcelain` identical before and after except the new evidence folder; no `.m/.mod/.py/.sh` under
-`dd_twin/` differs from HEAD; `dynare/` clean.
+`auspac/` differs from HEAD; `dynare/` clean.
 
 | # | MET? | evidence |
 |---|---|---|

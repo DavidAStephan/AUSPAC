@@ -10,7 +10,7 @@ build_dbase: NOMINAL anchor (§1.-79) — AU_I_GAP is now i_nom - ibar, not a re
   AU_PI_GAP mean +0.0366 sd 0.5815   corr(nominal gap, retired real gap) = +0.5944
 build_dbase ROW NL3-B1: exact vs retired u-gap max|d| 0.2854 pp, sd ratio 0.9357
   M6S3 u_gap identity: corr(new, observed gap) +0.9378  sd 0.8145 -> 0.9724 pp  (ratio 1.1938)  max|d| 0.8711 pp
-build_dbase: supply construction record -> /Users/davidstephan/Documents/AUSPAC/dd_twin/data/supply_construction_report.txt
+build_dbase: supply construction record -> /Users/davidstephan/Documents/AUSPAC/auspac/data/supply_construction_report.txt
 build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)
   weights  c 0.5146  ib_nm 0.1400  ib_m 0.0372  ih 0.0475  g 0.0833  x 0.1316  (sum 0.954268850682)
   mean growth 0.8738%/q vs raw absorption 0.7995%/q over 132 common quarters
@@ -33,7 +33,7 @@ build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)
   GAP-STATIONARITY AU_YHAT_NM_DEM   sd 0.032308  trend -0.000780/q   -10.30 pp over sample  sd(detrended) 0.012379  corr(AU_Y_GAP) +0.089
   AU_IG            sd(dln) 0.104206   share of GDP at end 0.0389
 build_dbase IG5-D at 2026Q1: employment shares (ABS Labour Account) mining 0.0153 | non-market 0.3096 | farm 0.0284 | market 0.6468
-build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/dd_twin/data/dbase.mat
+build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/auspac/data/dbase.mat
   AU_IB_M    observed 1993Q1..2025Q4 (132 obs)
   AU_PCOM_L  observed 1993Q1..2026Q1 (133 obs)
   AU_I_GAP   observed 1993Q1..2026Q1 (133 obs)
@@ -83,10 +83,10 @@ build_dbase: 133 obs 1993Q1..2026Q1 -> /Users/davidstephan/Documents/AUSPAC/dd_t
   AU_YHAT_NM_DEM observed 1993Q2..2026Q1 (132 obs)
 === PILOT step 2: DESIGN II mint on the production 23-state companion ===
 Note: 1 warning(s) encountered in the preprocessor
-consumption_design2: mint report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/consumption_design2_mint.txt
+consumption_design2: mint report written to /Users/davidstephan/Documents/AUSPAC/auspac/blocks/consumption_design2_mint.txt
 
 dd-twin DESIGN II mint — composite pac_target_info on the production 23-state companion
-block: consumption_design2 (dd_twin/blocks) | companion: esat_consumption, parameters verbatim
+block: consumption_design2 (auspac/blocks) | companion: esat_consumption, parameters verbatim
 frozen-literal source: dynare/au_pac.mod (read-only)
 run stamp: 2026-09-28 08:47:21 | au_pac.mod mtime: 2026-08-20 11:51:21
 
@@ -186,7 +186,7 @@ pac.print on this composite target: FAILS — Index in position 2 exceeds array 
 DESIGN II MINT: ALL PASS
 === PILOT step 2b: STEP 5 — Design II across the other FIVE production companions ===
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(business_inv_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv_nm_design2_mint.txt
+design2_mint(business_inv_nm): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — business_inv_nm (register §1.-76 Step 5)
 generated from dynare/aux/aux_business_inv_nm.mod (read-only) | companion esat_business_inv | pac pac_ib_nm | form DESIGN2
@@ -260,7 +260,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT BUSINESS_INV_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(housing_inv): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/housing_inv_design2_mint.txt
+design2_mint(housing_inv): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/housing_inv_design2_mint.txt
 
 dd-twin DESIGN II mint — housing_inv (register §1.-76 Step 5)
 generated from dynare/aux/aux_housing_inv.mod (read-only) | companion esat_housing_inv | pac pac_ih | form DESIGN2
@@ -332,7 +332,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT HOUSING_INV: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(employment_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/employment_nm_design2_mint.txt
+design2_mint(employment_nm): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — employment_nm (register §1.-76 Step 5)
 generated from dynare/aux/aux_employment_nm.mod (read-only) | companion esat_employment | pac pac_n_nm | form DESIGN2
@@ -405,7 +405,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT EMPLOYMENT_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(pQ_nm): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/pQ_nm_design2_mint.txt
+design2_mint(pQ_nm): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/pQ_nm_design2_mint.txt
 
 dd-twin DESIGN II mint — pQ_nm (register §1.-76 Step 5)
 generated from dynare/aux/aux_pQ_nm.mod (read-only) | companion esat_pQ | pac pac_pQ_nm | form DESIGN2
@@ -479,7 +479,7 @@ WALL D  GN is companion-independent AND the perturbation demonstrably bites : tr
 
 DESIGN II MINT PQ_NM: ALL PASS
 Note: 1 warning(s) encountered in the preprocessor
-design2_mint(business_inv_m): report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/business_inv_m_design2_mint.txt
+design2_mint(business_inv_m): report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv_m_design2_mint.txt
 
 dd-twin DESIGN II mint — business_inv_m (register §1.-76 Step 5)
 generated from dynare/aux/aux_business_inv_m.mod (read-only) | companion esat_business_inv_m | pac pac_ib_m | form SIMPLE
@@ -541,7 +541,7 @@ WALL C  re-mint bites : true | bit-exact round trip : true
     on a composite target and is stripped by the generator) ---
 
 DESIGN II MINT BUSINESS_INV_M: ALL PASS
-step5: report -> /Users/davidstephan/Documents/AUSPAC/dd_twin/blocks/step5_belief_layer_report.txt
+step5: report -> /Users/davidstephan/Documents/AUSPAC/auspac/blocks/step5_belief_layer_report.txt
 
 dd-twin STEP 5 — the Design II belief layer across ALL SIX production PAC blocks
 register §1.-76. run stamp: 2026-09-28 08:47:25
@@ -704,7 +704,7 @@ PORTED (READ from dynare/aux/model_object.json — companion laws, host speeds):
 M3 STAGE C — the ten PERCEIVED companion-law coefficients this block used to own,
 now supplied by the SHARED BELIEF CORE (belief_core_vals.inc, generated from the compiled
 production model). Printed as core-literal beside the pv chain's local copy; consumption.m
-ASSERTS every pair equal to 1e-12, and dd_twin/aux/nc_m3c_control.py checked the same
+ASSERTS every pair equal to 1e-12, and auspac/aux/nc_m3c_control.py checked the same
 ten offline, |diff| 0.00e+00, BEFORE the migration:
   bc_lambda_q            = +0.6768999999999999   (perceived core literal; pv-chain copy +0.6768999999999999)
   bc_sigma_q             = +0.0042000000000000   (perceived core literal; pv-chain copy +0.0042000000000000)
@@ -6801,7 +6801,7 @@ build_sector_layer IG0 at 2025Q4: TLS 6.403 % of GDP (tax ratio AU_XR_TLS 1.0020
   discrepancy AU_SD 0.831 $bn = 0.120 % of GDP (history range -0.87 .. 0.71 %); nominal SD_N 2.353 % of GDP(E); GOS share of nominal GVA 0.475
 WARNING: package sun.awt.X11 not in java.desktop
 WARNING: package sun.awt.X11 not in java.desktop
-build_sector_layer C3 (ROW NL5-D1): PRE-FISCAL PASS -- saved /Users/davidstephan/Documents/AUSPAC/dd_twin/data/nl5_prepass_layer.mat
+build_sector_layer C3 (ROW NL5-D1): PRE-FISCAL PASS -- saved /Users/davidstephan/Documents/AUSPAC/auspac/data/nl5_prepass_layer.mat
 build_sector_layer: M1 (sector levels + wedge), M2 (the exact nominal layer) and M3/M4 (sector employment + the composite gap) written to dbase_updated
 === PILOT step 7g: fiscal block (§1.-75, the last §4 block) ===
 Note: 3 warning(s) encountered in the preprocessor
@@ -7220,16 +7220,16 @@ build_sector_layer C3 (ROW NL5-D1): FINAL PASS -- five series + two identities-f
 build_sector_layer: M1 (sector levels + wedge), M2 (the exact nominal layer) and M3/M4 (sector employment + the composite gap) written to dbase_updated
 === PILOT step 7: aggregate + compile joint model ===
 apply_live_n_target ROW 12.7: live employment target applied to consumption_joint.mod (au_n_mkt_w 1, au_n_rw -0.0159)
-apply_wage_slack ROW N1.15: /Users/davidstephan/Documents/AUSPAC/dd_twin/model/consumption_joint.mod -- AU_PV_U reads a CURRENT LAGGED u-gap; implied direct slack coefficient au_w_kappa*(1-beta_w)/100 with beta_w = 0.98
+apply_wage_slack ROW N1.15: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint.mod -- AU_PV_U reads a CURRENT LAGGED u-gap; implied direct slack coefficient au_w_kappa*(1-beta_w)/100 with beta_w = 0.98
 Note: 1 warning(s) encountered in the preprocessor
 build_joint: consumption_joint compiled (481 endo, 163 exo)
 === PILOT step 8: gates ===
 85 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-pilot_gate: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/gates/pilot_gate_report.txt
+pilot_gate: report written to /Users/davidstephan/Documents/AUSPAC/auspac/gates/pilot_gate_report.txt
 
 dd-twin consumption-pilot gate — composite target (Design II), 11 walls
-model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2
+model: consumption_joint (auspac/model) | mint article: blocks/consumption_design2
 run stamp: 2026-09-28 08:47:57
 
 derived sample: inversion 1996Q4..2025Q4 (last period with every model variable observed)
@@ -7425,7 +7425,7 @@ PILOT GATE: ALL PASS
 === PILOT step 9: parity exercises ===
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.004332 (launch gap removed, +YUP -0.006738), NADD -0.007656
   AU_HH_COR      D =  +0.0469  mode T  add-factor = +0.046949 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.7125  mode T  add-factor = -0.712517 on res_AU_IB_M_O
@@ -7439,7 +7439,7 @@ twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0
   AU_PQ_NM       D =  -0.0629  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
 twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888369
 twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.010500
-monetary_irf: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/monetary_irf_report.txt
+monetary_irf: report written to /Users/davidstephan/Documents/AUSPAC/auspac/parity/monetary_irf_report.txt
 
 dd-twin PARITY EXERCISE 1 — monetary IRF, EIGHT legs (twin-R0 vs certified ll R0):
   consumption | business investment | dwelling investment | prices | employment |
@@ -7707,7 +7707,7 @@ or against the dd form, and it is NOT conformance evidence for production (R6).
 PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 6 of 7 TIER-3 COMPARATORS OUTSIDE BAND
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.004332 (launch gap removed, +YUP -0.006738), NADD -0.007656
   AU_HH_COR      D =  +0.0469  mode T  add-factor = +0.046949 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.7125  mode T  add-factor = -0.712517 on res_AU_IB_M_O
@@ -7723,7 +7723,7 @@ twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.8883
 twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.010500
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.004332 (launch gap removed, +YUP -0.006738), NADD -0.007656
   AU_HH_COR      D =  +0.0469  mode T  add-factor = +0.046949 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.7125  mode T  add-factor = -0.712517 on res_AU_IB_M_O
@@ -7739,7 +7739,7 @@ twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.8883
 twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.010500
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.004332 (launch gap removed, +YUP -0.006738), NADD -0.007656
   AU_HH_COR      D =  +0.0469  mode T  add-factor = +0.046949 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.7125  mode T  add-factor = -0.712517 on res_AU_IB_M_O
@@ -8342,7 +8342,7 @@ res_pq_taugst              0.000000
 These variables can be calibrated by calling calibrateresiduals routine.
 twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888369
 twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.000000
-tot_parking: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/tot_parking_report.txt
+tot_parking: report written to /Users/davidstephan/Documents/AUSPAC/auspac/parity/tot_parking_report.txt
 
 dd-twin PARITY EXERCISE 2 — permanent terms-of-trade parking (mining block, kind=dl)
 run stamp: 2026-09-28 08:48:05
@@ -8552,7 +8552,7 @@ COMPARATOR (warning only, 2026-08-18 ruling — no gate flag is computed from th
 PARITY 2 (permanent ToT parking): WALL FAILURE
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.004332 (launch gap removed, +YUP -0.006738), NADD -0.007656
   AU_HH_COR      D =  +0.0469  mode T  add-factor = +0.046949 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.7125  mode T  add-factor = -0.712517 on res_AU_IB_M_O
@@ -8566,7 +8566,7 @@ twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0
   AU_PQ_NM       D =  -0.0629  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
 twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888369
 twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.010500
-govt_shock: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/govt_shock_report.txt
+govt_shock: report written to /Users/davidstephan/Documents/AUSPAC/auspac/parity/govt_shock_report.txt
 
 dd-twin PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (twin-R0 vs certified ll R0)
 run stamp: 2026-09-28 08:48:31
@@ -8639,7 +8639,7 @@ R6: not conformance evidence for production, in either direction.
 PARITY 3 (1pp government spending): WALL FAILURE
 86 exogenous variables are missing in the database...
 These variables can be calibrated by calling calibrateresiduals routine.
-twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run dd_twin/probes/unconditional_close.m
+twin_baseline rebase: scalars from rebase_calibration.txt ⚠ STALE -- calibrated on a DIFFERENT consumption_joint.mod; re-run auspac/probes/unconditional_close.m
 twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.004332 (launch gap removed, +YUP -0.006738), NADD -0.007656
   AU_HH_COR      D =  +0.0469  mode T  add-factor = +0.046949 on res_AU_HH_OCOR
   AU_IB_M        D =  -0.7125  mode T  add-factor = -0.712517 on res_AU_IB_M_O
@@ -8653,7 +8653,7 @@ twin_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0
   AU_PQ_NM       D =  -0.0629  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
 twin_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888369
 twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch 0.8310 $bn into the market level, AU_QADJ_NM +0.002208) and MUP +0.010500
-cutover_package: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/parity/cutover_package_report.txt
+cutover_package: report written to /Users/davidstephan/Documents/AUSPAC/auspac/parity/cutover_package_report.txt
 
 dd-twin CUTOVER PACKAGE — scoping §6 items 1 and 4 (register §1.-76)
 certified side: research/comparators/standard_shocks_2026-08-19/csv/ (READ, never regenerated)
@@ -8826,13 +8826,13 @@ WARNING: Parameter(s) au_beta_discount_ih  not used in the model
 
 Preprocessing time: 0h00m00s.
 Note: 1 warning(s) encountered in the preprocessor
-run_pac_host_probe: report written to /Users/davidstephan/Documents/AUSPAC/dd_twin/probes/pac_host_probe_report.txt
+run_pac_host_probe: report written to /Users/davidstephan/Documents/AUSPAC/auspac/probes/pac_host_probe_report.txt
 
 dd-twin probe — PAC host with two diff(log(.)) terms: preprocessor abort
 run stamp: 2026-09-28 08:48:44
 Dynare: 7.0
 
-Both files are dd_twin/blocks/dwelling.mod (which compiles, estimates and
+Both files are auspac/blocks/dwelling.mod (which compiles, estimates and
 simulates) with ONE regressor rewritten, and AU_COE added as a second exogenous:
   pac_host_two_difflog.mod : au_ih_dy*(diff(log(AU_COE)) - diff(log(AU_YER)))
   pac_host_one_difflog.mod : au_ih_dy*diff(log(AU_COE/AU_YER))

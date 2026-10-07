@@ -2,7 +2,7 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 7ea7f757 (WORKING TREE DIRTY) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
-Register §1.-105. Probe `dd_twin/probes/convention_irf_probe.m`. **Report-only; `res_carry`
+Register §1.-105. Probe `auspac/probes/convention_irf_probe.m`. **Report-only; `res_carry`
 stays `'none'` by default.**
 
 ## Why

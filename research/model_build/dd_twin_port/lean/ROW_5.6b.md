@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-07 -->
 # ROW 7 (ledger 5.6b) — THE HYBRID EXHIBIT GOES MULTI-SHOCK (probe-only)
 Tag: L46P (PROBE-ONLY — no `.mod` change, no battery owed; the 4c-H1/L36P precedent)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/hyb_class_shocks_probe.m, dd_twin/probes/hyb_class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6b.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/hyb_class_shocks_probe.m, auspac/probes/hyb_class_shocks_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6b.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6b/
 
 ## Object
@@ -26,7 +26,7 @@ probe reads and compiles it, **never regenerates it**, and asserts it byte-uncha
 | P4 | ⚠ **MEASURED, not predicted**: per-arm CONVERGED/REFUSED with relres under the HY regime | HY is a different regime with its own terminal handling — **a refusal is the finding, never cured** (clause 4) |
 | P5 | `consumption_joint_hyb.mod` byte-identical across the run; `mod_sha1` `737d70bf9331`; `dynare/` clean; 0 of 145 legs move | the probe must consume the generated HY model, never re-mint it |
 | P6 | ⚠ trap 4 carried forward: every leg whose argmax lands on the LAST quarter is flagged as a **window boundary, not a peak** | a boundary quoted as an extremum is what row 5.2 must not inherit |
-## VERDICT — 2026-09-07 (numbers from `dd_twin/probes/hyb_class_shocks_report.txt`)
+## VERDICT — 2026-09-07 (numbers from `auspac/probes/hyb_class_shocks_report.txt`)
 | # | MET? | evidence |
 |---|---|---|
 | P1 | ⭐ **MET** | worst \|diff\| **3.276e-05** < 1e-4 on four legs whose object-identity was **verified against `hyb_monetary_irf.m`'s source text**; `i_10y` and `yhat_au` **excluded with printed reasons** (×4 annualisation; different variable+transform). ⚠ the exclusions are conservative, not convenient — the excluded `i_10y` would have MATCHED at 4×0.101583 |

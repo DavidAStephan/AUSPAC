@@ -8,7 +8,7 @@ guidance) and the PF half of **§6.5** are all still blocked, but they are no lo
 *"can the twin do perfect foresight at all"* — that is answered, bit-exact. They are blocked on
 the terminal condition.
 
-**Read first, in order:** register §1.-77 → §1.-80; `dd_twin/README.md` (every measured trap —
+**Read first, in order:** register §1.-77 → §1.-80; `auspac/README.md` (every measured trap —
 read it *before* writing anything); then the three memos under
 `research/model_build/dd_twin_port/dd_twin_import_elasticity_2026-08-20/`, of which **`THE_PF_TWIN.md` is the one this
 prompt continues**. Memory: `project_dd_twin_pf_twin_2026_08_20`,
@@ -171,7 +171,7 @@ unguarded. Flagged since §1.-77; production stays untouched until the principal
 
 ## Everything already measured — do not rediscover it
 
-Beyond `dd_twin/README.md`, which carries the full list:
+Beyond `auspac/README.md`, which carries the full list:
 
 - **`options: stochastic` on line 1 blocks perfect foresight** (§1.-66's "unknown-#1 blocker"),
   and the twin's joint model carried it from §1.-70 to §1.-80. `build_joint_pf.m` writes the
@@ -218,12 +218,12 @@ Beyond `dd_twin/README.md`, which carries the full list:
 ## Reproduce the current state
 
 ```
-matlab -batch "run('dd_twin/run_pilot.m')"                       # everything (13 blocks, gate, 4 parity)
-matlab -batch "run('dd_twin/run_design2_mint.m')"                # the six mints
-matlab -sd dd_twin/model -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); \
+matlab -batch "run('auspac/run_pilot.m')"                       # everything (13 blocks, gate, 4 parity)
+matlab -batch "run('auspac/run_design2_mint.m')"                # the six mints
+matlab -sd auspac/model -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); \
   dynare_config; r=fileparts(pwd); addpath(r,fullfile(r,'parity'),fullfile(r,'probes'),fullfile(r,'model')); \
   pf_phase0_probe"                                               # PF PHASE-0 PROBE: PASS
-matlab -sd dd_twin/model -batch "... same preamble ...; pf_phase2_probe"   # PF PHASE-2 PROBE: FAIL (LEG C)
+matlab -sd auspac/model -batch "... same preamble ...; pf_phase2_probe"   # PF PHASE-2 PROBE: FAIL (LEG C)
 ```
 
 Current tokens, all from one run: 13 blocks `ESTIMATED`; `PILOT GATE: ALL PASS` (**eleven**

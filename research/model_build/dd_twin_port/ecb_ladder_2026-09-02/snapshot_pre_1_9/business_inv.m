@@ -1,5 +1,5 @@
-% dd-twin non-mining business investment block estimation (register §1.-70 Step 4).
-% Runs with CWD = dd_twin/blocks/, after consumption and mining. Cherrypicks to
+% dd-auspac non-mining business investment block estimation (register §1.-70 Step 4).
+% Runs with CWD = auspac/blocks/, after consumption and mining. Cherrypicks to
 % ../simulation/estimation/business_inv/ and re-saves dbase_updated.
 % RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 
@@ -55,7 +55,7 @@ assert(pval('au_binv_hat_w') == 1, 'var_ib: the ll component weight must be exac
 % ⚠ A SATELLITE-VS-LIVE DISCREPANCY, RECORDED, NOT ACTED ON (Check N S1's class, and
 % dynare/ is READ-ONLY so it is production's to adjudicate): the companion carries
 % sigma_nm = 0.545 while the compiled model carries 0.5366 -- a 1.6 % difference, far inside
-% Check B's 2x band, so it changes no verdict. The twin uses the COMPILED value above, because
+% Check B's 2x band, so it changes no verdict. The auspac uses the COMPILED value above, because
 % the compiled model is this project's authority on model state. Recorded here so a future
 % ratio miss is not misattributed.
 sig_sat = psat('aux_business_inv_nm.mod','sigma_nm');
@@ -129,7 +129,7 @@ assert(any(d1_both), 'D1 (C3): no overlapping history for AU_KB and AU_KB_NM');
 d1_gap  = max(abs(log(d1_kb_h(d1_both)) - log(d1_nm_h(d1_both))));
 assert(d1_gap > 1e-6, ...
     ['D1 (C3): log(AU_KB) and log(AU_KB_NM) are the same series to %.3e. The repair is a ' ...
-     'no-op, which means the twin''s two capital objects do not differ -- read them.'], d1_gap);
+     'no-op, which means the auspac''s two capital objects do not differ -- read them.'], d1_gap);
 fprintf(['D1 business_inv: q-gap capital AU_KB -> AU_KB_NM (production''s ln_K_nm). ' ...
          'max|log KB - log KB_NM| = %.4f, au_q_gap_launch = %+.6f\n'], d1_gap, pval('au_q_gap_launch'));
 assert(abs(dbase.AU_Q_GAP.data(find(isfinite(dbase.AU_Q_GAP.data),1,'last'))) < 1e-12, 'P62: AU_Q_GAP not zero at launch');
@@ -173,7 +173,7 @@ f_worst = 0;
 for k = 1:numel(fnf), f_worst = max(f_worst, abs(pval(fnf{k}) - port_f.(fnf{k}))); end
 assert(f_worst < 1e-12, 'business_inv STEP F: port failed, worst |diff| %.3e', f_worst);
 % ⛔ ASSERTED, NOT ASSUMED. lambda_hyst = 0 is a CLOSED register item; if it is ever re-opened,
-% dln_ib_star_bar goes live and this fires instead of the twin carrying an untested channel.
+% dln_ib_star_bar goes live and this fires instead of the auspac carrying an untested channel.
 assert(pprod('lambda_hyst') == 0, ...
     ['business_inv STEP F: production lambda_hyst is no longer 0 — dln_ib_star_bar is LIVE and needs a ' ...
      'test. ⛔ M6 STAGE 7 STEP L1 ADDED A SECOND REASON THIS MUST FIRE: AU_IB_STAR_L accumulates ' ...
@@ -239,9 +239,9 @@ dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {},
 %      ported term produces a hybrid that is neither production's law nor a clean native fit.
 %      The n_nm port dropped au_i_gap_ar_L1 from its SUR for exactly this reason.
 %   2. It was MEASURED as a contributor to this block's one wrong-signed loading. Re-running
-%      production's OWN h at the twin's 0.2946 (dd_twin/aux/regen_prod_h.py) moves h(g_gap)
+%      production's OWN h at the auspac's 0.2946 (auspac/aux/regen_prod_h.py) moves h(g_gap)
 %      from +0.00061523 to +0.00044308 -- a 28 % erosion of the very loading that came out
-%      negative in the twin. ⚠ IT DOES NOT FLIP IT IN PRODUCTION'S ARITHMETIC, so this is a
+%      negative in the auspac. ⚠ IT DOES NOT FLIP IT IN PRODUCTION'S ARITHMETIC, so this is a
 %      CONTRIBUTOR and NOT a demonstrated sole cause. Recorded as measured, not as diagnosis.
 sur(dbase, {'au_ib_nm_o_drift', 'au_ib_nm_o_ar_L1'}, ...
     {'AU_IB_NM_O', 'AU_RKB_GAP'}, 'AU_IB_NM_O', true, rangeOLS);
@@ -288,7 +288,7 @@ catch ME_print
 end
 
 fid = fopen('business_inv_block_report.txt', 'w');
-fprintf(fid, 'dd-twin non-mining business investment — COMPOSITE (Design II) target\n');
+fprintf(fid, 'dd-auspac non-mining business investment — COMPOSITE (Design II) target\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
@@ -342,13 +342,13 @@ fprintf(fid, '  %-24s = %+.10f   (perceived AR(1) of the user-cost gap, companio
 fprintf(fid, '  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = %+.10f (was ESTIMATED %+.10f, %.2fx).\n', ...
         pval('au_rkb_ar_L1'), nat_rkb_ar, nat_rkb_ar/pprod('rho_rKB_aux'));
 fprintf(fid, '  ⛔ a_rKB_CIT*tau_CIT_gap is a DATA: BLOCKER -- no corporate-income-tax gap series exists\n');
-fprintf(fid, '     in the twin dbase. Worth 0.49%% of this block''s |h|. NOT substituted; only a new series pays it.\n');
+fprintf(fid, '     in the auspac dbase. Worth 0.49%% of this block''s |h|. NOT substituted; only a new series pays it.\n');
 fprintf(fid, '\nimposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   (unit scale elasticity on AU_ELS_L)\n', 'au_binv_scale', pval('au_binv_scale'));
 fprintf(fid, '\n§1.-77 — THE DEMAND ACCELERATOR MOVED FROM THE TARGET TO THE HOST, and that is\n');
-fprintf(fid, 'where production has it. Until §1.-77 the twin had NO output leg in this host and\n');
+fprintf(fid, 'where production has it. Until §1.-77 the auspac had NO output leg in this host and\n');
 fprintf(fid, 'its accelerator was smuggled into the O-target as observed GDP; §1.-72 recorded\n');
-fprintf(fid, 'that approvingly ("the twin''s response DOES come through the ACCELERATOR").\n');
+fprintf(fid, 'that approvingly ("the auspac''s response DOES come through the ACCELERATOR").\n');
 fprintf(fid, 'Moving the target driver to the trend REMOVED that channel and the monetary\n');
 fprintf(fid, 'response collapsed -0.0176%% -> -0.0010%%. The repair is production''s own form:\n');
 fprintf(fid, '  dln_ib = b0*(ib_hat(-1)-level(-1)) + b1*d(-1) + b2*d(-2) + pac\n');
@@ -386,7 +386,7 @@ fprintf(fid, '                              uc_k_ss = %.6f; the PROPORTIONAL use
 fprintf(fid, '                              place. P67C: it was /100, understating this by 40.42x)\n');
 fprintf(fid, '\nSUBSTITUTED, disclosed: observed GDP for production''s ln_QN_nm_cyc (de-drifted\n');
 fprintf(fid, 'POTENTIAL non-market output) as the scale driver, and a real 10y gap for the real\n');
-fprintf(fid, 'WACC. The twin''s target therefore inherits demand cycles production''s does not.\n');
+fprintf(fid, 'WACC. The auspac''s target therefore inherits demand cycles production''s does not.\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
 for i = 1:numel(M_.param_names)
     nm = M_.param_names{i};
@@ -400,7 +400,7 @@ fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacpr
 fprintf(fid, '\n§1.-77 — THE SCALE DRIVER IS NOW POTENTIAL OUTPUT, NOT OBSERVED GDP. Production''s\n');
 fprintf(fid, 'live target is ib_hat = rho*ib_hat(-1) + (1-rho)*(ln_QN_nm_cyc(-1) -\n');
 fprintf(fid, 'sigma_nm*rKB_hat(-1)) (au_pac.mod:2147), and ln_QN_nm_cyc is DE-DRIFTED NON-MINING\n');
-fprintf(fid, 'POTENTIAL OUTPUT. With observed GDP here the twin had NO channel by which a\n');
+fprintf(fid, 'POTENTIAL OUTPUT. With observed GDP here the auspac had NO channel by which a\n');
 fprintf(fid, 'supply-side shift could reach demand — which is exactly why its NAIRU-shock\n');
 fprintf(fid, 'response was wrong-signed on all seven certified legs at §1.-76.\n');
 fprintf(fid, '⚠⚠ THIS PORTS THE EQUATION, AND THE EQUATION AND ITS COMMENT DISAGREE IN\n');
@@ -409,7 +409,7 @@ fprintf(fid, 'potential, so capital can''t chase its own output contribution -> 
 fprintf(fid, 'loop is broken". The equation at :2147 keys off the CAPITAL-INCLUSIVE potential\n');
 fprintf(fid, '(dln_y_star_nm carries alpha_nm*dln_k_nm, :2425) and the loop closes through\n');
 fprintf(fid, 'dln_k_nm <- dln_k <- dln_ib. The compiled model is authoritative for model state\n');
-fprintf(fid, 'and prose never is, so the twin follows the equation. FLAGGED for the principal\n');
+fprintf(fid, 'and prose never is, so the auspac follows the equation. FLAGGED for the principal\n');
 fprintf(fid, 'in register §1.-77 as a PRODUCTION READING; nothing in dynare/ was touched.\n');
 fprintf(fid, 'The consequence is arithmetic: long-run desired capital solves\n');
 fprintf(fid, 'k = leff - sigma_nm*rKB/(1-alpha_nm), so the USER-COST elasticity is\n');
@@ -419,7 +419,7 @@ fprintf(fid, '\nBUSINESS INV BLOCK: PORTED\n');
 fclose(fid);
 
 % AU_RKB_GAP is NOT cherrypicked here any more (§1.-74 Phase A): its REALIZED law now
-% lives in blocks/financial.mod, tied to the twin's term structure, which is what makes
+% lives in blocks/financial.mod, tied to the auspac's term structure, which is what makes
 % the investment rate channel live. What stays in this file is the agents' PERCEIVED
 % AR(1) — the same belief/realized split the policy block makes for AU_I_GAP.
 % ⚠ THE COMPOSITE TARGET'S OWN EQUATION MUST BE CHERRYPICKED EXPLICITLY (§1.-74).

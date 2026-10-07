@@ -9,21 +9,21 @@
   (options · taken · falsifier · reversal) appended to `PROVISIONAL_RULINGS.md`, which is **APPEND-ONLY** — a reversed
   ruling is struck, never edited. Highest id today is **R38a**; next free is **R39**. Next register entry is **§1.-400**.
 - **Row cycle, every row:** PREREG `research/model_build/dd_twin_port/lean/ROW_<id>.md` (**≤ 60 lines**; predictions WITH BANDS; at least one
-  control that can be **SEEN TO FAIL**) → BUILD → `python3 dd_twin/aux/check_stage.py <id>` must **PASS** → RUN →
+  control that can be **SEEN TO FAIL**) → BUILD → `python3 auspac/aux/check_stage.py <id>` must **PASS** → RUN →
   VERDICT → **one `ladder-verifier` call on `opus`** (a second only when a STOP changes a conclusion) → FILE + COMMIT.
 - **Commit once per row** (row file, evidence, snapshot, register entry, ledger row where one is owed, in that commit).
   ⚖ **PUSHING IS AUTHORISED** for this line of work by the principal's instruction of 2026-09-12 (`git push origin main`,
   verify by ref, never force). This overrides CLAUDE.md's default and the earlier drivers' "never push".
 - The prereg is **immutable once a run starts** — correct it in the verdict, never in place. Edit files by exact unique
   strings. Revert is a **file copy** from the row's snapshot; **never** `git checkout/restore/stash`. `dynare/` is read-only.
-- **Before any battery:** the cheap dry run, `zsh dd_twin/probes/clause3_dryrun.sh [--watch …] [--probe FILE]`. Batteries
+- **Before any battery:** the cheap dry run, `zsh auspac/probes/clause3_dryrun.sh [--watch …] [--probe FILE]`. Batteries
   run in the background, **one MATLAB process at a time** (`until ! pgrep -f MATLAB_maca64; do sleep 20; done` first —
   the principal's own MCT-PCE job shares the machine).
 
 ## 1. THE TREE IS DIRTY — ROW PP2 IS UNCOMMITTED AND HAS FOUR KNOWN-WRONG LINES
 `HEAD = 93aef530`, level with `origin/main`. Uncommitted: `research/model_build/dd_twin_port/lean/ROW_PP2.md`, `research/model_build/dd_twin_port/lean/snap_PP2/`,
 `research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_PP2_evidence/`, and modifications to `PROVISIONAL_RULINGS.md` (appended **R38a**) and
-`research/open project issues.md` (**§1.-399**). **Nothing under `dd_twin/` or `dynare/` is modified — keep it that way.**
+`research/open project issues.md` (**§1.-399**). **Nothing under `auspac/` or `dynare/` is modified — keep it that way.**
 
 PP2's finding is sound and must not be re-opened: Check PP's `:25` OPEN finding stands, on a **corrected basis** — no
 *measuring run* writes `equivalence_pin.txt`; its one writer is `apply_0_7.py` (`:16`, `:279`), a one-shot patcher with
@@ -38,7 +38,7 @@ was wrong four times**, each caught by the verifier, and the fourth correction i
 | 4 | **R38a** | its total **22/16 → 24/17**. Amend the row you appended (still uncommitted, so this is not an append-only breach); keep it amending **ground (2) only**, with R38 byte-unchanged. |
 
 Then: ROW_PP2 **≤ 60 lines**; `check_stage.py PP2` PASS; `check_pin_provenance.py` PASS; its control **9/9 True**;
-`check_workflow_status.py` PASS; `git diff HEAD -- dd_twin/ dynare/` **empty**; figures agree across ROW_PP2 / §1.-399 /
+`check_workflow_status.py` PASS; `git diff HEAD -- auspac/ dynare/` **empty**; figures agree across ROW_PP2 / §1.-399 /
 R38a. **Then one verifier read** (the census has been wrong four times — it must be re-derived, not assumed), commit, push.
 
 ## 2. ROW A3 — WHAT A MAGNITUDE-AWARE RATCHET WOULD HAVE SCORED (the live queue's top item)
@@ -46,7 +46,7 @@ A(iii) is **FILED** at §1.-398 and cannot be ruled on without this. **Archived 
 - **The motivating measurement, already taken:** under row 3.7 `tiers_missed` **FELL 3587 → 3251** while the count ratchet
   ROSE (TOTALGAP 103→105, INSIDE 22→20); under 3.8C it **ROSE to 4110**. The two measures **disagree in sign on both rows**.
 - **Do:** for each of the seven reverted rows, score `tiers_missed` (and the INSIDE/TOTALGAP counts) from its own committed
-  `equivalence_legs.csv` — the T2.1 replay pattern (`dd_twin/aux/revert_replay.py` is the precedent, `L55A_evidence/`,
+  `equivalence_legs.csv` — the T2.1 replay pattern (`auspac/aux/revert_replay.py` is the precedent, `L55A_evidence/`,
   `ROW_3_7_evidence/dryrun_clause3/`, `L34A`/`L35B` archives). Report **which verdicts a magnitude-aware ratchet would
   change**, and **name the legs** that drive each change.
 - **Pre-register the honest failure mode:** if it exonerates nothing, A(iii) is inert for the historical set and the count

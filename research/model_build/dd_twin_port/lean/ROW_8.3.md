@@ -1,6 +1,6 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 4875e556 | twin mod_sha1 (pre-row): 96e41f2110c7 (L73H) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-13 -->
 # ROW 8.3 — `alpha_s_rlong · AU_RLONG_DIFF(-1)`, RE-LANDED ALONE ON THE 8.4 + 8.2 BASE. Tag `L74A`
-Clauses: `dd_twin/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
+Clauses: `auspac/aux/STANDING_CLAUSES.md` @ `888e3fbdd1` (v3)
 Script: **`research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_8_3.py`**, DERIVED from `apply_3_3_rlong.py` (kept
 unchanged as the record). **22 anchors, all dry-run against HEAD `4875e556` and matched exactly once**
 (financial.mod 10, financial.m 9, fragility_probe.m 1, build_joint_mce.m 2).

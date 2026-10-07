@@ -11,18 +11,18 @@ re-pinned down by exactly those rows with the reason recorded. The three rows:
   tau_G_res    AU_TAU_G_RES    NL5-D1: its stabiliser reads AU_B_G_RES directly (production: the folded law)
 COVERAGE 157 -> 154 (coverage_pin.txt), reason recorded in both pins. Check C then re-run.
 
-Pre-asserts: fiscal.mod carries the ROW NL5-D1 and ROW NL5-D3 sentinels; dd_twin/L158A.done exists and reads NO KILL; each row is
+Pre-asserts: fiscal.mod carries the ROW NL5-D1 and ROW NL5-D3 sentinels; auspac/L158A.done exists and reads NO KILL; each row is
 currently PORT (anchor once); coverage_pin reads COVERAGE | 157.
 Run from the repo root:  python3 research/model_build/programmes/nonlinear_scope_2026-09-26/apply_R105_NL5.py"""
 import pathlib, subprocess, sys
-ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'dd_twin' / 'aux'
+ROOT = pathlib.Path(__file__).resolve().parents[2]; AUX = ROOT / 'auspac' / 'aux'
 SENT = 'R105 NL5 relabel (PREREG_NL5_RELAND)'
-fm = (ROOT / 'dd_twin' / 'blocks' / 'fiscal.mod').read_text()
+fm = (ROOT / 'auspac' / 'blocks' / 'fiscal.mod').read_text()
 if 'ROW NL5-D1' not in fm or 'ROW NL5-D3' not in fm:
     sys.exit('apply_R105_NL5: fiscal.mod does not carry both NL5-D1 and NL5-D3 -- the rows have not landed; refused')
-done = ROOT / 'dd_twin' / 'L158A.done'
+done = ROOT / 'auspac' / 'L158A.done'
 if not done.is_file() or 'THREE-REGIME SCOREBOARD: NO KILL' not in done.read_text():
-    sys.exit('apply_R105_NL5: dd_twin/L158A.done is missing or does not read NO KILL -- refused')
+    sys.exit('apply_R105_NL5: auspac/L158A.done is missing or does not read NO KILL -- refused')
 
 REASON = {
     'rev_res_gap': "NL5-D3 (register 1.-632): EXACT resource revenue on AU_GOS_M/AU_YEN and AU_VN_M(-1)/AU_YEN(-1) with DERIVED chi' = chi/s_vn0 and launch constants -- a coefficient change beyond one approximation",

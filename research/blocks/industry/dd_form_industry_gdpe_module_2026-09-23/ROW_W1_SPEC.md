@@ -8,7 +8,7 @@ named there as "a scale FLOOR, so an equation whose own variables sit at the sol
 
 **The change.** `S = max(S, dynatol.f / RELWALL_REF)` with `RELWALL_REF = 1e-10`, the wall every caller asserts (30+ sites, all 1e-10).
 Equivalently the standard mixed test: an equation passes iff `|r| < 1e-10·S` **or** `|r| < dynatol.f`. The floor is DERIVED from the
-stopping rule the solve itself was given; nothing is typed. Factored into `dd_twin/model/pf_relres_field.m` so it can be self-tested
+stopping rule the solve itself was given; nothing is typed. Factored into `auspac/model/pf_relres_field.m` so it can be self-tested
 without a model; `pf_resid_twin.m` also returns the UNFLOORED worst (`d.relraw`) and every equation the floor binds on, and
 `pf_phase2_probe.m` prints them on separate `W1 FLOOR` lines under the LIVE SEED and terminal-fixed-point lines.
 
@@ -23,7 +23,7 @@ floored). ⚠ Whether a re-ported `sup_rec_E` would pass today is NOT known; it 
 ⚠ **Stated limit.** For a floored equation the wall is only as tight as `dynatol.f` (9.8e-11 on L116B's LIVE SEED). That is the solver's
 own promise, not a new tolerance, and the unfloored field is printed so nothing is hidden.
 
-## Self-test (run before the battery) — `dd_twin/probes/w1_floor_selftest.m`, report beside it: **8/8 PASS**
+## Self-test (run before the battery) — `auspac/probes/w1_floor_selftest.m`, report beside it: **8/8 PASS**
 C1 NBT1 reproduced unfloored (2.600e-03) · C2 NBT1 WITH the floor still fails (2.98e-10) · C3 the class passes floored, fails unfloored ·
 C4 unit-scale 1e-3 fails · C5 the §1.-111 early-stop class on a large equation fails and the floor is inert there · C6 a near-zero equation at
 2×dynatol.f fails · C7 the exact-zero guard is kept · C8 the argmax is taken over the floored field and the raw worst is reported beside it.

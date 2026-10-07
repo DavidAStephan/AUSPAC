@@ -28,8 +28,8 @@ per phase → **read every D-row AND every guard line** → hand acts → regist
 
 **Traps from last session (each one cost a run):**
 - **Invocation:**
-  - Run research scripts as `matlab -batch "addpath('<dynare>/matlab'); addpath('<dir>'); name"` from `dd_twin/model`, never `run()`.
-  - Helpers must live on the pilot path (the `dd_twin/` root, not `dd_twin/data/`).
+  - Run research scripts as `matlab -batch "addpath('<dynare>/matlab'); addpath('<dir>'); name"` from `auspac/model`, never `run()`.
+  - Helpers must live on the pilot path (the `auspac/` root, not `auspac/data/`).
 - **MATLAB and Dynare:**
   - `isfield` on a dseries is always false; use `ismember(nm, s.name)`.
   - No chained indexing `f(x){:}`.
@@ -67,7 +67,7 @@ per phase → **read every D-row AND every guard line** → hand acts → regist
   - Pre-register the record's expected result.
   - Build a measurement on the **unchanged record first**. The redesign is valid only if the fast hosts (N_MKT, IH) are horizon-invariant
     under it, so calibrate the bar on those controls.
-  - This is a guard change. Package it as `apply_W3E_REDESIGN.py` (it touches `dd_twin/gates/pf_gates_twin.m` and anything that scores
+  - This is a guard change. Package it as `apply_W3E_REDESIGN.py` (it touches `auspac/gates/pf_gates_auspac.m` and anything that scores
     W3e, e.g. `check_three_regime.py`'s D5 list) and **give the principal the command to run**.
   - After they run it, re-score the record with a full battery.
 - **Outcomes:**

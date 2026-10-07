@@ -26,17 +26,17 @@ as a specification question. **No issue is "fixed" by moving a magnitude toward 
 ## §0 Ground rules (read every one; they override defaults)
 
 0.1 **Model of record.**
-- The model is `dd_twin/` on `3ccc44b8f675` (record L169A, §1.-711; joint `dd_twin/model/consumption_joint.mod`).
-- Read values with `python3 dd_twin/aux/model_facts.py <name>`, never by grepping.
-- IRFs of record: `dd_twin/probes/class_table_report.txt`.
+- The model is `auspac/` on `3ccc44b8f675` (record L169A, §1.-711; joint `auspac/model/consumption_joint.mod`).
+- Read values with `python3 auspac/aux/model_facts.py <name>`, never by grepping.
+- IRFs of record: `auspac/probes/class_table_report.txt`.
 - The ll reference `archive/au_pac.mod` is FROZEN (Check FZ). Nothing here edits `archive/`.
 - Read register entries for rulings only, never for values.
 
 0.2 **Batteries (R97).**
-- A mini per LIVE row: `zsh dd_twin/run_mini.sh <label>`, ~10–12 min. It writes no `.done`, and its "healed" list is arms it did not run
+- A mini per LIVE row: `zsh auspac/run_mini.sh <label>`, ~10–12 min. It writes no `.done`, and its "healed" list is arms it did not run
   (memory `feedback_mini_heals_are_absent_arms`).
-- A phase battery per phase: `zsh dd_twin/run_step_fast.sh <TAG>`, ~60 min.
-- The guard sweep: `zsh dd_twin/aux/run_guard_sweep.sh`, must read **27/27** at writing; re-count at IR0.
+- A phase battery per phase: `zsh auspac/run_step_fast.sh <TAG>`, ~60 min.
+- The guard sweep: `zsh auspac/aux/run_guard_sweep.sh`, must read **27/27** at writing; re-count at IR0.
 - A row that changes no compiled number owes no battery.
 - Judge a pilot by its log (`PILOT: ABORTED`) and every run by its report token, never by the exit code.
 - Prove a re-run by the mtime of the file it wrote or by a stamp only the new code writes (memory `feedback_stale_report_reads_as_pass`).
@@ -47,7 +47,7 @@ as a specification question. **No issue is "fixed" by moving a magnitude toward 
 - `ladder-verifier` read (a) on the prereg plus the git diff before any battery.
 - `ladder-verifier` read (b) on the adjudication plus the digest before LAND/REVERT.
 - Only NAMED STOPs stop (R129).
-- Kill clauses come by reference to `dd_twin/aux/STANDING_CLAUSES.md`: sha `0955470c980d` at writing; re-read the sha at each prereg.
+- Kill clauses come by reference to `auspac/aux/STANDING_CLAUSES.md`: sha `0955470c980d` at writing; re-read the sha at each prereg.
 
 0.4 **Pre-register every shock a change can reach** (memory `feedback_pre_register_every_reachable_shock`):
 - the 16 LR arms of the mini;
@@ -101,7 +101,7 @@ smallest horizon that shows the effect.
 
 0.10 **Scratch discipline.**
 - Diagnosis never edits the tree. Parameter switches are set post-compile on `M_.params`: the `R0D_SET` / `TWIN_G_TYPED` idiom of
-  `dd_twin/probes/r0_supply_diag.m` and `n22a_channel_switches.m`.
+  `auspac/probes/r0_supply_diag.m` and `n22a_channel_switches.m`.
 - Equation edits go in a scratch clone; the forecast evaluation's `tools/run_origin.sh` shows the clone pattern.
 - ⚠ Editing a target's FORM in the generated joint `.mod` keeps the block's estimated constant. Such tests are invalid. Form changes go
   through the block `.mod`/`.m` and the pilot (memory `feedback_dynare_aggregate_brackets_and_masked_newton` item 3).
@@ -120,7 +120,7 @@ smallest horizon that shows the effect.
 - Mark every claim `[stated]` / `[inferred]` / `[assumed-absent]`.
 - Describe what a run printed, not what it should have printed (`feedback_describe_what_the_run_printed`).
 - Every number in a memo is a pointer to the artefact that produced it.
-- New documents open with `python3 dd_twin/aux/model_facts.py --stamp`.
+- New documents open with `python3 auspac/aux/model_facts.py --stamp`.
 
 ---
 
@@ -165,7 +165,7 @@ where a row needs a ruling (IR3). Take rulings with `AskUserQuestion`, a recomme
 - Run the guard sweep and record the count; Check O must PASS after the ledger edit.
 
 **IR0.2 Baseline read on the record.**
-- `python3 dd_twin/aux/model_facts.py --check` must print FRESH on `3ccc44b8f675`. If the model has moved since this file was written, stop
+- `python3 auspac/aux/model_facts.py --check` must print FRESH on `3ccc44b8f675`. If the model has moved since this file was written, stop
   and re-stamp: every R number in FINDINGS is then a pointer only.
 - Confirm `research/comparators/comparator_overlays_2026-09-29/auspac_ddform.csv` exists and was written on the record (its arm reports
   `comparator_arms_report_rec169_*.txt` carry mod sha1 `3ccc44b8…`). It is git-ignored. If absent, regenerate with `run_rerun_record.sh`
@@ -179,19 +179,19 @@ where a row needs a ruling (IR3). Take rulings with `AskUserQuestion`, a recomme
    - Use it for every re-verification.
 
 2. **`ir_probe.m`**: the channel-attribution probe. It runs ONE comparator arm (reuse `comparator_arms_probe.m`'s `mk(...)` definitions
-   by calling it with `COMPARM_ONLY` / `COMPARM_REGIMES`), or a class-table arm (`dd_twin/parity/shock_defs.m`).
+   by calling it with `COMPARM_ONLY` / `COMPARM_REGIMES`), or a class-table arm (`auspac/parity/shock_defs.m`).
    - It takes post-compile parameter switches from an env var `IRP_SET='name=value,...'`, reset before every variant.
    - It dumps EVERY endogenous variable's deviation path (shocked minus no-shock under the same switches) to CSV, 100 quarters, R0 by
      default.
    - It writes a stamp line with the mod sha1 and the switch set.
-   - Model it on `dd_twin/probes/r0_supply_diag.m` (R0D_SET) and `n22a_channel_switches.m`.
+   - Model it on `auspac/probes/r0_supply_diag.m` (R0D_SET) and `n22a_channel_switches.m`.
    - Add a `COMPARM_SET` hook to `comparator_arms_probe.m` only if that is simpler. That is a probe edit (research-side), allowed.
 
 3. **`ir_terms.py`**: the equation-term decomposition. For a named equation (the `[name='…']` tags in `consumption_joint.mod`), split the
    right-hand side into its top-level additive terms and evaluate each term on the shocked and on the no-shock paths from `ir_probe`'s
    dump (lags by shifting). It prints each term's deviation contribution by quarter, plus the residual (LHS − Σ terms; must be ~0).
    - This is the main attribution instrument for every M finding.
-   - Read the equations from `dd_twin/model/consumption_joint/model/json/modfile.json` if present; else parse the `.mod`.
+   - Read the equations from `auspac/model/consumption_joint/model/json/modfile.json` if present; else parse the `.mod`.
    - CONTROL: on the class-table eps_i arm, the AU_I_GAP equation's terms must sum to the simulated path to 1e-9.
 
 4. **The Newton-unmasking shim** for diagnosis only: `dynamic_backward_model_for_simulation.m` forwarding to
@@ -236,7 +236,7 @@ after re-verification, dependency (e.g. "re-measure after C1"), and the IR2 prot
 ## §3 Phase IR1 — comparison-instrument fixes (no model change; the overlays are research artefacts)
 
 Every IR1 row ends RULED (instrument). It changes `comparator_arms_probe.m`, `twin_arm_map.csv`, `overlay_irfs.py`,
-`summarise_overlays.py` and the README in `research/comparators/comparator_overlays_2026-09-29/`, never `dd_twin/`. Keep the as-is outputs (rename
+`summarise_overlays.py` and the README in `research/comparators/comparator_overlays_2026-09-29/`, never `auspac/`. Keep the as-is outputs (rename
 `auspac_ddform.csv` → `auspac_ddform_L169A_asis.csv`, and `overlays/` → `overlays_L169A_asis/`) so every change is diffable.
 
 **IR1.1 C1, release the nominal pin.**
@@ -326,7 +326,7 @@ Every IR1 row ends RULED (instrument). It changes `comparator_arms_probe.m`, `tw
 6. **Reference convention.** How do ECB-MC and FR-BDF write the equivalent equation?
    - Sources: memory `reference_ecbmc_code_appendix`, `reference_wp736`; `research/` notes on ECB-MC; the archived ll model's equation
      `archive/au_pac.mod` (read-only).
-   - Did the ll model (frozen reference) show the same response? Use `dd_twin/ported/CURRENT_IRF_PINS.txt` and its archived arms. If the
+   - Did the ll model (frozen reference) show the same response? Use `auspac/ported/CURRENT_IRF_PINS.txt` and its archived arms. If the
      reference had it too, it is INHERITED.
 7. **Candidate menu** for IR3. For each candidate: what changes, the theory basis, whether it is a specification fix / estimate /
    calibration, the closed items it touches, the arms it reaches (§0.4), and the measured effect on the target and control arms from
@@ -339,7 +339,7 @@ Every IR1 row ends RULED (instrument). It changes `comparator_arms_probe.m`, `tw
 **IR2.A1 M1, productivity raises inflation.**
 - Arms:
   - `prod_1pct_sustained_fxfix` (and `_neer`, `prod_1pct_phased_ruleoff`, `prod_1pct_ant20_fxfix`);
-  - the class-table permanent productivity arm (`eps_eff_bar`, `dd_twin/parity/shock_defs.m`).
+  - the class-table permanent productivity arm (`eps_eff_bar`, `auspac/parity/shock_defs.m`).
 - Control arm: `costpush_025_endo`, or the class-table eps_i arm. Its CPI path must not move under the M1 switches beyond the switch's
   direct effect.
 - Equations: `AU_PIW_GAP` (`:2570`), `AU_PROD_LAB` (`:3017`), the price host `AU_PQ_NM` (`:2560`: ECM to `AU_PQ_TARGET(-1)`, `pe_pq_o`,
@@ -383,7 +383,7 @@ Every IR1 row ends RULED (instrument). It changes `comparator_arms_probe.m`, `tw
 **IR2.A3 M3, the forward-regime exchange rate: no impact jump, and depreciation with a positive rate gap.**
 - Arms: `mon_100bp` in MCE and HY; FR-BDF 6.2.5 easing.
 - Equations: the `AU_S_GAP` law (`au_s_rho`, `au_s_uip`, `au_s_tot`, `au_s_pi`, `au_s_nfa`), its belief partner (`res_bs_s_gap`), how the
-  MCE variant writes UIP (`dd_twin/model/build_joint_mce.m`), and the NFA leg.
+  MCE variant writes UIP (`auspac/model/build_joint_mce.m`), and the NFA leg.
 - Decompose `AU_S_GAP` in MCE over h = 0..40.
 - Switches:
   - (s1) `au_s_rho` → 0 (counterfactual switch);
@@ -550,7 +550,7 @@ Then answer:
 
 **IR2.E3 F4, AU_IG timing.**
 - Confirm on the raw ABS file (column 115 of `data/abs_rba/abs_5206_vol.csv`, A2304108K) and on the record dbase, for 4 quarters.
-- grep EVERY `load_abs_csv_col` call in the repo (`dd_twin/`, `data/`, but not `archive/`, which is frozen) for the same 1-based/0-based
+- grep EVERY `load_abs_csv_col` call in the repo (`auspac/`, `data/`, but not `archive/`, which is frozen) for the same 1-based/0-based
   key mix.
 - Design the fix:
   - in `build_dbase.m`, convert the key (`igk − 1`);
@@ -601,7 +601,7 @@ Then answer:
   `unconditional_close.m`, `pilot_gate.m`, the class-table probe.
 
 **IR2.F2 F5, the conditioning loop's level step.**
-- `dd_twin/scenario/condition_path.m` updates `X(q, j) += e`, which is exact only if the residual enters the conditioned variable
+- `auspac/scenario/condition_path.m` updates `X(q, j) += e`, which is exact only if the residual enters the conditioned variable
   additively in its units. Design a unit-aware step:
   - (a) a one-step numerical derivative d = ∂var/∂res per (leg, quarter), then step e/d (a secant/Newton). For additive legs d = 1, so
     the existing examples stay to tolerance; prove it on the six example specs and Check SCN;
@@ -613,7 +613,7 @@ Then answer:
   harness's `log_legs`.
 
 **IR2.F3 F6, the masked Newton error in tooling.**
-- Decide whether to ship the shim as a diagnostic helper in `dd_twin/aux/` (OFF the default path; added to the path only by an explicit
+- Decide whether to ship the shim as a diagnostic helper in `auspac/aux/` (OFF the default path; added to the path only by an explicit
   `TWIN_NEWTON_DIAG=1`), so every future failure prints its real message.
 - Update memory `feedback_dynare_aggregate_brackets_and_masked_newton`.
 

@@ -35,16 +35,16 @@ import os, sys, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-FMOD = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.mod')
-FM   = os.path.join(REPO, 'dd_twin', 'blocks', 'financial.m')
-MIRF = os.path.join(REPO, 'dd_twin', 'parity', 'monetary_irf.m')
-RKBP = os.path.join(REPO, 'dd_twin', 'probes', 'rkb_channel_probe.m')
-FRGP = os.path.join(REPO, 'dd_twin', 'probes', 'fragility_probe.m')
-BJM  = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-CMF  = os.path.join(REPO, 'dd_twin', 'aux', 'check_mce_form.py')          # A10
-PGN  = os.path.join(REPO, 'dd_twin', 'probes', 'pf_gn_wedge_probe.m')     # A10
-M1PP = os.path.join(REPO, 'dd_twin', 'probes', 'm1_prestage_probe.m')     # A10 (checked, N/A)
-FXPIN = os.path.join(REPO, 'dd_twin', 'aux', 'fx_q1_pos_pin.txt')         # A11
+FMOD = os.path.join(REPO, 'auspac', 'blocks', 'financial.mod')
+FM   = os.path.join(REPO, 'auspac', 'blocks', 'financial.m')
+MIRF = os.path.join(REPO, 'auspac', 'parity', 'monetary_irf.m')
+RKBP = os.path.join(REPO, 'auspac', 'probes', 'rkb_channel_probe.m')
+FRGP = os.path.join(REPO, 'auspac', 'probes', 'fragility_probe.m')
+BJM  = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+CMF  = os.path.join(REPO, 'auspac', 'aux', 'check_mce_form.py')          # A10
+PGN  = os.path.join(REPO, 'auspac', 'probes', 'pf_gn_wedge_probe.m')     # A10
+M1PP = os.path.join(REPO, 'auspac', 'probes', 'm1_prestage_probe.m')     # A10 (checked, N/A)
+FXPIN = os.path.join(REPO, 'auspac', 'aux', 'fx_q1_pos_pin.txt')         # A11
 
 APPLY = '--apply' in sys.argv
 PART_D = '--no-part-d' not in sys.argv   # default ON (spec §4b's recommendation); OFF = the
@@ -90,7 +90,7 @@ n_mod_anchors = 0
 n_m_anchors = 0
 
 # =====================================================================================================
-# ---- A. dd_twin/blocks/financial.mod -----------------------------------------------------------------
+# ---- A. auspac/blocks/financial.mod -----------------------------------------------------------------
 # =====================================================================================================
 
 # A1 -- the AU_I10Y_GAP var declaration gains AU_PV_I and AU_PV_I_UIP beside it.
@@ -166,32 +166,32 @@ CG_COMMENT_JOINT = (
 "  // AU_PV_I REPLACES that approximation with production's own belief-companion VAR-PV LITERAL\n"
 "  // (au_pac.mod:2821-2825, PVMODE_i==0), kappa_10 = 0.97, PORT (bit-equal coefficients on\n"
 "  // production's own Phi -- ROUTE T's class, consumption.mod:593-599, is the precedent that a\n"
-"  // recompute over the twin's own core reproduces this literal to 4.9e-13 rather than needing\n"
+"  // recompute over the auspac's own core reproduces this literal to 4.9e-13 rather than needing\n"
 "  // one; a recompute here is a probe, not this stage; C5 is the disclosed text-parse\n"
 "  // substitution instead). SS-EXACT DEVIATION FORM: AU_PV_I -> 0 at SS because every gap state\n"
 "  // -> 0, AU_IBAR -> au_iss_dom (so (AU_IBAR(-1)-au_iss_dom) -> 0), AU_PI_M -> au_pi_ss (so its\n"
 "  // leg -> 0), and AU_DPCOM -> 0.\n"
 "  //\n"
 "  // FIVE BRIDGES, VISIBLE ON THE VARIABLE (Check B's BRIDGE_CONST idiom, the AU_PV_YH precedent,\n"
-"  // consumption.mod:611-615): AU_S_GAP, AU_S_GAP_LAG /100 (twin PERCENT, production FRACTION\n"
-"  // b_s_gap/b_s_gap_lag); AU_U_GAP /100 (twin pp, production FRACTION b_u_gap); AU_YHAT_US /100\n"
-"  // (twin PERCENT copy, production FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (twin\n"
+"  // consumption.mod:611-615): AU_S_GAP, AU_S_GAP_LAG /100 (auspac PERCENT, production FRACTION\n"
+"  // b_s_gap/b_s_gap_lag); AU_U_GAP /100 (auspac pp, production FRACTION b_u_gap); AU_YHAT_US /100\n"
+"  // (auspac PERCENT copy, production FRACTION b_yhat_us, build_dbase.m:361); AU_DPCOM *100 (auspac\n"
 "  // FRACTION, production PERCENT dln_pcom, build_dbase.m:939). NO BRIDGE on the other nine,\n"
 "  // ASSERTED AS AN ABSENCE (not implied by silence): AU_G_GAP, AU_YHAT_NM, AU_QM_GAP,\n"
 "  // AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_I_GAP, AU_PI_GAP, AU_IBAR (deviation only, no scale),\n"
 "  // AU_PI_M (deviation only, no scale).\n"
 "  //\n"
 "  // piQ REFUSED: production's -0.000021340868*(piQ(-1)-pi_ss_au) leg (0.00028 % of Sigma|coef|)\n"
-"  // is a DATA blocker -- belief_core_decl.inc names it: the twin's AU_PQ is au_cpi, not a\n"
+"  // is a DATA blocker -- belief_core_decl.inc names it: the auspac's AU_PQ is au_cpi, not a\n"
 "  // non-mining VA deflator. Dropped, not zeroed-and-hidden.\n"
 "  //\n"
 "  // THE LIVE-VS-BELIEF SUBSTITUTION IS INHERITED, NOT INTRODUCED -- exactly what AU_PV_YH\n"
 "  // already does (consumption.mod:639-644): production's pv_i reads the insulated b_* shadows;\n"
-"  // the twin carries none (Design II, Check C NC4), so AU_PV_I reads the twin's LIVE states of\n"
+"  // the auspac carries none (Design II, Check C NC4), so AU_PV_I reads the auspac's LIVE states of\n"
 "  // the same name.\n"
 "  //\n"
 "  // THE s_gap RESONANCE: production's insulation partly kills the i_gap -> pv -> s_gap loop\n"
-"  // (build_pv_var.m:86); the twin closes it at lag 1, gain\n"
+"  // (build_pv_var.m:86); the auspac closes it at lag 1, gain\n"
 "  // au_s_uip*0.002967893292/100 = 2.97e-5 per quarter of policy gap (via AU_I10Y_GAP's own\n"
 "  // AU_S_GAP reader, not this equation directly) -- stated with the number, tested by the\n"
 "  // PILOT/BGP walls, not tuned. ⭑⭑ ROW 3.2 (AU_PV_I_UIP, A9 below) closes a SECOND, LARGER\n"
@@ -243,18 +243,18 @@ fmod = sub(fmod,
 "  //                                         b_u_gap -7.893, b_yhat_nm +2.049, b_i_gap +0.432, ...),\n"
 "  //                                         NOT the long rate. `i_10y_eh = pv_i + tp + cp_gap`\n"
 "  //                                         (:2833) is a DIFFERENT object and is what the\n"
-"  //                                         alpha_s_rlong leg reads. AU_I10Y_GAP is the twin's EH\n"
+"  //                                         alpha_s_rlong leg reads. AU_I10Y_GAP is the auspac's EH\n"
 "  //                                         analogue of pv_i, so it is right for rlong and WRONG\n"
 "  //                                         for uip. P65 pass 1 loaded it TWICE and flipped the\n"
 "  //                                         §11.1 ruled 10y sign (rule P65 §4). au_s_uip stays the\n"
-"  //                                         twin's OWN estimate, an approximation of a different\n"
+"  //                                         auspac's OWN estimate, an approximation of a different\n"
 "  //                                         object, disclosed. The real leg is P67's (UP-belief).\n",
 "  //   alpha_s_uip   0.0185   -> au_s_uip ⭐⭐⭐ PORTED, LADDER ROW 3.2 (2026-09-05). [superseded\n"
 "  //                                         2026-09-05] the paragraph that stood here said\n"
 "  //                                         \"NOT PORTED (S-3)\" because pv_i_uip was a belief-VAR\n"
-"  //                                         PV literal the twin did not carry. It now does:\n"
+"  //                                         PV literal the auspac did not carry. It now does:\n"
 "  //                                         AU_PV_I_UIP (A9, below) is that exact literal over\n"
-"  //                                         the twin's LIVE core states, and au_s_uip is\n"
+"  //                                         the auspac's LIVE core states, and au_s_uip is\n"
 "  //                                         RE-PORTED to alpha_s_uip = 0.0185 with the x100 class\n"
 "  //                                         bridge VISIBLE on the variable (A8): -au_s_uip*(100*\n"
 "  //                                         AU_PV_I_UIP). AU_I10Y_GAP remains the DIFFERENT\n"
@@ -268,7 +268,7 @@ PVI_UIP_LITERAL = (
 "  // (au_pac.mod:2864, PVMODE_iuip==0), beta_uip = 0.92, flow selector e_{i_gap}, NO ANCHOR -> SS 0\n"
 "  // (build_pv_var.m:42). Construction MINUS h_us = wt*e_us'((I-beta*Phi)^{-1}-I) (e_us(pi_us_gap)=\n"
 "  // e_us(yhat_us)=0.5, build_pv_var.m:69-74), PLUS one contemporaneous REALISED term\n"
-"  // -0.08*(i_us-ibar_us) (:75). Sixteen production terms; the twin writes FIFTEEN (piQ dropped,\n"
+"  // -0.08*(i_us-ibar_us) (:75). Sixteen production terms; the auspac writes FIFTEEN (piQ dropped,\n"
 "  // 0.00026 %% of Sigma|coef| = 11.133936).\n"
 "  //\n"
 "  // FIVE BRIDGES, VISIBLE ON THE VARIABLE, the SAME set AU_PV_I carries (A7): AU_S_GAP,\n"
@@ -279,11 +279,11 @@ PVI_UIP_LITERAL = (
 "  // (equal SS, SS-exact by construction, not a bridge).\n"
 "  //\n"
 "  // INHERITED SUBSTITUTION, DISCLOSED: production's pv_i_uip reads the INSULATED b_s_gap shadows\n"
-"  // precisely to kill the i_gap -> pv -> s_gap resonance (build_pv_var.m:86); the twin closes it\n"
+"  // precisely to kill the i_gap -> pv -> s_gap resonance (build_pv_var.m:86); the auspac closes it\n"
 "  // at lag 1, gain 1.85*0.010729372277/100 = 1.985e-4/q -- 6.7x row 3.1's AU_PV_I resonance,\n"
 "  // still tiny; PILOT/BGP walls test it, nothing here tunes it.\n"
 "  //\n"
-"  // AU_PV_I_UIP(Q1) = 0 on every twin shock: both foreign inputs (AU_I_US, AU_IBAR_US) move only\n"
+"  // AU_PV_I_UIP(Q1) = 0 on every auspac shock: both foreign inputs (AU_I_US, AU_IBAR_US) move only\n"
 "  // via lagged/contemporaneous states that are themselves 0 at Q1 by their own laws, so the price\n"
 "  // leg (au_s_pi*(AU_PI_GAP-AU_PI_US_GAP)) is the ONLY Q1 term in AU_S_GAP -- the R10-P(b)\n"
 "  // consequence M1 measured (§1.-318) and P6 predicts exactly.\n"
@@ -320,7 +320,7 @@ PVI_UIP_LITERAL +
 n_mod_anchors += 1
 
 # =====================================================================================================
-# ---- B. dd_twin/blocks/financial.m -------------------------------------------------------------------
+# ---- B. auspac/blocks/financial.m -------------------------------------------------------------------
 # =====================================================================================================
 
 # B1 -- au_i10y_i0/au_i10y_i1 RETIRED; the Hq/A/w/span40 derivation stays as a REPORT-ONLY
@@ -356,7 +356,7 @@ if PART_D:
     "    'au_s_pi',            pprod('alpha_s_pi') * S_BRIDGE); % au_pac.mod:2877, DIFFERENTIAL leg;\n"
     "                                                           % LADDER ROW 1.3 (Part D, T1): the x100\n"
     "                                                           % class bridge is now folded in HERE\n"
-    "                                                           % (twin PERCENT AU_PI_GAP/AU_PI_US_GAP,\n"
+    "                                                           % (auspac PERCENT AU_PI_GAP/AU_PI_US_GAP,\n"
     "                                                           % production FRACTION pi_au_gap/pi_us_gap)\n"
     "                                                           % -- Check BR's by-design failure ENDS.\n")
     n_m_anchors += 1
@@ -375,7 +375,7 @@ HISTORY_JOINT = (
 "% ⭑⭑⭑ LADDER ROWS 3.1+3.2 (2026-09-05, STAGE_SPEC_3_1_3_2_JOINT_v2.md): AU_PV_I and AU_PV_I_UIP,\n"
 "% production's belief-companion VAR-PV literals for the policy-rate gap (au_pac.mod:2821-2825,\n"
 "% PVMODE_i==0) and the UIP differential (au_pac.mod:2864, PVMODE_iuip==0). Generated by THEIR\n"
-"% OWN LAWS on the twin's LIVE core states -- residual-free, NaN wherever any lagged input is NaN,\n"
+"% OWN LAWS on the auspac's LIVE core states -- residual-free, NaN wherever any lagged input is NaN,\n"
 "% never filled. ⛔ PLACED HERE, AFTER dbase.AU_I_US (spec v2's correction over row 3.1's own\n"
 "% ADDENDUM A1, which placed the AU_PV_I-only block after AU_IBAR_US): AU_PV_I_UIP's\n"
 "% (AU_I_US - AU_IBAR_US) term and AU_PI_US_GAP regressor are both built ABOVE this line, and\n"
@@ -397,7 +397,7 @@ HISTORY_JOINT = (
 "\n"
 "% C1 (AU_PV_I): first/last finite date, printed BEFORE anything is built (the L25A/L25B lesson).\n"
 "% 29 lines total across both literals (14 here + 15 for AU_PV_I_UIP below), NOT deduplicated --\n"
-"% the spec's own count of WRITTEN twin terms, not distinct variable names.\n"
+"% the spec's own count of WRITTEN auspac terms, not distinct variable names.\n"
 "fprintf('financial ROW 3.1 (C1): AU_PV_I regressor finite ranges (warm dbase, printed before the build):\\n');\n"
 "r31_i0 = nan(numel(r31_names),1);\n"
 "for k31 = 1:numel(r31_names)\n"
@@ -672,11 +672,11 @@ UIP_FREE_BLOCK = (
 "% ONLY WHERE UNIDENTIFIED — and disclose when you calibrate.\" UIP's sign is a THEORY target and\n"
 "% the estimate no longer identifies it, so the leg is calibrated. ⚠ The register's \"never impose\n"
 "% a stylised fact against a SIGNIFICANT estimate\" (2026-06-14) does NOT bind: |t| = 1.33.\n"
-"% THE VALUE IS NOT INVENTED — it is the twin's OWN P64-shipped estimate, which WAS identified\n"
-"% before the ToT leg entered this equation. Read from the preserved P64 twin object, never typed.\n"
+"% THE VALUE IS NOT INVENTED — it is the auspac's OWN P64-shipped estimate, which WAS identified\n"
+"% before the ToT leg entered this equation. Read from the preserved P64 auspac object, never typed.\n"
 "P64OBJ = fullfile('..', '..', 'research', 'model_build/dd_twin_port/dd_twin_irf_replication_2026-08-24', 'p64_step', ...\n"
 "                  'twin_model_object_p64.json');\n"
-"assert(isfile(P64OBJ), 'financial: the P64 twin object is missing — au_s_uip''s calibration source');\n"
+"assert(isfile(P64OBJ), 'financial: the P64 auspac object is missing — au_s_uip''s calibration source');\n"
 "PJ64 = jsondecode(fileread(P64OBJ));\n"
 "uip_cal = PJ64.param(find(strcmp({PJ64.param.name}, 'au_s_uip'), 1)).value;\n"
 "assert(uip_cal > 0, 'financial: the P64 au_s_uip calibration source is not positive');\n"
@@ -685,7 +685,7 @@ UIP_FREE_BLOCK = (
 )
 fm = sub(fm, UIP_FREE_BLOCK,
 "% ⛔ LADDER ROW 3.2 (2026-09-05) RETIRES THIS WHOLE BLOCK ENTIRE: au_s_uip is no longer\n"
-"% CALIBRATED from the preserved P64 twin object -- it is PORTED to production's own alpha_s_uip\n"
+"% CALIBRATED from the preserved P64 auspac object -- it is PORTED to production's own alpha_s_uip\n"
 "% (B4, above), and the free-estimate/P64OBJ/set_param_value sequence that stood here is\n"
 "% [superseded 2026-09-05, row 3.2]. ⚠ uip_free/uip_se/uip_t/P64OBJ/uip_cal are GONE -- any later\n"
 "% reference to them is now a NameError by design, not a silent stale read (:705's\n"
@@ -713,18 +713,18 @@ fm = sub(fm,
 "fprintf(fid, '     INSIGNIFICANT and wrong-signed at the point estimate. Production''s ToT channel\\n');\n"
 "fprintf(fid, '     absorbs the commodity-driven FX variation this leg was proxying, so it is no\\n');\n"
 "fprintf(fid, '     longer identified. Coefficient policy: CALIBRATE where unidentified, disclose.\\n');\n"
-"fprintf(fid, '     The value is the twin''s OWN P64-shipped estimate (%+.6f), identified BEFORE the\\n', uip_cal);\n"
+"fprintf(fid, '     The value is the auspac''s OWN P64-shipped estimate (%+.6f), identified BEFORE the\\n', uip_cal);\n"
 "fprintf(fid, '     ToT leg entered — read from p64_step/twin_model_object_p64.json, never typed.\\n');\n"
 "fprintf(fid, '     ⚠ \"Never impose against a SIGNIFICANT estimate\" does NOT bind here: |t| = %.2f.\\n', abs(uip_t));\n"
 "fprintf(fid, '                              coefficients. production alpha_s_uip = %+.6f multiplies pv_i_uip,\\n', pprod('alpha_s_uip'));\n"
 "fprintf(fid, '                              a BELIEF-VAR PV over twelve belief states (au_pac.mod:2864), NOT the\\n');\n"
-"fprintf(fid, '                              long rate. AU_I10Y_GAP is the twin''s analogue of pv_i and is the\\n');\n"
+"fprintf(fid, '                              long rate. AU_I10Y_GAP is the auspac''s analogue of pv_i and is the\\n');\n"
 "fprintf(fid, '                              alpha_s_rlong leg''s object; loading it for BOTH (P65 pass 1) flipped\\n');\n"
 "fprintf(fid, '                              the §11.1 ruled 10y sign. The real leg is P67''s (UP-belief). S-3.\\n');\n",
 "fprintf(fid, '  %-16s = %+.10f   PORTED (row 3.2, 2026-09-05), == alpha_s_uip exactly (C13b)\\n', 'au_s_uip', pval('au_s_uip'));\n"
 "fprintf(fid, '     [superseded 2026-09-05, row 3.2]: the paragraph that stood here CALIBRATED this\\n');\n"
-"fprintf(fid, '     value from the preserved P64 twin object because pv_i_uip was a belief-VAR PV\\n');\n"
-"fprintf(fid, '     the twin did not carry. It now does -- AU_PV_I_UIP (financial.mod) is that exact\\n');\n"
+"fprintf(fid, '     value from the preserved P64 auspac object because pv_i_uip was a belief-VAR PV\\n');\n"
+"fprintf(fid, '     the auspac did not carry. It now does -- AU_PV_I_UIP (financial.mod) is that exact\\n');\n"
 "fprintf(fid, '     literal, 15 of 16 production terms bit-equal (piQ dropped, DATA-absent) -- so\\n');\n"
 "fprintf(fid, '     au_s_uip reads production''s own alpha_s_uip directly, x100 bridge VISIBLE on\\n');\n"
 "fprintf(fid, '     the variable: -au_s_uip*(100*AU_PV_I_UIP). AU_I10Y_GAP remains the DIFFERENT\\n');\n"
@@ -786,7 +786,7 @@ REPORT_JOINT = (
 "% C14, THE Q1 DECOMPOSITION (coefficients only -- the SIMULATED irf_s(1) itself is measured by\n"
 "% the parity/monetary_irf IRF probe reading these SAME ported values, not reproduced here: this\n"
 "% file builds HISTORY and PORTS parameters, it does not run a shock). AU_PV_I_UIP(Q1) = 0 on every\n"
-"% twin shock (A9's disclosure), so the price leg is the only Q1 term in AU_S_GAP; M1 pre-registered\n"
+"% auspac shock (A9's disclosure), so the price leg is the only Q1 term in AU_S_GAP; M1 pre-registered\n"
 "% this arithmetic (P6): irf_s(1) = au_s_pi*(AU_PI_GAP(1)-AU_PI_US_GAP(1)) exactly.\n"
 "fprintf(fid, '  C14 (coefficients feeding the Q1 decomposition): au_s_uip=%+.10f au_s_pi=%+.10f au_s_rho=%+.10f au_s_tot=%+.10f\\n', ...\n"
 "        pval('au_s_uip'), pval('au_s_pi'), pval('au_s_rho'), pval('au_s_tot'));\n"
@@ -868,7 +868,7 @@ frgp = sub(frgp,
 "           % au_s_uip is now a PORTED structural gain (row 3.2, alpha_s_uip), not an estimated one\n")
 
 # =====================================================================================================
-# ---- A10. dd_twin/aux/check_mce_form.py -- FIN_OFF_PAT extended (mid-task addendum, §1.-321) ----
+# ---- A10. auspac/aux/check_mce_form.py -- FIN_OFF_PAT extended (mid-task addendum, §1.-321) ----
 # =====================================================================================================
 # After this stage, the fin-OFF (PF-of-record) form of the AU_I10Y_GAP line is
 # `AU_I10Y_GAP = AU_PV_I+res_AU_I10Y;`, not the old `au_i10y_i0*AU_I_GAP+...` form. Check MF's
@@ -947,9 +947,9 @@ assert 'au_i10y_i0' not in open(M1PP, encoding='utf-8').read() and \
 print('A10: m1_prestage_probe.m checked for the au_i10y_i0/classifyMceForm pattern -- NOT PRESENT, no edit owed')
 
 # =====================================================================================================
-# ---- A11. dd_twin/aux/fx_q1_pos_pin.txt -- pre-stage rows superseded, live rows cleared ----
+# ---- A11. auspac/aux/fx_q1_pos_pin.txt -- pre-stage rows superseded, live rows cleared ----
 # =====================================================================================================
-# L34W's shipped-twin Q1 (negative, R10-P's own ratchet) is superseded at THIS stage: Part D's
+# L34W's shipped-auspac Q1 (negative, R10-P's own ratchet) is superseded at THIS stage: Part D's
 # predicted Q1 is +4.43e-03 (positive), which would BREACH the ratchet as a wall (clause 1) by
 # construction if the old rows were left live. Spec v2 P17: the pin is RE-WRITTEN from the
 # stage's OWN measured value -- preserve the two pre-stage rows as comments, delete the live
@@ -957,10 +957,10 @@ print('A10: m1_prestage_probe.m checked for the au_i10y_i0/classifyMceForm patte
 fxpin = sub(fxpin,
 "R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05\n"
 "PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05\n",
-"# R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05   pre-stage (shipped twin, L34W) --\n"
+"# R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05   pre-stage (shipped auspac, L34W) --\n"
 "#   superseded at the JOINT stage §1.-321: the stage's Q1 = the price leg alone once\n"
 "#   AU_I10Y_GAP(Q1)=0; re-pinned from the measured value.\n"
-"# PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05   pre-stage (shipped twin, L34W) --\n"
+"# PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05   pre-stage (shipped auspac, L34W) --\n"
 "#   superseded at the JOINT stage §1.-321: the stage's Q1 = the price leg alone once\n"
 "#   AU_I10Y_GAP(Q1)=0; re-pinned from the measured value.\n"
 "# LADDER ROWS 3.1+3.2 (+1.3 Part D), 2026-09-05: the live R0/PF rows below are DELETED -- the\n"
@@ -970,7 +970,7 @@ fxpin = sub(fxpin,
 )
 
 # =====================================================================================================
-# ---- A12. dd_twin/blocks/financial.m ~:925 -- the STEP-A "INERT" comment is now false ----
+# ---- A12. auspac/blocks/financial.m ~:925 -- the STEP-A "INERT" comment is now false ----
 # =====================================================================================================
 # AU_PV_I_UIP reads AU_I_US at lag 0 (the contemporaneous (AU_I_US-AU_IBAR_US) term, A9); the
 # "INERT BY CONSTRUCTION" claim this line makes is FALSIFIED by this stage. [superseded], comment

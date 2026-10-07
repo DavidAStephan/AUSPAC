@@ -2,7 +2,7 @@
 """apply_MI8.py -- ROW MI8 (register §1.-522): the two consumers of mining capacity that read the CAPITAL CHAIN ALONE now read production's
 object, capital chain PLUS the effective-labour leg at 1 - kappa_qk_m.
 WHAT WAS WRONG. Production's ln_QN_m_cyc (au_pac.mod:2465) accumulates the FULL dln_y_star_m, which carries
-(1-kappa_qk_m)*(dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) -- the growth of EFFECTIVE LABOUR SUPPLY. The twin's
+(1-kappa_qk_m)*(dln_pop_bar + dln_lambdaN + dln_emprate + dln_lfp_star + dln_h_star) -- the growth of EFFECTIVE LABOUR SUPPLY. The auspac's
 AU_QNM_CYC accumulates the capital chain only. FOUR of its six consumers already add the leg back (AU_HH_YPOT, AU_X_O, AU_X_RES_USE, AU_Q_M --
 rows N1.2 / N1.10 / N1.10c / M1); TWO never did, and production's counterparts of both read ln_QN_m_cyc:
   AU_IV_M    (au_pac.mod:3119 iv_m)      -- LIVE: chi_ivmcap = 1 in BOTH models (production's inline comment "chi_ivmcap=0 default" is itself
@@ -22,7 +22,7 @@ def edit(rel, pairs):
         s = s.replace(old, new, 1)
     open(p, 'w', encoding='utf-8').write(s); print('edited', rel)
 
-edit('dd_twin/blocks/supply.mod', [
+edit('auspac/blocks/supply.mod', [
  ("au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m",
   "au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m. ⭐ ROW MI8 (2026-09-22) reuses it for AU_IV_M and AU_QNM_ABS: it is the SAME\n"
   "               // economic object (the effective-labour leg of mining capacity) and the SAME number, so a fourth alias for 1 - kappa_qk_m\n"
@@ -44,7 +44,7 @@ edit('dd_twin/blocks/supply.mod', [
   "  AU_IV_M = au_chi_ivm*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*AU_QM_GAP\n"
   "          + au_chi_ivmcap*(au_w_qn_m - au_chi_xsup*au_eta_xm*au_w_x*au_w_x_res*au_mn_xres_c)*(AU_QNM_CYC + au_xres_leff*(AU_ELS_L - AU_QM_TREND - au_qm_els0));"),
 ])
-edit('dd_twin/blocks/supply.m', [
+edit('auspac/blocks/supply.m', [
  ("set_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed",
   "set_param_value('au_xres_leff', 1 - pprod('kappa_qk_m'));   % ROW N1.10c: READ, never typed\n"
   "% ⭐ ROW MI8 (2026-09-22): the launch value of AU_ELS_L - AU_QM_TREND, computed HERE from the dbase by the SAME rule consumption.m uses for\n"
@@ -58,7 +58,7 @@ edit('dd_twin/blocks/supply.m', [
   "        pval('au_qm_els0'), char(dbase.dates(mi8_l)), pval('au_xres_leff'));"),
 ])
 # the history moves with the law (trap 2): build_dbase builds AU_IV_M from the same expression
-edit('dd_twin/data/build_dbase.m', [
+edit('auspac/data/build_dbase.m', [
  # AU_QNM_ABS's history follows the SAME law (trap 2). Caught by Check H after the first build: the equation moved and this did not.
  ("fin = @(x) fillmissing(x, 'constant', 0);", "fin = @(x) fillmissing(x, 'constant', 0);\nmi8_cap = @(t) fin(AU_QNM_CYC(t)) + mi8_leff*(fin(mi8_els(t)) - mi8_els0);   % ROW MI8: production's ln_QN_m_cyc (see the note above)"),
  ("        QABS(t) = m5.rho_abs*QABS(t-1) + (1 - m5.rho_abs)*fin(AU_QNM_CYC(t));",

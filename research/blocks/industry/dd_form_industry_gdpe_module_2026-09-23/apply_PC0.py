@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """apply_PC0.py -- ROW PC0-prime (ROW_PC0_SPEC.md, register 1.-564): every price comparison in ACTUAL levels (X_L + AU_P_STAR_L).
 AU_P_QNM_L and every deflator are unchanged. Anchors are asserted with their EXPECTED COUNT; a sentinel refuses a second application.
-Usage: python3 apply_PC0.py [--root <dd_twin dir>]   (default: the dd_twin next to this repo's research/ -- see the apply-script memory)."""
+Usage: python3 apply_PC0.py [--root <auspac dir>]   (default: the auspac next to this repo's research/ -- see the apply-script memory)."""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW PC0-prime (register 1.-564)'
 

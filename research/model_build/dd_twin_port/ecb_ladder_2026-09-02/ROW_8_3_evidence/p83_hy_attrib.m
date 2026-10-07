@@ -6,7 +6,7 @@
 % a final rebuild) and a report in the scratchpad.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-repo = '/Users/davidstephan/Documents/AUSPAC'; root = fullfile(repo,'dd_twin');
+repo = '/Users/davidstephan/Documents/AUSPAC'; root = fullfile(repo,'auspac');
 addpath(root); addpath(fullfile(root,'probes')); addpath(fullfile(root,'parity'));
 addpath(fullfile(root,'gates')); addpath(fullfile(root,'model'));
 cd(fullfile(root,'model'));
@@ -18,7 +18,7 @@ tk = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once'); eps_
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 enames = M_.endo_names; xnamesB = M_.exo_names;
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[initH, innov0H, exonH, lastH, ~] = twin_baseline(2*T);
+[initH, innov0H, exonH, lastH, ~] = auspac_baseline(2*T);
 ishkH = find(strcmp(exonH, 'res_AU_I_GAP'));
 BinitH = zeros(numel(enames), M_.maximum_lag);
 for i = 1:numel(enames), BinitH(i,:) = initH{enames{i}}(lastH-M_.maximum_lag+1:lastH).data; end
@@ -38,7 +38,7 @@ for v = 1:size(V,1)
     fh = fopen(hyb,'w'); fwrite(fh, V{v,2}); fclose(fh);
     dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
     options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-    a0h = pf_map_twin(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
+    a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, eps_i_shock);
     opt = struct('tolmode', 'relative', 'auxinit', true);
     try
         [~, d0] = pf_solve_ramp(T, a0h, opt);

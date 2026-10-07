@@ -1,5 +1,5 @@
-function u = pf_uref_twin(a)
-% pf_uref_twin -- ROW 10.2r (2026-09-15): the reference path the MCE wage-slack PV reads its slack against.
+function u = pf_uref_auspac(a)
+% pf_uref_auspac -- ROW 10.2r (2026-09-15): the reference path the MCE wage-slack PV reads its slack against.
 % The no-shock PF path of the CURRENT compiled model with the slack drive switched OFF (au_pvu_live = 0), on the UNSHOCKED
 % exogenous matrix a.Xbase, at its full length. With the drive on, the PV term is identically zero along this path, so it is an
 % exact solution of the drive-ON model as well: the no-shock solve reproduces it and a shocked solve's PV reads the shock's own
@@ -8,10 +8,10 @@ function u = pf_uref_twin(a)
 % ⚠ Never computed from a.Xall: W3 injects a PERMANENT shock by editing a.Xall, and a reference on that would erase the channel.
 global M_
 persistent cacheKey cacheVal
-assert(isfield(a, 'Xbase') && ~isempty(a.Xbase), 'pf_uref_twin: a.Xbase missing -- build the map with pf_map_twin');
+assert(isfield(a, 'Xbase') && ~isempty(a.Xbase), 'pf_uref_auspac: a.Xbase missing -- build the map with pf_map_auspac');
 ip = find(strcmp(M_.param_names, 'au_pvu_live'), 1);
 iu = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1);
-assert(~isempty(ip) && ~isempty(iu), 'pf_uref_twin: au_pvu_live / AU_U_GAP not in the compiled model');
+assert(~isempty(ip) && ~isempty(iu), 'pf_uref_auspac: au_pvu_live / AU_U_GAP not in the compiled model');
 N = size(a.Xbase, 1);
 md = java.security.MessageDigest.getInstance('SHA-1');
 md.update(uint8(M_.fname)); md.update(typecast(double(M_.params(:)), 'uint8'));
@@ -32,17 +32,17 @@ if isfield(dR, 'rampfail') && isfinite(dR.relres) && dR.relres < 1e-10
     ncol = size(ooR.endo_simul, 2) - a.mlP - a.mldP;
     gR = pf_grow_continue(ooR.endo_simul, a.mlP, ncol, N, a.mldP);
     [ooR, dR] = pf_solve_pereq(N, aref, struct('tolmode', 'relative', 'auxinit', true, 'guess', gR, 'pereq', 0));
-    fprintf('pf_uref_twin: ramp truncated at rung %d on a correct residual; finished by pf_solve_pereq to N = %d (mode %s, relres %.2e)\n', ...
+    fprintf('pf_uref_auspac: ramp truncated at rung %d on a correct residual; finished by pf_solve_pereq to N = %d (mode %s, relres %.2e)\n', ...
             ncol, N, dR.pereq_mode, dR.relres);
 end
 assert(~isfield(dR, 'rampfail') && size(ooR.endo_simul, 2) >= a.mlP + N && dR.relres < 1e-10, ...
-       'pf_uref_twin: the drive-OFF reference solve failed (relres %.3e, %d columns for %d quarters) -- no reference, no forward wage PV', ...
+       'pf_uref_auspac: the drive-OFF reference solve failed (relres %.3e, %d columns for %d quarters) -- no reference, no forward wage PV', ...
        dR.relres, size(ooR.endo_simul, 2) - a.mlP - 1, N);
 u = ooR.endo_simul(iu, a.mlP + (1:N)).';
 idm = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1); u = [u, ooR.endo_simul(idm, a.mlP + (1:N)).', ooR.endo_simul(irw, a.mlP + (1:N)).'];
 clear restorer
-assert(M_.params(ip) == p0, 'pf_uref_twin: au_pvu_live was not restored');
-fprintf('pf_uref_twin: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f\n', N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1));
+assert(M_.params(ip) == p0, 'pf_uref_auspac: au_pvu_live was not restored');
+fprintf('pf_uref_auspac: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+.4f Q50 %+.4f Q%d %+.4f\n', N, dR.relres, u(1,1), u(min(50,N),1), N, u(N,1));
 cacheKey = key; cacheVal = u;
 end
 

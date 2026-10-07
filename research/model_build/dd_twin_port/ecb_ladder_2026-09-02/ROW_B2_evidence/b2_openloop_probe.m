@@ -5,8 +5,8 @@
 % counterparts, and the realised terms -- to a long CSV. b2_openloop.py then evaluates each literal both ways.
 % OPEN-LOOP: the belief-read literal is NOT fed back; this sizes the FIRST-ROUND change B2 makes, per shock,
 % and cannot see the closed-loop response (the dry run measures that).
-% Run by NAME with CWD = dd_twin/model after `dynare consumption_joint` (run_b2_openloop_probe.m does both).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'b2_openloop_probe: CWD must be dd_twin/model');
+% Run by NAME with CWD = auspac/model after `dynare consumption_joint` (run_b2_openloop_probe.m does both).
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'b2_openloop_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 out = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'ROW_B2_evidence', 'b2_openloop_paths.csv');
 V = {'AU_PV_YH','AU_PV_U','AU_YH_RATIO','AU_DPCOM','AU_PI_M', ...
@@ -16,7 +16,7 @@ V = {'AU_PV_YH','AU_PV_U','AU_YH_RATIO','AU_DPCOM','AU_PI_M', ...
      'AU_BS_I_GAP','AU_BS_PI_GAP','AU_BS_S_GAP_LAG','AU_BS_S_GAP','AU_HH_COR'};
 T = 200; Q = 40;
 IX = readtable(fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv', 'shock_index.csv'), 'TextType', 'string');
-[init, innov0, exon, last] = twin_baseline(T);
+[init, innov0, exon, last] = auspac_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs = (last+1):(last+T);
 SE = shock_defs('equivalence'); SE = SE([SE.primary]);

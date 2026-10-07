@@ -1,9 +1,9 @@
-% dd-twin consumption block — FIDELITY-PORTED driver (register §1.-136, rule P48).
+% dd-auspac consumption block — FIDELITY-PORTED driver (register §1.-136, rule P48).
 % Successor to the estimable-pilot driver: the companion laws and host speeds are
 % now PORTED from production (READ from dynare/aux/model_object.json, never typed);
 % the trend drift/AR and the target constant stay natively estimated (dd-form
 % objects with no production counterpart). Native speed estimates are ARCHIVED in
-% the block report before overwrite. Runs with CWD = dd_twin/blocks/.
+% the block report before overwrite. Runs with CWD = auspac/blocks/.
 % RNG seeded: sur/dyn_ols are deterministic but the seed is kept so the pilot's
 % reproducibility contract is unchanged.
 
@@ -15,12 +15,12 @@ rng(20260820, 'twister');
 % `c` stayed the only LIVE block below 90 % (FINDINGS_M3_STAGE_B.md §7.1).
 %
 % ---- ARCHIVE the native estimates BEFORE anything overwrites them -------------
-% Read from the tracked twin model object (the compiled record of the native
-% vintage); export_twin_model_object.m regenerates it only after the joint build.
+% Read from the tracked auspac model object (the compiled record of the native
+% vintage); export_auspac_model_object.m regenerates it only after the joint build.
 %
 % ⚠⚠⚠ THIS ARCHIVE SELF-ERASES, and P55 fixes the CONSEQUENCE rather than pretending
 % otherwise (driver §5's queued one-liner; the class was found at P54). The seal cycle
-% RE-EXPORTS aux/twin_model_object.json at the END of every cycle, so from the next run
+% RE-EXPORTS aux/auspac_model_object.json at the END of every cycle, so from the next run
 % on, `native` holds the PORTED value, not the native one. It is inert TODAY only because
 % this block's two archived values happen to equal their ported ones — check the report:
 % ARCHIVED au_ecm_pac_consumption +0.2006 is byte-identical to PORTED +0.2006. The moment
@@ -37,7 +37,7 @@ rng(20260820, 'twister');
 % blocks/wages.m now do. Re-deriving it means restoring an NLS run purely to produce a
 % comparator, which is a behaviour change and not this rule's scope. Sized: two numbers,
 % both currently coincident with their ported values.
-TJ = jsondecode(fileread(fullfile('..', 'aux', 'twin_model_object.json')));
+TJ = jsondecode(fileread(fullfile('..', 'aux', 'auspac_model_object.json')));
 tnat = @(nm) TJ.param(find(strcmp({TJ.param.name}, nm), 1)).value;
 native = struct('au_ecm_pac_consumption', tnat('au_ecm_pac_consumption'), ...
                 'au_hh_cor_pac_L1',       tnat('au_hh_cor_pac_L1'));
@@ -53,7 +53,7 @@ pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 port = struct();
 % ⭑⭑⭑ M3 STAGE C: the TEN companion-law coefficients that used to live in `port` are GONE from
 % it. The five laws they parameterised are now the SHARED BELIEF CORE's, at the core's own bc_*
-% literals -- which dd_twin/aux/nc_m3c_control.py verified equal to these ten, |diff| 0.00e+00,
+% literals -- which auspac/aux/nc_m3c_control.py verified equal to these ten, |diff| 0.00e+00,
 % BEFORE the migration. They survive as the LOCAL struct `bel` because the pv chain below still
 % needs the SEVEN-STATE reduced form, and that chain must NOT move (see its own comment).
 bel = struct();
@@ -75,7 +75,7 @@ port.alpha_tau        = pprod('alpha_tau');
 port.rho_yh_aux       = pprod('rho_yh_aux');
 port.a_yh_y           = pprod('a_yh_y');
 port.a_yh_u           = pprod('a_yh_u');
-% ⚠ M3 STAGE C C6: `w_qn_c_sum` IS NO LONGER A TWIN PARAMETER. AU_YH_RATIO now carries
+% ⚠ M3 STAGE C C6: `w_qn_c_sum` IS NO LONGER A AUSPAC PARAMETER. AU_YH_RATIO now carries
 % production's FOUR-SECTOR split at the core's bc_w_qn_* weights (consumption.mod), so the
 % collapsed sum has exactly one reader left -- the SEVEN-STATE pv chain below -- and it stays a
 % LOCAL. ⭑ Keeping the pv chain on the collapsed number is DELIBERATE and is what makes this
@@ -99,13 +99,13 @@ port.phi_fo_w_qn_m          = pprod('phi_fo') * pprod('w_qn_m');   % P63: the mi
 port.alpha_c_wb             = pprod('alpha_c_wb');
 
 % ---- M6 STAGE 7 STEP G: production's LIVE c_hat income-composition tilts (au_pac.mod:2140) ----
-% READ, never typed. g7map is production name -> twin name; three are VERBATIM and one is
+% READ, never typed. g7map is production name -> auspac name; three are VERBATIM and one is
 % RENAMED, and the rename is a Check D necessity, not a style choice:
 % ⛔⛔ `a_c_w` is a SUBSTRING of this block's own `alpha_c_wb`, and Dynare's OLS parser resolves
 % parameter nodes with strfind (parse_ols_style_equation.m:322). THIS FILE CALLS dyn_ols, so
 % shipping the production name would have handed a 2-vector to a scalar test -- the M6 STAGE 5
 % crash, in the one block that still estimates. Verified collision-free against all 632
-% compiled twin parameters BEFORE the edit.
+% compiled auspac parameters BEFORE the edit.
 g7map = {'beta_cl','beta_cl'; 'beta_ct','beta_ct'; 'beta_cp','beta_cp'; 'a_c_w','au_c_w'};
 for k = 1:size(g7map,1)
     port.(g7map{k,2}) = pprod(g7map{k,1});
@@ -158,7 +158,7 @@ l2_dw   = dbase.AU_YHAT_DW_GAP.data;
 % is still the PREVIOUS model and pval would read a parameter set that does not yet contain
 % these two. pprod reads dynare/aux/model_object.json -- and it is the SAME source
 % data/build_dbase.m uses for its inline copy of this leg, so the two cannot diverge by
-% construction. Control B-C4 below asserts the compiled twin literals match, after the compile.
+% construction. Control B-C4 below asserts the compiled auspac literals match, after the compile.
 l2_rent = pprod('chi_csup')*pprod('s_crent')*[NaN; l2_dw(2:end) - l2_dw(1:end-1)];
 l2_rent = fillmissing(l2_rent, 'constant', 0);
 l2_dc   = l2_dc0 + l2_rent;
@@ -200,10 +200,10 @@ assert(pprod('b2_c') == 0, ...
 assert(pprod('rho_c_aux') == 0, ...
     'P48: rho_c_aux ~= 0 — the static-legs target shape is no longer equivalent to c_hat; stop.');
 assert(abs(pprod('beta_pac') - 0.98) < 1e-12, ...
-    'P48: production beta_pac moved off 0.98 — re-derive the twin discount before minting.');
+    'P48: production beta_pac moved off 0.98 — re-derive the auspac discount before minting.');
 assert(pprod('b_HtM') == 0 && pprod('b_HtM_tr') == 0 && pprod('b_HtM_pr') == 0, ...
     'P53: a production HtM host leg is nonzero — the host port is no longer complete with alpha_c_wb alone.');
-% P53 K6: the netted wage-bill object must be mean-zero on the twin's own data.
+% P53 K6: the netted wage-bill object must be mean-zero on the auspac's own data.
 wb_raw = diff(log(dbase.AU_HH_DIR.data)); wb_net = wb_raw - diff(dbase.AU_YSTAR_L.data);
 wb_ok  = isfinite(wb_net);
 % the declared level object (its history is needed by the baseline inversion)
@@ -219,7 +219,7 @@ assert(abs(mean(wb_net(wb_ok))) < 1e-3, 'P53 K6: the netted wage-bill object is 
 assert(pprod('a_c_y') == 1 && pprod('chi_inc_norm') == 1, ...
     'P52: production a_c_y/chi_inc_norm moved off 1 — the unit-elastic level base is no longer its log-linearisation; re-derive.');
 % b_i_gap slack leg: production writes -beta_u_belief*(100*b_u_gap), b_u_gap in
-% FRACTION. Twin AU_U_GAP is PERCENT, so the mapped leg -beta_u_belief*AU_U_GAP is
+% FRACTION. Auspac AU_U_GAP is PERCENT, so the mapped leg -beta_u_belief*AU_U_GAP is
 % algebraically identical: beta_u_belief*(100*u_frac) == beta_u_belief*u_pct.
 
 % direct target legs (production c_hat) — equation space
@@ -228,7 +228,7 @@ direct_i  = pprod('a_c_i')  / 100;
 direct_pi = pprod('a_c_pi') / 100;
 % the BELIEF c_hat income combo weight: a_c_y*((1-phi_fo)*w_qn_m + w_qn_nm +
 % w_qn_nmk + w_qn_dw)  [aux_consumption.mod var_c — the h-relevant object; the
-% LIVE :2140 leg reads de-drifted POTENTIAL levels the twin does not carry, whose
+% LIVE :2140 leg reads de-drifted POTENTIAL levels the auspac does not carry, whose
 % permanent-income content lives in the dd trend AU_HH_OCOR_L — disclosed]
 direct_y   = pprod('a_c_y') * ((1 - pprod('phi_fo'))*pprod('w_qn_m') + pprod('w_qn_nm') + pprod('w_qn_nmk') + pprod('w_qn_dw'));
 direct_tau = pprod('a_c_PAYG');
@@ -245,7 +245,7 @@ dbase = belief_core_dbase(dbase, pprod);
 % ---- companion-state series the dbase does not carry ---------------------------
 % ⭑⭑ M3 STAGE C C6b: THE HISTORY FOLLOWS THE **LIVE** LAW, which is production's au_pac.mod:2137
 % `yh_ratio_hat = rho_yh_aux*yh_ratio_hat(-1) + yhat_au(-1)*a_yh_y + u_gap(-1)*a_yh_u`, with the
-% twin's AGGREGATE AU_Y_GAP standing in for yhat_au at FULL weight. That is the AU_TAU_PAYG_GAP
+% auspac's AGGREGATE AU_Y_GAP standing in for yhat_au at FULL weight. That is the AU_TAU_PAYG_GAP
 % precedent exactly: this state has a belief law and a live law that DIFFER (production's own
 % split), the joint model runs the live one, res_AU_YH_RATIO is set to zero below, and the
 % history must therefore fit the LIVE law by construction or the baseline inversion inherits the
@@ -272,7 +272,7 @@ end
 dbase.AU_YH_RATIO     = dseries(yh, dbase.dates(1), 'AU_YH_RATIO');
 dbase.res_AU_YH_RATIO = dseries(zeros(size(yh)), dbase.dates(1), 'res_AU_YH_RATIO');
 % tau gap: unobserved directly — built recursively from production's LIVE law
-% (au_pac.mod:3348, rho_tau_PAYG + alpha_tau*yhat_au(-1)) on the twin's Y-gap
+% (au_pac.mod:3348, rho_tau_PAYG + alpha_tau*yhat_au(-1)) on the auspac's Y-gap
 % data, zero innovations — the same construction as AU_YH_RATIO above. This
 % gives the state an honest history (WALL 6's contribution metric is
 % |w*h|*std(state); a zero series would sit in Check J's 'state never moves'
@@ -301,7 +301,7 @@ for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
 % ---- ⭑⭑⭑ M3 STAGE C: THE SHARED BELIEF CORE ------------------------------------------------
 % Its coefficients are LITERALS generated from the compiled production model into
 % belief_core_vals.inc, so they cannot drift; this asserts a sample of them anyway, because a
-% generated file that stops being regenerated is exactly the staleness hazard the twin's guards
+% generated file that stops being regenerated is exactly the staleness hazard the auspac's guards
 % exist for. Same assert block as blocks/dwelling.m and blocks/prices.m.
 bc_ok = abs(pval('bc_a1_i') - pprod('a1_i')) < 1e-12 ...
      && abs(pval('bc_beta_u_belief') - pprod('beta_u_belief')) < 1e-12 ...
@@ -319,8 +319,8 @@ assert(bc_ok, 'belief core: a generated coefficient does not match the compiled 
 % that the belief-side experiment stayed single-variable. ⭐ THAT PARAGRAPH NAMED ITS OWN ENDING
 % CONDITION and STAGE 8a met it -- the chain is retired and AU_PV_YH carries production's own
 % literal. `bel` survives only as the offline copy of ten core coefficients, still asserted EQUAL
-% below because a generated file that stops being regenerated is the hazard the twin's guards
-% exist for -- the MATLAB half of what dd_twin/aux/nc_m3c_control.py's L2 leg checks.
+% below because a generated file that stops being regenerated is the hazard the auspac's guards
+% exist for -- the MATLAB half of what auspac/aux/nc_m3c_control.py's L2 leg checks.
 belmap = {'lambda_q','bc_lambda_q'; 'sigma_q','bc_sigma_q'; 'a1_i','bc_a1_i'; 'a2_i','bc_a2_i'; ...
           'alpha_i_belief','bc_alpha_i_belief'; 'beta_u_belief','bc_beta_u_belief'; ...
           'lambda_pi_belief','bc_lambda_pi_belief'; 'kappa_pi_belief','bc_kappa_pi_belief'; ...
@@ -361,11 +361,11 @@ sur(dbase, {'au_hh_ocor_drift', 'au_hh_ocor_ar_L1'}, ...
 %     yh_ratio_hat(-1)*a_c_yh + a_c_yh*a_c_pv*(pv_yh(-1) - yh_ratio_hat(-1))
 % which collapses to EXACTLY pv_yh(-1) -- at unit weight -- IF AND ONLY IF a_c_yh = a_c_pv = 1.
 % AU_PV_YH enters AU_HH_TARGET_tmp at weight 1.0 on that ground alone, so if either parameter
-% ever moves in production the twin's target silently stops being production's. This aborts.
+% ever moves in production the auspac's target silently stops being production's. This aborts.
 assert(abs(pprod('a_c_yh') - 1) < 1e-12 && abs(pprod('a_c_pv') - 1) < 1e-12, ...
     ['C-T16a: production a_c_yh = %.16g, a_c_pv = %.16g -- STAGE 8a wires AU_PV_YH at unit ' ...
      'weight because their product collapses c_hat''s income block to pv_yh(-1) EXACTLY. ' ...
-     'With either off 1 the twin''s live target is no longer production''s and the literal ' ...
+     'With either off 1 the auspac''s live target is no longer production''s and the literal ' ...
      'must be re-derived.'], pprod('a_c_yh'), pprod('a_c_pv'));
 
 % ---- ⭐⭐ CONTROL C-T16b — RE-DERIVE PRODUCTION'S LITERAL FROM ITS BELIEF VAR, EVERY BUILD.
@@ -385,7 +385,7 @@ assert(abs(pprod('a_c_yh') - 1) < 1e-12 && abs(pprod('a_c_pv') - 1) < 1e-12, ...
 % ⭑ THE piQ ROW IS LEFT AT ZERO, AND THAT IS MEASURED RATHER THAN ASSUMED: piQ is fed by nothing
 % but itself, so its own AR moves only its own (refused) weight. Dropping the row changes all
 % THIRTEEN written legs by 0.000e+00 exactly, and moves the piQ weight -2.0016e-07 -> -3.8530e-08.
-% rho_piQ has no twin carrier because the core does not emit piQ (belief_core_decl.inc, DATA).
+% rho_piQ has no auspac carrier because the core does not emit piQ (belief_core_decl.inc, DATA).
 pv_S = {'b_yhat_nm','b_g_gap','b_s_gap','b_s_gap_lag','b_q_m_gap','b_yhat_nmk_gap', ...
         'b_yhat_dw_gap','b_i_gap','b_i_gap_lag','b_pi_au_gap','b_u_gap','b_yhat_us', ...
         'piQ_dev','pi_m_dev','dln_pcom','pibar_dev','yh_ratio_hat'};
@@ -465,23 +465,23 @@ fprintf('C-T16b: all 13 written AU_PV_YH coefficients re-derived from the compil
 % rather than trusting this table.
 pv_hist = { 'yh_ratio_hat',  'AU_YH_RATIO',     1      ; ...
             'b_yhat_nm',     'AU_BS_YHAT_NM',      1      ; ...   % ROW B2: the eleven b_* slots read AU_BS_*
-            'b_u_gap',       'AU_BS_U_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_u_gap',       'AU_BS_U_GAP',        1/100  ; ...   % auspac PERCENT / prod FRACTION
             'b_yhat_dw_gap', 'AU_BS_YHAT_DW_GAP',  1      ; ...
             'b_q_m_gap',     'AU_BS_QM_GAP',       1      ; ...
-            'b_yhat_us',     'AU_BS_YHAT_US',      1/100  ; ...   % twin PERCENT / prod FRACTION
+            'b_yhat_us',     'AU_BS_YHAT_US',      1/100  ; ...   % auspac PERCENT / prod FRACTION
             'b_yhat_nmk_gap','AU_BS_YHAT_NMK_GAP', 1      ; ...
             'b_g_gap',       'AU_BS_G_GAP',        1      ; ...
             'b_i_gap',       'AU_BS_I_GAP',        1      ; ...
             'b_pi_au_gap',   'AU_BS_PI_GAP',       1      ; ...
-            'b_s_gap_lag',   'AU_BS_S_GAP_LAG',    1/100  ; ...   % twin PERCENT / prod FRACTION
-            'b_s_gap',       'AU_BS_S_GAP',        1/100  ; ...   % twin PERCENT / prod FRACTION
-            'dln_pcom',      'AU_DPCOM',        100    };      % twin FRACTION / prod PERCENT
+            'b_s_gap_lag',   'AU_BS_S_GAP_LAG',    1/100  ; ...   % auspac PERCENT / prod FRACTION
+            'b_s_gap',       'AU_BS_S_GAP',        1/100  ; ...   % auspac PERCENT / prod FRACTION
+            'dln_pcom',      'AU_DPCOM',        100    };      % auspac FRACTION / prod PERCENT
 assert(size(pv_hist,1) == size(pv_written,1), ...
     'C-T16e: the AU_PV_YH history map has %d legs and the validated literal has %d.', ...
     size(pv_hist,1), size(pv_written,1));
 % ---- ⭐⭐⭐ ROW B2 (register §1.-392): the AU_BS_* HISTORIES, set HERE because AU_PV_YH's history (next
 % lines) now reads them. ZERO -- the certificate's own construction: production's certified IRFs are
-% state-space recursions from zero (make_shock_csvs.m:94-96, every b_* at its SS 0), and the twin's scored
+% state-space recursions from zero (make_shock_csvs.m:94-96, every b_* at its SS 0), and the auspac's scored
 % objects are IRF DIFFERENCES, so a belief history enters only through the baseline's nonlinearity; ROW B2's
 % dry-run probe measured that sensitivity (ROW_B2.md). calibrateresiduals then solves each res_bs_* so the
 % states stay on their zero history, and the forward baseline zeroes every res_*.
@@ -584,7 +584,7 @@ assert(abs(pval('au_c_tw_i_live')  - pval('au_c_tw_i'))  < 1e-15 && ...
 % attribute the break is to switch the four legs off WITHOUT reverting the rest.
 % ⛔ The C1/C3 controls are skipped when it is set, and the block report says so, so a probe run
 % can never be mistaken for a landed one.
-% AUSPAC_S7G_OFF = "1" or "all" zeroes all four; otherwise a comma-separated list of the twin
+% AUSPAC_S7G_OFF = "1" or "all" zeroes all four; otherwise a comma-separated list of the auspac
 % parameter names to zero, so one leg can be attributed at a time.
 g7_env = getenv('AUSPAC_S7G_OFF');
 g7_off = ~isempty(g7_env);
@@ -616,15 +616,15 @@ end
 % (+10 TIER 1 sign misses, TOTALGAP 99->102, INSIDE 12->9); it is now carried forward as a
 % MEASURED OMISSION under PROVISIONAL RULING R3-P (register §1.-312; Check X S4:beta_ct EXPECTED)
 % rather than an unmeasured renormalisation. Kept below as the historical record of the ORIGINAL
-% (refuted) reasoning -- see twin_structure_pin.txt:150 for the current adjudication.
+% (refuted) reasoning -- see auspac_structure_pin.txt:150 for the current adjudication.
 % MECHANISM: beta_ct is the only tilt whose state closes a loop back through the FISCAL RULE.
 % AU_TR_H_REAL_GAP (fiscal.mod [H10]) reads
 %     (1 - rho_tr)*alpha_tr_tauG*(AU_TAU_G_GAP - AU_TAU_G_RES)/au_tau_G_ss
 % and au_tau_G_ss = 0.065, a 15.4x AMPLIFIER on the debt-stabilising tax gap; AU_TAU_G_GAP is
 % driven by AU_B_G, which reads consumption and GDP. So beta_ct closes
 %     consumption -> b_H/b_G -> tau_G -> transfers -> consumption.
-% Production carries the same loop and is stable in it; the twin is not, and the difference is
-% the twin's SUBSTITUTES on the other side of c_hat -- the collapsed 7-state pv chain in place of
+% Production carries the same loop and is stable in it; the auspac is not, and the difference is
+% the auspac's SUBSTITUTES on the other side of c_hat -- the collapsed 7-state pv chain in place of
 % production's pv_yh, and the estimated dd-trend AU_HH_OCOR_L in place of the de-drifted
 % potential ln_QN_cyc. ⭐ STEP E's own note predicted this row would be the one that bites:
 % "its tau_G leg is what makes fiscal consolidation reach household income".
@@ -634,7 +634,7 @@ end
 % "write the zero OUT when both objects exist" -- so the equation keeps production's SHAPE and
 % the refusal is visible in the .mod rather than hidden by an absent term.
 % ⚖ RAISED FOR THE PRINCIPAL AS G24. It is the first row in this programme refused because the
-% TWIN'S SURROUNDING STRUCTURE cannot carry production's own coefficient, as opposed to a missing
+% AUSPAC'S SURROUNDING STRUCTURE cannot carry production's own coefficient, as opposed to a missing
 % state or a closed ruling.
 g7_refused = {'beta_ct'};
 % ⭐⭐⭐ S1.2 / G24 RETRY SWITCH (2026-09-01; register §1.-245, prereg
@@ -645,7 +645,7 @@ g7_refused = {'beta_ct'};
 % ⛔ WHY A SWITCH RATHER THAN AN EDIT. The refusal IS the landed configuration. A probe switch has
 % NOTHING TO REVERT, so there is no window in which a bad configuration exists on disk -- the
 % §A.3 stopping rule made unnecessary rather than merely obeyed.
-% ⚠ WHAT IS BEING RETRIED AND WHY IT MAY STILL FAIL: twin_structure_pin.txt names TWO substitutes
+% ⚠ WHAT IS BEING RETRIED AND WHY IT MAY STILL FAIL: auspac_structure_pin.txt names TWO substitutes
 % on the other side of c_hat. STAGE 8a retired ONE (the 7-state pv collapse -> the AU_PV_YH
 % literal). The OTHER -- the estimated dd-trend AU_HH_OCOR_L standing in for de-drifted potential
 % ln_QN_cyc -- is UNTOUCHED. The precondition is HALF met, and a measured, attributed refusal is a
@@ -670,7 +670,7 @@ g7_retry_ct = ismember(lower(strtrim(getenv('AUSPAC_S7G_RETRY_BETA_CT'))), {'1',
 % beta_cp + a_c_w = 1.000000000000000 EXACTLY, so the per-leg loading is -0.273476 today, bit-
 % identical to 2026-08-29, and those are PRODUCTION's values that STAGE 8a cannot have touched.
 % What that does NOT establish is whether the CONSEQUENCE still follows: STAGE 8a could have
-% changed the twin's SENSITIVITY to the same broken loading. THIS SWITCH IS HOW THAT IS TESTED.
+% changed the auspac's SENSITIVITY to the same broken loading. THIS SWITCH IS HOW THAT IS TESTED.
 % ⛔ PROBE ONLY. Unset -- every ordinary run, every battery, every commit -- nothing changes.
 g7_g24_perleg = ismember(lower(strtrim(getenv('AUSPAC_S7G_G24_PERLEG'))), {'1','yes','true','on'});
 if g7_g24_perleg
@@ -731,9 +731,9 @@ assert(abs(g7_prodsum - 1) < 1e-12, ...
      'They are an ADDING-UP RESTRICTION (the P1/F3 recomposition is a TILT, not a level change). ' ...
      'A sum off 1 means a coefficient was misread or production has moved.'], g7_prodsum);
 if ~g7_off
-% C1b is a fact about the TWIN and it ENCODES THE REFUSAL: the wired subset must sum to exactly
+% C1b is a fact about the AUSPAC and it ENCODES THE REFUSAL: the wired subset must sum to exactly
 % 1 - beta_ct, so the aggregate loading on AU_YH_INC_AGG is -0.726524 rather than production's -1.
-% ⇒ the twin's c_hat is NOT a pure composition tilt any more: a COMMON move in all four income
+% ⇒ the auspac's c_hat is NOT a pure composition tilt any more: a COMMON move in all four income
 % gaps now shifts the target by -0.2735 x the common move, where production's shifts it by 0.
 % That is the DISCLOSED cost of the refusal and it is asserted rather than described.
 if g7_g24_perleg
@@ -763,7 +763,7 @@ assert(abs(g7_sum - pprod('beta_ct')) < 1e-12, ...
 elseif g7_retry_ct
 % ⭐ CONTROL C1c -- THE RETRY'S ADDING-UP CONTROL. It REPLACES C1b for the duration of the probe,
 % and only C1b, because C1b is the one control that ENCODES the refusal C1c is lifting; C3 and
-% everything below stay in force. Under the retry the twin's four tilts must satisfy PRODUCTION'S
+% everything below stay in force. Under the retry the auspac's four tilts must satisfy PRODUCTION'S
 % OWN restriction exactly -- they sum to 1, so the aggregate loading on AU_YH_INC_AGG is exactly
 % -1 rather than -0.726524.
 % ⚠ BOTH TARGETS ARE RE-DERIVED FROM THE COMPILED PRODUCTION MODEL (pprod), never typed, so they
@@ -776,16 +776,16 @@ assert(abs(pval('beta_ct') - pprod('beta_ct')) < 1e-12, ...
     'STEP G C1c: the retry must wire beta_ct at PRODUCTION''s value %.16f, not %.16f.', ...
     pprod('beta_ct'), pval('beta_ct'));
 assert(abs(g7_sum - 1) < 1e-12, ...
-    ['STEP G C1c: under the G24 retry the twin''s four c_hat tilts must satisfy production''s ' ...
+    ['STEP G C1c: under the G24 retry the auspac''s four c_hat tilts must satisfy production''s ' ...
      'adding-up restriction EXACTLY (sum = 1); they sum to %.16f (1 - sum = %+.3e). The retry is ' ...
      'only meaningful if the composition tilt is restored in full.'], g7_sum, 1 - g7_sum);
 else
-fprintf(['STEP G C1b twin wired: beta_cl %.16f + beta_ct %.16f (REFUSED) + beta_cp %.16f + au_c_w %.16f\n' ...
+fprintf(['STEP G C1b auspac wired: beta_cl %.16f + beta_ct %.16f (REFUSED) + beta_cp %.16f + au_c_w %.16f\n' ...
          '                       = %.16f   (target 1 - beta_ct = %.16f)\n'], ...
         pval('beta_cl'), pval('beta_ct'), pval('beta_cp'), pval('au_c_w'), g7_sum, 1 - pprod('beta_ct'));
 assert(pval('beta_ct') == 0, 'STEP G: beta_ct is the REFUSED leg and must be wired at exactly zero.');
 assert(abs(g7_sum - (1 - pprod('beta_ct'))) < 1e-12, ...
-    ['STEP G C1b: the twin''s wired tilts sum to %.16f, not 1 - beta_ct = %.16f. The refusal of ' ...
+    ['STEP G C1b: the auspac''s wired tilts sum to %.16f, not 1 - beta_ct = %.16f. The refusal of ' ...
      'beta_ct is the ONLY licensed departure from the adding-up restriction.'], ...
     g7_sum, 1 - pprod('beta_ct'));
 end
@@ -820,11 +820,11 @@ end   % ~g7_off
 % verbatim production coefficients at once; three passed every wall and beta_ct alone drove
 % consumption to -27.64 % @Q60. Four per-leg probes attributed it in ten minutes; the two full
 % batteries that preceded them attributed nothing. ⛔ THE LESSON IS NOT "beta_ct IS BAD" -- it is
-% that a FAITHFUL PORT OF PRODUCTION'S OWN COEFFICIENT CAN BE EXPLOSIVE IN THE TWIN, because what
-% differs is the twin's SUBSTITUTES on the other side of the equation, and only a per-leg probe
+% that a FAITHFUL PORT OF PRODUCTION'S OWN COEFFICIENT CAN BE EXPLOSIVE IN THE AUSPAC, because what
+% differs is the auspac's SUBSTITUTES on the other side of the equation, and only a per-leg probe
 % says which leg. G2 wires THREE legs, so it has exactly that shape and gets the same instrument
 % BEFORE it is needed rather than after.
-% AUSPAC_S7G2_OFF = "1"/"all" zeroes all three; otherwise a comma-separated list of the twin
+% AUSPAC_S7G2_OFF = "1"/"all" zeroes all three; otherwise a comma-separated list of the auspac
 % parameter names, so one leg can be attributed at a time. It leaves EVERYTHING else -- STEP G's
 % tilts included -- exactly as it is.
 % ⛔ D1/D3 are computed OUTSIDE this switch (rule 19: a control that cannot survive its own probe
@@ -943,7 +943,7 @@ end
 
 % ---- block report --------------------------------------------------------------
 fid = fopen('consumption_block_report.txt', 'w');
-fprintf(fid, 'dd-twin consumption block — FIDELITY-PORTED (register §1.-136, rule P48; income object P52)\n');
+fprintf(fid, 'dd-auspac consumption block — FIDELITY-PORTED (register §1.-136, rule P48; income object P52)\n');
 fprintf(fid, 'companion: esat_consumption (var_model, 14 members — the SHARED BELIEF CORE''s ELEVEN\n');
 fprintf(fid, '           readable states plus this block''s own AU_HH_OCOR_L / AU_YH_RATIO /\n');
 fprintf(fid, '           AU_TAU_PAYG_GAP; M3 STAGE C, was 8 hand-rolled members)\n\n');
@@ -952,7 +952,7 @@ for nm = {'au_consumption_tar_const','au_hh_ocor_drift','au_hh_ocor_ar_L1'}
     fprintf(fid, '  %-28s = %+.10f\n', nm{1}, pval(nm{1}));
 end
 fprintf(fid, '\nARCHIVED NATIVE — comparator only, and ⚠⚠⚠ IT SELF-ERASES (rule P55; the class\n');
-fprintf(fid, 'was found at P54). These are read from aux/twin_model_object.json, which the seal\n');
+fprintf(fid, 'was found at P54). These are read from aux/auspac_model_object.json, which the seal\n');
 fprintf(fid, 'cycle RE-EXPORTS at the end of every cycle — so from the next run on this "archive"\n');
 fprintf(fid, 'is the PORTED value. It is inert today ONLY because the two coincide. Printed\n');
 fprintf(fid, 'without "=" and under a header that classifies to nothing, so no provenance claim\n');
@@ -967,16 +967,16 @@ for fn = fieldnames(port)'
     fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1}));
 end
 % ⭑ M3 STAGE C. This section's header carries the word "PERCEIVED", which check_provenance.py's
-% HEADER_RULES classifies to NOTHING (a PERCEIVED companion law is not a claim about a live twin
-% parameter). That is deliberate and load-bearing here: the ten names below are NO LONGER twin
+% HEADER_RULES classifies to NOTHING (a PERCEIVED companion law is not a claim about a live auspac
+% parameter). That is deliberate and load-bearing here: the ten names below are NO LONGER auspac
 % parameters of this block -- they were retired with its duplicate laws -- so a PORTED tag on
 % them would be a provenance claim about something this block does not own.
 fprintf(fid, '\nM3 STAGE C — the ten PERCEIVED companion-law coefficients this block used to own,\n');
 fprintf(fid, 'now supplied by the SHARED BELIEF CORE (belief_core_vals.inc, generated from the compiled\n');
 fprintf(fid, 'production model). Printed as core-literal beside the pv chain''s local copy; consumption.m\n');
-fprintf(fid, 'ASSERTS every pair equal to 1e-12, and dd_twin/aux/nc_m3c_control.py checked the same\n');
+fprintf(fid, 'ASSERTS every pair equal to 1e-12, and auspac/aux/nc_m3c_control.py checked the same\n');
 fprintf(fid, 'ten offline, |diff| 0.00e+00, BEFORE the migration:\n');
-% ⚠ THE VALUE LINES BELOW CARRY AN "=" ON PURPOSE, and it is not cosmetic. dd_twin/pval_block.m
+% ⚠ THE VALUE LINES BELOW CARRY AN "=" ON PURPOSE, and it is not cosmetic. auspac/pval_block.m
 % is how parity/monetary_irf.m and probes/phase_probe.m read a PERCEIVED companion coefficient --
 % those laws are never cherrypicked, so they are absent from the joint model's M_ and the block
 % report is their only source of record. Its regex needs `<name> = <value>`. Printing these ten
@@ -1014,7 +1014,7 @@ fprintf(fid, '   compiled w_qn_nm + w_qn_ag = %.10f + %.10f EXACTLY, and the fiv
         pprod('w_qn_nm'), pprod('w_qn_ag'), pprod('w_qn_m')+pprod('w_qn_nm')+pprod('w_qn_ag')+pprod('w_qn_nmk')+pprod('w_qn_dw'));
 fprintf(fid, '   ⭐ PAID BY T16 / STAGE 8a (2026-09-01): the SEVEN-STATE pv chain that used the collapsed\n');
 fprintf(fid, '   w_qn_c_sum is RETIRED. AU_PV_YH carries production''s own 15-leg pv_yh literal, so no\n');
-fprintf(fid, '   twin weight is derived from the agriculture-dropping sum any more. Measured cost of\n');
+fprintf(fid, '   auspac weight is derived from the agriculture-dropping sum any more. Measured cost of\n');
 fprintf(fid, '   the chain before it went: b_yhat_nm +46.4%%, b_i_gap/b_pi_au_gap +41.1%%, b_u_gap\n');
 fprintf(fid, '   -37.3%%, and eleven states invisible = 13.8%% of the PV weight mass.\n');
 fprintf(fid, '\nimposed (coefficient policy: targets imposed, disclosed):\n');
@@ -1035,15 +1035,15 @@ fprintf(fid, '  b_pi_au_gap: alpha_pc/beta_pc_m/gamma_oil legs [<0.01%% each]\n'
 fprintf(fid, '  c_hat wealth/HtM legs (a_c_w, beta_cl/ct/cp): states absent — stage 5\n');
 fprintf(fid, '  P52 income base: the phi_fo*w_qn_m mining slice (0.0826 of the base) needs a mining-\n');
 fprintf(fid, '   capacity state — owed to port #2 (mining); w_gi*n_gi govt investment (0.00077) — no\n');
-fprintf(fid, '   public GFCF in the twin. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.\n');
+fprintf(fid, '   public GFCF in the auspac. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.\n');
 fprintf(fid, '  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L: the\n');
-fprintf(fid, '   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in the twin);\n');
+fprintf(fid, '   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in the auspac);\n');
 fprintf(fid, '   dbase mean of the object: raw %+.5f, net of trend %+.5f (K6 wall 1e-3).\n', mean(wb_raw(isfinite(wb_raw))), mean(wb_net(wb_ok)));
 fprintf(fid, '\nderived (P57, REORDER_RULE_R3 — the wage-bill level''s launch value, a re-centring CONSTANT\n');
 fprintf(fid, 'with no economics: AU_WB_L = log(AU_HH_DIR) - AU_YSTAR_L - au_wb_l_launch, so the level is\n');
 fprintf(fid, 'zero at launch and the PF cold path''s zero-initialised lag auxiliary is consistent — P53''s K1):\n');
 fprintf(fid, '  %-28s = %+.16f\n', 'au_wb_l_launch', pval('au_wb_l_launch'));
-fprintf(fid, '   Twin own-production share at launch: w_nm_g*G/Y* = %.4f (production 0.1154).\n', ...
+fprintf(fid, '   Auspac own-production share at launch: w_nm_g*G/Y* = %.4f (production 0.1154).\n', ...
         port.w_nm_g * dbase.AU_G.data(find(isfinite(dbase.AU_G.data),1,'last')) / exp(dbase.AU_YSTAR_L.data(find(isfinite(dbase.AU_YSTAR_L.data),1,'last'))));
 fprintf(fid, '  (tau_PAYG: the LIVE alpha_tau stabiliser law IS ported — the Zimic rename\n');
 fprintf(fid, '   idiom carries it to the joint while the companion mints off the belief AR)\n');
@@ -1103,12 +1103,12 @@ fprintf(fid, '   timing, so inside one equation the anchor matches c_hat(t) and 
 fprintf(fid, '   c_hat(t+1). STEP G''s four new legs are written at (-1), production-verbatim.\n');
 
 fprintf(fid, '\n---- M6 STAGE 7 STEP G2: THE HOST CASH-FLOW LEGS (au_pac.mod:2134) ----\n');
-fprintf(fid, 'Until this step the twin had NO consumption cash-flow channel, while the register''s own\n');
+fprintf(fid, 'Until this step the auspac had NO consumption cash-flow channel, while the register''s own\n');
 fprintf(fid, 'b2_c->0 adjudication justified that zero by saying "the cash-flow channel remains explicit\n');
 fprintf(fid, 'in alpha_DSR/alpha_dep". It did not. AU_DSR_GAP and AU_DEP_INC_GAP were LIVE states with\n');
 fprintf(fid, 'real production coefficients read by NOTHING -- Check J''s class one level up, on a LIVE\n');
-fprintf(fid, 'HOST LEG, where neither Check J nor the twin''s Check F looks.\n');
-% ⛔ THE PROVENANCE STRING IS THE PRODUCTION EXPRESSION, NOT THE TWIN NAME. A first version of
+fprintf(fid, 'HOST LEG, where neither Check J nor the auspac''s Check F looks.\n');
+% ⛔ THE PROVENANCE STRING IS THE PRODUCTION EXPRESSION, NOT THE AUSPAC NAME. A first version of
 % this loop printed "<- production au_c_dsr", and PRODUCTION HAS NO SUCH PARAMETER -- a report
 % line asserting a provenance that does not exist is precisely what Check V exists to catch.
 g8prov = {'alpha_DSR/100', 'alpha_dep/100', 'alpha_c_wb*w_sav_T/w_sav_L'};
@@ -1136,7 +1136,7 @@ if g8_off
     fprintf(fid, '   CONFIGURATION. The landed-configuration assertion is skipped; D1/D3/D4 still ran.\n');
 end
 
-% ⭐ CONTROL L2-C4 (ITEM B, structural) -- POST-COMPILE, because it reads the compiled twin
+% ⭐ CONTROL L2-C4 (ITEM B, structural) -- POST-COMPILE, because it reads the compiled auspac
 % literals. consumption.mod hard-codes au_chi_csup/au_s_crent (supply.mod:285/288's values) while
 % the HISTORY above and data/build_dbase.m's inline copy both read pprod(). Three encodings of one
 % coefficient pair; this pins them together, so a change to production's values that reached the
@@ -1226,7 +1226,7 @@ fprintf('C-T16c(2): AU_PV_YH present in cherrypicked consumption/model.inc\n');
 
 % ---- ⭐⭐⭐ CONTROL D2 (M6 STAGE 7 STEP G2): THE SINK CONTROL, AND IT IS NARROWED ON PURPOSE.
 % The G2 prereg claimed all THREE states were read by nothing. Re-measured pre-edit in
-% dd_twin/model/consumption_joint.mod on 2026-08-29:
+% auspac/model/consumption_joint.mod on 2026-08-29:
 %     AU_DSR_GAP      3 occurrences (decl, name= tag, own law :2105)  -> 0 readers  SINK
 %     AU_DEP_INC_GAP  3 occurrences (decl, name= tag, own law :2066)  -> 0 readers  SINK
 %     AU_TR_H_REAL_GAP 6 occurrences -> 4 READERS  -> ⛔ NOT A SINK

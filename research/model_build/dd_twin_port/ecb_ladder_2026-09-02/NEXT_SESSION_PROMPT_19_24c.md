@@ -15,12 +15,12 @@ Read `research/sessions_archive/workflow_sep2.md` §1, §1.1, §2A and §6 (the 
 T14/T19, ADDENDUM A1.6–A1.8, then `WORKFLOW_STATUS.md` (every row and §8), then register entries §1.-298 to §1.-300 in
 `research/open project issues.md`.
 Verify §1's table before touching anything: `git status && git log --oneline -6` (tree CLEAN and PUSHED),
-`python3 dd_twin/aux/check_repoint_readiness.py` (`endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 8ef3f8fdb543`),
-`dd_twin/L27B.done` (row 2.6's closing pass, 0 aborts; C, T, U, Q, H, O PASS; Z 43 all pinned; W and BR FAIL by design),
-`grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH \|pf_termpe: AU_IB_NM' dd_twin/L27B_pf.log` (`AU_PQ_NM … own +1.5769e-02 -> OWN`;
+`python3 auspac/aux/check_repoint_readiness.py` (`endo 371 (aux 66) | exo 122 | param 736 | mod_sha1 8ef3f8fdb543`),
+`auspac/L27B.done` (row 2.6's closing pass, 0 aborts; C, T, U, Q, H, O PASS; Z 43 all pinned; W and BR FAIL by design),
+`grep 'pf_termpe: AU_PQ_NM\|pf_termpe: AU_IH \|pf_termpe: AU_IB_NM' auspac/L27B_pf.log` (`AU_PQ_NM … own +1.5769e-02 -> OWN`;
 `AU_IH … -> OWN, gap-drift 0.174 of the wall`; `AU_IB_NM … -> OWN, gap-drift 0.009` — THREE lines, byte-identical since L26R),
-`python3 dd_twin/aux/check_coverage.py` (156/377 = 41.4 %; UNADJUDICATED 1 = `cg_k`; ABSENT 62 = RULED 2 / DESIGN 20 / DEFERRED 40;
-SUM CONTROL 377; ratchet floors 156 / 1), `python3 dd_twin/aux/check_equivalence.py` (TOTALGAP 109 / INSIDE 16, both at pin).
+`python3 auspac/aux/check_coverage.py` (156/377 = 41.4 %; UNADJUDICATED 1 = `cg_k`; ABSENT 62 = RULED 2 / DESIGN 20 / DEFERRED 40;
+SUM CONTROL 377; ratchet floors 156 / 1), `python3 auspac/aux/check_equivalence.py` (TOTALGAP 109 / INSIDE 16, both at pin).
 
 **WHAT THE LAST SESSION LEFT (§1.-300).** Row 2.6 LANDED: the 94 UNADJUDICATED rows were adjudicated by reading both equations (23
 SUBST, 2 PARTIAL, 1 DDFORM), the inventory gained the `ABSENT` class for the 62 rows the twin has NO equation for (the note's first

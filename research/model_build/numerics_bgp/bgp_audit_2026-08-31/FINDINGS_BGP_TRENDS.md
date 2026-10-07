@@ -205,7 +205,7 @@ mean "averages ACROSS the breaks and describes no regime the economy was ever in
 
 # ⭐⭐⭐ MEASUREMENT UPDATE (2026-08-31, later session) — THE TWO OPEN ITEMS ARE MEASURED ON THE SHIPPED PROJECTION. BOTH ARE LIVE, AND NEITHER IS WHAT THE PROSE ABOVE GUESSED.
 
-Instrument: `dd_twin/probes/bgp_split_probe.m` (pre-registered predictions in its header;
+Instrument: `auspac/probes/bgp_split_probe.m` (pre-registered predictions in its header;
 report `probes/bgp_split_probe_report.txt`, controls P3/NC1/NC2 all held, run on the shipped
 `eff_regime='rba'` baseline, solves to Q400). `[stated]` throughout unless marked.
 

@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 5fd926ae | written: 2026-09-07 -->
 # ROW 25 (ledger 3.1) — AU_PV_I RE-LANDED **SOLO**, TO SEPARATE ITS KILL FROM 3.3's
 Tag: L54R (the RESTORE battery, of record; **L54A** was the measurement and it REVERTED — its `.done` token is deliberately **not** minted, §6.11)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/blocks/financial.mod, dd_twin/blocks/financial.m, dd_twin/parity/monetary_irf.m, dd_twin/probes/rkb_channel_probe.m, dd_twin/probes/fragility_probe.m, research/model_build/dd_twin_port/lean/ROW_3.1.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/blocks/financial.mod, auspac/blocks/financial.m, auspac/parity/monetary_irf.m, auspac/probes/rkb_channel_probe.m, auspac/probes/fragility_probe.m, research/model_build/dd_twin_port/lean/ROW_3.1.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_3.1/
 
 ## Object

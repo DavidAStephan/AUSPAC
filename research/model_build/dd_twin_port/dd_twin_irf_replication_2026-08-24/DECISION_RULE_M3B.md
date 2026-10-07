@@ -9,7 +9,7 @@ Executes `WORKFLOW_dd_twin_M3_DORMANT_COMPARATOR.md` §3 STAGE B. Production REA
 
 ## §1 ⛔⛔ THE FINDING THAT RESCOPES THIS STAGE — TWO "M3-BLOCKED" STATES ARE NOT BLOCKED
 
-`dd_twin/aux/make_belief_core.py`'s `BLOCKED` list says `[stated]`:
+`auspac/aux/make_belief_core.py`'s `BLOCKED` list says `[stated]`:
 ```
 yhat_nmk_gap   M3   non-market public VA; reaches M3 via yhat_nm_dem (au_pac.mod:3156)
 yhat_dw_gap    M3   dwellings VA; reaches M3 via ph_gap and yhat_nm_dem

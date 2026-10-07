@@ -11,7 +11,7 @@
 
 **Where the program stands.** The ruling (§1.-68) launched the parallel dd twin on the native
 Dynare ECB stack. Phase-0 probes PASSED with no kill (§1.-69; plan + evidence in
-`research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/`). The twin EXISTS (§1.-70): `dd_twin/` at repo root,
+`research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/`). The twin EXISTS (§1.-70): `auspac/` at repo root,
 consumption block estimated, joint model aggregated, the baseline-replication gate at
 machine precision (4.87e-13), and the `pac_target_info` composite-target probe POSITIVE
 (per-component h-vectors + finite GN — gap-loaded dd expectations are native). This prompt
@@ -20,7 +20,7 @@ is the take-up for everything after that.
 **Read first, in order:** register §1.-68/-69/-70;
 `research/model_build/dd_twin_port/dd_twin_scoping_2026-08-20/SCOPING_dd_twin.md` (THE plan — architecture §3,
 migration order §4, belief designs §5, parity doctrine §6, estimation plan §7);
-`dd_twin/README.md` (the twin's conventions and measured traps — CWD contract, no `run()`,
+`auspac/README.md` (the twin's conventions and measured traps — CWD contract, no `run()`,
 dynatol pinning, report-files-are-the-judge). Memory: `project_dd_twin_pilot_2026_08_20`.
 
 ## Standing checkpoints (pause for the principal — unchanged from §1.-69)
@@ -41,7 +41,7 @@ Design II shape on the real belief VAR — this is the evidence package for chec
 
 - Port the production consumption companion (`dynare/aux/aux_consumption.mod`'s 23-equation
   `var_model` esat, parameters verbatim — it is already native) into
-  `dd_twin/blocks/consumption.mod`, ADDING the I(1) trend as a cointegrated member (the
+  `auspac/blocks/consumption.mod`, ADDING the I(1) trend as a cointegrated member (the
   `{c_star, c_bel}` pair idiom from `aux_consumption_dd.mod`; the old R0 blow-up on trending
   states lives exactly here — if the companion misbehaves, THAT is the finding, document it).
 - Declare `pac_target_info(pac_consumption)`: kind-dd trend component (with `growth`) +
@@ -69,7 +69,7 @@ esat), wired so the twin-R0 consumption response to a 100bp rate innovation can 
 against the certified ll R0 IRF consumption leg (`dynare/pins/CURRENT_IRF_PINS.txt` is the
 authoritative record — READ pins, never hardcode). Walls: provisional §6 values (1e-2 rel
 on peak, sign/phase exact), every miss disclosed, never tuned toward. Evidence in
-`dd_twin/parity/` with a report token. Expect this to FAIL informatively at first — the
+`auspac/parity/` with a report token. Expect this to FAIL informatively at first — the
 twin carries one block; the point is to stand up the parity harness and measure the gap,
 not to pass it this early. Say plainly which misses are missing-blocks vs form-change.
 
@@ -91,7 +91,7 @@ is the reference behaviour). Watch the two-unit-classes doctrine at every seam
   `trend_component_model` on the wdr trend. Reopen `project_levels_phase5_trade` memory
   for the failure record before designing.
 - Financial/FX: the R2-analogue jumpers move to PF solving; port the `fx_ok` sign wall
-  (s_gap < 0 on tightening) into `dd_twin/gates/` from day one — a wrong FX sign passed
+  (s_gap < 0 on tightening) into `auspac/gates/` from day one — a wrong FX sign passed
   every magnitude gate once already.
 - Fiscal: small, calibrated, last before beliefs.
 - Estimation plan per §7 throughout: hosts → `pac.estimate.nls` (seeded), targets →
@@ -114,7 +114,7 @@ with report tokens (a report is not proof a gate ran; hash-stamp them).
   is never conformance evidence where a stochastic object exists).
 - **NEVER commit/push/branch/stash unless the principal asks. Leave dirty, report.**
 - Twin scripts: called BY NAME with their folder addpath'd, never `run()`; CWD contract in
-  `dd_twin/README.md`; pin `options_.dynatol.{f,x}` (defaults 1e-5) before any
+  `auspac/README.md`; pin `options_.dynatol.{f,x}` (defaults 1e-5) before any
   solver-tolerance-sized wall; judge every run by its report FILE (stdout truncates and
   exit codes lie — teardown segfault class).
 - 7.0 tag convention: `pac_expectation_pac_<model>`; `dynare_config` before standalone

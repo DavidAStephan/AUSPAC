@@ -8,7 +8,7 @@
 %   WALL 3  the zero-residual counterfactual stays finite.
 %   WALL 4  the Design II composite mint on the PRODUCTION 23-state companion is
 %           finite per component, with a finite nonzero growth-neutrality scalar.
-%   WALL 6  the twin-side zero-loaded-channel guard: every declared kind-ll
+%   WALL 6  the auspac-side zero-loaded-channel guard: every declared kind-ll
 %           component arrives in its host with material weight, measured in
 %           contribution units, with an inline negative control (§1.-73).
 %   WALL 5  the kind-ll component of that mint reproduces the frozen h_pac_c_*
@@ -29,26 +29,26 @@
 %           identity (§1.-78) — the guard on a deliberate two-copy construction.
 %   WALL 11 the same, for the NOMINAL ANCHOR AU_PIBAR / AU_PI_GAP (§1.-79). It is the
 %           guard that would have caught §1.-79's own defect: AU_I_GAP was the wrong
-%           object for four sessions because nothing compared the twin's rate state
+%           object for four sessions because nothing compared the auspac's rate state
 %           against production's definition of it.
 %
 % (Walls are listed in the order they were built, not the order they run.)
 %
-% Runs with CWD = dd_twin/model/ (needs the compiled consumption_joint). Writes
+% Runs with CWD = auspac/model/ (needs the compiled consumption_joint). Writes
 % ../gates/pilot_gate_report.txt; the report's final token is the verdict —
 % judge by it, never by exit codes (§1.-66 discipline).
 
-% CWD CONTRACT: this script runs with CWD = dd_twin/model/ (the joint model's json
+% CWD CONTRACT: this script runs with CWD = auspac/model/ (the joint model's json
 % lookups are CWD-relative) and is called BY NAME with gates/ on the path — never
 % via run(), whose evalin execution breaks mfilename and cd anchoring.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pilot_gate: CWD must be dd_twin/model');
-root = fileparts(pwd);                                 % dd_twin/
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pilot_gate: CWD must be auspac/model');
+root = fileparts(pwd);                                 % auspac/
 addpath(fullfile(root, 'blocks'));                     % design2_spec, for WALL 5b
 report = fullfile(root, 'gates', 'pilot_gate_report.txt');
 fid = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin consumption-pilot gate — composite target (Design II), 11 walls\n');
-frep('model: consumption_joint (dd_twin/model) | mint article: blocks/consumption_design2\n');
+frep('dd-auspac consumption-pilot gate — composite target (Design II), 11 walls\n');
+frep('model: consumption_joint (auspac/model) | mint article: blocks/consumption_design2\n');
 % Self-dating: a gate report is not proof the gate ran (§1.-2). On 2026-08-20 a
 % pilot run died at step 2 and the PREVIOUS run''s complete report sat on disk
 % reading ALL PASS. The stamp makes that visible without opening a log.
@@ -101,8 +101,8 @@ dbase{'res_AU_HD_GAP'} = [];   % §1.-96
 % the composite target variable now, not its `_ns` auxiliary: since §1.-74 the hosts
 % error-correct to the full target, so `pac_target_nonstationary` is no longer
 % referenced and the `_ns` variable is not generated at all.
-% §1.-91: the evaluate list is FACTORED — dd_twin/pe_eval_names.m is the one copy
-% (twin_baseline.m reads the same function). Extend THAT list when a block gains a
+% §1.-91: the evaluate list is FACTORED — auspac/pe_eval_names.m is the one copy
+% (auspac_baseline.m reads the same function). Extend THAT list when a block gains a
 % pac_target_info component (the §1.-90 calibrateresiduals lesson).
 dbase = equation.evaluate(dbase, pe_eval_names());
 
@@ -313,8 +313,8 @@ else
     if ~ok5b, allpass = false; end
 end
 
-% --- WALL 6: THE TWIN-SIDE ZERO-LOADED-CHANNEL GUARD (register §1.-73; production
-% analogue Check J). Every kind-ll component the twin declares exists to carry a
+% --- WALL 6: THE AUSPAC-SIDE ZERO-LOADED-CHANNEL GUARD (register §1.-73; production
+% analogue Check J). Every kind-ll component the auspac declares exists to carry a
 % production loading that the precondition read as LIVE. Nothing so far checked that
 % it arrives in the host with weight: a component can be declared, mint an h, compile,
 % invert, replicate at machine precision and still be multiplied by something
@@ -330,7 +330,7 @@ end
 % NEGATIVE CONTROL, inline and mandatory (§1.-56): the same flag is recomputed with
 % the ll weight forced to zero and must come out FALSE. A wall that cannot be seen
 % failing proves nothing, and this one is cheap enough to demonstrate every run.
-frep('\nWALL 6 twin-side zero-loaded-channel guard (declared kind-ll components must arrive\n');
+frep('\nWALL 6 auspac-side zero-loaded-channel guard (declared kind-ll components must arrive\n');
 frep('       in the host with weight; contributions = |h| x std(state), not raw coefficients):\n');
 llblocks = { ...
   'consumption', 'h_pac_consumption', 'AU_HH_OCOR_L', {{'component2','AU_I_GAP','au_c_tw_i'}, ...
@@ -432,7 +432,7 @@ frep('       cannot catch "the weight is right but the state never moves".\n');
 
 % --- WALL 7: the capital accumulation identity. Same class as WALL 2's res_AU_YER —
 % AU_KB and AU_KH were built in build_dbase.m as exact perpetual inventories of the
-% twin's own investment, so inverting them must return machine zero. The wall is
+% auspac's own investment, so inverting them must return machine zero. The wall is
 % ABSOLUTE on $bn levels ~8e3, where double precision floors the residual at ~2e-12.
 % Carrying the stock in $m would have put that floor at ~1e-9 — the wall itself.
 frep('\nWALL 7 capital accumulation identity (register §1.-76):\n');
@@ -552,7 +552,7 @@ frep('        w_iad_ne_* at 1e-14 and would fail on a wrong mu_iad_* or w_*.\n')
 % same recursion, these residuals stop inverting to zero.
 %
 % ⚠ THIS IS THE GUARD THAT WOULD HAVE CAUGHT THE §1.-79 DEFECT ITSELF. AU_I_GAP was
-% the wrong object for four sessions because nothing compared the twin's rate state
+% the wrong object for four sessions because nothing compared the auspac's rate state
 % against production's definition of it. A residual that must invert to machine zero
 % is a comparison that cannot be forgotten.
 frep('\nWALL 11 the nominal anchor agrees between the bridge and the compiled model\n');
@@ -588,7 +588,7 @@ if ~ok11 || ~(ctrl11 > 1e-12), allpass = false; end
 %
 % ⚠ WHAT THIS WALL IS ACTUALLY PROTECTING, stated so it is not mistaken for a formality.
 % The gap accumulates dlog(POP/K_dw) at a PORTED persistence, and it is the only state in
-% the twin whose law reads a CAPITAL STOCK the model itself builds. Three ways it could
+% the auspac whose law reads a CAPITAL STOCK the model itself builds. Three ways it could
 % silently stop being production's object: the bridge and the .mod drifting on rho_hd
 % (the §1.-79 class); a unit slip, since AU_POP_L is a log LEVEL in millions and AU_KH a
 % $bn LEVEL — their DIFFERENCE is unit-free but only if both are logs, and one raw level

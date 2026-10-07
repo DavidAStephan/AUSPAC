@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mw3_cs1_rate_estimate.py -- R154's Tier-0 (register §1.-708): is the consumption target's real-rate semi-elasticity identified on AU data?
 
-The consumption host (dd_twin/model/consumption_joint.mod, AU_HH_COR) with every PORTED coefficient held at its compiled value and the
+The consumption host (auspac/model/consumption_joint.mod, AU_HH_COR) with every PORTED coefficient held at its compiled value and the
 rate pair tied (a_c_i = -a_c_pi: au_c_tw_i_live = au_c_tw_i = theta, au_c_tw_pi_live = au_c_tw_pi = -theta):
     y_t := dlog C_t - [ecm*(TARGET_norate_{t-1} - log C_{t-1}) + L1*dlog C_{t-1} + b3*Y_GAP_t + wagebill + dsr + dep + transfers
                       + pe_ocor_t + gn*dOCOR_{t-1} + tw_yh*pe_yh_t + tw_tau*pe_c_tau_t]
@@ -18,9 +18,9 @@ import scipy.io as sio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
-mod = open(os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint.mod')).read()
+mod = open(os.path.join(REPO, 'auspac', 'model', 'consumption_joint.mod')).read()
 PV = {k: float(v) for k, v in re.findall(r'^([A-Za-z_][A-Za-z0-9_]*) = ([-+0-9.eE]+);$', mod, re.M)}
-m = sio.loadmat(os.path.join(REPO, 'dd_twin', 'data', 'dbase_updated.mat'), squeeze_me=True)
+m = sio.loadmat(os.path.join(REPO, 'auspac', 'data', 'dbase_updated.mat'), squeeze_me=True)
 N = list(m['NAMES__']); D = m['DATA__']
 y0 = int(str(m['INIT__'])[:4]); q0 = int(str(m['INIT__'])[-1])
 dates = [(y0 + (q0 - 1 + i) // 4, (q0 - 1 + i) % 4 + 1) for i in range(D.shape[0])]
@@ -67,7 +67,7 @@ if ok.sum():
           % (th0, np.max(np.abs(res_rec[ok] - S['res_AU_HH_COR'][ok])), ok.sum()))
 else:
     f = np.isfinite(res_rec); r = res_rec[f]
-    print('CONTROL NOT AVAILABLE: dbase res_AU_HH_COR is all NaN (residuals are computed inside twin_baseline, not stored). Stated')
+    print('CONTROL NOT AVAILABLE: dbase res_AU_HH_COR is all NaN (residuals are computed inside auspac_baseline, not stored). Stated')
     print('instead: implied residual at theta = record: n %d, mean %+.5f, sd %.5f (sd of dlog C %.5f), AR(1) %.3f'
           % (f.sum(), r.mean(), r.std(), np.nanstd(dlc[f]), np.corrcoef(r[1:], r[:-1])[0, 1]))
 covid = np.array([2020 <= yy <= 2021 for yy, qq in dates])

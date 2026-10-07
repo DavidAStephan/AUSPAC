@@ -1,22 +1,22 @@
 % equivalence_battery — THE EQUIVALENCE TEST (driver research/sessions_archive/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md
 % §0/§1; rule research/model_build/dd_twin_port/dd_twin_irf_equiv_2026-08-24/DECISION_RULE_P51.md, pre-registered).
 %
-% For EVERY leg of ALL TEN certified shocks: twin-R0 vs the certified ll-R0 CSV, adjudicated as
+% For EVERY leg of ALL TEN certified shocks: auspac-R0 vs the certified ll-R0 CSV, adjudicated as
 %   INSIDE            inside the RULED certificate band (sign exact, |dq| <= DQ, |ln ratio| <= LX)
 %   NEAR(chain)       outside it but inside the DIAGNOSTIC band (reported, never INSIDE)
 %   ATTRIBUTED(PD-n)  a RATIFIED permanent difference licenses every missed tier
 %   ATTRIBUTED(unported:blk)  a PORT row licenses every missed tier AND the block is DERIVED (P51 §4)
-%   NULL              the certified column has no twin counterpart (NAMED)
+%   NULL              the certified column has no auspac counterpart (NAMED)
 %   DEFECT            none of the above — the product of this driver
 %
 % EXTENSION, NOT A FORK (driver §2): shock_defs('equivalence') / shock_run_arm / shock_base_of /
-% shock_legs / twin_baseline are the battery's own helpers. The band and the ledger are READ
-% (dd_twin/aux/equivalence_ledger.txt), never typed here. Writes NOTHING in the sealed record.
+% shock_legs / auspac_baseline are the battery's own helpers. The band and the ledger are READ
+% (auspac/aux/equivalence_ledger.txt), never typed here. Writes NOTHING in the sealed record.
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME with parity/ on the path. Judge by
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME with parity/ on the path. Judge by
 % equivalence_report.txt's final token after the run settles, never the exit code (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'equivalence_battery: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'equivalence_battery: CWD must be auspac/model');
 root    = fileparts(pwd); repo = fileparts(root);
 csvdir  = fullfile(repo, 'research', 'comparators/standard_shocks_2026-08-19', 'csv');
 ledgerf = fullfile(root, 'aux', 'equivalence_ledger.txt');
@@ -25,7 +25,7 @@ legcsv  = fullfile(root, 'parity', 'equivalence_legs.csv');
 assert(isfolder(csvdir) && isfile(ledgerf));
 
 fid  = fopen(report, 'w');  frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated\n');
+frep('dd-auspac EQUIVALENCE TEST — all ten certified shocks, every leg adjudicated\n');
 frep('driver research/sessions_archive/NEXT_SESSION_dd_twin_IRF_EQUIVALENCE.md; rule DECISION_RULE_P51.md (pre-registered)\n');
 frep('run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
@@ -35,15 +35,15 @@ ANCHOR = '81152876c356c591092d579de017fe671ace2b20';
 anchor_ok = (st == 0) && strcmp(strtrim(out), ANCHOR);
 frep('\nCERTIFIED ANCHOR: git hash-object dynare/au_pac.mod = %s ; ANCHOR HOLDS : %s\n', strtrim(out), string(anchor_ok));
 assert(anchor_ok, 'equivalence_battery: the reference vintage MOVED — stop (driver §2).');
-[~, twh] = system(sprintf('cd %s && git hash-object dd_twin/model/consumption_joint.mod', repo));
-frep('TWIN .mod: git hash-object = %s\n', strtrim(twh));
+[~, twh] = system(sprintf('cd %s && git hash-object auspac/model/consumption_joint.mod', repo));
+frep('AUSPAC .mod: git hash-object = %s\n', strtrim(twh));
 
 % ---- THE RULED BAND (BAND_PROPOSAL.md §4, ruled 2026-08-24) — typed ONCE, here, and echoed ----
 LX_CERT = log(1 + 0.07);  DQ_CERT = 1;      % B-STRICT: the certificate band
 LX_CHAIN= log(1 + 0.36);  DQ_CHAIN= 8;      % B-CHAIN : diagnostic only
 NEGL = 1e-2; NEGL_ESC = 5e-2; PHQ = 0.95;   % P40 C2/C3, unchanged
-frep('\nTHE RULED BAND: CERTIFICATE = sign exact & |dq| <= %d & |ln(twin/cert)| <= %.4f (=7 %%)\n', DQ_CERT, LX_CERT);
-frep('                DIAGNOSTIC  = sign exact & |dq| <= %d & |ln(twin/cert)| <= %.4f (=36 %%) -> NEAR(chain)\n', DQ_CHAIN, LX_CHAIN);
+frep('\nTHE RULED BAND: CERTIFICATE = sign exact & |dq| <= %d & |ln(auspac/cert)| <= %.4f (=7 %%)\n', DQ_CERT, LX_CERT);
+frep('                DIAGNOSTIC  = sign exact & |dq| <= %d & |ln(auspac/cert)| <= %.4f (=36 %%) -> NEAR(chain)\n', DQ_CHAIN, LX_CHAIN);
 frep('                permanent shocks: level-at-horizon test, no phase term (P40 C2)\n');
 
 % ---- THE LEDGER (READ) ----
@@ -51,15 +51,15 @@ L = read_ledger(ledgerf);
 frep('\nTHE LEDGER (READ from %s): %d entries — %d RATIFIED, %d PORT\n', ledgerf, numel(L), ...
      sum(strcmp({L.status},'RATIFIED')), sum(strcmp({L.status},'PORT')));
 
-% ---- the twin baseline and the shared machinery ----
+% ---- the auspac baseline and the shared machinery ----
 IX = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
 T  = 200;
-[init, innov0, exon, last, bdesc] = twin_baseline(T);
+[init, innov0, exon, last, bdesc] = auspac_baseline(T);
 sim0 = simul_backward_model(init, T, innov0);
 rs   = (last+1):(last+T);
 [LEGS, SHADOW] = shock_legs(rs);   % SHADOW: ladder row 0.1 -- printed beside a NULL leg, never scored
 S    = shock_defs('equivalence');
-frep('\nTWIN BASELINE (READ): T = %d from %s ; res_carry ''%s''/%d ; trend %s\n', T, char(last+1), ...
+frep('\nAUSPAC BASELINE (READ): T = %d from %s ; res_carry ''%s''/%d ; trend %s\n', T, char(last+1), ...
      bdesc.res_carry, bdesc.res_window, string(bdesc.trend));
 
 % launch-quarter expenditure shares for the GDP decomposition (P51 §4(b)) — DERIVED
@@ -71,10 +71,10 @@ SH = struct('consumption_pct', sim0.AU_HH_COR(last+1).data/Y0, ...
             'exports_pct', sim0.AU_X(last+1).data/Y0, ...
             'imports_pct', -sim0.AU_M(last+1).data/Y0, ...
             'govt_investment_pct', sim0.AU_IG(last+1).data/Y0);   % ladder row 1.2a: AU_IG is in the identity
-frep('GDP DECOMPOSITION SHARES (launch quarter, twin, used on BOTH sides — disclosed): C %.3f IB %.3f IH %.3f G %.3f X %.3f M %.3f\n', ...
+frep('GDP DECOMPOSITION SHARES (launch quarter, auspac, used on BOTH sides — disclosed): C %.3f IB %.3f IH %.3f G %.3f X %.3f M %.3f\n', ...
      SH.consumption_pct, SH.business_investment_pct, SH.dwelling_investment_pct, SH.govt_consumption_pct, SH.exports_pct, -SH.imports_pct);
 
-% leg -> OWNING BLOCK (the twin object's block; 'ported' = at full fidelity; identities/derived handled in P51 §4)
+% leg -> OWNING BLOCK (the auspac object's block; 'ported' = at full fidelity; identities/derived handled in P51 §4)
 OWN = containers.Map( ...
  {'gdp_pct','consumption_pct','business_investment_pct','dwelling_investment_pct','govt_consumption_pct', ...
   'exports_pct','imports_pct','unemployment_rate_pp','unemployment_gap_pp','cpi_inflation_qtr_pp', ...
@@ -88,7 +88,7 @@ BLOCKS = {'mining','ib_nm','employment','housing','pQ','wages','exports','import
 tot = struct('inside',0,'near',0,'pd',0,'up',0,'null',0,'negl',0,'esc',0,'defect',0,'legs',0,'objm',0);
 UPC = containers.Map(BLOCKS, num2cell(zeros(1,numel(BLOCKS))));
 DEF = {}; ROWS = {}; LOB = {};   % LOB: §3.1 biphasic sweep, REPORT-ONLY (nothing here reaches a verdict)
-CB = struct();                   % ladder row 0.2: per-shock (twin, cert) reference values for the class-band block, REPORT-ONLY
+CB = struct();                   % ladder row 0.2: per-shock (auspac, cert) reference values for the class-band block, REPORT-ONLY
 
 for k = 1:numel(S)
     sh = S(k);
@@ -97,7 +97,7 @@ for k = 1:numel(S)
     frep('\n\n================================================================================\n');
     frep('%s — %s\n', upper(sh.cert), sh.label);
     frep('================================================================================\n');
-    frep('  certified normalisation : %s -> %+.4f ; twin instrument %s [%s]\n', string(ixr.normalised_to), target, strjoin(sh.exo,' + '), sh.kind);
+    frep('  certified normalisation : %s -> %+.4f ; auspac instrument %s [%s]\n', string(ixr.normalised_to), target, strjoin(sh.exo,' + '), sh.kind);
     C = readtable(fullfile(csvdir, [sh.cert '.csv'])); C = C(C.regime == 0, :); HC = height(C);
     C = shock_cert_derived(C);   % ladder row 0.1: appends cpi_inflation_yy_pp (carries CONTROL L01-C1)
 
@@ -136,7 +136,7 @@ for k = 1:numel(S)
         frep('  ⛔ NORMALISATION BASE %.3e BELOW THE 1e-12 FLOOR — MEASURED STRUCTURAL FACT, no legs (P51 K3)\n', b1); continue
     end
     % P40 §2(3)'s two-pass, EXTENDED to up to four passes (P51 addendum, recorded in the findings memo:
-    % eps_g's first run landed 4.5 % off at pass 2 — the twin is nonlinear in a 3 %-of-GDP impulse).
+    % eps_g's first run landed 4.5 % off at pass 2 — the auspac is nonlinear in a 3 %-of-GDP impulse).
     % Passes stop as soon as the K3 wall (1 %) is met; the seven battery shocks already met it at pass 2.
     scale = target / b1; npass = 1; b2 = b1;
     while true
@@ -154,20 +154,20 @@ for k = 1:numel(S)
     end
 
     % ---- pass A: every leg's raw measurement ----
-    % CONTROL L01-C2 (ladder row 0.1): the twin-side year-ended leg IS the 4-quarter sum of the
-    % twin-side quarterly leg, to 1e-12 -- the two rows of the map are built from the same dpi.
+    % CONTROL L01-C2 (ladder row 0.1): the auspac-side year-ended leg IS the 4-quarter sum of the
+    % auspac-side quarterly leg, to 1e-12 -- the two rows of the map are built from the same dpi.
     jq = find(strcmp(LEGS(:,1),'cpi_inflation_qtr_pp'),1); jy = find(strcmp(LEGS(:,1),'cpi_inflation_yy_pp'),1);
     if ~isempty(jq) && ~isempty(jy)
         xq = LEGS{jq,3}(s1, sim0); xy = LEGS{jy,3}(s1, sim0);
         xe = arrayfun(@(t) sum(xq(max(1,t-3):t)), (1:numel(xq))');
-        assert(max(abs(xy - xe)) < 1e-12, 'CONTROL L01-C2 FAILED on %s: twin y/y is not the 4-sum of twin qtr', sh.cert);
+        assert(max(abs(xy - xe)) < 1e-12, 'CONTROL L01-C2 FAILED on %s: auspac y/y is not the 4-sum of auspac qtr', sh.cert);
     end
     M = struct();
     for j = 1:size(LEGS,1)
         cname = LEGS{j,1}; cv = C.(cname); [~, cq] = max(abs(cv)); cp = cv(cq); clr = cv(end);
-        m = struct('cname',cname,'null',isempty(LEGS{j,3}),'cert',NaN,'cq',cq,'twin',NaN,'tq',NaN, ...
+        m = struct('cname',cname,'null',isempty(LEGS{j,3}),'cert',NaN,'cq',cq,'auspac',NaN,'tq',NaN, ...
                    'ph_un',false,'negl',false,'esc',false,'sign',false,'dq',NaN,'lr',NaN,'need','', ...
-                   'inside',false,'near',false,'twinpath',[],'certpath',cv,'objm',false);
+                   'inside',false,'near',false,'auspacpath',[],'certpath',cv,'objm',false);
         if m.null, M.(cname) = m; continue, end
         % C4 (rule P40, reused unchanged): the one shock-specific object break — production's
         % u_meas_rep is a CYCLICAL deviation that excludes the NAIRU shift itself.
@@ -175,7 +175,7 @@ for k = 1:numel(S)
         x = LEGS{j,3}(s1, sim0); [~, tq] = max(abs(x)); tp = x(tq); tlr = x(end);
         m.ph_un = (cq >= PHQ*HC);
         if m.ph_un, cref = clr; tref = tlr; else, cref = cp; tref = tp; end
-        m.cert = cref; m.twin = tref; m.tq = tq; m.twinpath = x;
+        m.cert = cref; m.auspac = tref; m.tq = tq; m.auspacpath = x;
         m.negl = abs(cref) < NEGL; m.esc = m.negl && abs(tref) > NEGL_ESC;
         m.sign = (tref ~= 0) && (sign(tref) == sign(cref));
         m.dq   = tq - cq;
@@ -191,12 +191,12 @@ for k = 1:numel(S)
     end
 
     % ---- pass B: adjudication in P51 §1 precedence, with §4's derivation ----
-    frep('\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\n', 'certified leg', 'CERTIFIED (R0)', 'TWIN', 'sign', 'dq', 'ln-ratio', 'VERDICT');
+    frep('\n  %-30s %-22s %-22s %-6s %-5s %-8s %s\n', 'certified leg', 'CERTIFIED (R0)', 'AUSPAC', 'sign', 'dq', 'ln-ratio', 'VERDICT');
     frep('  %s\n', repmat('-',1,118));
     for j = 1:size(LEGS,1)
         cname = LEGS{j,1}; m = M.(cname); tot.legs = tot.legs + 1;
         if m.null
-            tot.null = tot.null + 1; v = 'NULL'; why = 'no twin counterpart, NAMED';
+            tot.null = tot.null + 1; v = 'NULL'; why = 'no auspac counterpart, NAMED';
             frep('  %-30s %+10.6f @Q%-4d      <NULL>                                     NULL LEG, NAMED\n', cname, C.(cname)(m.cq), m.cq);
             % ladder row 0.1: the SHADOW read -- the ruled substitute, PRINTED and NOT SCORED (R2 open)
             sj = find(strcmp(SHADOW(:,1), cname), 1);
@@ -208,17 +208,17 @@ for k = 1:numel(S)
             continue
         end
         if m.objm
-            tot.objm = tot.objm + 1; v = 'OBJECT-MISMATCH/UNAVAILABLE'; why = 'P40 C4: production u_meas_rep is a cyclical deviation excluding the NAIRU shift; no comparable twin object';
-            frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, '', '', '', v);
-            ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, '', m.dq, m.lr, v, why}; %#ok<SAGROW>
+            tot.objm = tot.objm + 1; v = 'OBJECT-MISMATCH/UNAVAILABLE'; why = 'P40 C4: production u_meas_rep is a cyclical deviation excluding the NAIRU shift; no comparable auspac object';
+            frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.auspac, m.tq, '', '', '', v);
+            ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.auspac, m.tq, '', m.dq, m.lr, v, why}; %#ok<SAGROW>
             LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
             continue
         end
         if m.negl
             tot.negl = tot.negl + 1; v = 'CERT-NEGLIGIBLE'; why = 'certified |peak| < 1e-2';
-            if m.esc, tot.esc = tot.esc + 1; v = 'CERT-NEGLIGIBLE ⛔ ESCALATED'; why = 'production says nothing happens, the twin says something does'; end
-            frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, '', '', '', v);
-            ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, '', m.dq, m.lr, v, why}; %#ok<SAGROW>
+            if m.esc, tot.esc = tot.esc + 1; v = 'CERT-NEGLIGIBLE ⛔ ESCALATED'; why = 'production says nothing happens, the auspac says something does'; end
+            frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.auspac, m.tq, '', '', '', v);
+            ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.auspac, m.tq, '', m.dq, m.lr, v, why}; %#ok<SAGROW>
             LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
             continue
         end
@@ -229,12 +229,12 @@ for k = 1:numel(S)
             switch v
               case 'ATTRIBUTED(PD)',  tot.pd = tot.pd + 1;
               case 'ATTRIBUTED(UP)',  tot.up = tot.up + 1; UPC(blk) = UPC(blk) + 1; v = sprintf('ATTRIBUTED(unported:%s)', blk);
-              case 'DEFECT',          tot.defect = tot.defect + 1; DEF{end+1} = sprintf('%s / %-28s tiers %s missed (cert %+.6f @Q%d, twin %+.6f @Q%d) — %s', sh.cert, cname, m.need, m.cert, m.cq, m.twin, m.tq, why); %#ok<SAGROW>
+              case 'DEFECT',          tot.defect = tot.defect + 1; DEF{end+1} = sprintf('%s / %-28s tiers %s missed (cert %+.6f @Q%d, auspac %+.6f @Q%d) — %s', sh.cert, cname, m.need, m.cert, m.cq, m.auspac, m.tq, why); %#ok<SAGROW>
             end
             if strncmp(v,'ATTRIBUTED',10), v = sprintf('%s %s', v, sprintf('[%s]', blk)); end
             if m.near, tot.near = tot.near + 1; v = [v ' · NEAR(chain)']; end
         end
-        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.twin, m.tq, ...
+        frep('  %-30s %+10.6f %-11s %+10.6f @Q%-4d %-6s %-5s %-8s %s\n', cname, m.cert, qtag(m,HC), m.auspac, m.tq, ...
              ternary(m.sign,'ok','MISS'), dqtag(m), lrtag(m), v);
         if ~m.inside, frep('  %30s   tiers missed %-4s : %s\n', '', m.need, wrapt(why, 80, 38)); end
         % ladder row 2.1: a registered SHADOW is printed beside a SCORED leg as well (the CORE read on
@@ -244,13 +244,13 @@ for k = 1:numel(S)
             xs2 = SHADOW{sj2,3}(s1, sim0); [~, sq2] = max(abs(xs2));
             frep('  %30s   shadow %-44s %+10.6f @Q%-4d  REPORTED, NOT SCORED\n', '', SHADOW{sj2,2}, xs2(sq2), sq2);
         end
-        ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.twin, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>
+        ROWS(end+1,:) = {sh.cert, cname, m.cert, m.cq, m.auspac, m.tq, m.need, m.dq, m.lr, v, why}; %#ok<SAGROW>
         LOB{end+1,1} = lobe_row(sh.cert, cname, m, v, DQ_CERT, LX_CERT, NEGL); %#ok<SAGROW>
     end
     % ladder row 0.2: keep every scored leg's reference values (peak, or level-at-horizon on a permanent shock)
     for j = 1:size(LEGS,1)
         mm = M.(LEGS{j,1}); if mm.null, continue, end
-        CB.(sh.cert).(LEGS{j,1}) = struct('twin', mm.twin, 'tq', mm.tq, 'cert', mm.cert, 'cq', mm.cq, 'ph_un', mm.ph_un);
+        CB.(sh.cert).(LEGS{j,1}) = struct('auspac', mm.auspac, 'tq', mm.tq, 'cert', mm.cert, 'cq', mm.cq, 'ph_un', mm.ph_un);
     end
 end
 
@@ -258,7 +258,7 @@ end
 frep('\n\n================================================================================\n');
 frep('EPS_IBAR_US — NULL PORT (shock_battery_report.txt''s derived verdict; ledger UP-financial-null)\n');
 frep('================================================================================\n');
-frep('  the whole shock is ATTRIBUTED(unported:financial): no foreign rate anywhere in the twin (0/0, control fires 2).\n');
+frep('  the whole shock is ATTRIBUTED(unported:financial): no foreign rate anywhere in the auspac (0/0, control fires 2).\n');
 UPC('financial') = UPC('financial') + 1; tot.up = tot.up + 1;
 ROWS(end+1,:) = {'eps_ibar_us','*',NaN,NaN,NaN,NaN,'123',NaN,NaN,'ATTRIBUTED(unported:financial) [financial]','NULL PORT — the foreign leg of UIP is unported (UP-financial-null)'};
 
@@ -283,7 +283,7 @@ frep('\nEQUIVALENCE (DIAGNOSTIC): INSIDE %d; NEAR %d; ATTRIBUTED-LEDGER %d; ATTR
 % ===================================================================================
 % Bands READ from parity/class_bands.txt (transcribed from the 2026-09-02 ECB-audit, D §2), in
 % the certified leg's own units at the certified normalisation. INSIDE / OUTSIDE / NA is PRINTED
-% beside the twin's and production's reference values and NOTHING is computed from it: this block
+% beside the auspac's and production's reference values and NOTHING is computed from it: this block
 % cannot change a verdict, a token, a ratchet or a pin (CLAUDE.md, comparator bands are warnings).
 % The test for which kind a number is: does a gate compute pass/fail from it? Here, nothing does.
 frep('\n\n================================================================================\n');
@@ -291,9 +291,9 @@ frep('CLASS BANDS (ladder row 0.2) — the reference-model range per leg, D §2.
 frep('================================================================================\n');
 frep('  band = range spanned by FR-BDF 2019/2026, ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO, RSH on that\n');
 frep('  leg (parity/class_bands.txt). A leg OUTSIDE its band is a disclosure obligation, not a defect;\n');
-frep('  twin and PRODUCTION are both shown so an inherited miss is visible as inherited.\n');
+frep('  auspac and PRODUCTION are both shown so an inherited miss is visible as inherited.\n');
 frep('  ⚠ a band on cpi_inflation_yy_pp is the YEAR-ENDED object and is never applied to the q/q leg.\n\n');
-frep('  %-13s %-24s %-18s %-22s %-9s %-22s %s\n', 'shock', 'leg', 'class band', 'TWIN', 'verdict', 'PRODUCTION (cert)', 'verdict');
+frep('  %-13s %-24s %-18s %-22s %-9s %-22s %s\n', 'shock', 'leg', 'class band', 'AUSPAC', 'verdict', 'PRODUCTION (cert)', 'verdict');
 frep('  %s\n', repmat('-',1,118));
 cbf = fullfile(root, 'parity', 'class_bands.txt');
 cbL = strsplit(fileread(cbf), newline); ncb = 0; nout = 0; nout_p = 0;
@@ -308,12 +308,12 @@ for q = 1:numel(cbL)
         frep('  %-13s %-24s %-18s %-22s %-9s %-22s %s\n', csh, cleg, bandtxt, '(not scored)', 'NA', '', 'NA'); continue
     end
     r = CB.(csh).(base); ncb = ncb + 1;
-    vt = band_verdict(r.twin, lo, hi); vp = band_verdict(r.cert, lo, hi);
+    vt = band_verdict(r.auspac, lo, hi); vp = band_verdict(r.cert, lo, hi);
     if strcmp(vt, 'OUTSIDE'), nout = nout + 1; end
     if strcmp(vp, 'OUTSIDE'), nout_p = nout_p + 1; end
-    frep('  %-13s %-24s %-18s %+10.4f @Q%-8d %-9s %+10.4f @Q%-8d %s%s\n', csh, cleg, bandtxt, r.twin, r.tq, vt, r.cert, r.cq, vp, ternary(isempty(tagb), '', ['  <- ' tagb(2:end) ' band']));
+    frep('  %-13s %-24s %-18s %+10.4f @Q%-8d %-9s %+10.4f @Q%-8d %s%s\n', csh, cleg, bandtxt, r.auspac, r.tq, vt, r.cert, r.cq, vp, ternary(isempty(tagb), '', ['  <- ' tagb(2:end) ' band']));
 end
-frep('\n  %d leg-bands read; TWIN outside %d, PRODUCTION outside %d. NO FLAG IS COMPUTED FROM THIS BLOCK.\n', ncb, nout, nout_p);
+frep('\n  %d leg-bands read; AUSPAC outside %d, PRODUCTION outside %d. NO FLAG IS COMPUTED FROM THIS BLOCK.\n', ncb, nout, nout_p);
 
 % ===================================================================================
 % §3.1 THE BIPHASIC LOBE SWEEP — DIAGNOSTIC, REPORT-ONLY, AND IT SCORES NOTHING
@@ -335,15 +335,15 @@ frep('\n  %d leg-bands read; TWIN outside %d, PRODUCTION outside %d. NO FLAG IS 
 %   which must be byte-identical to P67D's.
 %
 % WHAT IS COMPUTED, per leg, on the SAME paths the verdicts were read from:
-%   twin hump  = max(x) @q       twin tail = min(x) @q       ratio = min|.|/max|.|
+%   auspac hump  = max(x) @q       auspac tail = min(x) @q       ratio = min|.|/max|.|
 %   FRAGILE    = biphasic AND ratio >= 0.80, i.e. the argmax is NEAR-DEGENERATE: an 20 %
 %                move in either lobe can flip which one is reported.
-%   alt-lobe   = the twin lobe whose sign MATCHES the certified reference.
+%   alt-lobe   = the auspac lobe whose sign MATCHES the certified reference.
 %   gain       = which CURRENTLY-MISSED tiers that alternate lobe would satisfy.
 %   ⭑ CROSS-CANDIDATE = FRAGILE and the alternate lobe recovers tier 1 or tier 2.
 %     Those, and only those, are legs where the reported sign/phase miss may be a lobe
 %     crossing rather than a structural difference.
-% ⚠ AN ALTERNATE LOBE EXISTING IS NOT A PASS. If the lobes are far apart the twin really
+% ⚠ AN ALTERNATE LOBE EXISTING IS NOT A PASS. If the lobes are far apart the auspac really
 %   does have a dominant opposite-signed response and the miss is structural — which is
 %   why the flag requires the RATIO, not merely the existence of the other lobe.
 % ⚠ Permanent shocks are scored at the HORIZON LEVEL, not at a peak (P40 C2), so no lobe
@@ -352,9 +352,9 @@ frep('\n\n======================================================================
 frep('§3.1 BIPHASIC LOBE SWEEP — DIAGNOSTIC ONLY, SCORES NOTHING (driver §3.1)\n');
 frep('================================================================================\n');
 frep('  FRAGILE = biphasic and the two lobes sit within 20 %% of each other (ratio >= 0.80).\n');
-frep('  gain    = the tiers the ALTERNATE (cert-signed) twin lobe would satisfy, of those now missed.\n');
+frep('  gain    = the tiers the ALTERNATE (cert-signed) auspac lobe would satisfy, of those now missed.\n');
 frep('  ⭑ CROSS-CANDIDATE = FRAGILE and the alternate lobe recovers tier 1 or tier 2.\n\n');
-frep('  %-13s %-30s %8s %-11s %-11s %6s %-11s %-5s %s\n', 'shock', 'leg', 'missed', 'twin hump', 'twin tail', 'ratio', 'alt lobe', 'gain', 'FLAG');
+frep('  %-13s %-30s %8s %-11s %-11s %6s %-11s %-5s %s\n', 'shock', 'leg', 'missed', 'auspac hump', 'auspac tail', 'ratio', 'alt lobe', 'gain', 'FLAG');
 frep('  %s\n', repmat('-',1,128));
 nb = 0; nfrag = 0; ncross = 0; ncertbi = 0; ncertfrag = 0; CROSS = {}; RISK = {}; UNREP = {};
 for q = 1:size(LOB,1)
@@ -365,7 +365,7 @@ for q = 1:size(LOB,1)
     if r.certfragile, ncertfrag = ncertfrag + 1; end
     if r.cross, ncross = ncross + 1; CROSS{end+1} = r; end %#ok<SAGROW>
     % ⭑ THE WIDER COUNT, AND IT IS THE ONE THAT MATTERS MOST. Fragility is a threshold and a
-    % threshold is a choice; THIS is not. A leg with '1' in its gain is one where the twin
+    % threshold is a choice; THIS is not. A leg with '1' in its gain is one where the auspac
     % CARRIES a response of the certified sign and the max|.| metric reports the other lobe
     % instead. Whether that is "a lobe crossing" or "a genuinely dominant opposite response"
     % is what the ratio decides — but the fact that the cert-signed response EXISTS is a
@@ -383,8 +383,8 @@ for q = 1:size(LOB,1)
          ternary(isempty(r.gain),'-',r.gain), r.flag);
 end
 frep('\n  SWEPT %d legs (every non-NULL leg of all ten certified shocks).\n', size(LOB,1));
-frep('    twin path BIPHASIC                          : %d\n', nb);
-frep('    twin path FRAGILE (lobes within 20 %%)        : %d\n', nfrag);
+frep('    auspac path BIPHASIC                          : %d\n', nb);
+frep('    auspac path FRAGILE (lobes within 20 %%)        : %d\n', nfrag);
 frep('    ⭑ CROSS-CANDIDATE (fragile AND recovers T1/T2): %d\n', ncross);
 frep('    ⚠ AT RISK (tier 1 passes today, lobes within 20 %%): %d\n', numel(RISK));
 frep('    ⭑ TIER-1 MISSES CARRYING AN UNREPORTED CERT-SIGNED LOBE (threshold-free): %d\n', numel(UNREP));
@@ -411,7 +411,7 @@ else
              r.shock, r.leg, r.rep, r.repq, r.alt, r.altq, r.cert, r.certq, 100*(1-r.ratio), r.gain, r.verdict);
     end
     frep('    ⭑ OF THESE, %d ARE SCORED DEFECTs — the reported TIER-1 sign miss on each is a LOBE\n', nd);
-    frep('      CROSSING, not an inversion, and the twin DOES carry a cert-signed response there.\n');
+    frep('      CROSSING, not an inversion, and the auspac DOES carry a cert-signed response there.\n');
     frep('      ⚠ IT DOES NOT MAKE THEM PASS. Tier 3 (magnitude) is judged on the SAME alternate\n');
     frep('      lobe and is reported above; a leg can have the right sign in the right quarter and\n');
     frep('      still be several times too small, which is a DIFFERENT and still-open defect.\n');
@@ -420,8 +420,8 @@ end
 DL = LOB(cellfun(@(r) strncmp(r.verdict,'DEFECT',6) && ~isempty(r.t1lab), LOB));
 if ~isempty(DL)
     frep('\n  ⭑⭑⭑ T1b — EVERY SCORED **DEFECT** WHOSE TIER-1 MISS IS LABELLED, and the label is the\n');
-    frep('    difference between "the twin responds the other way" and "the metric read the other lobe":\n');
-    frep('    %-13s %-30s %-11s %-11s %-13s %s\n', 'shock', 'leg', 'cert @ its pk', 'twin @ THAT q', 'twin max|.|', 'T1 LABEL');
+    frep('    difference between "the auspac responds the other way" and "the metric read the other lobe":\n');
+    frep('    %-13s %-30s %-11s %-11s %-13s %s\n', 'shock', 'leg', 'cert @ its pk', 'auspac @ THAT q', 'auspac max|.|', 'T1 LABEL');
     for q = 1:numel(DL)
         r = DL{q};
         frep('    %-13s %-30s %+8.5f@%-2d %+8.5f     %+8.5f@%-2d %s\n', r.shock, r.leg, ...
@@ -433,7 +433,7 @@ if ~isempty(DL)
     frep('      aimed at a MAGNITUDE or SHAPE object, not at a sign reversal that is not there.\n');
 end
 if ~isempty(UNREP)
-    frep('\n  ⭑ EVERY TIER-1 MISS WHOSE TWIN PATH CARRIES A CERT-SIGNED LOBE ANYWAY (no threshold —\n');
+    frep('\n  ⭑ EVERY TIER-1 MISS WHOSE AUSPAC PATH CARRIES A CERT-SIGNED LOBE ANYWAY (no threshold —\n');
     frep('    the ratio column is what separates "a lobe crossing" from "a dominant opposite response"):\n');
     frep('    %-13s %-30s %-11s %-11s %6s %-8s %s\n', 'shock', 'leg', 'reported', 'cert-signed', 'ratio', 'recovers', 'verdict');
     for q = 1:numel(UNREP)
@@ -454,7 +454,7 @@ if ~isempty(RISK)
     end
 end
 frep('\n  ⭑ RECOMMENDATION (the change itself is the principal''s, driver §7.1): report beside every\n');
-frep('    leg whether the twin path is biphasic and how close the lobes are, so a lobe crossing is\n');
+frep('    leg whether the auspac path is biphasic and how close the lobes are, so a lobe crossing is\n');
 frep('    VISIBLE AS ONE. The cheapest form is this table, kept and read at every step; the stronger\n');
 frep('    form scores the CERT-SIGNED lobe on tiers 1-2 whenever the path is FRAGILE, which would\n');
 frep('    change what the harness scores on and is therefore NOT taken here.\n');
@@ -473,13 +473,13 @@ for q = 1:size(LOB,1)
                r.t1b_val, r.t1b, r.t1lab};
 end
 Tl = cell2table(LR, 'VariableNames', {'shock','leg','verdict','tiers_missed','level_at_horizon', ...
-     'reported','reported_q','cert','cert_q','twin_hump','twin_hump_q','twin_tail','twin_tail_q', ...
-     'twin_lobe_ratio','cert_lobe_ratio','alt_lobe','alt_lobe_q','alt_gain','biphasic','flag', ...
-     'twin_at_cert_peak','t1b_sign_ok','t1_label'});
+     'reported','reported_q','cert','cert_q','auspac_hump','auspac_hump_q','auspac_tail','auspac_tail_q', ...
+     'auspac_lobe_ratio','cert_lobe_ratio','alt_lobe','alt_lobe_q','alt_gain','biphasic','flag', ...
+     'auspac_at_cert_peak','t1b_sign_ok','t1_label'});
 writetable(Tl, fullfile(root, 'parity', 'biphasic_legs.csv'));
 
 % ---- machine-readable legs ----
-Tb = cell2table(ROWS, 'VariableNames', {'shock','leg','cert','cert_q','twin','twin_q','tiers_missed','dq','lr','verdict','why'});
+Tb = cell2table(ROWS, 'VariableNames', {'shock','leg','cert','cert_q','auspac','auspac_q','tiers_missed','dq','lr','verdict','why'});
 writetable(Tb, legcsv);
 fprintf('equivalence_battery: report %s ; legs %s\n', report, legcsv);
 type(report);
@@ -518,8 +518,8 @@ switch leg
     q = m.cq; if m.ph_un, q = numel(m.certpath); end
     contrib = zeros(1,numel(comps));
     for c = 1:numel(comps)
-        mc = M.(comps{c}); if isnan(mc.twin), continue, end
-        contrib(c) = SH.(comps{c}) * (mc.twinpath(q) - mc.certpath(q));
+        mc = M.(comps{c}); if isnan(mc.auspac), continue, end
+        contrib(c) = SH.(comps{c}) * (mc.auspacpath(q) - mc.certpath(q));
     end
     [~, o] = sort(abs(contrib), 'descend');
     how = sprintf('GDP decomposition at Q%d: ', q);
@@ -593,12 +593,12 @@ end
 function r = lobe_row(shock, leg, m, v, DQ, LX, NEGL)
 % lobe_row — §3.1's per-leg lobe measurement. PURE: it reads m and returns a struct, and
 % NOTHING it returns is read by any verdict, tier, count or CSV row of the scoring path.
-x  = m.twinpath(:);  cv = m.certpath(:);
+x  = m.auspacpath(:);  cv = m.certpath(:);
 [hp, hq] = max(x);   [tp, tq] = min(x);
 [chp, ~] = max(cv);  [ctp, ~] = min(cv);
 mx = max(abs(hp), abs(tp)); mn = min(abs(hp), abs(tp));
 r  = struct('shock', shock, 'leg', leg, 'verdict', v, 'need', m.need, 'ph_un', m.ph_un, ...
-            'rep', m.twin, 'repq', m.tq, 'cert', m.cert, 'certq', m.cq, ...
+            'rep', m.auspac, 'repq', m.tq, 'cert', m.cert, 'certq', m.cq, ...
             'hp', hp, 'hq', hq, 'tp', tp, 'tq', tq, 'ratio', NaN, 'certratio', NaN, ...
             'alt', NaN, 'altq', NaN, 'gain', '', 'bi', false, 'certbi', false, ...
             'fragile', false, 'certfragile', false, 'cross', false, 'flag', '', ...
@@ -612,7 +612,7 @@ r.certbi = (chp > 0) && (ctp < 0) && (cmn > NEGL);
 if r.certbi && cmx > 0, r.certratio = cmn/cmx; end
 r.fragile     = r.bi     && r.ratio     >= 0.80;
 r.certfragile = r.certbi && r.certratio >= 0.80;
-% the ALTERNATE lobe = the twin lobe carrying the CERTIFIED sign
+% the ALTERNATE lobe = the auspac lobe carrying the CERTIFIED sign
 if ~isnan(m.cert) && m.cert ~= 0
     if m.cert > 0, r.alt = hp; r.altq = hq; else, r.alt = tp; r.altq = tq; end
 end
@@ -624,13 +624,13 @@ if ~m.ph_un && ~isnan(r.alt) && ~isempty(m.need) && sign(r.alt) == sign(m.cert) 
 end
 r.cross = r.fragile && (any(r.gain == '1') || any(r.gain == '2'));
 % ⭑⭑⭑ T1b — THE SIGN AT PRODUCTION'S OWN PEAK QUARTER (register §1.-167, a principal decision
-% delegated and taken). The scored tier 1 asks "does the twin's max|.| carry the certified sign",
+% delegated and taken). The scored tier 1 asks "does the auspac's max|.| carry the certified sign",
 % which is DISCONTINUOUS on a biphasic path: an epsilon move flips which lobe is reported and the
 % table says SIGN MISS for a response that did not invert. T1b asks the continuous question
-% instead — AT THE QUARTER PRODUCTION PEAKS, does the twin have production's sign? — and it is
+% instead — AT THE QUARTER PRODUCTION PEAKS, does the auspac have production's sign? — and it is
 % used ONLY to LABEL a tier-1 miss, never to score one:
-%     INVERTED    T1b also misses. The twin genuinely responds the other way. A real sign defect.
-%     LOBE-ORDER  T1b passes. The twin carries production's sign where production peaks, and the
+%     INVERTED    T1b also misses. The auspac genuinely responds the other way. A real sign defect.
+%     LOBE-ORDER  T1b passes. The auspac carries production's sign where production peaks, and the
 %                 max|.| statistic reports the other lobe. A magnitude/shape defect wearing a
 %                 sign defect's label — which is what misdirected the driver's whole STEP 3.
 % ⚠ NOT A SOFTENING. T1b is STRICTER than tier 1 in the other direction (a twin peaking with the

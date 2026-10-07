@@ -99,7 +99,7 @@ Both passes were KILLED at K1/K2 (`PILOT GATE: FAIL`, PF PHASE-2 `relres = Inf o
 ## §7 ⛔ P68 IS KILLED AT K1 AND REVERTED — five passes, and the finding is a PRECONDITION
 
 Evidence `p68_killed/` (`p68_code.patch` = the full reverted diff, and the pass-5 reports).
-`dd_twin/blocks/supply.{mod,m}` and `dd_twin/data/build_dbase.m` are restored to the P67B tree.
+`auspac/blocks/supply.{mod,m}` and `auspac/data/build_dbase.m` are restored to the P67B tree.
 
 **Pass-by-pass, and NOT ONE kill was the economics:**
 

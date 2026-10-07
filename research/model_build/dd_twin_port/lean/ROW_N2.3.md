@@ -2,7 +2,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-19
      ⚠ THAT STAMP IS PRODUCTION'S (dynare/au_pac.mod, REGIME=0) — the form CLAUDE.md's investigation
      protocol item 5 asks for. THIS DOCUMENT'S CLAIMS ARE AGAINST THE dd-form TWIN:
-     dd_twin/model/consumption_joint.mod 8a0a94e621fc. Both are recorded so neither is mistaken for the other. -->
+     auspac/model/consumption_joint.mod 8a0a94e621fc. Both are recorded so neither is mistaken for the other. -->
 
 <!-- workflow §3 Phase N2 row N2.3. ⛔ MEASURE, NO BATTERY, NO MODEL CHANGE.
      Object: "Measure AU_W_G_GAP at Q200 on every temporary arm × 3 regimes from L106A's report (printed by W0.1).
@@ -41,7 +41,7 @@ measurement does not support. The re-brief was written from the arm that happene
 ## 2. What was measured
 
 `research/model_build/programmes/dd_form_production_2026-09-16/ROW_N2_3/n23_debt_rule_measure.py` — MATLAB-free, re-runnable against any
-`lr_probe.m` report; output frozen at `ROW_N2_3/n23_measurement.txt`. Source: `dd_twin/probes/lr_neutrality_report.txt`
+`lr_probe.m` report; output frozen at `ROW_N2_3/n23_measurement.txt`. Source: `auspac/probes/lr_neutrality_report.txt`
 (`L106A`, `T=200`, settlement window 40, 12-field format, **scoreable as D0** — no `DIAGNOSTIC` suffix).
 
 ### T1 — the literal object

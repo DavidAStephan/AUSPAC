@@ -2,7 +2,7 @@ root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(
 global M_ options_
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-[iB, i0, exon, lB] = twin_baseline(200); s = simul_backward_model(iB, 200, i0);
+[iB, i0, exon, lB] = auspac_baseline(200); s = simul_backward_model(iB, 200, i0);
 fprintf('q     TGT-logPQ  PQ_NM_CYC  PQ_HAT  infl_ann  PIW_GAP  RW_L  ECMterm\n');
 ip = @(n) M_.params(strcmp(M_.param_names,n));
 for q = [-4 -2 -1 0 1 2 3 4 6 8 12 20]

@@ -8,12 +8,12 @@ Paste the block below as the first message of a new session. It points at the on
 Read `research/sessions_archive/workflow_sep2.md` §1, §1.1 and §2A, then the audit ledger
 `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md` (rows 2.1, 2.2, 3.2 and §8 ruling R8), then
 register entries §1.-285, §1.-286 and §1.-287 in `research/open project issues.md`. Verify §1's table before
-touching anything (`git status`, `python3 dd_twin/aux/check_repoint_readiness.py`, `dd_twin/L22R.done`).
+touching anything (`git status`, `python3 auspac/aux/check_repoint_readiness.py`, `auspac/L22R.done`).
 
 **The audit ledger is the spine of this session.** Every stage you land, revert or rule updates its row
 (status, battery tag, register §, date, note) in the same commit as the register entry and the battery token.
 Cite `SYNTHESIS_AND_WORKFLOW.md` §7 for what each row means; never rewrite the SYNTHESIS, only the ledger.
-Run `python3 dd_twin/aux/check_workflow_status.py` (Check O) after every ledger edit.
+Run `python3 auspac/aux/check_workflow_status.py` (Check O) after every ledger edit.
 
 **1. Rule R8 by implementing the recommendation.** R8 asks whether a ~1 %-of-certified sign flip on
 `eps_pibar_au/real_exchange_rate_pct` (certified +0.9186 through `alpha_s_uip·pv_i_uip`, which the twin does not
@@ -22,7 +22,7 @@ is a clause-3 kill. The recommendation on record (§1.-287(4), driver §1.1) is 
 SIGN-NOT-LICENSED until the financial block lands, with the leg carried as Phase 3's acceptance test beside
 row 1.3's five legs (§1.-280(3)). Implement it as a ruling, not a pin edit: add the ruling to the register
 (§1.-288, citing the three reverted builds), set R8 to RULED in the ledger §8 with that entry, and write the
-scope of the exemption into `dd_twin/aux/equivalence_pin.txt` on that leg's row (the leg stays a DEFECT in
+scope of the exemption into `auspac/aux/equivalence_pin.txt` on that leg's row (the leg stays a DEFECT in
 Check Z, OPEN, with the ruling named — the exemption is from clause 3 of a prereg, not from the ratchet). Then
 make every later prereg's clause 3 carry the sentence verbatim. Commit and push that ruling on its own.
 

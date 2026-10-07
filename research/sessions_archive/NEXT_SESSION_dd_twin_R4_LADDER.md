@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — matching production's IRFs in the dd/PF twin, R4 ladder
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: d62d3438fb2543d6c96641193643d1b24b9fa592 (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: 91b5d7b4 | flags: REGIME=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: d62d3438fb2543d6c96641193643d1b24b9fa592 (VERIFY with `git hash-object auspac/model/consumption_joint.mod` BEFORE anything) | repo-head: 91b5d7b4 | flags: REGIME=0 | written: 2026-08-24 -->
 
 **How to invoke:**
 
@@ -34,7 +34,7 @@ all chain/PF walls green; guards consistent on one tree.
   reports. **The human commits** — leave the tree dirty and report (CLAUDE.md hard rule), unless
   the principal asks.
 - **Twin `d62d3438fb25`** = the P67B tree. P68 was killed and its three source files reverted;
-  `dd_twin/P68R.done` is the revert-verification run.
+  `auspac/P68R.done` is the revert-verification run.
 - **Check Z: `DEFECT 27`** on that tree. ⚠ **The baseline is 34, not P64's 18** — RULING R4
   removed sixteen stale excuses with no model change (§1.-156, `FINDINGS_RULING_R4.md` §4).
   Scoring a step against 18 credits it with the ruling's effect.
@@ -56,8 +56,8 @@ a state `aggregate()` had wired as exogenous-and-zero. The `eps_wdr` legs came b
 **BIT-IDENTICAL** to the previous step. Only the pre-registered prediction caught it.
 **A GREEN TOKEN SET IS NOT EVIDENCE THAT A PORT DID ANYTHING.**
 
-**Run a step:** `zsh dd_twin/run_step.sh P<n>` (~15 min, seven MATLAB stages).
-**Judge by the report tokens in `dd_twin/P<n>.done`, NEVER the exit code.** If the pilot aborts,
+**Run a step:** `zsh auspac/run_step.sh P<n>` (~15 min, seven MATLAB stages).
+**Judge by the report tokens in `auspac/P<n>.done`, NEVER the exit code.** If the pilot aborts,
 every later token is STALE and must not be read (met at P66; §1.-147's trap).
 
 ## §3 THE ORDER
@@ -91,13 +91,13 @@ multiplies, on both sides.** `python3 dynare/aux/model_facts.py <name>` gives th
 ## §5 THE GUARDS — run all six after any step
 
 ```
-python3 dd_twin/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
-python3 dd_twin/aux/check_twin_claims.py       # T  absence-claims in dd_twin sources vs the compiled twin
-python3 dd_twin/aux/check_twin_structure.py    # X
-python3 dd_twin/aux/check_ledger_freshness.py  # L  NEW §1.-156 — no ledger row licenses on PAID grounds
-python3 dd_twin/aux/check_claim_names.py       # R  NEW §1.-159 — model-state claims in rules name REAL objects
-python3 dd_twin/aux/check_cherrypick.py        # S  NEW §1.-161 — a block-defined equation SURVIVED into the joint model
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned at 14, live 27) — a diagnostic, not a gate
+python3 auspac/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
+python3 auspac/aux/check_auspac_claims.py       # T  absence-claims in dd_twin sources vs the compiled twin
+python3 auspac/aux/check_auspac_structure.py    # X
+python3 auspac/aux/check_ledger_freshness.py  # L  NEW §1.-156 — no ledger row licenses on PAID grounds
+python3 auspac/aux/check_claim_names.py       # R  NEW §1.-159 — model-state claims in rules name REAL objects
+python3 auspac/aux/check_cherrypick.py        # S  NEW §1.-161 — a block-defined equation SURVIVED into the joint model
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL (pinned at 14, live 27) — a diagnostic, not a gate
 ```
 ⚠ **Check R's stated limit: it checks EXISTENCE, not correctness.** It would have caught C-3 and
 `b_pibar_au`; it would NOT have caught P65's `pv_i_uip` mis-mapping.

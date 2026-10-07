@@ -6,15 +6,15 @@ mce.mod is the fin-OFF (perceived-law backward) form. Two producers -- rb3a_prob
 rb3a_termcond_probe.m:16 -- call build_joint_mce(struct('fin', true)) to build Form A (the
 40-quarter forward EH average) and, before row 4a-B7's E8 fix, rb3a_probe.m did not restore the
 default on its non-error path. The tracked .mod is NOT in the sealed parity manifest
-(dd_twin/parity/frozen_parity_record/MANIFEST.txt) and no file under dd_twin/aux/ hashes it, so
+(auspac/parity/frozen_parity_record/MANIFEST.txt) and no file under auspac/aux/ hashes it, so
 nothing was watching which form sat on disk. Check MF is that guard.
 
 S1 (derived vs declared) -- the on-disk form is derived from the .mod's own single
-    `^\\s*AU_I10Y_GAP\\s*=` line (classifyMceForm's idiom, dd_twin/probes/pf_gn_wedge_probe.m:996,
+    `^\\s*AU_I10Y_GAP\\s*=` line (classifyMceForm's idiom, auspac/probes/pf_gn_wedge_probe.m:996,
     transcribed here MATLAB-free). The DECLARED form of record is derived by READING
     `FIN_DEFAULT = (true|false);` out of build_joint_mce.m:62 -- never typed. Disagreement FAILS,
     naming the producer that writes the other form.
-S2 (the stamp) -- the gitignored sidecar dd_twin/model/consumption_joint_mce.PRODUCER.txt,
+S2 (the stamp) -- the gitignored sidecar auspac/model/consumption_joint_mce.PRODUCER.txt,
     written by build_joint_mce.m beside its fwrite (one line: PRODUCER/FORM/SOURCE/ANCHOR/built).
     Present and disagreeing with the derived on-disk form is a mis-stamp: FAIL. Absent: WARN,
     never FAIL -- a clean checkout has no sidecar and S1 is correct without it (the T1 clean-
@@ -25,7 +25,7 @@ S5 (row 5.6f) -- pf_termpe.m's DERIVED half-life prose. Every number in its corr
     paragraph (band, host count, beta, the extreme hosts and their ec, the 20- and
     40-quarter survivals, the all-ten band and its non-host count, the ec a 14-quarter
     half-life would need) is
-    RE-DERIVED from the generated .mod's own PE_MCE_ recursion lines + twin_model_object.json
+    RE-DERIVED from the generated .mod's own PE_MCE_ recursion lines + auspac_model_object.json
     and compared AT THE PROSE'S OWN PRECISION. Nothing is typed twice -- a constant here
     would pass by construction. Phase 6 re-estimates those ec speeds, so this is what makes
     the corrected numbers safe to write down. Missing phrase = FAIL; no recursion line = SKIP.
@@ -41,9 +41,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-MOD = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.mod')
-BUILDER = os.path.join(REPO, 'dd_twin', 'model', 'build_joint_mce.m')
-SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_mce.PRODUCER.txt')
+MOD = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_mce.mod')
+BUILDER = os.path.join(REPO, 'auspac', 'model', 'build_joint_mce.m')
+SIDECAR = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_mce.PRODUCER.txt')
 
 FORM_A_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*\(1/\d+\)\*\(', re.M)
 FIN_OFF_PAT = re.compile(r'^\s*AU_I10Y_GAP\s*=\s*au_i10y_i0\*AU_I_GAP', re.M)
@@ -53,8 +53,8 @@ FIN_DEFAULT_PAT = re.compile(r'FIN_DEFAULT\s*=\s*(true|false)\s*;')
 # ROW 4c-H1 (register, additive S4): the HYBRID generator mode's own output. Fires ONLY if
 # this file exists -- a clean checkout has none, and S1/S2/S3 above stand alone exactly as
 # before. HYB_SIDECAR is the gitignored sidecar beside it (E9), same idiom as SIDECAR/S2.
-HYB = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_hyb.mod')
-HYB_SIDECAR = os.path.join(REPO, 'dd_twin', 'model', 'consumption_joint_hyb.PRODUCER.txt')
+HYB = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_hyb.mod')
+HYB_SIDECAR = os.path.join(REPO, 'auspac', 'model', 'consumption_joint_hyb.PRODUCER.txt')
 PE_MCE_PAT = re.compile(r'PE_MCE_')
 
 # ROW 5.6f (S5): the generated m=1 recursion, `PE_MCE_<H> = (1-<ec>)*<beta>*PE_MCE_<H>(+1) + ...`
@@ -64,8 +64,8 @@ PE_MCE_REC_PAT = re.compile(r'PE_MCE_(\w+)\s*=\s*\(1-(\w+)\)\*([0-9.]+)\*PE_MCE_
 WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven',
          8: 'eight', 9: 'nine', 10: 'ten'}
 WORDNUM = {v: k for k, v in WORDS.items()}
-TERMPE = os.path.join(REPO, 'dd_twin', 'model', 'pf_termpe.m')
-TWINOBJ = os.path.join(REPO, 'dd_twin', 'aux', 'twin_model_object.json')
+TERMPE = os.path.join(REPO, 'auspac', 'model', 'pf_termpe.m')
+AUSPACOBJ = os.path.join(REPO, 'auspac', 'aux', 'auspac_model_object.json')
 
 
 def flatten_comment(src):
@@ -242,7 +242,7 @@ def main():
     # a corrected number typed into a comment is the same defect one vintage later. S5 makes it
     # a CHECKED claim -- every number in that paragraph is re-derived here, from the same three
     # sources build_joint_mce.m itself uses (the GENERATED .mod's own recursion lines, the
-    # twin model object's ec values, and the beta SUBSTITUTED into that text), and compared at
+    # auspac model object's ec values, and the beta SUBSTITUTED into that text), and compared at
     # THE PROSE'S OWN PRECISION. Nothing is typed twice: a constant in this file would pass by
     # construction, which is the trap. Contributes to Check MF's verdict.
     print()
@@ -252,11 +252,11 @@ def main():
         print('  S5: SKIPPED -- no PE_MCE_ recursion line in the .mod (a clean checkout, or a '
               'form without the m=1 rewrite); S1-S4 stand alone')
         s5_state = 'SKIPPED'
-    elif not os.path.isfile(TWINOBJ):
-        print(f'  S5: SKIPPED -- {os.path.relpath(TWINOBJ, REPO)} absent (run export_twin_model_object)')
+    elif not os.path.isfile(AUSPACOBJ):
+        print(f'  S5: SKIPPED -- {os.path.relpath(AUSPACOBJ, REPO)} absent (run export_auspac_model_object)')
         s5_state = 'SKIPPED'
     else:
-        pv = {q['name']: q['value'] for q in json.load(open(TWINOBJ, encoding='utf-8'))['param']}
+        pv = {q['name']: q['value'] for q in json.load(open(AUSPACOBJ, encoding='utf-8'))['param']}
         hl = {}          # host -> (ec name, ec, beta, aa, half-life)
         for host, ecn, bet in rec:
             ec, beta = pv[ecn], float(bet)

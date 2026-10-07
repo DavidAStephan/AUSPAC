@@ -10,14 +10,14 @@
 % Every leg but the weights is UNCHANGED (the IV_GAP/IV_AG/IV_M diffs and AU_EPS_Q are identical in
 % both, so they cancel in Delta-YNM and are only needed for the K-HIST full reconstruction).
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); nl4_e3_t0"
 % NEVER run(). dseries names checked with ismember(nm, s.name), never isfield.
 %
 % ⚠ MATLAB SCRIPT-FUNCTION RULE: every local function used below is defined in ONE block at the
 % very END of this file. Local functions take EXPLICIT ARGS ONLY -- no closures over script vars.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e3_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e3_t0: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks')); addpath(fullfile(root, 'data'));
 global M_ options_
@@ -74,7 +74,7 @@ frep('LAUNCH SHARES at k=%s: c=%.6f ibt=%.6f ih=%.6f gc=%.6f gi=%.6f x=%.6f m=%.
 frep('spec sec0 comparator (its own read): C 0.514, IB 0.148, IH 0.053, G 0.229, IG 0.039, X 0.247, M 0.241\n');
 
 % ================================================================================ ARM TABLE: 15 LR arms, READ from lr_probe.m's addA table (never typed)
-frep('\n================================================================================\nARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m''s addA table, never typed)\n');
+frep('\n================================================================================\nARM TABLE (15 LR arms, read from auspac/probes/lr_probe.m''s addA table, never typed)\n');
 CLS = shock_defs('class');
 ctabf = fullfile(root, 'probes', 'class_table_report.txt');
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
@@ -118,7 +118,7 @@ end
 frep('\n================================================================================\nNO-SHOCK BASELINE (T=200, T=400): K-HIST (recon==compiled), K-ID (shares:=prod weights => 0), NEG (drop IB_M netting)\n');
 NS = struct();
 for Th = [200 400]
-    [initB, innov0B, exonB, lastB] = twin_baseline(Th);
+    [initB, innov0B, exonB, lastB] = auspac_baseline(Th);
     s0 = simul_backward_model(initB, Th, innov0B);
     assert(all(ismember(REQNAMES, s0.name)), 'nl4_e3_t0: one of the required names missing from the R0 backward dseries at T=%d', Th);
     rs = (lastB + 1):(lastB + Th);

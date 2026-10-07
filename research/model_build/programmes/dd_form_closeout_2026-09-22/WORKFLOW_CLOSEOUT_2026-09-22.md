@@ -1,6 +1,6 @@
 # Close-out workflow, 2026-09-22 — from the multi-industry layer to a landed, pinned dd-form model
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: b254e42 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-09-22 -->
-<!-- ⚠ PRODUCTION's stamp. The twin this workflow acts on is dd_twin/model/consumption_joint.mod, rebase-calibration md5 573d9937208776c5a1262a24fd75ec1e at the start. -->
+<!-- ⚠ PRODUCTION's stamp. The twin this workflow acts on is auspac/model/consumption_joint.mod, rebase-calibration md5 573d9937208776c5a1262a24fd75ec1e at the start. -->
 
 **Authority.** The principal's instruction of 2026-09-22: commit and push (done, `f16c54cb`); implement the decisions recommended;
 design a workflow for the remaining issues and implement it without waiting for review; large batteries allowed for ~8 hours.
@@ -37,7 +37,7 @@ and recorded as a negative result.
 ## 4. Provisional rulings and results — filled in as the day runs
 
 ## 5. C8 scoped, not run — why Phase E (re-estimation) is not an unattended job
-Every PAC block already prints a NATIVE fit beside the ported speeds (`dd_twin/blocks/*_block_report.txt`, "NATIVE FIT — comparator only";
+Every PAC block already prints a NATIVE fit beside the ported speeds (`auspac/blocks/*_block_report.txt`, "NATIVE FIT — comparator only";
 re-derived from data each build). Read on the final model of 2026-09-22:
 
 | host | error-correction speed, native | ported (production) | ratio | short-run legs, native vs ported |
@@ -79,8 +79,8 @@ one disclosure line in `check_lr_neutrality.py`; walls unchanged (993), scoreboa
 
 ## 7. Evening: ROW N4.2, the FEER — built, landed on L114A under provisional ruling R80 (register §1.-518)
 Spec `ROW_N4_2_FEER_SPEC.md`; apply scripts `apply_N4_2.py`, `_2b.py`, `_2c.py` (run in that order on a tree at L113A's state), helper
-`dd_twin/blocks/feer_theta.m`. Files touched: `dd_twin/blocks/financial.mod`, `financial.m`, `financial_anchors.m`, `dd_twin/data/build_dbase.m`,
-`dd_twin/blocks/feer_theta.m` (new), plus pins/records. World demand +1 % permanent, R0 at Q200: output gap +0.095 → +0.012, u-gap −0.035 →
+`auspac/blocks/feer_theta.m`. Files touched: `auspac/blocks/financial.mod`, `financial.m`, `financial_anchors.m`, `auspac/data/build_dbase.m`,
+`auspac/blocks/feer_theta.m` (new), plus pins/records. World demand +1 % permanent, R0 at Q200: output gap +0.095 → +0.012, u-gap −0.035 →
 −0.009, rate +0.090 → +0.024. D2′ PASS; three class signs regained; ONE lost in MCE's labour block (row N4.3, pinned OPEN under R80 — under
 clause 3′ as written a kill; the principal may revert: undo the three scripts' edits and rebuild). Nothing committed.
 

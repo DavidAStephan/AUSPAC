@@ -1,6 +1,6 @@
 """b32b_openloop.py -- ROW 3.2b's pre-registration measurement, the arithmetic half (b32b_openloop_probe.m dumps paths
 on the LANDED B2a model). For each primary certified arm:
-  (H)  decompose the twin's dAU_S_GAP into its compiled legs (au_s_rho recursion) -- CONTROL C1: the legs sum to dS;
+  (H)  decompose the auspac's dAU_S_GAP into its compiled legs (au_s_rho recursion) -- CONTROL C1: the legs sum to dS;
   (32) OPEN-LOOP row 3.2: replace the calibrated shortcut leg -au_s_uip*AU_I10Y_GAP by -alpha_s_uip*(100*PV) with the
        15-term literal read on the LIVE states (3.2's construction, reverted at §1.-386);
   (32b) the same with the eleven BELIEF slots read from AU_BS_* (3.2b's construction).
@@ -12,7 +12,7 @@ Run from the repo root.
 import collections, csv, json, re, sys
 
 PATHS = 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_3_2b_evidence/b32b_openloop_paths.csv'
-JOINT = open('dd_twin/model/consumption_joint.mod').read()
+JOINT = open('auspac/model/consumption_joint.mod').read()
 PAR = {m.group(1): float(m.group(2)) for m in re.finditer(r'^\s*(\w+)\s*=\s*([-+0-9.eE]+);', JOINT, re.M)}
 PROD = {p['name']: p['value'] for p in json.load(open('dynare/aux/model_object.json'))['param']}
 LIT = open('research/model_build/dd_twin_port/ecb_ladder_2026-09-02/apply_3_2b.py', encoding='utf-8').read()
@@ -51,7 +51,7 @@ def accum(x):
 
 print(f'compiled: au_s_rho {rho}  au_s_uip (shortcut) {uip}  au_s_tot {tot}  au_s_pi {spi} ; production alpha_s_uip {a_uip}')
 worst = 0.0
-print(f'{"shock":13} {"cert RER @Q":>18} {"HEAD twin":>11} {"3.2 open-loop":>14} {"3.2b open-loop":>15}   (twin RER at the certified quarter; + = depreciation)')
+print(f'{"shock":13} {"cert RER @Q":>18} {"HEAD auspac":>11} {"3.2 open-loop":>14} {"3.2b open-loop":>15}   (auspac RER at the certified quarter; + = depreciation)')
 for shk, d in P.items():
     Q = max(d['AU_S_GAP'])
     g = lambda v, q: d[v].get(q, 0.0)

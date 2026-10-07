@@ -15,7 +15,7 @@ is.** The measurement here:
 
 > **The certified `real_exchange_rate_pct` column is `100*s_gap + s_bar`** —
 > `research/comparators/standard_shocks_2026-08-19/make_shock_csvs.m:128`, **read at the generator** —
-> **while `dd_twin/parity/shock_legs.m` reported `AU_S_GAP` ALONE.**
+> **while `auspac/parity/shock_legs.m` reported `AU_S_GAP` ALONE.**
 
 ⇒ ⭑ **Not a coefficient gap. A MISSING TERM IN THE REPORTED COMPOSITE.** production's RER
 error-corrects to `s_bar` (`e_level`'s PPP anchor, `PPPANCHOR = 1`, `lambda_ppp = 0.0937`) while
@@ -131,7 +131,7 @@ scoping product of this step.** STAGE 6 owns rows 2 and 3.
 
 ## §7 ⛔ ONE PROBE'S PREMISE WAS VOIDED BY THIS STEP, AND IT NOW SAYS SO
 
-`dd_twin/probes/trade_price_probe.m:192` asserts `~has(modt, 'AU_S_BAR')` as an explicit **baseline
+`auspac/probes/trade_price_probe.m:192` asserts `~has(modt, 'AU_S_BAR')` as an explicit **baseline
 precondition** of its R11 scan. Landing `AU_S_BAR` makes that conjunct false **by construction**, so
 R11 would have reported a failure meaning the **opposite** of how it reads — not *"the twin
 regressed"* but *"the twin gained the object this probe recommended"*.

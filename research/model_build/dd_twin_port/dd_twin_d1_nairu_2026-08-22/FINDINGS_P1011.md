@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: 009b4b95 | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-22 -->
 
 Rules `DECISION_RULE_P10.md` and `DECISION_RULE_P11.md`, both pre-registered before their runs and
-**neither edited after**. Probes `dd_twin/probes/pf_wall520_probe.m` and `pf_tolsweep_probe.m` —
+**neither edited after**. Probes `auspac/probes/pf_wall520_probe.m` and `pf_tolsweep_probe.m` —
 successors, so PASSES 6–9's probes and reports are untouched. **Shipped convention (`res_carry =
 'none'`) throughout**; `TOL_REL` untouched; the 1e-10 correctness wall untouched; nothing shipped.
 

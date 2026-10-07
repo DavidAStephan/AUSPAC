@@ -4,7 +4,7 @@
 **Instruments.** Twin numbers: `tools/reverify_ir0.py` over `research/comparators/comparator_overlays_2026-09-29/auspac_ddform.csv` (the L169A
 record CSV; all 36 rec169 arm reports carry mod sha1 3ccc44b8…), full table in **`reverify_numbers.md`** (189 claims). Paper numbers:
 `tools/reverify_papers_ir0.py` over `research/comparators/comparator_irfs_2026-09-26/all_models.csv`, full table in **`reverify_papers.md`**. Code
-claims: Dynare's own `dd_twin/model/consumption_joint/model/json/modfile-original.json` (the compiled equation list of the record; its
+claims: Dynare's own `auspac/model/consumption_joint/model/json/modfile-original.json` (the compiled equation list of the record; its
 line numbers are one below the `.mod` lines FINDINGS cites, same equations) and `model_facts.py` for values. h = 0 at impact everywhere
 (the CSVs' `h` column; `SUMMARY_peaks.md` uses the same convention).
 

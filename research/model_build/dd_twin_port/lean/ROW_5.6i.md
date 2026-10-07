@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: 737d70bf9331 | repo-head: 753c2db | written: 2026-09-07 -->
 # ROW 17 (ledger 5.6i) — WHAT IN THE RAMP REFUSES eps_c UNDER HY: THE SEED, OR THE SOLVER?
 Tag: L49A (battery of record — PROBE-ONLY, no `.mod`, no coefficient, no battery owed)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 10cca76e
-Files: dd_twin/probes/epsc_ramp_seed_probe.m, dd_twin/probes/run_epsc_ramp_seed_probe.m, dd_twin/probes/epsc_ramp_seed_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6i.md
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 10cca76e
+Files: auspac/probes/epsc_ramp_seed_probe.m, auspac/probes/run_epsc_ramp_seed_probe.m, auspac/probes/epsc_ramp_seed_report.txt, research/model_build/dd_twin_port/lean/ROW_5.6i.md
 Snapshot: research/model_build/dd_twin_port/lean/snap_5.6i/
 
 ## Object

@@ -5,7 +5,7 @@
 %   (res_AU_I_GAP and res_bs_i_gap +0.25 in Q1 -- shock_defs.m's eps_i) to 1e-9 on every printed variable, in the same run.
 %   Disclosure beside it: the arm's GDP/u/CPI peaks against the live class_table_report.txt R0 column (a different run, 4 dp).
 % Run from the repo root. Writes evidence/dh2/belief_conventions.txt.
-repo = pwd; root = fullfile(repo, 'dd_twin');
+repo = pwd; root = fullfile(repo, 'auspac');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model'));
 out = fullfile(repo, 'research', 'model_build/programmes/dd_form_deployment_hardening_2026-09-28', 'evidence', 'dh2', 'belief_conventions.txt');
@@ -15,7 +15,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
 rep('dh2_belief_conventions | %s | model %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
 H = 60; Q = [1 2 4 8 12 20 40];
-[init, innov0, exon, last, desc] = twin_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+[init, innov0, exon, last, desc] = auspac_baseline(H); s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 rep('baseline: res_carry %s, trend %d, H %d\n', desc.res_carry, desc.trend, H);
 sim = @(X) simul_backward_model(init, H, dseries(X, last+1, exon));
 V = {'AU_YER','AU_PI_AU','AU_I_AU','AU_U_GAP','AU_S_GAP','AU_BS_I_GAP','AU_BS_PI_GAP','AU_BS_U_GAP'};

@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — REPLICATING PRODUCTION'S IRFs IN THE dd/PF TWIN, **pQ ALONE FIRST**
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object dd_twin/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (d1e7a1f3 at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: read twin_model_object.json's stamp and VERIFY `git hash-object auspac/model/consumption_joint.mod` matches it BEFORE anything | repo-head: read `git log -1` at session start (d1e7a1f3 at writing) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-24 -->
 
 **How to invoke, every session, unchanged:**
 
@@ -31,8 +31,8 @@ process is **`MATLAB_maca64`** (§3).
 ⭑⭑ **RULED 2026-08-24 (the principal: "design the remaining workflow and keep working until you can
 replicate production's IRFs"): RE-ORDER RULE R3 IS LIVE** — `REORDER_RULE_R3.md`, register §1.-146.
 Steps are cumulative, gated by K1/K2/K4/K6; Check Z is recorded per step and enforced at the END; the
-pin and the sealed record do not move until `DEFECT 0`. Step runner: `dd_twin/run_step.sh P5n`
-(chain → PF → RB3A → SB → PA → export → equivalence; tokens in `dd_twin/P5n.done`). Order P57 → P58 →
+pin and the sealed record do not move until `DEFECT 0`. Step runner: `auspac/run_step.sh P5n`
+(chain → PF → RB3A → SB → PA → export → equivalence; tokens in `auspac/P5n.done`). Order P57 → P58 →
 P59 → …, R3 §3.
 
 **Read first: register §1.-146, §1.-145, §1.-144 and §1.-143**, then
@@ -53,8 +53,8 @@ permanent only if it CANNOT be ported; only PD-1/4/5 are permanent) · **no sign
 shocks)"* — and:
 
 ```
-matlab -batch "run('dd_twin/parity/run_equivalence_battery.m')"   # ~8 min
-python3 dd_twin/aux/check_equivalence.py                          # CHECK Z
+matlab -batch "run('auspac/parity/run_equivalence_battery.m')"   # ~8 min
+python3 auspac/aux/check_equivalence.py                          # CHECK Z
 ```
 
 **DONE = `DEFECT 0` on the certificate band B-STRICT** → write
@@ -199,7 +199,7 @@ worked examples.
 ## §2 THE TEMPLATE PER ROW — P52's, plus what P53, P54 and P55 added
 
 1. **Baseline, verified before anything:** eleven sealed tokens + Check W + guards T/U/V/W/X/Y +
-   Check Z at its pinned state + `git hash-object dd_twin/model/consumption_joint.mod` =
+   Check Z at its pinned state + `git hash-object auspac/model/consumption_joint.mod` =
    `twin_model_object.json`'s `stamp.mod_sha1` (§1.-139 F-1: it did not match, once).
 2. **Pre-register `DECISION_RULE_P5n.md`** (numbering tracks RUNS in order — P52, P53, P54, P55 →
    **the next is P56**) in `research/dd_twin_irf_replication_<date>/`: the block's ratchet number
@@ -215,7 +215,7 @@ worked examples.
 3. Read every value from `model_object.json` (`model_facts.py`); tag for Check V; archive natives
    **by re-running them under a `comparator` header, not by reading a regenerated artefact** (§3);
    visible bridges; Zimic-rename live laws; **never a belief-form combo in the LIVE target**.
-4. **Re-run the CHAIN** (`matlab -batch "run('dd_twin/run_pilot.m')"`), never a block driver. Then,
+4. **Re-run the CHAIN** (`matlab -batch "run('auspac/run_pilot.m')"`), never a block driver. Then,
    as SEPARATE background jobs: `run_pf_battery` → `run_rb3a_probe` → `run_shock_battery` →
    `run_phase_attribution` → `export_twin_model_object` → `freeze_parity_record.py` → `--seal` →
    Check W → T/V/X/Y → `run_equivalence_battery` → pin DOWNWARD only → Check Z → S02 dims (Check U)
@@ -226,7 +226,7 @@ worked examples.
 5. **Kill = stop + diagnose + preserve.** Copy the killed pass's reports to `research/…/p5n_killed/`,
    save the code as a patch (`git diff -- dd_twin documentation`), verify it (⚠ `git apply --check`
    fails against a tree that already has it — use **`git apply --check -R`**, and re-verify forward
-   after the restore), restore `dd_twin/` and `documentation/` to HEAD, write `FINDINGS_P5n.md`.
+   after the restore), restore `auspac/` and `documentation/` to HEAD, write `FINDINGS_P5n.md`.
    **Never pin, lower or license off a killed run.** ⭑ **A kill is not a failure — diagnose it with
    a pre-registered probe.** P54's kill re-ordered the plan; **P55's isolated the whole thing to one
    coefficient and measured its ceiling.** A kill you only report is worth a fraction of a kill you
@@ -277,10 +277,10 @@ worked examples.
 - ⭑⭑⭑ **A probe that edits `simulation/estimation/*/parameter-values.inc` is a SILENT NO-OP for
   every MCE / phase-2 object** (P54). `pf_phase0_probe:64` → `build_joint_pf` aggregates that
   folder; **`pf_phase2_probe:87` → `build_joint_mce()`, which TRANSFORMS
-  `dd_twin/model/consumption_joint.mod`** and never reads it. **Edit BOTH sources**, and treat a
+  `auspac/model/consumption_joint.mod`** and never reads it. **Edit BOTH sources**, and treat a
   4-significant-figure-identical result as a broken probe, never as a finding.
 - ⭑⭑ **The P48 "ARCHIVED NATIVE" template SELF-ERASES and will FAIL Check V** — it reads the
-  superseded value out of `dd_twin/aux/twin_model_object.json`, which the seal cycle **re-exports at
+  superseded value out of `auspac/aux/auspac_model_object.json`, which the seal cycle **re-exports at
   the end of every cycle**. Fix: re-run the native estimate every cycle and print it under a header
   containing the word **`comparator`** (`HEADER_RULES` classifies it to nothing). ⚠ And keep value
   lines ADJACENT to their header: any prose line carrying a trigger word moves the mode.

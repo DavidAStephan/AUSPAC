@@ -1,8 +1,8 @@
-% fragility_probe — PASS 39. The twin's C21 FRAGILITY REGISTER (guard gap OPEN-4) and its C18
+% fragility_probe — PASS 39. The auspac's C21 FRAGILITY REGISTER (guard gap OPEN-4) and its C18
 % UNCERTAINTY FAN (OPEN-5), from ONE sweep — closing the last two items of DONE criterion 4.
 %
 % ⚠⚠ IT RECORDS; IT DOES NOT GATE (rule P39 K6). Production's C21 is a REGISTER — it measures how
-% fragile the solution is to parameter perturbation and writes it down. A twin analogue that
+% fragile the solution is to parameter perturbation and writes it down. A auspac analogue that
 % computed a pass/fail flag would be a NEW BLOCKING TEST INVENTED AT THE LAST MINUTE, which is the
 % mirror image of the "widen a wall to pass" move the driver forbids. Nothing here blocks anything.
 %
@@ -20,20 +20,20 @@
 % THE C18 FAN falls out of the same sweep rather than needing its own machinery: the distribution
 % of the consumption peak across draws IS the fan.
 %
-% CWD = dd_twin/model/, called BY NAME through run_fragility_probe.m. Judge by the report token.
+% CWD = auspac/model/, called BY NAME through run_fragility_probe.m. Judge by the report token.
 % ⛔ THE PARITY RECORD IS SEALED (§1.-130): this probe writes ONLY its own report and touches no
 % battery artefact. A moved battery token would now be a Check W FAILURE, not a note.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'fragility_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'fragility_probe: CWD must be auspac/model');
 global M_
 root = fileparts(pwd); repo = fileparts(root);
 report = fullfile(root, 'probes', 'fragility_probe_report.txt');
 fid = fopen(report, 'w'); frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin FRAGILITY REGISTER + UNCERTAINTY FAN (PASS 39; rule DECISION_RULE_P39.md)\n');
-frep('the twin''s C21 (guard gap OPEN-4) and C18 (OPEN-5), from one sweep.\n');
+frep('dd-auspac FRAGILITY REGISTER + UNCERTAINTY FAN (PASS 39; rule DECISION_RULE_P39.md)\n');
+frep('the auspac''s C21 (guard gap OPEN-4) and C18 (OPEN-5), from one sweep.\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('⚠⚠ THIS REGISTER RECORDS; IT DOES NOT GATE. Production''s C21 measures fragility and writes\n');
-frep('it down. A twin analogue computing a pass/fail flag would be a NEW BLOCKING TEST invented at\n');
+frep('it down. A auspac analogue computing a pass/fail flag would be a NEW BLOCKING TEST invented at\n');
 frep('the last minute — the mirror image of widening a wall to pass. Nothing here blocks anything.\n\n');
 
 STEP = 0.10;                       % +/-10 % relative, one parameter at a time
@@ -53,7 +53,7 @@ base = M_.params;                  % the pristine vector, restored after EVERY d
     % broken probe into a model result.
     function [ok, pk, pkq, signs, revert, msg] = run_draw(T, shock_size)
         try
-            [init, innov0, exon, last] = twin_baseline(T);
+            [init, innov0, exon, last] = auspac_baseline(T);
             s0 = simul_backward_model(init, T, innov0);
             ix = strcmp(exon, 'res_AU_I_GAP');
             X1 = innov0.data; X1(1, ix) = X1(1, ix) + shock_size;
@@ -204,14 +204,14 @@ if ~isempty(nearone)
     frep('    and this sweep proves it rather than assuming it. These cross 1 at +10%%:\n');
     for z = 1:numel(nearone), frep('      %s\n', nearone{z}); end
     frep('    ⭑ FOR AN AR ROOT, that row measures "what happens when the process becomes\n');
-    frep('      EXPLOSIVE", NOT "how fragile the twin is to a plausible mis-estimate" — which is\n');
+    frep('      EXPLOSIVE", NOT "how fragile the auspac is to a plausible mis-estimate" — which is\n');
     frep('      why au_taylor_rho tops the ranking at 1285%%. The honest perturbation for a root is\n');
     frep('      in its DISTANCE FROM 1.\n');
     frep('    ⛔ THE STEP IS NOT TUNED AWAY. Substituting one silently would hide that these rows\n');
     frep('      are a DIFFERENT MEASUREMENT from the rest of the table. Read the ranking with the\n');
     frep('      AR-root rows set aside.\n');
 end
-frep('  ⭑ RECORDED, NOT GATED. A nonzero count here is a fact about the twin''s fragility, not a\n');
+frep('  ⭑ RECORDED, NOT GATED. A nonzero count here is a fact about the auspac''s fragility, not a\n');
 frep('    test failure — this register has no wall and cannot fail.\n');
 frep('\nFRAGILITY REGISTER: %d draws, %d non-solving, %d sign-losing, fan %.1f%% of baseline peak\n', ...
      numel(allpk), nfail, nsign, 100*(max(allpk)-min(allpk))/abs(pk0));

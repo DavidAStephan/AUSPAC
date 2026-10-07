@@ -229,7 +229,7 @@ own rule — *set membership is not commensurability* — in a new costume, and 
 register entry **on the same day I quoted that rule at myself twice.**
 
 ⭐ What would have caught it in one command, and what I should have run before writing the blocker:
-`grep -n "dbase" dd_twin/blocks/design2_mint.m` → **no output.** ⇒ **Before claiming a data
+`grep -n "dbase" auspac/blocks/design2_mint.m` → **no output.** ⇒ **Before claiming a data
 dependence, grep the consumer for the data.**
 
 ⇒ **The joint STEP 2+3 stage has ONE FEWER BLOCKER TO SCOPE than §1.-266 claimed.**

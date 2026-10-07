@@ -2,8 +2,8 @@
 
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e | repo-head: 976c1ede | flags: REGIME=0 | written: 2026-08-25 -->
 
-**Instrument:** `dd_twin/parity/equivalence_battery.m` §3.1 (new, report-only) →
-`dd_twin/parity/equivalence_report.txt` §3.1 and `dd_twin/parity/biphasic_legs.csv`.
+**Instrument:** `auspac/parity/equivalence_battery.m` §3.1 (new, report-only) →
+`auspac/parity/equivalence_report.txt` §3.1 and `auspac/parity/biphasic_legs.csv`.
 **Nothing in the model changed.** Nothing in the scoring path changed.
 
 ## §0 THE EVIDENCE THAT IT SCORES NOTHING

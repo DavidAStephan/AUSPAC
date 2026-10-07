@@ -1,5 +1,5 @@
 % p1125_prod -- ROW 11.25 M2: production's own eps_i long-run capital / rate / u / demand-gap paths (REGIME=0, 100bp i_au Q1 = 0.25) beside the loop
-% the twin's live-target build diverges on. Measurement only; dynare/ recompiled at REGIME=0 at exit.
+% the auspac's live-target build diverges on. Measurement only; dynare/ recompiled at REGIME=0 at exit.
 REPO = '/Users/davidstephan/Documents/AUSPAC';
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
 cd(fullfile(REPO,'dynare')); global M_ options_ oo_ %#ok<GVMIS>

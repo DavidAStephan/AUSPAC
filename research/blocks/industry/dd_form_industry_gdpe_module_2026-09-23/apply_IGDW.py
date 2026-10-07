@@ -8,7 +8,7 @@ Anchors asserted ONCE; a sentinel refuses a second run on an edited tree. Never 
 """
 import pathlib, sys
 
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 SENT = 'ROW IGDW (register 1.-552)'
 
 

@@ -129,10 +129,10 @@ series** and is a `DATA:` question nobody has scoped. **Do not claim it.**
 
 ## §5 HOW TO RUN IT
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>    # block -> build_joint -> Check B, <1 min
-zsh dd_twin/run_step.sh <tag>                   # the full battery, ~15 min
-python3 dd_twin/aux/nc_m3c_control.py           # M3C's equal-gaps control, still re-runnable
-python3 dd_twin/aux/regen_prod_h.py --validate  # the comparator's own control, MATLAB-free
+zsh auspac/run_block_check.sh <block> <tag>    # block -> build_joint -> Check B, <1 min
+zsh auspac/run_step.sh <tag>                   # the full battery, ~15 min
+python3 auspac/aux/nc_m3c_control.py           # M3C's equal-gaps control, still re-runnable
+python3 auspac/aux/regen_prod_h.py --validate  # the comparator's own control, MATLAB-free
 ```
 ⛔⛔ **`consumption` IS HEAD-OF-CHAIN AND `run_block_check.sh consumption` IS INVALID.** It saves
 `data/dbase_updated.mat` from `dbase.mat`, so running it alone drops every later block's series.
@@ -159,7 +159,7 @@ python3 dd_twin/aux/regen_prod_h.py --validate  # the comparator's own control, 
    from 83.30 to 99.20 % *while inverting a tier-1 leg*, and **`TOTALGAP` and `INSIDE` were BOTH
    UNCHANGED** across the change. ⭑ **DIFF THE LEG VERDICTS, NOT THE TOTALS** — one leg of 136
    moved and no aggregate showed it. The helper is four lines over
-   `dd_twin/parity/equivalence_legs.csv` against `git show HEAD:` of the same file.
+   `auspac/parity/equivalence_legs.csv` against `git show HEAD:` of the same file.
 4. ⛔ **A REGRESSION THAT ARRIVES INSIDE A NET IMPROVEMENT IS INVISIBLE TO A RATCHET.** §2.1's
    defect landed at STAGE B, whose battery moved DEFECT 31 → 29. Nothing pointed at it.
 5. ⛔ **CONSUMERS READ PARAMETER NAMES.** Retiring `a1_i` aborted the first STAGE C pilot at

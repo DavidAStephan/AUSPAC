@@ -76,11 +76,11 @@ Keep the script's E1–E7. All of their anchors occur once on the current tree:
 | E7D | `imports.m` | 1 |
 | E7E | `imports.m` | 1 |
 
-- The sentinel `ROW NL4-E4a` and `au_iad_lvl0` occur 0 times under `dd_twin/`, and `iad_exact_level.m` is absent [S].
+- The sentinel `ROW NL4-E4a` and `au_iad_lvl0` occur 0 times under `auspac/`, and `iad_exact_level.m` is absent [S].
 - E5 keeps the helper's own k. `e3` is built at `build_dbase.m:1183`, after :894, and both helpers assert the same quarter [S].
 - Split the script into `--stage rb` (N0) and `--stage model` (everything else) so C-RB0 runs between them.
 
-**N0. `dd_twin/parity/twin_baseline.m`** (joins the file list under R119).
+**N0. `auspac/parity/auspac_baseline.m`** (joins the file list under R119).
 - Anchor, count 1: `        D = D - ybar;   % the uniform cyclical removal (0 unless TWIN_REBASE_YGAP=1)`
 - It becomes:
 ```
@@ -102,7 +102,7 @@ Keep the script's E1–E7. All of their anchors occur once on the current tree:
 
 **N1. `imports.mod` declaration.** This replaces the script's E2.
 - Anchor, count 1: `N_iad_tw\nw_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x w_iad_ig\n`
-- It becomes: `au_iad_lvl0   // ROW NL4-E4a: the launch-level constant, dd_twin/iad_exact_level.m\n`
+- It becomes: `au_iad_lvl0   // ROW NL4-E4a: the launch-level constant, auspac/iad_exact_level.m\n`
 
 **N2. `imports.mod:188-191`.**
 - Anchor, count 1:
@@ -125,7 +125,7 @@ N_full = pval('mu_iad_c')*pval('iad_w_c') + pval('mu_iad_ib')*pval('iad_w_ib')*(
 assert(abs(N_full - pprod('N_iad_ne')) < 1e-14, 'imports ROW NL4-E4a CHECK A: recomputed normaliser %.17g ~= production N_iad_ne %.17g', N_full, pprod('N_iad_ne'));
 ```
 - `N_iad_ne` exists in `model_object.json` [S].
-- Post-apply assertion in the script: `N_iad_tw` occurs 0 times in `dd_twin/{blocks,data,gates,probes,parity,aux}` sources, excluding generated JSON.
+- Post-apply assertion in the script: `N_iad_tw` occurs 0 times in `auspac/{blocks,data,gates,probes,parity,aux}` sources, excluding generated JSON.
 
 **N5. Check V tags.** Append to the script's E7D_NEW:
 ```
@@ -207,7 +207,7 @@ mod_sha1 changes at `--stage model` only. Every block's `parameter-values.inc` o
 1. PILOT ABORTED by its log; HY-S or C-HY false; a PF own-rate REFUSAL on any host; Check H or WALL 10 FAIL on an owned row → STOP (fix the construction).
 2. Mini: a new unpinned LR FAIL/MOVING, or an arm NOT SOLVED/ABSENT → REVERT. Check Z growing unadjudicated also falls here.
 3. pf_phase2 FAIL, or gates-only with any wall FAIL (W3E-R FAIL or VOID on any host) → REVERT. At the wave-2 phase battery that scores E4a, any of these → REVERT: a new D0 outside R96/R99; a lost D3 sign; any D5 wall; a D2′ implausible cell; LR1/LR2 not exact. The two sentences below are quoted verbatim:
-   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `dd_twin/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
+   - **R8 (§1.-288):** "a sign flip on a leg listed in the **R8 block** of `auspac/aux/equivalence_pin.txt` — a leg whose certified channel the twin does not carry, with "SIGN NOT LICENSED" in its own note and a twin response under 5 % of certified in every state measured — is scored **SIGN-NOT-LICENSED** and is **NOT a clause-3 kill** until the block that carries the channel lands; the leg stays an **OPEN DEFECT in Check Z** with a true note carrying the flip's numbers (the exemption is from clause 3 of a prereg, not from the ratchet), and adding a leg to that block takes a **register entry**, never a pin edit."
    - **§1.-299 clause 3(b):** "from the next prereg, clause 3(b) reads `T1:INVERTED` as a kill only when `t1b_sign_ok` CHANGES 1 → 0 on the stage (a NEW inversion); an `INVERTED` label whose `t1b_sign_ok` was already 0 before the stage, on a FRAGILE path (lobe ratio ≥ 0.95), is the row 0.7 knife-edge class, pinned OPEN with both lobes' numbers."
 
    The R8 block holds 0 members (emptied by §1.-323, standing per §1.-324) and exempts nothing at this row; its instrument (the D6 parity battery) is retired (§1.-580). [Corrected 2026-09-27 per verifier (a) on E4b: earlier text said the block was "in force but inert" with "no register entry" emptying it, which misstated §1.-323/-324; no kill changes.]
@@ -216,6 +216,6 @@ mod_sha1 changes at `--stage model` only. Every block's `parameter-values.inc` o
 
 Comparator bands are warnings. A T0-style CLOSE-LOW is a protocol outcome, not a kill.
 
-**Files (added to the spec's list):** `/Users/davidstephan/Documents/AUSPAC/dd_twin/parity/twin_baseline.m`, `/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/apply_NL4E4a.py`, the new `research/model_build/programmes/nonlinear_scope_2026-09-26/cpv_e4a.py`, and `PREREG_NL4_WAVE1.md:42` (the `[superseded]` mark).
+**Files (added to the spec's list):** `/Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m`, `/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/nonlinear_scope_2026-09-26/apply_NL4E4a.py`, the new `research/model_build/programmes/nonlinear_scope_2026-09-26/cpv_e4a.py`, and `PREREG_NL4_WAVE1.md:42` (the `[superseded]` mark).
 
 > **Orchestrator notes (1.-659):** (1) the anchor counts above were taken while E3r's edits were on the tree; E3r was reverted (1.-658), so E5 (`build_dbase.m`) is re-counted at build time. (2) R126 (below) settles the two points flagged for a ruling: the rebase is RW1c's launch-quarter mechanism with C-RB0 as its gate, and C-PV admits the R118-class widening.

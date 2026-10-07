@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """cpv_e4a.py -- C-PV for row NL4-E4a (SPEC_NL4-E4a_AMENDMENT_R119.md sec3 item 4; rulings
-R118/R126(b)). Compares every block's dd_twin/simulation/estimation/<block>/parameter-values.inc
+R118/R126(b)). Compares every block's auspac/simulation/estimation/<block>/parameter-values.inc
 (and parameters.inc) against a pre-build snapshot <pre>/<block>.inc.
 
 THE RULE, stated BEFORE the build:
@@ -8,7 +8,7 @@ THE RULE, stated BEFORE the build:
     - au_imp_tar_const changes value (re-estimated on the new AU_IAD_L history);
     - au_iad_lvl0 is ADDED (the new launch-level constant);
     - mu_iad_c/ib/ih/g/x/ig and om_iad_ibm are ADDED, each equal to iad_weights().mu.* to 1e-15
-      (checked against dd_twin/iad_weights.m's OWN literal constants -- METHOD, below);
+      (checked against auspac/iad_weights.m's OWN literal constants -- METHOD, below);
     - w_iad_c/ibnm/ibm/ih/g/x/ig are REMOVED.
     Anything else in imports -- INCLUDING au_ecm_pac_m / au_m_pac_L1 (R89's speeds -- the OLS
     regressors changed, so a flip is a NAMED RISK, not a silent pass) and any h_pac_*/pac_* -- is
@@ -16,7 +16,7 @@ THE RULE, stated BEFORE the build:
   employment, prices, business_inv, fiscal, supply (the R126(b) / R118-class widening -- these are
     the blocks whose ESTIMATOR reads AU_YHAT_NM_DEM / AU_Q_NM_DEM_L history; METHOD, below): ONLY
     that block's tree-marked "<- ESTIMATED" coefficients (grepped mechanically from
-    dd_twin/blocks/<block>_block_report.txt, so the allow-list is DERIVED, never hand-typed), that
+    auspac/blocks/<block>_block_report.txt, so the allow-list is DERIVED, never hand-typed), that
     block's identity complements (none found for these five blocks on this tree -- disclosed, not
     assumed; the wages.m au_w_anchor=au_w_prod_sr=1-au_w_pac_L1 form is R118's own example, and
     wages is NOT one of E4a's five widened blocks), and that host's own h_pac_<h>_*/pac_<h>_*
@@ -25,7 +25,7 @@ THE RULE, stated BEFORE the build:
   every other block: byte-identical (both parameter-values.inc and parameters.inc, where present).
 
 METHOD (disclosed, not asserted): the widened block set was derived by grepping every
-dd_twin/blocks/*.m for a direct HISTORY READ of AU_YHAT_NM_DEM / AU_Q_NM_DEM_L
+auspac/blocks/*.m for a direct HISTORY READ of AU_YHAT_NM_DEM / AU_Q_NM_DEM_L
 (`dbase.AU_YHAT_NM_DEM` / `dbase.AU_Q_NM_DEM_L` / the fiscal fused sibling `dbase.AU_Q_NMK_DEM_L`)
 -- a MENTION inside the compiled .mod equation text is NOT sufficient (that is a joint-model
 reader, not an ESTIMATOR read; consumption.mod mentions AU_YHAT_NM_DEM but consumption.m's
@@ -37,7 +37,7 @@ resolves correctly. Each host's own h_pac_<h>_*/pac_<h>_* prefix was read off th
 parameter-values.inc (business_inv -> binv, employment -> n, prices -> pq, fiscal -> g, supply ->
 none, confirmed empty on this tree).
 
-The seven mu_iad_*/om_iad_ibm ADDED values are checked against dd_twin/iad_weights.m's OWN literal
+The seven mu_iad_*/om_iad_ibm ADDED values are checked against auspac/iad_weights.m's OWN literal
 constants (mu_c/mu_ib/mu_ih/mu_g/mu_x/mu_ig/om_ibm), parsed as `NAME = LITERAL;` lines from that
 file directly -- MATLAB-free, on the cpv_e3r.py precedent (no iad_weights() call; om_ibm's own
 `= 0.313865000000;` line and mu_ih's/mu_x's own `chi_*` product are both literal-only, so a plain
@@ -49,7 +49,7 @@ imports parameter; au_ecm_pac_m moving in imports; a mu_iad_* off its iad_weight
 1e-12; a surviving w_iad_c; a block deleted from the tree; a closed value (au_ecm_pac_w) moving in
 wages (wages is NOT widened for E4a -- R118's own host, not R126(b)'s).
 
-Exit 0 = PASS, 1 = STOP.   Usage: python3 cpv_e4a.py <dd_twin dir> <pre dir> | --selftest <dd_twin dir> <pre dir>"""
+Exit 0 = PASS, 1 = STOP.   Usage: python3 cpv_e4a.py <auspac dir> <pre dir> | --selftest <auspac dir> <pre dir>"""
 import os
 import re
 import shutil
@@ -76,7 +76,7 @@ def params(path):
 
 
 def iad_weights_primitives(dd):
-    """Parse dd_twin/iad_weights.m's PRIMITIVES section for the seven mu_iad_*/om_iad_ibm reference
+    """Parse auspac/iad_weights.m's PRIMITIVES section for the seven mu_iad_*/om_iad_ibm reference
     values, as LITERALS -- MATLAB-free (docstring METHOD). mu_ih = 0.161 * chi_ih and
     mu_x = 0.337 * chi_x are both products of two literals on the SAME two lines; om_ibm is a
     plain literal. Returns a dict keyed by the .mod-side parameter name

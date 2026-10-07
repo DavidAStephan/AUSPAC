@@ -30,7 +30,7 @@ the E0 block and the Check T phrase scan run before any write.
 ## Per-row gates (the row chain `dh_row_chain.sh UC1`, EV_ROOT = this folder's evidence/; a failed NAMED STOP reverts the row)
 1. **STOP P1:** pilot aborts (`grep "PILOT: ABORTED"`), or PILOT GATE not ALL PASS.
 2. **STOP P2:** Check H FAIL.
-3. **STOP P3 (C-PV strict, NO allowance):** any `dd_twin/simulation/**/*.inc` outside `simulation/estimation/financial/` differs, or any
+3. **STOP P3 (C-PV strict, NO allowance):** any `auspac/simulation/**/*.inc` outside `simulation/estimation/financial/` differs, or any
    `h_pac_*`/`pac_*` literal in any compiled `consumption_joint*.mod` differs, from the pre snapshot. Predicted: none moves.
    `business_inv`'s perceived user-cost AR is PORTED at `rho_rKB_aux` (`business_inv.m:343-349`), not read from financial's estimate.
    ⚠ `simulation/estimation/financial/*.inc` are expected to change (they carry ρ_cg and the re-estimated user-cost coefficients); the
@@ -66,7 +66,7 @@ battery the class table's arms in all three regimes, are all in scope. Disclosed
 - the monetary and term-premium arms, through the re-estimated `au_rkb_i10y`/`au_rkb_ar_L1`.
 
 ## Kill clauses at the phase battery (MW4.2)
-`dd_twin/aux/STANDING_CLAUSES.md` (sha `0955470c980d` at writing; re-read at the battery): D0–D5 as WORKFLOW_DEPLOYMENT_HARDENING §0.5.
+`auspac/aux/STANDING_CLAUSES.md` (sha `0955470c980d` at writing; re-read at the battery): D0–D5 as WORKFLOW_DEPLOYMENT_HARDENING §0.5.
 A D3 class sign NEWLY lost kills unless R59/R77 exempts it. D2 is a disclosure ratchet.
 
 ## Hand acts at landing (MW4.2, after NO KILL)
@@ -87,9 +87,9 @@ A D3 class sign NEWLY lost kills unless R59/R77 exempts it. D2 is a disclosure r
 ---
 
 ## AMENDMENT 1 (2026-09-30, after verifier read (a) returned STOP; written BEFORE the apply ran on the tree and before any gate)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 0955470c980d.
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 0955470c980d.
 
-1. **STOP P3 was mis-posed (verifier finding 1).** `dh_cpv.py` snapshots every `dd_twin/simulation/**/*.inc` with no scope exclusion, and
+1. **STOP P3 was mis-posed (verifier finding 1).** `dh_cpv.py` snapshots every `auspac/simulation/**/*.inc` with no scope exclusion, and
    the chain stops on any diff. The pilot rewrites `simulation/estimation/financial/parameter-values.inc` with this row's own
    parameters. So P3 is re-posed with a NAME-BASED allowance (the tool cannot scope by file):
    `CPV_ALLOW="--allow au_rho_cg au_rkb_i10y au_rkb_ar_L1 au_rkb_fisher au_rkb_rpk au_rkb_cit au_rkb_cgk"`. These are the row's
@@ -98,7 +98,7 @@ Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 0955470c980d.
 2. **A missed site (verifier finding 2).** `financial.m:1406` printed `au_rho_cg … <- READ (CALIBRATED-DISCLOSED in production)` into the
    tracked block report. The apply script gains that anchor (label → "CALIBRATED (ROW UC1, R152 …)") and the `financial.mod:259`
    declaration comment. `evidence/uc1/UC1_patch.diff` is regenerated: 4 anchors in `financial.m`, 2 in `financial.mod`, each found
-   exactly once. **Hand act added at landing:** `dd_twin/aux/coverage_map_pin.txt:98` (quoting the pre-UC1 pin text "au_rho_cg = 0.85 READ" [superseded]) is re-pinned or
+   exactly once. **Hand act added at landing:** `auspac/aux/coverage_map_pin.txt:98` (quoting the pre-UC1 pin text "au_rho_cg = 0.85 READ" [superseded]) is re-pinned or
    annotated with the landing's register entry.
 3. **STOP P-PUR's reader, named.** From `research/comparators/comparator_overlays_2026-09-29/auspac_ddform_uc1pur.csv`, written by
    `COMPARM_ONLY=costpush_1pct_ruleoff_neer,mon_100bp COMPARM_REGIMES=R0 COMPARM_SUFFIX=uc1pur` run on the built tree: variable `gdp`,

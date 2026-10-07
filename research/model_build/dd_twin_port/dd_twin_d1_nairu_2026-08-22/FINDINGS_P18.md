@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (dirty — §1.-115) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Rule `DECISION_RULE_P18.md` (pre-registered, **not edited after**). Probe
-`dd_twin/probes/pf_hostsreal_window_probe.m`. **Nothing adopted, no default moved, no battery item
+`auspac/probes/pf_hostsreal_window_probe.m`. **Nothing adopted, no default moved, no battery item
 re-run.** This is §5's *"(c) first — it is one cheap diagnostic"* from
 `NEXT_SESSION_dd_twin_stopping_rule.md`, executed.
 

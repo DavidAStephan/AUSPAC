@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""apply_10_4.py -- ROW 10.4: FIN inside the MCE-of-record (driver §3/§8(4): production REGIME=1 runs pv_i forward; the twin's FIN = Form-A 10y).
+"""apply_10_4.py -- ROW 10.4: FIN inside the MCE-of-record (driver §3/§8(4): production REGIME=1 runs pv_i forward; the auspac's FIN = Form-A 10y).
 build_joint_mce.m FIN_DEFAULT false -> true. The instruments that hard-coded the fin-OFF form as "the record" now restore/expect the DECLARED form:
   hyb_monetary_irf.m   C-H8(iii) reads the expected FORM from FIN_DEFAULT by regex (Check MF's method), E2.9 restores with a no-arg build
   hybrid_exhibit_probe.m  both restores -> no-arg build (txtRef is the on-disk entry copy of the record)
@@ -8,7 +8,7 @@ rb3a's standing "KILL at K0" reads a 2026-08-22 before/ archive (endo 373 vs 388
 FIN measurement is this row's battery. Usage: python3 apply_10_4.py [--apply]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-J = lambda *p: os.path.join(REPO, 'dd_twin', *p)
+J = lambda *p: os.path.join(REPO, 'auspac', *p)
 EDITS = {
  J('model', 'build_joint_mce.m'): [
   ("FIN_DEFAULT = false;  % OFF until rb3a_probe PASSES (DECISION_RULE §3 K-ladder); flipped only on a recorded PASS",

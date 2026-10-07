@@ -10,7 +10,7 @@ certified standard-shock battery were **read**, never regenerated.
 Everything below is reproduced by
 
 ```
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/run_pilot.m')"
+/Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/run_pilot.m')"
 ```
 
 which now runs ten steps with **zero aborts** and these report tokens:
@@ -134,7 +134,7 @@ was filed from the repo.**
 
 The workaround is in the shipped block: write `diff(log(X/Y))` and `log(X(-1)/Y(-1))`.
 
-Two secondary observations that cost time and are now in `dd_twin/README.md`. First,
+Two secondary observations that cost time and are now in `auspac/README.md`. First,
 `"Could not normalize the static model"` is a **warning**, printed for every block here including
 the ones that estimate and simulate — do not chase it. Second, and the reason a bisection went
 astray for a while: **running `dynare-preprocessor` directly is not equivalent to `dynare()`**, so

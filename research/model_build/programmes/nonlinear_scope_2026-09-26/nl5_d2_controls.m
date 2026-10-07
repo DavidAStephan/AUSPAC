@@ -1,10 +1,10 @@
 % nl5_d2_controls -- ROW NL5-D2v controls (SPEC_NL5-D.md, the R104 section at the end). R0, eps_g class
-% arm, T = 200, CWD dd_twin/model. Same shock mechanics as nl3_b1_controls.m (class normalisation,
+% arm, T = 200, CWD auspac/model. Same shock mechanics as nl3_b1_controls.m (class normalisation,
 % shock_base_of = 1). Prints AU_W_G_GAP's min over Q1-20 (%GDP, deviation from the R0 no-shock
 % baseline), cum_B_G(Q200) (%GDPq, x100, deviation-summed), the C6 verdict restated per R104
 % (cum_B_G(Q200) < 0 -- the trough bar from P1's partial-equilibrium hand iteration is WITHDRAWN),
 % plus AU_TR_H_REAL_GAP and GDP for the record.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl5_d2_controls: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl5_d2_controls: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; out = fullfile(fileparts(root), 'research', 'model_build/programmes/nonlinear_scope_2026-09-26', 'nl5_d2_controls.txt');
@@ -12,7 +12,7 @@ fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 fprintf(fid, 'nl5_d2_controls | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 ARMS = shock_defs('class'); sh = ARMS(strcmp({ARMS.cert}, 'eps_g') & strcmp({ARMS.arm}, ''));
 p1 = 1.0;
 while true

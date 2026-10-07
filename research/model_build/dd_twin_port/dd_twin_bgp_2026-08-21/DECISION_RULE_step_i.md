@@ -22,7 +22,7 @@ So production **imposes two theory relations** — `g_y = g_prod + g_pop` (accou
 
 ## ⚠⚠⚠ C1 — the claim that has to be tested first, because it would move the whole diagnosis
 
-`dd_twin/parity/twin_baseline.m` builds the forward baseline as
+`auspac/parity/auspac_baseline.m` builds the forward baseline as
 `X0 = repmat(Xterm(last).data, T, 1)` — **every exogenous variable held at its last historical
 value** — and its own header says so ("the exogenous LEVEL variables are held at their terminal
 values"). The twin's trend labour inputs `AU_NSUP_L`, `AU_LSUP_L`, `AU_EFF_L`, `AU_UBAR` are

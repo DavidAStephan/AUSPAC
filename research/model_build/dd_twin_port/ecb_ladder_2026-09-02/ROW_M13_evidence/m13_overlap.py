@@ -14,7 +14,7 @@ and the SIGN and SIZE of each row's move on the other's killed legs -- which is 
 worth a principal's authorisation, not whether it would pass.
 
 SOURCES (all committed, none regenerated):
-  HEAD   dd_twin/parity/biphasic_legs.csv                                    (git show HEAD:...)
+  HEAD   auspac/parity/biphasic_legs.csv                                    (git show HEAD:...)
   3.8C   research/model_build/dd_twin_port/ecb_ladder_2026-09-02/L55A_evidence/biphasic_legs.csv      (battery L55A, ABORTED at the PF leg)
   3.7    research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_3_7_evidence/dryrun_clause3/biphasic_legs.csv   (dry run, no battery)
 CONTROL C1: the three files carry the same leg set and the same `cert` column -- else the comparison is across
@@ -28,7 +28,7 @@ Run from the repo root.
 """
 import csv, subprocess, sys
 
-HEADCSV = subprocess.run(['git', 'show', 'HEAD:dd_twin/parity/biphasic_legs.csv'], capture_output=True, text=True).stdout
+HEADCSV = subprocess.run(['git', 'show', 'HEAD:auspac/parity/biphasic_legs.csv'], capture_output=True, text=True).stdout
 P38 = open('research/model_build/dd_twin_port/ecb_ladder_2026-09-02/L55A_evidence/biphasic_legs.csv', encoding='utf-8').read()
 P37 = open('research/model_build/dd_twin_port/ecb_ladder_2026-09-02/ROW_3_7_evidence/dryrun_clause3/biphasic_legs.csv', encoding='utf-8').read()
 
@@ -61,7 +61,7 @@ def same_sign(a, b):
 
 
 def scanned_kills(path):
-    """the kill set AS THE SHIPPED SCORER PRINTS IT (dd_twin/aux/clause3_scan.py, run against the same two CSVs).
+    """the kill set AS THE SHIPPED SCORER PRINTS IT (auspac/aux/clause3_scan.py, run against the same two CSVs).
     ⛔ NEVER re-implemented here: the scorer carries the qualifications a hand-rolled version would miss -- the
     knife-edge floor, TOWARD improvements, already-0 INVERTED legs, R14(ii), the R8 block and the argmax whitelist.
     Row 3.1's own lesson (§1.-367) is that a second scorer is a second answer."""
@@ -97,8 +97,8 @@ def show(title, legs):
     for k in sorted(legs):
         h, s8, s7 = H[k], C38[k], C37[k]
         print('  %-13s %-24s %+9.5f   %+10.5f/%+10.5f  %+10.5f/%+10.5f  %+10.5f/%+10.5f   t1b %s->%s->%s'
-              % (k[0], k[1], f(h['cert']), f(h['twin_at_cert_peak']), f(h['reported']),
-                 f(s8['twin_at_cert_peak']), f(s8['reported']), f(s7['twin_at_cert_peak']), f(s7['reported']),
+              % (k[0], k[1], f(h['cert']), f(h['auspac_at_cert_peak']), f(h['reported']),
+                 f(s8['auspac_at_cert_peak']), f(s8['reported']), f(s7['auspac_at_cert_peak']), f(s7['reported']),
                  t1b(h) or '-', t1b(s8) or '-', t1b(s7) or '-'))
 
 
@@ -113,7 +113,7 @@ for label, legs, other, oname in (('3.8C-killed legs under 3.7', K38, C37, '3.7'
     for k in sorted(legs):
         h, o = H[k], other[k]
         c = f(h['cert'])
-        oc = f(o['twin_at_cert_peak']) if t1b(h) == '1' else f(o['reported'])
+        oc = f(o['auspac_at_cert_peak']) if t1b(h) == '1' else f(o['reported'])
         keeps = oc == oc and c == c and oc != 0 and same_sign(oc, c)
         good += keeps
         bad += not keeps

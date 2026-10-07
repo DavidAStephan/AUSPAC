@@ -3,7 +3,7 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | repo-head: a98d2179 (dirty — §1.-115/-116) | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-23 -->
 
 Rule `DECISION_RULE_P20.md` (pre-registered, **not edited after**). Probe
-`dd_twin/probes/pf_pereq2_probe.m`. ⚠⚠ **PROTOTYPE — nothing in the battery calls the new solver.**
+`auspac/probes/pf_pereq2_probe.m`. ⚠⚠ **PROTOTYPE — nothing in the battery calls the new solver.**
 `pf_solve_twin.m`, `pf_solve_ramp.m` and every battery item are untouched. No default moved.
 
 ## §1 The result

@@ -15,7 +15,7 @@ a NEGATIVE control shows the pre-T2.1 scorer failing on them -- the defect must 
   NEG     N1       the pre-T2.1 scorer (git blob, via revert_replay.old_scorer) must KILL P1
   R7              the floor and KNIFE are read from their single sources, not typed here
 
-Run:  python3 dd_twin/aux/clause3_knife_edge_control.py
+Run:  python3 auspac/aux/clause3_knife_edge_control.py
 """
 import importlib.util, os, subprocess, sys
 
@@ -39,8 +39,8 @@ E = 'research/model_build/dd_twin_port/ecb_ladder_2026-09-02/'
 
 def verdict(before, after):
     """HELPER: NOT-A-KILL iff the real helper exempts this 1 -> 0 transition."""
-    return 'NOT A KILL' if c3._both_negligible({'twin_at_cert_peak': str(before)},
-                                                {'twin_at_cert_peak': str(after)}) else 'KILL'
+    return 'NOT A KILL' if c3._both_negligible({'auspac_at_cert_peak': str(before)},
+                                                {'auspac_at_cert_peak': str(after)}) else 'KILL'
 
 
 def path(o, n, mod=None):
@@ -53,9 +53,9 @@ def path(o, n, mod=None):
     return ('KILL' if kill else 'NOT A KILL'), ' | '.join(x[0] for x in (t, a) if x)
 
 
-def leg(t1b, lab, twin, rep, cert, ratio='NaN'):
-    return {'t1b_sign_ok': t1b, 't1_label': lab, 'twin_at_cert_peak': str(twin), 'reported': str(rep),
-            'cert': str(cert), 'twin_lobe_ratio': str(ratio)}
+def leg(t1b, lab, auspac, rep, cert, ratio='NaN'):
+    return {'t1b_sign_ok': t1b, 't1_label': lab, 'auspac_at_cert_peak': str(auspac), 'reported': str(rep),
+            'cert': str(cert), 'auspac_lobe_ratio': str(ratio)}
 
 
 def real(pre, post, shock, lg):
@@ -122,10 +122,10 @@ for tag, desc, (o, n), want in ARG:
 # ---- N1 NEGATIVE: the pre-T2.1 scorer must be SEEN to kill P1 -- else these PATH cases could not see
 # the defect T2.1 repairs, and passing them would prove nothing.
 old = rr.old_scorer()
-hdr = 'shock,leg,t1b_sign_ok,t1_label,twin_lobe_ratio,twin_at_cert_peak,cert,reported\n'
+hdr = 'shock,leg,t1b_sign_ok,t1_label,auspac_lobe_ratio,auspac_at_cert_peak,cert,reported\n'
 def one(r):
     return hdr + 'eps_g,real_exchange_rate_pct,%s,%s,%s,%s,%s,%s\n' % (
-        r['t1b_sign_ok'], r['t1_label'], r['twin_lobe_ratio'], r['twin_at_cert_peak'], r['cert'], r['reported'])
+        r['t1b_sign_ok'], r['t1_label'], r['auspac_lobe_ratio'], r['auspac_at_cert_peak'], r['cert'], r['reported'])
 okills, _ = rr.run_old(old, one(P1[0]), one(P1[1]))
 n1 = ('eps_g', 'real_exchange_rate_pct') in okills
 ok = ok and n1

@@ -27,20 +27,20 @@
 %            AU_IV_L directly.
 %   E4e spill AU_W's wage-Phillips-curve mining-spillover leg, au_wage_mspill (fixed, PORTED from
 %            production's kappa_spill*share_n_m, wages.mod:44/:50) vs kappa_spill*(AU_N_M/AU_N)(t)
-%            (time-varying, using the twin's own compiled labour-account employment split).
+%            (time-varying, using the auspac's own compiled labour-account employment split).
 %            kappa_spill=0.3908 is READ from production (dynare/au_pac.mod:1692, model_facts.py
-%            confirms it is compiled there) -- it is NOT a compiled twin parameter, so it is a
+%            confirms it is compiled there) -- it is NOT a compiled auspac parameter, so it is a
 %            disclosed literal here, not a set_param_value read. Reader: diff(log(AU_W)) (the flow
 %            the leg is added to -- AU_W has no separately-named growth-rate variable).
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); nl4_e4_t0"
 % NEVER run(). dseries names checked with ismember(nm, s.name), never isfield.
 %
 % ⚠ MATLAB SCRIPT-FUNCTION RULE: every local function used below is defined in ONE block at the
 % very END of this file. Local functions take EXPLICIT ARGS ONLY -- no closures over script vars.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e4_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e4_t0: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks')); addpath(fullfile(root, 'data'));
 global M_ options_
@@ -82,10 +82,10 @@ frep('au_ecm_pac_m (imports ECM PAC speed, READ) = %.10f\n', au_ecm_pac_m);
 wcpi.food = pv('au_cpi_w_food'); wcpi.en = pv('au_cpi_w_en'); wcpi.rent = pv('au_cpi_w_rent'); wcpi.core = 1 - wcpi.food - wcpi.en - wcpi.rent;
 frep('\nE4b COMPILED (READ): au_cpi_w_food=%.6f au_cpi_w_en=%.6f au_cpi_w_rent=%.6f (core=1-sum=%.6f)\n', wcpi.food, wcpi.en, wcpi.rent, wcpi.core);
 
-% ---- E4e: kappa_spill is a PRODUCTION parameter, not compiled in the twin (disclosed literal) ----
+% ---- E4e: kappa_spill is a PRODUCTION parameter, not compiled in the auspac (disclosed literal) ----
 kappa_spill = 0.3908;   % PORT, disclosed: dynare/au_pac.mod:1692 (model_facts.py kappa_spill --prod confirms 0.3908, compiled there)
 au_wage_mspill = pv('au_wage_mspill'); au_g_km = pv('au_g_km');
-frep('\nE4e: kappa_spill=%.4f (PORT, production-only literal, NOT a compiled twin parameter) au_wage_mspill=%.6f (compiled, = kappa_spill*share_n_m=0.02) au_g_km=%.6f\n', ...
+frep('\nE4e: kappa_spill=%.4f (PORT, production-only literal, NOT a compiled auspac parameter) au_wage_mspill=%.6f (compiled, = kappa_spill*share_n_m=0.02) au_g_km=%.6f\n', ...
      kappa_spill, au_wage_mspill, au_g_km);
 assert(abs(au_wage_mspill - kappa_spill*0.02) < 1e-6, 'nl4_e4_t0: au_wage_mspill does not equal kappa_spill*0.02 -- STOP');
 
@@ -95,7 +95,7 @@ REQNAMES = {'AU_HH_COR','AU_IB_NM','AU_IB_M','AU_IH','AU_G','AU_X','AU_IG','AU_I
             'AU_N_M','AU_N','AU_IB_M','AU_DLN_KM','AU_W'};
 
 % ================================================================================ ARM TABLE: 15 LR arms, READ from lr_probe.m's addA table (never typed)
-frep('\n================================================================================\nARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m''s addA table, never typed)\n');
+frep('\n================================================================================\nARM TABLE (15 LR arms, read from auspac/probes/lr_probe.m''s addA table, never typed)\n');
 CLS = shock_defs('class');
 ctabf = fullfile(root, 'probes', 'class_table_report.txt');
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');
@@ -140,7 +140,7 @@ frep('\n========================================================================
 NS = struct();
 KOK = struct('e4a', true, 'e4b', true, 'e4c', true, 'e4e', true, 'e4en', true);   % R121: a block whose reconstruction fails has NO VALID READING
 for Th = [200 400]
-    [initB, innov0B, exonB, lastB] = twin_baseline(Th);
+    [initB, innov0B, exonB, lastB] = auspac_baseline(Th);
     s0 = simul_backward_model(initB, Th, innov0B);
     assert(all(ismember(REQNAMES, s0.name)), 'nl4_e4_t0: one of the required names missing from the R0 backward dseries at T=%d', Th);
     rs = (lastB + 1):(lastB + Th);
@@ -338,7 +338,7 @@ bracket_recon = diff(log([s.AU_IB_M(rs(1)-1).data; s.AU_IB_M(rs).data])) - au_g_
 wedge_e = (kappa_spill*share - au_wage_mspill) .* bracket;
 b.e4e = struct('share', share, 'bracket', bracket, 'bracket_recon', bracket_recon, 'wedge', wedge_e);
 % R122 E4e-N: the SAME kappa loading at launch (X(k)=1), carrying only the TIME VARIATION of N_M/N: wedge = m*(X-1)*bracket,
-% X = (N_M/N)/(N_M/N at the launch quarter rs(1)-1, the twin_baseline launch)
+% X = (N_M/N)/(N_M/N at the launch quarter rs(1)-1, the auspac_baseline launch)
 shareL = s.AU_N_M(rs(1)-1).data / s.AU_N(rs(1)-1).data;
 b.e4en = struct('share', share, 'shareL', shareL, 'wedge', au_wage_mspill*(share/shareL - 1).*bracket);
 end

@@ -9,8 +9,8 @@ The 3x far-edge MAGNITUDE rule is UNCHANGED. R59's D3 kill uses the same lead-lo
 Usage: python3 apply_R58b.py [--apply]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-CT = os.path.join(REPO, 'dd_twin', 'probes', 'class_table_probe.m')
-SB = os.path.join(REPO, 'dd_twin', 'aux', 'check_three_regime.py')
+CT = os.path.join(REPO, 'auspac', 'probes', 'class_table_probe.m')
+SB = os.path.join(REPO, 'auspac', 'aux', 'check_three_regime.py')
 E_CT = [
 ("            if ph_un, tqq = NaN; else, tqq = tq; end\n            R0.(field_key(sh)).(cname) = struct('val', tref, 'q', qused, 'ph_un', ph_un, ...\n                'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', false, 'tq', tqq);",
  "            if ph_un, tqq = NaN; else, tqq = tq; end\n            [lv0, lq0] = lead_lobe(x, W);   % R58b: the LEAD lobe\n            R0.(field_key(sh)).(cname) = struct('val', tref, 'q', qused, 'ph_un', ph_un, ...\n                'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', false, 'tq', tqq, 'lead', lv0, 'leadq', lq0);"),

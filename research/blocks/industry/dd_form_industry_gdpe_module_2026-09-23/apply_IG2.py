@@ -7,7 +7,7 @@ import os, sys
 
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 if '--root' in sys.argv: root = os.path.abspath(sys.argv[sys.argv.index('--root') + 1])
-DD = os.path.join(root, 'dd_twin')
+DD = os.path.join(root, 'auspac')
 SENT = 'ROW IG2 (register 1.-539)'
 
 
@@ -35,7 +35,7 @@ edit('simulation/identities/model.inc', [
      'AU_Q_NM = AU_YER - AU_TLS - AU_SD - AU_Q_M - AU_Q_NMK - AU_Q_DW - AU_Q_AG;   // ROW IG2 (register 1.-539): non-mining MARKET GVA IS THE DEMAND RESIDUAL (P-8, PEER-A sfsup made single-sector). With AU_SD exogenous and ZERO on the projection, GDP(E) = sum GVA + TLS holds EXACTLY in every simulation (the principal\'s invariant, register 1.-527). History: AU_SD is the ABS discrepancy, so this reproduces the ABS market series. AU_SD is EXOGENOUS since IG2 -- its equation AU_SD = AU_Q_WEDGE - AU_TLS is SUPERSEDED and now holds by construction. SUPERSEDED here: exp(AU_QN_NM_L + AU_YHAT_NM_DEM/au_w_qn_nm + AU_QADJ_NM), which made market GVA the accumulator\'s and let every unmatched expenditure dollar leak into the discrepancy\n'
      '\n'
      '[name=\'AU_YHAT_NM_DEM\', type=\'longrun\']\n'
-     'AU_YHAT_NM_DEM = au_w_qn_nm*(log(AU_Q_NM) - AU_QN_NM_L - AU_QADJ_NM);   // ROW IG2: the MARKET DEMAND GAP, DERIVED from the residual -- market GVA against its CES potential, in GDP-weighted units (fraction class). Its 16 readers read it as a gap, as before. Lives HERE, not in supply.mod, because build_sector_layer.m derives AU_QADJ_NM\'s history FROM this gap\'s history after every block has run; supply.mod keeps the accumulator form as the HISTORY LAW. On history the two agree exactly, by AU_QADJ_NM\'s construction. The launch discrepancy and MUP, the calibrated market-potential scalar, reach this equation through AU_QADJ_NM\'s projection in twin_baseline.m\n'),
+     'AU_YHAT_NM_DEM = au_w_qn_nm*(log(AU_Q_NM) - AU_QN_NM_L - AU_QADJ_NM);   // ROW IG2: the MARKET DEMAND GAP, DERIVED from the residual -- market GVA against its CES potential, in GDP-weighted units (fraction class). Its 16 readers read it as a gap, as before. Lives HERE, not in supply.mod, because build_sector_layer.m derives AU_QADJ_NM\'s history FROM this gap\'s history after every block has run; supply.mod keeps the accumulator form as the HISTORY LAW. On history the two agree exactly, by AU_QADJ_NM\'s construction. The launch discrepancy and MUP, the calibrated market-potential scalar, reach this equation through AU_QADJ_NM\'s projection in auspac_baseline.m\n'),
     (SD_EQ, ''),
 ])
 
@@ -48,7 +48,7 @@ edit('blocks/supply.mod', [("  [name='AU_YHAT_NM_DEM']\n",
                             "  [name='AU_YHAT_NM_DEM']\n")])
 
 # ---------------------------------------------------------------- 3. the baseline: AU_SD = 0 on the projection, the launch discrepancy into the market level, MUP
-edit('parity/twin_baseline.m', [
+edit('parity/auspac_baseline.m', [
     ("nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function\n",
      "nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function\n"
      "mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below\n"),
@@ -58,10 +58,10 @@ edit('parity/twin_baseline.m', [
     ("            yup = str2double(tyr{1}); nadd = str2double(tnr{1});\n",
      "            yup = str2double(tyr{1}); nadd = str2double(tnr{1});\n"
      "            tmr = regexp(ctx, '(?m)^MUP_REF=([-+0-9.eE]+)', 'tokens', 'once'); if ~isempty(tmr), mup = str2double(tmr{1}); end\n"),
-    ("    if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); calsrc = 'environment'; end\n",
-     "    if ~isempty(getenv('TWIN_REBASE_NADD')), nadd = str2double(getenv('TWIN_REBASE_NADD')); calsrc = 'environment'; end\n"
-     "    if ~isempty(getenv('TWIN_REBASE_MUP')),  mup  = str2double(getenv('TWIN_REBASE_MUP'));  calsrc = 'environment'; end\n"
-     "    assert(isfinite(mup), 'twin_baseline rebase: TWIN_REBASE_MUP / MUP must be numeric');\n"),
+    ("    if ~isempty(getenv('AUSPAC_REBASE_NADD')), nadd = str2double(getenv('AUSPAC_REBASE_NADD')); calsrc = 'environment'; end\n",
+     "    if ~isempty(getenv('AUSPAC_REBASE_NADD')), nadd = str2double(getenv('AUSPAC_REBASE_NADD')); calsrc = 'environment'; end\n"
+     "    if ~isempty(getenv('AUSPAC_REBASE_MUP')),  mup  = str2double(getenv('AUSPAC_REBASE_MUP'));  calsrc = 'environment'; end\n"
+     "    assert(isfinite(mup), 'auspac_baseline rebase: AUSPAC_REBASE_MUP / MUP must be numeric');\n"),
     ("\ninnov0 = dseries(X0, last+1, exon);\n",
      "\n% ⭐ ROW IG2 (register 1.-539): THE DISCREPANCY IS ZERO ON THE PROJECTION, IN EVERY res_carry MODE. AU_SD is exogenous (history = the ABS\n"
      "% discrepancy) and market GVA is the demand residual, so AU_SD = 0 makes GDP(E) = sum GVA + TLS exact. The LAUNCH discrepancy moves into the\n"
@@ -71,14 +71,14 @@ edit('parity/twin_baseline.m', [
      "% No assert on a model that still carries AU_SD as endogenous: the sector probe's ENFORCED discrepancy wall (Check SEC S5) is the guard.\n"
      "jsd = find(strcmp(exon, 'AU_SD'), 1);\n"
      "if ~isempty(jsd)\n"
-     "    jqn = find(strcmp(exon, 'AU_QADJ_NM'), 1); assert(~isempty(jqn), 'twin_baseline ROW IG2: AU_QADJ_NM is not an exogenous of the joint model');\n"
+     "    jqn = find(strcmp(exon, 'AU_QADJ_NM'), 1); assert(~isempty(jqn), 'auspac_baseline ROW IG2: AU_QADJ_NM is not an exogenous of the joint model');\n"
      "    sdl = dbase_full{'AU_SD'}(last).data; qnl = dbase_full{'AU_Q_NM'}(last).data;\n"
-     "    assert(isfinite(sdl) && isfinite(qnl) && qnl > 0 && qnl + sdl > 0, 'twin_baseline ROW IG2: no finite launch AU_SD / AU_Q_NM');\n"
+     "    assert(isfinite(sdl) && isfinite(qnl) && qnl > 0 && qnl + sdl > 0, 'auspac_baseline ROW IG2: no finite launch AU_SD / AU_Q_NM');\n"
      "    X0(:, jsd) = 0;\n"
      "    X0(:, jqn) = X0(:, jqn) + log((qnl + sdl)/qnl) + mup;\n"
-     "    fprintf('twin_baseline ROW IG2: AU_SD -> 0 on the projection (launch %.4f $bn into the market level, AU_QADJ_NM %+.6f) and MUP %+.6f\\n', sdl, log((qnl + sdl)/qnl), mup);\n"
+     "    fprintf('auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch %.4f $bn into the market level, AU_QADJ_NM %+.6f) and MUP %+.6f\\n', sdl, log((qnl + sdl)/qnl), mup);\n"
      "elseif mup ~= 0\n"
-     "    error('twin_baseline ROW IG2: a MUP is set but AU_SD is not an exogenous of this model -- the calibration belongs to an IG2 model');\n"
+     "    error('auspac_baseline ROW IG2: a MUP is set but AU_SD is not an exogenous of this model -- the calibration belongs to an IG2 model');\n"
      "end\n"
      "\ninnov0 = dseries(X0, last+1, exon);\n"),
 ])
@@ -92,8 +92,8 @@ edit('probes/unconditional_close.m', [
      "mupOn = ismember('AU_SD', M_.exo_names); wqn_uc = M_.params(strcmp(M_.param_names, 'au_w_qn_nm'));\n"),
     ("yup = 0; nadd = 0;\nfprintf(fid,'unconditional_close",
      "yup = 0; nadd = 0; mup = 0;\nfprintf(fid,'unconditional_close"),
-    ("    M_.params = P0; setenv('TWIN_REBASE_YUP', sprintf('%.10g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.10g', nadd));\n",
-     "    M_.params = P0; setenv('TWIN_REBASE_YUP', sprintf('%.10g', yup)); setenv('TWIN_REBASE_NADD', sprintf('%.10g', nadd)); setenv('TWIN_REBASE_MUP', sprintf('%.10g', mup));\n"),
+    ("    M_.params = P0; setenv('AUSPAC_REBASE_YUP', sprintf('%.10g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.10g', nadd));\n",
+     "    M_.params = P0; setenv('AUSPAC_REBASE_YUP', sprintf('%.10g', yup)); setenv('AUSPAC_REBASE_NADD', sprintf('%.10g', nadd)); setenv('AUSPAC_REBASE_MUP', sprintf('%.10g', mup));\n"),
     ("    g = @(v) sim0{v}(rs).data; yg = g('AU_Y_GAP'); ug = g('AU_U_GAP');\n",
      "    g = @(v) sim0{v}(rs).data; yg = g('AU_Y_GAP'); ug = g('AU_U_GAP'); mg = g('AU_YHAT_NM_DEM');\n"),
     ("    if abs(100*yg(end)) < 0.005 && abs(ug(end)) < 0.005, break, end\n",
@@ -110,9 +110,9 @@ edit('probes/unconditional_close.m', [
      "if all(isfinite(PAIR(2,:))), fprintf(fcal,'YUP_REF=%.12g\\nNADD_REF=%.12g\\nterminal_REF_Y_GAP_pct=%+.6f\\nterminal_REF_U_GAP_pp=%+.6f\\n', PAIR(2,1), PAIR(2,2), PAIR(2,3), PAIR(2,4)); end\n"
      "if mupOn && all(isfinite(PAIR(2,:))), fprintf(fcal,'MUP_REF=%.12g\\nterminal_REF_YHAT_NM_DEM_x100=%+.6f\\n', PAIR(2,5), PAIR(2,6)); end   % ROW IG2 (register 1.-539)\n"
      "if mupOn, fprintf(fcal,'MUP=%.12g\\nterminal_YHAT_NM_DEM_x100=%+.6f\\n', PAIR(1,5), PAIR(1,6)); end\n"),
-    ("fprintf(fid,'\\nCALIBRATED: TWIN_REBASE_YUP=%.10g TWIN_REBASE_NADD=%.10g ",
+    ("fprintf(fid,'\\nCALIBRATED: AUSPAC_REBASE_YUP=%.10g AUSPAC_REBASE_NADD=%.10g ",
      "fprintf(fid,'\\nROW IG2 (register 1.-539): MUP=%.10g, terminal market gap x100 %+.6f%s\\n', mup, 100*mg(end), repmat(' (not iterated: pre-IG2 model)', 1, ~mupOn));\n"
-     "fprintf(fid,'\\nCALIBRATED: TWIN_REBASE_YUP=%.10g TWIN_REBASE_NADD=%.10g "),
+     "fprintf(fid,'\\nCALIBRATED: AUSPAC_REBASE_YUP=%.10g AUSPAC_REBASE_NADD=%.10g "),
 ], sent=True)
 
 # ---------------------------------------------------------------- 5. Check RC S5

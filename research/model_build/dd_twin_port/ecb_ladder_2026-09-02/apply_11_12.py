@@ -3,14 +3,14 @@
 (class_bands.txt: eps_i/i10y_ann_pp FR-BDF 0.108..0.275 with #REGIME rows; i10y_ann_pp@AU 0.20..0.40) finally have a cell to score.
 CLASS-TABLE ONLY: shock_legs.m's LEGS table is shared with the equivalence battery, which reads certificate columns, and the certificate
 carries no 10-year column -- so the leg is appended inside class_table_probe.m, never to shock_legs.m. Object = monetary_irf.m's own
-class-band scoring (`x = 4*twin_i10y_peak`, annualised pp from AU_I10Y_GAP in %/q). P1 is restated: shock_legs' legs must be the table's
+class-band scoring (`x = 4*auspac_i10y_peak`, annualised pp from AU_I10Y_GAP in %/q). P1 is restated: shock_legs' legs must be the table's
 PREFIX and every extra leg must be on the explicit CT_ONLY list (a guard that an unintended leg cannot ride in). The R0 leg loop reads a
-certificate column only when the certificate HAS it. Also adds the leg's label to make_twin_regime_table.py. ⚠ Moves D2's denominator ONCE.
+certificate column only when the certificate HAS it. Also adds the leg's label to make_auspac_regime_table.py. ⚠ Moves D2's denominator ONCE.
 Usage: python3 apply_11_12.py [--apply]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-CT = os.path.join(REPO, 'dd_twin', 'probes', 'class_table_probe.m')
-TT = os.path.join(REPO, 'dd_twin', 'aux', 'make_twin_regime_table.py')
+CT = os.path.join(REPO, 'auspac', 'probes', 'class_table_probe.m')
+TT = os.path.join(REPO, 'auspac', 'aux', 'make_auspac_regime_table.py')
 E_CT = [
 ("[LEGS0, SHADOW0] = shock_legs(rs0);\n",
  "[LEGS0, SHADOW0] = shock_legs(rs0);\n"

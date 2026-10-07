@@ -1,0 +1,83 @@
+# auspac_irf_pin.txt — the Check U ratchet (auspac/aux/check_auspac_irf.py, §1.-119).
+# PIN-CLASS: ADJUDICATED
+# PIN-CLASS-WHY: HISTORICAL/file|option|value -- a prose-claim verdict
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
+#
+# Section 2 sweeps every prose statement of an AUSPAC option's DEFAULT and compares it with the
+# LIVE assignment. Detection is DELIBERATELY OVER-INCLUSIVE, by the Check M / Check J / Check T
+# doctrine: a detector tuned to avoid false positives on English would have missed the sentence
+# it exists because of (auspac_baseline.m said `DEFAULT 'none'` eighty lines above
+# `res_carry = 'hosts'`). So every candidate is adjudicated ONCE, here, by hand, and the guard
+# then fires on the NEXT case instead of restating the known ones.
+#
+# FORMAT   <verdict>   <file>|<line>|<option>|<declared-value>     # why
+#      or  <verdict>   <file>|<option>|<declared-value>            # line-independent form,
+#                                                                    survives edits above it
+# VERDICTS HISTORICAL  a dated record of its own pass — a probe header, a probe report string,
+#                      or a dated README/register entry. The repo's doctrine is that history is
+#                      never rewritten; a line written in August quoting August's default is a
+#                      record, not an error.
+#          SCOPED      the detector fired on text that is not a default declaration at all
+#                      (a section number, a quotation, a counterfactual)
+#          SUPERSEDED  a live doc deliberately quoting an old default, marked at the site
+#          OPEN        a live contradiction — Check U FAILS until it is fixed or re-adjudicated
+#
+# ⚠ THE LINE NUMBER IS PART OF THE KEY IN THE LONG FORM. Editing a file above a pinned line
+# retires its pin and forces re-adjudication. Use the SHORT (line-independent) form only where
+# the claim is stable prose in a dated record that will not be edited — which is why every
+# HISTORICAL entry below uses it.
+#
+# --------------------------------------------------------------------------------------------
+# FIRST ADJUDICATION, 2026-08-23 (§1.-119). Eight candidates, ZERO of them live defects: the
+# live defects this pass found were all in files Check U's section 2a checks unconditionally
+# (auspac_baseline.m) or in report prose that section 2 cannot see at all (the "all residuals zero
+# except the shock" class, corrected at the generator this pass). That is worth recording
+# honestly — section 2b's ratchet found nothing new on its first run, and its value is
+# prospective.
+
+# -- the trap ledger's own dated §1.-105 entry. Superseded in place by the README's §1.-118
+#    entry (line ~1311), which states the flip. Historical; not rewritten.
+HISTORICAL   auspac/README.md|res_carry|none                          # §1.-105 dated entry
+
+# -- probe HEADERS: each is the dated record of its own pass (rule P24 §0.1 excludes probes/
+#    from this pass's predicate for exactly this reason).
+HISTORICAL   auspac/probes/baseline_residual_probe.m|res_carry|none   # §1.-105 probe header
+HISTORICAL   auspac/probes/pf_ramp_convention_probe.m|res_carry|none  # §1.-106 probe header
+HISTORICAL   auspac/probes/pf_seed_convention_probe.m|res_carry|none  # §1.-106 probe header
+HISTORICAL   auspac/probes/res_window_probe.m|res_window|1            # §1.-106 probe header
+
+# -- probe REPORT STRINGS. ⚠ These differ in kind from a comment and it is recorded rather than
+#    glossed: they are `frep` arguments, so re-running the probe RE-EMITS the stale sentence
+#    into a fresh report with today's run stamp. They are still dated diagnostics of their own
+#    pass (§1.-83, §1.-113) and neither probe is in the battery, so nothing reads them as
+#    current state — but a reader who re-runs one gets a today-stamped false statement.
+#    Named in FINDINGS_P24.md §4 as a deferred item, not silently accepted.
+HISTORICAL   auspac/probes/eff_regime_probe.m|trend|false             # §1.-83 report string
+HISTORICAL   auspac/probes/pf_wedge520_probe.m|res_carry|none         # §1.-113 report string
+
+# -- detector false positive: "§1.-106 -> §1.-107. When res_carry gained a default at §1.-106"
+#    is a sentence about WHEN the option gained a default, not a statement of its value; the
+#    "1" the detector read is a section number.
+SCOPED       auspac/probes/pf_phase2_probe.m|res_carry|1              # section number, not a value
+
+# --------------------------------------------------------------------------------------------
+# S1 PER-VINTAGE RETIREMENTS, 2026-08-31 (the mechanism the section-1 design note named:
+# key = S1|<label>|<quoted-text>, so each pin retires exactly ONE vintage of one claim and
+# self-expires the moment the document's number changes). All five below are rows of
+# research/paper_rdp/dd_twin_rdp_2026-08-23/FINDINGS_P40_P44.md — a DATED findings memo, a record of its
+# own 08-23 pass. History is never rewritten; the LIVE claims (README.md, S02_overview.tex,
+# S11_properties.tex) were corrected to the RBA1-vintage values in the same session instead.
+HISTORICAL   S1|findings T1 miss count|10       # 08-23 memo; live 14 after RBA1 (§1.-221)
+HISTORICAL   S1|findings localised count|20     # 08-23 memo; live 25
+HISTORICAL   S1|findings multi-source|5         # 08-23 memo; live 0
+HISTORICAL   S1|findings HH_COR chains|5        # 08-23 memo; live 1
+HISTORICAL   S1|findings ruled chains|5         # 08-23 memo; live 1

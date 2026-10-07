@@ -12,9 +12,9 @@ twin recompiled OK (by the runner): endo 373 | exo 122 | param 738
 --- C9 SCOPE (real repo /Users/davidstephan/Documents/AUSPAC), measured at START ---
   hash-object consumption_joint.mod = 737d70bf9331ce2db74b1ced8e85d0b3292debca
   twin_model_object.json: generated=2026-09-06T17:16:40 mod_sha1=737d70bf9331ce2db74b1ced8e85d0b3292debca (== hash-object: 1)
-  no dd_twin/model/*.mod newer than the stamp (no battery in flight): 1 -- NEWER mtime but HEAD-identical content (a restore, not a battery): consumption_joint_mce.mod
+  no auspac/model/*.mod newer than the stamp (no battery in flight): 1 -- NEWER mtime but HEAD-identical content (a restore, not a battery): consumption_joint_mce.mod
   git status --porcelain: 11 non-empty line(s), 3 non-`??` (START; == END asserted below)
-     M dd_twin/probes/p38_twin_ugap_probe.m
+     M auspac/probes/p38_auspac_ugap_probe.m
      M research/model_build/dd_twin_port/ecb_ladder_2026-09-02/DIGEST_3_8_LABOUR_UGAP_3_8A.md
      M research/model_build/dd_twin_port/ecb_ladder_2026-09-02/p38_twin_ugap_report_3_8A.txt
   C9 (at START) PASS=1
@@ -24,10 +24,10 @@ twin recompiled OK (by the runner): endo 373 | exo 122 | param 738
   ✗ S3: OPEN DEFECT eps_tot_perm/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
 CHECK Z: FAIL (41 finding(s))
 
-  sha1 dd_twin/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee
-  sha1 dd_twin/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78
-  sha1 dd_twin/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966
-  sha1 dd_twin/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63
+  sha1 auspac/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee
+  sha1 auspac/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78
+  sha1 auspac/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966
+  sha1 auspac/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63
 
 --- C8: dbase integrity pre-flight (tail spread <= 1 quarter) ---
   AU_N         last non-NaN = 2026Q1 (tail gap 0 q)
@@ -111,7 +111,7 @@ DERIVED floors: K_ugap=2.5000->5.000e-09 | K_nlevel=2.0000->4.000e-09 | K_lfp=2.
   K_dnm=3.767400->7.535e-09 | floor_cumN=1.011e-08 | K_target=2.0000->4.000e-09 | K_nhat=3.0000->6.000e-09 |
   K_piwgap=202.0000->4.040e-07 | K_pqtarget=2.0100->4.020e-09 | K_pqo=3.0000->6.000e-09
 
-C-P8PROV (the two sides of P8 come from DIFFERENT files): twin side = dd_twin/parity/equivalence_legs.csv field 5 (twin) ; cert side = research/comparators/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=1
+C-P8PROV (the two sides of P8 come from DIFFERENT files): twin side = auspac/parity/equivalence_legs.csv field 5 (twin) ; cert side = research/comparators/standard_shocks_2026-08-19/csv/<shock>.csv col unemployment_gap_pp -- PASS=1
 
 C5 reproduction targets (RE-READ, never typed): eps_ustar Q1 AU_U_GAP=1.026320213128300 (equivalence_legs.csv) | eps_pop_bar Q1 AU_U_GAP=0.989851526634844
   eps_ustar Q6 AU_U_GAP=-3.115859e-01 AU_PIW_GAP=5.205384e-02 (SHIPPED.txt:106, regexp)
@@ -430,10 +430,10 @@ P8 (stated arithmetic, not a run) @Q6: AU_U_GAP twin=-0.316497 [equivalence path
   ✗ S3: OPEN DEFECT eps_tot_perm/policy_rate_qtr_pp -- the ratchet is at ZERO; fix or rule it
 CHECK Z: FAIL (41 finding(s))
 
-  sha1 dd_twin/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee (== START: 1)
-  sha1 dd_twin/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78 (== START: 1)
-  sha1 dd_twin/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966 (== START: 1)
-  sha1 dd_twin/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63 (== START: 1)
+  sha1 auspac/aux/equivalence_pin.txt = c8f48c4dc845e15cebbd7ab2aa82cc23819294ee (== START: 1)
+  sha1 auspac/parity/equivalence_legs.csv = 319c5cfb0abbe0a0c903a2a9fb74f4b87521fd78 (== START: 1)
+  sha1 auspac/parity/biphasic_legs.csv = 9b9bf611584b2a528d5d01b9d0c94c17c932d966 (== START: 1)
+  sha1 auspac/aux/identity_history_pin.txt = 13adc70e3aa9c2615e2a949ba2e4ae682bd3bd63 (== START: 1)
   all four pins/legs byte-identical START==END: 1
 
 P38b: MEASURED -- eps_ustar AU_U_GAP@Q1=+1.026320e+00 AU_U_GAP@Q6=-3.115859e-01 | eps_pop_bar AU_U_GAP@Q1=+9.898515e-01 AU_U_GAP@Q6=-3.164968e-01 | all identities PASS both shocks, C9/C11 stable

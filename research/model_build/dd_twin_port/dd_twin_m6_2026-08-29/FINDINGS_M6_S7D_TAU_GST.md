@@ -163,7 +163,7 @@ verdict surviving on reasons nobody re-checks.* Corrected in place.
 ## §7 ⚠ A HARNESS ERROR OF MY OWN THAT COST ~20 MINUTES — AND IT PRINTED A REASSURING MESSAGE
 
 My first battery launch was
-`rm -f dd_twin/S7D2.done dd_twin/S7D2_*.log && … && nohup zsh run_step.sh S7D2 & ; echo "launched"`.
+`rm -f auspac/S7D2.done auspac/S7D2_*.log && … && nohup zsh run_step.sh S7D2 & ; echo "launched"`.
 In zsh an **unmatched glob is a hard error**, so `rm` failed on `S7D2_*.log` (no such files yet),
 the `&&` chain died, `run_step.sh` **never ran** — and the trailing `echo`, a separate statement not
 conditioned on the launch, printed **"launched S7D2"**. I polled a battery that did not exist.

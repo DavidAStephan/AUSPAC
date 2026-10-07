@@ -1,0 +1,26 @@
+== S7J2 BLOCK CHECK (financial) ==
+auspac/S7J2_block.log:0
+auspac/S7J2_joint.log:0
+build_joint: consumption_joint compiled (278 endo, 102 exo)
+auspac/blocks/financial_block_report.txt    FINANCIAL BLOCK: PORTED
+-- CHECK B --
+==== SUMMARY ====
+  block       states present   REPRODUCED      sign   missing  comparator
+  c                   100.0%        99.6%     13/13         0  LIVE
+  ib_nm                99.5%        98.9%     12/12         1  DORM-RESYNC
+  ih                  100.0%       100.0%     11/11         0  DORM-RESYNC
+  n_nm                100.0%       100.0%       8/8         0  DORM-RESYNC
+  pQ_nm               100.0%       100.0%     16/16         0  LIVE
+  ib_m                100.0%       100.0%       4/4         0  LIVE
+  MEAN(LIVE)          100.0%        99.9%     33/33         0  <== THE FIDELITY NUMBER
+  MEAN(RESYNC)           99.8%        99.6%     31/31         1  <== the DORMANT three, ratcheted separately
+  (all six)            99.9%        99.8%                      memo only -- NOT the acceptance number
+  ⚖ 3 block(s) DORMANT-RESYNCED (ib_nm, ih, n_nm): the comparator is
+     production's OWN h REGENERATED at production's LIVE PAC coefficients
+     (auspac/aux/regen_prod_h.py, validated < 1e-12 against the frozen literals).
+     ⚠ STILL DORMANT: REGIME=0 runs the analytical kappa_pac_* form, so a perfect
+     score here is NOT evidence that production's live expectation is reproduced.
+     They are RATCHETED (they now have an arithmetically correct acceptance test)
+     but are NEVER averaged into MEAN(LIVE), which stays the headline fidelity number.
+  ** REPRODUCED is the fidelity number. STATES PRESENT is not -- mining is 97.6% present
+CHECK B: PASS

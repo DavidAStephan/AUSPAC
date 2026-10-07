@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""dh3_theta_h_fit.py -- DH3.2: the elasticity of hours per worker to the output gap, estimated on the twin's OWN history
-(dd_twin/data/dbase_updated.mat, the pilot's database: AU_H_GAP = ABS hours per worker vs its broken deterministic trend, FRACTION;
+"""dh3_theta_h_fit.py -- DH3.2: the elasticity of hours per worker to the output gap, estimated on the auspac's OWN history
+(auspac/data/dbase_updated.mat, the pilot's database: AU_H_GAP = ABS hours per worker vs its broken deterministic trend, FRACTION;
 AU_Y_GAP = the model's output gap, FRACTION). R89/R133: theta_h is ADOPTED iff |t| >= 1.96 on the pre-registered specification (S1).
 Specifications (all printed; S1 is the one that decides, chosen before the run in PREREG_DH3.md):
   S1  h_t = rho*h_{t-1} + b*y_{t-1} + c        theta_h = b/(1-rho)  (delta-method s.e.)  -- the same lag structure as the live target leg
@@ -10,7 +10,7 @@ Cross-check (not a decision): the heads gap n_t = AU_N_LEVEL on y_t, S1 and S2 f
 is acyclical. Writes evidence/dh3/theta_h_fit.txt."""
 import numpy as np, scipy.io as sio, pathlib
 R = pathlib.Path(__file__).resolve().parents[3]
-d = sio.loadmat(str(R/'dd_twin'/'data'/'dbase_updated.mat'), squeeze_me=True, struct_as_record=False)
+d = sio.loadmat(str(R/'auspac'/'data'/'dbase_updated.mat'), squeeze_me=True, struct_as_record=False)
 names = [str(x).strip() for x in d['NAMES__']]; DATA = np.asarray(d['DATA__'], float)
 init = d.get('INIT__'); freq = d.get('FREQ__')
 def col(n): return DATA[:, names.index(n)]

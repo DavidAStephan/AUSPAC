@@ -3,8 +3,8 @@
 % MATLAB's own profiler on ONE ramp call settles it. No hypothesis is being tested here.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 set(0,'DefaultFigureVisible','off');
-root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'dd_twin');
-assert(isfolder(root), 'fb5: dd_twin not at %s', root);
+root = fullfile(fileparts(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))))), 'auspac');
+assert(isfolder(root), 'fb5: auspac not at %s', root);
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes')); addpath(fullfile(root,'model'));
 global M_ options_ %#ok<NUSED>
 cd(fullfile(root,'model'));
@@ -25,12 +25,12 @@ for k = ix(1:min(22, numel(ix)))
 end
 fprintf('FB5 self-time shown: %.2f s of %.2f s elapsed\n', tot, el);
 
-% line-level detail for pf_solve_twin: which lines hold the 23 s of self time?
-k = find(strcmp({p.FunctionTable.FunctionName}, 'pf_solve_twin'), 1);
+% line-level detail for pf_solve_auspac: which lines hold the 23 s of self time?
+k = find(strcmp({p.FunctionTable.FunctionName}, 'pf_solve_auspac'), 1);
 if ~isempty(k)
     L = p.FunctionTable(k).ExecutedLines;    % [line, hits, total time]
     [~, jx] = sort(L(:,3), 'descend');
-    fprintf('FB5LINE  pf_solve_twin hot lines (line, hits, seconds)\n');
+    fprintf('FB5LINE  pf_solve_auspac hot lines (line, hits, seconds)\n');
     for q = jx(1:min(14, numel(jx)))'
         fprintf('FB5LINE  line %4d  hits %7d  %8.2f s\n', L(q,1), L(q,2), L(q,3));
     end

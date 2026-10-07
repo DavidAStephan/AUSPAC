@@ -1,9 +1,9 @@
 % w3e_horizon_probe -- P-W2 (SPEC_W3E_DIAG.md sec1(e)). Tests whether wall W3e's ratio is a property of
 % the MODEL or an artefact of the T=200/PESTAR-at-2T=400 construction (candidate G1, "guard defect").
-% Construction BYTE-IDENTICAL to pf_gates_twin.m's W3 (:36-51,123-131,621-649) at each horizon.
-% NO MODEL CHANGE -- a diagnosis instrument, kept OUT of dd_twin/probes.
+% Construction BYTE-IDENTICAL to pf_gates_auspac.m's W3 (:36-51,123-131,621-649) at each horizon.
+% NO MODEL CHANGE -- a diagnosis instrument, kept OUT of auspac/probes.
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare matlab>'); addpath('<this dir>'); w3e_horizon_probe"
 % NEVER run(). Runs on the REAL tree (A0) only per the spec's ordered plan step 3; A1/A2 (step 5) are
 % run the SAME way from a scratch clone, only if P-W2's own A0 run measures s > 2%%.
@@ -13,7 +13,7 @@
 % earlier arms' already-computed results. A VOID arm is reported plainly and is itself a STOP signal
 % for the ordered plan (spec sec1(e) STOP rules) -- this script does not silently work around it.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w3e_horizon_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'w3e_horizon_probe: CWD must be auspac/model');
 root = fileparts(pwd);
 addpath(root); addpath(fullfile(root, 'parity'));
 outdir = fileparts(mfilename('fullpath'));
@@ -77,15 +77,15 @@ if isfield(results, 'Ha') && results.Ha.ok
             end
         end
     catch ME
-        % ⚠ pf_solve_twin.m:136's uref-length assert is the named risk. MEASURED (read, not run): S200.a.Xall/
+        % ⚠ pf_solve_auspac.m:136's uref-length assert is the named risk. MEASURED (read, not run): S200.a.Xall/
         % a.Xbase are built at 2*T=400 rows by pf_exhibit_setup.m:126 REGARDLESS of the eventual solve horizon,
-        % and pf_uref_twin sizes a.uref off size(a.Xbase,1) -- so a solve at Tn=260 <= 400 should NOT trip the
+        % and pf_uref_auspac sizes a.uref off size(a.Xbase,1) -- so a solve at Tn=260 <= 400 should NOT trip the
         % assert. If it fires anyway (measured live, not assumed), this is caught and reported PLAINLY rather
         % than "rebuilt": rebuilding would mean re-deriving a.Xbase/a.uref at a horizon this script did not
         % otherwise need, which is exactly the H-c construction (pf_exhibit_setup(260)) done for a different
         % reason -- so no separate "rebuild at 260" is implemented here; H-c already covers that ground.
         frep('  ARM H-b: ABORTED -- %s\n', getReport(ME, 'basic', 'hyperlinks', 'off'));
-        frep('  If this is pf_solve_twin.m:136''s uref-length assert: NOT rebuilt here (never pad; H-c already\n');
+        frep('  If this is pf_solve_auspac.m:136''s uref-length assert: NOT rebuilt here (never pad; H-c already\n');
         frep('  re-derives the map at 2T=520, which is the only non-padding way to extend the reference).\n');
         results.Hb = struct('ok', false);
     end
@@ -223,9 +223,9 @@ fprintf('w3e_horizon_probe -> %s\n', out);
 % ============================================================================ LOCAL FUNCTIONS (script-
 % local, at the END, explicit args, no closure over script variables).
 function [ooP, dP, aP] = w3e_solve_permanent(T, a, bfull, xnames, ooC)
-% the W3 permanent shock, byte-identical to pf_gates_twin.m:123-131, at horizon T using the SUPPLIED
+% the W3 permanent shock, byte-identical to pf_gates_auspac.m:123-131, at horizon T using the SUPPLIED
 % (a, bfull) -- so the caller controls whether PESTAR/the map come from THIS horizon's own setup or a
-% DIFFERENT one held fixed (H-b's whole point). xnames is S.xnames (a FIELD OF S, not of a -- pf_map_twin
+% DIFFERENT one held fixed (H-b's whole point). xnames is S.xnames (a FIELD OF S, not of a -- pf_map_auspac
 % never stores the exogenous NAME list on `a` itself, only the by-position map a.x2p). ooC is the
 % CALLER'S already-solved control (pf_solve_ramp), reused as the shocked solve's guess -- never
 % recomputed here, which would double every control solve's cost for no reason.
@@ -236,11 +236,11 @@ if isempty(ipc)
 end
 aP = a; aP.Xall(1, ipc) = aP.Xall(1, ipc) + pshk;
 bP = bfull; bP.guess = ooC.endo_simul;
-[ooP, dP] = pf_solve_twin(T, aP, bP);
+[ooP, dP] = pf_solve_auspac(T, aP, bP);
 end
 
 function r = w3e_ratios_from_solve(ooC, ooP, S, T, Wrev, hostnames)
-% recompute the SIX hosts' peak/ratio from an already-solved (ooC, ooP) pair, exactly pf_gates_twin.m's
+% recompute the SIX hosts' peak/ratio from an already-solved (ooC, ooP) pair, exactly pf_gates_auspac.m's
 % W3e loop (:626-649), returned as a struct keyed by host name.
 global M_
 pen = M_.endo_names(S.a.ipe);

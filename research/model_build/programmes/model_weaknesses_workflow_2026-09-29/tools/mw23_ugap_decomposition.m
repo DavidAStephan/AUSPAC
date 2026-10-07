@@ -1,4 +1,4 @@
-% mw23_ugap_decomposition -- ROW MW2.3 part A (register §1.-701), MEASUREMENT ONLY on the live tree (CWD dd_twin/model, by name).
+% mw23_ugap_decomposition -- ROW MW2.3 part A (register §1.-701), MEASUREMENT ONLY on the live tree (CWD auspac/model, by name).
 % The u-gap law (consumption_joint.mod): AU_U_GAP = 100*(1 - UBAR_EFF/100)*(1 - exp(N_LEVEL - phi*LFP_GAP)), N_LEVEL = log(AU_N) - NSTAR.
 % Linearised on the shocked-minus-no-shock deviation: du ~ -100*(1 - ubar)*(dlog N - dNSTAR - phi*dLFP). dlog N is split by industry
 % with each industry's launch-quarter share of AU_N; the remainder row shows the linearisation error. Arms: eps_g (res_AU_G, one-quarter
@@ -10,7 +10,7 @@ T = 200; H = [1 2 3 4 5 6 8 10 12 16 20];
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0 = M_.params; pv = @(n) M_.params(strcmp(M_.param_names, n));
-[init, innov0, exon, last, ~] = twin_baseline(T); rs = (last+1):(last+T); L = last+1;
+[init, innov0, exon, last, ~] = auspac_baseline(T); rs = (last+1):(last+T); L = last+1;
 % the industries that sum to AU_N (read from the model's own AU_N equation)
 eqs = fileread('consumption_joint.mod'); m = regexp(eqs, '\[blockname='''',name=''AU_N''[^\]]*\]\s*\n\s*AU_N\s*=\s*([^;]+);', 'tokens', 'once');
 assert(~isempty(m), 'AU_N equation not found'); parts = regexp(m{1}, 'AU_[A-Z_]+', 'match'); parts = unique(parts, 'stable');

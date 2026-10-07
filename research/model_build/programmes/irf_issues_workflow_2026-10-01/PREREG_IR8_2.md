@@ -2,7 +2,7 @@
 # Pre-registration: IR8.2 — real rates on core inflation, and the import mirror of the trading gain (R185, R187)
 
 ## §0 The object
-`dd_twin/model/apply_real_income_core.m` (new; `staged/`), called by `build_joint.m` and `build_joint_pf.m` right after
+`auspac/model/apply_real_income_core.m` (new; `staged/`), called by `build_joint.m` and `build_joint_pf.m` right after
 `apply_tg_income`. It is LIVE-ONLY at the joint level: DH5.2's idiom, with no block, block estimate, history or belief companion touched.
 Three edits, each anchor asserted exactly once:
 - **(b1)** `AU_HH_TARGET`: `AU_PI_GAP*au_c_tw_pi_live` → `(AU_PI_AU_CORE-AU_PIBAR)*au_c_tw_pi_live`.

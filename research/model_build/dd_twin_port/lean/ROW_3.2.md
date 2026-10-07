@@ -1,8 +1,8 @@
 <!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin mod_sha1: f0d889d0778b (pre-build) | repo-head: fe0c3b92 | written: 2026-09-11 -->
 # ROW 3.2 — AU_PV_I_UIP SOLO: PRODUCTION'S UIP OBJECT REPLACES THE CALIBRATED SHORTCUT
 Tag: L63A (the landing battery; `L63R` restores on a revert)
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
-Files: dd_twin/blocks/financial.mod, dd_twin/blocks/financial.m, dd_twin/parity/monetary_irf.m, dd_twin/parity/pf_monetary_irf.m, dd_twin/parity/hyb_monetary_irf.m, dd_twin/parity/repin_ruled_row.m, dd_twin/parity/repin_ruled_row_control.m
+Clauses: auspac/aux/STANDING_CLAUSES.md @ 2e6547d5fb1a
+Files: auspac/blocks/financial.mod, auspac/blocks/financial.m, auspac/parity/monetary_irf.m, auspac/parity/pf_monetary_irf.m, auspac/parity/hyb_monetary_irf.m, auspac/parity/repin_ruled_row.m, auspac/parity/repin_ruled_row_control.m
 Snapshot: research/model_build/dd_twin_port/lean/snap_3.2/
 ## Object
 **Tier 3's first row, solo** (§1.-324: never a joint stage). Build `apply_3_2.py --apply` (6 + 8 anchors, dry run clean
@@ -43,7 +43,7 @@ copy of the two `financial` files from `snap_3.2/`; the instrument (verb, contro
 | # | MET? + evidence |
 |---|---|
 | M0 | **MET** — HY `−au_s_uip*AU_I10Y_GAP` = −3.457411e-02 = **100.0427 %** of −3.455935e-02; price leg −0.0427 %; residual −3.5e-17 (M0 report :92-97) ⇒ R30 filed |
-| P1 | **MET on endo** — 375 endo / 122 exo (`dryrun_pilot.log:6112`) vs 374 / 122 (`dd_twin/L62A.done:35`); param **NOT MEASURED**; PILOT GATE ALL PASS; C1–C3 printed (`:4117`, `:4134`), none aborted |
+| P1 | **MET on endo** — 375 endo / 122 exo (`dryrun_pilot.log:6112`) vs 374 / 122 (`auspac/L62A.done:35`); param **NOT MEASURED**; PILOT GATE ALL PASS; C1–C3 printed (`:4117`, `:4134`), none aborted |
 | P2 | **R0 MET** — `irf_s(1) = +4.170741e-05` ∈ [0, 1e-4], BREACHED unarmed (`dryrun_pilot.log:6400-6401`) — the joint spec's own no-Part-D figure; PF and HY **NOT MEASURED** |
 | P3 | **MET — the payload:** `eps_i/RER` −0.128 → **−0.526 @Q7** = 39.8 % of cert −1.320 @Q8 (was 9.7 %) |
 | P4 | ⛔ **FALSIFIED — CLAUSE-3 KILL (3)** (`dryrun_clause3.txt:14-19`): `eps_g/exports_pct` argmax AWAY −0.0176 → **+0.0524** (cert −0.0578, INVERTED, ratio 0.612); `eps_g/RER` t1b 1→0 INVERTED −0.00072 → **+0.0537** (cert −0.1276; below the floor before, material after); `eps_pibar_au/exports_pct` t1b 1→0 (−0.0388 vs +0.5423). ⚠ **Attribution, narrowed:** 1.3 is **not necessary** and 3.2 is **sufficient at HEAD** (3.1 absent); L34A's flip was smaller (+0.0287, ratio 0.6645) on an EARLIER model (pre −0.0173, `6d584195df63`) and L35B's larger (+0.0852) — whether 3.1, 1.3 or the rows landed since moved it is **not separated** `[inferred]` |

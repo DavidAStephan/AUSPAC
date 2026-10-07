@@ -33,7 +33,7 @@ four source sets in order and put **every regenerated artefact in the last one**
 
 ## CHECKPOINT 1 — PHASE A1+A2: THE SCOPING TOOL ⭐⭐⭐ **LANDABLE, NOT COMMITTED**
 
-**Files:** `dd_twin/aux/make_coverage_inventory.py`, `dd_twin/aux/coverage_inventory.csv`,
+**Files:** `auspac/aux/make_coverage_inventory.py`, `auspac/aux/coverage_inventory.csv`,
 `research/model_build/dd_twin_port/dd_twin_m6_2026-08-30/PREREG_DEEP_PUSH_PHASE_A.md`.
 **Prepared message:** the body of this section (see the repo history convention; the full text was
 drafted and is reproduced in §"Prepared commit message" at the end of this checkpoint).
@@ -106,7 +106,7 @@ All at baseline afterwards: `B/C/D/F/L/R/S/T/V/Y` PASS, `X` 2 OPEN, `Z`(36)/`U`/
 
 ## CHECKPOINT 2 — PHASE A3: THE `PORT` AUDIT, FINISHED ⭐⭐ **LANDABLE, NOT COMMITTED**
 
-**Files:** `dd_twin/aux/audit_port_claims.py` (new), `dd_twin/aux/coverage_map_pin.txt` (note
+**Files:** `auspac/aux/audit_port_claims.py` (new), `auspac/aux/coverage_map_pin.txt` (note
 upgrades on `pibar_au` and `pcom_level`),
 `research/model_build/dd_twin_port/dd_twin_m6_2026-08-30/PREREG_DEEP_PUSH_A3_PORT_AUDIT.md`.
 
@@ -178,9 +178,9 @@ contradiction and it is not.
 
 ## CHECKPOINT 3 — PHASE B, TRANCHE B1: **SEVEN INERT PORTS, COVERAGE 104 → 111** ⭐⭐⭐
 
-**Files:** `dd_twin/blocks/fiscal.mod`, `dd_twin/blocks/fiscal.m`, `dd_twin/blocks/mining.mod`,
-`dd_twin/blocks/mining.m`, `dd_twin/aux/coverage_map_pin.txt`,
-`dd_twin/aux/coverage_inventory.csv`, `documentation/rdp/sections/S02_overview.tex`,
+**Files:** `auspac/blocks/fiscal.mod`, `auspac/blocks/fiscal.m`, `auspac/blocks/mining.mod`,
+`auspac/blocks/mining.m`, `auspac/aux/coverage_map_pin.txt`,
+`auspac/aux/coverage_inventory.csv`, `documentation/rdp/sections/S02_overview.tex`,
 `research/model_build/dd_twin_port/dd_twin_m6_2026-08-30/PREREG_DEEP_PUSH_B1_INERT.md`.
 
 ### What landed
@@ -291,7 +291,7 @@ question to answer, and it is now written where someone will see it.
 
 ## CHECKPOINT 4 — PHASE D1: **THE ACCELERATOR WAS READING THE WRONG CAPITAL STOCK** ⭐⭐⭐
 
-**Files:** `dd_twin/blocks/business_inv.mod`, `dd_twin/blocks/business_inv.m`,
+**Files:** `auspac/blocks/business_inv.mod`, `auspac/blocks/business_inv.m`,
 `research/model_build/dd_twin_port/dd_twin_m6_2026-08-30/PREREG_DEEP_PUSH_D1_KACC.md`.
 ⛔ **The session's only IRF-moving change, and it was run alone** (driver §2: never batch two).
 
@@ -428,8 +428,8 @@ Pre-registration `PREREG_SCC0_ZERO_EDGE_PRUNE.md`; findings `FINDINGS_M6_S8_SCC0
 **§1.-211**. **MATLAB-FREE. No `.mod` or `.m` edited. `dynare/` READ-ONLY and only read.**
 
 ### What landed
-One file: `dd_twin/aux/make_coverage_inventory.py` (plus its regenerated
-`dd_twin/aux/coverage_inventory.csv`). Two fixes, pre-registered separately.
+One file: `auspac/aux/make_coverage_inventory.py` (plus its regenerated
+`auspac/aux/coverage_inventory.csv`). Two fixes, pre-registered separately.
 
 | | before | after |
 |---|---|---|

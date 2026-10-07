@@ -2,7 +2,7 @@
 """ROW N2.3 -- the debt rule, measured. MATLAB-free; reads an LR report written by lr_probe.m.
 
 Usage: python3 n23_debt_rule_measure.py [path-to-lr_neutrality_report.txt]
-Default: dd_twin/probes/lr_neutrality_report.txt (L106A's report).
+Default: auspac/probes/lr_neutrality_report.txt (L106A's report).
 
 Produces the three tables the row's ruling rests on:
   T1  AU_W_G_GAP on every LR3 (temporary) arm x 3 regimes -- the row's literal object
@@ -11,7 +11,7 @@ Produces the three tables the row's ruling rests on:
 """
 import sys, math, statistics
 
-PATH = sys.argv[1] if len(sys.argv) > 1 else 'dd_twin/probes/lr_neutrality_report.txt'
+PATH = sys.argv[1] if len(sys.argv) > 1 else 'auspac/probes/lr_neutrality_report.txt'
 TOL  = 0.010          # LR3 floor, both objects (lr_probe.m)
 SETW = 40             # R70 settlement window, quarters
 

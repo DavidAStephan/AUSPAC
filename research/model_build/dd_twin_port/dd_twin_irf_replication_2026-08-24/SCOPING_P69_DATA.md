@@ -17,7 +17,7 @@ twin's estimation range (`business_inv.m` and its siblings start at 1995Q1) with
 
 **`ph_spliced` is NOT exposed through `data/get_series.m`** (grep = 0). **That is not a blocker, and
 the driver's phrasing slightly mis-states the contract:** CLAUDE.md's rule is *"Builders read raw
-files; estimators read through `get_series`."* `dd_twin/data/build_dbase.m` is a **builder** — it
+files; estimators read through `get_series`."* `auspac/data/build_dbase.m` is a **builder** — it
 already `readtable`s five raw CSVs directly (`manual_data_quarterly.csv`,
 `mining_investment_quarterly_cvm.csv`, `model_data_quarterly.csv`, `dwelling_data_quarterly.csv`,
 and the trade files). Adding a sixth is the **established, correct** path for this file.

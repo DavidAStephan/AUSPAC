@@ -1,6 +1,6 @@
 # ⛔⛔ RUN-TO-COMPLETION DRIVER — the TRADE cluster: the twin's trade price leg has production's NUMBER and the wrong OBJECT
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object dd_twin/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 | written: 2026-08-25 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1: 6bedf259de8e (VERIFY with `git hash-object auspac/model/consumption_joint.mod` BEFORE anything) | repo-head: see §1 | flags: REGIME=0 | written: 2026-08-25 -->
 
 **Invoke:** *"read and implement research/sessions_archive/NEXT_SESSION_dd_twin_TRADE_PRICE.md"*
 
@@ -108,7 +108,7 @@ aim a step at the policy block for them; `UP-policy`'s speeds were PAID at P58/P
 ⭑ **The twin's Okun closure is GOOD on transitory shocks** — phase exact on `eps_c`, inside the
 certificate band on `eps_pibar_au`, within ~1.3× on five of seven. **The two sign failures are the
 permanent shocks §1.-168 routed to the principal, and `eps_wdr` is the one real magnitude outlier.**
-⛔ **DO NOT RE-TUNE `au_okun`/`au_u_rho` — they are `dyn_ols` ESTIMATES** (`dd_twin/blocks/supply.m:49`),
+⛔ **DO NOT RE-TUNE `au_okun`/`au_u_rho` — they are `dyn_ols` ESTIMATES** (`auspac/blocks/supply.m:49`),
 and trimming an estimate to move a scoreboard is §1.-164(4) verbatim.
 
 ### 3.1 STEP 1 — ⭑⭑⭑ **THE OBJECT-CLASS SCOPING. DO THIS FIRST; IT IS THE WHOLE STEP'S PREMISE, AND IT MAY KILL IT.**
@@ -209,7 +209,7 @@ model before believing it — Check L exists because ledger grounds decay** (§1
 - **`T7` reads −0.01630 vs `|.| < 0.01` since P66** — ruled NOT a K1 (§1.-157). Expect it.
 - **`rb3a_probe` has not solved since P67C** — NOT a K1 (§1.-163(7)).
 - **Blocks run with CWD = their own directory**; `run_step.sh` handles it. Probes run with
-  **CWD = `dd_twin/model/`** and are called BY NAME with `probes/` and `parity/` on the path.
+  **CWD = `auspac/model/`** and are called BY NAME with `probes/` and `parity/` on the path.
 - ⚠ **A per-block UNPORTED rise is EXPECTED when DEFECTs are paid** (§1.-167(1)). Check the RETIRED
   list in `equivalence_pin.txt` first. **`TOTALGAP` is the ratchet that carries the monotone claim.**
 
@@ -219,21 +219,21 @@ Cumulative steps on an unsealed, uncommitted tree. Pre-register each in
 **compiled model** with `file:line`, predictions, **a falsification clause**, kill clauses
 **K1/K2/K4/K6**. Amendments **between** passes, never after. Check Z is a per-step diagnostic and the
 final acceptance; `equivalence_pin.txt`'s DEFECT ratchet stays at ZERO.
-**Run:** `zsh dd_twin/run_step.sh P<n>` (~15 min). **Judge by the tokens in `dd_twin/P<n>.done`,
+**Run:** `zsh auspac/run_step.sh P<n>` (~15 min). **Judge by the tokens in `auspac/P<n>.done`,
 never the exit code.** ⚠ **If the pilot aborts, every later token is STALE.**
 A probe alone does **not** need `run_step.sh` — give it its own `run_*.m` and judge its report token.
 Preserve evidence under `p<n>_step/` (or `p<n>_killed/` + the reverted diff).
 
 ## §6 GUARDS — all seven after every step
 ```
-python3 dd_twin/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
-python3 dd_twin/aux/check_twin_claims.py       # T  absence-claims in dd_twin sources
-python3 dd_twin/aux/check_twin_structure.py    # X
-python3 dd_twin/aux/check_ledger_freshness.py  # L  no ledger row licenses on PAID grounds
-python3 dd_twin/aux/check_claim_names.py       # R  model-state claims name REAL objects
-python3 dd_twin/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint
-python3 dd_twin/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the 24 OPEN DEFECTs
-python3 dd_twin/aux/check_equivalence.py --controls   # five controls; ALL must fire
+python3 auspac/aux/check_provenance.py        # V  every live coefficient carries a provenance tag
+python3 auspac/aux/check_auspac_claims.py       # T  absence-claims in dd_twin sources
+python3 auspac/aux/check_auspac_structure.py    # X
+python3 auspac/aux/check_ledger_freshness.py  # L  no ledger row licenses on PAID grounds
+python3 auspac/aux/check_claim_names.py       # R  model-state claims name REAL objects
+python3 auspac/aux/check_cherrypick.py        # S  a block-defined equation SURVIVED into the joint
+python3 auspac/aux/check_equivalence.py       # Z  EXPECTED to FAIL on the 24 OPEN DEFECTs
+python3 auspac/aux/check_equivalence.py --controls   # five controls; ALL must fire
 ```
 Limits, stated: **R** checks EXISTENCE not correctness (**§2(A) is its second live miss, and §3's
 `gamma_x_w` would be its third — every name exists**). **S** proves an equation SURVIVED, not that it

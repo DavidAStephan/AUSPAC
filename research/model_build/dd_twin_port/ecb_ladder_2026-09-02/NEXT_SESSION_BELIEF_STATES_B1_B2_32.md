@@ -28,19 +28,19 @@ signed) — applies production's coefficients to realised states.
 
 ## 1. The rules of the ladder (unchanged; they bind every row)
 - **Row cycle:** PREREG `research/model_build/dd_twin_port/lean/ROW_<id>.md` (≤ 60 lines; predictions WITH BANDS; ≥ 1 control that can be SEEN TO
-  FAIL) → BUILD → `python3 dd_twin/aux/check_stage.py <id>` must PASS → RUN → VERDICT → **one `ladder-verifier` call on
+  FAIL) → BUILD → `python3 auspac/aux/check_stage.py <id>` must PASS → RUN → VERDICT → **one `ladder-verifier` call on
   `opus`** (a second only when a STOP changes a conclusion) → FILE + COMMIT. The prereg is **immutable** once a run starts:
   correct it in the verdict, never in place. Edit row files by exact unique strings, never by line prefix.
-- **Kill clauses:** `dd_twin/aux/STANDING_CLAUSES.md`. Clause 3 is scored by `dd_twin/aux/clause3_scan.py` (R26 = R14(ii)
+- **Kill clauses:** `auspac/aux/STANDING_CLAUSES.md`. Clause 3 is scored by `auspac/aux/clause3_scan.py` (R26 = R14(ii)
   implemented). Clause 1 includes `fx_ok` ×3, `fx_phase` ×3, `FX_Q1_POS_PIN`, PF `pf_termpe`, BGP, PILOT GATE.
-- **Before any battery, run the cheap dry run:** `zsh dd_twin/probes/clause3_dryrun.sh [--watch shock/leg …]
+- **Before any battery, run the cheap dry run:** `zsh auspac/probes/clause3_dryrun.sh [--watch shock/leg …]
   [--probe FILE]` (~140 s; pilot → equivalence → scan; restores the tree; `--probe` runs a MATLAB file on the
   stage-applied model with `C3DRY_OUT` for its report). A dry-run PASS is "no clause-3 kill", never "the stage lands".
-- **Battery:** `zsh /Users/davidstephan/Documents/AUSPAC/dd_twin/run_step.sh <TAG>` in the background; free tags start at
+- **Battery:** `zsh /Users/davidstephan/Documents/AUSPAC/auspac/run_step.sh <TAG>` in the background; free tags start at
   **L63A**. One MATLAB process at a time. Revert = file copy from the row's snapshot, **never** `git checkout/restore/stash`.
 - `dynare/` is read-only. Production is authority for values (`python3 dynare/aux/model_facts.py <name>`).
 - **NOT AUTHORISED:** weakening a kill clause; widening any wall, tolerance or ratchet to make a stage pass (the ruled
-  re-pins R25/R25a/R30 are the only licensed exception, run-written by `dd_twin/parity/repin_ruled_row.m`, armed per
+  re-pins R25/R25a/R30 are the only licensed exception, run-written by `auspac/parity/repin_ruled_row.m`, armed per
   battery); re-opening §1.-368's cross-model FX-Q1 comparison; **re-opening the `AU_G_GAP` freeze** (`frozen_states_pin
   .txt:34`, M5/CLOSED — it needs a ruling about PRODUCTION; `b_g_gap` stays frozen at 0 and is disclosed); running an FX
   row "to see"; any CLAUDE.md closed item.
@@ -52,25 +52,25 @@ signed) — applies production's coefficients to realised states.
 `b_s_gap`, `b_s_gap_lag`, `b_q_m_gap`, `b_yhat_nmk_gap`, `b_yhat_dw_gap`, `b_i_gap`, `b_i_gap_lag`, `b_pi_au_gap`,
 `b_u_gap`, `b_yhat_us`) into the JOINT model as new prefixed states (e.g. `AU_BS_*`).
 **Construction facts, verified 2026-09-11 in code — re-verify, line numbers drift:**
-1. **Generator.** Extend `dd_twin/aux/make_belief_core.py` (its `E` list, ~:271-400, is the template; coefficients are the
+1. **Generator.** Extend `auspac/aux/make_belief_core.py` (its `E` list, ~:271-400, is the template; coefficients are the
    existing `bc_*` parameters in `belief_core_vals.inc`). Emit NEW files (e.g. `belief_state_decl.inc`,
    `belief_state_eqns.inc`); never touch the existing core files, which the BLOCK models use for minting.
 2. **Where production reads REALISED inputs, read the twin's LIVE states:** `AU_PI_M`, `AU_PIBAR`, `AU_DPCOM` — NOT the
    generator's three companion AR laws for them (those would cut production's realised-price feed through `b_pi_au_gap`,
    M12's correction). `piQ` is DATA-blocked (drop its α_pc = −0.0002 leg, disclosed). Keep every unit bridge visible
    (the core's `/100` on `AU_YHAT_US`, `AU_S_GAP`; `100*AU_DPCOM`; `bc_okun_map`).
-3. **⛔ One residual per equation.** `dd_twin/parity/twin_baseline.m:108` runs `calibrateresiduals`, which requires each
+3. **⛔ One residual per equation.** `auspac/parity/auspac_baseline.m:108` runs `calibrateresiduals`, which requires each
    residual to appear in exactly ONE equation (the recorded abort at `hyb_monetary_irf.m:169`). So production's SHARED
    shocks (e.g. `eps_i` in both the live rule and `b_i_gap`) **cannot be one twin varexo**: every `AU_BS_*` law gets its
    OWN residual (`res_bs_*`). In B1 none is fired — which is what keeps B1 a null.
-4. **Wiring.** Include the new files in `dd_twin/blocks/consumption.mod` (decl near the core's `@#include` ~:146, equations
+4. **Wiring.** Include the new files in `auspac/blocks/consumption.mod` (decl near the core's `@#include` ~:146, equations
    near ~:458); add every `AU_BS_*` name to `consumption.m`'s `cherrypick()` list (~:1156) — **a name missing from that
    list reaches the joint model as a VAREXO while every gate stays green** (Check F3 / Check S) — and add a C-control that
    asserts each arrived in the cherrypicked `model.inc`. Histories: set `AU_BS_*` on `dbase` before the
    `dbase_updated` save (~:1226); zero histories are acceptable for B1 **only** because nothing reads the states.
 5. **Guards that will move:** `check_twin_structure` X-S2 will list unread `AU_BS_*` names (adjudicate in its pin, naming
    B2 as the reader); endo +12 moves the twin's `mod_sha1` (Check PP needs the landing battery's token; Check U's twin-triple
-   restatements); run the full `zsh dd_twin/aux/run_guard_sweep.sh` after the battery and account for every change.
+   restatements); run the full `zsh auspac/aux/run_guard_sweep.sh` after the battery and account for every change.
 **Predictions (write bands):** endo +12, exo +12 (the `res_bs_*`), param unchanged; PILOT GATE ALL PASS; every scored leg
 unchanged **within the §1.-305 compile floor** (two compiles of a byte-identical joint model diverge ~4e-10 at Q1 and up
 to 0.46 on `AU_E_L` at Q200 — so NOT byte identity); clause 3 no kill; TOTALGAP/INSIDE unchanged.
@@ -82,7 +82,7 @@ C-control fire. Dry run first, then the battery, then LAND.
 ## 3. ROW B1b — THE CERTIFIED SHOCKS FIRE THE BELIEF RESIDUALS (a scoring-instrument row; still a null)
 Production's shocks update beliefs (`b_i_gap` has `+ eps_i`, `b_s_gap` `+ eps_s`, `b_yhat_nm` `+ eps_q`, `b_yhat_us`
 `+ eps_q_us`, `b_pi_au_gap` `+ eps_pi`, `b_yhat_dw_gap` `+ eps_q_dw`, `b_g_gap` `+ eps_g`). In the twin that means each
-shock arm in `dd_twin/parity/shock_defs.m` fires the matching `res_bs_*` **beside** its live residual, in the right unit
+shock arm in `auspac/parity/shock_defs.m` fires the matching `res_bs_*` **beside** its live residual, in the right unit
 class. Mapping (candidates in `SCOPE_BELIEF_STATES` §2 — verify each): `eps_i`→`res_AU_I_GAP`+`res_bs_i_gap`;
 `eps_s`→`res_AU_S_GAP`+`res_bs_s_gap`; `eps_q`→`res_AU_EPS_Q`+`res_bs_yhat_nm`; `eps_q_us`→`res_AU_YHAT_US`+`res_bs_yhat_us`;
 `eps_pi`→`res_AU_PI_GAP`+`res_bs_pi_gap`; `eps_q_dw`→`res_AU_YHAT_DW_GAP`+`res_bs_yhat_dw_gap`; `eps_g`: **`res_bs_g_gap`
@@ -112,7 +112,7 @@ from the evidence: `eps_g/RER` — with `b_g_gap` frozen the belief states barel
 only the realised-price feed through `b_pi_au_gap` — M12 says that split is UNMEASURED, so predict with an honest band and
 `--watch` it; `eps_g/exports_pct` and `eps_pibar_au/exports_pct` were never decomposed (M11) — they are the named risks;
 `eps_i/RER` payload band from 3.2's own dry run (−0.526 @Q7 on realised states). Use `--probe` with a decomposition like
-`dd_twin/probes/w32g_uip_probe.m` to see the split in the same run. On a dry-run PASS: the battery **armed**
+`auspac/probes/w32g_uip_probe.m` to see the split in the same run. On a dry-run PASS: the battery **armed**
 `DD_TWIN_REPIN_RULED="R25a:fx_q1_pos_pin.txt,R30:fx_q1_pos_pin.txt"` (R25's scope token lives in the appended amendment
 row R25a; the verb refuses anything outside `[repin: … R0,PF]` / `[… HY]`, one-shot per regime). Expect the `fx_phase`
 ratchets and `fx_ok`'s sign/window legs to be checked unarmed — they are not covered. Land only if every clause passes.

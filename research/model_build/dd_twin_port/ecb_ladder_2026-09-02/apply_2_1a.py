@@ -1,5 +1,5 @@
 import os, sys
-os.chdir('/Users/davidstephan/Documents/AUSPAC/dd_twin')
+os.chdir('/Users/davidstephan/Documents/AUSPAC/auspac')
 def load(p): return open(p).read()
 def save(p,s): open(p,'w').write(s)
 def rep(s,old,new,cnt=1):
@@ -90,7 +90,7 @@ assert(pprod('theta_rer') ~= 0, ...
     'prices ROW 2.1a (CR-3): production''s theta_rer is ZERO -- the leg is a structural zero and should be written OUT');
 % ⭐ CONTROL CR-4 -- the Check D hazard, tested in THIS block's live list: au_pq_rer is in a
 % SUBSTRING relation with NO compiled parameter (both directions), and production's theta_rer
-% and theta_rer_com are DISTINCT values (so the two twin names must map to two objects).
+% and theta_rer_com are DISTINCT values (so the two auspac names must map to two objects).
 % ⚠ BATTERY L21A ABORTED HERE on the first pass: the control read pval('au_theta_rer_com'),
 % a FINANCIAL-block parameter that this block's M_ does not compile -- a control that reaches
 % outside its own block's model object cannot run. Kept as a block-local test instead.
@@ -101,7 +101,7 @@ for j = 1:numel(all_pn_r)
         'prices ROW 2.1a (CR-4): au_pq_rer and %s are in a SUBSTRING relation (Check D). Rename one.', all_pn_r{j});
 end
 assert(abs(pprod('theta_rer_com') - pprod('theta_rer')) > 1e-6, ...
-    'prices ROW 2.1a (CR-4): production''s theta_rer and theta_rer_com coincide -- the two twin names would be one object');
+    'prices ROW 2.1a (CR-4): production''s theta_rer and theta_rer_com coincide -- the two auspac names would be one object');
 % ======================================================================
 """)
 s=rep(s,"""port_new = struct( ...
@@ -155,6 +155,6 @@ p='aux/coverage_map_pin.txt'; s=load(p)
 s=rep(s,"pQ_level_nm | AU_PQ_NM | SUBST | ⭐⭐⭐ RE-ADJUDICATED","pQ_level_nm | AU_PQ_NM | SUBST | ⭐ LADDER ROW 2.1a (2026-09-03): production's theta_rer*(pcm_aud_level(-1) - pQ_level_nm_cyc(-1)) leg is NOW PRESENT on the host as au_pq_rer*AU_RER_PQ_GAP(-1) (a residual-free fold with the /100 inside it; au_pq_rer = theta_rer = 0.0067 READ). The VERDICT STAYS SUBST on the VA-deflator ground below, which the leg does not touch. ⭐⭐⭐ RE-ADJUDICATED")
 save(p,s); print('coverage_map_pin ok')
 p='aux/unit_bridges_pin.txt'; s=load(p).rstrip('\n')+"""
-au_pq_rer  | theta_rer  | frac | pct  | frac | pct  | 1     | EXPECTED | ladder row 2.1a: the price host's RER/commodity EC leg. Production's LHS and gap are PERCENT; the twin's host is a log difference (FRACTION) and the regressor is the FOLD AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100, FRACTION -- both bridges cancel INSIDE the fold, so the coefficient is 1:1 (prices.mod [RER])
+au_pq_rer  | theta_rer  | frac | pct  | frac | pct  | 1     | EXPECTED | ladder row 2.1a: the price host's RER/commodity EC leg. Production's LHS and gap are PERCENT; the auspac's host is a log difference (FRACTION) and the regressor is the FOLD AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100, FRACTION -- both bridges cancel INSIDE the fold, so the coefficient is 1:1 (prices.mod [RER])
 """
 save(p,s); print('unit_bridges_pin ok')

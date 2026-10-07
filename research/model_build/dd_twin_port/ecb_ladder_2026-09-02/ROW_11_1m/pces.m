@@ -17,7 +17,7 @@ s = strrep(src0, old, new);
 s = regexprep(s, '(?m)^parameters\n', sprintf('parameters\n\tau_ces_kl0\n\tau_ces_dgam\n'), 'once');
 s = regexprep(s, '(?m)^model;', sprintf('au_ces_kl0 = %.16g;\nau_ces_dgam = %.16g;\nmodel;', x0, dgam), 'once');
 fh = fopen(mj,'w'); fwrite(fh, s); fclose(fh);
-cd(fullfile(root,'model')); pf_gates_twin;
+cd(fullfile(root,'model')); pf_gates_auspac;
 fprintf('PCES compiled N_HAT: %s\n', regexp(fileread(fullfile(root,'model','consumption_joint_mce.mod')), 'AU_N_HAT =[^;]*;', 'match', 'once'));
 ix = @(n) find(strcmp(M_.endo_names,n),1); mlP = S.a.mlP; q = [4 8 12 20 40 80 120 200];
 e = @(n) ooS.endo_simul(ix(n), mlP+(1:200)) - ooC.endo_simul(ix(n), mlP+(1:200)); el2 = @(n) 100*(log(ooS.endo_simul(ix(n), mlP+(1:200))) - log(ooC.endo_simul(ix(n), mlP+(1:200))));

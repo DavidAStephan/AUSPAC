@@ -52,7 +52,7 @@ growth-neutrality correction re-mint at whatever is live — so a probe is inter
 coherent by construction, not by an extra step (§1.-143(5)).
 
 **The named switch:** environment variable `AUSPAC_R1_NATIVE`, a comma-separated list of
-host names (or `all`), read by a new shared helper `dd_twin/r1_native.m` that sits beside
+host names (or `all`), read by a new shared helper `auspac/r1_native.m` that sits beside
 `pval.m`/`psat.m`. Unset ⇒ the helper does nothing and returns false. This is the
 `AUSPAC_S7G_OFF` machinery (§1.-201/G24) generalised from one block's four tilts to seven
 blocks' speed vectors, and it inherits that switch's two rules: the probe prints a banner
@@ -175,7 +175,7 @@ most consequential row; the IRF read is what weights it, which is why the table 
 
 ## §7 ACCEPTANCE
 
-1. `dd_twin/r1_native.m` exists, is documented, and is inert by default.
+1. `auspac/r1_native.m` exists, is documented, and is inert by default.
 2. C-R1a PASS, C-R1b FIRED, C-R1c PASS.
 3. A decision table with one row per Class-A host carrying: the native/ported pair and
    ratio; the significance where it exists and an explicit **NO S.E.** where it does not;

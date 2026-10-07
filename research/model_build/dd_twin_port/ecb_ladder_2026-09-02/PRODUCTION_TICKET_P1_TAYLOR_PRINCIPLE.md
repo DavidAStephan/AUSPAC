@@ -56,7 +56,7 @@ Taylor-principle threshold of 1 — a **model-state** fact, cited to `au_pac.mod
 
 ## (3) THE TWIN'S EVIDENCE
 
-**(a) The ported rule reproduces production bit-identically.** `dd_twin/blocks/policy.mod:50-66`
+**(a) The ported rule reproduces production bit-identically.** `auspac/blocks/policy.mod:50-66`
 — PORTED, not estimated, at P54: `policy.m` reads `lambda_i`/`alpha_i_live`/`beta_u` from
 `dynare/aux/model_object.json` and sets `au_taylor_rho = lambda_i` (0.9576), `au_taylor_pi_r =
 (1-lambda_i)*alpha_i_live` (long-run alpha 0.3001), `au_taylor_u_r = -(1-lambda_i)*beta_u`;

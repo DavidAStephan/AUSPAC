@@ -12,15 +12,15 @@ LITERAL={'b_g_gap':+0.004584151597,'b_s_gap':+0.000046643678,'b_s_gap_lag':-0.00
  'b_u_gap':-0.033395127595,'b_yhat_us':+0.006295684247,'piQ_dev':-0.000000200157,
  'pi_m_dev':+0.000004717580,'dln_pcom':+0.000001455582,'yh_ratio_hat':+0.153374953520}
 
-# ------------------------------------------------------------------ ROUTE T: the twin core
+# ------------------------------------------------------------------ ROUTE T: the auspac core
 # 16 states = production's 17 minus piQ (DATA-blocked; belief_core_decl.inc names it).
 T=['AU_YHAT_NM','AU_G_GAP','AU_S_GAP','AU_S_GAP_LAG','AU_QM_GAP','AU_YHAT_NMK_GAP',
    'AU_YHAT_DW_GAP','AU_I_GAP','AU_I_GAP_LAG','AU_PI_GAP','AU_U_GAP','AU_YHAT_US',
    'AU_PI_M','AU_DPCOM','AU_PIBAR','AU_YH_RATIO']
 J={s:i for i,s in enumerate(T)}; m=len(T)
-# twin state = D * production state (belief_core_eqns.inc's VISIBLE bridges)
+# auspac state = D * production state (belief_core_eqns.inc's VISIBLE bridges)
 D={'AU_U_GAP':100.,'AU_S_GAP':100.,'AU_S_GAP_LAG':100.,'AU_YHAT_US':100.,'AU_DPCOM':0.01}
-# and the production name each twin slot carries
+# and the production name each auspac slot carries
 NAME={'AU_YHAT_NM':'b_yhat_nm','AU_G_GAP':'b_g_gap','AU_S_GAP':'b_s_gap',
  'AU_S_GAP_LAG':'b_s_gap_lag','AU_QM_GAP':'b_q_m_gap','AU_YHAT_NMK_GAP':'b_yhat_nmk_gap',
  'AU_YHAT_DW_GAP':'b_yhat_dw_gap','AU_I_GAP':'b_i_gap','AU_I_GAP_LAG':'b_i_gap_lag',
@@ -53,7 +53,7 @@ a1('AU_PI_GAP','AU_YHAT_NMK_GAP',p('kappa_pi_belief')*p('w_qn_nmk'))
 a1('AU_PI_GAP','AU_YHAT_DW_GAP',p('kappa_pi_belief')*p('w_qn_dw'))
 a1('AU_PI_GAP','AU_DPCOM',p('gamma_oil_belief')*100.)
 a1('AU_PI_GAP','AU_PI_M',p('beta_pc_m_belief'))
-a1('AU_PI_GAP','AU_PIBAR',-p('beta_pc_m_belief'))          # ⚠ twin loads -beta_pc_m ONLY
+a1('AU_PI_GAP','AU_PIBAR',-p('beta_pc_m_belief'))          # ⚠ auspac loads -beta_pc_m ONLY
 okun_map=p('okun_coeff')*(p('w_okun_m')+p('w_okun_nm')+p('w_okun_nmk'))*100.
 a1('AU_U_GAP','AU_U_GAP',p('rho_u_gap'))
 a0('AU_U_GAP','AU_QM_GAP',-okun_map*p('w_okun_m'))
@@ -93,10 +93,10 @@ wC=(1-BETA)*(eC@np.linalg.inv(np.eye(nC)-BETA*FC))        # ⚠ NO trailing F --
 L=[]
 def say(s=''): L.append(s); print(s)
 say('='*104)
-say('T16 STEP 1 -- ROUTE T (twin belief core, 16 states) and ROUTE C (today\'s 7-state collapse)')
+say('T16 STEP 1 -- ROUTE T (auspac belief core, 16 states) and ROUTE C (today\'s 7-state collapse)')
 say('='*104)
 say('ROUTE T weights converted to PRODUCTION units via the core\'s own VISIBLE bridges')
-say('  (w_prod[k] = w_twin[k] * D_k ; D = 100 for u/s/s_lag/yhat_us, 1/100 for dpcom, else 1)')
+say('  (w_prod[k] = w_auspac[k] * D_k ; D = 100 for u/s/s_lag/yhat_us, 1/100 for dpcom, else 1)')
 say()
 say(f'{"production leg":18s} {"literal":>19s} {"ROUTE T (prod units)":>21s} {"abs diff":>12s} {"rel":>10s}')
 tot=sum(abs(v) for v in LITERAL.values()); mx=0.; agg=0.
@@ -107,13 +107,13 @@ for s in T:
         say(f'{k:18s} {"(absent from literal)":>19s} {r:21.12f} {"":>12s} {"":>10s}'); continue
     d=r-v; mx=max(mx,abs(d)); agg+=abs(d)
     say(f'{k:18s} {v:19.12f} {r:21.12f} {d:12.2e} {abs(d)/abs(v) if abs(v)>1e-14 else float("nan"):10.2e}')
-say(f'{"piQ_dev":18s} {LITERAL["piQ_dev"]:19.12f} {"NOT IN THE TWIN":>21s}   <- the DATA blocker')
+say(f'{"piQ_dev":18s} {LITERAL["piQ_dev"]:19.12f} {"NOT IN THE AUSPAC":>21s}   <- the DATA blocker')
 say()
 say(f'ROUTE T: max|abs diff| vs literal = {mx:.3e} ; sum|diff| = {agg:.3e} '
     f'= {100*agg/tot:.4f} % of sum|literal| ({tot:.9f})')
 say()
 say('-'*104)
-say('ROUTE C -- what the twin runs TODAY (consumption.m:265-277)')
+say('ROUTE C -- what the auspac runs TODAY (consumption.m:265-277)')
 say('-'*104)
 lbl=['YH(=yh_ratio_hat)','Y(=b_yhat_nm)','U(=b_u_gap)','I(=b_i_gap)','ILAG','PI(=b_pi_au_gap)','TAU']
 prodk=['yh_ratio_hat','b_yhat_nm','b_u_gap','b_i_gap','b_i_gap_lag','b_pi_au_gap',None]

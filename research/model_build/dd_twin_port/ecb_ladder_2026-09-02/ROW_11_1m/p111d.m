@@ -4,12 +4,12 @@ global M_
 cd(fullfile(root,'model')); T = 200;
 build_joint_mce();
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
-[init, innov0, exon, last] = twin_baseline(2*T);
+[init, innov0, exon, last] = auspac_baseline(2*T);
 en = M_.endo_names; xn = M_.exo_names; mlB = M_.maximum_lag;
 Binit = zeros(numel(en), mlB); for i = 1:numel(en), Binit(i,:) = init{en{i}}(last-mlB+1:last).data; end
 Xall = zeros(2*T, numel(xn)); for j = 1:numel(xn), Xall(:,j) = innov0{xn{j}}.data; end
 dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
-a = pf_map_twin(en, xn, init, last, Binit, Xall, find(strcmp(xn,'res_AU_I_GAP')), 0.25);
+a = pf_map_auspac(en, xn, init, last, Binit, Xall, find(strcmp(xn,'res_AU_I_GAP')), 0.25);
 ip = find(strcmp(M_.param_names,'au_pvu_live')); in2 = find(strcmp(M_.param_names,'au_nlive'));
 fprintf('P111D mce N_HAT: %s\n', regexp(fileread('consumption_joint_mce.mod'), 'AU_N_HAT =[^;]*;', 'match', 'once'));
 for cfg = [1 1; 0 1; 1 0; 0 0]'

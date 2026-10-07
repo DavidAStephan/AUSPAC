@@ -9,7 +9,7 @@
 %
 % ⛔ IT DOES NOT TOUCH THE BLOCK. It re-runs the SAME direct OLS that fiscal.m:673-683 runs
 % (the same deviation form, the same range construction, the same data file), and adds the
-% covariance the block never computes. Read-only on dd_twin/; writes one report into
+% covariance the block never computes. Read-only on auspac/; writes one report into
 % research/model_build/dd_twin_port/s9_2026-08-31/.
 %
 % CWD contract: run from the REPO ROOT.
@@ -18,11 +18,11 @@
 % `run()` sets CWD to this file's directory, so locate the repo root from the file itself
 % rather than asserting a CWD the caller cannot control (the self-locating pattern).
 cd(fileparts(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))))));
-assert(isfolder('dd_twin'), 'r1_fiscal_native_se: repo root not found from the script location');
+assert(isfolder('auspac'), 'r1_fiscal_native_se: repo root not found from the script location');
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
 dynare_config;
 
-dbase = dseries(fullfile('dd_twin', 'data', 'dbase_updated.mat'));
+dbase = dseries(fullfile('auspac', 'data', 'dbase_updated.mat'));
 
 % --- fiscal.m:8-9 verbatim, so the sample is the block's own, not a re-chosen one -------
 ok       = find(isfinite(dbase.AU_G.data) & isfinite(dbase.AU_YER.data));

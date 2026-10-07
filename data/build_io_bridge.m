@@ -569,7 +569,7 @@ end
 % ⚠ WHY: every tax_* row above is a BASIC-PRICE object -- the net product taxes on INTERMEDIATE inputs that the
 % domestic chain behind $1 of basic-price final demand pays (their sum is Table 5's intermediate P3, 34128 AUD m
 % in 2021-22). It EXCLUDES the net taxes levied on the final product itself (GST on household consumption, excise,
-% stamp duty on new dwellings: Table 5's final-use P3, 134545 AUD m). The national-accounts GDP(E) the twin carries
+% stamp duty on new dwellings: Table 5's final-use P3, 134545 AUD m). The national-accounts GDP(E) AUSPAC carries
 % is at PURCHASERS' prices, where GDP - GVA = ALL net product taxes (168673 = 6.29 % of GDP). The principal's
 % invariant (register 1.-527: GDP(E) - sum GVA - TLS = 0, TLS IO-weighted on final demand) is therefore only
 % satisfiable with tlsp_*: (direct final-use taxes on the leg + chain taxes) / the leg's purchasers'-price spend.
@@ -794,7 +794,7 @@ for ci = 1:numel(carve_name)
     w(sprintf('imp_%s,%.6f,nominal_basic_price,IMPORT content per $ of the %s carved leg (direct + indirect); the like-for-like object for the iad calibration of that leg', kk, content.(sprintf('imp_%s',kk)), kk));
     w(sprintf('tax_%s,%.6f,nominal_basic_price,NET-PRODUCT-TAX content per $ of the %s carved leg = leak_%s - imp_%s', kk, content.(sprintf('tax_%s',kk)), kk, kk, kk));
 end
-% PURCHASERS'-PRICE NET PRODUCT TAXES (ROW IG0, register 1.-529): the tax content the twin's AU_TLS reads. NOT tax_*.
+% PURCHASERS'-PRICE NET PRODUCT TAXES (ROW IG0, register 1.-529): the tax content AUSPAC's AU_TLS reads. NOT tax_*.
 for li = 1:size(tlsp_leg, 1)
     kk = tlsp_leg{li, 1};
     w(sprintf('tlsp_%s,%.6f,nominal_purchasers_price,NET-PRODUCT-TAX content per $ of PURCHASERS''-price %s: direct taxes on the final product (Table 4) + taxes on intermediates in its domestic chain; the seven legs add to GDP - GVA exactly (asserted). tax_%s is the chain part only, per $ of BASIC-price spend', kk, tlsp.(kk), kk, kk));

@@ -1,6 +1,6 @@
 # ⛔⛔ STANDING DRIVER — M6 "LONG RUN": eight stages designed to be executed WITHOUT COMING BACK FOR A RULING
 
-<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(dd_twin/model/consumption_joint.mod)=4a8a604941e1 | repo-head: 5d664cab | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-27 -->
+<!-- model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin-mod-sha1(joint): sha1(auspac/model/consumption_joint.mod)=4a8a604941e1 | repo-head: 5d664cab | flags: REGIME=0 COMFX=0 OPS=0 | written: 2026-08-27 -->
 
 **Invoke:** *"read and implement research/model_build/dd_twin_port/WORKFLOW_dd_twin_M6_LONG_RUN.md"* — and it is built to be
 invoked **once** and run for many hours, not once per stage.
@@ -31,7 +31,7 @@ condition is not on it, keep going.
 **Three further changes, each from a measured failure:**
 1. **The unit of a session is a STAGE, not a step** — and a stage is sized to the battery, not to a
    paragraph. §4 gives the run economics.
-2. **A RUN LEDGER** (`dd_twin/aux/m6_run_ledger.txt`, created at first use) records stage / verdict /
+2. **A RUN LEDGER** (`auspac/aux/m6_run_ledger.txt`, created at first use) records stage / verdict /
    tokens / what was left. A session that dies mid-chain resumes from it instead of re-deriving state.
 3. ⛔ **THE THREE HARNESS TRAPS THAT COST TIME AT §1.-188 ARE WRITTEN INTO §4**, because each one
    *looks exactly like success*.
@@ -116,7 +116,7 @@ built by summing de-drifted growth deviations, whose drift constant is ported an
 residual or potential anchor to absorb the wedge.** `AU_Q_NM_DEM_L` → `AU_YHAT_NM_DEM` is the known
 member: **−0.0828 %/q, −10.85 pp**, fully explained by `0.366 − 0.449` (§1.-188(4)).
 
-**S1.1 Build the detector as a guard — propose `dd_twin/aux/check_gap_drift.py`, CHECK D** (the
+**S1.1 Build the detector as a guard — propose `auspac/aux/check_gap_drift.py`, CHECK D** (the
 letter is free; `A/D/H/K/O/P/Q` are unused on the twin side). It must:
 - enumerate every twin endogenous whose name or law marks it a **gap** or a **cumulated level**;
 - report `sd`, linear trend, **pp over sample**, detrended `sd`, and correlation with `AU_Y_GAP`
@@ -228,15 +228,15 @@ regenerate `coverage_inventory.csv` and commit it; **write the M7 equivalence-pr
 ## §4 ⛔ HOW TO RUN LONG — the operational rules, each from a measured failure
 
 ```
-zsh dd_twin/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B      ~1 min
-zsh dd_twin/run_step.sh <tag>                  # the full battery                     ~5 min
-python3 dd_twin/aux/check_frozen_states.py [--negative]   # CHECK F  (+ its control)
-python3 dd_twin/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
+zsh auspac/run_block_check.sh <block> <tag>   # block -> build_joint -> Check B      ~1 min
+zsh auspac/run_step.sh <tag>                  # the full battery                     ~5 min
+python3 auspac/aux/check_frozen_states.py [--negative]   # CHECK F  (+ its control)
+python3 auspac/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never totals
 ```
 
 1. ⛔⛔⛔ **NEVER LAUNCH A BATTERY DETACHED (`nohup … &`).** At §1.-188 the launcher exited, the
    harness reported **exit code 0**, and the run was **reaped after the pilot leg**. Run it as an
-   ordinary foreground command inside a background task and **poll for the `dd_twin/<TAG>.done`
+   ordinary foreground command inside a background task and **poll for the `auspac/<TAG>.done`
    token** — the token, not the exit code, is the evidence the run finished.
 2. ⛔⛔ **A DIFF AGAINST A STALE ARTEFACT ALWAYS PASSES.** With no `.done`, `diff_legs.py` compared
    the pass-1 legs CSV **to itself** and said *"IDENTICAL"*. ⭑ **Before believing any before/after
@@ -247,7 +247,7 @@ python3 dd_twin/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never 
    **Confirm a control by its own token line** (`CHECK F NEGATIVE CONTROL: ✅ FAILED as required`).
 4. ⛔ **`run_block_check.sh` LOADS `dbase_updated.mat`, written by the PREVIOUS block in the chain.**
    A change to `build_dbase.m` does **not** reach a single-block check — it needs the **full pilot**.
-5. ⭑ **SNAPSHOT `dd_twin/parity/equivalence_legs.csv` BEFORE every battery** so `diff_legs.py` has a
+5. ⭑ **SNAPSHOT `auspac/parity/equivalence_legs.csv` BEFORE every battery** so `diff_legs.py` has a
    before-image. Judge by **leg verdicts**, never by the totals.
 6. ⭑ **ONE MATLAB AT A TIME.** Everything contends for one Dynare install and one dbase.
    ⭑ **But guards, greps, inventory work and adjudication are MATLAB-free** — STAGE 2 and STAGE 7
@@ -262,7 +262,7 @@ python3 dd_twin/aux/diff_legs.py <before.csv>             # LEG VERDICTS, never 
 ---
 
 ## §5 THE RUN LEDGER
-Create `dd_twin/aux/m6_run_ledger.txt` at first use; append one line per stage:
+Create `auspac/aux/m6_run_ledger.txt` at first use; append one line per stage:
 ```
 <stage> | <date> | <verdict LANDED/BLOCKED/KILLED> | COVERAGE | TOTALGAP | INSIDE | CheckB MEAN(LIVE) | <what was left, and for whom>
 ```

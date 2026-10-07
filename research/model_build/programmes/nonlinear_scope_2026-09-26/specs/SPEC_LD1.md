@@ -66,7 +66,7 @@ The host's `au_n_ygap_sr` leg is not a candidate (ported and estimated).
 **D3 hazard:** the eps_tot_perm policy-rate class sign is carried by the drift itself. The R0 lead lobe is −0.0508 @Q13 (R77 rescues MCE and
 HY, not R0), so C3, C4 and C5 risk an R0 D3 kill; C2 keeps the rate.
 
-## §3 Tier 0 `ld1_t0_probe.m` (research folder; clean tree; CWD dd_twin/model; one MATLAB)
+## §3 Tier 0 `ld1_t0_probe.m` (research folder; clean tree; CWD auspac/model; one MATLAB)
 - **Arms:** R0-520, R0-400, MCE-200, MCE-260, HY-200 (report). res_AU_PCOM_BAR = log 1.10 at Q1; differences only.
 - **Outputs:**
   - U, Y_GAP, RW_L, N_HAT, I_GAP, PI_GAP, I_AU at Q13/50/100/190/200/260/400/520;

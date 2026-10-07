@@ -13,7 +13,7 @@ Selftest: C13 (3x magnitude => D2' NOT MET), C14 (small new wrong sign => IMMATE
 C11e's after-value moved above the materiality floor so it still isolates R54's clause. Usage: python3 apply_R58.py [--apply]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
-P = os.path.join(REPO, 'dd_twin', 'aux', 'check_three_regime.py')
+P = os.path.join(REPO, 'auspac', 'aux', 'check_three_regime.py')
 E = [
 # ---- R59: materiality in the D3 kill
 ("        d3_new = sorted(d3_now - pin['D3_OPEN'] - d3_lobe - d3_negl)\n",

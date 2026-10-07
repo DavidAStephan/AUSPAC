@@ -6,7 +6,7 @@ Pre-registered under `WORKFLOW_dd_twin_FULL_FIDELITY_PORT.md` **P3.a**, **before
 Executes `research/model_build/dd_twin_port/WORKFLOW_dd_twin_M5E_YHAT_NM_REPOINT.md`. Follows M5 STEP D (§1.-187,
 `bb57192d`). Production READ-ONLY, never run, never written.
 
-> ⚠ `twin-mod-sha1` above is `sha1(dd_twin/model/consumption_joint.mod)` truncated to 12 —
+> ⚠ `twin-mod-sha1` above is `sha1(auspac/model/consumption_joint.mod)` truncated to 12 —
 > **the recipe is stated because prior drivers' values are not reproducible from any script in
 > the repo** and I could not reproduce `48dfb77d8976`. Recorded rather than guessed.
 
@@ -141,7 +141,7 @@ inside the other.
 
 The driver's §2.3 offers the `yhat_nm_dem` repoint as *"small and isolated"*. **I measured the
 object before wiring it and it is not fit to be spent.** All numbers from
-`dd_twin/data/dbase_updated.mat`, 131 finite quarters `[stated]`:
+`auspac/data/dbase_updated.mat`, 131 finite quarters `[stated]`:
 
 | series | sd | **linear trend** | **over the sample** | sd(detrended) | corr with `AU_Y_GAP` |
 |---|---:|---:|---:|---:|---:|

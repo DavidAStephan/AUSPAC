@@ -1,9 +1,9 @@
 % p06_epsg_decomp -- ROW P0.6, the fiscal-cluster instrument: an R0 decomposition of eps_g (government consumption +1 % of GDP at
-% its peak, TRANSITORY -- the class table's own arm and normalisation, shock_defs 'g_gdp_pk'), T = 200, CWD dd_twin/model.
+% its peak, TRANSITORY -- the class table's own arm and normalisation, shock_defs 'g_gdp_pk'), T = 200, CWD auspac/model.
 % Every decomposition is an EXACT identity of the compiled equations, evaluated on the two simulated paths and differenced, so
 % each block prints its own closure residual (the pieces must sum to the object). Output: evidence/<P06_TAG>.txt
 % (default eps_g_decomp_L135A.txt). ⛔ Measures only; predicts nothing (feedback: predict nothing from one equation).
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'p06_epsg_decomp: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'p06_epsg_decomp: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 T = 200; tag = getenv('P06_TAG'); if isempty(tag), tag = 'eps_g_decomp_L135A'; end
@@ -11,14 +11,14 @@ out = fullfile(fileparts(root), 'research', 'model_build/programmes/dd_form_prod
 fid = fopen(out, 'w'); c1 = onCleanup(@() fclose(fid));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-setenv('TWIN_RES_CARRY', 'rebase');
+setenv('AUSPAC_RES_CARRY', 'rebase');
 % the calibration of record, READ (not re-closed: a differenced experiment does not need it, Check RC reads it fresh)
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt'));
 rd = @(k) str2double(regexp(cal, ['(?m)^' k '=([-+0-9.eE]+)'], 'tokens', 'once'));
-setenv('TWIN_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('TWIN_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('TWIN_REBASE_MUP', sprintf('%.14g', rd('MUP')));
+setenv('AUSPAC_REBASE_YUP', sprintf('%.14g', rd('YUP'))); setenv('AUSPAC_REBASE_NADD', sprintf('%.14g', rd('NADD'))); setenv('AUSPAC_REBASE_MUP', sprintf('%.14g', rd('MUP')));
 P = @(n) M_.params(find(strcmp(M_.param_names, n), 1));
 fprintf(fid, 'p06_epsg_decomp | %s | R0 | T=%d | model %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')), T, strtrim(evalc('system(''git hash-object consumption_joint.mod'');')));
-[initB, innov0B, exonB, lastB] = twin_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
+[initB, innov0B, exonB, lastB] = auspac_baseline(T); s0 = simul_backward_model(initB, T, innov0B); rs = (lastB+1):(lastB+T);
 % ---- the arm, normalised exactly as class_table_probe.m does (two-pass on shock_base_of 'g_gdp_pk')
 ARMS = shock_defs('class'); sh = ARMS(strcmp({ARMS.cert}, 'eps_g')); assert(numel(sh) == 1);
 p1 = 1.0;   % class_table_probe.m's own pass-1: shrink by 100 until the backward Newton returns (a 1.0 res_AU_G is a 172 % jump in G)

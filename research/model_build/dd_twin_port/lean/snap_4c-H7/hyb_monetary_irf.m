@@ -1,8 +1,8 @@
 % hyb_monetary_irf — ladder row 4c-H3 (research/model_build/dd_twin_port/ecb_ladder_2026-09-02/
 % STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md). Promotes row 4c-H1's PRINTED-ONLY hybrid exhibit
-% (dd_twin/probes/hybrid_exhibit_probe.m) into a BATTERY LEG WITH WALLS: eight sign legs
+% (auspac/probes/hybrid_exhibit_probe.m) into a BATTERY LEG WITH WALLS: eight sign legs
 % vs certified R1 AND R2, employment falls, fx_ok (R10-P's five-term form), fx_phase_ok,
-% and two `HY` pin rows (dd_twin/aux/fx_q1_pos_pin.txt, dd_twin/aux/fx_phase_pin.txt).
+% and two `HY` pin rows (auspac/aux/fx_q1_pos_pin.txt, auspac/aux/fx_phase_pin.txt).
 %
 % A NEW script, not the probe promoted (E2's decision): hybrid_exhibit_probe.m is the
 % landed record of 4c-H1's measurement and its contract is printed-only, no pin touched
@@ -30,12 +30,12 @@
 % data regressor, no OLS range, no cherrypick entry, no dyn_ols call, no PAC additive
 % term, no history is created (§0).
 %
-% CWD CONTRACT: CWD = dd_twin/model/, called BY NAME (run_pf_battery.m's contract, run
+% CWD CONTRACT: CWD = auspac/model/, called BY NAME (run_pf_battery.m's contract, run
 % LAST because it compiles a different .mod). Judge by the report token — MATLAB may
 % segfault at teardown after PF runs (§1.-66).
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hyb_monetary_irf: CWD must be dd_twin/model');
-root   = fileparts(pwd);                                  % dd_twin/
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'hyb_monetary_irf: CWD must be auspac/model');
+root   = fileparts(pwd);                                  % auspac/
 repo   = fileparts(root);                                 % repo root
 report = fullfile(root, 'parity', 'hyb_monetary_irf_report.txt');
 
@@ -47,7 +47,7 @@ assert(contains(p2, 'PF PHASE-2 PROBE: PASS'), ...
 
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).\n');
+frep('dd-auspac PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).\n');
 frep('Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 frep('PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).\n\n');
@@ -63,7 +63,7 @@ global M_ options_
 % ---- C-H9 entry snapshot -----------------------------------------------------------
 [~, srcShaEntryRaw] = system(sprintf('git hash-object %s', srcFile));
 srcShaEntry = strtrim(srcShaEntryRaw);
-[~, gitBeforeRaw] = system(sprintf('cd %s && git status --porcelain -- dd_twin/model', repo));
+[~, gitBeforeRaw] = system(sprintf('cd %s && git status --porcelain -- auspac/model', repo));
 
 % ============================================================ E2.2: C-H8 SELF-TEST FIRST
 % Transcribed from hybrid_exhibit_probe.m's C6 (:60-97): build_joint_mce() with NO ARGS
@@ -147,25 +147,25 @@ frep('   invariants : %s\n\n', string(c4));
 if ~c4, void = true; kill = tern(isempty(kill), 'compile-invariants', kill); end
 
 % ============================================================ E2.4: BASELINE + SHOCK, READ
-% One baseline built at 2*Tmax so a single Xall/Binit serves all four runs (pf_map_twin
+% One baseline built at 2*Tmax so a single Xall/Binit serves all four runs (pf_map_auspac
 % indexes a.Xall(1:Tn,:); Tmax=400 covers run C, the longest).
-% L38A abort (orchestrator, 2026-09-06): twin_baseline's calibrateresiduals must run on the
+% L38A abort (orchestrator, 2026-09-06): auspac_baseline's calibrateresiduals must run on the
 % BACKWARD joint model (one residual per equation); the hybrid model was current here and it
 % aborted ("Each residual should appear in only one equation"). hybrid_exhibit_probe.m:181-213
 % compiles the backward model, takes the baseline, THEN compiles the hybrid -- same order here.
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;  % re-assert
 % L38B abort: Binit/Xall must be built over the BACKWARD model's names (the baseline carries no
-% AUX_ENDO_LEAD auxiliaries); pf_map_twin (auxinit=true) maps them onto the hybrid afterwards --
+% AUX_ENDO_LEAD auxiliaries); pf_map_auspac (auxinit=true) maps them onto the hybrid afterwards --
 % hybrid_exhibit_probe.m:181-224's exact order: names -> baseline -> Binit/Xall -> hybrid compile -> map.
 enames = M_.endo_names; xnames = M_.exo_names;
 Tmax = 400;
-[init, innov0, exon, last, bdesc] = twin_baseline(2*Tmax);
+[init, innov0, exon, last, bdesc] = auspac_baseline(2*Tmax);
 ishk   = find(strcmp(exon, 'res_AU_I_GAP'));
 pintxt = fileread(fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
-frep('BASELINE, READ from twin_baseline: res_carry = ''%s'', res_window = %d, res_decay = %.3g,\n', ...
+frep('BASELINE, READ from auspac_baseline: res_carry = ''%s'', res_window = %d, res_decay = %.3g,\n', ...
      bdesc.res_carry, bdesc.res_window, bdesc.res_decay);
 frep('   trend %s, eff_regime %s, rest_g %s\n', string(bdesc.trend), bdesc.eff_regime, bdesc.rest_g);
 frep('shock: +%.4f %%/q on res_AU_I_GAP at Q1 (pin convention, READ)\n\n', shock);
@@ -178,7 +178,7 @@ for j = 1:numel(xnames), Xall(:,j) = innov0{xnames{j}}.data; end
 % back to the HYBRID model for the PF map and every solve below
 dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;  % re-assert
-a = pf_map_twin(enames, xnames, init, last, Binit, Xall, ishk, shock);
+a = pf_map_auspac(enames, xnames, init, last, Binit, Xall, ishk, shock);
 frep('a.ipe (PE_MCE_ index set) is EMPTY : %s\n\n', string(isempty(a.ipe)));
 
 % ============================================================ E2.5: THE §0 TERMINAL SWEEP
@@ -223,7 +223,7 @@ frep('\n');
 % Run-1 lesson (probe/pf_monetary_irf.m precedent): the COLD control must NOT copy a
 % guess-carrying opt -- guess-free BASE options, maxit=3, off run A's map.
 ncOpt = struct('tolmode','relative','auxinit',true,'shock',true,'maxit',3);
-[~, dNC] = pf_solve_twin(200, a, ncOpt);
+[~, dNC] = pf_solve_auspac(200, a, ncOpt);
 ncfired = ~(dNC.relres < RELWALL);
 ch6 = all(arrayfun(@(x) x.d0.ok && x.d1.ok && x.d0.relres < RELWALL && x.d1.relres < RELWALL, runres)) && ncfired;
 frep('C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < %.0e on all four runs'' shocked and\n', RELWALL);
@@ -609,12 +609,12 @@ bRestore = build_joint_mce(struct('fin', false));
 ch9_restore = strcmp(fileread(bRestore.file), txtRef);
 [~, srcShaExitRaw] = system(sprintf('git hash-object %s', srcFile));
 srcShaExit = strtrim(srcShaExitRaw);
-[~, gitAfterRaw] = system(sprintf('cd %s && git status --porcelain -- dd_twin/model', repo));
+[~, gitAfterRaw] = system(sprintf('cd %s && git status --porcelain -- auspac/model', repo));
 gitBeforeLines = strsplit(strtrim(gitBeforeRaw), newline);
 gitAfterLines  = strsplit(strtrim(gitAfterRaw), newline);
 newLines = setdiff(gitAfterLines, gitBeforeLines);
-allowedNew = {'?? dd_twin/model/consumption_joint_hyb.mod', '?? dd_twin/model/consumption_joint_hyb.PRODUCER.txt', ...
-              '?? dd_twin/model/consumption_joint_mce.PRODUCER.txt', ''};
+allowedNew = {'?? auspac/model/consumption_joint_hyb.mod', '?? auspac/model/consumption_joint_hyb.PRODUCER.txt', ...
+              '?? auspac/model/consumption_joint_mce.PRODUCER.txt', ''};
 extraNew = newLines(~ismember(strtrim(newLines), strtrim(allowedNew)));
 ch9 = strcmp(srcShaEntry, srcShaExit) && strncmp(srcShaEntry, '737d70bf9331', 12) && isempty(extraNew) && ch9_restore;
 frep('C-H9 (nothing shipped moved): consumption_joint.mod hash entry=%s exit=%s : %s\n', ...
@@ -628,7 +628,7 @@ if ~ch9, void = true; kill = tern(isempty(kill), 'C-H9', kill); end
 % ============================================================ C-H7 (S4 cannot SKIP)
 % Runs check_mce_form.py three times: hyb present, hyb moved aside, a PE_MCE_-contaminated
 % copy in its place -- each restored before the next.
-cmfScript = fullfile(repo, 'dd_twin', 'aux', 'check_mce_form.py');
+cmfScript = fullfile(repo, 'auspac', 'aux', 'check_mce_form.py');
 [st1, out1] = system(sprintf('cd %s && python3 %s', repo, cmfScript));
 ok1 = (st1 == 0) && contains(out1, '[S4 hybrid: PASS]');
 
@@ -661,8 +661,8 @@ if ~ch7, void = true; kill = tern(isempty(kill), 'C-H7', kill); end
 q1txt_after = fileread(pinfile_q1);
 phtxt_after = fileread(fxp_pinfile);
 frep('C-H10 (pins re-printed VERBATIM after the run):\n');
-frep('--- dd_twin/aux/fx_q1_pos_pin.txt ---\n%s\n', q1txt_after);
-frep('--- dd_twin/aux/fx_phase_pin.txt ---\n%s\n', phtxt_after);
+frep('--- auspac/aux/fx_q1_pos_pin.txt ---\n%s\n', q1txt_after);
+frep('--- auspac/aux/fx_phase_pin.txt ---\n%s\n', phtxt_after);
 q1_lines = strsplit(strtrim(q1txt_after), newline);
 q1_comment_n = sum(~cellfun('isempty', regexp(q1_lines, '^\s*#', 'once')));
 q1_live_n = sum(~cellfun('isempty', regexp(q1_lines, '^\s*\w+\s*\|', 'once')));
@@ -754,7 +754,7 @@ function [verdict, cond] = classify_terminal_rule(hqA, hqB, hqC, TA, TB, TC, rA,
 %                 exactly when there is no phase property left to be stable)
 %
 % ⚠ THE FLOOR IS NOT CHOSEN BY THIS RULE. `tol` is FX_PHASE_TOL, READ by the caller from
-% dd_twin/aux/fx_phase_pin.txt, itself a PORT typed from check_bk_var.m:176 / check_bk.m:120 —
+% auspac/aux/fx_phase_pin.txt, itself a PORT typed from check_bk_var.m:176 / check_bk.m:120 —
 % production's own tolerance. Row 4c-H4 measured the amended verdict INVARIANT at tol/2, tol
 % and 2*tol, and its C-R4 shows the amendment DISCRIMINATES (an interior stable hump BELOW the
 % floor classifies PHASE-PROPERTY under the old rule and UNDECIDED under this one).

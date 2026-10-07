@@ -1,6 +1,6 @@
 % pf_gn_wedge_probe — LADDER ROW 4b-M4 (MEASURE): GN on a trending target under PF.
 % STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4BM4.md (2026-09-04), ADDENDUM A2 (run 4).
-% <model-sha1: 81152876c356c591092d579de017fe671ace2b20 | twin after L31R: endo 372 (aux 66) |
+% <model-sha1: 81152876c356c591092d579de017fe671ace2b20 | auspac after L31R: endo 372 (aux 66) |
 %  exo 122 | param 738 | mod_sha1 6d584195df63>
 %
 % RUN 3: the analyst's adjudication of run 2's report
@@ -22,7 +22,7 @@
 % run 3.
 %
 % WHY. build_joint_mce.m:100-101,144-147 STRIPS every growth-neutrality-correction term when it
-% rewrites a PAC host to the m=1 forward recursion, so under PF the twin's GN term contributes
+% rewrites a PAC host to the m=1 forward recursion, so under PF the auspac's GN term contributes
 % EXACTLY ZERO by absence (0 of 6 read; consumption_joint_mce.mod DECLARES and ASSIGNS all six
 % GN parameters and no equation reads them, §0.3). This probe MEASURES the wedge that absence
 % opens, splits it into a beta<1 term and an AR-lag term (the m=1 recursion's own omission, a
@@ -33,9 +33,9 @@
 % NO MODEL FILE IS EDITED. Every set_param_value override is on a live global M_ and is
 % restored before the probe returns; mod_sha1 is asserted unchanged (C7).
 %
-% CWD CONTRACT: CWD = dd_twin/model/, run by name. MATLAB segfaults at teardown after PF runs
+% CWD CONTRACT: CWD = auspac/model/, run by name. MATLAB segfaults at teardown after PF runs
 % (§1.-66) — judge by the report token, never the exit code.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('dd_twin/probes/run_pf_gn_wedge_probe.m')"
+%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_pf_gn_wedge_probe.m')"
 %
 % RESOLUTIONS (MATLAB-level details the spec left open, each named so a reader can find it):
 %   R1  the GN parameter's FULL name (not just its trend-half argument) is read off the
@@ -103,15 +103,15 @@
 %       informational only, no pass/fail, per the analyst's run-2 adjudication.]
 %   R11 (run 3) G3's IDENTITY WALL is now DERIVED, not typed, per the README precedent (`AN
 %       IDENTITY WALL MUST BE DERIVED FROM THE SOLVER, NOT TYPED`, README.md:1978-1986):
-%       twin_baseline.m:70 sets `options_.dynatol.f = 1e-9` (ABSOLUTE), so a flat 1e-10 wall was
+%       auspac_baseline.m:70 sets `options_.dynatol.f = 1e-9` (ABSOLUTE), so a flat 1e-10 wall was
 %       tighter than the simulator that produced the residual — run 2's three "failures" were the
 %       wall, not the evaluator. `wall_h = max(2*K_h*dynatol_f, 1e-8)` per host, `K_h = max over
 %       the path of max|term|` among R9's own evaluated per-term values (the same `vals` matrix
 %       G3 already builds). Because `pf_exhibit_setup`'s later PF solves (`pf_solve_ramp` /
-%       `pf_solve_fp`, via `pf_solve_twin`'s 'relative' tolmode) mutate `options_.dynatol.f` AWAY
+%       `pf_solve_fp`, via `pf_solve_auspac`'s 'relative' tolmode) mutate `options_.dynatol.f` AWAY
 %       from the 1e-9 that was live when `S.bw` was actually produced, G3 does not trust the live
 %       value at the point it runs — it explicitly RE-ASSERTS the canonical triple
-%       (`dynatol.f=1e-9, dynatol.x=1e-12, simul.maxit=200`, twin_baseline.m:70-72) and RE-RUNS
+%       (`dynatol.f=1e-9, dynatol.x=1e-12, simul.maxit=200`, auspac_baseline.m:70-72) and RE-RUNS
 %       `bwfn(S)` to get a freshly-known-tolerance backward baseline (`simB_g3`) before reading
 %       `dynatol_f` back off `options_` — "derived from the solver" means derived from a solve
 %       whose tolerance we asserted and then read, not from whatever state a prior, unrelated
@@ -131,10 +131,10 @@
 %       property of the system, not a probe defect) — the +/-15% band applies only to settled
 %       hosts, read at w50.
 %   R13 (run 3) C7's git-clean leg PRINTED A DOUBLED PATH PREFIX
-%       (`dd_twin/model/dd_twin/model/...`) because `git status --porcelain` was invoked from
-%       CWD = `dd_twin/model/` (this probe's own CWD contract) with a pathspec ALREADY prefixed
-%       `dd_twin/model/...`, i.e. relative-to-repo-root paths read from a non-repo-root CWD.
-%       Fixed by resolving the repo root ONCE off `mfilename('fullpath')` (probes/ -> dd_twin/ ->
+%       (`auspac/model/auspac/model/...`) because `git status --porcelain` was invoked from
+%       CWD = `auspac/model/` (this probe's own CWD contract) with a pathspec ALREADY prefixed
+%       `auspac/model/...`, i.e. relative-to-repo-root paths read from a non-repo-root CWD.
+%       Fixed by resolving the repo root ONCE off `mfilename('fullpath')` (probes/ -> auspac/ ->
 %       repo root, three `fileparts` calls) and invoking `git -C <root> status --porcelain --
 %       <path-relative-to-root>`; the exact command is printed to the report.
 %   R14 (run 4) G3-RUNG's [superseded] RATIO test (`>=3x on 10x tightening`, `AU_PQ_NM` excepted
@@ -163,13 +163,13 @@
 %       or leaves it and says so (printing `git diff --stat`) when the entry state was already
 %       dirty -- so the probe body's own footprint is undone regardless of what it finds on entry.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_gn_wedge_probe: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_gn_wedge_probe: CWD must be auspac/model');
 global M_ options_ oo_ %#ok<NUSED>
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'pf_gn_wedge_probe_report.txt');
 fid    = fopen(report, 'w');
 frep   = @(varargin) fprintf(fid, varargin{:});
-frep('dd-twin PF GN WEDGE PROBE — ladder row 4b-M4: GN on a trending target under PF\n');
+frep('dd-auspac PF GN WEDGE PROBE — ladder row 4b-M4: GN on a trending target under PF\n');
 frep('STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4BM4.md\n');
 frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 
@@ -188,7 +188,7 @@ HOSTS6 = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_N','AU_PQ_NM'};
 mjfile  = fullfile(pwd, 'consumption_joint.mod');
 mcefile = fullfile(pwd, 'consumption_joint_mce.mod');
 probeFile = mfilename('fullpath');
-repoRoot  = fileparts(fileparts(fileparts(probeFile)));   % probes -> dd_twin -> repo root
+repoRoot  = fileparts(fileparts(fileparts(probeFile)));   % probes -> auspac -> repo root
 
 [gs0a, sha_bw_before] = system(sprintf('git hash-object %s', mjfile));
 [gs0e, sha_mce_entry] = system(sprintf('git hash-object %s', mcefile));
@@ -196,10 +196,10 @@ sha_bw_before = strtrim(sha_bw_before); sha_mce_entry = strtrim(sha_mce_entry);
 assert(gs0a == 0 && gs0e == 0 && ~isempty(sha_bw_before) && ~isempty(sha_mce_entry), ...
        'pf_gn_wedge_probe: could not hash the .mod files');
 mce_entry_form = classifyMceForm(fileread(mcefile));
-[~, mcePorcelainEntry] = system(sprintf('git -C %s status --porcelain -- dd_twin/model/consumption_joint_mce.mod', repoRoot));
+[~, mcePorcelainEntry] = system(sprintf('git -C %s status --porcelain -- auspac/model/consumption_joint_mce.mod', repoRoot));
 mce_clean_entry = isempty(strtrim(mcePorcelainEntry));
 if ~mce_clean_entry
-    [~, mce_entry_diffstat] = system(sprintf('git -C %s diff --stat -- dd_twin/model/consumption_joint_mce.mod', repoRoot));
+    [~, mce_entry_diffstat] = system(sprintf('git -C %s diff --stat -- auspac/model/consumption_joint_mce.mod', repoRoot));
 else
     mce_entry_diffstat = '';
 end
@@ -315,15 +315,15 @@ frep('   evaluated RHS terms of host h, dynatol.f re-asserted and read fresh (ne
 w = round(0.25*Tn):round(0.50*Tn);
 tt = (w(1)+1):(w(end)+1);         % lags reach w(1)-1 >= 1 (w(1)=100 for T=200)
 
-% R11: pf_exhibit_setup's LATER PF solves (pf_solve_ramp/pf_solve_fp, via pf_solve_twin's
+% R11: pf_exhibit_setup's LATER PF solves (pf_solve_ramp/pf_solve_fp, via pf_solve_auspac's
 % 'relative' tolmode) mutate options_.dynatol.f away from the 1e-9 that was live when S.bw was
 % actually produced -- so G3 does not trust whatever value options_ holds by the time this script
-% reaches it. It RE-ASSERTS the canonical triple (twin_baseline.m:70-72) and RE-RUNS bwfn(S) to
+% reaches it. It RE-ASSERTS the canonical triple (auspac_baseline.m:70-72) and RE-RUNS bwfn(S) to
 % get a freshly-known-tolerance backward baseline before reading dynatol.f back off options_.
 % bwfn/simul_backward_model requires the ACTIVE compile to be the backward model
 % (M_.maximum_lead==0); pf_exhibit_setup leaves the MCE variant active (its own PF solves need
 % it), so G3 recompiles to backward FIRST, does both rungs, then recompiles back to MCE before
-% G6 (which needs the MCE variant for pf_solve_twin).
+% G6 (which needs the MCE variant for pf_solve_auspac).
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 assert(M_.maximum_lead == 0, 'pf_gn_wedge_probe: G3 did not recompile backward');
 options_.dynatol.f   = 1e-9;
@@ -333,7 +333,7 @@ simB_g3 = bwfn(S);
 dynatol_f_g3 = options_.dynatol.f;
 assert(dynatol_f_g3 == 1e-9, 'pf_gn_wedge_probe: G3 canonical re-assert did not stick');
 getB_g3 = @(nm) reshape(simB_g3.(nm)(S.last+1:S.last+Tn).data, 1, []);
-frep('  canonical triple re-asserted before G3: dynatol.f=%.3e dynatol.x=%.3e maxit=%d (twin_baseline.m:70-72)\n', ...
+frep('  canonical triple re-asserted before G3: dynatol.f=%.3e dynatol.x=%.3e maxit=%d (auspac_baseline.m:70-72)\n', ...
      dynatol_f_g3, options_.dynatol.x, options_.simul.maxit);
 
 ctx = struct();
@@ -439,7 +439,7 @@ if ~okG3rung && isempty(failId)
 end
 
 % recompile back to the MCE variant: G4 reads fixed arrays (no compile dependency) but G6 needs
-% the MCE model active for pf_solve_twin.
+% the MCE model active for pf_solve_auspac.
 dynare('consumption_joint_mce', 'nopreprocessoroutput', 'notime');
 assert(M_.maximum_lead == 1, 'pf_gn_wedge_probe: G3 did not leave the MCE variant compiled for G4-G6');
 frep('  MCE variant RECOMPILED after G3/G3-RUNG so G4-G6 see the shipped (MCE) model\n\n');
@@ -501,7 +501,7 @@ if ~okC3all && isempty(failId), failId = 'C3'; failVal = max(idc3arr); end
 frep('G6 THE MCE-CLONE COUNTERFACTUAL (S0.3''s premise): zero all six GN params on the MCE model,\n');
 frep('   re-solve at the SHIPPED S.PESTAR/S.fullb, assert max|dY| == 0 exactly (C4)\n');
 o0 = S.fullb; o0.guess = S.oo2T0.endo_simul;
-[oo0, d0] = pf_solve_twin(Tn, S.a, o0);
+[oo0, d0] = pf_solve_auspac(Tn, S.a, o0);
 Y0 = oo0.endo_simul(:, S.mlP+(1:Tn));
 noop_maxd = max(abs(Y0(:) - Y(:)));
 frep('  no-op re-solve (shipped params) reproduces the path: max|d| = %.3e (relres %.3e)\n', noop_maxd, d0.relres);
@@ -509,7 +509,7 @@ frep('  no-op re-solve (shipped params) reproduces the path: max|d| = %.3e (relr
 keepMCE = zeros(1,6);
 for k = 1:6, keepMCE(k) = pval(G(k).cc); set_param_value(G(k).cc, 0); end
 o1 = S.fullb; o1.guess = S.oo2T0.endo_simul;
-[oo1, d1] = pf_solve_twin(Tn, S.a, o1);
+[oo1, d1] = pf_solve_auspac(Tn, S.a, o1);
 Y1 = oo1.endo_simul(:, S.mlP+(1:Tn));
 maxdY = max(abs(Y1(:) - Y(:)));
 okC4 = (maxdY == 0) && isfinite(d1.relres);
@@ -732,12 +732,12 @@ frep('  (c)  publish (this probe): free — no model file, generator, pin or mod
 
 % ================================================================ C7 (end): sha1/dims unchanged
 % R13 (run 3, kept): repoRoot resolved once off mfilename('fullpath') at C7-start (probes/ ->
-% dd_twin/ -> repo root) rather than running `git status` from CWD = dd_twin/model/ with a
-% pathspec already prefixed dd_twin/model/... -- run 2 doubled the prefix that way.
+% auspac/ -> repo root) rather than running `git status` from CWD = auspac/model/ with a
+% pathspec already prefixed auspac/model/... -- run 2 doubled the prefix that way.
 [gs1a, sha_bw_after]  = system(sprintf('git hash-object %s', mjfile));
 [gs1b, sha_mce_after] = system(sprintf('git hash-object %s', mcefile));
 sha_bw_after = strtrim(sha_bw_after); sha_mce_after = strtrim(sha_mce_after);
-gitCleanCmdBw = sprintf('git -C %s status --porcelain -- dd_twin/model/consumption_joint.mod', repoRoot);
+gitCleanCmdBw = sprintf('git -C %s status --porcelain -- auspac/model/consumption_joint.mod', repoRoot);
 [~, bwCleanOut] = system(gitCleanCmdBw);
 bw_clean_end = isempty(strtrim(bwCleanOut));
 frep('  git command (backward, GATING): %s\n', gitCleanCmdBw);
@@ -760,10 +760,10 @@ if ~strcmp(mce_end_form, mce_entry_form)
     frep(['NOTE: consumption_joint_mce.mod left in %s form; the committed file was %s at entry\n' ...
           '      (two producers) -- restoring.\n'], mce_end_form, mce_entry_form);
     if mce_clean_entry
-        restoreCmd = sprintf('git -C %s checkout -- dd_twin/model/consumption_joint_mce.mod', repoRoot);
+        restoreCmd = sprintf('git -C %s checkout -- auspac/model/consumption_joint_mce.mod', repoRoot);
         frep('  %s\n', restoreCmd);
         system(restoreCmd);
-        [~, mcePorcelainRestored] = system(sprintf('git -C %s status --porcelain -- dd_twin/model/consumption_joint_mce.mod', repoRoot));
+        [~, mcePorcelainRestored] = system(sprintf('git -C %s status --porcelain -- auspac/model/consumption_joint_mce.mod', repoRoot));
         frep('  post-restore porcelain: "%s"\n\n', strtrim(mcePorcelainRestored));
     else
         frep(['  entry state was ALREADY dirty (git status --porcelain non-empty BEFORE this probe ran)\n' ...

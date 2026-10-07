@@ -1,11 +1,11 @@
 function S = emp_division_shares(first, n)
-% emp_division_shares -- ROW IG5-D (register 1.-553): the SHARES of total employment by twin sector, from ABS DATA.
+% emp_division_shares -- ROW IG5-D (register 1.-553): the SHARES of total employment by auspac sector, from ABS DATA.
 %   S = emp_division_shares(first, n)   first = the dates object of row 1, n = the number of rows
 % Source: ABS Labour Account Australia, quarterly, seasonally adjusted (LABOUR_ACCT_Q, MEASURE M19 employed persons), fetched from the ABS data
 % API into data/abs_labour_account_emp_by_division_q.csv: ANZSIC A (agriculture, forestry and fishing), B (mining), O+P+Q (public
-% administration, education and training, health care and social assistance = the twin's NON-MARKET sector) and TOTAL. MARKET is the
+% administration, education and training, health care and social assistance = the auspac's NON-MARKET sector) and TOTAL. MARKET is the
 % remainder. Labour Account persons differ in LEVEL from the LFS (data/abs_rba/PHASE0_sector_labour_deflator_README.md), so only SHARES are
-% taken and they are applied to the twin's LFS AU_N: levels are never mixed.
+% taken and they are applied to the auspac's LFS AU_N: levels are never mixed.
 % Quarters before the first ABS quarter (1994Q3) take its shares and quarters after the last take the last shares (disclosed).
 % ONE function, two consumers (data/build_dbase.m builds the histories; blocks/supply.m reads the launch-window shares from those histories).
 f = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'abs_labour_account_emp_by_division_q.csv');

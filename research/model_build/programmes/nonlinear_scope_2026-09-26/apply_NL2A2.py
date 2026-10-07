@@ -8,9 +8,9 @@
               AU_QNM_CYC histories follow); the adjusters (NADJ_M in build_sector_layer, the export target constant) re-invert/re-estimate on it.
   mining.m:   the residual-free seam asserts the EXACT law; AU_KM_L history = log(AU_KM); control 8b-C5 (which parsed a re-trend term the
               exact level no longer has) asserts the exact form instead; AU_KM cherrypicked; stale 'UNWIRED' prose corrected.
-Usage: python3 apply_NL2A2.py --root <dd_twin dir>"""
+Usage: python3 apply_NL2A2.py --root <auspac dir>"""
 import pathlib, sys
-R = pathlib.Path(__file__).resolve().parents[2] / 'dd_twin'
+R = pathlib.Path(__file__).resolve().parents[2] / 'auspac'
 if '--root' in sys.argv: R = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
 SENT = 'ROW NL2-A2 (register 1.-622)'
 

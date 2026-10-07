@@ -1,5 +1,5 @@
-% dd-twin mining block estimation (register §1.-70 Step 3). Runs with CWD =
-% dd_twin/blocks/. Reads ../data/dbase_updated.mat, so it runs AFTER consumption;
+% dd-auspac mining block estimation (register §1.-70 Step 3). Runs with CWD =
+% auspac/blocks/. Reads ../data/dbase_updated.mat, so it runs AFTER consumption;
 % cherrypicks to ../simulation/estimation/mining/ and re-saves dbase_updated.
 % RNG seeded: pac.estimate.nls 'annealing' is stochastic.
 
@@ -34,7 +34,7 @@ for k = 4:16, set_param_value(sprintf('au_w_ttb%d', k), pprod(sprintf('w_ttb%d',
 
 % ---- BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): au_g_km, the mining-capital BGP rate ----
 % DERIVED never typed (except the RBA 0.175, an imposed institutional assumption with its
-% citation, §1.-221): the rate mining capex grows at on the twin's OWN balanced path,
+% citation, §1.-221): the rate mining capex grows at on the auspac's OWN balanced path,
 % g_EFF(rba) + g_LSUP. Replaces production's au_g_y = 0.75 in the DLN_KM/KM_L chain and in
 % wages.mod's mspill de-drift (same constant in both blocks, guarded by Check D).
 g_km = 0.175 + 100*mean(diff(dbase.AU_LSUP_L.data(isfinite(dbase.AU_LSUP_L.data))));
@@ -106,8 +106,8 @@ fprintf('STEP J: au_rho_cn %.4f / au_b_cn_pcom %.4f; AU_CN_GAP zero on history, 
 
 % ---- ⭐ M6 STAGE 7 STEP L1: production's cf_ibm_gap (au_pac.mod:2387), the UNFOLD of theta_ibm.
 % Production has no `theta_ibm`. It has TWO named objects -- the resource-rent share s_rent_m and
-% the cash-flow loading theta_ibm_cf -- and the twin carried only their product, so half of mining
-% GOS accruing to the FIXED factor was invisible in the twin's files. Both are READ, never typed.
+% the cash-flow loading theta_ibm_cf -- and the auspac carried only their product, so half of mining
+% GOS accruing to the FIXED factor was invisible in the auspac's files. Both are READ, never typed.
 % ⛔ ABOVE THE dyn_ols CALL (run-rule 11): dyn_ols PARSES the .mod, so the new state needs a
 % history before it runs.
 l1map = {'s_rent_m','au_s_rent_m'; 'theta_ibm_cf','au_ibm_cf_load'};
@@ -171,7 +171,7 @@ fprintf('STEP L1 mining: au_s_rent_m %.4f au_ibm_cf_load %.4f; unfold BIT-EXACT 
 % 1cc38a7e) MOVED THE EQUATION TO au_g_km AND DID NOT MOVE THIS LINE — the `.m`/`.mod`
 % replication rule (run-rule 8) missed by one file, which is precisely Check H's founding class.
 % ⭑ WHY au_g_km IS THE RIGHT RATE HERE, THOUGH PRODUCTION USES g_y: production's ln_K_m
-% (au_pac.mod:2411) re-trends a RAW dln_k_m at g_y, but BGP2 DE-DRIFTS the twin's AU_DLN_KM by
+% (au_pac.mod:2411) re-trends a RAW dln_k_m at g_y, but BGP2 DE-DRIFTS the auspac's AU_DLN_KM by
 % au_g_km/100 (mining.mod:337), so the level must RE-TREND at THE SAME RATE or it is not the
 % capital level at all — mining.mod:416 says exactly that. The de-drift and the re-trend are one
 % decision, and CONTROL 8b-C5 below reads the rate OUT OF THE .mod rather than trusting this line.
@@ -245,7 +245,7 @@ assert(any(isfinite(b1_pius)), ...
 %     eps_tot_perm == AU_PCOM_BAR - AU_PCOM_BAR(-1)    at every date, in every simulation.
 b1_eps = [NaN; diff(b1_pbar)];
 
-% x100: production's dln_pcom and these price levels are PERCENT; the twin's AU_DPCOM and
+% x100: production's dln_pcom and these price levels are PERCENT; the auspac's AU_DPCOM and
 % AU_PCOM_BAR are FRACTION (build_dbase.m:153 sets AU_PCOM_L = log(pcom)). The bridge is here
 % and in mining.mod, at the point of use, never inside a coefficient.
 b1_oil_inc  = 100*b1_dpcom + 100*b1_eps;
@@ -272,7 +272,7 @@ dbase.res_AU_PCM_F_L      = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU
 %     res_AU_PCOM_BAR and AU_DPCOM are THE SAME SERIES and the oil level's two legs coincide:
 %     its history is 200*diff(AU_PCOM_L), not production's two independent innovations. ⭐ IN
 %     SIMULATION THEY SEPARATE CORRECTLY, because res_AU_PCOM_BAR is its own shock there. This
-%     is a property of the twin's history convention, disclosed rather than discovered later.
+%     is a property of the auspac's history convention, disclosed rather than discovered later.
 b1_uslag = [NaN; b1_pius(1:end-1)] - pval('au_piss_us');
 b1_uslag = b1_uslag(isfinite(b1_uslag));
 assert(max(abs(b1_uslag)) < 1e-12, ...
@@ -314,7 +314,7 @@ assert(strcmp(b1_rhs, 'AU_PCOM_BAR(-1)+res_AU_PCOM_BAR'), ...
 % ⛔⛔ WORD BOUNDARIES ARE LOAD-BEARING HERE AND I CAUGHT THIS BEFORE RUNNING IT (rule 20).
 % A plain `contains` matches res_AU_P_FUEL_USD_L and res_AU_PCM_F_L -- the equations' OWN
 % residuals -- so the control would have aborted a CORRECT port on its own shock name. That is
-% trap 22's class exactly, and the fiscal.m twin of this control was worse: `contains AU_G_GAP`
+% trap 22's class exactly, and the fiscal.m counterpart of this control was worse: `contains AU_G_GAP`
 % hits AU_TAU_G_GAP seven times. Matched with explicit non-word lookaround, never `contains`.
 for nm = {'AU_P_OIL_USD_L','AU_P_FUEL_USD_L','AU_PCM_F_L'}
     b1_pat = ['(?<![A-Za-z0-9_])' nm{1} '(?![A-Za-z0-9_])'];
@@ -405,7 +405,7 @@ catch ME_print
 end
 
 fid = fopen('mining_block_report.txt', 'w');
-fprintf(fid, 'dd-twin mining block — mining business investment, SIMPLE kind=dl PAC target\n');
+fprintf(fid, 'dd-auspac mining block — mining business investment, SIMPLE kind=dl PAC target\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED from the data)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
@@ -471,7 +471,7 @@ fprintf(fid, '  a driftless trend). Full argument beside the equation in mining.
 fprintf(fid, '  100%% of the mining target''s +0.9961%%/q projection drift (§1.-81).\n');
 fprintf(fid, '\n(the old "comparators vs production" table is the NATIVE FIT section above since P63)\n');
 fprintf(fid, '\nOUTSIDE the target, disclosed: ln_Leff_cyc (production''s third driver). No supply\n');
-fprintf(fid, 'block exists in the twin, so the mining EC pins the commodity trend alone.\n');
+fprintf(fid, 'block exists in the auspac, so the mining EC pins the commodity trend alone.\n');
 fprintf(fid, 'NOT declared: any kind-ll gap component. Production''s sigma_ibm = 0, so mining''s\n');
 fprintf(fid, 'target carries no stationary content and a component would be zero-loaded (Check J).\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');
@@ -488,13 +488,13 @@ else
     fprintf(fid, '\nunrolled PAC expectation: .inc ABSENT (pac.print ok = %s)\n', string(pacprint_ok));
 end
 fprintf(fid, '\n§1.-77 — THE §1.-72 NAMED DEBT IS PAID. That entry disclosed ln_Leff_cyc as\n');
-fprintf(fid, 'OUTSIDE the target because the twin had no supply block, so "the twin''s mining EC\n');
-fprintf(fid, 'pins the commodity trend alone". The target now carries AU_ELS_L — the twin''s\n');
+fprintf(fid, 'OUTSIDE the target because the auspac had no supply block, so "the auspac''s mining EC\n');
+fprintf(fid, 'pins the commodity trend alone". The target now carries AU_ELS_L — the auspac''s\n');
 fprintf(fid, 'effective trend labour supply — at coefficient au_ibm_leff = %.4f, IMPOSED,\n', pval('au_ibm_leff'));
 fprintf(fid, 'because production writes ln_Leff_cyc into ib_m_hat with coefficient EXACTLY 1\n');
 fprintf(fid, '(au_pac.mod:2389): desired mining capital scales one-for-one with the effective\n');
 fprintf(fid, 'labour-supply input, so capital DEEPENS with population, the NAIRU, participation\n');
-fprintf(fid, 'and hours. This is one of three legs of the twin''s first SUPPLY -> DEMAND channel.\n');
+fprintf(fid, 'and hours. This is one of three legs of the auspac''s first SUPPLY -> DEMAND channel.\n');
 fprintf(fid, '\n=== M6 STAGE 7 STEP J: cn_gap (au_pac.mod:3088) ===\n');
 for k = 1:size(j8map,1)
     fprintf(fid, '  %-14s = %+.16g   <- production %s\n', j8map{k,2}, pval(j8map{k,2}), j8map{k,1});

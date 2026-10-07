@@ -1,9 +1,9 @@
 % nl4_e1_t0 -- Tier 0 probe for ROW NL4-E1 (research/model_build/programmes/nonlinear_scope_2026-09-26/specs/SPEC_NL4-E1.md
 % sec1 item E0, sec3 items K-J / K-C / K-NEG). NO MODEL CHANGE. R0 (backward) ONLY, per the spec's
 % own instruction for E0 ("R0 on L155A, ex post"). Mirrors ld1_attrib_probe.m / yen_tail_probe.m's
-% idiom: dynare(...) from CWD dd_twin/model, twin_baseline + simul_backward_model for R0. The 15 LR
-% arms are READ from dd_twin/probes/lr_probe.m's own addA(...) table (never typed): its LEVEL/RES/
-% DECAY arms are all exactly reproducible from twin_baseline + simul_backward_model (lr_probe.m's own
+% idiom: dynare(...) from CWD auspac/model, auspac_baseline + simul_backward_model for R0. The 15 LR
+% arms are READ from auspac/probes/lr_probe.m's own addA(...) table (never typed): its LEVEL/RES/
+% DECAY arms are all exactly reproducible from auspac_baseline + simul_backward_model (lr_probe.m's own
 % shape_of), so all 15 are IMPLEMENTED here (none is SKIPPED) -- lr_probe.m's own R0 leg is R0-only
 % by construction for every kind it defines.
 %
@@ -13,7 +13,7 @@
 %   J(x)   = log(exp(x)*sigma_A') - x*sigma_A'         (the Jensen gap; >= 0 always, exact vs today's linear form)
 %   AU_HH_TARGET's loading on AU_YH_INC_AGG(-1) is -(beta_cl+beta_ct+beta_cp+au_c_w) = -0.726524 (READ, asserted)
 %
-% ⚠ CWD CONTRACT: CWD = dd_twin/model, called BY NAME:
+% ⚠ CWD CONTRACT: CWD = auspac/model, called BY NAME:
 %   matlab -batch "addpath('<dynare>/matlab'); addpath('<this dir>'); nl4_e1_t0"
 % NEVER run(). dseries names checked with ismember(nm, s.name), never isfield.
 %
@@ -21,7 +21,7 @@
 % END of this file (a script cannot interleave function defs with executable statements). Local
 % functions take EXPLICIT ARGS ONLY -- no closures over script variables.
 
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e1_t0: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'nl4_e1_t0: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes')); addpath(fullfile(root, 'blocks'));
 global M_ options_
@@ -76,7 +76,7 @@ frep('K-NEG: J(0.05,-0.10,0.15) = %.8f  (must be > 0, dispersed vector) : %s\n',
 frep('\n================================================================================\nNO-SHOCK BASELINE (T=200, T=400): K0 (linear recon == compiled AU_YH_INC_AGG), its negative control, J_t levels\n');
 NS = struct();
 for Th = [200 400]
-    [initB, innov0B, exonB, lastB] = twin_baseline(Th);
+    [initB, innov0B, exonB, lastB] = auspac_baseline(Th);
     s0 = simul_backward_model(initB, Th, innov0B);
     assert(all(ismember(REQNAMES, s0.name)), 'nl4_e1_t0: one of %s missing from the R0 backward dseries at T=%d', strjoin(REQNAMES, ','), Th);
     rs = (lastB + 1):(lastB + Th);
@@ -102,7 +102,7 @@ for Th = [200 400]
 end
 
 % ================================================================================ ARM TABLE: 15 LR arms, READ from lr_probe.m's addA(...) table (never typed)
-frep('\n================================================================================\nARM TABLE (15 LR arms, read from dd_twin/probes/lr_probe.m''s addA table, never typed)\n');
+frep('\n================================================================================\nARM TABLE (15 LR arms, read from auspac/probes/lr_probe.m''s addA table, never typed)\n');
 CLS = shock_defs('class');
 ctabf = fullfile(root, 'probes', 'class_table_report.txt');
 pinfile = fullfile(repo, 'dynare', 'pins', 'CURRENT_IRF_PINS.txt');

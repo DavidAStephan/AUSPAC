@@ -38,7 +38,7 @@ pf_termpe: AU_PQ_NM (AU_PQ_TARGET) gObs +1.5853e-02 own +1.5852e-02 [AU_PQ_O] ->
 ```
 `pf_e2_e3` front-loading line (`L34A_pf.log:8402`, from `pf_e2_e3_report.txt`): "FRONT-LOADING (reported, not walled): 10y TR-leg impact/peak = 0.000 (R0) vs 0.000 (PF). ... only the PF side is form-comparable; a PF ratio near 1 reproduces the forward regimes' front-load." GDP TR share: twin-R0 0.57 vs prod R0 0.57; twin-PF 0.59 vs prod R1 0.53.
 
-**(5) `dd_twin/parity/monetary_irf_report.txt`**
+**(5) `auspac/parity/monetary_irf_report.txt`**
 TIER 1 block: "TIER 1 STRUCTURAL (BLOCKS): sign of every peak, fx_ok, the direction legs : false" — SIGN passes on all eight legs individually (consumption, both investment legs, prices, employment, unemployment, term structure, exchange rate); the `false` is driven by the FX_Q1_POS_PIN breach below.
 fx_ok block:
 - WALL P15 fx_ok — AUD appreciates Q1-Q12 (s_gap ≤0 throughout, peak negative): **true**
@@ -51,7 +51,7 @@ fx_ok block:
 Business-investment line: peak -2.153414% @Q10 against certified ln_IB peak -2.1568% (COMPARATOR P5 rel miss 0.0016, WALL P4 sign true, WALL P5q phase quarter twin Q10 vs certified Q11: false).
 `AU_I10Y_GAP(Q1)`/`AU_PV_I_UIP(Q1)` — not printed in this file (P4a not directly reported here).
 
-**(6) `dd_twin/parity/pf_monetary_irf_report.txt`**
+**(6) `auspac/parity/pf_monetary_irf_report.txt`**
 DIRECTION leg that failed, quoted: "TIER 1 STRUCTURAL (BLOCKS): sign on all 8 legs, fx_ok, employment falls : false" (all 8 individual sign legs print `true`; the `false` again traces to the FX pin breach below).
 fx_ok block:
 - WALL fx_ok — AUD appreciates Q1-12 forward regime: **true** [path Q1/Q2/Q4/Q8/Q12 = -0.0015/-0.2121/-0.4795/-0.6424/-0.6084]
@@ -62,13 +62,13 @@ fx_ok block:
 - `FX_Q1_POS_PIN: BREACHED -- fx(1) = -1.503005e-03 > pinned -4.125805e-02 + tol 1.594e-09 (fx_ok = false)`
 irf.S(1..4): S(1)=-0.0015, S(2)=-0.2121, S(4)=-0.4795 (Q8=-0.6424, Q12=-0.6084 also printed).
 
-**(7) `dd_twin/probes/rb3a_probe_report.txt` — K0 block (full file, 87 lines)**
+**(7) `auspac/probes/rb3a_probe_report.txt` — K0 block (full file, 87 lines)**
 - K0a: "consumption_joint_mce.mod byte-identical to the pre-extension tracked file (before/model/): **false**"
 - K0b: "ON differs from OFF in exactly ONE line: **true** (1 lines differ; H = 40 READ from the block report)" — the rewritten equation is the 40-term perceived-AR form `AU_I10Y_GAP = (1/40)*(AU_I_GAP+...+AU_I_GAP(+39))+res_AU_I10Y;`; "perceived weights absent from it: **true**"
 - K1-K6 all `true` (K2 sub-item "auxiliaries reconstructed 64": **false**, disclosed as expected/correct-to-skip)
 - Final line: "RB3A PROBE: KILL at K0 — option (b) becomes the recorded permanent stance (DECISION_RULE §4)"
 
-**(8) `dd_twin/blocks/financial_block_report.txt` — `=== LADDER ROWS 3.1+3.2 ===` block**
+**(8) `auspac/blocks/financial_block_report.txt` — `=== LADDER ROWS 3.1+3.2 ===` block**
 - C1 (row 3.1, AU_PV_I): launch 1993Q2; regressors finite through 1993Q1/Q2–2026Q1 (AU_U_GAP/AU_PI_M end 2025Q4)
 - C1 (row 3.2, AU_PV_I_UIP): 15 regressors, ranges 1993Q1/Q2–2026Q1 (AU_U_GAP, AU_PI_M end 2025Q4); **AU_I_US carried-forward count = 0**
 - C1-C3: sd(AU_PV_I)=0.1301, sd(AU_PV_I_UIP)=0.2535, sd(AU_I10Y_GAP)=0.5173, sd(AU_I_GAP)=0.4537, sd(AU_S_GAP)=11.5516 — all PASS bounds
@@ -81,11 +81,11 @@ irf.S(1..4): S(1)=-0.0015, S(2)=-0.2121, S(4)=-0.4795 (Q8=-0.6424, Q12=-0.6084 a
 - C16: au_s_uip / au_s_pi / au_s_rho / au_s_tot each resolve forward to 1 name (itself); 0 other names are its substring
 - C-D1 [Part D]: au_s_pi = alpha_s_pi(0.01) × S_BRIDGE(100) = +1.0000000000 == compiled +1.0000000000
 
-**(9) `dd_twin/parity/equivalence_report.txt`**
+**(9) `auspac/parity/equivalence_report.txt`**
 `EQUIVALENCE (DIAGNOSTIC): INSIDE 18; NEAR 22; ATTRIBUTED-LEDGER 0; ATTRIBUTED-UNPORTED 63 [ib_nm 6, employment 14, housing 3, pQ 3, wages 6, exports 4, imports 3, fiscal 9, financial 6, supply 7, consumption-remainder 2]; NULL 9; DEFECT 44`
 No literal "legs compared" field in this file; sum of the token counts = 18+22+0+63+9+44 = **156** (note: 145 shocks×legs in the ladder's own equivalence_legs.csv per item 10 below — the 156 vs 145 discrepancy is unreconciled here, disclosed not interpreted).
 
-**(10) `python3 dd_twin/aux/diff_legs.py research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_3_1_3_2.csv`**
+**(10) `python3 auspac/aux/diff_legs.py research/model_build/dd_twin_port/ecb_ladder_2026-09-02/equivalence_legs_BEFORE_3_1_3_2.csv`**
 145 legs before, 145 after. **133 legs changed, 7 SIGN FLIPS**:
 ```
 eps_c/real_exchange_rate_pct        +0.012138 -> -0.087701   @29->5   DEFECT -> ATTRIBUTED(unported:financial)
@@ -137,7 +137,7 @@ eps_tot_perm/unemployment_rate_pp   0.996494  sign_ok=0  label=INVERTED
 eps_tot_perm/unemployment_gap_pp    0.996494  sign_ok=0  label=INVERTED
 ```
 
-**(12) Guard sweep finding text (`dd_twin/L34A_guards.log` summary + re-run of the named check scripts against the current on-disk L34A state, tree confirmed dirty/uncommitted)**
+**(12) Guard sweep finding text (`auspac/L34A_guards.log` summary + re-run of the named check scripts against the current on-disk L34A state, tree confirmed dirty/uncommitted)**
 - Check C: log says FAIL (1 finding); re-running `check_coverage.py` now now prints **PASS** (COVERAGE 157/377, UNADJUDICATED 0, SUM CONTROL 377/377 True) — disclosed discrepancy between the logged verdict and the current on-disk state, not reconciled here.
 - Check T failing claim text: 3 unresolved candidates, all `financial.mod:364` — `AU_CP_GAP [class D] drivers: AU_B_G, AU_W_G_GAP`; `AU_I10Y_GAP [class D] drivers: AU_PV_I, res_AU_I10Y`; `AU_TP_GAP [class D] drivers: AU_USTP_GAP, AU_Y_GAP, res_AU_TP` — each flagged against the comment "STILL NOT WIRED: AU_TP_GAP / AU_CP_GAP into AU_I10Y_GAP (filed; would double-count)".
 - Check U failing sentence (S1 STALE, 17 rows), first entries: `README 6.2 business inv peak quoted -1.9874 vs live -0.9546`; `README 6.2 GDP peak quoted -0.3629 vs live -0.3714`; `README parity-1 business inv % quoted 167.62 vs live 99.84`; plus RDP endo/param/parity-tier/pop-multiplier/coherence/RBA-yy claims all quoted-vs-live mismatched.
@@ -146,5 +146,5 @@ eps_tot_perm/unemployment_gap_pp    0.996494  sign_ok=0  label=INVERTED
 - Check BR's finding: `au_s_pi = 1 vs alpha_s_pi = 0.01 x 100 [...] live ratio 100 : OPEN -- now satisfied: re-adjudicate the row`; the 1 FAIL finding is `✗ S2 OPEN bridge defect au_s_pi (live ratio 100, expected 100): T1: ported RAW at financial.m:131, the leg runs at 1/100 of production's strength (SYNTHESIS §3 T1). ⛔ BUILT, MEASURED,` (registry note not yet updated to match the now-satisfied ratio).
 
 **(13)**
-`git hash-object dd_twin/model/consumption_joint.mod` = `6ef474fb5a70` (matches L34A's `mod_sha1`).
-`dd_twin/aux/fx_q1_pos_pin.txt` non-comment lines: **none** — every line in the file is `#`-commented (the pre-stage L34W R0/PF rows are commented history; no live R0/PF row has been written despite the battery running, even though `monetary_irf_report.txt`/`pf_monetary_irf_report.txt` both report `FX_Q1_POS_PIN: BREACHED` against the old commented `-4.124619e-02`/`-4.125805e-02` values).
+`git hash-object auspac/model/consumption_joint.mod` = `6ef474fb5a70` (matches L34A's `mod_sha1`).
+`auspac/aux/fx_q1_pos_pin.txt` non-comment lines: **none** — every line in the file is `#`-commented (the pre-stage L34W R0/PF rows are commented history; no live R0/PF row has been written despite the battery running, even though `monetary_irf_report.txt`/`pf_monetary_irf_report.txt` both report `FX_Q1_POS_PIN: BREACHED` against the old commented `-4.124619e-02`/`-4.125805e-02` values).

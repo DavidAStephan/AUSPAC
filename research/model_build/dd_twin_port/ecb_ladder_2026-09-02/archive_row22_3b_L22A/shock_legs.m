@@ -1,22 +1,22 @@
 function [LEGS, SHADOW] = shock_legs(rs)
-% shock_legs — C1: THE LEG MAP, certified CSV column -> twin object, in ONE place.
+% shock_legs — C1: THE LEG MAP, certified CSV column -> auspac object, in ONE place.
 % Factored out of shock_battery.m at rule DECISION_RULE_P51.md §4 (a NO-OP for every number
 % in shock_battery_report.txt, asserted by token identity — P51-A) so that
 % equivalence_battery.m cannot drift from it.
 %
 % ⭐ LADDER ROW 0.1 (2026-09-02; research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_0_1_SHOCK_LEGS.md;
 % SYNTHESIS T17). Until this row TWO columns were NULL and one object was unscored:
-%   govt_investment_pct   [superseded] was NULL on the ground "the twin's fiscal block carries AU_G
+%   govt_investment_pct   [superseded] was NULL on the ground "the auspac's fiscal block carries AU_G
 %     only; no public investment". FALSE since M5 STEP B+C: blocks/fiscal.mod:346 carries
 %     production's dln_ig law (au_pac.mod:3102) on AU_IG, read by eight equations, inventory row
 %     `dln_ig | AU_IG | PARTIAL` (its target AU_QN_G_TARGET is SUBST). The certified column is
 %     100*ln_IG (make_shock_csvs.m:17) and ln_IG is the running sum of dln_ig (:3104), so the
-%     twin's 100*dlog(AU_IG) is the SAME construction as the AU_G leg. NOW SCORED.
+%     auspac's 100*dlog(AU_IG) is the SAME construction as the AU_G leg. NOW SCORED.
 %   cpi_inflation_yy_pp   NEW, DERIVED on both sides by the same transform: the 4-quarter sum of
-%     the quarterly deviation (shock_cert_derived.m on the certificate; yy4 below on the twin).
-%     Exists so the RBA year-ended band and MARTIN can be read off the twin. Owner block pQ.
+%     the quarterly deviation (shock_cert_derived.m on the certificate; yy4 below on the auspac).
+%     Exists so the RBA year-ended band and MARTIN can be read off the auspac. Owner block pQ.
 %   gdp_deflator_inflation_qtr_pp  STAYS NULL. ⛔⛔ THE GROUND THAT STOOD HERE WAS FALSE AND IS
-%     CORRECTED (register §1.-270, 2026-09-02). It read "the twin's price host is the CPI (no VA
+%     CORRECTED (register §1.-270, 2026-09-02). It read "the auspac's price host is the CPI (no VA
 %     deflator in the panel)", and BOTH CLAUSES were falsified by the AU_PQ SPLIT (§1.-256):
 %     prices.mod's AU_PRICE_PAC IS diff(log(AU_PQ_NM)) -- the host is the VA deflator, not the
 %     CPI -- and AU_PQ_NM IS in the panel. ⚠ A stale justification living in an INSTRUMENT decays
@@ -24,12 +24,12 @@ function [LEGS, SHADOW] = shock_legs(rs)
 %     than quietly edited.
 %     THE TRUE GROUND, and the leg stays NULL on it: the certified column is production's piQ
 %     (make_shock_csvs.m:23), built on pQ_level -- the CES VA-price composite that includes the
-%     MINING, govt and dwelling slices (au_pac.mod:2115/:2340). The twin's VA deflator AU_PQ_NM
+%     MINING, govt and dwelling slices (au_pac.mod:2115/:2340). The auspac's VA deflator AU_PQ_NM
 %     is NON-MINING, and its GDP-deflator aggregate piQ is UNADJUDICATED (pQ_level is pinned
 %     SUBST -> AU_PQ in coverage_map_pin). STAGE 1 (§1.-271) landed the mining VA deflator
 %     AU_PI_Q_M / AU_P_QM_L INERT; the aggregate needs the four endogenous VA shares (:2554-2557).
 %     ⭐⭐ AND THIS IS NOT A COSMETIC GAP. On eps_tot_perm the certified piQ spikes +1.1888 @Q1 --
-%     SIX TIMES the CPI leg -- against the twin's ruled substitute at -0.0223, because
+%     SIX TIMES the CPI leg -- against the auspac's ruled substitute at -0.0223, because
 %     pi_Q_m (:2453) reads eps_tot_perm DIRECTLY and contemporaneously ("a permanent ToT shift
 %     durably lifts the mining VA deflator", production's own comment). It is the single
 %     largest unscored impulse in that shock. See probes/tot_impulse_probe_report.txt.
@@ -51,12 +51,12 @@ dpi = @(s1, s0) diff([0; dl(s1, s0, 'AU_PQ')]);
 % first difference of the price-level deviation d, this is exactly d(t) - d(t-4).
 yy4 = @(q) arrayfun(@(t) sum(q(max(1,t-3):t)), (1:numel(q))');
 dpiyy = @(s1, s0) yy4(dpi(s1, s0));
-% ⭑⭑⭑ M6 STEP `s_bar` — THE TWIN WAS SCORING A DIFFERENT OBJECT THAN THE CERTIFICATE ON
+% ⭑⭑⭑ M6 STEP `s_bar` — THE AUSPAC WAS SCORING A DIFFERENT OBJECT THAN THE CERTIFICATE ON
 % real_exchange_rate_pct, and had been for the whole equivalence programme. The certified
 % column is `100*s_gap + s_bar` — READ AT THE GENERATOR,
 % research/comparators/standard_shocks_2026-08-19/make_shock_csvs.m:128, not carried from a comment —
 % while this map was `AU_S_GAP` ALONE. production's RER error-corrects to s_bar (e_level's
-% PPP anchor at PPPANCHOR=1, lambda_ppp=0.0937) whereas AU_S_GAP is STATIONARY, so the twin's
+% PPP anchor at PPPANCHOR=1, lambda_ppp=0.0937) whereas AU_S_GAP is STATIONARY, so the auspac's
 % reported RER had NO permanent component at all and every permanent-shock RER leg was scored
 % against a certificate that did.
 % ⛔ BOTH TERMS ARE PERCENT and there is NO bridge on this line: AU_S_GAP by financial.mod's
@@ -88,7 +88,7 @@ LEGS = {
 % SHADOW: {certified column, label, fn} for a NULL leg -- PRINTED beside the NULL row, never scored.
 % ⭑ LADDER ROW 2.1 (2026-09-03, PREREG_2_1_PI_M_THETA_RER_JOINT.md §1.3): the CORE read. The
 % certified cpi_inflation_* columns are production's HEADLINE pi_au (make_shock_csvs.m:22); the
-% twin's AU_PQ law WAS pi_c-SHAPED (CORE) until row 2.2 / STAGE 3b (2026-09-03) repointed it to
+% auspac's AU_PQ law WAS pi_c-SHAPED (CORE) until row 2.2 / STAGE 3b (2026-09-03) repointed it to
 % AU_PI_AU -- from then on the scored leg is the HEADLINE and this shadow is the CORE beside it,
 % which is what makes the two readable apart. §1.-272 measured
 % on a production run that on eps_tot_perm the headline's +0.1965 @Q1 is food + energy while

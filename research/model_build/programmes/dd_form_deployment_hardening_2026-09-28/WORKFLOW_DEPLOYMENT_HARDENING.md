@@ -27,19 +27,19 @@ starting at the first ledger row not LANDED/RULED."*
 
 ## §0 Ground rules (carried, not new; cite, never re-argue)
 
-0.1 **Model of record.** `dd_twin/` on model `24eb6e0ba45d` (L163A). `dynare/au_pac.mod` is the feature reference only. Every number in
+0.1 **Model of record.** `auspac/` on model `24eb6e0ba45d` (L163A). `dynare/au_pac.mod` is the feature reference only. Every number in
 this file was READ from an artefact on 2026-09-28 and is a pointer; re-derive before quoting (`python3 dynare/aux/model_facts.py`,
-`dd_twin/probes/class_table_report.txt`, `dd_twin/L163A.done`).
+`auspac/probes/class_table_report.txt`, `auspac/L163A.done`).
 
-0.2 **R97 (§1.-591, memory `feedback_minimal_batteries_means_minimal`).** A mini per row (`zsh dd_twin/run_mini.sh <label>`, ~10–12 min),
-a phase battery per phase (`zsh dd_twin/run_step_fast.sh <TAG>`, ~60 min), plus the guard sweep (`zsh dd_twin/aux/run_guard_sweep.sh`,
+0.2 **R97 (§1.-591, memory `feedback_minimal_batteries_means_minimal`).** A mini per row (`zsh auspac/run_mini.sh <label>`, ~10–12 min),
+a phase battery per phase (`zsh auspac/run_step_fast.sh <TAG>`, ~60 min), plus the guard sweep (`zsh auspac/aux/run_guard_sweep.sh`,
 MATLAB-free, seconds). A row that changes no compiled number needs no battery. Run long jobs under `caffeinate` (the scripts do it).
 **Judge a pilot by its log** (`grep "PILOT: ABORTED"`), never by the tracked gate report; judge every run by its report token, never the exit
 code (MATLAB R2026a segfaults at teardown; benign, disclosed at §1.-586).
 
 0.3 **Pre-registration.** Every LIVE row has `PREREG_<row>.md` in this folder before the build, with the sections of
 `research/model_build/programmes/nonlinear_scope_2026-09-26/PREREG_NL4E4C.md`: §0 the object, Build, Per-row gates, Predictions vs STOPs (R129: only NAMED STOPs
-stop), Kill clauses (cite `dd_twin/aux/STANDING_CLAUSES.md` by sha, never paste), Hand acts, Risks. The verifier read (a) (prereg + diff
+stop), Kill clauses (cite `auspac/aux/STANDING_CLAUSES.md` by sha, never paste), Hand acts, Risks. The verifier read (a) (prereg + diff
 before any battery) and read (b) (adjudication + digest before LAND/REVERT) are taken by `ladder-verifier`. A prediction bound is not a STOP
 unless the prereg names it as one (the E3r lesson, §1.-658/-663).
 
@@ -67,17 +67,17 @@ scripts go stale as later rows move anchors: dry-run and diff against the saved 
 stamp-only report diffs, run the guard sweep.
 
 0.10 **Ledger and register.** A new phase block "DH" is appended to `research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md` (Check O
-S1/S2 rules: a LANDED/REVERTED row cites a `dd_twin/<TAG>.done` that exists and a register §1.-N that exists; never delete a row). Each
+S1/S2 rules: a LANDED/REVERTED row cites a `auspac/<TAG>.done` that exists and a register §1.-N that exists; never delete a row). Each
 row's outcome is a register entry in `research/open project issues.md` §1 (format `### 1.-N <emoji> <date>: [dd-form production] ...`),
 with a one-line `[stated]`/`[inferred]` discipline on every claim.
 
 0.11 **Never commit, push, branch or stash.** Leave the tree dirty and report; the human commits, together with the `--repin` and the `.done`
 token (Check PP, memory: "commit a --repin together with its battery's .done token").
 
-0.12 **Hand acts at a landing** (the L163A set, §1.-668; every one disclosed per commit): `python3 dd_twin/aux/check_lr_neutrality.py --repin`,
-`python3 dd_twin/aux/check_three_regime.py --repin`, `check_minted_loadings.py --repin` if a mint moved, Check U/W re-freeze
-(`dd_twin/aux/freeze_parity_record.py`, citing the register entry), `python3 dd_twin/aux/make_twin_regime_table.py` (Check TT),
-README §6.2 numbers, `zsh dd_twin/run_sector_probe.sh` (Check SEC), Check B/X/T adjudications with their grounds. Then the sweep must read
+0.12 **Hand acts at a landing** (the L163A set, §1.-668; every one disclosed per commit): `python3 auspac/aux/check_lr_neutrality.py --repin`,
+`python3 auspac/aux/check_three_regime.py --repin`, `check_minted_loadings.py --repin` if a mint moved, Check U/W re-freeze
+(`auspac/aux/freeze_parity_record.py`, citing the register entry), `python3 auspac/aux/make_auspac_regime_table.py` (Check TT),
+README §6.2 numbers, `zsh auspac/run_sector_probe.sh` (Check SEC), Check B/X/T adjudications with their grounds. Then the sweep must read
 25/25 PASS.
 
 ---
@@ -89,7 +89,7 @@ README §6.2 numbers, `zsh dd_twin/run_sector_probe.sh` (Check SEC), Check B/X/T
 1.2 **Dependency graph.**
 - DH1 (calibration) first because DH3 changes the employment target and the forward regimes' referenced employment target needs the
   legs-OFF calibration pair (`YUP_REF`/`NADD_REF`, Check RC S4) re-solved on the new model. That pair cannot be re-solved while the R102
-  hold (`dd_twin/parity/rebase_calibration_HOLD.txt`) stands. Lifting the hold is a ruling (R102's own text).
+  hold (`auspac/parity/rebase_calibration_HOLD.txt`) stands. Lifting the hold is a ruling (R102's own text).
 - DH2 (belief convention) before DH3–DH5 because the scenario instrument is what DH4/DH5's Tier-0 measurements and DH6 are built on, and
   the convention changes the measured numbers (§4.1 below).
 - DH3 (Okun) before DH4 (fiscal CPI) because F2/F3 (`rows/ROW_P1P3_REMEASURE.md`) measured that the wrong-signed CPI argmax is a LATE lobe
@@ -114,15 +114,15 @@ promptly: DH0–DH2 one session; DH3 one to two sessions; DH4 half a session; DH
 - Create `research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/{specs,evidence,rows,tools}`; this file at the root.
 - Append to `WORKFLOW_STATUS.md` the block **"Phase DH — deployment hardening (2026-09-28)"** with rows DH0.1–DH7.3 as listed in §10,
   status OPEN, note naming this file.
-- Register entry `§1.-669`: the assessment and this workflow opened; cite the assessment's evidence (`dd_twin/L163A.done`, the scratch fc1
+- Register entry `§1.-669`: the assessment and this workflow opened; cite the assessment's evidence (`auspac/L163A.done`, the scratch fc1
   run on the record: `GDP growth +2.14 %/y, Y-gap −0.139 %, u-gap +0.103 pp at Q40; u-gap hump +0.598 pp at Q8`).
 
 ### DH0.2 The deployment baseline read (no model change; evidence only)
 Run, from the repo root, and copy the outputs to `evidence/dh0/`:
 ```
-zsh dd_twin/aux/run_guard_sweep.sh                                                  # must read 25/25 PASS
-python3 dd_twin/aux/check_three_regime.py                                           # NO KILL; D2 16/20/16
-python3 dd_twin/aux/check_rebase_calibration.py                                     # S2 HELD (R102), model 8db7b8b8dc4f
+zsh auspac/aux/run_guard_sweep.sh                                                  # must read 25/25 PASS
+python3 auspac/aux/check_three_regime.py                                           # NO KILL; D2 16/20/16
+python3 auspac/aux/check_rebase_calibration.py                                     # S2 HELD (R102), model 8db7b8b8dc4f
 matlab -batch "addpath('research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools'); fc1_forecast_mode"   # ALL WALLS PASS on 24eb6e0ba45d
 ```
 The fc1 run overwrites the tracked `evidence/fc1_forecast_mode.txt` in the 09-25 folder with the record model's numbers; that is the
@@ -147,20 +147,20 @@ Record the answers in `DECISIONS_DH_2026-09-28.md` (the `DECISIONS_2026-09-27.md
 
 ### DH1.1 Object
 `twin_baseline` (`res_carry = 'rebase'`, the default since R74) reads `YUP`, `NADD`, `MUP` and the legs-OFF pair `YUP_REF`, `NADD_REF`, `MUP_REF`
-from `dd_twin/parity/rebase_calibration.txt`. They were solved on model `8db7b8b8dc4f` (2026-09-26) and held by R102 through eleven landings.
+from `auspac/parity/rebase_calibration.txt`. They were solved on model `8db7b8b8dc4f` (2026-09-26) and held by R102 through eleven landings.
 On the record the closed baseline no longer closes exactly: Y-gap −0.139 %, u-gap +0.103 pp at Q40 (fc1 on 24eb6e0ba45d), against
 −0.070 / +0.064 on the declaration model. Check RC reads S2 HELD.
 
 ### DH1.2 Measure first (the §1.-622 protocol: held vs re-calibrated, both printed)
 1. **Held (already measured, DH0.2).** Keep `evidence/dh0/fc1_forecast_mode_held.txt`.
-2. **Snapshot the no-shock path under the held calibration** at T = 200 in all three regimes: `zsh dd_twin/run_unconditional.sh 200` with the
+2. **Snapshot the no-shock path under the held calibration** at T = 200 in all three regimes: `zsh auspac/run_unconditional.sh 200` with the
    HOLD file still present runs step 1's calibration into `probes/unconditional_close_report.txt` **without** writing the pin? — no: `unconditional_close.m`
    WRITES `rebase_calibration.txt`. So first copy `rebase_calibration.txt` and `rebase_calibration_HOLD.txt` to `evidence/dh1/pre/`, then
    proceed; the pre-copy is the held record.
-3. **Lift the hold (R-DH1 (a)):** `rm dd_twin/parity/rebase_calibration_HOLD.txt` (the principal's act, or the agent's under the delegation,
+3. **Lift the hold (R-DH1 (a)):** `rm auspac/parity/rebase_calibration_HOLD.txt` (the principal's act, or the agent's under the delegation,
    disclosed).
-4. **Re-calibrate:** `zsh dd_twin/run_unconditional.sh 200` (248 s). Read `dd_twin/probes/unconditional_close_report.txt`: the `CALIBRATED:`
-   line, `passes`, terminal gaps; then `python3 dd_twin/aux/check_rebase_calibration.py` must read PASS with S2 FRESH (md5 `c8b1c29030c9`).
+4. **Re-calibrate:** `zsh auspac/run_unconditional.sh 200` (248 s). Read `auspac/probes/unconditional_close_report.txt`: the `CALIBRATED:`
+   line, `passes`, terminal gaps; then `python3 auspac/aux/check_rebase_calibration.py` must read PASS with S2 FRESH (md5 `c8b1c29030c9`).
 5. **Re-run the projection:** the fc1 instrument; save as `evidence/dh1/fc1_forecast_mode_recal.txt`.
 6. **Diff the two:** a `tools/dh1_diff.py` that prints, side by side, `YUP`, `NADD`, `MUP`, the REF pair, and the baseline's GDP growth, Y-gap,
    u-gap, policy rate and CPI at Q1/Q4/Q8/Q20/Q40, plus every LRBASE row of the unconditional report (R0/MCE/HY at T/2 and T).
@@ -191,7 +191,7 @@ hump is the pure model closing the launch labour disequilibrium.
 4. Disclose the hump in `FORECASTING_MODE.md` ("Known baseline property", replacing the superseded `'hosts'` paragraph).
 
 ### DH1.5 Battery and hand acts
-- The calibration scalars enter every battery leg's baseline, so DH1 is a phase battery: `zsh dd_twin/run_step_fast.sh L164A`. Read every
+- The calibration scalars enter every battery leg's baseline, so DH1 is a phase battery: `zsh auspac/run_step_fast.sh L164A`. Read every
   D-row (memory `feedback_read_every_d_row`). Expected: D0 the same 32 standing rows ± R75 movers (the calibration changes the no-shock path
   the LR probe differences against, so small moves on LR3 rows are expected and disclosed; a NEW failure outside the family kills); D1–D5 PASS;
   D2 unchanged (differenced arms do not see the closure).
@@ -203,7 +203,7 @@ hump is the pure model closing the launch labour disequilibrium.
 ## §4 Phase DH2 — item 3: the belief-layer convention for conditional scenarios
 
 ### 4.1 The fact to settle
-`dd_twin/belief_partner.m` (ROW B1b, §1.-391) is the one copy of the pairing: `res_AU_I_GAP ↔ res_bs_i_gap`, `res_AU_S_GAP ↔ res_bs_s_gap`,
+`auspac/belief_partner.m` (ROW B1b, §1.-391) is the one copy of the pairing: `res_AU_I_GAP ↔ res_bs_i_gap`, `res_AU_S_GAP ↔ res_bs_s_gap`,
 1:1 (same unit class both sides). The class-table arms `eps_i` and `eps_s` fire both (`shock_defs.m:40, :64`). `res_AU_G` has no partner
 (`AU_G_GAP` is a frozen state, `frozen_states_pin.txt`); `eps_g`, `eps_tot_perm` and `eps_wdr` fire no belief residual, and the belief VAR
 is insulated (its laws read only `AU_BS_*` states, e.g. `AU_BS_I_GAP = 0.93·AU_BS_I_GAP(−1) + 0.0294·AU_BS_PI_GAP(−1) − 0.048·AU_BS_U_GAP + res_bs_i_gap`,
@@ -228,12 +228,12 @@ Build `tools/dh2_belief_conventions.m` (lift fc1's loop; same walls S1–S4):
 - Evidence `evidence/dh2/belief_conventions.txt`; row file `rows/ROW_DH2a.md`.
 
 ### 4.3 Row DH2b — the ruling and the documentation (R-DH2)
-- Write the convention into `dd_twin/FORECASTING_MODE.md` §Conditional projections: the default (`beliefs = 'partnered'`), the sensitivity
+- Write the convention into `auspac/FORECASTING_MODE.md` §Conditional projections: the default (`beliefs = 'partnered'`), the sensitivity
   (`'naive'`), the table of which instruments have partners (the `belief_partner` table, cited not copied), and the statement that scenarios
   on unpartnered drivers leave beliefs to the insulated VAR (a disclosed limit; changing it is a ruling about production's frozen states, not a
   twin row).
 - **Check U** reads declared defaults in prose: add the new default to its section-2 table so a later drift is caught
-  (`dd_twin/aux/check_twin_irf.py`; re-pin `twin_irf_pin.txt` by hand with the ground). **Check T** phrase-scans new text.
+  (`auspac/aux/check_auspac_irf.py`; re-pin `twin_irf_pin.txt` by hand with the ground). **Check T** phrase-scans new text.
 - Ledger: DH2a LANDED (no battery; cite the guard sweep and the evidence), DH2b RULED.
 
 ### 4.4 What DH2 does not do
@@ -400,15 +400,15 @@ DH6's disclosure block. No further labour row in this programme.
 
 ## §8 Phase DH6 — item 5: a stable scenario script, and the twin's own uncertainty bands
 
-### 8.1 Row DH6.1 — `dd_twin/scenario/` (the wrapper)
-- **Files:** `dd_twin/scenario/run_scenario.sh <spec.json>` → `dd_twin/scenario/scenario_run.m`; `dd_twin/scenario/condition_path.m` (the fc1
-  loop with the DH2 convention, one function, used by fc1, the smoke test and the wrapper — ONE copy); `dd_twin/scenario/specs/EXAMPLE_*.json`;
-  `dd_twin/scenario/README.md`.
+### 8.1 Row DH6.1 — `auspac/scenario/` (the wrapper)
+- **Files:** `auspac/scenario/run_scenario.sh <spec.json>` → `auspac/scenario/scenario_run.m`; `auspac/scenario/condition_path.m` (the fc1
+  loop with the DH2 convention, one function, used by fc1, the smoke test and the wrapper — ONE copy); `auspac/scenario/specs/EXAMPLE_*.json`;
+  `auspac/scenario/README.md`.
 - **Spec (JSON, every field explicit, none defaulted silently):** `launch` (auto = last observed `AU_YER`, or a vintage), `H` (quarters),
   `res_carry` (`rebase`|`hosts`|`none`), `trend` (true|false), `beliefs` (`partnered`|`naive`), `legs`: a list of `{var, instrument, mode:
   'delta'|'level', path: [..], window: [q1, q2]}`, `outputs`: the variable list (default: the class-table legs + nominal GDP, the debt ratio,
   NFA/GDP, the trade balance, hours, participation), `bands`: none|residual|parameter|both, `draws`.
-- **Outputs:** `dd_twin/scenario/out/<name>/{baseline.csv, scenario.csv, deviations.csv, report.txt}`; the report token
+- **Outputs:** `auspac/scenario/out/<name>/{baseline.csv, scenario.csv, deviations.csv, report.txt}`; the report token
   `SCENARIO <name>: WALLS PASS|A WALL FAILED`, with the header: model sha1, `consumption_joint.mod` md5, Check RC status (FRESH/HELD/STALE —
   STALE refuses), the class-table stamp, the spec's sha256, the resolved `desc` from `twin_baseline` (never typed), and the **disclosure block**
   (8.3).
@@ -416,7 +416,7 @@ DH6's disclosure block. No further labour row in this programme.
   run on every invocation with `beliefs = partnered`, costs one extra solve); **C-STAMP** refuses if `class_table_report.txt` is older than
   `consumption_joint.mod` (trap 43) or Check RC is STALE; **C-SPEC** every field present.
 - **Regime:** R0 only; the script refuses `regime` ≠ R0 with the R9-P sentence.
-- **Guards:** a new MATLAB-free `dd_twin/aux/check_scenario_tool.py` (**Check SCN**): the example specs run their walls' last report tokens are
+- **Guards:** a new MATLAB-free `auspac/aux/check_scenario_tool.py` (**Check SCN**): the example specs run their walls' last report tokens are
   fresh against the model md5; `condition_path.m` is the only definition of the inversion loop (grep: fc1 and the smoke test call it);
   the README's declared defaults match the code (the Check U doctrine, section 2). Add it to `run_guard_sweep.sh` (the list lives in code,
   not prose).
@@ -460,9 +460,9 @@ numbers as pointers.
 
 ## §9 Phase DH7 — close-out and Amendment 2
 
-- **DH7.1 record battery:** `zsh dd_twin/run_step.sh L168A` (the RECORD tier, not fast) on the final tree; every D-row read; the T = 400 LR
+- **DH7.1 record battery:** `zsh auspac/run_step.sh L168A` (the RECORD tier, not fast) on the final tree; every D-row read; the T = 400 LR
   re-check on the four family shocks (the R100 evidence pattern: `lr_T400_diag/`) so Amendment 2 can restate "converging".
-- **DH7.2 hand acts:** §0.12 in full; `python3 dd_twin/aux/make_twin_regime_table.py` (RDP §11 twin table regenerates byte-identically → Check
+- **DH7.2 hand acts:** §0.12 in full; `python3 auspac/aux/make_auspac_regime_table.py` (RDP §11 twin table regenerates byte-identically → Check
   TT); the RDP §11 prose that quotes regime numbers is re-read against the new table (Check U/TT cover the table, not the prose — a hand read,
   listed in the commit); `documentation/rdp/build.sh`.
 - **DH7.3 Amendment 2** appended to `research/model_build/programmes/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`: "DEPLOYMENT-READY
@@ -496,7 +496,7 @@ numbers as pointers.
 | DH5.1 | ToT consumption decomposition + channel switches | OPEN | — | — | evidence/dh5 |
 | DH5.2–5.4 | trading-gain income base: spec, prereg, apply, gates, mini | OPEN | — | — | PREREG_DH5; HH_COR ρ1 pre-registered |
 | DH5.5–5.7 | predictions, CPI pass-through measurement, phase battery | OPEN | L167A | — | — |
-| DH6.1 | dd_twin/scenario wrapper + condition_path.m + Check SCN + docs | OPEN | — | — | fc1 superseded |
+| DH6.1 | auspac/scenario wrapper + condition_path.m + Check SCN + docs | OPEN | — | — | fc1 superseded |
 | DH6.2 | residual-bootstrap and parameter fans (DIAGNOSTIC) | OPEN | — | — | — |
 | DH7.1 | record battery + T=400 LR re-check | OPEN | L168A | — | run_step.sh |
 | DH7.2 | hand acts, RDP §11 | OPEN | — | — | Check TT |

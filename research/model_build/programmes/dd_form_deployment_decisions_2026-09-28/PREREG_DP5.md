@@ -1,7 +1,7 @@
 <!-- model-sha1: joint blob bda55c40da2d (L164A + DP3 landed provisional, 180712c7; DP1/DP2 reverted) | written 2026-09-28 BEFORE apply_DP5.py ran | R142 -->
 # Pre-registration: DP5 — the market employment host's short-run leg on MARKET GVA growth, re-estimated (R142)
 
-Clauses: dd_twin/aux/STANDING_CLAUSES.md @ e06c8ded3527
+Clauses: auspac/aux/STANDING_CLAUSES.md @ e06c8ded3527
 R8 block status: EMPTY (§1.-323/-324).
 
 ## §0 The object and the deciding specification (named here, before the estimate exists)

@@ -38,15 +38,15 @@ landed. DP4 is a baseline-instrument change and reads the FINAL model's launch d
   `git checkout -- dd_twin` wipes uncommitted side work — commit before reverting; (iv) the rule's CODE must be the committed TEXT;
   (v) a deciding specification must be named in a committed file BEFORE the estimate exists.
 - Every prediction is written from a Tier-0 override on the full R0 model, never from one equation. Predictions are not STOPs (R129).
-- Comparator bands are warnings; the kill clauses are D0–D5 (`dd_twin/aux/STANDING_CLAUSES.md`), C-PV, C-Q1, W3E-R, the mini.
+- Comparator bands are warnings; the kill clauses are D0–D5 (`auspac/aux/STANDING_CLAUSES.md`), C-PV, C-Q1, W3E-R, the mini.
 - Pre-register every arm: each of these rows reaches all 16 LR arms and all 10 class-table arms.
 
 ---
 
 ## DP0 — setup (no MATLAB)
 1. Ledger block "Phase DP" (WORKFLOW_STATUS.md) is appended by this file's author; SYNTHESIS addendum A50 lists the ids. Register §1.-679
-   records R138–R142. Verify `python3 dd_twin/aux/check_workflow_status.py` reads PASS and the sweep 26/26 before the first row.
-2. Confirm the record: `git hash-object dd_twin/model/consumption_joint.mod` = 748c3d2e2144; `dd_twin/L164A.done` present;
+   records R138–R142. Verify `python3 auspac/aux/check_workflow_status.py` reads PASS and the sweep 26/26 before the first row.
+2. Confirm the record: `git hash-object auspac/model/consumption_joint.mod` = 748c3d2e2144; `auspac/L164A.done` present;
    `python3 dynare/aux/model_facts.py --check` FRESH.
 3. Copy the two helper tools the rows reuse from the previous programme's `tools/`: `dh_row_chain.sh`, `dh_cpv.py` (call them in place;
    do not fork them). `mini_score.py` lives in `research/model_build/programmes/nonlinear_scope_2026-09-26/`.
@@ -54,7 +54,7 @@ landed. DP4 is a baseline-instrument change and reads the FINAL model's launch d
 ---
 
 ## DP1 — R138: θ_h = 0.323 (S3 decides)
-**Object.** `dd_twin/model/apply_live_n_target.m` assigns `au_theta_h = 1 - 0.30/(1 - 0.67);` (0.0909, calibrated) into the joint
+**Object.** `auspac/model/apply_live_n_target.m` assigns `au_theta_h = 1 - 0.30/(1 - 0.67);` (0.0909, calibrated) into the joint [superseded]
 `.mod`. R138 makes the ex-2020/21 estimate decisive: `research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/evidence/dh3/theta_h_fit.txt`
 S3 = 0.3230 (s.e. 0.1578, t 2.05). **Value: 0.3230**, tagged ESTIMATED (ROW DP1, R138: S3 ex-2020/21, t 2.05).
 1. **Tier 0** (`tools/dp1_tier0.m`: the `dh3_tier0.m` pattern, overriding `au_theta_h` directly at {0.0909, 0.323}): eps_i and eps_g GDP,
@@ -64,7 +64,7 @@ S3 = 0.3230 (s.e. 0.1578, t 2.05). **Value: 0.3230**, tagged ESTIMATED (ROW DP1,
    nothing, so the intensive margin is not carried as labour input — unchanged from DH3 §0 (ii)); HH_COR ρ1 ±4e-4 of 0.98592.
 3. **apply_DP1.py**: one anchor in `apply_live_n_target.m` (the `au_theta_h = 1 - 0.30/(1 - 0.67);` line → `au_theta_h = 0.3230;` with
    the comment rewritten: ESTIMATED S3, R138, register §1.-680); sentinel `ROW DP1`. Nothing in `build_joint_mce.m` changes (it reads the
-   name). Check: `grep -c "au_theta_h = 0.3230" dd_twin/model/consumption_joint*.mod` = 1 per joint after the pilot.
+   name). Check: `grep -c "au_theta_h = 0.3230" auspac/model/consumption_joint*.mod` = 1 per joint after the pilot.
 4. Row chain with no allowance. Land provisional; register §1.-680; ledger DP1 IN-PROGRESS (landed provisional).
 
 ## DP2 — R139: the foreign-owned mining deduction re-weighted to potential's own mining elasticity
@@ -100,7 +100,7 @@ food ECM (`au_food_ecm`) pulls food prices to it.
 3. **PREREG_DP3.md**: predictions from Tier 0; STOPs P1–P7; the D3 rows on CPI must not lose a class sign (eps_i −, eps_s −, eps_g +,
    eps_tot_perm +); PQ_NM ρ1 within ±2e-3 of 0.98802 (the price host is the thin one after DH4: 0.98802 against the 0.99288 wall).
 4. **apply_DP3.py**: `prices.m:1052` (`pprod('omega_food')` → `0` with the ROW DP3 comment) and the `prices.mod` placeholder for
-   `au_food_omega` (find it: `grep -n "au_food_omega *=" dd_twin/blocks/prices.mod`; it must read 0 to satisfy the 1e-3 rule — if the
+   `au_food_omega` (find it: `grep -n "au_food_omega *=" auspac/blocks/prices.mod`; it must read 0 to satisfy the 1e-3 rule — if the
    assert is RELATIVE and the derived value is 0, adapt the assert to an absolute 1e-6 for a zero target and disclose the instrument edit).
 5. Row chain with `CPV_ALLOW="--allow au_food_omega <constants from the inventory>"`. Register §1.-682.
 
@@ -144,7 +144,7 @@ for `{res_AU_N_O, AU_N_MKT, AU_N_O}`: `X0(:, jr) += D · ρ_N^(1:T)` with D the 
 AR(1) persistence of the distance `AU_N_TARGET − log AU_N_MKT` on the twin's own history (estimated in the tool, printed, READ into the
 rebase from `parity/rebase_calibration.txt` as `RHO_N` — the calibration file is the one place a baseline scalar lives; Check RC gains
 an S6 line for it). No model equation changes.
-1. **Measure ρ_N** (`tools/dp4_rho_n.py`, MATLAB-free on `dd_twin/data/dbase_updated.mat`): AR(1) of the distance, full sample and ex-2020/21;
+1. **Measure ρ_N** (`tools/dp4_rho_n.py`, MATLAB-free on `auspac/data/dbase_updated.mat`): AR(1) of the distance, full sample and ex-2020/21;
    the pre-set specification is the FULL sample (named here, before the estimate). Also print the distance at launch.
 2. **PREREG_DP4.md**: the mode 'D' design; predictions: no-shock u-gap peak below +0.30 pp (from +0.66) and Y-gap within ±0.3 % at every
    quarter; terminal gaps unchanged (the carry decays to 0, so YUP/NADD/MUP move < 0.001); Check RC PASS; the IRF arms (differenced) move
@@ -155,18 +155,18 @@ an S6 line for it). No model equation changes.
    (0, 1)), `FORECASTING_MODE.md` (the DH1b "Known baseline property" paragraph is [superseded] and the new convention stated; Check U's
    candidate sweep reads "default" claims — word it as a convention, not a default), the DH6 `DISCLOSURES.txt` line 6 (removed only at the
    landing commit, with the measured new peak).
-4. Gates: `zsh dd_twin/run_unconditional.sh 200` + Check RC; the fc1 instrument and `tools/dh1_levels.m` before/after; mini; pf_phase2 +
+4. Gates: `zsh auspac/run_unconditional.sh 200` + Check RC; the fc1 instrument and `tools/dh1_levels.m` before/after; mini; pf_phase2 +
    gates-only (the PF baseline reads the same rebase). Register §1.-684.
 
 ## DP7 — the scoring battery and close-out
-1. **PREREG_DP7.md** = the class-table pre-run on the final tree (`matlab -batch "run('dd_twin/probes/run_class_table_probe.m')"`) scored by
+1. **PREREG_DP7.md** = the class-table pre-run on the final tree (`matlab -batch "run('auspac/probes/run_class_table_probe.m')"`) scored by
    `check_three_regime.py` against the L164A pins; every D2/D3 change adjudicated in writing BEFORE the battery. Commit it.
-2. `zsh dd_twin/run_step_fast.sh L165A` (~60 min); read every D-row; a kill is bisected DP4 → DP5 → DP3 → DP2 → DP1 with a mini per step.
+2. `zsh auspac/run_step_fast.sh L165A` (~60 min); read every D-row; a kill is bisected DP4 → DP5 → DP3 → DP2 → DP1 with a mini per step.
 3. **Hand acts** (the §1.-677 recipe): `check_three_regime.py --repin`, `check_lr_neutrality.py --repin`; README §6.2 and parity-1 (Check U);
    RDP dimensions if a parameter count changed (S02, main.tex, H_record; Checks U/I); `freeze_parity_record.py --refreeze --register=…`
    (W); `make_twin_regime_table.py` (TT); `make_rdp_estimates_table.py` (RDP-H: DP1's θ_h and DP5's `au_n_dy` become ESTIMATED rows);
    `run_sector_probe.sh` (SEC); `export_twin_model_object` (model_facts); the three DH6 example scenarios re-run (SCN); the sweep 26/26.
-4. **`dd_twin/scenario/DISCLOSURES.txt`** rewritten from the record: lines 1 (Okun: the new impact and peak, or the correction factor),
+4. **`auspac/scenario/DISCLOSURES.txt`** rewritten from the record: lines 1 (Okun: the new impact and peak, or the correction factor),
    2 (θ_h now ESTIMATED), 3 (unchanged), 4 (F-DH5a and F-DH5b closed; the remaining ToT caveats), 6 (removed or restated). Each line cites
    its register entry (Check SCN S2).
 5. **Amendment 3** to `PRODUCTION_READY_DECLARATION_v3.md`: the five rulings, what landed, the measured exits (E4 in particular), the

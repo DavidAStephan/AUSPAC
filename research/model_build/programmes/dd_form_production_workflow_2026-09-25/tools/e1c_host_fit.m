@@ -1,11 +1,11 @@
 % e1c_host_fit -- ROW E1-c's measurement, made POST-PILOT because the in-block fit is not buildable (§1.-606: the host's cash-flow
-% histories are built by fiscal.m, after consumption.m). CWD dd_twin/model, the model of record, dbase_updated.mat from a FULL pilot.
+% histories are built by fiscal.m, after consumption.m). CWD auspac/model, the model of record, dbase_updated.mat from a FULL pilot.
 % IG7e's idiom: the history host residual r (calibrateresiduals inversion at the live speeds) regressed on the host's own speed
 % regressors, so the coefficients are the DEVIATIONS from the live speeds:
 %   r_t = d_ec*(AU_HH_TARGET(t-1) - log C(t-1)) + d_L1*dlog C(t-1) + e_t     (no constant: the host has none; a constant variant printed)
 % OLS + Newey-West(4). ⚠ LIMIT, named: the PAC expectation term's h-vector is held at the live speeds, so this is the fit CONDITIONAL on
 % the expectation term (the NLS would re-derive it). A significant deviation is a candidate for the post-pilot estimation stage.
-assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'e1c: CWD must be dd_twin/model');
+assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'e1c: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
 out = fullfile(fileparts(root), 'research', 'model_build/programmes/dd_form_production_workflow_2026-09-25', 'evidence', 'e1c_host_fit.txt');
@@ -38,4 +38,4 @@ for v = 1:2
     for j = 1:numel(bh), fprintf(fid, '  %-10s %+9.5f  se %8.5f  t %+6.2f\n', lab{j}, bh(j), se(j), tt(j)); end
     k0 = v; fprintf(fid, '  implied EC %.4f, implied lag %.4f; SSR ratio %.4f\n', ip('au_ecm_pac_consumption') + bh(k0), ip('au_hh_cor_pac_L1') + bh(k0+1), (e'*e)/(y'*y));
 end
-fprintf(fid, '\nREAD: |t| >= 1.96 on a deviation = the live speed is REJECTED on the twin history (a candidate for the post-pilot stage); otherwise it stands.\nDONE\n');
+fprintf(fid, '\nREAD: |t| >= 1.96 on a deviation = the live speed is REJECTED on the auspac history (a candidate for the post-pilot stage); otherwise it stands.\nDONE\n');
