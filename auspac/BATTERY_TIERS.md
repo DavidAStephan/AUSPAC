@@ -23,7 +23,9 @@ battery per phase stand; this note implements them with measurements.)
 | guard sweep | 0.2 | 26 guards | — |
 | **fast battery total** | **≈ 53** | | |
 | mini (`run_mini.sh`, 4 arms × 3 regimes) | 4–12 | LR1/LR2/LR3/LR4 one arm each | diagnostic |
-| **the 13 example scenarios** (Check SCN S3 forces all on the live model after every landing) | **≈ 128** | two R0 examples with 60 × 2 band draws ≈ 30 min each; `OC_EXAMPLE_HY` 44 min; the rest 2–5 min each | SCN |
+| **the 13 example scenarios** [superseded 2026-10-07 by the two tiers below, row DB0.5] (Check SCN S3 forced all on the live model after every landing) | **≈ 128** | two R0 examples with 60 × 2 band draws ≈ 30 min each; `OC_EXAMPLE_HY` 44 min; the rest 2–5 min each | SCN |
+| **the LANDING example set** (six `EXAMPLE_*`, bands none; Check SCN S3 live class) | **14** (measured 2026-10-07 while paging: R0 27–54 s, MCE 160–357 s, HY 183 s) | the scenario tool tied to the live model (C-EQ/C-CT) | SCN |
+| **the PHASE example set** (three `PHASE_EXAMPLE_*_bands`, seven `PHASE_OC_*`; Check SCN S3/S6 record class, regenerated at T3) | **140** (bands 55, optimal control 85; `PHASE_OC_EXAMPLE_HY` alone 46) | the band fan and the optimal-control walls on the record | SCN |
 | **full comparator re-run** (84 arms × 3 regimes, 38 batches) | **120–180** | the overlays | hand act |
 | recursive forecast evaluation T2 (58 origins × ~5 min) | ≈ 300 | REPORT.md | DB4 |
 
@@ -66,13 +68,23 @@ never writes a `.done`.
   the **sentinel** (`zsh research/comparators/comparator_overlays_2026-09-29/run_rerun_sentinel.sh <TAG>`: one arm per family × three
   regimes, ≈ 25 min, never merged) for everything else; `python3 …/sentinel_compare.py <TAG>` prints the cells that moved against the
   record. The full 84-arm re-run is a T3 act only.
-- **Scenario examples.** Today Check SCN S3 forces all 13 on the live model, so a landing costs 2 h of examples. The split (workflow
-  row DB0.5, needs one MATLAB pass to regenerate reports): the six `EXAMPLE_*` specs run with `bands: none` as the **landing set**
+- **Scenario examples.** Until DB0.5 (2026-10-07) Check SCN S3 forced all 13 on the live model, so a landing cost 2 h of examples. The split (DONE at
+  row DB0.5, register §1.-737): the six `EXAMPLE_*` specs run with `bands: none` as the **landing set**
   (≈ 15 min: R0 22 s each, MCE/HY 3 min each) and S3 requires them on the live model; the band-bearing versions become
   `PHASE_EXAMPLE_*_bands.json` and the seven `OC_EXAMPLE_*` become `PHASE_OC_*.json`, which S3 requires on the RECORD battery's model
-  (regenerated at T3). The band fan and the optimal-control walls are unchanged; they are just not re-drawn for a tool row.
+  (regenerated at T3; the anchor is the `mod_sha1` of the newest `.done` whose `BATTERY TIER` is close or record, so run the T3 battery
+  with `BATTERY_TIER=close`; a landing-tier token never moves it). The band fan and the optimal-control walls are unchanged; they are just not re-drawn for a tool row.
 
 ## 5. Inside the battery: the three legs worth trimming (workflow rows DB0.4, DB0.6; each needs an equality run, the FB.1 precedent)
+
+**Status after DB0.4/DB0.6 (2026-10-07, battery DB0L2, register §1.-737):** item 1 DONE (landing tier prints `SPIRAL CONTROL: record
+tier only`; `pf_phase2_probe` 665–672 s against the 18 min record leg, equality PASS; the warm start was MEASURED and REMOVED: a direct 2T solve from a
+saved path costs as much as the 50-rung ramp, 145 s NON-CONVERGED vs 156 s cold on a 5 % parameter move; `…/evidence/db0/db04_warm_start.txt`); item 2
+CLOSED NEGATIVE (the class table derives its MCE terminal condition at 2T = 400 and its HY baseline at 2T, the LR probe at 2T = 200 and T,
+so the LR report cannot be byte-identical; `evidence/db0/db06_shared_solves.md`); item 3 DONE (`HYB_TIER=landing` runs A and D, equality
+PASS). Measured landing battery DB0L2: pilot → PF leg 19:18–19:40 (22 min against 32 on IR6 for the same legs), class table 6 min, LR 9 min,
+whole battery 19:17–19:59 = **42 min** on a paging machine (IR6: 53); DB0L3, the key-matching re-run on the final tree, 45 min
+with every report non-stamp identical.
 
 1. **`pf_phase2_probe` (18 min).** In the landing tier the trend-OFF historical seed and the spiral controls S1–S3 re-solve a CLOSED
    finding (the spiral is a disclosed, pinned property) on every battery. Proposed: landing tier keeps the live 2T seed ramp, the

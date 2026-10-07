@@ -1,5 +1,5 @@
 dd-form LR NEUTRALITY PROBE -- Phase N0 (research/dd_form_production_2026-09-16/prompt.md §4). MEASURES; FIXES NOTHING.
-run stamp: 2026-10-07 12:13:25 | consumption_joint.mod 3ccc44b8f675 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
+run stamp: 2026-10-07 22:01:44 | consumption_joint.mod 3ccc44b8f675 | T=200, half-horizon 100, settlement window 40 (x(T) vs x(160))
 R70 (register §1.-468): T=200 is the ONLY scoreable horizon; this run is AT the scoreable horizon
 row format: LRROW | wall | arm | regime | object | unit | required | tol | dev@T/2 | dev@T-40 | dev@T | verdict
 verdict: PASS = inside tol at T AND SETTLED (|dev@T - dev@T-40| <= tol). MOVING = inside the band but still
@@ -26,10 +26,10 @@ ARMS (16):
   LRARMDEF | eps_tot_perm    | LR5 | kind=res   | size=0.09531018 | exo={res_AU_PCOM_BAR} | commodity-price TREND +10 % PERMANENT (ROW LD1: REPORT rows only, no wall)
   (LR4 size = (1-0.93)*(1-0.3)*0.25, read from the compiled model)
 
-R0 solved (69 s)
+R0 solved (72 s)
 MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.277e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
   ROW N3.1 terminal: host AU_PQ_NM PE* +5.909553e-03 -> +8.273374e-03 (ec 0.2577, target drift +0.2500 %/q)
-MCE solved (203 s)
+MCE solved (207 s)
 HY MODEL BUILT HERE: mode=hybrid fin.on=1
 HY NO-SHOCK REFERENCE at T=200: ok 1 relres 9.321e-15 : true
 HY solved (548 s)
@@ -1973,7 +1973,7 @@ row format: LRBASE | regime | object | unit | value@T/2 | value@T
   LRBASE | HY  | AU_IAD_E         | raw  |    -0.000103 |    -0.000027
 ----------------------------------------------------------------------------------------------
 
-SUMMARY: 956 wall rows PASS, 37 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 548 s)
+SUMMARY: 956 wall rows PASS, 37 FAIL, 774 REPORT, 0 arm-regime ABSENT (elapsed 549 s)
   LR1 R0  failing rows: 0
   LR2 R0  failing rows: 0
   LR3 R0  failing rows: 9

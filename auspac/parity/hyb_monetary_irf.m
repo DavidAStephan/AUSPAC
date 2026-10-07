@@ -207,6 +207,17 @@ frep('a.ipe (PE_MCE_ index set) is EMPTY : %s\n\n', string(isempty(a.ipe)));
 % own T. RELWALL = 1e-10 (C-H6).
 RELWALL = 1e-10;
 runspec = {'A', 200, 'flat', NaN; 'B', 300, 'flat', NaN; 'C', 400, 'flat', NaN; 'D', 200, 'ar', LEADRHO_D};
+% ⚡ ROW DB0.6 (2026-10-07, register §1.-737; auspac/BATTERY_TIERS.md §5 item 3): HYB_TIER=landing runs A and D only. Runs B/C
+%   (T = 300/400 flat) are the horizon-ladder EXHIBIT and the §0 terminal classification's inputs; run A carries every sign, phase
+%   and ratchet wall and run D the lead-term variant. In the landing tier the classification reads RECORD TIER ONLY and the
+%   hump-by-window table lists the runs executed. The record tier (run_step.sh, HYB_TIER unset) is unchanged.
+HYB_LANDING = strcmp(getenv('HYB_TIER'), 'landing');
+if HYB_LANDING
+    runspec = runspec([1 4], :);
+    frep('RUNS B/C (T = 300/400 flat): record tier only (HYB_TIER=landing; the horizon ladder exhibit and the §0 terminal\n');
+    frep('  classification are re-solved by the RECORD tier). C-H6 is evaluated on the runs executed; every sign, phase and\n');
+    frep('  ratchet wall reads run A, as always. Row DB0.6, register §1.-737.\n\n');
+end
 nruns = size(runspec, 1);
 runres = struct('label',{},'T',{},'hump',{},'hump_q',{},'trough',{},'trough_q',{},'ratio',{}, ...
                  'oo0',{},'oo1',{},'d0',{},'d1',{},'irfS',{});
@@ -245,7 +256,7 @@ ncOpt = struct('tolmode','relative','auxinit',true,'shock',true,'maxit',3);
 [~, dNC] = pf_solve_auspac(200, a, ncOpt);
 ncfired = ~(dNC.relres < RELWALL);
 ch6 = all(arrayfun(@(x) x.d0.ok && x.d1.ok && x.d0.relres < RELWALL && x.d1.relres < RELWALL, runres)) && ncfired;
-frep('C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < %.0e on all four runs'' shocked and\n', RELWALL);
+frep('C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < %.0e on all %d run(s) executed (%s)'' shocked and\n', RELWALL, nruns, strjoin({runres.label}, ','));
 frep('   no-shock solves (printed above) | COLD control (guess-free base options, maxit=3, off\n');
 frep('   run A''s map): relres %.3e -- the wall FIRES (seen to fail by construction) : %s\n', ...
      dNC.relres, string(ncfired));
@@ -253,16 +264,22 @@ frep('   C-H6 : %s\n\n', string(ch6));
 if ~ch6, void = true; kill = tern(isempty(kill), 'C-H6', kill); end
 
 % ---- THE RULE (§0), evaluated IN CODE -----------------------------------------------
+% the pin's floor is read in BOTH tiers: C-H12 (a wall) and the pin logic need it (DB0L1 aborted here on the first cut)
+pinTxtR19 = fileread(fullfile(root, 'aux', 'fx_phase_pin.txt'));
+tkTolR19  = regexp(pinTxtR19, 'FX_PHASE_TOL\s*=\s*([0-9.]+)', 'tokens', 'once');
+assert(~isempty(tkTolR19), 'hyb_monetary_irf: FX_PHASE_TOL not found in fx_phase_pin.txt (R19 b'')');
+RULE_TOL = str2double(tkTolR19{1});
+if HYB_LANDING   % ⚡ ROW DB0.6: the §0 rule needs runs B/C -- record tier only
+classification = 'RECORD TIER ONLY'; rcond = struct();
+frep('THE RULE (§0 AS AMENDED under R19 option (b''), adopted §1.-338): RECORD TIER ONLY -- runs B/C are not solved under\n');
+frep('  HYB_TIER=landing, so the classification is not evaluated here; the pin logic below reads run A''s full-path ratio as always.\n\n');
+else
 hqA = runres(1).hump_q; hqB = runres(2).hump_q; hqC = runres(3).hump_q;
 TA = runres(1).T; TB = runres(2).T; TC = runres(3).T;
 rA = runres(1).ratio; rB = runres(2).ratio; rC = runres(3).ratio; rD = runres(4).ratio;
 trA = runres(1).trough; trD = runres(4).trough;
 % ⚖ R19 OPTION (b'), ADOPTED §1.-338: the floor is READ from the pin, never typed here, and it
 % is the same FX_PHASE_TOL the HY row is written with below (asserted equal at C-H12).
-pinTxtR19 = fileread(fullfile(root, 'aux', 'fx_phase_pin.txt'));
-tkTolR19  = regexp(pinTxtR19, 'FX_PHASE_TOL\s*=\s*([0-9.]+)', 'tokens', 'once');
-assert(~isempty(tkTolR19), 'hyb_monetary_irf: FX_PHASE_TOL not found in fx_phase_pin.txt (R19 b'')');
-RULE_TOL = str2double(tkTolR19{1});
 [classification, rcond] = classify_terminal_rule(hqA, hqB, hqC, TA, TB, TC, rA, rB, rC, rD, trA, trD, RULE_TOL);
 frep('THE RULE (§0 AS AMENDED under R19 option (b''), adopted §1.-338), evaluated IN CODE.\n');
 frep('  The floor is READ from fx_phase_pin.txt: FX_PHASE_TOL = %.6g (a PORT from check_bk_var.m:176).\n', RULE_TOL);
@@ -271,6 +288,7 @@ frep('  cond TERMINAL-2  (r(D) < 0.5*r(200) & |trD-trA| < 5%%|trA|) : %s %s\n', 
 frep('  cond PHASE-1     (hq stable +/-2, interior hq < T-10)     : %s %s\n', string(rcond.P1), rcond.P1txt);
 frep('  cond PHASE-2''    (|rC-rB| < 0.01 AND min(rB,rC) >= tol)   : %s %s\n', string(rcond.P2), rcond.P2txt);
 frep('  CLASSIFICATION : %s\n\n', classification);
+end   % HYB_LANDING (ROW DB0.6)
 
 % ---- C-H12 (R19 b'): the rule's floor and the pin's own tolerance are ONE number ------
 tolRowR19 = regexp(pinTxtR19, '\nR0 \| [^|]+\| ([0-9.eE+-]+) \|', 'tokens', 'once');

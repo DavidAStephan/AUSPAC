@@ -1,0 +1,60 @@
+OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0: WALLS PASS
+run 2026-10-07 18:24:26 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | consumption_joint.mod md5 099270b294392e7483626bb5024109bc | calibration md5 099270b294392e7483626bb5024109bc (FRESH) | class table 2026-10-07 12:25:04
+spec auspac/scenario/specs/PHASE_OC_EXAMPLE_R0.json sha256 1ebb5dc2d3083982af22d1842e0ad2d29cafddeccd0cc4006a461f59883bf407 | optcontrol_run.m blob 98913e7b59f2591bd40d5961aa900c6a1327dfb8
+REGIME R0 -- the plan is a sequence of policy SURPRISES on the forecast of record; private agents see each deviation only as it happens (under beliefs 'partnered' the belief VAR's partner receives it). Levels and deviations are published.
+baseline (auspac_baseline, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | launch 2026Q2 | Hl 120 | beliefs partnered
+loss = sum beta^(t-1) [ w_pi*pigap^2 + w_y*u_gap^2 + w_di*dcash^2 + w_i*igap^2 ] over 120 quarters (annualised pp); w_pi 1.00  w_y 1.00  w_di 1.00  w_i 0.00  beta 0.990; inflation target 2.50 % (4*au_pi_ss + AU_PITAR_DEV).
+control: deviations from the estimated rule in quarters 1-60 via res_AU_I_GAP (+res_bs_i_gap), the rule runs again after Q60; multipliers 60 columns by simul_backward_model (R0) in 124 s.
+constraints: ELB off ; u-floor off ; solve: off (unconstrained).
+scenario: none -- the rule path is the forecast of record.
+WALLS: BASE 1 (0.0e+00) | RELRES 1 (max 0.0e+00) | SCN n/a (no scenario) | MANDATES 1 (4 rows at their own fixed point) | FIXPOINT 1 (5 passes, plan change 2.9e-09, prediction error 4.0e-10) | FEASIBLE 1 | QP 1 (unconstrained, |Qe+c| 3.0e-15) | GAIN 1 | FINITE 1 | C-EQ 1 (0.0e+00) | C-CT 1 (GDP peak -0.5444 @Q8 vs class table -0.5444)
+
+===== (1) OPTIMAL POLICY vs THE ESTIMATED RULE (annualised %; pp) =====
+  quarter                           |      Q1      Q2      Q4      Q6      Q8     Q12     Q20
+  cash rate, optimal                |    3.48    3.05    2.67    2.71    2.91    3.22    3.21
+  cash rate, rule                   |    4.10    4.09    4.04    3.92    3.71    3.39    3.56
+    -> policy gap (pp)              |   -0.62   -1.04   -1.37   -1.21   -0.80   -0.16   -0.34
+  ----
+  CPI inflation gap, optimal        |    0.21    0.29    0.47    0.58    0.53    0.23    0.04
+    -> vs rule (pp)                 |    0.00    0.03    0.14    0.24    0.25   -0.00   -0.21
+  unemployment rate, optimal        |    4.32    4.38    4.68    5.09    5.17    4.29    4.17
+    -> vs rule (pp)                 |   -0.00   -0.01   -0.06   -0.16   -0.29   -0.40    0.20
+  output gap, optimal               |   -1.61   -1.71   -1.35   -0.64   -0.32   -0.18   -0.14
+    -> vs rule (pp)                 |    0.00    0.05    0.29    0.59    0.74    0.46   -0.03
+  GDP growth, optimal               |    1.12    1.93    3.47    3.70    2.76    2.46    2.37
+    -> vs rule (pp)                 |    0.02    0.19    0.57    0.61    0.25   -0.43    0.01
+  wage growth, optimal              |    4.37    3.77    3.08    2.78    2.70    3.10    3.32
+  RER gap (%), optimal              |   -5.63   -4.24   -2.03   -0.53    0.34    0.83    1.19
+
+===== (2) LOSS DECOMPOSITION (discounted, 120 quarters; the NONLINEAR path at each plan) =====
+  component                         |       rule    optimal
+  inflation gap   (w_pi term)       |      1.853      2.247
+  u_gap           (w_y term)        |      8.739      4.590
+  rate change     (w_di term)       |      0.075      0.726
+  TOTAL                             |     10.667      7.563
+  loss reduction: 29.1 % (10.667 -> 7.563).
+
+===== (3) MANDATE SENSITIVITY (cash rate, annualised %; each row minimises its OWN loss) =====
+  mandate                           |       Q1       Q4       Q8 max<=Q20 min<=Q20   own loss   lin err  passes
+  FRB/US equal weights              |     3.48     2.67     2.91     3.48     2.65       7.56    0.0000       5
+  Balanced approach (w_y = 3)       |     2.86     1.74     2.62     2.87     1.74      14.69    0.0210       5
+  Inflation-focused (w_y = 0.3)     |     3.90     3.55     3.56     4.02     3.50       3.69    0.0082       4
+  Inertial (w_di = 3)               |     3.76     3.17     3.13     3.76     3.08       8.45    0.0041       4
+  Every row is re-simulated to its OWN fixed point (nonlinear path and loss). lin err = max |cash| gap (pp) over Q1-Q20 between that path and the one-shot linear read on the primary plan's multipliers and offset. The loss column is not comparable across rows.
+
+===== (4) AUDIT =====
+  nonlinearity: the first linear plan's prediction missed the nonlinear path by 6.87e-03 pp (max over the loss arguments); the
+    feedback moved the plan by at most 3.58e-03 pp annualised and the nonlinear loss 7.5630 -> 7.5628.
+  fixed point, pass by pass (plan change %/q | prediction error pp | nonlinear loss):
+    pass 1: 1.56e-01 | 6.87e-03 | 7.5630
+    pass 2: 9.07e-04 | 1.06e-04 | 7.5628
+    pass 3: 1.25e-05 | 1.64e-06 | 7.5628
+    pass 4: 1.88e-07 | 2.55e-08 | 7.5628
+    pass 5: 2.89e-09 | 3.99e-10 | 7.5628
+  truncation: a Q1 deviation's effect at Q120: |pigap| 6.70e-04, |u_gap| 4.07e-04 per +1 %/q (~0 => the loss horizon is long enough).
+  anticipation: max |effect before the deviation| = 0.00e+00 (0 in R0: causal).
+  GAIN: loss(optimal) 7.5628 <= loss(the estimated rule (e = 0)) 10.6667.
+
+LIMITS: the plan is optimal for multipliers measured at the rule path; the nonlinear feedback makes the path exact, not the
+  multipliers. R0 has no expectations channel except the belief partner; MCE/HY solve under commitment with perfect credibility.
+  The standing model properties every scenario inherits are listed in auspac/scenario/DISCLOSURES.txt.

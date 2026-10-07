@@ -1,0 +1,8 @@
+DB0.4 WARM-START MEASUREMENT (2026-10-07 21:16) | model 3ccc44b8f675 | saved seed from model 3ccc44b8f675 | T = 200, 2T = 400
+perturbation: au_ecm_pac_ih 0.539700 -> 0.512715 (-5 %), post-compile
+solve                      |  seconds |     relres | wall  | route
+C warm, unperturbed        |      199 |  1.499e-14 | true  | STALLED
+B warm, perturbed          |      145 |  2.504e-14 | false | NON-CONVERGED
+A cold ramp, perturbed     |      156 |  1.503e-14 | true  | STALLED,STALLED,STALLED,STALLED,NON-CONVERGED->ACCEPT-RELRES,STALLED,NON-CONVERGED->ACCEPT-RELRES,NON-CONVERGED->ACCEPT-RELRES
+READING: B against A is the saving a parameter-only landing would see; both must meet the same wall (relres < 1e-10) or the warm
+start is REJECTED and the full ramp runs (pf_phase2_probe PF2_WARM=1 does exactly that). C is the identical-model lower bound.

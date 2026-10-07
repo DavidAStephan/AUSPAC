@@ -35,7 +35,7 @@ Dead dd experiments are in `archive/auspac_experiments/`; battery markers (`<TAG
 > - **Optimal control:** the same shell with a spec carrying `"tool": "optcontrol"` (`auspac/scenario/optcontrol_run.m`, §1.-712): the
 >   frozen reference's `forecast_optcontrol.m` loss, ELB/u-floor QP and mandate panel on measured multipliers, in all three regimes
 >   (forward = commitment, deviations only), around the forecast or a scenario (`"scenario"` legs, §1.-713). Examples
->   `auspac/scenario/specs/OC_EXAMPLE_*.json`; Check SCN S6.
+>   `auspac/scenario/specs/PHASE_OC_EXAMPLE_*.json`; Check SCN S6. The six `EXAMPLE_*` specs are the bands-free LANDING set (about 15 min); the `PHASE_*` specs (band twins, optimal control) are regenerated at a phase close (DB0.5, `auspac/BATTERY_TIERS.md` §4).
 
 > **Correction note (2026-07-26):** every earlier version of this file described AUSPAC as an
 > R project and told subagents to recommend `nleqslv` / `rootSolve` / `bvartools` / `rstan`.

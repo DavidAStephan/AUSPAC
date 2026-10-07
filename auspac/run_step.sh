@@ -81,6 +81,9 @@ echo "--   its token describes whatever model it was last written against (trap 
 grep -h "ABORTED\|UNREGENERATED" auspac/${S}_*.log | head -5
 grep -h "terminal-condition fixed point" auspac/probes/pf_phase2_report.txt | head -1
 grep -h "endo " auspac/${S}_export.log | head -1
+# ⚡ BATTERY TIER (row DB0.5, 2026-10-07; auspac/BATTERY_TIERS.md §3-§4): Check SCN S3 keeps the PHASE_* example set fresh against the newest
+#   close/record token, so a landing-tier battery never obliges the 2 h example set; a phase close runs with BATTERY_TIER=close.
+echo "BATTERY TIER record"
 echo "== $S GUARD SWEEP (auspac/aux/run_guard_sweep.sh; ${S}_guards.log) =="
 cat auspac/${S}_guards.log
 # ⭐⭐⭐ THE THREE-REGIME SCOREBOARD (2026-09-12, ledger row 7.2; driver §1). It is the

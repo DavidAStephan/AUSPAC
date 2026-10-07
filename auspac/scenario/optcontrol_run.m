@@ -3,7 +3,7 @@ function ok = optcontrol_run(specfile)
 % the frozen reference's archive/forecast/forecast_optcontrol.m (its loss, its constraints, its QP, its mandate panel and its audit) onto
 % the model of record. Run through the scenario tool's shell, which applies the same C-STAMP:
 %
-%   zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/OC_EXAMPLE_R0.json
+%   zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/PHASE_OC_EXAMPLE_R0.json
 %
 % THE PROBLEM. Choose deviations e_1..e_Hc (%/q) of the policy rate from its estimated rule (added to res_AU_I_GAP and, under beliefs
 % 'partnered', to its belief partner res_bs_i_gap: the scenario tool's leg convention, condition_legs.m) to minimise

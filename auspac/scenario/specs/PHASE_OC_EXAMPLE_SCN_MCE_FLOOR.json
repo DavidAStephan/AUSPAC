@@ -1,0 +1,51 @@
+{
+  "name": "PHASE_OC_EXAMPLE_SCN_MCE_FLOOR",
+  "tool": "optcontrol",
+  "regime": "MCE",
+  "description": "PHASE SET (Check SCN S6 record class, regenerated at T3): As PHASE_OC_EXAMPLE_SCN_MCE with a floor on the cash rate (2.00 % annualised over 24 quarters, above the unconstrained optimum's 1.41 % trough), to exercise the constrained QP under commitment; the level is illustrative, not the ELB",
+  "H": 20,
+  "Hc": 60,
+  "Hl": 120,
+  "beta": 0.99,
+  "activity": "u_gap",
+  "weights": {
+    "w_pi": 1.0,
+    "w_y": 1.0,
+    "w_di": 1.0,
+    "w_i": 0.0
+  },
+  "elb": {
+    "level_ann": 2.0,
+    "window": 24
+  },
+  "u_floor": {
+    "level": null,
+    "start": 4,
+    "window": 20
+  },
+  "res_carry": "rebase",
+  "trend": true,
+  "beliefs": "partnered",
+  "sensitivity": true,
+  "scenario": [
+    {
+      "var": "AU_PCOM_L",
+      "instrument": "res_AU_PCOM",
+      "mode": "delta",
+      "path": [
+        -0.2,
+        -0.2,
+        -0.2,
+        -0.2,
+        -0.2,
+        -0.2,
+        -0.2,
+        -0.2
+      ],
+      "window": [
+        1,
+        8
+      ]
+    }
+  ]
+}

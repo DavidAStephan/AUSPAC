@@ -8,9 +8,13 @@
       convention (the belief partner) drifts between the tool and the evidence.
   S2  DISCLOSURES: auspac/scenario/DISCLOSURES.txt exists, is non-empty, and every line cites a register entry `§1.-N` that exists in
       research/open project issues.md. A disclosure with no owner cannot be closed by anyone.
-  S3  FRESH AND WALLED: each auspac/scenario/specs/EXAMPLE_*.json has every C-SPEC field, and its out/<name>/report.txt starts
-      `SCENARIO <name>: WALLS PASS` and records the md5 of the LIVE auspac/model/consumption_joint.mod. A report written on another
-      model is not evidence about this one (trap 43).
+  S3  FRESH AND WALLED, IN TWO CLASSES (row DB0.5, register §1.-737, 2026-10-07; auspac/BATTERY_TIERS.md §4): each
+      auspac/scenario/specs/EXAMPLE_*.json (the LANDING set, bands none, about 15 min in all) has every C-SPEC field and its
+      out/<name>/report.txt starts `SCENARIO <name>: WALLS PASS` and records the md5 of the LIVE auspac/model/consumption_joint.mod;
+      each PHASE_EXAMPLE_*.json (the band-bearing twins, about 30 min each) is walled the same way but is fresh against the RECORD
+      model: the `mod_sha1` of the newest auspac/ledger/*.done whose `BATTERY TIER` is close or record (a token with no TIER line is
+      history and counts as record; a landing-tier token never moves this anchor), so a landing row re-runs six cheap examples and the
+      phase close (T3) regenerates the rest. A report written on another model is not evidence about this one (trap 43).
   S4  DIAGNOSTIC STAYS DIAGNOSTIC: every example report that has a bands.csv carries the text `DIAGNOSTIC -- NOT GATE EVIDENCE`.
   S5  FORWARD REGIMES (register §1.-697, 2026-09-29). One LEG CONVENTION: auspac/scenario/condition_legs.m is the only definition of
       condition_legs and BOTH loops (condition_path.m, R0; condition_path_fwd.m, MCE/HY) call it -- the loops are different algorithms,
@@ -20,8 +24,8 @@
   S6  OPTIMAL CONTROL (register §1.-712, 2026-09-30). ONE FORWARD SETUP: fwd_setup is defined only in auspac/scenario/fwd_setup.m and
       called by exactly scenario_run_fwd.m and optcontrol_run.m, so a scenario and an optimal plan cannot solve against different
       no-shock paths; optcontrol_run.m takes its instrument and belief partner from condition_legs (the one leg convention). Each
-      auspac/scenario/specs/OC_*.json has every optimal-control C-SPEC field and tool 'optcontrol'; its out/<name>/report.txt starts
-      `OPTIMAL CONTROL <name>: WALLS PASS` and records the md5 of the LIVE consumption_joint.mod; a forward one (MCE, HY) carries the
+      auspac/scenario/specs/PHASE_OC_*.json has every optimal-control C-SPEC field and tool 'optcontrol'; its out/<name>/report.txt starts
+      `OPTIMAL CONTROL <name>: WALLS PASS` and records the sha1 of the RECORD model (the S3 record class; DB0.5); a forward one (MCE, HY) carries the
       R9-P token and has no level file (baseline.csv, optimal.csv, forecast.csv). Every spec carries `scenario` ([] or legs, §1.-713).
 Prints one CHECK line; exit 1 on any finding. MATLAB-free."""
 import re, sys, json, hashlib, pathlib
@@ -59,18 +63,38 @@ for l in lines:
     if not m: f.append(f'S2 disclosure with no register owner: {l[:70]}')
     for n in m:
         if not re.search(r'(?m)^### 1\.-' + n + r'\b', REG): f.append(f'S2 disclosure cites §1.-{n}, which is not in the register')
-# S3 / S4
+# S3 / S4 -- two freshness classes (DB0.5): EXAMPLE_* on the live model, PHASE_* on the record model
 md5 = hashlib.md5((T/'model'/'consumption_joint.mod').read_bytes()).hexdigest()
-specs = sorted((SC/'specs').glob('EXAMPLE_*.json'))
-if not specs: f.append('S3 no EXAMPLE_*.json specs')
+def record_model():
+    """(mod_sha1[:12], tag) of the newest auspac/ledger/*.done that is a phase-close or record battery: a token with no `BATTERY TIER`
+    line is history (every pre-DB0.5 battery) and counts; `BATTERY TIER landing` never moves the anchor."""
+    for p in sorted((T/'ledger').glob('*.done'), key=lambda q: q.stat().st_mtime, reverse=True):
+        txt = p.read_text(errors='replace')
+        tier = re.search(r'(?m)^BATTERY TIER (\w+)', txt)
+        if tier and tier.group(1) not in ('close', 'record'): continue
+        m = re.search(r'mod_sha1 ([0-9a-f]{12})', txt)
+        if m: return m.group(1), p.stem
+    return None, None
+rec12, rectag = record_model()
+if rec12 is None: f.append('S3 no auspac/ledger/*.done records a mod_sha1 for the record class')
+def fresh(rt, cls):
+    if cls == 'live': return f'consumption_joint.mod md5 {md5}' in rt
+    m = re.search(r'model sha1 ([0-9a-f]{40})', rt)
+    return bool(m and rec12 and m.group(1).startswith(rec12))
+def whichmodel(cls): return f'the live model (md5 {md5[:12]})' if cls == 'live' else f'the record model ({rec12}, battery {rectag})'
+specs = sorted((SC/'specs').glob('EXAMPLE_*.json')) + sorted((SC/'specs').glob('PHASE_EXAMPLE_*.json'))
+nlive = sum(sp.name.startswith('EXAMPLE_') for sp in specs); nphase = len(specs) - nlive
+if not nlive: f.append('S3 no EXAMPLE_*.json specs (the landing set)')
 for sp in specs:
+    cls = 'live' if sp.name.startswith('EXAMPLE_') else 'record'
     s = json.loads(sp.read_text()); miss = [k for k in ('name','regime','H','res_carry','trend','beliefs','legs','bands','draws','seed') if k not in s]
     if miss: f.append(f'S3 {sp.name} lacks {miss}'); continue
+    if cls == 'live' and s['bands'] != 'none': f.append(f"S3 {sp.name}: a landing-set example must set bands none (its band twin is PHASE_EXAMPLE_*_bands)")
     rp = SC/'out'/s['name']/'report.txt'
     if not rp.exists(): f.append(f'S3 {sp.name}: no report (run zsh auspac/scenario/run_scenario.sh {sp.relative_to(R)})'); continue
     rt = rp.read_text(errors='replace')
     if not rt.startswith(f"SCENARIO {s['name']}: WALLS PASS"): f.append(f"S3 {s['name']}: report does not read WALLS PASS")
-    if f'consumption_joint.mod md5 {md5}' not in rt: f.append(f"S3 {s['name']}: report is not on the live model (md5 {md5[:12]})")
+    if not fresh(rt, cls): f.append(f"S3 {s['name']} ({cls} class): report is not on {whichmodel(cls)}")
     if (SC/'out'/s['name']/'bands.csv').exists() and 'DIAGNOSTIC -- NOT GATE EVIDENCE' not in rt:
         f.append(f"S4 {s['name']}: bands.csv present but the report lacks the DIAGNOSTIC token")
     if s['regime'] in ('MCE', 'HY'):
@@ -87,7 +111,8 @@ if fcallers != ['auspac/scenario/optcontrol_run.m', 'auspac/scenario/scenario_ru
     f.append(f'S6 fwd_setup is called from {fcallers} (expected optcontrol_run.m and scenario_run_fwd.m)')
 oc = (SC/'optcontrol_run.m').read_text(errors='replace') if (SC/'optcontrol_run.m').exists() else ''
 if not re.search(r'(?m)^[^%\n]*\bcondition_legs\(', oc): f.append('S6 optcontrol_run.m does not take its instrument from condition_legs')
-ocspecs = sorted((SC/'specs').glob('OC_*.json'))
+ocspecs = sorted((SC/'specs').glob('PHASE_OC_*.json'))
+for sp in sorted((SC/'specs').glob('OC_*.json')): f.append(f'S6 {sp.name}: an optimal-control spec outside the PHASE_OC_* tier (DB0.5)')
 for sp in ocspecs:
     s = json.loads(sp.read_text())
     miss = [k for k in ('name','tool','regime','H','Hc','Hl','beta','activity','weights','elb','u_floor','res_carry','trend','beliefs','sensitivity','scenario') if k not in s]
@@ -96,7 +121,7 @@ for sp in ocspecs:
     if not rp.exists(): f.append(f'S6 {sp.name}: no report (run zsh auspac/scenario/run_scenario.sh {sp.relative_to(R)})'); continue
     rt = rp.read_text(errors='replace')
     if not rt.startswith(f"OPTIMAL CONTROL {s['name']}: WALLS PASS"): f.append(f"S6 {s['name']}: report does not read WALLS PASS")
-    if f'consumption_joint.mod md5 {md5}' not in rt: f.append(f"S6 {s['name']}: report is not on the live model (md5 {md5[:12]})")
+    if not fresh(rt, 'record'): f.append(f"S6 {s['name']} (record class): report is not on {whichmodel('record')}")
     if s['regime'] in ('MCE', 'HY'):
         if 'DEVIATIONS ONLY (R9-P' not in rt: f.append(f"S6 {s['name']}: forward report lacks the R9-P token")
         for lvl in ('baseline.csv', 'optimal.csv', 'forecast.csv'):
@@ -105,5 +130,5 @@ if f:
     for x in f: print('  ' + x)
     print(f'CHECK SCN (scenario tool): FAIL ({len(f)} finding(s))'); sys.exit(1)
 print(f'CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; {len(lines)} disclosure(s) owned; '
-      f'{len(specs)} example report(s) fresh and walled ({globals().get("nfwd", 0)} forward, deviations only); '
-      f'{len(ocspecs)} optimal-control report(s) fresh and walled, one forward setup')
+      f'{nlive} landing example report(s) fresh on the live model and {nphase} band twin(s) on the record model {rec12} ({rectag}) '
+      f'({globals().get("nfwd", 0)} forward, deviations only); {len(ocspecs)} optimal-control report(s) on the record model, one forward setup')

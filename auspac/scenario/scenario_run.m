@@ -69,6 +69,8 @@ writetable(array2table(lv(s0), 'VariableNames', LV, 'RowNames', qlab), fullfile(
 writetable(array2table(lv(s1), 'VariableNames', LV, 'RowNames', qlab), fullfile(odir, 'scenario.csv'), 'WriteRowNames', true);
 % ---- bands (DIAGNOSTIC -- NOT GATE EVIDENCE)
 btxt = '';
+bcsv = fullfile(odir, 'bands.csv');
+if strcmp(S.bands, 'none') && isfile(bcsv), delete(bcsv); end   % ROW DB0.5: a stale bands.csv beside a fresh bands-free report is the staleness hazard
 if ~strcmp(S.bands, 'none')
     [B, btxt] = scenario_bands(S, L, init, innov0, exon, last, desc, s0, s1, rs, names, D);
     writetable(B, fullfile(odir, 'bands.csv'));

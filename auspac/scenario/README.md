@@ -53,6 +53,19 @@ leg's impact derivative and steps by it (R181, register §1.-726), so `res_AU_G`
 - **C-EQ** a partnered one-quarter +100 bp policy path reproduces the model's published eps_i IRF to 1e-9: every scenario is tied to the
   same model as the IRF table.
 
+## The two example tiers (row DB0.5, 2026-10-07; `auspac/BATTERY_TIERS.md` §4)
+
+- **Landing set** `specs/EXAMPLE_*.json` (six: three R0, two MCE, one HY), all `bands: none`, about 15 min in all. Check SCN S3
+  requires their reports on the LIVE model, so every landing re-runs them (`for s in auspac/scenario/specs/EXAMPLE_*.json; do zsh
+  auspac/scenario/run_scenario.sh $s; done`).
+- **Phase set** `specs/PHASE_EXAMPLE_*_bands.json` (the three R0 examples with their 60-draw residual and parameter bands, about
+  30 min each) and `specs/PHASE_OC_EXAMPLE_*.json` (the seven optimal-control examples; the HY one about 45 min). Check SCN S3/S6
+  require their reports on the RECORD model: the `mod_sha1` of the newest `auspac/ledger/*.done` whose `BATTERY TIER` line is
+  `close` or `record` (an older token with no TIER line counts). A landing-tier battery never moves that anchor; the phase close
+  (`BATTERY_TIER=close zsh auspac/run_step_fast.sh <TAG>`, or `run_step.sh`) does, and regenerates the phase set.
+- The split changes no number: the deviation tables are band-independent (DB0.5 equality test, `research/model_build/programmes/
+  deployment_blockers_workflow_2026-10-07/tools/db05_equality.py`), and the band fan and the optimal-control walls are unchanged.
+
 ## Bands (DIAGNOSTIC — NOT GATE EVIDENCE, R136)
 
 - **residual**: block bootstrap (4-quarter blocks) of the model's own historical residuals, 2020Q1–2021Q4 excluded. Gives the fan
@@ -85,7 +98,7 @@ zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/EXAMPLE_policy_rate_MC
 ## Optimal control: `"tool": "optcontrol"` (register §1.-712)
 
 ```
-zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/OC_EXAMPLE_R0.json
+zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/PHASE_OC_EXAMPLE_R0.json
 ```
 
 `optcontrol_run.m` is the port of the frozen reference's `archive/forecast/forecast_optcontrol.m` to the dd model: the same loss, ELB and
@@ -118,7 +131,7 @@ unemployment-floor constraints, QP (quadprog, cross-checked against the ported a
 - **Spec.** `name`, `tool`, `regime`, `H` (quarters reported), `Hc`, `Hl`, `beta`, `activity`, `weights`, `elb` {`level_ann` or null,
   `window`}, `u_floor` {`level` or null, `start`, `window`}, `res_carry`, `trend`, `beliefs`, `sensitivity`, `scenario`. Every field
   is required.
-  Check SCN S6 keeps the `OC_*` examples fresh and walled.
+  Check SCN S6 keeps the `PHASE_OC_*` examples fresh and walled on the record model (DB0.5).
 - **Cost.** One run per control quarter, plus 4–7 fixed-point passes for the plan and for each mandate row: R0 about 3–4 min, MCE
   about 7–9 min (3 s per solve plus a 3-minute setup), HY about 40 min (12–50 s per solve).
 

@@ -1436,3 +1436,20 @@ Supersedes A54–A58's list by these two additions.
 - IR10 closed the programme: every FINDINGS item is FIXED, DISCLOSED or GONE, and none is open.
 
 No row is added; the Phase IR list of A54–A59 is complete.
+
+## ADDENDUM A61 (2026-10-07) — THE DEPLOYMENT-BLOCKERS PROGRAMME OPENED (register §1.-736; plan research/model_build/programmes/deployment_blockers_workflow_2026-10-07/WORKFLOW_DEPLOYMENT_BLOCKERS.md)
+The RBA deployment-readiness review (research/audits_reviews/rba_deployment_readiness_review_2026-10-07/REVIEW.md) names six blockers B1–B6; the
+workflow answers them in phases DB0–DB9. Its exit is the review's readiness matrix (REVIEW.md §0) re-scored at DB9.5. No model change is made
+unless a diagnosis row is followed by a ruling that opens a LIVE row (DB1.4, DB3.4, DB5.3, DB5.x). A60 was taken by the IR close, so this is A61.
+
+Ledger rows (Phase DB), all added OPEN at DB0.1:
+- DB0: **DB0.1** (folder, ledger block, A60, register opening); **DB0.2** (baseline read on the record); **DB0.3** (rulings R-DB1..R-DB6); **DB0.4** (lean battery: pf_phase2 landing tier + warm start (equality run)); **DB0.5** (lean battery: example tiers + Check SCN S3 classes (one MATLAB regeneration pass)); **DB0.6** (lean battery: class-table paths shared with the LR probe; hyb A/D landing tier (equality run)).
+- DB1: **DB1.1** (decomposition instrument and its four controls); **DB1.2** (Tier-0 measurement on the six hosts); **DB1.3** (decision under R-DB2); **DB1.4** (LIVE remedy row (only if ruled)).
+- DB2: **DB2.1** (provenance table + Check PV-TAB); **DB2.2** (native-vs-anchor tests in block reports); **DB2.3** (host roots + Check ROOTS); **DB2.4** (EC profile likelihoods); **DB2.5** (principal's items from DB2.4 (if any)); **DB2.6** (m=1 wedge at current lags); **DB2.7** (calibrated-leg sensitivity table); **DB2.8** (disclosure lines 29–32, line 3 rewritten).
+- DB3: **DB3.1** (class price-target conventions read; README superseded marks); **DB3.2** (scratch ULC-markup comparison); **DB3.3** (ruling R-DB7); **DB3.4** (LIVE ULC-markup row (only if ruled (b))); **DB3.5** (rule disclosure line 33, scenario-tool refusal + SCN S7, r* ruling question).
+- DB4: **DB4.1** (post-COVID recursion diagnosis and ruling; T2 completion); **DB4.2** (launch-dive trace at six launches); **DB4.3** (four episode replications); **DB4.4** (Australian evidence table; RBA band row scoreable); **DB4.5** (RBA published-forecast comparison (R158)); **DB4.6** (shock-scale ladder + validity range (line 34) + tool warning); **DB4.7** (T = 300 re-solve of the published forward examples); **DB4.8** (stability statement).
+- DB5: **DB5.1** (eps_s unemployment sign diagnosis); **DB5.2** (commodity→AUD impact re-measure + mechanism menu); **DB5.3** (LIVE import-price income channel, gap form); **DB5.4** (world-demand investment sign diagnosis); **DB5.5** (rulings R-DB8/R-DB9; DB5.x LIVE rows as ruled).
+- DB6: **DB6.1** (dd model description generator + Check DD-DESC); **DB6.2** (paper re-target + Check PATHS + rename fixes + deck); **DB6.3** (KNOWN_LIMITATIONS.md); **DB6.4** (README split + Check README-NAMES); **DB6.5** (OPERATOR_GUIDE.md); **DB6.6** (rulings index + OPEN_ITEMS.md + register header); **DB6.7** (SCN S8 report-disclosure count; examples re-run).
+- DB7: **DB7.1** (config file + path purge + Check PATHS-LIVE); **DB7.2** (aggregated guard sweep); **DB7.3** (vintage smoke test); **DB7.4** (second-machine clone-and-run); **DB7.5** (scripted data builders + data dictionary); **DB7.6** (repo hygiene).
+- DB8: **DB8.1** (surprise-sequence design and build); **DB8.2** (walls C-EQ-S, C-SEQ, SCN S9); **DB8.3** (example, README, disclosure 9).
+- DB9: **DB9.1** (record battery and hand acts); **DB9.2** (comparator and class-table re-run); **DB9.3** (DISCLOSURES final); **DB9.4** (Amendment 8 + REVIEW addendum); **DB9.5** (readiness matrix re-score); **DB9.6** (register, ledger, memory).

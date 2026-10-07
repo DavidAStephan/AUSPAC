@@ -87,6 +87,15 @@ T     = 200;                   % §1.-85: raised from 80; report window 1..T/2, 
 % okFP, okC) and every line a consumer parses (PASS token, LEG C's 'worst relative difference' wall line, the p-table,
 % 'terminal-condition fixed point') is computed exactly as in the default RECORD tier. Unset/any other value = RECORD.
 PF2_LANDING = strcmp(getenv('PF2_TIER'), 'landing');
+% ⚡ ROW DB0.4 (2026-10-07, register §1.-737; auspac/BATTERY_TIERS.md §5): the LANDING tier also skips the SPIRAL CONTROL section
+%   (the trend-OFF historical seed at 2T, its terminal fixed point, the band instrument's verdict and the R51 state pin -- a CLOSED,
+%   PINNED finding, §1.-411, re-solved on every battery until now) and prints `SPIRAL CONTROL: record tier only`. The live 2T seed
+%   ramp, the terminal fixed point, the typed classifier and LEG C (every wall the scoreboard and pf_monetary_irf read) run in both
+%   tiers. Section timings go to STDOUT (the battery log), never into this report, so the report's non-stamp content is tier-
+%   determined and Check W can compare it. A warm start of the 2T seed from the previous run's path was BUILT AND MEASURED here
+%   (evidence/db0/db04_warm_start.txt, register §1.-737) and REMOVED: one direct 2T solve from a saved path costs as much as the
+%   whole 50-rung ramp (145 s NON-CONVERGED vs 156 s cold on a 5 % parameter move; 199 s vs 156 s on the identical model).
+tAll = tic;
 T_ATT = 80;                    % the staged attribution's HISTORICAL horizons, pinned (the §1.-80/§1.-84 record)
 RELWALL = 1e-10;               % LEG B: worst residual relative to its own equation's scale
 
@@ -269,7 +278,9 @@ stages = { ...
 % record (§1.-85's; row 5 re-recorded 2026-08-31 under the trend-ON terminal-PE
 % authorization) and re-defining their stopping modes would silently re-baseline it.
 LIVEB = struct('tolmode','relative','auxinit',true,'accept_relres',1e-10);   % LIVEB accept_relres (register 1.-655): rungs judged on the correctness wall (N1.2b/N1.6d)
+tSeed = tic;
 [ooP, dP] = pf_solve_ramp(2*T, a, LIVEB);
+fprintf('PF2 TIMING: live 2T seed ramp %.0f s | rungs %s\n', toc(tSeed), strjoin(cellstr(dP.rungmodes), ','));
 frep(['\nLIVE SEED (tolmode ''relative'', §1.-95): stopping rule dynatol.f = %.3e, absolute ' ...
       'residual %.3e (ok = %s, %d iter),\n      CORRECTNESS relres = %.3e on %s @Q%d ' ...
       '(wall %.0e) : %s\n'], dP.tolf, dP.absres, string(dP.ok), dP.iter, dP.relres, ...
@@ -282,7 +293,9 @@ assert(rfP == 0 && size(ooP.endo_simul, 2) >= a.mlP + 2*T, ...
        'pf_phase2_probe: the seed ramp returned a TRUNCATED path (rampfail at rung %d, %d columns) -- a relres on a short horizon is not a 2T seed', ...
        rfP, size(ooP.endo_simul, 2));
 pstarOpt = struct('tolmode','relative','auxinit',true, 'guess', ooP.endo_simul);
+tFP = tic;
 [ooPS_fp, dPS, fpPS] = pf_solve_fp(2*T, a, pstarOpt, binfo, FP_TOL, FP_MAX);
+fprintf('PF2 TIMING: terminal-condition fixed point %.0f s (%d iteration(s))\n', toc(tFP), numel(fpPS));
 ooPS_path = ooPS_fp.endo_simul;   % B-C2 reads the typed classifier on THIS path
 frep(['      terminal-condition fixed point: absolute %.3e (ok = %s), ' ...
       'CORRECTNESS relres = %.3e (wall %.0e) : %s\n'], dPS.absres, string(dPS.ok), ...
@@ -388,6 +401,14 @@ end
 % 8.137e-03) [superseded]; under structural mode (2026-08-30) it was ZERO for all six
 % hosts (every host classified REAL at gR = 0), making row 5 identical to row 4 (BGP1:
 % both 1.003e-05) [superseded].
+if PF2_LANDING   % ⚡ ROW DB0.4: the spiral control is a record-tier section
+    frep('\nSPIRAL CONTROL: record tier only (PF2_TIER=landing). The trend-OFF historical seed at 2T, its terminal fixed point,\n');
+    frep('  the band instrument''s verdict and the R51 state pin (§1.-411, a CLOSED and PINNED finding) are re-solved by the RECORD\n');
+    frep('  tier (run_step.sh, PF2_TIER unset). No live wall is skipped: the live seed, its fixed point, the typed classifier and\n');
+    frep('  LEG C run in every tier. Row DB0.4, register §1.-737.\n');
+    fprintf('PF2 TIMING: spiral control skipped (PF2_TIER=landing)\n');
+else
+tSp = tic;
 [ooPH, dPH] = pf_solve_ramp(2*T, aH, struct('tolmode','relative','auxinit',true));
 assert(dPH.relres < RELWALL, ...
        'pf_phase2_probe: the HISTORICAL seed solve missed the RELATIVE wall (relres %.3e)', dPH.relres);
@@ -653,6 +674,8 @@ else
         end
     end
 end
+fprintf('PF2 TIMING: spiral control (trend-OFF seed 2T ramp, fixed point, band instrument, R51 pin) %.0f s\n', toc(tSp));
+end   % PF2_LANDING (spiral control, ROW DB0.4)
 
 sres = cell(size(stages,1), 1);
 if PF2_LANDING
@@ -1216,6 +1239,7 @@ if okB && all(isfinite(irfM))
 end
 
 frep('\n');
+fprintf('PF2 TIMING: whole probe %.0f s (PF2_TIER=%s)\n', toc(tAll), ternary_db04(PF2_LANDING, 'landing', 'record'));
 if allpass
     frep('PF PHASE-2 PROBE: PASS — AUSPAC has a forward-expectations regime\n');
 else
@@ -1224,3 +1248,8 @@ end
 fclose(fid);
 fprintf('pf_phase2_probe: report written to %s\n', report);
 type(report);
+
+function s = ternary_db04(c, a, b)
+% ROW DB0.4 helper (script-local function): the probe is a script, so this must sit at the end of the file.
+if c, s = a; else, s = b; end
+end

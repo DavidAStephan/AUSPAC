@@ -584,3 +584,65 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | IR10.2 | comparator re-run and final classification | RULED | — | §1.-731 | 2026-10-07 | RULED (measurement): run_rerun_ir10.sh 38 batches 0 failed; SUMMARY + 47 overlays re-drawn; evidence/ir10/final.md: none OPEN, 3 parked |
 | IR10.3 | forecast T0 re-check | RULED | — | §1.-731 | 2026-10-07 | RULED (reporting only): U RMSE h1-h4 0.353/0.594/0.789 (was 0.745/1.471/1.666); evidence/ir10/T0_recheck.md |
 | IR10.4 | DISCLOSURES, register, memory | RULED | — | §1.-731 | 2026-10-07 | RULED: DISCLOSURES 28 owned items (7/11/14/16 extended, 17-28 added); register §1.-731; memory updated |
+
+## Phase DB — the deployment blockers (2026-10-07; plan research/model_build/programmes/deployment_blockers_workflow_2026-10-07/WORKFLOW_DEPLOYMENT_BLOCKERS.md, review research/audits_reviews/rba_deployment_readiness_review_2026-10-07/REVIEW.md, SYNTHESIS A61; rulings R189+). Exit = REVIEW.md §0 readiness matrix re-scored at DB9.5. LIVE rows DB1.4/DB3.4/DB5.3/DB5.x are built only as ruled.
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| DB0.1 | folder, ledger block, A60, register opening | RULED | — | §1.-736 | 2026-10-07 | RULED: folder specs/evidence/rows/tools, this block, A61 (A60 was taken by the IR close), register §1.-736 citing REVIEW.md |
+| DB0.2 | baseline read on the record | RULED | — | §1.-736 | 2026-10-07 | RULED (measurement): model_facts FRESH 3ccc44b8f675 = joint blob = class-table P5 exit; sweep 27/27 non-failing (26 PASS + Check A GREEN); scoreboard NO KILL; tree clean; battery OWED on key 33198475 (191 files); evidence/db0/baseline.md |
+| DB0.3 | rulings R-DB1..R-DB6 | RULED | — | §1.-736 | 2026-10-07 | RULED: R189–R194 taken by the principal (all recommended except R-DB6 "none available yet"); R158 kept deferred; DB5.3 ruled at DB5.5; DECISIONS_DB_2026-10-07.md |
+| DB0.4 | lean battery: pf_phase2 landing tier + warm start (equality run) | LANDED | DB0L3 | §1.-737 | 2026-10-07 | LANDED (tool): PF2_TIER=landing also skips the SPIRAL CONTROL section (prints "record tier only"); equality PASS (PASS token, LEG C wall, fixed point, live seed identical; only the spiral section differs); phase-2 probe 665-672 s vs 18 min; warm start built, MEASURED (145 s NON-CONVERGED vs 156 s cold ramp) and REMOVED (evidence/db0/db04_warm_start.txt); parity record re-frozen; DB0L1 aborted on a first-cut hyb gate bug (db0l1_abort.txt); DB0L2 (42 min) and DB0L3 (45 min, key-matching after the warm code was removed) non-stamp identical |
+| DB0.5 | lean battery: example tiers + Check SCN S3 classes (one MATLAB regeneration pass) | RULED | — | §1.-737 | 2026-10-07 | RULED (instrument): six EXAMPLE_* landing specs bands none (14 min measured), PHASE_EXAMPLE_*_bands + PHASE_OC_EXAMPLE_* on the record model (SCN S3/S6 record class via the newest close/record .done); 16/16 WALLS PASS; equality PASS (six deviation tables byte-identical); evidence/db0/db05_* |
+| DB0.6 | lean battery: class-table paths shared with the LR probe; hyb A/D landing tier (equality run) | LANDED | DB0L3 | §1.-737 | 2026-10-07 | LANDED (tool), half: (ii) HYB_TIER=landing runs A/D, equality PASS (RUN A/D, every C-H* verdict, fx_ok, E2.6 legs, FX_PHASE_PIN identical; B/C and the §0 classification read "record tier only"); (i) CLOSED NEGATIVE by code read: the class table and the LR probe derive their terminal conditions at 2T=400 vs 200 and use different HY baselines/routes, so the LR report cannot be byte-identical (evidence/db0/db06_shared_solves.md) |
+| DB1.1 | decomposition instrument and its four controls | OPEN | — | — | — | — |
+| DB1.2 | Tier-0 measurement on the six hosts | OPEN | — | — | — | — |
+| DB1.3 | decision under R-DB2 | OPEN | — | — | — | — |
+| DB1.4 | LIVE remedy row (only if ruled) | OPEN | — | — | — | — |
+| DB2.1 | provenance table + Check PV-TAB | OPEN | — | — | — | — |
+| DB2.2 | native-vs-anchor tests in block reports | OPEN | — | — | — | — |
+| DB2.3 | host roots + Check ROOTS | OPEN | — | — | — | — |
+| DB2.4 | EC profile likelihoods | OPEN | — | — | — | — |
+| DB2.5 | principal's items from DB2.4 (if any) | OPEN | — | — | — | — |
+| DB2.6 | m=1 wedge at current lags | OPEN | — | — | — | — |
+| DB2.7 | calibrated-leg sensitivity table | OPEN | — | — | — | — |
+| DB2.8 | disclosure lines 29–32, line 3 rewritten | OPEN | — | — | — | — |
+| DB3.1 | class price-target conventions read; README superseded marks | OPEN | — | — | — | — |
+| DB3.2 | scratch ULC-markup comparison | OPEN | — | — | — | — |
+| DB3.3 | ruling R-DB7 | OPEN | — | — | — | — |
+| DB3.4 | LIVE ULC-markup row (only if ruled (b)) | OPEN | — | — | — | — |
+| DB3.5 | rule disclosure line 33, scenario-tool refusal + SCN S7, r* ruling question | OPEN | — | — | — | — |
+| DB4.1 | post-COVID recursion diagnosis and ruling; T2 completion | OPEN | — | — | — | — |
+| DB4.2 | launch-dive trace at six launches | OPEN | — | — | — | — |
+| DB4.3 | four episode replications | OPEN | — | — | — | — |
+| DB4.4 | Australian evidence table; RBA band row scoreable | OPEN | — | — | — | — |
+| DB4.5 | RBA published-forecast comparison (R158) | PARKED | — | §1.-736 | 2026-10-07 | PARKED: waits on the principal lifting R158 (kept deferred at DB0.3); the limitations note states the reason |
+| DB4.6 | shock-scale ladder + validity range (line 34) + tool warning | OPEN | — | — | — | — |
+| DB4.7 | T = 300 re-solve of the published forward examples | OPEN | — | — | — | — |
+| DB4.8 | stability statement | OPEN | — | — | — | — |
+| DB5.1 | eps_s unemployment sign diagnosis | OPEN | — | — | — | — |
+| DB5.2 | commodity→AUD impact re-measure + mechanism menu | OPEN | — | — | — | — |
+| DB5.3 | LIVE import-price income channel, gap form | OPEN | — | — | — | — |
+| DB5.4 | world-demand investment sign diagnosis | OPEN | — | — | — | — |
+| DB5.5 | rulings R-DB8/R-DB9; DB5.x LIVE rows as ruled | OPEN | — | — | — | — |
+| DB6.1 | dd model description generator + Check DD-DESC | OPEN | — | — | — | — |
+| DB6.2 | paper re-target + Check PATHS + rename fixes + deck | OPEN | — | — | — | — |
+| DB6.3 | KNOWN_LIMITATIONS.md | OPEN | — | — | — | — |
+| DB6.4 | README split + Check README-NAMES | OPEN | — | — | — | — |
+| DB6.5 | OPERATOR_GUIDE.md | OPEN | — | — | — | — |
+| DB6.6 | rulings index + OPEN_ITEMS.md + register header | OPEN | — | — | — | — |
+| DB6.7 | SCN S8 report-disclosure count; examples re-run | OPEN | — | — | — | — |
+| DB7.1 | config file + path purge + Check PATHS-LIVE | OPEN | — | — | — | — |
+| DB7.2 | aggregated guard sweep | OPEN | — | — | — | — |
+| DB7.3 | vintage smoke test | OPEN | — | — | — | — |
+| DB7.4 | second-machine clone-and-run | PARKED | — | §1.-736 | 2026-10-07 | PARKED: waits on R194 naming a second machine ("none available yet" at DB0.3); stated as a limit in KNOWN_LIMITATIONS and Amendment 8 |
+| DB7.5 | scripted data builders + data dictionary | OPEN | — | — | — | — |
+| DB7.6 | repo hygiene | OPEN | — | — | — | — |
+| DB8.1 | surprise-sequence design and build | OPEN | — | — | — | — |
+| DB8.2 | walls C-EQ-S, C-SEQ, SCN S9 | OPEN | — | — | — | — |
+| DB8.3 | example, README, disclosure 9 | OPEN | — | — | — | — |
+| DB9.1 | record battery and hand acts | OPEN | — | — | — | — |
+| DB9.2 | comparator and class-table re-run | OPEN | — | — | — | — |
+| DB9.3 | DISCLOSURES final | OPEN | — | — | — | — |
+| DB9.4 | Amendment 8 + REVIEW addendum | OPEN | — | — | — | — |
+| DB9.5 | readiness matrix re-score | OPEN | — | — | — | — |
+| DB9.6 | register, ledger, memory | OPEN | — | — | — | — |

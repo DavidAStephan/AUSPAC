@@ -10,6 +10,10 @@
 #      scoreboard reads it). run_step.sh stays the RECORD battery and still runs everything.
 # ⚠ Validated by an equality run against the record battery on the same model before any verdict relies on it.
 export PF2_TIER=landing
+# ⚡ ROW DB0.4/DB0.6 (2026-10-07, register §1.-737): the landing tier also skips pf_phase2_probe's SPIRAL CONTROL section (a closed,
+#   pinned finding) and hyb_monetary_irf's runs B/C (the horizon-ladder exhibit); each prints what it did not run. run_step.sh
+#   (the record tier) sets neither. PF2_WARM=1 is a MEASUREMENT switch (warm-start the 2T seed from the previous run's path).
+export HYB_TIER=landing
 export PF_SETUP_CACHE=1
 rm -rf "$(dirname "$0")/model/pf_setup_cache"
 # run_step.sh <Pnn> — the full non-sealed step sequence under REORDER_RULE_R3:
@@ -112,6 +116,9 @@ echo "--   its token describes whatever model it was last written against (trap 
 grep -h "ABORTED\|UNREGENERATED" auspac/${S}_*.log | head -5
 grep -h "terminal-condition fixed point" auspac/probes/pf_phase2_report.txt | head -1
 grep -h "endo " auspac/${S}_export.log | head -1
+# ⚡ BATTERY TIER (row DB0.5, 2026-10-07; auspac/BATTERY_TIERS.md §3-§4): Check SCN S3 keeps the PHASE_* example set fresh against the newest
+#   close/record token, so a landing-tier battery never obliges the 2 h example set; a phase close runs with BATTERY_TIER=close.
+echo "BATTERY TIER ${BATTERY_TIER:-landing}"
 echo "== $S GUARD SWEEP (auspac/aux/run_guard_sweep.sh; ${S}_guards.log) =="
 cat auspac/${S}_guards.log
 # ⭐⭐⭐ THE THREE-REGIME SCOREBOARD (2026-09-12, ledger row 7.2; driver §1). It is the

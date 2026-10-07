@@ -1,0 +1,15 @@
+DB0L1 (first landing battery, 18:52-19:17): ABORTED in the PF leg at hyb_monetary_irf.m -- the first cut of the DB0.6 gate put the fx_phase_pin read (pinTxtR19/RULE_TOL) inside the record-tier branch, and C-H12 (a wall) reads it in both tiers. Fixed (pin read moved above the gate), battery killed and re-run as DB0L2. Excerpt:
+45699:PF BATTERY: ABORTED
+45700-Unrecognized function or variable 'pinTxtR19'.
+45701-
+45702-Error in hyb_monetary_irf (line 293)
+45703-tolRowR19 = regexp(pinTxtR19, '\nR0 \| [^|]+\| ([0-9.eE+-]+) \|', 'tokens', 'once');
+45704-                   ^^^^^^^^^
+45705-Error in run_pf_battery (line 29)
+
+DB0L1's pf_phase2 PASS and its timings (same model, same tier):
+PF2 TIMING: live 2T seed (RAMP) 324 s | rungs STALLED,STALLED,STALLED,STALLED,NON-CONVERGED->ACCEPT-RELRES,NON-CONVERGED->ACCEPT-RELRES,NON-CONVERGED->ACCEPT-RELRES,NON-CONVERGED->ACCEPT-RELRES
+PF2 TIMING: terminal-condition fixed point 16 s (2 iteration(s))
+PF2 TIMING: spiral control skipped (PF2_TIER=landing)
+PF2 TIMING: whole probe 672 s (PF2_TIER=landing)
+PF PHASE-2 PROBE: PASS — AUSPAC has a forward-expectations regime
