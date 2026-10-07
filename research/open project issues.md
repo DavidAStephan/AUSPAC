@@ -539,7 +539,7 @@ Historical research records keep their prose (that option was not taken).
 
 **Checked `[stated]`:**
 - batteries RN1 (on the rename) and RN2 (on the final code, after the label pass; `auspac/ledger/RN2.done`): PILOT GATE ALL PASS; THREE-REGIME SCOREBOARD NO KILL (D0 OPEN; D4 HY outside the bracket),
-  the record's verdict; joint blob 3ccc44b8f675 unchanged. The class-table probe's P5 read FAIL in both only because `archive/` was uncommitted (its "archive/ clean" conjunct); its invariant, entry hash = exit hash, held. It is re-run after the commit;
+  the record's verdict; joint blob 3ccc44b8f675 unchanged. The class-table probe's P5 read FAIL in both only because `archive/` was uncommitted (its "archive/ clean" conjunct); its invariant, entry hash = exit hash, held. Re-run on the committed tree, the class-table probe reads PASS (P1, P4 and P5 PASS) and its numbers are unchanged;
 - the class table's numbers are byte-identical to the record's;
 - guard sweep 27/27 PASS on the final tree;
 - Checks P, I and F give output identical to a HEAD worktree's;
