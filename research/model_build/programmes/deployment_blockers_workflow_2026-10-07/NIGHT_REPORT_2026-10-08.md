@@ -107,3 +107,15 @@ built and disclosure 9 says so.
 
 **Still owed by you:** unchanged (R-DB4.1, R-DB2.5, DB5.3, DB7.4, DB9). **Open rows:** DB2.6 (next MATLAB row), DB5.3 (if ruled), DB6.2,
 DB7.5, DB9 (incl. the comparator chain's empty-batch tally fix, DB9.2).
+
+## Night 2, continued (01:20 → 02:10): DB9.2 part and DB2.6 (§1.-767, §1.-768)
+
+| row | what | entry |
+|---|---|---|
+| DB9.2 (part) | the comparator chain counts EMPTY batches (per-batch `VERDICT OK|EMPTY`, a closing `COMPARATOR CHAIN … VERDICT`); self-tested on the record's 38 reports and a fake empty one | §1.-767 |
+| DB2.6 | **the m=1 wedge on all six MCE hosts** (`probes/mce_wedge_probe.m`, gates all PASS): on the +100 bp response the hand form's expectation term differs from Dynare's native order-m form by up to 2.3e-03/q in dwellings (ratio 1.06), 1.0e-03 in business investment (0.86), 4.4e-04 in employment (1.72), a fifth of the native term in consumption, a third in prices, 0 in mining. Found on the way: three live targets no longer equal the mint's composites (dwellings' target has no HAT; consumption's carries PV_YH and the wealth gaps), and the hand form omits growth neutrality, so the forward no-shock drifts are their own. The regime table's footnote and disclosure 9 now carry the number, read from the report | §1.-768 |
+
+**Read this:** the forward regimes' expectation terms are of the same size as the native ones on four hosts but a different shape; the paper's
+regime table says so in its footnote, generated. The CLAUDE.md closed item (the hand-rolled m=1 recursion) is not reopened.
+
+**Still owed by you:** unchanged (R-DB4.1, R-DB2.5, DB5.3, DB7.4, DB9). **Open rows:** DB5.3 (if ruled), DB6.2, DB7.5, DB9.

@@ -17,6 +17,24 @@ sys.path.insert(0, HERE)
 import check_three_regime as C  # noqa: E402
 
 TABLE = os.path.join(REPO, 'auspac', 'probes', 'class_table_report.txt')
+WEDGE = os.path.join(REPO, 'auspac', 'probes', 'mce_wedge_report.txt')   # ROW DB2.6 (register §1.-768): the m=1 wedge, read never typed
+
+
+def wedge_note():
+    """The forward regimes' regime-comparability caveat: the largest IRF wedge of the hand-rolled m=1 recursion against Dynare's native order-m
+    PAC/MCE form (auspac/probes/mce_wedge_probe.m), read from its report's `IRF WEDGE LARGEST` line; absent report => the sentence says so."""
+    if not os.path.exists(WEDGE):
+        return 'MCE and Hybrid use the m=1 forward recursion on each host\'s live target (no wedge report found: run auspac/probes/mce\\_wedge\\_probe.m). '
+    t = open(WEDGE, encoding='utf-8').read()
+    m = re.search(r'IRF WEDGE LARGEST: (\w+) ([0-9.e+-]+) \(ratio ([0-9.]+)\)', t)
+    tok = re.search(r'MCE WEDGE PROBE \(DB2\.6\): (\w+)', t)
+    if not m or not tok or tok.group(1) != 'MEASURED':
+        return 'MCE and Hybrid use the m=1 forward recursion on each host\'s live target (the wedge probe\'s last run was not MEASURED). '
+    host = {'consumption': 'consumption', 'mining': 'mining investment', 'business_inv': 'business investment', 'dwelling': 'dwelling investment',
+            'employment': 'employment', 'prices': 'prices'}.get(m.group(1), m.group(1))
+    return ('MCE and Hybrid use AUSPAC\'s m=1 forward recursion on each host\'s live target, not Dynare\'s native order-$m$ PAC/MCE form; on the '
+            '+100 bp response the two forms\' expectation terms differ by up to %.1e per quarter (%s, ratio %.2f to the native term; row DB2.6). '
+            % (float(m.group(2)), host, float(m.group(3))))
 OUT = os.path.join(REPO, 'documentation', 'rdp', 'tables', 'tab_s11_auspac_three_regime.tex')
 COLS = [('R0', 'R0'), ('PF', 'MCE'), ('HY', 'HY')]
 LEGTEX = {
@@ -69,7 +87,7 @@ def build():
                                                            inside['HY'][0], inside['HY'][1]),
           '\\hline', '\\end{tabular}',
           '\\par\\smallskip\\footnotesize Extremum of the response over the inner window; $^{\\dagger}$ outside the class band; '
-          'n.s.\\ = the regime refuses the arm. Bands: \\texttt{class\\_bands.txt} v2.',
+          'n.s.\\ = the regime refuses the arm. Bands: \\texttt{class\\_bands.txt} v2. ' + wedge_note().rstrip(),
           '\\end{table}', '']
     return '\n'.join(L)
 
