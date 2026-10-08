@@ -48,7 +48,7 @@ the author's machine as the defaults; set them in your shell to run elsewhere. M
 - `aux/` — the guards (`check_*.py`), `model_facts.py`, `battery_key.py`, `run_guard_sweep.sh`, the pins and ratchets (`*_pin.txt`),
   `STANDING_CLAUSES.md` (the kill clauses).
 - `ported/` — frozen copies of the reference's `model_object.json` and `CURRENT_IRF_PINS.txt` (Check FZ holds them byte-identical).
-- `ledger/` — the battery tokens `<TAG>.done` and their key manifests `<TAG>.keyfiles`.
+- `ledger/` — the battery tokens `<TAG>.done`, their key manifests `<TAG>.keyfiles`, and the runners' logs under `ledger/logs/` (DB7.6; gitignored).
 - Helpers at the top level: `pval.m` (a compiled parameter from the live `M_`), `pval_block.m` (an estimate from a block report),
   `belief_partner.m`, `auspac_paths.m`; the runners `run_*.sh` and `run_pilot.m`.
 

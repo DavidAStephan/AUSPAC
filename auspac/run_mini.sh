@@ -1,5 +1,6 @@
 #!/bin/zsh
 source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
+mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live here, not at the top of auspac/
 # run_mini.sh — THE MINI BATTERY (principal direction 2026-09-19, register §1.-470; STANDING_CLAUSES v10).
 #
 # WHAT IT IS. One LR arm per wall, all three regimes, at R70's T = 200. It answers ONE question — "does this
@@ -36,7 +37,7 @@ cd "$(dirname "$0")/.."
 
 L=${1:-mini}
 STAMP=$(date '+%Y%m%d_%H%M%S')
-OUT=auspac/MINI_${L}_${STAMP}.log
+OUT=auspac/ledger/logs/MINI_${L}_${STAMP}.log
 M=$AUSPAC_MATLAB
 REP=auspac/probes/lr_neutrality_report.txt
 

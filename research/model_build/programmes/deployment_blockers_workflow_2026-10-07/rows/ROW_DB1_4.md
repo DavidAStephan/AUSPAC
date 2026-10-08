@@ -95,7 +95,7 @@ Launch unemployment swing +1.48 pp @Q11 → +0.78 pp @Q13.
 **Hand acts done:** lr and three-regime re-pins; class table (battery); regime table and R89 estimates table regenerated; DISCLOSURES 1
 and 11 rewritten, 34–36 added; KNOWN_LIMITATIONS regenerated; diary `LIVE §6.2 PIN` and parity-1 restated; RDP S02 coherence restated;
 Check B re-based with the reason (production's level-form literal is not the comparator for a `dl` component); parity record re-frozen;
-sector probe; declaration Amendment 7; REVIEW §3.2b marked; register §1.-754; ledger DB1.4 LANDED. **Exhibits chain done (10:08):** the three comparator families re-run (R0 80 rows, MCE 13, HY 13, 0 failed) and merged; the six
+sector probe; declaration Amendment 8; REVIEW §3.2b marked; register §1.-754; ledger DB1.4 LANDED. **Exhibits chain done (10:08):** the three comparator families re-run (R0 80 rows, MCE 13, HY 13, 0 failed) and merged; the six
 landing examples WALLS PASS on the new DISCLOSURES; the model object exported FRESH; DD-DESC and KL regenerated. Final sweep 33/34: the
 one FAIL is Check SCN S8 on the ten `PHASE_*` reports, owed at the DB1 phase close (T3, overnight).
 

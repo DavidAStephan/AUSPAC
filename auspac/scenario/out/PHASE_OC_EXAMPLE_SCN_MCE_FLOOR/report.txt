@@ -1,81 +1,80 @@
 OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: WALLS PASS
-run 2026-10-08 01:32:12 | model sha1 3ccc44b8f67598b087c466f3abcf4408c64c9b5b | consumption_joint.mod md5 099270b294392e7483626bb5024109bc | consumption_joint_mce.mod md5 878c0764caea259699966c21053ca3ce | calibration md5 099270b294392e7483626bb5024109bc (FRESH) | class table 2026-10-07 21:50:51
-spec auspac/scenario/specs/PHASE_OC_EXAMPLE_SCN_MCE_FLOOR.json sha256 fd25874f55c04b7d12688dc99c570193516d787a0d49fda22538edd39bf0b1ae | optcontrol_run.m blob 96a231ba3ecd55221222f2d0285924bfcac6329c
+run 2026-10-08 17:55:55 | model sha1 8234b53d3a9392df8ef3697b71ffbb3510f90bbf | consumption_joint.mod md5 d752f860a0108154903bff3042e24fd9 | consumption_joint_mce.mod md5 fbcac04032aa8880c986ecf8560e153c | calibration md5 d752f860a0108154903bff3042e24fd9 (FRESH) | class table 2026-10-08 15:27:18
+spec /Users/davidstephan/Documents/AUSPAC/auspac/scenario/specs/PHASE_OC_EXAMPLE_SCN_MCE_FLOOR.json sha256 shasum: /Users/davidstephan/Documents/AUSPAC/Users/davidstephan/Documents/AUSPAC/auspac/scenario/specs/PHASE_OC_EXAMPLE_SCN_MCE_FLOOR.json: No such file or directory | optcontrol_run.m blob 96a231ba3ecd55221222f2d0285924bfcac6329c
 REGIME MCE -- DEVIATIONS ONLY (R9-P, register §1.-314): the plan is ANNOUNCED AT 2026Q3 AND FULLY CREDIBLE (optimal policy under COMMITMENT). Its effects are this regime's solves minus its own no-shock solve; the loss is taken on the R0 forecast of record plus those deviations, and only deviations are written to disk.
 baseline (auspac_baseline, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | launch 2026Q2 | Hl 120 | beliefs partnered | forward baseline res_carry rebase, res_window 12, calibration pair ref (legs off)
 loss = sum beta^(t-1) [ w_pi*pigap^2 + w_y*u_gap^2 + w_di*dcash^2 + w_i*igap^2 ] over 120 quarters (annualised pp); w_pi 1.00  w_y 1.00  w_di 1.00  w_i 0.00  beta 0.990; inflation target 2.50 % (4*au_pi_ss + AU_PITAR_DEV).
-control: deviations from the estimated rule in quarters 1-60 via res_AU_I_GAP (+res_bs_i_gap), the rule runs again after Q60; multipliers 60 columns by perfect foresight (MCE, consumption_joint_mce.mod) in 227 s.
-constraints: ELB cash >= 2.00 % over Q1-Q24 ; u-floor off ; solve: constrained QP -- ELB@2.00: 6/24 quarters binding.
+control: deviations from the estimated rule in quarters 1-60 via res_AU_I_GAP (+res_bs_i_gap), the rule runs again after Q60; multipliers 60 columns by perfect foresight (MCE, consumption_joint_mce.mod) in 225 s.
+constraints: ELB cash >= 2.00 % over Q1-Q24 ; u-floor off ; solve: constrained QP -- ELB@2.00: 0/24 quarters binding.
 scenario: imposed UNDER THE RULE by the scenario tool's forward (condition_path_fwd, announced at launch) loop (beliefs partnered); the residual and driver paths it found are HELD while policy deviates, so a conditioned endogenous variable may move (section 0). The rule path below includes the scenario.
 scenario leg 1: AU_PCOM_L via res_AU_PCOM (delta) window Q1-Q8 path [-0.2 -0.2 -0.2 -0.2 -0.2 -0.2 -0.2 -0.2] | hit under the rule 1.05e-15 | partner none
-WALLS: BASE 1 (0.0e+00) | RELRES 1 (max 3.7e-14) | SCN 1 | MANDATES 1 (4 rows at their own fixed point) | FIXPOINT 1 (6 passes, plan change 5.8e-08, prediction error 1.8e-08) | FEASIBLE 1 (ELB slack -1.5e-08) | QP 1 (quadprog vs active set 2.0e-13) | GAIN 1 | FINITE 1 | C-EQ n/a (forward) | C-CT 1 (GDP peak -0.4480 @Q7 vs class table -0.4480)
+WALLS: BASE 1 (0.0e+00) | RELRES 1 (max 3.5e-14) | SCN 1 | MANDATES 1 (4 rows at their own fixed point) | FIXPOINT 1 (5 passes, plan change 4.5e-08, prediction error 2.2e-08) | FEASIBLE 1 (ELB slack +8.3e-01) | QP 1 (quadprog vs active set 1.7e-16) | GAIN 1 | FINITE 1 | C-EQ n/a (forward) | C-CT 1 (GDP peak -0.4479 @Q7 vs class table -0.4479)
 
 ===== (0) THE SCENARIO against the forecast of record (this regime's deviations; the forecast is R0's) =====
   quarter                           |      Q1      Q2      Q4      Q6      Q8     Q12     Q20
   cash rate, rule - forecast        |    0.00   -0.06   -0.13   -0.19   -0.23   -0.25   -0.24
-  cash rate, optimal - forecast     |   -0.41   -0.80   -1.43   -1.76   -1.71   -1.39   -1.16
+  cash rate, optimal - forecast     |   -0.31   -0.57   -0.94   -1.14   -1.17   -0.78   -0.59
   CPI infl. gap, rule - forecast    |   -1.44   -0.81   -0.47   -0.38   -0.27    0.05   -0.03
-  CPI infl. gap, optimal - forecast |   -1.36   -0.62   -0.02    0.19    0.23    0.11   -0.26
+  CPI infl. gap, optimal - forecast |   -1.39   -0.70   -0.22   -0.07   -0.01    0.06   -0.12
   u_gap, rule - forecast            |    0.06    0.12    0.20    0.16    0.12    0.16    0.15
-  u_gap, optimal - forecast         |    0.01   -0.03   -0.18   -0.32   -0.37   -0.32   -0.04
+  u_gap, optimal - forecast         |    0.03    0.04   -0.01   -0.10   -0.14   -0.10    0.02
   GDP %, rule - forecast            |   -0.18   -0.34   -0.64   -0.71   -0.68   -0.65   -0.73
-  GDP %, optimal - forecast         |   -0.03    0.07    0.41    0.86    1.17    1.22    1.05
+  GDP %, optimal - forecast         |   -0.09   -0.11   -0.05    0.14    0.32    0.34    0.31
   held shocks, free path: AU_PCOM_L moved max |0.00e+00| inside its window under the optimal plan (0.00e+00 outside to Q20)
 
 ===== (1) OPTIMAL POLICY vs THE ESTIMATED RULE (annualised %; pp) =====
   quarter                           |      Q1      Q2      Q4      Q6      Q8     Q12     Q20
   (loss arguments: R0 forecast of record + this regime's policy deviations -- not a forward-regime level, R9-P)
-  cash rate, optimal                |    3.69    3.29    2.61    2.16    2.00    2.00    2.39
-  cash rate, rule                   |    4.10    4.03    3.91    3.73    3.48    3.14    3.32
-    -> policy gap (pp)              |   -0.41   -0.74   -1.30   -1.57   -1.48   -1.14   -0.93
-  CPI inflation gap, optimal        |   -1.15   -0.35    0.31    0.54    0.51    0.34   -0.01
-  CPI inflation gap, rule           |   -1.23   -0.55   -0.14   -0.04    0.00    0.28    0.22
-  u_gap, optimal                    |    0.14    0.17    0.37    0.75    0.90    0.18   -0.25
-  u_gap, rule                       |    0.19    0.32    0.75    1.23    1.39    0.66   -0.07
+  cash rate, optimal                |    3.79    3.51    3.09    2.87    2.83    3.08    3.32
+  cash rate, rule                   |    4.10    4.02    3.89    3.82    3.77    3.61    3.66
+    -> policy gap (pp)              |   -0.31   -0.51   -0.80   -0.95   -0.94   -0.53   -0.35
+  CPI inflation gap, optimal        |   -1.20   -0.54   -0.02    0.31    0.46    0.38   -0.03
+  CPI inflation gap, rule           |   -1.25   -0.65   -0.27    0.00    0.20    0.37    0.06
+  u_gap, optimal                    |    0.23    0.31    0.19    0.06    0.29    0.19    0.11
+  u_gap, rule                       |    0.26    0.39    0.40    0.32    0.55    0.45    0.24
   ---- deviations of the optimal plan from the rule, this regime's own
-  GDP (%)                           |    0.15    0.42    1.05    1.57    1.85    1.87    1.78
-  GDP growth (pp)                   |    0.61    1.05    1.27    0.93    0.43   -0.12    0.05
-  unemployment rate (pp)            |   -0.05   -0.15   -0.38   -0.49   -0.50   -0.48   -0.19
-  output gap (pp)                   |    0.15    0.41    1.01    1.47    1.68    1.55    1.20
-  wage growth (pp)                  |    0.00    0.01    0.14    0.35    0.49    0.44   -0.14
-  RER gap (%)                       |    0.53    0.99    1.75    2.25    2.46    2.28    1.78
+  GDP (%)                           |    0.09    0.24    0.58    0.86    1.00    0.99    1.03
+  GDP growth (pp)                   |    0.35    0.59    0.69    0.49    0.21   -0.07    0.12
+  unemployment rate (pp)            |   -0.03   -0.08   -0.21   -0.26   -0.27   -0.26   -0.13
+  output gap (pp)                   |    0.09    0.23    0.56    0.81    0.91    0.83    0.72
+  wage growth (pp)                  |    0.00    0.00    0.08    0.19    0.26    0.23   -0.07
+  RER gap (%)                       |    0.30    0.55    0.96    1.21    1.29    1.10    0.89
 
 ===== (2) LOSS DECOMPOSITION (discounted, 120 quarters; the NONLINEAR path at each plan) =====
   component                         |       rule    optimal
-  inflation gap   (w_pi term)       |      3.071      3.806
-  u_gap           (w_y term)        |     13.657      4.804
-  rate change     (w_di term)       |      0.104      0.847
-  TOTAL                             |     16.832      9.458
-  loss reduction: 43.8 % (16.832 -> 9.458).
+  inflation gap   (w_pi term)       |      3.255      3.470
+  u_gap           (w_y term)        |      4.862      1.692
+  rate change     (w_di term)       |      0.027      0.422
+  TOTAL                             |      8.144      5.584
+  loss reduction: 31.4 % (8.144 -> 5.584).
 
 ===== (3) MANDATE SENSITIVITY (cash rate, annualised %; each row minimises its OWN loss) =====
   mandate                           |       Q1       Q4       Q8 max<=Q20 min<=Q20   own loss   lin err  passes
-  FRB/US equal weights              |     3.69     2.61     2.00     3.69     2.00       9.46    0.0000       6
-  Balanced approach (w_y = 3)       |     3.61     2.32     2.00     3.61     2.00      17.69    0.0022       7
-  Inflation-focused (w_y = 0.3)     |     3.77     2.88     2.23     3.77     2.16       5.50    0.0340       5
-  Inertial (w_di = 3)               |     3.84     3.08     2.39     3.84     2.12      10.74    0.0051       6
+  FRB/US equal weights              |     3.79     3.09     2.83     3.79     2.83       5.58    0.0000       5
+  Balanced approach (w_y = 3)       |     3.75     2.95     2.56     3.75     2.56       8.40    0.0167       6
+  Inflation-focused (w_y = 0.3)     |     3.82     3.17     2.95     3.82     2.94       4.10    0.0085       4
+  Inertial (w_di = 3)               |     3.95     3.52     3.24     3.95     3.21       6.10    0.0036       5
   Every row is re-simulated to its OWN fixed point (nonlinear path and loss). lin err = max |cash| gap (pp) over Q1-Q20 between that path and the one-shot linear read on the primary plan's multipliers and offset. The loss column is not comparable across rows.
 
 ===== (4) AUDIT =====
-  nonlinearity: the first linear plan's prediction missed the nonlinear path by 2.54e-02 pp (max over the loss arguments); the
-    feedback moved the plan by at most 1.14e-02 pp annualised and the nonlinear loss 9.4657 -> 9.4575.
+  nonlinearity: the first linear plan's prediction missed the nonlinear path by 1.12e-02 pp (max over the loss arguments); the
+    feedback moved the plan by at most 3.30e-03 pp annualised and the nonlinear loss 5.5852 -> 5.5841.
   fixed point, pass by pass (plan change %/q | prediction error pp | nonlinear loss):
-    pass 1: 1.02e-01 | 2.54e-02 | 9.4657
-    pass 2: 3.06e-03 | 1.45e-03 | 9.4574
-    pass 3: 2.11e-04 | 9.28e-05 | 9.4575
-    pass 4: 1.52e-05 | 5.56e-06 | 9.4575
-    pass 5: 9.65e-07 | 3.23e-07 | 9.4575
-    pass 6: 5.76e-08 | 1.84e-08 | 9.4575
+    pass 1: 7.69e-02 | 1.12e-02 | 5.5852
+    pass 2: 8.58e-04 | 4.43e-04 | 5.5841
+    pass 3: 3.73e-05 | 1.58e-05 | 5.5841
+    pass 4: 1.35e-06 | 5.66e-07 | 5.5841
+    pass 5: 4.55e-08 | 2.21e-08 | 5.5841
   truncation: a Q1 deviation's effect at Q120: |pigap| 1.33e-03, |u_gap| 3.04e-03 per +1 %/q (~0 => the loss horizon is long enough).
   anticipation: max |effect before the deviation| = 4.57e-01 (> 0: a FUTURE announced deviation moves activity today).
-  GAIN: loss(optimal) 9.4575 <= loss(the estimated rule (e = 0)) 16.8318.
+  GAIN: loss(optimal) 5.5841 <= loss(the estimated rule (e = 0)) 8.1437.
 
 LIMITS: the plan is optimal for multipliers measured at the rule path; the nonlinear feedback makes the path exact, not the
   multipliers. R0 has no expectations channel except the belief partner; MCE/HY solve under commitment with perfect credibility.
   The standing model properties every scenario inherits are listed in auspac/scenario/DISCLOSURES.txt.
   Calibrated-leg sensitivity (ROW DB2.7): auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it; printed in full since ROW DB6.7, Check SCN S8)
-1. Unemployment over-responds to demand shocks, read unemployment paths as an upper bound: per 1 % of GDP of government spending the peak is about -0.49 pp in R0 (MCE -0.31, HY -0.44; class -0.44..-0.19), about half of it public-sector hiring (line 15); the market employment host's short-run leg on market GVA growth is 0.23 (t 2.06, estimated excluding 2020Q1-2021Q4, R153; on the full sample it was 0.48, carried by the pandemic quarters); per +100 bp the peak is about +0.29 pp in R0 (MCE +0.13, HY +0.36; class +0.11..+0.22), larger than before row LB1 because the host's lag is now 0.79 (§1.-683, §1.-688, §1.-707, §1.-708, §1.-710).
+1. Unemployment's response to demand shocks: per 1 % of GDP of government spending the peak is about -0.39 pp in R0 (MCE -0.31, HY -0.39; class -0.44..-0.19, inside in every regime since row DB1.4), about half of it public-sector hiring (line 15); the market employment host's short-run leg on market GVA growth is 0.23 (t 2.06, estimated excluding 2020Q1-2021Q4, R153) and its lag 0.79, both HELD at those values through row DB1.4 (line 35); per +100 bp the peak is about +0.07 pp in R0 (MCE +0.13, HY +0.10; class +0.11..+0.22): R0 and HY now sit BELOW the class band (they were +0.29 and +0.36 before row DB1.4), so read a monetary unemployment path as a lower bound and a fiscal one as inside the class (§1.-683, §1.-688, §1.-707, §1.-708, §1.-710, §1.-754).
 2. The hours share theta_h = 0.323 is ESTIMATED on hours per worker excluding 2020/21 (t 2.05, R138; the full-sample fit is not identified); at it, two HY business-capital rows of the permanent inflation-target arm converge slowly (R143 slow-mode family, disclosed at T = 200) (§1.-687, §1.-688, §1.-691).
 3. The price host's demand leg is CALIBRATED to FR-BDF (0.09 on the aggregate gap, bridged to 0.154 on the non-mining demand gap); the AU estimate is wrong-signed and unidentified (native −0.021 on the block's NLS, no t above 1.96), so the calibration is what lands the CPI response in the RBA band (−0.17 pp y/y per 100 bp) and restores the class sign of the fiscal CPI response (+0.22 pp); an exchange-rate shock's CPI response is 0.07 pp past the class band (−0.87 against −0.80). At 0.5×/2× of the leg the CPI trough reads −0.10/−0.30 pp (line 32) (§1.-673, §1.-685, §1.-740).
 4. Terms of trade: household income counts the residents' trading gain, so a permanent commodity gain raises consumption (peak about +0.60 %); the oil-into-food CPI leg is removed (R140), so ToT CPI y/y is +0.11 against class +0.01..+0.10; the anchor's foreign-owned mining slice still over-subtracts (F-DH5a: re-weighting it moves the model's launch point -- the steady-state demand scalar shifts 0.32 pp -- so R139 is closed and the over-subtraction is a standing property), and the permanent output-gap trace is about +0.25 % at Q200; read the long-run ToT gap as an upper bound (§1.-674, §1.-682, §1.-691, §1.-694, §1.-700).
@@ -85,13 +84,13 @@ DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the l
 8. Beliefs are partnered on the policy rate and the exchange rate only; other drivers leave the insulated belief VAR to its own laws (§1.-671).
 9. Forward-regime scenarios (regime MCE or HY) are paths ANNOUNCED AT LAUNCH AND FULLY CREDIBLE (perfect foresight), reported only as deviations from that regime's own no-shock path, never as levels and without bands (R9-P, §1.-314); the MCE and HY no-shock paths use different baseline calibration pairs (ref and default), and a sequence of unannounced surprises is not available (§1.-697).
 10. The user cost's expected capital gain on capital goods is smoothed at 0.975 (half-life about 27 q), CALIBRATED to ECB-MC's coded smoother because the AU data do not identify it (row UC1, R152; production's 0.85 made a transitory VA-price move swing non-mining investment by about +/-1.5 %). On a +1 % one-quarter VA-price shock with the rate and the nominal exchange rate held, GDP now falls about -0.08 % with no overshoot, against FR-BDF's -0.47 %; the temporary inflation-target shock's capital rows converge more slowly at T = 200 (§1.-704, §1.-706).
-11. Consumption over-responds to the policy rate: per +100 bp the trough is about -0.65 % in R0, -0.42 % in MCE and -0.71 % in HY against a class band of -0.30..-0.12, inherited from the frozen reference. The target's real-rate term (FR-BDF's anchor, -0.29 % per 100 bp) acts twice, directly and through its PAC expectation, on a rate path more persistent than the class's (at FR-BDF's persistence 0.89 the R0 trough is about -0.48). AU data do not support a weaker term: the full-sample estimate is -0.0175 (t -2.11, not distinguishable from the anchor, t -0.72) and the ex-2020-21 estimate -0.0237 (t -3.38 against it); the anchor is kept by the principal's ruling R155. Because that real rate reads HEADLINE CPI inflation, with the nominal rate held an imported-fuel price rise lowers the perceived real rate: consumption RISES (+0.048 % on a 10 % fuel rise held 8 q, R0) and dwelling investment spikes (+0.32 %, via house prices), and no channel lowers real income when import prices rise. A fix (real rates on core inflation plus an import-price income term) restored the sign in scratch but could not land without moving the no-shock baseline (IR8.2 reverted); a gap-form redesign is parked (register 4.12) (§1.-372, §1.-707, §1.-709, §1.-724, §1.-728, §1.-730).
+11. Consumption's response to the policy rate: per +100 bp the trough is about -0.31 % in R0, -0.42 % in MCE and -0.34 % in HY against a class band of -0.30..-0.12 (R0 was -0.65 and HY -0.71 before row DB1.4, which removed a double count: the rate-gap component's PAC expectation forecast the gap's LEVELS and pulled with the same sign as the error correction on the full target; it now forecasts the gap's CHANGES, `kind dl`, as the mining host always did; MCE is unchanged because the forward regimes replace the belief expectation block by the model-consistent recursion on the whole target, §1.-738, §1.-754). The remaining excess is the real-rate term: The target's real-rate term (FR-BDF's anchor, -0.29 % per 100 bp) acts twice, directly and through its PAC expectation, on a rate path more persistent than the class's (at FR-BDF's persistence 0.89 the R0 trough is about -0.48). AU data do not support a weaker term: the full-sample estimate is -0.0175 (t -2.11, not distinguishable from the anchor, t -0.72) and the ex-2020-21 estimate -0.0237 (t -3.38 against it); the anchor is kept by the principal's ruling R155. Because that real rate reads HEADLINE CPI inflation, with the nominal rate held an imported-fuel price rise lowers the perceived real rate: consumption RISES (+0.048 % on a 10 % fuel rise held 8 q, R0) and dwelling investment spikes (+0.32 %, via house prices), and no channel lowers real income when import prices rise. A fix (real rates on core inflation plus an import-price income term) restored the sign in scratch but could not land without moving the no-shock baseline (IR8.2 reverted); a gap-form redesign is parked (register 4.12) (§1.-372, §1.-707, §1.-709, §1.-724, §1.-728, §1.-730).
 12. World demand delivers about half the class's GDP effect (+1 % permanent: about +0.08 % at Q4-Q5 against ECB-BASE's +0.18 % and a class band of +0.105..+0.21), because resource exports are set by capacity, a disclosed departure (§1.-495, §1.-544).
 13. Transitory shocks leave slow real-side traces: the capital and net-foreign-asset rows decay with a half-life of about 30 quarters, inside the class's range (§1.-613).
 14. A scenario's exchange-rate leg conditions the REAL exchange-rate gap AU_S_GAP (percent, negative = appreciation); the nominal rate AU_E_L then moves through its PPP correction, so a conditioned path is not a nominal (NEER) path; the comparator probe's nominal-rate variants show the difference is material for price shocks. A conditioned real-gap path is the model's gap STATE: under a long nominal hold the price-deflated real exchange rate decays back within the window (+10 held 16 q falls to about +2.2 by Q15) while exports respond to the state (§1.-701, §1.-724).
 15. Half of the fiscal unemployment impact is public-sector hiring: government employment follows non-market output, which follows government demand, so a government-consumption shock hires in the same quarter. The class's G shocks carry no such channel; the market-employment part alone is about -0.21 pp at Q1. A cost-push real-wage cut HIRES market heads through the CES real-wage leg (N1.14b), so unemployment can fall while GDP falls (§1.-707, §1.-708).
 16. Unemployment paths are two-lobed on many shocks: after the first-phase response the real wage swings the other way, and the hiring target reads it through its CES real-wage leg (N1.14b), so a second lobe of the opposite sign follows (second/first about 0.4-1.1 in R0; on a 10 % appreciation +0.19 pp @Q2 then about -0.61 pp @Q16, the LB1 lag 0.79 amplifying it); read unemployment beyond two years with that in mind (§1.-710, §1.-722).
-17. Price-level anchoring: the price host anchors to the inflation-target path's price LEVEL (§1.-491, R85, inherited), so a permanent productivity rise lowers CPI inflation in year 1 and RAISES it after (+1 % potential: CPI y/y -0.22 pp @Q3 then +0.21 @Q8 in R0, +0.21 HY, +0.17 MCE), and a +100 bp tightening's price level round-trips (-0.30 % @Q12, then +0.11 % @Q28, R0) with CPI inflation overshooting (+0.16 pp @Q21) (§1.-720).
+17. The model anchors the price LEVEL to the inflation-target path: a tightening's price level returns to the path, so this is price-level targeting by construction, and it differs from FR-BDF and ECB-MC, which anchor a markup over unit labour cost or inflation alone (R196 on DB3.2's table, §1.-742: the ULC-markup alternative loses the nominal anchor and fails LR4). Read any price-level or deflator path as conditional on that anchor; do not use the model for questions about price-level drift after a cost shock (§1.-491, §1.-742, §1.-753).
 18. Forward regimes' exchange rate: on +100 bp the AUD appreciates +0.27 % on impact and peaks at +0.62 % @Q5 in MCE (HY +0.24 / +0.56), smaller than the papers' jumps because the UIP loading is the reference's calibrated 0.0185, and the nominal rate then drifts below baseline (-0.12 % @Q38 MCE) through PPP while the real gap stays appreciated (§1.-720).
 19. The policy rule reads last quarter's inflation and unemployment gaps (the reference's MARTIN convention), so the rate does not move in the impact quarter of a non-rate shock (§1.-720).
 20. The R0 10-year yield does not move on impact of a rate shock (0.00 pp @Q1 on +100 bp) and turns marginally negative late (-0.005 pp @Q30): the insulated belief VAR's properties (a closed item), not a comparator artefact; the comparator's rule-off holds feed the belief partner the open-loop path since IR5.1 (§1.-721).
@@ -108,3 +107,6 @@ DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the l
 31. Host roots: at the shipped speed and lag the employment host's own dynamics carry a complex root pair of modulus 0.89 and period 8.4 quarters and the dwelling host's 0.75 and 7.7 quarters (prices 0.55 and 19.6), so their responses oscillate by construction; at the native speeds the roots are real (auspac/aux/host_roots_pin.txt, Check ROOTS) (§1.-740).
 32. Calibrated-leg sensitivity: the five calibrated legs (price demand leg, UIP loading, capital-gain smoother, Taylor slack weight, consumption real-rate term) have no parameter-fan draw; at 0.5× and 2× of each the monetary GDP peak ranges −0.47..−0.68 %, the unemployment peak +0.25..+0.38 pp and the CPI y/y trough −0.10..−0.30 pp, the fiscal and exchange-rate GDP multipliers within 0.01 % (auspac/probes/calibrated_leg_sensitivity_report.txt, regenerated by every battery) (§1.-740).
 33. The policy rule is AU_I_GAP = 0.9525·AU_I_GAP(−1) + 0.0380·AU_PI_GAP(−1) − 0.0273·AU_U_GAP(−1): its long-run response to a sustained inflation gap is 0.038/(1−0.9525) ≈ 0.80 (below one), to the unemployment gap −0.57 pp per pp (the slack weight is ported), both on LAGGED gaps, with no neutral-rate (r*) term; the inflation anchor AU_PIBAR adapts to realised inflation at au_omega_pibar 0.30 / au_lambda_pibar 0.93, so nominal stability comes from the price-level anchor (line 17) and the slack term, not from a Taylor principle. The scenario tool refuses a spec that changes the rule, the anchor or adds an r* path (Check SCN S7); rule experiments are a ruling, not a spec field (§1.-743).
+34. Business investment's double count is only partly removed: row DB1.4's `kind dl` switch acts on the belief component AU_IB_NM_HAT, but the live target reads the user-cost gap AU_RKB_GAP directly, so on a rate shock the expectation term and the error correction still pull the same way (S +2.40 on eps_i after the row, +3.05 before; R195 condition (2c) left the pairing as built). Business investment per +100 bp is -1.75 % in R0, -1.81 in MCE and -2.63 in HY, inside the class band -3.3..-0.67 (§1.-738, §1.-753, §1.-754).
+35. The market employment host's two estimated coefficients (lag 0.798, growth leg 0.231) are HELD at their L169A values after row DB1.4 re-minted the host's expectation term; the conditional NLS on the re-minted regressor reads 0.733 (t 3.15) and 0.192 (t 1.84) and is printed in the block report as a comparator, not adopted (R195, §1.-754).
+36. Row DB1.4 moved the no-shock launch path (reported under R195, not a stop): against the previous record, GDP growth at Q1 is -0.045 pp lower, the consumption level -0.22 % at Q20 and -0.17 % at Q200, GDP -0.38 % and -0.18 %; the baseline was recalibrated (YUP -0.0293, NADD -0.0030). The launch unemployment swing (disclosure 6, DB4.2) is HALVED: the no-shock unemployment rate rises +0.78 pp by Q13 from the launch quarter (it rose +1.48 pp by Q11 on the record), with the same first-quarter profile; the momentum term is unchanged (§1.-744, §1.-754).

@@ -104,12 +104,65 @@ GUARDS=(
                              #    for refusing §1.-446's proposed dead band, not a softening of R51.
 )
 
+# ⭐ ROW DB7.2 (2026-10-08, register §1.-758): ONE VERDICT FOR THE SWEEP. Every guard's one-line verdict is classified PASS / non-PASS /
+#    EMPTY; the sweep ends with `GUARD SWEEP: N PASS / M non-PASS / K empty / A allowed -- VERDICT PASS|FAIL` and EXITS NON-ZERO on any
+#    non-PASS or empty verdict. Guards that fail BY DESIGN between a landing and its re-pin (U, W, TT, RDP-H, SEC ...) are declared in
+#    auspac/aux/guard_sweep_allow.txt with the row that owns the exemption and an EXPIRY date (an expired row counts as non-PASS again), so a
+#    silent failure cannot hide behind a standing one. The per-guard lines are unchanged (the battery tokens grep them). `--selftest` runs
+#    the classifier on canned verdict lines and must print SELFTEST PASS.
+ALLOW=auspac/aux/guard_sweep_allow.txt
+classify() {   # $1 = verdict line -> prints PASS | NONPASS | EMPTY
+  local v="$1"
+  if [[ -z "${v// /}" ]]; then echo EMPTY; return; fi
+  if [[ "$v" == *"FAIL"* || "$v" == *"STALE"* || "$v" == *"NOT MEASURED"* || "$v" == *"MISSING"* || "$v" == *"RED"* || "$v" == *"Error"* ]]; then echo NONPASS; return; fi
+  if [[ "$v" == *"PASS"* || "$v" == *"GREEN"* ]]; then echo PASS; return; fi
+  echo NONPASS
+}
+allowed_row() {   # $1 = guard name -> prints the allow row if a live (unexpired) exemption exists; ALLOW rows: guard | row | until YYYY-MM-DD | reason
+  [[ -f "$ALLOW" ]] || return 1
+  local today=$(date '+%Y-%m-%d')
+  grep -v '^\s*#' "$ALLOW" | grep -v '^\s*$' | while IFS='|' read -r ag arow auntil areason; do
+    ag="${ag// /}"; auntil="$(echo "$auntil" | sed 's/^ *until *//; s/ *$//')"
+    if [[ "$ag" == "$1" ]]; then
+      if [[ "$auntil" > "$today" || "$auntil" == "$today" ]]; then echo "ALLOWED (row${arow}, until $auntil;${areason})"; else echo "EXPIRED (row${arow}, until $auntil)"; fi
+    fi
+  done | head -1
+}
+if [[ "${1:-}" == "--selftest" ]]; then
+  ok=1
+  [[ $(classify "CHECK X: PASS -- 3 things") == PASS ]] || ok=0
+  [[ $(classify "CHECK A: $(printf '\033[32m')GREEN$(printf '\033[0m')") == PASS ]] || ok=0
+  [[ $(classify "CHECK TT (auspac regime table): FAIL -- STALE") == NONPASS ]] || ok=0
+  [[ $(classify "[auspac-irf] Check U FAIL.") == NONPASS ]] || ok=0
+  [[ $(classify "CHECK SEC: NOT MEASURED -- re-run") == NONPASS ]] || ok=0
+  [[ $(classify "CHECK O: PASS -- 0 FAIL rows") == NONPASS ]] || ok=0   # a PASS line that also says FAIL reads non-PASS: the guard must say one thing
+  [[ $(classify "") == EMPTY ]] || ok=0
+  [[ $(classify "something odd") == NONPASS ]] || ok=0
+  if [[ $ok == 1 ]]; then echo "SELFTEST PASS (8 classifier cases)"; exit 0; else echo "SELFTEST FAIL"; exit 1; fi
+fi
+npass=0; nnon=0; nempty=0; nallow=0; nonlist=()
+run_guard() {   # $1 = name, $2 = command producing the verdict line
+  local v; v=$(eval "$2" 2>&1 | tail -1)
+  printf "%-28s %s\n" "$1" "$v"
+  local c; c=$(classify "$v")
+  case $c in
+    PASS) npass=$((npass+1));;
+    EMPTY) nempty=$((nempty+1)); nonlist+=("$1: EMPTY VERDICT (the guard printed no CHECK line -- a crash reads as silence)");;
+    NONPASS) local a; a=$(allowed_row "$1")
+      if [[ "$a" == ALLOWED* ]]; then nallow=$((nallow+1)); nonlist+=("$1: $v   <- $a"); else nnon=$((nnon+1)); nonlist+=("$1: $v${a:+   <- $a}"); fi;;
+  esac
+}
 for g in "${GUARDS[@]}"; do
-  printf "%-28s " "$g"
-  python3 auspac/aux/$g.py 2>&1 | grep -E "^(CHECK|\[)" | tail -1
+  run_guard "$g" "python3 auspac/aux/$g.py 2>&1 | grep -E '^(CHECK|\[)'"
 done
 
 # ⭐ ADDED 2026-09-29 (register §1.-695): CHECK FZ -- the feature reference archive/au_pac.mod is FROZEN. It lives in archive/aux
 #    beside the reference's other guards, so it is run here by path rather than through the GUARDS list.
-printf "%-28s " "check_frozen_reference"
-python3 auspac/aux/check_frozen_reference.py 2>&1 | grep -E "^CHECK FZ" | tail -1
+run_guard "check_frozen_reference" "python3 auspac/aux/check_frozen_reference.py 2>&1 | grep -E '^CHECK FZ'"
+
+echo "----------------------------------------------------------------------------------------------------"
+for l in "${nonlist[@]}"; do echo "  ! $l"; done
+total=$((npass+nnon+nempty+nallow))
+if [[ $nnon -eq 0 && $nempty -eq 0 ]]; then verdict=PASS; else verdict=FAIL; fi
+echo "GUARD SWEEP: $npass PASS / $nnon non-PASS / $nempty empty / $nallow allowed (of $total) -- VERDICT $verdict   [$(date '+%Y-%m-%d %H:%M')]"
+[[ $verdict == PASS ]]

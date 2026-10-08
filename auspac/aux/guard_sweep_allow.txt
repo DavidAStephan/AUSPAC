@@ -1,0 +1,7 @@
+# guard_sweep_allow.txt -- ROW DB7.2 (register §1.-758): guards that fail BY DESIGN between a landing and its re-pin may be declared here,
+# ONE ROW EACH, with the ledger row that owns the exemption and an EXPIRY DATE. run_guard_sweep.sh counts a live row as 'allowed' (listed,
+# not failing); an EXPIRED row counts as non-PASS again, so an exemption cannot become permanent in silence. The usual residents are
+# Check U (README/paper numbers), Check W (the parity record), Check TT / RDP-H (the paper tables) and Check SEC (the sector probe), each
+# of which the landing recipe (register §1.-677) re-pins within the same session.
+#   format:  <guard script name without .py> | <row, e.g. DB1.4> | until YYYY-MM-DD | <reason>
+# (no live rows at writing, 2026-10-08)

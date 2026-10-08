@@ -64,7 +64,7 @@ chain, verifier read (a) PASS (four notes, carried), live chain, battery **DB1L1
 −0.65/−0.42/−0.71 → **−0.31/−0.42/−0.34 %** (class −0.30..−0.12); D2 inside 19/24/17 → 23/24/20; D3 standing 12 → 9; D0 standing 37 → 22;
 the launch unemployment swing +1.48 → +0.78 pp. Not fixed: business investment's double count only halved ((2c), disclosure 34);
 monetary unemployment now BELOW the class band in R0/HY (disclosure 1). The launch path moved: GDP growth Q1 −0.045 pp, consumption level
-−0.17 % at Q200 (disclosure 36, Amendment 7). Every hand act of the landing recipe is done (re-pins, tables, DISCLOSURES 1/11 + 34–36,
+−0.17 % at Q200 (disclosure 36, Amendment 8). Every hand act of the landing recipe is done (re-pins, tables, DISCLOSURES 1/11 + 34–36,
 KL, diary, S02, Check B re-based with its reason, parity re-frozen, REVIEW §3.2b marked, ledger). **A DB7.1 regression** (nine files
 with the placeholder `'<dynare>'`; the battery's export leg had failed silently) was found and fixed. The exhibits chain (model object,
 the eps_i/eps_g/eps_s comparator families, the six examples on the new DISCLOSURES) ran after; see §1.-754 for the final guard line.

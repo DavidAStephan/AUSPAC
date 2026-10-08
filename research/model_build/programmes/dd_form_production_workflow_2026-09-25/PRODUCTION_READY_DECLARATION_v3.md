@@ -363,7 +363,7 @@ D1/D2′/D3/D5 PASS, D4 disclosed); guard sweep 26/26 PASS.
 
 ---
 
-## Amendment 7 (2026-10-08, register §1.-754): the PAC double count removed; the launch path moved and reported
+## ✅ AMENDMENT 8 — 2026-10-08: THE PAC DOUBLE COUNT REMOVED (ROW DB1.4); THE LAUNCH PATH MOVED AND REPORTED; THE RECORD IS DB1L1 (register §1.-738, §1.-753..-754)
 
 **What changed.** Row DB1.4 (deployment-blockers programme, B1): the seven `kind ll` stationary gap components of the consumption,
 employment, business-investment and price hosts are `kind dl` (each expectation now forecasts its component's future CHANGES, the
@@ -386,6 +386,6 @@ belief hat while the live target reads the user-cost gap directly; the pairing w
 Monetary unemployment per +100 bp is now BELOW the class band in R0/HY (+0.07/+0.13/+0.10 against 0.11..0.22; disclosure 1). The MCE
 column did not move (the forward regimes do not read the component kinds).
 
-**Verdict.** Amendment 6's verdict stands on the new record: the dd-form model is deployment-ready for scenario work in all three
+**Verdict.** Amendment 7's verdict stands on the new record: the dd-form model is deployment-ready for scenario work in all three
 regimes, with the disclosures (now 36 lines). The RBA readiness review's blocker B1 is FIXED on three hosts and DISCLOSED on the fourth.
 

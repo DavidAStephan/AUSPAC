@@ -1454,3 +1454,4 @@ Ledger rows (Phase DB), all added OPEN at DB0.1:
 - DB8: **DB8.1** (surprise-sequence design and build); **DB8.2** (walls C-EQ-S, C-SEQ, SCN S9); **DB8.3** (example, README, disclosure 9).
 - DB9: **DB9.1** (record battery and hand acts); **DB9.2** (comparator and class-table re-run); **DB9.3** (DISCLOSURES final); **DB9.4** (Amendment 8 + REVIEW addendum); **DB9.5** (readiness matrix re-score); **DB9.6** (register, ledger, memory).
 - DB5 (added 2026-10-08 under R198, §1.-753): **DB5.6** (LIVE: the employment hat's real-wage leg moved to the employment target as a contemporaneous level term, the class's form).
+- DB1 (added 2026-10-09, register §1.-761): **DB1.T3** (the DB1 phase close, T3: the record-tier battery DB1C1, the ten PHASE example reports, the full comparator re-run; `auspac/BATTERY_TIERS.md` §3 owes one at the end of a phase in which a model row landed).

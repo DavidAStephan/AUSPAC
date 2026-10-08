@@ -598,6 +598,7 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | DB1.2 | Tier-0 measurement on the six hosts | RULED | — | §1.-738 | 2026-10-07 | RULED (measurement): S8 consumption +0.66 (eps_i), employment +0.81 (eps_g), binv +3.05 (eps_i; eps_s -3.52/+5.95@20), prices +0.59 (eps_pQ_nm), mining control -0.19; evidence/db1/S_table.md |
 | DB1.3 | decision under R-DB2 | RULED | — | §1.-738 | 2026-10-07 | RULED (R190 applied): CONFIRMED on all four named hosts -> DB1.4 owed |
 | DB1.4 | LIVE remedy row (only if ruled) | LANDED | DB1L1 | §1.-754 | 2026-10-08 | LANDED (model, re-scoped under R195 §1.-753, (2c)): seven `kind ll` gap components -> `kind dl` (consumption x4, employment, business inv, prices); employment coefficients HELD (HOLD_N); C-Q1 REPORTED (GDP Q1 -0.045 pp, consumption Q200 -0.17 %); S8 on the named cells +0.66/+0.81/+0.59 -> -0.32/-0.22/-0.44, binv +3.05 -> +2.40 (partial, disclosure 34); DB1L1 NO KILL, D2 23/24/20, D3 9 standing, D0 22; consumption per +100 bp -0.31/-0.42/-0.34; launch u-swing +1.48 -> +0.78 pp; first attempt STOPPED in a clone (§1.-739, rows/ROW_DB1_4.md). DB1 exit: B1 FIXED on three hosts, DISCLOSED on business investment |
+| DB1.T3 | the DB1 phase close (T3): record-tier battery, PHASE examples, full comparator re-run | LANDED | DB1C1 | §1.-761 | 2026-10-09 | LANDED (phase close): DB1C1 NO KILL (record tier); 10 PHASE reports WALLS PASS, SCN PASS; comparator 38 batches / 194 cells (MCE W5 re-run after an empty batch), overlays + SUMMARY regenerated; twin_arm_map.csv column repaired; parity re-frozen; sweep VERDICT PASS |
 | DB2.1 | provenance table + Check PV-TAB | RULED | — | §1.-740 | 2026-10-07 | RULED (instrument): make_provenance_table.py -> evidence/db2/provenance.tsv (17/390/9/40/260/24/45); audit control 109 reproduced; Check PV-TAB in the sweep (pin UNCLASSIFIED 45, shrink-only) |
 | DB2.2 | native-vs-anchor tests in block reports | OPEN | — | — | — | — |
 | DB2.3 | host roots + Check ROOTS | RULED | — | §1.-740 | 2026-10-07 | RULED (instrument): host_roots.py shipped vs native roots (employment 0.889@8.4q, dwellings 0.753@7.7q); Check ROOTS + host_roots_pin.txt in the sweep; block-report printing left to DB2.2 |
@@ -629,21 +630,21 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | DB6.2 | paper re-target + Check PATHS + rename fixes + deck | OPEN | — | — | — | — |
 | DB6.3 | KNOWN_LIMITATIONS.md | RULED | — | §1.-746 | 2026-10-07 | RULED (document): KNOWN_LIMITATIONS.md generated (disclosures verbatim, §4 parked items, readiness matrix, validity range) + owned body; Check KL; fresh-reader test per §0 0.13 run |
 | DB6.4 | README split + Check README-NAMES | RULED | — | §1.-750 | 2026-10-07 | RULED (document): README.md = 91-line manual, README_BUILD_HISTORY.md = the diary verbatim; Check README-NAMES (138 names, 0 unknown) in the sweep; Check U and its pin re-pointed to the diary; root README table updated |
-| DB6.5 | OPERATOR_GUIDE.md | OPEN | — | — | — | — |
+| DB6.5 | OPERATOR_GUIDE.md | RULED | — | §1.-759 | 2026-10-08 | RULED (document): auspac/OPERATOR_GUIDE.md, 11 sections; fresh-reader test (0.13) PASS x3, five assumptions explained; Check PATHS PASS |
 | DB6.6 | rulings index + OPEN_ITEMS.md + register header | RULED | — | §1.-745 | 2026-10-07 | RULED (instrument): make_rulings_index.py -> research/RULINGS_INDEX.tsv (187 of R3..R194 with an origin; 5 not found) + OPEN_ITEMS.md; register header points to both; Check RIDX pin (rulings_index_pin.txt) |
 | DB6.7 | SCN S8 report-disclosure count; examples re-run | RULED | — | §1.-752 | 2026-10-08 | RULED (instrument): Check SCN S8 (every example and OC report carries exactly the DISCLOSURES line count; OC reports now print the block) + run_scenario.sh C-DISC post-run line; the 16 reports re-run in the night chains (all 33 lines) |
 | DB7.1 | config file + path purge + Check PATHS-LIVE | LANDED | DB7L1 | §1.-747 | 2026-10-08 | LANDED (engineering): auspac_env.sh + auspac_paths.m; 189 files purged (apply_DB7_1.py); Check PATHS-LIVE; DB7L1 NO KILL with six reports non-stamp identical to DB0L3. REGRESSION found 2026-10-08 (§1.-754): nine files got the placeholder '<dynare>' instead of auspac_paths('dynare'); the export leg failed silently; fixed by row DB1.4 |
-| DB7.2 | aggregated guard sweep | OPEN | — | — | — | — |
+| DB7.2 | aggregated guard sweep | RULED | — | §1.-758 | 2026-10-08 | RULED (instrument, no model change): run_guard_sweep.sh one verdict line + non-zero exit on non-PASS/empty; guard_sweep_allow.txt (owned, expiring exemptions); --selftest 8 cases; first run 32/3/0/0 (the re-pin class) |
 | DB7.3 | vintage smoke test | OPEN | — | — | — | — |
 | DB7.4 | second-machine clone-and-run | PARKED | — | §1.-736 | 2026-10-07 | PARKED: waits on R194 naming a second machine ("none available yet" at DB0.3); stated as a limit in KNOWN_LIMITATIONS and Amendment 8 |
 | DB7.5 | scripted data builders + data dictionary | OPEN | — | — | — | — |
-| DB7.6 | repo hygiene | OPEN | — | — | — | — |
+| DB7.6 | repo hygiene | RULED | — | §1.-760 | 2026-10-08 | RULED (instrument): .gitignore 155-line ordered rule set (ignored set identical); runner logs -> auspac/ledger/logs/; personal e-mail -> role address; CONTRIBUTING.md stands |
 | DB8.1 | surprise-sequence design and build | OPEN | — | — | — | — |
 | DB8.2 | walls C-EQ-S, C-SEQ, SCN S9 | OPEN | — | — | — | — |
 | DB8.3 | example, README, disclosure 9 | OPEN | — | — | — | — |
 | DB9.1 | record battery and hand acts | OPEN | — | — | — | — |
 | DB9.2 | comparator and class-table re-run | OPEN | — | — | — | — |
 | DB9.3 | DISCLOSURES final | OPEN | — | — | — | — |
-| DB9.4 | Amendment 8 + REVIEW addendum | OPEN | — | — | — | — |
+| DB9.4 | Amendment 9 (the workflow said 8; DB1.4 took Amendment 8 on 2026-10-08) + REVIEW addendum | OPEN | — | — | — | — |
 | DB9.5 | readiness matrix re-score | OPEN | — | — | — | — |
 | DB9.6 | register, ledger, memory | OPEN | — | — | — | — |

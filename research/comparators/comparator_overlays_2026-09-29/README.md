@@ -333,3 +333,15 @@ rate):
   - lets the cost-push real-wage hiring grow (unemployment −0.38 pp @Q5 while GDP falls; FR-BDF's rises +0.18; DISCLOSURES line 15);
   - gives exchange-rate shocks a large late unemployment lobe of the opposite sign (DISCLOSURES line 16; −1.22 pp @Q25 on the 16-quarter
     appreciation).
+
+## Phase-close re-run on DB1C1 (2026-10-08 evening; the DB1 phase close, register §1.-761)
+
+Every batch of `run_rerun_ir10.sh` re-run on the record **8234b53d3a93** (row DB1.4 landed, §1.-754): R0 in one process, then the 19 MCE
+and 18 HY batches, 17:59–23:36; 38 batches, 0 failed rows; the MCE W5 batch (`oil_10pct_ant20_fxfix_neerw`, `tp_100bp_rho091_ruleoff_neerw`,
+`tp_100bp_16q_ruleoff_neerw`) produced 0 rows at 19:50 while the machine was paging (swap 5.6 GB) — its no-shock base hit the solver's
+iteration cap — and was re-run alone at 23:39 with all three cells solved (relres ≤ 6e-14); 194 arm × regime cells merged, as on the previous
+record. `SUMMARY_peaks.md` and `overlays/` regenerated. One repair on the way: `twin_arm_map.csv`'s column `twin_regimes` had not been renamed
+with the scripts at §1.-735 (`overlay_irfs.py` read `auspac_regimes`), so the overlays had been unregenerable since the rename; the column is
+now `auspac_regimes`. The class-table reading of the record is in `auspac/probes/class_table_report.txt` (consumption per +100 bp
+−0.31/−0.42/−0.34 % R0/MCE/HY, §1.-754); the MCE column of this table is unchanged by DB1.4 by construction.
+

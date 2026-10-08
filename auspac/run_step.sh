@@ -5,21 +5,22 @@ source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the o
 #   retired at P0.1, §1.-580). One MATLAB at a time. Logs in auspac/<Pnn>_*.log;
 #   a done-token in auspac/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
 S=$1
+mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live here, not at the top of auspac/
 M=$AUSPAC_MATLAB
 # T1 (§1.-233): derive the repo root from THIS script's location — the previous hardcoded
 # `cd $AUSPAC_ROOT` made a clean-checkout battery silently run
 # against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
 cd "$(dirname "$0")/.."
 rm -f auspac/ledger/$S.done
-$M -batch "run('auspac/run_pilot.m')"                    > auspac/${S}_pilot.log 2>&1
-$M -batch "run('auspac/probes/run_pf_battery.m')"        > auspac/${S}_pf.log 2>&1
-$M -batch "run('auspac/probes/run_rb3a_probe.m')"        > auspac/${S}_rb3a.log 2>&1
+$M -batch "run('auspac/run_pilot.m')"                    > auspac/ledger/logs/${S}_pilot.log 2>&1
+$M -batch "run('auspac/probes/run_pf_battery.m')"        > auspac/ledger/logs/${S}_pf.log 2>&1
+$M -batch "run('auspac/probes/run_rb3a_probe.m')"        > auspac/ledger/logs/${S}_rb3a.log 2>&1
 # ⚖ ROW P0.1 (= N0.3, register §1.-580, 2026-09-25): the production-parity object -- run_shock_battery.m,
 #   run_phase_attribution.m, run_equivalence_battery.m -- is RETIRED from the battery. The charter (§1.-452) retired
 #   production as the benchmark; the three legs had become permanently failing/aborting noise in every token block
 #   (TIER 1 MISS 14, PHASE ATTRIBUTION ABORTED on au_x_wdr_eff since L124A, Check Z 48 / Q 31). Their last measured
 #   run (L135A, model 12468d041339) is SEALED in auspac/parity/retired_parity_L135A/; the scripts stay runnable by hand.
-$M -batch "addpath('auspac/aux'); export_auspac_model_object" > auspac/${S}_export.log 2>&1
+$M -batch "addpath('auspac/aux'); export_auspac_model_object" > auspac/ledger/logs/${S}_export.log 2>&1
 # ⭐⭐ THE BGP COHERENCE PROBE IS PART OF THE BATTERY (2026-09-01, G10 close-out; §1.-247).
 # WHY: the three balanced-growth walls (0.013 / 0.022 / 0.020) are the ENTIRE evidence for
 # exit criterion E3, and until now the probe that produces them was in NO automated path — so
@@ -30,7 +31,7 @@ $M -batch "addpath('auspac/aux'); export_auspac_model_object" > auspac/${S}_expo
 # was luck, not a guarantee, and the next time it need not be.
 # ⛔ THIS IS THE SAME CLASS AS §1.-244: a check kept outside automation is a check that silently
 # goes stale, whether it lives in a prose driver (Check H) or in a human habit (this one).
-$M -batch "run('auspac/probes/run_bgp_coherence_probe.m')" > auspac/${S}_coherence.log 2>&1
+$M -batch "run('auspac/probes/run_bgp_coherence_probe.m')" > auspac/ledger/logs/${S}_coherence.log 2>&1
 # ⭐⭐⭐ S1.3 (2026-09-01, register §1.-245) — THE GUARD SWEEP IS PART OF THE BATTERY.
 # WHY: until 2026-09-01 the sweep list lived only in the §E command block of a PROSE session
 # driver, so `check_identity_histories` (CHECK H) was in NO automated path at all and had been
@@ -54,15 +55,15 @@ $M -batch "run('auspac/probes/run_bgp_coherence_probe.m')" > auspac/${S}_coheren
 # ⚠ IT RUNS BEFORE THE GUARD SWEEP AND BEFORE THE SCOREBOARD, and that ordering is load-bearing for
 # the same reason the sweep runs last: the scoreboard reads THIS report, and a report is evidence
 # only once the run that writes it has finished (trap 43's cousin).
-$M -batch "run('auspac/probes/run_class_table_probe.m')" > auspac/${S}_classtab.log 2>&1
+$M -batch "run('auspac/probes/run_class_table_probe.m')" > auspac/ledger/logs/${S}_classtab.log 2>&1
 # ⭐⭐⭐ D0 — THE LONG-RUN NEUTRALITY PROBE (dd-form charter §4, register §1.-452, ledger N0.1; 2026-09-16).
 # WHY: nothing in this battery read a long-run LEVEL response (BGP walls growth RATES, W3 walls jumper reversion), so the charter's
 # only EXACT requirement had no instrument. ⚠ ORDER IS LOAD-BEARING: it PARSES the class table's normalised impulses, so it runs
 # after that leg, and before the sweep and the scoreboard, which read its report.
-$M -batch "run('auspac/probes/run_lr_probe.m')" > auspac/${S}_lr.log 2>&1
+$M -batch "run('auspac/probes/run_lr_probe.m')" > auspac/ledger/logs/${S}_lr.log 2>&1
 # ⚡ ROW DB2.7 (2026-10-07, register §1.-740): the calibrated-leg sensitivity table, R0 only (about 6 min), regenerated with every battery.
-$M -batch "run('auspac/probes/run_calibrated_leg_sensitivity.m')" > auspac/${S}_sens.log 2>&1
-zsh auspac/aux/run_guard_sweep.sh > auspac/${S}_guards.log 2>&1
+$M -batch "run('auspac/probes/run_calibrated_leg_sensitivity.m')" > auspac/ledger/logs/${S}_sens.log 2>&1
+zsh auspac/aux/run_guard_sweep.sh > auspac/ledger/logs/${S}_guards.log 2>&1
 {
 echo "== $S TOKENS =="
 # ⭐⭐⭐ MTIME BESIDE EVERY TOKEN (2026-09-01, G10 PHASE 0; register §1.-245). TRAP 43 SAYS
@@ -81,14 +82,14 @@ for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt bloc
 done
 echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"
 echo "--   its token describes whatever model it was last written against (trap 43)."
-grep -h "ABORTED\|UNREGENERATED" auspac/${S}_*.log | head -5
+grep -h "ABORTED\|UNREGENERATED" auspac/ledger/logs/${S}_*.log | head -5
 grep -h "terminal-condition fixed point" auspac/probes/pf_phase2_report.txt | head -1
-grep -h "endo " auspac/${S}_export.log | head -1
+grep -h "endo " auspac/ledger/logs/${S}_export.log | head -1
 # ⚡ BATTERY TIER (row DB0.5, 2026-10-07; auspac/BATTERY_TIERS.md §3-§4): Check SCN S3 keeps the PHASE_* example set fresh against the newest
 #   close/record token, so a landing-tier battery never obliges the 2 h example set; a phase close runs with BATTERY_TIER=close.
 echo "BATTERY TIER record"
 echo "== $S GUARD SWEEP (auspac/aux/run_guard_sweep.sh; ${S}_guards.log) =="
-cat auspac/${S}_guards.log
+cat auspac/ledger/logs/${S}_guards.log
 # ⭐⭐⭐ THE THREE-REGIME SCOREBOARD (2026-09-12, ledger row 7.2; driver §1). It is the
 # programme's DEFINITION OF DONE — six D-lines, one per criterion, per regime — and it goes in
 # the .done token for the same reason the guard sweep does (§1.-245): a check kept outside

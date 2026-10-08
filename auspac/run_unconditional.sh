@@ -1,5 +1,6 @@
 #!/bin/zsh
 source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
+mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live here, not at the top of auspac/
 # run_unconditional.sh [T] -- ROW N1.6c (register §1.-490): THE UNCONDITIONAL SOLVE, IN ALL THREE REGIMES.
 #
 # Answers the principal's first property (2026-09-20): "the unconditional solve closes gaps".
@@ -42,7 +43,7 @@ echo ""; echo "== 2. the no-shock path in R0 / MCE / HY on that baseline (T=200,
 # PF_SEED_ACCEPT_RELRES: the forward terminal seed judges a rung on the SAME 1e-10 correctness wall (ROW N1.2b's rule); without it
 # pf_solve_pereq's stall rule mislabels a rung that solved to 2e-14 as non-converged and the setup aborts (measured, §1.-490).
 PF_SEED_ACCEPT_RELRES=1e-10 AUSPAC_RES_CARRY=rebase AUSPAC_REBASE_YGAP=1 AUSPAC_REBASE_YUP=$YUP AUSPAC_REBASE_NADD=$NADD \
-  MINI_ARMS=eps_eff_bar zsh auspac/run_mini.sh UNCONDITIONAL > auspac/UNCONDITIONAL_solve.log 2>&1
+  MINI_ARMS=eps_eff_bar zsh auspac/run_mini.sh UNCONDITIONAL > auspac/ledger/logs/UNCONDITIONAL_solve.log 2>&1
 if grep -q 'LRBASE |' "$REP" 2>/dev/null; then
   echo "   no-shock gaps at Q100 | Q200. ⚠ RAW UNITS: Y_GAP / YHAT_NM_DEM / H_GAP are FRACTIONS (x100 = %), U_GAP is pp, S_GAP is %."
   grep 'LRBASE |' "$REP" | grep -E 'AU_Y_GAP|AU_U_GAP|AU_H_GAP|AU_S_GAP|AU_YHAT_NM_DEM ' | cut -c1-100
@@ -50,7 +51,7 @@ if grep -q 'LRBASE |' "$REP" 2>/dev/null; then
   grep 'LRROW' "$REP" | awk -F'|' '{r=$4; gsub(/ /,"",r); if ($12 ~ /FAIL|^ MOVING/) f[r]++; else if ($12 !~ /REPORT/) p[r]++} END {for (r in p) printf "     %-4s pass %d  fail %d\n", r, p[r], f[r]+0}'
   cp "$REP" auspac/probes/unconditional_three_regime_report.txt
 else
-  echo "⛔ no LRBASE rows -- the forward solve did not finish; read auspac/UNCONDITIONAL_solve.log"
+  echo "⛔ no LRBASE rows -- the forward solve did not finish; read auspac/ledger/logs/UNCONDITIONAL_solve.log"
 fi
 [ -s "$KEEP" ] && cp "$KEEP" "$REP" && echo "" && echo "(live LR report restored)"
 rm -f "$KEEP"

@@ -1,0 +1,33 @@
+DB1 PHASE CLOSE (T3) START 14:33:30 | model 8234b53d3a9392df8ef3697b71ffbb3510f90bbf | swap: total = 4096.00M  used = 3057.38M  free = 1038.62M  (encrypted)
+---- 14:33:30 (1) record-tier battery DB1C1 (BATTERY_TIER=close)
+token: auspac/ledger/DB1C1.done (15:50:24)
+BATTERY TIER record
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+---- 15:50:24 (2) the ten PHASE_* example reports
+[16:21:10] PHASE_EXAMPLE_commodity_price_bands: SCENARIO PHASE_EXAMPLE_commodity_price_bands: WALLS PASS
+[16:40:04] PHASE_EXAMPLE_policy_rate_bands: SCENARIO PHASE_EXAMPLE_policy_rate_bands: WALLS PASS
+[16:45:22] PHASE_EXAMPLE_world_demand_bands: SCENARIO PHASE_EXAMPLE_world_demand_bands: WALLS PASS
+[17:22:05] PHASE_OC_EXAMPLE_HY: OPTIMAL CONTROL PHASE_OC_EXAMPLE_HY: WALLS PASS
+[17:31:47] PHASE_OC_EXAMPLE_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_MCE: WALLS PASS
+[17:34:48] PHASE_OC_EXAMPLE_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0: WALLS PASS
+[17:37:56] PHASE_OC_EXAMPLE_R0_ELB: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0_ELB: WALLS PASS
+[17:46:52] PHASE_OC_EXAMPLE_SCN_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE: WALLS PASS
+[17:56:00] PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: WALLS PASS
+[17:59:41] PHASE_OC_EXAMPLE_SCN_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_R0: WALLS PASS
+CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; 36 disclosure(s) owned; 6 landing example report(s) fresh on the live model and 3 band twin(s) on the record model 823
+---- 17:59:42 (3) the full comparator re-run (run_rerun_ir10.sh) | swap: total = 5120.00M  used = 3770.56M  free = 1349.44M  (encrypted)
+38
+total failed rows across batches: 0
+arm x regime cells: 189
+report merged
+KeyError: 'auspac_regimes'
+---- 23:36:00 (4) guard sweep
+34
+check_frozen_parity          [frozen-parity] Check W FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+GUARD SWEEP: 34 PASS / 1 non-PASS / 0 empty / 0 allowed (of 35) -- VERDICT FAIL   [2026-10-08 23:36]
+DB1 PHASE CLOSE (T3) END 23:36:09 | swap: total = 7168.00M  used = 5968.69M  free = 1199.31M  (encrypted)

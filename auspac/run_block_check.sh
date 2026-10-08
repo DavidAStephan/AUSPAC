@@ -1,5 +1,6 @@
 #!/bin/zsh
 source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
+mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live here, not at the top of auspac/
 # run_block_check.sh <block> <tag> — the STAGE 2 per-block cycle of
 # research/model_build/dd_twin_port/WORKFLOW_dd_twin_BELIEF_CORE_FANOUT.md §4:
 #     wire -> block compile+mint -> build_joint -> CHECK B -> record.
@@ -63,10 +64,10 @@ if [[ ! -f auspac/data/dbase_updated.mat ]]; then
   exit 2
 fi
 $M -batch "addpath('$AUSPAC_DYNARE'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('auspac'); addpath('auspac/blocks'); cd('auspac/blocks'); try, ${B}; catch ME, fprintf('BLOCK ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
-    > auspac/${S}_block.log 2>&1
+    > auspac/ledger/logs/${S}_block.log 2>&1
 $M -batch "addpath('$AUSPAC_DYNARE'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('auspac'); cd('auspac/model'); try, build_joint; catch ME, fprintf('JOINT ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
-    > auspac/${S}_joint.log 2>&1
-python3 auspac/aux/check_belief_fidelity.py > auspac/${S}_checkB.log 2>&1
+    > auspac/ledger/logs/${S}_joint.log 2>&1
+python3 auspac/aux/check_belief_fidelity.py > auspac/ledger/logs/${S}_checkB.log 2>&1
 # ⭐⭐⭐ ABORTS ARE NAMED AND STAMPS ARE PRINTED (2026-09-01, §1.-252). MEASURED DEFECT, in a
 # COLD CLONE: `run_block_check.sh prices` had its block ABORT on a missing dbase_updated.mat,
 # the runner still EXITED 0, and the summary printed
@@ -83,24 +84,24 @@ python3 auspac/aux/check_belief_fidelity.py > auspac/${S}_checkB.log 2>&1
 # applied to one file in a family is not applied to the family.
 {
 echo "== ${S} BLOCK CHECK (${B}) =="
-NAB=$(grep -c "BLOCK ABORTED" auspac/${S}_block.log)
-NAJ=$(grep -c "JOINT ABORTED" auspac/${S}_joint.log)
+NAB=$(grep -c "BLOCK ABORTED" auspac/ledger/logs/${S}_block.log)
+NAJ=$(grep -c "JOINT ABORTED" auspac/ledger/logs/${S}_joint.log)
 if [[ $NAB -gt 0 || $NAJ -gt 0 ]]; then
   echo "⛔⛔ ABORTED — block $NAB, joint $NAJ. ANY TOKEN BELOW IS FROM A PREVIOUS RUN, NOT THIS ONE."
-  grep -m1 -A3 "BLOCK ABORTED\|JOINT ABORTED" auspac/${S}_block.log auspac/${S}_joint.log | head -8
+  grep -m1 -A3 "BLOCK ABORTED\|JOINT ABORTED" auspac/ledger/logs/${S}_block.log auspac/ledger/logs/${S}_joint.log | head -8
 else
   echo "aborts: block 0, joint 0"
 fi
-grep -h "build_joint: consumption_joint compiled" auspac/${S}_joint.log
+grep -h "build_joint: consumption_joint compiled" auspac/ledger/logs/${S}_joint.log
 for f in auspac/blocks/${B}_block_report.txt; do
   # ⚠ THE STAMP IS THE POINT. A report older than this run DID NOT COME FROM IT.
   [[ -f $f ]] && printf "%-44s [%s] %s\n" "$f" "$(date -r "$f" '+%m-%d %H:%M')" "$(tail -1 $f | cut -c1-200)"
 done
 echo "   ⚠ compare the [mm-dd HH:MM] stamp above against this run's own clock: a token whose"
 echo "     report predates this run is EVIDENCE OF A PREVIOUS RUN (trap 43)."
-echo "   this run started: [$(date -r auspac/${S}_block.log '+%m-%d %H:%M')]"
+echo "   this run started: [$(date -r auspac/ledger/logs/${S}_block.log '+%m-%d %H:%M')]"
 echo "-- CHECK B --"
-sed -n '/==== SUMMARY ====/,/^  \*\* REPRODUCED/p' auspac/${S}_checkB.log
-tail -1 auspac/${S}_checkB.log
+sed -n '/==== SUMMARY ====/,/^  \*\* REPRODUCED/p' auspac/ledger/logs/${S}_checkB.log
+tail -1 auspac/ledger/logs/${S}_checkB.log
 } > auspac/ledger/${S}.blockcheck
 cat auspac/ledger/${S}.blockcheck

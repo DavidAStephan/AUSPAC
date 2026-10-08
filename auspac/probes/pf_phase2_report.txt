@@ -1,5 +1,5 @@
 AUSPAC PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) auspac (§1.-80, fixed §1.-81)
-run stamp: 2026-10-08 07:27:01
+run stamp: 2026-10-08 14:35:43
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -99,12 +99,82 @@ LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 9.240e-11, ab
         OWN-RATE CLASSIFIER SELFTEST : true
       tightest margin: AU_IB_NM at distance 0.0038 (0.38 % of the wall)
 
-SPIRAL CONTROL: record tier only (PF2_TIER=landing). The trend-OFF historical seed at 2T, its terminal fixed point,
-  the band instrument's verdict and the R51 state pin (§1.-411, a CLOSED and PINNED finding) are re-solved by the RECORD
-  tier (run_step.sh, PF2_TIER unset). No live wall is skipped: the live seed, its fixed point, the typed classifier and
-  LEG C run in every tier. Row DB0.4, register §1.-737.
-  ⚡ STAGED ATTRIBUTION ROWS 1-5 AND THE ROW 1 == ROW 2 SELF-CHECK: SKIPPED (PF2_TIER=landing; the
-    pinned historical record -- run the default RECORD tier to reproduce it). No wall is skipped.
+HISTORICAL SEED (trend-OFF, RAMPED at P64): relres 8.370e-15 (wall 1e-10) : true
+NEGATIVE CONTROL — the RETIRED trend-off PESTAR derivation (ruled 2026-08-31, the
+principal's trend-ON terminal-PE authorization; register §1.-225(3)) must show the
+disinflation spiral is STILL PRESENT — it is real, not fixed by accident.
+⭐ RE-POINTED at §1.-248: the test is now the DIRECT, CONTINUOUS one (is the drift
+parked between the two BGP rates?) and no longer the binary proxy (does pf_termpe
+throw?). pf_termpe's own 0.45 classifier is UNCHANGED — see the source comment.
+  CONTROLS on the band instrument (synthetic p; C-B1/C-B3 MUST come back ABSENT):
+    C-B1  synthetic p = 0.02 (converged to REAL) -> ABSENT, control FAILS : true
+    C-B2  synthetic p = 0.45 (pf_termpe's lower edge) -> PRESENT         : true
+    C-B3  synthetic p = 0.98 (converged to NOMINAL) -> ABSENT, control FAILS : true
+    C-B5  synthetic p = 0.55 (pf_termpe's upper edge) -> PRESENT         : true
+    C-B6  a mixed vector [0.02 0.4477 0.98 NaN] classifies elementwise, NaN ABSENT : true
+    C-B7  the LIVE band is the pinned [0.15, 0.85], not a caller's       : true
+          BAND INSTRUMENT SELFTEST                                       : true
+    C-B4  live p re-derived from gObs/gR/gN in the same row, worst |err| 0.000e+00 < 1e-12 : true
+  ROUTE: NEITHER
+  ⚖ R51: the PRE-NARROWING test (any 'pf_termpe REFUSED') WOULD have fired route 1 here,
+    and it carries no information about p -- the refusal is a GAP/SPREAD wall, not the 0.45
+    classifier. That is the mask R51 removes. ROUTE 2's own p-table decides below.
+  the trend-off drift position of every host, p = (gObs-gR)/(gN-gR),
+  against the PINNED band [0.15, 0.85] (derived from the CONVERGED hosts, not from
+  AU_PQ — pf_spiral_present's header carries the derivation):
+    host                   cls               p     margin dist(0.45)  spiral
+    AU_HH_COR              OWN         0.05606   -0.09394     0.0240  ABSENT
+    AU_IB_M                OWN        -0.00000   -0.15000     0.0000  ABSENT
+    AU_IB_NM               OWN         0.01289   -0.13711     0.0286  ABSENT
+    AU_IH                  OWN         0.00353   -0.14647     0.0078  ABSENT
+    AU_N_MKT               OWN        -0.01284   -0.16284     0.0001  ABSENT
+    AU_PQ_NM               OWN         1.00000   -0.15000     0.0000  ABSENT
+    ⇒ most deeply parked: AU_HH_COR at p = 0.05606, margin -0.0939 to the nearest band edge.
+    ⚠ WATCH THIS MARGIN. The control this replaced sat 0.0023 from its edge and
+    flipped on a 0.79 % move. The margin above is the same quantity for the new
+    band, and a shrinking one is the early warning that a re-read is due.
+  ⛔ THE CONTROL IS NOT SATISFIED — no host's drift is parked between the two BGP
+  rates, so on this path the disinflation spiral is ABSENT. This is the genuine
+  "healed silently" event the control exists to catch, and it must be ATTRIBUTED
+  before any P1-class result is trusted. Almost certainly a model change.
+  ⭐ AND THIS TIME IT IS NOT A KNIFE-EDGE READING: the closest host to the band is
+  AU_HH_COR at p = 0.05606, i.e. 0.0939 OUTSIDE it. The verdict this replaced could flip on a
+  0.79 % drift move; this one measures how far the drift actually is.
+  (it errored, but not on the classification: pf_termpe REFUSED (own-rate classifier, row 4b-M5): PE* must not be pinned by this route until understood. 3 host(s):
+host AU_HH_COR (target AU_HH_TARGET, trend half AU_HH_OCOR_L): SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [+4.5184e-04 +3.8626e-04 +2.3619e-04 ] (spread/|mean| 0.602, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+  DRIFT PROFILE target [+4.4148e-04 +3.1565e-04 +1.9823e-04 +1.0810e-04 ] trend [+4.5184e-04 +3.8626e-04 +2.3619e-04 +1.3234e-04 ] (windows 13-25/38-50/63-75/87-99 %); late 75-95 % +1.4604e-04; tail 20q +2.0318e-05; typed p +0.05606
+host AU_IB_M (target AU_IB_M_O, trend half AU_IB_M_O): SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [-3.3886e-06 -9.0281e-11 -2.3383e-15 ] (spread/|mean| 3.000, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+  DRIFT PROFILE target [-3.3886e-06 -9.0281e-11 -2.3383e-15 +0.0000e+00 ] trend [-3.3886e-06 -9.0281e-11 -2.3383e-15 +0.0000e+00 ] (windows 13-25/38-50/63-75/87-99 %); late 75-95 % +0.0000e+00; tail 20q +0.0000e+00; typed p -0.00000
+host AU_N_MKT (target AU_N_TARGET, trend half AU_N_O): SPREAD WALL: the trend half's drift is NOT SUSTAINED across windows 13-25 / 38-50 / 63-75 % [-1.1648e-04 -7.0866e-05 -5.6740e-05 ] (spread/|mean| 0.734, wall 0.30) — no constant terminal condition exists; a transient the window has not outlived or a spiral.
+  DRIFT PROFILE target [-1.1713e-04 -7.1061e-05 -5.6536e-05 -5.2279e-05 ] trend [-1.1648e-04 -7.0866e-05 -5.6740e-05 -5.2701e-05 ] (windows 13-25/38-50/63-75/87-99 %); late 75-95 % -5.3518e-05; tail 20q -5.0832e-05; typed p -0.01284)
+  ⭐ R51 CONTROL (the state comparator, both directions): match -> disclosure : true ;
+    mismatch -> STOP : true. SEEN TO FAIL: make the comparator constant and one of these
+    two goes false. ⚠ It tests the COMPARATOR, not the wiring into allpass; the wiring is
+    exercised once, by hand, in row 11.4's verdict against a deliberately flipped pin.
+  ⚖ R51: STATE ABSENT MATCHES the pin (AU_HH_COR p = 0.043310, margin -0.106690) -- OPEN DISCLOSURE, not a
+    stop. Attribution: AU_PQ_TARGET's four-window spread is 0.11 here against the
+    1.51 the ANCHOR_DEFAULT decision was taken on; the spiral is measurably weaker.
+    Live: AU_HH_COR p = 0.05606, margin -0.0939. Ledger row 11.4 carries the consequence.
+  baseline (stopping rule §1.-95) false     Inf         1.225e-09    Inf         201   NaN        NaN       
+  + [obsolete] scale-aware wall   false     Inf         1.225e-09    Inf         201   NaN        NaN       
+  + continuous continuation       false     Inf         1.489e-09    Inf         201   NaN        NaN       
+  + MCE-own aux init              true      1.819e-12   1.350e-09    1.037e-14   2     4.244e-03  4.244e-03 
+  + terminal PE (model-wide)      true      1.819e-12   1.353e-09    7.544e-15   2     4.319e-03  4.319e-03 
+
+  ROW 1 == ROW 2 (correction #1 is a no-op once the scale is hygienic — the
+  falsifiable form of this table's relabelling): 0 disagreeing column(s), LEG C
+  delta 0.000e+00 : true
+
+  READING (restated at §1.-95). Rows 1-2 no longer reproduce §1.-80's failure and
+  its rescue: the §1.-94 scale-hygiene pass removed the object those rows were about
+  — an absolute wall below the reachable floor — so correction #1 is now vacuous and
+  the two rows are identical by construction (checked above). Rows 3-5 are
+  corrections that are RIGHT and were never the blocker; the LEG C column is what
+  they are worth, it is dimensionless, and it is the part of the pinned §1.-85
+  record that survives a units change. ⚠ "Row 5 must still read 8.137e-03" is
+  RETIRED [superseded]: that was the tail-mode trend-off PESTARH vintage, which the
+  2026-08-30 structural mode already zeroed (BGP1: row 5 = row 4 = 1.003e-05) and
+  the 2026-08-31 trend-ON ruling re-records — row 5 now carries the LIVE PESTAR.
 
 LEG B the forward auspac SOLVES from AUSPAC's own history, 200 quarters:
       converged = true   iterations = 153
@@ -121,14 +191,13 @@ LEG B the forward auspac SOLVES from AUSPAC's own history, 200 quarters:
 
 THE TERMINAL CONDITION, derived from AUSPAC's own drift to a fixed point, ONCE, and
 held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition):
-  (PE_T-under-0 column is the row-4 RECORD: NaN under PF2_TIER=landing)
   host         ec       g (/q)      g_tail      PE* terminal  PE_T under 0  (1-ec)*beta  half-life q
-  AU_HH_COR    0.2006   5.499e-03   5.508e-03   5.093e-03     NaN           0.7834       2.8
-  AU_IB_M      0.1269   5.537e-03   5.537e-03   4.867e-03     NaN           0.8556       4.4
-  AU_IB_NM     0.0960   5.537e-03   5.413e-03   4.659e-03     NaN           0.8859       5.7
-  AU_IH        0.5397   5.537e-03   5.533e-03   5.444e-03     NaN           0.4511       0.9
-  AU_N_MKT     0.5034   3.787e-03   4.029e-03   3.713e-03     NaN           0.4867       1.0
-  AU_PQ_NM     0.2577   6.250e-03   6.255e-03   5.910e-03     NaN           0.7275       2.2
+  AU_HH_COR    0.2006   5.499e-03   5.508e-03   5.093e-03     1.729e-05     0.7834       2.8
+  AU_IB_M      0.1269   5.537e-03   5.537e-03   4.867e-03     -1.236e-07    0.8556       4.4
+  AU_IB_NM     0.0960   5.537e-03   5.413e-03   4.659e-03     -3.167e-05    0.8859       5.7
+  AU_IH        0.5397   5.537e-03   5.533e-03   5.444e-03     -1.108e-04    0.4511       0.9
+  AU_N_MKT     0.5034   3.787e-03   4.029e-03   3.713e-03     -3.185e-04    0.4867       1.0
+  AU_PQ_NM     0.2577   6.250e-03   6.255e-03   5.910e-03     1.590e-03     0.7275       2.2
   ⭐ TERMINAL-CONDITION MODE: **OWN**.  `g` is the drift of each host's OWN TREND HALF (the
   object its growth-neutrality term names) over the classifier's early window — row 4b-M5,
   §1.-293. [superseded 2026-09-03] in mode STRUCTURAL/TYPED g was AU_ELS_L's trend, plus
@@ -225,11 +294,53 @@ LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, comp
       number" was true AT T = 80 and is what this raise removes.
       REPORT-ONLY context: over the 40-quarter parity window the same read is 8.322e-06
 
-THE HORIZON LADDER (REPORT-ONLY since §1.-87): SKIPPED (PF2_TIER=landing). LEG C above is the wall.
+THE HORIZON LADDER — REPORT-ONLY since §1.-87 (was a wall §1.-81..86; retired by the
+principal, LEG C's G3 form above is the sole wall; the ladder is kept for the shape
+of the horizon dependence and the disclosure it produces):
+  T      max|IRF-IRF160| step |IRF_k+1-IRF_k| relative to peak
+  40     5.7830e-02     4.9771e-02     1.391e-01
+  60     8.0588e-03     6.4407e-03     1.938e-02
+  80     1.6182e-03     1.1302e-03     3.892e-03
+  100    4.8798e-04     3.3132e-04     1.174e-03
+  120    1.5665e-04     1.1491e-04     3.767e-04
+  140    4.1743e-05     4.1743e-05     1.004e-04
+  160    0.0000e+00     NaN            0.000e+00
+  successive-step ratio over the last three rungs rho = 0.3550 (geometric requires
+    0 < rho < 1) ; steps monotonically decreasing : true
+  ⚠ THE DISCLOSURE. Geometric extrapolation of the remaining horizon error beyond
+  T = 160: 2.2979e-05 pp on the consumption IRF, i.e. 5.526e-05 RELATIVE to the peak of
+  0.4158%. Every forward number this auspac reports carries that error, and §6.2 may
+  use one only with the disclosure attached. This is NOT a claim of horizon
+  independence; it is a measured bound on horizon dependence.
+  ladder criterion (REPORT-ONLY since §1.-87): true (monotone AND geometric)
+  ⚠ RETIRED AS A WALL by the principal at §1.-87 (memo
+  research/dd_twin_ladder_criterion_2026-08-22/): verdict M made non-monotone
+  |steps| a property of the model's mixed-sign modes, not a defect signal —
+  stalls recur (rungs 100 AND 180) and LEG C's own form is the wall. The ladder
+  keeps running for the DISCLOSURE it produces.
 
 REPORT-ONLY — THE LADDER CONTINUED BEYOND T = 160 (no wall; scored against the
 pre-registered prediction from the blip attribution, pf_blip_report.txt):
-  SKIPPED (PF2_TIER=landing; report-only)
+  T      max|IRF-IRF400|  step           step ratio
+  160    2.4722e-05       1.5478e-05     NaN
+  180    9.2444e-06       5.7842e-06     0.374
+  200    3.4602e-06       2.1658e-06     0.374
+  220    1.2944e-06       8.1069e-07     0.374
+  240    4.8374e-07       3.0317e-07     0.374
+  260    1.8057e-07       1.1327e-07     0.374
+  280    6.7297e-08       4.2296e-08     0.373
+  300    2.5001e-08       1.5786e-08     0.373
+  320    9.2153e-09       5.8907e-09     0.373
+  340    3.3246e-09       2.1981e-09     0.373
+  360    1.1266e-09       8.2006e-10     0.373
+  380    3.0651e-10       3.0651e-10     0.374
+  400    0.0000e+00       NaN            NaN
+  steps monotone beyond T = 160 : true ; successive ratios in [0.373, 0.374]
+  scored vs the pre-registered band 0.15..0.55 per 20q (slowest mode 0.375):
+    all ratios in band = true ; step sizes are printed so a reader can see where
+    the sequence approaches the solver's own floor (LEG B's relative residual
+    is ~1e-12 of scale; steps below ~1e-8 pp are arithmetic dust, not modes)
+  ⚠ NO VERDICT ATTACHES — report-only; the walled criterion above is unchanged
 
 WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, auspac only):
   backward (h-vector, AUSPAC's R0)  peak -0.307355 % @Q14
