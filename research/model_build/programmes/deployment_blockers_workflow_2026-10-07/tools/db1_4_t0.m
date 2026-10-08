@@ -21,6 +21,10 @@ for v = {'AU_YER','AU_HH_COR','AU_IB_NM','AU_N_MKT','AU_PQ_NM'}
     p('  %-10s', v{1}); for k = q, p('%+8.4f', 100*(log(C.base.(v{1})(k+1)) - log(R.base.(v{1})(k+1)))); end; p('\n');
 end
 p('  %-10s', 'AU_U (pp)'); for k = q, p('%+8.4f', C.base.AU_U(k+1) - R.base.AU_U(k+1)); end; p('\n\n');
+p('first 12 quarters, clone - record (DB5.6 found a 3-quarter dive the 8-quarter grid hid): h   '); p('%8d', 1:12); p('\n');
+for v = {'AU_YER','AU_HH_COR','AU_N_MKT'}, p('  %-10s', v{1}); for k = 1:12, p('%+8.4f', 100*(log(C.base.(v{1})(k+1)) - log(R.base.(v{1})(k+1)))); end; p('\n'); end
+p('  %-10s', 'AU_U (pp)'); for k = 1:12, p('%+8.4f', C.base.AU_U(k+1) - R.base.AU_U(k+1)); end; p('\n');
+p('  %-10s', 'AU_U clone'); for k = 1:12, p('%8.3f', C.base.AU_U(k+1)); end; p('\n\n');
 arms = {'eps_i', 'eps_g', 'eps_s', 'eps_pQ_nm'};
 p('%-10s %-12s %12s %12s %12s %12s   class band (eps_i/consumption -0.30..-0.12)\n', 'arm', 'object', 'record pk', 'clone pk', 'rec @Q8', 'clone @Q8');
 for a = 1:numel(arms)

@@ -80,3 +80,21 @@ the investment hat as built; the row fixes consumption, employment and prices, a
 partly addressed (its S stays positive; its eps_i cell is already inside the class band). Options (2a) (the live target carries the hat; reopens
 row 1.4's static-composite form and §1.-299) and (2b) (the belief component becomes the RKB gap; touches production's companion, §1.-301) were
 declined. The row is DB1.4 re-scoped, prereg `PREREG_DB1_4b.md`.
+
+**R198a (DB5.6, 2026-10-08, the principal, AskUserQuestion after `SCOPE_DB5_6.md`): BUILD, TEST RE-STATED.** R198's purpose test (the eps_s
+unemployment second-lobe/first-lobe ratio 1.41 → below 0.71) was met by the record DB1.4 produced (0.73; the statistic's h8 denominator is
+now negative), so it measured nothing. Re-stated: the opposed-lobe ratio (|most negative dU| / |first positive peak|, h1..h40, R0, the
+DB5.1 dumps) must read **≤ 0.50**; the control (blob 8234b53d3a93) fails it at 0.73. Side conditions as R198: no D3 loss on the eps_g,
+eps_i and eps_pQ_nm unemployment paths, no new D2 OUTSIDE, MCE/HY eps_s unemployment keep the class sign, C-Q1 REPORTED. The build is the
+class form: the real wage a contemporaneous level term of the employment TARGET at −σ (−0.5366), the hat's AR real-wage leg removed
+(a joint-level change: no re-mint, no re-estimation, HOLD_N inert). Declined: a non-regression-only test; parking the row.
+
+**R198b (DB5.6, asked 2026-10-08 13:55 after the Tier-0 STOP, §1.-756): what follows the STOP?** Options put: (a) accept — DB5.6 ends
+DISCLOSED, the hat-leg form (N1.14b/N1.15) stays, the clone evidence and the two normalisation fixes are kept as instruments; (b) re-state the
+row as a class-form row (features, not results): the ratio is REPORTED (0.511), the battery decides on D3 (eps_pQ_nm's five sign cells named)
+and D2; (c) a new row with the lagged form `AU_RW_L(-1)` in the target. The agent recommends (a): the bar was set as one the control fails and
+the build missed it; the eps_pQ_nm amplification (2.5×) is the mechanism that killed row 12.7, and a battery on it would spend 45 min to learn
+what Tier 0 already shows.
+**R198b decided (the principal, AskUserQuestion, 2026-10-08 ~14:00): (a) ACCEPT THE STOP.** DB5.6 ends DISCLOSED; the hat-leg form
+(N1.14b/N1.15) stays; the clone evidence and the two launch-normalisation fixes are kept as instruments for any later level-term row.
+

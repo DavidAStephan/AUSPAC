@@ -1,0 +1,68 @@
+DB5.6 CLONE START 13:35:04 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_6_clone/AUSPAC | live record blob 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+clone ready 13:35:05
+apply_DB5_6: 16 edits in apply_live_n_target.m, build_joint.m, build_joint_pf.m, build_joint_mce.m, pf_solve_auspac.m; root /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_6_clone/AUSPAC/auspac
+auspac/model/apply_live_n_target.m:9
+auspac/model/build_joint.m:1
+auspac/model/build_joint_pf.m:1
+auspac/model/build_joint_mce.m:5
+auspac/model/pf_solve_auspac.m:1
+auspac/parity/auspac_baseline.m:6
+---- 13:35:05 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob: bdc2cedde2c7ad6da230b808094e0c41c5bb46fa
+2537:	AU_N_TARGET =  AU_N_O+AU_N_HAT*au_n_hat_w-au_nlive*au_ces_sigma*AU_RW_L;
+2549:	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
+2
+---- 13:36:48 T0 read (C-Q1, before recalibration)
+C-Q1: no-shock dlog AU_YER at Q1, clone - record = +0.00000 % (bar 0.005) : true | consumption level Q20 +0.0185 % Q200 -0.0001 % (bar 0.05) : true | GDP level Q20 -0.0052 % Q200 +0.0000 %
+---- 13:37:44 recalibration in the clone + T0 re-read
+   -> AUSPAC_REBASE_YUP=-0.02931200646  AUSPAC_REBASE_NADD=-0.002991602316
+C-Q1: no-shock dlog AU_YER at Q1, clone - record = -0.00005 % (bar 0.005) : true | consumption level Q20 +0.0181 % Q200 -0.0002 % (bar 0.05) : true | GDP level Q20 -0.0054 % Q200 -0.0001 %
+first 12 quarters, clone - record (DB5.6 found a 3-quarter dive the 8-quarter grid hid): h          1       2       3       4       5       6       7       8       9      10      11      12
+  AU_YER     -0.0001 -0.0002 -0.0049 -0.0141 -0.0197 -0.0135 +0.0075 +0.0382 +0.0677 +0.0850 +0.0839 +0.0662
+  AU_HH_COR  -0.0001 -0.0002 -0.0135 -0.0376 -0.0545 -0.0479 -0.0136 +0.0377 +0.0867 +0.1152 +0.1152 +0.0914
+  AU_N_MKT   -0.0000 -0.1139 -0.3601 -0.6218 -0.7500 -0.6572 -0.3649 +0.0109 +0.3235 +0.4693 +0.4322 +0.2781
+  AU_U (pp)  +0.0000 +0.0702 +0.2170 +0.3638 +0.4201 +0.3392 +0.1439 -0.0868 -0.2622 -0.3247 -0.2740 -0.1585
+  AU_U clone   4.385   4.530   4.666   4.747   4.747   4.683   4.598   4.526   4.473   4.428   4.377   4.318
+---- 13:42:26 dump eps_s
+  AU_N_MKT       D_n raw  -0.0403 ->  -0.0042: the target's real-wage term read at the REBASED launch real wage (ROW DB5.6, +sigma*Drw = +0.0361)
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+  AU_N_TARGET    state shifted +0.0361 with the real-wage rebase (ROW DB5.6: the target's real-wage term on the rebased launch real wage)
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_s
+---- 13:42:48 dump eps_pQ_nm
+  AU_N_MKT       D_n raw  -0.0403 ->  -0.0042: the target's real-wage term read at the REBASED launch real wage (ROW DB5.6, +sigma*Drw = +0.0361)
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+  AU_N_TARGET    state shifted +0.0361 with the real-wage rebase (ROW DB5.6: the target's real-wage term on the rebased launch real wage)
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_pQ_nm
+---- 13:43:09 dump eps_g
+  AU_N_MKT       D_n raw  -0.0403 ->  -0.0042: the target's real-wage term read at the REBASED launch real wage (ROW DB5.6, +sigma*Drw = +0.0361)
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+  AU_N_TARGET    state shifted +0.0361 with the real-wage rebase (ROW DB5.6: the target's real-wage term on the rebased launch real wage)
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_g
+---- 13:43:31 dump eps_i
+  AU_N_MKT       D_n raw  -0.0403 ->  -0.0042: the target's real-wage term read at the REBASED launch real wage (ROW DB5.6, +sigma*Drw = +0.0361)
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+  AU_N_TARGET    state shifted +0.0361 with the real-wage rebase (ROW DB5.6: the target's real-wage term on the rebased launch real wage)
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_i
+db56clone_eps_s [eps_s] dU pp h1..h20: +0.18 +0.35 +0.45 +0.40 +0.23 +0.02 -0.15 -0.23 -0.21 -0.15 -0.09 -0.08 -0.11 -0.15 -0.18 -0.18 -0.13 -0.05 +0.01 +0.05
+   first positive peak +0.448 @h3; opposed lobe -0.229 @h8; R198a ratio |min|/max = 0.511 (bar 0.50; control 0.73)
+db56clone_eps_pQ_nm [eps_pQ_nm] dU pp h1..h20: -0.16 -0.36 -0.43 -0.30 -0.02 +0.27 +0.45 +0.45 +0.30 +0.10 -0.07 -0.14 -0.10 -0.00 +0.09 +0.12 +0.09 +0.01 -0.06 -0.10
+   first positive peak +0.451 @h8; opposed lobe -0.428 @h3; R198a ratio |min|/max = 0.949 (bar 0.50; control 0.73)
+db56clone_eps_g [eps_g] dU pp h1..h20: -0.40 -0.32 -0.13 +0.04 +0.11 +0.07 -0.04 -0.13 -0.16 -0.11 -0.02 +0.06 +0.11 +0.09 +0.03 -0.03 -0.08 -0.09 -0.06 -0.03
+   first positive peak +0.109 @h5; opposed lobe -0.405 @h1; R198a ratio |min|/max = 3.710 (bar 0.50; control 0.73)
+db56clone_eps_i [eps_i] dU pp h1..h20: +0.00 +0.02 +0.04 +0.07 +0.10 +0.10 +0.09 +0.07 +0.05 +0.03 +0.02 +0.01 +0.01 +0.00 -0.01 -0.02 -0.03 -0.03 -0.03 -0.02
+   first positive peak +0.104 @h6; opposed lobe -0.031 @h18; R198a ratio |min|/max = 0.298 (bar 0.50; control 0.73)
+db1_4blive_eps_s [eps_s] dU pp h1..h20: +0.18 +0.32 +0.35 +0.25 +0.06 -0.09 -0.14 -0.08 +0.04 +0.14 +0.16 +0.08 -0.05 -0.18 -0.26 -0.25 -0.19 -0.10 -0.03 -0.01
+   first positive peak +0.353 @h3; opposed lobe -0.257 @h15; R198a ratio |min|/max = 0.729 (bar 0.50; control 0.73)
+---- 13:43:53 STOP-B control: the record form (AUSPAC_NLEG=ygap_rw) rebuilt on the clone must equal the live joint
+control joint blob (ygap_rw on the clone): 8234b53d3a9392df8ef3697b71ffbb3510f90bbf  live record: 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+T joint rebuilt: bdc2cedde2c7ad6da230b808094e0c41c5bb46fa
+---- 13:44:01 mini in the clone (MCE/HY builds exercise the T base)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 287 PASS, 1 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (444 row(s) parsed).
+   HY    eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.050354    FAIL HDEP
+	X_AU_RWREF0
+au_n_rwT = 1;   // ROW DB5.6 (R198a, register §1.-755): 1 = the employment TARGET carries -au_ces_sigma*AU_RW_L; read by auspac_baseline to normalise the launch gap D_n on the rebased real wage
+	AU_N_TARGET =  AU_N_O+AU_N_HAT*au_n_hat_w-au_nlive*au_ces_sigma*(AU_RW_L-X_AU_RWREF0);
+DB5.6 CLONE END 13:47:44

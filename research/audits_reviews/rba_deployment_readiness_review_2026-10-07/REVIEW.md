@@ -100,6 +100,7 @@ reads first. MCE/HY give +0.39/+0.34 pp, outside the class band but inside the `
   labels this "OPPOSED … AUSPAC-OWN of the worst kind". The path is two-lobed (+0.19 pp at Q2 then −0.61; disclosure 16, the CES
   real-wage hiring leg). A 10 % appreciation that lowers GDP 1.25 % and lowers unemployment in year two is not defensible to an
   Australian audience. `[stated: class_table_report.txt:108-112]` **(×2)**
+  **→ DIAGNOSED (DB5.1, §1.-749): the Q16 lobe is carried by the employment hat's real-wage leg. HALVED by DB1.4 (§1.-754: −0.61 → −0.26 pp, ratio 1.33 → 0.73). The class's contemporaneous real-wage form (DB5.6) was built and tested in a clone and NOT adopted (§1.-756/-757: ratio 0.51 against a bar of 0.50; the price shock's employment swing 2.5×); the remaining lobe stays disclosed.**
 - The commodity→AUD **impact** elasticity: register §4 item 4.3 records the data estimate at 0.22–0.27 against a model value of
   about 0.019, a ~12× undershoot, with the candidate mechanism rejected. That measurement is from the archived model (July 2026),
   but the dd model ports the same exchange-rate law with the reference's calibrated UIP loading (disclosure 18), so this review

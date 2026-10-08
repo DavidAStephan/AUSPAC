@@ -1,0 +1,56 @@
+DB5.6 CLONE START 13:19:11 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_6_clone/AUSPAC | live record blob 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+clone ready 13:19:13
+apply_DB5_6: 15 edits in apply_live_n_target.m, build_joint.m, build_joint_pf.m, build_joint_mce.m, pf_solve_auspac.m; root /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_6_clone/AUSPAC/auspac
+auspac/model/apply_live_n_target.m:9
+auspac/model/build_joint.m:1
+auspac/model/build_joint_pf.m:1
+auspac/model/build_joint_mce.m:5
+auspac/model/pf_solve_auspac.m:1
+auspac/parity/auspac_baseline.m:3
+---- 13:19:13 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob: bdc2cedde2c7ad6da230b808094e0c41c5bb46fa
+2537:	AU_N_TARGET =  AU_N_O+AU_N_HAT*au_n_hat_w-au_nlive*au_ces_sigma*AU_RW_L;
+2549:	AU_N_HAT =  au_n_hat_rho*AU_N_HAT(-1)+au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_hat_pop*AU_DPOP_BAR(-1)+res_b_nhat;
+2
+---- 13:20:58 T0 read (C-Q1, before recalibration)
+C-Q1: no-shock dlog AU_YER at Q1, clone - record = +0.00000 % (bar 0.005) : true | consumption level Q20 -0.0002 % Q200 +0.0003 % (bar 0.05) : true | GDP level Q20 -0.0243 % Q200 +0.0003 %
+---- 13:21:53 recalibration in the clone + T0 re-read
+   -> AUSPAC_REBASE_YUP=-0.02931104788  AUSPAC_REBASE_NADD=-0.00299157721
+C-Q1: no-shock dlog AU_YER at Q1, clone - record = -0.00004 % (bar 0.005) : true | consumption level Q20 -0.0004 % Q200 +0.0003 % (bar 0.05) : true | GDP level Q20 -0.0244 % Q200 +0.0003 %
+first 12 quarters, clone - record (DB5.6 found a 3-quarter dive the 8-quarter grid hid): h          1       2       3       4       5       6       7       8       9      10      11      12
+  AU_YER     -0.0000 -0.0750 -0.0855 -0.0159 +0.0923 +0.1856 +0.2254 +0.2033 +0.1396 +0.0682 +0.0185 +0.0032
+  AU_HH_COR  -0.0001 -0.2100 -0.2180 -0.0761 +0.1129 +0.2577 +0.3056 +0.2588 +0.1616 +0.0703 +0.0248 +0.0341
+  AU_N_MKT   -1.8154 -2.4894 -1.9892 -0.8320 +0.3410 +1.0250 +1.0488 +0.5810 -0.0208 -0.4172 -0.4425 -0.1476
+  AU_U (pp)  +1.1109 +1.4430 +1.0509 +0.2931 -0.4239 -0.7916 -0.7270 -0.3714 +0.0296 +0.2692 +0.2647 +0.0662
+  AU_U clone   5.496   5.902   5.500   4.676   3.903   3.552   3.728   4.241   4.765   5.022   4.916   4.543
+---- 13:26:52 dump eps_s
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_s
+---- 13:27:15 dump eps_pQ_nm
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_pQ_nm
+---- 13:27:36 dump eps_g
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_g
+---- 13:27:57 dump eps_i
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db56clone_eps_i
+db56clone_eps_s [eps_s] dU pp h1..h20: +0.18 +0.35 +0.45 +0.40 +0.23 +0.02 -0.15 -0.23 -0.21 -0.15 -0.09 -0.08 -0.11 -0.15 -0.18 -0.17 -0.13 -0.05 +0.01 +0.05
+   first positive peak +0.448 @h3; opposed lobe -0.227 @h8; R198a ratio |min|/max = 0.507 (bar 0.50; control 0.73)
+db56clone_eps_pQ_nm [eps_pQ_nm] dU pp h1..h20: -0.16 -0.36 -0.43 -0.30 -0.02 +0.27 +0.45 +0.45 +0.30 +0.09 -0.07 -0.14 -0.10 -0.00 +0.09 +0.12 +0.09 +0.01 -0.06 -0.10
+   first positive peak +0.451 @h7; opposed lobe -0.429 @h3; R198a ratio |min|/max = 0.951 (bar 0.50; control 0.73)
+db56clone_eps_g [eps_g] dU pp h1..h20: -0.40 -0.32 -0.13 +0.04 +0.11 +0.07 -0.04 -0.13 -0.16 -0.12 -0.02 +0.06 +0.11 +0.09 +0.03 -0.03 -0.08 -0.09 -0.06 -0.03
+   first positive peak +0.114 @h5; opposed lobe -0.401 @h1; R198a ratio |min|/max = 3.518 (bar 0.50; control 0.73)
+db56clone_eps_i [eps_i] dU pp h1..h20: +0.00 +0.02 +0.04 +0.07 +0.10 +0.11 +0.09 +0.07 +0.05 +0.03 +0.02 +0.01 +0.01 +0.00 -0.01 -0.02 -0.03 -0.03 -0.03 -0.02
+   first positive peak +0.105 @h6; opposed lobe -0.031 @h18; R198a ratio |min|/max = 0.293 (bar 0.50; control 0.73)
+db1_4blive_eps_s [eps_s] dU pp h1..h20: +0.18 +0.32 +0.35 +0.25 +0.06 -0.09 -0.14 -0.08 +0.04 +0.14 +0.16 +0.08 -0.05 -0.18 -0.26 -0.25 -0.19 -0.10 -0.03 -0.01
+   first positive peak +0.353 @h3; opposed lobe -0.257 @h15; R198a ratio |min|/max = 0.729 (bar 0.50; control 0.73)
+---- 13:28:19 STOP-B control: the record form (AUSPAC_NLEG=ygap_rw) rebuilt on the clone must equal the live joint
+control joint blob (ygap_rw on the clone): 8234b53d3a9392df8ef3697b71ffbb3510f90bbf  live record: 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+T joint rebuilt: bdc2cedde2c7ad6da230b808094e0c41c5bb46fa
+---- 13:28:28 mini in the clone (MCE/HY builds exercise the T base)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 287 PASS, 1 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (444 row(s) parsed).
+   HY    eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.050332    FAIL HDEP
+	X_AU_RWREF0
+au_n_rwT = 1;   // ROW DB5.6 (R198a, register §1.-755): 1 = the employment TARGET carries -au_ces_sigma*AU_RW_L; read by auspac_baseline to normalise the launch gap D_n on the rebased real wage
+	AU_N_TARGET =  AU_N_O+AU_N_HAT*au_n_hat_w-au_nlive*au_ces_sigma*(AU_RW_L-X_AU_RWREF0);
+DB5.6 CLONE END 13:32:52
