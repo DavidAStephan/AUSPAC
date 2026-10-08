@@ -7,7 +7,7 @@ function out = db2_ec_profile(model, eqname, eparams, ecname, ec_native, ec_port
 % data REJECT the port or merely fail to identify the speed. Control: the grid's SSR minimum must sit at (or beside) the native estimate.
 % The caller's M_.params and oo_.pac.(model) are restored, so the block continues exactly as if the profile had not run.
 global M_ oo_
-p0 = M_.params; pac0 = oo_.pac.(model);
+p0 = M_.params; pac0 = oo_.pac.(model); rngs = rng; Mpac0 = M_.pac.(model);   % the block's RNG stream is seeded once: the extra NLS calls must not move it (the later conditional fits start from it)
 ep = rmfield(eparams, ecname);
 lo = min(ec_native, ec_ported); hi = max(2*ec_ported, ec_native*1.05); if hi <= lo, hi = lo*2 + 1e-6; end
 grid = unique([linspace(lo, hi, 21), ec_native, ec_ported]);
@@ -36,7 +36,7 @@ for k = 1:numel(grid), fprintf(fid, '%10.5f %14.8e %12.3f %10.5f %s%s%s\n', grid
 fprintf(fid, 'SSR minimum on the grid at ec %.5f (native %.5f; the minimum %s the native estimate -- control %s)\n', grid(imin), ec_native, ternary_(abs(grid(imin)-ec_native) <= (hi-lo)/20 + 1e-12, 'is at or beside', 'is NOT beside'), ternary_(abs(grid(imin)-ec_native) <= (hi-lo)/20 + 1e-12, 'PASS', 'FAIL'));
 fprintf(fid, '95 %% likelihood set on the grid: [%.5f, %.5f]; the PORTED value %.5f is %s (T*log ratio at the port %.3f vs 3.841)\n', ec_lo, ec_hi, ec_ported, ternary_(port_in, 'INSIDE -- the data do not reject it', 'OUTSIDE -- the data reject it at 5 %'), lr_port);
 fprintf(fid, 'EC PROFILE: DONE\n'); fclose(fid);
-M_.params = p0; oo_.pac.(model) = pac0;   % restore the caller's state exactly
+M_.params = p0; oo_.pac.(model) = pac0; M_.pac.(model) = Mpac0; rng(rngs);   % restore the caller's state exactly, the RNG stream included (first run: the clone's joint moved e61ec734 vs 8234b53d because the stream had)
 out = struct('grid', grid, 'ssr', ssr, 'lr', lr, 'lag', lag, 'set', [ec_lo ec_hi], 'ported_inside', port_in, 'argmin', grid(imin));
 fprintf('db2_ec_profile %s: set [%.4f, %.4f], ported %.4f %s, argmin %.4f (native %.4f)\n', model, ec_lo, ec_hi, ec_ported, ternary_(port_in, 'INSIDE', 'OUTSIDE'), grid(imin), ec_native);
 end

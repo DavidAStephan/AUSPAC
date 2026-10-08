@@ -1,0 +1,28 @@
+EC PROFILE -- ROW DB2.4 | host pac_n (AU_EMP_PAC) | ec parameter au_ecm_pac_n | native 0.047030 | ported 0.503400 | T 121 | run stamp 2026-10-09 00:14
+grid from min(native, ported) to max(2 x ported, 1.05 x native), 21 points + the two values; at each point the EC speed is HELD and the other host coefficients re-estimated by the block's own NLS (annealing).
+        ec            SSR T*log(SSR/min)        lag in 95 % set
+   0.04703 5.31494216e-03        0.000    0.19179 yes  <- native
+   0.09502 5.47252472e-03        3.535    0.20554 yes
+   0.14301 5.80700277e-03       10.714    0.23323 no
+   0.19100 6.26478398e-03       19.895    0.26564 no
+   0.23898 6.84055080e-03       30.534    0.30052 no
+   0.28697 7.53849506e-03       42.290    0.33694 no
+   0.33496 8.36486617e-03       54.876    0.37440 no
+   0.38295 9.32586595e-03       68.035    0.41264 no
+   0.43094 1.04270680e-02       81.540    0.45147 no
+   0.47893 1.16733326e-02       95.201    0.49077 no
+   0.50340 1.23661399e-02      102.177    0.51095 no  <- ported
+   0.52692 1.30688765e-02      108.865    0.53043 no
+   0.57490 1.46173766e-02      122.414    0.57037 no
+   0.62289 1.63220691e-02      135.762    0.61050 no
+   0.67088 1.81858309e-02      148.845    0.65075 no
+   0.71887 2.02112447e-02      161.622    0.69105 no
+   0.76686 2.24006476e-02      174.067    0.73131 no
+   0.81485 2.47561685e-02      186.165    0.77147 no
+   0.86283 2.72797561e-02      197.910    0.81146 no
+   0.91082 2.99731997e-02      209.304    0.85123 no
+   0.95881 3.28381456e-02      220.349    0.89071 no
+   1.00680 3.58761095e-02      231.055    0.92986 no
+SSR minimum on the grid at ec 0.04703 (native 0.04703; the minimum is at or beside the native estimate -- control PASS)
+95 % likelihood set on the grid: [0.04703, 0.09502]; the PORTED value 0.50340 is OUTSIDE -- the data reject it at 5 % (T*log ratio at the port 102.177 vs 3.841)
+EC PROFILE: DONE

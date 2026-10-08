@@ -110,4 +110,10 @@ port and DISCLOSE that the AU data reject it (the class value is a theory/class 
 with the row's own prereg, mini and battery (the native speeds are 4-10x slower, so the transmission would change materially). DB2.4's
 profile says, per host, whether the port lies outside the 95 % likelihood set when the lag is re-estimated with it; the question is put
 once those sets are read. Recommendation pending the sets.
+**R-DB2.5, recommendation after DB2.4 (§1.-764):** employment's ported speed 0.503 and dwellings' 0.540 lie outside their 95 % likelihood
+sets (ratios 102 and 133); non-mining investment's 0.096 lies inside its set. Recommended: (i) keep-and-disclose for both (done in the
+limitations note: the data want speeds 8–10× slower; the class speed is a feature choice), noting that dwellings' native speed is not
+itself significant against zero (t 1.4) so R89 would keep the imposed value anyway, and that employment's native 0.047 (t 2.0) is the one
+candidate for a re-estimation row under R89 if the principal wants an AU-identified speed there (a transmission change of the first order:
+prereg, mini, battery, and the launch convention R184 re-read). Nothing is adopted without that ruling.
 
