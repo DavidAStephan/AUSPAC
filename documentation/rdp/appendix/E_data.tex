@@ -1,7 +1,9 @@
 %% E_data.tex --- Appendix E: Data Sources
 %% DESIGN §3 / App E spec: series, ABS/RBA catalogue numbers, transformations.
-%% Source: data/DATA_DICTIONARY.md (118 series, audit 2026-06-22);
-%%         data/FORECASTING_DATA_UPDATE_GUIDE.md (sourcing policy, 2026-06-28).
+%% RE-TARGETED 2026-10-09 (row DB6.2 E, register §1.-771): the sample, the 2026Q2 vintage and its constructed inputs describe the model of
+%% record; sources auspac/QUARTERLY_UPDATE_PROCEDURE.md steps 4-6, data/DATA_DICTIONARY.md (GENERATED, row DB7.5), the block reports' anchor
+%% tests (evidence/db2/anchor_tests.md, row DB2.2). The audit flags and the series table below are the 2026-06-22 audit of the pipeline's
+%% inputs (research/audits_reviews/DATA_DICTIONARY_2026-06-22_snapshot.md) and are kept as that record.
 %% Table fragment: tables/tab_data_series.tex
 
 \section{Data Sources}
@@ -39,14 +41,14 @@ to limit the influence of residual seasonality.
 \subsection{Sample coverage}
 \label{app:data:sample}
 
-The estimation sample for the principal behavioural equations is
-1993:Q1--2023:Q4, yielding 124 usable quarterly observations after
-end-point trimming.  The sample is bounded at the start by the availability
-of the Australian Bureau of Statistics Wage Price Index (ABS~6345, starting
-1997:Q3 for the total-hours aggregate) and by the desire to avoid
-estimation instability around the early 1990s recession and the preceding
-floating-exchange-rate adjustment; for equations that do not require the
-WPI, the sample extends back to 1980:Q1.  Capital-stock accumulation
+The model of record is estimated block by block on the 2026Q2 data vintage.  The PAC hosts'
+nonlinear least-squares fits use 1996:Q2--2026:Q2 (121 quarterly observations after the lags
+the expectation terms need); the OLS and SUR blocks (fiscal, imports, the policy rule, wages)
+use 1995:Q1--2026:Q2 (124 to 126 observations).  Each block report prints its sample beside
+every estimate and, since row DB2.2, the native estimate against each carried value with its
+$t$-statistic (\texttt{evidence/db2/anchor\_tests.md} under the deployment-blockers programme).
+Equations estimated on hours per worker exclude 2020--21, where the full-sample fit is not
+identified (ruling R138).  The baseline is launched at the last observed quarter, 2026:Q2.  Capital-stock accumulation
 equations use annual data from ABS 5204 (Net Capital Stock, Table~63;
 GFCF by Industry, Table~64), disaggregated to quarterly frequency by the
 proportional Denton method using ABS 5625 (Private New Capital Expenditure)
@@ -70,23 +72,50 @@ not recorded in the committed codebase.\footnote{%
   house-price coefficients therefore rest on ABS-sourced levels from 2003
   onwards.}
 
-For the ten forecast observables used in the Dynare estimation step
-(\texttt{archive/estimation\_data.mat}), the common sample extends to
-2024:Q4 following a 2026-06-28 re-pointing of consumption
-(\texttt{A2304081W}) and non-mining investment (Denton series from ABS
-5625/5204) away from the earlier stale FRED proxies.  Three of the ten
-observables --- the Australian output gap (\({\hat{y}}_{\mathrm{AU}}\)),
-the US output gap (\({\hat{y}}_{\mathrm{US}}\)) and the trend-GDP growth
-deviation (\(\dot{\bar{y}}_{\mathrm{gap}}\)) --- are filter constructs
-(Hamilton or Hodrick--Prescott gaps), not raw downloads.
+\subsection{The 2026Q2 vintage and its constructed inputs}
+\label{app:data:vintage}
+
+The blocks read the raw ABS and RBA workbooks through one consolidated file per frequency
+(\texttt{data/model\_data\_quarterly.csv} and \texttt{model\_data\_annual.csv}, written by
+\texttt{build\_model\_data.m} from a manifest that names each series' source) and a short list
+of derived files written by named builders; \texttt{data/DATA\_DICTIONARY.md} lists both and is
+generated from the tree, so it cannot drift from what the model reads.  Seven inputs must
+advance at each vintage (\texttt{auspac/QUARTERLY\_UPDATE\_PROCEDURE.md}).  Four of them are
+constructed rather than downloaded, and each construction is stated here because it is part of
+the data:
+\begin{itemize}
+\item \emph{The labour-market series} (unemployment, participation, labour force, hours per
+  worker, a non-farm capital stock): quarterly means of the monthly ABS~6202 series, hours per
+  worker as mean hours over mean employment, and capital as ABS~5204's all-industries net
+  capital stock less agriculture, annual (June) values interpolated linearly and continued at
+  the last annual step.  Built by \texttt{data/build\_labour\_macro\_series.py}, which
+  reproduces every committed cell.
+\item \emph{The US output gap}: CBO potential against real GDP while the FRED and CBO services
+  were reachable (to 2025:Q4); since then, carried forward with BEA real GDP growth (NIPA
+  series \texttt{A191RX}) and potential growing at the mean of its last four implied quarterly
+  growth rates (\texttt{data/build\_us\_ygap.py}).  BEA revises recent quarters at every release:
+  rebuilt on the October 2026 release the two carried quarters are 0.07 and 0.20 percentage
+  points higher than the values the model was estimated on, a vintage difference that is
+  disclosed rather than overwritten (a changed input is a model change).
+\item \emph{World demand}: the trade-weighted import volumes of Australia's partners, rebuilt from
+  OECD national accounts and trade statistics and BEA where FRED is unreachable, with overlap
+  checks (\texttt{data/refresh\_wdr\_raw.py}, \texttt{data/build\_wdr\_observable.py}).
+\item \emph{The manual launch file} (\texttt{data/manual\_data\_quarterly.csv}): each column equals a
+  named ABS, RBA or BLS series exactly (GDP, consumption and compensation of employees from
+  ABS~5206; the cash rate and ten-year yield as quarterly means of RBA F1.1 and F2.1; US CPI
+  inflation from BLS \texttt{CUSR0000SA0}) or is growth-spliced onto its stored history
+  (employment, non-mining investment).
+\end{itemize}
+The Australian output gap and the trend-growth deviation are filter constructs, not
+downloads, as in the feature reference.
 
 \subsection{Known data quality flags}
 \label{app:data:flags}
 
 The data audit conducted in June~2026 identified several series where the
 production pipeline reads a series type other than the intended one.  We
-document the most consequential here; fuller detail appears in
-\texttt{data/DATA\_DICTIONARY.md}.
+document the most consequential here; fuller detail appears in the audit's snapshot,
+\texttt{research/audits\_reviews/DATA\_DICTIONARY\_2026-06-22\_snapshot.md}.
 
 First, the dwelling-investment series used as an absorption-demand weight in
 the imports error-correction equation previously read ABS column~12 of
@@ -146,8 +175,10 @@ Section~\ref{sec:properties}.
 \subsection{Series inventory}
 \label{app:data:inventory}
 
-Table~\ref{tab:data_series} lists the 118 series in the estimation and
-calibration pipeline, organised by domain.  Columns report the ABS or RBA
+Table~\ref{tab:data_series} lists the 118 series of the June~2026 audit of the estimation and
+calibration pipeline, organised by domain; the model of record reads a subset of them through the
+consolidated files, and the generated \texttt{data/DATA\_DICTIONARY.md} lists exactly which, with
+each series' first and last observation and its readers.  Columns report the ABS or RBA
 series identifier, description, source file and catalogue reference,
 the transformation applied before estimation, and the published series type
 (Seasonally Adjusted, Original, or Trend).  Footnotes flag the instances
