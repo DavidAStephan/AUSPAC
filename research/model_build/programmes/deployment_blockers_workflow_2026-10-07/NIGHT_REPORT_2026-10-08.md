@@ -70,3 +70,27 @@ with the placeholder `'<dynare>'`; the battery's export leg had failed silently)
 the eps_i/eps_g/eps_s comparator families, the six examples on the new DISCLOSURES) ran after; see §1.-754 for the final guard line.
 **Next row:** DB5.6 (R198, the real-wage leg to the employment target), which re-mints the employment hat under the same hold.
 
+## Night 2 (2026-10-08 14:30 → 2026-10-09 00:40): the DB1 phase close and the tool rows
+
+**Committed and pushed:** 0ee91a84 (the phase close + DB7.2 + DB6.5 + DB7.6), 3d1deb5b (DB2.2 + DB7.3 + DB4.1 diagnosis), 562290bf (DB2.4
++ three scopes). The record is unchanged: 8234b53d3a93.
+
+| row | result | register |
+|---|---|---|
+| DB1.T3 phase close | DB1C1 record tier NO KILL; ten PHASE reports pass; comparator 38 batches / 194 cells (one memory-starved batch re-run); overlays + summary regenerated; a §1.-735 rename regression in the comparator map repaired; sweep 35/35 | §1.-761 |
+| DB7.2 | the guard sweep has one verdict line, exits non-zero, with an owned expiring allow-file and a self-test | §1.-758 |
+| DB6.5 | `auspac/OPERATOR_GUIDE.md`; fresh-reader test passed on all three questions | §1.-759 |
+| DB7.6 | gitignore rewritten (ignored set verified identical); runner logs under `auspac/ledger/logs/`; the personal e-mail replaced | §1.-760 |
+| DB7.3 | vintage smoke test PASS on the record (tightest bar 3.1 of 4 s.d.); the 2022Q2 re-fit cannot even pass its pilot | §1.-762 |
+| DB4.1 | DIAGNOSED: the 2022Q2 re-fit aborts in the history replication on the price-level chain; **ruling R-DB4.1 owed** (recommend (c): disclose, run the 18 missing origins on the record's estimates) | §1.-762 |
+| DB2.2 | anchor tests in every block report: the AU data reject 13 of 23 testable carried values at 5 %, incl. the six testable ported EC speeds | §1.-763 |
+| DB2.4 | EC-speed profiles: employment's and dwellings' ports outside the 95 % sets (ratios 102, 133), non-mining investment's inside; **R-DB2.5 askable** (recommend keep-and-disclose; employment's 0.047 the one R89 candidate) | §1.-764 |
+| DB2.6 / DB5.3 / DB4.3 | scoped (`SCOPE_DB2_6.md`, `SCOPE_DB5_3.md`, `SCOPE_DB4_3.md`); DB5.3 is **owed to you** (build or disclose; recommend build) | — |
+
+**Also fixed tonight:** the DB1.4 declaration amendment renumbered to 8 (an Amendment 7 existed); `run_origin.sh`'s clone paths (every T2 origin
+build had aborted since the §1.-733 reorganisation); two defects in new probes caught by their own first runs.
+
+**Decisions owed by you:** R-DB4.1 (a/b/c), R-DB2.5 (per host), DB5.3 (build under the scope, or leave disclosed), DB7.4 (a second machine),
+DB9 (Amendment 9 at the end). **Open rows:** DB2.6 (next MATLAB row, half a day), DB4.3, DB5.3 (if ruled), DB6.2 (the paper re-target, the
+largest remaining item), DB7.5, DB8, DB9.
+
