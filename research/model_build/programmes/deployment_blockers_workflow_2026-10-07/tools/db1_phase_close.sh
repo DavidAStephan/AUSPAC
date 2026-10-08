@@ -18,7 +18,8 @@ for s in $REPO/auspac/scenario/specs/PHASE_*.json; do n=$(basename $s .json); zs
 python3 auspac/aux/check_scenario_tool.py 2>&1 | tail -1 | cut -c1-200 >> "$LOG"
 echo "---- $(date '+%H:%M:%S') (3) the full comparator re-run (run_rerun_ir10.sh) | swap: $(sysctl -n vm.swapusage)" >> "$LOG"
 zsh $HERE/run_rerun_ir10.sh > "$DB/evidence/db1/phase_close_comparator.log" 2>&1
-grep -c "batch .* exit" "$DB/evidence/db1/phase_close_comparator.log" >> "$LOG"; grep -h "failed" "$DB/evidence/db1/phase_close_comparator.log" | awk '{f+=$(NF-3)} END{print "total failed rows across batches: " f}' >> "$LOG" 2>/dev/null
+grep -c "batch .* exit" "$DB/evidence/db1/phase_close_comparator.log" >> "$LOG"; grep -h "VERDICT OK" "$DB/evidence/db1/phase_close_comparator.log" | awk '{for(i=1;i<=NF;i++) if($i=="failed,") f+=$(i-1)} END{print "total failed rows across batches: " f+0}' >> "$LOG" 2>/dev/null
+echo "EMPTY batches (DB9.2, §1.-767): $(grep -c 'VERDICT EMPTY' "$DB/evidence/db1/phase_close_comparator.log")" >> "$LOG"; grep -h "COMPARATOR CHAIN:" "$DB/evidence/db1/phase_close_comparator.log" >> "$LOG"
 ( cd $HERE && python3 merge_batches.py --only ir10_ > "$DB/evidence/db1/phase_close_merge.log" 2>&1 && python3 overlay_irfs.py > "$DB/evidence/db1/phase_close_overlays.log" 2>&1 && python3 summarise_overlays.py > "$DB/evidence/db1/phase_close_summary.log" 2>&1 ); tail -2 "$DB/evidence/db1/phase_close_merge.log" >> "$LOG"; tail -1 "$DB/evidence/db1/phase_close_overlays.log" >> "$LOG"; tail -1 "$DB/evidence/db1/phase_close_summary.log" >> "$LOG"
 echo "---- $(date '+%H:%M:%S') (4) guard sweep" >> "$LOG"
 zsh auspac/aux/run_guard_sweep.sh > "$DB/evidence/db1/phase_close_sweep.log" 2>&1; grep -c "PASS" "$DB/evidence/db1/phase_close_sweep.log" >> "$LOG"; grep -i "FAIL\|NOT MEASURED" "$DB/evidence/db1/phase_close_sweep.log" | cut -c1-160 >> "$LOG"

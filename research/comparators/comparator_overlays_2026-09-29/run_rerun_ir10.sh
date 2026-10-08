@@ -10,10 +10,12 @@ HERE=$REPO/research/comparators/comparator_overlays_2026-09-29
 LOG=$HERE/batch_logs; mkdir -p $LOG
 M=/Applications/MATLAB_R2026a.app/bin/matlab
 export PF_SETUP_CACHE=1
+# DB9.2 (register §1.-767): a batch that wrote NO rows or no DONE token prints VERDICT EMPTY -- an incomplete artefact is not a measurement
+# (the W5 MCE batch wrote 0 rows under paging at the DB1 phase close and the "0 failed" tally missed it, §1.-761); the closing summary counts them.
 run_batch() {
   echo "[$(date '+%H:%M:%S')] batch $2 ($1): ${3:-ALL}"
   COMPARM_REGIMES=$1 COMPARM_SUFFIX=$2 COMPARM_ONLY=${3:-} caffeinate -i $M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); addpath('$HERE'); cd('$REPO/auspac/model'); comparator_arms_probe" > $LOG/$2.log 2>&1
-  echo "[$(date '+%H:%M:%S')] batch $2 exit $? : $(grep -c 'relres\|^R0 ' $HERE/comparator_arms_report_$2.txt 2>/dev/null) rows, $(grep -c 'FAILED\|REFUSED\|ABSENT' $HERE/comparator_arms_report_$2.txt 2>/dev/null) failed, DONE=$(grep -c 'COMPARATOR ARMS PROBE: DONE' $HERE/comparator_arms_report_$2.txt 2>/dev/null)"
+  echo "[$(date '+%H:%M:%S')] batch $2 exit $? : $(grep -c 'relres\|^R0 ' $HERE/comparator_arms_report_$2.txt 2>/dev/null) rows, $(grep -c 'FAILED\|REFUSED\|ABSENT' $HERE/comparator_arms_report_$2.txt 2>/dev/null) failed, DONE=$(grep -c 'COMPARATOR ARMS PROBE: DONE' $HERE/comparator_arms_report_$2.txt 2>/dev/null) | VERDICT $( r=$(grep -c 'relres\|^R0 ' $HERE/comparator_arms_report_$2.txt 2>/dev/null); d=$(grep -c 'COMPARATOR ARMS PROBE: DONE' $HERE/comparator_arms_report_$2.txt 2>/dev/null); if [ "${r:-0}" = 0 ] || [ "${d:-0}" = 0 ]; then echo EMPTY; else echo OK; fi )"
 }
 typeset -A B
 B[ENDO1]="mon_100bp,mon_m100bp,mon_100bp_ant20"; B[ENDO2]="wdr_1pct_permanent,tp_100bp_rho06,costpush_gdpd1pp_fiscfix"
@@ -35,3 +37,6 @@ run_batch R0 ir10_r0
 for b in $ORDER FG; do run_batch MCE ir10_mce_$b "${B[$b]}"; done
 for b in $ORDER; do run_batch HY ir10_hy_$b "${B[$b]}"; done
 echo "[$(date '+%H:%M:%S')] ALL IR1 BATCHES DONE"
+# DB9.2 (register §1.-767): one closing verdict -- every batch report of this prefix re-counted; an EMPTY one (no rows or no DONE token) FAILS the chain.
+NE=0; NF=0; NB=0; for r in $HERE/comparator_arms_report_ir10_*.txt; do NB=$((NB+1)); rr=$(grep -c 'relres\|^R0 ' $r); dd=$(grep -c 'COMPARATOR ARMS PROBE: DONE' $r); ff=$(grep -c 'FAILED\|REFUSED\|ABSENT' $r); NF=$((NF+ff)); if [ "$rr" = 0 ] || [ "$dd" = 0 ]; then NE=$((NE+1)); echo "EMPTY batch report: $(basename $r)"; fi; done
+if [ $NE = 0 ]; then V=PASS; else V=FAIL; fi; echo "COMPARATOR CHAIN: $NB batch reports, $NF failed rows, $NE EMPTY -- VERDICT $V"
