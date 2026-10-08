@@ -127,3 +127,12 @@ regime table says so in its footnote, generated. The CLAUDE.md closed item (the 
 | DB7.5 | **scripted builders for the two hand-maintained inputs + a generated data dictionary.** `data/build_labour_macro_series.py` reproduces every walled cell of the committed labour file (the capital column turned out to be 5204 all-industries net capital stock minus agriculture, exact on every June). `data/build_us_ygap.py` codes the §1.-700 carry-forward; rebuilt on today's BEA vintage the two carried quarters come out 0.07 / 0.20 pp higher than stored (disclosed; nothing overwritten — a changed input is a model change). `data/DATA_DICTIONARY.md` is generated (`make_data_dictionary.py`, Check DICT in the sweep); the June audit snapshot is archived | §1.-769 |
 
 **Still owed by you:** unchanged (R-DB4.1, R-DB2.5, DB5.3, DB7.4, DB9). **Open rows:** DB5.3 (if ruled), DB6.2 (the paper), DB9.
+
+## Night 2, continued (02:20 → 02:40): DB6.2 appendices F and G (§1.-770)
+
+The paper's solution appendix (F) and forecast-validation appendix (G) now describe the model of record instead of the frozen reference:
+F states how each regime is solved and what every battery tests, with the m=1 wedge and what is not established; G reports the dd
+evaluation as pre-registered (incomplete, unfavourable) and the four episode replications in one table. The PDF builds; Checks PATHS, I
+and P pass. The section rewrite (S02–S10, S03), Appendix E and the deck remain: that is the multi-session part of DB6.2.
+
+**Still owed by you:** R-DB4.1, R-DB2.5, DB5.3, DB7.4, DB9 (Amendment 9). **Open rows:** DB5.3 (if ruled), DB6.2 (the sections), DB9.

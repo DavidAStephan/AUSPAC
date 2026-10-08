@@ -1,278 +1,149 @@
-%% F_solution.tex — Appendix F: Solution and Diagnostics
-%% Sources used in this session:
-%%   dynare/gates/check_bk_report.txt, check_bk_report_regime1.txt, check_bk_report_regime2.txt
-%%   dynare/gates/check_bk.m, check_bk_var.m
-%%   dynare/pins/CURRENT_IRF_PINS.txt
-%%   paper_sections/16-identities-neutrality.md §16.2, 16.5, 16.7
-%%   paper_sections/17-model-properties.md §17.1
-%%   paper_sections/02-at-a-glance.md §2.1, 2.4, 2.5
+%% F_solution.tex — Appendix F: Solution and Diagnostics (the dd model of record, auspac/)
+%% RE-TARGETED 2026-10-09 (row DB6.2 F, register §1.-770) from the feature reference's text to the model of record. Sources, all
+%% pointers to artefacts that regenerate: research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/stability_statement.md
+%% (DB4.8, "in these words"); auspac/probes/{scale_ladder_report.txt, lr_neutrality_report.txt, pf_phase2_report.txt, mce_wedge_report.txt,
+%% class_table_report.txt}; auspac/parity/equivalence_battery.m; auspac/BATTERY_TIERS.md. The reference's own diagnostics (REGIME flags,
+%% Blanchard--Kahn gates, eigenvalue bounds) are frozen with it (archive/, register §1.-695) and summarised in one subsection below; the
+%% previous text of this appendix is in the git history of this file.
 
 \section{Solution and Diagnostics}
 \label{app:solution}
 
-This appendix collects the technical diagnostics that underpin the three expectation
-regimes: the per-regime solution method and stability gate, the Blanchard--Kahn eigenvalue
-bounds, the identity-and-neutrality checks that confirm the five-way disaggregation is
-leak-free, and the two-class units doctrine that governs how estimated parameters enter the
-model file.
+This appendix states how the model of record is solved in each of its three expectation
+regimes, what is tested about each solution on every battery, and what those tests do not
+establish.  It is written as a stability \emph{statement} rather than a stability
+\emph{proof}: the model is nonlinear and is never linearised around a steady state, so the
+eigenvalue and Blanchard--Kahn apparatus of the feature reference (Section~\ref{app:solution:reference})
+does not apply to it, and the evidence is instead the measured behaviour of solved paths under
+walls that are asserted on every run.
 
 \subsection{Solution method by regime}
 \label{app:solution:method}
 
-The same \texttt{au\_pac.mod} source is compiled under three expectation regimes selected by
-the preprocessor flag \texttt{-DREGIME=N}.%
-\footnote{Toolchain: Dynare~7.0-arm64 \citep{juillard1996dynare,adjemian2024dynare},
-  MATLAB~R2026a.  The forward regimes are solved by Dynare's first-order perturbation
-  routine rather than by the stacked Fair--Taylor iteration \citep{fair1983solution} used
-  in FRBUS-class models; the two coincide to first order for the linear gap system solved
-  here.
-  One-liners: \texttt{check\_bk\_var} for the VAR regime;
-  \texttt{check\_bk} (default \texttt{-DREGIME=2}) for the Hybrid; and
-  \texttt{DYN\_FLAGS="-DREGIME=1"~\ldots~check\_bk} for full MCE.}
-The three differ only in which present-value (PV) objects are formed as model-consistent
-forward jumpers rather than frozen companion-VAR expansions.
+\paragraph{R0 (backward; the forecasting and scenario mode).}
+The joint model \texttt{auspac/model/consumption\_joint.mod} is simulated with Dynare's
+\texttt{simul\_backward\_model} (Dynare~7.0 \citep{adjemian2024dynare}, MATLAB~R2026a) from
+the data-launched baseline \texttt{auspac/parity/auspac\_baseline.m}: the last observed
+quarter supplies the initial conditions, the behavioural residuals are inverted on history and
+carried forward on the hosts (add-factored, as in ECB-MC's operational mode), exogenous trend
+drivers extrapolate at their measured drifts, and each quarter is solved as a system of
+nonlinear equations given the past.  Expectations are the belief layer's own forecasts, formed
+by the insulated belief VAR and the PAC expectation vectors, so the model has no forward
+variables and there is no terminal condition.  Every scenario and every forecast in this paper
+is produced in this mode unless its regime is named.
 
-\paragraph{VAR regime (\texttt{REGIME=0}, production default).}
-Every PV object and every PAC belief-expansion polynomial is computed from the insulated
-companion-VAR state vector; the model has no forward-looking variables (\texttt{maximum\_lead~=~0}).
-There is therefore no Blanchard--Kahn (BK) condition to satisfy in the conventional sense.
-The correct stability object is the linearised backward transition
-$T = -J_0^{-1}J_{-1}$, where $J_{-1}$ and $J_0$ are the blocks of the dynamic Jacobian
-evaluated at the steady state.  We require two properties: (i) $\max|\mathrm{eig}(T)|\leq 1$
-(unit roots for the $I(1)$ trend levels, with no explosive mode), and
-(ii) the 100\,bp monetary IRF is sane in magnitude and mean-reverts.
-The magnitude bound is load-bearing: $\max|\mathrm{eig}(T)|\leq 1$ alone passes a model
-with catastrophic transient dynamics, because the $I(1)$ accumulators sit at $|\mathrm{eig}|=1$
-and are indistinguishable from an explosive mode by the eigenvalue condition alone.
-The gate script \texttt{check\_bk\_var.m} implements both checks; the VAR regime passes.
+\paragraph{MCE and HY (perfect foresight).}
+The full model-consistent regime (MCE) and the hybrid regime (HY; financial markets forward,
+behavioural hosts backward) are generated from the same joint model by
+\texttt{auspac/model/build\_joint\_mce.m} and solved as perfect-foresight problems over
+$T=200$ quarters: Dynare's stacked Newton solver on the whole path, called through
+\texttt{pf\_solve\_auspac.m} (MCE) and the ramp solver \texttt{pf\_solve\_ramp.m} (HY), each
+with a per-equation fallback.  The terminal condition is derived once at $2T=400$ as a fixed
+point of the model's own drift and held fixed; the no-shock path of each regime is solved on
+its own baseline and every published forward result is a deviation from it (the forward
+no-shock level is not a forecast, ruling R9-P).  A conditioned path is imposed either as
+announced at launch and fully believed, or as a sequence of one-quarter surprises
+(\texttt{auspac/scenario/condition\_path\_fwd.m}, \texttt{condition\_path\_surprise.m}; row DB8).
 
-\paragraph{Hybrid regime (\texttt{REGIME=2}).}
-The three financial-market PV objects --- the term-structure PV $pv_i$, the forward-UIP
-exchange-rate PV $pv_{i,uip}$, and the real mortgage-rate PV $pv_{r,lh,gap}$ --- are genuine
-forward jumpers; the real-side income PV $pv_{yh}$, the unemployment-gap wage-Phillips
-PV $pv_{u,gap}$, and all five PAC belief polynomials remain VAR-formed.
-With three forward variables ($n_{\exp}=3$), the standard Blanchard--Kahn condition
-requires exactly three unstable eigenvalues of the system pencil; the gate checks equality
-and additionally bounds the monetary IRF.  The Hybrid regime passes with
-$\max|\mathrm{eig}|=1.087599$, within the pre-specified band $[\,1,\,1.088043\,]$.%
-\footnote{The bound is not a round number chosen for convenience: \texttt{check\_bk.m} sets it
-  to $\max_j(1/\delta_j)\times(1+10^{-3})$ over the model's four discount factors, whose binding
-  member is $1/\beta_{uip}=1/0.92=1.086957$, giving $1.088043$.  The admissible headroom is
-  therefore the interval between $1.086957$ and $1.088043$, of width $1.087\times10^{-3}$ --- not
-  the interval from $1$.  The band is narrow in practice: at $\max|\mathrm{eig}|=1.087599$ the
-  committed model has already consumed $59.1$ per cent of that headroom, so a displacement of the
-  binding $\beta_{uip}$ jumper root of only $0.041$ per cent of its own level exhausts the
-  remaining $40.9$ per cent and fails the gate.  Worked example: restoring $\rho_s$ to the
-  \texttt{PVMODE\_iuip==1} branch of the $s^{gap}$ equation displaces the root by $0.154$ per cent
-  (to $1.089274$), overshooting the bound by $0.113$ per cent
-  (\texttt{research/sessions\_archive/session\_2026-07-30/A\_3141\_claim\_audit.md}).}
+\paragraph{The expectation term under perfect foresight.}
+In the forward regimes each PAC host's belief expectation is replaced by a one-lead recursion
+on the host's live target ($\mathrm{PE}_t=(1-\mathrm{ec})\,\beta\,\mathrm{PE}_{t+1}+\mathrm{ec}\,\Delta
+\tgt{y}_t$), a closed design choice, in place of Dynare's native order-$m$ PAC/MCE form on the
+mint's components.  The two forms are the same at $m=1$ exactly and differ at the shipped lags:
+on the 100\,bp policy-rate response the difference in the expectation term is of the same
+order as the native term itself for dwellings, business investment and employment, a fifth of it
+for consumption and a third for prices, and nil for mining
+(\texttt{auspac/probes/mce\_wedge\_report.txt}, row DB2.6).  The regime table of
+Section~\ref{sec:properties} carries that number in its footnote, read from the report.  The
+hand form also omits the growth-neutrality correction the backward hosts carry, so each forward
+regime's no-shock drift is its own; this is why R9-P publishes deviations only.
 
-\paragraph{Full MCE regime (\texttt{REGIME=1}).}
-All five PV objects and the PAC belief polynomials (which collectively contribute six characteristic roots)
-are forward jumpers, giving $n_{\exp}=11$.  The gate uses the same
-\texttt{check\_bk.m} script with \texttt{DYN\_FLAGS="-DREGIME=1"} and passes with
-$\max|\mathrm{eig}|=2.216785$, against an admissible bound of $2.221267$.
-An earlier diagnosis held that full MCE was intrinsically catastrophic on a trending-targets
-core; that finding is retired.  Two model changes resolved it: the explicit real-rate Euler
-channel in consumption was demoted, and the forward-UIP loading was normalised to a
-stationary present value.  Full MCE is bounded, determinate, and gate-passing on the current
-model.  It ships alongside the production VAR as a robustness and scenario option.
+\subsection{What is tested on every battery}
+\label{app:solution:walls}
 
-Table~\ref{tab:bk_summary} records the stability outcome for all three regimes.
+\paragraph{R0: reversion and long-run neutrality.}
+There is no eigenvalue or Blanchard--Kahn test anywhere in the model of record (no
+\texttt{stoch\_simul}, no \texttt{check}).  The stability evidence for R0 is measured
+reversion: on every arm of the shock-scale ladder (the policy rate at $\pm50$ to $\pm300$\,bp,
+commodity prices at $\pm5$ to $\pm40$ per cent, world demand at $\pm1$ to $\pm4$ per cent,
+government consumption at 1 to 4 per cent of GDP) GDP at $T=200$ is reported beside its peak
+(\texttt{auspac/probes/scale\_ladder\_report.txt}, row DB4.6), and the long-run probe's sixteen
+arms test exact neutrality at $T=200$: a permanent change in trend growth, population, the
+NAIRU or the inflation target moves every level one-for-one with no residual drift (classes
+LR1, LR2 and LR4 exact; the LR3 class, permanent relative-price shifts, carries disclosed
+slow-mode rows under ruling R100; \texttt{auspac/probes/lr\_neutrality\_report.txt}).  Linearity
+is stated as the ladder's validity range, outside which a scenario leg prints a warning.
 
-\input{tables/tab_F_bk_summary}
+\paragraph{MCE and HY: residual, terminal, horizon, negative control.}
+Uniqueness is not tested: a perfect-foresight solve finds a path, not the set of paths.  What
+is tested, on every battery: (i) the relative residual of the solved path on every equation,
+wall $10^{-10}$ (\texttt{pf\_phase2\_probe} leg~B, \texttt{pf\_monetary\_irf},
+\texttt{hyb\_monetary\_irf}); (ii) the terminal condition's fixed-point line in
+\texttt{pf\_phase2\_report.txt}; (iii) horizon insensitivity, leg~C ($T=200$ against $2T=400$,
+wall $10^{-3}$ on the reported window) and the re-solve of the published forward examples at
+$T=300$ and $400$ (row DB4.7); (iv) the cold negative controls: a guess-free solve must
+\emph{fail} the wall, so the wall is seen to fail.  The HY horizon ladder is a record-tier
+exhibit (\texttt{auspac/BATTERY\_TIERS.md}).
 
-\subsection{Eigenvalue bounds and the steady-state check}
-\label{app:solution:eigenvalues}
+\paragraph{Identities.}
+The expenditure and production measures of GDP are tied by construction: the statistical
+discrepancy is identically zero on every simulated path, and the nominal identities (the
+household and government accounts, the current account and net foreign assets) are exact
+accounting, asserted as identity-residual walls by the gate scripts rather than printed as
+diagnostics.  The five-way value-added partition (mining, non-mining market, non-market,
+dwellings, agriculture) aggregates exactly by its weights.  A failure of any identity wall is
+a stop, never a comparator (the register's ruling on bands against walls).
 
-In all three regimes the compiled steady state satisfies
-$\max|\text{static residual at \texttt{dr.ys}}| = 4.441\times10^{-16}$,
-confirming that the analytic steady-state model (gaps at zero, nominal anchors at their pins,
-growth-rate variables at their balanced-growth drifts) is an exact fixed point of the dynamic
-system.  This test replaces the Dynare-internal steady-state check, which is disabled when
-\texttt{nocheck} is set for the forward regimes; the tolerance is $10^{-6}$.
+\paragraph{Ties between the tools and the published responses.}
+Every scenario is tied to the fired shock and the fired shock to the published class table:
+a conditioned one-quarter $+100$\,bp policy-rate path must equal the directly fired
+\texttt{eps\_i} arm to $10^{-9}$ (wall C-EQ), and that arm's GDP peak must equal the published
+class-table cell to its printed precision (C-CT); in a surprise sequence the one-quarter
+surprise must equal the announced one-quarter path (C-EQ-S).  The class table
+(\texttt{auspac/probes/class\_table\_report.txt}) is itself regenerated by every battery and
+scored against the class bands, and the regime table of Section~\ref{sec:properties} is
+generated from it (Check~TT), so no response number in this paper is typed.
 
-The eigenvalue summary is as follows.  The VAR regime has $\max|\mathrm{eig}(T)|=1.000$,
-reflecting only the unit roots of the $I(1)$ trend levels --- no explosive mode is present.
-The Hybrid regime has $\max|\mathrm{eig}|=1.087599$, with exactly $n_{\exp}=3$ explosive
-eigenvalues matching the three forward jumpers (BK satisfied).  Full MCE has
-$\max|\mathrm{eig}|=2.216785$, with $n_{\exp}=11$ explosive eigenvalues matching the eleven
-forward-looking objects.  All three gates pass on Dynare~7.0-arm64 / MATLAB~R2026a.
-
-The regime ordering on the monetary trough is a model result, not a calibration target:
-the output-gap trough deepens from the purely backward VAR ($\gap{y}^{au}\,-0.369\%$ at Q8)
-through full MCE ($-0.410\%$ at Q7) to the Hybrid ($-0.415\%$ at Q8), because the
-three forward financial-market jumpers amplify the contractionary impulse and that
-amplification is not offset by real-side look-through in the Hybrid.
-The regime-ordering is documented in Section~11 and the IRF pins are in
-\texttt{CURRENT\_IRF\_PINS.txt}.%
-\footnote{The correct regime identities are anchored by the eigenvalue signatures
-  ($n_{\exp}=3$ is Hybrid, $n_{\exp}=11$ is full MCE) rather than by the IRF-artifact
-  filenames, which carry a now-resolved label transposition.}
-
-\subsection{Identity checks and machine-zero reconciliation}
-\label{app:solution:identities}
-
-AU-PAC carries two identity checks at machine precision.
-
-\paragraph{No-leakage check on the five-way GVA partition.}
-Aggregate potential output $\ln Q^N_t$ is the GVA-weighted sum of the five sector
-potentials.  An independent reconciliation variable re-sums the same potentials
-at the same weights:
-\begin{equation}
-\ln Q^{N,\mathrm{recon}}_t \;\equiv\;
-  \sum_{s\in\{m,\,nm,\,nmk,\,dw,\,ag\}} w^{QN}_s\,\ln Q^{N,s}_t.
-\label{eq:F:recon}
-\end{equation}
-Because the aggregate potential-growth law is defined as the identical weighted sum,
-\eqref{eq:F:recon} holds by construction and the wedge
-$\max_t|\ln Q^{N,\mathrm{recon}}_t - \ln Q^N_t|$ is at machine zero
-($\sim 10^{-13}$ across all shocks).  This confirms that no value added leaks across sector
-boundaries in the disaggregation.
-
-\paragraph{Steady-state residual.}
-The second check is the static residual reported in Section~\ref{app:solution:eigenvalues}
-($4.441\times10^{-16}$), which verifies that the analytic
-\texttt{steady\_state\_model} block is an exact fixed point of the nonlinear equation
-system, with no residual that would ordinarily require a numerical Newton solve.
-
-\paragraph{GDP-P $=$ GDP-E reconciliation diagnostic.}
-A third diagnostic --- not a restriction --- is the statistical-discrepancy gap
-$sd\_gap_t = \gap{y}^{E}_t - \gap{y}^{au}_t$,
-where $\gap{y}^{E}$ is the expenditure-side output gap error-correcting to the
-production-side $\gap{y}^{au}$ at speed $\theta_E=0.10$.
-Because the expenditure accumulator error-corrects to the production aggregate,
-$sd\_gap$ remains bounded and stationary (steady-state zero) and constitutes an observable
-gross-versus-value-added wedge.  Under a pure monetary shock mining is inert and
-$sd\_gap\approx 0$; under the commodity shock the two measures move together and close
---- GDP-E $+0.29\%$ versus GDP-P $+0.17\%$ --- confirming that the nominal overlay
-disturbs nothing and any residual demand/supply leak is made visible.
-
-\subsection{Growth-neutrality}
-\label{app:solution:growth_neutral}
-
-Growth-neutrality is the property that a permanent shift in trend growth raises each
-endogenous level one-for-one with no residual drift.  For the five PAC behavioural blocks
-it is delivered by the adding-up restriction
-\begin{equation}
-b_0 + \textstyle\sum_k \mathrm{AR}_k + \omega + \mathrm{GN} = 1,
-\label{eq:F:gn}
-\end{equation}
-where $b_0$ is the error-correction speed, $\sum_k\mathrm{AR}_k$ the sum of lagged-difference
-coefficients, $\omega$ the h-vector expectation weight, and $\mathrm{GN}$ a computed
-growth-neutrality residual (not a free parameter).
-Table~\ref{tab:growth_neutral} reports the five-block accounting, regenerated from the
-live model by \texttt{archive/gates/check\_gn\_residuals.m}.  Because GN is the balancing term,
-the identity closes at any parameter vector and the residual's magnitude measures how much
-of the adjustment the trend-growth correction carries, not whether neutrality holds;
-the independent confirmation is the permanent-multiplier catalogue below.
-
-\input{tables/tab_F_growth_neutral}
-
-Every regressor added since the baseline construction --- the wealth and property-income
-channels, the NAIRU/participation/hours labour-supply margins, the Tobin-$Q$ capital
-accelerator, and the net-equity wealth composite ---
-is a stationary deviation pinned to zero at steady state, so it vanishes identically on the
-balanced-growth path and adds nothing to the GN residual.  The non-PAC blocks are neutral
-by inspection: the deflator ECMs have unit-summing contemporaneous inflation coefficients;
-the wage Phillips curve (with $\lambda_w=0.4979$, $\gamma_w=0$) carries the unit sum through
-the own-lag and the inflation-anchor term; and the mining capacity ratchet inherits trend
-growth one-for-one.
-
-The long-run coherence catalogue (verified directly on the production-VAR model, and
-regenerated into \texttt{CURRENT\_IRF\_PINS.txt} by \texttt{archive/pins/repin\_irf.m}) is:
-a permanent $+1\%$ population raises GDP by $+0.990\%$ at horizon 200, leaving per-capita
-output unchanged; a permanent $-1$\,pp NAIRU raises GDP by $+1.05\%$ via the effective
-labour-supply correction $(1-u^*)$; a permanent $+1\%$ in trend hours raises GDP by
-$+0.992\%$; and a permanent $+1\%$ Harrod-neutral TFP innovation raises GDP by $+0.988\%$
-with long-run employment unchanged, consistent with labour-augmenting technology and a
-desired capital-output ratio $k^*\to 0$.
-
-\subsection{Money-neutrality}
-\label{app:solution:money_neutral}
-
-Money-neutrality rests on two constructs.  First, the hysteresis parameter is set to
-$\lambda_{hyst}=0$ and is not to be restored: with it dead, no transitory gap touches
-potential, and the model is long-run neutral by construction.
-Second, the FX-bearing price-level accumulators are built as random walks off the gap
-manifold:
-\begin{equation}
-e^{level}_t = e^{level}_{t-1} + \varepsilon^{e,perm}_t
-  + \bigl(100\,(s^{gap}_t - s^{gap}_{t-1})
-    + (s^{bar}_t - s^{bar}_{t-1})\bigr).
-\label{eq:F:elevel}
-\end{equation}
-Under a monetary shock $\varepsilon^{e,perm}$ is absent and the commodity-price trend
-$s^{bar}$ is unmoved, so the only contribution to $e^{level}$ is the cumulated stationary
-RER gap.  Because $s^{gap}$ is a mean-reverting AR with persistence $\rho_s=0.775$, the
-cumulated deltas net to zero and the FX level returns to its pre-shock value.  Every
-FX-bearing price level and every nominal aggregate then carries no permanent monetary
-level shift.
-
-Simulated confirmation: a 100\,bp tightening (production VAR) troughs at
-$\gap{y}^{au}\,-0.493\%$ at Q9 and $\ln Q\,-0.514\%$ at Q9, with all cyclical and
-inflation variables reverting within the simulation window.  At $H=200$ quarters $\ln Q$
-stands at $-0.002\%$, essentially zero.  (The $H=200$ figure quoted here and in
-Section~\ref{sec:properties} carries no pin in \texttt{CURRENT\_IRF\_PINS.txt}; it is
-read off the default production build, on which the pinned troughs $-0.4929$, $-0.5137$
-and $+0.9900$ reproduce exactly.)  The forward regimes \emph{dampen} the transient
-monotonically --- full MCE $-0.376\%$, Hybrid $-0.448\%$, VAR $-0.493\%$ --- without
-disturbing neutrality, because the expected-gap term premium eases financial conditions ahead
-of the trough while the RER accumulator still reverts.  The complementary permanent-FX experiment confirms real-neutrality: at Q200,
-$\ln Q$, $s^{gap}$ and $\gap{y}^{au}$ are all $\approx 0$, while border price levels
-move permanently at their estimated pass-through rates (border ERPT $0.57$--$0.81$,
-consumer ERPT $0.143$, domestic VA ERPT $0.025$).
-
-\subsection{The two-class units doctrine}
+\subsection{The units doctrine}
 \label{app:solution:units}
 
-Estimation and simulation work in two unit classes, and the mapping from estimated
-coefficients to model parameters is governed by a conversion rule applied consistently
-throughout \texttt{au\_pac.mod}.
+Estimation and simulation work in two unit classes.  \emph{Percent-class} objects (inflation,
+nominal interest rates, spreads, the percent-level price indices) are measured in percent per
+quarter and enter the equations as they are.  \emph{Fraction-class} objects (log-deviations,
+growth gaps, the unemployment gap, expenditure shares) are measured as fractions --- a 1 per
+cent deviation is the number $0.01$ --- and are displayed at $\times100$ for readability.  A
+cross-class coupling carries a \emph{visible} $\times100$ or $\div100$ bridge in the equation
+(the transfers leg of the household income equation and the slack term of the policy rule are
+two such bridges); an implicit rescaling inside a coefficient is the seam that produced
+repeated factor-of-100 errors in this project's history and is not permitted.  Estimated
+residual standard deviations entering fraction-class equations are divided by 100 so that
+shock standard deviations are in fraction units.
 
-\emph{Percent-class} objects (inflation rates, nominal interest rates, yield spreads)
-are measured in percent per quarter and enter the model equations as-is ($\times 1$).
-\emph{Fraction-class} objects (real log-deviations, growth gaps, expenditure shares,
-employment gaps) are measured as fractions --- a 1\,per\,cent deviation is the number
-$0.01$ --- and are displayed at $\times 100$ for readability but enter the model equations
-undivided.
+\subsection{The feature reference's diagnostics (frozen)}
+\label{app:solution:reference}
 
-A cross-class coupling --- one in which a percent-class right-hand-side variable drives a
-fraction-class left-hand-side, or vice versa --- carries an implicit $\times 100$ (or
-$\div 100$) unit bridge.  Two examples make the doctrine concrete.  The wage-Phillips
-slope $\kappa_w = 289.8781$ is a fraction-input, percent-output coupling: the unemployment
-gap enters in fraction units ($0.01$ per pp), the wage-inflation response is in
-percent-per-quarter, and $289.8781\times 0.01 \approx 2.90$\,\%/q per pp at the one-step margin
-(the actual effective slope is lower because it operates on the multi-period present-value
-$pv_{u,gap}$, giving $\approx 0.34$\,\%/q per 1\,pp of unemployment gap).
-Conversely, the live Taylor rule now carries the bridge explicitly: the native
-$\beta_u = 0.644$ (\%/q per pp) multiplies $100\,u^{gap}$, the same product as the
-pre-bridge literal $64.4$ on the raw fraction-class gap, so the effective response is
-$0.644$\,\%/q per pp, matching the belief-Taylor counterpart after impact-scaling.
-
-Estimated residual standard deviations entering fraction-class equations are divided by
-100 in the \texttt{shocks} block so that the shock standard deviation is in fraction units.
-Calibrated or declared parameters follow the same class convention as the equation in which
-they appear.  The doctrine is stated rather than buried because cross-class couplings are the
-natural source of numerical values that look anomalous until the unit conversion is
-recognised.
+The levels model this model was ported from, \texttt{archive/au\_pac.mod}, is frozen (register
+§1.-695) and its diagnostics are not re-run.  It was compiled under three regimes selected by a
+preprocessor flag, linearised around an analytic steady state, and gated by eigenvalue
+conditions: a bounded backward transition in its VAR regime and Blanchard--Kahn order in its
+hybrid and full-MCE regimes, with a monetary-IRF sanity bound on each.  Its gate reports,
+IRF pins and growth-neutrality tables are kept under \texttt{archive/gates}, \texttt{archive/pins}
+and \texttt{archive/paper} and are read only for comparison; none of them is evidence about the
+model of record.
 
 \subsection{What the solution diagnostics do not establish}
 \label{app:solution:notchecked}
 
-The checks reported above verify that the compiled system is \emph{solvable and internally
-consistent}: bounded transition dynamics or Blanchard--Kahn order in each regime, machine-zero
-static residuals, exact re-aggregation of the five-way partition, and growth and money
-neutrality.  They are silent on a distinct question --- whether the model's parameters are
-identified by the data used to estimate them.  AUSPAC does not carry a formal system
-identification analysis of the kind developed by \citet{iskrev2010identification} or
-\citet{komunjer2011dynamic}: the behavioural coefficients are estimated equation by equation
-by (iterative) OLS rather than by the full-system likelihood methods applied to open-economy
-models by, for example, \citet{adolfson2007bayesian}, so the rank and order conditions those
-tests evaluate are not the conditions under which the estimates here were obtained.
-Identification is instead handled at the level of the individual equation and disclosed
-parameter by parameter --- estimated where the equation-level regression identifies the
-coefficient, imposed where theory supplies the restriction, and calibrated with disclosure
-where neither does (Appendix~\ref{app:parameters}).  A system-level identification analysis
-would be a natural companion to any move toward full-system estimation and is not attempted
-here.
+The walls above verify that each solution is \emph{internally consistent and well behaved}:
+residuals at the wall, exact identities, reversion and exact long-run neutrality, horizon
+insensitivity, and the ties between tools and published responses.  They are silent on three
+distinct questions.  First, uniqueness of the perfect-foresight paths is not tested; no
+determinacy or saddle-path count is claimed, and no stochastic simulation is run.  Second,
+whether the model's parameters are identified by the data: the behavioural coefficients are
+estimated block by block (nonlinear least squares for the PAC hosts, OLS and SUR for the rest),
+not by a system likelihood, so the rank and order conditions of \citet{iskrev2010identification}
+and \citet{komunjer2011dynamic} are not the conditions under which the estimates were obtained;
+identification is handled at the level of the equation and disclosed parameter by parameter
+(estimated, imposed or calibrated; Appendix~\ref{app:parameters}), and every block report prints
+the native estimate against each carried value with its $t$-statistic (row DB2.2).  Third,
+forecast accuracy: Appendix~\ref{app:oos} reports it, and it is not favourable.
