@@ -53,7 +53,7 @@ g3 = g3 && strcmp(char(last), org); W('WALL3 cut-off/launch: launch %s, origin %
 % the forecast
 legf = getenv('FE_LEGS'); cond = ~isempty(legf);
 try
-    s0 = simul_backward_model(init, H, innov0); sim = s0;
+    s0 = auspac_simul_bw(init, H, innov0); sim = s0;   % ROW DB4.3: the production route
     if cond
         L = read_legs(legf);
         % the scenario loop (condition_path.m, the one copy) adds a LEVEL error to the residual; AU_G and AU_IG carry their residual in
@@ -77,6 +77,7 @@ catch e
     g5 = false; gc = false; W('WALL5 simulation error: %s\n', e.message);
 end
 V = {'AU_YER','AU_PQ','AU_U','AU_I_AU','AU_W','AU_U_GAP','AU_Y_GAP','AU_N_MKT','AU_N_TARGET','AU_UBAR','AU_N','AU_YEN','AU_PCOM_L','AU_WDR_L','AU_G','AU_IG','AU_YHAT_US','AU_I_US','AU_PI_US_GAP','AU_P_FUEL_USD_L','AU_YHAT_NM_DEM'};
+if ~isempty(getenv('FE_EXTRA')), V = [V, strsplit(getenv('FE_EXTRA'), ',')]; end   % ROW DB4.3 (register §1.-76x): extra columns for the episode replications (mining investment, the FX gap and level, non-mining output); absent = unchanged
 rq = (last-7):(last+H);
 if g5
     P = nan(length(rq), numel(V));   % numel of a dates object is 1
@@ -117,7 +118,7 @@ innov = full{M_.exo_names{:}};
 allv = [setdiff(M_.exo_names, R.name); M_.endo_names];
 dm = full{allv{:}};
 st = last - 7; win = sprintf('%s..%s', char(st), char(last));
-sim = simul_backward_model(dm(firstobservedperiod(dm):st-1), 8, innov(st:last));
+sim = auspac_simul_bw(dm(firstobservedperiod(dm):st-1), 8, innov(st:last));   % ROW DB4.3 (§1.-765): the production route (R180 fallbacks + the Newton helper); the plain call masked a 2008Q2/2003Q4 Newton failure as 'Undefined function'
 e = [max(abs(log(sim.AU_YER(st:last).data) - log(db.AU_YER(st:last).data))), ...
      max(abs(log(sim.AU_PQ(st:last).data)  - log(db.AU_PQ(st:last).data))), ...
      max(abs(sim.AU_U(st:last).data   - db.AU_U(st:last).data)), ...

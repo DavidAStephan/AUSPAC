@@ -18,7 +18,8 @@ warnings.filterwarnings('ignore', message='.*encountered in matmul')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FE = os.path.dirname(HERE)
-REPO = os.path.dirname(os.path.dirname(FE))
+REPO = FE
+while not (os.path.isdir(os.path.join(REPO, 'auspac')) and os.path.isdir(os.path.join(REPO, 'data'))): REPO = os.path.dirname(REPO)   # ROW DB4.3 (register §1.-765): the repo root by walking up -- the fixed dirname count broke at the §1.-733 move (research/forecasting/)
 HEAD = ['GDP_YE', 'CPI_YE', 'U', 'CASH']                      # the 4 headline variables (PREREG §4)
 SEC = ['GDP_QA', 'WAGE_YE', 'U_RAW', 'CASH_RAW']              # pre-registered secondaries
 HS = [1, 2, 4, 8]

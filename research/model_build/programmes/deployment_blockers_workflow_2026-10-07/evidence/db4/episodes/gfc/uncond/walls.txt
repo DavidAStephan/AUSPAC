@@ -1,0 +1,29 @@
+forecast_eval_origin | origin 2008Q2 | tier T0 | start 2026-10-09 00:35:12 | H 12
+model sha1 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+cal: # auspac/parity/rebase_calibration.txt -- WRITTEN by auspac/probes/unconditional_close.m, READ by auspac_baseline (res_carry=rebase). NEVER hand-edit. | # The steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0, AU_U_GAP = 0 and, since ROW IG2 (register 1.-539), AU_YHAT_NM_DEM = 0 via MUP (register 1.-489 / 1.-492). | YUP_REF=-0.0292164512376 | NADD_REF=-0.00302772530233 | terminal_REF_Y_GAP_pct=+0.000986 | terminal_REF_U_GAP_pp=+0.000392 | MUP_REF=-0.0117547402664 | terminal_REF_YHAT_NM_DEM_x100=-0.002354 | MUP=-0.0118865886606 | terminal_YHAT_NM_DEM_x100=+0.001268 | YUP=-0.029307112884 | NADD=-0.00298707431936 | model_md5=d752f860a0108154903bff3042e24fd9 | T=200 | passes=11 | terminal_Y_GAP_pct=-0.003094 | terminal_U_GAP_pp=-0.000121 | stamp=2026-10-08 07:17:32 | 
+env: AUSPAC_DATA_END=[] AUSPAC_LAUNCH=[2008Q2] AUSPAC_RES_CARRY=[] AUSPAC_SOLVE_ALGO=[] solve_algo 4
+auspac_baseline: AUSPAC_LAUNCH -- launch moved to 2008Q2 (trend drifts still from the whole dbase)
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.040638 (launch gap removed, +YUP -0.029307), NADD -0.002987
+  AU_HH_COR      D =  -0.0341  mode T  add-factor = -0.034061 on res_AU_HH_OCOR
+  AU_IB_M        D =  +0.1351  mode T  add-factor = +0.135107 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.0665  mode T  add-factor = +0.066545 on res_AU_IB_NM_O
+  AU_IH          D =  +0.0227  mode T  add-factor = +0.022737 on res_AU_IH_O
+  AU_X_NR        D =  -0.0048  mode T  add-factor = -0.004764 on res_AU_X_NR_O
+  AU_M           D =  -0.0713  mode T  add-factor = -0.071294 on res_AU_M_O
+  AU_G           D =  -0.0708  mode T  add-factor = -0.070792 on res_AU_G_O
+  AU_IG          D =  -0.1425  mode H  add-factor = -0.007124 on res_AU_IG
+  AU_RW_L        D =  -0.0153  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.0497  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0351  employment-target launch add-factor +0.035144 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.925060
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -2.8040 $bn into the market level, AU_QADJ_NM -0.010640) and MUP -0.011887
+calibration source matches the model: 1
+WALL3 cut-off/launch: launch 2008Q2, origin 2008Q2 : 1
+WALL4 inversion: max err 8.953e-10 over 2006Q3..2008Q2 (log for AU_YER/AU_PQ, abs for AU_U/AU_I_AU) : 1
+launch: AU_U 3.6769  AU_U_GAP -1.7873  D_n = AU_N_TARGET - log AU_N_MKT +0.000000  | forecast AU_U_GAP peak (h<=12) +0.1878
+WALL5 finite: 1
+elapsed 8.6 s
+FE_DONE 2008Q2 T0 2026-10-09 00:35:12 WALLS PASS

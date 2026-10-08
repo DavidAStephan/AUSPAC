@@ -14,6 +14,13 @@ Each row of the matrix in §2 says "usable" or "not fit"; this section says why 
   price lags, the rule's smoothing, the growth legs); 3 have no estimator in their block. Nothing is adopted from the tests (R89 governs
   adoption; DB2.4/DB2.5 carry the rejected ports to the principal). Read every speed of adjustment as a class choice the data dispute. The profile of the NLS objective over the EC speed (DB2.4, §1.-764) sharpens it: employment's and dwellings' ported speeds lie outside their 95 % likelihood sets (the data want 0.05–0.10 where the model carries 0.50–0.54), non-mining investment's lies inside; the principal's ruling R-DB2.5 decides whether the two rejected speeds stay as class values (disclosed) or are re-estimated.
 
+- **Episode replications (DB4.3, §1.-765; `evidence/db4/episodes/SUMMARY.md`):** launched at the origin with the outturn drivers imposed, the record
+  model reproduces the 2012 mining unwind in direction and size (mining investment within 22.5 % RMSE against 54 % for no-change) but
+  under-predicts the 2003–13 mining-investment surge by 62 % and lets the AUD appreciate too little (+3.6 pp on the NEER: the commodity-to-AUD
+  undershoot on history); in the GFC it gets unemployment right (0.35 pp RMSE) while over-predicting GDP growth (2.8 vs 0.9 for no-change)
+  and keeping the cash rate 3.2 pp above the RBA's cuts (the estimated rule does not deliver the 2008–09 easing); the pandemic launch cannot
+  run (negative residual demand at launch). These are in-sample replications on the record's estimates, not forecasts.
+
 ## 4. The forecast evaluation in four sentences (research/forecasting/forecast_evaluation_2026-10-01/REPORT.md, §1.-715..-717, §1.-731)
 On the 2010–2024 origins the recursive evaluation beat an AR benchmark in 3 of 16 variable–horizon cells and a no-change benchmark in none. Unemployment's RMSE was 3.3–7.5 times the AR's, from a launch dive that §1.-744 traces to the employment host's momentum term. The recursion could be run at 25 of 43 origins (pre-COVID only); every 2019Q2–2024Q2 origin fails in the price block's re-estimation (§1.-727). The record launch's T0 re-check (IR10.3) halves the unemployment errors at h = 1–4; the evaluation's headline is unchanged until N ≥ 39.
 

@@ -1,0 +1,21 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+forecast_eval_origin 2019Q4 T0: ERROR auspac_baseline: AU_REST_DEM terminal level must be positive to grow geometrically
+Error using assert
+auspac_baseline: AU_REST_DEM terminal level must be positive to grow
+geometrically
+
+Error in auspac_baseline (line 956)
+        assert(isfinite(lvl) && lvl > 0, 'auspac_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in forecast_eval_origin>one_origin (line 47)
+txt = evalc('[init, innov0, exon, last, desc] = auspac_baseline(H, struct(''res_carry'', ''rebase'', ''trend'', true));');
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in forecast_eval_origin (line 24)
+    try, one_origin(root, org, tier, out, H);
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
