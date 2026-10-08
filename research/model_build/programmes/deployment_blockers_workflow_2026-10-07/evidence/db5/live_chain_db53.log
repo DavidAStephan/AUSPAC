@@ -1,0 +1,43 @@
+DB5.3 LIVE START 08:42:39 | record blob 8234b53d3a9392df8ef3697b71ffbb3510f90bbf | swap: total = 7168.00M  used = 6039.50M  free = 1128.50M  (encrypted)
+record copy at /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_3_record/auspac
+apply_DB5_3: wrote /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/../../../../auspac/model/apply_import_income_gap.m, 2 builder call sites and the auspac_baseline reference fill
+---- 08:42:42 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob: 77c2f1ad926877221eadcebe3f44e65c5fc63d2f (clone 77c2f1ad926877221eadcebe3f44e65c5fc63d2f)
+---- 08:51:56 recalibration (live) + Check RC
+   -> AUSPAC_REBASE_YUP=-0.0293071129  AUSPAC_REBASE_NADD=-0.002987074295
+  S5 PASS: MUP -0.0118865886523, terminal market demand gap x100 +0.001268
+CHECK RC: PASS -- calibration fresh (model 33b53a0d1905, 2026-10-09 08:55:50): YUP -0.0293071128997, NADD -0.00298707429465; terminal AU_Y_GAP -0.003094 %, AU_U_GAP -0.000121 pp
+---- 09:00:24 T0 read (record copy vs live, after recalibration)
+baseline call: record 5.8 s, clone 20.2 s (the clone fills X_AU_RPREF from one extra backward simulation)
+C-Q1 (construction): max |clone - record| on the no-shock path, GDP/consumption/binv/employment/VA price (% of level), u-gap (pp): Q1-Q12 [1.21e-09 1.85e-09 3.71e-09 3.84e-09 7.67e-10 2.06e-07] | Q1-Q200 [7.35e-09 4.72e-09 9.67e-09 9.66e-09 2.38e-09 5.54e-07] (bar 1e-6) : true
+C-Q1 verdict: PASS
+EXPORT CONTROL: eps_tot_perm consumption h8 clone +0.5387 > 0 : true
+---- 09:01:47 mini (live)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 287 PASS, 1 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.154044  Q(T-40)   +0.150496  Q(T)   +0.087740    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.087740    FAIL MOVING HDEP
+---- 09:08:08 LANDING BATTERY DB5L1 | swap: total = 8192.00M  used = 6976.44M  free = 1215.56M  (encrypted)
+BATTERY KEY 90ffc7ecdd177af83a34c053706c003b994b0a2c (194 files; auspac/aux/battery_key.py; manifest auspac/ledger/DB5L1.keyfiles)
+BATTERY TIER landing
+== DB5L1 THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+  D0: FAIL (KILL) -- 1 new failure(s)
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+---- 10:06:24 guard sweep
+check_spiral_drift           CHECK SD (spiral drift): PASS
+check_frozen_reference       CHECK FZ: PASS -- 16 frozen files match the pin (frozen under §1.-732)
+----------------------------------------------------------------------------------------------------
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_data_dictionary: CHECK DICT (data dictionary): FAIL -- data/DATA_DICTIONARY.md differs from its generator; run python3 data/make_data_dictionary.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (7 finding(s))
+  ! check_sector_layer: CHECK SEC: NOT MEASURED -- the report was made on model d752f860a010, the live consumption_joint.mod is 33b53a0d1905; re-run auspac/run_sector_probe.sh
+GUARD SWEEP: 28 PASS / 8 non-PASS / 0 empty / 0 allowed (of 36) -- VERDICT FAIL   [2026-10-09 10:06]
+---- 10:06:45 the seven landing examples
+DB5.3 LIVE: STOPPED BY HAND 10:07:25 -- battery DB5L1 KILL on D0 (one new LR failure); the tree is reverted next

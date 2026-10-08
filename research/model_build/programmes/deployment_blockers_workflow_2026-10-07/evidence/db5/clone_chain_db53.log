@@ -1,0 +1,30 @@
+DB5.3 CLONE START 07:38:36 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_3_clone/AUSPAC | live record blob 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+clone ready 07:38:52
+apply_DB5_3: wrote /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_3_clone/AUSPAC/auspac/model/apply_import_income_gap.m, 2 builder call sites and the auspac_baseline reference fill
+---- 07:38:52 PILOT in the clone
+PILOT GATE: ALL PASS
+apply_import_income_gap: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db5_3_clone/AUSPAC/auspac/model/consumption_joint.mod -- import-in
+clone joint blob: 77c2f1ad926877221eadcebe3f44e65c5fc63d2f | X_AU_RPREF lines: 3
+---- 07:47:16 T0 read (C-Q1 construction stop, class arms; before recalibration)
+baseline call: record 8.6 s, clone 28.5 s (the clone fills X_AU_RPREF from one extra backward simulation)
+C-Q1 (construction): max |clone - record| on the no-shock path, GDP/consumption/binv/employment/VA price (% of level), u-gap (pp): Q1-Q12 [0 0 0 0 0 0] | Q1-Q200 [0 0 0 0 0 0] (bar 1e-6) : true
+C-Q1 verdict: PASS
+EXPORT CONTROL: eps_tot_perm consumption h8 clone +0.5387 > 0 : true
+DB5.3 T0: DONE
+---- 07:49:26 fuel arm oil_10pct_8q_ruleoff, R0/HY/MCE, clone
+IR_PROBE: DONE
+---- 08:15:26 fuel arm oil_10pct_8q_ruleoff, R0/HY/MCE, live
+IR_PROBE: DONE
+DB5.3 PURPOSE TEST -- arm oil_10pct_8q_ruleoff (imported fuel +10 % held 8 q, rule off); consumption % dev, h1..h12 and the mean
+  R0  record -0.0014 -0.0039 -0.0050 -0.0047 -0.0037 -0.0026 -0.0014 +0.0004 +0.0029 +0.0059 +0.0087 +0.0104 | mean +0.00047 | min -0.0050 @h3
+  R0  clone  -0.0014 -0.0183 -0.0277 -0.0331 -0.0363 -0.0380 -0.0386 -0.0382 -0.0367 -0.0333 -0.0294 -0.0260 | mean -0.02974 | min -0.0386 @h7
+  HY  record -0.0014 -0.0039 -0.0050 -0.0047 -0.0037 -0.0026 -0.0013 +0.0004 +0.0029 +0.0060 +0.0087 +0.0105 | mean +0.00049 | min -0.0050 @h3
+  HY  clone  -0.0014 -0.0183 -0.0277 -0.0331 -0.0363 -0.0379 -0.0386 -0.0381 -0.0367 -0.0332 -0.0293 -0.0259 | mean -0.02971 | min -0.0386 @h7
+  MCE record +0.0094 +0.0051 +0.0022 +0.0003 -0.0015 -0.0035 -0.0058 -0.0082 -0.0091 -0.0088 -0.0081 -0.0075 | mean -0.00296 | min -0.0091 @h9
+  MCE clone  -0.0074 -0.0187 -0.0269 -0.0325 -0.0368 -0.0403 -0.0433 -0.0457 -0.0458 -0.0442 -0.0418 -0.0393 | mean -0.03525 | min -0.0458 @h9
+CONTROL (record R0 mean) +0.00047 -- the bar measures something only if > 0: True
+PURPOSE (clone R0 mean < 0): -0.02974 : PASS
+  the term on the R0 NO-SHOCK path, max |value| over 200 q (log points of the income anchor): 3.760e-03
+  the term on the HY NO-SHOCK path, max |value| over 200 q (log points of the income anchor): 3.760e-03
+  the term on the MCE NO-SHOCK path, max |value| over 200 q (log points of the income anchor): 3.721e-03
+DB5.3 CLONE END 08:41:45

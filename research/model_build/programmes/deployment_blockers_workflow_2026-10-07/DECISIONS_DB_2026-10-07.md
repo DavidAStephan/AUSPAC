@@ -123,3 +123,11 @@ prereg, mini, battery, and the launch convention R184 re-read). Nothing is adopt
 - **R201 = R-DB2.5 (i):** keep-and-disclose every rejected ported EC speed, employment and dwellings included; employment's native 0.047 recorded as the one future R89 candidate, not opened.
 - **R202 = DB5.3:** build under SCOPE_DB5_3.md (LIVE row; purpose test = consumption falls on the fuel arm; C-Q1 zero by construction at Tier 0).
 - Not ruled: DB7.4 (stays PARKED on R194), DB9 (follows).
+
+**R-DB5.3 (asked 2026-10-09 after battery DB5L1, register §1.-774): re-land the import-price income channel?** DB5.3 passed Tier 0 exactly and its
+purpose test (fuel arm: consumption now FALLS, R0 mean −0.030 % vs +0.0005 %), then the landing battery killed it on ONE new long-run row,
+LR4/eps_pibar_perm/MCE/AU_KB_NM. **The test attached:** the row is smaller than the record's at every horizon (Q100 0.154 vs 0.216; Q200 0.088 vs
+0.099); it fails only R75's converging ratio |d200|/|d100| (0.57 > 0.5; the record's 0.46 passed); at T = 300 it PASSES on both models (DB5.3
+0.0104, record 0.0121), so it converges and T = 200 truncates it; its HY sibling (the pinned R143 member) HEALED. Options: (a) re-land with the
+row added to the R143 slow-capital family as OPEN-KNOWN in lr_pin (identical model: no new battery under R97; hand acts, disclosure 11
+rewritten, examples re-run); (b) leave the channel disclosed (disclosure 11 stands). **Recommended (a).**
