@@ -17,10 +17,11 @@
 % ⛔ THIS SCRIPT CHANGES NO MODEL SOURCE. It patches a BACKED-UP COPY of the GENERATED joint
 % model, measures, and restores it byte-for-byte, asserting the restore.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/m4a_hprobe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/m4a_hprobe.m')"
 %
 % Judge by probes/m4a_hprobe_report.txt's final token, never the exit code (§1.-66).
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));    % auspac

@@ -213,10 +213,19 @@ lb1_full = struct('cL1', cL1, 'tL1', tL1, 'cdy', cdy, 'tdy', tdy);
 lb1_x = employment_xcovid_nls(dbase, rangePAC, eparams_c);
 cL1 = lb1_x.cL1; tL1 = lb1_x.tL1; cdy = lb1_x.cdy; tdy = lb1_x.tdy;
 fprintf('employment ROW LB1 (R153): ex-2020Q1-2021Q4 conditional NLS au_n_dy %+.6f (t %.2f), au_n_pac_L1 %+.6f (t %.2f) | full-sample comparator au_n_dy %+.6f (t %.2f), au_n_pac_L1 %+.6f (t %.2f)\n', cdy, tdy, cL1, tL1, lb1_full.cdy, lb1_full.tdy, lb1_full.cL1, lb1_full.tL1);
+% ⚖ ROW DB1.4 / R195 (register §1.-753): HOLD_N holds the two estimated host coefficients at their record values (L169A, §1.-588) while the
+%   belief hat is re-minted (`kind dl`), because the conditional NLS reads pe_n_hat as a regressor and would otherwise move an estimated
+%   value through a specification row (verifier read (a), §1.-739). The native and conditional fits below are still computed and printed
+%   as comparators; re-opening the estimation is its own row under R89.
+HOLD_N = true; HOLD_L1 = 0.7979630648079559; HOLD_DY = 0.2313605526606332;
 L1_live = pprod('b1_n'); L1_tag = sprintf('b1_n, ported (ROW L1: conditional NLS %+.4f, t %.2f < 1.96)', cL1, tL1);
 if abs(tL1) >= 1.96, L1_live = cL1; L1_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f)', tL1); end
 dy_live = 0; dy_tag = sprintf('IMPOSED 0 (ROW L1: conditional NLS %+.4f, t %.2f < 1.96; ROW DP5 R142: regressor dlog AU_Q_NM)', cdy, tdy);
 if abs(tdy) >= 1.96, dy_live = cdy; dy_tag = sprintf('ESTIMATED (ROW L1, R89: NLS conditional on the fixed EC speed, t %.2f; ROW DP5 R142: regressor dlog AU_Q_NM, market GVA)', tdy); end
+if HOLD_N
+    L1_tag = sprintf('HELD at the record value (R195, §1.-753; conditional NLS here %+.4f, t %.2f)', cL1, tL1); L1_live = HOLD_L1;
+    dy_tag = sprintf('HELD at the record value (R195, §1.-753; conditional NLS here %+.4f, t %.2f)', cdy, tdy); dy_live = HOLD_DY;
+end
 fprintf('employment ROW DP5 (R142): growth leg on dlog AU_Q_NM; conditional NLS au_n_dy %+.6f (t %.2f), au_n_pac_L1 %+.6f (t %.2f); rangePAC %s..%s\n', cdy, tdy, cL1, tL1, char(rangePAC(1)), char(rangePAC(end)));
 port_n_host = struct('au_ecm_pac_n', pprod('b0_n'), 'au_n_pac_L1', L1_live, 'au_n_dy', dy_live);   % ROW L1 (register 1.-588)
 for fn = fieldnames(port_n_host)', set_param_value(fn{1}, port_n_host.(fn{1})); end

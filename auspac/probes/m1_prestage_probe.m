@@ -52,7 +52,7 @@
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 repo = fileparts(root);                                   % repo root
 dynareDir = fullfile(repo, 'archive');
-dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
+addpath(fileparts(fileparts(mfilename('fullpath')))); dynareMatlab = auspac_paths('dynare');   % ROW DB1.4 (§1.-754): the DB7.1 purge left the placeholder '<dynare>' here (apply_DB7_1.py); routed through auspac_paths
 report = fullfile(root, 'probes', 'm1_prestage_report.txt');
 m1fid = fopen(report, 'w');
 m1frep = @(varargin) fprintf(m1fid, varargin{:}) + fprintf(varargin{:});

@@ -1,6 +1,7 @@
 % run_gate_only — re-run the pilot gate against the already-built joint model
 % (steps 1-3 artefacts on disk). Recompiles consumption_joint (fast) to get M_.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

@@ -13,7 +13,7 @@
 \noindent
 Every value in the two tables below is read directly from \texttt{M\_.params} -- never
 transcribed by hand -- so a ``---'' placeholder for a live parameter is no longer a
-representable output: all \textbf{735} parameters in \texttt{dynare/au\_pac.mod} appear
+representable output: all \textbf{735} parameters in \texttt{archive/au\_pac.mod} appear
 exactly once, split into Table~\ref{tab:parameters} (599 parameters) and
 Table~\ref{tab:parameters-hvec} (the 136 belief-VAR $h$-vector weights, grouped by PAC block,
 which previously appeared only as an 11-row ``summary''). The prior hand-curated version of
@@ -21,7 +21,7 @@ this appendix published 295 of the then-663 parameters ($\leq$44.5\%) and, becau
 no code name in any row, had no join key to \texttt{M\_.params} at all -- so none of its four
 columns had ever been mechanically checked. Every row here begins with its code name in
 \texttt{typewriter} font next to the symbol, which is what makes the bijection and duplicate
-checks in \texttt{dynare/aux/check\_appendix\_tables.sh} possible for the first time.
+checks in \texttt{archive/aux/check\_appendix\_tables.sh} possible for the first time.
 
 Parameter status codes: \textbf{Est} = estimated by OLS/regression; \textbf{Cal} = calibrated
 from external source or theory with no direct AU estimation; \textbf{Imp} = restriction
@@ -40,21 +40,21 @@ one (\texttt{h\_pac\_ib\_m\_var\_pcom\_bar\_lag\_1}, added at the 1.-46 mining
 re-specification after the classification pass) and is otherwise classified, because the
 belief-VAR $h$-vector weights have a provenance stronger than any annotation --- they are
 machine-generated from the six auxiliary companion-VAR generators by
-\texttt{dynare/aux/regen\_hpac.m}, spliced by \texttt{patch\_hpac.m}, and regenerated and
+\texttt{archive/aux/regen\_hpac.m}, spliced by \texttt{patch\_hpac.m}, and regenerated and
 diffed on every Tier-3 Leg~A run, which makes them \textbf{Cmp} (derived from estimated
 parameters) as a matter of record rather than of judgement. The remaining 199 are not
 classifiable from the model file: their assignment-line and block comments carry no decisive
 provenance marker, so assigning them a code would be a guess presented as a fact. They are
 left explicitly unclassified until curated by hand. The proposal tooling
-(\texttt{dynare/aux/classify\_param\_status.py}, which emits the matched evidence string beside
-every proposal, and \texttt{dynare/aux/apply\_param\_status.py}, which refuses to overwrite an
+(\texttt{archive/aux/classify\_param\_status.py}, which emits the matched evidence string beside
+every proposal, and \texttt{archive/aux/apply\_param\_status.py}, which refuses to overwrite an
 existing status) is in the repository so that curation can proceed incrementally and be
 audited.
 A description cell reading \textsc{[undescribed]} means no curated description or rule exists
 yet; one followed by $\,{}^{\dag}$ was auto-harvested from the \texttt{.mod} assignment-line
 comment and should be reviewed for phrasing. Both are shrink-only pins tracked in
 \texttt{documentation/rdp/\_inventory/undescribed\_backlog.txt}; see
-\texttt{research/rdp\_fix\_2026-07-31/appendix\_completeness.txt} for the live counts.
+\texttt{research/paper\_rdp/rdp\_fix\_2026-07-31/appendix\_completeness.txt} for the live counts.
 
 Two parameters, \texttt{alpha\_s\_nfa} and \texttt{theta\_nfa}, are published below with their
 live calibrated values (0.002 and 0.05) but an explicitly undecided pairing: both entered the

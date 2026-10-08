@@ -5,8 +5,9 @@
 % $SCR/auspac/model/consumption_joint.mod (dynare() resets options_ on every compile, hence the
 % probe's own re-assert of the canonical solver triple).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('$SCR/auspac/probes/run_m4_auspac_sgap_legs_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('$SCR/auspac/probes/run_m4_auspac_sgap_legs_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));   % $SCR/auspac (self-resolved)

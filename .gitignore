@@ -344,3 +344,7 @@ auspac/probes/lr_neutrality_report.before_*
 #     under research/comparators/cross_model_comparison_2026-08-08/phase0/raw/ is. The blanket fred_*.csv rule at line 59 would otherwise drop it.
 !data/wdr_raw/
 !data/wdr_raw/*
+# DB programme (2026-10-07): ir_probe variable dumps (CSV, ~100 MB) are regenerable from the tagged arms; the S tables and decomposition .txt beside them are the records
+research/model_build/programmes/*/evidence/probe/
+# DB4.7: AUSPAC_FWD_T diagnostic horizon runs are never records (scenario_run_fwd.m writes out/<name>_T<T>/)
+auspac/scenario/out/*_T[0-9]*/

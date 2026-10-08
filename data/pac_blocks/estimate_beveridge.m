@@ -11,7 +11,8 @@
 % Labour force LF = E/(1-u/100); vacancy rate vr = 100*V/LF; unemployed U = LF*u/100; tightness th=V/U.
 % Trends: two-sided HP(1600) (project convention, pac_helpers/hp_filter.m).
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir,'data','pac_helpers'));
 
 % ---------- load ----------

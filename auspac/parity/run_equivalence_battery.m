@@ -1,8 +1,9 @@
 % run_equivalence_battery — the equivalence test (rule P51). Recompiles consumption_joint (fast),
 % then calls the exercise BY NAME with CWD = auspac/model. Writes NO sealed report.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_equivalence_battery.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/parity/run_equivalence_battery.m')"
 % Judge by parity/equivalence_report.txt's final token after the run settles, never the exit code.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

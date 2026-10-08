@@ -51,7 +51,8 @@
 % Output: data/pac_blocks/results_cpi_ecm_and_pic_lag.txt  (TRACKED provenance artefact)
 
 clc;
-proj = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+proj = auspac_paths('root');
 here = fullfile(proj,'data','pac_blocks');
 addpath(fullfile(proj,'data'));
 addpath(fullfile(proj,'data','pac_helpers'));

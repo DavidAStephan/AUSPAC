@@ -1,4 +1,5 @@
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare nls_employment.mod
 P = load('prep_employment.mat');
 set_param_value('rho_xn', min(P.rho_x,0.99)); set_param_value('cc_xn', P.c_x);

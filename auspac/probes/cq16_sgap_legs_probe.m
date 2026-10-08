@@ -14,7 +14,7 @@
 % auspac_baseline.m:70-72's solver triple immediately after the runner's compile (dynare()
 % resets options_ on every compile). Local functions follow all executable statements.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_cq16_sgap_legs_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_cq16_sgap_legs_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'cq16_sgap_legs_probe: CWD must be auspac/model (run via run_cq16_sgap_legs_probe.m)');

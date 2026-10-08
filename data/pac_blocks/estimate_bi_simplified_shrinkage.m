@@ -20,8 +20,8 @@
 % DOES NOT WRITE TO au_pac.mod. Report only. No promotion.
 %
 % Run:
-%   cd /Users/davidstephan/Documents/AUSPAC
-%   /Applications/MATLAB_R2026a.app/bin/matlab -sd data/pac_blocks -batch \
+%   cd <repo>
+%   $AUSPAC_MATLAB -sd data/pac_blocks -batch \
 %     "run('estimate_bi_simplified_shrinkage.m')"
 
 clear; clc;

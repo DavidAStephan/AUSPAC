@@ -1,4 +1,5 @@
 #!/bin/zsh
+source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # run_unconditional.sh [T] -- ROW N1.6c (register §1.-490): THE UNCONDITIONAL SOLVE, IN ALL THREE REGIMES.
 #
 # Answers the principal's first property (2026-09-20): "the unconditional solve closes gaps".
@@ -21,11 +22,11 @@ set -u
 # ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
 #   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
-caffeinate -i -w $$ &
+auspac_keepawake
 cd "$(dirname "$0")/.."
 T=${1:-400}
-M=/Applications/MATLAB_R2026a.app/bin/matlab
-DYN=/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab
+M=$AUSPAC_MATLAB
+DYN=$AUSPAC_DYNARE
 REP=auspac/probes/lr_neutrality_report.txt
 KEEP=$(mktemp -t lr_report_keep); [ -f "$REP" ] && cp "$REP" "$KEEP"
 

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""make_provenance_table.py -- ROW DB2.1: the PARAMETER PROVENANCE TABLE of the dd-form model (785 joint parameters), MATLAB-free.
+
+For every parameter of auspac/aux/auspac_model_object.json (freshness asserted against the live joint .mod): name, live value, CLASS,
+and the evidence for the class. Classes, decided in this priority order (the first rule that fires wins; the rule is recorded):
+  MINTED            h_pac_* belief loadings and pac_*_growth_neutrality_correction: the mint machinery's output (WALL 5/5b)
+  ESTIMATED-AU      a block report tags it `<- ESTIMATED (ROW ..., t x)`: an Australian estimate adopted under R89 (t and row kept);
+                    or (after the LAUNCH rule) its value MOVED with the data vintage without a tag line: an estimator or a data-derived
+                    coefficient (the block report is the pointer; the rule column says which of the two routes fired)
+  CALIBRATED        a block report tags it `<- CALIBRATED` / `<- IMPOSED` / `<- BGP*` / `<- LADDER ROW`, or its name is a documented
+                    calibration (the register's calibrated legs: price demand leg, UIP loading, capital-gain smoother, Taylor slack
+                    weight, consumption real-rate term); the tag text is the pointer
+  LAUNCH/NORMALISATION  a block report tags it `<- DERIVED`, or its name is a launch / target-constant / normalisation / share constant
+                    (*_launch, *_tar_const, *_norm, *_lvl0/_y0/_rp0, au_ldsh_*, au_share_*), re-computed from the data at every
+                    vintage (the look-ahead audit's data-dependent set)
+  PORTED            its value equals the frozen reference's value for the same name (with the `au_` prefix stripped) to 1e-9, or a
+                    block report tags it `<- production <name>`, 
+  PORTED-BY-VALUE (unverified)  after every rule above, its value equals SOME reference value under another name: the audit's
+                    'renamed ports' OR a coincidence; the matched reference name is a hint, not provenance (the fresh-reader test of DB6.1 found
+                    coincidences such as a tax residual matching a debt parameter); the reference's own inline comment on that name is read (read-only)
+                    and summarised as REF-ESTIMATED / REF-CALIBRATED / REF-IMPOSED / REF-UNSTATED
+  TYPED/SWITCH      exactly 0 or +/-1 and nothing above claimed it (switches, imposed zeros, unit loadings)
+  UNCLASSIFIED      nothing above fired: the count is a shrink-only ratchet (auspac/aux/provenance_table_pin.txt, Check PV-TAB)
+Each row also carries DATA-DEPENDENT = yes if the value moved between the L166A object (evidence/db2/model_object_L166A_02da9792.json)
+and the live one (E2_LOOKAHEAD_AUDIT.md §4's method; its 109 is the control).
+Writes evidence/db2/provenance.tsv and prints the class counts.   --check: compare counts with the pin and exit 1 on growth.
+"""
+import os, sys, re, glob, json, hashlib, collections
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..', '..'))
+EV = os.path.join(HERE, '..', 'evidence', 'db2'); PIN = os.path.join(ROOT, 'auspac', 'aux', 'provenance_table_pin.txt')   # NOT provenance_pin.txt, which is Check V's own adjudication pin
+OBJ = os.path.join(ROOT, 'auspac', 'aux', 'auspac_model_object.json'); REF = os.path.join(ROOT, 'auspac', 'ported', 'model_object.json')
+OLD = os.path.join(EV, 'model_object_L166A_02da9792.json'); MOD = os.path.join(ROOT, 'auspac', 'model', 'consumption_joint.mod')
+REFMOD = os.path.join(ROOT, 'archive', 'au_pac.mod')
+TAG = re.compile(r'^\s*([A-Za-z]\w+)\s*=\s*([-+0-9.eE]+)\s*<-\s*(.*)$')
+CALIB_NAMES = {'au_pq_hat_y', 'au_s_uip', 'au_rkb_cg_smooth', 'au_taylor_u_r', 'au_c_tw_i', 'au_c_tw_i_live', 'alpha_c_r'}
+
+def fresh():
+    o = json.load(open(OBJ)); live = hashlib.sha1(b'blob %d\0' % os.path.getsize(MOD) + open(MOD, 'rb').read()).hexdigest()
+    assert o['stamp']['mod_sha1'] == live, f'model object STALE ({o["stamp"]["mod_sha1"][:12]} vs live {live[:12]}): run the export leg'
+    return o
+
+def main(argv):
+    o = fresh(); cur = [(p['name'], float(p['value'])) for p in o['param']]
+    ref = {p['name']: float(p['value']) for p in json.load(open(REF))['param']}
+    old = {p['name']: float(p['value']) for p in json.load(open(OLD))['param']} if os.path.exists(OLD) else {}
+    tags = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, 'auspac', 'blocks', '*_block_report.txt'))):
+        for l in open(f, errors='replace'):
+            m = TAG.match(l)
+            if m: tags.setdefault(m.group(1), []).append((os.path.basename(f), m.group(3).strip()))
+    refcomment = {}
+    for l in open(REFMOD, errors='replace'):
+        m = re.match(r'^\s*([A-Za-z]\w+)\s*=\s*[-+0-9.eE]+\s*;\s*(//.*)?$', l)
+        if m and m.group(1) not in refcomment: refcomment[m.group(1)] = (m.group(2) or '').lstrip('/ ').strip()
+    refvals = {round(x, 9): k for k, x in ref.items() if x not in (0.0, 1.0, -1.0)}
+    rows, counts = [], collections.Counter()
+    for n, v in cur:
+        dd = 'yes' if n in old and abs(old[n] - v) > 1e-12 else ('new' if n not in old else 'no')
+        t = tags.get(n, []); ttxt = ' | '.join(f'{a}: {b[:110]}' for a, b in t)
+        refname = next((c for c in (n, n[3:] if n.startswith('au_') else None) if c and c in ref), None)
+        cls = rule = ''
+        if n.startswith('h_pac_') or 'growth_neutrality_correction' in n: cls, rule = 'MINTED', 'name family'
+        elif any('ESTIMATED' in b for _, b in t): cls, rule = 'ESTIMATED-AU', 'block report tag'
+        elif any(re.match(r'(CALIBRATED|IMPOSED|BGP|LADDER ROW)', b) for _, b in t) or n in CALIB_NAMES: cls, rule = 'CALIBRATED', 'block report tag' if t else 'documented calibrated leg'
+        elif any(b.startswith(('DERIVED', 'derived')) for _, b in t) or re.search(r'_launch$|_tar_const$|_norm$|_(lvl0|y0|rp0)$|^au_ldsh_|^au_share_', n): cls, rule = 'LAUNCH/NORMALISATION', 'block report DERIVED tag' if t else 'name family'
+        elif (refname and abs(ref[refname] - v) < 1e-9) or any(b.startswith('production') for _, b in t): cls, rule = 'PORTED', f'reference value match ({refname})' if refname else 'block report production tag'
+        elif dd == 'yes' and not re.search(r'_const$|_launch$|_norm$|0$|^au_ldsh_|^au_share_', n): cls, rule = 'ESTIMATED-AU', 'vintage diff: moved with the data, no R89 tag line (an estimator or a data-derived coefficient; see the block report)'
+        elif v not in (0.0, 1.0, -1.0) and round(v, 9) in refvals: cls, rule = 'PORTED-BY-VALUE (unverified)', f'value equals SOME reference value ({refvals[round(v, 9)]}): a renamed port OR a coincidence; the name is not verified'; refname = ''
+        elif v in (0.0, 1.0, -1.0): cls, rule = 'TYPED/SWITCH', 'exact 0/+-1'
+        else: cls, rule = 'UNCLASSIFIED', ''
+        refprov = ''
+        if cls == 'PORTED' and refname:
+            c = refcomment.get(refname, '').lower()
+            refprov = 'REF-ESTIMATED' if re.search(r'estimat|ols|nls|t\s*=', c) else 'REF-CALIBRATED' if 'calibr' in c else 'REF-IMPOSED' if re.search(r'impos|typed|fixed', c) else 'REF-UNSTATED'
+        counts[cls] += 1
+        rows.append((n, repr(v), cls, rule, dd, refname or '', repr(ref[refname]) if refname else '', refprov, ttxt))
+    os.makedirs(EV, exist_ok=True)
+    with open(os.path.join(EV, 'provenance.tsv'), 'w') as f:
+        f.write('# provenance table | model %s | generated from auspac_model_object.json (%s), block reports, auspac/ported/model_object.json, archive/au_pac.mod comments (read-only)\n' % (o['stamp']['mod_sha1'][:12], o['stamp']['generated']))
+        f.write('name\tvalue\tclass\trule\tdata_dependent\tref_name\tref_value\tref_provenance\tblock_report_tags\n')
+        for r in rows: f.write('\t'.join(r) + '\n')
+    ndd = sum(1 for r in rows if r[4] == 'yes'); nunc = counts['UNCLASSIFIED']
+    line = ' | '.join(f'{k} {counts[k]}' for k in ('ESTIMATED-AU', 'PORTED', 'PORTED-BY-VALUE (unverified)', 'CALIBRATED', 'LAUNCH/NORMALISATION', 'MINTED', 'TYPED/SWITCH', 'UNCLASSIFIED'))
+    if '--check' in argv:
+        pinned = int(re.search(r'UNCLASSIFIED\s*=\s*(\d+)', open(PIN).read()).group(1)) if os.path.exists(PIN) else None
+        ok = pinned is not None and nunc <= pinned
+        print(f'CHECK PV-TAB (provenance table): {"PASS" if ok else "FAIL"} -- {len(rows)} parameters: {line}; data-dependent {ndd} (audit control 109); UNCLASSIFIED pin {pinned}')
+        return 0 if ok else 1
+    with open(PIN, 'w') as f:
+        f.write('# provenance_table_pin.txt -- ROW DB2.1 (Check PV-TAB): the number of joint parameters make_provenance_table.py cannot classify.\n# PIN-CLASS: ADJUDICATED\n# PIN-CLASS-WHY: the count changes only when the classification rules change, which no run writes; shrink-only\n# SHRINK-ONLY ratchet: a new unclassifiable parameter must be classified (or the rule extended) before it lands. Edit only with the row.\n')
+        f.write(f'UNCLASSIFIED = {nunc}\n')
+    print(f'provenance table: {len(rows)} parameters -> {line}; data-dependent {ndd} (audit control 109; {sum(1 for r in rows if r[4]=="new")} new since L166A)')
+    print('ESTIMATED-AU:', [r[0] for r in rows if r[2] == 'ESTIMATED-AU'])
+    print('UNCLASSIFIED:', [r[0] for r in rows if r[2] == 'UNCLASSIFIED'][:60])
+    return 0
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

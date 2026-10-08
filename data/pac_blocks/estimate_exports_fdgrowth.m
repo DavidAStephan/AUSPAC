@@ -3,7 +3,8 @@
 % foreign GAP b2_x*yhat_us and no foreign-demand-growth driver, so b1 may be a
 % catch-all. Test contemp + lagged dln_y_world (OECD real GDP growth).
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir,'data','trade_price_data.mat'));

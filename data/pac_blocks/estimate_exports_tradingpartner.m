@@ -7,7 +7,8 @@
 % Decision gate: does b1 drop to a non-oscillatory level (sqrt(b1) < ~0.85) WITH
 % a valid cointegrating relationship (b0 sig. negative-feedback, sensible beta>0)?
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));

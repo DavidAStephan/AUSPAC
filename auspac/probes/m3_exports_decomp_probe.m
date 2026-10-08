@@ -73,12 +73,12 @@
 %
 % NO MODEL FILE IS EDITED. This compile is read-only (gitignored build artefacts only).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m3_exports_decomp_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m3_exports_decomp_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
-dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
+addpath(fileparts(fileparts(mfilename('fullpath')))); dynareMatlab = auspac_paths('dynare');   % ROW DB1.4 (§1.-754): the DB7.1 purge left the placeholder '<dynare>' here (apply_DB7_1.py); routed through auspac_paths
 reportPath = fullfile(root, 'probes', 'm3_exports_decomp_report.txt');
 matPath = fullfile(root, 'probes', 'm3_prod_stage.mat');
 m3fid = fopen(reportPath, 'w');

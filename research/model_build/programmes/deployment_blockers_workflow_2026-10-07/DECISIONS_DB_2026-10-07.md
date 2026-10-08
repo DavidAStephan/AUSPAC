@@ -50,3 +50,33 @@ DB1.3 is fixed verbatim:
 
 **Not taken here (by design):** DB1.4's remedy choice, R-DB7 (DB3.3), R-DB8/R-DB9 (DB5.5), DB8's design options. Their menus depend on
 the diagnoses.
+
+---
+# Rulings R195–R199 (taken by the principal on 2026-10-08, in conversation, on the night's evidence; each test was fixed in its register entry before the ruling)
+
+The principal's words: "Ok implement your recommendation" to the five recommendations put in one message (R195 (b) re-scoped on the IR6.2
+precedent; R196 (a); R197 no; R198 build; R199 accept the re-stated test).
+
+**R195 (DB1.4, §1.-739): (b), RE-SCOPED.** The `kind ll → dl` remedy is rebuilt as a row that moves the no-shock projection BY DESIGN (the
+IR6.2 / R184 precedent: C-Q1 is REPORTED with the full launch path, not a STOP), with three conditions fixed now: (1) the employment host's
+estimated coefficients are held at the record values (`au_n_pac_L1` 0.7980, `au_n_dy` 0.2314) so no estimated value moves; (2) the
+business-investment pairing is repaired first — the live target carries the belief hat `AU_IB_NM_HAT` as the belief target does, so the
+`dl` switch reaches that host; (3) the stops are the kill clauses D1–D5 by reference, the D3 rule (no new sign loss), the mini and the
+phase battery, with the class-table cells named in advance; the landing is judged on the walls and the class table, and the changed
+baseline is disclosed as a forecasting-mode convention change (the forecast of record's unemployment and GDP paths at h = 1–8 printed
+beside today's). The remedy's own control (S ≤ 0 on the four named cells, business investment on eps_i) is read in the clone at Tier 0.
+**R196 (DB3.3, §1.-742): (a).** The price-level-path anchor is the design: disclosure 17 is rewritten in the workflow's words and the
+limitations note lists it under "do not use for"; DB3.4 is not opened.
+**R197 (§1.-743): no.** No neutral-rate term is built; the rule's limits stay disclosed (line 33) and the tool's refusal stands.
+**R198 (DB5.1, §1.-749): build.** A LIVE row moves the real-wage leg from the employment belief hat to the employment TARGET as a
+contemporaneous level term of the class's form (FR-BDF eq. 55 / ECB-MC eq. 34); purpose test the eps_s unemployment second-lobe/first-lobe
+ratio 1.41 → below 0.71, side conditions no D3 loss on the eps_g and eps_i unemployment paths and no new D2 OUTSIDE, C-Q1 reported as for
+R195 (it re-mints the employment hat), mini and phase battery.
+**R199 (DB5.2, §1.-749): accepted.** The commodity→AUD test is "impact elasticity inside the data's 0.22–0.27 with no new D3 loss and no new
+LR3 loss on the RER"; whether to build the impact term is decided after DB4.3's mining-boom replication.
+
+**R195, condition (2) decided (the principal, AskUserQuestion, 2026-10-08): (2c) "Leave the pairing; disclose".** The `dl` switch is applied to
+the investment hat as built; the row fixes consumption, employment and prices, and DISCLOSES that business investment's double count is only
+partly addressed (its S stays positive; its eps_i cell is already inside the class band). Options (2a) (the live target carries the hat; reopens
+row 1.4's static-composite form and §1.-299) and (2b) (the belief component becomes the RKB gap; touches production's companion, §1.-301) were
+declined. The row is DB1.4 re-scoped, prereg `PREREG_DB1_4b.md`.

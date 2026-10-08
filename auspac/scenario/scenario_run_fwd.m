@@ -18,6 +18,9 @@ function ok = scenario_run_fwd(S, L, specfile, here, root, repo, odir)
 %   equals the published class table's eps_i gdp_pct cell for this regime to its printed precision (5e-5). C-EQ ties every scenario
 %   to the fired shock; C-CT ties the fired shock to the published IRF.
 T = 200; H = S.H;
+% ROW DB4.7 (register §1.-748): AUSPAC_FWD_T=<T> re-solves at another horizon (the terminal condition re-derived at 2T by fwd_setup) for the
+% horizon-sensitivity exhibit. Such a run is DIAGNOSTIC: it writes to out/<name>_T<T>/ (never over the published report) and its first line says so.
+fwdT_ = getenv('AUSPAC_FWD_T'); if ~isempty(fwdT_), T = str2double(fwdT_); assert(T >= 200 && T <= 600, 'AUSPAC_FWD_T must be 200..600'); odir = [odir sprintf('_T%d', T)]; if ~isfolder(odir), mkdir(odir); end, end
 assert(H <= 160, 'scenario_run C-SPEC: a forward-regime scenario publishes at most 160 quarters (H = %d)', H);
 assert(strcmp(S.res_carry, 'rebase') && logical(S.trend), ['scenario_run C-SPEC: the forward regimes run on the class table''s ' ...
        'baseline (res_carry ''rebase'', trend true); the spec says res_carry ''%s'', trend %d'], S.res_carry, S.trend);
@@ -68,6 +71,7 @@ fid = fopen(fullfile(odir, 'report.txt'), 'w'); c1 = onCleanup(@() fclose(fid));
 cal = fileread(fullfile(root, 'parity', 'rebase_calibration.txt')); cm = regexp(cal, 'model_md5=(\w+)', 'tokens', 'once');
 cts = regexp(ct, 'run stamp: ([^\n]+)', 'tokens', 'once');
 dev = ~isempty(getenv('SCN_DEV')); verdict = ifelse_(ok, 'WALLS PASS', 'A WALL FAILED'); if dev, verdict = ['DEV RUN -- NOT A RECORD (walls ' verdict ')']; end
+if ~isempty(fwdT_), verdict = sprintf('DIAGNOSTIC T=%d (AUSPAC_FWD_T; row DB4.7) -- %s', T, verdict); end
 rep('SCENARIO %s: %s\n', S.name, verdict);
 rep('run %s | model sha1 %s | consumption_joint.mod md5 %s | %s md5 %s | calibration md5 %s (%s) | class table %s\n', ...
     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha), md, fwdmod, fmd, cm{1}, ifelse_(strcmp(cm{1}, md), 'FRESH', 'STALE'), cts{1});
@@ -88,6 +92,7 @@ rep('\nDEVIATIONS from the regime''s own no-shock path (class-table units)   %s 
 for k = 1:numel(names)
     [~, im] = max(abs(D(:, k))); rep('  %-32s%s   | %+9.4f @Q%d\n', names{k}, sprintf('%+9.4f', D(Q, k)), D(im, k), im);
 end
+rep('Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).\n');
 rep('\nDISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)\n');
 dl = splitlines(string(fileread(fullfile(here, 'DISCLOSURES.txt')))); dl = dl(~startsWith(dl, '#') & strlength(strtrim(dl)) > 0); rep('%s\n', dl{:});
 fprintf('SCENARIO %s: %s -> %s\n', S.name, verdict, odir);

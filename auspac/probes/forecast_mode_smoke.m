@@ -10,7 +10,8 @@
 % (S4) the conditioned run's GDP and CPI responses are finite and differ from the unconditional run. Writes probes/forecast_mode_smoke_report.txt.
 % Run from the repo root.
 root = fileparts(fileparts(mfilename('fullpath')));
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare')); dynare_config; set(0,'DefaultFigureVisible','off');
 addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'model')); addpath(fullfile(root,'scenario'));
 cd(fullfile(root,'model')); global M_ options_ oo_ %#ok<GVMIS>
 fid = fopen(fullfile(root,'probes','forecast_mode_smoke_report.txt'),'w'); rep = @(varargin) fprintf(fid, varargin{:});

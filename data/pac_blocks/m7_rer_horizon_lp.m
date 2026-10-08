@@ -15,7 +15,8 @@
 % Horizons h = 0..16 (the register's Q8-Q16 window is the target). HAC Newey-West L = h+4.
 % NO .mod edit, NO committed-artefact overwrite: writes m7_rer_horizon_lp_out.txt only.
 %
-% Run: matlab -batch "run('/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/m7_rer_horizon_lp.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+% Run: matlab -batch "run(fullfile(auspac_paths('root'), 'data/pac_blocks/m7_rer_horizon_lp.m'))"
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 absdir = fullfile(projectdir, 'data', 'abs_rba');

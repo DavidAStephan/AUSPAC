@@ -4,8 +4,9 @@
 % ⛔ Runs no battery item and writes no sealed report. Judge by
 % parity/phase_attribution_report.txt's final token, never the exit code (§1.-66).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_phase_attribution.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/parity/run_phase_attribution.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

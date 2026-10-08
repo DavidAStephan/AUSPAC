@@ -11,7 +11,7 @@ function ok = run_port_regression(names)
 %   ok = run_port_regression(names)   % cellstr subset, e.g. {'mining_supply'}
 %
 %   Run headless:
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch ...
+%   $AUSPAC_MATLAB -batch ...
 %       "cd('data/pac_blocks/matlab_io'); run_port_regression"
 here = fileparts(mfilename('fullpath'));
 blocks = fileparts(here);

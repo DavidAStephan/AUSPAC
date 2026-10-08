@@ -1,5 +1,6 @@
 %% run_employment.m -- pac.estimate harness, employment block (depth 3).
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 diary results_employment_nls_log.txt
 dynare nls_employment.mod
 

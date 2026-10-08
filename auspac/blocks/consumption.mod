@@ -406,15 +406,21 @@ pac_target_info(pac_consumption);
 
   component AU_I_GAP;
     auxname pe_i_gap;
-    kind ll;
+    kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+               // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
 
   component AU_PI_GAP;
     auxname pe_pi_gap;
-    kind ll;
+    kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+               // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
 
   component AU_YH_RATIO;
     auxname pe_yh;
-    kind ll;
+    kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+               // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
 
   // ⛔ THE AU_Y_GAP (pe_c_ygap) AND AU_U_GAP (pe_c_ugap) COMPONENTS ARE GONE, and their absence
   // is the point. A `component` must appear in the equation defining the target -- Dynare's
@@ -429,7 +435,9 @@ pac_target_info(pac_consumption);
 
   component AU_TAU_PAYG_GAP;
     auxname pe_c_tau;
-    kind ll;
+    kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+               // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
 
 end;
 

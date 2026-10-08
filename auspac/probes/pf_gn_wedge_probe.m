@@ -35,7 +35,7 @@
 %
 % CWD CONTRACT: CWD = auspac/model/, run by name. MATLAB segfaults at teardown after PF runs
 % (§1.-66) — judge by the report token, never the exit code.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_pf_gn_wedge_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gn_wedge_probe.m')"
 %
 % RESOLUTIONS (MATLAB-level details the spec left open, each named so a reader can find it):
 %   R1  the GN parameter's FULL name (not just its trend-half argument) is read off the

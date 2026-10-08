@@ -18,9 +18,12 @@ function ok = scenario_run(specfile)
 % OUTPUTS auspac/scenario/out/<name>/: baseline.csv, scenario.csv (levels of the output set), deviations.csv (the class-table legs of
 %   auspac/parity/shock_legs.m plus the extra objects below), bands.csv (if asked; DIAGNOSTIC), report.txt.
 here = fileparts(mfilename('fullpath')); root = fileparts(here); repo = fileparts(root);
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare')); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(here);
 raw = fileread(specfile); S = jsondecode(raw);
+forb_ = {'au_taylor_rho','au_taylor_pi_r','au_taylor_u_r','au_omega_pibar','au_lambda_pibar','rstar','r_star','params','set','switches'};   % ROW DB3.5
+bad_ = forb_(isfield(S, forb_)); assert(isempty(bad_), '%s C-RULE: REFUSED -- a spec may not change the policy rule, the inflation anchor or add an r* path (field(s): %s); what the rule is and cannot do is DISCLOSURES line 33 (register §1.-743)', 'scenario_run', strjoin(bad_, ','));
 req = {'name','regime','H','res_carry','trend','beliefs','legs','bands','draws','seed'};
 miss = req(~isfield(S, req)); assert(isempty(miss), 'scenario_run C-SPEC: spec %s lacks %s', specfile, strjoin(miss, ', '));
 assert(any(strcmp(S.res_carry, {'rebase','hosts','none'})) && any(strcmp(S.beliefs, {'partnered','naive'})) && ...
@@ -67,6 +70,26 @@ LV = {'AU_YER','AU_HH_COR','AU_IB','AU_IH','AU_G','AU_IG','AU_X','AU_M','AU_N','
 lv = @(s) cell2mat(cellfun(@(v) s.(v)(rs).data, LV, 'UniformOutput', false));
 writetable(array2table(lv(s0), 'VariableNames', LV, 'RowNames', qlab), fullfile(odir, 'baseline.csv'), 'WriteRowNames', true);
 writetable(array2table(lv(s1), 'VariableNames', LV, 'RowNames', qlab), fullfile(odir, 'scenario.csv'), 'WriteRowNames', true);
+% ---- C-RANGE (ROW DB4.6, register §1.-748): is each leg inside the shock-scale ladder's R0 validity range? A WARNING, never a wall.
+% The ranges are READ from auspac/probes/scale_ladder_report.txt (the 'VALIDITY RANGES (R0)' line); a leg's family is matched on its
+% variable: the policy rate (AU_I_GAP, %/q: 0.25 = 100 bp), commodity prices (AU_PCOM_L / res_AU_PCOM_BAR, log: 0.1 = 10 %), world
+% demand (AU_WDR_L, 0.01 = 1 %), government consumption (res_AU_G / AU_G, in units of the +1 %-of-GDP impulse 0.04373137).
+ladf = fullfile(root, 'probes', 'scale_ladder_report.txt'); cr = 'C-RANGE: no ladder report (auspac/probes/scale_ladder_report.txt); validity not stated';
+if isfile(ladf)
+    lt = fileread(ladf); vl = regexp(lt, 'VALIDITY RANGES \(R0\): ([^\n]*)', 'tokens', 'once');
+    if ~isempty(vl)
+        fam = {'AU_I_GAP', 'policy rate', 0.25/100; 'AU_PCOM_L', 'commodity prices', log(1.10)/10; 'res_AU_PCOM_BAR', 'commodity prices', log(1.10)/10; 'AU_WDR_L', 'world demand', 0.01; 'res_AU_G', 'government consumption', 0.04373137; 'AU_G', 'government consumption', 0.04373137};
+        cr = 'C-RANGE (R0 validity ranges, DB4.6, a warning):';
+        for k = 1:numel(S.legs)
+            lv = S.legs(k).var; fi = find(strcmp(fam(:, 1), lv), 1);
+            if isempty(fi), cr = sprintf('%s %s: no ladder family (not scored);', cr, lv); continue, end
+            rg = regexp(vl{1}, [fam{fi, 2} ' \([^)]*\): ([-+0-9.]+) \.\. ([-+0-9.]+)'], 'tokens', 'once');
+            if isempty(rg), cr = sprintf('%s %s: family %s not in the ladder;', cr, lv, fam{fi, 2}); continue, end
+            lo = str2double(rg{1}); hi = str2double(rg{2}); sz = max(abs(S.legs(k).path)) / fam{fi, 3} * sign(sum(S.legs(k).path));
+            cr = sprintf('%s %s = %+.3g units of %s (range %+g .. %+g): %s;', cr, lv, sz, fam{fi, 2}, lo, hi, ternary(sz >= lo && sz <= hi, 'INSIDE', 'OUTSIDE the stated linearity -- read the response as unverified'));
+        end
+    end
+end
 % ---- bands (DIAGNOSTIC -- NOT GATE EVIDENCE)
 btxt = '';
 bcsv = fullfile(odir, 'bands.csv');
@@ -99,8 +122,14 @@ for k = 1:numel(names)
     [~, im] = max(abs(D(:, k))); rep('  %-32s%s   | %+9.4f @Q%d\n', names{k}, sprintf('%+9.4f', D(Q, k)), D(im, k), im);
 end
 if ~isempty(btxt), rep('\n%s', btxt); end
+rep('%s\n', cr);
+rep('Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).\n');
 rep('\nDISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)\n');
 dl = splitlines(string(fileread(fullfile(here, 'DISCLOSURES.txt')))); dl = dl(~startsWith(dl, '#') & strlength(strtrim(dl)) > 0); rep('%s\n', dl{:});
 fprintf('SCENARIO %s: %s -> %s\n', S.name, verdict, odir);
 end
 function v = ifelse_(c, a, b), if c, v = a; else, v = b; end, end
+
+function s = ternary(c, a, b)
+if c, s = a; else, s = b; end
+end

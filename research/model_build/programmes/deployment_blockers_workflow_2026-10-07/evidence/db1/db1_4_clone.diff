@@ -1,0 +1,77 @@
+--- auspac/blocks/consumption.mod	2026-10-07 10:24:53
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db1_4_clone/AUSPAC/auspac/blocks/consumption.mod	2026-10-07 22:45:12
+@@ -406,15 +406,21 @@
+ 
+   component AU_I_GAP;
+     auxname pe_i_gap;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+   component AU_PI_GAP;
+     auxname pe_pi_gap;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+   component AU_YH_RATIO;
+     auxname pe_yh;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+   // ⛔ THE AU_Y_GAP (pe_c_ygap) AND AU_U_GAP (pe_c_ugap) COMPONENTS ARE GONE, and their absence
+   // is the point. A `component` must appear in the equation defining the target -- Dynare's
+@@ -429,7 +435,9 @@
+ 
+   component AU_TAU_PAYG_GAP;
+     auxname pe_c_tau;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+ end;
+ 
+--- auspac/blocks/employment.mod	2026-10-07 10:24:53
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db1_4_clone/AUSPAC/auspac/blocks/employment.mod	2026-10-07 22:45:12
+@@ -201,7 +201,9 @@
+   // the target. Same shape as dwelling's AU_IH_HAT and prices' AU_PQ_HAT.
+   component AU_N_HAT;
+     auxname pe_n_hat;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+ end;
+ 
+--- auspac/blocks/business_inv.mod	2026-10-07 10:24:53
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db1_4_clone/AUSPAC/auspac/blocks/business_inv.mod	2026-10-07 22:45:12
+@@ -212,7 +212,9 @@
+   // decomposes the target.
+   component AU_IB_NM_HAT;
+     auxname pe_ibhat;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+ end;
+ 
+--- auspac/blocks/prices.mod	2026-10-07 10:24:53
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db1_4_clone/AUSPAC/auspac/blocks/prices.mod	2026-10-07 22:45:12
+@@ -819,7 +819,9 @@
+   // they still PREDICT; they simply no longer decompose the target.
+   component AU_PQ_HAT;
+     auxname pe_pq_hat;
+-    kind ll;
++    kind dl;   // ROW DB1.4 (register §1.-739): was ll. A level member of this block's var_model; dl mints the forecast of its
++               // future CHANGES (BDT A.74), the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
++               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+ 
+ end;
+ 

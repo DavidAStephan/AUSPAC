@@ -9,8 +9,9 @@
 % the same read-only compile every gate/pin script performs) — it never writes into
 % archive/pins/ or any tracked archive/ source file.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m1_prestage_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m1_prestage_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 entryDir = pwd;

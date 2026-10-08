@@ -1,4 +1,5 @@
 #!/bin/zsh
+source "$(cd "$(dirname "$0")" && pwd)/../aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # clause3_dryrun.sh — THE CLAUSE-3 DRY RUN (completion workflow T0.1, research/model_build/dd_twin_port/lean/ROW_T0.md).
 #
 # ⛔⛔ A PROBE, NEVER EVIDENCE. It mints no .done token, so check_stage S1 gives it no battery relief,
@@ -47,7 +48,7 @@
 set -u
 cd "$(dirname "$0")/../.." || exit 2
 # C3DRY_MATLAB overrides the binary ONLY to exercise the failure paths (e.g. /usr/bin/false, /usr/bin/true).
-M=${C3DRY_MATLAB:-/Applications/MATLAB_R2026a.app/bin/matlab}
+M=${C3DRY_MATLAB:-$AUSPAC_MATLAB}
 # C3DRY_SCANNER overrides the scorer ONLY for clause3_dryrun_selftest.sh's disagreement path.
 SCAN=${C3DRY_SCANNER:-auspac/aux/clause3_scan.py}
 # ⚠ NOT `WATCH`: that is a zsh SPECIAL parameter (a scalar tied to the `watch` array), and assigning

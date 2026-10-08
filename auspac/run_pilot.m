@@ -92,7 +92,8 @@
 %                                         (a preprocessor bug, deliberately reproduced — the
 %                                          crash leg MUST fail to compile and the control MUST not)
 
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(mfilename('fullpath'));

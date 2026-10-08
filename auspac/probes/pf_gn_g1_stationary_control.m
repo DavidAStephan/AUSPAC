@@ -8,7 +8,7 @@
 % ⛔ NOTHING IS WRITTEN to any .mod: the doctored text lives in memory only.
 %
 % CWD CONTRACT: CWD = auspac/model/ (consumption_joint.mod is read by bare name), run by name:
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_pf_gn_g1_stationary_control.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gn_g1_stationary_control.m')"
 OUT = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'probes', ...
                'pf_gn_g1_stationary_control_report.txt');
 fid = fopen(OUT, 'w');  frep = @(varargin) fprintf(fid, varargin{:});

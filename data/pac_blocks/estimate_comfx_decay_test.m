@@ -57,8 +57,9 @@
 % Data: identical sourcing to estimate_comfx_news.m / estimate_rer_commodity.m, plus a doctrine
 % cross-check of the raw F11 splice against get_series('FXRTWI_full').
 %
-% Run: /Applications/MATLAB_R2026a.app/bin/matlab -batch \
-%        "run('/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/estimate_comfx_decay_test.m')"
+% Run: $AUSPAC_MATLAB -batch \
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+%        "run(fullfile(auspac_paths('root'), 'data/pac_blocks/estimate_comfx_decay_test.m'))"
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 absdir = fullfile(projectdir, 'data', 'abs_rba');

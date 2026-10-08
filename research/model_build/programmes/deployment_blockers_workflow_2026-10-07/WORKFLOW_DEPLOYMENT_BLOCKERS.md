@@ -64,7 +64,7 @@ in this workflow.
 0.5 **Kill clauses D0–D5 unchanged.** D2 is a disclosure ratchet; comparator bands are warnings; gate walls block.
 **New standing STOP for every live row, C-Q1 (the DP2c/IR8.2 class):** the no-shock projection's GDP at Q1 moves by less than
 0.005 % and consumption's level at Q20 and Q200 by less than 0.05 %, read at Tier 0 BEFORE recalibration for a specification row and
-after it for an income-level row (R147's distinction). A term that is normalised on a launch-quarter value is normalised on the
+after it for an income-level row (R147's distinction) [superseded 2026-10-07, DB1.4 read (a): R147 is WITHDRAWN at §1.-694; C-Q1 is read BEFORE recalibration for every row until a new ruling]. A term that is normalised on a launch-quarter value is normalised on the
 projection instead (memory `feedback_normalise_level_terms_on_the_projection`).
 
 0.6 **Coefficient policy** unchanged. A specification fix needs an algebraic argument plus a reference convention, not an estimate.

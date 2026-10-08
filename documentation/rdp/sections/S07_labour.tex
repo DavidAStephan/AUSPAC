@@ -135,7 +135,7 @@ delivers a $+1.000$\,\% GDP rise through the intensive margin alone. All three p
 model's three Blanchard--Kahn gates (VAR, HYBRID, full-MCE) and are verified
 bit-identical on non-supply dimensions to $O(10^{-13})$. The $-1$\,pp NAIRU
 multiplier is arithmetically verified; the population ($+0.991$\,\%) and hours
-($+1.000$\,\%) multipliers are not pinned in \texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}
+($+1.000$\,\%) multipliers are not pinned in \texttt{archive/pins/CURRENT\_IRF\_PINS.txt}
 and should be added to that file as a permanent-shock scenario when next regenerated.
 
 \subsection{Cyclical Employment and the Unemployment Gap}
@@ -440,7 +440,7 @@ estimate from \texttt{estimate\_wage\_phillips\_constrained.m} at commit \texttt
 (2026-05-30), run on the \emph{then-current synthetic-ULC} $\pi_w$ regressand which the
 project itself retired as spurious four weeks later (2026-06-30). This provenance was
 established by a 2026-07-26 archaeology pass
-(\texttt{research/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) and corrects two
+(\texttt{research/sessions\_archive/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) and corrects two
 earlier attributions carried in the code and in previous drafts of this paper: the number is
 neither an ESAT-BVAR estimate (that companion was created 34 days later and contains no wage
 equation) nor an output of \texttt{estimate\_wage\_phillips\_pv.m}, which merely prints it.
@@ -470,7 +470,7 @@ is not the multiplicand that yields 34.32, and is not statistically significant.
 
 \paragraph{Disclosure: the slack slope is pinned by policy-transmission validation, not by
 Australian wage data.} A 2026-07-26 provenance investigation
-(\texttt{research/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) re-estimated the
+(\texttt{research/sessions\_archive/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) re-estimated the
 contemporaneous slack slope on the current data vintage across four specifications on the
 live AENA regressand: the estimates span $0.0595$--$0.2591$, and \emph{none is significant
 at the 5\% level} (every 95\% confidence interval contains both zero and the live
@@ -501,7 +501,7 @@ $-0.271$\,pp, some 8 per cent past its deep edge.  Both are reported, and neithe
 Under the promoted $\lambda_w = 0.4979$ the wage Phillips delivers a year-ended CPI trough
 of $-0.147$\,pp per 100\,bp tightening at Q4 (first-year; rolling year-ended trough
 $-0.213$\,pp at Q6), inside the empirical RBA band of $-0.10$ to $-0.25$\,pp
-(\texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}, current vintage).  The peak wage inflation
+(\texttt{archive/pins/CURRENT\_IRF\_PINS.txt}, current vintage).  The peak wage inflation
 response shifts from Q5 to Q5 ($-0.1401$\,\%/q at Q5; $-0.1401$ at Q5) under the higher
 own-lag persistence.  The previous $\lambda_w = 0.356$ \textbf{[superseded]} vintage produced $\approx -0.11$\,pp.
 
@@ -563,7 +563,7 @@ returns the wrong sign in every specification. Identification would require a
 JOLTS-equivalent quarterly flow series, which Australia does not publish. The block was
 removed from \texttt{au\_pac.mod} on 13 August 2026; its source and the full
 identification evidence are retained in
-\texttt{research/beveridge\_removal\_2026-08-13/}.
+\texttt{research/blocks/labour/beveridge\_removal\_2026-08-13/}.
 
 None of this undermines the block's core contribution --- a coherent four-margin
 supply side with 1:1 long-run coherence properties and an accounting-consistent

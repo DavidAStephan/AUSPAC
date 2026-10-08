@@ -12,9 +12,10 @@
 % component's h vector is nonzero (i.e. whether the trend carries forward content
 % in the expectation at all) with a finite growth-neutrality correction.
 % Judge by trend_entry_probe_report.txt's final token, never the exit code.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_trend_entry_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_trend_entry_probe.m')"
 
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(mfilename('fullpath'));

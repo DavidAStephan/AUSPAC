@@ -4,7 +4,8 @@
 % in dln_x. We fit a continuous piecewise-linear trend with K data-driven slope
 % breaks (basis [1, t, (t-tau)_+ ...]), detrend, and re-estimate the CYCLICAL ECM.
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));

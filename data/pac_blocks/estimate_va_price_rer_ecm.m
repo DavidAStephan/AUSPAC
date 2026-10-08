@@ -37,7 +37,8 @@
 % Output: data/pac_blocks/results_va_price_rer_ecm.txt
 
 clc;
-proj = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+proj = auspac_paths('root');
 addpath(fullfile(proj,'data','pac_helpers'));
 D = load(fullfile(proj,'data','trade_price_data.mat'));
 

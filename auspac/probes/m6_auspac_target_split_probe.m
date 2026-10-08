@@ -28,14 +28,15 @@
 % auspac/model and M_/oo_/options_ ALREADY COMPILED by the runner. Local functions follow all
 % executable statements.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m6_auspac_target_split_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m6_auspac_target_split_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'm6_auspac_target_split_probe: CWD must be auspac/model (run via run_m6_auspac_target_split_probe.m)');
 
 root = fileparts(pwd);                                 % REAL_REPO/auspac (self-resolved)
 REAL_REPO = fileparts(root);                            % ALWAYS the real repo -- never edited by this probe
-assert(strcmp(REAL_REPO, '/Users/davidstephan/Documents/AUSPAC'), ...
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+assert(strcmp(REAL_REPO, auspac_paths('root')), ...
     'm6_auspac_target_split_probe: ARM S runs on the REAL repo only, no scratch');
 
 reportPath = fullfile(REAL_REPO, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'm6_twin_target_split_report_M6A.txt');

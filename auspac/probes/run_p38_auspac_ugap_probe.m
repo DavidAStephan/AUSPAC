@@ -3,8 +3,9 @@
 % REAL repo's OWN auspac/model/consumption_joint.mod compiled in place, NO EDIT, NO scratch, NO
 % ARM dispatch (T-L6's sensitivity arms run WITHIN this same compiled session).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_p38_auspac_ugap_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_p38_auspac_ugap_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/ (self-resolved, real repo only)

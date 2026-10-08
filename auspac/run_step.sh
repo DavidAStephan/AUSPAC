@@ -1,12 +1,13 @@
 #!/bin/zsh
+source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # run_step.sh <Pnn> — the full non-sealed step sequence under REORDER_RULE_R3:
 #   chain (run_pilot) -> PF battery -> RB3A -> AUSPAC-object export (the three parity legs
 #   retired at P0.1, §1.-580). One MATLAB at a time. Logs in auspac/<Pnn>_*.log;
 #   a done-token in auspac/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
 S=$1
-M=/Applications/MATLAB_R2026a.app/bin/matlab
+M=$AUSPAC_MATLAB
 # T1 (§1.-233): derive the repo root from THIS script's location — the previous hardcoded
-# `cd /Users/davidstephan/Documents/AUSPAC` made a clean-checkout battery silently run
+# `cd $AUSPAC_ROOT` made a clean-checkout battery silently run
 # against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
 cd "$(dirname "$0")/.."
 rm -f auspac/ledger/$S.done
@@ -59,6 +60,8 @@ $M -batch "run('auspac/probes/run_class_table_probe.m')" > auspac/${S}_classtab.
 # only EXACT requirement had no instrument. ⚠ ORDER IS LOAD-BEARING: it PARSES the class table's normalised impulses, so it runs
 # after that leg, and before the sweep and the scoreboard, which read its report.
 $M -batch "run('auspac/probes/run_lr_probe.m')" > auspac/${S}_lr.log 2>&1
+# ⚡ ROW DB2.7 (2026-10-07, register §1.-740): the calibrated-leg sensitivity table, R0 only (about 6 min), regenerated with every battery.
+$M -batch "run('auspac/probes/run_calibrated_leg_sensitivity.m')" > auspac/${S}_sens.log 2>&1
 zsh auspac/aux/run_guard_sweep.sh > auspac/${S}_guards.log 2>&1
 {
 echo "== $S TOKENS =="
@@ -73,7 +76,7 @@ echo "== $S TOKENS =="
 # 01:18-01:19, describing a PRE-T16 model -- including a "REGRESSION" claim that has not been
 # re-measured since. Nothing was hidden and nothing was wrong; the token block simply could not
 # show it. It can now: an old timestamp is visible at a glance.
-for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt probes/bgp_coherence_probe_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/hyb_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_auspac_report.txt probes/rb3a_probe_report.txt probes/class_table_report.txt probes/lr_neutrality_report.txt; do
+for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt blocks/wages_block_report.txt blocks/policy_block_report.txt blocks/employment_block_report.txt blocks/dwelling_block_report.txt blocks/business_inv_block_report.txt blocks/mining_block_report.txt blocks/exports_block_report.txt blocks/imports_block_report.txt blocks/fiscal_block_report.txt blocks/financial_block_report.txt gates/pilot_gate_report.txt probes/bgp_coherence_probe_report.txt parity/monetary_irf_report.txt parity/tot_parking_report.txt parity/govt_shock_report.txt parity/cutover_package_report.txt probes/pac_host_probe_report.txt blocks/step5_belief_layer_report.txt probes/pf_phase0_report.txt probes/pf_phase2_report.txt parity/pf_monetary_irf_report.txt parity/hyb_monetary_irf_report.txt parity/pf_e2_e3_report.txt gates/pf_gates_auspac_report.txt probes/rb3a_probe_report.txt probes/class_table_report.txt probes/lr_neutrality_report.txt probes/calibrated_leg_sensitivity_report.txt; do
   printf "%-40s [%s] %s\n" "$f" "$(date -r auspac/$f '+%m-%d %H:%M' 2>/dev/null || echo '  MISSING  ')" "$(tail -1 auspac/$f | cut -c1-260)"
 done
 echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"

@@ -25,7 +25,8 @@
 % Output: data/pac_blocks/results_theta_cost_ecm.txt
 
 clc;
-proj = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+proj = auspac_paths('root');
 D = load(fullfile(proj,'data','trade_price_data.mat'));
 W_IMP = 0.8725; W_QM = 0.1275;   % au_pac.mod beta_cost_imp / beta_cost_qm
 

@@ -10,7 +10,7 @@
 % writes a .mat and exits, and PASS 2 loads it in a fresh process. This is also M4's own
 % shape -- m4_prod_sgap_legs_probe.m and m4_auspac_sgap_legs_probe.m are separate probes.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m10_prod_pass.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m10_prod_pass.m')"
 % run_m10_prod_pass -- runner for m10_rlong_split_probe (ladder ROW 16 / ledger M10,
 % PARKED-PHASE MEASUREMENT, tag L49A). Runner idiom: run_m4_auspac_sgap_legs_probe.m's own shape
 % (the RUNNER compiles, then calls the probe BY NAME so it can read the compiled globals/
@@ -30,12 +30,12 @@
 % P6 SCOPE (no .mod, no coefficient, no pin, no wall, no leg scored) is measured at the very
 % top of this runner, BEFORE either compile touches anything, and again at the end of the probe.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m10_prod_pass.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m10_prod_pass.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
-dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
+addpath(fileparts(fileparts(mfilename('fullpath')))); dynareMatlab = auspac_paths('dynare');   % ROW DB1.4 (§1.-754): the DB7.1 purge left the placeholder '<dynare>' here (apply_DB7_1.py); routed through auspac_paths
 entryDir = pwd;
 
 SHIPPED_HASH12 = '737d70bf9331';   % ROW_M10.md header stamp: "auspac mod_sha1: 737d70bf9331"

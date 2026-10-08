@@ -1,6 +1,7 @@
 % run_rb3a_probe_conv — the §1.-108 REOPEN leg: rb3a_probe on the CARRIED-RESIDUAL baseline.
 % Rule research/model_build/dd_twin_port/dd_twin_rb3a_2026-08-22/DECISION_RULE_REOPEN.md. Report-only; no default flips.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config; set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root); addpath(fullfile(root,'probes')); addpath(fullfile(root,'parity'));

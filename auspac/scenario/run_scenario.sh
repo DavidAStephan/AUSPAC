@@ -1,9 +1,10 @@
 #!/bin/zsh
+source "$(cd "$(dirname "$0")" && pwd)/../aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # run_scenario.sh <spec.json> -- the dd-form model's scenario tool (row DH6.1) and its optimal-control runner (§1.-712). Refuses (C-STAMP) when the rebase calibration is STALE
 # against the live model (Check RC) or the class table is older than the compiled model (trap 43), then runs scenario_run.m.
 # SCN_DEV=1 skips ONLY the class-table stamp (tool development); such a report reads "SCENARIO <name>: DEV RUN" and never satisfies Check SCN.
 # Judge the run by the first line of auspac/scenario/out/<name>/report.txt, never by the exit code (MATLAB segfaults at teardown).
-set -u; caffeinate -i -w $$ &
+set -u; auspac_keepawake
 cd "$(dirname "$0")/../.."
 SPEC=$1; [ -f "$SPEC" ] || { echo "run_scenario: no spec $SPEC"; exit 2; }
 python3 auspac/aux/check_rebase_calibration.py > /dev/null || { echo "run_scenario C-STAMP: REFUSED -- Check RC fails (calibration stale); run zsh auspac/run_unconditional.sh 200"; exit 3; }
@@ -19,9 +20,12 @@ RUNNER=scenario_run; [ "$TOOL" = optcontrol ] && RUNNER=optcontrol_run
 N=$(python3 -c "import json,sys; print(json.load(open('$SPEC'))['name'])"); REP=auspac/scenario/out/$N/report.txt
 # C-FRESH (register §1.-712): the verdict printed below must be THIS run's. A run that crashed leaves the previous report on disk, and a
 # closing `head -1` of it once read as WALLS PASS for three runs that had all failed. The full MATLAB log is kept for the error.
-T0=$( [ -f "$REP" ] && stat -f %m "$REP" || echo 0 ); LOG=${TMPDIR:-/tmp}/run_scenario_$N.log
-/Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('auspac/scenario'); $RUNNER('$SPEC')" > "$LOG" 2>&1
+T0=$( [ -f "$REP" ] && auspac_mtime "$REP" || echo 0 ); LOG=${TMPDIR:-/tmp}/run_scenario_$N.log
+"$AUSPAC_MATLAB" -batch "addpath('auspac/scenario'); $RUNNER('$SPEC')" > "$LOG" 2>&1
 grep -E "^SCENARIO|^OPTIMAL CONTROL|^Error in" "$LOG" | head -5
-T1=$( [ -f "$REP" ] && stat -f %m "$REP" || echo 0 )
+T1=$( [ -f "$REP" ] && auspac_mtime "$REP" || echo 0 )
 [ "$T1" -gt "$T0" ] || { echo "run_scenario C-FRESH: RUN FAILED -- $REP was not rewritten; the error is above the segfault dump in $LOG"; exit 4; }
 head -1 "$REP"
+# ROW DB6.7 (Check SCN S8): the report must carry every DISCLOSURES line; a report written before the list changed is stale.
+ND=$(grep -cE "^[0-9]+\. " auspac/scenario/DISCLOSURES.txt); NR=$(awk '/^DISCLOSURES \(auspac\/scenario\/DISCLOSURES.txt/{p=1} p && /^[0-9]+\. /{n++} END{print n+0}' "$REP")
+[ "$ND" = "$NR" ] && echo "C-DISC: report carries all $ND disclosure lines" || echo "C-DISC: report carries $NR of $ND disclosure lines -- STALE"

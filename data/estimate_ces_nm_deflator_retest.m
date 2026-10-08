@@ -18,7 +18,8 @@
 % deflator candidate, so only log_PQ changes. Baseline = the aggregate GDP IPD currently in
 % supply_data_sector.mat (reproduces the gate-failing result).
 %
-% Run: matlab -batch "run('/Users/davidstephan/Documents/AUSPAC/data/estimate_ces_nm_deflator_retest.m')"
+addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+% Run: matlab -batch "run(fullfile(auspac_paths('root'), 'data/estimate_ces_nm_deflator_retest.m'))"
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..');
 S = load(fullfile(projectdir, 'archive', 'supply_data_sector.mat'));

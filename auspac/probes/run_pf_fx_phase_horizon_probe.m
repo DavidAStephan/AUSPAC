@@ -1,8 +1,9 @@
 % run_pf_fx_phase_horizon_probe -- runner for row 8.1's P4 probe (2026-09-12).
 % Same preamble as run_pf_battery.m, deliberately: the probe's CWD contract is auspac/model and a
 % second, different preamble is how two launchers drift apart.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_pf_fx_phase_horizon_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_fx_phase_horizon_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

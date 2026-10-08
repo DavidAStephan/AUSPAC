@@ -1,8 +1,9 @@
 % run_mce_native_xcheck_probe — runner for mce_native_xcheck_probe (ladder row 4b-M7, tag M7A),
 % the PF battery's own path/CWD idiom (run_pf_gn_wedge_probe.m). Judge by the report token, never
 % the exit code (§1.-66: MATLAB segfaults at teardown after PF runs).
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_mce_native_xcheck_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_mce_native_xcheck_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/

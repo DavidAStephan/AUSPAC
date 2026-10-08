@@ -14,7 +14,8 @@
 %
 % NOTHING LANDS.
 
-proj='/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+proj=auspac_paths('root');
 addpath(fullfile(proj,'data')); addpath(fullfile(proj,'data','pac_helpers'));
 OMEGA_PC=0.2162; HACL=8; LM=8; LQ=8;
 

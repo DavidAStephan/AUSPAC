@@ -56,7 +56,7 @@
 % the solver triple immediately after the runner's compile. Local functions follow all
 % executable statements.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "m5Arm='S'; run('.../run_m5_auspac_cpi_perm_probe.m')"
+%   $AUSPAC_MATLAB -batch "m5Arm='S'; run('.../run_m5_auspac_cpi_perm_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'm5_auspac_cpi_perm_probe: CWD must be auspac/model (run via run_m5_auspac_cpi_perm_probe.m)');
@@ -70,7 +70,8 @@ repo = fileparts(root);                                % <arm root> (real repo f
 isCF = ismember(m5Arm, {'CF0', 'CF1'});
 hasRlong = ismember(m5Arm, {'L', 'CF0', 'CF1'});   % ARM S carries no row-3.3 leg (measured at build time)
 
-REAL_REPO = '/Users/davidstephan/Documents/AUSPAC';   % ALWAYS the real repo -- never edited by this probe
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+REAL_REPO = auspac_paths('root');   % ALWAYS the real repo -- never edited by this probe
 
 switch m5Arm
     case 'S'

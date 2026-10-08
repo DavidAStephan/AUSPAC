@@ -10,7 +10,8 @@
 % robustness column for report_precovid_robustness.m.
 
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));

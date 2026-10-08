@@ -4,14 +4,15 @@
 % per rb3a's own runner (run_rb3a_probe.m) / row 4c-H1's (run_hybrid_exhibit_probe.m): set
 % paths, cd to auspac/model/, call the probe BY NAME.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_wagepv_armV_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_wagepv_armV_probe.m')"
 %
 % To exercise the flag-ON path from the OUTSIDE instead (e.g. inside the L39A battery via
 % run_step.sh, which does not need editing -- AUSPAC_WAGEPV is inherited from the shell that
 % launches MATLAB):
 %   AUSPAC_WAGEPV=1 zsh auspac/run_step.sh L39A
 % wagepv_probe itself sets/clears the variable internally and needs no such prefix.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config; set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 addpath(root); addpath(fullfile(root,'probes')); addpath(fullfile(root,'parity'));

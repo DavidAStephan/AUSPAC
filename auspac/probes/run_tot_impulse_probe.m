@@ -1,10 +1,11 @@
 % run_tot_impulse_probe — runner for tot_impulse_probe (register §1.-268).
 % Invoke:
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_tot_impulse_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_tot_impulse_probe.m')"
 % ⚠ Judge by probes/tot_impulse_probe_report.txt's final token, never the exit code (§1.-66).
 % ⚠ READ-ONLY: it compiles the joint model and simulates it twice from one baseline. It writes
 % no dbase and runs no block, so it carries NO trap-63 exposure.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

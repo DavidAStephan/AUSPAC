@@ -5,8 +5,9 @@
 % solver triple) but touches no file the battery reads. Read-only: no block, parity, model, pin
 % or dbase file is edited by this run.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_p4b3_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_p4b3_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/

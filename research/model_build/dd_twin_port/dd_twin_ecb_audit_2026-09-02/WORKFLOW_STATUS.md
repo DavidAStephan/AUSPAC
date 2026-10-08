@@ -594,44 +594,45 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | DB0.4 | lean battery: pf_phase2 landing tier + warm start (equality run) | LANDED | DB0L3 | §1.-737 | 2026-10-07 | LANDED (tool): PF2_TIER=landing also skips the SPIRAL CONTROL section (prints "record tier only"); equality PASS (PASS token, LEG C wall, fixed point, live seed identical; only the spiral section differs); phase-2 probe 665-672 s vs 18 min; warm start built, MEASURED (145 s NON-CONVERGED vs 156 s cold ramp) and REMOVED (evidence/db0/db04_warm_start.txt); parity record re-frozen; DB0L1 aborted on a first-cut hyb gate bug (db0l1_abort.txt); DB0L2 (42 min) and DB0L3 (45 min, key-matching after the warm code was removed) non-stamp identical |
 | DB0.5 | lean battery: example tiers + Check SCN S3 classes (one MATLAB regeneration pass) | RULED | — | §1.-737 | 2026-10-07 | RULED (instrument): six EXAMPLE_* landing specs bands none (14 min measured), PHASE_EXAMPLE_*_bands + PHASE_OC_EXAMPLE_* on the record model (SCN S3/S6 record class via the newest close/record .done); 16/16 WALLS PASS; equality PASS (six deviation tables byte-identical); evidence/db0/db05_* |
 | DB0.6 | lean battery: class-table paths shared with the LR probe; hyb A/D landing tier (equality run) | LANDED | DB0L3 | §1.-737 | 2026-10-07 | LANDED (tool), half: (ii) HYB_TIER=landing runs A/D, equality PASS (RUN A/D, every C-H* verdict, fx_ok, E2.6 legs, FX_PHASE_PIN identical; B/C and the §0 classification read "record tier only"); (i) CLOSED NEGATIVE by code read: the class table and the LR probe derive their terminal conditions at 2T=400 vs 200 and use different HY baselines/routes, so the LR report cannot be byte-identical (evidence/db0/db06_shared_solves.md) |
-| DB1.1 | decomposition instrument and its four controls | OPEN | — | — | — | — |
-| DB1.2 | Tier-0 measurement on the six hosts | OPEN | — | — | — | — |
-| DB1.3 | decision under R-DB2 | OPEN | — | — | — | — |
-| DB1.4 | LIVE remedy row (only if ruled) | OPEN | — | — | — | — |
-| DB2.1 | provenance table + Check PV-TAB | OPEN | — | — | — | — |
+| DB1.1 | decomposition instrument and its four controls | RULED | — | §1.-738 | 2026-10-07 | RULED (instrument): db1_host_decomposition.py over ir_probe R0 dumps (5 class arms + the raw transitory commodity arm); C2 VALID on 36 tables (1e-8 = solver tolerance); C4 PASS (ll>0/dl<0 by hVectors); C1 PASS on pcom_temp (-0.19), FAILS on eps_tot_perm (+1.04, permanent shift); C3 M7A does not still pass (its C2 1.593, LEG B refused) |
+| DB1.2 | Tier-0 measurement on the six hosts | RULED | — | §1.-738 | 2026-10-07 | RULED (measurement): S8 consumption +0.66 (eps_i), employment +0.81 (eps_g), binv +3.05 (eps_i; eps_s -3.52/+5.95@20), prices +0.59 (eps_pQ_nm), mining control -0.19; evidence/db1/S_table.md |
+| DB1.3 | decision under R-DB2 | RULED | — | §1.-738 | 2026-10-07 | RULED (R190 applied): CONFIRMED on all four named hosts -> DB1.4 owed |
+| DB1.4 | LIVE remedy row (only if ruled) | LANDED | DB1L1 | §1.-754 | 2026-10-08 | LANDED (model, re-scoped under R195 §1.-753, (2c)): seven `kind ll` gap components -> `kind dl` (consumption x4, employment, business inv, prices); employment coefficients HELD (HOLD_N); C-Q1 REPORTED (GDP Q1 -0.045 pp, consumption Q200 -0.17 %); S8 on the named cells +0.66/+0.81/+0.59 -> -0.32/-0.22/-0.44, binv +3.05 -> +2.40 (partial, disclosure 34); DB1L1 NO KILL, D2 23/24/20, D3 9 standing, D0 22; consumption per +100 bp -0.31/-0.42/-0.34; launch u-swing +1.48 -> +0.78 pp; first attempt STOPPED in a clone (§1.-739, rows/ROW_DB1_4.md). DB1 exit: B1 FIXED on three hosts, DISCLOSED on business investment |
+| DB2.1 | provenance table + Check PV-TAB | RULED | — | §1.-740 | 2026-10-07 | RULED (instrument): make_provenance_table.py -> evidence/db2/provenance.tsv (17/390/9/40/260/24/45); audit control 109 reproduced; Check PV-TAB in the sweep (pin UNCLASSIFIED 45, shrink-only) |
 | DB2.2 | native-vs-anchor tests in block reports | OPEN | — | — | — | — |
-| DB2.3 | host roots + Check ROOTS | OPEN | — | — | — | — |
+| DB2.3 | host roots + Check ROOTS | RULED | — | §1.-740 | 2026-10-07 | RULED (instrument): host_roots.py shipped vs native roots (employment 0.889@8.4q, dwellings 0.753@7.7q); Check ROOTS + host_roots_pin.txt in the sweep; block-report printing left to DB2.2 |
 | DB2.4 | EC profile likelihoods | OPEN | — | — | — | — |
 | DB2.5 | principal's items from DB2.4 (if any) | OPEN | — | — | — | — |
 | DB2.6 | m=1 wedge at current lags | OPEN | — | — | — | — |
-| DB2.7 | calibrated-leg sensitivity table | OPEN | — | — | — | — |
-| DB2.8 | disclosure lines 29–32, line 3 rewritten | OPEN | — | — | — | — |
-| DB3.1 | class price-target conventions read; README superseded marks | OPEN | — | — | — | — |
-| DB3.2 | scratch ULC-markup comparison | OPEN | — | — | — | — |
-| DB3.3 | ruling R-DB7 | OPEN | — | — | — | — |
-| DB3.4 | LIVE ULC-markup row (only if ruled (b)) | OPEN | — | — | — | — |
-| DB3.5 | rule disclosure line 33, scenario-tool refusal + SCN S7, r* ruling question | OPEN | — | — | — | — |
+| DB2.7 | calibrated-leg sensitivity table | RULED | — | §1.-740 | 2026-10-07 | RULED (instrument): calibrated_leg_sensitivity.m (R0, 0.5x/1x/2x of five legs) in both battery runners; eps_i GDP -0.47..-0.68, u +0.25..+0.38, CPI -0.10..-0.30; scenario reports print the pointer |
+| DB2.8 | disclosure lines 29–32, line 3 rewritten | RULED | — | §1.-740 | 2026-10-07 | RULED: DISCLOSURES lines 29-32 added, line 3 rewritten (32 lines owned) |
+| DB3.1 | class price-target conventions read; README superseded marks | RULED | — | §1.-741 | 2026-10-07 | RULED (reading): evidence/db3/class_price_targets.md (FR-BDF markup over trend-ULC, wp736 eq. 38; ECB-MC/BASE inflation PC, no level target; none anchors to a target path) + anchor_record.md (§1.-491/R85 record); README trend-ULC paragraph marked [superseded] |
+| DB3.2 | scratch ULC-markup comparison | RULED | — | §1.-742 | 2026-10-07 | RULED (measurement, clone only): ULC-markup target loses the nominal anchor (+0.16 %/q), fails LR4 (0.66 of +1 pp), permanent level effects where the record round-trips; clone pilot FAILS WALL 1 (levels caveated); evidence/db3/anchor_comparison.md |
+| DB3.3 | ruling R-DB7 | RULED | — | §1.-753 | 2026-10-08 | RULED R196 (a): the price-level-path anchor is the design; disclosure 17 rewritten; KNOWN_LIMITATIONS lists it |
+| DB3.4 | LIVE ULC-markup row (only if ruled (b)) | RULED | — | §1.-753 | 2026-10-08 | RULED: not opened (R196 (a)) |
+| DB3.5 | rule disclosure line 33, scenario-tool refusal + SCN S7, r* ruling question | RULED | — | §1.-743 | 2026-10-07 | RULED (instrument + disclosure): line 33 (rule arithmetic, no r*), C-RULE refusal in scenario_run/optcontrol_run + specs/REFUSE_rule_change.json + Check SCN S7; r* question R197 to the principal with its test (sustained-G Q99 gap, bar = half the control) |
 | DB4.1 | post-COVID recursion diagnosis and ruling; T2 completion | OPEN | — | — | — | — |
-| DB4.2 | launch-dive trace at six launches | OPEN | — | — | — | — |
+| DB4.2 | launch-dive trace at six launches | RULED | — | §1.-744 | 2026-10-07 | RULED (measurement): five launches traced (2023Q1: the backward solver fails at that launch, §1.-715); the carrier is the momentum term 0.80 x launch-quarter growth (+GVA leg, + belief hat), EC closing opposite, R184 add-factor 10x smaller: a launch-convention object (R145), nothing built; disclosure 6 extended; evidence/db4/launch_trace.md |
 | DB4.3 | four episode replications | OPEN | — | — | — | — |
-| DB4.4 | Australian evidence table; RBA band row scoreable | OPEN | — | — | — | — |
+| DB4.4 | Australian evidence table; RBA band row scoreable | RULED | — | §1.-745 | 2026-10-07 | RULED (reading): evidence/db4/au_evidence.md, RBA/MARTIN/DINGO/RSH/Reno numbers with pages beside the three-regime cells; the @RBA row scoreability (a probe edit) left for the next battery |
 | DB4.5 | RBA published-forecast comparison (R158) | PARKED | — | §1.-736 | 2026-10-07 | PARKED: waits on the principal lifting R158 (kept deferred at DB0.3); the limitations note states the reason |
-| DB4.6 | shock-scale ladder + validity range (line 34) + tool warning | OPEN | — | — | — | — |
-| DB4.7 | T = 300 re-solve of the published forward examples | OPEN | — | — | — | — |
-| DB4.8 | stability statement | OPEN | — | — | — | — |
-| DB5.1 | eps_s unemployment sign diagnosis | OPEN | — | — | — | — |
-| DB5.2 | commodity→AUD impact re-measure + mechanism menu | OPEN | — | — | — | — |
+| DB4.6 | shock-scale ladder + validity range (line 34) + tool warning | RULED | — | §1.-748 | 2026-10-08 | RULED (measurement, R0): scale_ladder_r0.m; validity ranges policy ±300 bp, commodity -10..+20 %, world demand ±4 %, govt 1..4 % GDP; C-RANGE printed by the tool; line 34 deferred to the next phase close (S8) |
+| DB4.7 | T = 300 re-solve of the published forward examples | RULED | — | §1.-748 | 2026-10-08 | RULED (measurement): T=300 re-solves differ from T=200 by max 6e-6 (MCE) / 5e-8 (HY) over Q1-Q40; H cap unchanged; AUSPAC_FWD_T knob |
+| DB4.8 | stability statement | RULED | — | §1.-745 | 2026-10-07 | RULED (text): evidence/db4/stability_statement.md, for the solution appendix (DB6.2 F) |
+| DB5.1 | eps_s unemployment sign diagnosis | RULED | — | §1.-749 | 2026-10-08 | RULED (diagnosis, R0): the Q16 lobe carrier is the hat's real-wage leg (au_n_rw=0: -0.61 -> -0.24), then momentum, then the GVA leg; class puts the real wage in the TARGET level (wp736 eq.55, ECB-MC eq.34) -> R198 with its test; HY half not attributed |
+| DB5.2 | commodity→AUD impact re-measure + mechanism menu | RULED | — | §1.-749 | 2026-10-08 | RULED (measurement, partial): dd impact elasticity 0.174 vs data 0.22-0.27 (20-35 % under, not 12x); regression not re-run on the 2026Q2 panel; bar re-stated -> R199 |
 | DB5.3 | LIVE import-price income channel, gap form | OPEN | — | — | — | — |
-| DB5.4 | world-demand investment sign diagnosis | OPEN | — | — | — | — |
-| DB5.5 | rulings R-DB8/R-DB9; DB5.x LIVE rows as ruled | OPEN | — | — | — | — |
-| DB6.1 | dd model description generator + Check DD-DESC | OPEN | — | — | — | — |
+| DB5.4 | world-demand investment sign diagnosis | RULED | — | §1.-749 | 2026-10-08 | RULED (diagnosis): the accelerator on the falling demand-gap change carries the sign; the closed item's consequence (§1.-544); disclosed, nothing built |
+| DB5.6 | LIVE: the real-wage leg from the employment hat to the employment target (R198) | OPEN | — | — | — | — |
+| DB5.5 | rulings R-DB8/R-DB9; DB5.x LIVE rows as ruled | RULED | — | §1.-753 | 2026-10-08 | RULED: R198 build (LIVE row DB5.6, the real-wage leg to the employment target), R199 accepted (test = the data range; build after DB4.3); DB5.3 still owed by the principal |
+| DB6.1 | dd model description generator + Check DD-DESC | RULED | — | §1.-751 | 2026-10-07 | RULED (document, partial): AUSPAC_MODEL_DESCRIPTION.md generated (409 equations by block, glossary, 785 parameters with provenance, h-vectors) + Check DD-DESC in the sweep; the LaTeX appendix bodies and the .inc one-line comments are left to DB6.2 |
 | DB6.2 | paper re-target + Check PATHS + rename fixes + deck | OPEN | — | — | — | — |
-| DB6.3 | KNOWN_LIMITATIONS.md | OPEN | — | — | — | — |
-| DB6.4 | README split + Check README-NAMES | OPEN | — | — | — | — |
+| DB6.3 | KNOWN_LIMITATIONS.md | RULED | — | §1.-746 | 2026-10-07 | RULED (document): KNOWN_LIMITATIONS.md generated (disclosures verbatim, §4 parked items, readiness matrix, validity range) + owned body; Check KL; fresh-reader test per §0 0.13 run |
+| DB6.4 | README split + Check README-NAMES | RULED | — | §1.-750 | 2026-10-07 | RULED (document): README.md = 91-line manual, README_BUILD_HISTORY.md = the diary verbatim; Check README-NAMES (138 names, 0 unknown) in the sweep; Check U and its pin re-pointed to the diary; root README table updated |
 | DB6.5 | OPERATOR_GUIDE.md | OPEN | — | — | — | — |
-| DB6.6 | rulings index + OPEN_ITEMS.md + register header | OPEN | — | — | — | — |
-| DB6.7 | SCN S8 report-disclosure count; examples re-run | OPEN | — | — | — | — |
-| DB7.1 | config file + path purge + Check PATHS-LIVE | OPEN | — | — | — | — |
+| DB6.6 | rulings index + OPEN_ITEMS.md + register header | RULED | — | §1.-745 | 2026-10-07 | RULED (instrument): make_rulings_index.py -> research/RULINGS_INDEX.tsv (187 of R3..R194 with an origin; 5 not found) + OPEN_ITEMS.md; register header points to both; Check RIDX pin (rulings_index_pin.txt) |
+| DB6.7 | SCN S8 report-disclosure count; examples re-run | RULED | — | §1.-752 | 2026-10-08 | RULED (instrument): Check SCN S8 (every example and OC report carries exactly the DISCLOSURES line count; OC reports now print the block) + run_scenario.sh C-DISC post-run line; the 16 reports re-run in the night chains (all 33 lines) |
+| DB7.1 | config file + path purge + Check PATHS-LIVE | LANDED | DB7L1 | §1.-747 | 2026-10-08 | LANDED (engineering): auspac_env.sh + auspac_paths.m; 189 files purged (apply_DB7_1.py); Check PATHS-LIVE; DB7L1 NO KILL with six reports non-stamp identical to DB0L3. REGRESSION found 2026-10-08 (§1.-754): nine files got the placeholder '<dynare>' instead of auspac_paths('dynare'); the export leg failed silently; fixed by row DB1.4 |
 | DB7.2 | aggregated guard sweep | OPEN | — | — | — | — |
 | DB7.3 | vintage smoke test | OPEN | — | — | — | — |
 | DB7.4 | second-machine clone-and-run | PARKED | — | §1.-736 | 2026-10-07 | PARKED: waits on R194 naming a second machine ("none available yet" at DB0.3); stated as a limit in KNOWN_LIMITATIONS and Amendment 8 |

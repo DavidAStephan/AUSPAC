@@ -22,7 +22,7 @@
 % PART (a) -- a local function in one script is not visible to the other, and these two run in
 % different sessions entirely.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m3_exports_decomp_probe_b.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m3_exports_decomp_probe_b.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'm3_exports_decomp_probe_b: CWD must be auspac/model (run via run_m3_exports_decomp_probe_b.m)');

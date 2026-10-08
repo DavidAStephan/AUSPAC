@@ -50,7 +50,7 @@
 %
 % CWD CONTRACT: CWD = auspac/model/, run by name. MATLAB segfaults at teardown after PF runs
 % (§1.-66) — judge by the report token, never the exit code.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_pf_ih_regressor_drift_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_ih_regressor_drift_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_ih_regressor_drift_probe: CWD must be auspac/model');
 global M_ options_ oo_ %#ok<NUSED>

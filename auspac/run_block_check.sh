@@ -1,4 +1,5 @@
 #!/bin/zsh
+source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # run_block_check.sh <block> <tag> — the STAGE 2 per-block cycle of
 # research/model_build/dd_twin_port/WORKFLOW_dd_twin_BELIEF_CORE_FANOUT.md §4:
 #     wire -> block compile+mint -> build_joint -> CHECK B -> record.
@@ -32,9 +33,9 @@
 set -u
 B=$1
 S=$2
-M=/Applications/MATLAB_R2026a.app/bin/matlab
+M=$AUSPAC_MATLAB
 # ⭐⭐ ROOT DERIVED, NEVER TYPED (2026-09-01, G10 PHASE 5; register §1.-247). This line read
-# `cd /Users/davidstephan/Documents/AUSPAC` until now -- the EXACT defect T1 found and fixed
+# `cd $AUSPAC_ROOT` until now -- the EXACT defect T1 found and fixed
 # in run_step.sh (§1.-233), LEFT IN PLACE IN ITS SIBLING. In a clean clone a block check would
 # have silently run against the MAIN tree, which is precisely what the clean-checkout leg
 # exists to catch. BOOTSTRAP.md already states the rule -- "If a future runner needs the repo
@@ -61,9 +62,9 @@ if [[ ! -f auspac/data/dbase_updated.mat ]]; then
   echo "    consumption.m loads the BASE dbase.mat and re-saves, discarding ten blocks.)"
   exit 2
 fi
-$M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('auspac'); addpath('auspac/blocks'); cd('auspac/blocks'); try, ${B}; catch ME, fprintf('BLOCK ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
+$M -batch "addpath('$AUSPAC_DYNARE'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('auspac'); addpath('auspac/blocks'); cd('auspac/blocks'); try, ${B}; catch ME, fprintf('BLOCK ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
     > auspac/${S}_block.log 2>&1
-$M -batch "addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('auspac'); cd('auspac/model'); try, build_joint; catch ME, fprintf('JOINT ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
+$M -batch "addpath('$AUSPAC_DYNARE'); dynare_config; set(0,'DefaultFigureVisible','off'); addpath('auspac'); cd('auspac/model'); try, build_joint; catch ME, fprintf('JOINT ABORTED\n%s\n', getReport(ME,'extended','hyperlinks','off')); end" \
     > auspac/${S}_joint.log 2>&1
 python3 auspac/aux/check_belief_fidelity.py > auspac/${S}_checkB.log 2>&1
 # ⭐⭐⭐ ABORTS ARE NAMED AND STAMPS ARE PRINTED (2026-09-01, §1.-252). MEASURED DEFECT, in a

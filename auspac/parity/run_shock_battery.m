@@ -7,11 +7,12 @@
 % live battery report and its frozen copy. shock_battery.m writes shock_battery_report.txt,
 % which is not in the record.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/parity/run_shock_battery.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/parity/run_shock_battery.m')"
 %
 % Judge by parity/shock_battery_report.txt's final token, never the exit code (§1.-66), and
 % only after the run has settled — a mid-write read shows a truncated, tokenless file.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

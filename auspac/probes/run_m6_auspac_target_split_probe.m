@@ -3,8 +3,9 @@
 % S branch. ONE ARM ONLY: the REAL repo's shipped auspac/model/consumption_joint.mod, compiled
 % in place, NO EDIT and NO SCRATCH (STAGE_SPEC_M6_TARGET_SPLIT.md Sec1.1's L35B decision).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m6_auspac_target_split_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m6_auspac_target_split_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));   % REAL_REPO/auspac (self-resolved)

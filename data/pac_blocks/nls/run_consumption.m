@@ -2,7 +2,8 @@
 % Run AFTER prep_data.m. NLS (csminwel, fminsearch, lsqnonlin) first, Dynare
 % iterative OLS last (it has no iteration cap and may cycle; results are
 % saved incrementally so a hang cannot destroy the NLS output).
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 diary results_consumption_nls_log.txt
 dynare nls_consumption.mod
 

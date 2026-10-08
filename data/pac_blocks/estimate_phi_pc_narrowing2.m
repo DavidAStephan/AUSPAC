@@ -27,9 +27,10 @@
 %
 % NOTHING LANDS.  b_sr_pm and omega_pc are READ.
 %
-% Run: matlab -batch "run('/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/estimate_phi_pc_narrowing2.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+% Run: matlab -batch "run(fullfile(auspac_paths('root'), 'data/pac_blocks/estimate_phi_pc_narrowing2.m'))"
 
-proj = '/Users/davidstephan/Documents/AUSPAC';
+proj = auspac_paths('root');
 addpath(fullfile(proj,'data')); addpath(fullfile(proj,'data','pac_helpers'));
 rng(20260729,'twister');
 

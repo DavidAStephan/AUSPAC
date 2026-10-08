@@ -41,12 +41,12 @@
 % NO MODEL FILE IS EDITED. archive/ touched only by compiling (its own gitignored build artefacts).
 %
 % CWD CONTRACT: a SCRIPT (m4/m5 prod-probe idiom), root self-resolved via mfilename.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_p38_prod_ugap_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_p38_prod_ugap_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
-dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
+addpath(fileparts(fileparts(mfilename('fullpath')))); dynareMatlab = auspac_paths('dynare');   % ROW DB1.4 (§1.-754): the DB7.1 purge left the placeholder '<dynare>' here (apply_DB7_1.py); routed through auspac_paths
 reportPath = fullfile(repo, 'research', 'model_build/dd_twin_port/ecb_ladder_2026-09-02', 'p38_prod_ugap_report_3_8A.txt');
 p38fid = fopen(reportPath, 'w');
 p38rep = @(varargin) fprintf(p38fid, varargin{:}) + fprintf(varargin{:});

@@ -1,0 +1,25 @@
+## mining | arm eps_pQ_nm | eq AU_IB_M (ecm au_ecm_pac_mining = 0.1269) | target eq AU_IB_M_O | CONTROL C1: kind dl (level target, one expectation)
+C2 residuals: host LHS-sum shocked 1.12e-09 no-shock 1.12e-09; target 0.00e+00/0.00e+00 (wall 1e-08 = 10x the backward solver tolerance; smallest term's max|dev| 0.00e+00 is the detectability floor); EC rebuild from components 0.00e+00 (wall 1e-10)  -> VALID
+  per-quarter contribution to dlog y, x100                          Q1        Q2        Q4        Q8       Q12       Q20       Q40
+  dlog y (host growth deviation)                               +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  log y (level deviation)                                      +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + pac_expectation_pac_mining                                 +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ecm_pac_mining * (AU_IB_M_O(-1) - log(AU_IB_M(-1)))     +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ib_m_pac_L1 * diff(log(AU_IB_M(-1)))                    +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + pac_mining_pac_growth_neutrality_correction * diff(AU_IB   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ib_m_pcom_sr * diff(AU_PCOM_L)                          +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + res_AU_IB_M                                                +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  EC term split by the target's components (ecm x component dev at h-1):
+     own level  -ecm*log y(-1)                                 -0.0000   -0.0000   -0.0000   -0.0000   -0.0000   -0.0000   -0.0000
+     + res_AU_IB_M_O                                           +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+     + au_mining_tar_const                                     +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+     + au_ibm_cf_load * AU_CF_IBM_GAP                          +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+     + AU_ELS_L * au_ibm_leff                                  +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  THE PAIRS (gap component: EC-part vs its expectation part), per quarter and CUMULATIVE:
+   [CF_IBM_GAP (commodity cash-flow gap)]  EC via ['+ au_ibm_cf_load * AU_CF_IBM_GAP']  |  pe via ['+ pac_expectation_pac_mining']
+       EC-part                                                 +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+       pe-part                                                 +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+       EC-part cumulative                                      +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+       pe-part cumulative                                      +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+     S8 = +nan   S20 = +nan   (sum_1..8 EC +0.0000, pe +0.0000; sum_1..20 EC +0.0000, pe +0.0000) | share of log y at Q8 carried by both: +nan (log y Q8 +0.0000)
+

@@ -60,7 +60,7 @@
 % auspac_baseline.m:70-72's solver triple immediately after the runner's compile (dynare()
 % resets options_ on every compile). Local functions follow all executable statements.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('$SCR/auspac/probes/run_m4_auspac_sgap_legs_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('$SCR/auspac/probes/run_m4_auspac_sgap_legs_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'm4_auspac_sgap_legs_probe: CWD must be auspac/model (run via run_m4_auspac_sgap_legs_probe.m)');
@@ -75,7 +75,8 @@ reportPath = fullfile(root, 'probes', 'm4_auspac_sgap_legs_report.txt');
 % this scratch other than this one deliberate constant -- unlike every other path in this
 % probe (self/symlink-resolved), this one is hardcoded absolute because its whole job is to
 % look OUTSIDE the scratch.
-REAL_REPO = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+REAL_REPO = auspac_paths('root');
 SHIPPED_HASH12 = '6d584195df63';
 
 global M_ options_ %#ok<TLEV>

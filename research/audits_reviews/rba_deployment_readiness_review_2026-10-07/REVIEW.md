@@ -172,6 +172,7 @@ policy rate rises more than the class (+0.34 vs 0.22..0.28). `[stated: eps_g blo
   Δy on +100 bp into the EC term and Σ weight·`pe_*` quarter by quarter (same sign ⇒ double count); the remedy, if confirmed, is `dl`
   on the gap components or the EC on the nonstationary part, then re-mint and re-score. Because §1.-74 is a ruled convention this is
   a question for the principal, carried here with its test, not a re-litigation. **(×1, but it explains ×3 findings)**
+  **→ CONFIRMED by the test (DB1.1–1.3, register §1.-738: S8 consumption +0.66, employment +0.81, business investment +3.05, prices +0.59, mining control −0.19) and REMEDIED by row DB1.4 (§1.-754, battery DB1L1): the seven gap components are `kind dl`; S8 −0.32/−0.22/−0.44 on consumption, employment, prices; business investment +2.40 (partial, R195 (2c), disclosure 34); consumption per +100 bp −0.31/−0.42/−0.34 %.**
 - **None of the six EC speeds is identified on Australian data in the dd form.** All six are ported; the native dd NLS estimates are
   4–10× slower (employment 0.051 vs 0.503, dwellings 0.064 vs 0.540, mining 0.013 vs 0.127, business investment 0.024 vs 0.096,
   prices degenerate at 0, consumption not estimated) `[stated: block reports, checked]`. Of the 15 speed and lag coefficients, two

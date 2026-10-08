@@ -1,0 +1,57 @@
+215a216,220
+> % ⚖ ROW DB1.4 / R195 (register §1.-753): HOLD_N holds the two estimated host coefficients at their record values (L169A, §1.-588) while the
+> %   belief hat is re-minted (`kind dl`), because the conditional NLS reads pe_n_hat as a regressor and would otherwise move an estimated
+> %   value through a specification row (verifier read (a), §1.-739). The native and conditional fits below are still computed and printed
+> %   as comparators; re-opening the estimation is its own row under R89.
+> HOLD_N = true; HOLD_L1 = 0.7979630648079559; HOLD_DY = 0.2313605526606332;
+219a225,228
+> if HOLD_N
+>     L1_tag = sprintf('HELD at the record value (R195, §1.-753; conditional NLS here %+.4f, t %.2f)', cL1, tL1); L1_live = HOLD_L1;
+>     dy_tag = sprintf('HELD at the record value (R195, §1.-753; conditional NLS here %+.4f, t %.2f)', cdy, tdy); dy_live = HOLD_DY;
+> end
+==== consumption.mod
+409c409,411
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+413c415,417
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+417c421,423
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+432c438,440
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+==== employment.mod
+204c204,206
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+==== business_inv.mod
+215c215,217
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+==== prices.mod
+822c822,824
+<     kind ll;
+---
+>     kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+>                // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+>                // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).

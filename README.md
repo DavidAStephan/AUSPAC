@@ -23,7 +23,8 @@ of its record files from frozen copies in `auspac/ported/` (ported parameter val
 | produce a forecast | `auspac/FORECASTING_MODE.md` |
 | update the data vintage | `auspac/QUARTERLY_UPDATE_PROCEDURE.md` |
 | rebuild the model from a clean clone | `auspac/BOOTSTRAP.md` |
-| understand the model's layout and traps | `auspac/README.md` |
+| understand the model's layout, the runners and the conventions | `auspac/README.md` (the manual; the build diary is `auspac/README_BUILD_HISTORY.md`) |
+| know what the model is not fit for | `auspac/KNOWN_LIMITATIONS.md` |
 | look up a parameter value | `python3 auspac/aux/model_facts.py <name>` |
 | see the published impulse responses | `auspac/probes/class_table_report.txt` |
 | know what is open, decided or closed | `research/open project issues.md` (the register) |

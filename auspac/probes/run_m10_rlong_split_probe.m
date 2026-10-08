@@ -21,12 +21,12 @@
 % P6 SCOPE (no .mod, no coefficient, no pin, no wall, no leg scored) is measured at the very
 % top of this runner, BEFORE either compile touches anything, and again at the end of the probe.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m10_rlong_split_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m10_rlong_split_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
-dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
+addpath(fileparts(fileparts(mfilename('fullpath')))); dynareMatlab = auspac_paths('dynare');   % ROW DB1.4 (§1.-754): the DB7.1 purge left the placeholder '<dynare>' here (apply_DB7_1.py); routed through auspac_paths
 entryDir = pwd;
 
 SHIPPED_HASH12 = '737d70bf9331';   % ROW_M10.md header stamp: "auspac mod_sha1: 737d70bf9331"

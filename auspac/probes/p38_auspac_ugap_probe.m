@@ -24,7 +24,7 @@
 % CWD CONTRACT: a SCRIPT, matching m4/m5's own contract -- runs with CWD = auspac/model and
 % M_/oo_/options_ ALREADY COMPILED by the runner. Re-asserts the solver triple immediately after.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_p38_auspac_ugap_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_p38_auspac_ugap_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'p38_auspac_ugap_probe: CWD must be auspac/model (run via run_p38_auspac_ugap_probe.m)');

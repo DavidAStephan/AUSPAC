@@ -1,8 +1,9 @@
 % run_phase_probe — driver for phase_probe (PASS 31, driver STAGE 1).
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_phase_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_phase_probe.m')"
 % Recompiles consumption_joint (fast) to get M_, exactly as run_parity.m does, so the probe
 % reads the SAME compiled object the parity walls are computed from.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

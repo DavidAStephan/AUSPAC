@@ -27,7 +27,7 @@
 %
 % CWD CONTRACT: CWD = auspac/model/, run by name (the exhibits' contract). MATLAB segfaults at
 % teardown after PF runs (§1.-66) — judge by the report token, never the exit code.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_price_host_rate_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_price_host_rate_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_price_host_rate_probe: CWD must be auspac/model');
 global M_ options_ oo_ %#ok<NUSED>

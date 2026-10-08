@@ -4,8 +4,9 @@
 % (see m3_exports_decomp_probe.m's own header: the same-session hypothesis for AUSPAC's
 % earlier Newton failure is FALSIFIED -- the real cause was a mis-templated +1.0 trial).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m3_exports_decomp_probe.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m3_exports_decomp_probe.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 entryDir = pwd;
 addpath(root);                                   % pval.m

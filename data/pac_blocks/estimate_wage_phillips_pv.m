@@ -9,7 +9,8 @@
 % pv_u_gap_t = (1-beta_w) * sum_j beta_w^j E_t[u_{t+j}], E_t from a small VAR/AR.
 % Model uses beta_w = 0.98 and weight (1-beta_w) (au_pac.mod build_pv_var pv_u_gap row).
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir,'data','pac_helpers'));
 beta_w = 0.98;
 

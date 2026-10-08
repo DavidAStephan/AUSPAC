@@ -82,7 +82,8 @@ assert(isempty(regexp(raw, '^function ', 'once', 'lineanchors')), ...
        'export_auspac_model_object: driver.m now defines local functions; truncation is no longer safe');
 safe_src = strjoin(lines(1:cut-1), sprintf('\n'));
 
-addpath(genpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'));
+addpath(fileparts(fileparts(mfilename('fullpath'))));   % auspac/ for auspac_paths (ROW DB1.4, §1.-754: the DB7.1 purge left '<dynare>' here and the battery's export leg failed silently on clear_persistent_variables)
+addpath(genpath(auspac_paths('dynare')));
 global M_ options_ oo_ estim_params_ bayestopt_ dataset_ dataset_info estimation_info %#ok<*NUSED>
 eval(safe_src);
 assert(isstruct(M_) && isfield(M_, 'endo_nbr'), ...

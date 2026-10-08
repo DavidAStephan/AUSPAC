@@ -1,0 +1,32 @@
+{
+  "name": "REFUSE_rule_change",
+  "regime": "R0",
+  "description": "ROW DB3.5 / Check SCN S7: a spec that tries to change the policy rule; scenario_run must REFUSE it (C-RULE) and write no report",
+  "H": 40,
+  "res_carry": "rebase",
+  "trend": true,
+  "beliefs": "partnered",
+  "legs": [
+    {
+      "var": "AU_I_GAP",
+      "instrument": "res_AU_I_GAP",
+      "mode": "delta",
+      "path": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "window": [
+        1,
+        4
+      ]
+    }
+  ],
+  "bands": "none",
+  "draws": 0,
+  "seed": 20260928,
+  "set": {
+    "au_taylor_pi_r": 0.1
+  }
+}

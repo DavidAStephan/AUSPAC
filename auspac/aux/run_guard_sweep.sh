@@ -51,6 +51,17 @@ GUARDS=(
                              #    (research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md) must
                              #    cite a real battery token and register entry for every LANDED /
                              #    REVERTED / RULED row. A plan kept in prose has no status.
+  check_provenance_table     # PV-TAB ⭐ ADDED 2026-10-07 (row DB2.1): the parameter provenance table regenerates and its
+                             #    UNCLASSIFIED count is a shrink-only ratchet (auspac/aux/provenance_pin.txt).
+  check_host_roots           # ROOTS ⭐ ADDED 2026-10-07 (row DB2.3): every PAC host's own roots at the shipped (ec, ar)
+                             #    against auspac/aux/host_roots_pin.txt (real->complex crossing or modulus +0.05 = a finding).
+  check_paths_live           # PATHS-LIVE ⭐ ADDED 2026-10-07 (row DB7.1): no author-machine path literal in live code
+                             #    under auspac/ and data/ (the env file and auspac_paths.m are the two documented defaults).
+  check_rulings_index        # RIDX ⭐ ADDED 2026-10-07 (row DB6.6): the rulings index regenerates; its origin count may not fall.
+  check_known_limitations    # KL ⭐ ADDED 2026-10-07 (row DB6.3): KNOWN_LIMITATIONS.md regenerates byte-identically.
+  check_readme_names         # README-NAMES ⭐ ADDED 2026-10-07 (row DB6.4): every backticked name in the manual exists.
+  check_dd_description       # DD-DESC ⭐ ADDED 2026-10-07 (row DB6.1): the generated model description regenerates byte-identically.
+  check_paths                # PATHS ⭐ ADDED 2026-10-07 (row DB6.2): every path quoted in the paper and the live markdown exists.
   check_minted_loadings      # MJ ⭐ ADDED 2026-09-04 (ladder row 4a-B4): Check J's pattern one level down --
                              #    weightless states inside the AUSPAC's MINTED h-vectors, same-unit-class,
                              #    across all eleven vectors.

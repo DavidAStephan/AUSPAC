@@ -6,7 +6,8 @@
 % internally-consistent specifications. wp1044 builds the long run from
 % fundamentals (no HP, no deterministic trend on the SR eq); we test that too.
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));
 E = load(fullfile(projectdir, 'archive', 'estimation_data.mat'));

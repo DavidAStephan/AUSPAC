@@ -322,8 +322,8 @@ $\lambda_{hyst}=0$ (long-run neutral).
 AUSPAC is carried in \emph{two} model forms, and a reader needs to know which one every claim
 in this paper rests on.  The \textbf{model of record} is the \textbf{difference-form (\emph{dd})
 model} on the native Dynare PAC stack, compiled from \texttt{dd\_auspac/model/consumption\_joint.mod}
-and solved under backward, hybrid and fully model-consistent expectations.  It was built as an AUSPAC
-of the \textbf{levels-and-levels (\emph{ll}) form} compiled from \texttt{dynare/au\_pac.mod}, which
+and solved under backward, hybrid and fully model-consistent expectations.  It was built as a difference-form twin
+of the \textbf{levels-and-levels (\emph{ll}) form} compiled from \texttt{archive/au\_pac.mod}, which
 is described and quantified in Sections~\ref{sec:supply}--\ref{sec:properties:optcontrol} and is now
 the \textbf{feature reference}.  The two are not alternative calibrations of one file: they are
 separate implementations of the same economics in two representations, built so that the
@@ -789,10 +789,11 @@ operate in on a counterfactual path.
 
 The result is a three-part balanced-growth coherence check that now passes on walls it did not
 previously meet.  On AUSPAC's no-shock trend-on projection the economy-wide gap between
-potential and expenditure growth is \textbf{0.0002} per cent per quarter against a wall of
+potential and expenditure growth is \textbf{0.0001} per cent per quarter against a wall of
 0.013; the gap between potential and sector value-added growth is \textbf{0.0032} against 0.022;
-and the gap between sector value-added and sector potential is \textbf{0.0029} against 0.020.
+and the gap between sector value-added and sector potential is \textbf{0.0030} against 0.020.
 % ⭐ UPDATED 2026-09-30 after battery L169A (row LB1, §1.-710): sector VA 0.0031 -> 0.0032, inside its wall [superseded 2026-09-30: 0.0031].
+% ⭐ UPDATED 2026-10-08 after battery DB1L1 (row DB1.4, §1.-754): economy-wide 0.0002 -> 0.0001, transition 0.0029 -> 0.0030, inside their walls [superseded 2026-10-08: 0.0002 / 0.0029].
 % ⭐ UPDATED 2026-09-28 after battery L166A (row DP1b, §1.-691): economy-wide 0.0001 -> 0.0002, sector VA 0.0030 -> 0.0031, inside their walls [superseded 2026-09-28: 0.0001 / 0.0030].
 % ⭐ UPDATED 2026-09-27 after battery L162A (rows NL4-E1 + NL4-E2d, §1.-656): economy-wide 0.0002 -> 0.0001, transition 0.0028 -> 0.0029, inside their walls [superseded 2026-09-27: 0.0002 / 0.0028].
 % ⭐ UPDATED 2026-09-26 after battery L155A (rows NL2-A3 + NL5-D2v, §1.-633): transition coherence 0.0029 -> 0.0028, inside its wall [superseded 2026-09-26: 0.0029].
@@ -831,7 +832,7 @@ error $0.0312$, against $0.5034$).  Of the five fitted speeds only two---mining 
 themselves distinguishable from zero at conventional levels, so for the other three the sample
 cannot support overriding the imposed value in either direction.
 
-The imposed values stand.  an AUSPAC that fitted Australian data better than the model it is porting
+The imposed values stand.  A twin that fitted Australian data better than the model it is porting
 would not be a better AUSPAC; it would be a different model, and the whole claim being made for it
 is that it reproduces the reference structure in a difference-and-forward-solved form.  The
 disagreement is reported here as a property of the port rather than resolved, and a reader who
@@ -892,7 +893,7 @@ Section~\ref{sec:fiscal} returns to it briefly in the context of monetary policy
 To orient the reader before the block-by-block detail, Table~\ref{tab:headline_irfs}
 collects the model's signature impulse responses from the production VAR regime at
 doctrine-consistent shock scales.  Every figure is taken from
-\texttt{dynare/pins/CURRENT\_IRF\_PINS.txt}; each is developed in the relevant section.
+\texttt{archive/pins/CURRENT\_IRF\_PINS.txt}; each is developed in the relevant section.
 
 \begin{table}[htbp]
 \caption{Headline Impulse-Response Peaks (Production VAR Regime)}
@@ -942,7 +943,7 @@ MARTIN and RBA-DSGE estimates and broadly consistent with the empirical estimate
 not be conflated: a 1\,pp $\varepsilon^{g}$ shock raises real GDP by $+0.427$ per cent at Q5,
 but it raises government spending by only about half a percentage point of GDP over that
 horizon, so the implied multiplier is roughly $0.76$, with a cumulative four-quarter
-multiplier of roughly $0.79$ (\texttt{dynare/diagnostics/fiscal\_multiplier.m}).  That is a
+multiplier of roughly $0.79$ (\texttt{archive/diagnostics/fiscal\_multiplier.m}).  That is a
 mainstream short-run magnitude, not a modest one.  It is, however, strongly front-loaded: the
 cumulative multiplier decays to roughly $0.34$ by twenty quarters and turns slightly negative
 thereafter, as the tax-financing netting in the consumption target and the investment

@@ -15,7 +15,7 @@
 % cd()s to auspac/blocks/ for E1/E2 (the scratch dwelling block's own @#include lines are
 % relative to that directory) and back to auspac/model/ before E4/E5. Judge by the report
 % token, never the exit code (§1.-66: MATLAB segfaults at teardown after PF runs).
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_mce_native_xcheck_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_mce_native_xcheck_probe.m')"
 %
 % RESOLUTIONS (MATLAB-level details the spec left open; this is a RUN 1 build — no MATLAB was run
 % this session beyond `checkcode`, so these are REASONED, DISCLOSED choices, not measured ones,
@@ -34,7 +34,7 @@
 %       copy is the untouched artefact of record.
 %   R2 (E2, model_consistent_expectations flag).  Reading the shipped Dynare 7.0 source directly
 %       (`+pac/initialize.m:30-35`, this machine's own copy under
-%       /Users/davidstephan/Applications/Dynare/7.0-arm64/matlab/+pac/initialize.m): `initialize`
+%       <dynare>/+pac/initialize.m): `initialize`
 %       sets `M_.pac.(name).model_consistent_expectations` FALSE whenever `auxiliary_model_name`
 %       is non-empty — which it is here (`esat_ih`), by E1's construction, REGARDLESS of the
 %       `model_consistent_expectations` keyword E1 added to the `pac_model()` call. If that is

@@ -1,0 +1,26 @@
+## binv | arm eps_wdr | eq AU_IB_NM (ecm au_ecm_pac_binv = 0.096) | target eq AU_IB_NM_TARGET | ll component
+C2 residuals: host LHS-sum shocked 3.97e-10 no-shock 3.97e-10; target 0.00e+00/0.00e+00 (wall 1e-08 = 10x the backward solver tolerance; smallest term's max|dev| 3.97e-05 is the detectability floor); EC rebuild from components 8.09e-17 (wall 1e-10)  -> VALID
+  per-quarter contribution to dlog y, x100                          Q1        Q2        Q4        Q8       Q12       Q20       Q40
+  dlog y (host growth deviation)                               +0.0000   -0.0166   +0.0251   -0.0328   -0.0292   +0.0130   +0.0040
+  log y (level deviation)                                      +0.0000   -0.0166   +0.0254   -0.0174   -0.1575   -0.1766   -0.0227
+  + pe_ibnm_o                                                  +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ecm_pac_binv * (AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1   +0.0000   +0.0000   -0.0001   -0.0028   +0.0099   +0.0140   +0.0030
+  + diff(log(AU_IB_NM(-1))) * au_ib_nm_pac_L1                  +0.0000   +0.0000   +0.0056   -0.0070   -0.0114   +0.0035   +0.0013
+  + au_ib_nm_pac_L2 * AU_DLN_IB1(-1)                           +0.0000   +0.0000   -0.0018   -0.0004   -0.0042   +0.0008   +0.0004
+  + diff(AU_IB_NM_O(-1)) * pac_binv_component1_pac_growth_ne   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + pe_ibhat * au_binv_hat_w                                   +0.0000   +0.0001   -0.0009   -0.0039   -0.0066   -0.0012   -0.0025
+  + au_binv_ygap * diff(AU_YHAT_NM_DEM(-1))                    +0.0000   -0.0166   +0.0226   -0.0174   -0.0148   -0.0024   -0.0012
+  + au_binv_kacc * AU_Q_GAP(-1)                                +0.0000   +0.0000   -0.0002   -0.0014   -0.0020   -0.0017   +0.0030
+  + res_AU_IB_NM                                               +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  EC term split by the target's components (ecm x component dev at h-1):
+     own level  -ecm*log y(-1)                                 -0.0000   -0.0000   -0.0000   -0.0015   +0.0123   +0.0182   +0.0026
+     + AU_IB_NM_O                                              +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+     + AU_RKB_GAP(-1) * sigma_nm_w                             +0.0000   +0.0000   -0.0001   -0.0013   -0.0025   -0.0042   +0.0005
+  THE PAIRS (gap component: EC-part vs its expectation part), per quarter and CUMULATIVE:
+   [RKB_GAP (user-cost gap)]  EC via ['+ AU_RKB_GAP(-1) * sigma_nm_w']  |  pe via ['+ pe_ibhat * au_binv_hat_w']
+       EC-part                                                 +0.0000   +0.0000   -0.0001   -0.0013   -0.0025   -0.0042   +0.0005
+       pe-part                                                 +0.0000   +0.0001   -0.0009   -0.0039   -0.0066   -0.0012   -0.0025
+       EC-part cumulative                                      +0.0000   +0.0000   -0.0001   -0.0034   -0.0114   -0.0403   -0.0851
+       pe-part cumulative                                      +0.0000   +0.0001   -0.0009   -0.0125   -0.0353   -0.0659   -0.0891
+     S8 = +3.7193   S20 = +1.6346   (sum_1..8 EC -0.0034, pe -0.0125; sum_1..20 EC -0.0403, pe -0.0659) | share of log y at Q8 carried by both: +0.908 (log y Q8 -0.0174)
+

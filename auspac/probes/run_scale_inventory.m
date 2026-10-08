@@ -1,7 +1,8 @@
 % run_scale_inventory — driver for probes/scale_inventory.m (S1 of the scale-hygiene
 % pass). Recompiles consumption_joint to get M_, then runs the probe with CWD = model.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_scale_inventory.m')"
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_scale_inventory.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

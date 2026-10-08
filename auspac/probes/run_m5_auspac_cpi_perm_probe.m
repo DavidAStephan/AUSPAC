@@ -10,12 +10,13 @@
 % scratch's own auspac/probes/, exactly as m4's own runner requires, so that
 % `root = fileparts(fileparts(mfilename('fullpath')))` self-resolves to that scratch's auspac/.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "m5Arm='S'; run('auspac/probes/run_m5_auspac_cpi_perm_probe.m')"
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "m5Arm='L'; run('$SCR_L/auspac/probes/run_m5_auspac_cpi_perm_probe.m')"
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "m5Arm='CF0'; run('$SCR_CF/auspac/probes/run_m5_auspac_cpi_perm_probe.m')"
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "m5Arm='CF1'; run('$SCR_CF/auspac/probes/run_m5_auspac_cpi_perm_probe.m')"   % AFTER CF0 has completed and closed its report
+%   $AUSPAC_MATLAB -batch "m5Arm='S'; run('auspac/probes/run_m5_auspac_cpi_perm_probe.m')"
+%   $AUSPAC_MATLAB -batch "m5Arm='L'; run('$SCR_L/auspac/probes/run_m5_auspac_cpi_perm_probe.m')"
+%   $AUSPAC_MATLAB -batch "m5Arm='CF0'; run('$SCR_CF/auspac/probes/run_m5_auspac_cpi_perm_probe.m')"
+%   $AUSPAC_MATLAB -batch "m5Arm='CF1'; run('$SCR_CF/auspac/probes/run_m5_auspac_cpi_perm_probe.m')"   % AFTER CF0 has completed and closed its report
 assert(exist('m5Arm', 'var') == 1, 'run_m5_auspac_cpi_perm_probe: set m5Arm to S/L/CF0/CF1 before running this file');
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));   % <arm root>/auspac (self-resolved)

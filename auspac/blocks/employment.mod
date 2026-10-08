@@ -201,7 +201,9 @@ pac_target_info(pac_n);
   // the target. Same shape as dwelling's AU_IH_HAT and prices' AU_PQ_HAT.
   component AU_N_HAT;
     auxname pe_n_hat;
-    kind ll;
+    kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
+               // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
+               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
 
 end;
 

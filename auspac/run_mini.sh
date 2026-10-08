@@ -1,4 +1,5 @@
 #!/bin/zsh
+source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # run_mini.sh — THE MINI BATTERY (principal direction 2026-09-19, register §1.-470; STANDING_CLAUSES v10).
 #
 # WHAT IT IS. One LR arm per wall, all three regimes, at R70's T = 200. It answers ONE question — "does this
@@ -30,13 +31,13 @@ set -u
 # ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
 #   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
-caffeinate -i -w $$ &
+auspac_keepawake
 cd "$(dirname "$0")/.."
 
 L=${1:-mini}
 STAMP=$(date '+%Y%m%d_%H%M%S')
 OUT=auspac/MINI_${L}_${STAMP}.log
-M=/Applications/MATLAB_R2026a.app/bin/matlab
+M=$AUSPAC_MATLAB
 REP=auspac/probes/lr_neutrality_report.txt
 
 # ⚖ THE DEFAULT SET — ONE ARM PER WALL (principal direction, 2026-09-19).

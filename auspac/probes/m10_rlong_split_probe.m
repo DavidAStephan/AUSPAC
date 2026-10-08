@@ -39,7 +39,7 @@
 % by the runner's own PASS 1 (production compile). Local functions follow all executable
 % statements (a script's own contract).
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m10_rlong_split_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m10_rlong_split_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'm10_rlong_split_probe: CWD must be auspac/model (run via run_m10_rlong_split_probe.m)');

@@ -29,11 +29,12 @@
 %     Measured on NON-RESOURCE exports (PEER-B's xgs_nc), with the unit world-demand elasticity
 %     imposed as in every comparator.
 %
-% Run: /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('data/pac_blocks/estimate_trade_relprice_xm.m')"
+% Run: $AUSPAC_MATLAB -batch "run('data/pac_blocks/estimate_trade_relprice_xm.m')"
 % Output: data/pac_blocks/results_trade_relprice_xm.txt
 
 clc;
-proj = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+proj = auspac_paths('root');
 addpath(fullfile(proj,'data','pac_helpers'));
 addpath(fullfile(proj,'data','pac_blocks','matlab_io'));
 addpath(fullfile(proj,'data'));

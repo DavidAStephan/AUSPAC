@@ -340,11 +340,11 @@ REGISTRY = [
     # anchor on it, so the next re-pin cannot silently orphan one of them. NON-GREEDY on
     # purpose: the normaliser collapses whitespace, so a greedy [^\n]* would run past this
     # sentence to the last matching pair anywhere later in the file.
-    ('README 6.2 business inv peak', 'auspac/README.md',
+    ('README 6.2 business inv peak', 'auspac/README_BUILD_HISTORY.md',
      r'LIVE §6\.2 PIN[^\n]*?business inv \*\*(-[\d.]+)\*\*', ('pf62', 'business inv')),
-    ('README 6.2 GDP peak', 'auspac/README.md',
+    ('README 6.2 GDP peak', 'auspac/README_BUILD_HISTORY.md',
      r'LIVE §6\.2 PIN[^\n]*?GDP \*\*(-[\d.]+)\*\*', ('pf62', 'GDP')),
-    ('README parity-1 business inv %', 'auspac/README.md',
+    ('README parity-1 business inv %', 'auspac/README_BUILD_HISTORY.md',
      r'parity-1\s+business inv \*\*([\d.]+) %\*\*', ('p1pct', 'business inv')),
     # -- the standing roadmap ledger (stage-6 row)
     ('roadmap LEG C after flip', 'research/sessions_archive/NEXT_SESSION_dd_twin_roadmap.md',

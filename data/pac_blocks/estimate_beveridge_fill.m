@@ -17,7 +17,8 @@
 %   Output:
 %     data/pac_blocks/results_beveridge_fill.txt
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir,'data','pac_helpers'));
 fprintf('estimate_beveridge_fill.m  --  b_fill_n / xi_match identification attempt\n');
 fprintf('Generated %s\n\n', datestr(now));

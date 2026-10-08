@@ -1,5 +1,6 @@
 % inspect_otc.m -- OTC size vs dwelling investment (PEER-A xriotc ratio calibration).
-cd('/Users/davidstephan/Documents/AUSPAC');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+cd(auspac_paths('root'));
 A = readmatrix('data/abs_rba/abs_5206_vol.xlsx','Sheet','Data1');   % numeric; text->NaN
 otc = A(:,92); dw = A(:,91);                  % A2304099V OTC SA ; A2304098T Dwellings SA
 m = ~isnan(otc) & ~isnan(dw); otc=otc(m); dw=dw(m);

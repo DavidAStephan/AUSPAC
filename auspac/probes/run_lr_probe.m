@@ -1,9 +1,10 @@
 % run_lr_probe — the D0 (LONG-RUN NEUTRALITY) instrument's runner. Phase N0 of the dd-form production programme
 % (research/model_build/programmes/dd_form_production_2026-09-16/prompt.md §4 "How the walls are wired"). Same preamble as run_class_table_probe.m, for
 % the same reason: the probe's CWD contract is auspac/model, and two launchers with different preambles drift apart.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_lr_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_lr_probe.m')"
 % ⚠ It PARSES the class table's normalised impulses, so it runs AFTER run_class_table_probe in run_step.sh.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0,'DefaultFigureVisible','off');
 root = fileparts(fileparts(mfilename('fullpath')));

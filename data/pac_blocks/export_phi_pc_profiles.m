@@ -8,7 +8,8 @@
 %
 %  Writes data/pac_blocks/phi_pc_profiles.mat
 
-proj='/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+proj=auspac_paths('root');
 addpath(fullfile(proj,'data')); addpath(fullfile(proj,'data','pac_helpers'));
 OMEGA_PC=0.2162; NL=8; HACL=8; H=12;
 

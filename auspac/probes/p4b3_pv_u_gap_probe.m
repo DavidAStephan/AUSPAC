@@ -17,7 +17,7 @@
 % called BY NAME, never via run(). Re-asserts auspac_baseline.m:70-72's solver triple immediately
 % after the runner's compile. Local functions follow all executable statements.
 %
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_p4b3_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_p4b3_probe.m')"
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), ...
     'p4b3_pv_u_gap_probe: CWD must be auspac/model (run via run_p4b3_probe.m)');

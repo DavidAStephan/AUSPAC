@@ -16,7 +16,7 @@ function R = estimate_ecbmc_alignment_stage1()
 %       from pcom: dln p_fuel = c + beta_fp*dln pcom(USD) + b_fx*dln TWI + eps; report beta, resid
 %       std/rho for the p_fuel exogenous process.
 %
-%   Run:  /Applications/MATLAB_R2026a.app/bin/matlab -batch "cd data/pac_blocks; estimate_ecbmc_alignment_stage1"
+%   Run:  $AUSPAC_MATLAB -batch "cd data/pac_blocks; estimate_ecbmc_alignment_stage1"
 here = fileparts(mfilename('fullpath'));
 addpath(fullfile(here,'matlab_io')); addpath(fullfile(here,'..','pac_helpers'));
 root = auspac_root(); dr = fullfile(root,'data');

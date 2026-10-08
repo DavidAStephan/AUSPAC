@@ -360,3 +360,32 @@ reads, its per-row gates and a phase battery. Each landing was put to the princi
 **Verdict.** Amendment 6's verdict stands on the new record: the dd-form model is deployment-ready for scenario work in all three
 regimes, with the disclosures above. **Record battery L169A** (joint blob 3ccc44b8f675): NO KILL (D0 OPEN with 37 owned standing rows,
 D1/D2′/D3/D5 PASS, D4 disclosed); guard sweep 26/26 PASS.
+
+---
+
+## Amendment 7 (2026-10-08, register §1.-754): the PAC double count removed; the launch path moved and reported
+
+**What changed.** Row DB1.4 (deployment-blockers programme, B1): the seven `kind ll` stationary gap components of the consumption,
+employment, business-investment and price hosts are `kind dl` (each expectation now forecasts its component's future CHANGES, the
+mining host's own form, BDT A.74); the EC on the full composite target (§1.-74) is unchanged. The market employment host's two
+estimated coefficients are HELD at L169A's values (R195) while its hat is re-minted. Record battery **DB1L1** (landing tier, joint blob
+8234b53d3a93): NO KILL (D0 OPEN with 22 owned standing rows, D1/D2′/D3/D5 PASS, D4 disclosed).
+
+**What it fixed.** The decomposition that confirmed the double count (§1.-738) now reads S ≤ 0 on consumption, employment and prices.
+Consumption per +100 bp: R0/MCE/HY −0.65/−0.42/−0.71 → −0.31/−0.42/−0.34 % (class −0.30..−0.12; R0 0.007 outside). D2 inside counts
+19/24/17 → 23/24/20 of 40; D3 standing disagreements 12 → 9; D0 standing LR failures 37 → 22. The launch unemployment swing (Amendment 6:
++1.19 pp @Q8; +1.48 pp @Q11 on the IR6.2 record) is +0.78 pp @Q13. Fiscal unemployment per 1 % of GDP −0.49/−0.31/−0.44 → −0.39/−0.31/−0.39
+(inside the class in every regime).
+
+**What it moved on purpose (C-Q1 reported under R195, not a stop).** The no-shock launch path: GDP growth at Q1 −0.045 pp against the
+previous record, the consumption level −0.22 % at Q20 and −0.17 % at Q200, GDP −0.38 % and −0.18 %; the baseline was recalibrated. A
+user comparing a new projection with one made on the previous record should read disclosure 36 first.
+
+**What it did not fix, disclosed.** Business investment's double count is only halved (S +3.05 → +2.40): its `dl` switch acts on the
+belief hat while the live target reads the user-cost gap directly; the pairing was left as built by R195 (2c) (disclosure 34).
+Monetary unemployment per +100 bp is now BELOW the class band in R0/HY (+0.07/+0.13/+0.10 against 0.11..0.22; disclosure 1). The MCE
+column did not move (the forward regimes do not read the component kinds).
+
+**Verdict.** Amendment 6's verdict stands on the new record: the dd-form model is deployment-ready for scenario work in all three
+regimes, with the disclosures (now 36 lines). The RBA readiness review's blocker B1 is FIXED on three hosts and DISCLOSED on the fourth.
+

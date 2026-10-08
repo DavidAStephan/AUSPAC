@@ -1,0 +1,48 @@
+## dwellings | arm eps_g | eq AU_IH (ecm au_ecm_pac_ih = 0.5397) | target eq AU_IH_TARGET | ll components (one pe for the set)
+C2 residuals: host LHS-sum shocked 1.05e-10 no-shock 1.07e-10; target 0.00e+00/0.00e+00 (wall 1e-08 = 10x the backward solver tolerance; smallest term's max|dev| 5.47e-04 is the detectability floor); EC rebuild from components 1.17e-15 (wall 1e-10)  -> VALID
+  per-quarter contribution to dlog y, x100                          Q1        Q2        Q4        Q8       Q12       Q20       Q40
+  dlog y (host growth deviation)                               +0.2049   +0.1020   -0.1058   -0.0552   -0.0386   +0.0327   -0.0015
+  log y (level deviation)                                      +0.2049   +0.3068   +0.1677   -0.1517   -0.3661   -0.1257   -0.0941
+  + pe_ih_o                                                    +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ecm_pac_ih * (AU_IH_TARGET(-1) - log(AU_IH(-1)))        +0.0000   -0.1106   -0.1350   +0.0599   +0.1422   +0.0502   +0.0356
+  + au_ih_pac_L1 * diff(log(AU_IH(-1)))                        +0.0000   +0.1161   -0.0189   -0.0361   -0.0316   +0.0219   -0.0024
+  + diff(AU_IH_O(-1)) * pac_ih_component1_pac_growth_neutral   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + pe_ih_hat * au_ih_hat_w                                    +0.0000   +0.0505   +0.0642   -0.0364   -0.0856   -0.0565   -0.0275
+  + au_ih_ygap_sr * diff(AU_Y_GAP)                             +0.2049   +0.0460   -0.0348   -0.0174   -0.0108   -0.0000   -0.0012
+  + au_ih_pop * diff(AU_POP_L)                                 +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ih_dy * diff(log(AU_YER))                               +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  + au_ih_ceg * AU_DLN_PH(-1)                                  +0.0000   +0.0000   +0.0186   -0.0251   -0.0528   +0.0172   -0.0059
+  + res_AU_IH                                                  +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+  EC term split by the target's components (ecm x component dev at h-1):
+     own level  -ecm*log y(-1)                                 -0.0000   -0.1106   -0.1476   +0.0521   +0.1767   +0.0855   +0.0500
+     + AU_IH_O                                                 +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+     + au_ih_uc * AU_UC_H_GAP(-1)                              +0.0000   +0.0000   +0.0129   +0.0008   -0.0346   -0.0208   -0.0107
+     + AU_HD_GAP(-1) * a_ih_hd_w                               +0.0000   +0.0000   -0.0009   -0.0005   +0.0009   +0.0017   +0.0003
+     + au_ih_ph * AU_PH_GAP(-1)                                +0.0000   +0.0000   +0.0004   +0.0022   -0.0052   -0.0122   -0.0054
+     - au_ih_pnew * (AU_P_IH_L(-1) - AU_P_C_L(-1)) / 100       +0.0000   +0.0000   +0.0003   +0.0053   +0.0043   -0.0039   +0.0014
+  THE PAIRS (gap component: EC-part vs its expectation part), per quarter and CUMULATIVE:
+   [UC_H_GAP]  EC via ['+ au_ih_uc * AU_UC_H_GAP(-1)']  |  pe via ['+ pe_ih_hat * au_ih_hat_w']
+       EC-part                                                 +0.0000   +0.0000   +0.0129   +0.0008   -0.0346   -0.0208   -0.0107
+       pe-part                                                 +0.0000   +0.0505   +0.0642   -0.0364   -0.0856   -0.0565   -0.0275
+       EC-part cumulative                                      +0.0000   +0.0000   +0.0186   +0.0644   -0.0302   -0.2999   -0.3876
+       pe-part cumulative                                      +0.0000   +0.0505   +0.1966   +0.1819   -0.0923   -0.7493   -1.1277
+     S8 = +2.8252   S20 = +2.4986   (sum_1..8 EC +0.0644, pe +0.1819; sum_1..20 EC -0.2999, pe -0.7493) | share of log y at Q8 carried by both: -1.624 (log y Q8 -0.1517)
+   [HD_GAP]  EC via ['+ AU_HD_GAP(-1) * a_ih_hd_w']  |  pe via ['+ pe_ih_hat * au_ih_hat_w']
+       EC-part                                                 +0.0000   +0.0000   -0.0009   -0.0005   +0.0009   +0.0017   +0.0003
+       pe-part                                                 +0.0000   +0.0505   +0.0642   -0.0364   -0.0856   -0.0565   -0.0275
+       EC-part cumulative                                      +0.0000   +0.0000   -0.0013   -0.0049   -0.0034   +0.0110   +0.0169
+       pe-part cumulative                                      +0.0000   +0.0505   +0.1966   +0.1819   -0.0923   -0.7493   -1.1277
+     S8 = -36.8373   S20 = -68.1516   (sum_1..8 EC -0.0049, pe +0.1819; sum_1..20 EC +0.0110, pe -0.7493) | share of log y at Q8 carried by both: -1.167 (log y Q8 -0.1517)
+   [PH_GAP]  EC via ['+ au_ih_ph * AU_PH_GAP(-1)']  |  pe via ['+ pe_ih_hat * au_ih_hat_w']
+       EC-part                                                 +0.0000   +0.0000   +0.0004   +0.0022   -0.0052   -0.0122   -0.0054
+       pe-part                                                 +0.0000   +0.0505   +0.0642   -0.0364   -0.0856   -0.0565   -0.0275
+       EC-part cumulative                                      +0.0000   +0.0000   +0.0004   +0.0082   +0.0006   -0.0897   -0.2041
+       pe-part cumulative                                      +0.0000   +0.0505   +0.1966   +0.1819   -0.0923   -0.7493   -1.1277
+     S8 = +22.3199   S20 = +8.3544   (sum_1..8 EC +0.0082, pe +0.1819; sum_1..20 EC -0.0897, pe -0.7493) | share of log y at Q8 carried by both: -1.253 (log y Q8 -0.1517)
+   [PNEW relative price]  EC via ['- au_ih_pnew * (AU_P_IH_L(-1) - AU_P_C_L(-1)) / 100']  |  pe via ['+ pe_ih_hat * au_ih_hat_w']
+       EC-part                                                 +0.0000   +0.0000   +0.0003   +0.0053   +0.0043   -0.0039   +0.0014
+       pe-part                                                 +0.0000   +0.0505   +0.0642   -0.0364   -0.0856   -0.0565   -0.0275
+       EC-part cumulative                                      +0.0000   +0.0000   +0.0002   +0.0137   +0.0347   +0.0308   +0.0097
+       pe-part cumulative                                      +0.0000   +0.0505   +0.1966   +0.1819   -0.0923   -0.7493   -1.1277
+     S8 = +13.2553   S20 = -24.3036   (sum_1..8 EC +0.0137, pe +0.1819; sum_1..20 EC +0.0308, pe -0.7493) | share of log y at Q8 carried by both: -1.290 (log y Q8 -0.1517)
+

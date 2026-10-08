@@ -27,6 +27,10 @@
       auspac/scenario/specs/PHASE_OC_*.json has every optimal-control C-SPEC field and tool 'optcontrol'; its out/<name>/report.txt starts
       `OPTIMAL CONTROL <name>: WALLS PASS` and records the sha1 of the RECORD model (the S3 record class; DB0.5); a forward one (MCE, HY) carries the
       R9-P token and has no level file (baseline.csv, optimal.csv, forecast.csv). Every spec carries `scenario` ([] or legs, §1.-713).
+  S7  RULE REFUSAL (row DB3.5): scenario_run.m and optcontrol_run.m refuse a spec carrying a policy-rule, anchor or r* field (C-RULE);
+      specs/REFUSE_rule_change.json is the test spec and must never yield a WALLS PASS report.
+  S8  DISCLOSURE COUNT (row DB6.7): every example and optimal-control report carries exactly as many numbered disclosure lines as
+      DISCLOSURES.txt has; a report written before the list changed is stale and must be re-run.
 Prints one CHECK line; exit 1 on any finding. MATLAB-free."""
 import re, sys, json, hashlib, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]; T = R/'auspac'; SC = T/'scenario'
@@ -126,6 +130,30 @@ for sp in ocspecs:
         if 'DEVIATIONS ONLY (R9-P' not in rt: f.append(f"S6 {s['name']}: forward report lacks the R9-P token")
         for lvl in ('baseline.csv', 'optimal.csv', 'forecast.csv'):
             if (SC/'out'/s['name']/lvl).exists(): f.append(f"S6 {s['name']}: forward regime has {lvl} (R9-P publishes deviations only)")
+# S7 (row DB3.5, 2026-10-07, register §1.-743): the tool REFUSES a spec that would change the policy rule, the anchor or add an r* path.
+KEYS = ('au_taylor_rho', 'au_taylor_pi_r', 'au_taylor_u_r', 'au_omega_pibar', 'au_lambda_pibar', 'rstar', 'r_star', 'params', 'set', 'switches')
+for w in ('scenario_run.m', 'optcontrol_run.m'):
+    wt = (SC/w).read_text(errors='replace')
+    if 'C-RULE' not in wt or any(f"'{k}'" not in wt for k in KEYS): f.append(f'S7 {w} lacks the C-RULE refusal of {KEYS}')
+fwd = (SC/'scenario_run_fwd.m').read_text(errors='replace')
+if 'jsondecode' in fwd: f.append('S7 scenario_run_fwd.m decodes its own spec (it must receive S from scenario_run, which refuses)')
+rspec = SC/'specs'/'REFUSE_rule_change.json'
+if not rspec.exists(): f.append('S7 specs/REFUSE_rule_change.json is missing')
+else:
+    rs = json.loads(rspec.read_text())
+    if not any(k in rs for k in KEYS): f.append('S7 REFUSE_rule_change.json carries no forbidden field')
+    rrp = SC/'out'/rs['name']/'report.txt'
+    if rrp.exists() and rrp.read_text(errors='replace').startswith(f"SCENARIO {rs['name']}: WALLS PASS"): f.append('S7 the REFUSE spec produced a WALLS PASS report: the refusal did not fire')
+# S8 (row DB6.7, 2026-10-07): a report's disclosure block must carry every line of DISCLOSURES.txt -- the examples go stale the moment
+# the list changes (16 of 28 did, REVIEW §3.7), so the count is checked on every example and optimal-control report.
+import re as _re
+ndisc = len(lines)
+for sp in specs + ocspecs:
+    s = json.loads(sp.read_text()); rp = SC/'out'/s['name']/'report.txt'
+    if not rp.exists(): continue
+    rt = rp.read_text(errors='replace'); blk = rt[rt.find('DISCLOSURES (auspac/scenario/DISCLOSURES.txt'):] if 'DISCLOSURES (auspac/scenario/DISCLOSURES.txt' in rt else rt[rt.find('standing model properties'):]
+    got = len(_re.findall(r'(?m)^\d+\. ', blk))
+    if got != ndisc: f.append(f"S8 {s['name']}: report carries {got} disclosure line(s), DISCLOSURES.txt has {ndisc} -- re-run it (run_scenario.sh)")
 if f:
     for x in f: print('  ' + x)
     print(f'CHECK SCN (scenario tool): FAIL ({len(f)} finding(s))'); sys.exit(1)

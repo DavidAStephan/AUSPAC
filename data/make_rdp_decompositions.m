@@ -17,7 +17,7 @@
 %   6. Export vector PDF to documentation/rdp/figures/decomp_<block>.pdf.
 %
 % Run headless:
-%   /Applications/MATLAB_R2026a.app/bin/matlab -sd /Users/davidstephan/Documents/AUSPAC \
+%   $AUSPAC_MATLAB -sd <repo> \
 %       -batch "run('data/make_rdp_decompositions.m')"
 %
 % Style: DESIGN §6 / style_rba_rdp.md: panel title plain top-left,
@@ -26,7 +26,8 @@
 clear; clc;
 fprintf('=== make_rdp_decompositions.m ===\n%s\n\n', datestr(now));
 
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 figdir     = fullfile(projectdir, 'documentation', 'rdp', 'figures');
 logdir     = fullfile(projectdir, 'documentation', 'rdp', '_build_logs');
 if ~isfolder(figdir), mkdir(figdir); end

@@ -1,0 +1,72 @@
+<!-- written 2026-10-07 23:40 by the overnight session; completed in the morning pass. Every number is a pointer to the register entry or evidence file named. -->
+# Overnight report, 2026-10-07 → 08 — the deployment-blockers programme after DB0
+
+**Headline.** Eleven ledger rows closed as measurements or instruments, three rulings wait on you (R195, R196, R197), one LIVE row is
+parked at its own STOP, one engineering row (the path purge) is applied and awaits its control battery. Nothing committed since
+2e55f7e1; the tree carries everything. Guard sweep at writing: all pass except Check SCN S8 (reports regenerating) and Check PATHS (one
+pending report file).
+
+## What was decided by the rules you fixed, and what needs you
+
+| row | state | what it says | needs you |
+|---|---|---|---|
+| DB1.1–1.3 (§1.-738) | RULED | the PAC double count is CONFIRMED on all four named hosts under R190 (S8: consumption +0.66, employment +0.81, business investment +3.05 on eps_i, prices +0.59); the mining control reads −0.19 only on a transitory commodity arm | — |
+| DB1.4 (§1.-739) | PARKED | remedy (i) `kind ll→dl`, built in a clone only: C-Q1 STOP (no-shock GDP −0.047 % at Q1, consumption −0.14 % at Q20; after recalibration −0.17 % at Q200 — the DP2c pattern); verifier STOP: the pilot re-estimates the employment host; business investment's double count not repaired by (i). Tier-0 IRF effect: consumption −0.65→−0.31, eps_s unemployment sign repaired | **R195**: (a) revert and disclose [recommended]; (b) re-scope under a new C-Q1 ruling for re-mint rows + held coefficients; (c) remedy (ii) |
+| DB2.1/2.3/2.7/2.8 (§1.-740) | RULED | provenance table (17 estimated-AU / 291 ported / 99 value-only / 9 calibrated / 40 launch / 260 minted / 24 typed / 45 unclassified), host roots (employment 0.89∠8.4 q), the calibrated-leg sensitivity table, disclosures 29–33 | — |
+| DB3.1/3.2 (§1.-741/-742) | RULED | the class anchors a markup over trend-ULC (FR-BDF) or inflation only (ECB); the ULC-markup clone loses the nominal anchor and fails LR4 (0.66 of +1 pp) | **R196** (DB3.3): (a) the price-level-path anchor is the design [recommended]; (b) a debt → DB3.4 |
+| DB3.5 (§1.-743) | RULED | disclosure 33 (rule arithmetic: 0.80 long-run inflation response, no r*), the tool refuses rule changes (C-RULE, SCN S7) | **R197**: build an r* term? (the test is fixed in the entry) |
+| DB4.2 (§1.-744) | RULED | the launch unemployment dive is the employment host's momentum term (0.80 × launch-quarter growth); EC opposite; add-factor 10× smaller; 2023Q1 cannot run | — |
+| DB4.4/4.8 (§1.-745) | RULED | the Australian evidence table with page cites; the stability statement | — |
+| DB6.3 (§1.-746) | RULED | `auspac/KNOWN_LIMITATIONS.md`, generated head + owned body, Check KL; passed the fresh-reader test after a preamble was added | — |
+| DB6.4 (§1.-750) | RULED | `auspac/README.md` is a 91-line manual; the diary is `README_BUILD_HISTORY.md`; Check README-NAMES | — |
+| DB6.1 (§1.-751) | RULED (partial) | `documentation/AUSPAC_MODEL_DESCRIPTION.md` generated (409 equations by block, glossary, parameters, loadings) + preamble after a fresh-reader STOP; Check DD-DESC; the LaTeX appendix bodies are DB6.2 | — |
+| DB6.2/7.6 (§1.-752) | partial | Check PATHS; 66 dead paths in the paper fixed; two rename-damage sentences reworded; CONTRIBUTING.md | — |
+| DB6.6 (§1.-745) | RULED | `research/RULINGS_INDEX.tsv` (R3..R197, 190 with an origin) and `research/OPEN_ITEMS.md`, Check RIDX | hand-correct the index once |
+| DB7.1 | applied, control pending | 189 files purged of machine paths; `auspac/aux/auspac_env.sh` + `auspac_paths.m`; Check PATHS-LIVE; the control battery DB7L1 runs in the night chain — if its reports differ from DB0L3's, the purge is reverted | — |
+| DB4.6/4.7, DB5.1 (knock-outs), DB5.4 | queued | in `tools/db_night_chain2.sh` after the example regeneration | — |
+
+## Things I did that you should know
+- At about 23:45 I ran `git stash` by accident inside a diagnostic command and popped it within a minute; the tree was restored in full (255 paths) and the example regeneration ran through it. Check S8 will show any report written in that minute.
+- I overwrote Check V's pin (`provenance_pin.txt`) once with my own ratchet and restored it from git before anything was committed; mine is `provenance_table_pin.txt`.
+- The workflow and the DB1.4 prereg cited R147 for C-Q1; R147 is withdrawn (§1.-694) and the citations are corrected: C-Q1 is read before recalibration for every row.
+- The night chains' results (ladder validity ranges, T = 300 re-solves, the DB5.1 knock-outs, the world-demand investment sign, DB7L1) are appended below in the morning pass.
+
+## Morning pass (03:00–03:30; the night chains' results)
+
+| row | result | pointer |
+|---|---|---|
+| DB7.1 | **LANDED on DB7L1**: the purged tree's landing battery is NO KILL and its six reports are non-stamp identical to DB0L3's | §1.-747 |
+| DB4.6 | ladder (R0): linear within 2.6 % over ±300 bp; commodity prices inside 10 % only for −10..+20 %; world demand ±4 %; government 1–4 % of GDP. The tool prints C-RANGE per leg. Disclosure line 34 deferred to the next phase close (a disclosure change re-stales all 16 example reports) | §1.-748 |
+| DB4.7 | T = 300 re-solves differ from T = 200 by ≤ 6e-6 % (MCE) and 5e-8 % (HY); H ≤ 160 stands | §1.-748 |
+| DB5.1 | the opposed eps_s unemployment lobe is carried by the employment hat's real-wage leg (knock-out −0.61 → −0.24 pp), then momentum, then the GVA leg; the class carries the real wage in the employment TARGET as a level (FR-BDF eq. 55, ECB-MC eq. 34) | **R198** with its test (second/first lobe ratio 1.41 → bar 0.71) |
+| DB5.2 | the commodity→AUD impact undershoots the data by 20–35 % (0.174 vs 0.22–0.27), not the ll-era 12× | **R199**: the "control × 3" bar re-stated as "inside the data range" |
+| DB5.4 | the world-demand investment sign is the accelerator on a falling demand-gap change (closed item §1.-544): disclosed | §1.-749 |
+| DB3.5 demo | the refusal fires: `REFUSE_rule_change.json` errors with the C-RULE message and writes no report | §1.-743 |
+| DB6.7 | S8 + C-DISC; the sixteen example reports regenerated (33 disclosure lines) | §1.-752 |
+
+**Guards at the end:** 35 in the sweep, all pass (eight new tonight: PV-TAB, ROOTS, PATHS-LIVE, KL, README-NAMES, RIDX, DD-DESC, PATHS; SCN
+gained S7 and S8). Check O: 423/476 rows LANDED or RULED, 24 OPEN, 5 PARKED. Check G finds nothing on the lines added tonight.
+
+**Rulings waiting on you:** R195 (DB1.4: revert and disclose, recommended), R196 (DB3.3: the price-level-path anchor is the design,
+recommended), R197 (an r* term in the rule?), R198 (the real-wage leg to the employment target), R199 (the commodity→AUD impact term's
+test). Each has its test fixed in its entry.
+
+**Still open after tonight:** DB2.2/2.4/2.5/2.6 (block-report printing, the EC-speed profiles, the six-host wedge), DB4.1/4.3 (the
+post-COVID recursion ruling, the episode replications), DB6.2/6.5 (the paper re-target, the operator guide), DB7.2/7.3/7.5 (the
+aggregated sweep verdict, the vintage smoke test, the data builders), DB8, DB9. Nothing is committed: `git status` shows 276 modified and
+63 untracked paths; `git add -A` works (nothing new is ignored).
+
+## Morning pass 2 (06:50–09:30): DB1.4 re-scoped under R195 and LANDED (§1.-754)
+
+After your rulings R195–R199 and the (2c) answer, the double-count remedy was rebuilt as a baseline-moving row: the seven `kind ll` gap
+components became `kind dl`, the employment host's two estimated coefficients were HELD (so no value moved), C-Q1 was REPORTED. Clone
+chain, verifier read (a) PASS (four notes, carried), live chain, battery **DB1L1: NO KILL** (41 min). Consumption per +100 bp
+−0.65/−0.42/−0.71 → **−0.31/−0.42/−0.34 %** (class −0.30..−0.12); D2 inside 19/24/17 → 23/24/20; D3 standing 12 → 9; D0 standing 37 → 22;
+the launch unemployment swing +1.48 → +0.78 pp. Not fixed: business investment's double count only halved ((2c), disclosure 34);
+monetary unemployment now BELOW the class band in R0/HY (disclosure 1). The launch path moved: GDP growth Q1 −0.045 pp, consumption level
+−0.17 % at Q200 (disclosure 36, Amendment 7). Every hand act of the landing recipe is done (re-pins, tables, DISCLOSURES 1/11 + 34–36,
+KL, diary, S02, Check B re-based with its reason, parity re-frozen, REVIEW §3.2b marked, ledger). **A DB7.1 regression** (nine files
+with the placeholder `'<dynare>'`; the battery's export leg had failed silently) was found and fixed. The exhibits chain (model object,
+the eps_i/eps_g/eps_s comparator families, the six examples on the new DISCLOSURES) ran after; see §1.-754 for the final guard line.
+**Next row:** DB5.6 (R198, the real-wage leg to the employment target), which re-mints the employment hat under the same hold.
+

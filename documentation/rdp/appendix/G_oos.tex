@@ -133,7 +133,7 @@ from the second period onward, moving all sixteen legacy cells.  That re-attribu
 consequence of using a structural employment residual as a measurement instrument, and it is
 gone.  Readers comparing against a copy of this appendix dated before 2026-07-25 should note
 that the panel itself also changed then (127 observations at a 2024:Q4 vintage, to 132 at
-2026:Q1) for unrelated reasons; \texttt{research/stages012\_2026-07-25/S2\_results.md} carries
+2026:Q1) for unrelated reasons; \texttt{research/model\_build/ll\_production/stages012\_2026-07-25/S2\_results.md} carries
 the full reconciliation.
 
 \subsection{Annual-origin scheme (8 origins)}
@@ -164,7 +164,7 @@ state $u^{gap}$ as both the forecast \emph{and} (via its RW/AR benchmarks) the y
 which this appendix flagged as structurally invalid (RMSE 7.52\,pp at $h=1$, an apparent RW
 ratio of 0.12 at $h=8$ that reflected a catastrophically miscalibrated benchmark rather than
 skill).  That defect no longer exists: the audit trail is retained in
-\texttt{dynare/forecast/D26\_oos\_results.txt} for the record, but the word ``INVALID'' no longer
+\texttt{archive/forecast/D26\_oos\_results.txt} for the record, but the word ``INVALID'' no longer
 appears in it.  GDP growth remains an internal consistency check: both the model and its
 benchmarks derive from the same replay $\ln Q$ path, so those ratios test state-projection
 consistency rather than external accuracy, and are reported in italics in
@@ -196,7 +196,7 @@ unemployment rate is systematically off over this sample, and locating that misf
 report-only measurement equation is a quarantine, not a repair.
 
 Two further consequences are recorded rather than argued.  The density fan's per-shock scale
-is derived per run from the replay (\texttt{dynare/forecast/forecast\_shock\_scale.m}), so the
+is derived per run from the replay (\texttt{archive/forecast/forecast\_shock\_scale.m}), so the
 declared standard error of $\varepsilon^{u}_{meas}$ does not set any published fan width.  And
 the published unemployment fan remains \emph{suppressed}: the fan-calibration acceptance test
 requires the width/yardstick ratio to lie in $[0.67,1.50]$ at $h=1,2,4,8$, and for measured

@@ -27,7 +27,8 @@
 %   b1_x = a4, b2_x = a5, b3_x = a6, b4_x = a7
 
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));

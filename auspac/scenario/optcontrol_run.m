@@ -59,9 +59,12 @@ function ok = optcontrol_run(specfile)
 %   C-CT      the first column's GDP peak equals the published class table's eps_i gdp_pct cell for the regime (5e-5): the tie between
 %             the multipliers and the model's published IRFs
 here = fileparts(mfilename('fullpath')); root = fileparts(here); repo = fileparts(root);
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config; set(0, 'DefaultFigureVisible', 'off');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare')); dynare_config; set(0, 'DefaultFigureVisible', 'off');
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'model')); addpath(here);
 S = jsondecode(fileread(specfile));
+forb_ = {'au_taylor_rho','au_taylor_pi_r','au_taylor_u_r','au_omega_pibar','au_lambda_pibar','rstar','r_star','params','set','switches'};   % ROW DB3.5
+bad_ = forb_(isfield(S, forb_)); assert(isempty(bad_), '%s C-RULE: REFUSED -- a spec may not change the policy rule, the inflation anchor or add an r* path (field(s): %s); what the rule is and cannot do is DISCLOSURES line 33 (register §1.-743)', 'optcontrol_run', strjoin(bad_, ','));
 req = {'name','tool','regime','H','Hc','Hl','beta','activity','weights','elb','u_floor','res_carry','trend','beliefs','sensitivity','scenario'};
 miss = req(~isfield(S, req)); assert(isempty(miss), 'optcontrol_run C-SPEC: spec %s lacks %s', specfile, strjoin(miss, ', '));
 assert(strcmp(S.tool, 'optcontrol'), 'optcontrol_run C-SPEC: tool must be ''optcontrol''');
@@ -353,6 +356,9 @@ end
 p(''); p('LIMITS: the plan is optimal for multipliers measured at the rule path; the nonlinear feedback makes the path exact, not the');
 p('  multipliers. R0 has no expectations channel except the belief partner; MCE/HY solve under commitment with perfect credibility.');
 p('  The standing model properties every scenario inherits are listed in auspac/scenario/DISCLOSURES.txt.');
+p('  Calibrated-leg sensitivity (ROW DB2.7): auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).');
+p('DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it; printed in full since ROW DB6.7, Check SCN S8)');
+dl_ = splitlines(string(fileread(fullfile(here, 'DISCLOSURES.txt')))); dl_ = dl_(~startsWith(dl_, '#') & strlength(strtrim(dl_)) > 0); for k_ = 1:numel(dl_), p('%s', dl_{k_}); end
 fprintf('OPTIMAL CONTROL %s: %s -> %s\n', S.name, verdict, odir);
 end
 

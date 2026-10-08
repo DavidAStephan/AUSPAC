@@ -4,7 +4,8 @@
 % has no components branch in the shipped source; pac.update.parameters does);
 % (3) are the minted per-component vectors + GN finite and sensibly shaped
 % (dd component loads the trend, ll component loads the gap).
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 root = fileparts(mfilename('fullpath'));
 cd(root);

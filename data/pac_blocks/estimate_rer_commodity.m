@@ -12,7 +12,8 @@
 %   So the model coefficient on the commodity term = -(estimated s_gap_proxy elasticity).
 % Driver: pcom_gap = AR(0.92) accumulator of 100*dln(log RBA i02 commodity, q-avg) -- the SAME object the model
 %   feeds (au_pac.mod pcom_gap), in pp.  Estimate s_gap_proxy(pp) ~ const + pcom_gap.
-% Run: matlab -batch "run('/Users/davidstephan/Documents/AUSPAC/data/pac_blocks/estimate_rer_commodity.m')"
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+% Run: matlab -batch "run(fullfile(auspac_paths('root'), 'data/pac_blocks/estimate_rer_commodity.m'))"
 
 projectdir = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 absdir = fullfile(projectdir, 'data', 'abs_rba');

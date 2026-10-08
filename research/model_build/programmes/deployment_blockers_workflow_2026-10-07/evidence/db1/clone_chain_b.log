@@ -1,0 +1,167 @@
+DB1.4b CLONE START 06:54:01 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db1_4b_clone/AUSPAC
+clone ready 06:54:03
+apply_DB1_4b: 7 kind switches in 4 block files; employment.m HOLD_N inserted; root /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/db1_4b_clone/AUSPAC/auspac
+auspac/blocks/consumption.mod:4
+auspac/blocks/employment.mod:1
+auspac/blocks/business_inv.mod:1
+auspac/blocks/prices.mod:1
+3
+---- 06:54:03 PILOT in the clone
+model: consumption_joint (auspac/model) | mint article: blocks/consumption_design2
+WALL 4 Design II per-component mint on the production 23-state companion:
+WALL 5 ll component vs the frozen h_pac_c_* literals in archive/au_pac.mod:
+WALL 5 composite target preserves production's forward transmission : true
+WALL 5b the same bijection on the other five production companions (Step 5):
+clone joint blob: 8234b53d3a9392df8ef3697b71ffbb3510f90bbf
+---- 06:55:52 T0 reads
+
+(peaks = the largest |deviation| within Q1..Q40, sign kept; % of level for logs, pp for AU_U)
+DB1.4 T0: DONE
+  au_n_pac_L1              = +0.7979630648   <- HELD at the record value (R195, §1.-753; conditional NLS here +0.7334, t 3.15)
+  au_n_dy                  = +0.2313605527   <- HELD at the record value (R195, §1.-753; conditional NLS here +0.1920, t 1.84)
+---- 06:56:49 recalibration in the clone + T0 re-read
+   -> AUSPAC_REBASE_YUP=-0.02930711288  AUSPAC_REBASE_NADD=-0.002987074319
+C-Q1: no-shock dlog AU_YER at Q1, clone - record = -0.04483 % (bar 0.005) : false | consumption level Q20 -0.2184 % Q200 -0.1734 % (bar 0.05) : false | GDP level Q20 -0.3796 % Q200 -0.1783 %
+C-Q1 verdict: false
+---- 07:01:21 remedy control dump eps_i
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.023641 (launch gap removed, +YUP -0.029307), NADD -0.002987
+  AU_HH_COR      D =  +0.0253  mode T  add-factor = +0.025297 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.7024  mode T  add-factor = -0.702373 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.1038  mode T  add-factor = +0.103769 on res_AU_IB_NM_O
+  AU_IH          D =  -0.1791  mode T  add-factor = -0.179053 on res_AU_IH_O
+  AU_X_NR        D =  -0.0442  mode T  add-factor = -0.044200 on res_AU_X_NR_O
+  AU_M           D =  +0.1445  mode T  add-factor = +0.144468 on res_AU_M_O
+  AU_G           D =  +0.1155  mode T  add-factor = +0.115501 on res_AU_G_O
+  AU_IG          D =  +0.2759  mode H  add-factor = +0.013794 on res_AU_IG
+  AU_RW_L        D =  +0.0672  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.0589  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888185
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.0760 $bn into the market level, AU_QADJ_NM -0.000200) and MUP -0.011887
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db1_4bclone_eps_i
+---- 07:01:43 remedy control dump eps_g
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.023641 (launch gap removed, +YUP -0.029307), NADD -0.002987
+  AU_HH_COR      D =  +0.0253  mode T  add-factor = +0.025297 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.7024  mode T  add-factor = -0.702373 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.1038  mode T  add-factor = +0.103769 on res_AU_IB_NM_O
+  AU_IH          D =  -0.1791  mode T  add-factor = -0.179053 on res_AU_IH_O
+  AU_X_NR        D =  -0.0442  mode T  add-factor = -0.044200 on res_AU_X_NR_O
+  AU_M           D =  +0.1445  mode T  add-factor = +0.144468 on res_AU_M_O
+  AU_G           D =  +0.1155  mode T  add-factor = +0.115501 on res_AU_G_O
+  AU_IG          D =  +0.2759  mode H  add-factor = +0.013794 on res_AU_IG
+  AU_RW_L        D =  +0.0672  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.0589  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888185
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.0760 $bn into the market level, AU_QADJ_NM -0.000200) and MUP -0.011887
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db1_4bclone_eps_g
+---- 07:02:05 remedy control dump eps_s
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.023641 (launch gap removed, +YUP -0.029307), NADD -0.002987
+  AU_HH_COR      D =  +0.0253  mode T  add-factor = +0.025297 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.7024  mode T  add-factor = -0.702373 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.1038  mode T  add-factor = +0.103769 on res_AU_IB_NM_O
+  AU_IH          D =  -0.1791  mode T  add-factor = -0.179053 on res_AU_IH_O
+  AU_X_NR        D =  -0.0442  mode T  add-factor = -0.044200 on res_AU_X_NR_O
+  AU_M           D =  +0.1445  mode T  add-factor = +0.144468 on res_AU_M_O
+  AU_G           D =  +0.1155  mode T  add-factor = +0.115501 on res_AU_G_O
+  AU_IG          D =  +0.2759  mode H  add-factor = +0.013794 on res_AU_IG
+  AU_RW_L        D =  +0.0672  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.0589  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888185
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.0760 $bn into the market level, AU_QADJ_NM -0.000200) and MUP -0.011887
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db1_4bclone_eps_s
+---- 07:02:26 remedy control dump eps_pQ_nm
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.023641 (launch gap removed, +YUP -0.029307), NADD -0.002987
+  AU_HH_COR      D =  +0.0253  mode T  add-factor = +0.025297 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.7024  mode T  add-factor = -0.702373 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.1038  mode T  add-factor = +0.103769 on res_AU_IB_NM_O
+  AU_IH          D =  -0.1791  mode T  add-factor = -0.179053 on res_AU_IH_O
+  AU_X_NR        D =  -0.0442  mode T  add-factor = -0.044200 on res_AU_X_NR_O
+  AU_M           D =  +0.1445  mode T  add-factor = +0.144468 on res_AU_M_O
+  AU_G           D =  +0.1155  mode T  add-factor = +0.115501 on res_AU_G_O
+  AU_IG          D =  +0.2759  mode H  add-factor = +0.013794 on res_AU_IG
+  AU_RW_L        D =  +0.0672  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.0589  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888185
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.0760 $bn into the market level, AU_QADJ_NM -0.000200) and MUP -0.011887
+ir_probe -> /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/../evidence/probe/db1_4bclone_eps_pQ_nm
+# DB1.2 -- S per (host, gap component, arm); S = sum_1..8 pe-part / sum_1..8 EC-part (R190); VALID = C2 residuals <= 1e-10
+
+| host | gap component | arm | S8 | S20 | share of log y @Q8 | C2 | named arm? |
+|---|---|---|---|---|---|---|---|
+| consumption | I_GAP (rate gap) | eps_i | -0.3197 | -0.3144 | +0.832 | VALID | YES |
+| consumption | PI_GAP | eps_i | -0.6283 | +4.9755 | +0.045 | VALID |  |
+| consumption | TAU_PAYG_GAP | eps_i | -0.2848 | -0.2848 | -0.014 | VALID |  |
+| consumption | PV_YH (income, dd kind) | eps_i | +0.5145 | -0.6208 | +0.315 | VALID |  |
+| consumption | I_GAP (rate gap) | eps_g | +0.1861 | +0.0003 | +0.074 | VALID |  |
+| consumption | PI_GAP | eps_g | -0.9294 | -0.7950 | -0.006 | VALID |  |
+| consumption | TAU_PAYG_GAP | eps_g | -0.2848 | -0.2848 | +0.055 | VALID |  |
+| consumption | PV_YH (income, dd kind) | eps_g | -4.1164 | -3.5607 | +0.271 | VALID |  |
+| consumption | I_GAP (rate gap) | eps_s | +0.2433 | -0.3023 | -0.678 | VALID |  |
+| consumption | PI_GAP | eps_s | -0.9674 | -0.7923 | +0.044 | VALID |  |
+| consumption | TAU_PAYG_GAP | eps_s | -0.2848 | -0.2848 | -0.217 | VALID |  |
+| consumption | PV_YH (income, dd kind) | eps_s | -3.7736 | -3.5817 | -0.905 | VALID |  |
+| consumption | I_GAP (rate gap) | eps_pQ_nm | +0.2334 | -0.3880 | -0.977 | VALID |  |
+| consumption | PI_GAP | eps_pQ_nm | -0.9473 | -0.8772 | +0.095 | VALID |  |
+| consumption | TAU_PAYG_GAP | eps_pQ_nm | -0.2848 | -0.2848 | +0.019 | VALID |  |
+| consumption | PV_YH (income, dd kind) | eps_pQ_nm | +289.6062 | -2.4400 | +0.255 | VALID |  |
+| binv | RKB_GAP (user-cost gap) | eps_i | +2.4021 | +2.5432 | +0.582 | VALID |  |
+| binv | RKB_GAP (user-cost gap) | eps_g | +9.3049 | +1.7067 | +0.392 | VALID |  |
+| binv | RKB_GAP (user-cost gap) | eps_s | -4.0580 | +1.6323 | -1.994 | VALID | YES |
+| binv | RKB_GAP (user-cost gap) | eps_pQ_nm | -1.5670 | -1.4615 | -2.081 | VALID |  |
+| employment | N_HAT (demand gap) | eps_i | -0.2258 | -0.3494 | +1.664 | VALID |  |
+| employment | N_HAT (demand gap) | eps_g | -0.2205 | -0.2250 | -60.474 | VALID | YES |
+| employment | N_HAT (demand gap) | eps_s | -0.0849 | -0.2611 | -6.369 | VALID |  |
+| employment | N_HAT (demand gap) | eps_pQ_nm | -0.2161 | -0.3469 | +3.315 | VALID |  |
+| prices | PQ_HAT (ULC/demand gap) | eps_i | +0.3101 | -0.2997 | +0.085 | VALID |  |
+| prices | PQ_HAT (ULC/demand gap) | eps_g | -0.4153 | -1.0996 | +0.162 | VALID |  |
+| prices | PQ_HAT (ULC/demand gap) | eps_s | -0.0815 | +2.1160 | +0.069 | VALID |  |
+| prices | PQ_HAT (ULC/demand gap) | eps_pQ_nm | -0.4375 | +6.1619 | +0.564 | VALID | YES |
+---- 07:02:49 mini in the clone
+   HY    eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.053405    FAIL
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 287 PASS, 1 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (444 row(s) parsed).
+DB1.4b CLONE END 07:05:58

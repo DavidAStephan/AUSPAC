@@ -619,7 +619,7 @@ $t = 2.99$, filter-free, 1993:Q2 onwards, twelve lags controlled); the medium-ho
 ($h = 7\ldots15$) local-projection elasticity of the real-exchange-rate \emph{gap} to the
 contemporaneous commodity \emph{gap} --- construction-sensitive over $0.05$--$0.30$, of which
 $+0.0673$ (full sample) / $+0.0513$ (1993:Q2 onwards) is the \textbf{lower bound, not the centre}
-(RE-CORRECTED 2026-07-30, \texttt{research/session\_2026-07-30/}; the prior wording that this figure
+(RE-CORRECTED 2026-07-30, \texttt{research/sessions\_archive/session\_2026-07-30/}; the prior wording that this figure
 was ``the object commensurate with this equation's own gap response'' overstated the case: its
 numerator is a two-sided HP1600 gap of $\ln$ TWI and its denominator is a one-sided AR($0.92$)
 accumulator of commodity growth, so numerator and denominator are detrended differently, and four
@@ -643,12 +643,12 @@ one mismatched construction described above, not of the object generally. This i
 calibration question, disclosed here, not a ratified property.
 
 \paragraph{A 2026-07-26 wiring correction (MCE/Hybrid branch).} Equation~\eqref{eq:s_gap} as
-printed above is the production-VAR form. The implementation in \texttt{dynare/au\_pac.mod}
+printed above is the production-VAR form. The implementation in \texttt{archive/au\_pac.mod}
 branches on how $pv^{uip}$ is formed, and the forward-expectations branch
 (\texttt{PVMODE\_iuip==1}, used by full MCE and Hybrid) differs from it in two places. One of
 those differences is deliberate and remains in force: the branch carries \emph{no}
 $\rho_s\,\gap{s}_{t-1}$ persistence term. \textbf{CORRECTED 2026-07-30}
-(\texttt{research/session\_2026-07-30/A\_3141\_claim\_audit.md}): the claim previously made here
+(\texttt{research/sessions\_archive/session\_2026-07-30/A\_3141\_claim\_audit.md}): the claim previously made here
 --- that dropping the resulting $1/(1-\rho_s)\approx4.4$ inertia amplification ``keeps the
 full-MCE Blanchard--Kahn eigenvalue inside its admissible band'' --- was measured and found
 \textbf{false as stated}. Restoring $\rho_s\,\gap{s}_{t-1}$ to this branch leaves the full-MCE
@@ -686,7 +686,7 @@ defect was latent rather than visibly misreported. Forward-regime commodity pins
 \texttt{10\% eps\_pcom} lines for each forward regime --- $\gap{s}$ at Q1, Q2, Q4 and peak, the
 impact elasticity, and $\gap{y}^{au}$ and $\ln Q$ at Q1 and peak --- and those responses are
 reported in Section~\ref{sec:properties:other_shocks}. Full derivation, gate logs, and the complete
-before/after IRF comparison are in \texttt{research/m6\_2026-07-26/M6\_diagnosis.md}.
+before/after IRF comparison are in \texttt{research/blocks/trade\_fx/m6\_2026-07-26/M6\_diagnosis.md}.
 
 \subsubsection{The permanent Dutch-disease RER trend}
 \label{sec:s_bar}

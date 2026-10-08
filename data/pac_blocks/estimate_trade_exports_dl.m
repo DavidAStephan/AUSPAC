@@ -12,7 +12,8 @@
 % model -> couples the export gap to a pre-existing near-unit-root (stable|eig|=0.993) -> wrong-signed
 % monetary IRF; so au_pac.mod keeps beta_x=1.0 (now data-confirmed) with the stable SA speed b0_x=0.363.
 clc;
-projectdir = '/Users/davidstephan/Documents/AUSPAC';
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+projectdir = auspac_paths('root');
 addpath(fullfile(projectdir, 'data', 'pac_helpers'));
 addpath(fullfile(projectdir, 'data'));                 % get_series (single source of truth)
 D = load(fullfile(projectdir, 'data', 'trade_price_data.mat'));

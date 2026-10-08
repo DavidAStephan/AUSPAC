@@ -1,9 +1,10 @@
 % run_w12_fxq1_probe — runner for probes/w12_fxq1_probe.m (completion workflow row W1.2).
 % Recompiles consumption_joint exactly as run_shock_battery.m does, then calls the probe BY NAME with
 % CWD = auspac/model. A MEASUREMENT: writes only probes/w12_fxq1_probe_report_<W12_TAG>.txt.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_w12_fxq1_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_w12_fxq1_probe.m')"
 % Judge by the report's final line, never the exit code.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));

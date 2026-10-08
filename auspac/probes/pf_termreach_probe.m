@@ -41,7 +41,8 @@
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_termreach_probe: CWD must be auspac/model');
 root = fileparts(pwd); repo = fileparts(root);
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');   % run_pf_battery.m:8's own line
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));   % run_pf_battery.m:8's own line
 addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 addpath(fullfile(root, 'gates')); addpath(fullfile(root, 'model'));
 report = fullfile(root, 'probes', 'pf_termreach_report.txt');

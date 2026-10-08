@@ -1453,3 +1453,4 @@ Ledger rows (Phase DB), all added OPEN at DB0.1:
 - DB7: **DB7.1** (config file + path purge + Check PATHS-LIVE); **DB7.2** (aggregated guard sweep); **DB7.3** (vintage smoke test); **DB7.4** (second-machine clone-and-run); **DB7.5** (scripted data builders + data dictionary); **DB7.6** (repo hygiene).
 - DB8: **DB8.1** (surprise-sequence design and build); **DB8.2** (walls C-EQ-S, C-SEQ, SCN S9); **DB8.3** (example, README, disclosure 9).
 - DB9: **DB9.1** (record battery and hand acts); **DB9.2** (comparator and class-table re-run); **DB9.3** (DISCLOSURES final); **DB9.4** (Amendment 8 + REVIEW addendum); **DB9.5** (readiness matrix re-score); **DB9.6** (register, ledger, memory).
+- DB5 (added 2026-10-08 under R198, §1.-753): **DB5.6** (LIVE: the employment hat's real-wage leg moved to the employment target as a contemporaneous level term, the class's form).

@@ -1,9 +1,10 @@
 % run_w32g_uip_probe — runner for probes/w32g_uip_probe.m (ladder row M11). Recompiles consumption_joint
 % exactly as run_w12_fxq1_probe.m does, then calls the probe BY NAME with CWD = auspac/model.
 % Meant to run INSIDE `clause3_dryrun.sh --probe`, which supplies C3DRY_OUT and restores the tree.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_w32g_uip_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_w32g_uip_probe.m')"
 % Judge by the report's final line, never the exit code.
-addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab');
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'auspac'));   % ROW DB7.1: the config function auspac_paths (self-locating; run() moves CWD)
+addpath(auspac_paths('dynare'));
 dynare_config;
 set(0, 'DefaultFigureVisible', 'off');
 root = fileparts(fileparts(mfilename('fullpath')));

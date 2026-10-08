@@ -56,12 +56,12 @@
 % NO MODEL FILE IS EDITED. No AUSPAC compile. archive/ touched only by compiling.
 %
 % CWD CONTRACT: a SCRIPT (m2_r8_channel_probe.m idiom), root self-resolved via mfilename.
-%   /Applications/MATLAB_R2026a.app/bin/matlab -batch "run('auspac/probes/run_m4_prod_sgap_legs_probe.m')"
+%   $AUSPAC_MATLAB -batch "run('auspac/probes/run_m4_prod_sgap_legs_probe.m')"
 
 root = fileparts(fileparts(mfilename('fullpath')));   % auspac/
 repo = fileparts(root);                                % repo root
 dynareDir = fullfile(repo, 'archive');
-dynareMatlab = '/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab';
+addpath(fileparts(fileparts(mfilename('fullpath')))); dynareMatlab = auspac_paths('dynare');   % ROW DB1.4 (§1.-754): the DB7.1 purge left the placeholder '<dynare>' here (apply_DB7_1.py); routed through auspac_paths
 reportPath = fullfile(root, 'probes', 'm4_prod_sgap_legs_report.txt');
 m4fid = fopen(reportPath, 'w');
 m4frep = @(varargin) fprintf(m4fid, varargin{:}) + fprintf(varargin{:});

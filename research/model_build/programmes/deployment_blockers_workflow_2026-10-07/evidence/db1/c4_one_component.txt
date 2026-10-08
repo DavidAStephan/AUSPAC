@@ -1,0 +1,18 @@
+DB1.1 CONTROL C4 -- one-component composite target, h from Dynare pac-tools/hVectors.m (2026-10-07 22:26)
+
+case 1: rho 0.80 ec 0.2006 a1 0.30 beta 0.98 | h_ll +0.104862 h_dl -0.095738
+  kind ll: S8 +0.5227  S20 +0.5227  (sign of h: 1) | y at t=2,4,8,20: +0.3055 +0.7417 +0.6355 +0.0577
+  kind dl: S8 -0.4773  S20 -0.4773  (sign of h: -1) | y at t=2,4,8,20: +0.1049 +0.2546 +0.2182 +0.0198
+
+case 2: rho 0.90 ec 0.5034 a1 0.80 beta 0.98 | h_ll +0.470960 h_dl -0.032440
+  kind ll: S8 +0.9356  S20 +0.9356  (sign of h: 1) | y at t=2,4,8,20: +0.9744 +2.7848 +0.1386 +0.4269
+  kind dl: S8 -0.0644  S20 -0.0644  (sign of h: -1) | y at t=2,4,8,20: +0.4710 +1.3461 +0.0670 +0.2063
+
+case 3: rho 0.50 ec 0.0960 a1 0.10 beta 0.98 | h_ll +0.010115 h_dl -0.085885
+  kind ll: S8 +0.1054  S20 +0.1054  (sign of h: 1) | y at t=2,4,8,20: +0.1061 +0.1762 +0.1363 +0.0352
+  kind dl: S8 -0.8946  S20 -0.8946  (sign of h: -1) | y at t=2,4,8,20: +0.0101 +0.0168 +0.0130 +0.0034
+
+READING: the ll kind forecasts future LEVELS of a mean-reverting component, so its expectation part carries the SAME sign as
+the EC part (S > 0); the dl kind forecasts future CHANGES, which are opposite-signed for a mean-reverting component (S < 0).
+This is the sign relation the live decomposition is read against (R190: C4 must reproduce it, C1 mining is the live dl case).
+C4: DONE
