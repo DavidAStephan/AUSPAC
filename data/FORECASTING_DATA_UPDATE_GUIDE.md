@@ -4,7 +4,7 @@
 forecast observable, its file/column, *exactly* where the data comes from (with the source that actually
 works as of 2026-06-28), the transform, the known gotchas, and the update → rebuild → forecast workflow.
 
-For the full 118-series **estimation** data, see [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md). The legacy
+For the dd model's inputs see the GENERATED [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) (`make_data_dictionary.py`, row DB7.5); the 2026-06-22 118-series audit snapshot is `research/audits_reviews/DATA_DICTIONARY_2026-06-22_snapshot.md`. The legacy
 [`../archive/au_pac_model_data_README.md`](../archive/au_pac_model_data_README.md) documents the original
 FRED layer (now stale/blocked — superseded by this guide for the forecast inputs).
 
@@ -295,7 +295,7 @@ value in `research/open project issues.md` / `documentation/rdp/**`.
 
 ## 5. Cross-references
 
-- Full estimation-data dictionary (118 series): [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md)
+- The generated data dictionary (consolidated series, derived files, hand-maintained inputs): [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md)
 - Provenance gaps / refresh-pending: [`PROVENANCE_GAPS.md`](PROVENANCE_GAPS.md)
 - Legacy FRED-layer column reference: [`../archive/au_pac_model_data_README.md`](../archive/au_pac_model_data_README.md)
 - Forecasting scope + full audit trail: [`../research/forecasting/FORECASTING_READINESS_SCOPING_2026-06-28.md`](../research/forecasting/FORECASTING_READINESS_SCOPING_2026-06-28.md)

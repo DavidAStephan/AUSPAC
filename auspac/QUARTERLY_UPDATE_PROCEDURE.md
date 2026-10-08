@@ -71,11 +71,16 @@ The rehearsal only removed a quarter. Adding one found more than the four launch
    - `au_employment`, `au_nm_investment_cvm`: growth-spliced onto the stored previous quarter (their history is not one source vintage);
    - `us_pi`: 100·Δlog of the quarterly mean of BLS `CUSR0000SA0` (= FRED CPIAUCSL; reproduces the stored cells);
    - `us_ygap`: FRED and CBO are unreachable from this machine, so it is carried forward with BEA real GDP growth (`A191RX`,
-     `NipaDataQ.txt`) and potential extrapolated at the mean of its last four implied quarterly growth rates. **Disclosed construction.**
-5. **`data/labour_macro_series.csv`** has no committed builder. Its construction, verified to reproduce every stored value: unemployment,
-   participation and labour force are quarterly means of `A84423050A`, `A84423051C`, `A84423047L`; hours per worker is the mean of
-   `A84426277X` divided by the mean of `A84423043C`; capital continues its linear rule past the last June observation (5204 is annual);
-   the cash rate is the F1.1 quarterly mean; non-farm value added (not read by the model) is left blank for new quarters.
+     `NipaDataQ.txt`) and potential extrapolated at the mean of its last four implied quarterly growth rates. **Disclosed construction** —
+     now CODE: `python3 data/build_us_ygap.py --fetch` prints the rebuilt carried quarters against the stored ones and `--write` carries the
+     column forward (row DB7.5, §1.-769; BEA revisions move earlier carried cells, so the builder refuses to overwrite them without `--force`).
+5. **`data/labour_macro_series.csv`** is built by `python3 data/build_labour_macro_series.py` (row DB7.5, §1.-769; `--write` after the
+   6202 and 5204 workbooks are refreshed; the check run must print REPRODUCES on the committed cells first). Its construction, which the
+   builder reproduces cell by cell: unemployment, participation and labour force are quarterly means of `A84423050A`, `A84423051C`,
+   `A84423047L` (complete quarters; the row date is the quarter's first month); hours per worker is the mean of `A84426277X` divided by the
+   mean of `A84423043C`; capital is 5204's ALL INDUSTRIES net capital stock (`A2422574C`) minus Agriculture (`A3347245A`), the June value on
+   the Q2 row, linearly interpolated and continued at the last annual step past the last June observation; the cash rate is the manual
+   file's F1.1 quarterly mean; non-farm value added (not read by the model) is carried from the committed file.
 6. **World demand** (`data/wdr_observable_q.csv`): FRED is unreachable, so `python3 data/refresh_wdr_raw.py <old_cache> data/wdr_raw`
    rebuilds the legs from the OECD (QNA, IMTS) and BEA with overlap checks, then
    `WDR_RAW=data/wdr_raw python3 data/build_wdr_observable.py --write-observable`. The builder's end quarter is now derived from the data.
