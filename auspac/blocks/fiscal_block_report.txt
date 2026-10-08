@@ -1,5 +1,5 @@
 AUSPAC fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-10-08 14:34:23
+run stamp: 2026-10-09 00:06:19
 estimation range: 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -21,6 +21,8 @@ estimated:
   C-2 row. NO output-gap leg: production's government spending does NOT chase the cycle.
   NATIVE FIT — comparator only (no "="): au_ecm_pac_g native -0.001416 ported +0.050000 ;
     au_g_pac_L1 native -0.126248 ported +0.000000
+  ANCHOR TEST au_ecm_pac_g           native -0.001416  s.e. 0.013475  anchor +0.050000  t vs anchor  -3.82  T 125 (1995Q1..2026Q2; OLS in the equation's form) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_g_pac_L1            native -0.126248  s.e. 0.090539  anchor +0.000000  t vs anchor  -1.39  T 125 (1995Q1..2026Q2; OLS in the equation's form) -> not distinguishable from the anchor
   ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: AUSPAC read LAGGED ACTUAL
   GDP (a share rule, so G MOVED WITH the cycle — opposite-signed to production by
   construction); production's ln_QN_gc_target cumulates POTENTIAL growth at

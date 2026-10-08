@@ -23,7 +23,7 @@ $M -batch "run('$C/auspac/run_pilot.m')" > "$DB/evidence/db2/clone_pilot_db22.lo
 grep -q "PILOT: ABORTED" "$DB/evidence/db2/clone_pilot_db22.log" && echo "PILOT: ABORTED (see clone_pilot_db22.log)" >> "$LOG"
 grep -h "PILOT GATE" "$C/auspac/gates/pilot_gate_report.txt" 2>/dev/null | head -1 >> "$LOG"
 echo "---- $(date '+%H:%M:%S') STOP V: value lines of every block report, record vs clone (timestamps excluded); joint blob" >> "$LOG"
-for r in $REPO/auspac/blocks/*_block_report.txt; do b=$(basename $r); d=$(diff <(grep "=" $r | grep -v "stamp\|20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:") <(grep "=" $C/auspac/blocks/$b | grep -v "stamp\|20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:") | grep -c "^[<>]"); echo "$b: $d differing value lines; $(grep -c 'ANCHOR TEST' $C/auspac/blocks/$b) ANCHOR TEST lines" >> "$LOG"; done
+for r in $REPO/auspac/blocks/*_block_report.txt; do b=$(basename $r); d=$(diff <(grep "=" $r | grep -v "stamp\|ANCHOR TEST\|20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9][0-9]:") <(grep "=" $C/auspac/blocks/$b | grep -v "stamp\|ANCHOR TEST\|20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9][0-9]:") | grep -c "^[<>]"); echo "$b: $d differing value lines; $(grep -c 'ANCHOR TEST' $C/auspac/blocks/$b) ANCHOR TEST lines" >> "$LOG"; done
 echo "clone joint blob $(git hash-object auspac/model/consumption_joint.mod) vs record $(cd $REPO && git hash-object auspac/model/consumption_joint.mod)" >> "$LOG"
 grep -h "ANCHOR TEST" $C/auspac/blocks/*_block_report.txt > "$DB/evidence/db2/anchor_tests_clone.txt"; wc -l < "$DB/evidence/db2/anchor_tests_clone.txt" >> "$LOG"
 echo "DB2.2 CLONE END $(date '+%H:%M:%S')" >> "$LOG"

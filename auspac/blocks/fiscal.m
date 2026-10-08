@@ -947,6 +947,7 @@ Xv   = [((lgm1 - lgm2) - gG), (gom1 - lgm1)];
 kp   = isfinite(yv) & all(isfinite(Xv), 2);
 bnat = Xv(kp,:) \ yv(kp);
 nat_L1_g = bnat(1); nat_ec_g = bnat(2);
+eG = yv(kp) - Xv(kp,:)*bnat; seG = sqrt(diag(((eG'*eG)/(sum(kp) - 2))*inv(Xv(kp,:)'*Xv(kp,:)))); nat_T_g = bnat ./ seG;   % ROW DB2.2: classical s.e. of the native OLS
 
 PJg   = jsondecode(fileread(fullfile('..', '..', 'auspac', 'ported', 'model_object.json')));
 pprod = @(nm) PJg.param(find(strcmp({PJg.param.name}, nm), 1)).value;
@@ -1051,6 +1052,8 @@ fprintf(fid, '  phi_g = 0 in production, ASSERTED not assumed — the whole subj
 fprintf(fid, '  C-2 row. NO output-gap leg: production''s government spending does NOT chase the cycle.\n');
 fprintf(fid, '  NATIVE FIT — comparator only (no "="): au_ecm_pac_g native %+.6f ported %+.6f ;\n', nat_ec_g, pval('au_ecm_pac_g'));
 fprintf(fid, '    au_g_pac_L1 native %+.6f ported %+.6f\n', nat_L1_g, pval('au_g_pac_L1'));
+anchor_test(fid, 'au_ecm_pac_g', nat_ec_g, nat_T_g(2), pval('au_ecm_pac_g'), sum(kp), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'OLS in the equation''s form');   % ROW DB2.2
+anchor_test(fid, 'au_g_pac_L1', nat_L1_g, nat_T_g(1), pval('au_g_pac_L1'), sum(kp), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'OLS in the equation''s form');   % ROW DB2.2
 fprintf(fid, '  ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: AUSPAC read LAGGED ACTUAL\n');
 fprintf(fid, '  GDP (a share rule, so G MOVED WITH the cycle — opposite-signed to production by\n');
 fprintf(fid, '  construction); production''s ln_QN_gc_target cumulates POTENTIAL growth at\n');

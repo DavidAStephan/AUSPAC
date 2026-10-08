@@ -1,5 +1,5 @@
 AUSPAC wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-10-08 14:34:19
+run stamp: 2026-10-09 00:06:15
 estimation range: target/companion 1995Q1..2026Q2 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -10,6 +10,7 @@ this block's pibar indexation. The architecture kept here is production's own.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
   au_w_pac_L1              = +0.5260076080   <- ESTIMATED (ROW E1-w, R89: OLS in the equation's form under dynamic homogeneity, t 6.53, T 126)
+  ANCHOR TEST au_w_pac_L1            native +0.526008  s.e. 0.080518  anchor +0.497900  t vs anchor  +0.35  T 126 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> not distinguishable from the anchor
   au_w_anchor              = +0.4739923920   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%/q -> fraction]
   au_w_prod_sr             = +0.4739923920   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
   au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)

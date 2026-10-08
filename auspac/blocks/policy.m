@@ -108,6 +108,7 @@ nat_beta  = -nat_u_r / (1 - nat_rho);   % sign flipped so it is comparable with 
 % ---- ROW E1-pol (register 1.-599): R89. The u-gap weight is unidentified (native t ~ -1) and keeps its imposed value; rho and pi_r are
 % re-estimated by OLS CONDITIONAL on it (classical s.e., dyn_ols's own convention) and each is adopted iff |t| >= 1.96.
 u_fix = port.au_taylor_u_r;
+anc_pol = port;   % ROW DB2.2: the ported rule coefficients BEFORE any R89 adoption, the anchors of the tests below
 yc = dbase.AU_I_GAP(rangeOLS).data - u_fix*dbase.AU_U_GAP(rangeOLS-1).data;
 Xc = [dbase.AU_I_GAP(rangeOLS-1).data, dbase.AU_PI_GAP(rangeOLS-1).data];
 kc = isfinite(yc) & all(isfinite(Xc), 2); yc = yc(kc); Xc = Xc(kc, :);
@@ -193,6 +194,9 @@ fprintf(fid, '  alpha_i_live (au_pac.mod:1176)   %+.10f\n', alpha_i_live);
 fprintf(fid, '  beta_u       (au_pac.mod:1179)   %+.10f\n', beta_u);
 fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : %s\n', string(port_ok));
 fprintf(fid, 'CONDITIONAL OLS (ROW E1-pol) -- u-weight held at %.6f: rho %+.6f (t %.2f), pi_r %+.6f (t %.2f), T %d\n\n', u_fix, bc(1), tc(1), bc(2), tc(2), numel(yc));
+anchor_test(fid, 'au_taylor_rho', nat_rho, nat_rho/se_of('au_taylor_rho'), anc_pol.au_taylor_rho, length(rangeOLS), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'native OLS (dyn_ols); anchor: production lambda_i');   % ROW DB2.2
+anchor_test(fid, 'au_taylor_pi_r', nat_pi_r, nat_pi_r/se_of('au_taylor_pi_r'), anc_pol.au_taylor_pi_r, length(rangeOLS), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'native OLS; anchor: (1-lambda_i)*alpha_i_live');   % ROW DB2.2
+anchor_test(fid, 'au_taylor_u_r', nat_u_r, nat_u_r/se_of('au_taylor_u_r'), anc_pol.au_taylor_u_r, length(rangeOLS), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'native OLS; anchor: the ported unemployment weight');   % ROW DB2.2
 if r1_probe
     fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...
                   '  live speeds above are the block''s OWN NATIVE FIT. PROBE RUN, never a landed\n' ...

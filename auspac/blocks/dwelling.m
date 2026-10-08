@@ -396,6 +396,7 @@ pac.estimate.nls('AU_DWL_PAC', eparams_h, dbase, rangePAC, 'annealing');
 
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_ih = pval('au_ecm_pac_ih'); nat_L1_ih = pval('au_ih_pac_L1'); nat_dy_ih = pval('au_ih_dy');
+global oo_; nat_T_h = oo_.pac.pac_ih.student; nat_N_h = oo_.pac.pac_ih.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 % ---- ROW E1-ih (register 1.-601): R89. EC speed and dy unidentified -> imposed (b0_ih, 0); the lag re-estimated CONDITIONAL on them.
 global oo_
 set_param_value('au_ecm_pac_ih', pprod('b0_ih')); set_param_value('au_ih_dy', 0);
@@ -471,6 +472,9 @@ fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', na
 fprintf(fid, '  au_ih_pac_L1  native %+.10f   live %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
 fprintf(fid, 'CONDITIONAL NLS (ROW E1-ih) -- EC %.4f and dy 0 held: au_ih_pac_L1 %+.6f (t %.2f)\n', pprod('b0_ih'), cL1h, tL1h);
 fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);
+anchor_test(fid, 'au_ecm_pac_ih', nat_ec_ih, nat_T_h(strcmp(nat_N_h, 'au_ecm_pac_ih')), pval('au_ecm_pac_ih'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_ih_pac_L1', nat_L1_ih, nat_T_h(strcmp(nat_N_h, 'au_ih_pac_L1')), pval('au_ih_pac_L1'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_ih_dy', nat_dy_ih, nat_T_h(strcmp(nat_N_h, 'au_ih_dy')), pval('au_ih_dy'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 fprintf(fid, '  %-24s = %+.16g   <- production a_ih_pnew (ported (READ), LADDER ROW 2.3b 2026-09-03: the new-dwelling\n', 'au_ih_pnew', pval('au_ih_pnew'));
 fprintf(fid, '                              relative-price leg -au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the LIVE target,\n');
 fprintf(fid, '                              regressor FRACTION (PERCENT - PERCENT, /100 visible); C3 live-law wedge max %.4e, leg max %.4e sd %.4e)\n', c3_wedge_max, c3_leg_max, c3_leg_std);

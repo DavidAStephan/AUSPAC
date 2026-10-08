@@ -1000,6 +1000,8 @@ fprintf(fid, 'restoring one purely to produce a comparator is a behaviour change
 fprintf(fid, 'not taken here.\n');
 fprintf(fid, '  au_ecm_pac_consumption   archived %+.10f\n', native.au_ecm_pac_consumption);
 fprintf(fid, '  au_hh_cor_pac_L1         archived %+.10f\n', native.au_hh_cor_pac_L1);
+anchor_not_estimable(fid, 'au_ecm_pac_consumption', pval('au_ecm_pac_consumption'), 'this block has no pac.estimate.nls call (the host speeds are fully ported, rule P55); restoring an NLS run would be a behaviour change, not a report');   % ROW DB2.2
+anchor_not_estimable(fid, 'au_hh_cor_pac_L1', pval('au_hh_cor_pac_L1'), 'same: no native estimator in this block');   % ROW DB2.2
 fprintf(fid, '\nPORTED (READ from auspac/ported/model_object.json — companion laws, host speeds):\n');
 for fn = fieldnames(port)'
     fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1}));

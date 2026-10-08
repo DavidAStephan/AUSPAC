@@ -192,6 +192,7 @@ pac.estimate.nls('AU_EMP_PAC', eparams_n, dbase, rangePAC, 'annealing');
 
 % ---- the NATIVE fit, captured BEFORE the port overwrites it (comparator only) ----------
 nat_ec_n = pval('au_ecm_pac_n'); nat_L1_n = pval('au_n_pac_L1'); nat_dy_n = pval('au_n_dy');
+global oo_; nat_T_n = oo_.pac.pac_n.student; nat_N_n = oo_.pac.pac_n.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 
 % ---- ROW L1 (register 1.-588): R89 (R-CUT lifted for the dd-form model). The EC speed stays production's b0_n -- its native estimate is
 % not significant at 5 % -- and the host's lag and GDP-growth legs are RE-ESTIMATED CONDITIONAL on it (the unconstrained pair was
@@ -307,6 +308,9 @@ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (n
 fprintf(fid, '  au_ecm_pac_n  native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_n, pval('au_ecm_pac_n'), pval('au_ecm_pac_n')/nat_ec_n);
 fprintf(fid, '  au_n_pac_L1   native %+.10f   live %+.10f\n', nat_L1_n, pval('au_n_pac_L1'));   % ROW L1 (register 1.-588): the live value is no longer the port
 fprintf(fid, '  au_n_dy       native %+.10f   live %+.10f\n', nat_dy_n, pval('au_n_dy'));
+anchor_test(fid, 'au_ecm_pac_n', nat_ec_n, nat_T_n(strcmp(nat_N_n, 'au_ecm_pac_n')), pval('au_ecm_pac_n'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_n_pac_L1', nat_L1_n, nat_T_n(strcmp(nat_N_n, 'au_n_pac_L1')), pval('au_n_pac_L1'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_n_dy', nat_dy_n, nat_T_n(strcmp(nat_N_n, 'au_n_dy')), pval('au_n_dy'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 fprintf(fid, 'CONDITIONAL NLS (ROW L1) -- the EC speed held at b0_n %.4f: au_n_pac_L1 %+.6f (t %.2f), au_n_dy %+.6f (t %.2f)\n', pprod('b0_n'), cL1, tL1, cdy, tdy);
 fprintf(fid, '  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: %s); the full-sample comparator is au_n_pac_L1 %+.6f (t %.2f), au_n_dy %+.6f (t %.2f)\n', sprintf('%+.4f ', lb1_x.dummies), lb1_full.cL1, lb1_full.tL1, lb1_full.cdy, lb1_full.tdy);
 fprintf(fid, 'NOT PORTED, S-3, sized: rho_n_aux %+.4f (target AR; LR gap response 1/(1-rho) = %.2fx impact — the pQ\n', pprod('rho_n_aux'), 1/(1-pprod('rho_n_aux')));

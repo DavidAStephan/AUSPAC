@@ -1,5 +1,5 @@
 AUSPAC policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-10-08 14:33:44
+run stamp: 2026-10-09 00:05:38
 estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
@@ -48,6 +48,9 @@ parameters and must not be read as a provenance claim about one):
   PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : true
 CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.952482 (t 58.40), pi_r +0.037966 (t 2.82), T 126
 
+  ANCHOR TEST au_taylor_rho          native +0.963509  s.e. 0.019059  anchor +0.957600  t vs anchor  +0.31  T 126 (1995Q1..2026Q2; native OLS (dyn_ols); anchor: production lambda_i) -> not distinguishable from the anchor
+  ANCHOR TEST au_taylor_pi_r         native +0.044756  s.e. 0.014241  anchor +0.012724  t vs anchor  +2.25  T 126 (1995Q1..2026Q2; native OLS; anchor: (1-lambda_i)*alpha_i_live) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_taylor_u_r          native -0.012020  s.e. 0.011697  anchor -0.027306  t vs anchor  +1.31  T 126 (1995Q1..2026Q2; native OLS; anchor: the ported unemployment weight) -> not distinguishable from the anchor
 THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
 LITERALS in policy.mod while build_dbase.m read the same three from
 model_object.json to build the AU_PIBAR SERIES — two copies of one constant,

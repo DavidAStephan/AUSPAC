@@ -267,6 +267,7 @@ pac.estimate.nls('AU_BINV_PAC', eparams_b, dbase, rangePAC, 'annealing');
 
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_yg_b = pval('au_binv_ygap');
+global oo_; nat_T_b = oo_.pac.pac_binv.student; nat_N_b = oo_.pac.pac_binv.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 set_param_value('au_ecm_pac_binv', pprod('b0_ib'));
 set_param_value('au_ib_nm_pac_L1', pprod('b1_ib'));
 set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
@@ -329,6 +330,9 @@ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (n
 fprintf(fid, '  au_ecm_pac_binv native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_b, pval('au_ecm_pac_binv'), pval('au_ecm_pac_binv')/nat_ec_b);
 fprintf(fid, '  au_ib_nm_pac_L1 native %+.10f   ported %+.10f\n', nat_L1_b, pval('au_ib_nm_pac_L1'));
 fprintf(fid, '  au_binv_ygap    native %+.10f   ported %+.10f\n', nat_yg_b, pval('au_binv_ygap'));
+anchor_test(fid, 'au_ecm_pac_binv', nat_ec_b, nat_T_b(strcmp(nat_N_b, 'au_ecm_pac_binv')), pval('au_ecm_pac_binv'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_ib_nm_pac_L1', nat_L1_b, nat_T_b(strcmp(nat_N_b, 'au_ib_nm_pac_L1')), pval('au_ib_nm_pac_L1'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_binv_ygap', nat_yg_b, nat_T_b(strcmp(nat_N_b, 'au_binv_ygap')), pval('au_binv_ygap'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 fprintf(fid, '⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production''s ln_K_nm is\n');
 fprintf(fid, '  non-mining. AU_RKB_GAP/uc_k_ss = %.6f stands for rKB_hat (the bridge, sigma_nm_w).\n', pval('au_uc_k_ss'));
 fprintf(fid, '  ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities\n');

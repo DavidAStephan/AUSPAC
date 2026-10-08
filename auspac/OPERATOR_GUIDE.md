@@ -235,12 +235,19 @@ Nothing in sections 3–5 changes the model. If the model does change (a new vin
 
 ## 9. The vintage smoke test
 
-Owed at workflow row DB7.3: a runner (run_vintage_smoke, to live beside the other `auspac/run_*.sh` runners) run after the pilot of a new vintage and before any battery. It runs the
-no-shock path to 160 quarters in R0 and asserts finite, bounded prices (every price level's growth inside four historical standard
-deviations), the unemployment gap inside ±3 pp, and the C-EQ tie on the +100 bp leg, then prints a token. Its bar is calibrated on
-the record vintage (it must pass today) and it must fail on the 2022Q2 build that diverges in prices (register §1.-727). Until it is
-built, the equivalent by hand is section 3 step 6 plus a look at the unconditional projection's prices and unemployment in
-`auspac/scenario/out/EXAMPLE_policy_rate/baseline.csv`.
+After the pilot of a new vintage and before any battery (section 3, step 5c):
+
+```sh
+zsh auspac/run_vintage_smoke.sh          # about 3 minutes; prints the V1..V4 lines and VINTAGE SMOKE: PASS|FAIL
+```
+
+It runs the no-shock R0 path to 160 quarters and asserts: V1 the path is finite; V2 every price level's quarterly growth stays inside
+four historical standard deviations (the log indices and the levels, each against its own history); V3 the unemployment gap stays inside
+±3 pp; V4 a partnered one-quarter +100 bp conditioned path equals the directly fired policy arm to 1e-9 (the scenario tool is tied to the
+vintage's IRFs). The report is `auspac/probes/vintage_smoke_report.txt`; the runner exits non-zero on anything but PASS, and prints
+`NO TOKEN` when the probe did not finish (read `auspac/ledger/logs/vintage_smoke.log`). Its bars were calibrated on the record vintage
+(PASS; the tightest is dwelling prices at 3.1 of 4 s.d.); a re-fit on data ending in 2022Q2 does not reach it, because that vintage's
+pilot aborts in the price layer (register §1.-762) — a vintage that aborts in the pilot stops at section 3 step 3.
 
 ## 10. Measured timings (the author's 8 GB laptop, 2026-10-08)
 

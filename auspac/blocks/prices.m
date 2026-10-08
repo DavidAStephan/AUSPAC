@@ -2020,6 +2020,7 @@ pac.estimate.nls('AU_PRICE_PAC', eparams_p, dbase, rangePAC, 'annealing');
 nat_ec_pq  = pval('au_ecm_pac_pq');
 nat_L1_pq  = pval('au_pq_pac_L1');
 nat_ulc_sr = pval('au_pq_ulc_sr');
+global oo_; nat_T_p = oo_.pac.pac_pq.student; nat_N_p = oo_.pac.pac_pq.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 
 % ---- ROW E1-pq (register 1.-600): R89. EC speed and ULC leg unidentified -> production's; the lag re-estimated CONDITIONAL on them.
 global oo_
@@ -2280,6 +2281,9 @@ fprintf(fid, '  au_ecm_pac_pq  native %+.10f   ported %+.10f   ratio %.3fx\n', .
 fprintf(fid, '  au_pq_pac_L1   native %+.10f   live %+.10f\n', nat_L1_pq, pval('au_pq_pac_L1'));
 fprintf(fid, 'CONDITIONAL NLS (ROW E1-pq) -- EC %.4f and ULC %.4f held: au_pq_pac_L1 %+.6f (t %.2f)\n', port_host.au_ecm_pac_pq, port_host.au_pq_ulc_sr, cL1p, tL1p);
 fprintf(fid, '  au_pq_ulc_sr   native %+.10f   ported %+.10f\n', nat_ulc_sr, pval('au_pq_ulc_sr'));
+anchor_test(fid, 'au_ecm_pac_pq', nat_ec_pq, nat_T_p(strcmp(nat_N_p, 'au_ecm_pac_pq')), pval('au_ecm_pac_pq'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_pq_pac_L1', nat_L1_pq, nat_T_p(strcmp(nat_N_p, 'au_pq_pac_L1')), pval('au_pq_pac_L1'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_pq_ulc_sr', nat_ulc_sr, nat_T_p(strcmp(nat_N_p, 'au_pq_ulc_sr')), pval('au_pq_ulc_sr'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 fprintf(fid, '  ⚠ the native au_pq_ulc_sr is conditional on the DEMEANED regressor and on the\n');
 fprintf(fid, '    two new ported host legs, so it is NOT the §1.-73 number and is not comparable\n');
 fprintf(fid, '    with it. Stated rather than left to be discovered.\n');

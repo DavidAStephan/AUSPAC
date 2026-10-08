@@ -32,8 +32,10 @@ rsync -a --exclude '*.log' --exclude 'ledger/' "$REPO/auspac/" "$C/auspac/"
 if [[ -n "${FE_DATA:-}" ]]; then cp -R "$FE_DATA" "$C/data"; say "data: FE_DATA=$FE_DATA"; else cp -R "$REPO/data" "$C/data"; fi
 cp "$REPO/archive/au_pac.mod" "$C/archive/"; cp -R "$REPO/archive/aux" "$C/archive/aux"
 # the frozen research artefacts the pilot reads (wages C-EQ snapshot, parity comparators, dh3/dh5 evidence) -- found by the first C1 run
-for RD in ecb_ladder_2026-09-02 standard_shocks_2026-08-19 dd_form_deployment_hardening_2026-09-28; do
-  mkdir -p "$C/research"; rsync -a --exclude '*.log' "$REPO/research/$RD" "$C/research/"
+# ROW DB7.3/DB4.1 (2026-10-09, register §1.-762): the three research folders moved at the §1.-733 reorganisation; the old names were still here, the
+# clone lacked the frozen L35R report wages.m asserts on, and every T2 origin build aborted at the wages block (found re-running T2 2022Q2).
+for RD in model_build/dd_twin_port/ecb_ladder_2026-09-02 comparators/standard_shocks_2026-08-19 model_build/programmes/dd_form_deployment_hardening_2026-09-28; do
+  mkdir -p "$C/research/$(dirname $RD)"; rsync -a --exclude '*.log' "$REPO/research/$RD" "$C/research/$(dirname $RD)/"
 done
 cd "$C"
 T_START=$(date +%s)

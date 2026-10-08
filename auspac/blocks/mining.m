@@ -382,6 +382,7 @@ pac.estimate.nls('AU_MINING_PAC', eparams_m, dbase, rangePAC, 'annealing');
 
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_m = pval('au_ecm_pac_mining'); nat_L1_m = pval('au_ib_m_pac_L1'); nat_pc_m = pval('au_ib_m_pcom_sr');
+global oo_; nat_T_m = oo_.pac.pac_mining.student; nat_N_m = oo_.pac.pac_mining.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
 set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
 set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_L)
@@ -434,6 +435,9 @@ fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (n
 fprintf(fid, '  au_ecm_pac_mining native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_m, pval('au_ecm_pac_mining'), pval('au_ecm_pac_mining')/nat_ec_m);
 fprintf(fid, '  au_ib_m_pac_L1    native %+.10f   ported %+.10f\n', nat_L1_m, pval('au_ib_m_pac_L1'));
 fprintf(fid, '  au_ib_m_pcom_sr   native %+.10f   ported %+.10f\n', nat_pc_m, pval('au_ib_m_pcom_sr'));
+anchor_test(fid, 'au_ecm_pac_mining', nat_ec_m, nat_T_m(strcmp(nat_N_m, 'au_ecm_pac_mining')), pval('au_ecm_pac_mining'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_ib_m_pac_L1', nat_L1_m, nat_T_m(strcmp(nat_N_m, 'au_ib_m_pac_L1')), pval('au_ib_m_pac_L1'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_ib_m_pcom_sr', nat_pc_m, nat_T_m(strcmp(nat_N_m, 'au_ib_m_pcom_sr')), pval('au_ib_m_pcom_sr'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 fprintf(fid, 'NOT PORTED, S-3: b_cn_pcom %+.4f on the China gap (no series). rho_ibm_aux %+.4f is DEAD in\n', pprod('b_cn_pcom'), pprod('rho_ibm_aux'));
 fprintf(fid, '  BOTH files and is deliberately NOT written -- it would re-destroy the -b0 slot (M2).\n');
 fprintf(fid, 'M2 TARGET-LAW PORT: var_ib_m as an EQUATION (aux_business_inv_m.mod:189). The companion goes\n');

@@ -161,6 +161,7 @@ fprintf(fid, 'P58 wages class (R3 §5 amendment). The architecture kept here is 
 
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)\n', 'au_ecm_pac_x', pval('au_ecm_pac_x'));
+anchor_not_estimable(fid, 'au_ecm_pac_x', pval('au_ecm_pac_x'), 'the non-resource host has no NLS call since ROW IG3 (its last native NLS, 0.0476, is history); the RESOURCE host''s two speeds are ESTIMATED below with their t');   % ROW DB2.2
 fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pac_L1', pval('au_x_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]\n', 'au_x_fx', pval('au_x_fx'));

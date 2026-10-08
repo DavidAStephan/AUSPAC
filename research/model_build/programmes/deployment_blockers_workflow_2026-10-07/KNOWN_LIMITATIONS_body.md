@@ -7,6 +7,13 @@ Each row of the matrix in §2 says "usable" or "not fit"; this section says why 
 - **Nominal, fiscal-sustainability, NFA or deflator paths beyond ~10 years**: the NFA ratio mean-reverts (§1.-472), the Baumol drift (R110), the nominal discrepancy absorbs half a VA-price rise (§1.-725).
 - **Handover and other machines**: the paper's §4–§10 describe the archived model (§1.-696/-698, DB6.2 open); the path purge landed (DB7.1, §1.-747) but no second machine has run the clone (R194, DB7.4 PARKED); the model description is generated code (DB6.1 open).
 
+- **The behavioural speeds are the class's, not Australia's (DB2.2, §1.-763):** every block report prints, for each carried coefficient it
+  can estimate, the native estimate and its t AGAINST the carried value. The Australian data reject 13 of the 23 testable carried values at
+  5 %, among them every ported error-correction speed a block can test (employment, mining, prices, dwellings, fiscal, imports; the native
+  speeds are 4-10× slower) and the ported lags of employment, dwellings and non-mining investment; they do not distinguish 10 (the wage and
+  price lags, the rule's smoothing, the growth legs); 3 have no estimator in their block. Nothing is adopted from the tests (R89 governs
+  adoption; DB2.4/DB2.5 carry the rejected ports to the principal). Read every speed of adjustment as a class choice the data dispute.
+
 ## 4. The forecast evaluation in four sentences (research/forecasting/forecast_evaluation_2026-10-01/REPORT.md, §1.-715..-717, §1.-731)
 On the 2010–2024 origins the recursive evaluation beat an AR benchmark in 3 of 16 variable–horizon cells and a no-change benchmark in none. Unemployment's RMSE was 3.3–7.5 times the AR's, from a launch dive that §1.-744 traces to the employment host's momentum term. The recursion could be run at 25 of 43 origins (pre-COVID only); every 2019Q2–2024Q2 origin fails in the price block's re-estimation (§1.-727). The record launch's T0 re-check (IR10.3) halves the unemployment errors at h = 1–4; the evaluation's headline is unchanged until N ≥ 39.
 

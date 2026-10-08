@@ -179,6 +179,7 @@ policy rate rises more than the class (+0.34 vs 0.22..0.28). `[stated: eps_g blo
   prices degenerate at 0, consumption not estimated) `[stated: block reports, checked]`. Of the 15 speed and lag coefficients, two
   are dd-estimated, both conditional on the ported EC. The scenario disclosures do not say this; the only mention is a table cell in
   the declaration. **(×2)**
+  **→ SHARPENED by DB2.2 (§1.-763): the block reports now carry a t AGAINST the carried value for every testable coefficient; the AU data REJECT the six testable ported EC speeds at 5 % (t −2.2 to −29.5) and three ported lags, and do not distinguish 10 others. The limitations note says so; DB2.4/DB2.5 carry the rejected ports to the principal.**
 - **Estimating an AR lag conditional on a fast imposed EC produces oscillating hosts** `[inferred: evaluator's root arithmetic]`:
   employment (ec 0.503, lag 0.798) has a dominant complex root pair of modulus ~0.90 and period ~8 quarters; dwellings ~0.75 and ~8
   quarters. This is a plausible contributor to the two-lobed unemployment paths (disclosure 16), the launch momentum (disclosure 6)

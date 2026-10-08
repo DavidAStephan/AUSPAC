@@ -98,3 +98,16 @@ what Tier 0 already shows.
 **R198b decided (the principal, AskUserQuestion, 2026-10-08 ~14:00): (a) ACCEPT THE STOP.** DB5.6 ends DISCLOSED; the hat-leg form
 (N1.14b/N1.15) stays; the clone evidence and the two launch-normalisation fixes are kept as instruments for any later level-term row.
 
+**R-DB4.1 (asked 2026-10-09, after `evidence/db4/postcovid_divergence.md`): the post-COVID recursion.** On the DB1.4 record the 2022Q2 re-fit
+ABORTS in the pilot's history replication (the price-level chain, period 74-75); the three estimates that moved before the abort are
+dwellings' lag 0.567 -> 0.557, the rule's smoothing 0.952 -> 0.981, the wage lag 0.526 -> 0.630. Options: (a) a minimum-sample / pandemic-
+quarter rule on R89 adoption; (b) a per-block identification wall in the pilot (would not have caught this build); (c) disclose that the
+model is not re-estimated on samples ending 2020-2022 and run the 18 missing T2 origins on the record's estimates. Recommended (c).
+
+**R-DB2.5 (opened 2026-10-09 by DB2.2, §1.-763; to be asked with DB2.4's profile sets):** the anchor tests reject, at 5 %, every ported EC speed
+a block can test (employment, mining, prices, dwellings, fiscal, imports) and three ported host lags. Per host the options are (i) keep the
+port and DISCLOSE that the AU data reject it (the class value is a theory/class choice, "features not results"), or (ii) re-estimate under R89
+with the row's own prereg, mini and battery (the native speeds are 4-10x slower, so the transmission would change materially). DB2.4's
+profile says, per host, whether the port lies outside the 95 % likelihood set when the lag is re-estimated with it; the question is put
+once those sets are read. Recommendation pending the sets.
+

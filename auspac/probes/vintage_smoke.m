@@ -18,7 +18,7 @@ fid = fopen(fullfile(root,'probes','vintage_smoke_report.txt'),'w'); rep = @(var
 rep('VINTAGE SMOKE -- ROW DB7.3 | model %s | H = %d | run stamp %s\n', sha(1:min(12,end)), H, datestr(now,'yyyy-mm-dd HH:MM:SS'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last, desc] = auspac_baseline(H);
-rep('baseline: launch %s | res_carry=%s trend=%d (READ from auspac_baseline''s desc)\n', char(init.dates(last)), desc.res_carry, desc.trend);
+rep('baseline: launch %s | res_carry=%s trend=%d (READ from auspac_baseline''s desc)\n', char(last), desc.res_carry, desc.trend);
 s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
 % ---- V1
 V1 = true; for v = {'AU_YER','AU_U','AU_PQ_NM','AU_I_GAP'}, V1 = V1 && all(isfinite(s0.(v{1})(rs).data)); end
@@ -49,7 +49,8 @@ sf = simul_backward_model(init, H, dseries(X, last+1, exon));
 dyc = 100*(log(sc.AU_YER(rs).data) - log(s0.AU_YER(rs).data)); dyf = 100*(log(sf.AU_YER(rs).data) - log(s0.AU_YER(rs).data));
 ceq = max(abs(dyc - dyf)); V4 = isfinite(ceq) && ceq <= CEQ && info.leg(1).S2;
 rep('V4 C-EQ conditioned +100 bp (partnered) vs fired eps_i arm: max |dGDP diff| %.2e (wall %.0e), leg hit %d : %d\n', ceq, CEQ, info.leg(1).S2, V4);
-rep('   GDP %% dev Q1/Q4/Q8/Q12: %s | u pp dev: %s\n', mat2str(dyf([1 4 8 12])', 4), mat2str((sf.AU_U(rs).data - s0.AU_U(rs).data)([1 4 8 12])', 4));
+du = sf.AU_U(rs).data - s0.AU_U(rs).data;
+rep('   GDP %% dev Q1/Q4/Q8/Q12: %s | u pp dev: %s\n', mat2str(dyf([1 4 8 12])', 4), mat2str(du([1 4 8 12])', 4));
 ok = V1 && V2 && V3 && V4;
 rep('\nVINTAGE SMOKE: %s\n', ternary_(ok, 'PASS', 'FAIL'));
 fclose(fid); fprintf('VINTAGE SMOKE: %s\n', ternary_(ok, 'PASS', 'FAIL'));

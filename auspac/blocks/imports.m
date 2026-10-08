@@ -247,6 +247,8 @@ fprintf(fid, 'index and read the gap contemporaneously.\n\n');
 
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'), mTag{1});   % ROW E1-m (register 1.-603)
+anchor_test(fid, 'au_ecm_pac_m', bE(1), tE(1), pprod('b0_m_ne'), numel(yE), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'joint OLS in the equation''s form; anchor: production b0_m_ne');   % ROW DB2.2
+anchor_test(fid, 'au_m_pac_L1', bE(2), tE(2), pprod('b1_m_ne'), numel(yE), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'joint OLS; anchor: production b1_m_ne');   % ROW DB2.2
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_m_pac_L1', pval('au_m_pac_L1'), mTag{2});   % ROW E1-m (register 1.-603)
 fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));
 fprintf(fid, '  %-24s = %+.10f   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)\n', 'au_wm_ne', pval('au_wm_ne'));
