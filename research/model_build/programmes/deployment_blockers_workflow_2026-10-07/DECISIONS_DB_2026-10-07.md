@@ -117,3 +117,9 @@ itself significant against zero (t 1.4) so R89 would keep the imposed value anyw
 candidate for a re-estimation row under R89 if the principal wants an AU-identified speed there (a transmission change of the first order:
 prereg, mini, battery, and the launch convention R184 re-read). Nothing is adopted without that ruling.
 
+
+**TAKEN 2026-10-09 (register §1.-772), the principal: "implement the decisions as you recommend".**
+- **R200 = R-DB4.1 (c):** disclose that the model is not re-estimated on samples ending 2020–2022; run the 18 headline origins with no T2 run at T1 on the record's estimates; score a composite headline beside (not replacing) the T2-only headline.
+- **R201 = R-DB2.5 (i):** keep-and-disclose every rejected ported EC speed, employment and dwellings included; employment's native 0.047 recorded as the one future R89 candidate, not opened.
+- **R202 = DB5.3:** build under SCOPE_DB5_3.md (LIVE row; purpose test = consumption falls on the fuel arm; C-Q1 zero by construction at Tier 0).
+- Not ruled: DB7.4 (stays PARKED on R194), DB9 (follows).

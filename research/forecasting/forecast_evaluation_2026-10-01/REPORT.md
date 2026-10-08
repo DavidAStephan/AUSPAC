@@ -37,6 +37,8 @@ In plain terms `[stated, from the tables in §4]`:
 This is the same answer the archived ll model gave (D26: 0 of 6 valid cells), on a larger, quarterly, recursively re-estimated test.
 It is a result, not something to tune toward (coefficient policy); what it justifies is for the principal to rule (§9).
 
+**Addendum 2026-10-09 (R200, register §1.-773):** the 18 headline origins without a T2 run were run at T1 on the record 8234b53d3a93 (all 18 WALLS PASS); the composite (25 T2 + 18 T1) is a coverage statement printed BESIDE this headline in `research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/db41_T1/COMPOSITE.md` (6/16 beat AR, 2 significant; post-COVID 9/16, 1 significant). The headline above is unchanged.
+
 ## 2. What was tested (PREREG §1–§2)
 
 The R0 forecasting mode exactly as production runs it (`twin_baseline`, `res_carry` rebase, trends on; `simul_backward_model`), launched
