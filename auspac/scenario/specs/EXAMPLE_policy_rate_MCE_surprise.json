@@ -1,0 +1,30 @@
+{
+  "name": "EXAMPLE_policy_rate_MCE_surprise",
+  "regime": "MCE",
+  "credibility": "surprise",
+  "description": "+100 bp annualised held for four quarters as a SEQUENCE OF UNANNOUNCED SURPRISES (full MCE; row DB8, register §1.-766): four one-quarter perfect-foresight problems, each launched from the realised state; the announced twin (EXAMPLE_policy_rate_MCE) is published beside it as deviations_announced.csv; deviations only (R9-P)",
+  "H": 40,
+  "res_carry": "rebase",
+  "trend": true,
+  "beliefs": "partnered",
+  "legs": [
+    {
+      "var": "AU_I_GAP",
+      "instrument": "res_AU_I_GAP",
+      "mode": "delta",
+      "path": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "window": [
+        1,
+        4
+      ]
+    }
+  ],
+  "bands": "none",
+  "draws": 0,
+  "seed": 20260929
+}

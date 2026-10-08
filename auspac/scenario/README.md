@@ -79,8 +79,14 @@ leg's impact derivative and steps by it (R181, register §1.-726), so `res_AU_G`
 zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/EXAMPLE_policy_rate_MCE.json
 ```
 
-- **What a path means.** Agents see the whole conditioned path at the launch quarter and believe it: an announced, fully credible path
-  (perfect foresight), the forward-guidance reading. A sequence of unannounced surprises is a different experiment and is not built.
+- **What a path means.** By default (`"credibility": "announced"`, or the field absent) agents see the whole conditioned path at the
+  launch quarter and believe it: an announced, fully credible path (perfect foresight), the forward-guidance reading. With
+  `"credibility": "surprise"` (row DB8, register §1.-766) the same path is imposed as a **sequence of unannounced surprises**: for a
+  window of K quarters, K perfect-foresight problems, the k-th launched at quarter k from the realised state of the (k−1)-th with only
+  quarter k's value known and the rest of the path at its no-shock value (`condition_path_surprise.m`); the conditioned LEVELS are the
+  same in both conventions, only what agents knew when differs, and the announced twin is published beside the surprise path as
+  `deviations_announced.csv` with their difference (the forward-guidance effect) printed in the report's C-SEQ block. These are the two
+  conventions the class papers draw side by side. K ≤ 16; the field is refused for R0, which has no announcement to make.
 - **How it is imposed.** `condition_path_fwd.m` solves the whole residual path at once: exogenous drivers are set directly, the Jacobian
   of the conditioned deviations with respect to each (leg, quarter) residual is measured by one dated-impulse solve per column, and a
   chord Newton iterates to a 1e-10 hit. The leg convention (instrument, driver, belief partner, window) is the R0 loop's, stated once in
@@ -91,9 +97,12 @@ zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/EXAMPLE_policy_rate_MC
   default pair). The spec must say `res_carry` `rebase`, `trend` `true`, `bands` `none`, and `H` ≤ 160.
 - **Walls.** S2 (hit < 1e-9), S3, S4, every solve inside the 1e-10 correctness wall, **C-EQ** (a conditioned one-quarter +100 bp path
   equals the directly fired eps_i arm to 1e-9) and **C-CT** (that arm's GDP peak equals the published class table's cell for the
-  regime, to its printed precision).
+  regime, to its printed precision). A surprise run adds **C-EQ-S** (a one-quarter surprise equals the announced one-quarter path to
+  1e-9: the same problem by construction, so a miss is a construction error in the state hand-over) and prints **C-SEQ** (no bar).
 - **Cost.** One forward solve per conditioned (leg, quarter), plus the base, the Newton passes and the two tie-backs; see the example
-  reports for the measured solve counts.
+  reports for the measured solve counts. A surprise sequence costs about K times an announced run of one quarter (per quarter: one
+  no-shock-from-state solve, one Jacobian column per leg and the Newton passes) plus the announced twin and the C-EQ-S control; the
+  MCE example (K = 4) runs in about 5 minutes against 3 for its announced twin.
 
 ## Optimal control: `"tool": "optcontrol"` (register §1.-712)
 
@@ -137,7 +146,8 @@ unemployment-floor constraints, QP (quadprog, cross-checked against the ported a
 
 ## What the tool will not do
 
-- No sequence of unannounced surprises in the forward regimes, no forward-regime levels, no forward-regime bands.
+- No forward-regime levels, no forward-regime bands, and no PARTIAL credibility: a path is either announced and fully believed or a
+  sequence of surprises each fully believed when it arrives (`credibility`); a weight between the two is not built.
 - No rule switching: the optimal-control runner deviates from the estimated rule for `Hc` quarters; it does not replace the rule.
 - No optimal policy under discretion. The forward regimes solve under commitment; R0 has no expectations channel beyond the belief partner.
 - Drivers with no belief partner (government spending, commodity prices, world demand) leave the insulated belief VAR alone.

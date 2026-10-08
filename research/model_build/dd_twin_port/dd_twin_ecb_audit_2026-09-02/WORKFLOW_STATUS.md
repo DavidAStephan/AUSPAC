@@ -639,9 +639,9 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | DB7.4 | second-machine clone-and-run | PARKED | — | §1.-736 | 2026-10-07 | PARKED: waits on R194 naming a second machine ("none available yet" at DB0.3); stated as a limit in KNOWN_LIMITATIONS and Amendment 8 |
 | DB7.5 | scripted data builders + data dictionary | OPEN | — | — | — | — |
 | DB7.6 | repo hygiene | RULED | — | §1.-760 | 2026-10-08 | RULED (instrument): .gitignore 155-line ordered rule set (ignored set identical); runner logs -> auspac/ledger/logs/; personal e-mail -> role address; CONTRIBUTING.md stands |
-| DB8.1 | surprise-sequence design and build | OPEN | — | — | — | — |
-| DB8.2 | walls C-EQ-S, C-SEQ, SCN S9 | OPEN | — | — | — | — |
-| DB8.3 | example, README, disclosure 9 | OPEN | — | — | — | — |
+| DB8.1 | surprise-sequence design and build | RULED | — | §1.-766 | 2026-10-09 | RULED (tool): condition_path_surprise.m (K one-quarter PF problems from the realised state; same conditioned levels as the announced path); scenario spec field `credibility` announced/surprise, refused for R0; K ≤ 16 |
+| DB8.2 | walls C-EQ-S, C-SEQ, SCN S9 | RULED | — | §1.-766 | 2026-10-09 | RULED (tool): probes/surprise_probe.m C-EQ-S EXACT (0.00e+00 on GDP and u-gap, MCE, T 200); C-SEQ printed (K=4 +100 bp: max GDP diff 0.028 pp, gone by Q8); Check SCN S9 (one sequencer, two callers, every surprise report walled, one landing example) |
+| DB8.3 | example, README, disclosure 9 | RULED | — | §1.-766 | 2026-10-09 | RULED (tool): EXAMPLE_policy_rate_MCE_surprise.json in the landing set (seven specs, ≈ 20 min); README/OPERATOR_GUIDE/BATTERY_TIERS updated; disclosure 9 rewritten (both conventions; partial credibility not built); KL regenerated |
 | DB9.1 | record battery and hand acts | OPEN | — | — | — | — |
 | DB9.2 | comparator and class-table re-run | OPEN | — | — | — | — |
 | DB9.3 | DISCLOSURES final | OPEN | — | — | — | — |

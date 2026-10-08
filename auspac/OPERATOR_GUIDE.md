@@ -65,7 +65,7 @@ This folds in `auspac/QUARTERLY_UPDATE_PROCEDURE.md`, which carries the measured
 | 3 | Judge the pilot by its log, never by the tracked gate report, which is not rewritten by an aborted run | `grep "PILOT: ABORTED" auspac/pilot.log` prints nothing | — |
 | 4 | Re-calibrate the baseline's steady-state scalars | `zsh auspac/run_unconditional.sh 200` then `python3 auspac/aux/check_rebase_calibration.py` | ~4 min |
 | 5 | Read the adoption decisions: every block report says, per coefficient, ESTIMATED or ported/HELD. If a verdict flipped against the last vintage, the vintage is a model change and needs the full battery (step 7). The one estimate near its threshold is the import EC speed. | `grep -h "ESTIMATED (ROW\|ported (ROW\|HELD" auspac/blocks/*_block_report.txt` | — |
-| 6 | Re-run the six landing example scenarios so the scenario tool's freshness check passes on the new model | `for s in auspac/scenario/specs/EXAMPLE_*.json; do zsh auspac/scenario/run_scenario.sh $s; done` | ~15 min |
+| 6 | Re-run the seven landing example scenarios so the scenario tool's freshness check passes on the new model | `for s in auspac/scenario/specs/EXAMPLE_*.json; do zsh auspac/scenario/run_scenario.sh $s; done` | ~20 min |
 | 7 | To make the vintage the record: the landing battery and its hand acts (section 7) | `zsh auspac/run_step_fast.sh <TAG>` | ~45 min |
 
 A projection-only update (steps 1–6) is about half an hour of machine time. Before step 7, the vintage smoke test (section 9) is the
@@ -78,7 +78,7 @@ rebased at launch (`res_carry` `rebase`, the forecasting-mode convention), trend
 demand) extended at their measured drift, simulated backward. `auspac/FORECASTING_MODE.md` states the convention and its walls; the
 scenario tool builds this baseline itself, so you never run it separately.
 
-**A scenario** is a JSON spec in `auspac/scenario/specs/`. Copy one of the six `EXAMPLE_*.json` files, change the name and the legs, and run:
+**A scenario** is a JSON spec in `auspac/scenario/specs/`. Copy one of the seven `EXAMPLE_*.json` files, change the name and the legs, and run:
 
 ```sh
 zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/MY_scenario.json
@@ -88,7 +88,11 @@ head -1 auspac/scenario/out/MY_scenario/report.txt        # SCENARIO MY_scenario
 Every field of the spec is required (the README in `auspac/scenario/` has the table). The ones you will change:
 
 - `regime`: `R0` for a what-if deviation around the forecast of record (levels, deviations and optional bands are written); `MCE` or
-  `HY` for an announced, fully credible path under forward expectations (deviations only).
+  `HY` for a path under forward expectations (deviations only).
+- `credibility` (forward regimes only, optional): `announced` (the default: the whole path is known and believed at launch) or
+  `surprise` (the path arrives one quarter at a time, each quarter a surprise; the announced twin is written beside it as
+  `deviations_announced.csv` and the report's C-SEQ block prints the difference). Use `surprise` for a rate path the market does not
+  yet know; the two together bracket the forward-guidance effect.
 - `H`: the horizon in quarters (forward regimes: at most 160).
 - `legs`: a list of `{var, instrument, mode, path, window}`. `var` is the variable you condition, `instrument` the residual that is
   inverted to hit it, `mode` `delta` (a deviation from the baseline; the only mode in the forward regimes) or `level`, `path` the

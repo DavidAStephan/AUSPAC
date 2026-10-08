@@ -94,3 +94,16 @@ build had aborted since the §1.-733 reorganisation); two defects in new probes 
 DB9 (Amendment 9 at the end). **Open rows:** DB2.6 (next MATLAB row, half a day), DB4.3, DB5.3 (if ruled), DB6.2 (the paper re-target, the
 largest remaining item), DB7.5, DB8, DB9.
 
+
+## Night 2, continued (2026-10-09 00:20 → 01:20): DB8 done (§1.-766)
+
+| row | what | entry |
+|---|---|---|
+| DB8.1–8.3 | **forward scenarios as a SEQUENCE OF UNANNOUNCED SURPRISES**: `condition_path_surprise.m`, spec field `credibility: surprise`, the announced twin published beside (`deviations_announced.csv`), walls C-EQ-S (the K = 1 identity: EXACT) and C-SEQ (printed), Check SCN S9, a seventh landing example (`EXAMPLE_policy_rate_MCE_surprise`, WALLS PASS). Measured: +100 bp held 4 q in MCE, the announcement deepens GDP by at most 0.028 pp (Q4), business investment by 0.13 % (Q5), gone by Q8 | §1.-766 |
+
+**Read this one number:** the forward-guidance effect of a four-quarter hold is 0.03 pp of GDP in this model. The tool now measures it
+instead of the README asserting it is "a different experiment". Partial credibility (a weight between announced and surprise) is still not
+built and disclosure 9 says so.
+
+**Still owed by you:** unchanged (R-DB4.1, R-DB2.5, DB5.3, DB7.4, DB9). **Open rows:** DB2.6 (next MATLAB row), DB5.3 (if ruled), DB6.2,
+DB7.5, DB9 (incl. the comparator chain's empty-batch tally fix, DB9.2).

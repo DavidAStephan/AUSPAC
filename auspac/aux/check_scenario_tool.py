@@ -31,6 +31,12 @@
       specs/REFUSE_rule_change.json is the test spec and must never yield a WALLS PASS report.
   S8  DISCLOSURE COUNT (row DB6.7): every example and optimal-control report carries exactly as many numbered disclosure lines as
       DISCLOSURES.txt has; a report written before the list changed is stale and must be re-run.
+  S9  SURPRISE SEQUENCE (row DB8, register §1.-766, 2026-10-09). condition_path_surprise is defined only in
+      auspac/scenario/condition_path_surprise.m and called only by scenario_run_fwd.m and the probe that walls it (probes/surprise_probe.m,
+      the K = 1 identity control); it wraps condition_path_fwd, so S5's caller list names it and the probe. Every spec with
+      `credibility: surprise` is a forward spec whose report carries the token `SEQUENCE OF UNANNOUNCED SURPRISES`, the wall `C-EQ-S 1`
+      and a `C-SEQ` block, and whose out/ folder holds deviations_announced.csv (the announced twin) and no level file; at least one
+      landing-set example (EXAMPLE_*.json) is a surprise spec, so the identity wall is run on the live model at every landing.
 Prints one CHECK line; exit 1 on any finding. MATLAB-free."""
 import re, sys, json, hashlib, pathlib
 R = pathlib.Path(__file__).resolve().parents[2]; T = R/'auspac'; SC = T/'scenario'
@@ -53,8 +59,8 @@ for loop in ('condition_path.m', 'condition_path_fwd.m'):
     if not re.search(r'(?m)^[^%\n]*\bcondition_legs\(', t): f.append(f'S5 {loop} does not call condition_legs (its own leg convention)')
 callers = sorted(str(p.relative_to(R)) for p in T.rglob('*.m') if '/+' not in str(p) and p.name != 'condition_path_fwd.m'
                  and re.search(r'(?m)^[^%\n]*\bcondition_path_fwd\(', p.read_text(errors='replace')))
-if callers != ['auspac/scenario/optcontrol_run.m', 'auspac/scenario/scenario_run_fwd.m']:
-    f.append(f'S5 condition_path_fwd is called from {callers} (expected scenario_run_fwd.m and optcontrol_run.m)')
+if callers != ['auspac/probes/surprise_probe.m', 'auspac/scenario/condition_path_surprise.m', 'auspac/scenario/optcontrol_run.m', 'auspac/scenario/scenario_run_fwd.m']:
+    f.append(f'S5 condition_path_fwd is called from {callers} (expected scenario_run_fwd.m, optcontrol_run.m, the surprise sequencer and its probe; S9)')
 for rel in ('research/model_build/programmes/dd_form_production_workflow_2026-09-25/tools/fc1_forecast_mode.m', 'auspac/probes/forecast_mode_smoke.m'):
     t = (R/rel).read_text(errors='replace') if (R/rel).exists() else ''
     if 'condition_path(' not in t: f.append(f'S1 {rel} does not call condition_path (a second conditioning loop)')
@@ -111,8 +117,8 @@ if definers('fwd_setup') != ['auspac/scenario/fwd_setup.m']:
     f.append(f"S6 fwd_setup is defined in {definers('fwd_setup')} (expected exactly auspac/scenario/fwd_setup.m)")
 fcallers = sorted(str(p.relative_to(R)) for p in T.rglob('*.m') if '/+' not in str(p) and p.name != 'fwd_setup.m'
                   and re.search(r'(?m)^[^%\n]*\bfwd_setup\(', p.read_text(errors='replace')))
-if fcallers != ['auspac/scenario/optcontrol_run.m', 'auspac/scenario/scenario_run_fwd.m']:
-    f.append(f'S6 fwd_setup is called from {fcallers} (expected optcontrol_run.m and scenario_run_fwd.m)')
+if fcallers != ['auspac/probes/surprise_probe.m', 'auspac/scenario/optcontrol_run.m', 'auspac/scenario/scenario_run_fwd.m']:
+    f.append(f'S6 fwd_setup is called from {fcallers} (expected optcontrol_run.m, scenario_run_fwd.m and the surprise probe, which walls the sequencer on the same setup; S9)')
 oc = (SC/'optcontrol_run.m').read_text(errors='replace') if (SC/'optcontrol_run.m').exists() else ''
 if not re.search(r'(?m)^[^%\n]*\bcondition_legs\(', oc): f.append('S6 optcontrol_run.m does not take its instrument from condition_legs')
 ocspecs = sorted((SC/'specs').glob('PHASE_OC_*.json'))
@@ -154,9 +160,30 @@ for sp in specs + ocspecs:
     rt = rp.read_text(errors='replace'); blk = rt[rt.find('DISCLOSURES (auspac/scenario/DISCLOSURES.txt'):] if 'DISCLOSURES (auspac/scenario/DISCLOSURES.txt' in rt else rt[rt.find('standing model properties'):]
     got = len(_re.findall(r'(?m)^\d+\. ', blk))
     if got != ndisc: f.append(f"S8 {s['name']}: report carries {got} disclosure line(s), DISCLOSURES.txt has {ndisc} -- re-run it (run_scenario.sh)")
+# S9 (row DB8, register §1.-766): the surprise sequencer is one file with two callers; every surprise spec is walled and carries its twin.
+if definers('condition_path_surprise') != ['auspac/scenario/condition_path_surprise.m']:
+    f.append(f"S9 condition_path_surprise is defined in {definers('condition_path_surprise')} (expected exactly auspac/scenario/condition_path_surprise.m)")
+scallers = sorted(str(p.relative_to(R)) for p in T.rglob('*.m') if '/+' not in str(p) and p.name != 'condition_path_surprise.m'
+                  and re.search(r'(?m)^[^%\n]*\bcondition_path_surprise\(', p.read_text(errors='replace')))
+if scallers != ['auspac/probes/surprise_probe.m', 'auspac/scenario/scenario_run_fwd.m']:
+    f.append(f'S9 condition_path_surprise is called from {scallers} (expected scenario_run_fwd.m and probes/surprise_probe.m)')
+nsurp = 0
+for sp in sorted((SC/'specs').glob('*.json')):
+    s = json.loads(sp.read_text())
+    if s.get('credibility', 'announced') != 'surprise': continue
+    if s.get('regime') not in ('MCE', 'HY'): f.append(f"S9 {sp.name}: credibility surprise on regime {s.get('regime')} (forward regimes only)"); continue
+    if sp.name.startswith('EXAMPLE_'): nsurp += 1
+    rp = SC/'out'/s['name']/'report.txt'
+    if not rp.exists(): continue                      # S3 already reports a missing landing-set report
+    rt = rp.read_text(errors='replace')
+    if 'SEQUENCE OF UNANNOUNCED SURPRISES' not in rt: f.append(f"S9 {s['name']}: report lacks the surprise token")
+    if 'C-EQ-S 1 (' not in rt: f.append(f"S9 {s['name']}: report lacks the passing identity wall C-EQ-S 1")
+    if 'C-SEQ (no bar)' not in rt: f.append(f"S9 {s['name']}: report lacks the C-SEQ block")
+    if not (SC/'out'/s['name']/'deviations_announced.csv').exists(): f.append(f"S9 {s['name']}: no deviations_announced.csv (the announced twin)")
+if nsurp == 0: f.append('S9 no landing-set example carries credibility surprise (the identity wall is not run at a landing)')
 if f:
     for x in f: print('  ' + x)
     print(f'CHECK SCN (scenario tool): FAIL ({len(f)} finding(s))'); sys.exit(1)
 print(f'CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; {len(lines)} disclosure(s) owned; '
       f'{nlive} landing example report(s) fresh on the live model and {nphase} band twin(s) on the record model {rec12} ({rectag}) '
-      f'({globals().get("nfwd", 0)} forward, deviations only); {len(ocspecs)} optimal-control report(s) on the record model, one forward setup')
+      f'({globals().get("nfwd", 0)} forward, deviations only, {nsurp} surprise sequence(s) walled by the K = 1 identity); {len(ocspecs)} optimal-control report(s) on the record model, one forward setup')

@@ -5,7 +5,12 @@ function ok = scenario_run_fwd(S, L, specfile, here, root, repo, odir)
 %
 % WHAT IT PUBLISHES (R9-P, register §1.-314): DIFFERENCES ONLY -- the conditioned solve minus the regime's OWN no-shock solve, on the
 % same baseline, with that baseline disclosed. No baseline.csv / scenario.csv of levels is written, and any left from an earlier run
-% of the same name is deleted. The paths are ANNOUNCED AT THE LAUNCH QUARTER AND FULLY CREDIBLE (condition_path_fwd.m's header).
+% of the same name is deleted. The paths are ANNOUNCED AT THE LAUNCH QUARTER AND FULLY CREDIBLE (condition_path_fwd.m's header) unless the
+% spec says `credibility: surprise` (ROW DB8.1, register §1.-766): then the path is imposed as a SEQUENCE OF ONE-QUARTER SURPRISES
+% (condition_path_surprise.m: K perfect-foresight problems, each launched from the realised state with only that quarter's leg value
+% known), the ANNOUNCED twin is solved on the same baseline and published beside it as deviations_announced.csv, and two more walls apply:
+% C-EQ-S (a one-quarter surprise equals the announced one-quarter path to 1e-9 -- the same problem by construction, the control) and
+% C-SEQ (printed, no bar: the announced-minus-surprise difference on GDP, the u-gap and the rate, the forward-guidance effect).
 %
 % THE BASELINES ARE THE CLASS TABLE'S (auspac/probes/class_table_probe.m, the idiom copied): MCE = pf_exhibit_setup(T) (auspac_baseline
 % at 2T under AUSPAC_REBASE_SET=ref, the legs-OFF calibration pair, terminal PE derived once at 2T); HY = its own auspac_baseline(2T)
@@ -26,15 +31,28 @@ assert(strcmp(S.res_carry, 'rebase') && logical(S.trend), ['scenario_run C-SPEC:
        'baseline (res_carry ''rebase'', trend true); the spec says res_carry ''%s'', trend %d'], S.res_carry, S.trend);
 assert(strcmp(S.bands, 'none'), 'scenario_run C-SPEC: bands are R0-only; a forward-regime spec must say bands ''none''');
 for f = {'baseline.csv', 'scenario.csv', 'bands.csv'}, if isfile(fullfile(odir, f{1})), delete(fullfile(odir, f{1})); end, end
+surp = isfield(S, 'credibility') && strcmp(S.credibility, 'surprise');   % ROW DB8.1
+if ~surp && isfile(fullfile(odir, 'deviations_announced.csv')), delete(fullfile(odir, 'deviations_announced.csv')); end
 global M_ options_ oo_ %#ok<GVMIS,NUSED>
 cd(fullfile(root, 'model'));
 [F, last, bdesc, fwdmod] = fwd_setup(S.regime, T);   % the class table's baselines and solve routes, shared with optcontrol_run.m
 oo0 = F.oo0;
 % ---- the scenario
 [oo1, ~, info] = condition_path_fwd(F, L, struct('beliefs', S.beliefs));
+Ksurp = 0; ceqs = NaN;
+if surp                                                   % ROW DB8.1: the announced solve above becomes the TWIN; the surprise sequence is published
+    ooAnn = oo1;
+    Ksurp = L(1).window(2); assert(Ksurp <= 16, 'scenario_run C-SPEC: a surprise sequence runs at most 16 quarters (K = %d; register §1.-766)', Ksurp);
+    [oo1, info] = condition_path_surprise(F, L, struct('beliefs', S.beliefs));
+end
 % ---- C-EQ (conditioned one-quarter rate path == the fired eps_i arm) and C-CT (== the published class table)
 leg1 = struct('var', 'AU_I_GAP', 'instr', 'res_AU_I_GAP', 'mode', 'delta', 'path', 0.25, 'window', [1 1]);
 ooc = condition_path_fwd(F, leg1, struct('beliefs', 'partnered'));
+if surp                                                   % C-EQ-S: the one-quarter surprise IS the one-quarter announced path (the identity control)
+    oos1 = condition_path_surprise(F, leg1, struct('beliefs', 'partnered'));
+    Ws = F.mlP + (1:160); iYs = find(strcmp(F.enames, 'AU_YER')); iUs = find(strcmp(F.enames, 'AU_U_GAP'));
+    ceqs = max(abs(oos1.endo_simul(iYs, Ws) - ooc.endo_simul(iYs, Ws)) ./ ooc.endo_simul(iYs, Ws)) + max(abs(oos1.endo_simul(iUs, Ws) - ooc.endo_simul(iUs, Ws)));
+end
 aa = F.a; cols = [find(strcmp(F.xnames, 'res_AU_I_GAP')), find(strcmp(F.xnames, 'res_bs_i_gap'))];
 aa.Xall(1, cols) = aa.Xall(1, cols) + 0.25; [ooa, da] = F.solve(aa);
 iY = find(strcmp(F.enames, 'AU_YER')); iU = find(strcmp(F.enames, 'AU_U_GAP')); W = F.mlP + (1:160);
@@ -63,8 +81,16 @@ for k = 1:size(ex, 1), names{end+1} = ex{k, 1}; D(:, end+1) = ex{k, 2}(s1, s0); 
 D = D(1:H, :);
 qlab = strings((last+1):(last+H)); qlab = qlab(:);
 writetable(array2table(D, 'VariableNames', names, 'RowNames', qlab), fullfile(odir, 'deviations.csv'), 'WriteRowNames', true);
+if surp                                                   % the ANNOUNCED twin, same baseline, same columns (C-SEQ reads the difference)
+    sA = mk(ooAnn); DA = zeros(T, 0);
+    for k = 1:size(LEGS, 1), if ~isempty(LEGS{k, 3}), DA(:, end+1) = LEGS{k, 3}(sA, s0); end, end %#ok<AGROW>
+    for k = 1:size(ex, 1), DA(:, end+1) = ex{k, 2}(sA, s0); end %#ok<AGROW>
+    DA = DA(1:H, :);
+    writetable(array2table(DA, 'VariableNames', names, 'RowNames', qlab), fullfile(odir, 'deviations_announced.csv'), 'WriteRowNames', true);
+end
 % ---- walls and report
 S2 = all([info.leg.S2]); S3 = info.leg(1).S3; S4 = all(isfinite(D(:))); CEQ = ceq < 1e-9; ok = S2 && S3 && S4 && CEQ && cct;
+CEQS = ~surp || ceqs < 1e-9; ok = ok && CEQS;
 fid = fopen(fullfile(odir, 'report.txt'), 'w'); c1 = onCleanup(@() fclose(fid)); rep = @(varargin) fprintf(fid, varargin{:});
 [~, sha] = system('git hash-object consumption_joint.mod'); [~, md] = system('md5 -q consumption_joint.mod'); md = strtrim(md);
 [~, fmd] = system(['md5 -q ' fwdmod]); fmd = strtrim(fmd);
@@ -76,8 +102,16 @@ rep('SCENARIO %s: %s\n', S.name, verdict);
 rep('run %s | model sha1 %s | consumption_joint.mod md5 %s | %s md5 %s | calibration md5 %s (%s) | class table %s\n', ...
     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha), md, fwdmod, fmd, cm{1}, ifelse_(strcmp(cm{1}, md), 'FRESH', 'STALE'), cts{1});
 [~, sh] = system(sprintf('shasum -a 256 "%s" | cut -c1-64', fullfile(repo, specfile))); rep('spec %s sha256 %s\n', specfile, strtrim(sh));
-rep(['REGIME %s -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime''s own ' ...
-     'no-shock solve; no level is published. The path is ANNOUNCED AT %s AND FULLY CREDIBLE (perfect foresight).\n'], S.regime, char(strings(last+1)));
+if surp
+    rep(['REGIME %s -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime''s own ' ...
+         'no-shock solve; no level is published. The path is a SEQUENCE OF UNANNOUNCED SURPRISES from %s (K = %d one-quarter perfect-foresight ' ...
+         'problems, each launched from the realised state of the last with only that quarter''s value known; register §1.-766); the ANNOUNCED ' ...
+         'twin on the same baseline is deviations_announced.csv and the C-SEQ block below is their difference, the forward-guidance effect.\n'], ...
+        S.regime, char(strings(last+1)), Ksurp);
+else
+    rep(['REGIME %s -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime''s own ' ...
+         'no-shock solve; no level is published. The path is ANNOUNCED AT %s AND FULLY CREDIBLE (perfect foresight).\n'], S.regime, char(strings(last+1)));
+end
 rep('baseline (auspac_baseline at 2T, resolved): res_carry %s | res_window %d | res_decay %g | trend %d | calibration pair %s | launch %s | T %d | H %d | beliefs %s\n', ...
     bdesc.res_carry, bdesc.res_window, bdesc.res_decay, bdesc.trend, ifelse_(strcmp(S.regime, 'MCE'), 'ref (legs off)', 'default'), ...
     char(strings(last)), T, H, S.beliefs);
@@ -85,8 +119,16 @@ for k = 1:numel(L)
     rep('leg %d: %s via %s (%s) window Q%d-Q%d path %s | hit %.2e | partner %s\n', k, L(k).var, L(k).instr, L(k).mode, L(k).window, ...
         mat2str(L(k).path', 4), info.leg(k).hit, ifelse_(isempty(info.leg(k).partner), 'none', info.leg(k).partner));
 end
-rep('WALLS: S2 %d | S3 %d | S4 %d | RELRES max %.2e (wall 1e-10) | C-EQ %d (%.2e) | C-CT %d (GDP peak %+.4f @Q%d vs class table %+.4f) | solves %d | Newton passes %d | cond(J) %.3g\n', ...
-    S2, S3, S4, max(info.worst_relres, da.relres), CEQ, ceq, cct, gpk, qg, ctv, info.solves, info.passes, info.condJ);
+rep('WALLS: S2 %d | S3 %d | S4 %d | RELRES max %.2e (wall 1e-10) | C-EQ %d (%.2e) | C-CT %d (GDP peak %+.4f @Q%d vs class table %+.4f) | solves %d | Newton passes %d | cond(J) %.3g%s\n', ...
+    S2, S3, S4, max(info.worst_relres, da.relres), CEQ, ceq, cct, gpk, qg, ctv, info.solves, info.passes, info.condJ, ...
+    ifelse_(surp, sprintf(' | C-EQ-S %d (%.2e) | K %d', CEQS, ceqs, Ksurp), ''));
+if surp                                                   % C-SEQ (printed, no bar): announced minus surprise, the forward-guidance effect
+    Qs = [1 4 8 12]; Qs = Qs(Qs <= H);
+    rep('C-SEQ (no bar): ANNOUNCED minus SURPRISE, same conditioned levels, different expectations   %s   | max |diff| (@Q)\n', sprintf('%9s', strcat('Q', string(Qs))));
+    for k = 1:numel(names)
+        dd = DA(:, k) - D(:, k); [~, im] = max(abs(dd)); rep('  %-32s%s   | %+9.4f @Q%d\n', names{k}, sprintf('%+9.4f', dd(Qs)), dd(im), im);
+    end
+end
 Q = [1 2 4 8 12 20 40]; Q = Q(Q <= H);
 rep('\nDEVIATIONS from the regime''s own no-shock path (class-table units)   %s   | peak (argmax |.|)\n', sprintf('%9s', strcat('Q', string(Q))));
 for k = 1:numel(names)

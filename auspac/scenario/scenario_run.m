@@ -29,6 +29,13 @@ miss = req(~isfield(S, req)); assert(isempty(miss), 'scenario_run C-SPEC: spec %
 assert(any(strcmp(S.res_carry, {'rebase','hosts','none'})) && any(strcmp(S.beliefs, {'partnered','naive'})) && ...
        any(strcmp(S.bands, {'none','residual','parameter','both'})) && any(strcmp(S.regime, {'R0','MCE','HY'})), ...
        'scenario_run C-SPEC: an enumerated field has an unknown value');
+% ROW DB8.1 (register §1.-766): `credibility` is OPTIONAL -- 'announced' (the default: the whole path known and believed at launch) or
+% 'surprise' (a sequence of one-quarter surprises, condition_path_surprise.m); a forward-regime field, refused for R0, which has no
+% announcement to make (every R0 path is realised quarter by quarter with the belief partner as its only expectation channel).
+cred_ = 'announced'; if isfield(S, 'credibility'), cred_ = S.credibility; end
+assert(any(strcmp(cred_, {'announced', 'surprise'})), 'scenario_run C-SPEC: credibility must be ''announced'' or ''surprise'' (got ''%s'')', cred_);
+assert(~(strcmp(S.regime, 'R0') && strcmp(cred_, 'surprise')), 'scenario_run C-SPEC: credibility ''surprise'' is a forward-regime field (MCE / HY); R0 has no announcement to make');
+S.credibility = cred_;
 L = S.legs; if ~isstruct(L), L = [L{:}]; end
 for k = 1:numel(L)
     assert(all(isfield(L(k), {'var','instrument','mode','path','window'})), 'scenario_run C-SPEC: leg %d lacks a field', k);

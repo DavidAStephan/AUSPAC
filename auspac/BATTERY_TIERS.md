@@ -69,8 +69,9 @@ never writes a `.done`.
   regimes, ≈ 25 min, never merged) for everything else; `python3 …/sentinel_compare.py <TAG>` prints the cells that moved against the
   record. The full 84-arm re-run is a T3 act only.
 - **Scenario examples.** Until DB0.5 (2026-10-07) Check SCN S3 forced all 13 on the live model, so a landing cost 2 h of examples. The split (DONE at
-  row DB0.5, register §1.-737): the six `EXAMPLE_*` specs run with `bands: none` as the **landing set**
-  (≈ 15 min: R0 22 s each, MCE/HY 3 min each) and S3 requires them on the live model; the band-bearing versions become
+  row DB0.5, register §1.-737): the `EXAMPLE_*` specs run with `bands: none` as the **landing set**
+  (six until row DB8, seven since 2026-10-09 with `EXAMPLE_policy_rate_MCE_surprise`, register §1.-766; ≈ 20 min: R0 22 s each, MCE/HY 3 min
+  each, the surprise sequence about 5) and S3 requires them on the live model; the band-bearing versions become
   `PHASE_EXAMPLE_*_bands.json` and the seven `OC_EXAMPLE_*` become `PHASE_OC_*.json`, which S3 requires on the RECORD battery's model
   (regenerated at T3; the anchor is the `mod_sha1` of the newest `.done` whose `BATTERY TIER` is close or record, so run the T3 battery
   with `BATTERY_TIER=close`; a landing-tier token never moves it). The band fan and the optimal-control walls are unchanged; they are just not re-drawn for a tool row.
