@@ -622,7 +622,7 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | DB4.8 | stability statement | RULED | — | §1.-745 | 2026-10-07 | RULED (text): evidence/db4/stability_statement.md, for the solution appendix (DB6.2 F) |
 | DB5.1 | eps_s unemployment sign diagnosis | RULED | — | §1.-749 | 2026-10-08 | RULED (diagnosis, R0): the Q16 lobe carrier is the hat's real-wage leg (au_n_rw=0: -0.61 -> -0.24), then momentum, then the GVA leg; class puts the real wage in the TARGET level (wp736 eq.55, ECB-MC eq.34) -> R198 with its test; HY half not attributed |
 | DB5.2 | commodity→AUD impact re-measure + mechanism menu | RULED | — | §1.-749 | 2026-10-08 | RULED (measurement, partial): dd impact elasticity 0.174 vs data 0.22-0.27 (20-35 % under, not 12x); regression not re-run on the 2026Q2 panel; bar re-stated -> R199 |
-| DB5.3 | LIVE import-price income channel, gap form | REVERTED | DB5L1 | §1.-774 | 2026-10-09 | REVERTED on D0 KILL (LR4/eps_pibar_perm/MCE/AU_KB_NM: 0.088 vs record 0.099, fails R75 ratio 0.57>0.5; passes at T=300 on both models). Tier 0 C-Q1 exact, purpose PASS (fuel R0 consumption mean -0.030 vs +0.0005). Re-land question R-DB5.3 owed |
+| DB5.3 | LIVE import-price income channel, gap form | LANDED | DB5L2 | §1.-776 | 2026-10-09 | LANDED under R203 (first battery DB5L1 KILLED on one slow row, reverted §1.-774; the row joined the R143 family): fuel 8q consumption trough -0.039 R0/HY, -0.046 MCE (record +0.011); eps_s consumption trough -0.23 -> -0.10 (R0); C-Q1 = 0 by construction; DB5L2 NO KILL |
 | DB5.4 | world-demand investment sign diagnosis | RULED | — | §1.-749 | 2026-10-08 | RULED (diagnosis): the accelerator on the falling demand-gap change carries the sign; the closed item's consequence (§1.-544); disclosed, nothing built |
 | DB5.6 | LIVE: the real-wage leg from the employment hat to the employment target (R198) | RULED | — | §1.-757 | 2026-10-08 | RULED (R198b, accept the Tier-0 STOP §1.-756): DISCLOSED, hat-leg form stays; build correct (blob bdc2cedde2c7) but the purpose test read 0.511 > 0.50; two DP2c normalisation fixes kept as instruments (apply_DB5_6.py); eps_pQ_nm u amplitude 2.5x under the contemporaneous form |
 | DB5.5 | rulings R-DB8/R-DB9; DB5.x LIVE rows as ruled | RULED | — | §1.-753 | 2026-10-08 | RULED: R198 build (LIVE row DB5.6, the real-wage leg to the employment target), R199 accepted (test = the data range; build after DB4.3); DB5.3 still owed by the principal |
@@ -645,6 +645,6 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | DB9.1 | record battery and hand acts | OPEN | — | — | — | — |
 | DB9.2 | comparator and class-table re-run | OPEN | — | — | — | — |
 | DB9.3 | DISCLOSURES final | OPEN | — | — | — | — |
-| DB9.4 | Amendment 9 (the workflow said 8; DB1.4 took Amendment 8 on 2026-10-08) + REVIEW addendum | OPEN | — | — | — | — |
+| DB9.4 | Amendment 10 (the workflow said 8; DB1.4 took Amendment 8 on 2026-10-08, DB5.3 Amendment 9 on 2026-10-09) + REVIEW addendum | OPEN | — | — | — | — |
 | DB9.5 | readiness matrix re-score | OPEN | — | — | — | — |
 | DB9.6 | register, ledger, memory | OPEN | — | — | — | — |

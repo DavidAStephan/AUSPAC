@@ -46,5 +46,6 @@ apply_live_n_target(fullfile(root, 'model', 'consumption_joint_pf.mod'), root, n
 wsl = getenv('AUSPAC_WAGE_SLACK'); if isempty(wsl), wsl = 'ecbmc'; end   % ROW N1.15: ECB-MC's wage-slack form in the BASE (R0 and HY inherit it; MCE has had it since N2.2g); 'pv' = the control
 apply_wage_slack(fullfile(root, 'model', 'consumption_joint_pf.mod'), root, wsl);
 apply_tg_income(fullfile(root, 'model', 'consumption_joint_pf.mod'), root);   % ROW DH5.2 (R135, register 1.-674)
+apply_import_income_gap(fullfile(root, 'model', 'consumption_joint_pf.mod'), root);   % ROW DB5.3 (R202, register §1.-772): the import-income term in GAP form
 
 fprintf('build_joint_pf: consumption_joint_pf.mod written (PF variant, no `stochastic`)\n');

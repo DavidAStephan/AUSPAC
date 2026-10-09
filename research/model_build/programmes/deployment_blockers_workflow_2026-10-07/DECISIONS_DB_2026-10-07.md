@@ -131,3 +131,5 @@ LR4/eps_pibar_perm/MCE/AU_KB_NM. **The test attached:** the row is smaller than 
 0.0104, record 0.0121), so it converges and T = 200 truncates it; its HY sibling (the pinned R143 member) HEALED. Options: (a) re-land with the
 row added to the R143 slow-capital family as OPEN-KNOWN in lr_pin (identical model: no new battery under R97; hand acts, disclosure 11
 rewritten, examples re-run); (b) leave the channel disclosed (disclosure 11 stands). **Recommended (a).**
+
+**TAKEN 2026-10-09 (register §1.-775): R203 = R-DB5.3 (a)** — re-land DB5.3 with LR4/eps_pibar_perm/MCE/AU_KB_NM in the R143 slow-capital family (LR_REF 0.099347).

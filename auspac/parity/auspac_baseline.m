@@ -1028,6 +1028,33 @@ if nmshift ~= 0   % ROW N1.6b (rebase + AUSPAC_REBASE_NMDEM): the accumulator's 
     end
 end
 
+% ⭐ ROW DB5.3 (R202, register §1.-772): THE IMPORT-INCOME TERM's REFERENCE. X_AU_RPREF(t) is the reference log import-to-consumer relative price
+% of quarter t-1 (apply_import_income_gap.m). On the projection it is THIS baseline's own no-shock path, read from one backward simulation with
+% the term switched OFF (au_tgm_on = 0): with the reference equal to that path the term is exactly zero along it, so the term-ON no-shock path
+% IS that path (C-Q1 = 0 by construction) and a scenario that leaves this column alone reads only its own relative-price deviation. A forward
+% model loaded in M_ cannot be simulated backward: the column then keeps the launch value and the caller is told (diagnostic probes only;
+% pf_exhibit_setup and fwd_setup call this function on the base model).
+jrp = find(strcmp(exon, 'X_AU_RPREF'), 1);
+if ~isempty(jrp)
+    ign = find(strcmp(M_.param_names, 'au_tgm_on'), 1); assert(~isempty(ign), 'auspac_baseline ROW DB5.3: X_AU_RPREF without au_tgm_on');
+    if M_.maximum_lead == 0
+        p0g = M_.params(ign); M_.params(ign) = 0;
+        try
+            sref = auspac_simul_bw(init, T, innov0);
+        catch errref
+            M_.params(ign) = p0g; rethrow(errref);
+        end
+        M_.params(ign) = p0g;
+        rpp = (sref.AU_P_M_L.data - sref.AU_P_C_L.data)/100;
+        ilast = find(sref.dates == last, 1); assert(~isempty(ilast), 'auspac_baseline ROW DB5.3: the reference simulation does not carry the launch quarter');
+        X0(:, jrp) = rpp(ilast + (0:T-1));                 % X(t) = RP_noshock(t-1), t = 1..T; X(1) = the realised launch value
+        innov0 = dseries(X0, last+1, exon);
+        fprintf('auspac_baseline ROW DB5.3: X_AU_RPREF filled from the term-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jrp), T, X0(T, jrp));
+    else
+        fprintf('auspac_baseline ROW DB5.3: a forward model is loaded -- X_AU_RPREF held at its launch value %.6f (no backward reference simulation)\n', X0(1, jrp));
+    end
+end
+
 % THE RESOLVED DESCRIPTION (§1.-119). Built from the variables the body actually used, at the
 % end of the body, so it cannot describe anything other than this call. `eff_regime` and `rest_g`
 % are only resolved inside `if opts.trend`, so they are reported as 'n/a' when trend is off —

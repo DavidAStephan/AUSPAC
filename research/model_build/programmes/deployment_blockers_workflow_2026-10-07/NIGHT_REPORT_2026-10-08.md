@@ -136,3 +136,14 @@ evaluation as pre-registered (incomplete, unfavourable) and the four episode rep
 and P pass. The section rewrite (S02–S10, S03), Appendix E and the deck remain: that is the multi-session part of DB6.2.
 
 **Still owed by you:** R-DB4.1, R-DB2.5, DB5.3, DB7.4, DB9 (Amendment 9). **Open rows:** DB5.3 (if ruled), DB6.2 (the sections), DB9.
+
+## 2026-10-09 day: your rulings R200–R203 implemented (§1.-772..-776)
+
+| item | what | entry |
+|---|---|---|
+| R200 (DB4.1) | the 18 headline origins without a recursive run ran on the record's estimates (18/18 pass); the 43-origin composite, printed beside the T2 headline: 6/16 cells beat AR (2 significant), AR significantly better in 8; post-COVID 9/16 (1 significant); disclosed in the limitations note, Appendix G and the evaluation report | §1.-773 |
+| R201 (DB2.5) | the rejected ported adjustment speeds kept and disclosed | §1.-772 |
+| R202/R203 (DB5.3) | **the import-price income channel, in gap form, is in the record (DB5L2).** Tier 0 exact (no-shock path unchanged), purpose met (fuel shock: consumption now falls, trough −0.039 % R0). The first battery killed it on one slow capital row; that row converges at T = 300, you ruled it into the R143 family, the re-landed battery has no kill | §1.-774..-776 |
+
+**Record:** joint blob 77c2f1ad9268 (Amendment 9). **Still owed by you:** DB7.4 (a second machine). **Open rows:** DB6.2 (the paper's
+sections S02–S10), DB9 (close-out: record battery, comparator re-run, Amendment 10, the readiness re-score).

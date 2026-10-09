@@ -84,8 +84,11 @@ R96_OWNER = 'Phase N2 (R96 slow-mode family, register §1.-591)'
 # permanent inflation-target arm's HY business-capital rows are the SAME slow capital mode (DP1's T = 400 read: AU_K +0.0038, AU_KB_NM
 # +0.0073 at Q400 on θ_h 0.323), so EXACTLY these two LR4 rows join the family and inherit its caps (3x tol, R99 no-worse-than-record).
 # ⛔ Nothing else in LR4 changes: every other LR4 row -- other objects, other regimes, other arms -- still KILLS on a new failure.
-R143_ROWS = {('LR4', 'eps_pibar_perm', 'HY', 'AU_K'), ('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM')}
-R143_OWNER = 'Phase N3 (R143 slow capital mode, register §1.-687)'
+# ⚖ R203 (THE PRINCIPAL, 2026-10-09, register §1.-775, on R-DB5.3 with its test attached): the MCE business-capital row of the same arm joins
+# the family. Under DB5.3 it is SMALLER than the record's at every horizon (Q200 0.088 vs 0.099) but fails R75's ratio (0.57 > 0.5); at T = 300
+# it PASSES on both models (0.0104 / 0.0121). It inherits the family's caps (3x tol; R99 no-worse-than-record via its LR_REF 0.099347).
+R143_ROWS = {('LR4', 'eps_pibar_perm', 'HY', 'AU_K'), ('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM'), ('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM')}
+R143_OWNER = 'Phase N3 (R143 slow capital mode, register §1.-687; R203 §1.-775)'
 
 
 def r96_family(key):
@@ -448,8 +451,12 @@ def selftest():
     # ⚖ R143 (§1.-687): the two ruled LR4 rows are family rows; a neighbouring LR4 row (another regime or object) still KILLS.
     f4 = [('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
     case('S23 R143: a new LR4/eps_pibar_perm/HY/AU_KB_NM failure within 3x tol -> OPEN, disclosed, NO kill', _syn(f4), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
-    f5 = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
-    case('S24 R143: the same object in ANOTHER regime still KILLS', _syn(f5), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/MCE/AU_KB_NM')
+    # R203 (§1.-775) moved LR4/eps_pibar_perm/MCE/AU_KB_NM INTO the family, so S24's control is now the MCE row of the OTHER capital object (AU_K),
+    # which stays outside it, and S24b asserts the ruled row is disclosed.
+    f5 = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_K', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
+    case('S24 R143/R203: a row of the arm OUTSIDE the ruled set (MCE AU_K) still KILLS', _syn(f5), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/MCE/AU_K')
+    f5b = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM', 0.0, 0.05, 0.1540, 0.1505, 0.0877, 'FAIL')]
+    case('S24b R203: the ruled MCE AU_KB_NM row (DB5L1 numbers) -> OPEN, disclosed, NO kill', _syn(f5b), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
     f6 = [('LR4', 'eps_pibar_perm', 'HY', 'AU_YER', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
     case('S25 R143: another LR4 object in HY still KILLS', _syn(f6), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/HY/AU_YER')
     # ⚖ R99: beyond 3x tol, but no worse than the record's LR_REF -> disclosed; worse than it -> still a kill.

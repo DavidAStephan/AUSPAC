@@ -389,3 +389,25 @@ column did not move (the forward regimes do not read the component kinds).
 **Verdict.** Amendment 7's verdict stands on the new record: the dd-form model is deployment-ready for scenario work in all three
 regimes, with the disclosures (now 36 lines). The RBA readiness review's blocker B1 is FIXED on three hosts and DISCLOSED on the fourth.
 
+
+## ✅ AMENDMENT 9 — 2026-10-09: THE IMPORT-PRICE REAL-INCOME CHANNEL, IN GAP FORM (ROW DB5.3); THE RECORD IS DB5L2 (register §1.-772..-776)
+
+**What changed.** Row DB5.3 (deployment-blockers programme, B5; rulings R202, R203): household income carries the import mirror of
+DH5.2's trading gain — the real-income loss when import prices rise against consumer prices — read as the relative price's deviation
+from ITS OWN no-shock path (a new reference exogenous filled by the baseline from one term-off simulation), so the term is zero on history
+and on every default no-shock path by construction. Joint blob 77c2f1ad9268; record battery **DB5L2** (landing tier): NO KILL (D0 OPEN,
+no new failure, one slow-capital row added to the R143 family by R203 after the first battery DB5L1 killed on it — the row is smaller
+than the previous record's at every horizon and passes at T = 300; D1/D3/D5 PASS; D4 disclosed; the MCE terms-of-trade consumption cell
+3.16× its far edge disclosed).
+
+**What it fixed.** An imported-fuel price rise now LOWERS consumption in every regime (10 % held 8 q: trough −0.039 % @Q7 R0/HY, −0.046 %
+@Q9 MCE; the previous record rose to +0.011 %), the standing wrong-signed response a user hit first (disclosure 11). An appreciation's
+consumption trough halves (R0 −0.23 → −0.10 %) and its GDP trough eases (−1.16 → −1.04 %), inside the class band where the class is split.
+
+**What it moved, and what it did not.** The no-shock path: NOTHING (C-Q1 = 0 on every series over 200 quarters; the recalibrated scalars
+equal the previous record's to 1e-11). The monetary multipliers barely (GDP R0/MCE/HY −0.380/−0.440/−0.508; consumption −0.306/−0.411/−0.332).
+Real rates still read headline CPI, so dwelling investment still spikes on a fuel rise (+0.31 %); that half of IR8.1 is a separate
+candidate. Variants that switch parameters after the baseline read the default no-shock path as the reference (disclosure 11).
+
+**Verdict.** Amendment 8's verdict stands on the new record: deployment-ready for scenario work in all three regimes, with the
+disclosures (36 lines). The readiness review's blocker B5 (the import-price channel) is FIXED in gap form.
