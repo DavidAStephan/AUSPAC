@@ -147,3 +147,23 @@ and P pass. The section rewrite (S02–S10, S03), Appendix E and the deck remain
 
 **Record:** joint blob 77c2f1ad9268 (Amendment 9). **Still owed by you:** DB7.4 (a second machine). **Open rows:** DB6.2 (the paper's
 sections S02–S10), DB9 (close-out: record battery, comparator re-run, Amendment 10, the readiness re-score).
+
+## 2026-10-09 afternoon: DB6.2 (the paper) and DB9 (the close-out) — §1.-777..-780
+
+| row | what | entry |
+|---|---|---|
+| DB6.2 | **the paper describes the model of record.** S02–S12 new or rewritten (eleven writers under one brief, then an independent 25-item accuracy review applied); Appendices B–D generated from the compiled model; the levels model's text kept verbatim as Appendix R; builds clean; RBA deck withdrawn | §1.-777 |
+| corrections | the hybrid regime keeps the hosts' belief expectations (only MCE has the m=1 recursion) — Appendix F, the regime-table footnote and disclosure 9 had said both; the balanced-growth probe's control fixed; nine disclosures refreshed | §1.-778 |
+| DB9.1/9.4/9.5 | record-tier battery DB9C1, **NO KILL**; the balanced-growth verdict now scored; Amendment 10; REVIEW.md §7 blocker end states; the readiness re-score (2 uses usable, 4 not fit, handover narrowed) | §1.-779 |
+| DB9.2 | the full comparator re-run on the record | §1.-780 |
+
+**Decisions owed by you:** R199 (build the commodity→AUD impact term or disclose; DB4.3 confirmed the undershoot), a ruling on the
+long-horizon nominal paths (matrix row 6), and whether R196/R197 make rule/anchor scenarios a permanent limit. DB7.4 stays parked.
+
+## 2026-10-09/10 — DB9 close-out, part 2 (register §1.-780): programme CLOSED
+
+- **Comparator re-run on the record 77c2f1ad9268:** 38 batch reports, 0 failed rows, 0 EMPTY, VERDICT PASS; 192 arm x regime cells; overlays, arms report and `SUMMARY_peaks.md` regenerated.
+- **Guard sweep:** 37/37 PASS.
+- **m=1 wedge re-measured on the record:** all gates pass; dwellings 2.294e-03/q (ratio 1.06), essentially unchanged; consumption's interior ratio moved 0.74 -> 1.01.
+- **Paper:** S03 wedge table, S11 euro-area table (seven cells by 0.01) and S11 optimal-control paragraph (commodity scenario 9.3 % R0 / 30.3 % MCE) moved to the record; builds clean.
+- **Ledger:** DB9.2 LANDED, DB9.6 RULED. Owed by the principal: R199 (commodity->AUD build), matrix row 6, R196/R197 as a use limit. DB7.4 and DB4.5 stay parked.
