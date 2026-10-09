@@ -88,6 +88,7 @@ ART = {
     'mon':      (os.path.join(DD, 'parity', 'monetary_irf_report.txt'),   'run_pilot'),
     'e2e3':     (os.path.join(DD, 'parity', 'pf_e2_e3_report.txt'),       'run_pf_battery'),
     'pilot':    (os.path.join(DD, 'gates', 'pilot_gate_report.txt'),      'run_pilot'),
+    'bgp':      (os.path.join(DD, 'probes', 'bgp_coherence_probe_report.txt'), 'run_bgp_coherence_probe'),   # ROW DB9.1 (register §1.-779)
 }
 
 OUT = []
@@ -964,6 +965,10 @@ def main(argv):
                                                      'TIER 1 STRUCTURAL WALLS PASS' in read(ART['hybmon'][0]))))
     mn = read(ART['mon'][0])
     walls.append(('R0 monetary exhibit TIER 1', bool(mn and 'TIER 1 STRUCTURAL PASS' in mn)))
+    # ROW DB9.1 (register §1.-779): the balanced-growth coherence probe's own verdict is a WALL (its three growth pairs and its controls).
+    # Until this row it was printed in the battery token but read by no clause: DB5L1/DB5L2 carried an unscored WALL FAILURE (§1.-778).
+    bg = read(ART['bgp'][0])
+    walls.append(('BGP coherence walls', (('BGP COHERENCE PROBE: WALLS PASS' in bg) if bg else None)))
     wall_open_now = set()
     for name, ok in walls:
         known = name in pin['WALL_OPEN']

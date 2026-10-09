@@ -1,6 +1,6 @@
 AUSPAC PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
 Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
-run stamp: 2026-10-09 11:00:56
+run stamp: 2026-10-09 14:01:49
 
 PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
 
@@ -9,7 +9,7 @@ C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
          of consumption_joint_mce.mod : true
    (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
    (iii) sidecar reads the DECLARED form of record (FIN_DEFAULT) : true
-         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 77c2f1ad9268 | ANCHOR off | built 2026-10-09T11:00:57
+         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 77c2f1ad9268 | ANCHOR off | built 2026-10-09T14:01:50
    SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
    equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
    107186 bytes against the tracked 108115, no error at all.
@@ -39,23 +39,28 @@ shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
 
 a.ipe (PE_MCE_ index set) is EMPTY : true
 
-RUNS B/C (T = 300/400 flat): record tier only (HYB_TIER=landing; the horizon ladder exhibit and the §0 terminal
-  classification are re-solved by the RECORD tier). C-H6 is evaluated on the runs executed; every sign, phase and
-  ratchet wall reads run A, as always. Row DB0.6, register §1.-737.
-
 --- E2.5 THE §0 TERMINAL SWEEP (four runs, same model, same shock, same baseline) ---
   RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 8.359e-15 shocked relres 9.371e-15 (wall 1e-10) : true
     hump +0.107794% @Q79  | trough -0.859661% @Q7   | ratio 0.125391
+  RUN B: T=300 terminal=flat leadrho=n/a | no-shock relres 9.184e-15 shocked relres 8.874e-15 (wall 1e-10) : true
+    hump +0.107795% @Q79  | trough -0.859661% @Q7   | ratio 0.125393
+  RUN C: T=400 terminal=flat leadrho=n/a | no-shock relres 8.908e-15 shocked relres 8.619e-15 (wall 1e-10) : true
+    hump +0.107795% @Q79  | trough -0.859661% @Q7   | ratio 0.125393
   RUN D: T=200 terminal=ar   leadrho=0.952482 | no-shock relres 1.346e-14 shocked relres 1.040e-14 (wall 1e-10) : true
     hump +0.107794% @Q79  | trough -0.859661% @Q7   | ratio 0.125391
 
-C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < 1e-10 on all 2 run(s) executed (A,D)' shocked and
+C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < 1e-10 on all 4 run(s) executed (A,B,C,D)' shocked and
    no-shock solves (printed above) | COLD control (guess-free base options, maxit=3, off
    run A's map): relres 6.283e-01 -- the wall FIRES (seen to fail by construction) : true
    C-H6 : true
 
-THE RULE (§0 AS AMENDED under R19 option (b'), adopted §1.-338): RECORD TIER ONLY -- runs B/C are not solved under
-  HYB_TIER=landing, so the classification is not evaluated here; the pin logic below reads run A's full-path ratio as always.
+THE RULE (§0 AS AMENDED under R19 option (b'), adopted §1.-338), evaluated IN CODE.
+  The floor is READ from fx_phase_pin.txt: FX_PHASE_TOL = 0.02 (a PORT from check_bk_var.m:176).
+  cond TERMINAL-1' (hq >= T-2 OR ratio < tol, for A/B/C)  : false [79>=198 79>=298 79>=398 | ratios 0.125391 0.125393 0.125393 vs tol 0.02]
+  cond TERMINAL-2  (r(D) < 0.5*r(200) & |trD-trA| < 5%|trA|) : false [rD=0.125391 0.5*rA=0.062696 | dtr=6.040e-11 vs 4.298e-02]
+  cond PHASE-1     (hq stable +/-2, interior hq < T-10)     : true [hq 79 79 79]
+  cond PHASE-2'    (|rC-rB| < 0.01 AND min(rB,rC) >= tol)   : true [|rC-rB|=0.000000 | min(rB,rC)=0.125393 vs tol 0.02]
+  CLASSIFICATION : PHASE-PROPERTY
 
 C-H12 (R19 b': the amended rule's floor IS the pin's own tolerance, not a second number):
    FX_PHASE_TOL read from the pin header = 0.02 ; the live R0 row's own tol field = 2.000e-02
@@ -66,10 +71,12 @@ C-H12 (R19 b': the amended rule's floor IS the pin's own tolerance, not a second
 THE HUMP, BY WINDOW AND BY OBJECT (R19 b' as completed at row 4c-H6; REPORTING ONLY --
 the HY pin row still carries the FULL-PATH ratio at the exhibit's own T, the same object
 as R0 and PF). The stationary quarter Q79 is DERIVED as the interior argmax of the longest
-run (T = 200), where the terminal excursion has decayed furthest; it is NOT typed and NOT
+run (T = 400), where the terminal excursion has decayed furthest; it is NOT typed and NOT
 a threshold, and it enters no verdict.
   run |  T  | last-column window (T-2..T) | interior-window max (1..T-3) | STATIONARY OBJECT @Q79  | which window wins | full-path
    A  | 200 | +0.013831% @Q198 r=0.016088 | +0.107794% @Q79  r=0.125391 | +0.107794% r=0.125391 | INTERIOR    | +0.107794% @Q79  r=0.125391
+   B  | 300 | +0.007159% @Q298 r=0.008328 | +0.107795% @Q79  r=0.125393 | +0.107795% r=0.125393 | INTERIOR    | +0.107795% @Q79  r=0.125393
+   C  | 400 | +0.004281% @Q398 r=0.004980 | +0.107795% @Q79  r=0.125393 | +0.107795% r=0.125393 | INTERIOR    | +0.107795% @Q79  r=0.125393
    D  | 200 | +0.013731% @Q198 r=0.015973 | +0.107794% @Q79  r=0.125391 | +0.107794% r=0.125391 | INTERIOR    | +0.107794% @Q79  r=0.125391
   READING IT: the middle column is a WINDOW maximum, not an object -- where the terminal
   excursion is wider than three quarters it reports that excursion's own shoulder. The
@@ -334,4 +341,4 @@ HY | 2.433542998504e-01 | 2.000e-02 | 9.294770e-01
 HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
   8 of 8 TIER-3 COMPARATORS OUTSIDE BAND
 
-Q200-CLASSIFICATION FOR THE RECORD: RECORD TIER ONLY
+Q200-CLASSIFICATION FOR THE RECORD: PHASE-PROPERTY

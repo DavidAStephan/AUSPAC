@@ -411,3 +411,20 @@ candidate. Variants that switch parameters after the baseline read the default n
 
 **Verdict.** Amendment 8's verdict stands on the new record: deployment-ready for scenario work in all three regimes, with the
 disclosures (36 lines). The readiness review's blocker B5 (the import-price channel) is FIXED in gap form.
+
+## ✅ AMENDMENT 10 — 2026-10-09: THE DEPLOYMENT-BLOCKERS PROGRAMME CLOSED (DB0–DB9); RECORD-TIER BATTERY DB9C1 (register §1.-779)
+
+**What it closes.** The programme answering the RBA deployment-readiness review (blockers B1–B6) ends with a record-tier battery on the
+record of Amendment 9 (joint blob 77c2f1ad9268): **DB9C1, NO KILL** — D0 OPEN with 18 owned rows and no new failure, D1/D3/D5 PASS (D5
+now also reads the balanced-growth probe's own verdict, WALLS PASS), D4 disclosed, D2′'s one MCE terms-of-trade consumption cell disclosed.
+The review's own account of each blocker is its §7: B1 partly fixed, B2 disclosed, B3 a ruled limit, B4 partly fixed and mostly
+disclosed, B5 partly fixed with the commodity→AUD impact open, B6 partly fixed with the second-machine run parked.
+
+**What the user gets.** The paper now describes this model (the levels model kept as its Appendix R); its equations, variables and
+parameters are generated from the compiled model; the scenario tool runs announced or surprise paths in the forward regimes; the
+disclosures (36) quote the record's numbers; the known-limitations note prints the re-scored readiness matrix.
+
+**Verdict.** Amendment 9's verdict stands: deployment-ready for scenario work in all three regimes with the disclosures read, as the
+project's charter defines it. Against the review's institutional test, two uses are usable (R0 what-if deviations, GDP with confidence;
+MCE/HY with the regime named), four are not fit (the Australian shocks, rule and anchor scenarios, the baseline forecast, long-horizon
+nominal paths) and handover is not ready but narrowed (`research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db9/READINESS_RESCORE.md`).

@@ -379,3 +379,25 @@ whether the model is credible on Australian shocks; they are months, and some ma
 - The evaluators' recollections of MARTIN responses are approximate; no RBA document is in the repo to check them.
 - The commodity→AUD ~12× impact undershoot is a July 2026 measurement on the archived model; its carry-over to the dd model is
   inferred from the ported FX law, not re-measured.
+
+## 7. Addendum 2026-10-09 — what the deployment-blockers programme did with each finding (row DB9.4, register §1.-779)
+
+This addendum is the programme's account, not a new review. The re-scored matrix is
+`research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db9/READINESS_RESCORE.md` (row DB9.5, a fresh-context
+read of this review and the evidence only); `auspac/KNOWN_LIMITATIONS.md` §2 now prints that matrix. §0 above is left as written.
+
+| blocker | end state | what was done (register) |
+|---|---|---|
+| B1 PAC double count | **PARTLY FIXED** | confirmed on four hosts (§1.-738); removed on consumption, employment and prices by switching seven gap components to `kind dl` (DB1.4, §1.-754, declaration Amendment 8); business investment's only halved, left as built by R195 (2c) and disclosed (line 34) |
+| B2 identification and provenance | **DISCLOSED** | provenance table and its guard (DB2.1); native-versus-carried tests in every block report — the data reject the six testable ported EC speeds (DB2.2, §1.-763); likelihood profiles (DB2.4, §1.-764); the ports kept and disclosed by R201 (§1.-772); host roots, calibrated-leg sensitivity, the m=1 wedge measured (DB2.3/2.7/2.6) |
+| B3 nominal anchor and rule | **RULED LIMIT** | the price-level-path anchor is the design (R196; the ULC alternative loses the anchor, §1.-742); no r* term (R197); the scenario tool refuses rule, anchor and r* changes (§1.-743) |
+| B4 validation | **PARTLY FIXED, mostly disclosed** | the launch dive traced (DB4.2); four episodes replicated (DB4.3, §1.-765); Australian evidence table (DB4.4); shock-scale validity ranges (DB4.6); horizon sensitivity (DB4.7); stability statement (DB4.8); the 18 missing headline origins run on the record's estimates (R200, §1.-773). Out-of-sample skill is unchanged: the pre-registered test still reads 3/16 against AR and 0/16 against no change; the RBA published-forecast comparison stays deferred (R158) |
+| B5 the Australian shocks | **PARTLY FIXED** | the import-price real-income channel built in gap form and landed (DB5.3, R202/R203, §1.-776; a fuel rise now lowers consumption); the appreciation's opposed unemployment lobe diagnosed and disclosed after the class-form remedy stopped on its bar (DB5.1, DB5.6, R198b); the world-demand investment sign disclosed as a closed ruling's consequence (DB5.4); the commodity→AUD impact undershoot re-measured at 20–35 % (DB5.2) and **open**: R199's build decision falls due now that DB4.3 has confirmed it on the mining boom |
+| B6 handover and portability | **PARTLY FIXED** | a generated equation description (DB6.1); the paper re-targeted to the model of record with the levels model kept as Appendix R (DB6.2, §1.-777); a known-limitations note, an operator guide, a manual README, rulings index (DB6.3–6.6); one config file and the path purge (DB7.1); one-verdict guard sweep (DB7.2); vintage smoke test (DB7.3); scripted data builders and a generated data dictionary (DB7.5); repo hygiene (DB7.6). The second-machine run (DB7.4) is parked: no machine was available (R194) |
+
+Also built, outside the six blockers: forward-regime scenarios as a sequence of unannounced surprises beside the announced path (DB8,
+§1.-766). Matrix row 6 (nominal, NFA and deflator paths beyond ten years) maps to no blocker and was not addressed. Still not fit and not
+ruled a permanent limit — the next programme's first items (READINESS_RESCORE §(d)): forecast skill and post-COVID re-estimation; the
+long-horizon nominal paths; the commodity→AUD decision (R199); the appreciation's opposed unemployment lobe; the terms-of-trade GDP and real
+exchange rate outside the class and the fuel→dwellings spike (headline-CPI real rates); partial credibility; the second-machine run; the
+monetary unemployment under-response.

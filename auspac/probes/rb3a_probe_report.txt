@@ -1,6 +1,6 @@
 AUSPAC R-B3(a) PROBE — the financial/FX extension of the MCE transform (§1.-89 ruling,
 the last stage-3 item). Rule: research/dd_twin_rb3a_2026-08-22/DECISION_RULE.md.
-run stamp: 2026-10-08 15:22:20
+run stamp: 2026-10-09 14:08:25
 
 BEFORE/ ARCHIVE VINTAGE (READ from before/MANIFEST.txt): vintage: twin endo 373 (aux 66) | exo 122 | param 738 | mod_sha1 737d70bf9331 | repo head 6d567476 (tree dirty) | battery L49A (2026-09-07; row 4b-M1: the FIN-OFF reference at the L49A vintage, so K8's content-identity test compares like with like) | FIN_DEFAULT = false | model/ = the OFF build written by build_joint_mce(struct(fin,false)) explicitly (the working file after a battery is the probe's ON build, written last -- trap recorded 2026-09-02)
 
@@ -27,9 +27,9 @@ K2 the map, BOTH directions (pf_map_auspac): dropped 69 (before 60) | MCE-only 1
    beyond `last` — and are skipped, correctly: a lead auxiliary's INITIAL column is never read)
    K2 : false
 
-K3 the seed solve, ramped to 2T = 400: converged false (242 iter, final rung), stopping rule
-   dynatol.f 3.362e-11, absolute 1.091e-11, CORRECTNESS relres 1.463e-14 on AU_YH_DIS_REP @Q246 (wall 1e-10) : false
-   ⚠ the ramp DIED at rung T = 262
+K3 the seed solve, ramped to 2T = 400: converged false (224 iter, final rung), stopping rule
+   dynatol.f 2.741e-11, absolute 7.276e-12, CORRECTNESS relres 1.072e-14 on AU_YH_INC_AGG @Q48 (wall 1e-10) : false
+   ⚠ the ramp DIED at rung T = 225
 
 K4 ⚠⚠⚠ THE PESTAR TERMINAL-CONDITION FIXED POINT, checked EARLY (§1.-99 died here at K7):
    converged false in 0 iterations (before: 2), last move NaN (before ?), contraction
