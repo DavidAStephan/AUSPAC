@@ -140,7 +140,9 @@ frep('  therefore tested at the SECTOR level, reported not hidden. [stated]\n');
 
 % ---- instrument controls (same pattern as bgp_split_probe, must fire / must be exact) ----
 TRENDS = {'AU_NSUP_L','AU_LSUP_L','AU_EFF_L','AU_WDR_L','AU_QM_TREND','AU_REST_DEM'};
-iflat = find(~ismember(exon0, TRENDS) & ~startsWith(exon0, 'res_'), 1);
+% ROW DB9.1 (register §1.-778): skip the X_AU_* REFERENCE exogenous (X_AU_RPREF since DB5.3, §1.-776: the no-shock relative-price path, not a
+% held-flat shock); NC1's control needs a series the baseline holds flat, and the first such series in declaration order is again AU_G_GAP.
+iflat = find(~ismember(exon0, TRENDS) & ~startsWith(exon0, 'res_') & ~startsWith(exon0, 'X_AU_'), 1);
 g_flat = lw(iv0.(exon0{iflat})(prc).data);
 nc1 = (g_flat == 0);
 frep('\nNC1 held-flat exogenous ''%s'' reads exactly 0: %.3e : %s\n', exon0{iflat}, g_flat, string(nc1));

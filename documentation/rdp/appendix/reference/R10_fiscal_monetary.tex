@@ -1,0 +1,1140 @@
+%% ARCHIVED 2026-10-09 (row DB6.2, ruling R193, register §1.-777): this was the main-text section on the FEATURE REFERENCE
+%% (archive/au_pac.mod, the levels model, frozen §1.-695). Moved here verbatim with every heading demoted one level and every label kept,
+%% so cross-references still resolve; the main text now describes the model of record. Numbers here are the reference's, not the record's.
+%% S10_fiscal_monetary.tex — Section 10: Fiscal and Monetary Policy
+%% Sources: paper_sections/13-monetary-policy.md; 14-government-fiscal.md; 15-financial-markets.md
+%% IRF pins: dynare/pins/CURRENT_IRF_PINS.txt (H=200 authoritative)
+%% Tables written as separate fragments in tables/ and \input below.
+
+\subsection{Fiscal and Monetary Policy}
+\label{sec:fiscal_monetary}
+
+This section sets out the two policy blocks that close the model's demand loop and the
+financial chain that converts the policy rate into the cost of capital.  The fiscal block
+(Section~\ref{sec:fiscal}) governs government expenditure flows, the public-capital stock,
+four tax instruments, and the resource-fiscal satellite; a debt-stabilising transfer rule
+closes the stock-flow-consistent sector accounts.  The monetary block
+(Section~\ref{sec:monetary}) specifies the endogenous Taylor rule --- which, following the
+MARTIN convention, leans against the \emph{unemployment gap} rather than the
+output gap --- and the three-regime gating through which expectations enter the rule's
+transmission path.  The financial-conditions block (Section~\ref{sec:finblock}) prices
+the long rate via the expectations hypothesis, decomposes the WACC into three funding
+components, and endogenises corporate spreads through a business-credit leverage
+accelerator and household debt service through the variable-rate mortgage channel.
+
+%% ============================================================================
+\paragraph{Scope note: what the dd/PF AUSPAC carries of this block.}
+AUSPAC carries a single government-spending host and the Taylor rule; it does not carry public
+investment, the tax-rate instruments, the resource-fiscal satellite or the debt-stabilising
+transfer rule.  One difference is behavioural rather than merely absent and is worth naming: the
+AUSPAC's government target is a \emph{share rule on lagged GDP}, so public spending moves
+\emph{with} output, whereas the \emph{ll} fiscal-demand rule of \S\ref{sec:fiscal_demand}
+now carries \emph{no} output-gap feedback at all --- its stabiliser $\phi_g$ was retired to zero
+on 2026-08-18 --- leaving the transfer stabiliser and the debt rule to do that work.  The two
+forms therefore respond with \emph{opposite signs} to a demand shock, by construction and not by
+defect --- which is why the government-consumption leg is the one systematic sign disagreement
+in AUSPAC's parity battery.  On the monetary side AUSPAC reproduces this section's rule form
+and estimates it freely onto values close to the ones reported here, but its term-structure
+chain stops at the ten-year rate: there is no bank-rate complex, no WACC decomposition and no
+leverage accelerator.  See Section~\ref{sec:dd_overview_reference}.
+
+\subsubsection{Fiscal Policy}
+\label{sec:fiscal}
+
+\paragraph{Government Expenditure and the Fiscal-Demand Rule}
+\label{sec:fiscal_demand}
+
+\paragraph{Variables.}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+Notation & Description & Units \\
+\midrule
+$\ln G_t$             & Government final consumption (log level)   & fraction \\
+$\ln I^G_t$           & General-government investment (log level)  & fraction \\
+$\ln K^g_t$           & Public-capital stock (PIM accumulator)     & fraction \\
+$\ln QN^{g,\text{tgt}}_t$ & Government \emph{investment} target (aggregate potential) & fraction \\
+$\ln QN^{gc,\text{tgt}}_t$ & Government \emph{consumption} target (non-market potential) & fraction \\
+$\gap{y}^{au}_t$      & Output gap                                & fraction \\
+$g_y$                 & BGP drift (\%/quarter)                    & \%/quarter \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Target.}
+Government consumption and public investment each error-correct in log levels toward a
+de-drifted potential anchor, but \emph{not toward the same one}.  Each anchor tracks
+potential growth offset by the government-versus-output drift wedge, which is identically
+zero because government demand is imposed to grow on the balanced-growth path at the
+master rate $g_y = 0.75$\,\%/q.  Public investment is anchored to aggregate potential,
+
+\begin{equation}
+  \label{eq:govt_target}
+  \ln QN^{g,\text{tgt}}_t
+  \;=\; \ln QN^{g,\text{tgt}}_{t-1}
+  \;+\; \bigl(\Delta\ln y^\star_t + (g_g - g_y)\bigr),
+  \qquad g_g = g_y = 0.75,
+\end{equation}
+
+while government \emph{consumption} is anchored to the potential of the output it actually
+buys --- non-market (public-services) potential:
+
+\begin{equation}
+  \label{eq:govt_gc_target}
+  \ln QN^{gc,\text{tgt}}_t
+  \;=\; \ln QN^{gc,\text{tgt}}_{t-1}
+  \;+\; \bigl(\chi_{g,\text{nmk}}\,\Delta\ln y^{\star,\text{nmk}}_t
+        + (1-\chi_{g,\text{nmk}})\,\Delta\ln y^{\star}_t
+        + (g_g - g_y)\bigr),
+  \qquad \chi_{g,\text{nmk}} = 1.
+\end{equation}
+
+The composition weight $\chi_{g,\text{nmk}}$ is not an elasticity and is not fitted: government
+consumption is by construction the definitional purchaser of the government-funded share of
+public-services output (equation~\eqref{eq:govt_ownprod} below), so the arithmetically
+consistent anchor for its long-run level is the potential of that output, and the weight is
+one.  Both anchors have the same steady state --- each cumulates a $g_g$ drift --- so the
+government share of GDP is constant along the balanced-growth path either way, and setting
+$\chi_{g,\text{nmk}} = 0$ collapses \eqref{eq:govt_gc_target} onto \eqref{eq:govt_target} and
+reproduces the previous specification bit-identically.
+
+The anchor for public investment is deliberately \emph{not} re-pointed.  General-government
+GFCF has a non-market value-added content of only $n_{gi} = 0.0192$, so re-pointing it would
+add government demand whose value-added counterpart is drained by the demand--supply
+reconciliation rather than supplied by the non-market sector --- creating a new permanent
+demand-versus-value-added wedge in the course of closing another.
+
+\paragraph{Short-run dynamics.}
+Government-consumption growth follows a persistent autoregression, an error-correction
+pull toward the potential target, and a countercyclical stabiliser:
+
+\begin{equation}
+  \label{eq:govt_sr}
+  \Delta\ln G_t
+  \;=\; g_g
+  \;+\; \rho_g\,\bigl(\Delta\ln G_{t-1} - g_g\bigr)
+  \;+\; b_{0,g}\,\bigl(\ln QN^{gc,\text{tgt}}_{t-1} - \ln G_{t-1}\bigr)
+  \;+\; \phi_g\,\gap{y}^{au}_t
+  \;+\; \varepsilon^g_t.
+\end{equation}
+
+The level-EC term $(b_{0,g} > 0)$ prevents the government-spending shock $\varepsilon^g$
+from injecting a permanent drift into demand, making the long-run response steady-state
+neutral.  The stabiliser term $\phi_g\,\gap{y}^{au}_t$ is written above because the equation retains
+it, but \textbf{it is inert in the current build}: $\phi_g$ was \textbf{retired to zero on
+2026-08-18} as a calibrated-and-never-tested device, so government consumption has no output-gap
+feedback and the automatic stabilisation in AUSPAC is carried entirely by the transfer rule of
+\S\ref{sec:debt_rule} and by the tax bases.  The specification below, and the data rejection it
+discloses, are reported as the estimation history that led to that retirement.  Government
+investment mirrors the same structure without a stabiliser term and error-corrects to
+$\ln QN^{g,\text{tgt}}$.
+
+The consumption anchor matters for more than bookkeeping.  Under the previous
+aggregate-potential rule, a shock that raised non-market potential specifically --- the
+care-economy trend $\varepsilon^{nt}$ is the leading case, worth $+1.68$ per cent of
+non-market potential and hence, one-for-one, of non-market value added --- lifted government
+consumption by only $0.28$ per cent, because $\ln QN^{g,\text{tgt}}$ cumulated
+\emph{aggregate} potential.  The other $83$ per cent of the supply increase had no purchaser
+in the expenditure accounts and was absorbed by the demand--supply reconciliation instead.
+Re-pointing the consumption anchor closes that gap: the residual demand-versus-value-added
+wedge under $\varepsilon^{nt}$ falls from $0.174$ to $0.031$\,pp of GDP on adoption
+($-82$ per cent) and changes character, from a permanent shortfall of $-0.158$\,pp at
+$h = 200$ to a small transitory overshoot
+(\texttt{archive/diagnostics/demand\_va\_wedge\_table.m}).  What remains is the $37.2$ per cent of non-market
+output that households rather than government purchase; consumption in AUSPAC is a single
+aggregate with no composition channel, so that share is still delivered by error correction
+rather than by an explicit demand leg.
+
+The honesty of this specification demands a candid disclosure.  Australian data reject
+the level-EC form behaviourally: OLS on the sample delivers a negative consumption-growth
+AR ($\rho_g = -0.19$, $t = -2.3$), a level-EC speed indistinguishable from zero % [superseded] the feature reference's own text (Appendix R, §1.-777)
+($b_{0,g} = 0.0017$, $t = 0.1$), and a wrong-signed stabiliser ($\phi_g = +0.006$,
+$t = 1.6$).  The cointegrating elasticity $\ln G \sim \ln Y$ is $1.106$ (near unity in
+point estimate), but the residual fails to cointegrate (Engle--Granger ADF $t = 0.45$,
+threshold $< -2.9$; \texttt{results\_govt\_ec.txt}).  We therefore retain the
+FR-BDF/ECB-MC structure and calibrated its coefficients to two structural jobs --- making
+the spending shock steady-state neutral, and delivering mild countercyclical automatic
+stabilisation --- while disclosing the AU data-rejection throughout.  \textbf{The second of those
+two jobs has since been withdrawn}: the wrong-signed and insignificant OLS estimate above is why
+$\phi_g$ was set to zero in 2026, and the live build carries no output-gap term in this
+equation.  Table~\ref{tab:fiscal_demand}
+records the live values alongside the OLS estimates.
+
+\input{tables/tab_fiscal_demand}
+
+\paragraph{Public Capital and the Supply-Side Spending Channel}
+\label{sec:public_capital}
+
+Government investment accumulates a perpetual-inventory public-capital stock $\ln K^g$
+that feeds non-market (public-services) potential output.  The PIM law is
+
+\begin{equation}
+  \label{eq:kg_pim}
+  \Delta\ln K^g_t
+  \;=\; (1-\delta_{k,g}-g_y/100)\,\Delta\ln K^g_{t-1}
+  \;+\; (\delta_{k,g}+g_y/100)\,(\Delta\ln I^G_t - g_g),
+\end{equation}
+
+with public-services depreciation $\delta_{k,g} = 0.01229$ (the ABS 5204 CFC/K share).
+Public capital enters non-market potential at the capital cost share --- output is measured
+at cost, so there is no user-cost first-order condition --- with elasticity
+$\kappa^g_{qk} = 0.1079$ (the COE+CFC share, imposed):
+
+\begin{equation}
+  \label{eq:nmk_potential}
+  \Delta y^{\star,\text{nmk}}_t
+  \;=\; g_y
+  \;+\; \kappa^g_{qk}\,\Delta\ln K^g_{t-1}
+  \;+\; (1-\kappa^g_{qk})\,(\Delta y^\star_{t-1}-g_y)
+  \;+\; \mathit{nmk\_trend}_t
+  \;+\; \varepsilon^{y,\text{nmk}}_t.
+\end{equation}
+
+A permanent increase in public investment therefore raises non-market potential through
+the public-capital stock, the supply-side channel by which the government-spending
+multiplier is positive.
+
+\paragraph{Demand-determined own-production route.}
+Beyond potential, a government spending expansion is expansionary through the
+own-production of public-services output.  After the demand-determined non-market
+rebuild (a single demand-determined human-use-cost industry), the
+government-funded slice of public-services production enters the non-market demand
+aggregate as
+
+\begin{equation}
+  \label{eq:govt_ownprod}
+  \Delta\ln Q^{\text{nmk}}_{dem,t}
+  \;\supset\;
+  w_{gc}\,w_{nm,g}\,(\Delta\ln G_t - g_g)
+  \;+\; w_{gi}\,n_{gi}\,(\Delta\ln I^G_t - g_g),
+\end{equation}
+
+where $w_{nm,g} = 0.577098$ is the non-market VA content of government spending (from
+the input-output bridge), $n_{gi} = 0.019175$ the general-government-investment VA
+content --- its own input-output column, split from the business-investment content
+$n_{ib} = 0.021479$ --- and $w_{gc} = 0.20$, $w_{gi} = 0.04$ the expenditure shares.  The
+derived own-production loading is
+
+\begin{equation}
+  \label{eq:theta_gnmk}
+  \theta_{g,\text{nmk}}
+  \;=\; \frac{w_{nm,g}\,w_{gc}}{w^{QN}_{\text{nmk}}}
+  \;=\; \frac{0.577098 \times 0.20}{0.1849}
+  \;=\; 0.6242,
+\end{equation}
+
+under the hard constraint $w_{nm,g}\,w_g \le w^{QN}_{\text{nmk}}$.  A symmetric
+income-netting identity removes the same government-funded production from private
+(consumption) income, so the demand loop closes balanced-budget.
+
+The consequence is that a government spending expansion works substantially through the
+supply side: the expansion lifts public-services value-added via the own-production route
+while the balanced-budget income netting offsets private demand.  The signature
+response to a 1\,pp shock to government expenditure ($\varepsilon^{g}$, fraction class, so
+1\,pp $= 0.01$ on the growth rate, not 1\,pp of GDP) under the production VAR
+regime is an output gap $\gap{y}^{au} = +0.582$\,per\,cent at Q5, an exchange rate
+$s^{gap} = -0.076$\,per\,cent at Q17, and CPI essentially flat at
+$\pi_{au} = -0.0040$\,\%/quarter at Q14.
+
+The exchange-rate response \emph{changed sign} in the 2026-08-11 revision, from
+$+0.114$\,per\,cent (depreciation) at Q20 to $-0.090$\,per\,cent (appreciation) at Q16, and the
+new sign is the conventional one: under flexible exchange rates a fiscal expansion that raises
+domestic interest rates attracts capital and appreciates the currency.  The old sign was an
+artefact of the same defect corrected elsewhere in the exchange-rate block --- the UIP leg read a
+long rate that included the sovereign credit premium, so a fiscal expansion that improved the
+premium was transmitted to the currency with the wrong sign.  Removing the premium from that
+reader (Section~\ref{sec:dd_trade_external}) removes the artefact here as well; the correction was
+not made with this shock in view and the sign change was found afterwards, which makes it
+independent evidence rather than a fitted result.  The small inflation response changed sign in the
+same revision and for the same reason ($+0.0043$ to $-0.0057$\,\%/quarter): the currency now
+appreciates on this shock, which lowers import prices.  Both responses remain economically
+negligible; what matters is that they are now signed consistently with each other and with the
+exchange-rate channel that produces them.
+
+That GDP \emph{response} must not be read as the multiplier, and an earlier version of this
+paper did read it that way.  The same shock raises government spending by only about
+$0.51$ per cent of GDP at Q4, so the impact multiplier is $+0.776$ and the cumulative
+four-quarter multiplier $+0.787$ --- mainstream short-run magnitudes, not modest ones
+(\texttt{archive/diagnostics/fiscal\_multiplier.m}).  The supply-side reading is therefore a
+statement about the long run and not about the first two years: the cumulative multiplier
+decays to $+0.342$ by twenty quarters and turns negative ($-0.273$) by forty, as $b_{0,g}$
+error-corrects $\ln G$ back to target while the consumption and investment crowding-out legs
+outlast the impulse.  We assert no external benchmark for these figures: no Australian
+government-spending multiplier estimate is available to us from a primary source, and the
+comparable FR-BDF figure is for a large, relatively closed economy inside a monetary union
+and is not an appropriate anchor for Australia.\footnote{\label{fn:frbdf_multiplier}%
+The family comparator, for completeness.  FR-BDF reports a government-spending multiplier
+\emph{above one on impact} (\citealt{lemoine2019frbdf}, §5.2.4, pp.~108--109; the
+\citealt{dubois2026frbdf} update retains the result, with short-run crowding-\emph{in}
+through non-Ricardian behaviour).  Three structural differences make a smaller Australian
+multiplier the expected outcome rather than an anomaly, and none of them is a defect of
+either model.  First, monetary reaction: FR-BDF is a single-country block of a monetary
+union and assumes no ECB response to French conditions and debt-insensitive long rates, so
+its spending impulse faces no domestic policy offset; AUSPAC carries an independent Taylor
+rule (Section~\ref{sec:taylor}) whose response to the induced activity is inside the
+multiplier.  Second, openness: Australia's import leakage is higher, so a larger share of
+the impulse leaves the domestic demand loop at once.  Third, financing: the Stage-R
+income-netting identity of \eqref{eq:theta_gnmk} removes the government-funded slice of
+production from private income, so the demand loop closes balanced-budget by construction
+rather than deficit-financed.  The comparison is therefore reported as a family
+placement, not as a validation target.  It closes an item this paper previously carried
+open, namely that no external comparator of any kind had been cited alongside the AU
+figures.}
+
+\paragraph{The Government Deflator}
+\label{sec:govt_deflator}
+
+The public-services deflator is a Baumol cost-plus rule --- public-sector wage inflation
+net of essentially zero public productivity, blended with the inflation anchor:
+
+\begin{equation}
+  \label{eq:govt_deflator}
+  \pi^g_t
+  \;=\; \rho_{pg}\,\pi^g_{t-1}
+  \;+\; \alpha_{pg}\,(\pi^w_{\text{nmk},t} - \mathit{prod}_{pub})
+  \;+\; (1-\rho_{pg}-\alpha_{pg})\,\trend{\pi}^{au}_t
+  \;+\; \varepsilon^{pg}_t,
+\end{equation}
+
+with $\rho_{pg} = 0$ (no AR inertia), public-sector wage share $\alpha_{pg} = 0.54$
+(national-accounts COE share), and $\mathit{prod}_{pub} = 0$ (imposed; no measured public
+productivity growth, the Baumol assumption shared with FR-BDF eq.~92; \citealt{lemoine2019frbdf}).
+The wage driver $\pi^w_{\text{nmk}}$ is the public-sector wage inflation, not aggregate
+$\pi^w$.  The rule is steady-state invariant.
+
+\paragraph{Tax-Rate Instruments}
+\label{sec:tax}
+
+The model carries four tax-rate gap instruments.  Three --- GST, PAYG, and CIT --- are
+persistent gap processes with a revenue-side automatic stabiliser so that effective rates
+rise in booms; stamp duty is a pure policy lever with no stabiliser:
+
+\begin{equation}
+  \label{eq:tax_gaps}
+  \tau^j_{gap,t}
+  \;=\; \rho_{\tau,j}\,\tau^j_{gap,t-1}
+  \;+\; \alpha_\tau\,\gap{y}^{au}_{t-1}
+  \;+\; \varepsilon^{\tau,j}_t,
+  \qquad j \in \{\text{GST},\,\text{PAYG},\,\text{CIT}\},
+\end{equation}
+
+with the common stabiliser loading $\alpha_\tau = 0.05$.  Each instrument acts at one
+place in the model, all loadings calibrated: the GST rate gap raises the CPI directly
+($\alpha_{GST} = 0.05$); the PAYG rate gap drags consumption ($\alpha_{PAYG} = 0.10$);
+the CIT rate gap lifts the non-mining user cost of capital ($\alpha_{CIT} = 0.02$,
+implying a CIT-rate rise is contractionary for business investment via the WACC chain
+of Section~\ref{sec:finblock}); and stamp duty capitalises into house prices
+($\theta_{stamp} = 2.0$) and damps housing turnover ($a_{to,stamp} = 1.50$), the
+AU transaction lock-in.  The stamp-duty signature is that a one-percentage-point duty
+rise delivers house prices $-1.72$\,per\,cent at Q8, wealth $-0.74$\,per\,cent, and
+consumption $-0.41$\,per\,cent at Q24.  Rate-gap persistences range from $0.90$ (GST)
+to $0.95$ (stamp duty, the most durable instrument).
+
+\paragraph{Resource-Fiscal Satellite and the Debt-Stabilising Transfer Rule}
+\label{sec:debt_rule}
+
+\paragraph{Resource-fiscal satellite.}
+The commodity windfall reaches the fiscal block as a revenue flow, consisting of
+company-tax and royalty revenue in percentage points of GDP:
+
+\begin{equation}
+  \label{eq:res_revenue}
+  \mathit{rev}^{\mathit{res}}_t
+  \;=\; \chi_{CIT}\,\mathit{pcom}^{lvl}_t
+  \;+\; \chi_{roy}\,\mathit{pcom}^{lvl}_{t-1},
+\end{equation}
+
+with $\chi_{CIT} = 0.011$ and $\chi_{roy} = 0.009$ percentage-points of GDP per
+percentage-point of commodity price.  The flow reads the commodity price
+\emph{level} $\mathit{pcom}^{lvl}$ rather than the gap, so a permanent terms-of-trade
+improvement durably lifts revenue.  It is deliberate that the windfall is not routed
+through the CIT rate instrument $\tau^{CIT}_{gap}$, which feeds the user cost of capital,
+because doing so would turn a commodity boom contractionary for investment.  The windfall
+is also not recycled to discretionary spending: the government-spending response to
+commodities is wrong-signed and insignificant (accumulated price leg $t = -1.1$,
+commodity gap leg $t = -1.3$; \texttt{results\_tot\_fiscal\_channels.txt}), so it accrues
+as debt reduction.  The counterparty is the rest-of-world balance, since royalties are
+paid largely out of foreign-owned mining profits.
+
+\paragraph{The debt-stabilising transfer rule.}
+Government transfers respond to the cycle and to the government's own net-lending
+position.  The rule follows the FR-BDF net-lending specification
+(\citealt{lemoine2019frbdf}, eq.~125): the feedback term is the \emph{flow} balance
+$b_G$ --- a deficit cuts transfers --- rather than the stock gap, and it enters at the
+reference's own feedback speed,
+
+\begin{equation}
+  \label{eq:transfer_rule}
+  \tau^G_t
+  \;=\; (1-\rho_{s1})\,\tau^G_{t-1}
+  \;+\; \rho_{s1}\,\tau^G_{ss}
+  \;-\; \alpha_{\tau G,y}\,\gap{y}^{au}_t
+  \;+\; \rho_{s2}\,b_{G,t}
+  \;+\; \rho_{s1}\,\kappa_{wG}\,(w_{G,t-1} - w^G_{ss}),
+\end{equation}
+
+where $\alpha_{\tau G,y}$ is the automatic stabiliser --- transfers fall as the output gap
+rises --- and $\rho_{s2}$ is the FR-BDF flow-feedback speed, carried over verbatim.  The final
+term is an AUSPAC addition and is disclosed as such: the gap-space translation of
+eq.~125 loses the level-anchoring content that the reference obtains from its
+$(W/Y)\,g_n$ constant, and with the sovereign premium live on the stock
+\eqref{eq:sov_premium} no purely flow-form rule pins the debt \emph{level}.  It is
+written in target form \emph{inside} the $\rho_{s1}$ smoothing, so its long-run gain is
+$\kappa_{wG}$ rather than $\kappa_{wG}/\rho_{s1}$.  The earlier
+specification carried a stock-gap leg $\kappa_{debt,fiscal}\,(w_{G,t-1}-w^G_{ss})$
+\emph{outside} the smoothing [superseded]: harmless while the block was report-only, that
+transplant's long-run gain became explosive once the rule reached household income (below),
+and it has been removed.
+
+The government balance closes as
+
+\begin{equation}
+  \label{eq:govt_balance}
+  b_G
+  \;=\; -w_{gc}\,(\Delta\ln G - g_g)
+  \;-\; w_{gi}\,(\Delta\ln I^G - g_g)
+  \;+\; \alpha_{bG,y}\,\gap{y}^{au}
+  \;-\; (\tau_G - \tau_G^{ss})
+  \;+\; \tfrac{1}{100}(i_G - (i_{ss}+tp_{ss}))\,w_{G,t-1}
+  \;+\; w_c\,\tau^{GST}_{gap}
+  \;+\; w_{bG,payg}\,\tau^{PAYG}_{gap}
+  \;+\; w_{bG,cit}\,\tau^{CIT}_{gap}
+  \;+\; \tfrac{1}{100}\,\mathit{rev}^{\mathit{res}}.
+\end{equation}
+
+Two features of \eqref{eq:govt_balance} are recent and load-bearing.  First, debt service
+is charged on the \emph{actual} wealth stock $w_{G,t-1}$ rather than on its steady-state
+level, which is what gives the block an $r-g$ response; the rate deviation is zero at
+steady state, so the balance remains steady-state-clean.  Second, the three persistent
+tax-rate instruments of Section~\ref{sec:tax} now reach the budget through
+rate-gap $\times$ base-share revenue legs, with the base shares taken from the ABS 5206
+income side (compensation of employees for PAYG, corporate gross operating surplus for
+CIT, the consumption share for GST) and disclosed as calibrated.  A rate rise therefore
+improves the balance directly, rather than acting only through its behavioural channel.
+The tax-rate gaps are fraction-class and the base shares are pure ratios, so these legs
+need no unit bridge; the $1/100$ factors on the debt-service and resource legs remain an
+explicit percent-to-fraction seam, without which the service cost swamps the real and
+fiscal drivers.
+
+The wealth stock is now the debt identity in deviation form,
+
+\begin{equation}
+  \label{eq:govt_debt_identity}
+  w_{G,t}
+  \;=\; w^G_{ss}
+   \;+\; e^{-(g_y + \pi^{au}_{ss})/100}\,(w_{G,t-1} - w^G_{ss})
+   \;+\; b_{G,t},
+\end{equation}
+
+in which the balance accumulates one-for-one into the stock and the only decay is
+erosion of the ratio by steady-state nominal growth --- the standard $g$ term of the
+debt-dynamics identity, in the FR-BDF form.  The previous law was a mechanical AR(1)
+pull-back of $w_G$ toward its target [superseded]; that device stabilised the stock
+off-model, which is precisely the job \eqref{eq:transfer_rule} is supposed to do, and it
+is retired.  Because $g_y$ is percent-class per quarter and the stock is a ratio, the
+erosion factor carries a visible $/100$.
+
+The steady-state sector net-wealth vector $(w^F_{ss},\,w^G_{ss},\,w^N_{ss})$ and the
+transfer-rate target $\tau^G_{ss}$ are Australian, derived from the ABS 5512
+Government Finance Statistics and national balance-sheet aggregates and expressed as
+ratios to \emph{quarterly} GDP.  Through the 2026-08-07 vintage this paper published the
+FR-BDF vector verbatim ($w^G_{ss} = -1.6$ [superseded] and the accompanying $w^F_{ss}$,
+$w^N_{ss}$, $\tau^G_{ss}$ of \citealt{lemoine2019frbdf}, eqs.~123--125); the current
+values are listed in Appendix~\ref{app:parameters}, which is generated from the compiled
+model.  The substitution is not cosmetic.  Australia's transfer-to-GDP ratio is roughly
+half the French one, and because the household transfer leg below is written as an
+income \emph{elasticity} --- the rule's deviation divided by $\tau^G_{ss}$ --- a smaller
+$\tau^G_{ss}$ mechanically doubles the loop gain from the transfer rule back into
+consumption at any given loading.  That arithmetic, not a preference, is what sets the
+loading in \eqref{eq:tr_H_fiscal_leg}.
+
+\paragraph{The transfer rule now reaches household income.}
+Until the 2026-08-08 household-income pass, the debt-stabilising rule cut transfers that
+no household felt: $\tau^G$ entered the sector accounts but the household transfer-income
+gap $\widehat{tr}^H$ of Section~\ref{sec:households} never read it, so fiscal
+consolidation was costless in the demand block [superseded].  Every reference model
+routes the fiscal instrument into the income that consumption reads --- by full identity
+in ECB-BASE and ECB-MC, through effective rates and bases in FR-BDF's household account
+(\citealt{lemoine2019frbdf}, §4.10).  The transfer-income gap now carries the leg
+
+\begin{equation}
+  \label{eq:tr_H_fiscal_leg}
+  \widehat{tr}^H_t
+  \;\supset\;
+  (1-\rho_{tr})\,\alpha_{tr,\tau G}\,
+  \frac{\tau^G_{t-1} - \tau^G_{ss} - \tau^{G,res}_{t-1}}{\tau^G_{ss}},
+\end{equation}
+
+with three deliberate features.  The division by $\tau^G_{ss}$ makes the loading a
+transfer-income elasticity, whose theory value is unity.  The $(1-\rho_{tr})$ scaling
+imposes that elasticity on the \emph{level} of transfer income under the partial-adjustment
+form, rather than on the flow.  And $\tau^{G,res}$ is the resource-driven component of the
+rule, removed by exact linear superposition so that commodity windfalls continue to accrue
+as debt reduction rather than being recycled to households, consistent with the
+non-recycling evidence above; the superposition twins $(w^{G,res},\,\tau^{G,res})$ mirror
+\eqref{eq:transfer_rule} and \eqref{eq:govt_debt_identity} term for term.  A second AUSPAC,
+the fiscal component $\widehat{tr}^{H,fisc}$, is netted out of the forward
+permanent-income objects, so that transfers arriving purely from debt-stabilising timing
+move hand-to-mouth consumption but not the permanent-income anchor --- a Ricardian netting
+in the family's spirit.
+
+The size of $\alpha_{tr,\tau G}$ is a \textbf{consolidation-mix share}, and is set at
+$0.40$.  The theory value is unity --- all consolidation falling on household transfers,
+as FR-BDF can afford because French transfers are some sixteen per cent of GDP.  At
+Australia's much smaller transfer ratio the unit loading doubles the loop gain and the
+model is explosive, so the deployed value instead reproduces France's proven loop gain
+exactly ($(1-\rho_{tr})\alpha_{tr,\tau G}/\tau_{G}^{ss} = 3.08$ against FR-BDF's
+$3.125$) and reads as: forty per cent of a fiscal consolidation falls on household
+transfers, the rest on instruments households do not directly consume out of.
+[\textsc{superseded}: between 2026-08-08 and 2026-08-09 this parameter was disclosed as
+an unsettled \emph{placeholder} at $0.05$, set not by evidence but by a gate constraint
+--- at any meaningful size the full-MCE regime breached the nominal-response bound, whose
+headroom was then all but exhausted --- and was recorded as awaiting a ruling on how that
+bound should be priced against channel depth.  No ruling was needed: the tension was an
+artefact of where the nominal headroom had been spent, and the consumption re-wiring of
+Section~\ref{sec:c_target} returned it.  At $0.40$ the full-MCE CPI response is
+$-0.1376$~\%/quarter against the $0.15$ bound, and all three regimes pass.]  What was
+settled all along is the \emph{architecture}: consolidation is no longer costless.
+
+\paragraph{The sovereign risk premium and the live seam.}
+The financing block was, through the 2026-08-07 vintage, largely report-only [superseded];
+it now carries live fiscal arithmetic --- the debt identity \eqref{eq:govt_debt_identity},
+instrument revenue in \eqref{eq:govt_balance}, and the household transfer leg
+\eqref{eq:tr_H_fiscal_leg} --- alongside the pre-existing seam to the long yield.
+Net government wealth $w_G$ and the budget balance $b_G$ drive the
+sovereign risk premium,
+
+\begin{equation}
+  \label{eq:sov_premium}
+  cp^{gap}_t
+  \;=\; \rho_{cp}\,cp^{gap}_{t-1}
+  \;-\; \phi_{db}\,(w_{G,t-1} - w^G_{ss})
+  \;-\; \phi_{df}\,b_{G,t-1},
+\end{equation}
+
+which enters the ten-year yield alongside the term premium (Section~\ref{sec:term_structure}).
+The loop from spending, cyclical revenue, and the resource windfall through $b_G$, $w_G$,
+$cp^{gap}$, and $i^{10Y}$ is therefore live.  The honest qualifier is that its elasticities
+are imposed, not estimated, and economically negligible for Australia: the AU direct
+estimation delivers $\kappa_{sov} = -0.008$ ($t = -0.87$), wrong-signed and insignificant,
+with the AU two-year rate explaining 92\,per\,cent of the ten-year yield
+(\texttt{results\_sovereign\_premium.txt}).  Australia is AAA-rated and Australian
+Government Securities yields track global rates rather than domestic debt dynamics, so
+the $\phi_{db} = 0.30$, $\phi_{df} = 0.15$ loadings (the ECB-MC values) are retained
+for structural completeness but are economically trivial.
+
+Table~\ref{tab:financing} summarises the calibrated targets and sovereign-premium loadings.
+
+\input{tables/tab_financing}
+
+%% ============================================================================
+\subsubsection{Monetary Policy}
+\label{sec:monetary}
+
+\paragraph{The Taylor Rule on the Unemployment Gap}
+\label{sec:taylor}
+
+\paragraph{Variables.}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+Notation & Description & Units \\
+\midrule
+$i^{au}_t$            & RBA cash rate (level)                         & \%/quarter \\
+$i^{gap}_t$           & Cash-rate gap ($i^{au}_t - \trend\imath_t$)   & \%/quarter \\
+$\trend\imath_t$      & Neutral-rate anchor (slow-moving I(1))         & \%/quarter \\
+$\tilde\pi^{au}_t$    & CPI-inflation gap ($\pi^{au}_t - \trend\pi^{au}_t$) & \%/quarter \\
+$u^{gap}_t$           & Unemployment gap ($u_t - u^\star_t$)           & fraction \\
+$\varepsilon^i_t$     & Policy shock                                   & \%/quarter \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Endogenous policy rule.}
+The cash rate is set by an inertial Taylor rule written in deviation form.  The cash-rate
+gap smooths its own lag and leans against the lagged inflation gap and the lagged
+unemployment gap:
+
+\begin{equation}
+  \label{eq:taylor}
+  i^{gap}_t
+  \;=\; \lambda_i\,i^{gap}_{t-1}
+  \;+\; (1-\lambda_i)\,\bigl(\alpha_i\,\tilde\pi^{au}_{t-1}
+        - \beta_u\,(100\,u^{gap}_{t-1})\bigr)
+  \;+\; \varepsilon^i_t,
+\end{equation}
+
+and the realised cash rate adds the slow-moving neutral-rate anchor,
+
+\begin{equation}
+  \label{eq:i_anchor}
+  i^{au}_t = i^{gap}_t + \trend\imath_t,
+  \qquad
+  \trend\imath_t
+  = \lambda_{\bar\imath}\,\trend\imath_{t-1}
+  + (1-\lambda_{\bar\imath})\,i_{ss}
+  + \varepsilon^{\bar\imath}_t,
+\end{equation}
+
+with $i_{ss} = 1.0491$\,\%/quarter ($\approx 4.2$\,per\,cent annual) and a near-unit-root
+anchor ($\lambda_{\bar\imath} = 0.985$).  Nominal anchoring is carried by $\trend\imath$,
+not by the gap.
+
+Two design choices in \eqref{eq:taylor} are worth stating explicitly.  First, the
+\textbf{activity argument is the unemployment gap, not the output gap}.  This is the
+MARTIN convention \citep{cusbert2018martin}, matching the RBA's
+dual-mandate framing in which the labour-market Okun gap is the operational target.  The
+loading is the Okun-equivalent of the historical output-gap response,
+$\beta_u = \beta_i / |\text{okun}| = 0.0837/0.13 = 0.644$\,\%/quarter per percentage point,
+with the retained legacy estimate $\beta_i = 0.0837$; the fraction-class unemployment gap
+enters through an explicit $\times 100$ bridge,
+$\beta_u\,(100\,u^{gap}_{t-1})$.\footnote{\label{fn:betau_units}%
+The visible factor of one hundred is the two-class units bridge.  The unemployment gap is
+\emph{fraction-class} ($0.01 = 1$\,pp) while the inflation and rate gaps are
+\emph{percent-class} (already in \%/quarter).  The bridge was first applied as an implicit
+literal rescale ($\beta_u = 64.4 = 0.644 \times 100$, the 2026-07-03 units repair, after the % [superseded] the feature reference's own text (Appendix R, §1.-777)
+uncorrected value had ridden the percent/fraction seam at roughly $1/100$ effective strength
+--- an output response of approximately nil); the model now carries the bridge explicitly in
+the equation with the native value $\beta_u = 0.644$, a bit-identical re-expression.  The rule
+delivers $0.644$\,\%/quarter per one-percentage-point rise in unemployment
+($\approx 2.6$\,pp annual), the MARTIN-class response.  $\beta_i$ is declared and retained for
+documentation but enters no live equation.}  Second, the rule
+is \textbf{heavily inertial}: $\lambda_i = 0.9576$ implies a half-life of roughly sixteen
+quarters, so a transitory demand shock is met by a gradual, persistent rate path rather
+than a sharp adjustment.  The inflation loading $\alpha_i = 0.3001$ is an AU OLS estimate
+(the Metropolis--Hastings posterior was $\approx 0.279$); an optional \texttt{STRONG\_TAYLOR}
+robustness flag raises the live loading to $1.04$ to verify the Taylor principle, but the
+production rule uses the estimate and the flag defaults off.
+
+Table~\ref{tab:taylor_rule} records all rule parameters, their values, and their status.
+
+\input{tables/tab_taylor_rule}
+
+\paragraph{Three-Regime Gating}
+\label{sec:three_regimes}
+
+The Taylor rule itself is identical across the three expectation regimes
+(Section~\ref{sec:overview}): REGIME\,=\,0 (production VAR), REGIME\,=\,1 (full-MCE),
+and REGIME\,=\,2 (HYBRID).  What differs across regimes is how households and firms form
+expectations about the future path of the cash rate --- and therefore how much of the
+monetary impulse is front-loaded into asset prices on impact.  In the backward production
+VAR regime, monetary transmission runs entirely through realised rates and the
+error-correction mechanics of the demand blocks.  In the two forward regimes, three
+present-value objects ($pv_i$, $pv^{uip}$, $pv_{r,lh}$; the long yield, the UIP
+cumulant, and the mortgage rate present value) are forward-looking, and announced future
+rate changes move asset prices before they materialise.
+
+The quantitative consequence is documented in Table~\ref{tab:monetary_irf}: the output-gap
+trough is $-0.530$\,per\,cent under the production VAR, $-0.508$\,per\,cent
+under the default HYBRID regime and $-0.587$\,per\,cent under full-MCE, at broadly the
+same horizon --- a spread of $0.079$\,pp whose \emph{ordering} carries a tested,
+regime-consistent mechanism since the 2026-08-14 re-adjudication
+(Section~\ref{sec:properties}).  The
+unemployment-gap column shows that REGIME\,=\,1 (full-MCE) still produces much
+the smallest unemployment response ($+0.275$\,pp at Q8) \emph{despite} its deepest output-gap
+trough, because employment is a forward-looking PAC block under REGIME\,=\,1 and looks
+through the transitory shock; under the two backward-employment regimes (VAR and HYBRID)
+the employment PAC error-corrects mechanically to $+0.454$ to $+0.486$\,pp at Q11--Q12.
+
+\input{tables/tab_monetary_irf}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{irf_monetary}
+  \caption{Impulse responses to a 100 basis-point monetary tightening (production VAR regime,
+  REGIME\,=\,0).  Impulse $\varepsilon^i$ scaled to deliver $+0.25$\,\%/quarter impact on the
+  cash rate; 40-quarter horizon.  The three panels show the output gap, real GDP, and the
+  exchange rate gap.  Peaks are consistent with \texttt{CURRENT\_IRF\_PINS.txt}.}
+  \label{fig:irf_monetary}
+  \par\vspace{4pt}
+  \noindent\small\textit{Note:} A \emph{negative} $s^{gap}$ denotes AUD appreciation
+  ($s$ up equals depreciation), the convention used throughout this paper and in
+  \texttt{archive/pins/CURRENT\_IRF\_PINS.txt}.
+  The long rate barely moves (its largest excursion is $-0.019$\,\%/q at Q12, with
+  $-0.018$ at Q15; the early response is a comparably small positive) because a transitory cash shock
+  leaves the ten-year yield almost unchanged under the expectations hypothesis with a
+  belief rate that mean-reverts more rapidly than the live rule.
+\end{figure}
+
+\paragraph{Optimal Control and the Unemployment Floor}
+\label{sec:optcontrol}
+
+Beyond the estimated inertial rule, the harness supports a finite-horizon
+optimal-control projection (forecast mode~3) that treats the cash-rate path as an object
+of choice.  The per-quarter loss penalises the inflation gap, the activity gap, and the
+change in the cash rate:
+
+\begin{equation}
+  \label{eq:loss}
+  L
+  \;=\; \sum_{h=1}^{H} \beta^{h-1}
+  \Bigl[
+    w_\pi\,(\pi^{gap}_h)^2
+    + w_y\,(act^{gap}_h)^2
+    + w_{\Delta i}\,(\Delta i_h)^2
+    + w_i\,(i^{gap}_h)^2
+  \Bigr],
+\end{equation}
+
+with discount $\beta = 0.99$ and horizon $H = 120$ quarters.  The activity target
+$act^{gap}$ is the unemployment gap by default (an output-gap variant is available),
+following the same MARTIN convention as the estimated rule.  Because each target is
+affine in the control vector $e$ (the deviation of the policy shock from the Taylor rule),
+the loss is convex-quadratic in $e$ and the interior optimum is closed-form: no
+forward-solver iteration is required.
+
+The three-regime toggle enters through the multiplier matrices.  Under REGIME\,=\,0 the
+matrices are lower-triangular Toeplitz objects of the impulse-response multipliers ---
+agents do not pre-respond, and commitment versus discretion collapses.  Under REGIME\,=\,1
+and REGIME\,=\,2 the matrices are dense: an announced future rate change moves the economy
+today through model-consistent expectations, realising the forward-guidance channel.
+
+The optimal path can be constrained by two occasionally binding inequalities, each linear
+in the control and handled by the same bound-constrained quadratic programme
+(\texttt{quadprog}, active-set fallback).  The first is the conventional effective lower
+bound (ELB) on the instrument.  The second is an \textbf{unemployment floor} --- an
+outcome-bound that holds projected unemployment at or above a frictional minimum,
+mirroring the ELB symmetrically: where the ELB binds in busts when the rule wants to cut
+below zero, the unemployment floor binds in booms and holds back the optimal path so that
+projected unemployment does not fall below the frictional minimum.  On the buffer-stock
+reading of the labour market (Section~\ref{sec:labour}), excess labour demand is absorbed
+without ever-lower unemployment, providing the economic rationale for
+the floor as a hard constraint on the projected path rather than a smooth penalty.
+
+%% ============================================================================
+\subsubsection{Term Structure, WACC, and the Financial-Conditions Chain}
+\label{sec:finblock}
+
+\paragraph{The Term Structure: Expectations Hypothesis and Fix-C}
+\label{sec:term_structure}
+
+\paragraph{Variables.}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+Notation & Description & Units \\
+\midrule
+$pv_{i,t}$         & Present value of expected future short rates & \%/quarter \\
+$i^{10Y}_t$        & Ten-year government bond yield               & \%/quarter \\
+$tp_t$             & Term premium                                 & \%/quarter \\
+$cp^{gap}_t$       & Sovereign risk premium gap                   & \%/quarter \\
+$b^{i,gap}_t$      & Companion belief rate (cash-rate gap)        & \%/quarter \\
+$pv^{uip}_t$       & Forward UIP rate-differential present value  & \%/quarter \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Long-rate core.}
+The ten-year government bond yield is built on the expectations hypothesis: it is the
+present value of expected future short rates plus a term premium and a sovereign risk
+premium.  The PV recursion is
+
+\begin{equation}
+  \label{ref10:eq:pv_i}
+  pv_{i,t}
+  \;=\; (1-\kappa_{10})\,i^{au}_t
+  \;+\; \kappa_{10}\,\mathrm{E}_t[pv_{i,t+1}],
+  \qquad \kappa_{10} = 0.97,
+\end{equation}
+
+whose discount factor gives an effective duration of approximately ten years.  The long
+yield adds the term premium and the sovereign premium:
+
+\begin{equation}
+  \label{eq:longrate}
+  i^{10Y}_t
+  \;=\; pv_{i,t}
+  \;+\; tp_t
+  \;+\; cp^{gap}_t
+  \;+\; \varepsilon^{10Y}_t.
+\end{equation}
+
+In the production VAR regime $pv_i$ is a frozen companion-VAR present-value literal
+(deviation form, steady-state-exact); in the HYBRID and full-MCE regimes \eqref{ref10:eq:pv_i}
+is the genuine forward recursion.  The steady-state long rate is
+$i^{10Y}_{ss} = i_{ss} + tp_{ss} = 1.0491 + 0.30 = 1.349$\,\%/quarter
+($\approx 5.4$\,per\,cent annual).
+
+\paragraph{The term premium.}
+The premium mean-reverts to its steady state and now carries two additional forcing legs
+--- a domestic cyclical term and a US spillover:
+
+\begin{equation}
+  \label{eq:term_premium}
+  tp_t
+  \;=\; \rho_{tp}\,tp_{t-1}
+  \;+\; (1-\rho_{tp})\,tp_{ss}
+  \;+\; \beta_1^{tp}\,\gap{y}^{au}_{t-1}
+  \;+\; \beta_2^{tp}\,\mathit{ustp}^{gap}_t
+  \;+\; \varepsilon^{tp}_t,
+\end{equation}
+
+where $\mathit{ustp}^{gap}$ is a calibrated AR(1) US term-premium gap.  The AU OLS estimate on the proxy $tp_t = i^{10Y}_t/4 - i^{au}_t$ is $\hat\rho_{tp} = 0.8662$
+($t = 20.6$, $R^2 = 0.767$, $N = 131$, 1993:Q1--2025:Q4; \texttt{results\_term\_premium.txt}),
+which re-confirms the pre-existing live model value $\rho_{tp} = 0.8807$ (\texttt{au\_pac.mod} L1260)
+left unchanged; the implied sample-mean spread is $0.18$\,\%/q, but $tp_{ss}$ is left
+calibrated at $0.30$\,\%/q because the term premium is latent relative to the observable
+yield-curve spread and the sample-mean would not capture the structural level.  Both new
+forcing legs vanish at steady state, so $tp_{ss}$ and the steady-state long rate are
+preserved.  The US pass-through $\beta_2^{tp} = 0.30$ is calibrated rather than estimated,
+for want of a clean AU latent term-premium series and because FRED's ACM decomposition was
+unavailable at estimation.  The domestic cyclical loading is $\beta_1^{tp} = 0$.  It was
+carried at $1.0$ until 2026-08-10 on a calibration that had never been estimated; direct
+estimation on the same $tp$ proxy (\texttt{results\_financial\_block\_xm.txt}, S4) returns a
+\emph{negative} point estimate at every realised-gap horizon and sample --- $-1.51$ on
+$\hat{y}_{t-1}$ ($t = -1.57$), $-0.48$ contemporaneously, $-2.00$ pre-COVID --- against the
+positive value imposed, and nothing is significant at any horizon.  Australia's term premium
+does not price the domestic cycle measurably, so the loading is set to zero rather than
+recalibrated; the counter-cyclical premium the model does carry is $\chi^{10Y}_{pv}$ on the
+\emph{expected} labour-gap path, which is unaffected.
+
+\paragraph{The belief rate and Fix-C.}
+The long rate is only as well-behaved as the companion belief rate that feeds $pv_i$ in
+the production regime.  That belief rate is a monotone AR(1) with persistence
+$a_{1,i} = 0.85$:
+
+\begin{equation}
+  \label{eq:belief_rate}
+  b^{i,gap}_t
+  \;=\; a_{1,i}\,b^{i,gap}_{t-1}
+  \;+\; \alpha_i^{bel}\,b^{\pi}_{t-1}
+  \;-\; \beta_u^{bel}\,\bigl(100\,b^{u}_{gap,t}\bigr)
+  \;+\; \varepsilon^i_t,
+  \qquad a_{1,i} = 0.85,\quad a_{2,i} = 0.
+\end{equation}
+
+This design --- ``Fix-C'' --- addresses a resonance in the companion rate.  An earlier
+AR(2) specification put a reversal ($a_{2,i} > 0$) into the belief path, which, compounded
+through the present value, \emph{collapsed} the ten-year yield; Fix-C replaced that with
+the single, monotone decay.  The live Taylor rule persists at $\lambda_i = 0.9576$; the
+belief rate is the distinct $a_{1,i} = 0.85$.  This dual persistence is a deliberate
+departure from the FR-BDF/ECB-MC belief--live-consistency convention, under which the
+companion reproduces the model's own rule.  The reason is a second resonance: a
+belief rate as persistent as the live rule would feed a large forward present value of the
+rate gap into the UIP cumulant, blowing up the exchange-rate and re-igniting the
+$i^{gap} \!\to\! pv^{uip} \!\to\! s^{gap} \!\to$ trade $\!\to\! \gap{y} \!\to$ Taylor
+loop.  Detuning the belief to $a_{1,i} = 0.85$ breaks that loop while leaving the live
+rule at its estimated persistence.  The bounded-MCE family of ECB-(RE)BASE
+\citep{adjemian2024ecbrebase} motivated the fix: the normalised UIP weight and the monotone
+belief rate are that paper's prescription for keeping hybrid and MCE solutions bounded.
+
+The forward UIP object that the exchange-rate block reads is written in normalised
+discounted-average form:
+
+\begin{equation}
+  \label{ref10:eq:pv_uip}
+  pv^{uip}_t
+  \;=\; (1-\beta_{uip})\,\bigl[(i^{au}_t - \trend\imath_t)
+        - (i^{us}_t - \trend\imath^{us}_t)\bigr]
+  \;+\; \beta_{uip}\,\mathrm{E}_t[pv^{uip}_{t+1}],
+  \qquad \beta_{uip} = 0.92.
+\end{equation}
+
+The $(1-\beta_{uip})$ prefactor makes $pv^{uip}$ a discounted average of the rate
+differential rather than an unscaled cumulative sum: without it, the near-unit-root belief
+persistence implies a cumulant roughly $8 \times$ the contemporaneous rate gap, which would
+amplify the FX response explosively.  The normalisation, together with the
+$a_{1,i} = 0.85$ monotone belief, bounds the spot AUD response to a modest multiple of
+the rate differential.  The FX-strength loading $\alpha_{s,uip} = 0.0185$ further
+confines the FX resonance to the product of the bounded present value and the small
+loading.
+
+Table~\ref{tab:term_structure} collects all term-structure, belief-rate, and bank-rate
+parameters.
+
+\input{tables/tab_belief_rate}
+
+\paragraph{The Bank-Rate Complex: Mortgage and Deposit Rates}
+\label{sec:bankrates}
+
+The long yield and the cash rate anchor the household bank-rate complex.  The mortgage
+(bank lending) rate reprices toward a blended cash/long anchor:
+
+\begin{equation}
+  \label{eq:mortgage_rate}
+  i^{LH}_t
+  \;=\; \rho_{LH}\,i^{LH}_{t-1}
+  \;+\; (1-\rho_{LH})\,\bigl(\omega_{LH}\,i^{au}_t
+        + (1-\omega_{LH})\,i^{10Y}_t
+        + \mathit{spread}_{LH}\bigr)
+  \;+\; \varepsilon^{LH}_t.
+\end{equation}
+
+The AU-specific feature is the cash-rate weight $\omega_{LH} = 1$: Australian mortgages are
+predominantly variable-rate, so the mortgage anchor is the cash rate alone.  This is both the
+institutional prior and what the data say once the right rate is used.  The weight was
+carried at $0.8829$ until 2026-08-10, estimated on RBA F5 \texttt{FILRHLBVS} --- the posted
+\emph{standard} variable rate, a list price that Australian banks discount heavily.  It
+overstates the rate actually paid on outstanding owner-occupier housing credit (RBA F6
+\texttt{FLRHOOTA}) by $2.19$\,percentage points annualised, comparable to the entire spread
+being estimated.  On that vintage neither anchor leg was identified (cash $t = +1.26$,
+ten-year $t = +1.13$), so $0.8829$ was a ratio of two insignificant coefficients.  On the
+discounted vintage (\texttt{FILRHLBVD}, $N = 86$) the cash leg is significant ($t = +2.10$)
+and the ten-year leg is wrong-signed and insignificant ($t = -0.18$), implying
+$\omega_{LH} = 1.04$; on the outstanding vintage ($N = 25$) the same pattern gives $1.11$
+(cash $t = +8.08$).  Re-deriving the other two under $\omega_{LH} = 1$ on the discounted
+vintage gives smoothing $\rho_{LH} = 0.7917$ ($t = +11.48$) and a spread
+$\mathit{spread}_{LH} = 0.6183$\,\%/q ($\approx 2.5$\,per\,cent annual); the smoothing is
+essentially unmoved from the superseded $0.7996$, so Australia's slow mortgage repricing is a
+property of the data rather than of the bad vintage.  Anchoring
+the mortgage rate on the ten-year rate alone ($\omega_{LH} = 0$) would leave the household
+cash-flow channel structurally inactive: because a transitory cash-rate shock barely moves the
+ten-year under the expectations hypothesis, that design delivers only about $0.001$\,\%/q
+mortgage-rate response per 100\,basis-point tightening.  With the cash anchor the same
+tightening moves $i^{LH}$ by $\approx +0.15$\,\%/q at Q9, activating the variable-rate
+cash-flow chain.
+
+The deposit rate $i^{dep}$ takes the same blended-anchor form with a below-cash margin
+($\omega_{dep} = 0.70$, $\mathit{spread}_{dep} = -0.15$\,\%/q, $\rho_{dep} = 0.80$,
+all calibrated).  It feeds the deposit-interest-income offset in the consumption block
+(Section~\ref{sec:finblock_dsr}).
+
+\paragraph{WACC Decomposition and the Real User Cost}
+\label{sec:wacc}
+
+The cost of capital entering the business-investment FOC decomposes into three funding
+sources, each a blend of the cash rate and the ten-year yield:
+
+\begin{equation}
+  \label{eq:wacc_comp}
+  i^j_t
+  \;=\; \omega_j\,i^{au}_t
+  \;+\; (1-\omega_j)\,i^{10Y}_t
+  \;+\; s^j_t,
+  \qquad j \in \{COE,\,LB,\,BBB\},
+\end{equation}
+
+\begin{equation}
+  \label{ref10:eq:wacc}
+  wacc_t
+  \;=\; w_{COE}\,i^{COE}_t
+  \;+\; w_{LB}\,i^{LB}_t
+  \;+\; w_{BBB}\,i^{BBB}_t.
+\end{equation}
+
+The FR-BDF funding weights ($w_{COE} = 0.50$, $w_{LB} = 0.30$, $w_{BBB} = 0.20$;
+\citealt{lemoine2019frbdf} eq.~100) are retained calibrated because AU corporate-finance-mix
+data are sparse pre-2000, but they are consistent with ABS 5232 corporate-funding share
+ranges.  Each AU leg carries a substantial cash-rate share: the bank-loan anchor has
+$\omega_{LB} = 0.5188$ (the live value, a modest upward adjustment on the RBA F5
+regression-implied $a_2/(a_2+a_3) = 0.4702$; $\hat a_2 = 0.2297$, $\hat a_3 = 0.2588$,
+$R^2 = 0.98$, $N = 106$; \texttt{results\_corp\_rate\_anchor.txt}), reflecting the
+variable-rate share of the AU large-business loan book.  The equity and BBB cash shares
+($\omega_{COE} = 0.15$, $\omega_{BBB} = 0.10$) are calibrated long-duration.
+
+The WACC is Fisher-deflated and Jorgenson-adjusted into the real user cost of capital:
+
+\begin{equation}
+  \label{eq:uc_k_s10}
+  uc^k_t
+  \;=\; (wacc_t - \trend\pi^{au}_t)
+  \;+\; 100\,\delta_K
+  \;-\; (\pi^{IB}_t - \pi^{Q,dom}_t)
+  \;+\; \alpha_{CIT}\,\tau^{CIT}_{gap,t},
+\end{equation}
+
+with depreciation $\delta_K = 0.0134$/quarter (scaled by one hundred to convert from a
+fraction to \%/quarter).  The relative-price term uses the ex-mining domestic VA-price
+deflator $\pi^{Q,dom}$ rather than the aggregate VA price, so a terms-of-trade windfall
+that lifts mining export prices does not spuriously spike the non-mining user cost.
+
+Table~\ref{tab:wacc_accel} gives full WACC and leverage-accelerator estimates.
+
+\input{tables/tab_wacc_accel}
+
+\paragraph{The NFC Leverage Accelerator}
+\label{sec:leverage_accel}
+
+Linking corporate spreads directly to the domestic output gap is unsupported on Australian
+data: a contemporaneous regression of the A-rated spread on the output gap delivers
+$\kappa_{spread} \approx +0.07$ ($t \approx 1.7$), and the BBB result is similarly
+wrong-signed ($t \approx 0.9$; $\mathrm{corr}(s^{BBB}, \gap{y}) \approx +0.10$;
+\texttt{results\_nfc\_accelerator.txt}).  Australian corporate spreads are driven by global
+credit-cycle dynamics rather than the domestic output gap.
+
+The accelerator is instead keyed onto a business-credit leverage gap (RBA D2
+business-credit-to-output, HP-detrended), which is a cyclical AR(1):
+
+\begin{equation}
+  \label{eq:lev_gap}
+  \mathit{lev}^{\mathit{nfc}}_{gap,t}
+  \;=\; \rho_{lev}\,\mathit{lev}^{\mathit{nfc}}_{gap,t-1}
+  \;+\; \alpha_{lev,y}\,\gap{y}^{au}_{t-1}
+  \;+\; \varepsilon^{lev}_t,
+\end{equation}
+
+and the two spreads load positively on the lagged leverage gap:
+
+\begin{equation}
+  \label{eq:spread_lb}
+  s^{LB}_t
+  \;=\; (1-\rho_{LB})\,s^{LB}_{ss}
+  \;+\; \rho_{LB}\,s^{LB}_{t-1}
+  \;+\; \kappa^{LB}_{lev}\,\mathit{lev}^{\mathit{nfc}}_{gap,t-1}
+  \;+\; \varepsilon^{LB}_t,
+\end{equation}
+
+\begin{equation}
+  \label{eq:spread_bbb}
+  s^{BBB}_t
+  \;=\; (1-\rho_{BBB})\,s^{BBB}_{ss}
+  \;+\; \rho_{BBB}\,s^{BBB}_{t-1}
+  \;+\; \kappa^{BBB}_{lev}\,\mathit{lev}^{\mathit{nfc}}_{gap,t-1}
+  \;+\; \varepsilon^{BBB}_t.
+\end{equation}
+
+All four loadings are right-signed and significant (estimated: $\rho_{lev} = 0.9247$, $t = 30.8$;
+$\alpha_{lev,y} = 0.6433$, $t = 2.8$; $\kappa^{LB}_{lev} = 0.0115$, $t = 3.2$;
+$\kappa^{BBB}_{lev} = 0.0191$, $t = 3.0$; \texttt{results\_nfc\_leverage.txt}).  The live
+model values are $\rho_{lev} = 0.9340$ and $\alpha_{lev,y} = 0.4971$
+(\texttt{au\_pac.mod} L1356--1357; calibrated adjustment post-estimation).  The
+accelerator now closes with the correct economics: an expansion raises leverage, leverage
+widens spreads, the wider spreads raise the WACC, and the WACC damps business investment
+with a one-quarter lag.  This is the FR-BDF/wp1044 mechanism
+\citep{lemoine2019frbdf,dubois2026frbdf}, implemented on the AU spreads that actually
+price leverage rather than the acyclical domestic gap.
+
+\paragraph{The Endogenous Debt-Service Ratio and Deposit-Income Offset}
+\label{sec:finblock_dsr}
+
+\paragraph{The DSR.}
+The household debt-service-ratio gap --- previously an exogenous AR(1), which left the
+most distinctively Australian monetary channel (variable-rate debt service) structurally
+dead --- is now driven by the mortgage rate:
+
+\begin{equation}
+  \label{ref10:eq:dsr}
+  DSR^{gap}_t
+  \;=\; \rho_{DSR}\,DSR^{gap}_{t-1}
+  \;+\; (1-\rho_{DSR})\,d2y_{ss}\,(i^{LH}_t - i^{LH}_{ss})
+  \;+\; \kappa_{dsr,d2y}\,d2y^{gap}_t
+  \;+\; \varepsilon^{DSR}_t,
+\end{equation}
+
+estimated as the ECB-sanctioned cash-flow shape, with $\rho_{DSR} = 0.2897$ ($t = 3.8$,
+$R^2 = 0.84$, $N = 128$) and long-run slope $d2y_{ss} = 5.91$\,pp per \%/quarter
+(slope coefficient $\gamma = 4.20$, $t = 8.5$;
+\texttt{results\_dsr\_endogenous.txt}).  The implied annual debt-to-income is $1.48$
+--- exactly the raw-series mean and inside the RBA E2 range of 1.4--1.9 --- so the slope
+reproduces the RBA cash-flow arithmetic: a sustained 100\,bp annual rise in the mortgage
+rate lifts debt service by $1.48$\,pp of income.
+
+\paragraph{The deposit-income offset.}
+A symmetric asset-side cash-flow leg nets the borrower drain:
+
+\begin{equation}
+  \label{eq:dep_inc}
+  dep^{inc}_{gap,t}
+  \;=\; \rho_{dep,inc}\,dep^{inc}_{gap,t-1}
+  \;+\; (1-\rho_{dep,inc})\,dep2y_{ss}\,(i^{dep}_t - i^{dep}_{ss})
+  \;+\; \varepsilon^{dep}_t,
+\end{equation}
+
+with $dep2y_{ss} = 3.1939$ (four times the deposit-to-income ratio of $0.80$, from
+ABS 5232/5206) and $\rho_{dep,inc} = 0.2897$ (mirroring $\rho_{DSR}$).  Both gaps enter
+the live short-run consumption PAC in $\Delta$ form:
+
+\begin{equation}
+  \label{eq:dsr_consumption}
+  \Delta\ln c^{level}_t
+  \;\supset\;
+  \alpha_{DSR}\,\frac{DSR^{gap}_t - DSR^{gap}_{t-1}}{100}
+  \;+\;
+  \alpha_{dep}\,\frac{dep^{inc}_{gap,t} - dep^{inc}_{gap,t-1}}{100},
+\end{equation}
+
+where the division by one hundred is an explicit percent-to-fraction class seam (the
+consumption target is fraction-class while $DSR^{gap}$ is percentage-points-class).  The
+DSR loading $\alpha_{DSR} = -0.1006$ is estimated right-signed but insignificant
+($t = -0.38$, $N = 122$); the saver offset $\alpha_{dep} = 0.05$ is calibrated positive.
+We are candid on the limitation: the DSR \emph{mechanics} --- the RBA cash-flow
+arithmetic, the $d2y_{ss}$ slope, the mortgage-rate transmission, the deposit-income
+netting --- are honest and scenario-usable, but the DSR-to-consumption margin itself is
+weakly identified on macrodata alone.
+
+Table~\ref{tab:dsr} summarises the DSR and deposit-income parameters.
+
+\input{tables/tab_dsr}
+
+\paragraph{Signature Dynamics of the Financial-Conditions Chain}
+\label{sec:termschedule_irf}
+
+The block's signature impulse is a 100\,basis-point term-premium shock
+($\varepsilon^{tp}$, scale $5.0$, production VAR), which raises the long rate
+one-for-one on impact and transmits a contractionary financial impulse without any
+movement in the cash rate.  Real GDP troughs at $-0.350$\,per\,cent at Q9, the output
+gap at $-0.269$\,per\,cent at Q8, business-investment growth reaches $-0.669$\,per\,cent
+at Q5, and the exchange rate appreciates by $1.54$\,per\,cent at Q6 ($s^{gap} = -1.540$\,per\,cent; negative values denote AUD appreciation under the model's $s^{gap}$ sign convention)
+\citep[\texttt{CURRENT\_IRF\_PINS.txt};][]{rba2024smp}.  The chain
+is exactly the one the WACC decomposition wires up: a higher long rate lifts every blended
+funding cost, raises the real user cost, and damps business investment, which propagates to
+output and the gap; the higher long rate also appreciates the AUD through the UIP block.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{irf_term_prem}
+  \caption{Impulse responses to a 100 basis-point term-premium shock (production VAR regime,
+  REGIME\,=\,0).  Impulse $\varepsilon^{tp}$ scaled at $5.0$ (five times the $0.05$\,\%/q
+  calibrated shock standard deviation); 40-quarter horizon.}
+  \label{fig:irf_term_prem}
+  \par\vspace{4pt}
+  \noindent\small\textit{Note:} The term-premium shock lifts the ten-year yield
+  one-for-one on impact while leaving the cash rate unchanged, cleanly identifying the
+  cost-of-capital channel.  The WACC raises the real user cost $uc^k_{gap}$, which damps
+  business investment and propagates to output.  The leverage accelerator provides a mild
+  stabilising feedback: the cyclical downturn lowers leverage and partly narrows spreads.
+\end{figure}
+
+For context, Figure~\ref{fig:irf_govt} shows the signature fiscal impulse: a 1\,pp
+(fraction-class, $=0.01$) shock to government-consumption growth delivers an output-gap
+peak of $+0.426$\,per\,cent at Q5, with
+the exchange rate moving only mildly ($s^{gap} = -0.324$\,per\,cent at Q13) and CPI
+essentially unchanged.  The muted price and currency responses confirm that the
+transmission is supply-side through the own-production route, not a conventional demand
+boom.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{irf_govt}
+  \caption{Impulse responses to a 1\,pp (fraction-class, $=0.01$) shock to government-consumption
+  growth (production VAR regime, REGIME\,=\,0); 40-quarter horizon.}
+  \label{fig:irf_govt}
+  \par\vspace{4pt}
+  \noindent\small\textit{Note:} The spending shock transmits primarily through the
+  own-production of non-market public-services output (own-production loading
+  $\theta_{g,\text{nmk}} = 0.6292$; \eqref{eq:theta_gnmk}).  The balanced-budget
+  income-netting offsets private consumption on impact, producing a modest aggregate
+  demand multiplier.
+\end{figure}
+
+\paragraph{Reference Models and Limitations}
+\label{sec:finblock_limits}
+
+The term structure \eqref{ref10:eq:pv_i}--\eqref{eq:longrate}, the forward UIP present value
+\eqref{ref10:eq:pv_uip}, and the blended-anchor lending rate \eqref{eq:mortgage_rate} are direct
+ports of the FR-BDF financial block \citep[Lemoine et al. 2019, \S4.8]{lemoine2019frbdf}.
+The deliberate AU departure is the dual persistence of Section~\ref{sec:term_structure}:
+detuning the belief rate from the live rule breaks the FR-BDF belief--live-consistency
+convention to bound the FX/rate resonance, a trade-off the FR-BDF single-regime design
+never has to make.  The Taylor rule on the unemployment gap follows MARTIN
+\citep{cusbert2018martin}; the heavy variable-rate mortgage pass-through
+($\omega_{LH} \approx 0.88$) is the distinctively Australian cash-flow channel.
+
+Three limitations are disclosed.  First, the long-rate repair is partial: the production
+ten-year yield still moves only $+0.019$\,\%/q per 100\,bp because the belief rate is
+less persistent than the live rule.  A fully consistent belief would move the long rate
+more but would re-open the FX resonance; the model accepts the partial-repair trade-off
+and documents it.  Second, several term-premium legs ($tp_{ss}$, $\beta_1^{tp}$,
+$\beta_2^{tp}$, $\rho_{ustp}$) are calibrated or adopted rather than estimated: only
+the AR(1) persistence $\rho_{tp}$ is AU-identified.  Third, the forward-regime FX
+responses reflect a shared-coefficient artefact: the UIP loadings were calibrated for the
+production VAR, so the HYBRID/MCE exchange-rate peaks are close to the VAR's rather than
+the larger jump a regime-specific re-calibration would deliver.  None of these compromises
+the headline property the block delivers: endogenous, inertial, long-run-neutral
+stabilisation with a live Australian variable-rate cash-flow channel, extensible to
+explicit optimal-control policy design.
+
+\FloatBarrier

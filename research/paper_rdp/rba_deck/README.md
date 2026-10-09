@@ -1,3 +1,8 @@
+> ⛔ **WITHDRAWN 2026-10-09 (row DB6.2, register §1.-777).** This July 2026 deck describes the levels model (AU-PAC), now the frozen
+> feature reference, not the model of record (the dd model, `auspac/`). Its equations, dimensions and impulse responses are the
+> reference's. Do not present it as AUSPAC. The current description is the RDP (`documentation/rdp/`, Sections 2-12) and
+> `auspac/KNOWN_LIMITATIONS.md`; a deck for the model of record would be rebuilt from Sections 2 and 11.
+
 # AU-PAC — RBA briefing deck
 
 A 31-slide technical briefing on the AU-PAC model for RBA colleagues:

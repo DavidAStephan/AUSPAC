@@ -59,6 +59,7 @@ GUARDS=(
                              #    under auspac/ and data/ (the env file and auspac_paths.m are the two documented defaults).
   check_rulings_index        # RIDX ⭐ ADDED 2026-10-07 (row DB6.6): the rulings index regenerates; its origin count may not fall.
   check_known_limitations    # KL ⭐ ADDED 2026-10-07 (row DB6.3): KNOWN_LIMITATIONS.md regenerates byte-identically.
+  check_dd_appendices        # DD-APP ⭐ ADDED 2026-10-09 (row DB6.2, register §1.-777): the RDP's Appendices B-D for the model of record regenerate byte-identically.
   check_data_dictionary      # DICT ⭐ ADDED 2026-10-09 (row DB7.5, register §1.-769): data/DATA_DICTIONARY.md regenerates byte-identically from the manifest and the readers.
   check_readme_names         # README-NAMES ⭐ ADDED 2026-10-07 (row DB6.4): every backticked name in the manual exists.
   check_dd_description       # DD-DESC ⭐ ADDED 2026-10-07 (row DB6.1): the generated model description regenerates byte-identically.

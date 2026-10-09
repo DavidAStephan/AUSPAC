@@ -1,509 +1,468 @@
-%% S06_investment.tex — Section 6: Business Investment
-%% Sources: paper_sections/08-business-investment.md,
-%%          paper_sections/26-appendix-G-businv-pac-rejection.md (main findings only),
-%%          paper_artifacts/table_7_business_inv_wp1044.txt,
-%%          paper_artifacts/table_9_bi_exploration.txt,
-%%          dynare/au_pac.mod (model equations and parameter block),
-%%          dynare/pins/CURRENT_IRF_PINS.txt.
+%% S06_investment.tex — Section 6: Business Investment, the model of record (auspac/, blob 77c2f1ad9268). Row DB6.2 (R193, §1.-777).
+%% Sources: AUSPAC_MODEL_DESCRIPTION.md §1.2/§1.4/§1.11; auspac/blocks/{business_inv,mining,financial}_block_report.txt; evidence/db2/
+%% {anchor_tests.md, ec_profile_business_inv.txt}; auspac/probes/class_table_report.txt; auspac/scenario/DISCLOSURES.txt. Values checked
+%% with auspac/aux/model_facts.py (FRESH) on 2026-10-09. The reference's section: appendix/reference/R06_investment.tex.
 
 \section{Business Investment}
-\label{sec:investment}
+\label{sec:dd_investment}
 
-Business investment is the rate-sensitive component of aggregate demand and the flow that
-accumulates the productive capital stock. In AUSPAC the aggregate non-dwelling business
-investment level is a share-weighted composite of two structurally distinct legs:
-
-\begin{equation}
-  \label{eq:ib_aggregate}
-  \ln IB^{lev}_t \;=\; w^{ib}_{\secnm}\,\ln IB^{\secnm}_t \;+\; w^{ib}_{\secm}\,\ln IB^{\secm}_t,
-  \qquad w^{ib}_{\secnm} = 0.79,\quad w^{ib}_{\secm} = 0.21,
-\end{equation}
-
-where $\ln IB^{\secnm}$ is non-mining-market investment and $\ln IB^{\secm}$ is mining
-investment.\footnote{The flow-share weights are derived from ABS 5204 Table~64, non-dwelling
-GFCF by sector, FY2022--23 chain volumes \citep{abs2024na}. They differ from the capital-stock
-shares ($w^k_{\secm} = 0.247$) because the mining industry runs high depreciation and replacement
-spending relative to its share of the standing stock.} The non-mining-market leg is the subject
-of this section. It is a polynomial adjustment-cost (PAC) error-correction equation that reads
-a real, blended weighted-average cost of capital (WACC), and it is the only margin through which
-monetary policy transmits to the desired capital stock. The mining leg is a thin, rate-insensitive
-error-correction equation driven by the commodity-price gap and is covered in Section~\ref{sec:trade}
-(open economy block). Because the mining share is 21~per~cent and its domestic-rate elasticity is
-zero --- the rate-term OLS coefficient is statistically insignificant ($t = 0.90$) with the wrong
-sign, so the term is dropped --- rate-insensitive mining capex \emph{damps} the aggregate monetary
-transmission. This is consistent with the muted business-investment channel found in Australian
-DSGE models \citep{mckibbin2015dsge}.
-
-Two design choices define the non-mining block and are developed below. First, the desired-investment
-target is anchored to the \emph{exogenous} effective-labour trend rather than to a capital-inclusive
-potential-output measure, so the capital stock does not feed back into the target and a permanent
-labour-supply or TFP shock raises output one-for-one. Second, the wp1044 PAC restriction is
-\emph{rejected} on Australian data --- even on the clean ex-mining investment series --- so the
-short-run parameters are imported from \citet{dubois2026frbdf} (Table~3.5.13, the Option-1
-fallback), with the AU-specific dynamic entering through the surrounding model, the AU shock
-variances, and the E-SAT belief VAR. The rejection is documented in full in Appendix~G; the main
-findings are reported in Section~\ref{sec:ib_rejection} below.
-
+Business investment is the expenditure component most sensitive to the policy rate in AUSPAC and
+the flow that accumulates the productive capital stock read by potential output
+(Section~\ref{sec:dd_supply}). The model carries it as two behavioural hosts with different
+economics. Non-mining business investment is a polynomial-adjustment-cost (PAC) host whose
+target is a capital-demand condition: desired investment scales with effective labour supply
+and falls with the user cost of capital, so monetary policy reaches it through the ten-year
+yield and the inflation anchor. Mining investment is a second PAC host whose target is a
+commodity cash-flow condition and which carries no interest-rate term. Aggregate business
+investment is their sum in chain-volume levels, $IB_t = IB^{\secm}_t + IB^{\secnm}_t$
+(\texttt{AU\_IB} $=$ \texttt{AU\_IB\_M} $+$ \texttt{AU\_IB\_NM}), and it is this sum that the
+class table scores as ``business investment''. Both hosts follow the PAC form of
+Appendix~\ref{app:pac}: a growth equation that error-corrects to a composite target, with
+momentum lags, an expectation of the target's future path and short-run legs. In regime R0 the
+expectation is the belief-VAR projection with loadings minted by Dynare's PAC machinery
+\citep{tinsley1993pac}; in MCE it is replaced by the $m{=}1$ forward recursion on the host's
+live target (Appendix~\ref{app:solution}); in HY the investment hosts keep the belief
+expectation while the financial block, and therefore the ten-year yield in the user cost, is
+forward-looking.
 
 %% ---------------------------------------------------------------------------
-\subsection{Investment Target and User Cost}
-\label{sec:ib_target}
+\subsection{Non-mining business investment}
+\label{sec:dd_investment_nm}
 
-\paragraph{Variables.}
-
-\begin{center}
-\small
-\begin{tabular}{l l l}
-\toprule
-Notation & Description & Units \\
-\midrule
-$\ln IB^{\secnm}_t$ & Non-mining business investment (log level) & fraction \\
-$\gap{\imath b}_t$ & Desired-investment target state & fraction \\
-$\gap{rKB}_t$ & Real user-cost state & fraction \\
-$\ell^{eff,cyc}_t$ & Effective-labour trend (exogenous) & fraction \\
-$\ln QN^{\secnm,cyc}_t$ & Non-mining-market potential output (de-drifted) & fraction \\
-$cg^k_t$ & Smoothed expected capital gain on capital goods & \%/quarter \\
-$rp^k_t$ & Relative price of business capital goods & percent \\
-$uc^k_t$ & User cost of capital & \%/quarter \\
-$uc^k_{gap,t}$ & User-cost gap ($uc^k_t - uc^k_{ss}$) & \%/quarter \\
-$wacc_t$ & Blended WACC & \%/quarter \\
-$\trend{\pi}^{au}_t$ & Trend inflation & \%/quarter \\
-$\pi^{IB}_t$ & Business-investment deflator inflation & \%/quarter \\
-$\pi^{Q,dom}_t$ & Ex-mining domestic VA-price inflation & \%/quarter \\
-$\tau^{CIT}_{gap,t}$ & Corporate-income-tax gap & \%/quarter \\
-\bottomrule
-\end{tabular}
-\end{center}
+\paragraph{Notation.} Write $ib_t = \ln IB^{\secnm}_t$ for the log level of non-mining business investment
+(\texttt{AU\_IB\_NM}); $o_t$ for the trend component of its target (\texttt{AU\_IB\_NM\_O}) and
+$\tgt{ib}_t$ for the full target (\texttt{AU\_IB\_NM\_TARGET}); $\gap{h}_t$ for the belief
+component (\texttt{AU\_IB\_NM\_HAT}); $\ell^{e}_t$ for log effective labour supply
+(\texttt{AU\_ELS\_L}, labour supply plus labour efficiency at the NAIRU); $\gap{r}^{k}_t$ for the
+user-cost gap (\texttt{AU\_RKB\_GAP}, in percentage points per quarter) and
+$uc_{ss}$ for the steady-state user cost (\texttt{au\_uc\_k\_ss}, per cent per quarter);
+$k_t = \ln K^{\secnm}_t$ for the log non-mining capital stock (\texttt{AU\_KB\_NM}); $q_t$ for the
+Tobin's-$q$ capital gap (\texttt{AU\_Q\_GAP}); $\gap{y}^{\secnm}_t$ for the non-mining output gap
+(\texttt{AU\_YHAT\_NM}); and $\gap{y}^{\secnm,dem}_t$ for the non-mining demand gap
+(\texttt{AU\_YHAT\_NM\_DEM}), the log gap of non-mining demand from its potential weighted by
+the non-mining output share.
 
 \paragraph{Target.}
-The desired level of non-mining investment error-corrects toward a CES capital-demand
-first-order condition: desired capital is proportional to non-mining-market potential output,
-scaled down by the elasticity-weighted real user cost. As a persistent state estimated
-inside the E-SAT belief-VAR auxiliary,
-
+The trend component of the target is effective labour supply with a unit elasticity,
 \begin{equation}
-  \label{eq:ib_target}
-  \gap{\imath b}_t \;=\; \rho_{ib}\,\gap{\imath b}_{t-1}
-  \;+\; (1-\rho_{ib})\bigl(\ln QN^{\secnm,cyc}_{t-1}
-    \;-\; \sigma_{\secnm}\,\gap{rKB}_{t-1}\bigr)
-  \;+\; \varepsilon^{var,ib}_t,
+  \label{eq:dd_investment_o}
+  o_t \;=\; c_{o} \;+\; \ell^{e}_{t-1} \;+\; \varepsilon^{o}_t ,
 \end{equation}
-
-with target persistence $\rho_{ib} = 0.694$ and the non-mining CES substitution elasticity
-$\sigma_{\secnm} = 0.5366$ estimated from the AU labour factor-demand first-order condition
-(Section~\ref{sec:supply}). The anchor is capital-inclusive potential $\ln QN^{\secnm,cyc}$,
-restored in the 2026-08-01 re-anchoring after a two-year interval in which the target read the
-purely exogenous effective-labour trend $\ell^{eff,cyc}$ (a device adopted to break a
-capital-to-output-to-target deepening loop, and superseded once the capital-gap accelerator
-below was given the user cost it needs). Long-run neutrality is preserved: with potential
-$\ln QN^{\secnm,cyc} = \alpha_{\secnm}k^{\secnm} + (1-\alpha_{\secnm})\ell^{eff}$, a permanent
-labour-supply or TFP shock still moves capital and output one-for-one. The
-belief-VAR auxiliary shock $\varepsilon^{var,ib}$ is declared for companion consistency but is
-not activated in the production shocks block, so the target law adds no double-counting relative
-to the realised GDP identity.
-
-\paragraph{User-cost state.}
-The user-cost state $\gap{rKB}$ is itself a persistent object driven by the real-WACC user-cost
-gap,
-
+where the constant $c_o$ (\texttt{au\_binv\_tar\_const}) is re-computed from the data at each
+vintage and the unit coefficient (\texttt{au\_binv\_scale}) is imposed, so desired investment
+grows with population, participation, hours and labour efficiency on the balanced growth path.
+The full target that the error correction acts on adds the user cost,
 \begin{equation}
-  \label{eq:rkb_hat}
-  \gap{rKB}_t \;=\; \rho_{rKB}\,\gap{rKB}_{t-1}
-  \;+\; a^{rKB}_{uc}\,\frac{uc^k_{gap,t-1}}{100}
-  \;+\; \varepsilon^{var,rKB}_t,
-\end{equation}
-
-with persistence $\rho_{rKB} = 0.162$. The division by one hundred is an explicit
-percent-to-fraction unit seam: $uc^k$ is a percent-class object (\%/quarter) while $\gap{rKB}$
-is fraction-class, consistent with the investment flow equation. The user-cost state evolves
-sluggishly relative to the WACC itself, reflecting the empirical finding that desired
-investment responds to a smoothed measure of the cost of capital rather than to its
-quarter-by-quarter fluctuations.
-
-The loading $a^{rKB}_{uc}$ is not free. Every reader of $\gap{rKB}$ treats it as the
-\emph{log} user cost --- the target above carries $-\sigma_{\secnm}\gap{rKB}$, which is
-\citeauthor{lemoine2019frbdf}'s $-\sigma\log r_{KB}$ (their eq.~63) --- so its long-run gain on
-$uc^k_{gap}$ must be $1/uc^k_{ss}$, giving
-\begin{equation}
-  \label{eq:arkb_derived}
-  a^{rKB}_{uc} \;=\; \frac{100\,(1-\rho_{rKB})}{uc^k_{ss}} \;=\; 33.875 .
-\end{equation}
-Until 2026-08-09 this was a free calibration set at $60$, which made the target respond to
-$1.77$ times the true movement in the log user cost. The correction is deliberately paired with
-the capital-gap repair in equation~\eqref{eq:ib_sr} below: the two errors offset almost exactly,
-so the long-run user-cost elasticity of capital moves only from $-0.812$ to its structural value
-$-\sigma_{\secnm}/(1-\alpha_{\secnm}) = -0.826$, while the \emph{decomposition} of that
-elasticity becomes derived rather than assumed.
-
-\paragraph{User cost of capital.}
-The user cost is a Jorgensonian real cost of capital, measured in \%/quarter:
-
-\begin{equation}
-  \label{eq:uc_k}
-  uc^k_t \;=\; \bigl(wacc_t - \trend{\pi}^{au}_t\bigr)
-  \;+\; 100\,\delta_K
-  \;-\; (1-\delta_K)\,cg^k_t
-  \;+\; \chi_{rpk}\,\frac{uc^k_{ss}}{100}\,rp^k_t
-  \;+\; \alpha_{CIT}\,\tau^{CIT}_{gap,t},
-\end{equation}
-
-where the capital-gain term is a backward smoother of the relative price of capital goods and
-$rp^k$ is that relative price in levels,
-\begin{equation}
-  \label{eq:cg_k}
-  cg^k_t = \rho_{cg}\,cg^k_{t-1} + (1-\rho_{cg})\bigl(rp^k_t - rp^k_{t-1}\bigr),
+  \label{eq:dd_investment_target}
+  \tgt{ib}_t \;=\; o_t \;+\; \sigma_w\,\gap{r}^{k}_{t-1},
   \qquad
-  rp^k_t = p^{IB}_t - p^{Q,\secnm}_t,
-  \qquad \rho_{cg} = 0.85 .
+  \sigma_w \;=\; -\frac{\sigma_{\secnm}}{uc_{ss}} \;=\; -0.2169 ,
 \end{equation}
+where $\sigma_w$ is \texttt{sigma\_nm\_w}, $\sigma_{\secnm} = 0.5366$ is the reference's CES
+elasticity of substitution between capital and labour in the non-mining market sector, and
+$uc_{ss} = 2.4739$. Dividing the percentage-point gap by the steady-state user cost turns it
+into a proportional deviation, $\mathrm{d}\ln uc \approx \gap{r}^{k}/uc_{ss}$, so
+$\sigma_w\gap{r}^{k}$ is the CES first-order condition $-\sigma\,\mathrm{d}\ln uc$ of
+\citet{lemoine2019frbdf} with the unit bridge written once, in the coefficient.
 
---- the real (Fisher-deflated) WACC plus physical depreciation ($\delta_K = 0.0134$/quarter,
-equivalent to approximately 5.4~per~cent per year at a quarterly PIM rate, scaled to \%/quarter
-by multiplying by one hundred), minus an expected capital gain, plus a relative-price level
-term, plus a corporate-tax wedge. The relative price $rp^k$ is measured against the
-\emph{non-mining market} VA price rather than the aggregate, so a commodity-driven
-terms-of-trade windfall does not spuriously move the non-mining user cost; it is stationary
-because $\pi^{IB}$ error-corrects to a domestic/import composite, so $rp^k$ converges on the
-real import price scaled by the imported share of capital goods ($1-\omega_{pib} = 0.322$).
-Smoothing the capital gain, weighting it $(1-\delta_K)$, and carrying the relative price as a
-\emph{level} are all reference-model forms: \citet{lemoine2019frbdf} eq.~65 multiplies the whole
-bracket by $P_{IB}/P_Q$, and the ECB-MC operational code multiplies by $\mathrm{ITD}/\mathrm{YED}$
-and weights its smoothed capital gain by $(1-\delta)$. The level term is live ($\chi_{rpk} = 1$).
-
-That last leg matters more in Australia than in the source models. AUSPAC prices business
-investment goods as $\omega_{pib}p^{Q}_{\secnm} + (1-\omega_{pib})p^{M}$ with
-$\omega_{pib} = 0.678$, so \emph{roughly a third of Australian business capital goods are
-imported}, and $rp^k$ converges on the real import price scaled by that share. Without the level
-term a permanent real depreciation raised the cost of capital goods permanently but reached
-desired capital only as a decaying $cg^k$ blip --- the exchange-rate-to-capital-goods channel was
-absent from the investment decision. With it, a ten per cent rise in $rp^k$ raises $uc^k$ by
-$0.247$\,\%/quarter and lowers desired capital by $8.3$ per cent, the unit-ish elasticity
-equations~(63) and~(65) of \citet{lemoine2019frbdf} imply.
-
-The cost is disclosed rather than hidden. Giving a permanent terms-of-trade shock a permanent
-hold on the relative price of capital goods gives it a permanent hold on the capital stock and
-hence on potential; because imported machines raise capacity without raising measured GDP in the
-quarter they are bought, and because the demand-versus-value-added reconciliation in this model
-is deliberately un-forced, aggregate demand does not fully follow potential up. A permanent
-level residual of $-0.029$ per cent therefore remains in the aggregate output gap under that one
-shock. It is a level wedge and not an instability: the transition matrix's largest eigenvalue is
-exactly unity, and the residual is flat from Q400 to Q6000.
-The CIT wedge $\alpha_{CIT}\,\tau^{CIT}_{gap}$ feeds the
-automatic-stabiliser cyclicality of the corporate tax: a boom that raises taxable income tightens
-the effective cost of capital, adding a built-in damping force. Its loading is the Jorgensonian
-comparative static rather than a calibration --- ECB-MC grosses the whole user cost up by
-$1/(1-\tau)$, so $\mathrm{d}uc/\mathrm{d}\tau = uc/(1-\tau)$ and
-$\alpha_{CIT} = uc^k_{ss}/(1-\trend{\tau}_{CIT}) = 3.534$ at $\trend{\tau}_{CIT} = 0.30$.\footnote{The
-business-investment deflator $\pi^{IB}$ enters through a small ECM with own error-correction
-loading $\alpha_{pib} = -0.086$, which is statistically insignificant and wrong-signed. The term
-is retained for the relative-price channel in $uc^k$ but its weak identification is disclosed.}
-
-\paragraph{Blended WACC.}
-The WACC is an explicit weighted average of three financing components:
-
+The PAC expectation is built from a two-component decomposition of the target, and that
+decomposition is not the one in equation~\eqref{eq:dd_investment_target}. The first component is
+the trend $o_t$, of kind \texttt{dd} (a trend forecast in differences). The second is the belief
+state
 \begin{equation}
-  \label{eq:wacc}
-  wacc_t \;=\; w_{COE}\,i^{COE}_t \;+\; w_{LB}\,i^{LB}_t \;+\; w_{BBB}\,i^{BBB}_t,
-  \qquad w_{COE} = 0.5,\quad w_{LB} = 0.3,\quad w_{BBB} = 0.2,
+  \label{eq:dd_investment_hat}
+  \gap{h}_t \;=\; \rho_{ib}\,\gap{h}_{t-1}
+  \;+\; (1-\rho_{ib})\bigl(\gap{y}^{\secnm}_{t-1} + \sigma_w\,\gap{r}^{k}_{t-1}\bigr)
+  \;+\; \varepsilon^{h}_t ,
+  \qquad \rho_{ib} = 0.694 ,
 \end{equation}
+which partially adjusts toward the non-mining output gap plus the user-cost term; it is the
+reference's target law (\texttt{rho\_ib\_aux\_w}) carried as a member of the block's belief VAR.
+Since row DB1.4 this component is of kind \texttt{dl}: its expectation forecasts the future
+\emph{changes} of $\gap{h}$, not its levels, as the mining host always did. The live target the
+error correction closes on reads $\gap{r}^{k}$ directly and has no expectation of its own; the
+consequence for the monetary response is set out under the limitations below.
 
-where $i^{COE}$, $i^{LB}$, and $i^{BBB}$ are the cost of equity, the A-rated firm-loan rate,
-and the BBB corporate-bond rate respectively. Each leg is a blend of the short rate and the
-ten-year government bond rate, augmented by a leverage-driven credit spread from the
-non-financial corporate financial accelerator (Section~\ref{sec:fiscal_monetary}). Because
-spreads respond to corporate leverage, an expansion that raises leverage widens spreads, raises
-the WACC, and damps investment with a one-quarter lag --- a partial financial-accelerator
-mechanism without the full Bernanke--Gertler--Gilchrist asset-pricing block.
-Leverage-dependent corporate spreads of this form are now family-standard rather than an
-AUSPAC idiosyncrasy: the largest investment-side change in the \citet{dubois2026frbdf}
-FR-BDF update is the adoption of loan and corporate-bond spreads written as an affine
-function of the corporate debt-to-equity ratio (their eq.~50), the same object the
-$\kappa_{lev}$ legs carry here.
-
-
-%% ---------------------------------------------------------------------------
-\subsection{Short-Run Dynamics: the PAC/ECM Flow Law}
-\label{sec:ib_sr}
-
-\paragraph{Short-run equation.}
-The non-mining business-investment level follows an error-correction law with two own-lags, a
-PAC expectation term, a contemporaneous non-mining output-gap accelerator, and the Tobin-$q$ capital-stock
-accelerator:
-
+\paragraph{The host.}
+Non-mining investment growth is
 \begin{equation}
-  \label{eq:ib_sr}
+  \label{eq:dd_investment_host}
   \begin{aligned}
-  \Delta\ln IB^{\secnm}_t
-  \;=\; {} &
-  b^{ib}_0\,\bigl(\gap{\imath b}_{t-1} - \ln IB^{\secnm}_{t-1}\bigr)
-  \;+\; b^{ib}_1\,\Delta\ln IB^{\secnm}_{t-1}
-  \;+\; b^{ib}_2\,\Delta\ln IB^{\secnm}_{t-2} \\
-  &+\; \PV^{ib,\secnm}_t
-  \;+\; b^{ib}_3\,\frac{\gap{y}^{\secnm,dem}_{t-1} - \gap{y}^{\secnm,dem}_{t-2}}{w^{qn}_{\secnm}}
-  \;+\; \lambda_{kacc}\bigl[(\ell^{eff}_{t-1} + \lambda^N_{t-1})
-        - \theta_{kq}\,\gap{rKB}_{t-1} - k^{\secnm}_{t-1}\bigr]
-  \;+\; \varepsilon^{ib,\secnm}_t.
+  \Delta ib_t \;=\; {} &
+    b_0\bigl(\tgt{ib}_{t-1} - ib_{t-1}\bigr)
+    \;+\; b_1\,\Delta ib_{t-1} \;+\; b_2\,\Delta ib_{t-2}
+    \;+\; \PV^{o}_t \;+\; \omega_h\,\PV^{h}_t
+    \;+\; \phi^{gn}\,\Delta o_{t-1} \\
+  & +\; b_3\,\Delta\gap{y}^{\secnm,dem}_{t-1}
+    \;+\; \lambda_{k}\,q_{t-1}
+    \;+\; \varepsilon^{ib}_t ,
   \end{aligned}
 \end{equation}
+with $b_0 = 0.096$ (\texttt{au\_ecm\_pac\_binv}), $b_1 = 0.33$ and $b_2 = 0.11$
+(\texttt{au\_ib\_nm\_pac\_L1}, \texttt{au\_ib\_nm\_pac\_L2}), the component weight
+$\omega_h = 1$ (\texttt{au\_binv\_hat\_w}, imposed and kept as a named parameter so that the
+channel is visible to the gate that reads it), and the minted growth-neutrality correction
+$\phi^{gn} = 0.0606$ on the trend's lagged growth. The two expectation terms are fixed linear
+combinations of the lagged states $z_{t-1}$ of the block's belief VAR,
+$\PV^{o}_t = h^{o\prime} z_{t-1}$ and $\PV^{h}_t = h^{h\prime} z_{t-1}$, where $z$ holds the
+trend's growth, the user-cost gap, $\gap{h}$ and fifteen macroeconomic states (sectoral output,
+policy-rate, inflation, unemployment, exchange-rate, fiscal, foreign and commodity gaps). The
+trend component loads only on its own lagged growth (0.0146, with a constant). Among the belief component's loadings the largest are on
+$\gap{h}$ itself ($-0.0731$), the non-mining output gap ($+0.0104$), the policy-rate gap
+($-0.0071$) and the user-cost gap ($-0.0026$); the full vector is listed in
+Appendix~\ref{app:parameters}.
 
-The accelerator is a lagged \emph{growth} rate of de-trended non-mining demand, matching
-ECB-BASE's and ECB-MC's $\theta^{ib}\Delta y_{t-1}$ (their eq.~12).  The bracketed capital
-term is Tobin's $q$ in gap form: desired capital, net of its user cost, less actual capital.
-Its user-cost loading is derived,
+The two short-run legs are the class's. The accelerator reads the lagged \emph{change} of the
+non-mining demand gap, $b_3 = 1.1835$ (\texttt{au\_binv\_ygap}), which is the reference's
+coefficient $0.69$ on the aggregate gap divided by the non-mining output share $0.583$; a level
+of the gap in this growth equation would imply a level effect outside the target, and an
+earlier version that carried the level closed a positive feedback loop through the demand
+identity.\footnote{The level form and its replacement are recorded in
+\texttt{auspac/blocks/business\_inv\_block\_report.txt}; the measured feedback is register
+§1.-78.} The capital-stock accelerator is Tobin's $q$ in gap form,
 \begin{equation}
-  \label{eq:theta_kq}
-  \theta_{kq} \;=\; \frac{\sigma_{\secnm}}{1-\alpha_{\secnm}} \;=\; 0.8255 ,
+  \label{eq:dd_investment_q}
+  q_t \;=\; \ell^{e}_t \;-\; \theta_{kq}\,\frac{\gap{r}^{k}_t}{uc_{ss}} \;-\; k_t \;-\; q_0 ,
+  \qquad \lambda_k = 0.05,\quad \theta_{kq} = 0.8255 ,
 \end{equation}
-being the unique value at which the block's long-run user-cost elasticity of capital equals the
-CES answer $-\sigma_{\secnm}/(1-\alpha_{\secnm})$ \emph{for any} $\lambda_{kacc}$, so the
-accelerator sets the speed of convergence and not its destination. The channel's $q$ is the
-ratio of the marginal product of capital to the user cost; before
-2026-08-09 AUSPAC carried the marginal-product numerator alone, which made the leg a damper on
-the rate channel rather than an accelerator of it, cutting the long-run user-cost elasticity to
-$0.555$ of its structural value.
+desired capital net of its user cost less actual capital, with $q_0$
+(\texttt{au\_q\_gap\_launch}) a re-centring constant that sets the gap to zero at launch.
+The loading $\theta_{kq}$ (\texttt{au\_theta\_kq}) is the reference's
+$\sigma_{\secnm}/(1-\alpha_{\secnm})$, the long-run user-cost elasticity of capital implied by
+the CES technology when potential output carries capital; at that value the accelerator sets the
+speed at which capital converges and not its destination.
 
-The PAC expectation $\PV^{ib,\secnm}$ takes the FR-BDF growth-neutral form in REGIME~0
-(production VAR) and REGIME~2 (HYBRID) --- a discounted expected target-growth term that
-vanishes in the long run as $\gap{\imath b}$ converges to its persistent driver:
-
+\paragraph{Identities.}
+The business capital stocks accumulate by perpetual inventory in the model's identities, at the
+common depreciation rate $\delta = 0.0134$ per quarter (\texttt{au\_delta\_k}) and in
+chain-volume levels,
 \begin{equation}
-  \label{eq:ib_pac}
-  \PV^{ib,\secnm}_t \;=\; \kappa^{pac}_{ib}\,
-  \bigl(\ln QN^{\secnm,cyc}_{t-1} - \sigma_{\secnm}\,\gap{rKB}_{t-1} - \gap{\imath b}_{t-1}\bigr),
-  \qquad \kappa^{pac}_{ib} = 0.0763,
+  \label{eq:dd_investment_pim}
+  K^{\secnm}_t = IB^{\secnm}_t + (1-\delta)K^{\secnm}_{t-1},
+  \qquad
+  K^B_t = IB^{\secnm}_t + IB^{\secm}_t + (1-\delta)K^B_{t-1}.
 \end{equation}
-
-where $\kappa^{pac}_{ib} = b^{ib}_0(1-\rho_{ib}) / [1 - (1-b^{ib}_0)\beta_{pac}\rho_{ib}]$ is
-derived from the ECM speed $b^{ib}_0$, target persistence $\rho_{ib}$, and the universal PAC
-discount factor $\beta_{pac}$. This term is backward-looking in production --- it reads no
-forward jumpers --- so it is compatible with both the production-VAR and HYBRID regimes.
-In REGIME~1 (full MCE) the compiler substitutes the hand-rolled $m{=}1$ forward recursion
-described in Section~\ref{sec:pac_framework}; the equation structure is otherwise identical
-across all three regimes.
-
-\input{tables/tab_est_businv}
-
+The accelerator reads $K^{\secnm}$; the business stock $K^B$, with the dwelling stock, forms the
+total stock $K_t = K^B_t + K^H_t$ that aggregate potential output reads
+(Section~\ref{sec:dd_supply}).
+The block itself has eleven equations: the two expectation terms, the host, $o_t$,
+$\tgt{ib}_t$, $\gap{h}_t$ and $q_t$, a lag carrier for $\Delta ib_{t-2}$, the lagged growth of
+aggregate investment, and a trend investment path whose hysteresis leg is a structural zero
+(the hysteresis loading is closed at zero), written out so that the zero is asserted against
+the compiled model rather than dropped.
 
 %% ---------------------------------------------------------------------------
-\subsection{The PAC Rejection on Australian Data}
-\label{sec:ib_rejection}
+\subsection{The user cost of capital}
+\label{sec:dd_investment_uc}
 
-The deep parameters $(b^{ib}_0, b^{ib}_1, b^{ib}_2, b^{ib}_3, \omega_{ib})$ in
-equation~\eqref{eq:ib_sr} are the wp1044 calibration imported verbatim, because the structural
-PAC restriction is rejected on Australian data. The wp1044 PAC specification (Eq.~46 of
-\citealt{dubois2026frbdf}) imposes that four present-value terms enter the investment equation
-with structurally determined coefficients: market value-added gap growth at $+1$, trend
-growth at $+1$, user-cost gap growth at $-\sigma_{\secnm}$, and user-cost trend growth at
-$-\sigma_{\secnm}$. These are identities of the firm's quadratic adjustment-cost first-order
-condition, not free parameters. On French data, wp1044 reports $R^2 = 0.83$.
+The user-cost gap is built in the financial block and is the only route by which interest
+rates reach the non-mining target. It is a Jorgenson cost of capital in gap form, with partial
+adjustment:
+\begin{equation}
+  \label{eq:dd_investment_uc}
+  \gap{r}^{k}_t \;=\; a_{i}\,i^{10}_t \;+\; \rho_{r}\,\gap{r}^{k}_{t-1}
+  \;-\; a_{\pi}\bigl(\trend{\pi}_t - \pi_{ss} - \pi^{tar}_t\bigr)
+  \;+\; a_{rp}\,\frac{rp^{k}_t}{100}
+  \;-\; a_{cg}\,cg^{k}_t
+  \;+\; a_{cit}\,\tau^{cit}_t
+  \;+\; \varepsilon^{r}_t ,
+\end{equation}
+where $i^{10}$ is the ten-year yield gap (\texttt{AU\_I10Y\_GAP}: the belief-VAR present value of
+the short rate plus the term premium), $\trend{\pi}_t - \pi_{ss} - \pi^{tar}_t$ is the inflation
+anchor's deviation from the effective target (the Fisher term), $rp^{k}$ is the relative price of
+capital goods, $cg^{k}$ the smoothed expected capital gain on them and $\tau^{cit}$ the
+corporate-income-tax gap (Section~\ref{sec:dd_fiscal_monetary}). The two coefficients that the
+data identify are estimated by OLS on the financial block's 1995Q1--2026Q2 range:
+$a_i = 0.703$ (\texttt{au\_rkb\_i10y}, $t = 5.37$) and $\rho_r = 0.228$
+(\texttt{au\_rkb\_ar\_L1}, $t = 2.69$), a long-run gain of about $0.91$ on the ten-year yield.
+The other four are derived from the estimated persistence so that each long-run gain equals the
+reference's static Jorgenson coefficient: $a_\pi = 1-\rho_r = 0.772$ gives a gain of exactly one
+on the anchor, so a percentage point higher anchor lowers the real user cost one for one;
+$a_{rp} = (1-\rho_r)\,uc_{ss} = 1.910$; $a_{cg} = (1-\rho_r)(1-\delta) = 0.762$; and
+$a_{cit} = 2.728$, $(1-\rho_r)$ times the tax-wedge gain $uc_{ss}/(1-\tau^{cit}_{ss})$. The single
+long-rate leg proxies both the long and the short funding rate: the reference's cost of capital
+carries a cash-rate leg as well, so a long-run gain above the reference's long-rate weight is
+what a single estimated proxy should deliver.
 
-We estimate the wp1044 specification on eleven progressively relaxed variants of the AU
-non-dwelling GFCF series (sample 1993:Q2--2023:Q3, $N = 120$--$121$). Table~\ref{tab:bi_variants}
-summarises the raw $R^2$ and the verdict for each. The baseline strict-restriction variant
-achieves $R^2 = 0.09$; adding ten AU-specific dummies (GST, GFC, mining-boom phases, COVID)
-raises the fit only to 0.11, and the coefficients continue to hit the algorithmic stability
-clamps. The only specification with a respectable fit is variant~v3-A ($R^2 = 0.53$), which
-\emph{abandons} the structural restriction by estimating the four PV coefficients freely:
+The relative price and the capital-gain smoother are
+\begin{equation}
+  \label{eq:dd_investment_cg}
+  rp^{k}_t \;=\; p^{ib}_t + p^{*}_t - p^{q,\secnm}_t - rp_0 ,
+  \qquad
+  cg^{k}_t \;=\; \rho_{cg}\,cg^{k}_{t-1} + (1-\rho_{cg})\bigl(rp^{k}_t - rp^{k}_{t-1}\bigr),
+  \qquad \rho_{cg} = 0.975 ,
+\end{equation}
+where $p^{ib}$ and $p^{q,\secnm}$ are the business-investment deflator and the non-mining
+value-added price (\texttt{AU\_P\_IB\_L}, \texttt{AU\_P\_QNM\_L}), $p^{*}$ is the inflation-target
+price path (\texttt{AU\_P\_STAR\_L}) and $rp_0$ a launch constant. The smoothing speed
+$\rho_{cg}$ (\texttt{au\_rho\_cg}) is \emph{calibrated}, not estimated: the Australian data do
+not identify it, and the model takes ECB-MC's coded value \citep{angelini2025ecbmc}, a half-life
+of about 27 quarters, in place of the reference's $0.85$, under which a transitory move in
+value-added prices swung non-mining investment by about $\pm1.5$ per cent (disclosure~10).
+With $\rho_{cg} = 0.975$, a one-quarter one per cent value-added price shock with the policy
+rate and the nominal exchange rate held lowers GDP by about $0.08$ per cent with no overshoot,
+against FR-BDF's $0.47$ per cent.\footnote{Row UC1 under ruling R152 (register §1.-704 and
+§1.-706). The smoother is one of the five calibrated legs whose sensitivity at half and double
+its value is reported as disclosure~32.} The belief VAR carries its own perceived law for the
+user-cost gap at the reference's persistence, distinct from the realised law in
+equation~\eqref{eq:dd_investment_uc}; the reference's credit chain (a blended cost of capital with
+leverage-driven loan and bond spreads) is not carried.
 
-\begin{align}
-  \label{eq:ib_free_pv}
-  &\PV(\Delta\gap{y}^{\secnm}) = -5.03, \qquad
-  \PV(\Delta\trend{y}^{\secnm}) = +2.77, \notag \\
-  &\PV(\Delta\log\gap{rKB}) = -1.25, \qquad
-  \PV(\Delta\log\trend{rKB}) \approx 0.
-\end{align}
+%% ---------------------------------------------------------------------------
+\subsection{Mining investment}
+\label{sec:dd_investment_m}
 
-The coefficient on $\PV(\Delta\gap{y}^{\secnm})$ is $-5.03$ against the structural requirement
-of $+1.00$ --- wrong sign, five times the wrong magnitude. This is not a finite-sample noise
-problem. The mismatch is order-of-magnitude, it has the wrong sign, and no subset of the four
-FOC restrictions is satisfied by the data. The trend present value keeps the right sign but
-approximately three times the wrong magnitude; the user-cost trend term collapses to zero.
+\paragraph{Target.}
+Mining investment ($ib^{\secm}_t = \ln IB^{\secm}_t$, \texttt{AU\_IB\_M}) error-corrects to a
+target of kind \texttt{dl} built from the commodity cash flow that accrues to reproducible
+capital and from effective labour supply,
+\begin{equation}
+  \label{eq:dd_investment_m_target}
+  o^{\secm}_t \;=\; c_{m} \;+\; \theta_{cf}\,(1-s_{rent})\,p^{com}_t \;+\; \ell^{e}_t \;+\; \varepsilon^{o,\secm}_t ,
+  \qquad \theta_{cf} = 1.9898,\quad s_{rent} = 0.5 ,
+\end{equation}
+where $p^{com}$ is the log world commodity-price level (\texttt{AU\_PCOM\_L}), $s_{rent}$
+(\texttt{au\_s\_rent\_m}) is the share of mining gross operating surplus that is resource rent
+to the fixed factor, $\theta_{cf}$ (\texttt{au\_ibm\_cf\_load}) is the target's loading on the
+remaining quasi-rent, and the unit elasticity on effective labour (\texttt{au\_ibm\_leff}) is
+imposed, as in the reference, so mining capital deepens with the labour input on the balanced
+growth path. The product $\theta_{cf}(1-s_{rent}) = 0.9949$ is the target's elasticity to the
+commodity-price level. The target carries no interest rate: the reference found the domestic
+rate term insignificant and wrong-signed and set it to zero, so the target has no stationary
+gap component.
+
+\paragraph{The host.}
+Mining investment growth is
+\begin{equation}
+  \label{eq:dd_investment_m_host}
+  \Delta ib^{\secm}_t \;=\;
+    b^{\secm}_0\bigl(o^{\secm}_{t-1} - ib^{\secm}_{t-1}\bigr)
+    \;+\; b^{\secm}_1\,\Delta ib^{\secm}_{t-1}
+    \;+\; \PV^{\secm}_t
+    \;+\; \phi^{gn}_{\secm}\,\Delta o^{\secm}_{t-1}
+    \;+\; b^{\secm}_3\,\Delta p^{com}_t
+    \;+\; \varepsilon^{ib,\secm}_t ,
+\end{equation}
+with $b^{\secm}_0 = 0.1269$ (\texttt{au\_ecm\_pac\_mining}), $b^{\secm}_1 = 0.0742$
+(\texttt{au\_ib\_m\_pac\_L1}), the contemporaneous commodity-price leg $b^{\secm}_3 = 0.0986$
+(\texttt{au\_ib\_m\_pcom\_sr}) and the minted growth-neutrality correction
+$\phi^{gn}_{\secm} = 0.1011$. The expectation is
+\begin{equation}
+  \label{eq:dd_investment_m_pv}
+  \PV^{\secm}_t \;=\; h_{o}\,\theta_{cf}(1-s_{rent})\,p^{com}_{t-1}
+    \;+\; h_{gap}\,\gap{p}^{com}_{t-1}
+    \;+\; h_{bar}\,\trend{p}^{com}_{t-1}
+    \;+\; h_{d}\,d^{com}_{t-1},
+\end{equation}
+with $h_o = -0.1269$, $h_{gap} = 0.0812$, $h_{bar} = 0.1263$ and $h_d = 0.1039$, where
+$\gap{p}^{com}$, $\trend{p}^{com}$ and $d^{com}$ are the commodity-price gap, its trend and its
+growth impulse defined below. Under the \texttt{dl} form the loading on the lagged target is
+exactly minus the error-correction speed, so the expectation cancels the error correction's pull
+on the commodity component and replaces it with a forecast of that component's future changes.
+Only the commodity component of the target enters that slot: when the whole trending target
+entered it the host had no balanced growth path, and the trend in effective labour reaches the
+host through the growth-neutrality correction instead.
+
+\paragraph{Commodity prices and the rest of the block.}
+The mining block also holds the laws of the world commodity price. The level returns to a
+driftless random-walk trend at speed $\lambda_{com} = 0.1$, and its growth impulse is an
+autoregression that reads the US and Chinese output gaps:
+\begin{equation}
+  \label{eq:dd_investment_pcom}
+  \begin{aligned}
+  p^{com}_t &= p^{com}_{t-1} + d^{com}_t - \lambda_{com}\bigl(p^{com}_{t-1} - \trend{p}^{com}_{t-1}\bigr),
+  \qquad
+  \trend{p}^{com}_t = \trend{p}^{com}_{t-1} + \varepsilon^{tot,perm}_t,
+  \qquad \gap{p}^{com}_t = p^{com}_t - \trend{p}^{com}_t, \\
+  d^{com}_t &= \rho_{com}\,d^{com}_{t-1} + b_{us}\,\frac{\gap{y}^{us}_t}{100} + b_{cn}\,\frac{\gap{y}^{cn}_{t-1}}{100} + \varepsilon^{com}_t ,
+  \end{aligned}
+\end{equation}
+with $\rho_{com} = 0.3839$, $b_{us} = 0.2895$ and $b_{cn} = 1.0014$, and with the US and Chinese
+gaps following their own autoregressions (persistence 0.8057 and 0.365). The $/100$ bridges
+convert the percent-class foreign gaps into the fraction-class log growth. The trend carries no
+drift: the data-estimated drift of about one per cent a quarter was significant, but a relative
+price cannot grow without bound on a balanced growth path, so the drift is imposed away on that
+theory target and history is carried by permanent shocks to the trend. The Chinese gap is zero
+on history, so its channel opens only when a scenario shocks it. Mining capital follows a
+de-drifted perpetual-inventory law at depreciation $\delta_{\secm} = 0.0154$ and trend growth
+$g_{km}$, and mining capacity accumulates the capital growth of four to sixteen quarters earlier
+with time-to-build weights that sum to one, scaled by the return to reproducible capital
+$\kappa_{qk} = 0.51$; capacity is read by the supply side (Section~\ref{sec:dd_supply}). The
+block's remaining equations are the lag carriers of that sum and three foreign price levels
+(oil, fuel and foreign manufactures) read by the price block (Section~\ref{sec:dd_prices}).
+The block has thirty equations.
+
+%% ---------------------------------------------------------------------------
+\subsection{Provenance and the anchor tests}
+\label{sec:dd_investment_prov}
+
+Table~\ref{tab:dd_investment_prov} lists the coefficients that matter. The speeds, momentum
+lags and short-run legs of both hosts are ported from the feature reference, which had imported
+the non-mining set from FR-BDF \citep{dubois2026frbdf} after the structural PAC restriction was
+rejected on Australian data (Appendix~\ref{app:reference}). Only the user-cost law's rate leg and
+persistence are estimated on Australian data in this area, besides the two target constants,
+which are normalisations re-computed each vintage.
+
+Every block report prints, for each carried coefficient its own estimator can reach, the
+unconstrained native estimate on the host's sample (non-linear least squares, 1996Q2--2026Q2,
+$T = 121$) and its $t$-statistic \emph{against the carried value}. For non-mining investment the
+data do not distinguish the error-correction speed from the port ($0.051$ against $0.096$,
+$t = -1.52$) but reject the first momentum lag (native $-0.19$ against $0.33$, $t = -6.29$) and
+the accelerator (native $-0.01$, s.e.\ $0.44$, against $1.18$, $t = -2.74$). A profile of the
+objective over the speed, with the other coefficients re-estimated at each point, puts the 95
+per cent likelihood set at $[0.051, 0.100]$: the port lies inside it ($T\log$ of the
+sum-of-squares ratio $2.73$ against a critical value of $3.84$), and the re-estimated lag stays
+negative across the set. For mining the data reject both the speed (native $0.013$, s.e.\
+$0.004$, against $0.127$, $t = -29.5$; the native speed is about $9.5$ times slower) and the lag
+(native $0.29$ against $0.074$, $t = +2.43$), and do not distinguish the commodity-price leg
+($0.034$ against $0.099$, $t = -0.67$). Nothing is adopted from these tests: the ported values
+are kept as class values and disclosed.\footnote{Adoption is governed by ruling R89; the
+decision to keep the ported speeds and disclose the tests is ruling R201 (register §1.-764 for
+the profile, §1.-772 for the ruling). Evidence:
+\texttt{evidence/db2/anchor\_tests.md} and \texttt{ec\_profile\_business\_inv.txt} under the
+deployment-blockers programme.} The reading is that the class speeds are a modelling choice the
+Australian data dispute for mining and do not identify for non-mining investment; the native
+non-mining fit, with a negative momentum lag and no accelerator, is not a specification the
+model could carry.
 
 \begin{table}[t]
-\caption{Eleven specification variants of the wp1044 business-investment
-  PAC restriction on Australian data (1993:Q2--2023:Q3, $N \approx 121$).}
-\label{tab:bi_variants}
+\caption{Business investment: provenance of the coefficients that matter.}
+\label{tab:dd_investment_prov}
 \small
-\begin{tabular}{l L{4.2cm} S[table-format=-3.2] L{5.4cm}}
+\begin{tabular}{l l r L{3.1cm} L{4.6cm}}
 \toprule
-Variant & Specification & {$R^2$ (raw)} & Verdict \\
+ & Coefficient & Value & Status & Native estimate (s.e.); $t$ vs carried value \\
 \midrule
-baseline   & Strict wp1044 PAC & 0.09   & Coefficients hit stability clamps \\
-v1         & Strict PAC + 10 AU dummies & 0.11 & Dummies do not penetrate \\
-v2         & Pre-residualise dummies, then PAC & -23.70 & Two-stage approach inconsistent \\
-v3-A       & PV terms freely estimated + dummies & 0.53 & Best fit; $\PV(\Delta\gap{y}) = -5.03$ (\emph{structural rejection}) \\
-v3-B       & Strict PAC + dummies (single-shot) & -2.20 & Does not fix the wedge \\
-v3-C       & Strict PAC + dummies (loose clamps) & -67.00 & Diverges \\
-v4         & Combined PV at $+1$ + dummies & -33.00 & Weaker restriction still fails \\
-v5         & Strict PAC + dummies + ToT + piecewise trends & -10.70 & Wedge persists \\
-v6         & Option~2: ToT-augmented target, strict PAC & -39.10 & Alternative target rejected \\
-wp736      & 2019 simpler two-PV form + dummies & -0.75 & Pre-2026 original also fails \\
-simplified & Lags + ECM + gap + dummies (no PV) & 0.33 & Recovers short-run structure; no PAC \\
+\multicolumn{5}{@{}l@{}}{\textit{Non-mining host, equations~\eqref{eq:dd_investment_target}--\eqref{eq:dd_investment_q}}} \\
+$b_0$ & \texttt{au\_ecm\_pac\_binv} & 0.096 & Ported & 0.051 (0.030); $-1.52$, not distinguished \\
+$b_1$ & \texttt{au\_ib\_nm\_pac\_L1} & 0.33 & Ported & $-0.192$ (0.083); $-6.29$, rejected \\
+$b_2$ & \texttt{au\_ib\_nm\_pac\_L2} & 0.11 & Ported & --- \\
+$b_3$ & \texttt{au\_binv\_ygap} & 1.1835 & Ported (0.69 / 0.583) & $-0.011$ (0.437); $-2.74$, rejected \\
+$\lambda_k$ & \texttt{au\_binv\_kacc} & 0.05 & Ported & --- \\
+$\theta_{kq}$ & \texttt{au\_theta\_kq} & 0.8255 & Ported & --- \\
+$\sigma_w$ & \texttt{sigma\_nm\_w} & $-0.2169$ & Ported ($-0.5366/2.4739$) & --- \\
+$\rho_{ib}$ & \texttt{rho\_ib\_aux\_w} & 0.694 & Ported & --- \\
+$\omega_h$ & \texttt{au\_binv\_hat\_w} & 1 & Imposed & --- \\
+unit labour & \texttt{au\_binv\_scale} & 1 & Imposed & --- \\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l@{}}{\textit{User cost, equations~\eqref{eq:dd_investment_uc}--\eqref{eq:dd_investment_cg}}} \\
+$a_i$ & \texttt{au\_rkb\_i10y} & 0.703 & Estimated (OLS) & $t = 5.37$ against zero \\
+$\rho_r$ & \texttt{au\_rkb\_ar\_L1} & 0.228 & Estimated (OLS) & $t = 2.69$ against zero \\
+$a_\pi,\dots,a_{cit}$ & \texttt{au\_rkb\_*} & see text & Derived from $\rho_r$ & --- \\
+$\rho_{cg}$ & \texttt{au\_rho\_cg} & 0.975 & Calibrated (ECB-MC) & not identified \\
+$\delta$ & \texttt{au\_delta\_k} & 0.0134 & Ported & --- \\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l@{}}{\textit{Mining host, equations~\eqref{eq:dd_investment_m_target}--\eqref{eq:dd_investment_m_host}}} \\
+$b^{\secm}_0$ & \texttt{au\_ecm\_pac\_mining} & 0.1269 & Ported & 0.013 (0.004); $-29.5$, rejected \\
+$b^{\secm}_1$ & \texttt{au\_ib\_m\_pac\_L1} & 0.0742 & Ported & 0.286 (0.087); $+2.43$, rejected \\
+$b^{\secm}_3$ & \texttt{au\_ib\_m\_pcom\_sr} & 0.0986 & Ported & 0.034 (0.097); $-0.67$, not distinguished \\
+$\theta_{cf}$ & \texttt{au\_ibm\_cf\_load} & 1.9898 & Ported & --- \\
+$s_{rent}$ & \texttt{au\_s\_rent\_m} & 0.5 & Ported & --- \\
+unit labour & \texttt{au\_ibm\_leff} & 1 & Imposed & --- \\
 \bottomrule
 \end{tabular}
 \medskip\par
-\noindent\textit{Note:} All variants estimated on AU non-dwelling GFCF with three COVID dummies
-(2020:Q1--Q3). The most permissive variant (v3-A) achieves the highest fit by abandoning the
-structural restriction entirely. The reduced-form simplified variant ($R^2 = 0.33$) recovers
-coefficients close to the wp1044 calibration ($b^{ib}_1 = 0.23$ vs 0.33; $b^{ib}_3 = 0.82$ vs
-0.69) without the PAC structure. The Option~2 test (v6) replaces the domestic market
-value-added target with a commodity-augmented terms-of-trade target; the decisive result is
-$\PV(\Delta\gap{y}_{AU}) \approx 0$, so the alternative target does not rescue the restriction.
-Source: \texttt{table\_9\_bi\_exploration.txt}; \citet{dubois2026frbdf} Table~3.5.13.
+\begin{minipage}{\linewidth}
+\footnotesize\textit{Notes:} ``Ported'' values are the feature reference's, read from its frozen
+parameter record; several carry a different name there and are classed in the provenance table
+as ported by value. Native estimates are each block's own
+unconstrained non-linear least-squares fit, 1996Q2--2026Q2, $T = 121$; ``rejected'' means more
+than 1.96 standard errors from the carried value. The target constants $c_o$ and $c_m$ are
+launch normalisations and are omitted. Sources: \texttt{auspac/blocks/business\_inv\_block\_report.txt},
+\texttt{mining\_block\_report.txt}, \texttt{financial\_block\_report.txt}; Appendix~\ref{app:parameters}.
+\end{minipage}
 \end{table}
 
-The restriction survives neither the aggregate series nor the clean ex-mining reconstruction
-introduced by the industry split. On the ex-mining left-hand side the iterative-OLS PAC returns
-an ECM speed of $b^{ib}_0 = 1.606$ ($t = 4.64$, explosive), a first lag of $b^{ib}_1 = 0.830$
-($t = 2.27$, implausibly large), and an output-gap accelerator of $b^{ib}_3 = -0.828$ ($t = -0.58$,
-wrong-signed and statistically insignificant), with $R^2 = 0.18$
-(\texttt{results\_business\_inv\_nm.txt}). The aggregate total-GFCF series is weaker still ($R^2
-\approx 0.09$; \texttt{results\_business\_inv.txt}). The mining-sector dominance hypothesis
---- the conjecture that bolting rate-insensitive mining capex onto a services first-order condition
-contaminates the aggregate --- is therefore rejected: the restriction fails on the clean non-mining
-series for the same reasons it fails on the aggregate.
+%% ---------------------------------------------------------------------------
+\subsection{Key responses}
+\label{sec:dd_investment_irf}
 
-The path-forward decision is the standard small-open-economy remedy: import the deep structural
-parameters from the larger, better-identified economy and let the country-specific dynamics enter
-through the surrounding model. The wp1044 calibration ($b^{ib}_0 = 0.096$, $b^{ib}_1 = 0.33$,
-$b^{ib}_2 = 0.11$, $b^{ib}_3 = 0.69$, $\omega_{ib} = 0.35$) is therefore used in production.
-AU-specific business-investment dynamics enter the model through four routes: the AU-estimated
-E-SAT belief VAR propagating into the PAC expectation; the AU-estimated surrounding blocks
-feeding investment through the GDP identity and the demand block; the AU-estimated short-run
-shock variance ($\text{std}(\varepsilon^{ib,\secnm}) = 0.0272$, fraction class); and
-AU-specific commodity and mining-cycle shocks flowing through trade, the deflator block, and
-the real-WACC user cost. The full diagnostic --- the eleven specification variants, the
-free-OLS lead-coefficient result, and the terms-of-trade alternative-target test --- is in
-Appendix~G.
+The class table (\texttt{auspac/probes/class\_table\_report.txt}) scores the sum of mining and
+non-mining investment. After a 100 basis point one-quarter tightening, business investment
+reaches a trough of about $-1.75$ per cent at quarter~8 in R0, about $-1.81$ per cent in MCE
+and about $-2.62$ per cent in HY, all three inside the class band of $-3.3$ to $-0.67$ per cent.
+Mining investment carries no rate term, so the response is the non-mining host's: the user cost
+in its target and in $q$, the rate gap in its belief expectation, and the accelerator as demand
+falls. The deeper HY trough is consistent with that regime's forward-looking ten-year yield, but
+the class table does not decompose it. A 100 basis point term-premium shock, which
+moves the ten-year yield directly, lowers business investment by about $2.8$ per cent at
+quarter~8 in all three regimes (no band).
 
+A permanent ten per cent rise in commodity prices raises business investment by a peak of about
+$+2.05$ per cent in R0 (quarter~54), $+1.69$ per cent in MCE and $+1.84$ per cent in HY, inside
+the class band of $0.37$ to $3$ per cent in every regime, with a first lobe of about $+0.5$ per
+cent within five quarters. The response is the mining target's commodity elasticity working
+through a slow error correction, and it builds for more than a decade rather than arriving with the
+price.
+
+A permanent one per cent rise in world demand \emph{lowers} business investment: the peak
+response is about $-0.12$ per cent in R0 (quarter~15), $-0.18$ per cent in MCE and $-0.14$ per
+cent in HY, against a class band of $+0.165$ to $+0.55$, so the sign is opposed to the class's in
+every regime. In R0 the carrier over the first two years is the accelerator on the change of the
+non-mining demand gap, which falls, while the user-cost terms are an order of magnitude smaller.
+The opposed sign is a consequence of the model's external closure, in which resource exports are
+set by capacity and world demand delivers about half the class's GDP effect (disclosure~12); it
+is disclosed and nothing has been built to change it.\footnote{Register §1.-749 (row DB5.4,
+diagnosis) and §1.-544 (the closed external-closure item).}
 
 %% ---------------------------------------------------------------------------
-\subsection{The Imposed Present-Value Restriction}
-\label{sec:ib_pv_restriction}
+\subsection{Disclosed limitations}
+\label{sec:dd_investment_limits}
 
-Although the unrestricted OLS coefficients reject the structural identities, the PAC
-\emph{form} is retained in production with the coefficients imposed at their theoretically
-required values. This is the same decision made for all five PAC blocks in the FR-BDF family:
-the restriction $+1$ on the value-added growth present value and $-\sigma$ on the user-cost
-growth present value is an implication of the quadratic adjustment-cost first-order condition,
-not a testable hypothesis about AU firms' behaviour. \citet{lemoine2019frbdf} and
-\citet{dubois2026frbdf} impose it verbatim on French data without testing it, and the ECB-MC
-\citep{angelini2025ecbmc} follows the same convention.
+\paragraph{A partial double count in the monetary channel.}
+In the PAC form a component forecast in levels and the error correction on the full target can
+pull in the same direction on the same shock. Row DB1.4 removed that double count from
+consumption, employment and prices by switching their gap components to kind \texttt{dl}. In
+non-mining investment the switch acts on the belief component $\gap{h}$, but the live target
+reads the user-cost gap directly (equation~\eqref{eq:dd_investment_target}), so on a rate shock
+the expectation term and the error correction still pull the same way; the double count is
+reduced, not removed. The monetary response quoted above is the response with the remainder in
+it (disclosure~34).\footnote{The pairing was left as built under condition (2c) of ruling R195
+(register §1.-753 and §1.-754).}
 
-In AUSPAC the restriction is \emph{explicitly framed as imposed}, not estimated. Table~\ref{tab:est_businv}
-records the status of every parameter as \texttt{wp1044-calibrated} or \texttt{Imposed (theory)}
-rather than silently treating the calibrated value as if it were an AU estimate. The growth-neutral
-PAC gain $\kappa^{pac}_{ib} = 0.0763$ is \emph{derived} from the imposed ECM speed and persistence
-parameters rather than estimated freely, so it inherits the same theoretical status. The AU
-estimation record documents that the data reject the restriction, but the restriction is imposed
-because no well-identified AU alternative is available: the unrestricted free-OLS variant (v3-A)
-achieves a higher $R^2$ but at the cost of coefficients that are economically incoherent and would
-destabilise the model.
+\paragraph{Speeds and slow modes.}
+No error-correction speed in this area is identified on Australian data in the form the model
+carries (disclosure~30 and the tests above). Capital decays slowly after transitory shocks, with
+a half-life of about thirty quarters (disclosure~13), and the inflation-target shocks' capital
+rows converge slowly at the published horizon (disclosures~2 and~10). Because the policy rule
+has no neutral-rate term, a sustained government-spending rise holds the rate up permanently and
+crowds out capital, most in HY, where business investment is still about $3.6$ per cent lower
+after twenty-five years (disclosures~7 and~22).
 
+\paragraph{Forward regimes.}
+In MCE and HY an announced rate rise lowers business investment before it arrives (about
+$-2.1$ per cent by quarter~16 for a rise announced for quarter~20, MCE), because the user cost
+reads the forward ten-year yield (disclosure~21). The MCE expectation is the hand-rolled $m{=}1$
+recursion on the live target rather than Dynare's native order-$m$ form; on the monetary
+response the two differ by up to $1.0\times10^{-3}$ a quarter in business investment and not at
+all in mining, and the forward form omits the growth-neutrality correction the R0 hosts carry
+(disclosure~9).
 
-%% ---------------------------------------------------------------------------
-\subsection{The Capital-Stock Accelerator}
-\label{sec:ib_accelerator}
-
-The pure FR-BDF flow-target structure converges to the balanced-growth-path capital stock very
-slowly. With physical depreciation plus trend growth of approximately 0.021 per quarter, and a
-weak output-gap accelerator, the non-mining capital stock half-life under the plain ECM is
-approximately 7.2 years; \citet{lemoine2019frbdf} document roughly forty-year convergence as a
-structural property of the flow-target design. A Tobin's-Q capital-stock-gap term proportional
-to $(q - 1)$ speeds convergence materially. We adopt a variant of that mechanism as the final term in
-equation~\eqref{eq:ib_sr}:
-
-\begin{equation}
-  \label{eq:ib_kacc}
-  \lambda_{kacc}\,\bigl[(\ell^{eff}_{t-1} + \lambda^N_{t-1}) - k^{\secnm}_{t-1}\bigr],
-  \qquad \lambda_{kacc} = 0.05,
-\end{equation}
-
-where $(\ell^{eff} + \lambda^N)$ is the exogenous desired non-mining capital stock (effective
-labour input plus labour-augmenting efficiency), and $k^{\secnm}$ is the actual non-mining log
-capital stock. Investment is pushed up when desired capital exceeds actual capital; the gap is
-zero in steady state because the desired stock is \emph{exogenous}, so the accelerator adds no
-self-reinforcement and preserves the 1:1 TFP-to-GDP property established in the target
-specification. The coefficient is calibrated small ($\lambda_{kacc} = 0.05$) rather than
-estimated, because the capital-gap term is right-signed but statistically imprecise in the AU
-nesting estimation --- the same weak-identification pattern that drove the PAC rejection.
-The accelerator shortens the non-mining capital half-life from approximately 7.2 to approximately
-5.2 years, a quantitatively material improvement in capitalising a persistent demand shock.
-
-The non-mining capital stock follows the standard perpetual-inventory recursion:
-
-\begin{equation}
-  \label{eq:kstock}
-  k^{\secnm}_t \;=\; k^{\secnm}_{t-1} \;+\; \Delta k^{\secnm}_t \;+\; g_y,
-\end{equation}
-
-where $g_y$ is the steady-state per-capita growth rate (keeping $K/Y$ constant on the balanced
-growth path) and $\Delta k^{\secnm}$ is the non-mining slice of aggregate capital growth,
-disaggregated from the aggregate perpetual-inventory law at the investment flow weight $w^{ib}_{\secm}$:
-
-\begin{equation}
-  \label{eq:kstock_split}
-  \Delta k^{\secnm}_t \;=\; \frac{\Delta k_t \;-\; w^{ib}_{\secm}\,\Delta k^{\secm}_t}{1 - w^{ib}_{\secm}}.
-\end{equation}
-
-The non-mining CES capital share is $\alpha_{\secnm} = 0.35$.
-
+\paragraph{Episodes.}
+Replicated from the record's estimates with the outturns of the drivers imposed, the model
+reproduces the 2012 mining-investment unwind in direction and size (a root-mean-square error of
+22.5 per cent against 54 per cent for no change), but under-predicts the 2003--13
+mining-investment surge by 62 per cent even with commodity prices imposed, and without them it
+has mining investment falling. These are in-sample replications, not forecasts
+(Appendix~\ref{app:oos}). The evidence does not say whether the shortfall lies in the target's
+commodity elasticity, in the ported speed, which the data reject as too fast, or in a channel the
+block does not carry.
 
 %% ---------------------------------------------------------------------------
-\subsection{Dynamic Properties}
-\label{sec:ib_dynamics}
+\subsection{Relation to the feature reference}
+\label{sec:dd_investment_ref}
 
-Figure~\ref{fig:decomp_businv} shows the dynamic-contribution decomposition of fitted
-$\Delta\ln IB^{\secnm}$ over the estimation history. The ECM error-correction term ($b^{ib}_0$
-leg) and the own-lag momentum ($b^{ib}_1$, $b^{ib}_2$) account for most of the quarter-by-quarter
-movement; the PAC expectation term and the output-gap accelerator play secondary roles. The
-$R^2$ of the decomposition figure against the realised non-mining investment growth series
-is approximately 0.14 for the AU data --- the flip side of the PAC rejection, and disclosed
-rather than hidden.\footnote{The 0.14 figure arises because the imposed coefficients do not
-maximise fit on AU data; the unrestricted v3-A variant achieves $R^2 = 0.53$ but at the cost
-of economically incoherent parameters.}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.88\textwidth]{decomp_business_inv.pdf}
-  \caption{Dynamic contributions to non-mining business investment growth,
-    $\Delta\ln IB^{\secnm}$. Stacked bars show contributions of the ECM error-correction term,
-    own-lag momentum, PAC expectation, output-gap accelerator, and residual; the overlaid line
-    is the actual series.}
-  \label{fig:decomp_businv}
-  \medskip\noindent\textit{Note:} Production-VAR baseline (REGIME~0). Contributions are in
-  log-difference units (fraction class). The approximate $R^2$ of the fitted values against
-  the realised series is 0.14, reflecting the imposed rather than estimated PAC restriction.
-  Source: AUSPAC model evaluation; \texttt{decomp\_business\_inv.pdf}.
-\end{figure}
-
-Under a 100~basis-point monetary tightening (production-VAR baseline), aggregate
-business-investment growth $\Delta\ln i^B$ reaches its most negative value of $-0.265$~per~cent
-at quarter~4 --- the rate-sensitive non-mining leg reading the persistent real WACC while
-error-correcting toward a falling capital target, damped by the rate-insensitive mining leg.
-The investment-growth trough precedes the aggregate output-gap trough of $-0.493$~per~cent at
-quarter~9 (\texttt{CURRENT\_IRF\_PINS.txt}). On impact the user cost rises ($uc^k$ increases
-by 0.073~\%/quarter at quarter~1) and the blended WACC transmits the policy-rate increase
-through all three funding-cost legs. All levels revert to approximately zero over the long
-horizon, consistent with the long-run monetary neutrality of the model; the accelerator term
-speeds the return to the balanced growth path.
-
-Business investment is also the dominant expenditure margin in the commodity and term-premium
-shocks. A 10~per~cent commodity-price boom lifts aggregate $\Delta\ln i^B$ by $+0.702$~per~cent
-at quarter~2, driven by the mining-capex impulse; the magnitude is materially smaller than in
-earlier model vintages that carried a units scaling error. A 100~basis-point term-premium shock
-lifts the long rate and transmits through the long-rate legs of the blended WACC, depressing
-$\Delta\ln i^B$ by $0.668$~per~cent at quarter~5 (both from \texttt{CURRENT\_IRF\_PINS.txt}). In stochastic simulation ($N = 20{,}000$
-draws, production VAR), the simulated standard deviation of $\Delta\ln i^B$ is $1.07$ times the
-data value (simulated 4.47 versus data 4.19, fraction class $\times 100$), within the order-of-one
-target band for investment-growth series whose data variance is elevated by the COVID episode and
-the mining-investment cycle.
-
-The qualitative characterisation that emerges from the block's design is a \emph{moderate},
-rate-sensitive non-mining leg combined with a \emph{damping}, rate-insensitive mining leg,
-now supplemented by a faster capital-convergence channel through the Tobin's-Q accelerator.
-The muting of the aggregate rate channel relative to a pure non-mining model is a direct
-consequence of the mining-share weight and the zero domestic-rate elasticity of mining capex ---
-empirically grounded features rather than modelling choices.
-
-\FloatBarrier
+The dd block keeps the reference's economics of non-mining investment: a CES capital-demand
+target with the same elasticity, the reference's target persistence, the error-correction speed
+and momentum lags it imported from FR-BDF, the accelerator on the change of the demand gap and
+the Tobin's-$q$ capital accelerator with its derived user-cost loading. It changes the form. The
+target is a composite of a trend in effective labour (kind \texttt{dd}) and a belief component
+(kind \texttt{dl} since row DB1.4), with Dynare's minted expectation in place of the reference's
+growth-neutral PAC gain. The user cost keeps the Jorgenson structure (Fisher term,
+relative-price level, smoothed capital gain, tax wedge) but replaces the blended
+cost-of-capital chain and its leverage spreads with a single estimated ten-year-yield leg, and
+carries the capital-gain smoother at ECB-MC's 0.975 rather than the reference's 0.85. The mining
+host keeps the reference's quasi-rent target, its zero rate elasticity, its speeds and its
+commodity-price laws, and is described here rather than with supply and the open economy. The
+reference's version of this section, with its estimation history and the rejected PAC
+restriction, is in Appendix~\ref{app:reference}.

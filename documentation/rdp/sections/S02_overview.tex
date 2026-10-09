@@ -1,976 +1,517 @@
-%% S02_overview.tex — Section 2: The Model at a Glance
-%% Sources: documentation/paper_sections/02-at-a-glance.md, 03-methodology.md.
-%% IRF pins: dynare/pins/CURRENT_IRF_PINS.txt (authoritative).
-%% Voice: academic third-person; no bullet points; no audit-trail language.
+%% S02_overview.tex — Section 2: The Model at a Glance (the model of record, the dd model in auspac/)
+%% <!-- model-sha1: 77c2f1ad926877221eadcebe3f44e65c5fc63d2f | repo-head: 09ccfd6 | flags:  | written: 2026-10-09 -->
+%% Row DB6.2 (R193, §1.-777). Sources: AUSPAC_MODEL_DESCRIPTION.md, auspac/probes/class_table_report.txt (run 2026-10-09
+%% 11:03:15), KNOWN_LIMITATIONS.md / scenario/DISCLOSURES.txt (cited by number), model_facts.py; dims guarded by Check I.
 
 \section{The Model at a Glance}
 \label{sec:overview}
+\label{sec:dd_overview}
 
-This section orients the reader before the block-by-block detail of the sections that follow.
-We set out five organising ideas: the gap/de-drift architecture that makes AUSPAC a pure
-deviation system; the five-way gross-value-added partition of supply and the gap-as-residual
-closure that ties the production and expenditure sides together; the three interchangeable
-expectation regimes and the logic behind each; the model's dimensions and stability status;
-and the notation conventions used throughout.  The section closes with a TikZ schematic
-(Figure~\ref{fig:transmission}) that maps the principal transmission channels from shock
-origin through to the policy-feedback loop.  The model's additional operational capability---an
-optimal-control forecast mode---is introduced briefly here and developed fully in
-Section~\ref{sec:fiscal}.
-
-\input{tables/tab_s02_notation}
+This section orients the reader before the block-by-block detail of
+Sections~\ref{sec:dd_expectations}--\ref{sec:dd_fiscal_monetary}: what the model of record is and how it
+is built, its gap architecture and five-way industry partition, its six PAC hosts and principal
+transmission channels, its three expectation regimes, its dimensions and headline responses, the
+operational modes built on it, and its relation to the archived levels model it was ported from.
 
 %---------------------------------------------------------------------------
-\subsection{A Pure Gap System on a Common Balanced-Growth Path}
-\label{sec:overview:gap}
+\subsection{What the Model Is}
+\label{sec:dd_overview_what}
 
-AUSPAC is a pure gap model: every endogenous variable is either a stationary deviation that
-is zero at steady state, or a trending $I(1)$ level whose detrended companion is zero at
-steady state.  There is no numerical steady-state solve.  The \texttt{steady\_state\_model}
-block writes the steady state in closed form---gaps at zero, nominal anchors at their pins
-($\bar\imath = 1.049$ per cent/quarter, $\bar\pi^{au} = 0.625$ per cent/quarter), and every
-growth-rate variable at its balanced-growth-path (BGP) drift.  The master real drift is
-\begin{equation}
-  g_y = g_{\mathrm{prod}} + g_{\mathrm{pop}} = 0.40 + 0.35 = 0.75\ \%/\text{q},
-  \label{eq:bgp}
-\end{equation}
-where $g_{\mathrm{prod}}$ is the Harrod-neutral (labour-augmenting) productivity drift and
-$g_{\mathrm{pop}}$ the population/labour-force drift.  All real expenditure aggregates---$\Delta
-\ln c$, $\Delta \ln i^B$, $\Delta \ln i^H$, $\Delta \ln x$, and $\Delta \ln g$---share this
-drift so the system sits on a common BGP.  The compiled steady state attains a maximum static
-residual of $4.4\times10^{-16}$.
-
-Two structural neutralities follow from this architecture and are established by reversion
-rather than by a separate restriction.  \textit{Growth neutrality} holds because every
-error-correction (PAC) block satisfies $b_0 + \sum_k a_k + \omega + \mathrm{GN} = 1$, so a
-permanent shift in trend growth raises the corresponding level one-for-one with no residual
-drift; every gap regressor is a stationary deviation pinned to zero at steady state and
-vanishes on the BGP.  \textit{Long-run monetary neutrality} is enforced by the hysteresis
-switch $\lambda_{hyst}=0$: no transitory gap leaks permanently into trend.  The exchange-rate
-pass-through accumulators are built as random walks \emph{off} the gap manifold, so under a
-monetary shock the only exchange-rate contribution to the level is the cumulated stationary
-real-exchange-rate gap, which---because $s^{gap}$ mean-reverts at $\hat\rho_s=0.775$---nets
-to zero.  Permanence enters only through orthogonal permanent innovations ($\varepsilon^{e,perm}$,
-$\varepsilon^{tot,perm}$).  This is verified directly: under a 100 basis-point tightening,
-real GDP $\ln Q$ reverts to approximately zero at long horizons and all nominal levels revert
-(HYBRID output gap $\hat y^{au}$ endpoint $-0.0079$ per cent at $H=200$).
-
-%---------------------------------------------------------------------------
-\subsection{Five-Way Industry Disaggregation and the Gap-as-Residual Closure}
-\label{sec:overview:gva}
-
-Australia is a net commodity exporter whose mining sector is structurally unlike the rest of
-the economy---roughly 80 per cent foreign-owned, import-heavy in its capital build-out,
-near-insensitive to domestic interest rates, and a price-taker on world commodity markets.
-Treating the entire economy as a single-sector production block generates first-order sign
-errors in the commodity and terms-of-trade scenarios the model exists to run.  AUSPAC
-therefore disaggregates the single-sector FR-BDF production block
-\citep{lemoine2019frbdf,dubois2026frbdf} into a \textbf{five-way GVA partition} whose
-chain-volume shares sum exactly to unity (Table~\ref{tab:gva}).
-
-\input{tables/tab_s02_gva_partition}
-
-Only the non-mining-market branch carries the full FR-BDF nonlinear CES plus factor first-order
-conditions plus PAC engine; the other four branches are thinner supply or statistical-trend
-blocks.  The non-market branch is demand-determined---output is own-production tax-financed by
-the government block, following the human-use-cost convention---so
-a fiscal spending shock raises non-market output one-for-one through the supply side rather than
-generating a large demand multiplier.  The dwellings branch implements a production-of-rent
-structure with elasticity $\kappa_{qh}\approx0.95$ (calibrated; see Section~\ref{sec:households}).
-The agriculture branch is carved from the non-mining market and treated as near-acyclical,
-driven by weather and world prices.
-
-Aggregate potential growth is the value-added-weighted sum of the five sector potential
-growth rates,
-\begin{equation}
-  \Delta\ln Q^*_t = \sum_{s\in\{\secm,\secnm,\secnmk,\secdw,\secag\}}
-                    w^{QN}_s\,\Delta\ln Q^{*,s}_t,
-  \label{eq:potgrowth}
-\end{equation}
-and with $\sum w^{QN}_s = 1$ and each sector on the BGP, equation~\eqref{eq:potgrowth}
-equals exactly $g_y$ in steady state.  Potential is the cumulant $\ln Q^N_t = \ln
-Q^N_{t-1} + \Delta\ln Q^*_t$.  A separate reconciliation variable re-sums the level potentials
-at the same weights and agrees with $\ln Q^N$ to machine precision (approximately
-$10^{-13}$ across all shocks), serving as a no-leakage check on the disaggregation.
-
-The defining demand-side closure is the \textit{gap-as-residual construction}.  Realised GDP
-is built bottom-up from sector value-added contributions plus inventories, and the aggregate
-output gap is then the residual,
-\begin{equation}
-  \gap{y}^{au}_t = \ln Q_t - \ln Q^N_t.
-  \label{eq:gap_residual}
-\end{equation}
-The gap is therefore a production-demand hybrid residual that reconciles the bottom-up
-production aggregate with the expenditure side rather than an independent accumulator.  Its
-cyclical content is dominated by the non-mining-market residual gap $\gap{y}^{\secnm,\mathrm{resid}}$
-plus $w^{QN}_\secm q^{\secm,gap}$, with agriculture, non-market, and dwellings contributing
-little cycle.  Mining value added reaches GDP through the supply side only---via the mining
-capacity term $w^{QN}_\secm \ln Q^{N,\secm}_t$---so resource exports do not enter the gap law
-a second time on the demand side.  Together with $\lambda_{hyst}=0$, this residual closure
-ensures that $\gap{y}^{au}$ reverts in all three regimes.
-
-%---------------------------------------------------------------------------
-\subsection{Transmission Channels: A Schematic Overview}
-\label{sec:overview:schematic}
-
-Figure~\ref{fig:transmission} sketches the model's principal transmission channels.  The
-description below traces the flow from shock origins through the belief system, present-value
-objects, PAC behavioural blocks, and the GDP and inflation identities, closing with the
-Taylor-rule policy-feedback loop.
-
-\begin{figure}[htbp]
-\begin{center}
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[
-  node distance  = 1.4cm and 2.2cm,
-  box/.style     = {rectangle, draw, thick, rounded corners=2pt,
-                    minimum width=2.6cm, minimum height=0.75cm,
-                    align=center, font=\small},
-  shock/.style   = {box, fill=gray!12},
-  belief/.style  = {box, fill=gray!20},
-  pv/.style      = {box, fill=gray!10},
-  pac/.style     = {box, fill=gray!10},
-  agg/.style     = {box, fill=gray!15},
-  policy/.style  = {box, fill=gray!20},
-  arr/.style     = {-{Latex[length=2.2pt,width=2.2pt]}, thick},
-  arrg/.style    = {-{Latex[length=2.2pt,width=2.2pt]}, thick, gray!70},
-]
-
-%% --- Column 1: Shocks -------------------------------------------------------
-\node[shock] (sh_i)   at (0, 0)     {Monetary\\shock $\varepsilon_i$};
-\node[shock] (sh_dem) at (0,-1.6)   {Demand\\shock $\varepsilon_q$};
-\node[shock] (sh_ext) at (0,-3.2)   {External\\$\varepsilon_{q,us}$, $\varepsilon_s$};
-\node[shock] (sh_com) at (0,-4.8)   {Commodity\\shock $\varepsilon_{pcom}$};
-\node[shock] (sh_fis) at (0,-6.4)   {Fiscal\\shock $\varepsilon_g$};
-
-%% --- Column 2: Belief VAR / companion ---------------------------------------
-\node[belief] (bvar) at (3.6,-2.4)  {Insulated\\belief VAR\\$\{b_*\}$};
-
-%% --- Column 3: Present-value objects ----------------------------------------
-\node[pv] (pv_i)    at (7.2, -0.6) {$pv_i$\\term structure};
-\node[pv] (pv_uip)  at (7.2, -2.0) {$pv_{i,\mathrm{uip}}$\\exchange rate};
-\node[pv] (pv_yh)   at (7.2, -3.4) {$pv_{yh}$\\perm.\ income};
-\node[pv] (pv_u)    at (7.2, -4.8) {$pv_{u,gap}$\\wage slack};
-\node[pv] (pv_r)    at (7.2, -6.2) {$pv_{r,lh,gap}$\\mortgage rate};
-
-%% --- Column 4: PAC behavioural blocks ----------------------------------------
-\node[pac] (pac_c)   at (11.0, -0.8) {Consumption\\PAC};
-\node[pac] (pac_ib)  at (11.0, -2.2) {Business inv.\\PAC};
-\node[pac] (pac_ih)  at (11.0, -3.6) {Housing inv.\\PAC};
-\node[pac] (pac_n)   at (11.0, -5.0) {Employment\\PAC};
-\node[pac] (pac_pq)  at (11.0, -6.4) {VA-price\\PAC};
-
-%% --- Column 5: Aggregates ---------------------------------------------------
-\node[agg] (gdp)    at (14.4, -2.4) {GDP \& GVA\\$\ln Q$, $\gap{y}^{au}$};
-\node[agg] (inf)    at (14.4, -5.0) {CPI inflation\\$\pi_{au}$};
-
-%% --- Column 6: Policy rule --------------------------------------------------
-\node[policy] (taylor) at (14.4, -7.4) {Taylor rule\\$i^{gap}$};
-
-%% --- Arrows: shocks → belief VAR -------------------------------------------
-\draw[arr] (sh_i.east)   -- ++(0.8,0) |- (bvar.west);
-\draw[arr] (sh_dem.east) -- ++(0.5,0) |- (bvar.west);
-\draw[arr] (sh_ext.east) -- ++(0.3,0) |- (bvar.west);
-\draw[arr] (sh_fis.east) -- ++(0.5,0) |- (bvar.west);
-
-%% --- Commodity shock bypasses companion → directly hits supply/RER ----------
-\draw[arr] (sh_com.east) -- ++(1.4,0) node[midway, above, font=\tiny]
-    {supply/RER} -- ++(0,-0.4) -| (gdp.south west);
-
-%% --- Belief VAR → PV objects ------------------------------------------------
-\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_i.west);
-\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_uip.west);
-\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_yh.west);
-\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_u.west);
-\draw[arr] (bvar.east) -- ++(0.5,0) |- (pv_r.west);
-
-%% --- PV objects → PAC blocks -----------------------------------------------
-\draw[arr] (pv_i.east)   -- ++(0.4,0) |- (pac_c.west);
-\draw[arr] (pv_i.east)   -- ++(0.4,0) |- (pac_ib.west);
-\draw[arr] (pv_uip.east) -- ++(0.3,0) |- (pac_ib.west);
-\draw[arr] (pv_yh.east)  -- ++(0.3,0) |- (pac_c.west);
-\draw[arr] (pv_yh.east)  -- ++(0.3,0) |- (pac_ih.west);
-\draw[arr] (pv_u.east)   -- ++(0.3,0) |- (pac_n.west);
-\draw[arr] (pv_u.east)   -- ++(0.3,0) |- (pac_pq.west);
-\draw[arr] (pv_r.east)   -- ++(0.3,0) |- (pac_c.west);
-\draw[arr] (pv_r.east)   -- ++(0.3,0) |- (pac_ih.west);
-
-%% --- PAC blocks → GDP -------------------------------------------------------
-\draw[arr] (pac_c.east)  -- ++(0.3,0) |- (gdp.west);
-\draw[arr] (pac_ib.east) -- ++(0.3,0) |- (gdp.west);
-\draw[arr] (pac_ih.east) -- ++(0.3,0) |- (gdp.west);
-\draw[arr] (pac_n.east)  -- ++(0.3,0) |- (gdp.west);
-
-%% --- VA-price PAC → inflation -----------------------------------------------
-\draw[arr] (pac_pq.east) -- ++(0.3,0) |- (inf.west);
-\draw[arr] (pac_n.east)  -- ++(0.4,0) |- (inf.west);
-
-%% --- GDP / inflation → Taylor rule -----------------------------------------
-\draw[arr] (gdp.south) -- ++(0,-0.6) |- (taylor.east);
-\draw[arr] (inf.south)  -- ++(0,-0.4) |- (taylor.east);
-
-%% --- Taylor rule → belief VAR (feedback, dashed) ----------------------------
-\draw[arr, dashed] (taylor.west) -- ++(-12.8,0) |-
-    node[near start, above, font=\tiny] {policy feedback} (bvar.south);
-
-%% --- Fiscal shock → GDP (direct demand) ------------------------------------
-\draw[arr] (sh_fis.east) -- ++(1.6,0) node[midway, above, font=\tiny]
-    {direct demand} -- ++(0,4.2) -| (gdp.north);
-
-\end{tikzpicture}%
-}% end \resizebox
-\end{center}
-\caption{Transmission-Channel Flow Schematic}
-\label{fig:transmission}
-\medskip
-\noindent\small\textit{Note:} Solid arrows show contemporaneous or one-period-lagged
-transmission; dashed arrow shows the Taylor-rule policy-feedback loop.  In the production
-(VAR) regime all present-value objects are backward expansions read off the insulated belief
-companion and the arrows from the belief VAR to the PV objects carry frozen policy-function
-literals.  In the HYBRID and full-MCE regimes the three financial PV objects ($pv_i$,
-$pv_{i,\mathrm{uip}}$, $pv_{r,lh,gap}$) become genuine forward-looking jumpers while the
-real-side PVs stay VAR.  The belief companion is \emph{insulated}: live general-equilibrium
-states do not feed back into the shadow states $\{b_*\}$, deliberately breaking the
-rate--FX--trade resonance that a consistent belief would re-ignite.
-\end{figure}
-
-%---------------------------------------------------------------------------
-\subsection{Three Interchangeable Expectation Regimes}
-\label{sec:overview:regimes}
-
-Expectations are supplied to the behavioural blocks through five present-value objects and
-the PAC belief expansions ($h^{pac}$ vectors) that feed the five PAC equations.  Each PV
-object can be formed two ways: a \textit{VAR branch} (a frozen closed-form expansion in
-lagged belief-companion states, computed once from the companion matrix) or a
-\textit{model-consistent jumper} (a genuine forward-looking recursion).  A single
-compile-time switch \texttt{-DREGIME=N}, with per-object modes derived from it, selects the
-configuration so that the \textit{same} \texttt{au\_pac.mod} source file solves under any of
-three named regimes (Table~\ref{tab:regimes}).
-
-\input{tables/tab_s02_regimes}
-
-The \textbf{production model is the VAR regime}---the documented ECB-BASE default
-\citep{adjemian2024ecbrebase}---in which every PV object and every PAC block forms
-expectations from the frozen belief companion and the model is purely backward.  This is a
-faithfulness choice, not a necessity forced by an unusable forward route: both forward
-configurations pass their respective Blanchard--Kahn gates on Dynare~7.0-arm64 / MATLAB R2026a.
-The HYBRID regime makes only the three financial-market PVs ($pv_i$, $pv_{i,\mathrm{uip}}$,
-$pv_{r,lh,gap}$) forward jumpers while the real-side income and unemployment PVs and the PAC
-blocks stay VAR; it satisfies Blanchard--Kahn with $n_{\exp}=n_{\mathrm{fwd}}=3$.  The full
-model-consistent expectations (MCE) regime makes all five PV objects and the PAC belief
-expansions forward; it satisfies Blanchard--Kahn with $n_{\exp}=11$ and
-$\max|\mathrm{eig}|=2.217$.
-
-Two features of the expectation architecture determine the regime ordering visible in the
-impulse responses.  First, the belief companion is \textit{insulated}: the live
-general-equilibrium states never feed the companion's shadow states $b_*$.  This deliberately
-departs from the FR-BDF/ECB-MC belief--live-consistency convention in order to break the
-$i^{gap}\to pv_{i,\mathrm{uip}}\to s^{gap}\to\mathrm{trade}\to\gap{y}\to\mathrm{Taylor}$
-resonance that a fully consistent belief would re-ignite.  Second, the belief policy-rate row
-is a \textit{monotone AR(1)} at $a_{1,i}=0.85$ (the ``Fix-C'' calibration) rather than an
-AR(2) with a reversal lag: an AR(2) kills the ten-year yield by inverting the expected
-short-rate path, whereas a monotone AR preserves a working term structure while detuning the
-belief persistence below the live rule ($\hat\lambda_i=0.9576$, estimated).
-
-A consequence visible in the impulse responses is that the forward jumpers make the long rate
-and exchange rate move on impact rather than building gradually.  Their net effect on the
-\emph{depth} of monetary transmission is to \emph{dampen} it: for a 100 basis-point tightening
-the output-gap trough is $-0.376$ per cent (Q7) under full MCE, $-0.448$ per cent (Q8)
-under HYBRID and $-0.493$ per cent (Q9) under the VAR ---
-a total spread of $0.117$\,pp, about half the parameter-uncertainty band on the VAR
-trough alone.  Earlier vintages of this paper reported a clean
-VAR\,$<$\,MCE\,$<$\,HYBRID amplification ordering and disclosed the ordering as
-unadjudicated; since the 2026-08-08 theta-zero closure the ordering is separated and carries a
-tested mechanism, set out in Section~\ref{sec:properties}.
-Section~\ref{sec:expectations} develops the full expectation architecture; Appendix~F records
-the BK verification outputs by regime.
-
-%---------------------------------------------------------------------------
-\subsection{Dimensions and Stability}
-\label{sec:overview:dims}
-
-This subsection describes the \emph{ll} feature reference; the model of record's dimensions are
-stated in Section~\ref{sec:overview:twoforms}.  The default \emph{ll} build (\texttt{REGIME=0}, \texttt{COMFX=0},
-\texttt{OPS=0}) compiles to \textbf{430 endogenous variables}, \textbf{92 exogenous shocks},
-and \textbf{735 parameters}.  Throughout this paper, dimensions are the \emph{compiled}
-dimensions Dynare solves: exactly \texttt{M\_.endo\_nbr}, \texttt{M\_.exo\_nbr} and
-\texttt{M\_.param\_nbr} after \texttt{dynare au\_pac.mod} with no macro flags.  Of the 430
-endogenous variables, 378 are declared in \texttt{au\_pac.mod} and 52 are auxiliaries the
-preprocessor generates (37 for endogenous lags of order two or more, 15 for \texttt{diff}
-operators); the auxiliaries are genuine states and enter the transition matrix whose spectrum
-Appendix~\ref{app:solution} reports.  The shock and parameter counts are invariant across the
-three expectation regimes; the endogenous count is not, because the belief-VAR recursions and
-their lag auxiliaries are preprocessed out under full MCE, so the same file compiles to a
-smaller endogenous count on that build.
-The ninety-third shock, $\varepsilon^{u}_{meas}$, is the residual of the
-report-only measured-unemployment \emph{measurement} equation \eqref{eq:umeasrep}; it enters no
-structural equation, loads on no state, and therefore leaves the transition matrix, the
-eigenvalues and every impulse response of the other ninety-two shocks numerically unchanged.  A substantial minority of the declared parameters are
-declared-but-unused---frozen belief-vector vintages, single-sector legacy objects, and retired
-COVID dummies---retained for diagnostic-script and belief-auxiliary consistency and inert at
-runtime.
-
-The three regimes are gated separately and all pass (Appendix~F).  The production VAR has no
-forward variables and is gated by a bounded linearised transition together with an
-IRF-magnitude bound; the two forward regimes are gated by Blanchard--Kahn plus the magnitude
-bound.  In every regime $\max|\text{steady state}|=0$ (a pure gap model) and
-$\lambda_{hyst}=0$ (long-run neutral).
-
-%---------------------------------------------------------------------------
-\subsection{The Two Model Forms, and What Each Is Authoritative For}
-\label{sec:overview:twoforms}
-
-AUSPAC is carried in \emph{two} model forms, and a reader needs to know which one every claim
-in this paper rests on.  The \textbf{model of record} is the \textbf{difference-form (\emph{dd})
-model} on the native Dynare PAC stack, compiled from \texttt{dd\_auspac/model/consumption\_joint.mod}
-and solved under backward, hybrid and fully model-consistent expectations.  It was built as a difference-form twin
-of the \textbf{levels-and-levels (\emph{ll}) form} compiled from \texttt{archive/au\_pac.mod}, which
-is described and quantified in Sections~\ref{sec:supply}--\ref{sec:properties:optcontrol} and is now
-the \textbf{feature reference}.  The two are not alternative calibrations of one file: they are
-separate implementations of the same economics in two representations, built so that the
-representation itself could be tested rather than assumed.
-
-AUSPAC exists because the \emph{ll} form reaches its polynomial-adjustment-cost expectations
-through frozen belief vectors spliced into the model file, while the ECB-MC toolchain's native
-\emph{dd} form mints them at build time from a companion declared inside each block.  Migrating
-was the only way to establish whether any published property depended on the splice.  The
-migration is complete, the \emph{dd} model was declared production-ready in September 2026 against
-the programme's three tiers (Section~\ref{sec:properties:record}), and authority is now divided as
-follows.
+AUSPAC is a quarterly semi-structural macroeconometric model of Australia in the Banque de France
+FR-BDF and ECB-MC family of PAC models \citep{lemoine2019frbdf,dubois2026frbdf,angelini2025ecbmc},
+written in MATLAB and Dynare \citep{adjemian2024dynare}.  The model of record is the
+\emph{difference-form} (\emph{dd}) model in the repository folder \texttt{auspac/}.  It is built in two
+stages, following the ECB's semi-structural workflow \citep{zimic2023semistructbasics}.  First, each
+behavioural block is estimated on its own, as a Dynare block file \texttt{auspac/blocks/<block>.mod}
+with its driver: ordinary least squares for the targets, seemingly unrelated regressions for the
+auxiliary belief systems, and non-linear least squares for the PAC hosts, on Australian data from
+1995Q1 to the June quarter 2026 vintage.  Second, a builder assembles the estimated equations, the
+hand-written national-accounts identities and the expectation terms Dynare's PAC machinery mints into a
+single simulation model, \texttt{auspac/model/consumption\_joint.mod}, which is what every regime, probe,
+scenario and forecast solves.  Table~\ref{tab:dd_overview_blocks} lists its blocks.
 
 \begin{table}[htbp]
-\centering
-\caption{Which form is authoritative for which claim.}
-\label{tab:overview:authority}
-\small
-\begin{tabular}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
-\toprule
-\textbf{Claim} & \textbf{Authoritative form} \\
-\midrule
-The model of record: its dimensions, parameter values and own estimates
-(Appendix~\ref{app:record}); its three-regime responses, long-run neutrality and production
-declaration (Section~\ref{sec:properties:record}); the forecasting mode; the perfect-foresight
-solution and every PF exhibit
-& The \textbf{\emph{dd} model}, queried by default through \texttt{model\_facts.py}. \\[0.4em]
-The block-level economics of Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary}; the impulse
-responses, regime-uniqueness certificates (\texttt{REGIME=1}/\texttt{2} Blanchard--Kahn) and
-dimensions quoted in Sections~\ref{sec:overview:dims} and
-\ref{sec:properties:neutrality}--\ref{sec:properties:optcontrol}
-& The \textbf{\emph{ll} form}, the \textbf{feature reference}: still compiled, gated and guarded,
-queried through \texttt{model\_facts.py --prod}. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-AUSPAC compiles to \textbf{483 endogenous variables} (409 declared, 74 preprocessor
-% ⭐ UPDATED 2026-09-24 after battery L125A (row IG6, §1.-555: the non-market shock recast as a non-market efficiency shock, AU_NMKS): 473/401 -> 474/402 [superseded 2026-09-24, row IG6: 473 / 401].%
-auxiliaries), \textbf{164 exogenous shocks} and \textbf{787 parameters}, across thirteen blocks
-% ⭐ UPDATED 2026-09-28 after battery L165A (row DP5, §1.-683/-685: the employment host reads diff(log(AU_Q_NM)), whose lag adds one auxiliary): 482/73 -> 483/74 [superseded 2026-09-28: 482 / 73].%
-% ⭐ UPDATED 2026-10-09 after battery DB5L2 (row DB5.3, §1.-776: the reference exogenous X_AU_RPREF and the parameters au_tgm_res, au_tgm_on): exogenous 163 -> 164, parameters 785 -> 787 [superseded counts]
-% ⭐ UPDATED 2026-09-28 after battery L164A (rows DH3 + DH5, §1.-672/-674/-676: au_theta_h and the three trading-gain parameters; the lagged AU_PADJ_C adds one auxiliary): 481/72/781 -> 482/73/785 [superseded 2026-09-28: 481 / 72 / 781].%
-% ⭐ UPDATED 2026-09-28 after battery L163A (row NL4-E3r, §1.-664/-668: the 8 real launch expenditure shares au_ldsh_*): parameters 773 -> 781 [superseded 2026-09-28: 773].%
-% ⭐ UPDATED 2026-09-26 after battery L158A (rows NL5-D1 + NL5-D3, §1.-645): 480/408/771 -> 481/409/773 [superseded 2026-09-26: 480 / 408 / 771].%
-% ⭐ UPDATED 2026-09-26 after battery L155A (rows NL2-A3 + NL5-D2v, §1.-633): 479/407/770 -> 480/408/771 [superseded 2026-09-26: 479 / 407 / 770].%
-% ⭐ UPDATED 2026-09-25 after battery L135A (rows IG7c2 + PM0, §1.-575: household property income from distributable value added -- AU_GOS_DIST, AU_VA_DIST, AU_SH_DIST, AU_PROPN, AU_PROP_HR, the adjuster AU_PROPADJ; au_prop_launch and au_sh_dist0 added, the proxy's five parameters retired): 474/402/162/773 -> 479/407/163/770 [superseded 2026-09-25, row IG7c2: 474 / 402 / 162 / 773].%
-% ⭐ UPDATED 2026-09-24 after battery L127A (row RW1c, §1.-561: the wage and price level anchors re-based at launch, AU_RW_REB): exogenous 161 -> 162 [superseded 2026-09-24, row RW1c: 161].%
-% ⭐ UPDATED 2026-09-24 after battery L129A (row IG7a, §1.-568: household labour income at consumption prices): parameters 776 -> 773 (rho_wtH, alpha_wtH_y, alpha_wtH_u retired with the proxy) [superseded 2026-09-24, row IG7a: 776].
-% ⭐ UPDATED 2026-09-24 after battery L124A (row IG5, §1.-554: industry employment -- the market host, ABS shares, the exact u-gap): parameters 778 -> 776 (au_nsec and au_nmkt_share retired) [superseded 2026-09-24, row IG5: 778].%
-% ⭐ UPDATED 2026-09-24 after battery L123A (row IGDW, §1.-552: the dwelling supply-gap shock delivered as rent consumption -- AU_DWS, AU_C_RDEV, res_AU_DWS, au_od_rent): 471/399/160/777 -> 473/401/161/778 [superseded 2026-09-24, row IGDW: 471 / 399 / 160 / 777].%
-carrying \textbf{seven} error-correcting PAC hosts.%
-% ⭐ UPDATED 2026-09-23 after battery L120A (row IG3, §1.-547: the resource / non-resource export split -- two export hosts, the IO-identity resource target, the mining buffer): 459/391/158/771 -> 471/399/160/777 [superseded 2026-09-23, row IG3: 459 / 391 / 158 / 771].%
-% ⭐ UPDATED 2026-09-23 after battery L119B (row IG2, §1.-541: market GVA the exact demand residual -- the statistical discrepancy becomes data, zero on the projection, and the demand-gap accumulator's normalisation and absorption parameters leave the joint model): 460/392/157/773 -> 459/391/158/771 [superseded 2026-09-23, row IG2: 460 / 392 / 157 / 773].%
-% ⭐ UPDATED 2026-09-23 after battery L117B (row IG0, §1.-530: the discrepancy account -- fourteen residual-free identities read by
-% nothing behavioural, one tax-ratio exogenous, seven IO tax contents): 445/378/156/766 -> 459/392/157/773 [superseded 2026-09-23, row IG0: 445 / 378 / 156 / 766].%
-% ⭐ UPDATED 2026-09-23 after battery L118A (row IG1s, §1.-533: the seam fix reads AU_G_QNM(-1), one preprocessor auxiliary): 459/67 -> 460/68 [superseded 2026-09-23, row IG1s: 459 / 67].%
-% ⭐ UPDATED 2026-09-11 after battery L64A (ladder row B1, §1.-390: production's twelve insulated belief laws
-% as simulated states AU_BS_*, each with its own residual res_bs_*, coefficients as literals so param is
-% unchanged; nothing reads them yet): 374/308/66/122/738 -> 386/320/66/134/738 [superseded 2026-09-11, row B1: 374 / 308 / 122].%
-% ⭐ UPDATED 2026-09-08 after battery L56B (ladder row 1.2b, §1.-374: AU_IV_L minted, the $bn
-% inventories flow, so changes in inventories reach AU_YER as production's ln_Q carries iv_gap):
-% 373/307/66/122/738 -> 374/308/66/122/738 [superseded 2026-09-08, row 1.2b: 373 / 307].%
-% ⭐ UPDATED 2026-09-06 after battery L37C (ladder row 4a-B3, §1.-331: AU_PV_U minted, the full 14-term
-% pv_u_gap wage-curve literal, au_pi_ss deduped so param is unchanged): 372/306/66/122/738 -> 373/307/66/122/738
-% [superseded 2026-09-06, row 4a-B3: 372 / 306].
-% ⭐ UPDATED 2026-09-04 after battery L29A (ladder row 2.4c, §1.-302: AU_CG_K minted, au_rkb_cgk / au_rho_cg):
-% 371/305/66/122/736 -> 372/306/66/122/738 [superseded 2026-09-04, row 2.4c: 371 / 305 / 736].
-% ⭐ UPDATED 2026-09-03 after battery L23A (ladder row 2.3a, §1.-291): production's housing-investment deflator family
-% (AU_PI_IH, AU_P_IH_L, AU_P_IH_STAR_L) and the consumption-deflator level AU_P_C_L, four equations, one residual shock
-% (res_AU_PI_IH) and five ported parameters, INERT BY DESIGN: 358/292/66/120/718 -> 362/296/66/121/723 [superseded 358 / 292 / 120 / 718].
-% UPDATED 2026-09-03 after L27A (ladder row 2.6, register 1.-300: five reporting-only equations AU_XN_L / AU_CN_L / AU_IHN_L / AU_PI_AU_TRAD / AU_PI_AU_NONTRAD, four READ constants): 366/300/66/122/732 -> 371/305/66/122/736 [superseded 366 / 300 / 732].
-% ⭐ UPDATED 2026-09-03 after L25C (ladder row 2.4b, T14: AU_RP_K minted, au_rkb_rpk / au_rkb_cit / au_rpk_launch): 365/299/66/122/729 -> 366/300/66/122/732 [superseded 365 / 299 / 729].
-% ⭐ UPDATED 2026-09-03 after L24A (ladder row 2.4a, the export-deflator family [X], INERT BY DESIGN): 362/296/66/121/724 -> 365/299/66/122/729 [superseded 362 / 296 / 121 / 724].
-% ⭐ UPDATED 2026-09-03 after L23C (ladder row 2.3b, the a_ih_pnew leg on the dwelling target): parameters 723 -> 724 [superseded 723].
-% ⭐ UPDATED 2026-09-03 after battery L21D (ladder row 2.1 under ruling R8, §1.-289): the composite import
-% deflator AU_PI_M becomes ENDOGENOUS (+1 endo, -1 exo, its lag auxiliary retires: -1 aux), the theta_rer fold
-% AU_RER_PQ_GAP is +1 endo, and three ported parameters (au_wm_ne, au_wm_e, au_pq_rer):
-% 357/290/67/121/715 -> 358/292/66/120/718 [superseded 357 / 290 / 67 / 121 / 715].
-% ⭐ UPDATED 2026-09-03 after battery L17A (ladder row 1.7): ONE parameter, au_x_ag_val (production's w_x_ag_val,
-% the farm-capacity export leg), 714 -> 715 [superseded 714].
-% ⭐ UPDATED 2026-09-03 after battery L16B (ladder row 1.6): the price host's ULC leg reads AU_PIW_GAP, so the
-% preprocessor auxiliary that diff(log(AU_COE/AU_YER)) minted is gone: 358/68 -> 357/67 [superseded 358 / 68].
-% ⭐ UPDATED 2026-09-03 after battery L15A (ECB-audit ladder row 1.5): ONE parameter, au_g_pop
-% (production's g_pop, the population drift AU_HD_GAP now nets), 713 -> 714 [superseded 713].
-% ⭐ UPDATED 2026-09-02 after battery AG2 (STAGE 3a, the pi_au AGGREGATE): AU_PI_C,
-% AU_PI_AU_CORE and AU_PI_AU land as THREE equations with TWO residual shocks (res_AU_PI_C,
-% res_AU_PI_AU_CORE, production's eps_pc and eps_pi) and THREE ported weights =>
-% 355/287/119/710 -> 358/290/121/713. The aux count holds at 68: 100*diff(log(AU_PQ_NM)) is
-% already instantiated by AU_CPI and every lag is (-1).
-% ⚠ THE STAGE IS PURELY ADDITIVE AND THEREFORE INERT -- AU_CPI is NOT repointed, so nothing
-% live reads any of the three and 0 of 136 parity legs move. STAGE 3b is the one-line repoint
-% that makes AU_PQ read AU_PI_AU, and it carries the whole attribution. Coverage 144 -> 146.
-% ⭐ UPDATED 2026-09-02 after battery EF2 (STAGE 2, the CPI's FOOD and ENERGY components):
-% seven equations (AU_P_OIL_AUD_L, AU_P_EN_STAR_L, AU_PI_AU_EN, AU_P_EN_L, AU_P_FOOD_STAR_L,
-% AU_PI_AU_FOOD, AU_P_FOOD_L) and SIX ported parameters => 348/280/119/704 -> 355/287/119/710.
-% ⚠ THE AUX COUNT IS UNCHANGED at 68: every lag in the seven is (-1), so the preprocessor mints
-% none -- unlike STAGE 1, whose AU_E_L(-2) forced exactly one.
-% ⚠ NO NEW EXOGENOUS: AU_P_OIL_USD_L is a foreign read that mining already cherrypicks.
-% ⭐⭐ WHY IT MATTERS: §1.-272 decomposed the certified cpi_inflation_qtr_pp leg on a PRODUCTION
-% run and found it is pi_au, a FOUR-COMPONENT aggregate whose ENTIRE Q1 spike is food and energy,
-% while pi_au_core IS pi_c -- the equation AUSPAC's AU_CPI already models. AUSPAC was not
-% wrong-signed on the object it models; it had no food or energy component at all.
-% ⚠ THE STAGE IS INERT BY DESIGN -- nothing reads the two component rates -- so 0 of 136 legs
-% move and this triple is again the PRIMARY evidence the equations reached the joint model.
-% Coverage 139 -> 144.
-% ⭐ UPDATED 2026-09-02 after battery MQ2 (STAGE 1, the MINING VA DEFLATOR): production's
-% pi_Q_m (au_pac.mod:2453) and p_Qm_level (:2405) land as TWO endogenous equations and THREE
-% ported parameters (au_pqm_rho, au_pqm_alpha0, au_pqm_alpha1) => 345/278/119/701 ->
-% 348/280/119/704. ⚠ THE AUX COUNT MOVES 67 -> 68 AND THAT IS THE THIRD ENDOGENOUS: pi_Q_m
-% reads AU_E_L(-2), a SECOND lag in a maximum_lag 1 model, so the preprocessor must mint one
-% auxiliary. Production writes the same lag. NO new exogenous: the eps_tot_perm term uses the
-% identity AU_PCOM_BAR - AU_PCOM_BAR(-1) (mining.m:241-245) rather than a second residual,
-% which the container forbids.
-% ⚠ THE STAGE IS INERT BY DESIGN -- nothing reads either object -- so 0 of 136 parity legs
-% move and this triple is again the PRIMARY evidence the equations reached the joint model
-% (§7.1). Check S PASS confirms it. Coverage 137 -> 139.
-% ⭐ UPDATED 2026-09-02 after battery C1A/C1B (PHASE C STEP 1): production's IMPORT-PRICE
-% BLOCK lands as SEVEN endogenous equations (AU_P_FUEL_AUD_L, AU_P_M_NE_STAR_L, AU_PI_M_NE,
-% AU_P_M_NE_L, AU_P_M_E_STAR_L, AU_PI_M_E, AU_P_M_E_L), TWO new shocks (res_AU_PI_M_NE,
-% res_AU_PI_M_E) and TEN live parameters => 338/271/117/691 -> 345/278/119/701. The aux count
-% is UNCHANGED at 67: the block's only diff() is 100*diff(log(AU_PQ_NM)), which [A1] already
-% instantiates, so the preprocessor shares the auxiliary rather than minting a second.
-% ⚠ The stage is INERT BY DESIGN -- AU_PI_M stays a frozen varexo -- so 0 of 136 parity legs
-% move and this triple is the PRIMARY evidence the equations reached the joint model at all
-% (§7.1: a dropped cherrypick produces the SAME 0-legs result). Check S PASS confirms it.
-% ⭐ UPDATED 2026-09-01 after battery A1A2B (STAGE A, driver PHASE A1/A2): the three
-% ⭐ UPDATED AGAIN 2026-09-01 after battery PHB2 (PHASE B): AU_E_L and AU_PCM_AUD_L are
-% endogenous, res_AU_E_L is a new shock and au_lambda_ppp is live => 336/269/690 ->
-% 338/271/691. exo moves 116 -> 117 for the FIRST time in these updates, and it is a REAL
-% shock (production's eps_e_lvl), not a cherrypick failure -- Check S PASS confirms it.
-% VA-deflator objects AU_PQ_NM_CYC / AU_P_QNM_L / AU_P_IB_STAR_L are endogenous and
-% au_pib_wq / au_b_ecm_pib are live => 333/266/688 -> 336/269/690. exo is UNCHANGED at 116.
-% ⚠ It read 117 for one battery (A1A2) because AU_P_IB_STAR_L landed as a VAREXO -- the
-% cherrypick-list omission Checks S and F caught. A dimension triple is a cheap tripwire
-% for that class and it is why this comment records the exo count even though it did not move.
-% ⛔ CHECK I. These five numbers are READ from auspac/aux/auspac_model_object.json (counts:
-% endo 329, orig_endo 264, aux 65, exo 115, param 686) after the T15A battery (pi_w_m ->
-% AU_PI_W_M, the mining wage satellite and the LAST one-hop row; register §1.-242).
-% ⚠⚠ FOURTH CORRECTION IN ONE SESSION (317/252 -> 321/256 -> 324/259 -> 328/263 -> 329/264),
-% every one forced by Check I or Check U and none by the warning written beside it.
-% Prior vintage: "328 endogenous variables (263 declared, ...), 114 exogenous shocks and 684
-% parameters" [superseded], correct for exactly the T13A battery (the
-% government-deflator cascade, register §1.-241: pi_w_nmk -> pi_g -> p_Qg_level -> ln_GN, four
-% rows in prices.mod; endo 324 -> 328, exo 112 -> 114 for the two new residuals, param
-% 680 -> 684 for the four production constants read into the chain).
-% ⚠⚠ THREE of the five moved this time, not one, and this sentence has now been corrected
-% THREE TIMES IN ONE SESSION (317/252 -> 321/256 -> 324/259 -> 328/263). Each correction was
-% forced by Check I or Check U, never by the warning written beside it.
-% Prior vintage: "324 endogenous variables (259 declared, ...), 112 exogenous shocks and 680
-% parameters" [superseded], correct for exactly the T9B battery (T9 tranche 2, §1.-239:
-% ln_d_iad_e -> AU_D_IAD_E in supply.mod, ln_MN -> AU_MN_L and ln_IBN -> AU_IBN_L in prices.mod).
-% ⭐ THE GUARD DID ITS JOB WITHIN ONE SESSION: this sentence was corrected to 321/256 for the
-% T9A battery a few hours earlier and Check U went FAIL on the very next tranche. That is the
-% argument for the mechanical guard over the written instruction, restated with a fresh case.
-% Prior vintage: "321 endogenous variables (256 declared, ...)" [superseded], correct for
-% exactly the T9A battery (T9 tranche 1, §1.-238: the four REPORTING-ONLY division rows
-% yhat_{cst,gds,svc}_rep and yhat_sat_sum_rep; endo 317 -> 321, orig_endo 252 -> 256).
-% Prior vintage: "317 endogenous variables (252 declared, ...)" [superseded], correct for
-% exactly the S10A battery (Stage 2:
-% exo 111 -> 112 is AU_G_QNM, the demand identity's one-rate series exogenised; param
-% 681 -> 680 is au_g_qnm retired — PREREG_S10_ONE_RATE.md).
-% Prior vintage: "111 exogenous shocks and 681 parameters" [superseded], correct for
-% exactly the S2A battery (exo 110 -> 111 AU_G_IAD; param 684 -> 681
-% au_g_iad/au_g_iad_s/au_g_iad_e retired — PREREG_S2_IAD_SEAM.md).
-% Prior vintages: "110 exogenous shocks and 684 parameters" [superseded], correct for
-% exactly the S1A battery (exo 109 -> 110 AU_G_WORLD, param 685 -> 684 au_g_world retired,
-% PREREG_S1_WDR_SEAM.md); "109 exogenous shocks and 685 parameters" [superseded], correct
-% until S1; before that the M6 STAGE 8 ITEM E battery (mod_sha1 96411c2ead07), and
-% they MOVE EVERY TIME A PORT LANDS. Superseded vintages: "155 (104 declared, 51 auxiliaries),
-% 50 exogenous shocks and 300 parameters" [superseded], from before M6 STAGES 1-5; then
-% "210 / 76 / 530" [superseded], correct for exactly as long as M6 STEP s_bar was the last
-% thing to land; then "219 / 81 / 547" [superseded], correct until M6 STAGE 7 STEP D landed
-% tau_GST_gap on 2026-08-29; then "220 / 82 / 552" [superseded], correct until STAGE 7 STEPS
-% E, F and H landed 54 further rows the same day; then "275 / 212 / 63 / 100 / 632" [superseded],
-% correct for the few hours between the STEP H battery and STEP G's four new parameters; then
-% "276 / 212 / 64 / 100 / 636" was NEVER WRITTEN, because STEP G2 corrected the sentence in the
-% same commit that made it stale -- the first step in this series to do so; then
-% "297 / 233 / 64 / 105 / 659" [superseded], correct until M6 STAGE 8 DEEP PUSH TRANCHE B1
-% landed seven INERT ports on 2026-08-30 (four in fiscal.mod, three in mining.mod); then
-% "304 / 240 / 64 / 108 / 662" [superseded], correct until STAGE 8 STEP D2 added the mining-
-% investment wage spillover to wages.mod on 2026-08-30; then "304 / 240 / 64 / 108 / 663"
-% [superseded], correct until M6 STAGE 8 ITEMS C+D landed SEVEN inert ports on 2026-08-30 --
-% the BI-deflator pair pi_ib/p_IB_level in prices.mod and five of the non-market VA chain in
-% fiscal.mod; then "311 / 247 / 64 / 109 / 668" [superseded], correct until M6 STAGE 8 ITEM E
-% landed five more inert ports the same day -- def_p_M_level and ln_P_star in prices.mod, and
-% production's three DIVISION COMPOSITION TILTS in supply.mod [current].
-% ⭑ ITEM E IS THE FIRST STEP IN THIS SERIES TO MOVE `aux`, 64 -> 65, and the cause is worth
-% keeping: the tilts read diff(AU_Q_NM_DEM_L), and a diff() of an endogenous creates ONE
-% preprocessor auxiliary shared by all three. `aux` is never predicted (it has been the only
-% wrong number in a pre-registration four times); this is why.
-% ⭑ ITEMS C+D MOVED FOUR OF THE FIVE COUNTS, and the parameter count is again the one that
-% caught its own author out. ELEVEN parameter names were added across the two blocks, but FIVE
-% were already declared elsewhere in AUSPAC (au_rho_nmk / au_beta_nmk_xed / au_beta_nmk_c at
-% supply.mod:296, au_w_qn_nmk / au_w_qn_nm at supply.mod:283), so the JOINT model gained six,
-% and a sixth row reverted under default 3.6 gave one back: 663 -> 668, against a
-% pre-registered 674. ⛔ EXACTLY the failure D2 recorded two steps earlier, and the lines that
-% refute it were read and quoted IN THE SAME SESSION while checking a shadow pair. A
-% measurement already taken is not evidence unless it is applied.
-% ⭑ exo 108 -> 109 is ONE residual, res_AU_PI_IB. Item D added FIVE equations and ZERO shocks,
-% because production's eps_nmk -- which drives three of its equations -- was recovered by
-% INVERTING AUSPAC's already-ported AU_YHAT_NMK_GAP rather than by building a carrier
-% (measured exact at 2.1684e-18).
-% ⭑ D2 MOVED **ONE** COUNT AND ONLY ONE, and the reason is worth keeping: the leg needs TWO
-% parameters, au_wage_mspill and au_g_y, but au_g_y was ALREADY declared in four other blocks,
-% so the JOINT model gained one, not two. The step's own pre-registration predicted 664 and was
-% WRONG for exactly that reason. endo/orig_endo/aux/exo do not move: a new TERM in an existing
-% equation creates no variable, and diff(log(AU_IB_M)) already had its auxiliary from mining.
-% ⭐ aux stayed at 64 across all seven. It is a PREPROCESSOR OUTCOME and this file has now
-% been wrong about it three times, so it is never predicted -- only recorded after the run.
-% ⭐ STEP G2's numbers move for a reason worth recording: THREE parameters (au_c_dsr, au_c_dep,
-% au_c_trwb) and ONE auxiliary. The auxiliary is the preprocessor's, not the author's --
-% AU_TR_H_REAL_GAP(-2) is a two-period lag and Dynare mints a lag state for it, which is why
-% endo and aux each move by one while orig_endo does not move at all.
-% ⭐ STEP I then moved FIVE declared variables (AU_S_LB_GAP, AU_S_BBB_GAP, AU_LFP_STAR_GAP,
-% AU_DLN_H_STAR, AU_DLN_N3), THREE shocks and FIVE parameters, and NO auxiliary at all -- the
-% mirror image of STEP G2, and the contrast is the useful part: orig_endo moves when an AUTHOR
-% adds an equation, aux moves when the PREPROCESSOR needs a deeper lag than one already present.
-% AU_DLN_N2(-1) minted none because that lag already existed. ⛔ THIRD CONSECUTIVE STEP TO
-% CORRECT THIS SENTENCE IN THE SAME COMMIT THAT MADE IT STALE -- the streak the note below says
-% no written instruction ever achieved. STEP J then added ONE equation, ONE shock and TWO
-% parameters (cn_gap) and again NO auxiliary: AU_CN_GAP(-1) is a one-period lag on a state whose
-% own law already carries one, so the preprocessor needs nothing new. STEP K added three
-% equations, one shock and two parameters (u_star_gap, its AU_UBAR_EFF definition and nairu_rep)
-% and, again, no auxiliary. ⛔ FOURTH CONSECUTIVE STEP TO CORRECT THIS SENTENCE IN THE SAME COMMIT
-% THAT MADE IT STALE, against five consecutive vintages caught by the gate before that.
-% ⭐⭐⭐ STEP L1 IS THE FIFTH CONSECUTIVE, AND ITS ARITHMETIC IS THE MOST INSTRUCTIVE OF THE FIVE
-% BECAUSE THE PARAMETER COUNT WENT THE WRONG WAY BY ONE AGAINST A PRE-REGISTERED PREDICTION.
-% The step added FOUR declared equations (AU_CF_IBM_GAP, AU_X_GAP, AU_IB_STAR_L, AU_DLN_LFP_STAR),
-% so orig_endo moves 221 -> 225 and endo 285 -> 289. No auxiliary: all four are contemporaneous or
-% one-period lags on states that already carry one, which is the STEP I/J/K pattern again. No
-% shock: none of the four has a residual. ⛔ BUT PARAMETERS LANDED AT 649, NOT THE 650
-% PRE-REGISTERED, and the missing one is the finding: the step UNFOLDED the mining target's folded
-% theta_ibm into production's own au_ibm_cf_load and au_s_rent_m, and theta_ibm's ONLY REMAINING
-% READER IS THE BELIEF LAW, WHICH IS NOT CHERRYPICKED. So the joint model GAINED two parameters
-% and LOST one. ⭐ A PORT CAN REMOVE A LIVE NAME, and nothing in AUSPAC's guard set predicted
-% that: it surfaced when the COLD run_pilot aborted inside tot_parking.m on pval('theta_ibm'),
-% a WALL whose premise an edit in another file had silently invalidated.
-% ⭐ STEP L2 IS THE SIXTH CONSECUTIVE, and its arithmetic is the plainest of the six: TWO declared
-% equations (AU_DLN_KAGG, AU_DLN_C), so orig_endo 225 -> 227 and endo 289 -> 291, with NO new
-% parameter, NO new shock and NO auxiliary. ⚠ The aux was deliberately NOT pre-registered this
-% time -- AU_DLN_C's definition contains diff(log(AU_HH_COR)) inside supply.mod and exports.mod,
-% files whose transform_unary_ops setting differs, and guessing a preprocessor outcome is what made
-% STEP L1's parameter prediction wrong. It landed unchanged at 64.
-% ⭐ STAGE 8b TRANCHE 1 IS THE SEVENTH CONSECUTIVE. Five declared equations (AU_KM_L, AU_KDW_L,
-% AU_DLN_YSTAR_DW_REP, AU_YHAT_NONFARM, AU_Q_DIV_L) take orig_endo 227 -> 232 and endo 291 -> 296;
-% ONE parameter (au_kappa_qh); no shock; and again no auxiliary, because every new lag is a
-% one-period lag on a state that already carries one.
-% ⭐⭐⭐ AND CHECK I HAS NOW CAUGHT **FIVE** CONSECUTIVE VINTAGES, EXACTLY AS THE NOTE BELOW
-% PREDICTED. The STEP D author read that note, believed it, corrected the sentence to
-% 220/82/552 — and then landed STEPS E, F and H behind it, so the freshly corrected sentence
-% was stale again within the same day. That author then corrected it to 275/.../632 while
-% WRITING THIS VERY PARAGRAPH about the pattern, and STEP G's four parameters made it stale
-% again the same afternoon. ⭐ THE HONEST READING IS NOT "TRY HARDER": this sentence is a
-% DERIVED QUANTITY living in prose, and the only thing that has ever kept it true is the gate.
-% ⚠⚠ AND THAT SECOND VINTAGE IS THE POINT. The line above this one USED TO SAY "do not correct
-% this sentence except immediately after a battery, or it simply acquires a NEWER wrong
-% vintage" — and the author who wrote that warning then landed nine more equations and left the
-% sentence at 210/76/530. ⭐ THE PRE-COMMIT CHECK I GATE CAUGHT IT AND BLOCKED THE COMMIT.
-% That is the whole argument for a mechanical guard over a written instruction: the
-% instruction was present, correct, prominent, and ignored by its own author.
-  Three of the ten equations AUSPAC
-originally encoded as PAC hosts --- the wage curve, and the export and import equations --- are
-\emph{not} PAC blocks in the \emph{ll} model: they carry no forward expectation and no
-growth-neutrality term, and they are now ported in the reduced-form the \emph{ll} model itself
-runs, a backward Phillips curve and two growth-form error-correction equations respectively.  It is a deliberately smaller object: it reproduces the
-\emph{ll} model's PAC engine and its principal demand, supply, labour, price, trade, fiscal and
-financial blocks, and it does not carry the five-way industry disaggregation, the housing-credit
-and leverage satellites, the resource-fiscal satellite, or the operational forecast and
-optimal-control modes described in Section~\ref{sec:overview:aux}.
-
-\paragraph{The parity record, and what it does and does not certify.}
-Until September 2026 the \emph{dd} model was measured against the \emph{ll} form; the production
-programme then retired parity as the benchmark and scores the model of record against its class
-instead (Section~\ref{sec:properties:record}).  The record is kept sealed as evidence.
-The bridge between the two forms is a frozen, hashed and sealed \emph{parity record} of eleven
-verdict-bearing reports, anchored to the reference vintage above.  Its structural results are
-strong: AUSPAC reproduces the frozen belief vectors bit-for-bit, satisfies the demand and
-capital-accumulation identities exactly, meets a $10^{-10}$ relative perfect-foresight solution
-wall unwidened, and passes every sign and direction wall on the monetary, commodity and
-government-spending exercises---including the exchange-rate sign leg that a wrong sign once
-survived several re-pin cycles in the \emph{ll} model.
-
-\FloatBarrier
-Its quantitative results are not, and this paper states that plainly rather than leaving it to
-be inferred.  Across the ten standard shocks, comparing AUSPAC against the certified
-\emph{ll} answers leg by leg: the \textbf{sign} of the response agrees on \textbf{78} of 92
-decidable legs and misses on \textbf{14}; the \textbf{peak quarter} agrees on \textbf{11} of 81
-and misses on \textbf{70}; and \textbf{88} of 92 relative-magnitude comparisons sit outside a
-% ⭐ UPDATED 2026-09-24 after battery L129A (row IG7a, §1.-568): parity T3 outside 89 -> 88 [superseded 2026-09-24, row IG7a: 89].
-% ⭐ UPDATED 2026-09-24 after battery L128C (row PC0′, §1.-567: the price block compares actual levels): parity T3 outside 90 -> 89 [superseded 2026-09-24, row PC0′: 90]. Production parity is a disclosure since v6, not an exit test.
-% ⭐ UPDATED 2026-09-23 after battery L120A (row IG3, §1.-547): parity T2 peak-quarter 16/65 -> 13/68, T3 outside 88 -> 89 [superseded 2026-09-23, row IG3: 16 / 65 / 88]. Production parity is a disclosure since v6, not an exit test.
-% ⭐ UPDATED 2026-09-24 after L127A (row RW1c, §1.-561): parity T2 peak-quarter 13/68 -> 11/70 [superseded 2026-09-24, row RW1c: 13 / 68]. Production parity is a disclosure since v6, not an exit test.
-% ⭐ UPDATED 2026-09-23 after battery L119B (row IG2, §1.-541): parity T2 peak-quarter 19/62 -> 16/65, T3 outside 89 -> 88; population multiplier +0.985 -> +0.986 [superseded 2026-09-23, row IG2: 19 / 62 / 89 / 0.985].
-one-per-cent reference band.%
-% ⭐ UPDATED 2026-09-22 after L114A (row N4.2, the FEER; register 1.-518): sign 76 / 16 -> 78 / 14 [superseded 2026-09-22: 76 and 16].
-% ⭐ UPDATED 2026-09-22 after L113A (rows N1.13-N1.15, the multi-industry layer; register 1.-517): sign 82 / 10 -> 76 / 16, peak quarter
-% 17 / 64 -> 19 / 62, magnitude-band 90 -> 89 [superseded 2026-09-22: 82 and 10 and 17 and 64 and 90]. The dd-form programme no longer chases
-% production parity (charter 1.-451); the tallies are a disclosure.
-% ⭐ UPDATED 2026-09-08 after L56B (ladder row 1.2b, §1.-374, inventories in the GDP identity): peak
-% quarter 13/68 -> 14/67 and T3 outside 90 -> 89 [superseded 2026-09-08, row 1.2b: 13 and 68 and 90].%
-% ⭐ UPDATED 2026-09-06 after L37C (ladder row 4a-B3, §1.-331, the full 14-term pv_u_gap wage curve): sign
-% 77 / 15 -> 79 / 13 (two of the port's own T1 sign misses paid); T3 outside 88 -> 90 (two comparator-band
-% exits, incl. eps_i/cpi_inflation_yy_pp deepening to -0.5143 vs the RBA -0.10..-0.25 band) [superseded
-% 2026-09-06, row 4a-B3: 77 / 15 / 88].
-% ⭐ UPDATED 2026-09-04 after L29A (ladder row 2.4c, §1.-302, the cg_k user-cost leg): sign 78 / 14 -> 77 / 15
-% (eps_c/business_investment_pct's lobe-order argmax crosses to a new late lobe), phase 11 / 70 -> 13 / 68 (two
-% legs paid) [superseded 2026-09-04, row 2.4c: 78 / 14 / 11 / 70].
-% ⭐ UPDATED 2026-09-02 after battery L01A (ECB-audit ladder row 0.1): the leg map now SCORES
-% govt_investment_pct on AU_IG and carries a YEAR-ENDED CPI leg, so the decidable set grew
-% 83 -> 92 (sign) and 74 -> 81 (phase). Superseded tallies 73 / 10 / 11 / 63 / 82 [superseded].
-% ⭐ UPDATED again after L11A (ladder row 1.1, the AU_G target lag): phase 12 / 69 -> 13 / 68 [superseded 12 / 69].
-% ⭐ UPDATED 2026-09-03 after L23C (row 2.3b): phase 13 / 68 -> 12 / 69 (eps_pibar_au/dwelling_investment_pct's argmax moved from Q5 to a late trough at Q110) [superseded 13 / 68].
-% ⭐ UPDATED 2026-09-03 after L25C (row 2.4b, T14): sign 79 / 13 -> 78 / 14 (eps_s/business_investment_pct's lobe-order argmax on the appreciation shock, equivalence_pin.txt), phase 12 / 69 -> 11 / 70, magnitude-band 90 -> 88 of 92 [superseded 79 / 13 / 12 / 69 / 90].
-% ⭐ UPDATED 2026-09-03 after L22D (row 2.2, STAGE 3b): sign 81 / 11 -> 79 / 13 (the eps_s policy-rate pair's lobe-order argmax back on the late lobe, a knife-edge, equivalence_pin.txt), phase 14 / 67 -> 13 / 68 (of 81) [superseded 81 / 11 / 14 / 67].
-% ⭐ UPDATED 2026-09-03 after L16B (row 1.6, the ULC regressor): sign 78 / 14, phase 14 / 67, T3 91 of 92 -- three of the
-% new sign misses are FRAGILE biphasic LOBE-ORDER switches (equivalence_pin.txt, §1.-283) [superseded 81 / 11 / 13 / 68 / 91].
-% ⛔ CHECK U. All five tallies READ from parity/shock_battery_report.txt after the BGP1 battery
-% (register §1.-223 follow-up: the F1b mining-expectation repair restored the population-to-
-% exports capacity channel, and the eps_pop_bar/exports leg left the miss column). Superseded
-% vintages: 73 / 10 / 4 / 70 / 82, then 69 / 14 / 12 / 62 / 81, then 71 / 12 / 12 / 62 / 80,
-% then 69 / 14 / 10 / 64 / 82 [superseded].
-% ⚠ THE SECOND ONE LASTED ONE STAGE. These tallies are regenerated by EVERY battery, so a
-% correction is only true until the next port lands -- which is precisely why the pre-commit
-% Check I gate, not this comment, is what actually keeps the section honest. ⭑ THE SIGN TALLY WENT
-% DOWN (73 -> 69) AND THAT IS NOT A REGRESSION THE PROSE SHOULD HIDE: M6 STAGE 3 retired the
-% AUSPAC's reduced-form Okun for production's accounting identity, and §1.-192 measured the drop as
-% an inconsistency BECOMING VISIBLE rather than one being introduced. The peak-quarter tally rose
-% 4 -> 12 over the same stages.  Those magnitude bands are printed comparators and compute no
-pass/fail flag, which means---in the words the project register uses---\emph{AUSPAC ships with
-no blocking test that its responses are the right size}.  (The production programme has since added two:
-no response of implausible magnitude, and no class-consensus sign lost; Section~\ref{sec:properties:record}.)
-The misses are measured and attributed
-rather than unexplained: they trace to belief-layer content that is absent from AUSPAC by
-construction and to error-correction speeds estimated on AUSPAC's own data --- except the
-consumption block, whose belief companion and speeds are ported from the \emph{ll} model under
-the fidelity-first ruling (register \S1.-136) --- and every leg carries a written attribution
-or is reported as not localised.
-
-\paragraph{AUSPAC against the reference class.}
-The parity battery measures AUSPAC against the \emph{ll} form; a second, deliberately weaker
-comparison measures both against the family of models this one belongs to.  From 2026-09-02 the
-battery prints, beside every certified leg for which a reference range exists, the range spanned
-by FR-BDF (2019 and 2026), ECB-BASE, ECB-(RE)BASE, MARTIN, DINGO and the RBA's RSH model at the
-same normalisation, and marks AUSPAC and the \emph{ll} form inside or outside it.  Those bands
-are warnings and compute no flag (the project's standing ruling on comparator bands).  On the
-first read, across \textbf{40} leg-band comparisons AUSPAC sits outside its band on
-\textbf{25} and the \emph{ll} form on \textbf{20}: most of AUSPAC's distance from the class
-% ⭐ UPDATED 2026-09-24 after battery L124A (row IG5, §1.-554: industry employment -- the market host, ABS shares, the exact u-gap): parity T3 outside 89 -> 90; AUSPAC class-band outside 23 -> 25 [superseded 2026-09-24, row IG5: 89 / 23].%
-is inherited from the model it replicates, and the block shows it as inherited on every line.%
-% ⭐ UPDATED 2026-09-12 after L50D (ledger row 7.1, register §1.-405): 36 / 25 / 17 -> 40 / 28 / 20
-% [superseded 36 / 25 / 17]. The counts moved because class_bands.txt v2 ADDED four banded legs
-% the class publishes and v1 omitted (eps_g consumption / business investment / imports on their
-% biphasic lobes, and eps_s dwelling investment); NO band edge moved and no AUSPAC number moved --
-% asserted by a 4-field projection diff of v1 against v2, 0 rows missing and order preserved.
-% ⚠ The RATIOS are almost unchanged (AUSPAC 25/36 = 69.4 % -> 28/40 = 70.0 %; ll 17/36 = 47.2 % ->
-% 20/40 = 50.0 %), so the sentence's CLAIM is unaffected; only its denominators moved.
-The one band with an institutional owner is the RBA's year-ended CPI response to a 100-basis-point
-tightening ($-0.10$ to $-0.25$ percentage points): the certified $-0.2732$ sits just outside it,
-and AUSPAC's year-ended CPI trough now reads $-0.5143$---this stage's full 14-term wage-curve
-port deepened the monetary pass-through into CPI rather than correcting it, so AUSPAC has left
-the band on the same (far) side as the certificate, now roughly twice as far outside it, a
-comparator-band exit disclosed here and not tuned back (the project's standing ruling on
-comparator bands).%
-% ⭐ UPDATED 2026-09-06 after L37C (ladder row 4a-B3, §1.-331, the full 14-term pv_u_gap wage curve):
-% AUSPAC outside 23 -> 24; AUSPAC RBA yy trough -0.126 -> -0.5143, crossing from INSIDE the band (for the
-% wrong reason) to OUTSIDE it, deepened by the port's monetary-CPI channel [superseded 2026-09-06,
-% row 4a-B3: 23 / -0.126, "sits inside it ... under half the certified one"].
-% UPDATED 2026-09-04 after L29A (ladder row 2.4c, §1.-302, the cg_k user-cost leg): AUSPAC outside 21 -> 23,
-% RBA trough -0.1305 -> -0.126 [superseded 2026-09-04, row 2.4c: 21 / -0.1305].
-% UPDATED 2026-09-03 after L28A (ladder row 1.9, register 1.-301: the two live investment targets read their gap legs at (-1)): RBA trough -0.1316 -> -0.1305 [superseded -0.1316].
-% ⭐ UPDATED 2026-09-03 after L25C (row 2.4b): population multiplier 0.762 -> 0.809565 (the CIT-gap and relative-price legs on the user cost raise the long-run capital response; a sixteen-per-cent miss now), RBA trough -0.1294 -> -0.1316 [superseded 0.762 / -0.1294 / twenty-one-per-cent].
-% ⭐ UPDATED 2026-09-03 after L23C (row 2.3b): population multiplier 0.764 -> 0.762451 (the dwelling leg trims the long-run housing response) [superseded 0.764].
-% ⭐ UPDATED 2026-09-03 after L22D (row 2.2, STAGE 3b): AUSPAC outside 20 -> 21, RBA trough -0.1289 -> -0.1294 [superseded].
-% ⭐ UPDATED 2026-09-03 after L21D (row 2.1): AUSPAC outside 21 -> 20, RBA trough -0.1209 -> -0.1289 [superseded].
-% ⭐ UPDATED 2026-09-03 after L16B (row 1.6): AUSPAC outside 20 -> 21, RBA trough -0.1194 -> -0.1209 [superseded].
-% ⛔ CHECK U (ladder row 0.6). All five numbers READ from parity/equivalence_report.txt's CLASS
-% BANDS block after battery L01B (2026-09-02); the block is regenerated by every battery and
-% check_auspac_irf.py's 'cb' entries fail this paragraph when it drifts. Bands from
-% research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/D_cross_model_irf_comparison.md §2, transcribed to
-% auspac/parity/class_bands.txt.
-
-One result runs the other way and is worth recording.  On a permanent one-per-cent population
-increase AUSPAC's long-run output multiplier is \textbf{$+0.986$ per cent} against the
-certified $+0.963$---a seventeen-per-cent miss, in a battery where misses of fifty to five hundred
-per cent are ordinary.%
-% ⭐ UPDATED 2026-09-11 after battery L67A (ladder row B2a, §1.-393: the consumption PV literal reads the
-% insulated belief states): 0.797942 -> 0.797998, printed 0.797 -> 0.798 (still a seventeen-per-cent miss)
-% [superseded 2026-09-11, row B2a: 0.797].
-% ⭐ UPDATED 2026-09-06 after battery L37C (ladder row 4a-B3, §1.-331): 0.809565 -> 0.797942, "sixteen-per-cent
-% miss" -> "seventeen-per-cent miss" ((0.963-0.797942)/0.963 = 17.1 %) [superseded 2026-09-06, row 4a-B3:
-% 0.810 / "sixteen-per-cent miss"].
-% ⭐ UPDATED 2026-09-02 after battery L12B (ladder row 1.2a: AU_IG enters the GDP identity, so the
-% permanent population shock's public-investment response now reaches AU_YER): 0.714 -> 0.760522
-% [superseded 0.714, "a twenty-five-per-cent miss"]; the derived clause recomputed to twenty-one.
-% ⛔ CHECK U. READ from parity/shock_battery_report.txt after the S10A battery (Stage 2
-% S1+S2+S10, the de-drift seam repairs and the one-rate demand identity; 0.723 ->
-% 0.720825 (S1A) -> 0.721864 (S2A) -> 0.721272 (S10A) at the trend-ON baseline shifts;
-% the derived twenty-five-per-cent clause recomputed and unchanged).
-% Prior: the BGP2 battery (§1.-225;
-% BGP1's F1b repair then BGP2's one-rate alignment each moved this leg TOWARD the
-% certificate: 0.678 -> 0.714 -> 0.723 [superseded]). Earlier vintage note (BGP1, §1.-223
-% follow-up; the F1b mining-expectation repair moved this leg TOWARD the certificate).
-% Superseded: $+0.833$ ("a thirteen-per-cent miss"), then $+0.7318$ ("a twenty-four-per-cent
-% miss"), then $+0.678$ ("a thirty-per-cent miss") [superseded]. ⭑ THE DERIVED CLAUSE IS
-% UPDATED WITH THE NUMBER, which is the whole of §6 trap 14: (0.963 - 0.723)/0.963 = 24.9 %,
-% so the previous adjective would have gone false the moment the multiplier moved and NOTHING
-% in the guard set reads an adjective.  AUSPAC reproduces the \emph{ll} model's long-run supply arithmetic closely
-and its short-run demand transmission poorly, and the reader should treat those two facts
-separately.
-
-
-\paragraph{What Australian data says about the ported adjustment speeds.}
-Every error-correction speed in AUSPAC is production's, ported rather than re-fitted, under the
-project's standing rule that a replication establishes fidelity before it establishes fit.  The
-AUSPAC's own blocks nevertheless estimate several of them natively on Australian data by non-linear
-least squares, and that comparison is a statement about the parent model rather than about the
-AUSPAC.  Of the \textbf{10} error-correction speeds AUSPAC compiles, \textbf{5} carry a native
-estimate with a standard error, and on \emph{all five} the ported value sits more than two standard
-errors from the native point estimate.  That distance is not on its own a reason to move.  On three
-of the five the native estimate cannot itself be distinguished from zero ($t=1.07$, $1.46$, $1.50$):
-the Australian sample is too imprecise to prefer its own number to the parent model's, and the
-project's rule against imposing a stylised fact on a significant estimate does not bind.  On the
-remaining \textbf{2} the native estimate is both precise and far from the ported value---the mining
-investment speed, natively \textbf{0.013531} against a ported $0.1269$ ($t=\textbf{3.465}$), and the
-non-mining value-added price speed, natively \textbf{0.054912} against a ported \textbf{0.2577}
-($t=\textbf{2.711}$).  Neither is adopted here.  The mining estimate implies an error correction
-whose parking horizon exceeds the solver's own settling horizon, so the model's long-run
-terms-of-trade test could not be evaluated at all if it were adopted; and a speed fitted inside a
-replication that reproduces two-fifths of its parent's equations is fitted partly to the
-replication's own substitutions---four of seven hosts move \emph{closer} to the parent's certified
-response at their native speeds, which is what that looks like.  Both are disclosed here and left in
-place, in the same spirit as the comparator-band exit above.%
-% ⭐ ADDED 2026-09-07 (ladder Phase 6, register §1.-357; R-CUT-1 ruled NO). Every number in this
-% paragraph is registered in auspac/aux/check_auspac_irf.py (Check U) against the GENERATED
-% auspac/aux/phase6_estimation_report.txt, which itself carries a two-part staleness wall.
-% Evidence: research/model_build/dd_twin_port/s9_2026-08-31/FINDINGS_S9_R1_DECISION_TABLE.md (R1) and
-% research/model_build/dd_twin_port/t16_2026-09-01/T17_NLS_STANDARD_ERRORS.txt (T17). ⚠ The z-statistics are ONE-SAMPLE
-% and overstate; native and ported are not estimates of the same object (T17 findings §4).
-% ⛔ CORRECTED BEFORE PUBLICATION, on the row's verifier read: a first draft read "Three of the five
-% cannot be distinguished from zero ... SO AUSTRALIAN DATA HAS NOTHING TO SAY AGAINST THE PORTED
-% VALUE ... the remaining 2 DO REJECT IT". T17's own z column rejects the ported value on FIVE of
-% five (binv 3.076, ih 9.902, n 14.660, mining 29.032, pq 10.010). What separates the two is the
-% CONJUNCTION the generated report states at S4(a) -- informative (t>1.96) AND in conflict (|z|>1.96)
-% -- not the absence of conflict on the other three.
-
-\paragraph{The de-drift repairs, and the coherence walls that now hold.}
-A second round of work on AUSPAC, completed 2026-08-31, was not about closing the parity gap
-above but about a different and more basic property: whether AUSPAC's \emph{projection} grows
-coherently.  Four seams were found in which a rate constant had been frozen into an identity
-where a live series belonged --- world demand, import absorption, the demand identity's own
-growth rate, and the fiscal flow accumulators --- and each was repaired by pointing the identity
-at the series rather than at the constant, under a written pre-registration with a control that
-had to fail before the repair could be believed.%
-% ⛔ Register \S1.-228 (S1, world demand), \S1.-229 (S2, import absorption), \S1.-230 (S10, the
-% one-rate demand identity: AU_G_QNM exogenised, au_g_qnm retired), \S1.-235 (T4, the B_F/B_G/B_H
-% fiscal flow de-drifts). Each carries a prereg + scored results file under research/. The T4
-% entry is the one to read first if only one is read: its P2 kill FIRED, and the attribution that
-% followed named a SECOND class the prereg had mis-attributed.
-\ These are fidelity restorations, not tuning: the histories are bit-identical
-across every repair --- asserted at the seam --- so no estimate in AUSPAC was re-fitted and
-none became sample-invalid.  What changed is the environment the estimated and ported speeds
-operate in on a counterfactual path.
-
-The result is a three-part balanced-growth coherence check that now passes on walls it did not
-previously meet.  On AUSPAC's no-shock trend-on projection the economy-wide gap between
-potential and expenditure growth is \textbf{0.0001} per cent per quarter against a wall of
-0.013; the gap between potential and sector value-added growth is \textbf{0.0032} against 0.022;
-and the gap between sector value-added and sector potential is \textbf{0.0030} against 0.020.
-% ⭐ UPDATED 2026-09-30 after battery L169A (row LB1, §1.-710): sector VA 0.0031 -> 0.0032, inside its wall [superseded 2026-09-30: 0.0031].
-% ⭐ UPDATED 2026-10-08 after battery DB1L1 (row DB1.4, §1.-754): economy-wide 0.0002 -> 0.0001, transition 0.0029 -> 0.0030, inside their walls [superseded 2026-10-08: 0.0002 / 0.0029].
-% ⭐ UPDATED 2026-09-28 after battery L166A (row DP1b, §1.-691): economy-wide 0.0001 -> 0.0002, sector VA 0.0030 -> 0.0031, inside their walls [superseded 2026-09-28: 0.0001 / 0.0030].
-% ⭐ UPDATED 2026-09-27 after battery L162A (rows NL4-E1 + NL4-E2d, §1.-656): economy-wide 0.0002 -> 0.0001, transition 0.0028 -> 0.0029, inside their walls [superseded 2026-09-27: 0.0002 / 0.0028].
-% ⭐ UPDATED 2026-09-26 after battery L155A (rows NL2-A3 + NL5-D2v, §1.-633): transition coherence 0.0029 -> 0.0028, inside its wall [superseded 2026-09-26: 0.0029].
-% ⭐ UPDATED 2026-09-24 after battery L124A (row IG5, §1.-554: industry employment -- the market host, ABS shares, the exact u-gap): transition coherence 0.0028 -> 0.0029, inside its wall [superseded 2026-09-24, row IG5: 0.0028].
-% ⭐ UPDATED 2026-09-23 after L120A (row IG3, §1.-547): 0.0001 / 0.0031 / 0.0029 -> 0.0002 / 0.0030 / 0.0028, all inside their walls [superseded 2026-09-23, row IG3: 0.0001 / 0.0031 / 0.0029].
-% ⭐ UPDATED 2026-09-23 after L119B (row IG2, §1.-541, market GVA the demand residual): economy 0.0003 -> 0.0001, sector VA 0.0027 -> 0.0031, transition 0.0025 -> 0.0029, all inside their walls [superseded 2026-09-23, row IG2: 0.0003 / 0.0027 / 0.0025].
-% ⭐ UPDATED 2026-09-23 after L118A (row IG1s, §1.-533, the capital-state seam fix): sector VA 0.0026 -> 0.0027, transition 0.0023 -> 0.0025, both inside their walls [superseded 2026-09-23, row IG1s: 0.0026 / 0.0023].
-% ⭐ UPDATED 2026-09-11 after L67A (ladder row B2a, §1.-393): sector VA 0.0079 -> 0.0078, inside its wall [superseded 2026-09-11, row B2a: 0.0079].
-% ⭐ UPDATED 2026-09-06 after L37C (ladder row 4a-B3, §1.-331, the full 14-term pv_u_gap wage curve):
-% economy-wide 0.0005 -> 0.0003, sector VA 0.0070 -> 0.0079, transition 0.0070 -> 0.0058, all inside
-% their walls (PILOT/BGP walls PASS at 0.013/0.022/0.020, ADJUDICATION_4A_B3_L37C.md P3) [superseded
-% 2026-09-06, row 4a-B3: 0.0005 / 0.0070 / 0.0070].
-% ⭐ UPDATED 2026-09-03 after L25C (ladder row 2.4b): economy-wide 0.0004 -> 0.0005, transition 0.0069 -> 0.0070, inside their walls [superseded 0.0004 / 0.0069].
-% ⭐ UPDATED 2026-09-03 after L23C (ladder row 2.3b): sector VA 0.0072 -> 0.0070, transition 0.0066 -> 0.0069, both inside their walls [superseded 0.0072 / 0.0066].%
-% ⛔ CHECK U. All three READ from auspac/probes/bgp_coherence_probe_report.txt, whose generator
-% recomputes them on every battery; registered in check_auspac_irf.py's claim registry IN THIS SAME
-% EDIT (the K3 rule: "an AUSPAC number in a .tex is registered IN THE SAME EDIT, or it is an
-% unguarded claim that LOOKS guarded"). The second and third walls were ARMED at M8A and S10
-% respectively -- they are recent, and they are walls, not comparator bands.
-\ ⚠ The third of these is measured at the \emph{sector} level and not economy-wide,
-because AUSPAC carries no value-added aggregate distinct from its expenditure sum; the probe
-reports that limitation rather than hiding it.
-
-\paragraph{Where the port and the Australian data disagree most, disclosed.}
-AUSPAC is a \emph{port} of the reference model, not a rival estimate of the Australian economy,
-and its coefficients are therefore imposed rather than fitted.  It is nonetheless worth recording
-where that imposition is at odds with what AUSPAC's own sample would have chosen, because the
-disagreement is not spread evenly---it is concentrated in one structural place.  Fitting each
-polynomial-adjustment-cost host by non-linear least squares on AUSPAC's own data and comparing
-with the imposed value, AUSPAC's sample \emph{rejects the imposed error-correction speed in all
-five hosts}, while \emph{accepting the imposed short-run persistence in three of the five}.  The
-three widest disagreements are the mining investment speed (fitted $0.0135$ with a standard error
-of $0.0039$, against an imposed $0.1269$), the non-mining value-added price speed (fitted $0.0549$,
-standard error $0.0203$, against $0.2577$), and the employment speed (fitted $0.0467$, standard
-error $0.0312$, against $0.5034$).  Of the five fitted speeds only two---mining and prices---are
-themselves distinguishable from zero at conventional levels, so for the other three the sample
-cannot support overriding the imposed value in either direction.
-
-The imposed values stand.  A twin that fitted Australian data better than the model it is porting
-would not be a better AUSPAC; it would be a different model, and the whole claim being made for it
-is that it reproduces the reference structure in a difference-and-forward-solved form.  The
-disagreement is reported here as a property of the port rather than resolved, and a reader who
-wants the full table will find it, with every standard error, at
-\path{research/model_build/dd_twin_port/t16_2026-09-01/T17_NLS_STANDARD_ERRORS.txt} (estimated 2026-09-01).%
-% ⚠ CHECK U / RULE K3. These numbers are a MEASUREMENT POINTER, not a battery-regenerated
-% quantity: they come from a one-off NLS estimation artefact
-% (research/model_build/dd_twin_port/t16_2026-09-01/T17_NLS_STANDARD_ERRORS.txt, 2026-09-01), NOT from any report the
-% battery rewrites, so there is no live report for Check U's claim registry to re-read them
-% against and they are deliberately NOT registered. Per CLAUDE.md's evidence taxonomy a
-% measurement in prose IS a pointer -- it is dated and it cites its artefact, which is what makes
-% it a record rather than a claim. ⛔ Do NOT register these in check_auspac_irf.py: a registry entry
-% pointing at a file no run regenerates would go stale silently, which is the exact failure Check
-% U exists to prevent. If these are ever re-estimated, re-date this paragraph.
-% Provenance: register §1.-245 (S0.3), on the T17 decision that the three significant legs
-% (policy's inflation leg, mining, prices) STAY PORTED under §1.-136 FULL FIDELITY FIRST.
-
-\paragraph{What this means for the rest of the paper.}
-Sections~\ref{sec:supply}--\ref{sec:fiscal_monetary} document the block-level economics on the \emph{ll}
-feature reference, and every parameter value, dimension, elasticity and impulse response they report is
-computed on it and guarded against it by the mechanical checks described in
-Appendix~\ref{app:solution}.  The model of record's own properties are collected in
-Section~\ref{sec:properties:record} and Appendix~\ref{app:record}.  Where the \emph{dd} model's
-form differs in a way that bears on the economics rather than on the implementation---most
-importantly in how expectations are formed, Section~\ref{sec:expectations}---the difference is
-described at the point it matters.
-
-%---------------------------------------------------------------------------
-\subsection{Two Auxiliary Capabilities}
-\label{sec:overview:aux}
-
-One operational capability sits alongside the core simulation model without altering its
-equations.
-
-\textit{The optimal-control forecast mode.}  The operational forecast harness offers a
-policy-optimising mode (\texttt{forecast\_optcontrol.m}): rather than replaying an estimated
-Taylor rule, it solves for the loss-minimising cash-rate path from the current jump-off state.
-The objective is a finite-horizon linear-quadratic loss,
-\begin{equation}
-  L = \sum_{h=1}^{H}\beta^{h-1}\!
-      \left[w_\pi\,(\pi^{gap}_h)^2
-            + w_y\,(\mathrm{act}^{gap}_h)^2
-            + w_{\Delta i}\,(\Delta i_h)^2
-            + w_i\,(i^{gap}_h)^2\right],
-  \label{eq:optcontrol}
-\end{equation}
-with FRB/US baseline weights $w_\pi=w_y=w_{\Delta i}=1$, $w_i=0$, and $\beta=0.99$.  Because
-each target is affine in the policy shock, the loss is a convex quadratic with interior
-optimum in closed form; an effective lower bound on the cash rate and an unemployment floor
-can be imposed jointly as a bound-constrained quadratic programme.  This mode is a forecast
-and policy-analysis tool layered on the estimated model, not a change to it.
-Section~\ref{sec:fiscal} returns to it briefly in the context of monetary policy instruments.
-
-%---------------------------------------------------------------------------
-\subsection{Headline Transmission Properties}
-\label{sec:overview:props}
-
-To orient the reader before the block-by-block detail, Table~\ref{tab:headline_irfs}
-collects the model's signature impulse responses from the production VAR regime at
-doctrine-consistent shock scales.  Every figure is taken from
-\texttt{archive/pins/CURRENT\_IRF\_PINS.txt}; each is developed in the relevant section.
-
-\begin{table}[htbp]
-\caption{Headline Impulse-Response Peaks (Production VAR Regime)}
-\label{tab:headline_irfs}
+\caption{The Blocks of the Model of Record}
+\label{tab:dd_overview_blocks}
 \begin{center}
 \small
-\begin{tabular}{@{}l
-                S[table-format=-1.3]
-                S[table-format=-1.3]
-                S[table-format=-1.3]
-                l@{}}
+\begin{tabular}{@{}L{2.6cm}r L{10.2cm}@{}}
 \toprule
-\textbf{Shock (scale)} &
-\textbf{$\ln Q$ (\%)} &
-\textbf{$\gap{y}^{au}$ (\%)} &
-\textbf{$s^{gap}$ (\%)} &
-\textbf{Key price / other} \\
+\textbf{Block} & \textbf{Eqs} & \textbf{Behavioural core} \\
 \midrule
-100~bp tightening ($0.25/\sigma$)    & -0.514 & -0.493 & +0.990 &
-  $\pi_{au}\ {-0.063}$~\%/q; $\pi_w\ {-0.128}$ \\
-1~pp foreign demand ($0.90$)         & +0.109 & -0.047 & -0.522 &
-  $\pi_{au}\ {+0.010}$~\%/q \\
-10\% commodity boom ($1.54$)         & +0.828 & -0.478 & -4.183 &
-  $\pi^Q\ {+1.398}$~\%/q; $\pi_{au}\ {+0.131}$ \\
-1~pp govt spending ($3.33$)          & +0.427 & +0.426 & -0.324 &
-  $\pi_{au}\ {+0.011}$~\%/q \\
-100~bp term premium ($5.00$)         & -0.486 & -0.380 & -1.536 &
-  $i_{10y}\ {+0.250}$~\%/q (1-for-1) \\
+Consumption      & 27 & PAC host: household consumption excluding rent, to a permanent-income target \\
+Business inv.    & 11 & PAC host: non-mining business investment, to a capital-consistent target plus the user-cost gap \\
+Dwelling         & 16 & PAC host: dwelling investment, to a target with user-cost, housing-demand and house-price gaps \\
+Mining           & 30 & PAC host: mining investment, to a commodity cash-flow target \\
+Employment       & 10 & PAC host: market employment; public employment follows its output \\
+Wages            & 4  & Error-correcting nominal wage with a wage Phillips term \\
+Prices           & 56 & PAC host: the non-mining value-added price; the CPI and the other deflators \\
+Exports          & 13 & Error-correcting non-resource exports; capacity-set resource exports \\
+Imports          & 7  & Error-correcting imports to an import-content weighted demand aggregate \\
+Fiscal           & 64 & Government consumption and investment, taxes, transfers, the debt rule \\
+Financial        & 32 & Policy rule, ten-year rate, exchange-rate gap, user cost \\
+Policy           & 4  & The adaptive inflation anchor and the policy-side exogenous paths \\
+Supply           & 65 & Potential output, trend labour inputs, the NAIRU, the industry layer, commodity prices \\
+Identities       & 67 & Expenditure and production GDP, deflators, incomes, capital, the external accounts \\
+Generated        & 3  & Written by the builders: composite targets, expectation terms, growth-neutrality terms \\
 \bottomrule
 \end{tabular}
 \end{center}
 \medskip
-\noindent\small\textit{Note:} Peaks at the indicated horizon; HYBRID and full-MCE responses
-appear in Section~\ref{sec:properties}.  $s^{gap}<0$ denotes AUD appreciation.  Scale
-figures in parentheses are the ratio of the targeted impulse to the shock's declared
-standard deviation (target/$\sigma$), not the standard deviation itself.  All numbers from
-\texttt{CURRENT\_IRF\_PINS.txt} (authoritative, horizon $H=200$; the companion file
-\texttt{paper\_irf\_peaks.txt} truncates at 40 quarters and should not be used for peak
-readings).  The commodity-boom $s^{gap}$ entry ($-4.183$) is a disclosed-open calibration
-rather than a ratified property; see Section~\ref{sec:properties:peer}, limitation~(1).
+\noindent\small\textit{Note:} Equation counts by block of the compiled model, as rendered in
+\texttt{documentation/AUSPAC\_MODEL\_DESCRIPTION.md}.
 \end{table}
 
-Three scale features are visible in Table~\ref{tab:headline_irfs}.  First, the 100 basis-point
-monetary gap trough ($-0.493$ per cent at Q9) is comfortably within the range of published
-MARTIN and RBA-DSGE estimates and broadly consistent with the empirical estimates of
-\citet{hambur2024monetary}.  Second, the government-spending response and the government-spending \emph{multiplier} must
-not be conflated: a 1\,pp $\varepsilon^{g}$ shock raises real GDP by $+0.427$ per cent at Q5,
-but it raises government spending by only about half a percentage point of GDP over that
-horizon, so the implied multiplier is roughly $0.76$, with a cumulative four-quarter
-multiplier of roughly $0.79$ (\texttt{archive/diagnostics/fiscal\_multiplier.m}).  That is a
-mainstream short-run magnitude, not a modest one.  It is, however, strongly front-loaded: the
-cumulative multiplier decays to roughly $0.34$ by twenty quarters and turns slightly negative
-thereafter, as the tax-financing netting in the consumption target and the investment
-crowding-out outlast the spending impulse itself.  The supply-side reading---non-market output
-is demand-determined and tax-financed own-production, so public spending is primarily
-provision rather than Keynesian stimulus---is therefore a statement about the long run, and
-not about the first two years.  The FR-BDF family comparator for these figures, and the
-structural reasons a smaller Australian multiplier is the expected outcome rather than an
-anomaly, are set out at footnote~\ref{fn:frbdf_multiplier} in
-Section~\ref{sec:fiscal_demand}.  Third, the commodity boom is expansionary for the \emph{level}
-of real GDP but not for the output gap:
-$\ln Q$ climbs to $+0.828$ per cent by Q54 while the output gap's dominant feature is an early
-dip to $-0.478$ per cent (Q19) with no later positive hump, and the AUD appreciates sharply ($-4.183$ per cent)
----a slow capacity-export cycle driven by mining investment and the Dutch-disease real-exchange-rate
-appreciation \citep{abs2024na}.  The \emph{sign} and shape of that appreciation are properties of
-the model; its medium-horizon \emph{magnitude} is an open calibration question, disclosed in
-Section~\ref{sec:properties:peer} and not claimed here as ratified.
+Throughout the paper a lower-case letter is the log of the corresponding upper-case level; a hat marks a
+stationary gap ($\gap{x}$); a bar marks a trend or anchor ($\trend{x}$); and a star marks a long-run
+target ($\tgt{x}$).  The model keeps two unit classes and states every crossing between them: inflation
+rates and interest rates are in per cent per quarter, while log levels and output-type gaps are
+fractions (0.01 is one per cent).  The model's own variable names (\texttt{AU\_*}) are given in
+\texttt{typewriter} beside the mathematics where they first appear, and the full glossary is in
+Appendix~\ref{app:variables}.
 
-The three expectation regimes produce monetary gap troughs that span $0.117$\,pp --- full-MCE
-$-0.376$ per cent (Q7), HYBRID $-0.448$ per cent (Q8), production VAR $-0.493$ per cent
-(Q9) --- and since the 2026-08-08 theta-zero closure their \emph{ordering} is a separated
-property with a tested mechanism rather than the knife-edge earlier versions disclosed; the
-mechanism is set out in Section~\ref{sec:properties}.  The
-three price-level indicators---CPI inflation ($\pi_{au}$), value-added-price inflation
-($\pi^Q$), and wage inflation ($\pi_w$)---move in the expected direction under all shocks and
-across all regimes, confirming that the nominal block responds as a coherent price-setting
-system rather than an assembled collection of reduced-form equations.
+%---------------------------------------------------------------------------
+\subsection{Gaps on a Common Balanced-Growth Path}
+\label{sec:dd_overview_bgp}
+
+The model is simulated in levels, launched from the data, and has no steady state to solve for.  Its
+gap architecture lives in the targets.  Every behavioural host error-corrects to a \emph{composite
+target}: a non-stationary trend component, integrated of order one in logs, plus stationary gap
+components that are zero on the balanced-growth path.  Aggregate potential output
+$y^{N}_t$ (\texttt{AU\_YSTAR\_L}) is a constant-elasticity-of-substitution production function in the
+total capital stock and effective labour supply (trend labour supply at the NAIRU, scaled by
+labour-augmenting efficiency), so capital accumulation enters potential directly.  The output gap is then the distance between
+expenditure GDP and that potential,
+\begin{equation}
+  \gap{y}_t = \ln Y^{E}_t - y^{N}_t ,
+  \label{eq:dd_overview_ygap}
+\end{equation}
+where $Y^{E}_t$ (\texttt{AU\_YER}) is the sum of household consumption, mining and non-mining business
+investment, dwelling investment, exports less imports, public consumption and investment, inventories and
+the remaining demand components.
+
+The trend components share one real drift, the sum of labour-augmenting efficiency growth and labour-supply
+growth.  It is a vintage-dependent constant (\texttt{au\_g\_y}, about 0.55 per cent a quarter on the
+2026Q2 vintage).  Each PAC host carries a growth-neutrality correction, written by the mint, so that a host whose target
+grows at the common drift grows with it with no residual drift.  On the no-shock projection with trend
+drivers extrapolated, the balanced-growth coherence probe measures potential output growing at
+0.5538 per cent a quarter and expenditure GDP at 0.5540, and every expenditure component within about
+0.001 percentage points of the common rate (\texttt{auspac/probes/bgp\_coherence\_probe\_report.txt}).
+
+The nominal side is anchored to the inflation target, 0.625 per cent a quarter (\texttt{au\_pi\_ss},
+2.5 per cent a year).  Perceived trend inflation $\trend{\pi}_t$ (\texttt{AU\_PIBAR}) adapts to realised
+CPI inflation around the target,
+\begin{equation}
+  \trend{\pi}_t = \lambda\,\trend{\pi}_{t-1}
+     + (1-\lambda)\big[(1-\omega)(\pi^{ss}+\pi^{tar}_t) + \omega\,\pi_{t-1}\big]
+     + \varepsilon^{\trend{\pi}}_t ,
+  \label{eq:dd_overview_pibar}
+\end{equation}
+with $\lambda=0.93$ (\texttt{au\_lambda\_pibar}) and $\omega=0.3$ (\texttt{au\_omega\_pibar}), where
+$\pi^{tar}_t$ (\texttt{AU\_PITAR\_DEV}) is an exogenous deviation of the target.  The value-added price
+host error-corrects to a target that is the price \emph{level} along the inflation-target path, so a
+tightening's price level returns to that path: the model anchors the price level by construction, where
+FR-BDF and ECB-MC anchor a markup over unit labour cost or inflation alone (disclosure~17).  Long-run
+neutrality is measured rather than imposed, by a probe that holds sixteen permanent and transitory shocks
+to a tolerance at the two-hundred-quarter horizon in all three regimes; the rows that have not settled by
+then are capital-stock and net-foreign-asset rows on the inflation-target and policy-rate shocks, which
+converge slowly and are disclosed (disclosures~2, 10 and~13; Section~\ref{sec:properties}).
+
+%---------------------------------------------------------------------------
+\subsection{Five-Way Industry Partition and Market Value Added as the Demand Residual}
+\label{sec:dd_overview_gva}
+
+Australia is a net commodity exporter whose mining sector is structurally unlike the rest of the economy:
+largely foreign-owned, capital-intensive in its build-out, insensitive to domestic interest rates and a
+price-taker on world markets.  A single production block would get the sign of commodity and
+terms-of-trade scenarios wrong, so where FR-BDF has one production sector the model partitions gross
+value added five ways (Table~\ref{tab:dd_overview_gva}).
+
+\begin{table}[htbp]
+\caption{The Five-Way Partition of Gross Value Added}
+\label{tab:dd_overview_gva}
+\begin{center}
+\small
+\begin{tabular}{@{}L{3.9cm}L{1.0cm}S[table-format=1.4]L{8.0cm}@{}}
+\toprule
+\textbf{Sector} & \textbf{Code} & {\textbf{Weight}} & \textbf{How value added is set} \\
+\midrule
+Mining                     & $\secm$   & 0.1180 & Supply-determined: capacity from the mining capital stock and effective labour, plus a utilisation gap driven by world activity \\[2pt]
+Non-mining market          & $\secnm$  & 0.5830 & The residual of expenditure GDP (equation~\ref{eq:dd_overview_qnm}); its own potential is a CES technology in non-mining business capital \\[2pt]
+Non-market                 & $\secnmk$ & 0.1849 & Its potential plus a demand gap driven by public and private demand \\[2pt]
+Ownership of dwellings     & $\secdw$  & 0.0928 & Proportional to the lagged dwelling stock ($\kappa_{qh}=1$) plus a dwelling gap \\[2pt]
+Agriculture                & $\secag$  & 0.0213 & Effective labour supply plus an autoregressive gap \\[2pt]
+\midrule
+\textit{Total}             &           & 1.0000 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Weights are \texttt{au\_w\_qn\_m}, \texttt{au\_w\_qn\_nm},
+\texttt{au\_w\_qn\_nmk}, \texttt{bc\_w\_qn\_dw} and \texttt{au\_w\_qn\_ag} in the compiled model; they
+scale each sector's gap into aggregate-output units and sum to one.  $\kappa_{qh}$ is
+\texttt{au\_kappa\_qh}.
+\end{table}
+
+The defining closure is on the production side.  Expenditure GDP is built from its components, and
+non-mining market value added is what remains once the other four sectors, net product taxes and the
+statistical discrepancy are subtracted,
+\begin{equation}
+  Q^{\secnm}_t = Y^{E}_t - T^{LS}_t - SD_t - Q^{\secm}_t - Q^{\secnmk}_t - Q^{\secdw}_t - Q^{\secag}_t ,
+  \label{eq:dd_overview_qnm}
+\end{equation}
+where $T^{LS}_t$ (\texttt{AU\_TLS}) is taxes less subsidies on products, built from input--output tax
+contents of each expenditure component, and $SD_t$ (\texttt{AU\_SD}) is the statistical discrepancy,
+which is data on history and zero on the projection.  Production and expenditure GDP therefore agree
+exactly on any projection, the cycle in market value added is the cycle in demand net of the
+supply-determined sectors, and mining output reaches GDP through its capacity rather than through a second
+demand channel.  The non-mining market gap $\gap{y}^{\secnm}_t$ (\texttt{AU\_YHAT\_NM\_DEM}), the weighted
+distance of market value added from its own potential, is the demand-pressure measure that the
+employment, price and investment hosts read.  Nominal value added is built sector by sector with exact
+nominal identities (Section~\ref{sec:dd_supply}).
+
+%---------------------------------------------------------------------------
+\subsection{The Behavioural Core: Six PAC Hosts}
+\label{sec:dd_overview_pac}
+
+Six behavioural equations take the PAC form of \citet{tinsley1993pac} as implemented in Dynare's PAC
+stack: consumption, non-mining business investment, dwelling investment, mining investment, market
+employment and the non-mining value-added price (Table~\ref{tab:dd_overview_hosts}).  Each
+\emph{host} $Y$ follows
+\begin{equation}
+  \Delta\ln Y_t = \alpha\,\big(\tgt{y}_{t-1}-\ln Y_{t-1}\big)
+     + \sum_{j} a_j\,\Delta\ln Y_{t-j}
+     + \sum_{k} w_k\, pe_{k,t}
+     + \gamma\,\Delta y^{O}_{t-1}
+     + \theta' x_t + \varepsilon^{Y}_t ,
+  \label{eq:dd_overview_pac}
+\end{equation}
+where $\tgt{y}$ is the composite target, $\alpha$ the error-correction speed, the $a_j$ the momentum
+lags, $\gamma\,\Delta y^{O}_{t-1}$ the growth-neutrality correction on the target's trend component
+$y^{O}$, and $x_t$ the short-run legs (demand gaps, income and cash-flow terms, unit labour cost).  Each
+expectation term is a fixed linear combination of the lagged states $z_{t-1}$ of the block's own
+auxiliary belief VAR,
+\begin{equation}
+  pe_{k,t} = h_k'\, z_{t-1} ,
+  \label{eq:dd_overview_pe}
+\end{equation}
+with loadings $h_k$ (\texttt{h\_pac\_*}) minted by Dynare from the belief VAR's coefficients.  The kind of
+each component decides what its expectation forecasts: the trend component's \emph{growth} (kind
+\emph{dd}), a stationary component's future levels (kind \emph{ll}), or a level target's \emph{changes}
+(kind \emph{dl}), which since a recent revision is the kind of every stationary gap component of
+consumption, employment, business investment and prices, as it always was of mining investment.  The
+belief VARs are estimated once and are not re-estimated with the model, hence \emph{insulated}: live
+general-equilibrium states do not feed back into them, except that the policy-rate and exchange-rate
+shocks fire their belief partners (disclosure~8).
+Section~\ref{sec:dd_expectations} sets the machinery out in full and Appendix~\ref{app:pac} derives it.
+
+\begin{table}[htbp]
+\caption{The Six PAC Hosts}
+\label{tab:dd_overview_hosts}
+\begin{center}
+\small
+\begin{tabular}{@{}L{3.6cm}L{2.4cm}S[table-format=1.4]L{6.4cm}@{}}
+\toprule
+\textbf{Host} & \textbf{Model name} & {\textbf{$\alpha$}} & \textbf{Target} \\
+\midrule
+Consumption              & \texttt{AU\_HH\_COR} & 0.2006 & Permanent income plus real-rate, inflation, tax and income gaps \\
+Non-mining business inv. & \texttt{AU\_IB\_NM}  & 0.0960 & Capital-consistent level plus the user-cost gap \\
+Dwelling investment      & \texttt{AU\_IH}      & 0.5397 & Level plus user-cost, housing-demand and house-price gaps \\
+Mining investment        & \texttt{AU\_IB\_M}   & 0.1269 & Commodity cash flow plus effective labour (all kind \emph{dl}) \\
+Market employment        & \texttt{AU\_N\_MKT}  & 0.5034 & Level plus a belief state on the gap, the real wage and population \\
+Non-mining VA price      & \texttt{AU\_PQ\_NM}  & 0.2577 & The price level along the inflation-target path \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} $\alpha$ is \texttt{au\_ecm\_pac\_consumption}, \texttt{au\_ecm\_pac\_binv},
+\texttt{au\_ecm\_pac\_ih}, \texttt{au\_ecm\_pac\_mining}, \texttt{au\_ecm\_pac\_n} and
+\texttt{au\_ecm\_pac\_pq}.  All six are carried from the feature reference; no error-correction speed
+is identified on Australian data in this form (disclosure~30).
+\end{table}
+
+Around the hosts sit error-correction equations without a PAC expectation: the nominal wage, which grows
+with the inflation anchor and trend productivity, error-corrects on the real-wage level and reads
+unemployment through a wage Phillips term; non-resource exports and imports; and government consumption
+and investment, which follow targets tied to potential output.  The policy rate follows a
+partial-adjustment rule on last quarter's gaps,
+\begin{equation}
+  i^{gap}_t = \rho_i\, i^{gap}_{t-1} + \phi_\pi\, \pi^{gap}_{t-1} + \phi_u\, u^{gap}_{t-1} + \varepsilon^{i}_t ,
+  \label{eq:dd_overview_rule}
+\end{equation}
+with $\rho_i=0.9525$ (\texttt{au\_taylor\_rho}), $\phi_\pi=0.0380$ (\texttt{au\_taylor\_pi\_r}) and
+$\phi_u=-0.0273$ (\texttt{au\_taylor\_u\_r}).  Its long-run response to a sustained inflation gap is below
+one and it carries no neutral-rate term, so nominal stability comes from the price-level anchor and the
+slack term rather than from a Taylor principle (disclosure~33); because it reads lagged gaps, the rate does
+not move in the impact quarter of a non-rate shock (disclosure~19).  The ten-year rate is the expected
+policy path plus a term premium, and the real exchange-rate gap follows an uncovered-interest-parity law
+with a terms-of-trade term, an inflation differential and an anchor on net foreign assets.
+
+The project's coefficient policy is to impose theory targets, estimate speeds and short-run dynamics on
+Australian data, calibrate only where the data do not identify a coefficient, and disclose each case.  A
+coefficient is adopted from an Australian estimate only when its $t$-statistic reaches 1.96; most of the
+model's coefficients are therefore carried from the feature reference or are minted belief loadings and
+launch constants, and only a small minority are estimated on Australian data (disclosure~29).  Five legs
+are calibrated, each with a measured sensitivity: the price host's demand leg, the uncovered-interest-parity
+loading, the capital-gain smoother in the user cost, the policy rule's slack weight and the real-rate term
+in the consumption target (disclosure~32).  Each block section reports its own estimates, their samples
+and $t$-statistics, and the test of each native estimate against the value it would replace.
+
+%---------------------------------------------------------------------------
+\subsection{Transmission Channels}
+\label{sec:dd_overview_transmission}
+
+The principal channels can be traced from shock to policy feedback.  Shocks enter either as residuals of
+the behavioural equations (the policy rate, the exchange-rate gap, government consumption, the value-added
+price) or as exogenous drivers (world demand, the world commodity-price trend, population, efficiency, the
+NAIRU and the inflation target); the policy-rate and exchange-rate residuals also move their partners in
+the belief VARs, so that agents' forecasts register the shock.  Expectations are carried by three groups
+of objects: the present values the targets read (the expected policy path in the ten-year rate, the
+uncovered-interest-parity sum in the exchange rate, permanent income in the consumption target; the wage Phillips term reads the lagged
+unemployment gap directly); the PAC expectation terms of the six hosts,
+equation~\eqref{eq:dd_overview_pe}; and the user cost of capital, which reads the ten-year rate net of
+anchored inflation, a risk premium, the expected capital gain and the company-tax gap, and enters both
+investment targets.
+
+The hosts then move expenditure: consumption through permanent income, the real rate and the income gaps;
+business and dwelling investment through the user cost, demand and house prices; mining investment through
+commodity cash flow.  Expenditure GDP moves the market value-added residual,
+equation~\eqref{eq:dd_overview_qnm}, and with it the non-mining demand gap, which drives market employment,
+and through it unemployment, and the value-added price.  Unit labour cost, through the wage equation, and
+import prices, through the exchange rate, complete the price block; the CPI is built downstream of the
+value-added deflator with import-price, energy, food and rent legs, and the exchange rate also moves
+exports and imports directly.  The policy rate responds to last quarter's inflation and unemployment gaps,
+equation~\eqref{eq:dd_overview_rule}, and the loop closes through the ten-year rate, the exchange rate, the
+user cost and the consumption target.
+
+Two routes run beside this loop.  A permanent rise in the world commodity-price trend raises mining cash
+flow and so mining investment and capacity, appreciates the real exchange rate through the terms-of-trade
+term, and raises household income through the residents' trading gain; household income also carries the
+import-price mirror of that gain in gap form, so an imported-fuel price rise lowers consumption
+(disclosure~11).  Government consumption raises non-market value added and public employment in the same
+quarter, which is why about half of the fiscal unemployment response is public hiring (disclosure~15).
+
+%---------------------------------------------------------------------------
+\subsection{Three Expectation Regimes}
+\label{sec:dd_overview_regimes}
+
+The same estimated model is solved under three expectation regimes (Table~\ref{tab:dd_overview_regimes}).
+Regime \textbf{R0} is backward: the hosts' expectations take the belief-VAR form~\eqref{eq:dd_overview_pe},
+the financial present values are computed from perceived laws of motion, the model has no leads, and it is
+simulated with Dynare's backward-model simulator from the data-launched
+baseline.  R0 is the forecasting and scenario mode, in the tradition of the ECB-BASE default
+\citep{angelini2019ecbbase}.  Regime \textbf{MCE} makes every expectation model-consistent: a builder
+rewrites the compiled backward model, replacing each host's whole expectation block, the component terms
+and the growth-neutrality correction together, by one forward recursion on the composite target,
+\begin{equation}
+  pe_t = (1-\alpha)\,\beta\, pe_{t+1} + \alpha\,\big(\tgt{y}_t - \tgt{y}_{t-1}\big) ,
+  \label{eq:dd_overview_mce}
+\end{equation}
+with $\alpha$ the host's error-correction speed and $\beta=0.98$ the discount factor carried from the
+feature reference; permanent income becomes a forward recursion too, while the wage-slack term reads
+the lagged unemployment gap in every regime.
+Regime \textbf{HY} (hybrid) makes only the financial markets forward: the ten-year rate becomes the average
+of the model's own future policy rates over a forty-quarter horizon plus the term premium, and the
+uncovered-interest-parity sum becomes a forward recursion, while the hosts keep their belief-VAR
+expectations.  The exchange-rate gap and the user cost, which read these objects, become forward-looking
+through them.
+
+\begin{table}[htbp]
+\caption{The Three Expectation Regimes}
+\label{tab:dd_overview_regimes}
+\begin{center}
+\small
+\begin{tabular}{@{}L{1.5cm}L{3.6cm}L{3.6cm}L{4.6cm}@{}}
+\toprule
+\textbf{Regime} & \textbf{Host expectations} & \textbf{Financial markets} & \textbf{Solution and publication} \\
+\midrule
+R0  & Belief VAR & Perceived laws & Backward simulation from the data; levels and deviations \\[2pt]
+MCE & Forward recursion~\eqref{eq:dd_overview_mce} & Forward & Perfect foresight; deviations from its own no-shock path only \\[2pt]
+HY  & Belief VAR & Forward & Perfect foresight; deviations from its own no-shock path only \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} The forward regimes are generated from the backward model by
+\texttt{auspac/model/build\_joint\_mce.m}.
+\end{table}
+
+The forward regimes are solved by perfect foresight to $T=200$, with the terminal condition derived once
+at $2T=400$, and every response is the shocked path minus the regime's own no-shock path.  Their no-shock paths are not forecasts, so they publish only
+deviations from those paths, never levels and never bands.\footnote{Ruling R9-P; the MCE and HY no-shock
+paths use different baseline calibration pairs (disclosure~9).}  Two further properties of the forward
+form are disclosed rather than hidden.  The forward recursion~\eqref{eq:dd_overview_mce} is the m=1 form
+carried from the feature reference, not Dynare's native order-$m$ PAC model-consistent form; on the
+100-basis-point response the two forms' expectation terms differ by at most $2.3\times10^{-3}$ per quarter
+(dwelling investment).  And the forward form omits the growth-neutrality correction the backward hosts
+carry, so the forward no-shock drifts are their own (disclosure~9).  Section~\ref{sec:dd_expectations}
+develops the regimes and Appendix~\ref{app:solution} the solvers.
+
+%---------------------------------------------------------------------------
+\subsection{Dimensions}
+\label{sec:dd_overview_dims}
+
+The dimensions are the compiled ones Dynare solves.  The model of record compiles to
+\textbf{483 endogenous variables}, of which 409 are declared in the model file and the rest are
+74 preprocessor auxiliaries for lags beyond the first and for difference operators.
+The model of record has \textbf{409 equations}, \textbf{164 exogenous} variables (the residual of
+every behavioural equation and identity that carries one, and the exogenous drivers) and
+\textbf{787 parameters}, a count that includes the minted belief loadings and the launch and
+normalisation constants re-computed at every data vintage.  Dimensions move whenever a block lands, so
+they are read from the compiled model and checked against this paragraph by a pre-commit guard.
+Appendix~\ref{app:equations} lists every equation, Appendix~\ref{app:variables} every variable and
+Appendix~\ref{app:parameters} every parameter with its value and provenance.
+
+%---------------------------------------------------------------------------
+\subsection{Headline Properties}
+\label{sec:dd_overview_props}
+
+Table~\ref{tab:dd_overview_headline} collects the responses of four standard shocks in the three regimes:
+a 100-basis-point one-quarter policy-rate tightening, a rise in government consumption of one per cent of
+GDP at its peak, a ten per cent real appreciation of the exchange rate, and a permanent ten per cent rise
+in world commodity prices.  Every number is read from the published impulse-response table
+(\texttt{auspac/probes/class\_table\_report.txt}), which scores each response against a band spanned by
+the published models of the class AUSPAC belongs to, among them FR-BDF, ECB-BASE and ECB-(RE)BASE
+\citep{lemoine2019frbdf,angelini2019ecbbase,adjemian2024ecbrebase}.  The bands are comparisons, not
+requirements.  Section~\ref{sec:properties} gives the full table, the remaining shocks and the long-run
+arms.
+
+\begin{table}[htbp]
+\caption{Headline Responses in the Three Regimes}
+\label{tab:dd_overview_headline}
+\begin{center}
+\small
+\begin{tabular}{@{}L{3.3cm}L{2.7cm}rrrL{2.2cm}@{}}
+\toprule
+\textbf{Shock} & \textbf{Variable} & \textbf{R0} & \textbf{MCE} & \textbf{HY} & \textbf{Class band} \\
+\midrule
++100 bp policy rate      & GDP (\%)             & $-0.38$ & $-0.44$ & $-0.51$ & $-0.68$ to $-0.147$ \\
+(one quarter)            & Consumption (\%)     & $-0.31$ & $-0.41$ & $-0.33$ & $-0.30$ to $-0.12$ \\
+                         & CPI y/y (pp)         & $-0.12$ & $-0.16$ & $-0.16$ & $-0.157$ to $-0.054$ \\
+                         & Unemployment (pp)    & $+0.07$ & $+0.13$ & $+0.09$ & $0.11$ to $0.22$ \\
+\midrule
+Government consumption   & GDP (\%)             & $+1.15$ & $+1.08$ & $+1.15$ & $0.855$ to $1.24$ \\
+(+1\% of GDP at peak)    & Consumption (\%)     & $-0.55$ & $-0.34$ & $-0.56$ & $-0.75$ to $-0.24$ \\
+                         & CPI y/y (pp)         & $+0.20$ & $+0.18$ & $+0.19$ & $0.147$ to $0.445$ \\
+                         & Unemployment (pp)    & $-0.39$ & $-0.31$ & $-0.39$ & $-0.44$ to $-0.19$ \\
+\midrule
+10\% real appreciation   & GDP (\%)             & $-1.04$ & $-1.06$ & $-1.03$ & $-1.42$ to $-0.3$ \\
+                         & Consumption (\%)     & $-0.10$ & $+0.10$ & $-0.10$ & $-0.9$ to $0.3$ \\
+                         & CPI y/y (pp)         & $-0.84$ & $-0.84$ & $-0.84$ & $-0.8$ to $-0.386$ \\
+                         & Unemployment (pp)    & $+0.31$ & $+0.41$ & $+0.31$ & $0.353$ \\
+\midrule
++10\% commodity prices   & GDP (\%)             & $+0.70$ & $+0.63$ & $+0.60$ & $0.33$ to $0.35$ \\
+(permanent)              & Consumption (\%)     & $+0.67$ & $+0.76$ & $+0.67$ & above $0.24$ \\
+                         & CPI y/y (pp)         & $+0.11$ & $+0.11$ & $+0.11$ & $0.01$ to $0.1$ \\
+                         & Unemployment (pp)    & $-0.05$ & $-0.08$ & $-0.05$ & none \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent\small\textit{Note:} Extremum of each response (the shocked path minus the no-shock path); the
+forward regimes' extremum is taken over quarters 1--160, R0's over the whole horizon.  On the permanent
+commodity-price shock the GDP level is still at or near its extremum at the end of that window.
+Unemployment is the rate's response in percentage points.
+\end{table}
+
+\paragraph{Monetary policy.}  A 100-basis-point tightening lowers GDP by about 0.38 per cent at the trough
+in R0, 0.44 per cent in MCE and 0.51 per cent in HY, inside the class band in every regime.  The forward
+regimes move financial prices by more: the ten-year rate rises by about 0.21 percentage points in R0 against
+0.39 in MCE and 0.41 in HY, and the real exchange rate appreciates by about 0.58 per cent against 0.82 and
+0.86; the deeper forward troughs are consistent with that larger financial response.  Consumption falls by
+more than the class band in every regime (about 0.31, 0.41 and 0.33 per cent), a disclosed excess
+traced to the real-rate term of the consumption target acting both directly and through its expectation on
+a persistent rate path (disclosure~11).  The unemployment response is small: about 0.07 percentage points
+in R0 and 0.09 in HY sit below the class band, and only MCE's 0.13 is inside it, so a monetary unemployment
+path should be read as a lower bound (disclosure~1).  Year-ended CPI inflation falls by about 0.12
+percentage points in R0 and 0.16 in MCE, inside the band, and by about 0.16 in HY, just past its edge.
+
+\paragraph{Fiscal policy.}  Government consumption of one per cent of GDP raises GDP by about 1.15 per cent
+at its peak in R0 and HY and 1.08 per cent in MCE, crowds out consumption by about 0.55 per cent in R0
+(0.34 in MCE), lowers unemployment by about 0.39 percentage points and raises year-ended CPI inflation by
+about 0.20 points; every one of these sits inside its class band in all three regimes.  About half of the
+unemployment fall is public-sector hiring (disclosure~15).
+
+\paragraph{The exchange rate.}  A ten per cent real appreciation lowers GDP by about one per cent in every
+regime, inside the class band, and lowers year-ended CPI inflation by about 0.84 percentage points, just
+past the class band's $-0.8$.  Unemployment rises by about 0.31 percentage points in R0 and HY and 0.41 in
+MCE, against a single class point of 0.353; unemployment paths are two-lobed on many shocks because the
+real wage swings back and the hiring target reads it (disclosure~16).
+
+\paragraph{The terms of trade.}  A permanent ten per cent rise in commodity prices raises the GDP level by
+about 0.70 per cent in R0 (0.63 in MCE, 0.60 in HY), roughly twice the class band; the feature reference
+shows the same excess, so the model inherits rather than introduces it.  Consumption rises by about
+0.67 per cent in R0 because household income counts the residents' trading gain, and year-ended CPI
+inflation rises by about 0.11 percentage points, a little above the band; the long-run terms-of-trade gap
+should be read as an upper bound (disclosure~4).
+
+Across all forty banded cells of the full table, R0 sits inside the class band on 23, MCE on 24 and HY on
+20 (Section~\ref{sec:properties}).
+
+%---------------------------------------------------------------------------
+\subsection{Forecasting, Scenarios and Optimal Control}
+\label{sec:dd_overview_tools}
+
+Three operational modes are built on the model of record without changing its equations.
+
+\textit{The forecasting mode} is the ECB-MC operational convention in the backward regime.  Every equation's
+residual is inverted on history so that the model reproduces the data exactly to the launch quarter; the
+add-factors are rebased at the launch distance and carried forward; trend drivers (population, labour
+supply, efficiency and world demand) are extrapolated at their own measured drift; and the model is simulated
+backward from the launch.  The no-shock projection carries a disclosed launch swing in unemployment that
+scenarios, which publish deviations, do not inherit (disclosures~6 and~36).  The model's out-of-sample
+record is in Appendix~\ref{app:oos}.
+
+\textit{The scenario tool} conditions a projection on user-supplied paths in any of the three regimes.
+In R0 each path is imposed by inverting that variable's own residual quarter by quarter, jointly across
+paths, and the policy-rate and exchange-rate paths fire their belief partners, as the published responses
+do.  In the forward regimes
+a path is either \emph{announced} at launch and fully credible, the forward-guidance reading, or imposed as a
+\emph{sequence of unannounced surprises}, each quarter's value believed fully only when it arrives, with the
+announced twin published beside it; partial credibility is not built (disclosure~9).  Every scenario is tied
+to the published table, a conditioned one-quarter 100-basis-point path having to reproduce the published
+policy-rate response to $10^{-9}$; the tool refuses a specification that changes the policy rule or the
+inflation anchor (disclosure~33), and prints the standing disclosures, numbered as cited here, at the foot
+of every report.
+
+\textit{Optimal control} chooses deviations of the policy rate from its estimated rule over a control
+horizon to minimise a discounted quadratic loss,
+\begin{equation}
+  L = \sum_{t=1}^{H}\beta^{t-1}
+      \Big[w_\pi\,(\pi^{gap}_t)^2 + w_y\,(\mathrm{act}_t)^2
+           + w_{\Delta i}\,(\Delta i_t)^2 + w_i\,(i^{gap}_t)^2\Big],
+  \label{eq:dd_overview_loss}
+\end{equation}
+where $\pi^{gap}$ is headline CPI inflation against the official target, $\mathrm{act}$ the unemployment or
+output gap, and $\Delta i$ the change in the cash rate, all annualised.  An effective lower bound on the cash
+rate and an unemployment floor can be imposed, which makes the problem a bound-constrained quadratic
+programme.  Because the model is non-linear in levels, the programme is solved on measured multipliers (one
+policy impulse per control quarter through the regime's own simulator), the full model is re-run at the
+optimum, and the linearisation error is fed back until the plan stops moving.  In R0 the plan is a sequence
+of policy surprises on the forecast; in MCE and HY it is announced and fully credible, which is optimal policy
+under commitment, and only deviations are published.  The tool can optimise around the forecast or around a
+scenario, and reports a panel of alternative mandates, each re-solved to its own fixed point.
+Section~\ref{sec:dd_fiscal_monetary} returns to the policy rule and the tools built on it.
+
+%---------------------------------------------------------------------------
+\subsection{Relation to the Feature Reference}
+\label{sec:dd_overview_reference}
+
+AUSPAC was first built as a levels-form model of the same family, \texttt{archive/au\_pac.mod}, which reached
+its PAC expectations through belief vectors computed outside the model and spliced into the model file.  The
+model of record was ported from it block by block onto Dynare's native PAC stack, where each block declares
+its belief VAR and the loadings are minted at build time, so that whether any published property depended on
+the splice could be tested rather than assumed.  The levels model is now the frozen \emph{feature
+reference}: nothing develops it and it is not run.  The model of record reads the reference's parameter
+values for its ported coefficients and its certified responses for comparison from frozen, byte-identical
+copies, and a guard blocks any change to the reference.  The model of record keeps the reference's
+economics where they survived the port---the PAC engine and its composite targets, the five-way industry
+partition, the insulated belief layer, the three expectation regimes, the m=1 forward recursion and the
+policy rule's timing---and changes how they are represented: it is simulated in levels from the data
+rather than solved around a closed-form steady state, its expectation terms are minted rather than spliced,
+most of its stationary gap components forecast changes rather than levels, and market value added is the
+exact residual of demand.  None of the reference's numbers is a property of the model of record.  The
+reference's block economics, as they stood when it was frozen, are kept in Appendix~\ref{app:reference}
+for the reader who wants the design history behind a ported coefficient.
 
 \FloatBarrier

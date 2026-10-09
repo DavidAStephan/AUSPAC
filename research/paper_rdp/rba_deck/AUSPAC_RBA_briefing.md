@@ -6,6 +6,9 @@ date: "July 2026"
 institute: "Briefing for colleagues at the Reserve Bank of Australia"
 ---
 
+<!-- WITHDRAWN 2026-10-09 (row DB6.2, register §1.-777): describes the frozen feature reference, not the model of record; see README.md -->
+
+
 # Roadmap
 
 ## What this briefing covers

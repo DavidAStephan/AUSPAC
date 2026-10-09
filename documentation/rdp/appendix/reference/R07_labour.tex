@@ -1,0 +1,576 @@
+%% ARCHIVED 2026-10-09 (row DB6.2, ruling R193, register §1.-777): this was the main-text section on the FEATURE REFERENCE
+%% (archive/au_pac.mod, the levels model, frozen §1.-695). Moved here verbatim with every heading demoted one level and every label kept,
+%% so cross-references still resolve; the main text now describes the model of record. Numbers here are the reference's, not the record's.
+%% S07_labour.tex — Section 7: Labour Market and Wages
+%% Sources: paper_sections/05-labour-supply.md; paper_sections/09-prices-deflators.md (§9.2 wage loading);
+%%          paper_artifacts/table_4_employment.txt; results_employment.txt; results_beveridge.txt;
+%%          results_wage_phillips.txt; results_wage_phillips_constrained.txt; dynare/au_pac.mod
+
+\subsection{Labour Market and Wages}
+\label{sec:labour}
+
+The labour market block has three principal components. An effective-labour-supply
+architecture translates four structural margins --- population, participation, hours, and
+the employment rate --- into trend employment and potential output coherently and with
+no double-counting. A polynomial adjustment cost (PAC) equation governs cyclical
+employment dynamics for the non-mining market sector and generates the unemployment gap.
+A hybrid New Keynesian wage Phillips curve, estimated on the AENA average-earnings
+measure, translates that unemployment gap into nominal wage growth. These three pieces
+are tied together by a labour-accounting identity: the unemployment gap is the negative of
+cyclical employment, so the same object that drives wages and the Taylor rule is the
+cyclical residual of the supply block.
+
+\subsubsection{Effective Labour Supply and Trend Employment}
+\label{sec:labour_supply}
+
+\paragraph{Variables.}
+\begin{tabular}{lll}
+\toprule
+Notation & Description & Units \\
+\midrule
+$\ln N^{eff}$   & Labour-augmenting CES input level          & log level \\
+$\ln N^{\star}$ & Trend (natural) employment, I(1)            & log level \\
+$\ln n^{level}$ & Cyclical aggregate employment, mean-zero    & fraction \\
+$u^{\star}$     & NAIRU                                       & per cent \\
+$u^{\star,gap}$ & NAIRU deviation from steady state           & per cent \\
+$\tilde{u}$     & Unemployment gap ($= u - u^{\star}$)        & fraction \\
+$\Delta\ln\overline{pop}$ & Trend population growth deviation & fraction/q \\
+$\Delta\ln lfp^{\star}$ & Trend participation-rate growth    & fraction/q \\
+$\Delta\ln h^{\star}$   & Trend hours-per-worker growth      & fraction/q \\
+\bottomrule
+\end{tabular}
+
+\paragraph{Target.}
+In the long run the labour supply curve is vertical: a transitory shock leaves no
+permanent imprint on employment. AU-PAC builds the supply side from four margins,
+following an industry-labour-with-population logic and a demographic and
+stochastic-participation decomposition \citep{cusbert2018martin}, but threading them
+through a single CES labour-input level so that any permanent margin shift moves
+potential output, capital, and sector employment coherently. The labour-augmenting input
+level accumulates the four margin growth rates plus the output balanced-growth-path drift,
+
+\begin{equation}
+\ln N^{eff}_{t} = \ln N^{eff}_{t-1} + \Delta\ln\overline{pop}_{t}
+  + \Delta\ln(1-u^{\star})_{t} + \Delta\ln lfp^{\star}_{t}
+  + \Delta\ln h^{\star}_{t} + g_{y},
+\label{eq:Neff}
+\end{equation}
+
+where $g_{y} = g_{prod} + g_{pop} = 0.75$\,\%/q is the master BGP drift of
+Section~\ref{sec:overview}. The four margins split into \emph{extensive} margins that
+change head-count --- population $\Delta\ln\overline{pop}$, participation
+$\Delta\ln lfp^{\star}$, and the employment rate $\Delta\ln(1-u^{\star})$ --- and one
+\emph{intensive} margin that raises input per worker but not head-count: trend hours
+$\Delta\ln h^{\star}$. This split is load-bearing: intensive and extensive margins are
+separately accumulated into the CES input level and into trend head-count, so a trend
+hours shift raises productivity and potential output but does not enter the natural
+employment level.
+
+Each trend state follows an exogenous near-permanent AR(1) process. Population growth
+deviates from its BGP by $\Delta\ln\overline{pop}_{t} = \rho_{pop}\,\Delta\ln\overline{pop}_{t-1}
++ \varepsilon^{pop}_{t}$ with $\rho_{pop} = 0.5579$ (OLS on demeaned $\Delta\ln\overline{pop}$; SE 0.063; fix-fleet B10). Hours and participation are
+characterised symmetrically with $\rho_{hstar} = 0.90$ and $\rho_{lfpstar} = 0.97$;
+the NAIRU deviation follows $u^{\star,gap}_{t} = \rho_{ustar}\,u^{\star,gap}_{t-1}
++ \varepsilon^{ustar}_{t}$ with $\rho_{ustar} = 0.97$ (near-integrated, matching the
+HP-trend of the unemployment rate; $\rho_{ustar} \to 1$ for permanent NAIRU scenarios).
+The population persistence $\rho_{pop} = 0.5579$ is now data-backed (OLS on demeaned
+$\Delta\ln\overline{pop}$, SE~0.063, DW~2.6; fix-fleet B10; see also Section~\ref{sec:labour_limits}
+below). The remaining three persistences --- NAIRU ($\rho_{ustar}=0.97$), participation
+($\rho_{lfpstar}=0.97$), and hours ($\rho_{hstar}=0.90$) --- remain calibrated against RBA and
+Treasury anchors; a data-backed estimate of each would require an AR on its HP-smoothed
+trend, which is near-tautological (AR on HP trend mechanically returns $\rho\approx1$) and
+so is not pursued. Innovation variances are likewise calibrated; the architecture ---
+the four margins, the extensive/intensive split, the 1:1 long-run coherence --- is the
+contribution, and the calibrated trend variances are placeholders for a future refresh
+against ABS~6202 \citep{abs2024labourforce}.
+
+The NAIRU enters the supply block through the log-linearised growth of the employment-rate
+factor,
+
+\begin{equation}
+\Delta\ln(1-u^{\star})_{t} =
+  -\frac{u^{\star,gap}_{t} - u^{\star,gap}_{t-1}}{100 - u^{\star}_{ss}},
+  \qquad 100 - u^{\star}_{ss} = 95.5,
+\label{eq:emprate}
+\end{equation}
+
+so a one-percentage-point NAIRU cut delivers a $+1.047$\,\% employment-rate rise that
+flows through equation~\eqref{eq:Neff} into trend head-count and sector potentials. The
+NAIRU steady-state value is $u^{\star}_{ss} = 4.5$\,\%, consistent with the RBA's
+published estimate \citep{cusbert2017nairu, ballantyne2024fullemployment}. This threading
+device is a bespoke AU design: ECB-MC/FR-BDF carry trend labour and a NAIRU but do not
+factor them into an employment-rate growth term.
+
+\paragraph{Trend head-count employment.}
+The extensive margins assemble into trend head-count employment growth,
+
+\begin{equation}
+\Delta\ln N^{\star,bar}_{t} =
+  \Delta\ln\overline{pop}_{t} + \Delta\ln(1-u^{\star})_{t}
+  + \Delta\ln lfp^{\star}_{t},
+\label{eq:Nstar}
+\end{equation}
+
+which cumulates into the natural employment level
+$\ln N^{\star}_{t} = \ln N^{\star}_{t-1} + \Delta\ln N^{\star,bar}_{t} + g_{pop}$.
+Trend hours are deliberately excluded from equation~\eqref{eq:Nstar}: they raise
+labour input per worker but not head-count. The hysteresis switch $\lambda_{hyst} = 0$
+is mandated off, so a transitory nominal shock leaves no permanent imprint on trend
+employment. The live \texttt{dln\_n\_star\_bar} equation (\texttt{au\_pac.mod}, line
+2648) additionally contains a care-economy trend leaf
+$+s^{n}_{nmk}\,\mathit{nmk\_trend}_{t}$, where $\mathit{nmk\_trend}$ is an exogenous
+near-permanent AR(1) with steady-state zero (\texttt{au\_pac.mod}, line 2308:
+$\mathit{nmk\_trend}_{t} = \rho_{nt}\,\mathit{nmk\_trend}_{t-1} + \varepsilon^{nt}_{t}$).
+Because the steady-state value is zero the term is inactive at baseline and affects
+trend employment only under the $\varepsilon^{nt}$ shock; it is omitted from the
+stylised display of equation~\eqref{eq:Nstar} for the same reason as the acknowledged
+$\lambda_{hyst}$ term.
+
+\paragraph{Long-run coherence.}
+The payoff of the four-margin architecture is that each permanent supply margin moves
+real GDP by exactly the amount labour-economic accounting predicts. A permanent
+$+1$\,\% population rise delivers $+0.991$\,\% real GDP and near-zero per-capita GDP
+change, confirming 1:1 balanced-growth absorption with no double-counting. A permanent
+$-1$\,pp NAIRU cut raises GDP by $+1.05$\,\%, consistent with
+equation~\eqref{eq:emprate}'s employment-rate arithmetic (corroborated by project
+memory and exact to the $100/95.5 = 1.047$ factor). A permanent $+1$\,\% hours shock
+delivers a $+1.000$\,\% GDP rise through the intensive margin alone. All three pass the
+model's three Blanchard--Kahn gates (VAR, HYBRID, full-MCE) and are verified
+bit-identical on non-supply dimensions to $O(10^{-13})$. The $-1$\,pp NAIRU
+multiplier is arithmetically verified; the population ($+0.991$\,\%) and hours
+($+1.000$\,\%) multipliers are not pinned in \texttt{archive/pins/CURRENT\_IRF\_PINS.txt}
+and should be added to that file as a permanent-shock scenario when next regenerated.
+
+\subsubsection{Cyclical Employment and the Unemployment Gap}
+\label{sec:employment}
+
+\paragraph{Variables.}
+
+\begin{tabular}{lll}
+\toprule
+Notation & Description & Units \\
+\midrule
+$\ln n^{nm}$    & Non-mining market cyclical employment   & fraction \\
+$\hat{n}$       & Employment E-SAT target (companion)     & fraction \\
+$b^{n}_{0}, \ldots, b^{n}_{5}$ & PAC coefficients       & --- \\
+$\PV(\Delta\hat{n})$ & Belief-discounted sum of target changes & fraction \\
+$\phi_{lfp}$    & Participation re-activation coefficient & --- \\
+\bottomrule
+\end{tabular}
+
+\paragraph{Target.}
+Observable employment is the clean sum of supply trend and cycle,
+
+\begin{equation}
+\ln N_{t} = \ln N^{\star}_{t} + \ln n^{level}_{t},
+\label{eq:N_decomp}
+\end{equation}
+
+where the trend $\ln N^{\star}$ is I(1), supply-pinned, and carries the labour-force
+level; the cycle $\ln n^{level}$ is mean-zero and must not also carry it. Cyclical
+aggregate employment is itself a four-way additive-carve-out composite of the
+non-mining market clone (which carries the PAC) and three thin output-derived leaves:
+
+\begin{equation}
+\ln n^{level}_{t} =
+  (s^{n}_{nm} - s^{n}_{nmk} - s^{n}_{ag})\,\ln n^{nm}_{t}
+  + s^{n}_{nmk}\,\ln N^{nmk}_{t}
+  + s^{n}_{m}\,\ln N^{m}_{t}
+  + s^{n}_{ag}\,\ln N^{ag}_{t},
+\label{eq:n_composite}
+\end{equation}
+
+with persons-share weights $s^{n}_{nm} = 0.98$, $s^{n}_{nmk} = 0.31$, $s^{n}_{m} = 0.02$,
+$s^{n}_{ag} = 0.026$ (ABS Labour Account; calibrated). The non-market weight is the
+\emph{persons} share, not the VA share (0.185), because non-market services are
+labour-intensive. Because the three thin leaves enter at small additive weights and
+the larger non-market leaf is acyclical, the cyclical dynamics of the composite ---
+and hence of the unemployment gap --- are dominated by the non-mining market clone.
+
+The unemployment gap follows the FR-BDF labour-accounting identity \citep{dubois2026frbdf}
+as the negative of cyclical employment plus a small discouraged-worker re-activation:
+
+\begin{equation}
+\tilde{u}_{t} = -\ln n^{level}_{t} + \phi_{lfp}\,lfp^{gap}_{t},
+  \qquad \phi_{lfp} = 0.50.
+\label{eq:u_gap_identity}
+\end{equation}
+
+The cyclical participation gap itself responds to the unemployment gap with a calibrated
+discouraged-worker feedback,
+$lfp^{gap}_{t} = \rho_{lfp}\,lfp^{gap}_{t-1} + \alpha_{lfp,u}\,\tilde{u}_{t-1}
++ \varepsilon^{lfp}_{t}$, with $\rho_{lfp} = 0.85$ and $\alpha_{lfp,u} = -0.15$ (a
+higher unemployment gap pulls participation down). Both $\phi_{lfp}$ and $\alpha_{lfp,u}$
+are calibrated against RBA and Treasury priors: the Australian participation cycle is
+weak and COVID-dominated in sample. Because the NAIRU lives in $\ln N^{\star}$, the gap
+$\tilde{u}$ in equation~\eqref{eq:u_gap_identity} is already unemployment \emph{relative
+to the NAIRU} --- there is no separate NAIRU subtraction in the wage equation.
+
+\paragraph{The report-only measurement mapping.}
+Equation~\eqref{eq:u_gap_identity} is the model's \emph{structural} unemployment gap.  For
+reporting and for out-of-sample benchmarking against the published ABS series the model also
+carries a separate, report-only \emph{measurement} equation, which restates the same
+accounting in percentage points and at a unit participation loading,
+
+\begin{equation}
+u^{meas}_{t} = 100\left(-\ln n^{level}_{t} + lfp^{gap}_{t}\right)
+  + \varepsilon^{u}_{meas,t}.
+\label{eq:umeasrep}
+\end{equation}
+
+The variable $u^{meas}$ appears on no right-hand side anywhere in the model, at any lead or
+lag, and is not a \texttt{varobs}: the corresponding column of the transition matrix is
+identically zero, so it is a pure leaf.  Its residual $\varepsilon^{u}_{meas}$ (declared
+standard deviation $0.6569$~pp, the innovation standard deviation of the replay residual at
+the production add-factor decay $\rho_{af}=0.90$) therefore loads on $u^{meas}$ with
+coefficient exactly one and on nothing else, and adding it leaves the transition matrix,
+every eigenvalue and every other impulse response numerically unchanged.  It exists so that
+the residual-replay forecasting device has a dedicated instrument for measured unemployment;
+before it was introduced the only available instrument was the non-mining employment
+residual $\varepsilon^{n,nm}$, which the replay drove to $19.1$ times its declared standard
+deviation and which injected spurious employment shocks into every state.  The residual it
+absorbs is model \emph{misfit}, not survey error: a local-level identification on ABS 6202
+returns a positive first autocovariance of the differenced series at both the full
+($+0.054$, 193 quarters) and the recent ($+0.031$, 80 quarters) windows, so no i.i.d.\
+quarterly-frequency survey noise is identifiable in the published series.
+
+\paragraph{Short-run equation.}
+The non-mining market employment clone carries the model's only employment PAC, in the
+wp1044 form \citep{dubois2026frbdf}:
+
+\begin{equation}
+\Delta n^{nm}_{t} =
+  b^{n}_{0}\!\left(\hat{n}_{t-1} - \ln n^{nm}_{t-1}\right)
+  + \sum_{k=1}^{4} b^{n}_{k}\,\Delta n^{nm}_{t-k}
+  + \PV(\Delta\hat{n})_{t}
+  + b^{n}_{5}\,\hat{y}^{nm}_{t}
+  + \varepsilon^{n,nm}_{t},
+\label{eq:n_sr}
+\end{equation}
+
+where $\hat{n}$ is the E-SAT auxiliary (companion) projection of the employment target,
+a purely cyclical deviation that reverts to zero in the long run,
+
+\begin{equation}
+\hat{n}_{t} = \rho^{n}_{aux}\,\hat{n}_{t-1}
+  + a^{n}_{y}\,\hat{y}^{nm}_{t-1}
+  + a^{n}_{pop}\,\Delta\ln\overline{pop}_{t-1}
+  + a^{n}_{rw}\!\left(\ln rw^{level}_{t-1}/100\right)
+  + \varepsilon^{n}_{t},
+\label{eq:n_target}
+\end{equation}
+
+with estimated persistence $\rho^{n}_{aux} = 0.743$, an imposed unit population-growth
+loading $a^{n}_{pop} = 1$, a live output-gap leg $a^{n}_{y} = 0.257$
+(\texttt{au\_pac.mod}, line 3959; equal to $(1 - \rho^{n}_{aux}) \times 1.0$, enforcing a
+unit long-run output elasticity), a real-wage-level leg
+$a^{n}_{rw} = -0.0159$ (\texttt{au\_pac.mod}, line 1221), and the rate, inflation, and
+unemployment-gap loadings ($a^{n}_{i}$, $a^{n}_{\pi}$, $a^{n}_{u}$) set to zero (they
+are unidentified or tautological with $\tilde{u} = -\ln n$). Under the
+production-VAR and HYBRID regimes the present-value term $\PV(\Delta\hat{n})$ is a frozen
+h-vector projection onto lagged companion states, with dominant loadings on lagged
+population growth (0.6944) and on the lagged target $\hat{n}$ (0.3225). Under full-MCE
+it is the recursive forward discounted sum
+$\PV(\Delta\hat{n})_{t} = (1 - b^{n}_{0})\,\beta_{pac}\,\PV(\Delta\hat{n})_{t+1}
++ b^{n}_{0}(\hat{n}_{t} - \hat{n}_{t-1})$ with $\beta_{pac} = 0.98$.
+
+\paragraph{Estimation.}
+
+\input{tables/tab_est_employment}
+
+Table~\ref{tab:est_employment} reports the full parameter set. Two findings stand out.
+First, the ECM speed $b^{n}_{0} = 0.5034$ is approximately seven times faster than the
+FR-BDF reference value of 0.07 \citep{dubois2026frbdf}: Australian employment
+error-corrects to its target far more rapidly. This is the largest ECM-speed contrast
+across all PAC blocks and is written back verbatim under the OLS-over-calibration rule.
+Second, the deep $\Delta n$ lags ($b^{n}_{2}$, $b^{n}_{3}$) and the contemporaneous
+output-gap accelerator ($b^{n}_{5}$) are all small and insignificant: the forward PV term
+absorbs most of the dynamic signal, leaving little on the free lags. The employment PAC
+achieves $R^{2} = 0.865$ across 124 quarters, the best in-sample fit of the surviving
+PAC blocks (versus $R^{2} = 0.814$ for consumption, 0.363 for housing investment, and
+0.41 for the VA-price keystone).
+
+The thin sector leaves are output-derived without a PAC. Mining employment responds to
+mining GVA growth with an estimated elasticity $n_{q,m} = 0.2414$ ($t = 2.07$, lower
+than the non-mining counterpart, reflecting capital intensity) and a build-phase
+accelerator on investment growth $a^{nem}_{3} = 0.176$. Non-market public employment
+responds to non-market GVA growth with $n_{q,nmk} = 0.2538$ ($t = 2.93$), well below a
+Leontief prior. The farm loading $n_{q,ag} = 0.25$ is calibrated on the grounds that a
+bumper harvest raises yield, not head-count. All three sector leaves net out the full
+labour-supply trend so the leaf reverts to zero for any trend shock; the trend sector
+head-count lives in $\ln N^{\star}$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{decomp_employment}
+  \caption{Dynamic contributions to employment growth.}
+  \label{fig:decomp_employment}
+  \medskip
+  \noindent\textit{Note:} Stacked-bar decomposition of fitted $\Delta n^{nm}$ into
+  ECM, AR lags, PV term, output-gap accelerator, and residual; actual employment growth
+  overlaid as a solid line. Shaded region 2020:Q1--2020:Q3 indicates COVID-dummied
+  quarters.
+\end{figure}
+
+Figure~\ref{fig:decomp_employment} decomposes fitted employment growth into its RHS
+contributions over history. The ECM term and the forward PV component together account
+for the bulk of quarter-to-quarter variation, with the AR lags playing a secondary role
+and the output-gap accelerator contributing little.
+
+\subsubsection{NAIRU, Participation, and Hours Margins}
+\label{sec:nairu}
+
+The three slow-moving supply trends --- NAIRU, participation rate, and average hours ---
+are modelled as near-permanent AR(1) deviations that feed into effective labour supply
+through equations~\eqref{eq:Neff}--\eqref{eq:Nstar}. For reporting purposes the NAIRU
+level is constructed as $nairu^{rep}_{t} = u^{\star}_{ss} + u^{\star,gap}_{t}$, with
+steady state $u^{\star}_{ss} = 4.5$\,\%.
+
+The three persistences and the corresponding innovation variances are calibrated, as
+noted in Section~\ref{sec:labour_supply}. This is the most lightly-identified part of
+the supply block. The construction --- in particular the four-margin architecture and its
+1:1 long-run coherence --- is the contribution; the specific trend variances are
+placeholders. We flag this plainly: the cyclical participation feedback
+($\phi_{lfp} = 0.50$, $\alpha_{lfp,u} = -0.15$) is likewise calibrated small because
+the Australian participation cycle is weak and COVID-dominated in the estimation sample.
+
+Two redundant NAIRU channels were identified and removed during the supply-block
+rebuild. An additive potential-output shifter $\kappa_{unm}(1-\alpha_{nm}) = 0.65$
+had put the NAIRU into potential through a separate additive term rather than through
+the CES labour input; it was deleted. A wage-Phillips leg $+\kappa_{w}(u^{\star,gap}/100)$
+had subtracted the NAIRU level explicitly inside the wage equation; with the NAIRU now
+carried in $\ln N^{\star}$ the gap $\tilde{u}$ in equation~\eqref{eq:u_gap_identity} is
+already NAIRU-relative, making the separate leg double-counting that injected a
+permanent inflation wedge. Removing both terms is bit-identical for every shock other
+than $\varepsilon^{ustar}$.
+
+\subsubsection{The Wage Phillips Curve}
+\label{sec:wages}
+
+\paragraph{Variables.}
+
+\begin{tabular}{lll}
+\toprule
+Notation & Description & Units \\
+\midrule
+$\pi^{w}$        & Aggregate nominal wage inflation          & \%/q \\
+$\pi^{c}$        & Consumer price deflator inflation         & \%/q \\
+$\trend{\pi}^{au}$ & Trend inflation anchor                & \%/q \\
+$\PV(\tilde{u})$ & Belief-discounted unemployment-gap sum   & fraction \\
+$rw\_gap$        & Real-wage-growth gap ($\pi^{w}-\pi^{Q}-\Delta\ln Prod$) & \%/q \\
+$\ln rw^{level}$ & Cumulated real-wage level deviation      & fraction \\
+$\Delta\ln Prod$ & Labour-augmenting productivity growth    & fraction/q \\
+\bottomrule
+\end{tabular}
+
+\paragraph{Target.}
+Wage inflation is set by a hybrid Phillips curve anchored to trend inflation. On the
+national-accounts wage measure the CPI-indexation weight is zero (see below), so the
+slack term --- not indexation --- is the route by which labour market conditions move
+nominal wages, and through them the whole domestic price block. The equation is
+steady-state-consistent by construction: at $\pi^{w} = \trend{\pi}^{au}$ with slack
+and error-correction terms at zero, the three indexation weights $\lambda_{w}$,
+$\gamma_{w}$, and $(1 - \lambda_{w} - \gamma_{w})$ sum to unity.
+
+\paragraph{Short-run equation.}
+
+\begin{equation}
+\begin{aligned}
+\pi^{w}_{t} = {} &
+  \lambda_{w}\,\pi^{w}_{t-1}
+  + \gamma_{w}\,\pi^{c}_{t}
+  - \kappa_{w}\,\PV(\tilde{u})_{t}
+  + (1 - \lambda_{w} - \gamma_{w})\,\trend{\pi}^{au}_{t}
+  + (1 - \lambda_{w})\,\Delta\ln Prod_{t} \\
+& - \lambda_{rw}\,rw\_gap_{t-1}
+  - \lambda_{rw,lvl}\,\ln rw^{level}_{t-1}
+  + \kappa_{spill}\,s^{n}_{m}
+    \!\left[100\!\left(\Delta\ln ib^{m}_{t} - \Delta\ln k^{m}_{t}\right)\right]
+  + \varepsilon^{w}_{t},
+\end{aligned}
+\label{eq:pi_w}
+\end{equation}
+
+where $\PV(\tilde{u})_{t} = (1-\beta_{w})\,\tilde{u}_{t}
++ \beta_{w}\,\PV(\tilde{u})_{t+1}$ is the discounted expected sum of current and future
+unemployment gaps ($\beta_{w} = 0.98$). The trend-productivity term enters at weight
+$(1-\lambda_{w})$, where $\Delta\ln Prod = \Delta\ln\lambda^{N}$ grows 1:1 with
+Harrod-neutral labour-augmenting technology. Two wage-norm error-correction legs disinflate
+when real wages have outrun productivity: the FR-BDF \emph{flow} term
+$-\lambda_{rw}\,rw\_gap_{t-1}$ on the real-wage-growth gap, and a \emph{level} term
+$-\lambda_{rw,lvl}\,\ln rw^{level}_{t-1}$ that anchors the labour-share level, preventing
+it from drifting as an uncorrected I(1) flow. The mining build-phase wage spillover
+$\kappa_{spill}\,s^{n}_{m}[\cdot]$ is included for completeness but is empirically nil at
+the two per cent mining employment share.
+
+\paragraph{Estimation.}
+
+\input{tables/tab_est_wage}
+
+Table~\ref{tab:est_wage} reports the full coefficient set. The wage concept is AENA
+average earnings per employee (ABS 5206 A2302915V, compensation of employees divided by
+employment), a wage \emph{rate} consistent with the model's unit-labour-cost and income
+identities, estimated on 1993:Q1--2024:Q4 ($N = 126$). Two alternatives were tried and
+rejected. Total compensation of employees is a wage \emph{bill} that conflates rates with
+heads. The Wage Price Index produced negative out-of-sample forecasts through the
+2022--24 episode; its fixed-weight construction also sits outside the national accounts,
+so a WPI-based $\pi^{w}$ breaks the $\Delta\ln ulc$ identity that the VA-price block
+consumes. On AENA the unconstrained OLS own-lag is negative ($\hat{\lambda}_{w} = -0.110$,
+$t = -1.35$) and the CPI term is insignificant and wrong-signed ($\hat{\gamma}_{w} = -0.197$,
+$t = -1.47$). The production equation therefore imposes non-negativity via \texttt{quadprog}:
+$\gamma_{w} = 0$ binds at its lower bound and the corrected constrained solve returns
+$\lambda_{w} = 0.4979$ (corrected unconstrained 0.5056, $t = 6.46$).
+A log-of-logs construction error in the $\Delta\ln\mathrm{prod}$ regressor --- the
+estimator scripts divided two log levels then re-logged the ratio --- biased the
+constrained estimate downward (commit 061fcb7, based on the buggy construction, gave
+$\lambda_w = 0.356$ \textbf{[superseded]}; fix-fleet A3, 2026-07-24, gives the promoted 0.4979).
+The trend-inflation anchor weight is accordingly $1-\lambda_w-\gamma_w = 0.5021$ % [superseded] the feature reference's own text (Appendix R, §1.-777)
+(previously $0.644$).
+
+The earlier narrative of near-full CPI indexation of Australian wages --- estimated on the
+retired WPI construction --- is retracted. On the national-accounts wage rate there is no
+estimable CPI indexation. Nominal wages are anchored to trend inflation and productivity,
+with slack carrying the cyclical response. This reading is consistent with the
+post-2013 flat-WPI/anchored-expectations period and with the RBA evidence of a positive
+but modest structural slope \citep{cassidy2018wagepuzzle, bishop2017wagegrowth}; the Fair
+Work indexation story applies to award floors, a minority of the AENA aggregate
+\citep{fwc2024wagereview}.
+
+\paragraph{The $\kappa_{w}$ provenance.}
+The live slack coefficient $\kappa_{w} = 289.8781$ is a two-step rescale of the
+slope $0.3432$ per unit unemployment gap. That multiplicand is the constrained-QP
+estimate from \texttt{estimate\_wage\_phillips\_constrained.m} at commit \texttt{3829d8b}
+(2026-05-30), run on the \emph{then-current synthetic-ULC} $\pi_w$ regressand which the
+project itself retired as spurious four weeks later (2026-06-30). This provenance was
+established by a 2026-07-26 archaeology pass
+(\texttt{research/sessions\_archive/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) and corrects two
+earlier attributions carried in the code and in previous drafts of this paper: the number is
+neither an ESAT-BVAR estimate (that companion was created 34 days later and contains no wage
+equation) nor an output of \texttt{estimate\_wage\_phillips\_pv.m}, which merely prints it.
+The first step of the rescale is a units-correct fraction-class conversion:
+$0.3432 \times 100 = 34.32$\,\%/q per pp, the coefficient appropriate when the slack
+term is the contemporaneous gap in percent units. The second step accounts for the
+fact that the live equation applies the slope to $\PV(\tilde{u})$, the
+belief-discounted present value of the gap; under the companion VAR the contemporaneous
+gap maps to $\PV(\tilde{u}) \approx 0.11839458$ times its own level, so dividing gives
+$34.32 / 0.11839458 = 289.8781$ (\texttt{au\_pac.mod}).  The divisor is a property of the belief
+companion, so it moves whenever the companion does, and it has moved four times: it was $0.0976$
+(a Monte-Carlo estimate, giving $351.7$) until 2026-08-10, when the exact Lyapunov value was
+adopted; $0.082254$ (giving $417.24$) until 2026-08-18 \textbf{[superseded]}, when the
+term-structure repair raised the belief rate persistence and moved the companion slope $+48.9$ per
+cent (register 1.-57, Section~\ref{sec:expectations}); and $0.12246936$, giving $280.23$, \textbf{[superseded]}
+until later the same day, when a conditional re-fit of the belief companion moved the
+companion slope a further $-3.3$ per cent \textbf{[superseded]} and the literal to its live value
+(register 1.-60).  The re-pin is
+enforced by the Tier-3 Leg~D guard, which exists precisely to stop the printed coefficient from
+silently ceasing to represent the intended economic slope \textbf{[supersedes $351.7$]}. The economic slope of
+approximately $0.34$\,\%/q per percentage point of unemployment gap is unchanged; only
+the PV normalisation moves the printed coefficient. This is the same slope-on-PV
+arithmetic as the FR-BDF convention \citep{dubois2026frbdf}. The raw single-equation
+OLS slope on the current AENA vintage is $0.2591$ ($t = -1.59$,
+\texttt{results\_wage\_phillips.txt}, regenerated 2026-07-26); it is a distinct estimate,
+is not the multiplicand that yields 34.32, and is not statistically significant.
+
+\paragraph{Disclosure: the slack slope is pinned by policy-transmission validation, not by
+Australian wage data.} A 2026-07-26 provenance investigation
+(\texttt{research/sessions\_archive/session\_2026-07-26/W1\_wage\_anchor\_provenance.md}) re-estimated the
+contemporaneous slack slope on the current data vintage across four specifications on the
+live AENA regressand: the estimates span $0.0595$--$0.2591$, and \emph{none is significant
+at the 5\% level} (every 95\% confidence interval contains both zero and the live
+$0.3432$). The Australian national-accounts wage rate therefore does not identify this
+slope. $\kappa_w = 289.8781$ is accordingly a \emph{derived} literal, not a free choice: it is
+fixed by the companion-space pinning doctrine as $\kappa_w = 34.32/\lambda_{\text{companion}}$,
+where $34.32$ is the ESAT-BVAR wage-slack slope in model units and $\lambda_{\text{companion}}$
+is the belief companion's own $PV_t(u^{gap})$-on-$u^{gap}$ slope, so that the \emph{effective}
+slack slope in the wage curve reproduces its target whatever the companion vintage.  The
+identity $\kappa_w \cdot \lambda_{\text{companion}} = 34.32$ is asserted mechanically on every
+vintage by Leg~D of the Tier-3 sync gate, which has fired \emph{four} times, twice on
+2026-08-18 alone: at the term-structure repair (register 1.-57) the companion slope moved $+48.9$
+per cent and the literal moved $417.24 \to 280.23$ \textbf{[superseded]}, and at the conditional
+belief re-fit later that day (register 1.-60) the slope moved a further $-3.3$ per cent and the
+literal $280.23 \to 289.8781$ \textbf{[superseded]}.  The effective slope is unchanged at every
+firing, which is the whole point of the identity.
+
+$\kappa_w$ is classified CALIBRATED-DISCLOSED rather than ESTIMATED because its \emph{target}
+($0.3432$ in native units) is not identified on the AENA regressand, not because the literal is
+tuned to a validation outcome.  Earlier versions of this paper justified the then-current literal
+as ``the value that keeps the first-year year-ended CPI response inside the RBA comparator band''
+\textbf{[superseded]}; that description was wrong about the model --- the literal is derived from
+the companion, and the comparator band is a cross-check on the result, never a selection criterion
+for a coefficient (register §3, ruled 2026-08-18).  At the current vintage the first-year
+year-ended CPI response is $-0.128$\,pp, inside that band; the rolling year-ended trough is
+$-0.271$\,pp, some 8 per cent past its deep edge.  Both are reported, and neither is tuned.
+
+Under the promoted $\lambda_w = 0.4979$ the wage Phillips delivers a year-ended CPI trough
+of $-0.147$\,pp per 100\,bp tightening at Q4 (first-year; rolling year-ended trough
+$-0.213$\,pp at Q6), inside the empirical RBA band of $-0.10$ to $-0.25$\,pp
+(\texttt{archive/pins/CURRENT\_IRF\_PINS.txt}, current vintage).  The peak wage inflation
+response shifts from Q5 to Q5 ($-0.1401$\,\%/q at Q5; $-0.1401$ at Q5) under the higher
+own-lag persistence.  The previous $\lambda_w = 0.356$ \textbf{[superseded]} vintage produced $\approx -0.11$\,pp.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{decomp_wage_phillips}
+  \caption{Dynamic contributions to wage inflation.}
+  \label{fig:decomp_wage}
+  \medskip
+  \noindent\textit{Note:} Stacked-bar decomposition of fitted $\pi^{w}$ into
+  own-lag, PV slack, trend-inflation anchor, productivity passthrough, wage-norm
+  error-correction, and residual; actual AENA wage inflation overlaid as a solid line.
+  Sample 1993:Q1--2024:Q4.
+\end{figure}
+
+Figure~\ref{fig:decomp_wage} decomposes fitted wage inflation into its RHS contributions
+over history. The trend-inflation anchor and the productivity passthrough together
+account for the largest share of the level; the PV slack term provides cyclical variation,
+with the wage-norm error-correction acting as a slow-moving restoring force.
+
+\subsubsection{Reference-Model Placement and Limitations}
+\label{sec:labour_limits}
+
+The employment PAC in equation~\eqref{eq:n_sr} is the wp1044 form
+\citep{dubois2026frbdf}; AU differs in finding the ECM speed approximately seven times
+faster and the deep lags and contemporaneous accelerator insignificant. The
+unemployment-accounting identity~\eqref{eq:u_gap_identity} is the FR-BDF §4.5.1
+device \citep{dubois2026frbdf}. The four-margin effective-supply architecture combines an
+extensive/intensive split with a demographic participation decomposition; FR-BDF itself carries an exogenous labour-force trend with no cyclical
+participation, and AU adds the $lfp^{gap}$, $h^{gap}$ leaves on top. The wage Phillips
+structure follows \citet{angelini2025ecbmc} Appendix E with the AU modification that
+NAIRU is carried in the unemployment gap rather than as a separate wage-equation term.
+
+The candid limitations are as follows. The PAC, the wage-Phillips structural weights, and
+the sector employment elasticities are estimated and significant. The slack slope
+$\kappa_{w} = 289.8781$ is \emph{not} in that category. It is a twice-rescaled transform
+($\approx 0.34$\,\%/q per pp; see the paragraph on $\kappa_{w}$ provenance) of a slope
+estimated in May 2026 on a regressand the project has since retired, it is not reproduced by
+any current-vintage specification, and no current specification identifies it at conventional
+significance. It is retained as a calibrated--disclosed monetary-transmission pin, and it is
+additionally regime-dependent through its PV normalisation. Three of the four slow-moving trend states --- NAIRU, participation, and hours
+persistences and their innovation variances --- are calibrated against RBA and Treasury
+anchors and are flagged for a data-backed refresh. The population persistence
+$\rho_{pop} = 0.5579$ is now data-backed (fix-fleet B10); for NAIRU, participation, and
+hours, AR estimation on the HP-filtered trend is near-tautological (AR on HP output
+mechanically returns $\rho\approx1$), so the calibrated values remain in force. The cyclical participation feedback ($\phi_{lfp} = 0.50$,
+$\alpha_{lfp,u} = -0.15$) is calibrated small because the Australian participation cycle
+is weak and COVID-dominated in sample.
+
+A gated vacancy and matching layer --- a Beveridge curve with a buffer-stock
+vacancy rule --- was built for this model and subsequently withdrawn. It never became a
+live channel: both of its activation knobs shipped at zero, so it ran recursively and
+every impulse response was bit-identical with and without it. The binding obstacle was
+identification. The ABS Labour Account (cat.\ 6150.0.55.003) publishes \emph{stocks only}
+--- filled jobs, vacancies and total jobs --- and no gross hires, separations or
+cessations in any of its twenty-two tables, so there is no gross-flow series with which to
+instrument matching efficiency orthogonally to the cycle, and the filling coefficient
+returns the wrong sign in every specification. Identification would require a
+JOLTS-equivalent quarterly flow series, which Australia does not publish. The block was
+removed from \texttt{au\_pac.mod} on 13 August 2026; its source and the full
+identification evidence are retained in
+\texttt{research/blocks/labour/beveridge\_removal\_2026-08-13/}.
+
+None of this undermines the block's core contribution --- a coherent four-margin
+supply side with 1:1 long-run coherence properties and an accounting-consistent
+unemployment gap --- but the trend variances should be read as architecture
+placeholders rather than estimates.
+
+\FloatBarrier

@@ -24,15 +24,15 @@ def wedge_note():
     """The forward regimes' regime-comparability caveat: the largest IRF wedge of the hand-rolled m=1 recursion against Dynare's native order-m
     PAC/MCE form (auspac/probes/mce_wedge_probe.m), read from its report's `IRF WEDGE LARGEST` line; absent report => the sentence says so."""
     if not os.path.exists(WEDGE):
-        return 'MCE and Hybrid use the m=1 forward recursion on each host\'s live target (no wedge report found: run auspac/probes/mce\\_wedge\\_probe.m). '
+        return 'MCE uses the m=1 forward recursion on each host\'s live target (no wedge report found: run auspac/probes/mce\\_wedge\\_probe.m). '
     t = open(WEDGE, encoding='utf-8').read()
     m = re.search(r'IRF WEDGE LARGEST: (\w+) ([0-9.e+-]+) \(ratio ([0-9.]+)\)', t)
     tok = re.search(r'MCE WEDGE PROBE \(DB2\.6\): (\w+)', t)
     if not m or not tok or tok.group(1) != 'MEASURED':
-        return 'MCE and Hybrid use the m=1 forward recursion on each host\'s live target (the wedge probe\'s last run was not MEASURED). '
+        return 'MCE uses the m=1 forward recursion on each host\'s live target (the wedge probe\'s last run was not MEASURED). '
     host = {'consumption': 'consumption', 'mining': 'mining investment', 'business_inv': 'business investment', 'dwelling': 'dwelling investment',
             'employment': 'employment', 'prices': 'prices'}.get(m.group(1), m.group(1))
-    return ('MCE and Hybrid use AUSPAC\'s m=1 forward recursion on each host\'s live target, not Dynare\'s native order-$m$ PAC/MCE form; on the '
+    return ('MCE uses AUSPAC\'s m=1 forward recursion on each host\'s live target (the Hybrid keeps the hosts\' belief expectations), not Dynare\'s native order-$m$ PAC/MCE form; on the '
             '+100 bp response the two forms\' expectation terms differ by up to %.1e per quarter (%s, ratio %.2f to the native term; row DB2.6). '
             % (float(m.group(2)), host, float(m.group(3))))
 OUT = os.path.join(REPO, 'documentation', 'rdp', 'tables', 'tab_s11_auspac_three_regime.tex')
