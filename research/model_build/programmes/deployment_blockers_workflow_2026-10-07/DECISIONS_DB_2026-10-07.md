@@ -133,3 +133,18 @@ row added to the R143 slow-capital family as OPEN-KNOWN in lr_pin (identical mod
 rewritten, examples re-run); (b) leave the channel disclosed (disclosure 11 stands). **Recommended (a).**
 
 **TAKEN 2026-10-09 (register §1.-775): R203 = R-DB5.3 (a)** — re-land DB5.3 with LR4/eps_pibar_perm/MCE/AU_KB_NM in the R143 slow-capital family (LR_REF 0.099347).
+
+
+# Rulings R204–R206 (taken by the principal on 2026-10-10: "for those 3 decisions, implement your decisions"; register §1.-781)
+
+**R204 = R199 implemented.** Recommended: build the commodity→AUD impact term. R199 admits it only if sourced from the class or estimated and
+significant. Estimated in the model's own exchange-rate law on the US$ commodity index it is zero (t −0.36), the A$-index estimate is
+wrong-signed and numeraire-contaminated, and the class has no such term → the decision resolves to **DISCLOSE** (DISCLOSURES line 4). Filed:
+the A$ numeraire of the commodity history; the realised-price lag behind a trend shock (it opens the closed au_s_tot term in simulation only);
+the fuel double move.
+
+**R205 (readiness matrix row 6): ruled a use limit.** Nominal, fiscal-sustainability, NFA and deflator paths beyond about ten years are not fit
+for use with the model of record (DISCLOSURES line 5).
+
+**R206 (R196/R197 scope): the USE is a permanent limit.** Scenarios about the policy rule, r* or the inflation target are a ruled use limit
+(the tool already refuses them, Check SCN S7); forward guidance under partial credibility stays open (not built, not ruled) (DISCLOSURES line 33).

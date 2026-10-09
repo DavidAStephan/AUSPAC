@@ -1,0 +1,15 @@
+COMFX IMPACT ESTIMATE, US$ INDEX (R204 step 1b) | 2026-10-10 07:58:03 | theta_rer_com 0.2140 rho 0.7750 uip 0.0185 pi 1.0000 nfa 1.899e-04
+alignment check: max|ln GRCPAIAD (get_series) - AU_PCOM_L (dbase)| = 0.00e+00 over 134 quarters (must be ~0: the dbase IS the AUD index)
+
+[1995Q1-2026Q2] n=126
+  (0) reduced form dS_GAP_hist on 100*dln pcom: US$ slope -0.1113 (HAC se 0.0450) => impact elasticity 0.111 appreciation-positive | AUD-index slope 0.2226 (se 0.0748) => -0.223 (numeraire-contaminated)
+  (1) CONDITIONAL on the shipped law, gap vs the US$ anchor: au_s_dpcom = -0.02025 HAC se 0.05570 t = -0.36
+      JOINT (rho free):                                       au_s_dpcom = -0.05043 HAC se 0.04849 t = -1.04 | rho 0.8993 (se 0.0339)
+
+[1995Q1-2019Q4] n=100
+  (0) reduced form dS_GAP_hist on 100*dln pcom: US$ slope -0.1202 (HAC se 0.0587) => impact elasticity 0.120 appreciation-positive | AUD-index slope 0.2755 (se 0.0791) => -0.275 (numeraire-contaminated)
+  (1) CONDITIONAL on the shipped law, gap vs the US$ anchor: au_s_dpcom = 0.00186 HAC se 0.06368 t = 0.03
+      JOINT (rho free):                                       au_s_dpcom = -0.01180 HAC se 0.06318 t = -0.19 | rho 0.8216 (se 0.0670)
+
+R199 needs au_s_dpcom ESTIMATED AND SIGNIFICANT (and, on the step-0 arm-B control 0.1865, about 0.034..0.083 to land in 0.2206..0.27).
+COMFX IMPACT ESTIMATE USD: DONE

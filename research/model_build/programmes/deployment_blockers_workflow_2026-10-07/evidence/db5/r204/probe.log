@@ -1,0 +1,36 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.023641 (launch gap removed, +YUP -0.029307), NADD -0.002987
+  AU_HH_COR      D =  +0.0253  mode T  add-factor = +0.025297 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.7024  mode T  add-factor = -0.702373 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.1038  mode T  add-factor = +0.103769 on res_AU_IB_NM_O
+  AU_IH          D =  -0.1791  mode T  add-factor = -0.179053 on res_AU_IH_O
+  AU_X_NR        D =  -0.0442  mode T  add-factor = -0.044200 on res_AU_X_NR_O
+  AU_M           D =  +0.1445  mode T  add-factor = +0.144468 on res_AU_M_O
+  AU_G           D =  +0.1155  mode T  add-factor = +0.115501 on res_AU_G_O
+  AU_IG          D =  +0.2759  mode H  add-factor = +0.013794 on res_AU_IG
+  AU_RW_L        D =  +0.0672  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.0589  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0042  employment-target launch add-factor +0.004188 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.888185
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.0760 $bn into the market level, AU_QADJ_NM -0.000200) and MUP -0.011887
+auspac_baseline ROW DB5.3: X_AU_RPREF filled from the term-off no-shock path (Q1 -0.159722, Q200 -0.106680)
+
+COMFX IMPACT PROBE (R204 step 0) | model 77c2f1ad9268 | 2026-10-10 07:51:20 | R0 T=200 | rho_pcom 0.3839
+el(h) = -(dAU_E_L/100)/dAU_PCOM_L, appreciation-positive; data impact 0.22-0.27 (tightest 0.2206, HAC se 0.074)
+
+arm              |   dPCOM1   dPCOM2   dPCOM4   dPCOM8 |      el1      el2      el4      el8 |    dE1 %   dSBAR1   dSGAP1 |    dCPI1    dCPI4 |    RER200    E200 %
+A_trend          |   0.0000   0.0100   0.0271   0.0522 |      Inf   1.5920   0.5723   0.3327 |  -1.7402  -2.1400   0.3998 |  -0.0443  -0.0241 |   -0.0214   -2.1247
+B_realised_perm  |   0.1000   0.1000   0.1000   0.1000 |   0.1865   0.1884   0.2220   0.2628 |  -1.8647  -2.1400   0.2753 |  -0.0210   0.0050 |   -0.0214   -3.0197
+C_realised_only  |   0.1000   0.0900   0.0729   0.0478 |   0.0125   0.0322   0.0907   0.1835 |  -0.1245   0.0000  -0.1245 |   0.0233   0.0288 |    0.0000   -0.9101
+
+notes: dCPI1 is the Q1 change in log CPI level deviation (AU_P_C_L units); dCPI4 the Q4 quarterly change. Dumps: deviations, every series.
+COMFX IMPACT PROBE: MEASURED

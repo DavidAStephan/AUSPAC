@@ -167,3 +167,9 @@ long-horizon nominal paths (matrix row 6), and whether R196/R197 make rule/ancho
 - **m=1 wedge re-measured on the record:** all gates pass; dwellings 2.294e-03/q (ratio 1.06), essentially unchanged; consumption's interior ratio moved 0.74 -> 1.01.
 - **Paper:** S03 wedge table, S11 euro-area table (seven cells by 0.01) and S11 optimal-control paragraph (commodity scenario 9.3 % R0 / 30.3 % MCE) moved to the record; builds clean.
 - **Ledger:** DB9.2 LANDED, DB9.6 RULED. Owed by the principal: R199 (commodity->AUD build), matrix row 6, R196/R197 as a use limit. DB7.4 and DB4.5 stay parked.
+
+## 2026-10-10 — rulings R204–R206 (register §1.-781)
+
+- **R204 (R199 implemented):** resolves to DISCLOSE. The impact term estimated in the model's own FX law on the US$ commodity index is zero (t −0.36); the A$-index estimate is wrong-signed (numeraire-contaminated). The undershoot (0.187 on a realised permanent rise, 0.174 on the trend arm) is the realised price lagging its trend through the closed au_s_tot term, plus the fuel-CPI inflation leg. Filed: the A$ numeraire of the commodity history, the realised lag, the fuel double move.
+- **R205:** long-horizon nominal/NFA/fiscal/deflator paths are a ruled use limit. **R206:** rule/r*/anchor scenarios are a ruled use limit; partial credibility open.
+- Disclosures 4, 5, 33; KNOWN_LIMITATIONS; readiness re-score; paper S09 updated. Model unchanged.
