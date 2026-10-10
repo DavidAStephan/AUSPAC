@@ -68,3 +68,14 @@ itself (the A$ index in `AU_PCOM_L`) is NOT rebuilt here. It stays filed, and on
   dCF(h1) = 0.5·(ΔS_GAP + ΔS_BAR)(h1)/100.
 - **New in the clone chain:** the mini (`run_mini.sh`) runs in the clone before any live step. A new LR failure there (any row other
   than R203's owned MCE AU_KB_NM) is a STOP.
+
+## v2 KILLED (CN1L1, §1.-785); v3 written before any v3 run (2026-10-10)
+
+- **What killed v2.** Its D0 kills all lie on the NFA/RER path of a temporary inflation shock, and the outward-income leg is what
+  feeds RER swings into the slowly-reverting NFA stock. It also failed D5 PF walls W2 and W3e, and two cells moved beyond 2× their
+  band edge.
+- **v3 (the candidate from here on).** It converts ONLY the mining cash flow, `AU_CF_IBM_GAP`, with v2's real-exchange-rate gap term.
+  Outward income and GNI stay on the world price. The statistics are unchanged: the control is 0.0000, the bar "candidate < 0", and
+  the construction check and sides as v2.
+- **The v3 clone chain runs the whole landing battery IN THE CLONE** (`run_step_fast.sh CN1C3`) after the mini. A KILL there stops
+  the row before the live tree is touched.

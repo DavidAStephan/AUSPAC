@@ -1,11 +1,10 @@
 function apply_commodity_aud_income(modpath, root)
-% apply_commodity_aud_income -- ROW CN1 v2 (register §1.-785; PREREG_CN1.md). AU_PCOM_L is a REAL world commodity price (the reference's
+% apply_commodity_aud_income -- ROW CN1 v3 (register §1.-785; PREREG_CN1.md). AU_PCOM_L is a REAL world commodity price (the reference's
 % "observed real price"), but the three Australian-dollar income objects read it with no exchange-rate conversion, so an appreciation leaves
 % AUD mining revenue untouched. The real AUD commodity price is the real world price times the REAL exchange rate, so in GAP form (DB5.3 / DW1's
 % construction) each object now reads
 %     AU_PCOM_L + au_cnx_on*(AU_S_GAP + AU_S_BAR - X_AU_SREF)/100   (the log real exchange rate in percent, up = depreciation; /100 the bridge)
-% in AU_CF_IBM_GAP (mining cash flow -> the mining PAC target), AU_INC_OUT_GAP (foreign-owned outward income -> NFA, current account) and
-% AU_GNI_GAP (reporting). v1 used the NOMINAL rate AU_E_L and broke long-run neutrality to a permanent inflation-target shift (LR4, the live
+% in AU_CF_IBM_GAP (mining cash flow -> the mining PAC target) only (v3; outward income and GNI stay on the world price). v1 used the NOMINAL rate AU_E_L and broke long-run neutrality to a permanent inflation-target shift (LR4, the live
 % mini, 2026-10-10): a nominal level shift became a permanent real-income change. X_AU_SREF is the reference real exchange rate: on history
 % AU_S_GAP + AU_S_BAR itself (written into data/dbase_updated.mat here, so the term is zero on history and no estimate or inverted residual
 % moves); on the projection auspac_baseline fills it from its all-gap-terms-off no-shock simulation, so the term is zero along the no-shock
@@ -15,9 +14,9 @@ assert(nargin == 2 && isfile(modpath), 'apply_commodity_aud_income: (modpath, ro
 txt = fileread(modpath);
 assert(~contains(txt, 'X_AU_SREF'), 'apply_commodity_aud_income: %s already carries the term', modpath);
 cv = '(AU_PCOM_L+au_cnx_on*(AU_S_GAP+AU_S_BAR-X_AU_SREF)/100)';
-R = {'AU_PCOM_L*(1-au_s_rent_m)',                        [cv '*(1-au_s_rent_m)']; ...
-     '100*(AU_PCOM_L-au_pcom_norm)+100*AU_QM_GAP',       ['100*(' cv '-au_pcom_norm)+100*AU_QM_GAP']; ...
-     '(AU_PCOM_L-au_pcom_norm)*100*au_w_x_res*au_w_x',   ['(' cv '-au_pcom_norm)*100*au_w_x_res*au_w_x']};
+% v3 (register §1.-785): ONLY the mining cash flow is converted. v2 also converted outward income and GNI, and was KILLED by the landing
+% battery (the outward-income leg fed every real-exchange-rate swing into the slowly-reverting NFA stock: D0 LR3 NFA rows, PF walls W2/W3e).
+R = {'AU_PCOM_L*(1-au_s_rent_m)',                        [cv '*(1-au_s_rent_m)']};
 for k = 1:size(R, 1)
     assert(numel(strfind(txt, R{k, 1})) == 1, 'apply_commodity_aud_income: anchor %d must occur exactly once in %s (found %d)', k, modpath, numel(strfind(txt, R{k, 1})));
     txt = strrep(txt, R{k, 1}, R{k, 2});

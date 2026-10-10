@@ -30,4 +30,8 @@ grep -q "C-Q1 verdict: PASS" $EV/t0b_clone.txt 2>/dev/null || { echo "CN1 CLONE:
 echo "---- $(date '+%H:%M:%S') mini in the clone (v2: the LR probe before any live step)" >> $LOG
 ( cd $C && zsh auspac/run_mini.sh CN1C > $EV/clone_mini.log 2>&1 )
 grep -h "LR NEUTRALITY PROBE" $EV/clone_mini.log | tail -1 | cut -c1-200 >> $LOG; grep -h "FAIL" $EV/clone_mini.log | grep "^   " | cut -c1-200 >> $LOG
+echo "---- $(date '+%H:%M:%S') LANDING BATTERY IN THE CLONE (v3: W2/W3e and the NFA rows are battery-only) | swap: $(sysctl -n vm.swapusage)" >> $LOG
+( cd $C && zsh auspac/run_step_fast.sh CN1C3 > $EV/clone_battery_CN1C3.log 2>&1 )
+[ -f $C/auspac/ledger/CN1C3.done ] && grep -h "THREE-REGIME SCOREBOARD: \|D0: \|D5: \|2x-EDGE\|BATTERY KEY" $C/auspac/ledger/CN1C3.done | cut -c1-200 >> $LOG || echo "clone battery: no CN1C3.done" >> $LOG
+[ -f $C/auspac/ledger/CN1C3.done ] && cp $C/auspac/ledger/CN1C3.done $EV/CN1C3.done
 echo "CN1 CLONE END $(date '+%H:%M:%S') | clone blob $(cd $C && git hash-object auspac/model/consumption_joint.mod)" >> $LOG
