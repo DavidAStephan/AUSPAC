@@ -175,7 +175,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `abs_labour_account_emp_by_division_q.csv` | *no writer found* | `emp_division_shares.m` |
 | `au_mortgage_rate_q.csv` | *no writer found* | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
-| `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_import_income_gap.m`, `apply_tg_income.m`, `auspac_baseline.m`, `auspac_bgp_rate.m`, `business_inv.m` +27 |
+| `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_income.m`, `auspac_baseline.m`, `auspac_bgp_rate.m` +28 |
 | `house_price_spliced_ext.csv` | `build_house_price_extended.m` | `dwelling.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
 | `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m` |

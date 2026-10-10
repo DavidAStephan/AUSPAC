@@ -1,0 +1,52 @@
+DW1 LIVE START 12:22:28 | record blob 77c2f1ad926877221eadcebe3f44e65c5fc63d2f | swap: total = 4096.00M  used = 2401.38M  free = 1694.62M  (encrypted)
+record copy at /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/dw1_record/auspac
+installed apply_dwelling_expected_inflation.m
+edited /Users/davidstephan/Documents/AUSPAC/auspac/model/build_joint.m
+edited /Users/davidstephan/Documents/AUSPAC/auspac/model/build_joint_pf.m
+edited /Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m (the reference fill generalised)
+---- 12:22:29 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob: 56c8b9d48061c84f53dbf2abc77d57aa986effd7 (clone 56c8b9d48061c84f53dbf2abc77d57aa986effd7)
+---- 12:26:01 recalibration (live) + Check RC
+   -> AUSPAC_REBASE_YUP=-0.0293071129  AUSPAC_REBASE_NADD=-0.002987074295
+  S5 PASS: MUP -0.0118865886523, terminal market demand gap x100 +0.001268
+CHECK RC: PASS -- calibration fresh (model ca6c52380fcf, 2026-10-10 12:28:35): YUP -0.0293071128997, NADD -0.00298707429465; terminal AU_Y_GAP -0.003094 %, AU_U_GAP -0.000121 pp
+---- 12:31:04 T0B (record copy vs live, after recalibration)
+C-Q1: max |clone - record| on the no-shock path, AU_YER/AU_IH/AU_HH_COR/AU_IB_NM/AU_N_MKT (% of level) and u-gap (pp): Q1-Q12 [0 0 0 0 0 0] | Q1-Q200 [0 0 0 0 0 0] (bar 1e-6) : true
+C-Q1 verdict: PASS
+eps_i dwelling trough h1..h20: record -0.9935, clone -0.9610
+---- 12:31:51 mini (live)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 287 PASS, 1 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.177317  Q(T-40)   +0.157478  Q(T)   +0.090283    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.090283    FAIL MOVING HDEP
+---- 12:35:52 LANDING BATTERY DW1L1 | swap: total = 5120.00M  used = 3742.94M  free = 1377.06M  (encrypted)
+BATTERY KEY 44703c19ec4b5efcef776074e21ec57443f7ab00 (194 files; auspac/aux/battery_key.py; manifest auspac/ledger/DW1L1.keyfiles)
+BATTERY TIER landing
+== DW1L1 THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+---- 13:29:55 guard sweep
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (8 finding(s))
+  ! check_sector_layer: CHECK SEC: NOT MEASURED -- the report was made on model 33b53a0d1905, the live consumption_joint.mod is ca6c52380fcf; re-run auspac/run_sector_probe.sh
+GUARD SWEEP: 27 PASS / 10 non-PASS / 0 empty / 0 allowed (of 37) -- VERDICT FAIL   [2026-10-10 13:30]
+---- 13:30:13 the landing examples
+EXAMPLE_commodity_price.json: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+EXAMPLE_policy_rate.json: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+EXAMPLE_policy_rate_HY.json: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+EXAMPLE_policy_rate_MCE.json: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+EXAMPLE_policy_rate_MCE_partial.json: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+EXAMPLE_policy_rate_MCE_surprise.json: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+EXAMPLE_world_demand.json: SCENARIO EXAMPLE_world_demand: WALLS PASS
+EXAMPLE_world_demand_MCE.json: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+---- 13:53:06 the fuel arm on the landed model (purpose exhibit, R0/HY/MCE)
+IR_PROBE: DONE
+---- 14:04:28 comparator sentinel DW1L1
+wdr_1pct_permanent               R0   trade_balance              pp                +0.0696@5      +0.0695@5     5.036e-04  DIFF
+wdr_1pct_permanent               R0   trade_balance_volume       pp                +0.0647@5      +0.0646@5     5.154e-04  DIFF
+wdr_1pct_permanent               R0   unemployment_rate          pp                -0.0290@3      -0.0290@3     3.770e-04  DIFF
+wdr_1pct_permanent               R0   wage_to_productivity       pct_dev_level     +0.0477@14     +0.0475@14    2.851e-04  DIFF
+768 cells compared, 738 above the floor 1e-06. A DIFF on an arm the row did not pre-register is a finding.
+DW1 LIVE END 14:35:08 | swap: total = 6144.00M  used = 4673.62M  free = 1470.38M  (encrypted)

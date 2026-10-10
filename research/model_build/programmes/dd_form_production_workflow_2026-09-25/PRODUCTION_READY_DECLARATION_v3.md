@@ -428,3 +428,23 @@ disclosures (36) quote the record's numbers; the known-limitations note prints t
 project's charter defines it. Against the review's institutional test, two uses are usable (R0 what-if deviations, GDP with confidence;
 MCE/HY with the regime named), four are not fit (the Australian shocks, rule and anchor scenarios, the baseline forecast, long-horizon
 nominal paths) and handover is not ready but narrowed (`research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db9/READINESS_RESCORE.md`).
+
+
+## ✅ AMENDMENT 11 — 2026-10-10: THE DWELLING REAL RATES ON EXPECTED INFLATION, IN GAP FORM (ROW DW1); THE RECORD IS DW1L1 (register §1.-784)
+
+**What changed.** The dwelling block's three real rates (the user-cost trend, the house-price law, the housing user cost) deflated the
+nominal rate by headline CPI inflation, a faithful port of the reference. They now read the belief layer's expected inflation, the class
+form (FR-BDF, ECB-MC). The change is in gap form: a reference wedge filled from the all-gap-terms-off no-shock path keeps every no-shock
+path unchanged (C-Q1 = 0, exactly). The baseline's reference fill is generalised so DB5.3's and DW1's references come from the same
+simulation. Joint blob 56c8b9d48061; 788 parameters, 166 exogenous.
+
+**Evidence.**
+- **Landing battery DW1L1, NO KILL:** D0 OPEN with owned rows and no new failure; D1 PASS; D2 counts unchanged (23/24/20); D3 no
+  loss and two cells REGAINED (the term premium's dwelling sign in R0 and HY); D4 disclosed; D5 PASS.
+- **Purpose (pre-registered):** a 10 % fuel rise with the nominal rate held lifts dwelling investment by +0.09 % (+0.31 % before;
+  bar 0.15).
+- **Side effects:** the appreciation's dwelling fall is −0.74 % (was −1.26 %), and the 100 bp dwelling trough is −0.96 % in R0.
+- **The examples:** all eight landing examples WALLS PASS.
+
+**Verdict.** Amendment 10's verdict stands. The import-price and exchange-rate scenarios remain "not fit" in the readiness matrix
+(other reasons stand), with one reason partly fixed.

@@ -47,5 +47,6 @@ wsl = getenv('AUSPAC_WAGE_SLACK'); if isempty(wsl), wsl = 'ecbmc'; end   % ROW N
 apply_wage_slack(fullfile(root, 'model', 'consumption_joint_pf.mod'), root, wsl);
 apply_tg_income(fullfile(root, 'model', 'consumption_joint_pf.mod'), root);   % ROW DH5.2 (R135, register 1.-674)
 apply_import_income_gap(fullfile(root, 'model', 'consumption_joint_pf.mod'), root);   % ROW DB5.3 (R202, register §1.-772): the import-income term in GAP form
+apply_dwelling_expected_inflation(fullfile(root, 'model', 'consumption_joint_pf.mod'), root);   % ROW DW1 (register §1.-784)
 
 fprintf('build_joint_pf: consumption_joint_pf.mod written (PF variant, no `stochastic`)\n');

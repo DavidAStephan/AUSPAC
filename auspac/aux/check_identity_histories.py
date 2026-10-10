@@ -85,7 +85,9 @@ def parse_mod(path):
 
     pv = {}
     for l in lines[pj + 1:]:
-        m = re.match(r'^\s*([A-Za-z_]\w*)\s*=\s*(-?[\d.eE+-]+)\s*;\s*$', l)
+        # ROW DW1 (register §1.-784): a trailing // comment on an assignment line is allowed -- the parser read such a parameter as
+        # UNKNOWN, so an identity reading it dropped out of evaluation (the first one was au_dwei_on in AU_UC_H_GAP)
+        m = re.match(r'^\s*([A-Za-z_]\w*)\s*=\s*(-?[\d.eE+-]+)\s*;\s*(//.*)?$', l)
         if m:
             pv[m.group(1)] = float(m.group(2))
 

@@ -1,0 +1,42 @@
+<!-- model-sha1: 77c2f1ad926877221eadcebe3f44e65c5fc63d2f (DW1 landing in progress; CN1 builds on whatever lands) | written: 2026-10-10, BEFORE any CN1 run -->
+# PREREG CN1 — Australian-dollar commodity income in gap form (the numeraire filing of R204; scope `research/model_build/commodity_numeraire_2026-10-10/SCOPE.md`)
+
+## The problem (stated)
+
+In simulation `AU_PCOM_L` is a foreign-currency world price. Fuel, oil, the mining deflator and tradables CPI add `AU_E_L` to it. The
+three AUD income objects read it with **no conversion**:
+- mining cash flow `AU_CF_IBM_GAP = (1-s_rent)·AU_PCOM_L`, which drives the mining PAC target;
+- foreign-owned outward income `AU_INC_OUT_GAP`, which drives NFA and the current account;
+- `AU_GNI_GAP`, reporting only.
+
+So an appreciation leaves AUD mining revenue untouched. The ported slopes on these objects were estimated in the reference on the
+A$-denominated index (US$ price × the bilateral rate).
+
+## The candidate (one specification, gap form; the SCOPE's option 2 without a history rebuild)
+
+In the three objects, `AU_PCOM_L` becomes `AU_PCOM_L + au_cnx_on*(AU_E_L - X_AU_EREF)/100`. `AU_E_L` is in percent with up meaning
+depreciation, hence the visible /100 bridge to the fraction-class log price.
+
+`X_AU_EREF` is the reference exchange-rate path:
+- **On history** it is `AU_E_L` itself, so the term is zero there and no inverted residual or estimate moves.
+- **On the projection** it is the no-shock path from the baseline's all-gap-terms-off simulation, which DW1 generalised. The term is
+  zero on the no-shock path, so C-Q1 = 0 by construction.
+
+A shock's exchange-rate deviation therefore converts the world commodity price into AUD. Gate `au_cnx_on` = 1. The history numeraire
+itself (the A$ index in `AU_PCOM_L`) is NOT rebuilt here. It stays filed, and only the launch constants read it.
+
+## Statistics, fixed now
+
+- **Construction (STOP):** C-Q1 = max |candidate − record| on the R0 no-shock path, Q1–Q200, for GDP, mining investment,
+  consumption and the u-gap: ≤ 1e-6.
+- **Purpose:** on the class arm `eps_s` (10 % appreciation; `ir_probe class:eps_s`, scale −9.5313587, the DB5.6 convention), R0,
+  the statistic is mean over h1..h12 of 100·dlog AU_IB_M (mining investment), shocked minus no-shock.
+  - **Control:** the record's value, MEASURED BEFORE THE BUILD.
+  - **Bar rule (set now, applied to the control's number before building):** if the control is ≥ 0, the bar is "candidate < 0". If
+    the control is < 0, the bar is "candidate ≤ control − |0.25·(1−s_rent)·ΔE(h1)/100·100·au_ibm_cf_load|", a quarter of the
+    construction-implied cash-flow drop passed into the target. The bar is written into this file with the control's value before
+    the clone build.
+- **Side 1:** on `eps_tot_perm`, mining investment's peak keeps its sign (positive), and GDP's sign is unchanged.
+- **Side 2:** on `eps_s`, GDP's trough keeps its sign and stays inside its class band (−1.42..−0.3).
+- **Side 3 (battery):** no new D0 failure, no D3 loss, D5 PASS. These are the landing battery's own clauses.
+- **Not predicted:** the size (predict nothing from one equation).

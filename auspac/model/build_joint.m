@@ -30,5 +30,6 @@ wsl = getenv('AUSPAC_WAGE_SLACK'); if isempty(wsl), wsl = 'ecbmc'; end   % ROW N
 apply_wage_slack(fullfile(root, 'model', 'consumption_joint.mod'), root, wsl);
 apply_tg_income(fullfile(root, 'model', 'consumption_joint.mod'), root);   % ROW DH5.2 (R135, register 1.-674): the residents' real trading gain in the income anchor
 apply_import_income_gap(fullfile(root, 'model', 'consumption_joint.mod'), root);   % ROW DB5.3 (R202, register §1.-772): the import-income term in GAP form
+apply_dwelling_expected_inflation(fullfile(root, 'model', 'consumption_joint.mod'), root);   % ROW DW1 (register §1.-784): dwelling real rates on expected inflation, gap form
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime')
 fprintf('build_joint: consumption_joint compiled (%d endo, %d exo)\n', M_.endo_nbr, M_.exo_nbr);

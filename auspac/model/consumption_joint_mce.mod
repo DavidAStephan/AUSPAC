@@ -420,6 +420,7 @@ var
 ;
 parameters
 	au_pvu_live
+	au_dwei_on
 	au_tgm_res
 	au_tgm_on
 	au_c_tg
@@ -1990,6 +1991,8 @@ varexo
 	X_AU_YGAPREF
 	X_AU_RWREF
 	X_AU_UREF
+	X_AU_PIWEDGE
+	X_AU_PIWEDGE_L
 	X_AU_RPREF
 	AU_EFF_L
 	AU_G_GAP
@@ -2169,6 +2172,7 @@ au_tg_res = 1 - au_phi_fo;   // ROW DH5.2: the RESIDENT share of mining value ad
 au_tg_rp0 = 0.9468619061745766;   // ROW DH5.2: launch relative price AU_VN_M/(AU_Q_M*P_C), READ from data/dbase_updated.mat row 134
 au_tgm_res = w_iad_c;   // ROW DB5.3 (R202): consumption's share of imports, the model's own import-content weight (CALIBRATED, IR8.2/R187)
 au_tgm_on = 1;   // ROW DB5.3: the import-income gap term ON (auspac_baseline sets 0 for one no-shock simulation to read X_AU_RPREF)
+au_dwei_on = 1;   // ROW DW1: the dwelling real rates read EXPECTED inflation in gap form (auspac_baseline sets 0 for the reference simulation)
 au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_auspac
 model;
 	[blockname='',name='pe_ocor']
@@ -2396,15 +2400,15 @@ model;
 	[blockname='',name='AU_TAU_STAMP_GAP']
 	AU_TAU_STAMP_GAP =  au_rho_tau_stamp*AU_TAU_STAMP_GAP(-1)+res_AU_TAU_STAMP_GAP;
 	[blockname='',name='AU_UC_TREND']
-	AU_UC_TREND =  au_rho_uc_tr*AU_UC_TREND(-1)+(1-au_rho_uc_tr)*(AU_I_GAP(-1)-AU_PI_GAP(-1))/100+res_AU_UC_TREND;
+	AU_UC_TREND =  au_rho_uc_tr*AU_UC_TREND(-1)+(1-au_rho_uc_tr)*(AU_I_GAP(-1)-(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1)))/100+res_AU_UC_TREND;
 	[blockname='',name='AU_PH_EQ']
 	AU_PH_EQ =  AU_UC_TREND(-1)*(-au_theta_uc)-AU_TAU_STAMP_GAP(-1)*au_theta_stamp;
 	[blockname='',name='AU_DLN_PH']
-	AU_DLN_PH =  AU_DLN_PH(-1)*au_rho_ph+au_alpha_ph_y*AU_Y_GAP(-1)+(AU_I_GAP(-1)-AU_PI_GAP(-1))/100*au_alpha_ph_r-au_lambda_ph*(AU_PH_GAP(-1)-AU_PH_EQ(-1))+AU_HD_GAP(-1)*au_alpha_ph_hd+res_AU_DLN_PH;
+	AU_DLN_PH =  AU_DLN_PH(-1)*au_rho_ph+au_alpha_ph_y*AU_Y_GAP(-1)+(AU_I_GAP(-1)-(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1)))/100*au_alpha_ph_r-au_lambda_ph*(AU_PH_GAP(-1)-AU_PH_EQ(-1))+AU_HD_GAP(-1)*au_alpha_ph_hd+res_AU_DLN_PH;
 	[blockname='',name='AU_PH_GAP']
 	AU_PH_GAP =  AU_PH_GAP(-1)+AU_DLN_PH;
 	[blockname='',name='AU_UC_H_GAP']
-	AU_UC_H_GAP =  AU_TAU_PROP_GAP+(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)/100-AU_PI_GAP/100-AU_DLN_PH(-1)*au_c_eg_h;
+	AU_UC_H_GAP =  AU_TAU_PROP_GAP+(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)/100-(au_dwei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_dwei_on)*AU_PI_GAP)/100-AU_DLN_PH(-1)*au_c_eg_h;
 	[blockname='',name='AU_DLN_IH_L1']
 	AU_DLN_IH_L1 =  100*diff(log(AU_IH(-1)));
 	[blockname='',name='AU_PI_Q_DW']
