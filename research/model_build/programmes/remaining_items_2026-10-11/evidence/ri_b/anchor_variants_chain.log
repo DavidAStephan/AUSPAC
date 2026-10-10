@@ -1,1 +1,21 @@
 ---- 08:24:12 variant control
+W2 ratio (mean |dev| Q186-190 / peak |dev|), wall 1e-2 on PE states:
+  RER 4.827e-02 | S_GAP 4.827e-02 | NFA 2.679e-01 | anchor 5.611e-01 | PV_I_UIP 4.554e-02 | I_GAP 6.978e-04
+--
+4
+	AU_PV_ANCHOR_UIP =  0.995*AU_PV_ANCHOR_UIP(-1)+(1-0.995)*(AU_I_GAP-(AU_I_US-AU_IBAR_US));
+---- 08:28:46 variant 1
+build_joint_mce: DIAGNOSTIC UIP anchor rho = 1 (RI.B clone)
+W2 ratio (mean |dev| Q186-190 / peak |dev|), wall 1e-2 on PE states:
+  RER 2.544e-03 | S_GAP 2.544e-03 | NFA 3.113e-02 | anchor NaN | PV_I_UIP 8.925e-05 | I_GAP 9.637e-05
+--
+4
+	AU_PV_ANCHOR_UIP =  1*AU_PV_ANCHOR_UIP(-1)+(1-1)*(AU_I_GAP-(AU_I_US-AU_IBAR_US));
+---- 08:35:07 variant 0.98
+build_joint_mce: DIAGNOSTIC UIP anchor rho = 0.98 (RI.B clone)
+W2 ratio (mean |dev| Q186-190 / peak |dev|), wall 1e-2 on PE states:
+  RER 1.246e-02 | S_GAP 1.246e-02 | NFA 2.067e-01 | anchor 6.757e-02 | PV_I_UIP 1.752e-02 | I_GAP 1.359e-04
+--
+4
+	AU_PV_ANCHOR_UIP =  0.98*AU_PV_ANCHOR_UIP(-1)+(1-0.98)*(AU_I_GAP-(AU_I_US-AU_IBAR_US));
+RIB ANCHOR VARIANTS: END 08:42:18
