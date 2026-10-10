@@ -1,3 +1,4 @@
+<!-- model-sha1: 56c8b9d48061c84f53dbf2abc77d57aa986effd7 | repo-head: cfcb34d | flags:  | written: 2026-10-11 -->
 # PROMPT — finish the remaining open rows (new session, written 2026-10-11)
 
 Paste everything below the line into a fresh Claude Code session started in `/Users/davidstephan/Documents/AUSPAC`.
