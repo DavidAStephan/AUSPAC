@@ -79,3 +79,8 @@ itself (the A$ index in `AU_PCOM_L`) is NOT rebuilt here. It stays filed, and on
   the construction check and sides as v2.
 - **The v3 clone chain runs the whole landing battery IN THE CLONE** (`run_step_fast.sh CN1C3`) after the mini. A KILL there stops
   the row before the live tree is touched.
+
+## v3 KILLED (clone, PF wall W2; §1.-786) — CN1 PARKED
+
+v3's purpose held: −2.47 % against a control of 0. But PF wall W2 failed: PE_MCE_AU_IB_M's late/peak ratio is 0.025 against a wall
+of 0.01. Every version passes the real exchange rate's slow late-horizon reversion into a host. CN1 is parked on that prerequisite.

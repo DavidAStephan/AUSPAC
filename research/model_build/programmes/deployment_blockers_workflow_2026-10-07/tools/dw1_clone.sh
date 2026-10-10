@@ -10,7 +10,7 @@ EV=$DB/evidence/dw1; LOG=$EV/clone_chain.log; : > $LOG
 echo "DW1 CLONE START $(date '+%H:%M:%S') | record blob $(cd $REPO && git hash-object auspac/model/consumption_joint.mod)" >> $LOG
 rm -rf $SCR; mkdir -p $C/archive $C/research/comparators
 rsync -a --exclude '*.log' --exclude 'ledger/' --exclude 'scenario/out/' $REPO/auspac/ $C/auspac/; cp -R $REPO/data $C/data
-cp $REPO/archive/au_pac.mod $C/archive/; cp -R $REPO/archive/aux $C/archive/aux
+rsync -a --exclude '*.log' $REPO/archive/ $C/archive/   # the WHOLE archive: pf_e2_e3 reads archive/pf/pf_e2_report.txt (register §1.-785, CN1C3)
 rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' --exclude 'overlays/' $REPO/research/comparators/comparator_overlays_2026-09-29 $C/research/comparators/
 for RD in model_build/dd_twin_port/ecb_ladder_2026-09-02 comparators/standard_shocks_2026-08-19 model_build/programmes/dd_form_deployment_hardening_2026-09-28; do
   [ -d $REPO/research/$RD ] && { mkdir -p $C/research/$(dirname $RD); rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' $REPO/research/$RD $C/research/$(dirname $RD)/; }
