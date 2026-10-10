@@ -662,7 +662,7 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RI.B | the RER's slow late-horizon reversion: R0 decomposition, then a pre-registered candidate | OPEN | | | | |
 | RI.C | CN1 re-attempt (v3) — only if RI.B lands | OPEN | | | | |
 | RI.D | monetary unemployment under-response: R0 knock-out decomposition, then a candidate (DB1.4 S side test) | OPEN | | | | |
-| RI.E | terms-of-trade GDP outside the class: F-DH5a's rulings read | OPEN | | | | |
+| RI.E | terms-of-trade GDP outside the class: F-DH5a's rulings read | RULED | — | §1.-694, §1.-789 | 2026-10-11 | RULED (disclosed, owner: R139 §1.-694 and the 2026-08-18 bands-are-warnings ruling): GDP +0.70/+0.63/+0.60 vs 0.33..0.35, weak temporary-shock comparator, INHERITED (reference +0.75), F-DH5a moves GDP the other way; the perm-ToT RER −2.14 is the ported S_BAR level (θ_rer_com), not RI.B's mechanism |
 | RI.F | appreciation's opposed u lobe: re-measure; a candidate different from DB5.6 | OPEN | | | | |
 | RI.G | forecast skill and post-COVID re-estimation | OPEN | | | | |
 | RI.H | phase close on the final record | OPEN | | | | |
