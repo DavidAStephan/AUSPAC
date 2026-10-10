@@ -12,8 +12,13 @@ function [oos, info] = condition_path_surprise(F, legs, opts)
 % what agents knew when -- the difference between them is the forward-guidance effect (wall C-SEQ prints it). For K = 1 the two problems
 % are identical by construction (wall C-EQ-S, the control: equality to 1e-9).
 %
+% ROW PC1 (register §1.-783): PARTIAL CREDIBILITY. opts.credibility = c in [0, 1] (default 0) with opts.Uann, the ANNOUNCED run's
+% instrument path (its a1.Xall minus F.a.Xall, rows = quarters): in problem k agents expect c x Uann for quarters k+1..K (certainty-
+% equivalent expectation of an announcement believed with weight c), while quarter k is still driven to the announced level. c = 0 is
+% the surprise sequence (the code path is unchanged) and c = 1 reproduces the announced run (the announced path solves every problem
+% along it); probes/surprise_probe.m walls both (C-CRED0, C-CRED1).
 % INPUTS  F as condition_path_fwd (T, a, mlP, enames, xnames, solve, oo0); legs with mode 'delta' and window [1 K] (every leg the same
-%         window; one or more legs); opts.beliefs REQUIRED ('partnered'|'naive'), opts.tol (1e-10).
+%         window; one or more legs); opts.beliefs REQUIRED ('partnered'|'naive'), opts.tol (1e-10); opts.credibility, opts.Uann (PC1).
 % OUTPUT  oos.endo_simul (the realised surprise path, the shape of F.oo0.endo_simul: initial columns, quarters 1..T, terminal columns);
 %         info: K, per-step solves / passes / worst relres / leg hits, the total solve count.
 % COST    per quarter k: one no-shock-from-state solve + condition_path_fwd's own (1 Jacobian column per leg + <= 8 Newton passes).
@@ -22,6 +27,10 @@ assert(all(strcmp({legs.mode}, 'delta')), 'condition_path_surprise: a forward re
 w1 = arrayfun(@(g) g.window(1), legs); w2 = arrayfun(@(g) g.window(2), legs);
 assert(all(w1 == 1) && all(w2 == w2(1)), 'condition_path_surprise: every leg must carry the window [1 K] with the same K');
 K = w2(1); mlP = F.mlP;
+cred = 0; if isfield(opts, 'credibility') && ~isempty(opts.credibility), cred = opts.credibility; end   % ROW PC1
+assert(isscalar(cred) && cred >= 0 && cred <= 1, 'condition_path_surprise: credibility must lie in [0, 1]');
+if cred > 0, assert(isfield(opts, 'Uann') && size(opts.Uann, 1) >= K && size(opts.Uann, 2) == size(F.a.Xall, 2), ...
+                    'condition_path_surprise: credibility > 0 needs opts.Uann, the announced run''s instrument path (rows >= K)'); end
 real = F.oo0.endo_simul;                                   % ny x (mlP + T + mldP): overwritten quarter by quarter
 iv = arrayfun(@(g) find(strcmp(F.enames, g.var), 1), legs);
 assert(all(arrayfun(@(g) ~strcmp(g.var, g.instr), legs)), 'condition_path_surprise: exogenous-driver legs are not surprises (set them directly)');
@@ -32,15 +41,27 @@ uref0 = [];                                                % the wage-slack refe
 if isfield(F.a, 'uref') && ~isempty(F.a.uref), uref0 = F.a.uref;        % so both conventions read the same calendar reference (a recompute
 elseif any(strcmp(M_.exo_names, 'X_AU_UREF')), uref0 = pf_uref_auspac(F.a); end   % from the shocked state would move the terminal)
 Fk = F; nsolves = 0; legi = cell(K, 1); passes = zeros(K, 1); condJ = zeros(K, 1);
+% ROW PC1b (register §1.-783): the ORIGINAL run's output-gap and real-wage reference by quarter, for the hand-over (pf_solve_auspac's
+% a.refInit): quarter q <= 1 reads the launch value (the state at column mlP of the original problem), q >= 2 the reference at q-1.
+iyg = find(strcmp(F.enames, 'AU_Y_GAP'), 1); irw = find(strcmp(F.enames, 'AU_RW_L'), 1);
+refq = @(col, launch, q) (q <= 1)*launch + (q > 1)*uref0(max(q - 1, 1), col);
 for k = 1:K
     ak = F.a;
     cols = (k - 1) + (1:mlP);                                % the mlP quarters before quarter k, on the realised path
     ak.Binit = real(F.a.e2p, cols);
     if isfield(ak, 'auxIdx') && ~isempty(ak.auxIdx), ak.auxVal = real(ak.auxIdx, cols); end
+    if k >= 2, ak.initAll = real(:, cols); end              % ROW PC1b: every variable's realised initial columns (pf_solve_auspac)
     Tn = size(F.a.Xbase, 1);
     ak.Xall  = [F.a.Xbase(k:Tn, :); repmat(F.a.Xbase(Tn, :), k - 1, 1)];   % the no-shock innovations from quarter k on
     ak.Xbase = ak.Xall;
+    if cred > 0 && k < K                                   % ROW PC1: the window quarters still to come, expected at c x the announced instruments
+        ak.Xall(2:(K - k + 1), :) = ak.Xall(2:(K - k + 1), :) + cred*opts.Uann((k + 1):K, :);
+    end
     if ~isempty(uref0), nu = size(uref0, 1); ak.uref = [uref0(k:nu, :); repmat(uref0(nu, :), k - 1, 1)]; end
+    if ~isempty(uref0) && k >= 2 && size(uref0, 2) >= 3 && ~isempty(iyg) && ~isempty(irw)   % ROW PC1b: the original run's reference columns
+        qs = (k - mlP):k; y0 = F.oo0.endo_simul(iyg, mlP); r0 = F.oo0.endo_simul(irw, mlP);
+        ak.refInit = struct('ygap', arrayfun(@(q) refq(2, y0, q), qs), 'rw', arrayfun(@(q) refq(3, r0, q), qs));
+    end
     Fk.a = ak;
     [oo0k, d0k] = F.solve(ak); nsolves = nsolves + 1;        % the no-shock path FROM THIS STATE (the problem's own reference)
     assert(d0k.relres < 1e-10, 'condition_path_surprise: the no-shock solve from the quarter-%d state failed its wall (relres %.3e)', k, d0k.relres);
@@ -62,7 +83,7 @@ for k = 1:K
     legi{k} = infok.leg; passes(k) = infok.passes; condJ(k) = infok.condJ;
 end
 oos = struct('endo_simul', real);
-info = struct('K', K, 'beliefs', opts.beliefs, 'solves', nsolves, 'steps', steps, 'worst_relres', max([steps.worst_relres]), 'worst_hit', max([steps.hit]), ...
+info = struct('K', K, 'credibility', cred, 'beliefs', opts.beliefs, 'solves', nsolves, 'steps', steps, 'worst_relres', max([steps.worst_relres]), 'worst_hit', max([steps.hit]), ...
               'passes', max(passes), 'condJ', max(condJ));
 for j = 1:numel(legs)                                        % per-leg report in condition_path_fwd's shape: the worst step's hit, every step's S3
     h = max(arrayfun(@(k) legi{k}(j).hit, 1:K));

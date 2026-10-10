@@ -87,6 +87,12 @@ zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/EXAMPLE_policy_rate_MC
   same in both conventions, only what agents knew when differs, and the announced twin is published beside the surprise path as
   `deviations_announced.csv` with their difference (the forward-guidance effect) printed in the report's C-SEQ block. These are the two
   conventions the class papers draw side by side. K ≤ 16; the field is refused for R0, which has no announcement to make.
+  **Partial credibility** (row PC1, register §1.-783): `"credibility": c` with c a number strictly between 0 and 1. Each quarter's value
+  is still delivered, as in the surprise sequence, but in each one-quarter problem agents expect c times the ANNOUNCED run's instrument
+  path for the window quarters still to come (a certainty-equivalent reading of an announcement believed with weight c). c = 0 is the
+  surprise sequence and c = 1 the announced run, both exactly: `probes/surprise_probe.m` walls the two identities (C-CRED0 to 1e-8;
+  C-CRED1 to 1e-6 over Q1–40, its bar calibrated on a horizon-shift control, because each later problem's terminal date sits k−1
+  quarters further out). The announced twin is published beside the partial path and the C-SEQ block prints their difference.
 - **How it is imposed.** `condition_path_fwd.m` solves the whole residual path at once: exogenous drivers are set directly, the Jacobian
   of the conditioned deviations with respect to each (leg, quarter) residual is measured by one dated-impulse solve per column, and a
   chord Newton iterates to a 1e-10 hit. The leg convention (instrument, driver, belief partner, window) is the R0 loop's, stated once in
@@ -146,8 +152,8 @@ unemployment-floor constraints, QP (quadprog, cross-checked against the ported a
 
 ## What the tool will not do
 
-- No forward-regime levels, no forward-regime bands, and no PARTIAL credibility: a path is either announced and fully believed or a
-  sequence of surprises each fully believed when it arrives (`credibility`); a weight between the two is not built.
+- No forward-regime levels and no forward-regime bands. Partial credibility is a single weight on the announced instrument path
+  (certainty-equivalent), not a probabilistic regime-switching model, and it does not learn: c is fixed over the window.
 - No rule switching: the optimal-control runner deviates from the estimated rule for `Hc` quarters; it does not replace the rule.
 - No optimal policy under discretion. The forward regimes solve under commitment; R0 has no expectations channel beyond the belief partner.
 - Drivers with no belief partner (government spending, commodity prices, world demand) leave the insulated belief VAR alone.

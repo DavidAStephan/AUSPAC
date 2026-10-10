@@ -93,7 +93,8 @@ Every field of the spec is required (the README in `auspac/scenario/` has the ta
 - `credibility` (forward regimes only, optional): `announced` (the default: the whole path is known and believed at launch) or
   `surprise` (the path arrives one quarter at a time, each quarter a surprise; the announced twin is written beside it as
   `deviations_announced.csv` and the report's C-SEQ block prints the difference). Use `surprise` for a rate path the market does not
-  yet know; the two together bracket the forward-guidance effect.
+  yet know; the two together bracket the forward-guidance effect. A number c between 0 and 1 gives partial credibility (row PC1): each
+  quarter is delivered and agents expect c times the announced path for the quarters still to come; the announced twin is written beside it.
 - `H`: the horizon in quarters (forward regimes: at most 160).
 - `legs`: a list of `{var, instrument, mode, path, window}`. `var` is the variable you condition, `instrument` the residual that is
   inverted to hit it, `mode` `delta` (a deviation from the baseline; the only mode in the forward regimes) or `level`, `path` the

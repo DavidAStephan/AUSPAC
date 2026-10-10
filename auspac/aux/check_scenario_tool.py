@@ -170,7 +170,18 @@ if scallers != ['auspac/probes/surprise_probe.m', 'auspac/scenario/scenario_run_
 nsurp = 0
 for sp in sorted((SC/'specs').glob('*.json')):
     s = json.loads(sp.read_text())
-    if s.get('credibility', 'announced') != 'surprise': continue
+    cr = s.get('credibility', 'announced')
+    if isinstance(cr, (int, float)) and not isinstance(cr, bool):   # ROW PC1 (register §1.-783): partial credibility
+        if not (0 < cr < 1): f.append(f"S9 {sp.name}: numeric credibility {cr} outside (0, 1)"); continue
+        if s.get('regime') not in ('MCE', 'HY'): f.append(f"S9 {sp.name}: partial credibility on regime {s.get('regime')}"); continue
+        rp = SC/'out'/s['name']/'report.txt'
+        if rp.exists():
+            rt = rp.read_text(errors='replace')
+            for tok, why in (('PARTIALLY CREDIBLE ANNOUNCEMENT', 'the partial token'), ('C-EQ-S 1 (', 'the passing identity wall C-EQ-S 1'), ('C-SEQ (no bar)', 'the C-SEQ block')):
+                if tok not in rt: f.append(f"S9 {s['name']}: report lacks {why}")
+            if not (SC/'out'/s['name']/'deviations_announced.csv').exists(): f.append(f"S9 {s['name']}: no deviations_announced.csv")
+        continue
+    if cr != 'surprise': continue
     if s.get('regime') not in ('MCE', 'HY'): f.append(f"S9 {sp.name}: credibility surprise on regime {s.get('regime')} (forward regimes only)"); continue
     if sp.name.startswith('EXAMPLE_'): nsurp += 1
     rp = SC/'out'/s['name']/'report.txt'

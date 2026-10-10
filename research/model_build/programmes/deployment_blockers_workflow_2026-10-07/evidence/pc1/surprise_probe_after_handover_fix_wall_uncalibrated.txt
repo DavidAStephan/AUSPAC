@@ -1,0 +1,11 @@
+SURPRISE PROBE -- ROW DB8 | model 77c2f1ad9268 | regime MCE | T 200 | run stamp 2026-10-10 09:32:58
+fwd_setup MCE: launch 2026Q2, no-shock reference inside the wall (166 s)
+C-EQ-S (K = 1, +100 bp one quarter): max rel |dGDP| 0.00e+00, max |du-gap| 0.00e+00 (wall 1e-9); announced 3 solves (7 s), surprise 4 solves (7 s); worst relres 1.36e-14 / 1.36e-14 : true
+C-SEQ (K = 4, +100 bp held four quarters; SAME rate levels, different expectations): announced 7 solves (18 s), surprise 16 solves (40 s); walls true
+   rate gap dev, announced  Q1/4/8/12: [0.25 0.25 0.1847 0.1392] | surprise: [0.25 0.25 0.1856 0.1396]  (max |diff| 3.42e-11 -- the levels must agree inside the window)
+   GDP % dev,  announced  Q1/4/8/12: [-0.05907 -0.3776 -0.5117 -0.4009] | surprise: [-0.0526 -0.3495 -0.5001 -0.4016]  | max |diff| over 160 q 0.0281 pp (the forward-guidance effect)
+   u-gap dev,  announced  Q1/4/8/12: [0.01945 0.1352 0.1281 0.1034] | surprise: [0.01724 0.125 0.1278 0.1036]  | max |diff| 0.0102
+   per-quarter hits (surprise): [0 0 0 0] | troughs: GDP announced -0.5214 @Q7, surprise -0.5043 @Q7
+C-CRED (K = 4, row PC1): c = 1 vs announced 2.58e-05, c = 0 vs surprise 0.00e+00 (wall 1e-8 each) : false | c = 0.5 GDP % dev Q1/4/8/12 [-0.05583 -0.3636 -0.5059 -0.4012]; share of the forward-guidance effect removed (announced->c) median 0.50 over the quarters where it exceeds 1e-6
+
+SURPRISE PROBE: FAIL

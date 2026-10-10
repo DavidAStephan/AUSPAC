@@ -143,10 +143,15 @@ if ~isempty(iuref)
         idm0 = find(strcmp(M_.endo_names, 'AU_Y_GAP'), 1); d0 = oo.endo_simul(idm0, a.mlP);
         rl = [d0; a.uref(1:Tn-1,2)];
         oo.exo_simul(:, idr) = a.uref(Tn,2); oo.exo_simul(1:a.mlP, idr) = d0; oo.exo_simul(a.mlP+1:a.mlP+Tn, idr) = rl;
+        % ROW PC1b (register §1.-783): a problem launched from a REALISED (shocked) state -- a surprise / partial-credibility step k >= 2 --
+        % must read the ORIGINAL run's reference at its initial and first columns, not its own shocked state. a.refInit carries them
+        % (columns 1..mlP+1); absent, this block is byte-identical to the launch-quarter convention above.
+        if isfield(a, 'refInit') && ~isempty(a.refInit), oo.exo_simul(1:a.mlP+1, idr) = a.refInit.ygap(:); end
         irr = find(strcmp(M_.exo_names, 'X_AU_RWREF'), 1);
         if ~isempty(irr)
             irw0 = find(strcmp(M_.endo_names, 'AU_RW_L'), 1); r0 = oo.endo_simul(irw0, a.mlP);
             oo.exo_simul(:, irr) = a.uref(Tn,3); oo.exo_simul(1:a.mlP, irr) = r0; oo.exo_simul(a.mlP+1:a.mlP+Tn, irr) = [r0; a.uref(1:Tn-1,3)];
+            if isfield(a, 'refInit') && ~isempty(a.refInit), oo.exo_simul(1:a.mlP+1, irr) = a.refInit.rw(:); end   % ROW PC1b
         end
     end
 end
@@ -183,6 +188,10 @@ oo.endo_simul(a.e2p, 1:a.mlP) = a.Binit(:, end-a.mlP+1:end);
 if isfield(opt, 'auxinit') && opt.auxinit && isfield(a, 'auxIdx') && ~isempty(a.auxIdx)
     oo.endo_simul(a.auxIdx, 1:a.mlP) = a.auxVal(:, end-a.mlP+1:end);
 end
+% ROW PC1b (register §1.-783): a problem launched from a REALISED path (a surprise / partial-credibility step k >= 2) takes EVERY
+% forward-model variable's initial columns from that path (a.initAll, ny x mlP) -- the MCE-only variables and auxiliaries the e2p map
+% and auxVal do not carry would otherwise start from the guess (the launch-quarter no-shock path). Absent: byte-identical.
+if isfield(a, 'initAll') && ~isempty(a.initAll), oo.endo_simul(:, 1:a.mlP) = a.initAll; end
 
 % ---- terminal condition ---------------------------------------------------------
 % Before R-B3(a) the ONLY terminal condition that bound was PE(+1): with maximum_lead

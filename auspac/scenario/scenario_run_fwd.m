@@ -31,19 +31,21 @@ assert(strcmp(S.res_carry, 'rebase') && logical(S.trend), ['scenario_run C-SPEC:
        'baseline (res_carry ''rebase'', trend true); the spec says res_carry ''%s'', trend %d'], S.res_carry, S.trend);
 assert(strcmp(S.bands, 'none'), 'scenario_run C-SPEC: bands are R0-only; a forward-regime spec must say bands ''none''');
 for f = {'baseline.csv', 'scenario.csv', 'bands.csv'}, if isfile(fullfile(odir, f{1})), delete(fullfile(odir, f{1})); end, end
-surp = isfield(S, 'credibility') && strcmp(S.credibility, 'surprise');   % ROW DB8.1
+credv = 1;                                                % ROW DB8.1 / PC1: 1 announced, 0 surprise, (0,1) partial credibility
+if isfield(S, 'credibility'), if isnumeric(S.credibility), credv = S.credibility; elseif strcmp(S.credibility, 'surprise'), credv = 0; end, end
+surp = credv < 1; partial = surp && credv > 0;
 if ~surp && isfile(fullfile(odir, 'deviations_announced.csv')), delete(fullfile(odir, 'deviations_announced.csv')); end
 global M_ options_ oo_ %#ok<GVMIS,NUSED>
 cd(fullfile(root, 'model'));
 [F, last, bdesc, fwdmod] = fwd_setup(S.regime, T);   % the class table's baselines and solve routes, shared with optcontrol_run.m
 oo0 = F.oo0;
 % ---- the scenario
-[oo1, ~, info] = condition_path_fwd(F, L, struct('beliefs', S.beliefs));
+[oo1, aAnn, info] = condition_path_fwd(F, L, struct('beliefs', S.beliefs));
 Ksurp = 0; ceqs = NaN;
 if surp                                                   % ROW DB8.1: the announced solve above becomes the TWIN; the surprise sequence is published
     ooAnn = oo1;
     Ksurp = L(1).window(2); assert(Ksurp <= 16, 'scenario_run C-SPEC: a surprise sequence runs at most 16 quarters (K = %d; register §1.-766)', Ksurp);
-    [oo1, info] = condition_path_surprise(F, L, struct('beliefs', S.beliefs));
+    [oo1, info] = condition_path_surprise(F, L, struct('beliefs', S.beliefs, 'credibility', credv, 'Uann', aAnn.Xall - F.a.Xall));
 end
 % ---- C-EQ (conditioned one-quarter rate path == the fired eps_i arm) and C-CT (== the published class table)
 leg1 = struct('var', 'AU_I_GAP', 'instr', 'res_AU_I_GAP', 'mode', 'delta', 'path', 0.25, 'window', [1 1]);
@@ -102,7 +104,13 @@ rep('SCENARIO %s: %s\n', S.name, verdict);
 rep('run %s | model sha1 %s | consumption_joint.mod md5 %s | %s md5 %s | calibration md5 %s (%s) | class table %s\n', ...
     char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), strtrim(sha), md, fwdmod, fmd, cm{1}, ifelse_(strcmp(cm{1}, md), 'FRESH', 'STALE'), cts{1});
 [~, sh] = system(sprintf('shasum -a 256 "%s" | cut -c1-64', fullfile(repo, specfile))); rep('spec %s sha256 %s\n', specfile, strtrim(sh));
-if surp
+if partial
+    rep(['REGIME %s -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime''s own ' ...
+         'no-shock solve; no level is published. The path is a PARTIALLY CREDIBLE ANNOUNCEMENT, credibility %.3g, from %s (K = %d ' ...
+         'one-quarter perfect-foresight problems: each quarter''s value is delivered, and agents expect %.3g x the announced instrument path for the ' ...
+         'quarters still to come; 0 = a sequence of surprises, 1 = announced; register §1.-783); the ANNOUNCED twin on the same baseline is ' ...
+         'deviations_announced.csv and the C-SEQ block below is their difference.\n'], S.regime, credv, char(strings(last+1)), Ksurp, credv);
+elseif surp
     rep(['REGIME %s -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime''s own ' ...
          'no-shock solve; no level is published. The path is a SEQUENCE OF UNANNOUNCED SURPRISES from %s (K = %d one-quarter perfect-foresight ' ...
          'problems, each launched from the realised state of the last with only that quarter''s value known; register §1.-766); the ANNOUNCED ' ...
@@ -124,7 +132,7 @@ rep('WALLS: S2 %d | S3 %d | S4 %d | RELRES max %.2e (wall 1e-10) | C-EQ %d (%.2e
     ifelse_(surp, sprintf(' | C-EQ-S %d (%.2e) | K %d', CEQS, ceqs, Ksurp), ''));
 if surp                                                   % C-SEQ (printed, no bar): announced minus surprise, the forward-guidance effect
     Qs = [1 4 8 12]; Qs = Qs(Qs <= H);
-    rep('C-SEQ (no bar): ANNOUNCED minus SURPRISE, same conditioned levels, different expectations   %s   | max |diff| (@Q)\n', sprintf('%9s', strcat('Q', string(Qs))));
+    rep('C-SEQ (no bar): ANNOUNCED minus %s, same conditioned levels, different expectations   %s   | max |diff| (@Q)\n', ifelse_(partial, sprintf('PARTIAL (c = %.3g)', credv), 'SURPRISE'), sprintf('%9s', strcat('Q', string(Qs))));
     for k = 1:numel(names)
         dd = DA(:, k) - D(:, k); [~, im] = max(abs(dd)); rep('  %-32s%s   | %+9.4f @Q%d\n', names{k}, sprintf('%+9.4f', dd(Qs)), dd(im), im);
     end

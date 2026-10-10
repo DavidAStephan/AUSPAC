@@ -33,8 +33,14 @@ assert(any(strcmp(S.res_carry, {'rebase','hosts','none'})) && any(strcmp(S.belie
 % 'surprise' (a sequence of one-quarter surprises, condition_path_surprise.m); a forward-regime field, refused for R0, which has no
 % announcement to make (every R0 path is realised quarter by quarter with the belief partner as its only expectation channel).
 cred_ = 'announced'; if isfield(S, 'credibility'), cred_ = S.credibility; end
-assert(any(strcmp(cred_, {'announced', 'surprise'})), 'scenario_run C-SPEC: credibility must be ''announced'' or ''surprise'' (got ''%s'')', cred_);
-assert(~(strcmp(S.regime, 'R0') && strcmp(cred_, 'surprise')), 'scenario_run C-SPEC: credibility ''surprise'' is a forward-regime field (MCE / HY); R0 has no announcement to make');
+% ROW PC1 (register §1.-783): or a NUMBER c strictly between 0 and 1 -- partial credibility (0 = surprise, 1 = announced; the two
+% words are the endpoints, so a number at either end is refused as ambiguous).
+if isnumeric(cred_)
+    assert(isscalar(cred_) && cred_ > 0 && cred_ < 1, 'scenario_run C-SPEC: a numeric credibility must lie strictly between 0 and 1 (use ''surprise'' or ''announced'' for the endpoints)');
+else
+    assert(any(strcmp(cred_, {'announced', 'surprise'})), 'scenario_run C-SPEC: credibility must be ''announced'', ''surprise'' or a number in (0, 1) (got ''%s'')', cred_);
+end
+assert(~(strcmp(S.regime, 'R0') && ~(ischar(cred_) && strcmp(cred_, 'announced'))), 'scenario_run C-SPEC: credibility other than ''announced'' is a forward-regime field (MCE / HY); R0 has no announcement to make');
 S.credibility = cred_;
 L = S.legs; if ~isstruct(L), L = [L{:}]; end
 for k = 1:numel(L)

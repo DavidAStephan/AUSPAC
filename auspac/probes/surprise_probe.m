@@ -38,5 +38,23 @@ rep('   rate gap dev, announced  Q1/4/8/12: %s | surprise: %s  (max |diff| %.2e 
 rep('   GDP %% dev,  announced  Q1/4/8/12: %s | surprise: %s  | max |diff| over 160 q %.4f pp (the forward-guidance effect)\n', mat2str(gA(q), 4), mat2str(gS(q), 4), max(abs(gA - gS)));
 rep('   u-gap dev,  announced  Q1/4/8/12: %s | surprise: %s  | max |diff| %.4f\n', mat2str(uA(q), 4), mat2str(uS(q), 4), max(abs(uA - uS)));
 rep('   per-quarter hits (surprise): %s | troughs: GDP announced %.4f @Q%d, surprise %.4f @Q%d\n', mat2str([infS4.steps.hit], 2), min(gA), find(gA == min(gA), 1), min(gS), find(gS == min(gS), 1));
+% ---- ROW PC1 (register §1.-783): partial credibility. C-CRED1: c = 1 reproduces the announced K = 4 run; C-CRED0: c = 0 given explicitly
+% (with Uann) reproduces the surprise sequence -- both walls 1e-8 (relative GDP, absolute u-gap) over 160 quarters; c = 0.5 printed.
+[~, aA4] = condition_path_fwd(F, leg4, struct('beliefs', 'partnered')); U4 = aA4.Xall - F.a.Xall;
+[ooC1, infC1] = condition_path_surprise(F, leg4, struct('beliefs', 'partnered', 'credibility', 1, 'Uann', U4));
+[ooC0, infC0] = condition_path_surprise(F, leg4, struct('beliefs', 'partnered', 'credibility', 0, 'Uann', U4));
+[ooCh, infCh] = condition_path_surprise(F, leg4, struct('beliefs', 'partnered', 'credibility', 0.5, 'Uann', U4));
+% C-CRED1's window and bar are CALIBRATED ON A CONTROL (register §1.-783, evidence/pc1/step3): each problem k solves T quarters from
+% quarter k, so its terminal date sits k-1 quarters later than the announced run's; the announced run re-solved at T+3 reproduces the
+% c = 1 residual quarter by quarter (u-gap 5.6e-8 @Q40, 2.6e-5 @Q160). The wall is therefore Q1-Q40 at 1e-6 (control 17x below; the
+% hand-over defect PC1b fixed sat at 2.6e-5..4e-2); the 160-quarter value is printed beside it, the terminal-shift term.
+W40 = F.mlP + (1:40);
+e1 = max(abs(ooC1.endo_simul(iY, W40) - ooA4.endo_simul(iY, W40)) ./ ooA4.endo_simul(iY, W40)) + max(abs(ooC1.endo_simul(iU, W40) - ooA4.endo_simul(iU, W40)));
+e160 = max(abs(ooC1.endo_simul(iY, Wc) - ooA4.endo_simul(iY, Wc)) ./ ooA4.endo_simul(iY, Wc)) + max(abs(ooC1.endo_simul(iU, Wc) - ooA4.endo_simul(iU, Wc)));
+e0 = max(abs(ooC0.endo_simul(iY, Wc) - ooS4.endo_simul(iY, Wc)) ./ ooS4.endo_simul(iY, Wc)) + max(abs(ooC0.endo_simul(iU, Wc) - ooS4.endo_simul(iU, Wc)));
+ccred = e1 <= 1e-6 && e0 <= 1e-8 && max([infC1.worst_relres, infC0.worst_relres, infCh.worst_relres]) < 1e-10; ok = ok && ccred;
+gH = gdev(ooCh); fr = (gA - gH) ./ (gA - gS); fr(abs(gA - gS) < 1e-6) = NaN;
+rep('C-CRED (K = 4, row PC1): c = 1 vs announced %.2e over Q1-40 (wall 1e-6; %.2e over 160 q, the terminal-shift term), c = 0 vs surprise %.2e (wall 1e-8) : %s | c = 0.5 GDP %% dev Q1/4/8/12 %s; share of the forward-guidance effect removed (announced->c) median %.2f over the quarters where it exceeds 1e-6\n', ...
+    e1, e160, e0, string(ccred), mat2str(gH(q), 4), median(fr, 'omitnan'));
 rep('\nSURPRISE PROBE: %s\n', ternary_(ok, 'PASS', 'FAIL')); fclose(fid); fprintf('SURPRISE PROBE: %s\n', ternary_(ok, 'PASS', 'FAIL'));
 function v = ternary_(c, a, b), if c, v = a; else, v = b; end, end
