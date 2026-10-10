@@ -14,7 +14,7 @@ dall(end+1) = 100*max(abs(C.base.AU_U_GAP(2:end) - R.base.AU_U_GAP(2:end)));
 cq1 = max(dall) <= 1e-6;
 p('C-Q1: max |clone - record| Q1-Q200, %s (%% of level) and u-gap (pp): %s (bar 1e-6) : %s\nC-Q1 verdict: %s\n', strjoin(vs, '/'), mat2str(dall, 3), string(cq1), ternary(cq1, 'PASS', 'STOP'));
 ccon = abs(C.s.cf1 - 0.5*C.s.de1/100);
-p('construction: clone dCF(h1) %+.6e vs 0.5*dE(h1)/100 %+.6e (|diff| %.2e, wall 1e-9) : %s | record dCF(h1) %+.6e\n', C.s.cf1, 0.5*C.s.de1/100, ccon, string(ccon <= 1e-9), R.s.cf1);
+p('construction: clone dCF(h1) %+.6e vs 0.5*dRER(h1)/100 %+.6e (|diff| %.2e, wall 1e-9) : %s | record dCF(h1) %+.6e\n', C.s.cf1, 0.5*C.s.de1/100, ccon, string(ccon <= 1e-9), R.s.cf1);
 pr = mean(C.s.ibm(2:13)); pc = mean(R.s.ibm(2:13));
 p('PURPOSE: eps_s mean h1..h12 100*dlog AU_IB_M: candidate %+.4f vs control %+.4f (bar < 0) -> %s\n', pr, pc, ternary(pr < 0, 'PASS', 'FAIL'));
 p('  eps_s mining investment h1..h12: %s\n', mat2str(C.s.ibm(2:13)', 3));
@@ -40,7 +40,7 @@ for e = 1:numel(ex), ie = find(strcmp(exon, ex{e}), 1); X(1, ie) = X(1, ie) - 9.
 s1 = auspac_simul_bw(init, T, dseries(X, last+1, exon));
 S.s.ibm = 100*(log(s1.AU_IB_M(rs).data) - log(s0.AU_IB_M(rs).data)); S.s.y = 100*(log(s1.AU_YER(rs).data) - log(s0.AU_YER(rs).data));
 S.s.c = 100*(log(s1.AU_HH_COR(rs).data) - log(s0.AU_HH_COR(rs).data)); S.s.nfa = s1.AU_NFA_GDP(rs).data - s0.AU_NFA_GDP(rs).data;
-S.s.cf1 = s1.AU_CF_IBM_GAP(rs(2)).data - s0.AU_CF_IBM_GAP(rs(2)).data; S.s.de1 = s1.AU_E_L(rs(2)).data - s0.AU_E_L(rs(2)).data;
+S.s.cf1 = s1.AU_CF_IBM_GAP(rs(2)).data - s0.AU_CF_IBM_GAP(rs(2)).data; S.s.de1 = (s1.AU_S_GAP(rs(2)).data + s1.AU_S_BAR(rs(2)).data) - (s0.AU_S_GAP(rs(2)).data + s0.AU_S_BAR(rs(2)).data);   % v2: the real exchange rate
 % eps_tot_perm: +10 % permanent commodity trend
 X = innov0.data; ie = find(strcmp(exon, 'res_AU_PCOM_BAR'), 1); X(1, ie) = X(1, ie) + 0.1;
 s2 = auspac_simul_bw(init, T, dseries(X, last+1, exon));

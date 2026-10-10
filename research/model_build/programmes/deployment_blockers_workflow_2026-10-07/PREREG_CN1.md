@@ -49,3 +49,22 @@ itself (the A$ index in `AU_PCOM_L`) is NOT rebuilt here. It stays filed, and on
   investment through no channel at all.
 - **The bar** (rule: the control ≥ 0, so the bar is "candidate < 0") is the candidate's mean h1..h12 < 0, strictly. The construction
   check is also fixed now: the candidate's AU_CF_IBM_GAP deviation at h1 equals (1 − 0.5)·ΔAU_E_L(h1)/100 to 1e-9.
+
+## v1 STOPPED (2026-10-10 15:10) — a specification error, found by the live mini; v2 written before any v2 run
+
+- **What failed.** v1 converted with the NOMINAL rate `AU_E_L`. The clone read passed (C-Q1 0, construction exact, purpose −1.62 %,
+  sides held), but that chain ran no long-run probe.
+- **What the live mini showed.** LR4 (permanent inflation-target shift) failed in R0 and HY: the RER is −0.176 at Q(T), business
+  investment −0.107, GDP −0.054 and AU_KB_NM +0.087. Before v1 the only failing row was R203's owned MCE AU_KB_NM.
+- **Why.** `AU_PCOM_L` is a REAL commodity price (the reference: "observed real price"). A target shift moves the nominal rate
+  permanently, so v1 manufactured a permanent real-income change. The landing battery would have scored this as a new D0 failure,
+  so the chain was stopped before its verdict, the live tree reverted to the DW1 record (blob 56c8b9d48061), and the logs were kept
+  under `evidence/cn1/stopped_v1_nominal/`.
+- **v2 (the candidate from here on).** Convert with the model's REAL exchange rate, the log level `AU_S_GAP + AU_S_BAR` (percent;
+  up = depreciation): `AU_PCOM_L + au_cnx_on*(AU_S_GAP + AU_S_BAR - X_AU_SREF)/100`. The real AUD commodity price is the real world
+  price times the real exchange rate. `X_AU_SREF` is the same gap-form reference, filled from the all-gap-terms-off simulation, with
+  `AU_S_GAP + AU_S_BAR` as its history.
+- **Statistics:** unchanged. The control is the same, 0.0000, and the bar is "candidate < 0". The construction check becomes
+  dCF(h1) = 0.5·(ΔS_GAP + ΔS_BAR)(h1)/100.
+- **New in the clone chain:** the mini (`run_mini.sh`) runs in the clone before any live step. A new LR failure there (any row other
+  than R203's owned MCE AU_KB_NM) is a STOP.

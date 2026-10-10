@@ -1,6 +1,6 @@
 #!/bin/zsh
 # cn1_clone.sh -- ROW CN1 on a SCRATCH CLONE (db5_3_clone.sh's pattern; PREREG_CN1.md): clone -> apply_CN1.py -> pilot -> T0B (C-Q1 STOP,
-# eps_i dwellings) -> the fuel arm on the built clone (the purpose statistic against the Tier-0 record dump dw1_live_oil_10pct_8q_ruleoff).
+# construction check, purpose and sides, all read by cn1_t0b in one session against the live record.
 # Nothing in the main tree is written except evidence and the live tree's own Dynare compile artefacts. Judge by tokens.
 set -u
 REPO=/Users/davidstephan/Documents/AUSPAC; DB=$REPO/research/model_build/programmes/deployment_blockers_workflow_2026-10-07
@@ -22,9 +22,12 @@ $M -batch "run('$C/auspac/run_pilot.m')" > $EV/clone_pilot.log 2>&1
 grep -q "PILOT: ABORTED" $EV/clone_pilot.log && { echo "PILOT: ABORTED (see clone_pilot.log)" >> $LOG; echo "CN1 CLONE: STOP $(date '+%H:%M:%S')" >> $LOG; exit 1; }
 grep -h "PILOT GATE" $C/auspac/gates/pilot_gate_report.txt 2>/dev/null | head -2 >> $LOG
 grep -h "apply_commodity_aud_income" $EV/clone_pilot.log | head -2 | cut -c1-200 >> $LOG
-echo "clone joint blob: $(cd $C && git hash-object auspac/model/consumption_joint.mod) | X_AU_EREF lines: $(grep -c X_AU_EREF $C/auspac/model/consumption_joint.mod)" >> $LOG
+echo "clone joint blob: $(cd $C && git hash-object auspac/model/consumption_joint.mod) | X_AU_SREF lines: $(grep -c X_AU_SREF $C/auspac/model/consumption_joint.mod)" >> $LOG
 echo "---- $(date '+%H:%M:%S') T0B (C-Q1, construction, purpose, sides)" >> $LOG
 $M -batch "addpath('$DB/tools'); cn1_t0b('$REPO/auspac', '$C/auspac', '$EV/t0b_clone.txt', 'clone before recalibration, vs the live record')" > $EV/clone_t0b.log 2>&1
 grep -h "C-Q1\|construction\|PURPOSE\|SIDE\|T0B: DONE" $EV/t0b_clone.txt >> $LOG 2>&1 || echo "T0B report missing (see clone_t0b.log)" >> $LOG
 grep -q "C-Q1 verdict: PASS" $EV/t0b_clone.txt 2>/dev/null || { echo "CN1 CLONE: STOP at C-Q1 $(date '+%H:%M:%S')" >> $LOG; exit 0; }
+echo "---- $(date '+%H:%M:%S') mini in the clone (v2: the LR probe before any live step)" >> $LOG
+( cd $C && zsh auspac/run_mini.sh CN1C > $EV/clone_mini.log 2>&1 )
+grep -h "LR NEUTRALITY PROBE" $EV/clone_mini.log | tail -1 | cut -c1-200 >> $LOG; grep -h "FAIL" $EV/clone_mini.log | grep "^   " | cut -c1-200 >> $LOG
 echo "CN1 CLONE END $(date '+%H:%M:%S') | clone blob $(cd $C && git hash-object auspac/model/consumption_joint.mod)" >> $LOG
