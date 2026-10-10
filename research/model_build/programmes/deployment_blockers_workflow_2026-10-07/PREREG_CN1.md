@@ -40,3 +40,12 @@ itself (the A$ index in `AU_PCOM_L`) is NOT rebuilt here. It stays filed, and on
 - **Side 2:** on `eps_s`, GDP's trough keeps its sign and stays inside its class band (−1.42..−0.3).
 - **Side 3 (battery):** no new D0 failure, no D3 loss, D5 PASS. These are the landing battery's own clauses.
 - **Not predicted:** the size (predict nothing from one equation).
+
+## Control measured and bar written (2026-10-10, BEFORE the build)
+
+- **The control** on the DW1 record (blob 56c8b9d48061; `ir_probe class:eps_s`, scale −9.5313587, R0; dump
+  `evidence/probe/recdw1_eps_s`): the mining-investment statistic (mean h1..h12 of 100·dlog AU_IB_M) is exactly **0.0000**.
+  AU_CF_IBM_GAP's deviation is 0 at every quarter, while AU_E_L moves −6.98 % at h1. The appreciation reaches mining
+  investment through no channel at all.
+- **The bar** (rule: the control ≥ 0, so the bar is "candidate < 0") is the candidate's mean h1..h12 < 0, strictly. The construction
+  check is also fixed now: the candidate's AU_CF_IBM_GAP deviation at h1 equals (1 − 0.5)·ΔAU_E_L(h1)/100 to 1e-9.
