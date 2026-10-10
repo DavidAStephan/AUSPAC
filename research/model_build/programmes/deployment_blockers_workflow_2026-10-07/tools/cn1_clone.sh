@@ -1,0 +1,30 @@
+#!/bin/zsh
+# cn1_clone.sh -- ROW CN1 on a SCRATCH CLONE (db5_3_clone.sh's pattern; PREREG_CN1.md): clone -> apply_CN1.py -> pilot -> T0B (C-Q1 STOP,
+# eps_i dwellings) -> the fuel arm on the built clone (the purpose statistic against the Tier-0 record dump dw1_live_oil_10pct_8q_ruleoff).
+# Nothing in the main tree is written except evidence and the live tree's own Dynare compile artefacts. Judge by tokens.
+set -u
+REPO=/Users/davidstephan/Documents/AUSPAC; DB=$REPO/research/model_build/programmes/deployment_blockers_workflow_2026-10-07
+SCR=/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/5c9188da-9f5f-4e08-922c-da102069888c/scratchpad/cn1_clone; C=$SCR/AUSPAC
+M=/Applications/MATLAB_R2026a.app/bin/matlab; DYN=/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab
+EV=$DB/evidence/cn1; mkdir -p $EV; LOG=$EV/clone_chain.log; : > $LOG
+echo "CN1 CLONE START $(date '+%H:%M:%S') | record blob $(cd $REPO && git hash-object auspac/model/consumption_joint.mod)" >> $LOG
+rm -rf $SCR; mkdir -p $C/archive $C/research/comparators
+rsync -a --exclude '*.log' --exclude 'ledger/' --exclude 'scenario/out/' $REPO/auspac/ $C/auspac/; cp -R $REPO/data $C/data
+cp $REPO/archive/au_pac.mod $C/archive/; cp -R $REPO/archive/aux $C/archive/aux
+rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' --exclude 'overlays/' $REPO/research/comparators/comparator_overlays_2026-09-29 $C/research/comparators/
+for RD in model_build/dd_twin_port/ecb_ladder_2026-09-02 comparators/standard_shocks_2026-08-19 model_build/programmes/dd_form_deployment_hardening_2026-09-28; do
+  [ -d $REPO/research/$RD ] && { mkdir -p $C/research/$(dirname $RD); rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' $REPO/research/$RD $C/research/$(dirname $RD)/; }
+done
+(cd $C && git init -q . 2>/dev/null); echo "clone ready $(date '+%H:%M:%S')" >> $LOG
+python3 $DB/apply_CN1.py --root $C/auspac >> $LOG 2>&1 || { echo "CN1 CLONE: STOP -- apply failed" >> $LOG; exit 1; }
+echo "---- $(date '+%H:%M:%S') PILOT in the clone" >> $LOG
+$M -batch "run('$C/auspac/run_pilot.m')" > $EV/clone_pilot.log 2>&1
+grep -q "PILOT: ABORTED" $EV/clone_pilot.log && { echo "PILOT: ABORTED (see clone_pilot.log)" >> $LOG; echo "CN1 CLONE: STOP $(date '+%H:%M:%S')" >> $LOG; exit 1; }
+grep -h "PILOT GATE" $C/auspac/gates/pilot_gate_report.txt 2>/dev/null | head -2 >> $LOG
+grep -h "apply_commodity_aud_income" $EV/clone_pilot.log | head -2 | cut -c1-200 >> $LOG
+echo "clone joint blob: $(cd $C && git hash-object auspac/model/consumption_joint.mod) | X_AU_EREF lines: $(grep -c X_AU_EREF $C/auspac/model/consumption_joint.mod)" >> $LOG
+echo "---- $(date '+%H:%M:%S') T0B (C-Q1, construction, purpose, sides)" >> $LOG
+$M -batch "addpath('$DB/tools'); cn1_t0b('$REPO/auspac', '$C/auspac', '$EV/t0b_clone.txt', 'clone before recalibration, vs the live record')" > $EV/clone_t0b.log 2>&1
+grep -h "C-Q1\|construction\|PURPOSE\|SIDE\|T0B: DONE" $EV/t0b_clone.txt >> $LOG 2>&1 || echo "T0B report missing (see clone_t0b.log)" >> $LOG
+grep -q "C-Q1 verdict: PASS" $EV/t0b_clone.txt 2>/dev/null || { echo "CN1 CLONE: STOP at C-Q1 $(date '+%H:%M:%S')" >> $LOG; exit 0; }
+echo "CN1 CLONE END $(date '+%H:%M:%S') | clone blob $(cd $C && git hash-object auspac/model/consumption_joint.mod)" >> $LOG
