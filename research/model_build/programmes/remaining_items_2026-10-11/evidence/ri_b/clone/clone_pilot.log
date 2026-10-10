@@ -1,0 +1,3308 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+=== PILOT step 1: data bridge ===
+build_dbase: NOMINAL anchor (§1.-79) — AU_I_GAP is now i_nom - ibar, not a real gap
+  ibar  1.3024 -> 1.0830 %/q (AR 0.985 toward i_ss 1.0491)
+  pibar 0.6432 -> 0.6996 %/q (AR 0.930, omega 0.30 toward pi_ss 0.6250)
+  AU_I_GAP  mean -0.1484 sd 0.4521   (the RETIRED real gap: mean +0.0000 sd 0.7335)
+  AU_PI_GAP mean +0.0355 sd 0.5794   corr(nominal gap, retired real gap) = +0.5945
+build_dbase ROW NL3-B1: exact vs retired u-gap max|d| 0.2852 pp, sd ratio 0.9357
+  M6S3 u_gap identity: corr(new, observed gap) +0.9377  sd 0.8095 -> 0.9656 pp  (ratio 1.1928)  max|d| 0.8691 pp
+build_dbase: supply construction record -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/data/supply_construction_report.txt
+build_dbase: AU_IAD_L import-content-weighted demand index (§1.-78)
+  weights  c 0.5146  ib_nm 0.1400  ib_m 0.0372  ih 0.0475  g 0.0833  x 0.1316  (sum 0.954268850682)
+  mean growth 0.8706%/q vs raw absorption 0.7987%/q over 134 common quarters
+build_dbase ROW N1.6c: AU_YHAT_NM_DEM normalised on the LAUNCH window: window mean -0.005666 (= AU_Y_GAP's -0.005666), full-sample mean +0.034272
+build_dbase ROW IG3: X_RES 96.11 of X 173.45 $bn at the last quarter (share 0.554); exact mining IO ratio at launch 0.88819 (smoothed 0.91718); mining buffer on history max |.| 1.42e-14 (farm withdrawn: 0) $bn over 134 obs; ESTIMATION target gap sd 0.0388
+build_dbase: M5 STEP D yhat_nm chain (DECISION_RULE_M5D.md)
+  AU_YHAT_NM sd 0.011606  vs AU_Y_GAP sd 0.010075  (ratio 1.15 — the P7 unit test)
+  corr(AU_YHAT_NM, AU_Y_GAP) = +0.3276   AU_YHAT_DOM sd 0.011257
+  inventory netting factors: ag +0.016344  mining +0.023216
+build_dbase: M5 STEP B+C TIER B non-market supply chain (GATE 2)
+  au_ig_tar_const = +0.2521592677  (DECLARED NORMALISATION, ig ECM level)
+  mean AU_YSTAR_NMK_G 0.007704/q vs mean diff(AU_YSTAR_L) 0.007360/q  (wedge +0.034441 pp/q)
+  AU_K_G_G sd 0.002663   the kappa_qk_g = 0.1079 public-capital channel is LIVE
+build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)
+  au_yhat_nmdem_const = +0.0881309498  (DECLARED NORMALISATION, fixed point in 8 iters)
+  AU_YHAT_NM_DEM   sd 0.032620  (AU_Y_GAP sd 0.010075 — SAME unit class, the P6 test)
+  AU_YHAT_NMK_GAP  sd 0.005618   AU_YHAT_DW_GAP sd 0.020216
+  GAP-STATIONARITY AU_Y_GAP         sd 0.010075  trend -0.000002/q    -0.03 pp over sample  sd(detrended) 0.010075  corr(AU_Y_GAP) +1.000
+  GAP-STATIONARITY AU_YHAT_NM       sd 0.011606  trend -0.000053/q    -0.71 pp over sample  sd(detrended) 0.011422  corr(AU_Y_GAP) +0.328
+  GAP-STATIONARITY AU_YHAT_NM_DEM   sd 0.032620  trend -0.000785/q   -10.44 pp over sample  sd(detrended) 0.012209  corr(AU_Y_GAP) +0.093
+  AU_IG            sd(dln) 0.103781   share of GDP at end 0.0399
+build_dbase IG5-D at 2026Q2: employment shares (ABS Labour Account) mining 0.0154 | non-market 0.3098 | farm 0.0284 | market 0.6464
+build_dbase: 134 obs 1993Q1..2026Q2 -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/data/dbase.mat
+  AU_IB_M    observed 1993Q1..2026Q2 (134 obs)
+  AU_PCOM_L  observed 1993Q1..2026Q2 (134 obs)
+  AU_I_GAP   observed 1993Q1..2026Q2 (134 obs)
+  AU_IB_NM   observed 1993Q1..2026Q2 (134 obs)
+  AU_RKB_GAP observed 1993Q2..2026Q2 (133 obs)
+  AU_IH      observed 1993Q1..2026Q2 (134 obs)
+  AU_N       observed 1993Q1..2026Q2 (134 obs)
+  AU_PQ      observed 1993Q1..2026Q2 (134 obs)
+  AU_COE     observed 1993Q1..2026Q2 (134 obs)
+  AU_PIW_GAP observed 1993Q2..2026Q2 (133 obs)
+  AU_I10Y_GAP observed 1993Q1..2026Q2 (134 obs)
+  AU_S_GAP   observed 1993Q1..2026Q2 (134 obs)
+  AU_W       observed 1993Q1..2026Q2 (134 obs)
+  AU_PIBAR   observed 1993Q1..2026Q2 (134 obs)
+  AU_PI_GAP  observed 1993Q2..2026Q2 (133 obs)
+  AU_X       observed 1993Q1..2026Q2 (134 obs)
+  AU_M       observed 1993Q1..2026Q2 (134 obs)
+  AU_WDR_L   observed 1993Q1..2026Q2 (134 obs)
+  AU_YHAT_US observed 1993Q1..2026Q2 (134 obs)
+  AU_ABS     observed 1993Q1..2026Q2 (134 obs)
+  AU_IAD_L   observed 1993Q1..2026Q2 (134 obs)
+  AU_G       observed 1993Q1..2026Q2 (134 obs)
+  AU_U       observed 1993Q1..2026Q2 (134 obs)
+  AU_U_GAP   observed 1993Q1..2026Q2 (134 obs)
+  AU_Y_GAP   observed 1993Q1..2026Q2 (134 obs)
+  AU_LFP_GAP observed 1993Q1..2026Q2 (134 obs)
+  AU_H_GAP   observed 1993Q1..2026Q2 (134 obs)
+  AU_N_LEVEL observed 1993Q1..2026Q2 (134 obs)
+  AU_K       observed 1993Q1..2026Q2 (134 obs)
+  AU_ELS_L   observed 1993Q1..2026Q2 (134 obs)
+  AU_NSTAR_L observed 1993Q1..2026Q2 (134 obs)
+  AU_YSTAR_L observed 1993Q1..2026Q2 (134 obs)
+  AU_PROD_TR observed 1993Q1..2026Q2 (134 obs)
+  AU_NSUP_L  observed 1993Q1..2026Q2 (134 obs)
+  AU_LSUP_L  observed 1993Q1..2026Q2 (134 obs)
+  AU_EFF_L   observed 1993Q1..2026Q2 (134 obs)
+  AU_UBAR    observed 1993Q1..2026Q2 (134 obs)
+  AU_POP_L   observed 1993Q1..2026Q2 (134 obs)
+  AU_HD_GAP  observed 1993Q2..2026Q2 (133 obs)
+  AU_KB_NM   observed 1993Q1..2026Q2 (134 obs)
+  AU_WDR_DD  observed 1993Q2..2026Q2 (133 obs)
+  AU_WDR_CAP observed 1993Q2..2026Q2 (133 obs)
+  AU_QN_NM_L observed 1993Q2..2026Q2 (133 obs)
+  AU_IG      observed 1993Q1..2026Q2 (134 obs)
+  AU_IAD_E_L observed 1993Q1..2026Q2 (134 obs)
+  AU_Q_NM_DEM_L observed 1993Q2..2026Q2 (133 obs)
+  AU_YHAT_NM_DEM observed 1993Q2..2026Q2 (133 obs)
+=== PILOT step 2: DESIGN II mint on the production 23-state companion ===
+Note: 1 warning(s) encountered in the preprocessor
+consumption_design2: mint report written to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/consumption_design2_mint.txt
+
+AUSPAC DESIGN II mint — composite pac_target_info on the production 23-state companion
+block: consumption_design2 (auspac/blocks) | companion: esat_consumption, parameters verbatim
+frozen-literal source: archive/au_pac.mod (read-only)
+run stamp: 2026-10-11 08:53:44 | au_pac.mod mtime: 2026-10-07 08:58:40
+
+LEG 1 compile: PASS (34 endo, 23 exo, 119 params)
+        companion members = 24, components = 2
+        component 1: c_star   kind=dd
+        component 2: c_hat    kind=ll
+
+LEG 2 initialize + mint: PASS (trend = Fix-B driftless RW in levels, the
+      aux_consumption_dd.mod eq_cstar vintage, as a direct var_model member)
+
+--- component 1 (c_star, kind dd) : 25 h-parameters ---
+  [shape caveat: this file ships trend-entry idiom C (level member, kind dd) because
+   it reproduces aux_consumption_dd.mod's leg-B mint exactly. The loading below is on
+   a LEVEL. See the .mod header and probes/trend_entry_probe_report.txt — the estimable
+   block consumption.mod ships idiom A instead, and must.]
+  h_pac_c_component1_var_c_star_lag_1                      = +0.9181182187881258
+  (24 of 25 are exactly zero)
+  growth-neutrality correction                             = +0.0718817812118743
+
+--- component 2 (c_hat, kind ll) : 25 h-parameters ---
+  h_pac_c_component2_constant                              = +0.0000146168832613
+  h_pac_c_component2_var_g_gap_lag_1                       = +0.0008057558498323
+  h_pac_c_component2_var_s_gap_lag_1                       = +0.0002766817366719
+  h_pac_c_component2_var_s_gap_lag_lag_1                   = -0.0004985793024910
+  h_pac_c_component2_var_yhat_nm_lag_1                     = +0.0163439845261991
+  h_pac_c_component2_var_q_m_gap_lag_1                     = +0.0030586813867827
+  h_pac_c_component2_var_yhat_nmk_gap_lag_1                = +0.0029036090427275
+  h_pac_c_component2_var_yhat_dw_gap_lag_1                 = +0.0046741684766123
+  h_pac_c_component2_var_i_gap_lag_1                       = -0.0020213363799273
+  h_pac_c_component2_var_i_gap_lag_lag_1                   = +0.0000000000000000
+  h_pac_c_component2_var_pi_au_gap_lag_1                   = +0.0006292627005450
+  h_pac_c_component2_var_u_gap_lag_1                       = +0.0001990224454602
+  h_pac_c_component2_var_yhat_us_lag_1                     = +0.0010790511814750
+  h_pac_c_component2_var_pi_us_gap_lag_1                   = +0.0000000000000000
+  h_pac_c_component2_var_ibar_lag_1                        = +0.0000000000000000
+  h_pac_c_component2_var_pibar_au_lag_1                    = -0.0000347185951813
+  h_pac_c_component2_var_pibar_us_lag_1                    = +0.0000000000000000
+  h_pac_c_component2_var_piQ_lag_1                         = -0.0000002959920823
+  h_pac_c_component2_var_pi_m_lag_1                        = +0.0000116275740456
+  h_pac_c_component2_var_dln_pcom_lag_1                    = +0.0000034108417202
+  h_pac_c_component2_var_tau_PAYG_gap_lag_1                = -0.0372160066937631
+  h_pac_c_component2_var_wt_H_real_gap_lag_1               = +0.0000000000000000
+  h_pac_c_component2_var_yh_ratio_hat_lag_1                = +0.1129662637657012
+  h_pac_c_component2_var_c_hat_lag_1                       = +0.0000000000000000
+  h_pac_c_component2_var_c_star_lag_1                      = +0.0000000000000000
+  growth-neutrality parameter declared for the ll component: false
+
+WALL A  all component h-vectors finite AND dd growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen ll vector (24 literals parsed from au_pac.mod)
+coefficient                                      Design II component2      frozen au_pac.mod     abs diff
+h_pac_c_constant                                  +0.0000146168832613    +0.0000146168832613    2.439e-17
+h_pac_c_var_g_gap_lag_1                           +0.0008057558498323    +0.0008057558498323    3.101e-17
+h_pac_c_var_s_gap_lag_1                           +0.0002766817366719    +0.0002766817366719    4.483e-17
+h_pac_c_var_s_gap_lag_lag_1                       -0.0004985793024910    -0.0004985793024910    8.674e-19
+h_pac_c_var_yhat_nm_lag_1                         +0.0163439845261991    +0.0163439845261991    4.510e-17
+h_pac_c_var_q_m_gap_lag_1                         +0.0030586813867827    +0.0030586813867827    2.429e-17
+h_pac_c_var_yhat_nmk_gap_lag_1                    +0.0029036090427275    +0.0029036090427275    1.821e-17
+h_pac_c_var_yhat_dw_gap_lag_1                     +0.0046741684766123    +0.0046741684766123    6.939e-18
+h_pac_c_var_i_gap_lag_1                           -0.0020213363799273    -0.0020213363799273    1.821e-17
+h_pac_c_var_i_gap_lag_lag_1                       +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_pi_au_gap_lag_1                       +0.0006292627005450    +0.0006292627005450    4.716e-17
+h_pac_c_var_u_gap_lag_1                           +0.0001990224454602    +0.0001990224454602    4.104e-17
+h_pac_c_var_yhat_us_lag_1                         +0.0010790511814750    +0.0010790511814750    2.342e-17
+h_pac_c_var_pi_us_gap_lag_1                       +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_ibar_lag_1                            +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_pibar_au_lag_1                        -0.0000347185951813    -0.0000347185951813    3.701e-17
+h_pac_c_var_pibar_us_lag_1                        +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_piQ_lag_1                             -0.0000002959920823    -0.0000002959920823    3.583e-18
+h_pac_c_var_pi_m_lag_1                            +0.0000116275740456    +0.0000116275740456    3.829e-19
+h_pac_c_var_dln_pcom_lag_1                        +0.0000034108417202    +0.0000034108417202    2.544e-17
+h_pac_c_var_tau_PAYG_gap_lag_1                    -0.0372160066937631    -0.0372160066937631    4.163e-17
+h_pac_c_var_wt_H_real_gap_lag_1                   +0.0000000000000000    +0.0000000000000000    0.000e+00
+h_pac_c_var_yh_ratio_hat_lag_1                    +0.1129662637657012    +0.1129662637657012    0.000e+00
+h_pac_c_var_c_hat_lag_1                           +0.0000000000000000    +0.0000000000000000    0.000e+00
+
+  matched 24 of 24 frozen literals; 1 component2 parameters have no frozen auspac:
+    h_pac_c_component2_var_c_star_lag_1 = +0.0000000000000000
+  0 frozen literals have no component2 auspac: 
+
+WALL B  ll component reproduces the frozen ll vector: worst |diff| = 4.716e-17 on h_pac_c_var_pi_au_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_c = 0.2500 (production value 0.2006), then restore
+  dd  component max|delta| = 1.690920e-02 (must MOVE)
+  ll  component max|delta| = 4.383425e-02 (must MOVE)
+  growth-neutrality        +0.0718817812118743 -> +0.0549725834957172
+  round trip back to b0_c = 0.2006: max|delta| vs the headline mint = 0.000e+00
+
+WALL C  re-mint bites (negative control) : true | bit-exact round trip : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts) ---
+pac_c-expression.inc: ABSENT
+pac_c-growth-neutrality-correction.inc: ABSENT
+pac.print on this composite target: FAILS — Index in position 2 exceeds array bounds. Index must not exceed 1. (shipped-code limitation, guarded)
+
+DESIGN II MINT: ALL PASS
+=== PILOT step 2b: STEP 5 — Design II across the other FIVE production companions ===
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(business_inv_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/business_inv_nm_design2_mint.txt
+
+AUSPAC DESIGN II mint — business_inv_nm (register §1.-76 Step 5)
+generated from archive/aux/aux_business_inv_nm.mod (read-only) | companion esat_business_inv | pac pac_ib_nm | form DESIGN2
+run stamp: 2026-10-11 08:53:45 | au_pac.mod mtime: 2026-10-07 08:58:40
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  sigma_nm = 0.5366 LIVE on rKB_hat, and AUSPAC already ships an estimable composite here (blocks/business_inv.mod). DESIGN II.
+
+LEG 1 compile: PASS (34 endo, 22 exo, 111 params)
+        companion members = 23
+        component 1: d2_star    kind=dd
+        component 2: ib_hat     kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 24 h-parameters, max|h| = 5.292781e-01 ---
+  growth-neutrality correction = +0.0307218699075408
+
+--- component 2 (ib_hat, kind ll) : 24 h-parameters ---
+  19 of 24 nonzero; max|h| = 7.354534e-02
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (23 h_pac_ib_nm_* literals parsed from au_pac.mod)
+  h_pac_ib_nm_constant                                 mint -0.0000037259633819  frozen -0.0000037259633819  |d| 2.115e-17
+  h_pac_ib_nm_var_g_gap_lag_1                          mint +0.0006152310111101  frozen +0.0006152310111101  |d| 2.288e-17
+  h_pac_ib_nm_var_s_gap_lag_1                          mint -0.0000892636806958  frozen -0.0000892636806958  |d| 9.704e-18
+  h_pac_ib_nm_var_s_gap_lag_lag_1                      mint +0.0001462392935397  frozen +0.0001462392935397  |d| 2.122e-17
+  h_pac_ib_nm_var_yhat_nm_lag_1                        mint +0.0137395353456846  frozen +0.0137395353456846  |d| 2.082e-17
+  h_pac_ib_nm_var_q_m_gap_lag_1                        mint -0.0002589112392858  frozen -0.0002589112392858  |d| 4.234e-17
+  h_pac_ib_nm_var_yhat_nmk_gap_lag_1                   mint -0.0004552298813583  frozen -0.0004552298813583  |d| 2.841e-17
+  h_pac_ib_nm_var_yhat_dw_gap_lag_1                    mint -0.0002428981197214  frozen -0.0002428981197214  |d| 4.554e-18
+  h_pac_ib_nm_var_i_gap_lag_1                          mint -0.0075995115426382  frozen -0.0075995115426382  |d| 2.602e-17
+  h_pac_ib_nm_var_i_gap_lag_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_pi_au_gap_lag_1                      mint -0.0002026529086212  frozen -0.0002026529086212  |d| 3.575e-17
+  h_pac_ib_nm_var_u_gap_lag_1                          mint +0.0735453385921173  frozen +0.0735453385921172  |d| 6.939e-17
+  h_pac_ib_nm_var_yhat_us_lag_1                        mint -0.0002971987516617  frozen -0.0002971987516617  |d| 4.082e-17
+  h_pac_ib_nm_var_pi_us_gap_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_ibar_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_pibar_au_lag_1                       mint +0.0000094298694810  frozen +0.0000094298694810  |d| 4.564e-17
+  h_pac_ib_nm_var_pibar_us_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_nm_var_piQ_lag_1                            mint +0.0000000832567343  frozen +0.0000000832567343  |d| 4.103e-17
+  h_pac_ib_nm_var_pi_m_lag_1                           mint -0.0000035515848043  frozen -0.0000035515848043  |d| 1.550e-18
+  h_pac_ib_nm_var_dln_pcom_lag_1                       mint -0.0000010324330384  frozen -0.0000010324330384  |d| 2.914e-17
+  h_pac_ib_nm_var_tau_CIT_gap_lag_1                    mint -0.0006340071725703  frozen -0.0006340071725703  |d| 3.383e-17
+  h_pac_ib_nm_var_ib_hat_lag_1                         mint +0.0236578056710401  frozen +0.0236578056710401  |d| 3.123e-17
+  h_pac_ib_nm_var_rKB_hat_lag_1                        mint -0.0067812729066146  frozen -0.0067812729066146  |d| 3.036e-17
+
+  matched 23 of 23 frozen literals; 1 minted parameters have no frozen auspac
+    h_pac_ib_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted auspac: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 6.939e-17 on h_pac_ib_nm_var_u_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_ib = 0.194000 (production 0.096000), then restore
+  component-1 max|delta| = 3.061344e-02 (must MOVE)
+  component-2 max|delta| = 5.426849e-02 (must MOVE)
+  growth-neutrality +0.0307218699075408 -> +0.0001084343327487
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 1.487865e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT BUSINESS_INV_NM: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(housing_inv): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/housing_inv_design2_mint.txt
+
+AUSPAC DESIGN II mint — housing_inv (register §1.-76 Step 5)
+generated from archive/aux/aux_housing_inv.mod (read-only) | companion esat_housing_inv | pac pac_ih | form DESIGN2
+run stamp: 2026-10-11 08:53:46 | au_pac.mod mtime: 2026-10-07 08:58:40
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  a_ih_i = a_ih_pi = a_ih_u = 0 but a_ih_uc/a_ih_hd/a_ih_ph/a_ih_pnew LIVE (§1.-73) — housing-specific content, which is why the read must be per block.
+
+LEG 1 compile: PASS (32 endo, 20 exo, 102 params)
+        companion members = 21
+        component 1: d2_star    kind=dd
+        component 2: ih_hat     kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 22 h-parameters, max|h| = 9.024916e-01 ---
+  growth-neutrality correction = +0.0366084064261801
+
+--- component 2 (ih_hat, kind ll) : 22 h-parameters ---
+  17 of 22 nonzero; max|h| = 1.275748e-01
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (21 h_pac_ih_* literals parsed from au_pac.mod)
+  h_pac_ih_constant                                    mint +0.0000099979114840  frozen +0.0000099979114840  |d| 2.618e-17
+  h_pac_ih_var_g_gap_lag_1                             mint +0.0023463089719838  frozen +0.0023463089719838  |d| 2.168e-17
+  h_pac_ih_var_s_gap_lag_1                             mint +0.0003349311249936  frozen +0.0003349311249936  |d| 4.667e-17
+  h_pac_ih_var_s_gap_lag_lag_1                         mint -0.0004810966133024  frozen -0.0004810966133024  |d| 4.380e-17
+  h_pac_ih_var_yhat_nm_lag_1                           mint +0.0645744400159583  frozen +0.0645744400159583  |d| 1.388e-17
+  h_pac_ih_var_q_m_gap_lag_1                           mint +0.0120333505034030  frozen +0.0120333505034030  |d| 2.949e-17
+  h_pac_ih_var_yhat_nmk_gap_lag_1                      mint +0.0125233485714733  frozen +0.0125233485714733  |d| 1.561e-17
+  h_pac_ih_var_yhat_dw_gap_lag_1                       mint +0.0149382959050726  frozen +0.0149382959050726  |d| 1.561e-17
+  h_pac_ih_var_i_gap_lag_1                             mint -0.0029177444611920  frozen -0.0029177444611920  |d| 2.645e-17
+  h_pac_ih_var_i_gap_lag_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_pi_au_gap_lag_1                         mint +0.0008411663544015  frozen +0.0008411663544015  |d| 4.120e-18
+  h_pac_ih_var_u_gap_lag_1                             mint +0.0172158585740834  frozen +0.0172158585740834  |d| 3.123e-17
+  h_pac_ih_var_yhat_us_lag_1                           mint +0.0029544608926899  frozen +0.0029544608926899  |d| 2.125e-17
+  h_pac_ih_var_pi_us_gap_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_ibar_lag_1                              mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_pibar_au_lag_1                          mint -0.0000289412687803  frozen -0.0000289412687803  |d| 4.372e-17
+  h_pac_ih_var_pibar_us_lag_1                          mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ih_var_piQ_lag_1                               mint -0.0000002665491745  frozen -0.0000002665491745  |d| 3.211e-17
+  h_pac_ih_var_pi_m_lag_1                              mint +0.0000132111595804  frozen +0.0000132111595804  |d| 3.395e-17
+  h_pac_ih_var_dln_pcom_lag_1                          mint +0.0000037553367750  frozen +0.0000037553367750  |d| 4.643e-17
+  h_pac_ih_var_ih_hat_lag_1                            mint +0.1275747978398046  frozen +0.1275747978398046  |d| 0.000e+00
+
+  matched 21 of 21 frozen literals; 1 minted parameters have no frozen auspac
+    h_pac_ih_component2_var_d2_star_lag_1
+  0 frozen literals have no minted auspac: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.667e-17 on h_pac_ih_var_s_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_ih = 0.496100 (production 0.297400), then restore
+  component-1 max|delta| = 2.245571e-02 (must MOVE)
+  component-2 max|delta| = 1.453274e-01 (must MOVE)
+  growth-neutrality +0.0366084064261801 -> +0.0141526915249411
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 6.957850e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT HOUSING_INV: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(employment_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/employment_nm_design2_mint.txt
+
+AUSPAC DESIGN II mint — employment_nm (register §1.-76 Step 5)
+generated from archive/aux/aux_employment_nm.mod (read-only) | companion esat_employment | pac pac_n_nm | form DESIGN2
+run stamp: 2026-10-11 08:53:46 | au_pac.mod mtime: 2026-10-07 08:58:40
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  a_n_y = 0.257 on yhat_nm. §1.-73 ruled this block SIMPLE + a NAMED DEBT because AUSPAC could not construct an output gap; §1.-75 paid the debt and §1.-76 made the gap structural. The MINT was always Design II — the companion carries the state whatever AUSPAC can build.
+
+LEG 1 compile: PASS (35 endo, 21 exo, 108 params)
+        companion members = 22
+        component 1: d2_star    kind=dd
+        component 2: n_hat      kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 23 h-parameters, max|h| = 7.496257e-01 ---
+  growth-neutrality correction = -0.0040257151907213
+
+--- component 2 (n_hat, kind ll) : 23 h-parameters ---
+  18 of 23 nonzero; max|h| = 5.880900e-01
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (22 h_pac_n_nm_* literals parsed from au_pac.mod)
+  h_pac_n_nm_constant                                  mint -0.0000010793826528  frozen -0.0000010793826528  |d| 7.438e-18
+  h_pac_n_nm_var_g_gap_lag_1                           mint +0.0020988860120775  frozen +0.0020988860120775  |d| 9.541e-18
+  h_pac_n_nm_var_s_gap_lag_1                           mint -0.0000275115253092  frozen -0.0000275115253092  |d| 3.096e-17
+  h_pac_n_nm_var_s_gap_lag_lag_1                       mint +0.0000470395752469  frozen +0.0000470395752469  |d| 1.559e-17
+  h_pac_n_nm_var_yhat_nm_lag_1                         mint +0.1603497095945069  frozen +0.1603497095945069  |d| 2.776e-17
+  h_pac_n_nm_var_q_m_gap_lag_1                         mint +0.0000071540473539  frozen +0.0000071540473539  |d| 1.787e-18
+  h_pac_n_nm_var_yhat_nmk_gap_lag_1                    mint +0.0000485700337045  frozen +0.0000485700337045  |d| 2.566e-17
+  h_pac_n_nm_var_yhat_dw_gap_lag_1                     mint -0.0000213385305355  frozen -0.0000213385305355  |d| 4.683e-17
+  h_pac_n_nm_var_i_gap_lag_1                           mint -0.0002835218578826  frozen -0.0002835218578826  |d| 6.072e-18
+  h_pac_n_nm_var_i_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_pi_au_gap_lag_1                       mint +0.0003172880649656  frozen +0.0003172880649656  |d| 7.535e-18
+  h_pac_n_nm_var_u_gap_lag_1                           mint -0.0006541495638748  frozen -0.0006541495638748  |d| 8.999e-18
+  h_pac_n_nm_var_yhat_us_lag_1                         mint +0.0002163140848532  frozen +0.0002163140848532  |d| 2.214e-17
+  h_pac_n_nm_var_pi_us_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_ibar_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_pibar_au_lag_1                        mint +0.0000007955644504  frozen +0.0000007955644504  |d| 3.379e-17
+  h_pac_n_nm_var_pibar_us_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_n_nm_var_piQ_lag_1                             mint +0.0000000050528927  frozen +0.0000000050528927  |d| 4.705e-17
+  h_pac_n_nm_var_pi_m_lag_1                            mint +0.0000009263949015  frozen +0.0000009263949015  |d| 2.726e-17
+  h_pac_n_nm_var_dln_pcom_lag_1                        mint +0.0000001769497401  frozen +0.0000001769497401  |d| 1.042e-17
+  h_pac_n_nm_var_dln_pop_bar_lag_1                     mint +0.5880899920037916  frozen +0.5880899920037916  |d| 0.000e+00
+  h_pac_n_nm_var_n_hat_lag_1                           mint +0.3224578973693139  frozen +0.3224578973693139  |d| 0.000e+00
+
+  matched 22 of 22 frozen literals; 1 minted parameters have no frozen auspac
+    h_pac_n_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted auspac: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.705e-17 on h_pac_n_nm_var_piQ_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_n = 0.805100 (production 0.503400), then restore
+  component-1 max|delta| = 8.396976e-03 (must MOVE)
+  component-2 max|delta| = 2.811848e-01 (must MOVE)
+  growth-neutrality -0.0040257151907213 -> -0.0124226909522878
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 7.703092e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT EMPLOYMENT_NM: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(pQ_nm): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/pQ_nm_design2_mint.txt
+
+AUSPAC DESIGN II mint — pQ_nm (register §1.-76 Step 5)
+generated from archive/aux/aux_pQ_nm.mod (read-only) | companion esat_pQ | pac pac_pQ_nm | form DESIGN2
+run stamp: 2026-10-11 08:53:47 | au_pac.mod mtime: 2026-10-07 08:58:40
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  EVERY loading live, a_pQ_w = 0.4367 dominant (§1.-73). The strongest precondition read of the six.
+
+LEG 1 compile: PASS (33 endo, 22 exo, 111 params)
+        companion members = 23
+        component 1: d2_star    kind=dd
+        component 2: piQ_hat    kind=ll
+LEG 2 initialize + mint: PASS
+
+--- component 1 (d2_star, kind dd) : 24 h-parameters, max|h| = 6.846970e-01 ---
+  growth-neutrality correction = +0.0116030441554685
+
+--- component 2 (piQ_hat, kind ll) : 24 h-parameters ---
+  19 of 24 nonzero; max|h| = 7.881480e-02
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (23 h_pac_pQ_nm_* literals parsed from au_pac.mod)
+  h_pac_pQ_nm_constant                                 mint +0.0001503996244054  frozen +0.0001503996244054  |d| 6.017e-18
+  h_pac_pQ_nm_var_g_gap_lag_1                          mint +0.0019221395380803  frozen +0.0019221395380803  |d| 3.946e-17
+  h_pac_pQ_nm_var_s_gap_lag_1                          mint +0.0084854998675737  frozen +0.0084854998675737  |d| 4.163e-17
+  h_pac_pQ_nm_var_s_gap_lag_lag_1                      mint -0.0103512568889333  frozen -0.0103512568889333  |d| 3.990e-17
+  h_pac_pQ_nm_var_yhat_nm_lag_1                        mint +0.0788148019497620  frozen +0.0788148019497620  |d| 4.163e-17
+  h_pac_pQ_nm_var_q_m_gap_lag_1                        mint +0.0134882500508720  frozen +0.0134882500508720  |d| 1.735e-17
+  h_pac_pQ_nm_var_yhat_nmk_gap_lag_1                   mint +0.0154527066661293  frozen +0.0154527066661293  |d| 2.776e-17
+  h_pac_pQ_nm_var_yhat_dw_gap_lag_1                    mint +0.0139808871553540  frozen +0.0139808871553540  |d| 1.388e-17
+  h_pac_pQ_nm_var_i_gap_lag_1                          mint -0.0066837459502380  frozen -0.0066837459502380  |d| 3.209e-17
+  h_pac_pQ_nm_var_i_gap_lag_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_pi_au_gap_lag_1                      mint +0.0209690709232338  frozen +0.0209690709232338  |d| 2.429e-17
+  h_pac_pQ_nm_var_u_gap_lag_1                          mint +0.0249558259900370  frozen +0.0249558259900370  |d| 4.163e-17
+  h_pac_pQ_nm_var_yhat_us_lag_1                        mint +0.0020844263223565  frozen +0.0020844263223565  |d| 1.605e-17
+  h_pac_pQ_nm_var_pi_us_gap_lag_1                      mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_ibar_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_pibar_au_lag_1                       mint -0.0005545872590311  frozen -0.0005545872590311  |d| 2.591e-17
+  h_pac_pQ_nm_var_pibar_us_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_pQ_nm_var_piQ_lag_1                            mint -0.0000054030568850  frozen -0.0000054030568850  |d| 3.991e-18
+  h_pac_pQ_nm_var_pi_m_lag_1                           mint +0.0003193509168675  frozen +0.0003193509168675  |d| 8.457e-18
+  h_pac_pQ_nm_var_dln_pcom_lag_1                       mint +0.0000888381829132  frozen +0.0000888381829132  |d| 3.265e-17
+  h_pac_pQ_nm_var_pi_w_gap_lag_1                       mint +0.0533871447053588  frozen +0.0533871447053588  |d| 0.000e+00
+  h_pac_pQ_nm_var_tau_GST_gap_lag_1                    mint +0.0144757242650596  frozen +0.0144757242650596  |d| 3.123e-17
+  h_pac_pQ_nm_var_piQ_hat_lag_1                        mint +0.0332475666089975  frozen +0.0332475666089975  |d| 1.388e-17
+
+  matched 23 of 23 frozen literals; 1 minted parameters have no frozen auspac
+    h_pac_pQ_nm_component2_var_d2_star_lag_1
+  0 frozen literals have no minted auspac: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.163e-17 on h_pac_pQ_nm_var_s_gap_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_pQ = 0.436550 (production 0.257700), then restore
+  component-1 max|delta| = 1.510707e-02 (must MOVE)
+  component-2 max|delta| = 7.869559e-02 (must MOVE)
+  growth-neutrality +0.0116030441554685 -> -0.0035040274654916
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  companion lambda_q 0.676900 -> 0.575365
+  h-vector max|delta| = 6.165547e-03 (must MOVE, wall 1e-8)
+  growth-neutrality   |delta| = 0.000000e+00 (must be EXACTLY 0)
+  restore: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL D  GN is companion-independent AND the perturbation demonstrably bites : true
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT PQ_NM: ALL PASS
+Note: 1 warning(s) encountered in the preprocessor
+design2_mint(business_inv_m): report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/business_inv_m_design2_mint.txt
+
+AUSPAC DESIGN II mint — business_inv_m (register §1.-76 Step 5)
+generated from archive/aux/aux_business_inv_m.mod (read-only) | companion esat_business_inv_m | pac pac_ib_m | form SIMPLE
+run stamp: 2026-10-11 08:53:47 | au_pac.mod mtime: 2026-10-07 08:58:40
+
+PRECONDITION READ (§1.-72/-73, off the compiled model):
+  sigma_ibm = 0 — the target is theta_ibm_cf*(cf_ibm_gap/100) + ln_Leff_cyc and carries NO stationary gap. SIMPLE, kind dl DECLARED not inferred (§1.-46: dl can never be inferred). A kind-ll component here would be the Check J failure mode.
+
+LEG 1 compile: PASS (27 endo, 20 exo, 78 params)
+        companion members = 22
+        SIMPLE target, kind = dl (declared, not inferred — §1.-46)
+LEG 2 initialize + mint: PASS
+
+--- component 1 (the single vector, kind dl) : 23 h-parameters, max|h| = 1.269000e-01 ---
+  growth-neutrality correction = NaN
+
+WALL A  all minted h finite AND growth-neutrality finite/nonzero : true
+
+LEG 3 reconciliation vs the frozen vector (23 h_pac_ib_m_* literals parsed from au_pac.mod)
+  h_pac_ib_m_constant                                  mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_g_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_s_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_s_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_nm_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_q_m_gap_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_nmk_gap_lag_1                    mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_dw_gap_lag_1                     mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_i_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_i_gap_lag_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pi_au_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_u_gap_lag_1                           mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_yhat_us_lag_1                         mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pi_us_gap_lag_1                       mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_ibar_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pibar_au_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pibar_us_lag_1                        mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_piQ_lag_1                             mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_pi_m_lag_1                            mint +0.0000000000000000  frozen +0.0000000000000000  |d| 0.000e+00
+  h_pac_ib_m_var_dln_pcom_lag_1                        mint +0.0010388440078283  frozen +0.0010388440078283  |d| 4.597e-17
+  h_pac_ib_m_var_pcom_gap_lag_1                        mint +0.0008119812457211  frozen +0.0008119812457211  |d| 4.066e-17
+  h_pac_ib_m_var_pcom_bar_lag_1                        mint +0.0012625281000000  frozen +0.0012625281000000  |d| 2.168e-19
+  h_pac_ib_m_var_ib_m_hat_lag_1                        mint -0.1269000000000000  frozen -0.1269000000000000  |d| 0.000e+00
+
+  matched 23 of 23 frozen literals; 0 minted parameters have no frozen auspac
+  0 frozen literals have no minted auspac: 
+
+WALL B  reproduces the frozen vector, BIJECTIVELY, at bit level:
+        worst |diff| = 4.597e-17 on h_pac_ib_m_var_dln_pcom_lag_1 (wall 1e-12) : true
+
+LEG 4 negative control: re-mint at b0_ibm = 0.240350 (production 0.126900), then restore
+  component-1 max|delta| = 1.134500e-01 (must MOVE)
+  round trip: max|delta| vs the headline mint = 0.000e+00 (must be EXACTLY 0)
+WALL C  re-mint bites : true | bit-exact round trip : true
+
+--- LEG 5: growth neutrality is COMPANION-INDEPENDENT --------------------
+  SKIPPED: lambda_q absent from this companion, or no GN scalar to test.
+
+--- unrolled PAC expectation (from the generated .inc artefacts; pac.print CRASHES
+    on a composite target and is stripped by the generator) ---
+
+DESIGN II MINT BUSINESS_INV_M: ALL PASS
+step5: report -> /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/ribc/AUSPAC/auspac/blocks/step5_belief_layer_report.txt
+
+AUSPAC STEP 5 — the Design II belief layer across ALL SIX production PAC blocks
+register §1.-76. run stamp: 2026-10-11 08:53:48
+
+block            form         c1     c2 frozen  worst|diff|    verdict
+consumption      design2      25     25     24    4.716e-17       true
+business_inv_nm  design2      24     24     23    6.939e-17       true
+housing_inv      design2      22     22     21    4.667e-17       true
+employment_nm    design2      23     23     22    4.705e-17       true
+pQ_nm            design2      24     24     23    4.163e-17       true
+business_inv_m   simple       23     23     23    4.597e-17       true
+
+--- WHAT THE SIX ESTABLISH JOINTLY, and could not establish one at a time -----
+
+(1) THE BELIEF LAYER IS NOT A CONSUMPTION RESULT. §1.-71 ratified Design II on one
+    companion. A single block cannot distinguish "the composite target preserves the
+    forward transmission" from "this companion happens to be block-diagonal in a way
+    that makes it work". Six companions with different state sets, different member
+    counts and different target economics do.
+
+(2) THE MINTED h-VECTOR IS INVARIANT TO THE HOST'S ERROR-CORRECTION EXPRESSION, and
+    that had never been tested. blocks/consumption_design2.mod ships the §1.-71 host
+    form, ec*(pac_target_nonstationary(...) - level(-1)); the five generated units ship
+    the §1.-74 CORRECTED form, ec*(TARGET(-1) - level(-1)). Both reproduce their frozen
+    literals bijectively at bit level. pac-tools/hVectors.m says the mint reads {ec
+    speed, ar lag, discount} and the companion and NEVER the EC's target expression;
+    this is that claim measured rather than read. It also means the §1.-74 defect was
+    purely a SIMULATION defect — the expectation was always right, the error correction
+    was pointed at the wrong object.
+
+(3) MINING IS THE CONTROL, and it is the reason this is a reading and not a policy.
+    Five blocks read LIVE and take a composite; mining reads DEAD (sigma_ibm = 0) and
+    takes a SIMPLE kind-dl target. If every block took a composite, the precondition
+    would be decorative. It is not: one of the six comes out the other way.
+
+--- WHAT THIS DOES NOT ESTABLISH ------------------------------------------
+These are MINT units, never cherrypicked and never simulated. They establish that the
+composite machinery reproduces production's forward transmission on production's own
+companions. They do NOT put a 23-state gap-space companion inside AUSPAC: those
+states are model-internal by design (production's insulated belief VAR), so host NLS
+against them stays impossible until every block producing them migrates AND AUSPAC
+grows the states themselves. AUSPAC's estimable blocks still run 2-4 state reduced
+companions fitted on bridge data, and §1.-72's measurement of what that costs
+(yh_ratio_hat alone is 54.6% of consumption's expectation and has no auspac state)
+stands unchanged. Step 5 closes the DESIGN question, not the STATE question.
+
+STEP 5 BELIEF LAYER: ALL PASS
+=== PILOT step 3: consumption block estimation (composite target) ===
+consumption ROW NL4-E2d CONTROL C-D: max relative wedge 1.0489e-02 (bar 4.1043e-03), max level wedge 5.1540e+00
+STEP L2 consumption: AU_DLN_C named; std 0.016763 over 133 obs. ITEM B: production's rent leg chi_csup*s_crent = 0.217552 is now PORTED (sd 2.991767e-04, 1.78 % of consumption-growth sd)
+P57 AU_WB_L re-centred: launch value -3.129978 -> level at launch +0.000e+00
+P53 wage-bill object on dbase: mean raw +0.00828, mean NET of trend +0.00049 (K6 wall 1e-3)
+Note: 1 warning(s) encountered in the preprocessor
+
+
+                       OLS Estimation of equation 'AU_HH_OCOR_TARGET'
+
+    Dependent Variable: AU_HH_COR_tmp
+    No. Independent Variables: 1
+    Observations: 125 from 1995Q2 to 2026Q2
+
+                                   Estimates          t-statistic          Std. Error   
+                                ________________    ________________    ________________
+
+    au_consumption_tar_const            -0.52882             -124.29           0.0042546
+
+    R^2: 0.969791
+    R^2 Adjusted: 0.969791
+    s^2: 0.002263
+    Durbin-Watson: 0.178335
+________________________________________________________________________________________
+
+consumption ROW NL4-E2d CONTROL C-D (Delta-const): new -0.5288225705 - old -0.5321686355 = 0.00334606; expected on the same sample 0.00313730 (T0 printout 0.00312088, a different window)
+
+
+                                   SUR Estimation
+
+    Model name: AU_HH_OCOR_L
+    No. Equations: 1
+    No. Independent Variables: 2
+    Observations: 123
+                           Estimates          t-statistic          Std. Error   
+                        ________________    ________________    ________________
+
+    au_hh_ocor_drift           0.0060396              6.6351          0.00091025
+    au_hh_ocor_ar_L1            0.098373               1.096            0.089754
+
+    R^2: 0.009672
+    R^2 Adjusted: 0.001487
+    s^2: 0.000058
+    Durbin-Watson: 1.923325
+________________________________________________________________________________
+
+C-T16b: all 13 written AU_PV_YH coefficients re-derived from the compiled belief VAR, max |d| = 4.90e-13
+ROW B2: 12 AU_BS_* histories set to ZERO on dbase (1993Q1..2026Q2), before AU_PV_YH's history reads them
+C-T16e: AU_PV_YH history built from the SAME 13 coefficients and bridges the .mod runs
+STEP G C1a production adding-up: sum = 1.0000000000000000  (1 - sum = +0.000e+00)
+STEP G C1b auspac wired: beta_cl 0.5134840981707649 + beta_ct 0.0000000000000000 (REFUSED) + beta_cp 0.0937084573942923 + au_c_w 0.1193317422434368
+                       = 0.7265242978084940   (target 1 - beta_ct = 0.7265242978084940)
+STEP G C3 net tilts: wt -0.244553127  (tr - tr_fisc) +0.143188054  prop -0.017966670  wealth +0.119331742
+STEP G2 D4: all three host legs present in consumption.mod; host diff() count = 3
+STEP G2 host cash-flow legs LIVE: au_c_dsr -0.001006  au_c_dep +0.0005  au_c_trwb +0.0309375
+
+Parameters declarations and calibrations are saved in consumption/model/pac-expectations/pac_consumption-parameters.inc.
+Expectation unrolled expression is saved in consumption/model/pac-expectations/pac_consumption-expression.inc.
+Growth neutrality correction is saved in consumption/model/pac-expectations/pac_consumption-growth-neutrality-correction.inc.
+Expectation dseries expression is saved in +consumption/+pac_expectations/+pac_consumption/evaluate.m.
+
+C-T16c(1): AU_PV_YH absent from the BELIEF target — the Zimic split holds
+STEP G C2 wiring: all 6 household states present in cherrypicked consumption/model.inc
+C-T16c(2): AU_PV_YH present in cherrypicked consumption/model.inc
+STEP G2 D2 sink control: AU_DSR_GAP and AU_DEP_INC_GAP now reach the joint model
+C-B1 ARRIVAL: all 12 AU_BS_* states reached ../simulation/estimation/consumption/model.inc with their own equation (tag + LHS + endogenous.inc)
+consumption block: ported, minted, cherrypicked, dbase_updated saved
+
+AUSPAC consumption block — FIDELITY-PORTED (register §1.-136, rule P48; income object P52)
+companion: esat_consumption (var_model, 14 members — the SHARED BELIEF CORE's ELEVEN
+           readable states plus this block's own AU_HH_OCOR_L / AU_YH_RATIO /
+           AU_TAU_PAYG_GAP; M3 STAGE C, was 8 hand-rolled members)
+
+estimated (the disclosed exception: dd-form objects with no production counterpart):
+  au_consumption_tar_const     = -0.5288225705
+  au_hh_ocor_drift             = +0.0060396081
+  au_hh_ocor_ar_L1             = +0.0983725207
+
+ARCHIVED NATIVE — comparator only, and ⚠⚠⚠ IT SELF-ERASES (rule P55; the class
+was found at P54). These are read from aux/auspac_model_object.json, which the seal
+cycle RE-EXPORTS at the end of every cycle — so from the next run on this "archive"
+is the PORTED value. It is inert today ONLY because the two coincide. Printed
+without "=" and under a header that classifies to nothing, so no provenance claim
+is ever read off a superseded number. ⛔ It is NOT re-derived from data the way
+policy/prices/wages now are: this block has no pac.estimate.nls call left, and
+restoring one purely to produce a comparator is a behaviour change, recorded and
+not taken here.
+  au_ecm_pac_consumption   archived +0.2006000000
+  au_hh_cor_pac_L1         archived +0.0100000000
+  ANCHOR TEST au_ecm_pac_consumption NOT ESTIMABLE HERE (carried +0.200600): this block has no pac.estimate.nls call (the host speeds are fully ported, rule P55); restoring an NLS run would be a behaviour change, not a report
+  ANCHOR TEST au_hh_cor_pac_L1       NOT ESTIMABLE HERE (carried +0.010000): same: no native estimator in this block
+
+PORTED (READ from auspac/ported/model_object.json — companion laws, host speeds):
+  rho_tau_PAYG                 = +0.9200000000000000
+  alpha_tau                    = +0.0500000000000000
+  rho_yh_aux                   = +0.7837000000000000
+  a_yh_y                       = +0.1200000000000000
+  a_yh_u                       = -0.0700000000000000
+  au_ecm_pac_consumption       = +0.2006000000000000
+  au_hh_cor_pac_L1             = +0.0100000000000000
+  b3_c                         = +0.0265000000000000
+  w_nm_g                       = +0.5770980000000000
+  phi_fo_w_qn_m                = +0.0826000000000000
+  alpha_c_wb                   = +0.1800000000000000
+  beta_cl                      = +0.5134840981707649
+  beta_ct                      = +0.0000000000000000
+  beta_cp                      = +0.0937084573942923
+  au_c_w                       = +0.1193317422434368
+  au_c_dsr                     = -0.0010060000000000
+  au_c_dep                     = +0.0005000000000000
+  au_c_trwb                    = +0.0309375000000000
+  au_ypot_qk                   = +0.5100000000000000
+  au_elsqmt_launch             = +8.9458976773054015
+
+M3 STAGE C — the ten PERCEIVED companion-law coefficients this block used to own,
+now supplied by the SHARED BELIEF CORE (belief_core_vals.inc, generated from the compiled
+production model). Printed as core-literal beside the pv chain's local copy; consumption.m
+ASSERTS every pair equal to 1e-12, and auspac/aux/nc_m3c_control.py checked the same
+ten offline, |diff| 0.00e+00, BEFORE the migration:
+  bc_lambda_q            = +0.6768999999999999   (perceived core literal; pv-chain copy +0.6768999999999999)
+  bc_sigma_q             = +0.0042000000000000   (perceived core literal; pv-chain copy +0.0042000000000000)
+  bc_a1_i                = +0.9300000000000000   (perceived core literal; pv-chain copy +0.9300000000000000)
+  bc_a2_i                = +0.0000000000000000   (perceived core literal; pv-chain copy +0.0000000000000000)
+  bc_alpha_i_belief      = +0.0294000000000000   (perceived core literal; pv-chain copy +0.0294000000000000)
+  bc_beta_u_belief       = +0.0480000000000000   (perceived core literal; pv-chain copy +0.0480000000000000)
+  bc_lambda_pi_belief    = +0.2578000000000000   (perceived core literal; pv-chain copy +0.2578000000000000)
+  bc_kappa_pi_belief     = +5.1181999999999999   (perceived core literal; pv-chain copy +5.1181999999999999)
+  bc_rho_u_gap           = +0.8260999999999999   (perceived core literal; pv-chain copy +0.8260999999999999)
+  bc_okun_map            = -11.4299999999999997   (perceived core literal; pv-chain copy -11.4299999999999997)
+  ⭑ AU_S_GAP / AU_S_GAP_LAG / AU_PIBAR / AU_PI_M are IN eqtags as of M4 STEP B.
+   Until then NO EQUATION IN belief_core_eqns.inc READ THEM (a statement about the
+   BELIEF CORE only -- in the JOINT model all three have live laws and move): their
+   only production route is var_pi_m (aux_consumption.mod:216 -> :192), which the core
+   did not emit -- so they minted EXACTLY 0.000000 and were left out, not shipped weightless.
+   belief_core_eqns.inc now emits var_pi_m (two coefficients READ from the satellite,
+   ruled DECISION_RULE_M4B.md §0), so all four mint non-zero and c MISSING falls to 0.
+   ⛔ The /100 on (AU_S_GAP - AU_S_GAP_LAG) is LOAD-BEARING: b_pm_s_belief is
+   calibrated on production's FRACTION s_gap and AU_S_GAP is PERCENT.
+  ⭑ AMENDMENT C6: AU_YH_RATIO (production's var_yh, aux_consumption.mod:227-228) now
+   carries the FOUR-SECTOR VA combination, not the collapse onto AU_Y_GAP. The retired
+   w_qn_c_sum = 0.9787000000 DROPPED AGRICULTURE; the satellite's own w_qn_nm = 0.6043 is the
+   compiled w_qn_nm + w_qn_ag = 0.5830000000 + 0.0213000000 EXACTLY, and the five weights sum to 1.0000000000000000.
+   ⭐ PAID BY T16 / STAGE 8a (2026-09-01): the SEVEN-STATE pv chain that used the collapsed
+   w_qn_c_sum is RETIRED. AU_PV_YH carries production's own 15-leg pv_yh literal, so no
+   auspac weight is derived from the agriculture-dropping sum any more. Measured cost of
+   the chain before it went: b_yhat_nm +46.4%, b_i_gap/b_pi_au_gap +41.1%, b_u_gap
+   -37.3%, and eleven states invisible = 13.8% of the PV weight mass.
+
+imposed (coefficient policy: targets imposed, disclosed):
+  au_hh_ypot                   = +1.0000000000000000
+  au_beta_discount_consumption = +0.9800000000000000
+
+target-leg weights (T16 / STAGE 8a: the DIRECT c_hat legs alone — the pv share is
+no longer a WEIGHT, it is the state AU_PV_YH at unit weight):
+  au_c_tw_i                    = -0.0114558472553699
+  au_c_tw_pi                   = +0.0114558472553699
+  au_c_tw_yh                   = +1.0000000000000000
+  au_c_tw_tau                  = -0.2386634844868736
+  au_c_tw_i_live               = -0.0114558472553699
+  au_c_tw_pi_live              = +0.0114558472553699
+  ⭑ live == belief on i and pi after STAGE 8a (CONTROL C-T16d): production's live
+    c_hat and its companion var_c load a_c_i / a_c_pi identically.
+  ⛔ au_c_tw_yh_live / au_c_tw_u_live / au_c_tw_y_live RETIRED with the 7-state chain.
+
+dropped companion legs (disclosed; production h_pac_c shares in brackets):
+  b_yhat_nm: delta*b_yhat_us [0.6%], phi_g_belief*b_g_gap [0.4%]
+  b_pi_au_gap: alpha_pc/beta_pc_m/gamma_oil legs [<0.01% each]
+  c_hat wealth/HtM legs (a_c_w, beta_cl/ct/cp): states absent — stage 5
+  P52 income base: the phi_fo*w_qn_m mining slice (0.0826 of the base) needs a mining-
+   capacity state — owed to port #2 (mining); w_gi*n_gi govt investment (0.00077) — no
+   public GFCF in AUSPAC. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.
+  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB), COE at consumption prices (ROW IG7a): the
+   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in AUSPAC);
+   dbase mean of the object: raw +0.00828, net of trend +0.00049 (K6 wall 1e-3).
+
+derived (P57, REORDER_RULE_R3 — the wage-bill level's launch value, a re-centring CONSTANT
+with no economics: AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB) - au_wb_l_launch, so the level is
+zero at launch and the PF cold path's zero-initialised lag auxiliary is consistent — P53's K1):
+  au_wb_l_launch               = -3.1299782560528513
+   Auspac own-production share at launch: w_nm_g*G/Y* = 0.1300 (production 0.1154).
+  (tau_PAYG: the LIVE alpha_tau stabiliser law IS ported — the Zimic rename
+   idiom carries it to the joint while the companion mints off the belief AR)
+
+minted PAC expectation parameters:
+  h_pac_consumption_component1_constant                    = +0.0060068485112528
+  h_pac_consumption_component1_var_AUX_DIFF_10_lag_1       = +0.0213812840984747
+  h_pac_consumption_component1_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_NM_lag_1        = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_QM_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_NMK_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_DW_GAP_lag_1    = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_G_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_YHAT_US_lag_1        = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_DPCOM_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_S_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PIBAR_lag_1          = +0.0000000000000000
+  h_pac_consumption_component1_var_AU_PI_M_lag_1           = +0.0000000000000000
+  pac_consumption_component1_pac_growth_neutrality_correction = +0.0718817812118743
+  h_pac_consumption_component2_constant                    = +0.0001908548530543
+  h_pac_consumption_component2_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_YHAT_NM_lag_1        = +0.3566813236281199
+  h_pac_consumption_component2_var_AU_I_GAP_lag_1          = -0.0589588481610728
+  h_pac_consumption_component2_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component2_var_AU_PI_GAP_lag_1         = +0.0082744059409668
+  h_pac_consumption_component2_var_AU_U_GAP_lag_1          = -0.0173152864676096
+  h_pac_consumption_component2_var_AU_QM_GAP_lag_1         = +0.0096772823511270
+  h_pac_consumption_component2_var_AU_YHAT_NMK_GAP_lag_1   = +0.0139937025787202
+  h_pac_consumption_component2_var_AU_YHAT_DW_GAP_lag_1    = +0.0117435947451903
+  h_pac_consumption_component2_var_AU_G_GAP_lag_1          = +0.0330277067737195
+  h_pac_consumption_component2_var_AU_YHAT_US_lag_1        = +0.0001661623212107
+  h_pac_consumption_component2_var_AU_DPCOM_lag_1          = +0.0044412425007532
+  h_pac_consumption_component2_var_AU_S_GAP_lag_1          = +0.0000360228114968
+  h_pac_consumption_component2_var_AU_S_GAP_LAG_lag_1      = -0.0000649128471440
+  h_pac_consumption_component2_var_AU_PIBAR_lag_1          = -0.0004567728381707
+  h_pac_consumption_component2_var_AU_PI_M_lag_1           = +0.0001514050732839
+  h_pac_consumption_component3_constant                    = +0.0016585190055005
+  h_pac_consumption_component3_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_YHAT_NM_lag_1        = +0.3729930431782009
+  h_pac_consumption_component3_var_AU_I_GAP_lag_1          = -0.0044223001134709
+  h_pac_consumption_component3_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component3_var_AU_PI_GAP_lag_1         = -0.1851554632067107
+  h_pac_consumption_component3_var_AU_U_GAP_lag_1          = +0.0003858741613098
+  h_pac_consumption_component3_var_AU_QM_GAP_lag_1         = +0.0664773417653158
+  h_pac_consumption_component3_var_AU_YHAT_NMK_GAP_lag_1   = +0.0631298101051347
+  h_pac_consumption_component3_var_AU_YHAT_DW_GAP_lag_1    = +0.1017220909000047
+  h_pac_consumption_component3_var_AU_G_GAP_lag_1          = +0.0193885636038605
+  h_pac_consumption_component3_var_AU_YHAT_US_lag_1        = +0.0002436444371816
+  h_pac_consumption_component3_var_AU_DPCOM_lag_1          = +0.0382609966900620
+  h_pac_consumption_component3_var_AU_S_GAP_lag_1          = +0.0003129598677121
+  h_pac_consumption_component3_var_AU_S_GAP_LAG_lag_1      = -0.0005640237434122
+  h_pac_consumption_component3_var_AU_PIBAR_lag_1          = -0.0039559525899297
+  h_pac_consumption_component3_var_AU_PI_M_lag_1           = +0.0013023221811289
+  h_pac_consumption_component4_constant                    = +0.0000019575647854
+  h_pac_consumption_component4_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_YH_RATIO_lag_1       = -0.1120683390868200
+  h_pac_consumption_component4_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_YHAT_NM_lag_1        = +0.0206701121419767
+  h_pac_consumption_component4_var_AU_I_GAP_lag_1          = -0.0002709992902411
+  h_pac_consumption_component4_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component4_var_AU_PI_GAP_lag_1         = +0.0000850937628529
+  h_pac_consumption_component4_var_AU_U_GAP_lag_1          = -0.0002000624054157
+  h_pac_consumption_component4_var_AU_QM_GAP_lag_1         = +0.0032514934468547
+  h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1   = +0.0031326170958017
+  h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1    = +0.0049431818659206
+  h_pac_consumption_component4_var_AU_G_GAP_lag_1          = +0.0011881439033570
+  h_pac_consumption_component4_var_AU_YHAT_US_lag_1        = +0.0000129303608402
+  h_pac_consumption_component4_var_AU_DPCOM_lag_1          = +0.0000455543716942
+  h_pac_consumption_component4_var_AU_S_GAP_lag_1          = +0.0000003694799700
+  h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1      = -0.0000006657999599
+  h_pac_consumption_component4_var_AU_PIBAR_lag_1          = -0.0000046850921983
+  h_pac_consumption_component4_var_AU_PI_M_lag_1           = +0.0000015529885416
+  h_pac_consumption_component5_constant                    = +0.0000000000000000
+  h_pac_consumption_component5_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1   = -0.0571397373968822
+  h_pac_consumption_component5_var_AU_YHAT_NM_lag_1        = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_I_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PI_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_U_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_QM_GAP_lag_1         = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YHAT_NMK_GAP_lag_1   = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YHAT_DW_GAP_lag_1    = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_G_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_YHAT_US_lag_1        = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_DPCOM_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_S_GAP_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_S_GAP_LAG_lag_1      = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PIBAR_lag_1          = +0.0000000000000000
+  h_pac_consumption_component5_var_AU_PI_M_lag_1           = +0.0000000000000000
+
+unrolled PAC expectation (the SHAPE is the thing to read — it must load
+GROWTH states, not log levels):
+// This file has been generated by Dynare (11-Oct-2026 08:53:49).
+h_pac_consumption_component1_constant+au_c_tw_i*h_pac_consumption_component2_constant+au_c_tw_pi*h_pac_consumption_component3_constant+au_c_tw_yh*h_pac_consumption_component4_constant+au_c_tw_tau*h_pac_consumption_component5_constant + (h_pac_consumption_component1_var_AUX_DIFF_10_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AUX_DIFF_10_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AUX_DIFF_10_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AUX_DIFF_10_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AUX_DIFF_10_lag_1)*diff(AU_HH_OCOR_L(-1))
+ + (h_pac_consumption_component1_var_AU_YH_RATIO_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YH_RATIO_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YH_RATIO_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YH_RATIO_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YH_RATIO_lag_1)*AU_YH_RATIO(-1)
+ + (h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1)*AU_TAU_PAYG_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_NM_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_NM_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_NM_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_NM_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_NM_lag_1)*AU_YHAT_NM(-1)
+ + (h_pac_consumption_component1_var_AU_I_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_I_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_I_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_I_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_I_GAP_LAG_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_I_GAP_LAG_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_I_GAP_LAG_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_consumption_component1_var_AU_PI_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PI_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PI_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PI_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_U_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_U_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_U_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_U_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_QM_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_QM_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_QM_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_QM_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_NMK_GAP_lag_1)*AU_YHAT_NMK_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_DW_GAP_lag_1)*AU_YHAT_DW_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_G_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_G_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_G_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_G_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_YHAT_US_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YHAT_US_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YHAT_US_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YHAT_US_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_consumption_component1_var_AU_DPCOM_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_DPCOM_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_DPCOM_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_DPCOM_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_consumption_component1_var_AU_S_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_S_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_S_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_S_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_S_GAP_LAG_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_S_GAP_LAG_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_consumption_component1_var_AU_PIBAR_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PIBAR_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PIBAR_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PIBAR_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
+ + (h_pac_consumption_component1_var_AU_PI_M_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PI_M_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PI_M_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PI_M_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PI_M_lag_1)*AU_PI_M(-1)
+
+growth-neutrality term:
+// This file has been generated by Dynare (11-Oct-2026 08:53:49).
+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))
+
+pac.print on the composite target succeeded: true
+
+=== M6 STAGE 7 STEP G — the LIVE c_hat income-composition tilts (au_pac.mod:2140) ===
+PORTED (READ from model_object.json, never typed):
+  beta_cl    = +0.5134840981707649   <- production beta_cl
+  beta_ct    = +0   <- production beta_ct
+  beta_cp    = +0.0937084573942923   <- production beta_cp
+  au_c_w     = +0.1193317422434368   <- production a_c_w   [RENAMED: Check D, a_c_w is a SUBSTRING of alpha_c_wb]
+
+⭐ C1 ADDING-UP: the four propensities sum to 0.7265242978084940 (1 - sum = +2.735e-01).
+   That is a RESTRICTION, not a coincidence: production's P1/F3 recomposition is a
+   pure COMPOSITION TILT, so the aggregate loading on yh_inc_agg is EXACTLY -1 and
+   a common move in all four income gaps contributes ZERO to the target.
+   ⛔ THE DRIVER SAID -0.9800. It is -1.0. Corrected in the record.
+
+⭐ C3 NET TILTS against the normalised w_sav shares [0.758037 0.130288 0.111675]:
+   wt_H -0.244553127 | (tr_H - tr_H_fisc) +0.143188054 | prop_H -0.017966670 | wealth +0.119331742
+   The labour MPC sits BELOW the labour income share, so a wage-led income mix
+   tilts the consumption target DOWN. That sign pattern is production's, not a choice.
+
+⛔⛔ LIVE TARGET ONLY. The belief companion does NOT gain these states and must not:
+   yh_inc_agg is HOST-ONLY, aux_consumption.mod:108-118 holds wt_H_real_gap as a pure
+   SINK, h_pac_c_var_wt_H_real_gap_lag_1 = 0 EXACTLY, and zero_loaded_verdicts.txt
+   records the seam as EXPECTED. Production's own Zimic split, not a simplification.
+
+⛔ HOST LEGS NOT WIRED, AND THE REASON IS THAT THEY ARE DEAD: production's ln_c_level
+   carries the same states again at b_HtM = b_HtM_tr = b_HtM_pr = alpha_c_w = 0,
+   all four EXACTLY zero in the compiled model. Measured: 0 0 0 0.
+
+⚠ NO dbase HISTORY IS BUILT FOR THE SIX NEW varexo, DELIBERATELY. consumption.m loads
+   dbase.mat (the COLD bridge, 104 series) where every other block loads
+   dbase_updated.mat, so this block can never see fiscal's output. The states enter
+   ONLY AU_HH_TARGET_LIVE, which is neither dyn_ols-estimated nor equation.evaluate'd.
+   ⇒ G22 (a second consumption pass) is NOT needed if this block completes. That is
+   the step's P1, and the cold-start battery is its acceptance test.
+
+⚠ G23 RAISED, NOT FIXED: this equation's PRE-EXISTING gap legs are CONTEMPORANEOUS
+   where production's c_hat lags EVERY regressor (live :2140 and companion
+   aux_consumption.mod:231 both). The anchor leg AU_HH_OCOR_L does carry production's
+   timing, so inside one equation the anchor matches c_hat(t) and the gap legs match
+   c_hat(t+1). STEP G's four new legs are written at (-1), production-verbatim.
+
+---- M6 STAGE 7 STEP G2: THE HOST CASH-FLOW LEGS (au_pac.mod:2134) ----
+Until this step AUSPAC had NO consumption cash-flow channel, while the register's own
+b2_c->0 adjudication justified that zero by saying "the cash-flow channel remains explicit
+in alpha_DSR/alpha_dep". It did not. AU_DSR_GAP and AU_DEP_INC_GAP were LIVE states with
+real production coefficients read by NOTHING -- Check J's class one level up, on a LIVE
+HOST LEG, where neither Check J nor AUSPAC's Check F looks.
+  au_c_dsr     = -0.001006   <- production alpha_DSR/100
+  au_c_dep     = +0.0005   <- production alpha_dep/100
+  au_c_trwb    = +0.0309375   <- production alpha_c_wb*w_sav_T/w_sav_L
+  production inputs, so the folds stay legible: alpha_DSR -0.1006 / alpha_dep +0.05 /
+  alpha_c_wb 0.18 x w_sav_T/w_sav_L = 0.154000/0.896000. All READ, never typed.
+⛔ THE FOLD IS FORCED BY DYNARE'S PAC GRAMMAR, NOT CHOSEN. Production's own
+  expressions were written verbatim first and the preprocessor rejected the block with
+  "Unsupported expression in PAC equation" (run S7I1). The PAC additive-part parser
+  accepts each non-EC term ONLY as <one parameter>*<one variable>: no parameter
+  products, no /100, no parenthesised (A - B). Hence two additive regressors per leg.
+⭑ THE DISCLOSURE ABOVE THE HOST IS CORRECTED, NOT JUST EXTENDED. :2134 puts ONE
+  alpha_c_wb on a THREE-element bracket; diff(AU_WB_L(-1)) substitutes for the first two
+  and the third is now restored, so "the transfers term is dropped" is retired as FALSE.
+⭑ NO NEW UNIT BRIDGE. The /100 on both rate gaps carries over verbatim (au_d2y_ss,
+  au_dep2y_ss, au_rho_dsr, au_rho_dep_inc, au_kappa_dsr_d2y are all BIT-EQUAL to
+  production's); tr_H_real_gap is FRACTION on both sides and gets none.
+
+⭐ M6 STAGE 8 ITEM B — THE RENT LEG OF production's dln_c, PORTED (READ from
+  auspac/ported/model_object.json). Both already existed in the joint model via
+  supply.mod:231/233, so the joint parameter count does NOT move; they are declared
+  here because a block compiles against its OWN .mod (trap 35).
+  au_chi_csup      = +1   <- production chi_csup
+  au_s_crent       = +0.217552   <- production s_crent
+⭑ UNBRIDGED, and that is checkable rather than asserted: supply.mod:783 already
+  carries the identical bracket into AU_K_DW_USE, whose AU_K_DW_G is FRACTION.
+⛔ THE COST WAS NEVER IN THIS BLOCK. AU_DLN_C is read by SIX residual-free identities
+  with histories in three other files, and FIVE more read those. CHECK H
+  (aux/check_identity_histories.py) verifies all eleven in two seconds.
+
+CONSUMPTION BLOCK: PORTED + MINTED
+=== PILOT step 4: policy block — Taylor rule, speeds PORTED (P54) ===
+
+
+                    OLS Estimation of equation 'AU_I_GAP_RULE'
+
+    Dependent Variable: AU_I_GAP
+    No. Independent Variables: 3
+    Observations: 125 from 1995Q2 to 2026Q2
+
+                         Estimates          t-statistic          Std. Error   
+                      ________________    ________________    ________________
+
+    au_taylor_rho              0.96351              50.553            0.019059
+    au_taylor_pi_r            0.044756              3.1428            0.014241
+    au_taylor_u_r             -0.01202             -1.0276            0.011697
+
+    R^2: 0.965914
+    R^2 Adjusted: 0.965355
+    s^2: 0.007327
+    Durbin-Watson: 0.887158
+______________________________________________________________________________
+
+policy block: PORTED, cherrypicked
+
+AUSPAC policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
+run stamp: 2026-10-11 08:53:50
+estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
+
+=== WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
+From §1.-70 to §1.-78 this block was a reduced-form AR(2) placeholder. §1.-78
+promoted the missing rule from "the reason parity 3's crowding-out legs miss"
+(§1.-75) to THE REASON A WALL FAILS: tot_parking WALL T6 fired because AUSPAC's
+slack gap never closed, so the wage host's Phillips leg drove a permanent real-wage
+drift. A Phillips curve is only well posed if the slack it reads MEAN-REVERTS.
+§1.-79 migrated production's FORM and estimated its three speeds natively.
+P54 ports the SPEEDS: under the §1.-136 FULL FIDELITY FIRST ruling AUSPAC is to
+RECREATE production first and re-estimate later, so production's compiled values
+ship and the native fit becomes a comparator.
+
+=== ⚠⚠⚠ THE PRECONDITION FOUND AN OBJECT MISMATCH FIRST =============
+Production's i_gap is the NOMINAL cash-rate gap (au_pac.mod:110, :2261), and
+where production wants a real rate it writes i_gap - pi_au_gap out (:1788).
+AUSPAC's AU_I_GAP was an EX-POST REAL gap from §1.-70 to §1.-78, under a
+header in build_dbase.m asserting "Same object class as production's belief
+state i_gap". It was not. A Taylor rule cannot be written on a real rate
+without changing what its inflation coefficient means, so the OBJECT was
+corrected first (§1.-79) and measured on its own before the rule was added.
+
+=== THE RULE, production's form (au_pac.mod:2291) ===================
+  i_gap = lambda_i*i_gap(-1)
+        + (1-lambda_i)*(alpha_i_live*pi_au_gap(-1) - beta_u*(100*u_gap(-1)))
+B1's full swap put the activity leg on the UNEMPLOYMENT gap (MARTIN),
+not the output gap, and AUSPAC follows it.
+
+⚠⚠ THE 100x BRIDGE IS ABSENT AND ITS ABSENCE IS THE CORRECT PORT — verified,
+not assumed. The certified column is unemployment_gap_pp = 100*u_gap
+(make_shock_csvs.m:123) and AUSPAC's AU_U_GAP is compared to it UNSCALED
+(parity/shock_legs.m:25), so the two are the same object in PERCENTAGE POINTS
+and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
+
+=== PORTED (READ from auspac/ported/model_object.json — never typed) ====
+THE LIVE VALUES. Production's compiled constants, re-expressed in AUSPAC's
+algebraically identical reduced form:
+  au_taylor_rho            = +0.9524817305   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 58.40, T 126)
+  au_taylor_pi_r           = +0.0379662483   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 2.82, T 126)
+  au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
+production's own three, READ (printed without "=" — they are not auspac
+parameters and must not be read as a provenance claim about one):
+  lambda_i     (au_pac.mod:2291)   +0.9576000000
+  alpha_i_live (au_pac.mod:1176)   +0.3001000000
+  beta_u       (au_pac.mod:1179)   +0.6440000000
+  PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : true
+CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.952482 (t 58.40), pi_r +0.037966 (t 2.82), T 126
+
+  ANCHOR TEST au_taylor_rho          native +0.963509  s.e. 0.019059  anchor +0.957600  t vs anchor  +0.31  T 126 (1995Q1..2026Q2; native OLS (dyn_ols); anchor: production lambda_i) -> not distinguishable from the anchor
+  ANCHOR TEST au_taylor_pi_r         native +0.044756  s.e. 0.014241  anchor +0.012724  t vs anchor  +2.25  T 126 (1995Q1..2026Q2; native OLS; anchor: (1-lambda_i)*alpha_i_live) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_taylor_u_r          native -0.012020  s.e. 0.011697  anchor -0.027306  t vs anchor  +1.31  T 126 (1995Q1..2026Q2; native OLS; anchor: the ported unemployment weight) -> not distinguishable from the anchor
+THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
+LITERALS in policy.mod while build_dbase.m read the same three from
+model_object.json to build the AU_PIBAR SERIES — two copies of one constant,
+the WALL 10 pattern. P54 makes both sides read. Numerically a no-op today.
+  au_lambda_pibar          = +0.9300000000
+  au_omega_pibar           = +0.3000000000
+  au_pi_ss                 = +0.6250000000   (%/q; = 2.5%/yr, the RBA midpoint)
+⭑ AND PRODUCTION'S pibar_au IS ENDOGENOUS, NOT EXOGENOUS. The ruled ledger's
+C-3 (equivalence_ledger.txt rows UP-policy / UP-policy-pibar) says AUSPAC's
+"endogenous AU_PIBAR with indexation" differs from "production's exogenous
+pibar_au". Against the compiled model that is FALSE: pibar_au is ENDOGENOUS
+(model_object.json; au_pac.mod:2335) and its law is this one, term for term, at
+these same three constants, indexing to the same object (production's pi_au is
+CPI inflation; AUSPAC's 100*diff(log(AU_PQ)) is CPI inflation, AU_PQ = au_cpi,
+build_dbase.m:173). The anchor is ALREADY a faithful port and there is no
+"exogenous target object" to move to. The ledger is a RULED artefact and is NOT
+edited here; the finding is raised in FINDINGS_P54.md §5. [stated]
+⚠ ibar is NOT wired to pibar. Production keeps them independent and register
+§5.47 ruled that Fisher wiring "not worth doing"; porting it would be porting a
+wiring production ruled against.
+
+=== NATIVE OLS — COMPARATOR ONLY, NOT THE LIVE VALUE =================
+RE-RUN EVERY CYCLE, never archived: an estimate re-derived from data cannot go
+stale, and the P48 archive template reads the superseded value out of
+auspac_model_object.json — which the seal cycle re-exports, so by the next run the
+"archive" is the PORTED value (visible today in consumption_block_report.txt,
+whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
+Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
+  au_taylor_rho    native  +0.9635087368  (s.e. 0.019059)
+  au_taylor_pi_r   native  +0.0447564539  (s.e. 0.014241)
+  au_taylor_u_r    native  -0.0120201858  (s.e. 0.011697)
+  R2               native  0.965914
+STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
+  smoothing   rho     native +0.963509   ->  PORTED +0.952482
+  inflation   alpha   native +1.226498   ->  PORTED +0.300100   (x0.245)
+  slack       beta_u  native +0.329399   ->  PORTED +0.644000   (x1.955)
+  ⚠ The native fit's inflation response is 4.09x production's and its slack
+    response 0.51x. Under §1.-136 these are COMPARATORS, and the re-estimation
+    phase — not this port — is where they are re-litigated against the
+    recreated baseline. A number outside a comparator obliges re-verification
+    and disclosure, never tuning (ruled 2026-08-18).
+  native slack-sign control (au_taylor_u_r < 0) : true
+
+WALLS (asserted on the LIVE values, before anything downstream reads the rule):
+  SLACK SIGN: au_taylor_u_r < 0 — a rise in unemployment must LOWER the policy
+  rate. The leg is written with a PLUS in the .mod precisely so a wrong-signed
+  value cannot be disguised by the parameter's name (the fx_ok lesson, ported
+  to a new leg) : true
+  STABILITY: |rho| < 1 : true
+  PORT LANDED : true
+
+DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin
+declare their own PERCEIVED AR law for AU_I_GAP; this file declares the
+REALIZED law. Production makes the same split and it IS the insulated-belief-
+VAR property (register §5, closed). The perceived/realized wedge is production's
+own configuration (ledger UP-belief), disclosed rather than repaired — and the
+belief architecture is the LAST row of the port order, after the companions exist.
+⚠ CONSUMER: blocks/financial.m DERIVES the 10y EH weights au_i10y_i0/au_i10y_i1
+from au_taylor_rho and runs AFTER this block, so the rho move propagates there.
+That is why the CHAIN is the unit of re-run, never a single block driver.
+
+POLICY BLOCK: PORTED
+=== PILOT step 4b: financial anchors (row 2.4b hoist: AU_PIBAR_US, AU_S_BAR; the block itself runs at 7c-ii) ===
+financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us 0.500000) and AU_S_BAR (theta_rer_com 0.214000, norm 3.989989; ROW N4.2 theta_feer 0.589464, leg zero on history) built ahead of mining/prices; financial runs at 7c-ii
+=== PILOT step 4c: supply / slack block (§1.-75, the Okun relation) ===
+Note: 1 warning(s) encountered in the preprocessor
+supply: AU_G_WORLD history = 1.272839 %/q (auspac sample, seam-asserted) vs production g_world = 0.7500 %/q — DECLARED normalisation
+supply: AU_G_IAD history = 0.007500 fraction/q (= production g_y/100, seam-asserted)
+supply: AU_G_QNM history = 0.750000 %/q (= production g_qnm, seam-asserted; one-rate premise held across 8 g_j)
+supply C1: residual the identity implies — arm A (shipped history) sd 0.000e+00 max 0.000e+00 ; arm B (retired history) sd 0.3488 max 0.8691 pp
+supply C1 arm L (ROW NL3-B1): the history against the RETIRED linear law, max 0.2852 pp (must exceed 0.1)
+STEP I/L1 supply: au_lfpstar_rho 0.9700; AU_LFP_STAR_GAP, AU_DLN_H_STAR and AU_DLN_LFP_STAR asserted ZERO on history; AU_DLN_LFP_STAR unwired (2 code refs)
+STEP L2 supply: AU_DLN_KAGG ported UNWIRED. corr vs auspac dlog(AU_KB) = +0.7970, mean|diff| = 0.00393, auspac I/KB 0.012527..0.029594 vs production's FIXED 0.018937
+supply ROW MI8: au_qm_els0 = 8.945897677305 (launch AU_ELS_L - AU_QM_TREND, 2026Q2); the effective-labour leg at 1 - kappa_qk_m = 0.4900 now reaches AU_IV_M (LIVE) and AU_QNM_ABS (dead at kappa_mqc = 0)
+supply ROW NL4-E3: launch shares at 2026Q2: c=0.513199 ibt=0.151537 ih=0.054450 gc=0.228293 gi=0.039876 x=0.247980 m=0.241883 ibm=0.028232; market-slice signed sum 0.861705 (production 0.884580)
+supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to 1.388e-17 (<=1e-12); (ii) arm L max|law_A-law_B|=6.850104e-03 (>= bar 1.469823e-04); (iii) K-ID 0.000e+00 (<1e-15)
+STAGE 8b supply: au_kappa_qh 1.0000; AU_KDW_L (= log AU_KH, read by AU_Q_DW -- ROW NL1-A1 (register 1.-621))/AU_DLN_YSTAR_DW_REP/AU_YHAT_NONFARM/AU_Q_DIV_L built
+supply C-A3-1: AU_Q_NMK_DEM_L finite through 2026Q2, the last quarter every input is finite (dbase ends 2026Q2; NO fill)
+T9 TRANCHE 1 supply: four REPORTING-ONLY division rows built. C1 collapse |diff| = 1.388e-17 (wall 1e-12); C2 std(sat_sum) = 1.769864e-02 (floor 1e-6, and NON-ZERO is the result); C3 = 0.0e+00
+T9 TRANCHE 2 supply: AU_D_IAD_E built UNWIRED (AU_DLN_K_NM REFUSED by L2-C1). C4 law 0.0e+00, range 2.0466e-01
+ITEM E supply: three division tilts built UNWIRED. theta_tilt = 0.05 (AR 0.95); sum s_div = 1.000000000000; std = [4.1917e-03 2.3481e-03 1.1801e-02]
+STAGE 8b2 supply (ROW NL2-A3): AU_Q_NMK_DEM_L is now the EXACT LEVEL of the IO-content sum S [superseded: built UNWIRED, theta_dem_nmk-cycle language -- a level carries no increment for an ECM term]; n_ib == phi_mcapex_nmk = 0.021478928388 so the two IB legs are one uniform content coefficient
+STEP K: au_rho_ustar 0.9700 / au_u_star_ss 4.50; AU_UBAR_EFF == AU_UBAR on history; log-vs-linear rel diff 6.65e-10
+supply block: estimated, cherrypicked
+
+AUSPAC STRUCTURAL supply side — CES potential output, PIM capital, Okun
+run stamp: 2026-10-11 08:53:51
+estimation range: 1995Q1..2026Q2 (DERIVED)
+
+WHAT REPLACED WHAT (§1.-75 -> §1.-76):
+  AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth
+              -> CES PRODUCTION FUNCTION over perpetual-inventory capital and
+                 trend effective labour, at the compiled model's own sigma_nm
+                 and alpha_nm. Capital accumulates the AUSPAC'S OWN investment,
+                 so potential output is ENDOGENOUS and reads ACTUAL capital —
+                 production's own standing ruling.
+  AU_PROD_TR  cumulated trailing-mean of measured productivity
+              -> AU_YSTAR_L - AU_NSTAR_L, the production function's own trend
+                 productivity, whose efficiency component is the wp1044 Eq-7
+                 BROKEN DETERMINISTIC TREND — a trend that cannot bend to the
+                 cycle, which is what the §1.-75 price-sign finding required.
+  AU_UBAR     40q ONE-SIDED trailing mean of the unemployment rate
+              -> production's OWN NAIRU proxy, the full-history two-sided
+                 HP(1e5) of data/build_u_meas_rep_observable.m.
+
+⚠⚠ THE NAIRU IS STILL NOT A STRUCTURAL OBJECT, AND THAT IS SAID PLAINLY.
+It is a trend of the unemployment rate. Two structural constructions were built
+and BOTH FAILED, measured (data/supply_construction_report.txt §1):
+  (a) a wage-Phillips-curve NAIRU as an unobserved AR(0.97) state estimated by
+      ML with a Kalman filter — PILED UP at signal/noise 1e-6 and returned a
+      CONSTANT 6.28pp NAIRU with a slack coefficient of -0.019. The repo's own
+      flat-AU-Phillips finding arriving from a new direction.
+  (b) an Okun-identified NAIRU — DEGENERATE, and the reason generalises: the
+      NAIRU re-enters potential output through the labour-supply term (1-u*) at
+      CES weight 1-alpha = 0.65, so a NAIRU identified FROM the output gap has
+      no independent content. The fixed point collapses onto u* = u: y_gap sd
+      falls to 0.9% and u_gap sd to 0.33pp, i.e. no cycle at all.
+  Production escapes the same circularity by making u_star_gap EXOGENOUS
+  (au_pac.mod:2713, AR(0.97) on eps_ustar) and calibrating it. AUSPAC now
+  does the same thing with the same object. NAMED DEBT, open.
+  What the swap DID fix, and it is not cosmetic: the trailing mean is ONE-SIDED
+  and carried a measured 0.68pp end-of-sample bias — a permanent phantom
+  unemployment gap under every block that loads slack.
+
+imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
+  au_ces_sigma             = +0.5366000000
+  au_ces_alpha             = +0.3500000000
+  au_delta_k               = +0.0134000000
+  au_delta_h               = +0.0071800000
+  au_ces_gamma_l           = -2.4005844688
+  sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
+  sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
+  and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
+  K = E*L at a base period chosen STRUCTURALLY (the quarter closest to
+  potential), NOT to centre the gap — which is what leaves the gate's mean-zero
+  wall able to fail.
+  CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
+
+derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):
+  au_ces_kl0_nm            = -0.8569895495   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
+
+estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
+  The reduced-form Okun this block used to estimate is RETIRED. It was the
+  AUSPAC's only estimated slack relation and production has NO COUNTERPART FOR
+  IT AT ALL — au_pac.mod:2684 makes the unemployment gap an ACCOUNTING
+  IDENTITY, u_gap = -ln_n_level + phi_lfp*lfp_gap, and au_pac.mod:2608 makes
+  ln_n_level = ln_N - ln_N_star. Both halves already existed in AUSPAC.
+  ROW NL3-B1: the identity is now EXACT, u_gap = 100(1-u*/100)(1-exp(ln_n_level - phi_lfp*lfp_gap));
+  its first order is (1-u*/100) x the form above. Ported per-pp slack coefficients are not rescaled.
+  [superseded] the estimates it used to print (au_u_rho, au_okun) and the
+  0.5 / 0.66 Okun-ratio comparators that went with them.
+
+=== ROW IG4 (register 1.-548): IMPOSED ===
+  au_kappa_qh              = +1.0000000000   (ownership of dwellings is pure capital: no labour leg; production 0.95 "~1", PEER-A 1)
+
+ported labour constants (every one READ from model_object.json, asserted 1e-12):
+  au_g_pop                 = +0.3500000000   (production g_pop, %/q: the population drift AU_HD_GAP nets since ladder row 1.5, READ via supply_calib.mat)
+  au_share_n_m / _nmk / _ag MOVED (ROW IG5): ABS Labour Account shares, generated into simulation/identities by build_sector_layer.m
+  au_n_q_m                 = +0.2414000000   <- production n_q_m   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_n_q_nmk               = +0.2538000000   <- production n_q_nmk   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_n_q_ag                = +0.2500000000   <- production n_q_ag   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_a3_nem                = +0.1762000000   <- production a3_nem   (PORTED, STAGES M3/M4: the four-sector employment composite, au_pac.mod:2196/2446/2501/2516)
+  au_nsec / au_nmkt_share / AU_N_LEVEL_AGG RETIRED (ROW IG5): the u-gap reads the exact sum of the industries' employment
+  au_xres_leff             = +0.4900000000   (1 - production kappa_qk_m, READ: the effective-labour leg of mining capacity on the USE side, AU_X_RES_USE -- ROW N1.10c, mirroring ROW N1.2's au_x_qm_leff on the export TARGET)
+                              potential loading on lagged dwelling-capital growth.
+                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)
+  au_phi_lfp               = +0.5000000000
+  au_rho_lfp               = +0.8500000000
+  au_alpha_lfp_u           = -0.1500000000
+  au_rho_h                 = +0.7000000000
+  au_alpha_h_y             = +0.5000000000
+  au_lambda_h              = +0.1000000000
+  au_rhoh_star             = +0.9000000000
+  au_lfpstar_rho           = +0.9700000000
+  au_rho_ustar             = +0.9700000000
+  au_u_star_ss             = +4.5000000000
+  worst |auspac - production| over the seven = 0.000e+00
+
+CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
+  arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp
+  arm B  RETIRED history against the same identity: sd 0.3488  max 0.8691 pp
+  ratio sd(B)/sd(A) = 1.568e+307  — arm B fired : true
+  ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have
+  absorbed that wedge and the identity would have been decoration.
+
+⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The
+AUSPAC's AU_U_GAP is no longer the observed unemployment gap; it is what
+production's identity implies from employment and participation. The two
+agree closely but not exactly, and the difference is REPORTED by build_dbase
+rather than filtered away. AU_UBAR is unchanged and is still a TREND OF THE
+UNEMPLOYMENT RATE — the NAIRU debt this header records is NOT paid by G4.
+
+UNITS, and they matter more here than anywhere else in AUSPAC:
+  AU_Y_GAP   FRACTION class (0.01 = 1pp), matching production's yhat_nm_dem
+             EXACTLY, so loadings on it port with NO bridge.
+  AU_U_GAP   PERCENT class (pp) while production's u_gap is FRACTION — so
+             every consumer of it carries its own visible /100.
+  AU_K*      $bn — and since §1.-94 SO ARE THE FLOWS, so the accumulation carries
+             NO bridge at all: build_dbase.m applies M_PER_BN once per series and a
+             second division inside the identity would be the double-bridge 1000x
+             (the §1.-84 ik_closure_probe was VOID on exactly that). Why $bn is
+             unchanged: dynatol.f is an ABSOLUTE residual tolerance (§1.-73), so a
+             stock carried in $m at ~8e6 would floor its accumulation residual at
+             ~1e-9 — the gate's own wall.
+  AU_N       MILLIONS of persons since §1.-94 (it was persons, ~1.5e7 at launch and
+             7.1e7 by Q346), and AU_NSTAR_L / AU_NSUP_L / AU_LSUP_L are the log of
+             the SAME head-count unit — the error corrections and AU_PROD_TR only
+             mean anything if the two sides share a unit.
+
+WHAT THIS BLOCK OWES THE GATE (new walls this pass):
+  WALL 7  the capital accumulation identity inverts to machine zero
+  WALL 8  the production function holds END TO END THROUGH THE SIMULATION
+  WALL 9  the output gap is mean-zero and driftless WITHOUT being re-centred
+  and it makes AU_UBAR a LIVE MODEL STATE: the (1 - u*/100) margin is applied
+  INSIDE the model rather than folded into the bridge series, so a NAIRU shock —
+  one of the ten certified standard shocks — now has transmission. Without the
+  split it had NONE, because AU_U feeds no other equation. Live, still not
+  structural.
+  each with a negative control that can be seen failing (§1.-56).
+
+M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
+  PORTED from the compiled production model, each asserted to 1e-12:
+    au_kappa_xq      = 0.2400000000
+    au_rho_wdrcap    = 0.9000000000
+    au_chi_wdrcap    = 1.0000000000
+  data-side CES re-derivation |resid| = 0.000e+00   (wall 1e-12)
+
+  ESTIMATED (native to AUSPAC, disclosed — deliberately NOT production's value):
+    AU_G_WORLD       = 1.2728390977   (varexo; history = auspac sample mean of dlog(AU_WDR_L), %%/q)
+  ⛔ AU_G_WORLD's history = 1.272839 %/q is a DECLARED NORMALISATION (auspac sample mean of
+     dlog(AU_WDR_L)), NOT production's ported g_world = 0.7500 %/q. Production defines
+     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it
+     put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
+  ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its
+     own rate (auspac_baseline wdr_dedrift_mode) without touching this history constant.
+  P2  mean growth  AU_QN_NM_L +0.7525 %/q  vs  AU_YSTAR_L +0.7261 %/q  (|gap| 0.0265 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0028  min -0.0252  max +0.0432
+  ⛔ NOTHING READS AU_QN_NM_L YET. [superseded] NL7-F2 2026-09-27: AU_YHAT_NM_DEM (supply.mod) now reads it, M5 STEP B+C, 114/136 legs moved. It is built for M5 STEP B (yhat_nm_dem);
+     the acceptance test is that EVERY existing IRF leg is unchanged (P4).
+
+ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.850104e-03 (bar 1.469823e-04); K-ID 0.000e+00
+  au_ldsh_c                = +0.5131994493   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ibt              = +0.1515369763   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ih               = +0.0544504983   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_gc               = +0.2282929284   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_gi               = +0.0398764191   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_x                = +0.2479795157   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_m                = +0.2418833931   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+  au_ldsh_ibm              = +0.0282318814   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
+
+ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 5.863e-16; arm L 2.057866e-01 (bar 1.090001e-01); launch seam S=-2.136348e-02 $bn = -3.054e-05 of GDP at 2026Q2
+  au_od_rent               = +0.8115301169   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value) -- printed AFTER it is set
+
+=== M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===
+  au_lfpstar_rho = +0.97   <- production rho_lfpstar (au_pac.mod:3450)
+  AU_DLN_H_STAR = AU_H_STAR_GAP - AU_H_STAR_GAP(-1), production :2720 verbatim (no parameter).
+⛔ BOTH ARE INERT ON ARRIVAL and BOTH ARE ASSERTED ZERO ON HISTORY. The zero is EXPECTED
+   and DERIVED (trap 21): AU_LFP_STAR_GAP has SS = 0 and only its own shock, and
+   AU_H_STAR_GAP is zeros by construction (build_dbase.m:477). A `> 0` control here
+   would have aborted a CORRECT port -- STEP H's AU_TP_GAP lesson, applied in advance.
+⛔ AU_LFP_STAR_GAP IS NOT AU_LFP_GAP. Production's lfp_star_gap (:3450) is the TREND
+   participation gap; lfp_gap (:2731) is the CYCLICAL discouraged-worker feedback.
+   Two objects one word apart -- trap 27.
+⛔ dln_h_star IS PORTED AS AN EQUATION AND DELIBERATELY NOT WIRED. Its production reader
+   ln_N_eff maps to AU_ELS_L, which EXISTS -- so the reader test calls this row USEFUL,
+   not inert. But AU_ELS_L already carries AU_LSUP_L, trend labour supply IN HOURS, so
+   wiring it would DOUBLE-COUNT HOURS. The equation lands; the wiring does not.
+⚠ lfp_star_gap was INERT ON ARRIVAL. ⭐ M6 STEP L1 CORRECTED THE REST OF THIS LINE,
+  which read "its only production reader is dln_lfp_star -- UNADJUDICATED, STAGE 8b":
+  STEP I unblocked that row and STEP L1 landed it (PORT, deliberately unwired).
+  ⛔ THE SAME DECAYED CLAIM LIVED IN THREE ARTEFACTS -- supply.mod, coverage_map_pin.txt
+  and this report -- and STEP L1 corrected only the first two. Trap 23s real shape is
+  not that a claim decays but that it decays in every copy independently.
+
+=== M6 STAGE 7 STEP K: u_star_gap, nairu_rep (au_pac.mod:2714, :2726) ===
+  au_rho_ustar = +0.97   <- production rho_ustar
+  au_u_star_ss = +4.5   <- production u_star_ss
+⭐⭐ THE TRANSMISSION WAS NEVER THE GAP; THE PROCESS WAS. Production reaches activity
+   through dln_emprate = -(Delta u_star_gap)/(100 - u_star_ss); AUSPAC writes
+   log(1 - AU_UBAR/100). MEASURED equivalent: exact derivative -0.0104712042 vs production's
+   linearised -0.0104712042, relative difference 6.65e-10. Production LINEARISES the log; the
+   auspac takes the EXACT one. What AUSPAC lacked was the stationary AR(0.97) STATE.
+⭑ ADDITIVE, AND THE DATA TREND IS KEPT. AU_UBAR is unchanged; the gap is added, is
+   ZERO on history, and AU_UBAR_EFF == AU_UBAR on history is ASSERTED (U2) -- which is
+   the assertion that this step cannot move WALL 1.
+⛔ THE CIRCULARITY HALF OF D1 IS UNTOUCHED (production's defect as much as AUSPAC's).
+⛔⛔ AND THE SHOCK ARMS ARE DELIBERATELY UNCHANGED. shock_defs.m still shocks AU_UBAR as
+   a permanent level (ARM A) and its 0.97 decay (ARM B). ARM A's stated justification is
+   now FALSE -- a production-faithful stationary alternative exists -- but changing the
+   arms changes WHAT THE AUSPAC IS SCORED ON for 13 eps_ustar legs, and improving a score
+   by changing the test is ruled against at P67D. Structure lands here; the arms are a
+   separate step with the principal sighted.
+
+=== M6 STAGE 8b TRANCHE 2: the non-market demand VA level (ROW NL2-A3, EXACT) ===
+  [superseded 2026-09-26: "PORTED" fused-accumulator framing -- production's dln_Q_nmk_dem
+  (:3183) + ln_Q_nmk_dem (:3185) fusion is replaced by the exact identity of ROW NL2-A3.]
+  AU_Q_NMK_DEM_L = au_w_qn_nmk*log(S), S the non-market IO-content sum in $bn; the rent
+  leg reads AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent.
+  Every coefficient below is READ from production's compiled object, never typed,
+  and asserted equal to 1e-12 by control 8b2-C1 (unchanged).
+  au_w_qn_nmk = +0.1849   <- production w_qn_nmk
+  au_n_cnr = +0.12876808834   <- production n_cnr
+  au_n_crent = +0.001939559326246896   <- production n_crent
+  au_n_ib = +0.021478928388   <- production n_ib
+  au_phi_mcapex_nmk = +0.021478928388   <- production phi_mcapex_nmk (EQUAL to au_n_ib => dln_ib_m cancels)
+  au_n_ih = +0.017625658707   <- production n_ih
+  au_n_xoth = +0.07450665033001562   <- production n_xoth
+  au_n_xres = +0.006828370051   <- production n_xres
+  au_n_xag = +0.007054584432   <- production n_xag
+  au_n_gi = +0.019174845957   <- production n_gi. ⛔ Live in the JOINT model via fiscal.mod,
+   but a block compiles against its OWN .mod -- trap 35, and it cost a block check
+   (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and re-asserted, not set.
+⛔ [superseded 2026-09-26, ROW NL2-A3] "THERE IS NO nmk CYCLE" / "PARTIAL, NOT PORT" --
+   both paragraphs described the RETIRED fused-accumulator's dropped theta_dem_nmk*
+   yhat_nmk_dem(-1) leg. A LEVEL carries no increment for an error-correction term, so
+   the leg is not dropped or deferred -- it has no object to attach to. fiscal.m's
+   CONTROL C-D4 is restated to match (see fiscal.m).
+⭐ READ BY fiscal.mod's AU_YHAT_NMK_DEM (the only reader, joint:2952/fiscal.mod [D2]);
+   NOT unwired at the joint-model level, only within this block's own equations (C2).
+⚠ THE FARM-EXPORT LEG IS AN APPROXIMATION, DISCLOSED: no farm-export level exists
+   (build_dbase.m:1209-1211), so it is folded into X_NR at n_xoth; the error is 0.0037
+   on log Q_NMK per unit of farm-export log change (SPEC_NL2-A3.md Sec.0).
+
+=== M6 STAGE 8 ITEM E: PRODUCTION'S THREE DIVISION COMPOSITION TILTS ===
+  au_pac.mod:3159 tilt_cst -> AU_TILT_CST   (PORT)
+  au_pac.mod:3161 tilt_gds -> AU_TILT_GDS   (PORT)
+  au_pac.mod:3163 tilt_svc -> AU_TILT_SVC   (PORT)
+  REPORT-ONLY IN PRODUCTION'S OWN DECLARATIONS (au_pac.mod:167-169), and their only
+  readers yhat_*_rep are report-only too -- so AUSPAC reproduces production's
+  inertness instead of manufacturing a weightless channel.
+  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:
+  au_theta_tilt      = +0.05   <- production theta_tilt
+  au_o_cst_c         = +0.017809337548   <- production o_cst_c
+  au_o_cst_ib        = +0.225677161498   <- production o_cst_ib
+  au_o_cst_g         = +0.023313814201   <- production o_cst_g
+  au_o_cst_x         = +0.026296925979   <- production o_cst_x
+  au_s_div_cst       = +0.129752   <- production s_div_cst
+  au_o_gds_c         = +0.061002559327   <- production o_gds_c
+  au_o_gds_ib        = +0.074922083956   <- production o_gds_ib
+  au_o_gds_g         = +0.029055167573   <- production o_gds_g
+  au_o_gds_x         = +0.066187871437   <- production o_gds_x
+  au_s_div_gds       = +0.138829   <- production s_div_gds
+  au_o_svc_c         = +0.409104754443   <- production o_svc_c
+  au_o_svc_ib        = +0.324709913852   <- production o_svc_ib
+  au_o_svc_g         = +0.258517474708   <- production o_svc_g
+  au_o_svc_x         = +0.298295524453   <- production o_svc_x
+  au_s_div_svc       = +0.731419   <- production s_div_svc
+  CONTROL E-C1  (o_div partition HOLDS on ib and g, to 1e-12)            : PASS
+  CONTROL E-C1b (and does NOT hold on c or x -- asserted as an inequality) : PASS
+  CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
+  CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
+  CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
+  CONTROL E-C5  (all three MOVE: std 4.1917e-03 2.3481e-03 1.1801e-02)      : PASS
+  ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
+  sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
+  for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
+  x 2.548e-01 FAIL. Structural, not a mis-port -- dln_Q_nm_dem carries the dwelling-
+  rent term on consumption and the resource/ag terms on exports, and the tilts do
+  not. E-C1/E-C1b assert BOTH directions so the reasoning cannot outlive its evidence.
+  ⭐ THE DEMAND BRACKET IS THIS FILE'S OWN ACCUMULATOR: production subtracts
+  s_div*(dln_Q_nm_dem - w_qn_nm*g_qnm + theta_dem*yhat_nm_dem(-1)), which is exactly
+  the demand block X, and diff(AU_Q_NM_DEM_L) + au_theta_dem*AU_YHAT_NM_DEM(-1) is
+  X/100 identically. Written as TWO legs, not collapsed: collapsing is correct today
+  (theta_dem = 0) and silently wrong the day it moves. E-C4 asserts the form.
+  ⭐ THIRD EXACT MINING-CAPEX CANCELLATION IN THIS FILE (after AU_Q_NM_DEM_L and
+  AU_Q_NMK_DEM_L, now a LEVEL under ROW NL2-A3): (o_div_ib/m_ib)*phi_mcapex_dom ==
+  o_div_ib, so dln_ib_m drops out of production's own equation. Both legs written
+  anyway, on their precedent -- AU_Q_NMK_DEM_L's own IB legs are similarly uncollapsed.
+
+=== T9 TRANCHE 1 (G13): THE THREE DIVISION REPORTING GAPS AND THEIR SUM ===
+  au_pac.mod:3165 yhat_cst_rep     -> AU_YHAT_CST_REP       (PORT)
+  au_pac.mod:3167 yhat_gds_rep     -> AU_YHAT_GDS_REP       (PORT)
+  au_pac.mod:3169 yhat_svc_rep     -> AU_YHAT_SVC_REP       (PORT)
+  au_pac.mod:3171 yhat_sat_sum_rep -> AU_YHAT_SAT_SUM_REP   (PORT)
+  REPORTING-ONLY in production too, and they read only objects this block already
+  carries (the three tilts above + AU_YHAT_NM_DEM). FRACTION throughout, no bridge.
+  ALGEBRAIC (no own lag), so no seed and none of the Check-H head artefact the tilts
+  needed the i0-1 seed for -- histories built by direct evaluation.
+  CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
+                 max|diff| = 1.388e-17, wall 1e-12)                       : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.769864e-02, floor 1e-6) : PASS
+  CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
+  ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
+  T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of
+  the three tilts -- which E-C1b above already measured as NON-zero, because the o_div
+  partition fails on the c and x legs. So this row is the SIZE of that incompleteness,
+  and T9-C2 is the control that would have refused the row had it been vacuous.
+  ⛔ NOT TAKEN in this tranche: ln_q_{cst,gds,svc}_rep (au_pac.mod:3176-3180). They read
+  ln_QN_nm_cyc, production's NON-MINING capacity, and AUSPAC's similarly-spelled
+  AU_QNM_CYC is the MINING time-to-build chain (mining.mod:368). A NAME COLLISION,
+  established by reading both equations rather than matching names (trap 42).
+
+=== T9 TRANCHE 2: TWO IDENTITIES OVER OBJECTS THIS BLOCK ALREADY CARRIES ===
+  au_pac.mod:3024 ln_d_iad_e  -> AU_D_IAD_E    (PORT)
+  ⛔⛔ au_pac.mod:2423 dln_k_nm -> AU_DLN_K_NM   REFUSED, and by THIS FILE'S OWN GUARD.
+  It was written; CONTROL L2-C1 refused it on the block check, before a battery was
+  spent: AU_DLN_KAGG is ported DELIBERATELY UNWIRED because AUSPAC already reaches
+  non-mining capital EXACTLY via AU_KB_NM, and two disagreeing capital objects must
+  not both go live -- "STAGE 8b must CHOOSE". Every read the row needs EXISTS, so it
+  is blocked by a DEFERRED DESIGN DECISION, not by absence. The guard was not silenced.
+  CONTROL T9B-C4  (AU_D_IAD_E satisfies its recursion at EVERY evaluable date
+                   including the first -- the early seed, Check H's head class:
+                   0.0e+00; and it accumulates, range 2.0466e-01)                  : PASS
+  ⛔ PORTED UNWIRED: nothing in AUSPAC reads either, and that is the tranche's own
+  falsifiable prediction (P1: zero legs move). Inertness never justifies refusing a
+  port; it does oblige saying so.
+  ⚠ AU_D_IAD_E's input AU_IAD_E is adjudicated PARTIAL, so the EQUATION is
+  production's while the series it accumulates is production's only in part.
+  ⛔ PORTED UNWIRED: nothing live reads any of the three.
+
+SUPPLY BLOCK: ESTIMATED
+=== PILOT step 5: mining block estimation (Step 3, kind=dl) ===
+Note: 1 warning(s) encountered in the preprocessor
+STEP J: au_rho_cn 0.3650 / au_b_cn_pcom 1.0014; AU_CN_GAP zero on history, NOT an esat_mining member
+STEP L1 mining: au_s_rent_m 0.5000 au_ibm_cf_load 1.9898; unfold BIT-EXACT vs theta_ibm 0.994900; AU_CF_IBM_GAP std 0.2340
+8b-C5: AU_KM_L re-trend rate READ from mining.mod = au_g_km (history matches)
+STAGE 8b mining: AU_KM_L accumulated (std 0.5355), UNWIRED within mining.mod [superseded] NL7-F2 2026-09-27: cross-block reader AU_NLEAF_M exists
+B1 mining: 3 foreign price levels accumulated, UNWIRED within mining.mod [superseded] NL7-F2 2026-09-27: cross-block readers exist in prices.mod (oil std 93.6011)
+
+
+                     OLS Estimation of equation 'AU_MINING_TARGET'
+
+    Dependent Variable: AU_IB_M_tmp
+    No. Independent Variables: 1
+    Observations: 126 from 1995Q1 to 2026Q2
+
+                              Estimates          t-statistic          Std. Error   
+                           ________________    ________________    ________________
+
+    au_mining_tar_const              -9.883             -231.95            0.042608
+
+    R^2: 0.403763
+    R^2 Adjusted: 0.403763
+    s^2: 0.228747
+    Durbin-Watson: 0.041991
+___________________________________________________________________________________
+
+
+Number of parameters= 3, initial temperatur= 15.000 
+rt=  0.100; TolFun=  0.000; ns=  10.000;
+nt=  10.000; neps=  10.000; MaxIter=  100000
+Initial step length(vm): 1.000; step_length_c: 0.100
+Name:                 LB;       Start;    UB;   
+au_ecm_pac_mining     0.0000;   0.1269;  1.0000;
+au_ib_m_pac_L1        -10000000.0000;   0.0742;  10000000.0000;
+au_ib_m_pcom_sr       -10000000.0000;   0.0986;  10000000.0000;
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   0.95994
+Total moves                 300
+Downhill                    98
+Accepted uphill             116
+Rejected uphill             86
+Trials out of bounds        34
+New minima this temperature 3
+Current optimal x1           0.0043887     0.32236
+Current optimal x2           0.29383
+Strength(vm)                0.69536      2.0076      2.3096
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5
+Min function value so far   0.90949
+Total moves                 300
+Downhill                    54
+Accepted uphill             66
+Rejected uphill             180
+Trials out of bounds        45
+New minima this temperature 2
+Current optimal x1           0.0043887     0.40288
+Current optimal x2           0.087991
+Strength(vm)                0.36246      2.0578      2.5449
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   0.86807
+Total moves                 300
+Downhill                    27
+Accepted uphill             34
+Rejected uphill             239
+Trials out of bounds        46
+New minima this temperature 2
+Current optimal x1           0.014132     0.29024
+Current optimal x2           0.1007
+Strength(vm)                0.17234        1.43      1.8086
+
+
+Intermediate results before next temperature reduction
+current temperature         0.015
+Min function value so far   0.86754
+Total moves                 300
+Downhill                    17
+Accepted uphill             14
+Rejected uphill             269
+Trials out of bounds        39
+New minima this temperature 1
+Current optimal x1           0.014132     0.29024
+Current optimal x2           0.093283
+Strength(vm)                0.078173     0.71189     0.94428
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   0.86573
+Total moves                 300
+Downhill                    13
+Accepted uphill             15
+Rejected uphill             272
+Trials out of bounds        39
+New minima this temperature 3
+Current optimal x1           0.014132      0.2905
+Current optimal x2           0.026463
+Strength(vm)                0.033829     0.36265      0.4701
+
+
+Intermediate results before next temperature reduction
+current temperature         0.00015
+Min function value so far   0.86546
+Total moves                 300
+Downhill                    11
+Accepted uphill             12
+Rejected uphill             277
+Trials out of bounds        21
+New minima this temperature 2
+Current optimal x1           0.013768     0.27978
+Current optimal x2           0.02581
+Strength(vm)                0.015345     0.16459     0.22315
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   0.86536
+Total moves                 300
+Downhill                    6
+Accepted uphill             6
+Rejected uphill             288
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.013329     0.28706
+Current optimal x2           0.033818
+Strength(vm)                0.0060537    0.074699    0.094319
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-06
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    5
+Accepted uphill             3
+Rejected uphill             292
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.013369     0.28594
+Current optimal x2           0.032872
+Strength(vm)                0.0024438    0.031591    0.038075
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-07
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    4
+Accepted uphill             5
+Rejected uphill             291
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.013369     0.28566
+Current optimal x2           0.032872
+Strength(vm)                0.0009641    0.013353    0.016102
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-08
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    1
+Accepted uphill             1
+Rejected uphill             298
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.013369     0.28566
+Current optimal x2           0.033306
+Strength(vm)                0.0003717    0.005148   0.0065002
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-09
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    5
+Accepted uphill             2
+Rejected uphill             293
+Trials out of bounds        0
+New minima this temperature 5
+Current optimal x1           0.013369     0.28571
+Current optimal x2           0.033525
+Strength(vm)                0.00014664   0.0020782    0.002749
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-10
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    5
+Accepted uphill             2
+Rejected uphill             293
+Trials out of bounds        0
+New minima this temperature 5
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.033584
+Strength(vm)                6.1981e-05  0.00081986   0.0011097
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-11
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    0
+Accepted uphill             0
+Rejected uphill             300
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.033584
+Strength(vm)                2.3897e-05  0.00031609  0.00042784
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-12
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.033565
+Strength(vm)                9.2131e-06   0.0001247  0.00017673
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-13
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    3
+Accepted uphill             1
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.013368     0.28571
+Current optimal x2           0.033558
+Strength(vm)                3.5521e-06  4.9196e-05  7.3002e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-14
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    8
+Accepted uphill             0
+Rejected uphill             292
+Trials out of bounds        0
+New minima this temperature 8
+Current optimal x1           0.013368     0.28571
+Current optimal x2           0.03356
+Strength(vm)                1.4339e-06   1.986e-05  3.0857e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-15
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             297
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.03356
+Strength(vm)                5.5284e-07   8.017e-06  1.2173e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-16
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    1
+Accepted uphill             0
+Rejected uphill             299
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.03356
+Strength(vm)                2.181e-07  3.0909e-06  4.6933e-06
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-17
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             298
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.03356
+Strength(vm)                8.4087e-08  1.2194e-06  1.8515e-06
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-18
+Min function value so far   0.86535
+Total moves                 300
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             298
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.013368     0.28572
+Current optimal x2           0.03356
+Strength(vm)                3.3944e-08  4.7013e-07  7.1385e-07
+
+SA achieved termination criteria.
+Accepted draws = 546
+Total draws = 6001
+Out of bounds draws = 224
+
+
+                     NLS Estimation of equation 'AU_MINING_PAC'
+
+    Dependent Variable: diff(AUX_UOP_81)
+    Observations: 121 from 1996Q2 to 2026Q2
+
+                            Estimates          t-statistic          Std. Error   
+                         ________________    ________________    ________________
+
+    au_ecm_pac_mining            0.013368              3.4739           0.0038482
+    au_ib_m_pac_L1                0.28572              3.2859            0.086952
+    au_ib_m_pcom_sr               0.03356              0.3467            0.096799
+
+    R^2: 0.042276
+    s^2: 0.007152
+_________________________________________________________________________________
+
+
+Parameters declarations and calibrations are saved in mining/model/pac-expectations/pac_mining-parameters.inc.
+Expectation unrolled expression is saved in mining/model/pac-expectations/pac_mining-expression.inc.
+Growth neutrality correction is saved in mining/model/pac-expectations/pac_mining-growth-neutrality-correction.inc.
+NOTE pac.print failed on the mining target: Index in position 2 exceeds array bounds. Index must not exceed 1.
+mining block: estimated, cherrypicked
+
+AUSPAC mining block — mining business investment, SIMPLE kind=dl PAC target
+run stamp: 2026-10-11 08:53:53
+estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED from the data)
+
+declared kind = dl   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)
+
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ====
+  au_ecm_pac_mining        = +0.1269000000   <- b0_ibm
+  au_ib_m_pac_L1           = +0.0742000000   <- b1_ibm
+  au_ib_m_pcom_sr          = +0.0986000000   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)
+  au_lambda_pcom           = +0.1000000000   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)
+  au_rho_pcom              = +0.3839000000   <- rho_pcom (:3085)
+  au_lambda_q_us           = +0.8057000000   <- lambda_q_us (:2323): the US gap's own law, so the projection does not hold it flat
+  au_b_us_pcom             = +0.2895000000   <- b_us_pcom on AU_YHAT_US/100 (percent gap -> fraction growth)
+  au_delta_k_m             = +0.0154000000   <- delta_k_m (mining PIM)
+  au_kappa_qk_m            = +0.5100000000   <- kappa_qk_m (capacity returns to reproducible capital)
+  au_w_ttb4..16 <- w_ttb4..16 (time-to-build weights), sum 1.000000
+  PORT LANDED (live values equal production's to 1e-12) : true
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_mining native +0.0133681886   ported +0.1269000000   ratio 9.49x
+  au_ib_m_pac_L1    native +0.2857151051   ported +0.0742000000
+  au_ib_m_pcom_sr   native +0.0335603784   ported +0.0986000000
+  ANCHOR TEST au_ecm_pac_mining      native +0.013368  s.e. 0.003848  anchor +0.126900  t vs anchor -29.50  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ib_m_pac_L1         native +0.285715  s.e. 0.086952  anchor +0.074200  t vs anchor  +2.43  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ib_m_pcom_sr        native +0.033560  s.e. 0.096799  anchor +0.098600  t vs anchor  -0.67  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+NOT PORTED, S-3: b_cn_pcom +1.0014 on the China gap (no series). rho_ibm_aux +0.6940 is DEAD in
+  BOTH files and is deliberately NOT written -- it would re-destroy the -b0 slot (M2).
+M2 TARGET-LAW PORT: var_ib_m as an EQUATION (aux_business_inv_m.mod:189). The companion goes
+  1 state -> 4 (AU_PCOM_GAP/BAR/AU_DPCOM). au_rho_pcomgap = 1-lambda_pcom = +0.9000 PORTED;
+  au_ib_m_o_drift RETIRED with the RW law that cancelled the -b0 slot.
+HISTORY CONVENTION: AU_PCOM_BAR = AU_PCOM_L on the panel (gap zero, launch gap zero); the capacity
+chain AU_DLN_KM/AU_QNM_CYC is built in data/build_dbase.m from AU_IB_M with a zero start.
+
+estimated:
+  au_mining_tar_const      = -9.8830229510
+
+ported (READ from the compiled model):
+  au_s_rent_m              = +0.5000000000   (production s_rent_m -- resource-rent share of mining GOS to the
+                              FIXED factor; au_pac.mod:1543)
+  au_ibm_cf_load           = +1.9898000000   (production theta_ibm_cf -- target loading on the quasi-rent cash
+                              flow; au_pac.mod:1544. NO /100: production divides cf_ibm_gap
+                              by 100 because pcom_level is PERCENT; AU_PCOM_L is a plain log)
+  M6 STAGE 7 STEP L1: these two UNFOLD theta_ibm, which production does not have.
+  au_ibm_cf_load*(1-au_s_rent_m) = +0.9949000000 == theta_ibm, asserted BIT-EXACT (==, not a
+  tolerance). theta_ibm STAYS as the BELIEF law's coefficient -- a different equation.
+
+imposed (disclosed):
+  theta_ibm                = +0.9949000000   (= theta_ibm_cf*(1-s_rent_m)/100 * 100, production 1.9898/0.5)
+  au_beta_discount_mining  = +0.9800000000
+  au_ibm_leff              = +1.0000000000   (unit elasticity on AU_ELS_L — production writes ln_Leff_cyc into
+                              ib_m_hat at EXACTLY 1, au_pac.mod:2389; §1.-77. It reached the joint
+                              model with no tag until Check V (§1.-102) — a SILENT PORT for 12 sessions)
+  au_pcom_drift REMOVED — AU_PCOM_L is a DRIFTLESS RW (§1.-82, production's
+  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate was +0.010012/q and
+  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price cannot grow
+  without bound on a BGP; the history rides res_AU_PCOM as permanent shocks to
+  a driftless trend). Full argument beside the equation in mining.mod. It was
+  100% of the mining target's +0.9961%/q projection drift (§1.-81).
+
+(the old "comparators vs production" table is the NATIVE FIT section above since P63)
+
+OUTSIDE the target, disclosed: ln_Leff_cyc (production's third driver). No supply
+block exists in AUSPAC, so the mining EC pins the commodity trend alone.
+NOT declared: any kind-ll gap component. Production's sigma_ibm = 0, so mining's
+target carries no stationary content and a component would be zero-loaded (Check J).
+
+minted PAC expectation parameters:
+  pac_mining_pac_growth_neutrality_correction          = +0.1010934985159645
+  h_pac_mining_constant                                = +0.0000000000000000
+  h_pac_mining_var_AU_IB_M_O_lag_1                     = -0.1269000000000000
+  h_pac_mining_var_AU_PCOM_GAP_lag_1                   = +0.0811981245721141
+  h_pac_mining_var_AU_PCOM_BAR_lag_1                   = +0.1262528100000000
+  h_pac_mining_var_AU_DPCOM_lag_1                      = +0.1038844007828255
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (11-Oct-2026 08:53:53).
+h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)
+ + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1)
+ + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1)
+ + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1)
+
+
+§1.-77 — THE §1.-72 NAMED DEBT IS PAID. That entry disclosed ln_Leff_cyc as
+OUTSIDE the target because AUSPAC had no supply block, so "AUSPAC's mining EC
+pins the commodity trend alone". The target now carries AU_ELS_L — AUSPAC's
+effective trend labour supply — at coefficient au_ibm_leff = 1.0000, IMPOSED,
+because production writes ln_Leff_cyc into ib_m_hat with coefficient EXACTLY 1
+(au_pac.mod:2389): desired mining capital scales one-for-one with the effective
+labour-supply input, so capital DEEPENS with population, the NAIRU, participation
+and hours. This is one of three legs of AUSPAC's first SUPPLY -> DEMAND channel.
+
+=== M6 STAGE 7 STEP J: cn_gap (au_pac.mod:3088) ===
+  au_rho_cn      = +0.365   <- production rho_cn
+  au_b_cn_pcom   = +1.0014   <- production b_cn_pcom
+⛔⛔ A `DATA blocker` THAT WAS NOT ONE. coverage_map_pin.txt held dln_pcom at PARTIAL
+   because "production's b_cn_pcom China-IP leg is absent (no cn_gap series) — a DATA
+   blocker". Production's own equation refutes it: cn_gap = rho_cn*cn_gap(-1) + eps_cn,
+   SS = 0, EXACTLY TWO drivers (its lag and eps_cn), NO DATA. The AU_H_STAR_GAP /
+   AU_USTP_GAP / AU_LFP_STAR_GAP idiom -- a channel only a shock can open.
+   ⇒ dln_pcom moves PARTIAL -> PORT, and cn_gap is a new PORT row: TWO for one edit.
+⭐ A LIVE CHANNEL AT b_cn_pcom = 1.0014 (China IP -> commodity prices -> mining, ToT,
+   exports), and STILL zero predicted IRF movement: AU_CN_GAP is identically zero on
+   history and eps_cn is not one of the ten certified shocks. Both halves are the point.
+⛔ THE /100 ON THE US LEG IS NOT A 100x SEAM and the check is recorded in mining.mod:
+   AU_DPCOM is diff(AU_PCOM_L), a PLAIN LOG DIFFERENCE (FRACTION), where production's
+   dln_pcom is %/q. b_us*(100*yhat_us)/100 = b_us*(AU_YHAT_US/100), exactly the line.
+⭑ J3 asserts AU_CN_GAP is NOT an esat_mining eqtags member. mining.mod has ONE AU_DPCOM
+   serving as BOTH the live law and a companion member, so the mint is only safe
+   because a NON-MEMBER regressor contributes nothing to the companion matrix.
+
+=== M6 STAGE 8 DEEP PUSH, TRANCHE B1: THREE FOREIGN PRICE LEVELS ===
+  au_pac.mod:2651 p_oil_usd_level  -> AU_P_OIL_USD_L    PERCENT, x100 bridge visible
+  au_pac.mod:2657 p_fuel_usd_level -> AU_P_FUEL_USD_L   PERCENT
+  au_pac.mod:2620 pcm_f_level      -> AU_PCM_F_L        PERCENT
+  ONE PARAMETER PER LINE (rule 17), each READ from model_object.json, never typed:
+  au_beta_fp               = +0.9253   <- production beta_fp
+  au_beta_pcmf_us          = +1   <- production beta_pcmf_us
+  au_beta_pcmf_com         = +0.1   <- production beta_pcmf_com
+  au_piss_us               = +0.5   <- production pi_ss_us
+  eps_tot_perm NEEDED NO CARRIER: AU_PCOM_BAR is production's pcom_bar, a driftless
+  RW, so (AU_PCOM_BAR - AU_PCOM_BAR(-1)) IS eps_tot_perm identically at every date.
+  CONTROL B1-C1 (AU_PCOM_BAR still a driftless RW -- the identity debt guard): PASS
+  CONTROL B1-C2 (all three UNWIRED within mining.mod, structural, code lines only) [superseded] NL7-F2 2026-09-27: cross-block readers now exist in prices.mod : PASS
+  CONTROL B1-C3 (all three accumulate: finite and non-constant)               : PASS
+  CONTROL B1-C4 (AU_PIBAR_US still CONSTANT on history, so the US leg is 0)  : PASS
+  ⚠ TWO HISTORY CONVENTIONS DISCLOSED, not discovered later: AU_PIBAR_US is a
+  constant on history (financial.m:162), so AU_PCM_F_L moves through its
+  COMMODITY leg alone; and AU_PCOM_BAR = AU_PCOM_L on history
+  (build_dbase.m:868), so the oil level's two legs COINCIDE on history and
+  separate only in simulation, where res_AU_PCOM_BAR is its own shock.
+  PRODUCTION OWN /100 ON THE US-INFLATION LEG IS REPRODUCED VERBATIM. It makes that
+  leg 100x smaller than the neighbouring commodity leg scale. archive/ is READ-ONLY;
+  recorded so the question stays visible rather than silently fixed.
+
+BGP1 F1b PATCH (2026-08-31): the h own-target slot in the cherrypicked
+  pac_expectation now multiplies the COMMODITY COMPONENT of the target,
+  au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1) = 0.9949*AU_PCOM_L(-1),
+  production's own REGIME=0 form (au_pac.mod:2396, the F1b comment). Unpatched,
+  the joint fed the FULL trending target into the -b0 slot and the host had no
+  balanced growth path (projection capex exactly flat). Guarded: pre-image
+  count==1, post-image count==1, bridge identity < 1e-12.
+
+MINING BLOCK: PORTED
+=== PILOT step 6: business investment block (Step 4, Design II) ===
+Note: 1 warning(s) encountered in the preprocessor
+business_inv: NOTE sigma_nm satellite 0.5450 vs compiled 0.5366 (Check N S1 class, recorded)
+D1 business_inv: q-gap capital AU_KB -> AU_KB_NM (production's ln_K_nm). max|log KB - log KB_NM| = 0.4661, au_q_gap_launch = +0.699414
+STEP L1 business_inv: au_g_ib 0.5537 %/q; AU_IB_STAR_L is pure drift over 134 obs (AU_DLN_IB_STAR_BAR asserted 0)
+
+
+                     OLS Estimation of equation 'AU_BINV_TARGET'
+
+    Dependent Variable: AU_IB_NM_tmp
+    No. Independent Variables: 1
+    Observations: 125 from 1995Q2 to 2026Q2
+
+                            Estimates          t-statistic          Std. Error   
+                         ________________    ________________    ________________
+
+    au_binv_tar_const              -4.729             -400.09             0.01182
+
+    R^2: 0.867860
+    R^2 Adjusted: 0.867860
+    s^2: 0.017464
+    Durbin-Watson: 0.099684
+_________________________________________________________________________________
+
+
+
+                                   SUR Estimation
+
+    Model name: AU_IB_NM_O
+    No. Equations: 2
+    No. Independent Variables: 2
+    Observations: 123
+                           Estimates          t-statistic          Std. Error   
+                        ________________    ________________    ________________
+
+    au_ib_nm_o_drift           0.0062006            0.071765            0.086402
+    au_ib_nm_o_ar_L1             0.13401            0.018097              7.4052
+
+    R^2: 0.001461
+    R^2 Adjusted: 0.001461
+    s^2: 0.535946
+    Durbin-Watson: 0.000288
+________________________________________________________________________________
+
+
+Number of parameters= 3, initial temperatur= 15.000 
+rt=  0.100; TolFun=  0.000; ns=  10.000;
+nt=  10.000; neps=  10.000; MaxIter=  100000
+Initial step length(vm): 1.000; step_length_c: 0.100
+Name:                 LB;       Start;    UB;   
+au_ecm_pac_binv       0.0000;   0.1500;  1.0000;
+au_ib_nm_pac_L1       -10000000.0000;   0.1000;  10000000.0000;
+au_binv_ygap          -10000000.0000;   0.3000;  10000000.0000;
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   0.23575
+Total moves                 300
+Downhill                    137
+Accepted uphill             150
+Rejected uphill             13
+Trials out of bounds        48
+New minima this temperature 1
+Current optimal x1           0.080064    -0.10701
+Current optimal x2           0.11363
+Strength(vm)                1      2.1545      2.5937
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5
+Min function value so far   0.23575
+Total moves                 300
+Downhill                    121
+Accepted uphill             129
+Rejected uphill             50
+Trials out of bounds        51
+New minima this temperature 0
+Current optimal x1           0.080064    -0.10701
+Current optimal x2           0.11363
+Strength(vm)                1      2.8137      5.5852
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   0.23575
+Total moves                 300
+Downhill                    63
+Accepted uphill             73
+Rejected uphill             164
+Trials out of bounds        43
+New minima this temperature 0
+Current optimal x1           0.080064    -0.10701
+Current optimal x2           0.11363
+Strength(vm)                0.74749      2.4305      7.1202
+
+
+Intermediate results before next temperature reduction
+current temperature         0.015
+Min function value so far   0.23393
+Total moves                 300
+Downhill                    27
+Accepted uphill             27
+Rejected uphill             246
+Trials out of bounds        36
+New minima this temperature 3
+Current optimal x1           0.047078    -0.11224
+Current optimal x2           0.16039
+Strength(vm)                0.39891      1.3626      4.7098
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   0.23235
+Total moves                 300
+Downhill                    20
+Accepted uphill             19
+Rejected uphill             261
+Trials out of bounds        34
+New minima this temperature 3
+Current optimal x1           0.0626    -0.16738
+Current optimal x2           -0.022405
+Strength(vm)                0.18957     0.72884      2.6406
+
+
+Intermediate results before next temperature reduction
+current temperature         0.00015
+Min function value so far   0.23192
+Total moves                 300
+Downhill                    14
+Accepted uphill             15
+Rejected uphill             271
+Trials out of bounds        25
+New minima this temperature 3
+Current optimal x1           0.0527    -0.20158
+Current optimal x2           0.040307
+Strength(vm)                0.08789     0.33024      1.4116
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   0.2319
+Total moves                 300
+Downhill                    9
+Accepted uphill             6
+Rejected uphill             285
+Trials out of bounds        3
+New minima this temperature 5
+Current optimal x1           0.04995     -0.1933
+Current optimal x2           -0.032086
+Strength(vm)                0.038918     0.14291     0.59666
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-06
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    5
+Accepted uphill             7
+Rejected uphill             288
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.050728    -0.19029
+Current optimal x2           -0.020289
+Strength(vm)                0.017243     0.05769     0.25233
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-07
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    8
+Accepted uphill             2
+Rejected uphill             290
+Trials out of bounds        0
+New minima this temperature 8
+Current optimal x1           0.051545    -0.19209
+Current optimal x2           -0.010385
+Strength(vm)                0.0068024     0.02383     0.11173
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-08
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             297
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.051184    -0.19209
+Current optimal x2           -0.010385
+Strength(vm)                0.0028099   0.0091876    0.043078
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-09
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    4
+Accepted uphill             1
+Rejected uphill             295
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.051078    -0.19206
+Current optimal x2           -0.010385
+Strength(vm)                0.0011349   0.0037951    0.016609
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-10
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    2
+Accepted uphill             5
+Rejected uphill             293
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.051102    -0.19207
+Current optimal x2           -0.01068
+Strength(vm)                0.00044773    0.001532   0.0070239
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-11
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.051113    -0.19201
+Current optimal x2           -0.01067
+Strength(vm)                0.00018074   0.0006044    0.002771
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-12
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    5
+Accepted uphill             0
+Rejected uphill             295
+Trials out of bounds        0
+New minima this temperature 5
+Current optimal x1           0.051113    -0.19204
+Current optimal x2           -0.010696
+Strength(vm)                6.9684e-05  0.00025561   0.0010932
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-13
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    1
+Accepted uphill             0
+Rejected uphill             299
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.051113    -0.19203
+Current optimal x2           -0.010696
+Strength(vm)                2.6866e-05  0.00010084  0.00042147
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-14
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    7
+Accepted uphill             0
+Rejected uphill             293
+Trials out of bounds        0
+New minima this temperature 7
+Current optimal x1           0.051114    -0.19203
+Current optimal x2           -0.010689
+Strength(vm)                1.1375e-05  4.0707e-05  0.00016627
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-15
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    0
+Accepted uphill             0
+Rejected uphill             300
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.051114    -0.19203
+Current optimal x2           -0.010689
+Strength(vm)                4.3854e-06  1.5694e-05  6.4105e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-16
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.051114    -0.19203
+Current optimal x2           -0.01069
+Strength(vm)                1.6908e-06   6.339e-06  2.5878e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-17
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.051114    -0.19203
+Current optimal x2           -0.01069
+Strength(vm)                6.6702e-07  2.5008e-06  1.0447e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-18
+Min function value so far   0.23189
+Total moves                 300
+Downhill                    5
+Accepted uphill             0
+Rejected uphill             295
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.051114    -0.19203
+Current optimal x2           -0.01069
+Strength(vm)                2.6314e-07  1.0336e-06  4.1213e-06
+
+SA achieved termination criteria.
+Accepted draws = 877
+Total draws = 6001
+Out of bounds draws = 240
+
+
+                     NLS Estimation of equation 'AU_BINV_PAC'
+
+    Dependent Variable: diff(AUX_UOP_234)
+    Observations: 121 from 1996Q2 to 2026Q2
+
+                          Estimates          t-statistic          Std. Error   
+                       ________________    ________________    ________________
+
+    au_ecm_pac_binv            0.051114              1.7314            0.029522
+    au_ib_nm_pac_L1            -0.19203             -2.3131            0.083021
+    au_binv_ygap               -0.01069           -0.024483             0.43661
+
+    R^2: -0.060949
+    s^2: 0.001916
+_______________________________________________________________________________
+
+
+Parameters declarations and calibrations are saved in business_inv/model/pac-expectations/pac_binv-parameters.inc.
+Expectation unrolled expression is saved in business_inv/model/pac-expectations/pac_binv-expression.inc.
+Growth neutrality correction is saved in business_inv/model/pac-expectations/pac_binv-growth-neutrality-correction.inc.
+Expectation dseries expression is saved in +business_inv/+pac_expectations/+pac_binv/evaluate.m.
+
+cherrypick: AU_IB_NM_HAT arrived with its law
+business_inv block: estimated, cherrypicked
+
+AUSPAC non-mining business investment — COMPOSITE (Design II) target
+run stamp: 2026-10-11 08:53:56
+estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
+
+form: Design II BECAUSE production's sigma_nm = 0.5366 is LIVE — the target
+carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.
+
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P62 under R3) ====
+  au_ecm_pac_binv          = +0.0960000000   <- b0_ib
+  au_ib_nm_pac_L1          = +0.3300000000   <- b1_ib
+  au_ib_nm_pac_L2          = +0.1100000000   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)
+  au_binv_ygap             = +1.1835334477   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))
+  au_binv_kacc             = +0.0500000000   <- lambda_kacc on AU_Q_GAP(-1)
+  au_theta_kq              = +0.8255384615   <- theta_kq (inside AU_Q_GAP)
+  au_uc_k_ss               = +2.4739080000   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor
+  rho_ib_aux_w             = +0.6940000000   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)
+derived (from a SATELLITE value and a ported steady state):
+  au_rkb_i_belief          = +0.5986857360   = a_rKB_i (0.2420, aux_business_inv_nm.mod:77 via psat) x uc_k_ss (2.473908).
+       ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it
+       by 100/uc_k_ss = 40.4x. Without this cross-link the companion is DIAGONAL and every added
+       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).
+imposed (disclosed):
+  au_binv_hat_w            = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION; a NAMED parameter so
+       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).
+  PORT LANDED (live values equal production's to 1e-12) : true
+derived (the q-gap's launch value — a re-centring CONSTANT, no economics; P57 class):
+  au_q_gap_launch          = +0.6994139869   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_binv native +0.0511137411   ported +0.0960000000   ratio 1.88x
+  au_ib_nm_pac_L1 native -0.1920344025   ported +0.3300000000
+  au_binv_ygap    native -0.0106895482   ported +1.1835334477
+  ANCHOR TEST au_ecm_pac_binv        native +0.051114  s.e. 0.029522  anchor +0.096000  t vs anchor  -1.52  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ib_nm_pac_L1        native -0.192034  s.e. 0.083021  anchor +0.330000  t vs anchor  -6.29  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_binv_ygap           native -0.010690  s.e. 0.436615  anchor +1.183533  t vs anchor  -2.74  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production's ln_K_nm is
+  non-mining. AU_RKB_GAP/uc_k_ss = 2.473908 stands for rKB_hat (the bridge, sigma_nm_w).
+  ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities
+    sigma_nm and theta_kq are dimensionless, so they multiply a PROPORTIONAL user-cost
+    gap d ln(uc_k) = uc_k_gap/uc_k_ss (a_rKB_uc's 100 cancels the visible /100 at
+    au_pac.mod:2153/:4004). The /100 form understated both loadings by 40.42x.
+NOT PORTED, S-3: rho_ib_aux +0.6940 (target AR; LR 3.27x impact); tau_CIT_gap (no CIT series).
+
+estimated:
+  au_binv_tar_const        = -4.7290179245
+  au_ib_nm_o_drift         = +0.0062006463
+  au_ib_nm_o_ar_L1         = +0.1340147688
+
+perceived companion law (estimated here, NOT cherrypicked — the LIVE AU_RKB_GAP law
+is blocks/financial.mod's realized one under the SAME parameter name; Check V found
+this line tagging 0.5073 as if live against financial's 0.2498, §1.-102):
+  au_rkb_ar_L1             = +0.1620000000   (perceived AR(1) of the user-cost gap, companion only)
+  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = +0.1620000000 (was ESTIMATED +0.9000000000, 5.56x).
+  ⛔ a_rKB_CIT*tau_CIT_gap is a DATA: BLOCKER -- no corporate-income-tax gap series exists
+     in AUSPAC dbase. Worth 0.49% of this block's |h|. NOT substituted; only a new series pays it.
+
+imposed (disclosed):
+  au_binv_scale            = +1.0000000000   (unit scale elasticity on AU_ELS_L)
+
+§1.-77 — THE DEMAND ACCELERATOR MOVED FROM THE TARGET TO THE HOST, and that is
+where production has it. Until §1.-77 AUSPAC had NO output leg in this host and
+its accelerator was smuggled into the O-target as observed GDP; §1.-72 recorded
+that approvingly ("AUSPAC's response DOES come through the ACCELERATOR").
+Moving the target driver to the trend REMOVED that channel and the monetary
+response collapsed -0.0176% -> -0.0010%. The repair is production's own form:
+  dln_ib = b0*(ib_hat(-1)-level(-1)) + b1*d(-1) + b2*d(-2) + pac
+           + b3_ib*(yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm      au_pac.mod:2231
+with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend
+and the user cost. Trend in the target, actual in the short-run leg — the §1.-76
+rule, now applied to a third block.
+  au_binv_ygap             = +1.1835334477   (PORTED at P62 = b3_ib/w_qn_nm; was ESTIMATED [superseded])
+
+⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THIS LEG'S FORM, AND THE CORRECTION IS LOAD-BEARING.
+§1.-77 shipped the LEVEL of the output gap, au_binv_ygap*AU_Y_GAP(-1), and disclosed
+one deviation from production: the LAG. That was the wrong deviation to name.
+Production's BUSINESS-INVESTMENT host reads the CHANGE in the gap, lagged
+(au_pac.mod:2231); its DWELLING host reads a CHANGE contemporaneously (:2185).
+§1.-77 took the timing from one host and the object from neither, and shipped a
+LEVEL IN A GROWTH EQUATION — the class production itself retired, in its own words
+at :2185: "in a growth equation a level gap implies a long-run level effect OUTSIDE
+the target". Here it closes a POSITIVE FEEDBACK LOOP through the demand identity.
+MEASURED on the shipped model by parameter override alone, before the change
+(T_valid = tot_parking's own definition — last quarter every demand share stays
+inside [0.5x, 2x] of its launch value):
+     import elasticity    accelerator    T_valid
+     1.6407  (free)       LEVEL           132
+     1.0     (imposed)    LEVEL            34
+     1.6407  (free)       OFF             162
+     1.0     (imposed)    OFF             163
+Read the last two rows first: WITH THE LOOP CUT THE IMPORT ELASTICITY BARELY
+MATTERS (162 vs 163). The over-unit elasticity was DAMPING an instability this leg
+creates, not causing one — so §1.-77's attribution of the degenerate baseline to
+"the ESTIMATED import elasticity on absorption (1.73)" is REFUTED by measurement.
+The leg now carries (AU_Y_GAP(-1) - AU_Y_GAP(-2)): production's object at
+production's lag. A PORT, not a tuning.
+  sigma_nm_w               = -0.2169037814   (PORTED: = -sigma_nm/uc_k_ss, production sigma_nm = 0.5366,
+                              uc_k_ss = 2.473908; the PROPORTIONAL user-cost bridge, in ONE
+                              place. P67C: it was /100, understating this by 40.42x)
+
+SUBSTITUTED, disclosed: observed GDP for production's ln_QN_nm_cyc (de-drifted
+POTENTIAL non-market output) as the scale driver, and a real 10y gap for the real
+WACC. AUSPAC's target therefore inherits demand cycles production's does not.
+
+minted PAC expectation parameters:
+  h_pac_binv_component1_constant                       = +0.0042586014206913
+  h_pac_binv_component1_var_AUX_DIFF_10_lag_1          = +0.0146024270946907
+  h_pac_binv_component1_var_AU_RKB_GAP_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_NM_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_I_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PI_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component1_var_AU_U_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_QM_GAP_lag_1            = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1      = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1       = +0.0000000000000000
+  h_pac_binv_component1_var_AU_S_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component1_var_AU_G_GAP_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_YHAT_US_lag_1           = +0.0000000000000000
+  h_pac_binv_component1_var_AU_DPCOM_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PIBAR_lag_1             = +0.0000000000000000
+  h_pac_binv_component1_var_AU_PI_M_lag_1              = +0.0000000000000000
+  pac_binv_component1_pac_growth_neutrality_correction = +0.0606392595621305
+  h_pac_binv_component2_constant                       = -0.0000064723446756
+  h_pac_binv_component2_var_AUX_DIFF_10_lag_1          = +0.0000000000000000
+  h_pac_binv_component2_var_AU_RKB_GAP_lag_1           = -0.0025972934407147
+  h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1         = -0.0731217286982008
+  h_pac_binv_component2_var_AU_YHAT_NM_lag_1           = +0.0103763484164321
+  h_pac_binv_component2_var_AU_I_GAP_lag_1             = -0.0071020631746257
+  h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1         = +0.0000000000000000
+  h_pac_binv_component2_var_AU_PI_GAP_lag_1            = -0.0002155350654461
+  h_pac_binv_component2_var_AU_U_GAP_lag_1             = +0.0007563168192492
+  h_pac_binv_component2_var_AU_QM_GAP_lag_1            = -0.0003120277619733
+  h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1      = -0.0004952613071109
+  h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1       = -0.0003771634996778
+  h_pac_binv_component2_var_AU_S_GAP_lag_1             = -0.0000009115815230
+  h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1         = +0.0000018743082877
+  h_pac_binv_component2_var_AU_G_GAP_lag_1             = +0.0001705270717078
+  h_pac_binv_component2_var_AU_YHAT_US_lag_1           = -0.0000049978405469
+  h_pac_binv_component2_var_AU_DPCOM_lag_1             = -0.0001233479067380
+  h_pac_binv_component2_var_AU_PIBAR_lag_1             = +0.0000145119426442
+  h_pac_binv_component2_var_AU_PI_M_lag_1              = -0.0000041561911633
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (11-Oct-2026 08:53:56).
+h_pac_binv_component1_constant+au_binv_hat_w*h_pac_binv_component2_constant + (h_pac_binv_component1_var_AUX_DIFF_10_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IB_NM_O(-1))
+ + (h_pac_binv_component1_var_AU_RKB_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_RKB_GAP_lag_1)*AU_RKB_GAP(-1)
+ + (h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1)*AU_IB_NM_HAT(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_NM_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_NM_lag_1)*AU_YHAT_NM(-1)
+ + (h_pac_binv_component1_var_AU_I_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_I_GAP_lag_1)*AU_I_GAP(-1)
+ + (h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1)*AU_I_GAP_LAG(-1)
+ + (h_pac_binv_component1_var_AU_PI_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PI_GAP_lag_1)*AU_PI_GAP(-1)
+ + (h_pac_binv_component1_var_AU_U_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_U_GAP_lag_1)*AU_U_GAP(-1)
+ + (h_pac_binv_component1_var_AU_QM_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_QM_GAP_lag_1)*AU_QM_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1)*AU_YHAT_NMK_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1)*AU_YHAT_DW_GAP(-1)
+ + (h_pac_binv_component1_var_AU_S_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_S_GAP_lag_1)*AU_S_GAP(-1)
+ + (h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1)*AU_S_GAP_LAG(-1)
+ + (h_pac_binv_component1_var_AU_G_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_G_GAP_lag_1)*AU_G_GAP(-1)
+ + (h_pac_binv_component1_var_AU_YHAT_US_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_YHAT_US_lag_1)*AU_YHAT_US(-1)
+ + (h_pac_binv_component1_var_AU_DPCOM_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_DPCOM_lag_1)*AU_DPCOM(-1)
+ + (h_pac_binv_component1_var_AU_PIBAR_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PIBAR_lag_1)*AU_PIBAR(-1)
+ + (h_pac_binv_component1_var_AU_PI_M_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_PI_M_lag_1)*AU_PI_M(-1)
+
+
+pac.print on the composite target succeeded: true
+
+§1.-77 — THE SCALE DRIVER IS NOW POTENTIAL OUTPUT, NOT OBSERVED GDP. Production's
+live target is ib_hat = rho*ib_hat(-1) + (1-rho)*(ln_QN_nm_cyc(-1) -
+sigma_nm*rKB_hat(-1)) (au_pac.mod:2147), and ln_QN_nm_cyc is DE-DRIFTED NON-MINING
+POTENTIAL OUTPUT. With observed GDP here AUSPAC had NO channel by which a
+supply-side shift could reach demand — which is exactly why its NAIRU-shock
+response was wrong-signed on all seven certified legs at §1.-76.
+⚠⚠ THIS PORTS THE EQUATION, AND THE EQUATION AND ITS COMMENT DISAGREE IN
+PRODUCTION. au_pac.mod:2489 says ib_hat "keys off THIS (exogenous) instead of
+potential, so capital can't chase its own output contribution -> the deepening
+loop is broken". The equation at :2147 keys off the CAPITAL-INCLUSIVE potential
+(dln_y_star_nm carries alpha_nm*dln_k_nm, :2425) and the loop closes through
+dln_k_nm <- dln_k <- dln_ib. The compiled model is authoritative for model state
+and prose never is, so AUSPAC follows the equation. FLAGGED for the principal
+in register §1.-77 as a PRODUCTION READING; nothing in archive/ was touched.
+The consequence is arithmetic: long-run desired capital solves
+k = leff - sigma_nm*rKB/(1-alpha_nm), so the USER-COST elasticity is
+0.5366/0.65 = 0.8255 rather than sigma_nm = 0.5366 — a 53.8% amplification.
+The labour-supply elasticity is 1 either way, so the BGP is unaffected.
+
+BUSINESS INV BLOCK: PORTED
+
+=== M6 STAGE 7 STEP F: dln_ib_1 and dln_ib_star_bar (PORTED, READ not typed) ===
+  au_hyst_lam              = +0   <- production lambda_hyst (CLOSED = 0)
+  au_kappa_ib_y            = +0.06   <- production kappa_ib_y
+  ⛔ AU_DLN_IB_STAR_BAR is a STRUCTURAL ZERO (lambda_hyst = 0, CLOSED register item),
+  written out rather than dropped and ASSERTED zero against the compiled model.
+  ⛔⛔ AU_DLN_IB_AGG_L1 IS NOT AU_DLN_IB1. This block already carried
+  AU_DLN_IB1 = diff(log(AU_IB_NM(-1))), the NON-MINING lag inside the PAC host;
+  production dln_ib_1 lags the AGGREGATE. A name match would have substituted one
+  for the other silently. CONTROL: std(AU_DLN_IB_AGG_L1) = 3.907295e+00 > 0.
+
+BUSINESS INV BLOCK: PORTED
+=== PILOT step 7a: dwelling deflator history (row 2.3b hoist; the block itself runs at 7d) ===
+dwelling_deflator (row 2.3b): AU_DLN_IH_L1 / AU_PI_Q_DW / AU_P_QDW_LEVEL built ahead of prices (rho_pdw 0.684800, phi_w_pdw 0.096700)
+=== PILOT step 7b: employment block (Step 4, SIMPLE kind=dd) ===
+STEP I employment: AU_DLN_N3 = AU_DLN_N2(-1) on history to 0.0e+00
+Note: 1 warning(s) encountered in the preprocessor
+
+
+                     OLS Estimation of equation 'AU_EMP_TARGET'
+
+    Dependent Variable: AU_N_tmp
+    No. Independent Variables: 2
+    Observations: 125 from 1995Q2 to 2026Q2
+
+                           Estimates          t-statistic          Std. Error   
+                        ________________    ________________    ________________
+
+    au_emp_tar_const            0.028101              1.2496            0.022488
+    au_emp_scale                 0.98833              88.644            0.011149
+
+    R^2: 0.984588
+    R^2 Adjusted: 0.984463
+    s^2: 0.000360
+    Durbin-Watson: 0.303835
+________________________________________________________________________________
+
+
+
+                      OLS Estimation of equation 'AU_N_O'
+
+    Dependent Variable: AU_N_O
+    No. Independent Variables: 2
+    Observations: 123 from 1995Q4 to 2026Q2
+
+                       Estimates          t-statistic          Std. Error   
+                    ________________    ________________    ________________
+
+    au_n_o_drift            0.004252              7.5201          0.00056541
+    au_n_o_ar_L1          -0.0092714            -0.10351            0.089568
+
+    R^2: 0.000089
+    R^2 Adjusted: -0.008175
+    s^2: 0.000023
+    Durbin-Watson: 2.014659
+____________________________________________________________________________
+
+
+Number of parameters= 3, initial temperatur= 15.000 
+rt=  0.100; TolFun=  0.000; ns=  10.000;
+nt=  10.000; neps=  10.000; MaxIter=  100000
+Initial step length(vm): 1.000; step_length_c: 0.100
+Name:                 LB;       Start;    UB;   
+au_ecm_pac_n          0.0000;   0.2000;  1.0000;
+au_n_pac_L1           -10000000.0000;   0.1000;  10000000.0000;
+au_n_dy               -10000000.0000;   0.2000;  10000000.0000;
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   0.0077099
+Total moves                 300
+Downhill                    136
+Accepted uphill             162
+Rejected uphill             2
+Trials out of bounds        48
+New minima this temperature 1
+Current optimal x1           0.26526     0.17537
+Current optimal x2           0.31283
+Strength(vm)                1      2.5937      2.5348
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5
+Min function value so far   0.0077099
+Total moves                 300
+Downhill                    131
+Accepted uphill             138
+Rejected uphill             31
+Trials out of bounds        50
+New minima this temperature 0
+Current optimal x1           0.26526     0.17537
+Current optimal x2           0.31283
+Strength(vm)                1      5.1894      4.8572
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   0.0056002
+Total moves                 300
+Downhill                    101
+Accepted uphill             94
+Rejected uphill             105
+Trials out of bounds        46
+New minima this temperature 2
+Current optimal x1           0.037307     0.08624
+Current optimal x2           0.3724
+Strength(vm)                1      5.4521      4.6259
+
+
+Intermediate results before next temperature reduction
+current temperature         0.015
+Min function value so far   0.0056002
+Total moves                 300
+Downhill                    61
+Accepted uphill             56
+Rejected uphill             183
+Trials out of bounds        56
+New minima this temperature 0
+Current optimal x1           0.037307     0.08624
+Current optimal x2           0.3724
+Strength(vm)                1      3.7007      3.0545
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   0.0054653
+Total moves                 300
+Downhill                    25
+Accepted uphill             33
+Rejected uphill             242
+Trials out of bounds        45
+New minima this temperature 3
+Current optimal x1           0.061212      0.2445
+Current optimal x2           0.49811
+Strength(vm)                0.78306       1.976      1.5551
+
+
+Intermediate results before next temperature reduction
+current temperature         0.00015
+Min function value so far   0.0053339
+Total moves                 300
+Downhill                    14
+Accepted uphill             15
+Rejected uphill             271
+Trials out of bounds        37
+New minima this temperature 5
+Current optimal x1           0.039023     0.22467
+Current optimal x2           0.44762
+Strength(vm)                0.38097     0.95979     0.73859
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   0.0053162
+Total moves                 300
+Downhill                    10
+Accepted uphill             8
+Rejected uphill             282
+Trials out of bounds        29
+New minima this temperature 5
+Current optimal x1           0.043814     0.19068
+Current optimal x2           0.44324
+Strength(vm)                0.19462      0.4059     0.29816
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-06
+Min function value so far   0.005315
+Total moves                 300
+Downhill                    8
+Accepted uphill             7
+Rejected uphill             285
+Trials out of bounds        28
+New minima this temperature 5
+Current optimal x1           0.047319     0.19469
+Current optimal x2           0.44107
+Strength(vm)                0.086179     0.17556     0.12602
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-07
+Min function value so far   0.005315
+Total moves                 300
+Downhill                    5
+Accepted uphill             6
+Rejected uphill             289
+Trials out of bounds        12
+New minima this temperature 3
+Current optimal x1           0.047097     0.19327
+Current optimal x2           0.44099
+Strength(vm)                0.039934    0.069258    0.050902
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-08
+Min function value so far   0.005315
+Total moves                 300
+Downhill                    2
+Accepted uphill             3
+Rejected uphill             295
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.047097     0.19327
+Current optimal x2           0.44099
+Strength(vm)                0.015755    0.027323    0.021037
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-09
+Min function value so far   0.005315
+Total moves                 300
+Downhill                    1
+Accepted uphill             1
+Rejected uphill             298
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.047097     0.19327
+Current optimal x2           0.4412
+Strength(vm)                0.0062153    0.010534   0.0082995
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-10
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    7
+Accepted uphill             1
+Rejected uphill             292
+Trials out of bounds        0
+New minima this temperature 6
+Current optimal x1           0.047097      0.1921
+Current optimal x2           0.44127
+Strength(vm)                0.0023963   0.0045586   0.0034283
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-11
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    4
+Accepted uphill             1
+Rejected uphill             295
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.047022     0.19179
+Current optimal x2           0.44127
+Strength(vm)                0.00094535   0.0019268   0.0013217
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-12
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             297
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.047032     0.19179
+Current optimal x2           0.44126
+Strength(vm)                0.00038162  0.00074287  0.00052144
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-13
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    3
+Accepted uphill             1
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.047031     0.19179
+Current optimal x2           0.44123
+Strength(vm)                0.00015055  0.00029307   0.0002105
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-14
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    6
+Accepted uphill             0
+Rejected uphill             294
+Trials out of bounds        0
+New minima this temperature 6
+Current optimal x1           0.047031     0.19179
+Current optimal x2           0.44123
+Strength(vm)                5.8045e-05  0.00012394  8.4975e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-15
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             297
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.04703     0.19179
+Current optimal x2           0.44124
+Strength(vm)                2.2899e-05  4.8896e-05  3.3523e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-16
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             297
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.04703     0.19179
+Current optimal x2           0.44124
+Strength(vm)                9.2441e-06  1.8852e-05  1.3225e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-17
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             297
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.04703     0.19179
+Current optimal x2           0.44124
+Strength(vm)                3.564e-06  7.4371e-06  5.3417e-06
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-18
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    5
+Accepted uphill             0
+Rejected uphill             295
+Trials out of bounds        0
+New minima this temperature 5
+Current optimal x1           0.04703     0.19179
+Current optimal x2           0.44124
+Strength(vm)                1.406e-06  3.1435e-06  2.0595e-06
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-19
+Min function value so far   0.0053149
+Total moves                 300
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             296
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.04703     0.19179
+Current optimal x2           0.44124
+Strength(vm)                5.6759e-07  1.2401e-06  8.1248e-07
+
+SA achieved termination criteria.
+Accepted draws = 1061
+Total draws = 6301
+Out of bounds draws = 351
+
+
+                    NLS Estimation of equation 'AU_EMP_PAC'
+
+    Dependent Variable: diff(AUX_UOP_228)
+    Observations: 121 from 1996Q2 to 2026Q2
+
+                       Estimates          t-statistic          Std. Error   
+                    ________________    ________________    ________________
+
+    au_ecm_pac_n             0.04703              2.0309            0.023157
+    au_n_pac_L1              0.19179              3.6465            0.052596
+    au_n_dy                  0.44124              3.8709             0.11399
+
+    R^2: 0.533787
+    s^2: 0.000044
+____________________________________________________________________________
+
+
+Number of parameters= 2, initial temperatur= 15.000 
+rt=  0.100; TolFun=  0.000; ns=  10.000;
+nt=  10.000; neps=  10.000; MaxIter=  100000
+Initial step length(vm): 1.000; step_length_c: 0.100
+Name:                 LB;       Start;    UB;   
+au_n_pac_L1           -10000000.0000;   0.1000;  10000000.0000;
+au_n_dy               -10000000.0000;   0.2000;  10000000.0000;
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   0.012722
+Total moves                 200
+Downhill                    97
+Accepted uphill             100
+Rejected uphill             3
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.69182
+Current optimal x2           0.47911
+Strength(vm)                2.4772      2.5348
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5
+Min function value so far   0.012722
+Total moves                 200
+Downhill                    84
+Accepted uphill             95
+Rejected uphill             21
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.69182
+Current optimal x2           0.47911
+Strength(vm)                4.8492      5.3279
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   0.012722
+Total moves                 200
+Downhill                    57
+Accepted uphill             50
+Rejected uphill             93
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.69182
+Current optimal x2           0.47911
+Strength(vm)                5.8942      5.3247
+
+
+Intermediate results before next temperature reduction
+current temperature         0.015
+Min function value so far   0.012499
+Total moves                 200
+Downhill                    21
+Accepted uphill             21
+Rejected uphill             158
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.58321
+Current optimal x2           0.48514
+Strength(vm)                3.7173      3.2075
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   0.012377
+Total moves                 200
+Downhill                    13
+Accepted uphill             17
+Rejected uphill             170
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.53221
+Current optimal x2           0.4136
+Strength(vm)                2.1362      1.6729
+
+
+Intermediate results before next temperature reduction
+current temperature         0.00015
+Min function value so far   0.012373
+Total moves                 200
+Downhill                    5
+Accepted uphill             8
+Rejected uphill             187
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.53759
+Current optimal x2           0.42477
+Strength(vm)                0.94592     0.75839
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   0.01237
+Total moves                 200
+Downhill                    5
+Accepted uphill             3
+Rejected uphill             192
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.49026
+Current optimal x2           0.42477
+Strength(vm)                0.40912     0.31327
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-06
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    4
+Accepted uphill             4
+Rejected uphill             192
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.50929
+Current optimal x2           0.42606
+Strength(vm)                0.16515     0.13864
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-07
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    1
+Accepted uphill             3
+Rejected uphill             196
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.51157
+Current optimal x2           0.42606
+Strength(vm)                0.06822    0.054695
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-08
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    1
+Accepted uphill             3
+Rejected uphill             196
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.51157
+Current optimal x2           0.42635
+Strength(vm)                0.026914    0.022605
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-09
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    4
+Accepted uphill             1
+Rejected uphill             195
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.51072
+Current optimal x2           0.426
+Strength(vm)                0.010865   0.0093427
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-10
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    5
+Accepted uphill             0
+Rejected uphill             195
+Trials out of bounds        0
+New minima this temperature 5
+Current optimal x1           0.51102
+Current optimal x2           0.42623
+Strength(vm)                0.0044879   0.0037735
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-11
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.51097
+Current optimal x2           0.42622
+Strength(vm)                0.0018117   0.0014887
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-12
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             198
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.51096
+Current optimal x2           0.42622
+Strength(vm)                0.00073134  0.00057396
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-13
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    2
+Accepted uphill             1
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.51094
+Current optimal x2           0.42622
+Strength(vm)                0.00030226  0.00022129
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-14
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    6
+Accepted uphill             0
+Rejected uphill             194
+Trials out of bounds        0
+New minima this temperature 6
+Current optimal x1           0.51096
+Current optimal x2           0.42622
+Strength(vm)                0.00012202  9.3533e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-15
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    2
+Accepted uphill             0
+Rejected uphill             198
+Trials out of bounds        0
+New minima this temperature 2
+Current optimal x1           0.51095
+Current optimal x2           0.42622
+Strength(vm)                4.8137e-05    3.69e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-16
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    4
+Accepted uphill             0
+Rejected uphill             196
+Trials out of bounds        0
+New minima this temperature 4
+Current optimal x1           0.51095
+Current optimal x2           0.42622
+Strength(vm)                1.9443e-05  1.4896e-05
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-17
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    0
+Accepted uphill             0
+Rejected uphill             200
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.51095
+Current optimal x2           0.42622
+Strength(vm)                7.496e-06   5.743e-06
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-18
+Min function value so far   0.012366
+Total moves                 200
+Downhill                    3
+Accepted uphill             0
+Rejected uphill             197
+Trials out of bounds        0
+New minima this temperature 3
+Current optimal x1           0.51095
+Current optimal x2           0.42622
+Strength(vm)                2.89e-06  2.3735e-06
+
+SA achieved termination criteria.
+Accepted draws = 625
+Total draws = 4001
+Out of bounds draws = 0
+
+
+                    NLS Estimation of equation 'AU_EMP_PAC'
+
+    Dependent Variable: diff(AUX_UOP_228)
+    Observations: 121 from 1996Q2 to 2026Q2
+
+                      Estimates          t-statistic          Std. Error   
+                   ________________    ________________    ________________
+
+    au_n_pac_L1             0.51095               4.899              0.1043
+    au_n_dy                 0.42622              3.6381             0.11715
+
+    R^2: -0.178973
+    s^2: 0.000102
+___________________________________________________________________________
+
+Note: 1 warning(s) encountered in the preprocessor
+
+Number of parameters= 10, initial temperatur= 15.000 
+rt=  0.100; TolFun=  0.000; ns=  10.000;
+nt=  10.000; neps=  10.000; MaxIter=  100000
+Initial step length(vm): 1.000; step_length_c: 0.100
+Name:                 LB;       Start;    UB;   
+au_n_pac_L1           -10000000.0000;   0.1000;  10000000.0000;
+au_n_dy               -10000000.0000;   0.2000;  10000000.0000;
+au_dq1                -10000000.0000;   0.0000;  10000000.0000;
+au_dq2                -10000000.0000;   0.0000;  10000000.0000;
+au_dq3                -10000000.0000;   0.0000;  10000000.0000;
+au_dq4                -10000000.0000;   0.0000;  10000000.0000;
+au_dq5                -10000000.0000;   0.0000;  10000000.0000;
+au_dq6                -10000000.0000;   0.0000;  10000000.0000;
+au_dq7                -10000000.0000;   0.0000;  10000000.0000;
+au_dq8                -10000000.0000;   0.0000;  10000000.0000;
+
+Intermediate results before next temperature reduction
+current temperature         15
+Min function value so far   0.014655
+Total moves                 1000
+Downhill                    453
+Accepted uphill             477
+Rejected uphill             70
+Trials out of bounds        0
+New minima this temperature 1
+Current optimal x1           0.72945         0.2           0           0           0
+Current optimal x2           0  0  0  0  0
+Strength(vm)                2.4209      2.5348      1.9642      2.2022       1.913      2.1055      2.2583      2.2583      2.3108      2.1568
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5
+Min function value so far   0.014655
+Total moves                 1000
+Downhill                    309
+Accepted uphill             297
+Rejected uphill             394
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.72945         0.2           0           0           0
+Current optimal x2           0  0  0  0  0
+Strength(vm)                4.2175      4.5238      2.2738      2.0462      2.1606      2.3214      2.1008      2.6128      2.6705      2.0541
+
+
+Intermediate results before next temperature reduction
+current temperature         0.15
+Min function value so far   0.014655
+Total moves                 1000
+Downhill                    148
+Accepted uphill             142
+Rejected uphill             710
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.72945         0.2           0           0           0
+Current optimal x2           0  0  0  0  0
+Strength(vm)                4.6472      4.6369      1.6619      1.4212      1.2424      1.4649      1.2941      1.6497      1.6041      1.3926
+
+
+Intermediate results before next temperature reduction
+current temperature         0.015
+Min function value so far   0.014655
+Total moves                 1000
+Downhill                    77
+Accepted uphill             81
+Rejected uphill             842
+Trials out of bounds        0
+New minima this temperature 0
+Current optimal x1           0.72945         0.2           0           0           0
+Current optimal x2           0  0  0  0  0
+Strength(vm)                3.6494      2.7281     0.79061     0.67609     0.74668     0.78175      0.7445     0.74791      0.8794     0.74442
+
+
+Intermediate results before next temperature reduction
+current temperature         0.0015
+Min function value so far   0.011606
+Total moves                 1000
+Downhill                    49
+Accepted uphill             47
+Rejected uphill             904
+Trials out of bounds        0
+New minima this temperature 5
+Current optimal x1           0.79573    0.039338   -0.032786    -0.07045    0.054359
+Current optimal x2           -0.00096697     0.01322   -0.010646   -0.031468    0.043559
+Strength(vm)                2.0414      1.4559     0.39338     0.30668     0.32312     0.37971      0.3542     0.33906     0.41721     0.34533
+
+
+Intermediate results before next temperature reduction
+current temperature         0.00015
+Min function value so far   0.010304
+Total moves                 1000
+Downhill                    35
+Accepted uphill             22
+Rejected uphill             943
+Trials out of bounds        0
+New minima this temperature 18
+Current optimal x1           1.0085     0.14318  -0.0059134   -0.054911    0.069696
+Current optimal x2           -0.016511   0.0062827  -0.0086662   -0.031111    0.018935
+Strength(vm)                0.90395     0.61537     0.17023     0.13271     0.14308     0.18474     0.14631     0.15014     0.18054     0.15664
+
+
+Intermediate results before next temperature reduction
+current temperature         1.5e-05
+Min function value so far   0.0098148
+Total moves                 1000
+Downhill                    28
+Accepted uphill             33
+Rejected uphill             939
+Trials out of bounds        0
+New minima this temperature 12
+Current optimal x1           0.78276     0.16231   -0.001255   -0.057863    0.039846
+Current optimal x2           -0.013144   0.0058159   -0.011513   -0.019459    0.018905
+Strength(vm)                0.43906     0.27326    0.073627    0.060132    0.069496    0.078127    0.061843    0.060609    0.083753    0.067787
+

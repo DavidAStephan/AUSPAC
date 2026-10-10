@@ -659,11 +659,11 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RI.A2 | N1.0b re-measured on the record | RULED | — | §1.-788 | 2026-10-11 | RULED: closed; see N1.0b |
 | RI.A3 | W0.3 the mini instrument | RULED | — | §1.-788 | 2026-10-11 | RULED: closed; see W0.3 |
 | RI.A4 | ledger rows for PC1/DW1/CN1 | RULED | — | §1.-788 | 2026-10-11 | RULED (hygiene): PC1-CRED, DW1, CN1 added in Phase DB |
-| RI.B | the RER's slow late-horizon reversion: R0 decomposition, then a pre-registered candidate | OPEN | | | | |
+| RI.B | the RER's slow late-horizon reversion: R0 decomposition, then a pre-registered candidate | IN-PROGRESS | | §1.-790 | 2026-10-11 | prereg research/model_build/programmes/remaining_items_2026-10-11/PREREG_RI_B.md; carriers: R0 NFA leg (untouched, R205), MCE/HY UIP PV anchor (candidate: anchor removed); clone chain ri_b_clone.sh running |
 | RI.C | CN1 re-attempt (v3) — only if RI.B lands | OPEN | | | | |
-| RI.D | monetary unemployment under-response: R0 knock-out decomposition, then a candidate (DB1.4 S side test) | OPEN | | | | |
+| RI.D | monetary unemployment under-response: R0 knock-out decomposition, then a candidate (DB1.4 S side test) | RULED | — | §1.-791 | 2026-10-11 | RULED (diagnosis, disclosed): hours carry labour adjustment; pe_n_hat offsets the EC pull; no admissible lever (estimated/ruled/ported-unidentified); no remedy built, DB1.4 untouched |
 | RI.E | terms-of-trade GDP outside the class: F-DH5a's rulings read | RULED | — | §1.-694, §1.-789 | 2026-10-11 | RULED (disclosed, owner: R139 §1.-694 and the 2026-08-18 bands-are-warnings ruling): GDP +0.70/+0.63/+0.60 vs 0.33..0.35, weak temporary-shock comparator, INHERITED (reference +0.75), F-DH5a moves GDP the other way; the perm-ToT RER −2.14 is the ported S_BAR level (θ_rer_com), not RI.B's mechanism |
-| RI.F | appreciation's opposed u lobe: re-measure; a candidate different from DB5.6 | OPEN | | | | |
+| RI.F | appreciation's opposed u lobe: re-measure; a candidate different from DB5.6 | RULED | — | §1.-757, §1.-792 | 2026-10-11 | RULED (disclosed, owner R198b): ratio 0.747 on the record; no single-leg knock-out reaches 0.50; every lever estimated or ruled |
 | RI.G | forecast skill and post-COVID re-estimation | OPEN | | | | |
 | RI.H | phase close on the final record | OPEN | | | | |
 | RI.I | DB7.4 / DB4.5 asked once | PARKED | — | §1.-788 | 2026-10-11 | PARKED: the principal kept DB7.4 (R194) and DB4.5 (R158) parked when asked at the start of the programme |
