@@ -1,0 +1,43 @@
+RI.B LIVE START 12:45:56 | record blob 56c8b9d48061c84f53dbf2abc77d57aa986effd7 | swap total = 5120.00M  used = 3590.50M  free = 1529.50M  (encrypted)
+apply_RI_B: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/build_joint_mce.m (1 anchor, sentinel ROW RI.B)
+---- 12:45:56 PILOT (live)
+PILOT GATE: ALL PASS
+live R0 blob 56c8b9d48061c84f53dbf2abc77d57aa986effd7
+C1 live mce == clone: true
+C1 live hyb == clone: true
+  S5 PASS: MUP -0.0118865886523, terminal market demand gap x100 +0.001268
+CHECK RC: PASS -- calibration fresh (model ca6c52380fcf, 2026-10-10 12:28:35): YUP -0.0293071128997, NADD -0.00298707429465; terminal AU_Y_GAP -0.003094 %, AU_U_GAP -0.000121 pp
+battery key live 42b703455615fed6871e9d33b973d948d2e88f65 (clone RIBC3 42b703455615fed6871e9d33b973d948d2e88f65)
+---- 13:22:59 LANDING BATTERY RIBL1 | swap total = 5120.00M  used = 3406.50M  free = 1713.50M  (encrypted)
+BATTERY KEY 42b703455615fed6871e9d33b973d948d2e88f65 (194 files; auspac/aux/battery_key.py; manifest auspac/ledger/RIBL1.keyfiles)
+  D0: OPEN -- 14 standing failure(s), each with its owner; no new failure (2 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 7 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D2 INSIDE fell -1 in MCE; D4 HY outside the R0/MCE bracket
+---- 14:14:36 guard sweep
+GUARD SWEEP: 32 PASS / 5 non-PASS / 0 empty / 0 allowed (of 37) -- VERDICT FAIL   [2026-10-11 14:14]
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from
+---- 14:14:54 the landing examples
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+---- 14:30:56 comparator sentinel RIBL1
+wdr_1pct_permanent               R0   trade_balance              pp                +0.0696@5      +0.0695@5     5.036e-04  DIFF
+wdr_1pct_permanent               R0   trade_balance_volume       pp                +0.0647@5      +0.0646@5     5.154e-04  DIFF
+wdr_1pct_permanent               R0   unemployment_rate          pp                -0.0290@3      -0.0290@3     3.770e-04  DIFF
+wdr_1pct_permanent               R0   wage_to_productivity       pct_dev_level     +0.0477@14     +0.0475@14    2.851e-04  DIFF
+768 cells compared, 738 above the floor 1e-06. A DIFF on an arm the row did not pre-register is a finding.
+RI.B LIVE END 15:02:15 | swap total = 7168.00M  used = 5826.94M  free = 1341.06M  (encrypted)

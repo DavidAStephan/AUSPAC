@@ -448,3 +448,25 @@ simulation. Joint blob 56c8b9d48061; 788 parameters, 166 exogenous.
 
 **Verdict.** Amendment 10's verdict stands. The import-price and exchange-rate scenarios remain "not fit" in the readiness matrix
 (other reasons stand), with one reason partly fixed.
+
+## ✅ AMENDMENT 12 — 2026-10-11: THE FORWARD UIP PRESENT VALUE WITHOUT ITS SLOW ANCHOR (ROW RI.B); THE RECORD IS RIBL1 (register §1.-790, §1.-793)
+
+**What changed.** In the two forward regimes (MCE and HY) the UIP present value priced the rate differential against a slowly moving
+anchor of itself (persistence 0.995, ported from the reference, where it strips parked components after permanent shocks). On this
+model the differential is already net of the inflation target and barely parks on the walled permanent arms, while after a temporary
+shock the anchor's memory was the whole late tail of the forward exchange rate. The anchor is now unread (kept defined, disclosed). The
+R0 model is byte-identical (joint blob 56c8b9d48061); only the generated forward models change, one line each.
+
+**Evidence.**
+- **Landing battery RIBL1, NO KILL** (key equal to the clone's RIBC3): D0 no new failure (two slow-mode family rows disclosed; the
+  monetary shock's MCE/HY NFA rows heal); D1 PASS; D2 MCE 24 → 23 (the monetary CPI cell, 0.005 pp past the edge); D3 PASS; D4 disclosed;
+  D5 PASS, W2 on every host with lower late ratios.
+- **Purpose (pre-registered):** the forward exchange rate's late/peak ratio under the transitory +100 bp falls from 4.8e-2 to 2.5e-3
+  (bar 1e-2).
+- **Side effects:** the forward monetary appreciation deepens (MCE −0.82 → −0.89 %, HY −0.86 → −0.94 %), GDP −0.44 → −0.45 % in MCE; a
+  temporary inflation-target shock's NFA trace at Q200 rises +0.14 → +0.31 % of GDP (still converging; R205 governs beyond ten years);
+  the permanent terms-of-trade shock's long-run GDP moves by less than 0.01. Comparator sentinel: R0 identical on all 256 cells.
+- **The examples:** all eight landing examples WALLS PASS.
+
+**Verdict.** Amendment 10's verdict stands. The forward regimes' exchange-rate path no longer carries a 138-quarter memory of a
+temporary rate shock, which removes the prerequisite CN1 was parked on (row RI.C).

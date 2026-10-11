@@ -412,7 +412,6 @@ var
 	pe_yh
 ;
 parameters
-	au_cnx_on
 	au_dwei_on
 	au_tgm_res
 	au_tgm_on
@@ -1981,7 +1980,6 @@ au_share_n_nmk = 0.3065984157421058;
 au_share_n_ag = 0.02918777640636359;
 au_sh_dist0 = 0.4188656902963617;
 varexo
-	X_AU_SREF
 	X_AU_PIWEDGE
 	X_AU_PIWEDGE_L
 	X_AU_RPREF
@@ -2164,7 +2162,6 @@ au_tg_rp0 = 0.9468619061745766;   // ROW DH5.2: launch relative price AU_VN_M/(A
 au_tgm_res = w_iad_c;   // ROW DB5.3 (R202): consumption's share of imports, the model's own import-content weight (CALIBRATED, IR8.2/R187)
 au_tgm_on = 1;   // ROW DB5.3: the import-income gap term ON (auspac_baseline sets 0 for one no-shock simulation to read X_AU_RPREF)
 au_dwei_on = 1;   // ROW DW1: the dwelling real rates read EXPECTED inflation in gap form (auspac_baseline sets 0 for the reference simulation)
-au_cnx_on = 1;   // ROW CN1: AUD commodity income converts the real world price by the real-exchange-rate deviation (gap form; auspac_baseline sets 0 for the reference simulation)
 model;
 	[blockname='',name='pe_ocor']
 	pe_ocor =  h_pac_consumption_component1_constant + h_pac_consumption_component1_var_AUX_DIFF_10_lag_1*diff(AU_HH_OCOR_L(-1)) + h_pac_consumption_component1_var_AU_YH_RATIO_lag_1*AU_YH_RATIO(-1) + h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1*AU_TAU_PAYG_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_consumption_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_consumption_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_consumption_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_consumption_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_consumption_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_consumption_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_consumption_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_consumption_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_consumption_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_consumption_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component1_var_AU_PI_M_lag_1*AU_PI_M(-1);
@@ -2235,7 +2232,7 @@ model;
 	[blockname='',name='AU_IB_M_O', rename='AU_IB_M_tmp->AU_IB_M_O']
 	AU_IB_M_O =  res_AU_IB_M_O+au_mining_tar_const+au_ibm_cf_load*AU_CF_IBM_GAP+au_ibm_leff*AU_ELS_L;
 	[blockname='',name='AU_CF_IBM_GAP']
-	AU_CF_IBM_GAP =  (AU_PCOM_L+au_cnx_on*(AU_S_GAP+AU_S_BAR-X_AU_SREF)/100)*(1-au_s_rent_m);
+	AU_CF_IBM_GAP =  AU_PCOM_L*(1-au_s_rent_m);
 	[blockname='',name='AU_KM_L']
 	AU_KM_L =  au_g_km/100+AU_DLN_KM+AU_KM_L(-1);
 	[blockname='',name='AU_YHAT_US']
@@ -2353,13 +2350,13 @@ model;
 	[blockname='',name='AU_TB_GAP']
 	AU_TB_GAP =  100*(AU_SHE_X*(1-exp(AU_X_GAP))-AU_SHE_M*(1-exp(AU_M_O-log(AU_M))))+exp(AU_X_GAP)*AU_SHE_X*100*au_w_x_res*(1-exp(AU_PCOM_BAR-AU_PCOM_L))+res_AU_TB_GAP;
 	[blockname='',name='AU_INC_OUT_GAP']
-	AU_INC_OUT_GAP =  au_phi_fo*au_wqn_m*(100*((AU_PCOM_L+au_cnx_on*(AU_S_GAP+AU_S_BAR-X_AU_SREF)/100)-au_pcom_norm)+100*AU_QM_GAP)-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;
+	AU_INC_OUT_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_L-au_pcom_norm)+100*AU_QM_GAP)-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;
 	[blockname='',name='AU_NFA_GDP']
 	AU_NFA_GDP =  AU_TB_GAP+AU_NFA_GDP(-1)-AU_NFA_GDP(-1)*au_theta_nfa-AU_INC_OUT_GAP+au_nfa_reval*(AU_S_GAP-AU_S_GAP(-1))+res_AU_NFA_GDP;
 	[blockname='',name='AU_CA_GAP']
 	AU_CA_GAP =  AU_TB_GAP-AU_INC_OUT_GAP;
 	[blockname='',name='AU_GNI_GAP']
-	AU_GNI_GAP =  100*AU_Y_GAP+((AU_PCOM_L+au_cnx_on*(AU_S_GAP+AU_S_BAR-X_AU_SREF)/100)-au_pcom_norm)*100*au_w_x_res*au_w_x-AU_INC_OUT_GAP;
+	AU_GNI_GAP =  100*AU_Y_GAP+(AU_PCOM_L-au_pcom_norm)*100*au_w_x_res*au_w_x-AU_INC_OUT_GAP;
 	[blockname='',name='AU_FEER_L']
 	AU_FEER_L =  au_rho_wdrcap*AU_FEER_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR);
 	[blockname='',name='AU_S_LB_GAP']

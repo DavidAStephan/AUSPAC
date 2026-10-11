@@ -262,7 +262,13 @@ if opts.fin
     hitu = find(~cellfun(@isempty, regexp(lines, patu, 'once')));
     assert(numel(hitu) == 1, 'build_joint_mce ROW 9.2: expected exactly one AU_PV_I_UIP equation, found %d', numel(hitu));
     diffu = '(AU_I_GAP-(AU_I_US-AU_IBAR_US))';
-    lines{hitu} = sprintf('\tAU_PV_I_UIP =  (1-%.16g)*(%s-AU_PV_ANCHOR_UIP)+%.16g*AU_PV_I_UIP(+1);', beta_uip, diffu, beta_uip);
+    % ⭐ ROW RI.B (2026-10-11, register §1.-790, PREREG_RI_B.md): the UIP PV prices the rate differential WITHOUT the slow anchor. The
+    % reference's rho_pv_anchor = 0.995 (half-life ~138 q) exists to extract PARKED components under permanent shocks; on the dd model the
+    % differential is already net of the inflation target (AU_I_AU = AU_I_GAP + AU_IBAR + AU_PITAR_EFF) and parks at <= 0.003 pp_ann on the
+    % walled permanent arms (LR1/LR2/LR4), while under a transitory shock the anchor's memory WAS the forward RER's late tail (126-153 per cent of
+    % the RER at Q100-Q190 under W2's +100 bp; RER late/peak 4.8e-2) and absorbed 10-30 per cent of the cyclical FX pricing by Q8-Q20 (RI.B
+    % evidence ri_b_mce_legs_*). AU_PV_ANCHOR_UIP stays DEFINED but UNREAD BY THE PV -- disclosed, not deleted (AU_PV_ANCHOR_U precedent).
+    lines{hitu} = sprintf('\tAU_PV_I_UIP =  (1-%.16g)*%s+%.16g*AU_PV_I_UIP(+1);', beta_uip, diffu, beta_uip);
     fin.uipvars = {'AU_PV_ANCHOR_UIP'};
     fin.uipeqs  = {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_UIP'']\n\tAU_PV_ANCHOR_UIP =  %.16g*AU_PV_ANCHOR_UIP(-1)' ...
                             '+(1-%.16g)*%s;\n'], rho_pv_anchor, rho_pv_anchor, diffu)};

@@ -464,10 +464,15 @@ The hybrid regime keeps every PAC host and the permanent-income present value on
 expectations and makes the financial objects forward-looking. The 10-year yield becomes the
 expectations-hypothesis average of the model-consistent cash-rate gap path over $H=40$ quarters,
 plus the term premium; the UIP present value becomes the one-period forward recursion
-$PV^{uip}_t = (1-\beta_{uip})\bigl[(\hat{\imath}_t - \hat{\imath}^{us}_t) - A_t\bigr]
-+ \beta_{uip}\,PV^{uip}_{t+1}$ with $\beta_{uip}=0.92$, measured against a slowly moving anchor
-$A_t$ of the same differential (persistence $0.995$); the exchange rate reads it with the
-reference's calibrated loading $0.0185$ (disclosure~18). The business user cost reads the
+$PV^{uip}_t = (1-\beta_{uip})(\hat{\imath}_t - \hat{\imath}^{us}_t)
++ \beta_{uip}\,PV^{uip}_{t+1}$ with $\beta_{uip}=0.92$; the exchange rate reads it with the
+reference's calibrated loading $0.0185$ (disclosure~18). The reference measures this differential
+against a slowly moving anchor of itself (persistence $0.995$), which strips any permanent component
+out of the present value. The model of record drops that anchor (row RI.B, register §1.-793): the
+differential is already net of the inflation target, so it barely parks under the permanent shocks
+the long-run walls test, while under a temporary shock the anchor's memory was the whole of the
+forward exchange rate's late tail (about 5 per cent of its peak still present after 46 years) and
+absorbed 10--30 per cent of its cyclical response. The business user cost reads the
 10-year yield and so becomes forward-looking through it. MCE carries the same two financial
 substitutions. The regime is solved by perfect foresight with a ramp warm start
 (\texttt{pf\_solve\_ramp.m}).
@@ -506,12 +511,12 @@ are comparisons, not requirements.
     \toprule
     Variable & Class band & R0 & MCE & HY \\
     \midrule
-    GDP (\%)                        & $-0.68$ to $-0.147$  & $-0.38$ & $-0.44$ & $-0.51$ \\
+    GDP (\%)                        & $-0.68$ to $-0.147$  & $-0.38$ & $-0.45$ & $-0.51$ \\
     Consumption (\%)                & $-0.30$ to $-0.12$   & $-0.31^{\dagger}$ & $-0.41^{\dagger}$ & $-0.33^{\dagger}$ \\
-    Business investment (\%)        & $-3.3$ to $-0.67$    & $-1.75$ & $-1.81$ & $-2.62$ \\
-    Unemployment rate (pp)          & $0.11$ to $0.22$     & $+0.07^{\dagger}$ & $+0.13$ & $+0.09^{\dagger}$ \\
-    CPI inflation, year-ended (pp)  & $-0.157$ to $-0.054$ & $-0.12$ & $-0.16$ & $-0.16^{\dagger}$ \\
-    Real exchange rate (\%)         & $-2.4$ to $-0.4$     & $-0.58$ & $-0.82$ & $-0.86$ \\
+    Business investment (\%)        & $-3.3$ to $-0.67$    & $-1.75$ & $-1.79$ & $-2.62$ \\
+    Unemployment rate (pp)          & $0.11$ to $0.22$     & $+0.07^{\dagger}$ & $+0.13$ & $+0.10^{\dagger}$ \\
+    CPI inflation, year-ended (pp)  & $-0.157$ to $-0.054$ & $-0.12$ & $-0.16^{\dagger}$ & $-0.17^{\dagger}$ \\
+    Real exchange rate (\%)         & $-2.4$ to $-0.4$     & $-0.58$ & $-0.89$ & $-0.94$ \\
     10-year yield (pp, annualised)  & $0.108$ to $0.275$   & $+0.21$ & $+0.39^{\dagger}$ & $+0.41^{\dagger}$ \\
     \bottomrule
   \end{tabular}
@@ -526,8 +531,8 @@ The regimes agree on sign everywhere and differ in timing and depth. The cleares
 financial. In R0 the 10-year yield reads the belief states at a lag and peaks at about $+0.21$
 percentage points in the second quarter; in both forward regimes it jumps in the impact quarter,
 to about $+0.39$ (MCE) and $+0.41$ (HY), above the class band, and the real exchange rate
-appreciates by about $0.8$ per cent against about $0.6$ in R0. GDP falls by about $0.38$ per cent
-in R0, $0.44$ in MCE and $0.51$ in HY, all inside the class band. HY is the deepest, and its
+appreciates by about $0.9$ per cent against about $0.6$ in R0. GDP falls by about $0.38$ per cent
+in R0, $0.45$ in MCE and $0.51$ in HY, all inside the class band. HY is the deepest, and its
 largest difference from R0 is in business investment, whose user cost reads the 10-year yield;
 that the forward yield is what deepens HY is an inference from the regime's construction, not a
 decomposition. Consumption falls by more than the class band in every regime, marginally in
