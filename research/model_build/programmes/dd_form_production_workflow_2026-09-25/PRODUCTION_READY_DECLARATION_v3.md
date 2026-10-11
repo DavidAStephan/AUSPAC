@@ -470,3 +470,22 @@ R0 model is byte-identical (joint blob 56c8b9d48061); only the generated forward
 
 **Verdict.** Amendment 10's verdict stands. The forward regimes' exchange-rate path no longer carries a 138-quarter memory of a
 temporary rate shock, which removes the prerequisite CN1 was parked on (row RI.C).
+
+## ✅ AMENDMENT 13 — 2026-10-12: THE PANDEMIC QUARTERS TREATED IN THE WAGE AND PRICE LAGS (ROW RI.G); THE RECORD IS RIGL1 (register §1.-796)
+
+**What changed.** The wage lag (E1-w) and the price host's lag (E1-pq) are estimated excluding 2020Q1–2021Q4 with one free dummy per
+quarter (row LB1's device, already used by the employment host). Each block's adoption rule is unchanged. On the record's sample the
+wage lag is 0.175 (t 2.01, adopted; it was 0.526, t 6.53, on the full sample, which the pandemic quarters made precise) and the price
+lag stays at the ported 0.3037 (ex-pandemic fit 0.689, t 0.74). Joint blob ddd53e54144d; parameter and exogenous counts unchanged.
+
+**Evidence.**
+- **Purpose (pre-registered):** recursive re-estimation (T2) runs at 10 of the 11 post-COVID headline origins of the forecast
+  evaluation (control 1 of 11, bar 9).
+- **Landing battery RIGL1, NO KILL** (as the clone's RIGC1): D0 no new failure, 12 standing (14 before), five slow-capital rows healed;
+  D1, D3, D5 PASS; D2 23/24/20; D4 disclosed.
+- **Side effects:** the wage host's dominant root rises 0.86 → 0.93; the no-shock path moves at most 0.28 % (wage level, Q4) and returns
+  by Q200; the R0 monetary response is unchanged at two decimals, the forward CPI trough shallower (MCE back inside its band).
+- **The examples:** all eight landing examples WALLS PASS.
+
+**Verdict.** Amendment 10's verdict stands; the baseline forecast's recursive test can now be run on post-COVID samples (the T2 re-score
+is recorded separately).

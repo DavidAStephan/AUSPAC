@@ -321,14 +321,19 @@ impW = -pval('au_w_kappa')*dbase.AU_PV_U(rangeOLS).data/100 - pval('au_w_rw_gap'
        - pval('au_ecm_pac_w')*dbase.AU_RW_L(rangeOLS-1).data ...
        + pval('au_wage_mspill')*(log(dbase.AU_IB_M(rangeOLS).data) - log(dbase.AU_IB_M(rangeOLS-1).data) - pval('au_g_km')/100 - dbase.AU_DLN_KM(rangeOLS).data);
 yW = dlw(rangeOLS) - nomW(rangeOLS) - impW; xW = dlw(rangeOLS-1) - nomW(rangeOLS);
-kW = isfinite(yW) & isfinite(xW); yW = yW(kW); xW = xW(kW);
+kW = isfinite(yW) & isfinite(xW);
+% ⭐ ROW RI.G (register §1.-796, PREREG_RI_G.md): the lag is decided on the ex-2020Q1-2021Q4 sample (row LB1's device; in OLS one free
+% dummy per quarter = the quarter's row dropped); the full-sample OLS is the printed comparator (bWf, tWf).
+bWf = xW(kW) \ yW(kW); eWf = yW(kW) - xW(kW)*bWf; tWf = bWf / sqrt(((eWf'*eWf)/(nnz(kW) - 1))/(xW(kW)'*xW(kW)));
+covW = ismember(string(strings(rangeOLS)), ["2020Q1","2020Q2","2020Q3","2020Q4","2021Q1","2021Q2","2021Q3","2021Q4"]); kW = kW & ~covW(:);
+yW = yW(kW); xW = xW(kW);
 bW = xW \ yW; eW = yW - xW*bW; tW = bW / sqrt(((eW'*eW)/(numel(yW) - 1))/(xW'*xW));
 assert(numel(yW) > 40 && isfinite(tW), 'wages ROW E1-w: the OLS did not return');
-wTag = sprintf('lambda_w, ported (ROW E1-w: OLS %+.4f, t %.2f < 1.96)', bW, tW);
+wTag = sprintf('lambda_w, ported (ROW E1-w/RI.G: ex-2020Q1-2021Q4 OLS %+.4f, t %.2f < 1.96; full-sample fit %+.4f, t %.2f)', bW, tW, bWf, tWf);
 if abs(tW) >= 1.96
     port_w.au_w_pac_L1 = bW; port_w.au_w_anchor = 1 - bW; port_w.au_w_prod_sr = 1 - bW;
     for fn = {'au_w_pac_L1', 'au_w_anchor', 'au_w_prod_sr'}, set_param_value(fn{1}, port_w.(fn{1})); end
-    wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, t %.2f, T %d)', tW, numel(yW));
+    wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, ex-2020Q1-2021Q4 (ROW RI.G), t %.2f, T %d; full-sample fit %+.4f, t %.2f)', tW, numel(yW), bWf, tWf);
 end
 port_ok = true;
 for fn = fieldnames(port_w)', port_ok = port_ok && abs(pval(fn{1}) - port_w.(fn{1})) < 1e-12; end

@@ -1,5 +1,5 @@
 AUSPAC wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-10-11 13:23:47
+run stamp: 2026-10-12 00:03:49
 estimation range: target/companion 1995Q1..2026Q2 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -9,10 +9,10 @@ encoding diverges the PF seed, and §1.-145 that the price block's pibar netting
 this block's pibar indexation. The architecture kept here is production's own.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  au_w_pac_L1              = +0.5260076080   <- ESTIMATED (ROW E1-w, R89: OLS in the equation's form under dynamic homogeneity, t 6.53, T 126)
-  ANCHOR TEST au_w_pac_L1            native +0.526008  s.e. 0.080518  anchor +0.497900  t vs anchor  +0.35  T 126 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> not distinguishable from the anchor
-  au_w_anchor              = +0.4739923920   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%/q -> fraction]
-  au_w_prod_sr             = +0.4739923920   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
+  au_w_pac_L1              = +0.1747823581   <- ESTIMATED (ROW E1-w, R89: OLS in the equation's form under dynamic homogeneity, ex-2020Q1-2021Q4 (ROW RI.G), t 2.01, T 118; full-sample fit +0.5260, t 6.53)
+  ANCHOR TEST au_w_pac_L1            native +0.174782  s.e. 0.086835  anchor +0.497900  t vs anchor  -3.72  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor at 5 %
+  au_w_anchor              = +0.8252176419   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%/q -> fraction]
+  au_w_prod_sr             = +0.8252176419   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
   au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
   au_pi_ss                 = +0.6250000000   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)
   au_w_rw_gap              = +0.0300000000   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)
@@ -21,7 +21,7 @@ this block's pibar indexation. The architecture kept here is production's own.
   au_g_km                  = +0.5508253677238478   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
   au_g_km                  = +0.5508253677238478   <- BGP2: AUSPAC's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-w) : true
-OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl 0.0550 held (closed): lag +0.526008 (t 6.53), T 126
+OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl 0.0550 held (closed): lag +0.174782 (t 2.01), T 118
   WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,
    -au_w_kappa*(AU_PV_U/100)) : true
   gamma_w = 0 in production (asserted) -> no price-indexation leg.

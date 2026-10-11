@@ -3,3 +3,47 @@ edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
 edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/wages.m
 installed /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices_xcovid_nls.m
 ---- 22:06:45 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob ddd53e54144de07c02c723da1dbbe45bac030e3e (clone ddd53e54144de07c02c723da1dbbe45bac030e3e)
+---- 22:10:28 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0118887073623, terminal market demand gap x100 +0.001268
+CHECK RC: PASS -- calibration fresh (model 2c70db77f813, 2026-10-11 22:13:08): YUP -0.0293074897586, NADD -0.00298694780684; terminal AU_Y_GAP -0.003094 %, AU_U_GAP -0.000121 pp
+battery key live 0976d88f1cecf3e1fd7d4422b1f4cb4f79c88395 (clone RIGC1 af64a60ca11ff03e4e1fa94c2dd44a00aeaa2eb7)
+---- 22:16:08 LANDING BATTERY RIGL1 | swap total = 6144.00M  used = 5295.19M  free = 848.81M  (encrypted)
+BATTERY KEY 0976d88f1cecf3e1fd7d4422b1f4cb4f79c88395 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/RIGL1.keyfiles)
+  D0: OPEN -- 12 standing failure(s), each with its owner; no new failure (3 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 7 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D4 HY outside the R0/MCE bracket
+---- 23:06:11 guard sweep
+GUARD SWEEP: 27 PASS / 10 non-PASS / 0 empty / 0 allowed (of 37) -- VERDICT FAIL   [2026-10-11 23:06]
+  ! check_provenance: CHECK V: FAIL
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_host_roots: CHECK ROOTS (host roots): FAIL -- 10 hosts against auspac/aux/host_roots_pin.txt (1 finding(s))
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from
+  ! check_rdp_estimates_table: CHECK RDP-H (R89 estimates table): FAIL (STALE or missing) -- 6 rows
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (8 finding(s))
+  ! check_sector_layer: CHECK SEC: NOT MEASURED -- the report was made on model ca6c52380fcf, the live consumption_joint.mod is 2c70db77f813; re-run auspac/run_sector_pro
+---- 23:06:30 the landing examples
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+---- 23:27:01 comparator sentinel RIGL1
+wdr_1pct_permanent               R0   trade_balance              pp                +0.0696@5      +0.0694@5     9.735e-04  DIFF
+wdr_1pct_permanent               R0   trade_balance_volume       pp                +0.0647@5      +0.0646@5     7.091e-04  DIFF
+wdr_1pct_permanent               R0   unemployment_rate          pp                -0.0290@3      -0.0290@3     2.213e-03  DIFF
+wdr_1pct_permanent               R0   wage_to_productivity       pct_dev_level     +0.0477@14     +0.0462@15    1.300e-02  DIFF
+768 cells compared, 740 above the floor 1e-06. A DIFF on an arm the row did not pre-register is a finding.
+RI.G LIVE END 23:56:34 | swap total = 6144.00M  used = 5016.56M  free = 1127.44M  (encrypted)

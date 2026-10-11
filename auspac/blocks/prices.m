@@ -2030,8 +2030,12 @@ pac.update.expectation('pac_pq');
 pac.estimate.nls('AU_PRICE_PAC', eparams_pc, dbase, rangePAC, 'annealing');
 cL1p = oo_.pac.pac_pq.estimator(strcmp(oo_.pac.pac_pq.parnames, 'au_pq_pac_L1')); tL1p = oo_.pac.pac_pq.student(strcmp(oo_.pac.pac_pq.parnames, 'au_pq_pac_L1'));
 assert(isscalar(cL1p) && isfinite(tL1p), 'prices ROW E1-pq: the conditional NLS did not return the lag');
-L1p_tag = sprintf('b1_pQ, ported (ROW E1-pq: conditional NLS %+.4f, t %.2f < 1.96)', cL1p, tL1p);
-if abs(tL1p) >= 1.96, port_host.au_pq_pac_L1 = cL1p; L1p_tag = sprintf('ESTIMATED (ROW E1-pq, R89: NLS conditional on the fixed EC and ULC legs, t %.2f)', tL1p); end
+% ⭐ ROW RI.G (register §1.-796, PREREG_RI_G.md): the lag is decided on the ex-2020Q1-2021Q4 sample (row LB1's device: one free dummy per
+% quarter, prices_xcovid_nls.m); the full-sample conditional NLS above is the printed comparator. On the cut sample to 2022Q2 the
+% full-sample fit gave 2.23 (t 81.7), an explosive lag that made the pilot gate's WALL 3 counterfactual fail (G1).
+xp = prices_xcovid_nls(dbase, rangePAC, eparams_pc);
+L1p_tag = sprintf('b1_pQ, ported (ROW E1-pq/RI.G: ex-2020Q1-2021Q4 conditional NLS %+.4f, t %.2f < 1.96; full-sample fit %+.4f, t %.2f)', xp.cL1, xp.tL1, cL1p, tL1p);
+if abs(xp.tL1) >= 1.96, port_host.au_pq_pac_L1 = xp.cL1; L1p_tag = sprintf('ESTIMATED (ROW E1-pq/RI.G, R89: NLS conditional on the fixed EC and ULC legs, ex-2020Q1-2021Q4, t %.2f; full-sample fit %+.4f, t %.2f)', xp.tL1, cL1p, tL1p); end
 
 % ---- then the PORT overwrites, before cherrypick and before wages.m reads the report --
 for fn = fieldnames(port_host)', set_param_value(fn{1}, port_host.(fn{1})); end

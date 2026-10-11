@@ -282,10 +282,12 @@ coefficient sits on a wage-gap left-hand side and does not transfer in units, so
 value but is not its source.
 
 \paragraph{Provenance.}
-The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.526$ is estimated on Australian data by OLS in the equation's own form
-under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2 ($T = 126$, $t = 6.53$).
-The anchor test does not distinguish it from the reference's estimate of 0.498 ($t = +0.35$), and the anchor and productivity
-weights \texttt{au\_w\_anchor} $=$ \texttt{au\_w\_prod\_sr} $= 0.474$ are derived from it. The slack coefficient
+The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.175$ is estimated on Australian data by OLS in the equation's own form
+under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2 excluding 2020Q1--2021Q4
+(one free dummy per quarter; row RI.G, register §1.-796; $T = 118$, $t = 2.01$). It is adopted by the R89 rule ($|t| \geq 1.96$) by
+a narrow margin, and the anchor test rejects the reference's estimate of 0.498 ($t = -3.72$); on the full sample the same
+regression gives 0.526 ($t = 6.53$), a precision the pandemic quarters supply. The anchor and productivity weights
+\texttt{au\_w\_anchor} $=$ \texttt{au\_w\_prod\_sr} $= 0.825$ are derived from it. The slack coefficient
 \texttt{au\_w\_kappa} $= 289.8781$ is ported; in the reference it is itself a calibrated, disclosed transform of a slope the
 Australian national-accounts wage data do not identify (Appendix~\ref{app:reference}). The real-wage error corrections
 \texttt{au\_w\_rw\_gap} $= 0.03$ on the change and \texttt{au\_ecm\_pac\_w} $= 0.055$ on the level are ported, the second a

@@ -23,8 +23,8 @@ rep('blocks/prices.m',
     "% quarter, prices_xcovid_nls.m); the full-sample conditional NLS above is the printed comparator. On the cut sample to 2022Q2 the\n"
     "% full-sample fit gave 2.23 (t 81.7), an explosive lag that made the pilot gate's WALL 3 counterfactual fail (G1).\n"
     "xp = prices_xcovid_nls(dbase, rangePAC, eparams_pc);\n"
-    "L1p_tag = sprintf('b1_pQ, ported (ROW RI.G: ex-2020Q1-2021Q4 conditional NLS %+.4f, t %.2f < 1.96; full-sample comparator %+.4f, t %.2f)', xp.cL1, xp.tL1, cL1p, tL1p);\n"
-    "if abs(xp.tL1) >= 1.96, port_host.au_pq_pac_L1 = xp.cL1; L1p_tag = sprintf('ESTIMATED (ROW RI.G, R89: NLS conditional on the fixed EC and ULC legs, ex-2020Q1-2021Q4, t %.2f; full-sample comparator %+.4f, t %.2f)', xp.tL1, cL1p, tL1p); end\n")
+    "L1p_tag = sprintf('b1_pQ, ported (ROW E1-pq/RI.G: ex-2020Q1-2021Q4 conditional NLS %+.4f, t %.2f < 1.96; full-sample fit %+.4f, t %.2f)', xp.cL1, xp.tL1, cL1p, tL1p);\n"
+    "if abs(xp.tL1) >= 1.96, port_host.au_pq_pac_L1 = xp.cL1; L1p_tag = sprintf('ESTIMATED (ROW E1-pq/RI.G, R89: NLS conditional on the fixed EC and ULC legs, ex-2020Q1-2021Q4, t %.2f; full-sample fit %+.4f, t %.2f)', xp.tL1, cL1p, tL1p); end\n")
 # (b) wages.m E1-w: the eight pandemic quarters dropped from the OLS (= eight free dummies)
 rep('blocks/wages.m',
     "kW = isfinite(yW) & isfinite(xW); yW = yW(kW); xW = xW(kW);\n"
@@ -38,10 +38,10 @@ rep('blocks/wages.m',
     "bW = xW \\ yW; eW = yW - xW*bW; tW = bW / sqrt(((eW'*eW)/(numel(yW) - 1))/(xW'*xW));\n")
 rep('blocks/wages.m',
     "wTag = sprintf('lambda_w, ported (ROW E1-w: OLS %+.4f, t %.2f < 1.96)', bW, tW);\n",
-    "wTag = sprintf('lambda_w, ported (ROW E1-w/RI.G: ex-2020Q1-2021Q4 OLS %+.4f, t %.2f < 1.96; full-sample comparator %+.4f, t %.2f)', bW, tW, bWf, tWf);\n")
+    "wTag = sprintf('lambda_w, ported (ROW E1-w/RI.G: ex-2020Q1-2021Q4 OLS %+.4f, t %.2f < 1.96; full-sample fit %+.4f, t %.2f)', bW, tW, bWf, tWf);\n")
 rep('blocks/wages.m',
     "    wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, t %.2f, T %d)', tW, numel(yW));\n",
-    "    wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, ex-2020Q1-2021Q4 (ROW RI.G), t %.2f, T %d; full-sample comparator %+.4f, t %.2f)', tW, numel(yW), bWf, tWf);\n")
+    "    wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, ex-2020Q1-2021Q4 (ROW RI.G), t %.2f, T %d; full-sample fit %+.4f, t %.2f)', tW, numel(yW), bWf, tWf);\n")
 if dry:
     print('apply_RI_G: DRY -- %d file(s) edited in memory, every anchor once; would install blocks/prices_xcovid_nls.m' % len(texts)); sys.exit(0)
 for rel, s in texts.items():

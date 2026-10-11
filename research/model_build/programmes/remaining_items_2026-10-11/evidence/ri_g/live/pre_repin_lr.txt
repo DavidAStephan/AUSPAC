@@ -1,0 +1,29 @@
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [10-11 23:01] auspac/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 PASS | MCE PASS | HY PASS
+  LR2  R0 PASS | MCE PASS | HY PASS
+  LR3  R0 2 FAIL | MCE 5 FAIL | HY 4 FAIL
+  LR4  R0 PASS | MCE 1 FAIL | HY PASS
+  993 wall row(s) scored; 12 failing (incl. unsolved arms / absent objects); 62 MOVING (R70 settled leg); 315 HDEP pass(es) disclosed
+  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- R0 Y-gap +0.012 / u-gap -0.006 pp / rate +0.013 | MCE Y-gap +0.018 / u-gap -0.007 pp / rate +0.016 | HY Y-gap +0.012 / u-gap -0.006 pp / rate +0.013
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.273 / u-gap -0.049 pp / rate +0.111 | MCE Y-gap +0.370 / u-gap -0.081 pp / rate +0.176 | HY Y-gap +0.274 / u-gap -0.049 pp / rate +0.108
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 55 row(s) -- R0 14 / MCE 18 / HY 23; |d200|/tol median 1.4, max 7.2 (LR3/eps_pibar_au/HY/AU_NFA_GDP: +1.4548 -> +0.7308 -> +0.3578)
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_pibar_au/HY/AU_HH_COR: dev@Q100 +0.1638, dev@Q160 +0.0107, dev@T -0.0014 vs tol 0.0100 (0.14x) -- MOVING: |dev@T - dev@T-40| = 0.0121 > tol 0.0100 (dev@T-40 +0.0107) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_pibar_au/HY/K_over_YSTAR: dev@Q100 +0.1667, dev@Q160 +0.0141, dev@T -0.0007 vs tol 0.0100 (0.07x) -- MOVING: |dev@T - dev@T-40| = 0.0147 > tol 0.0100 (dev@T-40 +0.0141) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR4/eps_pibar_perm/MCE/AU_KB_NM: dev@Q100 -0.0055, dev@Q160 +0.1181, dev@T +0.0760 vs tol 0.0500 (1.52x) -- dev@T +0.0760 vs required +0.0000 (tol 0.0500)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_K -> Phase N2 (R83, register §1.-567) (dev@T -0.0010, pinned -0.0136)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_KB_NM -> Phase N2 (R83, register §1.-567) (dev@T -0.0176, pinned -0.0360)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_G -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0023, pinned -0.0109)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0259, pinned -0.0364)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0575, pinned -0.0761)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_Q_NMK_L -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0057, pinned -0.0124)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/K_over_YSTAR -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0169, pinned -0.0238)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0107, pinned -0.0166)
+  o OPEN-KNOWN LR3/eps_pibar_au/R0/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0380, pinned -0.0427)
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_IG
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/MCE/AU_YSTAR_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_pibar_au/R0/K_over_YSTAR
+  + HEALED (pinned OPEN, now passing): LR4/eps_pibar_perm/HY/AU_KB_NM
+  D0: OPEN -- 12 standing failure(s), each with its owner; no new failure (3 R96 family row(s) disclosed above)
