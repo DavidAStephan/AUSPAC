@@ -28,7 +28,8 @@ WITNESS="$REPO/auspac/data/dbase_updated.mat $REPO/auspac/model/consumption_join
 W0=$(stat -f '%m' ${=WITNESS} | tr '\n' ' ')
 
 rm -rf "$SCR/$TAG"; mkdir -p "$C/archive"
-rsync -a --exclude '*.log' --exclude 'ledger/' "$REPO/auspac/" "$C/auspac/"
+rsync -a --exclude '*.log' --exclude 'ledger/' "${FE_SRC:-$REPO}/auspac/" "$C/auspac/"   # FE_SRC (RI.G, register §1.-796): a PATCHED source tree for a candidate row; unset = the live tree
+[[ -n "${FE_SRC:-}" ]] && say "auspac source: FE_SRC=$FE_SRC (a candidate row, not the record)"
 if [[ -n "${FE_DATA:-}" ]]; then cp -R "$FE_DATA" "$C/data"; say "data: FE_DATA=$FE_DATA"; else cp -R "$REPO/data" "$C/data"; fi
 cp "$REPO/archive/au_pac.mod" "$C/archive/"; cp -R "$REPO/archive/aux" "$C/archive/aux"
 # the frozen research artefacts the pilot reads (wages C-EQ snapshot, parity comparators, dh3/dh5 evidence) -- found by the first C1 run
