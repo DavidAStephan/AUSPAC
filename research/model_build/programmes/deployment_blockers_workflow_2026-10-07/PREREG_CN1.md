@@ -84,3 +84,19 @@ itself (the A$ index in `AU_PCOM_L`) is NOT rebuilt here. It stays filed, and on
 
 v3's purpose held: −2.47 % against a control of 0. But PF wall W2 failed: PE_MCE_AU_IB_M's late/peak ratio is 0.025 against a wall
 of 0.01. Every version passes the real exchange rate's slow late-horizon reversion into a host. CN1 is parked on that prerequisite.
+
+## v4 = v3 RE-ATTEMPTED ON THE RECORD RIBL1 (row RI.C, programme RI; written 2026-10-11 BEFORE any v4 run)
+
+<!-- model-sha1: 56c8b9d48061c84f53dbf2abc77d57aa986effd7 (R0 joint unchanged by RI.B) | forward builder: build_joint_mce.m with ROW RI.B -->
+**Why now.** CN1 was parked on the real exchange rate's late-horizon tail (§1.-786). RI.B (§1.-790/-793) measured that tail in the
+forward regimes as the UIP present value's slow anchor and removed it: under W2's transitory +100 bp the RER's late/peak ratio is now
+2.5e-3 (was 4.8e-2). The build is v3 exactly (`staged/apply_commodity_aud_income.m`, `apply_CN1.py`): only `AU_CF_IBM_GAP` is converted,
+by the real-exchange-rate gap term, in gap form against the all-terms-off reference.
+
+**Unchanged from v3:** the statistic (eps_s mining investment, R0, 100·dlog AU_IB_M at its peak over Q1–Q40, the class eps_s arm); the
+control (exactly 0.0000 on the record: R0 is byte-identical to the DW1 record, where it was measured) and the bar (**candidate < 0**);
+C-Q1 = 0 by construction; the sides (eps_tot_perm mining sign kept; eps_s GDP inside its band).
+
+**Side test made explicit (v3's kill):** PF wall W2 in the clone battery — every walled PE state's late/peak ≤ 1e-2, `PE_MCE_AU_IB_M`
+included (v3: 2.49e-2). Not predicted: whether W2 now holds for the mining state (the RER tail is gone, but the mining host has its own
+dynamics); the LR rows and every other D-row are read in full. Battery tag CN1C4 (clone), then the live chain only on NO KILL.
