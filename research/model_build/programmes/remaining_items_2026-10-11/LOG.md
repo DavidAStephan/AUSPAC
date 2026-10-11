@@ -19,3 +19,4 @@
 - 2026-10-11 19:31 — G2: P1 10/11 PASS (control 1/11, bar 9); G2_RESULT.md. Next G3: the landing chain (the record's wage lag will move).
 - 2026-10-11 22:06 — RI.G clone RIGC1 NO KILL, every leg complete (key af64a60c): D0 12 standing (14 before), 5 healed, 3 R96 family disclosed; D1/D3/D5 PASS; D2 23/24/20; T0: the record's wage lag 0.526 → 0.175 (ex-COVID OLS t 2.01, adopted by R89's rule; the price lag stays ported, ex-COVID 0.689 t 0.74). Live chain ri_g_live.sh launched 22:08.
 - 2026-10-12 00:08 — RI.G LANDED on RIGL1 (§1.-796, Amendment 13): hand acts done; sweep 37/37. G4 (T2 at 58 origins) next.
+- 2026-10-12 06:15 — G4: T2 headline COMPLETE 42/43; 6/16 vs AR (3 sig), 8/16 vs no-change; C1 PASS; RI.G LANDED (§1.-797). RI.H running.

@@ -1,0 +1,30 @@
+forecast_eval_origin | origin 2022Q2 | tier T2 | start 2026-10-12 04:11:18 | H 40
+model sha1 d6c55b5424ff571333dd8a6260666548fdb86af5
+cal: # auspac/parity/rebase_calibration.txt -- WRITTEN by auspac/probes/unconditional_close.m, READ by auspac_baseline (res_carry=rebase). NEVER hand-edit. | # The steady-state-consistency scalars that make the NO-SHOCK solve END at AU_Y_GAP = 0, AU_U_GAP = 0 and, since ROW IG2 (register 1.-539), AU_YHAT_NM_DEM = 0 via MUP (register 1.-489 / 1.-492). | YUP_REF=-0.00974161102303 | NADD_REF=-0.00280097751058 | terminal_REF_Y_GAP_pct=+0.001721 | terminal_REF_U_GAP_pp=+0.000201 | MUP_REF=-0.00121034695336 | terminal_REF_YHAT_NM_DEM_x100=-0.002273 | MUP=-0.00161523473326 | terminal_YHAT_NM_DEM_x100=+0.001174 | YUP=-0.0105057510114 | NADD=-0.00273706105041 | model_md5=c524081588f4aba2b52a8de2682a280c | T=200 | passes=11 | terminal_Y_GAP_pct=-0.004343 | terminal_U_GAP_pp=-0.000029 | stamp=2026-10-12 04:11:09 | 
+env: AUSPAC_DATA_END=[2022Q2] AUSPAC_LAUNCH=[] AUSPAC_RES_CARRY=[] AUSPAC_SOLVE_ALGO=[] solve_algo 4
+86 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.009647 (launch gap removed, +YUP -0.010506), NADD -0.002737
+  AU_HH_COR      D =  +0.0156  mode T  add-factor = +0.015627 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.6801  mode T  add-factor = -0.680066 on res_AU_IB_M_O
+  AU_IB_NM       D =  -0.1301  mode T  add-factor = -0.130118 on res_AU_IB_NM_O
+  AU_IH          D =  -0.1315  mode T  add-factor = -0.131482 on res_AU_IH_O
+  AU_X_NR        D =  -0.2670  mode T  add-factor = -0.267004 on res_AU_X_NR_O
+  AU_M           D =  +0.1200  mode T  add-factor = +0.119957 on res_AU_M_O
+  AU_G           D =  +0.1048  mode T  add-factor = +0.104803 on res_AU_G_O
+  AU_IG          D =  +0.3065  mode H  add-factor = +0.015327 on res_AU_IG
+  AU_RW_L        D =  +0.0429  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB
+  AU_PQ_NM       D =  -0.1138  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O
+  AU_N_MKT       D_n =  -0.0522  employment-target launch add-factor +0.052196 decaying at 0.900/q on res_AU_N_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.934792
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.4260 $bn into the market level, AU_QADJ_NM -0.001205) and MUP -0.001615
+auspac_baseline ROW DB5.3: X_AU_RPREF filled from the term-off no-shock path (Q1 -0.111941, Q40 -0.116031)
+auspac_baseline ROW DW1: X_AU_PIWEDGE(_L) filled from the all-terms-off no-shock path (Q1 0.614487, Q40 0.002496)
+calibration source matches the model: 1
+WALL3 cut-off/launch: launch 2022Q2, origin 2022Q2 : 1
+WALL4 inversion: max err 7.593e-09 over 2020Q3..2022Q2 (log for AU_YER/AU_PQ, abs for AU_U/AU_I_AU) : 1
+launch: AU_U 3.1409  AU_U_GAP -2.2358  D_n = AU_N_TARGET - log AU_N_MKT +0.000000  | forecast AU_U_GAP peak (h<=12) +0.2788
+WALL5 finite: 1
+elapsed 10.0 s
+FE_DONE 2022Q2 T2 2026-10-12 04:11:18 WALLS PASS

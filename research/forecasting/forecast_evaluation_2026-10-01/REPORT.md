@@ -39,6 +39,24 @@ It is a result, not something to tune toward (coefficient policy); what it justi
 
 **Addendum 2026-10-09 (R200, register §1.-773):** the 18 headline origins without a T2 run were run at T1 on the record 8234b53d3a93 (all 18 WALLS PASS); the composite (25 T2 + 18 T1) is a coverage statement printed BESIDE this headline in `research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/db41_T1/COMPOSITE.md` (6/16 beat AR, 2 significant; post-COVID 9/16, 1 significant). The headline above is unchanged.
 
+**Addendum 2026-10-12 (row RI.G, register §1.-796/§1.-797) — the T2 headline re-run on the record RIGL1, scorer UNCHANGED.** After the
+pandemic quarters were treated in the wage and price lags (one free dummy per 2020Q1–2021Q4 quarter, row LB1's device; the wage lag now 0.175,
+the price lag ported), T2 runs at 47 of 58 origins and **42 of the 43 headline origins — the headline is COMPLETE under §8 (≥ 39)**
+(`runs/ri_g4/`, `results/ri_g4/RESULTS.md`; the 11 failures are 2019Q2–2021Q4, the pilot re-fit). The pre-registered statement, as the
+scorer writes it:
+
+> On the 42-origin ex-COVID sample (pseudo out-of-sample, final-vintage data), the dd model's T2 recursive ex-ante forecast has a lower
+> RMSE than the AR(BIC) benchmark in **6 of 16** headline cells; in **3** of those 6 the difference is significant at 5 %, and in **9** of
+> the 16 cells the AR benchmark is significantly better. Against no-change it is lower in **8 of 16** (no-change significantly better in 7);
+> against the BVAR in 6 of 16 (BVAR significantly better in 8). Under §7's claim rule only **the cash rate** may be described as
+> forecast better than AR; GDP growth, CPI inflation and unemployment may not.
+
+**This is not a same-sample comparison with the 2026-10-01 headline above** (N 25, all pre-COVID, INCOMPLETE; 3/16 vs AR, 0/16 vs
+no-change): the 42 origins add the 11 post-COVID headline origins and 7 pre-COVID solver origins, and the model itself changed (rows since
+2026-10-01 through RI.G). Unemployment remains the weakest variable (RMSE 2.9–4.0× AR at every horizon, all significant) and GDP growth
+1.5–3.5× AR; CPI is within 0.9–1.6× AR; the cash rate beats AR at h = 2, 4, 8 (0.54–0.72, significant). Control C1 PASS (T2 at 2026Q2
+reproduces the forecast of record to 0). The 2026-10-01 headline is kept above as history.
+
 ## 2. What was tested (PREREG §1–§2)
 
 The R0 forecasting mode exactly as production runs it (`twin_baseline`, `res_carry` rebase, trends on; `simul_backward_model`), launched
