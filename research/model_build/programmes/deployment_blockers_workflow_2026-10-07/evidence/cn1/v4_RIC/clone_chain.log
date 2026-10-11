@@ -1,0 +1,28 @@
+CN1 CLONE START 15:10:20 | record blob 56c8b9d48061c84f53dbf2abc77d57aa986effd7
+installed apply_commodity_aud_income.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/cn1_clone/AUSPAC/auspac/model/build_joint.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/cn1_clone/AUSPAC/auspac/model/build_joint_pf.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/cn1_clone/AUSPAC/auspac/parity/auspac_baseline.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/cn1_clone/AUSPAC/auspac/parity/auspac_baseline.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/cn1_clone/AUSPAC/auspac/parity/auspac_baseline.m
+---- 15:10:35 PILOT in the clone
+PILOT GATE: ALL PASS
+apply_commodity_aud_income: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/cn1_clone/AUSPAC/auspac/model/consumption_joint.mod -- AUD comm
+clone joint blob: c39e5559bd1fca4fc4c8c7a9120555104762d0ef | X_AU_SREF lines: 2
+---- 15:13:04 T0B (C-Q1, construction, purpose, sides)
+C-Q1: max |clone - record| Q1-Q200, AU_YER/AU_IB_M/AU_HH_COR/AU_IB_NM/AU_N_MKT (% of level) and u-gap (pp): [0 0 0 0 0 0] (bar 1e-6) : true
+C-Q1 verdict: PASS
+construction: clone dCF(h1) -4.999958e-02 vs 0.5*dRER(h1)/100 -4.999958e-02 (|diff| 2.15e-16, wall 1e-9) : true | record dCF(h1) +0.000000e+00
+PURPOSE: eps_s mean h1..h12 100*dlog AU_IB_M: candidate -2.4736 vs control +0.0000 (bar < 0) -> PASS
+SIDE 1: eps_tot_perm mining-investment peak (max |.| h1..h40, signed): record +9.6883, candidate +7.6540 (sign kept: true); GDP h8 record +0.1633 candidate +0.1419
+SIDE 2: eps_s GDP trough h1..h20: record -1.0166, candidate -1.0941 (band -1.42..-0.3: true)
+CN1 T0B: DONE
+---- 15:14:00 mini in the clone (v2: the LR probe before any live step)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): ALL WALLS PASS -- 288 PASS, 0 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+---- 15:18:05 LANDING BATTERY IN THE CLONE (v3: W2/W3e and the NFA rows are battery-only) | swap: total = 7168.00M  used = 5508.75M  free = 1659.25M  (encrypted)
+BATTERY KEY a8dc5cc5641db4e2885239eacea8404110396b07 (194 files; auspac/aux/battery_key.py; manifest auspac/ledger/CN1C4.keyfiles)
+  D0: OPEN -- 19 standing failure(s), each with its owner; no new failure (6 R96 family row(s) disclosed above)
+  2x-EDGE: 0 cell(s) beyond 2x the nearer edge; pinned 0; NEW 0; cleared 0
+  D5: FAIL (KILL) -- PF wall W3e
+THREE-REGIME SCOREBOARD: KILL(S): D5 (new wall failure: PF wall W3e)
+CN1 CLONE END 16:15:17 | clone blob c39e5559bd1fca4fc4c8c7a9120555104762d0ef
