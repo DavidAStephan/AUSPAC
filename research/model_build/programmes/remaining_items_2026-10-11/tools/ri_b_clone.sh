@@ -15,7 +15,9 @@ rsync -a --exclude '*.log' $REPO/archive/ $C/archive/
 for RD in model_build/dd_twin_port/ecb_ladder_2026-09-02 comparators/standard_shocks_2026-08-19 model_build/programmes/dd_form_deployment_hardening_2026-09-28 comparators/comparator_overlays_2026-09-29; do
   [ -d $REPO/research/$RD ] && { mkdir -p $C/research/$(dirname $RD); rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' --exclude 'overlays/' $REPO/research/$RD $C/research/$(dirname $RD)/; }
 done
-(cd $C && git init -q . 2>/dev/null); say "clone ready $(date '+%H:%M:%S')"
+cp "$REPO/research/open project issues.md" "$C/research/"   # RI.B (§1.-790): class_table_probe.m:495 greps the register; without it the D2/D3 leg ABORTS
+cp "$REPO/.gitignore" "$C/.gitignore"   # RI.B: hyb_monetary_irf C-H9 counts git-status lines outside the gitignored set
+(cd $C && git init -q . 2>/dev/null && git add -A auspac research archive >/dev/null 2>&1 && git -c user.email=clone@local -c user.name=clone commit -q -m clone >/dev/null 2>&1)   # export_auspac_model_object asserts git rev-parse HEAD; say "clone ready $(date '+%H:%M:%S')"
 python3 $P/apply_RI_B.py --root $C/auspac >> $LOG 2>&1 || { say "RI.B CLONE: STOP -- apply failed"; exit 1; }
 cp $REPO/auspac/model/consumption_joint_mce.mod $EV/record_mce.mod; cp $REPO/auspac/model/consumption_joint_hyb.mod $EV/record_hyb.mod
 say "---- $(date '+%H:%M:%S') PILOT in the clone"

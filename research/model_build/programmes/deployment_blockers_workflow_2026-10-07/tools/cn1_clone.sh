@@ -15,7 +15,9 @@ rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' --exclud
 for RD in model_build/dd_twin_port/ecb_ladder_2026-09-02 comparators/standard_shocks_2026-08-19 model_build/programmes/dd_form_deployment_hardening_2026-09-28; do
   [ -d $REPO/research/$RD ] && { mkdir -p $C/research/$(dirname $RD); rsync -a --exclude '*.log' --exclude 'batch_logs/' --exclude 'figures/' $REPO/research/$RD $C/research/$(dirname $RD)/; }
 done
-(cd $C && git init -q . 2>/dev/null); echo "clone ready $(date '+%H:%M:%S')" >> $LOG
+cp "$REPO/research/open project issues.md" "$C/research/"   # RI.B (§1.-790): class_table_probe.m:495 greps the register; without it the D2/D3 leg ABORTS
+cp "$REPO/.gitignore" "$C/.gitignore"   # RI.B: hyb_monetary_irf C-H9 counts git-status lines outside the gitignored set
+(cd $C && git init -q . 2>/dev/null && git add -A auspac research archive >/dev/null 2>&1 && git -c user.email=clone@local -c user.name=clone commit -q -m clone >/dev/null 2>&1)   # export_auspac_model_object asserts git rev-parse HEAD; echo "clone ready $(date '+%H:%M:%S')" >> $LOG
 python3 $DB/apply_CN1.py --root $C/auspac >> $LOG 2>&1 || { echo "CN1 CLONE: STOP -- apply failed" >> $LOG; exit 1; }
 echo "---- $(date '+%H:%M:%S') PILOT in the clone" >> $LOG
 $M -batch "run('$C/auspac/run_pilot.m')" > $EV/clone_pilot.log 2>&1
