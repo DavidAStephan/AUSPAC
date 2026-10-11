@@ -1,0 +1,37 @@
+run_origin T2 2022Q1 | 2026-10-11 17:02:16 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2022Q1/AUSPAC
+== pilot (AUSPAC_DATA_END=2022Q1)
+NOTE pilot aborted in step 9-10 (log line 10124), after the gate
+PILOT: ABORTED
+Error using auspac_simul_bw (line 40)
+AUSPAC_SIMUL_BW: every backward solver failed -- solve_algo 4: AUSPAC NEWTON
+FAILURE: Nonlinear solver routine failed with errorcode=5 in period 113. |
+largest residuals at the Newton starting guess (y = the previous quarter):
+AU_PQ_NM_CYC 2.79e+03, AU_P_QNM_L 2.79e+03, AU_NFA_GDP 2.43e+03, AU_P_X_L
+2.32e+03, AU_P_FOOD_L 2.19e+03, AU_P_EN_L 2.01e+03, AU_PI_AU_EN -1.72e+03,
+6:auspac_cut: manual_data_quarterly.csv                      AUSPAC_DATA_END=2022Q1 keeps 117 of 134 rows
+7:auspac_cut: mining_investment_quarterly_cvm.csv            AUSPAC_DATA_END=2022Q1 keeps 139 of 156 rows
+8:auspac_cut: model_data_quarterly.csv                       AUSPAC_DATA_END=2022Q1 keeps 301 of 319 rows
+9:auspac_cut: dwelling_data_quarterly.csv                    AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+10:auspac_cut: au_domestic_deflators_q.csv                    AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+16:auspac_cut: wdr_observable_q.csv                           AUSPAC_DATA_END=2022Q1 keeps 125 of 142 rows
+17:auspac_cut: labour_macro_series.csv                        AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+25:auspac_cut: abs_bop_goods_exports_cvm_2026q2.csv           AUSPAC_DATA_END=2022Q1 keeps 1506 of 1608 rows
+26:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+44:auspac_cut: abs_labour_account_emp_by_division_q.csv       AUSPAC_DATA_END=2022Q1 keeps 666 of 768 rows
+1138:supply ROW NL4-E3: launch shares at 2022Q1: c=0.506894 ibt=0.130148 ih=0.055042 gc=0.221814 gi=0.038812 x=0.229148 m=0.204546 ibm=0.028730; market-slice signed sum 0.849304 (production 0.884580)
+1139:supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to 3.469e-18 (<=1e-12); (ii) arm L max|law_A-law_B|=4.724075e-03 (>= bar 1.469823e-04); (iii) K-ID 0.000e+00 (<1e-15)
+1141:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+1305:ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 3.469e-18; arm L max|law_A-law_B|=4.724075e-03 (bar 1.469823e-04); K-ID 0.000e+00
+5296:auspac_cut: au_mortgage_rate_q.csv                         AUSPAC_DATA_END=2022Q1 keeps 117 of 128 rows
+5833:auspac_cut: house_price_spliced_ext.csv                    AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+7098:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+7125:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+7521:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2022Q1 keeps 251 of 268 rows
+7543:auspac_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2022Q1/AUSPAC/auspac/data/dbase.mat -- 127 series, last dated quarter 2022Q1, nothing after AUSPAC_DATA_END=2022Q1 : PASS
+7544:auspac_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2022Q1/AUSPAC/auspac/data/dbase_updated.mat -- 497 series, last dated quarter 2022Q1, nothing after AUSPAC_DATA_END=2022Q1 : PASS
+pilot: gate ALL PASS lines 1, gate mtime 1791698601 
+== re-fit (unconditional_close, UC_T=200, UC_ITERS=30)
+re-fit: calibration mtime 1791611449 -> 1791611449 | converged/terminal |Y| |U| |NM| : 1 0.003094 0.000121 0.001268 passes 11
+FAILED: WALL2 re-fit did not write a fresh calibration
+main tree untouched (witness mtimes unchanged)
+elapsed 402 s
