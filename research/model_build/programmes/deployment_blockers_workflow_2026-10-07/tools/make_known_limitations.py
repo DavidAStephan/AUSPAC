@@ -20,6 +20,9 @@ def build():
         parked.append(f'- §4 {m.group(1)}: {cut}')
     # ROW DB9.5 (register §1.-779): the matrix is the RE-SCORED one (evidence/db9/READINESS_RESCORE.md §(b)); the original REVIEW.md §0 table is history
     rs = os.path.join(HERE, '..', 'evidence', 'db9', 'READINESS_RESCORE.md')
+    # ROW RI.H (register §1.-798): the newest re-score wins -- programme RI's fresh-context re-score, else DB9.5's
+    rs_ri = os.path.join(HERE, '..', '..', 'remaining_items_2026-10-11', 'evidence', 'ri_h', 'READINESS_RESCORE.md')
+    if os.path.isfile(rs_ri): rs = rs_ri
     rev = open(rs, encoding='utf-8').read() if os.path.exists(rs) else open(os.path.join(ROOT, 'research', 'audits_reviews', 'rba_deployment_readiness_review_2026-10-07', 'REVIEW.md'), encoding='utf-8').read()
     mat = rev[rev.find('| use |'):]; mat = mat[:mat.find('\n\n')].replace('(§3.2b)', '(REVIEW.md §3.2b)').replace('§3.2b', 'REVIEW.md §3.2b') if '(REVIEW.md' not in rev[rev.find('| use | verdict'):] else mat
     lad = os.path.join(ROOT, 'auspac', 'probes', 'scale_ladder_report.txt'); vr = 'not yet measured (DB4.6)'

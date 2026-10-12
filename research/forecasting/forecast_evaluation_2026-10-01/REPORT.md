@@ -54,7 +54,7 @@ scorer writes it:
 **This is not a same-sample comparison with the 2026-10-01 headline above** (N 25, all pre-COVID, INCOMPLETE; 3/16 vs AR, 0/16 vs
 no-change): the 42 origins add the 11 post-COVID headline origins and 7 pre-COVID solver origins, and the model itself changed (rows since
 2026-10-01 through RI.G). Unemployment remains the weakest variable (RMSE 2.9–4.0× AR at every horizon, all significant) and GDP growth
-1.5–3.5× AR; CPI is within 0.9–1.6× AR; the cash rate beats AR at h = 2, 4, 8 (0.54–0.72, significant). Control C1 PASS (T2 at 2026Q2
+1.5–3.5× AR; CPI is within 0.9–1.6× AR; the cash rate beats AR at h = 2, 4, 8 (0.54–0.72, significant) and has lower RMSE than no-change at every horizon (0.78/0.74/0.78/0.94, none significant), where on 2026-10-01 it was worse than no-change at every horizon. At the recursive cuts ending 2022Q1–2024Q2 the wage lag's ex-pandemic estimate falls just short of 1.96, so those origins forecast with the ported 0.498 while the record (sample to 2026Q2) carries the adopted 0.175 (t 2.01): the post-COVID origins did not test the record's wage dynamics (§1.-796). Control C1 PASS (T2 at 2026Q2
 reproduces the forecast of record to 0). The 2026-10-01 headline is kept above as history.
 
 ## 2. What was tested (PREREG §1–§2)
