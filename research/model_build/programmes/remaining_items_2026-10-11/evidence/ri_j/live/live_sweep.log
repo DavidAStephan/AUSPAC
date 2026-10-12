@@ -1,0 +1,46 @@
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_auspac_claims          CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_auspac_structure       CHECK X: PASS (17 adjudicated EXPECTED)
+check_auspac_alignment       CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_auspac_irf             [auspac-irf] Check U FAIL.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 468/495 rows LANDED/RULED, 0 OPEN, 0 BLOCKED, 5 PARKED
+check_unit_bridges           CHECK BR: PASS
+check_provenance_table       CHECK PV-TAB (provenance table): PASS -- 788 parameters: ESTIMATED-AU 18 | PORTED 291 | PORTED-BY-VALUE (unverified) 100 | CALIBRATED 9 | LAUNCH/NORMALISATION 40 | MINTED 260 | TYPED/SWITCH 26 | UNCLASSIFIED 44; data-dependent 116 (audit control 109); UNCLASSIFIED pin 45
+check_host_roots             CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+check_paths_live             CHECK PATHS-LIVE: PASS -- 0 author-machine path literal(s) in live code (2 documented-default sites exempt)
+check_rulings_index          CHECK RIDX (rulings index): PASS -- 202 of R3..R209 have an origin entry (pin 201); /Users/davidstephan/Documents/AUSPAC/research/RULINGS_INDEX.tsv
+check_known_limitations      CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+check_dd_appendices          CHECK DD-APP (dd appendices B-D): PASS -- 409 equations in 15 blocks, 409 variables, 788 parameters (model ddd53e54144d) regenerate byte-identically
+check_data_dictionary        CHECK DICT (data dictionary): PASS -- regenerates byte-identically
+check_readme_names           CHECK README-NAMES: PASS -- 139 backticked name(s) in the manual, 0 unknown
+check_dd_description         CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+check_paths                  CHECK PATHS (quoted paths exist): PASS -- 0 dead path(s) in the paper and the live markdown (0 allowed)
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+check_pin_provenance         CHECK PP: PASS
+check_auspac_regime_table    CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+check_rdp_estimates_table    CHECK RDP-H (R89 estimates table): PASS (regenerates byte-identically) -- 7 rows
+check_scenario_tool          CHECK SCN (scenario tool): FAIL (8 finding(s))
+check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model d0b045d3d836, 2026-10-12 21:06:27): YUP -0.0293341254252, NADD -0.0029868880326; terminal AU_Y_GAP -0.003097 %, AU_U_GAP -0.000121 pp
+check_sector_layer           CHECK SEC: NOT MEASURED -- the report was made on model 2c70db77f813, the live consumption_joint.mod is d0b045d3d836; re-run auspac/run_sector_probe.sh
+check_spiral_drift           CHECK SD (spiral drift): PASS
+check_frozen_reference       CHECK FZ: PASS -- 16 frozen files match the pin (frozen under §1.-732)
+----------------------------------------------------------------------------------------------------
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (8 finding(s))
+  ! check_sector_layer: CHECK SEC: NOT MEASURED -- the report was made on model 2c70db77f813, the live consumption_joint.mod is d0b045d3d836; re-run auspac/run_sector_probe.sh
+GUARD SWEEP: 30 PASS / 7 non-PASS / 0 empty / 0 allowed (of 37) -- VERDICT FAIL   [2026-10-12 21:59]

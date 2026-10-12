@@ -858,9 +858,14 @@ r37map = {'w_x','au_w_x'; 'w_x_res','au_w_x_res'; 'nfa_reval','au_nfa_reval'};  
     % (this row's TB_GAP law reads AU_SHE_X/AU_SHE_M, not au_w_m/au_w_x). supply.mod carries its OWN
     % independent au_w_m (CALIBRATED 0.23, matching production's w_m exactly), untouched by this row.
 for k = 1:size(r37map,1), set_param_value(r37map{k,2}, pprod(r37map{k,1})); end
-set_param_value('au_s_nfa', (1 - pprod('rho_s'))*pprod('alpha_s_nfa'));   % ONE constant: production's (1-rho_s)*alpha_s_nfa
+% ⭐ ROW RI.J (register §1.-800, PREREG_RI_J.md, R208): alpha CALIBRATED at 5.0e-4, the reference's direct comparator's point estimate
+% (long-run loading 0.050, s.e. 0.050; §5.36, §1.-790); the port's 8.44e-4 (0.084) and zero are both inside that interval and the dd data
+% cannot identify it (the NFA gap is identically zero on history, R36). Zero was measured first and fails D0 (the NFA stock loses its
+% exchange-rate stabiliser); the point estimate shortens the RER's NFA-leg tail by about a third (Tier 0, evidence/ri_b).
+ri_j_alpha_s_nfa = 5.0e-4;
+set_param_value('au_s_nfa', (1 - pprod('rho_s'))*ri_j_alpha_s_nfa);   % (1-rho_s)*alpha, alpha CALIBRATED (ROW RI.J)
 r37worst = max([cellfun(@(p, t) abs(pval(t) - pprod(p)), r37map(:,1), r37map(:,2)); ...
-                abs(pval('au_s_nfa') - (1 - pprod('rho_s'))*pprod('alpha_s_nfa'))]);
+                abs(pval('au_s_nfa') - (1 - pprod('rho_s'))*ri_j_alpha_s_nfa)]);   % ROW RI.J
 assert(r37worst < 1e-12, 'financial ROW 3.7 (C-37a): port failed, worst |diff| %.3e', r37worst);
 assert(abs(pprod('rho_s') - pval('au_s_rho')) < 1e-12 || ~isempty(getenv('AUSPAC_R1_NATIVE')), ...
     'financial ROW 3.7 (C-37a): au_s_nfa is built on production''s rho_s, which must equal the ported au_s_rho');
@@ -1255,8 +1260,8 @@ fprintf(fid, '    au_s_rho native %+.6f  ported %+.6f\n', nat_s_rho, pval('au_s_
 fprintf(fid, '    au_s_uip: the nat_s_uip JOINT-fit comparator is RETIRED (row 3.2) -- au_s_uip is\n');
 fprintf(fid, '      now PORTED, not estimated at all, so a native-fit comparator would compare a\n');
 fprintf(fid, '      port against a different equation''s free coefficient; ported value %+.6f == alpha_s_uip (C13b)\n', pval('au_s_uip'));
-fprintf(fid, '  PORTED (LADDER ROW 3.7): alpha_s_nfa %+.6f -> au_s_nfa = (1-rho_s)*alpha_s_nfa = %+.6e on 100*(AU_NFA_GDP(-1) - AU_NFA_BAR(-1));\n', ...
-        pprod('alpha_s_nfa'), pval('au_s_nfa'));
+fprintf(fid, '  IMPOSED (ROW RI.J, R208: calibrated at the reference comparator''s point estimate; the reference''s alpha_s_nfa %+.6f is not used): alpha %+.6f -> au_s_nfa = (1-rho_s)*alpha = %+.6e on 100*(AU_NFA_GDP(-1) - AU_NFA_BAR(-1));\n', ...
+        pprod('alpha_s_nfa'), ri_j_alpha_s_nfa, pval('au_s_nfa'));
 fprintf(fid, '    the stock: AU_TB_GAP / AU_INC_OUT_GAP / AU_NFA_GDP (au_pac.mod:2934-2938), import leg on the aggregate gap, disclosed.\n');
 
 % ⭑ TAGGED, because Check V caught M6 STAGE 4 shipping a SILENT PORT and the header word is

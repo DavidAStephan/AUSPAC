@@ -1,0 +1,86 @@
+RI.J/K CLONE START 18:29:39 | record blob ddd53e54144de07c02c723da1dbbe45bac030e3e | swap total = 5120.00M  used = 4352.81M  free = 767.19M  (encrypted)
+apply_RI_J: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/AUSPAC/auspac/blocks/financial.m
+---- 18:29:54 RI.J PILOT in the clone
+PILOT GATE: ALL PASS
+  IMPOSED (ROW RI.J, R208: calibrated at the reference comparator's point estimate; the reference's alpha_s_nfa +0.000844 is not used): alpha +0.000500 -> au_s_nfa = (1-rho_s)*alpha = +1.125000e-04 on 100*(AU_NFA_GDP(-1)
+clone joint blob 8c272d6b012ac495c2ea22320988279c78708cde
+---- 18:33:42 RI.J T0 read (C-Q1 REPORTED, before recalibration)
+C-Q1 REPORTED (clone - record, no-shock R0):        Q1        Q4        Q8       Q20       Q40      Q200
+  AU_YER     (% lvl)    +0.0000   -0.0024   -0.0228   -0.0628   -0.0262   +0.0006
+  AU_HH_COR  (% lvl)    +0.0000   -0.0001   -0.0028   -0.0130   +0.0087   -0.0004
+  AU_IB_NM   (% lvl)    +0.0000   -0.0009   -0.0194   +0.0030   +0.0887   -0.0023
+  AU_N       (% lvl)    +0.0000   -0.0007   -0.0068   -0.0209   -0.0051   +0.0003
+  AU_PQ      (% lvl)    +0.0000   -0.0031   -0.0209   -0.0724   -0.0196   +0.0010
+  AU_W       (% lvl)    +0.0000   -0.0001   -0.0021   -0.0340   -0.0340   +0.0009
+  AU_U_GAP   (pp)       +0.0000   +0.0007   +0.0059   +0.0145   +0.0023   -0.0002
+R0 +100 bp: GDP trough record -0.3778 clone -0.3781 | u peak record +0.0683 clone +0.0683 | CPI y/y trough record -0.1223 clone -0.1226 | wage growth y/y trough record -0.0633 clone -0.0634
+RI_G T0: DONE
+---- 18:34:34 recalibration + Check RC (RIJ)
+  S5 PASS: MUP -0.0118780426701, terminal market demand gap x100 +0.001270
+CHECK RC: PASS -- calibration fresh (model d0b045d3d836, 2026-10-12 18:37:14): YUP -0.0293341254252, NADD -0.0029868880326; terminal AU_Y_GAP -0.003097 %, AU_U_GAP -0.000121 pp
+clone committed (RIJ): status lines        2
+---- 18:40:32 RI.J mini in the clone (+eps_pibar_au, eps_i)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 413 PASS, 13 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_pibar_au   AU_KB_NM                Q(T/2)   +0.121425  Q(T-40)   -0.055717  Q(T)   -0.039017    FAIL MOVING HDEP
+   MCE   eps_pibar_au   RER                     Q(T/2)   -0.047813  Q(T-40)   -0.052607  Q(T)   -0.024188    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_KB_NM                Q(T/2)   +0.448946  Q(T-40)   +0.012791  Q(T)   -0.019125    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     Q(T/2)   -0.030923  Q(T-40)   -0.047806  Q(T)   -0.023857    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.011236    FAIL HDEP
+   R0    eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.039017    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.027132    FAIL HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.059937    FAIL HDEP
+   MCE   eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.024188    FAIL MOVING HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.017747    FAIL HDEP
+   HY    eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.019125    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.023857    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.078026    FAIL
+---- 18:46:04 LANDING BATTERY RIJC1 IN THE CLONE | swap total = 7168.00M  used = 6020.69M  free = 1147.31M  (encrypted)
+BATTERY KEY 2ad2b24e443b3e640619164d03ee5f18d794248f (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/RIJC1.keyfiles)
+  D0: OPEN -- 13 standing failure(s), each with its owner; no new failure (2 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 7 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D4 HY outside the R0/MCE bracket
+installed apply_commodity_aud_income.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/AUSPAC/auspac/model/build_joint.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/AUSPAC/auspac/model/build_joint_pf.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/AUSPAC/auspac/parity/auspac_baseline.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/AUSPAC/auspac/parity/auspac_baseline.m
+edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/AUSPAC/auspac/parity/auspac_baseline.m
+---- 19:42:28 RI.K PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob 718ee452cd23a991c42f0b16a41693abfe49e7c4 | X_AU_SREF lines 2
+---- 19:45:13 RI.K T0B (C-Q1, construction, purpose, sides) vs the RI.J clone state
+T0B report missing (clone_t0b_RIK.log)
+RI.K CLONE: STOP at C-Q1 19:45:29
+==== RI.K RESUME 19:46:04 at T0B (state copy moved to /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/rijc/RIJ/auspac with data/ beside it)
+---- 19:46:04 RI.K T0B (C-Q1, construction, purpose, sides) vs the RI.J clone state
+C-Q1: max |clone - record| Q1-Q200, AU_YER/AU_IB_M/AU_HH_COR/AU_IB_NM/AU_N_MKT (% of level) and u-gap (pp): [0 0 0 0 0 0] (bar 1e-6) : true
+C-Q1 verdict: PASS
+construction: clone dCF(h1) -4.999957e-02 vs 0.5*dRER(h1)/100 -4.999957e-02 (|diff| 1.25e-16, wall 1e-9) : true | record dCF(h1) +0.000000e+00
+PURPOSE: eps_s mean h1..h12 100*dlog AU_IB_M: candidate -2.4818 vs control +0.0000 (bar < 0) -> PASS
+SIDE 1: eps_tot_perm mining-investment peak (max |.| h1..h40, signed): record +9.6883, candidate +7.6567 (sign kept: true); GDP h8 record +0.1609 candidate +0.1394
+SIDE 2: eps_s GDP trough h1..h20: record -1.0196, candidate -1.0969 (band -1.42..-0.3: true)
+CN1 T0B: DONE
+---- 19:47:01 recalibration + Check RC (RIK)
+  S5 PASS: MUP -0.0118780426701, terminal market demand gap x100 +0.001270
+CHECK RC: PASS -- calibration fresh (model c9363f11843e, 2026-10-12 19:49:39): YUP -0.0293341254252, NADD -0.0029868880326; terminal AU_Y_GAP -0.003097 %, AU_U_GAP -0.000121 pp
+clone committed (RIK): status lines        2
+---- 19:53:28 RI.K mini in the clone
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 287 PASS, 1 FAIL, 0 ABSENT arm-regimes over 4 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.030465  Q(T-40)   +0.133523  Q(T)   +0.080172    FAIL MOVING
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.080172    FAIL MOVING
+---- 19:57:02 LANDING BATTERY CN1C5 IN THE CLONE | swap total = 8192.00M  used = 7508.94M  free = 683.06M  (encrypted)
+BATTERY KEY d5941849ec19504dd1d62cfdb398ca61dbac3089 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/CN1C5.keyfiles)
+  D0: OPEN -- 14 standing failure(s), each with its owner; no new failure (4 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 8 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: FAIL (KILL) -- PF wall W3e
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D5 (new wall failure: PF wall W3e)
+RI.J/K CLONE END 20:58:47

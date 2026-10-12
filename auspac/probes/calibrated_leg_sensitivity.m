@@ -1,12 +1,13 @@
 % calibrated_leg_sensitivity.m -- ROW DB2.7 (register §1.-740): the CALIBRATED-LEG SENSITIVITY TABLE, R0, post-compile parameter
 % switches only (M_.params; the compiled model is untouched). The parameter fan draws the estimated speeds only (unidentified
-% parameters have no distribution to draw), so for the five calibrated legs this probe publishes each headline multiplier at the
+% parameters have no distribution to draw), so for the six calibrated legs this probe publishes each headline multiplier at the
 % shipped value and at 0.5x and 2x:
 %   price demand leg        au_pq_ygap_sr   (DH4, §1.-673: 0.09 on the aggregate gap, bridged; DISCLOSURES line 3)
 %   UIP loading             au_s_uip
 %   capital-gain smoother   au_rkb_cgk
 %   Taylor slack weight     au_taylor_u_r
 %   consumption real-rate   au_c_tw_i AND au_c_tw_i_live together (the expectation weight and the live target weight)
+%   NFA loading             au_s_nfa  (ROW RI.J, register §1.-801: CALIBRATED at the reference comparator's point estimate)
 % Multipliers: eps_i (100 bp, 1 quarter) -> GDP peak %, unemployment peak pp, CPI y/y trough pp (AU_PI_AU 4-quarter sum);
 %              eps_s (10 % appreciation) -> GDP peak %;  eps_g (+1 % of GDP at peak) -> GDP peak %.  Peaks within Q1..Q40, sign kept.
 % Writes auspac/probes/calibrated_leg_sensitivity_report.txt. CWD contract: auspac/model. Judge by the token 'CALIBRATED-LEG SENSITIVITY: DONE'.
@@ -18,13 +19,14 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 [~, sha] = system('git hash-object consumption_joint.mod'); sha = strtrim(sha);
 T = 200; W = 40; P0 = M_.params; pix = @(n) find(strcmp(M_.param_names, n), 1);
 LEGS = {'price demand leg', {'au_pq_ygap_sr'}; 'UIP loading', {'au_s_uip'}; 'capital-gain smoother', {'au_rkb_cgk'}; ...
-        'Taylor slack weight', {'au_taylor_u_r'}; 'consumption real-rate term', {'au_c_tw_i', 'au_c_tw_i_live'}};
+        'Taylor slack weight', {'au_taylor_u_r'}; 'consumption real-rate term', {'au_c_tw_i', 'au_c_tw_i_live'}; ...
+        'NFA loading (RI.J)', {'au_s_nfa'}};   % ROW RI.J (register §1.-801): calibrated at the reference comparator's point estimate
 for k = 1:size(LEGS, 1), for n = LEGS{k, 2}, assert(~isempty(pix(n{1})), 'calibrated_leg_sensitivity: %s not compiled', n{1}); end, end
 evalc('[init, innov0, exon, last] = auspac_baseline(T);');
 ARMS = {'eps_i', [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')], 0.25; 'eps_s', [{'res_AU_S_GAP'}, belief_partner('res_AU_S_GAP')], -9.5313587; 'eps_g', {'res_AU_G'}, 0.04373137};
 fid = fopen(fullfile(root, 'probes', 'calibrated_leg_sensitivity_report.txt'), 'w'); p = @(varargin) fprintf(fid, varargin{:});
 p('CALIBRATED-LEG SENSITIVITY TABLE (ROW DB2.7) | model %s | R0, T = %d, peaks within Q1..Q%d | run %s\n', sha(1:12), T, W, char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm')));
-p('The parameter fan draws estimated speeds only; the five calibrated legs have no distribution, so each headline multiplier is shown at\n');
+p('The parameter fan draws estimated speeds only; the six calibrated legs have no distribution, so each headline multiplier is shown at\n');
 p('the shipped value and at 0.5x and 2x. NOT a wall, NOT a band: a sensitivity exhibit printed beside the class table (DISCLOSURES line 32).\n\n');
 p('%-26s %-22s %6s | %10s %10s %10s | %10s | %10s\n', 'leg', 'parameter(s)', 'scale', 'i:GDP %', 'i:u pp', 'i:CPIyy pp', 's:GDP %', 'g:GDP %');
 rs = last:(last+T);

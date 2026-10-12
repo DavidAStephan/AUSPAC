@@ -489,3 +489,22 @@ lag stays at the ported 0.3037 (ex-pandemic fit 0.689, t 0.74). Joint blob ddd53
 
 **Verdict.** Amendment 10's verdict stands; the baseline forecast's recursive test can now be run on post-COVID samples (the T2 re-score
 is recorded separately).
+
+## ✅ AMENDMENT 14 — 2026-10-12: THE REAL EXCHANGE RATE's NFA LOADING CALIBRATED AT THE REFERENCE COMPARATOR's POINT ESTIMATE (ROW RI.J); THE RECORD IS RIJL1 (register §1.-801)
+
+**What changed.** The exchange-rate law's net-foreign-asset loading was the reference's ported coefficient (long-run 0.084 % RER per
+% of GDP). The model's own data cannot identify it (the NFA gap is zero on history), and the reference's direct comparator puts it at
+0.050 (s.e. 0.050). It is now CALIBRATED at that point estimate: `au_s_nfa` 1.899e-4 → 1.125e-4, disclosed as calibrated. Ruling R208
+opened the test; zero was also measured and fails the long-run neutrality rows, so it was not the candidate. Joint blob 8c272d6b012a.
+
+**Evidence.**
+- **Landing battery RIJL1, NO KILL** (as the clone's RIJC1): D0 no new failure, 13 standing; D1, D3, D5 PASS (W3e witness 7.93e-3,
+  bar 1e-2); D2 23/24/20; D4 disclosed.
+- **Effects:** a temporary inflation-target shock's R0 exchange-rate tail falls about a third; in MCE and HY it ends smaller at Q200
+  (−0.034 → −0.024 %) but is no longer monotone (disclosed as a slow-mode family row). The no-shock path moves at most 0.07 % (Q20) and
+  returns; the R0 monetary response is unchanged. Comparator sentinel: small moves everywhere, the largest on the 10 % exchange-rate
+  scenario's NFA ratio (−8.68 → −8.85 pp).
+- **The examples:** all eight landing examples WALLS PASS.
+
+**Verdict.** Amendment 10's verdict stands. Nominal and NFA paths beyond about ten years remain a ruled use limit (R205): the NFA stock's
+own persistence is unchanged. CN1, tested on top of this row, was killed again on the same PF control and stays parked (R209, §1.-800).
