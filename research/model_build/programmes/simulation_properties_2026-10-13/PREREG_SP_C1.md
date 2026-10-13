@@ -51,3 +51,26 @@
   - recalibration and Check RC PASS.
 - **Not in this stage:** the forward regimes (C2: PE_MCE_AU_L_MKT, the AU_L_HAT rewrite, W3d5/W3d6, the wedge probe) and the landing battery (C3). A C1 clone that passes is not landed.
 - **Not predicted:** any magnitude, including whether the monetary u response rises or falls.
+
+## §5 AMENDMENT v2 (2026-10-13, written after v1's T0 and BEFORE the v2 build ran; rulings R214 and R215, register §1.-806)
+
+**v1 result** (`evidence/sp_c/sp_c1_t0_dev1.txt`, clone blob 99a366c5e533):
+- C1 PASS: the heads identity holds to 8.9e-16.
+- P1 FAILED: eps_i heads peak Q7 before hours Q9.
+- The heads response oscillated: eps_g u −0.30 → +0.34 at Q10.
+- C-Q1 no-shock u-gap −2.2 pp at Q8.
+- Cause (`sp_c1_speeds_knob.txt`): R89 applied per coefficient mixed the hours fit's native EC (0.066) with the heads host's held lag (0.798), a pairing no fit produced.
+
+**R214 (the principal, after a correction):** a speed SET comes from ONE fit. The native joint NLS on market total hours (EC 0.0661 t 2.09, L1 0.0750 t 2.11, dy 0.6730 t 3.75) is adopted as a set when every member passes R89; otherwise the heads host's whole set is carried.
+
+**R215 (the principal), after the hours-per-worker re-specification Tier 0** (`sp_c1_hpw_specs.txt`):
+- Ex-2020/21, no impact or dynamics term is identified (t 0.5–1.1); only the output-gap level is (0.09–0.12, t ≈ 2). The full-sample impact of 0.30 is a pandemic artefact.
+- Keep the level hours equation (a 0.090, t 1.98).
+- Adopt set C.
+- **Drop P1(b)**, disclosed: in the model heads lead hours per worker, because the model's gap data do not identify the HP-data timing.
+
+**v2 statistics** (everything else as §2):
+- C1 as before.
+- P1 = (a) and (c) under eps_g and eps_i.
+- S1 REPORTED, with the R0 knob's set-C values as the Tier 0 reference: monetary u +0.165 @Q6, eps_g u −0.55, no-shock u −1.21 at Q8 before recalibration. These are not bars.
+- Then recalibration with Check RC, and the no-shock and class cells re-read after recalibration.
