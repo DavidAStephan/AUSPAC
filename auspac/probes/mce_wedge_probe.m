@@ -24,8 +24,8 @@ H(end+1) = struct('name','business_inv','ec','au_ecm_pac_binv','lags',{{'au_ib_n
     'comps',{{'AU_IB_NM_O','AU_IB_NM_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_binv_hat_w'}},'gn','pac_binv_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_IB_NM');
 H(end+1) = struct('name','dwelling','ec','au_ecm_pac_ih','lags',{{'au_ih_pac_L1'}},'target','AU_IH_TARGET', ...
     'comps',{{'AU_IH_O','AU_IH_HAT'}},'kinds',{{'dd','ll'}},'coef',{{'1','au_ih_hat_w'}},'gn','pac_ih_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_IH');
-H(end+1) = struct('name','employment','ec','au_ecm_pac_n','lags',{{'au_n_pac_L1','au_n_pac_L2','au_n_pac_L3'}},'target','AU_N_TARGET', ...
-    'comps',{{'AU_N_O','AU_N_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_n_hat_w'}},'gn','pac_n_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_N_MKT');
+H(end+1) = struct('name','employment','ec','au_ecm_pac_l','lags',{{'au_l_pac_L1','au_l_pac_L2','au_l_pac_L3'}},'target','AU_L_TARGET', ...   % ROW SP.C2: the hours host
+    'comps',{{'AU_L_O','AU_L_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_l_hat_w'}},'gn','pac_l_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_L_MKT');
 H(end+1) = struct('name','prices','ec','au_ecm_pac_pq','lags',{{'au_pq_pac_L1'}},'target','AU_PQ_TARGET', ...
     'comps',{{'AU_PQ_O','AU_PQ_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_pq_hat_tw'}},'gn','pac_pq_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_PQ_NM');
 mceTxt = fileread(fullfile(root,'model','consumption_joint_mce.mod')); r0Txt = fileread(fullfile(root,'model','consumption_joint.mod'));

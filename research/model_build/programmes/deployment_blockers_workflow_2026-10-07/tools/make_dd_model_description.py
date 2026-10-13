@@ -37,7 +37,7 @@ def build():
             ls = [l.strip('/ \n') for l in open(p, errors='replace').read().splitlines()[:4] if l.startswith('//') and 'options:' not in l]
             heads[b] = ls[0] if ls else ''
     groups = collections.OrderedDict((b, []) for b in BLOCKS + ['identities', 'generated'])
-    HOST = {'AU_HH': 'consumption', 'AU_IB_NM': 'business_inv', 'AU_IH': 'dwelling', 'AU_IB_M': 'mining', 'AU_N_': 'employment', 'AU_W': 'wages', 'AU_PQ': 'prices', 'AU_PRICE': 'prices', 'AU_X_': 'exports', 'AU_M_': 'imports', 'AU_M': 'imports', 'AU_G_': 'fiscal', 'AU_G': 'fiscal', 'AU_I_GAP': 'financial', 'AU_S_': 'financial', 'AU_YH': 'consumption', 'AU_TAU': 'consumption', 'AU_RKB': 'business_inv', 'AU_CF_IBM': 'mining'}
+    HOST = {'AU_HH': 'consumption', 'AU_IB_NM': 'business_inv', 'AU_IH': 'dwelling', 'AU_IB_M': 'mining', 'AU_N_': 'employment', 'AU_L_': 'employment', 'AU_W': 'wages', 'AU_PQ': 'prices', 'AU_PRICE': 'prices', 'AU_X_': 'exports', 'AU_M_': 'imports', 'AU_M': 'imports', 'AU_G_': 'fiscal', 'AU_G': 'fiscal', 'AU_I_GAP': 'financial', 'AU_S_': 'financial', 'AU_YH': 'consumption', 'AU_TAU': 'consumption', 'AU_RKB': 'business_inv', 'AU_CF_IBM': 'mining'}
     def host_block(n):
         for k in sorted(HOST, key=len, reverse=True):
             if n.startswith(k): return HOST[k]

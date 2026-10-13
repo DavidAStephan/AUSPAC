@@ -1,5 +1,5 @@
 AUSPAC STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-10-12 22:57:47
+run stamp: 2026-10-14 08:14:23
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -82,14 +82,14 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_phi_lfp               = +0.5000000000
   au_rho_lfp               = +0.8500000000
   au_alpha_lfp_u           = -0.1500000000
-  au_rho_h                 = +0.7000000000
-  au_alpha_h_y             = +0.5000000000
   au_lambda_h              = +0.1000000000
   au_rhoh_star             = +0.9000000000
   au_lfpstar_rho           = +0.9700000000
   au_rho_ustar             = +0.9700000000
   au_u_star_ss             = +4.5000000000
-  worst |auspac - production| over the seven = 0.000e+00
+  au_alpha_h_y             = +0.0899677951   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t 1.98; t vs the retired 0.50 -9.00)
+  au_rho_h                 = +0.8214585718   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient +0.7215, t 11.89, plus the ported lambda 0.10)
+  worst |auspac - production| over the seven = 0.000e+00  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)
 
 CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
   arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp

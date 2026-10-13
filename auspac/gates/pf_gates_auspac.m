@@ -318,13 +318,13 @@ frep('  (the U_GAP<->LFP_GAP loop root is 0.775, so a growing deviation must com
 frep('    %-22s %-13s %-13s %-13s %s\n', 'series', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
 iNL = find(strcmp(M_.endo_names, 'AU_N_LEVEL'), 1);
 iNS = find(strcmp(M_.endo_names, 'AU_NSTAR_L'), 1);
-iNN = find(strcmp(M_.endo_names, 'AU_N_MKT'), 1);   % ROW IG5: the employment HOST is market employment (AU_N is their identity sum)
-iNT = find(strcmp(M_.endo_names, 'AU_N_TARGET'), 1);
+iNN = find(strcmp(M_.endo_names, 'AU_L_MKT'), 1);   % ROW IG5: the employment HOST is market employment (AU_N is their identity sum)
+iNT = find(strcmp(M_.endo_names, 'AU_L_TARGET'), 1);
 w5 = {};
 if ~isempty(iNL), w5(end+1,:) = {'AU_N_LEVEL (forcing)', dev(iNL)}; end
-if ~isempty(iNN), w5(end+1,:) = {'  log(AU_N)', log(ooP.endo_simul(iNN,S.mlP+(1:T))) - log(ooC.endo_simul(iNN,S.mlP+(1:T)))}; end
+if ~isempty(iNN), w5(end+1,:) = {'  log(AU_L_MKT)', log(ooP.endo_simul(iNN,S.mlP+(1:T))) - log(ooC.endo_simul(iNN,S.mlP+(1:T)))}; end
 if ~isempty(iNS), w5(end+1,:) = {'  AU_NSTAR_L', dev(iNS)}; end
-if ~isempty(iNT), w5(end+1,:) = {'  AU_N_TARGET', dev(iNT)}; end
+if ~isempty(iNT), w5(end+1,:) = {'  AU_L_TARGET', dev(iNT)}; end
 if ~isempty(iUG), w5(end+1,:) = {'AU_U_GAP (for scale)', dev(iUG)}; end
 for k5 = 1:size(w5,1)
     v5 = w5{k5,2};
@@ -332,13 +332,13 @@ for k5 = 1:size(w5,1)
     if abs(h50) > 0, r5 = h190/h50; else, r5 = NaN; end
     frep('    %-22s %-13.3e %-13.3e %-13.3e %.3f\n', w5{k5,1}, h50, h100, h190, r5);
 end
-% ⭐⭐⭐ W3d6 — THE EMPLOYMENT HOST, TERM BY TERM. W3d5 shows log(AU_N) diverging from a target
+% ⭐⭐⭐ W3d6 — THE EMPLOYMENT HOST, TERM BY TERM (ROW SP.C2: the host is MARKET TOTAL HOURS, AU_L_MKT; heads are its residual). W3d5 shows log(AU_N) diverging from a target
 % that RETURNS to baseline (0.087) while AU_NSTAR_L is EXACTLY neutral (0.000e+00). A PAC host
 % with an ECM speed of 0.5034 cannot drift away from its own target unless some OTHER term in
 % it carries a growing deviation. The MCE host is
-%   diff(log(AU_N)) = au_ecm_pac_n*(TARGET(-1) - log(AU_N(-1))) + au_n_pac_L1*diff(log(AU_N(-1)))
+%   diff(log(AU_N)) = au_ecm_pac_l*(TARGET(-1) - log(AU_N(-1))) + au_n_pac_L1*diff(log(AU_N(-1)))
 %                   + au_n_pac_L2*AU_DLN_N2 + au_n_pac_L3*AU_DLN_N2(-1)
-%                   + au_n_ygap_sr*AU_YHAT_NM_DEM + au_n_dy*diff(log(AU_Q_NM))   (ROW DP5, R142: market GVA growth; was diff(log(AU_YER)))
+%                   + au_l_ygap_sr*AU_YHAT_NM_DEM + au_n_dy*diff(log(AU_Q_NM))   (ROW DP5, R142: market GVA growth; was diff(log(AU_YER)))
 %                   + PE_MCE_AU_N + res_AU_N
 % ⭑ THE PRIOR IS AU_YHAT_NM_DEM, AND IT IS DOCUMENTED RATHER THAN GUESSED: prices.mod records
 % from M5 STEP E that "AUSPAC's AU_YHAT_NM_DEM TRENDS -10.85 pp across the sample where
@@ -349,22 +349,22 @@ frep('  W3d6 the EMPLOYMENT HOST, term by term -- which one carries a growing de
 frep('    %-24s %-13s %-13s %-13s %s\n', 'term', 'Q50', 'Q100', 'Q190', 'Q190/Q50');
 iYND = find(strcmp(M_.endo_names, 'AU_YHAT_NM_DEM'), 1);
 iYER = find(strcmp(M_.endo_names, 'AU_YER'), 1);
-iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_N_MKT'), 1);   % ROW IG5
+iPEN = find(strcmp(M_.endo_names, 'PE_MCE_AU_L_MKT'), 1);   % ROW IG5
 w6 = {};
 if ~isempty(iNT) && ~isempty(iNN)
     ecmerr = dev(iNT) - (log(ooP.endo_simul(iNN,S.mlP+(1:T))) - log(ooC.endo_simul(iNN,S.mlP+(1:T))));
     w6(end+1,:) = {'ECM error (TGT - logN)', ecmerr};
-    w6(end+1,:) = {'  x au_ecm_pac_n', pv_('au_ecm_pac_n')*ecmerr};
+    w6(end+1,:) = {'  x au_ecm_pac_l', pv_('au_ecm_pac_l')*ecmerr};
 end
 if ~isempty(iYND)
     w6(end+1,:) = {'AU_YHAT_NM_DEM', dev(iYND)};
-    w6(end+1,:) = {'  x au_n_ygap_sr', pv_('au_n_ygap_sr')*dev(iYND)};
+    w6(end+1,:) = {'  x au_l_ygap_sr', pv_('au_l_ygap_sr')*dev(iYND)};
 end
 if ~isempty(iYER)
     dy = diff(log(ooP.endo_simul(iYER,S.mlP+(1:T)))) - diff(log(ooC.endo_simul(iYER,S.mlP+(1:T))));
     w6(end+1,:) = {'diff(log(AU_YER))', dy};
 end
-if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_N_MKT', dev(iPEN)}; end
+if ~isempty(iPEN), w6(end+1,:) = {'PE_MCE_AU_L_MKT', dev(iPEN)}; end
 for k6 = 1:size(w6,1)
     v6 = w6{k6,2};
     j50 = v6(min(50,numel(v6))); j100 = v6(min(100,numel(v6))); j190 = v6(min(190,numel(v6)));

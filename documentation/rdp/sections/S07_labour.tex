@@ -9,9 +9,11 @@
 \section{Labour Market and Wages}
 \label{sec:dd_labour}
 
-The labour block of the model of record has two behavioural cores and an accounting shell around them. Market employment is a
-polynomial adjustment cost (PAC) host that error-corrects towards a desired level built from trend employment and a cyclical
-labour-demand state; employment in the non-market, mining and agricultural industries follows those industries' output. The
+The labour block of the model of record has two behavioural cores and an accounting shell around them. Firms choose total hours,
+their actual margin: market total hours is a polynomial adjustment cost (PAC) host that error-corrects towards a desired level built
+from trend market hours and a cyclical labour requirement, hours per worker follow the output gap, and market heads are the residual,
+total hours divided by hours per worker (row SP.C of the development record, ruling R212). Employment in the non-market, mining and
+agricultural industries follows those industries' output. The
 nominal wage is set by a backward-looking Phillips curve in the slack form of ECB-MC \citep{angelini2025ecbmc}, anchored to the
 inflation anchor and trend productivity and error-correcting on the real-wage level. The shell turns employment into unemployment
 through an exact labour-accounting identity against the NAIRU and a cyclical participation margin, so the unemployment gap that
@@ -30,10 +32,13 @@ Appendix~\ref{app:parameters}.
 \toprule
 Symbol & Model name & Description (unit class) \\
 \midrule
-$N^{mkt}_t$ & \texttt{AU\_N\_MKT} & market employment, the PAC host (persons) \\
-$\tgt{n}_t$ & \texttt{AU\_N\_TARGET} & composite employment target (log) \\
-$n^{O}_t$ & \texttt{AU\_N\_O} & trend component of the target (log) \\
-$\gap{n}_t$ & \texttt{AU\_N\_HAT} & cyclical component of the target, the ``hat'' (log deviation) \\
+$L^{mkt}_t$ & \texttt{AU\_L\_MKT} & market total hours, the PAC host (market heads $\times$ hours per worker) \\
+$N^{mkt}_t$ & \texttt{AU\_N\_MKT} & market employment in heads, the residual $L^{mkt}_t / e^{h^{tr}_t + h_t}$ (persons) \\
+$h_t$, $h^{tr}_t$ & \texttt{AU\_H\_GAP}, \texttt{AU\_HRS\_TR\_L} & hours per worker: cyclical gap (fraction) and trend (log) \\
+$\tgt{n}_t$ & \texttt{AU\_L\_TARGET} & composite target for market hours (log) \\
+$n^{O}_t$ & \texttt{AU\_L\_O} & trend component of the target, trend market hours (log) \\
+$\gap{n}_t$ & \texttt{AU\_L\_HAT} & cyclical component of the target, the ``hat'' (log deviation) \\
+$L_t$, $\mathit{yph}_t$ & \texttt{AU\_L\_TOT}, \texttt{AU\_YPH\_L} & total hours worked, all industries, and log GDP per hour \\
 $\trend{n}_t$, $\trend{n}^{mkt}_t$ & \texttt{AU\_NSTAR\_(MKT\_)L} & trend employment, total and market (log) \\
 $n^{lev}_t$ & \texttt{AU\_N\_LEVEL} & cyclical employment, $\ln N_t - \trend{n}_t$ (fraction) \\
 $\gap{y}_t$ & \texttt{AU\_Y\_GAP} & aggregate output gap (fraction) \\
@@ -73,13 +78,13 @@ $c_n$ is a normalisation re-computed at each vintage.
 The cyclical component is an autoregressive labour-demand state. Its live law in the joint model is
 \begin{equation}
 \gap{n}_t = \rho_n\,\gap{n}_{t-1}
-  + a_y\,(1-\theta_h)\,\gap{y}_{t-1}
+  + a_y\,\gap{y}_{t-1}
   + a_{rw}\,\mathit{rw}_{t-1}
   + a_{pop}\,d^{pop}_{t-1} + \varepsilon^{\gap{n}}_t ,
 \qquad a_{rw} = -\sigma\,(1-\rho_n),
 \label{eq:dd_labour_hat}
 \end{equation}
-so in the long run desired employment moves with $(1-\theta_h)$ times the output gap and with $-\sigma$ times the real wage. The
+so in the long run desired hours move one for one with the output gap and with $-\sigma$ times the real wage. The
 output-gap leg\footnote{Rows N1.13 and N1.14b of the development record introduced the output-gap and real-wage legs.} reads the aggregate gap the supply block constructs; the share $\theta_h$ (\texttt{au\_theta\_h}) of the
 cyclical labour requirement that is met by hours per worker rather than heads is the labour-hoarding device of FR-BDF, so heads
 load only $(1-\theta_h)$ of the gap. The real-wage leg gives the target the long-run real-wage elasticity of the
@@ -98,14 +103,18 @@ they shape the target the host error-corrects to, but not the belief agents use 
 Market employment follows
 \begin{equation}
 \begin{aligned}
-\Delta\ln N^{mkt}_t = {} & b_0\bigl(\tgt{n}_{t-1} - \ln N^{mkt}_{t-1}\bigr)
-  + b_1\,\Delta\ln N^{mkt}_{t-1} + b_2\,\Delta\ln N^{mkt}_{t-2} + b_3\,\Delta\ln N^{mkt}_{t-3} \\
+\Delta\ln L^{mkt}_t = {} & b_0\bigl(\tgt{n}_{t-1} - \ln L^{mkt}_{t-1}\bigr)
+  + b_1\,\Delta\ln L^{mkt}_{t-1} + b_2\,\Delta\ln L^{mkt}_{t-2} + b_3\,\Delta\ln L^{mkt}_{t-3} \\
 & + \PV^{O}_t + \gamma^{GN}\,\Delta n^{O}_{t-1} + \omega\,\PV^{\gap{n}}_t
-  + b_y\,\gap{y}^{\secnm,dem}_t + b_q\,\Delta\ln Q^{\secnm}_t + \varepsilon^{N}_t ,
+  + b_y\,\gap{y}^{\secnm,dem}_t + b_q\,\Delta\gap{y}_t + \varepsilon^{L}_t ,
 \end{aligned}
 \label{eq:dd_labour_host}
 \end{equation}
-where $Q^{\secnm}$ is market gross value added (\texttt{AU\_Q\_NM}) and $\gamma^{GN}$ the minted growth-neutrality correction. The
+where $\Delta\gap{y}_t$ is the change of the aggregate output gap (the growth leg read market GVA growth before row SP.C; on a
+permanent efficiency gain that leg took supply-driven growth for a labour requirement, so it now reads the gap) and $\gamma^{GN}$
+the minted growth-neutrality correction. Hours per worker follow $h_t = \rho_h h_{t-1} + a_h\,\gap{y}_t - \lambda_h(h_{t-1} - h^{*}_{t-1})$
+and market heads are the identity residual $N^{mkt}_t = L^{mkt}_t / e^{h^{tr}_t + h_t}$, so hours per worker move first and heads
+follow on every class shock, and GDP per hour is procyclical on impact. The
 error correction acts on the full target. The two expectation terms (\texttt{pe\_n\_o}, \texttt{pe\_n\_hat}) are, in regime R0,
 fixed linear combinations $h'z_{t-1}$ of the lagged belief-VAR states with loadings minted by Dynare's PAC machinery
 (Appendix~\ref{app:pac}) at the block's discount factor 0.98. The trend component is of kind \emph{dd}: agents forecast the
@@ -124,15 +133,14 @@ hybrid regime makes only financial markets forward-looking and keeps the employm
 \paragraph{Provenance.}
 Table~\ref{tab:dd_labour_coef} lists the coefficients that matter. The speed and the two deep lags are the reference's, the
 reference's contemporaneous gap loading is carried to the non-mining demand gap by its value-added weight, and the target's
-autoregression and gap loading are the reference's companion values. Two coefficients are estimated on Australian data: the
-first momentum lag and the leg on market GVA growth, both by the block's conditional non-linear least squares with the speed held
-at the ported value, on a sample excluding 2020Q1--2021Q4 by one free dummy per quarter.\footnote{Ruling R153.} When the hat's
-expectation term was re-minted in kind \emph{dl}, the two coefficients were held at their earlier values rather than
-re-estimated;\footnote{Ruling R195.} the
-conditional fit on the re-minted regressor reads 0.733 ($t = 3.15$) for the lag and 0.192 ($t = 1.84$) for the growth leg and is
-printed as a comparator, not adopted (disclosure 35). The hours share is estimated on hours per worker, also excluding
-2020--21 ($t = 2.05$);\footnote{Ruling R138.} on the full sample it is not identified (disclosure 2). The mechanical classifier behind Appendix~\ref{app:parameters}
-leaves it, the derived real-wage loading and the rescaled gap leg unclassified; the classes in the table are the block reports'.
+autoregression and gap loading are the reference's companion values. The hours host's own speeds are not identified as a set: its
+joint non-linear least-squares fit on market total hours, excluding 2020Q1--2021Q4, gives an error-correction speed of 0.091 with
+$t = 1.26$, so by the set rule (ruling R214) the heads host's whole set is carried over (disclosure 35). An earlier build that
+adopted an identified set on market GVA growth overshot after demand shocks and reversed the policy-rate sign of a permanent
+efficiency gain. The hours-per-worker slope is estimated on Australian data excluding 2020--21 ($t = 1.98$) and replaces the
+reference's hand-calibrated 0.50, which the same data reject (disclosure 2). The mechanical classifier behind
+Appendix~\ref{app:parameters} leaves the carried speeds and the derived real-wage loading unclassified; the classes in the table
+are the block reports'.
 
 \begin{table}[t]
 \centering
@@ -143,15 +151,16 @@ leaves it, the derived real-wage loading and the rescaled gap leg unclassified; 
 \toprule
 Coefficient & Model name & Value & Provenance and evidence \\
 \midrule
-$b_0$ & \texttt{au\_ecm\_pac\_n} & 0.5034 & PORTED; native NLS 0.047 (s.e.\ 0.023), $t$ against the port $-19.7$ \\
-$b_1$ & \texttt{au\_n\_pac\_L1} & 0.798 & ESTIMATED ex-2020--21 (R153), HELD (R195); native 0.192, $t$ vs.\ held $-11.5$ \\
-$b_2$ & \texttt{au\_n\_pac\_L2} & $-0.0048$ & PORTED \\
-$b_3$ & \texttt{au\_n\_pac\_L3} & $0.0201$ & PORTED \\
-$b_y$ & \texttt{au\_n\_ygap\_sr} & $-0.0396$ & PORTED, divided by the non-mining value-added weight \\
-$b_q$ & \texttt{au\_n\_dy} & 0.231 & ESTIMATED ex-2020--21 (R153), HELD (R195); native 0.441, $t$ vs.\ held $+1.84$ \\
-$\rho_n$ & \texttt{au\_n\_hat\_rho} & 0.743 & PORTED (companion own lag) \\
-$a_y$ & \texttt{au\_n\_hat\_y} & 0.257 & PORTED (companion gap loading) \\
-$\theta_h$ & \texttt{au\_theta\_h} & 0.323 & ESTIMATED on hours per worker ex-2020--21, $t = 2.05$ (R138) \\
+$b_0$ & \texttt{au\_ecm\_pac\_l} & 0.5034 & CARRIED from the heads host by the set rule (R214); the hours fit's own 0.091 has $t = 1.26$ \\
+$b_1$ & \texttt{au\_l\_pac\_L1} & 0.798 & CARRIED (the heads host's held value); hours fit 0.241, $t = 2.01$ \\
+$b_2$ & \texttt{au\_l\_pac\_L2} & $-0.0048$ & PORTED \\
+$b_3$ & \texttt{au\_l\_pac\_L3} & $0.0201$ & PORTED \\
+$b_y$ & \texttt{au\_l\_ygap\_sr} & $-0.0396$ & PORTED, divided by the non-mining value-added weight \\
+$b_q$ & \texttt{au\_l\_dy} & 0.231 & CARRIED, now on the change of the output gap; hours fit 1.25, $t = 2.90$ \\
+$\rho_n$ & \texttt{au\_l\_hat\_rho} & 0.743 & PORTED (companion own lag) \\
+$a_y$ & \texttt{au\_l\_hat\_y} & 0.257 & PORTED (companion gap loading) \\
+$a_h$ & \texttt{au\_alpha\_h\_y} & 0.090 & ESTIMATED on hours per worker ex-2020--21, $t = 1.98$ (the retired 0.50 at $t = -9.0$) \\
+$\rho_h$ & \texttt{au\_rho\_h} & 0.821 & ESTIMATED (own lag 0.7215, $t = 11.9$, plus the ported $\lambda_h = 0.1$) \\
 $a_{rw}$ & \texttt{au\_n\_rw} & $-0.138$ & DERIVED, $-\sigma(1-\rho_n)$ \\
 $a_{pop}$ & \texttt{au\_n\_hat\_pop} & 1 & PORTED (unit loading) \\
 $s_n$ & \texttt{au\_emp\_scale} & 1 & IMPOSED (unit trend elasticity; free estimate 0.988) \\
@@ -231,9 +240,8 @@ The effective NAIRU is an exogenous path plus a persistent deviation, $\trend{u}
 $u^{*,gap}_t = \rho_{u^*} u^{*,gap}_{t-1} + \varepsilon^{u^*}_t$ and \texttt{au\_rho\_ustar} $= 0.97$ ported; a reported NAIRU adds
 the deviation to the steady-state value \texttt{au\_u\_star\_ss} $= 4.5$ per cent \citep{cusbert2017nairu}. The trend levels of
 labour supply that enter $\trend{n}_t$ are exogenous paths of the supply block. The model also carries the reference's trend
-participation and trend hours deviations (persistences 0.97 and 0.9) and a cyclical hours gap that responds to the output gap
-(\texttt{au\_alpha\_h\_y} 0.5, \texttt{au\_rho\_h} 0.7, \texttt{au\_lambda\_h} 0.1), all ported; none of these states is read
-by a behavioural equation. The hours margin reaches behaviour only through $\theta_h$ in the employment target.
+participation and trend hours deviations (persistences 0.97 and 0.9). The cyclical hours gap is live since row SP.C: it is the
+hours-per-worker equation of the market employment subsection, and market heads are total hours divided by trend hours and it.
 
 %---------------------------------------------------------------------------
 \subsection{Wages}

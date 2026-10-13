@@ -508,3 +508,20 @@ opened the test; zero was also measured and fails the long-run neutrality rows, 
 
 **Verdict.** Amendment 10's verdict stands. Nominal and NFA paths beyond about ten years remain a ruled use limit (R205): the NFA stock's
 own persistence is unchanged. CN1, tested on top of this row, was killed again on the same PF control and stays parked (R209, §1.-800).
+
+## ✅ AMENDMENT 15 — 2026-10-14: FIRMS CHOOSE TOTAL HOURS (ROW SP.C, R212); THE RECORD IS SPCL1 (register §1.-813)
+
+**What changed.** The market employment host is market total hours. It keeps the old host's error-correction form, expectation terms
+and speeds; the speeds are carried by the set rule (R214), because the hours fit is not identified as a set. Its growth leg reads the
+change of the output gap, so a supply-driven rise in output does not read as a labour requirement. Hours per worker follow the output
+gap (0.090, estimated excluding 2020–21, replacing the reference's hand-calibrated 0.50). Market heads are total hours divided by trend
+hours and hours per worker. Total hours and GDP per hour are model objects and scenario outputs. Joint blob 24b23076597f.
+
+**Evidence.**
+- **Landing battery SPCL1, NO KILL** (as the clone's SPCC2 on re-score): D0 no new failure; D1, D3, D5 PASS; D2 23/24/20.
+- **Effects:** hours per worker move first and heads follow on every class shock; GDP per hour is procyclical on impact. Fiscal
+  unemployment −0.30 pp in every regime (was −0.39/−0.31/−0.39), inside the class; monetary unemployment unchanged in R0 (+0.065).
+- **What did not work, and is recorded:** adopting the identified hours speeds on market GVA growth (§1.-807..-810) overshot after demand
+  shocks and reversed the efficiency shock's policy-rate sign; the growth leg on the output-gap change fixed the sign.
+
+**Verdict.** Amendment 10's verdict stands. The labour block now carries the hours margin, so GDP per hour worked can be simulated.

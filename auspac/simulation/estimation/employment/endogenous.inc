@@ -1,12 +1,12 @@
 var
-	AU_DLN_N1
-	AU_DLN_N2
-	AU_DLN_N3
+	AU_DLN_L1
+	AU_DLN_L2
+	AU_DLN_L3
 	AU_DPOP_BAR
-	AU_N_HAT
-	AU_N_MKT
-	AU_N_O
-	AU_N_TARGET
+	AU_L_HAT
+	AU_L_MKT
+	AU_L_O
+	AU_L_TARGET
 	AU_YHAT_NM
-	pe_n_hat
-	pe_n_o;
+	pe_l_hat
+	pe_l_o;

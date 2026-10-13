@@ -79,7 +79,7 @@ fprintf(fid,'\nCALIBRATED: AUSPAC_REBASE_YUP=%.10g AUSPAC_REBASE_NADD=%.10g  (wi
 fprintf(fid,'\n=== the closed no-shock path: every gap-like object at Q1 / Q20 / Q100 / Q200 / Q%d ===\n', T);
 en = M_.endo_names; en = en(ismember(en, sim0.name));
 for i = 1:numel(en)
-    if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT_NM_DEM$|^AU_YHAT_NMK_DEM$|^AU_RW_L$|^AU_N_HAT$|^AU_N_LEVEL$', 'once'))
+    if ~isempty(regexp(en{i}, '_GAP$|^AU_YHAT_NM_DEM$|^AU_YHAT_NMK_DEM$|^AU_RW_L$|^AU_L_HAT$|^AU_N_LEVEL$', 'once'))
         x = sim0{en{i}}(rs).data; fprintf(fid,'%-24s %+11.5f %+11.5f %+11.5f %+11.5f %+11.5f\n', en{i}, x(1), x(20), x(100), x(min(200,T)), x(T));
     end
 end

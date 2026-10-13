@@ -11,7 +11,7 @@ function apply_live_n_target(modpath, root, legs)
 % THE OBJECT. Production's employment target (au_pac.mod:2199):
 %     n_hat = rho_n_aux*n_hat(-1) + (yhat_nm_dem/w_qn_nm)*a_n_y + (ln_rw_level/100)*a_n_rw
 %           + a_n_pop*dln_pop_bar(-1)
-% AUSPAC carried only a damped proxy of the second term -- `au_n_hat_y*AU_YHAT_NM(-1)`, the
+% AUSPAC carried only a damped proxy of the second term -- `au_l_hat_y*AU_YHAT_NM(-1)`, the
 % RAW non-mining gap rather than production's demand-determined one over the market share -- and
 % NO real-wage leg at all. Row 10.2m put production's form into build_joint_mce.m, the MCE-ONLY
 % generator, so at L96B the MCE column read the live target and R0 and HY read the proxy.
@@ -79,16 +79,16 @@ assert(n_mkt_w > 0 && n_mkt_w <= 1, ...
 
 % ---- the equation ---------------------------------------------------------------------------
 % ⚠ The anchor is the AGGREGATED spelling. aggregate() re-prints expressions: the block writes
-% `au_n_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_n_hat_y`.
-anc  = 'AU_YHAT_NM(-1)*au_n_hat_y';
+% `au_l_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_l_hat_y`.
+anc  = 'AU_YHAT_NM(-1)*au_l_hat_y';   % ROW SP.C1: the hours host's hat
 if strcmp(legs, 'ygap_rw')
-    live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_rw*AU_RW_L(-1))';   % ROW DH3 (R133: hours absorb theta_h of the gap leg)   % build_joint_mce.m recognises THIS EXACT STRING too
+    live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_l_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW SP.C1 (R212): the HOURS target carries the FULL cyclical requirement (theta_h left with ROW DH3's heads target)   % ROW DH3 (R133: hours absorb theta_h of the gap leg)   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'ygap')
-    live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)';   % ROW DH3 (R133)   % build_joint_mce.m recognises THIS EXACT STRING too
+    live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_l_hat_y*(1-au_theta_h)';   % ROW DH3 (R133)   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'demand')
-    live = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING as the base's anchor
+    live = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_l_hat_y';   % build_joint_mce.m recognises THIS EXACT STRING as the base's anchor
 else
-live = ['au_nlive*au_n_mkt_w*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y' ...
+live = ['au_nlive*au_n_mkt_w*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_l_hat_y' ...
         '+au_n_rw*AU_RW_L(-1))'];
 end
 nhit = numel(strfind(txt, anc));
@@ -113,17 +113,17 @@ asg = sprintf(['au_nlive = 1;   // ROW 12.7: 1 = production''s live employment t
                'production''s n_hat drives the MARKET employment clone only\n' ...
                'au_n_rw = %.16g;   // production a_n_rw, READ\n'], n_mkt_w, a_n_rw);
 if strcmp(legs, 'ygap_rw')   % ROW N1.14b: the real-wage coefficient is the model's OWN CES elasticity, as a parameter EXPRESSION (DERIVED, never typed)
-    assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_ces_sigma\s*=', 'once')) && ~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_n_hat_rho\s*=', 'once')), ...
-           'apply_live_n_target ROW N1.14b: au_ces_sigma / au_n_hat_rho are not assigned by the aggregated model');
+    assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_ces_sigma\s*=', 'once')) && ~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_l_hat_rho\s*=', 'once')), ...
+           'apply_live_n_target ROW N1.14b: au_ces_sigma / au_l_hat_rho are not assigned by the aggregated model');
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off\n' ...
                    'au_n_mkt_w = %.16g;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production''s clone weight share_n_nm - share_n_nmk - share_n_ag retired)\n' ...
-                   'au_n_rw = -au_ces_sigma*(1-au_n_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model''s own technology), DERIVED\n'], n_mkt_w);
+                   'au_n_rw = -au_ces_sigma*(1-au_l_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model''s own technology), DERIVED\n'], n_mkt_w);
 end
 if any(strcmp(legs, {'demand','ygap'}))
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = production''s DEMAND leg in the employment target; 0 switches it off\n' ...
                    'au_n_mkt_w = %.16g;   // ROW IG5: IMPOSED 1 -- the host IS market employment (production''s clone weight share_n_nm - share_n_nmk - share_n_ag retired)\n'], n_mkt_w);
 end
-if any(strcmp(legs, {'ygap', 'ygap_rw'}))   % ROW DH3 (R133): declare and assign theta_h only where the live string reads it
+if any(strcmp(legs, {'ygap'}))   % ROW DH3 (R133): declare and assign theta_h only where the live string reads it (ROW SP.C1: ygap_rw no longer does)
     txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_theta_h\n')], 'once', 'lineanchors');
     asg = [asg sprintf('au_theta_h = 0.3230;   // ROW DP1 (R138, register 1.-680): the HOURS share of the cyclical labour requirement; desired heads load (1 - theta_h) on the output gap (ROW DH3). ESTIMATED: S3 = the dynamic hours-per-worker-gap regression excluding 2020Q1-2021Q4 (the JobKeeper hours collapse), long-run 0.3230, s.e. 0.1578, t 2.05, N 123 (research/dd_form_deployment_hardening_2026-09-28/evidence/dh3/theta_h_fit.txt); S3 made the deciding specification by the principal (R138); was the FR-BDF-derived 0.0909 (R133)\n')];
 end

@@ -25,7 +25,7 @@ for m in re.finditer(r'^\| `([^`]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]*)
     P[m.group(1)] = dict(v=m.group(2).strip(), cls=m.group(3).strip(), ref=m.group(5).strip())
 
 TITLE = {'consumption': 'Household consumption', 'business_inv': 'Business investment', 'dwelling': 'Dwelling investment',
-         'mining': 'Mining investment and commodity prices', 'employment': 'Employment', 'wages': 'Wages',
+         'mining': 'Mining investment and commodity prices', 'employment': 'Employment: total hours, the firms\' margin', 'wages': 'Wages',
          'prices': 'Prices and inflation', 'exports': 'Exports', 'imports': 'Imports', 'fiscal': 'Fiscal: government and taxes',
          'financial': 'Financial: rates, exchange rate, external position', 'policy': 'Monetary policy anchors', 'supply': 'Supply: potential output and the labour market',
          'identities': 'Accounting identities', 'generated': 'Builder-generated equations'}
@@ -36,8 +36,8 @@ EXTRA = {'wages': ['AU_W', 'AU_W_O', 'AU_RW_L', 'AU_PV_U'],
          'fiscal': ['AU_G', 'AU_G_O', 'AU_IG', 'AU_TAU_G_GAP', 'AU_B_G', 'AU_W_G_GAP'],
          'prices': ['AU_PQ_NM', 'AU_PQ_O', 'AU_PQ_HAT', 'AU_PQ_TARGET', 'AU_PI_AU', 'AU_E_L'],
          'mining': ['AU_IB_M', 'AU_IB_M_O', 'AU_PCOM_L', 'AU_DPCOM', 'AU_CF_IBM_GAP'],
-         'identities': ['AU_YER', 'AU_Y_GAP', 'AU_N', 'AU_COE'],
-         'employment': ['AU_N_MKT', 'AU_N_O', 'AU_N_HAT', 'AU_N_TARGET'],
+         'identities': ['AU_YER', 'AU_Y_GAP', 'AU_N_MKT', 'AU_N', 'AU_L_TOT', 'AU_YPH_L'],
+         'employment': ['AU_L_MKT', 'AU_L_O', 'AU_L_HAT', 'AU_L_TARGET'],
          'generated': []}
 def is_host(e): return e[2].startswith('diff(log(') and ('ecm' in e[2] or 'pac_expectation' in e[2])
 def pick(b):
@@ -135,7 +135,7 @@ CHANGES = [
     ('RI.J', '2026-10-12', 'Financial', 'The exchange rate\'s NFA loading is calibrated at the reference comparator\'s point estimate (long-run 0.084 → 0.050). The temporary inflation-target RER tail is about a third shorter.', 'Amendment 14, register §1.-801'),
     ('SP.A', '2026-10-13', 'Employment', 'No change. The hours-per-worker equation was found to be read by no equation, and the AU estimates of the employment host make monetary unemployment worse. Closed by measurement (R211).', 'register §1.-803'),
     ('SP.B', '2026-10-13', 'Mining, trade', 'Not in the model. Building the commodity history on the US$ index makes the A$ income objects read a US$ price. Held, to be combined with CN1 (R213).', 'register §1.-804'),
-    ('SP.C', 'in progress', 'Employment, supply', 'Not in the model yet. Firms choose total hours, hours per worker follow the output gap, and heads are the residual. v3 is in its clone battery.', 'register §1.-805 to §1.-811'),
+    ('SP.C', '2026-10-14', 'Employment, supply', 'Firms choose total hours: the employment host is market total hours, hours per worker follow the output gap (estimated, 0.090), and heads are the residual. Total hours and GDP per hour are model objects and scenario outputs.', 'Amendment 15, register §1.-813'),
 ]
 chg = ''.join('<tr><td class="code">%s</td><td>%s</td><td>%s</td><td>%s</td><td class="muted">%s</td></tr>' % (a, d, html.escape(b), html.escape(c), html.escape(r)) for a, d, b, c, r in CHANGES)
 
@@ -232,7 +232,7 @@ a{color:var(--accent)}
 <p class="muted" style="margin:10px 0 0;font-size:13px">MCE and HY publish deviations from their own no-shock path only.</p></div>
 </section>
 <section id="changes" class="panel"><h3>Recent changes (since the 10 October record)</h3><div class="tablewrap"><table><thead><tr><th>row</th><th>date</th><th>block</th><th>what changed</th><th>record</th></tr></thead><tbody>@@CHG@@</tbody></table></div>
-<p class="muted" style="margin:10px 0 0;font-size:13px">Older history is in the register (research/open project issues.md) and the declaration's Amendments 1–14.</p></section>
+<p class="muted" style="margin:10px 0 0;font-size:13px">Older history is in the register (research/open project issues.md) and the declaration's Amendments 1–15.</p></section>
 <section id="prov" class="panel"><h3>Where the @@NP@@ coefficients come from</h3><ul class="cc">@@CC@@</ul>
 <p class="muted" style="margin:10px 0 0;font-size:13px">Estimated: on Australian data under rule R89 (|t| ≥ 1.96). Ported: the archived reference model's value. Calibrated: set from a source and disclosed. Launch constant: recomputed from the data at every vintage. Minted: belief loadings written by Dynare's PAC machinery.</p></section>
 @@CARDS@@

@@ -78,7 +78,7 @@ CLASS = {
     'AU_DPCOM': 'f', 'AU_YHAT_NM': 'f', 'AU_YHAT_NMK_GAP': 'f', 'AU_YHAT_DW_GAP': 'f',
     'AU_QM_GAP': 'f', 'AU_YH_RATIO': 'f', 'AU_HD_GAP': 'f', 'AU_RKB_GAP': 'f',
     'AU_DPOP_BAR': 'f', 'AU_PCOM_GAP': 'f',
-    'AU_IH_HAT': 'f', 'AU_IB_NM_HAT': 'f', 'AU_N_HAT': 'f', 'AU_PQ_HAT': 'f', 'AU_IB_M_O': 'f',
+    'AU_IH_HAT': 'f', 'AU_IB_NM_HAT': 'f', 'AU_L_HAT': 'f', 'AU_PQ_HAT': 'f', 'AU_IB_M_O': 'f',
 }
 # UNCLASSED, skipped with a printed note (never a Section-1 candidate):
 #   AUX_DIFF_10 -- a Dynare auxiliary variable, not an economic state.

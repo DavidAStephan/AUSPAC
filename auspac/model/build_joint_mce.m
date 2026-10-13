@@ -349,8 +349,9 @@ if pac_on
     % ---- ROW 10.2m (2026-09-15): production's LIVE employment target under MCE (au_pac.mod:2199 n_hat = ... + (yhat_nm_dem/w_qn_nm)*a_n_y
     % + (ln_rw_level/100)*a_n_rw), referenced like the wage PV (R62), weighted by production's MARKET employment share (its n_hat drives only the
     % market clone), all READ. Measured need: the MCE Okun ratio was 0.11 vs production 0.48 (§1.-439).
-    hnh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_N_HAT\s*=.*;\s*$', 'once')));
-    assert(numel(hnh) == 1, '11.1m: AU_N_HAT eq count %d', numel(hnh));
+    % ⭐ ROW SP.C2 (R212, register §1.-809): the live target is the HOURS host's (AU_L_HAT); the full cyclical requirement, no theta_h.
+    hnh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_L_HAT\s*=.*;\s*$', 'once')));
+    assert(numel(hnh) == 1, '11.1m: AU_L_HAT eq count %d', numel(hnh));
     % ROW N1.12: the BASE now carries production's DEMAND leg (apply_live_n_target 'demand'); the MCE form REPLACES it with the REFERENCED two-leg
     % form, exactly as it replaced the proxy before. Either base anchor is accepted, so a base built before N1.12 still generates.
     % ⭐⭐ ROW N4.3 (2026-09-22, register 1.-519): THE OBJECT IS THE OUTPUT GAP, as in the base since N1.13. [superseded] mceform read
@@ -363,14 +364,14 @@ if pac_on
     % The referencing (ROW 10.2r) is KEPT and only re-pointed: in a forward solve it makes the leg exactly zero at the terminal by
     % construction. The reference is now ~0 (the rebased no-shock output gap), so it is nearly a numerical no-op -- which is the disclosure:
     % the OBJECT was the defect, not the referencing.
-    ancOld = 'AU_YHAT_NM(-1)*au_n_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_n_hat_y';
-    mceform = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_n_hat_y*(1-au_theta_h)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % ROW DH3 (R133)   % ROW N4.3
-    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)';   % ROW DH3 (R133): the base's gap leg carries (1 - theta_h)   % ROW N1.13: the base built with AUSPAC_NLEG=ygap
-    ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_n_hat_y*(1-au_theta_h)+au_n_rw*AU_RW_L(-1))';   % ROW DH3 (R133)   % ROW N1.14: the base built with AUSPAC_NLEG=ygap_rw (it DECLARES au_n_rw)
-    base_rw = contains(lines{hnh}, ancYR); if base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, ancY); end   % normalise, then the ygap path below applies
-    base_y = contains(lines{hnh}, ancY); base_live = base_y || contains(lines{hnh}, ancNew);
+    ancOld = 'AU_YHAT_NM(-1)*au_l_hat_y'; ancNew = 'au_nlive*au_n_mkt_w*AU_YHAT_NM_DEM(-1)/au_w_qn_nm*au_l_hat_y';
+    mceform = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_l_hat_y+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % ROW SP.C2: no theta_h (the hours target)
+    mceform_th = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_l_hat_y*(1-au_theta_h)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % the non-default ygap base keeps theta_h   % ROW DH3 (R133)   % ROW N4.3
+    ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_l_hat_y*(1-au_theta_h)';   % ROW DH3 (R133): the base's gap leg carries (1 - theta_h)   % ROW N1.13: the base built with AUSPAC_NLEG=ygap
+    ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_l_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW SP.C2: the default ygap_rw base (apply_live_n_target)   % ROW DH3 (R133)   % ROW N1.14: the base built with AUSPAC_NLEG=ygap_rw (it DECLARES au_n_rw)
+    base_rw = contains(lines{hnh}, ancYR); base_y = ~base_rw && contains(lines{hnh}, ancY); base_live = base_rw || base_y || contains(lines{hnh}, ancNew);
     assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');
-    if base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end
+    if base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, mceform); elseif base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform_th); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end   % ROW SP.C2
     nlive_ref = true;
     nrw = numel(newvars);
 end

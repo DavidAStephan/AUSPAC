@@ -182,7 +182,7 @@ def main():
     # ---- S2 the table ---------------------------------------------------------------------
     BLOCK_OF = {'au_ecm_pac_consumption': 'consumption', 'au_ecm_pac_mining': 'mining',
                 'au_ecm_pac_binv': 'business_inv', 'au_ecm_pac_ih': 'dwelling',
-                'au_ecm_pac_n': 'employment', 'au_ecm_pac_pq': 'prices',
+                'au_ecm_pac_l': 'employment', 'au_ecm_pac_pq': 'prices',
                 'au_ecm_pac_g': 'fiscal', 'au_ecm_pac_m': 'imports',
                 'au_ecm_pac_w': 'wages', 'au_ecm_pac_x': 'exports'}
     w('')

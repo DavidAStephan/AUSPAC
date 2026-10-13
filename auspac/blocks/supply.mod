@@ -734,7 +734,10 @@ model;
   // ⭑ A LEAF IN PRODUCTION TOO: h_gap is read by ZERO production equations, so an AUSPAC
   // AU_H_GAP that nothing reads REPRODUCES that inertness rather than manufacturing it.
   [name='AU_H_GAP']
-  AU_H_GAP = au_rho_h*AU_H_GAP(-1) + au_alpha_h_y*AU_Y_GAP(-1)
+  // ⭐ ROW SP.C1 (R212, register §1.-805): LIVE since SP.C1 -- heads = market total hours / exp(trend hours + AU_H_GAP), so this is the
+  // margin the hours host does not adjust. ESTIMATED in supply.m on the CONTEMPORANEOUS gap (was the reference's hand-calibrated
+  // 0.70/0.50 on the lagged gap, rejected at t -8.8, §1.-803). The "leaf" text above is history.
+  AU_H_GAP = au_rho_h*AU_H_GAP(-1) + au_alpha_h_y*AU_Y_GAP
            - au_lambda_h*(AU_H_GAP(-1) - AU_H_STAR_GAP(-1)) + res_AU_H_GAP;
 
   // ---- production's h_star_gap (au_pac.mod:3447): the trend-hours target AU_H_GAP

@@ -17,9 +17,9 @@ Q = {'2020Q1','2020Q2','2020Q3','2020Q4','2021Q1','2021Q2','2021Q3','2021Q4'};
 Q = Q(ismember(string(Q), string(strings(rangePAC)))); nq = numel(Q);
 dn = cellfun(@(q) ['AU_D' q(3:4) q(5:6)], Q, 'UniformOutput', false);      % AU_D20Q1 ...
 pn = arrayfun(@(k) sprintf('au_dq%d', k), 1:nq, 'UniformOutput', false);
-A1 = 'AU_Q_NM   // ROW DP5';
+A1 = 'AU_Y_GAP   // ROW SP.C1 v3';
 A2 = sprintf('parameters\n');
-A3 = '  + au_n_dy*diff(log(AU_Q_NM))';
+A3 = '  + au_l_dy*diff(AU_Y_GAP)';
 for a = {A1, A2, A3}
     n = numel(strfind(src, a{1})); assert(n == 1, 'employment_xcovid_nls: anchor "%s" found %dx in employment.mod', strtrim(a{1}), n);
 end
@@ -48,13 +48,13 @@ for k = 1:nq
     assert(sum(x) == 1, 'employment_xcovid_nls: quarter %s not on the dbase', Q{k});
     dbx.(dn{k}) = dseries(x, dbx.dates(1), dn{k});
 end
-pac.initialize('pac_n');
-pac.update.expectation('pac_n');
+pac.initialize('pac_l');
+pac.update.expectation('pac_l');
 ep = eparams_c; for k = 1:nq, ep.(pn{k}) = 0; end
-pac.estimate.nls('AU_EMP_PAC', ep, dbx, rangePAC, 'annealing');
-nm = oo_.pac.pac_n.parnames; b = oo_.pac.pac_n.estimator; t = oo_.pac.pac_n.student;
+pac.estimate.nls('AU_HRS_PAC', ep, dbx, rangePAC, 'annealing');
+nm = oo_.pac.pac_l.parnames; b = oo_.pac.pac_l.estimator; t = oo_.pac.pac_l.student;
 g = @(p) b(strcmp(nm, p)); gt = @(p) t(strcmp(nm, p));
-out = struct('cL1', g('au_n_pac_L1'), 'tL1', gt('au_n_pac_L1'), 'cdy', g('au_n_dy'), 'tdy', gt('au_n_dy'), ...
+out = struct('cL1', g('au_l_pac_L1'), 'tL1', gt('au_l_pac_L1'), 'cdy', g('au_l_dy'), 'tdy', gt('au_l_dy'), ...
              'dummies', cellfun(g, pn), 'quarters', {Q});
 assert(isscalar(out.cL1) && isscalar(out.cdy) && isfinite(out.tL1) && isfinite(out.tdy), ...
        'employment_xcovid_nls: the ex-2020-21 conditional NLS did not return both legs');

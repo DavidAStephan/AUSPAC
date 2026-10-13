@@ -23,7 +23,7 @@ for m = mods
     if strcmp(m{1}, 'residual')
         R = desc.residuals; rd = R.dates; keep = ~(rd >= dates('2020Q1') & rd <= dates('2021Q4'));
         POOL = {'res_AU_HH_COR','res_AU_IB_NM','res_AU_IB_M','res_AU_IH','res_AU_X_NR','res_AU_X_RES','res_AU_M','res_AU_G','res_AU_IG', ...
-                'res_AU_N_MKT','res_AU_LFP_GAP','res_AU_W','res_AU_PQ_NM','res_AU_PI_C','res_AU_PI_X','res_AU_I_GAP','res_AU_S_GAP','res_AU_I10Y','res_AU_PCOM'};
+                'res_AU_L_MKT','res_AU_LFP_GAP','res_AU_W','res_AU_PQ_NM','res_AU_PI_C','res_AU_PI_X','res_AU_I_GAP','res_AU_S_GAP','res_AU_I10Y','res_AU_PCOM'};
         cols = intersect(intersect(R.name, exon), POOL); E = R{cols{:}}.data(keep, :); E(~isfinite(E)) = 0;   % BEHAVIOURAL residuals only: identity/definition residuals are data gaps, not shocks
         E = E - mean(E, 1);   % DEMEANED: the carried add-factors already set each residual's level (the rebase); the bootstrap adds only its variation
         jc = cellfun(@(c) find(strcmp(exon, c)), cols); nb = size(E, 1) - 3;

@@ -21,7 +21,7 @@ HOSTS = [  # host, ec param, ar params in lag order, joint .mod line, block repo
  ('mining', 'au_ecm_pac_mining', ['au_ib_m_pac_L1'], 2261, 'mining'),
  ('business investment', 'au_ecm_pac_binv', ['au_ib_nm_pac_L1', 'au_ib_nm_pac_L2'], 2357, 'business_inv'),
  ('dwellings', 'au_ecm_pac_ih', ['au_ih_pac_L1'], 2483, 'dwelling'),
- ('employment', 'au_ecm_pac_n', ['au_n_pac_L1', 'au_n_pac_L2', 'au_n_pac_L3'], 2531, 'employment'),
+ ('employment', 'au_ecm_pac_l', ['au_l_pac_L1', 'au_l_pac_L2', 'au_l_pac_L3'], 2531, 'employment'),   # ROW SP.C3: the host is market total hours (R212)
  ('prices', 'au_ecm_pac_pq', ['au_pq_pac_L1'], 2561, 'prices'),
  ('wages', 'au_ecm_pac_w', ['au_w_pac_L1'], 2729, 'wages'),
  ('exports', 'au_ecm_pac_x', ['au_x_pac_L1'], 2741, 'exports'),

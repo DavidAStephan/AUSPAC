@@ -226,6 +226,21 @@ for k = 1:numel(fn_l)
 end
 assert(lworst < 1e-12, 'supply: M6 STAGE 3 labour port failed, worst |diff| %.3e on %s', ...
        lworst, lworstname);
+% ⭐ ROW SP.C1 (R212, register §1.-805, PREREG_SP_C1.md §1.2): the hours-per-worker equation ESTIMATED on the dd history by OLS,
+% H = c + (rho - lambda)*H(-1) + a*Y_GAP, ex-2020Q1-2021Q4 (one dummy per quarter, row LB1's device); lambda stays ported (0.10: H_STAR
+% is zero on history, so lambda is not identified -- disclosed). R89: a is adopted iff |t| >= 1.96; otherwise STOP (0.50 is rejected).
+spc1_H = dbase.AU_H_GAP.data; spc1_Y = dbase.AU_Y_GAP.data; spc1_q = dbase.dates.strings; spc1_q = spc1_q(:);
+spc1_cov = ismember(spc1_q, {'2020Q1','2020Q2','2020Q3','2020Q4','2021Q1','2021Q2','2021Q3','2021Q4'});
+spc1_t = (2:numel(spc1_H))'; spc1_X = [ones(numel(spc1_t),1), spc1_H(spc1_t-1), spc1_Y(spc1_t)];
+spc1_i = find(spc1_cov(spc1_t)); spc1_D = zeros(numel(spc1_t), numel(spc1_i)); for k = 1:numel(spc1_i), spc1_D(spc1_i(k), k) = 1; end
+spc1_Z = [spc1_X spc1_D]; spc1_y = spc1_H(spc1_t); spc1_k = all(isfinite([spc1_y spc1_Z]), 2); spc1_Z = spc1_Z(spc1_k, :); spc1_y = spc1_y(spc1_k);
+spc1_b = spc1_Z \ spc1_y; spc1_e = spc1_y - spc1_Z*spc1_b; spc1_s2 = (spc1_e'*spc1_e)/(numel(spc1_y) - size(spc1_Z,2)); spc1_se = sqrt(diag(spc1_s2*inv(spc1_Z'*spc1_Z)));
+spc1_a = spc1_b(3); spc1_ta = spc1_a/spc1_se(3); spc1_r = spc1_b(2); spc1_tr = spc1_r/spc1_se(2);
+assert(abs(spc1_ta) >= 1.96 && spc1_a > 0, ['supply ROW SP.C1: the hours-per-worker slope on the output gap is %+.4f (t %.2f): not adoptable under R89. ' ...
+       'STOP for the principal (PREREG_SP_C1.md §1.2) -- the reference''s 0.50 is rejected (t -8.8) and must not return.'], spc1_a, spc1_ta);
+assignp('au_alpha_h_y', spc1_a); assignp('au_rho_h', spc1_r + pval('au_lambda_h'));
+fprintf('supply ROW SP.C1: hours per worker ESTIMATED ex-2020Q1-2021Q4: a %+.4f (t %.2f; t vs the retired 0.50 %+.2f), H(-1) %+.4f (t %.2f) -> au_rho_h %.4f (lambda %.2f ported), T %d\n', ...
+        spc1_a, spc1_ta, (spc1_a - 0.5)/spc1_se(3), spc1_r, spc1_tr, pval('au_rho_h'), pval('au_lambda_h'), numel(spc1_y));
 
 % ⛔ ASSERTED, NOT ASSUMED — the same idiom as chi_wdrcap/theta_dem above. If production
 % ever moves phi_lfp off 0.5 the identity's participation leg changes weight, and this
@@ -348,9 +363,12 @@ fprintf(fid, '  %-24s = %+.10f   (1 - production kappa_qk_m, READ: the effective
 fprintf(fid, '                              potential loading on lagged dwelling-capital growth.\n');
 fprintf(fid, '                              M6 STAGE 8b TRANCHE 1, dln_y_star_dw_rep :2535)\n');
 for nm = fn_l'
+    if any(strcmp(nm{1}, {'au_rho_h','au_alpha_h_y'})), continue, end   % ROW SP.C1: estimated, printed below with their tags
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '  worst |auspac - production| over the seven = %.3e\n', lworst);
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t %.2f; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient %+.4f, t %.2f, plus the ported lambda %.2f)\n', 'au_rho_h', pval('au_rho_h'), spc1_r, spc1_tr, pval('au_lambda_h'));
+fprintf(fid, '  worst |auspac - production| over the seven = %.3e  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)\n', lworst);
 fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:\n');
 fprintf(fid, '  arm A  shipped history satisfies the identity : sd %.3e  max %.3e pp\n', std(c1_A), max(abs(c1_A)));
 fprintf(fid, '  arm B  RETIRED history against the same identity: sd %.4f  max %.4f pp\n', std(c1_B), max(abs(c1_B)));

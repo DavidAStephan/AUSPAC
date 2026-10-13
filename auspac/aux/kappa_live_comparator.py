@@ -44,7 +44,7 @@ HOSTS = {
     'ih':    dict(kappa='kappa_pac_ih', rho='rho_ih_aux', b0='b0_ih', rphkey='ih',
                   inc='dwelling/parameter-values.inc', mint='AU_IH_HAT'),
     'n_nm':  dict(kappa='kappa_pac_n',  rho='rho_n_aux',  b0='b0_n',  rphkey='n_nm',
-                  inc='employment/parameter-values.inc', mint='AU_N_HAT'),
+                  inc='employment/parameter-values.inc', mint='AU_L_HAT')   # ROW SP.C3,
 }
 HOST_ORDER = ('ib_nm', 'ih', 'n_nm')
 

@@ -31,6 +31,6 @@ names = {'AU_HH_TARGET', 'pe_ocor', 'pe_i_gap', 'pe_pi_gap', 'pe_yh', 'pe_c_tau'
          'AU_IB_NM_TARGET', ...
          'pe_ih_o', 'pe_ih_hat', 'AU_IH_TARGET', ...   % M2/ih: pe_ih_igap + pe_ih_hd RETIRED -- production's var_ih is ONE ll component
          'pe_pq_o', 'pe_pq_hat', 'AU_PQ_TARGET', ...
-         'pe_n_o', 'pe_n_hat', 'AU_N_TARGET', ...   % M2/pQ: pe_pq_ygap RETIRED with its component; M3/n_nm: pe_n_ygap -> pe_n_hat (AU_Y_GAP stops decomposing the target)
+         'pe_l_o', 'pe_l_hat', 'AU_L_TARGET', ...   % M2/pQ: pe_pq_ygap RETIRED with its component; M3/n_nm: pe_n_ygap -> pe_n_hat (AU_Y_GAP stops decomposing the target)
          'AU_U'};   % P66: pac_expectation_pac_g GONE — govt is production's ECM, not a PAC host
 end

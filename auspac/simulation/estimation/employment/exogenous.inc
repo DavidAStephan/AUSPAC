@@ -1,20 +1,19 @@
 varexo
-	AU_DLN_N1
-	AU_DLN_N2
+	AU_DLN_L1
+	AU_DLN_L2
 	AU_DPCOM
 	AU_DPOP_BAR
 	AU_G_GAP
 	AU_I_GAP
 	AU_I_GAP_LAG
-	AU_NSTAR_MKT_L
-	AU_N_HAT
-	AU_N_MKT
-	AU_N_O
+	AU_LSTAR_MKT_L
+	AU_L_HAT
+	AU_L_MKT
+	AU_L_O
 	AU_PIBAR
 	AU_PI_GAP
 	AU_PI_M
 	AU_QM_GAP
-	AU_Q_NM
 	AU_S_GAP
 	AU_S_GAP_LAG
 	AU_U_GAP
@@ -23,7 +22,8 @@ varexo
 	AU_YHAT_NMK_GAP
 	AU_YHAT_NM_DEM
 	AU_YHAT_US
-	res_AU_N_MKT
-	res_AU_N_O
+	AU_Y_GAP
+	res_AU_L_MKT
+	res_AU_L_O
 	res_b_dpopbar
-	res_b_nhat;
+	res_b_lhat;

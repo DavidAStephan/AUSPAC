@@ -482,3 +482,11 @@ SCOPED      auspac/blocks/supply.mod|AU_DWS|184f49f3b4     # ROW IG6 (register 1
 TRUE        auspac/blocks/supply.mod|AU_EPS_NMK|184f49f3b4     # ROW IG6: correct as written -- AU_NMKS recovers the residual inline and does NOT read AU_EPS_NMK (the form that stalled MCE's reference solve)
 SCOPED      auspac/blocks/employment.m|AU_DPOP_BAR|0184264ab1                  # row L1 (§1.-593): the phrase quotes the RETIRED parity ground ('production has no GDP-growth leg', a true statement about production's employment host) in a code comment; it is not a claim about AU_DPOP_BAR's drivers
 SCOPED      auspac/model/apply_dwelling_expected_inflation.m|AU_BS_PI_GAP|45e102fd28   # an assertion's failure message (fires only if the generated model lacks the equation); the live model carries AU_BS_PI_GAP's law (ROW DW1, §1.-784)
+
+# ROW SP.C3 (R212, register §1.-813): the N -> L rename of the employment host moved five pinned sentences to new hashes; each verdict is the
+# old row's, re-verified on the hours host (AU_DLN_L3 is read by no equation of consumption_joint.mod 24b23076: only its own law).
+SCOPED   auspac/blocks/employment.m|AU_L_HAT|6ba2b50af5         # was employment.m|AU_N_HAT: the history std() > 0 assert; AU_L_HAT is driven by its own lag, AU_Y_GAP(-1), AU_RW_L(-1) and AU_DPOP_BAR(-1).
+SCOPED   auspac/blocks/employment.m|AU_DPOP_BAR|3ad83e695f      # was employment.m|AU_DPOP_BAR (row L1): the comment quotes the RETIRED parity ground about production's employment host.
+SCOPED   auspac/blocks/employment.m|AU_DLN_L3|183f26d0fe        # was employment.m|AU_DLN_N3: the report sentence claims nothing READS it, not that it has no drivers; re-verified on 24b23076.
+SCOPED   auspac/blocks/employment.m|AU_L_TARGET|833ea6531d      # was employment.m|AU_N_TARGET: 'there is NO _LIVE AUSPAC' is about the absence of a Zimic rename, not about drivers; still true.
+SCOPED   auspac/blocks/employment.mod|AU_DLN_L3|8199b0c26c      # was employment.mod|AU_DLN_N3: the same sentence in the block model; re-verified.

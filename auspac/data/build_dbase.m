@@ -1398,6 +1398,21 @@ nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
 dbase.AU_N_M = dseries(nm_, dbase.dates(1), 'AU_N_M'); dbase.AU_N_NMK = dseries(nk_, dbase.dates(1), 'AU_N_NMK'); dbase.AU_N_AG = dseries(na_, dbase.dates(1), 'AU_N_AG');
 dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_MKT');
 dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_), dbase.dates(1), 'AU_NSTAR_MKT_L');
+% ⭐ ROW SP.C1 (R212, register §1.-805): FIRMS CHOOSE TOTAL HOURS. Market total hours = market heads x the AGGREGATE hours per worker
+% (no market-sector hours exist; disclosed); trend market hours = trend market heads x trend hours per worker (AU_LSUP_L - AU_NSUP_L,
+% the same trend the CES reads). AU_L_TOT and AU_YPH_L (GDP per hour) are the economy-wide objects. Levels are exp(log heads + log
+% hours) in heads-units x hours per worker per month: only their LOGS and GROWTH enter the model.
+spc1_htr = dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data; spc1_h = spc1_htr + dbase.AU_H_GAP.data;
+dbase.AU_HRS_TR_L    = dseries(spc1_htr, dbase.dates(1), 'AU_HRS_TR_L');
+dbase.AU_LSTAR_MKT_L = dseries(dbase.AU_NSTAR_MKT_L.data + spc1_htr, dbase.dates(1), 'AU_LSTAR_MKT_L');
+dbase.AU_L_MKT       = dseries(dbase.AU_N_MKT.data .* exp(spc1_h), dbase.dates(1), 'AU_L_MKT');
+dbase.AU_L_TOT       = dseries(nall .* exp(spc1_h), dbase.dates(1), 'AU_L_TOT');
+dbase.AU_YPH_L       = dseries(log(dbase.AU_YER.data) - log(dbase.AU_L_TOT.data), dbase.dates(1), 'AU_YPH_L');
+spc1_ok = isfinite(dbase.AU_L_MKT.data);
+assert(sum(spc1_ok) >= 100 && all(dbase.AU_L_MKT.data(spc1_ok) > 0), 'build_dbase ROW SP.C1: market total hours is not a positive series with >= 100 quarters');
+spc1_c1 = max(abs(log(dbase.AU_L_MKT.data(spc1_ok)) - log(dbase.AU_N_MKT.data(spc1_ok)) - spc1_h(spc1_ok)));
+assert(spc1_c1 < 1e-12, 'build_dbase ROW SP.C1 C1: log AU_L_MKT - log AU_N_MKT - hours per worker = %.3e on history', spc1_c1);
+fprintf('build_dbase ROW SP.C1: market total hours history, %d quarters; construction C1 |log L - log N - hours| = %.1e\n', sum(spc1_ok), spc1_c1);
 assert(all(dbase.AU_N_MKT.data(isfinite(nall)) > 0), 'build_dbase IG5-D: market employment is not positive somewhere');
 iE = find(isfinite(nall), 1, 'last');
 fprintf('build_dbase IG5-D at %s: employment shares (ABS Labour Account) mining %.4f | non-market %.4f | farm %.4f | market %.4f\n', char(dbase.dates(iE)), es.m(iE), es.nmk(iE), es.ag(iE), es.mkt(iE));

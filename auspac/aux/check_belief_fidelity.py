@@ -100,7 +100,7 @@ BLOCKS = [
     ('c',      'AU_HH_COR', 'consumption',         LIVE,    'frozen h read at au_pac.mod:2127'),
     ('ib_nm',  'AU_IB_NM',  'business investment', DORMANT, 'REGIME=0 runs kappa_pac_ib, au_pac.mod:2226'),
     ('ih',     'AU_IH',     'housing investment',  DORMANT, 'REGIME=0 runs kappa_pac_ih, au_pac.mod:2181; vector minted at b0_ih 0.2974 vs live 0.5397'),
-    ('n_nm',   'AU_N_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: AUSPAC host is MARKET employment'),
+    ('n_nm',   'AU_L_MKT',  'employment',          DORMANT, 'REGIME=0 runs kappa_pac_n, au_pac.mod:2250; ROW IG5: AUSPAC host is MARKET employment; ROW SP.C3: market TOTAL HOURS since R212'),
     # ⭐⭐⭐ PQ1 2026-09-01: THE HOST IS AU_PQ_NM. It was AU_PQ until the split moved the price PAC
     # equation onto the VA deflator. ⛔ THE STALE MAP DID NOT ERROR — IT SILENTLY SCORED THE WRONG
     # EQUATION. host_components() below parses `diff(log(<host>)) = ...`, and after the split
@@ -177,7 +177,7 @@ STATE = {
     'AU_IH_HAT': 'ih_hat',
     'AU_IB_NM_HAT': 'ib_hat',
     'AU_HH_TARGET': 'c_hat',
-    'AU_N_HAT': 'n_hat',
+    'AU_L_HAT': 'n_hat',   # ROW SP.C3: the hours host's hat carries production's n_hat
     'AU_PQ_HAT': 'piQ_hat',
     # ⭑⭑⭑ M4 STEP B (DECISION_RULE_M4B.md B2). ⛔⛔ THESE FOUR HAD NO ENTRY, so each was counted
     # TWICE IN OPPOSITE DIRECTIONS -- `EXTRA` on AUSPAC side and MISSING on production's. That

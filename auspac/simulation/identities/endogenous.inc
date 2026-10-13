@@ -50,6 +50,11 @@ var
 	AU_N_AG
 	AU_N
 	AU_NSTAR_MKT_L
+	AU_N_MKT	// ROW SP.C1: the residual of the hours host
+	AU_HRS_TR_L
+	AU_LSTAR_MKT_L
+	AU_L_TOT
+	AU_YPH_L
 	AU_TBN_GDP
 	AU_TLS
 	AU_YHAT_NM_DEM

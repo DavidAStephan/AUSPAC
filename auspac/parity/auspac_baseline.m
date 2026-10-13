@@ -89,7 +89,7 @@ dbase{'res_AU_HH_COR'} = [];
 dbase{'res_AU_IB_M'}   = [];
 dbase{'res_AU_IB_NM'}  = [];
 dbase{'res_AU_IH'}     = [];
-dbase{'res_AU_N_MKT'}  = [];   % ROW IG5: the market host's residual
+dbase{'res_AU_L_MKT'}  = [];   % ROW IG5: the market host's residual
 dbase{'res_AU_PQ_NM'}     = [];
 % ⭑⭑⭑ PQ1: the CPI law's residual. It MUST be deleted here or calibrateresiduals never solves
 % for it, and the joint model launches with a CPI that does not fit its own history -- on a
@@ -431,7 +431,7 @@ if strcmp(res_carry, 'rebase')
     assert(isfinite(yup) && isfinite(nadd), 'auspac_baseline rebase: AUSPAC_REBASE_YUP / AUSPAC_REBASE_NADD must be numeric');
     ybar = ybar - yup;
     if nadd ~= 0
-        jn = find(strcmp(exon, 'res_AU_N_O'), 1); assert(~isempty(jn), 'auspac_baseline rebase: res_AU_N_O is not an exogenous of the compiled model');
+        jn = find(strcmp(exon, 'res_AU_L_O'), 1); assert(~isempty(jn), 'auspac_baseline rebase: res_AU_L_O is not an exogenous of the compiled model');
         X0(:, jn) = X0(:, jn) + nadd;
     end
     fprintf('auspac_baseline ROW N1.6b res_carry=rebase: window %d q, uniform target shift = %+.6f (launch gap removed, +YUP %+.6f), NADD %+.6f\n', rbw, -ybar, yup, nadd);
@@ -497,8 +497,8 @@ if strcmp(res_carry, 'rebase')
     % pre-row behaviour, kept as a sensitivity). Measured at IR6.1 (R171): T0 unemployment RMSE h1-h4 halves, IRFs within 0.8 % of a peak; the
     % momentum term (0.80 x the launch quarter's employment growth) still moves the first quarter (DISCLOSURES line 6).
     % IR6.1's design note: AUSPAC_REBASE_NTGT_DECAY=rho
-    % (0 < rho <= 1) gives the EMPLOYMENT target a LAUNCH add-factor that closes the launch distance D_n = AU_N_TARGET - log AU_N_MKT at the
-    % launch quarter and decays at rho per quarter (af*rho^h on res_AU_N_O), with the launch STATE shifted as BL1b does, so the host starts
+    % (0 < rho <= 1) gives the EMPLOYMENT target a LAUNCH add-factor that closes the launch distance D_n = AU_L_TARGET - log AU_N_MKT at the
+    % launch quarter and decays at rho per quarter (af*rho^h on res_AU_L_O), with the launch STATE shifted as BL1b does, so the host starts
     % at its target and the first-year unemployment path is driven by the forecast, not by closing D_n at 0.503/q (IR2.B2). It must DECAY:
     % NADD, calibrated by unconditional_close on the same residual, pins the terminal state, so a permanent add-factor would be undone by
     % the next re-fit. A forecasting-mode convention (R74/R145): measured at IR6.1, landed as the default under R184 (row IR6.2).
@@ -506,12 +506,12 @@ if strcmp(res_carry, 'rebase')
     if ~strcmp(strtrim(nenv), '0')
         nrho = str2double(nenv);
         assert(isfinite(nrho) && nrho > 0 && nrho <= 1, 'auspac_baseline IR6.1: AUSPAC_REBASE_NTGT_DECAY must be in (0, 1]');
-        jno = find(strcmp(exon, 'res_AU_N_O'), 1); assert(~isempty(jno), 'auspac_baseline IR6.1: res_AU_N_O is not exogenous');
-        Dn = dbase_full{'AU_N_TARGET'}(last).data - log(dbase_full{'AU_N_MKT'}(last).data);
+        jno = find(strcmp(exon, 'res_AU_L_O'), 1); assert(~isempty(jno), 'auspac_baseline IR6.1: res_AU_L_O is not exogenous');
+        Dn = dbase_full{'AU_L_TARGET'}(last).data - log(dbase_full{'AU_L_MKT'}(last).data);
         assert(isfinite(Dn), 'auspac_baseline IR6.1: no finite launch distance D_n');
         ntshift = -Dn;
         X0(:, jno) = X0(:, jno) + ntshift * (nrho .^ (1:T)');
-        fprintf('  %-14s D_n = %+8.4f  employment-target launch add-factor %+.6f decaying at %.3f/q on res_AU_N_O (R184; =0 disables)\n', 'AU_N_MKT', Dn, ntshift, nrho);
+        fprintf('  %-14s D_n = %+8.4f  employment-target launch add-factor %+.6f decaying at %.3f/q on res_AU_L_O (R184; =0 disables)\n', 'AU_L_MKT', Dn, ntshift, nrho);
     end
     % ROW RW1c STAGE 2 (pre-registered): MEASURED AND DROPPED -- the wage host's launch-window residual is POSITIVE (+0.0037), so carrying it
     % raised wage growth and worsened the u-gap hump (+0.85 -> +0.87 pp) and the investment dip (-2.03 -> -2.16 %%). Not built (register 1.-560).
@@ -527,7 +527,7 @@ if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
         % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
         % definition) and carrying those would move the accounting, not the disequilibrium.
         hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X_NR','res_AU_X_RES', ...
-                 'res_AU_M','res_AU_G','res_AU_N_MKT','res_AU_PQ_NM','res_AU_W', ...
+                 'res_AU_M','res_AU_G','res_AU_L_MKT','res_AU_PQ_NM','res_AU_W', ...
                  ... % ⭑⭑⭑ PQ1 — AND THIS ONE IS CARRIED FOR A DIFFERENT REASON THAN THE OTHERS,
                  ... % WHICH IS WHY IT IS COMMENTED SEPARATELY RATHER THAN APPENDED SILENTLY.
                  ... % The nine above carry a LAUNCH DISEQUILIBRIUM. res_AU_PQ_C carries a
@@ -1009,7 +1009,7 @@ if ~isempty(tgtshift)   % ROW BL1b: the AUXILIARY lags Dynare built from the tar
     init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
 end
 if ntshift ~= 0   % R184 (row IR6.2): the employment target's launch STATE carries the add-factor (BL1b's pattern, whole history so no diff jumps)
-    for ntv = {'AU_N_O', 'AU_N_TARGET'}
+    for ntv = {'AU_L_O', 'AU_L_TARGET'}
         init{ntv{1}} = dseries(init{ntv{1}}.data + ntshift, init.dates(1), ntv{1});
     end
     init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);

@@ -133,6 +133,21 @@ AU_N_NMK = au_share_n_nmk*exp(AU_NSTAR_L + AU_NLEAF_NMK);
 [name='AU_N_AG', type='longrun']
 AU_N_AG = au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
 
+[name='AU_N_MKT']
+AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP);   // ROW SP.C1 (R212, register §1.-805): MARKET HEADS ARE THE RESIDUAL of the hours host and the cyclical hours per worker
+
+[name='AU_HRS_TR_L']
+AU_HRS_TR_L = AU_LSUP_L - AU_NSUP_L;   // ROW SP.C1: trend log hours per worker (the CES's own trend)
+
+[name='AU_LSTAR_MKT_L', type='longrun']
+AU_LSTAR_MKT_L = AU_NSTAR_MKT_L + AU_HRS_TR_L;   // ROW SP.C1: trend market hours, the hours host's O-target driver
+
+[name='AU_L_TOT']
+AU_L_TOT = AU_N*exp(AU_HRS_TR_L + AU_H_GAP);   // ROW SP.C1: total hours worked, all sectors (aggregate hours per worker)
+
+[name='AU_YPH_L']
+AU_YPH_L = log(AU_YER) - log(AU_L_TOT);   // ROW SP.C1: GDP per hour worked (log)
+
 [name='AU_N', type='longrun']
 AU_N = AU_N_MKT + AU_N_M + AU_N_NMK + AU_N_AG;   // ROW IG5 (register 1.-553): total employment is the SUM of the industries' (P-1): market from its PAC host, the three others from their output-driven leaves
 

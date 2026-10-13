@@ -1,0 +1,49 @@
+SP.C LIVE START 08:03:31 | record blob 8c272d6b012ac495c2ea22320988279c78708cde | swap total = 6144.00M  used = 5025.44M  free = 1118.56M  (encrypted)
+apply_SP_C1: blocks/employment.mod renamed (127 substitutions)
+apply_SP_C1: blocks/employment.m renamed (184 substitutions)
+apply_SP_C1: blocks/employment_xcovid_nls.m renamed (11 substitutions)
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment.mod
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment_xcovid_nls.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.mod
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/simulation/identities/model.inc
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/simulation/identities/endogenous.inc
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/apply_live_n_target.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/pe_eval_names.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/gates/pilot_gate.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/parity/auspac_baseline.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/parity/tot_parking.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/probes/unconditional_close.m
+apply_SP_C1: edited /Users/davidstephan/Documents/AUSPAC/auspac/scenario/scenario_run.m
+apply_SP_C2: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment.mod
+apply_SP_C2: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/build_joint_mce.m
+apply_SP_C2: edited /Users/davidstephan/Documents/AUSPAC/auspac/gates/pf_gates_auspac.m
+apply_SP_C2: edited /Users/davidstephan/Documents/AUSPAC/auspac/probes/mce_wedge_probe.m
+apply_SP_C2: edited /Users/davidstephan/Documents/AUSPAC/auspac/scenario/scenario_run_fwd.m
+apply_SP_C2: edited /Users/davidstephan/Documents/AUSPAC/auspac/scenario/scenario_bands.m
+apply_SP_C1v3: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment.mod
+apply_SP_C1v3: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment_xcovid_nls.m
+apply_SP_C1v3: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/employment.m
+---- 08:03:31 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 24b23076597f80ac426e648d4498d967cf509559 (clone 24b23076597f)
+supply ROW SP.C1: hours per worker ESTIMATED ex-2020Q1-2021Q4: a +0.0900 (t 1.98; t vs the retired 0.50 -9.00), H(-1) +0.7215 (t 11.89) -> au_rho_h 0.8215 (lambda 0.10 ported), T 133
+employment ROW SP.C1 v2: HOURS host EC +0.503400, L1 +0.797963, dy +0.231361 [ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.26, L1 2.01, dy 2.90) -- the heads host's set CARRIED]; conditional NLS comparator L1 +0.500614 (t 3.55)
+---- 08:07:56 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=24b23076597f80ac426e648d4498d967cf509559  generated=2026-10-14T08:08:01  head=39fcfb0
+---- 08:08:01 recalibration (live) + Check RC
+  S5 PASS: MUP -0.011893102738, terminal market demand gap x100 +0.001445
+CHECK RC: PASS -- calibration fresh (model 784a48976e1a, 2026-10-14 08:10:47): YUP -0.0293655171518, NADD 0.000167956569709; terminal AU_Y_GAP -0.004567 %, AU_U_GAP +0.000425 pp
+---- 08:14:07 LANDING BATTERY SPCL1 | swap total = 7168.00M  used = 5939.00M  free = 1229.00M  (encrypted)
+BATTERY KEY f00928c57d62f75fdd6ac4a3f90af53086e3d3bc (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPCL1.keyfiles)
+  D0: OPEN -- 13 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 9 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; 1 new beyond-2x cell(s), none implausible (R58 disclosure); D4 HY outside the R0/MCE bracket
+SP.C LIVE END 09:16:29
