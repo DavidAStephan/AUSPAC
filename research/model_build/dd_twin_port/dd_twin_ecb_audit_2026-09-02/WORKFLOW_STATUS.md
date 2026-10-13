@@ -670,3 +670,10 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RI.J | the RER's NFA loading at the reference comparator's point estimate (R208; α 8.44e-4 → 5.0e-4, CALIBRATED) | LANDED | RIJL1 | §1.-799, §1.-800, §1.-801 | 2026-10-12 | LANDED: clone RIJC1 and live RIJL1 NO KILL; au_s_nfa 1.899e-4 → 1.125e-4 CALIBRATED; record 8c272d6b012a; Amendment 14; R205's limit stands |
 | RI.K | CN1 v5 (v3's build on RI.J) — only if RI.J holds (R208) | RULED | CN1C5 | §1.-800 | 2026-10-12 | RULED: killed in the clone as pre-registered (D5 PF W3e VOID: witness 1.02e-2 vs 1e-2, K5 0.858 vs 0.90); R209 the principal kept CN1 PARKED |
 | RI.L | phase re-close on the final record RIJL1 (RI.J landed after RI.H's close) | LANDED | RILC1 | §1.-801, §1.-802 | 2026-10-13 | LANDED (record tier): RILC1 NO KILL on 8c272d6b012a; 10 PHASE examples PASS; comparator 38 batches/0 failed/192 cells VERDICT PASS; sweep 37/37; PROGRAMME RI CLOSED |
+
+## Phase SP — simulation properties (2026-10-13; plan research/model_build/programmes/simulation_properties_2026-10-13/WORKFLOW.md, SYNTHESIS A63; register §1.-803+)
+
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| SP.A | the monetary unemployment under-response: R210 re-test of the employment host | RULED | — | §1.-803 | 2026-10-13 | RULED: no admissible candidate (AU joint fit wrong-signed, hours law a dead end); R211 closed by measurement; disclosure 1 stands |
+| SP.B | the commodity numeraire: history on the US$ index, full re-estimation (R204 (a)) | IN-PROGRESS | — | §1.-803 | 2026-10-13 | Tier 0 next; CN1's A$ conversion NOT in scope (R207/R209) |
