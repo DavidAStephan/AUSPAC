@@ -1,0 +1,58 @@
+SP.C1 v2 START 20:57:16
+---- 20:57:16 pilot
+PILOT GATE: ALL PASS
+gate report 20:58
+build_dbase ROW SP.C1: market total hours history, 134 quarters; construction C1 |log L - log N - hours| = 8.9e-16
+supply ROW SP.C1: hours per worker ESTIMATED ex-2020Q1-2021Q4: a +0.0900 (t 1.98; t vs the retired 0.50 -9.00), H(-1) +0.7215 (t 11.89) -> au_rho_h 0.8215 (lambda 0.10 ported), T 133
+  au_alpha_h_y             = +0.0899677951   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t 1.98; t vs the retired 0.50 -9.00)
+  au_rho_h                 = +0.8214585718   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient +0.7215, t 11.89, plus the ported lambda 0.10)
+  worst |auspac - production| over the seven = 0.000e+00  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)
+employment ROW SP.C1 v2: HOURS host EC +0.066087, L1 +0.075028, dy +0.672959 [ROW SP.C1 v2 SET RULE (R214/R215): the native joint NLS on market total hours, every member |t| >= 1.96 (EC 2.09, L1 2.11, dy 3.75)]; conditional NLS comparator L1 +0.146797 (t 1.88)
+AUSPAC employment — the PAC host is MARKET TOTAL HOURS (ROW SP.C1, R212); heads are the residual. Target kind=dd (production's n_nm, carried)
+  au_ecm_pac_l             = +0.0660870417   <- ESTIMATED (ROW SP.C1 v2 SET RULE (R214/R215): the native joint NLS on market total hours, every member |t| >= 1.96 (EC 2.09, L1 2.11, dy 3.75))
+  au_l_pac_L1              = +0.0750284929   <- ESTIMATED (ROW SP.C1 v2 SET RULE (R214/R215): the native joint NLS on market total hours, every member |t| >= 1.96 (EC 2.09, L1 2.11, dy 3.75))
+  au_l_dy                  = +0.6729593891   <- ESTIMATED (ROW SP.C1 v2 SET RULE (R214/R215): the native joint NLS on market total hours, every member |t| >= 1.96 (EC 2.09, L1 2.11, dy 3.75))
+CONDITIONAL NLS (ROW L1) -- the EC speed held at 0.0661 (ROW SP.C1: the adopted value): au_l_pac_L1 +0.146797 (t 1.88), au_l_dy +0.225528 (t 3.52)
+clone joint blob 9cff8d4867723d9abaff24bd9985eda5171ebe6f
+---- 21:00:39 T0 before recalibration
+C1 construction: clone heads identity max |residual| over the no-shock path and every arm = 8.882e-16 (wall 1e-10) : true
+=== eps_g RECORD (control) ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): false | (b) heads peak Q6 > hours peak Q5: true | (c) GDP per hour procyclical at Q1: true
+  GDP peak +1.1522 | u peak -0.3937 @Q2 | CPI y/y trough +0.1913
+=== eps_g CLONE ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): true | (b) heads peak Q2 > hours peak Q4: false | (c) GDP per hour procyclical at Q1: true
+  GDP peak +1.1618 | u peak -0.5486 @Q2 | CPI y/y trough +0.1980
+=== eps_i RECORD (control) ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): false | (b) heads peak Q14 > hours peak Q9: true | (c) GDP per hour procyclical at Q1: true
+  GDP peak -0.3781 | u peak +0.0683 @Q6 | CPI y/y trough -0.1226
+=== eps_i CLONE ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): true | (b) heads peak Q6 > hours peak Q9: false | (c) GDP per hour procyclical at Q1: true
+  GDP peak -0.3730 | u peak +0.1587 @Q6 | CPI y/y trough -0.1280
+=== eps_s RECORD (control) ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): false | (b) heads peak Q4 > hours peak Q6: false | (c) GDP per hour procyclical at Q1: true
+  GDP peak -1.0196 | u peak +0.3090 @Q4 | CPI y/y trough -0.8452
+=== eps_s CLONE ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): true | (b) heads peak Q3 > hours peak Q5: false | (c) GDP per hour procyclical at Q1: true
+  GDP peak -1.0299 | u peak +0.5452 @Q3 | CPI y/y trough -0.8535
+=== eps_c RECORD (control) ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): false | (b) heads peak Q2 > hours peak Q4: false | (c) GDP per hour procyclical at Q1: true
+  GDP peak +0.8334 | u peak -0.2862 @Q2 | CPI y/y trough +0.1962
+=== eps_c CLONE ===       Q1       Q2       Q3       Q4       Q6       Q8      Q10      Q12      Q16      Q20      Q40
+  P1 (a) sign dH(Q1) = sign dY(Q1): true | (b) heads peak Q2 > hours peak Q4: false | (c) GDP per hour procyclical at Q1: true
+  GDP peak +0.8498 | u peak -0.4306 @Q2 | CPI y/y trough +0.2038
+P1 VERDICT v2 (R215: statements (a) and (c) under eps_g and eps_i in the clone; (b) reported, dropped and disclosed): true
+SP_C1 T0: DONE
+---- 21:01:48 recalibration + Check RC
+  S5 PASS: MUP -0.0117169096654, terminal market demand gap x100 -0.002557
+CHECK RC: PASS -- calibration fresh (model f3ffb13720b8, 2026-10-13 21:04:41): YUP -0.029240876044, NADD -0.0562323857743; terminal AU_Y_GAP +0.002724 %, AU_U_GAP +0.000638 pp
+---- 21:05:15 T0 after recalibration
+P1 VERDICT v2 (R215: statements (a) and (c) under eps_g and eps_i in the clone; (b) reported, dropped and disclosed): true
+SP_C1 T0: DONE
+S1 C-Q1 (no-shock, clone - record):        Q1        Q4        Q8       Q20       Q40      Q200
+  YER        +0.0010   -0.0058   +0.0098   -0.3112   -0.3304   -0.0049
+  N          +0.4152   +0.3170   +1.3006   +0.9030   +0.2422   -0.0009
+  N_MKT      +0.6421   +0.4905   +2.0072   +1.4157   +0.4054   -0.0006
+  U_GAP      -0.3978   -0.2814   -1.0868   -0.5423   -0.1211   +0.0008
+  H          +0.5378   +1.5742   +1.2610   +0.3197   +0.1020   +0.0058
+SP_C1 T0: DONE
+SP.C1 v2 END 21:06:22

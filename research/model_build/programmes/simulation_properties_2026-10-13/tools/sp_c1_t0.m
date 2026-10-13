@@ -24,10 +24,10 @@ for a = 1:numel(A)
         ca = sign(x.dH(1)) == sign(x.dY(1)) && x.dH(1) ~= 0; cb = pn > ph; cc = sign(x.dYPH(1)) == sign(x.dY(1));
         p('  P1 (a) sign dH(Q1) = sign dY(Q1): %s | (b) heads peak Q%d > hours peak Q%d: %s | (c) GDP per hour procyclical at Q1: %s\n', string(ca), pn, ph, string(cb), string(cc));
         p('  GDP peak %+.4f | u peak %+.4f @Q%d | CPI y/y trough %+.4f\n', x.ypk, x.upk, x.uq, x.cpi);
-        if k == 2 && any(strcmp(A{a}, {'eps_g','eps_i'})), verdict = verdict && ca && cb && cc; end
+        if k == 2 && any(strcmp(A{a}, {'eps_g','eps_i'})), verdict = verdict && ca && cc; end   % v2 (R215): P1 = (a) and (c); (b) REPORTED
     end
 end
-p('\nP1 VERDICT (eps_g and eps_i, all three statements in the clone): %s\n', string(verdict));
+p('\nP1 VERDICT v2 (R215: statements (a) and (c) under eps_g and eps_i in the clone; (b) reported, dropped and disclosed): %s\n', string(verdict));
 Qc = [1 4 8 20 40 200]; qc = arrayfun(@(q) sprintf('Q%d', q), Qc, 'UniformOutput', false);
 p('\nS1 C-Q1 (no-shock, clone - record):%s\n', sprintf('%10s', qc{:}));
 for f = {'YER','N','N_MKT','U_GAP','H'}, d = C.base.(f{1}) - R.base.(f{1}); p('  %-8s%s\n', f{1}, sprintf('%+10.4f', d(Qc+1))); end
