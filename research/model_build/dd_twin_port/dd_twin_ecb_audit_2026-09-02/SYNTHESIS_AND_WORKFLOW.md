@@ -1465,4 +1465,4 @@ Finishes every open row left after DB0–DB9 (§1.-780) and the 2026-10-10 rows.
 
 ## ADDENDUM A63 (2026-10-13) — PROGRAMME SP (SIMULATION PROPERTIES) OPENED (register §1.-803; plan research/model_build/programmes/simulation_properties_2026-10-13/WORKFLOW.md)
 
-The principal ranks simulation properties first and forecasting performance last. Rows: **SP.A** (the monetary unemployment under-response; R210 re-test of the employment host, closed by measurement under R211) and **SP.B** (the commodity history on the US$ index with full re-estimation, R204's filed item (a); CN1's A$ conversion excluded, R207/R209).
+The principal ranks simulation properties first and forecasting performance last. Rows: **SP.A** (the monetary unemployment under-response; R210 re-test of the employment host, closed by measurement under R211) and **SP.B** (the commodity history on the US$ index with full re-estimation, R204's filed item (a); CN1's A$ conversion excluded, R207/R209). Added 2026-10-13: **SP.C** (R212: firms choose total hours, a cyclical hours-per-worker equation, heads the residual); SP.B held by R213 and to be combined with CN1 after SP.C (§1.-804).

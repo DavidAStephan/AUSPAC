@@ -32,3 +32,16 @@ constant, `au_pcom_norm`, the fiscal launch constants, the launch). **Not in thi
 flow, outward income, GNI) — that is CN1's mechanism, PARKED by R207/R209.
 Steps: SP.B0 Tier 0 (data: the two indices, their implied rate, which estimates and constants move; R0 diagnostic on a clone) →
 SP.B1 prereg → clone chain (pilot, C-Q1 REPORTED, recalibration + Check RC, mini, landing battery) → live chain → hand acts.
+
+## SP.C — firms choose TOTAL HOURS; hours per worker cyclical; heads the residual (R212, the principal, 2026-10-13)
+
+The principal: "rebuild the model so that firms choose total hours instead of heads employment, their actual margin. then we add the
+cyclical hours equation, with heads employment the residual." Purpose: GDP per hour worked as a model object, and a labour block whose
+margins match the AU data (`evidence/sp_c/sp_c0_hours_data.txt`, HP cycles 1993–2026 ex-2020/21: hours per worker +0.33 on impact,
+leading heads by about 2 quarters; heads +0.24 on impact, +0.60 over a year; total hours +1.13 over a year; GDP per hour PROCYCLICAL on
+impact, +0.43, and −0.13 cumulated). Defaults proposed to the principal: market sector only (AU_N_MKT's host becomes a total-hours host
+AU_L_MKT, its target = trend market hours + the FULL cyclical requirement, the θ_h split leaving the target); the aggregate hours-per-worker
+gap applied to it (only mining hours exist by sector), disclosed; an estimated cyclical hours-per-worker equation; heads = hours /
+(trend hours × exp(hours gap)); total hours and GDP per hour added to every scenario output; NO income feedback in this row (wages stay
+per head; the hours→income channel is a separate decision). Built after SP.B lands, on its record. Step 1: the dependency inventory
+(every tool keyed to the employment host's names), then the spec, Tier 0 estimates, prereg, clone chain.

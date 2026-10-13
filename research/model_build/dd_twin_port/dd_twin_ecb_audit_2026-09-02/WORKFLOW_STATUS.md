@@ -676,4 +676,5 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | id | stage | status | battery | register | date | note |
 |---|---|---|---|---|---|---|
 | SP.A | the monetary unemployment under-response: R210 re-test of the employment host | RULED | — | §1.-803 | 2026-10-13 | RULED: no admissible candidate (AU joint fit wrong-signed, hours law a dead end); R211 closed by measurement; disclosure 1 stands |
-| SP.B | the commodity numeraire: history on the US$ index, full re-estimation (R204 (a)) | IN-PROGRESS | — | §1.-803 | 2026-10-13 | Tier 0 next; CN1's A$ conversion NOT in scope (R207/R209) |
+| SP.B | the commodity numeraire: history on the US$ index, full re-estimation (R204 (a)) | PARKED | SPBC1 | §1.-803, §1.-804 | 2026-10-13 | PARKED by R213: clone NO KILL but the A$ objects then read a US$ price (+7 % mining launch path, D2′ 1 → 3); to be combined with CN1 as one row after SP.C |
+| SP.C | firms choose TOTAL HOURS; cyclical hours per worker; heads the residual (R212) | IN-PROGRESS | — | §1.-805 | 2026-10-13 | inventory done (evidence/sp_c/INVENTORY_employment_host.md); data Tier 0 done; C0 next |

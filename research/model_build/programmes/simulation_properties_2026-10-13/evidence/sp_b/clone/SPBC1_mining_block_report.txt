@@ -1,0 +1,143 @@
+AUSPAC mining block — mining business investment, SIMPLE kind=dl PAC target
+run stamp: 2026-10-13 19:14:17
+estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED from the data)
+
+declared kind = dl   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)
+
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ====
+  au_ecm_pac_mining        = +0.1269000000   <- b0_ibm
+  au_ib_m_pac_L1           = +0.0742000000   <- b1_ibm
+  au_ib_m_pcom_sr          = +0.0986000000   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)
+  au_lambda_pcom           = +0.1000000000   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)
+  au_rho_pcom              = +0.3839000000   <- rho_pcom (:3085)
+  au_lambda_q_us           = +0.8057000000   <- lambda_q_us (:2323): the US gap's own law, so the projection does not hold it flat
+  au_b_us_pcom             = +0.2895000000   <- b_us_pcom on AU_YHAT_US/100 (percent gap -> fraction growth)
+  au_delta_k_m             = +0.0154000000   <- delta_k_m (mining PIM)
+  au_kappa_qk_m            = +0.5100000000   <- kappa_qk_m (capacity returns to reproducible capital)
+  au_w_ttb4..16 <- w_ttb4..16 (time-to-build weights), sum 1.000000
+  PORT LANDED (live values equal production's to 1e-12) : true
+NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
+  au_ecm_pac_mining native +0.0117263768   ported +0.1269000000   ratio 10.82x
+  au_ib_m_pac_L1    native +0.2563065281   ported +0.0742000000
+  au_ib_m_pcom_sr   native -0.0590352465   ported +0.0986000000
+  ANCHOR TEST au_ecm_pac_mining      native +0.011726  s.e. 0.003956  anchor +0.126900  t vs anchor -29.11  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ib_m_pac_L1         native +0.256307  s.e. 0.084294  anchor +0.074200  t vs anchor  +2.16  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ib_m_pcom_sr        native -0.059035  s.e. 0.084978  anchor +0.098600  t vs anchor  -1.86  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+NOT PORTED, S-3: b_cn_pcom +1.0014 on the China gap (no series). rho_ibm_aux +0.6940 is DEAD in
+  BOTH files and is deliberately NOT written -- it would re-destroy the -b0 slot (M2).
+M2 TARGET-LAW PORT: var_ib_m as an EQUATION (aux_business_inv_m.mod:189). The companion goes
+  1 state -> 4 (AU_PCOM_GAP/BAR/AU_DPCOM). au_rho_pcomgap = 1-lambda_pcom = +0.9000 PORTED;
+  au_ib_m_o_drift RETIRED with the RW law that cancelled the -b0 slot.
+HISTORY CONVENTION: AU_PCOM_BAR = AU_PCOM_L on the panel (gap zero, launch gap zero); the capacity
+chain AU_DLN_KM/AU_QNM_CYC is built in data/build_dbase.m from AU_IB_M with a zero start.
+
+estimated:
+  au_mining_tar_const      = -10.0140722353
+
+ported (READ from the compiled model):
+  au_s_rent_m              = +0.5000000000   (production s_rent_m -- resource-rent share of mining GOS to the
+                              FIXED factor; au_pac.mod:1543)
+  au_ibm_cf_load           = +1.9898000000   (production theta_ibm_cf -- target loading on the quasi-rent cash
+                              flow; au_pac.mod:1544. NO /100: production divides cf_ibm_gap
+                              by 100 because pcom_level is PERCENT; AU_PCOM_L is a plain log)
+  M6 STAGE 7 STEP L1: these two UNFOLD theta_ibm, which production does not have.
+  au_ibm_cf_load*(1-au_s_rent_m) = +0.9949000000 == theta_ibm, asserted BIT-EXACT (==, not a
+  tolerance). theta_ibm STAYS as the BELIEF law's coefficient -- a different equation.
+
+imposed (disclosed):
+  theta_ibm                = +0.9949000000   (= theta_ibm_cf*(1-s_rent_m)/100 * 100, production 1.9898/0.5)
+  au_beta_discount_mining  = +0.9800000000
+  au_ibm_leff              = +1.0000000000   (unit elasticity on AU_ELS_L — production writes ln_Leff_cyc into
+                              ib_m_hat at EXACTLY 1, au_pac.mod:2389; §1.-77. It reached the joint
+                              model with no tag until Check V (§1.-102) — a SILENT PORT for 12 sessions)
+  au_pcom_drift REMOVED — AU_PCOM_L is a DRIFTLESS RW (§1.-82, production's
+  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate was +0.010012/q and
+  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price cannot grow
+  without bound on a BGP; the history rides res_AU_PCOM as permanent shocks to
+  a driftless trend). Full argument beside the equation in mining.mod. It was
+  100% of the mining target's +0.9961%/q projection drift (§1.-81).
+
+(the old "comparators vs production" table is the NATIVE FIT section above since P63)
+
+OUTSIDE the target, disclosed: ln_Leff_cyc (production's third driver). No supply
+block exists in AUSPAC, so the mining EC pins the commodity trend alone.
+NOT declared: any kind-ll gap component. Production's sigma_ibm = 0, so mining's
+target carries no stationary content and a component would be zero-loaded (Check J).
+
+minted PAC expectation parameters:
+  pac_mining_pac_growth_neutrality_correction          = +0.1010934985159645
+  h_pac_mining_constant                                = +0.0000000000000000
+  h_pac_mining_var_AU_IB_M_O_lag_1                     = -0.1269000000000000
+  h_pac_mining_var_AU_PCOM_GAP_lag_1                   = +0.0811981245721141
+  h_pac_mining_var_AU_PCOM_BAR_lag_1                   = +0.1262528100000000
+  h_pac_mining_var_AU_DPCOM_lag_1                      = +0.1038844007828255
+
+unrolled PAC expectation:
+// This file has been generated by Dynare (13-Oct-2026 19:14:17).
+h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)
+ + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1)
+ + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1)
+ + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1)
+
+
+§1.-77 — THE §1.-72 NAMED DEBT IS PAID. That entry disclosed ln_Leff_cyc as
+OUTSIDE the target because AUSPAC had no supply block, so "AUSPAC's mining EC
+pins the commodity trend alone". The target now carries AU_ELS_L — AUSPAC's
+effective trend labour supply — at coefficient au_ibm_leff = 1.0000, IMPOSED,
+because production writes ln_Leff_cyc into ib_m_hat with coefficient EXACTLY 1
+(au_pac.mod:2389): desired mining capital scales one-for-one with the effective
+labour-supply input, so capital DEEPENS with population, the NAIRU, participation
+and hours. This is one of three legs of AUSPAC's first SUPPLY -> DEMAND channel.
+
+=== M6 STAGE 7 STEP J: cn_gap (au_pac.mod:3088) ===
+  au_rho_cn      = +0.365   <- production rho_cn
+  au_b_cn_pcom   = +1.0014   <- production b_cn_pcom
+⛔⛔ A `DATA blocker` THAT WAS NOT ONE. coverage_map_pin.txt held dln_pcom at PARTIAL
+   because "production's b_cn_pcom China-IP leg is absent (no cn_gap series) — a DATA
+   blocker". Production's own equation refutes it: cn_gap = rho_cn*cn_gap(-1) + eps_cn,
+   SS = 0, EXACTLY TWO drivers (its lag and eps_cn), NO DATA. The AU_H_STAR_GAP /
+   AU_USTP_GAP / AU_LFP_STAR_GAP idiom -- a channel only a shock can open.
+   ⇒ dln_pcom moves PARTIAL -> PORT, and cn_gap is a new PORT row: TWO for one edit.
+⭐ A LIVE CHANNEL AT b_cn_pcom = 1.0014 (China IP -> commodity prices -> mining, ToT,
+   exports), and STILL zero predicted IRF movement: AU_CN_GAP is identically zero on
+   history and eps_cn is not one of the ten certified shocks. Both halves are the point.
+⛔ THE /100 ON THE US LEG IS NOT A 100x SEAM and the check is recorded in mining.mod:
+   AU_DPCOM is diff(AU_PCOM_L), a PLAIN LOG DIFFERENCE (FRACTION), where production's
+   dln_pcom is %/q. b_us*(100*yhat_us)/100 = b_us*(AU_YHAT_US/100), exactly the line.
+⭑ J3 asserts AU_CN_GAP is NOT an esat_mining eqtags member. mining.mod has ONE AU_DPCOM
+   serving as BOTH the live law and a companion member, so the mint is only safe
+   because a NON-MEMBER regressor contributes nothing to the companion matrix.
+
+=== M6 STAGE 8 DEEP PUSH, TRANCHE B1: THREE FOREIGN PRICE LEVELS ===
+  au_pac.mod:2651 p_oil_usd_level  -> AU_P_OIL_USD_L    PERCENT, x100 bridge visible
+  au_pac.mod:2657 p_fuel_usd_level -> AU_P_FUEL_USD_L   PERCENT
+  au_pac.mod:2620 pcm_f_level      -> AU_PCM_F_L        PERCENT
+  ONE PARAMETER PER LINE (rule 17), each READ from model_object.json, never typed:
+  au_beta_fp               = +0.9253   <- production beta_fp
+  au_beta_pcmf_us          = +1   <- production beta_pcmf_us
+  au_beta_pcmf_com         = +0.1   <- production beta_pcmf_com
+  au_piss_us               = +0.5   <- production pi_ss_us
+  eps_tot_perm NEEDED NO CARRIER: AU_PCOM_BAR is production's pcom_bar, a driftless
+  RW, so (AU_PCOM_BAR - AU_PCOM_BAR(-1)) IS eps_tot_perm identically at every date.
+  CONTROL B1-C1 (AU_PCOM_BAR still a driftless RW -- the identity debt guard): PASS
+  CONTROL B1-C2 (all three UNWIRED within mining.mod, structural, code lines only) [superseded] NL7-F2 2026-09-27: cross-block readers now exist in prices.mod : PASS
+  CONTROL B1-C3 (all three accumulate: finite and non-constant)               : PASS
+  CONTROL B1-C4 (AU_PIBAR_US still CONSTANT on history, so the US leg is 0)  : PASS
+  ⚠ TWO HISTORY CONVENTIONS DISCLOSED, not discovered later: AU_PIBAR_US is a
+  constant on history (financial.m:162), so AU_PCM_F_L moves through its
+  COMMODITY leg alone; and AU_PCOM_BAR = AU_PCOM_L on history
+  (build_dbase.m:868), so the oil level's two legs COINCIDE on history and
+  separate only in simulation, where res_AU_PCOM_BAR is its own shock.
+  PRODUCTION OWN /100 ON THE US-INFLATION LEG IS REPRODUCED VERBATIM. It makes that
+  leg 100x smaller than the neighbouring commodity leg scale. archive/ is READ-ONLY;
+  recorded so the question stays visible rather than silently fixed.
+
+BGP1 F1b PATCH (2026-08-31): the h own-target slot in the cherrypicked
+  pac_expectation now multiplies the COMMODITY COMPONENT of the target,
+  au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1) = 0.9949*AU_PCOM_L(-1),
+  production's own REGIME=0 form (au_pac.mod:2396, the F1b comment). Unpatched,
+  the joint fed the FULL trending target into the -b0 slot and the host had no
+  balanced growth path (projection capex exactly flat). Guarded: pre-image
+  count==1, post-image count==1, bridge identity < 1e-12.
+
+MINING BLOCK: PORTED
