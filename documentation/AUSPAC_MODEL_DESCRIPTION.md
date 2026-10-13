@@ -1323,7 +1323,7 @@ Exogenous (166): `X_AU_PIWEDGE`, `X_AU_PIWEDGE_L`, `X_AU_RPREF`, `AU_EFF_L`, `AU
 | `au_s_div_gds` | 0.138829 | PORTED | no | s_div_gds |
 | `au_s_div_svc` | 0.731419 | PORTED | no | s_div_svc |
 | `au_s_fw` | 0.0625 | PORTED | no | s_fw |
-| `au_s_nfa` | 0.0001125 | ESTIMATED-AU | yes |  |
+| `au_s_nfa` | 0.0001125 | CALIBRATED | yes |  |
 | `au_s_pi` | 1 | TYPED/SWITCH | no |  |
 | `au_s_rent_m` | 0.5 | PORTED | no | s_rent_m |
 | `au_s_rho` | 0.775 | PORTED-BY-VALUE (unverified) | no |  |
