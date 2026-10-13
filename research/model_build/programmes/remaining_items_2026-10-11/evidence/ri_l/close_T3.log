@@ -1,0 +1,42 @@
+RI.L PHASE RE-CLOSE START 22:57:34 | model 8c272d6b012ac495c2ea22320988279c78708cde | swap: total = 7168.00M  used = 6339.81M  free = 828.19M  (encrypted)
+---- 22:57:34 (1) record-tier battery RILC1 (BATTERY_TIER=close)
+token: auspac/ledger/RILC1.done (09:43:53)
+BATTERY TIER record
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+---- 09:43:53 (2) the ten PHASE_* example reports
+[10:21:01] PHASE_EXAMPLE_commodity_price_bands: SCENARIO PHASE_EXAMPLE_commodity_price_bands: WALLS PASS
+[10:44:53] PHASE_EXAMPLE_policy_rate_bands: SCENARIO PHASE_EXAMPLE_policy_rate_bands: WALLS PASS
+[10:52:30] PHASE_EXAMPLE_world_demand_bands: SCENARIO PHASE_EXAMPLE_world_demand_bands: WALLS PASS
+[11:33:27] PHASE_OC_EXAMPLE_HY: OPTIMAL CONTROL PHASE_OC_EXAMPLE_HY: WALLS PASS
+[11:40:54] PHASE_OC_EXAMPLE_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_MCE: WALLS PASS
+[11:44:18] PHASE_OC_EXAMPLE_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0: WALLS PASS
+[11:47:51] PHASE_OC_EXAMPLE_R0_ELB: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0_ELB: WALLS PASS
+[11:58:35] PHASE_OC_EXAMPLE_SCN_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE: WALLS PASS
+[12:09:16] PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: WALLS PASS
+[12:13:13] PHASE_OC_EXAMPLE_SCN_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_R0: WALLS PASS
+CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; 36 disclosure(s) owned; 8 landing example report(s) fresh on the live model and 3 band twin(s) on the record model 8c2
+---- 12:13:14 (3) the full comparator re-run (run_rerun_ir10.sh) | swap: total = 8192.00M  used = 7162.06M  free = 1029.94M  (encrypted)
+38
+total failed rows across batches: 0
+EMPTY batches (DB9.2, §1.-767): 0
+COMPARATOR CHAIN: 38 batch reports, 0 failed rows, 0 EMPTY -- VERDICT PASS
+arm x regime cells: 192
+report merged
+wrote ECB_REBASE_Fig_14_p.46_investment.png
+| ECB-REBASE Fig 14 p.46 | investment (inv_1pctgdp_fxfix_neerw) | policy_rate [pp_ann] | nominal | nominal (window) | Backward with financial MCE  lead +0.17@3 \| min -0.07@26 \| max +0.17@3; Full MCE | exog. FX & spread lead +0.15@2 \| min -0.06@28 \| max +0.15@2; Hybrid MCE | exog. FX & spre lead +0.15@2 \| min -0.12@20 \| max +0.15@2 | lead +0.16@5 \| min -0.04@25 \| max +0.16@5 | lead +0.16@5 \| min -0.04@25 \| max +0.16@5 | lead +0.20@5 \| min -0.05@25 \| max +0.20@5 |
+---- 17:56:19 (4) guard sweep
+33
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_known_limitations      CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+check_dd_description         CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+check_auspac_regime_table    CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex diff
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex di
+GUARD SWEEP: 33 PASS / 4 non-PASS / 0 empty / 0 allowed (of 37) -- VERDICT FAIL   [2026-10-13 17:56]
+RI.L PHASE RE-CLOSE END 17:56:42 | swap: total = 9216.00M  used = 7921.88M  free = 1294.12M  (encrypted)
