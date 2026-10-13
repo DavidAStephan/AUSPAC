@@ -45,3 +45,11 @@ gap applied to it (only mining hours exist by sector), disclosed; an estimated c
 (trend hours × exp(hours gap)); total hours and GDP per hour added to every scenario output; NO income feedback in this row (wages stay
 per head; the hours→income channel is a separate decision). Built after SP.B lands, on its record. Step 1: the dependency inventory
 (every tool keyed to the employment host's names), then the spec, Tier 0 estimates, prereg, clone chain.
+
+### SP.C C0 Tier 0 on the dd history (`evidence/sp_c/sp_c0_estimates.txt`; OLS, indicative, not the PAC NLS)
+Market total hours lL = log AU_N_MKT + (AU_LSUP_L − AU_NSUP_L) + AU_H_GAP; trend lL* = AU_NSTAR_MKT_L + trend hours. Single-equation ECM,
+target = trend + c + g·Y_GAP(−1): HEADS γ 0.048 (t 1.56) full / 0.064 (t 2.35) ex-2020/21, half-life 10.5 q; HOURS γ 0.087 (t 2.02) /
+**0.123 (t 3.36)**, half-life 5.3 q, R² 0.77 vs 0.71 — total hours error-correct about twice as fast and better identified (R212's
+premise). Hours per worker on the model's gaps: full sample impact +0.297 (t 4.76), lag −0.206 (t −3.14), ρ 0.69, long-run 0.29;
+ex-2020/21 impact +0.054 (t 0.63), long-run 0.34. Static split ex-COVID: hours gap 0.212, heads 0.687, total market hours 0.899 per unit
+Y_GAP (hours share 0.24). Next: C1 (R0 build in a clone) with its prereg; the speeds of the hours host from the PAC NLS in the block.
