@@ -100,3 +100,26 @@
 **Expected, and not a kill:** guards keyed on the old names (host roots, belief fidelity, coverage, claims, kappa comparator) fail in the guard sweep. Those are stage C3, with the paper.
 
 **Not predicted:** any forward-regime magnitude or sign.
+
+## §7 AMENDMENT v3 (2026-10-14, written after the v3 Tier 0 and BEFORE the v3 battery; register §1.-811)
+
+**The build.**
+- `apply_SP_C1v3.py`, on top of C1 v2 + C2: the hours host's growth leg reads diff(AU_Y_GAP) (supply-neutral), not diff(log(AU_Q_NM)).
+- The set rule (R214) decides the speeds. The native joint fit with the new leg is EC 0.0910 (t 1.26), L1 0.2415 (t 2.01), dy 1.2525 (t 2.90). The set fails, so the heads host's set is carried: EC 0.5034, L1 0.7980, dy 0.2314, now on diff(AU_Y_GAP).
+
+**Tier 0** (`evidence/sp_c/v3/`, clone, all three regimes in the class table, scored against the record's pins):
+- eps_eff_bar policy rate / 10-year / RER and eps_pQ_nm dwellings: signs RESTORED.
+- D3: 9 standing. The record's 7, plus eps_s unemployment in R0 and HY (−0.146 @Q16), ruled R59-immaterial by the scoreboard.
+- D2: 23/24/20 (+0).
+- The mini: the record's 13 standing rows only (the AU_M rows healed).
+- P1 (a)(c) TRUE, and (b) TRUE in every arm.
+- After recalibration: C-Q1 u at most −0.24 pp @Q4, ≈0 from Q8; Check RC PASS.
+- Monetary u: R0 +0.065, MCE +0.134, HY +0.095.
+
+**The battery** (`run_step_fast.sh SPCC2` in the clone) uses the §6 kill rules unchanged:
+- D0 no new failure;
+- D1;
+- D3 no new loss (R59-immaterial rows are the scoreboard's own rule);
+- D5 every PF wall, including the HY monetary exhibit that killed SPCC1.
+
+REPORTED: D2/D2′, the unemployment cells, the overshoot, P1. **Not predicted:** the HY exhibit's verdict.
