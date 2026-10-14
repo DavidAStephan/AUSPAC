@@ -1,0 +1,22 @@
+SP_G T0 | au_c_w 0.1193 | 2026-10-15 10:15
+
+(a) R0 accounting, peaks over Q1-Q40 (x100): wealth piece au_c_w*W(-1) | income piece -au_c_w*yh_agg(-1) | target | income piece / target at the target's peak
+   eps_i         wealth -0.1652 @Q30  | income +0.0104 @Q8   | target -0.3344 @Q11  | share -0.02
+   eps_g         wealth +0.0109 @Q15  | income -0.0606 @Q3   | target -0.0472 @Q40  | share +0.05
+   eps_s         wealth -0.0104 @Q34  | income -0.0203 @Q8   | target -0.5368 @Q1   | share +0.00
+   eps_tot_perm  wealth +0.0423 @Q40  | income -0.0565 @Q24  | target +0.5466 @Q22  | share -0.10
+   eps_tax       wealth -0.0017 @Q14  | income +0.0423 @Q3   | target -0.1030 @Q2   | share +0.00
+   eps_c         wealth -0.0131 @Q22  | income -0.0491 @Q3   | target -0.0401 @Q12  | share +0.13
+
+(b) long run, DOLS of ln C - OCOR_L (+/-2, NW4, ex-2020/21); anchor au_c_w 0.1193 (the relative form implies yh_agg = -0.1193)
+   (i) relative W-yh_agg    T 103, s 0.02189, residual AR(1) 0.893 | W - yh_agg -0.3212 (t -3.08; vs +0.1193 t -4.23)
+   (ii) W level             T 103, s 0.01576, residual AR(1) 0.857 | W +1.0408 (t +7.01; vs +0.1193 t +6.21)
+   (iii) W and yh_agg free  T 103, s 0.00736, residual AR(1) 0.670 | W +0.4778 (t +4.74; vs +0.1193 t +3.56) yh_agg +0.3811 (t +10.44; vs -0.1193 t +13.71)
+
+(c) the PAC-consistent host (COVID dummies, the live legs)
+   record: relative term at 0.1193    EC 0.060 (0.040..0.080) L1 0.15 | SSR 2.173090e-03 | BIC -1179.63
+   level term at 0.1193               EC 0.060 (0.040..0.080) L1 0.15 | SSR 2.249687e-03 | BIC -1175.64
+   level term, au_c_w FREE            EC 0.060 (0.030..0.080) L1 0.10 | SSR 2.156340e-03 | BIC -1175.77 | au_c_w -0.3200 (se 0.1943; t vs 0 -1.65, vs 0.1193 -2.26)
+   no wealth term                     EC 0.060 (0.040..0.080) L1 0.15 | SSR 2.206072e-03 | BIC -1177.90
+
+SP_G T0: DONE
