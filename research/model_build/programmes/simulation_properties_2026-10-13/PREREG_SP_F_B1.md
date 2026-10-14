@@ -30,3 +30,9 @@ Clone: pilot ALL PASS, C1, Check RC, the bars, the mini (no new LR failure) — 
 D0 new failure, D2′, D3, D4 anticipation, D5 ⇒ REVERT. Then the landing examples. No sentinel, no PHASE set.
 ⚠ Disclosed in advance: the launch tax gap is about +0.025 (2026Q2), so the launch target falls about 0.26 % through au_c_pvtax; the fiscal
 block's revenue and the after-tax labour-income gap read the same, now observed and ~10× more volatile, history (their history residuals move).
+
+## §2 — v2 (R230, 2026-10-15), after the v1 clone STOPPED (§1.-833)
+
+v1 put the after-tax scale −0.70 on the BELIEF target and a tax rise raised consumption (P2 missed); the mini had one new R0 LR row (AU_KB_NM
++0.0508). v2: the belief weight au_c_tw_tau EQUALS the live loading au_c_pvtax (−0.70 × the PV weight ≈ −0.103), so the expectation forecasts the
+same present-value term. Everything else, the bars and the kill clauses unchanged; the v1 R0 LR row must not appear (a new mini failure is a STOP).
