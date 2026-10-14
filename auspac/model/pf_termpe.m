@@ -51,7 +51,7 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 %
 % across the six MCE hosts at beta = 0.98 (fastest AU_IH, ec = 0.5397; slowest AU_IB_NM,
 % ec = 0.0960), so the slow end retains 0.787 % of a terminal error 40 quarters earlier, and
-% 8.87 % of it 20 quarters earlier; four of the six retain under 1 % at 20 quarters.
+% 8.87 % of it 20 quarters earlier; three of the six retain under 1 % at 20 quarters [ROW SP.D4 (R223/R224): was four -- consumption's EC 0.2006 -> 0.12].
 %
 % ⚠ THE RE-PIN ALSO SHORTENED THE REACH, AND WHAT THAT COSTS §1.-81 IS NOT SETTLED HERE.
 % MEASURED at §1.-81 on the converged T=80 path: every one of the ten PE states is dragged

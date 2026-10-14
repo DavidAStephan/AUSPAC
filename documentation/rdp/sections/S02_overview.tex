@@ -214,18 +214,18 @@ Section~\ref{sec:dd_expectations} sets the machinery out in full and Appendix~\r
 \toprule
 \textbf{Host} & \textbf{Model name} & {\textbf{$\alpha$}} & \textbf{Target} \\
 \midrule
-Consumption              & \texttt{AU\_HH\_COR} & 0.2006 & Permanent income plus real-rate, inflation, tax and income gaps \\
+Consumption              & \texttt{AU\_HH\_COR} & 0.1200 & Permanent income plus real-rate, inflation, tax and income gaps \\
 Non-mining business inv. & \texttt{AU\_IB\_NM}  & 0.0960 & Capital-consistent level plus the user-cost gap \\
 Dwelling investment      & \texttt{AU\_IH}      & 0.5397 & Level plus user-cost, housing-demand and house-price gaps \\
 Mining investment        & \texttt{AU\_IB\_M}   & 0.1269 & Commodity cash flow plus effective labour (all kind \emph{dl}) \\
-Market employment        & \texttt{AU\_N\_MKT}  & 0.5034 & Level plus a belief state on the gap, the real wage and population \\
+Market total hours       & \texttt{AU\_L\_MKT}  & 0.5034 & Level plus a belief state on the gap, the real wage and population \\
 Non-mining VA price      & \texttt{AU\_PQ\_NM}  & 0.2577 & The price level along the inflation-target path \\
 \bottomrule
 \end{tabular}
 \end{center}
 \medskip
 \noindent\small\textit{Note:} $\alpha$ is \texttt{au\_ecm\_pac\_consumption}, \texttt{au\_ecm\_pac\_binv},
-\texttt{au\_ecm\_pac\_ih}, \texttt{au\_ecm\_pac\_mining}, \texttt{au\_ecm\_pac\_n} and
+\texttt{au\_ecm\_pac\_ih}, \texttt{au\_ecm\_pac\_mining}, \texttt{au\_ecm\_pac\_l} and
 \texttt{au\_ecm\_pac\_pq}.  All six are carried from the feature reference; no error-correction speed
 is identified on Australian data in this form (disclosure~30).
 \end{table}
@@ -385,23 +385,23 @@ arms.
 \toprule
 \textbf{Shock} & \textbf{Variable} & \textbf{R0} & \textbf{MCE} & \textbf{HY} & \textbf{Class band} \\
 \midrule
-+100 bp policy rate      & GDP (\%)             & $-0.38$ & $-0.44$ & $-0.52$ & $-0.68$ to $-0.147$ \\
-(one quarter)            & Consumption (\%)     & $-0.30$ & $-0.40$ & $-0.32$ & $-0.30$ to $-0.12$ \\
-                         & CPI y/y (pp)         & $-0.12$ & $-0.15$ & $-0.17$ & $-0.157$ to $-0.054$ \\
-                         & Unemployment (pp)    & $+0.06$ & $+0.13$ & $+0.10$ & $0.11$ to $0.22$ \\
++100 bp policy rate      & GDP (\%)             & $-0.35$ & $-0.41$ & $-0.50$ & $-0.68$ to $-0.147$ \\
+(one quarter)            & Consumption (\%)     & $-0.28$ & $-0.39$ & $-0.32$ & $-0.30$ to $-0.12$ \\
+                         & CPI y/y (pp)         & $-0.11$ & $-0.15$ & $-0.16$ & $-0.157$ to $-0.054$ \\
+                         & Unemployment (pp)    & $+0.06$ & $+0.13$ & $+0.09$ & $0.11$ to $0.22$ \\
 \midrule
-Government consumption   & GDP (\%)             & $+1.15$ & $+1.17$ & $+1.15$ & $0.855$ to $1.24$ \\
-(+1\% of GDP at peak)    & Consumption (\%)     & $-0.12$ & $+0.21$ & $-0.13$ & $-0.75$ to $-0.24$ \\
+Government consumption   & GDP (\%)             & $+1.15$ & $+1.15$ & $+1.14$ & $0.855$ to $1.24$ \\
+(+1\% of GDP at peak)    & Consumption (\%)     & $+0.11$ & $+0.17$ & $+0.11$ & $-0.75$ to $-0.24$ \\
                          & CPI y/y (pp)         & $+0.21$ & $+0.20$ & $+0.19$ & $0.147$ to $0.445$ \\
                          & Unemployment (pp)    & $-0.30$ & $-0.31$ & $-0.30$ & $-0.44$ to $-0.19$ \\
 \midrule
 10\% real appreciation   & GDP (\%)             & $-1.04$ & $-1.06$ & $-1.03$ & $-1.42$ to $-0.3$ \\
-                         & Consumption (\%)     & $-0.10$ & $+0.10$ & $-0.10$ & $-0.9$ to $0.3$ \\
+                         & Consumption (\%)     & $+0.11$ & $+0.08$ & $+0.11$ & $-0.9$ to $0.3$ \\
                          & CPI y/y (pp)         & $-0.84$ & $-0.84$ & $-0.84$ & $-0.8$ to $-0.386$ \\
                          & Unemployment (pp)    & $+0.31$ & $+0.41$ & $+0.31$ & $0.353$ \\
 \midrule
 +10\% commodity prices   & GDP (\%)             & $+0.70$ & $+0.63$ & $+0.60$ & $0.33$ to $0.35$ \\
-(permanent)              & Consumption (\%)     & $+0.67$ & $+0.76$ & $+0.67$ & above $0.24$ \\
+(permanent)              & Consumption (\%)     & $+0.58$ & $+0.67$ & $+0.58$ & above $0.24$ \\
                          & CPI y/y (pp)         & $+0.11$ & $+0.11$ & $+0.11$ & $0.01$ to $0.1$ \\
                          & Unemployment (pp)    & $-0.05$ & $-0.08$ & $-0.05$ & none \\
 \bottomrule
@@ -427,10 +427,10 @@ path should be read as a lower bound (disclosure~1).  Year-ended CPI inflation f
 percentage points in R0 and 0.16 in MCE, inside the band, and by about 0.17 in HY, just past its edge.
 
 \paragraph{Fiscal policy.}  Government consumption of one per cent of GDP raises GDP by about 1.15 per cent
-at its peak in R0 and HY and 1.17 per cent in MCE, lowers unemployment by about 0.30 percentage points and
+at its peak in R0 and MCE and 1.14 per cent in HY, lowers unemployment by about 0.30 percentage points and
 raises year-ended CPI inflation by about 0.2 points, inside their class bands in all three regimes.
-Consumption first rises, by about 0.1 per cent in R0 and HY and 0.2 per cent in MCE, and is then crowded
-out by only about 0.12 per cent in R0 and HY, less than the class's late trough of $-0.24$ to $-0.75$:
+Consumption first rises, by about 0.11 per cent in R0 and HY and 0.17 per cent in MCE, and then dips only
+slightly below zero (about $-0.08$ per cent in R0), far short of the class's late trough of $-0.24$ to $-0.75$:
 households do not treat a temporary rise in government spending as a cut in their permanent income
 (disclosure~23).  About half of the unemployment fall is public-sector hiring (disclosure~15).
 
@@ -443,7 +443,7 @@ real wage swings back and the hiring target reads it (disclosure~16).
 \paragraph{The terms of trade.}  A permanent ten per cent rise in commodity prices raises the GDP level by
 about 0.70 per cent in R0 (0.63 in MCE, 0.60 in HY), roughly twice the class band; the feature reference
 shows the same excess, so the model inherits rather than introduces it.  Consumption rises by about
-0.67 per cent in R0 because household income counts the residents' trading gain, and year-ended CPI
+0.58 per cent in R0 because household income counts the residents' trading gain, and year-ended CPI
 inflation rises by about 0.11 percentage points, a little above the band; the long-run terms-of-trade gap
 should be read as an upper bound (disclosure~4).
 

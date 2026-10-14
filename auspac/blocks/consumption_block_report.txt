@@ -17,10 +17,13 @@ is ever read off a superseded number. ⛔ It is NOT re-derived from data the way
 policy/prices/wages now are: this block has no pac.estimate.nls call left, and
 restoring one purely to produce a comparator is a behaviour change, recorded and
 not taken here.
-  au_ecm_pac_consumption   archived +0.2006000000
+  au_ecm_pac_consumption   archived +0.1200000000
   au_hh_cor_pac_L1         archived +0.0100000000
-  ANCHOR TEST au_ecm_pac_consumption NOT ESTIMABLE HERE (carried +0.200600): this block has no pac.estimate.nls call (the host speeds are fully ported, rule P55); restoring an NLS run would be a behaviour change, not a report
+  ANCHOR TEST au_ecm_pac_consumption NOT ESTIMABLE HERE (carried +0.120000): this block has no pac.estimate.nls call (the host speeds are fully ported, rule P55); restoring an NLS run would be a behaviour change, not a report
   ANCHOR TEST au_hh_cor_pac_L1       NOT ESTIMABLE HERE (carried +0.010000): same: no native estimator in this block
+
+CALIBRATED (ROW SP.D4, R223 -- inside the AU PAC-consistent range 0.04-0.14; an R214 exception):
+  au_ecm_pac_consumption       = +0.1200000000000000
 
 PORTED (READ from auspac/ported/model_object.json — companion laws, host speeds):
   rho_tau_PAYG                 = +0.9200000000000000
@@ -28,7 +31,6 @@ PORTED (READ from auspac/ported/model_object.json — companion laws, host speed
   rho_yh_aux                   = +0.7837000000000000
   a_yh_y                       = +0.1200000000000000
   a_yh_u                       = -0.0700000000000000
-  au_ecm_pac_consumption       = +0.2006000000000000
   au_hh_cor_pac_L1             = +0.0100000000000000
   b3_c                         = +0.0265000000000000
   phi_fo_w_qn_m                = +0.0826000000000000
@@ -113,8 +115,8 @@ zero at launch and the PF cold path's zero-initialised lag auxiliary is consiste
    idiom carries it to the joint while the companion mints off the belief AR)
 
 minted PAC expectation parameters:
-  h_pac_consumption_component1_constant                    = +0.0062496663280138
-  h_pac_consumption_component1_var_AUX_DIFF_10_lag_1       = +0.0165315040209731
+  h_pac_consumption_component1_constant                    = +0.0059267022911546
+  h_pac_consumption_component1_var_AUX_DIFF_10_lag_1       = +0.0099540782324981
   h_pac_consumption_component1_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
   h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
   h_pac_consumption_component1_var_AU_YHAT_NM_lag_1        = +0.0000000000000000
@@ -132,68 +134,68 @@ minted PAC expectation parameters:
   h_pac_consumption_component1_var_AU_S_GAP_LAG_lag_1      = +0.0000000000000000
   h_pac_consumption_component1_var_AU_PIBAR_lag_1          = +0.0000000000000000
   h_pac_consumption_component1_var_AU_PI_M_lag_1           = +0.0000000000000000
-  pac_consumption_component1_pac_growth_neutrality_correction = +0.0718817812118743
-  h_pac_consumption_component2_constant                    = +0.0001908548530543
+  pac_consumption_component1_pac_growth_neutrality_correction = +0.1250505079910336
+  h_pac_consumption_component2_constant                    = +0.0001883291812290
   h_pac_consumption_component2_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
   h_pac_consumption_component2_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
   h_pac_consumption_component2_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
-  h_pac_consumption_component2_var_AU_YHAT_NM_lag_1        = +0.3566813236281199
-  h_pac_consumption_component2_var_AU_I_GAP_lag_1          = -0.0589588481610728
+  h_pac_consumption_component2_var_AU_YHAT_NM_lag_1        = +0.2491282377414868
+  h_pac_consumption_component2_var_AU_I_GAP_lag_1          = -0.0494990167128745
   h_pac_consumption_component2_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
-  h_pac_consumption_component2_var_AU_PI_GAP_lag_1         = +0.0082744059409668
-  h_pac_consumption_component2_var_AU_U_GAP_lag_1          = -0.0173152864676096
-  h_pac_consumption_component2_var_AU_QM_GAP_lag_1         = +0.0096772823511270
-  h_pac_consumption_component2_var_AU_YHAT_NMK_GAP_lag_1   = +0.0139937025787202
-  h_pac_consumption_component2_var_AU_YHAT_DW_GAP_lag_1    = +0.0117435947451903
-  h_pac_consumption_component2_var_AU_G_GAP_lag_1          = +0.0330277067737195
-  h_pac_consumption_component2_var_AU_YHAT_US_lag_1        = +0.0001661623212107
-  h_pac_consumption_component2_var_AU_DPCOM_lag_1          = +0.0044412425007532
-  h_pac_consumption_component2_var_AU_S_GAP_lag_1          = +0.0000360228114968
-  h_pac_consumption_component2_var_AU_S_GAP_LAG_lag_1      = -0.0000649128471440
-  h_pac_consumption_component2_var_AU_PIBAR_lag_1          = -0.0004567728381707
-  h_pac_consumption_component2_var_AU_PI_M_lag_1           = +0.0001514050732839
-  h_pac_consumption_component3_constant                    = +0.0016585190055005
+  h_pac_consumption_component2_var_AU_PI_GAP_lag_1         = +0.0047877898470802
+  h_pac_consumption_component2_var_AU_U_GAP_lag_1          = -0.0106477730805827
+  h_pac_consumption_component2_var_AU_QM_GAP_lag_1         = +0.0067978801643776
+  h_pac_consumption_component2_var_AU_YHAT_NMK_GAP_lag_1   = +0.0089524325976659
+  h_pac_consumption_component2_var_AU_YHAT_DW_GAP_lag_1    = +0.0105247397628226
+  h_pac_consumption_component2_var_AU_G_GAP_lag_1          = +0.0270026889754897
+  h_pac_consumption_component2_var_AU_YHAT_US_lag_1        = +0.0001462795503496
+  h_pac_consumption_component2_var_AU_DPCOM_lag_1          = +0.0029601137605381
+  h_pac_consumption_component2_var_AU_S_GAP_lag_1          = +0.0000194702107968
+  h_pac_consumption_component2_var_AU_S_GAP_LAG_lag_1      = -0.0000466164162674
+  h_pac_consumption_component2_var_AU_PIBAR_lag_1          = -0.0003999395709333
+  h_pac_consumption_component2_var_AU_PI_M_lag_1           = +0.0000986128809670
+  h_pac_consumption_component3_constant                    = +0.0010045883221450
   h_pac_consumption_component3_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
   h_pac_consumption_component3_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
   h_pac_consumption_component3_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
-  h_pac_consumption_component3_var_AU_YHAT_NM_lag_1        = +0.3729930431782009
-  h_pac_consumption_component3_var_AU_I_GAP_lag_1          = -0.0044223001134709
+  h_pac_consumption_component3_var_AU_YHAT_NM_lag_1        = +0.1620142939394433
+  h_pac_consumption_component3_var_AU_I_GAP_lag_1          = -0.0028656418536343
   h_pac_consumption_component3_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
-  h_pac_consumption_component3_var_AU_PI_GAP_lag_1         = -0.1851554632067107
-  h_pac_consumption_component3_var_AU_U_GAP_lag_1          = +0.0003858741613098
-  h_pac_consumption_component3_var_AU_QM_GAP_lag_1         = +0.0664773417653158
-  h_pac_consumption_component3_var_AU_YHAT_NMK_GAP_lag_1   = +0.0631298101051347
-  h_pac_consumption_component3_var_AU_YHAT_DW_GAP_lag_1    = +0.1017220909000047
-  h_pac_consumption_component3_var_AU_G_GAP_lag_1          = +0.0193885636038605
-  h_pac_consumption_component3_var_AU_YHAT_US_lag_1        = +0.0002436444371816
-  h_pac_consumption_component3_var_AU_DPCOM_lag_1          = +0.0382609966900620
-  h_pac_consumption_component3_var_AU_S_GAP_lag_1          = +0.0003129598677121
-  h_pac_consumption_component3_var_AU_S_GAP_LAG_lag_1      = -0.0005640237434122
-  h_pac_consumption_component3_var_AU_PIBAR_lag_1          = -0.0039559525899297
-  h_pac_consumption_component3_var_AU_PI_M_lag_1           = +0.0013023221811289
-  h_pac_consumption_component4_constant                    = +0.0000019575647854
+  h_pac_consumption_component3_var_AU_PI_GAP_lag_1         = -0.1138802017283480
+  h_pac_consumption_component3_var_AU_U_GAP_lag_1          = +0.0003389187462381
+  h_pac_consumption_component3_var_AU_QM_GAP_lag_1         = +0.0288999999979764
+  h_pac_consumption_component3_var_AU_YHAT_NMK_GAP_lag_1   = +0.0251942152692333
+  h_pac_consumption_component3_var_AU_YHAT_DW_GAP_lag_1    = +0.0560384126887793
+  h_pac_consumption_component3_var_AU_G_GAP_lag_1          = +0.0106373663632487
+  h_pac_consumption_component3_var_AU_YHAT_US_lag_1        = +0.0001451206993397
+  h_pac_consumption_component3_var_AU_DPCOM_lag_1          = +0.0156857927799195
+  h_pac_consumption_component3_var_AU_S_GAP_lag_1          = +0.0001038348480330
+  h_pac_consumption_component3_var_AU_S_GAP_LAG_lag_1      = -0.0002486414849470
+  h_pac_consumption_component3_var_AU_PIBAR_lag_1          = -0.0021291836151750
+  h_pac_consumption_component3_var_AU_PI_M_lag_1           = +0.0005218422997429
+  h_pac_consumption_component4_constant                    = +0.0000018781229132
   h_pac_consumption_component4_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
-  h_pac_consumption_component4_var_AU_YH_RATIO_lag_1       = -0.1120683390868200
+  h_pac_consumption_component4_var_AU_YH_RATIO_lag_1       = -0.0799137542204671
   h_pac_consumption_component4_var_AU_TAU_PAYG_GAP_lag_1   = +0.0000000000000000
-  h_pac_consumption_component4_var_AU_YHAT_NM_lag_1        = +0.0206701121419767
-  h_pac_consumption_component4_var_AU_I_GAP_lag_1          = -0.0002709992902411
+  h_pac_consumption_component4_var_AU_YHAT_NM_lag_1        = +0.0108678752563601
+  h_pac_consumption_component4_var_AU_I_GAP_lag_1          = -0.0002139079993383
   h_pac_consumption_component4_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
-  h_pac_consumption_component4_var_AU_PI_GAP_lag_1         = +0.0000850937628529
-  h_pac_consumption_component4_var_AU_U_GAP_lag_1          = -0.0002000624054157
-  h_pac_consumption_component4_var_AU_QM_GAP_lag_1         = +0.0032514934468547
-  h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1   = +0.0031326170958017
-  h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1    = +0.0049431818659206
-  h_pac_consumption_component4_var_AU_G_GAP_lag_1          = +0.0011881439033570
-  h_pac_consumption_component4_var_AU_YHAT_US_lag_1        = +0.0000129303608402
-  h_pac_consumption_component4_var_AU_DPCOM_lag_1          = +0.0000455543716942
-  h_pac_consumption_component4_var_AU_S_GAP_lag_1          = +0.0000003694799700
-  h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1      = -0.0000006657999599
-  h_pac_consumption_component4_var_AU_PIBAR_lag_1          = -0.0000046850921983
-  h_pac_consumption_component4_var_AU_PI_M_lag_1           = +0.0000015529885416
+  h_pac_consumption_component4_var_AU_PI_GAP_lag_1         = +0.0000478144977402
+  h_pac_consumption_component4_var_AU_U_GAP_lag_1          = -0.0000991022621239
+  h_pac_consumption_component4_var_AU_QM_GAP_lag_1         = +0.0016492966194993
+  h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1   = +0.0014639718786768
+  h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1    = +0.0031728306746757
+  h_pac_consumption_component4_var_AU_G_GAP_lag_1          = +0.0007940389799917
+  h_pac_consumption_component4_var_AU_YHAT_US_lag_1        = +0.0000091238847724
+  h_pac_consumption_component4_var_AU_DPCOM_lag_1          = +0.0000295202585833
+  h_pac_consumption_component4_var_AU_S_GAP_lag_1          = +0.0000001941678090
+  h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1      = -0.0000004648847962
+  h_pac_consumption_component4_var_AU_PIBAR_lag_1          = -0.0000039884335712
+  h_pac_consumption_component4_var_AU_PI_M_lag_1           = +0.0000009834369101
   h_pac_consumption_component5_constant                    = +0.0000000000000000
   h_pac_consumption_component5_var_AUX_DIFF_10_lag_1       = +0.0000000000000000
   h_pac_consumption_component5_var_AU_YH_RATIO_lag_1       = +0.0000000000000000
-  h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1   = -0.0571397373968822
+  h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1   = -0.0462564621138377
   h_pac_consumption_component5_var_AU_YHAT_NM_lag_1        = +0.0000000000000000
   h_pac_consumption_component5_var_AU_I_GAP_lag_1          = +0.0000000000000000
   h_pac_consumption_component5_var_AU_I_GAP_LAG_lag_1      = +0.0000000000000000
@@ -212,7 +214,7 @@ minted PAC expectation parameters:
 
 unrolled PAC expectation (the SHAPE is the thing to read — it must load
 GROWTH states, not log levels):
-// This file has been generated by Dynare (14-Oct-2026 13:42:34).
+// This file has been generated by Dynare (14-Oct-2026 17:26:00).
 h_pac_consumption_component1_constant+au_c_tw_i*h_pac_consumption_component2_constant+au_c_tw_pi*h_pac_consumption_component3_constant+au_c_tw_yh*h_pac_consumption_component4_constant+au_c_tw_tau*h_pac_consumption_component5_constant + (h_pac_consumption_component1_var_AUX_DIFF_10_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AUX_DIFF_10_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AUX_DIFF_10_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AUX_DIFF_10_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AUX_DIFF_10_lag_1)*diff(AU_HH_OCOR_L(-1))
  + (h_pac_consumption_component1_var_AU_YH_RATIO_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_YH_RATIO_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_YH_RATIO_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_YH_RATIO_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_YH_RATIO_lag_1)*AU_YH_RATIO(-1)
  + (h_pac_consumption_component1_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_TAU_PAYG_GAP_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1)*AU_TAU_PAYG_GAP(-1)
@@ -233,7 +235,7 @@ h_pac_consumption_component1_constant+au_c_tw_i*h_pac_consumption_component2_con
  + (h_pac_consumption_component1_var_AU_PI_M_lag_1+au_c_tw_i*h_pac_consumption_component2_var_AU_PI_M_lag_1+au_c_tw_pi*h_pac_consumption_component3_var_AU_PI_M_lag_1+au_c_tw_yh*h_pac_consumption_component4_var_AU_PI_M_lag_1+au_c_tw_tau*h_pac_consumption_component5_var_AU_PI_M_lag_1)*AU_PI_M(-1)
 
 growth-neutrality term:
-// This file has been generated by Dynare (14-Oct-2026 13:42:34).
+// This file has been generated by Dynare (14-Oct-2026 17:26:00).
 pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))
 
 pac.print on the composite target succeeded: true

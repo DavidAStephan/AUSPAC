@@ -80,7 +80,7 @@ def main(argv):
         return 1 if f else 0
     print('\n'.join(lines))
     with open(PIN, 'w') as fh:
-        fh.write('# host_roots_pin.txt -- ROW DB2.3 (Check ROOTS). PIN-CLASS: MEASURED (host_roots.py from the live model object).\n')
+        fh.write('# host_roots_pin.txt -- ROW DB2.3 (Check ROOTS). PIN-CLASS: MEASURED (host_roots.py from the live model object).\n# PIN-CLASS: MEASURED\n# PIN-CLASS-WHY: every row is computed by host_roots.py from the live model object (a battery regenerates the object); a changing commit carries that battery token\n')
         fh.write('# Per host: the roots of the host\'s own homogeneous polynomial at the shipped (ec, ar): modulus:r|c (real|complex), largest first.\n')
         fh.write('# RATCHET: a root crossing real->complex, or a modulus rising by more than 0.05, is a disclosure the landing row must own. Re-pin only with that row.\n')
         fh.write(f'# model {o["stamp"]["mod_sha1"][:12]}\n')

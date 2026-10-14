@@ -221,10 +221,12 @@ with $\beta = 0.98$ (\texttt{beta\_pac}, carried from the feature reference) and
 the belief-VAR expectations of R0. A component's kind therefore matters in R0 and HY, not in MCE.
 
 \paragraph{Provenance.} Table~\ref{tab:dd_households_c_prov} sets out the coefficients that shape the block's responses. Almost
-every one is the feature reference's value carried across, and none of the speeds is estimated here: the block has no non-linear
-least-squares call, so neither the error-correction speed nor the momentum lag can be tested against Australian data in this form
-(their anchor tests read ``not estimable here''). The lag is small (0.01), so consumption's dynamics are set almost entirely by
-the speed of 0.2006 and the expectation terms. The real-rate semi-elasticity is a calibration to FR-BDF's anchor. On Australian
+every other one is the feature reference's value carried across. The error-correction speed is calibrated at 0.12, not the
+reference's 0.2006: estimated on Australian data with the expectation weights re-derived at each candidate speed (excluding
+2020--21), it lies between 0.04 and 0.14 in every specification tested, and 0.2006 is rejected in all but one. The value 0.12 sits
+inside most of those intervals and is FR-BDF's. Because the momentum lag and the short-run legs are not identified, they stay at
+the reference's values, so the speed is moved on its own (disclosure 37). The lag is small (0.01), so consumption's dynamics are
+set almost entirely by the speed and the expectation terms. The real-rate semi-elasticity is a calibration to FR-BDF's anchor. On Australian
 data the full-sample estimate is $-0.0175$ ($t = -2.11$ against zero), which does not reject the anchor ($t = -0.72$); the
 estimate excluding 2020--21 is $-0.0237$ and does reject it ($t = -3.38$). The anchor was kept by ruling
 R155.\footnote{Register \S1.-709; the semi-elasticity is one of the five calibrated legs whose 0.5 and 2 times variants are
@@ -239,7 +241,7 @@ reported in disclosure 32.}
 \toprule
 Symbol & Model name & Value & Provenance \\
 \midrule
-$\beta^{c}_{0}$ & \texttt{au\_ecm\_pac\_consumption} & 0.2006 & ported; not estimable in the block \\
+$\beta^{c}_{0}$ & \texttt{au\_ecm\_pac\_consumption} & 0.12 & calibrated inside the Australian estimates (0.04--0.14) \\
 $\beta^{c}_{1}$ & \texttt{au\_hh\_cor\_pac\_L1} & 0.01 & ported; not estimable in the block \\
 $a_i = -a_\pi$ & \texttt{au\_c\_tw\_i\_live} & $-0.0115$ & calibrated to FR-BDF (ruling R155) \\
 $a_\tau$ & \texttt{au\_c\_tw\_tau} & $-0.2387$ & ported (by value) \\
@@ -396,16 +398,15 @@ dwelling investment growth.
 
 The standard shocks' responses are those of Section~\ref{sec:properties}, read here for the two household hosts; every MCE and
 HY number is a deviation from that regime's own no-shock path. A 100 basis point one-quarter tightening lowers consumption by a
-trough of about $0.31$ per cent in R0, $0.41$ per cent in MCE and $0.33$ per cent in HY, against a class band of $-0.30$ to
-$-0.12$ per cent. All three regimes lie beyond the band's strong edge: R0 by less than a hundredth of a point, HY by about
-0.03 and MCE by about 0.11. The
+trough of about $0.28$ per cent in R0, $0.39$ per cent in MCE and $0.32$ per cent in HY, against a class band of $-0.30$ to
+$-0.12$ per cent. R0 lies inside the band; HY lies beyond its strong edge by about 0.02 and MCE by about 0.09. The
 feature reference's own response, about $-0.73$ per cent, lies outside the same side. The excess is the real-rate term, which
-acts on consumption both directly and through its expectation (disclosure 11). Dwelling investment falls by about $0.99$ per cent
-in R0, $0.64$ per cent in MCE and $1.06$ per cent in HY, inside the band of $-2.5$ to $-0.64$ per cent in R0 and HY and a
-thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.21$ per cent in
-MCE) and is then crowded out by about $0.12$ per cent in R0 and $0.13$ per cent in HY, short of the band of $-0.75$ to $-0.24$: because
-potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.67$ per
-cent in R0 and HY and $0.76$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
+acts on consumption both directly and through its expectation (disclosure 11). Dwelling investment falls by about $0.95$ per cent
+in R0, $0.59$ per cent in MCE and $1.01$ per cent in HY, inside the band of $-2.5$ to $-0.64$ per cent in R0 and HY and a
+thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.17$ per cent in
+MCE) and then dips only slightly below zero (about $-0.08$ per cent in R0), short of the band of $-0.75$ to $-0.24$: because
+potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.58$ per
+cent in R0 and HY and $0.67$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
 residents' trading gain (disclosure 4).
 
 The import-price channel shows in the open-economy shocks. A 10 per cent appreciation now raises consumption slightly, by about $0.08$

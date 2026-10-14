@@ -544,3 +544,22 @@ parameters). This is the FR-BDF / ECB-BASE form. The target constant is re-estim
   rises in MCE (1.08 → 1.17). Monetary and terms-of-trade consumption responses move by less than 0.1 pp.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 17 — 2026-10-14: THE CONSUMPTION SPEED CALIBRATED AT 0.12 (ROW SP.D4, R223/R224); THE RECORD IS SPD4L1 (register §1.-825)
+
+**What changed.** The consumption host's error-correction speed is calibrated at 0.12, no longer ported from the archived reference
+(0.2006). Its expectation weights are minted at 0.12. The momentum lag and the short-run legs stay at the reference's values. Joint blob
+62914a20643b; declarations unchanged (487 endogenous, 414 equations, 786 parameters).
+
+**Evidence.**
+- **Estimation (rows SP.D2–SP.D3d, §1.-818..-822):** with the expectation weights re-derived at each candidate speed, Australian data
+  excluding 2020–21 put the speed at 0.04–0.14 in every specification tested, under both permanent-income measures, and reject 0.2006
+  in all but one. 0.12 sits inside most intervals and is FR-BDF's value. It is an exception to the set rule (R214), disclosed
+  (disclosure 37), because the lag and short-run legs are not identified.
+- **Landing battery SPD4L1, NO KILL:** D0 no new failure (14 standing; one slow long-run row added by the principal's re-judgement R224:
+  the R0 wage-growth gap after a temporary inflation-target shock moves 0.052 over the last 40 of 200 quarters, tolerance 0.05, and
+  settles by quarter 300); D1, D2′, D3, D5 PASS; the efficiency shock's CPI sign now agrees with the class in R0 and HY.
+- **Effects:** monetary consumption −0.30 → −0.28 % in R0 (now inside its band), GDP −0.38 → −0.35 %; fiscal consumption's early rise
+  is now its largest move in every regime; permanent terms-of-trade consumption +0.59 → +0.58 % in R0, reached later.
+
+**Verdict.** Amendment 10's verdict stands.

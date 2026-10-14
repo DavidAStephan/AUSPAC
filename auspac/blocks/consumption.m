@@ -86,7 +86,10 @@ port.a_yh_u           = pprod('a_yh_u');
 % au_c_tw_*_live weights; it is a separate change with its own measurement.
 bel.w_qn_c_sum        = pprod('w_qn_m') + pprod('w_qn_nm') + pprod('w_qn_nmk') + pprod('w_qn_dw');
 % host speeds + short-run leg (§1.-136: PORTED; b2_c asserted closed below)
-port.au_ecm_pac_consumption = pprod('b0_c');
+% ⭐ ROW SP.D4 (R223, register §1.-823): the EC speed is CALIBRATED at 0.12, no longer ported (b0_c 0.2006). AU data, PAC-consistent
+% (SP.D2/D3b/D3d, §1.-818..-822): 0.04-0.14 across every spec with the COVID dummies, 0.2006 rejected in all but one; 0.12 sits inside
+% most intervals and is FR-BDF's. An R214 exception (the lag and short-run legs stay ported), disclosed. The mint below runs AT this value.
+calib_ec_consumption = 0.12;
 port.au_hh_cor_pac_L1       = pprod('b1_c');
 port.b3_c                   = pprod('b3_c');
 % P52: the income OBJECT — production's own-production share of G (au_pac.mod:1640),
@@ -961,7 +964,7 @@ else
 end
 
 % ---- host speeds PORTED (natives archived above) — then mint -------------------
-set_param_value('au_ecm_pac_consumption', port.au_ecm_pac_consumption);
+set_param_value('au_ecm_pac_consumption', calib_ec_consumption);   % ROW SP.D4: calibrated (R223)
 set_param_value('au_hh_cor_pac_L1',       port.au_hh_cor_pac_L1);
 
 dbase = equation.evaluate(dbase, {'AU_HH_TARGET'});
@@ -1002,6 +1005,8 @@ fprintf(fid, '  au_ecm_pac_consumption   archived %+.10f\n', native.au_ecm_pac_c
 fprintf(fid, '  au_hh_cor_pac_L1         archived %+.10f\n', native.au_hh_cor_pac_L1);
 anchor_not_estimable(fid, 'au_ecm_pac_consumption', pval('au_ecm_pac_consumption'), 'this block has no pac.estimate.nls call (the host speeds are fully ported, rule P55); restoring an NLS run would be a behaviour change, not a report');   % ROW DB2.2
 anchor_not_estimable(fid, 'au_hh_cor_pac_L1', pval('au_hh_cor_pac_L1'), 'same: no native estimator in this block');   % ROW DB2.2
+fprintf(fid, '\nCALIBRATED (ROW SP.D4, R223 -- inside the AU PAC-consistent range 0.04-0.14; an R214 exception):\n');
+fprintf(fid, '  %-28s = %+.16f\n', 'au_ecm_pac_consumption', pval('au_ecm_pac_consumption'));
 fprintf(fid, '\nPORTED (READ from auspac/ported/model_object.json — companion laws, host speeds):\n');
 for fn = fieldnames(port)'
     fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1}));
