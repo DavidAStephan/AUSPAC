@@ -1,4 +1,4 @@
-function sp_d_knockout(out)
+function sp_d_knockout(out, only)
 % sp_d_knockout -- ROW SP.D Tier 0 (DIAGNOSTIC, R0, the live record; post-compile parameter switches only, the model is untouched):
 % how much each term of the consumption equation moves the simulation. Variants switch a term (or a group) off; measured: the consumption
 % peak (and quarter) under eps_i, eps_g, eps_c, eps_s, eps_tot_perm (permanent ToT) and eps_wdr (permanent world demand, a level arm),
@@ -23,7 +23,10 @@ V = {'control (the record)', {};
      'short-run output-gap leg off', z('b3_c'); 'short-run wage-bill growth leg off', z('alpha_c_wb'); 'short-run transfer leg off', z('au_c_trwb');
      'debt-service and deposit legs off', z('au_c_dsr', 'au_c_dep'); 'momentum lag off', z('au_hh_cor_pac_L1');
      'FR-BDF-like: no income split, payroll tax, ToT gains or small legs', z('beta_cl', 'beta_cp', 'au_c_w', 'au_c_tw_tau', 'au_c_tg', 'au_c_dsr', 'au_c_dep', 'au_c_trwb', 'alpha_c_wb');
-     'ECB-BASE-like: no real-rate gap, no output-gap leg', z('au_c_tw_i_live', 'au_c_tw_pi_live', 'au_c_tw_i', 'au_c_tw_pi', 'b3_c')};
+     'ECB-BASE-like: no real-rate gap, no output-gap leg', z('au_c_tw_i_live', 'au_c_tw_pi_live', 'au_c_tw_i', 'au_c_tw_pi', 'b3_c');
+     'government spending out of permanent income (w_nm_g = 0)', z('w_nm_g');   % SP.D part 3 (H4/H5): w_nm_g is read ONLY by AU_HH_YPOT
+     'FR-BDF-like and government spending out of permanent income', z('beta_cl', 'beta_cp', 'au_c_w', 'au_c_tw_tau', 'au_c_tg', 'au_c_dsr', 'au_c_dep', 'au_c_trwb', 'alpha_c_wb', 'w_nm_g')};
+if nargin > 1, V = V([1 only], :); end   % SP.D part 3: run the control and the named variants only
 A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr'};
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
 p('SP_D KNOCKOUT (R0) | consumption_joint.mod %s | %s\n', strtrim(sha), char(datetime('now','Format','yyyy-MM-dd HH:mm')));
