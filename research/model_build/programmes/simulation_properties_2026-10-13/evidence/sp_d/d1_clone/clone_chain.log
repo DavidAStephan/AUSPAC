@@ -1,0 +1,38 @@
+SP.D1 CLONE START 12:16:30 | record blob 24b23076597f80ac426e648d4498d967cf509559 | swap total = 4096.00M  used = 3479.94M  free = 616.06M  (encrypted)
+apply_SP_D1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spd1/AUSPAC/auspac/blocks/consumption.mod
+apply_SP_D1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spd1/AUSPAC/auspac/blocks/consumption.m
+---- 12:16:43 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 12:18
+clone joint blob 263a7d0044f17c32fd4c58295d1724e6188977aa
+  au_consumption_tar_const     = -0.6472214650
+C1 var        record 414 clone 414 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 787 clone 786 | added [] | removed ['w_nm_g']
+C1 changed lines in the clone: 3 parameter assignments, 1 equation/other lines
+    +	AU_HH_YPOT =  exp(AU_YSTAR_L)*(1-phi_fo_w_qn_m*(exp(AU_QNM_CYC-au_ypot_qk*(AU_ELS_L-AU_QM_TREND-au_elsqmt_launch))-1));
+C1 verdict: STOP (a declaration changed)
+C1: PASS (exactly w_nm_g removed)
+---- 12:19:28 recalibration + Check RC
+  S5 PASS: MUP -0.0118999651244, terminal market demand gap x100 +0.001962
+CHECK RC: PASS -- calibration fresh (model 97102bc76e1c, 2026-10-14 12:22:07): YUP -0.029282929029, NADD 0.000179172397856; terminal AU_Y_GAP -0.002765 %, AU_U_GAP -0.000318 pp
+clone committed: status lines        2
+---- 12:25:32 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.D1                                                       -0.298 (Q 16)   -0.121 (Q 15)    1.939 (Q  1)    0.090 (Q  3)    0.589 (Q 22)    0.013 (Q  6)     -0.378 /  1.151     0.064     0.000 /  0.000
+---- 12:26:22 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=263a7d0044f17c32fd4c58295d1724e6188977aa  generated=2026-10-14T12:26:27  head=fec83ca
+---- 12:26:27 mini in the clone (+eps_g, eps_i)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.019703  Q(T-40)   +0.132330  Q(T)   +0.081693    FAIL MOVING
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.081693    FAIL MOVING
+---- 12:32:24 LANDING BATTERY SPDC1 IN THE CLONE | swap total = 6144.00M  used = 4982.81M  free = 1161.19M  (encrypted)
+BATTERY KEY 122e9a06a02d539b3dbfe0281941bfa2d3af1a90 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPDC1.keyfiles)
+  D0: OPEN -- 13 standing failure(s), each with its owner; no new failure (2 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 9 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D2 INSIDE fell -1 in MCE; D2 INSIDE fell -1 in HY; 1 new beyond-2x cell(s), none implausible (R58 disclosure); D4 HY outside the R0/MCE bracket
+SP.D1 CLONE END 13:32:32

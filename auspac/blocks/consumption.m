@@ -91,7 +91,7 @@ port.au_hh_cor_pac_L1       = pprod('b1_c');
 port.b3_c                   = pprod('b3_c');
 % P52: the income OBJECT — production's own-production share of G (au_pac.mod:1640),
 % the w_nm_g in ln_QN_g's law (:2435); the level base is exp(AU_YSTAR_L) - w_nm_g*AU_G.
-port.w_nm_g                 = pprod('w_nm_g');
+% ROW SP.D1 (R217, §1.-816): w_nm_g is NO LONGER ported -- government spending is out of permanent income.
 port.phi_fo_w_qn_m          = pprod('phi_fo') * pprod('w_qn_m');   % P63: the mining slice of the income base
 % P53: the host's wage-bill leg (au_pac.mod:2134) — production's labour-income
 % transmission into consumption (its target legs are composition terms, its belief
@@ -141,12 +141,12 @@ elsqmt_raw = dbase.AU_ELS_L.data - dbase.AU_QM_TREND.data;
 port.au_elsqmt_launch = elsqmt_raw(find(isfinite(elsqmt_raw), 1, 'last'));
 assert(isfinite(port.au_elsqmt_launch), 'ROW N1.10: no finite launch value for AU_ELS_L - AU_QM_TREND');
 qrel = dbase.AU_QNM_CYC.data - port.au_ypot_qk*(elsqmt_raw - port.au_elsqmt_launch);
-dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*(exp(qrel) - 1)) - port.w_nm_g*dbase.AU_G.data, dbase.dates(1), 'AU_HH_YPOT');   % ROW NL4-E2d: law = history
+dbase.AU_HH_YPOT = dseries(exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*(exp(qrel) - 1)), dbase.dates(1), 'AU_HH_YPOT');   % ROW NL4-E2d: law = history; ROW SP.D1: no G term
 assert(all(dbase.AU_HH_YPOT.data(isfinite(dbase.AU_HH_YPOT.data)) > 0), ...
     'P52: the private potential-income base must be positive everywhere it is defined.');
 % ROW NL4-E2d CONTROL C-D: the exact mining-slice factor against its retired linear law,
 % WHOLE series (isfinite mask -- a superset of rangeOLS, defined below at :300).
-n42d_lin = exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*qrel) - port.w_nm_g*dbase.AU_G.data;   % retired linear law: controls only, never saved
+n42d_lin = exp(dbase.AU_YSTAR_L.data).*(1 - port.phi_fo_w_qn_m*qrel);   % ROW SP.D1: no G term   % retired linear law: controls only, never saved
 n42d_ok = isfinite(dbase.AU_HH_YPOT.data) & isfinite(n42d_lin);
 assert(all(isfinite(dbase.AU_HH_YPOT.data(isfinite(qrel)))), 'consumption ROW NL4-E2d C-D: AU_HH_YPOT is not finite wherever the mining-relative factor q is defined');
 assert(all(dbase.AU_HH_YPOT.data(n42d_ok) - n42d_lin(n42d_ok) <= 1e-12), 'consumption ROW NL4-E2d C-D: exact HH_YPOT exceeds its retired linear law -- e^q-1>=q is violated (a sign error)');
@@ -1075,7 +1075,8 @@ fprintf(fid, '  b_pi_au_gap: alpha_pc/beta_pc_m/gamma_oil legs [<0.01%% each]\n'
 fprintf(fid, '  c_hat wealth/HtM legs (a_c_w, beta_cl/ct/cp): states absent — stage 5\n');
 fprintf(fid, '  P52 income base: the phi_fo*w_qn_m mining slice (0.0826 of the base) needs a mining-\n');
 fprintf(fid, '   capacity state — owed to port #2 (mining); w_gi*n_gi govt investment (0.00077) — no\n');
-fprintf(fid, '   public GFCF in AUSPAC. The base is exp(AU_YSTAR_L) - w_nm_g*AU_G, read LAGGED.\n');
+fprintf(fid, '   public GFCF in AUSPAC. The base is exp(AU_YSTAR_L) net of the mining slice, read LAGGED; ROW SP.D1 (R217):\n');
+fprintf(fid, '   government spending is NOT netted (P52 subtracted w_nm_g*AU_G; removed).\n');
 fprintf(fid, '  P53 host wage-bill leg alpha_c_wb*diff(AU_WB_L(-1)), AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB), COE at consumption prices (ROW IG7a): the\n');
 fprintf(fid, '   (w_sav_T/w_sav_L)*diff(tr_H_real_gap) transfers term is dropped (no transfers in AUSPAC);\n');
 fprintf(fid, '   dbase mean of the object: raw %+.5f, net of trend %+.5f (K6 wall 1e-3).\n', mean(wb_raw(isfinite(wb_raw))), mean(wb_net(wb_ok)));
@@ -1083,8 +1084,6 @@ fprintf(fid, '\nderived (P57, REORDER_RULE_R3 — the wage-bill level''s launch 
 fprintf(fid, 'with no economics: AU_WB_L = log(AU_HH_DIR) - (NSTAR + PROD_LAB) - au_wb_l_launch, so the level is\n');
 fprintf(fid, 'zero at launch and the PF cold path''s zero-initialised lag auxiliary is consistent — P53''s K1):\n');
 fprintf(fid, '  %-28s = %+.16f\n', 'au_wb_l_launch', pval('au_wb_l_launch'));
-fprintf(fid, '   Auspac own-production share at launch: w_nm_g*G/Y* = %.4f (production 0.1154).\n', ...
-        port.w_nm_g * dbase.AU_G.data(find(isfinite(dbase.AU_G.data),1,'last')) / exp(dbase.AU_YSTAR_L.data(find(isfinite(dbase.AU_YSTAR_L.data),1,'last'))));
 fprintf(fid, '  (tau_PAYG: the LIVE alpha_tau stabiliser law IS ported — the Zimic rename\n');
 fprintf(fid, '   idiom carries it to the joint while the companion mints off the belief AR)\n');
 fprintf(fid, '\nminted PAC expectation parameters:\n');

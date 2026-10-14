@@ -525,3 +525,22 @@ hours and hours per worker. Total hours and GDP per hour are model objects and s
   shocks and reversed the efficiency shock's policy-rate sign; the growth leg on the output-gap change fixed the sign.
 
 **Verdict.** Amendment 10's verdict stands. The labour block now carries the hours margin, so GDP per hour worked can be simulated.
+
+## ✅ AMENDMENT 16 — 2026-10-14: GOVERNMENT SPENDING OUT OF HOUSEHOLDS' PERMANENT INCOME (ROW SP.D1, R217); THE RECORD IS SPDL1 (register §1.-817)
+
+**What changed.** Consumption's permanent-income base (`AU_HH_YPOT`) is potential output net of the foreign-owned mining share only. It
+no longer subtracts 0.577 × current government spending (`w_nm_g`, ported from the archived reference at P52, is removed; 786
+parameters). This is the FR-BDF / ECB-BASE form. The target constant is re-estimated (−0.6472). Joint blob 263a7d0044f1.
+
+**Evidence.**
+- **The test of the consumption equation (row SP.D, §1.-814/-815):** that one term carried about 80 % of fiscal crowding-out of
+  consumption, because a temporary government-spending shock entered as a permanent income loss. Australian data, read exploratorily
+  in the aggregate form, put the government-spending coefficient at +0.5 to +1.0 against the model's 0, so households do not appear to
+  net it.
+- **Landing battery SPDL1, NO KILL** (identical to the clone's SPDC1): D0 no new failure; D1, D2′, D3, D5 PASS; D2 23/23/19 (the
+  fiscal-shock consumption cell left its band in MCE and HY, a disclosure). Mini: no new LR failure.
+- **Effects:** fiscal-shock consumption now rises first (+0.11 % in R0 and HY, +0.21 % in MCE), as in FR-BDF, then falls by about
+  0.12 % (was −0.55 %), short of the class's late trough (disclosure 23). The GDP multiplier is unchanged in R0 and HY (1.15) and
+  rises in MCE (1.08 → 1.17). Monetary and terms-of-trade consumption responses move by less than 0.1 pp.
+
+**Verdict.** Amendment 10's verdict stands.

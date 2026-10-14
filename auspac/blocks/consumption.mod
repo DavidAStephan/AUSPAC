@@ -160,7 +160,6 @@ varexo
 // cherrypick resolves it against identities/model.inc:8.
 AU_Y_GAP
 AU_YSTAR_L
-AU_G
 AU_NSTAR_L    // ROW IG7a (register 1.-568): the wage-bill level's trend, trend employment + trend productivity, foreign reads
 AU_EFF_L
 AU_LSUP_L
@@ -233,7 +232,6 @@ a_yh_u
 // ⚠ M3 STAGE C C6: w_qn_c_sum IS RETIRED. AU_YH_RATIO now carries production's four-sector
 // split at the core's own bc_w_qn_* weights, so the collapsed sum has no reader here. It
 // survives as a LOCAL in consumption.m for the seven-state pv chain alone.
-w_nm_g
 phi_fo_w_qn_m
 au_ypot_qk          // ROW N1.10: kappa_qk_m, the capital share of mining capacity (READ in consumption.m)
 au_elsqmt_launch    // ROW N1.10: launch value of AU_ELS_L - AU_QM_TREND (READ from the dbase; the au_wb_l_launch idiom)
@@ -330,7 +328,6 @@ au_hh_ypot = 1;
 rho_tau_PAYG = 0.92;  alpha_tau = 0.05;
 rho_yh_aux = 0.78;  a_yh_y = 0.12;  a_yh_u = -0.07;
 b3_c = 0.03;
-w_nm_g = 0.58;
 phi_fo_w_qn_m = 0.0826;   % P63: phi_fo*w_qn_m, the foreign-owned mining slice of the income base (READ)
 alpha_c_wb = 0.18;
 au_ypot_qk = 0.51;  au_elsqmt_launch = 0;   % ROW N1.10 placeholders -- consumption.m SETS both
@@ -858,8 +855,8 @@ model;
 
   // P52: PRIVATE DOMESTIC POTENTIAL INCOME — the level whose log-linearisation is
   // production's live c_hat income base (ln_QN_cyc − ln_QN_g)/norm_c_inc. Aggregate
-  // potential (the CES, supply block) less government OWN-PRODUCTION output
-  // (w_nm_g = production's non-market VA content of G). Units: $bn, as AU_G.
+  // potential (the CES, supply block) [superseded ROW SP.D1: no longer less government OWN-PRODUCTION output,
+  // w_nm_g removed]. Units: $bn, as AU_G.
   [name='AU_HH_YPOT']
   // P63 (R3): the phi_fo*w_qn_m mining slice (P52's disclosed absence) — production nets
   // phi_fo*w_qn_m*ln_QN_m_cyc from the log base; on the level base that is a factor
@@ -871,7 +868,10 @@ model;
   // ROW N1.10: the slice reads mining capacity RELATIVE to economy-wide effective labour. AU_QNM_CYC is mining CAPITAL against a fixed
   // exogenous trend, so after a PERMANENT economy-wide expansion it sits +kappa_qk_m % above trend for ever and the bare term reads a
   // mining boom that is not one. The subtracted term is 0 at launch (au_elsqmt_launch READ from the dbase) and constant on the bgp baseline.
-  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*(exp(AU_QNM_CYC - au_ypot_qk*(AU_ELS_L - AU_QM_TREND - au_elsqmt_launch)) - 1)) - w_nm_g*AU_G;   // ROW NL4-E2d
+  // ⭐ ROW SP.D1 (R217, register §1.-816): government spending is NO LONGER netted from permanent income. P52 subtracted w_nm_g*AU_G
+  // (production's own-production share of G), so a TEMPORARY G shock entered as a PERMANENT income loss and carried ~80 % of fiscal
+  // crowding-out of consumption (SP.D, §1.-814/-815; AU data, exploratory: households do not net it; FR-BDF and ECB-BASE do not).
+  AU_HH_YPOT = exp(AU_YSTAR_L)*(1 - phi_fo_w_qn_m*(exp(AU_QNM_CYC - au_ypot_qk*(AU_ELS_L - AU_QM_TREND - au_elsqmt_launch)) - 1));   // ROW NL4-E2d; ROW SP.D1
 
   // The O-target's structural equation (income elasticity IMPOSED at 1 — production's
   // a_c_y = 1 on the normalised base). Reads the base LAGGED, as au_pac.mod:2140

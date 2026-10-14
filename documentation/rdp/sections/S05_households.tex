@@ -141,15 +141,16 @@ $p^{M}$ the import price index (\texttt{AU\_P\_M\_L}). Its base is private domes
 %
 \begin{equation}
 Y^{P}_t = e^{y^{*}_t}\Bigl(1 - \phi_{fo}w_{\secm}\bigl(e^{\,q^{\secm}_{cyc,t} - \kappa_{qk}(els_t - \trend{q}^{\secm}_t - c_{els})} - 1\bigr)\Bigr)
-  - w_{\secnm,g}\,G_t ,
+  ,
 \label{eq:dd_households_c_ypot}
 \end{equation}
 %
 potential output $e^{y^{*}}$ net of the foreign-owned share of mining capacity above its labour-scaled trend
-($\phi_{fo}w_{\secm}$, \texttt{phi\_fo\_w\_qn\_m} $= 0.0826$) and of the non-market output of government that taxes finance
-($w_{\secnm,g}$, \texttt{w\_nm\_g} $= 0.5771$). The income elasticity $a_y$ (\texttt{au\_hh\_ypot}) is imposed at one, and the
-constant $\kappa^{c}_{0}$ (\texttt{au\_consumption\_tar\_const} $= -0.5288$) is re-estimated with each data vintage as a
-normalisation.
+($\phi_{fo}w_{\secm}$, \texttt{phi\_fo\_w\_qn\_m} $= 0.0826$). Government spending is not netted from it, as in FR-BDF and
+ECB-BASE: an earlier version subtracted government's own (non-market) output, so a temporary rise in government spending
+entered as a permanent income loss, and Australian data do not support that netting (disclosure 23). The income elasticity
+$a_y$ (\texttt{au\_hh\_ypot}) is imposed at one, and the constant $\kappa^{c}_{0}$ (\texttt{au\_consumption\_tar\_const}
+$= -0.6472$) is re-estimated with each data vintage as a normalisation.
 
 The first logarithm in \eqref{eq:dd_households_c_anchor} is the residents' real trading gain: the resident share
 $s_{res} = 1-\phi_{fo}$ (\texttt{au\_tg\_res} $= 0.3$) of the real income that mining earns when its price rises relative to
@@ -401,9 +402,9 @@ $-0.12$ per cent. All three regimes lie beyond the band's strong edge: R0 by les
 feature reference's own response, about $-0.73$ per cent, lies outside the same side. The excess is the real-rate term, which
 acts on consumption both directly and through its expectation (disclosure 11). Dwelling investment falls by about $0.99$ per cent
 in R0, $0.64$ per cent in MCE and $1.06$ per cent in HY, inside the band of $-2.5$ to $-0.64$ per cent in R0 and HY and a
-thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption is crowded out by about $0.55$ per cent in R0 and
-HY and $0.34$ per cent in MCE, inside the band of $-0.75$ to $-0.24$; because potential income nets government's non-market output, a
-rise in government consumption lowers the consumption anchor at once (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.67$ per
+thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.21$ per cent in
+MCE) and is then crowded out by about $0.12$ per cent in R0 and $0.13$ per cent in HY, short of the band of $-0.75$ to $-0.24$: because
+potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.67$ per
 cent in R0 and HY and $0.76$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
 residents' trading gain (disclosure 4).
 

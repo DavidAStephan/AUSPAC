@@ -1,4 +1,4 @@
-function sp_d_knockout(out, only)
+function sp_d_knockout(out, only, R)
 % sp_d_knockout -- ROW SP.D Tier 0 (DIAGNOSTIC, R0, the live record; post-compile parameter switches only, the model is untouched):
 % how much each term of the consumption equation moves the simulation. Variants switch a term (or a group) off; measured: the consumption
 % peak (and quarter) under eps_i, eps_g, eps_c, eps_s, eps_tot_perm (permanent ToT) and eps_wdr (permanent world demand, a level arm),
@@ -6,7 +6,8 @@ function sp_d_knockout(out, only)
 % (a level switch moves the baseline; NOT recalibrated -- deviations are what the scenario tool publishes). Token 'SP_D KNOCKOUT: DONE'.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 global M_ options_ %#ok<GVMIS,NUSED>
-R = '/Users/davidstephan/Documents/AUSPAC/auspac'; cd(fullfile(R, 'model')); addpath(R); addpath(fullfile(R, 'parity')); addpath(fullfile(R, 'probes'));
+if nargin < 3, R = '/Users/davidstephan/Documents/AUSPAC/auspac'; end   % SP.D1: a clone's auspac/ may be named
+cd(fullfile(R, 'model')); addpath(R); addpath(fullfile(R, 'parity')); addpath(fullfile(R, 'probes'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0 = M_.params; T = 200; [~, sha] = system('git hash-object consumption_joint.mod');
@@ -26,7 +27,7 @@ V = {'control (the record)', {};
      'ECB-BASE-like: no real-rate gap, no output-gap leg', z('au_c_tw_i_live', 'au_c_tw_pi_live', 'au_c_tw_i', 'au_c_tw_pi', 'b3_c');
      'government spending out of permanent income (w_nm_g = 0)', z('w_nm_g');   % SP.D part 3 (H4/H5): w_nm_g is read ONLY by AU_HH_YPOT
      'FR-BDF-like and government spending out of permanent income', z('beta_cl', 'beta_cp', 'au_c_w', 'au_c_tw_tau', 'au_c_tg', 'au_c_dsr', 'au_c_dep', 'au_c_trwb', 'alpha_c_wb', 'w_nm_g')};
-if nargin > 1, V = V([1 only], :); end   % SP.D part 3: run the control and the named variants only
+if nargin > 1 && ~isempty(only), V = V([1 only], :); elseif nargin > 1, V = V(1, :); end   % SP.D part 3: run the control and the named variants only
 A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr'};
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
 p('SP_D KNOCKOUT (R0) | consumption_joint.mod %s | %s\n', strtrim(sha), char(datetime('now','Format','yyyy-MM-dd HH:mm')));

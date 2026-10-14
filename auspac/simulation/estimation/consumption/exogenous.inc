@@ -15,7 +15,6 @@ varexo
 	AU_DSR_GAP
 	AU_EFF_L
 	AU_ELS_L
-	AU_G
 	AU_G_GAP
 	AU_HH_COR
 	AU_HH_DIR

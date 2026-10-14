@@ -356,7 +356,7 @@ The dimensions are the compiled ones Dynare solves.  The model of record compile
 73 preprocessor auxiliaries for lags beyond the first and for difference operators.
 The model of record has \textbf{414 equations}, \textbf{166 exogenous} variables (the residual of
 every behavioural equation and identity that carries one, and the exogenous drivers) and
-\textbf{787 parameters}, a count that includes the minted belief loadings and the launch and
+\textbf{786 parameters}, a count that includes the minted belief loadings and the launch and
 normalisation constants re-computed at every data vintage.  Dimensions move whenever a block lands, so
 they are read from the compiled model and checked against this paragraph by a pre-commit guard.
 Appendix~\ref{app:equations} lists every equation, Appendix~\ref{app:variables} every variable and
@@ -385,15 +385,15 @@ arms.
 \toprule
 \textbf{Shock} & \textbf{Variable} & \textbf{R0} & \textbf{MCE} & \textbf{HY} & \textbf{Class band} \\
 \midrule
-+100 bp policy rate      & GDP (\%)             & $-0.38$ & $-0.45$ & $-0.51$ & $-0.68$ to $-0.147$ \\
-(one quarter)            & Consumption (\%)     & $-0.31$ & $-0.41$ & $-0.33$ & $-0.30$ to $-0.12$ \\
-                         & CPI y/y (pp)         & $-0.12$ & $-0.16$ & $-0.17$ & $-0.157$ to $-0.054$ \\
-                         & Unemployment (pp)    & $+0.07$ & $+0.13$ & $+0.10$ & $0.11$ to $0.22$ \\
++100 bp policy rate      & GDP (\%)             & $-0.38$ & $-0.44$ & $-0.52$ & $-0.68$ to $-0.147$ \\
+(one quarter)            & Consumption (\%)     & $-0.30$ & $-0.40$ & $-0.32$ & $-0.30$ to $-0.12$ \\
+                         & CPI y/y (pp)         & $-0.12$ & $-0.15$ & $-0.17$ & $-0.157$ to $-0.054$ \\
+                         & Unemployment (pp)    & $+0.06$ & $+0.13$ & $+0.10$ & $0.11$ to $0.22$ \\
 \midrule
-Government consumption   & GDP (\%)             & $+1.15$ & $+1.08$ & $+1.15$ & $0.855$ to $1.24$ \\
-(+1\% of GDP at peak)    & Consumption (\%)     & $-0.55$ & $-0.34$ & $-0.56$ & $-0.75$ to $-0.24$ \\
-                         & CPI y/y (pp)         & $+0.19$ & $+0.17$ & $+0.18$ & $0.147$ to $0.445$ \\
-                         & Unemployment (pp)    & $-0.39$ & $-0.31$ & $-0.39$ & $-0.44$ to $-0.19$ \\
+Government consumption   & GDP (\%)             & $+1.15$ & $+1.17$ & $+1.15$ & $0.855$ to $1.24$ \\
+(+1\% of GDP at peak)    & Consumption (\%)     & $-0.12$ & $+0.21$ & $-0.13$ & $-0.75$ to $-0.24$ \\
+                         & CPI y/y (pp)         & $+0.21$ & $+0.20$ & $+0.19$ & $0.147$ to $0.445$ \\
+                         & Unemployment (pp)    & $-0.30$ & $-0.31$ & $-0.30$ & $-0.44$ to $-0.19$ \\
 \midrule
 10\% real appreciation   & GDP (\%)             & $-1.04$ & $-1.06$ & $-1.03$ & $-1.42$ to $-0.3$ \\
                          & Consumption (\%)     & $-0.10$ & $+0.10$ & $-0.10$ & $-0.9$ to $0.3$ \\
@@ -427,10 +427,12 @@ path should be read as a lower bound (disclosure~1).  Year-ended CPI inflation f
 percentage points in R0 and 0.16 in MCE, inside the band, and by about 0.17 in HY, just past its edge.
 
 \paragraph{Fiscal policy.}  Government consumption of one per cent of GDP raises GDP by about 1.15 per cent
-at its peak in R0 and HY and 1.08 per cent in MCE, crowds out consumption by about 0.55 per cent in R0
-(0.34 in MCE), lowers unemployment by about 0.39 percentage points and raises year-ended CPI inflation by
-about 0.19 points; every one of these sits inside its class band in all three regimes.  About half of the
-unemployment fall is public-sector hiring (disclosure~15).
+at its peak in R0 and HY and 1.17 per cent in MCE, lowers unemployment by about 0.30 percentage points and
+raises year-ended CPI inflation by about 0.2 points, inside their class bands in all three regimes.
+Consumption first rises, by about 0.1 per cent in R0 and HY and 0.2 per cent in MCE, and is then crowded
+out by only about 0.12 per cent in R0 and HY, less than the class's late trough of $-0.24$ to $-0.75$:
+households do not treat a temporary rise in government spending as a cut in their permanent income
+(disclosure~23).  About half of the unemployment fall is public-sector hiring (disclosure~15).
 
 \paragraph{The exchange rate.}  A ten per cent real appreciation lowers GDP by about one per cent in every
 regime, inside the class band, and lowers year-ended CPI inflation by about 0.84 percentage points, just
