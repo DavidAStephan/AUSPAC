@@ -1,4 +1,4 @@
-function sp_d_detrm(out)
+function sp_d_detrm(out, mode)
 % sp_d_detrm -- ROW SP.D3b (R220, PREREG_SP_D3b.md; Tier 0, the live record, no model change): deterministic terms in the consumption host,
 % estimated PAC-consistently (the SP.D2 h grid, sp_d_pacnls_H.mat: h re-minted at each (EC, L1)). Specs D0..D7 (COVID dummies, host constant,
 % target step 2008Q4, target trend, host-growth step, 2022 re-opening dummies); plus the long-run DOLS with a step / trend. Token 'SP_D DETRM: DONE'.
@@ -10,10 +10,17 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 fid_out = fopen(out, 'w'); p = @(varargin) fprintf(fid_out, varargin{:});
 P0 = M_.params; pv = @(n) P0(strcmp(M_.param_names, n));
 evalc('[init, ~, ~, last] = auspac_baseline(40);');
+if nargin < 2, mode = 'record'; end
+if strcmp(mode, 'nonet')   % SP.D3d (R222): the foreign-owned mining netting OUT of permanent income on history, constant re-centred on the sample
+    mf = [NaN; log(init.AU_HH_YPOT.data(1:end-1)) - init.AU_YSTAR_L.data(1:end-1)];   % log mining factor (-1); YPOT = exp(YSTAR)*factor since SP.D1
+    qq = init.dates.strings; qq = qq(:); okm = isfinite(mf); adj = mf - mean(mf(okm));   % the history starts 1997Q2, inside the constant's rangeOLS
+    init.AU_HH_OCOR_L = dseries(init.AU_HH_OCOR_L.data - adj, init.dates(1), 'AU_HH_OCOR_L');
+    init.AU_HH_TARGET = dseries(init.AU_HH_TARGET.data - adj, init.dates(1), 'AU_HH_TARGET');
+end
 [tf, ix] = ismember(HS.hn, M_.param_names); assert(all(tf));
 EC = HS.EC; L1 = HS.L1; nE = numel(EC); nL = numel(L1); ec0 = pv('au_ecm_pac_consumption'); i0 = find(abs(EC - ec0) < 1e-9); j0 = 2;
 dh = max(abs(P0(ix) - HS.H(:, i0, j0)));
-p('SP_D DETRM | record EC %.4f | h grid vs the live joint at the record point max|diff| %.2e (must be ~0: the grid belongs to this record) | %s\n', ec0, dh, char(datetime('now','Format','yyyy-MM-dd HH:mm')));
+p('SP_D DETRM [%s] | record EC %.4f | h grid vs the live joint at the record point max|diff| %.2e (must be ~0: the grid belongs to this record) | %s\n', mode, ec0, dh, char(datetime('now','Format','yyyy-MM-dd HH:mm')));
 assert(dh < 1e-9, 'sp_d_detrm: the saved h grid does not belong to the live record');
 q = init.dates.strings; q = q(:); n = numel(q); L = @(x, k) [nan(k,size(x,2)); x(1:end-k,:)]; g = @(nm) init.(nm).data;
 lc = log(g('AU_HH_COR')); dlc = [nan; diff(lc)]; gap = L(g('AU_HH_TARGET'), 1) - L(lc, 1); lag = L(dlc, 1);
