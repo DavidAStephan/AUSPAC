@@ -11,11 +11,11 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302887W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302888X` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302912L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302915V` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `make_manual_data.m`, `prepare_estimation_data.m`, `prepare_household_income.m` |
+| `A2302915V` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_tax_rate.py`, `make_manual_data.m`, `prepare_estimation_data.m`, `prepare_household_income.m` |
 | `A2302916W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302919C` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A2302924W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
+| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_tax_rate.py`, `prepare_household_income.m` |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_l2_data_extras.m` |
@@ -173,6 +173,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | file | written by | read by (auspac/) |
 |---|---|---|
 | `abs_labour_account_emp_by_division_q.csv` | *no writer found* | `emp_division_shares.m` |
+| `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |
 | `au_mortgage_rate_q.csv` | *no writer found* | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_income.m`, `auspac_baseline.m`, `auspac_bgp_rate.m` +28 |

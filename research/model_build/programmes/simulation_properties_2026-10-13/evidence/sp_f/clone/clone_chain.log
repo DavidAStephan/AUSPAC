@@ -1,31 +1,32 @@
-SP.F CLONE START 07:34:41 | record blob 4bc3108374265e8e011e04e33a209db5669aad59 | swap total = 6144.00M  used = 4913.12M  free = 1230.88M  (encrypted)
+SP.F CLONE START 07:56:03 | record blob 4bc3108374265e8e011e04e33a209db5669aad59 | swap total = 6144.00M  used = 4418.00M  free = 1726.00M  (encrypted)
 apply_SP_F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spf_clone/AUSPAC/auspac/blocks/consumption.mod
 apply_SP_F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spf_clone/AUSPAC/auspac/blocks/consumption.m
----- 07:34:57 PILOT in the clone
+---- 07:56:19 PILOT in the clone
 PILOT GATE: ALL PASS
-gate report 07:35
-clone joint blob e84705c5534827f4a68c6506e4849a8782eb6f5e
+gate report 07:57
+clone joint blob 566bed8a9f6187fe94ed3b382a61e6c2d56ef650
   au_consumption_tar_const     = -0.6472214650
 ROW SP.F tax law on the observed gap (T 126): rho 0.7757 (t 13.27) ADOPTED | alpha 0.0098 (t 0.09) anchor kept
 ROW SP.F v2: after-tax scale -0.70 x PV weight 0.147395 (beta_c 0.950, rho 0.7757) -> au_c_pvtax = au_c_tw_tau = -0.103176
 C1 var        record 414 clone 414 | added [] | removed []
 C1 varexo     record 166 clone 166 | added [] | removed []
 C1 parameters record 783 clone 784 | added ['au_c_pvtax'] | removed []
-C1 changed lines in the clone: 4 parameter assignments, 2 equation/other lines
+C1 changed lines in the clone: 4 parameter assignments, 3 equation/other lines
     +	au_c_pvtax
+    +	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+b3_c*AU_Y_GAP+alpha_c_wb*diff(A
     +	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_TAU_PAYG_GAP(-1)*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)-au_c_w*AU_YH_I
 C1 verdict: STOP (a declaration changed)
 C1: PASS (exactly au_c_pvtax added)
----- 07:37:55 recalibration + Check RC
-  S5 PASS: MUP -0.0114695966343, terminal market demand gap x100 +0.002220
-CHECK RC: PASS -- calibration fresh (model ae467672ea39, 2026-10-15 07:40:18): YUP -0.0313689303384, NADD 0.000183820284259; terminal AU_Y_GAP -0.003019 %, AU_U_GAP -0.000418 pp
+---- 07:59:16 recalibration + Check RC
+  S5 PASS: MUP -0.0114695712726, terminal market demand gap x100 +0.002220
+CHECK RC: PASS -- calibration fresh (model e1e8e1729e99, 2026-10-15 08:01:40): YUP -0.0313683960317, NADD 0.000183815822396; terminal AU_Y_GAP -0.003019 %, AU_U_GAP -0.000418 pp
 clone committed: status lines        2
----- 07:44:08 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
-CLONE SP.F                                                        -0.274 (Q 21)    0.107 (Q  2)    1.937 (Q  1)    0.109 (Q  3)    0.523 (Q 31)   -0.013 (Q200)    0.022 (Q 10)     -0.352 /  1.150     0.059     0.000 /  0.000
----- 07:44:56 export the model object (BEFORE the PF leg: a parameter was removed)
-model_facts: FRESH  mod_sha1=e84705c5534827f4a68c6506e4849a8782eb6f5e  generated=2026-10-15T07:44:59  head=e0bd342
----- 07:45:00 mini in the clone (+eps_g, eps_i, eps_s)
+---- 08:05:27 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.F                                                        -0.274 (Q 21)    0.107 (Q  2)    1.937 (Q  1)    0.109 (Q  3)    0.523 (Q 31)   -0.013 (Q200)   -0.079 (Q  3)     -0.351 /  1.150     0.059     0.000 /  0.000
+---- 08:06:14 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=566bed8a9f6187fe94ed3b382a61e6c2d56ef650  generated=2026-10-15T08:06:18  head=68caf9f
+---- 08:06:18 mini in the clone (+eps_g, eps_i, eps_s)
 LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
-   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.035558  Q(T-40)   +0.142970  Q(T)   +0.088133    FAIL MOVING
-   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.088133    FAIL MOVING
-SP.F CLONE END (lean: no clone battery) 07:52:03
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.035874  Q(T-40)   +0.143185  Q(T)   +0.088250    FAIL MOVING
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.088250    FAIL MOVING
+SP.F CLONE END (lean: no clone battery) 08:12:58

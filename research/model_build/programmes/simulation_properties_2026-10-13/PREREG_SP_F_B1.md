@@ -36,3 +36,10 @@ block's revenue and the after-tax labour-income gap read the same, now observed 
 v1 put the after-tax scale −0.70 on the BELIEF target and a tax rise raised consumption (P2 missed); the mini had one new R0 LR row (AU_KB_NM
 +0.0508). v2: the belief weight au_c_tw_tau EQUALS the live loading au_c_pvtax (−0.70 × the PV weight ≈ −0.103), so the expectation forecasts the
 same present-value term. Everything else, the bars and the kill clauses unchanged; the v1 R0 LR row must not appear (a new mini failure is a STOP).
+
+## §3 — v3 (R231, 2026-10-15), after the v2 clone STOPPED on P2 (§1.-835)
+
+v2: consistent PV form, a temporary tax rise still lifted consumption +0.022 % (the PAC expectation of the tax's reversal outweighs the slow EC; the
+references' short-run tax effect comes from current-income channels). v3 adds: the host's wage-bill leg alpha_c_wb·Δ reads AFTER-tax labour income
+AU_WT_H_REAL_GAP (= AU_WB_L + au_alpha_wth_payg·τ(−1) + res) instead of pre-tax AU_WB_L — ECB-BASE's hand-to-mouth channel on disposable labour
+income. **C1 expected:** still exactly au_c_pvtax added. Bars and kill clauses unchanged (P2: the tax-shock consumption peak ≤ 0).

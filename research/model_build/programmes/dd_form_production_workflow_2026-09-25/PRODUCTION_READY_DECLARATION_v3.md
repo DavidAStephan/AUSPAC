@@ -580,3 +580,23 @@ aggregate, as in FR-BDF. The wealth tilt (the house-price channel) stays, as in 
   terms-of-trade consumption +0.58 → +0.52 %; the fiscal response rises first (+0.11 %) and then dips to about −0.12 %.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 19 — 2026-10-15: PERSONAL INCOME TAX THROUGH AFTER-TAX INCOME (ROW SP.F, R228–R231); THE RECORD IS SPFL1 (register §1.-837)
+
+**What changed.** Personal income tax (the PAYG gap, previously mislabelled "payroll tax") reaches consumption the FR-BDF / ECB-BASE way:
+through the present value of after-tax income in the target (−0.70 × its PV weight = −0.103 on the lagged gap, replacing a separate ported
+−0.24 term), and through after-tax labour income in the host's current-income leg. Its history is the observed ABS 5206 household income-tax
+rate on compensation, replacing a synthetic series built from the output gap; its persistence (0.776) is estimated each vintage. Joint blob
+566bed8a9f61; 784 parameters.
+
+**Evidence.**
+- **Stage A (§1.-831):** the synthetic history was uncorrelated with Australian tax data (−0.11) and ten times too smooth; on observed data the
+  consumption tax loading sits at the after-tax values (host −1.1 to −1.9, long run −0.72) and the fit prefers them to −0.24.
+- **Two clone versions stopped on the purpose bar** (a tax rise raised consumption: the expectation weight in v1; the missing current-income
+  channel in v2, §1.-833/-835); v3 adds the after-tax wage-bill leg.
+- **Landing battery SPFL1, NO KILL:** D0 no new failure; D1, D2′, D3, D5 PASS; D2 23 / 23 / 19 (HY monetary consumption −0.305, just past
+  the −0.30 edge).
+- **Effects:** a 1 pp income-tax rise lowers consumption about 0.08 % at Q3 (was 0.05 %); a permanent rise carries the full after-tax effect
+  through the target; the class cells move by ≤ 0.02.
+
+**Verdict.** Amendment 10's verdict stands.

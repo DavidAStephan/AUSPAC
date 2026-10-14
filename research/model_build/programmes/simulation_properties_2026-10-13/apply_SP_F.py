@@ -63,6 +63,14 @@ assert(abs(pval('au_c_pvtax') - sf_k*(1 - pprod('beta_c'))*pval('rho_tau_PAYG')/
     'ROW SP.F: au_c_pvtax is not the after-tax scale times the PV weight of the gap under its belief law.');
 assert(pval('au_c_tw_tau') == pval('au_c_pvtax'), 'ROW SP.F v2: the belief weight must equal the live PV loading.');
 fprintf('ROW SP.F v2: after-tax scale %.2f x PV weight %.6f (beta_c %.3f, rho %.4f) -> au_c_pvtax = au_c_tw_tau = %.6f\\n', sf_k, sf_w, pprod('beta_c'), pval('rho_tau_PAYG'), pval('au_c_pvtax'));""")
+# ---- v3 (R231, §1.-836): the host's current-income leg reads AFTER-tax labour income (the ECB-BASE hand-to-mouth channel on disposable labour income)
+rep(D, "  + alpha_c_wb*diff(AU_WB_L(-1))",
+       "  // ⭐ ROW SP.F v3 (R231, register §1.-836): the wage-bill leg reads AFTER-tax labour income AU_WT_H_REAL_GAP (= AU_WB_L + au_alpha_wth_payg*\n"
+       "  // AU_TAU_PAYG_GAP(-1) + res), the current-income channel FR-BDF / ECB-BASE carry (ECB-BASE: hand-to-mouth on disposable labour income).\n"
+       "  + alpha_c_wb*diff(AU_WT_H_REAL_GAP(-1))")
+rep(D, "AU_WEALTH_GAP   // ROW SP.E: AU_WT_H_REAL_GAP, AU_PROP_H_REAL_GAP, AU_TR_H_FISC left with their legs (an unused varexo is a strict-preprocessing error)\n",
+       "AU_WEALTH_GAP   // ROW SP.E: AU_WT_H_REAL_GAP, AU_PROP_H_REAL_GAP, AU_TR_H_FISC left with their legs (an unused varexo is a strict-preprocessing error)\n"
+       "AU_WT_H_REAL_GAP   // ROW SP.F v3: back -- read by the host's after-tax wage-bill leg\n")
 if 'function out = ternary_str' not in (E.get(M) or ''):
     E[M] = E[M].rstrip('\n') + "\n\nfunction out = ternary_str(c, a, b)\n% ROW SP.F helper.\nif c, out = a; else, out = b; end\nend\n"
 if DRY: print('apply_SP_F: DRY -- all anchors found once; %s' % ', '.join(sorted(E))); sys.exit(0)

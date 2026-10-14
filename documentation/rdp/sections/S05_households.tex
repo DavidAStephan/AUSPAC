@@ -12,7 +12,7 @@ Household spending enters AUSPAC through two behavioural hosts: real consumption
 Both follow the polynomial-adjustment-cost form of \citet{tinsley1993pac} as it is used in FRB/US, FR-BDF and ECB-MC
 \citep{brayton2014frbus,lemoine2019frbdf,dubois2026frbdf,angelini2025ecbmc}: the log level of the host error-corrects towards a
 composite target, carries its own momentum, and adds an expectation of the target's future path (Appendix~\ref{app:pac}). This
-section sets out the two hosts, their targets and the auxiliary laws that close them: the household income ratio, the payroll-tax
+section sets out the two hosts, their targets and the auxiliary laws that close them: the household income ratio, the income-tax (PAYG)
 gap and the real-income anchor on the consumption side, and on the housing side the house-price gap, its equilibrium and the
 housing user cost. The consumption block of the compiled model carries twenty-seven equations (among them the laws of the shared belief
 states that every host's expectation reads, Section~\ref{sec:dd_expectations}) and the dwelling block 16. The household balance
@@ -38,7 +38,7 @@ $o_t$ & \texttt{AU\_HH\_OCOR\_L} & Household income anchor, the target's trend c
 $Y^{P}_t$ & \texttt{AU\_HH\_YPOT} & Private domestic potential income (level) \\
 $\tilde{\imath}_t,\ \tilde{\pi}_t$ & \texttt{AU\_I\_GAP}, \texttt{AU\_PI\_GAP} & Policy-rate and inflation gaps (per cent per quarter) \\
 $yh_t,\ pv^{yh}_t$ & \texttt{AU\_YH\_RATIO}, \texttt{AU\_PV\_YH} & Household income ratio gap and its belief present value \\
-$\tau^{P}_t$ & \texttt{AU\_TAU\_PAYG\_GAP} & Payroll (PAYG) tax-rate gap (fraction) \\
+$\tau^{P}_t$ & \texttt{AU\_TAU\_PAYG\_GAP} & Personal income-tax (PAYG) rate gap on compensation (fraction) \\
 $wt_t,\ tr_t,\ tr^{f}_t,\ pr_t$ & \texttt{AU\_WT\_H\_REAL\_GAP}, \ldots & Real labour, transfer, fiscal-transfer and property income gaps (fraction) \\
 $yh^{agg}_t$ & \texttt{AU\_YH\_INC\_AGG} & Share-weighted aggregate of the household income gaps \\
 $w_t$ & \texttt{AU\_WEALTH\_GAP} & Net-equity wealth gap (fraction) \\
@@ -66,7 +66,7 @@ $hd_t$ & \texttt{AU\_HD\_GAP} & Dwellings-per-capita (housing demand) gap (fract
 \Delta\ln C_t &= pe^{o}_t + \beta^{c}_{0}\bigl(c^{*}_{t-1} - \ln C_{t-1}\bigr) + \beta^{c}_{1}\,\Delta\ln C_{t-1}
   + \gamma^{c}\,\Delta o_{t-1}
   + a_{i}\,pe^{i}_t + a_{\pi}\,pe^{\pi}_t + pe^{yh}_t + a_{\tau}\,pe^{\tau}_t \notag \\
-&\quad + b^{c}_{3}\,\gap{y}_t + \alpha_{wb}\,\Delta wb_{t-1} + \alpha_{dsr}\,\Delta dsr_t + \alpha_{dep}\,\Delta dep_t
+&\quad + b^{c}_{3}\,\gap{y}_t + \alpha_{wb}\,\Delta wt_{t-1} + \alpha_{dsr}\,\Delta dsr_t + \alpha_{dep}\,\Delta dep_t
   + \alpha_{trwb}\,\Delta tr_{t-1} + \varepsilon^{c}_t ,
 \label{eq:dd_households_c_host}
 \end{align}
@@ -75,8 +75,9 @@ where $\beta^{c}_{0}$ (\texttt{au\_ecm\_pac\_consumption}) is the error-correcti
 (\texttt{au\_hh\_cor\_pac\_L1}) the momentum lag, each $pe^{k}_t$ is the expectation of target component $k$, and $\gamma^{c}$ is
 the growth-neutrality correction minted with the expectation (Appendix~\ref{app:pac}), which removes the drift the trend
 component would otherwise inject. The component weights $a_i$, $a_\pi$ and $a_\tau$ are the target's own loadings, and the
-income-ratio component enters at unit weight. The short-run terms are the contemporaneous output gap, the lagged growth of real
-labour income relative to trend, and three cash-flow legs: the changes in the debt-service and deposit-income gaps and the lagged
+income-ratio component enters at unit weight. The short-run terms are the contemporaneous output gap, the lagged growth of AFTER-TAX real
+labour income relative to trend ($wt_t$, so a personal income-tax change reaches spending at once, the current-income channel of
+ECB-BASE's hand-to-mouth households), and three cash-flow legs: the changes in the debt-service and deposit-income gaps and the lagged
 change in real transfers. Total consumption including rent follows from the identity
 %
 \begin{equation}
@@ -90,13 +91,16 @@ dwelling-services output gap $\gap{y}^{\secdw}$ at unit pass-through ($\chi_c$, 
 \paragraph{The composite target.} The target towards which consumption error-corrects is
 %
 \begin{align}
-c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_t + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \tilde{\pi}_t\bigr)
+c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_{t-1} + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \tilde{\pi}_t\bigr)
   + a_{w}\bigl(w_{t-1} - yh^{agg}_{t-1}\bigr).
 \label{eq:dd_households_c_target}
 \end{align}
 %
-It has five parts. The first is the income anchor $o_t$, an I(1) trend described below. The second is the payroll-tax gap at
-loading $a_\tau$ (\texttt{au\_c\_tw\_tau}, $-0.2387$). The third is expected income, $pv^{yh}_t$, the discounted present value
+It has five parts. The first is the income anchor $o_t$, an I(1) trend described below. The second is the personal income-tax
+(PAYG) gap, entering as the present value of its effect on after-tax income, as FR-BDF and ECB-BASE treat taxes:
+$a_\tau = -0.70\times(1-\beta)\rho_\tau/(1-\beta\rho_\tau) = -0.1032$ (\texttt{au\_c\_pvtax}), where $-0.70$ is the after-tax scale on labour
+income and the second factor the gap's present-value weight, so a temporary tax change moves the target little and a permanent
+one by the full after-tax scale (disclosure 39). The third is expected income, $pv^{yh}_t$, the discounted present value
 of the household income-ratio gap under the insulated belief VAR, written into the equation as a fixed linear combination of
 lagged belief states whose coefficients are the belief VAR's own (the dominant loading, on $yh_{t-1}$, is 0.1534). The fourth is
 the real-rate term: the rate and inflation gaps load with equal and opposite weights, $a_i = -a_\pi$
@@ -173,7 +177,7 @@ that.\footnote{The gap-form term was built under ruling R202 and re-landed under
 in register~\S4, item 4.12. Disclosure 11 notes that scenarios which switch parameters after the baseline read the default
 no-shock path as the term's reference.}
 
-\paragraph{Auxiliary laws.} The income-ratio gap and the payroll-tax gap that the target reads are
+\paragraph{Auxiliary laws.} The income-ratio gap and the income-tax (PAYG) gap that the target reads are
 %
 \begin{equation}
 yh_t = \rho_{yh}\,yh_{t-1} + a_{yh,y}\,\gap{y}_{t-1} + a_{yh,u}\,\frac{\tilde{u}_{t-1}}{100} + \varepsilon^{yh}_t ,
@@ -182,7 +186,9 @@ yh_t = \rho_{yh}\,yh_{t-1} + a_{yh,y}\,\gap{y}_{t-1} + a_{yh,u}\,\frac{\tilde{u}
 \label{eq:dd_households_c_aux}
 \end{equation}
 %
-with $\rho_{yh} = 0.7837$, $a_{yh,y} = 0.12$, $a_{yh,u} = -0.07$, $\rho_\tau = 0.92$ and $\alpha_\tau = 0.05$, all ported. The
+with $\rho_{yh} = 0.7837$, $a_{yh,y} = 0.12$ and $a_{yh,u} = -0.07$ ported. The income-tax gap is the household income-tax rate on
+compensation of employees (ABS 5206) relative to its mean since 1995; its persistence $\rho_\tau = 0.776$ is estimated on it each
+vintage, and its output-gap loading $\alpha_\tau = 0.05$ is the reference's, the estimate being insignificant. The
 labour-income state of the host is $wb_t = \ln(COE_t/P^{C}_t) - n^{*}_t - eff_t - lsup_t + nsup_t - c_{wb}$, real compensation at
 consumption prices relative to trend effective labour, centred at zero at launch by the constant $c_{wb}$. The block also carries
 the GST-rate gap law read by the price block, an AR(1) at 0.9 with a 0.05 loading on the lagged output gap.
@@ -195,10 +201,10 @@ pe^{k}_t = h_{k,0} + \sum_{j} h_{k,j}\,z_{j,t-1},
 \end{equation}
 %
 where $z$ collects the shared belief core's states and the block's own three (the growth of the anchor, the income ratio and the
-payroll-tax gap), and the loadings $h_{k,j}$ are minted from the insulated belief VAR (\texttt{esat\_consumption}) by Dynare's PAC
+income-tax (PAYG) gap), and the loadings $h_{k,j}$ are minted from the insulated belief VAR (\texttt{esat\_consumption}) by Dynare's PAC
 machinery (Section~\ref{sec:dd_expectations}). The anchor is a component of \emph{kind dd}: its expectation forecasts the anchor's
 growth and loads only on its own lagged growth (constant 0.0060, loading 0.0214; growth-neutrality correction $\gamma^c = 0.0719$).
-The four stationary components --- the rate gap, the inflation gap, the income ratio and the payroll-tax gap --- are of
+The four stationary components --- the rate gap, the inflation gap, the income ratio and the income-tax (PAYG) gap --- are of
 \emph{kind dl}: their expectations forecast the components' future \emph{changes}, as the mining host's always did. Until
 row~DB1.4 they were of kind ll, forecasting the gaps' future \emph{levels}; on a rate shock that expectation then pulled in the
 same direction as the error correction on the full target, so the rate gap acted twice. The switch to kind dl removed that double
@@ -395,15 +401,15 @@ dwelling investment growth.
 
 The standard shocks' responses are those of Section~\ref{sec:properties}, read here for the two household hosts; every MCE and
 HY number is a deviation from that regime's own no-shock path. A 100 basis point one-quarter tightening lowers consumption by a
-trough of about $0.27$ per cent in R0, $0.36$ per cent in MCE and $0.29$ per cent in HY, against a class band of $-0.30$ to
-$-0.12$ per cent. R0 and HY lie inside the band; MCE lies beyond its strong edge by about 0.06. The
+trough of about $0.27$ per cent in R0, $0.38$ per cent in MCE and $0.30$ per cent in HY, against a class band of $-0.30$ to
+$-0.12$ per cent. R0 lies inside the band, HY at its strong edge and MCE beyond it by about 0.08. The
 feature reference's own response, about $-0.73$ per cent, lies outside the same side. The excess is the real-rate term, which
 acts on consumption both directly and through its expectation (disclosure 11). Dwelling investment falls by about $0.95$ per cent
 in R0, $0.59$ per cent in MCE and $1.01$ per cent in HY, inside the band of $-2.5$ to $-0.64$ per cent in R0 and HY and a
-thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.15$ per cent in
-MCE) and then dips to about $-0.12$ per cent in R0 and HY, short of the band of $-0.75$ to $-0.24$: because
+thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.16$ per cent in
+MCE) and then dips below zero, short of the band of $-0.75$ to $-0.24$: because
 potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.52$ per
-cent in R0 and HY and $0.59$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
+cent in R0 and HY and $0.60$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
 residents' trading gain (disclosure 4).
 
 The import-price channel shows in the open-economy shocks. A 10 per cent appreciation now raises consumption slightly, by about $0.08$
@@ -441,7 +447,7 @@ misfit of the target before 2019 that is recorded but not yet addressed (registe
 %% =========================================================================
 
 The two hosts keep the economics of the feature reference (Appendix~\ref{app:reference}) and most of its coefficients: the
-consumption target's real-rate anchor, payroll-tax leg, present value of the income ratio and wealth tilt (the labour,
+consumption target's real-rate anchor, income-tax (PAYG) leg, present value of the income ratio and wealth tilt (the labour,
 transfer and property tilts are dropped), the cash-flow legs of the host, and on the housing side the user-cost, scarcity, house-price and new-dwelling-price legs,
 the capital-gains momentum term, the house-price chain and the anchor on effective labour supply. What changes is the form. The
 reference error-corrected a de-trended (cyclical) consumption level towards an auto-regressive target in gap form; the model of record

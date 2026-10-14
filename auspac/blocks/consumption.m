@@ -297,12 +297,29 @@ dbase.res_AU_YH_RATIO = dseries(zeros(size(yh)), dbase.dates(1), 'res_AU_YH_RATI
 % gives the state an honest history (WALL 6's contribution metric is
 % |w*h|*std(state); a zero series would sit in Check J's 'state never moves'
 % blind spot) and res_c_taupayg = 0 fits the live law exactly by construction.
-taug = nan(size(ygap)); taug(okg(1)) = 0;
-for t = okg(1)+1:okg(end)
-    taug(t) = pprod('rho_tau_PAYG')*taug(t-1) + pprod('alpha_tau')*ygap(t-1);
-end
+% ⭐ ROW SP.F (R229, register §1.-832): [superseded: the synthetic recursion above] the history is the OBSERVED household income-tax rate
+% on compensation of employees (ABS 5206 SA, data/au_household_tax_rate_q.csv, built by data/build_household_tax_rate.py), as a deviation
+% from its 1995Q1+ mean. SP.F stage A: the synthetic series correlated -0.11 with it and was ~10x too smooth.
+sfT = readtable(fullfile('..', '..', 'data', 'au_household_tax_rate_q.csv'), 'TextType', 'string');
+sfq = string(dbase.dates.strings); sfq = sfq(:); [sfok, sfloc] = ismember(sfq, sfT.quarter);
+taur = nan(size(ygap)); taur(sfok) = sfT.tau_coe(sfloc(sfok));
+sfin = isfinite(taur) & (1:numel(taur))' >= find(sfq == "1995Q1", 1);
+taug = taur - mean(taur(sfin));
+% the law, ESTIMATED each vintage on the observed gap (R89: adopted iff |t| >= 1.96; otherwise the ported anchor stands)
+sft = find(sfin & [false; isfinite(taug(1:end-1))] & [false; isfinite(ygap(1:end-1))]);
+sfX = [ones(numel(sft),1) taug(sft-1) ygap(sft-1)]; sfb = sfX \ taug(sft); sfe = taug(sft) - sfX*sfb;
+sfse = sqrt(diag((sfe'*sfe/(numel(sft)-3))*inv(sfX'*sfX))); sft_rho = sfb(2)/sfse(2); sft_a = sfb(3)/sfse(3);
+sf_est = struct();   % ROW SP.F: adopted estimates leave `port` (they are not production's) and are set + reported as ESTIMATED below
+if abs(sft_rho) >= 1.96, sf_est.rho_tau_PAYG = sfb(2); port = rmfield(port, 'rho_tau_PAYG'); end
+if abs(sft_a) >= 1.96, sf_est.alpha_tau = sfb(3); port = rmfield(port, 'alpha_tau'); end
+fprintf('ROW SP.F tax law on the observed gap (T %d): rho %.4f (t %.2f) %s | alpha %.4f (t %.2f) %s\n', numel(sft), sfb(2), sft_rho, ...
+        ternary_str(abs(sft_rho) >= 1.96, 'ADOPTED', 'anchor kept'), sfb(3), sft_a, ternary_str(abs(sft_a) >= 1.96, 'ADOPTED', 'anchor kept'));
+taug(~isfinite(taug)) = 0;
 dbase.AU_TAU_PAYG_GAP = dseries(taug, dbase.dates(1), 'AU_TAU_PAYG_GAP');
-dbase.res_c_taupayg   = dseries(zeros(size(yh)), dbase.dates(1), 'res_c_taupayg');
+sf_rho = sfb(2); if ~isfield(sf_est, 'rho_tau_PAYG'), sf_rho = port.rho_tau_PAYG; end
+sf_al = sfb(3); if ~isfield(sf_est, 'alpha_tau'), sf_al = port.alpha_tau; end
+sfres = [0; taug(2:end) - sf_rho*taug(1:end-1) - sf_al*ygap(1:end-1)]; sfres(~isfinite(sfres)) = 0;   % the live law: alpha on Y_GAP(t-1)
+dbase.res_c_taupayg   = dseries(sfres, dbase.dates(1), 'res_c_taupayg');
 % rate-belief second state
 igl = [nan; dbase.AU_I_GAP.data(1:end-1)];
 dbase.AU_I_GAP_LAG    = dseries(igl, dbase.dates(1), 'AU_I_GAP_LAG');
@@ -320,6 +337,7 @@ dynare('consumption', 'nopreprocessoroutput', 'notime')
 % P57 (R3): the re-centring constant, set once the block is compiled (a parameter must exist before set_param_value).
 set_param_value('au_wb_l_launch', wb_launch);
 for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
+for fn = fieldnames(sf_est)', set_param_value(fn{1}, sf_est.(fn{1})); end   % ROW SP.F: the tax law's adopted estimates
 
 % ---- ⭑⭑⭑ M3 STAGE C: THE SHARED BELIEF CORE ------------------------------------------------
 % Its coefficients are LITERALS generated from the compiled production model into
@@ -584,7 +602,18 @@ set_param_value('au_c_tw_pi_live',  direct_pi);
 set_param_value('au_c_tw_i',   direct_i);
 set_param_value('au_c_tw_pi',  direct_pi);
 set_param_value('au_c_tw_yh',  a_c_yh);            % 1.0, NOT a_c_yh*wpv(iYH) = 0.0862
-set_param_value('au_c_tw_tau', direct_tau);
+% ⭐ ROW SP.F (R229): the belief weight is the AFTER-TAX scale (labour income taxed; SP.F stage A: host -1.12, long run -0.72, never rejecting
+% -0.70), not production's a_c_PAYG; the live target reads its PV through au_c_pvtax.
+% ⭐ v2 (R230, §1.-834): the BELIEF weight equals the live PV loading, so the expectation forecasts the SAME present-value term the target
+% carries (FR-BDF: an expectation of the PV). v1 put -0.70 on the belief target and a tax rise RAISED consumption (§1.-833).
+sf_k = -0.70;
+sf_w = (1 - pprod('beta_c')) * pval('rho_tau_PAYG') / (1 - pprod('beta_c')*pval('rho_tau_PAYG'));   % the AU_PV_YH formula on the gap's belief AR
+set_param_value('au_c_pvtax', sf_k * sf_w);
+set_param_value('au_c_tw_tau', sf_k * sf_w);
+assert(abs(pval('au_c_pvtax') - sf_k*(1 - pprod('beta_c'))*pval('rho_tau_PAYG')/(1 - pprod('beta_c')*pval('rho_tau_PAYG'))) < 1e-14 && pval('au_c_pvtax') < 0, ...
+    'ROW SP.F: au_c_pvtax is not the after-tax scale times the PV weight of the gap under its belief law.');
+assert(pval('au_c_tw_tau') == pval('au_c_pvtax'), 'ROW SP.F v2: the belief weight must equal the live PV loading.');
+fprintf('ROW SP.F v2: after-tax scale %.2f x PV weight %.6f (beta_c %.3f, rho %.4f) -> au_c_pvtax = au_c_tw_tau = %.6f\n', sf_k, sf_w, pprod('beta_c'), pval('rho_tau_PAYG'), pval('au_c_pvtax'));
 % Self-asserting: the belief legs must equal production's COMPANION values, not its live ones.
 assert(abs(pval('au_c_tw_yh') - 1.0) < 1e-12, ...
     'M2/c: the belief yh weight must be the companion a_c_yh = 1.0, not the live/PV 0.0862');
@@ -1007,6 +1036,9 @@ anchor_not_estimable(fid, 'au_ecm_pac_consumption', pval('au_ecm_pac_consumption
 anchor_not_estimable(fid, 'au_hh_cor_pac_L1', pval('au_hh_cor_pac_L1'), 'same: no native estimator in this block');   % ROW DB2.2
 fprintf(fid, '\nCALIBRATED (ROW SP.D4, R223 -- inside the AU PAC-consistent range 0.04-0.14; an R214 exception):\n');
 fprintf(fid, '  %-28s = %+.16f\n', 'au_ecm_pac_consumption', pval('au_ecm_pac_consumption'));
+fprintf(fid, '\nESTIMATED (ROW SP.F: the PAYG gap''s law on the observed ABS 5206 tax/COE gap, adopted iff |t| >= 1.96; T %d):\n', numel(sft));
+for fn = fieldnames(sf_est)', fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1})); end
+fprintf(fid, '   rho t %.2f, alpha t %.2f (not adopted -> the ported anchor, listed under PORTED)\n', sft_rho, sft_a);
 fprintf(fid, '\nPORTED (READ from auspac/ported/model_object.json — companion laws, host speeds):\n');
 for fn = fieldnames(port)'
     fprintf(fid, '  %-28s = %+.16f\n', fn{1}, pval(fn{1}));
@@ -1299,3 +1331,8 @@ bs_names = belief_state_arrival(fullfile('..', 'simulation', 'estimation', 'cons
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('consumption block: ported, minted, cherrypicked, dbase_updated saved\n');
 type('consumption_block_report.txt');
+
+function out = ternary_str(c, a, b)
+% ROW SP.F helper.
+if c, out = a; else, out = b; end
+end

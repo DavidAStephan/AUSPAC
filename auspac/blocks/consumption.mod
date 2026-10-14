@@ -191,6 +191,7 @@ res_c_taupayg
 AU_TR_H_REAL_GAP
 AU_YH_INC_AGG
 AU_WEALTH_GAP   // ROW SP.E: AU_WT_H_REAL_GAP, AU_PROP_H_REAL_GAP, AU_TR_H_FISC left with their legs (an unused varexo is a strict-preprocessing error)
+AU_WT_H_REAL_GAP   // ROW SP.F v3: back -- read by the host's after-tax wage-bill leg
 // ---- ⭐ M6 STAGE 7 STEP G2: the two cash-flow states of production's LIVE HOST
 // (au_pac.mod:2134, alpha_DSR / alpha_dep). Both are ENDOGENOUS in the joint model --
 // fiscal.mod builds them ([H13] AU_DSR_GAP, [H-dep] AU_DEP_INC_GAP) -- and varexo HERE,
@@ -246,6 +247,7 @@ au_c_tw_i
 au_c_tw_pi
 au_c_tw_yh
 au_c_tw_tau
+au_c_pvtax   // ROW SP.F: the PAYG gap's live-target loading = au_c_tw_tau x its PV weight (DERIVED in consumption.m)
 // ⭐⭐⭐ T16 / STAGE 8a RETIRED au_c_tw_yh_live / au_c_tw_u_live / au_c_tw_y_live. They were
 // the three PV shares of the SEVEN-STATE reduced form in consumption.m, and AU_PV_YH replaces
 // the whole collapse with production's own literal at unit weight (a_c_yh = a_c_pv = 1 makes
@@ -330,7 +332,7 @@ alpha_c_wb = 0.18;
 au_ypot_qk = 0.51;  au_elsqmt_launch = 0;   % ROW N1.10 placeholders -- consumption.m SETS both
 au_wb_l_launch = 0;   % placeholder — set by consumption.m to the dbase launch value of the wage-bill level (ROW IG7a (register 1.-568))
 // Placeholders only -- consumption.m SETS every one from the compiled model.
-au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.24;
+au_c_tw_i = -0.01;  au_c_tw_pi = 0.01;  au_c_tw_yh = 1.0;  au_c_tw_tau = -0.10;  au_c_pvtax = -0.10;   // ROW SP.F v2: both set in consumption.m
 au_c_tw_i_live = -0.01; au_c_tw_pi_live = 0.01;
 // STEP G placeholders -- consumption.m SETS all four from model_object.json.
 beta_cl = 0.51; beta_ct = 0.27; beta_cp = 0.09; au_c_w = 0.12;
@@ -716,7 +718,10 @@ model;
   // step's to close.
   AU_HH_TARGET_tmp = AU_HH_OCOR_L + au_c_tw_i_live*AU_I_GAP + au_c_tw_pi_live*AU_PI_GAP
                + AU_PV_YH
-               + au_c_tw_tau*AU_TAU_PAYG_GAP
+  // ⭐ ROW SP.F (R229, register §1.-832): the PAYG (personal income tax) gap enters through the PRESENT VALUE of after-tax income, the
+  // FR-BDF way: au_c_pvtax = au_c_tw_tau (-0.70, the after-tax scale) x the gap's PV weight under its belief law (consumption.m derives
+  // and asserts it), read LAGGED as AU_PV_YH's legs are. It replaces the separate contemporaneous au_c_tw_tau*AU_TAU_PAYG_GAP term.
+               + au_c_pvtax*AU_TAU_PAYG_GAP(-1)
   // ⭑⭑⭑ M6 STAGE 7 STEP G — PRODUCTION'S FOUR INCOME-COMPOSITION TILTS (au_pac.mod:2140):
   //     + a_c_w  *(wealth_gap(-1)      - yh_inc_agg(-1))
   //     + beta_cl*(wt_H_real_gap(-1)   - yh_inc_agg(-1))
@@ -790,7 +795,9 @@ model;
   // ⭑ M5 STEP E: STAYS. :2134 is yhat_au*b3_c, and b3_c carries NO /w_qn_nm fold
   // (consumption.m:91) -- the signature that separates the yhat_au legs from the yhat_nm_dem ones.
   + b3_c*AU_Y_GAP
-  + alpha_c_wb*diff(AU_WB_L(-1))
+  // ⭐ ROW SP.F v3 (R231, register §1.-836): the wage-bill leg reads AFTER-tax labour income AU_WT_H_REAL_GAP (= AU_WB_L + au_alpha_wth_payg*
+  // AU_TAU_PAYG_GAP(-1) + res), the current-income channel FR-BDF / ECB-BASE carry (ECB-BASE: hand-to-mouth on disposable labour income).
+  + alpha_c_wb*diff(AU_WT_H_REAL_GAP(-1))
   // ---- ⭐⭐⭐ M6 STAGE 7 STEP G2: production's THREE LIVE HOST CASH-FLOW LEGS (au_pac.mod:2134).
   // Until now AUSPAC had NO consumption cash-flow channel at all, while the register's own
   // b2_c->0 adjudication justified that zero by saying "the cash-flow channel remains explicit

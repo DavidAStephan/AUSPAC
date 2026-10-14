@@ -1,5 +1,5 @@
 AUSPAC PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (auspac-R0 vs certified ll R0)
-run stamp: 2026-10-14 20:49:50
+run stamp: 2026-10-15 08:25:08
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -14,16 +14,16 @@ horizon: 60 quarters from 2026Q3
 
 AUSPAC R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +1.149946 @Q2         +0.5820 @Q5        true
-  ln_C       -0.116077 @Q15        -0.3590 @Q13       true
-  ln_IB      +0.710996 @Q4         -0.4180 @Q14       false
-  ln_N       +0.352607 @Q10        +0.2740 @Q7        true
+  yhat_au    +1.149785 @Q2         +0.5820 @Q5        true
+  ln_C       +0.106835 @Q2         -0.3590 @Q13       false
+  ln_IB      +0.710948 @Q4         -0.4180 @Q14       false
+  ln_N       +0.353227 @Q10        +0.2740 @Q7        true
    ⚠ SIGN NOT SCORED: certified peak -0.0039 is below the harness floor 1e-02 — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)
-  pi_au      +0.063727 @Q3         -0.0039 @Q14       true
+  pi_au      +0.063721 @Q3         -0.0039 @Q14       true
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 6.628179 vs dC 0.089859 + dIB 0.000000 + dIH 0.076238 + dX -0.059373 - dM 0.648277 + dG 7.170352
+        dY 6.628366 vs dC 0.089873 + dIB 0.000000 + dIH 0.076203 + dX -0.059374 - dM 0.648323 + dG 7.170608
         |residual| = 6.195e-04 : true
         impact multiplier dY/dG = 0.9244
 
@@ -42,9 +42,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak +0.039230 %/q @Q12
+  policy rate  AU_I_GAP   peak +0.039292 %/q @Q12
   long rate    AU_I10Y_GAP peak +0.000060 %/q @Q6
-  unemployment AU_U_GAP   peak -0.299983 pp  @Q2
+  unemployment AU_U_GAP   peak -0.299961 pp  @Q2
 The rule REACTS: unemployment FALLS and the policy rate RISES. ⭑ DERIVED from the three
 numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and
 gate G4 falsified it while the numbers themselves stayed correct.
