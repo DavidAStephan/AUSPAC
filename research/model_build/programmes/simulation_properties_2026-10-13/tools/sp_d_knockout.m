@@ -30,7 +30,7 @@ V = {'control (the record)', {};
 % SP.D2 (R218): consistent speed variants -- EC (and L1) set WITH the h-vector and growth-neutrality term re-minted at that point (sp_d_pacnls_H.mat)
 HF = fullfile(fileparts(mfilename('fullpath')), '..', 'evidence', 'sp_d', 'sp_d_pacnls_H.mat');
 if isfile(HF), HS = load(HF); jr = 2;
-    for ecv = [0.07 0.10], ie = find(abs(HS.EC - ecv) < 1e-9, 1);
+    for ecv = [0.07 0.10 0.12], ie = find(abs(HS.EC - ecv) < 1e-9, 1);
         V(end+1, :) = {sprintf('consumption EC %.2f, h re-minted (SP.D2 PAC-consistent)', ecv), [[{'au_ecm_pac_consumption'}, HS.hn(:)']; num2cell([ecv, HS.H(:, ie, jr)'])]}; %#ok<AGROW>
     end
 end

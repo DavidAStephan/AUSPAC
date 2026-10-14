@@ -1,0 +1,46 @@
+==============================================================================
+MINI BATTERY 'SPD4C'  —  2026-10-14 16:15:13
+  arms : eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_g,eps_i,eps_s
+  regimes: R0,MCE,HY   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 62914a20643b (git blob hash, as the probe stamps it)
+  swap : total = 6144.00M  used = 4632.50M  free = 1511.50M  (encrypted)
+==============================================================================
+
+== MINI 'SPD4C': 288 s wall clock ==
+
+-- solve --
+R0 solved (41 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 5.498e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (122 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 7.773e-15 : true
+HY solved (273 s)
+
+-- verdicts per regime (wall rows only) --
+  R0      1 CONVERGING HDEP  102 PASS   39 PASS HDEP 
+  MCE     6 CONVERGING HDEP    1 FAIL MOVING   94 PASS   41 PASS HDEP 
+  HY      7 CONVERGING HDEP   94 PASS   41 PASS HDEP 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.030093  Q(T-40)   +0.138143  Q(T)   +0.084577    FAIL MOVING
+
+-- FAIL rows --
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.084577    FAIL MOVING
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [10-14 16:19] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (666 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_g,eps_i,eps_s'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_SPD4C_20261014_161513.log

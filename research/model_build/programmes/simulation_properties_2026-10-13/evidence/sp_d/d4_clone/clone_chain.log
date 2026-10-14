@@ -1,0 +1,38 @@
+SP.D4 CLONE START 16:06:04 | record blob 263a7d0044f17c32fd4c58295d1724e6188977aa | swap total = 5120.00M  used = 3772.25M  free = 1347.75M  (encrypted)
+apply_SP_D4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spd4/AUSPAC/auspac/blocks/consumption.m
+---- 16:06:19 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 16:07
+clone joint blob 62914a20643bfa3fe7e73be1fff05ebab01675b5
+  au_consumption_tar_const     = -0.6472214650
+C1 var        record 414 clone 414 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 786 clone 786 | added [] | removed []
+C1 changed lines in the clone: 51 parameter assignments, 0 equation/other lines
+C1 verdict: PASS
+C1: PASS (no declaration changes)
+---- 16:08:52 recalibration + Check RC
+  S5 PASS: MUP -0.011395422511, terminal market demand gap x100 +0.002183
+CHECK RC: PASS -- calibration fresh (model 77b9b0b1693d, 2026-10-14 16:11:15): YUP -0.0316988917246, NADD 0.000183465611058; terminal AU_Y_GAP -0.002782 %, AU_U_GAP -0.000430 pp
+clone committed: status lines        2
+---- 16:14:13 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.D4                                                       -0.284 (Q 19)    0.107 (Q  2)    1.939 (Q  1)    0.106 (Q  3)    0.579 (Q 31)    0.016 (Q 12)     -0.355 /  1.149     0.060     0.000 /  0.000
+---- 16:15:05 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=62914a20643bfa3fe7e73be1fff05ebab01675b5  generated=2026-10-14T16:15:12  head=f9b8e07
+P1 EC 0.120000 (want 0.12) | max|h - h_grid(0.12)| 5.551e-17 over 96 params
+P1: PASS
+---- 16:15:13 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.030093  Q(T-40)   +0.138143  Q(T)   +0.084577    FAIL MOVING
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.084577    FAIL MOVING
+---- 16:20:01 LANDING BATTERY SPD4C1 IN THE CLONE | swap total = 7168.00M  used = 5849.00M  free = 1319.00M  (encrypted)
+BATTERY KEY 2b0bdca85cef9d50ee0ff074182aadee20c1a629 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPD4C1.keyfiles)
+  D0: FAIL (KILL) -- 1 new failure(s)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 7 standing, 2 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: FAIL (KILL) -- HY monetary exhibit TIER 1
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0; D5 (new wall failure: HY monetary exhibit TIER 1)
+SP.D4 CLONE END 17:03:48
