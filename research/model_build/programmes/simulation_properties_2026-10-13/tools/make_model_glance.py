@@ -150,8 +150,8 @@ def lvl_or_gap(v):
     if re.search(r'_(GAP|HAT|RATIO|CYC)$', v): return 'gap'
     if re.search(r'_(L|O|TARGET|OCOR_L)$', v): return 'level'
     return ''
-KIND = {'dd': 'trend in logs: agents forecast its GROWTH (Dynare PAC kind dd)', 'dl': 'stationary gap: agents forecast its CHANGES (kind dl)',
-        'll': 'stationary gap: agents forecast its LEVEL (kind ll)', None: '(kind not declared)'}
+KIND = {'dd': 'a trend in logs: agents forecast its growth', 'dl': 'a stationary gap: agents forecast its changes',
+        'll': 'a stationary gap: agents forecast its level', None: ''}
 EQ = {e[0]: e for b in blocks for e in b['eqs']}
 def vars_in(x): return [v for v in dict.fromkeys(re.findall(r'\b(AU_\w+|pe_\w+|pac_expectation_\w+)\b', x))]
 def coefs(x): return [(n, P[n]['v'], P[n]['cls']) for n in params_in(x) if 'growth_neutrality' not in n]
@@ -218,6 +218,21 @@ def anatomy(host_eq):
     out.append('<p class="sub">The host equation, term by term:</p><div class="tablewrap"><table class="atab"><thead><tr><th>role</th><th>what it does</th><th>coefficients</th></tr></thead><tbody>%s</tbody></table></div></div>' % ''.join(hrows))
     return ''.join(out)
 
+
+SCRUB = [(", `kind dl`, since row DB1.4, §1.-754", ""), (", `kind dd`", ""), (", `kind dl`, row DB1.4", ""), (", disclosure 34", ""),
+         (" (the calibrated leg, disclosure 3)", " (a calibrated leg)"), ("the Design II target", "the target"),
+         (" is the host whose whole target is of kind `dl` (since row DB1.4 the stationary gap components of consumption, employment, business investment and prices are `dl` too, §1.-754)",
+          " has a single-component target"),
+         (" (expectation of its changes, `kind dl`, row DB1.4)", " (agents forecast its changes)"), (" (row SP.C, disclosure 35)", "")]
+def scrub(x):
+    for a, b in SCRUB: x = x.replace(a, b)
+    x = re.sub(r'\s*\(disclosures? [0-9, and]+\)', '', x); x = re.sub(r',\s*disclosures? [0-9]+', '', x)
+    x = re.sub(r'`?kind (dd|dl|ll)`?', '', x); x = re.sub(r'\b(since )?rows? [A-Z][\w.]*', '', x); x = re.sub(r'§1\.-\d+', '', x)
+    x = re.sub(r'\bR\d{2,3}\b', '', x); x = re.sub(r'\bL\d{3}[A-Z]\b', '', x)
+    x = re.sub(r'\(\s*[,;]*\s*\)', '', x); x = re.sub(r'\s+([,;.)])', r'\1', x); x = re.sub(r',\s*,', ',', x); x = re.sub(r'\(\s*,\s*', '(', x)
+    x = x.replace('CHANGES', 'changes')
+    return re.sub(r'\s{2,}', ' ', x).strip()
+
 # ---- per-block HTML
 cards = []
 nav = []
@@ -240,7 +255,7 @@ for b in blocks:
     more = b['neq'] - len(sel)
     cards.append('''<section class="block" id="%s"><header><span class="bn">%s</span><h2>%s</h2><span class="count">%d equations · %d shown</span></header>
 <p class="prose">%s</p>%s<div class="cols"><div class="eqs">%s</div><div class="pcol"><h3>Coefficients in these equations</h3>%s</div></div>
-<p class="more">%s</p></section>''' % (bid, html.escape(b['name']), html.escape(TITLE.get(b['name'], b['name'])), b['neq'], len(sel), html.escape(b['prose']), ''.join(anatomy(e) for e in b['eqs'] if is_host(e)),
+<p class="more">%s</p></section>''' % (bid, html.escape(b['name']), html.escape(TITLE.get(b['name'], b['name'])), b['neq'], len(sel), re.sub(r'`([^`]+)`', r'<code>\1</code>', html.escape(scrub(b['prose']))), ''.join(anatomy(e) for e in b['eqs'] if is_host(e)),
        ''.join(eqhtml), ptab, ('The other %d equations of this block are in the full description (§1.%d).' % (more, b['num'])) if more > 0 else ''))
 
 classcount = {}
@@ -356,7 +371,7 @@ a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <div class="wrap">
-<nav class="index" aria-label="Blocks"><span class="lab">Overview</span><a href="#map">Block map</a><a href="#regimes">Regimes and the PAC form</a><a href="#changes">Recent changes</a><a href="#prov">Where coefficients come from</a><span class="lab">Blocks</span>@@NAV@@</nav>
+<nav class="index" aria-label="Blocks"><span class="lab">Overview</span><a href="#map">Block map</a><a href="#regimes">Regimes and the PAC form</a><a href="#prov">Where coefficients come from</a><span class="lab">Blocks</span>@@NAV@@</nav>
 <main>
 <header>
 <h1>AUSPAC at a Glance</h1>
@@ -368,7 +383,7 @@ a{color:var(--accent)}
 <section id="regimes" class="two">
 <div class="panel"><h3>The PAC form every behavioural host shares</h3>
 <div class="form">Δln y = ec·(y*₋₁ − ln y₋₁) + Σ aⱼ·Δln y₋ⱼ + Σ wₖ·peₖ + short-run legs + res</div>
-<p style="margin:10px 0 0"><b>Reading each block's anatomy.</b> The target table lists every term of y*: a <span class="pill level">level</span> term is a trend in logs, a <span class="pill gap">gap</span> term is a stationary deviation, and <span class="pill driver">driver</span> marks any other input. Each component of the target has its own expectation term, of one of three kinds: forecast its growth (dd, for trends), forecast its changes (dl) or forecast its level (ll). The host table then gives each term of the dynamic equation its role: error correction, momentum, expectation, growth neutrality, or a short-run leg.</p>
+<p style="margin:10px 0 0"><b>Reading each block's anatomy.</b> The target table lists every term of y*: a <span class="pill level">level</span> term is a trend in logs, a <span class="pill gap">gap</span> term is a stationary deviation, and <span class="pill driver">driver</span> marks any other input. Each component of the target has its own expectation term: agents forecast a trend's growth, and a gap's changes or its level. The host table then gives each term of the dynamic equation its role: error correction, momentum, expectation, growth neutrality, or a short-run leg.</p>
 <p style="margin:10px 0 0">y* is a composite target: a trend part (<code>_O</code>) plus stationary gap parts (<code>_HAT</code>). Each peₖ = hₖ′z₋₁ is the host's expectation of its target part, a fixed combination of the lagged states of the block's belief VAR. ec is the error-correction speed and the aⱼ are momentum lags.</p></div>
 <div class="panel"><h3>Three expectation regimes</h3>
 <div class="regime"><span class="k">R0</span><span>Backward: every expectation comes from the belief VAR. The model is simulated from the data-launched baseline. This is the forecast and scenario mode.</span></div>
@@ -376,10 +391,8 @@ a{color:var(--accent)}
 <div class="regime" style="margin-top:8px"><span class="k">HY</span><span>Hybrid: financial markets forward, the rest backward.</span></div>
 <p class="muted" style="margin:10px 0 0;font-size:13px">MCE and HY publish deviations from their own no-shock path only.</p></div>
 </section>
-<section id="changes" class="panel"><h3>Recent changes (since the 10 October record)</h3><div class="tablewrap"><table><thead><tr><th>row</th><th>date</th><th>block</th><th>what changed</th><th>record</th></tr></thead><tbody>@@CHG@@</tbody></table></div>
-<p class="muted" style="margin:10px 0 0;font-size:13px">Older history is in the register (research/open project issues.md) and the declaration's Amendments 1–15.</p></section>
 <section id="prov" class="panel"><h3>Where the @@NP@@ coefficients come from</h3><ul class="cc">@@CC@@</ul>
-<p class="muted" style="margin:10px 0 0;font-size:13px">Estimated: on Australian data under rule R89 (|t| ≥ 1.96). Ported: the archived reference model's value. Calibrated: set from a source and disclosed. Launch constant: recomputed from the data at every vintage. Minted: belief loadings written by Dynare's PAC machinery.</p></section>
+<p class="muted" style="margin:10px 0 0;font-size:13px">Estimated: on Australian data and adopted when |t| ≥ 1.96. Ported: the archived reference model's value. Calibrated: set from a source and disclosed. Launch constant: recomputed from the data at every vintage. Minted: belief loadings written by Dynare's PAC machinery.</p></section>
 @@CARDS@@
 <p class="muted" style="font-size:12.5px">Generated by research/model_build/programmes/simulation_properties_2026-10-13/tools/make_model_glance.py from documentation/AUSPAC_MODEL_DESCRIPTION.md (model @@BLOB@@). The paper, documentation/rdp/main.pdf, carries the prose, the IRFs and the full parameter appendices.</p>
 </main></div>
