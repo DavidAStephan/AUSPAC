@@ -1,4 +1,4 @@
-function sp_d_accounting(out)
+function sp_d_accounting(out, arms, ecv)
 % sp_d_accounting -- ROW SP.D Tier 0 (R0, the live record): EXACT accounting of the consumption host under eps_i, eps_g and eps_tot_perm.
 % (A) the host: each term's deviation (shocked - no-shock), cumulated = its contribution to 100*dlog AU_HH_COR; identity residual printed.
 % (B) the target: each term of AU_HH_TARGET's deviation (the long-run level consumption error-corrects to), by term.
@@ -8,13 +8,18 @@ global M_ options_ %#ok<GVMIS,NUSED>
 R = '/Users/davidstephan/Documents/AUSPAC/auspac'; cd(fullfile(R, 'model')); addpath(R); addpath(fullfile(R, 'parity')); addpath(fullfile(R, 'probes'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
-pv = @(n) M_.params(strcmp(M_.param_names, n)); T = 200;
+if nargin < 2 || isempty(arms), arms = {'eps_i', 'eps_g', 'eps_tot_perm'}; end
+if nargin > 2 && ~isempty(ecv)   % SP.D2 / R219: the consumption EC at ecv WITH the h-vector re-minted there (sp_d_pacnls_H.mat), L1 at the record
+    HS = load(fullfile(fileparts(mfilename('fullpath')), '..', 'evidence', 'sp_d', 'sp_d_pacnls_H.mat')); ie = find(abs(HS.EC - ecv) < 1e-9, 1); assert(~isempty(ie));
+    [tf, ix] = ismember(HS.hn, M_.param_names); assert(all(tf)); M_.params(ix) = HS.H(:, ie, 2); M_.params(strcmp(M_.param_names, 'au_ecm_pac_consumption')) = ecv;
+end
+pv = @(n) M_.params(strcmp(M_.param_names, n)); T = 200;   % a SNAPSHOT, taken after any override above
 ctab = fileread(fullfile(R, 'probes', 'class_table_report.txt'));
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
-p('SP_D ACCOUNTING (R0) | %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm')));
+p('SP_D ACCOUNTING (R0) | EC %.4f | %s\n', pv('au_ecm_pac_consumption'), char(datetime('now','Format','yyyy-MM-dd HH:mm')));
 evalc('[init, innov0, exon, last] = auspac_baseline(T);'); s0 = auspac_simul_bw(init, T, innov0);
 Q = [1 2 4 6 8 12 16 20 40 100 200]; ql = arrayfun(@(q) sprintf('Q%d', q), Q, 'UniformOutput', false);
-for a = {'eps_i', 'eps_g', 'eps_tot_perm'}
+for a = arms
     sz = str2double(regexp(ctab, ['^ARM ' a{1} '\s+kind=\S+\s+exo=\{[^}]*\}\s+impulse=(\S+)'], 'tokens', 'once', 'lineanchors'));
     ex = strtrim(strsplit(char(regexp(ctab, ['^ARM ' a{1} '\s+kind=\S+\s+exo=\{([^}]*)\}'], 'tokens', 'once', 'lineanchors')), ','));
     X = innov0.data; for e = 1:numel(ex), ie = find(strcmp(exon, ex{e}), 1); X(1, ie) = X(1, ie) + sz; end
