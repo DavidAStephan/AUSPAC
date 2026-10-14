@@ -1,4 +1,4 @@
-function sp_d_pacnls(out, root)
+function sp_d_pacnls(out, root, L1grid)
 % sp_d_pacnls -- ROW SP.D2 (R218, PREREG_SP_D2.md; Tier 0, no model change): the consumption host's speeds by a PAC-CONSISTENT concentrated NLS.
 % For each (EC, L1) on a grid the block RE-MINTS the expectation (pac.update.expectation on blocks/consumption.mod, after consumption.m has run
 % in `root` -- a SCRATCH copy of auspac/, since the driver rewrites tracked artefacts), and the joint model's history of pe_ocor / pe_i_gap /
@@ -19,6 +19,7 @@ GN = 'pac_consumption_component1_pac_growth_neutrality_correction';
 hn = M_.param_names(startsWith(M_.param_names, 'h_pac_consumption_') | strcmp(M_.param_names, GN));
 ec0 = pb('au_ecm_pac_consumption'); l10 = pb('au_hh_cor_pac_L1');
 EC = unique([0.02:0.01:0.30, ec0]); L1 = [0 l10 0.05 0.10 0.15];
+if nargin > 2, L1 = unique([L1grid(:)' l10], 'stable'); end   % SP.E: a wider L1 grid (the first SP.E T0 put L1 at the 0.15 edge)
 H = nan(numel(hn), numel(EC), numel(L1));
 for i = 1:numel(EC), for j = 1:numel(L1)
     set_param_value('au_ecm_pac_consumption', EC(i)); set_param_value('au_hh_cor_pac_L1', L1(j)); evalc("pac.update.expectation('pac_consumption')");
@@ -33,7 +34,7 @@ dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 pv = @(n) M_.params(strcmp(M_.param_names, n));
 evalc('[init, ~, ~, last] = auspac_baseline(40);');
 [tf, ix] = ismember(hn, M_.param_names); assert(all(tf), 'sp_d_pacnls: h names absent from the joint: %s', strjoin(hn(~tf), ','));
-i0 = find(EC == ec0); j0 = 2; dh = max(abs(M_.params(ix) - H(:, i0, j0)));
+i0 = find(EC == ec0); j0 = find(abs(L1 - l10) < 1e-12, 1); dh = max(abs(M_.params(ix) - H(:, i0, j0)));
 p('C-H the block''s h at the record (EC, L1) vs the joint''s: max|diff| %.2e -> %s\n', dh, string(dh < 1e-9));
 q = init.dates.strings; q = q(:); n = numel(q); L = @(x, k) [nan(k,size(x,2)); x(1:end-k,:)];
 g = @(nm) init.(nm).data;
