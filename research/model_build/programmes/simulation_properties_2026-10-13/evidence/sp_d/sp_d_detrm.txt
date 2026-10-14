@@ -1,0 +1,125 @@
+SP_D DETRM | record EC 0.2006 | h grid vs the live joint at the record point max|diff| 5.55e-17 (must be ~0: the grid belongs to this record) | 2026-10-14 15:55
+host sample 1997Q4..2026Q2 (115 q); 2008Q4 = obs 47
+
+=== D0 none: T 115, SSR 2.614854e-02, BIC -931.51, residual AR(1) 0.078
+    OPTIMUM EC 0.201 (95% LR 0.130..0.280), L1 0.000; record point LR 0.20 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.76840 (se 0.14757) | t  +5.21 | anchor  +0.02650, t vs anchor  +5.03
+    dWB(-1) (alpha_c_wb)            +0.18166 (se 0.14596) | t  +1.24 | anchor  +0.18000, t vs anchor  +0.01
+    dDSR (au_c_dsr)                 -0.02619 (se 0.02937) | t  -0.89 | anchor  -0.00101, t vs anchor  -0.86
+    dDEP (au_c_dep)                 +0.04337 (se 0.06434) | t  +0.67 | anchor  +0.00050, t vs anchor  +0.67
+    dTR(-1) (au_c_trwb)             -0.31506 (se 0.21296) | t  -1.48 | anchor  +0.03094, t vs anchor  -1.62
+    theta_E at the optimum: +1.1442 (se 0.2316), t vs 1 +0.62
+
+=== D1 COVID dummies 2020Q1-2021Q4: T 115, SSR 2.170427e-03, BIC -1179.77, residual AR(1) -0.032
+    OPTIMUM EC 0.070 (95% LR 0.050..0.100), L1 0.150; record point LR 57.53 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.19566 (se 0.04952) | t  +3.95 | anchor  +0.02650, t vs anchor  +3.42
+    dWB(-1) (alpha_c_wb)            +0.04467 (se 0.06539) | t  +0.68 | anchor  +0.18000, t vs anchor  -2.07
+    dDSR (au_c_dsr)                 -0.01405 (se 0.00894) | t  -1.57 | anchor  -0.00101, t vs anchor  -1.46
+    dDEP (au_c_dep)                 +0.02234 (se 0.01958) | t  +1.14 | anchor  +0.00050, t vs anchor  +1.12
+    dTR(-1) (au_c_trwb)             -0.24404 (se 0.08444) | t  -2.89 | anchor  +0.03094, t vs anchor  -3.26
+    theta_E at the optimum: +1.1763 (se 0.0806), t vs 1 +2.19
+
+=== D2 D1 + host constant: T 115, SSR 2.050690e-03, BIC -1181.55, residual AR(1) -0.026
+    OPTIMUM EC 0.090 (95% LR 0.060..0.110), L1 0.100; record point LR 46.65 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.20812 (se 0.04899) | t  +4.25 | anchor  +0.02650, t vs anchor  +3.71
+    dWB(-1) (alpha_c_wb)            +0.06439 (se 0.06403) | t  +1.01 | anchor  +0.18000, t vs anchor  -1.81
+    dDSR (au_c_dsr)                 -0.01854 (se 0.00883) | t  -2.10 | anchor  -0.00101, t vs anchor  -1.99
+    dDEP (au_c_dep)                 +0.03372 (se 0.01942) | t  +1.74 | anchor  +0.00050, t vs anchor  +1.71
+    dTR(-1) (au_c_trwb)             -0.21371 (se 0.08694) | t  -2.46 | anchor  +0.03094, t vs anchor  -2.81
+    host constant                   +0.00125 (se 0.00047) | t  +2.66
+    theta_E at the optimum: +1.0739 (se 0.7568), t vs 1 +0.10
+
+=== D3 D1 + target step 2008Q4: T 115, SSR 1.977280e-03, BIC -1185.74, residual AR(1) 0.014
+    OPTIMUM EC 0.140 (95% LR 0.090..0.180), L1 0.050; record point LR 8.12 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.27151 (se 0.04758) | t  +5.71 | anchor  +0.02650, t vs anchor  +5.15
+    dWB(-1) (alpha_c_wb)            +0.10001 (se 0.06310) | t  +1.58 | anchor  +0.18000, t vs anchor  -1.27
+    dDSR (au_c_dsr)                 -0.01471 (se 0.00858) | t  -1.71 | anchor  -0.00101, t vs anchor  -1.60
+    dDEP (au_c_dep)                 +0.02828 (se 0.01879) | t  +1.51 | anchor  +0.00050, t vs anchor  +1.48
+    dTR(-1) (au_c_trwb)             -0.12903 (se 0.09219) | t  -1.40 | anchor  +0.03094, t vs anchor  -1.74
+    target step 2008Q4 (delta)      +0.02506 (se 0.00462) | t  +5.43   [the coefficient on EC*regressor IS the target shift]
+    theta_E at the optimum: +0.9751 (se 0.1012), t vs 1 -0.25
+
+=== D4 D1 + target trend: T 115, SSR 2.161519e-03, BIC -1175.50, residual AR(1) 0.032
+    OPTIMUM EC 0.090 (95% LR 0.040..0.140), L1 0.100; record point LR 14.38 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.23219 (se 0.04974) | t  +4.67 | anchor  +0.02650, t vs anchor  +4.14
+    dWB(-1) (alpha_c_wb)            +0.05931 (se 0.06580) | t  +0.90 | anchor  +0.18000, t vs anchor  -1.83
+    dDSR (au_c_dsr)                 -0.01293 (se 0.00914) | t  -1.41 | anchor  -0.00101, t vs anchor  -1.30
+    dDEP (au_c_dep)                 +0.01845 (se 0.02028) | t  +0.91 | anchor  +0.00050, t vs anchor  +0.89
+    dTR(-1) (au_c_trwb)             -0.23643 (se 0.09389) | t  -2.52 | anchor  +0.03094, t vs anchor  -2.85
+    target trend per q (tau)        +0.00021 (se 0.00017) | t  +1.24   [the coefficient on EC*regressor IS the target shift]
+    theta_E at the optimum: +1.1897 (se 0.0779), t vs 1 +2.44
+
+=== D5 D1 + target step + trend: T 115, SSR 1.974786e-03, BIC -1181.14, residual AR(1) 0.007
+    OPTIMUM EC 0.130 (95% LR 0.070..0.180), L1 0.050; record point LR 5.74 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.26166 (se 0.04837) | t  +5.41 | anchor  +0.02650, t vs anchor  +4.86
+    dWB(-1) (alpha_c_wb)            +0.09587 (se 0.06338) | t  +1.51 | anchor  +0.18000, t vs anchor  -1.33
+    dDSR (au_c_dsr)                 -0.01618 (se 0.00899) | t  -1.80 | anchor  -0.00101, t vs anchor  -1.69
+    dDEP (au_c_dep)                 +0.03191 (se 0.02056) | t  +1.55 | anchor  +0.00050, t vs anchor  +1.53
+    dTR(-1) (au_c_trwb)             -0.14329 (se 0.09293) | t  -1.54 | anchor  +0.03094, t vs anchor  -1.87
+    target step 2008Q4 (delta)      +0.02678 (se 0.00777) | t  +3.44   [the coefficient on EC*regressor IS the target shift]
+    target trend per q (tau)        -0.00007 (se 0.00018) | t  -0.41   [the coefficient on EC*regressor IS the target shift]
+    theta_E at the optimum: +0.9467 (se 0.1475), t vs 1 -0.36
+
+=== D6 D1 + host-growth step 2008Q4: T 115, SSR 2.007692e-03, BIC -1183.99, residual AR(1) 0.025
+    OPTIMUM EC 0.130 (95% LR 0.090..0.170), L1 0.050; record point LR 9.04 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.26472 (se 0.04795) | t  +5.52 | anchor  +0.02650, t vs anchor  +4.97
+    dWB(-1) (alpha_c_wb)            +0.09744 (se 0.06365) | t  +1.53 | anchor  +0.18000, t vs anchor  -1.30
+    dDSR (au_c_dsr)                 -0.01556 (se 0.00864) | t  -1.80 | anchor  -0.00101, t vs anchor  -1.68
+    dDEP (au_c_dep)                 +0.02952 (se 0.01894) | t  +1.56 | anchor  +0.00050, t vs anchor  +1.53
+    dTR(-1) (au_c_trwb)             -0.15424 (se 0.09217) | t  -1.67 | anchor  +0.03094, t vs anchor  -2.01
+    host growth step 2008Q4         +0.00301 (se 0.00064) | t  +4.70
+    theta_E at the optimum: +1.0199 (se 0.1024), t vs 1 +0.19
+
+=== D7 D1 + re-opening dummies 2022Q1-Q4: T 115, SSR 2.164313e-03, BIC -1161.11, residual AR(1) 0.018
+    OPTIMUM EC 0.070 (95% LR 0.050..0.100), L1 0.100; record point LR 57.54 (chi2(2) 5.99)
+    Y_GAP (b3_c)                    +0.20062 (se 0.05958) | t  +3.37 | anchor  +0.02650, t vs anchor  +2.92
+    dWB(-1) (alpha_c_wb)            +0.05284 (se 0.06953) | t  +0.76 | anchor  +0.18000, t vs anchor  -1.83
+    dDSR (au_c_dsr)                 -0.01416 (se 0.01039) | t  -1.36 | anchor  -0.00101, t vs anchor  -1.27
+    dDEP (au_c_dep)                 +0.02221 (se 0.02269) | t  +0.98 | anchor  +0.00050, t vs anchor  +0.96
+    dTR(-1) (au_c_trwb)             -0.24426 (se 0.10892) | t  -2.24 | anchor  +0.03094, t vs anchor  -2.53
+    re-opening dummies 2022Q1-Q4: +0.0026 +0.0018 -0.0005 +0.0010  (t +0.49 +0.31 -0.08 +0.19 )
+    theta_E at the optimum: +1.1715 (se 0.0776), t vs 1 +2.21
+
+BIC relative to D1 (negative = preferred): D0 +248.26 | D1 +0.00 | D2 -1.78 | D3 -5.97 | D4 +4.27 | D5 -1.37 | D6 -4.22 | D7 +18.66
+
+LONG RUN {rate gaps} FULL: DOLS of lnC - OCOR_L, 112 q, s 0.03422, residual AR(1) 0.839
+    I_GAP           -0.03900 (se 0.01693) | t  -2.30
+    PI_GAP          -0.01095 (se 0.02564) | t  -0.43
+
+LONG RUN {rate gaps} EX-2020/21: DOLS of lnC - OCOR_L, 104 q, s 0.03012, residual AR(1) 0.943
+    I_GAP           -0.06319 (se 0.01674) | t  -3.78
+    PI_GAP          -0.00021 (se 0.02661) | t  -0.01
+
+LONG RUN {rate gaps + step 2008Q4} FULL: DOLS of lnC - OCOR_L, 112 q, s 0.02420, residual AR(1) 0.730
+    I_GAP           +0.02260 (se 0.01678) | t  +1.35
+    PI_GAP          -0.01421 (se 0.01453) | t  -0.98
+    step 2008Q4     +0.07291 (se 0.01163) | t  +6.27
+
+LONG RUN {rate gaps + step 2008Q4} EX-2020/21: DOLS of lnC - OCOR_L, 104 q, s 0.02104, residual AR(1) 0.910
+    I_GAP           +0.00129 (se 0.01923) | t  +0.07
+    PI_GAP          -0.00863 (se 0.01673) | t  -0.52
+    step 2008Q4     +0.06498 (se 0.01164) | t  +5.58
+
+LONG RUN {rate gaps + trend} FULL: DOLS of lnC - OCOR_L, 112 q, s 0.02623, residual AR(1) 0.767
+    I_GAP           +0.01240 (se 0.02129) | t  +0.58
+    PI_GAP          -0.02366 (se 0.01420) | t  -1.67
+    trend           +0.00095 (se 0.00027) | t  +3.48
+
+LONG RUN {rate gaps + trend} EX-2020/21: DOLS of lnC - OCOR_L, 104 q, s 0.02049, residual AR(1) 0.942
+    I_GAP           -0.01109 (se 0.02119) | t  -0.52
+    PI_GAP          -0.01538 (se 0.01328) | t  -1.16
+    trend           +0.00092 (se 0.00028) | t  +3.29
+
+LONG RUN {rate gaps + step + trend} FULL: DOLS of lnC - OCOR_L, 112 q, s 0.02347, residual AR(1) 0.722
+    I_GAP           +0.02652 (se 0.01906) | t  +1.39
+    PI_GAP          -0.01845 (se 0.01358) | t  -1.36
+    step 2008Q4     +0.05299 (se 0.01609) | t  +3.29
+    trend           +0.00038 (se 0.00032) | t  +1.19
+
+LONG RUN {rate gaps + step + trend} EX-2020/21: DOLS of lnC - OCOR_L, 104 q, s 0.01913, residual AR(1) 0.929
+    I_GAP           +0.00244 (se 0.01889) | t  +0.13
+    PI_GAP          -0.01389 (se 0.01376) | t  -1.01
+    step 2008Q4     +0.03407 (se 0.01336) | t  +2.55
+    trend           +0.00056 (se 0.00033) | t  +1.70
+
+SP_D DETRM: DONE
