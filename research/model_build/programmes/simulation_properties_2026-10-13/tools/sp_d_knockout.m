@@ -36,7 +36,7 @@ if isfile(HF), HS = load(HF); jr = 2;
 end
 V(end+1, :) = {'labour, transfer and property tilts off (wealth kept; SP.E R227)', z('beta_cl', 'beta_ct', 'beta_cp')};
 if nargin > 1 && ~isempty(only), V = V([1 only], :); elseif nargin > 1, V = V(1, :); end   % SP.D part 3: run the control and the named variants only
-A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr'};
+A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr', 'eps_tax'};   % SP.F: eps_tax = the PAYG gap +1 pp on impact (res_c_taupayg +0.01)
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
 p('SP_D KNOCKOUT (R0) | consumption_joint.mod %s | %s\n', strtrim(sha), char(datetime('now','Format','yyyy-MM-dd HH:mm')));
 p('consumption peak %% (quarter) per arm | GDP peak eps_i / eps_g | u peak eps_i | no-shock consumption vs control %% @Q8 / @Q40\n');
@@ -51,6 +51,7 @@ for k = 1:size(V,1)
     for a = 1:numel(A)
         X = innov0.data;
         if strcmp(A{a}, 'eps_wdr'), ie = find(strcmp(exon, 'AU_WDR_L'), 1); X(:, ie) = X(:, ie) + 0.01;
+        elseif strcmp(A{a}, 'eps_tax'), ie = find(strcmp(exon, 'res_c_taupayg'), 1); assert(~isempty(ie)); X(1, ie) = X(1, ie) + 0.01;
         else, [sz, ex] = arm(A{a}); for e = 1:numel(ex), ie = find(strcmp(exon, ex{e}), 1); X(1, ie) = X(1, ie) + sz; end, end
         s1 = auspac_simul_bw(init, T, dseries(X, last+1, exon));
         dc = 100*(log(s1.AU_HH_COR(r).data) - log(s0.AU_HH_COR(r).data)); w = 1:40; if any(strcmp(A{a}, {'eps_tot_perm','eps_wdr'})), w = 1:200; end

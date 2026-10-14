@@ -1,0 +1,32 @@
+SP.F CLONE START 07:04:45 | record blob 4bc3108374265e8e011e04e33a209db5669aad59 | swap total = 5120.00M  used = 3614.75M  free = 1505.25M  (encrypted)
+apply_SP_F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spf_clone/AUSPAC/auspac/blocks/consumption.mod
+apply_SP_F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spf_clone/AUSPAC/auspac/blocks/consumption.m
+---- 07:05:01 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 07:06
+clone joint blob c0752e869ff96c5546372697f858c4052a79aa71
+  au_consumption_tar_const     = -0.6472214650
+ROW SP.F tax law on the observed gap (T 126): rho 0.7757 (t 13.27) ADOPTED | alpha 0.0098 (t 0.09) anchor kept
+ROW SP.F: au_c_tw_tau -0.7000 (after-tax scale), PV weight 0.147395 (beta_c 0.950, rho 0.7757) -> au_c_pvtax -0.103176
+C1 var        record 414 clone 414 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 783 clone 784 | added ['au_c_pvtax'] | removed []
+C1 changed lines in the clone: 4 parameter assignments, 2 equation/other lines
+    +	au_c_pvtax
+    +	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_TAU_PAYG_GAP(-1)*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)-au_c_w*AU_YH_I
+C1 verdict: STOP (a declaration changed)
+C1: PASS (exactly au_c_pvtax added)
+---- 07:08:28 recalibration + Check RC
+  S5 PASS: MUP -0.0114675213321, terminal market demand gap x100 +0.002302
+CHECK RC: PASS -- calibration fresh (model 3ddae1ecb26e, 2026-10-15 07:10:49): YUP -0.0313528024878, NADD 0.000186117009241; terminal AU_Y_GAP -0.002480 %, AU_U_GAP -0.000602 pp
+clone committed: status lines        2
+---- 07:13:46 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.F                                                        -0.288 (Q 20)    0.107 (Q  2)    1.937 (Q  1)   -0.118 (Q 12)    0.526 (Q 32)    0.015 (Q 12)    0.136 (Q  8)     -0.353 /  1.149     0.059     0.000 /  0.000
+---- 07:14:33 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=c0752e869ff96c5546372697f858c4052a79aa71  generated=2026-10-15T07:14:37  head=2af5bf9
+---- 07:14:37 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 424 PASS, 2 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.035576  Q(T-40)   +0.142978  Q(T)   +0.088135    FAIL MOVING
+   R0    eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.050796    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.088135    FAIL MOVING
+SP.F CLONE END (lean: no clone battery) 07:21:44
