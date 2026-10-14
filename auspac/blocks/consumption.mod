@@ -188,12 +188,9 @@ res_c_taupayg
 // AU_HH_OCOR_TARGET alone) nor equation.evaluate'd (:318, the BELIEF target). If that is
 // wrong the block aborts here and G22's option (C) -- a second consumption pass after fiscal
 // -- is required; that is the step's P1/K1 and it is the reason this comment is falsifiable.
-AU_WT_H_REAL_GAP
 AU_TR_H_REAL_GAP
-AU_PROP_H_REAL_GAP
 AU_YH_INC_AGG
-AU_TR_H_FISC
-AU_WEALTH_GAP
+AU_WEALTH_GAP   // ROW SP.E: AU_WT_H_REAL_GAP, AU_PROP_H_REAL_GAP, AU_TR_H_FISC left with their legs (an unused varexo is a strict-preprocessing error)
 // ---- ⭐ M6 STAGE 7 STEP G2: the two cash-flow states of production's LIVE HOST
 // (au_pac.mod:2134, alpha_DSR / alpha_dep). Both are ENDOGENOUS in the joint model --
 // fiscal.mod builds them ([H13] AU_DSR_GAP, [H-dep] AU_DEP_INC_GAP) -- and varexo HERE,
@@ -745,10 +742,10 @@ model;
   // gap legs above are CONTEMPORANEOUS where production's c_hat lags every regressor -- an
   // API-forced shape on the BELIEF target (a `component` appears bare) that the live target
   // inherited by mirroring. That one-lag seam is REAL, is NOT this step's, and is raised as G23.
-               + beta_cl*AU_WT_H_REAL_GAP(-1)   - beta_cl*AU_YH_INC_AGG(-1)
-               + beta_ct*AU_TR_H_REAL_GAP(-1)   - beta_ct*AU_TR_H_FISC(-1)
-                                                - beta_ct*AU_YH_INC_AGG(-1)
-               + beta_cp*AU_PROP_H_REAL_GAP(-1) - beta_cp*AU_YH_INC_AGG(-1)
+  // ⭐ ROW SP.E (R226/R227, register §1.-827/-828): the three income-composition tilts (beta_cl, beta_ct, beta_cp) are REMOVED; the
+  // WEALTH term stays (R227: it is the house-price -> consumption channel; ECB-BASE keeps wealth, eta_D 0.078). Australian data are
+  // indifferent (SP.E T0: the aggregate target fits as well, BIC -1169.30 vs -1169.13; FR-BDF fn 45). The three parameters stay declared
+  // below as reference values; the joint no longer carries them.
                + au_c_w *AU_WEALTH_GAP(-1)      - au_c_w *AU_YH_INC_AGG(-1);
 
   // The PAC host. EC on the FULL composite target (§1.-74, unchanged); speeds

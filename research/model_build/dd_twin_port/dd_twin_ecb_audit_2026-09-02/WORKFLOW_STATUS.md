@@ -682,3 +682,4 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | SP.D1 | government spending out of households' permanent income (R217) | LANDED | SPDL1 | §1.-816/-817 | 2026-10-14 | eps_g consumption −0.55 → −0.12 with an early positive lobe; record 263a7d0044f1; Amendment 16 |
 | SP.D2 | the consumption host's speeds by a PAC-consistent NLS (R218, Tier 0) | RULED | — | §1.-818..-823 | 2026-10-14 | EC 0.04–0.14 across specs (SP.D3b/D3d); R223 calibrates 0.12 (SP.D4) |
 | SP.D4 | consumption EC calibrated at 0.12 (R223) | LANDED | SPD4L1 | §1.-823..-825 | 2026-10-14 | re-judged under R224 (prose fix + one slow LR row owned); record 62914a20643b; Amendment 17 |
+| SP.E | consumption toward FR-BDF: aggregate income in the target (wealth kept), short-run legs re-estimated (R225–R227) | LANDED | SPEL1 | §1.-826..-829 | 2026-10-14 | the three income tilts dropped; the short-run set not identified (stopped at T0); record 4bc310837426; Amendment 18 |

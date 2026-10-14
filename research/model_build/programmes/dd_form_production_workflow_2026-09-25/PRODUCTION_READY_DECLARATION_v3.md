@@ -563,3 +563,20 @@ parameters). This is the FR-BDF / ECB-BASE form. The target constant is re-estim
   is now its largest move in every regime; permanent terms-of-trade consumption +0.59 → +0.58 % in R0, reached later.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 18 — 2026-10-14: CONSUMPTION'S TARGET WITH AGGREGATE INCOME AND THE WEALTH TILT (ROW SP.E, R225–R227); THE RECORD IS SPEL1 (register §1.-829)
+
+**What changed.** The consumption target drops the reference's labour, transfer and property income tilts, so income enters as an
+aggregate, as in FR-BDF. The wealth tilt (the house-price channel) stays, as in ECB-BASE. Joint blob 4bc310837426; 487 endogenous,
+414 equations, 783 parameters.
+
+**Evidence.**
+- **Estimation (SP.E T0, §1.-826):** the aggregate target fits Australian data exactly as well as the one with the tilts (BIC −1169.30
+  vs −1169.13). Re-estimating the short-run legs as a set with a lagged output gap and a free lag identifies none of them, so they stay
+  at the reference's values; that half of the request stopped at T0 under its own rule.
+- **Landing battery SPEL1, NO KILL** (lean chain: clone pilot, R0 bars and mini, then one live battery): D0 no new failure; D1, D2′,
+  D3, D5 PASS; D2 23 / 23 / 20 (HY +1).
+- **Effects:** monetary consumption −0.28 → −0.27 % in R0 and −0.32 → −0.29 % in HY, both now inside the band; permanent
+  terms-of-trade consumption +0.58 → +0.52 %; the fiscal response rises first (+0.11 %) and then dips to about −0.12 %.
+
+**Verdict.** Amendment 10's verdict stands.

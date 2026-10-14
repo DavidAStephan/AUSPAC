@@ -1,0 +1,28 @@
+SP.E CLONE START 20:03:16 | record blob 62914a20643bfa3fe7e73be1fff05ebab01675b5 | swap total = 6144.00M  used = 4736.62M  free = 1407.38M  (encrypted)
+apply_SP_E: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spe_clone/AUSPAC/auspac/blocks/consumption.mod
+apply_SP_E: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spe_clone/AUSPAC/auspac/blocks/consumption.m
+---- 20:03:29 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 20:04
+clone joint blob 4ff68228c2675a298ceebd6c3e1f5671dcf534f4
+  au_consumption_tar_const     = -0.6472214650
+C1 var        record 414 clone 414 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 786 clone 782 | added [] | removed ['au_c_w', 'beta_cl', 'beta_cp', 'beta_ct']
+C1 changed lines in the clone: 0 parameter assignments, 2 equation/other lines
+    +	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+b3_c*AU_Y_GAP+alpha_c_wb*diff(A
+    +	AU_HH_TARGET =  AU_TAU_PAYG_GAP*au_c_tw_tau+AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live;
+C1 verdict: STOP (a declaration changed)
+C1: PASS (exactly beta_cl, beta_ct, beta_cp, au_c_w removed)
+---- 20:06:54 recalibration + Check RC
+  S5 PASS: MUP -0.0119643701319, terminal market demand gap x100 +0.000260
+CHECK RC: PASS -- calibration fresh (model ba4bf8a860b8, 2026-10-14 20:09:03): YUP -0.028961105499, NADD 6.722291193e-05; terminal AU_Y_GAP -0.003681 %, AU_U_GAP +0.003767 pp
+clone committed: status lines        2
+---- 20:11:41 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.E                                                        -0.211 (Q 13)   -0.113 (Q 23)    1.937 (Q  1)    0.111 (Q  3)    0.552 (Q 26)    0.015 (Q 12)     -0.351 /  1.149     0.057     0.000 /  0.000
+---- 20:12:26 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=4ff68228c2675a298ceebd6c3e1f5671dcf534f4  generated=2026-10-14T20:12:30  head=259fa9a
+---- 20:12:30 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.055920    FAIL HDEP
+SP.E CLONE END (lean: no clone battery) 20:18:24

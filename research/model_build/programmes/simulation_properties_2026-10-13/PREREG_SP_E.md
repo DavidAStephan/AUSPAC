@@ -35,3 +35,23 @@ consumption in [−0.20, +0.25]; eps_tot_perm consumption ≥ +0.24 (the class's
 legs, h re-minted) is measured before the clone and printed beside each bar; a bar the T0 already misses is a STOP before the clone.
 **Kill clauses (landing battery):** D0 new failure, D2′, D3, D4 anticipation, D5 — any one ⇒ REVERT the live tree. Pilot not ALL PASS,
 Check RC FAIL, a NEW mini LR failure ⇒ STOP before the live chain.
+
+## §2 — amendment after T0 (2026-10-14), before any build: R226 lands (1) ONLY
+
+T0 (§1.-826) stopped (2) under the rule above. The principal (R226): "Land (1) only, lean battery". The change: `AU_HH_TARGET_LIVE` loses its
+four income-composition legs; the five states read only by them leave the block's varexo list (AU_TR_H_REAL_GAP stays: the host's transfer leg
+reads it); the four parameters stay DECLARED in the block as reference values (their value controls in consumption.m keep running) and leave
+the joint model; consumption.m's wiring control C2 is INVERTED (the four parameters must be ABSENT from the cherrypicked model.inc). EC 0.12 and every
+short-run leg unchanged. **C1 expected:** parameters −4 (beta_cl, beta_ct, beta_cp, au_c_w), var and varexo unchanged — anything else is a STOP.
+**T0 for the bars** (`evidence/sp_e/sp_e_knockout_agg.txt`, the knock-out on the live record): eps_i consumption −0.211 @Q13, GDP −0.351,
+u +0.057; eps_g GDP 1.150; eps_s +0.111; eps_tot_perm +0.552 — every §1 bar holds at T0. The target level rises by the composition legs'
+sample mean (+0.0066) at launch; the recalibration absorbs it (disclosed).
+
+## §3 — amendment (2026-10-14), R227: the WEALTH term stays
+
+During the live chain of §2 the principal ruled (R227) that the wealth term au_c_w stays — it is the house-price → consumption channel (ECB-BASE
+keeps wealth; FR-BDF has none). The §2 live chain was STOPPED before its battery and the live tree restored to 62914a20 (no landing). The change
+is now: the THREE income-composition tilts (β_cl, β_ct, β_cp) leave AU_HH_TARGET_LIVE; AU_WT_H_REAL_GAP, AU_PROP_H_REAL_GAP, AU_TR_H_FISC
+leave the block's varexo list; C2 asserts the three absent and au_c_w present. **C1 expected:** parameters −3 (beta_cl, beta_cp, beta_ct).
+Bars as §1; their T0 is the knock-out with the three tilts off on the live record (`evidence/sp_e/sp_e_knockout_agg3.txt`), measured before
+the clone. Same lean battery.

@@ -1,57 +1,57 @@
 SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
-run 2026-10-14 18:30:25 | model sha1 62914a20643bfa3fe7e73be1fff05ebab01675b5 | consumption_joint.mod md5 77b9b0b1693d8627afec4d6d4faf5a51 | consumption_joint_mce.mod md5 66efda0c8a19f1d0ddac318ba5432f5e | calibration md5 77b9b0b1693d8627afec4d6d4faf5a51 (FRESH) | class table 2026-10-14 17:45:08
+run 2026-10-14 21:47:20 | model sha1 4bc3108374265e8e011e04e33a209db5669aad59 | consumption_joint.mod md5 85a5a3f0739f616be2039724c9b0779c | consumption_joint_mce.mod md5 414976b541a5219133e755bc63944ddc | calibration md5 85a5a3f0739f616be2039724c9b0779c (FRESH) | class table 2026-10-14 21:03:40
 spec auspac/scenario/specs/EXAMPLE_policy_rate_MCE_partial.json sha256 e5cf8ddb5127cb07836d7374531743e3080a82a3be561b255954e4bc5ec6fccd
 REGIME MCE -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is a PARTIALLY CREDIBLE ANNOUNCEMENT, credibility 0.5, from 2026Q3 (K = 4 one-quarter perfect-foresight problems: each quarter's value is delivered, and agents expect 0.5 x the announced instrument path for the quarters still to come; 0 = a sequence of surprises, 1 = announced; register §1.-783); the ANNOUNCED twin on the same baseline is deviations_announced.csv and the C-SEQ block below is their difference.
 baseline (auspac_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair ref (legs off) | launch 2026Q2 | T 200 | H 40 | beliefs partnered
 leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 0.00e+00 | partner res_bs_i_gap
-WALLS: S2 1 | S3 1 | S4 1 | RELRES max 1.31e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.4102 @Q7 vs class table -0.4102) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 3.01e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.4025 @Q7 vs class table -0.4025) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
 C-SEQ (no bar): ANNOUNCED minus PARTIAL (c = 0.5), same conditioned levels, different expectations          Q1       Q4       Q8      Q12   | max |diff| (@Q)
-  gdp_pct                           -0.0024  -0.0123  -0.0057  -0.0003   |   -0.0123 @Q4
-  consumption_pct                   -0.0032  -0.0061  -0.0049  -0.0037   |   -0.0064 @Q3
-  business_investment_pct           -0.0079  -0.0559  -0.0365  -0.0039   |   -0.0587 @Q5
-  dwelling_investment_pct           -0.0009  -0.0027  +0.0022  +0.0007   |   -0.0032 @Q3
-  govt_consumption_pct              +0.0000  -0.0000  -0.0001  -0.0003   |   -0.0007 @Q34
+  gdp_pct                           -0.0023  -0.0120  -0.0056  -0.0002   |   -0.0120 @Q4
+  consumption_pct                   -0.0029  -0.0055  -0.0043  -0.0033   |   -0.0058 @Q3
+  business_investment_pct           -0.0080  -0.0559  -0.0367  -0.0042   |   -0.0588 @Q5
+  dwelling_investment_pct           -0.0009  -0.0027  +0.0022  +0.0007   |   -0.0031 @Q3
+  govt_consumption_pct              +0.0000  -0.0000  -0.0001  -0.0003   |   -0.0007 @Q35
   govt_investment_pct               +0.0000  -0.0000  -0.0004  -0.0011   |   -0.0017 @Q18
-  exports_pct                       -0.0014  -0.0111  -0.0034  +0.0016   |   -0.0111 @Q4
-  imports_pct                       -0.0033  -0.0141  -0.0101  -0.0035   |   -0.0145 @Q5
-  unemployment_rate_pp              +0.0007  +0.0036  +0.0019  -0.0005   |   +0.0036 @Q5
-  unemployment_gap_pp               +0.0007  +0.0036  +0.0019  -0.0005   |   +0.0036 @Q5
+  exports_pct                       -0.0014  -0.0112  -0.0035  +0.0016   |   -0.0112 @Q4
+  imports_pct                       -0.0031  -0.0138  -0.0097  -0.0033   |   -0.0141 @Q5
+  unemployment_rate_pp              +0.0007  +0.0035  +0.0018  -0.0005   |   +0.0035 @Q5
+  unemployment_gap_pp               +0.0007  +0.0035  +0.0018  -0.0005   |   +0.0035 @Q5
   cpi_inflation_qtr_pp              -0.0007  -0.0013  +0.0005  +0.0011   |   -0.0015 @Q3
-  cpi_inflation_yy_pp               -0.0007  -0.0047  -0.0007  +0.0041   |   -0.0049 @Q5
-  policy_rate_ann_pp                +0.0000  -0.0000  -0.0016  -0.0011   |   -0.0016 @Q9
+  cpi_inflation_yy_pp               -0.0007  -0.0047  -0.0006  +0.0041   |   -0.0049 @Q5
+  policy_rate_ann_pp                +0.0000  -0.0000  -0.0015  -0.0011   |   -0.0016 @Q9
   policy_rate_qtr_pp                +0.0000  -0.0000  -0.0004  -0.0003   |   -0.0004 @Q9
-  real_exchange_rate_pct            -0.0194  -0.0254  -0.0081  +0.0006   |   -0.0315 @Q3
-  i10y_ann_pp                       +0.0312  +0.0000  +0.0001  +0.0003   |   +0.0312 @Q1
-  nominal_gdp_pct                   -0.0030  -0.0155  -0.0106  -0.0022   |   -0.0162 @Q5
-  nfa_gdp_pp                        -0.0052  -0.0043  -0.0115  -0.0123   |   -0.0128 @Q10
-  employment_pct                    -0.0007  -0.0041  -0.0029  -0.0002   |   -0.0043 @Q5
-  total_hours_pct                   -0.0009  -0.0062  -0.0051  -0.0008   |   -0.0068 @Q5
-  gdp_per_hour_pct                  -0.0015  -0.0061  -0.0006  +0.0005   |   -0.0061 @Q4
-  output_gap_pp                     -0.0024  -0.0117  -0.0045  +0.0011   |   -0.0117 @Q4
+  real_exchange_rate_pct            -0.0194  -0.0254  -0.0082  +0.0005   |   -0.0315 @Q3
+  i10y_ann_pp                       +0.0314  +0.0001  +0.0002  +0.0003   |   +0.0314 @Q1
+  nominal_gdp_pct                   -0.0029  -0.0152  -0.0103  -0.0021   |   -0.0159 @Q5
+  nfa_gdp_pp                        -0.0052  -0.0042  -0.0113  -0.0121   |   -0.0125 @Q10
+  employment_pct                    -0.0007  -0.0040  -0.0028  -0.0001   |   -0.0042 @Q5
+  total_hours_pct                   -0.0009  -0.0060  -0.0050  -0.0007   |   -0.0066 @Q5
+  gdp_per_hour_pct                  -0.0014  -0.0060  -0.0006  +0.0005   |   -0.0060 @Q4
+  output_gap_pp                     -0.0023  -0.0114  -0.0043  +0.0012   |   -0.0114 @Q4
 
 DEVIATIONS from the regime's own no-shock path (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
-  gdp_pct                           -0.0424  -0.1222  -0.3207  -0.4741  -0.3984  -0.2569  -0.1266   |   -0.4741 @Q8
-  consumption_pct                   -0.0674  -0.1325  -0.2433  -0.3781  -0.4383  -0.4441  -0.2915   |   -0.4563 @Q16
-  business_investment_pct           -0.0967  -0.3623  -1.1053  -2.0288  -1.7760  -0.8739  -0.0963   |   -2.0383 @Q9
-  dwelling_investment_pct           -0.0254  -0.0795  -0.4928  -0.2862  -0.0488  -0.0539  -0.0171   |   -0.6330 @Q5
-  govt_consumption_pct              +0.0000  +0.0000  -0.0001  -0.0026  -0.0096  -0.0306  -0.0690   |   -0.0690 @Q40
-  govt_investment_pct               +0.0000  -0.0000  -0.0005  -0.0086  -0.0329  -0.0962  -0.0926   |   -0.1136 @Q26
-  exports_pct                       -0.0219  -0.0930  -0.2566  -0.3732  -0.2759  -0.0786  -0.0007   |   -0.3732 @Q8
-  imports_pct                       -0.0556  -0.1448  -0.3691  -0.6303  -0.6229  -0.4704  -0.2308   |   -0.6414 @Q9
-  unemployment_rate_pp              +0.0115  +0.0335  +0.0913  +0.1457  +0.1123  +0.0119  -0.0005   |   +0.1457 @Q8
-  unemployment_gap_pp               +0.0115  +0.0335  +0.0913  +0.1457  +0.1123  +0.0119  -0.0005   |   +0.1457 @Q8
-  cpi_inflation_qtr_pp              -0.0119  -0.0235  -0.0417  -0.0286  +0.0114  +0.0208  +0.0008   |   -0.0452 @Q5
-  cpi_inflation_yy_pp               -0.0119  -0.0354  -0.1111  -0.1553  -0.0094  +0.0927  +0.0044   |   -0.1684 @Q7
-  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.7510  +0.5583  +0.3600  +0.1472   |   +1.0000 @Q1
-  policy_rate_qtr_pp                +0.2500  +0.2500  +0.2500  +0.1877  +0.1396  +0.0900  +0.0368   |   +0.2500 @Q1
-  real_exchange_rate_pct            -0.3031  -0.5404  -0.8677  -1.0304  -0.8327  -0.4558  -0.1804   |   -1.0388 @Q7
-  i10y_ann_pp                       +0.4195  +0.4075  +0.3857  +0.3064  +0.2483  +0.1703  +0.0633   |   +0.4195 @Q1
-  nominal_gdp_pct                   -0.0524  -0.1455  -0.3990  -0.6930  -0.6514  -0.3769  -0.1051   |   -0.7008 @Q9
-  nfa_gdp_pp                        -0.0814  -0.1146  -0.1755  -0.4642  -0.7507  -1.0144  -0.9688   |   -1.0499 @Q26
-  employment_pct                    -0.0120  -0.0355  -0.1016  -0.1851  -0.1663  -0.0440  +0.0003   |   -0.1877 @Q9
-  total_hours_pct                   -0.0158  -0.0490  -0.1505  -0.2989  -0.2820  -0.1107  -0.0140   |   -0.3068 @Q9
-  gdp_per_hour_pct                  -0.0267  -0.0732  -0.1701  -0.1752  -0.1164  -0.1462  -0.1126   |   -0.2043 @Q6
-  output_gap_pp                     -0.0420  -0.1201  -0.3100  -0.4331  -0.3303  -0.1606  -0.0357   |   -0.4409 @Q7
+  gdp_pct                           -0.0412  -0.1194  -0.3149  -0.4646  -0.3886  -0.2499  -0.1239   |   -0.4651 @Q7
+  consumption_pct                   -0.0639  -0.1251  -0.2278  -0.3498  -0.4053  -0.4146  -0.2774   |   -0.4240 @Q16
+  business_investment_pct           -0.0976  -0.3641  -1.1088  -2.0371  -1.7904  -0.8956  -0.1112   |   -2.0481 @Q9
+  dwelling_investment_pct           -0.0251  -0.0789  -0.4921  -0.2862  -0.0495  -0.0549  -0.0177   |   -0.6325 @Q5
+  govt_consumption_pct              +0.0000  +0.0000  -0.0001  -0.0026  -0.0096  -0.0308  -0.0700   |   -0.0700 @Q40
+  govt_investment_pct               +0.0000  -0.0000  -0.0005  -0.0087  -0.0330  -0.0969  -0.0944   |   -0.1148 @Q27
+  exports_pct                       -0.0221  -0.0934  -0.2580  -0.3760  -0.2796  -0.0821  -0.0015   |   -0.3760 @Q8
+  imports_pct                       -0.0539  -0.1412  -0.3611  -0.6149  -0.6047  -0.4541  -0.2228   |   -0.6248 @Q9
+  unemployment_rate_pp              +0.0112  +0.0327  +0.0895  +0.1426  +0.1090  +0.0101  -0.0012   |   +0.1426 @Q8
+  unemployment_gap_pp               +0.0112  +0.0327  +0.0895  +0.1426  +0.1090  +0.0101  -0.0012   |   +0.1426 @Q8
+  cpi_inflation_qtr_pp              -0.0119  -0.0234  -0.0414  -0.0281  +0.0116  +0.0206  +0.0007   |   -0.0447 @Q5
+  cpi_inflation_yy_pp               -0.0119  -0.0353  -0.1103  -0.1534  -0.0081  +0.0922  +0.0042   |   -0.1666 @Q7
+  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.7522  +0.5608  +0.3635  +0.1499   |   +1.0000 @Q1
+  policy_rate_qtr_pp                +0.2500  +0.2500  +0.2500  +0.1880  +0.1402  +0.0909  +0.0375   |   +0.2500 @Q1
+  real_exchange_rate_pct            -0.3038  -0.5416  -0.8696  -1.0332  -0.8372  -0.4629  -0.1851   |   -1.0413 @Q7
+  i10y_ann_pp                       +0.4219  +0.4100  +0.3884  +0.3094  +0.2513  +0.1730  +0.0650   |   +0.4219 @Q1
+  nominal_gdp_pct                   -0.0510  -0.1424  -0.3923  -0.6807  -0.6376  -0.3659  -0.0998   |   -0.6878 @Q9
+  nfa_gdp_pp                        -0.0815  -0.1144  -0.1738  -0.4583  -0.7419  -1.0076  -0.9768   |   -1.0483 @Q27
+  employment_pct                    -0.0117  -0.0347  -0.0995  -0.1813  -0.1618  -0.0409  +0.0016   |   -0.1836 @Q9
+  total_hours_pct                   -0.0153  -0.0479  -0.1475  -0.2927  -0.2745  -0.1048  -0.0112   |   -0.3001 @Q9
+  gdp_per_hour_pct                  -0.0258  -0.0716  -0.1674  -0.1719  -0.1142  -0.1451  -0.1127   |   -0.2010 @Q6
+  output_gap_pp                     -0.0407  -0.1173  -0.3042  -0.4234  -0.3201  -0.1526  -0.0310   |   -0.4319 @Q7
 Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 
 DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)
@@ -77,7 +77,7 @@ DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the l
 20. The R0 10-year yield does not move on impact of a rate shock (0.00 pp @Q1 on +100 bp) and turns marginally negative late (-0.005 pp @Q30): the insulated belief VAR's properties (a closed item), not a comparator artefact; the comparator's rule-off holds feed the belief partner the open-loop path since IR5.1 (§1.-721).
 21. Announced rate rises (MCE, HY): business investment falls before the rise arrives (-2.1 % by Q16 on +100 bp announced for Q20, MCE) because the user cost reads the forward 10-year yield (§1.-723).
 22. A demand shock lowers potential output slightly for a while (a +1 % of GDP consumption shock: potential -0.02 % @Q21 R0, -0.03 HY, -0.01 MCE) through transitory capital crowd-out by the higher rate (§1.-723).
-23. Households' permanent income does NOT net government spending (row SP.D1, R217, §1.-816/-817; FR-BDF and ECB-BASE do not net it, and Australian data, read exploratorily, do not support netting). A government-consumption rise therefore leaves the consumption anchor unchanged: consumption first rises (+0.11 % in R0 and HY @Q2, +0.17 % in MCE @Q4) and then dips only slightly below zero (about -0.08 % in R0, Q16-Q40; with the consumption speed at 0.12 since row SP.D4), far short of the class's late trough of -0.24 to -0.75 (the eps_g consumption cell is OUTSIDE in all three regimes) (§1.-825). Until 2026-10-14 the base subtracted 0.577 x current G (P52, ported from the archived reference) and that one term carried ~80 % of the crowding-out (-0.55 % [superseded]). A SUSTAINED government-consumption rise now crowds out consumption only through taxes and interest rates: on the comparator's sustained arm consumption is -0.32 % at Q99 in R0 (was -0.96 %) and RISES in MCE (peak +0.48 % @Q8).
+23. Households' permanent income does NOT net government spending (row SP.D1, R217, §1.-816/-817; FR-BDF and ECB-BASE do not net it, and Australian data, read exploratorily, do not support netting). A government-consumption rise therefore leaves the consumption anchor unchanged: consumption first rises (+0.11 % in R0 and HY @Q2, +0.15 % in MCE @Q3) and then dips to about -0.12 % in R0 and HY @Q15 (with the consumption speed at 0.12 since row SP.D4 and the income-composition tilts dropped since row SP.E), far short of the class's late trough of -0.24 to -0.75 (the eps_g consumption cell is OUTSIDE in all three regimes) (§1.-825). Until 2026-10-14 the base subtracted 0.577 x current G (P52, ported from the archived reference) and that one term carried ~80 % of the crowding-out (-0.55 % [superseded]). A SUSTAINED government-consumption rise now crowds out consumption only through taxes and interest rates: on the comparator's sustained arm consumption is -0.32 % at Q99 in R0 (was -0.96 %) and RISES in MCE (peak +0.48 % @Q8).
 24. The exchange-rate law has no long-rate leg (the reference's alpha_s_rlong port was reverted), so term-premium shocks barely move the AUD (|FX| at most 0.07-0.15 % over 40 q across the term-premium arms) (§1.-417, §1.-724).
 25. World demand moves exports only from the quarter after (inherited lagged timing; the contemporaneous coefficient was insignificant): exports 0.00 @Q1, +0.15 % @Q2 on a permanent +1 % (§1.-724).
 26. Deflators: a value-added price rise passes about 0.27 of itself to the GDP deflator on impact and 0.41 after, the nominal statistical discrepancy absorbing about half the nominal VA rise on impact (an ex-post residual of two independently built sides); fiscal arms' first-quarter jumps are a deflator composition effect plus the public wage-bill and G-netting legs (§1.-725).
@@ -92,3 +92,4 @@ DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the l
 35. The market employment host's speeds (EC 0.5034, lag 0.798, growth leg 0.231) are CARRIED from the heads host by the set rule (R214): the hours host's own joint NLS (EC 0.091 t 1.26, lag 0.241 t 2.01, growth leg on the change of the output gap 1.25 t 2.90) fails R89 as a set, so the hours speeds are NOT identified on AU data. An earlier build that adopted the identified set on market GVA growth (EC 0.066) overshot after demand shocks and lost the efficiency-shock class signs (§1.-808, §1.-810); the leg on the output-gap change is supply-neutral by construction (§1.-811, §1.-813).
 36. Row DB1.4 moved the no-shock launch path (reported under R195, not a stop): against the previous record, GDP growth at Q1 is -0.045 pp lower, the consumption level -0.22 % at Q20 and -0.17 % at Q200, GDP -0.38 % and -0.18 %; the baseline was recalibrated (YUP -0.0293, NADD -0.0030). The launch unemployment swing (disclosure 6, DB4.2) is HALVED: the no-shock unemployment rate rises +0.78 pp by Q13 from the launch quarter (it rose +1.48 pp by Q11 on the record; +0.51 pp by Q10 since row RI.G, §1.-798), with the same first-quarter profile; the momentum term is unchanged (§1.-744, §1.-754).
 37. The consumption host's error-correction speed is CALIBRATED at 0.12 (row SP.D4, R223/R224, §1.-823..-825), not the archived reference's 0.2006: estimated on Australian data with the expectation weights re-derived at each candidate speed (excluding 2020-21), it lies in 0.04-0.14 in every specification tested and 0.2006 is rejected in all but one; 0.12 is inside most intervals and is FR-BDF's. It is an exception to the set rule (R214): the momentum lag and the short-run legs are not identified and stay at the reference's values, and the speed is moved alone. Effects (R0): monetary consumption -0.30 -> -0.28 %, GDP -0.38 -> -0.35 %, unemployment +0.064 -> +0.060 pp; the efficiency shock's CPI sign now agrees with the class in R0 and HY. One long-run row converges more slowly and is accepted as a standing slow row by R224: the R0 wage-growth gap after a temporary inflation-target shock moves 0.052 over the last 40 of 200 quarters (tolerance 0.05) and settles at -0.035 by quarter 300.
+38. The consumption target carries household income as an AGGREGATE (row SP.E, R226/R227, §1.-827..-829): the reference's labour, transfer and property income tilts are dropped, as in FR-BDF; on Australian data the aggregate target fits exactly as well (BIC -1169.30 vs -1169.13) and none of the tilts is separately identified. The WEALTH tilt (au_c_w 0.1193, the house-price channel) is kept, as in ECB-BASE. Effects (R0): monetary consumption -0.28 -> -0.27 % (HY -0.32 -> -0.29 %, now inside the band), permanent terms-of-trade consumption +0.58 -> +0.52 %; the short-run legs were also re-estimated with a lagged output gap and a free lag and none is identified on Australian data, so they stay at the reference's values.

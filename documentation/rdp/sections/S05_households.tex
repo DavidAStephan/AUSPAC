@@ -91,9 +91,7 @@ dwelling-services output gap $\gap{y}^{\secdw}$ at unit pass-through ($\chi_c$, 
 %
 \begin{align}
 c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_t + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \tilde{\pi}_t\bigr)
-  + \beta_{cl}\bigl(wt_{t-1} - yh^{agg}_{t-1}\bigr)
-  + \beta_{ct}\bigl(tr_{t-1} - tr^{f}_{t-1} - yh^{agg}_{t-1}\bigr) \notag \\
-&\quad + \beta_{cp}\bigl(pr_{t-1} - yh^{agg}_{t-1}\bigr) + a_{w}\bigl(w_{t-1} - yh^{agg}_{t-1}\bigr).
+  + a_{w}\bigl(w_{t-1} - yh^{agg}_{t-1}\bigr).
 \label{eq:dd_households_c_target}
 \end{align}
 %
@@ -103,11 +101,11 @@ of the household income-ratio gap under the insulated belief VAR, written into t
 lagged belief states whose coefficients are the belief VAR's own (the dominant loading, on $yh_{t-1}$, is 0.1534). The fourth is
 the real-rate term: the rate and inflation gaps load with equal and opposite weights, $a_i = -a_\pi$
 (\texttt{au\_c\_tw\_i\_live} $= -0.0115$), so the target reads the real policy-rate gap with a semi-elasticity of about
-$-0.29$ per cent per 100 basis points. The fifth is a set of composition tilts: each of the labour, transfer, property and wealth
-gaps enters relative to the share-weighted aggregate $yh^{agg}_t$, so a common move in all the income gaps leaves the target
-unchanged and only the mix of household income matters. With labour's propensity ($\beta_{cl}$, 0.5135) below its income share,
-a wage-led shift in the mix lowers the target; the property and wealth propensities are $\beta_{cp} = 0.0937$ and
-$a_w = 0.1193$ (\texttt{au\_c\_w}), and the transfer propensity $\beta_{ct}$ is zero.
+$-0.29$ per cent per 100 basis points. The fifth is household wealth: the wealth gap enters relative to the share-weighted
+aggregate income $yh^{agg}_t$ with propensity $a_w = 0.1193$ (\texttt{au\_c\_w}), as in ECB-BASE's permanent-income
+measure. The reference also carried labour, transfer and property income tilts; they are dropped, so income enters through the
+aggregate, as in FR-BDF: on Australian data the aggregate target fits exactly as well as the one with the tilts, and the
+tilts are not separately identified (disclosure 38).
 
 The wealth gap is the household balance sheet's summary state,
 %
@@ -245,7 +243,6 @@ $\beta^{c}_{0}$ & \texttt{au\_ecm\_pac\_consumption} & 0.12 & calibrated inside 
 $\beta^{c}_{1}$ & \texttt{au\_hh\_cor\_pac\_L1} & 0.01 & ported; not estimable in the block \\
 $a_i = -a_\pi$ & \texttt{au\_c\_tw\_i\_live} & $-0.0115$ & calibrated to FR-BDF (ruling R155) \\
 $a_\tau$ & \texttt{au\_c\_tw\_tau} & $-0.2387$ & ported (by value) \\
-$\beta_{cl},\ \beta_{ct},\ \beta_{cp}$ & \texttt{beta\_cl}, \texttt{beta\_ct}, \texttt{beta\_cp} & 0.5135, 0, 0.0937 & ported \\
 $a_w$ & \texttt{au\_c\_w} & 0.1193 & ported \\
 $a_y,\ a_{tg}$ & \texttt{au\_hh\_ypot}, \texttt{au\_c\_tg} & 1, 1 & imposed \\
 $s_M$ & \texttt{au\_tgm\_res} & 0.5146 & calibrated (import-content weight) \\
@@ -398,15 +395,15 @@ dwelling investment growth.
 
 The standard shocks' responses are those of Section~\ref{sec:properties}, read here for the two household hosts; every MCE and
 HY number is a deviation from that regime's own no-shock path. A 100 basis point one-quarter tightening lowers consumption by a
-trough of about $0.28$ per cent in R0, $0.39$ per cent in MCE and $0.32$ per cent in HY, against a class band of $-0.30$ to
-$-0.12$ per cent. R0 lies inside the band; HY lies beyond its strong edge by about 0.02 and MCE by about 0.09. The
+trough of about $0.27$ per cent in R0, $0.36$ per cent in MCE and $0.29$ per cent in HY, against a class band of $-0.30$ to
+$-0.12$ per cent. R0 and HY lie inside the band; MCE lies beyond its strong edge by about 0.06. The
 feature reference's own response, about $-0.73$ per cent, lies outside the same side. The excess is the real-rate term, which
 acts on consumption both directly and through its expectation (disclosure 11). Dwelling investment falls by about $0.95$ per cent
 in R0, $0.59$ per cent in MCE and $1.01$ per cent in HY, inside the band of $-2.5$ to $-0.64$ per cent in R0 and HY and a
-thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.17$ per cent in
-MCE) and then dips only slightly below zero (about $-0.08$ per cent in R0), short of the band of $-0.75$ to $-0.24$: because
-potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.58$ per
-cent in R0 and HY and $0.67$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
+thousandth of a point short of its weak edge in MCE. On government consumption of 1 per cent of GDP, consumption first rises (about $0.11$ per cent in R0 and HY, $0.15$ per cent in
+MCE) and then dips to about $-0.12$ per cent in R0 and HY, short of the band of $-0.75$ to $-0.24$: because
+potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.52$ per
+cent in R0 and HY and $0.59$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
 residents' trading gain (disclosure 4).
 
 The import-price channel shows in the open-economy shocks. A 10 per cent appreciation now raises consumption slightly, by about $0.08$
@@ -444,8 +441,8 @@ misfit of the target before 2019 that is recorded but not yet addressed (registe
 %% =========================================================================
 
 The two hosts keep the economics of the feature reference (Appendix~\ref{app:reference}) and most of its coefficients: the
-consumption target's real-rate anchor, payroll-tax leg, present value of the income ratio and income-composition and wealth
-tilts, the cash-flow legs of the host, and on the housing side the user-cost, scarcity, house-price and new-dwelling-price legs,
+consumption target's real-rate anchor, payroll-tax leg, present value of the income ratio and wealth tilt (the labour,
+transfer and property tilts are dropped), the cash-flow legs of the host, and on the housing side the user-cost, scarcity, house-price and new-dwelling-price legs,
 the capital-gains momentum term, the house-price chain and the anchor on effective labour supply. What changes is the form. The
 reference error-corrected a de-trended (cyclical) consumption level towards an auto-regressive target in gap form; the model of record
 simulates levels, so the consumption target is a log level whose trend is an explicit income anchor on private domestic

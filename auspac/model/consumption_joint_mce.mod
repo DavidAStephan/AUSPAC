@@ -928,9 +928,6 @@ parameters
 	bc_w_qn_m
 	bc_w_qn_nm
 	bc_w_qn_nmk
-	beta_cl
-	beta_cp
-	beta_ct
 	chi_m_cyc_w
 	h_pac_binv_component1_constant
 	h_pac_binv_component1_var_AUX_DIFF_10_lag_1
@@ -1236,9 +1233,6 @@ au_s_crent = 0.217552;
 au_wb_l_launch = -3.129978256052851;
 au_ypot_qk = 0.51;
 b3_c = 0.0265;
-beta_cl = 0.5134840981707649;
-beta_cp = 0.0937084573942923;
-beta_ct = 0;
 h_pac_consumption_component1_constant = 0.005926702291154558;
 h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.009954078232498101;
 h_pac_consumption_component1_var_AU_DPCOM_lag_1 = 0;
@@ -2187,7 +2181,7 @@ model;
 	[blockname='',name='pe_c_tau']
 	pe_c_tau =  h_pac_consumption_component5_constant + h_pac_consumption_component5_var_AUX_DIFF_10_lag_1*diff(AU_HH_OCOR_L(-1)) + h_pac_consumption_component5_var_AU_YH_RATIO_lag_1*AU_YH_RATIO(-1) + h_pac_consumption_component5_var_AU_TAU_PAYG_GAP_lag_1*AU_TAU_PAYG_GAP(-1) + h_pac_consumption_component5_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_consumption_component5_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_consumption_component5_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_consumption_component5_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_consumption_component5_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_consumption_component5_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_consumption_component5_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_consumption_component5_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_consumption_component5_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_consumption_component5_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_consumption_component5_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_consumption_component5_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_consumption_component5_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_consumption_component5_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component5_var_AU_PI_M_lag_1*AU_PI_M(-1);
 	[blockname='',name='AU_HH_COR']
-	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+b3_c*AU_Y_GAP+alpha_c_wb*diff(AU_WB_L(-1))+au_c_dsr*AU_DSR_GAP-au_c_dsr*AU_DSR_GAP(-1)+au_c_dep*AU_DEP_INC_GAP-au_c_dep*AU_DEP_INC_GAP(-1)+AU_TR_H_REAL_GAP(-1)*au_c_trwb-au_c_trwb*AU_TR_H_REAL_GAP(-2)+PE_MCE_AU_HH_COR+res_AU_HH_COR;
+	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARGET(-1)-log(AU_HH_COR(-1)))+au_hh_cor_pac_L1*diff(log(AU_HH_COR(-1)))+b3_c*AU_Y_GAP+alpha_c_wb*diff(AU_WB_L(-1))+au_c_dsr*AU_DSR_GAP-au_c_dsr*AU_DSR_GAP(-1)+au_c_dep*AU_DEP_INC_GAP-au_c_dep*AU_DEP_INC_GAP(-1)+au_c_trwb*AU_TR_H_REAL_GAP(-1)-au_c_trwb*AU_TR_H_REAL_GAP(-2)+PE_MCE_AU_HH_COR+res_AU_HH_COR;
 	[blockname='',name='AU_HH_OCOR_L', rename='AU_HH_COR_tmp->AU_HH_OCOR_L']
 	AU_HH_OCOR_L =  res_AU_HH_OCOR+au_consumption_tar_const+au_hh_ypot*log(AU_HH_YPOT(-1))+au_c_tg*log(1+au_tg_res*(AU_VN_M(-1)/exp((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1))/100)-au_tg_rp0*AU_Q_M(-1))/AU_HH_YPOT(-1))-au_tgm_on*au_c_tg*log(1+au_tgm_res*AU_M(-1)*(exp((AU_P_M_L(-1)-AU_P_C_L(-1))/100)-exp(X_AU_RPREF))/AU_HH_YPOT(-1));
 	[blockname='',name='AU_HH_YPOT']
@@ -2195,7 +2189,7 @@ model;
 	[blockname='',name='AU_WB_L']
 	AU_WB_L =  log(AU_HH_DIR)-AU_NSTAR_L-AU_EFF_L-AU_LSUP_L+AU_NSUP_L-au_wb_l_launch;
 	[blockname='',name='AU_HH_TARGET', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
-	AU_HH_TARGET =  AU_TAU_PAYG_GAP*au_c_tw_tau+AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+beta_cl*AU_WT_H_REAL_GAP(-1)-beta_cl*AU_YH_INC_AGG(-1)+beta_ct*AU_TR_H_REAL_GAP(-1)-beta_ct*AU_TR_H_FISC(-1)-AU_YH_INC_AGG(-1)*beta_ct+beta_cp*AU_PROP_H_REAL_GAP(-1)-AU_YH_INC_AGG(-1)*beta_cp+au_c_w*AU_WEALTH_GAP(-1)-AU_YH_INC_AGG(-1)*au_c_w;
+	AU_HH_TARGET =  AU_TAU_PAYG_GAP*au_c_tw_tau+AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+au_c_w*AU_WEALTH_GAP(-1)-au_c_w*AU_YH_INC_AGG(-1);
 	[blockname='',name='AU_YH_RATIO', rename='AU_YH_RATIO_tmp->AU_YH_RATIO']
 	AU_YH_RATIO =  res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)+a_yh_y*AU_Y_GAP(-1);
 	[blockname='',name='AU_TAU_PAYG_GAP', rename='AU_TAU_PAYG_tmp->AU_TAU_PAYG_GAP']

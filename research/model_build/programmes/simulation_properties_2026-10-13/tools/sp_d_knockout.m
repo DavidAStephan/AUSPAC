@@ -34,6 +34,7 @@ if isfile(HF), HS = load(HF); jr = 2;
         V(end+1, :) = {sprintf('consumption EC %.2f, h re-minted (SP.D2 PAC-consistent)', ecv), [[{'au_ecm_pac_consumption'}, HS.hn(:)']; num2cell([ecv, HS.H(:, ie, jr)'])]}; %#ok<AGROW>
     end
 end
+V(end+1, :) = {'labour, transfer and property tilts off (wealth kept; SP.E R227)', z('beta_cl', 'beta_ct', 'beta_cp')};
 if nargin > 1 && ~isempty(only), V = V([1 only], :); elseif nargin > 1, V = V(1, :); end   % SP.D part 3: run the control and the named variants only
 A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr'};
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});

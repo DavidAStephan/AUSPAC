@@ -1107,7 +1107,8 @@ fprintf(fid, '\npac.print on the composite target succeeded: %s\n', string(pacpr
 
 % ---- ⭑⭑⭑ M6 STAGE 7 STEP G section. Rule 16: INSERTED ABOVE the block's final token, because
 % run_step.sh reads every report with tail -1 and an appended section makes the token invisible.
-fprintf(fid, '\n=== M6 STAGE 7 STEP G — the LIVE c_hat income-composition tilts (au_pac.mod:2140) ===\n');
+fprintf(fid, '\n=== M6 STAGE 7 STEP G — the c_hat income-composition tilts (au_pac.mod:2140) ===\n');
+fprintf(fid, 'ROW SP.E (R226/R227): beta_cl/beta_ct/beta_cp NOT IN THE LIVE TARGET since 2026-10-14 (reference values only); au_c_w (wealth) LIVE.\n');
 fprintf(fid, 'PORTED (READ from model_object.json, never typed):\n');
 for k = 1:size(g7map,1)
     fprintf(fid, '  %-10s = %+.16g   <- production %s%s\n', g7map{k,2}, pval(g7map{k,2}), ...
@@ -1254,14 +1255,15 @@ fprintf('C-T16c(1): AU_PV_YH absent from the BELIEF target — the Zimic split h
 % returned 0 occurrences of all six names, so a pass here is evidence the wiring landed rather
 % than evidence it was always there.
 g7_inc = fileread(fullfile('..', 'simulation', 'estimation', 'consumption', 'model.inc'));
-g7_need = {'AU_WT_H_REAL_GAP','AU_TR_H_REAL_GAP','AU_PROP_H_REAL_GAP', ...
-           'AU_YH_INC_AGG','AU_TR_H_FISC','AU_WEALTH_GAP'};
-for k = 1:numel(g7_need)
-    assert(contains(g7_inc, g7_need{k}), ...
-        ['STEP G C2: %s is absent from the cherrypicked consumption/model.inc -- the live ' ...
-         'target legs did not reach the joint model.'], g7_need{k});
+% ⭐ ROW SP.E (R226, register §1.-827): C2 INVERTED -- the composition legs left the live target, so their four parameters must be ABSENT
+% from the cherrypicked consumption/model.inc (a pass here is evidence the removal landed).
+g7_gone = {'beta_cl','beta_ct','beta_cp'};   % R227: au_c_w (wealth) STAYS -- asserted present below
+for k = 1:numel(g7_gone)
+    assert(isempty(regexp(g7_inc, ['(?<![A-Za-z0-9_])' g7_gone{k} '(?![A-Za-z0-9_])'], 'once')), ...
+        'ROW SP.E C2: %s is still in the cherrypicked consumption/model.inc -- the composition legs did not leave.', g7_gone{k});
 end
-fprintf('STEP G C2 wiring: all 6 household states present in cherrypicked consumption/model.inc\n');
+assert(~isempty(regexp(g7_inc, '(?<![A-Za-z0-9_])au_c_w(?![A-Za-z0-9_])', 'once')), 'ROW SP.E C2: the wealth term au_c_w must stay in the live target (R227).');
+fprintf('ROW SP.E C2: beta_cl/beta_ct/beta_cp absent and the wealth term au_c_w present in the cherrypicked consumption/model.inc\n');
 assert(~isempty(regexp(g7_inc, t16_pat, 'once')), ...
     ['C-T16c(2): AU_PV_YH is ABSENT from the cherrypicked consumption/model.inc. It reaches ' ...
      'consumption_joint.mod as a VAREXO and the whole live income channel is multiplied by an ' ...
