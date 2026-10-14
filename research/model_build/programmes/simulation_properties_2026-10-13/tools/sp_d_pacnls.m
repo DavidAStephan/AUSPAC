@@ -8,12 +8,13 @@ function sp_d_pacnls(out, root)
 % (EC, L1) equal the joint's to 1e-9) and C-E (the conditional fit at the record point reproduces sp_d_estimate's H1). Token 'SP_D PACNLS: DONE'.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 global M_ oo_ options_ %#ok<GVMIS,NUSED>
-fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
+fid_out = fopen(out, 'w'); p = @(varargin) fprintf(fid_out, varargin{:});   % fid_out: the block driver run by evalc below uses `fid` itself
 p('SP_D PACNLS | root %s | %s\n', root, char(datetime('now','Format','yyyy-MM-dd HH:mm')));
 % ---------------- stage 1: the block, re-minted on the grid
 cd(fullfile(root, 'blocks')); addpath(fullfile(root, 'blocks')); addpath(root);
+dbu = fullfile(root, 'data', 'dbase_updated.mat'); copyfile(dbu, [dbu '.spd2bak']);   % the driver rewrites it with ONE block's series
 evalc('consumption');   % the block driver: estimates the target constant, ports, mints, cherrypicks (in the scratch copy)
-pb = @(n) M_.params(strcmp(M_.param_names, n));
+pb = @(n) gparam(n);   % reads the LIVE global M_: an anonymous function over M_ captures a SNAPSHOT (the first run's bug: h never moved)
 GN = 'pac_consumption_component1_pac_growth_neutrality_correction';
 hn = M_.param_names(startsWith(M_.param_names, 'h_pac_consumption_') | strcmp(M_.param_names, GN));
 ec0 = pb('au_ecm_pac_consumption'); l10 = pb('au_hh_cor_pac_L1');
@@ -25,6 +26,7 @@ for i = 1:numel(EC), for j = 1:numel(L1)
 end, end
 p('stage 1: %d h parameters re-minted on %d x %d (EC x L1) points; record point EC %.4f, L1 %.4f\n', numel(hn), numel(EC), numel(L1), ec0, l10);
 % ---------------- stage 2: the joint model's history
+copyfile([dbu '.spd2bak'], dbu);   % restore the full chain's dbase before the baseline
 clear global M_ oo_ options_; global M_ oo_ options_ %#ok<GVMIS,TLEV,REDEFGG>
 cd(fullfile(root, 'model')); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
@@ -47,6 +49,11 @@ P0 = M_.params; peN = {'pe_ocor','pe_i_gap','pe_pi_gap','pe_yh','pe_c_tau'}; tw 
 Ehist = @(hv) local_E(hv, ix, P0, init, peN, tw, docv, strcmp(hn, GN));
 E0 = Ehist(H(:, i0, j0)); ok0 = all(isfinite([dlc gap lag X5 E0]), 2);
 p('host sample %s..%s (%d q)\n', q{find(ok0,1)}, q{find(ok0,1,'last')}, sum(ok0));
+% C-V (added after the first run printed the SAME E sd at EC 0.08 and 0.2006): does the re-mint move h, and does E move with h?
+dH = squeeze(max(abs(H - H(:, i0, j0)), [], 1)); p('C-V max|h - h_record| over the h vector: EC 0.02 %.3e, 0.08 %.3e, 0.30 %.3e (L1 record)\n', dH(1, j0), dH(EC == 0.08, j0), dH(end, j0));
+[~, kbig] = max(abs(H(:, 1, j0) - H(:, i0, j0))); p('    largest mover: %s  %.5f (EC 0.02) / %.5f (record) / %.5f (EC 0.30)\n', hn{kbig}, H(kbig, 1, j0), H(kbig, i0, j0), H(kbig, end, j0));
+for ee = [1 find(EC == 0.08) i0 numel(EC)], Ee = Ehist(H(:, ee, j0)); okE = ok0 & isfinite(Ee); p('    EC %.3f: E sd %.6f, max|E - E_record| %.3e\n', EC(ee), std(Ee(okE)), max(abs(Ee(okE) - E0(okE)))); end
+save(fullfile(fileparts(out), 'sp_d_pacnls_H.mat'), 'H', 'EC', 'L1', 'hn');
 for xc = [false true]
     D = zeros(n, 0); if xc, ixc = find(cov & ok0); D = zeros(n, numel(ixc)); for k = 1:numel(ixc), D(ixc(k), k) = 1; end, end
     lab = 'FULL SAMPLE'; if xc, lab = 'EX-2020Q1-2021Q4'; end
@@ -72,7 +79,7 @@ for xc = [false true]
     if xc, emax = 'R89 at the optimum: the EC and L1 legs are judged by the LR set (EC excludes 0: %s; L1 set excludes 0: %s)\n';
         p(emax, string(min(ci) > EC(1)), string(~ismember(0, ci1))); end
 end
-p('\nSP_D PACNLS: DONE\n'); fclose(fid); type(out);
+p('\nSP_D PACNLS: DONE\n'); fclose(fid_out); type(out);
 end
 
 function E = local_E(hv, ix, P0, init, peN, tw, docv, isgn)
@@ -85,4 +92,9 @@ end
 
 function [b, se] = ols(y, X)
 b = X\y; e = y - X*b; T = numel(y); k = size(X,2); se = sqrt(diag((e'*e/(T-k))*inv(X'*X)));
+end
+
+function v = gparam(n)
+global M_ %#ok<GVMIS>
+v = M_.params(strcmp(M_.param_names, n));
 end

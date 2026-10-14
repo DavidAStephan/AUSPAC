@@ -27,6 +27,13 @@ V = {'control (the record)', {};
      'ECB-BASE-like: no real-rate gap, no output-gap leg', z('au_c_tw_i_live', 'au_c_tw_pi_live', 'au_c_tw_i', 'au_c_tw_pi', 'b3_c');
      'government spending out of permanent income (w_nm_g = 0)', z('w_nm_g');   % SP.D part 3 (H4/H5): w_nm_g is read ONLY by AU_HH_YPOT
      'FR-BDF-like and government spending out of permanent income', z('beta_cl', 'beta_cp', 'au_c_w', 'au_c_tw_tau', 'au_c_tg', 'au_c_dsr', 'au_c_dep', 'au_c_trwb', 'alpha_c_wb', 'w_nm_g')};
+% SP.D2 (R218): consistent speed variants -- EC (and L1) set WITH the h-vector and growth-neutrality term re-minted at that point (sp_d_pacnls_H.mat)
+HF = fullfile(fileparts(mfilename('fullpath')), '..', 'evidence', 'sp_d', 'sp_d_pacnls_H.mat');
+if isfile(HF), HS = load(HF); jr = 2;
+    for ecv = [0.07 0.10], ie = find(abs(HS.EC - ecv) < 1e-9, 1);
+        V(end+1, :) = {sprintf('consumption EC %.2f, h re-minted (SP.D2 PAC-consistent)', ecv), [[{'au_ecm_pac_consumption'}, HS.hn(:)']; num2cell([ecv, HS.H(:, ie, jr)'])]}; %#ok<AGROW>
+    end
+end
 if nargin > 1 && ~isempty(only), V = V([1 only], :); elseif nargin > 1, V = V(1, :); end   % SP.D part 3: run the control and the named variants only
 A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr'};
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
