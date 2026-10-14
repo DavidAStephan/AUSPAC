@@ -57,7 +57,7 @@ def split_terms(rhs):
     for i, ch in enumerate(rhs):
         if ch == '(': depth += 1
         elif ch == ')': depth -= 1
-        if ch in '+-' and depth == 0 and cur.strip() and not cur.rstrip().endswith(('*', '/', 'e', 'E')):
+        if ch in '+-' and depth == 0 and cur.strip() and not cur.rstrip().endswith(('*', '/')) and not re.search(r'(^|[^A-Za-z_])[0-9.]+[eE]$', cur.rstrip()):
             out.append(cur); cur = ch
         else: cur += ch
     if cur.strip(): out.append(cur)
@@ -83,6 +83,141 @@ def fmt(v):
         return ('%.4g' % x) if (abs(x) >= 1e-3 or x == 0) else ('%.3e' % x)
     except ValueError: return v
 
+
+# ---------------------------------------------------------------- ANATOMY (FR-BDF style): targets, components, host terms
+import glob as _glob
+BLK = os.path.join(REPO, 'auspac', 'blocks'); SEC = os.path.join(REPO, 'documentation', 'rdp', 'sections')
+TI = {}   # component name -> (kind, auxname, block); auxname -> component
+AUX = {}
+for f in sorted(_glob.glob(os.path.join(BLK, '*.mod'))):
+    if 'design2' in f: continue
+    src = open(f, encoding='utf-8').read()
+    for m in re.finditer(r'^pac_target_info\((\w+)\);(.*?)^end;', src, re.S | re.M):
+        comp = None
+        for line in m.group(2).split('\n'):
+            line = line.split('//')[0].strip()
+            c = re.match(r'component (\w+);', line); a = re.match(r'auxname (\w+);', line); k = re.match(r'kind (\w+);', line)
+            if c: comp = c.group(1); TI[comp] = {'kind': None, 'aux': None, 'model': m.group(1)}
+            if a and comp: TI[comp]['aux'] = a.group(1); AUX[a.group(1)] = comp
+            if k and comp: TI[comp]['kind'] = k.group(1)
+# variable meanings: the paper's notation tables first, then written glosses (read off each defining equation), then the unit class
+GL = {}
+for f in sorted(_glob.glob(os.path.join(SEC, 'S*.tex'))):
+    for line in open(f, encoding='utf-8'):
+        if line.lstrip().startswith('%'): continue
+        m = re.search(r'&\s*((?:\\texttt\{[^}]+\}[,\s]*(?:and\s*)?)+)&\s*(.*?)\\\\\s*$', line)
+        if not m: continue
+        if re.match(r'\s*[-+$0-9]', m.group(2)) or '&' in m.group(2): continue   # a parameter-table row, not a notation row
+        names = [n.replace('\\_', '_') for n in re.findall(r'\\texttt\{([^}]+)\}', m.group(1))]
+        parts = [x.strip() for x in m.group(2).strip().split(';')]
+        for i, n in enumerate(names):
+            for nn in re.split(r',\s*', n):
+                if nn.startswith('AU_') and nn not in GL:
+                    d = parts[i] if len(parts) == len(names) else m.group(2).strip()
+                    GL[nn] = re.sub(r'\$[^$]*\$', '', d).replace('\\', '').replace('{', '').replace('}', '').strip()
+GL.update({k: v for k, v in {
+    'AU_PIW_GAP': 'wage inflation net of trend productivity growth and the inflation anchor (% per quarter)',
+    'AU_Q_GAP': 'effective labour relative to the business capital stock, adjusted for its user cost (capital accelerator)',
+    'AU_ELS_L': 'effective labour supply at the NAIRU (log)', 'AU_YHAT_NM': 'non-mining output gap (fraction)',
+    'AU_QM_GAP': 'mining output gap (fraction)', 'AU_RER_PQ_GAP': 'competitor import prices relative to domestic non-mining prices (fraction)',
+    'AU_PQ_NM_CYC': 'cyclical part of the non-mining price level (%)', 'AU_PV_U': 'wage slack: the lagged unemployment gap (fraction)',
+    'AU_X_NR_O': 'non-resource exports target (log)', 'AU_X_RES_O': 'resource exports target: mining output less domestic use (log)',
+    'AU_M_O': 'imports target (log)', 'AU_IB_M_O': 'mining investment target (log)', 'AU_PV_YH': 'belief present value of the household income ratio',
+    'AU_L_O': 'trend market hours, the target\'s trend component (log)', 'AU_L_HAT': 'cyclical labour requirement, the target\'s gap component (log deviation)',
+    'AU_IB_NM_O': 'trend component: effective labour supply scaled (log)', 'AU_IB_NM_HAT': 'cyclical component: output gap and user cost (log deviation)',
+    'AU_IH_O': 'trend component: effective labour supply scaled (log)', 'AU_IH_HAT': 'cyclical component: sector output gaps, rate and inflation gaps (log deviation)',
+    'AU_PQ_O': 'trend component: the non-mining price level less its cyclical part (log)', 'AU_PQ_HAT': 'cyclical component: demand, rate, inflation, slack, wage and GST gaps',
+    'AU_HH_OCOR_L': 'permanent income: potential private income plus terms-of-trade gains (log)',
+    'AU_I_GAP': 'policy (cash) rate gap (% per quarter)', 'AU_PI_GAP': 'inflation gap to the anchor (% per quarter)',
+    'AU_CF_IBM_GAP': 'mining cash flow (commodity price net of rent share, log)', 'AU_W_O': 'wage target (log)',
+    'AU_WT_H_REAL_GAP': 'real labour income gap: wage bill relative to trend effective labour, plus the payroll-tax leg (fraction)',
+    'AU_TR_H_REAL_GAP': 'real transfer income gap: tax, unemployment and payroll-tax legs (fraction)',
+    'AU_PROP_H_REAL_GAP': 'real property income gap relative to trend effective labour (fraction)',
+    'AU_P_STAR_L': 'domestic price trend: accumulates the inflation anchor (log x100)',
+    'AU_UC_H_GAP': 'housing user-cost gap: mortgage rate less expected inflation and house-price growth, plus property tax (fraction)',
+    'AU_DLN_PH': 'real house-price growth (expected capital gain)', 'AU_X_NR_GAP': 'non-resource exports target less actual (log)',
+    'AU_X_RES_GAP': 'resource exports target less actual (log)', 'AU_IAD_L': 'import-weighted domestic absorption (log)',
+    'AU_RPM_NE_GAP': 'relative price of non-energy imports (fraction)', 'AU_QN_GC_TARGET': 'government consumption target path: potential growth',
+    'AU_DLN_KM': 'mining capital growth (accumulated from investment)',
+    'AU_PQ_NM': 'non-mining price level (the price host)', 'AU_P_IH_L': 'dwelling investment price level (log x100)', 'AU_P_C_L': 'consumer price level (log x100)',
+    'AU_LSTAR_MKT_L': 'trend market hours: trend market heads x trend hours per worker (log)',
+}.items()})   # the written glosses win: the paper's notation rows sometimes describe two names at once
+UC = {m.group(1): m.group(2).strip() for m in re.finditer(r'^\| `(AU_\w+)` \| ([^|]+) \|', t, re.M)}
+def means(v):
+    g = GL.get(v); u = UC.get(v, '')
+    return (g if g else (u if u else '')).strip()
+def lvl_or_gap(v):
+    if re.search(r'_(GAP|HAT|RATIO|CYC)$', v): return 'gap'
+    if re.search(r'_(L|O|TARGET|OCOR_L)$', v): return 'level'
+    return ''
+KIND = {'dd': 'trend in logs: agents forecast its GROWTH (Dynare PAC kind dd)', 'dl': 'stationary gap: agents forecast its CHANGES (kind dl)',
+        'll': 'stationary gap: agents forecast its LEVEL (kind ll)', None: '(kind not declared)'}
+EQ = {e[0]: e for b in blocks for e in b['eqs']}
+def vars_in(x): return [v for v in dict.fromkeys(re.findall(r'\b(AU_\w+|pe_\w+|pac_expectation_\w+)\b', x))]
+def coefs(x): return [(n, P[n]['v'], P[n]['cls']) for n in params_in(x) if 'growth_neutrality' not in n]
+def cstr(x):
+    c = coefs(x); return ', '.join('<code>%s</code> %s' % (html.escape(n), fmt(v)) for n, v, _ in c) if c else '—'
+def role(term, host):
+    tt = term.strip(); h = re.escape(host)
+    if 'growth_neutrality' in tt: return ('growth neutrality', 'keeps the host on its target\'s growth path')
+    m = re.search(r'pe_\w+|pac_expectation_\w+', tt)
+    if m:
+        comp = AUX.get(m.group(0))
+        return ('expectation', 'expected path of %s' % (('<code>%s</code> (%s)' % (comp, html.escape(means(comp)))) if comp else 'the whole target'))
+    if re.search(r'\(\w+\(-1\)-log\(%s\(-1\)\)\)' % h, tt): return ('error correction', 'closes the gap between the target and the host')
+    if re.search(r'ecm', tt): return ('error correction', 'on %s' % ', '.join('<code>%s</code>' % v for v in vars_in(tt)))
+    if re.search(r'diff\(log\(%s\(-1\)\)\)|AU_DLN_' % h, tt): return ('momentum', 'lagged growth of the host')
+    if re.fullmatch(r'[+-]?\s*res_\w+', tt): return (None, None)
+    if not vars_in(tt): return ('drift', 'constant trend growth')
+    return ('short-run leg', '; '.join('<code>%s</code>%s' % (v, (' — ' + html.escape(means(v))) if means(v) else '') for v in vars_in(tt) if not v.startswith('res_')))
+def anatomy(host_eq):
+    host = re.match(r'diff\(log\((\w+)\)\)', host_eq[2]).group(1)
+    lhs, _, rhs = host_eq[2].partition(' = ')
+    tg = re.search(r'\*\((\w+)\(-1\)-log\(%s\(-1\)\)\)' % re.escape(host), rhs)
+    out = ['<div class="anat"><h4>Anatomy of <code>%s</code></h4>' % host]
+    if tg and tg.group(1) in EQ:
+        tname = tg.group(1); trhs = EQ[tname][2].partition(' = ')[2]
+        rows = []; terms_ = []
+        for term in split_terms(trhs):
+            ps = tuple(params_in(term))
+            if terms_ and ps and terms_[-1][1] == ps: terms_[-1][0].append(term)
+            else: terms_.append([[term], ps])
+        for grp, _ps in terms_:
+            term = ' '.join(grp)
+            vs = [v for v in vars_in(term) if not v.startswith('res_')]
+            if not vs:
+                rows.append('<tr><td>constant</td><td>%s</td><td class="muted">normalisation</td></tr>' % cstr(term)); continue
+            comp = next((v for v in vs if v in TI), None)
+            if comp: kind = '<span class="pill %s">component · %s</span>' % (lvl_or_gap(comp) or 'gap', 'level' if TI[comp]['kind'] == 'dd' else 'gap')
+            else: kind = '<span class="pill %s">%s</span>' % (lvl_or_gap(vs[0]) or 'other', (lvl_or_gap(vs[0]) or 'driver'))
+            desc = '; '.join('<code>%s</code>%s' % (v, (' — ' + html.escape(means(v))) if means(v) else '') for v in vs)
+            if len(grp) == 2 and len(vs) == 2 and grp[1].lstrip().startswith('-'):
+                desc = '<code>%s</code> relative to <code>%s</code>%s' % (vs[0], vs[1], (' — ' + html.escape(means(vs[0]))) if means(vs[0]) else '')
+            rows.append('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (kind, desc, cstr(term)))
+        out.append('<p class="sub">Target <code>%s</code> = the sum of these terms:</p><div class="tablewrap"><table class="atab"><thead><tr><th>type</th><th>term</th><th>coefficients</th></tr></thead><tbody>%s</tbody></table></div>' % (tname, ''.join(rows)))
+        comps = [c for c in TI if c in trhs and re.search(r'\b%s\b' % c, trhs)]
+        if comps:
+            crows = []
+            for c in comps:
+                law = EQ.get(c)
+                drv = [v for v in vars_in(law[2].partition(' = ')[2]) if v != c and not v.startswith('res_')] if law else []
+                crows.append('<tr><td><code>%s</code><div class="muted small">%s</div></td><td>%s</td><td><code>%s</code></td><td>%s</td></tr>' % (
+                    c, html.escape(means(c)), KIND.get(TI[c]['kind']), TI[c]['aux'] or '', ('; '.join('<code>%s</code>%s' % (v, (' — ' + html.escape(means(v))) if means(v) else '') for v in drv) + ('<pre class="mini">%s</pre>' % render_eq(law[2]))) if law else '<span class="muted">not an equation in the compiled model (the belief VAR\'s own state)</span>'))
+            out.append('<p class="sub">Components of the target, each with its own expectation term:</p><div class="tablewrap"><table class="atab"><thead><tr><th>component</th><th>what agents forecast</th><th>expectation term</th><th>its law and drivers</th></tr></thead><tbody>%s</tbody></table></div>' % ''.join(crows))
+    elif tg:
+        out.append('<p class="sub">Target <code>%s</code> (no separate equation in the model).</p>' % tg.group(1))
+    hrows = []; seen = {}
+    for term in split_terms(rhs):
+        r_, d_ = role(term, host)
+        if r_ is None: continue
+        key = (r_, d_, cstr(term))
+        if r_ == 'short-run leg' and key in seen:
+            hrows[seen[key]] = hrows[seen[key]].replace('</td><td>', ' <span class="muted">(in first differences)</span></td><td>', 1).replace('</span> <span class="muted">(in first differences)</span></td><td>', '</span></td><td>', 1) if False else hrows[seen[key]].replace('<td>' + d_ + '</td>', '<td>' + d_ + ' <span class="muted">(in first differences)</span></td>', 1); continue
+        seen[key] = len(hrows)
+        hrows.append('<tr><td><span class="pill %s">%s</span></td><td>%s</td><td>%s</td></tr>' % (r_.split()[0], r_, d_, cstr(term)))
+    out.append('<p class="sub">The host equation, term by term:</p><div class="tablewrap"><table class="atab"><thead><tr><th>role</th><th>what it does</th><th>coefficients</th></tr></thead><tbody>%s</tbody></table></div></div>' % ''.join(hrows))
+    return ''.join(out)
+
 # ---- per-block HTML
 cards = []
 nav = []
@@ -104,8 +239,8 @@ for b in blocks:
             % ''.join(rows)) if rows else '<p class="muted">No free coefficients in the equations shown (switches and minted terms omitted).</p>'
     more = b['neq'] - len(sel)
     cards.append('''<section class="block" id="%s"><header><span class="bn">%s</span><h2>%s</h2><span class="count">%d equations · %d shown</span></header>
-<p class="prose">%s</p><div class="cols"><div class="eqs">%s</div><div class="pcol"><h3>Coefficients in these equations</h3>%s</div></div>
-<p class="more">%s</p></section>''' % (bid, html.escape(b['name']), html.escape(TITLE.get(b['name'], b['name'])), b['neq'], len(sel), html.escape(b['prose']),
+<p class="prose">%s</p>%s<div class="cols"><div class="eqs">%s</div><div class="pcol"><h3>Coefficients in these equations</h3>%s</div></div>
+<p class="more">%s</p></section>''' % (bid, html.escape(b['name']), html.escape(TITLE.get(b['name'], b['name'])), b['neq'], len(sel), html.escape(b['prose']), ''.join(anatomy(e) for e in b['eqs'] if is_host(e)),
        ''.join(eqhtml), ptab, ('The other %d equations of this block are in the full description (§1.%d).' % (more, b['num'])) if more > 0 else ''))
 
 classcount = {}
@@ -207,6 +342,15 @@ pre{margin:0;background:var(--code-bg);border-radius:6px;padding:10px 12px;font-
 ul.cc{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 18px}
 ul.cc li{display:flex;align-items:center;gap:6px}
 .more{font-size:12.5px;color:var(--muted);margin:0}
+.anat{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;background:var(--panel);display:flex;flex-direction:column;gap:8px;min-width:0}
+.anat h4{margin:0;font-family:var(--f-display);font-weight:600;font-size:17px}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.atab td{font-size:13px} .atab td code{font-family:var(--f-mono);font-size:12px}
+.small{font-size:11.5px} pre.mini{margin:6px 0 0;font-size:11px;padding:6px 8px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;white-space:nowrap;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.pill.level{background:var(--port-bg);color:var(--port)} .pill.gap{background:var(--est-bg);color:var(--est)} .pill.other,.pill.driver{background:var(--cal-bg);color:var(--cal)}
+.pill.error{background:var(--accent);color:var(--bg)} .pill.expectation{background:var(--mint-bg);color:var(--mint)} .pill.momentum{background:var(--launch-bg);color:var(--launch)}
+.pill.short-run{background:var(--cal-bg);color:var(--cal)} .pill.growth,.pill.drift{background:var(--switch-bg);color:var(--switch)}
 .form{font-family:var(--f-mono);font-size:12.5px;background:var(--code-bg);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -224,6 +368,7 @@ a{color:var(--accent)}
 <section id="regimes" class="two">
 <div class="panel"><h3>The PAC form every behavioural host shares</h3>
 <div class="form">Δln y = ec·(y*₋₁ − ln y₋₁) + Σ aⱼ·Δln y₋ⱼ + Σ wₖ·peₖ + short-run legs + res</div>
+<p style="margin:10px 0 0"><b>Reading each block's anatomy.</b> The target table lists every term of y*: a <span class="pill level">level</span> term is a trend in logs, a <span class="pill gap">gap</span> term is a stationary deviation, and <span class="pill driver">driver</span> marks any other input. Each component of the target has its own expectation term, of one of three kinds: forecast its growth (dd, for trends), forecast its changes (dl) or forecast its level (ll). The host table then gives each term of the dynamic equation its role: error correction, momentum, expectation, growth neutrality, or a short-run leg.</p>
 <p style="margin:10px 0 0">y* is a composite target: a trend part (<code>_O</code>) plus stationary gap parts (<code>_HAT</code>). Each peₖ = hₖ′z₋₁ is the host's expectation of its target part, a fixed combination of the lagged states of the block's belief VAR. ec is the error-correction speed and the aⱼ are momentum lags.</p></div>
 <div class="panel"><h3>Three expectation regimes</h3>
 <div class="regime"><span class="k">R0</span><span>Backward: every expectation comes from the belief VAR. The model is simulated from the data-launched baseline. This is the forecast and scenario mode.</span></div>
