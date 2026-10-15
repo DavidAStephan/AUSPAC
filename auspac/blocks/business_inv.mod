@@ -35,7 +35,8 @@
 // unpicked at the host equation below, where the second one turned out to matter a
 // great deal.
 
-@#define pac_params = ["au_beta_discount_binv", "au_ecm_pac_binv", "au_ib_nm_pac_L1", "au_binv_ygap"]
+// ⭐ ROW SP.K4 (R242-R244, register §1.-857/-858): the native NLS frees au_binv_df (FR-BDF 2026's accelerator) in place of au_binv_ygap.
+@#define pac_params = ["au_beta_discount_binv", "au_ecm_pac_binv", "au_ib_nm_pac_L1", "au_binv_df"]
 @#define pac_vals   = [0.98, 0.15, 0.10, 0.30]
 
 eparams_b = struct();
@@ -62,6 +63,8 @@ AU_DLN_IB_AGG_L1
 AU_DLN_IB_STAR_BAR
 // ---- M6 STAGE 7 STEP L1 (au_pac.mod:2593) ----
 AU_IB_STAR_L
+// ---- ROW SP.K4: final-demand growth ex-BI less the BGP rate (the accelerator's object)
+AU_DF_G
 ;
 
 // ---- THE SHARED BELIEF CORE (register §1.-173): 12 states, GENERATED from the compiled
@@ -75,7 +78,12 @@ varexo
 // leg, which now reads AU_YHAT_NM_DEM -- production's own object at that site. A declared-but-
 // unread exogenous is a HARD Dynare ERROR, which is the free liveness check that proves the
 // repoint reached every reader rather than most of them.
-AU_YHAT_NM_DEM
+// ROW SP.K4: AU_YHAT_NM_DEM's last reader (the host leg) is gone; the five final-demand components replace it.
+AU_HH_COR
+AU_IH
+AU_G
+AU_IG
+AU_X
 res_b_ibhat
 // ⚠ AU_YER is GONE from this block as of §1.-77 and its absence is the point: the scale
 // driver moved from observed GDP to effective trend labour supply, so nothing here reads
@@ -159,7 +167,7 @@ au_binv_scale = 1.0;
 sigma_nm_w    = -0.216903781;   // = -sigma_nm/uc_k_ss; SET by business_inv.m from model_object.json
 // P62 (R3) placeholders, set by business_inv.m from model_object.json:
 au_ib_nm_pac_L2 = 0.11;     // b2_ib
-au_binv_kacc    = 0.05;     // lambda_kacc
+au_binv_kacc    = 0;        // ROW SP.K4 (R242): the capital-gap pull OFF (AU data -0.035, t -2.35, wrong-signed)
 au_theta_kq     = 0.8255;   // theta_kq
 au_uc_k_ss      = 2.4739;   // uc_k_ss — the CES bridge divisor (P67C); NEVER 100
 au_q_gap_launch = 0;        // the q-gap's launch value (re-centring constant, P57 class)
@@ -379,6 +387,11 @@ model;
   [name='AU_Q_GAP']
   AU_Q_GAP = AU_ELS_L - au_theta_kq*AU_RKB_GAP/au_uc_k_ss - log(AU_KB_NM) - au_q_gap_launch;
 
+  // ⭐ ROW SP.K4 (R242-R244): the growth of final demand EXCLUDING business investment against the balanced-growth rate (FR-BDF 2026's
+  // beta3 object). An identity: zero on the balanced-growth path; its history is built in business_inv.m from the same five components.
+  [name='AU_DF_G']
+  AU_DF_G = diff(log(AU_HH_COR + AU_IH + AU_G + AU_IG + AU_X)) - au_g_ib/100;
+
   [name='AU_BINV_PAC']
   diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1) - log(AU_IB_NM(-1)))
   + au_ib_nm_pac_L1*diff(log(AU_IB_NM(-1)))
@@ -405,7 +418,13 @@ model;
   // ⭑ THIS ONE READS A DIFFERENCE, so the trend enters as a CONSTANT (-0.000828/q), not a
   // drift: sd(diff) 0.008252 against AU_Y_GAP's 0.007489, a 1.10x change against 3.39x on the
   // three LEVEL legs. Production's :2231 is ((yhat_nm_dem(-1)-yhat_nm_dem(-2))/w_qn_nm)*b3_ib.
-  + au_binv_ygap*diff(AU_YHAT_NM_DEM(-1))
+  // ⭐⭐ ROW SP.K4 (R242-R244, register §1.-857/-858): FR-BDF 2026's accelerator (WP 1044 eq. 46, beta3) -- the growth of final demand
+  // EXCLUDING business investment (C + I_H + G + I_G + X, summed chain volumes; FR-BDF moved to it from value added for endogeneity),
+  // contemporaneous, against the model's balanced-growth rate au_g_ib, so the leg is ZERO on the balanced-growth path. Replaces FR-BDF
+  // 2019's au_binv_ygap*diff(AU_YHAT_NM_DEM(-1)), which Australian data reject (SP.K0: -0.09, t vs 1.18 -2.45). au_binv_df 0.7762 is the
+  // full-sample estimate with the history's own demand trend (0.77 %/q; t 2.20) -- significant only with 2020-21 in (disclosed).
+  // (Dynare's PAC host takes parameter x variable terms only, so the leg reads the identity AU_DF_G below.)
+  + au_binv_df*AU_DF_G
   // ⛔ R2 LEVEL LEG (au_binv_ylev*AU_YHAT_NM_DEM(-1)) LANDED HERE 2026-08-31 AND WAS REVERTED
   // BY ITS OWN PRE-REGISTERED KILL CLAUSE THE SAME DAY (PREREG_R2_DEMAND_CLOSURE.md P4): at
   // the 30-80q-half-life calibration (0.05/w_qn_nm) it pushed eps_c/business_investment from

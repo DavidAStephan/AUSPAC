@@ -1,0 +1,44 @@
+SP.K4 CLONE START 18:12:08 | record blob 88479fdc3db3e0a72fc9573d69543fcb6b8dcc37 | swap total = 6144.00M  used = 4926.81M  free = 1217.19M  (encrypted)
+apply_SP_K4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk4_clone/AUSPAC/auspac/blocks/business_inv.mod
+apply_SP_K4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk4_clone/AUSPAC/auspac/blocks/business_inv.m
+apply_SP_K4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk4_clone/AUSPAC/auspac/parity/monetary_irf.m
+apply_SP_K4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk4_clone/AUSPAC/auspac/probes/fragility_probe.m
+---- 18:12:23 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 18:13
+clone joint blob f1b47f881a563bf4f97c5643e11876894d6a724e
+  au_binv_df               = +0.7762000000   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %/q, t 2.20;
+  au_binv_kacc             = +0.0000000000   (R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed)
+  au_binv_df      native +0.7920082539   calibrated +0.7762000000
+  ANCHOR TEST au_binv_df             native +0.792008  s.e. 0.228685  anchor +0.776200  t vs anchor  +0.07  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ROW SP.K4 (R242-R244) REPLACED THIS LEG: FR-BDF 2026's final-demand form, au_binv_df = +0.7762000000 (CALIBRATED, above)
+C1 var        record 414 clone 415 | added ['AU_DF_G'] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 784 clone 784 | added ['au_binv_df'] | removed ['au_binv_ygap']
+C1 changed lines in the clone: 2 parameter assignments, 7 equation/other lines
+    +	AU_DF_G
+    +	au_binv_df
+    +	diff(log(AU_IB_NM)) =  au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1+au_ib_nm_pac_L2*AU_DLN_IB1(-1)+pe_ibnm_
+    +	AU_IB_STAR_L =  au_g_ib/100+AU_DLN_IB_STAR_BAR+AU_IB_STAR_L(-1);
+    +
+    +	[blockname='',name='AU_DF_G']
+    +	AU_DF_G =  diff(log(AU_HH_COR+AU_IH+AU_G+AU_IG+AU_X))-au_g_ib/100;
+C1 verdict: STOP (a declaration changed)
+C1: PASS (exactly var +AU_DF_G and parameter au_binv_ygap -> au_binv_df)
+P1: PASS (the joint host carries au_binv_df, no au_binv_ygap; au_binv_kacc = 0)
+---- 18:15:41 recalibration + Check RC
+  S5 PASS: MUP -0.0150616568207, terminal market demand gap x100 +0.002042
+CHECK RC: PASS -- calibration fresh (model 4a9011470808, 2026-10-15 18:17:50): YUP -0.0197447737679, NADD 0.000174080752357; terminal AU_Y_GAP -0.003446 %, AU_U_GAP -0.000005 pp
+clone committed: status lines        2
+---- 18:21:00 T0: the knock-out control row, the record then the clone (+ the BGP check)
+RECORD                                          -1.754 (Q  9)    0.714 (Q  4)    0.820 (Q  3)   -1.135 (Q  5)    2.082 (Q 52)   -0.118 (Q 15)     -0.355 /  1.151
+BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 -2.706e-05, Q1-Q40 +1.610e-04
+CLONE SP.K4                                     -1.257 (Q  9)    0.719 (Q  2)    0.662 (Q  2)   -0.496 (Q  3)    2.081 (Q 45)    0.062 (Q  5)     -0.301 /  1.195
+BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 -1.483e-05, Q1-Q40 +1.348e-04
+---- 18:22:30 export the model object (BEFORE the PF leg: a parameter was renamed)
+model_facts: FRESH  mod_sha1=f1b47f881a563bf4f97c5643e11876894d6a724e  generated=2026-10-15T18:22:33  head=2ad79e1
+---- 18:22:34 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 424 PASS, 2 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_g          AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.011495    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.065928    FAIL
+SP.K4 CLONE END (lean: no clone battery) 18:28:43

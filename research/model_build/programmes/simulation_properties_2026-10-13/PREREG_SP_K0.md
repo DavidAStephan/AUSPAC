@@ -44,3 +44,19 @@ alternative is significant, the leg goes to the principal (zero vs keep FR-BDF's
 
 No outcome is predicted (lesson 09-19: a GE model's response is not read off one equation). K2 (the target's scale: trend labour supply vs
 actual non-mining value added) changes the target's history and gets its own prereg after K0/K1 are read.
+
+## Addendum A (2026-10-15, after the K0/K1 run, BEFORE K0b) — the grid touched its edges
+The K0 run (`evidence/sp_k/sp_k_pacnls.txt`, token present) put the EC interval at the grid's lower edge (0.010) and the L1 set at its lower
+edge (−0.30). K0b re-runs the same tool with the grid extended (EC from 0.002; L1 from −0.70), output `evidence/sp_k/sp_k_pacnls_b.txt`.
+The reading rules above are UNCHANGED; only the grid moves. Its H grid (`sp_k_pacnls_H.mat`) is the one K2 uses.
+
+## Addendum B (2026-10-15, after K0b/K2, BEFORE the knock-out) — the R0 knock-out the reading rules owe the principal
+K0b: EC interval 0.002..0.080 (reaches the grid's lower edge: the speed is UNIDENTIFIED; the record's 0.096 rejected); L1 set −0.35..−0.05
+(interior; the record's 0.33 rejected; optimum −0.20); L2 anchor kept; a_y and a_k insignificant and their anchors rejected; K1 no alternative
+significant ex-2020/21. K2 (`PREREG_SP_K2.md`): no variant beats the record's BIC; φ −0.93 (s.e. 2.05) — not a candidate under its rule.
+Tool `tools/sp_k_knockout.m` (R0, the live record, post-compile switches; h and the growth-neutrality term set FROM the K0b grid wherever EC
+or L1 moves), output `evidence/sp_k/sp_k_knockout.txt`, token `SP_K KNOCKOUT: DONE`. Variants: control; EC 0.08; EC 0.04; EC 0.04 + L1 −0.20;
+L1 0; a_y 0; a_k 0; a_y and a_k 0; the data set (EC 0.04, L1 −0.20, a_y 0, a_k 0); EC 0.08 + L1 0 + a_y 0 + a_k 0; EC 0.08 + L1 0.
+Measured: the business-investment (AU_IB, the class leg) peak and quarter on eps_i, eps_g, eps_c, eps_s (Q1..40) and eps_tot_perm, eps_wdr
+(Q1..200); GDP on eps_i and eps_g; whether R0 solves. A DIAGNOSTIC for the principal: no bar, no adoption by this run (R0 only; MCE/HY and the
+walls belong to a clone).

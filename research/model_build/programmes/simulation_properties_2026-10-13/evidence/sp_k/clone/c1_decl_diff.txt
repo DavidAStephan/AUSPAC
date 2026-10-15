@@ -1,0 +1,12 @@
+C1 var        record 414 clone 415 | added ['AU_DF_G'] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 784 clone 784 | added ['au_binv_df'] | removed ['au_binv_ygap']
+C1 changed lines in the clone: 2 parameter assignments, 7 equation/other lines
+    +	AU_DF_G
+    +	au_binv_df
+    +	diff(log(AU_IB_NM)) =  au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1+au_ib_nm_pac_L2*AU_DLN_IB1(-1)+pe_ibnm_
+    +	AU_IB_STAR_L =  au_g_ib/100+AU_DLN_IB_STAR_BAR+AU_IB_STAR_L(-1);
+    +
+    +	[blockname='',name='AU_DF_G']
+    +	AU_DF_G =  diff(log(AU_HH_COR+AU_IH+AU_G+AU_IG+AU_X))-au_g_ib/100;
+C1 verdict: STOP (a declaration changed)

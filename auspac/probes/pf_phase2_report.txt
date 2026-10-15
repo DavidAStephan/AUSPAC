@@ -1,5 +1,5 @@
 AUSPAC PF PHASE-2 PROBE — the FORWARD-EXPECTATIONS (MCE) auspac (§1.-80, fixed §1.-81)
-run stamp: 2026-10-15 13:50:28
+run stamp: 2026-10-15 18:50:23
 
 THE TRANSFORM, generated from the compiled backward model (never hand-written):
   6 PAC hosts rewritten to  PE = (1-ec)*beta*PE(+1) + ec*(TARGET - TARGET(-1))
@@ -23,30 +23,30 @@ LEG A the MCE variant compiles WITH LEADS: maximum_lead = 1 (was 0) : true
       column binds — pf_solve_auspac holds the led variable flat beyond T+1, LEG C measures it)
 
       THE VARIABLE MAP, BOTH DIRECTIONS (§1.-81 — §1.-80 measured only the first):
-        backward-only, dropped by the transform : 67 (each a Dynare auxiliary whose
+        backward-only, dropped by the transform : 66 (each a Dynare auxiliary whose
           only reader was a retired growth-neutrality term)
-        MCE-only                                : 111, of which PE states 6
-        ⚠ MCE-only and NOT a PE state           : 105 — these carried NO initial
+        MCE-only                                : 110, of which PE states 6
+        ⚠ MCE-only and NOT a PE state           : 104 — these carried NO initial
           condition at all under §1.-80's by-name map. Dynare numbers auxiliaries
           by equation index and the transform adds ten equations, so the same object
           has a different name in the two models. Reconstructed from the MCE model's
           own generated dynamic_set_auxiliary_series (see pf_map_auspac).
-        auxiliaries reconstructed               : 71 (65 new, 6 shared by name,
+        auxiliaries reconstructed               : 70 (64 new, 6 shared by name,
           of which 1 had a DIFFERENT value under the MCE model's own definition —
           a shared name is not a shared definition, so this is counted, not assumed)
 
       dropped: AUX_DIFF_LAG_717 AUX_DIFF_764 AUX_DIFF_LAG_769 AUX_DIFF_767 AUX_DIFF_782 AUX_DIFF_983 
-               AUX_DIFF_1099 AUX_DIFF_LAG_1104 AUX_DIFF_1123 AUX_DIFF_2497 AUX_DIFF_LAG_1175 AUX_DIFF_1620 
-               AUX_DIFF_1736 AUX_DIFF_LAG_1741 AUX_DIFF_1760 AUX_DIFF_1766 AUX_DIFF_1935 AUX_DIFF_2051 
-               AUX_DIFF_LAG_2056 AUX_DIFF_2136 AUX_DIFF_2259 AUX_DIFF_LAG_2264 AUX_DIFF_1151 AUX_DIFF_2310 
-               AUX_DIFF_LAG_2854 AUX_DIFF_2312 AUX_DIFF_2116 AUX_DIFF_2908 AUX_DIFF_LAG_2918 AUX_DIFF_2959 
-               AUX_DIFF_2964 AUX_DIFF_LAG_2961 AUX_DIFF_2575 AUX_DIFF_LAG_3169 AUX_DIFF_2503 AUX_DIFF_1414 
-               AUX_DIFF_LAG_3067 AUX_DIFF_3076 AUX_DIFF_427 AUX_DIFF_LAG_3250 AUX_DIFF_3120 AUX_DIFF_LAG_3202 
-               AUX_DIFF_3871 AUX_DIFF_2945 AUX_DIFF_430 AUX_DIFF_432 AUX_DIFF_433 AUX_DIFF_1437 
-               AUX_DIFF_3126 AUX_DIFF_3985 AUX_ENDO_LAG_334_1 AUX_ENDO_LAG_83_1 AUX_ENDO_LAG_102_1 AUX_ENDO_LAG_353_1 
-               AUX_ENDO_LAG_118_1 AUX_ENDO_LAG_121_1 AUX_ENDO_LAG_388_1 AUX_ENDO_LAG_128_1 AUX_ENDO_LAG_163_1 AUX_ENDO_LAG_229_1 
-               AUX_ENDO_LAG_291_1 AUX_EXO_LAG_1202_0 AUX_EXO_LAG_1211_0 AUX_EXO_LAG_1204_0 AUX_EXO_LAG_1221_0 AUX_EXO_LAG_1234_0 
-               AUX_EXO_LAG_1228_0 
+               AUX_DIFF_1099 AUX_DIFF_LAG_1104 AUX_DIFF_2507 AUX_DIFF_LAG_1174 AUX_DIFF_1199 AUX_DIFF_1631 
+               AUX_DIFF_1746 AUX_DIFF_LAG_1751 AUX_DIFF_1770 AUX_DIFF_1776 AUX_DIFF_1945 AUX_DIFF_2061 
+               AUX_DIFF_LAG_2066 AUX_DIFF_2146 AUX_DIFF_2269 AUX_DIFF_LAG_2274 AUX_DIFF_1150 AUX_DIFF_2320 
+               AUX_DIFF_LAG_2862 AUX_DIFF_2322 AUX_DIFF_2126 AUX_DIFF_2916 AUX_DIFF_LAG_2926 AUX_DIFF_2967 
+               AUX_DIFF_2972 AUX_DIFF_LAG_2969 AUX_DIFF_2583 AUX_DIFF_LAG_3177 AUX_DIFF_2512 AUX_DIFF_1425 
+               AUX_DIFF_LAG_3074 AUX_DIFF_3083 AUX_DIFF_427 AUX_DIFF_LAG_3258 AUX_DIFF_3128 AUX_DIFF_LAG_3210 
+               AUX_DIFF_3879 AUX_DIFF_2953 AUX_DIFF_430 AUX_DIFF_432 AUX_DIFF_433 AUX_DIFF_1448 
+               AUX_DIFF_3134 AUX_DIFF_3993 AUX_ENDO_LAG_335_1 AUX_ENDO_LAG_84_1 AUX_ENDO_LAG_103_1 AUX_ENDO_LAG_354_1 
+               AUX_ENDO_LAG_119_1 AUX_ENDO_LAG_122_1 AUX_ENDO_LAG_129_1 AUX_ENDO_LAG_164_1 AUX_ENDO_LAG_230_1 AUX_ENDO_LAG_292_1 
+               AUX_EXO_LAG_1203_0 AUX_EXO_LAG_1212_0 AUX_EXO_LAG_1205_0 AUX_EXO_LAG_1222_0 AUX_EXO_LAG_1235_0 AUX_EXO_LAG_1229_0 
+               
 
 STAGED ATTRIBUTION at the horizon §1.-80 could not solve (T = 160) — PINNED at the
 historical horizons (§1.-85) AND at the historical TREND-OFF baseline (§1.-88 — the
@@ -65,28 +65,28 @@ Published vintage: research/dd_twin_scale_hygiene_2026-08-22/before/probes/.
     (R4-4: hz gates on relres,                                                                    hz_ok = the
      the §1.-95 correctness test)                                                                 OLD gate  
 
-LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 9.181e-11, absolute residual 4.366e-11 (ok = true, 44 iter),
-      CORRECTNESS relres = 6.393e-15 on AU_YH_INC_AGG @Q11 (wall 1e-10) : true
-      terminal-condition fixed point: absolute 4.366e-11 (ok = true), CORRECTNESS relres = 4.986e-15 (wall 1e-10) : true
+LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 9.217e-11, absolute residual 4.366e-11 (ok = true, 58 iter),
+      CORRECTNESS relres = 6.173e-15 on AU_YH_DIS_REP @Q11 (wall 1e-10) : true
+      terminal-condition fixed point: absolute 4.366e-11 (ok = true), CORRECTNESS relres = 7.089e-15 (wall 1e-10) : true
 
       PER-HOST CLASSIFICATION MARGIN (trend-ON; OWN-RATE classifier since row 4b-M5: distance
       1.000 IS the GAP wall 0.45*au_pi_ss/100 on |gObs - gOwn|, spread 0.30 IS the sustained-
       drift wall on the trend half; < 1 / < 0.30 accept, and a margin NEAR its wall from EITHER
       side is TOO CLOSE TO CALL — a coin-flip on the last digit, not a finding):
       host       trend half    gObs        gOwn        distance  spread  typed p   nearest  dist(typ) reading
-      AU_HH_COR  AU_HH_OCOR_L  +5.5283e-03 +5.5137e-03     0.005   0.011   -0.0014 REAL         0.003 unambiguous
+      AU_HH_COR  AU_HH_OCOR_L  +5.5366e-03 +5.5244e-03     0.004   0.004   -0.0000 REAL         0.000 unambiguous
       AU_IB_M    AU_IB_M_O     +5.5368e-03 +5.5368e-03     0.000   0.001   -0.0000 REAL         0.000 unambiguous
-      AU_IB_NM   AU_IB_NM_O    +5.5548e-03 +5.5368e-03     0.006   0.000   +0.0029 REAL         0.006 unambiguous
-      AU_IH      AU_IH_O       +5.5357e-03 +5.5368e-03     0.000   0.000   -0.0002 REAL         0.000 unambiguous
-      AU_L_MKT   AU_L_O        +3.7858e-03 +3.7845e-03     0.000   0.002   -0.2802 REAL         0.623 unambiguous
-      AU_PQ_NM   AU_PQ_O       +6.2501e-03 +6.2500e-03     0.000   0.000   +0.1141 REAL         0.254 unambiguous
+      AU_IB_NM   AU_IB_NM_O    +5.5523e-03 +5.5368e-03     0.005   0.000   +0.0025 REAL         0.005 unambiguous
+      AU_IH      AU_IH_O       +5.5354e-03 +5.5368e-03     0.000   0.000   -0.0002 REAL         0.000 unambiguous
+      AU_L_MKT   AU_L_O        +3.7838e-03 +3.7828e-03     0.000   0.003   -0.2805 REAL         0.623 unambiguous
+      AU_PQ_NM   AU_PQ_O       +6.2502e-03 +6.2500e-03     0.000   0.000   +0.1141 REAL         0.254 unambiguous
       B-C2 the TYPED classifier (pre-4b-M5, mode 'typed') on the same path, REPORTED not used:
-        AU_HH_COR  gObs +5.5283e-03 -> REAL    distance 0.003 p -0.00136
+        AU_HH_COR  gObs +5.5366e-03 -> REAL    distance 0.000 p -0.00003
         AU_IB_M    gObs +5.5368e-03 -> REAL    distance 0.000 p -0.00000
-        AU_IB_NM   gObs +5.5548e-03 -> REAL    distance 0.006 p +0.00287
-        AU_IH      gObs +5.5357e-03 -> REAL    distance 0.000 p -0.00017
-        AU_L_MKT   gObs +3.7858e-03 -> REAL    distance 0.623 p -0.28016
-        AU_PQ_NM   gObs +6.2501e-03 -> REAL    distance 0.254 p +0.11413
+        AU_IB_NM   gObs +5.5523e-03 -> REAL    distance 0.005 p +0.00247
+        AU_IH      gObs +5.5354e-03 -> REAL    distance 0.000 p -0.00022
+        AU_L_MKT   gObs +3.7838e-03 -> REAL    distance 0.623 p -0.28049
+        AU_PQ_NM   gObs +6.2502e-03 -> REAL    distance 0.254 p +0.11414
       CONTROLS on the own-rate classifier (synthetic drifts; S2, S3, S5, S7 MUST come back REFUSES):
         S1  the L22B profile (typed classifier REFUSED it) with a stationary gap half -> CLASSIFIES at own rate 1.5180e-02, dist 0.000, spread 0.025 : 1
         S2  the same with the gap half drifting 5e-3/q -> REFUSES on the GAP wall (dist 1.778), spread still ok : 1
@@ -97,7 +97,7 @@ LIVE SEED (tolmode 'relative', §1.-95): stopping rule dynatol.f = 9.181e-11, ab
         S7  gap wall edge: gap drift at 1.05 of the wall -> REFUSES (expected REFUSES), dist 1.050 : 1
         S8  the LIVE walls are the pinned GAPW = 0.45*au_pi_ss/100 = 2.8125e-03 and SPRW = 0.30 : 1
         OWN-RATE CLASSIFIER SELFTEST : true
-      tightest margin: AU_IB_NM at distance 0.0064 (0.64 % of the wall)
+      tightest margin: AU_IB_NM at distance 0.0055 (0.55 % of the wall)
 
 SPIRAL CONTROL: record tier only (PF2_TIER=landing). The trend-OFF historical seed at 2T, its terminal fixed point,
   the band instrument's verdict and the R51 state pin (§1.-411, a CLOSED and PINNED finding) are re-solved by the RECORD
@@ -107,27 +107,27 @@ SPIRAL CONTROL: record tier only (PF2_TIER=landing). The trend-OFF historical se
     pinned historical record -- run the default RECORD tier to reproduce it). No wall is skipped.
 
 LEG B the forward auspac SOLVES from AUSPAC's own history, 200 quarters:
-      converged = true   iterations = 39
-      absolute residual 3.638e-12 against a DERIVED wall of 2.381e-11, worst on AU_K @ Q149
+      converged = true   iterations = 41
+      absolute residual 3.638e-12 against a DERIVED wall of 2.413e-11, worst on AU_K @ Q139
       ⚠ THE ASSERTION IS THE RELATIVE ONE. Worst residual relative to its own
-      equation's scale, over every equation and period = 5.189e-15 (wall 1e-10) : true
-        worst on AU_YH_DIS_REP @ Q10
+      equation's scale, over every equation and period = 5.035e-15 (wall 1e-10) : true
+        worst on AU_YH_INC_AGG @ Q11
       An absolute wall on this model is not a correctness test: 1e-9 is 0.54 ULP of
       the scale AU_COE is written on, so it was BELOW the double-precision floor
       from T = 120 up and T = 120/140 passed on rounding luck (pf_phase3_report).
       NEGATIVE CONTROL — the identical solve stopped at 3 Newton iterations:
-        converged false, absolute 2.596e+02, RELATIVE 2.781e-01 on AU_YH_INC_AGG @ Q186
+        converged false, absolute 2.414e+02, RELATIVE 4.345e-01 on AU_YH_INC_AGG @ Q191
         the relative wall FIRES on the control : true
 
 THE TERMINAL CONDITION, derived from AUSPAC's own drift to a fixed point, ONCE, and
 held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition):
   (PE_T-under-0 column is the row-4 RECORD: NaN under PF2_TIER=landing)
   host         ec       g (/q)      g_tail      PE* terminal  PE_T under 0  (1-ec)*beta  half-life q
-  AU_HH_COR    0.1200   5.514e-03   5.496e-03   4.808e-03     NaN           0.8624       4.7
+  AU_HH_COR    0.1200   5.524e-03   5.505e-03   4.818e-03     NaN           0.8624       4.7
   AU_IB_M      0.1269   5.537e-03   5.537e-03   4.867e-03     NaN           0.8556       4.4
-  AU_IB_NM     0.0960   5.537e-03   5.300e-03   4.659e-03     NaN           0.8859       5.7
-  AU_IH        0.5397   5.537e-03   5.528e-03   5.444e-03     NaN           0.4511       0.9
-  AU_L_MKT     0.5034   3.785e-03   4.190e-03   3.711e-03     NaN           0.4867       1.0
+  AU_IB_NM     0.0960   5.537e-03   5.291e-03   4.659e-03     NaN           0.8859       5.7
+  AU_IH        0.5397   5.537e-03   5.527e-03   5.444e-03     NaN           0.4511       0.9
+  AU_L_MKT     0.5034   3.783e-03   4.195e-03   3.710e-03     NaN           0.4867       1.0
   AU_PQ_NM     0.2577   6.250e-03   6.255e-03   5.910e-03     NaN           0.7275       2.2
   ⭐ TERMINAL-CONDITION MODE: **OWN**.  `g` is the drift of each host's OWN TREND HALF (the
   object its growth-neutrality term names) over the classifier's early window — row 4b-M5,
@@ -147,7 +147,7 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
     derived ONCE at T = 400, no shock, and then HELD FIXED at every horizon and in
     both the shocked and unshocked run — because the terminal condition is a
     property of the MODEL, not of where the solve was truncated.
-    2 iterations, moves 9.7e-01 9.8e-08   converged : true
+    2 iterations, moves 9.7e-01 8.9e-08   converged : true
     contraction modulus ~NaN; tolerance 1e-04, measured relative to the size of the PE
     path itself (a relative move on a host whose g is ~1e-5 is arithmetic noise, so
     the scale is the path, not g)
@@ -155,11 +155,11 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
   20-quarter windows of the 2T no-shock path. A constant terminal condition exists
   only if these agree:
     host         Q52-100     Q152-200    Q252-300    Q348-396    spread/|mean|
-    AU_HH_COR    5.469e-03   5.533e-03   5.536e-03   5.524e-03   0.01
+    AU_HH_COR    5.505e-03   5.538e-03   5.537e-03   5.531e-03   0.01
     AU_IB_M      5.533e-03   5.537e-03   5.537e-03   5.537e-03   0.00
-    AU_IB_NM     5.551e-03   5.549e-03   5.539e-03   5.293e-03   0.05
-    AU_IH        5.531e-03   5.536e-03   5.537e-03   5.535e-03   0.00
-    AU_L_MKT     3.783e-03   3.786e-03   3.787e-03   3.888e-03   0.03
+    AU_IB_NM     5.536e-03   5.548e-03   5.538e-03   5.279e-03   0.05
+    AU_IH        5.531e-03   5.536e-03   5.537e-03   5.534e-03   0.00
+    AU_L_MKT     3.779e-03   3.785e-03   3.787e-03   3.894e-03   0.03
     AU_PQ_NM     6.251e-03   6.250e-03   6.250e-03   6.251e-03   0.00
   worst spread across windows, relative to the window mean = 0.05
 
@@ -168,29 +168,29 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
     series           Q52-100     Q152-200    Q252-300    Q348-396    spread/|mean|
     AU_PQ_TARGET     6.251e-03   6.250e-03   6.250e-03   6.251e-03   0.00   the failing target, for reference
     AU_PQ_O          6.250e-03   6.250e-03   6.250e-03   6.250e-03   0.00   its TRENDING half  <- markup over nominal ULC
-    AU_PQ_HAT        1.461e-04   7.545e-06   1.907e-06   1.478e-04   1.92   its GAP half
-    AU_W             7.967e-03   7.999e-03   8.000e-03   8.023e-03   0.01   the NOMINAL wage that drives AU_PQ_O
-    AU_PROD_TR       1.669e-03   1.734e-03   1.746e-03   1.727e-03   0.05   trend productivity, the REAL half of the same markup
-    AU_PIBAR         -6.058e-05  -4.721e-07  -1.930e-07  2.757e-05   10.47   the inflation anchor
-    AU_HH_YPOT       5.475e-03   5.522e-03   5.532e-03   5.512e-03   0.01   a WORKING host driver (REAL potential output)
+    AU_PQ_HAT        1.437e-04   8.087e-06   2.076e-06   1.477e-04   1.93   its GAP half
+    AU_W             7.958e-03   7.997e-03   8.000e-03   8.026e-03   0.01   the NOMINAL wage that drives AU_PQ_O
+    AU_PROD_TR       1.705e-03   1.740e-03   1.748e-03   1.732e-03   0.02   trend productivity, the REAL half of the same markup
+    AU_PIBAR         -6.659e-05  8.486e-07   -3.865e-08  2.784e-05   9.96   the inflation anchor
+    AU_HH_YPOT       5.511e-03   5.528e-03   5.533e-03   5.518e-03   0.00   a WORKING host driver (REAL potential output)
     AU_ELS_L         5.537e-03   5.537e-03   5.537e-03   5.537e-03   0.00   a WORKING host driver (REAL effective labour supply)
     AU_NSTAR_L       3.787e-03   3.787e-03   3.787e-03   3.787e-03   0.00   a WORKING host driver (REAL potential employment)
-    AU_PQ            6.247e-03   6.251e-03   6.250e-03   6.271e-03   0.00   REALIZED inflation (x100 = %/q) -- what feeds back at omega
-    AU_RW_L          -3.584e-05  -2.548e-06  -6.019e-07  8.374e-06   5.78   the REAL PRODUCT WAGE -- the price ECM error AND the wage drag
+    AU_PQ            6.236e-03   6.250e-03   6.250e-03   6.273e-03   0.01   REALIZED inflation (x100 = %/q) -- what feeds back at omega
+    AU_RW_L          -3.408e-05  -2.669e-06  -6.243e-07  1.020e-05   6.52   the REAL PRODUCT WAGE -- the price ECM error AND the wage drag
     PE_MCE_AU_PQ     (not in the MCE model)
 
   ⭐ IS THE NOMINAL ANCHOR HOLDING? LEVELS at the four window midpoints (%/q).
     series                 Q76         Q176        Q276        Q392       
-    AU_PIBAR (the anchor)  0.6254      0.6250      0.6250      0.6250     
-    realized 100*dlog(AU_PQ) 0.6247      0.6251      0.6250      0.6252     
+    AU_PIBAR (the anchor)  0.6251      0.6250      0.6250      0.6250     
+    realized 100*dlog(AU_PQ) 0.6235      0.6250      0.6250      0.6255     
     au_pi_ss (where it should sit) 0.6250      0.6250      0.6250      0.6250     
-  ⇒ anchor moves -0.0004 %/q over the horizon, against a FIXED au_pi_ss = 0.6250.
+  ⇒ anchor moves -0.0001 %/q over the horizon, against a FIXED au_pi_ss = 0.6250.
 
   ⭐ THE NOMINAL BLOCK'S LEVELS -- is anything settling? (window midpoints)
     series           Q76         Q176        Q276        Q392        settling?
-    AU_RW_L          0.00492     0.00399     0.00386     0.00391     last/first step = 0.06   the real product wage (the ECM error AND the wage drag)
+    AU_RW_L          0.00493     0.00399     0.00385     0.00389     last/first step = 0.04   the real product wage (the ECM error AND the wage drag)
     PE_MCE_AU_PQ     (absent)
-    AU_PIBAR         0.62540     0.62505     0.62502     0.62497     last/first step = 0.13   the anchor
+    AU_PIBAR         0.62508     0.62499     0.62501     0.62502     last/first step = 0.16   the anchor
   ⭑ last/first step << 1 means the level is CONVERGING; ~1 means a near-unit root and the
   400-quarter window is nowhere near long enough to pin a terminal condition.
   ⭑ READ IT THIS WAY: a stable REAL driver beside a decaying NOMINAL one localises the
@@ -212,10 +212,10 @@ held fixed at every horizon (§1.-70's pinning doctrine on a boundary condition)
 
 LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, compared
       over the first 100 quarters — the window a parity exercise would report:
-      worst relative difference in the consumption IRF = 1.686e-06 (wall 1e-3) : true
+      worst relative difference in the consumption IRF = 7.818e-07 (wall 1e-3) : true
       ⚠ WHERE the two horizons disagree is the evidence about WHY. Worst at Q100 of
       the 100-quarter window; profile of |IRF(2T)-IRF(T)|, every 5th quarter:
-        Q5 2.46e-09  Q10 2.03e-10  Q15 6.75e-09  Q20 1.99e-08  Q25 3.62e-08  Q30 5.31e-08  Q35 6.93e-08  Q40 8.57e-08  Q45 1.03e-07  Q50 1.24e-07  Q55 1.47e-07  Q60 1.74e-07  Q65 2.05e-07  Q70 2.41e-07  Q75 2.83e-07  Q80 3.33e-07  Q85 3.92e-07  Q90 4.64e-07  Q95 5.51e-07  Q100 6.56e-07  
+        Q5 5.94e-09  Q10 9.61e-09  Q15 1.57e-08  Q20 2.43e-08  Q25 3.37e-08  Q30 4.26e-08  Q35 5.06e-08  Q40 5.82e-08  Q45 6.62e-08  Q50 7.51e-08  Q55 8.52e-08  Q60 9.65e-08  Q65 1.09e-07  Q70 1.24e-07  Q75 1.40e-07  Q80 1.59e-07  Q85 1.81e-07  Q90 2.08e-07  Q95 2.40e-07  Q100 2.79e-07  
       A terminal wedge decays BACKWARD at (1-ec)*beta and would be concentrated
       late. A profile that grows steadily from the FIRST quarters is truncation of
       the FORWARD SUMS THEMSELVES: at AU_G's ec = 0.0284 the sum needs ~141
@@ -223,7 +223,7 @@ LEG C HORIZON INSENSITIVITY (production's gate G3, ported): T = 200 vs 400, comp
       even the window's edge (Q100) keeps 100 quarters of horizon beyond it.
       §1.-84(6)'s "the required horizon and the usable horizon are almost the same
       number" was true AT T = 80 and is what this raise removes.
-      REPORT-ONLY context: over the 40-quarter parity window the same read is 2.202e-07
+      REPORT-ONLY context: over the 40-quarter parity window the same read is 1.631e-07
 
 THE HORIZON LADDER (REPORT-ONLY since §1.-87): SKIPPED (PF2_TIER=landing). LEG C above is the wall.
 
@@ -232,10 +232,10 @@ pre-registered prediction from the blip attribution, pf_blip_report.txt):
   SKIPPED (PF2_TIER=landing; report-only)
 
 WHAT THE FORWARD REGIME CHANGES (100bp eps_i, consumption, auspac only):
-  backward (h-vector, AUSPAC's R0)  peak -0.281031 % @Q22
-  forward  (m=1 MCE, this probe)      peak -0.389232 % @Q17
-  ratio forward/backward              1.3850
-  ⚠ Horizon-independent to 1.7e-06 relative over the reported window (LEG C).
+  backward (h-vector, AUSPAC's R0)  peak -0.275022 % @Q22
+  forward  (m=1 MCE, this probe)      peak -0.357030 % @Q17
+  ratio forward/backward              1.2982
+  ⚠ Horizon-independent to 7.8e-07 relative over the reported window (LEG C).
   ⚠ REPORTED, NOT WALLED. R6: a PF path certifies EXISTENCE only, never
   uniqueness, and no pin or battery item may cite it where a stochastic object
   exists.

@@ -6,6 +6,7 @@ S=/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408
 EV=$P/evidence/sp_k; mkdir -p $EV; LOG=$EV/sp_k_t0.log
 rm -rf $S; mkdir -p $S
 rsync -a --exclude '*.log' --exclude 'ledger/' --exclude 'scenario/out/' $REPO/auspac/ $S/auspac/; cp -R $REPO/data $S/data
+rsync -a --exclude '*.log' $REPO/archive/ $S/archive/   # business_inv.m reads an archived satellite (psat: archive/aux/aux_business_inv_nm.mod)
 echo "SP_K T0 START $(date +%H:%M:%S) root $S/auspac" > $LOG
 caffeinate -i /Applications/MATLAB_R2026a.app/bin/matlab -batch "addpath('$P/tools'); sp_k_pacnls('$EV/sp_k_pacnls.txt', '$S/auspac')" >> $LOG 2>&1
 echo "SP_K T0 END $(date +%H:%M:%S)" >> $LOG

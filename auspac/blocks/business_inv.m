@@ -12,7 +12,8 @@ dbase.AU_IB_NM_tmp = log(dbase.AU_IB_NM);   % the O-target block is written in l
 ok       = find(isfinite(dbase.AU_IB_NM.data) & isfinite(dbase.AU_RKB_GAP.data) ...
               & isfinite(dbase.AU_ELS_L.data) & isfinite(dbase.AU_Y_GAP.data) ...
               & isfinite(dbase.AU_YHAT_NM.data) ...
-              & isfinite(dbase.AU_YHAT_NM_DEM.data));   % §1.-77; AU_YHAT_NM M5 STEP E, AU_YHAT_NM_DEM M6 S1
+              & isfinite(dbase.AU_HH_COR.data) & isfinite(dbase.AU_IH.data) & isfinite(dbase.AU_G.data) ...
+              & isfinite(dbase.AU_IG.data) & isfinite(dbase.AU_X.data));   % §1.-77; AU_YHAT_NM M5 STEP E; ROW SP.K4: final demand ex-BI
 rangeOLS = max(dbase.dates(ok(1)), dates('1995Q1')):dbase.dates(ok(end));
 rangePAC = (rangeOLS(1)+5):rangeOLS(end);
 
@@ -25,7 +26,7 @@ dynare('business_inv', 'nopreprocessoroutput', 'notime')
 PJ    = jsondecode(fileread(fullfile('..', '..', 'auspac', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
 set_param_value('au_ib_nm_pac_L2', pprod('b2_ib'));
-set_param_value('au_binv_kacc',    pprod('lambda_kacc'));
+set_param_value('au_binv_kacc',    0);   % ⭐ ROW SP.K4 (R242): CALIBRATED 0 -- the ported lambda_kacc 0.05 is rejected (AU -0.035, t -2.35)
 set_param_value('au_theta_kq',     pprod('theta_kq'));
 % ⛔ R2's au_binv_ylev re-land (2026-08-31, option (a)) was set HERE — before the NLS, or
 % the estimator cannot evaluate SSR on the initial guess (measured, R2B run 1) — and was
@@ -259,6 +260,9 @@ assert(abs(pval('au_rkb_ar_L1') - pprod('rho_rKB_aux')) < 1e-12, 'A2: rho_rKB_au
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
 % variable itself has to be on the database before NLS — it is an endogenous defined
 % by the target equation, so equation.evaluate builds it from the pieces just fitted.
+% ⭐ ROW SP.K4 (R242-R244): the accelerator's object, the identity AU_DF_G (final demand ex-BI growth less au_g_ib/100), on history.
+dfs = dbase.AU_HH_COR.data + dbase.AU_IH.data + dbase.AU_G.data + dbase.AU_IG.data + dbase.AU_X.data;
+dbase.AU_DF_G = dseries([NaN; diff(log(dfs))] - pval('au_g_ib')/100, dbase.dates(1), 'AU_DF_G');
 dbase = equation.evaluate(dbase, {'AU_IB_NM_TARGET'});
 dbase.res_AU_IB_NM = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IB_NM');
 pac.initialize('pac_binv');
@@ -266,11 +270,11 @@ pac.update.expectation('pac_binv');
 pac.estimate.nls('AU_BINV_PAC', eparams_b, dbase, rangePAC, 'annealing');
 
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
-nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_yg_b = pval('au_binv_ygap');
+nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_df_b = pval('au_binv_df');
 global oo_; nat_T_b = oo_.pac.pac_binv.student; nat_N_b = oo_.pac.pac_binv.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 set_param_value('au_ecm_pac_binv', pprod('b0_ib'));
 set_param_value('au_ib_nm_pac_L1', pprod('b1_ib'));
-set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
+set_param_value('au_binv_df',      0.7762);   % ⭐ ROW SP.K4 (R244): CALIBRATED at the SP.K4 Tier 0 full-sample estimate (evidence/sp_k/sp_k4_t0b.txt)
 % ⛔ R2's au_binv_ylev was set here 2026-08-31 and REVERTED by its pre-registered kill clause
 % the same day (see the host equation's comment in business_inv.mod). Do not re-land without
 % a ruling on the closure-speed-vs-certificate-band trade.
@@ -280,11 +284,11 @@ set_param_value('au_binv_ygap',    pprod('b3_ib') / pprod('w_qn_nm'));
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
-r1_probe = r1_native('business_inv', {'au_ecm_pac_binv', nat_ec_b; 'au_ib_nm_pac_L1', nat_L1_b; 'au_binv_ygap', nat_yg_b});
+r1_probe = r1_native('business_inv', {'au_ecm_pac_binv', nat_ec_b; 'au_ib_nm_pac_L1', nat_L1_b; 'au_binv_df', nat_df_b});
 pac.update.expectation('pac_binv');
 port_ok = abs(pval('au_ecm_pac_binv') - pprod('b0_ib')) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
-       && abs(pval('au_binv_ygap') - pprod('b3_ib')/pprod('w_qn_nm')) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...
-       && abs(pval('au_binv_kacc') - pprod('lambda_kacc')) < 1e-12;
+       && abs(pval('au_binv_df') - 0.7762) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...
+       && pval('au_binv_kacc') == 0;   % ROW SP.K4
 
 try
     pac.print('pac_binv', 'AU_BINV_PAC');
@@ -305,8 +309,6 @@ fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never ty
 fprintf(fid, '  %-24s = %+.10f   <- b0_ib\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_ib\n', 'au_ib_nm_pac_L1', pval('au_ib_nm_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)\n', 'au_ib_nm_pac_L2', pval('au_ib_nm_pac_L2'));
-fprintf(fid, '  %-24s = %+.10f   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))\n', 'au_binv_ygap', pval('au_binv_ygap'));
-fprintf(fid, '  %-24s = %+.10f   <- lambda_kacc on AU_Q_GAP(-1)\n', 'au_binv_kacc', pval('au_binv_kacc'));
 fprintf(fid, '  %-24s = %+.10f   <- theta_kq (inside AU_Q_GAP)\n', 'au_theta_kq', pval('au_theta_kq'));
 fprintf(fid, '  %-24s = %+.10f   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor\n', 'au_uc_k_ss', pval('au_uc_k_ss'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)\n', 'rho_ib_aux_w', pval('rho_ib_aux_w'));
@@ -315,6 +317,10 @@ fprintf(fid, '  %-24s = %+.10f   = a_rKB_i (%.4f, aux_business_inv_nm.mod:77 via
 fprintf(fid, '       ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it\n');
 fprintf(fid, '       by 100/uc_k_ss = %.1fx. Without this cross-link the companion is DIAGONAL and every added\n', 100/pprod('uc_k_ss'));
 fprintf(fid, '       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).\n');
+fprintf(fid, '\nCALIBRATED (ROW SP.K4, R242-R244 -- FR-BDF 2026''s accelerator; the capital-gap pull off; disclosed):\n');
+fprintf(fid, '  %-24s = %+.10f   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %%/q, t 2.20;\n', 'au_binv_df', pval('au_binv_df'));
+fprintf(fid, '                              significant only with 2020-21 in; ex-2020/21 every form is insignificant)\n');
+fprintf(fid, '  %-24s = %+.10f   (R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed)\n', 'au_binv_kacc', pval('au_binv_kacc'));
 fprintf(fid, 'imposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION; a NAMED parameter so\n', 'au_binv_hat_w', pval('au_binv_hat_w'));
 fprintf(fid, '       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).\n');
@@ -329,10 +335,10 @@ fprintf(fid, '  %-24s = %+.10f   (AU_Q_GAP zero at launch; cold-init kick = lamb
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
 fprintf(fid, '  au_ecm_pac_binv native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_b, pval('au_ecm_pac_binv'), pval('au_ecm_pac_binv')/nat_ec_b);
 fprintf(fid, '  au_ib_nm_pac_L1 native %+.10f   ported %+.10f\n', nat_L1_b, pval('au_ib_nm_pac_L1'));
-fprintf(fid, '  au_binv_ygap    native %+.10f   ported %+.10f\n', nat_yg_b, pval('au_binv_ygap'));
+fprintf(fid, '  au_binv_df      native %+.10f   calibrated %+.10f\n', nat_df_b, pval('au_binv_df'));
 anchor_test(fid, 'au_ecm_pac_binv', nat_ec_b, nat_T_b(strcmp(nat_N_b, 'au_ecm_pac_binv')), pval('au_ecm_pac_binv'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 anchor_test(fid, 'au_ib_nm_pac_L1', nat_L1_b, nat_T_b(strcmp(nat_N_b, 'au_ib_nm_pac_L1')), pval('au_ib_nm_pac_L1'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
-anchor_test(fid, 'au_binv_ygap', nat_yg_b, nat_T_b(strcmp(nat_N_b, 'au_binv_ygap')), pval('au_binv_ygap'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
+anchor_test(fid, 'au_binv_df', nat_df_b, nat_T_b(strcmp(nat_N_b, 'au_binv_df')), pval('au_binv_df'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2
 fprintf(fid, '⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production''s ln_K_nm is\n');
 fprintf(fid, '  non-mining. AU_RKB_GAP/uc_k_ss = %.6f stands for rKB_hat (the bridge, sigma_nm_w).\n', pval('au_uc_k_ss'));
 fprintf(fid, '  ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities\n');
@@ -366,7 +372,7 @@ fprintf(fid, '           + b3_ib*(yhat_nm_dem(-1) - yhat_nm_dem(-2))/w_qn_nm    
 fprintf(fid, 'with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend\n');
 fprintf(fid, 'and the user cost. Trend in the target, actual in the short-run leg — the §1.-76\n');
 fprintf(fid, 'rule, now applied to a third block.\n');
-fprintf(fid, '  %-24s = %+.10f   (PORTED at P62 = b3_ib/w_qn_nm; was ESTIMATED [superseded])\n', 'au_binv_ygap', pval('au_binv_ygap'));
+fprintf(fid, '  ROW SP.K4 (R242-R244) REPLACED THIS LEG: FR-BDF 2026''s final-demand form, au_binv_df = %+.10f (CALIBRATED, above)\n', pval('au_binv_df'));
 fprintf(fid, '\n⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THIS LEG''S FORM, AND THE CORRECTION IS LOAD-BEARING.\n');
 fprintf(fid, '§1.-77 shipped the LEVEL of the output gap, au_binv_ygap*AU_Y_GAP(-1), and disclosed\n');
 fprintf(fid, 'one deviation from production: the LAG. That was the wrong deviation to name.\n');
@@ -459,7 +465,7 @@ cherrypick('business_inv', fullfile('..', 'simulation', 'estimation', 'business_
     {'AU_BINV_PAC', 'AU_BINV_TARGET', 'AU_IB_NM_TARGET_LIVE', 'AU_DLN_IB1', 'AU_Q_GAP', ...
      'AU_IB_NM_HAT', ...
      'AU_DLN_IB_AGG_L1', 'AU_DLN_IB_STAR_BAR', ...   % M6 STAGE 7 STEP F
-     'AU_IB_STAR_L'}, false);                        % M6 STAGE 7 STEP L1
+     'AU_IB_STAR_L', 'AU_DF_G'}, false);   % ROW SP.K4: the accelerator's identity                        % M6 STAGE 7 STEP L1
 
 % ⭑ The laws must ARRIVE, not just be listed: a missing cherrypick "does not fail loudly"
 % (§1.-99) and the mint reads PARAMETERS, so Check B would read GREEN over a dead channel.
@@ -469,6 +475,7 @@ cp_end = fileread(fullfile(cp_dir, 'endogenous.inc'));
 assert(contains(cp_txt, 'AU_IB_NM_HAT =') && contains(cp_end, 'AU_IB_NM_HAT'), ...
     'cherrypick: AU_IB_NM_HAT has no law in the aggregated block -- the channel would be DEAD.');
 fprintf('cherrypick: AU_IB_NM_HAT arrived with its law\n');
+assert(contains(cp_txt, 'AU_DF_G =') && contains(cp_end, 'AU_DF_G'), 'cherrypick: ROW SP.K4 AU_DF_G has no law in the aggregated block -- the accelerator would be DEAD.');
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('business_inv block: estimated, cherrypicked\n');

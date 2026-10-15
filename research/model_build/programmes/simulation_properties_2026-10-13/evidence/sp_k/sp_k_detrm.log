@@ -1,0 +1,91 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+Note: 1 warning(s) encountered in the preprocessor
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+
+SP_K DETRM | record EC 0.0960, L1 0.33 (held, R240) | grid check 6.9e-18 | 2026-10-15 17:58
+host sample 1998Q1..2026Q2 (T 114) | EC grid 0.002..0.250
+break searches (sup-LR vs D1 / vs D3 for the trend break; Andrews 5% ~ 8.85, one break, 15% trimming): target step 2019Q2 sup-LR 2.55 | trend break 2006Q4 sup-LR 0.69 | host-growth step 2019Q3 sup-LR 2.55
+D1 optimum EC 0.060: outliers |e| > 3 s.e. (0.0414) outside 2020/21: 2007Q1
+
+=== D0 none: BIC -694.32, residual AR(1) -0.370
+    OPTIMUM EC 0.050 (95% LR 0.020..0.096); record EC LR 3.69 (chi2(1) 3.84)
+    L2                   +0.1267 (se 0.1029) | t  +1.23 | anchor  +0.1100, t vs anchor  +0.16
+    a_y                  -0.4070 (se 0.5310) | t  -0.77 | anchor  +1.1835, t vs anchor  -3.00
+    a_k                  -0.0246 (se 0.0142) | t  -1.74 | anchor  +0.0500, t vs anchor  -5.27
+
+=== D1 COVID dummies: BIC -670.16, residual AR(1) -0.396
+    OPTIMUM EC 0.060 (95% LR 0.020..0.110); record EC LR 1.83 (chi2(1) 3.84)
+    L2                   +0.2072 (se 0.1059) | t  +1.96 | anchor  +0.1100, t vs anchor  +0.92
+    a_y                  -0.7303 (se 0.5836) | t  -1.25 | anchor  +1.1835, t vs anchor  -3.28
+    a_k                  -0.0363 (se 0.0152) | t  -2.38 | anchor  +0.0500, t vs anchor  -5.66
+
+=== D2 D1 + host constant: BIC -665.43, residual AR(1) -0.397
+    OPTIMUM EC 0.060 (95% LR 0.010..0.110); record EC LR 1.60 (chi2(1) 3.84)
+    L2                   +0.2065 (se 0.1077) | t  +1.92 | anchor  +0.1100, t vs anchor  +0.90
+    a_y                  -0.7309 (se 0.5866) | t  -1.25 | anchor  +1.1835, t vs anchor  -3.26
+    a_k                  -0.0370 (se 0.0235) | t  -1.58 | anchor  +0.0500, t vs anchor  -3.70
+    host constant       +0.00027 (se 0.00674) | t  +0.04
+
+=== D3 D1 + target trend: BIC -667.65, residual AR(1) -0.420
+    OPTIMUM EC 0.070 (95% LR 0.030..0.120); record EC LR 0.72 (chi2(1) 3.84)
+    L2                   +0.2115 (se 0.1054) | t  +2.01 | anchor  +0.1100, t vs anchor  +0.96
+    a_y                  -0.8045 (se 0.5834) | t  -1.38 | anchor  +1.1835, t vs anchor  -3.41
+    a_k                  -0.0483 (se 0.0161) | t  -3.00 | anchor  +0.0500, t vs anchor  -6.11
+    target trend /q     +0.00272 (se 0.00187) | t  +1.45   [target shift]
+
+=== D4 D1 + target step 2019Q2 (searched): BIC -667.97, residual AR(1) -0.430
+    OPTIMUM EC 0.070 (95% LR 0.030..0.120); record EC LR 1.02 (chi2(1) 3.84)
+    L2                   +0.2034 (se 0.1053) | t  +1.93 | anchor  +0.1100, t vs anchor  +0.89
+    a_y                  -0.7948 (se 0.5817) | t  -1.37 | anchor  +1.1835, t vs anchor  -3.40
+    a_k                  -0.0524 (se 0.0170) | t  -3.09 | anchor  +0.0500, t vs anchor  -6.03
+    target step         +0.24122 (se 0.15541) | t  +1.55   [target shift]
+
+=== D4a D1 + target step 2008Q4: BIC -665.56, residual AR(1) -0.399
+    OPTIMUM EC 0.060 (95% LR 0.020..0.110); record EC LR 1.90 (chi2(1) 3.84)
+    L2                   +0.2071 (se 0.1063) | t  +1.95 | anchor  +0.1100, t vs anchor  +0.91
+    a_y                  -0.7518 (se 0.5895) | t  -1.28 | anchor  +1.1835, t vs anchor  -3.28
+    a_k                  -0.0403 (se 0.0193) | t  -2.09 | anchor  +0.0500, t vs anchor  -4.69
+    target step         +0.03995 (se 0.11699) | t  +0.34   [target shift]
+
+=== D4b D1 + target step 2013Q1: BIC -666.00, residual AR(1) -0.405
+    OPTIMUM EC 0.060 (95% LR 0.020..0.100); record EC LR 2.09 (chi2(1) 3.84)
+    L2                   +0.2054 (se 0.1062) | t  +1.93 | anchor  +0.1100, t vs anchor  +0.90
+    a_y                  -0.7874 (se 0.5903) | t  -1.33 | anchor  +1.1835, t vs anchor  -3.34
+    a_k                  -0.0441 (se 0.0187) | t  -2.35 | anchor  +0.0500, t vs anchor  -5.02
+    target step         +0.09617 (se 0.13386) | t  +0.72   [target shift]
+
+=== D5 D1 + target trend + break 2006Q4 (searched): BIC -663.60, residual AR(1) -0.403
+    OPTIMUM EC 0.090 (95% LR 0.030..0.140); record EC LR 0.08 (chi2(1) 3.84)
+    L2                   +0.2290 (se 0.1068) | t  +2.14 | anchor  +0.1100, t vs anchor  +1.11
+    a_y                  -0.7874 (se 0.5848) | t  -1.35 | anchor  +1.1835, t vs anchor  -3.37
+    a_k                  -0.0442 (se 0.0215) | t  -2.05 | anchor  +0.0500, t vs anchor  -4.38
+    target trend /q     +0.00523 (se 0.00321) | t  +1.63   [target shift]
+    trend change /q     -0.00360 (se 0.00369) | t  -0.98   [target shift]
+
+=== D6 D1 + host-growth step 2019Q3 (searched): BIC -667.97, residual AR(1) -0.430
+    OPTIMUM EC 0.070 (95% LR 0.030..0.120); record EC LR 1.02 (chi2(1) 3.84)
+    L2                   +0.2034 (se 0.1053) | t  +1.93 | anchor  +0.1100, t vs anchor  +0.89
+    a_y                  -0.7948 (se 0.5817) | t  -1.37 | anchor  +1.1835, t vs anchor  -3.40
+    a_k                  -0.0524 (se 0.0170) | t  -3.09 | anchor  +0.0500, t vs anchor  -6.03
+    host growth step    +0.01689 (se 0.01088) | t  +1.55
+
+=== D7 D1 + 1 outlier dummies: BIC -675.35, residual AR(1) -0.408
+    OPTIMUM EC 0.060 (95% LR 0.020..0.100); record EC LR 2.44 (chi2(1) 3.84)
+    L2                   +0.1950 (se 0.1019) | t  +1.91 | anchor  +0.1100, t vs anchor  +0.83
+    a_y                  -0.6433 (se 0.5622) | t  -1.14 | anchor  +1.1835, t vs anchor  -3.25
+    a_k                  -0.0345 (se 0.0147) | t  -2.35 | anchor  +0.0500, t vs anchor  -5.76
+
+BIC relative to D1 (negative = preferred): D0 -24.16 | D1 +0.00 | D2 +4.73 | D3 +2.51 | D4 +2.19 | D4a +4.61 | D4b +4.16 | D5 +6.56 | D6 +2.19 | D7 -5.19
+
+K1 under the BIC-preferred spec (D0 none) at EC 0.050:
+    (a) record dYHAT_NM_DEM(-1)       -0.4070 (se 0.5310, t  -0.77) | BIC  -694.32
+    (b) FR-BDF26 ddf - ddf_bar (t)    +0.7681 (se 0.3417, t  +2.25) | BIC  -698.80
+    (b') the same (t-1)               +0.4580 (se 0.3540, t  +1.29) | BIC  -695.43
+    (d) dY_GAP(-1)                    +0.8747 (se 0.5633, t  +1.55) | BIC  -696.17
+    (0) none                         BIC  -698.46
+
+SP_K DETRM: DONE

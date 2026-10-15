@@ -1,6 +1,6 @@
 AUSPAC PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (auspac-R0 and
 auspac-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-10-15 13:56:52
+run stamp: 2026-10-15 18:57:57
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -15,7 +15,7 @@ BASELINE (READ from auspac_baseline, never typed): res_carry = 'rebase', res_win
   res_decay = 1, trend true, eff_regime rba, rest_g bgp. The residual carry is INERT for
   this exhibit — every leg differences a shocked run against the same baseline.
 
-SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 9.8e-08),
+SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 8.9e-08),
 held fixed in every run. Shock = +0.2500 %/q (pin convention; x4 = +100bp ann.)
 ⚠ TR CONSTRUCTION RESTATED AFTER RUNS 1-2 OF THIS EXHIBIT, recorded not re-scored:
 the pre-registered CLOSED-LOOP forcing (residuals fixed-pointed so the realized rate
@@ -30,32 +30,32 @@ Backward realized-rate tracking: peak dev +0.2500 vs anchor peak +0.2500 %/q (th
 the rule REACTING to the downturn — the mechanism, not an error term).
 
 PF realized-rate tracking: peak dev +0.2500 %/q @Q1 vs anchor peak +0.2500 (rule live)
-SOLVES: base/SR/TR/E2 relative residuals 6.28e-15 / 4.97e-15 / 5.97e-15 / 5.03e-15 (wall 1e-10)
-NEGATIVE CONTROL (maxit = 3 on E2): rel resid 2.71e-01 — the wall FIRES : true
+SOLVES: base/SR/TR/E2 relative residuals 6.43e-15 / 4.96e-15 / 5.04e-15 / 5.66e-15 (wall 1e-10)
+NEGATIVE CONTROL (maxit = 3 on E2): rel resid 4.19e-01 — the wall FIRES : true
 
 === E2, auspac-R0 (backward) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.3553 @Q7      -0.2971 @Q40     -0.5928 @Q8       0.40
-pi %/q            -0.0308 @Q6      -0.0155 @Q6      -0.0461 @Q6       0.33
-i_gap %/q         +0.2500 @Q1      +0.2500 @Q4      +0.5000 @Q1       0.50
+GDP %             -0.3006 @Q7      -0.3351 @Q40     -0.5227 @Q7       0.42
+pi %/q            -0.0280 @Q5      -0.0147 @Q6      -0.0425 @Q6       0.34
+i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
 i_10y pp ann      +0.2062 @Q2      -0.0001 @Q10     +0.2062 @Q2      -0.00
-s_gap %           -0.5727 @Q7      -0.0410 @Q8      -0.6117 @Q7       0.06
-ln_C %            -0.2810 @Q22     -0.5471 @Q40     -0.8006 @Q40      0.65
-ln_IB %           -1.7535 @Q9      -1.3311 @Q11     -3.0532 @Q9       0.43
-u_gap pp          +0.0595 @Q12     +0.0376 @Q12     +0.0965 @Q12      0.38
+s_gap %           -0.5658 @Q7      -0.0385 @Q8      -0.6030 @Q7       0.06
+ln_C %            -0.2750 @Q22     -0.5614 @Q40     -0.8169 @Q40      0.66
+ln_IB %           -1.2574 @Q9      -1.4292 @Q18     -2.5172 @Q11      0.50
+u_gap pp          +0.0534 @Q12     +0.0370 @Q12     +0.0899 @Q12      0.41
 
 === E2, auspac-PF (m=1 MCE) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.4098 @Q7      -0.8030 @Q9      -1.1888 @Q8       0.66
-pi %/q            -0.0394 @Q5      -0.0680 @Q6      -0.1069 @Q5       0.63
+GDP %             -0.3182 @Q7      -0.6193 @Q12     -0.9115 @Q8       0.65
+pi %/q            -0.0352 @Q5      -0.0597 @Q5      -0.0948 @Q5       0.63
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
-i_10y pp ann      +0.3884 @Q1      +0.7306 @Q1      +1.1199 @Q1       0.65
-s_gap %           -0.8925 @Q7      -1.5444 @Q9      -2.4202 @Q8       0.63
-ln_C %            -0.3892 @Q17     -0.9525 @Q26     -1.3137 @Q22      0.70
-ln_IB %           -1.7513 @Q8      -4.1897 @Q10     -5.8678 @Q9       0.70
-u_gap pp          +0.1247 @Q8      +0.2409 @Q9      +0.3593 @Q8       0.65
-R85 disclosure: regime 1 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0308 -0.0155 -0.0461 | Q1-40 extremum -0.0308 -0.0155 -0.0461
-R85 disclosure: regime 2 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0394 -0.0680 -0.1069 | Q1-40 extremum -0.0394 -0.0680 -0.1069
+i_10y pp ann      +0.3939 @Q1      +0.7497 @Q1      +1.1440 @Q1       0.66
+s_gap %           -0.8956 @Q7      -1.5643 @Q9      -2.4397 @Q8       0.63
+ln_C %            -0.3570 @Q17     -0.8598 @Q27     -1.1904 @Q22      0.70
+ln_IB %           -0.8487 @Q8      -2.3262 @Q12     -3.1193 @Q10      0.73
+u_gap pp          +0.0998 @Q7      +0.1903 @Q10     +0.2860 @Q9       0.65
+R85 disclosure: regime 1 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0280 -0.0147 -0.0425 | Q1-40 extremum -0.0280 -0.0147 -0.0425
+R85 disclosure: regime 2 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0352 -0.0597 -0.0948 | Q1-40 extremum -0.0352 -0.0597 -0.0948
 
 WALL E2a GDP (Q1-40) and CPI inflation (impact Q1-12, R85) FALL in SR, TR and E2, both regimes : true
 WALL E2b |E2 GDP peak| >= |SR GDP peak|, both regimes : true
@@ -64,42 +64,42 @@ FRONT-LOADING (reported, not walled): 10y TR-leg impact/peak = -0.000 (R0) vs 1.
 Production's flip: 10y under TR peaks @Q19 in R0 but @Q1 in R1/R2. AUSPAC-R0 10y is
 a truncated perceived-AR sum (an object production R0 does not have), so only the PF
 side is form-comparable; a PF ratio near 1 reproduces the forward regimes' front-load.
-GDP TR share vs production (comparator): auspac-R0 0.40 vs prod R0 0.57; auspac-PF 0.66 vs
+GDP TR share vs production (comparator): auspac-R0 0.42 vs prod R0 0.57; auspac-PF 0.65 vs
 prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
 
 
 E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
   k=1   stopping true   correctness wall true   relative residual 0.000e+00
-  k=4   stopping true   correctness wall true   relative residual 4.813e-15
-  k=8   stopping true   correctness wall true   relative residual 4.747e-15
-  k=12  stopping true   correctness wall true   relative residual 4.601e-15
-  k=16  stopping true   correctness wall true   relative residual 4.828e-15
+  k=4   stopping true   correctness wall true   relative residual 6.062e-15
+  k=8   stopping true   correctness wall true   relative residual 4.933e-15
+  k=12  stopping true   correctness wall true   relative residual 4.699e-15
+  k=16  stopping true   correctness wall true   relative residual 5.124e-15
 === E3, auspac-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.4098    -0.4633    -0.4739    -0.4661    -0.4670
-pi %/q            -0.0394    -0.0403    -0.0338    -0.0266    -0.0215
-ln_C %            -0.3892    -0.4181    -0.4477    -0.4690    -0.4830
-ln_IB %           -1.7513    -2.0206    -2.1814    -2.1850    -2.1387
-i_10y pp ann      +0.3884    +0.3817    +0.3770    +0.3771    +0.3795
-s_gap %           -0.8925    -0.9829    -0.9976    -0.9542    -0.9245
+GDP %             -0.3182    -0.3599    -0.3768    -0.3794    -0.3837
+pi %/q            -0.0352    -0.0352    -0.0282    -0.0215    +0.0182
+ln_C %            -0.3570    -0.3810    -0.4052    -0.4220    -0.4334
+ln_IB %           -0.8487    -1.0044    -1.1483    -1.2206    -1.2537
+i_10y pp ann      +0.3939    +0.3876    +0.3831    +0.3821    +0.3829
+s_gap %           -0.8956    -0.9876    -1.0082    -0.9803    -0.9577
 
 IMPACT (Q1, announcement-quarter) response:
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.0396    -0.0278    -0.0239    -0.0213    -0.0192
-pi %/q            -0.0112    -0.0074    -0.0042    -0.0021    -0.0008
-ln_C %            -0.0633    -0.0350    -0.0268    -0.0221    -0.0191
-ln_IB %           -0.0888    -0.0985    -0.1046    -0.1053    -0.1023
-i_10y pp ann      +0.3884    +0.3715    +0.3480    +0.3221    +0.2930
-s_gap %           -0.2838    -0.2128    -0.1439    -0.0961    -0.0628
+GDP %             -0.0413    -0.0284    -0.0241    -0.0212    -0.0190
+pi %/q            -0.0114    -0.0076    -0.0043    -0.0022    -0.0009
+ln_C %            -0.0612    -0.0325    -0.0241    -0.0193    -0.0163
+ln_IB %           -0.1121    -0.1123    -0.1153    -0.1143    -0.1104
+i_10y pp ann      +0.3939    +0.3779    +0.3555    +0.3309    +0.3029
+s_gap %           -0.2872    -0.2165    -0.1480    -0.1003    -0.0670
 
-WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.157, pi 1.022 (wall <= 1.5) : true
+WALL E3a no-FG-puzzle: max_k>1 peak / k=1 peak — GDP 1.206, pi 0.999 (wall <= 1.5) : true
   (production measured 1.060 / 1.021; monotone GROWTH in k would refute the family
-  claim even under the wall — GDP peaks monotone increasing in k : false)
+  claim even under the wall — GDP peaks monotone increasing in k : true)
 
 WALL E3b the BACKWARD auspac cannot react before a k=8 dated shock: max|ln_C dev| over
   Q1-7 = 0.000e+00 (wall 1e-12) : true
 WALL E3c the PF auspac DOES react before it (anticipation): max|ln_C IRF| over Q1-7 =
-  2.039e-01 % (wall > 1e-6) : true
+  1.787e-01 % (wall > 1e-6) : true
   The pair is the visible-failing control: one construction, fires on exactly one side.
 
 10y IMPACT declines with k (production 0.2755 -> 0.1478 ann.): auspac-PF true

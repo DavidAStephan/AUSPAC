@@ -38,9 +38,9 @@ user-cost gap (\texttt{AU\_RKB\_GAP}, in percentage points per quarter) and
 $uc_{ss}$ for the steady-state user cost (\texttt{au\_uc\_k\_ss}, per cent per quarter);
 $k_t = \ln K^{\secnm}_t$ for the log non-mining capital stock (\texttt{AU\_KB\_NM}); $q_t$ for the
 Tobin's-$q$ capital gap (\texttt{AU\_Q\_GAP}); $\gap{y}^{\secnm}_t$ for the non-mining output gap
-(\texttt{AU\_YHAT\_NM}); and $\gap{y}^{\secnm,dem}_t$ for the non-mining demand gap
-(\texttt{AU\_YHAT\_NM\_DEM}), the log gap of non-mining demand from its potential weighted by
-the non-mining output share.
+(\texttt{AU\_YHAT\_NM}); and $df_t = \ln(C_t + I^{H}_t + G_t + I^{G}_t + X_t)$ for final demand excluding business
+investment (summed chain volumes), whose growth less the balanced-growth rate $g$
+(\texttt{au\_g\_ib}) is the identity \texttt{AU\_DF\_G}.
 
 \paragraph{Target.}
 The trend component of the target is effective labour supply with a unit elasticity,
@@ -93,7 +93,7 @@ Non-mining investment growth is
     \;+\; b_1\,\Delta ib_{t-1} \;+\; b_2\,\Delta ib_{t-2}
     \;+\; \PV^{o}_t \;+\; \omega_h\,\PV^{h}_t
     \;+\; \phi^{gn}\,\Delta o_{t-1} \\
-  & +\; b_3\,\Delta\gap{y}^{\secnm,dem}_{t-1}
+  & +\; b_3\,\bigl(\Delta df_t - g\bigr)
     \;+\; \lambda_{k}\,q_{t-1}
     \;+\; \varepsilon^{ib}_t ,
   \end{aligned}
@@ -112,25 +112,29 @@ $\gap{h}$ itself ($-0.0731$), the non-mining output gap ($+0.0104$), the policy-
 ($-0.0071$) and the user-cost gap ($-0.0026$); the full vector is listed in
 Appendix~\ref{app:parameters}.
 
-The two short-run legs are the class's. The accelerator reads the lagged \emph{change} of the
-non-mining demand gap, $b_3 = 1.1835$ (\texttt{au\_binv\_ygap}), which is the reference's
-coefficient $0.69$ on the aggregate gap divided by the non-mining output share $0.583$; a level
-of the gap in this growth equation would imply a level effect outside the target, and an
-earlier version that carried the level closed a positive feedback loop through the demand
-identity.\footnote{The level form and its replacement are recorded in
-\texttt{auspac/blocks/business\_inv\_block\_report.txt}; the measured feedback is register
-§1.-78.} The capital-stock accelerator is Tobin's $q$ in gap form,
+The demand leg is FR-BDF 2026's \citep{dubois2026frbdf}: $b_3 = 0.7762$
+(\texttt{au\_binv\_df}) on the contemporaneous growth of final demand excluding business
+investment less the balanced-growth rate, so the leg is zero on the balanced-growth path; FR-BDF
+moved to this object from value added to limit the endogeneity of investment's own output. It
+replaced, at row SP.K4, FR-BDF 2019's lagged change of the non-mining demand gap
+($1.1835 = 0.69/0.583$), which Australian data reject. The coefficient is the full-sample
+estimate with the history's own demand trend ($0.77$ per cent a quarter against the model's
+$0.55$), $t = 2.20$; it is significant only with 2020--21 in the sample, and without those
+quarters no form of the leg is (disclosure~42).\footnote{Register §1.-852..-862; the form is
+FR-BDF's, the trend convention ruling R244.} Tobin's $q$ in gap form is still computed,
 \begin{equation}
   \label{eq:dd_investment_q}
   q_t \;=\; \ell^{e}_t \;-\; \theta_{kq}\,\frac{\gap{r}^{k}_t}{uc_{ss}} \;-\; k_t \;-\; q_0 ,
-  \qquad \lambda_k = 0.05,\quad \theta_{kq} = 0.8255 ,
+  \qquad \lambda_k = 0,\quad \theta_{kq} = 0.8255 ,
 \end{equation}
 desired capital net of its user cost less actual capital, with $q_0$
 (\texttt{au\_q\_gap\_launch}) a re-centring constant that sets the gap to zero at launch.
 The loading $\theta_{kq}$ (\texttt{au\_theta\_kq}) is the reference's
 $\sigma_{\secnm}/(1-\alpha_{\secnm})$, the long-run user-cost elasticity of capital implied by
-the CES technology when potential output carries capital; at that value the accelerator sets the
-speed at which capital converges and not its destination.
+the CES technology when potential output carries capital. Its pull is carried at zero since row
+SP.K4: the reference's $\lambda_k = 0.05$ is rejected on Australian data, where the
+PAC-consistent estimate is wrong-signed ($-0.035$, $t = -2.35$), and neither FR-BDF nor ECB-BASE
+carries the term (disclosure~42).
 
 \paragraph{Identities.}
 The business capital stocks accumulate by perpetual inventory in the model's identities, at the
@@ -308,11 +312,15 @@ unconstrained native estimate on the host's sample (non-linear least squares, 19
 $T = 121$) and its $t$-statistic \emph{against the carried value}. For non-mining investment the
 data do not distinguish the error-correction speed from the port ($0.051$ against $0.096$,
 $t = -1.52$) but reject the first momentum lag (native $-0.19$ against $0.33$, $t = -6.29$) and
-the accelerator (native $-0.01$, s.e.\ $0.44$, against $1.18$, $t = -2.74$). A profile of the
+the former accelerator (native $-0.01$, s.e.\ $0.44$, against $1.18$, $t = -2.74$; replaced at row SP.K4). A profile of the
 objective over the speed, with the other coefficients re-estimated at each point, puts the 95
 per cent likelihood set at $[0.051, 0.100]$: the port lies inside it ($T\log$ of the
 sum-of-squares ratio $2.73$ against a critical value of $3.84$), and the re-estimated lag stays
-negative across the set. For mining the data reject both the speed (native $0.013$, s.e.\
+negative across the set. A PAC-consistent profile, which re-mints the expectation at every grid
+point and excludes 2020--21 (row SP.K0), rejects the ported speed and lag jointly (speed interval
+$0.002$ to $0.080$, lag $-0.35$ to $-0.05$); with the lag held at $0.33$ (ruling R240: the
+quarterly series is interpolated from annual data) the speed interval is $0.02$ to $0.10$ and
+includes $0.096$, and no trend, step or break enters (row SP.K0c). For mining the data reject both the speed (native $0.013$, s.e.\
 $0.004$, against $0.127$, $t = -29.5$; the native speed is about $9.5$ times slower) and the lag
 (native $0.29$ against $0.074$, $t = +2.43$), and do not distinguish the commodity-price leg
 ($0.034$ against $0.099$, $t = -0.67$). Nothing is adopted from these tests: the ported values
@@ -337,8 +345,8 @@ model could carry.
 $b_0$ & \texttt{au\_ecm\_pac\_binv} & 0.096 & Ported & 0.051 (0.030); $-1.52$, not distinguished \\
 $b_1$ & \texttt{au\_ib\_nm\_pac\_L1} & 0.33 & Ported & $-0.192$ (0.083); $-6.29$, rejected \\
 $b_2$ & \texttt{au\_ib\_nm\_pac\_L2} & 0.11 & Ported & --- \\
-$b_3$ & \texttt{au\_binv\_ygap} & 1.1835 & Ported (0.69 / 0.583) & $-0.011$ (0.437); $-2.74$, rejected \\
-$\lambda_k$ & \texttt{au\_binv\_kacc} & 0.05 & Ported & --- \\
+$b_3$ & \texttt{au\_binv\_df} & 0.7762 & Calibrated (SP.K4 estimate, R244) & 0.792 (0.229); $+0.07$ \\
+$\lambda_k$ & \texttt{au\_binv\_kacc} & 0 & Calibrated (R242) & PAC-consistent $-0.035$; wrong sign \\
 $\theta_{kq}$ & \texttt{au\_theta\_kq} & 0.8255 & Ported & --- \\
 $\sigma_w$ & \texttt{sigma\_nm\_w} & $-0.2169$ & Ported ($-0.5366/2.4739$) & --- \\
 $\rho_{ib}$ & \texttt{rho\_ib\_aux\_w} & 0.694 & Ported & --- \\
@@ -379,28 +387,27 @@ launch normalisations and are omitted. Sources: \texttt{auspac/blocks/business\_
 
 The class table (\texttt{auspac/probes/class\_table\_report.txt}) scores the sum of mining and
 non-mining investment. After a 100 basis point one-quarter tightening, business investment
-reaches a trough of about $-1.75$ per cent at quarter~8 in R0, about $-1.81$ per cent in MCE
-and about $-2.62$ per cent in HY, all three inside the class band of $-3.3$ to $-0.67$ per cent.
+reaches a trough of about $-1.26$ per cent at quarter~9 in R0, about $-0.85$ per cent in MCE
+and about $-1.60$ per cent in HY, all three inside the class band of $-3.3$ to $-0.67$ per cent
+(before row SP.K4 $-1.75$, $-1.75$ and $-2.67$).
 Mining investment carries no rate term, so the response is the non-mining host's: the user cost
 in its target and in $q$, the rate gap in its belief expectation, and the accelerator as demand
 falls. The deeper HY trough is consistent with that regime's forward-looking ten-year yield, but
 the class table does not decompose it. A 100 basis point term-premium shock, which
-moves the ten-year yield directly, lowers business investment by about $2.8$ per cent at
-quarter~8 in all three regimes (no band).
+moves the ten-year yield directly, lowers business investment by about $1.1$ per cent at
+quarter~7 in all three regimes (no band).
 
 A permanent ten per cent rise in commodity prices raises business investment by a peak of about
-$+2.05$ per cent in R0 (quarter~54), $+1.69$ per cent in MCE and $+1.84$ per cent in HY, inside
+$+2.08$ per cent in R0 (quarter~45), $+1.92$ per cent in MCE and $+2.02$ per cent in HY, inside
 the class band of $0.37$ to $3$ per cent in every regime, with a first lobe of about $+0.5$ per
 cent within five quarters. The response is the mining target's commodity elasticity working
 through a slow error correction, and it builds for more than a decade rather than arriving with the
 price.
 
-A permanent one per cent rise in world demand \emph{lowers} business investment: the peak
-response is about $-0.12$ per cent in R0 (quarter~15), $-0.17$ per cent in MCE and $-0.13$ per
-cent in HY, against a class band of $+0.165$ to $+0.55$, so the sign is opposed to the class's in
-every regime. In R0 the carrier over the first two years is the accelerator on the change of the
-non-mining demand gap, which falls, while the user-cost terms are an order of magnitude smaller.
-The opposed sign is a consequence of the model's external closure, in which resource exports are
+A permanent one per cent rise in world demand raises business investment by about $0.06$ per
+cent in R0 and HY and lowers it by $0.08$ per cent in MCE, against a class band of $+0.165$ to
+$+0.55$; before row SP.K4, whose demand leg reads exports directly, the response was negative in
+every regime ($-0.12$ in R0). The small size is a consequence of the model's external closure, in which resource exports are
 set by capacity and world demand delivers about half the class's GDP effect (disclosure~12); it
 is disclosed and nothing has been built to change it.\footnote{Register §1.-749 (row DB5.4,
 diagnosis) and §1.-544 (the closed external-closure item).}
@@ -454,8 +461,9 @@ block does not carry.
 
 The dd block keeps the reference's economics of non-mining investment: a CES capital-demand
 target with the same elasticity, the reference's target persistence, the error-correction speed
-and momentum lags it imported from FR-BDF, the accelerator on the change of the demand gap and
-the Tobin's-$q$ capital accelerator with its derived user-cost loading. It changes the form. The
+and momentum lags it imported from FR-BDF, and the Tobin's-$q$ gap with its derived user-cost loading
+(its pull carried at zero since row SP.K4, whose demand leg is FR-BDF 2026's final-demand form in
+place of the reference's change of the demand gap). It changes the form. The
 target is a composite of a trend in effective labour (kind \texttt{dd}) and a belief component
 (kind \texttt{dl} since row DB1.4), with Dynare's minted expectation in place of the reference's
 growth-neutral PAC gain. The user cost keeps the Jorgenson structure (Fisher term,

@@ -1,8 +1,8 @@
+au_binv_df = 0.7762;
 au_binv_hat_w = 1;
-au_binv_kacc = 0.05;
+au_binv_kacc = 0;
 au_binv_scale = 1;
 au_binv_tar_const = -4.729017924480628;
-au_binv_ygap = 1.183533447684391;
 au_ecm_pac_binv = 0.096;
 au_g_ib = 0.5536810775594332;
 au_hyst_lam = 0;

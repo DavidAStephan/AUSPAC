@@ -1,5 +1,5 @@
 AUSPAC non-mining business investment — COMPOSITE (Design II) target
-run stamp: 2026-10-15 13:47:22
+run stamp: 2026-10-15 18:47:05
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 form: Design II BECAUSE production's sigma_nm = 0.5366 is LIVE — the target
@@ -9,8 +9,6 @@ carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block rulin
   au_ecm_pac_binv          = +0.0960000000   <- b0_ib
   au_ib_nm_pac_L1          = +0.3300000000   <- b1_ib
   au_ib_nm_pac_L2          = +0.1100000000   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)
-  au_binv_ygap             = +1.1835334477   <- b3_ib / w_qn_nm on diff(AU_Y_GAP(-1))
-  au_binv_kacc             = +0.0500000000   <- lambda_kacc on AU_Q_GAP(-1)
   au_theta_kq              = +0.8255384615   <- theta_kq (inside AU_Q_GAP)
   au_uc_k_ss               = +2.4739080000   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor
   rho_ib_aux_w             = +0.6940000000   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)
@@ -19,6 +17,11 @@ derived (from a SATELLITE value and a ported steady state):
        ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it
        by 100/uc_k_ss = 40.4x. Without this cross-link the companion is DIAGONAL and every added
        state mints EXACTLY ZERO (§1.-97, §1.-173(4)).
+
+CALIBRATED (ROW SP.K4, R242-R244 -- FR-BDF 2026's accelerator; the capital-gap pull off; disclosed):
+  au_binv_df               = +0.7762000000   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %/q, t 2.20;
+                              significant only with 2020-21 in; ex-2020/21 every form is insignificant)
+  au_binv_kacc             = +0.0000000000   (R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed)
 imposed (disclosed):
   au_binv_hat_w            = +1.0000000000   the ll component's target weight, 1 BY CONSTRUCTION; a NAMED parameter so
        pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).
@@ -26,12 +29,12 @@ imposed (disclosed):
 derived (the q-gap's launch value — a re-centring CONSTANT, no economics; P57 class):
   au_q_gap_launch          = +0.6994139869   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_binv native +0.0511137411   ported +0.0960000000   ratio 1.88x
-  au_ib_nm_pac_L1 native -0.1920344025   ported +0.3300000000
-  au_binv_ygap    native -0.0106895482   ported +1.1835334477
-  ANCHOR TEST au_ecm_pac_binv        native +0.051114  s.e. 0.029522  anchor +0.096000  t vs anchor  -1.52  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
-  ANCHOR TEST au_ib_nm_pac_L1        native -0.192034  s.e. 0.083021  anchor +0.330000  t vs anchor  -6.29  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_binv_ygap           native -0.010690  s.e. 0.436615  anchor +1.183533  t vs anchor  -2.74  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  au_ecm_pac_binv native +0.0531903937   ported +0.0960000000   ratio 1.80x
+  au_ib_nm_pac_L1 native -0.1628823996   ported +0.3300000000
+  au_binv_df      native +0.7920082539   calibrated +0.7762000000
+  ANCHOR TEST au_ecm_pac_binv        native +0.053190  s.e. 0.026456  anchor +0.096000  t vs anchor  -1.62  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ib_nm_pac_L1        native -0.162882  s.e. 0.088733  anchor +0.330000  t vs anchor  -5.55  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_binv_df             native +0.792008  s.e. 0.228685  anchor +0.776200  t vs anchor  +0.07  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
 ⚠ DISCLOSED: AU_KB is TOTAL business capital (mining + non-mining); production's ln_K_nm is
   non-mining. AU_RKB_GAP/uc_k_ss = 2.473908 stands for rKB_hat (the bridge, sigma_nm_w).
   ⭑ P67C: this bridge was /100 until 2026-08-25. [superseded] The CES elasticities
@@ -67,7 +70,7 @@ response collapsed -0.0176% -> -0.0010%. The repair is production's own form:
 with the OUTPUT GAP as a SHORT-RUN HOST leg and the target carrying only the trend
 and the user cost. Trend in the target, actual in the short-run leg — the §1.-76
 rule, now applied to a third block.
-  au_binv_ygap             = +1.1835334477   (PORTED at P62 = b3_ib/w_qn_nm; was ESTIMATED [superseded])
+  ROW SP.K4 (R242-R244) REPLACED THIS LEG: FR-BDF 2026's final-demand form, au_binv_df = +0.7762000000 (CALIBRATED, above)
 
 ⚠⚠⚠ §1.-78 CORRECTS §1.-77 ON THIS LEG'S FORM, AND THE CORRECTION IS LOAD-BEARING.
 §1.-77 shipped the LEVEL of the output gap, au_binv_ygap*AU_Y_GAP(-1), and disclosed
@@ -142,7 +145,7 @@ minted PAC expectation parameters:
   h_pac_binv_component2_var_AU_PI_M_lag_1              = -0.0000041561911633
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (15-Oct-2026 13:47:22).
+// This file has been generated by Dynare (15-Oct-2026 18:47:05).
 h_pac_binv_component1_constant+au_binv_hat_w*h_pac_binv_component2_constant + (h_pac_binv_component1_var_AUX_DIFF_10_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IB_NM_O(-1))
  + (h_pac_binv_component1_var_AU_RKB_GAP_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_RKB_GAP_lag_1)*AU_RKB_GAP(-1)
  + (h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1+au_binv_hat_w*h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1)*AU_IB_NM_HAT(-1)

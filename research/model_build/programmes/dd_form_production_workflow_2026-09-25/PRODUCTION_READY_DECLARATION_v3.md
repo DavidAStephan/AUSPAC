@@ -626,3 +626,27 @@ histories from the target before build_joint runs; v2 runs before fiscal. Landin
 PASS; D2 23 / 23 / 19. Effects: shock responses unchanged; the no-shock path moves (consumption −0.41 % at Q8, −0.49 % at Q40).
 
 **Verdict.** Amendment 10's verdict stands. With SP.J the plan SP.G–SP.J (§1.-838) is closed.
+
+## ✅ AMENDMENT 22 — 2026-10-15: BUSINESS INVESTMENT'S HOST WITH FR-BDF 2026'S FINAL-DEMAND ACCELERATOR, THE CAPITAL-GAP PULL OFF (ROW SP.K4, R240–R248); THE RECORD IS SPK4L1 (register §1.-862)
+
+**What changed.** The non-mining business-investment host's short-run demand leg is FR-BDF 2026's (WP 1044 eq. 46): 0.7762 × the growth of
+final demand EXCLUDING business investment (C + I_H + G + I_G + X, the new identity AU_DF_G) less the model's balanced-growth rate,
+contemporaneous, so the leg is zero on the balanced-growth path; it replaces FR-BDF 2019's 1.18 × the lagged change of the non-mining demand
+gap. The capital-gap pull au_binv_kacc is 0. EC 0.096, L1 0.33, L2 0.11 are unchanged (FR-BDF 2026's). Joint blob f1b47f881a56 (784 parameters,
+415 equations).
+
+**Evidence.** SP.K (§1.-852..-862): a PAC-consistent NLS (the h vector re-minted on 28 × 26 (EC, L1) points) rejects FR-BDF's EC and L1 jointly
+and identifies no accelerator ex-2020/21; no trend, step or break enters; with L1 held at 0.33 (R240) EC 0.096 lies inside the Australian
+interval (0.02–0.10). The final-demand form is significant only with the pandemic quarters in (0.78, t 2.20; the block's own native NLS 0.79,
+s.e. 0.23); the coefficient is fitted with the history's own demand trend and simulated against the BGP rate (R243–R244). The capital-gap pull
+is wrong-signed on the data (−0.035, t −2.35). The clone was killed by a new slow LR row (MCE eps_g AU_G, −0.0115 vs tol 0.01) and re-judged
+on a T = 300 test (R245–R246); the landing battery SPK4L1 was killed on D0 by a second (HY eps_pibar_au AU_IB, −0.0116, MOVING) and re-judged
+on its own T = 300 test (R247–R248: −0.0011, all 46 rows pass). Both rows are pinned OPEN and disclosed (disclosure 42). SPK4L1 otherwise: D1,
+D2′, D3 (5 regained), D5 PASS, D4 disclosed; D2 23 / 22 / 22. One wall instrument fixed on the way: the government-spending parity exercise's
+impact identity (G2) summed only part of the GDP identity (row SP.K4 hand acts).
+
+**Effects.** Business investment per +100 bp −1.26 / −0.85 / −1.60 (was −1.75 / −1.75 / −2.67); on government spending +0.72 / −0.72 / +0.71
+(was +0.71 / −1.29 / −1.00); on an appreciation −0.50 / −0.54 / −0.49 (was −1.13 / −1.20 / −1.11); on permanent world demand +0.06 in R0 (was
+−0.12, now the class's sign); GDP per +100 bp −0.30 / −0.32 / −0.38 (was −0.36 / −0.41 / −0.50).
+
+**Verdict.** Amendment 10's verdict stands.

@@ -137,11 +137,18 @@ dC_lvl  = sim1.AU_HH_COR(last+1).data - sim0.AU_HH_COR(last+1).data;
 dX_lvl  = sim1.AU_X(last+1).data  - sim0.AU_X(last+1).data;
 dIB_lvl = (sim1.AU_IB_M(last+1).data + sim1.AU_IB_NM(last+1).data) ...
         - (sim0.AU_IB_M(last+1).data + sim0.AU_IB_NM(last+1).data);
-id_err = abs(dY_lvl - (dC_lvl + dIB_lvl + dIH_lvl + dX_lvl - dM_lvl + dG_lvl));
+% ⭐ ROW SP.K4 (register §1.-862): the wall summed only part of the model's GDP identity (AU_YER = C + IB_M + IB_NM + IH + X - M + G + IG +
+% IV_L + REST_DEM + res + C_RDEV). The omitted terms move on impact -- inventories through AU_BUF_M, government investment, the rest of
+% demand -- and their sum (6.2e-4 on the record, 9.6e-4 once business investment read final demand contemporaneously) is what the old line
+% called a residual. The wall now checks the FULL identity, at the same tolerance; the omitted terms are printed.
+dd = @(v) sim1.(v)(last+1).data - sim0.(v)(last+1).data;
+dIG_lvl = dd('AU_IG'); dIV_lvl = dd('AU_IV_L'); dCR_lvl = dd('AU_C_RDEV');   % AU_REST_DEM and res_AU_YER are EXOGENOUS: identical in both runs
+id_err = abs(dY_lvl - (dC_lvl + dIB_lvl + dIH_lvl + dX_lvl - dM_lvl + dG_lvl + dIG_lvl + dIV_lvl + dCR_lvl));
 id_ok  = id_err < 1e-4*abs(dY_lvl) + 1e-6;
 frep('WALL G2 the impact response satisfies the demand identity EXACTLY:\n');
 frep('        dY %.6f vs dC %.6f + dIB %.6f + dIH %.6f + dX %.6f - dM %.6f + dG %.6f\n', ...
      dY_lvl, dC_lvl, dIB_lvl, dIH_lvl, dX_lvl, dM_lvl, dG_lvl);
+frep('        + dIG %.6f + dIV_L %.6f + dC_RDEV %.6f (ROW SP.K4: the full identity; REST_DEM and res exogenous, unmoved)\n', dIG_lvl, dIV_lvl, dCR_lvl);
 frep('        |residual| = %.3e : %s\n', id_err, string(id_ok));
 if ~id_ok, allpass = false; end
 frep('        impact multiplier dY/dG = %.4f\n', dY_lvl/dG_lvl);

@@ -1,4 +1,5 @@
-function sp_k_pacnls(out, root)
+function sp_k_pacnls(out, root, ECg, L1g, out2)
+% K0b (PREREG_SP_K0.md Addendum A): optional grids ECg / L1g; out2 given -> K2 (PREREG_SP_K2.md) runs on the same data (tools/sp_k2_t0.m).
 % sp_k_pacnls -- ROWS SP.K0 + SP.K1 (PREREG_SP_K0.md; Tier 0, no model change): the non-mining business-investment host by a PAC-CONSISTENT
 % concentrated NLS, and its accelerator leg against FR-BDF 2026's and ECB-BASE's forms. For each (EC, L1) on a grid the block RE-MINTS the
 % expectation (pac.update.expectation('pac_binv') after business_inv.m has run in `root` -- a SCRATCH copy of auspac/, since the driver
@@ -11,7 +12,7 @@ p('SP_K PACNLS | root %s | %s\n', root, char(datetime('now','Format','yyyy-MM-dd
 % ---------------- stage 1: the block, re-minted on the grid
 cd(fullfile(root, 'blocks')); addpath(fullfile(root, 'blocks')); addpath(root);
 dbu = fullfile(root, 'data', 'dbase_updated.mat'); copyfile(dbu, [dbu '.spkbak']);   % the driver rewrites it with ONE block's series
-tic; evalc('business_inv'); p('block driver ran in %.0f s\n', toc);
+tic; evalc("evalin('base', 'business_inv')"); p('block driver ran in %.0f s\n', toc);   % base: the .mod's native eparams_b lands in base, as under run_pilot
 pb = @(n) gparam(n);   % reads the LIVE global M_ (an anonymous function over M_ would capture a snapshot)
 GN = 'pac_binv_component1_pac_growth_neutrality_correction';
 hn = M_.param_names(startsWith(M_.param_names, 'h_pac_binv_') | strcmp(M_.param_names, GN));
@@ -24,7 +25,9 @@ set_param_value('au_ib_nm_pac_L2', l20); remint(); hR = cellfun(pb, hn);
 dL2 = max(abs(hA - hB)); linL2 = dL2 < 1e-12;
 p('C-L2 max|h(L2=0) - h(L2=0.20)| at the record (EC, L1) = %.3e -> L2 %s\n', dL2, ...
   ternary(linL2, 'does NOT enter h: a LINEAR leg (FINDING: the live h is minted as if L2 were absent)', 'ENTERS h: gridded'));
-EC = unique([0.01:0.01:0.25, ec0]); L1 = unique([-0.30:0.05:0.50, l10]); if linL2, L2 = l20; else, L2 = unique([0 l20 0.20]); end
+EC = unique([0.01:0.01:0.25, ec0]); L1 = unique([-0.30:0.05:0.50, l10]);
+if nargin > 2 && ~isempty(ECg), EC = unique([ECg(:)', ec0]); end, if nargin > 3 && ~isempty(L1g), L1 = unique([L1g(:)', l10]); end
+if linL2, L2 = l20; else, L2 = unique([0 l20 0.20]); end
 H = nan(numel(hn), numel(EC), numel(L1), numel(L2)); tic; nfail = 0; lastfail = '';
 for i = 1:numel(EC), for j = 1:numel(L1), for m = 1:numel(L2)
     set_param_value('au_ecm_pac_binv', EC(i)); set_param_value('au_ib_nm_pac_L1', L1(j)); set_param_value('au_ib_nm_pac_L2', L2(m));
@@ -100,6 +103,11 @@ for xcv = [true false]
     end
 end
 p('\nSP_K PACNLS: DONE\n'); fclose(fid_out); type(out);
+if nargin > 4
+    K = struct('EC', EC, 'L1', L1, 'Ecache', {Ecache}, 'i0', i0, 'j0', j0, 'dl', dl, 'gap', gap, 'lag1', lag1, 'lag2', lag2, 'Xy', Xy, 'Xk', Xk, ...
+        'ok0', ok0, 'cov', cov, 'n', n, 'q', {q}, 'YD', YD, 'YHAT_NM', g('AU_YHAT_NM'), 'wq', pv('au_w_qn_nm'), 'ay0', ay0, 'ak0', ak0, 'l20', l20, 'L', L);
+    sp_k2_t0(out2, K);
+end
 end
 
 function [y, Z, nm] = spec(E, ec, l1, l2, linL2, Xy, Xk, D, dl, gap, lag1, lag2)

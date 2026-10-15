@@ -653,8 +653,9 @@ frep('only 0.23pp, which is a structural fact about the monetary shock and not a
 frep('(probes/hd_channel_probe_report.txt measures it on a population shock instead).\n');
 frep('\nWhat carries most of the business-investment response is the ACCELERATOR, and that is\n');
 frep('worth recording as a positive result: non-mining investment''s host reads the CHANGE in\n');
-frep('the output gap at au_binv_ygap = %+.4f (§1.-78 — ⚠ the O-target was built on OBSERVED\n', ...
-     pval('au_binv_ygap'));
+frep('the growth of final demand excluding business investment at au_binv_df = %+.4f (ROW SP.K4, FR-BDF 2026''s form; until\n', ...
+     pval('au_binv_df'));
+frep('SP.K4 the CHANGE in the output gap, §1.-78 -- ⚠ the O-target was built on OBSERVED\n');
 frep('GDP until §1.-77 [superseded]; it is now the effective-labour trend AU_ELS_L, and the\n');
 frep('demand channel moved from the target to the host, which is where production puts it).\n');
 frep('GDP carries consumption through the demand identity and consumption falls on the shock,\n');

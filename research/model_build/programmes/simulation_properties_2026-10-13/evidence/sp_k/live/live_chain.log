@@ -1,0 +1,27 @@
+SP.K4 LIVE START 18:37:29 | record blob 88479fdc3db3e0a72fc9573d69543fcb6b8dcc37 | swap total = 7168.00M  used = 5701.94M  free = 1466.06M  (encrypted)
+apply_SP_K4: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.mod
+apply_SP_K4: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.m
+apply_SP_K4: edited /Users/davidstephan/Documents/AUSPAC/auspac/parity/monetary_irf.m
+apply_SP_K4: edited /Users/davidstephan/Documents/AUSPAC/auspac/probes/fragility_probe.m
+---- 18:37:29 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob f1b47f881a563bf4f97c5643e11876894d6a724e (clone f1b47f881a56)
+  au_binv_df               = +0.7762000000   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %/q, t 2.20;
+  au_binv_df      native +0.7920082539   calibrated +0.7762000000
+  ANCHOR TEST au_binv_df             native +0.792008  s.e. 0.228685  anchor +0.776200  t vs anchor  +0.07  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---- 18:41:09 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=f1b47f881a563bf4f97c5643e11876894d6a724e  generated=2026-10-15T18:41:14  head=371766d
+---- 18:41:15 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0150616568207, terminal market demand gap x100 +0.002042
+CHECK RC: PASS -- calibration fresh (model 4a9011470808, 2026-10-15 18:43:26): YUP -0.0197447737679, NADD 0.000174080752357; terminal AU_Y_GAP -0.003446 %, AU_U_GAP -0.000005 pp
+---- 18:46:44 LANDING BATTERY SPK4L1 | swap total = 8192.00M  used = 6728.81M  free = 1463.19M  (encrypted)
+BATTERY KEY ec983197efe7b01d1ce698aef1ce0505f9574398 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPK4L1.keyfiles)
+  D0: FAIL (KILL) -- 1 new failure(s)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 2 standing, 5 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0
+SP.K4 LIVE END 19:35:42
