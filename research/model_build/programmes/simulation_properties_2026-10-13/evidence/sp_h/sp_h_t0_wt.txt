@@ -1,0 +1,45 @@
+SP_H T0 | record EC 0.1200 | h grid check 5.6e-17 | weights labour 0.853 transfers 0.147 | 2026-10-15 12:50
+x = current growth of the AFTER-TAX labour income gap AU_WT_H_REAL_GAP (net wages only)
+x (current disposable labour + transfer income growth, gap): sd 0.00968; corr with dlnC (ex-COVID) 0.125
+
+=== H0 record legs: EC 0.060 (0.040..0.080) L1 0.15 | SSR 2.234038e-03 | BIC -1164.73
+   Y_GAP      +0.1728 (t +3.44)
+   dWT(-1)    +0.0972 (t +1.97)
+   dDSR       -0.0143 (t -1.57)
+   dDEP       +0.0237 (t +1.19)
+   dTR(-1)    -0.1099 (t -1.93)
+
+=== H1 theta scaled, wb/tr retired: EC 0.050 (0.030..0.080) L1 0.25 | SSR 2.350677e-03 | BIC -1163.67
+   theta OLS  +0.0289 (se 0.0410; t vs 0 +0.71, vs 0.361 -8.11)
+   Y_GAP      +0.1477 (t +2.90)
+   dDSR       -0.0095 (t -1.03)
+   dDEP       +0.0144 (t +0.71)
+   theta 2SLS -0.0543 (se 0.0719; t vs 0 -0.76, vs 0.361 -5.78) | first-stage F 1.94
+
+=== H2 theta additive, wb/tr retired: EC 0.060 (0.040..0.080) L1 0.20 | SSR 2.250258e-03 | BIC -1168.64
+   theta OLS  +0.1101 (se 0.0481; t vs 0 +2.29, vs 0.361 -5.21)
+   Y_GAP      +0.1690 (t +3.41)
+   dDSR       -0.0119 (t -1.32)
+   dDEP       +0.0192 (t +0.97)
+   theta 2SLS +0.7378 (se 0.4006; t vs 0 +1.84, vs 0.361 +0.94) | first-stage F 2.02
+
+=== H3 = H1 with dY_GAP: EC 0.040 (0.020..0.060) L1 0.25 | SSR 2.228314e-03 | BIC -1169.76
+   theta OLS  -0.0105 (se 0.0403; t vs 0 -0.26, vs 0.361 -9.22)
+   dY_GAP     +0.4100 (t +3.81)
+   dDSR       -0.0078 (t -0.87)
+   dDEP       +0.0171 (t +0.87)
+   theta 2SLS -0.0986 (se 0.0698; t vs 0 -1.41, vs 0.361 -6.59) | first-stage F 1.20
+
+=== H4 dY_GAP leg alone (FR-BDF), wb/tr kept, no theta: EC 0.040 (0.020..0.060) L1 0.20 | SSR 2.209804e-03 | BIC -1165.98
+   dY_GAP     +0.3815 (t +3.33)
+   dWT(-1)    +0.0478 (t +0.92)
+   dDSR       -0.0104 (t -1.14)
+   dDEP       +0.0217 (t +1.09)
+   dTR(-1)    -0.0580 (t -1.01)
+
+H4 2SLS: dY_GAP +0.3557 (se 1.4725; t vs 0 +0.24, vs FR-BDF 0.26 +0.06) | first-stage F 0.31 | EC 0.040 L1 0.20
+CONDITIONAL (EC 0.12, L1 0.01) dY_GAP replaces the Y_GAP level  | BIC -1151.55 | +0.3571(t+2.71) +0.1029(t+1.74) -0.0148(t-1.39) +0.0357(t+1.55) -0.1449(t-2.20) 
+CONDITIONAL (EC 0.12, L1 0.01) dY_GAP beside the Y_GAP level    | BIC -1167.03 | +0.2047(t+1.62) +0.2425(t+4.41) +0.0943(t+1.73) -0.0151(t-1.54) +0.0289(t+1.36) -0.1649(t-2.72) 
+CONDITIONAL (EC 0.12, L1 0.01) record legs                      | BIC -1168.81 | +0.2670(t+5.00) +0.1230(t+2.36) -0.0169(t-1.73) +0.0305(t+1.43) -0.1779(t-2.93) 
+
+SP_H T0: DONE

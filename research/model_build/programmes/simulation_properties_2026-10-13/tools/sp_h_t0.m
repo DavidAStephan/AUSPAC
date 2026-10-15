@@ -28,7 +28,15 @@ for i = 1:nE, for j = 1:nL
     Eg(:, i, j) = d.pe_ocor.data + hv(isgn)*docv + tw(1)*d.pe_i_gap.data + tw(2)*d.pe_pi_gap.data + tw(3)*d.pe_yh.data + tw(4)*d.pe_c_tau.data;
 end, end
 M_.params = P0;
-if nargin > 1 && strcmp(varargin{1}, 'abs')   % SP.H robustness: MEASURED real household gross disposable income growth (ABS 5206, deflated by the consumption price)
+if nargin > 1 && strcmp(varargin{1}, 'wt')   % R234: short-run NET wage income only -- the model's after-tax labour income gap, current growth
+    x = [nan; diff(WT)];
+    p('x = current growth of the AFTER-TAX labour income gap AU_WT_H_REAL_GAP (net wages only)\n');
+elseif nargin > 1 && strcmp(varargin{1}, 'netwage')   % R234: MEASURED net wages (ABS 5206: COE - income tax) / consumption price, current growth
+    T5 = readtable('/Users/davidstephan/Documents/AUSPAC/data/au_household_tax_rate_q.csv', 'TextType', 'string');
+    [okq, loc] = ismember(string(q), T5.quarter); nw = nan(n,1); nw(okq) = T5.coe(loc(okq)) - T5.tax(loc(okq));
+    x = [nan; diff(log(nw) - g('AU_P_C_L')/100)]; x = x - mean(x(isfinite(x) & ~cov));
+    p('x = MEASURED net wage growth (ABS 5206 COE - income tax, / consumption price), demeaned\n');
+elseif nargin > 1 && strcmp(varargin{1}, 'abs')   % SP.H robustness: MEASURED real household gross disposable income growth (ABS 5206, deflated by the consumption price)
     T5 = readtable('/Users/davidstephan/Documents/AUSPAC/data/au_household_tax_rate_q.csv', 'TextType', 'string');
     [okq, loc] = ismember(string(q), T5.quarter); gdi = nan(n,1); gdi(okq) = T5.gdi(loc(okq));
     rgdi = log(gdi) - g('AU_P_C_L')/100; x = [nan; diff(rgdi)]; x = x - mean(x(isfinite(x) & ~cov));   % demeaned (a gap growth, as the host's other legs)
@@ -38,7 +46,8 @@ p('x (current disposable labour + transfer income growth, gap): sd %.5f; corr wi
 S = {'H0 record legs', 'none', [yg dwt1 dd de dtr1], {'Y_GAP','dWT(-1)','dDSR','dDEP','dTR(-1)'};
      'H1 theta scaled, wb/tr retired', 'scaled', [yg dd de], {'Y_GAP','dDSR','dDEP'};
      'H2 theta additive, wb/tr retired', 'additive', [yg dd de], {'Y_GAP','dDSR','dDEP'};
-     'H3 = H1 with dY_GAP', 'scaled', [[nan; diff(yg)] dd de], {'dY_GAP','dDSR','dDEP'}};
+     'H3 = H1 with dY_GAP', 'scaled', [[nan; diff(yg)] dd de], {'dY_GAP','dDSR','dDEP'};
+     'H4 dY_GAP leg alone (FR-BDF), wb/tr kept, no theta', 'none', [[nan; diff(yg)] dwt1 dd de dtr1], {'dY_GAP','dWT(-1)','dDSR','dDEP','dTR(-1)'}};
 Z = [L(x,1) L(x,2)];   % instruments for x
 for s = 1:size(S,1)
     Xl = S{s,3}; mode = S{s,2}; Sg = inf(nE, nL);
@@ -65,6 +74,22 @@ for s = 1:size(S,1)
         se2 = sqrt(diag((e2'*e2/(sum(o2)-size(W2,2)))*inv(W2'*W2)));
         p('   theta 2SLS %+.4f (se %.4f; t vs 0 %+.2f, vs 0.361 %+.2f) | first-stage F %.2f\n', b2(1), se2(1), b2(1)/se2(1), (b2(1)-0.361)/se2(1), F1);
     end
+end
+% H4 2SLS: dY_GAP instrumented by dY_GAP(-1), dY_GAP(-2), at H4's optimum grid point
+dyg = [nan; diff(yg)]; Xk = [dwt1 dd de dtr1]; Sg = inf(nE, nL);
+for i = 1:nE, for j = 1:nL
+    P = Eg(:, i, j) + EC(i)*gap + L1(j)*lag; y = dlc - P; W = [dyg Xk D]; o = all(isfinite([y W]), 2); b = W(o,:)\y(o); e = y(o) - W(o,:)*b; Sg(i, j) = e'*e;
+end, end
+[~, kk] = min(Sg(:)); [im, jm] = ind2sub(size(Sg), kk); P = Eg(:, im, jm) + EC(im)*gap + L1(jm)*lag; y = dlc - P;
+Zi = [L(dyg,1) L(dyg,2)]; Wx = [Xk D]; o2 = all(isfinite([y dyg Wx Zi]), 2);
+Fz = [Zi(o2,:) Wx(o2,:)]; bf = Fz\dyg(o2); ef = dyg(o2) - Fz*bf; er = dyg(o2) - Wx(o2,:)*(Wx(o2,:)\dyg(o2)); F1 = ((er'*er - ef'*ef)/2)/(ef'*ef/(sum(o2)-size(Fz,2)));
+W2 = [Fz*bf Wx(o2,:)]; b2 = W2\y(o2); e2 = y(o2) - [dyg(o2) Wx(o2,:)]*b2; se2 = sqrt(diag((e2'*e2/(sum(o2)-size(W2,2)))*inv(W2'*W2)));
+p('\nH4 2SLS: dY_GAP %+.4f (se %.4f; t vs 0 %+.2f, vs FR-BDF 0.26 %+.2f) | first-stage F %.2f | EC %.3f L1 %.2f\n', b2(1), se2(1), b2(1)/se2(1), (b2(1)-0.26)/se2(1), F1, EC(im), L1(jm));
+% R234 plan B, CONDITIONAL on the live (EC, L1) = (0.12, 0.01): the dY_GAP leg's coefficient (the build would run at the record's speed)
+P = Eg(:, i0, j0) + EC(i0)*gap + L1(j0)*lag; y = dlc - P;
+for v = {'dY_GAP replaces the Y_GAP level', [dyg dwt1 dd de dtr1]; 'dY_GAP beside the Y_GAP level', [dyg yg dwt1 dd de dtr1]; 'record legs', [yg dwt1 dd de dtr1]}'
+    W = [v{2} D]; o = all(isfinite([y W]), 2); [b, se] = ols(y(o), W(o,:)); e = y(o) - W(o,:)*b; bic = sum(o)*log(e'*e/sum(o)) + size(W,2)*log(sum(o));
+    p('CONDITIONAL (EC %.2f, L1 %.2f) %-32s | BIC %.2f | %s\n', EC(i0), L1(j0), v{1}, bic, sprintf('%+.4f(t%+.2f) ', [b(1:size(v{2},2))'; (b(1:size(v{2},2))./se(1:size(v{2},2)))']));
 end
 p('\nSP_H T0: DONE\n'); fclose(fid_out); type(out);
 end
