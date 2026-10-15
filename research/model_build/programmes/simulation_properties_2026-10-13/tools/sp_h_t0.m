@@ -1,4 +1,4 @@
-function sp_h_t0(out)
+function sp_h_t0(out, varargin)
 % sp_h_t0 -- ROW SP.H Tier 0 (PREREG_SP_H0.md; no model change): a rule-of-thumb share theta on the CURRENT growth of disposable labour +
 % transfer income, the ECB-BASE eq. 7 form, estimated PAC-consistently (the h grid). H0 record legs; H1 theta with (1-theta) scaling, wage-bill and
 % transfer legs retired; H2 additive theta; H3 = H1 with the output-gap leg as its change. OLS and 2SLS. Token 'SP_H T0: DONE'.
@@ -28,6 +28,12 @@ for i = 1:nE, for j = 1:nL
     Eg(:, i, j) = d.pe_ocor.data + hv(isgn)*docv + tw(1)*d.pe_i_gap.data + tw(2)*d.pe_pi_gap.data + tw(3)*d.pe_yh.data + tw(4)*d.pe_c_tau.data;
 end, end
 M_.params = P0;
+if nargin > 1 && strcmp(varargin{1}, 'abs')   % SP.H robustness: MEASURED real household gross disposable income growth (ABS 5206, deflated by the consumption price)
+    T5 = readtable('/Users/davidstephan/Documents/AUSPAC/data/au_household_tax_rate_q.csv', 'TextType', 'string');
+    [okq, loc] = ismember(string(q), T5.quarter); gdi = nan(n,1); gdi(okq) = T5.gdi(loc(okq));
+    rgdi = log(gdi) - g('AU_P_C_L')/100; x = [nan; diff(rgdi)]; x = x - mean(x(isfinite(x) & ~cov));   % demeaned (a gap growth, as the host's other legs)
+    p('x = MEASURED real GDI growth (ABS 5206 / consumption price), demeaned\n');
+end
 p('x (current disposable labour + transfer income growth, gap): sd %.5f; corr with dlnC (ex-COVID) %.3f\n', std(x(isfinite(x) & ~cov)), corr(x(isfinite(x)&isfinite(dlc)&~cov), dlc(isfinite(x)&isfinite(dlc)&~cov)));
 S = {'H0 record legs', 'none', [yg dwt1 dd de dtr1], {'Y_GAP','dWT(-1)','dDSR','dDEP','dTR(-1)'};
      'H1 theta scaled, wb/tr retired', 'scaled', [yg dd de], {'Y_GAP','dDSR','dDEP'};
@@ -50,8 +56,8 @@ for s = 1:size(S,1)
     off = 0; if ~isempty(xr), off = 1; p('   theta OLS  %+.4f (se %.4f; t vs 0 %+.2f, vs 0.361 %+.2f)\n', b(1), se(1), b(1)/se(1), (b(1)-0.361)/se(1)); end
     for jj = 1:size(Xl,2), p('   %-10s %+.4f (t %+.2f)\n', S{s,4}{jj}, b(off+jj), b(off+jj)/se(off+jj)); end
     if ~isempty(xr)   % 2SLS: instrument the endogenous regressor with x(-1), x(-2) (for 'scaled', instrument x and keep -P exogenous)
-        if strcmp(mode, 'scaled'), endo = x; exo = -P; else, endo = x; exo = zeros(n,0); end
-        Wx = [Xl D exo]; o2 = all(isfinite([y endo Wx Z]), 2);
+        if strcmp(mode, 'scaled'), endo = x; exo = -P; else, endo = x; exo = zeros(n,1); end   % additive: exo is a zero column (kept out of Wx below)
+        if strcmp(mode, 'scaled'), Wx = [Xl D exo]; else, Wx = [Xl D]; end; o2 = all(isfinite([y endo Wx Z]), 2);
         Fz = [Z(o2,:) Wx(o2,:)]; bf = Fz\endo(o2); ef = endo(o2) - Fz*bf; er = endo(o2) - Wx(o2,:)*(Wx(o2,:)\endo(o2));
         F1 = ((er'*er - ef'*ef)/2)/(ef'*ef/(sum(o2)-size(Fz,2)));
         xh = Fz*bf; if strcmp(mode, 'scaled'), r1 = xh + exo(o2); else, r1 = xh; end

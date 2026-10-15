@@ -1,0 +1,33 @@
+SP_H T0 | record EC 0.1200 | h grid check 5.6e-17 | weights labour 0.853 transfers 0.147 | 2026-10-15 12:40
+x = MEASURED real GDI growth (ABS 5206 / consumption price), demeaned
+x (current disposable labour + transfer income growth, gap): sd 0.01487; corr with dlnC (ex-COVID) 0.077
+
+=== H0 record legs: EC 0.060 (0.040..0.080) L1 0.15 | SSR 2.234038e-03 | BIC -1164.73
+   Y_GAP      +0.1728 (t +3.44)
+   dWT(-1)    +0.0972 (t +1.97)
+   dDSR       -0.0143 (t -1.57)
+   dDEP       +0.0237 (t +1.19)
+   dTR(-1)    -0.1099 (t -1.93)
+
+=== H1 theta scaled, wb/tr retired: EC 0.050 (0.030..0.080) L1 0.25 | SSR 2.360201e-03 | BIC -1163.21
+   theta OLS  -0.0084 (se 0.0291; t vs 0 -0.29, vs 0.361 -12.69)
+   Y_GAP      +0.1421 (t +2.78)
+   dDSR       -0.0097 (t -1.05)
+   dDEP       +0.0157 (t +0.77)
+   theta 2SLS -0.0191 (se 0.0589; t vs 0 -0.32, vs 0.361 -6.45) | first-stage F 6.37
+
+=== H2 theta additive, wb/tr retired: EC 0.050 (0.030..0.080) L1 0.25 | SSR 2.357301e-03 | BIC -1163.35
+   theta OLS  +0.0143 (se 0.0314; t vs 0 +0.46, vs 0.361 -11.03)
+   Y_GAP      +0.1455 (t +2.86)
+   dDSR       -0.0096 (t -1.04)
+   dDEP       +0.0151 (t +0.74)
+   theta 2SLS +0.1377 (se 0.1007; t vs 0 +1.37, vs 0.361 -2.22) | first-stage F 6.38
+
+=== H3 = H1 with dY_GAP: EC 0.040 (0.020..0.060) L1 0.25 | SSR 2.227607e-03 | BIC -1169.80
+   theta OLS  -0.0089 (se 0.0280; t vs 0 -0.32, vs 0.361 -13.19)
+   dY_GAP     +0.4027 (t +3.79)
+   dDSR       -0.0079 (t -0.88)
+   dDEP       +0.0173 (t +0.88)
+   theta 2SLS -0.0357 (se 0.0559; t vs 0 -0.64, vs 0.361 -7.10) | first-stage F 6.28
+
+SP_H T0: DONE
