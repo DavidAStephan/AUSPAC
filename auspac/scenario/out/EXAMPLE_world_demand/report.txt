@@ -1,36 +1,36 @@
 SCENARIO EXAMPLE_world_demand: WALLS PASS
-run 2026-10-15 09:27:16 | model sha1 566bed8a9f6187fe94ed3b382a61e6c2d56ef650 | consumption_joint.mod md5 e1e8e1729e999b0c37d6ad5edf1be3a0 | calibration md5 e1e8e1729e999b0c37d6ad5edf1be3a0 (FRESH) | class table 2026-10-15 08:38:03
+run 2026-10-15 12:34:57 | model sha1 88479fdc3db3e0a72fc9573d69543fcb6b8dcc37 | consumption_joint.mod md5 b84d2423f8326108e0843716dfeb0aa3 | calibration md5 b84d2423f8326108e0843716dfeb0aa3 (FRESH) | class table 2026-10-15 11:32:13
 spec auspac/scenario/specs/EXAMPLE_world_demand.json sha256 704d676dbf84d57049b53baa4045bcd7317e21b1d56fd32495ab16f91ef384a5
 baseline (auspac_baseline, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | launch 2026Q2 | H 40 | beliefs partnered
 leg 1: AU_WDR_L via AU_WDR_L (delta) window Q1-Q8 path [0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01] | hit 0.00e+00 | partner none
 WALLS: S2 1 | S3 1 | S4 1 | C-EQ 1 (0.00e+00) | solves 1
 
 DEVIATIONS from the baseline (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
-  gdp_pct                           -0.0001  +0.0315  +0.0824  +0.0711  -0.0446  -0.0185  -0.0042   |   +0.0895 @Q5
-  consumption_pct                   -0.0000  +0.0014  +0.0090  +0.0109  +0.0018  -0.0117  -0.0004   |   -0.0122 @Q21
-  business_investment_pct           +0.0000  -0.0134  +0.0217  -0.0115  -0.1275  +0.0134  +0.0216   |   -0.1511 @Q14
-  dwelling_investment_pct           -0.0000  +0.0061  +0.0205  -0.0154  -0.0480  +0.0012  -0.0023   |   -0.0480 @Q12
+  gdp_pct                           -0.0001  +0.0315  +0.0825  +0.0724  -0.0427  -0.0178  -0.0044   |   +0.0898 @Q5
+  consumption_pct                   -0.0000  +0.0014  +0.0093  +0.0138  +0.0062  -0.0090  -0.0008   |   +0.0139 @Q9
+  business_investment_pct           +0.0000  -0.0134  +0.0216  -0.0107  -0.1263  +0.0119  +0.0211   |   -0.1504 @Q14
+  dwelling_investment_pct           -0.0000  +0.0061  +0.0205  -0.0150  -0.0477  +0.0009  -0.0024   |   -0.0477 @Q12
   govt_consumption_pct              +0.0000  +0.0000  -0.0000  +0.0000  +0.0001  -0.0007  -0.0011   |   -0.0014 @Q30
-  govt_investment_pct               +0.0000  -0.0000  -0.0000  +0.0001  +0.0002  -0.0026  +0.0005   |   -0.0043 @Q26
-  exports_pct                       -0.0003  +0.1482  +0.3040  +0.3321  -0.0117  -0.0362  -0.0095   |   +0.3369 @Q6
-  imports_pct                       -0.0000  +0.0195  +0.0604  +0.0904  +0.0340  +0.0292  +0.0202   |   +0.0917 @Q9
-  unemployment_rate_pp              -0.0003  -0.0042  -0.0139  -0.0075  -0.0014  +0.0140  -0.0012   |   +0.0151 @Q19
-  unemployment_gap_pp               -0.0003  -0.0042  -0.0139  -0.0075  -0.0014  +0.0140  -0.0012   |   +0.0151 @Q19
-  cpi_inflation_qtr_pp              -0.0035  -0.0049  -0.0037  -0.0068  -0.0064  +0.0057  +0.0005   |   -0.0068 @Q8
-  cpi_inflation_yy_pp               -0.0035  -0.0084  -0.0166  -0.0192  -0.0210  +0.0165  +0.0025   |   -0.0231 @Q14
-  policy_rate_ann_pp                +0.0000  -0.0005  -0.0003  +0.0024  +0.0024  -0.0037  +0.0032   |   -0.0041 @Q22
-  policy_rate_qtr_pp                +0.0000  -0.0001  -0.0001  +0.0006  +0.0006  -0.0009  +0.0008   |   -0.0010 @Q22
-  real_exchange_rate_pct            -0.0625  -0.1183  -0.2098  -0.3484  -0.2439  -0.0938  -0.0118   |   -0.3484 @Q8
-  nominal_gdp_pct                   -0.0029  +0.0258  +0.0727  +0.0462  -0.0926  -0.0742  -0.0130   |   -0.1149 @Q14
-  nfa_gdp_pp                        -0.1039  -0.1586  -0.1523  +0.0004  +0.2792  +0.1511  +0.0259   |   +0.2792 @Q12
-  govt_debt_gap_pp                  -0.0000  +0.0004  +0.0015  +0.0027  +0.0009  -0.0014  -0.0002   |   +0.0028 @Q9
-  trade_balance_gap_pp_gdp          -0.1023  -0.0554  +0.0144  +0.0393  +0.0118  -0.0098  -0.0041   |   +0.1488 @Q9
-  hours_per_worker_gap_pct          -0.0000  +0.0028  +0.0130  +0.0222  +0.0039  -0.0074  -0.0016   |   +0.0222 @Q8
-  participation_gap_pct             +0.0000  +0.0001  +0.0021  +0.0065  +0.0069  -0.0044  +0.0010   |   +0.0072 @Q11
-  total_hours_pct                   +0.0003  +0.0073  +0.0285  +0.0333  +0.0088  -0.0242  +0.0001   |   +0.0348 @Q6
-  gdp_per_hour_pct                  -0.0004  +0.0242  +0.0539  +0.0379  -0.0534  +0.0057  -0.0043   |   +0.0556 @Q5
-  employment_pct                    +0.0004  +0.0044  +0.0155  +0.0111  +0.0049  -0.0169  +0.0018   |   -0.0171 @Q19
-  output_gap_pp                     -0.0001  +0.0315  +0.0823  +0.0708  -0.0435  -0.0150  -0.0043   |   +0.0893 @Q5
+  govt_investment_pct               +0.0000  -0.0000  -0.0000  +0.0001  +0.0002  -0.0026  +0.0004   |   -0.0043 @Q26
+  exports_pct                       -0.0003  +0.1481  +0.3038  +0.3317  -0.0119  -0.0364  -0.0094   |   +0.3366 @Q6
+  imports_pct                       -0.0000  +0.0195  +0.0606  +0.0922  +0.0369  +0.0309  +0.0199   |   +0.0938 @Q9
+  unemployment_rate_pp              -0.0003  -0.0042  -0.0139  -0.0077  -0.0017  +0.0138  -0.0011   |   +0.0148 @Q19
+  unemployment_gap_pp               -0.0003  -0.0042  -0.0139  -0.0077  -0.0017  +0.0138  -0.0011   |   +0.0148 @Q19
+  cpi_inflation_qtr_pp              -0.0035  -0.0049  -0.0037  -0.0067  -0.0063  +0.0056  +0.0005   |   -0.0067 @Q8
+  cpi_inflation_yy_pp               -0.0035  -0.0084  -0.0166  -0.0191  -0.0205  +0.0162  +0.0025   |   -0.0227 @Q14
+  policy_rate_ann_pp                +0.0000  -0.0005  -0.0003  +0.0025  +0.0026  -0.0034  +0.0033   |   -0.0038 @Q22
+  policy_rate_qtr_pp                +0.0000  -0.0001  -0.0001  +0.0006  +0.0006  -0.0008  +0.0008   |   -0.0010 @Q22
+  real_exchange_rate_pct            -0.0625  -0.1184  -0.2098  -0.3483  -0.2436  -0.0940  -0.0119   |   -0.3483 @Q8
+  nominal_gdp_pct                   -0.0029  +0.0258  +0.0727  +0.0476  -0.0902  -0.0730  -0.0132   |   -0.1127 @Q14
+  nfa_gdp_pp                        -0.1037  -0.1583  -0.1520  +0.0011  +0.2805  +0.1527  +0.0255   |   +0.2805 @Q12
+  govt_debt_gap_pp                  -0.0000  +0.0004  +0.0015  +0.0027  +0.0010  -0.0014  -0.0002   |   +0.0028 @Q9
+  trade_balance_gap_pp_gdp          -0.1021  -0.0552  +0.0144  +0.0394  +0.0121  -0.0099  -0.0042   |   +0.1488 @Q9
+  hours_per_worker_gap_pct          -0.0000  +0.0028  +0.0130  +0.0224  +0.0044  -0.0071  -0.0017   |   +0.0224 @Q8
+  participation_gap_pct             +0.0000  +0.0001  +0.0021  +0.0066  +0.0070  -0.0042  +0.0010   |   +0.0073 @Q11
+  total_hours_pct                   +0.0003  +0.0073  +0.0285  +0.0337  +0.0096  -0.0236  +0.0000   |   +0.0350 @Q9
+  gdp_per_hour_pct                  -0.0004  +0.0242  +0.0540  +0.0387  -0.0523  +0.0058  -0.0044   |   +0.0558 @Q5
+  employment_pct                    +0.0004  +0.0044  +0.0155  +0.0113  +0.0053  -0.0165  +0.0017   |   -0.0167 @Q19
+  output_gap_pp                     -0.0001  +0.0315  +0.0824  +0.0720  -0.0416  -0.0143  -0.0044   |   +0.0895 @Q5
 C-RANGE (R0 validity ranges, DB4.6, a warning): AU_WDR_L = +1 units of world demand (range -4 .. +4): INSIDE;
 Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 
@@ -74,3 +74,4 @@ DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the l
 37. The consumption host's error-correction speed is CALIBRATED at 0.12 (row SP.D4, R223/R224, §1.-823..-825), not the archived reference's 0.2006: estimated on Australian data with the expectation weights re-derived at each candidate speed (excluding 2020-21), it lies in 0.04-0.14 in every specification tested and 0.2006 is rejected in all but one; 0.12 is inside most intervals and is FR-BDF's. It is an exception to the set rule (R214): the momentum lag and the short-run legs are not identified and stay at the reference's values, and the speed is moved alone. Effects (R0): monetary consumption -0.30 -> -0.28 %, GDP -0.38 -> -0.35 %, unemployment +0.064 -> +0.060 pp; the efficiency shock's CPI sign now agrees with the class in R0 and HY. One long-run row converges more slowly and is accepted as a standing slow row by R224: the R0 wage-growth gap after a temporary inflation-target shock moves 0.052 over the last 40 of 200 quarters (tolerance 0.05) and settles at -0.035 by quarter 300.
 38. The consumption target carries household income as an AGGREGATE (row SP.E, R226/R227, §1.-827..-829): the reference's labour, transfer and property income tilts are dropped, as in FR-BDF; on Australian data the aggregate target fits exactly as well (BIC -1169.30 vs -1169.13) and none of the tilts is separately identified. The WEALTH tilt (au_c_w 0.1193, the house-price channel) is kept, as in ECB-BASE. Effects (R0): monetary consumption -0.28 -> -0.27 % (HY -0.32 -> -0.29 %, now inside the band), permanent terms-of-trade consumption +0.58 -> +0.52 %; the short-run legs were also re-estimated with a lagged output gap and a free lag and none is identified on Australian data, so they stay at the reference's values.
 39. Personal income tax enters consumption the FR-BDF / ECB-BASE way (row SP.F, R229-R231, §1.-832..-837): through the PRESENT VALUE of after-tax income in the target (-0.70 x the PAYG gap's PV weight = -0.103 on the lagged gap; a temporary change moves the target little, a permanent one by the full -0.70) and through after-tax labour income in the host's current-income leg (the hand-to-mouth channel). The PAYG gap's history is the observed ABS 5206 household income-tax rate on compensation (it was a synthetic series built from the output gap, uncorrelated with the data); its persistence 0.776 is estimated each vintage, its output-gap loading 0.05 is the reference's (the estimate is insignificant). A 1 pp tax-rate rise lowers consumption about 0.08 % at Q3 in R0 (was 0.05 %). The variable was mislabelled 'payroll tax'; it is personal income tax withheld (PAYG).
+40. Household wealth enters the consumption target as a LEVEL term (row SP.G, R233, §1.-839..-841), the ECB-BASE form (FR-BDF has none): the earlier form, wealth relative to aggregate household income, made a fall in household income RAISE the target once the income tilts were dropped (row SP.E). Taken on theory AGAINST the dynamic fit: Australian data fit the consumption host about 4 BIC points better with the relative form, and a free level loading is insignificant and wrong-signed; the long-run regressions (weakly cointegrated) prefer the level. Effects (R0): permanent terms-of-trade consumption +0.52 -> +0.58 %, monetary consumption -0.27 -> -0.28 % (HY -0.31 %, just past the band).

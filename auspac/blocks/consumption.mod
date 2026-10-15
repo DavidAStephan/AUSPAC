@@ -189,7 +189,6 @@ res_c_taupayg
 // wrong the block aborts here and G22's option (C) -- a second consumption pass after fiscal
 // -- is required; that is the step's P1/K1 and it is the reason this comment is falsifiable.
 AU_TR_H_REAL_GAP
-AU_YH_INC_AGG
 AU_WEALTH_GAP   // ROW SP.E: AU_WT_H_REAL_GAP, AU_PROP_H_REAL_GAP, AU_TR_H_FISC left with their legs (an unused varexo is a strict-preprocessing error)
 AU_WT_H_REAL_GAP   // ROW SP.F v3: back -- read by the host's after-tax wage-bill leg
 // ---- ⭐ M6 STAGE 7 STEP G2: the two cash-flow states of production's LIVE HOST
@@ -751,7 +750,10 @@ model;
   // WEALTH term stays (R227: it is the house-price -> consumption channel; ECB-BASE keeps wealth, eta_D 0.078). Australian data are
   // indifferent (SP.E T0: the aggregate target fits as well, BIC -1169.30 vs -1169.13; FR-BDF fn 45). The three parameters stay declared
   // below as reference values; the joint no longer carries them.
-               + au_c_w *AU_WEALTH_GAP(-1)      - au_c_w *AU_YH_INC_AGG(-1);
+  // ⭐ ROW SP.G (R233, register §1.-840): wealth as a LEVEL term, the ECB-BASE form (eta_D). The -au_c_w*AU_YH_INC_AGG(-1) piece is gone: with
+  // the income tilts dropped (SP.E) it made a FALL in household income RAISE the target. Taken on theory against the dynamic fit (SP.G Tier 0:
+  // the relative form fits the host 4 BIC better; disclosed).
+               + au_c_w *AU_WEALTH_GAP(-1);
 
   // The PAC host. EC on the FULL composite target (§1.-74, unchanged); speeds
   // PORTED (b0_c, b1_c — §1.-136); b3_c*AU_Y_GAP is production's contemporaneous

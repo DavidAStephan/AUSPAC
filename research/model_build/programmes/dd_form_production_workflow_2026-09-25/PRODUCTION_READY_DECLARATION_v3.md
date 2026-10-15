@@ -600,3 +600,15 @@ rate on compensation, replacing a synthetic series built from the output gap; it
   through the target; the class cells move by ≤ 0.02.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 20 — 2026-10-15: HOUSEHOLD WEALTH AS A LEVEL TERM IN THE CONSUMPTION TARGET (ROW SP.G, R233); THE RECORD IS SPGL1 (register §1.-841)
+
+**What changed.** The consumption target's wealth term reads the household wealth gap as a level (au_c_w 0.1193, the ECB-BASE form), no
+longer relative to aggregate household income. Joint blob 88479fdc3db3; declarations unchanged (784 parameters).
+
+**Evidence.** The relative form, left by SP.E, made a fall in household income raise the target. SP.G Tier 0 (§1.-839): the consumption
+host fits about 4 BIC points better with the relative form, and the long-run regressions (weakly cointegrated) prefer the level; the principal
+took the level form on theory (R233), disclosed (disclosure 40). Landing battery SPGL1, NO KILL: D0 no new failure (three pinned rows healed);
+D1, D2′, D3, D5 PASS; D2 23 / 23 / 19. Effects: permanent terms-of-trade consumption +0.52 → +0.58 %; monetary consumption −0.27 → −0.28 %.
+
+**Verdict.** Amendment 10's verdict stands.

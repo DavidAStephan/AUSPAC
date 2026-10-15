@@ -1,0 +1,28 @@
+SP.G CLONE START 10:19:02 | record blob 566bed8a9f6187fe94ed3b382a61e6c2d56ef650 | swap total = 6144.00M  used = 5748.12M  free = 395.88M  (encrypted)
+apply_SP_G: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spg_clone/AUSPAC/auspac/blocks/consumption.mod
+---- 10:19:20 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 10:21
+clone joint blob 88479fdc3db3e0a72fc9573d69543fcb6b8dcc37
+  au_consumption_tar_const     = -0.6472214650
+C1 var        record 414 clone 414 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 784 clone 784 | added [] | removed []
+C1 changed lines in the clone: 0 parameter assignments, 1 equation/other lines
+    +	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_TAU_PAYG_GAP(-1)*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1);
+C1 verdict: PASS
+C1: PASS (no declaration changes)
+P1: PASS (no AU_YH_INC_AGG in the joint target)
+---- 10:25:24 recalibration + Check RC
+  S5 PASS: MUP -0.0111501492742, terminal market demand gap x100 +0.002193
+CHECK RC: PASS -- calibration fresh (model b84d2423f832, 2026-10-15 10:28:13): YUP -0.0328649134372, NADD 0.000183205236332; terminal AU_Y_GAP -0.002689 %, AU_U_GAP -0.000436 pp
+clone committed: status lines        2
+---- 10:35:55 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.G                                                        -0.281 (Q 22)    0.107 (Q  2)    1.937 (Q  1)    0.110 (Q  3)    0.576 (Q 31)    0.016 (Q 12)   -0.079 (Q  3)     -0.352 /  1.150     0.059     0.000 /  0.000
+---- 10:37:58 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=88479fdc3db3e0a72fc9573d69543fcb6b8dcc37  generated=2026-10-15T10:38:07  head=17f70da
+---- 10:38:07 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.045065  Q(T-40)   +0.144973  Q(T)   +0.088338    FAIL MOVING
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.088338    FAIL MOVING
+SP.G CLONE END (lean: no clone battery) 10:53:11
