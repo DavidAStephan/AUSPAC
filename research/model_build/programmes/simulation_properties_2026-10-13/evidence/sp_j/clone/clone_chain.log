@@ -1,0 +1,29 @@
+SP.J CLONE START 13:13:13 | record blob 88479fdc3db3e0a72fc9573d69543fcb6b8dcc37 | swap total = 7168.00M  used = 6061.19M  free = 1106.81M  (encrypted)
+apply_SP_J: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spj_clone/AUSPAC/auspac/run_pilot.m ; created /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spj_clone/AUSPAC/auspac/model/apply_tg_history.m
+---- 13:13:30 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 13:14
+clone joint blob 88479fdc3db3e0a72fc9573d69543fcb6b8dcc37
+  au_consumption_tar_const     = -0.6472214650
+apply_tg_history: AU_HH_OCOR_L history + (TG(-1) - -0.016126) on 125 rows (phi_fo 0.700, launch rp0 0.946862); the history residual is now the constant 0.016126
+C1 var        record 414 clone 414 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 784 clone 784 | added [] | removed []
+C1 changed lines in the clone: 0 parameter assignments, 0 equation/other lines
+C1 verdict: PASS
+C1: PASS (no declaration changes)
+apply_tg_history: AU_HH_OCOR_L history + (TG(-1) - -0.016126) on 125 rows (phi_fo 0.700, launch rp0 0.946862); the history residual is now the constant 0.016126
+P1: PASS (the gains term is in the history)
+---- 13:17:03 recalibration + Check RC
+  S5 PASS: MUP -0.014014585525, terminal market demand gap x100 +0.002004
+CHECK RC: PASS -- calibration fresh (model b84d2423f832, 2026-10-15 13:19:54): YUP -0.019397157489, NADD 0.000169844618167; terminal AU_Y_GAP -0.003458 %, AU_U_GAP +0.000073 pp
+clone committed: status lines        2
+---- 13:24:13 T0: the R0 cells P1-P5 on the clone (sp_d_knockout control row)
+CLONE SP.J                                                        -0.281 (Q 22)    0.107 (Q  2)    1.937 (Q  1)    0.110 (Q  3)    0.577 (Q 32)    0.016 (Q 12)   -0.079 (Q  3)     -0.355 /  1.150     0.060     0.000 /  0.000
+---- 13:25:06 export the model object (BEFORE the PF leg: a parameter was removed)
+model_facts: FRESH  mod_sha1=88479fdc3db3e0a72fc9573d69543fcb6b8dcc37  generated=2026-10-15T13:25:11  head=50a2a28
+---- 13:25:12 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 425 PASS, 1 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   MCE   eps_pibar_perm   AU_KB_NM                Q(T/2)   +0.045694  Q(T-40)   +0.145011  Q(T)   +0.088290    FAIL MOVING
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.088290    FAIL MOVING
+SP.J CLONE END (lean: no clone battery) 13:36:05

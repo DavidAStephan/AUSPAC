@@ -195,6 +195,8 @@ try
     setenv('AUSPAC_LAYER_PASS', 'pre');
     run_isolated(fullfile(root, 'data', 'build_sector_layer.m'));
 
+    fprintf('=== PILOT step 7f2: ROW SP.J (R238) -- the terms-of-trade gains in the consumption target''s history, BEFORE fiscal reads it ===\n');
+    addpath(fullfile(root, 'model')); apply_tg_history(root); rmpath(fullfile(root, 'model'));   % model/ is otherwise put on the path only at step 7
     fprintf('=== PILOT step 7g: fiscal block (§1.-75, the last §4 block) ===\n');
     cd(fullfile(root, 'blocks'));
     fiscal;

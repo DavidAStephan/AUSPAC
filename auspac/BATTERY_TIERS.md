@@ -74,7 +74,9 @@ never writes a `.done`.
   each, the surprise sequence about 5) and S3 requires them on the live model; the band-bearing versions become
   `PHASE_EXAMPLE_*_bands.json` and the seven `OC_EXAMPLE_*` become `PHASE_OC_*.json`, which S3 requires on the RECORD battery's model
   (regenerated at T3; the anchor is the `mod_sha1` of the newest `.done` whose `BATTERY TIER` is close or record, so run the T3 battery
-  with `BATTERY_TIER=close`; a landing-tier token never moves it). The band fan and the optimal-control walls are unchanged; they are just not re-drawn for a tool row.
+  with `BATTERY_TIER=close`; a landing-tier token never moves it). **When the live identity key equals a landing battery's (R97: no battery owed), the close is sealed BY CITATION:**
+  `python3 auspac/aux/seal_phase_close.py <TAG> <CITED_TAG> <register entry>` asserts the identity, refuses otherwise, and writes a close token that
+  cites the landing battery and measures nothing (ruling R239, register §1.-853; first use SPJC1 citing SPJL1). The band fan and the optimal-control walls are unchanged; they are just not re-drawn for a tool row.
 
 ## 5. Inside the battery: the three legs worth trimming (workflow rows DB0.4, DB0.6; each needs an equality run, the FB.1 precedent)
 

@@ -612,3 +612,17 @@ took the level form on theory (R233), disclosed (disclosure 40). Landing battery
 D1, D2′, D3, D5 PASS; D2 23 / 23 / 19. Effects: permanent terms-of-trade consumption +0.52 → +0.58 %; monetary consumption −0.27 → −0.28 %.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 21 — 2026-10-15: THE TERMS-OF-TRADE GAINS IN THE CONSUMPTION TARGET'S HISTORY (ROW SP.J, R238); THE RECORD IS SPJL1 (register §1.-851)
+
+**What changed.** A pilot step (model/apply_tg_history.m, run before the fiscal block) adds the residents' terms-of-trade gains — already in
+the simulated consumption target since ROW DH5.2 — to the target's HISTORY, re-centred on its sample mean, so the equation error-corrects on
+history to the target it simulates. The model text is unchanged (joint blob 88479fdc3db3); the history and the launch calibration move.
+
+**Evidence.** SP.J Tier 0 (§1.-848): the history residual had been exactly the negative of the gains (corr −0.99); the consumption host fits
+about 5 BIC points better without them in the history, and the long run slightly better with them; the principal took consistency (R238),
+disclosed (disclosure 41). The first version (the step in build_joint) failed the pilot's replication wall because fiscal.m builds identity
+histories from the target before build_joint runs; v2 runs before fiscal. Landing battery SPJL1, NO KILL: D0 no new failure; D1, D2′, D3, D5
+PASS; D2 23 / 23 / 19. Effects: shock responses unchanged; the no-shock path moves (consumption −0.41 % at Q8, −0.49 % at Q40).
+
+**Verdict.** Amendment 10's verdict stands. With SP.J the plan SP.G–SP.J (§1.-838) is closed.
