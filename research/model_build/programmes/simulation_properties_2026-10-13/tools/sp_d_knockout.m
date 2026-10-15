@@ -35,6 +35,7 @@ if isfile(HF), HS = load(HF); jr = 2;
     end
 end
 V(end+1, :) = {'labour, transfer and property tilts off (wealth kept; SP.E R227)', z('beta_cl', 'beta_ct', 'beta_cp')};
+V(end+1, :) = {'output-gap leg b3_c at the SP.H estimate 0.267 (R235)', {'b3_c'; 0.267}};
 if nargin > 1 && ~isempty(only), V = V([1 only], :); elseif nargin > 1, V = V(1, :); end   % SP.D part 3: run the control and the named variants only
 A = {'eps_i', 'eps_g', 'eps_c', 'eps_s', 'eps_tot_perm', 'eps_wdr', 'eps_tax'};   % SP.F: eps_tax = the PAYG gap +1 pp on impact (res_c_taupayg +0.01)
 fid = fopen(out, 'w'); p = @(varargin) fprintf(fid, varargin{:});
