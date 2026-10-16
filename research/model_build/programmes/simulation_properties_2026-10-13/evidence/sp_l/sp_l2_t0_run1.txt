@@ -1,0 +1,44 @@
+SP_L2 T0 | consumption_joint.mod 67308d348c000df8de021dc7c35d8633f887a752 | 2026-10-16 21:39
+grid check (h at the record point (0.050, 0.20) vs the joint) 2.78e-17
+C-T: target rebuilt from O and the four legs vs AU_IH_TARGET: max|diff| 1.69e-01 -> false
+scale object S_Y = ln YER - ELS_L: history drift +0.0496 pp/q (mean -2.4026)
+scale object S_I = ln HH_DIR - ELS_L: history drift +0.1627 pp/q (mean -3.2125)
+sample 1997Q4..2026Q2 (T 115); a_y held at 0.2179 (R261); a_c free
+
+=== EX-2020Q1-2021Q4 (PRIMARY)
+A  record target                             optimum EC 0.050 L1 +0.20 | EC 95% 0.020..0.080 | L1 +0.05..+0.35 | a_c +0.590 (t +3.16) | BIC -700.41 | LR at (0.05, 0.20) 0.00
+B  O + the four legs FREE                    optimum EC 0.180 L1 +0.30 | EC 95% 0.080..0.290 | L1 +0.15..+0.50 | a_c +0.597 (t +3.09) | BIC -686.75 | LR at (0.05, 0.20) 5.57
+      uc (user cost)           loading -0.2007 (se 1.7134; t vs 0 -0.12; t vs record -0.4966: +0.17)
+      hd (dwellings/head)      loading -9.2879 (se 2.9657; t vs 0 -3.13; t vs record +0.3010: -3.23)
+      ph (house price)         loading +0.0780 (se 0.3710; t vs 0 +0.21; t vs record +0.0434: +0.09)
+      pnew (rel. new price)    loading -0.7069 (se 1.8725; t vs 0 -0.38; t vs record +0.1736: -0.47)
+C  O + HAT (the ECB-BASE PAC structure)      optimum EC 0.070 L1 +0.25 | EC 95% 0.010..0.130 | L1 +0.05..+0.40 | a_c +0.603 (t +3.21) | BIC -698.79 | LR at (0.05, 0.20) 0.31
+D  O + HAT + the four legs FREE              optimum EC 0.180 L1 +0.30 | EC 95% 0.080..0.300 | L1 +0.15..+0.50 | a_c +0.618 (t +3.19) | BIC -686.32 | LR at (0.05, 0.20) 5.35
+      uc (user cost)           loading -0.0609 (se 1.7167; t vs 0 -0.04; t vs record -0.4966: +0.25)
+      hd (dwellings/head)      loading -9.1783 (se 2.9713; t vs 0 -3.09; t vs record +0.3010: -3.19)
+      ph (house price)         loading +0.0788 (se 0.3717; t vs 0 +0.21; t vs record +0.0434: +0.10)
+      pnew (rel. new price)    loading -1.1408 (se 1.8761; t vs 0 -0.61; t vs record +0.1736: -0.70)
+E  record + phi*S_Y (output scale)           optimum EC 0.050 L1 +0.20 | EC 95% 0.020..0.080 | L1 +0.05..+0.35 | a_c +0.558 (t +2.84) | BIC -695.96 | LR at (0.05, 0.20) 0.00
+      phi_Y                    loading -1.6429 (se 3.1427; t vs 0 -0.52; t vs unit +1.0000: -0.84)
+F  record + phi*S_I (income scale)           optimum EC 0.060 L1 +0.20 | EC 95% 0.030..0.100 | L1 +0.05..+0.35 | a_c +0.499 (t +2.57) | BIC -697.86 | LR at (0.05, 0.20) 0.35
+      phi_I                    loading -1.7495 (se 1.0966; t vs 0 -1.60; t vs unit +1.0000: -2.51)
+
+=== FULL SAMPLE
+A  record target                             optimum EC 0.050 L1 +0.25 | EC 95% 0.020..0.080 | L1 +0.10..+0.40 | a_c +0.462 (t +2.64) | BIC -730.06 | LR at (0.05, 0.20) 0.10
+B  O + the four legs FREE                    optimum EC 0.170 L1 +0.35 | EC 95% 0.070..0.280 | L1 +0.15..+0.50 | a_c +0.449 (t +2.42) | BIC -715.02 | LR at (0.05, 0.20) 5.08
+      uc (user cost)           loading +0.6243 (se 1.7398; t vs 0 +0.36; t vs record -0.4966: +0.64)
+      hd (dwellings/head)      loading -9.4482 (se 3.1494; t vs 0 -3.00; t vs record +0.3010: -3.10)
+      ph (house price)         loading +0.0918 (se 0.3858; t vs 0 +0.24; t vs record +0.0434: +0.13)
+      pnew (rel. new price)    loading -0.7232 (se 1.9062; t vs 0 -0.38; t vs record +0.1736: -0.47)
+C  O + HAT (the ECB-BASE PAC structure)      optimum EC 0.060 L1 +0.25 | EC 95% 0.020..0.120 | L1 +0.10..+0.40 | a_c +0.467 (t +2.64) | BIC -727.51 | LR at (0.05, 0.20) 0.49
+D  O + HAT + the four legs FREE              optimum EC 0.170 L1 +0.35 | EC 95% 0.060..0.270 | L1 +0.15..+0.50 | a_c +0.463 (t +2.49) | BIC -714.06 | LR at (0.05, 0.20) 4.49
+      uc (user cost)           loading +0.7913 (se 1.7471; t vs 0 +0.45; t vs record -0.4966: +0.74)
+      hd (dwellings/head)      loading -9.3455 (se 3.1626; t vs 0 -2.96; t vs record +0.3010: -3.05)
+      ph (house price)         loading +0.0909 (se 0.3874; t vs 0 +0.23; t vs record +0.0434: +0.12)
+      pnew (rel. new price)    loading -1.1372 (se 1.9142; t vs 0 -0.59; t vs record +0.1736: -0.68)
+E  record + phi*S_Y (output scale)           optimum EC 0.050 L1 +0.25 | EC 95% 0.030..0.090 | L1 +0.10..+0.40 | a_c +0.430 (t +2.38) | BIC -725.88 | LR at (0.05, 0.20) 0.08
+      phi_Y                    loading -2.2377 (se 3.0007; t vs 0 -0.75; t vs unit +1.0000: -1.08)
+F  record + phi*S_I (income scale)           optimum EC 0.070 L1 +0.25 | EC 95% 0.030..0.100 | L1 +0.10..+0.40 | a_c +0.398 (t +2.24) | BIC -727.54 | LR at (0.05, 0.20) 0.60
+      phi_I                    loading -1.6125 (se 0.8827; t vs 0 -1.83; t vs unit +1.0000: -2.96)
+
+SP_L2 T0: DONE

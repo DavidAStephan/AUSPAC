@@ -1,6 +1,6 @@
-function sp_l0_knockout(out)
+function sp_l0_knockout(out, R, only, extra)
 % sp_l0_knockout -- ROW SP.L0 (PREREG_SP_L0.md Addendum A): dwelling speed / accelerator variants in R0, h from the L0 grid. Token 'SP_L0 KNOCKOUT: DONE'.
-R = ''; only = 0; extra = cell(0, 2);
+if nargin < 2, R = ''; end, if nargin < 3, only = 0; end
 % SP.K6: extra = {name, value; ...} applied to EVERY variant (e.g. au_binv_qtar 0 on the SP.K6 clone must reproduce the record).
 if nargin < 4, extra = cell(0, 2); end
 % SP.K4: R names a clone's auspac/ (default the live tree); only = 1 runs the control row alone (the clone has no au_binv_ygap).
