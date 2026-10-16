@@ -295,7 +295,10 @@ model;
   // target too would DOUBLE-COUNT it. P48 measured that exact failure on consumption: it
   // "exploded to +3.35 % @Q60 and PARITY 1/2/3 walls failed" (consumption.mod:283).
   [name='AU_IB_NM_TARGET_LIVE', rename='AU_IB_NM_TARGET_tmp->AU_IB_NM_TARGET']
-  AU_IB_NM_TARGET_tmp = AU_IB_NM_O + sigma_nm_w*AU_RKB_GAP(-1);
+  // ⭐ ROW SP.K4b (R257, register §1.-873): the live target is the COMPOSITE the PAC expectation forecasts (trend + the belief component), the
+  // ECB-BASE structure (WP 2315 eq. 14: the expectation is the PV of the SAME target's changes); it was O + sigma_nm_w*AU_RKB_GAP(-1), a
+  // different object from the one the expectation forecasts (disclosure 34). The user cost reaches the target through AU_IB_NM_HAT.
+  AU_IB_NM_TARGET_tmp = AU_IB_NM_O + au_binv_hat_w*AU_IB_NM_HAT;
 
   // The PAC host.
   // ⚠ THE DEMAND ACCELERATOR LIVES IN THE HOST, NOT IN THE TARGET, AND §1.-77 PUTS IT

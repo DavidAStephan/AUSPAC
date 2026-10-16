@@ -11,7 +11,7 @@ diff(log(AU_IB_NM)) = au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+di
 AU_IB_NM_O = res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1);
 
 [name='AU_IB_NM_TARGET_LIVE', rename='AU_IB_NM_TARGET_tmp->AU_IB_NM_TARGET']
-AU_IB_NM_TARGET = AU_IB_NM_O+AU_RKB_GAP(-1)*sigma_nm_w;
+AU_IB_NM_TARGET = AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w;
 
 [name='AU_DLN_IB1']
 AU_DLN_IB1 = diff(log(AU_IB_NM(-1)));

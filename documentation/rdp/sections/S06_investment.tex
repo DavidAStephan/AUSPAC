@@ -51,10 +51,12 @@ The trend component of the target is effective labour supply with a unit elastic
 where the constant $c_o$ (\texttt{au\_binv\_tar\_const}) is re-computed from the data at each
 vintage and the unit coefficient (\texttt{au\_binv\_scale}) is imposed, so desired investment
 grows with population, participation, hours and labour efficiency on the balanced growth path.
-The full target that the error correction acts on adds the user cost,
+Since row SP.K4b the target the error correction acts on is the composite the PAC expectation
+forecasts, the trend plus the belief component $\gap{h}$ of equation~\eqref{eq:dd_investment_hat},
+which carries the user cost,
 \begin{equation}
   \label{eq:dd_investment_target}
-  \tgt{ib}_t \;=\; o_t \;+\; \sigma_w\,\gap{r}^{k}_{t-1},
+  \tgt{ib}_t \;=\; o_t \;+\; \omega_h\,\gap{h}_t,
   \qquad
   \sigma_w \;=\; -\frac{\sigma_{\secnm}}{uc_{ss}} \;=\; -0.2169 ,
 \end{equation}
@@ -65,8 +67,9 @@ into a proportional deviation, $\mathrm{d}\ln uc \approx \gap{r}^{k}/uc_{ss}$, s
 $\sigma_w\gap{r}^{k}$ is the CES first-order condition $-\sigma\,\mathrm{d}\ln uc$ of
 \citet{lemoine2019frbdf} with the unit bridge written once, in the coefficient.
 
-The PAC expectation is built from a two-component decomposition of the target, and that
-decomposition is not the one in equation~\eqref{eq:dd_investment_target}. The first component is
+The PAC expectation is built from the same two-component decomposition of the target, as in
+ECB-BASE, whose expectation is the present value of the same target's future changes
+\citep{angelini2019ecbbase}. The first component is
 the trend $o_t$, of kind \texttt{dd} (a trend forecast in differences). The second is the belief
 state
 \begin{equation}
@@ -79,9 +82,9 @@ state
 which partially adjusts toward the non-mining output gap plus the user-cost term; it is the
 reference's target law (\texttt{rho\_ib\_aux\_w}) carried as a member of the block's belief VAR.
 Since row DB1.4 this component is of kind \texttt{dl}: its expectation forecasts the future
-\emph{changes} of $\gap{h}$, not its levels, as the mining host always did. The live target the
-error correction closes on reads $\gap{r}^{k}$ directly and has no expectation of its own; the
-consequence for the monetary response is set out under the limitations below.
+\emph{changes} of $\gap{h}$, not its levels, as the mining host always did. Until row SP.K4b the
+target the error correction closed on read $\gap{r}^{k}$ directly, a different object from the one
+the expectation forecasts; the limitations below record the double count that caused.
 
 \paragraph{The host.}
 Non-mining investment growth is
@@ -392,8 +395,8 @@ launch normalisations and are omitted. Sources: \texttt{auspac/blocks/business\_
 
 The class table (\texttt{auspac/probes/class\_table\_report.txt}) scores the sum of mining and
 non-mining investment. After a 100 basis point one-quarter tightening, business investment
-reaches a trough of about $-1.05$ per cent at quarter~10 in R0, about $-0.70$ per cent in MCE
-and about $-1.32$ per cent in HY, all three inside the class band of $-3.3$ to $-0.67$ per cent
+reaches a trough of about $-0.99$ per cent at quarter~11 in R0, about $-0.71$ per cent in MCE
+and about $-1.16$ per cent in HY, all three inside the class band of $-3.3$ to $-0.67$ per cent
 (before row SP.K4 $-1.75$, $-1.75$ and $-2.67$).
 Mining investment carries no rate term, so the response is the non-mining host's: the user cost
 in its target and in $q$, the rate gap in its belief expectation, and the accelerator as demand
@@ -403,7 +406,7 @@ moves the ten-year yield directly, lowers business investment by about $1.1$ per
 quarter~7 in all three regimes (no band).
 
 A permanent ten per cent rise in commodity prices raises business investment by a peak of about
-$+2.10$ per cent in R0, $+1.94$ per cent in MCE and $+2.05$ per cent in HY, inside
+$+2.15$ per cent in R0, $+2.01$ per cent in MCE and $+2.11$ per cent in HY, inside
 the class band of $0.37$ to $3$ per cent in every regime, with a first lobe of about $+0.5$ per
 cent within five quarters. The response is the mining target's commodity elasticity working
 through a slow error correction, and it builds for more than a decade rather than arriving with the
@@ -421,16 +424,17 @@ diagnosis) and §1.-544 (the closed external-closure item).}
 \subsection{Disclosed limitations}
 \label{sec:dd_investment_limits}
 
-\paragraph{A partial double count in the monetary channel.}
+\paragraph{The double count in the monetary channel, removed.}
 In the PAC form a component forecast in levels and the error correction on the full target can
 pull in the same direction on the same shock. Row DB1.4 removed that double count from
 consumption, employment and prices by switching their gap components to kind \texttt{dl}. In
-non-mining investment the switch acts on the belief component $\gap{h}$, but the live target
-reads the user-cost gap directly (equation~\eqref{eq:dd_investment_target}), so on a rate shock
-the expectation term and the error correction still pull the same way; the double count is
-reduced, not removed. The monetary response quoted above is the response with the remainder in
-it (disclosure~34).\footnote{The pairing was left as built under condition (2c) of ruling R195
-(register §1.-753 and §1.-754).}
+non-mining investment the switch acted on the belief component $\gap{h}$ while the target read the
+user-cost gap directly, so a remainder stayed until row SP.K4b made the target the composite the
+expectation forecasts (equation~\eqref{eq:dd_investment_target}). The composite fits as well as
+the earlier target (BIC $-669.27$ against $-669.20$) and keeps the forward-regime walls passing,
+which an unsmoothed output gap in the target did not (row SP.K6; disclosure~34).\footnote{The
+earlier pairing had been left as built under condition (2c) of ruling R195 (register §1.-753 and
+§1.-754); rulings R257 and R258 (§1.-873 to §1.-875).}
 
 \paragraph{Speeds and slow modes.}
 No error-correction speed in this area is identified on Australian data in the form the model

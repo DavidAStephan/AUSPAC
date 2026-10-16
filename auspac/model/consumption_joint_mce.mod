@@ -2306,7 +2306,7 @@ model;
 	[blockname='',name='AU_IB_NM_O', rename='AU_IB_NM_tmp->AU_IB_NM_O']
 	AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1);
 	[blockname='',name='AU_IB_NM_TARGET', rename='AU_IB_NM_TARGET_tmp->AU_IB_NM_TARGET']
-	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_RKB_GAP(-1)*sigma_nm_w;
+	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w;
 	[blockname='',name='AU_DLN_IB1']
 	AU_DLN_IB1 =  diff(log(AU_IB_NM(-1)));
 	[blockname='',name='AU_Q_GAP']

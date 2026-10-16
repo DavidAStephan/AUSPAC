@@ -668,3 +668,19 @@ and R254 re-judged: the row is pinned OPEN. SPK6EL1 otherwise: D1, D2′, D3, D5
 inside the band; was +0.72 / −0.72 / +0.71); GDP per +100 bp −0.28 / −0.30 / −0.35 (was −0.30 / −0.32 / −0.38).
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 24 — 2026-10-16: BUSINESS INVESTMENT'S ERROR CORRECTION CLOSES ON THE TARGET ITS EXPECTATION FORECASTS — THE ECB-BASE PAC STRUCTURE (ROW SP.K4b, R257–R258); THE RECORD IS SPK4BL1 (register §1.-875)
+
+**What changed.** The live non-mining investment target is the composite AU_IB_NM_O + au_binv_hat_w·AU_IB_NM_HAT — the trend and the belief component
+the PAC expectation forecasts, the ECB-BASE structure (WP 2315 eq. 14) — in place of AU_IB_NM_O + σ_w·AU_RKB_GAP(−1). The user cost reaches the target
+through the belief (with the non-mining output gap, smoothed at 0.694). Disclosure 34's double count is removed. Joint blob 2447fc9171ac; no declaration change.
+
+**Evidence.** SP.K4b Tier 0: the composite fits as well as the earlier target (BIC −669.27 vs −669.20 ex-2020/21; EC 0.07's LR 1.44 vs 2.79). Clone: PF leg
+first (W3e witness 8.62e-3, PF GATES ALL WALLS PASS, HY exhibit TIER 1 PASS, Check MF PASS) — the smoothing keeps W3e passing where SP.K6's raw output gap
+broke it. Landing battery SPK4BL1 NO KILL: D0 OPEN no new failure (R0 eps_pibar_au AU_IB and MCE K_over_YSTAR healed), D1, D2′, D3, D5 PASS, D4 disclosed;
+D2 23 / 23 / 22.
+
+**Effects.** Business investment per +100 bp −0.99 / −0.71 / −1.16 (was −1.05 / −0.70 / −1.32); GDP per +100 bp −0.27 / −0.30 / −0.33 (was −0.28 /
+−0.30 / −0.35); permanent commodity prices GDP 0.71 / 0.70 / 0.66 (R0 now beyond twice the band edge, disclosed).
+
+**Verdict.** Amendment 10's verdict stands.

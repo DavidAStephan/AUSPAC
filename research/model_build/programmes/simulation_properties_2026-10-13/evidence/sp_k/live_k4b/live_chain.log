@@ -1,0 +1,24 @@
+SP.K4B LIVE START 14:49:06 | record blob 101ee68e5c8c217441ede43f1e0279fd2fc3e3c5 | swap total = 7168.00M  used = 5923.44M  free = 1244.56M  (encrypted)
+apply_SP_K4b: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.mod
+---- 14:49:07 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 2447fc9171acd8bedf5c6e5bbc9b8c84cf0d0702 (clone 2447fc9171ac)
+=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P62 under R3) ====
+  au_uc_k_ss               = +2.4739080000   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor
+NOT PORTED, S-3: rho_ib_aux +0.6940 (target AR; LR 3.27x impact); tau_CIT_gap (no CIT series).
+---- 14:57:12 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=2447fc9171acd8bedf5c6e5bbc9b8c84cf0d0702  generated=2026-10-16T14:57:23  head=c18cc1c
+---- 14:57:24 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0129333452499, terminal market demand gap x100 +0.001957
+CHECK RC: PASS -- calibration fresh (model ef0920f2b87a, 2026-10-16 15:02:19): YUP -0.0192000426903, NADD 0.000171730097064; terminal AU_Y_GAP -0.003311 %, AU_U_GAP +0.000031 pp
+---- 15:09:59 LANDING BATTERY SPK4BL1 | swap total = 8192.00M  used = 6681.00M  free = 1511.00M  (encrypted)
+BATTERY KEY b990179a68abf2d569787690898be931aed30144 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPK4BL1.keyfiles)
+  D0: OPEN -- 10 standing failure(s), each with its owner; no new failure (2 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 2 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; 1 new beyond-2x cell(s), none implausible (R58 disclosure)
+SP.K4B LIVE END 16:49:03

@@ -1,0 +1,29 @@
+SP.K4B CLONE START 13:46:54 | record blob 101ee68e5c8c217441ede43f1e0279fd2fc3e3c5 | swap total = 6144.00M  used = 5093.81M  free = 1050.19M  (encrypted)
+apply_SP_K4b: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk4b_clone/AUSPAC/auspac/blocks/business_inv.mod
+---- 13:47:24 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob 2447fc9171acd8bedf5c6e5bbc9b8c84cf0d0702
+C1: PASS (no declaration change)
+P1: PASS (the joint target: 	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w;)
+---- 13:54:22 recalibration + Check RC
+  S5 PASS: MUP -0.0129333452499, terminal market demand gap x100 +0.001957
+CHECK RC: PASS -- calibration fresh (model ef0920f2b87a, 2026-10-16 13:59:31): YUP -0.0192000426903, NADD 0.000171730097064; terminal AU_Y_GAP -0.003311 %, AU_U_GAP +0.000031 pp
+---- 14:05:09 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 8.62e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+PF leg: PASS (W3e true, HY TIER 1 PASS), Check MF PASS
+---- 14:32:15 T0 knock-out control rows
+CLONE K4b composite                            -0.995 (Q 11)    0.743 (Q  3)    0.673 (Q  2)   -0.526 (Q  4)    2.153 (Q 47)    0.068 (Q  6)     -0.266 /  1.197
+BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 -2.311e-05, Q1-Q40 +1.262e-04 | mean AU_Y_GAP Q100-Q200 -4.211e-04
+---- 14:33:52 mini in the clone (+eps_i, eps_pibar_au)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 417 PASS, 9 FAIL, 0 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.018681    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.013824    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.033219    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.012872    FAIL MOVING
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.022823    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.070258    FAIL
+SP.K4B CLONE END 14:47:55
