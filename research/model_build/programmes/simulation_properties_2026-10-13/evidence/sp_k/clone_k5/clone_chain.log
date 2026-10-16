@@ -1,0 +1,18 @@
+SP.K5 CLONE START 13:00:42 | record blob 101ee68e5c8c217441ede43f1e0279fd2fc3e3c5 | swap total = 6144.00M  used = 4779.12M  free = 1364.88M  (encrypted)
+apply_SP_K5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk5_clone/AUSPAC/auspac/blocks/mining.m
+apply_SP_K5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk5_clone/AUSPAC/auspac/model/pf_termpe.m
+---- 13:01:05 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob fea867bc2b37fc5a466bcbac6e87377fac25e6ed
+C1: PASS (no declaration change)
+P1: PASS (au_ecm_pac_mining 0.02, au_ib_m_pac_L1 0.30)
+---- 13:06:42 recalibration + Check RC
+  S5 PASS: MUP -0.0163933805906, terminal market demand gap x100 +0.002037
+CHECK RC: PASS -- calibration fresh (model 68fae51c7add, 2026-10-16 13:09:13): YUP -0.0135623412054, NADD 0.000176030981219; terminal AU_Y_GAP -0.004720 %, AU_U_GAP +0.000594 pp
+---- 13:14:29 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 5.33e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): VOID -- a correctness leg
+CHECK MF (MCE form): FAIL — S5 pf_termpe prose FAIL: S5a: prose says 7.471, model gives 17.155 (half-life band over the MCE hosts, quarters); S5c: the guarded phrase is GONE from pf_termpe.m (the extr
+SP.K5 CLONE: STOP -- Check MF 13:41:42
