@@ -47,11 +47,11 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % the numbers written here drift from it — which is what makes them safe to write down at all
 % while Phase 6 re-estimates the very ec speeds they are made of.
 %
-%     half-life = ln(2) / (-ln((1-ec)*beta))   —   DERIVED BAND [0.871, 5.722] quarters
+%     half-life = ln(2) / (-ln((1-ec)*beta))   —   DERIVED BAND [0.871, 7.471] quarters
 %
 % across the six MCE hosts at beta = 0.98 (fastest AU_IH, ec = 0.5397; slowest AU_IB_NM,
-% ec = 0.0960), so the slow end retains 0.787 % of a terminal error 40 quarters earlier, and
-% 8.87 % of it 20 quarters earlier; three of the six retain under 1 % at 20 quarters [ROW SP.D4 (R223/R224): was four -- consumption's EC 0.2006 -> 0.12].
+% ec = 0.0700 [ROW SP.K6b (R250): was 0.0960]), so the slow end retains 2.445 % of a terminal error 40 quarters
+% earlier, and 15.64 % of it 20 quarters earlier; three of the six retain under 1 % at 20 quarters [ROW SP.D4 (R223/R224): was four -- consumption's EC 0.2006 -> 0.12].
 %
 % ⚠ THE RE-PIN ALSO SHORTENED THE REACH, AND WHAT THAT COSTS §1.-81 IS NOT SETTLED HERE.
 % MEASURED at §1.-81 on the converged T=80 path: every one of the ten PE states is dragged
@@ -59,7 +59,7 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % across the ten hosts), so the mis-specification is real and visible inside the window, not
 % confined to the last few quarters. THAT MEASUREMENT WAS SOUND AT ITS VINTAGE and is not
 % touched. What changed is the OTHER half of the argument: at [4.26, 14.15] q an error at T
-% still carried into the middle of the window, and at [0.871, 5.722] q it does not.
+% still carried into the middle of the window, and at [0.871, 7.471] q it does not.
 % ⛔ AND "REACH" HERE IS ONLY THE RECURSION'S OWN EIGENVALUE (1-ec)*beta — a PE error also
 % reaches the window through the LEVEL equations the host feeds, which this arithmetic cannot
 % see. So how far inside the window an error of §1.-81's SIZE is actually visible under the

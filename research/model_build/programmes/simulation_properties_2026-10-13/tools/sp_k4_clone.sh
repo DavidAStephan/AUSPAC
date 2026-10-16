@@ -49,5 +49,5 @@ say "---- $(date '+%H:%M:%S') export the model object (BEFORE the PF leg: a para
 (cd $C && git add -A auspac >/dev/null 2>&1 && git -c user.email=clone@local -c user.name=clone commit -q -m SPK4export >/dev/null 2>&1)
 say "---- $(date '+%H:%M:%S') mini in the clone (+eps_g, eps_i, eps_s)"
 ( cd $C && MINI_ARMS=eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_g,eps_i,eps_s zsh auspac/run_mini.sh SPK4C > $EV/clone_mini.log 2>&1 )
-grep -h "LR NEUTRALITY PROBE" $EV/clone_mini.log | tail -1 | cut -c1-200 >> $LOG; grep -h "FAIL" $EV/clone_mini.log | grep "^   " | cut -c1-200 >> $LOG
+grep -h "LR NEUTRALITY PROBE" $EV/clone_mini.log | tail -1 | cut -c1-200 >> $LOG; grep -hE "FAIL|MOVING" $EV/clone_mini.log | grep "^   " | cut -c1-200 >> $LOG
 say "SP.K4 CLONE END (lean: no clone battery) $(date '+%H:%M:%S')"

@@ -1,4 +1,6 @@
-function sp_k_knockout(out, R, only)
+function sp_k_knockout(out, R, only, extra)
+% SP.K6: extra = {name, value; ...} applied to EVERY variant (e.g. au_binv_qtar 0 on the SP.K6 clone must reproduce the record).
+if nargin < 4, extra = cell(0, 2); end
 % SP.K4: R names a clone's auspac/ (default the live tree); only = 1 runs the control row alone (the clone has no au_binv_ygap).
 % sp_k_knockout -- ROW SP.K Tier 0 (PREREG_SP_K0.md Addendum B; DIAGNOSTIC, R0, the live record; post-compile switches only): the business-
 % investment candidate set's simulation consequences. EC / L1 variants set the h vector and growth-neutrality term FROM the K0b grid
@@ -33,11 +35,12 @@ for k = 1:size(V,1)
     M_.params(strcmp(M_.param_names, 'au_ecm_pac_binv')) = ec; M_.params(strcmp(M_.param_names, 'au_ib_nm_pac_L1')) = l1; M_.params(ix) = hof(ec, l1);
     if ~isnan(V{k,4}), M_.params(strcmp(M_.param_names, 'au_binv_ygap')) = V{k,4}; end
     if ~isnan(V{k,5}), M_.params(strcmp(M_.param_names, 'au_binv_kacc')) = V{k,5}; end
+    for xx = 1:size(extra,1), ip = find(strcmp(M_.param_names, extra{xx,1}), 1); assert(~isempty(ip), extra{xx,1}); M_.params(ip) = extra{xx,2}; end
     p('%-44s', V{k,1});
     try
         evalc('[init, innov0, exon, last] = auspac_baseline(T);'); s0 = auspac_simul_bw(init, T, innov0); r = (last+1):(last+T); gy = nan(1,2);
         if k == 1, df = log(s0.AU_HH_COR(r).data + s0.AU_IH(r).data + s0.AU_G(r).data + s0.AU_IG(r).data + s0.AU_X(r).data); bg = diff(df) - gp('au_g_ib')/100;
-            bgline = sprintf('BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 %+.3e, Q1-Q40 %+.3e', mean(bg(100:end)), mean(bg(1:40))); end
+            bgline = sprintf('BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 %+.3e, Q1-Q40 %+.3e', mean(bg(100:end)), mean(bg(1:40))); yg = s0.AU_Y_GAP(r).data; bgline = sprintf('%s | mean AU_Y_GAP Q100-Q200 %+.3e', bgline, mean(yg(100:end))); end
         for a = 1:numel(A)
             X = innov0.data; [sz, ex] = arm(A{a});
             if strcmp(A{a}, 'eps_wdr'), ie = find(strcmp(exon, 'AU_WDR_L'), 1); X(:, ie) = X(:, ie) + sz;

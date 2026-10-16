@@ -1,0 +1,50 @@
+==============================================================================
+MINI BATTERY 'SPK6C'  —  2026-10-15 20:34:01
+  arms : eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_g,eps_i,eps_pibar_au
+  regimes: R0,MCE,HY   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: de404c8c7c5c (git blob hash, as the probe stamps it)
+  swap : total = 7168.00M  used = 5959.75M  free = 1208.25M  (encrypted)
+==============================================================================
+
+== MINI 'SPK6C': 478 s wall clock ==
+
+-- solve --
+R0 solved (37 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 7.452e-15 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (120 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 2.456e-14 : true
+HY solved (468 s)
+
+-- verdicts per regime (wall rows only) --
+  R0     18 CONVERGING HDEP    1 FAIL MOVING HDEP   99 PASS   47 PASS HDEP 
+  MCE    16 CONVERGING HDEP   93 PASS   56 PASS HDEP 
+  HY     19 CONVERGING HDEP    2 FAIL MOVING HDEP   95 PASS   49 PASS HDEP 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.036751  Q(T-40)   -0.034207  Q(T)   -0.019005    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_IB                   Q(T/2)   +0.042041  Q(T-40)   -0.021467  Q(T)   -0.010755    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     Q(T/2)   -0.036810  Q(T-40)   -0.046507  Q(T)   -0.023258    FAIL MOVING HDEP
+
+-- FAIL rows --
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.019005    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.010755    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.023258    FAIL MOVING HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 492 PASS, 3 FAIL, 0 ABSENT arm-regimes over 7 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [10-15 20:41] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (777 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_g,eps_i,eps_pibar_au'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_SPK6C_20261015_203401.log

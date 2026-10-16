@@ -272,7 +272,7 @@ pac.estimate.nls('AU_BINV_PAC', eparams_b, dbase, rangePAC, 'annealing');
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_b = pval('au_ecm_pac_binv'); nat_L1_b = pval('au_ib_nm_pac_L1'); nat_df_b = pval('au_binv_df');
 global oo_; nat_T_b = oo_.pac.pac_binv.student; nat_N_b = oo_.pac.pac_binv.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
-set_param_value('au_ecm_pac_binv', pprod('b0_ib'));
+set_param_value('au_ecm_pac_binv', 0.07);   % ⭐ ROW SP.K6b (R250, §1.-864): CALIBRATED -- top of the AU interval 0.002..0.070 (FR-BDF's b0_ib 0.096 rejected, LR 8.5)
 set_param_value('au_ib_nm_pac_L1', pprod('b1_ib'));
 set_param_value('au_binv_df',      0.7762);   % ⭐ ROW SP.K4 (R244): CALIBRATED at the SP.K4 Tier 0 full-sample estimate (evidence/sp_k/sp_k4_t0b.txt)
 % ⛔ R2's au_binv_ylev was set here 2026-08-31 and REVERTED by its pre-registered kill clause
@@ -286,7 +286,7 @@ set_param_value('au_binv_df',      0.7762);   % ⭐ ROW SP.K4 (R244): CALIBRATED
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
 r1_probe = r1_native('business_inv', {'au_ecm_pac_binv', nat_ec_b; 'au_ib_nm_pac_L1', nat_L1_b; 'au_binv_df', nat_df_b});
 pac.update.expectation('pac_binv');
-port_ok = abs(pval('au_ecm_pac_binv') - pprod('b0_ib')) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
+port_ok = abs(pval('au_ecm_pac_binv') - 0.07) < 1e-12 && abs(pval('au_ib_nm_pac_L1') - pprod('b1_ib')) < 1e-12 ...
        && abs(pval('au_binv_df') - 0.7762) < 1e-12 && abs(pval('au_ib_nm_pac_L2') - pprod('b2_ib')) < 1e-12 ...
        && pval('au_binv_kacc') == 0;   % ROW SP.K4
 
@@ -306,7 +306,6 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n
 fprintf(fid, 'form: Design II BECAUSE production''s sigma_nm = 0.5366 is LIVE — the target\n');
 fprintf(fid, 'carries real gap content, unlike mining (sigma_ibm = 0). §1.-72 per-block ruling.\n\n');
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P62 under R3) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- b0_ib\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_ib\n', 'au_ib_nm_pac_L1', pval('au_ib_nm_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_ib on AU_DLN_IB1(-1) (declared lag state)\n', 'au_ib_nm_pac_L2', pval('au_ib_nm_pac_L2'));
 fprintf(fid, '  %-24s = %+.10f   <- theta_kq (inside AU_Q_GAP)\n', 'au_theta_kq', pval('au_theta_kq'));
@@ -321,6 +320,7 @@ fprintf(fid, '\nCALIBRATED (ROW SP.K4, R242-R244 -- FR-BDF 2026''s accelerator; 
 fprintf(fid, '  %-24s = %+.10f   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %%/q, t 2.20;\n', 'au_binv_df', pval('au_binv_df'));
 fprintf(fid, '                              significant only with 2020-21 in; ex-2020/21 every form is insignificant)\n');
 fprintf(fid, '  %-24s = %+.10f   (R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed)\n', 'au_binv_kacc', pval('au_binv_kacc'));
+fprintf(fid, '  %-24s = %+.10f   (ROW SP.K6b, R250: top of the AU PAC-consistent interval 0.002..0.070 with L1 0.33; FR-BDF''s 0.096 rejected, LR 8.5)\n', 'au_ecm_pac_binv', pval('au_ecm_pac_binv'));
 fprintf(fid, 'imposed (disclosed):\n');
 fprintf(fid, '  %-24s = %+.10f   the ll component''s target weight, 1 BY CONSTRUCTION; a NAMED parameter so\n', 'au_binv_hat_w', pval('au_binv_hat_w'));
 fprintf(fid, '       pilot_gate WALL 6 can read the channel (a literal 1 would make it invisible to that guard).\n');
@@ -333,7 +333,7 @@ end
 fprintf(fid, 'derived (the q-gap''s launch value — a re-centring CONSTANT, no economics; P57 class):\n');
 fprintf(fid, '  %-24s = %+.10f   (AU_Q_GAP zero at launch; cold-init kick = lambda_kacc x 0)\n', 'au_q_gap_launch', pval('au_q_gap_launch'));
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
-fprintf(fid, '  au_ecm_pac_binv native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_b, pval('au_ecm_pac_binv'), pval('au_ecm_pac_binv')/nat_ec_b);
+fprintf(fid, '  au_ecm_pac_binv native %+.10f   calibrated %+.10f   ratio %.2fx\n', nat_ec_b, pval('au_ecm_pac_binv'), pval('au_ecm_pac_binv')/nat_ec_b);
 fprintf(fid, '  au_ib_nm_pac_L1 native %+.10f   ported %+.10f\n', nat_L1_b, pval('au_ib_nm_pac_L1'));
 fprintf(fid, '  au_binv_df      native %+.10f   calibrated %+.10f\n', nat_df_b, pval('au_binv_df'));
 anchor_test(fid, 'au_ecm_pac_binv', nat_ec_b, nat_T_b(strcmp(nat_N_b, 'au_ecm_pac_binv')), pval('au_ecm_pac_binv'), length(rangePAC), sprintf('%s..%s', char(rangePAC(1)), char(rangePAC(end))), 'NLS native fit');   % ROW DB2.2

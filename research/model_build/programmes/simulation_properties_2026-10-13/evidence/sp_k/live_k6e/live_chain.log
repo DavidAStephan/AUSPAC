@@ -1,0 +1,24 @@
+SP.K6E LIVE START 09:57:38 | record blob f1b47f881a563bf4f97c5643e11876894d6a724e | swap total = 7168.00M  used = 6027.12M  free = 1140.88M  (encrypted)
+apply_SP_K6b: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.m
+apply_SP_K6c: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/pf_termpe.m
+---- 09:57:38 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 101ee68e5c8c217441ede43f1e0279fd2fc3e3c5 (clone 101ee68e5c8c)
+  au_ecm_pac_binv          = +0.0700000000   (ROW SP.K6b, R250: top of the AU PAC-consistent interval 0.002..0.070 with L1 0.33; FR-BDF's 0.096 rejected, LR 8.5)
+  ANCHOR TEST au_ecm_pac_binv        native +0.053190  s.e. 0.026456  anchor +0.070000  t vs anchor  -0.64  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---- 10:01:12 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=101ee68e5c8c217441ede43f1e0279fd2fc3e3c5  generated=2026-10-16T10:01:17  head=43f6b32
+---- 10:01:17 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0153258161366, terminal market demand gap x100 +0.002046
+CHECK RC: PASS -- calibration fresh (model e4339bdc9353, 2026-10-16 10:03:36): YUP -0.019818065212, NADD 0.000174163707733; terminal AU_Y_GAP -0.003455 %, AU_U_GAP -0.000013 pp
+---- 10:08:34 LANDING BATTERY SPK6EL1 | swap total = 8192.00M  used = 6845.06M  free = 1346.94M  (encrypted)
+BATTERY KEY 341bd0852b9a60d86f67c565b5fd70bf3b84d181 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPK6EL1.keyfiles)
+  D0: FAIL (KILL) -- 1 new failure(s)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 2 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0
+SP.K6E LIVE END 11:31:05

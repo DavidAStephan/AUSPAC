@@ -1,0 +1,26 @@
+SP.K6 LIVE START 21:20:09 | record blob f1b47f881a563bf4f97c5643e11876894d6a724e | swap total = 8192.00M  used = 6720.75M  free = 1471.25M  (encrypted)
+apply_SP_K6: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.mod
+apply_SP_K6: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.m
+apply_SP_K6b: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/business_inv.m
+---- 21:20:09 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 4063c01c613d538cf791a589688913732104907c (clone 4063c01c613d)
+  au_ecm_pac_binv          = +0.0700000000   (ROW SP.K6b, R250: top of the AU PAC-consistent interval 0.002..0.070 with L1 0.33; FR-BDF's 0.096 rejected, LR 8.5)
+  ANCHOR TEST au_ecm_pac_binv        native +0.053190  s.e. 0.026456  anchor +0.070000  t vs anchor  -0.64  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  au_binv_qtar             = +1.0000000000   (ROW SP.K6: unit elasticity on the aggregate output gap in the live target -- actual output in the target,
+---- 21:23:22 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=4063c01c613d538cf791a589688913732104907c  generated=2026-10-15T21:23:27  head=43f6b32
+---- 21:23:28 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0154826516369, terminal market demand gap x100 +0.001901
+CHECK RC: PASS -- calibration fresh (model 2bb0094588fe, 2026-10-15 21:25:43): YUP -0.019906623585, NADD 0.000174972527245; terminal AU_Y_GAP -0.003256 %, AU_U_GAP -0.000072 pp
+---- 21:29:46 LANDING BATTERY SPK6L1 | swap total = 9216.00M  used = 7670.12M  free = 1545.88M  (encrypted)
+BATTERY KEY f291d82c053357c6a1e8cb6edc72bee51f127057 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPK6L1.keyfiles)
+  D0: OPEN -- 4 standing failure(s), each with its owner; no new failure (1 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 1 standing, 1 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: FAIL (KILL) -- HY monetary exhibit TIER 1, PF wall W3e
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D5 (new wall failure: HY monetary exhibit TIER 1, PF wall W3e)
+SP.K6 LIVE END 22:25:14

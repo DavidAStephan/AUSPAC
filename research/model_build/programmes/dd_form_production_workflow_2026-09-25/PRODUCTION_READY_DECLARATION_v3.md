@@ -650,3 +650,21 @@ impact identity (G2) summed only part of the GDP identity (row SP.K4 hand acts).
 −0.12, now the class's sign); GDP per +100 bp −0.30 / −0.32 / −0.38 (was −0.36 / −0.41 / −0.50).
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 23 — 2026-10-16: BUSINESS INVESTMENT'S EC CALIBRATED AT 0.07; ACTUAL OUTPUT IN THE TARGET TESTED AND NOT ADOPTED (ROWS SP.K6b / SP.K6, R249–R254); THE RECORD IS SPK6EL1 (register §1.-870)
+
+**What changed.** The non-mining business-investment speed `au_ecm_pac_binv` is CALIBRATED at 0.07 (was FR-BDF 2026's 0.096), the top of the
+Australian PAC-consistent interval on the specification Amendment 22 landed (0.002–0.070 with L1 held at 0.33; 0.096 rejected, LR 8.5). The h vector
+re-mints (growth-neutrality term 0.0606 → 0.0878; the belief loadings shrink). `model/pf_termpe.m`'s derived half-life prose follows (Check MF S5).
+Joint blob 101ee68e5c8c. The host's own roots change from a complex pair at 0.72 to real roots 0.85 / 0.62 / 0.21 (slower, monotone adjustment).
+
+**Evidence.** SP.K6 put actual output in the target at the references' unit elasticity (+ AU_Y_GAP(−1); the data indifferent): its landing battery
+SPK6L1 was killed on D5, and the attribution test showed the target term makes W3e's horizon witness fail (1.34e-2 vs 1e-2; record 8.56e-3), so it was
+dropped (R252) and the revert approved. EC 0.07 alone passed its clone with the PF leg (W3e 8.08e-3, HY exhibit TIER 1, Check MF). Its landing battery
+SPK6EL1 was killed on D0 by R0 inflation-target AU_IB MOVING at T = 200 (Q(T) −0.0091 inside tol); R253's T = 300 test settles it (−0.0007, as the record)
+and R254 re-judged: the row is pinned OPEN. SPK6EL1 otherwise: D1, D2′, D3, D5 PASS, D4 disclosed; D2 23 / 23 / 22.
+
+**Effects.** Business investment per +100 bp −1.05 / −0.70 / −1.32 (was −1.26 / −0.85 / −1.60); on government spending +0.74 / +0.67 / +0.73 (MCE now
+inside the band; was +0.72 / −0.72 / +0.71); GDP per +100 bp −0.28 / −0.30 / −0.35 (was −0.30 / −0.32 / −0.38).
+
+**Verdict.** Amendment 10's verdict stands.

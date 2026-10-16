@@ -1,0 +1,43 @@
+SP.K6 CLONE START 20:57:31 | record blob f1b47f881a563bf4f97c5643e11876894d6a724e | swap total = 7168.00M  used = 5820.19M  free = 1347.81M  (encrypted)
+apply_SP_K6: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk6b_clone/AUSPAC/auspac/blocks/business_inv.mod
+apply_SP_K6: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk6b_clone/AUSPAC/auspac/blocks/business_inv.m
+apply_SP_K6b: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spk6b_clone/AUSPAC/auspac/blocks/business_inv.m
+---- 20:57:49 PILOT in the clone
+PILOT GATE: ALL PASS
+gate report 20:58
+clone joint blob 4063c01c613d538cf791a589688913732104907c
+  au_binv_df               = +0.7762000000   (on dlog(C+I_H+G+I_G+X) - au_g_ib/100; the SP.K4 Tier 0 full-sample estimate, history trend 0.77 %/q, t 2.20;
+  au_binv_kacc             = +0.0000000000   (R242: the ported lambda_kacc 0.05 rejected, AU estimate -0.035 t -2.35 wrong-signed)
+  au_binv_df      native +0.7920082539   calibrated +0.7762000000
+  ANCHOR TEST au_binv_df             native +0.792008  s.e. 0.228685  anchor +0.776200  t vs anchor  +0.07  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ROW SP.K4 (R242-R244) REPLACED THIS LEG: FR-BDF 2026's final-demand form, au_binv_df = +0.7762000000 (CALIBRATED, above)
+C1 var        record 415 clone 415 | added [] | removed []
+C1 varexo     record 166 clone 166 | added [] | removed []
+C1 parameters record 784 clone 785 | added ['au_binv_qtar'] | removed []
+C1 changed lines in the clone: 22 parameter assignments, 2 equation/other lines
+    +	au_binv_qtar
+    +	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_RKB_GAP(-1)*sigma_nm_w+au_binv_qtar*AU_Y_GAP(-1);
+C1 verdict: STOP (a declaration changed)
+C1: PASS (exactly parameter +au_binv_qtar)
+P1: PASS (au_ecm_pac_binv 0.07; the joint target carries au_binv_qtar*AU_Y_GAP(-1) at 1): 	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_RKB_GAP(-1)*sigma_nm_w+au_binv_qtar*AU_Y_GAP(-1);
+---- 21:01:12 recalibration + Check RC
+  S5 PASS: MUP -0.0154826516369, terminal market demand gap x100 +0.001901
+CHECK RC: PASS -- calibration fresh (model 2bb0094588fe, 2026-10-15 21:03:22): YUP -0.019906623585, NADD 0.000174972527245; terminal AU_Y_GAP -0.003256 %, AU_U_GAP -0.000072 pp
+clone committed: status lines        2
+---- 21:07:35 T0: the knock-out control row, the record then the clone (+ the BGP check)
+RECORD                                          -1.257 (Q  9)    0.719 (Q  2)    0.662 (Q  2)   -0.496 (Q  3)    2.081 (Q 45)    0.062 (Q  5)     -0.301 /  1.196
+BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 -1.483e-05, Q1-Q40 +1.348e-04 | mean AU_Y_GAP Q100-Q200 -3.949e-04
+CLONE SP.K6                                     -1.144 (Q 11)    0.794 (Q  3)    0.686 (Q  3)   -0.567 (Q  4)    2.173 (Q 54)    0.077 (Q  7)     -0.281 /  1.197
+BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 -1.221e-05, Q1-Q40 +1.367e-04 | mean AU_Y_GAP Q100-Q200 -3.900e-04
+CLONE qtar=0 (EC 0.07 only)                           -1.050 (Q 10)    0.737 (Q  3)    0.674 (Q  2)   -0.515 (Q  4)    2.097 (Q 45)    0.066 (Q  5)     -0.278 /  1.197
+BGP CHECK (no-shock R0 path): mean(dlog DF - au_g_ib/100) over Q100-Q200 -1.497e-05, Q1-Q40 +1.426e-04 | mean AU_Y_GAP Q100-Q200 -4.525e-04
+---- 21:10:03 export the model object (BEFORE the PF leg: a parameter was added)
+model_facts: FRESH  mod_sha1=4063c01c613d538cf791a589688913732104907c  generated=2026-10-15T21:10:08  head=52b1534
+---- 21:10:08 mini in the clone (+eps_g, eps_i, eps_s)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 491 PASS, 4 FAIL, 0 ABSENT arm-regimes over 7 arms x 3 regimes
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.036456  Q(T-40)   -0.033985  Q(T)   -0.018941    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     Q(T/2)   -0.036699  Q(T-40)   -0.046040  Q(T)   -0.023075    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.018941    FAIL MOVING HDEP
+   HY    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.010322    FAIL HDEP
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.023075    FAIL MOVING HDEP
+SP.K6 CLONE END (lean: no clone battery) 21:19:31
