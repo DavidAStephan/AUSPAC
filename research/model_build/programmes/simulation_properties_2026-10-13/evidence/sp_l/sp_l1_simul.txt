@@ -1,0 +1,48 @@
+SP_L1 SIMUL | consumption_joint.mod 2447fc9171acd8bedf5c6e5bbc9b8c84cf0d0702 | 2026-10-16 18:10
+grid check (h at the record point vs the joint) 5.55e-17
+sample 1998Q1..2026Q2 (T 114) | dwelling share of GDP s 0.0615
+sd: dY_GAP 0.00742 | dYX 0.00781 | corr(dY_GAP, dYX) 0.926
+
+=== EX-2020Q1-2021Q4 (PRIMARY)
+A  OLS dY_GAP (the L0 row)                               R259 point  (EC 0.050, L1 +0.20): a_y +2.1557 (se 0.8867, t +2.43; 95% +0.42..+3.89) | vs 0.218 t +2.19 | vs 0.49 t +1.88 | a_c +0.465 | ssr 0.15470
+   predicted mechanical OLS bias s*var(e)/var(dY_GAP) at this point: +1.522
+A  OLS dY_GAP (the L0 row)                               own optimum (EC 0.050, L1 +0.15): a_y +2.2250 (se 0.8863, t +2.51; 95% +0.49..+3.96) | vs 0.218 t +2.26 | vs 0.49 t +1.96 | a_c +0.486 | ssr 0.15457
+   EC interval (this form) 0.020..0.080
+B  OLS dY_GAP(-1)                                        R259 point  (EC 0.050, L1 +0.20): a_y -0.4636 (se 0.7317, t -0.63; 95% -1.90..+0.97) | vs 0.218 t -0.93 | vs 0.49 t -1.30 | a_c +0.588 | ssr 0.16286
+B  OLS dY_GAP(-1)                                        own optimum (EC 0.050, L1 +0.20): a_y -0.4636 (se 0.7317, t -0.63; 95% -1.90..+0.97) | vs 0.218 t -0.93 | vs 0.49 t -1.30 | a_c +0.588 | ssr 0.16286
+   EC interval (this form) 0.020..0.080
+C  OLS dYX (dwelling-free gap change)                    R259 point  (EC 0.050, L1 +0.20): a_y -3.1444 (se 0.7479, t -4.20; 95% -4.61..-1.68) | vs 0.218 t -4.50 | vs 0.49 t -4.86 | a_c +0.590 | ssr 0.13974
+C  OLS dYX (dwelling-free gap change)                    own optimum (EC 0.040, L1 +0.20): a_y -3.1848 (se 0.7474, t -4.26; 95% -4.65..-1.72) | vs 0.218 t -4.55 | vs 0.49 t -4.92 | a_c +0.593 | ssr 0.13956
+   EC interval (this form) 0.020..0.070
+D1 2SLS dY_GAP | dYX                                     R259 point  (EC 0.050, L1 +0.20): a_y -4.4465 (se 1.3777, t -3.23; 95% -7.15..-1.75) | vs 0.218 t -3.39 | vs 0.49 t -3.58 | a_c +0.782 | ssr 0.23717 | first-stage F 180.9
+D1 2SLS dY_GAP | dYX                                     own optimum (EC 0.070, L1 +0.25): a_y -4.3519 (se 1.3740, t -3.17; 95% -7.04..-1.66) | vs 0.218 t -3.33 | vs 0.49 t -3.52 | a_c +0.746 | ssr 0.23588 | first-stage F 180.9
+   EC interval (this form) 0.030..0.100
+D2 2SLS dY_GAP | dY_GAP(-1), dY_GAP(-2)                  R259 point  (EC 0.050, L1 +0.20): a_y -1.8344 (se 5.4727, t -0.34; 95% -12.56..+8.89) | vs 0.218 t -0.38 | vs 0.49 t -0.42 | a_c +0.656 | ssr 0.18482 | first-stage F 1.7
+D2 2SLS dY_GAP | dY_GAP(-1), dY_GAP(-2)                  own optimum (EC 0.060, L1 +0.00): a_y +0.8095 (se 5.1783, t +0.16; 95% -9.34..+10.96) | vs 0.218 t +0.11 | vs 0.49 t +0.06 | a_c +0.624 | ssr 0.16547 | first-stage F 1.7
+   EC interval (this form) 0.030..0.090
+E  OLS dlog(Y - IH) - mean (FR-BDF form, no dwellings)   R259 point  (EC 0.050, L1 +0.20): a_y -2.8179 (se 0.7693, t -3.66; 95% -4.33..-1.31) | vs 0.218 t -3.95 | vs 0.49 t -4.30 | a_c +0.574 | ssr 0.14481
+E  OLS dlog(Y - IH) - mean (FR-BDF form, no dwellings)   own optimum (EC 0.040, L1 +0.20): a_y -2.9074 (se 0.7672, t -3.79; 95% -4.41..-1.40) | vs 0.218 t -4.07 | vs 0.49 t -4.43 | a_c +0.577 | ssr 0.14404
+   EC interval (this form) 0.002..0.070
+
+=== FULL SAMPLE
+A  OLS dY_GAP (the L0 row)                               R259 point  (EC 0.050, L1 +0.20): a_y +1.1355 (se 0.4961, t +2.29; 95% +0.16..+2.11) | vs 0.218 t +1.85 | vs 0.49 t +1.30 | a_c +0.415 | ssr 0.16889
+   predicted mechanical OLS bias s*var(e)/var(dY_GAP) at this point: +1.665
+A  OLS dY_GAP (the L0 row)                               own optimum (EC 0.050, L1 +0.20): a_y +1.1355 (se 0.4961, t +2.29; 95% +0.16..+2.11) | vs 0.218 t +1.85 | vs 0.49 t +1.30 | a_c +0.415 | ssr 0.16889
+   EC interval (this form) 0.030..0.080
+B  OLS dY_GAP(-1)                                        R259 point  (EC 0.050, L1 +0.20): a_y -0.1180 (se 0.5049, t -0.23; 95% -1.11..+0.87) | vs 0.218 t -0.67 | vs 0.49 t -1.20 | a_c +0.470 | ssr 0.17671
+B  OLS dY_GAP(-1)                                        own optimum (EC 0.050, L1 +0.25): a_y -0.1874 (se 0.5047, t -0.37; 95% -1.18..+0.80) | vs 0.218 t -0.80 | vs 0.49 t -1.34 | a_c +0.450 | ssr 0.17661
+   EC interval (this form) 0.030..0.090
+C  OLS dYX (dwelling-free gap change)                    R259 point  (EC 0.050, L1 +0.20): a_y -0.7201 (se 0.4738, t -1.52; 95% -1.65..+0.21) | vs 0.218 t -1.98 | vs 0.49 t -2.55 | a_c +0.472 | ssr 0.17322
+C  OLS dYX (dwelling-free gap change)                    own optimum (EC 0.050, L1 +0.20): a_y -0.7201 (se 0.4738, t -1.52; 95% -1.65..+0.21) | vs 0.218 t -1.98 | vs 0.49 t -2.55 | a_c +0.472 | ssr 0.17322
+   EC interval (this form) 0.020..0.080
+D1 2SLS dY_GAP | dYX                                     R259 point  (EC 0.050, L1 +0.20): a_y -0.8204 (se 0.5687, t -1.44; 95% -1.94..+0.29) | vs 0.218 t -1.83 | vs 0.49 t -2.30 | a_c +0.503 | ssr 0.19233 | first-stage F 728.1
+D1 2SLS dY_GAP | dYX                                     own optimum (EC 0.060, L1 +0.25): a_y -0.7951 (se 0.5678, t -1.40; 95% -1.91..+0.32) | vs 0.218 t -1.78 | vs 0.49 t -2.26 | a_c +0.480 | ssr 0.19172 | first-stage F 728.1
+   EC interval (this form) 0.030..0.090
+D2 2SLS dY_GAP | dY_GAP(-1), dY_GAP(-2)                  R259 point  (EC 0.050, L1 +0.20): a_y +0.3867 (se 1.6513, t +0.23; 95% -2.85..+3.62) | vs 0.218 t +0.10 | vs 0.49 t -0.06 | a_c +0.449 | ssr 0.17233 | first-stage F 5.6
+D2 2SLS dY_GAP | dY_GAP(-1), dY_GAP(-2)                  own optimum (EC 0.050, L1 +0.25): a_y +0.6168 (se 1.6433, t +0.38; 95% -2.60..+3.84) | vs 0.218 t +0.24 | vs 0.49 t +0.08 | a_c +0.416 | ssr 0.17066 | first-stage F 5.6
+   EC interval (this form) 0.030..0.080
+E  OLS dlog(Y - IH) - mean (FR-BDF form, no dwellings)   R259 point  (EC 0.050, L1 +0.20): a_y +0.0967 (se 0.3659, t +0.26; 95% -0.62..+0.81) | vs 0.218 t -0.33 | vs 0.49 t -1.07 | a_c +0.468 | ssr 0.17668
+E  OLS dlog(Y - IH) - mean (FR-BDF form, no dwellings)   own optimum (EC 0.050, L1 +0.20): a_y +0.0967 (se 0.3659, t +0.26; 95% -0.62..+0.81) | vs 0.218 t -0.33 | vs 0.49 t -1.07 | a_c +0.468 | ssr 0.17668
+   EC interval (this form) 0.030..0.090
+
+SP_L1 SIMUL: DONE

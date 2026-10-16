@@ -407,15 +407,15 @@ cL1h = oo_.pac.pac_ih.estimator(strcmp(oo_.pac.pac_ih.parnames, 'au_ih_pac_L1'))
 assert(isscalar(cL1h) && isfinite(tL1h), 'dwelling ROW E1-ih: the conditional NLS did not return the lag');
 L1h_live = pprod('b1_ih'); L1h_tag = sprintf('b1_ih, ported (ROW E1-ih: conditional NLS %+.4f, t %.2f < 1.96; b2_ih = 0 asserted)', cL1h, tL1h);
 if abs(tL1h) >= 1.96, L1h_live = cL1h; L1h_tag = sprintf('ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t %.2f; b2_ih = 0 asserted)', tL1h); end
-set_param_value('au_ecm_pac_ih', pprod('b0_ih'));
-set_param_value('au_ih_pac_L1',  L1h_live);   % ROW E1-ih (register 1.-601)
+set_param_value('au_ecm_pac_ih', 0.05);   % ⭐ ROW SP.L1 (R259, §1.-877): ESTIMATED, PAC-consistent profile (interval 0.020..0.080; b0_ih 0.5397 rejected, LR 236)
+set_param_value('au_ih_pac_L1',  0.20);   % ⭐ ROW SP.L1 (R259): ESTIMATED jointly (set 0.05..0.30; the E1-ih value 0.5665 rejected)
 set_param_value('au_ih_dy',      0);
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
 r1_probe = r1_native('dwelling', {'au_ecm_pac_ih', nat_ec_ih; 'au_ih_pac_L1', nat_L1_ih; 'au_ih_dy', nat_dy_ih});
 pac.update.expectation('pac_ih');
-port_ok = abs(pval('au_ecm_pac_ih') - pprod('b0_ih')) < 1e-12 && abs(pval('au_ih_pac_L1') - L1h_live) < 1e-12 ...
+port_ok = abs(pval('au_ecm_pac_ih') - 0.05) < 1e-12 && abs(pval('au_ih_pac_L1') - 0.20) < 1e-12 ...
        && pval('au_ih_dy') == 0 && abs(pval('au_ih_ygap_sr') - pprod('b3_ih')) < 1e-12 && abs(pval('au_ih_pop') - pprod('kappa_ih_pop')) < 1e-12;
 
 try
@@ -437,10 +437,14 @@ fprintf(fid, '  a_ih_uc = -0.4966  a_ih_hd = 0.301   a_ih_ph = 0.0434 a_ih_pnew 
 fprintf(fid, '  verdict: DESIGN II. The live content is entirely HOUSING-SPECIFIC — the\n');
 fprintf(fid, '  rate/inflation/slack legs consumption loads are all zero here, so a composite\n');
 fprintf(fid, '  built by analogy with consumption would have declared the wrong components.\n\n');
+fprintf(fid, '=== estimated (ROW SP.L1, R259 -- PAC-consistent concentrated NLS, h re-minted per grid point, ex-2020/21; grid optimum) ===\n');
+fprintf(fid, '  %-24s = %+.10f   (95%% LR interval 0.020..0.080; production b0_ih 0.5397 rejected, LR 236)\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'));
+fprintf(fid, '  %-24s = %+.10f   (95%% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: %s)\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'), L1h_tag);
+fprintf(fid, '=== CALIBRATED (ROW SP.L1, R261) ===\n');
+fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP), the ported value KEPT (R261): AU OLS 2.24 is mostly the mechanical part\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
+fprintf(fid, '                              (dwellings are inside GDP; predicted bias +1.52); dwelling-free 2SLS -4.45 (t -3.23) wrong-signed ex-2020/21,\n');
+fprintf(fid, '                              -0.82 (t -1.44) full sample; ECB-BASE 0.227, FR-BDF 0.49 (SP.L1, evidence/sp_l/sp_l1_simul.txt)\n');
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P61 under R3) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- b0_ih\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'));
-fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'), L1h_tag);   % ROW E1-ih (register 1.-601)
-fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP) (aggregate gap change, fraction)\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
 fprintf(fid, '  %-24s = %+.10f   <- kappa_ih_pop on diff(AU_POP_L) (production: TREND dln_pop_bar — disclosed)\n', 'au_ih_pop', pval('au_ih_pop'));
 fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_ih_dy', pval('au_ih_dy'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_ih_aux  (var_ih own lag; rho + a_ih_y == 1 asserted)\n', 'au_ih_hat_rho', pval('au_ih_hat_rho'));
@@ -468,7 +472,7 @@ if r1_probe
                   '  configuration; PORT LANDED reads false BY DESIGN (control C-R1b, S9 R1).\n'], char(9888));
 end
 fprintf(fid, 'NATIVE FIT — comparator only, re-derived from data this cycle (no "="):\n');
-fprintf(fid, '  au_ecm_pac_ih native %+.10f   ported %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
+fprintf(fid, '  au_ecm_pac_ih native %+.10f   live %+.10f   ratio %.2fx\n', nat_ec_ih, pval('au_ecm_pac_ih'), pval('au_ecm_pac_ih')/nat_ec_ih);
 fprintf(fid, '  au_ih_pac_L1  native %+.10f   live %+.10f\n', nat_L1_ih, pval('au_ih_pac_L1'));
 fprintf(fid, 'CONDITIONAL NLS (ROW E1-ih) -- EC %.4f and dy 0 held: au_ih_pac_L1 %+.6f (t %.2f)\n', pprod('b0_ih'), cL1h, tL1h);
 fprintf(fid, '  au_ih_dy      native %+.10f   retired 0\n', nat_dy_ih);

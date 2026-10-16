@@ -684,3 +684,23 @@ D2 23 / 23 / 22.
 −0.30 / −0.35); permanent commodity prices GDP 0.71 / 0.70 / 0.66 (R0 now beyond twice the band edge, disclosed).
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 25 — 2026-10-16: THE DWELLING HOST'S SPEEDS TAKE THEIR AUSTRALIAN ESTIMATES (ROW SP.L1, R259–R262); THE RECORD IS SPL1L1 (register §1.-879)
+
+**What changed.** au_ecm_pac_ih 0.5397 → 0.05 and au_ih_pac_L1 0.5665 → 0.20, ESTIMATED jointly by a PAC-consistent profile (h re-minted per grid
+point, ex-2020/21; EC 95 % interval 0.020–0.080, L1 0.05–0.30; the ported values rejected, LR 236) — close to FR-BDF 2026 (0.11 / 0.19) and ECB-BASE
+(0.096). The accelerator au_ih_ygap_sr stays at the ported 0.218, now CALIBRATED (R261): its OLS estimate 2.24 is mostly the mechanical link (dwellings
+are inside GDP; predicted bias +1.52); on the dwelling-free output change the 2SLS estimate is −4.45 (t −3.23) ex-2020/21 and −0.82 (t −1.44) in the
+full sample. Joint blob 67308d348c00; no declaration change. AU_IH becomes the slowest MCE host (half-life band [0.962, 9.695] q; pf_termpe prose re-derived).
+
+**Evidence.** SP.L0/L1 Tier 0 and R0 knock-out (PREREG_SP_L0.md Addenda A–F). Clone: pilot, C1, P1, the minted h = the grid's (2.8e-17), Check RC, PF leg
+(W3e witness 8.54e-3, PF GATES ALL WALLS PASS, HY TIER 1 PASS, Check MF PASS), mini with no new row outside the pinned set and the R96 family. Landing
+battery SPL1L1 NO KILL: D0 OPEN no new failure (two R96 rows disclosed: MCE eps_pibar_au K_over_YSTAR −0.0133, AU_G MOVING −0.0004; MCE eps_pibar_au
+AU_YER healed), D1, D2′, D3, D5 PASS, D4 disclosed; D2 24 / 24 / 23 (+1 each), the R0 permanent-commodity GDP cell back inside twice the band edge.
+
+**Effects.** Dwellings per +100 bp −0.81 / −0.72 / −0.82 (was −0.93 / −0.58 / −0.96; MCE now inside the band); on a 10 % appreciation −0.29 (was −0.73,
+outside); no overshoot after permanent supply shocks; the host's roots real (0.94, 0.21; was a complex pair of modulus 0.75). GDP per +100 bp −0.27 /
+−0.32 / −0.34. The dwelling expectation's loadings shrink (belief state 0.36 → 0.007; growth-neutrality −0.024 → +0.179). Disclosures 30, 31 (and the
+numbers in 11, 42) updated.
+
+**Verdict.** Amendment 10's verdict stands.

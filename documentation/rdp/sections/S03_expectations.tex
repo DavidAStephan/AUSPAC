@@ -215,7 +215,7 @@ expectation term. Table~\ref{tab:dd_expectations_hosts} lists every host's compo
     Non-mining bus.\ inv. & capital-consistent level \texttt{AU\_IB\_NM\_O} (dd); belief hat
       \texttt{AU\_IB\_NM\_HAT} (dl) & 0.07 & 0.33, 0.11 & $+0.0878$ \\[2pt]
     Dwelling inv. & dwelling level \texttt{AU\_IH\_O} (dd); belief hat \texttt{AU\_IH\_HAT} (ll)
-      & 0.5397 & 0.5665 & $-0.0240$ \\[2pt]
+      & 0.05 & 0.20 & $+0.1793$ \\[2pt]
     Mining inv. & cash-flow target \texttt{AU\_IB\_M\_O}, a single component (dl)
       & 0.1269 & 0.0742 & $+0.1011$ \\[2pt]
     Market employment & employment level \texttt{AU\_N\_O} (dd); belief hat \texttt{AU\_N\_HAT} (dl)
@@ -227,10 +227,11 @@ expectation term. Table~\ref{tab:dd_expectations_hosts} lists every host's compo
   \par\medskip
   \noindent\footnotesize\textit{Notes:} ec, lags and GN are the compiled values
   (\texttt{au\_ecm\_pac\_*}, \texttt{au\_*\_pac\_L*}, \texttt{pac\_*\_pac\_growth\_neutrality\_correction}).
-  Every mint uses the discount factor $\beta=0.98$. The error-correction speeds equal the
-  reference's and are ported; the dwelling lag is estimated on Australian data (nonlinear least
-  squares conditional on the ported speed, $t=4.51$, 1996:Q2--2026:Q2) and the first employment
-  lag is held at its estimated value (disclosure~35); the other lags are ported. The block
+  Every mint uses the discount factor $\beta=0.98$. The dwelling speed and first lag are
+  estimated on Australian data (a PAC-consistent profile, row SP.L1); consumption's and non-mining
+  business investment's speeds are calibrated inside their Australian intervals; the other speeds
+  are the reference's, ported. The first employment lag is held at its estimated value
+  (disclosure~35); the other lags are ported. The block
   sections give each coefficient's full provenance.
 \end{table}
 
@@ -311,7 +312,7 @@ components; the full vectors are listed in section~4 of the model description
       $+0.1017$, mining gap $+0.0665$ \\
     Consumption: income ratio & dl & $-0.1121$; non-mining gap $+0.0207$ \\
     Business inv.: hat & dl & $-0.0565$; rate gap $-0.0051$, non-mining gap $+0.0018$ \\
-    Dwelling inv.: hat & ll & $+0.3607$; non-mining gap $+0.1261$, non-market gap $+0.0334$ \\
+    Dwelling inv.: hat & ll & $+0.0074$; non-mining gap $+0.0044$, mining gap $+0.0010$ \\
     Employment: hat & dl & $-0.1160$; population trend growth $+0.6704$, non-mining gap $+0.1643$ \\
     VA price: hat & dl & $-0.2245$; non-mining gap $+0.0788$, wage-inflation gap $+0.0534$ \\
     Mining: cash-flow target & dl & $-0.1269$; commodity trend $+0.1263$, commodity growth

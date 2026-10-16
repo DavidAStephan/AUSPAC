@@ -1,0 +1,26 @@
+SP.L1 LIVE START 19:23:48 | record blob 2447fc9171acd8bedf5c6e5bbc9b8c84cf0d0702 | swap total = 7168.00M  used = 6177.56M  free = 990.44M  (encrypted)
+apply_SP_L1: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/dwelling.m
+apply_SP_L1: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/pf_termpe.m
+---- 19:23:48 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 67308d348c000df8de021dc7c35d8633f887a752 (clone 67308d348c00)
+  au_ecm_pac_ih            = +0.0500000000   (95% LR interval 0.020..0.080; production b0_ih 0.5397 rejected, LR 236)
+  au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.51; b2_ih = 0 asserted))
+  au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP), the ported value KEPT (R261): AU OLS 2.24 is mostly the mechanical part
+  au_ecm_pac_ih native +0.0642550442   live +0.0500000000   ratio 0.78x
+---- 19:30:08 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=67308d348c000df8de021dc7c35d8633f887a752  generated=2026-10-16T19:30:16  head=1c68b7e
+---- 19:30:17 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0101365778731, terminal market demand gap x100 +0.001973
+CHECK RC: PASS -- calibration fresh (model cd1e5d1ab64e, 2026-10-16 19:34:30): YUP -0.0192090822848, NADD 0.000165427742229; terminal AU_Y_GAP -0.003374 %, AU_U_GAP +0.000056 pp
+---- 19:40:59 LANDING BATTERY SPL1L1 | swap total = 7168.00M  used = 6161.62M  free = 1006.38M  (encrypted)
+BATTERY KEY 0373cc5bf1577178dc3651e60b65f71daddb4fad (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPL1L1.keyfiles)
+  D0: OPEN -- 11 standing failure(s), each with its owner; no new failure (2 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 4 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+SP.L1 LIVE END 20:57:46
