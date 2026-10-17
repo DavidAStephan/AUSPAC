@@ -1,0 +1,32 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+[Warning: Name is nonexistent or not a directory:
+/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/simulation_properties_2026-10-13/auspac] 
+[> In path (line 89)
+In addpath (line 70)
+In sp_p3_ces_retest (line 21)] 
+Productivity trend: z1=0.875 (deflator-independent)
+
+deflator (log_PQ)               sig_lvl    t_lvl   DW_lvl   R2_lvl   sig_FD    DW_FD
+--------------------------------------------------------------------------------------
+baseline GDP-IPD (current)       0.0083     2.48    0.330   0.0530  -0.0029    1.849
+GDP-IPD (from 5206 csv)          0.0083     2.48    0.330   0.0530  -0.0029    1.849
+Domestic Final Demand            0.0083     2.36    0.329   0.0482  -0.0030    1.848
+Gross National Expenditure       0.0082     2.35    0.328   0.0480  -0.0030    1.849
+Market GVA deflator (SP.P1d)     0.0085     2.45    0.330   0.0518  -0.0029    1.849
+
+GATE-1a (sigma in [0.4,0.6] AND (DW_lvl>1.5 OR FD in [0.1,1.5])):
+  baseline GDP-IPD (current)     sigma_in_band=0  coint/FD_ok=0  => FAIL
+  GDP-IPD (from 5206 csv)        sigma_in_band=0  coint/FD_ok=0  => FAIL
+  Domestic Final Demand          sigma_in_band=0  coint/FD_ok=0  => FAIL
+  Gross National Expenditure     sigma_in_band=0  coint/FD_ok=0  => FAIL
+  Market GVA deflator (SP.P1d)   sigma_in_band=0  coint/FD_ok=0  => FAIL
+
+VERDICT: even a domestic (export-price-free) deflator does NOT bring sigma_nm into [0.4,0.6] with
+  cointegration -> the non-mining FOC rejection is ROBUST, not a deflator artifact. The aggregate
+  sigma_ces=0.5366 fallback (gamma_ulc_nm/gamma_uck_nm via the calibrated alpha_nm) stands;
+  relabel its provenance as calibrated-fallback, not sector-estimated.
+
+Wrote evidence/sp_p/sp_p3_ces_retest.txt

@@ -1,0 +1,63 @@
+SP.P3 CLONE START 10-18 07:31:48 | record blob f81e1a31c3aa34e62c641a381ecfdb2c52ff2236 | swap total = 4096.00M  used = 2434.62M  free = 1661.38M  (encrypted)
+apply_SP_P3: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spp3_clone/AUSPAC/auspac/data/build_dbase.m
+patched run_pilot.m: snapshot before prices
+---- 07:32:00 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob bd4c3f830b59bb62f4a7e662ded584c784ddf275
+C1: PASS (no declaration change)
+  prices block report (clone vs record):
+4,8c4,8
+<   au_ecm_pac_pq  native +0.0000000000   ported +0.2577000000   ratio 11483333870.009x
+<   au_pq_pac_L1   native +0.7808233928   live +0.3037000000
+<   au_pq_ulc_sr   native -0.1214545822   ported +0.3488000000
+<   ANCHOR TEST au_ecm_pac_pq          native +0.000000  s.e. 0.012324  anchor +0.257700  t vs anchor -20.91  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+<   ANCHOR TEST au_pq_pac_L1           native +0.780823  s.e. 0.273853  anchor +0.303700  t vs anchor  +1.74  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---
+>   au_ecm_pac_pq  native +0.0000000001   ported +0.2577000000   ratio 3052276893.692x
+>   au_pq_pac_L1   native +0.1099853216   live +0.3037000000
+>   au_pq_ulc_sr   native +0.0186522795   ported +0.3488000000
+>   ANCHOR TEST au_ecm_pac_pq          native +0.000000  s.e. 0.020432  anchor +0.257700  t vs anchor -12.61  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+>   ANCHOR TEST au_pq_pac_L1           native +0.109985  s.e. 0.183988  anchor +0.303700  t vs anchor  -1.05  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  wages block report (clone vs record):
+1c1
+<   ANCHOR TEST au_w_pac_L1            native +0.174782  s.e. 0.086835  anchor +0.497900  t vs anchor  -3.72  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor 
+---
+>   ANCHOR TEST au_w_pac_L1            native +0.143046  s.e. 0.082779  anchor +0.497900  t vs anchor  -4.29  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor 
+---- 07:34:42 recalibration + Check RC
+  S5 PASS: MUP -0.00935947627964, terminal market demand gap x100 +0.002101
+CHECK RC: PASS -- calibration fresh (model 671105f94032, 2026-10-18 07:36:47): YUP -0.0207371323998, NADD 0.000164766797207; terminal AU_Y_GAP -0.003653 %, AU_U_GAP +0.000089 pp
+---- 07:40:06 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 8.27e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+PF leg: PASS (W3e true, HY TIER 1 PASS), Check MF PASS
+---- 08:03:16 mini in the clone
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 555 PASS, 9 FAIL, 0 ABSENT arm-regimes over 9 arms x 3 regimes
+   MCE   eps_g          AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.011704    FAIL HDEP
+   MCE   eps_pibar_au   AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010159    FAIL HDEP
+   MCE   eps_pibar_au   AU_IG                   req  +0.000000  tol 0.010000   Q(T)   -0.011031    FAIL HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.031376    FAIL HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.060317    FAIL HDEP
+   MCE   eps_pibar_au   AU_YSTAR_L              req  +0.000000  tol 0.010000   Q(T)   -0.010793    FAIL HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.020583    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.095907    FAIL HDEP
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.036660  Q(T-40)   -0.034363  Q(T)   -0.018748    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.018748    FAIL MOVING HDEP
+---- 08:22:34 M3: SP.P0 on the clone's pre-prices snapshot
+=== EX-2020Q1-2021Q4 (PRIMARY)
+R  all four legs free                        optimum EC 0.080 L1 +0.00 | EC 95% 0.040..0.120 | L1 -0.15..+0.15 | record (0.2577, 0.3037) LR 55.05 -> REJECTED | BIC -1073.08
+      a_w wage-inflation gap     +0.2206 (se 0.1151; t vs 0 +1.92 | record +0.3488, t vs record -1.11)
+      a_rer real exchange rate   -0.0164 (se 0.0063; t vs 0 -2.60 | record +0.0067, t vs record -3.66)
+      a_y demand gap             -0.0207 (se 0.0203; t vs 0 -1.02 | record +0.1544, t vs record -8.61)
+      a_uck d user cost          -0.0027 (se 0.0011; t vs 0 -2.39 | record +0.0019, t vs record -4.09)
+F  FR-BDF set: demand leg only               optimum EC 0.050 L1 +0.05 | EC 95% 0.010..0.100 | L1 -0.10..+0.20 | record (0.2577, 0.3037) LR 58.89 -> REJECTED | BIC -1071.51
+      a_y demand gap             -0.0254 (se 0.0194; t vs 0 -1.31 | record +0.1544, t vs record -9.27)
+N  legs held at the record (speeds only)     optimum EC 0.002 L1 +0.00 | EC 95% 0.002..0.020 (LOWER EDGE) | L1 -0.20..+0.25 | record (0.2577, 0.3037) LR 87.14 -> REJECTED | BIC -1006.68
+R  all four legs free                        optimum EC 0.040 L1 +0.05 | EC 95% 0.002..0.080 (LOWER EDGE) | L1 -0.15..+0.20 | record (0.2577, 0.3037) LR 81.32 -> REJECTED | BIC -1096.95
+      a_w wage-inflation gap     +0.2355 (se 0.1081; t vs 0 +2.18 | record +0.3488, t vs record -1.05)
+      a_rer real exchange rate   -0.0106 (se 0.0063; t vs 0 -1.68 | record +0.0067, t vs record -2.73)
+      a_y demand gap             -0.0111 (se 0.0207; t vs 0 -0.54 | record +0.1544, t vs record -8.01)
+      a_uck d user cost          -0.0031 (se 0.0010; t vs 0 -3.18 | record +0.0019, t vs record -5.08)
+SP.P3 CLONE END 08:24:39

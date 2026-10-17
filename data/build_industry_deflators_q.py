@@ -23,7 +23,7 @@ import numpy as np, openpyxl
 HERE = pathlib.Path(__file__).resolve().parent
 RAW = HERE / 'abs_rba'
 OUT, REP = HERE / 'au_industry_deflators_q.csv', HERE / 'au_industry_deflators_q_report.txt'
-FIRST_FY = 1994          # FY 1993-94 (1993Q3..1994Q2): the model's panel starts 1993Q1
+FIRST_FY = 1993          # FY 1992-93 (1992Q3..1993Q2): covers the model panel start 1993Q1 (ROW SP.P3)
 L = []
 def p(s=''):
     L.append(s); print(s)
@@ -65,7 +65,7 @@ add = lambda lst, k: sum(s[k] for s in lst) if all(k in s for s in lst) else np.
 
 # quarterly calendar: 1993Q3 .. the last 5206 quarter
 last_q = max(q_vol['total'][0], key=lambda k: (int(k[:4]), int(k[-1])))
-qs, y, qq = [], 1993, 3
+qs, y, qq = [], FIRST_FY - 1, 3
 while True:
     qs.append(f'{y}Q{qq}')
     if qs[-1] == last_q: break
