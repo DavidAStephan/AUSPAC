@@ -19,7 +19,7 @@ for i = 1:numel(EC), for j = 1:numel(L1)
     try, evalc("pac.update.expectation('pac_pq')"); H(:, i, j) = cellfun(pb, hn); catch, nfail = nfail + 1; end
 end, end
 p('stage 1: %d h parameters re-minted on %d x %d points (%d failed); record EC %.4f, L1 %.4f\n', numel(hn), numel(EC), numel(L1), nfail, ec0, l10);
-copyfile([dbu '.spp0bak'], dbu);
+copyfile([dbu '.spp0bak'], dbu); dpost = fullfile(root, 'data', 'dbase_post_pilot.mat'); if isfile(dpost), copyfile(dpost, dbu); p('stage 2 reads the POST-pilot dbase (Addendum A)\n'); end
 clear global M_ oo_ options_; global M_ oo_ options_ %#ok<GVMIS,TLEV,REDEFGG>
 cd(fullfile(root, 'model')); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');

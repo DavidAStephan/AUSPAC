@@ -1,0 +1,36 @@
+<!-- model-sha1: f81e1a31c3aa34e62c641a381ecfdb2c52ff2236 | repo-head: 9d6e35b | flags:  | written: 2026-10-17 -->
+# AUDIT — model history series that are not the data for their concept (principal's question, 2026-10-17)
+
+Read-only audit (a delegated read of `auspac/data/build_dbase.m`, `build_sector_layer.m`, the block drivers and `data/` builders; the HIGH items
+spot-checked against the code by the session: build_sector_layer.m:58, build_dbase.m:152, :165-172, :185, :247, :1401). Nothing run; effect sizes
+not measured (M4's gap computed read-only by the auditor, [unverified] here). Replacement ABS/RBA table IDs are [inferred] unless quoted from code.
+
+**The general finding.** Most price, financial, fiscal and household balance-sheet histories are MODEL-LAW histories: the ported equation run on history
+with a zero residual, so history satisfies the model by construction and the model launches from model values, not ABS values (build_sector_layer.m:58
+"Sector PRICES are the model's own deflator laws (principal's decision 2)"). Several data files that would serve are in `data/` but unread by `auspac/`:
+`au_industry_deflators_q.csv` (SP.P1d), `abs_6457_*`, `abs_6401_cpi_components.csv`, `abs_6345_wpi_*`, `fred_TB3MS.csv`.
+
+| # | variable(s) | history actually is | kind | sev |
+|---|---|---|---|---|
+| H1 | AU_PQ_NM (core VA price, price PAC host) | the DFD deflator (build_dbase.m:225) | proxy | HIGH |
+| H2 | consumption, investment, export, import, government, mining-VA deflators, food/energy | model laws driven by H1, FX and commodities (prices.m) | identity-backed | HIGH |
+| H3 | nominal layer AU_YEN, sector nominal VA, GOS | real data × H2 law prices (build_sector_layer.m:77-106; disclosed :135) | identity-backed | HIGH |
+| H4 | AU_L_MKT (employment PAC host) | market heads × economy-wide hours per worker; sector shares held flat outside the Labour Account range (build_dbase.m:1396-1408) | proxy | HIGH |
+| H5 | AU_PCOM_L, oil/fuel USD levels | RBA commodity index in A$ (GRCPAIAD) used as a foreign-currency price; oil/fuel cumulated from it (build_dbase.m:151-153) — ruled/disclosed (R204–R206) | proxy | HIGH |
+| H6 | AU_S_GAP (real exchange rate) | nominal TWI, demeaned (build_dbase.m:165-172; disclosed) | proxy | HIGH |
+| H7 | AU_W / AU_RW_L (wage host) | COE ÷ ALL employed persons (self-employed incl.), per head not per hour (build_dbase.m:185, :247) | proxy | HIGH |
+| M1 | household wealth, debt, DSR, deposits, transfers; government debt/deficit/tax | model laws (fiscal.m) | identity-backed | MED |
+| M2 | GST / CIT gaps; property / stamp-duty gaps | AR laws on the output gap; zero | constructed / none | MED |
+| M3 | AU_I_LH (mortgage rate) | a law on the cash rate; the data file only a comparator | identity-backed | MED |
+| M4 | AU_I_AU (cash rate) | gap against a decaying AR anchor + constant: understates the cash rate by ~1 pp p.a. in 1993, ~0.1 pp at launch [auditor's computation] | constructed | MED |
+| M5 | AU_RKB_GAP, AU_RP_K, spreads, NFC leverage | 10y/4 − realised CPI inflation demeaned; spreads/leverage laws on the gap | constructed | MED |
+| M6 | AU_IB_M, AU_IB_NM | Denton of annual 5204 with the 5625 capex indicator | interpolated | MED |
+| M7 | US inflation and rates, their anchors | laws on the US gap; constants | constructed | MED |
+| M8 | capital stocks | perpetual inventory from model flows, anchored once on 5204 with fixed 2025 shares; private flows vs a total-capital anchor (~9 %, disclosed) | constructed | MED |
+| M9 | NAIRU, potential, efficiency, AU_U | HP(1e5) NAIRU; broken-trend efficiency; AU_U from an identity (ABS rate kept as AU_U_OBS) | constructed | MED |
+| M10 | AU_PH_GAP, AU_DLN_PH | three-source splice (unsourced ph_long → RPPI → 6432), CPI-deflated, detrended | spliced | MED |
+| L1–L7 | AU_I10Y_GAP demeaned on a trending sample; AU_HH_DIR = COE ÷ consumption deflator; AU_Q_NM a chain-volume residual; BoP/NFA gaps, several gaps zero on history; US gap tail; flat sector shares; population = LF ÷ participation | various | LOW |
+
+Correctly sourced (checked): ABS 5206 chain volumes (GDP, C, G, IG, X, M, dwellings), BOP resource exports, LFS employment and 6202 labour series,
+COE, property income, the PAYG rate (5206 household account), CPI (6401) as AU_PQ, the consumption deflator A2303940R, the cash rate and 10y yield as raw
+inputs, 5206 Table 6 sector volumes.

@@ -20,3 +20,10 @@ identified candidate (the optimum); a set reaching the grid's lower edge = unide
 re-estimated iff |t vs 0| ≥ 1.96 and its record value is rejected; a significant wrong-signed leg (theory: wage +, demand +, rer sign per the
 record's convention, user cost +) goes to the principal, never adopted. FR-BDF's set (F) is reported against (R) by BIC. Any candidate → the principal
 with an R0 knock-out (h from the grid) BEFORE any clone; a clone runs Check MF and the PF leg FIRST (the price host is an MCE host, W3e).
+
+## Addendum A (2026-10-17, after the first attempt, BEFORE any measurement) — the block needs its pilot-step database
+The first attempt (`evidence/sp_p/sp_p0_t0.log`) measured nothing: prices.m run standalone on the END-of-pilot `dbase_updated.mat` stops at its own
+control C2-C8 (`prices.m:349`), which compares against AU_PI_M as it stood BEFORE the price block rebuilt it. Fix (procedural; measures and rules
+unchanged): the scratch copy runs the pilot with one inserted line that snapshots `data/dbase_updated.mat` immediately before `prices;`
+(run_pilot.m step 7c), and the Tier 0 runs the block from that snapshot — the state it sees in the pilot. The scratch copy is built with the clone
+recipe (auspac, data, archive, the research subsets and the register the pilot reads).
