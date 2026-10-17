@@ -46,3 +46,22 @@ demand −0.0207 (t −1.02; the calibrated 0.1544 rejected), Δ user cost −0.
 (0.01..0.10), L1 0.05, BIC −1071.51. Full sample (R): EC 0.04 (0.002..0.08, the lower edge), L1 0.05. By SP.P0's rules: an identified EC candidate 0.08
 and L1 0.00 → the principal with an R0 knock-out before a clone; no leg adopted (wage keeps 0.3488; rer and user cost wrong-signed; demand → the
 principal, as disclosure 3).
+
+## Addendum D (2026-10-18, BEFORE the knock-out) — R268
+The principal ruled **R268**: the history swap and the estimated speeds (EC 0.08, L1 0.00) go through ONE clone; the legs keep their record values
+(the wage leg is not rejected; the others are disclosed). First the R0 knock-out on the SP.P3 clone (`tools/sp_p4_knockout.m`, h from the clone's P0
+grid `evidence/sp_p/clone_p3/sp_p0_pacnls_H.mat`): the clone's control (ported 0.2577 / 0.3037), the AU estimate (0.08 / 0.00) and FR-BDF 2026
+(0.05 / 0.20, diagnostic); arms eps_i, eps_g, eps_pQ_nm, eps_s, eps_pibar_au; measured: the core price level (peak % and at Q40 — the level
+round-trip of disclosure 17) and GDP. Then the combined clone (`apply_SP_P3.py` + `apply_SP_P4.py`: prices.m sets 0.08 / 0.00 after the port and
+before the re-mint; pf_termpe prose re-derived), Check MF and the PF leg FIRST (the price host is an MCE host), then C1, Check RC, the mini; then the
+principal.
+
+## Addendum E (2026-10-18, after the combined clone) — every wall passes; ONE mini row would KILL D0 by the R99 cap
+`evidence/sp_p/clone_p4/` (clone blob 192825dc73c1): pilot ALL PASS; C1; P1 (0.08 / 0.00); Check RC PASS; W3e TRUE (8.48e-3), PF GATES ALL WALLS PASS, HY TIER 1
+PASS, Check MF PASS (the re-derived prose); the knock-out control row on the combined clone equals the P3-grid row at (0.08, 0.00) to print precision
+(the mint check). Mini (9 arms incl. eps_pQ_nm): **R0 eps_pibar_au AU_NFA_GDP +0.3542 (tol 0.05), MOVING** (Q(T/2) 0.647, Q(T−40) 0.645) — an R96-family
+object whose R99 cap is the record's own LR_REF +0.347878 (`auspac/aux/lr_pin.txt:135`; the record's verdict CONVERGING: 0.724 → 0.642 → 0.348):
+0.3542 > 0.3479 + 1e-6 → under check_lr_neutrality.py's rule a NEW FAILURE, a D0 KILL at the landing battery (worse than the record by 0.006, 1.8 %).
+The history-only clone (SP.P3) did not fail it; the slower price speed tips it. Also R96-family new rows inside the cap (MCE eps_pibar_au AU_IG −0.0108,
+AU_YSTAR_L −0.0106) and pinned rows worse (MCE AU_KB_NM −0.060, AU_K −0.031, K_over_YSTAR −0.020; eps_pibar_perm KB_NM +0.091) — disclosures.
+**The chain stops here (a pre-landing kill); the re-judgement is the principal's.**
