@@ -40,7 +40,7 @@ au_s_pi    | alpha_s_pi | pct  | frac | pct  | pct  | 100   | EXPECTED | ✅ CLO
 # FRACTION on both sides (no unit bridge), so nothing is OPEN here: the question is the TARGET's FORM, not a unit.
 # ladder row 2.3b (2026-09-03, §1.-295): a_ih_pnew PORTED RAW. Its regressor (AU_P_IH_L - AU_P_C_L)/100 is FRACTION (two PERCENT
 # levels, the /100 VISIBLE in dwelling.mod:429), as production's (p_IH_level - p_C_level)/100 is; the target is a log level both sides.
-au_ih_pnew | a_ih_pnew  | frac | frac | frac | frac | 1     | EXPECTED | ROW 2.3b (dwelling.mod:429, dwelling.m C4 asserts the regressor is fraction-scaled): same classes both sides, no bridge
+# [superseded 2026-10-17, row SP.L2 (R264-R266), register §1.-884] au_ih_pnew | a_ih_pnew | frac | frac | frac | frac | 1 | EXPECTED -- the new-dwelling relative-price leg left the live dwelling target (the composite O + HAT); au_ih_pnew is no longer a compiled auspac parameter, so the row is retired
 # ladder row 2.4a (2026-09-03, §1.-296): the export-deflator family [X], every term PERCENT, no bridge (the [C]/[E]/[IH] convention).
 au_rho_px   | rho_px     | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: a persistence on the same PERCENT object both sides (prices.mod [X])
 au_alpha_px | alpha_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.4a: PERCENT VA inflation both sides (piQ -> 100*dlog(AU_PQ_NM), the STEP 1 substitution)

@@ -41,3 +41,25 @@ CANDIDATE under the rule** (full sample −726.12 vs −726.29). B legs free −
 scale: S_I drifts +0.163 pp/q, φ_I −1.59 (t −3.93, wrong-signed), BIC −699.75 — no candidate (non-stationary; wrong sign). R0 knock-out (record,
 `evidence/sp_l/sp_l2_ko_*.txt`): the four legs off → dwellings on +100 bp −0.81 → −0.77, on FX −0.29 → −0.27, on G / consumption unchanged; hd off alone
 → no change. C itself needs an equation change (HAT into the target), so its responses need a clone (PF leg first).
+
+## Addendum C (2026-10-16, BEFORE the clone) — R264, R265
+The principal ruled **R264**: clone-test the composite target O + HAT; **R265**: the dwellings-per-head leg ZERO, disclosed (the R242 precedent) — if
+R264 lands the four legs leave the live target and R265 is absorbed; if R264 does not land, R265 is applied alone to the record target.
+Clone `tools/sp_l2_clone.sh` (`apply_SP_L2.py`: the live line `AU_IH_TARGET_tmp = AU_IH_O + au_ih_hat_w*AU_IH_HAT;` in `blocks/dwelling.mod`, the
+belief form the mint already sees — the SP.K4b edit). Bars, in order (stop at the first failure → the principal): pilot ALL PASS; C1: no declaration
+change, or exactly the four leg parameters (au_ih_uc, a_ih_hd_w, au_ih_ph, au_ih_pnew) leaving the joint; P1 the joint's AU_IH_TARGET line is
+AU_IH_O + au_ih_hat_w*AU_IH_HAT; H1 the minted h_pac_ih_* UNCHANGED from the record (max |diff| < 1e-12: the mint never saw the legs); Check RC PASS;
+export, PF leg (landing tier): `PF GATES ... ALL WALLS PASS` (W3e true), `HYB PARITY ... TIER 1 STRUCTURAL WALLS PASS`, Check MF exit 0; the R0
+knock-out row on the clone (the measurement: dwellings and GDP per arm); the mini (default LR arms + eps_pibar_au, eps_tot_perm, eps_g, eps_i) with no
+new FAIL/MOVING row outside the pinned-open set and the R96 family. Then the principal before any live chain.
+
+## Addendum D (2026-10-16, after the first clone attempt) — a declaration fix, no change to the bars
+The first clone's pilot ABORTED in the dwelling block's preprocessor: `AU_P_IH_L AU_P_C_L not used in model block` (Dynare strict) — the two deflator
+levels were varexo reads for the relative-price leg only. `apply_SP_L2.py` now also removes those two declarations from `blocks/dwelling.mod`
+(dwelling.m reads them from the dbase, unaffected). C1's bar already admits the leg parameters leaving; it is unchanged.
+
+## Addendum E (2026-10-16, after the clone) — every bar passes
+`evidence/sp_l/clone_l2/` (clone joint blob f81e1a31c3aa): pilot ALL PASS; C1 exactly the four leg parameters left the joint; P1 `AU_IH_TARGET = AU_IH_O +
+AU_IH_HAT*au_ih_hat_w`; H1 h unchanged (0.0, 39 keys); Check RC PASS; W3e TRUE (witness 8.51e-3), PF GATES ALL WALLS PASS, HY TIER 1 PASS, Check MF PASS;
+R0 knock-out on the clone: dwellings on +100 bp −0.809 → −0.855 (Q8), on G +0.291, on consumption +0.224, on FX −0.290 → −0.299, on permanent ToT −0.079
+→ −0.060; GDP −0.275 → −0.277 / +1.195; mini: 10 FAIL rows, all in the pinned-open set (MCE eps_pibar_au AU_G no longer fails). §1.-883.

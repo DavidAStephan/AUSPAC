@@ -41,7 +41,7 @@ scenario and forecast solves.  Table~\ref{tab:dd_overview_blocks} lists its bloc
 \midrule
 Consumption      & 27 & PAC host: household consumption excluding rent, to a permanent-income target \\
 Business inv.    & 11 & PAC host: non-mining business investment, to a capital-consistent target plus the user-cost gap \\
-Dwelling         & 16 & PAC host: dwelling investment, to a target with user-cost, housing-demand and house-price gaps \\
+Dwelling         & 16 & PAC host: dwelling investment, to its trend plus a belief on the sector output, rate and inflation gaps \\
 Mining           & 30 & PAC host: mining investment, to a commodity cash-flow target \\
 Employment       & 10 & PAC host: market employment; public employment follows its output \\
 Wages            & 4  & Error-correcting nominal wage with a wage Phillips term \\
@@ -216,7 +216,7 @@ Section~\ref{sec:dd_expectations} sets the machinery out in full and Appendix~\r
 \midrule
 Consumption              & \texttt{AU\_HH\_COR} & 0.1200 & Permanent income plus real-rate, inflation, tax and income gaps \\
 Non-mining business inv. & \texttt{AU\_IB\_NM}  & 0.0700 & Capital-consistent level plus the user-cost gap \\
-Dwelling investment      & \texttt{AU\_IH}      & 0.0500 & Level plus user-cost, housing-demand and house-price gaps \\
+Dwelling investment      & \texttt{AU\_IH}      & 0.0500 & Level plus a belief on the sector output, rate and inflation gaps \\
 Mining investment        & \texttt{AU\_IB\_M}   & 0.1269 & Commodity cash flow plus effective labour (all kind \emph{dl}) \\
 Market total hours       & \texttt{AU\_L\_MKT}  & 0.5034 & Level plus a belief state on the gap, the real wage and population \\
 Non-mining VA price      & \texttt{AU\_PQ\_NM}  & 0.2577 & The price level along the inflation-target path \\
@@ -356,7 +356,7 @@ The dimensions are the compiled ones Dynare solves.  The model of record compile
 72 preprocessor auxiliaries for lags beyond the first and for difference operators.
 The model of record has \textbf{415 equations}, \textbf{166 exogenous} variables (the residual of
 every behavioural equation and identity that carries one, and the exogenous drivers) and
-\textbf{784 parameters}, a count that includes the minted belief loadings and the launch and
+\textbf{780 parameters}, a count that includes the minted belief loadings and the launch and
 normalisation constants re-computed at every data vintage.  Dimensions move whenever a block lands, so
 they are read from the compiled model and checked against this paragraph by a pre-commit guard.
 Appendix~\ref{app:equations} lists every equation, Appendix~\ref{app:variables} every variable and

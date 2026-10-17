@@ -158,8 +158,8 @@ AU_PIW_GAP
 // now runs at PILOT 7d, AFTER prices (7c) — the ordering decision row 2.3b owns (PREREG_2_3B). A
 // foreign read needs its varexo declaration here even though its owner cherrypicks it (trap 35/41);
 // aggregate() resolves both against their live owner in the joint model.
-AU_P_IH_L
-AU_P_C_L
+// [superseded 2026-10-16, row SP.L2] AU_P_IH_L and AU_P_C_L were declared here for the new-dwelling relative-price leg; the leg left the live
+// target, so the block no longer reads them (Dynare's strict check refuses an unused varexo). dwelling.m still reads them from the dbase.
 ;
 
 parameters
@@ -456,8 +456,13 @@ model;
   // T2), the belief form AU_IH_HAT is untouched, the dbase history stays the belief form (Zimic;
   // Check H's ZIMIC row on this target is OWNED by this row), and dwelling.m's CONTROL 2.3b-C3
   // evaluates the LAGGED live law so it still measures the law the joint model runs.
-  AU_IH_TARGET_tmp = AU_IH_O + au_ih_uc*AU_UC_H_GAP(-1) + a_ih_hd_w*AU_HD_GAP(-1) + au_ih_ph*AU_PH_GAP(-1)
-                   - au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100);
+  // ⭐ ROW SP.L2 (R264/R265, register §1.-882): the live target IS the composite the PAC expectation forecasts -- the ECB-BASE structure
+  // (WP 2315 eq. 14), as ROW SP.K4b did for business investment. The four legs above (user cost, dwellings per head, house price, new-dwelling
+  // relative price) are no longer in the live law: on AU data (SP.L2 Tier 0) the composite fits as well (BIC -696.63 vs -696.70), uc/ph/pnew are
+  // insignificant and dwellings per head is significant and WRONG-signed (-9.9, t -3.5; R265). The rate reaches dwellings through the belief's
+  // rate and inflation gaps, house prices through the capital-gains leg au_ih_ceg. [superseded 2026-10-16, row SP.L2] the live line was
+  //   AU_IH_O + au_ih_uc*AU_UC_H_GAP(-1) + a_ih_hd_w*AU_HD_GAP(-1) + au_ih_ph*AU_PH_GAP(-1) - au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100)
+  AU_IH_TARGET_tmp = AU_IH_O + au_ih_hat_w*AU_IH_HAT;
 
   // The PAC host. The b3_ih-analogue short-run demand leg is kept and ESTIMATED:
   // production carries b3_ih*(yhat_au - yhat_au(-1)) = 0.2179 on the change in the

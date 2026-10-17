@@ -11,7 +11,7 @@ diff(log(AU_IH)) = au_ecm_pac_ih*(AU_IH_TARGET(-1)-log(AU_IH(-1)))+au_ih_pac_L1*
 AU_IH_O = res_AU_IH_O+au_dwl_tar_const+au_dwl_scale*AU_ELS_L(-1);
 
 [name='AU_IH_TARGET_LIVE', rename='AU_IH_TARGET_tmp->AU_IH_TARGET']
-AU_IH_TARGET = AU_IH_O+au_ih_uc*AU_UC_H_GAP(-1)+AU_HD_GAP(-1)*a_ih_hd_w+au_ih_ph*AU_PH_GAP(-1)-au_ih_pnew*(AU_P_IH_L(-1)-AU_P_C_L(-1))/100;
+AU_IH_TARGET = AU_IH_O+AU_IH_HAT*au_ih_hat_w;
 
 [name='AU_IH_HAT']
 AU_IH_HAT = au_ih_hat_rho*AU_IH_HAT(-1)+(bc_w_qn_m*AU_QM_GAP(-1)+AU_YHAT_NM(-1)*(bc_w_qn_nm+bc_w_qn_ag)+bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)+bc_w_qn_dw*AU_YHAT_DW_GAP(-1))*au_ih_hat_y+AU_I_GAP(-1)*au_ih_hat_i+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;
@@ -32,7 +32,7 @@ AU_PH_EQ = AU_UC_TREND(-1)*(-au_theta_uc)-AU_TAU_STAMP_GAP(-1)*au_theta_stamp;
 AU_DLN_PH = AU_DLN_PH(-1)*au_rho_ph+au_alpha_ph_y*AU_Y_GAP(-1)+(AU_I_GAP(-1)-AU_PI_GAP(-1))/100*au_alpha_ph_r-au_lambda_ph*(AU_PH_GAP(-1)-AU_PH_EQ(-1))+AU_HD_GAP(-1)*au_alpha_ph_hd+res_AU_DLN_PH;
 
 [name='AU_PH_GAP']
-AU_PH_GAP = AU_PH_GAP(-1)+AU_DLN_PH;
+AU_PH_GAP = AU_DLN_PH+AU_PH_GAP(-1);
 
 [name='AU_UC_H_GAP']
 AU_UC_H_GAP = AU_TAU_PROP_GAP+(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)/100-AU_PI_GAP/100-AU_DLN_PH(-1)*au_c_eg_h;

@@ -1,4 +1,3 @@
-a_ih_hd_w = 0.301;
 au_alpha_ph_hd = 0.8547;
 au_alpha_ph_r = -0.8253;
 au_alpha_ph_y = 0;
@@ -14,10 +13,7 @@ au_ih_hat_rho = 0.699;
 au_ih_hat_w = 1;
 au_ih_hat_y = 0.301;
 au_ih_pac_L1 = 0.2;
-au_ih_ph = 0.043390402075227;
-au_ih_pnew = 0.1735616083009079;
 au_ih_pop = 1;
-au_ih_uc = -0.4966;
 au_ih_ygap_sr = 0.2179;
 au_lambda_ph = 0.184;
 au_lh_anchor = 1.6674;

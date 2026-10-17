@@ -281,24 +281,26 @@ with error-correction speed $\beta^{h}_{0}$ (\texttt{au\_ecm\_pac\_ih}), momentu
 an accelerator on the change in the output gap, population growth at unit coefficient, a GDP-growth leg whose coefficient is
 zero, and a capital-gains momentum leg on last quarter's house-price change.
 
-\paragraph{The target.} The composite target is
+\paragraph{The target.} The composite target is the one the PAC expectation forecasts, the ECB-BASE structure:
 %
 \begin{equation}
-ih^{*}_t = o^{h}_t + a_{uc}\,uc^{H}_{t-1} + a_{hd}\,hd_{t-1} + a_{ph}\,ph_{t-1} - a_{pnew}\,\frac{p^{IH}_{t-1} - p^{C}_{t-1}}{100},
-\qquad o^{h}_t = \kappa^{h}_{0} + a_{els}\,els_{t-1} + \varepsilon^{o,h}_t .
+ih^{*}_t = o^{h}_t + w_{\hat{h}}\,\gap{\imath h}_t,
+\qquad o^{h}_t = \kappa^{h}_{0} + a_{els}\,els_{t-1} + \varepsilon^{o,h}_t ,
 \label{eq:dd_households_ih_target}
 \end{equation}
 %
-The trend anchor scales with effective labour supply $els$ (\texttt{AU\_ELS\_L}) at an imposed unit elasticity, not with
-capital-inclusive potential output, so that a high dwelling stock cannot raise its own target through potential. Around it sit
-four housing-specific legs: the housing user cost, the dwellings-per-capita gap (a shortage of dwellings per head raises desired
-construction), the real house-price gap, and the price of new dwellings relative to consumer prices ($p^{IH}$,
-\texttt{AU\_P\_IH\_L}). The general rate, inflation and slack legs that the consumption target reads are absent here; the policy
-rate reaches dwelling investment through the user cost and through house prices.
+with $\gap{\imath h}$ the belief state of equation~\eqref{eq:dd_households_ih_hat} below. The trend anchor scales with effective labour
+supply $els$ (\texttt{AU\_ELS\_L}) at an imposed unit elasticity, not with capital-inclusive potential output, so that a high dwelling
+stock cannot raise its own target through potential. Until row SP.L2 the live target added four housing-specific legs the expectation
+never forecast --- the housing user cost, the dwellings-per-capita gap, the real house-price gap and the relative price of new
+dwellings --- so the error correction closed on a different object from the one the expectation forecast. On Australian data the
+composite fits as well (BIC $-696.63$ against $-696.70$); the user-cost, house-price and new-dwelling legs are insignificant and the
+dwellings-per-capita leg is significant and wrong-signed ($-9.9$, $t=-3.5$), so none is carried.\footnote{Rulings R264--R266
+(register \S1.-880 to \S1.-884); disclosure 34.} The policy rate reaches dwelling investment through the belief's rate and inflation
+gaps, through house prices (the capital-gains leg) and through output.
 
 \paragraph{Expectations.} The anchor is a component of kind dd (constant 0.0046, loading 0.0059 on its own lagged growth;
-growth-neutrality correction $\gamma^{h} = +0.1793$). The stationary part of the target is represented in the belief VAR not by
-the four live legs but by the belief state
+growth-neutrality correction $\gamma^{h} = +0.1793$). The stationary part of the target is the belief state
 %
 \begin{equation}
 \gap{\imath h}_t = \rho_{\hat{h}}\,\gap{\imath h}_{t-1}
@@ -312,8 +314,8 @@ a partial adjustment towards the value-added-weighted sector gaps with $\rho_{\h
 unit long-run elasticity, and small rate and inflation loadings ($-0.0050$ and $0.0031$) read from the feature reference's
 housing satellite. This component is of kind ll at unit weight $w_{\hat{h}}$; its minted expectation loads mainly on the
 lagged belief state (0.0074) and the non-mining output gap (0.0044), loadings that are small at the estimated speed (they
-were 0.3607 and 0.1261 at the ported 0.5397). The split --- a live target built from housing-specific legs,
-an expectation formed on a simpler perceived law --- is the feature reference's own. In MCE the expectation block is replaced by
+were 0.3607 and 0.1261 at the ported 0.5397). The feature reference split the two --- a live target built from housing-specific
+legs, an expectation formed on a simpler perceived law; the model now closes on the perceived law's target. In MCE the expectation block is replaced by
 the recursion \eqref{eq:dd_households_mce} on $ih^{*}$, at the dwelling speed.
 
 \paragraph{Provenance and the anchor test.} Table~\ref{tab:dd_households_ih_prov} lists the dwelling coefficients. Two are
@@ -345,10 +347,7 @@ $\beta^{h}_{1}$ & \texttt{au\_ih\_pac\_L1} & 0.20 & estimated jointly (95\% $[0.
 $b^{h}_{3}$ & \texttt{au\_ih\_ygap\_sr} & 0.2179 & calibrated (the reference's; the AU estimate is dominated by simultaneity) \\
 $\kappa_{pop},\ b_{dy}$ & \texttt{au\_ih\_pop}, \texttt{au\_ih\_dy} & 1, 0 & imposed; GDP-growth leg retired \\
 $c_{eg}$ & \texttt{au\_ih\_ceg} & 0.5481 & ported \\
-$a_{uc}$ & \texttt{au\_ih\_uc} & $-0.4966$ & ported \\
-$a_{hd}$ & \texttt{a\_ih\_hd\_w} & 0.301 & ported \\
-$a_{ph}$ & \texttt{au\_ih\_ph} & 0.0434 & ported \\
-$a_{pnew}$ & \texttt{au\_ih\_pnew} & 0.1736 & ported \\
+$w_{\hat{h}}$ & \texttt{au\_ih\_hat\_w} & 1 & imposed (the composite target, row SP.L2) \\
 $a_{els}$ & \texttt{au\_dwl\_scale} & 1 & imposed (unit long-run elasticity) \\
 $\rho_{\hat{h}},\ a_{\hat{h},y}$ & \texttt{au\_ih\_hat\_rho}, \texttt{au\_ih\_hat\_y} & 0.699, 0.301 & ported (sum imposed at one) \\
 $\kappa^{h}_{0}$ & \texttt{au\_dwl\_tar\_const} & $-5.1876$ & estimated each vintage (normalisation) \\
@@ -383,7 +382,7 @@ output-gap loading $\alpha_{ph,y}$ is zero. All are ported from the feature refe
 terms that are exactly zero there, so the chain here has no dependence on the fiscal accounts. The house-price gap is measured as
 the linearly de-trended log of a nominal house-price index deflated by the consumer price index, and its residual is large by
 construction: the ported law closes gaps with a half-life of about three and a half quarters, while the de-trended series swings over
-decades. The housing user cost read by the dwelling target is
+decades. The housing user cost, which the dwelling target read until row SP.L2 and which is now computed for reporting only, is
 %
 \begin{equation}
 uc^{H}_t = \tau^{prop}_t + \frac{i^{LH}_t - \bar{\imath}^{LH} - \pi^{tar}_t}{100} - \frac{\tilde{\pi}_t}{100} - c^{h}_{eg}\,\Delta ph_{t-1},
@@ -434,8 +433,9 @@ Five standing properties bear on these blocks. First, the consumption response t
 regime, and the AU evidence on the real-rate term does not support a weaker anchor (disclosure 11, ruling R155). Second, the real
 rate in the consumption target reads the headline inflation gap. The house-price law, the house-price equilibrium and the
 housing user cost read expected inflation, the belief layer's state, in gap form (row DW1, register \S1.-784), so an
-imported-fuel price rise with the nominal rate held lifts dwelling investment by only about 0.09 per cent in the third quarter
-of the fuel scenario above (0.31 per cent when these rates read headline inflation; disclosure 11). Third, no error-correction speed in either host is identified on Australian data: consumption's
+imported-fuel price rise with the nominal rate held lifted dwelling investment by only about 0.09 per cent in the third quarter
+of the fuel scenario above (0.31 per cent when these rates read headline inflation; disclosure 11; measured before row SP.L2
+removed the user cost from the dwelling target). Third, no error-correction speed in either host is identified on Australian data: consumption's
 cannot be tested in this form and dwellings' is rejected (disclosure 30, ruling R201). Fourth, the potential-income base
 of the consumption anchor over-subtracts the foreign-owned mining slice, so the long-run output gap after a terms-of-trade gain is
 best read as an upper bound, and a debt-financed rise in government consumption lowers the anchor at once (disclosures 4 and

@@ -435,7 +435,6 @@ parameters
 	au_nlive
 	au_n_mkt_w
 	au_n_rw
-	a_ih_hd_w
 	a_yh_u
 	a_yh_y
 	alpha_c_wb
@@ -594,10 +593,7 @@ parameters
 	au_ih_hat_w
 	au_ih_hat_y
 	au_ih_pac_L1
-	au_ih_ph
-	au_ih_pnew
 	au_ih_pop
-	au_ih_uc
 	au_ih_ygap_sr
 	au_imp_tar_const
 	au_iss_dom
@@ -1485,7 +1481,6 @@ au_tp_ss = 0.3;
 au_w_x = 0.25;
 au_w_x_res = 0.515788;
 au_wqn_m = 0.118;
-a_ih_hd_w = 0.301;
 au_alpha_ph_hd = 0.8547;
 au_alpha_ph_r = -0.8253;
 au_alpha_ph_y = 0;
@@ -1501,10 +1496,7 @@ au_ih_hat_rho = 0.699;
 au_ih_hat_w = 1;
 au_ih_hat_y = 0.301;
 au_ih_pac_L1 = 0.2;
-au_ih_ph = 0.043390402075227;
-au_ih_pnew = 0.1735616083009079;
 au_ih_pop = 1;
-au_ih_uc = -0.4966;
 au_ih_ygap_sr = 0.2179;
 au_lambda_ph = 0.184;
 au_lh_anchor = 1.6674;
@@ -2392,7 +2384,7 @@ model;
 	[blockname='',name='AU_IH_O', rename='AU_IH_tmp->AU_IH_O']
 	AU_IH_O =  res_AU_IH_O+au_dwl_tar_const+au_dwl_scale*AU_ELS_L(-1);
 	[blockname='',name='AU_IH_TARGET', rename='AU_IH_TARGET_tmp->AU_IH_TARGET']
-	AU_IH_TARGET =  AU_IH_O+au_ih_uc*AU_UC_H_GAP(-1)+AU_HD_GAP(-1)*a_ih_hd_w+au_ih_ph*AU_PH_GAP(-1)-au_ih_pnew*(AU_P_IH_L(-1)-AU_P_C_L(-1))/100;
+	AU_IH_TARGET =  AU_IH_O+AU_IH_HAT*au_ih_hat_w;
 	[blockname='',name='AU_IH_HAT']
 	AU_IH_HAT =  au_ih_hat_rho*AU_IH_HAT(-1)+(bc_w_qn_m*AU_QM_GAP(-1)+AU_YHAT_NM(-1)*(bc_w_qn_nm+bc_w_qn_ag)+bc_w_qn_nmk*AU_YHAT_NMK_GAP(-1)+bc_w_qn_dw*AU_YHAT_DW_GAP(-1))*au_ih_hat_y+AU_I_GAP(-1)*au_ih_hat_i+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;
 	[blockname='',name='AU_TAU_PROP_GAP']
@@ -2406,7 +2398,7 @@ model;
 	[blockname='',name='AU_DLN_PH']
 	AU_DLN_PH =  AU_DLN_PH(-1)*au_rho_ph+au_alpha_ph_y*AU_Y_GAP(-1)+(AU_I_GAP(-1)-(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1)))/100*au_alpha_ph_r-au_lambda_ph*(AU_PH_GAP(-1)-AU_PH_EQ(-1))+AU_HD_GAP(-1)*au_alpha_ph_hd+res_AU_DLN_PH;
 	[blockname='',name='AU_PH_GAP']
-	AU_PH_GAP =  AU_PH_GAP(-1)+AU_DLN_PH;
+	AU_PH_GAP =  AU_DLN_PH+AU_PH_GAP(-1);
 	[blockname='',name='AU_UC_H_GAP']
 	AU_UC_H_GAP =  AU_TAU_PROP_GAP+(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)/100-(au_dwei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_dwei_on)*AU_PI_GAP)/100-AU_DLN_PH(-1)*au_c_eg_h;
 	[blockname='',name='AU_DLN_IH_L1']

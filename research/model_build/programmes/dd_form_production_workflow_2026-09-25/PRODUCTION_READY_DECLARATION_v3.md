@@ -704,3 +704,20 @@ outside); no overshoot after permanent supply shocks; the host's roots real (0.9
 numbers in 11, 42) updated.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 26 — 2026-10-17: THE DWELLING HOST CLOSES ON THE TARGET ITS EXPECTATION FORECASTS — THE ECB-BASE PAC STRUCTURE (ROW SP.L2, R263–R266); THE RECORD IS SPL2L1 (register §1.-884)
+
+**What changed.** The live dwelling target is AU_IH_O + au_ih_hat_w·AU_IH_HAT (the trend and the belief component the PAC expectation forecasts) in
+place of AU_IH_O plus four housing legs the expectation never forecast (user cost −0.497, dwellings per head 0.301, house price 0.043, new-dwelling
+relative price 0.174). The four parameters stay declared in the block as reference values; two varexo declarations used only by the relative-price leg
+were removed. Joint blob f81e1a31c3aa; 780 parameters (was 784). The h vector is unchanged (the mint never saw the legs).
+
+**Evidence.** SP.L2 Tier 0 (`PREREG_SP_L2.md`): the composite fits as well as the record (BIC −696.63 vs −696.70 ex-2020/21); free legs insignificant
+except dwellings per head, significant and wrong-signed (−9.9, t −3.5; R265); output and income scales non-stationary. Clone: PF leg first (W3e
+8.51e-3, PF GATES, HY TIER 1, Check MF PASS), h unchanged, mini clean. Landing battery SPL2L1 (re-run in full after the first was cut off) NO KILL: D0
+OPEN no new failure (MCE eps_pibar_au AU_G healed), D1, D2′, D3 (two regained), D5 PASS, D4 disclosed; D2 24 / 24 / 23.
+
+**Effects.** Dwellings per +100 bp −0.85 / −0.76 / −0.87 (was −0.81 / −0.72 / −0.82); on a term-premium shock R0 and HY dwellings now fall (the class
+sign); GDP per +100 bp −0.28 / −0.33 / −0.34. The housing user cost is now reporting-only. Disclosure 34 extended.
+
+**Verdict.** Amendment 10's verdict stands.
