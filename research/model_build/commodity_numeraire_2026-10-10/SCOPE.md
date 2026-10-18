@@ -73,3 +73,18 @@ AU_PCOM_BAR, AU_DPCOM) forecasts future CHANGES of its target. With the A$ targe
 the companion's beliefs (and the wedge exogenous), the expected future changes of the A$ target equal those of the US$ part, so the minted h-vector is
 unchanged; the exchange rate's LEVEL reaches investment through the error-correction term (target(−1) − log I_M(−1)) and the short-run leg. Disclosed as a belief
 assumption ("firms do not forecast the exchange rate"), which is the standard random-walk benchmark. No companion change, no re-mint.
+**Checked in code (2026-10-18):** the joint expectation's target-state term is written explicitly by `auspac/blocks/mining.m:573`
+(`h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1))`), so with an A$ cash flow in the LIVE target (`AU_CF_IBM_GAP`,
+mining.mod:406) the expectation stays on the US$ companion states with no change — the random-walk-exchange-rate belief above, implemented by construction.
+
+## Addendum 2 (2026-10-18, while drafting the H5 prereg) — the concept is REAL, not nominal; the conversion is the REAL exchange rate
+Reading every equation that uses the commodity price: in the model AU_PCOM_L is a REAL (trend-inflation-free) price — its law (mining.mod:325-328) has no
+inflation drift, AU_PCOM_BAR is a driftless random walk, and the levels built from it (oil/fuel USD, AU_PCM_F_L) are deviations from trend paths (PCM_F reads
+PIBAR_US − piss_us). Its HISTORY, however, is the NOMINAL A$ index (log GRCPAIAD), whose inflation drift the random-walk BAR absorbs on history. So the actual
+data for the model's concept is the REAL world commodity price — the US$ index deflated by the US price level — and the A$ income objects (cash flow, outward
+income, GNI, the NFA anchor) need the REAL A$ commodity price = real US$ price + the REAL exchange rate (AU_S_GAP/100, the RBA real TWI since SP.P6) + a cross-rate
+wedge whose history makes it equal to the A$ index deflated by the Australian CPI. The NOMINAL AU_E_L is then not needed (it stays an H2 matter). Converting a
+real price by the nominal rate is the CN1 v1 error (feedback-clone-chain-must-run-lr-probe). **Data gap:** the repo has no US price level (US inflation is a
+model law, audit M7; FRED was blocked at the 2026Q2 vintage, §1.-700) — a US CPI source (BLS CUUR0000SA0 or BEA PCE via the OECD route) is a prerequisite.
+**Decision for the principal (R-H5):** (a) the real US$ price with the real-rate conversion (recommended; needs US CPI); (b) the nominal US$ index with the
+nominal-rate conversion (needs AU_E_L on the nominal TWI; keeps the real/nominal mismatch the model already has); (c) keep the A$ history, disclosed (today).

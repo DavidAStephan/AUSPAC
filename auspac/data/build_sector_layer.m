@@ -226,7 +226,8 @@ tls = xr .* dem; sd = wedge - tls;
 dbase.AU_TLS = dseries(tls, d0, 'AU_TLS'); dbase.AU_SD = dseries(sd, d0, 'AU_SD'); dbase.AU_SD_GDP = dseries(100*sd ./ ygdp, d0, 'AU_SD_GDP');
 tlsn = xr .* (tw.c*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp));
 dbase.AU_TLS_N = dseries(tlsn, d0, 'AU_TLS_N'); dbase.AU_SD_N = dseries(yen - gvan - tlsn, d0, 'AU_SD_N');
-wg = g('AU_W'); cm = wg .* dbase.AU_N_M.data; cn = wg .* dbase.AU_N_NMK.data; ca = wg .* dbase.AU_N_AG.data; ck = wg .* nmkt;
+% ROW SP.H7 (register §1.-915): AU_W is COE per EMPLOYEE, so sector COE = AU_W x heads x the sector's employee share (as the joint identities).
+wg = g('AU_W'); cm = wg .* dbase.AU_N_M.data .* g('AU_ESH_M'); cn = wg .* dbase.AU_N_NMK.data .* g('AU_ESH_NMK'); ca = wg .* dbase.AU_N_AG.data .* g('AU_ESH_AG'); ck = wg .* nmkt .* g('AU_ESH_MKT');
 dbase.AU_COE_M = dseries(cm, d0, 'AU_COE_M'); dbase.AU_COE_NMK = dseries(cn, d0, 'AU_COE_NMK'); dbase.AU_COE_AG = dseries(ca, d0, 'AU_COE_AG'); dbase.AU_COE_MKT = dseries(ck, d0, 'AU_COE_MKT');
 gm = VN(:, 1) - cm; gnm = VN(:, 2) - ck; gnk = VN(:, 3) - cn; gag = VN(:, 5) - ca;
 dbase.AU_GOS_M = dseries(gm, d0, 'AU_GOS_M'); dbase.AU_GOS_NM = dseries(gnm, d0, 'AU_GOS_NM'); dbase.AU_GOS_NMK = dseries(gnk, d0, 'AU_GOS_NMK'); dbase.AU_GOS_AG = dseries(gag, d0, 'AU_GOS_AG');

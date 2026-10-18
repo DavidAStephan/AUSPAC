@@ -8,7 +8,7 @@ AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_RE
 AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
 
 [name='AU_COE', type='longrun']
-AU_COE = AU_W * AU_N + res_AU_COE;
+AU_COE = AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;   // ROW SP.H7 (R277, register §1.-915): AU_W is COE per EMPLOYEE; the AU_ESH_* are the sectors' national-accounts employee shares (LFS, exogenous, held at launch); superseded 2026-10-18: AU_W * AU_N (no square brackets in an .inc line: aggregate() reads them as a tag)
 
 [name='AU_HH_DIR', type='longrun']
 AU_HH_DIR = AU_COE / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100) + res_AU_HH_DIR;   // ROW IG7a (register 1.-568): deflated by the CONSUMPTION DEFLATOR (ruling 1.-557(3)), not the CPI
@@ -173,16 +173,16 @@ AU_TLS_N = AU_XR_TLS*(au_tlsp_c*AU_EN_C + au_tlsp_ibx*AU_EN_IB + au_tlsp_ih*AU_E
 AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N;   // the NOMINAL discrepancy. REPORT, never a wall: it closes only if the VA deflators and the expenditure deflators are IO-consistent, which is the price side (PEER-A pg to pst, row IG8), not this module
 
 [name='AU_COE_M', type='longrun']
-AU_COE_M = AU_W*AU_N_M;   // THE INCOME SIDE: compensation of employees by sector at the AGGREGATE wage -- no sector wage LEVEL exists in the auspac (disclosed). Dwellings employ nobody (ownership of dwellings, goal G7), so there is no AU_COE_DW
+AU_COE_M = AU_W*AU_N_M*AU_ESH_M;   // ROW SP.H7: x the sector's employee share. THE INCOME SIDE: compensation of employees by sector at the AGGREGATE wage -- no sector wage LEVEL exists in the auspac (disclosed). Dwellings employ nobody (ownership of dwellings, goal G7), so there is no AU_COE_DW
 
 [name='AU_COE_NMK', type='longrun']
-AU_COE_NMK = AU_W*AU_N_NMK;
+AU_COE_NMK = AU_W*AU_N_NMK*AU_ESH_NMK;   // ROW SP.H7
 
 [name='AU_COE_AG', type='longrun']
-AU_COE_AG = AU_W*AU_N_AG;
+AU_COE_AG = AU_W*AU_N_AG*AU_ESH_AG;   // ROW SP.H7
 
 [name='AU_COE_MKT', type='longrun']
-AU_COE_MKT = AU_W*AU_N_MKT;   // the four add to AU_W*AU_N exactly, because AU_N is their sum (ROW IG5)
+AU_COE_MKT = AU_W*AU_N_MKT*AU_ESH_MKT;   // the four add to AU_COE less its residual exactly (ROW SP.H7; ROW IG5)
 
 [name='AU_GOS_M', type='longrun']
 AU_GOS_M = AU_VN_M - AU_COE_M;   // gross operating surplus + mixed income + net other taxes on production, by sector: basic-price VA less compensation

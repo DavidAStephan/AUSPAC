@@ -24,6 +24,18 @@ idx = min(max(kr - ks(1) + 1, 1), numel(ks));   % nearest ABS quarter: held flat
 S = struct('ag', a(idx)./tot(idx), 'm', b(idx)./tot(idx), 'nmk', o(idx)./tot(idx), ...
            'first_abs', ks(1), 'last_abs', ks(end), 'inside', kr >= ks(1) & kr <= ks(end));
 S.mkt = 1 - S.ag - S.m - S.nmk;
+% ⭐ ROW SP.H7 (R277, register §1.-915): the NATIONAL-ACCOUNTS EMPLOYEE SHARE of each sector's employed persons ((employees + owner managers of
+% incorporated enterprises) / employed: the people COE pays), LFS 6291.0.55.001 EQ05, SA by quarter-of-year means, built by
+% data/build_lfs_employee_shares_q.py. esh = the all-industry share at the Labour Account heads mix. Nearest LFS quarter outside its range (disclosed).
+fe = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'lfs_employee_shares_by_sector_q.csv');
+Es = auspac_cut(readtable(fe, 'TextType', 'string'), 'lfs_employee_shares_by_sector_q.csv');
+ke = str2double(extractBefore(Es.date, 'Q'))*4 + str2double(extractAfter(Es.date, 'Q')) - 1;
+assert(numel(ke) > auspac_min_obs(100) && all(diff(ke) == 1), 'emp_division_shares ROW SP.H7: the LFS employee-share series is short or has a gap');
+ie = min(max(kr - ke(1) + 1, 1), numel(ke));
+S.esh_ag = Es.share_ag_sa(ie); S.esh_m = Es.share_m_sa(ie); S.esh_nmk = Es.share_nmk_sa(ie); S.esh_mkt = Es.share_mkt_sa(ie);
+assert(all([S.esh_ag; S.esh_m; S.esh_nmk; S.esh_mkt] > 0 & [S.esh_ag; S.esh_m; S.esh_nmk; S.esh_mkt] <= 1), 'emp_division_shares ROW SP.H7: an employee share outside (0, 1]');
+S.esh = S.ag.*S.esh_ag + S.m.*S.esh_m + S.nmk.*S.esh_nmk + S.mkt.*S.esh_mkt;
+S.first_lfs = ke(1); S.last_lfs = ke(end);
 % ⭐ ROW SP.H4 (R277, register §1.-914): the market's RELATIVE HOURS PER WORKER from the Labour Account's HOURS ACTUALLY WORKED in all jobs
 % (6150.0.55.003, SA; data/abs_labour_account_hours_by_division_q.csv, built from the release's industry cubes by data/build_labour_account_hours_q.py):
 % hrel = log(market hours share / market heads share) = log(market hours per worker / all-industry hours per worker), market = TOTAL - A - B - O - P - Q

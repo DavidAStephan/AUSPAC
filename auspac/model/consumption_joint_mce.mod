@@ -1634,7 +1634,7 @@ au_gamma_yed_w = 0.3;
 au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
 au_pc_gst = 0.05;
-au_pc_lvl0 = -2.794604222103149;
+au_pc_lvl0 = -2.25691133820489;
 au_pc_omega = 0.2162;
 au_pc_rho = 0.6609;
 au_pc_w_nm = 0.8484;
@@ -1733,7 +1733,7 @@ au_w_prod_sr = 0.86;
 au_w_prod_tr = 1;
 au_w_rw_gap = 0.03;
 au_wage_mspill = 0.007816;
-au_wage_tar_const = -7.79417518372585;
+au_wage_tar_const = -7.667196064682304;
 au_ecm_pac_x = 0.3749;
 au_ecm_xres = 1.191061999752239;
 au_exp_tar_const = -6.010559742043268;
@@ -1800,9 +1800,9 @@ au_b_ig = 0.05;
 au_beta_nmk_c = 0.12;
 au_beta_nmk_xed = 0.08;
 au_c_share_sav = 0.826;
-au_chi_cit_gos = 0.1073806140533173;
+au_chi_cit_gos = 0.1073911033579472;
 au_chi_gnmk = 1;
-au_chi_roy_vn = 0.08785686604362326;
+au_chi_roy_vn = 0.08786544820195681;
 au_cit_ygap = 0.05;
 au_d2y_ss = 5.9098;
 au_delta_k_g = 0.01229;
@@ -1814,7 +1814,7 @@ au_g_ih = 0.5536810775594332;
 au_g_pac_L1 = 0;
 au_g_share = 1;
 au_g_y = 0.5536810775594332;
-au_gosm_y0 = 0.02699832735703749;
+au_gosm_y0 = 0.02632379879794039;
 au_ig_tar_const = 0.2521592676655446;
 au_kappa_debt = 0.3;
 au_kappa_dsr_d2y = 0.05;
@@ -1849,11 +1849,11 @@ au_rho_wealth_smooth = 0.98;
 au_rho_wlth = 0.9;
 au_rs0 = 0.2681693475404633;
 au_s_fw = 0.0625;
-au_she_gx0 = 0.2585860875800663;
+au_she_gx0 = 0.2586578648158881;
 au_tauG_ygap = 0.05;
 au_tau_G_ss = 0.065;
 au_theta_fw = 0.05;
-au_vnm_y0 = 0.0358050145802933;
+au_vnm_y0 = 0.03580470459769958;
 au_w_F_ss = -7;
 au_w_G_ss = -0.9;
 au_w_N_ss = 0;
@@ -1979,7 +1979,7 @@ au_x_qm_leff = 0.49;
 au_share_n_m = 0.01525473485743031;
 au_share_n_nmk = 0.3065984157421058;
 au_share_n_ag = 0.02918777640636359;
-au_sh_dist0 = 0.4147356207232262;
+au_sh_dist0 = 0.4267535321493405;
 varexo
 	X_AU_YGAPREF
 	X_AU_RWREF
@@ -1988,6 +1988,10 @@ varexo
 	X_AU_PIWEDGE_L
 	X_AU_RPREF
 	AU_EFF_L
+	AU_ESH_AG
+	AU_ESH_M
+	AU_ESH_MKT
+	AU_ESH_NMK
 	AU_G_GAP
 	AU_G_IAD
 	AU_G_QNM
@@ -2861,7 +2865,7 @@ model;
 	[blockname='',name='AU_Y_GAP', type='longrun']
 	AU_Y_GAP =  log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
 	[blockname='',name='AU_COE', type='longrun']
-	AU_COE =  AU_W * AU_N + res_AU_COE;
+	AU_COE =  AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;
 	[blockname='',name='AU_HH_DIR', type='longrun']
 	AU_HH_DIR =  AU_COE / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100) + res_AU_HH_DIR;
 	[blockname='',name='AU_Q_M', type='longrun']
@@ -2971,13 +2975,13 @@ model;
 	[blockname='',name='AU_SD_N', type='longrun']
 	AU_SD_N =  AU_YEN - AU_GVAN - AU_TLS_N;
 	[blockname='',name='AU_COE_M', type='longrun']
-	AU_COE_M =  AU_W*AU_N_M;
+	AU_COE_M =  AU_W*AU_N_M*AU_ESH_M;
 	[blockname='',name='AU_COE_NMK', type='longrun']
-	AU_COE_NMK =  AU_W*AU_N_NMK;
+	AU_COE_NMK =  AU_W*AU_N_NMK*AU_ESH_NMK;
 	[blockname='',name='AU_COE_AG', type='longrun']
-	AU_COE_AG =  AU_W*AU_N_AG;
+	AU_COE_AG =  AU_W*AU_N_AG*AU_ESH_AG;
 	[blockname='',name='AU_COE_MKT', type='longrun']
-	AU_COE_MKT =  AU_W*AU_N_MKT;
+	AU_COE_MKT =  AU_W*AU_N_MKT*AU_ESH_MKT;
 	[blockname='',name='AU_GOS_M', type='longrun']
 	AU_GOS_M =  AU_VN_M - AU_COE_M;
 	[blockname='',name='AU_GOS_NM', type='longrun']

@@ -250,7 +250,12 @@ AU_COE = T.au_coe / M_PER_BN;                        % $m -> $bn
 % identity AU_COE = AU_W*AU_N hold in the new units by construction rather than by
 % coincidence. $bn / millions of persons = $'000 PER EMPLOYEE PER QUARTER (≈ 24 at
 % launch), which is also the unit that makes AU_W readable.
-AU_W   = AU_COE ./ AU_N;
+% ⭐ ROW SP.H7 (R277, register §1.-915, audit H7): COMPENSATION PER EMPLOYEE -- COE over the people it pays (employees + OMIEs, the LFS national-
+% accounts employee share by sector at the Labour Account heads mix, emp_division_shares.m). [superseded 2026-10-18, row SP.H7] AU_COE ./ AU_N, per
+% employed person with the self-employed in the denominator. The identity is now AU_COE = AU_W x sum_j(N_j x esh_j) (simulation/identities).
+addpath(fileparts(root)); esh7 = emp_division_shares(q1, numel(AU_N));
+AU_W   = AU_COE ./ (AU_N .* esh7.esh);
+fprintf('build_dbase ROW SP.H7: NA-employee share of employed persons %.4f (first) .. %.4f (launch); AU_W is COE per EMPLOYEE\n', esh7.esh(1), esh7.esh(end));
 
 % Wage inflation per employee, percent/quarter, demeaned. Same unit class as
 % AU_I_GAP and AU_RKB_GAP, so the target weights carry the SAME visible /100 bridge.
@@ -1411,6 +1416,13 @@ addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); 
 nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
 dbase.AU_N_M = dseries(nm_, dbase.dates(1), 'AU_N_M'); dbase.AU_N_NMK = dseries(nk_, dbase.dates(1), 'AU_N_NMK'); dbase.AU_N_AG = dseries(na_, dbase.dates(1), 'AU_N_AG');
 dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_MKT');
+% ROW SP.H7 (register §1.-915): the sector employee shares, exogenous in the joint model (held at launch forward), and the COE identity on history.
+dbase.AU_ESH_M = dseries(es.esh_m, dbase.dates(1), 'AU_ESH_M'); dbase.AU_ESH_NMK = dseries(es.esh_nmk, dbase.dates(1), 'AU_ESH_NMK');
+dbase.AU_ESH_AG = dseries(es.esh_ag, dbase.dates(1), 'AU_ESH_AG'); dbase.AU_ESH_MKT = dseries(es.esh_mkt, dbase.dates(1), 'AU_ESH_MKT');
+h7_coe = dbase.AU_W.data .* (nm_.*es.esh_m + nk_.*es.esh_nmk + na_.*es.esh_ag + dbase.AU_N_MKT.data.*es.esh_mkt);
+h7_ok = isfinite(h7_coe) & isfinite(dbase.AU_COE.data); h7_c = max(abs(h7_coe(h7_ok)./dbase.AU_COE.data(h7_ok) - 1));
+assert(sum(h7_ok) >= 100 && h7_c < 1e-12, 'build_dbase ROW SP.H7 C-COE: AU_W x sum_j N_j esh_j misses AU_COE by %.3e (relative) on history', h7_c);
+fprintf('build_dbase ROW SP.H7 C-COE: AU_COE = AU_W x sum_j N_j x esh_j on %d quarters, max relative error %.1e\n', sum(h7_ok), h7_c);
 dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_), dbase.dates(1), 'AU_NSTAR_MKT_L');
 % ⭐ ROW SP.C1 (R212, register §1.-805): FIRMS CHOOSE TOTAL HOURS. Market total hours = market heads x the AGGREGATE hours per worker
 % (no market-sector hours exist; disclosed); trend market hours = trend market heads x trend hours per worker (AU_LSUP_L - AU_NSUP_L,

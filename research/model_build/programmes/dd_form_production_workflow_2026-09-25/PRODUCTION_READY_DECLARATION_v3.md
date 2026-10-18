@@ -770,3 +770,17 @@ PASS, D2 25 / 24 / 24 (unchanged).
 **Effects.** None at the two-decimal level of any published IRF (§6.2 business investment −0.7328, GDP −0.3201). Audit item H4 closed.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 30 — 2026-10-18: COMPENSATION PER EMPLOYEE (ROW SP.H7; R277); THE RECORD IS SPH7L1 (register §1.-915)
+
+**What changed.** The wage host's history is compensation per EMPLOYEE (COE over employees and incorporated owner-managers, the national-accounts
+employee share of employed persons by sector from the LFS, EQ05), replacing COE per employed person. The real-wage gap is therefore the adjusted wage
+share (AMECO / ECB-BASE) and the price target's unit labour cost ECB-BASE's. Four exogenous sector employee shares enter the COE identities (held at launch).
+Joint blob 38b03821b962; 171 exogenous variables.
+
+**Evidence.** Clone (third run, after two build defects) passes every bar; COE and heads byte-identical; the wage lag's estimate falls to 0.06 (t 0.78) and
+both wage weights stay calibrated at 0.14. Landing battery SPH7L1 NO KILL: D0 OPEN no new failure, D1, D2′, D3, D5 PASS, D2 25 / 24 / 24 (unchanged).
+
+**Effects.** No published IRF moves at two decimals (§6.2 business investment −0.7328, GDP −0.3201). Audit item H7 closed.
+
+**Verdict.** Amendment 10's verdict stands.

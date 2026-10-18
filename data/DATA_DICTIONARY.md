@@ -180,6 +180,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |
 | `house_price_spliced_ext.csv` | `build_house_price_extended.m` | `dwelling.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
+| `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |
 | `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m` |
 | `sector_va_panel.csv` | `build_sector_va_panel.m` | `fiscal.m`, `supply.m` |
 | `supply_calib.mat` | *no writer found* | `dwelling.m`, `fiscal.m`, `supply.m` |

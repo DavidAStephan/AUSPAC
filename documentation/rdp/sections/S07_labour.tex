@@ -49,7 +49,7 @@ $d^{pop}_t$ & \texttt{AU\_DPOP\_BAR} & perceived population-growth deviation \\
 $\tilde{u}_t$, $u_t$ & \texttt{AU\_U\_GAP}, \texttt{AU\_U} & unemployment gap and rate (percentage points) \\
 $\trend{u}_t$ & \texttt{AU\_UBAR\_EFF} & effective NAIRU (per cent) \\
 $\gap{l}_t$ & \texttt{AU\_LFP\_GAP} & cyclical participation gap (fraction) \\
-$W_t$ & \texttt{AU\_W} & nominal wage per employee (level) \\
+$W_t$ & \texttt{AU\_W} & compensation per employee (level; COE over employees and incorporated owner-managers) \\
 $\trend{\pi}_t$ & \texttt{AU\_PIBAR} & inflation anchor (per cent per quarter) \\
 $\mathit{prod}_t$ & \texttt{AU\_PROD\_LAB} & trend labour productivity (log) \\
 \bottomrule
@@ -274,7 +274,11 @@ both bridges are visible, since the left-hand side is a fraction and the gap is 
 consumer-price inflation (the CPI, ABS 6401). The price weights $\lambda_w$, $\gamma_w$ and $1-\lambda_w-\gamma_w$ sum to one and the weight on trend
 productivity is $1-\lambda_w$ (dynamic homogeneity). The indexation leg is ECB-BASE's ($\delta = 0.14$ on consumer prices) and FR-BDF 2026's
 ($\beta_1 = 0.25$ on lagged consumption-price inflation); the reference, where the CPI weight is estimated at its zero bound, had none. The real wage~\eqref{eq:dd_labour_rw} is the wage deflated by
-the non-mining value-added price $P^{Q,\secnm}$ net of trend productivity, with unit long-run homogeneity in both imposed
+the non-mining value-added price $P^{Q,\secnm}$ net of trend productivity; with compensation per employee over output per person employed it is
+the log of the adjusted wage share, as in ECB-BASE. The wage's history is compensation of employees over the number of people it pays (the
+national-accounts employee share of employed persons, by sector, from the Labour Force survey: 0.83 in 1993, 0.91 at launch); per employed person
+it would carry a compositional drift of $-0.07$ as self-employment declined, and the adjusted share trends far less than the unadjusted one
+($+4$ against $+12$ percentage points over 1995--2026, half-life 8 against 26 quarters). It is formed with unit long-run homogeneity in both imposed
 (\texttt{au\_w\_hom}, \texttt{au\_w\_prod\_tr} $= 1$) and centred by a normalising constant $c_w$; two error-correction legs pull
 wages back when the real wage has outrun productivity, one on its change and one on its level. The mining-investment spill-over
 reads mining investment growth relative to the growth of the mining capital stock, de-drifted so that it adds nothing to
@@ -297,9 +301,9 @@ value but is not its source.
 \paragraph{Provenance.}
 The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.14$ is CALIBRATED at ECB-BASE's value (row SP.W1, ruling R276). Estimated on Australian data
 by OLS in the equation's own form under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2
-excluding 2020Q1--2021Q4 (one free dummy per quarter; $T = 118$), it is 0.142 ($t = 1.72$), short of the R89 rule's threshold
-($|t| \geq 1.96$), and it rejects the reference's 0.498 ($t = -4.30$). The indexation weight $\gamma_w$ (\texttt{au\_w\_index}) is estimated in the
-same frame with $\lambda_w$ held, at 0.17 ($t = 1.48$); by the rule fixed before the run it is CALIBRATED at ECB-BASE's 0.14, which the estimate
+excluding 2020Q1--2021Q4 (one free dummy per quarter; $T = 118$), it is 0.062 ($t = 0.78$) on compensation per employee (0.142, $t = 1.72$,
+per employed person), short of the R89 rule's threshold ($|t| \geq 1.96$), and it rejects the reference's 0.498 ($t = -5.45$). The indexation weight
+$\gamma_w$ (\texttt{au\_w\_index}) is estimated in the same frame with $\lambda_w$ held, at 0.17 ($t = 1.42$); by the rule fixed before the run it is CALIBRATED at ECB-BASE's 0.14, which the estimate
 does not reject. The anchor weight \texttt{au\_w\_anchor} $= 0.72$ and the productivity weight \texttt{au\_w\_prod\_sr} $= 0.86$ are derived from them.
 With the leg the wage host's dominant root is 0.94 (0.87 before). The slack coefficient
 \texttt{au\_w\_kappa} $= 289.8781$ is ported; in the reference it is itself a calibrated, disclosed transform of a slope the
@@ -376,7 +380,7 @@ coefficient. It changes the host from non-mining to market employment, with non-
 mining and agricultural employment following their own output; it writes the unemployment identity in exact rather than linear
 form; it moves the target's cyclical component from kind \emph{ll} to kind \emph{dl}; it replaces the reference's weak real-wage
 loading with the CES elasticity and adds the hours share $\theta_h$; it re-points the short-run growth leg to market GVA and
-re-estimates it and the momentum lag; it calibrates the wage lag at ECB-BASE's 0.14 (the Australian estimate, 0.142, is not
+re-estimates it and the momentum lag; it calibrates the wage lag at ECB-BASE's 0.14 (the Australian estimate, 0.06, is not
 significant and rejects the reference's 0.498) and adds ECB-BASE's consumer-price indexation leg (0.14) where the reference had none; and it replaces the present-value wage slack with ECB-MC's
 current-gap form. It drops the reference's four-margin labour-input accumulation, whose trend paths now enter from the supply block
 as exogenous levels, and the feedback of the hours and trend-participation states into supply, which survive only as reporting

@@ -47,3 +47,15 @@ sector COE weights in the income side (mining GOS for the resource-revenue gap; 
   with R89 status, the household-income and resource-revenue launch values.
 - **Check RC; the PF leg + Check MF; the mini** (R96 rows incl. eps_pibar_au, eps_pQ_nm, the wage and employment shocks); then the landing battery `SPH7L1`, D0–D5 as
   the programme scores them. NO KILL → the live chain's hand acts. A KILL → to the principal, with a rework proposal (R272), not a return to per employed person.
+
+## Addendum A (2026-10-18, after the first clone pilot) — a build defect, not a measurement
+The first clone pilot ABORTED in build_joint's aggregate(): "An equation tag must be followed by an equation". The apply script's model.inc comment on
+the new AU_COE identity contained "[superseded 2026-10-18]"; square brackets anywhere in an .inc line are read as an equation tag (the known Dynare 7.0
+trap). The comment is reworded without brackets; no bar, value or plan changes; the clone is re-run from scratch.
+
+## Addendum B (2026-10-18, after the second clone pilot) — a second build omission, caught by WALL 1
+The re-run pilot completed but its gate FAILED on WALL 1 (history replication, a correctness wall): worst AU_IV_L 2.96e-3, AU_U_GAP 7.6e-4, AU_PI_GAP
+3.0e-4 against 1e-6. `auspac/data/build_sector_layer.m:229` still built the sector COE histories as AU_W × sector heads (the old per-person identity),
+so the history's income side no longer matched the joint identities. apply_SP_H7.py now multiplies each sector piece by its AU_ESH_* (and the probe
+`probes/scale_map_check.m` checks the new identity, so it cannot go stale). No bar, value or plan changes; the clone is re-run from scratch. If WALL 1
+still fails, that is a stop and the row goes back to scoping.

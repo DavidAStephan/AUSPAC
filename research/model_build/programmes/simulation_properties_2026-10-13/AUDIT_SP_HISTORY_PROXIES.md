@@ -18,7 +18,7 @@ with a zero residual, so history satisfies the model by construction and the mod
 | H4 | AU_L_MKT (employment PAC host) | ✅ CLOSED 2026-10-18 (SP.H4, §1.-914): Labour Account hours actually worked by industry; was market heads × economy-wide hours per worker | proxy → data | HIGH |
 | H5 | AU_PCOM_L, oil/fuel USD levels | RBA commodity index in A$ (GRCPAIAD) used as a foreign-currency price; oil/fuel cumulated from it (build_dbase.m:151-153) — ruled/disclosed (R204–R206) | proxy | HIGH |
 | H6 | AU_S_GAP (real exchange rate) | ✅ CLOSED 2026-10-18 (SP.P6, §1.-908): the RBA real TWI (F15); was the nominal TWI | proxy → data | HIGH |
-| H7 | AU_W / AU_RW_L (wage host) | COE ÷ ALL employed persons (self-employed incl.), per head not per hour (build_dbase.m:185, :247) | proxy | HIGH |
+| H7 | AU_W / AU_RW_L (wage host) | ✅ CLOSED 2026-10-18 (SP.H7, §1.-915): compensation per EMPLOYEE (LFS employee shares; per head kept, as FR-BDF/ECB-BASE); was COE ÷ ALL employed persons | proxy → data | HIGH |
 | M1 | household wealth, debt, DSR, deposits, transfers; government debt/deficit/tax | model laws (fiscal.m) | identity-backed | MED |
 | M2 | GST / CIT gaps; property / stamp-duty gaps | AR laws on the output gap; zero | constructed / none | MED |
 | M3 | AU_I_LH (mortgage rate) | a law on the cash rate; the data file only a comparator | identity-backed | MED |

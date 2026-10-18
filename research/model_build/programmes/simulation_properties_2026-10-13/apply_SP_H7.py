@@ -47,7 +47,7 @@ rep(D, "dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_M
        "fprintf('build_dbase ROW SP.H7 C-COE: AU_COE = AU_W x sum_j N_j x esh_j on %d quarters, max relative error %.1e\\n', sum(h7_ok), h7_c);\n")
 
 rep(M, "AU_COE = AU_W * AU_N + res_AU_COE;",
-       "AU_COE = AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;   // ROW SP.H7 (R277, register §1.-915): AU_W is COE per EMPLOYEE; the AU_ESH_* are the sectors' national-accounts employee shares (LFS, exogenous, held at launch). [superseded 2026-10-18] AU_W * AU_N")
+       "AU_COE = AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;   // ROW SP.H7 (R277, register §1.-915): AU_W is COE per EMPLOYEE; the AU_ESH_* are the sectors' national-accounts employee shares (LFS, exogenous, held at launch); superseded 2026-10-18: AU_W * AU_N (no square brackets in an .inc line: aggregate() reads them as a tag)")
 rep(M, "AU_COE_M = AU_W*AU_N_M;   //", "AU_COE_M = AU_W*AU_N_M*AU_ESH_M;   // ROW SP.H7: x the sector's employee share.")
 rep(M, "AU_COE_NMK = AU_W*AU_N_NMK;\n", "AU_COE_NMK = AU_W*AU_N_NMK*AU_ESH_NMK;   // ROW SP.H7\n")
 rep(M, "AU_COE_AG = AU_W*AU_N_AG;\n", "AU_COE_AG = AU_W*AU_N_AG*AU_ESH_AG;   // ROW SP.H7\n")
@@ -58,5 +58,11 @@ rep(W, "dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) 
        "% ROW SP.H7 (register §1.-915): AU_W is COE per EMPLOYEE and AU_PROD_LAB output per PERSON EMPLOYED, so AU_RW_L is the log ADJUSTED wage share\n"
        "% (AMECO/ECB-BASE), less its constant. [superseded 2026-10-18] per employed person: the unadjusted share.\n"
        "dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...\n")
+L, Q = 'data/build_sector_layer.m', 'probes/scale_map_check.m'
+rep(L, "wg = g('AU_W'); cm = wg .* dbase.AU_N_M.data; cn = wg .* dbase.AU_N_NMK.data; ca = wg .* dbase.AU_N_AG.data; ck = wg .* nmkt;",
+       "% ROW SP.H7 (register §1.-915): AU_W is COE per EMPLOYEE, so sector COE = AU_W x heads x the sector's employee share (as the joint identities).\n"
+       "wg = g('AU_W'); cm = wg .* dbase.AU_N_M.data .* g('AU_ESH_M'); cn = wg .* dbase.AU_N_NMK.data .* g('AU_ESH_NMK'); ca = wg .* dbase.AU_N_AG.data .* g('AU_ESH_AG'); ck = wg .* nmkt .* g('AU_ESH_MKT');")
+rep(Q, "ci = max(abs(N.AU_COE.data - N.AU_W.data .* N.AU_N.data));",
+       "ci = max(abs(N.AU_COE.data - N.AU_W.data .* (N.AU_N_M.data.*N.AU_ESH_M.data + N.AU_N_NMK.data.*N.AU_ESH_NMK.data + N.AU_N_AG.data.*N.AU_ESH_AG.data + N.AU_N_MKT.data.*N.AU_ESH_MKT.data)));   % ROW SP.H7: W per employee")
 if DRY: print('apply_SP_H7: DRY -- all anchors found once; %s' % ', '.join(sorted(E))); sys.exit(0)
 for rel, s in E.items(): (root / rel).write_text(s, encoding='utf-8'); print('apply_SP_H7: edited', root / rel)

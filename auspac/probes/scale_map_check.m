@@ -85,7 +85,7 @@ d_ulc2 = max(abs(ulc2_b(m) - ulc2_a(m)));
 frep('  log(AU_COE/AU_YER)      (the price host''s ULC leg)       max|dev| = %.3e : %s\n', ...
      d_ulc2, string(d_ulc2 < TOL));
 % the COE identity in the NEW units — the arithmetic that says the two bridges compose
-ci = max(abs(N.AU_COE.data - N.AU_W.data .* N.AU_N.data));
+ci = max(abs(N.AU_COE.data - N.AU_W.data .* (N.AU_N_M.data.*N.AU_ESH_M.data + N.AU_N_NMK.data.*N.AU_ESH_NMK.data + N.AU_N_AG.data.*N.AU_ESH_AG.data + N.AU_N_MKT.data.*N.AU_ESH_MKT.data)));   % ROW SP.H7: W per employee
 frep('  AU_COE = AU_W*AU_N in the new units                     max|dev| = %.3e : %s\n', ...
      ci, string(ci < 1e-12));
 comp_ok = d_els < TOL && d_ulc < TOL && d_ulc2 < TOL && ci < 1e-12;
