@@ -1555,7 +1555,7 @@ h_pac_ih_component2_var_AU_YHAT_US_lag_1 = 6.032731939352288e-06;
 pac_ih_component1_pac_growth_neutrality_correction = 0.179287031346035;
 au_ecm_pac_l = 0.5034;
 au_hrs_scale = 1;
-au_hrs_tar_const = 0.004321370361977572;
+au_hrs_tar_const = 0.004366127339769981;
 au_l_dpop_rho = 0.5579;
 au_l_dy = 0.2313605526606332;
 au_l_hat_pop = 1;
@@ -1566,8 +1566,8 @@ au_l_pac_L1 = 0.7979630648079559;
 au_l_pac_L2 = -0.0048;
 au_l_pac_L3 = 0.0201;
 au_l_ygap_sr = -0.03962264150943396;
-h_pac_l_component1_constant = 0.0007813733869208185;
-h_pac_l_component1_var_AUX_DIFF_10_lag_1 = 0.01428101469336488;
+h_pac_l_component1_constant = 0.0009226434442108679;
+h_pac_l_component1_var_AUX_DIFF_10_lag_1 = -0.02390380963154836;
 h_pac_l_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_l_component1_var_AU_DPOP_BAR_lag_1 = 0;
 h_pac_l_component1_var_AU_G_GAP_lag_1 = 0;
@@ -1992,6 +1992,7 @@ varexo
 	AU_G_IAD
 	AU_G_QNM
 	AU_G_WORLD
+	AU_HMKT_REL_L
 	AU_LSUP_L
 	AU_NADJ_AG
 	AU_NADJ_M
@@ -2944,11 +2945,11 @@ model;
 	[blockname='',name='AU_N_AG', type='longrun']
 	AU_N_AG =  au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
 	[blockname='',name='AU_N_MKT']
-	AU_N_MKT =  AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP);
+	AU_N_MKT =  AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L);
 	[blockname='',name='AU_HRS_TR_L']
 	AU_HRS_TR_L =  AU_LSUP_L - AU_NSUP_L;
 	[blockname='',name='AU_LSTAR_MKT_L', type='longrun']
-	AU_LSTAR_MKT_L =  AU_NSTAR_MKT_L + AU_HRS_TR_L;
+	AU_LSTAR_MKT_L =  AU_NSTAR_MKT_L + AU_HRS_TR_L + AU_HMKT_REL_L;
 	[blockname='',name='AU_L_TOT']
 	AU_L_TOT =  AU_N*exp(AU_HRS_TR_L + AU_H_GAP);
 	[blockname='',name='AU_YPH_L']

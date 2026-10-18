@@ -32,8 +32,9 @@ Appendix~\ref{app:parameters}.
 \toprule
 Symbol & Model name & Description (unit class) \\
 \midrule
-$L^{mkt}_t$ & \texttt{AU\_L\_MKT} & market total hours, the PAC host (market heads $\times$ hours per worker) \\
-$N^{mkt}_t$ & \texttt{AU\_N\_MKT} & market employment in heads, the residual $L^{mkt}_t / e^{h^{tr}_t + h_t}$ (persons) \\
+$L^{mkt}_t$ & \texttt{AU\_L\_MKT} & market total hours, the PAC host (market heads $\times$ hours per worker $\times$ relative hours) \\
+$N^{mkt}_t$ & \texttt{AU\_N\_MKT} & market employment in heads, the residual $L^{mkt}_t / e^{h^{tr}_t + h_t + h^{rel}_t}$ (persons) \\
+$h^{rel}_t$ & \texttt{AU\_HMKT\_REL\_L} & market hours per worker relative to all industries (log; exogenous, Labour Account) \\
 $h_t$, $h^{tr}_t$ & \texttt{AU\_H\_GAP}, \texttt{AU\_HRS\_TR\_L} & hours per worker: cyclical gap (fraction) and trend (log) \\
 $\tgt{n}_t$ & \texttt{AU\_L\_TARGET} & composite target for market hours (log) \\
 $n^{O}_t$ & \texttt{AU\_L\_O} & trend component of the target, trend market hours (log) \\
@@ -113,8 +114,11 @@ Market employment follows
 where $\Delta\gap{y}_t$ is the change of the aggregate output gap (the growth leg read market GVA growth before row SP.C; on a
 permanent efficiency gain that leg took supply-driven growth for a labour requirement, so it now reads the gap) and $\gamma^{GN}$
 the minted growth-neutrality correction. Hours per worker follow $h_t = \rho_h h_{t-1} + a_h\,\gap{y}_t - \lambda_h(h_{t-1} - h^{*}_{t-1})$
-and market heads are the identity residual $N^{mkt}_t = L^{mkt}_t / e^{h^{tr}_t + h_t}$, so hours per worker move first and heads
-follow on every class shock, and GDP per hour is procyclical on impact. The
+and market heads are the identity residual $N^{mkt}_t = L^{mkt}_t / e^{h^{tr}_t + h_t + h^{rel}_t}$, so hours per worker move first and heads
+follow on every class shock, and GDP per hour is procyclical on impact. The history of market hours is the ABS Labour Account's hours actually
+worked in the market industries (all industries less agriculture, mining, public administration, education and health; 6150.0.55.003): $h^{rel}_t$, the
+log ratio of market to all-industry hours per worker, averages $+0.027$ and is $+0.035$ at launch (part-time growth in health and education lowers
+the all-industry average); it also enters trend market hours, so it cancels in the target distance, and it is held at its launch value forward. The
 error correction acts on the full target. The two expectation terms (\texttt{pe\_n\_o}, \texttt{pe\_n\_hat}) are, in regime R0,
 fixed linear combinations $h'z_{t-1}$ of the lagged belief-VAR states with loadings minted by Dynare's PAC machinery
 (Appendix~\ref{app:pac}) at the block's discount factor 0.98. The trend component is of kind \emph{dd}: agents forecast the

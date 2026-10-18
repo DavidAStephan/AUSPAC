@@ -1417,15 +1417,23 @@ dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_)
 % the same trend the CES reads). AU_L_TOT and AU_YPH_L (GDP per hour) are the economy-wide objects. Levels are exp(log heads + log
 % hours) in heads-units x hours per worker per month: only their LOGS and GROWTH enter the model.
 spc1_htr = dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data; spc1_h = spc1_htr + dbase.AU_H_GAP.data;
+% ⭐ ROW SP.H4 (R277, register §1.-914, audit H4): market hours per worker = all-industry hours per worker x the market's RELATIVE hours per worker
+% (Labour Account hours actually worked, emp_division_shares.m), so AU_L_MKT is the ACTUAL market hours; [superseded 2026-10-18, row SP.H4] market heads
+% x the aggregate hours per worker. The same relative factor enters trend market hours (the O-target driver) and the simulation's heads identity.
+spc1_hrel = es.hrel_mkt;
+dbase.AU_HMKT_REL_L = dseries(spc1_hrel, dbase.dates(1), 'AU_HMKT_REL_L');
 dbase.AU_HRS_TR_L    = dseries(spc1_htr, dbase.dates(1), 'AU_HRS_TR_L');
-dbase.AU_LSTAR_MKT_L = dseries(dbase.AU_NSTAR_MKT_L.data + spc1_htr, dbase.dates(1), 'AU_LSTAR_MKT_L');
-dbase.AU_L_MKT       = dseries(dbase.AU_N_MKT.data .* exp(spc1_h), dbase.dates(1), 'AU_L_MKT');
+dbase.AU_LSTAR_MKT_L = dseries(dbase.AU_NSTAR_MKT_L.data + spc1_htr + spc1_hrel, dbase.dates(1), 'AU_LSTAR_MKT_L');   % ROW SP.H4: + relative hours
+dbase.AU_L_MKT       = dseries(dbase.AU_N_MKT.data .* exp(spc1_h + spc1_hrel), dbase.dates(1), 'AU_L_MKT');   % ROW SP.H4: + relative hours
 dbase.AU_L_TOT       = dseries(nall .* exp(spc1_h), dbase.dates(1), 'AU_L_TOT');
 dbase.AU_YPH_L       = dseries(log(dbase.AU_YER.data) - log(dbase.AU_L_TOT.data), dbase.dates(1), 'AU_YPH_L');
 spc1_ok = isfinite(dbase.AU_L_MKT.data);
 assert(sum(spc1_ok) >= 100 && all(dbase.AU_L_MKT.data(spc1_ok) > 0), 'build_dbase ROW SP.C1: market total hours is not a positive series with >= 100 quarters');
-spc1_c1 = max(abs(log(dbase.AU_L_MKT.data(spc1_ok)) - log(dbase.AU_N_MKT.data(spc1_ok)) - spc1_h(spc1_ok)));
-assert(spc1_c1 < 1e-12, 'build_dbase ROW SP.C1 C1: log AU_L_MKT - log AU_N_MKT - hours per worker = %.3e on history', spc1_c1);
+spc1_c1 = max(abs(log(dbase.AU_L_MKT.data(spc1_ok)) - log(dbase.AU_N_MKT.data(spc1_ok)) - spc1_h(spc1_ok) - spc1_hrel(spc1_ok)));
+assert(spc1_c1 < 1e-12, 'build_dbase ROW SP.C1/SP.H4 C1: log AU_L_MKT - log AU_N_MKT - hours per worker - relative hours = %.3e on history', spc1_c1);
+assert(all(isfinite(spc1_hrel)) && max(abs(spc1_hrel)) < 0.10, 'build_dbase ROW SP.H4: relative market hours per worker out of (-10 %%, +10 %%) or not finite');
+fprintf('build_dbase ROW SP.H4: market relative hours per worker (log) first %+.4f, launch %+.4f, mean %+.4f, sd %.4f (Labour Account hours actually worked)\n', ...
+    spc1_hrel(1), spc1_hrel(end), mean(spc1_hrel), std(spc1_hrel));
 fprintf('build_dbase ROW SP.C1: market total hours history, %d quarters; construction C1 |log L - log N - hours| = %.1e\n', sum(spc1_ok), spc1_c1);
 assert(all(dbase.AU_N_MKT.data(isfinite(nall)) > 0), 'build_dbase IG5-D: market employment is not positive somewhere');
 iE = find(isfinite(nall), 1, 'last');

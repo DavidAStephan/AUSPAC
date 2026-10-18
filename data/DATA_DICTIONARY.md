@@ -173,6 +173,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | file | written by | read by (auspac/) |
 |---|---|---|
 | `abs_labour_account_emp_by_division_q.csv` | *no writer found* | `emp_division_shares.m` |
+| `abs_labour_account_hours_by_division_q.csv` | `build_labour_account_hours_q.py` | `emp_division_shares.m` |
 | `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |
 | `au_mortgage_rate_q.csv` | *no writer found* | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |

@@ -755,3 +755,18 @@ terms-of-trade CPI y/y peak +0.102 in R0 and HY, 0.002 above the band's edge).
 (unchanged); after a 10 % appreciation the CPI trough deepens −0.81 → −0.84 in all three regimes; §6.2 business investment −0.7329, GDP −0.3202. Disclosure 30 extended.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 29 — 2026-10-18: MARKET TOTAL HOURS ON THE LABOUR ACCOUNT (ROW SP.H4; R277); THE RECORD IS SPH4L1 (register §1.-914)
+
+**What changed.** The employment host's history, market total hours, now carries the market's relative hours per worker from the ABS Labour Account's
+hours actually worked by industry (6150.0.55.003): AU_L_MKT = market heads × all-industry hours per worker × exp(AU_HMKT_REL_L). The relative factor
+(+0.027 on average, +0.035 at launch) is a new exogenous of the joint model; it enters the heads identity and trend market hours and is held at its
+launch value forward. Joint blob 40e66afcff43.
+
+**Evidence.** Clone (after a build-defect re-run): every bar passes; heads and total hours byte-identical to the record; employment's coefficients
+unchanged (the SP.C1 set rule), the O-target constant 0.004321 → 0.004366. Landing battery SPH4L1 NO KILL: D0 OPEN no new failure, D1, D2′, D3, D5
+PASS, D2 25 / 24 / 24 (unchanged).
+
+**Effects.** None at the two-decimal level of any published IRF (§6.2 business investment −0.7328, GDP −0.3201). Audit item H4 closed.
+
+**Verdict.** Amendment 10's verdict stands.

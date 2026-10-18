@@ -70,7 +70,7 @@ eparams_n.@{pac_params[i]}=@{pac_vals[i]};
 
 var
 // ⭐ ROW SP.C1 (R212, register §1.-805, PREREG_SP_C1.md): FIRMS CHOOSE TOTAL HOURS -- the PAC host is MARKET TOTAL HOURS
-// (AU_L_MKT); market heads are the residual AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP) in simulation/identities, and the cyclical hours per
+// (AU_L_MKT); market heads are the residual AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L) in simulation/identities (ROW SP.H4: + relative hours), and the cyclical hours per
 // worker is supply.mod's AU_H_GAP. The whole family was the heads host (AU_N_MKT, pac_n, AU_N_HAT, ...), renamed N -> L.
 AU_L_MKT   // ROW IG5 (register 1.-553): the PAC host is MARKET employment; AU_N is the identity sum (simulation/identities)
 AU_L_O

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""apply_SP_H7.py -- ROW SP.H7 (R277, PREREG_SP_H7.md; register §1.-917): AU_W becomes COMPENSATION PER EMPLOYEE (audit H7). Was COE / ALL employed
+"""apply_SP_H7.py -- ROW SP.H7 (R277, PREREG_SP_H7.md; register §1.-915): AU_W becomes COMPENSATION PER EMPLOYEE (audit H7). Was COE / ALL employed
 persons, self-employed included, while COE pays only employees and OMIEs. Now COE / (employed persons x the national-accounts EMPLOYEE SHARE), the
 share by AUSPAC sector from the LFS (6291.0.55.001 EQ05, data/lfs_employee_shares_by_sector_q.csv, data/build_lfs_employee_shares_q.py) weighted by
 the Labour Account heads shares. Four new exogenous AU_ESH_{M,NMK,AG,MKT} carry the sector shares; sector COE = AU_W x heads x share and AU_COE is
@@ -16,7 +16,7 @@ assert 'ROW SP.H7' not in (root / D).read_text(encoding='utf-8'), 'apply_SP_H7: 
 
 rep(S, "S.mkt = 1 - S.ag - S.m - S.nmk;\n",
        "S.mkt = 1 - S.ag - S.m - S.nmk;\n"
-       "% ⭐ ROW SP.H7 (R277, register §1.-917): the NATIONAL-ACCOUNTS EMPLOYEE SHARE of each sector's employed persons ((employees + owner managers of\n"
+       "% ⭐ ROW SP.H7 (R277, register §1.-915): the NATIONAL-ACCOUNTS EMPLOYEE SHARE of each sector's employed persons ((employees + owner managers of\n"
        "% incorporated enterprises) / employed: the people COE pays), LFS 6291.0.55.001 EQ05, SA by quarter-of-year means, built by\n"
        "% data/build_lfs_employee_shares_q.py. esh = the all-industry share at the Labour Account heads mix. Nearest LFS quarter outside its range (disclosed).\n"
        "fe = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'lfs_employee_shares_by_sector_q.csv');\n"
@@ -30,7 +30,7 @@ rep(S, "S.mkt = 1 - S.ag - S.m - S.nmk;\n",
        "S.first_lfs = ke(1); S.last_lfs = ke(end);\n")
 
 rep(D, "AU_W   = AU_COE ./ AU_N;\n",
-       "% ⭐ ROW SP.H7 (R277, register §1.-917, audit H7): COMPENSATION PER EMPLOYEE -- COE over the people it pays (employees + OMIEs, the LFS national-\n"
+       "% ⭐ ROW SP.H7 (R277, register §1.-915, audit H7): COMPENSATION PER EMPLOYEE -- COE over the people it pays (employees + OMIEs, the LFS national-\n"
        "% accounts employee share by sector at the Labour Account heads mix, emp_division_shares.m). [superseded 2026-10-18, row SP.H7] AU_COE ./ AU_N, per\n"
        "% employed person with the self-employed in the denominator. The identity is now AU_COE = AU_W x sum_j(N_j x esh_j) (simulation/identities).\n"
        "addpath(fileparts(root)); esh7 = emp_division_shares(q1, numel(AU_N));\n"
@@ -38,7 +38,7 @@ rep(D, "AU_W   = AU_COE ./ AU_N;\n",
        "fprintf('build_dbase ROW SP.H7: NA-employee share of employed persons %.4f (first) .. %.4f (launch); AU_W is COE per EMPLOYEE\\n', esh7.esh(1), esh7.esh(end));\n")
 rep(D, "dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_MKT');\n",
        "dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_MKT');\n"
-       "% ROW SP.H7 (register §1.-917): the sector employee shares, exogenous in the joint model (held at launch forward), and the COE identity on history.\n"
+       "% ROW SP.H7 (register §1.-915): the sector employee shares, exogenous in the joint model (held at launch forward), and the COE identity on history.\n"
        "dbase.AU_ESH_M = dseries(es.esh_m, dbase.dates(1), 'AU_ESH_M'); dbase.AU_ESH_NMK = dseries(es.esh_nmk, dbase.dates(1), 'AU_ESH_NMK');\n"
        "dbase.AU_ESH_AG = dseries(es.esh_ag, dbase.dates(1), 'AU_ESH_AG'); dbase.AU_ESH_MKT = dseries(es.esh_mkt, dbase.dates(1), 'AU_ESH_MKT');\n"
        "h7_coe = dbase.AU_W.data .* (nm_.*es.esh_m + nk_.*es.esh_nmk + na_.*es.esh_ag + dbase.AU_N_MKT.data.*es.esh_mkt);\n"
@@ -47,16 +47,15 @@ rep(D, "dbase.AU_N_MKT = dseries(nall - nm_ - nk_ - na_, dbase.dates(1), 'AU_N_M
        "fprintf('build_dbase ROW SP.H7 C-COE: AU_COE = AU_W x sum_j N_j x esh_j on %d quarters, max relative error %.1e\\n', sum(h7_ok), h7_c);\n")
 
 rep(M, "AU_COE = AU_W * AU_N + res_AU_COE;",
-       "AU_COE = AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;   // ROW SP.H7 (R277, register §1.-917): AU_W is COE per EMPLOYEE; the AU_ESH_* are the sectors' national-accounts employee shares (LFS, exogenous, held at launch). [superseded 2026-10-18] AU_W * AU_N")
+       "AU_COE = AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;   // ROW SP.H7 (R277, register §1.-915): AU_W is COE per EMPLOYEE; the AU_ESH_* are the sectors' national-accounts employee shares (LFS, exogenous, held at launch). [superseded 2026-10-18] AU_W * AU_N")
 rep(M, "AU_COE_M = AU_W*AU_N_M;   //", "AU_COE_M = AU_W*AU_N_M*AU_ESH_M;   // ROW SP.H7: x the sector's employee share.")
 rep(M, "AU_COE_NMK = AU_W*AU_N_NMK;\n", "AU_COE_NMK = AU_W*AU_N_NMK*AU_ESH_NMK;   // ROW SP.H7\n")
 rep(M, "AU_COE_AG = AU_W*AU_N_AG;\n", "AU_COE_AG = AU_W*AU_N_AG*AU_ESH_AG;   // ROW SP.H7\n")
 rep(M, "AU_COE_MKT = AU_W*AU_N_MKT;   // the four add to AU_W*AU_N exactly, because AU_N is their sum (ROW IG5)",
        "AU_COE_MKT = AU_W*AU_N_MKT*AU_ESH_MKT;   // the four add to AU_COE less its residual exactly (ROW SP.H7; ROW IG5)")
-rep(X, "\tAU_SD", "\tAU_ESH_M   // ROW SP.H7 (R277, register §1.-917): the sectors' national-accounts employee shares (LFS EQ05), held at launch forward\n"
-                  "\tAU_ESH_NMK\n\tAU_ESH_AG\n\tAU_ESH_MKT\n\tAU_SD")
+rep(X, "\tAU_SD", "\tAU_ESH_M\n\tAU_ESH_NMK\n\tAU_ESH_AG\n\tAU_ESH_MKT\n\tAU_SD")   # no comment: aggregate() drops commented varexo lines
 rep(W, "dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...\n",
-       "% ROW SP.H7 (register §1.-917): AU_W is COE per EMPLOYEE and AU_PROD_LAB output per PERSON EMPLOYED, so AU_RW_L is the log ADJUSTED wage share\n"
+       "% ROW SP.H7 (register §1.-915): AU_W is COE per EMPLOYEE and AU_PROD_LAB output per PERSON EMPLOYED, so AU_RW_L is the log ADJUSTED wage share\n"
        "% (AMECO/ECB-BASE), less its constant. [superseded 2026-10-18] per employed person: the unadjusted share.\n"
        "dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...\n")
 if DRY: print('apply_SP_H7: DRY -- all anchors found once; %s' % ', '.join(sorted(E))); sys.exit(0)

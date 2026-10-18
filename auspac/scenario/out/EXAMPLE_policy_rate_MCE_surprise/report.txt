@@ -1,10 +1,10 @@
 SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
-run 2026-10-18 17:23:17 | model sha1 7189bbcc247f65b30302a043094bbe5956b2cfce | consumption_joint.mod md5 50874d7835d76663b9603d5a93933319 | consumption_joint_mce.mod md5 3e9df2deeac7fc6dfb976fdfd5d6327a | calibration md5 50874d7835d76663b9603d5a93933319 (FRESH) | class table 2026-10-18 16:43:43
+run 2026-10-18 19:22:09 | model sha1 40e66afcff43f79625419fb210d4fde7c11fe7b0 | consumption_joint.mod md5 5123b19e7b5643d6c3be5dc099b6c83f | consumption_joint_mce.mod md5 541c277c626d4b2707c02beebe61b699 | calibration md5 5123b19e7b5643d6c3be5dc099b6c83f (FRESH) | class table 2026-10-18 18:43:57
 spec auspac/scenario/specs/EXAMPLE_policy_rate_MCE_surprise.json sha256 2c38e4bf3e498dce9e5043f247780a995c669d2d17894b065b5064e2fad7a089
 REGIME MCE -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is a SEQUENCE OF UNANNOUNCED SURPRISES from 2026Q3 (K = 4 one-quarter perfect-foresight problems, each launched from the realised state of the last with only that quarter's value known; register §1.-766); the ANNOUNCED twin on the same baseline is deviations_announced.csv and the C-SEQ block below is their difference, the forward-guidance effect.
 baseline (auspac_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair ref (legs off) | launch 2026Q2 | T 200 | H 40 | beliefs partnered
 leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 0.00e+00 | partner res_bs_i_gap
-WALLS: S2 1 | S3 1 | S4 1 | RELRES max 1.59e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3202 @Q8 vs class table -0.3202) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 1.76e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3201 @Q8 vs class table -0.3201) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
 C-SEQ (no bar): ANNOUNCED minus SURPRISE, same conditioned levels, different expectations          Q1       Q4       Q8      Q12   | max |diff| (@Q)
   gdp_pct                           -0.0042  -0.0157  -0.0074  -0.0022   |   -0.0157 @Q4
   consumption_pct                   -0.0058  -0.0103  -0.0077  -0.0059   |   -0.0111 @Q3
@@ -22,7 +22,7 @@ C-SEQ (no bar): ANNOUNCED minus SURPRISE, same conditioned levels, different exp
   policy_rate_qtr_pp                +0.0000  -0.0000  -0.0005  -0.0003   |   -0.0005 @Q9
   real_exchange_rate_pct            -0.0375  -0.0449  -0.0149  -0.0037   |   -0.0580 @Q3
   i10y_ann_pp                       +0.0620  -0.0000  +0.0001  +0.0003   |   +0.0620 @Q1
-  nominal_gdp_pct                   -0.0051  -0.0215  -0.0149  -0.0051   |   -0.0222 @Q5
+  nominal_gdp_pct                   -0.0051  -0.0215  -0.0149  -0.0051   |   -0.0221 @Q5
   nfa_gdp_pp                        -0.0096  -0.0035  -0.0164  -0.0218   |   -0.0219 @Q13
   employment_pct                    -0.0011  -0.0054  -0.0038  -0.0009   |   -0.0055 @Q5
   total_hours_pct                   -0.0015  -0.0083  -0.0068  -0.0021   |   -0.0089 @Q5
@@ -30,33 +30,33 @@ C-SEQ (no bar): ANNOUNCED minus SURPRISE, same conditioned levels, different exp
   output_gap_pp                     -0.0041  -0.0152  -0.0064  -0.0009   |   -0.0152 @Q4
 
 DEVIATIONS from the regime's own no-shock path (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
-  gdp_pct                           -0.0369  -0.0946  -0.2314  -0.3670  -0.3348  -0.2413  -0.1087   |   -0.3670 @Q9
+  gdp_pct                           -0.0369  -0.0946  -0.2314  -0.3669  -0.3347  -0.2413  -0.1087   |   -0.3670 @Q9
   consumption_pct                   -0.0614  -0.1206  -0.2210  -0.3409  -0.3967  -0.4120  -0.2765   |   -0.4172 @Q17
-  business_investment_pct           -0.0736  -0.1792  -0.4373  -0.7964  -0.8319  -0.5910  -0.1494   |   -0.8439 @Q10
+  business_investment_pct           -0.0736  -0.1792  -0.4373  -0.7962  -0.8318  -0.5909  -0.1494   |   -0.8438 @Q10
   dwelling_investment_pct           -0.0183  -0.0451  -0.3862  -0.8644  -0.6466  -0.2684  +0.0258   |   -0.8644 @Q8
-  govt_consumption_pct              +0.0000  +0.0000  -0.0001  -0.0013  -0.0048  -0.0169  -0.0439   |   -0.0439 @Q40
-  govt_investment_pct               +0.0000  -0.0000  -0.0003  -0.0042  -0.0166  -0.0536  -0.0648   |   -0.0704 @Q29
-  exports_pct                       -0.0200  -0.0866  -0.2469  -0.3745  -0.3018  -0.1267  +0.0123   |   -0.3745 @Q8
+  govt_consumption_pct              -0.0000  -0.0000  -0.0001  -0.0013  -0.0048  -0.0169  -0.0439   |   -0.0439 @Q40
+  govt_investment_pct               +0.0000  -0.0000  -0.0003  -0.0042  -0.0166  -0.0535  -0.0648   |   -0.0704 @Q29
+  exports_pct                       -0.0200  -0.0866  -0.2468  -0.3744  -0.3018  -0.1267  +0.0123   |   -0.3744 @Q8
   imports_pct                       -0.0478  -0.1042  -0.2280  -0.3945  -0.4349  -0.3996  -0.2484   |   -0.4349 @Q12
-  unemployment_rate_pp              +0.0092  +0.0254  +0.0667  +0.1118  +0.0951  +0.0283  +0.0016   |   +0.1122 @Q9
-  unemployment_gap_pp               +0.0092  +0.0254  +0.0667  +0.1118  +0.0951  +0.0283  +0.0016   |   +0.1122 @Q9
+  unemployment_rate_pp              +0.0092  +0.0254  +0.0668  +0.1118  +0.0951  +0.0283  +0.0016   |   +0.1122 @Q9
+  unemployment_gap_pp               +0.0092  +0.0254  +0.0668  +0.1118  +0.0951  +0.0283  +0.0016   |   +0.1122 @Q9
   cpi_inflation_qtr_pp              -0.0109  -0.0208  -0.0349  -0.0242  +0.0057  +0.0165  +0.0013   |   -0.0370 @Q5
   cpi_inflation_yy_pp               -0.0109  -0.0317  -0.0957  -0.1275  -0.0197  +0.0710  +0.0069   |   -0.1382 @Q7
-  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.7680  +0.5832  +0.3691  +0.1388   |   +1.0000 @Q1
+  policy_rate_ann_pp                +1.0000  +1.0000  +1.0000  +0.7681  +0.5832  +0.3691  +0.1388   |   +1.0000 @Q1
   policy_rate_qtr_pp                +0.2500  +0.2500  +0.2500  +0.1920  +0.1458  +0.0923  +0.0347   |   +0.2500 @Q1
-  real_exchange_rate_pct            -0.2784  -0.4930  -0.7877  -0.9406  -0.8307  -0.5332  -0.1613   |   -0.9406 @Q8
+  real_exchange_rate_pct            -0.2784  -0.4930  -0.7877  -0.9407  -0.8307  -0.5333  -0.1613   |   -0.9407 @Q8
   i10y_ann_pp                       +0.3928  +0.3904  +0.3893  +0.3087  +0.2479  +0.1651  +0.0596   |   +0.3928 @Q1
-  nominal_gdp_pct                   -0.0453  -0.1146  -0.3015  -0.5594  -0.5629  -0.3693  -0.0968   |   -0.5830 @Q10
-  nfa_gdp_pp                        -0.0718  -0.0927  -0.1170  -0.3435  -0.6562  -1.0424  -1.1133   |   -1.1864 @Q30
+  nominal_gdp_pct                   -0.0453  -0.1146  -0.3014  -0.5593  -0.5628  -0.3693  -0.0968   |   -0.5829 @Q10
+  nfa_gdp_pp                        -0.0719  -0.0927  -0.1170  -0.3434  -0.6559  -1.0421  -1.1132   |   -1.1862 @Q30
   employment_pct                    -0.0095  -0.0270  -0.0743  -0.1414  -0.1376  -0.0596  -0.0047   |   -0.1473 @Q10
-  total_hours_pct                   -0.0128  -0.0378  -0.1107  -0.2289  -0.2356  -0.1291  -0.0228   |   -0.2448 @Q10
-  gdp_per_hour_pct                  -0.0241  -0.0568  -0.1208  -0.1381  -0.0992  -0.1122  -0.0859   |   -0.1479 @Q6
-  output_gap_pp                     -0.0366  -0.0934  -0.2263  -0.3464  -0.2979  -0.1837  -0.0452   |   -0.3464 @Q8
+  total_hours_pct                   -0.0128  -0.0378  -0.1107  -0.2288  -0.2356  -0.1291  -0.0228   |   -0.2448 @Q10
+  gdp_per_hour_pct                  -0.0241  -0.0568  -0.1207  -0.1381  -0.0991  -0.1122  -0.0859   |   -0.1479 @Q6
+  output_gap_pp                     -0.0366  -0.0934  -0.2263  -0.3463  -0.2978  -0.1837  -0.0452   |   -0.3463 @Q8
 Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 
 DISCLOSURES (auspac/scenario/DISCLOSURES.txt; each line is removed only by the landing that closes it)
 1. Unemployment's response to demand shocks: per 1 % of GDP of government spending the peak is about -0.31 pp in every regime (R0 -0.31, MCE -0.32, HY -0.31 as of row SP.K4; class -0.44..-0.19, inside), about half of it public-sector hiring (line 15); since row SP.C the market employment host is market TOTAL HOURS (line 2), whose short-run leg reads the CHANGE of the output gap (0.23) with the lag 0.80, both carried from the heads host by the set rule (line 35); its unemployment path dips twice (about -0.30 @Q2 and -0.25 @Q10 on government spending), the host's own complex roots (line 31). Per +100 bp the peak is about +0.065 pp in R0 (MCE +0.13, HY +0.10; class +0.11..+0.22): R0 and HY sit BELOW the class band, so read a monetary unemployment path as a lower bound and a fiscal one as inside the class (§1.-683, §1.-707, §1.-754, §1.-803, §1.-813).
-2. Since row SP.C (R212) firms choose TOTAL HOURS: the market employment host is market total hours (AU_L_MKT = market heads x the AGGREGATE hours per worker -- no market-sector hours data exist), hours per worker follow the output gap (AU_H_GAP = 0.82*lag + 0.090*AU_Y_GAP, ESTIMATED excluding 2020/21, t 1.98, against the retired hand-calibrated 0.50, t -9.0) and market HEADS are the residual, hours / (trend hours x hours per worker). Total hours (AU_L_TOT) and GDP per hour (AU_YPH_L) are model objects and scenario outputs. Hours per worker move first and heads follow on every class shock; GDP per hour is procyclical on impact. The theta_h split (0.323, R138) is retired with the heads target (§1.-805, §1.-811, §1.-813).
+2. Since row SP.C (R212) firms choose TOTAL HOURS: the market employment host is market total hours (AU_L_MKT = market heads x the aggregate hours per worker x the market's RELATIVE hours per worker AU_HMKT_REL_L, from the Labour Account's hours actually worked by industry, ABS 6150.0.55.003, since row SP.H4 (R277, §1.-914): market hours per worker are 2.7 % above the all-industry average on 1994Q3-2026Q2 and 3.5 % above at launch, held flat outside the ABS range and at the launch value forward; [superseded 2026-10-18, row SP.H4] market heads x the AGGREGATE hours per worker -- no market-sector hours data exist), hours per worker follow the output gap (AU_H_GAP = 0.82*lag + 0.090*AU_Y_GAP, ESTIMATED excluding 2020/21, t 1.98, against the retired hand-calibrated 0.50, t -9.0) and market HEADS are the residual, hours / (trend hours x hours per worker x relative hours). Total hours (AU_L_TOT) and GDP per hour (AU_YPH_L) are model objects and scenario outputs. Hours per worker move first and heads follow on every class shock; GDP per hour is procyclical on impact. The theta_h split (0.323, R138) is retired with the heads target (§1.-805, §1.-811, §1.-813).
 3. The price host's demand leg is CALIBRATED to FR-BDF (0.09 on the aggregate gap, bridged to 0.154 on the non-mining demand gap); the AU estimate is wrong-signed and unidentified (native −0.021 on the block's NLS, no t above 1.96), so the calibration is what lands the CPI response in the RBA band (−0.12 pp y/y per 100 bp in R0 and −0.16 in MCE, inside the class band; −0.17 in HY, 0.009 pp past its edge; all inside the RBA band) and restores the class sign of the fiscal CPI response (+0.19 pp); an exchange-rate shock's CPI response is 0.04 pp past the class band (−0.84 against −0.80). At 0.5×/2× of the leg the CPI trough reads −0.08/−0.21 pp (line 32) (§1.-673, §1.-685, §1.-740).
 4. Terms of trade: household income counts the residents' trading gain, so a permanent commodity gain raises consumption (peak about +0.60 %); the oil-into-food CPI leg is removed (R140), so ToT CPI y/y is +0.11 against class +0.01..+0.10; the anchor's foreign-owned mining slice still over-subtracts (F-DH5a: re-weighting it moves the model's launch point -- the steady-state demand scalar shifts 0.32 pp -- so R139 is closed and the over-subtraction is a standing property), and the permanent output-gap trace is about +0.25 % at Q200; read the long-run ToT gap as an upper bound (§1.-674, §1.-682, §1.-691, §1.-694, §1.-700). The AUD's impact response to a permanent commodity rise is about 0.17-0.19 per unit against the data's 0.22-0.27 and is DISCLOSED, not built (R204, §1.-781): an impact term estimated in the model's own exchange-rate law on the US$ commodity index is zero (t -0.36), and the undershoot comes from the permanent shock being news about the commodity trend (the observed price follows at the reference's slow speed, opening the closed terms-of-trade gap term) and from the fuel-CPI inflation leg; on a realised permanent rise the elasticity is 0.19 (§1.-782); the model's commodity history is the A$-denominated index although the simulation treats it as a foreign-currency price (§1.-781). Commodity income is not converted to Australian dollars (row CN1, killed four times and kept PARKED by ruling R207): an appreciation leaves mining cash flow and mining investment unmoved (0.0000 on the record; the conversion lowered it 2.5 % but failed the PF wall W2 and then W3e's controls), so read a scenario's mining response to the exchange rate as missing (§1.-785, §1.-786, §1.-794, §1.-795).
 5. Nominal ratios drift in the baseline: the government deflator runs about 0.09 pp/q above target (Baumol, kept by ruling R110), so debt and NFA ratios drift over long horizons (§1.-638). Nominal, fiscal-sustainability, NFA and deflator paths beyond about ten years are a RULED USE LIMIT of the model of record (R205, §1.-781): read them as not fit, whatever the regime.

@@ -47,3 +47,9 @@ dynamics. **The model can change only through the re-estimated employment coeffi
 
 ## Not in this row
 The wage host's per-head vs per-hour concept (audit H7) is the next row; the heads' own LFS-vs-Labour-Account level difference is unchanged (shares only, as IG5-D).
+
+## Addendum A (2026-10-18, after the first clone pilot) — a build defect, not a measurement
+The first clone pilot ABORTED at Dynare preprocessing of the joint model: `AU_HMKT_REL_L` was used in two identities but absent from the joint varexo
+list. The apply script had written it to `simulation/identities/exogenous.inc` with a trailing `//` comment; no other exogenous.inc line carries one, and
+build_joint's aggregation dropped the line [inferred from the joint file: the two equations present, the declaration absent]. The comment is removed (the
+explanation stays in model.inc); apply_SP_H7.py gets the same fix. No bar, value or plan changes; the clone is re-run from scratch.

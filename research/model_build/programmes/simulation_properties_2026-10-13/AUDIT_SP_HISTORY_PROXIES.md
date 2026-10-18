@@ -15,7 +15,7 @@ with a zero residual, so history satisfies the model by construction and the mod
 | H1 | AU_PQ_NM (core VA price, price PAC host) | ✅ CLOSED 2026-10-18 (SP.P3, §1.-908): the market GVA deflator; was the DFD deflator | proxy → data | HIGH |
 | H2 | consumption, investment, export, import, government, mining-VA deflators, food/energy | model laws driven by H1, FX and commodities (prices.m) | identity-backed | HIGH |
 | H3 | nominal layer AU_YEN, sector nominal VA, GOS | real data × H2 law prices (build_sector_layer.m:77-106; disclosed :135) | identity-backed | HIGH |
-| H4 | AU_L_MKT (employment PAC host) | market heads × economy-wide hours per worker; sector shares held flat outside the Labour Account range (build_dbase.m:1396-1408) | proxy | HIGH |
+| H4 | AU_L_MKT (employment PAC host) | ✅ CLOSED 2026-10-18 (SP.H4, §1.-914): Labour Account hours actually worked by industry; was market heads × economy-wide hours per worker | proxy → data | HIGH |
 | H5 | AU_PCOM_L, oil/fuel USD levels | RBA commodity index in A$ (GRCPAIAD) used as a foreign-currency price; oil/fuel cumulated from it (build_dbase.m:151-153) — ruled/disclosed (R204–R206) | proxy | HIGH |
 | H6 | AU_S_GAP (real exchange rate) | ✅ CLOSED 2026-10-18 (SP.P6, §1.-908): the RBA real TWI (F15); was the nominal TWI | proxy → data | HIGH |
 | H7 | AU_W / AU_RW_L (wage host) | COE ÷ ALL employed persons (self-employed incl.), per head not per hour (build_dbase.m:185, :247) | proxy | HIGH |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_labour_account_hours_q.py -- R277 H4 (register §1.-916): Labour Account HOURS ACTUALLY WORKED by AUSPAC sector.
+"""build_labour_account_hours_q.py -- R277 H4 (register §1.-914): Labour Account HOURS ACTUALLY WORKED by AUSPAC sector.
 
 Source: ABS Labour Account Australia (6150.0.55.003), June quarter 2026 release, the industry data cubes downloaded from
   https://www.abs.gov.au/statistics/labour/labour-accounts/labour-account-australia/jun-2026/6150055003DO0NN.xlsx

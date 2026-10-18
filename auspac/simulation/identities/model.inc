@@ -134,13 +134,13 @@ AU_N_NMK = au_share_n_nmk*exp(AU_NSTAR_L + AU_NLEAF_NMK);
 AU_N_AG = au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
 
 [name='AU_N_MKT']
-AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP);   // ROW SP.C1 (R212, register §1.-805): MARKET HEADS ARE THE RESIDUAL of the hours host and the cyclical hours per worker
+AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L);   // ROW SP.H4 (R277, §1.-914): + the market's relative hours per worker (Labour Account, exogenous). ROW SP.C1 (R212, register §1.-805): MARKET HEADS ARE THE RESIDUAL of the hours host and the cyclical hours per worker
 
 [name='AU_HRS_TR_L']
 AU_HRS_TR_L = AU_LSUP_L - AU_NSUP_L;   // ROW SP.C1: trend log hours per worker (the CES's own trend)
 
 [name='AU_LSTAR_MKT_L', type='longrun']
-AU_LSTAR_MKT_L = AU_NSTAR_MKT_L + AU_HRS_TR_L;   // ROW SP.C1: trend market hours, the hours host's O-target driver
+AU_LSTAR_MKT_L = AU_NSTAR_MKT_L + AU_HRS_TR_L + AU_HMKT_REL_L;   // ROW SP.H4: + relative hours. ROW SP.C1: trend market hours, the hours host's O-target driver
 
 [name='AU_L_TOT']
 AU_L_TOT = AU_N*exp(AU_HRS_TR_L + AU_H_GAP);   // ROW SP.C1: total hours worked, all sectors (aggregate hours per worker)

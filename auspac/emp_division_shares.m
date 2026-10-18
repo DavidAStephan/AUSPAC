@@ -24,4 +24,20 @@ idx = min(max(kr - ks(1) + 1, 1), numel(ks));   % nearest ABS quarter: held flat
 S = struct('ag', a(idx)./tot(idx), 'm', b(idx)./tot(idx), 'nmk', o(idx)./tot(idx), ...
            'first_abs', ks(1), 'last_abs', ks(end), 'inside', kr >= ks(1) & kr <= ks(end));
 S.mkt = 1 - S.ag - S.m - S.nmk;
+% ⭐ ROW SP.H4 (R277, register §1.-914): the market's RELATIVE HOURS PER WORKER from the Labour Account's HOURS ACTUALLY WORKED in all jobs
+% (6150.0.55.003, SA; data/abs_labour_account_hours_by_division_q.csv, built from the release's industry cubes by data/build_labour_account_hours_q.py):
+% hrel = log(market hours share / market heads share) = log(market hours per worker / all-industry hours per worker), market = TOTAL - A - B - O - P - Q
+% as for heads. Same quarters, same nearest-quarter hold outside the ABS range (disclosed).
+fh = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'abs_labour_account_hours_by_division_q.csv');
+H = auspac_cut(readtable(fh, 'TextType', 'string'), 'abs_labour_account_hours_by_division_q.csv');
+H = H(H.MEASURE == "HAW", :);
+assert(all(H.TSEST == 20), 'emp_division_shares ROW SP.H4: the hours file must be seasonally adjusted only');
+H.k = key(H.TIME_PERIOD);
+hv = @(ind) arrayfun(@(k) sum(H.OBS_VALUE(H.k == k & H.LABOURACCT_IND == ind)), ks);
+hcov = arrayfun(@(k) all(ismember(["A" "B" "O" "P" "Q" "TOTAL"], H.LABOURACCT_IND(H.k == k))), ks);
+assert(all(hcov), 'emp_division_shares ROW SP.H4: the hours file misses %d of the %d employment quarters', nnz(~hcov), numel(ks));
+htot = hv("TOTAL"); hmk = htot - hv("A") - hv("B") - hv("O") - hv("P") - hv("Q");
+assert(all(hmk > 0 & hmk < htot), 'emp_division_shares ROW SP.H4: market hours are not a strict positive part of the total');
+hrel = log(hmk./htot) - log((tot - a - b - o)./tot);
+S.hrel_mkt = hrel(idx);
 end

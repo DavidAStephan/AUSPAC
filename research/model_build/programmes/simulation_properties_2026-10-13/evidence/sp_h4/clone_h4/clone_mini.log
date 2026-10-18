@@ -1,0 +1,59 @@
+==============================================================================
+MINI BATTERY 'SPH4C'  —  2026-10-18 18:04:39
+  arms : eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_pibar_au,eps_tot_perm,eps_g,eps_i,eps_pQ_nm
+  regimes: R0,MCE,HY   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 40e66afcff43 (git blob hash, as the probe stamps it)
+  swap : total = 7168.00M  used = 5692.62M  free = 1475.38M  (encrypted)
+==============================================================================
+
+== MINI 'SPH4C': 285 s wall clock ==
+
+-- solve --
+R0 solved (45 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.460e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (219 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 5.933e-15 : true
+HY solved (275 s)
+
+-- verdicts per regime (wall rows only) --
+  R0     19 CONVERGING HDEP    1 FAIL MOVING HDEP  122 PASS   46 PASS HDEP 
+  MCE    10 CONVERGING HDEP    1 FAIL    3 FAIL HDEP    1 FAIL MOVING HDEP    3 MOVING HDEP  111 PASS   59 PASS HDEP 
+  HY     20 CONVERGING HDEP    1 FAIL MOVING    1 FAIL MOVING HDEP  116 PASS   50 PASS HDEP 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.036623  Q(T-40)   -0.034318  Q(T)   -0.018786    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_KB_NM                Q(T/2)   +0.266399  Q(T-40)   -0.015772  Q(T)   -0.035627    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_HH_COR               Q(T/2)   +0.142036  Q(T-40)   +0.005454  Q(T)   -0.004793    MOVING HDEP
+   MCE   eps_pibar_au   AU_G                    Q(T/2)   +0.093630  Q(T-40)   +0.014670  Q(T)   -0.000567    MOVING HDEP
+   MCE   eps_pibar_au   AU_Q_NMK_L              Q(T/2)   +0.099697  Q(T-40)   +0.009898  Q(T)   -0.002329    MOVING HDEP
+   HY    eps_pibar_au   AU_IB                   Q(T/2)   -0.009505  Q(T-40)   -0.029785  Q(T)   -0.012588    FAIL MOVING
+   HY    eps_pibar_au   RER                     Q(T/2)   -0.041724  Q(T-40)   -0.046329  Q(T)   -0.022738    FAIL MOVING HDEP
+
+-- FAIL rows --
+   MCE   eps_g          AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.011296    FAIL HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.018786    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.019411    FAIL HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.035627    FAIL MOVING HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.012681    FAIL HDEP
+   HY    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.012588    FAIL MOVING
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.022738    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.073062    FAIL
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 553 PASS, 11 FAIL, 0 ABSENT arm-regimes over 9 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [10-18 18:09] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (990 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_pibar_au,eps_tot_perm,eps_g,eps_i,eps_pQ_nm'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_SPH4C_20261018_180439.log

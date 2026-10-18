@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""apply_SP_H4.py -- ROW SP.H4 (R277, PREREG_SP_H4.md; register §1.-916): MARKET TOTAL HOURS on the Labour Account's HOURS ACTUALLY WORKED
+"""apply_SP_H4.py -- ROW SP.H4 (R277, PREREG_SP_H4.md; register §1.-914): MARKET TOTAL HOURS on the Labour Account's HOURS ACTUALLY WORKED
 (audit H4). Was: market heads x the ALL-INDUSTRY hours per worker (no market-sector hours existed in the repo). Now: market heads x all-industry
 hours per worker x the market's RELATIVE hours per worker, AU_HMKT_REL_L = log(market hours share / market heads share) from ABS 6150.0.55.003
 (data/abs_labour_account_hours_by_division_q.csv, built by data/build_labour_account_hours_q.py), so log AU_L_MKT is the actual market hours (up to the
@@ -17,7 +17,7 @@ assert 'ROW SP.H4' not in (root / D).read_text(encoding='utf-8'), 'apply_SP_H4: 
 
 rep(S, "S.mkt = 1 - S.ag - S.m - S.nmk;\n",
        "S.mkt = 1 - S.ag - S.m - S.nmk;\n"
-       "% ⭐ ROW SP.H4 (R277, register §1.-916): the market's RELATIVE HOURS PER WORKER from the Labour Account's HOURS ACTUALLY WORKED in all jobs\n"
+       "% ⭐ ROW SP.H4 (R277, register §1.-914): the market's RELATIVE HOURS PER WORKER from the Labour Account's HOURS ACTUALLY WORKED in all jobs\n"
        "% (6150.0.55.003, SA; data/abs_labour_account_hours_by_division_q.csv, built from the release's industry cubes by data/build_labour_account_hours_q.py):\n"
        "% hrel = log(market hours share / market heads share) = log(market hours per worker / all-industry hours per worker), market = TOTAL - A - B - O - P - Q\n"
        "% as for heads. Same quarters, same nearest-quarter hold outside the ABS range (disclosed).\n"
@@ -36,7 +36,7 @@ rep(S, "S.mkt = 1 - S.ag - S.m - S.nmk;\n",
 
 rep(D, "spc1_htr = dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data; spc1_h = spc1_htr + dbase.AU_H_GAP.data;\n",
        "spc1_htr = dbase.AU_LSUP_L.data - dbase.AU_NSUP_L.data; spc1_h = spc1_htr + dbase.AU_H_GAP.data;\n"
-       "% ⭐ ROW SP.H4 (R277, register §1.-916, audit H4): market hours per worker = all-industry hours per worker x the market's RELATIVE hours per worker\n"
+       "% ⭐ ROW SP.H4 (R277, register §1.-914, audit H4): market hours per worker = all-industry hours per worker x the market's RELATIVE hours per worker\n"
        "% (Labour Account hours actually worked, emp_division_shares.m), so AU_L_MKT is the ACTUAL market hours; [superseded 2026-10-18, row SP.H4] market heads\n"
        "% x the aggregate hours per worker. The same relative factor enters trend market hours (the O-target driver) and the simulation's heads identity.\n"
        "spc1_hrel = es.hrel_mkt;\n"
@@ -54,10 +54,10 @@ rep(D, "spc1_c1 = max(abs(log(dbase.AU_L_MKT.data(spc1_ok)) - log(dbase.AU_N_MKT
        "    spc1_hrel(1), spc1_hrel(end), mean(spc1_hrel), std(spc1_hrel));\n")
 
 rep(M, "AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP);   // ROW SP.C1",
-       "AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L);   // ROW SP.H4 (R277, §1.-916): + the market's relative hours per worker (Labour Account, exogenous). ROW SP.C1")
+       "AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L);   // ROW SP.H4 (R277, §1.-914): + the market's relative hours per worker (Labour Account, exogenous). ROW SP.C1")
 rep(M, "AU_LSTAR_MKT_L = AU_NSTAR_MKT_L + AU_HRS_TR_L;   // ROW SP.C1",
        "AU_LSTAR_MKT_L = AU_NSTAR_MKT_L + AU_HRS_TR_L + AU_HMKT_REL_L;   // ROW SP.H4: + relative hours. ROW SP.C1")
-rep(X, "\tAU_SD;", "\tAU_SD\n\tAU_HMKT_REL_L;   // ROW SP.H4 (R277, register §1.-916): log market / all-industry hours per worker (Labour Account), held at launch forward")
+rep(X, "\tAU_SD;", "\tAU_SD\n\tAU_HMKT_REL_L;")   # no comment: Dynare's aggregate() drops a commented varexo line (SP.H4 clone pilot 2026-10-18)
 rep(B, "// (AU_L_MKT); market heads are the residual AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP) in simulation/identities,",
        "// (AU_L_MKT); market heads are the residual AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L) in simulation/identities (ROW SP.H4: + relative hours),")
 if DRY: print('apply_SP_H4: DRY -- all anchors found once; %s' % ', '.join(sorted(E))); sys.exit(0)

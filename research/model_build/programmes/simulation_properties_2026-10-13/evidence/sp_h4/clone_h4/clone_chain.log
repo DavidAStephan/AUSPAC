@@ -1,0 +1,69 @@
+SP.H4 CLONE START 10-18 17:32:52 | record blob 7189bbcc247f65b30302a043094bbe5956b2cfce | swap total = 6144.00M  used = 5013.94M  free = 1130.06M  (encrypted)
+apply_SP_H4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph4_clone/AUSPAC/auspac/emp_division_shares.m
+apply_SP_H4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph4_clone/AUSPAC/auspac/data/build_dbase.m
+apply_SP_H4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph4_clone/AUSPAC/auspac/simulation/identities/model.inc
+apply_SP_H4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph4_clone/AUSPAC/auspac/simulation/identities/exogenous.inc
+apply_SP_H4: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph4_clone/AUSPAC/auspac/blocks/employment.mod
+---- 17:33:05 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob 40e66afcff43f79625419fb210d4fde7c11fe7b0
+C1 var: added [] removed []
+C1 varexo: added ['AU_HMKT_REL_L'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only AU_HMKT_REL_L added)
+P1 AU_N_MKT: byte-identical True
+P1 AU_N: byte-identical True
+P1 AU_L_TOT: byte-identical True
+P1 AU_N_M: byte-identical True
+P1 AU_N_NMK: byte-identical True
+P1 AU_N_AG: byte-identical True
+P1 log L_MKT(clone) - log L_MKT(record) - rel: max 1.11e-15 on 134 quarters
+P1 AU_HMKT_REL_L vs the Tier 0 rel inside 1994-Q3..2026-Q2: max 5.38e-15; flat outside: True; launch +0.0350
+P1: PASS
+  employment block report (clone vs record):
+1,3c1,3
+<   au_ecm_pac_l             = +0.5034000000   <- PORTED (b0_n; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.25, L1 2.00, dy 2.90) -- the heads host's set CARRIED)
+<   au_l_pac_L1              = +0.7979630648   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.25, L1 2.00, dy 2.90) -- the heads host's set CARRIED)
+<   au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.25, L1 2.00, dy 2.90) -- the heads host's set CARRIED)
+---
+>   au_ecm_pac_l             = +0.5034000000   <- PORTED (b0_n; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.28, L1 2.49, dy 2.77) -- the heads host's set CARRIED)
+>   au_l_pac_L1              = +0.7979630648   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.28, L1 2.49, dy 2.77) -- the heads host's set CARRIED)
+>   au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.28, L1 2.49, dy 2.77) -- the heads host's set CARRIED)
+5,8c5,8
+<   au_ecm_pac_l  native +0.0909612714   ported +0.5034000000   ratio 5.53x
+<   au_l_pac_L1   native +0.2414679744   live +0.7979630648
+<   au_l_dy       native +1.2525463385   live +0.2313605527
+<   ANCHOR TEST au_ecm_pac_l           native +0.090961  s.e. 0.072526  anchor +0.503400  t vs anchor  -5.69  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+---
+>   au_ecm_pac_l  native +0.1105188998   ported +0.5034000000   ratio 4.55x
+>   au_l_pac_L1   native +0.2862847704   live +0.7979630648
+>   au_l_dy       native +1.4650894519   live +0.2313605527
+>   ANCHOR TEST au_ecm_pac_l           native +0.110519  s.e. 0.086630  anchor +0.503400  t vs anchor  -4.54  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+---- 17:36:23 recalibration + Check RC
+  S5 PASS: MUP -0.00293816861462, terminal market demand gap x100 +0.002165
+CHECK RC: PASS -- calibration fresh (model 5123b19e7b56, 2026-10-18 17:38:46): YUP -0.0347616488122, NADD 0.000139874928953; terminal AU_Y_GAP -0.002554 %, AU_U_GAP -0.000450 pp
+---- 17:41:57 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 9.20e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+PF leg: PASS (W3e true, HY TIER 1 PASS), Check MF PASS
+---- 18:04:39 mini in the clone
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 553 PASS, 11 FAIL, 0 ABSENT arm-regimes over 9 arms x 3 regimes
+   HY    eps_pibar_au   AU_IB                   Q(T/2)   -0.009505  Q(T-40)   -0.029785  Q(T)   -0.012588    FAIL MOVING
+   HY    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.012588    FAIL MOVING
+   HY    eps_pibar_au   RER                     Q(T/2)   -0.041724  Q(T-40)   -0.046329  Q(T)   -0.022738    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.022738    FAIL MOVING HDEP
+   MCE   eps_g          AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.011296    FAIL HDEP
+   MCE   eps_pibar_au   AU_G                    Q(T/2)   +0.093630  Q(T-40)   +0.014670  Q(T)   -0.000567    MOVING HDEP
+   MCE   eps_pibar_au   AU_HH_COR               Q(T/2)   +0.142036  Q(T-40)   +0.005454  Q(T)   -0.004793    MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.019411    FAIL HDEP
+   MCE   eps_pibar_au   AU_KB_NM                Q(T/2)   +0.266399  Q(T-40)   -0.015772  Q(T)   -0.035627    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.035627    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_Q_NMK_L              Q(T/2)   +0.099697  Q(T-40)   +0.009898  Q(T)   -0.002329    MOVING HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.012681    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.073062    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.036623  Q(T-40)   -0.034318  Q(T)   -0.018786    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.018786    FAIL MOVING HDEP
+SP.H4 CLONE END 18:09:24

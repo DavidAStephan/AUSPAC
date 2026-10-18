@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build_lfs_employee_shares_q.py -- R277 H7 (register §1.-917): the NATIONAL-ACCOUNTS EMPLOYEE SHARE of employed persons by AUSPAC sector.
+"""build_lfs_employee_shares_q.py -- R277 H7 (register §1.-915): the NATIONAL-ACCOUNTS EMPLOYEE SHARE of employed persons by AUSPAC sector.
 
 Compensation of employees (ABS 5206) pays EMPLOYEES and OWNER MANAGERS OF INCORPORATED ENTERPRISES (OMIEs are employees of their company in the SNA);
 owner managers of UNINCORPORATED enterprises and contributing family workers earn mixed income, outside COE. AUSPAC's AU_W was COE / ALL employed
