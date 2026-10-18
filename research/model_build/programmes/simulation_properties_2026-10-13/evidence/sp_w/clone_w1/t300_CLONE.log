@@ -1,0 +1,43 @@
+==============================================================================
+MINI BATTERY 'SPW1T300'  —  2026-10-18 16:00:00
+  arms : eps_pibar_au
+  regimes: HY   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 300   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 7189bbcc247f (git blob hash, as the probe stamps it)
+  swap : total = 6144.00M  used = 4703.31M  free = 1440.69M  (encrypted)
+==============================================================================
+
+== MINI 'SPW1T300': 70 s wall clock ==
+
+-- solve --
+R0 solved (22 s)
+MCE solved (22 s)
+HY NO-SHOCK REFERENCE at T=300: ok 1 relres 6.420e-15 : true
+HY solved (61 s)
+
+-- verdicts per regime (wall rows only) --
+  R0      1 CONVERGING HDEP    8 PASS   14 PASS HDEP 
+  MCE  
+  HY      1 CONVERGING HDEP    8 PASS   14 PASS HDEP 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+
+-- FAIL rows --
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 46 PASS, 0 FAIL, 1 ABSENT arm-regimes over 1 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [10-18 16:01] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (74 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_pibar_au'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_SPW1T300_20261018_160000.log

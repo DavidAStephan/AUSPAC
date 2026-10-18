@@ -254,7 +254,7 @@ seed at the reference's lag, and the price block's anchor netting needs this blo
 wage growth is
 \begin{equation}
 \begin{aligned}
-\Delta\ln W_t = {} & \lambda_w\,\Delta\ln W_{t-1} + (1-\lambda_w)\,\frac{\trend{\pi}_t}{100} + (1-\lambda_w)\,\Delta\mathit{prod}_t
+\Delta\ln W_t = {} & \lambda_w\,\Delta\ln W_{t-1} + \gamma_w\,\frac{\pi^{C}_{t-1}}{100} + (1-\lambda_w-\gamma_w)\,\frac{\trend{\pi}_t}{100} + (1-\lambda_w)\,\Delta\mathit{prod}_t
   - \frac{\kappa_w(1-\beta_w)}{100}\cdot\frac{\tilde{u}_{t-1}}{100} \\
 & - \lambda_{rw}\,\Delta\mathit{rw}_{t-1} - \lambda_{rw,lvl}\,\mathit{rw}_{t-1}
   + \kappa_{ms}\Bigl(\Delta\ln I^{B,\secm}_t - \frac{g_{km}}{100} - \Delta k^{\secm}_t\Bigr) + \varepsilon^{w}_t ,
@@ -266,9 +266,10 @@ wage growth is
 \label{eq:dd_labour_rw}
 \end{equation}
 In the Dynare text the slack enters as $\kappa_w\,\texttt{AU\_PV\_U}/100$ with $\texttt{AU\_PV\_U} = (1-\beta_w)\,\tilde{u}_{t-1}/100$;
-both bridges are visible, since the left-hand side is a fraction and the gap is in percentage points. The weights on the inflation
-anchor and trend productivity are both $1-\lambda_w$ (dynamic homogeneity), and there is no consumer-price indexation leg, as in
-the reference, where the CPI weight is estimated at its zero bound. The real wage~\eqref{eq:dd_labour_rw} is the wage deflated by
+both bridges are visible, since the left-hand side is a fraction and the gap is in percentage points. Here $\pi^{C}_{t-1} = 100\,\Delta\ln P^{C}_{t-1}$ is last quarter's
+consumer-price inflation (the CPI, ABS 6401). The price weights $\lambda_w$, $\gamma_w$ and $1-\lambda_w-\gamma_w$ sum to one and the weight on trend
+productivity is $1-\lambda_w$ (dynamic homogeneity). The indexation leg is ECB-BASE's ($\delta = 0.14$ on consumer prices) and FR-BDF 2026's
+($\beta_1 = 0.25$ on lagged consumption-price inflation); the reference, where the CPI weight is estimated at its zero bound, had none. The real wage~\eqref{eq:dd_labour_rw} is the wage deflated by
 the non-mining value-added price $P^{Q,\secnm}$ net of trend productivity, with unit long-run homogeneity in both imposed
 (\texttt{au\_w\_hom}, \texttt{au\_w\_prod\_tr} $= 1$) and centred by a normalising constant $c_w$; two error-correction legs pull
 wages back when the real wage has outrun productivity, one on its change and one on its level. The mining-investment spill-over
@@ -290,12 +291,13 @@ coefficient sits on a wage-gap left-hand side and does not transfer in units, so
 value but is not its source.
 
 \paragraph{Provenance.}
-The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.498$ is the reference's. It is estimated on Australian data by OLS in the equation's own form
-under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2 excluding 2020Q1--2021Q4
-(one free dummy per quarter; $T = 118$). Since the core price's history became the market GVA deflator (rows SP.P3 and SP.P6) that
-estimate is 0.142 ($t = 1.72$), short of the R89 rule's threshold ($|t| \geq 1.96$), so the reference's value is kept although the anchor
-test rejects it ($t = -4.30$); on the DFD-deflator history the estimate had been 0.175 ($t = 2.01$) and adopted by a narrow margin
-(row RI.G). The anchor and productivity weights \texttt{au\_w\_anchor} $=$ \texttt{au\_w\_prod\_sr} $= 0.502$ are derived from it. The slack coefficient
+The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.14$ is CALIBRATED at ECB-BASE's value (row SP.W1, ruling R276). Estimated on Australian data
+by OLS in the equation's own form under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2
+excluding 2020Q1--2021Q4 (one free dummy per quarter; $T = 118$), it is 0.142 ($t = 1.72$), short of the R89 rule's threshold
+($|t| \geq 1.96$), and it rejects the reference's 0.498 ($t = -4.30$). The indexation weight $\gamma_w$ (\texttt{au\_w\_index}) is estimated in the
+same frame with $\lambda_w$ held, at 0.17 ($t = 1.48$); by the rule fixed before the run it is CALIBRATED at ECB-BASE's 0.14, which the estimate
+does not reject. The anchor weight \texttt{au\_w\_anchor} $= 0.72$ and the productivity weight \texttt{au\_w\_prod\_sr} $= 0.86$ are derived from them.
+With the leg the wage host's dominant root is 0.94 (0.87 before). The slack coefficient
 \texttt{au\_w\_kappa} $= 289.8781$ is ported; in the reference it is itself a calibrated, disclosed transform of a slope the
 Australian national-accounts wage data do not identify (Appendix~\ref{app:reference}). The real-wage error corrections
 \texttt{au\_w\_rw\_gap} $= 0.03$ on the change and \texttt{au\_ecm\_pac\_w} $= 0.055$ on the level are ported, the second a
@@ -365,12 +367,13 @@ nominal wage should be read as returning to a pre-shock path.
 The model of record keeps the reference's employment PAC in its essentials (the error-correction speed, the deep lags, the
 contemporaneous demand-gap leg, the cyclical target's autoregression, its output-gap and population loadings and the belief
 companion that forecasts it), its unemployment-accounting identity with the discouraged-worker term, its participation, NAIRU and
-hours laws, and its wage Phillips curve term for term, including the real-wage error corrections, the mining spill-over, the zero
-consumer-price indexation and the slack coefficient. It changes the host from non-mining to market employment, with non-market,
+hours laws, and its wage Phillips curve term for term, including the real-wage error corrections, the mining spill-over and the slack
+coefficient. It changes the host from non-mining to market employment, with non-market,
 mining and agricultural employment following their own output; it writes the unemployment identity in exact rather than linear
 form; it moves the target's cyclical component from kind \emph{ll} to kind \emph{dl}; it replaces the reference's weak real-wage
 loading with the CES elasticity and adds the hours share $\theta_h$; it re-points the short-run growth leg to market GVA and
-re-estimates it and the momentum lag; it re-estimates the wage lag; and it replaces the present-value wage slack with ECB-MC's
+re-estimates it and the momentum lag; it calibrates the wage lag at ECB-BASE's 0.14 (the Australian estimate, 0.142, is not
+significant and rejects the reference's 0.498) and adds ECB-BASE's consumer-price indexation leg (0.14) where the reference had none; and it replaces the present-value wage slack with ECB-MC's
 current-gap form. It drops the reference's four-margin labour-input accumulation, whose trend paths now enter from the supply block
 as exogenous levels, and the feedback of the hours and trend-participation states into supply, which survive only as reporting
 states. The reference's own section is reproduced in Appendix~\ref{app:reference}.

@@ -335,6 +335,19 @@ if abs(tW) >= 1.96
     for fn = {'au_w_pac_L1', 'au_w_anchor', 'au_w_prod_sr'}, set_param_value(fn{1}, port_w.(fn{1})); end
     wTag = sprintf('ESTIMATED (ROW E1-w, R89: OLS in the equation''s form under dynamic homogeneity, ex-2020Q1-2021Q4 (ROW RI.G), t %.2f, T %d; full-sample fit %+.4f, t %.2f)', tW, numel(yW), bWf, tWf);
 end
+% ⭐ ROW SP.W1 (R276, register §1.-909): lambda_w CALIBRATED at 0.14 (the ex-2020/21 OLS above is printed, not used) and a CPI-indexation leg
+% gamma_w*(pi_CPI(-1) - pibar)/100, re-estimated here every pilot by OLS in the same frame with lambda held (ex-2020Q1-2021Q4); adopted iff
+% positive and |t| >= 1.96, else ECB-BASE's 0.14. Homogeneity: au_w_anchor = 1 - lambda - gamma; au_w_prod_sr = 1 - lambda.
+lam_c = 0.14;
+xI = (100*(log(dbase.AU_PQ(rangeOLS-1).data) - log(dbase.AU_PQ(rangeOLS-2).data)) - dbase.AU_PIBAR(rangeOLS).data)/100;
+yI = dlw(rangeOLS) - nomW(rangeOLS) - impW - lam_c*(dlw(rangeOLS-1) - nomW(rangeOLS));
+kI = isfinite(yI) & isfinite(xI) & ~covW(:);
+gI = xI(kI) \ yI(kI); eI = yI(kI) - xI(kI)*gI; tI = gI / sqrt(((eI'*eI)/(nnz(kI) - 1))/(xI(kI)'*xI(kI)));
+if gI > 0 && abs(tI) >= 1.96, gam_w = gI; gTag = sprintf('ESTIMATED (ROW SP.W1, R276: OLS with lambda 0.14 held, ex-2020Q1-2021Q4, t %.2f, T %d)', tI, nnz(kI));
+else, gam_w = 0.14; gTag = sprintf('CALIBRATED at ECB-BASE''s 0.14 (ROW SP.W1, R276: the OLS %+.4f, t %.2f, is not adopted)', gI, tI); end
+port_w.au_w_pac_L1 = lam_c; port_w.au_w_anchor = 1 - lam_c - gam_w; port_w.au_w_prod_sr = 1 - lam_c; port_w.au_w_index = gam_w;
+for fn = {'au_w_pac_L1', 'au_w_anchor', 'au_w_prod_sr', 'au_w_index'}, set_param_value(fn{1}, port_w.(fn{1})); end
+wTag = sprintf('CALIBRATED 0.14 (ROW SP.W1, R276; the ex-2020Q1-2021Q4 OLS %+.4f, t %.2f; full-sample %+.4f, t %.2f)', bW, tW, bWf, tWf);
 port_ok = true;
 for fn = fieldnames(port_w)', port_ok = port_ok && abs(pval(fn{1}) - port_w.(fn{1})) < 1e-12; end
 
@@ -359,7 +372,8 @@ fprintf(fid, 'this block''s pibar indexation. The architecture kept here is prod
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_w_pac_L1', pval('au_w_pac_L1'), wTag);   % ROW E1-w (register 1.-605)
 anchor_test(fid, 'au_w_pac_L1', bW, tW, lambda_w, numel(yW), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'OLS under dynamic homogeneity; anchor: production lambda_w');   % ROW DB2.2
-fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));   % ROW E1-w (register 1.-605)
+fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
+fprintf(fid, '  %-24s = %+.10f   <- %s, on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)\n', 'au_w_index', pval('au_w_index'), gTag);   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)\n', 'au_w_kappa', pval('au_w_kappa'));
 fprintf(fid, '  %-24s = %+.10f   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)\n', 'au_pi_ss', pval('au_pi_ss'));

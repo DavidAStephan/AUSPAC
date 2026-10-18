@@ -69,8 +69,11 @@ SLACK = 1e-6   # the probe prints 6 decimals; a recomputation on rounded numbers
 # Phase N2), NOT a kill -- provided |dev@T - required| <= R96_CAP x tol, so the pin can absorb a tipped marginal row, never a blow-up.
 # ⛔ It reaches ONLY these arms x objects; every other new failure still KILLS. The cap (3x) is the agent's implementing safeguard.
 R96_ARMS = ('eps_pibar_au', 'eps_ustar_B', 'eps_i', 'eps_g')
+# ⚖ R278 (THE PRINCIPAL, 2026-10-18, register §1.-912, on SP.W1 with its T = 300 test attached): AU_IB (total business investment, the
+# flow of the family's AU_KB_NM / AU_K stocks) JOINS THE OBJECT LIST. Under SP.W1 HY eps_pibar_au AU_IB tipped -0.0117 -> -0.0126 at T = 200
+# on a non-monotone path; at T = 300 it PASSES on both models (clone -0.0011, record -0.0009). It inherits the caps (3x tol, R99).
 R96_OBJS = ('AU_G', 'AU_IG', 'AU_YER', 'AU_K', 'AU_KB_NM', 'AU_Q_NMK_L', 'AU_YSTAR_L', 'K_over_YSTAR', 'AU_HH_COR',
-            'AU_NFA_GDP', 'AU_X', 'RER')
+            'AU_NFA_GDP', 'AU_X', 'RER', 'AU_IB')
 R96_CAP = 3.0
 R96_OWNER = 'Phase N2 (R96 slow-mode family, register §1.-591)'
 # ⚖ R99 (THE PRINCIPAL's ruling, 2026-09-26, register §1.-614, STANDING_CLAUSES v23): R96's cap RE-BASED ON THE RECORD. A new family

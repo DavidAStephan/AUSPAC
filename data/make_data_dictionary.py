@@ -70,7 +70,8 @@ def build():
         return any(os.path.exists(os.path.join(ROOT, d, base)) for d in ('data', 'data/abs_rba', 'data/wdr_raw', 'auspac/data'))
     files = {b: r for b, r in files.items() if is_input(b)}
     for base in sorted(files):
-        writers = sorted(os.path.basename(p) for p, t in builders.items() if base in t and WRITE_RE.search(t))
+        writers = sorted(os.path.basename(p) for p, t in builders.items() if base in t and WRITE_RE.search(t)
+                         and not re.search(r'reads-only:[^\n]*' + re.escape(base), t))   # a builder may declare a file it only READS (a control)
         ddw = sorted(os.path.basename(p) for p, t in dd.items() if base in t and re.search(r'\.save\(|writetable|writematrix|save\(', t) and base in files and os.path.basename(p) in files[base])
         w = ', '.join(f'`{x}`' for x in writers) if writers else ('the blocks\' own `dbase.save` [inferred]' if base.startswith('dbase') else ('hand-maintained' if base in ('manual_data_quarterly.csv', 'labour_macro_series.csv') else '*no writer found*'))
         if base == 'labour_macro_series.csv': w = '`build_labour_macro_series.py` (row DB7.5)'

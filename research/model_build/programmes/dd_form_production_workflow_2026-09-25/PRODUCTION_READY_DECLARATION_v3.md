@@ -738,3 +738,20 @@ Principal's standing rule R272: history is the actual data; the model is calibra
 productivity-shock real exchange rate takes the class sign.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 28 — 2026-10-18: THE WAGE LAG CALIBRATED AT 0.14 AND A CONSUMER-PRICE INDEXATION LEG (ROW SP.W1; R276, R278); THE RECORD IS SPW1L1 (register §1.-913)
+
+**What changed.** The wage equation's own lag is CALIBRATED at ECB-BASE's 0.14 (R276; the Australian ex-pandemic estimate 0.142, t 1.72, rejects the
+ported 0.498) and the equation gains an indexation leg on last quarter's CPI inflation (ABS 6401), weight CALIBRATED at ECB-BASE's 0.14 by the rule fixed
+before the run (the estimate in the block's own frame 0.17, t 1.48; FR-BDF 2026 has 0.25). Dynamic homogeneity is kept: anchor weight 0.72, productivity
+0.86. One parameter added (au_w_index); joint blob 7189bbcc247f; 781 parameters. R278: total business investment (AU_IB) joins the R96 slow-mode family.
+
+**Evidence.** Clone: pilot, C1, P1, Check RC, PF leg (W3e witness 9.20e-3 vs the record's 8.88e-3, bar 1e-2), HY TIER 1, Check MF PASS; the mini tipped one
+non-family row (HY transitory inflation-anchor shock, AU_IB −0.0126 at T = 200), which passes at T = 300 on both models (−0.0011 / −0.0009) — R278. Landing
+battery SPW1L1 NO KILL: D0 OPEN, no new failure (5 family rows disclosed), D1, D2′, D3, D5 PASS, D4 disclosed; D2 25 / 24 / 24 (−1 / 0 / −1: the permanent
+terms-of-trade CPI y/y peak +0.102 in R0 and HY, 0.002 above the band's edge).
+
+**Effects.** The wage host's dominant root 0.87 → 0.94. GDP per +100 bp −0.27 / −0.32 / −0.33 (unchanged at two decimals); CPI y/y trough per +100 bp −0.09 / −0.12 / −0.12
+(unchanged); after a 10 % appreciation the CPI trough deepens −0.81 → −0.84 in all three regimes; §6.2 business investment −0.7329, GDP −0.3202. Disclosure 30 extended.
+
+**Verdict.** Amendment 10's verdict stands.

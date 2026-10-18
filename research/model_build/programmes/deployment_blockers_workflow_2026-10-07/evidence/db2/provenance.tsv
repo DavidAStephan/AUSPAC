@@ -1,4 +1,4 @@
-# provenance table | model 2ef81f8c0412 | generated from auspac_model_object.json (2026-10-18T13:57:11), block reports, auspac/ported/model_object.json, archive/au_pac.mod comments (read-only)
+# provenance table | model 7189bbcc247f | generated from auspac_model_object.json (2026-10-18T16:43:12), block reports, auspac/ported/model_object.json, archive/au_pac.mod comments (read-only)
 name	value	class	rule	data_dependent	ref_name	ref_value	ref_provenance	block_report_tags
 au_dwei_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
 au_tgm_res	0.5146111234838946	PORTED-BY-VALUE (unverified)	value equals SOME reference value (w_iad_ne_c): a renamed port OR a coincidence; the name is not verified	new				
@@ -427,7 +427,7 @@ au_vnm_y0	0.0358050145802933	LAUNCH/NORMALISATION	block report DERIVED tag	yes		
 au_w_F_ss	-7.0	PORTED	reference value match (w_F_ss)	no	w_F_ss	-7.0	REF-UNSTATED	fiscal_block_report.txt: production w_F_ss
 au_w_G_ss	-0.9	PORTED	reference value match (w_G_ss)	no	w_G_ss	-0.9	REF-UNSTATED	fiscal_block_report.txt: production w_G_ss
 au_w_N_ss	0.0	PORTED	reference value match (w_N_ss)	no	w_N_ss	0.0	REF-UNSTATED	fiscal_block_report.txt: production w_N_ss
-au_w_anchor	0.5021	LAUNCH/NORMALISATION	block report DERIVED tag	yes				wages_block_report.txt: derived: 1 - au_w_pac_L1 (dynamic homogeneity, gamma_w = 0) on AU_PIBAR/100  [%/q -> fraction]
+au_w_anchor	0.72	LAUNCH/NORMALISATION	block report DERIVED tag	yes				wages_block_report.txt: derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%/q -> fraction]
 au_w_bG_cit	0.2	PORTED	reference value match (w_bG_cit)	no	w_bG_cit	0.2	REF-CALIBRATED	fiscal_block_report.txt: production w_bG_cit
 au_w_bG_payg	0.47	PORTED	reference value match (w_bG_payg)	no	w_bG_payg	0.47	REF-CALIBRATED	fiscal_block_report.txt: production w_bG_payg
 au_w_c	0.55	PORTED	reference value match (w_c)	no	w_c	0.55	REF-UNSTATED	fiscal_block_report.txt: production w_c
@@ -437,6 +437,7 @@ au_w_hom	1.0	TYPED/SWITCH	exact 0/+-1	no
 au_w_ib	0.13	PORTED	reference value match (w_ib)	no	w_ib	0.13	REF-UNSTATED	fiscal_block_report.txt: production w_ib
 au_w_ib_m	0.21	PORTED	reference value match (w_ib_m)	no	w_ib_m	0.21	REF-UNSTATED	
 au_w_ih	0.06	PORTED	reference value match (w_ih)	no	w_ih	0.06	REF-UNSTATED	fiscal_block_report.txt: production w_ih
+au_w_index	0.14	CALIBRATED	block report tag	new				wages_block_report.txt: CALIBRATED at ECB-BASE's 0.14 (ROW SP.W1, R276: the OLS +0.1727, t 1.48, is not adopted), on diff(log(AU_PQ(-1
 au_w_kappa	289.8781	PORTED-BY-VALUE (unverified)	value equals SOME reference value (kappa_w): a renamed port OR a coincidence; the name is not verified	no				wages_block_report.txt: kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
 au_w_m	0.23	PORTED	reference value match (w_m)	no	w_m	0.23	REF-UNSTATED	
 au_w_m_e	0.05	PORTED	reference value match (w_m_e)	no	w_m_e	0.05	REF-UNSTATED	
@@ -444,8 +445,8 @@ au_w_m_ne	0.95	PORTED	reference value match (w_m_ne)	no	w_m_ne	0.95	REF-UNSTATED
 au_w_nm_g	0.577098	PORTED	reference value match (w_nm_g)	no	w_nm_g	0.577098	REF-UNSTATED	
 au_w_o_ar_L1	0.0276464356000408	ESTIMATED-AU	vintage diff: moved with the data, no R89 tag line (an estimator or a data-derived coefficient; see the block report)	yes				
 au_w_o_drift	0.008536178399213043	ESTIMATED-AU	vintage diff: moved with the data, no R89 tag line (an estimator or a data-derived coefficient; see the block report)	yes				
-au_w_pac_L1	0.4979	ESTIMATED-AU	vintage diff: moved with the data, no R89 tag line (an estimator or a data-derived coefficient; see the block report)	yes				wages_block_report.txt: lambda_w, ported (ROW E1-w/RI.G: ex-2020Q1-2021Q4 OLS +0.1424, t 1.72 < 1.96; full-sample fit +0.5148, t 6.50)
-au_w_prod_sr	0.5021	LAUNCH/NORMALISATION	block report DERIVED tag	yes				wages_block_report.txt: derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
+au_w_pac_L1	0.14	CALIBRATED	block report tag	yes				wages_block_report.txt: CALIBRATED 0.14 (ROW SP.W1, R276; the ex-2020Q1-2021Q4 OLS +0.1424, t 1.72; full-sample +0.5148, t 6.50)
+au_w_prod_sr	0.86	LAUNCH/NORMALISATION	block report DERIVED tag	yes				wages_block_report.txt: derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
 au_w_prod_tr	1.0	TYPED/SWITCH	exact 0/+-1	no				
 au_w_qn_ag	0.0213	PORTED	reference value match (w_qn_ag)	no	w_qn_ag	0.0213	REF-UNSTATED	
 au_w_qn_m	0.118	PORTED	reference value match (w_qn_m)	no	w_qn_m	0.118	REF-UNSTATED	

@@ -1,0 +1,40 @@
+SP.W1 CLONE START 10-18 15:15:37 | record blob 2ef81f8c041234f1c1a64baea6ea997fca2238c2 | swap total = 5120.00M  used = 3631.00M  free = 1489.00M  (encrypted)
+apply_SP_W1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spw1_clone/AUSPAC/auspac/blocks/wages.mod
+apply_SP_W1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spw1_clone/AUSPAC/auspac/blocks/wages.m
+---- 15:15:50 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob 7189bbcc247f65b30302a043094bbe5956b2cfce
+C1 var: added [] removed []
+C1 varexo: added [] removed []
+C1 parameters: added ['au_w_index'] removed []
+C1: PASS (only au_w_index added)
+P1: lambda 0.1400 anchor 0.7200 index 0.1400 sum 1.000000000000
+  wages block report (clone vs record):
+---- 15:18:54 recalibration + Check RC
+  S5 PASS: MUP -0.00293965685725, terminal market demand gap x100 +0.002166
+CHECK RC: PASS -- calibration fresh (model 50874d7835d7, 2026-10-18 15:21:24): YUP -0.034761179436, NADD 0.000178116901947; terminal AU_Y_GAP -0.002552 %, AU_U_GAP -0.000452 pp
+---- 15:24:52 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 9.20e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+PF leg: PASS (W3e true, HY TIER 1 PASS), Check MF PASS
+---- 15:54:15 mini in the clone
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 553 PASS, 11 FAIL, 0 ABSENT arm-regimes over 9 arms x 3 regimes
+   HY    eps_pibar_au   AU_IB                   Q(T/2)   -0.009528  Q(T-40)   -0.029806  Q(T)   -0.012599    FAIL MOVING
+   HY    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.012599    FAIL MOVING
+   HY    eps_pibar_au   RER                     Q(T/2)   -0.041733  Q(T-40)   -0.046339  Q(T)   -0.022738    FAIL MOVING HDEP
+   HY    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.022738    FAIL MOVING HDEP
+   MCE   eps_g          AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.011298    FAIL HDEP
+   MCE   eps_pibar_au   AU_G                    Q(T/2)   +0.093654  Q(T-40)   +0.014682  Q(T)   -0.000560    MOVING HDEP
+   MCE   eps_pibar_au   AU_HH_COR               Q(T/2)   +0.142052  Q(T-40)   +0.005462  Q(T)   -0.004789    MOVING HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.019400    FAIL HDEP
+   MCE   eps_pibar_au   AU_KB_NM                Q(T/2)   +0.266512  Q(T-40)   -0.015726  Q(T)   -0.035604    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.035604    FAIL MOVING HDEP
+   MCE   eps_pibar_au   AU_Q_NMK_L              Q(T/2)   +0.099719  Q(T-40)   +0.009909  Q(T)   -0.002323    MOVING HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.012674    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.073055    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.036619  Q(T-40)   -0.034317  Q(T)   -0.018785    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.018785    FAIL MOVING HDEP
+SP.W1 CLONE END 15:58:36

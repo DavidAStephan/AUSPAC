@@ -106,6 +106,7 @@ AU_PI_M
 AU_DPCOM
 AU_PROD_LAB   // ROW 11.26 (R63): [superseded] AU_PROD_TR, trend output per head incl. capital deepening
 AU_PIBAR
+AU_PQ      // ROW SP.W1 (R276): the CPI, read by the indexation leg
 AU_IB_M
 AU_DLN_KM
 res_AU_W
@@ -123,6 +124,7 @@ au_w_prod_sr
 au_w_kappa
 au_pi_ss
 au_w_anchor
+au_w_index   // ROW SP.W1 (R276): consumer-price indexation
 au_w_rw_gap
 au_w_hom
 au_w_prod_tr
@@ -140,6 +142,7 @@ au_w_prod_sr = 0.5021;
 au_w_kappa  = 289.8781;
 au_pi_ss    = 0.625;
 au_w_anchor  = 0.5021;
+au_w_index   = 0;
 au_w_rw_gap  = 0.03;
 
 au_w_o_drift      = 0.008;
@@ -241,6 +244,7 @@ model;
   [name='AU_WAGE_PC']
   diff(log(AU_W)) = au_w_pac_L1*diff(log(AU_W(-1)))
   + au_w_anchor*AU_PIBAR/100
+  + au_w_index*diff(log(AU_PQ(-1)))   // ⭐ ROW SP.W1 (R276, §1.-909): CPI indexation gamma*(pi_CPI(-1))/100 with au_w_anchor = 1-lambda-gamma (homogeneity)
   + au_w_prod_sr*diff(AU_PROD_LAB)   // ROW 11.26: production's (1-lambda_w)*dln_prod on the LABOUR-AUGMENTING trend
   - au_w_kappa*(AU_PV_U/100)
   - au_w_rw_gap*diff(AU_RW_L(-1))
