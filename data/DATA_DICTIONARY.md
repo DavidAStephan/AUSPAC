@@ -18,14 +18,14 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_tax_rate.py`, `prepare_household_income.m` |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_l2_data_extras.m` |
+| `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m` |
 | `A2303940R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `fiscal.m`, `prepare_household_income.m` |
 | `A2303730T` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_domestic_deflators.m`, `prepare_trade_price_data.m` |
 | `A2303726A` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_domestic_deflators.m` |
 | `A2303727C` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_domestic_deflators.m` |
 | `8093745` | Q | `abs_6457_epi_ores_coal.csv` (sdmx_index) | 1990-01..2026-01 | *no reader found by name* |
 | `8093751` | Q | `abs_6457_epi_ores_coal.csv` (sdmx_index) | 1990-01..2026-01 | *no reader found by name* |
-| `GRCPAIAD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `prepare_trade_price_data.m` |
+| `GRCPAIAD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_real_commodity_q.py`, `prepare_trade_price_data.m` |
 | `115524` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
 | `20001` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
 | `40055` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
@@ -149,24 +149,24 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `labo_emp_mining` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | *no reader found by name* |
 | `labo_hrs_mining` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | *no reader found by name* |
 | `A2303801R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
-| `A2303729J` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_trade_price_data.m` |
-| `GRCPAIUSD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | *no reader found by name* |
+| `A2303729J` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_trade_price_data.m` |
+| `GRCPAIUSD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_real_commodity_q.py` |
 | `labo_emp_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_emp_total` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_hrs_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_hrs_total` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
-| `A2303728F` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_trade_price_data.m` |
+| `A2303728F` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_trade_price_data.m` |
 | `A2303739L` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303769A` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303773T` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303799R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303803V` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2304080V` | Q | `abs_rba/abs_5206_vol.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_trade_price_data.m` |
-| `6013004` | Q | `abs_6457_mpi_fuels.csv` (sdmx_index) | 1981-07..2026-01 | *no reader found by name* |
+| `6013004` | Q | `abs_6457_mpi_fuels.csv` (sdmx_index) | 1981-07..2026-01 | `build_expenditure_deflators_q.py` |
 | `A2302914T` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2323360T` | Q | `abs_rba/abs_5206_taxes.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 
-38 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
+40 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
 
 ## B. Derived and hand-maintained files the dd model reads directly
 
