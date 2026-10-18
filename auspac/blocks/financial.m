@@ -278,7 +278,10 @@ port_f = struct( ...
     ... % ⚠ THE BRIDGE IS NAMED, NOT A BARE 100: the two-class doctrine forbids an implicit rescale.
     ... % S_BRIDGE_PI is set from the same constant the FX block uses and control C-85 asserts they
     ... % agree to 1e-12, so the two copies cannot drift.
-    'au_s_pi',            pprod('alpha_s_pi') * S_BRIDGE_PI);   % au_pac.mod:2877, the DIFFERENTIAL leg
+    'au_s_pi',            0.002 * S_BRIDGE_PI);   % ⭐ ROW SP.P6b (R275, §1.-907): CALIBRATED 0.2 -- inside the F15 95 % interval -2.11..+0.23 and the
+    ... % R0 window [0.1, 0.5] where the efficiency and cost-push RER class signs both hold; the real-rate-UIP stand-in. [superseded 2026-10-18, row SP.P6b] ROW SP.P6 (R273, §1.-902): ZERO -- on the actual REAL TWI (F15) the leg is -0.94 (t -1.57) and
+    ... % the ported alpha_s_pi x 100 = +1 is rejected (t -3.25); a nominal-PPP differential has no place in a REAL-rate law. [superseded 2026-10-18,
+    ... % row SP.P6] pprod('alpha_s_pi') * S_BRIDGE_PI, au_pac.mod:2877, the DIFFERENTIAL leg
 fn_f = fieldnames(port_f);
 for k = 1:numel(fn_f), set_param_value(fn_f{k}, port_f.(fn_f{k})); end
 fworst = 0; fname = '';

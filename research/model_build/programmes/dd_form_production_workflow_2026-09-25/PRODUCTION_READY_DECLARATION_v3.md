@@ -721,3 +721,20 @@ OPEN no new failure (MCE eps_pibar_au AU_G healed), D1, D2′, D3 (two regained)
 sign); GDP per +100 bp −0.28 / −0.33 / −0.34. The housing user cost is now reporting-only. Disclosure 34 extended.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 27 — 2026-10-18: THE CORE PRICE AND THE EXCHANGE RATE RUN ON ACTUAL DATA (ROWS SP.P3, SP.P6, SP.P6b; R267–R275); THE RECORD IS SPP6BL1 (register §1.-908)
+
+**What changed.** AU_PQ_NM's history is the market-sector GVA deflator built from ABS 5204 annual current-price GVA benchmarked on 5206 volumes
+(`data/au_industry_deflators_q.csv`), replacing the domestic-final-demand deflator §1.-245(7) had ruled a permanent substitute. AU_S_GAP's history is
+the RBA real trade-weighted index (F15), replacing the nominal TWI. The exchange-rate law's inflation-differential leg au_s_pi is CALIBRATED at 0.2
+(the reference's +1 rejected on the real TWI; 0.2 inside the estimate's 95 % interval and the class-sign window). The price speeds stay ported (their
+estimate on the new history, EC 0.08, was killed at landing and reverted); the wage lag reverts to the ported 0.498 (its estimate 0.142, t 1.72).
+Principal's standing rule R272: history is the actual data; the model is calibrated or re-specified to fit it.
+
+**Evidence.** Clones and batteries: SPP4L1 and SPP3L1 killed (D0/D3, D3), SPP6L1 killed (D3, the cost-push RER), SPP6BL1 NO KILL. D2 26 / 24 / 25
+(+2 / 0 / +2); four pinned LR rows healed.
+
+**Effects.** GDP per +100 bp −0.27 / −0.32 / −0.33; CPI y/y −0.09 / −0.12 / −0.12 (R0 just short of the RBA comparator range, disclosed); the
+productivity-shock real exchange rate takes the class sign.
+
+**Verdict.** Amendment 10's verdict stands.

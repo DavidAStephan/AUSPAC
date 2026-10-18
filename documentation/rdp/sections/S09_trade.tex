@@ -248,13 +248,16 @@ The exchange-rate law is the reference's modified uncovered-interest-parity (UIP
 %
 where $\gap{\pi}_t$ and $\gap{\pi}^{us}_t$ (\texttt{AU\_PI\_GAP}, \texttt{AU\_PI\_US\_GAP}) are the domestic and US inflation gaps.
 Higher expected domestic rates and a commodity price above trend appreciate the currency. A positive inflation differential
-depreciates it (the relative-PPP leg), and an external position above its anchor appreciates it. The persistence
+depreciates it, the model's stand-in for the real-rate channel (higher inflation lowers the real rate), and an external position above
+its anchor appreciates it. The persistence
 \texttt{au\_s\_rho} $= 0.775$ is ported. The block report prints a native fit of $0.935$ as a comparator, with no test. The UIP
 loading \texttt{au\_s\_uip} $= 0.0185$ is the reference's calibrated value, disclosed as calibrated there and here, with no
 Australian identification (disclosures~18 and~32). The commodity loading \texttt{au\_s\_tot} $= 3$ is the reference's closed
 coefficient carried through the unit bridges between the fraction-class commodity gap and the per-cent-class exchange-rate gap. The
-inflation-differential loading \texttt{au\_s\_pi} $= 1$ ports the reference's differential leg, with both halves the reference's
-own objects. The NFA loading \texttt{au\_s\_nfa} $= 1.125\times10^{-4}$ is $1-\rho_s$ times $5.0\times10^{-4}$, the point estimate of
+inflation-differential loading \texttt{au\_s\_pi} $= 0.2$ is CALIBRATED (row SP.P6b, ruling R275): on the real trade-weighted
+index the leg estimates at $-0.94$ ($t = -1.57$) and the reference's $+1$ is rejected; $0.2$ lies inside the estimate's 95 per cent
+interval and in the range where the exchange rate's responses to a productivity gain and to a cost-push shock both take the class's
+sign. The reference's $+1$ made a productivity gain appreciate the real rate. The NFA loading \texttt{au\_s\_nfa} $= 1.125\times10^{-4}$ is $1-\rho_s$ times $5.0\times10^{-4}$, the point estimate of
 the reference's direct comparator (a long-run loading of 0.050, standard error 0.050), CALIBRATED: the NFA gap is identically zero on the
 model's history, so its own data cannot identify the coefficient. The comparator's interval holds the reference's 0.084 and zero
 as well; zero was measured and fails the long-run neutrality rows (register \S1.-801, row RI.J). The law has no long-rate leg: the reference's real long-rate differential was ported and reverted on two walls
@@ -309,9 +312,9 @@ with \texttt{au\_lambda\_ppp} $= 0.0937$ ported, and $p^{cm,f}_t$ (\texttt{AU\_P
 This makes $\trend{s}_t$ the level towards which the price-deflated real rate $rer^{pq}_t$ converges. $\gap{s}_t$ is the gap state
 that moves the nominal rate on top of it. Two consequences are disclosed. First, a scenario that conditions the exchange rate
 conditions the real gap state $\gap{s}_t$, not a nominal path. Under a long hold of $\gap{s}$ the price-deflated real rate decays
-back within the window while exports respond to the state (disclosure~14; ruling R165). Second, on history $\gap{s}_t$ is measured
-by the demeaned \emph{nominal} trade-weighted index, because the database carries no foreign price level from which to build a real
-one (the block report's object-mismatch note).
+back within the window while exports respond to the state (disclosure~14; ruling R165). Second, on history $\gap{s}_t$ is the demeaned
+\emph{real} trade-weighted index the Reserve Bank publishes (table F15), since row SP.P6; until then it was the nominal index, an object
+mismatch the block report disclosed.
 
 %% =========================================================================
 \subsection{Commodity prices}

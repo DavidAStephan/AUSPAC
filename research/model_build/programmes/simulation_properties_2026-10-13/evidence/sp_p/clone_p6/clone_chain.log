@@ -1,0 +1,57 @@
+SP.P6 CLONE START 10-18 11:38:23 | record blob bd4c3f830b59bb62f4a7e662ded584c784ddf275 | swap total = 5120.00M  used = 3558.44M  free = 1561.56M  (encrypted)
+apply_SP_P6: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spp6_clone/AUSPAC/auspac/data/build_dbase.m
+apply_SP_P6: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spp6_clone/AUSPAC/auspac/blocks/financial.m
+---- 11:38:35 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob 2542ec494c63320adfe20ca5cd365c8314685920
+C1: PASS (no declaration change)
+P1: PASS (au_s_pi 0 in the joint)
+  financial block report (clone vs record):
+3c3
+<     au_s_rho native +0.935317  ported +0.775000
+---
+>     au_s_rho native +0.973085  ported +0.775000
+  prices block report (clone vs record):
+4,8c4,8
+<   au_ecm_pac_pq  native +0.0000000001   ported +0.2577000000   ratio 3052276893.692x
+<   au_pq_pac_L1   native +0.1099853216   live +0.3037000000
+<   au_pq_ulc_sr   native +0.0186522795   ported +0.3488000000
+<   ANCHOR TEST au_ecm_pac_pq          native +0.000000  s.e. 0.020432  anchor +0.257700  t vs anchor -12.61  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+<   ANCHOR TEST au_pq_pac_L1           native +0.109985  s.e. 0.183988  anchor +0.303700  t vs anchor  -1.05  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---
+>   au_ecm_pac_pq  native +0.0000000031   ported +0.2577000000   ratio 83740005.020x
+>   au_pq_pac_L1   native +0.1144306826   live +0.3037000000
+>   au_pq_ulc_sr   native +0.0201278066   ported +0.3488000000
+>   ANCHOR TEST au_ecm_pac_pq          native +0.000000  s.e. 0.020431  anchor +0.257700  t vs anchor -12.61  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+>   ANCHOR TEST au_pq_pac_L1           native +0.114431  s.e. 0.184367  anchor +0.303700  t vs anchor  -1.03  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---- 11:41:27 recalibration + Check RC
+  S5 PASS: MUP -0.00293066696733, terminal market demand gap x100 +0.002166
+CHECK RC: PASS -- calibration fresh (model b245548fbcd8, 2026-10-18 11:43:52): YUP -0.0347618648584, NADD 0.000176752895252; terminal AU_Y_GAP -0.002553 %, AU_U_GAP -0.000451 pp
+---- 11:46:41 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 8.82e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+PF leg: PASS (W3e true, HY TIER 1 PASS), Check MF PASS
+---- 12:10:32 mini in the clone
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 487 PASS, 8 FAIL, 0 ABSENT arm-regimes over 8 arms x 3 regimes
+   MCE   eps_g          AU_G                    req  +0.000000  tol 0.010000   Q(T)   -0.011743    FAIL HDEP
+   MCE   eps_pibar_au   AU_IG                   req  +0.000000  tol 0.010000   Q(T)   -0.010277    FAIL HDEP
+   MCE   eps_pibar_au   AU_K                    req  +0.000000  tol 0.010000   Q(T)   -0.029058    FAIL HDEP
+   MCE   eps_pibar_au   AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.055607    FAIL HDEP
+   MCE   eps_pibar_au   AU_YSTAR_L              req  +0.000000  tol 0.010000   Q(T)   -0.010074    FAIL HDEP
+   MCE   eps_pibar_au   K_over_YSTAR            req  +0.000000  tol 0.010000   Q(T)   -0.018984    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   +0.092130    FAIL HDEP
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.037547  Q(T-40)   -0.034998  Q(T)   -0.019005    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.019005    FAIL MOVING HDEP
+---- 12:15:10 R0 knock-out on the clone
+
+control (ported: rho 0.775, a_pi 1)
+   eps_eff_bar    RER  +0.0247 (Q10) lead  +0.0105 Q12  +0.0243 | GDP +0.7995 | PI_GAP -0.0692
+   eps_i          RER  -0.4877 (Q 7) lead  -0.4191 Q12  -0.3435 | GDP -0.2698 | PI_GAP -0.0223
+   eps_s          RER  -9.5308 (Q 1) lead  -9.5308 Q12  -0.5174 | GDP -0.8707 | PI_GAP -0.4469
+   eps_tot_perm   RER  -2.1004 (Q40) lead  -1.8400 Q12  -1.5127 | GDP +0.2965 | PI_GAP +0.0952
+   eps_pibar_au   RER  +0.1453 (Q32) lead  +0.0045 Q12  +0.0527 | GDP +0.3453 | PI_GAP -0.2403
+
+SP.P6 CLONE END 12:17:07

@@ -31,11 +31,12 @@ visible factor $1/100$ or $100$ in the equations, as it does in the model.
 
 \paragraph{The observable.}
 The host is the non-mining market VA price, $P^{Q}_{nm}$ (\texttt{AU\_PQ\_NM}). The Australian Bureau of Statistics publishes quarterly
-industry value added in chain volumes only, so no quarterly non-mining VA deflator can be formed; the model's series is the implicit
-price deflator of domestic final demand \citep{abs2024na}, a ruled and permanent substitute. It is an expenditure deflator rather than
-a value-added price, and the two differ by the import-price wedge that no quarterly Australian series closes. The substitute was
-chosen over the CPI and the GDP deflator because a domestic absorption deflator strips the export-price movements of the terms of
-trade. Write $p_t \equiv \ln P^{Q}_{nm,t}$ and $\pi^{Q}_t \equiv 100\,\Delta p_t$.
+industry value added in chain volumes only, so the model builds its own: annual current-price industry value added (ABS 5204) is
+benchmarked to the quarterly chain volumes (ABS 5206) by Denton's method with the GDP deflator as the within-year indicator, and the
+market-sector deflator is current-price over chain-volume value added for GVA less mining, agriculture, the non-market industries and
+ownership of dwellings (\texttt{data/au\_industry\_deflators\_q.csv}; the last four quarters are extrapolated until the annual
+accounts catch up). Until rows SP.P3 and SP.P6 the series was the domestic-final-demand deflator, an expenditure price that carries the
+import-price wedge; the model now uses the value-added price it describes (ruling R272: history is the actual data). Write $p_t \equiv \ln P^{Q}_{nm,t}$ and $\pi^{Q}_t \equiv 100\,\Delta p_t$.
 
 \paragraph{The target: the price-level path.}
 The trend component of the target is built from a cumulated inflation gap. Let $\pi^{ss}$ (\texttt{au\_piss\_au}, $0.625$ per cent a
@@ -120,7 +121,7 @@ belief-equation coefficients are the reference's auxiliary-equation values.\foot
 (unverified)' because their names differ from the reference's, while the block report names the source parameter of each; it leaves the
 demand and user-cost legs unclassified, and classes the belief equation's output-gap loading as calibrated.} The two cost legs
 originate in the reference's CES factor-price frontier, whose non-mining substitution elasticity was itself identified against the
-domestic-final-demand deflator. The demand leg is calibrated: the Australian estimate is wrong-signed and not significant, in the
+domestic-final-demand deflator, the history used until row SP.P3. The demand leg is calibrated: the Australian estimate is wrong-signed and not significant, in the
 reference's estimation and in the dd block's own fit, so the leg takes FR-BDF's output-gap coefficient of $0.09$ in its VA-price
 equation \citep[Table 4.4.3]{lemoine2019frbdf}, divided by the non-mining share because the model's demand gap is share-weighted
 (disclosure 3).\footnote{Row DH4 (register §1.-673).}
@@ -157,7 +158,11 @@ threshold of $|t| \geq 1.96$. Source: \texttt{auspac/blocks/prices\_block\_repor
 \end{table}
 
 \paragraph{What the data say about the speed.}
-The anchor test is unambiguous. Fitted freely on 1996Q2--2026Q2, the error-correction speed degenerates to zero (s.e.\ $0.012$), and
+On the value-added price history a PAC-consistent profile, which re-mints the expectation at every candidate speed, identifies the
+error-correction speed at 0.08 (95 per cent interval 0.04 to 0.12, excluding 2020--21) and rejects the carried 0.2577 (likelihood ratio
+55); the estimate was not adopted because, landed with the new history, it reversed the exchange rate's response to a productivity gain
+and left a slow net-foreign-asset row unconverged at the horizon (register \S1.-894, \S1.-897), so the carried speeds remain and the
+rejection is disclosed (disclosure 30). On the earlier DFD history the anchor test was unambiguous. Fitted freely on 1996Q2--2026Q2, the error-correction speed degenerates to zero (s.e.\ $0.012$), and
 the carried value $0.2577$ is rejected with a $t$-statistic of $-20.9$ against it. The same fit puts the unit-labour-cost leg at
 $-0.12$, rejecting the carried $0.3488$, and the momentum lag at $0.78$, not distinguishable from the carried $0.30$. No error-correction
 speed in the model is identified on Australian data in the dd form (disclosure 30); the carried speeds are kept under the model's

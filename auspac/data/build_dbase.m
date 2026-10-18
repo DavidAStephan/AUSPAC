@@ -222,7 +222,13 @@ AU_PQ  = T.au_cpi;
 % AU_X/AU_M/AU_G and the TWI, all BELOW this line. Shadowing it here would have handed those
 % four reads a table with no such columns. Caught before the first run; named PDEF instead.
 PDEF     = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'au_domestic_deflators_q.csv')), 'au_domestic_deflators_q.csv');
-AU_PQ_NM = align_on(qkey(PDEF.date), PDEF.dfd_ipd, mk);   % index, same class as AU_PQ (au_cpi)
+% ⭐ ROW SP.P3 (R267, register §1.-891): the history is the MARKET-SECTOR GVA DEFLATOR (data/au_industry_deflators_q.csv `defl_market`, built by
+% data/build_industry_deflators_q.py from ABS 5204 Table 5 annual current-price GVA, Denton-benchmarked on 5206 quarterly volumes x the GDP IPD;
+% 2023-24 = 100) -- a VALUE-ADDED price, so the import-price wedge disclosed above is gone. [superseded 2026-10-18, row SP.P3] the DFD deflator.
+IND_DEFL = readtable(fullfile(root, '..', '..', 'data', 'au_industry_deflators_q.csv'), 'TextType', 'string');
+kq_pq = str2double(extractBefore(IND_DEFL.date, 5))*4 + str2double(extractAfter(IND_DEFL.date, 5)) - 1;   % the same key as qkey: year*4 + quarter-1
+AU_PQ_NM = align_on(kq_pq, IND_DEFL.defl_market, mk);   % index, same class as AU_PQ (au_cpi)
+assert(sum(isfinite(AU_PQ_NM)) > 100, 'build_dbase ROW SP.P3: the market GVA deflator covers only %d panel quarters', sum(isfinite(AU_PQ_NM)));
 % ROW IG7a (register 1.-568): real household labour income = COE deflated by the CONSUMPTION DEFLATOR (the principal's ruling 1.-557(3)), whose
 % history is the ABS 5206 T5 household final consumption implicit price deflator A2303940R (SA, 2023-24 = 100), read through get_series.
 % build_sector_layer.m makes the model's consumption deflator equal it on history (AU_PADJ_C), so the identity holds exactly there.
@@ -914,7 +920,15 @@ fprintf('  mean growth %.4f%%/q vs raw absorption %.4f%%/q over %d common quarte
 % as AU_I_GAP (percent/quarter, demeaned), and the exchange rate in production's own
 % sign convention.
 AU_I10Y_GAP = i_10y_q - mean(i_10y_q, 'omitnan');
-twi         = align_on(qkey(P.date), P.FXRTWI_full, mk);
+% ⭐ ROW SP.P6 (R272/R273, register §1.-902): the history is the ACTUAL REAL TWI (RBA F15 FRERTWI, the TWI adjusted for relative consumer price
+% levels), read raw from data/abs_rba/rba_f15_real_exchange.csv -- the model reads AU_S_GAP as the REAL exchange rate. [superseded 2026-10-18,
+% row SP.P6] the NOMINAL TWI P.FXRTWI_full (the object mismatch disclosed in this file's header).
+f15_txt = fileread(fullfile(root, '..', '..', 'data', 'abs_rba', 'rba_f15_real_exchange.csv'));
+f15_tok = regexp(f15_txt, '(?m)^(\d{2})/(\d{2})/(\d{4}),([0-9.]+)', 'tokens');
+f15_d = datetime(cellfun(@(c) str2double(c{3}), f15_tok), cellfun(@(c) str2double(c{2}), f15_tok), cellfun(@(c) str2double(c{1}), f15_tok));
+f15_v = cellfun(@(c) str2double(c{4}), f15_tok);
+twi         = align_on(qkey(f15_d(:)), f15_v(:), mk);
+assert(sum(isfinite(twi)) > 100, 'build_dbase ROW SP.P6: the F15 real TWI covers only %d panel quarters', sum(isfinite(twi)));
 ln_twi      = 100*log(twi);
 AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
 

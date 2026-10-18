@@ -1,0 +1,28 @@
+SP_P6 T0 | F15 real TWI 1970Q2..2026Q2 | dbase_updated.mat (the live model) | corr(S_real, S_nominal-history) 0.928
+law: S = rho*S(-1) - a_uip*100*PV_I_UIP - a_tot*(PCOM - PCOM_BAR) + a_pi*(PI_GAP - PI_US_GAP) + c   (ported: rho 0.775, a_uip 0.0185, a_tot 3, a_pi 1)
+
+=== REAL TWI (F15) -- the actual data | ex-2020/21 (PRIMARY) | 1993Q3..2026Q2 (T 132) | resid sd 3.407
+   rho      +0.9804 (se 0.0191; t vs 0 +51.24; ported +0.7750, t vs ported +10.74)
+   a_uip    -3.3663 (se 1.2366; t vs 0  -2.72; ported +0.0185, t vs ported  -2.74)
+   a_tot    -0.0000 (se nan; t vs 0   +nan; ported +3.0000, t vs ported   +nan)
+   a_pi     -0.9394 (se 0.5971; t vs 0  -1.57; ported +1.0000, t vs ported  -3.25)
+
+=== REAL TWI (F15) -- the actual data | full sample | 1993Q3..2026Q2 (T 132) | resid sd 3.506
+   rho      +0.9789 (se 0.0190; t vs 0 +51.58; ported +0.7750, t vs ported +10.75)
+   a_uip    -3.0209 (se 1.2059; t vs 0  -2.51; ported +0.0185, t vs ported  -2.52)
+   a_tot    -0.0000 (se 0.0000; t vs 0  -2.63; ported +3.0000, t vs ported -35500677918105128.00)
+   a_pi     -0.8592 (se 0.5379; t vs 0  -1.60; ported +1.0000, t vs ported  -3.46)
+
+=== NOMINAL TWI (the model's current history) | ex-2020/21 (PRIMARY) | 1993Q3..2026Q2 (T 132) | resid sd 3.481
+   rho      +0.9469 (se 0.0281; t vs 0 +33.73; ported +0.7750, t vs ported  +6.12)
+   a_uip    -2.4770 (se 1.2621; t vs 0  -1.96; ported +0.0185, t vs ported  -1.98)
+   a_tot    +0.0000 (se nan; t vs 0   +nan; ported +3.0000, t vs ported   +nan)
+   a_pi     -0.5347 (se 0.6112; t vs 0  -0.87; ported +1.0000, t vs ported  -2.51)
+
+=== NOMINAL TWI (the model's current history) | full sample | 1993Q3..2026Q2 (T 132) | resid sd 3.597
+   rho      +0.9426 (se 0.0279; t vs 0 +33.73; ported +0.7750, t vs ported  +6.00)
+   a_uip    -2.0458 (se 1.2357; t vs 0  -1.66; ported +0.0185, t vs ported  -1.67)
+   a_tot    +0.0000 (se 0.0000; t vs 0   +nan; ported +3.0000, t vs ported   -inf)
+   a_pi     -0.3547 (se 0.5523; t vs 0  -0.64; ported +1.0000, t vs ported  -2.45)
+
+SP_P6 T0: DONE

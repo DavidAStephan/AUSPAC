@@ -1,0 +1,25 @@
+SP.P4 LIVE START 09:08:13 | record blob f81e1a31c3aa34e62c641a381ecfdb2c52ff2236 | swap total = 4096.00M  used = 3294.44M  free = 801.56M  (encrypted)
+apply_SP_P3: edited /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+apply_SP_P4: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+apply_SP_P4: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/pf_termpe.m
+---- 09:08:13 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 192825dc73c1f2d414697824b33131f33184beaa (clone 192825dc73c1)
+au_ecm_pac_pq = 0.08;
+au_pq_pac_L1 = 0;
+---- 09:11:21 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=192825dc73c1f2d414697824b33131f33184beaa  generated=2026-10-18T09:11:26  head=2c2dcd1
+---- 09:11:26 recalibration (live) + Check RC
+  S5 PASS: MUP -0.0093604144843, terminal market demand gap x100 +0.002103
+CHECK RC: PASS -- calibration fresh (model 5a9804c0d6cf, 2026-10-18 09:13:39): YUP -0.0207567127255, NADD 0.000177030962507; terminal AU_Y_GAP -0.003663 %, AU_U_GAP +0.000088 pp
+---- 09:16:41 LANDING BATTERY SPP4L1 | swap total = 5120.00M  used = 4217.94M  free = 902.06M  (encrypted)
+BATTERY KEY 8e3715cd40b3526bc70aac70e4a8304f7052e126 (195 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPP4L1.keyfiles)
+  D0: FAIL (KILL) -- 1 new failure(s)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: FAIL (KILL) -- 1 NEWLY LOST sign(s)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0; D3
+SP.P4 LIVE END 10:04:43
