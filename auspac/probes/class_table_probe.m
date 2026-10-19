@@ -86,6 +86,10 @@ global M_ options_
 allpass = true;
 T = 200; W = 160;   % T = solved horizon; W = the INNER WINDOW an extremum may be quoted from (§1.-350)
 
+% ⭐ ROW LS1 (R284, register §1.-921): CT_REGIMES=R0 is the ROW SCREEN's R0 critical-response panel -- the R0 column only, written to its OWN report;
+% the record's class_table_report.txt is never opened in this mode, and no PF/HY solve runs (the script returns after the R0 column).
+ct_r0only = strcmp(getenv('CT_REGIMES'), 'R0');
+if ct_r0only, report = fullfile(root, 'probes', 'class_table_r0_screen.txt'); end
 fid  = fopen(report, 'w');
 frep = @(varargin) fprintf(fid, varargin{:});
 frep('AUSPAC CLASS TABLE PROBE -- ROW 9 (ledger 5.2, register), tag L48P, PROBE-ONLY.\n');
@@ -261,6 +265,18 @@ for k = 1:nA
     end
 end
 
+if ct_r0only   % ROW LS1: the screen's dump, keyed as the full report's headers (cert + arm) and leg names
+    frep('CLASS TABLE R0 SCREEN (CT_REGIMES=R0, ROW LS1): the R0 column only, T = %d; MCE and HY NOT RUN\n', T);
+    for k = 1:nA
+        sh = ARMS(k); fk = field_key(sh); if SKIP(k), continue, end
+        for j = 1:nL
+            cname = LEGNAMES{j}; if ~isfield(R0.(fk), cname), continue, end
+            v = R0.(fk).(cname);
+            frep('R0SCREEN | %s%s | %s | %+.6f | %d | %+.6f | %d\n', sh.cert, sh.arm, cname, v.val, v.q, v.lead, v.leadq);
+        end
+    end
+    frep('CLASS TABLE R0 SCREEN: DONE\n'); fclose(fid); return
+end
 % ================================================================ THE PF COLUMN (per arm/leg)
 S0 = pf_exhibit_setup(T);
 frep('PF SETUP (pf_exhibit_setup, default shk): %d PAC hosts, beta=%.4f, PESTAR derived once at 2T=%d\n\n', ...

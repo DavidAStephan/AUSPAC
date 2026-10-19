@@ -112,3 +112,14 @@ need (≈ 30 min of PF/HY solves at T = 200/400), and the only lever left is the
 3. Exhibits are tiered: landing set + sentinel with T2; everything at T3.
 4. One MATLAB at a time, nothing else open, swap noted in the log; batteries overnight under `caffeinate`.
 5. A tier never removes a wall; a lean tier says what it did NOT run, in its own token (the mini's precedent).
+
+## 7. Tier S — the ROW SCREEN, and batched landings (ROW LS1, R284, register §1.-921; 2026-10-19)
+`zsh auspac/run_screen.sh <label>` in a row's clone after its apply (and its own C1/P1): S1 pilot + gate, S3 recalibration + Check RC, S4 the R0 critical-
+response panel (`CT_REGIMES=R0` class table → `auspac/aux/class_table_diff.py`: sign / band / > 10 % moves against the record's R0 column), S5 the R0 LR mini
+(9 arms), S6 export + `pf_gates_auspac` ALONE (`probes/run_pf_gates_only.m`; W1–W3, W3E-R with the per-host witness, the controls) + Check MF. **Measured on
+the record (controls C-LS1..5, PREREG_LS1.md): 27 min without the pilot** (recalibration 5–12, R0 panel 4, LR 1, gates alone 9–10), ≈ 30 with it; the R0 panel
+is null on the record (208 cells), the gates-only witness reproduces the battery's to every printed digit, and the record's class table is untouched.
+**Not run by S** (its token says so): the MCE/HY class table, the MCE monetary and HY exhibits, pf_phase0/phase2 (LEG C; the gate's phase-2 precondition reads
+the record's report from disk), LR in MCE/HY, the examples. **Batch rule (R284):** screened rows land PROVISIONAL; ONE landing battery + examples + hand acts
+per batch of ≤ 3 rows (or per session); a batch kill is bisected with the rows' screens; a single-row landing, when the principal asks, runs its battery in
+the clone and syncs the tree.

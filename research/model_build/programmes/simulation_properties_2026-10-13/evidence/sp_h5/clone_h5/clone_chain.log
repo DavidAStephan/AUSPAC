@@ -1,0 +1,55 @@
+SP.H5 CLONE START 10-19 18:18:25 | record blob 664db2d23bafd6fde66fcd6f23e7b97bff96e02c | swap total = 4096.00M  used = 3025.38M  free = 1070.62M  (encrypted)
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/data/build_dbase.m
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/simulation/identities/endogenous.inc
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/simulation/identities/exogenous.inc
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/simulation/identities/model.inc
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/blocks/mining.mod
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/blocks/mining.m
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/blocks/financial.mod
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/blocks/financial.m
+apply_SP_H5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph5_clone/AUSPAC/auspac/blocks/fiscal.m
+---- 18:18:47 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob ec19c2c2957a17f4ccebf542e815b72360b2194f
+C1 var: added ['AU_PCOM_AUD_BAR', 'AU_PCOM_AUD_L'] removed []
+C1 varexo: added ['AU_XUSD_W'] removed []
+C1 parameters: added ['au_pcom_aud_norm'] removed []
+C1: PASS (only the H5 set added)
+P1 AU_PCOM_L = real US$ (csv): max 0.00e+00 on 134 q
+P1 A$ identities on history: L 0.00e+00 (134 q), BAR 1.11e-16 (134 q)
+P1 launch AU_S_BAR    : record -14.1802 -> clone -3.8334
+P1 launch AU_GNI_GAP  : record +7.2448 -> clone +1.2409
+P1 launch AU_NFA_BAR  : record -115.5008 -> clone -66.0403
+P1 launch AU_PCOM_L   : record +4.6526 -> clone -1.0639
+P1: PASS
+  mining block report (clone vs record):
+2,7c2,7
+<   au_ecm_pac_mining native +0.0133681886   ported +0.1269000000   ratio 9.49x
+<   au_ib_m_pac_L1    native +0.2857151051   ported +0.0742000000
+<   au_ib_m_pcom_sr   native +0.0335603784   ported +0.0986000000
+<   ANCHOR TEST au_ecm_pac_mining      native +0.013368  s.e. 0.003848  anchor +0.126900  t vs anchor -29.50  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+<   ANCHOR TEST au_ib_m_pac_L1         native +0.285715  s.e. 0.086952  anchor +0.074200  t vs anchor  +2.43  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+<   ANCHOR TEST au_ib_m_pcom_sr        native +0.033560  s.e. 0.096799  anchor +0.098600  t vs anchor  -0.67  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---
+>   au_ecm_pac_mining native +0.0035470765   ported +0.1269000000   ratio 35.78x
+>   au_ib_m_pac_L1    native +0.3703815444   ported +0.0742000000
+>   au_ib_m_pcom_sr   native +0.0495089705   ported +0.0986000000
+>   ANCHOR TEST au_ecm_pac_mining      native +0.003547  s.e. 0.001743  anchor +0.126900  t vs anchor -70.75  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+>   ANCHOR TEST au_ib_m_pac_L1         native +0.370382  s.e. 0.115042  anchor +0.074200  t vs anchor  +2.57  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+>   ANCHOR TEST au_ib_m_pcom_sr        native +0.049509  s.e. 0.082057  anchor +0.098600  t vs anchor  -0.60  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  financial block report (clone vs record):
+3c3
+<     au_s_rho native +0.973050  ported +0.775000
+---
+>     au_s_rho native +0.973040  ported +0.775000
+  fiscal block report (clone vs record):
+---- 18:41:52 recalibration + Check RC
+  S5 PASS: MUP 0.00509692997329, terminal market demand gap x100 +0.002233
+CHECK RC: PASS -- calibration fresh (model 70ad7194b1f6, 2026-10-19 18:48:19): YUP -0.0679960221033, NADD 0.000140521888939; terminal AU_Y_GAP -0.001854 %, AU_U_GAP -0.000894 pp
+---- 18:56:34 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 3.58e-02 (bar 1e-2) -- NOT INVARIANT, VOID
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+SP.H5 CLONE: STOP -- PF GATES not ALL WALLS PASS 19:44:22

@@ -701,6 +701,9 @@ for w3k = 1:w3n
     end
     frep('    %-12s ec %.4f rho1 %.5f rho2 %.5f E(M) %.3e E(L1) %.3e E(L2) %.3e N2 c/E(L2) %-15s %s\n', ...
          w3h{w3k}, w3ec(w3k), w3rho(1,w3k,1), w3rho(1,w3k,2), w3E(1,w3k,1), w3E(1,w3k,2), w3E(1,w3k,3), w3n2, w3v);
+    % ROW LS1 (register §1.-921): the witness PER HOST, so a W3e failure names its host (R283's examination needed it on every run)
+    frep('      witness %-12s dust %d/%d  E(T*) %.3e %.3e %.3e  E(T*+60) %.3e %.3e %.3e  rel move %.3e\n', w3h{w3k}, w3dust(1,w3k), w3dust(2,w3k), ...
+         squeeze(w3E(1,w3k,:)), squeeze(w3E(2,w3k,:)), max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))));
 end
 w3invok = w3invok && w3inv < 1e-2;
 frep('  W3E-R WITNESS T* vs T*+60: max envelope move %.2e (bar 1e-2) -- %s\n', w3inv, ...
@@ -708,10 +711,23 @@ frep('  W3E-R WITNESS T* vs T*+60: max envelope move %.2e (bar 1e-2) -- %s\n', w
 w3kb = find(strcmp(w3h, 'AU_IB_M'), 1); w3iel = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
 w3del = max(abs(w3sol{1,3}(w3iel, S.mlP+(1:W3R_T)) - w3sol{1,2}(w3iel, S.mlP+(1:W3R_T))));
 w3gk = w3G{w3kb}; w3lk = w3LV{w3kb};
-w3r5 = (max(abs(w3gk(56:60))) / max(abs(w3gk(21:60))))^(1/35);
-w3k5 = abs(w3r5 - (1 - pval('au_lambda_pcom'))) <= 1e-3 && w3del < 1e-12;
+% ⚖ R285 (register §1.-922, PREREG_K5_AUD.md): K5 RE-DERIVED for a target that may read the real A$ commodity price (SP.H5). [superseded 2026-10-19,
+% R285] K5 measured the root of AU_IB_M's target directly against 1 - au_lambda_pcom, which assumes the target is the commodity component ALONE.
+w3cf = pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')); w3dvx = @(nm) w3sol{1,3}(strcmp(M_.endo_names, nm), S.mlP+(1:W3R_T)) - w3sol{1,2}(strcmp(M_.endo_names, nm), S.mlP+(1:W3R_T));
+w3aud = any(strcmp(M_.endo_names, 'AU_PCOM_AUD_L'));
+w3cP = w3cf*w3dvx('AU_PCOM_L'); w3cS = 0*w3cP; if w3aud, w3cS = w3cf*w3dvx('AU_S_GAP')/100; end
+w3rec = w3cP + w3cS; w3sc = max(abs(w3lk));
+w3k5a = max(abs(w3lk - w3rec)) <= 1e-10*w3sc;                                      % K5a: the target IS the formula's reconstruction
+w3k5an = ~w3aud || max(abs(w3lk - w3cP)) > 1e-6*w3sc;                                % K5a-neg (A$ only): dropping the FX term breaks it
+w3kn = find(strcmp(w3h, 'AU_IB_NM'), 1); w3k5ai = max(abs(w3LV{w3kn} - w3rec)) > 1e-6*w3sc;   % K5a-idx: another host's target does not match
+w3gP = [w3cP(1), diff(w3cP)];
+w3r5 = (max(abs(w3gP(56:60))) / max(abs(w3gP(21:60))))^(1/35);                       % K5b: the commodity component's root
+w3k5 = w3k5a && w3k5an && w3k5ai && abs(w3r5 - (1 - pval('au_lambda_pcom'))) <= 1e-3 && w3del < 1e-12;
+frep('  W3E-R K5a target = reconstruction %.1e (rel) -- %s | K5a-neg (A$ term dropped) %s | K5a-idx (AU_IB_NM) %s\n', max(abs(w3lk - w3rec))/w3sc, ...
+     strrep(strrep(char(string(w3k5a)), 'true', 'PASS'), 'false', 'FAILS'), ternary_s(w3aud, w3k5an, 'FIRES', 'DOES NOT FIRE', 'n/a (no A$ term)'), ...
+     strrep(strrep(char(string(w3k5ai)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 w3r5n = (max(abs(w3lk(56:60))) / max(abs(w3lk(21:60))))^(1/35); w3k5n = w3r5n > 0.999;
-frep('  W3E-R K5 known root AU_IB_M %.5f vs %.5f (max|dev AU_ELS_L| %.1e) -- %s | level-fed (arithmetic sanity) %.5f -- %s\n', ...
+frep('  W3E-R K5 known root (commodity component of AU_IB_M''s target) %.5f vs %.5f (max|dev AU_ELS_L| %.1e) -- %s | level-fed (arithmetic sanity) %.5f -- %s\n', ...
      w3r5, 1 - pval('au_lambda_pcom'), w3del, strrep(strrep(char(string(w3k5)), 'true', 'PASS'), 'false', 'FAILS'), ...
      w3r5n, strrep(strrep(char(string(w3k5n)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 w3sc = 0; w3nf = 0;
