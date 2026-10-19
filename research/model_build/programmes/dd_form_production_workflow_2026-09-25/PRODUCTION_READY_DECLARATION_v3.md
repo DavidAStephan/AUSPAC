@@ -784,3 +784,16 @@ both wage weights stay calibrated at 0.14. Landing battery SPH7L1 NO KILL: D0 OP
 **Effects.** No published IRF moves at two decimals (§6.2 business investment −0.7328, GDP −0.3201). Audit item H7 closed.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 31 — 2026-10-19: THE DWELLING AND EXPORT DEFLATOR HISTORIES ON ABS DATA (ROW SP.H2a-(IH,X); R280, R281); THE RECORD IS SPH2AL1 (register §1.-918)
+
+**What changed.** The histories of the dwelling-investment and export deflators are the ABS 5206 implicit price deflators; their laws keep the ported
+coefficients and carry the gap to the data in residuals on history (mean +1.45 and −3.0 % a quarter), zero in simulation. The business-investment and import
+deflators stay on their laws: on the data they fail wall W3e (the user-cost OLS and the launch), and a rework is open. Joint blob 664db2d23baf.
+
+**Evidence.** Per-family clones (R281): dwellings and exports pass W3e alone and together (9.08e-3); landing battery SPH2AL1 NO KILL, two LR rows healed, D2
+unchanged.
+
+**Effects.** Small: §6.2 business investment −0.7341, GDP −0.3200; permanent terms-of-trade real exchange rate −2.42 (MCE) and −2.28 (HY).
+
+**Verdict.** Amendment 10's verdict stands.

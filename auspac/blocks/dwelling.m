@@ -384,11 +384,15 @@ c3_wedge_max = max(zw); c3_leg_max = max(abs(leg_f)); c3_leg_std = std(leg_f);
 % C4 the unit-class guard (the STEP B idiom): the regressor must be FRACTION-scaled or au_ih_pnew, which is
 % production's RAW coefficient on a fraction, is a 100x error.
 pg_chk = pnew_gap(isfinite(pnew_gap)); ig_chk2 = dbase.AU_I_GAP.data; ig_chk2 = ig_chk2(isfinite(ig_chk2));
-assert(std(pg_chk) < std(ig_chk2)/10, ...
-    ['dwelling ROW 2.3b (C4): sd((AU_P_IH_L - AU_P_C_L)/100) = %.5f is not FRACTION-scaled against sd(AU_I_GAP) = %.5f; ' ...
-     'au_ih_pnew assumes a fraction regressor'], std(pg_chk), std(ig_chk2));
-fprintf('dwelling ROW 2.3b: C3 live-law wedge to the belief-form history max %.4e (Check H ZIMIC); the leg max |.| %.4e, sd %.4e; C4 sd(gap) %.5f vs sd(AU_I_GAP)/10 %.5f PASS\n', ...
-        c3_wedge_max, c3_leg_max, c3_leg_std, std(pg_chk), std(ig_chk2)/10);
+% ⭐ ROW SP.H2a (register §1.-917): C4 RETIRED, SELF-ASSERTING. The new-dwelling relative-price leg left the LIVE target at row SP.L2
+% (dwelling.mod: AU_IH_TARGET_tmp = AU_IH_O + au_ih_hat_w*AU_IH_HAT); C3/C4 above measure that retired law. On the actual dwelling IPD (row SP.H2a) the
+% relative price trends (+40 % over 1995-2026), so C4's unit heuristic fired on a leg the model does not have. If the leg ever returns, this fails and
+% C4 must be restored with a trend-aware unit test. [superseded 2026-10-19, row SP.H2a] assert(std(pg_chk) < std(ig_chk2)/10, ...).
+dw_live = regexp(fileread('dwelling.mod'), '(?m)^\s*AU_IH_TARGET_tmp\s*=[^;]*;', 'match', 'once');
+assert(~isempty(dw_live) && ~contains(dw_live, 'au_ih_pnew'), ...
+    'dwelling ROW SP.H2a: the new-dwelling relative-price leg is BACK in the live target -- restore control C4 (row 2.3b) with a trend-aware unit test');
+fprintf('dwelling ROW 2.3b/SP.H2a: C3 retired-law wedge max %.4e (the leg max |.| %.4e, sd %.4e); C4 RETIRED (leg not in the live target; sd(gap) %.5f)\n', ...
+        c3_wedge_max, c3_leg_max, c3_leg_std, std(pg_chk));
 dbase.res_AU_IH = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IH');
 pac.initialize('pac_ih');
 pac.update.expectation('pac_ih');

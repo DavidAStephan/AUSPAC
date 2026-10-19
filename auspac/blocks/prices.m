@@ -341,6 +341,15 @@ assert(pibworst < 1e-12, 'prices ITEM C: port failed, worst |diff| %.3e on %s', 
 % composite's first finite quarter with AU_P_IB_L on the ECM-ZERO-AT-LAUNCH base (§8.3).
 Mp_ret = dbase.AU_PI_M.data;      % the RETIRED stand-in, kept ONLY for controls C2-C4 / C2-C8
 Bq = dbase.AU_PIBAR.data;
+% ⭐ ROW SP.H2a (R280, register §1.-917, audit H2): the EXPENDITURE-DEFLATOR DATA the price laws stand for -- ABS 5206 T5 implicit price deflators
+% (SA) and the 6457 SITC-3 fuel import price index, data/abs_expenditure_deflators_q.csv (data/build_expenditure_deflators_q.py). h2a_pi(col) is
+% 100*dlog of a column on the dbase's quarters (NaN where the data is missing). Each family below overlays its law history with these.
+h2a_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'abs_expenditure_deflators_q.csv'), 'TextType', 'string'), ...
+                   'abs_expenditure_deflators_q.csv');
+h2a_k = str2double(extractBefore(h2a_T.date, 'Q'))*4 + str2double(extractAfter(h2a_T.date, 'Q')) - 1;
+h2a_d1 = sscanf(char(dbase.dates(1)), '%dQ%d'); h2a_kr = h2a_d1(1)*4 + h2a_d1(2) - 1 + (0:dbase.nobs-1)';
+h2a_lv = @(col) arrayfun(@(k) h2a_pick(h2a_T.(col), h2a_k, k), h2a_kr);
+h2a_pi = @(col) [NaN; 100*diff(log(h2a_lv(col)))];
 finc = isfinite(Bq);
 i0c = find(finc, 1);
 % ⭐ CONTROL C2-C8 -- the launch index under the new mask EQUALS the index the retired mask gave.
@@ -871,6 +880,18 @@ for t = i0h+1:numel(Bq)
     end
 end
 pih(~finh) = NaN; pihl(~finh) = NaN; pih0(~finh) = NaN; pihstar(~isfinite(pihstar)) = NaN;   % §8.4: never a carried value
+% ⭐ ROW SP.H2a: DATA OVERLAY -- the 5206 private dwellings IPD (A2303713R); level re-accumulated; residual = data minus the law on data lags.
+h2a_ih = h2a_pi('ipd_ih');
+assert(all(isfinite(h2a_ih(finh))), 'prices ROW SP.H2a: dwellings IPD missing inside the evaluable range');
+pih(finh) = h2a_ih(finh); h2a_res_ih = zeros(size(pih));
+for t = i0h+1:numel(Bq)
+    if finh(t)
+        pihl(t) = pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au;
+        h2a_res_ih(t) = pih(t) - (port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
+            + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1)));
+    end
+end
+fprintf('prices ROW SP.H2a: dwellings on DATA -- residual mean %+.3f sd %.3f %%/q\n', mean(h2a_res_ih(finh)), std(h2a_res_ih(finh)));
 % ⭐ CONTROL 2.3a-C3 -- the ECM gap is EXACTLY 0 at launch and MOVES afterwards (A-C2/A-C3 pair).
 assert(abs(pihstar_g(i0h) - pihl(i0h)) < 1e-12 && necm_h == 0, ...
     'prices ROW 2.3a (C3): the IH ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pihstar_g(i0h) - pihl(i0h)), necm_h);
@@ -884,7 +905,7 @@ chk_h1 = nan(size(Bq)); chk_h2 = nan(size(Bq)); chk_h3 = nan(size(Bq));
 for t = i0h+1:numel(Bq)
     if finh(t) && finh(t-1)
         chk_h1(t) = pih(t) - (port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
-                    + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1)));
+                    + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1))) - h2a_res_ih(t);   % ROW SP.H2a
         chk_h2(t) = pihl(t) - (pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au);
     end
     if isfinite(pihstar(t))
@@ -904,7 +925,7 @@ end
 dbase.AU_PI_IH       = dseries(pih,     dbase.dates(1), 'AU_PI_IH');
 dbase.AU_P_IH_L      = dseries(pihl,    dbase.dates(1), 'AU_P_IH_L');
 dbase.AU_P_IH_STAR_L = dseries(pihstar, dbase.dates(1), 'AU_P_IH_STAR_L');
-dbase.res_AU_PI_IH   = dseries(zeros(size(pih)), dbase.dates(1), 'res_AU_PI_IH');
+dbase.res_AU_PI_IH   = dseries(h2a_res_ih, dbase.dates(1), 'res_AU_PI_IH');   % ROW SP.H2a: data minus the law
 pih_std = std(pih(finh)); pihl_rng = max(pihl(finh)) - min(pihl(finh));
 % ======================================================================
 % ======================================================================
@@ -1256,6 +1277,18 @@ for t = i0x+1:numel(Bq)
     end
 end
 pix(~finx) = NaN; pxl(~finx) = NaN; pix0(~finx) = NaN; pxstar(~isfinite(pxstar)) = NaN;   % §8.4: never a carried value
+% ⭐ ROW SP.H2a: DATA OVERLAY -- the 5206 exports IPD (A2303728F); level re-accumulated; residual = data minus the law on data lags.
+h2a_x = h2a_pi('ipd_x');
+assert(all(isfinite(h2a_x(finx))), 'prices ROW SP.H2a: exports IPD missing inside the evaluable range');
+pix(finx) = h2a_x(finx); h2a_res_x = zeros(size(pix));
+for t = i0x+1:numel(Bq)
+    if finx(t)
+        pxl(t) = pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au;
+        h2a_res_x(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
+            + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1)));
+    end
+end
+fprintf('prices ROW SP.H2a: exports on DATA -- residual mean %+.3f sd %.3f %%/q\n', mean(h2a_res_x(finx)), std(h2a_res_x(finx)));
 % ⭐ CONTROL 2.4a-C3 -- the ECM gap is EXACTLY 0 at launch and MOVES afterwards.
 assert(abs(pxstar_g(i0x) - pxl(i0x)) < 1e-12 && necm_x == 0, ...
     'prices ROW 2.4a (C3): the X ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pxstar_g(i0x) - pxl(i0x)), necm_x);
@@ -1269,7 +1302,7 @@ chk_x1 = nan(size(Bq)); chk_x2 = nan(size(Bq)); chk_x3 = nan(size(Bq));
 for t = i0x+1:numel(Bq)
     if finx(t) && finx(t-1)
         chk_x1(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
-                    + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1)));
+                    + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1))) - h2a_res_x(t);   % ROW SP.H2a
         chk_x2(t) = pxl(t) - (pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au);
     end
     if isfinite(pxstar(t))
@@ -1294,7 +1327,7 @@ end
 dbase.AU_PI_X       = dseries(pix,    dbase.dates(1), 'AU_PI_X');
 dbase.AU_P_X_L      = dseries(pxl,    dbase.dates(1), 'AU_P_X_L');
 dbase.AU_P_X_STAR_L = dseries(pxstar, dbase.dates(1), 'AU_P_X_STAR_L');
-dbase.res_AU_PI_X   = dseries(zeros(size(pix)), dbase.dates(1), 'res_AU_PI_X');
+dbase.res_AU_PI_X   = dseries(h2a_res_x, dbase.dates(1), 'res_AU_PI_X');   % ROW SP.H2a: data minus the law
 pix_std = std(pix(finx)); pxl_rng = max(pxl(finx)) - min(pxl(finx));
 % ======================================================================
 

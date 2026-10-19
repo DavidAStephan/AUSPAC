@@ -18,7 +18,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_tax_rate.py`, `prepare_household_income.m` |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m` |
+| `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m`, `prices.m` |
 | `A2303940R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `fiscal.m`, `prepare_household_income.m` |
 | `A2303730T` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_domestic_deflators.m`, `prepare_trade_price_data.m` |
 | `A2303726A` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_domestic_deflators.m` |
@@ -155,7 +155,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `labo_emp_total` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_hrs_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_hrs_total` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
-| `A2303728F` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_trade_price_data.m` |
+| `A2303728F` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_trade_price_data.m`, `prices.m` |
 | `A2303739L` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303769A` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303773T` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
@@ -172,6 +172,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 
 | file | written by | read by (auspac/) |
 |---|---|---|
+| `abs_expenditure_deflators_q.csv` | `build_expenditure_deflators_q.py` | `prices.m` |
 | `abs_labour_account_emp_by_division_q.csv` | *no writer found* | `emp_division_shares.m` |
 | `abs_labour_account_hours_by_division_q.csv` | `build_labour_account_hours_q.py` | `emp_division_shares.m` |
 | `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |

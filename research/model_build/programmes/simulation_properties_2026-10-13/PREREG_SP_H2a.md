@@ -73,3 +73,16 @@ adoption is immaterial. Diagnosis stops here: H2a as specified cannot pass W3e. 
 downstream re-estimates (as a landing would carry them), pilot, recalibration, export, PF leg; the per-host W3e witness printed. **Rule (fixed now):** a family
 whose clone passes the pilot gate and W3e (witness < 1e-2) with PF GATES and HY TIER 1 PASS is a landing candidate (it then goes through the full SP.H2a
 chain: P1, mini, battery); a family that fails W3e gets a pre-registered rework under R272 before any retry. No landing from this diagnosis.
+
+## Addendum E (2026-10-19) — the per-family result (R281; `evidence/sp_h2/family_variants/family_variants.log`)
+| family on data | downstream moves | YUP | W3e witness (bar 1e-2) | rule |
+|---|---|---|---|---|
+| IB business investment | user cost: i10y 0.70 → 0.16, ar 0.23 → 0.13, legs ×1.13 | −0.035 | **0.044** (consumption host) | FAIL → rework |
+| IH dwellings | fiscal constants < 0.1 % | −0.035 | 0.0092 | **PASS → candidate** |
+| X exports | fiscal constants < 0.6 % | −0.035 | 0.0091 | **PASS → candidate** |
+| M imports | user cost i10y 0.52 (the IB LAW history reads the import composite); au_pc_lvl0 −2.26 → −1.50; imports EC/L1 adopted | **−0.113** | **0.0175** | FAIL → rework |
+All four pass the pilot gate and HY TIER 1. **Next (by this addendum's rule):** SP.H2a-(IH,X) — dwellings and exports together — through the full chain (clone:
+P1 for those two families, PF leg, mini; then the landing battery). The combination is not assumed to pass because each does. IB and M: one pre-registered rework,
+SP.H2a-R: the user cost reads the relative price of capital NET of its deterministic trend (R272 "trends"; the relative price of business investment goods falls
+≈ 0.38 %/q against consumption in the data), and the consumption-price law's launch-level constant on the data import path is examined (the YUP channel) —
+written after the (IH,X) landing.

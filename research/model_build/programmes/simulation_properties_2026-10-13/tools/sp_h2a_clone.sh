@@ -17,7 +17,7 @@ for RD in model_build/dd_twin_port/ecb_ladder_2026-09-02 comparators/standard_sh
 done
 cp "$REPO/research/open project issues.md" "$C/research/"; cp "$REPO/.gitignore" "$C/.gitignore"
 (cd $C && git init -q . 2>/dev/null && git add -A auspac research archive >/dev/null 2>&1 && git -c user.email=clone@local -c user.name=clone commit -q -m clone >/dev/null 2>&1)
-python3 $P/apply_SP_H2a.py --root $C/auspac >> $LOG 2>&1 || stop "apply H2a"
+python3 $P/apply_SP_H2a.py --root $C/auspac --families ${H2A_FAMILIES:-M,IB,IH,X} >> $LOG 2>&1 || stop "apply H2a"
 say "---- $(date '+%H:%M:%S') PILOT in the clone"
 ( cd $C && $M -batch "run('$C/auspac/run_pilot.m')" > $EV/clone_pilot.log 2>&1 )
 grep -q "PILOT: ABORTED" $EV/clone_pilot.log && { grep -B2 -A8 "PILOT: ABORTED" $EV/clone_pilot.log | head -14 >> $LOG; stop "PILOT: ABORTED"; }
@@ -42,12 +42,13 @@ R = {r['date']: r for r in csv.DictReader(open(sys.argv[2]))}
 def pi(col):
     lv = np.array([float(R[q][col]) if q in R and R[q][col] else np.nan for q in qs]); return np.r_[np.nan, 100 * np.diff(np.log(lv))]
 ok = True; wne, we = 0.95, 0.05
-for v, col in [('AU_PI_IB', 'ipd_ib'), ('AU_PI_IH', 'ipd_ih'), ('AU_PI_X', 'ipd_x'), ('AU_PI_M_E', 'mpi_fuel'), ('AU_PI_M', 'ipd_m')]:
+import os; fam = os.environ.get('H2A_FAMILIES', 'M,IB,IH,X').split(',')
+for v, col in [(a, b) for a, b, c in [('AU_PI_IB', 'ipd_ib', 'IB'), ('AU_PI_IH', 'ipd_ih', 'IH'), ('AU_PI_X', 'ipd_x', 'X'), ('AU_PI_M_E', 'mpi_fuel', 'M'), ('AU_PI_M', 'ipd_m', 'M')] if c in fam]:
     a, b = g(v), pi(col); m = np.isfinite(a) & np.isfinite(b); e = np.max(np.abs(a[m] - b[m]))
     print(f'P1 {v:10s} = 100 dlog {col:8s}: max |diff| {e:.2e} on {m.sum()} quarters'); ok &= e < 1e-10 and m.sum() > 100
 c = g('AU_PI_M') - (wne * g('AU_PI_M_NE') + we * g('AU_PI_M_E')); c = c[np.isfinite(c)]
 print(f'P1 composite AU_PI_M identity: max {np.max(np.abs(c)):.2e} (weights 0.95/0.05)'); ok &= np.max(np.abs(c)) < 1e-10
-for r in ['res_AU_PI_IB', 'res_AU_PI_IH', 'res_AU_PI_X', 'res_AU_PI_M_NE', 'res_AU_PI_M_E']:
+for r in [r for r, c in [('res_AU_PI_IB', 'IB'), ('res_AU_PI_IH', 'IH'), ('res_AU_PI_X', 'X'), ('res_AU_PI_M_NE', 'M'), ('res_AU_PI_M_E', 'M')] if c in fam]:
     x = g(r); x = x[np.isfinite(x) & (x != 0)]
     print(f'P1 {r:15s}: nonzero quarters {x.size}, mean {x.mean():+.4f}, sd {x.std():.4f} %/q'); ok &= x.size > 100
 print('P1: PASS' if ok else 'P1: STOP'); sys.exit(0 if ok else 1)
