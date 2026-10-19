@@ -170,6 +170,8 @@ AU_I_GAP
 AU_PIBAR
 AU_PCOM_L
 AU_PCOM_BAR
+AU_PCOM_AUD_BAR
+AU_PCOM_AUD_EQ
 AU_WDR_DD   // ROW N4.2: the FEER's fundamental, supply.mod:577 (de-drifted world demand; FRACTION) -- a FOREIGN READ, hence varexo here
 res_AU_I10Y
 res_AU_S_GAP
@@ -298,7 +300,7 @@ au_s_coe_ss
 // (the compiled model / mean(AU_PCOM_L)), so they cannot silently diverge.
 au_rho_tp au_beta1_tp au_beta2_tp au_rho_lev au_alpha_lev_y
 au_theta_nfa au_chi_nfa_i au_phi_fo au_wqn_m au_omega_coe
-au_i_ss au_tp_ss au_pcom_norm
+au_i_ss au_tp_ss au_pcom_norm au_pcom_aud_norm
 // ---- LADDER ROW 3.7. READ from model_object.json by financial.m, asserted to 1e-12; au_s_nfa = (1-rho_s)*alpha_s_nfa.
 au_s_nfa au_nfa_reval au_w_x au_w_x_res   // ROW NL6-C1b: au_w_m REMOVED here -- no equation in this file
                                           // reads it any more (the old TB_GAP law, just replaced); supply.mod
@@ -315,7 +317,7 @@ au_s_coe_ss = 0.8;
 au_rho_tp = 0.8807; au_beta1_tp = 0.0; au_beta2_tp = 0.3;
 au_rho_lev = 0.934; au_alpha_lev_y = 0.4971;
 au_theta_nfa = 0.025; au_chi_nfa_i = 0.5; au_phi_fo = 0.7; au_wqn_m = 0.118;
-au_omega_coe = 0.15; au_i_ss = 1.0491; au_tp_ss = 0.3; au_pcom_norm = 0.0;
+au_omega_coe = 0.15; au_i_ss = 1.0491; au_tp_ss = 0.3; au_pcom_norm = 0.0; au_pcom_aud_norm = 0.0;
 au_theta_feer = 0.0; au_rho_wdrcap = 0.90;   // ROW N4.2: cold-build placeholders, SET in financial.m
 // LADDER ROW 3.7 placeholders -- financial.m overwrites every one from the compiled model.
 au_s_nfa = 0.0001899; au_nfa_reval = 0.45; au_w_x = 0.25; au_w_x_res = 0.515788;   // ROW NL6-C1b: au_w_m
@@ -865,7 +867,7 @@ model;
   // ⭑ The (i_ss + tp_ss)/100 factor is PRODUCTION'S OWN visible bridge, ported unchanged.
   [name='AU_NFA_BAR']
   AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
-             - au_phi_fo*au_wqn_m*100*(AU_PCOM_BAR - au_pcom_norm);
+             - au_phi_fo*au_wqn_m*100*(AU_PCOM_AUD_BAR - au_pcom_aud_norm);   // ROW SP.H5: the A$ equilibrium commodity price
 
   // [H5] ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12; rulings R32/R36) [superseded in part, ROW NL6-C1b (2026-09-26,
   // SPEC_NL6-C.md): AU_TB_GAP's bridge description two paragraphs down described the OLD LINEAR form
@@ -910,7 +912,7 @@ model;
             + res_AU_TB_GAP;
 
   [name='AU_INC_OUT_GAP']
-  AU_INC_OUT_GAP = au_phi_fo*au_wqn_m*(100*(AU_PCOM_L - au_pcom_norm) + 100*AU_QM_GAP)
+  AU_INC_OUT_GAP = au_phi_fo*au_wqn_m*(100*(AU_PCOM_AUD_EQ - au_pcom_aud_norm) + 100*AU_QM_GAP)   // ROW SP.H5R: A$ at the EQUILIBRIUM real rate (the NFA integrates it)
                  - au_chi_nfa_i*((au_i_ss + au_tp_ss)/100)*AU_NFA_GDP(-1)
                  + res_AU_INC_OUT_GAP;
 
@@ -927,7 +929,7 @@ model;
   AU_CA_GAP = AU_TB_GAP - AU_INC_OUT_GAP;
 
   [name='AU_GNI_GAP']
-  AU_GNI_GAP = 100*AU_Y_GAP + au_w_x_res*au_w_x*100*(AU_PCOM_L - au_pcom_norm) - AU_INC_OUT_GAP;
+  AU_GNI_GAP = 100*AU_Y_GAP + au_w_x_res*au_w_x*100*(AU_PCOM_AUD_EQ - au_pcom_aud_norm) - AU_INC_OUT_GAP;   // ROW SP.H5R: A$ at the equilibrium real rate
 
   // ======================================================================
   // ⭐ M6 STAGE 7 STEP I — THE TWO CORPORATE CREDIT SPREADS (au_pac.mod:2845, :2848).

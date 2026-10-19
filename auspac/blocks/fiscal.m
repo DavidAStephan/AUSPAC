@@ -94,14 +94,14 @@ assert(contains(e7_mod_txt, e7_tauF_txt) && contains(e7_mod_txt, e7_tauN_txt), .
 % the same date, CONTROL C4).] Production's pcom_level has SS = 0 (au_pac.mod:3770); AUSPAC's
 % AU_PCOM_L is RAW log(pcom) (build_dbase.m:153) with a mean of order +4.5. Set from the DATA, from
 % the same series the OLD equation read.
-e7_pcl  = dbase.AU_PCOM_L.data;
+e7_pcl  = dbase.AU_PCOM_AUD_EQ.data;   % ROW SP.H5R (register §1.-924): resource revenue at the A$ equilibrium-rate price (as the NFA's income)
 e7_norm = mean(e7_pcl(isfinite(e7_pcl)));
 % ROW NL5-D3: LOCKSTEP instead of set_param_value -- financial.mod carries its OWN au_pcom_norm
 % (financial.m, pilot step 7c-ii, BEFORE fiscal at 7g), computed the same way over the same series.
 % Assert the two independent means agree; e7_norm itself stays local (the multi-block au_pcom_norm
 % pattern financial.mod:289-291 already documents, now one-sided on fiscal's side of the pair).
 e7_fin_pv = fileread(fullfile('..', 'simulation', 'estimation', 'financial', 'parameter-values.inc'));
-e7_fin_tok = regexp(e7_fin_pv, 'au_pcom_norm\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once');
+e7_fin_tok = regexp(e7_fin_pv, 'au_pcom_aud_norm\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once');   % ROW SP.H5: the A$ norm
 assert(~isempty(e7_fin_tok), 'fiscal ROW NL5-D3: au_pcom_norm not found in financial''s parameter-values.inc');
 e7_fin_norm = str2double(e7_fin_tok{1});
 assert(abs(e7_norm - e7_fin_norm) < 1e-12, ...
@@ -225,8 +225,8 @@ d3_s_vn0 = E.AU_VN_M(e7t1) / E.AU_YEN(e7t1);
 assert(d3_s_vn0 > 0.02 && d3_s_vn0 < 0.40, 'fiscal ROW NL5-D3 (C4): s_vn0 %.6f outside (0.02,0.40)', d3_s_vn0);
 au_chi_cit_gos = chi_cit0 / d3_s_vn0;
 au_chi_roy_vn  = chi_roy0 / d3_s_vn0;
-au_gosm_y0 = E.AU_GOS_M(e7t1)/E.AU_YEN(e7t1)     - d3_s_vn0*(E.AU_PCOM_L(e7t1)   - e7_norm);
-au_vnm_y0  = E.AU_VN_M(e7t1-1)/E.AU_YEN(e7t1-1)  - d3_s_vn0*(E.AU_PCOM_L(e7t1-1) - e7_norm);
+au_gosm_y0 = E.AU_GOS_M(e7t1)/E.AU_YEN(e7t1)     - d3_s_vn0*(e7_pcl(e7t1)   - e7_norm);   % ROW SP.H5: the A$ price
+au_vnm_y0  = E.AU_VN_M(e7t1-1)/E.AU_YEN(e7t1-1)  - d3_s_vn0*(e7_pcl(e7t1-1) - e7_norm);
 set_param_value('au_chi_cit_gos', au_chi_cit_gos); set_param_value('au_chi_roy_vn', au_chi_roy_vn);
 set_param_value('au_gosm_y0', au_gosm_y0);         set_param_value('au_vnm_y0', au_vnm_y0);
 assert(abs(pval('au_chi_cit_gos') - au_chi_cit_gos) < 1e-12, 'fiscal ROW NL5-D3: au_chi_cit_gos did not land');
@@ -235,7 +235,7 @@ assert(abs(pval('au_gosm_y0') - au_gosm_y0) < 1e-12, 'fiscal ROW NL5-D3: au_gosm
 assert(abs(pval('au_vnm_y0') - au_vnm_y0) < 1e-12, 'fiscal ROW NL5-D3: au_vnm_y0 did not land');
 % CONTROL C4 (D3): REV_new(e7t1) == REV_old(e7t1) to 1e-12, using chi_cit0/chi_roy0 (production's OWN
 % values -- the OLD law's au_chi_cit_gdp/au_chi_roy_gdp AUSPAC parameters no longer exist to read).
-d3_rev_old_T = chi_cit0*100*(E.AU_PCOM_L(e7t1) - e7_norm) + chi_roy0*100*(E.AU_PCOM_L(e7t1-1) - e7_norm);
+d3_rev_old_T = chi_cit0*100*(e7_pcl(e7t1) - e7_norm) + chi_roy0*100*(e7_pcl(e7t1-1) - e7_norm);   % ROW SP.H5
 d3_rev_new_T = au_chi_cit_gos*100*(E.AU_GOS_M(e7t1)/E.AU_YEN(e7t1) - au_gosm_y0) ...
              + au_chi_roy_vn*100*(E.AU_VN_M(e7t1-1)/E.AU_YEN(e7t1-1) - au_vnm_y0);
 assert(abs(d3_rev_new_T - d3_rev_old_T) <= 1e-12, ...

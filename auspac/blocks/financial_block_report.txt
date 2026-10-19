@@ -1,5 +1,5 @@
 AUSPAC financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-10-19 13:02:15
+run stamp: 2026-10-20 07:36:02
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -59,7 +59,7 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
        count is a FLOOR, not a debt P65 was ever going to pay.
   PORT LANDED (live values equal production's x the stated bridge to 1e-12) : true
   NATIVE FIT — comparator only, re-derived this cycle (no "="):
-    au_s_rho native +0.973050  ported +0.775000
+    au_s_rho native +0.973040  ported +0.775000
     au_s_uip: the nat_s_uip JOINT-fit comparator is RETIRED (row 3.2) -- au_s_uip is
       now PORTED, not estimated at all, so a native-fit comparator would compare a
       port against a different equation's free coefficient; ported value +0.018500 == alpha_s_uip (C13b)
@@ -112,7 +112,7 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_pac.mod:2623 sums 100*(s_gap - s_gap(-1)) AND (s_bar - s_bar(-1)) in ONE
   expression, so s_bar shares e_level's percent class -- while AUSPAC's
   AU_PCOM_BAR is a RAW LOG (build_dbase.m:153) and so FRACTION. KILL-2 asserts
-  that direction FROM THE SERIES: max|AU_PCOM_BAR| = 4.9190 (< 20 => fraction).
+  that direction FROM THE SERIES: max|AU_PCOM_BAR| = 1.8152 (< 20 => fraction).
   ⛔ INERT IN THE MODEL, BY CONSTRUCTION AND ON PURPOSE. production's only
   readers of s_bar are e_level (:2623) and de_level (:2632); BOTH are
   spine-blocked (§1.-193), so there is no live auspac reader to manufacture.
@@ -155,10 +155,10 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   evidence (§1.-77). It is reported and not fitted to.
 
 === P67B: PRODUCTION'S FISHER TERM IN THE USER COST (au_pac.mod:2774) ====
-  au_rkb_fisher    = +0.7707565301   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+  au_rkb_fisher    = +0.7691335998   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
                      the anchor is EXACTLY 1, production's Jorgenson identity inside uc_k
                      (au_pac.mod:2772, a STATIC identity). P67D; it was 1.0 [superseded],
-                     which gave long-run gain 1/(1-ar) = 1.2974. LR check = 1.0000000000
+                     which gave long-run gain 1/(1-ar) = 1.3002. LR check = 1.0000000000
   au_pi_ss         = +0.6250000000   <- pi_ss_au, READ from model_object.json
   A +1pp inflation anchor cuts the REAL user cost 1-for-1, which is what drives
   production's certified +5.122% business-investment response to eps_pibar_au.
@@ -167,32 +167,32 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   alpha_pc_belief = -0.0002 — negligible. See PROBE_P67A.
 
 === LADDER ROW 2.4b (T14, 2026-09-03): PRODUCTION'S NON-CREDIT USER-COST TERMS, LONG-RUN GAINS (derived) ====
-  au_rkb_rpk       = +1.9067807458   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
+  au_rkb_rpk       = +1.9027657656   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
                      (AU_RP_K/100) is chi_rpk x uc_k_ss = 2.4739080000 exactly (au_pac.mod:2774, a STATIC identity;
                      the P67D doctrine, impact (1 - ar) of production's, DISCLOSED). LR check = 2.4739080000
-  au_rkb_cit       = +2.7239724939   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
+  au_rkb_cit       = +2.7182368080   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
                      (au_pac.mod:4087, = uc_k_ss/(1 - tau_CIT_ss)); no bridge, AU_TAU_CIT_GAP is FRACTION both sides. LR check = 3.5341542857
   production constants via model_object.json: chi_rpk 1.000000, uc_k_ss 2.473908, alpha_CIT 3.534154; the /100 on AU_RP_K is production's own (uc_k_ss/100).
   ADDENDUM A2: the user-cost OLS runs on 1995Q1..2026Q2, ONE quarter short of the block range 1995Q1..2026Q2 -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4
     (the composite's inputs; fiscal's window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous
-    auspac export (2026-10-19T12:55:57: au_rkb_i10y +0.6958002478, au_rkb_ar_L1 +0.2292434699) = +2.956e-02 / -1.267e-03.
+    auspac export (2026-10-20T07:27:52: au_rkb_i10y +0.7010486648, au_rkb_ar_L1 +0.2308664002) = +2.431e-02 / -2.890e-03.
   OLS fixed point on ar: 7 pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
-    au_rkb_i10y +0.7253553934, au_rkb_ar_L1 +0.2279764956; one-pass ar +0.2292165005; converged ar +0.2292434699 (the Fisher confound = one-pass minus converged).
+    au_rkb_i10y +0.7253553934, au_rkb_ar_L1 +0.2279764956; one-pass ar +0.2308108524; converged ar +0.2308664002 (the Fisher confound = one-pass minus converged).
   au_rpk_launch    = -0.4313430089   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch 1993Q2,
                      = -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L) there (-0.4313430089, asserted to 1e-10): the two levels sit on
                      different bases (ECM-zero-at-launch vs launch-zero, §8.3) and production's rp_k has SS 0, so the
                      user cost reads the DEVIATION; a re-centring constant, no economics (the au_q_gap_launch / P57 idiom).
-  AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch (au_pac.mod:2777, PORT, residual-free): 0 at launch 1993Q2 (0.00e+00); sd 3.6156 (PERCENT); AU_TAU_CIT_GAP sd 0.00207 (FRACTION).
+  AU_RP_K = AU_P_IB_L - AU_P_QNM_L - au_rpk_launch (au_pac.mod:2777, PORT, residual-free): 0 at launch 1993Q2 (0.00e+00); sd 3.4426 (PERCENT); AU_TAU_CIT_GAP sd 0.00207 (FRACTION).
   hoists (C2): AU_PIBAR_US / AU_S_BAR from financial_anchors.m (PILOT 4b) reproduced here to 1e-12; AU_TAU_CIT_GAP from fiscal_cit_history.m (7c-i), asserted in fiscal.m. This block runs at 7c-ii, AFTER prices.
   [superseded 2026-09-04, row 2.4c]: NOT carried: cg_k (row 2.4c, constructible from AU_RP_K); the credit chain wacc/i_LB_firms/i_BBB (CLOSED ruling R-B3).
   carried: cg_k at its long-run gain -(1-delta_k) (row 2.4c). NOT carried: the credit chain wacc/i_LB_firms/i_BBB (CLOSED R-B3) -- the ONLY remainder of uc_k.
 
 === LADDER ROW 2.4c (cg_k, 2026-09-04): PRODUCTION'S SMOOTHED CAPITAL GAIN, LONG-RUN GAIN (derived) ====
   au_rho_cg        = +0.9750000000   <- CALIBRATED (ROW UC1, R152: ECB-MC class value, WP3119 p.70; AU data do not identify it; production's 0.85)
-  au_rkb_cgk       = +0.7604283926   <- DERIVED: = (1 - au_rkb_ar_L1) x (1 - delta_k); LONG-RUN gain on AU_CG_K is
+  au_rkb_cgk       = +0.7588272096   <- DERIVED: = (1 - au_rkb_ar_L1) x (1 - delta_k); LONG-RUN gain on AU_CG_K is
                      -(1-delta_k) = -0.9866000000 exactly (au_pac.mod:2780; the P67D doctrine, impact (1 - ar) of
                      production's, DISCLOSED). LR check = 0.9866000000 (should equal (1-delta_k) = 0.9866000000)
-  sd(AU_CG_K) = 0.083516 (PERCENT/q). sd contributions: au_rkb_cgk*sd(AU_CG_K) = 0.063508 vs au_rkb_rpk*sd(AU_RP_K)/100 = 0.068942
+  sd(AU_CG_K) = 0.081238 (PERCENT/q). sd contributions: au_rkb_cgk*sd(AU_CG_K) = 0.061646 vs au_rkb_rpk*sd(AU_RP_K)/100 = 0.065505
 
 === LADDER ROW 3.1 (AU_PV_I, 2026-09-04): PRODUCTION'S BELIEF-COMPANION VAR-PV LITERAL ===
   au_pac.mod:2821-2825, PVMODE_i==0, kappa_10 = 0.97. 14 of 15 regressors PORTED bit-equal
@@ -213,7 +213,7 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
     AU_PI_M          +0.000461181849   bridge=dev_piss
     AU_DPCOM         +0.000143220683   bridge=mul100
   mass: WRITTEN 99.99972%% ; MOVABLE %% (ibar 13.0680%% exogenous anchor, AU_G_GAP %% frozen varexo, both excluded)
-  sd(AU_PV_I) = 0.001574 vs sd(AU_I10Y_GAP) = 0.515326, sd(AU_I_GAP) = 0.452147 (all PERCENT/q)
+  sd(AU_PV_I) = 0.001170 vs sd(AU_I10Y_GAP) = 0.515326, sd(AU_I_GAP) = 0.452147 (all PERCENT/q)
   C1 launch 1993Q2 (<= AU_I10Y_GAP's own first finite date 1993Q1 + 4q); C2 whole-series law + NaN
   pattern PASS; C3 sd bound PASS; C4 rangeOLS 1995Q1..2026Q1 PASS; C5 TEXT-PARSE match to
   0.000e+00 (Phi is NOT in model_object.json -- disclosed substitution); C6 hand evaluation PASS
@@ -242,7 +242,7 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
     AU_PV_I_UIP  AU_PI_M          +0.000762089630   bridge=dev_piss
     AU_PV_I_UIP  AU_DPCOM         +0.000232911872   bridge=mul100
   AU_PV_I_UIP mass: WRITTEN 99.99974%% of Sigma|coef| (piQ dropped 0.00026%%)
-  sd(AU_PV_I_UIP) = 0.002561 (PERCENT/q)
+  sd(AU_PV_I_UIP) = 0.001970 (PERCENT/q)
   C1 regressor ranges printed; C2 whole-series law PASS; C3 sd bound PASS; C4 finite over
   the user-cost OLS range PASS; C6 hand evaluation PASS (3 dates); C7 bridges visible PASS;
   C13b au_s_uip == alpha_s_uip PASS.
@@ -252,17 +252,17 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   C16: au_s_tot   resolves forward to 1 name(s) (itself); 0 OTHER name(s) are its substring
 
 estimated (dyn_ols):
-  au_rkb_i10y              = +0.6958002478
-  au_rkb_ar_L1             = +0.2292434699
+  au_rkb_i10y              = +0.7010486648
+  au_rkb_ar_L1             = +0.2308664002
 
 === P67E PRECONDITION: THE SIGNIFICANCE OF THE RATE LEG (driver §3.2) ====
-  au_rkb_i10y    = +0.6958002478   se 0.131196   t    +5.30   SIGNIFICANT at |t| >= 2
-  au_rkb_ar_L1   = +0.2292434699   se 0.084965   t    +2.70   SIGNIFICANT at |t| >= 2
-  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.902750
+  au_rkb_i10y    = +0.7010486648   se 0.131254   t    +5.34   SIGNIFICANT at |t| >= 2
+  au_rkb_ar_L1   = +0.2308664002   se 0.085003   t    +2.72   SIGNIFICANT at |t| >= 2
+  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.911478
   COMPARATOR (a WARNING, never a wall — no flag is computed from it):
     production uc_k reads wacc at coefficient 1; wacc loads i_10y at 0.749360 and
     i_au at 0.250640 (they sum to 1.000000). DERIVED from model_object.json, never typed.
-    auspac / production long-rate weight = 1.2047x
+    auspac / production long-rate weight = 1.2163x
   ⚠⚠ AND THE COMPARISON IS NOT LIKE-FOR-LIKE, WHICH IS THE POINT: production's user
     cost carries a CASH-RATE leg at 0.250640 that AUSPAC's AU_RKB_GAP DOES NOT HAVE
     AT ALL. AUSPAC's single 10y leg is therefore proxying BOTH, and a long-run
@@ -347,7 +347,7 @@ Window 1993Q2..2026Q2. Worst |diff| on 12 ported values: 0.000e+00 on
   au_omega_coe         = +0.15   <- production omega_coe
   au_i_ss              = +1.0491   <- production i_ss
   au_tp_ss             = +0.3   <- production tp_ss
-  au_pcom_norm         = +3.989989112311871   <- DERIVED, mean(AU_PCOM_L); fiscal.m computes the same
+  au_pcom_norm         = -1.242987273961941   <- DERIVED, mean(AU_PCOM_L); fiscal.m computes the same
 ⛔ beta1_tp = 0 is CHECK J'S FOUNDING CASE and is STILL zero — asserted against
   the compiled model, not assumed. tp's domestic-cycle leg is a DEAD CHANNEL,
   written out rather than dropped (trap 11: AU_Y_GAP exists).
@@ -359,7 +359,7 @@ Window 1993Q2..2026Q2. Worst |diff| on 12 ported values: 0.000e+00 on
 ⚠ ALL FOUR ARE SINKS (trap 25, checked before building): nothing in AUSPAC reads
   them, so this step cannot move TOTALGAP.
 ⭐ CONTROLS. THREE must FAIL IF INERT: std AU_LEV_NFC_GAP 2.0272e-02, AU_I_COE_GAP 4.9471e-01,
-  AU_NFA_BAR 6.8843e+01 — all > 0. ⭐⭐ AU_TP_GAP is the OPPOSITE assertion (std 0.000e+00,
+  AU_NFA_BAR 4.5961e+01 — all > 0. ⭐⭐ AU_TP_GAP is the OPPOSITE assertion (std 0.000e+00,
   must be ZERO) and the control is what established that: tp's only two drivers
   besides its own lag are BOTH DEAD ON HISTORY in AUSPAC — beta1_tp = 0 (Check
   J's founding case) and AU_USTP_GAP identically zero by its own pin. ⇒ tp is a

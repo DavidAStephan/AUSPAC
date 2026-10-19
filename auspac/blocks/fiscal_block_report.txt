@@ -1,5 +1,5 @@
 AUSPAC fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-10-19 13:02:23
+run stamp: 2026-10-20 07:36:11
 estimation range: 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -89,21 +89,21 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2026Q2.
   au_tp_ss                 = +0.3   <- production tp_ss
 
 === DERIVED (computed from the data by this script, not read and not typed) ===
-  au_pcom_norm (LOCAL)     = +3.989989112311871   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m
+  au_pcom_norm (LOCAL)     = -0.5369395142907269   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m
     LOCAL (e7_norm), not a auspac parameter, lockstepped against financial.mod's own copy.
     Used only to derive au_gosm_y0/au_vnm_y0 below (CONTROL C4, REV_new(e7t1) == REV_old(e7t1)).
-    Formerly [superseded]: a constant of ~399 pp of GDP would enter AU_REV_RES_GAP raw.
+    Formerly [superseded]: a constant of ~-54 pp of GDP would enter AU_REV_RES_GAP raw.
   au_prop_launch           = -4.569434306942192   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring
-  au_she_gx0               = +0.2576965364178976   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
+  au_she_gx0               = +0.2577478281807683   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
     at e7t1, duplicating build_sector_layer.m's STAGE M2 nominal identity at one index (fiscal runs before that
     file); LOCKED there by CONTROL C-SHE. Check V.
   au_rs0                   = +0.2681693475404633   <- DERIVED, ROW NL5-D2v (R104): the launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1
-  au_chi_cit_gos           = +0.1077917223138113   <- DERIVED, ROW NL5-D3: s_vn0 = VN_M(e7t1)/AU_YEN(e7t1); production's
-    chi_cit_gdp 0.011000 / s_vn0 0.102049 (unit price pass-through, DISCLOSED).
-  au_chi_roy_vn            = +0.0881932273476638   <- DERIVED, ROW NL5-D3: production's chi_roy_gdp 0.009000 / s_vn0 (ditto)
-  au_gosm_y0               = +0.0262259637085436   <- DERIVED, ROW NL5-D3: launch constant, GOS_M/AU_YEN(e7t1) - s_vn0*(PCOM_L(e7t1)-e7_norm)
-    so that REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, diff 2.220e-16).
-  au_vnm_y0                = +0.03620122305459553   <- DERIVED, ROW NL5-D3: launch constant, VN_M/AU_YEN(e7t1-1) - s_vn0*(PCOM_L(e7t1-1)-e7_norm)
+  au_chi_cit_gos           = +0.09926248697498957   <- DERIVED, ROW NL5-D3: s_vn0 = VN_M(e7t1)/AU_YEN(e7t1); production's
+    chi_cit_gdp 0.011000 / s_vn0 0.110817 (unit price pass-through, DISCLOSED).
+  au_chi_roy_vn            = +0.08121476207044601   <- DERIVED, ROW NL5-D3: production's chi_roy_gdp 0.009000 / s_vn0 (ditto)
+  au_gosm_y0               = +0.0601213082822093   <- DERIVED, ROW NL5-D3: launch constant, GOS_M/AU_YEN(e7t1) - s_vn0*(PCOM_L(e7t1)-e7_norm)
+    so that REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, diff 1.110e-16).
+  au_vnm_y0                = +0.06868542777840098   <- DERIVED, ROW NL5-D3: launch constant, VN_M/AU_YEN(e7t1-1) - s_vn0*(PCOM_L(e7t1-1)-e7_norm)
     CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.
 
 ⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live auspac objects and is
@@ -127,7 +127,7 @@ plus a c_hat re-mint is what makes it live — a separate step, its own pre-regi
   yf_N         : = -tau_N, hence zero too.
   ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
   would be a FAILED port. Both are asserted, in opposite directions.
-  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 1.394680e-02 > 0. PASSED.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 1.526745e-02 > 0. PASSED.
 
 === M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
 au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
@@ -140,7 +140,7 @@ above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MI
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
 ⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 6.021195e-02,
-  std(AU_WEALTH_GAP) = 2.698405e-02. Both > 0. PASSED.
+  std(AU_WEALTH_GAP) = 2.801752e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
   SS=0 objects and AUSPAC's AU_HH_COR / AU_IH are RAW TRENDING levels. Getting it
@@ -148,7 +148,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
   forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").
                     raw sd    raw drift   det sd    det drift
   log(AU_IH)        0.1934    +0.5668    0.1152    -0.2659
-  log(AU_HH_COR)    0.2705    +0.9172    0.0385    +0.0758
+  log(AU_HH_COR)    0.2705    +0.9172    0.0353    +0.0590
   ⛔⛔ MY FIRST C3 USED THE WRONG CRITERION and it is recorded, not quietly replaced:
   it asserted |slope(raw)| > 10*|slope(de-trended)| — a SLOPE RATIO, a poor proxy for
   stationarity. It aborted the block on AU_IH (ratio 2.1). Right outcome, wrong test.

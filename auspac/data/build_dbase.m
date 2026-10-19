@@ -149,8 +149,13 @@ M         = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'mining_inve
 AU_IB_M   = align_on(qkey(M.date), M.mining_gfcf_cvm_q, mk) / M_PER_BN;   % $m -> $bn
 
 P         = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'model_data_quarterly.csv')), 'model_data_quarterly.csv');
-pcom      = align_on(qkey(P.date), P.GRCPAIAD, mk);
-AU_PCOM_L = log(pcom);
+% ⭐ ROW SP.H5 (R279, register §1.-920, audit H5): the model's AU_PCOM_L is a REAL world price (its law has no inflation drift), so its history is the
+% REAL US$ commodity price -- the RBA US$ index over the US CPI (data/real_commodity_prices_q.csv, data/build_real_commodity_q.py). [superseded
+% 2026-10-19, row SP.H5] log(GRCPAIAD), the NOMINAL A$ index, whose inflation drift the random-walk AU_PCOM_BAR absorbed on history.
+h5_R = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'real_commodity_prices_q.csv'), 'TextType', 'string'), 'real_commodity_prices_q.csv');
+h5_k = str2double(extractBefore(h5_R.date, 'Q'))*4 + str2double(extractAfter(h5_R.date, 'Q')) - 1;
+AU_PCOM_L = align_on(h5_k, h5_R.pcom_usd_real, mk);
+h5_aud = align_on(qkey(P.date), P.GRCPAIAD, mk);   % the A$ index, deflated by the AU CPI below for the A$ objects' history
 
 AU_IB_NM   = T.au_nm_investment_cvm / M_PER_BN;      % $m -> $bn
 i_10y_q    = T.au_10y / 4;                           % percent/annum -> percent/quarter
@@ -1412,6 +1417,14 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
 % ROW IG5 (register 1.-553) IG5-D: SECTOR EMPLOYMENT HISTORIES FROM ABS DATA. The Labour Account's division SHARES (emp_division_shares.m, the one source)
 % applied to the LFS AU_N -- levels are never mixed. Market employment is the data remainder, and AU_NSTAR_MKT_L is labour-supply-consistent
 % market employment, the market host's O-target driver: trend employment at the NAIRU less what the output-driven sectors employ.
+% ⭐ ROW SP.H5: the REAL A$ commodity price (the A$ index over the AU CPI) and the cross-rate wedge that makes the identity
+% AU_PCOM_AUD_L = AU_PCOM_L + AU_S_GAP/100 + AU_XUSD_W hold on history (AU_S_GAP PERCENT: the visible /100).
+h5_audr = log(h5_aud) - log(dbase.AU_PQ.data);
+dbase.AU_PCOM_AUD_L = dseries(h5_audr, dbase.dates(1), 'AU_PCOM_AUD_L');
+dbase.AU_XUSD_W = dseries(h5_audr - dbase.AU_PCOM_L.data - dbase.AU_S_GAP.data/100, dbase.dates(1), 'AU_XUSD_W');
+h5_ok = isfinite(dbase.AU_XUSD_W.data); h5_c = max(abs(dbase.AU_PCOM_L.data(h5_ok) + dbase.AU_S_GAP.data(h5_ok)/100 + dbase.AU_XUSD_W.data(h5_ok) - h5_audr(h5_ok)));
+assert(sum(h5_ok) >= 100 && h5_c < 1e-12, 'build_dbase ROW SP.H5: the A$ commodity identity misses its history by %.3e', h5_c);
+fprintf('build_dbase ROW SP.H5: real US$ commodity price launch %+.4f; real A$ %+.4f; wedge %+.4f (%d quarters)\n', dbase.AU_PCOM_L.data(find(h5_ok, 1, 'last')), h5_audr(find(h5_ok, 1, 'last')), dbase.AU_XUSD_W.data(find(h5_ok, 1, 'last')), sum(h5_ok));
 addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); nall = dbase.AU_N.data;
 nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
 dbase.AU_N_M = dseries(nm_, dbase.dates(1), 'AU_N_M'); dbase.AU_N_NMK = dseries(nk_, dbase.dates(1), 'AU_N_NMK'); dbase.AU_N_AG = dseries(na_, dbase.dates(1), 'AU_N_AG');

@@ -352,11 +352,11 @@ develops the regimes and Appendix~\ref{app:solution} the solvers.
 \label{sec:dd_overview_dims}
 
 The dimensions are the compiled ones Dynare solves.  The model of record compiles to
-\textbf{487 endogenous variables}, of which 415 are declared in the model file and the rest are
+\textbf{490 endogenous variables}, of which 418 are declared in the model file and the rest are
 72 preprocessor auxiliaries for lags beyond the first and for difference operators.
-The model of record has \textbf{415 equations}, \textbf{171 exogenous} variables (the residual of
+The model of record has \textbf{418 equations}, \textbf{172 exogenous} variables (the residual of
 every behavioural equation and identity that carries one, and the exogenous drivers) and
-\textbf{781 parameters}, a count that includes the minted belief loadings and the launch and
+\textbf{782 parameters}, a count that includes the minted belief loadings and the launch and
 normalisation constants re-computed at every data vintage.  Dimensions move whenever a block lands, so
 they are read from the compiled model and checked against this paragraph by a pre-commit guard.
 Appendix~\ref{app:equations} lists every equation, Appendix~\ref{app:variables} every variable and
@@ -385,25 +385,25 @@ arms.
 \toprule
 \textbf{Shock} & \textbf{Variable} & \textbf{R0} & \textbf{MCE} & \textbf{HY} & \textbf{Class band} \\
 \midrule
-+100 bp policy rate      & GDP (\%)             & $-0.27$ & $-0.30$ & $-0.33$ & $-0.68$ to $-0.147$ \\
-(one quarter)            & Consumption (\%)     & $-0.27$ & $-0.35$ & $-0.28$ & $-0.30$ to $-0.12$ \\
-                         & CPI y/y (pp)         & $-0.10$ & $-0.13$ & $-0.13$ & $-0.157$ to $-0.054$ \\
-                         & Unemployment (pp)    & $+0.05$ & $+0.10$ & $+0.07$ & $0.11$ to $0.22$ \\
++100 bp policy rate      & GDP (\%)             & $-0.28$ & $-0.33$ & $-0.34$ & $-0.68$ to $-0.147$ \\
+(one quarter)            & Consumption (\%)     & $-0.27$ & $-0.37$ & $-0.28$ & $-0.30$ to $-0.12$ \\
+                         & CPI y/y (pp)         & $-0.09$ & $-0.13$ & $-0.12$ & $-0.157$ to $-0.054$ \\
+                         & Unemployment (pp)    & $+0.05$ & $+0.10$ & $+0.06$ & $0.11$ to $0.22$ \\
 \midrule
 Government consumption   & GDP (\%)             & $+1.20$ & $+1.20$ & $+1.19$ & $0.855$ to $1.24$ \\
-(+1\% of GDP at peak)    & Consumption (\%)     & $+0.11$ & $+0.20$ & $+0.11$ & $-0.75$ to $-0.24$ \\
-                         & CPI y/y (pp)         & $+0.21$ & $+0.20$ & $+0.20$ & $0.147$ to $0.445$ \\
+(+1\% of GDP at peak)    & Consumption (\%)     & $+0.11$ & $+0.19$ & $+0.11$ & $-0.75$ to $-0.24$ \\
+                         & CPI y/y (pp)         & $+0.21$ & $+0.20$ & $+0.19$ & $0.147$ to $0.445$ \\
                          & Unemployment (pp)    & $-0.31$ & $-0.32$ & $-0.31$ & $-0.44$ to $-0.19$ \\
 \midrule
-10\% real appreciation   & GDP (\%)             & $-0.96$ & $-0.96$ & $-0.95$ & $-1.42$ to $-0.3$ \\
-                         & Consumption (\%)     & $+0.11$ & $-0.08$ & $+0.11$ & $-0.9$ to $0.3$ \\
-                         & CPI y/y (pp)         & $-0.84$ & $-0.83$ & $-0.83$ & $-0.8$ to $-0.386$ \\
-                         & Unemployment (pp)    & $+0.14$ & $+0.30$ & $+0.14$ & $0.353$ \\
+10\% real appreciation   & GDP (\%)             & $-0.99$ & $-0.96$ & $-0.98$ & $-1.42$ to $-0.3$ \\
+                         & Consumption (\%)     & $+0.08$ & $-0.07$ & $+0.08$ & $-0.9$ to $0.3$ \\
+                         & CPI y/y (pp)         & $-0.87$ & $-0.85$ & $-0.86$ & $-0.8$ to $-0.386$ \\
+                         & Unemployment (pp)    & $+0.14$ & $+0.29$ & $+0.14$ & $0.353$ \\
 \midrule
-+10\% commodity prices   & GDP (\%)             & $+0.71$ & $+0.70$ & $+0.66$ & $0.33$ to $0.35$ \\
-(permanent)              & Consumption (\%)     & $+0.58$ & $+0.68$ & $+0.58$ & above $0.24$ \\
-                         & CPI y/y (pp)         & $+0.11$ & $+0.11$ & $+0.11$ & $0.01$ to $0.1$ \\
-                         & Unemployment (pp)    & $-0.04$ & $-0.08$ & $-0.04$ & none \\
++10\% commodity prices   & GDP (\%)             & $+0.86$ & $+0.81$ & $+0.79$ & $0.33$ to $0.35$ \\
+(permanent)              & Consumption (\%)     & $+0.69$ & $+0.85$ & $+0.69$ & above $0.24$ \\
+                         & CPI y/y (pp)         & $+0.10$ & $+0.11$ & $+0.10$ & $0.01$ to $0.1$ \\
+                         & Unemployment (pp)    & $-0.06$ & $-0.10$ & $-0.05$ & none \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -414,41 +414,41 @@ commodity-price shock the GDP level is still at or near its extremum at the end 
 Unemployment is the rate's response in percentage points.
 \end{table}
 
-\paragraph{Monetary policy.}  A 100-basis-point tightening lowers GDP by about 0.38 per cent at the trough
-in R0, 0.45 per cent in MCE and 0.51 per cent in HY, inside the class band in every regime.  The forward
+\paragraph{Monetary policy.}  A 100-basis-point tightening lowers GDP by about 0.28 per cent at the trough
+in R0, 0.33 per cent in MCE and 0.34 per cent in HY, inside the class band in every regime.  The forward
 regimes move financial prices by more: the ten-year rate rises by about 0.21 percentage points in R0 against
-0.39 in MCE and 0.41 in HY, and the real exchange rate appreciates by about 0.58 per cent against 0.88 and
-0.93; the deeper forward troughs are consistent with that larger financial response.  Consumption falls by
-more than the class band in every regime (about 0.31, 0.41 and 0.33 per cent), a disclosed excess
-traced to the real-rate term of the consumption target acting both directly and through its expectation on
-a persistent rate path (disclosure~11).  The unemployment response is small: about 0.07 percentage points
-in R0 and 0.10 in HY sit below the class band, and only MCE's 0.13 is inside it, so a monetary unemployment
-path should be read as a lower bound (disclosure~1).  Year-ended CPI inflation falls by about 0.12
-percentage points in R0 and 0.16 in MCE, inside the band, and by about 0.17 in HY, just past its edge.
+0.39 in MCE and 0.42 in HY, and the real exchange rate appreciates by about 0.50 per cent against 0.81 and
+0.87; the deeper forward troughs are consistent with that larger financial response.  Consumption falls by
+about 0.27 per cent in R0 and 0.28 per cent in HY, inside the class band, and by 0.37 per cent in MCE, just
+beyond it, a miss the archived model shares (disclosure~11).  The unemployment response is small: about
+0.05 percentage points in R0, 0.10 in MCE and 0.06 in HY, all below the class band, so a monetary
+unemployment path should be read as a lower bound (disclosure~1).  Year-ended CPI inflation falls by about
+0.09 percentage points in R0, 0.13 in MCE and 0.12 in HY, inside the band.
 
-\paragraph{Fiscal policy.}  Government consumption of one per cent of GDP raises GDP by about 1.15 per cent
-at its peak in R0 and 1.14 per cent in MCE and HY, lowers unemployment by about 0.30 percentage points and
+\paragraph{Fiscal policy.}  Government consumption of one per cent of GDP raises GDP by about 1.20 per cent
+at its peak in R0 and MCE and 1.19 per cent in HY, lowers unemployment by about 0.31 percentage points and
 raises year-ended CPI inflation by about 0.2 points, inside their class bands in all three regimes.
-Consumption first rises, by about 0.11 per cent in R0 and HY and 0.17 per cent in MCE, and then dips
+Consumption first rises, by about 0.11 per cent in R0 and HY and 0.19 per cent in MCE, and then dips
 below zero, short of the class's late trough of $-0.24$ to $-0.75$:
 households do not treat a temporary rise in government spending as a cut in their permanent income
 (disclosure~23).  About half of the unemployment fall is public-sector hiring (disclosure~15).
 
 \paragraph{The exchange rate.}  A ten per cent real appreciation lowers GDP by about one per cent in every
-regime, inside the class band, and lowers year-ended CPI inflation by about 0.84 percentage points, just
+regime, inside the class band, and lowers year-ended CPI inflation by about 0.85 to 0.87 percentage points, just
 past the class band's $-0.8$.  Unemployment rises by about 0.14 percentage points in R0 and HY (at
-quarter 10) and 0.30 in MCE (quarter 4), against a single class point of 0.353; unemployment paths are
+quarters 6 and 10) and 0.29 in MCE (quarter 4), against a single class point of 0.353; unemployment paths are
 two-lobed on many shocks because the real wage swings back and the hiring target reads it (disclosure~16).
 
 \paragraph{The terms of trade.}  A permanent ten per cent rise in commodity prices raises the GDP level by
-about 0.71 per cent in R0 (0.70 in MCE, 0.66 in HY), roughly twice the class band; the feature reference
-shows the same excess, so the model inherits rather than introduces it.  Consumption rises by about
-0.58 per cent in R0 because household income counts the residents' trading gain, and year-ended CPI
-inflation rises by about 0.11 percentage points, a little above the band; the long-run terms-of-trade gap
+about 0.86 per cent in R0 (0.81 in MCE, 0.79 in HY), roughly two and a half times the class band; the feature
+reference shows an excess on the same side, and converting commodity income to Australian dollars (row SP.H5) adds to it.
+Consumption rises by about 0.69 per cent in R0 and HY because household income counts the residents' trading gain, and by
+0.85 per cent in MCE, above the plausibility ceiling of three times the band's edge (an open item, disclosure~4); year-ended CPI
+inflation rises by about 0.10 to 0.11 percentage points, at or a little above the band; the long-run terms-of-trade gap
 should be read as an upper bound (disclosure~4).
 
-Across all forty banded cells of the full table, R0 sits inside the class band on 23, MCE on 23 and HY on
-22 (Section~\ref{sec:properties}).
+Across all forty banded cells of the full table, R0 sits inside the class band on 26, MCE on 23 and HY on
+25 (Section~\ref{sec:properties}).
 
 %---------------------------------------------------------------------------
 \subsection{Forecasting, Scenarios and Optimal Control}

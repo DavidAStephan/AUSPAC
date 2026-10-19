@@ -797,3 +797,18 @@ unchanged.
 **Effects.** Small: §6.2 business investment −0.7341, GDP −0.3200; permanent terms-of-trade real exchange rate −2.42 (MCE) and −2.28 (HY).
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 32 — 2026-10-20: THE REAL US$ COMMODITY PRICE AND COMMODITY INCOME IN AUSTRALIAN DOLLARS (ROWS SP.H5 + SP.H5R; R279, R288, R289); THE RECORD IS SPH5RL1 (register §1.-925)
+
+**What changed.** The commodity price's history is the real US$ index (the RBA US$ index over US CPI), the foreign-currency real price the simulation
+treats it as. Commodity income is converted to Australian dollars: the mining cash flow at the real exchange rate, and the income objects the NFA and GNI
+accumulate at the equilibrium real rate, so a transitory exchange-rate tail does not build a permanent foreign-asset position. Joint blob 434c34a4c6d8.
+
+**Evidence.** SP.H5 alone was killed by its battery (an NFA long-run row, §1.-924); the rework passed the row screen and the landing battery SPH5RL1 with no
+kill.
+
+**Effects.** An appreciation now lowers mining investment (by 2.50 % on average over three years in R0, not at all before). A permanent commodity gain raises GDP
+0.79–0.86 % and consumption 0.69–0.85 %. The MCE consumption response is above the plausibility ceiling (0.85 against 0.72): an open, disclosed exit item
+(R289). §6.2 business investment −0.8299, GDP −0.3293.
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open.

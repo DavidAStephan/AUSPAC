@@ -82,6 +82,7 @@ AU_P_FUEL_USD_L
 ;
 
 varexo
+AU_PCOM_AUD_L
 AU_ELS_L
 res_AU_YHAT_US
 res_AU_IB_M
@@ -375,7 +376,7 @@ model;
   diff(log(AU_IB_M)) = au_ecm_pac_mining*(AU_IB_M_O(-1) - log(AU_IB_M(-1)))
   + au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))
   + pac_expectation(pac_mining)
-  + au_ib_m_pcom_sr*diff(AU_PCOM_L)
+  + au_ib_m_pcom_sr*diff(AU_PCOM_AUD_L)   // ROW SP.H5: the A$ price (an appreciation lowers it on impact)
   + res_AU_IB_M;
 
   // The O-target's structural equation: mining investment's desired level is the
@@ -403,7 +404,7 @@ model;
   // the companion matrix spans only MEMBER states, so a non-member regressor contributes nothing
   // to the minted h-vector. mining.m control L1-C2 asserts the membership, on code lines only.
   [name='AU_CF_IBM_GAP']
-  AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_PCOM_L;
+  AU_CF_IBM_GAP = (1 - au_s_rent_m)*AU_PCOM_AUD_L;   // ROW SP.H5: mining cash flow in REAL A$
 
   // ⭐ M6 STAGE 8b TRANCHE 1: production's ln_K_m (au_pac.mod:2410),
   //     ln_K_m = ln_K_m(-1) + dln_k_m + g_y

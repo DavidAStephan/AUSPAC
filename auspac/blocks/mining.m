@@ -152,7 +152,7 @@ assert(~contains(l1_core, 'AU_CF_IBM_GAP'), 'mining STEP L1 (C2): AU_CF_IBM_GAP 
 % HISTORY. The cash flow is a deterministic map of AU_PCOM_L, so its history is that map -- and it
 % MUST carry variation: this is a LIVE object with data behind it, so the `> 0` form is the right
 % one here (trap 29's boundary; a `== 0` control would pass on a broken port).
-l1_cf = (1 - pval('au_s_rent_m')) * dbase.AU_PCOM_L.data;
+l1_cf = (1 - pval('au_s_rent_m')) * dbase.AU_PCOM_AUD_L.data;   % ROW SP.H5 (register §1.-920): cash flow in REAL A$
 dbase.AU_CF_IBM_GAP = dseries(l1_cf, dbase.dates(1), 'AU_CF_IBM_GAP');
 l1_cff = l1_cf(isfinite(l1_cf));
 assert(std(l1_cff) > 1e-8, ...

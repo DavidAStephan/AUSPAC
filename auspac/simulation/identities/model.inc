@@ -7,6 +7,15 @@ AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_RE
 [name='AU_Y_GAP', type='longrun']
 AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
 
+[name='AU_PCOM_AUD_L']
+AU_PCOM_AUD_L = AU_PCOM_L + AU_S_GAP/100 + AU_XUSD_W;   // ROW SP.H5 (R279, register §1.-920): the REAL A$ commodity price, read by the A$ income objects
+
+[name='AU_PCOM_AUD_BAR']
+AU_PCOM_AUD_BAR = AU_PCOM_BAR + AU_S_BAR/100 + AU_XUSD_W;   // ROW SP.H5: its equilibrium counterpart at the FEER, read by the NFA anchor
+
+[name='AU_PCOM_AUD_EQ']
+AU_PCOM_AUD_EQ = AU_PCOM_L + AU_S_BAR/100 + AU_XUSD_W;   // ROW SP.H5R (R288, register §1.-924): the A$ price at the EQUILIBRIUM real rate, read by the ACCUMULATING income objects
+
 [name='AU_COE', type='longrun']
 AU_COE = AU_W*(AU_N_M*AU_ESH_M + AU_N_NMK*AU_ESH_NMK + AU_N_AG*AU_ESH_AG + AU_N_MKT*AU_ESH_MKT) + res_AU_COE;   // ROW SP.H7 (R277, register §1.-915): AU_W is COE per EMPLOYEE; the AU_ESH_* are the sectors' national-accounts employee shares (LFS, exogenous, held at launch); superseded 2026-10-18: AU_W * AU_N (no square brackets in an .inc line: aggregate() reads them as a tag)
 

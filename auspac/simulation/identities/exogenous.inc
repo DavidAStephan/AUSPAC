@@ -26,4 +26,5 @@ varexo
 	AU_ESH_AG
 	AU_ESH_MKT
 	AU_SD
+	AU_XUSD_W
 	AU_HMKT_REL_L;
