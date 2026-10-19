@@ -1,0 +1,74 @@
+SP.H2a-R CLONE START 10-19 14:25:48 | record blob 664db2d23bafd6fde66fcd6f23e7b97bff96e02c | swap total = 6144.00M  used = 5161.56M  free = 982.44M  (encrypted)
+apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/financial.m
+apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/financial.mod
+apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/imports.m
+apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/imports.mod
+apply_SP_H2a: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/prices.m
+apply_SP_H2a: wrote /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/h2a_pick.m
+---- 14:26:01 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob 067f65afb81cce49357ad39d028d42472b93ae02
+C1 var: added [] removed []
+C1 varexo: added ['AU_RPK_TR', 'AU_RPM_E_TR', 'AU_RPM_NE_TR'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only the three trend exogenous added)
+P1 AU_PI_IB   = 100 dlog ipd_ib  : max |diff| 0.00e+00 on 133 quarters
+P1 AU_PI_IH   = 100 dlog ipd_ih  : max |diff| 0.00e+00 on 133 quarters
+P1 AU_PI_X    = 100 dlog ipd_x   : max |diff| 0.00e+00 on 133 quarters
+P1 AU_PI_M_E  = 100 dlog mpi_fuel: max |diff| 0.00e+00 on 133 quarters
+P1 AU_PI_M    = 100 dlog ipd_m   : max |diff| 2.22e-16 on 133 quarters
+P1 AU_RP_K + AU_RPK_TR = re-centred raw relative price: max 2.22e-16; AU_RP_K(i0) +0.00e+00; trend slope -0.4194 %/q
+P1 AU_RPM_NE_GAP + trend = raw: max 1.39e-17; slope -0.005296 /q
+P1 AU_RPM_E_GAP + trend = raw: max 1.39e-17; slope +0.006664 /q
+P1: PASS
+  prices block report (clone vs record):
+4,6c4,6
+<   au_ecm_pac_pq  native +0.0000000006   ported +0.2577000000   ratio 433494766.623x
+<   au_pq_pac_L1   native +0.1142547509   live +0.3037000000
+<   au_pq_ulc_sr   native -0.0117566911   ported +0.3488000000
+---
+>   au_ecm_pac_pq  native +0.0000000000   ported +0.2577000000   ratio 17850831934.116x
+>   au_pq_pac_L1   native +0.1142547531   live +0.3037000000
+>   au_pq_ulc_sr   native -0.0117566756   ported +0.3488000000
+8c8
+<   ANCHOR TEST au_pq_pac_L1           native +0.114255  s.e. 0.183217  anchor +0.303700  t vs anchor  -1.03  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---
+>   ANCHOR TEST au_pq_pac_L1           native +0.114255  s.e. 0.183218  anchor +0.303700  t vs anchor  -1.03  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  imports block report (clone vs record):
+1,2c1,2
+<   ANCHOR TEST au_ecm_pac_m           native +0.023335  s.e. 0.012219  anchor +0.048000  t vs anchor  -2.02  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the ancho
+<   ANCHOR TEST au_m_pac_L1            native +0.146849  s.e. 0.069273  anchor +0.080400  t vs anchor  +0.96  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
+---
+>   ANCHOR TEST au_ecm_pac_m           native +0.016055  s.e. 0.010768  anchor +0.048000  t vs anchor  -2.97  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the ancho
+>   ANCHOR TEST au_m_pac_L1            native +0.156134  s.e. 0.069226  anchor +0.080400  t vs anchor  +1.09  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
+  financial block report (clone vs record):
+3c3
+<     au_s_rho native +0.973050  ported +0.775000
+---
+>     au_s_rho native +0.973049  ported +0.775000
+  dwelling block report (clone vs record):
+2,7c2,7
+<   au_ecm_pac_ih native +0.0641976475   live +0.0500000000   ratio 0.78x
+<   au_ih_pac_L1  native +0.2424931553   live +0.2000000000
+<   au_ih_dy      native +0.4107597591   retired 0
+<   ANCHOR TEST au_ecm_pac_ih          native +0.064198  s.e. 0.045484  anchor +0.050000  t vs anchor  +0.31  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+<   ANCHOR TEST au_ih_pac_L1           native +0.242493  s.e. 0.072035  anchor +0.200000  t vs anchor  +0.59  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+<   ANCHOR TEST au_ih_dy               native +0.410760  s.e. 0.288655  anchor +0.000000  t vs anchor  +1.42  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+---
+>   au_ecm_pac_ih native +0.0641750730   live +0.0500000000   ratio 0.78x
+>   au_ih_pac_L1  native +0.2424691877   live +0.2000000000
+>   au_ih_dy      native +0.4107796706   retired 0
+>   ANCHOR TEST au_ecm_pac_ih          native +0.064175  s.e. 0.045469  anchor +0.050000  t vs anchor  +0.31  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+>   ANCHOR TEST au_ih_pac_L1           native +0.242469  s.e. 0.072032  anchor +0.200000  t vs anchor  +0.59  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+>   ANCHOR TEST au_ih_dy               native +0.410780  s.e. 0.288654  anchor +0.000000  t vs anchor  +1.42  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  fiscal block report (clone vs record):
+---- 14:28:54 recalibration + Check RC
+  S5 PASS: MUP 0.0459526291042, terminal market demand gap x100 +0.004979
+CHECK RC: PASS -- calibration fresh (model 73ee2ea29faf, 2026-10-19 14:31:17): YUP -0.116406440268, NADD 0.000174122608284; terminal AU_Y_GAP -0.003237 %, AU_U_GAP -0.001443 pp
+---- 14:33:25 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 8.78e-02 (bar 1e-2) -- NOT INVARIANT, VOID
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+SP.H2a-R CLONE: STOP -- PF GATES not ALL WALLS PASS 14:45:28

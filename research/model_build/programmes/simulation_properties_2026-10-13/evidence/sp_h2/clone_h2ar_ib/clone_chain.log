@@ -1,0 +1,32 @@
+SP.H2a-R CLONE START 10-19 15:09:09 | record blob 664db2d23bafd6fde66fcd6f23e7b97bff96e02c | swap total = 6144.00M  used = 5173.81M  free = 970.19M  (encrypted)
+apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/financial.m
+apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/financial.mod
+apply_SP_H2a: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/prices.m
+apply_SP_H2a: wrote /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2ar_clone/AUSPAC/auspac/blocks/h2a_pick.m
+---- 15:09:22 PILOT in the clone
+PILOT GATE: ALL PASS
+clone joint blob e4d948d83530890b73e9d6551faa767f78ae71f8
+C1 var: added [] removed []
+C1 varexo: added ['AU_RPK_TR'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only the three trend exogenous added)
+P1 AU_PI_IB   = 100 dlog ipd_ib  : max |diff| 0.00e+00 on 133 quarters
+P1 AU_PI_IH   = 100 dlog ipd_ih  : max |diff| 0.00e+00 on 133 quarters
+P1 AU_PI_X    = 100 dlog ipd_x   : max |diff| 0.00e+00 on 133 quarters
+P1 AU_RP_K + AU_RPK_TR = re-centred raw relative price: max 2.22e-16; AU_RP_K(i0) +0.00e+00; trend slope -0.4194 %/q
+P1: PASS
+  prices block report (clone vs record):
+  imports block report (clone vs record):
+  financial block report (clone vs record):
+  dwelling block report (clone vs record):
+  fiscal block report (clone vs record):
+---- 15:12:28 recalibration + Check RC
+  S5 PASS: MUP 0.00473967370868, terminal market demand gap x100 +0.002033
+CHECK RC: PASS -- calibration fresh (model 314bb0a3783c, 2026-10-19 15:14:42): YUP -0.0334380688403, NADD 0.000125181475479; terminal AU_Y_GAP -0.002414 %, AU_U_GAP -0.000340 pp
+---- 15:18:06 export + PF battery leg (landing tier) + Check MF
+  W3E-R WITNESS T* vs T*+60: max envelope move 4.80e-02 (bar 1e-2) -- NOT INVARIANT, VOID
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+SP.H2a-R CLONE: STOP -- PF GATES not ALL WALLS PASS 15:50:56

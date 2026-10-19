@@ -16,10 +16,12 @@ assert FAM <= {'M', 'IB', 'IH', 'X'}, FAM
 def rep(rel, old, new):
     s = E.get(rel) or (root / rel).read_text(encoding='utf-8'); n = s.count(old); assert n == 1, 'apply_SP_H2a: %s anchor %dx: %r' % (rel, n, old[:80]); E[rel] = s.replace(old, new)
 F = 'blocks/prices.m'
-assert 'ROW SP.H2a' not in (root / F).read_text(encoding='utf-8'), 'apply_SP_H2a: sentinel present'
+OVL = '--overlay-only' in sys.argv   # SP.H2a-R: the reader and the dwelling.m retirement are already on the tree; only the family overlays
+if not OVL: assert 'ROW SP.H2a' not in (root / F).read_text(encoding='utf-8'), 'apply_SP_H2a: sentinel present'
+else: assert 'h2a_pi = @(col)' in (root / F).read_text(encoding='utf-8'), 'apply_SP_H2a --overlay-only: the data reader is not on the tree'
 
 # 0. the data reader, right after the anchor-inflation history it is aligned with
-rep(F, "Bq = dbase.AU_PIBAR.data;\n",
+if not OVL: rep(F, "Bq = dbase.AU_PIBAR.data;\n",
        "Bq = dbase.AU_PIBAR.data;\n"
        "% ⭐ ROW SP.H2a (R280, register §1.-917, audit H2): the EXPENDITURE-DEFLATOR DATA the price laws stand for -- ABS 5206 T5 implicit price deflators\n"
        "% (SA) and the 6457 SITC-3 fuel import price index, data/abs_expenditure_deflators_q.csv (data/build_expenditure_deflators_q.py). h2a_pi(col) is\n"
@@ -130,7 +132,7 @@ if 'X' in FAM: rep(F, "dbase.res_AU_PI_X   = dseries(zeros(size(pix)), dbase.dat
 # 6. dwelling.m: controls C3/C4 measure the RETIRED new-dwelling relative-price leg (it left the live target at row SP.L2); with the data's trending
 #    relative price C4's unit heuristic fires on a leg the model no longer has. Retire C4 SELF-ASSERTING (it fails if the leg returns to the live target).
 W = 'blocks/dwelling.m'
-rep(W, "assert(std(pg_chk) < std(ig_chk2)/10, ...\n"
+if not OVL: rep(W, "assert(std(pg_chk) < std(ig_chk2)/10, ...\n"
        "    ['dwelling ROW 2.3b (C4): sd((AU_P_IH_L - AU_P_C_L)/100) = %.5f is not FRACTION-scaled against sd(AU_I_GAP) = %.5f; ' ...\n"
        "     'au_ih_pnew assumes a fraction regressor'], std(pg_chk), std(ig_chk2));\n"
        "fprintf('dwelling ROW 2.3b: C3 live-law wedge to the belief-form history max %.4e (Check H ZIMIC); the leg max |.| %.4e, sd %.4e; C4 sd(gap) %.5f vs sd(AU_I_GAP)/10 %.5f PASS\\n', ...\n"
