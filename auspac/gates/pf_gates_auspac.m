@@ -639,7 +639,7 @@ for w3k = 1:w3n
     if max(abs(w3dp)) >= 1e-8, w3leg(1, w3k) = mean(abs(w3dp(Wrev))) / max(abs(w3dp)); end
 end
 % the T* and witness solves: controls GROWN in 60-q steps (W1's chain-B device), permanents warm from them
-w3ok = true; w3sol = cell(0, 3); w3C = ooC.endo_simul; w3Tc = T;
+w3ok = true; w3sol = cell(0, 3); w3C = ooC.endo_simul; w3Tc = T; w3s26 = {};   % R287: w3s26 = the truncation control's permanent at T* - 60
 for w3T = (T+60):60:W3R_TW
     w3b = S.fullb; w3b.guess = pf_grow_continue(w3C, S.mlP, w3Tc, w3T, S.a.mldP);
     [w3oc, w3d] = pf_solve_auspac(w3T, S.a, w3b); w3C = w3oc.endo_simul; w3Tc = w3T; w3ok = w3ok && w3d.relres < 1e-10;
@@ -648,7 +648,13 @@ for w3T = (T+60):60:W3R_TW
         [w3op, w3d] = pf_solve_auspac(w3T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
         w3sol(end+1, :) = {w3T, w3C, w3op.endo_simul}; %#ok<AGROW>
     end
+    if w3T == W3R_T - 60   % ⚖ R287: the in-gate truncation control -- the permanent at T* - 60, warm from the grown control
+        w3b = S.fullb; w3b.guess = w3C;
+        [w3op, w3d] = pf_solve_auspac(w3T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
+        w3s26 = {w3T, w3C, w3op.endo_simul};
+    end
 end
+assert(~isempty(w3s26), 'pf_gates_auspac R287: the T* - 60 truncation control was not solved');
 % NC-R, the data-path negative control: a REAL permanent growth change in the commodity trend (+2.5e-4 every quarter)
 w3aR = aP; w3aR.Xall(1:end, ipc) = w3aR.Xall(1:end, ipc) + 2.5e-4;
 w3b = S.fullb; w3b.guess = w3sol{1, 3};
@@ -690,7 +696,9 @@ w3e = w3ok; w3inv = 0; w3invok = true;
 for w3k = 1:w3n
     if w3dust(1,w3k) ~= w3dust(2,w3k), w3invok = false; end
     if ~w3dust(1,w3k) && ~w3dust(2,w3k)
-        w3inv = max(w3inv, max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))));
+        % ⚖ R287 (register §1.-923): v2 -- the move as a fraction of the host's PEAK envelope E_T*(M). [superseded 2026-10-19, R287] v1:
+        % max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))), each window against itself.
+        w3inv = max(w3inv, max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:)))) / w3E(1,w3k,1));
     end
     if isnan(w3c(1,w3k)), w3n2 = 'ill-conditioned'; else, w3n2 = sprintf('%.3f', w3c(1,w3k)/w3E(1,w3k,3)); end
     if w3dust(1,w3k)
@@ -702,11 +710,23 @@ for w3k = 1:w3n
     frep('    %-12s ec %.4f rho1 %.5f rho2 %.5f E(M) %.3e E(L1) %.3e E(L2) %.3e N2 c/E(L2) %-15s %s\n', ...
          w3h{w3k}, w3ec(w3k), w3rho(1,w3k,1), w3rho(1,w3k,2), w3E(1,w3k,1), w3E(1,w3k,2), w3E(1,w3k,3), w3n2, w3v);
     % ROW LS1 (register §1.-921): the witness PER HOST, so a W3e failure names its host (R283's examination needed it on every run)
-    frep('      witness %-12s dust %d/%d  E(T*) %.3e %.3e %.3e  E(T*+60) %.3e %.3e %.3e  rel move %.3e\n', w3h{w3k}, w3dust(1,w3k), w3dust(2,w3k), ...
-         squeeze(w3E(1,w3k,:)), squeeze(w3E(2,w3k,:)), max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))));
+    frep('      witness %-12s dust %d/%d  E(T*) %.3e %.3e %.3e  E(T*+60) %.3e %.3e %.3e  rel move %.3e  v2 %.3e\n', w3h{w3k}, w3dust(1,w3k), w3dust(2,w3k), ...
+         squeeze(w3E(1,w3k,:)), squeeze(w3E(2,w3k,:)), max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))), ...
+         max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:)))) / w3E(1,w3k,1));   % rel move = v1 (REPORTED), v2 = the wall's statistic (R287)
 end
 w3invok = w3invok && w3inv < 1e-2;
-frep('  W3E-R WITNESS T* vs T*+60: max envelope move %.2e (bar 1e-2) -- %s\n', w3inv, ...
+% ⚖ R287: the truncation control -- v2 between T* - 60 and T* must FIRE (>= 2e-2), or the witness cannot see the case it exists for
+w3tc = 0;
+for w3k = 1:w3n
+    if w3dust(1,w3k), continue, end
+    w3it = find(strcmp(M_.endo_names, S.binfo.target{w3k}), 1);
+    w3dv = w3s26{3}(w3it, S.mlP+(1:w3s26{1})) - w3s26{2}(w3it, S.mlP+(1:w3s26{1})); w3g = [w3dv(1), diff(w3dv)];
+    w3E26 = arrayfun(@(w) max(abs(w3g(W3R_W(w,1):W3R_W(3,2)))), 1:3);
+    w3tc = max(w3tc, max(abs(squeeze(w3E(1,w3k,:))' - w3E26)) / w3E26(1));
+end
+w3tcok = w3tc >= 2e-2;
+frep('  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
+frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar 1e-2) -- %s\n', w3inv, ...
      strrep(strrep(char(string(w3invok)), 'true', 'INVARIANT'), 'false', 'NOT INVARIANT, VOID'));
 w3kb = find(strcmp(w3h, 'AU_IB_M'), 1); w3iel = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
 w3del = max(abs(w3sol{1,3}(w3iel, S.mlP+(1:W3R_T)) - w3sol{1,2}(w3iel, S.mlP+(1:W3R_T))));
@@ -743,7 +763,7 @@ frep('  W3E-R NC4 (arithmetic sanity) synthetic permanent component: %d of %d sc
 w3ncr = max(w3rho(3,w3kb,:)) >= 0.999;
 frep('  W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho %.5f >= 0.999 -- %s; N2 c %.3e\n', ...
      max(w3rho(3,w3kb,:)), strrep(strrep(char(string(w3ncr)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'), w3c(3,w3kb));
-if ~(w3ok && w3invok && w3k5 && w3k5n && w3nc4 && w3ncr), void = true; w3e = false; end
+if ~(w3ok && w3invok && w3tcok && w3k5 && w3k5n && w3nc4 && w3ncr), void = true; w3e = false; end   % R287: + the truncation control
 frep('  WALL W3e : %s\n\n', string(w3e));
 if ~w3e, allpass = false; end
 

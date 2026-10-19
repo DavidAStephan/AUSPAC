@@ -1,3 +1,4 @@
+<!-- model-sha1: 664db2d23bafd6fde66fcd6f23e7b97bff96e02c | repo-head: f00364f | flags:  | written: 2026-10-19 -->
 # DESIGN — a lean per-row screen and batched landings (principal, 2026-10-19: "these batteries take way too long … design a leaner/faster one that tests the critical parts of the model responses")
 
 Builds on `auspac/BATTERY_TIERS.md` (2026-10-07). That note already trimmed the landing battery itself (53 → ≈ 42 min; floor ≈ 30 min of PF/HY solves) and set

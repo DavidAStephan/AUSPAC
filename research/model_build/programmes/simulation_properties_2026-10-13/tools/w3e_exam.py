@@ -22,5 +22,7 @@ for run, H in runs.items():
         va, vb = ra <= RB, rb <= RB; inv &= (va == vb); pk = max(abs(b[i] - a[i]) for i in range(3)) / b[0]
         wnow = max(wnow, w); wpk = max(wpk, pk); rmove = max(rmove, abs(rb - ra)); cand &= (va == vb) and (abs(rb - ra) <= max(RB - ra, 0) / 2 or not va)
         p(f'  {h:10s} {ra:.5f}  {rb:.5f}  {RB - ra:+.5f}  {abs(rb - ra):.2e}  {"PASS" if va else "FAIL"}/{"PASS" if vb else "FAIL"}  {w:.2e}  {pk:.2e}')
+    v2 = max((max(abs(b[i] - a[i]) for i in range(3)) / a[0]) for (dust, a, b, w) in H.values() if not dust) if any(not v[0] for v in H.values()) else 0.0
+    p(f'  -> v2 (peak-normalised, PREREG_W3E_V2) {v2:.3e} ({"FIRES" if v2 >= 1e-2 else "pass"})')
     p(f'  -> witness now {wnow:.2e} ({"FAIL" if wnow >= 1e-2 else "pass"}) | verdict invariant {inv} | max |d rho| {rmove:.2e} | max move/E(M) {wpk:.2e} | CANDIDATE (invariant verdict, |d rho| <= margin/2): {"pass" if cand else "FIRES"}')
 p('\nW3E EXAM: DONE'); (E / 'w3e_exam.txt').write_text('\n'.join(out) + '\n'); print('\n'.join(out))
