@@ -189,14 +189,23 @@ d2v_paC = 100*log(d2v_ipd/100) - d2v_PL.C;
 d2v_f1 = find(isfinite(d2v_paC), 1); d2v_f2 = find(isfinite(d2v_paC), 1, 'last');
 assert(~isempty(d2v_f1) && d2v_f2 - d2v_f1 > auspac_min_obs(100), 'fiscal ROW NL5-D2v: the HFCE IPD and the consumption price overlap in too few quarters');
 if e7t1 < d2v_f1, d2v_paC_t1 = d2v_paC(d2v_f1); elseif e7t1 > d2v_f2, d2v_paC_t1 = d2v_paC(d2v_f2); else, d2v_paC_t1 = d2v_paC(e7t1); end
+% ⭐ ROW SP.H3 (register §1.-929): build_sector_layer.m's time-varying expenditure add-factors for G, IG, IB and IMP, reproduced at e7t1 (the same
+% reference-year mean and boundary-carry rule), so au_she_gx0 equals AU_SHE_G + AU_SHE_IG at e7t1 (CONTROL C-SHE).
+h3_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'abs_expenditure_deflators_q.csv'), 'TextType', 'string'), 'abs_expenditure_deflators_q.csv');
+[h3_tf, h3_lo] = ismember(d2v_dq, h3_T.date); d2v_PL.G = d2v_PL.NMK; d2v_PL.IG = d2v_PL.NMK; h3_t1 = struct();
+for h3_c = {{'G', 'ipd_g'}, {'IG', 'ipd_ig'}, {'IB', 'ipd_ib'}, {'IMP', 'ipd_m'}}
+    h3 = h3_c{1}; h3_l = nan(nT, 1); h3_l(h3_tf) = 100*log(h3_T.(h3{2})(h3_lo(h3_tf)));
+    h3_pa = h3_l - mean(h3_l(d2v_rw)) - d2v_PL.(h3{1}); h3_f1 = find(isfinite(h3_pa), 1); h3_f2 = find(isfinite(h3_pa), 1, 'last');
+    if e7t1 < h3_f1, h3_t1.(h3{1}) = h3_pa(h3_f1); elseif e7t1 > h3_f2, h3_t1.(h3{1}) = h3_pa(h3_f2); else, h3_t1.(h3{1}) = h3_pa(e7t1); end
+end
 d2v_px = @(f, pa) exp((d2v_PL.(f)(e7t1) + pa)/100);
 d2v_enC  = dbase.AU_HH_COR.data(e7t1) * d2v_px('C', d2v_paC_t1);
-d2v_enIB = dbase.AU_IB.data(e7t1)     * d2v_px('IB', d2v_PA.IB);
+d2v_enIB = dbase.AU_IB.data(e7t1)     * d2v_px('IB', h3_t1.IB);    % ROW SP.H3
 d2v_enIH = dbase.AU_IH.data(e7t1)     * d2v_px('IH', d2v_PA.IH);
-d2v_enG  = dbase.AU_G.data(e7t1)      * d2v_px('NMK', d2v_PA.NMK);
-d2v_enIG = dbase.AU_IG.data(e7t1)     * d2v_px('NMK', d2v_PA.NMK);
+d2v_enG  = dbase.AU_G.data(e7t1)      * d2v_px('G', h3_t1.G);      % ROW SP.H3
+d2v_enIG = dbase.AU_IG.data(e7t1)     * d2v_px('IG', h3_t1.IG);    % ROW SP.H3
 d2v_enX  = dbase.AU_X.data(e7t1)      * d2v_px('X', d2v_PA.X);
-d2v_enM  = dbase.AU_M.data(e7t1)      * d2v_px('IMP', d2v_PA.IMP);
+d2v_enM  = dbase.AU_M.data(e7t1)      * d2v_px('IMP', h3_t1.IMP);  % ROW SP.H3
 d2v_idn  = d2v_enC + d2v_enIB + d2v_enIH + d2v_enG + d2v_enIG + d2v_enX - d2v_enM;
 d2v_idr  = dbase.AU_HH_COR.data(e7t1) + dbase.AU_IB.data(e7t1) + dbase.AU_IH.data(e7t1) ...
          + dbase.AU_G.data(e7t1) + dbase.AU_IG.data(e7t1) + dbase.AU_X.data(e7t1) - dbase.AU_M.data(e7t1);

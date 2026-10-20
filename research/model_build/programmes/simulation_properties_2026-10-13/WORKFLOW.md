@@ -53,3 +53,29 @@ target = trend + c + g·Y_GAP(−1): HEADS γ 0.048 (t 1.56) full / 0.064 (t 2.3
 premise). Hours per worker on the model's gaps: full sample impact +0.297 (t 4.76), lag −0.206 (t −3.14), ρ 0.69, long-run 0.29;
 ex-2020/21 impact +0.054 (t 0.63), long-run 0.34. Static split ex-COVID: hours gap 0.212, heads 0.687, total market hours 0.899 per unit
 Y_GAP (hours share 0.24). Next: C1 (R0 build in a clone) with its prereg; the speeds of the hours host from the PAC NLS in the block.
+
+## SP.H / SP.M — the history-proxy queue (RULING R291, the principal, 2026-10-20: "work on it in that order")
+Source of the items: `AUDIT_SP_HISTORY_PROXIES.md` (status per row is kept THERE; this section is the ORDER). Standing rules: R272 (history = actual data;
+if the model fails on the data, calibrate or re-specify with dummies/trends, never revert to the proxy), R284 (each row lands PROVISIONAL on the row screen
+`auspac/run_screen.sh`; one landing battery per batch of ≤ 3 rows), R89 (a significant estimate is never overridden). Parked by ruling and NOT in the queue:
+the business-investment and import deflator LAWS (R282/R283, §1.-919).
+
+| # | row | object | state 2026-10-20 |
+|---|---|---|---|
+| 1 | SP.H2c | CPI food, energy, the consumption deflator on 6401 / the HFCE IPD | ✅ LANDED SPH3L1 (§1.-928/-929) |
+| 2 | SP.H3 | nominal expenditure layer: G, IG, IB, M at their 5206 IPDs (time-varying add-factors; laws untouched) | ✅ LANDED SPH3L1 (§1.-929) |
+| 3 | SP.H5-rest | oil, fuel and foreign-manufactures US$ price levels on price data (today cumulated from the commodity index, mining.m:251-260), and the nominal exchange rate AU_E_L (a law history; SCOPING_SP_H5rest_foreign_prices.md) | next |
+| 4 | SP.M4 | the cash rate's history (a gap against a decaying anchor understates it, ~1 pp p.a. in 1993) | queued |
+| 5 | SP.M3 | the mortgage rate (a law on the cash rate; the data file is only a comparator) | queued |
+| 6 | SP.M1 | household wealth, debt, DSR, deposits; government debt, deficit, taxes (model laws in fiscal.m) | queued |
+| 7 | SP.M10 | house prices (three-source splice, one source unsourced) | queued |
+| 8 | SP.M5 | user cost, spreads, NFC leverage (constructed) | queued |
+| 9 | SP.M7 | US inflation and rates (laws on the US gap) | queued |
+| 10 | SP.M2 | GST / CIT / property / stamp-duty gaps (AR laws or zero) | queued |
+| 11 | SP.M6 | mining / non-mining business investment (Denton of annual 5204 on the 5625 capex indicator) | queued |
+| 12 | SP.M8 | capital stocks (perpetual inventory from model flows, anchored once) | queued |
+| 13 | SP.M9 | NAIRU, potential, efficiency (constructed; "data" here = a documented estimate) | queued |
+| — | L1–L7 | low-severity items (audit table) | after the M rows |
+
+Each row: prereg (Tier 0 against the data with a control) → clone → row screen → live, batched landing battery → hand acts → register + Amendment → commit.
+A row whose data does not exist in `data/` starts with a data builder from RAW files (ABS for Australian series, FRED only for foreign).

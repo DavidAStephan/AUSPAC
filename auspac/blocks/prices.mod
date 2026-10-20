@@ -373,6 +373,8 @@ res_AU_PI_W_M
 res_AU_PI_W_NMK
 res_AU_PI_G
 res_AU_PI_Q_M
+res_AU_PI_AU_EN
+res_AU_PI_AU_FOOD
 // ⭑⭑⭑ PQ1 — RENAMED FROM res_AU_PQ, AND THE RENAME IS LOAD-BEARING RATHER THAN TIDY.
 // build_joint_mce.m:140 builds the full-MCE variant by splicing PE_MCE_<host> in beside
 // `+res_<host>`, so it REQUIRES the host's residual to be named after the host. With the host
@@ -1634,7 +1636,9 @@ model;
   AU_PI_AU_EN = AU_PIBAR + au_en_rho*(AU_PI_AU_EN(-1) - AU_PIBAR)
   // ROW PC0-prime (register 1.-564): the growth leg reads the ACTUAL target growth (its P_M_E part is net) and the EC compares ACTUAL levels
               + (1 - au_en_rho)*((AU_P_EN_STAR_L - AU_P_EN_STAR_L(-1)) + au_en_omega*(AU_P_STAR_L - AU_P_STAR_L(-1)) - AU_PIBAR)
-              + au_en_ecm*(AU_P_EN_STAR_L(-1) - (1 - au_en_omega)*AU_P_STAR_L(-1) - AU_P_EN_L(-1));
+              + au_en_ecm*(AU_P_EN_STAR_L(-1) - (1 - au_en_omega)*AU_P_STAR_L(-1) - AU_P_EN_L(-1))
+  // ROW SP.H2c (register §1.-928): the residual that carries the CPI energy data on history; zero in simulation
+              + res_AU_PI_AU_EN;
 
   [name='AU_P_EN_L']
   AU_P_EN_L = AU_P_EN_L(-1) + (AU_PI_AU_EN - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET
@@ -1648,7 +1652,9 @@ model;
   AU_PI_AU_FOOD = AU_PIBAR + au_food_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR)
                 + (1 - au_food_rho)*((AU_P_FOOD_STAR_L - AU_P_FOOD_STAR_L(-1)) - AU_PIBAR)
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
-                + au_food_ecm*(AU_P_FOOD_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_FOOD_L(-1));
+                + au_food_ecm*(AU_P_FOOD_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_FOOD_L(-1))
+  // ROW SP.H2c (register §1.-928): the residual that carries the CPI food data on history; zero in simulation
+                + res_AU_PI_AU_FOOD;
 
   [name='AU_P_FOOD_L']
   AU_P_FOOD_L = AU_P_FOOD_L(-1) + (AU_PI_AU_FOOD - AU_PIBAR) + au_piss_au + AU_PITAR_DEV;   // ROW N3.1: the level trends at the TARGET

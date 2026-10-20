@@ -1,11 +1,11 @@
 AUSPAC PARITY EXHIBIT §6.2 — monetary 100bp IRF, auspac-PF vs certified ll-R1 (walled)
 and ll-R2 (context). Register §1.-86; rule DECISION_RULE_62.md, pre-registered.
-run stamp: 2026-10-20 15:03:33
+run stamp: 2026-10-21 03:49:33
 
 R6: a PF path certifies EXISTENCE only, never parity or uniqueness. No pin, battery
 item or conformance verdict may cite a PF path where a stochastic object exists.
 HORIZON DISCLOSURE (§1.-85): every forward number below carries the phase-2 LEG C
-horizon error, READ from pf_phase2_report.txt: 4.351e-06 (wall 1e-3).
+horizon error, READ from pf_phase2_report.txt: 4.345e-06 (wall 1e-3).
 G1 CHAIN (§1.-66): ll R1 stoch = ll PF at 1.55e-3 rel @100bp, so certified R1
 stochastic IRFs anchor a PF-vs-PF comparison without a stochastic MCE solve.
 BASELINE: see the SETUP block below — res_carry / res_window / trend are READ from
@@ -40,25 +40,25 @@ SETUP (the §1.-85 configuration, via pf_exhibit_setup):
   shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
 
 SOLVES (correctness legs, not parity):
-  no-shock: converged true, iter 2, relative residual 1.778e-14 (wall 1e-10) : true
-  shocked : converged true, iter 2, relative residual 2.125e-14 (wall 1e-10) : true
-  NEGATIVE CONTROL (maxit = 3): relative residual 3.529e-01 — the wall FIRES : true
+  no-shock: converged true, iter 2, relative residual 1.908e-14 (wall 1e-10) : true
+  shocked : converged true, iter 2, relative residual 2.811e-14 (wall 1e-10) : true
+  NEGATIVE CONTROL (maxit = 3): relative residual 3.551e-01 — the wall FIRES : true
 
 --- THE EIGHT LEGS (peaks over Q1-60). TIER 1 = SIGN, BLOCKS. TIER 3 = rel miss against
     the RETAINED 5e-02 reference band, COMPARATOR ONLY since §1.-120 — the `band` column
     is REPORTED and blocks NOTHING. Peak quarter reported, never walled. R2 context.
   leg             auspac-PF peak         certified R1         rel miss  sign   band   vs R2 rel 
-  consumption       -0.3628 %    @Q17       -0.5267 @Q8       0.3112 true   false    0.5131
+  consumption       -0.3629 %    @Q17       -0.5267 @Q8       0.3110 true   false    0.5129
   business inv      -0.8292 %    @Q10       -2.3207 @Q10      0.6427 true   false    0.6611
-  dwelling inv      -0.7604 %    @Q8        -0.9703 @Q6       0.2164 true   false    0.1814
-  prices (pi)       -0.0333 %/q  @Q5        -0.0951 @Q4       0.6495 true   false    0.5559
-  unemployment      +0.0992 pp   @Q8        +0.2880 @Q10      0.6555 true   false    0.7332
+  dwelling inv      -0.7605 %    @Q8        -0.9703 @Q6       0.2163 true   false    0.1812
+  prices (pi)       -0.0334 %/q  @Q5        -0.0951 @Q4       0.6493 true   false    0.5555
+  unemployment      +0.0993 pp   @Q8        +0.2880 @Q10      0.6552 true   false    0.7330
   term structure    +0.3904 pp ann @Q1        +0.2753          0.4183 true   false    0.4965
-  exchange rate     -0.8144 %    @Q7        -1.7500 @Q7       0.5346 true   false    0.4803
-  GDP               -0.3270 %    @Q8        -0.5991 @Q8       0.4542 true   false    0.5333
+  exchange rate     -0.8147 %    @Q7        -1.7500 @Q7       0.5345 true   false    0.4801
+  GDP               -0.3271 %    @Q8        -0.5991 @Q8       0.4540 true   false    0.5331
 
 WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD regime
-  (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.2778/-0.4779/-0.7132/-0.8089/-0.7018]
+  (s_gap <= 0 throughout, peak negative): true   [path Q1/Q2/Q4/Q8/Q12 = -0.2778/-0.4779/-0.7133/-0.8092/-0.7021]
   fx_ok (R10-P §1.-319: production's window form + irf.S(qs)<0 + positives confined
   to Q1) : true
   strict all(fx<=0) [diagnostic, not gating] : true ; fx(1) = -2.778e-01 ;
@@ -66,14 +66,14 @@ WALL fx_ok — the AUD APPRECIATES on a tightening over Q1-12 in the FORWARD reg
   m1_prestage_report_RUN6.txt)
   pos quarters in Q1..Q12 = []
 FX_Q1_POS_PIN reader: 63 comment lines skipped, live rows found = 3
-FX_Q1_POS_PIN: RE-PIN candidate -- fx(1) = -2.778011e-01 < pinned -4.125805e-02 (shrunk; not rewritten)
-  fx_phase full path irf.S(1:200) = [-2.778011e-01 -4.778930e-01 -6.185090e-01 -7.132402e-01 -7.723871e-01 -8.039686e-01 -8.143926e-01 -8.088755e-01 -7.916966e-01 -7.663520e-01 -7.356559e-01 -7.018193e-01 -6.665225e-01 -6.309906e-01 -5.960714e-01 -5.623124e-01 -5.300329e-01 -4.993876e-01 -4.704184e-01 -4.430957e-01 -4.173482e-01 -3.930840e-01 -3.702041e-01 -3.486111e-01 -3.282141e-01 -3.089300e-01 -2.906847e-01 -2.734116e-01 -2.570515e-01 -2.415504e-01 -2.268594e-01 -2.129335e-01 -1.997311e-01 -1.872138e-01 -1.753461e-01 -1.640949e-01 -1.534295e-01 -1.433212e-01 -1.337431e-01 -1.246698e-01 -1.160777e-01 -1.079442e-01 -1.002482e-01 -9.296978e-02 -8.608986e-02 -7.959047e-02 -7.345442e-02 -6.766528e-02 -6.220729e-02 -5.706534e-02 -5.222492e-02 -4.767208e-02 -4.339343e-02 -3.937603e-02 -3.560743e-02 -3.207560e-02 -2.876891e-02 -2.567614e-02 -2.278647e-02 -2.008942e-02 -1.757494e-02 -1.523331e-02 -1.305517e-02 -1.103155e-02 -9.153777e-03 -7.413561e-03 -5.802937e-03 -4.314285e-03 -2.940317e-03 -1.674079e-03 -5.089419e-04 5.614086e-04 1.542976e-03 2.441462e-03 3.262275e-03 4.010537e-03 4.691092e-03 5.308516e-03 5.867127e-03 6.370996e-03 6.823954e-03 7.229607e-03 7.591344e-03 7.912344e-03 8.195592e-03 8.443882e-03 8.659832e-03 8.845891e-03 9.004346e-03 9.137335e-03 9.246856e-03 9.334769e-03 9.402811e-03 9.452597e-03 9.485632e-03 9.503318e-03 9.506957e-03 9.497758e-03 9.476845e-03 9.445264e-03 9.403982e-03 9.353899e-03 9.295847e-03 9.230599e-03 9.158869e-03 9.081321e-03 8.998567e-03 8.911174e-03 8.819666e-03 8.724527e-03 8.626206e-03 8.525115e-03 8.421635e-03 8.316117e-03 8.208884e-03 8.100233e-03 7.990439e-03 7.879751e-03 7.768401e-03 7.656598e-03 7.544536e-03 7.432390e-03 7.320321e-03 7.208475e-03 7.096984e-03 6.985968e-03 6.875535e-03 6.765782e-03 6.656798e-03 6.548660e-03 6.441439e-03 6.335195e-03 6.229984e-03 6.125854e-03 6.022845e-03 5.920995e-03 5.820334e-03 5.720888e-03 5.622678e-03 5.525721e-03 5.430033e-03 5.335622e-03 5.242496e-03 5.150660e-03 5.060116e-03 4.970861e-03 4.882895e-03 4.796211e-03 4.710804e-03 4.626665e-03 4.543783e-03 4.462147e-03 4.381745e-03 4.302561e-03 4.224582e-03 4.147790e-03 4.072167e-03 3.997695e-03 3.924354e-03 3.852124e-03 3.780983e-03 3.710907e-03 3.641873e-03 3.573856e-03 3.506831e-03 3.440769e-03 3.375644e-03 3.311426e-03 3.248082e-03 3.185582e-03 3.123891e-03 3.062973e-03 3.002791e-03 2.943304e-03 2.884471e-03 2.826248e-03 2.768587e-03 2.711439e-03 2.654750e-03 2.598464e-03 2.542520e-03 2.486852e-03 2.431393e-03 2.376065e-03 2.320790e-03 2.265480e-03 2.210042e-03 2.154373e-03 2.098365e-03 2.041898e-03 1.984843e-03 1.927061e-03 1.868398e-03 1.808690e-03 1.747755e-03 1.685397e-03 1.621401e-03 1.555535e-03 1.487546e-03 1.417159e-03 ]
+FX_Q1_POS_PIN: RE-PIN candidate -- fx(1) = -2.777903e-01 < pinned -4.125805e-02 (shrunk; not rewritten)
+  fx_phase full path irf.S(1:200) = [-2.777903e-01 -4.778945e-01 -6.185524e-01 -7.133481e-01 -7.725687e-01 -8.042190e-01 -8.146961e-01 -8.092105e-01 -7.920400e-01 -7.666823e-01 -7.359549e-01 -7.020726e-01 -6.667194e-01 -6.311242e-01 -5.961379e-01 -5.623105e-01 -5.299637e-01 -4.992538e-01 -4.702240e-01 -4.428455e-01 -4.170473e-01 -3.927376e-01 -3.698173e-01 -3.481888e-01 -3.277608e-01 -3.084499e-01 -2.901815e-01 -2.728889e-01 -2.565123e-01 -2.409977e-01 -2.262958e-01 -2.123614e-01 -1.991528e-01 -1.866314e-01 -1.747614e-01 -1.635098e-01 -1.528456e-01 -1.427400e-01 -1.331660e-01 -1.240982e-01 -1.155127e-01 -1.073869e-01 -9.969972e-02 -9.243092e-02 -8.556150e-02 -7.907338e-02 -7.294929e-02 -6.717272e-02 -6.172786e-02 -5.659952e-02 -5.177315e-02 -4.723475e-02 -4.297085e-02 -3.896848e-02 -3.521513e-02 -3.169872e-02 -2.840760e-02 -2.533049e-02 -2.245651e-02 -1.977519e-02 -1.727639e-02 -1.495038e-02 -1.278777e-02 -1.077953e-02 -8.916993e-03 -7.191812e-03 -5.596004e-03 -4.121921e-03 -2.762252e-03 -1.510021e-03 -3.585772e-04 6.984104e-04 1.666962e-03 2.552795e-03 3.361328e-03 4.097696e-03 4.766750e-03 5.373075e-03 5.920994e-03 6.414580e-03 6.857670e-03 7.253868e-03 7.606563e-03 7.918934e-03 8.193962e-03 8.434438e-03 8.642974e-03 8.822014e-03 8.973839e-03 9.100580e-03 9.204225e-03 9.286627e-03 9.349514e-03 9.394492e-03 9.423057e-03 9.436599e-03 9.436410e-03 9.423689e-03 9.399552e-03 9.365030e-03 9.321082e-03 9.268596e-03 9.208394e-03 9.141239e-03 9.067834e-03 8.988831e-03 8.904834e-03 8.816399e-03 8.724040e-03 8.628232e-03 8.529413e-03 8.427987e-03 8.324325e-03 8.218771e-03 8.111637e-03 8.003215e-03 7.893768e-03 7.783541e-03 7.672756e-03 7.561616e-03 7.450307e-03 7.338999e-03 7.227846e-03 7.116986e-03 7.006548e-03 6.896644e-03 6.787378e-03 6.678842e-03 6.571118e-03 6.464281e-03 6.358395e-03 6.253519e-03 6.149702e-03 6.046989e-03 5.945418e-03 5.845021e-03 5.745826e-03 5.647857e-03 5.551130e-03 5.455662e-03 5.361464e-03 5.268544e-03 5.176906e-03 5.086553e-03 4.997484e-03 4.909699e-03 4.823191e-03 4.737955e-03 4.653982e-03 4.571263e-03 4.489787e-03 4.409541e-03 4.330510e-03 4.252681e-03 4.176037e-03 4.100560e-03 4.026233e-03 3.953036e-03 3.880950e-03 3.809951e-03 3.740020e-03 3.671132e-03 3.603264e-03 3.536390e-03 3.470485e-03 3.405521e-03 3.341469e-03 3.278302e-03 3.215987e-03 3.154492e-03 3.093783e-03 3.033824e-03 2.974579e-03 2.916006e-03 2.858065e-03 2.800712e-03 2.743899e-03 2.687576e-03 2.631692e-03 2.576188e-03 2.521006e-03 2.466079e-03 2.411340e-03 2.356712e-03 2.302117e-03 2.247466e-03 2.192667e-03 2.137619e-03 2.082212e-03 2.026328e-03 1.969836e-03 1.912599e-03 1.854462e-03 1.795262e-03 1.734816e-03 1.672930e-03 1.609389e-03 1.543959e-03 1.476388e-03 1.406402e-03 ]
   C5 self-test [-1 -0.5 1.05] -> ratio 1.050000 ; vs 0-pin: false ; vs 0.929477-pin: false
 FX_PHASE_PIN reader: 87 comment lines skipped, live rows found = 3
-FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.011674 within pinned 0.000000 +/- tol 2.000e-02
-  fx_phase hump          = +0.009507 % @Q97
-  fx_phase trough        = -0.814393 % @Q7
-  fx_phase ratio (full T=200, GATES)   = 0.011674
+FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.011583 within pinned 0.000000 +/- tol 2.000e-02
+  fx_phase hump          = +0.009437 % @Q96
+  fx_phase trough        = -0.814696 % @Q7
+  fx_phase ratio (full T=200, GATES)   = 0.011583
   fx_phase ratio (W=1:60, printed only, does NOT gate) = 0.000000
   fx_phase pin           = 0.000000 (tol 2.000e-02)
   fx_phase verdict       = true
@@ -81,13 +81,13 @@ FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.011674 within pinned 0.000000 +/- tol 2.000
 
 ⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):
    FX_Q1_POS_PIN breach = false ; FX_PHASE_PIN breach = false
-employment (AU_N): peak -0.1297% @Q9 — certified ln_N under eps_i is ABSENT from both
+employment (AU_N): peak -0.1298% @Q9 — certified ln_N under eps_i is ABSENT from both
   artefacts (parity-1 registry gap, unchanged); sign leg: employment FALLS : true
 
 --- CONTEXT: the forward/backward ratio (the rule's pre-stated open question) ---
-  auspac backward (R0) consumption peak  -0.2721% @Q24
-  auspac forward  (PF) consumption peak  -0.3628% @Q17
-  ratio forward/backward               1.3332  (§1.-85 reference ratio 0.374, measured
+  auspac backward (R0) consumption peak  -0.2722% @Q24
+  auspac forward  (PF) consumption peak  -0.3629% @Q17
+  ratio forward/backward               1.3333  (§1.-85 reference ratio 0.374, measured
     there at the probe's own horizons; recomputed here, never quoted)
   ll R1/R0 consumption ratio           0.7239  (pin components: -0.5267 / -0.7276)
 

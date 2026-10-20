@@ -1,0 +1,48 @@
+SP.H2c CLONE START 10-20 19:31:18 | record blob 6780f56a54b538fda0d0698442de2ae69da18e5c | swap total = 5120.00M  used = 3799.81M  free = 1320.19M  (encrypted)
+apply_SP_H2c: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2c_clone/AUSPAC/auspac/blocks/prices.m
+apply_SP_H2c: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2c_clone/AUSPAC/auspac/blocks/prices.mod
+---- 19:31:31 PILOT in the clone
+prices ROW SP.H2c: CPI food and energy on DATA -- residual mean +1.056 / +0.634, sd 1.015 / 3.787 %/q
+prices ROW SP.H2c: consumption deflator on DATA -- residual (data part) mean +0.002 sd 0.396 %/q
+PILOT GATE: ALL PASS
+clone joint blob 3d69a933a4ff9d38955a7129c9c97ed0e1e2b834
+C1 var: added [] removed []
+C1 varexo: added ['res_AU_PI_AU_EN', 'res_AU_PI_AU_FOOD'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only the H2c set added)
+P1 food   AU_PI_AU_FOOD   = data: max |diff| 0.00e+00 over 126 q
+P1 energy AU_PI_AU_EN     = data: max |diff| 0.00e+00 over 126 q
+P1 C defl AU_PI_C         = data: max |diff| 0.00e+00 over 126 q
+REPORTED res_AU_PI_AU_FOOD  mean +1.0956 sd 1.0139 (1995Q1..)
+REPORTED res_AU_PI_AU_EN    mean +0.6781 sd 3.8517 (1995Q1..)
+REPORTED res_AU_PI_C        mean -0.0388 sd 0.3880 (1995Q1..)
+REPORTED res_AU_PQ_C        mean -0.0000 sd 0.0032 (1995Q1..)
+P1: PASS
+  fiscal block report (clone vs record):
+  prices block report (clone vs record):
+---- 19:34:04 ROW SCREEN (R284) in the clone
+ROW SCREEN SPH2C START 10-20 19:34:04 | joint 3d69a933a4ff | swap total = 6144.00M  used = 4822.38M  free = 1321.62M  (encrypt
+CHECK RC: PASS -- calibration fresh (model 96f5a3b5a58f, 2026-10-20 19:36:28): YUP -0.0550921259431, NADD 0.000137827646368; terminal AU_Y_GAP -0.004294 %, AU_U_GAP -0.000516 pp
+S3 recalibration: PASS (6m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  no R0 cell changed sign, band status or magnitude by more than 10 %
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (7m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 187 PASS, 1 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.032589  Q(T-40)   -0.030345  Q(T)   -0.016310    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.016310    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (8m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.214e-05 7.692e-06 3.920e-06  E(T*+60) 1.214e-05 7.696e-06 3.958e-06  rel move 9.596e-03  v2 3.128e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.537e-05 5.075e-06 1.225e-06  E(T*+60) 1.537e-05 5.074e-06 1.216e-06  rel move 7.431e-03  v2 5.877e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 5.412e-05 2.121e-05 7.652e-06  E(T*+60) 5.412e-05 2.121e-05 7.606e-06  rel move 6.008e-03  v2 8.443e-04
+      witness AU_IH        dust 0/0  E(T*) 3.569e-06 9.465e-07 1.470e-07  E(T*+60) 3.569e-06 9.465e-07 1.468e-07  rel move 1.564e-03  v2 6.432e-05
+      witness AU_L_MKT     dust 0/0  E(T*) 1.326e-05 5.173e-06 2.091e-06  E(T*+60) 1.326e-05 5.172e-06 2.083e-06  rel move 3.972e-03  v2 6.241e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.643e-07 7.994e-08 3.354e-08  E(T*+60) 1.643e-07 7.995e-08 3.365e-08  rel move 3.214e-03  v2 6.582e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 4.00e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 3.13e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (24m)
+ROW SCREEN SPH2C: PASS (24m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.H2c CLONE END 19:58:10

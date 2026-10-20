@@ -104,6 +104,23 @@ pa_ag = h2b_ag - mean(h2b_ag(rw)) - PL.NM; f1_ag = find(isfinite(pa_ag), 1); f2_
 assert(~isempty(f1_ag) && f2_ag - f1_ag > auspac_min_obs(100), 'build_sector_layer ROW SP.H2b: the agriculture deflator and the market price overlap in too few quarters');
 pa_ag(1:f1_ag-1) = pa_ag(f1_ag); pa_ag(f2_ag+1:end) = pa_ag(f2_ag);
 PL.AG = PL.NM; PA.AG = pa_ag; dbase.AU_PADJ_AG = dseries(pa_ag, d0, 'AU_PADJ_AG');
+% ⭐ ROW SP.H3 (register §1.-929, audit H3): the nominal EXPENDITURE layer on the ABS 5206 implicit price deflators. Government consumption and public
+% investment were priced at the non-market VA price, business investment and imports at their LAW levels (parked on the laws, R282/R283); each now
+% reads a TIME-VARYING add-factor on history = 100*log IPD - its reference-year mean - the model's price level, carried flat beyond the data and held on
+% the projection (the IG7a pattern of AU_PADJ_C). The laws are untouched; only this layer reads the add-factors. [superseded 2026-10-20, row SP.H3]
+% constant add-factors (AU_PADJ_NMK for G and IG).
+h3_T = auspac_cut(readtable(fullfile(root, '..', 'data', 'abs_expenditure_deflators_q.csv'), 'TextType', 'string'), 'abs_expenditure_deflators_q.csv');
+[h3_tf, h3_lo] = ismember(dq, h3_T.date);
+PL.G = PL.NMK; PL.IG = PL.NMK;
+for h3_c = {{'G', 'ipd_g', 'AU_PADJ_G'}, {'IG', 'ipd_ig', 'AU_PADJ_IG'}, {'IB', 'ipd_ib', 'AU_PADJ_IB'}, {'IMP', 'ipd_m', 'AU_PADJ_IMP'}}
+    h3 = h3_c{1}; h3_l = nan(n, 1); h3_l(h3_tf) = 100*log(h3_T.(h3{2})(h3_lo(h3_tf)));
+    assert(all(isfinite(h3_l(rw))), 'build_sector_layer ROW SP.H3: %s does not cover the reference year', h3{2});
+    h3_pa = h3_l - mean(h3_l(rw)) - PL.(h3{1}); h3_f1 = find(isfinite(h3_pa), 1); h3_f2 = find(isfinite(h3_pa), 1, 'last');
+    assert(~isempty(h3_f1) && h3_f2 - h3_f1 > auspac_min_obs(100), 'build_sector_layer ROW SP.H3: %s and the model price overlap in too few quarters', h3{2});
+    h3_pa(1:h3_f1-1) = h3_pa(h3_f1); h3_pa(h3_f2+1:end) = h3_pa(h3_f2);
+    PA.(h3{1}) = h3_pa; dbase.(h3{3}) = dseries(h3_pa, d0, h3{3});
+    fprintf('build_sector_layer ROW SP.H3: %s time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', h3{3}, char(dq(h3_f1)), char(dq(h3_f2)), min(h3_pa), max(h3_pa), h3_pa(end));
+end
 fprintf('build_sector_layer ROW SP.H2b: AU_PADJ_AG time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', char(dq(f1_ag)), char(dq(f2_ag)), min(pa_ag), max(pa_ag), pa_ag(end));
 px = @(f) exp((PL.(f) + PA.(f))/100);
 VN = [QM.*px('M'), QNM.*px('NM'), QNMK.*px('NMK'), QDW.*px('DW'), QAG.*px('AG')]; vnm = {'AU_VN_M','AU_VN_NM','AU_VN_NMK','AU_VN_DW','AU_VN_AG'};
@@ -111,7 +128,7 @@ for k = 1:5, dbase.(vnm{k}) = dseries(VN(:, k), d0, vnm{k}); end
 gvan = sum(VN, 2); dbase.AU_GVAN = dseries(gvan, d0, 'AU_GVAN'); dbase.AU_PGVA = dseries(gvan ./ (g('AU_YER') - wedge), d0, 'AU_PGVA');
 shn = {'AU_SH_M','AU_SH_NM','AU_SH_NMK','AU_SH_DW','AU_SH_AG'};
 for k = 1:5, dbase.(shn{k}) = dseries(VN(:, k) ./ gvan, d0, shn{k}); end
-EN = [g('AU_HH_COR').*px('C'), g('AU_IB').*px('IB'), g('AU_IH').*px('IH'), g('AU_G').*px('NMK'), g('AU_IG').*px('NMK'), g('AU_X').*px('X'), g('AU_M').*px('IMP')];
+EN = [g('AU_HH_COR').*px('C'), g('AU_IB').*px('IB'), g('AU_IH').*px('IH'), g('AU_G').*px('G'), g('AU_IG').*px('IG'), g('AU_X').*px('X'), g('AU_M').*px('IMP')];
 enm = {'AU_EN_C','AU_EN_IB','AU_EN_IH','AU_EN_G','AU_EN_IG','AU_EN_X','AU_EN_M'};
 for k = 1:7, dbase.(enm{k}) = dseries(EN(:, k), d0, enm{k}); end
 idn = sum(EN(:, 1:6), 2) - EN(:, 7); idr = g('AU_HH_COR') + g('AU_IB') + g('AU_IH') + g('AU_G') + g('AU_IG') + g('AU_X') - g('AU_M');

@@ -83,6 +83,8 @@ varexo
 	res_AU_E_L
 	res_AU_PIW_GAP
 	res_AU_PI_AU_CORE
+	res_AU_PI_AU_EN
+	res_AU_PI_AU_FOOD
 	res_AU_PI_C
 	res_AU_PI_G
 	res_AU_PI_IB

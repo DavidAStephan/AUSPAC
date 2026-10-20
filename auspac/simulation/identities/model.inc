@@ -92,10 +92,10 @@ AU_EN_IB = AU_IB*exp((AU_P_IB_L + AU_P_STAR_L + AU_PADJ_IB)/100);
 AU_EN_IH = AU_IH*exp((AU_P_IH_L + AU_P_STAR_L + AU_PADJ_IH)/100);
 
 [name='AU_EN_G', type='longrun']
-AU_EN_G = AU_G*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // government consumption at the non-market deflator, as production
+AU_EN_G = AU_G*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_G)/100);   // ROW SP.H3: government consumption at the non-market price plus a time-varying add-factor = the GG FCE IPD on history, held on the projection
 
 [name='AU_EN_IG', type='longrun']
-AU_EN_IG = AU_IG*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // government investment: the same deflator (production's proxy)
+AU_EN_IG = AU_IG*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_IG)/100);   // ROW SP.H3: public investment, the same with the public GFCF IPD on history
 
 [name='AU_EN_X', type='longrun']
 AU_EN_X = AU_X*exp((AU_P_X_L + AU_P_STAR_L + AU_PADJ_X)/100);

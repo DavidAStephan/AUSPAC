@@ -824,3 +824,13 @@ estimated on the annual data, 0.46 on impact against the ported 1.22, which had 
 **Effects.** A permanent commodity gain raises consumption about 0.3 % (was 0.7–0.85 %) and GDP 0.68–0.73 %. §6.2 business investment −0.8292, GDP −0.3270.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 34 — 2026-10-21: THE CPI COMPONENTS, THE CONSUMPTION DEFLATOR AND THE NOMINAL EXPENDITURE LAYER ON DATA (ROWS SP.H2c + SP.H3); THE RECORD IS SPH3L1 (register §1.-928/-929)
+
+**What changed.** The histories of CPI food and energy inflation and of the consumption deflator are the ABS data; nominal GDP's government, public
+investment, business investment and import components are valued at their ABS deflators on history. The laws and the forward model are unchanged apart from
+two residuals and two add-factors. Joint blob 54b06077eb05.
+
+**Evidence.** Both rows passed the row screen; the landing battery SPH3L1 found no kill; responses moved by at most 0.01 at two decimals.
+
+**Verdict.** Amendment 10's verdict stands.

@@ -356,6 +356,12 @@ h2b_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '.
                    'au_industry_deflators_q.csv');
 h2b_k = str2double(extractBefore(h2b_T.date, 'Q'))*4 + str2double(extractAfter(h2b_T.date, 'Q')) - 1;
 h2b_pi = @(col) [NaN; 100*diff(log(arrayfun(@(k) h2a_pick(h2b_T.(col), h2b_k, k), h2a_kr)))];
+% ⭐ ROW SP.H2c (register §1.-928, audit H2): the CPI COMPONENTS the food and energy laws stand for -- ABS 6401, eight capitals, original; the quarterly
+% dataflow ends 2025Q3 and ABS:CPI(2.0.0)'s quarterly growth is spliced on (data/build_cpi_components_q.py -> data/abs_cpi_components_q.csv).
+h2c_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'abs_cpi_components_q.csv'), 'TextType', 'string'), ...
+                   'abs_cpi_components_q.csv');
+h2c_k = str2double(extractBefore(h2c_T.date, 'Q'))*4 + str2double(extractAfter(h2c_T.date, 'Q')) - 1;
+h2c_pi = @(col) [NaN; 100*diff(log(arrayfun(@(k) h2a_pick(h2c_T.(col), h2c_k, k), h2a_kr)))];
 finc = isfinite(Bq);
 i0c = find(finc, 1);
 % ⭐ CONTROL C2-C8 -- the launch index under the new mask EQUALS the index the retired mask gave.
@@ -1212,6 +1218,27 @@ end
 % flat zero region happens to satisfy it. That was luck, not a different convention.
 % ⇒ NaN THE WHOLE NON-EVALUABLE REGION. Index i0ef keeps its seed; 1..i0ef-1 become NaN, which
 % is STEP 1's `pmne(~finpm) = NaN` verbatim. THE CONSTRUCTION IS FIXED, NOT PINNED (§9).
+% ⭐ ROW SP.H2c: DATA OVERLAY -- food = 100*dlog CPI food (20001); energy = 0.50 automotive fuel (40081) + 0.35 electricity (40055) + 0.15 gas (115524),
+% the definition production estimated the energy law on (data/pac_blocks/estimate_cpi_components.m:33). Levels re-accumulate from the seeds (the launch
+% EC disequilibrium stays exactly zero, EF-C4); the laws (which had NO residual) carry res = data minus the law on data lags.
+% [superseded 2026-10-20, row SP.H2c] the ported laws with no residual.
+h2c_fd = h2c_pi('food'); h2c_en = 0.50*h2c_pi('fuel') + 0.35*h2c_pi('elec') + 0.15*h2c_pi('gas');
+h2c_res_fd = zeros(size(pifd)); h2c_res_en = zeros(size(pien));
+for t = i0ef+1:numel(Bq)
+    if finef(t) && finef(t-1)
+        assert(isfinite(h2c_fd(t)) && isfinite(h2c_en(t)), 'prices ROW SP.H2c: a CPI component is missing at %s, inside the laws'' range', char(dbase.dates(t)));
+        h2c_res_en(t) = h2c_en(t) - (Bq(t) + port_ef.au_en_rho*(pien(t-1) - Bq(t)) ...
+                + (1 - port_ef.au_en_rho)*((enstar(t) - enstar(t-1)) + port_ef.au_en_omega*(psl(t) - psl(t-1)) - Bq(t)) ...
+                + port_ef.au_en_ecm*(enstar_g(t-1) - penl(t-1)));
+        h2c_res_fd(t) = h2c_fd(t) - (Bq(t) + port_ef.au_food_rho*(pifd(t-1) - Bq(t)) ...
+                + (1 - port_ef.au_food_rho)*((fdstar(t) - fdstar(t-1)) - Bq(t)) ...
+                + port_ef.au_food_ecm*(fdstar_g(t-1) - pfdl(t-1)));
+        pien(t) = h2c_en(t); penl(t) = penl(t-1) + (pien(t) - Bq(t)) + port_pib.au_piss_au;
+        pifd(t) = h2c_fd(t); pfdl(t) = pfdl(t-1) + (pifd(t) - Bq(t)) + port_pib.au_piss_au;
+    end
+end
+fprintf('prices ROW SP.H2c: CPI food and energy on DATA -- residual mean %+.3f / %+.3f, sd %.3f / %.3f %%/q\n', mean(h2c_res_fd(finef)), ...
+        mean(h2c_res_en(finef)), std(h2c_res_fd(finef)), std(h2c_res_en(finef)));
 pien(~finef) = NaN; penl(~finef) = NaN; pifd(~finef) = NaN; pfdl(~finef) = NaN;
 oilaud(~isfinite(oilusd) | ~isfinite(eL)) = NaN;
 
@@ -1222,6 +1249,8 @@ dbase.AU_P_EN_L        = dseries(penl,   dbase.dates(1), 'AU_P_EN_L');
 dbase.AU_P_FOOD_STAR_L = dseries(fdstar, dbase.dates(1), 'AU_P_FOOD_STAR_L');
 dbase.AU_PI_AU_FOOD    = dseries(pifd,   dbase.dates(1), 'AU_PI_AU_FOOD');
 dbase.AU_P_FOOD_L      = dseries(pfdl,   dbase.dates(1), 'AU_P_FOOD_L');
+dbase.res_AU_PI_AU_EN   = dseries(h2c_res_en, dbase.dates(1), 'res_AU_PI_AU_EN');     % ROW SP.H2c: data minus the law
+dbase.res_AU_PI_AU_FOOD = dseries(h2c_res_fd, dbase.dates(1), 'res_AU_PI_AU_FOOD');   % ROW SP.H2c: data minus the law
 
 % ⭐ CONTROL EF-C1/EF-C2 -- the identity and the two blends, on the FULL series.
 ef1 = oilaud - (oilusd + eL); ef1 = ef1(isfinite(ef1));
@@ -1238,11 +1267,11 @@ for t = 2:numel(Bq)
     if finef(t) && finef(t-1) && isfinite(pien(t)) && isfinite(pien(t-1))
         ef3(1,t) = pien(t) - ( Bq(t) + port_ef.au_en_rho*(pien(t-1) - Bq(t)) ...
                  + (1 - port_ef.au_en_rho)*((enstar(t) - enstar(t-1)) + port_ef.au_en_omega*(psl(t) - psl(t-1)) - Bq(t)) ...
-                 + port_ef.au_en_ecm*(enstar_g(t-1) - penl(t-1)) );
+                 + port_ef.au_en_ecm*(enstar_g(t-1) - penl(t-1)) ) - h2c_res_en(t);   % ROW SP.H2c: + its residual
         ef3(2,t) = penl(t) - (penl(t-1) + (pien(t) - Bq(t)) + port_pib.au_piss_au);
         ef3(3,t) = pifd(t) - ( Bq(t) + port_ef.au_food_rho*(pifd(t-1) - Bq(t)) ...
                  + (1 - port_ef.au_food_rho)*((fdstar(t) - fdstar(t-1)) - Bq(t)) ...
-                 + port_ef.au_food_ecm*(fdstar_g(t-1) - pfdl(t-1)) );
+                 + port_ef.au_food_ecm*(fdstar_g(t-1) - pfdl(t-1)) ) - h2c_res_fd(t);   % ROW SP.H2c: + its residual
         ef3(4,t) = pfdl(t) - (pfdl(t-1) + (pifd(t) - Bq(t)) + port_pib.au_piss_au);
     end
 end
@@ -1725,6 +1754,22 @@ end
 % which is exactly why STAGE 1's AU_P_QM_L got away with the same mistake (§1.-273(4)). The mask
 % is written correctly here BECAUSE that was luck, not a convention.
 pic(~finag) = NaN;
+% ⭐ ROW SP.H2c: DATA OVERLAY -- AU_PI_C = 100*dlog of the 5206 HFCE IPD (A2303940R); the residual on history = data minus the law on data lags, and
+% res_AU_PI_C (below) adds it to the ROW N3.3 level-EC term. AU_P_C_L then accumulates the data. [superseded 2026-10-20, row SP.H2c] the law history.
+if isempty(which('get_series')), addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data')); end   % as build_dbase.m:240
+[h2c_hd, h2c_hv] = get_series('A2303940R'); h2c_hk = year(h2c_hd)*4 + quarter(h2c_hd) - 1;
+h2c_ipd = nan(size(Bq)); [h2c_tf, h2c_lo] = ismember(h2a_kr, h2c_hk); h2c_ipd(h2c_tf) = h2c_hv(h2c_lo(h2c_tf));
+h2c_c = [NaN; 100*diff(log(h2c_ipd))]; h2c_res_c = zeros(size(pic));
+for t = i0ag+1:numel(Bq)
+    if finag(t)
+        assert(isfinite(h2c_c(t)), 'prices ROW SP.H2c: the HFCE IPD is missing at %s, inside AU_PI_C''s range', char(dbase.dates(t)));
+        h2c_res_c(t) = h2c_c(t) - (pval('au_pc_rho')*pic(t-1) ...
+               + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) + pval('au_pc_w_nmk')*pig(t) ) ...
+                                           + pval('au_pc_omega')*pim(t) ) + pval('au_pc_gst')*gst(t));
+        pic(t) = h2c_c(t);
+    end
+end
+fprintf('prices ROW SP.H2c: consumption deflator on DATA -- residual (data part) mean %+.3f sd %.3f %%/q\n', mean(h2c_res_c(finag)), std(h2c_res_c(finag)));
 picore = pic;                                        % :3314, pi_c + eps_pi with eps_pi = 0
 piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
        + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore;
@@ -1765,7 +1810,7 @@ respc_n33 = zeros(size(pic));
 for t = 2:numel(pic)
     if isfinite(pcgap_n33(t-1)), respc_n33(t) = -port_pc.au_b_ecm_pc*(pcgap_n33(t-1) - pclvl0_n33); end
 end
-dbase.res_AU_PI_C = dseries(respc_n33, dbase.dates(1), 'res_AU_PI_C');
+dbase.res_AU_PI_C = dseries(respc_n33 + h2c_res_c, dbase.dates(1), 'res_AU_PI_C');   % ROW SP.H2c: the data gap + the N3.3 level-EC term
 pcl_rng = max(pcl(isfinite(pcl))) - min(pcl(isfinite(pcl)));
 
 % ======================================================================
@@ -1877,7 +1922,7 @@ for t = 2:numel(Bq)
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
                                            + pval('au_pc_w_nmk')*pig(t) ) ...
                                            + pval('au_pc_omega')*pim(t) ) ...
-               + pval('au_pc_gst')*gst(t) );
+               + pval('au_pc_gst')*gst(t) ) - h2c_res_c(t);   % ROW SP.H2c: + its residual (data part)
     end
 end
 ag1 = ag1(isfinite(ag1));
@@ -1892,7 +1937,7 @@ ag3 = ag3(isfinite(ag3));
 assert(isempty(ag3) || max(abs(ag3)) < 1e-12, ...
     'prices STAGE 3a (AG-C3): AU_PI_AU does not equal its own weighted sum (max %.3e)', max(abs(ag3)));
 % ⭐ CONTROL AG-C5 -- the residuals are identically ZERO, so "generated by the law" is asserted.
-assert(max(abs(dbase.res_AU_PI_C.data - respc_n33)) == 0 && max(abs(dbase.res_AU_PI_AU_CORE.data)) == 0, ...   % ROW N3.3: res_AU_PI_C is EXACTLY minus the level-EC leg, nothing else
+assert(max(abs(dbase.res_AU_PI_C.data - (respc_n33 + h2c_res_c))) == 0 && max(abs(dbase.res_AU_PI_AU_CORE.data)) == 0, ...   % ROW SP.H2c: + the data gap   % ROW N3.3: res_AU_PI_C is EXACTLY minus the level-EC leg, nothing else
     'prices STAGE 3a (AG-C5): a declared residual is not what the law implies on history');
 % ⭐ CONTROL AG-C8 -- all three MOVE.
 for c8a = {{pic,'AU_PI_C'},{picore,'AU_PI_AU_CORE'},{piau,'AU_PI_AU'}}

@@ -1,0 +1,32 @@
+SP.H3 LIVE START 23:06:42 | record blob 6780f56a54b538fda0d0698442de2ae69da18e5c | swap total = 6144.00M  used = 5329.81M  free = 814.19M  (encrypted)
+apply_SP_H2c: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+apply_SP_H2c: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.mod
+apply_SP_H3: edited /Users/davidstephan/Documents/AUSPAC/auspac/data/build_sector_layer.m
+apply_SP_H3: edited /Users/davidstephan/Documents/AUSPAC/auspac/simulation/identities/model.inc
+apply_SP_H3: edited /Users/davidstephan/Documents/AUSPAC/auspac/simulation/identities/exogenous.inc
+apply_SP_H3: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+---- 23:06:42 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 54b06077eb05cb1d56583287b05b1028df2164e0 (clone 54b06077eb05cb1d56583287b05b1028df2164e0)
+build_sector_layer ROW SP.H3: AU_PADJ_G time-varying on history (1993Q2..2026Q2), range -99.226..-90.345; held at -97.6621
+build_sector_layer ROW SP.H3: AU_PADJ_IB time-varying on history (1993Q2..2026Q2), range -77.781..-27.500; held at -74.3229
+build_sector_layer ROW SP.H3: AU_PADJ_IG time-varying on history (1993Q2..2026Q2), range -100.414..-49.617; held at -98.3651
+build_sector_layer ROW SP.H3: AU_PADJ_IMP time-varying on history (1993Q2..2026Q2), range -84.116..-22.925; held at -62.6617
+prices ROW SP.H2c: CPI food and energy on DATA -- residual mean +1.056 / +0.634, sd 1.015 / 3.787 %/q
+prices ROW SP.H2c: consumption deflator on DATA -- residual (data part) mean +0.002 sd 0.396 %/q
+---- 23:09:09 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=54b06077eb05cb1d56583287b05b1028df2164e0  generated=2026-10-20T23:09:13  head=fc36b8a
+---- 23:09:14 recalibration (live) + Check RC
+  S5 PASS: MUP 0.00173918640669, terminal market demand gap x100 +0.003375
+CHECK RC: PASS -- calibration fresh (model f517c3874d3c, 2026-10-20 23:11:44): YUP -0.0550747993504, NADD 0.000138083461841; terminal AU_Y_GAP -0.004298 %, AU_U_GAP -0.000516 pp
+---- 23:15:18 LANDING BATTERY SPH3L1 | swap total = 7168.00M  used = 5928.81M  free = 1239.19M  (encrypted)
+BATTERY KEY e6c9ba37ded43d4bf55b29409ed8098ad4117a2a (199 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPH3L1.keyfiles)
+  D0: OPEN -- 9 standing failure(s), each with its owner; no new failure (1 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 4 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+SP.H3 LIVE END 06:19:48

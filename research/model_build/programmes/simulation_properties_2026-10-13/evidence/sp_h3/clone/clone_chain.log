@@ -1,0 +1,54 @@
+SP.H3 CLONE START 10-20 21:02:00 | H2c clone blob 3d69a933a4ff9d38955a7129c9c97ed0e1e2b834
+apply_SP_H3: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2c_clone/AUSPAC/auspac/data/build_sector_layer.m
+apply_SP_H3: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2c_clone/AUSPAC/auspac/simulation/identities/model.inc
+apply_SP_H3: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2c_clone/AUSPAC/auspac/simulation/identities/exogenous.inc
+apply_SP_H3: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2c_clone/AUSPAC/auspac/blocks/fiscal.m
+    file); LOCKED there by CONTROL C-SHE. Check V.
+  au_she_gx0               = +0.2605504753552509   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
+build_sector_layer C-SHE (ROW NL5-D2v): au_she_gx0 0.260550475355 == SHE_G+SHE_IG(2026Q2) 0.260550475355 (diff 0.000e+00)
+build_sector_layer C-SHE: skipped on the PRE-FISCAL PASS (ROW NL5-D1) -- fiscal has not run yet this pilot, so parameter-values.inc is stale
+build_sector_layer ROW SP.H3: AU_PADJ_G time-varying on history (1993Q2..2026Q2), range -99.226..-90.345; held at -97.6621
+build_sector_layer ROW SP.H3: AU_PADJ_IB time-varying on history (1993Q2..2026Q2), range -77.781..-27.500; held at -74.3229
+build_sector_layer ROW SP.H3: AU_PADJ_IG time-varying on history (1993Q2..2026Q2), range -100.414..-49.617; held at -98.3651
+build_sector_layer ROW SP.H3: AU_PADJ_IMP time-varying on history (1993Q2..2026Q2), range -84.116..-22.925; held at -62.6617
+fiscal ROW NL5-D2v (C-SHE): au_she_gx0 = 0.260550 (nominal launch share), au_rs0 = 0.268169 (real launch share), diff -0.0076
+PILOT GATE: ALL PASS
+clone joint blob 54b06077eb05cb1d56583287b05b1028df2164e0
+C1 var: added [] removed []
+C1 varexo: added ['AU_PADJ_G', 'AU_PADJ_IG'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only the H3 set added)
+P1 log(AU_EN_G/AU_G) - log IPD: sd 8.08e-16 over 133 q (a constant iff the history is the IPD)
+P1 log(AU_EN_IG/AU_IG) - log IPD: sd 1.41e-15 over 133 q (a constant iff the history is the IPD)
+P1 log(AU_EN_IB/AU_IB) - log IPD: sd 1.72e-16 over 133 q (a constant iff the history is the IPD)
+P1 log(AU_EN_M/AU_M) - log IPD: sd 1.75e-15 over 133 q (a constant iff the history is the IPD)
+REPORTED log(AU_EN_C/AU_HH_COR) - log IPD: sd 6.85e-16 over 133 q (a constant iff the history is the IPD)
+REPORTED log(AU_EN_IH/AU_IH) - log IPD: sd 9.65e-16 over 133 q (a constant iff the history is the IPD)
+REPORTED log(AU_EN_X/AU_X) - log IPD: sd 3.85e-16 over 133 q (a constant iff the history is the IPD)
+REPORTED AU_PGDP vs the ABS GDP IPD A2303730T, 1995Q1..: q/q corr 0.917, level drift +5.52 log points
+P1: PASS
+---- 21:09:36 ROW SCREEN (R284) in the clone
+ROW SCREEN SPH3 START 10-20 21:09:36 | joint 54b06077eb05 | swap total = 6144.00M  used = 4533.81M  free = 1610.19M  (encrypt
+CHECK RC: PASS -- calibration fresh (model f517c3874d3c, 2026-10-20 21:12:17): YUP -0.0550747993504, NADD 0.000138083461841; terminal AU_Y_GAP -0.004298 %, AU_U_GAP -0.000516 pp
+S3 recalibration: PASS (36m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  no R0 cell changed sign, band status or magnitude by more than 10 %
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (59m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 187 PASS, 1 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_X                    req  +0.000000  tol 0.010000   Q(T)   -0.010449    FAIL
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (76m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.214e-05 7.702e-06 3.926e-06  E(T*+60) 1.214e-05 7.706e-06 3.964e-06  rel move 9.583e-03  v2 3.128e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.508e-05 4.992e-06 1.188e-06  E(T*+60) 1.508e-05 4.991e-06 1.179e-06  rel move 7.679e-03  v2 6.004e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 5.423e-05 2.123e-05 7.663e-06  E(T*+60) 5.423e-05 2.123e-05 7.617e-06  rel move 5.999e-03  v2 8.427e-04
+      witness AU_IH        dust 0/0  E(T*) 3.572e-06 9.480e-07 1.477e-07  E(T*+60) 3.572e-06 9.480e-07 1.475e-07  rel move 1.556e-03  v2 6.425e-05
+      witness AU_L_MKT     dust 0/0  E(T*) 1.327e-05 5.178e-06 2.096e-06  E(T*+60) 1.327e-05 5.177e-06 2.087e-06  rel move 3.964e-03  v2 6.233e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.647e-07 7.997e-08 3.357e-08  E(T*+60) 1.647e-07 7.998e-08 3.368e-08  rel move 3.211e-03  v2 6.568e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 4.00e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 3.13e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (116m)
+ROW SCREEN SPH3: PASS (116m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.H3 CLONE END 23:05:52

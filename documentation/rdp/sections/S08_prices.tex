@@ -222,8 +222,12 @@ $0.9626$. The dwelling and export deflators' histories are the ABS implicit pric
 carried coefficients and carry the gap to the data in their residuals on history, which average $+1.45$ and $-3.0$ per cent a quarter
 (dwelling prices outran, export prices trailed, the anchor path the laws error-correct to) and are zero in simulation. The
 business-investment and import deflators still run their laws on history: on the data their relative-price trends move the user-cost
-estimate and the launch enough to fail a correctness wall of the forward solution, and the rework is open (disclosure 28). The mining VA deflator follows the reference's law on the change in the commodity-price trend, commodity-price growth and the
-exchange rate, with no anchor; it carries no error correction and enters the model only through nominal mining value added.
+estimate and the launch enough to fail a correctness wall of the forward solution, and they are parked on their laws by ruling (disclosure 28);
+in nominal GDP they are valued at the ABS deflators through time-varying price add-factors on history (row SP.H3). The mining VA deflator follows the reference's law on the change in the commodity-price trend, commodity-price growth and the
+exchange rate, with no anchor; it carries no error correction and enters the model only through nominal mining value added.  Its
+commodity elasticity is estimated each vintage on the annual industry accounts ($0.46$ on impact; the reference's $1.22$ was estimated on
+the bulk export price, an output price), and its history, like the dwelling, non-market and farm VA prices', is the industry accounts'
+deflator (rows SP.H2b, SP.H2b2).
 
 \paragraph{The government deflator.}
 The government consumption deflator is a cascade from wages:
@@ -233,7 +237,8 @@ The government consumption deflator is a cascade from wages:
      + (1-\rho_{pg}-\alpha_{pg})\,\trend{\pi}_t + \varepsilon^{G}_t, \label{eq:dd_prices_gov}
 \end{align}
 with $\alpha_{pg} = 0.54$ and, in the reference's own specification, $\rho_{pg} = 0$ and public-sector productivity growth
-$\mathit{prod}^{pub} = 0$. Wage inflation runs above the target by trend productivity growth, and with no public productivity offset and
+$\mathit{prod}^{pub} = 0$. Its history is the non-market value-added deflator of the industry accounts (row SP.H2b); in nominal GDP,
+government consumption and public investment are valued at their own ABS deflators (row SP.H3). Wage inflation runs above the target by trend productivity growth, and with no public productivity offset and
 no level error correction $0.54$ of that excess passes into the government deflator for ever. The government deflator therefore runs
 about $0.09$ percentage points a quarter above the target in the no-shock projection --- a Baumol effect --- and every nominal ratio
 with nominal GDP in the denominator drifts over long horizons (disclosure 5). The specification is kept by ruling and
@@ -298,7 +303,7 @@ Headline CPI inflation is a fixed-weight aggregate,
   \label{eq:dd_prices_headline}
 \end{equation}
 and the CPI index accumulates it, $\Delta\ln P^{cpi}_t = \pi^{au}_t/100 + \varepsilon^{cpi}_t$ (\texttt{AU\_PQ}). The rent component
-is the anchor plus the dwelling VA-price gap $\pi^{Q,dw}$, which follows the wage-inflation gap (the dwelling block). Energy
+is the anchor plus the dwelling VA-price gap $\pi^{Q,dw}$, which follows the wage-inflation gap (the dwelling block); its history is the dwelling VA deflator of the industry accounts. Energy
 and food each adjust toward a target level,
 \begin{align}
   \pi^{en}_t &= \trend{\pi}_t + \rho_{en}\left(\pi^{en}_{t-1} - \trend{\pi}_t\right)
@@ -312,7 +317,10 @@ with $\tgt{P}_{en} = (1-\omega_{en})P^{Q} + \omega_{en}P_{M^{e}}$, $\omega_{en} 
 and $\tgt{P}_{f} = P^{Q} + \omega_{f}(p^{oil,aud} - c)$, $\rho_f = 0.3667$, $b^{ec}_f = 0.0695$. The food target's oil weight
 $\omega_{f}$ is imposed at zero: the reference's oil-into-food leg is removed by ruling, so food prices follow the domestic VA price
 level.\footnote{Ruling R140 (register §1.-682). The reference's commodity-price legs in the food and energy laws are structural zeros
-in the reference and are written out.} Two reporting equations complete the block: a tradables and non-tradables split of headline
+in the reference and are written out.} The histories of food and energy inflation are the ABS CPI components (energy at the
+reference's estimation weights: automotive fuel $0.50$, electricity $0.35$, gas $0.15$), and the history of core inflation --- the
+consumption deflator --- is the household consumption deflator; each law carries the gap to the data in a residual on history that is
+zero in simulation (row SP.H2c). Two reporting equations complete the block: a tradables and non-tradables split of headline
 inflation, and the reference's report-only deflator Phillips curve; nothing in the model reads either.
 
 \paragraph{Where CPI inflation comes from.}
