@@ -59,7 +59,7 @@ AU_VN_NMK = AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // non-
 AU_VN_DW = AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_P_STAR_L + AU_PADJ_DW)/100);   // dwellings nominal VA (rents are gap form vs the ANCHOR)
 
 [name='AU_VN_AG', type='longrun']
-AU_VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // farm nominal VA at the MARKET sector's deflator -- agriculture has no deflator of its own, as in production (disclosed)
+AU_VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_AG)/100);   // ROW SP.H2b: farm nominal VA at the market price plus a time-varying add-factor = the farm deflator on history, held on the projection
 
 [name='AU_GVAN', type='longrun']
 AU_GVAN = AU_VN_M + AU_VN_NM + AU_VN_NMK + AU_VN_DW + AU_VN_AG;   // nominal gross value added

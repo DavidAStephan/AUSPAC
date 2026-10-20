@@ -812,3 +812,15 @@ kill.
 (R289). §6.2 business investment −0.8299, GDP −0.3293.
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open.
+
+## ✅ AMENDMENT 33 — 2026-10-20: THE SECTOR VALUE-ADDED PRICE HISTORIES ON THE INDUSTRY ACCOUNTS AND THE MINING PRICE ELASTICITY ESTIMATED (ROWS SP.H2b + SP.H2b2; R290); THE RECORD IS SPH2BL1 (register §1.-927)
+
+**What changed.** The mining, dwellings, non-market and farm value-added price histories are the industry accounts (5204 annual current prices on the
+quarterly volumes); nominal value added by sector now matches the accounts on history. The mining value-added price's response to commodity prices is
+estimated on the annual data, 0.46 on impact against the ported 1.22, which had been estimated on an export price. Joint blob 6780f56a54b5.
+
+**Evidence.** Both rows passed the row screen; the landing battery SPH2BL1 found no kill, and the plausibility item left open by Amendment 32 is met.
+
+**Effects.** A permanent commodity gain raises consumption about 0.3 % (was 0.7–0.85 %) and GDP 0.68–0.73 %. §6.2 business investment −0.8292, GDP −0.3270.
+
+**Verdict.** Amendment 10's verdict stands.

@@ -1,0 +1,59 @@
+SP.H2b2 CLONE START 10-20 10:55:10 | H2b clone blob fa4b14380610063849815e79590a219cdff5d94b
+apply_SP_H2b2: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b_clone/AUSPAC/auspac/blocks/prices.m
+apply_SP_H2b2: created /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b_clone/AUSPAC/auspac/blocks/h2b2_mining_scale.m
+  (ROW SP.H2b) the export (SP.H2a) and mining, dwellings, non-market and farm (SP.H2b) VA price histories are DATA; business investment and imports still run their laws (register §1.-918), and the government expenditure prices are the non-market VA price (SP.H
+  au_pqm_alpha0            = +0.4585205491   ESTIMATED (ROW SP.H2b2, R290: FY slope 0.5276 se 0.0437, t 12.1 vs 0, -20.0 vs the ported law's 1.401; T 30 FYs; s 0.3760 x ported)
+  au_pqm_alpha1            = -0.0099645683   ESTIMATED (ROW SP.H2b2, R290: FY slope 0.5276 se 0.0437, t 12.1 vs 0, -20.0 vs the ported law's 1.401; T 30 FYs; s 0.3760 x ported)
+build_sector_layer ROW SP.H2b: AU_PADJ_AG time-varying on history (1993Q1..2026Q2), range -110.945..-59.348; held at -74.1176
+prices ROW SP.H2b2: mining commodity elasticity -- ESTIMATED (ROW SP.H2b2, R290: FY slope 0.5276 se 0.0437, t 12.1 vs 0, -20.0 vs the ported law's 1.401; T 30 FYs; s 0.3760 x ported); data FY slope 0.5275970680 fit FY slope 0.5275970680; alpha0 0.4585 alpha1 -
+prices ROW SP.H2b: mining VA price on DATA -- residual mean +0.183 sd 3.427 %/q (law history replaced)
+prices ROW SP.H2b: non-market VA price (AU_PI_G) on DATA -- residual mean -0.002 sd 0.886 %/q
+PILOT GATE: ALL PASS
+clone joint blob 6780f56a54b538fda0d0698442de2ae69da18e5c
+C1 var        record 418 clone 418 | added [] | removed []
+C1 varexo     record 174 clone 174 | added [] | removed []
+C1 parameters record 782 clone 782 | added [] | removed []
+C1 changed lines in the clone: 2 parameter assignments, 0 equation/other lines
+P1 s 0.3760 (Tier 0 0.3763, tol 1e-3); fit FY slope 0.5275970680 vs data 0.5275970680: PASS
+---- 10:58:02 ROW SCREEN (R284) in the clone
+ROW SCREEN SPH2B2 START 10-20 10:58:02 | joint 6780f56a54b5 | swap total = 5120.00M  used = 4424.50M  free = 695.50M  (encrypte
+CHECK RC: PASS -- calibration fresh (model 2e7624079714, 2026-10-20 11:02:56): YUP -0.0551369948737, NADD 0.000142435242746; terminal AU_Y_GAP -0.004296 %, AU_U_GAP -0.000517 pp
+S3 recalibration: PASS (12m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pQ_nm      consumption_pct              record   -0.0553  screen   -0.0489  MOVE
+  eps_pQ_nm      imports_pct                  record   +0.0640  screen   +0.0706  MOVE
+  eps_s          consumption_pct              record   +0.0848  screen   +0.1689  MOVE
+  eps_tot_perm   consumption_pct              record   +0.6895  screen   +0.2900  MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.0630  screen   -0.0457  MOVE
+  eps_tot_perm   gdp_pct                      record   +0.8594  screen   +0.7279  MOVE
+  eps_tot_perm   imports_pct                  record   +2.0848  screen   +1.7855  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.1331  screen   +0.0841  BAND in->OUT, MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0333  screen   +0.0210  MOVE
+  eps_tot_perm   unemployment_gap_pp          record   -0.0585  screen   -0.0371  MOVE
+  eps_tot_perm   unemployment_rate_pp         record   -0.0585  screen   -0.0371  MOVE
+  eps_wdr        consumption_pct              record   -0.0197  screen   +0.0054  SIGN, MOVE
+  eps_wdr        gdp_pct                      record   +0.0070  screen   +0.0145  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0057  screen   -0.0069  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0059  screen   -0.0072  MOVE
+  eps_wdr        policy_rate_ann_pp           record   +0.0128  screen   +0.0157  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   +0.0032  screen   +0.0039  MOVE
+R0 SCREEN DIFF: 1 sign, 1 band (0 in / 1 out), 17 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (17m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 187 PASS, 1 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.032353  Q(T-40)   -0.030203  Q(T)   -0.016240    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.016240    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (19m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.208e-05 7.668e-06 3.919e-06  E(T*+60) 1.208e-05 7.672e-06 3.957e-06  rel move 9.599e-03  v2 3.145e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.517e-05 5.084e-06 1.258e-06  E(T*+60) 1.517e-05 5.082e-06 1.248e-06  rel move 7.238e-03  v2 5.958e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 5.394e-05 2.115e-05 7.643e-06  E(T*+60) 5.393e-05 2.115e-05 7.597e-06  rel move 6.016e-03  v2 8.474e-04
+      witness AU_IH        dust 0/0  E(T*) 3.555e-06 9.489e-07 1.496e-07  E(T*+60) 3.555e-06 9.489e-07 1.494e-07  rel move 1.535e-03  v2 6.451e-05
+      witness AU_L_MKT     dust 0/0  E(T*) 1.317e-05 5.151e-06 2.089e-06  E(T*+60) 1.317e-05 5.151e-06 2.081e-06  rel move 3.977e-03  v2 6.283e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.639e-07 7.933e-08 3.341e-08  E(T*+60) 1.639e-07 7.934e-08 3.352e-08  rel move 3.228e-03  v2 6.599e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 4.02e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 3.15e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (60m)
+ROW SCREEN SPH2B2: PASS (60m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.H2b2 CLONE END 11:58:22

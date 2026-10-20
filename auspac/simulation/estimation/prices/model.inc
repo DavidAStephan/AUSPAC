@@ -134,7 +134,7 @@ AU_PI_M_E = au_pme_rho*AU_PI_M_E(-1)+100*diff(log(AU_PQ_NM))*au_pme_alpha+AU_PIB
 AU_P_M_E_L = AU_PITAR_DEV+au_piss_au+AU_P_M_E_L(-1)+AU_PI_M_E-AU_PIBAR;
 
 [name='AU_PI_Q_M']
-AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-1)+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+au_pqm_alpha1*(100*AU_DPCOM(-1)+AU_E_L(-1)-AU_E_L(-2))-(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)*(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1));
+AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-1)+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+au_pqm_alpha1*(100*AU_DPCOM(-1)+AU_E_L(-1)-AU_E_L(-2))-(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)*(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1))+res_AU_PI_Q_M;
 
 [name='AU_P_QM_L']
 AU_P_QM_L = AU_PI_Q_M+AU_P_QM_L(-1);

@@ -350,6 +350,12 @@ h2a_k = str2double(extractBefore(h2a_T.date, 'Q'))*4 + str2double(extractAfter(h
 h2a_d1 = sscanf(char(dbase.dates(1)), '%dQ%d'); h2a_kr = h2a_d1(1)*4 + h2a_d1(2) - 1 + (0:dbase.nobs-1)';
 h2a_lv = @(col) arrayfun(@(k) h2a_pick(h2a_T.(col), h2a_k, k), h2a_kr);
 h2a_pi = @(col) [NaN; 100*diff(log(h2a_lv(col)))];
+% ⭐ ROW SP.H2b (register §1.-926, audit H2): the SECTOR VA deflators the sector price laws stand for -- the SP.P1d build (5204 FY current-price
+% benchmarks on 5206 T6 SA volumes, Denton within the year; 2025Q3..2026Q2 extrapolated with the benchmark ratio held), data/au_industry_deflators_q.csv.
+h2b_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'au_industry_deflators_q.csv'), 'TextType', 'string'), ...
+                   'au_industry_deflators_q.csv');
+h2b_k = str2double(extractBefore(h2b_T.date, 'Q'))*4 + str2double(extractAfter(h2b_T.date, 'Q')) - 1;
+h2b_pi = @(col) [NaN; 100*diff(log(arrayfun(@(k) h2a_pick(h2b_T.(col), h2b_k, k), h2a_kr)))];
 finc = isfinite(Bq);
 i0c = find(finc, 1);
 % ⭐ CONTROL C2-C8 -- the launch index under the new mask EQUALS the index the retired mask gave.
@@ -1011,6 +1017,27 @@ assert(~isempty(i1qm), ...
     ['prices STAGE 1: AU_PI_Q_M is nowhere evaluable -- it needs AU_DPCOM, AU_E_L at t, t-1 ' ...
      'and t-2, and the eps_tot_perm identity, all finite together.']);
 i0qm = i1qm - 1;                                 % the seed quarter
+% ⭐ ROW SP.H2b2 (RULING R290, register §1.-927): the commodity elasticity ESTIMATED on the ANNUAL data (R89; R240's Denton caveat does not apply to
+% FY benchmarks). [superseded 2026-10-20, row SP.H2b2] alpha0/alpha1 ported from production (1.2194 / -0.0265; annual elasticity 1.40 vs the data's 0.53).
+h2b2_y  = h2b_pi('defl_mining') - pprod('pi_ss_au') - dbase.AU_PITAR_DEV.data;
+h2b2_x0 = 100*dpcom_f + [NaN; diff(eL)] + 100*eps_id;
+h2b2_x1 = [NaN; 100*dpcom_f(1:end-1)] + [NaN; NaN; diff(eL(1:end-1))];
+h2b2_dc = [NaN; diff(pqcyc)];
+h2b2_ex = arrayfun(@(k) h2a_pick(h2b_T.extrapolated, h2b_k, k), h2a_kr) == 1;
+h2b2_yr = floor(h2a_kr/4); h2b2_q = mod(h2a_kr, 4) + 1; h2b2_fy = h2b2_yr + (h2b2_q >= 3);
+h2b2_keep = (h2b2_yr >= 1995) & ~h2b2_ex & isfinite(h2b2_y) & isfinite(h2b2_x0);
+h2b2 = h2b2_mining_scale(h2b2_y, h2b2_x0, h2b2_x1, h2b2_dc, h2b2_fy, h2b2_keep, port_pqm.au_pqm_rho, port_pqm.au_pqm_alpha0, port_pqm.au_pqm_alpha1);
+h2b2_t0 = h2b2.slope/h2b2.se; h2b2_tp = (h2b2.slope - h2b2.ported_slope)/h2b2.se;
+if h2b2.slope > 0 && abs(h2b2_t0) >= 1.96
+    port_pqm.au_pqm_alpha0 = h2b2.s*port_pqm.au_pqm_alpha0; port_pqm.au_pqm_alpha1 = h2b2.s*port_pqm.au_pqm_alpha1;
+    h2b2_tag = sprintf('ESTIMATED (ROW SP.H2b2, R290: FY slope %.4f se %.4f, t %.1f vs 0, %.1f vs the ported law''s %.3f; T %d FYs; s %.4f x ported)', ...
+                       h2b2.slope, h2b2.se, h2b2_t0, h2b2_tp, h2b2.ported_slope, h2b2.T, h2b2.s);
+else
+    h2b2_tag = sprintf('PORTED from model_object.json (ROW SP.H2b2, R290: the FY slope %.4f, t %.2f, is not adopted)', h2b2.slope, h2b2_t0);
+end
+set_param_value('au_pqm_alpha0', port_pqm.au_pqm_alpha0); set_param_value('au_pqm_alpha1', port_pqm.au_pqm_alpha1);
+fprintf('prices ROW SP.H2b2: mining commodity elasticity -- %s; data FY slope %.10f fit FY slope %.10f; alpha0 %.4f alpha1 %.4f\n', h2b2_tag, h2b2.slope, h2b2.fit_slope, ...
+        port_pqm.au_pqm_alpha0, port_pqm.au_pqm_alpha1);
 piqm = nan(size(Bq)); piqm(1:i0qm) = 0;          % SS = 0, not AU_PIBAR
 pqml = nan(size(Bq)); pqml(1:i0qm) = 0;          % launch-zero: NO ECM, so §8.3 does not apply
 nqm = 0;
@@ -1028,9 +1055,26 @@ end
 % §8.4 -- a residual-free identity has nothing to absorb a fabricated quarter.
 nonev = ~okqm; nonev(1:i0qm) = false;     % §8.4, on the LAW's own evaluability mask
 piqm(nonev) = NaN; pqml(nonev) = NaN;
+% ⭐ ROW SP.H2b: DATA OVERLAY -- the mining VA deflator relative to the trend (AU_P_QM_L + AU_PTREND_L is the mining price level in
+% build_sector_layer.m, and dAU_PTREND_L = pi_ss_au + AU_PITAR_DEV); the level re-accumulates from the seed; the law (which had NO residual)
+% carries res_AU_PI_Q_M = data minus the law on data lags. [superseded 2026-10-20, row SP.H2b] the ported law with no residual.
+h2b_m = h2b_pi('defl_mining') - pprod('pi_ss_au') - dbase.AU_PITAR_DEV.data;
+h2b_res_qm = zeros(size(piqm));
+for t = i1qm:numel(Bq)
+    if okqm(t)
+        assert(isfinite(h2b_m(t)), 'prices ROW SP.H2b: the mining VA deflator is missing at %s, inside the law''s evaluable range', char(dbase.dates(t)));
+        h2b_res_qm(t) = h2b_m(t) - (port_pqm.au_pqm_rho*piqm(t-1) ...
+                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + eL(t)   - eL(t-1) + 100*eps_id(t)) ...
+                + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + eL(t-1) - eL(t-2)) ...
+                - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1)));
+        piqm(t) = h2b_m(t); pqml(t) = pqml(t-1) + piqm(t);
+    end
+end
+fprintf('prices ROW SP.H2b: mining VA price on DATA -- residual mean %+.3f sd %.3f %%/q (law history replaced)\n', mean(h2b_res_qm(okqm)), std(h2b_res_qm(okqm)));
 
 dbase.AU_PI_Q_M = dseries(piqm, dbase.dates(1), 'AU_PI_Q_M');
 dbase.AU_P_QM_L = dseries(pqml, dbase.dates(1), 'AU_P_QM_L');
+dbase.res_AU_PI_Q_M = dseries(h2b_res_qm, dbase.dates(1), 'res_AU_PI_Q_M');   % ROW SP.H2b: data minus the law
 
 % ⭐ CONTROL MQ-C1 -- AU_PI_Q_M satisfies its own written law, SWEPT OVER THE FULL SERIES rather
 % than over the range this loop wrote (§6's sharpened form: STEP 1's first C1-C2 was silent at
@@ -1041,7 +1085,7 @@ for t = 3:numel(Bq)
         mq1(t) = piqm(t) - ( port_pqm.au_pqm_rho*piqm(t-1) ...
                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + eL(t)   - eL(t-1) + 100*eps_id(t)) ...
                + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + eL(t-1) - eL(t-2)) ...
-               - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1)) );   % ROW PM0 (register 1.-573)
+               - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1)) ) - h2b_res_qm(t);   % ROW PM0 (register 1.-573); ROW SP.H2b: + its residual
     end
 end
 mq1 = mq1(isfinite(mq1));
@@ -1567,6 +1611,22 @@ for t = g13_i0:numel(Bq)
         pgg(t) = pgg(t-1);
     end
 end
+% ⭐ ROW SP.H2b: DATA OVERLAY -- AU_PI_G is production's pi_g, a unit-labour-cost law of NON-MARKET output, and AU_P_QG_L + AU_P_STAR_L is the
+% non-market VA price level (dAU_P_STAR_L = AU_PIBAR - piss), so AU_PI_G's history is the non-market VA deflator; res_AU_PI_G = data minus the law
+% on data lags. The government-consumption and public-investment EXPENDITURE deflators belong to the nominal layer (SP.H3).
+% [superseded 2026-10-20, row SP.H2b] the law with a zero residual.
+h2b_g = h2b_pi('defl_nonmarket'); h2b_res_g = zeros(size(pgg));
+for t = g13_i0:numel(Bq)
+    if g13_ok(t)
+        assert(isfinite(h2b_g(t)), 'prices ROW SP.H2b: the non-market VA deflator is missing at %s, inside the law''s range', char(dbase.dates(t)));
+        h2b_res_g(t) = h2b_g(t) - (pval('au_rho_pg')*pgg(t-1) + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
+                     + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t));
+        pgg(t) = h2b_g(t);
+    else
+        pgg(t) = pgg(t-1);
+    end
+end
+fprintf('prices ROW SP.H2b: non-market VA price (AU_PI_G) on DATA -- residual mean %+.3f sd %.3f %%/q\n', mean(h2b_res_g(g13_ok)), std(h2b_res_g(g13_ok)));
 pqg = nan(size(Bq)); pqg(g13_i0) = 0;          % the family's launch normalisation
 for t = g13_i0+1:numel(Bq)
     if g13_ok(t), pqg(t) = pqg(t-1) + (pgg(t) - Bq(t)) + pval('au_piss_au');
@@ -1578,7 +1638,7 @@ dbase.AU_PI_G         = dseries(pgg, dbase.dates(1), 'AU_PI_G');
 dbase.AU_P_QG_L       = dseries(pqg, dbase.dates(1), 'AU_P_QG_L');
 dbase.AU_GN_L         = dseries(gnl, dbase.dates(1), 'AU_GN_L');
 dbase.res_AU_PI_W_NMK = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_W_NMK');
-dbase.res_AU_PI_G     = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_G');
+dbase.res_AU_PI_G     = dseries(h2b_res_g, dbase.dates(1), 'res_AU_PI_G');   % ROW SP.H2b: data minus the law
 
 % ⛔⛔ STAGE 3a SITS HERE AND NOT WHERE IT WAS FIRST WRITTEN, AND BATTERY AG1 IS WHY.
 % It reads dbase.AU_PI_G, which the T13 [G] cascade immediately above builds -- and the first
@@ -1853,7 +1913,7 @@ for t = g13_i0:numel(Bq)
         g13c1 = max(g13c1, abs(pwn(t) - (pval('au_rho_wnmk')*pwn(t-1) + (1-pval('au_rho_wnmk'))*g13_piw(t))));
         g13c1 = max(g13c1, abs(pgg(t) - (pval('au_rho_pg')*pgg(t-1) ...
                  + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-                 + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t))));
+                 + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t)) - h2b_res_g(t)));   % ROW SP.H2b: + its residual
     end
     if t > g13_i0 && g13_ok(t)
         g13c1 = max(g13c1, abs(pqg(t) - (pqg(t-1) + (pgg(t) - Bq(t)) + pval('au_piss_au'))));
@@ -1878,8 +1938,9 @@ assert(~isempty(regexp(g13txt, 'AU_GN_L\s*=\s*log\(AU_G\)\s*\+\s*AU_P_QG_L/100\s
      'bridge must be VISIBLE.']);
 
 % ⭐ CONTROL T13-C4 — both residuals are EXACTLY zero on history, by construction.
-assert(max(abs(dbase.res_AU_PI_W_NMK.data)) == 0 && max(abs(dbase.res_AU_PI_G.data)) == 0, ...
-    'prices T13 (C4): a cascade residual is not identically zero on history');
+% ROW SP.H2b: res_AU_PI_G now carries the data overlay (asserted to be exactly it); res_AU_PI_W_NMK stays identically zero.
+assert(max(abs(dbase.res_AU_PI_W_NMK.data)) == 0 && isequal(dbase.res_AU_PI_G.data, h2b_res_g), ...
+    'prices T13 (C4): res_AU_PI_W_NMK is not identically zero, or res_AU_PI_G is not the SP.H2b data overlay');
 
 % ⭐ and the chain must move end to end -- a FLOOR, not evidence (T13-C1 is the correctness test)
 g13std = [std(pwn(isfinite(pwn))), std(pgg(isfinite(pgg))), std(pqg(isfinite(pqg))), std(gnl(isfinite(gnl)))];
@@ -2513,9 +2574,9 @@ fprintf(fid, '\n=== STAGE 1: THE MINING VA DEFLATOR (au_pac.mod:2453, :2405) ===
 % is a stale claim, not a tag. ⛔ The first version of this block printed all three on ONE line
 % at 4 decimals and Check V FAILED on two of them as "a SILENT PORT until tagged". The guard
 % was right; this is STEP 1's own idiom, reused verbatim.
-for nmq = {'au_pqm_rho', 'au_pqm_alpha0', 'au_pqm_alpha1'}
-    fprintf(fid, '  %-24s = %+.10f   PORTED from model_object.json via pprod (asserted 1e-12)\n', ...
-            nmq{1}, pval(nmq{1}));
+fprintf(fid, '  %-24s = %+.10f   PORTED from model_object.json via pprod (asserted 1e-12)\n', 'au_pqm_rho', pval('au_pqm_rho'));
+for nmq = {'au_pqm_alpha0', 'au_pqm_alpha1'}   % ROW SP.H2b2 (R290): the live value and its tag
+    fprintf(fid, '  %-24s = %+.10f   %s\n', nmq{1}, pval(nmq{1}), h2b2_tag);
 end
 fprintf(fid, '  ⭐⭐⭐ WHY: §1.-270 measured that AUSPAC''s MISSING ToT IMPACT IMPULSE is exactly\n');
 fprintf(fid, '  this object. Production''s pi_Q_m reads eps_tot_perm DIRECTLY and contemporaneously\n');
@@ -2718,7 +2779,7 @@ fprintf(fid, '                  the x100 on diff(log(AU_W)) in [G1], the /100 in
 fprintf(fid, '  CONTROL T13-C3 (the four constants equal production to 1e-12: worst %.1e)   : PASS\n', g13worst);
 fprintf(fid, '  CONTROL T13-C3b (production rho_pg and prod_pub are EXACTLY zero -- a RESTRICTION,\n');
 fprintf(fid, '                   not a threshold, so it FIRES the day either moves)         : PASS\n');
-fprintf(fid, '  CONTROL T13-C4 (both new residuals are EXACTLY zero on history)             : PASS\n');
+fprintf(fid, '  CONTROL T13-C4 (res_AU_PI_W_NMK EXACTLY zero; res_AU_PI_G = the SP.H2b overlay): PASS\n');
 fprintf(fid, '  CONTROL T15-C1 (AU_PI_W_M satisfies its own law: %.1e)                      : PASS\n', g15c1);
 fprintf(fid, '  CONTROL T15-C2 (BOTH x100 bridges in [G5] present structurally -- the wage one\n');
 fprintf(fid, '                  and PRODUCTION''S OWN on the capex leg)                      : PASS\n');

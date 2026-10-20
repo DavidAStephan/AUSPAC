@@ -89,6 +89,7 @@ varexo
 	res_AU_PI_IH
 	res_AU_PI_M_E
 	res_AU_PI_M_NE
+	res_AU_PI_Q_M
 	res_AU_PI_W_M
 	res_AU_PI_W_NMK
 	res_AU_PI_X

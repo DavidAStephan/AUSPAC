@@ -1639,7 +1639,7 @@ au_gamma_yed_w = 0.3;
 au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
 au_pc_gst = 0.05;
-au_pc_lvl0 = -2.228819508728352;
+au_pc_lvl0 = -2.266460255695764;
 au_pc_omega = 0.2162;
 au_pc_rho = 0.6609;
 au_pc_w_nm = 0.8484;
@@ -1670,8 +1670,8 @@ au_pq_rer = 0.0067;
 au_pq_uck_sr = 0.001878;
 au_pq_ulc_sr = 0.3488;
 au_pq_ygap_sr = 0.1543739279588336;
-au_pqm_alpha0 = 1.2194;
-au_pqm_alpha1 = -0.0265;
+au_pqm_alpha0 = 0.4585205490798915;
+au_pqm_alpha1 = -0.009964568271787046;
 au_pqm_rho = 0.2226;
 au_prod_pub = 0;
 au_px_wva = 0.32;
@@ -1805,9 +1805,9 @@ au_b_ig = 0.05;
 au_beta_nmk_c = 0.12;
 au_beta_nmk_xed = 0.08;
 au_c_share_sav = 0.826;
-au_chi_cit_gos = 0.09926248697498957;
+au_chi_cit_gos = 0.1071625607792106;
 au_chi_gnmk = 1;
-au_chi_roy_vn = 0.08121476207044601;
+au_chi_roy_vn = 0.08767845881935414;
 au_cit_ygap = 0.05;
 au_d2y_ss = 5.9098;
 au_delta_k_g = 0.01229;
@@ -1819,7 +1819,7 @@ au_g_ih = 0.5536810775594332;
 au_g_pac_L1 = 0;
 au_g_share = 1;
 au_g_y = 0.5536810775594332;
-au_gosm_y0 = 0.0601213082822093;
+au_gosm_y0 = 0.05506893655566591;
 au_ig_tar_const = 0.2521592676655446;
 au_kappa_debt = 0.3;
 au_kappa_dsr_d2y = 0.05;
@@ -1854,11 +1854,11 @@ au_rho_wealth_smooth = 0.98;
 au_rho_wlth = 0.9;
 au_rs0 = 0.2681693475404633;
 au_s_fw = 0.0625;
-au_she_gx0 = 0.2577478281807683;
+au_she_gx0 = 0.2563677309769147;
 au_tauG_ygap = 0.05;
 au_tau_G_ss = 0.065;
 au_theta_fw = 0.05;
-au_vnm_y0 = 0.06868542777840098;
+au_vnm_y0 = 0.0666679496372547;
 au_w_F_ss = -7;
 au_w_G_ss = -0.9;
 au_w_N_ss = 0;
@@ -1984,7 +1984,7 @@ au_x_qm_leff = 0.49;
 au_share_n_m = 0.01525473485743031;
 au_share_n_nmk = 0.3065984157421058;
 au_share_n_ag = 0.02918777640636359;
-au_sh_dist0 = 0.4293878605467376;
+au_sh_dist0 = 0.4277720816413559;
 varexo
 	X_AU_YGAPREF
 	X_AU_RWREF
@@ -2007,6 +2007,7 @@ varexo
 	AU_NADJ_M
 	AU_NADJ_NMK
 	AU_NSUP_L
+	AU_PADJ_AG
 	AU_PADJ_C
 	AU_PADJ_DW
 	AU_PADJ_IB
@@ -2103,6 +2104,7 @@ varexo
 	res_AU_PI_M_E
 	res_AU_PI_M_NE
 	res_AU_PI_Q_DW
+	res_AU_PI_Q_M
 	res_AU_PI_US_GAP
 	res_AU_PI_W_M
 	res_AU_PI_W_NMK
@@ -2172,7 +2174,7 @@ au_n_mkt_w = 1;   // ROW IG5: IMPOSED 1 -- the host IS market employment (produc
 au_n_rw = -au_ces_sigma*(1-au_l_hat_rho);   // ROW N1.14b: long-run elasticity of the target to the real wage = -au_ces_sigma (the model's own technology), DERIVED
 au_c_tg = 1;   // ROW DH5.2 (R135): IMPOSED, the anchor's unit income elasticity applied to purchasing-power income
 au_tg_res = 1 - au_phi_fo;   // ROW DH5.2: the RESIDENT share of mining value added, the model's own
-au_tg_rp0 = 1.022909950778112;   // ROW DH5.2: launch relative price AU_VN_M/(AU_Q_M*P_C), READ from data/dbase_updated.mat row 134
+au_tg_rp0 = 0.9457264794467304;   // ROW DH5.2: launch relative price AU_VN_M/(AU_Q_M*P_C), READ from data/dbase_updated.mat row 134
 au_tgm_res = w_iad_c;   // ROW DB5.3 (R202): consumption's share of imports, the model's own import-content weight (CALIBRATED, IR8.2/R187)
 au_tgm_on = 1;   // ROW DB5.3: the import-income gap term ON (auspac_baseline sets 0 for one no-shock simulation to read X_AU_RPREF)
 au_dwei_on = 1;   // ROW DW1: the dwelling real rates read EXPECTED inflation in gap form (auspac_baseline sets 0 for the reference simulation)
@@ -2531,7 +2533,7 @@ model;
 	[blockname='',name='AU_P_M_E_L']
 	AU_P_M_E_L =  AU_PITAR_DEV+au_piss_au+AU_P_M_E_L(-1)+AU_PI_M_E-AU_PIBAR;
 	[blockname='',name='AU_PI_Q_M']
-	AU_PI_Q_M =  au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-1)+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+au_pqm_alpha1*(100*AU_DPCOM(-1)+AU_E_L(-1)-AU_E_L(-2))-(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)*(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1));
+	AU_PI_Q_M =  au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-1)+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+au_pqm_alpha1*(100*AU_DPCOM(-1)+AU_E_L(-1)-AU_E_L(-2))-(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)*(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1))+res_AU_PI_Q_M;
 	[blockname='',name='AU_P_QM_L']
 	AU_P_QM_L =  AU_PI_Q_M+AU_P_QM_L(-1);
 	[blockname='',name='AU_P_OIL_AUD_L']
@@ -2905,7 +2907,7 @@ model;
 	[blockname='',name='AU_VN_DW', type='longrun']
 	AU_VN_DW =  AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_P_STAR_L + AU_PADJ_DW)/100);
 	[blockname='',name='AU_VN_AG', type='longrun']
-	AU_VN_AG =  AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_NM)/100);
+	AU_VN_AG =  AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_AG)/100);
 	[blockname='',name='AU_GVAN', type='longrun']
 	AU_GVAN =  AU_VN_M + AU_VN_NM + AU_VN_NMK + AU_VN_DW + AU_VN_AG;
 	[blockname='',name='AU_PGVA', type='longrun']

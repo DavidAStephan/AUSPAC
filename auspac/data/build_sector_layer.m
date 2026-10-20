@@ -93,8 +93,20 @@ assert(~isempty(f1_ig7) && f2_ig7 - f1_ig7 > auspac_min_obs(100), 'build_sector_
 pa_ig7(1:f1_ig7-1) = pa_ig7(f1_ig7); pa_ig7(f2_ig7+1:end) = pa_ig7(f2_ig7);
 PA.C = pa_ig7; dbase.AU_PADJ_C = dseries(pa_ig7, d0, 'AU_PADJ_C');
 fprintf('build_sector_layer ROW IG7a-D: AU_PADJ_C time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', char(dq(f1_ig7)), char(dq(f2_ig7)), min(pa_ig7), max(pa_ig7), pa_ig7(end));
+% ⭐ ROW SP.H2b (register §1.-926): agriculture has no price LAW; its VA price history is the SP.P1d agriculture deflator through a TIME-VARYING
+% add-factor AU_PADJ_AG on the market price (the IG7a pattern of AU_PADJ_C): 100*log defl_agriculture - its reference-year mean - AU_P_QNM_L, carried
+% flat beyond the data and held on the projection, where the farm price moves with the market price. [superseded 2026-10-20, row SP.H2b] VN_AG
+% priced at the market deflator (AU_PADJ_NM).
+h2b_T = auspac_cut(readtable(fullfile(root, '..', 'data', 'au_industry_deflators_q.csv'), 'TextType', 'string'), 'au_industry_deflators_q.csv');
+[h2b_tf, h2b_lo] = ismember(dq, h2b_T.date); h2b_ag = nan(n, 1); h2b_ag(h2b_tf) = 100*log(h2b_T.defl_agriculture(h2b_lo(h2b_tf)));
+assert(all(isfinite(h2b_ag(rw))), 'build_sector_layer ROW SP.H2b: the agriculture deflator does not cover the reference year');
+pa_ag = h2b_ag - mean(h2b_ag(rw)) - PL.NM; f1_ag = find(isfinite(pa_ag), 1); f2_ag = find(isfinite(pa_ag), 1, 'last');
+assert(~isempty(f1_ag) && f2_ag - f1_ag > auspac_min_obs(100), 'build_sector_layer ROW SP.H2b: the agriculture deflator and the market price overlap in too few quarters');
+pa_ag(1:f1_ag-1) = pa_ag(f1_ag); pa_ag(f2_ag+1:end) = pa_ag(f2_ag);
+PL.AG = PL.NM; PA.AG = pa_ag; dbase.AU_PADJ_AG = dseries(pa_ag, d0, 'AU_PADJ_AG');
+fprintf('build_sector_layer ROW SP.H2b: AU_PADJ_AG time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', char(dq(f1_ag)), char(dq(f2_ag)), min(pa_ag), max(pa_ag), pa_ag(end));
 px = @(f) exp((PL.(f) + PA.(f))/100);
-VN = [QM.*px('M'), QNM.*px('NM'), QNMK.*px('NMK'), QDW.*px('DW'), QAG.*px('NM')]; vnm = {'AU_VN_M','AU_VN_NM','AU_VN_NMK','AU_VN_DW','AU_VN_AG'};
+VN = [QM.*px('M'), QNM.*px('NM'), QNMK.*px('NMK'), QDW.*px('DW'), QAG.*px('AG')]; vnm = {'AU_VN_M','AU_VN_NM','AU_VN_NMK','AU_VN_DW','AU_VN_AG'};
 for k = 1:5, dbase.(vnm{k}) = dseries(VN(:, k), d0, vnm{k}); end
 gvan = sum(VN, 2); dbase.AU_GVAN = dseries(gvan, d0, 'AU_GVAN'); dbase.AU_PGVA = dseries(gvan ./ (g('AU_YER') - wedge), d0, 'AU_PGVA');
 shn = {'AU_SH_M','AU_SH_NM','AU_SH_NMK','AU_SH_DW','AU_SH_AG'};
@@ -132,7 +144,7 @@ dbase.AU_TBN_GDP = dseries(100*(SHE(:, 6) - SHE(:, 7)), d0, 'AU_TBN_GDP');   % P
 iL = find(isfinite(gvan) & isfinite(yen), 1, 'last');
 fprintf('  at %s: nominal VA shares  mining %.3f | market %.3f | non-market %.3f | dwellings %.3f | farm %.3f   (sum %.12f)\n', char(dbase.dates(iL)), VN(iL, :)./gvan(iL), sum(VN(iL, :)./gvan(iL)));
 fprintf('  at %s: implicit deflators  GVA %.4f | GDP(E) %.4f  (1 = the reference year)   nominal GDP(E) %.1f $bn vs real %.1f\n', char(dbase.dates(iL)), gvan(iL)/(dbase.AU_YER.data(iL)-wedge(iL)), yen(iL)/dbase.AU_YER.data(iL), yen(iL), dbase.AU_YER.data(iL));
-fprintf('  ⚠ DISCLOSED: the model-law mining and export price LEVELS run far ahead of any plausible data history (AU_P_QM_L %+.0f, AU_P_X_L %+.0f log points since 1993), so nominal shares are anchored at the REFERENCE YEAR and are not a historical record before it.\n', dbase.AU_P_QM_L.data(iL), dbase.AU_P_X_L.data(iL));
+fprintf('  (ROW SP.H2b) the export (SP.H2a) and mining, dwellings, non-market and farm (SP.H2b) VA price histories are DATA; business investment and imports still run their laws (register §1.-918), and the government expenditure prices are the non-market VA price (SP.H3). [superseded 2026-10-20] the model-law mining and export price LEVELS ran far ahead of the data. AU_P_QM_L %+.0f, AU_P_X_L %+.0f log points since 1993.\n', dbase.AU_P_QM_L.data(iL), dbase.AU_P_X_L.data(iL));
 % ===================================================================================== STAGES M3/M4 (register 1.-512): SECTOR EMPLOYMENT
 % The three Leontief leaves in LEVELS, centred on the LAUNCH WINDOW (the last 12 finite quarters -- the 'rebase' doctrine: a level normalisation
 % is taken at launch), the sector employment levels, market employment as the residual, and production's four-sector composite gap.

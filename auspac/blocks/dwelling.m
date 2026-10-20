@@ -317,6 +317,7 @@ for t = max(d0,2):d1
     pq(t) = pval('au_rho_pdw')*pq(t-1) + pval('au_phi_w_pdw')*pw(t);
     pl(t) = pl(t-1) + pq(t);
 end
+[pq, pl, h2b_res_dw] = h2b_dwelling_overlay(pq, pl, pw, pval('au_rho_pdw'), pval('au_phi_w_pdw'), d0, d1, dbase);   % ROW SP.H2b: the data overlay
 % ⭐ LADDER ROW 2.3b — CONTROL 2.3b-C2: these three series were ALREADY built at PILOT 7a by
 % dwelling_deflator.m (the hoist that lets prices run before this block). The rebuild above is kept
 % verbatim and must reproduce them to 1e-12 over the whole series — a coefficient changed in one
@@ -332,7 +333,7 @@ for k_c2 = 1:size(c2_pairs, 1)
 end
 dbase.AU_PI_Q_DW     = dseries(pq, dbase.dates(1), 'AU_PI_Q_DW');
 dbase.AU_P_QDW_LEVEL = dseries(pl, dbase.dates(1), 'AU_P_QDW_LEVEL');
-dbase.res_AU_PI_Q_DW = dseries(zeros(nT_d,1), dbase.dates(1), 'res_AU_PI_Q_DW');
+dbase.res_AU_PI_Q_DW = dseries(h2b_res_dw, dbase.dates(1), 'res_AU_PI_Q_DW');   % ROW SP.H2b: data minus the law
 pqc = pq(isfinite(pq));
 assert(std(pqc) > 1e-10, ...
     'dwelling STEP F: CONTROL — AU_PI_Q_DW has no variation (std %.3e); the pi_w_gap leg is dead', std(pqc));

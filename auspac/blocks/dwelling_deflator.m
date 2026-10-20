@@ -23,9 +23,10 @@ for t = max(d0,2):d1
     pq(t) = rho_pdw*pq(t-1) + phi_w_pdw*pw(t);
     pl(t) = pl(t-1) + pq(t);
 end
+[pq, pl, h2b_res_dw] = h2b_dwelling_overlay(pq, pl, pw, rho_pdw, phi_w_pdw, d0, d1, dbase);   % ROW SP.H2b: the data overlay
 dbase.AU_PI_Q_DW     = dseries(pq, dbase.dates(1), 'AU_PI_Q_DW');
 dbase.AU_P_QDW_LEVEL = dseries(pl, dbase.dates(1), 'AU_P_QDW_LEVEL');
-dbase.res_AU_PI_Q_DW = dseries(zeros(nT_d,1), dbase.dates(1), 'res_AU_PI_Q_DW');
+dbase.res_AU_PI_Q_DW = dseries(h2b_res_dw, dbase.dates(1), 'res_AU_PI_Q_DW');   % ROW SP.H2b: data minus the law
 assert(std(pq(isfinite(pq))) > 1e-10, 'dwelling_deflator: AU_PI_Q_DW has no variation — the pi_w_gap leg is dead');
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('dwelling_deflator (row 2.3b): AU_DLN_IH_L1 / AU_PI_Q_DW / AU_P_QDW_LEVEL built ahead of prices (rho_pdw %.6f, phi_w_pdw %.6f)\n', rho_pdw, phi_w_pdw);

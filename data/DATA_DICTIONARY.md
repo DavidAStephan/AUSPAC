@@ -26,11 +26,11 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `8093745` | Q | `abs_6457_epi_ores_coal.csv` (sdmx_index) | 1990-01..2026-01 | *no reader found by name* |
 | `8093751` | Q | `abs_6457_epi_ores_coal.csv` (sdmx_index) | 1990-01..2026-01 | *no reader found by name* |
 | `GRCPAIAD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_real_commodity_q.py`, `prepare_trade_price_data.m` |
-| `115524` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
-| `20001` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
-| `40055` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
-| `40081` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | *no reader found by name* |
-| `10001` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_dataset.m`, `make_manual_data.m` |
+| `115524` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py` |
+| `20001` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py` |
+| `40055` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py` |
+| `40081` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py` |
+| `10001` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py`, `build_dataset.m`, `make_manual_data.m` |
 | `OECDNAEXKP01IXOBSAQ` | Q | `fred_OECDNAEXKP01IXOBSAQ.csv` (fredcsv) | 1962-01..2023-07 | *no reader found by name* |
 | `abs_5206_119` | Q | `abs_rba/abs_5206_vol.csv` (abscol) | 1974-07..2026-04 | *no reader found by name* |
 | `abs_5206_124` | Q | `abs_rba/abs_5206_vol.csv` (abscol) | 1959-07..2026-04 | *no reader found by name* |
@@ -166,7 +166,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302914T` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2323360T` | Q | `abs_rba/abs_5206_taxes.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 
-40 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
+44 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
 
 ## B. Derived and hand-maintained files the dd model reads directly
 
@@ -176,6 +176,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `abs_labour_account_emp_by_division_q.csv` | *no writer found* | `emp_division_shares.m` |
 | `abs_labour_account_hours_by_division_q.csv` | `build_labour_account_hours_q.py` | `emp_division_shares.m` |
 | `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |
+| `au_industry_deflators_q.csv` | `build_industry_deflators_q.py` | `h2b_dwelling_overlay.m`, `prices.m` |
 | `au_mortgage_rate_q.csv` | *no writer found* | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |

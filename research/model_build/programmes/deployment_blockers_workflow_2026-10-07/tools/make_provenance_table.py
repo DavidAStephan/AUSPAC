@@ -31,7 +31,7 @@ EV = os.path.join(HERE, '..', 'evidence', 'db2'); PIN = os.path.join(ROOT, 'ausp
 OBJ = os.path.join(ROOT, 'auspac', 'aux', 'auspac_model_object.json'); REF = os.path.join(ROOT, 'auspac', 'ported', 'model_object.json')
 OLD = os.path.join(EV, 'model_object_L166A_02da9792.json'); MOD = os.path.join(ROOT, 'auspac', 'model', 'consumption_joint.mod')
 REFMOD = os.path.join(ROOT, 'archive', 'au_pac.mod')
-TAG = re.compile(r'^\s*([A-Za-z]\w+)\s*=\s*([-+0-9.eE]+)\s*<-\s*(.*)$')
+TAG = re.compile(r'^\s*([A-Za-z]\w+)\s*=\s*([-+0-9.eE]+)\s*(?:<-\s*(.*)|((?:ESTIMATED|CALIBRATED|IMPOSED)\b.*))$')   # ROW SP.H2b2 (register §1.-927): also a provenance word right after the value, no arrow (prices.m STAGE 1's tagged lines)
 CALIB_NAMES = {'au_pq_hat_y', 'au_s_uip', 'au_rkb_cg_smooth', 'au_taylor_u_r', 'au_c_tw_i', 'au_c_tw_i_live', 'alpha_c_r', 'au_s_nfa', 'au_ecm_pac_consumption'}   # ROW SP.D4 (R223): the consumption EC is CALIBRATED at 0.12   # ROW RI.J (register §1.-801): the NFA loading is CALIBRATED; its block report prints the tag in prose, not as a '<- TAG' line
 
 def fresh():
@@ -47,7 +47,7 @@ def main(argv):
     for f in sorted(glob.glob(os.path.join(ROOT, 'auspac', 'blocks', '*_block_report.txt'))):
         for l in open(f, errors='replace'):
             m = TAG.match(l)
-            if m: tags.setdefault(m.group(1), []).append((os.path.basename(f), m.group(3).strip()))
+            if m: tags.setdefault(m.group(1), []).append((os.path.basename(f), (m.group(3) or m.group(4)).strip()))
     refcomment = {}
     for l in open(REFMOD, errors='replace'):
         m = re.match(r'^\s*([A-Za-z]\w+)\s*=\s*[-+0-9.eE]+\s*;\s*(//.*)?$', l)

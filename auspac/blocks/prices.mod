@@ -372,6 +372,7 @@ AU_DLN_KM
 res_AU_PI_W_M
 res_AU_PI_W_NMK
 res_AU_PI_G
+res_AU_PI_Q_M
 // ⭑⭑⭑ PQ1 — RENAMED FROM res_AU_PQ, AND THE RENAME IS LOAD-BEARING RATHER THAN TIDY.
 // build_joint_mce.m:140 builds the full-MCE variant by splicing PE_MCE_<host> in beside
 // `+res_<host>`, so it REQUIRES the host's residual to be named after the host. With the host
@@ -1590,7 +1591,9 @@ model;
             + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2))
   // ROW PM0 (register 1.-573): the domestic INPUT-COST leg, so a uniform nominal shift moves the mining VA deflator 1:1 (the FX leg's long-run
   // pass-through is (a0 + a1)/(1 - rho) = 1.53, the commodity leverage, which must apply to the RELATIVE commodity price only)
-            - (au_pqm_alpha0 + au_pqm_alpha1 - 1 + au_pqm_rho)*(AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1));
+            - (au_pqm_alpha0 + au_pqm_alpha1 - 1 + au_pqm_rho)*(AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1))
+  // ROW SP.H2b (register §1.-926): the residual that carries the mining VA deflator's data on history; zero in simulation
+            + res_AU_PI_Q_M;
 
   // au_pac.mod:2405 -- a pure accumulator, RESIDUAL-FREE, no anchor and no trending offset.
   // ⛔ NOTE WHAT IS *ABSENT*: unlike AU_P_M_L / AU_P_IB_L / AU_P_M_NE_L this carries NO
