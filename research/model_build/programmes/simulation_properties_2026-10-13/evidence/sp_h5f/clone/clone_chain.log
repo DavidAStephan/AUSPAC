@@ -1,0 +1,29 @@
+SP.H5F CLONE START 10-21 07:28:25 | H2b3 clone blob df70964a84b2571e5b8111e4103b0a8bbb2d5b5a
+apply_SP_H5F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b3_clone/AUSPAC/auspac/blocks/mining.m
+apply_SP_H5F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b3_clone/AUSPAC/auspac/blocks/mining.mod
+apply_SP_H5F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b3_clone/AUSPAC/auspac/blocks/prices.m
+mining ROW SP.H5F: AU_PCM_F_L on DATA (pf_tp) -- residual mean +0.475 sd 1.207
+mining ROW SP.H5F: AU_P_FUEL_USD_L on DATA (fuel_usd_real) -- residual mean +0.174 sd 12.347
+mining ROW SP.H5F: AU_P_OIL_USD_L on DATA (oil_usd_real) -- residual mean -0.046 sd 14.255
+prices ROW SP.H2b2: mining commodity elasticity -- ESTIMATED (ROW SP.H2b3, R292 on R290: FY slope 1.0476 se 0.0747 on the single-counted regressor, t 14.0 vs 0, -4.3 vs the ported law's 1.370; T 30 FYs; s 0.7653 x ported
+prices ROW SP.H5F: AU_E_L on DATA (nominal TWI) -- residual mean +3.212 sd 2.610
+PILOT GATE: ALL PASS
+clone joint blob 7ca189ecf3dfd2732c4397a9c95b606d009dafda
+C1 var: added [] removed []
+C1 varexo: added ['res_AU_P_OIL_USD_L'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only the H5F set added)
+P1 oil    dAU_P_OIL_USD_L = d data: max |diff| 2.84e-14 over 126 q
+P1 fuel   dAU_P_FUEL_USD_L = d data: max |diff| 2.13e-14 over 126 q
+P1 PCM_F  dAU_PCM_F_L = d data: max |diff| 0.00e+00 over 126 q
+P1 E_L    dAU_E_L = d data: max |diff| 8.88e-16 over 126 q
+REPORTED res_AU_P_OIL_USD_L   mean +0.0974 sd 14.3785 (1995Q1..)
+REPORTED res_AU_P_FUEL_USD_L  mean +0.3016 sd 12.4784 (1995Q1..)
+REPORTED res_AU_PCM_F_L       mean +0.4474 sd 1.2007 (1995Q1..)
+REPORTED res_AU_E_L           mean +3.3935 sd 2.5375 (1995Q1..)
+P1: PASS
+---- 07:34:39 ROW SCREEN (R284) in the clone
+ROW SCREEN SPH5F START 10-21 07:34:39 | joint 7ca189ecf3df | swap total = 3072.00M  used = 1880.88M  free = 1191.12M  (encrypt
+CHECK RC: FAIL (1 finding(s)) -- re-run auspac/probes/unconditional_close.m
+ROW SCREEN SPH5F: STOP at S3 Check RC -- 07:39:23
+SP.H5F CLONE END 07:39:23

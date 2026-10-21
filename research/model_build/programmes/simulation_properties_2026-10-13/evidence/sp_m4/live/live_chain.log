@@ -1,0 +1,29 @@
+SP.M4 LIVE START 17:30:03 | record blob 54b06077eb05cb1d56583287b05b1028df2164e0 | swap total = 4096.00M  used = 2442.25M  free = 1653.75M  (encrypted)
+apply_SP_H2b3: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+apply_SP_H5F: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/mining.m
+apply_SP_H5F: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/mining.mod
+apply_SP_M4: edited /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+apply_SP_M4: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/financial.m
+---- 17:30:03 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 8a4325e931fd0b4c9b6187e88db5a7262c43ff26 (clone 8a4325e931fd0b4c9b6187e88db5a7262c43ff26)
+financial ROW SP.M4: AU_IBAR history = the anchor law's path, 1.3024 (first) -> 1.0830 (launch) %/q, law residual 0.0e+00
+mining ROW SP.H5F: AU_P_FUEL_USD_L on DATA (fuel_usd_real) -- residual mean +0.174 sd 12.347
+mining ROW SP.H5F: AU_P_OIL_USD_L on DATA (oil_usd_real) -- residual mean -0.046 sd 14.255
+prices ROW SP.H2b2: mining commodity elasticity -- ESTIMATED (ROW SP.H2b3, R292 on R290: FY slope 1.2739 se 0.1184 on the single-counted regressor, t 10.8 vs 0, -0.8 vs the ported law's 1.367; T 30 FYs; s 0.9323 x ported); data FY slope 1.2739112713 fit FY slo
+---- 17:39:56 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=8a4325e931fd0b4c9b6187e88db5a7262c43ff26  generated=2026-10-21T17:40:01  head=2202512
+---- 17:40:01 recalibration (live) + Check RC
+  S5 PASS: MUP 0.00296077309088, terminal market demand gap x100 +0.003604
+CHECK RC: PASS -- calibration fresh (model 730d519e75e2, 2026-10-21 17:42:16): YUP -0.0589655663694, NADD 0.000141907313199; terminal AU_Y_GAP -0.004519 %, AU_U_GAP -0.000559 pp
+---- 17:46:01 LANDING BATTERY SPM4L1 | swap total = 4096.00M  used = 2906.31M  free = 1189.69M  (encrypted)
+BATTERY KEY ee4f05f4462757b93184e988440b68986c17ab26 (199 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPM4L1.keyfiles)
+  D0: OPEN -- 10 standing failure(s), each with its owner; no new failure (1 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 4 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; 1 new beyond-2x cell(s), none implausible (R58 disclosure)
+SP.M4 LIVE END 18:55:05

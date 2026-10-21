@@ -1461,12 +1461,12 @@ au_rho_lh = 0.7917;
 au_rho_tp = 0.8807;
 au_rho_ustp = 0.9;
 au_rho_wdrcap = 0.9;
-au_rkb_ar_L1 = 0.2308664001944161;
-au_rkb_cgk = 0.7588272095681892;
-au_rkb_cit = 2.718236808039761;
-au_rkb_fisher = 0.7691335998055839;
-au_rkb_i10y = 0.7010486647980145;
-au_rkb_rpk = 1.902765765627832;
+au_rkb_ar_L1 = 0.2304417148770644;
+au_rkb_cgk = 0.7592462041022884;
+au_rkb_cit = 2.719737711474159;
+au_rkb_fisher = 0.7695582851229357;
+au_rkb_i10y = 0.7004999869602841;
+au_rkb_rpk = 1.903816398031911;
 au_rpk_launch = -0.4313430088706445;
 au_s_nfa = 0.0001125;
 au_s_pi = 0.2;
@@ -1633,7 +1633,7 @@ au_gamma_yed_w = 0.3;
 au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
 au_pc_gst = 0.05;
-au_pc_lvl0 = -2.442257430814197;
+au_pc_lvl0 = -2.279646486001243;
 au_pc_omega = 0.2162;
 au_pc_rho = 0.6609;
 au_pc_w_nm = 0.8484;
@@ -1664,8 +1664,8 @@ au_pq_rer = 0.0067;
 au_pq_uck_sr = 0.001878;
 au_pq_ulc_sr = 0.3488;
 au_pq_ygap_sr = 0.1543739279588336;
-au_pqm_alpha0 = 0.4585205490798915;
-au_pqm_alpha1 = -0.009964568271787046;
+au_pqm_alpha0 = 1.13689525831028;
+au_pqm_alpha1 = -0.02470700700772709;
 au_pqm_rho = 0.2226;
 au_prod_pub = 0;
 au_px_wva = 0.32;
@@ -1764,7 +1764,7 @@ au_ecm_pac_m = 0.048;
 au_g_m = 0.5536810775594332;
 au_gamma_m_e_w = -0.009500000000000001;
 au_gamma_m_ne_w = -0.818425;
-au_imp_tar_const = -0.3456105449220527;
+au_imp_tar_const = -0.3453322570468794;
 au_m_abs = 1;
 au_m_pac_L1 = 0.0804;
 au_wm_e = 0.05;
@@ -2111,6 +2111,7 @@ varexo
 	res_AU_PQ_O
 	res_AU_PROP_H
 	res_AU_P_FUEL_USD_L
+	res_AU_P_OIL_USD_L
 	res_AU_RKB_GAP
 	res_AU_S_BBB
 	res_AU_S_COE
@@ -2357,7 +2358,7 @@ model;
 	AU_QNM_CYC =  AU_QNM_CYC(-1)+au_kappa_qk_m*(AU_DLN_KM_L3(-1)*au_w_ttb4+AU_DLN_KM_L4(-1)*au_w_ttb5+AU_DLN_KM_L5(-1)*au_w_ttb6+AU_DLN_KM_L6(-1)*au_w_ttb7+AU_DLN_KM_L7(-1)*au_w_ttb8+AU_DLN_KM_L8(-1)*au_w_ttb9+AU_DLN_KM_L9(-1)*au_w_ttb10+AU_DLN_KM_L10(-1)*au_w_ttb11+AU_DLN_KM_L11(-1)*au_w_ttb12+AU_DLN_KM_L12(-1)*au_w_ttb13+AU_DLN_KM_L13(-1)*au_w_ttb14+AU_DLN_KM_L14(-1)*au_w_ttb15+au_w_ttb16*AU_DLN_KM_L15(-1));
 
 	[blockname='',name='AU_P_OIL_USD_L']
-	AU_P_OIL_USD_L =  AU_P_OIL_USD_L(-1)+AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1));
+	AU_P_OIL_USD_L =  AU_P_OIL_USD_L(-1)+AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+res_AU_P_OIL_USD_L;
 
 	[blockname='',name='AU_P_FUEL_USD_L']
 	AU_P_FUEL_USD_L =  AU_P_FUEL_USD_L(-1)+au_beta_fp*(AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+res_AU_P_FUEL_USD_L;

@@ -96,6 +96,7 @@ res_AU_CN              // M6 STAGE 7 STEP J -- production's eps_cn
 AU_PIBAR_US
 res_AU_PCM_F_L         // production's eps_pcm_f  (au_pac.mod:2620)
 res_AU_P_FUEL_USD_L    // production's eps_pfuel  (au_pac.mod:2657)
+res_AU_P_OIL_USD_L
 ;
 
 parameters
@@ -446,7 +447,9 @@ model;
   [name='AU_P_OIL_USD_L']
   AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)
                  + 100*AU_DPCOM
-                 + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1));
+                 + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1))
+  // ROW SP.H5F (register §1.-931): the residual that carries real Brent on history; zero in simulation
+                 + res_AU_P_OIL_USD_L;
 
   // [B1f] au_pac.mod:2657
   //   p_fuel_usd_level = p_fuel_usd_level(-1) + beta_fp*(dln_pcom + eps_tot_perm) + eps_pfuel.

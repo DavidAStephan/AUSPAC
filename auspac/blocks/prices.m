@@ -1026,7 +1026,10 @@ i0qm = i1qm - 1;                                 % the seed quarter
 % ⭐ ROW SP.H2b2 (RULING R290, register §1.-927): the commodity elasticity ESTIMATED on the ANNUAL data (R89; R240's Denton caveat does not apply to
 % FY benchmarks). [superseded 2026-10-20, row SP.H2b2] alpha0/alpha1 ported from production (1.2194 / -0.0265; annual elasticity 1.40 vs the data's 0.53).
 h2b2_y  = h2b_pi('defl_mining') - pprod('pi_ss_au') - dbase.AU_PITAR_DEV.data;
-h2b2_x0 = 100*dpcom_f + [NaN; diff(eL)] + 100*eps_id;
+% ⚖ ROW SP.H2b3 (RULING R292, register §1.-930): the commodity change counted ONCE. On history AU_DPCOM = dAU_PCOM_L and AU_PCOM_BAR = AU_PCOM_L
+% (build_dbase.m:996-997), so the law's 100*AU_DPCOM + 100*dAU_PCOM_BAR is TWICE the change here and ONCE in simulation (AU_DPCOM is the cyclical
+% growth there). [superseded 2026-10-21, row SP.H2b3] h2b2_x0 = 100*dpcom_f + [NaN; diff(eL)] + 100*eps_id (the double count; R290's 0.46).
+h2b2_x0 = [NaN; 100*diff(dbase.AU_PCOM_L.data)] + [NaN; diff(eL)];
 h2b2_x1 = [NaN; 100*dpcom_f(1:end-1)] + [NaN; NaN; diff(eL(1:end-1))];
 h2b2_dc = [NaN; diff(pqcyc)];
 h2b2_ex = arrayfun(@(k) h2a_pick(h2b_T.extrapolated, h2b_k, k), h2a_kr) == 1;
@@ -1036,7 +1039,7 @@ h2b2 = h2b2_mining_scale(h2b2_y, h2b2_x0, h2b2_x1, h2b2_dc, h2b2_fy, h2b2_keep, 
 h2b2_t0 = h2b2.slope/h2b2.se; h2b2_tp = (h2b2.slope - h2b2.ported_slope)/h2b2.se;
 if h2b2.slope > 0 && abs(h2b2_t0) >= 1.96
     port_pqm.au_pqm_alpha0 = h2b2.s*port_pqm.au_pqm_alpha0; port_pqm.au_pqm_alpha1 = h2b2.s*port_pqm.au_pqm_alpha1;
-    h2b2_tag = sprintf('ESTIMATED (ROW SP.H2b2, R290: FY slope %.4f se %.4f, t %.1f vs 0, %.1f vs the ported law''s %.3f; T %d FYs; s %.4f x ported)', ...
+    h2b2_tag = sprintf('ESTIMATED (ROW SP.H2b3, R292 on R290: FY slope %.4f se %.4f on the single-counted regressor, t %.1f vs 0, %.1f vs the ported law''s %.3f; T %d FYs; s %.4f x ported)', ...
                        h2b2.slope, h2b2.se, h2b2_t0, h2b2_tp, h2b2.ported_slope, h2b2.T, h2b2.s);
 else
     h2b2_tag = sprintf('PORTED from model_object.json (ROW SP.H2b2, R290: the FY slope %.4f, t %.2f, is not adopted)', h2b2.slope, h2b2_t0);

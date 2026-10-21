@@ -262,6 +262,23 @@ dbase.AU_P_FUEL_USD_L = dseries(cumsum(b1_fuel_inc), dbase.dates(1), 'AU_P_FUEL_
 dbase.AU_PCM_F_L      = dseries(cumsum(b1_pcmf_inc), dbase.dates(1), 'AU_PCM_F_L');
 dbase.res_AU_P_FUEL_USD_L = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_P_FUEL_USD_L');
 dbase.res_AU_PCM_F_L      = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_PCM_F_L');
+% ⭐ ROW SP.H5F (register §1.-931, audit H5 remainder): the three foreign price LEVELS on data (data/foreign_prices_q.csv): oil = real Brent, fuel = the
+% 6457 fuel import price in real US$, PCM_F = the trading-partner price behind the RBA real TWI. Zero at the first quarter (this accumulator family's
+% convention), carried flat beyond the data; residuals on history = the data's change minus the law's increment. On history the laws' increments
+% double-count the commodity change (AU_DPCOM = dAU_PCOM_L and dAU_PCOM_BAR = dAU_PCOM_L, register §1.-930); the residuals absorb it.
+% [superseded 2026-10-21, row SP.H5F] the cumulated law increments above.
+h5f_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'foreign_prices_q.csv'), 'TextType', 'string'), 'foreign_prices_q.csv');
+h5f_k = str2double(extractBefore(h5f_T.date, 'Q'))*4 + str2double(extractAfter(h5f_T.date, 'Q')) - 1;
+h5f_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); h5f_kr = h5f_q1(1)*4 + h5f_q1(2) - 1 + (0:dbase.nobs-1)';
+for h5f_c = {{'AU_P_OIL_USD_L', 'oil_usd_real', b1_oil_inc, 'res_AU_P_OIL_USD_L'}, {'AU_P_FUEL_USD_L', 'fuel_usd_real', b1_fuel_inc, 'res_AU_P_FUEL_USD_L'}}
+    h5f = h5f_c{1}; h5f_lv = arrayfun(@(k) h2a_pick(h5f_T.(h5f{2}), h5f_k, k), h5f_kr);
+    h5f_f1 = find(isfinite(h5f_lv), 1); h5f_f2 = find(isfinite(h5f_lv), 1, 'last');
+    assert(~isempty(h5f_f1) && h5f_f1 == 1, 'mining ROW SP.H5F: %s does not cover the first dbase quarter', h5f{2});
+    h5f_lv(h5f_f2+1:end) = h5f_lv(h5f_f2); h5f_lv = h5f_lv - h5f_lv(1);
+    h5f_res = [0; diff(h5f_lv)] - [0; h5f{3}(2:end)];
+    dbase.(h5f{1}) = dseries(h5f_lv, dbase.dates(1), h5f{1}); dbase.(h5f{4}) = dseries(h5f_res, dbase.dates(1), h5f{4});
+    fprintf('mining ROW SP.H5F: %s on DATA (%s) -- residual mean %+.3f sd %.3f\n', h5f{1}, h5f{2}, mean(h5f_res(2:end)), std(h5f_res(2:end)));
+end
 
 % ⛔⛔ TWO HISTORY CONVENTIONS THAT ARE NOT MINE AND MUST BE ASSERTED, NOT ASSUMED.
 % (1) financial.m:162 sets AU_PIBAR_US to the CONSTANT au_piss_us on history ("production gives

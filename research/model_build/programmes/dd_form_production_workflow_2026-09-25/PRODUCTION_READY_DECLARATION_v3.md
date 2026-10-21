@@ -834,3 +834,16 @@ two residuals and two add-factors. Joint blob 54b06077eb05.
 **Evidence.** Both rows passed the row screen; the landing battery SPH3L1 found no kill; responses moved by at most 0.01 at two decimals.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 35 — 2026-10-21: THE MINING PRICE ELASTICITY CORRECTED (R292), OIL AND FUEL PRICES AND THE CASH RATE ON DATA (ROWS SP.H2b3, SP.H5F-a, SP.M4); THE RECORD IS SPM4L1 (register §1.-930..-933)
+
+**What changed.** The mining value-added price's commodity elasticity is re-estimated on the regressor as the model uses it (1.14 on impact; Amendment 33's
+0.46 was a measurement artefact of a history double count). The oil and fuel price histories are real Brent and the import fuel price; the cash rate's history
+equals the RBA cash rate. Joint blob 8a4325e931fd.
+
+**Evidence.** All three rows passed the row screen; the landing battery SPM4L1 found no kill.
+
+**Effects.** A permanent commodity gain raises consumption 0.60–0.74 % and GDP 0.76–0.83 %; the MCE consumption response is just above the plausibility
+ceiling (0.74 against 0.72) — an open, disclosed exit item again (Amendment 33's met status rested on the artefact).
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open.

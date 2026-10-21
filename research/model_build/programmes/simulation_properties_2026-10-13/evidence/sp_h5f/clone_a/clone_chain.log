@@ -1,0 +1,61 @@
+SP.H5F-a CLONE START 10-21 07:40:52 | H2b3 clone blob df70964a84b2571e5b8111e4103b0a8bbb2d5b5a
+apply_SP_H5F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b3_clone/AUSPAC/auspac/blocks/mining.m
+apply_SP_H5F: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/sph2b3_clone/AUSPAC/auspac/blocks/mining.mod
+mining ROW SP.H5F: AU_P_FUEL_USD_L on DATA (fuel_usd_real) -- residual mean +0.174 sd 12.347
+mining ROW SP.H5F: AU_P_OIL_USD_L on DATA (oil_usd_real) -- residual mean -0.046 sd 14.255
+prices ROW SP.H2b2: mining commodity elasticity -- ESTIMATED (ROW SP.H2b3, R292 on R290: FY slope 1.2739 se 0.1184 on the single-counted regressor, t 10.8 vs 0, -0.8 vs the ported law's 1.367; T 30 FYs; s 0.9323 x ported
+PILOT GATE: ALL PASS
+clone joint blob 8a4325e931fd0b4c9b6187e88db5a7262c43ff26
+C1 var: added [] removed []
+C1 varexo: added ['res_AU_P_OIL_USD_L'] removed []
+C1 parameters: added [] removed []
+C1: PASS (only the H5F set added)
+P1 oil    dAU_P_OIL_USD_L = d data: max |diff| 2.84e-14 over 126 q
+P1 fuel   dAU_P_FUEL_USD_L = d data: max |diff| 2.13e-14 over 126 q
+REPORTED res_AU_P_OIL_USD_L   mean +0.0974 sd 14.3785 (1995Q1..)
+REPORTED res_AU_P_FUEL_USD_L  mean +0.3016 sd 12.4784 (1995Q1..)
+REPORTED res_AU_PCM_F_L       mean +0.0000 sd 0.0000 (1995Q1..)
+REPORTED res_AU_E_L           mean +0.0000 sd 0.0000 (1995Q1..)
+P1: PASS
+---- 07:43:47 ROW SCREEN (R284) in the clone
+ROW SCREEN SPH5FA START 10-21 07:43:47 | joint 8a4325e931fd | swap total = 3072.00M  used = 2103.06M  free = 968.94M  (encrypte
+CHECK RC: PASS -- calibration fresh (model 730d519e75e2, 2026-10-21 07:46:03): YUP -0.0589593518993, NADD 0.000141799752402; terminal AU_Y_GAP -0.004518 %, AU_U_GAP -0.000559 pp
+S3 recalibration: PASS (6m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pQ_nm      consumption_pct              record   -0.0489  screen   -0.0542  MOVE
+  eps_s          consumption_pct              record   +0.1682  screen   +0.1011  MOVE
+  eps_tot_perm   consumption_pct              record   +0.2897  screen   +0.5991  MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.0457  screen   -0.0592  MOVE
+  eps_tot_perm   gdp_pct                      record   +0.7279  screen   +0.8283  MOVE
+  eps_tot_perm   imports_pct                  record   +1.7853  screen   +2.0137  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0840  screen   +0.1219  BAND out->IN, MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0210  screen   +0.0305  MOVE
+  eps_tot_perm   unemployment_gap_pp          record   -0.0371  screen   -0.0536  MOVE
+  eps_tot_perm   unemployment_rate_pp         record   -0.0371  screen   -0.0536  MOVE
+  eps_wdr        consumption_pct              record   +0.0054  screen   -0.0140  SIGN, MOVE
+  eps_wdr        gdp_pct                      record   +0.0145  screen   +0.0088  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0069  screen   -0.0059  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0072  screen   -0.0062  MOVE
+  eps_wdr        policy_rate_ann_pp           record   +0.0157  screen   +0.0135  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   +0.0039  screen   +0.0034  MOVE
+R0 SCREEN DIFF: 1 sign, 1 band (1 in / 0 out), 16 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (8m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 186 PASS, 2 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_X                    req  +0.000000  tol 0.010000   Q(T)   -0.010811    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.035111  Q(T-40)   -0.032750  Q(T)   -0.017709    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.017709    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (8m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.220e-05 7.961e-06 4.045e-06  E(T*+60) 1.220e-05 7.968e-06 4.103e-06  rel move 1.423e-02  v2 4.786e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.483e-05 4.736e-06 1.050e-06  E(T*+60) 1.483e-05 4.734e-06 1.035e-06  rel move 1.497e-02  v2 1.045e-03
+      witness AU_IB_NM     dust 0/0  E(T*) 5.872e-05 2.260e-05 8.167e-06  E(T*+60) 5.871e-05 2.259e-05 8.094e-06  rel move 9.039e-03  v2 1.246e-03
+      witness AU_IH        dust 0/0  E(T*) 3.555e-06 8.797e-07 1.069e-07  E(T*+60) 3.555e-06 8.797e-07 1.064e-07  rel move 4.189e-03  v2 1.254e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.468e-05 5.757e-06 2.344e-06  E(T*+60) 1.468e-05 5.756e-06 2.331e-06  rel move 5.740e-03  v2 9.110e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.848e-07 8.793e-08 3.669e-08  E(T*+60) 1.848e-07 8.794e-08 3.686e-08  rel move 4.637e-03  v2 9.250e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 6.28e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.79e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (25m)
+ROW SCREEN SPH5FA: PASS (25m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.H5F-a CLONE END 08:09:19

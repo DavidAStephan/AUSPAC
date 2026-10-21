@@ -25,7 +25,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2303727C` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_domestic_deflators.m` |
 | `8093745` | Q | `abs_6457_epi_ores_coal.csv` (sdmx_index) | 1990-01..2026-01 | *no reader found by name* |
 | `8093751` | Q | `abs_6457_epi_ores_coal.csv` (sdmx_index) | 1990-01..2026-01 | *no reader found by name* |
-| `GRCPAIAD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_real_commodity_q.py`, `prepare_trade_price_data.m` |
+| `GRCPAIAD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_foreign_prices_q.py`, `build_real_commodity_q.py`, `prepare_trade_price_data.m` |
 | `115524` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py`, `prices.m` |
 | `20001` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py`, `prices.m` |
 | `40055` | Q | `abs_6401_cpi_components.csv` (sdmx_index) | 1990-01..2025-07 | `build_cpi_components_q.py`, `prices.m` |
@@ -48,7 +48,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2303469X` | Q | `abs_rba/abs_5206_industry_gva.xlsx` (absxlsx) | 1974-07..2026-04 | *no reader found by name* |
 | `GDPC1` | Q | `abs_rba/fred_gdpc1.csv` (fredcsv) | 1947-01..2026-01 | `build_dataset.m`, `build_us_ygap.py`, `make_manual_data.m` |
 | `FXRTWI` | Q | `abs_rba/rba_f11_exchange.csv` (rba_col) | 2023-01..2026-04 | `financial.m`, `prepare_trade_price_data.m` |
-| `FXRTWI_full` | Q | `abs_rba/rba_f11_exchange.xls` (twi_splice) | 1970-04..2026-07 | `financial.m`, `prepare_trade_price_data.m` |
+| `FXRTWI_full` | Q | `abs_rba/rba_f11_exchange.xls` (twi_splice) | 1970-04..2026-07 | `build_foreign_prices_q.py`, `financial.m`, `prepare_trade_price_data.m` |
 | `A3347277V` | A | `abs_rba/abs_5204_gfcf_by_industry.xlsx` (absxlsx) | —..— | *no reader found by name* |
 | `wpi_mining_B` | Q | `abs_rba/abs_6345_wpi_by_industry_mining_total_original.csv` (sdmx_ind) | 1997-07..2026-01 | *no reader found by name* |
 | `wpi_total_TOT` | Q | `abs_rba/abs_6345_wpi_by_industry_mining_total_original.csv` (sdmx_ind) | 1997-07..2026-01 | *no reader found by name* |
@@ -150,7 +150,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `labo_hrs_mining` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | *no reader found by name* |
 | `A2303801R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303729J` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_trade_price_data.m` |
-| `GRCPAIUSD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_real_commodity_q.py` |
+| `GRCPAIUSD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_foreign_prices_q.py`, `build_real_commodity_q.py` |
 | `labo_emp_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_emp_total` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_hrs_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
@@ -172,15 +172,16 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 
 | file | written by | read by (auspac/) |
 |---|---|---|
-| `abs_cpi_components_q.csv` | `build_cpi_components_q.py` | `prices.m` |
-| `abs_expenditure_deflators_q.csv` | `build_expenditure_deflators_q.py` | `fiscal.m`, `prices.m` |
+| `abs_cpi_components_q.csv` | `build_cpi_components_q.py`, `build_foreign_prices_q.py` | `prices.m` |
+| `abs_expenditure_deflators_q.csv` | `build_expenditure_deflators_q.py`, `build_foreign_prices_q.py` | `fiscal.m`, `prices.m` |
 | `abs_labour_account_emp_by_division_q.csv` | *no writer found* | `emp_division_shares.m` |
 | `abs_labour_account_hours_by_division_q.csv` | `build_labour_account_hours_q.py` | `emp_division_shares.m` |
 | `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |
 | `au_industry_deflators_q.csv` | `build_industry_deflators_q.py` | `h2b_dwelling_overlay.m`, `prices.m` |
-| `au_mortgage_rate_q.csv` | *no writer found* | `financial.m` |
+| `au_mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |
+| `foreign_prices_q.csv` | `build_foreign_prices_q.py` | `mining.m` |
 | `house_price_spliced_ext.csv` | `build_house_price_extended.m` | `dwelling.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |

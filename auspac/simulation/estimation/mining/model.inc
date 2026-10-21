@@ -83,7 +83,7 @@ AU_DLN_KM_L15 = AU_DLN_KM_L14(-1);
 AU_QNM_CYC = AU_QNM_CYC(-1)+au_kappa_qk_m*(AU_DLN_KM_L3(-1)*au_w_ttb4+AU_DLN_KM_L4(-1)*au_w_ttb5+AU_DLN_KM_L5(-1)*au_w_ttb6+AU_DLN_KM_L6(-1)*au_w_ttb7+AU_DLN_KM_L7(-1)*au_w_ttb8+AU_DLN_KM_L8(-1)*au_w_ttb9+AU_DLN_KM_L9(-1)*au_w_ttb10+AU_DLN_KM_L10(-1)*au_w_ttb11+AU_DLN_KM_L11(-1)*au_w_ttb12+AU_DLN_KM_L12(-1)*au_w_ttb13+AU_DLN_KM_L13(-1)*au_w_ttb14+AU_DLN_KM_L14(-1)*au_w_ttb15+au_w_ttb16*AU_DLN_KM_L15(-1));
 
 [name='AU_P_OIL_USD_L']
-AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)+AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1));
+AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)+AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+res_AU_P_OIL_USD_L;
 
 [name='AU_P_FUEL_USD_L']
 AU_P_FUEL_USD_L = AU_P_FUEL_USD_L(-1)+au_beta_fp*(AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+res_AU_P_FUEL_USD_L;

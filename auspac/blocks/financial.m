@@ -313,7 +313,14 @@ fprintf('financial M6S5: AU_YHAT_US sd %.4f (percent) -> /100 = %.5f (fraction) 
 nT   = dbase.nobs;
 anch = @(v) dseries(repmat(v, nT, 1), dbase.dates(1));
 dbase.AU_PIBAR_US = anch(port_f.au_piss_us);   dbase.AU_PIBAR_US.rename_('AU_PIBAR_US');
-dbase.AU_IBAR     = anch(port_f.au_iss_dom);       dbase.AU_IBAR.rename_('AU_IBAR');
+% ⭐ ROW SP.M4 (register §1.-932, audit M4): AU_IBAR's history is build_dbase's anchor path -- the one AU_I_GAP is built against -- so the level
+% AU_I_AU = AU_I_GAP + AU_IBAR (below) is the data cash rate. It IS the anchor law's own path (production i_ss = au_iss_dom, lambda_ibar = au_lam_ibar_dom),
+% asserted here with a ZERO residual. [superseded 2026-10-21, row SP.M4] dbase.AU_IBAR = anch(port_f.au_iss_dom), which put the level 0.25 %/q below the
+% data in 1993.
+assert(any(strcmp(dbase.name, 'AU_IBAR')) && all(isfinite(dbase.AU_IBAR.data)), 'financial ROW SP.M4: build_dbase did not save the anchor path AU_IBAR');
+m4_ib = dbase.AU_IBAR.data; m4_res = m4_ib(2:end) - (port_f.au_lam_ibar_dom*m4_ib(1:end-1) + (1 - port_f.au_lam_ibar_dom)*port_f.au_iss_dom);
+assert(max(abs(m4_res)) < 1e-12, 'financial ROW SP.M4: the saved AU_IBAR does not satisfy the anchor law (max residual %.3e)', max(abs(m4_res)));
+fprintf('financial ROW SP.M4: AU_IBAR history = the anchor law''s path, %.4f (first) -> %.4f (launch) %%/q, law residual %.1e\n', m4_ib(1), m4_ib(end), max(abs(m4_res)));
 dbase.AU_IBAR_US  = anch(port_f.au_iss_us);    dbase.AU_IBAR_US.rename_('AU_IBAR_US');
 % ⛔ ADDENDUM A1 (2026-09-04; block relocated after AU_IBAR_US -- L31A ABORTED on this block's own C1,
 % L31A_pilot.log:4114-4132, 'AU_IBAR is not on the dbase -- AU_PV_I cannot be built'): AU_IBAR/AU_IBAR_US
