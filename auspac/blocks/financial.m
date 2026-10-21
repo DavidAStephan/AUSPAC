@@ -777,6 +777,21 @@ for t = rc_i0+1:nT
         rc_lh(t) = rc_lh(t-1);
     end
 end
+% ⭐ ROW SP.M3 (register §1.-934, audit M3): DATA OVERLAY -- AU_I_LH's history is the RBA F5 standard variable housing rate (FILRHLBVS, quarterly mean;
+% data/mortgage_rate_q.csv), % p.a. / 4 = %/q (the visible bridge), carried flat beyond its end; res_AU_I_LH = data minus the law on data lags.
+% [superseded 2026-10-21, row SP.M3] the law's history on AU_I_AU (the data file was only a comparator).
+m3_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'mortgage_rate_q.csv'), 'TextType', 'string'), 'mortgage_rate_q.csv');
+m3_k = str2double(extractBefore(m3_T.date, 'Q'))*4 + str2double(extractAfter(m3_T.date, 'Q')) - 1;
+m3_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m3_kr = m3_q1(1)*4 + m3_q1(2) - 1 + (0:nT-1)';
+m3_d = arrayfun(@(k) h2a_pick(m3_T.mortgage_rate_ann_pct, m3_k, k), m3_kr)/4;
+m3_f1 = find(isfinite(m3_d), 1); m3_f2 = find(isfinite(m3_d), 1, 'last'); assert(~isempty(m3_f1) && m3_f1 == 1, 'financial ROW SP.M3: the mortgage rate does not cover the first quarter');
+m3_d(m3_f2+1:end) = m3_d(m3_f2); m3_res = zeros(nT, 1);
+for t = 2:nT
+    if isfinite(rc_iau(t)), m3_res(t) = m3_d(t) - (port_rc.au_rho_lh*m3_d(t-1) + (1-port_rc.au_rho_lh)*(port_rc.au_omega_lh*rc_iau(t) + port_rc.au_spread_lh)); end
+end
+rc_lh = m3_d;
+dbase.res_AU_I_LH = dseries(m3_res, dbase.dates(1), 'res_AU_I_LH');
+fprintf('financial ROW SP.M3: AU_I_LH on DATA (F5 FILRHLBVS / 4) -- residual mean %+.4f sd %.4f %%/q\n', mean(m3_res(2:end)), std(m3_res(2:end)));
 dbase.AU_I_LH = dseries(rc_lh, dbase.dates(1), 'AU_I_LH');
 
 % ---- M6 STAGE 7 STEP H: tp, lev_nfc_gap, i_COE, nfa_bar.

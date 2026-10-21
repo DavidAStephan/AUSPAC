@@ -66,8 +66,8 @@ the business-investment and import deflator LAWS (R282/R283, §1.-919).
 | 2 | SP.H3 | nominal expenditure layer: G, IG, IB, M at their 5206 IPDs (time-varying add-factors; laws untouched) | ✅ LANDED SPH3L1 (§1.-929) |
 | 3 | SP.H5-rest | oil, fuel and foreign-manufactures US$ price levels on price data (today cumulated from the commodity index, mining.m:251-260), and the nominal exchange rate AU_E_L (a law history; SCOPING_SP_H5rest_foreign_prices.md) | ✅ oil + fuel LANDED SPM4L1 (§1.-931/-933); AU_E_L + PCM_F PARKED (W3e knife-edge; rework for the principal) |
 | 4 | SP.M4 | the cash rate's history (a gap against a decaying anchor understates it, ~1 pp p.a. in 1993) | ✅ LANDED SPM4L1 (§1.-932/-933) |
-| 5 | SP.M3 | the mortgage rate (a law on the cash rate; the data file is only a comparator) | next |
-| 6 | SP.M1 | household wealth, debt, DSR, deposits; government debt, deficit, taxes (model laws in fiscal.m) | queued |
+| 5 | SP.M3 | the mortgage rate (a law on the cash rate; the data file is only a comparator) | ✅ LANDED SPM1L1 (§1.-934/-937) |
+| 6 | SP.M1 | household wealth, debt, DSR, deposits; government debt, deficit, taxes (model laws in fiscal.m) | ✅ M1a household gaps + M1c transfers LANDED SPM1L1 (§1.-935..-937); **next: M1b** government accounts, then deposits (RBA F4) |
 | 7 | SP.M10 | house prices (three-source splice, one source unsourced) | queued |
 | 8 | SP.M5 | user cost, spreads, NFC leverage (constructed) | queued |
 | 9 | SP.M7 | US inflation and rates (laws on the US gap) | queued |

@@ -13,9 +13,9 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302912L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302915V` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_tax_rate.py`, `make_manual_data.m`, `prepare_estimation_data.m`, `prepare_household_income.m` |
 | `A2302916W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302919C` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
+| `A2302919C` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `fiscal.m`, `prepare_household_income.m` |
 | `A2302924W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_tax_rate.py`, `prepare_household_income.m` |
+| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_bs_q.py`, `build_household_tax_rate.py`, `prepare_household_income.m` |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m`, `prices.m` |
@@ -183,9 +183,11 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |
 | `foreign_prices_q.csv` | `build_foreign_prices_q.py` | `mining.m` |
 | `house_price_spliced_ext.csv` | `build_house_price_extended.m` | `dwelling.m` |
+| `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |
 | `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m` |
+| `mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `sector_va_panel.csv` | `build_sector_va_panel.m` | `fiscal.m`, `supply.m` |
 | `supply_calib.mat` | *no writer found* | `dwelling.m`, `fiscal.m`, `supply.m` |
 

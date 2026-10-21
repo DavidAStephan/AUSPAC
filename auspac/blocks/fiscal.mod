@@ -193,6 +193,7 @@ res_AU_TR_H
 res_AU_PROP_H
 res_AU_DSR
 res_AU_FW
+res_AU_WEALTH
 res_AU_NMK_RESID       // M6 STAGE 8 B1 -- production's eps_y_nmk (au_pac.mod:2479)
 // ---- M6 STAGE 8 ITEM D: cross-block reads, resolved by the joint model exactly as
 // AU_YSTAR_L above. All five are built by blocks that run BEFORE fiscal in run_pilot.m
@@ -945,7 +946,9 @@ model;
                 + (1 - au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)
                                    + au_kappa_ihq*(log(AU_IH(-1)) - AU_IH_O(-1))
                                    - au_kappa_debt*AU_D2Y_GAP(-1)
-                                   + au_kappa_fw*AU_FWSTOCK_GAP(-1));
+                                   + au_kappa_fw*AU_FWSTOCK_GAP(-1))
+  // ROW SP.M1a (register §1.-935): the residual that carries the household net-worth data gap on history; zero in simulation
+                + res_AU_WEALTH;
 
   // ==================================================================================
   // [B1] ⭐ M6 STAGE 8 DEEP PUSH, TRANCHE B1 — FOUR INERT PORTS. Nothing live reads any [superseded] NL7-F2 2026-09-27: AU_NMK_RESID is now read by AU_QN_NMK_L; the other three remain unread.

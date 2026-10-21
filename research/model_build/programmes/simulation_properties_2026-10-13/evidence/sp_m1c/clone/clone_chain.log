@@ -1,0 +1,38 @@
+SP.M1c CLONE START 10-21 20:34:25 | M1a clone blob 488de49328a10b8e61b815e3d72e94c2e8199212
+apply_SP_M1c: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/fiscal.m
+fiscal ROW SP.M1c: transfer income on DATA -- residual mean -0.0872 sd 0.0835
+PILOT GATE: ALL PASS
+clone joint blob 488de49328a10b8e61b815e3d72e94c2e8199212
+C1 var: added [] removed []
+C1 varexo: added [] removed []
+C1 parameters: added [] removed []
+C1: PASS (no declaration change)
+P1 AU_TR_H_REAL_GAP finite 125 q, sd 0.0941, last +0.00e+00 (re-centred at launch); res_AU_TR_H mean -0.0807 sd 0.0832 (nonzero: the data overlay landed)
+P1: PASS
+---- 20:37:26 ROW SCREEN (R284) in the clone
+ROW SCREEN SPM1C START 10-21 20:37:27 | joint 488de49328a1 | swap total = 4096.00M  used = 2536.06M  free = 1559.94M  (encrypt
+CHECK RC: PASS -- calibration fresh (model dcb534be8cb7, 2026-10-21 20:39:48): YUP -0.0570662538015, NADD 0.000140326894495; terminal AU_Y_GAP -0.004382 %, AU_U_GAP -0.000537 pp
+S3 recalibration: PASS (6m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  no R0 cell changed sign, band status or magnitude by more than 10 %
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (8m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 186 PASS, 2 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_X                    req  +0.000000  tol 0.010000   Q(T)   -0.010822    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.035175  Q(T-40)   -0.032800  Q(T)   -0.017733    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.017733    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (9m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.226e-05 7.995e-06 4.061e-06  E(T*+60) 1.226e-05 8.002e-06 4.119e-06  rel move 1.415e-02  v2 4.754e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.485e-05 4.746e-06 1.053e-06  E(T*+60) 1.485e-05 4.744e-06 1.038e-06  rel move 1.483e-02  v2 1.037e-03
+      witness AU_IB_NM     dust 0/0  E(T*) 5.879e-05 2.264e-05 8.182e-06  E(T*+60) 5.879e-05 2.263e-05 8.109e-06  rel move 8.977e-03  v2 1.238e-03
+      witness AU_IH        dust 0/0  E(T*) 3.566e-06 8.865e-07 1.098e-07  E(T*+60) 3.566e-06 8.864e-07 1.093e-07  rel move 4.033e-03  v2 1.236e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.471e-05 5.768e-06 2.348e-06  E(T*+60) 1.471e-05 5.767e-06 2.335e-06  rel move 5.699e-03  v2 9.044e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.848e-07 8.796e-08 3.669e-08  E(T*+60) 1.848e-07 8.797e-08 3.686e-08  rel move 4.614e-03  v2 9.202e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 6.24e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.75e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (26m)
+ROW SCREEN SPM1C: PASS (26m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.M1c CLONE END 21:04:01

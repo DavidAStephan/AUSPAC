@@ -2128,6 +2128,7 @@ varexo
 	res_AU_USTP_GAP
 	res_AU_U_GAP
 	res_AU_W
+	res_AU_WEALTH
 	res_AU_WT_H
 	res_AU_W_O
 	res_AU_X_NR
@@ -2985,7 +2986,7 @@ model;
 	AU_FWSTOCK_GAP =  (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_GAP(-1)*au_alpha_fw_y+AU_I_GAP(-1)/100*au_alpha_fw_i+res_AU_FW;
 
 	[blockname='',name='AU_WEALTH_GAP']
-	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw);
+	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw)+res_AU_WEALTH;
 
 	[blockname='',name='AU_POT_TREND']
 	AU_POT_TREND =  au_g_y/100+AU_POT_TREND(-1);

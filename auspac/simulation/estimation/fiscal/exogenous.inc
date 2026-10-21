@@ -106,6 +106,7 @@ varexo
 	res_AU_PROP_H
 	res_AU_TO
 	res_AU_TR_H
+	res_AU_WEALTH
 	res_AU_WT_H
 	res_AU_YSTAR_NMK_G
 	res_fisc_taucit;

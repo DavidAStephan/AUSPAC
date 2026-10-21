@@ -598,6 +598,16 @@ prtrend = dbase.AU_NSTAR_L.data + dbase.AU_EFF_L.data + dbase.AU_LSUP_L.data - d
 prraw = log(dbase.AU_PROP_HR.data) - prtrend; prlaunch = prraw(find(isfinite(prraw), 1, 'last'));
 set_param_value('au_prop_launch', prlaunch); assert(abs(pval('au_prop_launch') - prlaunch) < 1e-12, 'fiscal ROW IG7c: au_prop_launch did not land');
 prflow = prraw - prlaunch;
+% ⭐ ROW SP.M1c (register §1.-936): the TRANSFER-income flow on data -- 5206 social assistance benefits (A2302919C) at consumption prices (HFCE IPD),
+% less the same real trend as property income, re-centred at its launch value (the IG7c2 convention); overlaid in the loop below.
+if isempty(which('get_series')), addpath(fullfile('..', '..', 'data')); end
+[m1c_td, m1c_tv] = get_series('A2302919C'); [m1c_hd, m1c_hv] = get_series('A2303940R');
+m1c_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m1c_kr = m1c_q1(1)*4 + m1c_q1(2) - 1 + (0:nT-1)';
+m1c_al = @(d, v) arrayfun(@(k) h2a_pick(v, year(d)*4 + quarter(d) - 1, k), m1c_kr);
+m1c_raw = log(m1c_al(m1c_td, m1c_tv) ./ (m1c_al(m1c_hd, m1c_hv)/100)) - prtrend;
+m1c_l = find(isfinite(m1c_raw(1:f7t1)), 1, 'last'); trflow = m1c_raw - m1c_raw(m1c_l); trflow(m1c_l+1:end) = trflow(m1c_l);
+assert(all(isfinite(trflow(q0:f7t1))), 'fiscal ROW SP.M1c: the transfer flow is not finite over the household window');
+trh(q0) = trflow(q0); m1c_res = zeros(nT, 1);
 assert(all(isfinite(prflow(f7t0:f7t1))), 'fiscal ROW IG7c: the property-income flow is not finite over the household window');
 gih  = pval('au_g_ih')/100;
 for t = f7t0:f7t1
@@ -617,6 +627,7 @@ for t = f7t0:f7t1
     trh(t)  = pval('au_rho_tr')*trh(t-1) + pval('au_alpha_tr_u')*(ug1/100) ...   % ROW 11.23: same bridge as fiscal.mod
             + pval('au_alpha_tr_payg')*E2.AU_TAU_PAYG_GAP(t-1) ...
             + (1-pval('au_rho_tr'))*pval('au_alpha_tr_tauG')*(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
+    m1c_res(t) = trflow(t) - trh(t); trh(t) = trflow(t);   % ROW SP.M1c: the data, its law's residual
     prh(t)  = prflow(t);   % ROW IG7c2 (register 1.-575)
     % ---- wave 2
     d2y(t)  = pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1);
@@ -638,6 +649,32 @@ for t = f7t0:f7t1
              - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1));
 end
 
+% ⭐ ROW SP.M1a (register §1.-935, R293): DATA OVERLAY -- the household debt / debt-service / financial-wealth / wealth gaps are the RBA E2 and ABS 5206
+% data less an HP(1600) trend of their own data (data/household_bs_q.csv, data/build_household_bs_q.py), on the window, seeded at the data one quarter
+% before it, carried flat beyond the data's end; residuals = data minus each law on data lags. [superseded 2026-10-21, row SP.M1a] the laws' histories.
+m1a_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'household_bs_q.csv'), 'TextType', 'string'), 'household_bs_q.csv');
+m1a_k = str2double(extractBefore(m1a_T.date, 'Q'))*4 + str2double(extractAfter(m1a_T.date, 'Q')) - 1;
+m1a_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m1a_kr = m1a_q1(1)*4 + m1a_q1(2) - 1 + (0:nT-1)';
+m1a_c = @(col) arrayfun(@(k) h2a_pick(m1a_T.(col), m1a_k, k), m1a_kr);
+m1a_d = struct('d2y', m1a_c('d2y_gap'), 'dsr', m1a_c('dsr_gap'), 'fw', m1a_c('fw_gap'), 'wlt', m1a_c('wealth_gap'));
+for m1a_f = fieldnames(m1a_d)'
+    v = m1a_d.(m1a_f{1}); f2 = find(isfinite(v), 1, 'last'); v(f2+1:end) = v(f2);
+    assert(all(isfinite(v(q0:f7t1))), 'fiscal ROW SP.M1a: %s data does not cover the household window', m1a_f{1}); m1a_d.(m1a_f{1}) = v;
+end
+d2y(q0:f7t1) = m1a_d.d2y(q0:f7t1); dsr(q0:f7t1) = m1a_d.dsr(q0:f7t1); fws(q0:f7t1) = m1a_d.fw(q0:f7t1); wlt(q0:f7t1) = m1a_d.wlt(q0:f7t1);
+m1a_rd = zeros(nT,1); m1a_rs = zeros(nT,1); m1a_rf = zeros(nT,1); m1a_rw = zeros(nT,1);
+for t = f7t0:f7t1
+    yg1 = E2.AU_Y_GAP(t-1); ig1 = E2.AU_I_GAP(t-1);
+    m1a_rd(t) = d2y(t) - (pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1));
+    m1a_rs(t) = dsr(t) - (pval('au_rho_dsr')*dsr(t-1) + (1-pval('au_rho_dsr'))*pval('au_d2y_ss')*(E2.AU_I_LH(t) - f7_lh_anchor) + pval('au_kappa_dsr_d2y')*d2y(t));
+    m1a_rf(t) = fws(t) - ((1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100));
+    m1a_rw(t) = wlt(t) - (pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))*(pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
+                + pval('au_kappa_ihq')*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1)));
+end
+fprintf('fiscal ROW SP.M1a: household gaps on DATA -- residual mean/sd d2y %+.4f/%.4f dsr %+.4f/%.4f fw %+.4f/%.4f wealth %+.4f/%.4f\n', ...
+        mean(m1a_rd(f7t0:f7t1)), std(m1a_rd(f7t0:f7t1)), mean(m1a_rs(f7t0:f7t1)), std(m1a_rs(f7t0:f7t1)), ...
+        mean(m1a_rf(f7t0:f7t1)), std(m1a_rf(f7t0:f7t1)), mean(m1a_rw(f7t0:f7t1)), std(m1a_rw(f7t0:f7t1)));
+fprintf('fiscal ROW SP.M1c: transfer income on DATA -- residual mean %+.4f sd %.4f\n', mean(m1c_res(f7t0:f7t1)), std(m1c_res(f7t0:f7t1)));
 f7names = {'AU_I_DEP_GAP',idep; 'AU_DEP_INC_GAP',depi; 'AU_BLR_HAT',blr; 'AU_MAPI_HAT',mapi; ...
            'AU_MAPU_HAT',mapu; 'AU_DY_BAR_GAP',dyb; 'AU_TO_GAP',tog; 'AU_D2Y_GAP',d2y; ...
            'AU_WT_H_REAL_GAP',wth; 'AU_TR_H_REAL_GAP',trh; 'AU_PROP_H_REAL_GAP',prh; ...
@@ -651,6 +688,9 @@ for rn = {'res_AU_I_DEP','res_AU_DEP_INC','res_AU_BLR','res_AU_MAPI','res_AU_MAP
           'res_AU_PROP_H','res_AU_DSR','res_AU_FW'}
     dbase.(rn{1}) = dseries(zeros(nT,1), dbase.dates(1), rn{1});
 end
+dbase.res_AU_D2Y = dseries(m1a_rd, dbase.dates(1), 'res_AU_D2Y'); dbase.res_AU_DSR = dseries(m1a_rs, dbase.dates(1), 'res_AU_DSR');   % ROW SP.M1a
+dbase.res_AU_FW = dseries(m1a_rf, dbase.dates(1), 'res_AU_FW'); dbase.res_AU_WEALTH = dseries(m1a_rw, dbase.dates(1), 'res_AU_WEALTH');
+dbase.res_AU_TR_H = dseries(m1c_res, dbase.dates(1), 'res_AU_TR_H');   % ROW SP.M1c
 
 % ⭐ CONTROLS C1/C2 — each must FAIL if the chain is inert (trap 21).
 f7c = @(nm) std(dbase.(nm).data(isfinite(dbase.(nm).data)));

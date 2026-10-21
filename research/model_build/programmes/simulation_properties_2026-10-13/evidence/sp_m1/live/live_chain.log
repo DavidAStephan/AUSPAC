@@ -1,0 +1,27 @@
+SP.M1 LIVE START 21:04:17 | record blob 8a4325e931fd0b4c9b6187e88db5a7262c43ff26 | swap total = 4096.00M  used = 2658.19M  free = 1437.81M  (encrypted)
+apply_SP_M3: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/financial.m
+apply_SP_M1a: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+apply_SP_M1a: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.mod
+apply_SP_M1c: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+---- 21:04:17 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 488de49328a10b8e61b815e3d72e94c2e8199212 (clone 488de49328a10b8e61b815e3d72e94c2e8199212)
+financial ROW SP.M3: AU_I_LH on DATA (F5 FILRHLBVS / 4) -- residual mean +0.0265 sd 0.0969 %/q
+fiscal ROW SP.M1a: household gaps on DATA -- residual mean/sd d2y -0.0003/0.0084 dsr -0.2138/1.2775 fw +0.0049/0.0207 wealth -0.0002/0.0219
+fiscal ROW SP.M1c: transfer income on DATA -- residual mean -0.0872 sd 0.0835
+---- 21:07:28 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=488de49328a10b8e61b815e3d72e94c2e8199212  generated=2026-10-21T21:07:33  head=6c36705
+---- 21:07:34 recalibration (live) + Check RC
+  S5 PASS: MUP 0.00250388623583, terminal market demand gap x100 +0.003484
+CHECK RC: PASS -- calibration fresh (model dcb534be8cb7, 2026-10-21 21:10:00): YUP -0.0570662538015, NADD 0.000140326894495; terminal AU_Y_GAP -0.004382 %, AU_U_GAP -0.000537 pp
+---- 21:14:26 LANDING BATTERY SPM1L1 | swap total = 4096.00M  used = 3126.88M  free = 969.12M  (encrypted)
+BATTERY KEY 60baf4b274b780493b8af21527221dc61ca16fa0 (199 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPM1L1.keyfiles)
+  D0: OPEN -- 10 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 4 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+SP.M1 LIVE END 22:28:46

@@ -847,3 +847,17 @@ equals the RBA cash rate. Joint blob 8a4325e931fd.
 ceiling (0.74 against 0.72) — an open, disclosed exit item again (Amendment 33's met status rested on the artefact).
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open.
+
+## ✅ AMENDMENT 36 — 2026-10-21: THE MORTGAGE RATE, THE HOUSEHOLD BALANCE SHEET AND TRANSFERS ON DATA (ROWS SP.M3, SP.M1a, SP.M1c); THE RECORD IS SPM1L1 (register §1.-934..-937)
+
+**What changed.** The mortgage rate's history is the Reserve Bank's standard variable housing rate. The household debt, debt-service, financial-wealth and
+net-worth gaps are the Reserve Bank and ABS ratios less a statistical trend of their own data (R293). Household transfer income is real social assistance
+benefits. Each law keeps its coefficients and carries the gap to the data in a residual that is zero in simulation; the net-worth law gains one (180 shocks).
+Joint blob 488de49328a1.
+
+**Evidence.** All three rows passed the row screen; the landing battery SPM1L1 found no kill.
+
+**Effects.** None on simulation properties beyond 0.01 in any class-table cell; the launch calibration moves slightly. The MCE consumption response to a
+permanent commodity gain stays just above the plausibility ceiling (0.74 against 0.72), the open item of Amendment 35.
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open.
