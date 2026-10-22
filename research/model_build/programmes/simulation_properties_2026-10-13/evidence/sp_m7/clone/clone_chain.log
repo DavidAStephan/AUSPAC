@@ -1,0 +1,66 @@
+SP.M7 CLONE START 10-22 13:37:42 | FIX1 clone blob f3858af7c52cc2c51eb9fcf0e1861ce1f80828fd
+apply_SP_M7: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/financial.m
+financial ROW SP.M7: the US block on DATA -- residual mean/sd pi_us_gap +0.0507/0.5229 i_us -0.0307/0.5681 ustp -0.0047/0.0757
+PILOT GATE: ALL PASS
+clone joint blob f3858af7c52cc2c51eb9fcf0e1861ce1f80828fd
+C1 var: added [] removed []
+C1 varexo: added [] removed []
+C1 parameters: added [] removed []
+C1: PASS (no declaration change)
+P1 AU_I_US       eq + residual: max|err| 8.33e-17 over 133 q (1993Q2..2026Q2)
+P1 AU_PI_US_GAP  eq + residual: max|err| 1.11e-16 over 133 q (1993Q2..2026Q2)
+P1 AU_PI_US      eq + residual: max|err| 0.00e+00 over 134 q (1993Q1..2026Q2)
+P1 AU_USTP_GAP   eq + residual: max|err| 2.78e-17 over 133 q (1993Q2..2026Q2)
+P1 AU_TP_GAP     eq + residual: max|err| 0.00e+00 over 133 q (1993Q2..2026Q2)
+P1 AU_I_US       = data: max |diff| 0.00e+00 over 134 q
+P1 AU_PI_US      = data: max |diff| 1.11e-16 over 134 q
+P1 AU_USTP_GAP   = data: max |diff| 0.00e+00 over 134 q
+P1 AU_TP_GAP held at 0 on history (R303): max |tp| 0.00e+00 over 134 q
+REPORTED res_AU_I_US       mean -0.0307 sd 0.5659 (n 133)
+REPORTED res_AU_PI_US_GAP  mean +0.0507 sd 0.5210 (n 133)
+REPORTED res_AU_USTP_GAP   mean -0.0048 sd 0.0757 (n 133)
+REPORTED res_AU_TP         mean +0.0013 sd 0.0797 (n 133)
+REPORTED AU_TP_GAP sd 0.0000, launch +0.0000; launch 2026Q2 I_US 0.9077 PI_US_GAP +0.9736 USTP -0.0642
+P1: PASS
+---- 13:40:56 ROW SCREEN (R284) in the clone
+ROW SCREEN SPM7 START 10-22 13:40:56 | joint f3858af7c52c | swap total = 4096.00M  used = 2823.94M  free = 1272.06M  (encrypt
+CHECK RC: PASS -- calibration fresh (model 61b8bc88b359, 2026-10-22 13:43:24): YUP -0.0583530591144, NADD 0.000146968528177; terminal AU_Y_GAP -0.004611 %, AU_U_GAP -0.000655 pp
+S3 recalibration: PASS (7m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pibar_au   exports_pct                  record   -0.0354  screen   -0.0301  MOVE
+  eps_tp         business_investment_pct      record   -0.4371  screen   -0.3371  MOVE
+  eps_tp         consumption_pct              record   -0.0226  screen   -0.0186  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   +0.0102  screen   +0.0043  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0248  screen   -0.0148  MOVE
+  eps_tp         dwelling_investment_pct      record   -0.0091  screen   -0.0071  MOVE
+  eps_tp         exports_pct                  record   +0.0156  screen   +0.0120  MOVE
+  eps_tp         gdp_pct                      record   -0.0405  screen   -0.0337  MOVE
+  eps_tp         govt_consumption_pct         record   -0.0182  screen   -0.0150  MOVE
+  eps_tp         govt_investment_pct          record   -0.0273  screen   -0.0224  MOVE
+  eps_tp         imports_pct                  record   -0.0986  screen   -0.0770  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0084  screen   -0.0068  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0021  screen   -0.0017  MOVE
+  eps_tp         real_exchange_rate_pct       record   -0.0032  screen   -0.0021  MOVE
+  eps_tp         unemployment_gap_pp          record   +0.0125  screen   +0.0081  MOVE
+  eps_tp         unemployment_rate_pp         record   +0.0125  screen   +0.0081  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 16 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (8m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 186 PASS, 2 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_X                    req  +0.000000  tol 0.010000   Q(T)   -0.010879    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.035300  Q(T-40)   -0.032959  Q(T)   -0.017827    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.017827    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (9m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.253e-05 7.825e-06 3.901e-06  E(T*+60) 1.253e-05 7.832e-06 3.962e-06  rel move 1.542e-02  v2 4.875e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.469e-05 4.833e-06 1.175e-06  E(T*+60) 1.469e-05 4.830e-06 1.158e-06  rel move 1.423e-02  v2 1.121e-03
+      witness AU_IB_NM     dust 0/0  E(T*) 5.210e-05 2.039e-05 7.454e-06  E(T*+60) 5.210e-05 2.039e-05 7.396e-06  rel move 7.799e-03  v2 1.107e-03
+      witness AU_IH        dust 0/0  E(T*) 3.861e-06 1.096e-06 2.252e-07  E(T*+60) 3.861e-06 1.096e-06 2.248e-07  rel move 2.077e-03  v2 1.209e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.450e-05 5.624e-06 2.276e-06  E(T*+60) 1.450e-05 5.623e-06 2.262e-06  rel move 6.172e-03  v2 9.627e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.812e-07 8.317e-08 3.405e-08  E(T*+60) 1.812e-07 8.319e-08 3.423e-08  rel move 5.020e-03  v2 9.482e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 6.37e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.88e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (25m)
+ROW SCREEN SPM7: PASS (25m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.M7 CLONE END 14:06:12

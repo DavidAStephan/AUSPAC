@@ -81,6 +81,10 @@ GUARDS=(
                              #    (§1.-375). The two are COMPLEMENTARY, not redundant: S4 blocks a
                              #    stage, PP audits the record, retroactively and forever.
   check_auspac_regime_table    # TT ⭐ ADDED 2026-09-14 (row 12.1): the RDP's three-regime auspac table
+  check_paper_response_tables # S10T ⭐ ADDED 2026-10-22 (row SP.M5, register §1.-951): the RDP's S10 response table and S11 monetary table, TYPED
+                             #    until now and found a vintage stale, regenerate from the live class table through check_three_regime's parser.
+  check_paper_scoreboard     # SB ⭐ ADDED 2026-10-22 (row SP.M5, register §1.-951): the RDP S11 scoreboard regenerates from the NEWEST landing record
+                             #    (it was typed from DB5L2.done and twelve landings stale).
   check_rdp_estimates_table  # RDP-H ⭐ ADDED 2026-09-26 (row RDP1, §1.-618): the RDP Appendix H table of the dd-form model's R89 estimates
                              #    (tables/tab_s11_auspac_three_regime.tex) must regenerate byte-identically
                              #    from the live class table -- a generated .tex that can go stale silently

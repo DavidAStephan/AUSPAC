@@ -49,13 +49,13 @@ tier requires that every regime solve the standard shock set, that no response b
 comparator models agree be lost.  The \textbf{features} tier requires every block of the archived levels model to be ported or to be
 absent on a stated ground.  The comparator class is FR-BDF \citep{lemoine2019frbdf,dubois2026frbdf}, ECB-BASE \citep{angelini2019ecbbase},
 ECB-(RE)BASE \citep{adjemian2024ecbrebase}, ECB-MC \citep{angelini2025ecbmc} and the Reserve Bank's own models
-\citep{cusbert2018martin,mulqueeney2025transmission}.  The declaration has since been amended eight times, most amendments recording a
-landing on a new record battery; the present record carries the import-price real-income channel of Section~\ref{sec:dd_households} and
+\citep{cusbert2018martin,mulqueeney2025transmission}.  The declaration has since been amended thirty-eight times, most amendments recording a
+landing on a new record battery; the present record (Amendment 38) carries the simulation-properties programme's data histories and
 is certified by the landing battery whose scoreboard Table~\ref{tab:properties_dd_scoreboard} reproduces.\footnote{The declaration and
 its amendments are
 \texttt{research/model\_build/programmes/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}; the
-declaration was taken under ruling R100 and the present record under rulings R202 and R203.  The scoreboard is
-\texttt{auspac/ledger/DB5L2.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
+declaration was taken under ruling R100 and the present record's last rows under rulings R300 to R303.  The scoreboard is
+\texttt{auspac/ledger/SPM5L1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
 
 \begin{table}[htbp]
 \centering
@@ -67,12 +67,12 @@ declaration was taken under ruling R100 and the present record under rulings R20
 \textbf{Line} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
 D0 exact: population, participation, hours, NAIRU and efficiency (LR1, LR2) & pass & pass & pass \\[0.2em]
-D0 exact: permanent inflation-target shift (LR4) & pass & one slow capital row, disclosed & pass \\[0.2em]
-D0 exact: temporary shocks (LR3) & 3 slow-mode rows & 9 slow-mode rows & 5 slow-mode rows \\[0.2em]
+D0 exact: permanent inflation-target shift (LR4) & pass & one slow row, disclosed & pass \\[0.2em]
+D0 exact: temporary shocks (LR3) & 2 slow-mode rows & 6 slow-mode rows & 1 slow-mode row \\[0.2em]
 D1 the standard shock set solves & pass & pass & pass \\[0.2em]
-D2 banded cells inside the class band (a disclosure) & 23 of 40 & 24 of 40 & 20 of 40 \\[0.2em]
+D2 banded cells inside the class band (a disclosure) & 26 of 40 & 24 of 40 & 24 of 40 \\[0.2em]
 D2$'$ no implausible magnitude & none & one flag, disclosed & none \\[0.2em]
-D3 class-consensus signs (165 of 174 tests agree) & 3 standing & 3 standing & 3 standing \\[0.2em]
+D3 class-consensus signs (170 of 174 tests agree) & 0 standing & 3 standing & 1 standing \\[0.2em]
 D4 anticipation (ten-year and exchange-rate impacts fall with the announcement horizon) & -- & pass & not measured \\[0.2em]
 D5 correctness walls (solver, identities, exchange-rate sign and phase, balanced growth) & pass & pass & pass \\
 \bottomrule
@@ -85,7 +85,8 @@ disagreements that stand on every regime's ratchet; none was newly lost.  The ba
 Two lines of the scoreboard are disclosures rather than tests.  The D2 inside count is a ratchet that records class conformance; a cell
 outside its band obliges a re-check and a stated mechanism, not a retune, and every outside cell in the record carries one.  D4's
 regime-ordering clause is also a disclosure, because the class itself is split on it (Section~\ref{sec:properties:monetary}).  The
-plausibility screen D2$'$ flags no cell on this record.  On this record the model is deployment-ready for scenario work in all three regimes, with the standing disclosures that
+plausibility screen D2$'$ flags one MCE cell on this record --- consumption after a permanent commodity-price rise, about 0.73 per
+cent against a ceiling of 0.72 --- disclosed as an open item.  On this record the model is deployment-ready for scenario work in all three regimes, with the standing disclosures that
 every scenario report prints (\texttt{auspac/scenario/DISCLOSURES.txt}, cited below by line number).  Appendix~\ref{app:record} lists
 the model's dimensions and the coefficients it estimates on its own history.
 
@@ -181,15 +182,15 @@ that agents' beliefs see the same rate path.
 \toprule
 \textbf{Variable} & \textbf{Class band} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
-GDP (\%) & $[-0.68, -0.147]$ & $-0.28$ (Q9) & $-0.33$ (Q8) & $-0.34$ (Q9) \\
-Consumption (\%) & $[-0.30, -0.12]$ & $-0.27$ (Q10) & $-0.37$ (Q17) & $-0.28$ (Q23) \\
-Business investment (\%) & $[-3.3, -0.67]$ & $-1.07$ (Q11) & $-0.83$ (Q10) & $-1.30$ (Q12) \\
-Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.85$ (Q7) & $-0.76$ (Q8) & $-0.87$ (Q8) \\
-Exports (\%) & $[-0.95, -0.16]$ & $-0.19$ (Q9) & $-0.32$ (Q7) & $-0.35$ (Q8) \\
-Imports (\%) & $[-1.52, -0.25]$ & $-0.40$ (Q10) & $-0.40$ (Q12) & $-0.44$ (Q14) \\
-Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.05$ (Q10) & $+0.10$ (Q8) & $+0.06$ (Q12) \\
-CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.09$ (Q7) & $-0.13$ (Q6) & $-0.12$ (Q7) \\
-Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q8) & $-0.81$ (Q7) & $-0.87$ (Q7) \\
+GDP (\%) & $[-0.68, -0.147]$ & $-0.28$ (Q9) & $-0.32$ (Q8) & $-0.34$ (Q9) \\
+Consumption (\%) & $[-0.30, -0.12]$ & $-0.27$ (Q23) & $-0.36$ (Q17) & $-0.28$ (Q23) \\
+Business investment (\%) & $[-3.3, -0.67]$ & $-1.05$ (Q11) & $-0.71$ (Q10) & $-1.23$ (Q12) \\
+Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.85$ (Q8) & $-0.76$ (Q8) & $-0.87$ (Q8) \\
+Exports (\%) & $[-0.95, -0.16]$ & $-0.19$ (Q7) & $-0.32$ (Q7) & $-0.35$ (Q8) \\
+Imports (\%) & $[-1.52, -0.25]$ & $-0.40$ (Q14) & $-0.38$ (Q13) & $-0.43$ (Q15) \\
+Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.05$ (Q12) & $+0.10$ (Q8) & $+0.06$ (Q12) \\
+CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.09$ (Q7) & $-0.12$ (Q6) & $-0.12$ (Q7) \\
+Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.82$ (Q7) & $-0.87$ (Q7) \\
 Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.39$ (Q1) & $+0.42$ (Q1) \\
 \bottomrule
 \end{tabular}
@@ -198,12 +199,12 @@ Extremum over the probe's window, from \texttt{auspac/probes/class\_table\_repor
 class bands of \texttt{auspac/parity/class\_bands.txt} and are comparisons, not requirements.
 \end{table}
 
-Table~\ref{tab:properties_dd_monetary} gives the response by regime.  Output troughs at about $-0.28$ per cent in R0, $-0.33$ per cent in
+Table~\ref{tab:properties_dd_monetary} gives the response by regime.  Output troughs at about $-0.28$ per cent in R0, $-0.32$ per cent in
 MCE and $-0.34$ per cent in HY, in quarters 8 to 9 and all inside the class band; business investment falls most, troughing at about
-$-1.07$ per cent in R0, $-0.83$ per cent in MCE and $-1.30$ per cent in HY two to three quarters later, with dwelling investment falling about
+$-1.05$ per cent in R0, $-0.71$ per cent in MCE and $-1.23$ per cent in HY two to three quarters later (smaller since row SP.M5's slower user cost), with dwelling investment falling about
 $0.8$ to $0.9$ per cent in every regime by quarter 8.
 The real exchange rate appreciates by about $0.5$ to $0.9$ per cent by quarter 7 to 8, exports fall about $0.2$ to $0.3$ per cent and imports
-about $0.40$ to $0.44$ per cent, all inside their bands.  Year-ended CPI inflation troughs at about $-0.09$ points in R0, $-0.13$ points in
+about $0.38$ to $0.43$ per cent, all inside their bands.  Year-ended CPI inflation troughs at about $-0.09$ points in R0, $-0.12$ points in
 MCE and $-0.12$ points in HY in quarters 6 to 7, inside the class band in every regime; MCE and HY lie inside the
 Reserve Bank comparator range of $-0.10$ to $-0.25$ points per 100 basis points, and R0 sits $0.01$ points short of it since the
 core price's history became the value-added deflator (rows SP.P3 and SP.P6) --- a comparator, disclosed, not tuned.  The ten-year rate rises about $0.21$ points in R0, inside
@@ -343,7 +344,7 @@ approximate to a gridline.
 $+100$ bp: GDP (\%) & MARTIN $\approx -0.45$ (Q3--4); DINGO $\approx -0.5$ to $-0.6$ (Q6--7); multi-sector DSGE $-0.6$ (Q3--4); with housing $-0.4$ (Q5); suite range $-\tfrac14$ to $-1$ after one to two years & $-0.28$ / $-0.33$ / $-0.34$ (Q8--9) \\[0.3em]
 $+100$ bp: CPI inflation (pp) & MARTIN $\approx -0.10$ after six to eight quarters; DINGO $\approx -0.15$ after four quarters; suite range $-\tfrac18$ to $-\tfrac12$ & $-0.09$ / $-0.13$ / $-0.12$ (year-ended) \\[0.3em]
 $+100$ bp: consumption (\%) & MARTIN cash-flow channel $\approx -0.15$; multi-sector DSGE $\approx -0.3$, about half of GDP & $-0.27$ / $-0.37$ / $-0.28$ \\[0.3em]
-$+100$ bp: investment (\%) & multi-sector DSGE, total $\approx -3$; with housing, dwellings $\approx -2.5$ & business $-1.07$ / $-0.83$ / $-1.30$; dwellings $-0.85$ / $-0.76$ / $-0.87$ \\[0.3em]
+$+100$ bp: investment (\%) & multi-sector DSGE, total $\approx -3$; with housing, dwellings $\approx -2.5$ & business $-1.05$ / $-0.71$ / $-1.23$; dwellings $-0.85$ / $-0.76$ / $-0.87$ \\[0.3em]
 $+100$ bp: exchange rate (\%) & multi-sector DSGE $\approx 1.2$ appreciation on impact; the exchange-rate channel one-quarter to two-thirds of the GDP effect at its peak (MARTIN, DINGO) & $0.50$ / $0.81$ / $0.87$ appreciation \\[0.3em]
 10\% appreciation: GDP (\%) & multi-sector DSGE $-0.3$; with housing $\approx -0.6$ & $-0.99$ / $-0.97$ / $-0.98$ \\[0.3em]
 10\% appreciation: CPI inflation (pp) & multi-sector DSGE $-0.4$ annualised on impact; with housing $\approx -0.8$ & $-0.87$ / $-0.85$ / $-0.86$ (year-ended) \\[0.3em]

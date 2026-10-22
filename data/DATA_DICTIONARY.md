@@ -188,10 +188,11 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |
-| `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m` |
+| `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m`, `financial.m` |
 | `mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `sector_va_panel.csv` | `build_sector_va_panel.m` | `fiscal.m`, `supply.m` |
 | `supply_calib.mat` | *no writer found* | `dwelling.m`, `fiscal.m`, `supply.m` |
+| `us_rates_q.csv` | `build_us_rates_q.py` | `financial.m` |
 
 ## C. Hand-maintained inputs and their scripted builders (row DB7.5)
 

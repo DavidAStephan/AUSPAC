@@ -1,0 +1,179 @@
+SP.M5 CLONE START 10-22 11:23:47 | record clone blob 600dd3623c08d4f4aba12e52747d52f92c2b3f1b
+RECORD   au_rkb_fisher    = +0.7695582851   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+RECORD   au_rkb_rpk       = +1.9038163980   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
+RECORD   au_rkb_cit       = +2.7197377115   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
+RECORD     auspac export (2026-10-21T20:18:03: au_rkb_i10y +0.7004999870, au_rkb_ar_L1 +0.2304417149) = +2.486e-02 / -2.465e-03.
+apply_SP_M5: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/data/build_dbase.m
+    au_rkb_ar_L1             0.64665              13.941            0.046384
+    au_rkb_ar_L1             0.66535              15.947            0.041722
+    au_rkb_ar_L1             0.66753               16.06            0.041565
+    au_rkb_ar_L1             0.66779              16.073            0.041547
+    au_rkb_ar_L1             0.66782              16.074            0.041545
+    au_rkb_ar_L1             0.66782              16.075            0.041545
+    au_rkb_i10y              0.24219              7.4937            0.032319
+    au_rkb_i10y              0.24219              7.4938            0.032319
+    au_rkb_i10y              0.24222              7.4941            0.032321
+    au_rkb_i10y              0.24241               7.497            0.032334
+    au_rkb_i10y              0.24409              7.5204            0.032457
+    au_rkb_i10y              0.28225              7.8221            0.036084
+    au_rkb_i10y +0.2822511070, au_rkb_ar_L1 +0.6466471361; one-pass ar +0.6653485515; converged ar +0.6678190772 (the Fisher confound = one-pass minus converged).
+    auspac export (2026-10-21T20:18:03: au_rkb_i10y +0.7004999870, au_rkb_ar_L1 +0.2304417149) = -4.182e-01 / +4.162e-01.
+  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.729090
+  au_rkb_ar_L1             = +0.1620000000   (perceived AR(1) of the user-cost gap, companion only)
+  au_rkb_ar_L1             = +0.6678190772
+  au_rkb_ar_L1   = +0.6678190772   se 0.041545   t   +16.07   SIGNIFICANT at |t| >= 2
+  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = +0.1620000000 (was ESTIMATED +0.9000000000, 5.56x).
+  au_rkb_cgk       = +0.3277296985   <- DERIVED: = (1 - au_rkb_ar_L1) x (1 - delta_k); LONG-RUN gain on AU_CG_K is
+  au_rkb_cit       = +1.1739786321   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
+  au_rkb_fisher    = +0.3321809228   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+  au_rkb_i10y              = +0.2421898791
+  au_rkb_i10y    = +0.2421898791   se 0.032319   t    +7.49   SIGNIFICANT at |t| >= 2
+  au_rkb_rpk       = +0.8217850424   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
+P67E PRECONDITION: au_rkb_ar_L1   = +0.667819 (se 0.041545, t +16.07)
+P67E PRECONDITION: au_rkb_i10y    = +0.242190 (se 0.032319, t +7.49)
+ROW 2.4b fixed point: 13 pass(es); au_rkb_ar_L1 one-pass +0.6653485515 -> converged +0.6678190772; au_rkb_i10y +0.2421898791
+ROW 2.4b pass 0 (new terms at 0, on rangeRKB 1995Q1..2026Q2): au_rkb_i10y +0.2822511070, au_rkb_ar_L1 +0.6466471361; previous export (2026-10-21T20:18:03) +0.7004999870 / +0.2304417149 -> sample effect -4.182e-01 / +4.16
+financial ROW 2.4b: block OLS range 1995Q1..2026Q2, user-cost OLS range 1995Q1..2026Q2 (A2); AU_RP_K launch 1993Q2 = 0.00e+00, sd 3.5718 (PERCENT); AU_TAU_CIT_GAP sd 0.00207 (FRACTION)
+the chain AU_I_GAP -> AU_PV_I (+0.206162 at lag 1) -> AU_I10Y_GAP -> AU_RKB_GAP (au_rkb_i10y =
+PILOT GATE: ALL PASS
+clone joint blob (M5) f3858af7c52cc2c51eb9fcf0e1861ce1f80828fd
+C1 var: added [] removed []
+C1 varexo: added [] removed []
+C1 parameters: added [] removed []
+C1: PASS (no declaration change)
+P1 AU_RKB_GAP = rr/4 demeaned: max |diff| 0.00e+00 over 134 q (1993Q1..2026Q2)
+REPORTED sd 0.3737 (old 0.7358), launch 2026Q2 +0.0501 (old +0.1035), corr with old 0.661; B-filled quarters 2013Q3,2013Q4,2014Q1,2014Q2,2014Q3
+P1: PASS
+M5   au_rkb_fisher    = +0.3321809228   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+M5   au_rkb_rpk       = +0.8217850424   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
+M5   au_rkb_cit       = +1.1739786321   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
+M5     auspac export (2026-10-21T20:18:03: au_rkb_i10y +0.7004999870, au_rkb_ar_L1 +0.2304417149) = -4.182e-01 / +4.162e-01.
+---- 11:26:48 ROW SCREEN (R284) in the clone: SP.M5
+ROW SCREEN SPM5 START 10-22 11:26:48 | joint f3858af7c52c | swap total = 3072.00M  used = 2224.88M  free = 847.12M  (encrypte
+CHECK RC: PASS -- calibration fresh (model 61b8bc88b359, 2026-10-22 11:29:06): YUP -0.0583538127837, NADD 0.000147021881497; terminal AU_Y_GAP -0.004612 %, AU_U_GAP -0.000655 pp
+S3 recalibration: PASS (6m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pibar_au   exports_pct                  record   -0.0354  screen   -0.0301  MOVE
+  eps_tp         business_investment_pct      record   -0.4371  screen   -0.3370  MOVE
+  eps_tp         consumption_pct              record   -0.0226  screen   -0.0186  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   +0.0102  screen   +0.0043  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0248  screen   -0.0148  MOVE
+  eps_tp         dwelling_investment_pct      record   -0.0091  screen   -0.0071  MOVE
+  eps_tp         exports_pct                  record   +0.0156  screen   +0.0120  MOVE
+  eps_tp         gdp_pct                      record   -0.0405  screen   -0.0337  MOVE
+  eps_tp         govt_consumption_pct         record   -0.0182  screen   -0.0150  MOVE
+  eps_tp         govt_investment_pct          record   -0.0273  screen   -0.0224  MOVE
+  eps_tp         imports_pct                  record   -0.0986  screen   -0.0770  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0084  screen   -0.0068  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0021  screen   -0.0017  MOVE
+  eps_tp         real_exchange_rate_pct       record   -0.0032  screen   -0.0021  MOVE
+  eps_tp         unemployment_gap_pp          record   +0.0125  screen   +0.0081  MOVE
+  eps_tp         unemployment_rate_pp         record   +0.0125  screen   +0.0081  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 16 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (8m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 186 PASS, 2 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_X                    req  +0.000000  tol 0.010000   Q(T)   -0.010880    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.035310  Q(T-40)   -0.032963  Q(T)   -0.017829    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.017829    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (9m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.258e-05 7.853e-06 3.913e-06  E(T*+60) 1.258e-05 7.860e-06 3.974e-06  rel move 1.537e-02  v2 4.854e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.472e-05 4.844e-06 1.178e-06  E(T*+60) 1.472e-05 4.841e-06 1.161e-06  rel move 1.419e-02  v2 1.119e-03
+      witness AU_IB_NM     dust 0/0  E(T*) 5.212e-05 2.041e-05 7.459e-06  E(T*+60) 5.212e-05 2.040e-05 7.402e-06  rel move 7.794e-03  v2 1.107e-03
+      witness AU_IH        dust 0/0  E(T*) 3.864e-06 1.099e-06 2.267e-07  E(T*+60) 3.864e-06 1.099e-06 2.262e-07  rel move 2.063e-03  v2 1.208e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.452e-05 5.631e-06 2.278e-06  E(T*+60) 1.452e-05 5.629e-06 2.264e-06  rel move 6.165e-03  v2 9.616e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.813e-07 8.319e-08 3.404e-08  E(T*+60) 1.813e-07 8.320e-08 3.422e-08  rel move 5.022e-03  v2 9.476e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 6.34e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.85e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (27m)
+ROW SCREEN SPM5: PASS (27m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+apply_SP_FIX1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/fiscal.m
+apply_SP_FIX1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/financial.m
+apply_SP_FIX1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/data/build_sector_layer.m
+apply_SP_FIX1: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/aux/identity_history_pin.txt
+    au_rkb_ar_L1             0.64665              13.941            0.046384
+    au_rkb_ar_L1             0.66535              15.947            0.041722
+    au_rkb_ar_L1             0.66753               16.06            0.041565
+    au_rkb_ar_L1             0.66779              16.073            0.041547
+    au_rkb_ar_L1             0.66782              16.074            0.041545
+    au_rkb_ar_L1             0.66782              16.075            0.041545
+    au_rkb_i10y              0.24219              7.4937            0.032319
+    au_rkb_i10y              0.24219              7.4938            0.032319
+    au_rkb_i10y              0.24222              7.4941            0.032321
+    au_rkb_i10y              0.24241               7.497            0.032334
+    au_rkb_i10y              0.24409              7.5204            0.032457
+    au_rkb_i10y              0.28225              7.8221            0.036084
+    au_rkb_i10y +0.2822511070, au_rkb_ar_L1 +0.6466471361; one-pass ar +0.6653485515; converged ar +0.6678190772 (the Fisher confound = one-pass minus converged).
+    auspac export (2026-10-22T11:36:01: au_rkb_i10y +0.2421898791, au_rkb_ar_L1 +0.6678190772) = +4.006e-02 / -2.117e-02.
+  LONG-RUN GAIN au_rkb_i10y/(1-au_rkb_ar_L1) = 0.729090
+  au_rkb_ar_L1             = +0.1620000000   (perceived AR(1) of the user-cost gap, companion only)
+  au_rkb_ar_L1             = +0.6678190772
+  au_rkb_ar_L1   = +0.6678190772   se 0.041545   t   +16.07   SIGNIFICANT at |t| >= 2
+  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = +0.1620000000 (was ESTIMATED +0.9000000000, 5.56x).
+  au_rkb_cgk       = +0.3277296985   <- DERIVED: = (1 - au_rkb_ar_L1) x (1 - delta_k); LONG-RUN gain on AU_CG_K is
+  au_rkb_cit       = +1.1739786321   <- DERIVED: = (1 - au_rkb_ar_L1) x alpha_CIT, LONG-RUN gain alpha_CIT = 3.5341542857
+  au_rkb_fisher    = +0.3321809228   <- PORTED: = 1 - au_rkb_ar_L1, so the LONG-RUN gain on
+  au_rkb_i10y              = +0.2421898791
+  au_rkb_i10y    = +0.2421898791   se 0.032319   t    +7.49   SIGNIFICANT at |t| >= 2
+  au_rkb_rpk       = +0.8217850424   <- DERIVED: = (1 - au_rkb_ar_L1) x chi_rpk x uc_k_ss, so the LONG-RUN gain on
+P67E PRECONDITION: au_rkb_ar_L1   = +0.667819 (se 0.041545, t +16.07)
+P67E PRECONDITION: au_rkb_i10y    = +0.242190 (se 0.032319, t +7.49)
+ROW 2.4b fixed point: 13 pass(es); au_rkb_ar_L1 one-pass +0.6653485515 -> converged +0.6678190772; au_rkb_i10y +0.2421898791
+ROW 2.4b pass 0 (new terms at 0, on rangeRKB 1995Q1..2026Q2): au_rkb_i10y +0.2822511070, au_rkb_ar_L1 +0.6466471361; previous export (2026-10-22T11:36:01) +0.2421898791 / +0.6678190772 -> sample effect +4.006e-02 / -2.11
+financial ROW 2.4b: block OLS range 1995Q1..2026Q2, user-cost OLS range 1995Q1..2026Q2 (A2); AU_RP_K launch 1993Q2 = 0.00e+00, sd 3.5718 (PERCENT); AU_TAU_CIT_GAP sd 0.00207 (FRACTION)
+the chain AU_I_GAP -> AU_PV_I (+0.206162 at lag 1) -> AU_I10Y_GAP -> AU_RKB_GAP (au_rkb_i10y =
+PILOT GATE: ALL PASS
+clone joint blob (FIX1) f3858af7c52cc2c51eb9fcf0e1861ce1f80828fd
+C1 var: added [] removed []
+C1 varexo: added [] removed []
+C1 parameters: added [] removed []
+C1: PASS (no declaration change)
+P1 cells that differ: [('AU_B_ROW', 0), ('AU_YF_H', 0)]
+P1 identities at the first date: AU_B_ROW 0.00e+00, AU_YF_H 0.00e+00
+P1 financial report re-labelled: True
+P1: PASS
+CHECK H: PASS
+---- 11:57:04 ROW SCREEN (R284) in the clone: SP.FIX1
+ROW SCREEN SPFIX1 START 10-22 11:57:04 | joint f3858af7c52c | swap total = 4096.00M  used = 2530.12M  free = 1565.88M  (encrypt
+CHECK RC: PASS -- calibration fresh (model 61b8bc88b359, 2026-10-22 11:59:38): YUP -0.0583538127837, NADD 0.000147021881497; terminal AU_Y_GAP -0.004612 %, AU_U_GAP -0.000655 pp
+S3 recalibration: PASS (6m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pibar_au   exports_pct                  record   -0.0354  screen   -0.0301  MOVE
+  eps_tp         business_investment_pct      record   -0.4371  screen   -0.3370  MOVE
+  eps_tp         consumption_pct              record   -0.0226  screen   -0.0186  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   +0.0102  screen   +0.0043  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0248  screen   -0.0148  MOVE
+  eps_tp         dwelling_investment_pct      record   -0.0091  screen   -0.0071  MOVE
+  eps_tp         exports_pct                  record   +0.0156  screen   +0.0120  MOVE
+  eps_tp         gdp_pct                      record   -0.0405  screen   -0.0337  MOVE
+  eps_tp         govt_consumption_pct         record   -0.0182  screen   -0.0150  MOVE
+  eps_tp         govt_investment_pct          record   -0.0273  screen   -0.0224  MOVE
+  eps_tp         imports_pct                  record   -0.0986  screen   -0.0770  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0084  screen   -0.0068  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0021  screen   -0.0017  MOVE
+  eps_tp         real_exchange_rate_pct       record   -0.0032  screen   -0.0021  MOVE
+  eps_tp         unemployment_gap_pp          record   +0.0125  screen   +0.0081  MOVE
+  eps_tp         unemployment_rate_pp         record   +0.0125  screen   +0.0081  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 16 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (8m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 186 PASS, 2 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_X                    req  +0.000000  tol 0.010000   Q(T)   -0.010880    FAIL
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.035310  Q(T-40)   -0.032963  Q(T)   -0.017829    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.017829    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (9m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.258e-05 7.853e-06 3.913e-06  E(T*+60) 1.258e-05 7.860e-06 3.974e-06  rel move 1.537e-02  v2 4.854e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.472e-05 4.844e-06 1.178e-06  E(T*+60) 1.472e-05 4.841e-06 1.161e-06  rel move 1.419e-02  v2 1.119e-03
+      witness AU_IB_NM     dust 0/0  E(T*) 5.212e-05 2.041e-05 7.459e-06  E(T*+60) 5.212e-05 2.040e-05 7.402e-06  rel move 7.794e-03  v2 1.107e-03
+      witness AU_IH        dust 0/0  E(T*) 3.864e-06 1.099e-06 2.267e-07  E(T*+60) 3.864e-06 1.099e-06 2.262e-07  rel move 2.063e-03  v2 1.208e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.452e-05 5.631e-06 2.278e-06  E(T*+60) 1.452e-05 5.629e-06 2.264e-06  rel move 6.165e-03  v2 9.616e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.813e-07 8.319e-08 3.404e-08  E(T*+60) 1.813e-07 8.320e-08 3.422e-08  rel move 5.022e-03  v2 9.476e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 6.34e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.85e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (20m)
+ROW SCREEN SPFIX1: PASS (20m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+SP.M5 CLONE END 12:17:07

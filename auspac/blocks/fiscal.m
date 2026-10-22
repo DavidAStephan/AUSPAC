@@ -335,6 +335,8 @@ f2 = find(isfinite(m1b_br(1:e7t1)), 1, 'last'); m1b_br(f2+1:e7t1) = m1b_br(f2);
 assert(all(isfinite([m1b_wr(p0:e7t1); m1b_br(p0:e7t1); m1b_tr(p0:e7t1)])), 'fiscal ROW SP.M1b: the government data do not cover the fiscal window');
 m1b_W = m1b_wr - wGss; m1b_B = m1b_br - wGss*(1 - ero); m1b_TG = m1b_tr - pval('au_tau_G_ss');
 wG(p0) = m1b_W(p0); bG(p0) = m1b_B(p0); tG(p0) = m1b_TG(p0);
+% ROW SP.FIX1 (register §1.-948): the identities that read the seeded states hold at the seed quarter too (Check H's AU_B_ROW / AU_YF_H HEAD rows)
+bROW(p0) = -(bF(p0) + bG(p0) + bH(p0) + bN(p0)); yfH(p0) = iH(p0)*(-(wFss + wGss + wNss)) + tF(p0) + tN(p0) + tG(p0);
 m1b_rt = zeros(nT,1); m1b_rb = zeros(nT,1); m1b_rw = zeros(nT,1);
 for t = e7t0:e7t1
     i10 = E.AU_I10Y_GAP(t);  yg = E.AU_Y_GAP(t);  ygl = E.AU_Y_GAP(t-1);

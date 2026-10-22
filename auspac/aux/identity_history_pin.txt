@@ -42,8 +42,6 @@
 HEAD | AU_S_H_GAP    | 4.322e-02 | consumption_joint.mod:2222. Exactly ONE observation over 1e-8, at the first evaluable index; every later observation is at machine zero. The check asserts the tail.
 HEAD | AU_YH_INC_AGG | 1.189e-03 | consumption_joint.mod:2225. Same shape — one observation, then machine zero.
 HEAD | AU_YH_DIS_REP | 8.530e-04 | consumption_joint.mod:2228. Same shape. It reads AU_YH_INC_AGG, so it inherits that row's first-observation artefact.
-HEAD | AU_B_ROW      | 4.711e-02 | consumption_joint.mod:2917 (AU_B_ROW = -(B_N+B_H+B_G+B_F)). ROW SP.M1b (register §1.-944, 2026-10-22): fiscal.m seeds AU_B_G at the DATA in the seed quarter 1993Q1 (p0, the C-SEED convention) while bROW(p0) keeps its zero seed; the residual is that one observation only, the tail from 1993Q2 is 1.4e-17. Root fix (bROW(p0), yfH(p0) by their identities at the seed) deferred to the next keyed fiscal.m change.
-HEAD | AU_YF_H       | 1.809e-02 | consumption_joint.mod:2938 (AU_YF_H = TAU_G + TAU_N + TAU_F + I_H x net claims). ROW SP.M1b (register §1.-944): the same seed — AU_TAU_G_GAP seeded at the data at 1993Q1, yfH(p0) at zero; one observation, tail exactly 0. Same deferred root fix.
 
 # ── ZIMIC: the history encodes the BLOCK law, the joint model the LIVE law ────────────────────
 # ⭑ PROVEN FROM VALUES, not inferred. Each history was checked against its block's own equation

@@ -32,7 +32,8 @@ function dbase = build_dbase()
 %                on the manual panel). With AU_IB_M it composes the business
 %                investment aggregate production reports as ln_IB.
 %   AU_RKB_GAP — business user-cost gap proxy, PERCENT PER QUARTER, demeaned: the
-%                real 10y rate (au_10y/4 - realised quarterly CPI inflation). The
+%                real 10y rate -- since ROW SP.M5 the RBA 10-year indexed bond yield / 4
+%                ([superseded 2026-10-22] au_10y/4 - realised quarterly CPI inflation). The
 %                kind-ll component of the non-mining investment target and the
 %                analogue of production's uc_k_gap (NOT of rKB_hat, which is a
 %                FRACTION, au_pac.mod:287). ⭑ P67C, 2026-08-25: this comment read
@@ -46,8 +47,9 @@ function dbase = build_dbase()
 %                real WACC built from the 10y, corporate spreads, depreciation and
 %                the relative price of capital; none of those are in the bridge.
 %                The /4 is the visible per-annum -> per-quarter bridge.
-%   AU_PCOM_L  — log RBA commodity price index (GRCPAIAD) from
-%                data/model_data_quarterly.csv (read-only). The I(1) driver of the
+%   AU_PCOM_L  — log REAL US$ commodity price (ROW SP.H5: the RBA US$ index over the US CPI,
+%                data/real_commodity_prices_q.csv; [superseded 2026-10-19] log GRCPAIAD, the
+%                nominal A$ index). The I(1) driver of the
 %                mining PAC target; production's pcom_level is the same object in
 %                percent-class units (log-deviation x100).
 %   AU_IH      — dwelling investment, cvm, from data/dwelling_data_quarterly.csv
@@ -159,7 +161,13 @@ h5_aud = align_on(qkey(P.date), P.GRCPAIAD, mk);   % the A$ index, deflated by t
 
 AU_IB_NM   = T.au_nm_investment_cvm / M_PER_BN;      % $m -> $bn
 i_10y_q    = T.au_10y / 4;                           % percent/annum -> percent/quarter
-r_10y_q    = i_10y_q - pi_au_q_pre;
+% ⭐ ROW SP.M5 (register §1.-945/-947, R300): the real long rate is the RBA 10-year INDEXED bond yield (F2), its 2013Q3..2014Q3 hole filled from the
+% 10y yield less market economists' 2-year expectations (G3), level-matched at the hole's edges -- data/real_rate_q.csv (data/build_real_rate_q.py).
+% [superseded 2026-10-22, row SP.M5] r_10y_q = i_10y_q - pi_au_q_pre: REALISED quarterly CPI inflation standing in for expected (the 2000Q3 GST spike).
+m5_R = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'real_rate_q.csv'), 'TextType', 'string'), 'real_rate_q.csv');
+m5_k = str2double(extractBefore(m5_R.date, 'Q'))*4 + str2double(extractAfter(m5_R.date, 'Q')) - 1;
+r_10y_q    = align_on(m5_k, m5_R.rr, mk) / 4;          % percent/annum -> percent/quarter (the visible bridge)
+assert(sum(isfinite(r_10y_q)) > auspac_min_obs(100), 'build_dbase ROW SP.M5: the real rate matched only %d panel quarters', sum(isfinite(r_10y_q)));
 AU_RKB_GAP = r_10y_q - mean(r_10y_q, 'omitnan');
 
 %   AU_I10Y_GAP— 10-year bond rate gap, PERCENT PER QUARTER, demeaned (au_10y/4 less

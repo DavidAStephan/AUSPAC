@@ -383,12 +383,12 @@ The financial-conditions chain ends in the user cost of non-mining business capi
 \end{equation}
 where $\mathit{rp}^k_t$ (\texttt{AU\_RP\_K}) is the relative price of capital goods and
 $\mathit{cg}^k_t$ (\texttt{AU\_CG\_K}) its smoothed expected capital gain.  The rate leg and the own lag
-are estimated on Australian data by OLS from 1995Q1: $\beta_{10}$ = \texttt{au\_rkb\_i10y} $=0.703$
-($t=5.37$) and $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1} $=0.228$ ($t=2.69$), a long-run gain on the
-ten-year yield of 0.911.  The reference's user cost read a weighted cost of capital
-with weights of about 0.75 on the long rate and 0.25 on the cash rate; the single long-rate leg proxies
-both, so its gain exceeds the reference's long-rate weight (block report).  The other coefficients are
-derived so that each long-run gain equals the reference's static identity: $\beta_f = 1-\rho_{kb} = 0.772$
+are estimated on Australian data by OLS from 1995Q1, the real rate measured by the ten-year indexed bond yield
+(row SP.M5): $\beta_{10}$ = \texttt{au\_rkb\_i10y} $=0.242$ ($t=7.49$) and $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1}
+$=0.668$ ($t=16.07$), a long-run gain on the ten-year yield of 0.729.  The reference's user cost read a weighted cost
+of capital with weights of about 0.75 on the long rate and 0.25 on the cash rate; the estimated gain sits close to the
+long-rate weight alone (block report).  The other coefficients are
+derived so that each long-run gain equals the reference's static identity: $\beta_f = 1-\rho_{kb} = 0.332$
 gives a gain of exactly one on the anchor, and $\beta_{rp}$, $\beta_{cg}$, $\beta_{cit}$ are $(1-\rho_{kb})$
 times the reference's gains.  The capital-gain smoother is calibrated at 0.975, ECB-MC's coded value, as
 the data do not identify it (disclosure 10).\footnote{Ruling R152.}  Because the user cost reads the
@@ -414,57 +414,60 @@ evidence, not requirements: a response outside one is re-verified and disclosed,
 Response & Class band & R0 & MCE & HY \\
 \midrule
 \multicolumn{5}{l}{\emph{Policy rate $+100$\,bp for one quarter}} \\
-GDP (\%) & $-0.68$ to $-0.15$ & $-0.27$ & $-0.30$ & $-0.33$ \\
-Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.10$ & $+0.07$ \\
-CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.10$ & $-0.13$ & $-0.13$ \\
+GDP (\%) & $-0.68$ to $-0.15$ & $-0.28$ & $-0.32$ & $-0.34$ \\
+Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.10$ & $+0.06$ \\
+CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.09$ & $-0.12$ & $-0.12$ \\
 Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.21$ & $+0.39$ & $+0.42$ \\
-Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.56$ & $-0.90$ & $-0.95$ \\
+Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.82$ & $-0.87$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Government consumption $+1$ per cent of GDP}} \\
-GDP (\%) & $0.86$ to $1.24$ & $+1.20$ & $+1.20$ & $+1.19$ \\
+GDP (\%) & $0.86$ to $1.24$ & $+1.20$ & $+1.21$ & $+1.20$ \\
 Unemployment rate (pp) & $-0.44$ to $-0.19$ & $-0.31$ & $-0.32$ & $-0.31$ \\
-Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.20$ & $+0.11$ \\
+Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.19$ & $+0.11$ \\
 Business investment (\%) & $0.58$ to $1.32$ & $+0.74$ & $+0.69$ & $+0.73$ \\
-CPI inflation, year-ended (pp) & $0.147$ to $0.445$ & $+0.21$ & $+0.20$ & $+0.20$ \\
-Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.16$ & $+0.23$ & $+0.16$ \\
+CPI inflation, year-ended (pp) & $0.147$ to $0.445$ & $+0.21$ & $+0.20$ & $+0.19$ \\
+Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.16$ & $+0.22$ & $+0.16$ \\
 Ten-year yield (pp) & none & $+0.00$ & $+0.15$ & $+0.09$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Term premium $+100$\,bp}} \\
-GDP (\%) & none & $-0.12$ & $-0.12$ & $-0.11$ \\
-Business investment (\%) & none & $-1.09$ & $-1.13$ & $-1.09$ \\
+GDP (\%) & none & $-0.03$ & $-0.08$ & $-0.03$ \\
+Business investment (\%) & none & $-0.34$ & $-0.73$ & $-0.33$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \parbox{0.92\linewidth}{\footnotesize Peak or trough over the simulation horizon; MCE is the class table's
-PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-15.}
+PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-22.}
 \end{table}
 
-\paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.27 per cent in R0,
-0.30 in MCE and 0.33 in HY, inside the band, and year-ended CPI inflation by about 0.10, 0.13 and 0.13
-percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.07 in HY and
+\paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.28 per cent in R0,
+0.32 in MCE and 0.34 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.12 and 0.12
+percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.06 in HY and
 0.10 in MCE, below the band's 0.11 in every regime;
 a monetary unemployment path is a lower bound (disclosure 1).  The R0 ten-year yield rises a quarter late
 by about 0.21 points, inside its band and equal to the present-value loading on the rate's belief state,
 which moves one-for-one with the rate.  In MCE and HY the yield jumps on impact by about 0.39 and 0.42
 points, above the band by about 0.11 and 0.14, because it averages a persistent policy path
-(Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate appreciates by 0.56 to 0.95 per
+(Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate appreciates by 0.50 to 0.87 per
 cent, inside its band.
 
 \paragraph{The government-spending shock.}  A rise in government consumption of 1 per cent of GDP raises GDP
-by about 1.00 per cent on impact in R0 and 1.20 per cent at the peak (MCE 1.20, HY 1.19), inside the band.
+by about 1.00 per cent on impact in R0 and 1.20 per cent at the peak (MCE 1.21, HY 1.20), inside the band.
 Unemployment falls by about 0.31 percentage points in R0 and HY and 0.32 in MCE, inside the band, half of
 it public-sector hiring (disclosure 15).  Consumption first rises, by about 0.11 per cent in R0 and HY and
-0.20 in MCE, and then dips below zero, short of the band's
+0.19 in MCE, and then dips below zero, short of the band's
 late trough: permanent income does not net government spending (disclosure 23).  The policy rate rises by
-0.16 to 0.23 points at an annual rate, below the band's lower edge of 0.22 in R0 and HY and inside it in MCE; the class
+0.16 to 0.22 points at an annual rate, below the band's lower edge of 0.22 in R0 and HY and inside it in MCE; the class
 table classifies this as the record's own shortfall, traced to the rule's unemployment input.  Business
 investment rises by about 0.74 per cent in R0, 0.69 in MCE and 0.73 in HY, inside the band in every regime (before
-row SP.K4 it fell in MCE and HY, and before row SP.K6b in MCE).  A sustained rise leaves an output gap of about 0.56 points in R0
+row SP.K4 it fell in MCE and HY, and before row SP.K6b in MCE; at the records between rows SP.H2 and SP.M10 it fell in MCE
+again, by about 0.70 per cent, and the slower user cost of row SP.M5 restored the rise).  A sustained rise leaves an output gap of about 0.56 points in R0
 at quarter 99, with the rate about 0.45 points higher, as the rule has no neutral-rate term (disclosure 7).
 
 \paragraph{The term-premium shock.}  A 100 basis point term-premium rise moves the yield about one-for-one on impact
-and lowers business investment by about 1.1 per cent and GDP by about 0.12 per cent in every regime; the
-class has no band for it.
+and lowers business investment by about 0.34 per cent in R0 and HY and 0.73 in MCE, and GDP by about 0.03 and
+0.08 per cent; the class has no band for it.  The user cost passes less of the yield since row SP.M5 (a
+long-run gain of 0.73, was 0.91, and a slower adjustment), which lowers them by about a fifth in R0 (business investment
+$-0.44$ per cent at the previous record; the 1.1 per cent this paragraph quoted was older still).
 
 %% ============================================================================
 \subsection{Disclosed Limitations}

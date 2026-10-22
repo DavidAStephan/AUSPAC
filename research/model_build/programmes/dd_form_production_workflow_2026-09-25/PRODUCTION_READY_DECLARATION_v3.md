@@ -876,3 +876,18 @@ statistical trend (R296/R297). Before 2003 the house-price level follows the BIS
 the transfer gap −0.004 (+0.031), the house-price gap −0.109 (−0.072).
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open.
+
+## ✅ AMENDMENT 38 — 2026-10-22: THE USER COST ON THE INDEXED BOND YIELD, THE US BLOCK ON DATA, THE KEYED-FILE CORRECTIONS (ROWS SP.M5, SP.M7, SP.FIX1); THE RECORD IS SPM5L1 (register §1.-945..-951)
+
+**What changed.** The user cost of business capital's real rate is the Reserve Bank's 10-year indexed bond yield (R300), and its law, re-estimated on that
+history, is slower (persistence 0.67, was 0.23) with a long-run gain of 0.73 on the 10-year rate (0.91). The US policy rate, inflation and term premium are
+data (R302); Australia's term premium is held at zero on history (R303). Corporate leverage and credit spreads are reporting-only (R301). Joint blob
+f3858af7c52c.
+
+**Evidence.** All three rows passed the row screen; the landing battery SPM5L1 found no kill; MCE's class-band count rose by one.
+
+**Effects.** Business investment responds less to the policy rate (the R0 trough −1.05 %, MCE −0.71 %, HY −1.23 %) and to the term premium; MCE business
+investment rises again after a government-spending shock. The MCE consumption response to a permanent commodity gain stays just above the plausibility
+ceiling (0.73 against 0.72), the open item of Amendment 35.
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open.

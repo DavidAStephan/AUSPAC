@@ -23,9 +23,9 @@ with a zero residual, so history satisfies the model by construction and the mod
 | M2 | GST / CIT gaps; property / stamp-duty gaps | AR laws on the output gap; zero | constructed / none | MED |
 | M3 | AU_I_LH (mortgage rate) | ✅ CLOSED 2026-10-21 (SP.M3, §1.-934/-937): the history is the RBA F5 standard variable housing rate; the law's residual carries the gap | identity-backed → data | MED |
 | M4 | AU_I_AU (cash rate) | ✅ CLOSED 2026-10-21 (SP.M4, §1.-932/-933): the level history equals the RBA cash rate; was 0.253 %/q (≈ 1 pp p.a.) below it in 1993 (the anchor's history was the constant, the gap's the decaying path) | constructed → data | MED |
-| M5 | AU_RKB_GAP, AU_RP_K, spreads, NFC leverage | 10y/4 − realised CPI inflation demeaned; spreads/leverage laws on the gap | constructed | MED |
+| M5 | AU_RKB_GAP, AU_RP_K, spreads, NFC leverage | ✅ CLOSED 2026-10-22 (§1.-945, -947, -951): the real rate is the RBA 10-year indexed bond yield (R300); spreads and leverage reporting-only, law histories kept (R301); AU_RP_K follows the deflators (the IB law parked, R282/R283) | constructed → data (real rate) | MED |
 | M6 | AU_IB_M, AU_IB_NM | Denton of annual 5204 with the 5625 capex indicator | interpolated | MED |
-| M7 | US inflation and rates, their anchors | laws on the US gap; constants | constructed | MED |
+| M7 | US inflation and rates, their anchors | ✅ CLOSED 2026-10-22 (§1.-946, -949..-951): fed funds, US CPI inflation, the ACM term premium on data; anchors at their steady states (R302); Australia's term premium held at 0 (R303) | constructed → data | MED |
 | M8 | capital stocks | perpetual inventory from model flows, anchored once on 5204 with fixed 2025 shares; private flows vs a total-capital anchor (~9 %, disclosed) | constructed | MED |
 | M9 | NAIRU, potential, efficiency, AU_U | HP(1e5) NAIRU; broken-trend efficiency; AU_U from an identity (ABS rate kept as AU_U_OBS) | constructed | MED |
 | M10 | AU_PH_GAP, AU_DLN_PH | ✅ CLOSED 2026-10-22 (SP.M10, R298/R299, §1.-942..-944): ABS RPPI → 6432 from 2003Q3, back-chained on the BIS Australian index before (replacing the undocumented ph_long); CPI-deflated, linearly detrended (kept) | spliced (sourced) | MED |

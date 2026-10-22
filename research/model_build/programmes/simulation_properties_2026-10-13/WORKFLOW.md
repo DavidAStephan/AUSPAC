@@ -69,9 +69,9 @@ the business-investment and import deflator LAWS (R282/R283, §1.-919).
 | 5 | SP.M3 | the mortgage rate (a law on the cash rate; the data file is only a comparator) | ✅ LANDED SPM1L1 (§1.-934/-937) |
 | 6 | SP.M1 | household wealth, debt, DSR, deposits; government debt, deficit, taxes (model laws in fiscal.m) | ✅ M1a + M1c LANDED SPM1L1 (§1.-935..-937); M1b government accounts + M1d deposits LANDED SPM1BL1 (§1.-938..-944); the tax-ratio gaps remain laws |
 | 7 | SP.M10 | house prices (three-source splice, one source unsourced) | ✅ LANDED SPM1BL1 (§1.-942..-944; BIS before 2003) |
-| 8 | SP.M5 | user cost, spreads, NFC leverage (constructed) | next |
-| 9 | SP.M7 | US inflation and rates (laws on the US gap) | queued |
-| 10 | SP.M2 | GST / CIT / property / stamp-duty gaps (AR laws or zero) | queued |
+| 8 | SP.M5 | user cost, spreads, NFC leverage (constructed) | ✅ LANDED SPM5L1 (§1.-945..-951; spreads/leverage closed R301) |
+| 9 | SP.M7 | US inflation and rates (laws on the US gap) | ✅ LANDED SPM5L1 (§1.-946..-951) |
+| 10 | SP.M2 | GST / CIT / property / stamp-duty gaps (AR laws or zero) | next |
 | 11 | SP.M6 | mining / non-mining business investment (Denton of annual 5204 on the 5625 capex indicator) | queued |
 | 12 | SP.M8 | capital stocks (perpetual inventory from model flows, anchored once) | queued |
 | 13 | SP.M9 | NAIRU, potential, efficiency (constructed; "data" here = a documented estimate) | queued |
