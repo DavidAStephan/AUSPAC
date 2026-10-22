@@ -177,7 +177,8 @@ $w^G_{ss}$ = \texttt{au\_w\_G\_ss} $=-0.9$; the steady-state inflation rate is $
 $w_{bG,payg} = 0.47$ and $w_{bG,cit} = 0.2$, are ported; the base shares are calibrated in the
 reference.  The tax-rate gaps are persistent automatic stabilisers on the lagged output gap.  The
 company-tax gap, $\tau^{CIT}_t = 0.94\,\tau^{CIT}_{t-1} + 0.05\,\gap{y}_{t-1} + \varepsilon^{cit}_t$
-(\texttt{AU\_TAU\_CIT\_GAP}), also enters the user cost of business capital
+(\texttt{AU\_TAU\_CIT\_GAP}; its history is company tax over corporate operating surplus, and the GST gap's the indirect-tax rate
+less its mean in each tax regime, row SP.M2), also enters the user cost of business capital
 (Section~\ref{sec:dd_fiscal_monetary_financial}); the GST and income-tax gaps take the same form in the
 price and consumption blocks that read them.
 
@@ -250,7 +251,7 @@ unemployment gap, the MARTIN convention of leaning against unemployment rather t
   \label{eq:dd_fiscal_monetary_taylor}
   i_t \;=\; \rho_i\,i_{t-1} \;+\; \phi_\pi\,\gap{\pi}_{t-1} \;+\; \phi_u\,u_{t-1} \;+\; \varepsilon^i_t ,
 \end{equation}
-with $\rho_i$ = \texttt{au\_taylor\_rho} $=0.9525$, $\phi_\pi$ = \texttt{au\_taylor\_pi\_r} $=0.0380$
+with $\rho_i$ = \texttt{au\_taylor\_rho} $=0.9615$, $\phi_\pi$ = \texttt{au\_taylor\_pi\_r} $=0.0416$
 and $\phi_u$ = \texttt{au\_taylor\_u\_r} $=-0.0273$.  The slack leg is written with a plus sign so that
 its negative coefficient is visible; a rise in unemployment lowers the rate.  The inflation gap is
 headline CPI inflation less the adaptive anchor of equation~\eqref{eq:dd_fiscal_monetary_pibar},
@@ -265,24 +266,25 @@ where $i_{ss}$ = \texttt{au\_iss\_dom} $=1.0491$ per cent per quarter and $\tren
 with its own shock.
 
 \paragraph{Provenance.}  The smoothing and inflation coefficients are estimated on Australian data by OLS
-over 1995Q1--2026Q2 ($T=126$), conditional on the unemployment weight ($t=58.40$ and $t=2.82$), and adopted
+over 1995Q1--2026Q2 ($T=126$), conditional on the unemployment weight ($t=59.64$ and $t=3.13$), and adopted
 under the project's significance rule.\footnote{Rule R89 ($|t|\ge1.96$); row E1-pol of the policy block
 report.}  The unemployment weight is carried from the reference's structural rule,
 $\phi_u = -(1-\lambda_i)\beta_u$ with its smoothing $\lambda_i = 0.9576$ and slack response $\beta_u = 0.644$,
 and is one of the model's calibrated legs.  The anchor tests set a free fit against the reference's values.
-The free smoothing, 0.9635 (s.e.\ 0.019), does not distinguish the reference's 0.9576 ($t=+0.31$); the free
-inflation weight, 0.0448 (s.e.\ 0.0142), rejects the reference's reduced-form 0.0127 ($t=+2.25$), so the
+The free smoothing, 0.9611 (s.e.\ 0.018), does not distinguish the reference's 0.9576 ($t=+0.20$); the free
+inflation weight, 0.0423 (s.e.\ 0.0138), rejects the reference's reduced-form 0.0127 ($t=+2.14$), so the
 Australian data want a stronger inflation response than the reference carried; the free unemployment
-weight, $-0.0120$ (s.e.\ 0.0117), does not distinguish the carried $-0.0273$ ($t=+1.31$).
+weight, $-0.0226$ (s.e.\ 0.0137), does not distinguish the carried $-0.0273$ ($t=+0.35$).  Since row SP.M9 the
+rule is estimated on the observed unemployment gap (it was the labour-accounting identity's gap).
 
 \paragraph{Long-run properties.}  At these values the rule's long-run response to a sustained
-inflation gap is $\phi_\pi/(1-\rho_i) \approx 0.80$, below one, and to a sustained unemployment gap
-$\phi_u/(1-\rho_i)\approx-0.57$ (per cent per quarter per percentage point of unemployment, about
-$-2.3$ percentage points at an annual rate).  Both legs read last quarter's gaps, so the rate does not
+inflation gap is $\phi_\pi/(1-\rho_i) \approx 1.08$, just above one (0.80 before row SP.M9), and to a sustained
+unemployment gap $\phi_u/(1-\rho_i)\approx-0.71$ (per cent per quarter per percentage point of unemployment, about
+$-2.8$ percentage points at an annual rate).  Both legs read last quarter's gaps, so the rate does not
 move in the impact quarter of a non-rate shock (disclosure 19).  The rule carries no neutral-rate term:
 $\trend{\imath}_t$ does not respond to the economy, so a permanent demand shock is met by a permanently
-positive rate gap and leaves a small permanent output gap (disclosure 7).  Nominal stability does not come
-from a Taylor principle but from the price block's price-level anchor, which returns the price level to the
+positive rate gap and leaves a small permanent output gap (disclosure 7).  Nominal stability does not rest on that
+marginal Taylor principle but on the price block's price-level anchor, which returns the price level to the
 target path (disclosure 17), and from the slack term (disclosure 33).  An ECB-MC-form neutral-rate term was
 put to a ruling with a fixed test and not adopted,\footnote{Register §1.-743 (row DB3.5) and ruling R197
 (§1.-753).} and the scenario tool refuses a specification that changes the rule, the anchor's speeds or adds
@@ -341,7 +343,7 @@ the model-consistent path of the policy rate over forty quarters,
   i^{10}_t \;=\; \frac{1}{40}\sum_{h=0}^{39} i_{t+h} \;+\; tp_t \;+\; \varepsilon^{10}_t .
 \end{equation}
 
-The forty-quarter average of a rate impulse decaying at the own-lag persistence 0.9525 alone is about 0.45
+The forty-quarter average of a rate impulse decaying at the own-lag persistence 0.9615 alone is about 0.51
 of the impulse (financial block report), before the rule's feedback shortens the path.  The term premium is
 \begin{equation}
   \label{eq:dd_fiscal_monetary_tp}
@@ -414,24 +416,24 @@ evidence, not requirements: a response outside one is re-verified and disclosed,
 Response & Class band & R0 & MCE & HY \\
 \midrule
 \multicolumn{5}{l}{\emph{Policy rate $+100$\,bp for one quarter}} \\
-GDP (\%) & $-0.68$ to $-0.15$ & $-0.28$ & $-0.32$ & $-0.34$ \\
-Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.10$ & $+0.06$ \\
-CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.09$ & $-0.12$ & $-0.12$ \\
-Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.21$ & $+0.39$ & $+0.42$ \\
-Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.82$ & $-0.87$ \\
+GDP (\%) & $-0.68$ to $-0.15$ & $-0.29$ & $-0.35$ & $-0.36$ \\
+Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.11$ & $+0.07$ \\
+CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.09$ & $-0.13$ & $-0.12$ \\
+Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.21$ & $+0.44$ & $+0.47$ \\
+Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.89$ & $-0.96$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Government consumption $+1$ per cent of GDP}} \\
-GDP (\%) & $0.86$ to $1.24$ & $+1.20$ & $+1.21$ & $+1.20$ \\
+GDP (\%) & $0.86$ to $1.24$ & $+1.20$ & $+1.20$ & $+1.19$ \\
 Unemployment rate (pp) & $-0.44$ to $-0.19$ & $-0.31$ & $-0.32$ & $-0.31$ \\
-Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.19$ & $+0.11$ \\
-Business investment (\%) & $0.58$ to $1.32$ & $+0.74$ & $+0.69$ & $+0.73$ \\
+Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.18$ & $+0.11$ \\
+Business investment (\%) & $0.58$ to $1.32$ & $+0.74$ & $-0.70$ & $+0.73$ \\
 CPI inflation, year-ended (pp) & $0.147$ to $0.445$ & $+0.21$ & $+0.20$ & $+0.19$ \\
-Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.16$ & $+0.22$ & $+0.16$ \\
-Ten-year yield (pp) & none & $+0.00$ & $+0.15$ & $+0.09$ \\
+Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.17$ & $+0.23$ & $+0.16$ \\
+Ten-year yield (pp) & none & $+0.00$ & $+0.16$ & $+0.10$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Term premium $+100$\,bp}} \\
 GDP (\%) & none & $-0.03$ & $-0.08$ & $-0.03$ \\
-Business investment (\%) & none & $-0.34$ & $-0.73$ & $-0.33$ \\
+Business investment (\%) & none & $-0.33$ & $-0.74$ & $-0.33$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
@@ -439,34 +441,35 @@ Business investment (\%) & none & $-0.34$ & $-0.73$ & $-0.33$ \\
 PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-22.}
 \end{table}
 
-\paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.28 per cent in R0,
-0.32 in MCE and 0.34 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.12 and 0.12
-percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.06 in HY and
-0.10 in MCE, below the band's 0.11 in every regime;
+\paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.29 per cent in R0,
+0.35 in MCE and 0.36 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.13 and 0.12
+percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.07 in HY and
+0.105 in MCE, below the band's 0.11 in every regime;
 a monetary unemployment path is a lower bound (disclosure 1).  The R0 ten-year yield rises a quarter late
 by about 0.21 points, inside its band and equal to the present-value loading on the rate's belief state,
-which moves one-for-one with the rate.  In MCE and HY the yield jumps on impact by about 0.39 and 0.42
-points, above the band by about 0.11 and 0.14, because it averages a persistent policy path
-(Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate appreciates by 0.50 to 0.87 per
+which moves one-for-one with the rate.  In MCE and HY the yield jumps on impact by about 0.44 and 0.47
+points, above the band by about 0.16 and 0.20 (the more persistent rule of row SP.M9), because it averages a persistent policy path
+(Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate appreciates by 0.50 to 0.96 per
 cent, inside its band.
 
 \paragraph{The government-spending shock.}  A rise in government consumption of 1 per cent of GDP raises GDP
-by about 1.00 per cent on impact in R0 and 1.20 per cent at the peak (MCE 1.21, HY 1.20), inside the band.
+by about 1.00 per cent on impact in R0 and 1.20 per cent at the peak (MCE 1.20, HY 1.19), inside the band.
 Unemployment falls by about 0.31 percentage points in R0 and HY and 0.32 in MCE, inside the band, half of
 it public-sector hiring (disclosure 15).  Consumption first rises, by about 0.11 per cent in R0 and HY and
-0.19 in MCE, and then dips below zero, short of the band's
+0.18 in MCE, and then dips below zero, short of the band's
 late trough: permanent income does not net government spending (disclosure 23).  The policy rate rises by
-0.16 to 0.22 points at an annual rate, below the band's lower edge of 0.22 in R0 and HY and inside it in MCE; the class
+0.16 to 0.23 points at an annual rate, below the band's lower edge of 0.22 in R0 and HY and inside it in MCE; the class
 table classifies this as the record's own shortfall, traced to the rule's unemployment input.  Business
-investment rises by about 0.74 per cent in R0, 0.69 in MCE and 0.73 in HY, inside the band in every regime (before
+investment rises by about 0.74 per cent in R0 and 0.73 in HY, inside the band, and falls by about 0.70 per cent in MCE (before
 row SP.K4 it fell in MCE and HY, and before row SP.K6b in MCE; at the records between rows SP.H2 and SP.M10 it fell in MCE
-again, by about 0.70 per cent, and the slower user cost of row SP.M5 restored the rise).  A sustained rise leaves an output gap of about 0.56 points in R0
+again, the slower user cost of row SP.M5 restored the rise, and the more persistent policy rule of row SP.M9 removed it: an MCE
+knife-edge, disclosed).  A sustained rise leaves an output gap of about 0.56 points in R0
 at quarter 99, with the rate about 0.45 points higher, as the rule has no neutral-rate term (disclosure 7).
 
 \paragraph{The term-premium shock.}  A 100 basis point term-premium rise moves the yield about one-for-one on impact
-and lowers business investment by about 0.34 per cent in R0 and HY and 0.73 in MCE, and GDP by about 0.03 and
+and lowers business investment by about 0.33 per cent in R0 and HY and 0.74 in MCE, and GDP by about 0.03 and
 0.08 per cent; the class has no band for it.  The user cost passes less of the yield since row SP.M5 (a
-long-run gain of 0.73, was 0.91, and a slower adjustment), which lowers them by about a fifth in R0 (business investment
+long-run gain of 0.73, was 0.91, and a slower adjustment), which lowers them by about a quarter in R0 (business investment
 $-0.44$ per cent at the previous record; the 1.1 per cent this paragraph quoted was older still).
 
 %% ============================================================================

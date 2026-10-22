@@ -164,9 +164,9 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2304080V` | Q | `abs_rba/abs_5206_vol.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_trade_price_data.m` |
 | `6013004` | Q | `abs_6457_mpi_fuels.csv` (sdmx_index) | 1981-07..2026-01 | `build_expenditure_deflators_q.py` |
 | `A2302914T` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2323360T` | Q | `abs_rba/abs_5206_taxes.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
+| `A2323360T` | Q | `abs_rba/abs_5206_taxes.xlsx` (absxlsx) | 1959-07..2026-04 | `build_tax_rates_q.py` |
 
-44 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
+45 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
 
 ## B. Derived and hand-maintained files the dd model reads directly
 
@@ -192,6 +192,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `sector_va_panel.csv` | `build_sector_va_panel.m` | `fiscal.m`, `supply.m` |
 | `supply_calib.mat` | *no writer found* | `dwelling.m`, `fiscal.m`, `supply.m` |
+| `tax_rates_q.csv` | `build_tax_rates_q.py` | `dwelling.m`, `fiscal_cit_history.m`, `prices.m` |
 | `us_rates_q.csv` | `build_us_rates_q.py` | `financial.m` |
 
 ## C. Hand-maintained inputs and their scripted builders (row DB7.5)

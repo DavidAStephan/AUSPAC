@@ -34,8 +34,16 @@ for c24b_q = c24b_t0:c24b_t1
     c24b_t(c24b_q) = c24b_rho * c24b_t(c24b_q - 1) + c24b_a * c24b_yg(c24b_q - 1);
 end
 assert(std(c24b_t(isfinite(c24b_t))) > 1e-10, 'fiscal_cit_history: AU_TAU_CIT_GAP has no variation -- the stabiliser leg is dead');
+% ⭐ ROW SP.M2 (register §1.-952/-953, R305): the company-tax gap is DATA on the window -- company tax / total corporations' GOS less its mean
+% (data/tax_rates_q.csv); fiscal.m STEP E reads it and sets res_fisc_taucit. [superseded 2026-10-22, row SP.M2] the law's history (c24b_t above).
+c24b_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'tax_rates_q.csv'), 'TextType', 'string'), 'tax_rates_q.csv');
+c24b_kk = str2double(extractBefore(c24b_T.date, 'Q'))*4 + str2double(extractAfter(c24b_T.date, 'Q')) - 1;
+c24b_q1 = sscanf(char(c24b_db.dates(1)), '%dQ%d'); c24b_kr = c24b_q1(1)*4 + c24b_q1(2) - 1 + (0:c24b_nT-1)';
+c24b_cd = arrayfun(@(k) h2a_pick(c24b_T.cit_gap, c24b_kk, k), c24b_kr);
+assert(all(isfinite(c24b_cd(c24b_t0-1:c24b_t1))), 'fiscal_cit_history ROW SP.M2: the company-tax data do not cover the window');
+c24b_t(c24b_t0-1:c24b_t1) = c24b_cd(c24b_t0-1:c24b_t1);
 c24b_db.AU_TAU_CIT_GAP = dseries(c24b_t, c24b_db.dates(1), 'AU_TAU_CIT_GAP');
 c24b_db.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('fiscal_cit_history (row 2.4b): AU_TAU_CIT_GAP built ahead of financial (rho_tau_CIT %.6f, alpha_tau %.6f, window %s..%s, sd %.5f)\n', ...
         c24b_rho, c24b_a, char(c24b_db.dates(c24b_t0 - 1)), char(c24b_db.dates(c24b_t1)), std(c24b_t(isfinite(c24b_t))));
-clear c24b_db c24b_PJ c24b_pp c24b_in c24b_k c24b_nT c24b_ok c24b_t0 c24b_t1 c24b_rho c24b_a c24b_yg c24b_t c24b_q
+clear c24b_db c24b_PJ c24b_pp c24b_in c24b_k c24b_nT c24b_ok c24b_t0 c24b_t1 c24b_rho c24b_a c24b_yg c24b_t c24b_q c24b_T c24b_kk c24b_q1 c24b_kr c24b_cd

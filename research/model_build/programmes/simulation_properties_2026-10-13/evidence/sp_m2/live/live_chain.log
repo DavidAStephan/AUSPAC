@@ -1,0 +1,34 @@
+SP.M2 LIVE START 17:34:18 | record blob f3858af7c52cc2c51eb9fcf0e1861ce1f80828fd | swap total = 4096.00M  used = 3148.81M  free = 947.19M  (encrypted)
+apply_SP_M2: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+apply_SP_M2: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal_cit_history.m
+apply_SP_M2: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+apply_SP_M2: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/dwelling.m
+apply_SP_M9: edited /Users/davidstephan/Documents/AUSPAC/auspac/data/build_dbase.m
+apply_SP_M9: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/supply.m
+---- 17:34:18 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 4322e661e7aa1d19a100e7fbac32c2543523313c (clone 4322e661e7aa1d19a100e7fbac32c2543523313c)
+  (ROW SP.M9, R308) arm A  shipped history = the OBSERVED gap : sd 0.000e+00  max 0.000e+00 pp
+  (ROW SP.M9, R308) arm B  the identity's residual res_AU_U_GAP on history: sd 0.3488  max 0.8691 pp
+  ⭑ Since ROW SP.M9 (R308) the history IS the observed gap and res_AU_U_GAP carries the wedge on history (zero in simulation:
+build_dbase ROW SP.M9: the u-gap history is the OBSERVED gap -- minus the identity: mean -0.0187 sd 0.3488 max|.| 0.8691 pp
+dwelling ROW SP.M2: land tax / stamp duty on DATA -- sd 0.000024 / 0.000323
+prices ROW SP.M2: the GST gap on DATA (within-regime) -- sd 0.00304, residual mean +0.00005 sd 0.00171
+supply C1 arm L (ROW NL3-B1): the history against the RETIRED linear law, max 1.0626 pp (must exceed 0.1)
+supply C1: residual the identity implies — arm A (shipped history) sd 0.000e+00 max 0.000e+00 ; arm B (retired history) sd 0.3488 max 0.8691 pp
+---- 17:37:37 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=4322e661e7aa1d19a100e7fbac32c2543523313c  generated=2026-10-22T17:37:42  head=0394312
+---- 17:37:42 recalibration (live) + Check RC
+  S5 PASS: MUP -0.00367276638543, terminal market demand gap x100 +0.002556
+CHECK RC: PASS -- calibration fresh (model 8aafa59c130e, 2026-10-22 17:40:27): YUP -0.0584029695848, NADD 0.000151531212384; terminal AU_Y_GAP -0.002026 %, AU_U_GAP -0.001210 pp
+---- 17:45:19 LANDING BATTERY SPM2L1 | swap total = 5120.00M  used = 3691.25M  free = 1428.75M  (encrypted)
+BATTERY KEY 626979d93edbdf7b76084e12b05d2467ad7419f6 (260 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPM2L1.keyfiles)
+  D0: FAIL (KILL) -- 2 new failure(s)
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 5 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0
+SP.M2 LIVE END 19:10:10

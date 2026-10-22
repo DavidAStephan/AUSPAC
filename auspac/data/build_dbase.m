@@ -592,6 +592,14 @@ assert(isequal(isfinite(AU_U_GAP), isfinite(ugap_lin_ctl)), ...
     'build_dbase ROW NL3-B1 C-NaN: the exact u-gap''s finite range differs from the retired form''s (AU_UBAR coverage?)');
 fprintf('build_dbase ROW NL3-B1: exact vs retired u-gap max|d| %.4f pp, sd ratio %.4f\n', ...
     max(abs(AU_U_GAP - ugap_lin_ctl), [], 'omitnan'), std(AU_U_GAP, 'omitnan')/std(ugap_lin_ctl, 'omitnan'));
+% ⭐ ROW SP.M9 (register §1.-956/-957, R308): the unemployment GAP's history is the OBSERVED rate (AU_U still holds the ABS rate here, line 472) less the
+% NAIRU, so AU_U = AU_UBAR + AU_U_GAP below IS the ABS rate; the identity's value is kept (m9_id) and the gap between the two is res_AU_U_GAP's history
+% (supply.m). [superseded 2026-10-22, row SP.M9] the identity's value as the history (up to 0.87 pp from the ABS rate).
+m9_id = AU_U_GAP;
+AU_U_GAP = AU_U - AU_UBAR; AU_U_GAP(~isfinite(m9_id)) = NaN;   % the same finite quarters as the identity
+assert(isequal(isfinite(AU_U_GAP), isfinite(m9_id)), 'build_dbase ROW SP.M9: the observed gap does not cover the identity''s quarters');
+fprintf('build_dbase ROW SP.M9: the u-gap history is the OBSERVED gap -- minus the identity: mean %+.4f sd %.4f max|.| %.4f pp\n', ...
+    mean(AU_U_GAP - m9_id, 'omitnan'), std(AU_U_GAP - m9_id, 'omitnan'), max(abs(AU_U_GAP - m9_id), [], 'omitnan'));
 % AU_U is the RECONSTITUTED rate its own equation already says it is (supply.mod: "the
 % unemployment RATE, reconstituted ... so the parity harness can compare an unemployment
 % response"). That equation carries no residual, so its history follows the gap's.
@@ -738,8 +746,10 @@ sigma_nm = 0.5366;   % compiled model, au_pac.mod:1115
 alpha_nm = 0.35;     % compiled model, au_pac.mod:1570
 xi       = (sigma_nm - 1)/sigma_nm;
 L_act    = AU_N .* hrs_q;                                      % ACTUAL labour input, hours
-cand     = find(isfinite(AU_U_GAP) & isfinite(AU_K) & isfinite(L_act) & isfinite(AU_YER));
-[~, ibase] = min(abs(AU_U_GAP(cand)));  ibase = cand(ibase);
+% ROW SP.M9 (Addendum A, register §1.-958): the CES base quarter stays chosen on the IDENTITY's gap (m9_id) -- R308 ruled the unemployment HISTORY,
+% not the potential-output normalisation; on the observed gap the base would move (79 -> 132) and re-normalise potential (C-IB below would STOP).
+cand     = find(isfinite(m9_id) & isfinite(AU_K) & isfinite(L_act) & isfinite(AU_YER));
+[~, ibase] = min(abs(m9_id(cand)));  ibase = cand(ibase);
 % ROW NL3-B1 C-IB: the CES base quarter must not move with the exact gap (a moved base re-normalises potential; SPEC §5a).
 cand_l = find(isfinite(ugap_lin_ctl) & isfinite(AU_K) & isfinite(L_act) & isfinite(AU_YER));
 [~, ib_l] = min(abs(ugap_lin_ctl(cand_l)));  ib_l = cand_l(ib_l);

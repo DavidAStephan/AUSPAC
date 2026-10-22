@@ -1,5 +1,5 @@
 AUSPAC policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-10-22 14:17:23
+run stamp: 2026-10-22 17:45:35
 estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
@@ -37,8 +37,8 @@ and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
 THE LIVE VALUES. Production's compiled constants, re-expressed in AUSPAC's
 algebraically identical reduced form:
-  au_taylor_rho            = +0.9524817305   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 58.40, T 126)
-  au_taylor_pi_r           = +0.0379662483   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 2.82, T 126)
+  au_taylor_rho            = +0.9614959989   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 59.64, T 126)
+  au_taylor_pi_r           = +0.0416230905   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 3.13, T 126)
   au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
 production's own three, READ (printed without "=" — they are not auspac
 parameters and must not be read as a provenance claim about one):
@@ -46,11 +46,11 @@ parameters and must not be read as a provenance claim about one):
   alpha_i_live (au_pac.mod:1176)   +0.3001000000
   beta_u       (au_pac.mod:1179)   +0.6440000000
   PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : true
-CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.952482 (t 58.40), pi_r +0.037966 (t 2.82), T 126
+CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.961496 (t 59.64), pi_r +0.041623 (t 3.13), T 126
 
-  ANCHOR TEST au_taylor_rho          native +0.963509  s.e. 0.019059  anchor +0.957600  t vs anchor  +0.31  T 126 (1995Q1..2026Q2; native OLS (dyn_ols); anchor: production lambda_i) -> not distinguishable from the anchor
-  ANCHOR TEST au_taylor_pi_r         native +0.044756  s.e. 0.014241  anchor +0.012724  t vs anchor  +2.25  T 126 (1995Q1..2026Q2; native OLS; anchor: (1-lambda_i)*alpha_i_live) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_taylor_u_r          native -0.012020  s.e. 0.011697  anchor -0.027306  t vs anchor  +1.31  T 126 (1995Q1..2026Q2; native OLS; anchor: the ported unemployment weight) -> not distinguishable from the anchor
+  ANCHOR TEST au_taylor_rho          native +0.961140  s.e. 0.017597  anchor +0.957600  t vs anchor  +0.20  T 126 (1995Q1..2026Q2; native OLS (dyn_ols); anchor: production lambda_i) -> not distinguishable from the anchor
+  ANCHOR TEST au_taylor_pi_r         native +0.042342  s.e. 0.013847  anchor +0.012724  t vs anchor  +2.14  T 126 (1995Q1..2026Q2; native OLS; anchor: (1-lambda_i)*alpha_i_live) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_taylor_u_r          native -0.022551  s.e. 0.013734  anchor -0.027306  t vs anchor  +0.35  T 126 (1995Q1..2026Q2; native OLS; anchor: the ported unemployment weight) -> not distinguishable from the anchor
 THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
 LITERALS in policy.mod while build_dbase.m read the same three from
 model_object.json to build the AU_PIBAR SERIES — two copies of one constant,
@@ -79,16 +79,16 @@ auspac_model_object.json — which the seal cycle re-exports, so by the next run
 "archive" is the PORTED value (visible today in consumption_block_report.txt,
 whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
 Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
-  au_taylor_rho    native  +0.9635087368  (s.e. 0.019059)
-  au_taylor_pi_r   native  +0.0447564539  (s.e. 0.014241)
-  au_taylor_u_r    native  -0.0120201858  (s.e. 0.011697)
-  R2               native  0.965914
+  au_taylor_rho    native  +0.9611395657  (s.e. 0.017597)
+  au_taylor_pi_r   native  +0.0423421942  (s.e. 0.013847)
+  au_taylor_u_r    native  -0.0225506894  (s.e. 0.013734)
+  R2               native  0.966363
 STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
-  smoothing   rho     native +0.963509   ->  PORTED +0.952482
-  inflation   alpha   native +1.226498   ->  PORTED +0.300100   (x0.245)
-  slack       beta_u  native +0.329399   ->  PORTED +0.644000   (x1.955)
-  ⚠ The native fit's inflation response is 4.09x production's and its slack
-    response 0.51x. Under §1.-136 these are COMPARATORS, and the re-estimation
+  smoothing   rho     native +0.961140   ->  PORTED +0.961496
+  inflation   alpha   native +1.089597   ->  PORTED +0.300100   (x0.275)
+  slack       beta_u  native +0.580299   ->  PORTED +0.644000   (x1.110)
+  ⚠ The native fit's inflation response is 3.63x production's and its slack
+    response 0.90x. Under §1.-136 these are COMPARATORS, and the re-estimation
     phase — not this port — is where they are re-litigated against the
     recreated baseline. A number outside a comparator obliges re-verification
     and disclosure, never tuning (ruled 2026-08-18).

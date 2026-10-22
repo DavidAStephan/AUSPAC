@@ -267,13 +267,18 @@ c1ok  = isfinite(dbase.AU_U_GAP.data) & isfinite(dbase.AU_N_LEVEL.data) ...
 % ROW NL3-B1: arm A tests the EXACT identity; idlin is the RETIRED first-order form, which the history must now FAIL (arm L).
 idty  = 100*(1 - dbase.AU_UBAR.data(c1ok)/100).*(1 - exp(dbase.AU_N_LEVEL.data(c1ok) - pval('au_phi_lfp')*dbase.AU_LFP_GAP.data(c1ok)));
 idlin = 100*( -dbase.AU_N_LEVEL.data(c1ok) + pval('au_phi_lfp')*dbase.AU_LFP_GAP.data(c1ok) );
-c1_A  = dbase.AU_U_GAP.data(c1ok) - idty;                                   % shipped
-c1_B  = (dbase.AU_U_OBS.data(c1ok) - dbase.AU_UBAR.data(c1ok)) - idty;      % retired
+% ⭐ ROW SP.M9 (register §1.-957, R308): THE ARMS INVERT -- the shipped history is now the OBSERVED gap, so arm A tests it against the observed gap
+% (~0) and arm B is the residual the identity now carries (must be live). [superseded 2026-10-22, row SP.M9] arm A shipped - identity, arm B observed -
+% identity.
+c1_A  = dbase.AU_U_GAP.data(c1ok) - (dbase.AU_U_OBS.data(c1ok) - dbase.AU_UBAR.data(c1ok));   % shipped vs observed
+c1_B  = dbase.AU_U_GAP.data(c1ok) - idty;                                                       % the identity's residual
+m9_res = zeros(dbase.nobs, 1); m9_res(c1ok) = c1_B;
+dbase.res_AU_U_GAP = dseries(m9_res, dbase.dates(1), 'res_AU_U_GAP');   % ROW SP.M9: the identity's residual on history (zero in simulation)
 fprintf(['supply C1: residual the identity implies — arm A (shipped history) sd %.3e ' ...
          'max %.3e ; arm B (retired history) sd %.4f max %.4f pp\n'], ...
     std(c1_A), max(abs(c1_A)), std(c1_B), max(abs(c1_B)));
 assert(max(abs(c1_A)) < 1e-10, ...
-    'supply C1 arm A: the shipped AU_U_GAP history does NOT satisfy its own identity (max %.3e) — the repoint did not land', ...
+    'supply C1 arm A (ROW SP.M9): the shipped AU_U_GAP history is NOT the observed gap (max %.3e) — the R308 repoint did not land', ...
     max(abs(c1_A)));
 c1_L  = dbase.AU_U_GAP.data(c1ok) - idlin;                                 % ROW NL3-B1 arm L: the retired law
 fprintf('supply C1 arm L (ROW NL3-B1): the history against the RETIRED linear law, max %.4f pp (must exceed 0.1)\n', max(abs(c1_L)));
@@ -370,11 +375,11 @@ fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd his
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient %+.4f, t %.2f, plus the ported lambda %.2f)\n', 'au_rho_h', pval('au_rho_h'), spc1_r, spc1_tr, pval('au_lambda_h'));
 fprintf(fid, '  worst |auspac - production| over the seven = %.3e  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)\n', lworst);
 fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:\n');
-fprintf(fid, '  arm A  shipped history satisfies the identity : sd %.3e  max %.3e pp\n', std(c1_A), max(abs(c1_A)));
-fprintf(fid, '  arm B  RETIRED history against the same identity: sd %.4f  max %.4f pp\n', std(c1_B), max(abs(c1_B)));
+fprintf(fid, '  (ROW SP.M9, R308) arm A  shipped history = the OBSERVED gap : sd %.3e  max %.3e pp\n', std(c1_A), max(abs(c1_A)));
+fprintf(fid, '  (ROW SP.M9, R308) arm B  the identity''s residual res_AU_U_GAP on history: sd %.4f  max %.4f pp\n', std(c1_B), max(abs(c1_B)));
 fprintf(fid, '  ratio sd(B)/sd(A) = %.3e  — arm B fired : %s\n', std(c1_B)/max(std(c1_A),realmin), string(std(c1_B) > 0.05));
-fprintf(fid, '  ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have\n');
-fprintf(fid, '  absorbed that wedge and the identity would have been decoration.\n');
+fprintf(fid, '  ⭑ Since ROW SP.M9 (R308) the history IS the observed gap and res_AU_U_GAP carries the wedge on history (zero in simulation:\n');
+fprintf(fid, '  the identity still determines the gap in every projection). [superseded 2026-10-22] the history was the identity''s value.\n');
 
 fprintf(fid, '\n⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The\n');
 fprintf(fid, 'AUSPAC''s AU_U_GAP is no longer the observed unemployment gap; it is what\n');

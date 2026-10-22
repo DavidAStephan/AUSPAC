@@ -1,5 +1,5 @@
 AUSPAC STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-10-22 14:17:24
+run stamp: 2026-10-22 17:45:36
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -92,11 +92,11 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
   worst |auspac - production| over the seven = 0.000e+00  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)
 
 CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
-  arm A  shipped history satisfies the identity : sd 0.000e+00  max 0.000e+00 pp
-  arm B  RETIRED history against the same identity: sd 0.3488  max 0.8691 pp
+  (ROW SP.M9, R308) arm A  shipped history = the OBSERVED gap : sd 0.000e+00  max 0.000e+00 pp
+  (ROW SP.M9, R308) arm B  the identity's residual res_AU_U_GAP on history: sd 0.3488  max 0.8691 pp
   ratio sd(B)/sd(A) = 1.568e+307  — arm B fired : true
-  ⭑ Had the history been left on the observed gap, res_AU_U_GAP would have
-  absorbed that wedge and the identity would have been decoration.
+  ⭑ Since ROW SP.M9 (R308) the history IS the observed gap and res_AU_U_GAP carries the wedge on history (zero in simulation:
+  the identity still determines the gap in every projection). [superseded 2026-10-22] the history was the identity's value.
 
 ⚠ WHAT THE RETIREMENT COSTS, STATED RATHER THAN LEFT TO THE ROW COUNT. The
 AUSPAC's AU_U_GAP is no longer the observed unemployment gap; it is what

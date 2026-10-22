@@ -338,6 +338,8 @@ wG(p0) = m1b_W(p0); bG(p0) = m1b_B(p0); tG(p0) = m1b_TG(p0);
 % ROW SP.FIX1 (register §1.-948): the identities that read the seeded states hold at the seed quarter too (Check H's AU_B_ROW / AU_YF_H HEAD rows)
 bROW(p0) = -(bF(p0) + bG(p0) + bH(p0) + bN(p0)); yfH(p0) = iH(p0)*(-(wFss + wGss + wNss)) + tF(p0) + tN(p0) + tG(p0);
 m1b_rt = zeros(nT,1); m1b_rb = zeros(nT,1); m1b_rw = zeros(nT,1);
+% ROW SP.M2 (register §1.-953, R305): the company-tax gap is the hoisted DATA (fiscal_cit_history.m); the loop sets its law's residual.
+m2_cit = dbase.AU_TAU_CIT_GAP.data; tCIT(p0) = m2_cit(p0); m2_rc = zeros(nT,1);
 for t = e7t0:e7t1
     i10 = E.AU_I10Y_GAP(t);  yg = E.AU_Y_GAP(t);  ygl = E.AU_Y_GAP(t-1);
     iF(t) = (1-rho_i)*i10 + rho_i*iF(t-1);
@@ -350,7 +352,7 @@ for t = e7t0:e7t1
     rev(t)  = pval('au_chi_cit_gos')*100*(E.AU_GOS_M(t)/E.AU_YEN(t) - pval('au_gosm_y0')) ...   % ROW NL5-D3: exact resource revenue
             + pval('au_chi_roy_vn')*100*(vr - pval('au_vnm_y0'));
     gdr(t)  = gdr(t-1) - rev(t);
-    tCIT(t) = pval('au_rho_tau_CIT')*tCIT(t-1) + pval('au_cit_ygap')*ygl;
+    m2_rc(t) = m2_cit(t) - (pval('au_rho_tau_CIT')*tCIT(t-1) + pval('au_cit_ygap')*ygl); tCIT(t) = m2_cit(t);   % ROW SP.M2: the data, its residual
 
     % ROW NL5-D1: dlnG/dlnIG deleted here -- dead since ROW NL5-D2v (AU_B_G's spending legs moved to
     % the exact volume-share form and stopped reading them). dlnIG was never used again in this file;
@@ -455,7 +457,7 @@ e7names = {'AU_I_F_GAP',iF; 'AU_I_G_GAP',iG; 'AU_I_H_GAP',iH; 'AU_I_N_GAP',iN; .
 for k = 1:size(e7names,1)
     dbase.(e7names{k,1}) = dseries(e7names{k,2}, dbase.dates(1), e7names{k,1});
 end
-dbase.res_fisc_taucit = dseries(zeros(nT,1), dbase.dates(1), 'res_fisc_taucit');
+dbase.res_fisc_taucit = dseries(m2_rc, dbase.dates(1), 'res_fisc_taucit');   % ROW SP.M2
 
 % ⭐ THE ASSERTED ZEROS, MEASURED ON THE CONSTRUCTED HISTORY (P5 of the pre-registration).
 e7zmax = 0;

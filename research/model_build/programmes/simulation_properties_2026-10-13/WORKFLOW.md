@@ -71,10 +71,10 @@ the business-investment and import deflator LAWS (R282/R283, §1.-919).
 | 7 | SP.M10 | house prices (three-source splice, one source unsourced) | ✅ LANDED SPM1BL1 (§1.-942..-944; BIS before 2003) |
 | 8 | SP.M5 | user cost, spreads, NFC leverage (constructed) | ✅ LANDED SPM5L1 (§1.-945..-951; spreads/leverage closed R301) |
 | 9 | SP.M7 | US inflation and rates (laws on the US gap) | ✅ LANDED SPM5L1 (§1.-946..-951) |
-| 10 | SP.M2 | GST / CIT / property / stamp-duty gaps (AR laws or zero) | next |
-| 11 | SP.M6 | mining / non-mining business investment (Denton of annual 5204 on the 5625 capex indicator) | queued |
-| 12 | SP.M8 | capital stocks (perpetual inventory from model flows, anchored once) | queued |
-| 13 | SP.M9 | NAIRU, potential, efficiency (constructed; "data" here = a documented estimate) | queued |
+| 10 | SP.M2 | GST / CIT / property / stamp-duty gaps (AR laws or zero) | ✅ LANDED SPM2L1 (§1.-952..-960) |
+| 11 | SP.M6 | mining / non-mining business investment (Denton of annual 5204 on the 5625 capex indicator) | ⛔ KILLED at the pilot (R307 reconciliation: baseline unsolvable); CLOSED AS DATA, revisit in M8 (R309, §1.-957) |
+| 12 | SP.M8 | capital stocks (perpetual inventory from model flows, anchored once) + the M6 reconciliation (R309) | next |
+| 13 | SP.M9 | NAIRU, potential, efficiency (constructed; "data" here = a documented estimate) | ✅ U on data LANDED SPM2L1 (R308, R310; §1.-956..-960); NAIRU/potential/efficiency stay constructs |
 | — | L1–L7 | low-severity items (audit table) | after the M rows |
 
 Each row: prereg (Tier 0 against the data with a control) → clone → row screen → live, batched landing battery → hand acts → register + Amendment → commit.

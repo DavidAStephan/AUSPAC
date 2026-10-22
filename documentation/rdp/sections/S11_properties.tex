@@ -55,7 +55,7 @@ is certified by the landing battery whose scoreboard Table~\ref{tab:properties_d
 its amendments are
 \texttt{research/model\_build/programmes/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}; the
 declaration was taken under ruling R100 and the present record's last rows under rulings R300 to R303.  The scoreboard is
-\texttt{auspac/ledger/SPM5L1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
+\texttt{auspac/ledger/SPM2L1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
 
 \begin{table}[htbp]
 \centering
@@ -68,24 +68,25 @@ declaration was taken under ruling R100 and the present record's last rows under
 \midrule
 D0 exact: population, participation, hours, NAIRU and efficiency (LR1, LR2) & pass & pass & pass \\[0.2em]
 D0 exact: permanent inflation-target shift (LR4) & pass & one slow row, disclosed & pass \\[0.2em]
-D0 exact: temporary shocks (LR3) & 2 slow-mode rows & 6 slow-mode rows & 1 slow-mode row \\[0.2em]
+D0 exact: temporary shocks (LR3) & 4 slow-mode rows & 7 slow-mode rows & 4 slow-mode rows \\[0.2em]
 D1 the standard shock set solves & pass & pass & pass \\[0.2em]
-D2 banded cells inside the class band (a disclosure) & 26 of 40 & 24 of 40 & 24 of 40 \\[0.2em]
+D2 banded cells inside the class band (a disclosure) & 26 of 40 & 23 of 40 & 24 of 40 \\[0.2em]
 D2$'$ no implausible magnitude & none & one flag, disclosed & none \\[0.2em]
-D3 class-consensus signs (170 of 174 tests agree) & 0 standing & 3 standing & 1 standing \\[0.2em]
+D3 class-consensus signs (169 of 174 tests agree) & 0 standing & 3 standing & 1 standing \\[0.2em]
 D4 anticipation (ten-year and exchange-rate impacts fall with the announcement horizon) & -- & pass & not measured \\[0.2em]
 D5 correctness walls (solver, identities, exchange-rate sign and phase, balanced growth) & pass & pass & pass \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
-D0 is scored at quarter 200; every open D0 row is a standing row with a recorded owner and none is new.  D3 counts the
-disagreements that stand on every regime's ratchet; none was newly lost.  The battery returns no kill.
+D0 is scored at quarter 200; every open D0 row is a standing row with a recorded owner; the two newest, dwelling investment after a temporary
+inflation-target shock in R0 and HY, are inside tolerance at quarter 200 and still converging, and were ruled converging slow-mode rows (R310).  D3 counts the
+disagreements that stand on every regime's ratchet; none was newly lost.  Apart from those two rows, ruled under R310, the battery returns no kill.
 \end{table}
 
 Two lines of the scoreboard are disclosures rather than tests.  The D2 inside count is a ratchet that records class conformance; a cell
 outside its band obliges a re-check and a stated mechanism, not a retune, and every outside cell in the record carries one.  D4's
 regime-ordering clause is also a disclosure, because the class itself is split on it (Section~\ref{sec:properties:monetary}).  The
-plausibility screen D2$'$ flags one MCE cell on this record --- consumption after a permanent commodity-price rise, about 0.73 per
+plausibility screen D2$'$ flags one MCE cell on this record --- consumption after a permanent commodity-price rise, 0.722 per
 cent against a ceiling of 0.72 --- disclosed as an open item.  On this record the model is deployment-ready for scenario work in all three regimes, with the standing disclosures that
 every scenario report prints (\texttt{auspac/scenario/DISCLOSURES.txt}, cited below by line number).  Appendix~\ref{app:record} lists
 the model's dimensions and the coefficients it estimates on its own history.
@@ -165,9 +166,9 @@ The policy rate follows an inertial rule on last quarter's inflation and unemplo
 \]
 where $i^{gap}$ (\texttt{AU\_I\_GAP}) is the policy-rate gap and $\pi^{gap}$ (\texttt{AU\_PI\_GAP}) the inflation gap, both in per cent
 per quarter, and $u^{gap}$ (\texttt{AU\_U\_GAP}) the unemployment gap in percentage points.  The coefficients are
-$\rho_i = 0.952$ (\texttt{au\_taylor\_rho}), $\phi_\pi = 0.038$ (\texttt{au\_taylor\_pi\_r}) and $\phi_u = -0.0273$
-(\texttt{au\_taylor\_u\_r}).  The long-run response to a sustained inflation gap, $\phi_\pi/(1-\rho_i) \approx 0.80$, is below one, and
-the rule has no neutral-rate term; nominal stability comes from the price-level anchor and the slack term rather than from a Taylor
+$\rho_i = 0.962$ (\texttt{au\_taylor\_rho}), $\phi_\pi = 0.042$ (\texttt{au\_taylor\_pi\_r}) and $\phi_u = -0.0273$
+(\texttt{au\_taylor\_u\_r}).  The long-run response to a sustained inflation gap, $\phi_\pi/(1-\rho_i) \approx 1.08$, is just above one, and
+the rule has no neutral-rate term; nominal stability rests on the price-level anchor and the slack term rather than on that marginal Taylor
 principle, and the perceived inflation anchor adapts to realised inflation with weights $0.30$ (\texttt{au\_omega\_pibar}) and $0.93$
 (\texttt{au\_lambda\_pibar}) (disclosures 17, 19 and 33; Section~\ref{sec:dd_fiscal_monetary}).  The monetary shock is a $+25$ basis
 point quarterly ($+100$ basis points annualised) innovation to the rule for one quarter, fired together with its belief-VAR partner so
@@ -182,16 +183,16 @@ that agents' beliefs see the same rate path.
 \toprule
 \textbf{Variable} & \textbf{Class band} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
-GDP (\%) & $[-0.68, -0.147]$ & $-0.28$ (Q9) & $-0.32$ (Q8) & $-0.34$ (Q9) \\
-Consumption (\%) & $[-0.30, -0.12]$ & $-0.27$ (Q23) & $-0.36$ (Q17) & $-0.28$ (Q23) \\
-Business investment (\%) & $[-3.3, -0.67]$ & $-1.05$ (Q11) & $-0.71$ (Q10) & $-1.23$ (Q12) \\
-Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.85$ (Q8) & $-0.76$ (Q8) & $-0.87$ (Q8) \\
-Exports (\%) & $[-0.95, -0.16]$ & $-0.19$ (Q7) & $-0.32$ (Q7) & $-0.35$ (Q8) \\
-Imports (\%) & $[-1.52, -0.25]$ & $-0.40$ (Q14) & $-0.38$ (Q13) & $-0.43$ (Q15) \\
-Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.05$ (Q12) & $+0.10$ (Q8) & $+0.06$ (Q12) \\
-CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.09$ (Q7) & $-0.12$ (Q6) & $-0.12$ (Q7) \\
-Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.82$ (Q7) & $-0.87$ (Q7) \\
-Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.39$ (Q1) & $+0.42$ (Q1) \\
+GDP (\%) & $[-0.68, -0.147]$ & $-0.29$ (Q9) & $-0.35$ (Q9) & $-0.36$ (Q9) \\
+Consumption (\%) & $[-0.30, -0.12]$ & $-0.30$ (Q28) & $-0.41$ (Q18) & $-0.31$ (Q28) \\
+Business investment (\%) & $[-3.3, -0.67]$ & $-1.09$ (Q12) & $-0.83$ (Q11) & $-1.32$ (Q13) \\
+Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.88$ (Q9) & $-0.79$ (Q8) & $-0.89$ (Q9) \\
+Exports (\%) & $[-0.95, -0.16]$ & $-0.19$ (Q7) & $-0.35$ (Q8) & $-0.39$ (Q8) \\
+Imports (\%) & $[-1.52, -0.25]$ & $-0.42$ (Q15) & $-0.43$ (Q15) & $-0.46$ (Q17) \\
+Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.05$ (Q12) & $+0.11$ (Q9) & $+0.07$ (Q12) \\
+CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.09$ (Q7) & $-0.13$ (Q6) & $-0.12$ (Q7) \\
+Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.89$ (Q8) & $-0.96$ (Q8) \\
+Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.44$ (Q1) & $+0.47$ (Q1) \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
@@ -199,27 +200,28 @@ Extremum over the probe's window, from \texttt{auspac/probes/class\_table\_repor
 class bands of \texttt{auspac/parity/class\_bands.txt} and are comparisons, not requirements.
 \end{table}
 
-Table~\ref{tab:properties_dd_monetary} gives the response by regime.  Output troughs at about $-0.28$ per cent in R0, $-0.32$ per cent in
-MCE and $-0.34$ per cent in HY, in quarters 8 to 9 and all inside the class band; business investment falls most, troughing at about
-$-1.05$ per cent in R0, $-0.71$ per cent in MCE and $-1.23$ per cent in HY two to three quarters later (smaller since row SP.M5's slower user cost), with dwelling investment falling about
-$0.8$ to $0.9$ per cent in every regime by quarter 8.
-The real exchange rate appreciates by about $0.5$ to $0.9$ per cent by quarter 7 to 8, exports fall about $0.2$ to $0.3$ per cent and imports
-about $0.38$ to $0.43$ per cent, all inside their bands.  Year-ended CPI inflation troughs at about $-0.09$ points in R0, $-0.12$ points in
+Table~\ref{tab:properties_dd_monetary} gives the response by regime.  Output troughs at about $-0.29$ per cent in R0, $-0.35$ per cent in
+MCE and $-0.36$ per cent in HY, in quarter 9 and all inside the class band; business investment falls most, troughing at about
+$-1.09$ per cent in R0, $-0.83$ per cent in MCE and $-1.32$ per cent in HY two to four quarters later (row SP.M5's slower user cost lowered them, the
+more persistent policy rule of row SP.M9 raised them again), with dwelling investment falling about
+$0.8$ to $0.9$ per cent in every regime by quarter 8 to 9.
+The real exchange rate appreciates by about $0.5$ to $1.0$ per cent by quarter 7 to 8, exports fall about $0.2$ to $0.4$ per cent and imports
+about $0.42$ to $0.46$ per cent, all inside their bands.  Year-ended CPI inflation troughs at about $-0.09$ points in R0, $-0.13$ points in
 MCE and $-0.12$ points in HY in quarters 6 to 7, inside the class band in every regime; MCE and HY lie inside the
 Reserve Bank comparator range of $-0.10$ to $-0.25$ points per 100 basis points, and R0 sits $0.01$ points short of it since the
 core price's history became the value-added deflator (rows SP.P3 and SP.P6) --- a comparator, disclosed, not tuned.  The ten-year rate rises about $0.21$ points in R0, inside
-the class band, and about $0.39$ and $0.42$ points on impact in MCE and HY, above the class band; against the Australian event-study
-range of $0.20$ to $0.40$ points, MCE sits at its upper end and HY just above it.  Because R0's ten-year rate is a sum over belief states, it does not move in the impact
+the class band, and about $0.44$ and $0.47$ points on impact in MCE and HY, above the class band; against the Australian event-study
+range of $0.20$ to $0.40$ points, both sit above its upper end (the more persistent rule of row SP.M9).  Because R0's ten-year rate is a sum over belief states, it does not move in the impact
 quarter of a rate shock (disclosure 20).
 
-Two legs sit outside their bands in some regimes and are disclosed.  Consumption troughs at about $-0.27$ per cent in R0 and $-0.28$ per cent in HY,
-inside the band's $-0.30$ edge, and beyond it at $-0.35$ per cent in MCE; the consumption speed is calibrated at 0.12,
+Two legs sit outside their bands in some regimes and are disclosed.  Consumption troughs at about $-0.30$ per cent in R0, at the band's $-0.30$ edge,
+and beyond it at $-0.31$ per cent in HY and $-0.41$ per cent in MCE; the consumption speed is calibrated at 0.12,
 inside the Australian estimates (disclosure 37), and income enters the target as an aggregate (disclosure 38).  The MCE excess is the consumption target's real-rate term, carried at FR-BDF's
 value, acting both directly and through its PAC expectation on a rate path more persistent than the class's; the Australian estimate
 of that term is not distinguishable from FR-BDF's and the term is kept (disclosure 11).\footnote{Ruling R155.  An earlier and larger
 excess, a double count between the error correction on the full consumption target and the PAC expectation of one of its components,
 was removed before the present record; the corresponding change on business investment is only partial (disclosure 34).}  Unemployment
-rises about $0.05$ points in R0, $0.10$ points in MCE and $0.06$ points in HY, all below the band of $0.11$ to $0.22$ points (MCE's was $0.13$, inside it, in an earlier vintage [superseded 2026-10-20]); a
+rises about $0.05$ points in R0, $0.105$ points in MCE and $0.07$ points in HY, all below the band of $0.11$ to $0.22$ points (MCE's was $0.13$, inside it, in an earlier vintage [superseded 2026-10-20]); a
 monetary unemployment path should therefore be read as a lower bound (disclosure 1).  Unemployment paths are two-lobed on many shocks,
 because the hiring target reads the real wage, which swings back after the first phase (disclosure 16).
 

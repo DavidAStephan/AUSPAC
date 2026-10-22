@@ -891,3 +891,19 @@ investment rises again after a government-spending shock. The MCE consumption re
 ceiling (0.73 against 0.72), the open item of Amendment 35.
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open.
+
+## ✅ AMENDMENT 39 — 2026-10-22: THE TAX RATES AND THE UNEMPLOYMENT RATE ON DATA (ROWS SP.M2, SP.M9); THE RECORD IS SPM2L1 (register §1.-952..-960)
+
+**What changed.** The GST, company-tax, land-tax and stamp-duty gaps are measured tax rates (R304–R306). The unemployment rate's history is the ABS rate,
+the labour-accounting identity carrying the difference in a residual on history (R308); the Taylor rule, re-estimated on it, is more persistent (0.962) and
+its long-run response to inflation rises from about 0.80 to 1.08. Business investment's reconciliation to the quarterly national accounts (R307) was killed
+at the pilot and waits for the capital-stock row (R309). Joint blob 4322e661e7aa.
+
+**Evidence.** Both rows passed the row screen. The landing battery SPM2L1 scored a D0 kill on two dwelling-investment long-run rows after a temporary
+inflation-target shock — inside tolerance at quarter 200 and still converging — which the principal ruled converging slow-mode rows (R310).
+
+**Effects.** A rate rise lowers output a little more (−0.29 / −0.35 / −0.36 per cent) and moves the forward regimes' 10-year rate more; the inflation-target
+and commodity shocks raise the policy rate more. MCE business investment falls after a government-spending shock (an MCE knife-edge). The MCE consumption
+response to a permanent commodity gain stays just above the plausibility ceiling (0.722 against 0.72).
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open and the R310 rows disclosed.

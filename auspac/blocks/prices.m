@@ -197,8 +197,20 @@ for t = i0g+1:numel(Gy)
     else,         tg(t) = rho_gst*tg(t-1);
     end
 end
+% ⭐ ROW SP.M2 (register §1.-952/-953, R304): DATA OVERLAY -- the GST gap is the indirect-tax rate (GST + sales taxes)/nominal consumption less its
+% own mean in each tax regime (step at 2000Q3), data/tax_rates_q.csv; res_pq_taugst = data minus the law on data lags. [superseded 2026-10-22, row
+% SP.M2] the law's history (tg above, ~0 throughout).
+m2_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'tax_rates_q.csv'), 'TextType', 'string'), 'tax_rates_q.csv');
+m2_k = str2double(extractBefore(m2_T.date, 'Q'))*4 + str2double(extractAfter(m2_T.date, 'Q')) - 1;
+m2_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m2_kr = m2_q1(1)*4 + m2_q1(2) - 1 + (0:dbase.nobs-1)';
+m2_c = @(col) arrayfun(@(k) h2a_pick(m2_T.(col), m2_k, k), m2_kr);
+m2_g = m2_c('gst_gap'); m2_g(~isfinite(Gy)) = NaN; m2_rg = zeros(size(tg));
+assert(all(isfinite(m2_g(i0g:end))), 'prices ROW SP.M2: the GST data do not cover the window');
+tg(i0g:end) = m2_g(i0g:end);
+for t = i0g+1:numel(Gy), if fing(t-1), m2_rg(t) = tg(t) - (rho_gst*tg(t-1) + ay_gst*Gy(t-1)); else, m2_rg(t) = tg(t) - rho_gst*tg(t-1); end, end
+fprintf('prices ROW SP.M2: the GST gap on DATA (within-regime) -- sd %.5f, residual mean %+.5f sd %.5f\n', std(tg(i0g:end)), mean(m2_rg(i0g+1:end)), std(m2_rg(i0g+1:end)));
 dbase.AU_TAU_GST_GAP = dseries(tg, dbase.dates(1), 'AU_TAU_GST_GAP');
-dbase.res_pq_taugst  = dseries(zeros(size(tg)), dbase.dates(1), 'res_pq_taugst');
+dbase.res_pq_taugst  = dseries(m2_rg, dbase.dates(1), 'res_pq_taugst');   % ROW SP.M2
 % C2, the pre-registered control: a zero series would mint a loading of EXACTLY zero -- Check J's
 % wired-and-weightless class, and WALL 6's whole reason for existing.
 assert(std(dbase.AU_TAU_GST_GAP.data(isfinite(dbase.AU_TAU_GST_GAP.data))) > 0, ...
