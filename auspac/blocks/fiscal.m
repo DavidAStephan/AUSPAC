@@ -318,6 +318,24 @@ for v = {'iF','iG','iH','iN','tF','tN','tG','bF','bG','bH','bN','wF','wG','wH','
     eval([v{1} '(p0) = 0;']);
 end
 
+% ⭐ ROW SP.M1b (register §1.-938/-939, R294/R295): the GOVERNMENT ACCOUNTS ON DATA -- ABS 5232 Table 28 (data/govt_accounts_q.csv,
+% data/build_govt_accounts_q.py: net lending seasonally adjusted, the net financial position) and 5206 social assistance (A2302919C), as ratios to
+% AU_YEN (the seed quarter at AU_YEN(e7t0)*ero, the C-SEED convention); 5232 carried flat beyond its end. Overlaid in the loop below after the closed
+% form; residuals = data minus [S7] / [S8] / [S13] on data lags. [superseded 2026-10-22, row SP.M1b] the laws' histories.
+m1b_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'govt_accounts_q.csv'), 'TextType', 'string'), 'govt_accounts_q.csv');
+m1b_k = str2double(extractBefore(m1b_T.date, 'Q'))*4 + str2double(extractAfter(m1b_T.date, 'Q')) - 1;
+m1b_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m1b_kr = m1b_q1(1)*4 + m1b_q1(2) - 1 + (0:nT-1)';
+m1b_c = @(col) arrayfun(@(k) h2a_pick(m1b_T.(col), m1b_k, k), m1b_kr);
+if isempty(which('get_series')), addpath(fullfile('..', '..', 'data')); end
+[m1b_sd, m1b_sv] = get_series('A2302919C'); m1b_sa = arrayfun(@(k) h2a_pick(m1b_sv, year(m1b_sd)*4 + quarter(m1b_sd) - 1, k), m1b_kr) / 1000;
+m1b_y = E.AU_YEN; m1b_y(p0) = E.AU_YEN(e7t0)*ero;   % the seed quarter: C-SEED
+m1b_wr = m1b_c('nfp') ./ m1b_y; m1b_br = m1b_c('nl_sa') ./ m1b_y; m1b_tr = m1b_sa ./ m1b_y;
+f2 = find(isfinite(m1b_wr(1:e7t1)), 1, 'last'); m1b_wr(f2+1:e7t1) = m1b_wr(f2);   % carried flat to the launch
+f2 = find(isfinite(m1b_br(1:e7t1)), 1, 'last'); m1b_br(f2+1:e7t1) = m1b_br(f2);
+assert(all(isfinite([m1b_wr(p0:e7t1); m1b_br(p0:e7t1); m1b_tr(p0:e7t1)])), 'fiscal ROW SP.M1b: the government data do not cover the fiscal window');
+m1b_W = m1b_wr - wGss; m1b_B = m1b_br - wGss*(1 - ero); m1b_TG = m1b_tr - pval('au_tau_G_ss');
+wG(p0) = m1b_W(p0); bG(p0) = m1b_B(p0); tG(p0) = m1b_TG(p0);
+m1b_rt = zeros(nT,1); m1b_rb = zeros(nT,1); m1b_rw = zeros(nT,1);
 for t = e7t0:e7t1
     i10 = E.AU_I10Y_GAP(t);  yg = E.AU_Y_GAP(t);  ygl = E.AU_Y_GAP(t-1);
     iF(t) = (1-rho_i)*i10 + rho_i*iF(t-1);
@@ -359,6 +377,11 @@ for t = e7t0:e7t1
     bG(t) = (X - (1-r1)*tG(t-1) + pval('au_tauG_ygap')*yg - r1*kap*wG(t-1)) / (1 + r2);
     tG(t) = (1-r1)*tG(t-1) - pval('au_tauG_ygap')*yg + r2*bG(t) + r1*kap*wG(t-1);
     wG(t) = (wGss + wG(t-1))*dil - wGss*ero + bG(t);   % ROW NL5-D1: exact AU_YEN dilution, SS path subtracted
+    % ROW SP.M1b: the data, each law's residual on data lags ([S7] reads B_G(t) on data; [S8] = X - TAU_G(t); [S13] the identity)
+    m1b_rt(t) = m1b_TG(t) - ((1-r1)*tG(t-1) - pval('au_tauG_ygap')*yg + r2*m1b_B(t) + r1*kap*wG(t-1));
+    m1b_rb(t) = m1b_B(t) - (X - m1b_TG(t));
+    m1b_rw(t) = m1b_W(t) - ((wGss + wG(t-1))*dil - wGss*ero + m1b_B(t));
+    tG(t) = m1b_TG(t); bG(t) = m1b_B(t); wG(t) = m1b_W(t);
 
     % --- SCC 2: {tau_G_res, w_G_res}, same closed form on the resource-only twins -- ROW NL5-D1:
     % Xr replaces rev(t)/100 alone with the interest leg AU_B_G_RES now carries (exact AU_YEN dilution,
@@ -675,6 +698,26 @@ fprintf('fiscal ROW SP.M1a: household gaps on DATA -- residual mean/sd d2y %+.4f
         mean(m1a_rd(f7t0:f7t1)), std(m1a_rd(f7t0:f7t1)), mean(m1a_rs(f7t0:f7t1)), std(m1a_rs(f7t0:f7t1)), ...
         mean(m1a_rf(f7t0:f7t1)), std(m1a_rf(f7t0:f7t1)), mean(m1a_rw(f7t0:f7t1)), std(m1a_rw(f7t0:f7t1)));
 fprintf('fiscal ROW SP.M1c: transfer income on DATA -- residual mean %+.4f sd %.4f\n', mean(m1c_res(f7t0:f7t1)), std(m1c_res(f7t0:f7t1)));
+% ⭐ ROW SP.M1d (register §1.-940/-941, R296/R297): DATA OVERLAY -- the deposit rate is the RBA F4 3-month term deposit rate (%/q, less i_ss) and
+% deposit income the 5206 interest-receivable ratio less an HP(1600) trend of its own data (data/deposits_q.csv, data/build_deposits_q.py); seeded
+% at the data at q0, carried flat beyond the data's end; residuals = data minus each law on data lags. [superseded 2026-10-22, row SP.M1d] the laws' histories.
+m1d_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'deposits_q.csv'), 'TextType', 'string'), 'deposits_q.csv');
+m1d_k = str2double(extractBefore(m1d_T.date, 'Q'))*4 + str2double(extractAfter(m1d_T.date, 'Q')) - 1;
+m1d_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m1d_kr = m1d_q1(1)*4 + m1d_q1(2) - 1 + (0:nT-1)';
+m1d_c = @(col) arrayfun(@(k) h2a_pick(m1d_T.(col), m1d_k, k), m1d_kr);
+m1d_i = m1d_c('td3m')/4 - pval('au_i_ss'); m1d_d = m1d_c('dep_inc_gap');   % R296: the %/q bridge visible (% p.a. / 4)
+f2 = find(isfinite(m1d_i(1:f7t1)), 1, 'last'); m1d_i(f2+1:f7t1) = m1d_i(f2);
+f2 = find(isfinite(m1d_d(1:f7t1)), 1, 'last'); m1d_d(f2+1:f7t1) = m1d_d(f2);
+assert(all(isfinite([m1d_i(q0:f7t1); m1d_d(q0:f7t1)])), 'fiscal ROW SP.M1d: the deposit data do not cover the household window');
+idep(q0:f7t1) = m1d_i(q0:f7t1); depi(q0:f7t1) = m1d_d(q0:f7t1);
+m1d_ri = zeros(nT,1); m1d_rd = zeros(nT,1);
+for t = f7t0:f7t1
+    m1d_ri(t) = idep(t) - (pval('au_rho_idep')*idep(t-1) + (1-pval('au_rho_idep'))*(pval('au_omega_dep')*(E2.AU_I_AU(t) - pval('au_i_ss')) ...
+                + (1-pval('au_omega_dep'))*E2.AU_I10Y_GAP(t)));
+    m1d_rd(t) = depi(t) - (pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t));
+end
+fprintf('fiscal ROW SP.M1d: deposits on DATA -- residual mean/sd rate %+.4f/%.4f income %+.4f/%.4f\n', ...
+        mean(m1d_ri(f7t0:f7t1)), std(m1d_ri(f7t0:f7t1)), mean(m1d_rd(f7t0:f7t1)), std(m1d_rd(f7t0:f7t1)));
 f7names = {'AU_I_DEP_GAP',idep; 'AU_DEP_INC_GAP',depi; 'AU_BLR_HAT',blr; 'AU_MAPI_HAT',mapi; ...
            'AU_MAPU_HAT',mapu; 'AU_DY_BAR_GAP',dyb; 'AU_TO_GAP',tog; 'AU_D2Y_GAP',d2y; ...
            'AU_WT_H_REAL_GAP',wth; 'AU_TR_H_REAL_GAP',trh; 'AU_PROP_H_REAL_GAP',prh; ...
@@ -691,6 +734,11 @@ end
 dbase.res_AU_D2Y = dseries(m1a_rd, dbase.dates(1), 'res_AU_D2Y'); dbase.res_AU_DSR = dseries(m1a_rs, dbase.dates(1), 'res_AU_DSR');   % ROW SP.M1a
 dbase.res_AU_FW = dseries(m1a_rf, dbase.dates(1), 'res_AU_FW'); dbase.res_AU_WEALTH = dseries(m1a_rw, dbase.dates(1), 'res_AU_WEALTH');
 dbase.res_AU_TR_H = dseries(m1c_res, dbase.dates(1), 'res_AU_TR_H');   % ROW SP.M1c
+dbase.res_AU_I_DEP = dseries(m1d_ri, dbase.dates(1), 'res_AU_I_DEP'); dbase.res_AU_DEP_INC = dseries(m1d_rd, dbase.dates(1), 'res_AU_DEP_INC');   % ROW SP.M1d
+dbase.res_AU_TAU_G = dseries(m1b_rt, dbase.dates(1), 'res_AU_TAU_G'); dbase.res_AU_B_G = dseries(m1b_rb, dbase.dates(1), 'res_AU_B_G');   % ROW SP.M1b
+dbase.res_AU_W_G = dseries(m1b_rw, dbase.dates(1), 'res_AU_W_G');
+fprintf('fiscal ROW SP.M1b: government accounts on DATA -- residual mean/sd TAU_G %+.4f/%.4f B_G %+.4f/%.4f W_G (revaluations) %+.4f/%.4f\n', ...
+        mean(m1b_rt(e7t0:e7t1)), std(m1b_rt(e7t0:e7t1)), mean(m1b_rb(e7t0:e7t1)), std(m1b_rb(e7t0:e7t1)), mean(m1b_rw(e7t0:e7t1)), std(m1b_rw(e7t0:e7t1)));
 
 % ⭐ CONTROLS C1/C2 — each must FAIL if the chain is inert (trap 21).
 f7c = @(nm) std(dbase.(nm).data(isfinite(dbase.(nm).data)));

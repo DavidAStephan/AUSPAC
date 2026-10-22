@@ -1,0 +1,29 @@
+SP.M1BD LIVE START 09:05:14 | record blob 488de49328a10b8e61b815e3d72e94c2e8199212 | swap total = 4096.00M  used = 2578.50M  free = 1517.50M  (encrypted)
+apply_SP_M1b: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+apply_SP_M1b: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.mod
+apply_SP_M1d: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/fiscal.m
+apply_SP_M10: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/dwelling.m
+apply_SP_M10: edited /Users/davidstephan/Documents/AUSPAC/auspac/aux/battery_key.py
+---- 09:05:14 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob 600dd3623c08d4f4aba12e52747d52f92c2b3f1b (clone 600dd3623c08d4f4aba12e52747d52f92c2b3f1b)
+fiscal ROW SP.M1a: household gaps on DATA -- residual mean/sd d2y -0.0002/0.0084 dsr -0.2138/1.2775 fw +0.0049/0.0207 wealth -0.0003/0.0228
+fiscal ROW SP.M1b: government accounts on DATA -- residual mean/sd TAU_G -0.0122/0.0149 B_G -0.0592/0.0174 W_G (revaluations) +0.0136/0.0745
+fiscal ROW SP.M1c: transfer income on DATA -- residual mean +0.0456 sd 0.0775
+fiscal ROW SP.M1d: deposits on DATA -- residual mean/sd rate -0.0406/0.0772 income +0.5831/0.6687
+---- 09:10:50 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=600dd3623c08d4f4aba12e52747d52f92c2b3f1b  generated=2026-10-22T09:10:55  head=fd9a137
+---- 09:10:55 recalibration (live) + Check RC
+  S5 PASS: MUP 0.00250907297924, terminal market demand gap x100 +0.003483
+CHECK RC: PASS -- calibration fresh (model 2ad9e9f7f99b, 2026-10-22 09:13:11): YUP -0.057047001924, NADD 0.000140605195821; terminal AU_Y_GAP -0.004380 %, AU_U_GAP -0.000537 pp
+---- 09:17:11 LANDING BATTERY SPM1BL1 | swap total = 4096.00M  used = 2601.38M  free = 1494.62M  (encrypted)
+BATTERY KEY 190ab627f1a996bf2d39f625d702204fd0d51b00 (256 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPM1BL1.keyfiles)
+  D0: OPEN -- 10 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 4 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+SP.M1BD LIVE END 10:29:49

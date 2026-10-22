@@ -861,3 +861,18 @@ Joint blob 488de49328a1.
 permanent commodity gain stays just above the plausibility ceiling (0.74 against 0.72), the open item of Amendment 35.
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open.
+
+## ✅ AMENDMENT 37 — 2026-10-22: THE GOVERNMENT ACCOUNTS, DEPOSITS AND THE HOUSE-PRICE HISTORY ON DATA (ROWS SP.M1b, SP.M1d, SP.M10); THE RECORD IS SPM1BL1 (register §1.-938..-944)
+
+**What changed.** Government net lending and net financial position are the ABS financial accounts, and transfers social assistance benefits, each against
+the model's steady states (R294/R295); three residuals carry, on history, discretionary transfers, the net lending the model's legs do not cover, and
+revaluations (183 shocks). The deposit rate is the Reserve Bank's three-month term deposit rate and deposit income the ABS interest-receivable ratio against a
+statistical trend (R296/R297). Before 2003 the house-price level follows the BIS index for Australia instead of an undocumented backcast (R298). Joint blob
+600dd3623c08.
+
+**Evidence.** All three rows passed the row screen; the landing battery SPM1BL1 found no kill.
+
+**Effects.** None on simulation properties beyond 0.01 in any class-table cell. The launch state moves: the government's net-worth gap +0.013 (was +0.056),
+the transfer gap −0.004 (+0.031), the house-price gap −0.109 (−0.072).
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open.

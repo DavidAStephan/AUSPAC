@@ -90,6 +90,7 @@ varexo
 	AU_YSTAR_NMK_G
 	AU_Y_GAP
 	res_AU_BLR
+	res_AU_B_G
 	res_AU_D2Y
 	res_AU_DEP_INC
 	res_AU_DSR
@@ -104,9 +105,11 @@ varexo
 	res_AU_NMK_RESID
 	res_AU_NMK_TREND
 	res_AU_PROP_H
+	res_AU_TAU_G
 	res_AU_TO
 	res_AU_TR_H
 	res_AU_WEALTH
 	res_AU_WT_H
+	res_AU_W_G
 	res_AU_YSTAR_NMK_G
 	res_fisc_taucit;

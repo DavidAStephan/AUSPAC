@@ -194,6 +194,9 @@ res_AU_PROP_H
 res_AU_DSR
 res_AU_FW
 res_AU_WEALTH
+res_AU_TAU_G
+res_AU_B_G
+res_AU_W_G
 res_AU_NMK_RESID       // M6 STAGE 8 B1 -- production's eps_y_nmk (au_pac.mod:2479)
 // ---- M6 STAGE 8 ITEM D: cross-block reads, resolved by the joint model exactly as
 // AU_YSTAR_L above. All five are built by blocks that run BEFORE fiscal in run_pilot.m
@@ -548,7 +551,9 @@ model;
   AU_TAU_G_GAP = (1 - au_rho_stab_1)*AU_TAU_G_GAP(-1)
                - au_tauG_ygap*AU_Y_GAP
                + au_rho_stab_2*AU_B_G
-               + au_rho_stab_1*au_kappa_wG_stab*AU_W_G_GAP(-1);
+               + au_rho_stab_1*au_kappa_wG_stab*AU_W_G_GAP(-1)
+  // ROW SP.M1b (register §1.-939, R295): discretionary transfers on history (the rule's residual); zero in simulation
+               + res_AU_TAU_G;
 
   // [S8] ⭐⭐⭐ GOVERNMENT NET LENDING (au_pac.mod:3248) — the row the driver's §3.1 names as
   // "the one thing to get right", and the SCC partner of [S7] and [S12].
@@ -601,7 +606,9 @@ model;
            + au_w_c*AU_TAU_GST_GAP
            + au_w_bG_payg*AU_TAU_PAYG_GAP
            + au_w_bG_cit*AU_TAU_CIT_GAP
-           + AU_REV_RES_GAP/100;
+           + AU_REV_RES_GAP/100
+  // ROW SP.M1b (register §1.-939, R294): the net lending the legs above do not cover, on history; zero in simulation
+           + res_AU_B_G;
 
   // [S9] households (au_pac.mod:3251). ⛔⛔⛔ STEP G4: this equation used to carry what STEP F
   // raised as G20's sibling -- "the SECOND G20-class 100x candidate, INSIDE b_H". ⭐ THE SEAM WAS
@@ -638,7 +645,9 @@ model;
   // ROW NL5-D1: the SS-rate erosion factor above [superseded: exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)*AU_W_G_GAP(-1)
   // + AU_B_G] is replaced by the ACTUAL nominal-GDP dilution AU_YEN(-1)/AU_YEN, SS path subtracted (deviation form):
   // w_t = w_ss + W_t, W_t = (w_ss+W_{t-1})*D_t - w_ss*D_ss + B_G_t.
-  AU_W_G_GAP = (au_w_G_ss + AU_W_G_GAP(-1))*AU_YEN(-1)/AU_YEN - au_w_G_ss*exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100) + AU_B_G;   // ROW NL5-D1: exact ratio, ACTUAL nominal-GDP dilution, SS path subtracted
+  AU_W_G_GAP = (au_w_G_ss + AU_W_G_GAP(-1))*AU_YEN(-1)/AU_YEN - au_w_G_ss*exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100) + AU_B_G
+  // ROW SP.M1b (register §1.-939, R294): revaluations and other flows (GFS stock-flow) on history; zero in simulation
+               + res_AU_W_G;   // ROW NL5-D1: exact ratio, ACTUAL nominal-GDP dilution, SS path subtracted
 
   [name='AU_W_H_GAP']
   AU_W_H_GAP = au_rho_wealth_smooth*AU_W_H_GAP(-1) + AU_B_H;

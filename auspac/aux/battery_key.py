@@ -44,6 +44,9 @@ PATTERNS = [
     'data/mining_investment_quarterly_cvm.csv', 'data/dwelling_data_quarterly.csv', 'data/au_domestic_deflators_q.csv',
     'data/wdr_observable_q.csv', 'data/sector_va_panel.csv', 'data/house_price_spliced_ext.csv', 'data/au_mortgage_rate_q.csv',
     'data/io_bridge_coefficients.csv', 'data/abs_rba/abs_5206_vol.csv', 'data/abs_bop_goods_exports_cvm_2026q2.csv',
+    # ROW SP.M10 (register §1.-943): EVERY data/*.csv -- the list above missed the files rows SP.H2..SP.M1d added for the blocks to read
+    # (household_bs_q, govt_accounts_q, deposits_q, house_price_q, ...), so a data-only change would not have re-keyed a battery.
+    'data/*.csv',
     'data/abs_labour_account_emp_by_division_q.csv',
     # baseline, calibration, launch helpers
     'auspac/parity/auspac_baseline.m', 'auspac/parity/rebase_calibration.txt', 'auspac/parity/shock_legs.m',

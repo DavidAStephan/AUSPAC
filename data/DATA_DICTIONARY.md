@@ -7,7 +7,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 
 | id | freq | source file (reader) | first..last observation | read by (dd side and builders) |
 |---|---|---|---|---|
-| `A83728647F` | Q | `abs_rba/abs_6432_643201.xlsx` (absxlsx) | 2011-07..2026-04 | `build_house_price_extended.m` |
+| `A83728647F` | Q | `abs_rba/abs_6432_643201.xlsx` (absxlsx) | 2011-07..2026-04 | `build_house_price_extended.m`, `build_house_price_q.py` |
 | `A2302887W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302888X` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302912L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
@@ -15,7 +15,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302916W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302919C` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `fiscal.m`, `prepare_household_income.m` |
 | `A2302924W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_household_bs_q.py`, `build_household_tax_rate.py`, `prepare_household_income.m` |
+| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_deposits_q.py`, `build_household_bs_q.py`, `build_household_tax_rate.py`, `prepare_household_income.m` |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m`, `prices.m` |
@@ -66,7 +66,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2304114F` | Q | `abs_rba/abs_5206_vol.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_l2_data_extras.m`, `prepare_trade_price_data.m` |
 | `A2304115J` | Q | `abs_rba/abs_5206_vol.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_l2_data_extras.m`, `prepare_trade_price_data.m` |
 | `A2304206R` | Q | `abs_rba/abs_5206_vol.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A83728455L` | Q | `abs_rba/abs_6416_rppi.csv` (abscol) | 2003-07..2021-10 | `build_house_price_spliced.m`, `prepare_l2_data_extras.m` |
+| `A83728455L` | Q | `abs_rba/abs_6416_rppi.csv` (abscol) | 2003-07..2021-10 | `build_house_price_q.py`, `build_house_price_spliced.m`, `prepare_l2_data_extras.m` |
 | `A84423043C` | M | `abs_rba/abs_6202_labour_force.xlsx` (absxlsx) | 1978-01..2026-07 | `build_labour_macro_series.py`, `make_manual_data.m` |
 | `A84423050A` | M | `abs_rba/abs_6202_labour_force.xlsx` (absxlsx) | 1978-01..2026-07 | `build_labour_macro_series.py`, `build_u_meas_rep_observable.m` |
 | `A84423047L` | M | `abs_rba/abs_6202_labour_force.xlsx` (absxlsx) | 1978-01..2026-07 | `build_labour_macro_series.py` |
@@ -181,8 +181,10 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `au_mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |
+| `deposits_q.csv` | `build_deposits_q.py` | `fiscal.m` |
 | `foreign_prices_q.csv` | `build_foreign_prices_q.py` | `mining.m` |
-| `house_price_spliced_ext.csv` | `build_house_price_extended.m` | `dwelling.m` |
+| `govt_accounts_q.csv` | `build_govt_accounts_q.py` | `fiscal.m` |
+| `house_price_q.csv` | `build_house_price_q.py` | `dwelling.m` |
 | `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |

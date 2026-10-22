@@ -19,7 +19,8 @@ states that every host's expectation reads, Section~\ref{sec:dd_expectations}) a
 sheet --- turnover, debt to income, debt service, deposit income and the net-equity wealth gap --- is built in the fiscal and
 financial blocks (Section~\ref{sec:dd_fiscal_monetary}); it is described here only in so far as it enters the two hosts. Its history is
 data: the debt-to-income, debt-service, financial-wealth and net-worth gaps are the Reserve Bank and ABS ratios less a statistical trend
-of their own data, and transfer income is real social assistance benefits (rows SP.M1a and SP.M1c); each law carries the gap to the
+of their own data, deposit income is household interest receivable in ratio to disposable income against the same kind of trend,
+and transfer income is real social assistance benefits (rows SP.M1a, SP.M1c and SP.M1d); each law carries the gap to the
 data in a residual on history that is zero in simulation.
 
 Table~\ref{tab:dd_households_notation} fixes the notation. Rate and inflation gaps are in per cent per quarter, so a 100 basis
@@ -367,7 +368,9 @@ $\theta_{uc},\ \theta_{stamp},\ \rho_{uc}$ & \texttt{au\_theta\_uc}, \ldots & 4,
 %% =========================================================================
 
 
-The dwelling block carries the house-price and user-cost chain. The real house-price gap is the accumulation of its change,
+The dwelling block carries the house-price and user-cost chain. Its history is the ABS residential property price index from 2003
+(extended past 2021 on the ABS mean dwelling price), back-chained before 2003 on the BIS index for Australia (row SP.M10); the gap
+is the CPI-deflated level less a linear trend over the window. The real house-price gap is the accumulation of its change,
 $ph_t = ph_{t-1} + \Delta ph_t$, and
 %
 \begin{align}

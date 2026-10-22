@@ -211,7 +211,10 @@ dbase.AU_UC_TREND = dseries(uc_tr, dbase.dates(1), 'AU_UC_TREND');
 % ⛔ AU_DLN_PH IS BUILT AS diff(AU_PH_GAP), NOT INDEPENDENTLY. AU_PH_GAP's equation is a
 % RESIDUAL-FREE identity, so the accumulation must hold to machine precision; building the
 % two separately is exactly how §6 trap 2 broke WALL 1 twice.
-ph_T   = auspac_cut(readtable(fullfile('..', '..', 'data', 'house_price_spliced_ext.csv')), 'house_price_spliced_ext.csv');   % E1 (register 1.-715)
+% ⭐ ROW SP.M10 (register §1.-942/-943, R298): the level is data/house_price_q.csv -- ABS 6416 RPPI + 6432 from 2003Q3, back-chained on the BIS
+% Australian residential property price index (Q:AU:N:628) before it (data/build_house_price_q.py). [superseded 2026-10-22, row SP.M10]
+% data/house_price_spliced_ext.csv, whose pre-2003Q3 segment was the undocumented data/house_price_history_long.csv.
+ph_T   = auspac_cut(readtable(fullfile('..', '..', 'data', 'house_price_q.csv')), 'house_price_q.csv');   % E1 (register 1.-715)
 ph_d   = datetime(ph_T.date);
 ph_q   = year(ph_d)*4 + floor((month(ph_d)-1)/3);            % integer quarter index
 ph_v   = log(ph_T.ph_spliced(:));
@@ -230,7 +233,7 @@ for t = 1:nT_hp
 end
 assert(sum(isfinite(ph_al)) > auspac_min_obs(100), ...   % E1 (register 1.-715): auspac_min_obs = 100 unless AUSPAC_DATA_END
     ['dwelling: the house-price join matched only %d of %d quarters from %s -- a DATE ' ...
-     'ALIGNMENT failure, not a data gap (the file carries 267 obs to 2026Q1).'], ...
+     'ALIGNMENT failure, not a data gap (the file carries 226 obs, 1970Q1 to 2026Q2).'], ...
     sum(isfinite(ph_al)), nT_hp, ph_ds);
 ph_cpi = log(dbase.AU_PQ.data);                               % AUSPAC's CPI == AU_PQ
 ph_re  = ph_al - ph_cpi;                                      % log REAL house price

@@ -138,7 +138,7 @@ gap and a stock leg written inside the smoothing:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_taug}
   \tau^G_t = (1-\rho_{s1})\,\tau^G_{t-1} - \alpha_{\tau G,y}\,\gap{y}_t + \rho_{s2}\,b^G_t
-    + \rho_{s1}\,\kappa_{wG}\,w^G_{t-1},
+    + \rho_{s1}\,\kappa_{wG}\,w^G_{t-1} + \varepsilon^{\tau G}_t,
 \end{equation}
 with $\rho_{s1}$ = \texttt{au\_rho\_stab\_1} $=0.1$, $\rho_{s2}$ = \texttt{au\_rho\_stab\_2} $=0.1$,
 $\alpha_{\tau G,y}$ = \texttt{au\_tauG\_ygap} $=0.05$ and $\kappa_{wG}$ = \texttt{au\_kappa\_wG\_stab}
@@ -151,14 +151,19 @@ quarter is $\rho_{s1}\kappa_{wG}=0.025$.  Government net lending, in ratio to qu
   b^G_t =& -s^{n}_{gx}\Bigl(\frac{G_t+I^G_t}{Y_t\,s^{r}_{gx}} - 1\Bigr) + \alpha_{bG,y}\,\gap{y}_t - \tau^G_t
     + w_c\,\tau^{GST}_t + w_{bG,payg}\,\tau^{PAYG}_t + w_{bG,cit}\,\tau^{CIT}_t + \frac{\mathit{rev}^{res}_t}{100} \\
   &+ \frac{\pi^{tar}_t + i_{ss} + tp_{ss} + i^{G}_t}{100}\,\bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t}
-    - w^G_{ss}\,\frac{\pi^{tar}_t + i_{ss} + tp_{ss}}{100}\,e^{-(\pi_{ss}+\pi^{tar}_t+\gamma_y)/100},
+    - w^G_{ss}\,\frac{\pi^{tar}_t + i_{ss} + tp_{ss}}{100}\,e^{-(\pi_{ss}+\pi^{tar}_t+\gamma_y)/100} + \varepsilon^{bG}_t,
   \end{aligned}
 \end{equation}
 and the net-worth gap accumulates it with the stock diluted by actual nominal GDP growth,
 \begin{equation}
   \label{eq:dd_fiscal_monetary_wg}
-  w^G_t = b^G_t + \bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t} - w^G_{ss}\,e^{-(\pi_{ss}+\pi^{tar}_t+\gamma_y)/100}.
+  w^G_t = b^G_t + \bigl(w^G_{t-1}+w^G_{ss}\bigr)\frac{Y^n_{t-1}}{Y^n_t} - w^G_{ss}\,e^{-(\pi_{ss}+\pi^{tar}_t+\gamma_y)/100} + \varepsilon^{wG}_t.
 \end{equation}
+On history the three carry the published accounts (row SP.M1b): net lending and the net financial position of general government (ABS 5232,
+net lending seasonally adjusted) and transfers as social assistance benefits, each in ratio to nominal GDP and against the model's steady
+states. The residuals $\varepsilon^{\tau G}$, $\varepsilon^{bG}$ and $\varepsilon^{wG}$ are zero in simulation; on history they carry discretionary
+transfers, the net lending the spending, interest and tax legs do not cover, and the revaluations and other flows that move the stock of
+financial wealth without a transaction.
 
 The spending term charges government consumption and investment in volumes against their launch
 volume share $s^r_{gx}$ = \texttt{au\_rs0} $=0.268$, scaled by the launch nominal share
@@ -363,7 +368,8 @@ weight $1-\omega_{lh}=0$ and is dropped.  The mortgage rate enters the user cost
 $(i^{lh}_t - 1.6674 - \pi^{e\!f\!f}_t)/100$ (Section~\ref{sec:dd_investment}) and the household
 debt-service ratio read by consumption (Section~\ref{sec:dd_households}).  The deposit-rate gap is a
 smoothed blend, at weight 0.7 on the cash-rate gap and 0.3 on the ten-year gap with persistence 0.8, and
-feeds the deposit-income offset in consumption.  The model carries no bank-rate complex beyond these two
+feeds the deposit-income offset in consumption. Its history is the Reserve Bank's advertised three-month term deposit rate (row SP.M1d), so the
+rate's moving spread to the cash rate sits in the history and in the law's residual.  The model carries no bank-rate complex beyond these two
 rates; corporate credit spreads and a leverage gap are computed but no live equation reads them.
 
 \subsubsection{The user cost of business capital}
