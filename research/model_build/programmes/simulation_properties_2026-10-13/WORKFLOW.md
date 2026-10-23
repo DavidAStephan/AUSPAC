@@ -79,3 +79,6 @@ the business-investment and import deflator LAWS (R282/R283, §1.-919).
 
 Each row: prereg (Tier 0 against the data with a control) → clone → row screen → live, batched landing battery → hand acts → register + Amendment → commit.
 A row whose data does not exist in `data/` starts with a data builder from RAW files (ABS for Australian series, FRED only for foreign).
+
+
+**2026-10-23 — SP phase close SPMC1** (register §1.-976): sealed by citation of SPM8L1; the ten PHASE examples and the full comparator re-run on the record 98161965063a. After SP.T1/SP.T2/SP.RS (R319–R321) no SP row is open.

@@ -3,11 +3,11 @@
 %% tables, regime-uniqueness certificates and the first version of this section are kept verbatim in
 %% appendix/reference/R11_properties.tex (Appendix~\ref{app:reference}).
 %% Sources (every number below is read from one of them; none is typed from memory):
-%%   auspac/probes/class_table_report.txt         standard shocks x {R0, MCE, HY}, class bands, INSIDE/OUTSIDE (the SPM4L1 battery, 2026-10-21, model 8a4325e931fd)
-%%   auspac/ledger/SPM4L1.done                    the record battery's scoreboard D0-D5 (landing tier, 2026-10-21)
-%%   auspac/probes/lr_neutrality_report.txt       LR1-LR5 at T = 200 (the SPM4L1 battery, model 8a4325e931fd)
-%%   auspac/probes/calibrated_leg_sensitivity_report.txt   the six calibrated legs at 0.5x / 2x (model 8a4325e931fd)
-%%   research/comparators/comparator_overlays_2026-09-29/SUMMARY_peaks.md and README.md   (overlay run on 77c2f1ad9268, the DB9C1 record, register §1.-780)
+%%   auspac/probes/class_table_report.txt         standard shocks x {R0, MCE, HY}, class bands, INSIDE/OUTSIDE (the SPM8L1 battery, 2026-10-23, model 98161965063a)
+%%   auspac/ledger/SPM8L1.done                    the record battery's scoreboard D0-D5 (landing tier, 2026-10-23; the close SPMC1 cites it)
+%%   auspac/probes/lr_neutrality_report.txt       LR1-LR5 at T = 200 (the SPM8L1 battery, model 98161965063a)
+%%   auspac/probes/calibrated_leg_sensitivity_report.txt   the six calibrated legs at 0.5x / 2x (model 98161965063a)
+%%   research/comparators/comparator_overlays_2026-09-29/SUMMARY_peaks.md and README.md   (overlay run on 98161965063a at the close SPMC1, register §1.-976)
 %%   research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/au_evidence.md   (Australian peers, Part A only)
 %%   auspac/scenario/README.md, auspac/scenario/out/EXAMPLE_* (model 77c2f1ad9268), auspac/scenario/out/PHASE_OC_* (model 77c2f1ad9268)
 %%   auspac/scenario/DISCLOSURES.txt (cited by line number), PRODUCTION_READY_DECLARATION_v3.md (Amendments 1-9)
@@ -378,7 +378,7 @@ The comparator-overlay exercise re-creates each published impulse-response figur
 vintages in the model's three regimes, at the paper's shock size and shape, holding the policy rule, the nominal exchange rate or the
 fiscal rule fixed wherever the paper holds them fixed, and overlays the model on the paper's digitised lines
 (\texttt{research/comparators/comparator\_overlays\_2026-09-29/}).  The overlays were regenerated on the record at the SP phase
-close (every batch in all three regimes, none empty or failed; register \S1.-889).  Table~\ref{tab:properties_dd_euro} collects the headline comparisons.
+close (every batch in all three regimes, none empty or failed; register \S1.-976).  Table~\ref{tab:properties_dd_euro} collects the headline comparisons.
 
 \begin{table}[htbp]
 \centering
@@ -389,40 +389,42 @@ close (every batch in all three regimes, none empty or failed; register \S1.-889
 \toprule
 \textbf{Experiment (paper and figure)} & \textbf{Paper} & \textbf{AUSPAC R0 / HY / MCE} \\
 \midrule
-$+100$ bp, rule on (ECB-(RE)BASE Figs 2--3) & backward $-0.68$; hybrid $-0.59$; full MCE $-0.37$ & $-0.28$ / $-0.34$ / $-0.33$ \\[0.2em]
-$+100$ bp, fiscal rule held (ECB-BASE Fig D.3) & $-0.53$ & $-0.28$ (R0) \\[0.2em]
-$+100$ bp, rule on (FR-BDF 2026 Fig 5.1.1) & VAR-based $-0.21$; hybrid $-0.34$; MCE $-0.28$ & $-0.28$ / $-0.34$ / $-0.33$ \\[0.2em]
-G $+1$\% of GDP, sustained, exchange rate held (ECB-(RE)BASE Fig 12) & backward $+1.22$; hybrid $+1.25$; full MCE $+1.19$ & $+1.24$ / $+1.24$ / $+1.28$ \\[0.2em]
-G $+1$\% of GDP, decaying 0.9, rates held (FR-BDF 2026 Fig 4.4.1) & $+0.85$ (FR-BDF 2019: $+1.15$) & $+1.14$ / $+1.14$ / $+1.16$ \\[0.2em]
-G $+1$\% of GDP for 16 quarters, rules held (ECB-MC Fig 13) & $+1.39$ to $+2.18$ by quarter 15 & $+1.24$ / $+1.24$ / $+1.29$ within two quarters \\[0.2em]
-World demand $+1$\% permanent (ECB-BASE Fig D.8) & $+0.18$ & $+0.15$ / $+0.15$ / $+0.17$ \\[0.2em]
-Term premium $+100$ bp, decaying 0.91 (FR-BDF 2026 Fig 4.2.1) & $-0.19$ & $-0.05$ / $-0.05$ / $-0.12$ \\[0.2em]
-Term premium $+100$ bp for 16 quarters (ECB-MC Fig 10) & $-0.39$ to $-0.54$ & $-0.09$ / $-0.09$ / $-0.21$ \\[0.2em]
+$+100$ bp, rule on (ECB-(RE)BASE Figs 2--3) & backward $-0.68$; hybrid $-0.59$; full MCE $-0.37$ & $-0.28$ / $-0.35$ / $-0.32$ \\[0.2em]
+$+100$ bp, fiscal rule held (ECB-BASE Fig D.3) & $-0.53$ & $-0.27$ (R0) \\[0.2em]
+$+100$ bp, rule on (FR-BDF 2026 Fig 5.1.1) & VAR-based $-0.21$; hybrid $-0.34$; MCE $-0.28$ & $-0.28$ / $-0.35$ / $-0.32$ \\[0.2em]
+G $+1$\% of GDP, sustained, exchange rate held (ECB-(RE)BASE Fig 12) & backward $+1.22$; hybrid $+1.25$; full MCE $+1.19$ & $+1.19$ / $+1.25$ / $+1.24$ \\[0.2em]
+G $+1$\% of GDP, decaying 0.9, rates held (FR-BDF 2026 Fig 4.4.1) & $+0.85$ (FR-BDF 2019: $+1.15$) & $+1.14$ / $+1.14$ / $+1.15$ \\[0.2em]
+G $+1$\% of GDP for 16 quarters, rules held (ECB-MC Fig 13) & $+1.39$ to $+2.18$ by quarter 15 & $+1.24$ / $+1.24$ / $+1.28$ within two quarters \\[0.2em]
+World demand $+1$\% permanent (ECB-BASE Fig D.8) & $+0.18$ & $+0.18$ / $+0.18$ / $+0.20$ \\[0.2em]
+Term premium $+100$ bp, decaying 0.91 (FR-BDF 2026 Fig 4.2.1) & $-0.19$ & $-0.03$ / $-0.03$ / $-0.08$ \\[0.2em]
+Term premium $+100$ bp for 16 quarters (ECB-MC Fig 10) & $-0.39$ to $-0.54$ & $-0.05$ / $-0.05$ / $-0.14$ \\[0.2em]
 Labour efficiency, phased in (FR-BDF 2019 Fig 5.2.7) & $+0.81$ at quarter 40 & $+0.77$ / $+0.77$ / $+0.77$ \\[0.2em]
-Value-added price $+1$\%, rates held (FR-BDF 2019 Fig 5.2.6) & $-0.47$ & $-0.14$ / $-0.14$ / $-0.13$ \\
+Value-added price $+1$\%, rates held (FR-BDF 2019 Fig 5.2.6) & $-0.47$ & $-0.12$ / $-0.12$ / $-0.12$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
 From \texttt{SUMMARY\_peaks.md} in the overlay folder (on the record); every model number is a difference from a
 no-shock path solved under the same conditioning.  ECB-MC's lines are its country models.  The overlay run is the full re-run at the SP phase
-close (record f81e1a31c3aa, register \S1.-889).
+close (record 98161965063a, register \S1.-976).
 \end{table}
 
-On the standard monetary experiment the model now lies just shallower than the ECB-(RE)BASE fan in every regime ($-0.28$ to $-0.34$
+On the standard monetary experiment the model now lies just shallower than the ECB-(RE)BASE fan in every regime ($-0.28$ to $-0.35$
 against $-0.37$ to $-0.68$), R0 well shallower than ECB-BASE's response with the fiscal rule held, and close to FR-BDF 2026 ($-0.21$
 to $-0.34$) since the business-investment rows SP.K4 to SP.K4b.  Year-ended CPI
-inflation, at $-0.09$ to $-0.13$ points on the record, lies at the shallow end of ECB-(RE)BASE's range of $-0.10$ to $-0.22$ and reaches a little
-beyond FR-BDF 2026's $-0.05$ to $-0.12$.  Consumption is larger than the class in the forward regimes ($-0.37$ per cent in MCE on the record against
+inflation, at $-0.09$ to $-0.12$ points on the record, lies at the shallow end of ECB-(RE)BASE's range of $-0.10$ to $-0.22$ and reaches a little
+beyond FR-BDF 2026's $-0.05$ to $-0.12$.  Consumption is larger than the class in the forward regimes ($-0.40$ per cent in MCE on the record against
 ECB-(RE)BASE's $-0.12$ to $-0.36$ and FR-BDF 2026's $-0.14$ to $-0.24$), and unemployment smaller ($+0.05$, $+0.10$ and $+0.06$ points in
 R0, MCE and HY against FR-BDF 2026's $+0.13$, $+0.22$ and $+0.17$), the two disclosed monetary legs of
 Section~\ref{sec:properties:monetary}.
 
 On fiscal policy the model is close to ECB-(RE)BASE's sustained multiplier and to FR-BDF 2019's transitory one, and exceeds
 FR-BDF 2026's.  Its multiplier peaks on impact and fades, whereas ECB-MC's country models build to between $1.4$ and $2.2$ by the fourth
-year of a sixteen-quarter expansion; that is the widest fiscal gap in the set.  Business investment falls on every fiscal figure on which
-the class has it rising, the cell already outside in Table~\ref{tab:s11:auspac_three_regime}.  World demand delivers less than the class,
-for the capacity reason given above.  The term-premium transmission is now well below the class: $-0.05$ to $-0.12$ against FR-BDF 2026's $-0.19$, and $-0.09$ to $-0.21$
-against ECB-MC's $-0.39$ to $-0.54$ (it was $-0.32$ to $-0.42$ before rows SP.K4 to SP.K4b; disclosure 42).  Phased-in productivity
+year of a sixteen-quarter expansion; that is the widest fiscal gap in the set.  Business investment rises on impact on every fiscal figure ($+0.7$ to $+0.9$ per cent) and then turns negative within a few years as
+the higher rate crowds it out, where the class has it rising; the standard-shock cell of Table~\ref{tab:s11:auspac_three_regime} lies inside
+its band.  On permanent world demand the model now matches ECB-BASE's $+0.18$ in R0 and HY ($+0.20$ in MCE), although on the class table's own
+world-demand shock it stays below the band, for the capacity reason given above.  The term-premium transmission is now well below the class: $-0.03$ to $-0.08$ against FR-BDF 2026's $-0.19$, and $-0.05$ to $-0.14$
+against ECB-MC's $-0.39$ to $-0.54$ (it was $-0.32$ to $-0.42$ before rows SP.K4 to SP.K4b, and $-0.05$ to $-0.12$ and $-0.09$ to $-0.21$ before the
+slower user cost of row SP.LA1; disclosure 42).  Phased-in productivity
 reaches $+0.77$ at quarter 40 against FR-BDF 2019's $+0.81$.  On a
 cost-push shock with rates and the nominal exchange rate held the model's GDP falls far less than FR-BDF 2019's and its unemployment falls
 where FR-BDF's rises, for the CES real-wage reason given above (disclosure 15); with the user cost's capital-gain smoother calibrated to
@@ -430,7 +432,7 @@ ECB-MC's value, the earlier investment swing on such shocks is gone (disclosure 
 
 An imported-fuel price shock is not the same object for an energy exporter as for the euro area: in the model it is the import-price
 and CPI channel alone, with commodity export prices unchanged.  On the record a ten per cent fuel-price rise held for eight quarters lowers
-consumption in every regime, by $0.039$ per cent at quarter 7 in R0 and HY and $0.046$ per cent at quarter 9 in MCE, through the
+consumption in every regime, by $0.039$ per cent at quarter 10 in R0 and HY and $0.043$ per cent at quarter 10 in MCE, through the
 import-price real-income channel; because real rates read headline inflation, the same shock with the nominal rate held still lifts
 dwelling investment (disclosure 11).
 
