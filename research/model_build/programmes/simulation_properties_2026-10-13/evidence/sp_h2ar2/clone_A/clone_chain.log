@@ -5,3 +5,103 @@ apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSP
 apply_SP_H2aR: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/imports.mod
 apply_SP_H2a: edited /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/prices.m
 apply_SP_H2a: wrote /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/spm3_clone/AUSPAC/auspac/blocks/h2a_pick.m
+financial ROW SP.H2a-R: relative price of capital trend -0.4194 %/q removed (AU_RPK_TR, -55.36 at launch)
+imports ROW SP.H2a-R: AU_RPM_E_GAP trend +0.006664 /q removed (+0.8796 at launch)
+imports ROW SP.H2a-R: AU_RPM_NE_GAP trend -0.005296 /q removed (-0.6990 at launch)
+prices ROW SP.H2a: business investment on DATA -- residual mean -1.543 sd 0.840 %/q
+prices ROW SP.H2a: dwellings on DATA -- residual mean +1.512 sd 1.280 %/q
+prices ROW SP.H2a: exports on DATA -- residual mean -0.934 sd 7.521 %/q
+prices ROW SP.H2a: imports on DATA -- residual sd non-fuel 1.634, fuel 3.459 %/q (law history replaced)
+PILOT GATE: ALL PASS
+  au_rkb_i10y              = +0.0464650417
+  au_rkb_ar_L1             = +0.8994902455
+  au_rkb_i10y    = +0.0464650417   se 0.017683   t    +2.63   SIGNIFICANT at |t| >= 2
+  au_rkb_ar_L1   = +0.8994902455   se 0.025226   t   +35.66   SIGNIFICANT at |t| >= 2
+  au_ecm_pac_m             = +0.0480000000   <- b0_m_ne, ported (ROW E1-m: joint OLS +0.0182, t 1.56 < 1.96)
+  au_m_pac_L1              = +0.0804000000   <- b1_m_ne, ported (ROW E1-m: OLS conditional on the held speed +0.1340, t 1.91 < 1.96)
+clone joint blob 3d18a03a2df0a8edac8d9ffae1aea66e67c1c1e7
+C1 var: added [] removed []
+C1 varexo: added ['AU_RPK_TR', 'AU_RPM_E_TR', 'AU_RPM_NE_TR'] removed []
+C1 parameters: added [] removed []
+C1: PASS
+CHECK H: PASS
+---- 20:37:10 ROW SCREEN (R284) in the clone
+ROW SCREEN SPH2AR2A START 10-23 20:37:10 | joint 3d18a03a2df0 | swap total = 4096.00M  used = 2839.25M  free = 1256.75M  (encrypt
+CHECK RC: PASS -- calibration fresh (model 5b4d1d1c34fd, 2026-10-23 20:39:40): YUP -0.151664540187, NADD 0.000193179878258; terminal AU_Y_GAP -0.000488 %, AU_U_GAP -0.002231 pp
+S3 recalibration: PASS (4m)
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          real_exchange_rate_pct       record   -0.0358  screen   -0.0272  MOVE
+  eps_eff_bar    real_exchange_rate_pct       record   +0.0329  screen   +0.0279  MOVE
+  eps_i          govt_consumption_pct         record   -0.0695  screen   -0.0770  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.0620  screen   -0.0692  MOVE
+  eps_pQ_nm      govt_consumption_pct         record   -0.0015  screen   -0.0018  MOVE
+  eps_pQ_nm      govt_investment_pct          record   -0.0038  screen   -0.0045  MOVE
+  eps_pQ_nm      imports_pct                  record   +0.0653  screen   +0.0586  MOVE
+  eps_pQ_nm      policy_rate_ann_pp           record   +0.0815  screen   +0.0905  MOVE
+  eps_pQ_nm      policy_rate_qtr_pp           record   +0.0204  screen   +0.0226  MOVE
+  eps_pibar_au   business_investment_pct      record   +1.1023  screen   +1.2323  MOVE
+  eps_pibar_au   consumption_pct              record   +0.2349  screen   +0.3277  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0432  screen   +0.0365  MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.1659  screen   +0.1427  MOVE
+  eps_pibar_au   dwelling_investment_pct      record   +0.3948  screen   +0.4654  MOVE
+  eps_pibar_au   exports_pct                  record   -0.0354  screen   -0.0277  MOVE
+  eps_pibar_au   govt_consumption_pct         record   +0.1001  screen   +0.1169  MOVE
+  eps_pibar_au   govt_investment_pct          record   +0.1236  screen   +0.1423  MOVE
+  eps_pibar_au   imports_pct                  record   -0.7139  screen   -0.6270  MOVE
+  eps_pibar_au   policy_rate_ann_pp           record   -0.4470  screen   -0.5180  MOVE
+  eps_pibar_au   policy_rate_qtr_pp           record   -0.1117  screen   -0.1295  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   +0.1238  screen   -0.1065  SIGN, MOVE
+  eps_pop_barB   cpi_inflation_yy_pp          record   -0.1293  screen   +0.1300  SIGN, MOVE
+  eps_s          consumption_pct              record   +0.1011  screen   -0.0722  SIGN, MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.0592  screen   -0.0850  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.1219  screen   +0.1811  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0305  screen   +0.0453  MOVE
+  eps_tot_perm   unemployment_gap_pp          record   -0.0536  screen   -0.0645  MOVE
+  eps_tot_perm   unemployment_rate_pp         record   -0.0536  screen   -0.0645  MOVE
+  eps_tp         business_investment_pct      record   -0.4371  screen   -0.1569  MOVE
+  eps_tp         consumption_pct              record   -0.0226  screen   -0.0109  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   +0.0102  screen   -0.0011  SIGN, MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0248  screen   -0.0043  MOVE
+  eps_tp         dwelling_investment_pct      record   -0.0091  screen   +0.0034  SIGN, MOVE
+  eps_tp         exports_pct                  record   +0.0156  screen   +0.0047  MOVE
+  eps_tp         gdp_pct                      record   -0.0405  screen   -0.0171  MOVE
+  eps_tp         govt_consumption_pct         record   -0.0182  screen   -0.0087  MOVE
+  eps_tp         govt_investment_pct          record   -0.0273  screen   -0.0116  MOVE
+  eps_tp         imports_pct                  record   -0.0986  screen   -0.0384  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0084  screen   -0.0036  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0021  screen   -0.0009  MOVE
+  eps_tp         real_exchange_rate_pct       record   -0.0032  screen   -0.0011  MOVE
+  eps_tp         unemployment_gap_pp          record   +0.0125  screen   +0.0030  MOVE
+  eps_tp         unemployment_rate_pp         record   +0.0125  screen   +0.0030  MOVE
+  eps_wdr        consumption_pct              record   -0.0140  screen   -0.0305  MOVE
+  eps_wdr        dwelling_investment_pct      record   -0.0332  screen   -0.0371  MOVE
+  eps_wdr        exports_pct                  record   +0.3473  screen   +0.3341  BAND in->OUT
+  eps_wdr        gdp_pct                      record   +0.0088  screen   +0.0144  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0059  screen   -0.0087  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0062  screen   -0.0092  MOVE
+  eps_wdr        policy_rate_ann_pp           record   +0.0135  screen   +0.0204  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   +0.0034  screen   +0.0051  MOVE
+R0 SCREEN DIFF: 5 sign, 1 band (0 in / 1 out), 50 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (6m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 185 PASS, 3 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_IB                   Q(T/2)   +0.016108  Q(T-40)   -0.030632  Q(T)   -0.013603    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.013603    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     Q(T/2)   -0.027245  Q(T-40)   -0.027930  Q(T)   -0.015597    FAIL MOVING HDEP
+   R0    eps_pibar_au   RER                     req  +0.000000  tol 0.010000   Q(T)   -0.015597    FAIL MOVING HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (7m)
+      witness AU_HH_COR    dust 0/0  E(T*) 4.727e-06 1.645e-06 2.067e-07  E(T*+60) 4.729e-06 1.657e-06 3.104e-07  rel move 3.340e-01  v2 2.193e-02
+      witness AU_IB_M      dust 0/0  E(T*) 1.617e-05 2.694e-06 5.654e-07  E(T*+60) 1.617e-05 2.689e-06 6.172e-07  rel move 8.396e-02  v2 3.204e-03
+      witness AU_IB_NM     dust 0/0  E(T*) 5.551e-05 1.990e-05 6.529e-06  E(T*+60) 5.551e-05 1.990e-05 6.468e-06  rel move 9.429e-03  v2 1.099e-03
+      witness AU_IH        dust 0/0  E(T*) 4.687e-06 6.406e-07 3.673e-07  E(T*+60) 4.687e-06 6.404e-07 3.694e-07  rel move 5.618e-03  v2 4.428e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.296e-05 4.141e-06 1.522e-06  E(T*+60) 1.296e-05 4.138e-06 1.496e-06  rel move 1.766e-02  v2 2.038e-03
+      witness AU_PQ_NM     dust 0/0  E(T*) 2.387e-07 1.018e-07 4.516e-08  E(T*+60) 2.387e-07 1.018e-07 4.547e-08  rel move 6.783e-03  v2 1.292e-03
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 3.55e-01 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 2.19e-02 (bar 1e-2) -- NOT INVARIANT, VOID
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did
+CHECK MF (MCE form): FAIL — S5 pf_termpe prose FAIL: S5g: prose says 15.268, model gives 9.989 (slowest of ALL ten au_ecm_pac_*, half-life in quarters) [S4 hybr
+ROW SCREEN SPH2AR2A: STOP at S6 PF gates (W3e) not ALL WALLS PASS -- 20:50:54
+SCREEN W3e:   WALL W3e : false
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 3.55e-01 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 2.19e-02 (bar 1e-2) -- NOT INVARIANT, VOID
+SP.H2aR2 A END 20:50:54

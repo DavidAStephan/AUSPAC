@@ -20,3 +20,29 @@ the record (98161965063a), `tools/sp_h2ar2_clone.sh`: A first; B only if A fails
   (the lesson of §1.-969: every printed FAIL row compared before the screen is passed).
 - A variant that passes the screen is brought to the principal with its numbers before any live chain (it lands only with a landing battery).
 No outcome is predicted.
+
+## Result (2026-10-23; register §1.-980) — evidence/sp_h2ar2/clone_A, clone_B — BOTH VARIANTS KILLED on W3e (the bar fixed above)
+| | A (IB + M) | B (IB only) | record |
+|---|---|---|---|
+| pilot / C1 / Check H | ALL PASS / PASS / PASS | ALL PASS / PASS / PASS | |
+| **W3e witness v2** (bar 1e-2) | **2.19e-2, VOID** | **2.15e-2, VOID** | 4.86e-3 |
+| truncation control | 0.355 fires | 0.174 fires | 0.175 fires |
+| failing host | AU_HH_COR (consumption) | AU_HH_COR | — |
+| user cost a_i (t) / ρ | 0.046 (2.63) / 0.899 | 0.046 (2.63) / 0.899 | 0.068 (3.88) / 0.891 |
+| imports EC / L1 | 0.048 / 0.0804 ported (t 1.56 / 1.91) | 0.0249 / 0.145 (R89) | 0.0249 / 0.145 |
+| YUP | −0.152 | −0.057 | −0.059 |
+| relative-price trends removed | RPK −0.419 %/q; RPM_NE −0.0053, RPM_E +0.0067 /q | RPK −0.419 %/q | |
+Reported: A's R0 panel flips the inflation-target shock's real exchange rate (+0.124 → −0.107) and the population and appreciation CPI/consumption
+signs; B's panel moves only magnitudes; the R0 LR mini rows are the record's open family (A fewer, B the same four). The failure is the same host
+as on 10-19 (consumption), now under witness v2: the consumption host's deep-tail envelope moves 2.2 % of its peak between T* and T* + 60 (bar 1 %).
+Nothing reached the live tree; the clone is back at the record.
+
+## Addendum A — SP.H2aR3, the Tier 0 diagnosis (RULING R324, register §1.-981), written before any run
+On the clone, variant B (IB only) re-applied, piloted and recalibrated as in the screen; its compiled `consumption_joint.mod` saved. **C0:** export +
+`run_pf_gates_only.m` on B reproduces the screen's witness v2 2.15e-2 (to 10 %; else the switch runs are not comparable and stop). Then SWITCHES, each
+alone on B: a GROUP of B's compiled parameters set back to the record's values (text substitution in the clone's `consumption_joint.mod`; B's data
+history, launch and calibration kept), then export + pf_gates only: **S-all** every parameter whose value differs (isolates the HISTORY / launch
+channel from the parameter channel); **S-rkb** the user-cost family `au_rkb_*`; **S-hpac** the minted PAC expectation vectors `h_pac_*` and
+`*growth_neutrality*`; **S-rest** the remaining differing parameters. Read-out per switch: the witness v2 and the consumption host's v2. Line (set
+now): a switch that brings the witness below 1e-2 names the channel; if S-all does not, the channel is the data history / launch state itself. No
+outcome predicted; nothing is applied to the live tree.
