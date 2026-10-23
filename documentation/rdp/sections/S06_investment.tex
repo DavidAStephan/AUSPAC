@@ -181,12 +181,13 @@ where $i^{10}$ is the ten-year yield gap (\texttt{AU\_I10Y\_GAP}: the belief-VAR
 the short rate plus the term premium), $\trend{\pi}_t - \pi_{ss} - \pi^{tar}_t$ is the inflation
 anchor's deviation from the effective target (the Fisher term), $rp^{k}$ is the relative price of
 capital goods, $cg^{k}$ the smoothed expected capital gain on them and $\tau^{cit}$ the
-corporate-income-tax gap (Section~\ref{sec:dd_fiscal_monetary}). The two coefficients that the
-data identify are estimated by OLS on the financial block's 1995Q1--2026Q2 range, on a history whose real
-rate is the Reserve Bank's ten-year indexed bond yield (row SP.M5; before it, the ten-year yield less
-realised inflation) and whose yield gap is measured against the cash-rate anchor plus the steady-state term premium
-(row SP.LA1): $a_i = 0.068$ (\texttt{au\_rkb\_i10y}, $t = 3.88$) and $\rho_r = 0.891$
-(\texttt{au\_rkb\_ar\_L1}, $t = 35.74$), a long-run gain of about $0.62$ on the ten-year yield (0.73 before row SP.LA1).
+corporate-income-tax gap (Section~\ref{sec:dd_fiscal_monetary}). The two remaining coefficients are
+CALIBRATED (row SP.H2aR4): $a_i = 0.068$ (\texttt{au\_rkb\_i10y}) and $\rho_r = 0.891$ (\texttt{au\_rkb\_ar\_L1}), a long-run gain of
+about $0.62$ on the ten-year yield --- the values estimated by OLS on the earlier history (real rate the ten-year indexed bond yield,
+row SP.M5; yield gap against the cash-rate anchor plus the steady-state term premium, row SP.LA1; $t = 3.88$ and $35.74$).  Since the
+business-investment deflator's history is the ABS implicit price deflator, whose relative price of capital trends down about 0.4 per cent
+a quarter, the same regression gives a wrong-signed rate leg ($-0.023$) and a model that fails the forward stability wall, so the
+coefficients are held at their earlier estimates and disclosed (disclosure 28).
 The other four are derived from the estimated persistence so that each long-run gain equals the
 reference's static Jorgenson coefficient: $a_\pi = 1-\rho_r = 0.109$ gives a gain of exactly one
 on the anchor, so a percentage point higher anchor lowers the real user cost one for one;
@@ -368,8 +369,8 @@ $\omega_h$ & \texttt{au\_binv\_hat\_w} & 1 & Imposed & --- \\
 unit labour & \texttt{au\_binv\_scale} & 1 & Imposed & --- \\
 \addlinespace[3pt]
 \multicolumn{5}{@{}l@{}}{\textit{User cost, equations~\eqref{eq:dd_investment_uc}--\eqref{eq:dd_investment_cg}}} \\
-$a_i$ & \texttt{au\_rkb\_i10y} & 0.068 & Estimated (OLS) & $t = 3.88$ against zero \\
-$\rho_r$ & \texttt{au\_rkb\_ar\_L1} & 0.891 & Estimated (OLS) & $t = 35.74$ against zero \\
+$a_i$ & \texttt{au\_rkb\_i10y} & 0.068 & Calibrated & earlier OLS ($t = 3.88$); on the data history $-0.023$ \\
+$\rho_r$ & \texttt{au\_rkb\_ar\_L1} & 0.891 & Calibrated & earlier OLS ($t = 35.74$); on the data history $0.928$ \\
 $a_\pi,\dots,a_{cit}$ & \texttt{au\_rkb\_*} & see text & Derived from $\rho_r$ & --- \\
 $\rho_{cg}$ & \texttt{au\_rho\_cg} & 0.975 & Calibrated (ECB-MC) & not identified \\
 $\delta$ & \texttt{au\_delta\_k} & 0.0134 & Ported & --- \\

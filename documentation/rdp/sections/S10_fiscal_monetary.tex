@@ -387,10 +387,11 @@ The financial-conditions chain ends in the user cost of non-mining business capi
 \end{equation}
 where $\mathit{rp}^k_t$ (\texttt{AU\_RP\_K}) is the relative price of capital goods and
 $\mathit{cg}^k_t$ (\texttt{AU\_CG\_K}) its smoothed expected capital gain.  The rate leg and the own lag
-are estimated on Australian data by OLS from 1995Q1, the real rate measured by the ten-year indexed bond yield
-(row SP.M5) and the yield gap against the cash-rate anchor plus the steady-state term premium (row SP.LA1):
-$\beta_{10}$ = \texttt{au\_rkb\_i10y} $=0.068$ ($t=3.88$) and $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1}
-$=0.891$ ($t=35.74$), a long-run gain on the ten-year yield of 0.62 (0.73 before row SP.LA1).  The reference's user cost read a weighted cost
+are calibrated at their OLS estimates on the earlier history (row SP.H2aR4; the real rate the ten-year indexed bond yield, row SP.M5,
+the yield gap against the cash-rate anchor plus the steady-state term premium, row SP.LA1):
+$\beta_{10}$ = \texttt{au\_rkb\_i10y} $=0.068$ ($t=3.88$ there) and $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1}
+$=0.891$, a long-run gain on the ten-year yield of 0.62.  On the business-investment deflator's data history the same regression
+turns the rate leg wrong-signed ($-0.023$), which the coefficient policy does not adopt.  The reference's user cost read a weighted cost
 of capital with weights of about 0.75 on the long rate and 0.25 on the cash rate; the estimated gain sits below the
 long-rate weight alone (block report).  The other coefficients are
 derived so that each long-run gain equals the reference's static identity: $\beta_f = 1-\rho_{kb} = 0.109$
@@ -419,7 +420,7 @@ evidence, not requirements: a response outside one is re-verified and disclosed,
 Response & Class band & R0 & MCE & HY \\
 \midrule
 \multicolumn{5}{l}{\emph{Policy rate $+100$\,bp for one quarter}} \\
-GDP (\%) & $-0.68$ to $-0.15$ & $-0.28$ & $-0.32$ & $-0.35$ \\
+GDP (\%) & $-0.68$ to $-0.15$ & $-0.28$ & $-0.33$ & $-0.35$ \\
 Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.10$ & $+0.06$ \\
 CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.09$ & $-0.12$ & $-0.12$ \\
 Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.21$ & $+0.44$ & $+0.47$ \\
@@ -432,20 +433,20 @@ Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.19$ & $+0.11$ \\
 Business investment (\%) & $0.58$ to $1.32$ & $+0.74$ & $+0.71$ & $+0.73$ \\
 CPI inflation, year-ended (pp) & $0.147$ to $0.445$ & $+0.21$ & $+0.20$ & $+0.19$ \\
 Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.17$ & $+0.24$ & $+0.16$ \\
-Ten-year yield (pp) & none & $+0.00$ & $+0.17$ & $+0.10$ \\
+Ten-year yield (pp) & none & $+0.00$ & $+0.16$ & $+0.10$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Term premium $+100$\,bp}} \\
-GDP (\%) & none & $-0.02$ & $-0.06$ & $-0.02$ \\
-Business investment (\%) & none & $-0.22$ & $-0.56$ & $-0.22$ \\
+GDP (\%) & none & $-0.02$ & $-0.07$ & $-0.02$ \\
+Business investment (\%) & none & $-0.22$ & $-0.57$ & $-0.22$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \parbox{0.92\linewidth}{\footnotesize Peak or trough over the simulation horizon; MCE is the class table's
-PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-23.}
+PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-24.}
 \end{table}
 
 \paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.28 per cent in R0,
-0.32 in MCE and 0.35 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.12 and 0.12
+0.33 in MCE and 0.35 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.12 and 0.12
 percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.06 in HY and
 0.10 in MCE, below the band's 0.11 in every regime;
 a monetary unemployment path is a lower bound (disclosure 1).  The R0 ten-year yield rises a quarter late
@@ -473,8 +474,8 @@ models carries an endogenous neutral rate --- ECB-BASE's is a calibrated constan
 and the class does not close such gaps quickly either.
 
 \paragraph{The term-premium shock.}  A 100 basis point term-premium rise moves the yield about one-for-one on impact
-and lowers business investment by about 0.22 per cent in R0 and HY and 0.56 in MCE, and GDP by about 0.02 and
-0.06 per cent; the class has no band for it.  The user cost passes less of the yield since rows SP.M5 and SP.LA1 (a
+and lowers business investment by about 0.22 per cent in R0 and HY and 0.57 in MCE, and GDP by about 0.02 and
+0.07 per cent; the class has no band for it.  The user cost passes less of the yield since rows SP.M5 and SP.LA1 (a
 long-run gain of 0.62, was 0.91 and then 0.73, and a slower adjustment), which lowers them by about half in R0 (business investment
 $-0.44$ per cent before row SP.M5; the 1.1 per cent this paragraph once quoted was older still).
 

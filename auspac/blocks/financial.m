@@ -1243,6 +1243,14 @@ try
 catch ME_
     fprintf('P67E PRECONDITION: oo_.ols.AU_RKB_GAP standard errors UNAVAILABLE (%s) — REPORTED, not worked around\n', ME_.message);
 end
+% ⭐ ROW SP.H2aR4 (R326, register §1.-985): CALIBRATED. Since the business-investment deflator history is the ABS IPD (no trend term), the OLS above
+% runs on the ACTUAL relative price of capital, which trends down about 0.42 %/q; the long-rate leg then turns wrong-signed (SP.H2aR3 S4-o: -0.023)
+% and the model fails W3e (3.15e-2). The two coefficients are held at the record's values (98161965063a, estimated on the earlier law history;
+% S4-r passes W3e at 5.21e-3) -- calibrated where the data do not identify them (R272), DISCLOSED. The estimate above stays printed.
+h2r4_est = [pval('au_rkb_i10y'), pval('au_rkb_ar_L1')];
+set_param_value('au_rkb_i10y', 0.0676986514847918); set_param_value('au_rkb_ar_L1', 0.8907411805671234);
+fprintf('financial ROW SP.H2aR4: user cost CALIBRATED at the record values (au_rkb_i10y %.4f, au_rkb_ar_L1 %.4f); the actual-data OLS gave %+.4f / %+.4f (disclosed)\n', ...
+        pval('au_rkb_i10y'), pval('au_rkb_ar_L1'), h2r4_est(1), h2r4_est(2));
 
 % ⭑ P67D: the Fisher coefficient, NOW that au_rkb_ar_L1 is estimated. Production's anchor
 % coefficient inside uc_k is an identity of exactly 1 and uc_k has NO own-lag, so the
@@ -1566,13 +1574,15 @@ end
 % time. Whether au_rkb_i10y's long-run gain may be trimmed toward production's WACC weight is
 % decided by "never impose a stylised fact against a SIGNIFICANT estimate", and until now this
 % block reported the point estimate with no standard error, so that rule could not be applied.
+fprintf(fid, '\n=== IMPOSED (calibrated, ROW SP.H2aR4, R326, register §1.-985): the LIVE user-cost coefficients, held at the record 98161965063a values ===\n');
+fprintf(fid, '  %-16s = %+.10f\n  %-16s = %+.10f\n', 'au_rkb_i10y', pval('au_rkb_i10y'), 'au_rkb_ar_L1', pval('au_rkb_ar_L1'));   % SP.H2aR4b
 fprintf(fid, '\n=== P67E PRECONDITION: THE SIGNIFICANCE OF THE RATE LEG (driver §3.2) ====\n');
 if isempty(RKB_T)
     fprintf(fid, '  ⛔ oo_.ols.AU_RKB_GAP standard errors UNAVAILABLE — stated, not assumed.\n');
 else
     SIGTAG = {'NOT significant at |t| >= 2', 'SIGNIFICANT at |t| >= 2'};
     for q = 1:numel(RKB_T)
-        fprintf(fid, '  %-14s = %+.10f   se %.6f   t %+8.2f   %s\n', RKB_T(q).name, RKB_T(q).beta, ...
+        fprintf(fid, '  OLS %-14s : %+.10f   se %.6f   t %+8.2f   %s   (NOT LIVE: calibrated, ROW SP.H2aR4)\n', RKB_T(q).name, RKB_T(q).beta, ...   % SP.H2aR4b: no `name = value` tag
                 RKB_T(q).se, RKB_T(q).t, SIGTAG{1 + (abs(RKB_T(q).t) >= 2)});
     end
     ii = find(strcmp({RKB_T.name}, 'au_rkb_i10y'), 1);

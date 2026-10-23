@@ -828,6 +828,19 @@ end
 % ⭐ ROW 2.1 / §8.4: where the composite is not evaluable (its seed step and AU_PQ_NM's terminal
 % quarter) the recursion has nothing to stand on -- NaN, never a carried value (Check H's class).
 pib(~finm) = NaN; pibl(~finm) = NaN;
+% ⭐ ROW SP.H2a: DATA OVERLAY -- the 5206 total private business investment IPD (A2303710J); level re-accumulated from the same seed; residual = data
+% minus the law on data lags (the import composite Mp is already the data). [superseded 2026-10-19, row SP.H2a] the law with a zero residual.
+h2a_ib = h2a_pi('ipd_ib');
+assert(all(isfinite(h2a_ib(finm))), 'prices ROW SP.H2a: business-investment IPD missing inside the evaluable range');
+pib(finm) = h2a_ib(finm); h2a_res_ib = zeros(size(pib));
+for t = i0n+1:numel(Bq)
+    if finm(t)
+        pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
+        h2a_res_ib(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
+            + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1)));
+    end
+end
+fprintf('prices ROW SP.H2a: business investment on DATA -- residual mean %+.3f sd %.3f %%/q\n', mean(h2a_res_ib(finm)), std(h2a_res_ib(finm)));
 % ⭐ CONTROL A-C2 — the ECM gap is EXACTLY ZERO at the launch date. This is the test that the
 % launch-base normalisation argument in prices.mod [A2a] is right; if a raw index log level
 % had leaked in anywhere this is ~460, not ~0.
@@ -847,7 +860,7 @@ assert(ecm_rng > 1e-8, ...
 
 dbase.AU_PI_IB       = dseries(pib,     dbase.dates(1), 'AU_PI_IB');
 dbase.AU_P_IB_L      = dseries(pibl,    dbase.dates(1), 'AU_P_IB_L');
-dbase.res_AU_PI_IB   = dseries(zeros(size(pib)), dbase.dates(1), 'res_AU_PI_IB');
+dbase.res_AU_PI_IB   = dseries(h2a_res_ib, dbase.dates(1), 'res_AU_PI_IB');   % ROW SP.H2a: data minus the law
 dbase.AU_P_IB_STAR_L = dseries(pibstar, dbase.dates(1), 'AU_P_IB_STAR_L');
 % ======================================================================
 % ⭑⭑⭑ LADDER ROW 2.3a (2026-09-03) -- PRODUCTION'S HOUSING-INVESTMENT DEFLATOR FAMILY [IH].
@@ -1456,7 +1469,7 @@ for t = i0c+1:numel(Bq)
     end
     if finm(t) && finm(t-1) && isfinite(pibstar(t-1))
         chk_a4(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) ...
-                    + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1)));
+                    + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1))) - h2a_res_ib(t);   % ROW SP.H2a: + its residual
     end
 end
 for a6 = {{chk_a1,'AU_PQ_NM_CYC'}, {chk_a2,'AU_P_QNM_L'}, {chk_a3,'AU_P_IB_STAR_L'}, {chk_a4,'AU_PI_IB'}}

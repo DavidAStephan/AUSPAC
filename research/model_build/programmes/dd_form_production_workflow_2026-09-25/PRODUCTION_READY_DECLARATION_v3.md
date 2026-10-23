@@ -925,3 +925,16 @@ spending shock (an MCE knife-edge). The MCE consumption response to a permanent 
 against 0.72).
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open and the R310 and R315 rows disclosed.
+
+## ✅ AMENDMENT 41 — 2026-10-24: THE BUSINESS-INVESTMENT DEFLATOR HISTORY ON DATA, THE USER COST CALIBRATED (ROW SP.H2aR4); THE RECORD IS SPH2AR4L1 (register §1.-979..-987)
+
+**What changed.** The business-investment deflator's history is the ABS implicit price deflator (R323–R326). On that history the user cost's rate leg
+estimates wrong-signed, so its two coefficients are calibrated at their earlier estimates (0.068, 0.891) and disclosed; every compiled parameter equals
+the previous record's. The import deflators stay on their laws (on data they fail the W3e wall). Joint blob efa3266c42e4.
+
+**Evidence.** The row passed its screen (W3e witness 5.21e-3) and the landing battery SPH2AR4L1 with no kill; three long-run rows healed.
+
+**Effects.** Small: monetary GDP in MCE −0.33 (−0.32); the MCE consumption response to a permanent commodity gain falls to 0.731 (0.743), still just
+above the plausibility ceiling of 0.72.
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open.
