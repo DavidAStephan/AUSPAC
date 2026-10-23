@@ -1,5 +1,5 @@
 AUSPAC wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-10-22 17:46:07
+run stamp: 2026-10-23 08:50:08
 estimation range: target/companion 1995Q1..2026Q2 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -9,10 +9,10 @@ encoding diverges the PF seed, and §1.-145 that the price block's pibar netting
 this block's pibar indexation. The architecture kept here is production's own.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  au_w_pac_L1              = +0.1400000000   <- CALIBRATED 0.14 (ROW SP.W1, R276; the ex-2020Q1-2021Q4 OLS +0.0712, t 0.88; full-sample +0.3906, t 4.88)
-  ANCHOR TEST au_w_pac_L1            native +0.071159  s.e. 0.081312  anchor +0.497900  t vs anchor  -5.25  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor at 5 %
+  au_w_pac_L1              = +0.1400000000   <- CALIBRATED 0.14 (ROW SP.W1, R276; the ex-2020Q1-2021Q4 OLS +0.0771, t 0.94; full-sample +0.3968, t 4.95)
+  ANCHOR TEST au_w_pac_L1            native +0.077114  s.e. 0.081778  anchor +0.497900  t vs anchor  -5.15  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor at 5 %
   au_w_anchor              = +0.7200000000   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%/q -> fraction]
-  au_w_index               = +0.1400000000   <- CALIBRATED at ECB-BASE's 0.14 (ROW SP.W1, R276: the OLS +0.1945, t 1.56, is not adopted), on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)
+  au_w_index               = +0.1400000000   <- CALIBRATED at ECB-BASE's 0.14 (ROW SP.W1, R276: the OLS +0.2080, t 1.67, is not adopted), on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)
   au_w_prod_sr             = +0.8600000000   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
   au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
   au_pi_ss                 = +0.6250000000   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)
@@ -22,7 +22,7 @@ this block's pibar indexation. The architecture kept here is production's own.
   au_g_km                  = +0.5508253677238478   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
   au_g_km                  = +0.5508253677238478   <- BGP2: AUSPAC's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-w) : true
-OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl 0.0550 held (closed): lag +0.071159 (t 0.88), T 118
+OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl 0.0550 held (closed): lag +0.077114 (t 0.94), T 118
   WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,
    -au_w_kappa*(AU_PV_U/100)) : true
   gamma_w = 0 in production (asserted) -> no price-indexation leg.
@@ -95,7 +95,7 @@ production's own, READ (printed WITHOUT "=" — not auspac parameters):
     AU_YHAT_US, AU_DPCOM. Movable mass on those shocks is 94.975%, not the static
     97.110% Sec0 computed off coefficient magnitude alone. The sd(AU_PV_U) figure
     below is a HISTORY statistic (all quarters) and is a DIFFERENT object.
-  sd(AU_PV_U) = 0.000691   sd(AU_U_GAP) = 0.8095   sd(AU_YHAT_NM) = 0.011606
+  sd(AU_PV_U) = 0.000695   sd(AU_U_GAP) = 0.8095   sd(AU_YHAT_NM) = 0.011582
   C1 launch 1993Q2 (<= AU_U_GAP's own first-finite date + 4q)             : PASS
   C2 whole-series law sweep (13 lagged inputs, 1e-12, NaN pattern asserted) : PASS
   C3 sd(AU_PV_U) in (1e-8, 1) -- dead-channel / 100x-bridge guard         : true
@@ -133,17 +133,17 @@ production's own, READ (printed WITHOUT "=" — not auspac parameters):
   pv_u_gap_mce (row 4b-M6) and chi_i10y_pv (=0, register §1.-57) are UNTOUCHED.
 
 estimated (the wage norm — AUSPAC's own objects; production has no counterpart):
-  au_wage_tar_const        = -7.6671960647
-  au_w_o_drift             = +0.0085361784
-  au_w_o_ar_L1             = +0.0276464356
+  au_wage_tar_const        = -7.6664562042
+  au_w_o_drift             = +0.0083119693
+  au_w_o_ar_L1             = +0.0167955732
 
 imposed (disclosed):
   au_w_hom                 = +1.0000000000   (long-run homogeneity in the price level)
   au_w_prod_tr             = +1.0000000000   (long-run homogeneity in TREND labour productivity)
 
 AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const (production's ln_rw_level in
-logs, centred on the estimated norm). Launch value +0.03174; a zero cold init of its lag
-auxiliary kicks the host by au_w_rw_gap x |launch| = 9.52e-04 (the P53 class, SIZED: small).
+logs, centred on the estimated norm). Launch value +0.04490; a zero cold init of its lag
+auxiliary kicks the host by au_w_rw_gap x |launch| = 1.35e-03 (the P53 class, SIZED: small).
 
 THE LOOP, and where it is pinned:
   wage level EC 0.055000 + price EC 0.257700 -> the REAL wage gap is AR(1) with root 0.687300

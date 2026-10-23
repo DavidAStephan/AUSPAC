@@ -241,6 +241,7 @@ AU_SHE_M               // ROW NL6-C1b: nominal import share of GDP -- ditto (ide
 res_AU_TB_GAP
 res_AU_INC_OUT_GAP
 res_AU_NFA_GDP
+res_AU_NFA_BAR
 ;
 
 parameters
@@ -867,7 +868,9 @@ model;
   // ⭑ The (i_ss + tp_ss)/100 factor is PRODUCTION'S OWN visible bridge, ported unchanged.
   [name='AU_NFA_BAR']
   AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
-             - au_phi_fo*au_wqn_m*100*(AU_PCOM_AUD_BAR - au_pcom_aud_norm);   // ROW SP.H5: the A$ equilibrium commodity price
+             - au_phi_fo*au_wqn_m*100*(AU_PCOM_AUD_BAR - au_pcom_aud_norm)   // ROW SP.H5: the A$ equilibrium commodity price
+  // ROW SP.L4 (register §1.-967, R314): the anchor's history is the HP trend of the data's net foreign assets; this residual carries it, zero in simulation
+             + res_AU_NFA_BAR;
 
   // [H5] ⭑⭑⭑ LADDER ROW 3.7 (2026-09-12; rulings R32/R36) [superseded in part, ROW NL6-C1b (2026-09-26,
   // SPEC_NL6-C.md): AU_TB_GAP's bridge description two paragraphs down described the OLD LINEAR form

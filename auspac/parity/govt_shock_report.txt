@@ -1,5 +1,5 @@
 AUSPAC PARITY EXERCISE 3 — 1pp-of-GDP government spending shock (auspac-R0 vs certified ll R0)
-run stamp: 2026-10-22 17:48:10
+run stamp: 2026-10-23 08:52:04
 
 CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   yhat_au    peak  +0.5820 @Q5
@@ -8,25 +8,25 @@ CERTIFIED ll R0 (pin file, `1pp govt eps_g` section):
   ln_N       peak  +0.2740 @Q7
   pi_au      peak  -0.0039 @Q14
 
-shock: +1pp of GDP on government consumption = 0.0438 in log(G) at Q1
-       (government share of GDP at the launch point 2026Q3 = 0.2285, DERIVED)
+shock: +1pp of GDP on government consumption = 0.0437 in log(G) at Q1
+       (government share of GDP at the launch point 2026Q3 = 0.2287, DERIVED)
 horizon: 60 quarters from 2026Q3
 
 AUSPAC R0:
   leg        twin peak              certified peak         sign match
-  yhat_au    +1.199280 @Q2         +0.5820 @Q5        true
-  ln_C       +0.112411 @Q3         -0.3590 @Q13       false
-  ln_IB      +0.742146 @Q3         -0.4180 @Q14       false
-  ln_N       +0.356327 @Q10        +0.2740 @Q7        true
+  yhat_au    +1.192007 @Q2         +0.5820 @Q5        true
+  ln_C       +0.112209 @Q2         -0.3590 @Q13       false
+  ln_IB      +0.741127 @Q3         -0.4180 @Q14       false
+  ln_N       +0.357862 @Q10        +0.2740 @Q7        true
    ⚠ SIGN NOT SCORED: certified peak -0.0039 is below the harness floor 1e-02 — production says nothing happens, so this wall is DISARMED (row KE2, §1.-378)
-  pi_au      +0.064000 @Q3         -0.0039 @Q14       true
+  pi_au      +0.063339 @Q3         -0.0039 @Q14       true
 
 WALL G1 GDP RISES on a government spending increase : true
 WALL G2 the impact response satisfies the demand identity EXACTLY:
-        dY 7.067737 vs dC 0.095215 + dIB 0.629231 + dIH 0.082693 + dX -0.083059 - dM 0.820943 + dG 7.165555
-        + dIG 0.000000 + dIV_L -0.000954 + dC_RDEV 0.000000 (ROW SP.K4: the full identity; REST_DEM and res exogenous, unmoved)
-        |residual| = 1.261e-13 : true
-        impact multiplier dY/dG = 0.9863
+        dY 7.059781 vs dC 0.095180 + dIB 0.628476 + dIH 0.082638 + dX -0.082976 - dM 0.821141 + dG 7.158543
+        + dIG 0.000000 + dIV_L -0.000940 + dC_RDEV 0.000000 (ROW SP.K4: the full identity; REST_DEM and res exogenous, unmoved)
+        |residual| = 8.882e-15 : true
+        impact multiplier dY/dG = 0.9862
 
 --- ATTRIBUTION ---
 THE CROWDING-OUT LEGS ARE EXPECTED TO MISS ON SIGN, and it was written down before
@@ -43,9 +43,9 @@ freely estimated coefficients that come out close to production's (rho 0.9616 vs
 still miss.
 
 WHAT THE RULE ACTUALLY DOES HERE, MEASURED rather than asserted:
-  policy rate  AU_I_GAP   peak +0.042517 %/q @Q12
+  policy rate  AU_I_GAP   peak +0.042957 %/q @Q12
   long rate    AU_I10Y_GAP peak +0.000041 %/q @Q7
-  unemployment AU_U_GAP   peak -0.308768 pp  @Q2
+  unemployment AU_U_GAP   peak -0.309123 pp  @Q2
 The rule REACTS: unemployment FALLS and the policy rate RISES. ⭑ DERIVED from the three
 numbers above, never asserted — this sentence was hardcoded until M6 STAGE 3 and
 gate G4 falsified it while the numbers themselves stayed correct.

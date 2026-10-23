@@ -66,6 +66,7 @@ varexo
 	res_AU_I_LH
 	res_AU_I_US
 	res_AU_LEV
+	res_AU_NFA_BAR
 	res_AU_NFA_GDP
 	res_AU_PIBAR_US
 	res_AU_PI_US_GAP

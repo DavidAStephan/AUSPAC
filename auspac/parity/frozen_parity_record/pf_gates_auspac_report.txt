@@ -1,12 +1,12 @@
 AUSPAC PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,
 permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.
-run stamp: 2026-10-22 18:40:16
+run stamp: 2026-10-23 09:39:56
 
 R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.
 HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative. Trend-ON
 baseline (§1.-88); T = 200 (W1-W3d, legacy W3e ratio), W3E-R at T* = 320 (witness 380); coarse T_valid = 520; fine-Q59 caveat disclosed.
 
-SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 1.4e-07),
+SETUP: 6 PAC hosts, beta 0.9800; PESTAR at 2T = 400 (fp 2 iters, last move 1.6e-07),
 held fixed in every run below.
 
 W1 ZERO-PATH / GUESS-INDEPENDENCE (production R4's analogue — no steady state to
@@ -14,21 +14,21 @@ return to, so the portable content is that the no-shock solve is guess-independe
 and at the solver's floor). ⚠ RESTATED at §1.-88: a cold flat guess DIVERGES under
 the trend-ON default (measured), so the pair is two independent guess PROVENANCES
 (A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:
-  ramp-A solve: converged true, rel resid 1.94e-14 | chain-B (via T=100): true, 1.60e-14
-  (chain-B's T=100 warm seed: converged true, rel resid 1.63e-14 — P63: printed so a seed failure is not read as a grown-solve failure)
-  worst relative A-vs-B deviation over Q1-100 = 1.620e-13 (wall 1e-8) : true
+  ramp-A solve: converged true, rel resid 1.05e-14 | chain-B (via T=100): true, 1.41e-14
+  (chain-B's T=100 warm seed: converged true, rel resid 1.21e-14 — P63: printed so a seed failure is not read as a grown-solve failure)
+  worst relative A-vs-B deviation over Q1-100 = 2.130e-13 (wall 1e-8) : true
   (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)
 
 W2 JUMPER REVERSION — the ten PE_MCE states under the transitory +100bp monetary
 shock (production walls jumpers @Q395/T400; same late-window construction here):
   PE state                           peak |dev|   late |dev|   ratio      wall 1e-2
-  PE_MCE_AU_HH_COR                   4.641e-04    6.177e-07    1.331e-03  true
-  PE_MCE_AU_IB_M                     8.403e-04    5.775e-07    6.872e-04  true
-  PE_MCE_AU_IB_NM                    5.643e-04    7.497e-08    1.329e-04  true
-  PE_MCE_AU_IH                       1.191e-04    2.950e-08    2.476e-04  true
-  PE_MCE_AU_L_MKT                    4.325e-04    8.367e-08    1.935e-04  true
-  PE_MCE_AU_PQ_NM                    2.723e-05    1.129e-09    4.147e-05  true
-  consumption IRF: peak 0.4110%, |Q190| = 3.25e-03% (reported)
+  PE_MCE_AU_HH_COR                   4.575e-04    5.695e-07    1.245e-03  true
+  PE_MCE_AU_IB_M                     8.474e-04    4.968e-07    5.863e-04  true
+  PE_MCE_AU_IB_NM                    3.430e-04    5.147e-08    1.501e-04  true
+  PE_MCE_AU_IH                       1.189e-04    2.721e-08    2.288e-04  true
+  PE_MCE_AU_L_MKT                    3.971e-04    7.989e-08    2.012e-04  true
+  PE_MCE_AU_PQ_NM                    2.697e-05    5.023e-10    1.862e-05  true
+  consumption IRF: peak 0.4022%, |Q190| = 3.00e-03% (reported)
 WALL W2 : true
 
 W3 PERMANENT-SHOCK PARKING (+10% commodity level on res_AU_PCOM_BAR, the TREND residual since P63; parity 2's shock;
@@ -36,51 +36,51 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
   W3a permanent : |d(Q190) - shock| = 5.551e-17 (wall 1e-9) : true
   W3b parks FLAT: |d(Q190) - d(Q100)| = 0.000e+00 (wall 1e-9) : true
   W3c parks NONZERO (the LEVEL): |d(Q190)| = 0.0953 >= 0.5*shock 0.0477 : true
-  W3d mining long-run elasticity @Q190 = 0.9694 vs imposed theta_ibm = 0.9949 — REPORTED,
+  W3d mining long-run elasticity @Q190 = 0.9680 vs imposed theta_ibm = 0.9949 — REPORTED,
     not walled (slow EC: parity 2 needed Q346 for 5.4e-08 agreement; the transition
     is incomplete at Q190 by construction)
   W3d2 does the PERMANENT shock permanently change a target's DRIFT? (deviation in
   dTARGET, permanent-shock path minus control; a NEUTRAL model returns to ~0)
     host         d(dTGT) Q50   d(dTGT) Q100  d(dTGT) Q190  Q190/Q50
-    AU_HH_COR    -1.836e-05    -1.581e-05    -6.067e-09    0.000
-    AU_IB_M      -3.722e-06    -1.703e-05    1.266e-04     -34.019
-    AU_IB_NM     -8.047e-05    -5.639e-05    -1.823e-05    0.226
-    AU_IH        -1.016e-05    -4.532e-06    1.494e-07     -0.015
-    AU_L_MKT     3.146e-05     1.243e-05     1.613e-05     0.513
-    AU_PQ_NM     -1.219e-07    -1.830e-07    2.830e-07     -2.322
+    AU_HH_COR    -2.063e-05    -1.428e-05    4.933e-07     -0.024
+    AU_IB_M      -2.339e-06    -8.784e-06    1.304e-04     -55.737
+    AU_IB_NM     -5.918e-05    -4.920e-05    -1.751e-05    0.296
+    AU_IH        -9.548e-06    -4.273e-06    1.001e-07     -0.010
+    AU_L_MKT     2.500e-05     1.145e-05     1.548e-05     0.619
+    AU_PQ_NM     -1.393e-07    -1.449e-07    2.731e-07     -1.961
   W3d3 which FACTOR of the price target does it? (au_pq_ulc = 1, so the target's
   drift IS d(dlog AU_W) - d(dAU_PROD_TR), up to tw*d(dAU_PQ_HAT) at tw = 0.01)
     factor           Q50           Q100          Q190          Q190/Q50
-    d(dlog AU_W)     2.032e-05     1.233e-05     1.389e-05     0.684
+    d(dlog AU_W)     1.562e-05     1.091e-05     1.354e-05     0.867
     d(dAU_PROD_LAB)  0.000e+00     0.000e+00     0.000e+00     NaN
-    d(dAU_PQ_HAT)    -1.219e-05    -1.830e-05    2.830e-05     -2.322
-    d(dAU_PQ_O)      -1.776e-15    0.000e+00     0.000e+00     -0.000
+    d(dAU_PQ_HAT)    -1.393e-05    -1.449e-05    2.731e-05     -1.961
+    d(dAU_PQ_O)      -1.776e-15    0.000e+00     8.882e-16     -0.500
     CONTROL (row 11.14 identity): max |d(dAU_PQ_O)| = 1.776e-15 -- if this is not ~0, AU_PQ_O is not
       log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (its drift is au_piss_au/100 in both paths)
   W3d4 which TERM of the WAGE law diverges? (each term's own deviation, permanent
   minus control; the wage law is where W3d3 localised the non-neutrality)
     term                   Q50           Q100          Q190          Q190/Q50
-    AU_RW_L (the LEVEL)    2.072e-04     6.005e-04     8.294e-04     4.003
-      x -au_ecm_pac_w      -1.139e-05    -3.303e-05    -4.562e-05    4.003
-      -au_w_kappa*(AU_PV_U/100) 2.830e-05     4.259e-05     5.216e-05     1.843
-      au_w_anchor*PIBAR/100 3.175e-06     2.298e-06     2.155e-06     0.679
-      mspill bracket       -6.402e-06    -2.340e-06    3.708e-07     -0.058
+    AU_RW_L (the LEVEL)    3.089e-04     6.320e-04     8.454e-04     2.737
+      x -au_ecm_pac_w      -1.699e-05    -3.476e-05    -4.650e-05    2.737
+      -au_w_kappa*(AU_PV_U/100) 3.057e-05     4.342e-05     5.283e-05     1.728
+      au_w_anchor*PIBAR/100 2.863e-06     2.024e-06     2.104e-06     0.735
+      mspill bracket       -6.320e-06    -2.290e-06    3.707e-07     -0.059
   W3d5 the gap's FORCING: AU_N_LEVEL = log(AU_N) - AU_NSTAR_L, and its two halves
   (the U_GAP<->LFP_GAP loop root is 0.775, so a growing deviation must come from here)
     series                 Q50           Q100          Q190          Q190/Q50
-    AU_N_LEVEL (forcing)   7.326e-04     1.124e-03     1.379e-03     1.882
-      log(AU_L_MKT)        1.126e-03     2.072e-03     2.735e-03     2.429
+    AU_N_LEVEL (forcing)   7.962e-04     1.146e-03     1.397e-03     1.755
+      log(AU_L_MKT)        1.299e-03     2.117e-03     2.746e-03     2.114
       AU_NSTAR_L           0.000e+00     0.000e+00     0.000e+00     NaN
-      AU_L_TARGET          1.152e-03     2.199e-03     2.920e-03     2.535
-    AU_U_GAP (for scale)   -4.963e-02    -7.372e-02    -9.047e-02    1.823
+      AU_L_TARGET          1.352e-03     2.247e-03     2.931e-03     2.167
+    AU_U_GAP (for scale)   -5.340e-02    -7.516e-02    -9.162e-02    1.716
   W3d6 the EMPLOYMENT HOST, term by term -- which one carries a growing deviation?
     term                     Q50           Q100          Q190          Q190/Q50
-    ECM error (TGT - logN)   2.643e-05     1.271e-04     1.859e-04     7.033
-      x au_ecm_pac_l         1.331e-05     6.399e-05     9.358e-05     7.033
-    AU_YHAT_NM_DEM           1.165e-03     1.946e-03     2.789e-03     2.394
-      x au_l_ygap_sr         -4.616e-05    -7.710e-05    -1.105e-04    2.394
-    diff(log(AU_YER))        7.251e-05     1.962e-05     2.013e-05     0.278
-    PE_MCE_AU_L_MKT          3.087e-05     1.221e-05     1.583e-05     0.513
+    ECM error (TGT - logN)   5.347e-05     1.301e-04     1.848e-04     3.456
+      x au_ecm_pac_l         2.692e-05     6.550e-05     9.302e-05     3.456
+    AU_YHAT_NM_DEM           1.345e-03     1.959e-03     2.759e-03     2.051
+      x au_l_ygap_sr         -5.330e-05    -7.762e-05    -1.093e-04    2.051
+    diff(log(AU_YER))        6.634e-05     2.022e-05     2.022e-05     0.305
+    PE_MCE_AU_L_MKT          2.453e-05     1.124e-05     1.519e-05     0.619
     ⭑ The ECM error is the SYMPTOM (it is TARGET minus the diverging host). A term whose
     own deviation GROWS while the target's dies is the CAUSE.
     ⭑ log(AU_N) growing while AU_NSTAR_L is flat = the PAC host overshoots its target.
@@ -95,16 +95,16 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
   DIFFERENCE of two independently-built objects, and the HISTORY verdict does NOT
   transfer -- every g_j / g_qnm CONSTANT cancels in a deviation experiment (§1.-220).
     term                             Q50           Q100          Q190          Q190/Q50
-    au_w_qn_nm*log(AU_Q_NM) (DEMAND) 9.486e-04     1.168e-03     1.128e-03     1.189
-    - au_w_qn_nm*AU_QN_NM_L (POTL)   2.165e-04     7.777e-04     1.661e-03     7.672
-    = AU_YHAT_NM_DEM (the gap)       1.165e-03     1.946e-03     2.789e-03     2.394
+    au_w_qn_nm*log(AU_Q_NM) (DEMAND) 1.164e-03     1.296e-03     1.306e-03     1.122
+    - au_w_qn_nm*AU_QN_NM_L (POTL)   1.808e-04     6.630e-04     1.453e-03     8.038
+    = AU_YHAT_NM_DEM (the gap)       1.345e-03     1.959e-03     2.759e-03     2.051
     FLOWS -- a LEVEL deviation can only grow while its FLOW deviation is NON-ZERO:
     flow                             Q50           Q100          Q190          Q190/Q50
-    au_w_qn_nm*d(log AU_Q_NM)        1.115e-05     -1.130e-06    1.518e-05     1.362
-    au_w_qn_nm*d(AU_QN_NM_L)         -8.184e-06    -1.257e-05    -6.534e-06    0.798
-    d(AU_YHAT_NM_DEM)                1.933e-05     1.144e-05     2.172e-05     1.123
-    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 9.311e-16
-    NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = 2.198e-03 -- MUST be >> the
+    au_w_qn_nm*d(log AU_Q_NM)        5.765e-06     -6.640e-07    1.495e-05     2.594
+    au_w_qn_nm*d(AU_QN_NM_L)         -7.214e-06    -1.091e-05    -5.911e-06    0.819
+    d(AU_YHAT_NM_DEM)                1.298e-05     1.025e-05     2.087e-05     1.608
+    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 1.056e-15
+    NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = 2.168e-03 -- MUST be >> the
       line above, or the identity test has no power and neither does the split.
     au_theta_dem = 0.0 (LOCKED, Check A / §1.-220) -- the demand EC leg is INERT here
     ⭑ DEMAND term grows while POTENTIAL dies = the expenditure accumulator never stops,
@@ -116,21 +116,21 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
   deviations; after a PERMANENT LEVEL shock every one must die. A leg that does not is a
   component whose GROWTH RATE is permanently changed. (g_j and g_qnm CONSTANTS cancel.)
     leg                                Q50           Q100          Q190          Q190/Q50
-    CONSUMPTION w_c*m_cnr*dln_c        -7.440e-07    -3.057e-06    1.733e-06     -2.329
-      rent w_c*s_crent*(dm)*K_DW_USE   -5.973e-07    -3.978e-07    -5.537e-07    0.927
-    BUS INV w_ib*m_ib*(dln_ib-wm*dib_m) -5.815e-06    -4.044e-06    8.449e-07     -0.145
-      mining capex w_ib*phi*w_ib_m*dib_m 4.385e-07     -2.883e-07    1.936e-06     4.415
-    DWELLINGS w_ih*m_ih*dln_ih         -6.897e-07    -1.418e-07    8.113e-08     -0.118
-    GOVT CONS w_gc*m_g*dln_g           2.553e-06     9.937e-07     -7.512e-08    -0.029
-    GOVT INV w_gi*m_gi*dln_ig          1.099e-06     1.503e-07     -4.630e-08    -0.042
-    EXPORTS w_x*m_xoth*dln_x           5.337e-05     1.793e-05     8.770e-06     0.164
-      res exp w_x*w_x_res*(dm)*X_RES_USE -2.745e-05    -9.497e-06    -1.280e-06    0.047
+    CONSUMPTION w_c*m_cnr*dln_c        -2.403e-06    -2.802e-06    1.813e-06     -0.755
+      rent w_c*s_crent*(dm)*K_DW_USE   -3.882e-07    -2.972e-07    -5.302e-07    1.366
+    BUS INV w_ib*m_ib*(dln_ib-wm*dib_m) -4.775e-06    -3.710e-06    8.110e-07     -0.170
+      mining capex w_ib*phi*w_ib_m*dib_m 4.479e-07     -1.498e-07    1.994e-06     4.451
+    DWELLINGS w_ih*m_ih*dln_ih         -5.937e-07    -1.157e-07    7.342e-08     -0.124
+    GOVT CONS w_gc*m_g*dln_g           2.545e-06     1.068e-06     -1.667e-08    -0.007
+    GOVT INV w_gi*m_gi*dln_ig          1.097e-06     1.958e-07     -2.541e-08    -0.023
+    EXPORTS w_x*m_xoth*dln_x           5.353e-05     1.828e-05     9.091e-06     0.170
+      res exp w_x*w_x_res*(dm)*X_RES_USE -2.709e-05    -9.476e-06    -1.365e-06    0.050
       ag exp w_x*w_x_ag_val*(dm)*X_AG_USE -0.000e+00    -0.000e+00    -0.000e+00    NaN
-    IMPORTS -phi_msub*w_m*(dln_m-absorp) -6.093e-06    -2.091e-07    2.628e-07     -0.043
+    IMPORTS -phi_msub*w_m*(dln_m-absorp) -1.437e-05    -1.765e-06    -4.611e-07    0.032
     theta_dem leg (LOCKED at 0)        -0.000e+00    -0.000e+00    -0.000e+00    NaN
-    = d(AU_Q_NM_DEM_L) (the flow)      1.607e-05     1.439e-06     1.167e-05     0.726
-    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 2.881e-15
-    NEGATIVE CONTROL (IMPORTS leg dropped): residual = 1.043e-04 -- MUST be >> the line
+    = d(AU_Q_NM_DEM_L) (the flow)      7.998e-06     1.226e-06     1.138e-05     1.423
+    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 3.367e-15
+    NEGATIVE CONTROL (IMPORTS leg dropped): residual = 7.055e-05 -- MUST be >> the line
       above, or the leg decomposition has no power.
     ⭑ A leg whose Q190 is at the solver floor has DIED and is innocent. The leg still
     carrying magnitude at Q190 is the component whose growth rate never returned.
@@ -141,20 +141,20 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
   so this attributes by COUNTERFACTUAL (one input permanent, the rest at control).
     channel                            Q50           Q100          Q190          Q190/Q50
     LABOUR only (AU_ELS_L)             0.000e+00     0.000e+00     0.000e+00     NaN
-    CAPITAL only (log AU_KB_NM)        -3.714e-04    -1.334e-03    -2.850e-03    7.672
+    CAPITAL only (log AU_KB_NM)        -3.101e-04    -1.137e-03    -2.492e-03    8.038
     WORLD CAP only (AU_WDR_*)          0.000e+00     0.000e+00     0.000e+00     NaN
       INTERACTION (nonlinear)          0.000e+00     0.000e+00     0.000e+00     NaN
-    = AU_QN_NM_L (reconstructed)       -3.714e-04    -1.334e-03    -2.850e-03    7.672
-    = AU_QN_NM_L (from the solve)      -3.714e-04    -1.334e-03    -2.850e-03    7.672
+    = AU_QN_NM_L (reconstructed)       -3.101e-04    -1.137e-03    -2.492e-03    8.038
+    = AU_QN_NM_L (from the solve)      -3.101e-04    -1.137e-03    -2.492e-03    8.038
     RAW dev(AU_ELS_L)                  0.000e+00     0.000e+00     0.000e+00     NaN
-    RAW dev(log AU_KB_NM)              -1.172e-03    -4.219e-03    -9.014e-03    7.694
+    RAW dev(log AU_KB_NM)              -9.463e-04    -3.476e-03    -7.619e-03    8.051
     RAW dev(AU_WDR_CAP)                0.000e+00     0.000e+00     0.000e+00     NaN
-    RAW dev(log AU_IB_NM) <- accumulates -3.413e-03    -7.772e-03    -1.088e-02    3.189
-    RAW dev(log AU_IB) total for scale 2.005e-02     1.644e-02     1.450e-02     0.723
-    RAW dev(log AU_IB_M) mining        9.223e-02     9.149e-02     9.240e-02     1.002
-    RAW dev(AU_Q_NM_DEM_L) target      1.224e-03     1.648e-03     1.682e-03     1.374
+    RAW dev(log AU_IB_NM) <- accumulates -2.869e-03    -6.454e-03    -9.254e-03    3.225
+    RAW dev(log AU_IB) total for scale 2.027e-02     1.725e-02     1.553e-02     0.766
+    RAW dev(log AU_IB_M) mining        9.133e-02     9.096e-02     9.226e-02     1.010
+    RAW dev(AU_Q_NM_DEM_L) target      1.535e-03     1.785e-03     1.849e-03     1.205
     CONTROL (CES reconstruction): max |recon - dev(AU_QN_NM_L)| = 2.665e-15
-    NEGATIVE CONTROL (au_ces_alpha forced to 0.5): residual = 3.051e-03 -- MUST be >> the
+    NEGATIVE CONTROL (au_ces_alpha forced to 0.5): residual = 2.462e-03 -- MUST be >> the
       line above, or the reconstruction is not reading the CES at all.
     au_ces_alpha = 0.3500  au_ces_sigma = 0.5366  au_kappa_xq = 0.2400  au_chi_wdrcap = 1.0
     ⭑ CAPITAL flat while demand parks 1.5e-03 = the accumulation chain does not transmit,
@@ -163,38 +163,38 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
     ⭑ ALL THREE flat = potential is exogenous to demand BY CONSTRUCTION, which is a
     SPECIFICATION verdict and not a coefficient one.
   LEGACY speed ratio (REPORTED since W3E-R; the pre-W3E-R wall was 5e-2 for ec >= 0.05) at T = 200:
-    AU_HH_COR    ec 0.1200 legacy speed ratio (REPORTED) T=200 2.158e-04 | T*=320 7.189e-03
-    AU_IB_M      ec 0.1269 legacy speed ratio (REPORTED) T=200 1.980e-02 | T*=320 2.701e-04
-    AU_IB_NM     ec 0.0700 legacy speed ratio (REPORTED) T=200 1.079e-01 | T*=320 7.874e-02
-    AU_IH        ec 0.0500 legacy speed ratio (REPORTED) T=200 6.450e-03 | T*=320 1.321e-02
-    AU_L_MKT     ec 0.5034 legacy speed ratio (REPORTED) T=200 1.879e-01 | T*=320 3.250e-02
-    AU_PQ_NM     ec 0.2577 legacy speed ratio (REPORTED) T=200 1.479e-02 | T*=320 2.244e-03
+    AU_HH_COR    ec 0.1200 legacy speed ratio (REPORTED) T=200 3.513e-04 | T*=320 6.421e-03
+    AU_IB_M      ec 0.1269 legacy speed ratio (REPORTED) T=200 2.042e-02 | T*=320 3.128e-05
+    AU_IB_NM     ec 0.0700 legacy speed ratio (REPORTED) T=200 1.156e-01 | T*=320 8.263e-02
+    AU_IH        ec 0.0500 legacy speed ratio (REPORTED) T=200 5.209e-03 | T*=320 1.325e-02
+    AU_L_MKT     ec 0.5034 legacy speed ratio (REPORTED) T=200 1.355e-01 | T*=320 2.268e-02
+    AU_PQ_NM     ec 0.2577 legacy speed ratio (REPORTED) T=200 1.511e-02 | T*=320 2.315e-03
   W3E-R NEUTRALITY: dg of each PAC host's TARGET, permanent minus control; windows M=Q96-105 L1=Q146-155 L2=Q196-205;
   W3E-R T* 320, witness 380; PASS iff max(rho1,rho2) <= 0.99288 (half-life 97 q; ruling R109)
-    AU_HH_COR    ec 0.1200 rho1 0.99078 rho2 0.98601 E(M) 1.654e-05 E(L1) 1.041e-05 E(L2) 5.147e-06 N2 c/E(L2) 3.397           PASS
-      witness AU_HH_COR    dust 0/0  E(T*) 1.654e-05 1.041e-05 5.147e-06  E(T*+60) 1.654e-05 1.042e-05 5.216e-06  rel move 1.316e-02  v2 4.148e-03
-    AU_IB_M      ec 0.1269 rho1 0.97855 rho2 0.97286 E(M) 1.857e-05 E(L1) 6.280e-06 E(L2) 1.586e-06 N2 c/E(L2) 0.654           PASS
-      witness AU_IB_M      dust 0/0  E(T*) 1.857e-05 6.280e-06 1.586e-06  E(T*+60) 1.857e-05 6.277e-06 1.566e-06  rel move 1.323e-02  v2 1.115e-03
-    AU_IB_NM     ec 0.0700 rho1 0.98159 rho2 0.97993 E(M) 6.091e-05 E(L1) 2.406e-05 E(L2) 8.729e-06 N2 c/E(L2) 0.176           PASS
-      witness AU_IB_NM     dust 0/0  E(T*) 6.091e-05 2.406e-05 8.729e-06  E(T*+60) 6.090e-05 2.405e-05 8.659e-06  rel move 8.060e-03  v2 1.146e-03
-    AU_IH        ec 0.0500 rho1 0.97736 rho2 0.97204 E(M) 5.013e-06 E(L1) 1.595e-06 E(L2) 3.864e-07 N2 c/E(L2) 0.603           PASS
-      witness AU_IH        dust 0/0  E(T*) 5.013e-06 1.595e-06 3.864e-07  E(T*+60) 5.013e-06 1.595e-06 3.856e-07  rel move 2.036e-03  v2 1.566e-04
-    AU_L_MKT     ec 0.5034 rho1 0.98136 rho2 0.98254 E(M) 1.365e-05 E(L1) 5.330e-06 E(L2) 2.209e-06 N2 c/E(L2) 0.140           PASS
-      witness AU_L_MKT     dust 0/0  E(T*) 1.365e-05 5.330e-06 2.209e-06  E(T*+60) 1.365e-05 5.328e-06 2.194e-06  rel move 6.973e-03  v2 1.121e-03
-    AU_PQ_NM     ec 0.2577 rho1 0.98455 rho2 0.98225 E(M) 1.963e-07 E(L1) 9.012e-08 E(L2) 3.681e-08 N2 c/E(L2) 0.369           PASS
-      witness AU_PQ_NM     dust 0/0  E(T*) 1.963e-07 9.012e-08 3.681e-08  E(T*+60) 1.963e-07 9.014e-08 3.700e-08  rel move 4.999e-03  v2 9.421e-04
-  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 5.52e-02 >= 2e-2 -- FIRES
-  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.15e-03 (bar 1e-2) -- INVARIANT
-  W3E-R K5a target = reconstruction 1.6e-14 (rel) -- PASS | K5a-neg (A$ term dropped) FIRES | K5a-idx (AU_IB_NM) FIRES
-  W3E-R K5 known root (commodity component of AU_IB_M's target) 0.90000 vs 0.90000 (max|dev AU_ELS_L| 0.0e+00) -- PASS | level-fed (arithmetic sanity) 0.99998 -- FIRES
+    AU_HH_COR    ec 0.1200 rho1 0.99071 rho2 0.98644 E(M) 1.505e-05 E(L1) 9.439e-06 E(L2) 4.768e-06 N2 c/E(L2) 2.992           PASS
+      witness AU_HH_COR    dust 0/0  E(T*) 1.505e-05 9.439e-06 4.768e-06  E(T*+60) 1.505e-05 9.447e-06 4.842e-06  rel move 1.509e-02  v2 4.855e-03
+    AU_IB_M      ec 0.1269 rho1 0.97389 rho2 0.94240 E(M) 9.792e-06 E(L1) 2.608e-06 E(L2) 1.343e-07 N2 c/E(L2) 7.860           PASS
+      witness AU_IB_M      dust 0/0  E(T*) 9.792e-06 2.608e-06 1.343e-07  E(T*+60) 9.792e-06 2.605e-06 1.106e-07  rel move 2.138e-01  v2 2.415e-03
+    AU_IB_NM     ec 0.0700 rho1 0.98350 rho2 0.98024 E(M) 5.233e-05 E(L1) 2.278e-05 E(L2) 8.399e-06 N2 c/E(L2) 0.457           PASS
+      witness AU_IB_NM     dust 0/0  E(T*) 5.233e-05 2.278e-05 8.399e-06  E(T*+60) 5.233e-05 2.277e-05 8.346e-06  rel move 6.354e-03  v2 1.013e-03
+    AU_IH        ec 0.0500 rho1 0.97830 rho2 0.97220 E(M) 4.697e-06 E(L1) 1.569e-06 E(L2) 3.831e-07 N2 c/E(L2) 0.750           PASS
+      witness AU_IH        dust 0/0  E(T*) 4.697e-06 1.569e-06 3.831e-07  E(T*+60) 4.697e-06 1.568e-06 3.822e-07  rel move 2.233e-03  v2 1.817e-04
+    AU_L_MKT     ec 0.5034 rho1 0.98196 rho2 0.98220 E(M) 1.247e-05 E(L1) 5.016e-06 E(L2) 2.043e-06 N2 c/E(L2) 0.044           PASS
+      witness AU_L_MKT     dust 0/0  E(T*) 1.247e-05 5.016e-06 2.043e-06  E(T*+60) 1.247e-05 5.014e-06 2.026e-06  rel move 8.334e-03  v2 1.355e-03
+    AU_PQ_NM     ec 0.2577 rho1 0.98835 rho2 0.98307 E(M) 1.514e-07 E(L1) 8.426e-08 E(L2) 3.589e-08 N2 c/E(L2) 1.740           PASS
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.514e-07 8.426e-08 3.589e-08  E(T*+60) 1.514e-07 8.428e-08 3.608e-08  rel move 5.527e-03  v2 1.317e-03
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 1.75e-01 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.86e-03 (bar 1e-2) -- INVARIANT
+  W3E-R K5a target = reconstruction 1.5e-14 (rel) -- PASS | K5a-neg (A$ term dropped) FIRES | K5a-idx (AU_IB_NM) FIRES
+  W3E-R K5 known root (commodity component of AU_IB_M's target) 0.90000 vs 0.90000 (max|dev AU_ELS_L| 0.0e+00) -- PASS | level-fed (arithmetic sanity) 0.99999 -- FIRES
   W3E-R NC4 (arithmetic sanity) synthetic permanent component: 6 of 6 scored hosts FAIL -- FIRES
-  W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho 1.00000 >= 0.999 -- FIRES; N2 c 2.372e-04
+  W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho 1.00000 >= 0.999 -- FIRES; N2 c 2.371e-04
   WALL W3e : true
 
 NEGATIVE CONTROLS (every wall seen firing somewhere):
   NC1 permanent AU_PCOM_L under W2's reversion criterion: ratio 1.000 > 1e-2 — FIRES : true
   NC2 transitory AU_PCOM_L under W3c's parks-nonzero: |d(Q190)| = 0.00e+00 < 0.0477 — FIRES : true
-  NC3 cold maxit-3 solve: rel resid 9.69e-01 >= 1e-10 — FIRES : true
+  NC3 cold maxit-3 solve: rel resid 9.84e-01 >= 1e-10 — FIRES : true
 
 
 PF GATES (auspac, §6.5 PF half): ALL WALLS PASS

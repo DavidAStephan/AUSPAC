@@ -1,5 +1,5 @@
 AUSPAC STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-10-22 17:45:36
+run stamp: 2026-10-23 08:49:39
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -42,7 +42,7 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   au_ces_alpha             = +0.3500000000
   au_delta_k               = +0.0134000000
   au_delta_h               = +0.0071800000
-  au_ces_gamma_l           = -2.4005844688
+  au_ces_gamma_l           = -2.3927108361
   sigma_nm and alpha_nm are the pair au_pac.mod:2480 writes into ln_QN_nm;
   sigma_ces = 0.5178 is a DIFFERENT object (the aggregate labour-FOC estimate)
   and is a comparator only. gamma is pinned by the wp1044 §3.1.2 normalisation
@@ -52,7 +52,7 @@ imposed (all five read from data/supply_calib.mat, written by build_dbase.m):
   CES identity re-derived on data before the model ran: max|diff| = 0.000e+00
 
 derived (ROW 11.27, the sector CES normalisation, from data/supply_calib.mat):
-  au_ces_kl0_nm            = -0.8569895495   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
+  au_ces_kl0_nm            = -0.7771822904   DERIVED: log(AU_KB_NM/AU_K) at the aggregate CES base quarter ibase
 
 estimated (dyn_ols): NOTHING. ⭑ M6 STAGE 3, GATE G4.
   The reduced-form Okun this block used to estimate is RETIRED. It was the
@@ -87,8 +87,8 @@ ported labour constants (every one READ from model_object.json, asserted 1e-12):
   au_lfpstar_rho           = +0.9700000000
   au_rho_ustar             = +0.9700000000
   au_u_star_ss             = +4.5000000000
-  au_alpha_h_y             = +0.0899677951   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t 1.98; t vs the retired 0.50 -9.00)
-  au_rho_h                 = +0.8214585718   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient +0.7215, t 11.89, plus the ported lambda 0.10)
+  au_alpha_h_y             = +0.0890902011   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t 1.96; t vs the retired 0.50 -9.04)
+  au_rho_h                 = +0.8221262213   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient +0.7221, t 11.91, plus the ported lambda 0.10)
   worst |auspac - production| over the seven = 0.000e+00  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)
 
 CONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:
@@ -148,12 +148,12 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
      put +0.1319 pp/q of pure drift into sector potential. P2 FAILED on that build.
   ⭑ S1 (PREREG_S1_WDR_SEAM.md): the rate is a SERIES so the projection can carry its
      own rate (auspac_baseline wdr_dedrift_mode) without touching this history constant.
-  P2  mean growth  AU_QN_NM_L +0.7525 %/q  vs  AU_YSTAR_L +0.7261 %/q  (|gap| 0.0265 pp)
-  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean +0.0028  min -0.0252  max +0.0432
+  P2  mean growth  AU_QN_NM_L +0.6634 %/q  vs  AU_YSTAR_L +0.7254 %/q  (|gap| 0.0620 pp)
+  P3  level wedge AU_YSTAR_L - AU_QN_NM_L: mean -0.0158  min -0.0568  max +0.0314
   ⛔ NOTHING READS AU_QN_NM_L YET. [superseded] NL7-F2 2026-09-27: AU_YHAT_NM_DEM (supply.mod) now reads it, M5 STEP B+C, 114/136 legs moved. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
 
-ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.850104e-03 (bar 1.469823e-04); K-ID 0.000e+00
+ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.846636e-03 (bar 1.469823e-04); K-ID 0.000e+00
   au_ldsh_c                = +0.5131994493   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
   au_ldsh_ibt              = +0.1515369763   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
   au_ldsh_ih               = +0.0544504983   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
@@ -163,7 +163,7 @@ ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-l
   au_ldsh_m                = +0.2418833931   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
   au_ldsh_ibm              = +0.0282318814   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
 
-ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 5.863e-16; arm L 2.057866e-01 (bar 1.090001e-01); launch seam S=-2.136348e-02 $bn = -3.054e-05 of GDP at 2026Q2
+ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 7.910e-16; arm L 2.132700e-01 (bar 1.090001e-01); launch seam S=-1.914504e-02 $bn = -2.737e-05 of GDP at 2026Q2
   au_od_rent               = +0.8115301169   DERIVED: dw_c/s_crent_val from data/io_bridge_coefficients.csv (ROW NL2-A3; C-A3-3a locks it to the identities value) -- printed AFTER it is set
 
 === M6 STAGE 7 STEP I: lfp_star_gap, dln_h_star ===
@@ -265,7 +265,7 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 5.863e-16; arm L 
   CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
   CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
   CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
-  CONTROL E-C5  (all three MOVE: std 4.1917e-03 2.3481e-03 1.1801e-02)      : PASS
+  CONTROL E-C5  (all three MOVE: std 4.1861e-03 2.3140e-03 1.1560e-02)      : PASS
   ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
   sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
   for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
@@ -293,7 +293,7 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 5.863e-16; arm L 
   needed the i0-1 seed for -- histories built by direct evaluation.
   CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
                  max|diff| = 1.388e-17, wall 1e-12)                       : PASS
-  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.769864e-02, floor 1e-6) : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.741685e-02, floor 1e-6) : PASS
   CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
   ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
   T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of

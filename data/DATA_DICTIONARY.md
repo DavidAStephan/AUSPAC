@@ -179,6 +179,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |
 | `au_industry_deflators_q.csv` | `build_industry_deflators_q.py` | `h2b_dwelling_overlay.m`, `prices.m` |
 | `au_mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
+| `bop_nfa_q.csv` | `build_bop_nfa_q.py` | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |
 | `deposits_q.csv` | `build_deposits_q.py` | `fiscal.m` |

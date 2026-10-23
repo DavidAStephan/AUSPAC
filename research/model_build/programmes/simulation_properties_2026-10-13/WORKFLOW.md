@@ -73,9 +73,9 @@ the business-investment and import deflator LAWS (R282/R283, §1.-919).
 | 9 | SP.M7 | US inflation and rates (laws on the US gap) | ✅ LANDED SPM5L1 (§1.-946..-951) |
 | 10 | SP.M2 | GST / CIT / property / stamp-duty gaps (AR laws or zero) | ✅ LANDED SPM2L1 (§1.-952..-960) |
 | 11 | SP.M6 | mining / non-mining business investment (Denton of annual 5204 on the 5625 capex indicator) | ⛔ KILLED at the pilot (R307 reconciliation: baseline unsolvable); CLOSED AS DATA, revisit in M8 (R309, §1.-957) |
-| 12 | SP.M8 | capital stocks (perpetual inventory from model flows, anchored once) + the M6 reconciliation (R309) | next |
+| 12 | SP.M8 | capital stocks (perpetual inventory from model flows, anchored once) + the M6 reconciliation (R309) | ✅ LANDED SPM8L1 (R311, R315; §1.-961..-969); the M6 reconciliation aborted again (M6R, §1.-963) |
 | 13 | SP.M9 | NAIRU, potential, efficiency (constructed; "data" here = a documented estimate) | ✅ U on data LANDED SPM2L1 (R308, R310; §1.-956..-960); NAIRU/potential/efficiency stay constructs |
-| — | L1–L7 | low-severity items (audit table) | after the M rows |
+| — | L1–L7 | low-severity items (audit table) | L1 (row SP.LA1) + L4 ✅ LANDED SPM8L1 (§1.-969); L2, L7 closed as data (§1.-964); L3, L5, L6 next (scoping) |
 
 Each row: prereg (Tier 0 against the data with a control) → clone → row screen → live, batched landing battery → hand acts → register + Amendment → commit.
 A row whose data does not exist in `data/` starts with a data builder from RAW files (ABS for Australian series, FRED only for foreign).

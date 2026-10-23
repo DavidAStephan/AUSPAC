@@ -33,9 +33,10 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % cut the host set from ten to six IN ONE COMMIT. Nothing re-read this paragraph for three
 % weeks; §1.-350's terminal-window probe is what finally compared it to the model.
 % ⭐ THE RE-PIN WAS A FACTOR-OF-THREE MOVE AT THE SLOW END, NOT A NUDGE: on today's parameters
-% a 14-quarter half-life needs ec = 0.028882, which is below EVERY live ec, and even across all
-% ten au_ecm_pac_* (four of which are no longer MCE hosts) the band tops out at 9.989 q. So the
-% old band cannot be recovered by a re-count of hosts — it needs the old SPEEDS.
+% a 14-quarter half-life needs ec = 0.028882, which is below every MCE HOST's ec; across all
+% ten au_ecm_pac_* (four of which are no longer MCE hosts) the band tops out at 15.268 q -- since ROW SP.M8 the IMPORTS
+% host, not an MCE host (au_ecm_pac_m 0.0249, adopted under R89 at t 1.96 on the re-anchored capital history; it was
+% 9.989 q [superseded 2026-10-22, row SP.M8]). So the old MCE band cannot be recovered by a re-count of hosts — it needs the old SPEEDS.
 % ⚠ SO THE DEFECT IS NOT A SLIP IN THE ARITHMETIC — IT IS THAT A CORRECT SENTENCE WENT ON
 % STANDING AFTER THE NUMBERS UNDER IT MOVED, which is the failure mode CLAUDE.md names as this
 % project's dominant one. That is why the replacement below is CHECKED rather than merely

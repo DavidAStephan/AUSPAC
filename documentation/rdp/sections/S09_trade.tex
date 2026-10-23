@@ -159,13 +159,12 @@ the weighted index returns about $1.59$, but the block report notes that this re
 gives a scale, not a test. The relative-price loadings are derived from the reference's import-price elasticities and the
 energy/non-energy weights: \texttt{au\_gamma\_m\_ne\_w} $= -0.818425$ and \texttt{au\_gamma\_m\_e\_w} $= -0.0095$. A dearer import
 lowers desired imports. The cyclical loading \texttt{chi\_m\_cyc\_w} $= 0.857633$ is the reference's cyclical import coefficient
-divided by the non-mining output weight, so that it applies to the non-mining demand gap. The speed \texttt{au\_ecm\_pac\_m} $= 0.048$ and the lag \texttt{au\_m\_pac\_L1} $= 0.0804$
-are ported. Both have anchor tests in the block report, by joint OLS in the equation's form over 1995Q1--2026Q2 ($T = 124$). For the
-speed the native estimate is $0.0222$ (s.e.\ $0.0119$), insignificant against zero ($t = 1.87$) and below the carried value with
-$t = -2.17$, so the data reject the carried speed at 5 per cent while not identifying a replacement under the project's adoption
-rule ($|t| \ge 1.96$ against zero). For the lag the native $0.149$ (s.e.\ $0.069$) cannot be distinguished from the carried value
-($t = +1.00$). The import speed is therefore one of the ported error-correction speeds the data reject
-(\texttt{KNOWN\_LIMITATIONS}; disclosure~30 for the PAC hosts). The target constant is estimated by OLS as a normalisation. Two
+divided by the non-mining output weight, so that it applies to the non-mining demand gap. The speed \texttt{au\_ecm\_pac\_m} $= 0.0249$ and the lag \texttt{au\_m\_pac\_L1} $= 0.145$
+are estimated by OLS in the equation's form over 1995Q1--2026Q2 ($T = 124$) and adopted under the project's rule ($|t| \ge 1.96$ against
+zero): the speed at $t = 1.96$ (s.e.\ $0.0127$), a knife-edge adoption, and the lag at $t = 2.09$. Neither can be distinguished from the
+carried values $0.048$ and $0.0804$ ($t = -1.82$ and $+0.93$ against them). The speed crossed the rule when the capital stocks were
+anchored to their own sector stocks (row SP.M8; it was $t = 1.85$ before) and is now the slowest of the ten PAC
+error-correction speeds (disclosure~28). The target constant is estimated by OLS as a normalisation. Two
 simplifications are disclosed: the energy import \emph{volume} is folded into one aggregate series, though energy and non-energy
 import \emph{prices} are separate and combine as $\pi^m_t = 0.95\,\pi^{m,ne}_t + 0.05\,\pi^{m,e}_t$ (Section~\ref{sec:dd_prices});
 and there are no within-component import intensities. The import price also enters household income. Since ruling R203 the
@@ -204,7 +203,11 @@ f_t = (1-\theta_{nfa})\, f_{t-1} + tb_t - io_t + \kappa_{rev}\bigl(\gap{s}_t - \
 \label{eq:dd_trade_nfa}
 \end{equation}
 %
-Its anchor (\texttt{AU\_NFA\_BAR}) moves with the commodity-price trend through the same foreign-ownership channel:
+On history (row SP.L4) the external accounts are ABS balance-of-payments data in per cent of quarterly GDP: $f_t$ is net foreign
+assets less their sample mean, its anchor their HP trend, and the trade and primary-income gaps the seasonally adjusted balances less
+their HP trends, so the exchange rate reads the cyclical deviation of net foreign assets from their trend (at launch about $-19$ per
+cent of quarterly GDP; before the row the gap was zero on history). Its anchor (\texttt{AU\_NFA\_BAR}) moves with the commodity-price
+trend through the same foreign-ownership channel, with a residual that carries the data's trend on history and is zero in simulation:
 %
 \begin{equation}
 \trend{f}_t = \trend{f}_{t-1}\Bigl(1 - \theta_{nfa} + \frac{\chi_{nfa}(i_{ss}+tp_{ss})}{100}\Bigr)
@@ -222,11 +225,13 @@ reference's NFA weight in the household wealth gap is a closed item at zero and 
 gross-national-income gap (\texttt{AU\_GNI\_GAP}) and the nominal trade-balance share (\texttt{AU\_TBN\_GDP}) are reported alongside.
 
 The long-run probe reports the NFA rows; for the permanent arms they are reports, not walls. After a transitory shock the ratio
-returns slowly: on a 10 per cent appreciation it is $-0.13$ per cent of GDP at $T/2$ and $-0.02$ at $T = 200$ in R0, which passes
-the probe's tolerance (disclosure~13 gives a half-life of about 30 quarters for these rows). On the policy-rate arm the MCE and HY
-rows lie outside the probe's tolerance at $T = 200$ (about $+0.18$ per cent of GDP) and are still moving. This is a standing open
-long-run row. A permanent 10 per cent rise in the commodity-price trend leaves the NFA ratio about 42 per cent of GDP lower at
-$T = 200$ in all three regimes, while the income-outflow gap settles near $+1.07$ per cent of quarterly GDP. By
+returns slowly: on a 10 per cent appreciation it is $-0.20$ per cent of GDP at $T/2$ and $-0.01$ at $T = 200$ in R0, which passes
+the probe's tolerance (disclosure~13 gives a half-life of about 30 quarters for these rows); on the policy-rate arm it is inside the
+tolerance at $T = 200$ in R0 and MCE and converging in HY ($-0.05$). After a temporary inflation-target shock the ratio is still
+$+0.75$ to $+0.79$ per cent of GDP at $T = 200$ in every regime and converging, a standing open long-run row that the slower
+import speed of row SP.M8 made slower (ruling R315). A permanent 10 per cent rise in the commodity-price trend leaves the NFA ratio
+about 33 to 34 per cent of GDP lower at $T = 200$ in all three regimes, while the income-outflow gap settles near $+0.84$ per cent of
+quarterly GDP. By
 equation~\eqref{eq:dd_trade_nfa}, the stock settles where $\theta_{nfa} f$ balances the trade and income gaps, so that size is the
 foreign-ownership leg divided by a slow error-correction rate. Because the baseline's nominal ratios drift, debt and NFA paths
 beyond about ten years are listed as not fit for use (disclosure~5; \texttt{KNOWN\_LIMITATIONS}).
@@ -258,8 +263,9 @@ inflation-differential loading \texttt{au\_s\_pi} $= 0.2$ is CALIBRATED (row SP.
 index the leg estimates at $-0.94$ ($t = -1.57$) and the reference's $+1$ is rejected; $0.2$ lies inside the estimate's 95 per cent
 interval and in the range where the exchange rate's responses to a productivity gain and to a cost-push shock both take the class's
 sign. The reference's $+1$ made a productivity gain appreciate the real rate. The NFA loading \texttt{au\_s\_nfa} $= 1.125\times10^{-4}$ is $1-\rho_s$ times $5.0\times10^{-4}$, the point estimate of
-the reference's direct comparator (a long-run loading of 0.050, standard error 0.050), CALIBRATED: the NFA gap is identically zero on the
-model's history, so its own data cannot identify the coefficient. The comparator's interval holds the reference's 0.084 and zero
+the reference's direct comparator (a long-run loading of 0.050, standard error 0.050), CALIBRATED: the NFA gap was identically zero on the
+model's history when the loading was set (row RI.J), so its own data could not identify the coefficient; since row SP.L4 the gap's history
+is data and the loading is kept. The comparator's interval holds the reference's 0.084 and zero
 as well; zero was measured and fails the long-run neutrality rows (register \S1.-801, row RI.J). The law has no long-rate leg: the reference's real long-rate differential was ported and reverted on two walls
 (register \S1.-417), so term-premium shocks barely move the currency (disclosure~24).
 

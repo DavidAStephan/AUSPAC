@@ -1,6 +1,6 @@
 AUSPAC imports — PRODUCTION'S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED
 final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host
-run stamp: 2026-10-22 17:46:08
+run stamp: 2026-10-23 08:50:09
 estimation range: target constant + free-elasticity pass 1995Q1..2026Q2
 
 WHY NOT A PAC HOST (imports.mod header): production's import equation (au_pac.mod:3016)
@@ -11,15 +11,15 @@ contemporaneous in the target, the output gap at (-1) — the old auspac target 
 index and read the gap contemporaneously.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  au_ecm_pac_m             = +0.0480000000   <- b0_m_ne, ported (ROW E1-m: joint OLS +0.0215, t 1.85 < 1.96)
-  ANCHOR TEST au_ecm_pac_m           native +0.021485  s.e. 0.011603  anchor +0.048000  t vs anchor  -2.29  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_m_pac_L1            native +0.147010  s.e. 0.069377  anchor +0.080400  t vs anchor  +0.96  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
-  au_m_pac_L1              = +0.0804000000   <- b1_m_ne, ported (ROW E1-m: OLS conditional on the held speed +0.1201, t 1.73 < 1.96)
+  au_ecm_pac_m             = +0.0248799320   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 1.96, T 124)
+  ANCHOR TEST au_ecm_pac_m           native +0.024880  s.e. 0.012679  anchor +0.048000  t vs anchor  -1.82  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> not distinguishable from the anchor
+  ANCHOR TEST au_m_pac_L1            native +0.145163  s.e. 0.069312  anchor +0.080400  t vs anchor  +0.93  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
+  au_m_pac_L1              = +0.1451629257   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 2.09, T 124)
   au_g_m                   = +0.5536810776   <- g_m (%/q; /100 in the fraction host)
   au_wm_ne                 = +0.9500000000   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)
   au_wm_e                  = +0.0500000000   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)
   PORT LANDED (live values equal the port struct to 1e-12; the speeds per ROW E1-m) : true
-OLS (ROW E1-m) -- joint: EC +0.021485 (t 1.85), lag +0.147010 (t 2.12); after the two-step: EC +0.021485 (t 1.85), lag +0.120148 (t 1.73); T 124
+OLS (ROW E1-m) -- joint: EC +0.024880 (t 1.96), lag +0.145163 (t 2.09); after the two-step: EC +0.024880 (t 1.96), lag +0.145163 (t 2.09); T 124
 
 derived (production arithmetic on READ values — the derivation is the tag):
   AU_G_IAD (history)       = +0.0075000000   = SUM_i w_iad_i*g_i/100, the index's steady HISTORY growth
@@ -27,10 +27,10 @@ derived (production arithmetic on READ values — the derivation is the tag):
                                the deviation-form iad leg: diff(AU_IAD_L) - AU_G_IAD)
 
 === THE FREE ESTIMATE ON THE RIGHT OBJECT (kept, §1.-78 doctrine) ======
-  au_m_abs FREE on the weighted index   = +1.616600  (OLS s.e. 0.018187, R2 0.984773)
-  IMPOSED (shipped)                     = +1.000000  (R2 0.842477)
-  gap                                   = +0.616600
-  R2 cost of the restriction            = -0.142296
+  au_m_abs FREE on the weighted index   = +1.558601  (OLS s.e. 0.017970, R2 0.985134)
+  IMPOSED (shipped)                     = +1.000000  (R2 0.868348)
+  gap                                   = +0.558601
+  R2 cost of the restriction            = -0.116786
   ⚠ THE STANDARD ERROR IS NOT A TEST (levels regression of one log I(1) series
     on another; printed as a scale, not as evidence). [stated]
 
@@ -84,9 +84,9 @@ THE ENERGY WEIGHT SET (au_pac.mod:2996 `iad_e`; AU_IAD_E_L in the dbase):
   driver held open as a possible DATA: row is an object this reads none of.
 
 estimated:
-  au_imp_tar_const         = -0.3453322570
-  au_m_o_drift             = +0.0069993822   (perceived law, standalone-only — not shipped)
-  au_m_o_ar_L1             = +0.2235697027   (perceived law, standalone-only — not shipped)
+  au_imp_tar_const         = -0.3262756562
+  au_m_o_drift             = +0.0073383694   (perceived law, standalone-only — not shipped)
+  au_m_o_ar_L1             = +0.2253091584   (perceived law, standalone-only — not shipped)
 
 imposed (disclosed):
   au_m_abs                 = +1.0000000000   (PRINCIPAL RULING — theory unit demand elasticity,

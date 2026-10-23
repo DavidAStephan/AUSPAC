@@ -3,6 +3,9 @@
 % (B) PERMANENT +1 % productivity: every sector's long-run deviation (the walls say GDP +1; does each INDUSTRY scale?).
 % (C) objects of later stages (nominal VA, shares, sector employment) are printed WHEN THEY EXIST in the compiled model.
 % CWD = auspac/model, called by name. ENV: SLP_T (default 200).
+% Every simulation goes through auspac_simul_bw (R180, the production backward route: the default solver, then the IR4 fallbacks on a
+% spurious trust-region stop). Since 2026-10-23 (SPM8L1, register §1.-968): the non-market leak arm stopped at errorcode 4 in period 118 under
+% a bare simul_backward_model call, for a perturbation as small as 1e-6, while the no-shock path solved.
 assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'sector_layer_probe: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root,'parity')); addpath(fullfile(root,'probes'));
 global M_ options_ %#ok<NUSED>
@@ -11,7 +14,7 @@ rep = fullfile(root,'probes','sector_layer_report.txt'); fid = fopen(rep,'w'); c
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 [initB, innov0B, exonB, lastB] = auspac_baseline(T);
-rs = (lastB+1):(lastB+T); sim0 = simul_backward_model(initB, T, innov0B);
+rs = (lastB+1):(lastB+T); sim0 = auspac_simul_bw(initB, T, innov0B);
 has = @(v) ismember(v, sim0.name); G = @(s,v) s{v}(rs).data;
 SEC = {'AU_Q_M','mining'; 'AU_Q_NM','market'; 'AU_Q_NMK','non-market'; 'AU_Q_DW','dwellings'; 'AU_Q_AG','agriculture'};
 DQ = [1 20 100 T]; yer = G(sim0,'AU_YER');
@@ -32,7 +35,7 @@ if has('AU_Q_WEDGE')
 end
 % ---- (B) permanent +1 % labour-augmenting productivity
 X1 = innov0B.data; ii = find(strcmp(exonB,'AU_EFF_L'),1); X1(:,ii) = X1(:,ii) + 0.01;
-sim1 = simul_backward_model(initB, T, dseries(X1, lastB+1, exonB));
+sim1 = auspac_simul_bw(initB, T, dseries(X1, lastB+1, exonB));
 fprintf(fid,'\n=== (B) PERMANENT +1 %% PRODUCTIVITY: deviation from the no-shock path, %%, at Q20 / Q100 / Q%d ===\n', T);
 L = [SEC(:,1)', {'AU_YER'}]; nm = [SEC(:,2)', {'GDP'}];
 for k = 1:numel(L)
@@ -42,7 +45,7 @@ end
 if has('AU_Q_WEDGE'), d = 100*(G(sim1,'AU_Q_WEDGE')./G(sim1,'AU_YER') - G(sim0,'AU_Q_WEDGE')./G(sim0,'AU_YER')); fprintf(fid,'%-12s %+9.4f %+9.4f %+9.4f   (pp of GDP)\n','wedge share', d([20 100 T])); end
 % ---- (B2) PERMANENT terms-of-trade rise: a one-quarter +0.10 on res_AU_PCOM_BAR, which the trend then CARRIES FOR EVER (the class table's eps_tot_perm)
 jt = find(strcmp(exonB,'res_AU_PCOM_BAR'),1); sim2 = [];
-if ~isempty(jt), X2 = innov0B.data; X2(1,jt) = X2(1,jt) + 0.10; sim2 = simul_backward_model(initB, T, dseries(X2, lastB+1, exonB)); end
+if ~isempty(jt), X2 = innov0B.data; X2(1,jt) = X2(1,jt) + 0.10; sim2 = auspac_simul_bw(initB, T, dseries(X2, lastB+1, exonB)); end
 % ---- (S2)/(S3) THE NOMINAL LAYER'S WALLS, when it exists
 SH = {'AU_SH_M','AU_SH_NM','AU_SH_NMK','AU_SH_DW','AU_SH_AG'}; SHE = {'AU_SHE_C','AU_SHE_IB','AU_SHE_IH','AU_SHE_G','AU_SHE_IG','AU_SHE_X','AU_SHE_M','AU_SHE_REST'};
 if all(cellfun(@(v) has(v), SH))
@@ -97,7 +100,7 @@ if has('AU_TLS')   % ROW IG2 (register 1.-539): since IG2 the discrepancy is set
     for k = 1:size(ARM,1)
         j = find(strcmp(exonB, ARM{k,1}), 1);
         if isempty(j), fprintf(fid,'LEAK %-11s ABSENT (%s is not an exogenous)\n', ARM{k,3}, ARM{k,1}); continue, end
-        X3 = innov0B.data; X3(1,j) = X3(1,j) + 0.01; s3 = simul_backward_model(initB, T, dseries(X3, lastB+1, exonB));
+        X3 = innov0B.data; X3(1,j) = X3(1,j) + 0.01; s3 = auspac_simul_bw(initB, T, dseries(X3, lastB+1, exonB));
         dq = G(s3,ARM{k,2}) - G(sim0,ARM{k,2}); dy = G(s3,'AU_YER') - yer; dsd = (G(s3,'AU_Q_WEDGE') - G(s3,'AU_TLS')) - sd0; sdmax = max(sdmax, max(abs((G(s3,'AU_Q_WEDGE') - G(s3,'AU_TLS'))./G(s3,'AU_YER')))); dtl = G(s3,'AU_TLS') - tl0;
         dall = zeros(T,1); for kk = 1:size(SEC,1), dall = dall + G(s3,SEC{kk,1}) - G(sim0,SEC{kk,1}); end
         du = G(s3,'AU_U_GAP') - G(sim0,'AU_U_GAP');

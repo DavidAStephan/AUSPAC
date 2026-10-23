@@ -351,7 +351,9 @@ of the impulse (financial block report), before the rule's feedback shortens the
 \end{equation}
 with $\rho_{tp}=0.8807$, $\beta_{2,tp}=0.3$ on the US term-premium gap (an autoregression at 0.9 moved only
 by its shock) and the domestic-cycle leg $\beta_{1,tp}=0$, all ported; the reference's zero is written out,
-so the premium moves only on its own or the foreign shock and is zero on history.  The yield is read by
+so the premium moves only on its own or the foreign shock and is zero on history.  On history the yield gap is
+the ten-year yield less the cash-rate anchor and the steady-state term premium of 0.3 per cent a quarter (row SP.LA1; before it,
+less its own sample mean), so it averages about $-0.25$ and is $-0.15$ at launch.  The yield is read by
 the user cost of business capital, the deposit rate and the sectors' asset rates; the exchange rate does
 not read it, so term-premium shocks barely move the currency (disclosure 24).
 
@@ -386,11 +388,12 @@ The financial-conditions chain ends in the user cost of non-mining business capi
 where $\mathit{rp}^k_t$ (\texttt{AU\_RP\_K}) is the relative price of capital goods and
 $\mathit{cg}^k_t$ (\texttt{AU\_CG\_K}) its smoothed expected capital gain.  The rate leg and the own lag
 are estimated on Australian data by OLS from 1995Q1, the real rate measured by the ten-year indexed bond yield
-(row SP.M5): $\beta_{10}$ = \texttt{au\_rkb\_i10y} $=0.242$ ($t=7.49$) and $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1}
-$=0.668$ ($t=16.07$), a long-run gain on the ten-year yield of 0.729.  The reference's user cost read a weighted cost
-of capital with weights of about 0.75 on the long rate and 0.25 on the cash rate; the estimated gain sits close to the
+(row SP.M5) and the yield gap against the cash-rate anchor plus the steady-state term premium (row SP.LA1):
+$\beta_{10}$ = \texttt{au\_rkb\_i10y} $=0.068$ ($t=3.88$) and $\rho_{kb}$ = \texttt{au\_rkb\_ar\_L1}
+$=0.891$ ($t=35.74$), a long-run gain on the ten-year yield of 0.62 (0.73 before row SP.LA1).  The reference's user cost read a weighted cost
+of capital with weights of about 0.75 on the long rate and 0.25 on the cash rate; the estimated gain sits below the
 long-rate weight alone (block report).  The other coefficients are
-derived so that each long-run gain equals the reference's static identity: $\beta_f = 1-\rho_{kb} = 0.332$
+derived so that each long-run gain equals the reference's static identity: $\beta_f = 1-\rho_{kb} = 0.109$
 gives a gain of exactly one on the anchor, and $\beta_{rp}$, $\beta_{cg}$, $\beta_{cit}$ are $(1-\rho_{kb})$
 times the reference's gains.  The capital-gain smoother is calibrated at 0.975, ECB-MC's coded value, as
 the data do not identify it (disclosure 10).\footnote{Ruling R152.}  Because the user cost reads the
@@ -416,70 +419,70 @@ evidence, not requirements: a response outside one is re-verified and disclosed,
 Response & Class band & R0 & MCE & HY \\
 \midrule
 \multicolumn{5}{l}{\emph{Policy rate $+100$\,bp for one quarter}} \\
-GDP (\%) & $-0.68$ to $-0.15$ & $-0.29$ & $-0.35$ & $-0.36$ \\
-Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.11$ & $+0.07$ \\
-CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.09$ & $-0.13$ & $-0.12$ \\
+GDP (\%) & $-0.68$ to $-0.15$ & $-0.28$ & $-0.32$ & $-0.35$ \\
+Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.05$ & $+0.10$ & $+0.06$ \\
+CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.09$ & $-0.12$ & $-0.12$ \\
 Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.21$ & $+0.44$ & $+0.47$ \\
-Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.89$ & $-0.96$ \\
+Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.90$ & $-0.97$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Government consumption $+1$ per cent of GDP}} \\
-GDP (\%) & $0.86$ to $1.24$ & $+1.20$ & $+1.20$ & $+1.19$ \\
+GDP (\%) & $0.86$ to $1.24$ & $+1.19$ & $+1.20$ & $+1.19$ \\
 Unemployment rate (pp) & $-0.44$ to $-0.19$ & $-0.31$ & $-0.32$ & $-0.31$ \\
-Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.18$ & $+0.11$ \\
-Business investment (\%) & $0.58$ to $1.32$ & $+0.74$ & $-0.70$ & $+0.73$ \\
+Consumption (\%) & $-0.75$ to $-0.24$ & $+0.11$ & $+0.19$ & $+0.11$ \\
+Business investment (\%) & $0.58$ to $1.32$ & $+0.74$ & $+0.71$ & $+0.73$ \\
 CPI inflation, year-ended (pp) & $0.147$ to $0.445$ & $+0.21$ & $+0.20$ & $+0.19$ \\
-Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.17$ & $+0.23$ & $+0.16$ \\
-Ten-year yield (pp) & none & $+0.00$ & $+0.16$ & $+0.10$ \\
+Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.17$ & $+0.24$ & $+0.16$ \\
+Ten-year yield (pp) & none & $+0.00$ & $+0.17$ & $+0.10$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Term premium $+100$\,bp}} \\
-GDP (\%) & none & $-0.03$ & $-0.08$ & $-0.03$ \\
-Business investment (\%) & none & $-0.33$ & $-0.74$ & $-0.33$ \\
+GDP (\%) & none & $-0.02$ & $-0.06$ & $-0.02$ \\
+Business investment (\%) & none & $-0.22$ & $-0.56$ & $-0.22$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \parbox{0.92\linewidth}{\footnotesize Peak or trough over the simulation horizon; MCE is the class table's
-PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-22.}
+PF column.  Source: \texttt{auspac/probes/class\_table\_report.txt}, run of 2026-10-23.}
 \end{table}
 
-\paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.29 per cent in R0,
-0.35 in MCE and 0.36 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.13 and 0.12
-percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.07 in HY and
-0.105 in MCE, below the band's 0.11 in every regime;
+\paragraph{The policy-rate shock.}  A one-quarter 100 basis point rise lowers GDP by about 0.28 per cent in R0,
+0.32 in MCE and 0.35 in HY, inside the band, and year-ended CPI inflation by about 0.09, 0.12 and 0.12
+percentage points, inside it.  Unemployment rises by about 0.05 percentage points in R0, 0.06 in HY and
+0.10 in MCE, below the band's 0.11 in every regime;
 a monetary unemployment path is a lower bound (disclosure 1).  The R0 ten-year yield rises a quarter late
 by about 0.21 points, inside its band and equal to the present-value loading on the rate's belief state,
 which moves one-for-one with the rate.  In MCE and HY the yield jumps on impact by about 0.44 and 0.47
 points, above the band by about 0.16 and 0.20 (the more persistent rule of row SP.M9), because it averages a persistent policy path
-(Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate appreciates by 0.50 to 0.96 per
+(Section~\ref{sec:dd_fiscal_monetary_tenyear}).  The real exchange rate appreciates by 0.50 to 0.97 per
 cent, inside its band.
 
 \paragraph{The government-spending shock.}  A rise in government consumption of 1 per cent of GDP raises GDP
-by about 1.00 per cent on impact in R0 and 1.20 per cent at the peak (MCE 1.20, HY 1.19), inside the band.
+by about 1.00 per cent on impact in R0 and 1.19 per cent at the peak (MCE 1.20, HY 1.19), inside the band.
 Unemployment falls by about 0.31 percentage points in R0 and HY and 0.32 in MCE, inside the band, half of
 it public-sector hiring (disclosure 15).  Consumption first rises, by about 0.11 per cent in R0 and HY and
-0.18 in MCE, and then dips below zero, short of the band's
+0.19 in MCE, and then dips below zero, short of the band's
 late trough: permanent income does not net government spending (disclosure 23).  The policy rate rises by
-0.16 to 0.23 points at an annual rate, below the band's lower edge of 0.22 in R0 and HY and inside it in MCE; the class
+0.16 to 0.24 points at an annual rate, below the band's lower edge of 0.22 in R0 and HY and inside it in MCE; the class
 table classifies this as the record's own shortfall, traced to the rule's unemployment input.  Business
-investment rises by about 0.74 per cent in R0 and 0.73 in HY, inside the band, and falls by about 0.70 per cent in MCE (before
+investment rises by about 0.74 per cent in R0, 0.71 in MCE and 0.73 in HY, inside the band (before
 row SP.K4 it fell in MCE and HY, and before row SP.K6b in MCE; at the records between rows SP.H2 and SP.M10 it fell in MCE
-again, the slower user cost of row SP.M5 restored the rise, and the more persistent policy rule of row SP.M9 removed it: an MCE
-knife-edge, disclosed).  A sustained rise leaves an output gap of about 0.56 points in R0
+again, the slower user cost of row SP.M5 restored the rise, the more persistent policy rule of row SP.M9 removed it and the
+record of rows SP.M8, SP.LA1 and SP.L4 restored it: an MCE knife-edge, disclosed).  A sustained rise leaves an output gap of about 0.56 points in R0
 at quarter 99, with the rate about 0.45 points higher, as the rule has no neutral-rate term (disclosure 7).
 
 \paragraph{The term-premium shock.}  A 100 basis point term-premium rise moves the yield about one-for-one on impact
-and lowers business investment by about 0.33 per cent in R0 and HY and 0.74 in MCE, and GDP by about 0.03 and
-0.08 per cent; the class has no band for it.  The user cost passes less of the yield since row SP.M5 (a
-long-run gain of 0.73, was 0.91, and a slower adjustment), which lowers them by about a quarter in R0 (business investment
-$-0.44$ per cent at the previous record; the 1.1 per cent this paragraph quoted was older still).
+and lowers business investment by about 0.22 per cent in R0 and HY and 0.56 in MCE, and GDP by about 0.02 and
+0.06 per cent; the class has no band for it.  The user cost passes less of the yield since rows SP.M5 and SP.LA1 (a
+long-run gain of 0.62, was 0.91 and then 0.73, and a slower adjustment), which lowers them by about half in R0 (business investment
+$-0.44$ per cent before row SP.M5; the 1.1 per cent this paragraph once quoted was older still).
 
 %% ============================================================================
 \subsection{Disclosed Limitations}
 \label{sec:dd_fiscal_monetary_limitations}
 
-The rule's long-run inflation response is below one, it has no neutral-rate term and it reads lagged gaps
+The rule's long-run inflation response is only just above one (1.08 since row SP.M9), it has no neutral-rate term and it reads lagged gaps
 (disclosures 19 and 33), so the model is not fit for scenarios about the rule, the neutral rate or the
 inflation target, and the tool refuses them.  The slack weight is a calibrated leg without a parameter-fan
-draw; at half and twice each calibrated leg the monetary GDP peak ranges from $-0.34$ to $-0.46$ per cent
+draw; at half and twice each calibrated leg the monetary GDP peak ranges from $-0.24$ to $-0.35$ per cent
 and the fiscal GDP multiplier stays within 0.01 per cent (disclosure 32).  Sustained spending leaves a
 small permanent gap (disclosure 7), and the Baumol drift makes the debt and external ratios drift
 (disclosure 5), so fiscal-sustainability paths beyond about ten years are not fit for use.  The

@@ -629,8 +629,16 @@ kabs_q     = align_on(lk, L.capital_nonfarm_cvm_annual_interp, mk) / M_PER_BN;  
 delta_k = 0.0134;    % compiled model, au_pac.mod:1253
 delta_h = 0.00718;   % compiled model, au_pac.mod:1597
 sh_dw   = 3113167/8888463;   % k_dwellings/k_all, 2025 (data/market_sector_capital.csv)
-AU_KB   = pim_stock(AU_IB_M + AU_IB_NM, delta_k, (1 - sh_dw)*kabs_q);
-AU_KH   = pim_stock(AU_IH,              delta_h, sh_dw       *kabs_q);
+% ⭐ ROW SP.M8 (register §1.-961/-962, R311): each stock ANCHORED AT THE LAST BENCHMARK YEAR to its OWN ABS 5204 sector stock (June 2025 = 2025Q2;
+% data/market_sector_capital.csv, $m CVM -> $bn) and back-cast by the identity's exact inverse -- the launch level IS the data whatever the flows.
+% [superseded 2026-10-22, row SP.M8] pim_stock(..., (1 - sh_dw)*kabs_q) / (..., sh_dw*kabs_q): ONE anchor in the FIRST quarter on total non-farm
+% capital x fixed 2025 shares (business 1.23 x the market sector in 1994, dwellings 0.81).
+m8_C = readtable(fullfile(root, '..', '..', 'data', 'market_sector_capital.csv'));
+m8_a = find(mk == 2025*4 + 1, 1);   % 2025Q2, the June 2025 benchmark
+assert(~isempty(m8_a) && any(m8_C.year == 2025), 'build_dbase ROW SP.M8: no 2025Q2 panel quarter or no 2025 sector stock');
+m8_v = @(col) m8_C.(col)(m8_C.year == 2025) / M_PER_BN;
+AU_KB   = pim_stock_end(AU_IB_M + AU_IB_NM, delta_k, m8_v('k_market'), m8_a, (1 - sh_dw)*kabs_q);
+AU_KH   = pim_stock_end(AU_IH,              delta_h, m8_v('k_dwellings'), m8_a, sh_dw*kabs_q);
 AU_K    = AU_KB + AU_KH;
 
 % ⭑⭑⭑ M5 STEP A — THE NON-MINING-MARKET CAPITAL STOCK, production's ln_K_nm (:2465-2466).
@@ -646,7 +654,10 @@ AU_K    = AU_KB + AU_KH;
 % ln_QN_nm (:2482) is fed ln_K_nm. FINDINGS_M5_SCOPING.md §3.1 measured that as one of the
 % only two differences between AU_YSTAR_L and production's sector potential.
 sh_nm     = 3623683/8888463;   % k_nonmining_market/k_all, 2025 (data/market_sector_capital.csv)
-AU_KB_NM  = pim_stock(AU_IB_NM, delta_k, sh_nm*kabs_q);
+AU_KB_NM  = pim_stock_end(AU_IB_NM, delta_k, m8_v('k_nonmining_market'), m8_a, sh_nm*kabs_q);   % ROW SP.M8: anchored at June 2025
+fprintf('build_dbase ROW SP.M8: stocks anchored at 2025Q2 -- KB %.1f KH %.1f KB_NM %.1f $bn; first quarter vs the old anchor: KB %.3f KH %.3f KB_NM %.3f\n', ...
+    AU_KB(m8_a), AU_KH(m8_a), AU_KB_NM(m8_a), AU_KB(find(isfinite(AU_KB),1))/((1-sh_dw)*kabs_q(find(isfinite(AU_KB),1))), ...
+    AU_KH(find(isfinite(AU_KH),1))/(sh_dw*kabs_q(find(isfinite(AU_KH),1))), AU_KB_NM(find(isfinite(AU_KB_NM),1))/(sh_nm*kabs_q(find(isfinite(AU_KB_NM),1))));
 
 % ---- world demand, de-drifted and then absorbed. au_pac.mod:2470 and :2472 verbatim.
 %   ln_wdr_dd  = ln_wdr_dd(-1) + (dln_wdr - g_world)          SS = 0
@@ -947,7 +958,10 @@ fprintf('  mean growth %.4f%%/q vs raw absorption %.4f%%/q over %d common quarte
 % --- financial block (register §1.-74 Phase A). The long rate in the SAME unit class
 % as AU_I_GAP (percent/quarter, demeaned), and the exchange rate in production's own
 % sign convention.
-AU_I10Y_GAP = i_10y_q - mean(i_10y_q, 'omitnan');
+% ⭐ ROW SP.L1 (register §1.-964/-965, R312): the gap against the MODEL'S reference -- the cash-rate anchor path plus the steady-state term premium,
+% the level the cash rate is measured against since ROW SP.M4. [superseded 2026-10-23, row SP.L1] i_10y_q - mean(i_10y_q): demeaned on a trending yield.
+AU_I10Y_GAP = i_10y_q - (AU_IBAR + pprod('tp_ss'));
+fprintf('build_dbase ROW SP.L1: AU_I10Y_GAP against AU_IBAR + tp_ss (%.2f) -- mean %+.4f, launch %+.4f %%/q\n', pprod('tp_ss'), mean(AU_I10Y_GAP, 'omitnan'), AU_I10Y_GAP(find(isfinite(AU_I10Y_GAP), 1, 'last')));
 % ⭐ ROW SP.P6 (R272/R273, register §1.-902): the history is the ACTUAL REAL TWI (RBA F15 FRERTWI, the TWI adjusted for relative consumer price
 % levels), read raw from data/abs_rba/rba_f15_real_exchange.csv -- the model reads AU_S_GAP as the REAL exchange rate. [superseded 2026-10-18,
 % row SP.P6] the NOMINAL TWI P.FXRTWI_full (the object mismatch disclosed in this file's header).
@@ -1729,6 +1743,19 @@ for t = i0:numel(I)
     if isfinite(I(t)) && isfinite(K(t-1))
         K(t) = (1 - delta)*K(t-1) + I(t);
     end
+end
+end
+
+function K = pim_stock_end(I, delta, anchor_level_bn, ia, start_bn)
+% ⭐ ROW SP.M8 (R311): the pim_stock identity K(t) = (1-delta)K(t-1) + I(t), anchored at quarter ia to anchor_level_bn and run FORWARD from it and
+% BACKWARD by its exact inverse K(t-1) = (K(t) - I(t))/(1-delta); the first finite quarter is the old one (first quarter with both I and start_bn).
+K  = nan(size(I));
+ok = find(isfinite(I) & isfinite(start_bn));
+assert(~isempty(ok) && ia > ok(1) && all(isfinite(I(ok(1)+1:ia))), 'pim_stock_end: the anchor quarter is not inside a finite flow window');
+K(ia) = anchor_level_bn;
+for t = ia:-1:ok(1)+1, K(t-1) = (K(t) - I(t))/(1 - delta); end
+for t = ia+1:numel(I)
+    if isfinite(I(t)) && isfinite(K(t-1)), K(t) = (1 - delta)*K(t-1) + I(t); end
 end
 end
 

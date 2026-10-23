@@ -152,6 +152,9 @@ chain-volume levels,
 The accelerator reads $K^{\secnm}$; the business stock $K^B$, with the dwelling stock, forms the
 total stock $K_t = K^B_t + K^H_t$ that aggregate potential output reads
 (Section~\ref{sec:dd_supply}).
+On history each stock keeps the identity exactly but is anchored at June 2025, the last benchmark year, to its own
+ABS sector stock (business to the market sector, dwellings, non-mining to the non-mining market sector) and run back by the
+identity's inverse (row SP.M8); before it, one anchor in the first quarter on total capital times fixed 2025 shares.
 The block itself has eleven equations: the two expectation terms, the host, $o_t$,
 $\tgt{ib}_t$, $\gap{h}_t$ and $q_t$, a lag carrier for $\Delta ib_{t-2}$, the lagged growth of
 aggregate investment, and a trend investment path whose hysteresis leg is a structural zero
@@ -181,15 +184,16 @@ capital goods, $cg^{k}$ the smoothed expected capital gain on them and $\tau^{ci
 corporate-income-tax gap (Section~\ref{sec:dd_fiscal_monetary}). The two coefficients that the
 data identify are estimated by OLS on the financial block's 1995Q1--2026Q2 range, on a history whose real
 rate is the Reserve Bank's ten-year indexed bond yield (row SP.M5; before it, the ten-year yield less
-realised inflation): $a_i = 0.242$ (\texttt{au\_rkb\_i10y}, $t = 7.49$) and $\rho_r = 0.668$
-(\texttt{au\_rkb\_ar\_L1}, $t = 16.07$), a long-run gain of about $0.73$ on the ten-year yield.
+realised inflation) and whose yield gap is measured against the cash-rate anchor plus the steady-state term premium
+(row SP.LA1): $a_i = 0.068$ (\texttt{au\_rkb\_i10y}, $t = 3.88$) and $\rho_r = 0.891$
+(\texttt{au\_rkb\_ar\_L1}, $t = 35.74$), a long-run gain of about $0.62$ on the ten-year yield (0.73 before row SP.LA1).
 The other four are derived from the estimated persistence so that each long-run gain equals the
-reference's static Jorgenson coefficient: $a_\pi = 1-\rho_r = 0.332$ gives a gain of exactly one
+reference's static Jorgenson coefficient: $a_\pi = 1-\rho_r = 0.109$ gives a gain of exactly one
 on the anchor, so a percentage point higher anchor lowers the real user cost one for one;
-$a_{rp} = (1-\rho_r)\,uc_{ss} = 0.822$; $a_{cg} = (1-\rho_r)(1-\delta) = 0.328$; and
-$a_{cit} = 1.174$, $(1-\rho_r)$ times the tax-wedge gain $uc_{ss}/(1-\tau^{cit}_{ss})$. The single
+$a_{rp} = (1-\rho_r)\,uc_{ss} = 0.270$; $a_{cg} = (1-\rho_r)(1-\delta) = 0.108$; and
+$a_{cit} = 0.386$, $(1-\rho_r)$ times the tax-wedge gain $uc_{ss}/(1-\tau^{cit}_{ss})$. The single
 long-rate leg stands for both the long and the short funding rate; the reference's cost of capital
-weights them about 0.75 and 0.25, and the estimated long-run gain, 0.73, sits close to the long-rate
+weights them about 0.75 and 0.25, and the estimated long-run gain, 0.62, sits below the long-rate
 weight alone, so the cash rate reaches the user cost only through the ten-year yield's expected
 policy path.
 
@@ -364,8 +368,8 @@ $\omega_h$ & \texttt{au\_binv\_hat\_w} & 1 & Imposed & --- \\
 unit labour & \texttt{au\_binv\_scale} & 1 & Imposed & --- \\
 \addlinespace[3pt]
 \multicolumn{5}{@{}l@{}}{\textit{User cost, equations~\eqref{eq:dd_investment_uc}--\eqref{eq:dd_investment_cg}}} \\
-$a_i$ & \texttt{au\_rkb\_i10y} & 0.242 & Estimated (OLS) & $t = 7.49$ against zero \\
-$\rho_r$ & \texttt{au\_rkb\_ar\_L1} & 0.668 & Estimated (OLS) & $t = 16.07$ against zero \\
+$a_i$ & \texttt{au\_rkb\_i10y} & 0.068 & Estimated (OLS) & $t = 3.88$ against zero \\
+$\rho_r$ & \texttt{au\_rkb\_ar\_L1} & 0.891 & Estimated (OLS) & $t = 35.74$ against zero \\
 $a_\pi,\dots,a_{cit}$ & \texttt{au\_rkb\_*} & see text & Derived from $\rho_r$ & --- \\
 $\rho_{cg}$ & \texttt{au\_rho\_cg} & 0.975 & Calibrated (ECB-MC) & not identified \\
 $\delta$ & \texttt{au\_delta\_k} & 0.0134 & Ported & --- \\
@@ -397,9 +401,9 @@ launch normalisations and are omitted. Sources: \texttt{auspac/blocks/business\_
 
 The class table (\texttt{auspac/probes/class\_table\_report.txt}) scores the sum of mining and
 non-mining investment. After a 100 basis point one-quarter tightening, business investment
-reaches a trough of about $-0.99$ per cent at quarter~11 in R0, about $-0.71$ per cent in MCE
-and about $-1.16$ per cent in HY, all three inside the class band of $-3.3$ to $-0.67$ per cent
-(before row SP.K4 $-1.75$, $-1.75$ and $-2.67$).
+reaches a trough of about $-1.06$ per cent at quarter~12 in R0 and about $-1.23$ per cent in HY, inside
+the class band of $-3.3$ to $-0.67$ per cent, and about $-0.65$ per cent in MCE, just short of it
+(before row SP.K4 $-1.75$, $-1.75$ and $-2.67$; at the previous record $-1.09$, $-0.83$ and $-1.32$).
 Mining investment carries no rate term, so the response is the non-mining host's: the user cost
 in its target and in $q$, the rate gap in its belief expectation, and the accelerator as demand
 falls. The deeper HY trough is consistent with that regime's forward-looking ten-year yield, but

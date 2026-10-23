@@ -1,5 +1,5 @@
 AUSPAC employment — the PAC host is MARKET TOTAL HOURS (ROW SP.C1, R212); heads are the residual. Target kind=dd (production's n_nm, carried)
-run stamp: 2026-10-22 17:45:51
+run stamp: 2026-10-23 08:49:53
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 declared kind =    (§1.-46: never left to inference, even where inference agrees)
@@ -21,8 +21,8 @@ the case that gives the ruling a THIRD outcome:
   several sessions while this paragraph said otherwise.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed; rule P60 under R3) ====
-  au_ecm_pac_l             = +0.5034000000   <- PORTED (b0_n; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.28, L1 2.49, dy 2.77) -- the heads host's set CARRIED)
-  au_l_pac_L1              = +0.7979630648   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.28, L1 2.49, dy 2.77) -- the heads host's set CARRIED)
+  au_ecm_pac_l             = +0.5034000000   <- PORTED (b0_n; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.30, L1 2.48, dy 2.76) -- the heads host's set CARRIED)
+  au_l_pac_L1              = +0.7979630648   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.30, L1 2.48, dy 2.76) -- the heads host's set CARRIED)
   au_l_pac_L2              = -0.0048000000   <- b2_n (second lag, separate regressor)
   au_l_pac_L3              = +0.0201000000   <- b3_n (third lag; b4_n = 0 asserted)
   au_l_ygap_sr             = -0.0396226415   <- b5_n / w_qn_nm on AU_YHAT_NM_DEM (both fraction; aggregate->non-mining)
@@ -40,17 +40,17 @@ imposed (disclosed):
   ⚠ AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth; production's dln_pop_bar is a TREND.
        Inherited substitution (build_dbase.m:403-405, dwelling.mod:213), restated not silently reused.
        std(AU_DPOP_BAR) = 1.225e-03 (KILL-3 floor 1e-5)
-  au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.28, L1 2.49, dy 2.77) -- the heads host's set CARRIED)
+  au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.30, L1 2.48, dy 2.76) -- the heads host's set CARRIED)
   PORT LANDED (live values equal the port struct to 1e-12; L1 and dy per ROW L1) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_l  native +0.1110290671   ported +0.5034000000   ratio 4.53x
-  au_l_pac_L1   native +0.2862259551   live +0.7979630648
-  au_l_dy       native +1.4650882609   live +0.2313605527
-  ANCHOR TEST au_ecm_pac_l           native +0.111029  s.e. 0.086426  anchor +0.503400  t vs anchor  -4.54  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_l_pac_L1            native +0.286226  s.e. 0.114951  anchor +0.797963  t vs anchor  -4.45  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_l_dy                native +1.465088  s.e. 0.527966  anchor +0.231361  t vs anchor  +2.34  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-CONDITIONAL NLS (ROW L1) -- the EC speed held at 0.5034 (ROW SP.C1: the adopted value): au_l_pac_L1 +0.601016 (t 3.79), au_l_dy +0.107412 (t 0.54)
-  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: -0.0078 -0.1250 +0.0678 +0.0008 +0.0140 +0.0058 -0.0540 +0.0357 ); the full-sample comparator is au_l_pac_L1 +0.540680 (t 4.70), au_l_dy +1.379941 (t 2.44)
+  au_ecm_pac_l  native +0.1110719138   ported +0.5034000000   ratio 4.53x
+  au_l_pac_L1   native +0.2859299276   live +0.7979630648
+  au_l_dy       native +1.4639968209   live +0.2313605527
+  ANCHOR TEST au_ecm_pac_l           native +0.111072  s.e. 0.085275  anchor +0.503400  t vs anchor  -4.60  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_l_pac_L1            native +0.285930  s.e. 0.115318  anchor +0.797963  t vs anchor  -4.44  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_l_dy                native +1.463997  s.e. 0.530098  anchor +0.231361  t vs anchor  +2.33  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+CONDITIONAL NLS (ROW L1) -- the EC speed held at 0.5034 (ROW SP.C1: the adopted value): au_l_pac_L1 +0.592048 (t 3.80), au_l_dy +0.113383 (t 0.57)
+  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: -0.0079 -0.1251 +0.0663 +0.0011 +0.0140 +0.0057 -0.0538 +0.0349 ); the full-sample comparator is au_l_pac_L1 +0.539206 (t 4.66), au_l_dy +1.379415 (t 2.44)
 NOT PORTED, S-3, sized: rho_n_aux +0.7430 (target AR; LR gap response 1/(1-rho) = 3.89x impact — the pQ
   S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:
   it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.
@@ -171,7 +171,7 @@ minted PAC expectation parameters:
   h_pac_l_component2_var_AU_PI_M_lag_1                 = -0.0000113297985634
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (22-Oct-2026 17:45:51).
+// This file has been generated by Dynare (23-Oct-2026 08:49:53).
 h_pac_l_component1_constant+au_l_hat_w*h_pac_l_component2_constant + (h_pac_l_component1_var_AUX_DIFF_10_lag_1+au_l_hat_w*h_pac_l_component2_var_AUX_DIFF_10_lag_1)*diff(AU_L_O(-1))
  + (h_pac_l_component1_var_AU_L_HAT_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_L_HAT_lag_1)*AU_L_HAT(-1)
  + (h_pac_l_component1_var_AU_DPOP_BAR_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_DPOP_BAR_lag_1)*AU_DPOP_BAR(-1)

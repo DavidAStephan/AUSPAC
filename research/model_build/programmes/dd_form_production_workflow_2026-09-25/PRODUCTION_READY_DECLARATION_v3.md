@@ -907,3 +907,21 @@ and commodity shocks raise the policy rate more. MCE business investment falls a
 response to a permanent commodity gain stays just above the plausibility ceiling (0.722 against 0.72).
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open and the R310 rows disclosed.
+
+## ✅ AMENDMENT 40 — 2026-10-23: THE CAPITAL STOCKS ANCHORED TO THEIR SECTOR STOCKS, THE 10-YEAR GAP AGAINST THE MODEL'S ANCHOR, THE EXTERNAL BLOCK ON DATA (ROWS SP.M8, SP.LA1, SP.L4); THE RECORD IS SPM8L1 (register §1.-961..-969)
+
+**What changed.** The business, dwelling and non-mining capital stocks keep their perpetual-inventory identity but are anchored at June 2025 to
+their own ABS sector stocks (R311). The 10-year yield gap is measured against the cash-rate anchor plus the steady-state term premium (R312), and
+the user-cost law re-estimated on it is slower (long-run gain 0.62). Net foreign assets, the trade balance and the primary-income balance are ABS
+balance-of-payments data against their own trends (R313 reopened R36; R314). On the re-anchored capital history the imports error-correction speed
+is adopted under R89 at t 1.96 (0.048 → 0.025). Joint blob 98161965063a.
+
+**Evidence.** All three rows passed the row screen. The landing battery SPM8L1 scored a D0 kill on six long-run rows of the inflation-target
+shocks' slow external mode, all still converging, which the principal ruled converging slow-mode rows (R315).
+
+**Effects.** A rate rise lowers output a little less (−0.28 / −0.32 / −0.35 per cent) and business investment less (MCE now just short of its
+band). The temporary inflation-target shock's net foreign assets unwind more slowly. MCE business investment rises again after a government-
+spending shock (an MCE knife-edge). The MCE consumption response to a permanent commodity gain stays just above the plausibility ceiling (0.743
+against 0.72).
+
+**Verdict.** Amendment 10's verdict stands, with the D2′ item open and the R310 and R315 rows disclosed.
