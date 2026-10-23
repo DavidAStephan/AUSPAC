@@ -1,0 +1,53 @@
+ld1_attrib_probe (workstream 4) | 2026-10-23 12:15:27 | CWD=/Users/davidstephan/Documents/AUSPAC/auspac/model
+consumption_joint.mod 98161965063a4ef5451c9ec98aa4ad6a2fceed04
+SHOCK res_AU_PCOM_BAR = log(1.10) at Q1, R0, T=400
+K0: dev Y_GAP @Q400 = +0.3482 pp (§1.-636: +0.148), dev U_GAP @Q400 = -0.0518 pp (§1.-636: -0.0747)
+K0 (SP.T2): dev Y_GAP @Q200 = +0.3388 pp against the LR report's LD1 R0 +0.339 (tol 0.005) : true
+
+(A) DEMAND: dlog YER = sum sgn*(E1-E0)/L(YER0,YER1)  [consumption_joint.mod:3159, AU_X = X_NR + X_RES :2733]
+   closure (levels and split): 2.728e-12 : true | NEG CONTROL (control-period shares x dlog|E|): 3.397e-02 FIRES=true
+   Q          total      HH_COR        IB_M       IB_NM          IH       X_RES        X_NR           M           G          IG        IV_L    REST_DEM     res_YER      C_RDEV
+   Q20      +0.2075     +0.2765     +0.2667     +0.0062     +0.0004     +0.0702     -0.1950     -0.2244     +0.0040     +0.0022     +0.0008     +0.0000     +0.0000     +0.0000
+   Q50      +0.4406     +0.2648     +0.3146     +0.0006     -0.0009     +0.3726     -0.2140     -0.3386     +0.0297     +0.0090     +0.0028     +0.0000     +0.0000     +0.0000
+   Q100     +0.6549     +0.2085     +0.3111     -0.0202     -0.0033     +0.6473     -0.2017     -0.3701     +0.0672     +0.0138     +0.0022     +0.0000     +0.0000     +0.0000
+   Q200     +0.7453     +0.1670     +0.3089     -0.0341     -0.0042     +0.7805     -0.1987     -0.3779     +0.0870     +0.0152     +0.0016     +0.0000     +0.0000     +0.0000
+   Q300     +0.7522     +0.1587     +0.3088     -0.0360     -0.0041     +0.7979     -0.1982     -0.3800     +0.0885     +0.0152     +0.0015     +0.0000     +0.0000     +0.0000
+   Q400     +0.7531     +0.1571     +0.3088     -0.0362     -0.0041     +0.8011     -0.1981     -0.3805     +0.0884     +0.0152     +0.0015     +0.0000     +0.0000     +0.0000
+
+(B) SUPPLY: GDP(P) = Q_NM + Q_M + Q_NMK + Q_DW + Q_AG + TLS + SD  [model.inc:20]
+   closure: 2.728e-12 : true | NEG CONTROL: 1.008e-02 FIRES=true
+   Q          total        Q_NM         Q_M       Q_NMK        Q_DW        Q_AG         TLS          SD
+   Q20      +0.2075     +0.0913     +0.0448     +0.0266     +0.0044     +0.0000     +0.0404     +0.0000
+   Q50      +0.4406     +0.1048     +0.2424     +0.0401     +0.0071     +0.0000     +0.0462     +0.0000
+   Q100     +0.6549     +0.1259     +0.4216     +0.0552     +0.0085     +0.0000     +0.0436     +0.0000
+   Q200     +0.7453     +0.1257     +0.5081     +0.0619     +0.0087     +0.0000     +0.0409     +0.0000
+   Q300     +0.7522     +0.1222     +0.5193     +0.0619     +0.0085     +0.0000     +0.0404     +0.0000
+   Q400     +0.7531     +0.1213     +0.5214     +0.0617     +0.0084     +0.0000     +0.0403     +0.0000
+   mining output gap dev AU_QM_GAP (x100): Q20 +0.0000; Q50 +0.0000; Q100 +0.0000; Q200 +0.0000; Q300 +0.0000; Q400 +0.0000;
+   mining capacity dev 100*d(AU_QNM_CYC): Q20 +0.4332; Q50 +2.2971; Q100 +3.9281; Q200 +4.7170; Q300 +4.8192; Q400 +4.8332;
+
+(C) POTENTIAL: AU_YSTAR_L CES [consumption_joint.mod:2979], K = KB + KH [:2970], KB_M = KB - KB_NM
+   CES reconstruction closure: 2.576e-14 : true
+   Shapley closure (ELS + KB_NM + KB_M + KH == dev YSTAR_L): 2.220e-14 : true | NEG CONTROL (KH's move dropped): 9.074e-05 FIRES=true
+   Q          dYSTAR        ELS      KB_NM       KB_M         KH
+   Q20      +0.08392   +0.00000   +0.00284   +0.08080   +0.00028
+   Q50      +0.24986   +0.00000   +0.00460   +0.24519   +0.00008
+   Q100     +0.37006   +0.00000   -0.00974   +0.38227   -0.00246
+   Q200     +0.40650   +0.00000   -0.04162   +0.45536   -0.00724
+   Q300     +0.40573   +0.00000   -0.05216   +0.46667   -0.00879
+   Q400     +0.40491   +0.00000   -0.05450   +0.46857   -0.00916
+
+(D) dev Y_GAP = [mining VA contribution - KB_M potential leg] + [non-mining VA - (ELS+KB_NM+KH) legs]
+   closure: 5.735e-09 : true
+   Q20   dY_GAP  +0.1235 = mining  -0.0360 (Q_M  +0.0448 - KB_M  +0.0808) + non-mining  +0.1595
+   Q50   dY_GAP  +0.1907 = mining  -0.0028 (Q_M  +0.2424 - KB_M  +0.2452) + non-mining  +0.1935
+   Q100  dY_GAP  +0.2848 = mining  +0.0393 (Q_M  +0.4216 - KB_M  +0.3823) + non-mining  +0.2455
+   Q200  dY_GAP  +0.3388 = mining  +0.0527 (Q_M  +0.5081 - KB_M  +0.4554) + non-mining  +0.2861
+   Q300  dY_GAP  +0.3465 = mining  +0.0526 (Q_M  +0.5193 - KB_M  +0.4667) + non-mining  +0.2939
+   Q400  dY_GAP  +0.3482 = mining  +0.0528 (Q_M  +0.5214 - KB_M  +0.4686) + non-mining  +0.2954
+   READING: mining share of the Q400 gap = 0.152
+     >= 0.5 and AU_QM_GAP ~ 0 -> mining output is capacity-determined but enters aggregate potential only
+       through KB at the aggregate CES elasticity: C5 (MI7) class.
+     <  0.5 -> non-mining demand sits above non-mining potential: N4.1 class (R108 disclosure stands).
+
+ld1_attrib_probe: DONE
