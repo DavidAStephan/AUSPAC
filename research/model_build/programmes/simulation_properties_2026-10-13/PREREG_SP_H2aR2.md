@@ -55,3 +55,14 @@ C0's report (the stale-report trap). **The parameter diff (record vs B) is exact
 history/launch with the record's six; **S2** = the record's history/launch with B's six. Each: edit, RECOMPILE (dynare consumption_joint), export,
 pf_gates; the report is accepted only if written after the switch (mtime) and carries its W3e line. Line: S1 passes and S2 fails ⇒ the user-cost
 re-estimate carries it; S1 fails and S2 passes ⇒ the history/launch carries it; both fail or both pass ⇒ reported as such.
+
+## Result of Addendum B (2026-10-23 22:41; register §1.-982) — evidence/sp_h2ar3/diag2.log, pf_gates_S1.txt, pf_gates_S2.txt
+Both rebuilds reproduced exactly (B f23714b61b18; the record 98161965063a). Each report written after its switch (mtime checked).
+| | history / launch | au_rkb_* (6) | witness v2 (bar 1e-2) | W3e |
+|---|---|---|---|---|
+| record | record | record | 4.86e-3 | true |
+| B (C0) | IB on data | B's (i10y 0.046) | 2.15e-2 | false |
+| **S1** | IB on data | record's | **1.53e-2** | **false** |
+| **S2** | record | B's | **5.69e-3** | **true** |
+**Reading by the line:** S1 fails and S2 passes ⇒ **the business-investment deflator HISTORY / LAUNCH STATE carries the W3e failure**; the re-estimated
+user cost adds to it (1.53e-2 → 2.15e-2) but cannot break the wall on its own (4.86e-3 → 5.69e-3). The failing host is consumption throughout.
