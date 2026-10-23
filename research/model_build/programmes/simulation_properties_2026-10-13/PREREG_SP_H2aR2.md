@@ -74,3 +74,17 @@ history launches it); **S4** the IB data with NO trend term (AU_RPK_TR ≡ 0, ke
 recalibration), pf_gates with its OWN re-estimated user cost ("o"), then with the record's six au_rkb_* ("r", S1's protocol), each recompiled and
 freshness-checked. Read-out per run: witness v2, the consumption host's v2, W3e; the re-estimated au_rkb_i10y. Line: a variant whose "o" run passes
 W3e is a row candidate brought to the principal; "r" passing alone says the launch convention fixes the history channel but the estimate still breaks it.
+
+## Result of Addendum C (2026-10-24 07:02; register §1.-984) — evidence/sp_h2ar3/diag3.log
+| run | IB history | user cost (au_rkb_*) | witness v2 (bar 1e-2) | W3e |
+|---|---|---|---|---|
+| S1 (Addendum B) | data, trend zero at 1993 (−55.4 at launch, held) | record's | 1.53e-2 | false |
+| **S4-r** | **data, NO trend term** | **record's** (0.068 / 0.891) | **5.21e-3** | **true** |
+| S4-o | data, no trend | its own: a_i **−0.023** (wrong-signed), ρ 0.928 | 3.15e-2 | false |
+| S3 | data, trend zero at the LAUNCH | — | **VOID** | — |
+**S3 is VOID:** its pilot ABORTED at the block's own control C3 (`financial.m:122`, "the re-centred AU_RP_K is not 0 at the family launch") — and the
+chain's pilot check read the RECORD's `pilot_gate_report.txt`, restored by the clone reset, so it went on and scored the record (blob 98161965063a; the
+"estimates" are the record's to every digit). A defect of `sp_h2ar3_diag3.sh` (it must grep the pilot LOG for PILOT: ABORTED, as the clone chains do),
+recorded here; nothing was concluded from S3. S4-r and S1 compile to the SAME `.mod` (blob 6c83b5fbcaba) and differ only in the AU_RPK_TR path, so the
+history channel is the trend term held at its launch level; without that term the data history passes W3e when the user cost is held at the record's
+coefficients, and fails when they are re-estimated on the raw relative price (the long-rate leg turns wrong-signed, the 10-19 bending).

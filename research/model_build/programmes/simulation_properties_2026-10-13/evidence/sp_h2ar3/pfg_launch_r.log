@@ -1,0 +1,30 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+build_joint_mce ROW N2.2g: ECB-MC wage-slack form -- AU_PV_U reads a CURRENT LAGGED u-gap (no PV, no anchor, no reference); implied k_dir = 0.05798
+build_joint_mce: 6 PAC hosts rewritten to the m=1 forward recursion at beta = 0.9800
+build_joint_mce: R-B3(a) ON — AU_I10Y_GAP rewritten to the model-consistent 40-quarter EH average (Form A)
+Note: 1 warning(s) encountered in the preprocessor
+PF GATES: ABORTED
+Error using + (line 142)
+dseries::plus: wrong inputs
+
+Error in equation.evaluate (line 146)
+        ds{LHS} = eval(RHS);
+                  ^^^^^^^^^
+Error in auspac_baseline (line 113)
+dbase = equation.evaluate(dbase, pe_eval_names());
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in pf_exhibit_setup (line 85)
+[S.init, S.innov0, S.exon, S.last, S.bdesc] = auspac_baseline(2*T);
+                                              ^^^^^^^^^^^^^^^^^^^^
+Error in pf_gates_auspac (line 44)
+S = pf_exhibit_setup(T);
+    ^^^^^^^^^^^^^^^^^^^
+Error in run_pf_gates_only (line 18)
+    pf_gates_auspac;
+    ^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
