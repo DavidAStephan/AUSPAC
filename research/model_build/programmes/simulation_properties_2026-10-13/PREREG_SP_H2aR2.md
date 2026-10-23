@@ -66,3 +66,11 @@ Both rebuilds reproduced exactly (B f23714b61b18; the record 98161965063a). Each
 | **S2** | record | B's | **5.69e-3** | **true** |
 **Reading by the line:** S1 fails and S2 passes ⇒ **the business-investment deflator HISTORY / LAUNCH STATE carries the W3e failure**; the re-estimated
 user cost adds to it (1.53e-2 → 2.15e-2) but cannot break the wall on its own (4.86e-3 → 5.69e-3). The failing host is consumption throughout.
+
+## Addendum C — RULING R325 (register §1.-983): two history switches, written before the run
+`apply_SP_H2aR2.py --ib-only --trend {launch|none}` (a diagnostic option; `first` is the 10-19 build). **S3** the relative-price-of-capital trend term
+re-anchored to ZERO AT THE LAUNCH quarter (the history keeps the trend's shape; the launch value of AU_RP_K is then the data's, as the record's law-based
+history launches it); **S4** the IB data with NO trend term (AU_RPK_TR ≡ 0, kept as a varexo so C1 is unchanged). Each: rebuild (apply, pilot,
+recalibration), pf_gates with its OWN re-estimated user cost ("o"), then with the record's six au_rkb_* ("r", S1's protocol), each recompiled and
+freshness-checked. Read-out per run: witness v2, the consumption host's v2, W3e; the re-estimated au_rkb_i10y. Line: a variant whose "o" run passes
+W3e is a row candidate brought to the principal; "r" passing alone says the launch convention fixes the history channel but the estimate still breaks it.

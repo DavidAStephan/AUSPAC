@@ -14,6 +14,8 @@ root = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]) if '--root' in sys.a
 DRY = '--dry' in sys.argv; E = {}
 IBO = '--ib-only' in sys.argv   # R282: business investment alone (its overlay and AU_RPK_TR); imports stay on the law
 FAMS = 'IB' if IBO else 'IB,M'
+TRA = sys.argv[sys.argv.index('--trend') + 1] if '--trend' in sys.argv else 'first'   # SP.H2aR3 (Addendum C): diagnostic trend anchor first|launch|none
+assert TRA in ('first', 'launch', 'none')
 def rep(rel, old, new):
     s = E.get(rel) or (root / rel).read_text(encoding='utf-8'); n = s.count(old); assert n == 1, 'apply_SP_H2aR: %s anchor %dx: %r' % (rel, n, old[:80]); E[rel] = s.replace(old, new)
 FM, FD, IM, ID = 'blocks/financial.m', 'blocks/financial.mod', 'blocks/imports.m', 'blocks/imports.mod'
@@ -27,7 +29,7 @@ rep(FM, "h24b_rpk = h24b_raw - h24b_off;\n",
         "% price, ZERO at the family launch h24b_i0 (so C3 below still holds), held at its launch value forward (an exogenous level).\n"
         "h2r_t = (1:numel(h24b_rpk))'; h2r_f = isfinite(h24b_rpk);\n"
         "h2r_b = [ones(nnz(h2r_f), 1) h2r_t(h2r_f)] \\ h24b_rpk(h2r_f);\n"
-        "h2r_tr = h2r_b(2)*(h2r_t - h24b_i0);\n"
+        + {"first": "h2r_tr = h2r_b(2)*(h2r_t - h24b_i0);\n", "launch": "h2r_tr = h2r_b(2)*(h2r_t - find(isfinite(h24b_rpk), 1, 'last'));   % SP.H2aR3 S3: zero at the LAUNCH\n", "none": "h2r_tr = zeros(size(h2r_t));   % SP.H2aR3 S4: no trend term\n"}[TRA] +
         "h24b_rpk = h24b_rpk - h2r_tr;\n"
         "dbase.AU_RPK_TR = dseries(h2r_tr, dbase.dates(1), 'AU_RPK_TR');\n"
         "fprintf('financial ROW SP.H2a-R: relative price of capital trend %+.4f %%/q removed (AU_RPK_TR, %+.2f at launch)\\n', h2r_b(2), h2r_tr(end));\n")
