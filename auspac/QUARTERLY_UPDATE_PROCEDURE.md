@@ -74,6 +74,9 @@ The rehearsal only removed a quarter. Adding one found more than the four launch
      `NipaDataQ.txt`) and potential extrapolated at the mean of its last four implied quarterly growth rates. **Disclosed construction** —
      now CODE: `python3 data/build_us_ygap.py --fetch` prints the rebuilt carried quarters against the stored ones and `--write` carries the
      column forward (row DB7.5, §1.-769; BEA revisions move earlier carried cells, so the builder refuses to overwrite them without `--force`).
+     ⚖ **R317 (§1.-971): at every vintage TRY CBO first** — fetch FRED `GDPC1`/`GDPPOT` (or CBO's potential-GDP data file) into
+     `data/abs_rba/fred_gdpc1.csv` / `fred_gdppot.csv` and run `--route fred`, which replaces the carried quarters with CBO's potential;
+     carry forward only when that route is unreachable, and say so in the vintage's register entry.
 5. **`data/labour_macro_series.csv`** is built by `python3 data/build_labour_macro_series.py` (row DB7.5, §1.-769; `--write` after the
    6202 and 5204 workbooks are refreshed; the check run must print REPRODUCES on the committed cells first). Its construction, which the
    builder reproduces cell by cell: unemployment, participation and labour force are quarterly means of `A84423050A`, `A84423051C`,
