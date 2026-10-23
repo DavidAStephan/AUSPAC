@@ -46,3 +46,12 @@ channel from the parameter channel); **S-rkb** the user-cost family `au_rkb_*`; 
 `*growth_neutrality*`; **S-rest** the remaining differing parameters. Read-out per switch: the witness v2 and the consumption host's v2. Line (set
 now): a switch that brings the witness below 1e-2 names the channel; if S-all does not, the channel is the data history / launch state itself. No
 outcome predicted; nothing is applied to the live tree.
+
+## Addendum B — the switch runs were VOID; re-run design (21:50, before the re-run)
+Run 1 (`evidence/sp_h2ar3/diag.log`): **C0 valid** (witness v2 2.146e-2, reproducing the screen). The four switches are VOID: each edited the clone's
+`consumption_joint.mod` without recompiling, `export_auspac_model_object.m:50` refused (STALE BUILD), pf_gates never ran, and each "result" is a copy of
+C0's report (the stale-report trap). **The parameter diff (record vs B) is exactly the six user-cost parameters `au_rkb_*`** (i10y 0.068 → 0.046, ar
+0.891 → 0.899 and the four derived legs); no PAC vector or other parameter differs. So two complementary switches split the channel: **S1** = B's
+history/launch with the record's six; **S2** = the record's history/launch with B's six. Each: edit, RECOMPILE (dynare consumption_joint), export,
+pf_gates; the report is accepted only if written after the switch (mtime) and carries its W3e line. Line: S1 passes and S2 fails ⇒ the user-cost
+re-estimate carries it; S1 fails and S2 passes ⇒ the history/launch carries it; both fail or both pass ⇒ reported as such.
