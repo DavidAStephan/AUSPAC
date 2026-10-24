@@ -26,7 +26,11 @@ python3 auspac/aux/check_rebase_calibration.py 2>&1 | tail -1 | cut -c1-200 | te
 say "S3 recalibration: PASS ($(lap))"
 CT_REGIMES=R0 $M -batch "run('auspac/probes/run_class_table_probe.m')" > ${OUT%.log}_ct.log 2>&1
 grep -q "CLASS TABLE R0 SCREEN: DONE" auspac/probes/class_table_r0_screen.txt || stop "S4 the R0 class table did not finish"
-python3 auspac/aux/class_table_diff.py | tee -a $OUT
+# 2026-10-24 (register §1.-991): the panel's 'record' column is auspac/probes/class_table_report.txt AS THIS TREE HOLDS IT -- in a clone that is the
+# clone's last committed report, which can be older than the live record (the SP.H2aR4 / H2aR5 screens showed stale 'sign' flags). A clone chain
+# passes the live record's report as SCREEN_RECORD_CT; the baseline used is printed.
+say "S4 panel baseline: ${SCREEN_RECORD_CT:-auspac/probes/class_table_report.txt (this tree)}"
+python3 auspac/aux/class_table_diff.py ${SCREEN_RECORD_CT:+--record $SCREEN_RECORD_CT} | tee -a $OUT
 say "S4 R0 critical-response panel: DONE -- a report, read above ($(lap))"
 MINI_REGIMES=R0 MINI_ARMS=${SCREEN_ARMS:-eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_pibar_au,eps_tot_perm,eps_g,eps_i,eps_pQ_nm} zsh auspac/run_mini.sh SCR_${L} > ${OUT%.log}_lr.log 2>&1
 grep -h "LR NEUTRALITY PROBE" ${OUT%.log}_lr.log | tail -1 | cut -c1-160 | tee -a $OUT; grep -hE "FAIL" ${OUT%.log}_lr.log | grep "Q(T)" | sort -u | cut -c1-160 | tee -a $OUT

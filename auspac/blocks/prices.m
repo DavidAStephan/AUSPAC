@@ -688,6 +688,27 @@ end
 % ⚠ NOT PINNED AS A TOLERATED DEVIATION: the guard was right and the construction was wrong.
 pmne(~finpm)  = NaN;   pmnel(~finpm) = NaN;
 pme(~finpm)   = NaN;   pmel(~finpm)  = NaN;
+% ⭐ ROW SP.H2a: DATA OVERLAY -- fuel = the 6457 SITC-3 import price index, non-fuel = the 5206 imports IPD net of fuel at the model's weights
+% (the composite identity AU_PI_M = w_m_ne*AU_PI_M_NE + w_m_e*AU_PI_M_E then holds on the data); levels re-accumulated from the same seeds; the
+% laws' residuals on history are data minus the law on data lags. [superseded 2026-10-19, row SP.H2a] the ported laws with zero residuals.
+h2a_m = h2a_pi('ipd_m'); h2a_e = h2a_pi('mpi_fuel');
+h2a_ne = (h2a_m - pprod('w_m_e')*h2a_e)/pprod('w_m_ne');
+assert(all(isfinite(h2a_ne(finpm))) && all(isfinite(h2a_e(finpm))), 'prices ROW SP.H2a: import-price data missing inside the evaluable range');
+pmne(finpm) = h2a_ne(finpm); pme(finpm) = h2a_e(finpm);
+h2a_res_ne = zeros(size(pmne)); h2a_res_e = zeros(size(pme));
+for t = i0m+1:numel(Bq)
+    if finpm(t)
+        pmnel(t) = pmnel(t-1) + (pmne(t) - Bq(t)) + port_pib.au_piss_au;
+        pmel(t)  = pmel(t-1)  + (pme(t)  - Bq(t)) + port_pib.au_piss_au;
+        h2a_res_ne(t) = pmne(t) - (port_pmx.au_pmne_rho*pmne(t-1) + port_pmx.au_pmne_alpha*dpq(t) ...
+            + (1 - port_pmx.au_pmne_rho - port_pmx.au_pmne_alpha)*Bq(t) + port_pmx.au_pmne_sr*(pcmA(t) - pcmA(t-1)) ...
+            + port_pmx.au_pmne_ecm*(starne_g(t-1) - pmnel(t-1)));
+        h2a_res_e(t) = pme(t) - (port_pmx.au_pme_rho*pme(t-1) + port_pmx.au_pme_alpha*dpq(t) ...
+            + (1 - port_pmx.au_pme_rho - port_pmx.au_pme_alpha)*Bq(t) + port_pmx.au_pme_sr*(fuelaud(t) - fuelaud(t-1)) ...
+            + port_pmx.au_pme_ecm*(stare_g(t-1) - pmel(t-1)));
+    end
+end
+fprintf('prices ROW SP.H2a: imports on DATA -- residual sd non-fuel %.3f, fuel %.3f %%/q (law history replaced)\n', std(h2a_res_ne(finpm)), std(h2a_res_e(finpm)));
 
 dbase.AU_P_FUEL_AUD_L  = dseries(fuelaud, dbase.dates(1), 'AU_P_FUEL_AUD_L');
 dbase.AU_P_M_NE_STAR_L = dseries(starne,  dbase.dates(1), 'AU_P_M_NE_STAR_L');
@@ -696,8 +717,8 @@ dbase.AU_P_M_NE_L      = dseries(pmnel,   dbase.dates(1), 'AU_P_M_NE_L');
 dbase.AU_P_M_E_STAR_L  = dseries(stare,   dbase.dates(1), 'AU_P_M_E_STAR_L');
 dbase.AU_PI_M_E        = dseries(pme,     dbase.dates(1), 'AU_PI_M_E');
 dbase.AU_P_M_E_L       = dseries(pmel,    dbase.dates(1), 'AU_P_M_E_L');
-dbase.res_AU_PI_M_NE   = dseries(zeros(size(pmne)), dbase.dates(1), 'res_AU_PI_M_NE');
-dbase.res_AU_PI_M_E    = dseries(zeros(size(pme)),  dbase.dates(1), 'res_AU_PI_M_E');
+dbase.res_AU_PI_M_NE   = dseries(h2a_res_ne, dbase.dates(1), 'res_AU_PI_M_NE');   % ROW SP.H2a: data minus the law
+dbase.res_AU_PI_M_E    = dseries(h2a_res_e,  dbase.dates(1), 'res_AU_PI_M_E');    % ROW SP.H2a
 
 % ⭐ CONTROL C1-C1 — AU_P_FUEL_AUD_L is RESIDUAL-FREE, so its history must satisfy its own
 % written law to machine precision. ⚠ This is the control that would fire if AU_P_FUEL_USD_L

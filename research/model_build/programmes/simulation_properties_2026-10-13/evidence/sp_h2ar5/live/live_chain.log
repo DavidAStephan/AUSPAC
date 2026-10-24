@@ -1,0 +1,31 @@
+SP.H2aR5 LIVE START 11:11:57 | record blob efa3266c42e475f5fbc575cf08a472d47d4d5704 | swap total = 4096.00M  used = 2473.19M  free = 1622.81M  (encrypted)
+apply_SP_H2aR5: edited /Users/davidstephan/Documents/AUSPAC/auspac/model/pf_termpe.m
+apply_SP_H2a: edited /Users/davidstephan/Documents/AUSPAC/auspac/blocks/prices.m
+apply_SP_H2a: wrote /Users/davidstephan/Documents/AUSPAC/auspac/blocks/h2a_pick.m
+---- 11:11:57 PILOT (live)
+PILOT GATE: ALL PASS
+live joint blob dd9b5b935bc1ad8afe50a12f6d9d61b78edf1680 (clone dd9b5b935bc1ad8afe50a12f6d9d61b78edf1680)
+  OLS au_rkb_ar_L1   : +0.9282948049   se 0.028909   t   +32.11   SIGNIFICANT at |t| >= 2   (NOT LIVE: calibrated, ROW SP.H2aR4)
+  OLS au_rkb_i10y    : -0.0229006848   se 0.020264   t    -1.13   NOT significant at |t| >= 2   (NOT LIVE: calibrated, ROW SP.H2aR4)
+=== IMPOSED (calibrated, ROW SP.H2aR4, R326, register §1.-985): the LIVE user-cost coefficients, held at the record 98161965063a values ===
+financial ROW SP.H2aR4: user cost CALIBRATED at the record values (au_rkb_i10y 0.0677, au_rkb_ar_L1 0.8907); the actual-data OLS gave -0.0229 / +0.9283 (disclosed)
+prices ROW SP.H2a: business investment on DATA -- residual mean -1.543 sd 0.840 %/q
+prices ROW SP.H2a: dwellings on DATA -- residual mean +1.512 sd 1.280 %/q
+prices ROW SP.H2a: exports on DATA -- residual mean -0.934 sd 7.521 %/q
+prices ROW SP.H2a: imports on DATA -- residual sd non-fuel 1.634, fuel 3.459 %/q (law history replaced)
+---- 11:21:59 export the model object (BEFORE the PF leg)
+model_facts: FRESH  mod_sha1=dd9b5b935bc1ad8afe50a12f6d9d61b78edf1680  generated=2026-10-24T11:22:04  head=6adcfe1
+---- 11:22:04 recalibration (live) + Check RC
+  S5 PASS: MUP 0.0509673870144, terminal market demand gap x100 +0.003378
+CHECK RC: PASS -- calibration fresh (model d6772850f959, 2026-10-24 11:24:35): YUP -0.148583456055, NADD 0.000196876786809; terminal AU_Y_GAP -0.000491 %, AU_U_GAP -0.002362 pp
+---- 11:27:03 LANDING BATTERY SPH2AR5L1 | swap total = 4096.00M  used = 2717.31M  free = 1378.69M  (encrypted)
+BATTERY KEY 1f1d89e8c65f49c02850809f01e4c29b0815bbdc (261 files; auspac/aux/battery_key.py; manifest auspac/ledger/SPH2AR5L1.keyfiles)
+  D0: OPEN -- 8 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D2 INSIDE fell -1 in R0
+SP.H2aR5 LIVE END 12:04:28

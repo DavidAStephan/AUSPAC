@@ -21,5 +21,5 @@ python3 $P/tools/sp_h2ar3_switch.py diff $EV/base_joint.mod $C/auspac/model/cons
 ( cd $C && python3 auspac/aux/check_identity_histories.py ) 2>&1 | tail -1 >> $LOG
 (cd $C && git add -A auspac >/dev/null 2>&1 && git -c user.email=clone@local -c user.name=clone commit -q -m SPH2AR5 >/dev/null 2>&1)
 say "---- $(date '+%H:%M:%S') ROW SCREEN (R284) in the clone"
-( cd $C && SCREEN_SKIP_PILOT=1 zsh auspac/run_screen.sh SPH2AR5 ) >> $LOG 2>&1
+( cd $C && SCREEN_SKIP_PILOT=1 SCREEN_RECORD_CT=$REPO/auspac/probes/class_table_report.txt zsh auspac/run_screen.sh SPH2AR5 ) >> $LOG 2>&1
 say "SP.H2aR5 CLONE END $(date '+%H:%M:%S')"

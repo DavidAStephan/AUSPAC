@@ -938,3 +938,18 @@ the previous record's. The import deflators stay on their laws (on data they fai
 above the plausibility ceiling of 0.72.
 
 **Verdict.** Amendment 10's verdict stands, with the D2′ item open.
+
+## ✅ AMENDMENT 42 — 2026-10-24: THE IMPORT DEFLATOR HISTORIES ON DATA (ROW SP.H2aR5); THE RECORD IS SPH2AR5L1 (register §1.-988..-990)
+
+**What changed.** The import deflators' histories are ABS data, completing audit H2 (every expenditure deflator is now data on history). On them the
+imports error-correction speed re-estimates at 0.128 (t 3.51; it was a knife-edge 0.0249). Joint blob dd9b5b935bc1.
+
+**Evidence.** The row passed its screen (W3e witness 5.62e-3) and the landing battery SPH2AR5L1 with no kill; sixteen long-run rows healed (24 → 8
+standing) and the plausibility test D2′ is met for the first time since R292.
+
+**Effects.** The external slow mode of the temporary inflation-target shock is gone (R0 net foreign assets +0.08 at Q200, was +0.75); an appreciation
+now raises imports; the MCE consumption response to a permanent commodity gain falls to 0.687, below the 0.72 ceiling. The baseline's demand scalar
+grows (YUP −0.149), disclosed.
+
+**Verdict.** Amendment 10's verdict stands; the D2′ item of Amendments 33–41 is closed.
+
