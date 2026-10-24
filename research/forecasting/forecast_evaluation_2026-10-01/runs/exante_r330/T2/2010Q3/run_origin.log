@@ -1,12 +1,5 @@
-run_origin T2 2010Q3 | 2026-10-24 19:56:50 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2010Q3/AUSPAC
+run_origin T2 2010Q3 | 2026-10-25 07:49:12 | clone /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2010Q3/AUSPAC
 == pilot (AUSPAC_DATA_END=2010Q3)
-PILOT: ABORTED
-Error using assert
-build_dbase ROW SP.P3: the market GVA deflator covers only 71 panel quarters
-
-Error in build_dbase (line 244)
-assert(sum(isfinite(AU_PQ_NM)) > 100, 'build_dbase ROW SP.P3: the market GVA deflator covers only %d panel quarters', sum(isfinite(AU_PQ_NM)));
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 6:auspac_cut: manual_data_quarterly.csv                      AUSPAC_DATA_END=2010Q3 keeps 71 of 134 rows
 7:auspac_cut: mining_investment_quarterly_cvm.csv            AUSPAC_DATA_END=2010Q3 keeps 93 of 156 rows
 8:auspac_cut: model_data_quarterly.csv                       AUSPAC_DATA_END=2010Q3 keeps 255 of 319 rows
@@ -14,7 +7,55 @@ assert(sum(isfinite(AU_PQ_NM)) > 100, 'build_dbase ROW SP.P3: the market GVA def
 10:auspac_cut: real_rate_q.csv                                AUSPAC_DATA_END=2010Q3 keeps 165 of 229 rows
 11:auspac_cut: dwelling_data_quarterly.csv                    AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
 12:auspac_cut: au_domestic_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
-pilot: gate ALL PASS lines 1, gate mtime 1792801683 | WALL1 PILOT: ABORTED before step 9 (log line 13)
-FAILED: WALL1 PILOT: ABORTED before step 9 (log line 13)
+13:auspac_cut: abs_labour_account_emp_by_division_q.csv       AUSPAC_DATA_END=2010Q3 keeps 390 of 768 rows
+14:auspac_cut: lfs_employee_shares_by_sector_q.csv            AUSPAC_DATA_END=2010Q3 keeps 79 of 141 rows
+15:auspac_cut: abs_labour_account_hours_by_division_q.csv     AUSPAC_DATA_END=2010Q3 keeps 780 of 1536 rows
+22:auspac_cut: wdr_observable_q.csv                           AUSPAC_DATA_END=2010Q3 keeps 79 of 142 rows
+23:auspac_cut: labour_macro_series.csv                        AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+55:auspac_cut: abs_bop_goods_exports_cvm_2026q2.csv           AUSPAC_DATA_END=2010Q3 keeps 1230 of 1608 rows
+56:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+75:auspac_cut: abs_labour_account_emp_by_division_q.csv       AUSPAC_DATA_END=2010Q3 keeps 390 of 768 rows
+76:auspac_cut: lfs_employee_shares_by_sector_q.csv            AUSPAC_DATA_END=2010Q3 keeps 79 of 141 rows
+77:auspac_cut: abs_labour_account_hours_by_division_q.csv     AUSPAC_DATA_END=2010Q3 keeps 780 of 1536 rows
+1184:supply ROW NL4-E3: launch shares at 2010Q3: c=0.531597 ibt=0.146332 ih=0.060869 gc=0.180451 gi=0.039641 x=0.228958 m=0.203640 ibm=0.046964; market-slice signed sum 0.880070 (production 0.884580)
+1185:supply ROW NL4-E3 CONTROL C-E3: (i) law_B==dbase.AU_YHAT_NM to 3.469e-18 (<=1e-12); (ii) arm L max|law_A-law_B|=6.720753e-03 (>= bar 1.469823e-04); (iii) K-ID 0.000e+00 (<1e-15)
+1188:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+1352:ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 3.469e-18; arm L max|law_A-law_B|=6.720753e-03 (bar 1.469823e-04); K-ID 0.000e+00
+1529:auspac_cut: foreign_prices_q.csv                           AUSPAC_DATA_END=2010Q3 keeps 75 of 139 rows
+2580:auspac_cut: au_industry_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 73 of 136 rows
+3759:auspac_cut: tax_rates_q.csv                                AUSPAC_DATA_END=2010Q3 keeps 71 of 134 rows
+3761:auspac_cut: abs_expenditure_deflators_q.csv                AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+3762:auspac_cut: au_industry_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 73 of 136 rows
+3763:auspac_cut: abs_cpi_components_q.csv                       AUSPAC_DATA_END=2010Q3 keeps 83 of 146 rows
+5410:auspac_cut: tax_rates_q.csv                                AUSPAC_DATA_END=2010Q3 keeps 71 of 134 rows
+5452:auspac_cut: us_rates_q.csv                                 AUSPAC_DATA_END=2010Q3 keeps 198 of 262 rows
+5453:auspac_cut: manual_data_quarterly.csv                      AUSPAC_DATA_END=2010Q3 keeps 71 of 134 rows
+5491:auspac_cut: mortgage_rate_q.csv                            AUSPAC_DATA_END=2010Q3 keeps 83 of 146 rows
+5493:auspac_cut: bop_nfa_q.csv                                  AUSPAC_DATA_END=2010Q3 keeps 91 of 153 rows
+5497:auspac_cut: au_mortgage_rate_q.csv                         AUSPAC_DATA_END=2010Q3 keeps 71 of 128 rows
+6917:auspac_cut: tax_rates_q.csv                                AUSPAC_DATA_END=2010Q3 keeps 71 of 134 rows
+6919:auspac_cut: house_price_q.csv                              AUSPAC_DATA_END=2010Q3 keeps 163 of 226 rows
+6920:auspac_cut: au_industry_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 73 of 136 rows
+8189:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+8201:auspac_cut: au_industry_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 73 of 136 rows
+8202:auspac_cut: abs_expenditure_deflators_q.csv                AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+8225:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+8226:auspac_cut: abs_expenditure_deflators_q.csv                AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+8230:auspac_cut: govt_accounts_q.csv                            AUSPAC_DATA_END=2010Q3 keeps 90 of 151 rows
+8236:auspac_cut: household_bs_q.csv                             AUSPAC_DATA_END=2010Q3 keeps 91 of 154 rows
+8239:auspac_cut: deposits_q.csv                                 AUSPAC_DATA_END=2010Q3 keeps 205 of 269 rows
+8629:auspac_cut: sector_va_panel.csv                            AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+8640:auspac_cut: au_industry_deflators_q.csv                    AUSPAC_DATA_END=2010Q3 keeps 73 of 136 rows
+8641:auspac_cut: abs_expenditure_deflators_q.csv                AUSPAC_DATA_END=2010Q3 keeps 205 of 268 rows
+8658:auspac_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2010Q3/AUSPAC/auspac/data/dbase.mat -- 140 series, last dated quarter 2010Q3, nothing after AUSPAC_DATA_END=2010Q3 : PASS
+8659:auspac_cut_guard: /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/7ab4ba38-f722-408b-b49c-839cf04e6e2a/scratchpad/fe_clones/T2_2010Q3/AUSPAC/auspac/data/dbase_updated.mat -- 531 series, last dated quarter 2010Q3, nothing after AUSPAC_DATA_END=2010Q3 : PASS
+8682:WALL 1 window: the data end at 2010Q3, before 2015Q4 -- replication over 2007Q4..2010Q3 instead (AUSPAC_DATA_END)
+31882:  §6.3  E2 double shock + E3 forward guidance
+31883:        DELIVERED — PF E2/E3 (§6.3): ALL WALLS PASS
+pilot: gate ALL PASS lines 1, gate mtime 1792874999 
+== re-fit (unconditional_close, UC_T=200, UC_ITERS=30)
+re-fit: calibration mtime 1792801475 -> 1792875071 | converged/terminal |Y| |U| |NM| : 1 0.001484 0.001840 0.003829 passes 8
+== forecast
+forecast_eval_origin 2010Q3 T2: WALLS PASS -> /Users/davidstephan/Documents/AUSPAC/research/forecasting/forecast_evaluation_2026-10-01/runs/exante_r330/T2/2010Q3
 main tree untouched (witness mtimes unchanged)
-elapsed 5 s
+elapsed 139 s
