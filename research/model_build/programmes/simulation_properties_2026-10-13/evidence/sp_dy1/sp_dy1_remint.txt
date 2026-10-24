@@ -1,0 +1,51 @@
+SP_DY1 REMINT (Tier 0) | consumption_joint.mod dd9b5b935bc1ad8afe50a12f6d9d61b78edf1680 | 2026-10-25 09:15
+dbase: /Users/davidstephan/Documents/AUSPAC/auspac/data/dbase_updated.mat, AU_Y_GAP finite 1993Q1..2026Q2
+projection a: AU_U_GAP alone: N 118 (1995Q1..2026Q2, ex 2020Q1-2021Q4), R2 0.289, const -6.45e-04 | AU_U_GAP -0.00874 (t -6.87)
+   (the record's forcing AU_YHAT_NM on the same sample: AU_Y_GAP = +0.2528*AU_YHAT_NM, R2 0.053)
+projection b: output-side members: N 118 (1995Q1..2026Q2, ex 2020Q1-2021Q4), R2 0.594, const +3.79e-03 | AU_YHAT_NM +0.39377 (t 5.81) AU_QM_GAP -0.62781 (t -4.76) AU_YHAT_NMK_GAP +2.82308 (t 6.78) AU_YHAT_DW_GAP -0.96817 (t -7.05) AU_U_GAP -0.01491 (t -10.70)
+   (the record's forcing AU_YHAT_NM on the same sample: AU_Y_GAP = +0.2528*AU_YHAT_NM, R2 0.053)
+
+mint 0 control (record companion): law "au_l_hat_y*AU_YHAT_NM(-1)"; block params not in the joint model: 42 (non-PAC: bc_lambda_q, bc_sigma_q, bc_delta, bc_phi_g_belief, bc_rho_g_belief, bc_rho_s_belief, bc_rho_qm_belief, bc_psi_qm, bc_psi_qm_wd_belief, bc_a1_i, bc_a2_i, bc_alpha_i_belief)
+
+mint 1 a: AU_U_GAP alone: law "au_l_hat_y*(-0.00873627356163*AU_U_GAP(-1))"; block params not in the joint model: 42 (non-PAC: bc_lambda_q, bc_sigma_q, bc_delta, bc_phi_g_belief, bc_rho_g_belief, bc_rho_s_belief, bc_rho_qm_belief, bc_psi_qm, bc_psi_qm_wd_belief, bc_a1_i, bc_a2_i, bc_alpha_i_belief)
+
+mint 2 b: output-side members: law "au_l_hat_y*(+0.393766708037*AU_YHAT_NM(-1) -0.627806723999*AU_QM_GAP(-1) +2.82307772977*AU_YHAT_NMK_GAP(-1) -0.968174430012*AU_YHAT_DW_GAP(-1) -0.0149091523146*AU_U_GAP(-1))"; block params not in the joint model: 42 (non-PAC: bc_lambda_q, bc_sigma_q, bc_delta, bc_phi_g_belief, bc_rho_g_belief, bc_rho_s_belief, bc_rho_qm_belief, bc_psi_qm, bc_psi_qm_wd_belief, bc_a1_i, bc_a2_i, bc_alpha_i_belief)
+
+C0: 39 of 39 minted PAC params found in the joint; hat loadings max relative miss 8.28e-17, all PAC params 2.88e-01 => C0 true
+   largest non-hat miss: h_pac_l_component1_var_AUX_DIFF_10_lag_1 frame +0.168948 joint -0.0239038 (the joint value is kept: only the hat loadings are set below)
+mint 1 hat loadings (vs record): AU_L_HAT_lag_1 -0.1159 (-0.1159) AU_DPOP_BAR_lag_1 +0.6704 (+0.6704) AU_YHAT_NM_lag_1 -0.007781 (+0.1643) AU_I_GAP_lag_1 +0.0001301 (+0.0006157) AU_PI_GAP_lag_1 -6.776e-05 (+0.000113) AU_U_GAP_lag_1 -0.001306 (-4.038e-05) AU_QM_GAP_lag_1 -0.0001168 (-0.0005711) AU_YHAT_NMK_GAP_lag_1 -0.0001192 (-0.0005351) AU_YHAT_DW_GAP_lag_1 -4.318e-05 (-0.0004949) AU_S_GAP_lag_1 -8.96e-07 (-7.529e-06) AU_S_GAP_LAG_lag_1 +7.07e-07 (+7.746e-06) AU_G_GAP_lag_1 -0.0008364 (-0.002762) AU_YHAT_US_lag_1 -3.072e-06 (-5.224e-06) AU_DPCOM_lag_1 -5.619e-05 (-0.0003507) AU_PIBAR_lag_1 +1.795e-06 (+2.016e-05) AU_PI_M_lag_1 -2.086e-06 (-1.133e-05)
+   component-1 and GN max |change| 0.00e+00
+mint 2 hat loadings (vs record): AU_L_HAT_lag_1 -0.1159 (-0.1159) AU_DPOP_BAR_lag_1 +0.6704 (+0.6704) AU_YHAT_NM_lag_1 +0.06005 (+0.1643) AU_I_GAP_lag_1 +0.0008071 (+0.0006157) AU_PI_GAP_lag_1 -0.0002673 (+0.000113) AU_U_GAP_lag_1 -0.002245 (-4.038e-05) AU_QM_GAP_lag_1 -0.1075 (-0.0005711) AU_YHAT_NMK_GAP_lag_1 +0.4343 (-0.0005351) AU_YHAT_DW_GAP_lag_1 -0.1238 (-0.0004949) AU_S_GAP_lag_1 -6.718e-06 (-7.529e-06) AU_S_GAP_LAG_lag_1 +5.938e-06 (+7.746e-06) AU_G_GAP_lag_1 -0.004766 (-0.002762) AU_YHAT_US_lag_1 -2.908e-05 (-5.224e-06) AU_DPCOM_lag_1 -0.0003785 (-0.0003507) AU_PIBAR_lag_1 +1.525e-05 (+2.016e-05) AU_PI_M_lag_1 -1.345e-05 (-1.133e-05)
+   component-1 and GN max |change| 0.00e+00
+
+=== control (record companion) ===
+  eps_i: u@Q10 +0.0435 | u peak +0.0465 @Q12 | u@Q20 +0.0155 | GDP trough -0.2807 @Q9 | Okun 0.166 | CPI y/y trough -0.0911
+  eps_g: u peak -0.3118 @Q2 | GDP peak +1.2044 @Q2 | Okun -0.259
+  eps_s: lobe first +0.1539 @h4, opposed -0.1360 @h16, ratio 0.883 (R198a bar 0.50) | GDP trough -1.1593 @Q4
+  fidelity eps_i x100 (Q2 Q4 Q6 Q8 Q10 Q12 Q14 Q16 Q20 Q24)
+    AU_L_HAT          -0.002  -0.037  -0.114  -0.194  -0.244  -0.258  -0.245  -0.217  -0.157  -0.113
+    pe_l_hat         +0.0141 +0.0051 +0.0090 +0.0230 +0.0354 +0.0411 +0.0407 +0.0372 +0.0281 +0.0209
+    live a_y*Y_GAP    -0.002  -0.024  -0.051  -0.065  -0.066  -0.060  -0.052  -0.046  -0.036  -0.029
+    companion forcing  -0.002  -0.017  -0.019  -0.011  -0.002  +0.003  +0.004  +0.003  +0.002  +0.001
+
+=== a: AU_U_GAP alone ===
+  eps_i: u@Q10 +0.0627 | u peak +0.0811 @Q12 | u@Q20 +0.0225 | GDP trough -0.2793 @Q9 | Okun 0.290 | CPI y/y trough -0.0914
+  eps_g: u peak -0.3608 @Q9 | GDP peak +1.2043 @Q2 | Okun -0.300
+  eps_s: lobe first +0.3619 @h9, opposed -0.2350 @h15, ratio 0.649 (R198a bar 0.50) | GDP trough -1.1533 @Q4
+  fidelity eps_i x100 (Q2 Q4 Q6 Q8 Q10 Q12 Q14 Q16 Q20 Q24)
+    AU_L_HAT          -0.002  -0.037  -0.114  -0.193  -0.243  -0.258  -0.245  -0.216  -0.150  -0.105
+    pe_l_hat         +0.0032 +0.0047 +0.0116 +0.0195 +0.0224 +0.0216 +0.0211 +0.0215 +0.0174 +0.0126
+    live a_y*Y_GAP    -0.002  -0.025  -0.052  -0.065  -0.065  -0.060  -0.053  -0.045  -0.034  -0.028
+    companion forcing  -0.000  -0.001  -0.001  -0.003  -0.010  -0.017  -0.017  -0.012  -0.005  -0.003
+
+=== b: output-side members ===
+  eps_i: u@Q10 +0.0841 | u peak +0.0914 @Q11 | u@Q20 +0.0095 | GDP trough -0.2844 @Q9 | Okun 0.321 | CPI y/y trough -0.0899
+  eps_g: u peak -0.3256 @Q2 | GDP peak +1.2044 @Q2 | Okun -0.270
+  eps_s: lobe first +0.3366 @h9, opposed -0.2940 @h15, ratio 0.874 (R198a bar 0.50) | GDP trough -1.1557 @Q4
+  fidelity eps_i x100 (Q2 Q4 Q6 Q8 Q10 Q12 Q14 Q16 Q20 Q24)
+    AU_L_HAT          -0.002  -0.037  -0.114  -0.194  -0.247  -0.263  -0.249  -0.219  -0.151  -0.108
+    pe_l_hat         +0.0195 +0.0195 +0.0205 +0.0196 +0.0169 +0.0174 +0.0235 +0.0304 +0.0307 +0.0273
+    live a_y*Y_GAP    -0.002  -0.024  -0.051  -0.065  -0.066  -0.061  -0.053  -0.045  -0.034  -0.029
+    companion forcing  -0.001  -0.002  -0.009  -0.024  -0.038  -0.041  -0.027  -0.008  +0.009  +0.014
+
+SP_DY1 REMINT: DONE

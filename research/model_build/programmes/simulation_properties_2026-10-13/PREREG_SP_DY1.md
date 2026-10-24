@@ -58,3 +58,35 @@ fast-reverting hat target and the host waits for a recovery the live law deliver
 the companion does not carry; "set membership is not specification equivalence"), on the dd model, where no satellite-fidelity guard runs.
 **Tier 0 verdict:** the R0 monetary unemployment under-response is the hat companion's forcing (expectation) plus hours per worker (estimated,
 admissible as is); not the host's speeds (R211). Nothing lands; the row question goes to the principal.
+
+## RULING R334 (principal, 2026-10-25; options: build the companion on the live law / disclose and go to DY2 / Tier 0 more first): TIER 0 MORE FIRST
+Measure, before any build, a hat companion forced by EXISTING belief members closer to the live gap, its h-vector re-minted offline.
+## Addendum D (before the run): `tools/sp_dy1_remint.m`
+**Frame:** a scratch copy of `blocks/employment.mod` (+ belief_core_*.inc), every parameter it shares with the compiled joint model set to the joint value
+by name, then Dynare's own `pac.initialize('pac_l')` / `pac.update.expectation('pac_l')` (employment.m:189–190). **C0:** the unchanged companion
+re-minted in this frame reproduces the joint model's 19 h_pac_l_component2_* to 1e-8 (relative to max |h|); otherwise the frame is wrong and nothing
+below is read. **Forcing candidates** (the companion's AU_L_HAT law keeps rho 0.743 and a_y 0.257; only the object a_y multiplies changes), each an OLS
+projection of the live forcing AU_Y_GAP(t) on belief members at t over the block's window from 1995Q1, ex 2020Q1–2021Q4, constant dropped from the law:
+(a) AU_U_GAP alone (an estimated Okun map); (b) the output-side members AU_YHAT_NM, AU_QM_GAP, AU_YHAT_NMK_GAP, AU_YHAT_DW_GAP, AU_U_GAP. The dbase's
+end date is printed (if it is a forecast-cut dbase, that is disclosed beside the coefficients). **Read-out** per candidate, in the joint model with the
+re-minted h-vectors (both components and the GN correction) set post-compile: R211's arm set exactly as Addendum B, and the fidelity paths (AU_L_HAT,
+pe_l_hat, the companion's forcing vs the live a_y·AU_Y_GAP leg). No outcome predicted; nothing lands.
+**Addendum D′ (after a first run, before reading any candidate):** run 1 passed C0 on the hat loadings (8.3e-17) but the frame's component-1/GN values
+differ from the joint's (all-PAC miss 0.29), and part 4 had set ALL minted PAC params, so its control row was not the record (eps_g −0.331 vs −0.312).
+Fixed: only the h_pac_l_component2_* are set (every candidate leaves component 1 and GN unchanged, measured 0.0); the largest non-hat miss is printed.
+Run 1's output is overwritten; its candidate rows are not read.
+
+## Result, part 5 (Addendum D/D′, evidence/sp_dy1/sp_dy1_remint.txt) — C0 PASS (hat loadings 8.3e-17); control row = the record (+0.0465, −0.3118, 0.883)
+dbase ends 2026Q2 (the record's vintage, not a forecast cut). **On history the record's companion forcing barely predicts the live one:** AU_Y_GAP on
+AU_YHAT_NM R² 0.053 (coefficient +0.25), on AU_U_GAP alone R² 0.289 (−0.0087, t −6.87), on five output-side members R² 0.594 (AU_YHAT_NMK_GAP +2.82,
+AU_YHAT_DW_GAP −0.97, AU_QM_GAP −0.63, AU_YHAT_NM +0.39, AU_U_GAP −0.015: collinear, implausible signs).
+| forcing | eps_i u@Q10 / peak / Q20 | Okun | eps_g u | eps_s lobe | GDP / CPI |
+|---|---|---|---|---|---|
+| record (AU_YHAT_NM) | +0.044 / +0.047 @Q12 / +0.016 | 0.166 | −0.312 | 0.883 | −0.281 / −0.091 |
+| (a) AU_U_GAP alone | +0.063 / **+0.081** @Q12 / +0.023 | **0.290** | **−0.361** | **0.649** | −0.279 / −0.091 |
+| (b) five members | +0.084 / +0.091 @Q11 / +0.010 | 0.321 | −0.326 | 0.874 | −0.284 / −0.090 |
+(a) moves every R211 arm toward the class with no sign flip; Okun enters AU data's raw 0.24–0.31; eps_g stays inside its band; the u peak stays below
+the class band (+0.11). (b) adds +0.010 on the peak but nothing on eps_g or the lobe and halves u@Q20; its coefficients are not admissible as a law.
+In both, pe_l_hat stays positive (the own-lag mean reversion −0.116 dominates); under (a) it is about half the record's from Q2 to Q12.
+Component 1: the frame mints h_pac_l_component1_var_AUX_DIFF_10_lag_1 +0.169 against the joint's −0.024 (the L_O law's estimated coefficient is set in
+employment.m, not in this frame); no candidate changes component 1, and the joint's values are kept.
