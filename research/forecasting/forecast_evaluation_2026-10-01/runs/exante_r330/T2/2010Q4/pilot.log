@@ -1,0 +1,28 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+=== PILOT step 1: data bridge ===
+auspac_cut: manual_data_quarterly.csv                      AUSPAC_DATA_END=2010Q4 keeps 72 of 134 rows
+auspac_cut: mining_investment_quarterly_cvm.csv            AUSPAC_DATA_END=2010Q4 keeps 94 of 156 rows
+auspac_cut: model_data_quarterly.csv                       AUSPAC_DATA_END=2010Q4 keeps 256 of 319 rows
+auspac_cut: real_commodity_prices_q.csv                    AUSPAC_DATA_END=2010Q4 keeps 84 of 147 rows
+auspac_cut: real_rate_q.csv                                AUSPAC_DATA_END=2010Q4 keeps 166 of 229 rows
+auspac_cut: dwelling_data_quarterly.csv                    AUSPAC_DATA_END=2010Q4 keeps 206 of 268 rows
+auspac_cut: au_domestic_deflators_q.csv                    AUSPAC_DATA_END=2010Q4 keeps 206 of 268 rows
+PILOT: ABORTED
+Error using assert
+build_dbase ROW SP.P3: the market GVA deflator covers only 72 panel quarters
+
+Error in build_dbase (line 244)
+assert(sum(isfinite(AU_PQ_NM)) > 100, 'build_dbase ROW SP.P3: the market GVA deflator covers only %d panel quarters', sum(isfinite(AU_PQ_NM)));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_pilot (line 104)
+    run(fullfile(root, 'data', 'build_dbase.m'));
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

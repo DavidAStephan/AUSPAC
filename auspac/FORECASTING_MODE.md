@@ -79,6 +79,19 @@ BL1b's pattern). So the first quarters no longer carry the host's 0.5/q correcti
   - The host's momentum term (0.80 × the launch quarter's own employment growth) still moves the first quarter.
   - The hump below is re-timed, not removed (the pattern R145 found, §1.-690). It stays a disclosed property (DISCLOSURES line 6).
 
+### Known baseline property: the launch dive on the import-price data history (row SP.H2aR5, register §1.-998, ruling R331)
+
+Since the import deflators' histories are ABS data (row SP.H2aR5, record dd9b5b935bc1), the no-shock projection launched at 2026Q2 DIVES in its
+first year: imports fall about 20 % over five quarters (2026Q3 −3.1 %, 2026Q4 −5.5 %, then −4 to −5 % a quarter), consumption about 4 % over two
+(−1.0 %, −2.9 %), non-mining business investment −2.7 %, −3.9 %, and GDP −1.2 % in 2026Q4; the previous record (SPH2AR4, efa3266c) launched mildly
+(consumption +0.0 %, −0.7 %; imports −0.2 %, −0.8 %). Cause, measured (SP.YUP1, §1.-995; the launch test of §1.-998): the import target's
+constant is the full-sample mean of a target whose relative prices trend down on the data, so the launch sits far below it and the imports host
+(error-correction speed 0.128) pulls imports down; reverting that constant alone removes the import collapse, and a smaller consumption dip
+(−1.1 % in 2026Q4) and GDP dip (−1.1 %) remain, not yet attributed. The baseline's demand scalar YUP is −0.149 (−0.059 before). The principal kept the
+row and ordered disclosure (R331): **read the first year of a forecast of record with this in mind, and condition or add-factor imports and
+consumption in it when the launch path matters**; scenario deviations are unaffected (they difference out the baseline). The forecast evaluation's
+fixed-parameter tier shows the same signature at every origin (GDP year-ended h = 2 mean error +3.0, RMSE 3.2 against 1.0 at 10-01).
+
 ## What the mode does NOT claim
 
 - **It is a backward mode.** The forward regimes (PF/MCE, HY) publish only *differences* from their own no-shock paths (R9-P): those

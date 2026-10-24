@@ -1,0 +1,42 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+=== PILOT step 1: data bridge ===
+auspac_cut: manual_data_quarterly.csv                      AUSPAC_DATA_END=2021Q2 keeps 114 of 134 rows
+auspac_cut: mining_investment_quarterly_cvm.csv            AUSPAC_DATA_END=2021Q2 keeps 136 of 156 rows
+auspac_cut: model_data_quarterly.csv                       AUSPAC_DATA_END=2021Q2 keeps 298 of 319 rows
+auspac_cut: real_commodity_prices_q.csv                    AUSPAC_DATA_END=2021Q2 keeps 126 of 147 rows
+auspac_cut: real_rate_q.csv                                AUSPAC_DATA_END=2021Q2 keeps 208 of 229 rows
+auspac_cut: dwelling_data_quarterly.csv                    AUSPAC_DATA_END=2021Q2 keeps 248 of 268 rows
+auspac_cut: au_domestic_deflators_q.csv                    AUSPAC_DATA_END=2021Q2 keeps 248 of 268 rows
+auspac_cut: abs_labour_account_emp_by_division_q.csv       AUSPAC_DATA_END=2021Q2 keeps 648 of 768 rows
+auspac_cut: lfs_employee_shares_by_sector_q.csv            AUSPAC_DATA_END=2021Q2 keeps 122 of 141 rows
+auspac_cut: abs_labour_account_hours_by_division_q.csv     AUSPAC_DATA_END=2021Q2 keeps 1296 of 1536 rows
+build_dbase ROW SP.H7: NA-employee share of employed persons 0.8348 (first) .. 0.9001 (launch); AU_W is COE per EMPLOYEE
+build_dbase: NOMINAL anchor (§1.-79) — AU_I_GAP is now i_nom - ibar, not a real gap
+  ibar  1.3024 -> 1.0950 %/q (AR 0.985 toward i_ss 1.0491)
+  pibar 0.6432 -> 0.5698 %/q (AR 0.930, omega 0.30 toward pi_ss 0.6250)
+  AU_I_GAP  mean -0.1189 sd 0.4548   (the RETIRED real gap: mean -0.0000 sd 0.6528)
+  AU_PI_GAP mean -0.0288 sd 0.5608   corr(nominal gap, retired real gap) = +0.5386
+auspac_cut: wdr_observable_q.csv                           AUSPAC_DATA_END=2021Q2 keeps 122 of 142 rows
+auspac_cut: labour_macro_series.csv                        AUSPAC_DATA_END=2021Q2 keeps 248 of 268 rows
+build_dbase ROW NL3-B1: exact vs retired u-gap max|d| 0.2838 pp, sd ratio 0.9284
+build_dbase ROW SP.M9: the u-gap history is the OBSERVED gap -- minus the identity: mean -0.0234 sd 0.2965 max|.| 0.7174 pp
+  M6S3 u_gap identity: corr(new, observed gap) +1.0000  sd 0.7641 -> 0.7641 pp  (ratio 1.0000)  max|d| 0.0000 pp
+PILOT: ABORTED
+Error using assert
+build_dbase ROW SP.M8: no 2025Q2 panel quarter or no 2025 sector stock
+
+Error in build_dbase (line 638)
+assert(~isempty(m8_a) && any(m8_C.year == 2025), 'build_dbase ROW SP.M8: no 2025Q2 panel quarter or no 2025 sector stock');
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run_pilot (line 104)
+    run(fullfile(root, 'data', 'build_dbase.m'));
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in run (line 100)
+evalin('caller', strcat(scriptStem, ';'));
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
