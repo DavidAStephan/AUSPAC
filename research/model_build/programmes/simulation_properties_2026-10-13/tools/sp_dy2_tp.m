@@ -14,7 +14,11 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 P0 = M_.params; pn = cellstr(M_.param_names); Pv = @(n) M_.params(strcmp(pn, n));
 VAR = {'au_taylor_rho',0,'au_taylor_pi_r',0,'au_taylor_u_r',0,'au_s_rho',0,'au_s_uip',0,'au_s_tot',0,'au_s_pi',0,'au_s_nfa',0};
 FISC = {'au_tauG_ygap',0,'au_rho_stab_2',0,'au_kappa_wG_stab',0,'au_tau_gst_y',0,'au_cit_ygap',0,'alpha_tau',0,'au_alpha_tr_u',0,'au_alpha_tr_tauG',0,'au_alpha_tr_payg',0};
-SW = {'control (the record, rulefix_fxfix)', {};
+BASE = fileread('/Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/simulation_properties_2026-10-13/evidence/sp_dy1a/clone/base_joint.mod');
+tk = regexp(BASE, '^(h_pac_l_component2_\w+) = ([^;]+);', 'tokens', 'lineanchors'); HAT = {}; for i = 1:numel(tk), HAT = [HAT, {tk{i}{1}, str2double(tk{i}{2})}]; end %#ok<AGROW>
+assert(numel(tk) == 19, 'sp_dy2: expected 19 record hat literals, found %d', numel(tk));
+SW = {'record hat literals (dd9b5b93 exactly; C0 is judged here)', HAT;
+      'control (the provisional record 0b94a213, rulefix_fxfix)', {};
       'user cost off (au_rkb_i10y = 0)', {'au_rkb_i10y', 0};
       'deposit channel off (au_omega_dep = 1)', {'au_omega_dep', 1};
       'sector asset-rate gaps frozen (au_rho_i_asset = 1)', {'au_rho_i_asset', 1};
@@ -37,13 +41,13 @@ for k = 1:size(SW, 1)
     p('\n=== %s ===\n', SW{k, 1});
     p('GDP trough %+.4f %% @Q%d | Q6 %+.4f | business investment trough %+.4f %% @Q%d | consumption min %+.4f | dwellings min %+.4f\n', dlg(qy), qy, dlg(6), ib(qb), qb, ...
       min(100*(log(g1('AU_HH_COR')) - log(g0('AU_HH_COR')))), min(100*(log(g1('AU_IH')) - log(g0('AU_IH')))));
-    if k == 1 || k == size(SW, 1)
+    if k <= 2 || k == size(SW, 1)
         tot = zeros(T, 1); p('contributions (pp of GDP) at Q6 / at the trough Q%d:', qy);
         for i = 1:numel(Cn), cc = sg(i)*100*(g1(Cn{i}) - g0(Cn{i}))./Y0; tot = tot + cc; if max(abs(cc(1:40))) > 1e-4, p(' %s %+.4f / %+.4f |', Cn{i}, cc(6), cc(qy)); end, end
         rr = 100*(s1{'res_AU_YER'}(rs).data - s0{'res_AU_YER'}(rs).data)./Y0; tot = tot + rr;
         p('\nC1: max |sum - dGDP| / max |dGDP| = %.2e\n', max(abs(tot(1:40) - dy(1:40)))/max(abs(dy(1:40))));
     end
-    if k == 1
+    if k <= 2
         q = [1 2 4 6 8 12 16 20 24];
         i10 = 4*(g1('AU_I10Y_GAP') - g0('AU_I10Y_GAP')); rkb = 100*(g1('AU_RKB_GAP') - g0('AU_RKB_GAP'));
         p('paths (Q%s)\n', strjoin(arrayfun(@num2str, q, 'UniformOutput', false), ' Q'));
@@ -51,7 +55,7 @@ for k = 1:size(SW, 1)
         p('\n  business inv %%      '); p(' %+7.3f', ib(q)); p('\n  GDP %%               '); p(' %+7.3f', dlg(q)); p('\n');
         p('params: au_rkb_i10y %.4f, au_rkb_ar_L1 %.4f (long-run %.3f), au_omega_dep %.2f, au_rho_idep %.2f, au_rho_i_asset %.3f, au_rho_tp %.4f\n', ...
           Pv('au_rkb_i10y'), Pv('au_rkb_ar_L1'), Pv('au_rkb_i10y')/(1 - Pv('au_rkb_ar_L1')), Pv('au_omega_dep'), Pv('au_rho_idep'), Pv('au_rho_i_asset'), rho_tp);
-        g0q = dlg(qy); c0 = abs(dlg(qy) + 0.029) < 2e-3 && abs(ib(qb) + 0.263) < 2e-3; p('C0 (CSV R0: GDP -0.029 @Q25, IB -0.263 @Q21): %s\n', string(c0));
+        g0q = dlg(qy); if k == 1, c0 = abs(dlg(qy) + 0.029) < 2e-3 && abs(ib(qb) + 0.263) < 2e-3; p('C0 (CSV R0: GDP -0.029 @Q25, IB -0.263 @Q21): %s\n', string(c0)); end
     end
     if k == size(SW, 1), p('C2: all-off |GDP| max %.4f vs control trough %.4f (%.1f %%)\n', max(abs(dlg(1:40))), abs(g0q), 100*max(abs(dlg(1:40)))/abs(g0q)); end
 end

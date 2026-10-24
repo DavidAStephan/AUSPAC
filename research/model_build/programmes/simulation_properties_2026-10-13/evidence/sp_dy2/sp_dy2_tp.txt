@@ -1,0 +1,44 @@
+SP_DY2 TP (Tier 0, R0) | consumption_joint.mod 0b94a2132b132c7b086a3a21e0db281b89e0f399 | 2026-10-25 10:21
+
+=== record hat literals (dd9b5b93 exactly; C0 is judged here) ===
+GDP trough -0.0295 % @Q25 | Q6 -0.0045 | business investment trough -0.2633 % @Q21 | consumption min -0.0208 | dwellings min -0.0045
+contributions (pp of GDP) at Q6 / at the trough Q25: AU_HH_COR +0.0017 / -0.0058 | AU_IB_NM -0.0062 / -0.0336 | AU_IH -0.0000 / -0.0002 | AU_X -0.0003 / +0.0015 | AU_M +0.0009 / +0.0095 | AU_G -0.0000 / -0.0007 | AU_IG -0.0000 / -0.0004 | AU_IV_L -0.0005 / +0.0002 |
+C1: max |sum - dGDP| / max |dGDP| = 9.61e-13
+paths (Q1 Q2 Q4 Q6 Q8 Q12 Q16 Q20 Q24)
+  10y gap pp ann       +1.000  +0.910  +0.754  +0.624  +0.517  +0.354  +0.243  +0.167  +0.114
+  AU_RKB_GAP x100       +1.692  +3.047  +4.940  +6.007  +6.495  +6.411  +5.629  +4.635  +3.663
+  business inv %        +0.001  -0.001  -0.016  -0.046  -0.088  -0.175  -0.237  -0.262  -0.257
+  GDP %                 +0.001  +0.001  -0.001  -0.005  -0.009  -0.018  -0.024  -0.028  -0.029
+params: au_rkb_i10y 0.0677, au_rkb_ar_L1 0.8907 (long-run 0.620), au_omega_dep 0.70, au_rho_idep 0.80, au_rho_i_asset 0.983, au_rho_tp 0.8807
+C0 (CSV R0: GDP -0.029 @Q25, IB -0.263 @Q21): true
+
+=== control (the provisional record 0b94a213, rulefix_fxfix) ===
+GDP trough -0.0295 % @Q24 | Q6 -0.0045 | business investment trough -0.2633 % @Q21 | consumption min -0.0208 | dwellings min -0.0045
+contributions (pp of GDP) at Q6 / at the trough Q24: AU_HH_COR +0.0017 / -0.0056 | AU_IB_NM -0.0062 / -0.0342 | AU_IH -0.0000 / -0.0002 | AU_X -0.0003 / +0.0016 | AU_M +0.0009 / +0.0097 | AU_G -0.0000 / -0.0006 | AU_IG -0.0000 / -0.0003 | AU_IV_L -0.0005 / +0.0000 |
+C1: max |sum - dGDP| / max |dGDP| = 1.33e-12
+paths (Q1 Q2 Q4 Q6 Q8 Q12 Q16 Q20 Q24)
+  10y gap pp ann       +1.000  +0.910  +0.754  +0.624  +0.517  +0.354  +0.243  +0.167  +0.114
+  AU_RKB_GAP x100       +1.692  +3.047  +4.940  +6.007  +6.495  +6.411  +5.629  +4.635  +3.663
+  business inv %        +0.001  -0.001  -0.016  -0.046  -0.088  -0.175  -0.237  -0.262  -0.257
+  GDP %                 +0.001  +0.001  -0.001  -0.005  -0.009  -0.018  -0.025  -0.028  -0.029
+params: au_rkb_i10y 0.0677, au_rkb_ar_L1 0.8907 (long-run 0.620), au_omega_dep 0.70, au_rho_idep 0.80, au_rho_i_asset 0.983, au_rho_tp 0.8807
+
+=== user cost off (au_rkb_i10y = 0) ===
+GDP trough -0.0013 % @Q21 | Q6 +0.0016 | business investment trough -0.0017 % @Q16 | consumption min -0.0035 | dwellings min -0.0004
+
+=== deposit channel off (au_omega_dep = 1) ===
+GDP trough -0.0289 % @Q24 | Q6 -0.0063 | business investment trough -0.2622 % @Q21 | consumption min -0.0206 | dwellings min -0.0043
+
+=== sector asset-rate gaps frozen (au_rho_i_asset = 1) ===
+GDP trough -0.0288 % @Q25 | Q6 -0.0043 | business investment trough -0.2630 % @Q21 | consumption min -0.0201 | dwellings min -0.0043
+
+=== fiscal feedback off (FISC) ===
+GDP trough -0.0284 % @Q25 | Q6 -0.0043 | business investment trough -0.2629 % @Q21 | consumption min -0.0206 | dwellings min -0.0043
+
+=== all four off ===
+GDP trough +0.0000 % @Q1 | Q6 +0.0000 | business investment trough +0.0000 % @Q1 | consumption min +0.0000 | dwellings min +0.0000
+contributions (pp of GDP) at Q6 / at the trough Q1:
+C1: max |sum - dGDP| / max |dGDP| = NaN
+C2: all-off |GDP| max 0.0000 vs control trough 0.0295 (0.0 %)
+
+SP_DY2 TP: DONE
