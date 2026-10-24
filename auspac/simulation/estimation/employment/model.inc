@@ -23,7 +23,7 @@ AU_DLN_L2 = AU_DLN_L1(-1);
 AU_DLN_L3 = AU_DLN_L2(-1);
 
 [name='AU_L_HAT']
-AU_L_HAT = au_l_hat_rho*AU_L_HAT(-1)+AU_YHAT_NM(-1)*au_l_hat_y+au_l_hat_pop*AU_DPOP_BAR(-1)+res_b_lhat;
+AU_L_HAT = au_l_hat_rho*AU_L_HAT(-1)+au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100+au_l_hat_pop*AU_DPOP_BAR(-1)+res_b_lhat;
 
 [name='AU_DPOP_BAR']
 AU_DPOP_BAR = AU_DPOP_BAR(-1)*au_l_dpop_rho+res_b_dpopbar;

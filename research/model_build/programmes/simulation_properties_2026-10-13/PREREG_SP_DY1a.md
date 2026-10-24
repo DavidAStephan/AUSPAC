@@ -52,3 +52,10 @@ eps_s lobe 0.649; GDP −0.279, CPI −0.091 (unchanged) — the Tier 0 to 3 dig
 −0.0104, MOVING); PF gates ALL PASS; Check MF PASS. R0 panel: 35 cells move (unemployment on every shock: eps_c −0.16 → −0.26, eps_g −0.31 → −0.36,
 eps_pQ_nm −0.16 → −0.20, eps_pibar_au +0.19 → +0.22, eps_s +0.15 → **+0.36** against FR-BDF's +0.353; the policy-rate responses follow), 1 sign:
 eps_s consumption +0.067 → −0.108 — a SPLIT class cell (band −0.90..+0.30, both inside; toward FR-BDF −0.68 and ECB-MC). → the live chain.
+
+## Live result (2026-10-25 10:20; evidence/sp_dy1a/live/live_chain.log) — LANDED PROVISIONAL under R284's batch rule (no landing battery yet)
+Apply, pilot ALL PASS (from its log), live blob 0b94a2132b13 = the clone's, export FRESH, Check RC PASS (YUP −0.14855), the live row read = the clone's to
+every digit (W-R211 true; W-S8 −0.331 / −0.184 / −0.209). The landing battery SPDY1AL1 was STOPPED before it started (the chain's PIDs only): per R284,
+screened rows land PROVISIONAL and ONE landing battery + examples + hand acts runs per batch of ≤ 3 rows or per session. The batch's battery and the
+hand acts (LR / three-regime / host-roots pins, TT, RDP-H, DD-DESC, DD-APP, DICT, KL, S10T, SB, §6.2, re-freeze, Check B re-base, DISCLOSURES 1, paper)
+are OWED; until then the guard sweep reads the pins stale.

@@ -81,6 +81,8 @@ assert(n_mkt_w > 0 && n_mkt_w <= 1, ...
 % ⚠ The anchor is the AGGREGATED spelling. aggregate() re-prints expressions: the block writes
 % `au_l_hat_y*AU_YHAT_NM(-1)` and the joint model carries `AU_YHAT_NM(-1)*au_l_hat_y`.
 anc  = 'AU_YHAT_NM(-1)*au_l_hat_y';   % ROW SP.C1: the hours host's hat
+ancO = 'au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100';   % ROW SP.DY1a (R335, register §1.-1004): the companion's forcing since the estimated Okun map
+if isempty(strfind(txt, anc)) && numel(strfind(txt, ancO)) == 1, anc = ancO; end   % exactly one of the two spellings; the nhit assert below still holds
 if strcmp(legs, 'ygap_rw')
     live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_l_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW SP.C1 (R212): the HOURS target carries the FULL cyclical requirement (theta_h left with ROW DH3's heads target)   % ROW DH3 (R133: hours absorb theta_h of the gap leg)   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'ygap')
@@ -97,6 +99,13 @@ assert(nhit == 1, ['apply_live_n_target ROW 12.7: expected exactly ONE proxy ter
                    'block changed); more than one means the anchor is no longer unique.'], ...
        modpath, nhit);
 txt = strrep(txt, anc, live);
+if strcmp(anc, ancO)   % ROW SP.DY1a: the Okun map is the BELIEF companion's forcing only (it reaches the joint model through the minted h_pac_l_component2_*
+    % literals); the live law replaces it here, so its parameter would be declared and read by nothing. Remove both lines; assert nothing reads it.
+    nd = numel(regexp(txt, '^\tau_l_hat_okun\n', 'lineanchors')); na = numel(regexp(txt, '^au_l_hat_okun = [^\n]*\n', 'lineanchors'));
+    assert(nd == 1 && na == 1, 'apply_live_n_target ROW SP.DY1a: au_l_hat_okun declared %d / assigned %d times (expected 1 / 1)', nd, na);
+    txt = regexprep(txt, '^\tau_l_hat_okun\n', '', 'once', 'lineanchors'); txt = regexprep(txt, '^au_l_hat_okun = [^\n]*\n', '', 'once', 'lineanchors');
+    assert(isempty(regexp(txt, '(?<![A-Za-z0-9_])au_l_hat_okun(?![A-Za-z0-9_])', 'once')), 'apply_live_n_target ROW SP.DY1a: au_l_hat_okun still referenced');
+end
 
 % ---- the three parameters, declared and assigned ---------------------------------------------
 % au_w_qn_nm is NOT declared here: the supply block already supplies it to every joint model,

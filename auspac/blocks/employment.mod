@@ -119,6 +119,7 @@ au_hrs_tar_const
 au_hrs_scale
 au_l_hat_rho
 au_l_hat_y
+au_l_hat_okun
 au_l_hat_pop
 au_l_hat_w
 au_l_dpop_rho
@@ -151,6 +152,7 @@ au_hrs_scale     = 1.0;   // starting value only; dyn_ols estimates it (see belo
 // ⇒ Read from model_object.json in employment.m; never typed.
 au_l_hat_rho     = 0.743;    // = rho_n_aux
 au_l_hat_y       = 0.257;    // = a_n_y   (NOT a_n_y/w_qn_nm -- see above)
+au_l_hat_okun    = -0.87;    // ROW SP.DY1a (R335): PLACEHOLDER -- ESTIMATED in employment.m (set_param_value, asserted) before the hat history and the mint
 au_l_hat_pop     = 1.0;      // = a_n_pop, EXACTLY 1
 // ⛔ THE 100x TRAP, NAMED SO IT CANNOT HAPPEN: dln_pop_bar is FRACTION and so is AU_DPOP_BAR,
 // so au_l_hat_pop takes NO BRIDGE and 'AU_DPOP_BAR' takes NO entry in Check B's BRIDGE_CONST.
@@ -255,7 +257,12 @@ model;
   // to FORECAST this target, not to be it; changing its variable set would change what AUSPAC's
   // expectations ARE. aggregate() strips every var_model, which is why the live form is legal in
   // the joint model and not here.
-  AU_L_HAT = au_l_hat_rho*AU_L_HAT(-1) + au_l_hat_y*AU_YHAT_NM(-1)
+  // ⭑⭑⭑ ROW SP.DY1a (R335, register §1.-1004; PREREG_SP_DY1a.md): THE FORCING IS AN ESTIMATED OKUN MAP ON THE MEMBER AU_U_GAP, not AU_YHAT_NM
+  // [the M5 STEP E note above is superseded 2026-10-25]. The live hat law is forced by AU_Y_GAP(-1) (N1.13), which this VAR cannot read; on history
+  // the reference's forcing AU_YHAT_NM explains 5 % of AU_Y_GAP (R2 0.053), AU_U_GAP 29 % (SP.DY1 Tier 0, §1.-1003), and with AU_YHAT_NM the
+  // companion expected the hat target to RISE for the ten quarters a rate rise makes it fall (§1.-1001). au_l_hat_okun is the OLS projection of
+  // AU_Y_GAP on AU_U_GAP/100 (employment.m); /100 is the visible pp -> fraction bridge (AU_U_GAP is percent class, the target fraction).
+  AU_L_HAT = au_l_hat_rho*AU_L_HAT(-1) + au_l_hat_y*au_l_hat_okun*(AU_U_GAP(-1)/100)
            + au_l_hat_pop*AU_DPOP_BAR(-1) + res_b_lhat;
 
   // production's var_dln_pop_bar (aux_employment_nm.mod:196-197), which is IDENTICAL to the

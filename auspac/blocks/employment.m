@@ -72,6 +72,18 @@ for fn = fieldnames(port_n_tgt)', set_param_value(fn{1}, port_n_tgt.(fn{1})); en
 assert(abs(pval('au_l_hat_rho') + pval('au_l_hat_y') - 1) < 1e-12, ...
     'var_n: rho_n_aux + a_n_y must be exactly 1 (unit long-run weight) -- production changed shape');
 assert(pval('au_l_hat_pop') == 1, 'var_n: a_n_pop is no longer exactly 1 -- re-derive the bridge');
+% ⭑⭑⭑ ROW SP.DY1a (R335, register §1.-1004; PREREG_SP_DY1a.md): THE COMPANION's HAT FORCING IS AN ESTIMATED OKUN MAP ON ITS MEMBER AU_U_GAP.
+% The live hat law is forced by AU_Y_GAP(-1) (N1.13), which the belief VAR cannot read; the reference's var_n forcing AU_YHAT_NM explains 5 % of
+% AU_Y_GAP on history. The projection of AU_Y_GAP on AU_U_GAP/100 (pp -> fraction, the visible bridge), 1995Q1 to the dbase end, ex 2020Q1-2021Q4
+% (the block's pandemic exclusion, R153). ESTIMATED, not calibrated; the speeds stay held (HOLD_N). Set BEFORE the hat history and the mint.
+dy1_d = dbase.dates; dy1_y = dbase.AU_Y_GAP.data; dy1_u = dbase.AU_U_GAP.data/100;
+dy1_k = isfinite(dy1_y) & isfinite(dy1_u) & dy1_d >= dates('1995Q1') & ~(dy1_d >= dates('2020Q1') & dy1_d <= dates('2021Q4')); dy1_k = dy1_k(:);
+dy1_n = nnz(dy1_k); dy1_X = [ones(dy1_n, 1), dy1_u(dy1_k)]; dy1_b = dy1_X \ dy1_y(dy1_k); dy1_e = dy1_y(dy1_k) - dy1_X*dy1_b;
+dy1_se = sqrt(diag(((dy1_e'*dy1_e)/(dy1_n - 2)) * inv(dy1_X'*dy1_X))); dy1_t = dy1_b(2)/dy1_se(2);   %#ok<MINV>
+dy1_r2 = 1 - (dy1_e'*dy1_e)/sum((dy1_y(dy1_k) - mean(dy1_y(dy1_k))).^2); dy1_dd = dy1_d(find(dy1_k)); dy1_s0 = char(dy1_dd(1)); dy1_s1 = char(dy1_dd(end));
+assert(dy1_b(2) < 0 && dy1_t < -3, 'employment ROW SP.DY1a: the Okun map is not a significant negative projection (b %+.4f, t %.2f) -- re-read before minting', dy1_b(2), dy1_t);
+set_param_value('au_l_hat_okun', dy1_b(2)); assert(abs(pval('au_l_hat_okun') - dy1_b(2)) < 1e-15, 'employment ROW SP.DY1a: au_l_hat_okun not set');
+fprintf('employment ROW SP.DY1a: companion hat forcing au_l_hat_okun %+.6f (t %.2f, R2 %.3f, N %d, %s..%s ex 2020Q1-2021Q4)\n', dy1_b(2), dy1_t, dy1_r2, dy1_n, dy1_s0, dy1_s1);
 
 % ---- THE SHARED BELIEF CORE. Its coefficients are LITERALS generated from the compiled
 % production model into belief_core_vals.inc, so they cannot drift; this asserts a sample of
@@ -107,11 +119,11 @@ assert(std(dbase.AU_DPOP_BAR.data(isfinite(dbase.AU_DPOP_BAR.data))) > 1e-5, ...
 % ⚠ Seed 0, not the first forcing value: AU_L_HAT is a zero-mean gap driven by two zero-mean
 % forcings, so seeding at a forcing level injects a spurious initial condition.
 rho_nh = pprod('rho_n_aux'); a_nhy = pprod('a_n_y'); a_nhp = pprod('a_n_pop');
-% ⭑⭑⭑ M5 STEP E: THE FORCING IS AU_YHAT_NM, matching the equation, which now reads
+% [superseded 2026-10-25, ROW SP.DY1a: the forcing is the estimated Okun map on AU_U_GAP, below] ⭑⭑⭑ M5 STEP E: THE FORCING IS AU_YHAT_NM, matching the equation, which now reads
 % production's own yhat_nm. ⛔ §6 trap 2 -- the equation and the history must agree, and it
 % broke WALL 1 at both of the last two steps. A history left on AU_Y_GAP would be a series
 % the equation cannot generate.
-fy = dbase.AU_YHAT_NM.data;  fp = dbase.AU_DPOP_BAR.data;
+fy = pval('au_l_hat_okun')*dbase.AU_U_GAP.data/100;  fp = dbase.AU_DPOP_BAR.data;   % ROW SP.DY1a: the companion's forcing (the equation and its history agree)
 nh = nan(size(fy));
 i0 = find(isfinite(fy) & isfinite(fp), 1);
 nh(1:i0) = 0;
@@ -293,6 +305,8 @@ fprintf(fid, '  %-24s = %+.10f   <- a_n_y  ⚠ CONVENTION CHANGE, not a correcti
 fprintf(fid, '       a_n_y/w_qn_nm = %.4f/%.4f = %.4f, right while AU_Y_GAP stood in for the LIVE yhat_nm_dem (a\n', pprod('a_n_y'), pprod('w_qn_nm'), pprod('a_n_y')/pprod('w_qn_nm'));
 fprintf(fid, '       VA-weighted CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm\n');
 fprintf(fid, '       directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a double bridge of %.3fx.\n', 1/pprod('w_qn_nm'));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.DY1a, R335): OLS of AU_Y_GAP on AU_U_GAP/100, t %.2f, R2 %.3f, N %d, %s..%s ex 2020Q1-2021Q4;\n', 'au_l_hat_okun', pval('au_l_hat_okun'), dy1_t, dy1_r2, dy1_n, dy1_s0, dy1_s1);
+fprintf(fid, '       the companion''s hat forcing au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100 (was the reference var_n''s AU_YHAT_NM; register §1.-1004)\n');
 fprintf(fid, '  %-24s = %+.10f   <- a_n_pop, EXACTLY 1, NO /100 (dln_pop_bar is FRACTION)\n', 'au_l_hat_pop', pval('au_l_hat_pop'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_pop (DEMEANED dln(WAP/ERP); the §1.-99 kill regressed a NON-demeaned\n', 'au_l_dpop_rho', pval('au_l_dpop_rho'));
 fprintf(fid, '       series and got 0.9863 -- structurally void now that rho_pop is a ported literal)\n');
