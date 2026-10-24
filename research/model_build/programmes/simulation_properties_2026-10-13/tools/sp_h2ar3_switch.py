@@ -21,6 +21,6 @@ if cmd == 'diff':
     print(f'only in variant: {sorted(set(V) - set(R))[:20]}'); sys.exit(0)
 out, g = sys.argv[4], sys.argv[5]; s = open(var, encoding='utf-8').read(); k = 0
 for n in D:
-    if g == 'all' or grp(n) == g:
+    if g == 'all' or grp(n) == g or n in g.split(','):   # SP.YUP1: an explicit comma-separated name list is a group too
         s, c = re.subn(rf'(?m)^{re.escape(n)} = [^;\n]+;$', f'{n} = {R[n]};', s); k += c
 open(out, 'w', encoding='utf-8').write(s); print(f'switch {g}: {k} parameter assignment(s) set to the record values')
