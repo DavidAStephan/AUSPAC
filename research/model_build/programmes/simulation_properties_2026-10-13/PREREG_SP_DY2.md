@@ -47,3 +47,18 @@ implied fixed share of outstanding loans: 0.32 (2021Q3), 0.35 (2022Q3), 0.23 (20
 where the rate households pay is observed, it does not load the long rate — the fixed-rate stock is a minority that reprices at roll-off (the 2022
 yield rise was locked out). No admissible long-rate leg for AU_I_LH; the knob would reproduce the record (ω ≈ 1), so it was not run.
 Long-rate transmission to households in AU is weak in the data, unlike France's fixed-rate mortgage market (FR-BDF consumption −0.22 @Q3).
+
+## Addendum C (2026-10-25, BEFORE the run; the principal's question on R337's options: "Wouldn't term premiums also [move] the mortgage rate spread to the cash rate?")
+The mechanism: AU banks fund mortgages partly with term wholesale debt and term deposits, so a higher term premium raises their marginal funding cost
+and widens the variable-rate spread over the cash rate (the sign is a WIDENING). In the model the spread is a constant (au_spread_lh); the reference's
+form ω·cash + (1−ω)·10y = cash + (1−ω)·(10y − cash) makes 1−ω exactly this term-spread pass-through. R336's long-sample hint: F5 standard variable,
+1993–2026, ω 0.46 (s.e. 0.31). **Test (`tools/sp_dy2_spread.py`, data only):** spread_t = SVR_t − cash_t on c + a·spread_{t−1} + b·(10y_t − cash_t), OLS,
+quarterly means; samples 1993Q2–2026Q1, ex the GFC (2007Q3–2009Q4 dropped), 1993–2007, 2010–2026; the long-run pass-through b/(1−a) with a delta-method
+s.e.; robustness: the 3-year yield (F2.1, 2013–) in place of the 10-year; the F6 variable-rate outstanding spread (2019Q3–). Bar for a candidate: b > 0
+with t > 2 in the full sample AND the same sign in both sub-samples. No outcome predicted.
+**Result C (`evidence/sp_dy2/sp_dy2_spread.txt`) — BAR NOT MET.** The F5 standard variable spread over cash on (10y − cash): full 1993–2026 b −0.042 (t −4.4),
+ex-GFC −0.044 (t −4.4), 1993–2007 −0.032 (t −1.5), 2010–2026 −0.004 (t −0.4); the 3-year yield (2013–) +0.005 (t +0.4); the F6 variable-rate outstanding
+spread (2019–) +0.002 (t +0.1). The spread is near a unit root (a 0.97–1.01) and its one large move is a LEVEL SHIFT, ~2.2 pp before 2007 to ~3.8 pp
+after 2010 — the GFC repricing of bank funding — not a quarter-to-quarter co-movement with the term spread. Caveats: (10y − cash) mixes the expected rate
+path with the term premium (no clean term-premium series in the repo); the negative full-sample b is plausibly mechanical (sluggish pass-through of cash
+moves into the variable rate). No candidate for a term-premium leg in the mortgage spread on this evidence.
