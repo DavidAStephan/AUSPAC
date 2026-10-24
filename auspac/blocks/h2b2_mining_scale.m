@@ -9,7 +9,8 @@ for f = fys(:)'
     i = find(keep & fy == f);
     if numel(i) == 4, ya(end+1, 1) = sum(y(i)); xa(end+1, 1) = sum(x0(i)); ids{end+1} = i; end %#ok<AGROW>
 end
-E.T = numel(ya); assert(E.T >= 20, 'h2b2_mining_scale: only %d complete financial years', E.T);
+E.T = numel(ya); fe1_fy = max(10, 20 - floor((100 - auspac_min_obs(100))/4));   % SP.FE1: 20 on the record; shifted by the years a cut removes, floor 10
+assert(E.T >= fe1_fy, 'h2b2_mining_scale: only %d complete financial years (need %d)', E.T, fe1_fy);
 X = [xa, ones(E.T, 1)]; b = X \ ya; e = ya - X*b; V = (e'*e)/(E.T - 2) * inv(X'*X); %#ok<MINV>
 E.slope = b(1); E.se = sqrt(V(1, 1));
 slope_of = @(s) fyslope(simlaw(rho, s*a0p, s*a1p, x0, x1, dc), ids, xa);

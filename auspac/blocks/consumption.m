@@ -235,7 +235,8 @@ dbase.AU_WB_L = dseries(wb_lvl_raw - wb_launch, dbase.dates(1), 'AU_WB_L');
 assert(abs(dbase.AU_WB_L.data(find(isfinite(dbase.AU_WB_L.data),1,'last'))) < 1e-12, 'P57: AU_WB_L is not zero at launch after re-centring');
 fprintf('P57 AU_WB_L re-centred: launch value %+.6f -> level at launch %+.3e\n', wb_launch, dbase.AU_WB_L.data(find(isfinite(dbase.AU_WB_L.data),1,'last')));
 fprintf('P53 wage-bill object on dbase: mean raw %+.5f, mean NET of trend %+.5f (K6 wall 1e-3)\n', mean(wb_raw(isfinite(wb_raw))), mean(wb_net(wb_ok)));
-assert(abs(mean(wb_net(wb_ok))) < 1e-3, 'P53 K6: the netted wage-bill object is not mean-zero on the dbase.');
+[fe1_k0, ~] = auspac_data_end();   % SP.FE1 (register §1.-997): a full-sample construction property; under AUSPAC_DATA_END a sub-sample mean is REPORTED, not walled
+assert(isfinite(fe1_k0) || abs(mean(wb_net(wb_ok))) < 1e-3, 'P53 K6: the netted wage-bill object is not mean-zero on the dbase.');
 assert(pprod('a_c_y') == 1 && pprod('chi_inc_norm') == 1, ...
     'P52: production a_c_y/chi_inc_norm moved off 1 — the unit-elastic level base is no longer its log-linearisation; re-derive.');
 % b_i_gap slack leg: production writes -beta_u_belief*(100*b_u_gap), b_u_gap in

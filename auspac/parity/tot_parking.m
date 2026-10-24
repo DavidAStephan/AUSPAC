@@ -76,7 +76,7 @@ T_max = 0; sim_probe = [];
 for cand = [520 400 300 240]
     try
         [init, innov0, exon, last] = auspac_baseline(cand);
-        sim_probe = simul_backward_model(init, cand, innov0);
+        sim_probe = auspac_simul_bw(init, cand, innov0);
         T_max = cand; break
     catch
     end
@@ -124,11 +124,11 @@ T_shk = 0;
 for cand = cands
     try
         [init, innov0, exon, last] = auspac_baseline(cand);
-        sim0 = simul_backward_model(init, cand, innov0);
+        sim0 = auspac_simul_bw(init, cand, innov0);
         ishk = find(strcmp(exon, 'res_AU_PCOM_BAR'));   % P63 (R3): the permanent ToT shock is the TREND residual (production's eps_tot_perm -> pcom_bar)
         assert(~isempty(ishk), 'tot_parking: res_AU_PCOM_BAR is not an exogenous of the joint model');
         X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock;
-        sim1 = simul_backward_model(init, cand, dseries(X1, last+1, exon));
+        sim1 = auspac_simul_bw(init, cand, dseries(X1, last+1, exon));
         T_shk = cand; break
     catch
     end
@@ -671,7 +671,7 @@ for cand = [min(T_max, 400) 300 240 160]
         [ic, in0c, exoc, lastc] = auspac_baseline(cand);
         Xc = in0c.data;
         Xc(:, strcmp(exoc, 'res_AU_PCOM_BAR')) = Xc(:, strcmp(exoc, 'res_AU_PCOM_BAR')) + drift82;   % P63: the drift is a TREND drift
-        simc = simul_backward_model(ic, cand, dseries(Xc, lastc+1, exoc));
+        simc = auspac_simul_bw(ic, cand, dseries(Xc, lastc+1, exoc));
         ctrl_T = cand; break
     catch
     end
@@ -707,7 +707,7 @@ if ~ctrl_fired, allpass = false; end
 shk_ctrl_solved_full = false;
 try
     Xc2 = innov0.data; Xc2(1, ishk) = Xc2(1, ishk) + 100*shock;
-    simc2 = simul_backward_model(init, T_req, dseries(Xc2, last+1, exon)); %#ok<NASGU>
+    simc2 = auspac_simul_bw(init, T_req, dseries(Xc2, last+1, exon)); %#ok<NASGU>
     shk_ctrl_solved_full = true;
 catch
 end
@@ -819,7 +819,7 @@ t7d_mean = NaN; t7d_maxres = NaN; t7d_mining = NaN;
 try
     [initD, innovD, exonD, lastD] = auspac_baseline(T, ...
         struct('res_carry', 'hosts', 'res_decay', 1.0, 'res_window', 12));
-    simD  = simul_backward_model(initD, T, innovD);
+    simD  = auspac_simul_bw(initD, T, innovD);
     ygD   = simD.AU_Y_GAP((lastD+1):(lastD+T)).data;
     t7d_mean = mean(ygD(w7));
     % the ledger, READ from the same objects the option acts on — never typed
@@ -913,3 +913,5 @@ function s = ifelse_t7(fired)
 % FIRING — it documents the park at every battery — and its verdict now cites the ruling.
 if fired, s = ' — T7 LEVEL WALL (§1.-103; RULED PERMANENT, option A §1.-232: production parks too, §1.-222)'; else, s = ''; end
 end
+
+% SP.FE1 (register §1.-997): every simulation here goes through auspac_simul_bw (R180, the production backward route).

@@ -29,6 +29,9 @@ rep(BD, "assert(sum(spc1_ok) >= 100 && all(", "assert(sum(spc1_ok) >= auspac_min
 rep('blocks/consumption.m', "assert(abs(mean(wb_net(wb_ok))) < 1e-3, 'P53 K6: the netted wage-bill object is not mean-zero on the dbase.');",
         "[fe1_k0, ~] = auspac_data_end();   % SP.FE1 (register §1.-997): a full-sample construction property; under AUSPAC_DATA_END a sub-sample mean is REPORTED, not walled\n"
         "assert(isfinite(fe1_k0) || abs(mean(wb_net(wb_ok))) < 1e-3, 'P53 K6: the netted wage-bill object is not mean-zero on the dbase.');")
+rep('blocks/h2b2_mining_scale.m', "E.T = numel(ya); assert(E.T >= 20, 'h2b2_mining_scale: only %d complete financial years', E.T);",
+        "E.T = numel(ya); fe1_fy = max(10, 20 - floor((100 - auspac_min_obs(100))/4));   % SP.FE1: 20 on the record; shifted by the years a cut removes, floor 10\n"
+        "assert(E.T >= fe1_fy, 'h2b2_mining_scale: only %d complete financial years (need %d)', E.T, fe1_fy);")
 for rel, n in (('parity/tot_parking.m', 6), ('parity/govt_shock.m', 2), ('parity/cutover_package.m', 4)):   # SP.FE1: the pilot's parity exercises on R180's route
     s0 = E.get(rel) or (root / rel).read_text(encoding='utf-8'); k = s0.count('simul_backward_model(')
     assert k == n, 'apply_SP_FE1: %s has %d bare calls, expected %d' % (rel, k, n)

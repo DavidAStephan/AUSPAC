@@ -241,7 +241,7 @@ PDEF     = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'au_domestic_
 IND_DEFL = readtable(fullfile(root, '..', '..', 'data', 'au_industry_deflators_q.csv'), 'TextType', 'string');
 kq_pq = str2double(extractBefore(IND_DEFL.date, 5))*4 + str2double(extractAfter(IND_DEFL.date, 5)) - 1;   % the same key as qkey: year*4 + quarter-1
 AU_PQ_NM = align_on(kq_pq, IND_DEFL.defl_market, mk);   % index, same class as AU_PQ (au_cpi)
-assert(sum(isfinite(AU_PQ_NM)) > 100, 'build_dbase ROW SP.P3: the market GVA deflator covers only %d panel quarters', sum(isfinite(AU_PQ_NM)));
+assert(sum(isfinite(AU_PQ_NM)) > auspac_min_obs(100), 'build_dbase ROW SP.P3: the market GVA deflator covers only %d panel quarters', sum(isfinite(AU_PQ_NM)));
 % ROW IG7a (register 1.-568): real household labour income = COE deflated by the CONSUMPTION DEFLATOR (the principal's ruling 1.-557(3)), whose
 % history is the ABS 5206 T5 household final consumption implicit price deflator A2303940R (SA, 2023-24 = 100), read through get_series.
 % build_sector_layer.m makes the model's consumption deflator equal it on history (AU_PADJ_C), so the identity holds exactly there.
@@ -634,9 +634,12 @@ sh_dw   = 3113167/8888463;   % k_dwellings/k_all, 2025 (data/market_sector_capit
 % [superseded 2026-10-22, row SP.M8] pim_stock(..., (1 - sh_dw)*kabs_q) / (..., sh_dw*kabs_q): ONE anchor in the FIRST quarter on total non-farm
 % capital x fixed 2025 shares (business 1.23 x the market sector in 1994, dwellings 0.81).
 m8_C = readtable(fullfile(root, '..', '..', 'data', 'market_sector_capital.csv'));
-m8_a = find(mk == 2025*4 + 1, 1);   % 2025Q2, the June 2025 benchmark
-assert(~isempty(m8_a) && any(m8_C.year == 2025), 'build_dbase ROW SP.M8: no 2025Q2 panel quarter or no 2025 sector stock');
-m8_v = @(col) m8_C.(col)(m8_C.year == 2025) / M_PER_BN;
+% ROW SP.FE1 (register §1.-997): the anchor is the June quarter of the LATEST benchmark year the panel holds (2025 on the full data -- unchanged;
+% under AUSPAC_DATA_END the benchmark a real-time build would have seen, never a later one).
+m8_Y = max(m8_C.year(ismember(m8_C.year*4 + 1, mk)));
+m8_a = find(mk == m8_Y*4 + 1, 1);   % the June benchmark quarter (2025Q2 on the record)
+assert(~isempty(m8_a), 'build_dbase ROW SP.M8: no benchmark-year June quarter inside the panel');
+m8_v = @(col) m8_C.(col)(m8_C.year == m8_Y) / M_PER_BN;
 AU_KB   = pim_stock_end(AU_IB_M + AU_IB_NM, delta_k, m8_v('k_market'), m8_a, (1 - sh_dw)*kabs_q);
 AU_KH   = pim_stock_end(AU_IH,              delta_h, m8_v('k_dwellings'), m8_a, sh_dw*kabs_q);
 AU_K    = AU_KB + AU_KH;
@@ -970,7 +973,7 @@ f15_tok = regexp(f15_txt, '(?m)^(\d{2})/(\d{2})/(\d{4}),([0-9.]+)', 'tokens');
 f15_d = datetime(cellfun(@(c) str2double(c{3}), f15_tok), cellfun(@(c) str2double(c{2}), f15_tok), cellfun(@(c) str2double(c{1}), f15_tok));
 f15_v = cellfun(@(c) str2double(c{4}), f15_tok);
 twi         = align_on(qkey(f15_d(:)), f15_v(:), mk);
-assert(sum(isfinite(twi)) > 100, 'build_dbase ROW SP.P6: the F15 real TWI covers only %d panel quarters', sum(isfinite(twi)));
+assert(sum(isfinite(twi)) > auspac_min_obs(100), 'build_dbase ROW SP.P6: the F15 real TWI covers only %d panel quarters', sum(isfinite(twi)));
 ln_twi      = 100*log(twi);
 AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
 
@@ -1457,7 +1460,7 @@ h5_audr = log(h5_aud) - log(dbase.AU_PQ.data);
 dbase.AU_PCOM_AUD_L = dseries(h5_audr, dbase.dates(1), 'AU_PCOM_AUD_L');
 dbase.AU_XUSD_W = dseries(h5_audr - dbase.AU_PCOM_L.data - dbase.AU_S_GAP.data/100, dbase.dates(1), 'AU_XUSD_W');
 h5_ok = isfinite(dbase.AU_XUSD_W.data); h5_c = max(abs(dbase.AU_PCOM_L.data(h5_ok) + dbase.AU_S_GAP.data(h5_ok)/100 + dbase.AU_XUSD_W.data(h5_ok) - h5_audr(h5_ok)));
-assert(sum(h5_ok) >= 100 && h5_c < 1e-12, 'build_dbase ROW SP.H5: the A$ commodity identity misses its history by %.3e', h5_c);
+assert(sum(h5_ok) >= auspac_min_obs(100) && h5_c < 1e-12, 'build_dbase ROW SP.H5: the A$ commodity identity misses its history by %.3e (or covers %d quarters)', h5_c, sum(h5_ok));   % SP.FE1: cut-aware floor
 fprintf('build_dbase ROW SP.H5: real US$ commodity price launch %+.4f; real A$ %+.4f; wedge %+.4f (%d quarters)\n', dbase.AU_PCOM_L.data(find(h5_ok, 1, 'last')), h5_audr(find(h5_ok, 1, 'last')), dbase.AU_XUSD_W.data(find(h5_ok, 1, 'last')), sum(h5_ok));
 addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); nall = dbase.AU_N.data;
 nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
@@ -1468,7 +1471,7 @@ dbase.AU_ESH_M = dseries(es.esh_m, dbase.dates(1), 'AU_ESH_M'); dbase.AU_ESH_NMK
 dbase.AU_ESH_AG = dseries(es.esh_ag, dbase.dates(1), 'AU_ESH_AG'); dbase.AU_ESH_MKT = dseries(es.esh_mkt, dbase.dates(1), 'AU_ESH_MKT');
 h7_coe = dbase.AU_W.data .* (nm_.*es.esh_m + nk_.*es.esh_nmk + na_.*es.esh_ag + dbase.AU_N_MKT.data.*es.esh_mkt);
 h7_ok = isfinite(h7_coe) & isfinite(dbase.AU_COE.data); h7_c = max(abs(h7_coe(h7_ok)./dbase.AU_COE.data(h7_ok) - 1));
-assert(sum(h7_ok) >= 100 && h7_c < 1e-12, 'build_dbase ROW SP.H7 C-COE: AU_W x sum_j N_j esh_j misses AU_COE by %.3e (relative) on history', h7_c);
+assert(sum(h7_ok) >= auspac_min_obs(100) && h7_c < 1e-12, 'build_dbase ROW SP.H7 C-COE: AU_W x sum_j N_j esh_j misses AU_COE by %.3e (relative) on history', h7_c);
 fprintf('build_dbase ROW SP.H7 C-COE: AU_COE = AU_W x sum_j N_j x esh_j on %d quarters, max relative error %.1e\n', sum(h7_ok), h7_c);
 dbase.AU_NSTAR_MKT_L = dseries(log(exp(dbase.AU_NSTAR_L.data) - nm_ - nk_ - na_), dbase.dates(1), 'AU_NSTAR_MKT_L');
 % ⭐ ROW SP.C1 (R212, register §1.-805): FIRMS CHOOSE TOTAL HOURS. Market total hours = market heads x the AGGREGATE hours per worker
@@ -1487,7 +1490,7 @@ dbase.AU_L_MKT       = dseries(dbase.AU_N_MKT.data .* exp(spc1_h + spc1_hrel), d
 dbase.AU_L_TOT       = dseries(nall .* exp(spc1_h), dbase.dates(1), 'AU_L_TOT');
 dbase.AU_YPH_L       = dseries(log(dbase.AU_YER.data) - log(dbase.AU_L_TOT.data), dbase.dates(1), 'AU_YPH_L');
 spc1_ok = isfinite(dbase.AU_L_MKT.data);
-assert(sum(spc1_ok) >= 100 && all(dbase.AU_L_MKT.data(spc1_ok) > 0), 'build_dbase ROW SP.C1: market total hours is not a positive series with >= 100 quarters');
+assert(sum(spc1_ok) >= auspac_min_obs(100) && all(dbase.AU_L_MKT.data(spc1_ok) > 0), 'build_dbase ROW SP.C1: market total hours is not a positive series with >= 100 quarters');
 spc1_c1 = max(abs(log(dbase.AU_L_MKT.data(spc1_ok)) - log(dbase.AU_N_MKT.data(spc1_ok)) - spc1_h(spc1_ok) - spc1_hrel(spc1_ok)));
 assert(spc1_c1 < 1e-12, 'build_dbase ROW SP.C1/SP.H4 C1: log AU_L_MKT - log AU_N_MKT - hours per worker - relative hours = %.3e on history', spc1_c1);
 assert(all(isfinite(spc1_hrel)) && max(abs(spc1_hrel)) < 0.10, 'build_dbase ROW SP.H4: relative market hours per worker out of (-10 %%, +10 %%) or not finite');

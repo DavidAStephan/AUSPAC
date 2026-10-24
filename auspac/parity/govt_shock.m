@@ -65,7 +65,7 @@ end
 % ------------------------------------------------------- AUSPAC side (SIMULATED)
 T = 60;
 [init, innov0, exon, last] = auspac_baseline(T);
-sim0 = simul_backward_model(init, T, innov0);
+sim0 = auspac_simul_bw(init, T, innov0);
 
 % THE SHOCK SIZE IS DERIVED, not hardcoded. The certified convention is 1pp OF GDP;
 % AUSPAC's instrument is government spending GROWTH, so the conversion is the
@@ -76,7 +76,7 @@ shock  = 0.01 / gshare;                        % 1% of GDP as a log-change in G
 ishk   = find(strcmp(exon, 'res_AU_G'));
 assert(~isempty(ishk), 'govt_shock: res_AU_G is not an exogenous of the joint model');
 X1 = innov0.data; X1(1, ishk) = X1(1, ishk) + shock;
-sim1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+sim1 = auspac_simul_bw(init, T, dseries(X1, last+1, exon));
 
 rs   = (last+1):(last+T);
 dl   = @(v) 100*(log(sim1{v}(rs).data) - log(sim0{v}(rs).data));
@@ -225,3 +225,5 @@ function w = sgnword(x, pos, neg)
 % number it sits beside. M6 STAGE 3.
 if x > 0, w = pos; elseif x < 0, w = neg; else, w = 'does not move'; end
 end
+
+% SP.FE1 (register §1.-997): every simulation here goes through auspac_simul_bw (R180, the production backward route).

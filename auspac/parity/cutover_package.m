@@ -46,7 +46,7 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 allpass = true;
 T = 60;
 [init, innov0, exon, last, bdesc] = auspac_baseline(T);
-sim0 = simul_backward_model(init, T, innov0);
+sim0 = auspac_simul_bw(init, T, innov0);
 rs   = (last+1):(last+T);
 % ⚠ DERIVED, NOT TYPED (§1.-119) — see the note at auspac_baseline.m's fifth output. This line
 % said "all residuals zero except the shock" for six sessions after §1.-118 made res_carry =
@@ -128,7 +128,7 @@ for k = 1:size(R,1)
         sz = sz / (sim0.AU_G(last+1).data / sim0.AU_YER(last+1).data);
     end
     mkX = @(z) apply_shock(innov0.data, ix, z, strcmp(R{k,5}, 'perm'));
-    sim1 = simul_backward_model(init, T, dseries(mkX(sz), last+1, exon));
+    sim1 = auspac_simul_bw(init, T, dseries(mkX(sz), last+1, exon));
     if strcmp(R{k,5}, 'c_gdp_pk')
         % The certified normalisation is "consumption +1%% of GDP at its peak", so the
         % AUSPAC's shock is RESCALED to the same economic size rather than to the same
@@ -138,7 +138,7 @@ for k = 1:size(R,1)
         [~, pq] = max(abs(dC));
         got  = dC(pq)/sim0.AU_YER(last+pq).data;
         sz   = sz * (0.01/got);
-        sim1 = simul_backward_model(init, T, dseries(mkX(sz), last+1, exon));
+        sim1 = auspac_simul_bw(init, T, dseries(mkX(sz), last+1, exon));
         dC2  = sim1.AU_HH_COR(rs).data - sim0.AU_HH_COR(rs).data;
         [~, pq2] = max(abs(dC2));
         frep('\n%-14s shock RESCALED to the certified normalisation: peak consumption\n', '');
@@ -222,7 +222,7 @@ frep('RULED (§1.-56): on a 100bp tightening, the demand COMPONENTS fall and the
 frep('rate RISES. The depth ranking across regimes was DEMOTED and is not tested.\n');
 ixi = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 X1  = innov0.data; X1(1, ixi) = X1(1, ixi) + 0.25;
-simI = simul_backward_model(init, T, dseries(X1, last+1, exon));
+simI = auspac_simul_bw(init, T, dseries(X1, last+1, exon));
 comp = {'AU_HH_COR', 'consumption'; 'AU_IB_NM', 'business investment'; ...
         'AU_IH', 'dwelling investment'; 'AU_M', 'imports'};
 ok11 = true;
@@ -301,3 +301,5 @@ function X = apply_shock(X0, ix, z, permanent)
 X = X0;
 if permanent, X(:, ix) = X(:, ix) + z; else, X(1, ix) = X(1, ix) + z; end
 end
+
+% SP.FE1 (register §1.-997): every simulation here goes through auspac_simul_bw (R180, the production backward route).
