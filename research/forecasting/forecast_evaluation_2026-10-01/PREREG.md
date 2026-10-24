@@ -269,3 +269,10 @@ dated, with the principal's answer quoted.
   (Recommended)"** — under `TWIN_DATA_END` only, `build_sector_layer.m` and `fiscal.m` re-base at the LATEST complete July–June year
   ≤ origin, as the ABS vintage of that date would; inert on the record (C1 re-run); ALL of T2 and T2-F re-run on it, and that run is the
   headline T2. The as-built T2 (runs/exante_asbuilt) is reported beside it.
+
+**A3 (2026-10-24, PROVISIONAL RULING R330 under the principal's delegation "implement any recommendation as you go"; register §1.-996; before any run of
+this set):** the evaluation is RE-RUN, design and scoring UNCHANGED (origins, horizons, observed variables, benchmarks, headline statistic, failed-origin
+rule, controls, A1 fallback as sensitivity, A2 real-time reference year), on the record **dd9b5b935bc1** (SPH2AR5L1 / close SPMC2: every expenditure
+deflator, the tax rates, the unemployment rate, the cash rate, the balance sheets, the external block and the capital stocks now data on history).
+Run set `runs/exante_r330/` (the 10-01 sets untouched); order T0 then T2; scratch clones under this session's scratchpad. Reported beside the 10-01
+result as a comparison, never pooled with it. No claim beyond PREREG §9's rules.
