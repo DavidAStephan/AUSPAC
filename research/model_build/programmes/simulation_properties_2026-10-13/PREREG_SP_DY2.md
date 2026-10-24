@@ -33,3 +33,17 @@ the household lending rate AU_I_LH is the F5 standard VARIABLE rate on history (
 and the dwelling user cost do not move; household wealth in the consumption host is the real wage bill; the sector wealth gaps AU_W_{H,N,F}_GAP and the
 cost of equity AU_I_COE_GAP are computed and read by NO equation (a reporting-only financial-account layer). FR-BDF's consumption −0.22 @Q3 has no
 counterpart channel here.
+
+## RULING R336 (principal, 2026-10-25; options: Tier 0 fixed-rate share / Tier 0 user-cost speed / disclose and go to DY3 / both): TIER 0 FIXED-RATE SHARE
+## Addendum B — ⚠ WRITTEN AFTER the estimation ran (a process slip: the data-only estimation `tools/sp_dy2_lh_est.py` was run before this addendum;
+it pre-registered no outcome and changed nothing; the planned R0 knob was NOT run, for the reason below)
+Method: the effective (outstanding) housing lending rate = RBA F6 all-loans outstanding rate, owner-occupier and investor weighted by D2 credit, quarterly
+means, 2019Q3..2026Q1 (the only years it is published); the model law's partial-adjustment form by OLS, LH_t = c + a·LH_{t−1} + b1·cash_t + b2·10y_t,
+ω = b1/(b1+b2) (delta-method s.e.). Controls: the F5 standard variable rate (the model's history since SP.M3) and the F6 variable-rate outstanding rate.
+**Result (`evidence/sp_dy2/sp_dy2_lh_est.txt`):** effective rate cash +0.421 (t 9.6), 10-year −0.030 (t −0.9), **ω 1.08 (s.e. 0.09)** — the record's ω_lh = 1
+is not rejected; F6 variable ω 1.22; F5 standard variable on the same quarters ω 0.86 (10-year t 4.3: the cash and 10-year paths are collinear over
+2019–2026, so the control is not clean); the F5 3-year fixed rate on NEW loans, 1993–2026, loads the 10-year (+0.34, t 8.8) and not the cash rate. The
+implied fixed share of outstanding loans: 0.32 (2021Q3), 0.35 (2022Q3), 0.23 (2023Q3), 0.09 (2024Q3), ≈ 0 (2025Q3). **Verdict:** on the only sample
+where the rate households pay is observed, it does not load the long rate — the fixed-rate stock is a minority that reprices at roll-off (the 2022
+yield rise was locked out). No admissible long-rate leg for AU_I_LH; the knob would reproduce the record (ω ≈ 1), so it was not run.
+Long-rate transmission to households in AU is weak in the data, unlike France's fixed-rate mortgage market (FR-BDF consumption −0.22 @Q3).
