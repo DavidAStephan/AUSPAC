@@ -44,6 +44,20 @@ rep(F, "directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a d
        "directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a double bridge of %.3fx.\\n', 1/pprod('w_qn_nm'));\n"
        "fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.DY1a, R335): OLS of AU_Y_GAP on AU_U_GAP/100, t %.2f, R2 %.3f, N %d, %s..%s ex 2020Q1-2021Q4;\\n', 'au_l_hat_okun', pval('au_l_hat_okun'), dy1_t, dy1_r2, dy1_n, dy1_s0, dy1_s1);\n"
        "fprintf(fid, '       the companion''s hat forcing au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100 (was the reference var_n''s AU_YHAT_NM; register §1.-1004)\\n');\n")
+L = 'model/apply_live_n_target.m'
+rep(L, "anc  = 'AU_YHAT_NM(-1)*au_l_hat_y';   % ROW SP.C1: the hours host's hat\n",
+       "anc  = 'AU_YHAT_NM(-1)*au_l_hat_y';   % ROW SP.C1: the hours host's hat\n"
+       "ancO = 'au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100';   % ROW SP.DY1a (R335, register §1.-1004): the companion's forcing since the estimated Okun map\n"
+       "if isempty(strfind(txt, anc)) && numel(strfind(txt, ancO)) == 1, anc = ancO; end   % exactly one of the two spellings; the nhit assert below still holds\n")
+rep(L, "txt = strrep(txt, anc, live);\n",
+       "txt = strrep(txt, anc, live);\n"
+       "if strcmp(anc, ancO)   % ROW SP.DY1a: the Okun map is the BELIEF companion's forcing only (it reaches the joint model through the minted h_pac_l_component2_*\n"
+       "    % literals); the live law replaces it here, so its parameter would be declared and read by nothing. Remove both lines; assert nothing reads it.\n"
+       "    nd = numel(regexp(txt, '^\\tau_l_hat_okun\\n', 'lineanchors')); na = numel(regexp(txt, '^au_l_hat_okun = [^\\n]*\\n', 'lineanchors'));\n"
+       "    assert(nd == 1 && na == 1, 'apply_live_n_target ROW SP.DY1a: au_l_hat_okun declared %d / assigned %d times (expected 1 / 1)', nd, na);\n"
+       "    txt = regexprep(txt, '^\\tau_l_hat_okun\\n', '', 'once', 'lineanchors'); txt = regexprep(txt, '^au_l_hat_okun = [^\\n]*\\n', '', 'once', 'lineanchors');\n"
+       "    assert(isempty(regexp(txt, '(?<![A-Za-z0-9_])au_l_hat_okun(?![A-Za-z0-9_])', 'once')), 'apply_live_n_target ROW SP.DY1a: au_l_hat_okun still referenced');\n"
+       "end\n")
 if DRY: print('apply_SP_DY1a: DRY -- all anchors found once; %s' % ', '.join(sorted(E)))
 else:
     for rel, s in E.items(): (root / rel).write_text(s, encoding='utf-8'); print('apply_SP_DY1a: edited', root / rel)

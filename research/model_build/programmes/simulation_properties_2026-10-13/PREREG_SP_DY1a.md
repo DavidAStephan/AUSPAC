@@ -31,3 +31,24 @@ projection (the companion's forecast of the live forcing from a member), disclos
 - **Guards expected to move (hand acts, not kills):** Check B (belief fidelity to the reference: the employment loadings depart from var_n by design;
   its pin re-based citing this row, the L1/LB1 precedent); Check MJ if a minted zero changes; Check V / block-report provenance as printed.
 No outcome predicted beyond the Tier 0 measurement (offline, R0: u peak +0.081, Okun 0.290, eps_g u −0.361, lobe 0.649).
+
+## Addendum A (2026-10-25 09:40, after the first clone attempt STOPPED at the pilot, before any result was read)
+Attempt 1 (`evidence/sp_dy1a/clone/clone_chain.log`): sync to the record PASS (blob dd9b5b93); the CONTROL read in the row instrument: u peak +0.0465,
+Okun 0.166, eps_g −0.312, lobe 0.883, **W-R211 true, W-S8 −0.406 / −0.203 / −0.141 true** (the walls are calibrated on the control: it passes both).
+In-block estimate **au_l_hat_okun −0.8736 (t −6.87, R² 0.289, N 118)** = the Tier 0's to 4 digits (the block's frame bar met). The pilot ABORTED in
+`model/apply_live_n_target.m`: the companion's hat law is NOT stripped with the VAR (AU_L_HAT is cherrypicked; its block law IS the joint law until
+apply_live_n_target replaces the proxy term with the live forcing), and the proxy anchor `AU_YHAT_NM(-1)*au_l_hat_y` no longer exists. The prereg's C1
+premise ("au_l_hat_okun lives in the stripped VAR equation only") was wrong. **Build change:** `apply_SP_DY1a.py` also edits apply_live_n_target.m to
+accept the SP.DY1a spelling as the proxy (exactly one of the two must hit) and, when it does, to REMOVE au_l_hat_okun's declaration and assignment from
+the joint text and assert nothing reads it — so the joint model's equations and declarations stay the record's, and C1 (no declaration change) holds
+as written. Every other bar unchanged. The chain is re-run from the sync.
+
+## Clone result (2026-10-25 10:08; evidence/sp_dy1a/clone/clone_chain.log) — ROW SCREEN SPDY1A: PASS; row walls PASS
+Sync to the record PASS; in-block au_l_hat_okun −0.8736 (t −6.87); pilot ALL PASS; **C1 PASS** (no declaration change); parameter diff: the 15 non-zero
+h_pac_l_component2_* only (e.g. AU_YHAT_NM 0.164 → −0.0078, AU_U_GAP −4.0e-5 → −1.31e-3, AU_I_GAP 6.2e-4 → 1.3e-4; own lag and population unchanged);
+Check H PASS; Check RC PASS (YUP −0.14855 unchanged). **Row read (R0):** u@Q10 +0.063 / peak **+0.081** @Q12 / Q20 +0.023; Okun 0.290; eps_g u −0.361;
+eps_s lobe 0.649; GDP −0.279, CPI −0.091 (unchanged) — the Tier 0 to 3 digits. **W-R211 true; W-S8 −0.331 / −0.184 / −0.209 true.** Screen: W3e true
+(v2 5.59e-3; control 7.33e-2 fires); LR mini 186 PASS, 2 FAIL rows = R0 eps_pibar_au AU_IB, the pinned R96 family row (lr_pin −0.0099; screen
+−0.0104, MOVING); PF gates ALL PASS; Check MF PASS. R0 panel: 35 cells move (unemployment on every shock: eps_c −0.16 → −0.26, eps_g −0.31 → −0.36,
+eps_pQ_nm −0.16 → −0.20, eps_pibar_au +0.19 → +0.22, eps_s +0.15 → **+0.36** against FR-BDF's +0.353; the policy-rate responses follow), 1 sign:
+eps_s consumption +0.067 → −0.108 — a SPLIT class cell (band −0.90..+0.30, both inside; toward FR-BDF −0.68 and ECB-MC). → the live chain.
