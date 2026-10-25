@@ -493,6 +493,18 @@ if strcmp(res_carry, 'rebase')
         X0(:, jpo) = X0(:, jpo) + Dp; pqshift = Dp;   % the LAUNCH-QUARTER target too: the host reads AU_PQ_TARGET(-1) at Q1
         fprintf('  %-14s D = %+8.4f  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O\n', 'AU_PQ_NM', Dp);
     end
+    % ⭐⭐ ROW SP.LD2a (R343, register §1.-1021; PREREG_SP_LD2a.md): the NON-FUEL IMPORT-PRICE STAR joins the launch rebase. On the data (SP.H2aR5) the
+    % non-fuel import price sits ~56 % below its ported star -- the relative price trends down and the star carries no trend; the history's law residual
+    % absorbs the gap, so zeroed at the launch the EC term lifted non-fuel import inflation to +5.6 %/q and imports collapsed (SP.LD2, §1.-1020). The star
+    % has no residual (an identity), so the HOST carries the add-factor, as res_AU_IG does ('H' mode): -ecm * G with G the LAUNCH-QUARTER EC gap
+    % (RW1c's convention). OUTSIDE the demand loop: YUP must not move a price law. AUSPAC_REBASE_PMNE=0 disables it.
+    jpm = find(strcmp(exon, 'res_AU_PI_M_NE'), 1);
+    if ~isempty(jpm) && ~strcmp(getenv('AUSPAC_REBASE_PMNE'), '0')
+        Gm = dbase_full{'AU_P_M_NE_STAR_L'}(last).data - dbase_full{'AU_P_STAR_L'}(last).data - dbase_full{'AU_P_M_NE_L'}(last).data;
+        assert(isfinite(Gm), 'auspac_baseline ROW SP.LD2a: no finite launch-quarter non-fuel import-price EC gap');
+        afm = -M_.params(strcmp(M_.param_names, 'au_pmne_ecm')) * Gm; X0(:, jpm) = X0(:, jpm) + afm;
+        fprintf('  %-14s G = %+8.4f  the non-fuel import-price star rebase (ROW SP.LD2a, launch quarter): add-factor %+.6f on res_AU_PI_M_NE\n', 'AU_P_M_NE_L', Gm, afm);
+    end
     % ⭐ R184 (register §1.-728, row IR6.2): THE FORECASTING MODE'S DEFAULT, rho = 0.9 (unset = 0.9; AUSPAC_REBASE_NTGT_DECAY=0 = OFF, the
     % pre-row behaviour, kept as a sensitivity). Measured at IR6.1 (R171): T0 unemployment RMSE h1-h4 halves, IRFs within 0.8 % of a peak; the
     % momentum term (0.80 x the launch quarter's employment growth) still moves the first quarter (DISCLOSURES line 6).
