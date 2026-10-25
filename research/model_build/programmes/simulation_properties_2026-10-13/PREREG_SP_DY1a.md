@@ -59,3 +59,6 @@ every digit (W-R211 true; W-S8 −0.331 / −0.184 / −0.209). The landing batt
 screened rows land PROVISIONAL and ONE landing battery + examples + hand acts runs per batch of ≤ 3 rows or per session. The batch's battery and the
 hand acts (LR / three-regime / host-roots pins, TT, RDP-H, DD-DESC, DD-APP, DICT, KL, S10T, SB, §6.2, re-freeze, Check B re-base, DISCLOSURES 1, paper)
 are OWED; until then the guard sweep reads the pins stale.
+
+## Batch landing (2026-10-25 13:57; auspac/ledger/SPDY1AL1.done) — NO KILL; LANDED (register §1.-1016, Amendment 43)
+D0 8 standing (none new), D1, D2′, D3, D5 PASS, D2 25/23/24 (+0). Class table: monetary unemployment +0.081 / +0.103 / +0.103 (R0/MCE/HY). HY moved as pre-registered (it keeps belief expectations); MCE barely (+0.10 → +0.103: its m=1 recursion replaces pe_l_hat). Check B re-based (expected).

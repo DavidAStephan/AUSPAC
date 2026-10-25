@@ -55,7 +55,7 @@ is certified by the landing battery whose scoreboard Table~\ref{tab:properties_d
 its amendments are
 \texttt{research/model\_build/programmes/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}; the
 declaration was taken under ruling R100 and the present record's last rows under rulings R300 to R303.  The scoreboard is
-\texttt{auspac/ledger/SPH2AR5L1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
+\texttt{auspac/ledger/SPDY1AL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
 
 \begin{table}[htbp]
 \centering
@@ -184,15 +184,15 @@ that agents' beliefs see the same rate path.
 \textbf{Variable} & \textbf{Class band} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
 GDP (\%) & $[-0.68, -0.147]$ & $-0.28$ (Q9) & $-0.34$ (Q8) & $-0.36$ (Q9) \\
-Consumption (\%) & $[-0.30, -0.12]$ & $-0.29$ (Q30) & $-0.40$ (Q18) & $-0.30$ (Q25) \\
-Business investment (\%) & $[-3.3, -0.67]$ & $-1.06$ (Q12) & $-0.65$ (Q11) & $-1.22$ (Q13) \\
-Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.88$ (Q9) & $-0.79$ (Q8) & $-0.90$ (Q9) \\
+Consumption (\%) & $[-0.30, -0.12]$ & $-0.29$ (Q31) & $-0.40$ (Q18) & $-0.29$ (Q22) \\
+Business investment (\%) & $[-3.3, -0.67]$ & $-1.05$ (Q12) & $-0.65$ (Q11) & $-1.21$ (Q12) \\
+Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.88$ (Q9) & $-0.79$ (Q8) & $-0.89$ (Q9) \\
 Exports (\%) & $[-0.95, -0.16]$ & $-0.18$ (Q7) & $-0.34$ (Q8) & $-0.37$ (Q8) \\
-Imports (\%) & $[-1.52, -0.25]$ & $-0.47$ (Q16) & $-0.44$ (Q20) & $-0.49$ (Q19) \\
-Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.05$ (Q12) & $+0.10$ (Q8) & $+0.06$ (Q12) \\
+Imports (\%) & $[-1.52, -0.25]$ & $-0.47$ (Q15) & $-0.44$ (Q20) & $-0.48$ (Q18) \\
+Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.08$ (Q12) & $+0.10$ (Q8) & $+0.10$ (Q12) \\
 CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.09$ (Q7) & $-0.13$ (Q6) & $-0.13$ (Q6) \\
-Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.89$ (Q7) & $-0.96$ (Q8) \\
-Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.44$ (Q1) & $+0.47$ (Q1) \\
+Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.89$ (Q7) & $-0.95$ (Q8) \\
+Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.44$ (Q1) & $+0.46$ (Q1) \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
@@ -221,8 +221,10 @@ value, acting both directly and through its PAC expectation on a rate path more 
 of that term is not distinguishable from FR-BDF's and the term is kept (disclosure 11).\footnote{Ruling R155.  An earlier and larger
 excess, a double count between the error correction on the full consumption target and the PAC expectation of one of its components,
 was removed before the present record; the corresponding change on business investment is only partial (disclosure 34).}  Unemployment
-rises about $0.05$ points in R0, $0.10$ points in MCE and $0.06$ points in HY, all below the band of $0.11$ to $0.22$ points (MCE's was $0.13$, inside it, in an earlier vintage [superseded 2026-10-20]); a
-monetary unemployment path should therefore be read as a lower bound (disclosure 1).  Unemployment paths are two-lobed on many shocks,
+rises about $0.08$ points in R0 and $0.10$ points in MCE and HY, all just below the band of $0.11$ to $0.22$ points. It was $0.05$ in R0 and $0.06$ in HY
+before row SP.DY1a, whose employment target's belief companion now forecasts the target's cyclical part from the unemployment gap: the
+non-mining gap it read explains 5 per cent of the live output gap on history, so it expected a recovery ten quarters early. A
+monetary unemployment path should still be read as a lower bound (disclosure 1).  Unemployment paths are two-lobed on many shocks,
 because the hiring target reads the real wage, which swings back after the first phase (disclosure 16).
 
 The three regimes order as backward, then full model-consistent, then hybrid in the depth of the output trough.  That is the ordering of
@@ -236,7 +238,7 @@ Five coefficients on the transmission path are calibrated rather than estimated:
 loading ($0.0185$, \texttt{au\_s\_uip}), the capital-gains smoother in the user cost, the rule's slack weight and the consumption target's
 real-rate term.  None is drawn in the parameter fan, so each is shown at half and twice its value in R0
 (\texttt{auspac/probes/calibrated\_leg\_sensitivity\_report.txt}).  Across those ten variants the monetary GDP trough ranges from $-0.24$
-to $-0.35$ per cent, the unemployment peak from $+0.04$ to $+0.06$ points and the year-ended CPI trough from $-0.07$ to $-0.14$ points; the
+to $-0.36$ per cent, the unemployment peak from $+0.07$ to $+0.11$ points and the year-ended CPI trough from $-0.07$ to $-0.15$ points; the
 uncovered-interest-parity loading and the real-rate term move the GDP trough most, and the price demand leg moves the CPI trough most.  The
 exchange-rate and fiscal GDP multipliers move by less than $0.02$ per cent in every variant.
 

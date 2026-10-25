@@ -953,3 +953,12 @@ grows (YUP −0.149), disclosed.
 
 **Verdict.** Amendment 10's verdict stands; the D2′ item of Amendments 33–41 is closed.
 
+## ✅ AMENDMENT 43 — 2026-10-25: THE EMPLOYMENT HAT COMPANION ON AN ESTIMATED OKUN MAP (ROW SP.DY1a); THE RECORD IS SPDY1AL1 (register §1.-1000..-1016)
+
+**What changed.** The belief companion that forecasts the employment target's cyclical part reads an estimated Okun map on the unemployment gap (−0.874, t −6.87) in place of the reference's non-mining gap, which explains 5 % of the live forcing on history. Only the 15 minted hat loadings move; the joint model's equations and declarations are unchanged. Joint blob 0b94a2132b13.
+
+**Evidence.** Tier 0 (SP.DY1, R333–R334), the row walls W-R211 (no sign flip) and W-S8 (no double count) PASS in the clone and live, the row screen PASS (W3e 5.59e-3), the batch landing battery SPDY1AL1 NO KILL (D0 8 standing, none new; D2 25/23/24 unchanged; D2′, D3, D5 PASS).
+
+**Effects.** Unemployment per +100 bp +0.081 / +0.103 / +0.103 pp (R0/MCE/HY; was +0.046 / +0.10 / +0.06), still just below the class band; Okun 0.29 in R0; government-spending unemployment −0.36 / −0.32 / −0.36 (inside); the exchange-rate shock's unemployment +0.36 (FR-BDF +0.353). GDP and CPI responses unchanged. The rest of the dynamics programme (R333) closed by disclosure: long rates 43, the fiscal multiplier's shape 44, cost-push 45.
+
+**Verdict.** Amendment 10's verdict stands.
