@@ -962,3 +962,15 @@ grows (YUP −0.149), disclosed.
 **Effects.** Unemployment per +100 bp +0.081 / +0.103 / +0.103 pp (R0/MCE/HY; was +0.046 / +0.10 / +0.06), still just below the class band; Okun 0.29 in R0; government-spending unemployment −0.36 / −0.32 / −0.36 (inside); the exchange-rate shock's unemployment +0.36 (FR-BDF +0.353). GDP and CPI responses unchanged. The rest of the dynamics programme (R333) closed by disclosure: long rates 43, the fiscal multiplier's shape 44, cost-push 45.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 44 — 2026-10-25: THE NON-FUEL IMPORT-PRICE STAR RE-BASED AT THE LAUNCH (ROW SP.LD2a); THE RECORD IS SPLD2AL1 (register §1.-1017..-1023)
+
+**What changed.** The baseline (auspac_baseline.m, 'rebase') carries a constant add-factor on the non-fuel import-price law equal to minus its error correction times the launch-quarter gap to its star, as it already re-bases the value-added price and the real wage. The model, its estimates and its data histories are unchanged (joint blob 0b94a2132b13).
+
+**Why.** The launch dive of the forecast of record (R331) was attributed (SP.LD2): on the data the non-fuel import price sits about 56 % below its trendless ported star, so at the launch its law error-corrected and imports and consumption fell; an earlier attribution to the import target constant was an instrument artefact (SP.IMPC).
+
+**Evidence.** Row screen PASS (W3e 4.29e-3); the batch landing battery SPLD2AL1 NO KILL: D0 13 standing (none new; five MCE slow-mode siblings after the temporary inflation-target shock, healed at SPH2AR5L1, return as disclosed R96 family rows), D2 26 / 23 / 25 (+1 / 0 / +1), D2′ PASS, D3 PASS (one sign regained), D5 PASS.
+
+**Effects.** YUP −0.060 (−0.148); the launch is mild (imports −1.2 / −2.2 %, consumption +0.0 / −0.7 %, GDP +0.3 / +0.1 % in the first two quarters). Shock responses move a little through the baseline's composition: permanent terms-of-trade GDP +0.70..+0.76 % (+0.76..+0.83), world-demand exports into their band.
+
+**Verdict.** Amendment 10's verdict stands.
