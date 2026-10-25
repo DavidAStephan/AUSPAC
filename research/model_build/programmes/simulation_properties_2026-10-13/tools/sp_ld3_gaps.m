@@ -1,9 +1,9 @@
-function sp_ld3_gaps(out)
+function sp_ld3_gaps(out, R)
 % sp_ld3_gaps -- ROW SP.LD3 Tier 0 (PREREG_SP_LD3.md): every price law's EC gap at the launch and its launch inflation jump, on the record's R0 baseline.
 % Token 'SP_LD3 GAPS: DONE'.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 global M_ options_ %#ok<GVMIS,NUSED>
-R = '/Users/davidstephan/Documents/AUSPAC/auspac';
+if nargin < 2, R = '/Users/davidstephan/Documents/AUSPAC/auspac'; end
 cd(fullfile(R, 'model')); addpath(R); addpath(fullfile(R, 'parity')); addpath(fullfile(R, 'probes'));
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid)); p = @(varargin) fprintf(fid, varargin{:});
 [~, sha] = system('git hash-object consumption_joint.mod');

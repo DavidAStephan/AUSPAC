@@ -8,3 +8,24 @@ investment, dwellings, exports, fuel imports) and the CPI sub-laws (energy, food
 STAR − weight·P_STAR − P, the CPI law with its lvl0), the first-quarter push ecm·G (%/q), and the law's inflation in the last four history quarters beside
 the first four projected quarters (a launch JUMP is the symptom). **Bar for a candidate row:** |ecm·G| ≥ 0.5 %/q AND a projected-vs-history inflation jump
 ≥ 1 %/q in Q1–Q2; such a law gets the SP.LD2a pattern (a launch add-factor −ecm·G) as row SP.LD3a, screened and landed provisionally. No outcome predicted.
+
+## Result (evidence/sp_ld3/sp_ld3_gaps.txt; the record SPLD2AL1)
+| law | ecm | G (launch) | push ecm·G %/q | inflation, last 4 history q | first 4 projected q | flag |
+|---|---|---|---|---|---|---|
+| business-investment deflator | 0.070 | +33.5 | +2.35 | +0.00 +0.39 −0.39 +0.77 | +3.43 +4.48 +4.66 +4.43 | CANDIDATE |
+| dwelling deflator | 0.070 | −43.6 | −3.06 | +0.76 +1.32 +1.21 +1.47 | −2.34 −3.49 −3.55 −3.19 | CANDIDATE |
+| export deflator | 0.035 | +20.2 | +0.70 | −0.51 +1.54 +0.30 +1.91 | +5.08 +4.02 +3.29 +2.82 | CANDIDATE |
+| fuel import price | 0.100 | −48.7 | −4.87 | +3.35 +0.30 +9.21 +38.47 | +5.23 +0.30 −0.97 −1.50 | CANDIDATE (history spike) |
+| non-fuel import price (SP.LD2a) | 0.026 | +46.4 | +1.18 (offset) | −0.69 +1.53 −1.20 +1.61 | +4.48 +4.04 +3.15 +2.39 | CANDIDATE (residual jump: not the EC) |
+| CPI energy | 0.032 | −9.9 | −0.31 | | | — |
+| CPI food | 0.070 | −18.6 | −1.29 | +0.72 +0.39 +1.02 +1.00 | −0.83 −1.42 −1.37 −1.04 | CANDIDATE |
+| consumption deflator (lvl0) | 0.030 | 0.00 | 0 | | | — |
+The SP.LD2 mechanism is general: the SP.H2a data histories sit far from their trendless ported stars at the launch. For business investment, dwellings
+and food the EC push is the dominant driver of the jump; for exports and the non-fuel import price other drivers dominate (the star moves through the
+commodity and markup terms; the add-factor holds only the launch gap).
+## PROVISIONAL RULING R344 (under the principal's delegation, 2026-10-25 night: "implement recommendations as you go") — row SP.LD3a
+Extend SP.LD2a's launch rebase to the five other flagged price laws (business investment, dwellings, exports, fuel imports, CPI food): each carries a
+constant add-factor −ecm·G (G its launch-quarter EC gap), the RW1b/RW1c/LD2a rule — a price law whose history is data and whose star carries no trend
+starts the projection at today's relative price. Baseline only (auspac_baseline.m; AUSPAC_REBASE_PLAWS=0 disables). Read: the launch volume path and the
+eight laws' projected inflation against the control (same tools, same chain); YUP; the screen (W3e, LR rows vs lr_pin, the R0 panel's sign changes).
+Lands provisionally on a pass; the phase close's battery covers it. No outcome predicted (the exports and non-fuel jumps are not EC-driven).
