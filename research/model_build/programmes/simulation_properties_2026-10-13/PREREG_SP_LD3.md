@@ -29,3 +29,12 @@ constant add-factor −ecm·G (G its launch-quarter EC gap), the RW1b/RW1c/LD2a 
 starts the projection at today's relative price. Baseline only (auspac_baseline.m; AUSPAC_REBASE_PLAWS=0 disables). Read: the launch volume path and the
 eight laws' projected inflation against the control (same tools, same chain); YUP; the screen (W3e, LR rows vs lr_pin, the R0 panel's sign changes).
 Lands provisionally on a pass; the phase close's battery covers it. No outcome predicted (the exports and non-fuel jumps are not EC-driven).
+
+## SP.LD3a v1 (clone, 2026-10-25 23:04–23:37; evidence/sp_ld3a/clone_v1_with_fuel/) — screen PASS, but the fuel leg is WRONG; amended to v2 before landing
+Projected inflation, control → row (first 4 quarters, %/q): business-investment deflator +3.43..+4.66 → **+1.11..+1.25** (history ≈ 0..+0.8); dwelling deflator
+−2.34..−3.55 → **+0.44..+0.71** (history +0.8..+1.5); CPI food −0.83..−1.42 → **+0.29..+0.59** (history +0.4..+1.0); exports +5.08..+2.82 → +4.44..+2.22 (its jump
+is not EC-driven); **fuel +5.23 / +0.30 / −0.97 / −1.50 → +10.16 / +5.24 / +3.48 / +2.45, and CPI energy (not re-based) +1.20 → +2.75 at Q1**: the launch
+quarter carries a genuine fuel spike (+38.5 % in 2026Q2's history), the law's EC was reverting it, and re-basing at the spike locks it in. Volumes barely
+move (GDP +0.33 / +0.09 % vs +0.34 / +0.13; YUP −0.0602 → −0.0632). Screen: W3e 2.92e-3 (better), the R0 panel 1 sign in a near-zero cell (term-premium
+quarterly CPI ±0.0015), LR rows the pinned family. **Amendment (v2, under the delegation, before any landing):** fuel is EXCLUDED — a law is re-based at
+the launch only where its EC gap is a trendless-star artefact, not where the launch quarter carries a real price spike the EC should revert; disclosed.
