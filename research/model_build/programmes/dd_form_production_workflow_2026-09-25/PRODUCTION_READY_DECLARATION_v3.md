@@ -974,3 +974,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** YUP −0.060 (−0.148); the launch is mild (imports −1.2 / −2.2 %, consumption +0.0 / −0.7 %, GDP +0.3 / +0.1 % in the first two quarters). Shock responses move a little through the baseline's composition: permanent terms-of-trade GDP +0.70..+0.76 % (+0.76..+0.83), world-demand exports into their band.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 45 — 2026-10-26: FOUR MORE PRICE-LAW STARS RE-BASED AT THE LAUNCH (ROW SP.LD3a); THE RECORD IS SPLD3AL1 (register §1.-1024..-1026)
+
+**What changed.** The baseline extends Amendment 44's launch rebase to the business-investment, dwelling, export and CPI-food price laws (fuel excluded: its launch quarter carries a real price spike the law should revert). Model, estimates and data histories unchanged (joint blob 0b94a2132b13).
+
+**Evidence.** Row screen PASS (W3e 2.89e-3; R0 panel null); landing battery SPLD3AL1 NO KILL (D0 12 standing, none new; D2 26/23/25; D2′, D3, D5 PASS; two beyond-2× cells cleared).
+
+**Effects.** The projection no longer opens with spurious deflator jumps (business investment +1.2 %/q for +4.5, dwellings +0.5 for −3.5, food +0.4 for −1.4); YUP −0.062; volumes ≤ 0.05 pp. The MCE slow capital mode after a temporary inflation-target shock is a little slower (non-mining capital −0.026 at Q200), disclosed under R322.
+
+**Verdict.** Amendment 10's verdict stands.
