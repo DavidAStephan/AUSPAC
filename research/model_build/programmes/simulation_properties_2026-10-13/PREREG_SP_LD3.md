@@ -38,3 +38,10 @@ quarter carries a genuine fuel spike (+38.5 % in 2026Q2's history), the law's EC
 move (GDP +0.33 / +0.09 % vs +0.34 / +0.13; YUP −0.0602 → −0.0632). Screen: W3e 2.92e-3 (better), the R0 panel 1 sign in a near-zero cell (term-premium
 quarterly CPI ±0.0015), LR rows the pinned family. **Amendment (v2, under the delegation, before any landing):** fuel is EXCLUDED — a law is re-based at
 the launch only where its EC gap is a trendless-star artefact, not where the launch quarter carries a real price spike the EC should revert; disclosed.
+
+## SP.LD3a v2 (fuel excluded) — clone 2026-10-26 00:55–05:02 (evidence/sp_ld3a/clone/; v2's first attempt stopped at its sync pilot: 56 gitignored data
+files were missing from the clone, restored from the live tree, and the chain now re-copies them after every sync) — ROW SCREEN SPLD3A PASS; live = clone
+Projected inflation, control → row (Q1–Q4, %/q): business-investment deflator +3.43..+4.66 → **+1.09..+1.21**; dwelling deflator −2.34..−3.55 → **+0.44..+0.72**;
+CPI food −0.83..−1.42 → **+0.29..+0.59**; exports +5.08..+2.82 → +4.43..+2.21; fuel and CPI energy unchanged (+5.27 / +1.23 at Q1). YUP −0.0602 → −0.0620; the
+launch volumes move ≤ 0.05 pp (GDP +0.34/+0.13 → +0.34/+0.11 %; consumption +0.03/−0.69 → +0.01/−0.74 %). Screen: the R0 panel 0 sign / 0 band / 0 moves; W3e
+2.89e-3; LR rows the pinned family (R0 AU_IB −0.0122 = its pin). Live: Check RC PASS, YUP_REF −0.0619757727951 = the clone's, joint blob unchanged. LANDED PROVISIONAL.

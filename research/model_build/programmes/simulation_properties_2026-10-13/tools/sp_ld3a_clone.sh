@@ -9,10 +9,11 @@ EV=$P/evidence/sp_ld3a/clone; mkdir -p $EV; LOG=$EV/clone_chain.log; : > $LOG
 say() { echo "$*" >> $LOG; }; stop() { say "SP.LD3a CLONE: STOP -- $1 $(date '+%H:%M:%S')"; exit 1; }
 yup() { grep -h -E '^(YUP_REF|NADD_REF|MUP_REF)=' $C/auspac/parity/rebase_calibration.txt | tr '\n' ' '; }
 lc() { ( cd $C && $M -batch "addpath('$DYN'); dynare_config; cd('$C/auspac/model'); addpath('$P/tools/launchdiag'); launch_comp" > $EV/launch_$1.log 2>&1 ); grep -h "^LAUNCH\|^LC " $EV/launch_$1.log | cut -c1-200 >> $LOG; }
-gp() { $M -batch "addpath('$P/tools'); sp_ld3_gaps('$EV/gaps_$1.txt', '$C/auspac')" > $EV/gaps_$1.log 2>&1; grep -h "^[a-z]" $EV/gaps_$1.txt | grep -v "^law\|^launch" | cut -c1-200 >> $LOG; }
+gp() { $M -batch "addpath('$P/tools'); sp_ld3_gaps('$EV/gaps_$1.txt', '$C/auspac')" > $EV/gaps_$1.log 2>&1; grep -h -v "^law\|^launch\|^SP_LD3" $EV/gaps_$1.txt | cut -c1-200 >> $LOG; }
 say "SP.LD3a CLONE START $(date '+%m-%d %H:%M:%S') | live HEAD $(git -C $REPO log --oneline -1 | cut -c1-12)"
 git -C $C reset -q --hard HEAD && git -C $C clean -qfd auspac >/dev/null 2>&1
 git -C $C fetch -q $REPO HEAD && git -C $C reset -q --hard FETCH_HEAD || stop "sync fetch"
+( cd $REPO && git ls-files --others --ignored --exclude-standard data | while read f; do [ -f "$C/$f" ] || { mkdir -p "$C/$(dirname "$f")"; cp -p "$f" "$C/$f"; }; done )   # the ignored data files the clone must carry (lost once, 10-26)
 ( cd $C && $M -batch "run('$C/auspac/run_pilot.m')" > $EV/sync_pilot.log 2>&1 ); grep -q "PILOT: ABORTED" $EV/sync_pilot.log && stop "sync pilot aborted"
 ( cd $C && zsh auspac/run_unconditional.sh 200 > $EV/sync_recal.log 2>&1 )
 B=$(git -C $REPO hash-object $C/auspac/model/consumption_joint.mod); L=$(git -C $REPO hash-object $REPO/auspac/model/consumption_joint.mod)
