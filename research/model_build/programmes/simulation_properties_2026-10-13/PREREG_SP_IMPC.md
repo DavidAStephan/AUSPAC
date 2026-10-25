@@ -27,3 +27,15 @@ coefficient policy: an ANCHOR (calibrated, disclosed), no estimate overridden. *
 SP.YUP1's revert gave −0.076) and the R0 baseline launch path Q1..Q5 (record: imports −3.1/−5.5/−4.6/−4.2 %, consumption −1.04/−2.88 %, GDP −0.04/−1.21 %),
 against the control printed by the same tool in the same chain. **Screen (R284):** W3e true; R0 LR FAIL rows vs lr_pin; the R0 panel (deviations should
 barely move — a constant anchor; any SIGN change is read). Lands PROVISIONAL if the screen passes (batch rule).
+
+## Clone result (2026-10-25 15:40; evidence/sp_impc/clone/clone_chain.log) — the row is INERT; ROW SCREEN SPIMPC PASS
+Pilot ALL PASS; C1 PASS; the parameter diff is au_imp_tar_const alone (−0.6339 → −0.5315: the last-12-quarter distance +0.1024, 2023Q3..2026Q2); the imports
+speeds unchanged. **YUP −0.148441534517 → −0.148441534461 (unchanged to 1e-10); the R0 launch path IDENTICAL to every printed digit** (imports −3.12 /
+−5.53 / −4.59 / −4.15 %, consumption −1.04 / −2.87 %, GDP −0.04 / −1.20 %); the R0 panel 0 sign / 0 band / 0 moves over 208 cells; W3e 5.59e-3; LR FAIL rows the
+pinned family only; PF gates PASS. **Why:** imports is a rebase mode-'T' host (auspac_baseline.m): the launch-window distance D sits on the target's own
+residual, so shifting the constant AND the fitted target history together is offset exactly by D (D_new = D_old − Δ) — at the launch and for ever.
+**This overturns §1.-995's attribution.** SP.YUP1's switch (`sp_h2ar3_switch.py apply`) changed the PARAMETER in the generated .mod while the clone's target
+history (and so D) stayed the record's: it moved the simulated import target by ≈ +30 log points, which is what "YUP −0.076, the collapse gone" measured —
+an instrument artefact, not the constant's effect. The launch dive and YUP's doubling at SP.H2aR5 are therefore NOT carried by the import target
+constant; their carrier is unattributed (candidates: the import-price data history's shape through the other hosts' targets, the terminal composition YUP
+calibrates). The row is not landed (an inert anchor adds a parameter story and changes nothing); the question goes back to the principal.
