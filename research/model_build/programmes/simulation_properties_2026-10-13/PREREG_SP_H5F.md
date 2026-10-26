@@ -74,3 +74,14 @@ mining elasticity re-estimates on the new AU_E_L — REPORTED); C1; P1; Check H;
 R0 panel cell above 0.05. **Launch-path trigger** (memory: score history rows on the launch path; control YUP −0.0619): |YUP| above 0.124 (double the
 control), or the launch GDP or consumption path (Q1–Q4) moving by more than 1 pp from the control → STOP to the principal before landing.
 REPORTED: res_AU_E_L and res_AU_PCM_F_L means/sds, the launch PPP gap, YUP, the launch path, the R0 panel, the mining elasticity.
+
+## Addendum E result (2026-10-27 09:45–10:39, `evidence/sp_h5fb2/clone/`) — SCREEN PASS, W3e TRUE; TWO ADDENDUM-E BARS FAIL → the principal
+Control = the record to every digit (YUP −0.0619137406425). Row: pilot ALL PASS; C1 no declaration change, six parameter assignments moved (au_pqm_alpha0
+1.137 → 0.933, alpha1 −0.0247 → −0.0203; au_exp_tar_const −6.008 → −5.942; au_imp_tar_const −0.634 → −0.638; the SP.H2b3 mining commodity elasticity re-estimated
+FY slope 1.274 → 1.048, s 0.765, t −4.3 against the ported 1.37); P1 both histories = the de-drifted data (≤ 9e-16, 126 q); res_AU_E_L mean −0.80 sd 1.96 (1995Q1..),
+res_AU_PCM_F_L mean −0.05 sd 1.20; launch PPP gap −24.47 (held by SP.LD5a); Check H PASS; Check RC PASS; YUP −0.0619 → **−0.0940** (trigger 0.124: not hit).
+Screen: R0 panel 1 sign (eps_c RER −0.023 → +0.023, below 0.05: passes the bar), 7 moves (permanent terms-of-trade consumption +0.551 → +0.481); **W3e TRUE**
+(witness v2 3.34e-3; its negative FIRES) — the October parking reason is cleared; PF gates ALL WALLS PASS; Check MF PASS.
+**FAIL 1 — launch-path trigger:** level vs control, consumption −0.39 / −1.17 / −1.45 / −1.67 % (Q1–Q4), GDP −0.24 / −0.79 / −1.05 / −1.16 %; imports Q2 −3.37 %/q
+(control −2.16), business investment −2.4 (−1.3). **FAIL 2 — a NEW R0 LR row:** LR3 eps_pibar_au R0 AU_W_G_GAP Q(T) −0.0523 against tol 0.05 (record −0.0487
+PASS HDEP; not in lr_pin) — the R96 slow-mode family, a knife-edge. Not landed; to the principal.
