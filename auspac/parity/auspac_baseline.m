@@ -522,6 +522,21 @@ if strcmp(res_carry, 'rebase')
             fprintf('  %-14s G = %+8.4f  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor %+.6f on %s\n', PL{kpl, 5}, Gpl, afpl, PL{kpl, 1});
         end
     end
+    % ⭐⭐ ROW SP.LD5a (R346, register §1.-1031; PREREG_SP_LD5a.md): THE LAUNCH REAL EXCHANGE RATE IS HELD, DECAYING (v2, R347) -- the SP.LD2a/LD3a rule and the RBA's forecast
+    % convention (the exchange rate unchanged). On the real-TWI history the gap is ~ -22.5 at the launch; zeroed at the launch it decayed at rho_s 0.775 and
+    % the A$ fell ~17 % in six quarters (SP.LD4, §1.-1030). Two constant add-factors: (1-rho_s)*S_GAP_launch on res_AU_S_GAP (the gap holds its launch
+    % value absent shocks) and lambda_ppp*G_ppp on res_AU_E_L (the PPP leg's launch gap). AUSPAC_REBASE_RER=0 disables.
+    if ~strcmp(getenv('AUSPAC_REBASE_RER'), '0')
+        jsg = find(strcmp(exon, 'res_AU_S_GAP'), 1); jel = find(strcmp(exon, 'res_AU_E_L'), 1);
+        assert(~isempty(jsg) && ~isempty(jel), 'auspac_baseline ROW SP.LD5a: res_AU_S_GAP / res_AU_E_L not exogenous');
+        Gsg = dbase_full{'AU_S_GAP'}(last).data;
+        Gpp = dbase_full{'AU_PCM_AUD_L'}(last).data - dbase_full{'AU_PQ_NM_CYC'}(last).data - dbase_full{'AU_S_BAR'}(last).data;
+        assert(isfinite(Gsg) && isfinite(Gpp), 'auspac_baseline ROW SP.LD5a: no finite launch-quarter exchange-rate gap');
+        afsg = (1 - M_.params(strcmp(M_.param_names, 'au_s_rho')))*Gsg; afel = M_.params(strcmp(M_.param_names, 'au_lambda_ppp'))*Gpp;
+        dcy = 0.92 .^ ((1:size(X0, 1))' - 1);   % v2 (R347): the hold DECAYS at 0.92 a quarter (half-life ~8 q, the RBA forecast horizon); the long run is the model's own
+        X0(:, jsg) = X0(:, jsg) + afsg*dcy; X0(:, jel) = X0(:, jel) + afel*dcy;
+        fprintf('  %-14s G = %+8.4f  the real exchange rate held, decaying 0.92 (ROW SP.LD5a v2): add-factor at Q1 %+.6f on res_AU_S_GAP; PPP gap %+.4f, add-factor %+.6f on res_AU_E_L\n', 'AU_S_GAP', Gsg, afsg, Gpp, afel);
+    end
     % ⭐ R184 (register §1.-728, row IR6.2): THE FORECASTING MODE'S DEFAULT, rho = 0.9 (unset = 0.9; AUSPAC_REBASE_NTGT_DECAY=0 = OFF, the
     % pre-row behaviour, kept as a sensitivity). Measured at IR6.1 (R171): T0 unemployment RMSE h1-h4 halves, IRFs within 0.8 % of a peak; the
     % momentum term (0.80 x the launch quarter's employment growth) still moves the first quarter (DISCLOSURES line 6).
