@@ -28,3 +28,12 @@ row, the M8 lesson), W3e true, no sign change in a cell above 0.05 in the R0 pan
 
 ## v2 (decaying hold, R347) — clone 2026-10-27 06:20–07:03 (evidence/sp_ld5a/clone/) — ALL LANDING BARS MET; live = the clone to every digit; LANDED PROVISIONAL
 ΔAU_E_L Q1–Q6 +0.20, +0.54, +0.78, +0.93, +1.02, +1.07 (≈ 4.5 % in six quarters, was ≈ 17 %); S_GAP −22.3 → −17.7 by Q6. Launch inflation: exports +0.91..+1.14 %/q (was +4.43..+2.21), non-fuel imports +1.04..+1.25 (+4.51..+2.43). **YUP −0.0619 (unchanged; v1 flipped it).** Launch volumes: GDP +0.22 / −0.34 / +0.30 % (control +0.34 / +0.11 / +0.96), exports +0.25 / −1.13 % (the A$ no longer falls), consumption +0.00 / −0.71, imports −1.30 / −2.16. Screen: **no new R0 LR FAIL row** (AU_IB −0.0122 = its pin); W3e 2.96e-3; the R0 panel 6 moves, one sign in a cell below 0.05 (consumption-shock RER +0.022 → −0.023), one band exit (world-demand exports 0.349 → 0.316). Live: Check RC PASS, YUP_REF −0.0619137406425 = the clone's, joint blob unchanged.
+
+## Landing battery SPLD5AL1 — 2026-10-27 07:11–08:26 (`auspac/ledger/SPLD5AL1.done`) — NO KILL
+D0 OPEN, the same 12 standing rows as SPLD3AL1, each within 1e-4 of its pin (MCE eps_pibar_au AU_KB_NM −0.0258 vs −0.0256; LR4 AU_KB_NM +0.0741 = pin);
+none new. D1 PASS (terminal fixed point relres 1.3e-14). D2 25 / 23 / 24 (was 26 / 23 / 25): the world-demand (+1 % permanent) exports cell leaves its band
+in all three regimes (R0 0.349 → 0.316, MCE 0.341 → 0.310, HY 0.347 → 0.317) — the exit the screen predicted; MCE holds 23 because the permanent
+terms-of-trade policy-rate cell enters (0.219 → 0.226). D2′ PASS; D3 PASS (5 standing, ratcheted); D4 disclosed, anticipation PASS; D5 PASS (every wall).
+Responses: monetary GDP −0.283 / −0.344 / −0.362 → −0.278 / −0.333 / −0.350 (R0 / MCE / HY); unemployment +0.081 / +0.103 / +0.105 → +0.080 / +0.101 / +0.101;
+fiscal GDP +1.19 → +1.20; cost-push GDP −0.146 → −0.142; terms-of-trade GDP unchanged. The PF step logged 4,839 solves (SPLD3AL1 985) with the same
+failed sub-steps (466 vs 461) and ran in 46 minutes (SPLD3AL1 92): more, shorter solves; no wall moved.

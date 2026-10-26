@@ -984,3 +984,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** The projection no longer opens with spurious deflator jumps (business investment +1.2 %/q for +4.5, dwellings +0.5 for −3.5, food +0.4 for −1.4); YUP −0.062; volumes ≤ 0.05 pp. The MCE slow capital mode after a temporary inflation-target shock is a little slower (non-mining capital −0.026 at Q200), disclosed under R322.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 46 — 2026-10-27: THE LAUNCH REAL EXCHANGE RATE HELD, DECAYING 0.92 A QUARTER (ROW SP.LD5a v2, R346/R347); THE RECORD IS SPLD5AL1 (register §1.-1030..-1035)
+
+**What changed.** The baseline adds launch add-factors on the real-exchange-rate gap and the PPP leg, decaying at 0.92 a quarter, so the forecast no longer projects the A$ ≈ 17 % lower within six quarters (the RBA's unchanged-exchange-rate convention, with a ≈ 2-year half-life). A permanent hold (v1) was measured and not landed (new long-run failures). Model, estimates and data histories unchanged (joint blob 0b94a2132b13).
+
+**Evidence.** Row screen PASS (W3e 2.96e-3; no new R0 LR row; YUP unchanged −0.0619); landing battery SPLD5AL1 NO KILL (D0 12 standing, none new; D2 25/23/24, the world-demand exports cell out in all three regimes; D2′, D3, D5 PASS); the eight landing examples WALLS PASS.
+
+**Effects.** Export and non-fuel import launch inflation ≈ +1 %/q (was ≈ +4.5); exports dip ≈ 1 % and GDP ≈ 0.3 % in the projection's second quarter. Shock responses shrink slightly through the baseline's trade composition (monetary GDP 2–3 %; the 10 % appreciation's trade responses 8–16 %).
+
+**Verdict.** Amendment 10's verdict stands.
