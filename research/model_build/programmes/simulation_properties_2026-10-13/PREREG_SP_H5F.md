@@ -58,3 +58,19 @@ negative FIRES; K5 PASS). The launch PPP gap is **−24.5** points: the de-drift
 (AU_PQ_NM_CYC) while the real TWI the data rest on is CPI-based, so the gap carries the CPI-vs-VA level drift. Parked with that diagnosis; the R272 rework
 candidates (for the principal): normalise AU_E_L so the PPP gap is zero at LAUNCH (B-C2 restated at the launch quarter), or measure the foreign price against
 the VA-price real rate. R0 LR in that screen: R0 eps_pibar_au AU_IB −0.0128, an R96 family row (AU_IB joined by R278).
+
+## Addendum E (2026-10-27, before any run) — SP.H5F-b REOPENED by R348 (principal: "load the nominal TWI from data, we can't use a model equation for something so easily obtained"); re-screened on the current record
+Record SPLD5AL1 (joint 0b94a2132b13). The design is Addendum C unchanged (`apply_SP_H5Fb.py`; its anchors re-checked: `--dry` finds each once on the live
+tree): AU_E_L = −100·log nominal TWI net of (pi_ss_au − pi_ss_us) = 0.125 %/q, AU_PCM_F_L = the trading-partner price behind the RBA real TWI net of
+pi_ss_us = 0.5 %/q (both from `data/foreign_prices_q.csv`, data to 2026Q2 = the launch). The foreign price comes with the nominal rate: the two are one
+data identity (trading-partner price = nominal TWI × CPI / real TWI), and leaving PCM_F a law would put a law history into the PPP leg the data rate feeds.
+**What is different from 21 October:** the parking diagnosis was the launch PPP gap (−24.5); since SP.LD5a (R347) the baseline holds λ_ppp·G_ppp on
+res_AU_E_L at the launch, decaying 0.92/q, with G_ppp computed from the history the row writes — so the launch gap is now neutralised by construction.
+Whether W3e passes is measured, not predicted.
+Chain (`tools/sp_h5fb2_clone.sh`, the scratch clone synced to the live HEAD): control pilot + recalibration + launch path + FX read; apply; pilot (the SP.H2b3
+mining elasticity re-estimates on the new AU_E_L — REPORTED); C1; P1; Check H; recalibration + Check RC; row launch path + FX read; ROW SCREEN.
+**Bars (fixed now; R347's landing bars plus the history-row bars):** pilot ALL PASS; C1 no declaration change; P1 ΔAU_PCM_F_L = Δpf − 0.5 and ΔAU_E_L =
+−Δtwi − 0.125 to 1e-10 over ≥ 120 q from 1995Q1; Check RC PASS; screen: W3e true, no NEW R0 LR FAIL row against `auspac/aux/lr_pin.txt`, no sign change in an
+R0 panel cell above 0.05. **Launch-path trigger** (memory: score history rows on the launch path; control YUP −0.0619): |YUP| above 0.124 (double the
+control), or the launch GDP or consumption path (Q1–Q4) moving by more than 1 pp from the control → STOP to the principal before landing.
+REPORTED: res_AU_E_L and res_AU_PCM_F_L means/sds, the launch PPP gap, YUP, the launch path, the R0 panel, the mining elasticity.
