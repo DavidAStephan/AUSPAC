@@ -1,0 +1,10 @@
+Raw ABS SDMX downloads for the SP.D N5/N6 Tier 0 (fetched 2026-10-27 by the scoping agent; Tier 0 evidence only -- a landing row must fetch
+through a data/ builder). Code meanings are from the structure files saved here (ABS codelists), not typed.
+  abs_wpi_1.2.0_structure.xml            https://data.api.abs.gov.au/rest/dataflow/ABS/WPI/1.2.0?references=codelist   (CL_SECTOR: 1 Private, 2 Public, 7 Private and Public)
+  abs_wpi_1.2.0_sector_sa_q_raw.csv      https://data.api.abs.gov.au/rest/data/ABS,WPI,1.2.0/1.THRPEB.1+2+7.TOT.20.AUS.Q?format=csvfile
+  abs_cpi_2.0.0_structure.xml            https://data.api.abs.gov.au/rest/dataflow/ABS/CPI/2.0.0?references=codelist   (CL_CPI_INDEX: 30014 / 115522 Rents, 999902 Trimmed Mean, 999903 Weighted Median)
+  abs_cpi_2.0.0_core_rents_q_raw.csv     https://data.api.abs.gov.au/rest/data/ABS,CPI,2.0.0/1.10001+115522+30014+999902+999903+131197+20001+40055+40081+115524.10+20.50.Q?format=csvfile
+                                         (returns 10001, 115522, 30014, 20001, 40055, 40081, 115524 original only; 999902/999903/131197 are NOT in the quarterly CPI(2.0.0))
+  abs_cpi_q_1.0.0_structure.xml          https://data.api.abs.gov.au/rest/dataflow/ABS/CPI_Q/1.0.0?references=all
+  abs_cpi_q_1.0.0_trimmed_q_raw.csv      https://data.api.abs.gov.au/rest/data/ABS,CPI_Q,1.0.0/1.999902+999903+131197.10+20.50.Q?format=csvfile
+                                         (returns 999902 Trimmed Mean and 999903 Weighted Median, SA index, 1982Q1..2026Q2; 131197 not returned)

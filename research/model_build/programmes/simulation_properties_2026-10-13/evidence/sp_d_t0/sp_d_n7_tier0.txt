@@ -1,0 +1,65 @@
+SP.D N7 Tier 0 -- dbase 1993Q1..2026Q2 (launch 2026Q2); model object mod_sha1 0b94a2132b13
+
+=== 1. AU_CG_K (smoothed expected real capital gain on capital goods; joint :2495, read by AU_RKB_GAP :2420)
+  law reproduced from AU_RP_K (rho_cg 0.975, seed 0 at 1993Q2): max |diff| 0.00e+00
+  AU_CG_K (history)          1993Q2..2026Q2 n=133 mean -0.3128 sd 0.1630 min -0.6161 max +0.0481 launch -0.2201
+  dAU_RP_K (realised, data)  1993Q3..2026Q2 n=132 mean -0.3802 sd 1.1159 min -2.4979 max +2.9499 launch +0.5389
+  corr(AU_CG_K, 8q mean of dRP_K) 0.415
+  seed weight at launch rho^(L-i0) = 0.0354 (the 0 seed is immaterial)
+  model SS of AU_CG_K = 0; data mean of dRP_K -0.3802 %/q (relative capital-goods price trend) -> launch value -0.2201 is a TREND, not a cycle
+  user-cost leg at launch: -au_rkb_cgk*AU_CG_K = +0.0237 %/q (sd AU_RKB_GAP 0.375); half-life of the launch value 27.4 q
+
+=== 2. AU_I_G_GAP (effective interest rate on government net financial liabilities, gap to i_ss+tp_ss; joint :2864, read by AU_B_G :2885, AU_B_G_RES :2906, AU_YF_G :2936)
+  law reproduced from AU_I10Y_GAP (rho 0.983, seed 0 at 1993Q1): max |diff| 0.00e+00
+  identical to AU_I_F_GAP: True
+  AU_I_G_GAP (history)       1993Q1..2026Q2 n=134 mean -0.0795 sd 0.1895 min -0.4247 max +0.1314 launch -0.3990
+  AU_I10Y_GAP (data)         1993Q1..2026Q2 n=134 mean -0.2485 sd 0.4640 min -1.1769 max +1.0080 launch -0.1512
+  seed weight at launch rho^134 = 0.1005; mean lag of the stock 1/(1-rho) = 59 q
+  (a) seed from 1969Q3..1992Q4 F2 10y (gap to the 1993Q1 anchor AU_IBAR 1.3024 + tp_ss): seed +1.0305 -> launch -0.2947 (vs -0.3990 now); history corr 0.917, mean +0.3234
+  (b) ABS 5512 Sep25/Dec25/Mar26 (Cwlth T13 + States T14 balance sheets; all-levels T1 interest):
+      gross: other interest expenses / (debt securities+loans+advances+deposits) = [0.938 1.026 1.003] %/q  -> gap [-0.412 -0.323 -0.346]
+      net:   (interest exp incl. super - interest income) / -net financial worth = [1.382 1.527 1.579] %/q -> gap [0.033 0.178 0.229]
+      model: i_ss+tp_ss = 1.3491 %/q; AU_I_G_GAP 2025Q3..2026Q1 = [-0.41  -0.407 -0.403] -> effective rate [0.94  0.942 0.946] %/q
+      the interest leg of AU_B_G applies the rate to W_G = nfp/AU_YEN (-0.887 at launch, data SP.M1b), i.e. a NET concept; the gross GFS rate is the clean data object
+      size: 1 pp/q on the rate moves AU_B_G by -0.0089 (fraction of quarterly GDP)
+
+=== 3. AU_TO_GAP (housing turnover gap; joint :2963 with res_AU_TO, read by AU_D2Y_GAP :2966)
+  AU_TO_GAP (history, law)   1995Q2..2026Q2 n=125 mean +0.0026 sd 0.0232 min -0.0403 max +0.0631 launch +0.0041
+  res_AU_TO (history)        1993Q1..2026Q2 n=134 mean +0.0000 sd 0.0000 min +0.0000 max +0.0000 launch +0.0000
+  ABS 6432.0 Table 2 transfers (ORIGINAL): all dwellings, all regions 2003Q3..2026Q2 (92 q); capital-city houses 2002Q1..2026Q2 (98 q)
+  data: log SA transfers (al 2003Q3..2026Q2 n= 92 mean +0.0000 sd 0.1071 min -0.2650 max +0.2843 launch -0.2241 | corr with law 0.436 (n 92); sd ratio data/law 4.56
+  data: capital-city houses  2002Q1..2026Q2 n= 98 mean +0.0000 sd 0.1026 min -0.2615 max +0.2758 launch -0.2615 | corr with law 0.341 (n 98); sd ratio data/law 4.21
+  data: transfers/dwellings  2011Q3..2026Q2 n= 60 mean -0.0000 sd 0.1071 min -0.2641 max +0.2835 launch -0.2241 | corr with law 0.550 (n 60); sd ratio data/law 4.59
+  data ending 2026Q1 (all)   2003Q3..2026Q1 n= 91 mean +0.0000 sd 0.1047 min -0.2616 max +0.2880 launch -0.0457 | corr with law 0.460; value at 2026Q1 -0.0457 (with the last quarter: +0.0026)
+  latest original counts: 2025Q3 156193 (yoy +9.1%), 2025Q4 161279 (yoy +14.1%), 2026Q1 133963 (yoy +3.2%), 2026Q2 108570 (yoy -24.9%)
+  res_AU_TO if TO on data    2003Q4..2026Q2 n= 91 mean -0.0044 sd 0.0712 min -0.2219 max +0.1835 launch -0.2219 | law-implied part sd 0.0869
+  res_AU_D2Y on the data window: now sd 0.0068 mean +0.0000 -> with TO on data sd 0.0105 mean +0.0001 (n 91)
+  launch: AU_TO_GAP law +0.0041 vs data -0.2241; first-forecast-quarter D2Y leg a_d2y_to*TO = +0.00041 vs -0.02241
+  ROW VARIANT (last quarter dropped: True; flat from 2026Q1): TO launch -0.0457 | res_AU_TO 2003Q4..2026Q2 mean -0.0030 sd 0.0675 | res_AU_D2Y (same window) mean +0.0003 sd 0.0104 | D2Y leg Q1 -0.00457
+  transmission to consumption: TO -> D2Y (x0.10) -> DSR (x0.05, c_dsr -0.001006) and -> WEALTH (-kappa_debt 0.30 x (1-rho_wlth) 0.10, c_w 0.119): weak channel [stated: parameters]
+
+=== 4. AU_S_H_GAP (household saving gap; joint :2978 residual-free identity, read by AU_FWSTOCK_GAP :2990)
+  identity reproduced from its four DATA-based inputs from 1995Q3 on: max |diff| 0.00e+00; the seed quarter 1995Q2 is 0 by construction (identity on data +0.0550)
+  AU_S_H_GAP (history)       1995Q2..2026Q2 n=125 mean -0.1078 sd 0.0718 min -0.2632 max +0.1272 launch -0.0168
+  saving/GDI (5206 SA) - HP  1993Q1..2026Q2 n=134 mean +0.0001 sd 0.0241 min -0.0481 max +0.1246 launch +0.0152 | corr level 0.330, corr q/q change 0.706 (n 125)
+  saving/GDI minus launch    1993Q1..2026Q2 n=134 mean -0.0161 sd 0.0383 min -0.0819 max +0.1525 launch +0.0000 | corr level 0.779, corr q/q change 0.711 (n 125)
+  launch: AU_S_H_GAP -0.0168 -> s_fw*S_H(-1) in the first forecast quarter -0.00105 (AU_FWSTOCK_GAP +0.0175, data); res_AU_FW sd 0.0202
+
+=== 5. AU_REV_RES_GAP (resource revenue gap, %% of GDP; joint :2921, residual-free) and twins AU_B_G_RES :2906, AU_W_G_RES :2909, AU_TAU_G_RES :2912, AU_GOV_DEBT_RES :2924
+  law reproduced from AU_GOS_M, AU_VN_M, AU_YEN (data): max |diff| 0.00e+00 over 1993Q2..2026Q2 (row 0 seeded contemporaneously)
+  AU_REV_RES_GAP (history)   1993Q1..2026Q2 n=134 mean +0.3225 sd 0.6014 min -0.4138 max +2.0122 launch +0.7405
+  chi_cit_gos 0.1062 chi_roy_vn 0.0869 (production chi / s_vn0, NL5-D3, unit price pass-through DISCLOSED); base gosm_y0 0.0556 vnm_y0 0.0665 (launch constants)
+  AU_B_G_RES                 1993Q1..2026Q2 n=134 mean +0.0003 sd 0.0026 min -0.0053 max +0.0071 launch -0.0021
+  AU_TAU_G_RES               1993Q1..2026Q2 n=134 mean +0.0030 sd 0.0057 min -0.0037 max +0.0157 launch +0.0098
+  AU_W_G_RES                 1993Q1..2026Q2 n=134 mean +0.0135 sd 0.0250 min -0.0163 max +0.0739 launch +0.0233
+  AU_GOV_DEBT_RES            1993Q1..2026Q2 n=134 mean -2.0143 sd 15.5539 min -43.2201 max +14.1664 launch -43.2201
+  AU_TAU_G_GAP               1993Q1..2026Q2 n=134 mean +0.0095 sd 0.0086 min -0.0094 max +0.0412 launch -0.0035
+  AU_TR_H_FISC               1993Q1..2026Q2 n=134 mean +0.0415 sd 0.0720 min -0.1402 max +0.1505 launch -0.0941
+  AU_TR_H_REAL_GAP           1995Q2..2026Q2 n=125 mean +0.1163 sd 0.0945 min -0.0260 max +0.5038 launch +0.0000
+  transfers-law leg (1-rho_tr)*alpha_tr_tauG*(TAU_G_GAP-TAU_G_RES)/tau_G_ss: launch -0.0409 (of which -TAU_G_RES part -0.0301); history sd 0.0393
+  -> this leg enters AU_TR_H_REAL_GAP in the FIRST forecast quarter (TR_H launch +0.0000, data SP.M1c; its law residual absorbs it on history)
+  AU_GOV_DEBT_RES: read by nothing (register §1.-471); its history accumulates -REV and ends at -43.22 (reporting only)
+  data in repo: ABS 5506 Table 1 (annual 2015-16..2024-25) has company income tax but no industry split and no royalties (royalties are not taxation);
+  ABS 5512 quarterly file holds 3 quarters only; no quarterly ABS series for resource revenue exists in data/ [stated: files read].
+  AU_B_G is DATA (SP.M1b); res_AU_B_G 1993Q1..2026Q2 n=134 mean -0.0594 sd 0.0166 min -0.1503 max +0.0000 launch -0.0601 -- actual resource revenue is already inside the data balance; REV_RES_GAP enters it as a law leg
+SP.D N7 TIER 0: DONE

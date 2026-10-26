@@ -1,0 +1,55 @@
+SP.D N5 Tier 0 -- AU_PI_W_NMK: current history vs the non-market wage on data | model-sha1 0b94a2132b132c7b086a3a21e0db281b89e0f399 | dbase 1993Q1..2026Q2
+C0 reproduce dbase AU_PI_W_NMK from AU_W (rho_wnmk 0.1957): max|diff| 0.00e+00 -> PASS
+   res_AU_PI_W_NMK on dbase: max|.| 0.00e+00 (residual-free on history, prices.m:1714)
+C1 SECTOR 7 of the sector file == data/abs_rba/abs_6345_wpi_total_sa.csv (Private and Public): max|diff| 0.000 over 115 q -> PASS
+C2 sector 2: repo file vs fetched 2026-10-27 ABS:WPI(1.2.0): 115 common q, max|level diff| 0.20 (SA revisions); fetched extends to 2026Q2
+C2 sector 7: repo file vs fetched 2026-10-27 ABS:WPI(1.2.0): 115 common q, max|level diff| 0.20 (SA revisions); fetched extends to 2026Q2
+   quarters after the repo file's last (2026Q1) are spliced from the FETCHED file's growth (Tier 0 only; the row's builder must fetch into data/)
+   first WPI quarter 1997Q3: WPI growth from 1997Q4
+
+Labour Account series (SA): O: COE A85392877J, employed persons A85392864W; P: COE A85393097L, employed persons A85393084A; Q: COE A85393387K, employed persons A85393374X
+   COE O+P+Q 1994Q3..2026Q2; CPE_NMK growth from 1994Q4 to 2026Q1
+
+100*dlog, %/q, on the WPI public window (1997Q4..) unless stated
+  AU_PI_W_NMK current (smoothed AU_W)          n 115  mean +0.8538  sd 0.6474  min -0.4646  max +3.0890   corr w/ current +1.000   corr w/ WPI pub +0.170
+  100*dlog AU_W (economy-wide COE/employee)    n 115  mean +0.8546  sd 0.7964  min -0.7855  max +3.7629   corr w/ current +0.981   corr w/ WPI pub +0.140
+  WPI public (SECTOR 2)                        n 115  mean +0.8085  sd 0.2522  min +0.2165  max +1.5308   corr w/ current +0.170   corr w/ WPI pub +1.000
+  WPI total (SECTOR 7)                         n 115  mean +0.7713  sd 0.2132  min +0.0744  max +1.3643   corr w/ current +0.188   corr w/ WPI pub +0.700
+  WPI private (SECTOR 1, fetched)              n 115  mean +0.7574  sd 0.2255  min +0.0000  max +1.4379   corr w/ current +0.202   corr w/ WPI pub +0.524
+  CPE_NMK (LA COE O+P+Q / employees)           n 114  mean +0.8857  sd 1.3876  min -2.5882  max +4.4941   corr w/ current +0.478   corr w/ WPI pub +0.137
+
+drift against the current history (mean difference x4 = pp a year), WPI window; and ex 2020Q1-2021Q4
+  WPI public (SECTOR 2)                        mean diff -0.0453 %/q (-0.18 pp/yr)   sd diff 0.6535   ex-COVID corr w/ current +0.198
+  WPI total (SECTOR 7)                         mean diff -0.0824 %/q (-0.33 pp/yr)   sd diff 0.6423   ex-COVID corr w/ current +0.282
+  WPI private (SECTOR 1, fetched)              mean diff -0.0964 %/q (-0.39 pp/yr)   sd diff 0.6411   ex-COVID corr w/ current +0.304
+  CPE_NMK (LA COE O+P+Q / employees)           mean diff +0.0354 %/q (+0.14 pp/yr)   sd diff 1.2190   ex-COVID corr w/ current +0.455
+
+cumulated level over the WPI window (log points x100): AU_PI_W_NMK current 98.2, 100*dlog AU_W 98.3, WPI public 93.0, WPI total 88.7, WPI private 87.1, CPE_NMK 101.0
+
+trailing 4q mean (%/q): AU_PI_W_NMK current +1.162, 100*dlog AU_W +1.170, WPI public +0.789, WPI total +0.785, WPI private +0.758, CPE_NMK +0.852
+trailing 8q mean (%/q): AU_PI_W_NMK current +1.102, 100*dlog AU_W +1.113, WPI public +0.842, WPI total +0.814, WPI private +0.794, CPE_NMK +0.958
+launch 2026Q2: AU_PI_W_NMK current +1.246, 100*dlog AU_W +1.317, WPI public +0.917, WPI total +0.807, WPI private +0.686, CPE_NMK +nan
+
+C3 reproduce dbase res_AU_PI_G (alpha_pg 0.54, rho_pg 0, prod_pub 0) from the current history: max|diff| 0.00e+00
+candidate histories (spliced to the current law before the data start), and what they do to the AU_PI_G residual (the law's fit to the data):
+  history                                      res_AU_PI_W_NMK (data window)                          res_AU_PI_G (1995Q1+)
+  current                                      0 (residual-free)                                      n 126  mean +0.0209  sd 0.8626  min -2.6524  max +2.2472
+  WPI public (SECTOR 2)                        res_AU_PI_W_NMK n 115  mean -0.0370  sd 0.6527  min -2.5452  max +1.4407
+                                               res_AU_PI_G 1995Q1+ n 126  mean +0.0432  sd 0.8134  min -2.0174  max +2.5455
+                                               res_AU_PI_G 1997Q4+ n 115  mean +0.0629  sd 0.7992  min -1.9504  max +2.5455   (current: n 115  mean +0.0384  sd 0.8545  min -2.6524  max +2.2472)
+  WPI total (SECTOR 7)                         res_AU_PI_W_NMK n 115  mean -0.0670  sd 0.6467  min -2.9054  max +1.3836
+                                               res_AU_PI_G 1995Q1+ n 126  mean +0.0616  sd 0.8079  min -2.0174  max +2.4228
+                                               res_AU_PI_G 1997Q4+ n 115  mean +0.0829  sd 0.7926  min -1.9560  max +2.4228   (current: n 115  mean +0.0384  sd 0.8545  min -2.6524  max +2.2472)
+  CPE_NMK (LA COE O+P+Q / employees)           res_AU_PI_W_NMK n 126  mean +0.0143  sd 1.4307  min -3.4515  max +4.4189
+                                               res_AU_PI_G 1995Q1+ n 126  mean +0.0174  sd 0.9981  min -3.3854  max +2.7212
+                                               res_AU_PI_G 1997Q4+ n 115  mean +0.0195  sd 0.9873  min -3.3854  max +2.7212   (current: n 115  mean +0.0384  sd 0.8545  min -2.6524  max +2.2472)
+
+YEAR-ENDED (4-quarter sums; AU_PI_G is a Denton interpolation of annual 5204 benchmarks, so its quarterly path carries little information), 1998Q3+:
+  corr(y/e AU_PI_G, y/e current AU_PI_W_NMK         ) +0.421   sd y/e 1.531   corr with y/e current +1.000
+  corr(y/e AU_PI_G, y/e WPI public                  ) +0.485   sd y/e 0.809   corr with y/e current +0.343
+  corr(y/e AU_PI_G, y/e WPI total                   ) +0.566   sd y/e 0.750   corr with y/e current +0.493
+  corr(y/e AU_PI_G, y/e WPI private                 ) +0.564   sd y/e 0.770   corr with y/e current +0.504
+  corr(y/e AU_PI_G, y/e CPE_NMK                     ) +0.279   sd y/e 2.099   corr with y/e current +0.627
+  sd y/e AU_PI_G 1.892; y/e res_AU_PI_G sd: current 1.690, WPI public 1.699, WPI total 1.672, CPE_NMK 1.886
+AU_PI_G (non-market VA deflator, data) n 126  mean +0.7878  sd 0.8152  min -1.3357  max +3.1774; corr with current AU_PI_W_NMK +0.069, WPI public +0.201, CPE_NMK +0.225
+SP.D N5 T0: DONE

@@ -1,0 +1,51 @@
+SP.D N4 Tier 0 -- AU_PIW_GAP: current history vs the live law on the same dbase | model-sha1 0b94a2132b132c7b086a3a21e0db281b89e0f399 | dbase 1993Q1..2026Q2
+C0 CUR == 100*dlog(AU_W) - its sample mean (build_dbase.m:277-279): max|diff| 0.00e+00 -> PASS
+
+components (%/q, whole sample)
+  100*dlog AU_W        n 133  mean +0.8564  sd 0.8230  min -1.3843  max +3.7629
+  100*d AU_PROD_LAB    n 133  mean +0.2703  sd 0.6422  min -3.4880  max +5.0793
+  AU_PIBAR             n 134  mean +0.6324  sd 0.0394  min +0.5304  max +0.7156
+
+[whole sample]
+  CUR  n 133  mean +0.0000  sd 0.8230  min -2.2407  max +2.9065
+  LAW  n 133  mean -0.0462  sd 1.1113  min -5.2966  max +6.6704
+  LAW-CUR n 133  mean -0.0462  sd 0.6382  min -4.7795  max +3.7640   corr(CUR,LAW) 0.8227
+[estimation 1995Q1+]
+  CUR  n 126  mean +0.0273  sd 0.8018  min -1.6419  max +2.9065
+  LAW  n 126  mean +0.0104  sd 1.0884  min -5.2966  max +6.6704
+  LAW-CUR n 126  mean -0.0169  sd 0.6432  min -4.7795  max +3.7640   corr(CUR,LAW) 0.8100
+[1995Q1..2019Q4]
+  CUR  n 100  mean -0.0075  sd 0.7811  min -1.6419  max +2.0461
+  LAW  n 100  mean -0.0632  sd 0.8070  min -2.1761  max +2.1326
+  LAW-CUR n 100  mean -0.0557  sd 0.3386  min -0.6170  max +0.2088   corr(CUR,LAW) 0.9096
+[1995Q1+ ex 2020Q1-2021Q4]
+  CUR  n 118  mean +0.0146  sd 0.7588  min -1.6419  max +2.0461
+  LAW  n 118  mean -0.0057  sd 0.7807  min -2.1761  max +2.1326
+  LAW-CUR n 118  mean -0.0203  sd 0.3509  min -0.6170  max +1.6276   corr(CUR,LAW) 0.8965
+
+largest |LAW - CUR| quarters: 2020Q4 -4.780, 2020Q2 +3.764, 2022Q1 +1.628, 1995Q4 -0.617, 1996Q1 -0.617, 1996Q3 -0.607
+largest |CUR| quarters:       2020Q2 +2.906, 1994Q3 -2.241, 1997Q2 +2.046, 2006Q4 +1.983, 2004Q3 +1.728, 1997Q4 -1.642
+largest |LAW| quarters:       2020Q2 +6.670, 2020Q4 -5.297, 1994Q3 -2.808, 1997Q4 -2.176, 2006Q4 +2.133, 2000Q2 -2.039
+mean(LAW-CUR) over the whole sample = mean(100 dlogW) - mean(100 dPROD_LAB) - mean(PIBAR) = +0.8564 - 0.2703 - 0.6323 = -0.0462 (direct -0.0462)
+trend-productivity steps carried by AU_PROD_LAB (100*d, |.| > 1): 2020Q2 -3.488, 2020Q4 +5.079, 2022Q1 -1.372
+  trailing  4q mean: CUR +0.3137  LAW +0.4055  (dlogW +1.1701, dPROD_LAB +0.0733, PIBAR +0.6913)
+  trailing  8q mean: CUR +0.2563  LAW +0.3465  (dlogW +1.1127, dPROD_LAB +0.0733, PIBAR +0.6929)
+  trailing 12q mean: CUR +0.2172  LAW +0.3015  (dlogW +1.0737, dPROD_LAB +0.0733, PIBAR +0.6989)
+  trailing 20q mean: CUR +0.1909  LAW +0.3699  (dlogW +1.0474, dPROD_LAB +0.0010, PIBAR +0.6764)
+LAUNCH 2026Q2: CUR +0.4609  LAW +0.5444  (the law's value at T+1 with res 0 is what the projection continues from; under CUR the history->law seam at T+1 is a level step of about mean(LAW)-mean(CUR))
+
+(a) AU_PQ_HAT (prices.m:228-243). C1 reproduce the dbase series from CUR: max|diff| 0.00e+00 -> PASS
+    CUR-based n 126  mean +0.0134  sd 0.3634  min -0.7738  max +1.1878
+    LAW-based n 126  mean -0.0027  sd 0.5070  min -2.1114  max +2.8757   corr 0.7758   launch +0.1056 -> +0.1672
+    (AU_PQ_HAT's SS is 0 by construction; a LAW mean of +0.0104 feeds a_pQ_w 0.4367 / (1-rho 0.334) = +0.0068 of steady-state level into it)
+(b) res_AU_PI_Q_DW (the dwellings VA deflator less the law). C2 reproduce the dbase residual from CUR: max|diff| 0.00e+00 -> PASS
+    CUR-based n 126  mean +0.1219  sd 1.0027  min -2.8161  max +3.2687
+    LAW-based n 126  mean +0.1235  sd 1.0028  min -2.8291  max +3.1113   (phi_w_pdw 0.0967: the residual's mean moves by -phi*mean(LAW-CUR))
+(c) res_AU_PQ_NM shift through au_pq_ulc_sr*AU_PIW_GAP/100 (au_pq_ulc_sr 0.3488), in %/q of non-market VA price growth:
+    n 126  mean +0.0059  sd 0.2243  min -1.3129  max +1.6671   (plus the PAC expectation terms via h(AU_PIW_GAP(-1)) +0.0534*au_pq_hat_tw 0.01 and h(AU_PQ_HAT(-1)) -0.2245*au_pq_hat_tw: negligible at au_pq_hat_tw 0.01)
+    pe_pq_hat contribution change (x100, %/q): n 126  mean +0.0032  sd 0.0737  min -0.4065  max +0.4295
+(d) AU_PIQ_PHIL_REP (reporting only). C3 reproduce from CUR: max|diff| 0.00e+00 -> PASS; mean +0.6377 -> +0.6213
+
+SP.H7 denominator: employee share of employed persons (AU_COE/(AU_N*AU_W)) 0.8348 -> 0.9122; 100*dlog share n 126  mean +0.0589  sd 0.4448  min -1.3472  max +1.2120 -- 100*dlog(AU_W) per employee runs below per-person by this, and LAW nets per-PERSON productivity
+res_AU_PIW_GAP on history: under LAW it is identically 0 by construction (every input is a dbase series); under CUR calibrateresiduals sets it to CUR-LAW, n 126  mean +0.0169  sd 0.6432  min -3.7640  max +4.7795
+SP.D N4 T0: DONE

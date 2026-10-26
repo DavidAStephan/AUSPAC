@@ -1,0 +1,35 @@
+SP.D N6 Tier 0 -- core CPI and the CPI rent leg on data | model-sha1 0b94a2132b132c7b086a3a21e0db281b89e0f399 | dbase 1993Q1..2026Q2
+weights (compiled): food 0.17, energy 0.07, rent 0.065, core 0.695
+C0 AU_PI_AU == its weighted sum on dbase: max|diff| 0.00e+00; AU_PI_AU_CORE == AU_PI_C: 0.00e+00; res_AU_PI_AU_CORE max|.| 0.00e+00
+C1 res_AU_PQ_C on dbase == dlog(AU_PQ) - AU_PI_AU/100: max|diff| 1.73e-18
+C2 ABS:CPI(2.0.0) 10001 growth vs dbase AU_PQ growth (re-referenced index, rounding): max|diff| 0.137 %/q
+C3 the two Rents codes (30014 expenditure class, 115522 sub-group) growth max|diff| 0.0226 %/q -> differ
+C4 dbase AU_PI_AU_FOOD == 100*dlog data/abs_cpi_components_q.csv food (SP.H2c), 1993Q3+ (1993Q2 is the law's seed): max|diff| 0.00e+00
+
+THE RENT LEG (%/q, 1995Q1+)
+  current: AU_PIBAR + AU_PI_Q_DW (dwellings VA deflator)  n 126  mean +0.9913  sd 1.0123  min -1.7961  max +3.3760
+  data:    CPI rents (30014, original)                    n 126  mean +0.7532  sd 0.5620  min -1.3088  max +2.4474
+  corr +0.447   year-ended corr +0.702   mean diff (data - current) -0.2381 %/q (-0.95 pp/yr)   cumulated 1995Q1+: current 124.9, data 94.9 log pts
+
+THE CORE LEG (%/q, 1995Q1+)
+  current: AU_PI_C (HFCE IPD, SA)                  n 126  mean +0.6011  sd 0.4074  min -0.2472  max +2.2990   corr w/ current +1.000 (y/e +1.000)   corr w/ CORE_IMPL +0.642 (y/e +0.750)
+  CORE_IMPL: CPI ex food/energy/rents (original)   n 126  mean +0.6208  sd 0.5721  min -1.5650  max +3.9182   corr w/ current +0.642 (y/e +0.750)   corr w/ CORE_IMPL +1.000 (y/e +1.000)
+  trimmed mean (SA, 999902)                        n 126  mean +0.6707  sd 0.2876  min -0.0422  max +1.7912   corr w/ current +0.707 (y/e +0.848)   corr w/ CORE_IMPL +0.498 (y/e +0.648)
+  weighted median (SA, 999903)                     n 126  mean +0.6767  sd 0.2795  min +0.1055  max +1.6323   corr w/ current +0.592 (y/e +0.767)   corr w/ CORE_IMPL +0.330 (y/e +0.496)
+  CORE_IMPL on the fetched v2 headline instead of AU_PQ: corr 0.9945, sd of difference 0.0602
+  mean diff vs current (pp/yr): CORE_IMPL +0.08, trimmed mean +0.28
+
+WHAT EACH CHOICE DOES TO THE CPI BRIDGE res_AU_PQ_C (x100 = %/q) AND TO res_AU_PI_AU_CORE (%/q), 1995Q1+
+  current (HFCE core, VA-deflator rent)        res_AU_PQ_C x100 n 126  mean -0.0018  sd 0.3167  min -0.9815  max +1.2052
+                                               res_AU_PI_AU_CORE n 126  mean +0.0000  sd 0.0000  min +0.0000  max +0.0000
+  rents on data, core = HFCE (rents only)      res_AU_PQ_C x100 n 126  mean +0.0137  sd 0.3061  min -0.9256  max +1.1254
+                                               res_AU_PI_AU_CORE n 126  mean +0.0000  sd 0.0000  min +0.0000  max +0.0000
+  rents on data, core = CORE_IMPL (proposed)   res_AU_PQ_C x100 n 126  mean -0.0000  sd 0.0000  min -0.0000  max +0.0000   <- zero BY CONSTRUCTION (the identity holds on data)
+                                               res_AU_PI_AU_CORE n 126  mean +0.0197  sd 0.4405  min -1.3319  max +1.6193
+  rents on data, core = trimmed mean           res_AU_PQ_C x100 n 126  mean -0.0347  sd 0.3447  min -1.0583  max +2.3765
+                                               res_AU_PI_AU_CORE n 126  mean +0.0697  sd 0.2882  min -1.8002  max +0.7088
+
+trailing 4q mean (%/q): rent current +0.765, CPI rents +0.870; core current +0.754, CORE_IMPL +0.851, trimmed mean +0.895; headline +0.967
+trailing 8q mean (%/q): rent current +1.059, CPI rents +0.990; core current +0.741, CORE_IMPL +0.739, trimmed mean +0.779; headline +0.742
+launch 2026Q2: rent current +0.377 / CPI rents +0.815; core current +0.559 / CORE_IMPL +0.657 / trimmed mean +0.809; headline +0.598
+SP.D N6 T0: DONE

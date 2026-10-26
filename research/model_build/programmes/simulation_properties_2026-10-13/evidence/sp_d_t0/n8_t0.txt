@@ -1,0 +1,13 @@
+model object: mod_sha1 0b94a2132b132c7b086a3a21e0db281b89e0f399 generated 2026-10-27T08:01:17
+au_lambda_pcom 0.1000 -> rho 0.9000; h_pac_mining_var_AU_PCOM_GAP_lag_1 +0.081198 (h on PCOM_BAR +0.126253, DPCOM +0.103884)
+
+C0 record AU_PCOM_GAP = mining.m:381-389 law: max|diff| 2.78e-17 over 133 q -> PASS
+T1 history convention: max|BAR - L| 0.00e+00; max|DPCOM - dL| 0.00e+00  (R292 class: on history the TOTAL change sits in BOTH DPCOM and dBAR)
+
+T2 candidate histories (launch 2026Q2):
+  record (AR on DPCOM, demeaned)         sd 0.1980  min -0.4950  max +0.4846  launch -0.0497 | h*g(-1): sd 0.01613, launch-quarter term h*g(launch) -0.00404
+  I  identity L - BAR                    sd 0.0000  min +0.0000  max +0.0000  launch +0.0000 | h*g(-1): sd 0.00000, launch-quarter term h*g(launch) +0.00000
+  B  belief law incl. -res_AU_PCOM_BAR   sd 0.0622  min -0.1901  max +0.1758  launch -0.0139 | h*g(-1): sd 0.00507, launch-quarter term h*g(launch) -0.00113
+  corr(record, B) 0.165
+  corr(record, L minus its centred 9q mean) 0.446; corr(record, L - mean L) 0.555
+  ⇒ the record is a rho-weighted distributed lag of the level changes: the LEVEL relative to an exponentially-weighted past, i.e. a transitory gap the convention (BAR = L) says is zero.
