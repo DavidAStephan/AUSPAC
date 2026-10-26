@@ -71,3 +71,13 @@ On the record: S3 recalibration 5–12 min (the machine was paging: swap 4.7 GB 
 clone, a setup-cache miss): **27 min without the pilot, ≈ 30 with it — not the 15 targeted.** Per row ≈ 30 (screen) + a third of a batch (≈ 75 / 3) ≈ 55 min,
 against ≈ 125 measured on 2026-10-18/19. Every control passed (C-LS1 null panel on 208 cells; C-LS2 witness 9.08e-3 and six per-host lines identical; C-LS3
 no R0 LR failure; C-LS5 the record's class table untouched).
+
+## Addendum R349 (2026-10-27; principal: "make sure the battery of tests we run is very small/lean … restrict the set of tests to be as small as possible while remaining informative")
+
+Measured on the SP.LD2a chain (64 min): the screen's own legs take 21 min (S4 R0 panel 2, S5 R0 LR mini 1, S6 PF gates 18 — W3e, the wall history rows trip, so it stays); the rest is overhead. From R349 on, no wall or informative leg is dropped; the overhead goes:
+1. **No control pilot.** A batch's control (launch path, YUP, FX read) is measured ONCE per record, not per row; the clone is synced to the record by blob equality alone.
+2. **One recalibration.** The chain recalibrates and runs Check RC once; the screen runs with `SCREEN_SKIP_RECAL=1` (Check RC still judged).
+3. **Batch rows in one clone.** Rows of one batch are Tier-0'd separately (offline, minutes), then applied together: one pilot, one recalibration, one launch path, one screen. A screen failure is attributed by bisection (only then per-row runs).
+4. **One landing battery for everything screened since the last record** (R284), followed by the landing exhibits (sector probe, eight examples, sentinel) once.
+Expected: a batch ≈ 35–40 min of clone chain + one ≈ 75 min landing, instead of ≈ 64 + 75 min per row.
+

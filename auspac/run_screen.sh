@@ -8,6 +8,7 @@ source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # the one config f
 # NOT RUN (and the token says so): the MCE/HY class table, the MCE monetary and HY exhibits, pf_phase0/phase2 (LEG C, the seed ramp), LR in MCE/HY, the
 # examples. NEVER writes a .done; a screen is never a landing. One MATLAB at a time; judge by the token, never the exit code.
 #   SCREEN_SKIP_PILOT=1  skip S1 (the row's own clone script already ran the pilot and its gate)
+#   SCREEN_SKIP_RECAL=1  skip S3's recalibration RUN (the clone chain already ran it on this tree); Check RC is still run and still stops (R349, §1.-1038)
 set -u
 L=${1:?label}; M=$AUSPAC_MATLAB
 OUT=auspac/ledger/logs/SCREEN_${L}_$(date +%Y%m%d_%H%M%S).log; mkdir -p auspac/ledger/logs; : > $OUT
@@ -21,7 +22,7 @@ if [ "${SCREEN_SKIP_PILOT:-0}" != 1 ]; then
   grep -h "^PILOT GATE" auspac/gates/pilot_gate_report.txt | tee -a $OUT; grep -q "PILOT GATE: ALL PASS" auspac/gates/pilot_gate_report.txt || stop "S1 pilot gate"
   say "S1 pilot: PASS ($(lap))"
 fi
-zsh auspac/run_unconditional.sh 200 > ${OUT%.log}_recal.log 2>&1
+[ "${SCREEN_SKIP_RECAL:-0}" = 1 ] && say "S3: recalibration run SKIPPED (SCREEN_SKIP_RECAL=1, the chain ran it); Check RC still judged" || zsh auspac/run_unconditional.sh 200 > ${OUT%.log}_recal.log 2>&1
 python3 auspac/aux/check_rebase_calibration.py 2>&1 | tail -1 | cut -c1-200 | tee -a $OUT; python3 auspac/aux/check_rebase_calibration.py > /dev/null 2>&1 || stop "S3 Check RC"
 say "S3 recalibration: PASS ($(lap))"
 CT_REGIMES=R0 $M -batch "run('auspac/probes/run_class_table_probe.m')" > ${OUT%.log}_ct.log 2>&1
