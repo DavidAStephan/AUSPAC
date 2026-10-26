@@ -279,6 +279,14 @@ for h5f_c = {{'AU_P_OIL_USD_L', 'oil_usd_real', b1_oil_inc, 'res_AU_P_OIL_USD_L'
     dbase.(h5f{1}) = dseries(h5f_lv, dbase.dates(1), h5f{1}); dbase.(h5f{4}) = dseries(h5f_res, dbase.dates(1), h5f{4});
     fprintf('mining ROW SP.H5F: %s on DATA (%s) -- residual mean %+.3f sd %.3f\n', h5f{1}, h5f{2}, mean(h5f_res(2:end)), std(h5f_res(2:end)));
 end
+% ⭐ ROW SP.H5F-b (register §1.-931, PREREG_SP_H5F Addendum C): the foreign-competitor price on data NET of pi_ss_us -- the PCM_F law moves only with US
+% inflation's DEVIATION from its steady state, so its history is the trading-partner price behind the RBA real TWI less that trend. Zero at the first quarter.
+h5fb_lv = arrayfun(@(k) h2a_pick(h5f_T.pf_tp, h5f_k, k), h5f_kr); h5fb_f2 = find(isfinite(h5fb_lv), 1, 'last');
+assert(isfinite(h5fb_lv(1)), 'mining ROW SP.H5F-b: the trading-partner price does not cover the first dbase quarter');
+h5fb_lv(h5fb_f2+1:end) = h5fb_lv(h5fb_f2); h5fb_lv = h5fb_lv - h5fb_lv(1) - pval('au_piss_us')*(0:dbase.nobs-1)';
+h5fb_res = [0; diff(h5fb_lv)] - [0; b1_pcmf_inc(2:end)];
+dbase.AU_PCM_F_L = dseries(h5fb_lv, dbase.dates(1), 'AU_PCM_F_L'); dbase.res_AU_PCM_F_L = dseries(h5fb_res, dbase.dates(1), 'res_AU_PCM_F_L');
+fprintf('mining ROW SP.H5F-b: AU_PCM_F_L on DATA net of pi_ss_us -- residual mean %+.3f sd %.3f\n', mean(h5fb_res(2:end)), std(h5fb_res(2:end)));
 
 % ⛔⛔ TWO HISTORY CONVENTIONS THAT ARE NOT MINE AND MUST BE ASSERTED, NOT ASSUMED.
 % (1) financial.m:162 sets AU_PIBAR_US to the CONSTANT au_piss_us on history ("production gives

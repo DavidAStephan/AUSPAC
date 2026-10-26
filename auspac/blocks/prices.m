@@ -374,6 +374,10 @@ h2c_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '.
                    'abs_cpi_components_q.csv');
 h2c_k = str2double(extractBefore(h2c_T.date, 'Q'))*4 + str2double(extractAfter(h2c_T.date, 'Q')) - 1;
 h2c_pi = @(col) [NaN; 100*diff(log(arrayfun(@(k) h2a_pick(h2c_T.(col), h2c_k, k), h2a_kr)))];
+% ⭐ ROW SP.H5F-b (register §1.-931): the nominal TWI for AU_E_L's history (data/foreign_prices_q.csv, data/build_foreign_prices_q.py).
+h5f_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'foreign_prices_q.csv'), 'TextType', 'string'), ...
+                   'foreign_prices_q.csv');
+h5f_k = str2double(extractBefore(h5f_T.date, 'Q'))*4 + str2double(extractAfter(h5f_T.date, 'Q')) - 1;
 finc = isfinite(Bq);
 i0c = find(finc, 1);
 % ⭐ CONTROL C2-C8 -- the launch index under the new mask EQUALS the index the retired mask gave.
@@ -468,11 +472,27 @@ for t = i0c+1:numel(Bq)
     eL(t)   = eL(t-1) + d_sg + d_sb - port_pib.au_lambda_ppp*ppp;
     pcmA(t) = pcmf(t) + eL(t);
 end
+% ⭐ ROW SP.H5F-b (PREREG_SP_H5F Addendum C): DATA OVERLAY -- AU_E_L = -100*log nominal TWI (A$ per foreign currency) NET of the steady-state inflation
+% differential (pi_ss_au - pi_ss_us per quarter; the law has no drift and the PPP leg's domestic price is net of the target), at the law's own seed at i0c
+% (B-C2 holds); AU_PCM_AUD_L recomputed; res_AU_E_L = data minus the law on data lags. [superseded 2026-10-21, row SP.H5F-b] res_AU_E_L identically zero.
+h5f_tw = -arrayfun(@(k) h2a_pick(h5f_T.twi_nom, h5f_k, k), h2a_kr) - (pprod('pi_ss_au') - pprod('pi_ss_us'))*((1:numel(Bq))' - i0c); h5f_res_e = zeros(size(eL));
+assert(isfinite(h5f_tw(i0c)), 'prices ROW SP.H5F-b: the nominal TWI is missing at the PPP seed quarter');
+eL(i0c:end) = h5f_tw(i0c:end) - h5f_tw(i0c) + eL(i0c); pcmA(i0c:end) = pcmf(i0c:end) + eL(i0c:end);
+for t = i0c+1:numel(Bq)
+    if isfinite(eL(t)) && isfinite(eL(t-1))
+        d_sg = sgp(t) - sgp(t-1);   if ~isfinite(d_sg), d_sg = 0; end
+        d_sb = sbr(t) - sbr(t-1);   if ~isfinite(d_sb), d_sb = 0; end
+        ppp  = pcmA(t-1) - pqcyc(t-1) - sbr(t-1); if ~isfinite(ppp), ppp = 0; end
+        h5f_res_e(t) = eL(t) - (eL(t-1) + d_sg + d_sb - port_pib.au_lambda_ppp*ppp);
+    end
+end
+fprintf('prices ROW SP.H5F-b: AU_E_L on DATA (nominal TWI net of the steady-state inflation differential) -- residual mean %+.3f sd %.3f; PPP gap at launch %+.3f\n', ...
+        mean(h5f_res_e(i0c+1:end), 'omitnan'), std(h5f_res_e(i0c+1:end), 'omitnan'), pcmA(find(isfinite(pcmA) & isfinite(pqcyc), 1, 'last')) - pqcyc(find(isfinite(pcmA) & isfinite(pqcyc), 1, 'last')) - sbr(find(isfinite(pcmA) & isfinite(pqcyc), 1, 'last')));
 eL(~isfinite(pcmf) | ~isfinite(pqcyc)) = NaN;
 pcmA(~isfinite(pcmf) | ~isfinite(pqcyc)) = NaN;
 dbase.AU_E_L       = dseries(eL,   dbase.dates(1), 'AU_E_L');
 dbase.AU_PCM_AUD_L = dseries(pcmA, dbase.dates(1), 'AU_PCM_AUD_L');
-dbase.res_AU_E_L   = dseries(zeros(size(eL)), dbase.dates(1), 'res_AU_E_L');
+dbase.res_AU_E_L   = dseries(h5f_res_e, dbase.dates(1), 'res_AU_E_L');   % ROW SP.H5F-b: data minus the law
 
 % ⭐ CONTROL B-C1 — AU_PCM_AUD_L is RESIDUAL-FREE, so its history must satisfy its own written
 % law to machine precision (the C-C1 / E-C6 / A-C6 idiom).
