@@ -10,3 +10,13 @@ au_lambda_ppp·G_ppp, G_ppp = AU_PCM_AUD_L − AU_PQ_NM_CYC − AU_S_BAR at the 
 **Read (no outcome predicted):** YUP; the R0 launch volume path; the ΔAU_E_L / S_GAP split (`sp_ld4_fx.m`) and the price-law launch inflation
 (`sp_ld3_gaps.m`) against the control, same chain; the row screen (W3e; LR rows vs lr_pin; the R0 panel — the exchange-rate shock eps_s reads the same
 residual, so its deviation cells are watched for any SIGN change). Lands provisionally on a pass; then the landing battery and hand acts.
+
+## v1 (permanent hold) — clone 2026-10-26 23:06–23:51 (evidence/sp_ld5a/clone_v1_permanent_hold/) — screen PASS, NOT LANDED (new long-run failures)
+**Fixed:** ΔAU_E_L Q1–Q6 +0.2, +0.1, 0.0 … (was +6.5, +4.6, +3.2 …); S_GAP held ≈ −22; launch inflation exports +1.09..+0.82 (was +4.43..+2.21), non-fuel imports
++1.07..+0.69 (+4.51..+2.43), business-investment deflator +0.76 (+1.09), fuel −3.8 %/q (reverting from its spike); W3e 1.78e-3. **Broke:** (1) the R0 LR mini
+fails NEW rows after the temporary inflation-target shock — AU_NFA_GDP +0.387 at T (tol 0.05, moving), AU_X −0.0123, RER −0.0198 (R315's external slow
+mode, healed at SPH2AR5L1; none in lr_pin, so the landing battery would read them as NEW failures) and AU_IB −0.0156 (pin −0.0122); (2) the steady-state
+demand scalar flips, YUP −0.062 → **+0.013** (MUP −0.027), and the launch becomes a boom (consumption +0.91 / +1.14 / +0.89 %/q, GDP +0.55 / +0.81 / +0.84);
+(3) the R0 panel: 24 moves, 2 band exits (permanent terms-of-trade policy rate 0.156 → 0.115; world-demand exports 0.349 → 0.322), 3 signs in near-zero cells;
+terms-of-trade GDP +0.74 → +0.58. **Reading:** holding a 22 % RER gap FOREVER sets an equilibrium with a permanently overvalued A$ — the external block
+drifts and the steady state re-scales. The RBA's convention holds the exchange rate over a 2–3-year forecast horizon, not for ever. Back to the principal.
