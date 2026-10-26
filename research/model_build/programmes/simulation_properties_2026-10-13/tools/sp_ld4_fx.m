@@ -1,8 +1,8 @@
-function sp_ld4_fx(out)
+function sp_ld4_fx(out, R)
 % sp_ld4_fx -- ROW SP.LD4 Addendum A: the baseline's launch exchange-rate path split into its law's terms. Token 'SP_LD4 FX: DONE'.
 addpath('/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab'); dynare_config;
 global M_ options_ %#ok<GVMIS,NUSED>
-R = '/Users/davidstephan/Documents/AUSPAC/auspac';
+if nargin < 2, R = '/Users/davidstephan/Documents/AUSPAC/auspac'; end
 cd(fullfile(R, 'model')); addpath(R); addpath(fullfile(R, 'parity')); addpath(fullfile(R, 'probes'));
 fid = fopen(out, 'w'); c = onCleanup(@() fclose(fid)); p = @(varargin) fprintf(fid, varargin{:});
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
