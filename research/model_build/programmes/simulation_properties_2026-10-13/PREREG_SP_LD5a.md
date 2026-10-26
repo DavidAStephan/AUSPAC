@@ -20,3 +20,8 @@ demand scalar flips, YUP −0.062 → **+0.013** (MUP −0.027), and the launch 
 (3) the R0 panel: 24 moves, 2 band exits (permanent terms-of-trade policy rate 0.156 → 0.115; world-demand exports 0.349 → 0.322), 3 signs in near-zero cells;
 terms-of-trade GDP +0.74 → +0.58. **Reading:** holding a 22 % RER gap FOREVER sets an equilibrium with a permanently overvalued A$ — the external block
 drifts and the steady state re-scales. The RBA's convention holds the exchange rate over a 2–3-year forecast horizon, not for ever. Back to the principal.
+
+## RULING R347 (principal, 2026-10-27; options: decaying hold ~3-year / slower / disclose): v2 = a DECAYING hold before any v2 run
+Both add-factors × 0.92^(t−1) over the projection (half-life ≈ 8 quarters — the A$ held near its launch level through the RBA's forecast horizon, the gap
+then closing gradually; the long run is the model's own). Same chain, same reads; **bar for landing: no NEW R0 LR FAIL row against lr_pin** (diff every FAIL
+row, the M8 lesson), W3e true, no sign change in a cell above 0.05 in the R0 panel.
