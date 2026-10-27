@@ -129,6 +129,33 @@ frep('derived sample: inversion %s..%s (last period with every model variable ob
 
 [dbase, info] = checkdatabaseforinversion(dbase(firstinv:lastobs), M_);
 [residuals, info] = calibrateresiduals(dbase(firstinv+2:lastobs), info, M_);
+% ⭐ CONTROL SP.N1-P1(d) (R352, register §1.-1043; PREREG_SP_NK.md): the NEW residuals are the SOLVED data-minus-law, and the shock-state identities hold on history. Checked on the residuals calibrateresiduals returned:
+% res_AU_DWS = -res_AU_YHAT_DW_GAP and res_AU_NMKS = -res_AU_YHAT_NMK_GAP (the efficiency/shock components stay 0 on history, so AU_DWS, AU_NMKS and AU_C_RDEV are 0 and the GDP history is exact), AU_EPS_NMK =
+% res_AU_YHAT_NMK_GAP (fiscal C-D1), and the mining gap's law reproduces AU_QM_GAP with res_AU_QM_GAP. Tolerance 1e-9 (the solver's, as WALL 7's old assert); AUSPAC_N1_GAPS=0 skips it (the record has no history residual).
+if ~strcmp(getenv('AUSPAC_N1_GAPS'), '0')
+    n1g_q = strings(dbase.nobs, 1); for n1g_i = 1:dbase.nobs, n1g_q(n1g_i) = string(strtrim(char(dbase.dates(n1g_i)))); end
+    n1g_n = residuals.res_AU_QM_GAP.nobs; n1g_r = residuals.res_AU_QM_GAP.dates; n1g_rq = strings(n1g_n, 1);
+    for n1g_i = 1:n1g_n, n1g_rq(n1g_i) = string(strtrim(char(n1g_r(n1g_i)))); end
+    [n1g_f, n1g_ix] = ismember(n1g_rq, n1g_q);
+    assert(all(n1g_f) && all(n1g_ix > 1), 'pilot_gate SP.N1 (P1d): a residual date is outside the database or has no lagged value');
+    n1g_v = @(nm) residuals.(nm).data;
+    for n1g_nm = {'res_AU_DWS', 'res_AU_NMKS', 'res_AU_YHAT_DW_GAP', 'res_AU_YHAT_NMK_GAP', 'res_AU_YHAT_AG_GAP'}
+        assert(residuals.(n1g_nm{1}).nobs == n1g_n, 'pilot_gate SP.N1 (P1d): %s is not on the same dates as res_AU_QM_GAP', n1g_nm{1});
+    end
+    n1g_dws = n1g_v('res_AU_DWS') + n1g_v('res_AU_YHAT_DW_GAP'); n1g_nmks = n1g_v('res_AU_NMKS') + n1g_v('res_AU_YHAT_NMK_GAP');
+    n1g_eps = dbase.AU_EPS_NMK.data(n1g_ix) - n1g_v('res_AU_YHAT_NMK_GAP');
+    n1g_qm  = dbase.AU_QM_GAP.data(n1g_ix) - (pval('au_rho_qm')*dbase.AU_QM_GAP.data(n1g_ix - 1) + pval('au_psi_qm')*(dbase.AU_PCOM_L.data(n1g_ix) - dbase.AU_PCOM_BAR.data(n1g_ix)) ...
+              + pval('au_psi_qm_wd')*dbase.AU_YHAT_US.data(n1g_ix - 1)/100) - n1g_v('res_AU_QM_GAP');
+    n1g_z = [max(abs(dbase.AU_DWS.data(n1g_ix)), [], 'omitnan'), max(abs(dbase.AU_NMKS.data(n1g_ix)), [], 'omitnan')];
+    if ismember('AU_C_RDEV', dbase.name), n1g_z(3) = max(abs(dbase.AU_C_RDEV.data(n1g_ix)), [], 'omitnan'); end
+    n1g_w = [max(abs(n1g_dws), [], 'omitnan'), max(abs(n1g_nmks), [], 'omitnan'), max(abs(n1g_eps), [], 'omitnan'), max(abs(n1g_qm), [], 'omitnan')];
+    n1g_s = [std(n1g_v('res_AU_QM_GAP'), 'omitnan'), std(n1g_v('res_AU_YHAT_NMK_GAP'), 'omitnan'), std(n1g_v('res_AU_YHAT_DW_GAP'), 'omitnan'), std(n1g_v('res_AU_YHAT_AG_GAP'), 'omitnan')];
+    n1g_ok = all(n1g_w < 1e-9) && all(n1g_z < 1e-12);
+    frep('SP.N1 P1(d): max|res_AU_DWS + res_AU_YHAT_DW_GAP| %.2e  max|res_AU_NMKS + res_AU_YHAT_NMK_GAP| %.2e  max|AU_EPS_NMK - res_AU_YHAT_NMK_GAP| %.2e  max|AU_QM_GAP law with res_AU_QM_GAP| %.2e (wall 1e-9); max|AU_DWS| %.1e max|AU_NMKS| %.1e (wall 1e-12) : %s\n', ...
+         n1g_w, n1g_z(1), n1g_z(2), string(n1g_ok));
+    frep('SP.N1 residual sds (REPORTED; Tier 0 0.0193 / 0.0101 / 0.0020 / 0.0557): res_AU_QM_GAP %.4f  res_AU_YHAT_NMK_GAP %.4f  res_AU_YHAT_DW_GAP %.4f  res_AU_YHAT_AG_GAP %.4f\n', n1g_s);
+    if ~n1g_ok, allpass = false; end
+end
 
 % --- WALL 2 (checked first, it needs only the residuals): the identity residual
 % res_AU_YER must invert to machine zero — AU_REST_DEM was built as AU_YER-AU_HH_COR.
@@ -458,18 +485,69 @@ frep('       cannot catch "the weight is right but the state never moves".\n');
 % Carrying the stock in $m would have put that floor at ~1e-9 — the wall itself.
 frep('\nWALL 7 capital accumulation identity (register §1.-76):\n');
 ok7 = true;
-for v = {'res_AU_KB', 'res_AU_KH'}
-    r = residuals.(v{1}).data; r = r(isfinite(r));
-    m7 = max(abs(r));
-    frep('       max|%-11s| = %.3e (wall 1e-9 on $bn stocks ~8e3) : %s\n', v{1}, m7, string(m7 < 1e-9));
-    if ~(m7 < 1e-9), ok7 = false; end
+% ⭐ ROW SP.KS (R352, register §1.-1043; PREREG_SP_NK.md) WALL 7 RESTATED. [superseded 2026-10-27, row SP.KS] "inverting them must return machine zero" above -- true only while the stocks were exact PIMs of the model's own flow. The
+% stocks are now the ABS 5204 stocks (build_dbase.m, SP.KS), so the capital law's residual is DATA MINUS LAW and is no longer zero by construction. The wall becomes three legs, each able to fail: (a) the quarters the projection
+% continues from (after the last June benchmark) are the law itself: res_AU_KB_NM = res_AU_KH = 0 and res_AU_KB = (delta_k - delta_k_m)*KM(-1) (the one disclosed post-benchmark residual, the mining wedge inside AU_KB), all < 1e-9;
+% (b) within every June year the residual is a PURE DEPRECIATION WEDGE: res_X(t)/X(t-1) constant to 1e-9 for KB_NM and KH, and for KB after removing res_KB_NM, per KM(-1); (c) the June levels equal the ABS stocks to 1e-9 $bn
+% (KB_NM, KH, KB = k_market, KM = AU_KB - AU_KB_NM = k_mining). AUSPAC_KS_STOCKS=0 keeps the old assert (control C0). KM here is the implied stock AU_KB - AU_KB_NM (the identity), independent of the SP.DN3 switch.
+ks7_on = ~strcmp(getenv('AUSPAC_KS_STOCKS'), '0');
+if ~ks7_on
+    for v = {'res_AU_KB', 'res_AU_KH'}
+        r = residuals.(v{1}).data; r = r(isfinite(r));
+        m7 = max(abs(r));
+        frep('       max|%-11s| = %.3e (wall 1e-9 on $bn stocks ~8e3) : %s\n', v{1}, m7, string(m7 < 1e-9));
+        if ~(m7 < 1e-9), ok7 = false; end
+    end
+else
+    ks7_q = strings(dbase.nobs, 1); for ks7_i = 1:dbase.nobs, ks7_q(ks7_i) = string(strtrim(char(dbase.dates(ks7_i)))); end
+    ks7_n = residuals.res_AU_KB.nobs; ks7_r = residuals.res_AU_KB.dates; ks7_rq = strings(ks7_n, 1);
+    for ks7_i = 1:ks7_n, ks7_rq(ks7_i) = string(strtrim(char(ks7_r(ks7_i)))); end
+    [ks7_f, ks7_ix] = ismember(ks7_rq, ks7_q);
+    assert(all(ks7_f) && all(ks7_ix > 1), 'pilot_gate WALL 7 (SP.KS): a residual date is outside the database or has no lagged stock');
+    assert(residuals.res_AU_KH.nobs == ks7_n && residuals.res_AU_KB_NM.nobs == ks7_n, 'pilot_gate WALL 7 (SP.KS): res_AU_KH / res_AU_KB_NM are not on the same dates as res_AU_KB');
+    ks7_rB = residuals.res_AU_KB.data; ks7_rH = residuals.res_AU_KH.data; ks7_rN = residuals.res_AU_KB_NM.data;
+    ks7_fin = isfinite(ks7_rB) & isfinite(ks7_rH) & isfinite(ks7_rN);
+    ks7_KB = dbase.AU_KB.data; ks7_KH = dbase.AU_KH.data; ks7_KN = dbase.AU_KB_NM.data; ks7_KM = ks7_KB - ks7_KN;
+    ks7_C = readtable(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'market_sector_capital.csv'));
+    [ks7_fb, ks7_bi] = ismember(string(ks7_C.year) + "Q2", ks7_q);
+    ks7_fb = ks7_fb & isfinite(ks7_C.k_market) & isfinite(ks7_C.k_nonmining_market) & isfinite(ks7_C.k_dwellings) & isfinite(ks7_C.k_mining);
+    ks7_bi = ks7_bi(ks7_fb); ks7_Cb = ks7_C(ks7_fb, :);
+    assert(numel(ks7_bi) >= 25 && all(diff(ks7_bi) > 0), 'pilot_gate WALL 7 (SP.KS): fewer than 25 June benchmarks inside the database (%d)', numel(ks7_bi));
+    % (c) June levels = ABS
+    assert(all(isfinite(ks7_KN(ks7_bi))) && all(isfinite(ks7_KH(ks7_bi))) && all(isfinite(ks7_KB(ks7_bi))), 'pilot_gate WALL 7 (SP.KS): a stock is not finite at a June benchmark');
+    ks7_lv = [max(abs(ks7_KN(ks7_bi) - ks7_Cb.k_nonmining_market/1000)), max(abs(ks7_KH(ks7_bi) - ks7_Cb.k_dwellings/1000)), ...
+              max(abs(ks7_KB(ks7_bi) - ks7_Cb.k_market/1000)), max(abs(ks7_KM(ks7_bi) - ks7_Cb.k_mining/1000))];
+    ks7_okc = all(ks7_lv < 1e-9);
+    frep('       (c) June levels = ABS 5204 at %d benchmarks: max|KB_NM %.2e  KH %.2e  KB(k_market) %.2e  KM(KB-KB_NM vs k_mining) %.2e| (wall 1e-9 $bn) : %s\n', numel(ks7_bi), ks7_lv, string(ks7_okc));
+    % (a) the post-benchmark window is the law itself, bar the mining wedge
+    ks7_post = ks7_fin & (ks7_ix > max(ks7_bi)); assert(any(ks7_post), 'pilot_gate WALL 7 (SP.KS): no residual quarter after the last June benchmark');
+    ks7_dk = pval('au_delta_k'); ks7_dm = pval('au_delta_k_m');
+    ks7_a = [max(abs(ks7_rN(ks7_post))), max(abs(ks7_rH(ks7_post))), max(abs(ks7_rB(ks7_post) - (ks7_dk - ks7_dm)*ks7_KM(ks7_ix(ks7_post) - 1)))];
+    ks7_oka = all(ks7_a < 1e-9);
+    frep('       (a) after the last benchmark %s..%s (%d q): max|res_AU_KB_NM| %.2e  max|res_AU_KH| %.2e  max|res_AU_KB - (delta_k - delta_k_m)*KM(-1)| %.2e (wall 1e-9) : %s\n', ...
+         char(ks7_q(min(ks7_ix(ks7_post)))), char(ks7_q(max(ks7_ix(ks7_post)))), nnz(ks7_post), ks7_a, string(ks7_oka));
+    % (b) a pure depreciation wedge inside every June year
+    ks7_sp = zeros(1, 3); ks7_ny = 0;
+    for ks7_j = 2:numel(ks7_bi)
+        if ks7_bi(ks7_j) - ks7_bi(ks7_j-1) ~= 4, continue; end
+        ks7_s = ks7_fin & ks7_ix >= ks7_bi(ks7_j-1) + 1 & ks7_ix <= ks7_bi(ks7_j);
+        if nnz(ks7_s) < 2, continue; end
+        ks7_lg = ks7_ix(ks7_s) - 1;
+        ks7_wN = ks7_rN(ks7_s) ./ ks7_KN(ks7_lg); ks7_wH = ks7_rH(ks7_s) ./ ks7_KH(ks7_lg); ks7_wM = (ks7_rB(ks7_s) - ks7_rN(ks7_s)) ./ ks7_KM(ks7_lg);
+        ks7_sp = max(ks7_sp, [max(ks7_wN) - min(ks7_wN), max(ks7_wH) - min(ks7_wH), max(ks7_wM) - min(ks7_wM)]); ks7_ny = ks7_ny + 1;
+    end
+    assert(ks7_ny >= 20, 'pilot_gate WALL 7 (SP.KS): only %d June years inside the residual window', ks7_ny);
+    ks7_okb = all(ks7_sp < 1e-9);
+    frep('       (b) pure depreciation wedge inside %d June years: max within-year spread of res/K(-1): KB_NM %.2e  KH %.2e  KB-after-removing-KB_NM per KM(-1) %.2e (wall 1e-9) : %s\n', ks7_ny, ks7_sp, string(ks7_okb));
+    ok7 = ks7_okc && ks7_oka && ks7_okb;
 end
 % NEGATIVE CONTROL: what the same residual would be if the depreciation rate were
 % wrong by 1e-4/q. It is arithmetic on the inverted series rather than a re-solve, and
 % it demonstrates the wall's sensitivity rather than merely asserting it.
 kb_lag = dbase.AU_KB(firstinv+1:lastobs).data;
 ctrl7  = 1e-4*max(abs(kb_lag));
-frep('WALL 7 all capital identities invert to machine zero : %s\n', string(ok7));
+if ks7_on, frep('WALL 7 (SP.KS, restated) the capital laws hold as a depreciation wedge on the ABS stocks (legs a, b, c) : %s\n', string(ok7));
+else,      frep('WALL 7 all capital identities invert to machine zero : %s\n', string(ok7)); end
 frep('WALL 7 NEGATIVE CONTROL — a depreciation rate wrong by 1e-4/q would put %.3e in\n', ctrl7);
 frep('       this residual, %.0e times the wall, so the wall can visibly fail : %s\n', ...
      ctrl7/1e-9, string(ctrl7 > 1e-9));

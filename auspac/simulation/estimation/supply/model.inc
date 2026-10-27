@@ -191,5 +191,5 @@ AU_NLEAF_AG = au_n_q_ag*(log(AU_Q_AG)-AU_ELS_L)+AU_NADJ_AG;
 AU_DWS = au_rho_dw*AU_DWS(-1)+AU_YHAT_DW_GAP-AU_YHAT_DW_GAP(-1)*au_rho_dw-AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_DWS;
 
 [name='AU_NMKS']
-AU_NMKS = au_rho_nmk*AU_NMKS(-1)+AU_YHAT_NMK_GAP-au_rho_nmk*AU_YHAT_NMK_GAP(-1)-au_beta_nmk_xed*AU_YHAT_US/100-au_beta_nmk_c*AU_YHAT_NM_DEM(-1);
+AU_NMKS = au_rho_nmk*AU_NMKS(-1)+AU_YHAT_NMK_GAP-au_rho_nmk*AU_YHAT_NMK_GAP(-1)-au_beta_nmk_xed*AU_YHAT_US/100-au_beta_nmk_c*AU_YHAT_NM_DEM(-1)+res_AU_NMKS;
 

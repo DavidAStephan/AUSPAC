@@ -25,5 +25,9 @@ rep(F, "fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on th
        "else\n"
        "    fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t %.2f; t vs the retired 0.50 %+.2f)\\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));\n"
        "end\n")
+rep(F, "fprintf('supply ROW SP.C1: hours per worker ESTIMATED ex-2020Q1-2021Q4: a %+.4f (t %.2f;",
+       "spc1_lab = 'ESTIMATED'; if spc1_cal, spc1_lab = 'CALIBRATED (R353)'; end\nfprintf('supply ROW SP.C1: hours per worker %s ex-2020Q1-2021Q4: a %+.4f (t %.2f;")
+rep(F, "        spc1_a, spc1_ta, (spc1_a - 0.5)/spc1_se(3), spc1_r, spc1_tr, pval('au_rho_h'), pval('au_lambda_h'), numel(spc1_y));",
+       "        spc1_lab, spc1_a, spc1_ta, (spc1_a - 0.5)/spc1_se(3), spc1_r, spc1_tr, pval('au_rho_h'), pval('au_lambda_h'), numel(spc1_y));")
 if DRY: print('apply_SP_C1R: DRY -- all anchors found once; %s' % ', '.join(sorted(E))); sys.exit(0)
 for rel, s in E.items(): (root / rel).write_text(s, encoding='utf-8'); print('apply_SP_C1R: edited', root / rel)

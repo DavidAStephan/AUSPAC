@@ -202,6 +202,8 @@ fprintf(fid, 'at w_x_ag (no farm block); the IG, k_dw_use, x_res_use and x_ag su
 fprintf(fid, 'are absent (no series); production''s eps_q_m has no auspac counterpart, so AU_QM_GAP\n');
 fprintf(fid, 'carries no residual — it is still DRIVEN (by AU_YHAT_US, and by the commodity gap at\n');
 fprintf(fid, 'production''s compiled psi_qm = 0); it is not a deterministic path.\n');
+fprintf(fid, '[superseded 2026-10-27, row SP.N1 (R352)] "AU_QM_GAP carries no residual": it now carries res_AU_QM_GAP (varexo, exports.mod) -- production''s eps_q_m on the MEASURED mining cycle\n');
+fprintf(fid, '(data/build_dbase.m: the HP(1600) cycle of log mining VA less capacity); zero in projection. Switch AUSPAC_N1_GAPS=0 reverts the history.\n');
 fprintf(fid, 'The P64-RETIRED objects: pac_x, the h_pac_x mint, the GN correction, the perceived\n');
 fprintf(fid, 'AU_S_GAP law, the AU_X_TARGET composite — production has none of them on this equation.\n');
 fprintf(fid, '\nROW IG3 (register 1.-545): THE SPLIT. resource host ESTIMATED: au_xres_a = %+.6f (t %.2f), au_ecm_xres = %+.6f (t %.2f), %d obs; READ: au_mn_xres_c %.6f, au_mnio_* from io_content_weights(); FARM buffer withdrawn\n', ...

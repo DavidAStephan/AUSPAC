@@ -67,3 +67,15 @@ message (no code change). The SP.C1 adoption goes to the principal.
 The principal ruled SP.C1's slope CALIBRATED at the data's point estimate (R353, §1.-1046). `apply_SP_C1R.py` (supply.m): 1.90 ≤ t < 1.96 → calibrated, tagged
 CALIBRATED in the block report; t ≥ 1.96 → estimated; t < 1.90 → STOP. Applied after SP.KS; the chain re-runs from the sync with all four scripts. Expected in the pilot
 (REPORTED, not a bar): au_alpha_h_y +0.0913 CALIBRATED (t 1.93). Landing hand act: the provenance table's CALIBRATED count +1 (15 → 16), disclosed.
+
+## Result — clone re-run 2026-10-27 14:42–15:15 (`evidence/sp_nk/clone/`; R349 lean, 33 min) — ALL BARS MET; LANDED PROVISIONAL
+Control = the SPDL1 record (the SP.D clone row launch path; live = it). Pilot ALL PASS with every in-pilot control: N2 nine states = their counterparts (consumption
+and final-dbase P1), lags exact, G zero, P1c support equal; N1 P1a ≤ 1.7e-18 (sd M 0.0248 NM 0.0141 NMK 0.0098 DW 0.0047 AG 0.0802; launch M +0.0153, NM −0.0036,
+NMK −0.0156, DW −0.0045, AG −0.0051), C-D1 restated PASS (sd 0.0102), add-factors smoother than their gaps (M, NM, AG); KS 33 benchmarks exact, aggregation 4.5e-13,
+hoist 0.0, WALL 7 restated TRUE (negative control fires); SP.C1 slope +0.0913 CALIBRATED (R353, t 1.93; au_rho_h 0.8228). C1 exactly +res_AU_NMKS, +res_AU_QM_GAP;
+48 parameter assignments moved (target constants and launch normalisations re-centred: au_q_gap_launch 0.680 → 0.801, au_elsqmt_launch, au_wb_l_launch, the
+h constants). Offline mirror: every N2/N1 check PASS but one tolerance artefact — AU_SD vs the BEFORE dbase 7.1e-15 against a 1e-15 mirror tolerance (the
+prereg's discrepancy bar is 1e-12; float noise, not a finding). Check H, Check RC PASS; YUP −0.0856 → −0.0836. Launch path vs control (levels Q1–Q4): GDP +0.15 /
++0.16 / +0.16 / +0.17 %, consumption +0.03 / +0.08 / +0.11 / +0.13 % (inside 1 pp). Screen: R0 panel 0 sign, 1 band out (permanent terms-of-trade policy rate
+0.127 → 0.114), 7 moves (appreciation imports +0.63 → +0.72); R0 LR only the pinned AU_IB row; W3e TRUE (witness 2.66e-3); PF gates ALL WALLS PASS; Check MF PASS.
+Live: apply_SP_C1R.py gained a print-only label edit after the screen (supply's console summary says CALIBRATED (R353)); no model content.

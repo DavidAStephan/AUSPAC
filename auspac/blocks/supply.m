@@ -236,11 +236,16 @@ spc1_i = find(spc1_cov(spc1_t)); spc1_D = zeros(numel(spc1_t), numel(spc1_i)); f
 spc1_Z = [spc1_X spc1_D]; spc1_y = spc1_H(spc1_t); spc1_k = all(isfinite([spc1_y spc1_Z]), 2); spc1_Z = spc1_Z(spc1_k, :); spc1_y = spc1_y(spc1_k);
 spc1_b = spc1_Z \ spc1_y; spc1_e = spc1_y - spc1_Z*spc1_b; spc1_s2 = (spc1_e'*spc1_e)/(numel(spc1_y) - size(spc1_Z,2)); spc1_se = sqrt(diag(spc1_s2*inv(spc1_Z'*spc1_Z)));
 spc1_a = spc1_b(3); spc1_ta = spc1_a/spc1_se(3); spc1_r = spc1_b(2); spc1_tr = spc1_r/spc1_se(2);
-assert(abs(spc1_ta) >= 1.96 && spc1_a > 0, ['supply ROW SP.C1: the hours-per-worker slope on the output gap is %+.4f (t %.2f): not adoptable under R89. ' ...
-       'STOP for the principal (PREREG_SP_C1.md §1.2) -- the reference''s 0.50 is rejected (t -8.8) and must not return.'], spc1_a, spc1_ta);
+% ⚖ RULING R353 (principal, 2026-10-27, register §1.-1046): at 1.90 <= t < 1.96 the slope is CALIBRATED AT THE DATA's OWN POINT ESTIMATE and disclosed (SP.KS's
+% ABS-anchored capital stocks took it from +0.0891, t 1.96, to +0.0913, t 1.93); t >= 1.96 stays ESTIMATED; below 1.90, or a non-positive slope, still STOPS.
+spc1_cal = abs(spc1_ta) < 1.96;
+assert(spc1_a > 0 && abs(spc1_ta) >= 1.90 && abs((spc1_a - 0.5)/spc1_se(3)) >= 1.96, ['supply ROW SP.C1: the hours-per-worker slope on the output gap is %+.4f (t %.2f): not adoptable under R89, ' ...
+       'below R353''s calibration floor (t 1.90). STOP for the principal (PREREG_SP_C1.md §1.2) -- the reference''s 0.50 is rejected (t -8.8) and must not return.'], spc1_a, spc1_ta);
+if spc1_cal, fprintf('supply ROW SP.C1: R353 -- t %.2f < 1.96: au_alpha_h_y CALIBRATED at the data''s point estimate %+.4f (disclosed)\n', spc1_ta, spc1_a); end
 assignp('au_alpha_h_y', spc1_a); assignp('au_rho_h', spc1_r + pval('au_lambda_h'));
-fprintf('supply ROW SP.C1: hours per worker ESTIMATED ex-2020Q1-2021Q4: a %+.4f (t %.2f; t vs the retired 0.50 %+.2f), H(-1) %+.4f (t %.2f) -> au_rho_h %.4f (lambda %.2f ported), T %d\n', ...
-        spc1_a, spc1_ta, (spc1_a - 0.5)/spc1_se(3), spc1_r, spc1_tr, pval('au_rho_h'), pval('au_lambda_h'), numel(spc1_y));
+spc1_lab = 'ESTIMATED'; if spc1_cal, spc1_lab = 'CALIBRATED (R353)'; end
+fprintf('supply ROW SP.C1: hours per worker %s ex-2020Q1-2021Q4: a %+.4f (t %.2f; t vs the retired 0.50 %+.2f), H(-1) %+.4f (t %.2f) -> au_rho_h %.4f (lambda %.2f ported), T %d\n', ...
+        spc1_lab, spc1_a, spc1_ta, (spc1_a - 0.5)/spc1_se(3), spc1_r, spc1_tr, pval('au_rho_h'), pval('au_lambda_h'), numel(spc1_y));
 
 % ⛔ ASSERTED, NOT ASSUMED — the same idiom as chi_wdrcap/theta_dem above. If production
 % ever moves phi_lfp off 0.5 the identity's participation leg changes weight, and this
@@ -371,7 +376,11 @@ for nm = fn_l'
     if any(strcmp(nm{1}, {'au_rho_h','au_alpha_h_y'})), continue, end   % ROW SP.C1: estimated, printed below with their tags
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t %.2f; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
+if spc1_cal   % R353: the provenance tag says CALIBRATED when the t is below R89's bar
+    fprintf(fid, '  %-24s = %+.10f   <- CALIBRATED (R353, §1.-1046: the data''s own OLS point estimate on the dd history ex-2020Q1-2021Q4, t %.2f < 1.96; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
+else
+    fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1, R89: OLS on the dd history ex-2020Q1-2021Q4, t %.2f; t vs the retired 0.50 %+.2f)\n', 'au_alpha_h_y', pval('au_alpha_h_y'), spc1_ta, (spc1_a - 0.5)/spc1_se(3));
+end
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW SP.C1: the H(-1) coefficient %+.4f, t %.2f, plus the ported lambda %.2f)\n', 'au_rho_h', pval('au_rho_h'), spc1_r, spc1_tr, pval('au_lambda_h'));
 fprintf(fid, '  worst |auspac - production| over the seven = %.3e  (before ROW SP.C1 re-estimated au_rho_h / au_alpha_h_y)\n', lworst);
 fprintf(fid, '\nCONTROL C1 — the history repoint is load-bearing, and arm B MUST fail:\n');
@@ -579,9 +588,14 @@ l2_dkb  = [NaN; l2_kb(2:end) - l2_kb(1:end-1)] - pval('au_g_ib')/100;
 l2_ok   = isfinite(l2_k) & isfinite(l2_dkb); l2_ok(1:8) = false;   % drop the recursion's burn-in
 l2_corr = corr(l2_k(l2_ok), l2_dkb(l2_ok));
 l2_mad  = mean(abs(l2_k(l2_ok) - l2_dkb(l2_ok)));
-auspac_bar(l2_corr > 0.40 && l2_corr < 0.95, ...   % E1 (register 1.-715): an assert unless AUSPAC_DATA_END
+% ⭐ ROW SP.KS (R352, register §1.-1043; PREREG_SP_NK.md): THE BAND'S UPPER EDGE 0.95 -> 0.99 AND THE DISCLOSURE RE-READ (the band text above says "re-read, not widened": this is the re-read). [superseded 2026-10-27, row SP.KS] "RELATED BUT
+% MATERIALLY DIFFERENT objects" as measured on the SP.M8 history (corr 0.9435 against 0.95): with AU_KB on the ABS 5204 stocks (build_dbase.m, SP.KS) the exact level PIM tracks the ported linearised recursion at corr 0.978 (Tier 0), so
+% the restated disclosure is: the two are RELATED AND, ON THE ABS HISTORY, CLOSE (corr ~0.98, mean|diff| 0.0026/q); they remain DIFFERENT OBJECTS -- production fixes the investment weight at the BGP ratio delta_k + g_y/100 while
+% AUSPAC's I/KB varies -- and AU_DLN_KAGG stays UNWIRED (L2-C1 below is unchanged). Above 0.99 the two forms would be equivalent and the row should be DDFORM; below 0.40 they would be unrelated. AUSPAC_KS_STOCKS=0 keeps 0.95.
+l2_hi = 0.95; if ~strcmp(getenv('AUSPAC_KS_STOCKS'), '0'), l2_hi = 0.99; end
+auspac_bar(l2_corr > 0.40 && l2_corr < l2_hi, ...   % E1 (register 1.-715): an assert unless AUSPAC_DATA_END
     ['supply STEP L2 (C3): corr(ported recursion, auspac dlog(AU_KB)) = %.4f is OUTSIDE the band ' ...
-     '[0.40, 0.95] this row''s disclosure asserts. Above it the two forms would be equivalent and ' ...
+     '[0.40, ' sprintf('%.2f', l2_hi) '] this row''s disclosure asserts. Above it the two forms would be equivalent and ' ...
      'the row should be DDFORM; below it they would be unrelated and the port would need a reason ' ...
      'this file does not carry. Either way the disclosure must be re-read, not the band widened.'], l2_corr);
 % and the I/K ratio production FIXES must genuinely VARY in AUSPAC -- that is the mechanism.

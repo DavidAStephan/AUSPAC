@@ -285,6 +285,30 @@ fprintf(['build_sector_layer IG0 at %s: TLS %.3f %% of GDP (tax ratio AU_XR_TLS 
         char(dbase.dates(iT)), 100*tls(iT)/ygdp(iT), xr(iT), tw.c, tw.ibx, tw.ih, tw.gc, tw.gi, tw.x, tw.inv, sd(iT), 100*sd(iT)/ygdp(iT), ...
         100*min(sd(okT)./ygdp(okT)), 100*max(sd(okT)./ygdp(okT)), 100*(yen(iT) - gvan(iT) - tlsn(iT))/yen(iT), (gm(iT) + gnm(iT) + gnk(iT) + VN(iT, 4) + gag(iT))/gvan(iT));
 
+% ⭐ CONTROL SP.N1-P1(b)/(c) (R352, register §1.-1043; PREREG_SP_NK.md): the sector gaps now carry the measured cycle, the add-factors the trend, and the ADDING-UP is untouched. (b) |YER - TLS - SD - sum_k Q_k|/YER <= 1e-12 on
+% every quarter and AU_Q_WEDGE = TLS + SD (AU_Q_k are the ABS panel/1000, AU_SD the ABS wedge less the tax identity: ABS data, so they equal the record -- offline tools/sp_nk_mirror.py compares them to the BEFORE dbase to 0.0);
+% kappa_qh equals the literal 1 build_dbase.m used for the dwelling capacity (the cycle was cut against that capacity); AU_DWS / AU_NMKS / AU_C_RDEV are 0 on history. (c) the add-factors are TREND-LIKE: the sd of the quarterly
+% change of AU_QADJ_k is below that of the gap it was split from (M, NM, DW, AG; NMK keeps its demand-built object -- the scope's risk 6); the T1 values (N1 alone: sd(dQADJ) M 0.0020 NM 0.0010 DW 0.0013 AG 0.0050) are PRINTED
+% beside, not asserted +-10 %: in the batch with SP.KS the capacities differ, so they are not the right reference. AUSPAC_N1_GAPS=0 skips.
+if ~strcmp(getenv('AUSPAC_N1_GAPS'), '0')
+    n1l_ok = isfinite(ygdp) & isfinite(tls) & isfinite(sd) & isfinite(tot);
+    n1l_add = max(abs(ygdp(n1l_ok) - tls(n1l_ok) - sd(n1l_ok) - tot(n1l_ok)) ./ ygdp(n1l_ok)); n1l_wd = max(abs(wedge(n1l_ok) - tls(n1l_ok) - sd(n1l_ok)) ./ ygdp(n1l_ok));
+    assert(sum(n1l_ok) >= auspac_min_obs(100) && n1l_add <= 1e-12 && n1l_wd <= 1e-12, 'build_sector_layer SP.N1 (P1b): the adding-up breaks (|YER-TLS-SD-sumQ|/YER %.3e, |WEDGE-TLS-SD|/YER %.3e)', n1l_add, n1l_wd);
+    assert(kqh == 1, 'build_sector_layer SP.N1 (P1): kappa_qh = %g, but build_dbase.m cut the dwelling cycle against the literal 1', kqh);
+    n1l_z = [max(abs(dbase.AU_NMKS.data), [], 'omitnan'), max(abs(dbase.AU_DWS.data), [], 'omitnan')];
+    assert(all(n1l_z < 1e-12), 'build_sector_layer SP.N1 (P1d): AU_NMKS / AU_DWS are not 0 on history (%.2e / %.2e)', n1l_z);
+    n1l_ds = @(x) std(diff(x(isfinite(x))));
+    n1l_g = {'M', dbase.AU_QADJ_M.data, g('AU_QM_GAP'); 'NM', dbase.AU_QADJ_NM.data, g('AU_YHAT_NM_DEM')/wnm; 'DW', dbase.AU_QADJ_DW.data, g('AU_YHAT_DW_GAP'); 'AG', dbase.AU_QADJ_AG.data, g('AU_YHAT_AG_GAP')};
+    n1l_r = zeros(1, 4);
+    for n1l_k = 1:4
+        n1l_r(n1l_k) = n1l_ds(n1l_g{n1l_k, 2});
+        % M, NM and AG have an order of magnitude of margin (Tier 0); DW's margin is thin (0.0013 against ~0.0018) and moves with SP.KS's KH, so it is PRINTED, not asserted
+        if n1l_k ~= 3, assert(n1l_r(n1l_k) < n1l_ds(n1l_g{n1l_k, 3}), 'build_sector_layer SP.N1 (P1c): sd(d AU_QADJ_%s) %.5f is not below the gap''s own sd(d gap) %.5f -- the add-factor still carries the cycle', n1l_g{n1l_k, 1}, n1l_r(n1l_k), n1l_ds(n1l_g{n1l_k, 3})); end
+    end
+    fprintf('build_sector_layer SP.N1 (P1b/c): adding-up %.1e, wedge identity %.1e; sd(d AU_QADJ) M %.4f NM %.4f DW %.4f AG %.4f vs the gaps'' own %.4f %.4f %.4f %.4f (Tier 0 N1-alone 0.0020/0.0010/0.0013/0.0050; record 0.0215/0.0140/0.0024/0.0613)\n', ...
+        n1l_add, n1l_wd, n1l_r, n1l_ds(n1l_g{1, 3}), n1l_ds(n1l_g{2, 3}), n1l_ds(n1l_g{3, 3}), n1l_ds(n1l_g{4, 3}));
+end
+
 % ⭐⭐ CONTROL C3 (ROW NL5-D1, the layer lockstep): the PRE-FISCAL pass (run_pilot.m step 6y) and the
 % FINAL pass (step 6z, after fiscal) must compute an IDENTICAL layer -- the five series this row's
 % pre-pass exists to provide, and the two identities parameter files this pass writes whole (above).

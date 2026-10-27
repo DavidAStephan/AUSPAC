@@ -29,6 +29,7 @@ varexo
 	AU_X_RES_GAP
 	AU_X_RES_O
 	AU_YHAT_US
+	res_AU_QM_GAP
 	res_AU_X_NR
 	res_AU_X_NR_O
 	res_AU_X_RES;

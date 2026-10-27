@@ -100,6 +100,7 @@ varexo
 	res_AU_KH
 	res_AU_LFP_GAP
 	res_AU_LFP_STAR
+	res_AU_NMKS
 	res_AU_USTAR
 	res_AU_U_GAP
 	res_AU_YHAT_AG_GAP

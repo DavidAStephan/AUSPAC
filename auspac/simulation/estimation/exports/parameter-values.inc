@@ -1,6 +1,6 @@
 au_ecm_pac_x = 0.3749;
 au_ecm_xres = 1.191061999752239;
-au_exp_tar_const = -5.942058000634862;
+au_exp_tar_const = -6.022898719741127;
 au_g_x = 0.5536810775594332;
 au_mn_xres_c = 0.735062;
 au_mnio_c = 0.010275;

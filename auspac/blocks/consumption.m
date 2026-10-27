@@ -545,13 +545,63 @@ assert(size(pv_hist,1) == size(pv_written,1), ...
 % objects are IRF DIFFERENCES, so a belief history enters only through the baseline's nonlinearity; ROW B2's
 % dry-run probe measured that sensitivity (ROW_B2.md). calibrateresiduals then solves each res_bs_* so the
 % states stay on their zero history, and the forward baseline zeroes every res_*.
+% ⭐⭐⭐ ROW SP.N2 (R351/R352, register §1.-1042/-1043; PREREG_SP_NK.md; SCOPE_SP_N2_BELIEF_STATES.md candidate B; doctrine R272 -- HISTORY = ACTUAL DATA): THE BELIEF STATES' HISTORY IS THE DATA HISTORY OF THE GAP EACH IS A BELIEF
+% ABOUT. [superseded 2026-10-27, row SP.N2] the ZERO paragraph above (R31/R34: a certificate-style start, the scored legs being IRF DIFFERENCES; it never considered the LAUNCH, where AU_BS_*(launch) enters the Q1 PV literals and
+% decays by the companion). Insulation is a property of the FORWARD law (what the companion reads), and the history does not touch it: no equation, coefficient, bridge or read of the companion changes (P2: the generated
+% belief_state_*.inc and the joint's AU_BS_*/AU_PV_* lines are byte-identical). The 9 counterparts are the live gaps below (the b2_history_probe.m:27-28 map); the two lag states are exact lags; AU_BS_G_GAP STAYS ZERO -- its
+% counterpart AU_G_GAP is the frozen state (M5/CLOSED, auspac/aux/frozen_states_pin.txt), which this row does not reopen. The NaN pattern is kept (never filled). calibrateresiduals then solves res_bs_* = state minus law
+% (the companion's innovations on data) and the forward baseline zeroes every res_*. AUSPAC_N2_BS=0 keeps the ZERO fill (control C0: AU_PV_YH/I/I_UIP equal the record, Tier 0 2.8e-17).
+n2_on = ~strcmp(getenv('AUSPAC_N2_BS'), '0');
+n2_map = {'AU_BS_YHAT_NM',       'AU_YHAT_NM',       'fraction'; ...
+          'AU_BS_S_GAP',         'AU_S_GAP',         'percent'; ...
+          'AU_BS_QM_GAP',        'AU_QM_GAP',        'fraction'; ...
+          'AU_BS_YHAT_NMK_GAP',  'AU_YHAT_NMK_GAP',  'fraction'; ...
+          'AU_BS_YHAT_DW_GAP',   'AU_YHAT_DW_GAP',   'fraction'; ...
+          'AU_BS_I_GAP',         'AU_I_GAP',         'percent'; ...
+          'AU_BS_PI_GAP',        'AU_PI_GAP',        'percent'; ...
+          'AU_BS_U_GAP',         'AU_U_GAP',         'percent'; ...
+          'AU_BS_YHAT_US',       'AU_YHAT_US',       'percent'};   % belief state, live counterpart, declared unit class (belief_state_decl.inc's class column)
 bs_names = belief_state_arrival('', 'belief_state_decl.inc');   % names only, from the DECLARATION file
+n2_h = struct();
 for k = 1:numel(bs_names)
     assert(~ismember(bs_names{k}, dbase.name), 'ROW B2: %s already has a dbase series', bs_names{k});
-    dbase.(bs_names{k}) = dseries(zeros(dbase.nobs, 1), dbase.dates(1), bs_names{k});
+    n2_h.(bs_names{k}) = zeros(dbase.nobs, 1);
 end
-fprintf('ROW B2: %d AU_BS_* histories set to ZERO on dbase (%s..%s), before AU_PV_YH''s history reads them\n', ...
-        numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)));
+if n2_on
+    n2_decl = fileread('belief_state_decl.inc');
+    assert(all(ismember(n2_map(:,1), bs_names)), 'ROW SP.N2: a mapped belief state is not one of the 12 declared AU_BS_* names');
+    for k = 1:size(n2_map, 1)
+        n2_b = n2_map{k,1}; n2_c = n2_map{k,2}; n2_u = n2_map{k,3};
+        assert(ismember(n2_c, dbase.name), 'ROW SP.N2: the live counterpart %s of %s is not on the dbase', n2_c, n2_b);
+        n2_t = regexp(n2_decl, ['(?m)^' n2_b '\s*//\s*\S+\s+(\w+)'], 'tokens', 'once');
+        assert(~isempty(n2_t) && strcmp(n2_t{1}, n2_u), 'ROW SP.N2: %s is declared class %s in belief_state_decl.inc, the map says %s', n2_b, strjoin(n2_t, ''), n2_u);
+        n2_x = dbase.(n2_c).data; n2_s = std(n2_x(isfinite(n2_x)));
+        % the unit-class guard (a 100x bridge error is the seam that bites): a FRACTION gap is log points (sd of order 0.001-0.05), a PERCENT gap is of order 0.1-20
+        if strcmp(n2_u, 'fraction'), assert(n2_s > 1e-4 && n2_s < 0.1, 'ROW SP.N2: %s (fraction) has sd %.6f -- a unit-class error?', n2_c, n2_s);
+        else,                        assert(n2_s > 0.05 && n2_s < 100, 'ROW SP.N2: %s (percent) has sd %.6f -- a unit-class error?', n2_c, n2_s); end
+        n2_h.(n2_b) = n2_x;
+    end
+    n2_h.AU_BS_S_GAP_LAG = [NaN; n2_h.AU_BS_S_GAP(1:end-1)];
+    n2_h.AU_BS_I_GAP_LAG = [NaN; n2_h.AU_BS_I_GAP(1:end-1)];
+end
+for k = 1:numel(bs_names)
+    dbase.(bs_names{k}) = dseries(n2_h.(bs_names{k}), dbase.dates(1), bs_names{k});
+end
+if n2_on
+    % ⭐ CONTROL SP.N2-P1 (offline mirror: tools/sp_n2_tier0.py variant B; re-run on the FINAL dbase in financial.m): the nine states are EXACTLY their counterparts (isequaln), the lags exact, G zero.
+    for k = 1:size(n2_map, 1)
+        assert(isequaln(dbase.(n2_map{k,1}).data, dbase.(n2_map{k,2}).data), 'ROW SP.N2 (P1): %s is not identical to %s', n2_map{k,1}, n2_map{k,2});
+    end
+    assert(isequaln(dbase.AU_BS_S_GAP_LAG.data, [NaN; dbase.AU_BS_S_GAP.data(1:end-1)]) && isequaln(dbase.AU_BS_I_GAP_LAG.data, [NaN; dbase.AU_BS_I_GAP.data(1:end-1)]), 'ROW SP.N2 (P1): a lag state is not the exact lag');
+    assert(~any(dbase.AU_BS_G_GAP.data), 'ROW SP.N2 (P1): AU_BS_G_GAP is not zero (M5/CLOSED freeze)');
+    n2_la = find(isfinite(dbase.AU_BS_U_GAP.data), 1, 'last');
+    fprintf('ROW SP.N2: %d AU_BS_* histories = their live counterparts'' dbase histories, 2 exact lags, AU_BS_G_GAP zero (M5/CLOSED) (%s..%s); launch %s: YHAT_NM %+.5f S_GAP %+.3f I_GAP %+.4f PI_GAP %+.4f U_GAP %+.4f YHAT_US %+.4f QM %+.5f NMK %+.5f DW %+.5f -- before AU_PV_YH''s history reads them\n', ...
+            numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)), char(dbase.dates(n2_la)), dbase.AU_BS_YHAT_NM.data(n2_la), dbase.AU_BS_S_GAP.data(n2_la), dbase.AU_BS_I_GAP.data(n2_la), dbase.AU_BS_PI_GAP.data(n2_la), ...
+            dbase.AU_BS_U_GAP.data(n2_la), dbase.AU_BS_YHAT_US.data(n2_la), dbase.AU_BS_QM_GAP.data(n2_la), dbase.AU_BS_YHAT_NMK_GAP.data(n2_la), dbase.AU_BS_YHAT_DW_GAP.data(n2_la));
+else
+    fprintf('ROW B2: %d AU_BS_* histories set to ZERO on dbase (%s..%s), before AU_PV_YH''s history reads them (AUSPAC_N2_BS=0)\n', ...
+            numel(bs_names), char(dbase.dates(1)), char(dbase.dates(end)));
+end
 pv_data = zeros(size(dbase.AU_YH_RATIO.data));
 for k = 1:size(pv_hist,1)
     kk = strcmp(pv_written(:,1), pv_hist{k,1});
@@ -560,6 +610,15 @@ for k = 1:size(pv_hist,1)
     pv_data = pv_data + pv_written{kk,2} * pv_hist{k,3} * [NaN; xk(1:end-1)];
 end
 dbase.AU_PV_YH = dseries(pv_data, dbase.dates(1), 'AU_PV_YH');
+% ⭐ CONTROL SP.N2-P1c (R352): the belief histories change VALUES, never the history's SUPPORT -- the AU_PV_YH NaN pattern (first-finite date, no filling) equals the pattern the zero belief states give.
+n2_pv0 = zeros(size(dbase.AU_YH_RATIO.data));
+for k = 1:size(pv_hist,1)
+    kk = strcmp(pv_written(:,1), pv_hist{k,1}); xk = dbase.(pv_hist{k,2}).data;
+    if strncmp(pv_hist{k,2}, 'AU_BS_', 6), xk = zeros(size(xk)); end
+    n2_pv0 = n2_pv0 + pv_written{kk,2} * pv_hist{k,3} * [NaN; xk(1:end-1)];
+end
+assert(isequal(isfinite(n2_pv0), isfinite(pv_data)), 'ROW SP.N2 (P1c): the AU_PV_YH NaN pattern differs from the zero-belief pattern -- a belief counterpart is NaN where the record was finite');
+fprintf('consumption ROW SP.N2 (P1c): AU_PV_YH finite from %s, %d finite quarters, same support as the zero-belief history\n', char(dbase.dates(find(isfinite(pv_data), 1))), nnz(isfinite(pv_data)));
 
 % ---- ⭐⭐ CONTROL C-T16e: THE HISTORY AND THE EQUATION MUST BE THE SAME OBJECT.
 % Parse consumption.mod's AU_PV_YH equation and check, leg by leg, that the coefficient and the

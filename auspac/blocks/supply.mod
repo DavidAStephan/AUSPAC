@@ -237,6 +237,7 @@ res_AU_YHAT_AG_GAP
 res_AU_YHAT_NMK_GAP
 res_AU_YHAT_DW_GAP
 res_AU_DWS
+res_AU_NMKS   // ROW SP.N1 (R352, register 1.-1043): keeps AU_NMKS = 0 on history when the non-market gap carries the measured cycle (the res_AU_DWS pattern); 0 in projection
 res_AU_IV_STOCK
 res_AU_EPS_Q          // M5 STEP D: production's eps_q, carried by AU_EPS_Q so ONE residual
 // ---- M6 STAGE 3 ----
@@ -704,7 +705,10 @@ model;
   // term is ~0 on the no-shock path has no scale, and the PF harness's RELATIVE residual test then cannot converge (measured: MCE's drive-off
   // reference stalled at relres 9.96e-08, rung 75 of 200, with the AU_EPS_NMK form; §1.-529's near-zero-identity class).
   [name='AU_NMKS']
-  AU_NMKS = au_rho_nmk*AU_NMKS(-1) + (AU_YHAT_NMK_GAP - au_rho_nmk*AU_YHAT_NMK_GAP(-1) - au_beta_nmk_xed*AU_YHAT_US/100 - au_beta_nmk_c*AU_YHAT_NM_DEM(-1));
+  // [superseded 2026-10-27, row SP.N1 (R352, register 1.-1043)] "AU_NMKS is 0 on history ... so it carries no residual": the non-market gap's history is now the measured cycle, so the bracket (= res_AU_YHAT_NMK_GAP) is non-zero
+  // on history and AU_NMKS would accumulate it as measured 'efficiency'. res_AU_NMKS = - that bracket (calibrateresiduals) keeps AU_NMKS = 0 on history (the res_AU_DWS pattern, ROW IGDW); in projection it is 0, so a shock to
+  // res_AU_YHAT_NMK_GAP still feeds efficiency exactly as ROW IG6 built it. The inline form is kept (the MCE scale reason above).
+  AU_NMKS = au_rho_nmk*AU_NMKS(-1) + (AU_YHAT_NMK_GAP - au_rho_nmk*AU_YHAT_NMK_GAP(-1) - au_beta_nmk_xed*AU_YHAT_US/100 - au_beta_nmk_c*AU_YHAT_NM_DEM(-1)) + res_AU_NMKS;
   [name='AU_NLEAF_NMK']
   AU_NLEAF_NMK = au_n_q_nmk*(log(AU_Q_NMK) - AU_ELS_L - AU_NMKS) + AU_NADJ_NMK;
   [name='AU_NLEAF_AG']

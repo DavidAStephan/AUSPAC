@@ -1004,11 +1004,22 @@ dbase.AU_DLN_Q_NMK    = dseries(d8_dq,  dbase.dates(1), 'AU_DLN_Q_NMK');
 % before this was written (rule 20): true 2.1684e-18, rho=0 2.4994e-03, beta_nmk_xed=0
 % 7.0644e-03, beta_nmk_c=0 7.5860e-03 -- every perturbation >= 1e15 x the true residual.
 d8_e = d8_eps(d8_ok);
+% ⭐ ROW SP.N1 (R352, register §1.-1043) C-D1 RESTATED. [superseded 2026-10-27, row SP.N1] "the inversion must return MACHINE ZERO" below: true only while AU_YHAT_NMK_GAP's history was its own law run with an unfired shock. The
+% history is now the measured HP(1600) cycle of non-market output less capacity (data/build_dbase.m), so the inversion returns the law's residual -- production's eps_nmk on data, which is exactly res_AU_YHAT_NMK_GAP in the
+% joint model (supply.mod). The exactness of that identity, and of res_AU_NMKS = -res_AU_YHAT_NMK_GAP, is asserted on the SOLVED residuals in pilot_gate (P1d); here the inversion is bounded and reported, and its power half below
+% (a wrong rho breaks it) is unchanged. AUSPAC_N1_GAPS=0 keeps the exactness assert.
+n1f_on = ~strcmp(getenv('AUSPAC_N1_GAPS'), '0');
+if ~n1f_on
 assert(max(abs(d8_e)) < 1e-12, ...
     ['fiscal D (C-D1): the eps_nmk inversion is NOT exact (max |x| %.3e). AU_EPS_NMK is no ' ...
      'longer production''s eps_nmk -- either AU_YHAT_NMK_GAP (supply.mod:887) gained a driver ' ...
      'or a coefficient is not production''s. [D2] and [D5] must not be trusted until it is.'], ...
     max(abs(d8_e)));
+else
+assert(all(isfinite(d8_e)) && max(abs(d8_e)) < 0.1 && std(d8_e) > 1e-3 && std(d8_e) < 0.03, ...
+    'fiscal D (C-D1, SP.N1): the eps_nmk inversion on the measured non-market cycle is out of its sanity band (sd %.4f, max %.4f; Tier 0 sd 0.0101)', std(d8_e), max(abs(d8_e)));
+fprintf('fiscal D (C-D1, SP.N1): the eps_nmk inversion = the law residual of the measured non-market cycle: mean %+.5f sd %.5f max|.| %.4f over %d q (exactness is asserted on the solved residuals in pilot_gate P1d)\n', mean(d8_e), std(d8_e), max(abs(d8_e)), numel(d8_e));
+end
 d8_null = d8_yg(d8_ok) - 0*d8_yg(find(d8_ok)-1) ...
         - d8_bxed*d8_yus(d8_ok)/100 - d8_bc*d8_ynd(find(d8_ok)-1);
 assert(max(abs(d8_null)) > 1e-6, ...
@@ -1447,7 +1458,8 @@ fprintf(fid, '  %-24s = %+.16g   <- production kappa_qk_g\n',    'au_kappa_qk_g'
 fprintf(fid, '  DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):\n');
 fprintf(fid, '  %-24s = %+.16g   <- zero-means the gap on history\n', 'au_yhat_nmkdem_const', pval('au_yhat_nmkdem_const'));
 fprintf(fid, '  history window: %s\n', d8_win);
-fprintf(fid, '  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| %.3e < 1e-12)          : PASS\n', max(abs(d8_eps(d8_ok))));
+if n1f_on, fprintf(fid, '  CONTROL C-D1 (ROW SP.N1, restated: the eps_nmk inversion is the law residual of the MEASURED non-market cycle; sd %.5f max %.4f; exactness asserted in pilot_gate P1d)   : PASS\n', std(d8_eps(d8_ok)), max(abs(d8_eps(d8_ok))));
+else,      fprintf(fid, '  CONTROL C-D1 (eps_nmk inversion EXACT: max |x| %.3e < 1e-12)          : PASS\n', max(abs(d8_eps(d8_ok)))); end
 fprintf(fid, '  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| %.3e > 1e-6)   : PASS\n', max(abs(d8_null)));
 fprintf(fid, '  CONTROL C-D2 (AU_QN_NMK_L''s law READS AU_K_G_L(-1) -- its first reader) : PASS\n');
 fprintf(fid, '  CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst %.3e)            : PASS\n', d8worst);

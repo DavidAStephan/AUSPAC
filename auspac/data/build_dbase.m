@@ -664,6 +664,58 @@ fprintf('build_dbase ROW SP.M8: stocks anchored at 2025Q2 -- KB %.1f KH %.1f KB_
     AU_KB(m8_a), AU_KH(m8_a), AU_KB_NM(m8_a), AU_KB(find(isfinite(AU_KB),1))/((1-sh_dw)*kabs_q(find(isfinite(AU_KB),1))), ...
     AU_KH(find(isfinite(AU_KH),1))/(sh_dw*kabs_q(find(isfinite(AU_KH),1))), AU_KB_NM(find(isfinite(AU_KB_NM),1))/(sh_nm*kabs_q(find(isfinite(AU_KB_NM),1))));
 
+% ⭐ ROW SP.KS (R352, register §1.-1043; PREREG_SP_NK.md; SCOPE_SP_K_CAPITAL_STOCKS.md candidate A): THE CAPITAL STOCKS ARE THE PUBLISHED ABS 5204 STOCKS AT EVERY JUNE BENCHMARK. [superseded 2026-10-27, row SP.KS] the three
+% pim_stock_end lines above (ONE anchor, June 2025, the stock otherwise a constant-delta inverse/forward recursion): they matched ABS only at 2025 -- AU_KB_NM drifted -0.64 pp/yr against ABS (annual-growth corr 0.35), AU_KB/k_market
+% was 0.855 in 2005, and AU_KB - AU_KB_NM (the implied mining stock) was NEGATIVE 1993Q1-2001Q2 (min -269.6 $bn) because the two are independent level PIMs at one delta_k while mining depreciates at ~0.016. They stay above as
+% the record path (AUSPAC_KS_STOCKS=0 = control C0); R311's 2025 anchor is KEPT (the 2025 benchmark is one of the 33 and the launch levels of AU_KB_NM and AU_KH are unchanged to 1e-9).
+% Each stock = pim_stock_bench (SP.DN3's B2 idiom, a helper below): K = the PIM on the model's own flow at each June year's ABS-IMPLIED quarterly depreciation, reset to the ABS stock at every June benchmark, forward from
+% the last benchmark at the compiled delta, 1993Q1 back-cast at the first year's rate. The flows are AU_IB_NM (the 15 market industries' GFCF), AU_IH, and AU_IB_M. The mining stock is rebuilt HERE (KM_KS, the build-order hoist:
+% SP.DN3's AU_KM_ABS is built ~400 lines later; the assert at that site holds the two equal to 1e-12). AU_KB = AU_KB_NM + KM_KS is an exact aggregation identity; AU_K = AU_KB + AU_KH. The laws are unchanged: their existing
+% residuals res_AU_KB / res_AU_KH / res_AU_KB_NM carry data minus law (calibrateresiduals solves them; zero in projection). Between benchmarks they are a pure depreciation wedge (delta - d_y)*K(-1); after the last benchmark
+% they are exactly 0 for KB_NM and KH, and (delta_k - delta_k_m)*KM(-1) for KB (the projection still accumulates mining inside AU_KB at delta_k: a pre-existing two-mining-capital-laws inconsistency, DISCLOSED; the fix is
+% a follow-up row that makes AU_KB an identity). OTC (ownership transfer costs, ~11 % of the market stock in 2025, in the stock but in no model flow) stays in the anchor, as R311 ruled (candidate B, the 15-industry stock, not taken).
+ks_on = ~strcmp(getenv('AUSPAC_KS_STOCKS'), '0'); ks_KM = nan(size(AU_IB_M));
+if ks_on
+    ks_rec = {AU_KB, AU_KH, AU_KB_NM, AU_K};   % the SP.M8 record stocks: NaN pattern control and the build line
+    ks_cols = {'k_nonmining_market', 'k_dwellings', 'k_mining'}; ks_flow = {AU_IB_NM, AU_IH, AU_IB_M}; ks_dlt = {delta_k, delta_h, pprod('delta_k_m')};
+    ks_stk = cell(1, 3); ks_bq = cell(1, 3); ks_bn = cell(1, 3); ks_by = cell(1, 3);
+    for ks_j = 1:3
+        ks_ok = isfinite(m8_C.(ks_cols{ks_j})) & ismember(m8_C.year*4 + 1, mk);
+        ks_y = m8_C.year(ks_ok); ks_v = m8_C.(ks_cols{ks_j})(ks_ok) / M_PER_BN;   % $m CVM -> $bn
+        ks_q = arrayfun(@(y) find(mk == y*4 + 1, 1), ks_y); [ks_q, ks_o] = sort(ks_q); ks_v = ks_v(ks_o); ks_y = ks_y(ks_o);   % June benchmark quarters, ascending
+        ks_stk{ks_j} = pim_stock_bench(ks_flow{ks_j}, ks_dlt{ks_j}, ks_q, ks_v); ks_bq{ks_j} = ks_q; ks_bn{ks_j} = ks_v; ks_by{ks_j} = ks_y;
+    end
+    AU_KB_NM = ks_stk{1}; AU_KH = ks_stk{2}; ks_KM = ks_stk{3};
+    AU_KB = AU_KB_NM + ks_KM; AU_K = AU_KB + AU_KH;
+    % ⭐ CONTROL SP.KS-P1 (offline mirror: tools/sp_k_stocks_t0.py <repo> --after <dbase>): every stock equals ABS at EVERY June benchmark (to 1e-9 $bn), its annual Q2-Q2 growth equals ABS's (to 1e-12), the aggregation
+    % AU_KB = AU_KB_NM + KM_KS holds on the whole history (1e-11: one ulp of a 5e3 $bn float is 9e-13, so the scope's 1e-12 would be a rounding trap), the implied mining stock is positive throughout, and every stock has exactly the record's NaN pattern.
+    ks_names = {'AU_KB_NM', 'AU_KH', 'AU_KM'}; ks_dev = zeros(1, 3); ks_agr = zeros(1, 3);
+    for ks_j = 1:3
+        ks_kb = ks_stk{ks_j}(ks_bq{ks_j}); ks_a = find(diff(ks_bq{ks_j}) == 4);
+        assert(all(isfinite(ks_kb)), 'build_dbase ROW SP.KS (P1): %s is not finite at a June benchmark', ks_names{ks_j});
+        ks_dev(ks_j) = max(abs(ks_kb - ks_bn{ks_j}));
+        ks_agr(ks_j) = max(abs((log(ks_kb(ks_a+1)) - log(ks_kb(ks_a))) - (log(ks_bn{ks_j}(ks_a+1)) - log(ks_bn{ks_j}(ks_a)))));
+        assert(ks_dev(ks_j) < 1e-9, 'build_dbase ROW SP.KS (P1): %s misses ABS at a June benchmark (max %.3e $bn)', ks_names{ks_j}, ks_dev(ks_j));
+        assert(ks_agr(ks_j) < 1e-12, 'build_dbase ROW SP.KS (P1): annual growth of %s differs from ABS (max %.3e)', ks_names{ks_j}, ks_agr(ks_j));
+    end
+    ks_okm = isfinite(m8_C.k_market) & ismember(m8_C.year*4 + 1, mk); ks_kmv = m8_C.k_market(ismember(m8_C.year, ks_by{1}) & ks_okm) / M_PER_BN;
+    assert(numel(ks_kmv) == numel(ks_by{1}), 'build_dbase ROW SP.KS (P1): k_market is missing in a benchmark year');
+    ks_devB = max(abs(AU_KB(ks_bq{1}) - ks_kmv));
+    assert(ks_devB < 1e-9, 'build_dbase ROW SP.KS (P1): AU_KB misses ABS k_market at a June benchmark (max %.3e $bn)', ks_devB);
+    ks_agg = max(abs(AU_KB - AU_KB_NM - ks_KM), [], 'omitnan');
+    assert(ks_agg < 1e-11, 'build_dbase ROW SP.KS (P1): AU_KB - AU_KB_NM - KM_KS = %.3e', ks_agg);
+    assert(min(ks_KM) > 0 && min(AU_KB - AU_KB_NM) > 0, 'build_dbase ROW SP.KS (P1): the implied mining stock is not positive throughout (min %.2f $bn)', min(ks_KM));
+    for ks_j = 1:4
+        ks_new = {AU_KB, AU_KH, AU_KB_NM, AU_K}; assert(isequal(isfinite(ks_new{ks_j}), isfinite(ks_rec{ks_j})), 'build_dbase ROW SP.KS (P1): the NaN pattern of stock %d differs from the record', ks_j);
+    end
+    ks_f1 = find(isfinite(AU_KB), 1); ks_fl = find(isfinite(AU_KB), 1, 'last');
+    fprintf(['build_dbase ROW SP.KS: capital stocks on the ABS 5204 stocks at %d June benchmarks -- max |stock - ABS| KB_NM %.1e KH %.1e KM %.1e KB %.1e $bn, annual growth = ABS (max %.1e); aggregation KB - KB_NM - KM %.1e; min mining stock %.1f $bn; ' ...
+             'ratio to the SP.M8 record at %d (first) / launch: KB %.4f / %.4f  KB_NM %.4f / %.4f  KH %.4f / %.4f  K %.4f / %.4f\n'], ...
+        numel(ks_bq{1}), ks_dev(1), ks_dev(2), ks_dev(3), ks_devB, max(ks_agr), ks_agg, min(ks_KM), ks_f1, ...
+        AU_KB(ks_f1)/ks_rec{1}(ks_f1), AU_KB(ks_fl)/ks_rec{1}(ks_fl), AU_KB_NM(ks_f1)/ks_rec{3}(ks_f1), AU_KB_NM(ks_fl)/ks_rec{3}(ks_fl), ...
+        AU_KH(ks_f1)/ks_rec{2}(ks_f1), AU_KH(ks_fl)/ks_rec{2}(ks_fl), AU_K(ks_f1)/ks_rec{4}(ks_f1), AU_K(ks_fl)/ks_rec{4}(ks_fl));
+end
+
 % ---- world demand, de-drifted and then absorbed. au_pac.mod:2470 and :2472 verbatim.
 %   ln_wdr_dd  = ln_wdr_dd(-1) + (dln_wdr - g_world)          SS = 0
 %   ln_wdr_cap = rho_wdrcap*ln_wdr_cap(-1) + (1-rho_wdrcap)*ln_wdr_dd    SS = 0, LR gain 1
@@ -1043,6 +1095,12 @@ if dn3_on
     dn3_ok = isfinite(m8_C.k_mining) & ismember(m8_C.year*4 + 1, mk); dn3_y = m8_C.year(dn3_ok); dn3_v = m8_C.k_mining(dn3_ok) / M_PER_BN;   % $m CVM -> $bn
     dn3_bq = arrayfun(@(y) find(mk == y*4 + 1, 1), dn3_y); [dn3_bq, dn3_o] = sort(dn3_bq); dn3_bn = dn3_v(dn3_o);   % June benchmark quarters, ascending
     AU_KM_ABS = pim_stock_bench(AU_IB_M, delta_k_m, dn3_bq, dn3_bn);
+    % ⭐ ROW SP.KS (R352) BUILD-ORDER HOIST CONTROL: AU_KB (built ~400 lines above) now contains the mining stock KM_KS = pim_stock_bench(AU_IB_M, delta_k_m, k_mining) built EARLY. SP.DN3's computation here is untouched (its output is
+    % unchanged); the two are the same algorithm on the same inputs, so they must agree to 1e-12 (bitwise 0.0 expected). A difference means the early build read a different benchmark list or rate: STOP.
+    if ks_on
+        ks_hoist = max(abs(AU_KM_ABS - ks_KM)); assert(isfinite(ks_hoist) && ks_hoist < 1e-12, 'build_dbase ROW SP.KS (hoist): the early mining stock differs from SP.DN3''s AU_KM_ABS by %.3e $bn', ks_hoist);
+        fprintf('build_dbase ROW SP.KS (hoist): early mining stock (inside AU_KB) = SP.DN3 AU_KM_ABS, max |diff| %.1e $bn\n', ks_hoist);
+    end
     % ⭐ CONTROL SP.DN3-P1 (offline-checkable): the stock equals ABS k_mining at EVERY benchmark (to 1e-9 $bn), its annual Q2-Q2 growth equals ABS's (to 1e-12), and it is finite on the whole panel.
     dn3_kb = AU_KM_ABS(dn3_bq); dn3_a = find(diff(dn3_bq) == 4);
     assert(all(isfinite(AU_KM_ABS)) && max(abs(dn3_kb - dn3_bn)) < 1e-9, 'build_dbase ROW SP.DN3 (P1): the stock misses ABS k_mining at a June benchmark (max %.3e $bn) or is not finite', max(abs(dn3_kb - dn3_bn)));
@@ -1071,6 +1129,33 @@ AU_QM_GAP = zeros(size(AU_IB_M));                    % production's mining outpu
 for t = 2:numel(AU_QM_GAP)
     yl = AU_YHAT_US(t-1); if ~isfinite(yl), yl = 0; end
     AU_QM_GAP(t) = rho_qm*AU_QM_GAP(t-1) + psi_qm_wd*yl/100;
+end
+% ⭐⭐⭐ ROW SP.N1 (R351/R352, register §1.-1042/-1043; PREREG_SP_NK.md; SCOPE_SP_N1_SECTOR_GAPS.md design (a); doctrine R272 -- HISTORY = ACTUAL DATA): THE SECTOR OUTPUT GAPS CARRY THE MEASURED SECTOR CYCLE.
+% [superseded 2026-10-27, row SP.N1] the gap histories of the record: AU_QM_GAP the AR law run on the US gap from zero (just above), AU_YHAT_DW_GAP / AU_YHAT_NMK_GAP their laws run with zero innovations inside the M5 fixed point,
+% AU_YHAT_AG_GAP identically 0, AU_YHAT_NM_DEM the demand accumulator -- so the sector output LEVELS were ABS data while the gaps the PAC expectations read never saw the measured cycle (record corr with the HP cycle:
+% mining +0.10, market +0.19, dwellings +0.05, farm 0), the data-minus-law sitting in the exogenous add-factors AU_QADJ_k. Now gap_k = the two-sided HP(1600) cycle of D_k = log Q_k - capacity_k (the identity's own gap-free law;
+% Q_k the ABS 5206 sector VA panel, the SAME columns build_sector_layer.m reads), so the add-factors become trend-only and the adding-up is untouched (AU_Q_k, AU_SD, AU_Q_WEDGE are ABS data). HP(1600) is the family's own
+% definition: the live gap laws were ESTIMATED on it (estimate_esat_bvar.m:70-71, estimate_nmk_gap.m:7-8, estimate_dwelling_supply.m:135-138, estimate_farm_gap.m:28-30) and Tier 0 recovers rho_qm 0.636 (live 0.635),
+% dwellings 0.925 (0.945), farm 0.704 (0.677). The laws now need residuals on history: res_AU_QM_GAP is NEW (exports.mod), res_AU_YHAT_{NMK,DW,AG}_GAP and res_AU_DWS exist, res_AU_NMKS is NEW (supply.mod) -- all solved by
+% calibrateresiduals, all 0 in projection. The market gap keeps its N1.6c launch-window normalisation (the loop below, one pass). Capacities are read AFTER SP.KS/SP.DN3 moved the stocks they come from (same build).
+% ⚠ HP end point: the two-sided filter is one-sided at the sample end, so the launch cycles are pulled toward 0 and are revised every vintage (the quarterly update re-runs this file). DISCLOSED.
+% AUSPAC_N1_GAPS=0 keeps the record (control C0).
+n1_on = ~strcmp(getenv('AUSPAC_N1_GAPS'), '0'); n1_wnm = pprod('w_qn_nm'); n1_kqh = 1;   % kappa_qh: IMPOSED 1 (supply.m:358, asserted :635); build_sector_layer.m asserts its own read equals this literal (P1)
+if n1_on
+    n1_P  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string'), 'sector_va_panel.csv');
+    n1_sk = qkey(datetime(n1_P.date, 'InputFormat', 'yyyy-MM-dd'));
+    n1_Q  = struct('M', align_on(n1_sk, n1_P.q_mining, mk) / M_PER_BN, 'NM', align_on(n1_sk, n1_P.q_market, mk) / M_PER_BN, ...
+                   'DW', align_on(n1_sk, n1_P.q_dwellings, mk) / M_PER_BN, 'AG', align_on(n1_sk, n1_P.q_ag, mk) / M_PER_BN);   % the SAME columns build_sector_layer.m reads, $m -> $bn
+    n1_cap = struct('M', AU_QNM_CYC + AU_QM_TREND + (1 - kappa_qk_m)*(AU_ELS_L - AU_QM_TREND), 'NM', AU_QN_NM_L, ...
+                    'DW', n1_kqh*[NaN; log(AU_KH(1:end-1))] + (1 - n1_kqh)*AU_ELS_L, 'AG', AU_ELS_L);   % build_sector_layer.m:24-28, the identities' gap-free laws
+    n1_c = struct(); n1_tr = struct();
+    for n1_f = {'M', 'NM', 'DW', 'AG'}
+        n1_k = n1_f{1}; [n1_tr.(n1_k), n1_c.(n1_k)] = n1_hp(log(n1_Q.(n1_k)) - n1_cap.(n1_k), 1600);
+    end
+    assert(all(isfinite(n1_c.M)) && all(isfinite(n1_c.AG)), 'build_dbase ROW SP.N1: the mining or farm cycle is not finite on the whole panel (the record gap was)');
+    AU_QM_GAP = n1_c.M;
+    fprintf('build_dbase ROW SP.N1: HP(1600) sector cycles (log Q_k - capacity_k) -- sd M %.4f NM %.4f DW %.4f AG %.4f; launch M %+.5f NM(weighted) %+.5f DW %+.5f AG %+.5f (REPORTED; Tier 0 N1-alone: sd 0.0247/0.0143/0.0047/0.0800, launch +0.0152/-0.0069/-0.0028/-0.0052)\n', ...
+        std(n1_c.M, 'omitnan'), std(n1_c.NM, 'omitnan'), std(n1_c.DW, 'omitnan'), std(n1_c.AG, 'omitnan'), n1_c.M(end), n1_wnm*n1_c.NM(end), n1_c.DW(end), n1_c.AG(end));
 end
 dl = @(x) [NaN; diff(log(x))];
 % ⭐⭐⭐ M6 STAGE 8 ITEM B — AU_XDD IS NO LONGER FINISHED HERE. Production's dln_c carries a rent
@@ -1174,11 +1259,17 @@ for iter = 1:200
     KDWG(i0) = 0; KDWU(i0) = 0; QABS(i0) = 0; NMK(i0) = 0; DW(i0) = 0; AGG(i0) = 0;
     QDEM(i0) = m5.w_qn_nm*AU_QN_NM_L(i0);          % seed so the gap starts at ~0
     YNMD(i0) = nmd_const + QDEM(i0) - m5.w_qn_nm*AU_QN_NM_L(i0);
+    if n1_on   % ROW SP.N1: the dwelling and farm gaps and the market gap are the MEASURED cycles (the fixed point collapses: nothing in the accumulator reads YNMD while theta_dem = kappa_mqc = 0)
+        assert(m5.theta_dem == 0 && m5.kappa_mqc == 0, 'build_dbase ROW SP.N1: theta_dem or kappa_mqc is non-zero -- the accumulator reads YNMD and the one-pass collapse is invalid');
+        assert(all(isfinite(n1_c.NM(i0:end))) && all(isfinite(n1_c.DW(i0:end))), 'build_dbase ROW SP.N1: the market or dwelling cycle is not finite from the first accumulator quarter');
+        DW(i0) = n1_c.DW(i0); AGG(i0) = n1_c.AG(i0); YNMD(i0) = nmd_const + n1_wnm*n1_c.NM(i0);
+    end
     for t = i0+1:nT
         % [K],[L] the two quasi-industry gaps -- both read AU_YHAT_NM_DEM(-1) ONLY
         yus = AU_YHAT_US(t); if ~isfinite(yus), yus = 0; end
-        NMK(t) = m5.rho_nmk*NMK(t-1) + m5.beta_nmk_xed*yus/100 + m5.beta_nmk_c*YNMD(t-1);
+        NMK(t) = m5.rho_nmk*NMK(t-1) + m5.beta_nmk_xed*yus/100 + m5.beta_nmk_c*YNMD(t-1);   % [superseded 2026-10-27, row SP.N1] NMK is replaced by the measured cycle below the loop; DW by its cycle on the next line
         DW(t)  = m5.rho_dw *DW(t-1)                            + m5.beta_dw_c *YNMD(t-1);
+        if n1_on, DW(t) = n1_c.DW(t); end   % ROW SP.N1 (the law above is kept as the record path, AUSPAC_N1_GAPS=0)
         % [A],[B] dwelling capital and its utilisation form
         KDWG(t) = (1 - delta_h - m5.g_y/100)*KDWG(t-1) ...
                 + (delta_h + m5.g_y/100)*fin(dIH(t) - m5.g_ih/100);
@@ -1202,6 +1293,7 @@ for iter = 1:200
         % not padded with a proxy (contrast AU_YHAT_DW_GAP's pre-M5 stand-in, which this
         % step retires by giving the state a real law).
         AGG(t)  = m5.rho_ag*AGG(t-1);
+        if n1_on, AGG(t) = n1_c.AG(t); end   % ROW SP.N1: the farm gap is the measured cycle, no longer identically 0 (res_AU_YHAT_AG_GAP carries the innovations)
         XAGC(t) = m5.eta_xag*fin(dELS(t));
         XAGU(t) = m5.chi_xagcap*XAGC(t) + m5.chi_xag*m5.eta_xag*(AGG(t) - AGG(t-1));
         % [G] the two absorption indices, deviation growth
@@ -1227,6 +1319,7 @@ for iter = 1:200
         QABS(t) = m5.rho_abs*QABS(t-1) + (1 - m5.rho_abs)*mi8_cap(t);   % ROW MI8: the SAME capacity object AU_IV_M reads (supply.mod)
         qn = AU_QN_NM_L(t); if ~isfinite(qn), qn = AU_QN_NM_L(t-1); end
         YNMD(t) = nmd_const + QDEM(t) - m5.w_qn_nm*qn - m5.kappa_mqc*QABS(t);
+        if n1_on, YNMD(t) = nmd_const + n1_wnm*n1_c.NM(t); end   % ROW SP.N1: w_qn_nm * the measured market cycle + the N1.6c constant (the loop's launch-window normalisation still sets nmd_const)
     end
     % ⭐ ROW N1.6c (2026-09-20, register §1.-490): AUSPAC_NMDEM_NORM=launch -- THE NORMALISATION IS DECLARED ON THE LAUNCH WINDOW.
     % MEASURED NEED (§1.-489): AU_YHAT_NM_DEM TRENDS (-10.85 pp across
@@ -1255,6 +1348,17 @@ else
 assert(abs(mean(YNMD(isfinite(YNMD)))) < 1e-10, ...
     'build_dbase: AU_YHAT_NM_DEM normalisation did not converge (mean %.3e)', ...
     mean(YNMD(isfinite(YNMD))));
+end
+
+if n1_on
+    % ⭐ CONTROL SP.N1-P1(a) (offline mirror: tools/sp_n1_t0.py / tools/sp_nk_mirror.py): each gap equals its HP(1600) cycle (the market gap w * cycle + the N1.6c constant), to 1e-10, on its record support.
+    AGG = n1_c.AG;   % whole series (finite from the first quarter, as the record's zeros were); inside the loop it was set from i0
+    n1_a = [max(abs(AU_QM_GAP - n1_c.M)), max(abs(DW(isfinite(DW)) - n1_c.DW(isfinite(DW)))), max(abs(AGG - n1_c.AG)), ...
+            max(abs(YNMD(isfinite(YNMD)) - nmd_const - n1_wnm*n1_c.NM(isfinite(YNMD))))];
+    assert(all(n1_a < 1e-10), 'build_dbase ROW SP.N1 (P1a): a gap differs from its HP cycle (M %.2e DW %.2e AG %.2e NM %.2e)', n1_a);
+    assert(isequal(isfinite(YNMD), (1:nT)' >= i0), 'build_dbase ROW SP.N1 (P1a): the AU_YHAT_NM_DEM support differs from the record''s (finite from the first accumulator quarter)');
+    fprintf('build_dbase ROW SP.N1 (P1a): AU_QM_GAP, AU_YHAT_DW_GAP, AU_YHAT_AG_GAP, AU_YHAT_NM_DEM (w*cycle + const %+.6f) = their HP cycles, max |diff| M %.1e DW %.1e AG %.1e NM %.1e; AU_YHAT_NM_DEM launch %+.5f (N1.6c window mean = AU_Y_GAP''s)\n', ...
+        nmd_const, n1_a, YNMD(end));
 end
 
 % ⭐ ITEM B: the rent leg as a full vector. DW is COMPLETE by here -- the M5 fixed point above
@@ -1426,6 +1530,21 @@ AU_YHAT_NM_DEM = YNMD;
 % yhat_dw_gap the data did not contain. Recorded because the failure is the guard
 % working, and because it is the same class as M5 STEP A's au_g_world lesson.
 AU_YHAT_NMK_GAP = NMK;  AU_YHAT_DW_GAP = DW;
+if n1_on
+    % ⭐ ROW SP.N1: the non-market gap STATE = the HP(1600) cycle of log Q_NMK less fiscal.mod's capacity law (AU_QN_NMK_L = kappa_qk_g*AU_K_G_L(-1) + (1-kappa_qk_g)*(g_y/100 + AU_YSTAR_L(-1)) + g_y*kappa_qk_g/100;
+    % AU_NMK_RESID is identically 0 on history, asserted). [superseded 2026-10-27, row SP.N1] the law run with zero innovations above. The head quarter(s) before the capacity exists keep the record's seed 0 (outside every
+    % estimation window, 1995+). res_AU_YHAT_NMK_GAP carries data minus law and res_AU_NMKS = -res_AU_YHAT_NMK_GAP keeps AU_NMKS (the efficiency state, supply.mod) at 0 on history: measured non-market
+    % innovations are NOT read as efficiency (ABS non-market volumes are partly input-based [assumed, not checked]; the IG6 reading is the alternative, scope risk 4).
+    assert(all(NMT(isfinite(NMT)) == 0), 'build_dbase ROW SP.N1: AU_NMK_TREND is not zero on history -- the non-market trend residual is not identically 0 and the NMK capacity above is incomplete');   % wording avoids the residual's NAME: fiscal.m CONTROL C-D4 counts it in this file's code lines
+    n1_capK = f5.kappa_qk_g*[NaN; KGL(1:end-1)] + (1 - f5.kappa_qk_g)*([NaN; AU_YSTAR_L(1:end-1)] + m5.g_y/100) + f5.kappa_qk_g*m5.g_y/100;
+    n1_QK = align_on(n1_sk, n1_P.q_nonmarket, mk) / M_PER_BN;
+    [n1_trK, n1_cK] = n1_hp(log(n1_QK) - n1_capK, 1600);
+    n1_sup = isfinite(NMK); n1_new = nan(size(NMK)); n1_new(n1_sup) = n1_cK(n1_sup); n1_head = n1_sup & ~isfinite(n1_cK); n1_new(n1_head) = 0;
+    assert(nnz(n1_head) <= 3 && isfinite(n1_cK(end)), 'build_dbase ROW SP.N1: the non-market cycle is not finite on the record support (head %d)', nnz(n1_head));
+    NMK = n1_new; AU_YHAT_NMK_GAP = NMK;
+    assert(max(abs(AU_YHAT_NMK_GAP(~n1_head & n1_sup) - n1_cK(~n1_head & n1_sup))) < 1e-10, 'build_dbase ROW SP.N1 (P1a): AU_YHAT_NMK_GAP differs from its HP cycle');
+    fprintf('build_dbase ROW SP.N1 (P1a): AU_YHAT_NMK_GAP = HP(1600) cycle of log Q_NMK - AU_QN_NMK_L: sd %.4f, launch %+.5f (Tier 0 N1-alone +0.0098 / -0.0148; %d head quarter(s) seeded 0)\n', std(NMK(isfinite(NMK))), NMK(end), nnz(n1_head));
+end
 
 fprintf('build_dbase: M5 STEP B+C demand aggregate (DECISION_RULE_M5BC.md)\n');
 fprintf('  au_yhat_nmdem_const = %+.10f  (DECLARED NORMALISATION, fixed point in %d iters)\n', ...
@@ -1821,6 +1940,17 @@ for t = ben_q(jf-1)-1:-1:1, K(t) = (K(t+1) - I(t+1))/(1 - dimp(jf)); end
 for t = ben_q(find(isfinite(dimp), 1, 'last'))+1:numel(I)
     if isfinite(I(t)) && isfinite(K(t-1)), K(t) = (1 - delta_post)*K(t-1) + I(t); end
 end
+end
+
+function [tr, cyc] = n1_hp(y, lam)
+% ⭐ ROW SP.N1 (R352): the two-sided Hodrick-Prescott filter of data/pac_helpers/hp_filter.m (the project convention; trend = (I + lam*D'D)\y, D the (n-2)-by-n second-difference matrix; the SAME algorithm and construction
+% as that helper and as the numpy hp() of tools/sp_n1_t0.py), applied to the FINITE quarters of y, which must be one contiguous run. Self-checked: the normal equations hold to 1e-9 (relative).
+tr = nan(size(y)); cyc = nan(size(y)); ok = isfinite(y);
+assert(sum(ok) > 20 && all(diff(find(ok)) == 1), 'n1_hp: the series is not one contiguous finite run of at least 21 quarters');
+x = y(ok); x = x(:); n = numel(x); I = speye(n); e = ones(n, 1); Dm = spdiags([e -2*e e], 0:2, n-2, n);
+t = (I + lam*(Dm'*Dm)) \ x;
+assert(max(abs((I + lam*(Dm'*Dm))*t - x)) <= 1e-9*max(1, max(abs(x))), 'n1_hp: the HP normal equations do not hold');
+tr(ok) = t; cyc(ok) = x - t;
 end
 
 function y = align_on(src_keys, src_vals, tgt_keys)

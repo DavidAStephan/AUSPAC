@@ -1,5 +1,5 @@
 AUSPAC dwelling investment — COMPOSITE (Design II) target
-run stamp: 2026-10-27 11:38:38
+run stamp: 2026-10-27 15:16:43
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
@@ -11,7 +11,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
 
 === estimated (ROW SP.L1, R259 -- PAC-consistent concentrated NLS, h re-minted per grid point, ex-2020/21; grid optimum) ===
   au_ecm_pac_ih            = +0.0500000000   (95% LR interval 0.020..0.080; production b0_ih 0.5397 rejected, LR 236)
-  au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.74; b2_ih = 0 asserted))
+  au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 4.12; b2_ih = 0 asserted))
 === CALIBRATED (ROW SP.L1, R261) ===
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP), the ported value KEPT (R261): AU OLS 2.24 is mostly the mechanical part
                               (dwellings are inside GDP; predicted bias +1.52); dwelling-free 2SLS -4.45 (t -3.23) wrong-signed ex-2020/21,
@@ -38,23 +38,23 @@ imposed (disclosed):
        sum = 1.000000000000 (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-ih) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_ih native +0.0810321654   live +0.0500000000   ratio 0.62x
-  au_ih_pac_L1  native +0.2299754109   live +0.2000000000
-CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.531879 (t 4.74)
-  au_ih_dy      native +0.4387452309   retired 0
-  ANCHOR TEST au_ecm_pac_ih          native +0.081032  s.e. 0.049937  anchor +0.050000  t vs anchor  +0.62  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
-  ANCHOR TEST au_ih_pac_L1           native +0.229975  s.e. 0.073216  anchor +0.200000  t vs anchor  +0.41  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
-  ANCHOR TEST au_ih_dy               native +0.438745  s.e. 0.280057  anchor +0.000000  t vs anchor  +1.57  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  au_ecm_pac_ih native +0.0689025239   live +0.0500000000   ratio 0.73x
+  au_ih_pac_L1  native +0.2256978953   live +0.2000000000
+CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.524639 (t 4.12)
+  au_ih_dy      native +0.4470394594   retired 0
+  ANCHOR TEST au_ecm_pac_ih          native +0.068903  s.e. 0.043072  anchor +0.050000  t vs anchor  +0.44  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ih_pac_L1           native +0.225698  s.e. 0.069889  anchor +0.200000  t vs anchor  +0.37  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ih_dy               native +0.447039  s.e. 0.281917  anchor +0.000000  t vs anchor  +1.59  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
   au_ih_pnew               = +0.1735616083009079   <- production a_ih_pnew (ported (READ), LADDER ROW 2.3b 2026-09-03: the new-dwelling
                               relative-price leg -au_ih_pnew*((AU_P_IH_L(-1) - AU_P_C_L(-1))/100) on the LIVE target,
-                              regressor FRACTION (PERCENT - PERCENT, /100 visible); C3 live-law wedge max 1.0450e-01, leg max 7.2697e-02 sd 2.2178e-02)
+                              regressor FRACTION (PERCENT - PERCENT, /100 visible); C3 live-law wedge max 1.0407e-01, leg max 7.2697e-02 sd 2.2178e-02)
 [superseded 2026-09-03, ladder row 2.3b: all three are ported now] NOT PORTED, S-3, sized: c_eg +0.5481 on dln_ph(-1), a_ih_ph +0.0434, a_ih_pnew +0.1736 — no house-price /
   IH-deflator series in AUSPAC (UP-housing); rho_ih_aux +0.6990 (target AR; LR gap response 3.32x impact).
 
 estimated:
-  au_dwl_tar_const         = -5.1868263614
-  au_ih_o_drift            = +0.0064492958
-  au_ih_o_ar_L1            = +0.0951062018
+  au_dwl_tar_const         = -5.2673475558
+  au_ih_o_drift            = +0.0070429211
+  au_ih_o_ar_L1            = +0.0453391812
 
 imposed (disclosed):
   au_dwl_scale             = +1.0000000000   (unit LR elasticity; production imposes a_ih_y == 1-rho_ih_aux)
@@ -95,8 +95,8 @@ standing claim that AUSPAC had none. §1.-74 built blocks/financial.mod — AU_R
 reads AU_I10Y_GAP at 0.6811 and AUSPAC HAS a term structure. Found by Check T.
 
 minted PAC expectation parameters:
-  h_pac_ih_component1_constant                         = +0.0043867074072811
-  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0052187423216711
+  h_pac_ih_component1_constant                         = +0.0045617878953850
+  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0023672415319796
   h_pac_ih_component1_var_AU_HD_GAP_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_IH_HAT_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_YHAT_NM_lag_1             = +0.0000000000000000
@@ -136,7 +136,7 @@ minted PAC expectation parameters:
   h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000010748861049
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (27-Oct-2026 11:38:38).
+// This file has been generated by Dynare (27-Oct-2026 15:16:43).
 h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
  + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
  + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
@@ -170,7 +170,7 @@ trend and NOT capital-inclusive potential: "housing chased its own capital ->
 business investment reads AU_YSTAR_L, exactly as production splits them.
 
 THE SCARCITY GAP (§1.-96), perceived vs realized persistence:
-  au_hd_gap_ar_L1 = +0.9974058802   PERCEIVED (estimated here, a speed)
+  au_hd_gap_ar_L1 = +0.9992009439   PERCEIVED (estimated here, a speed)
   au_rho_hd       = +0.7140000000   REALIZED  (ported, au_pac.mod:2533, a theory persistence)
   a_ih_hd_w       = +0.3010000000   the loading, RAW and lagged — production's own
     (a_ih_hd = 0.301, au_pac.mod:2192). FRACTION class both sides, so NO /100

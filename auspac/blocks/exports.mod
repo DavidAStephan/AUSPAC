@@ -97,6 +97,7 @@ AU_G_QNM
 res_AU_X_NR
 res_AU_X_NR_O
 res_AU_X_RES
+res_AU_QM_GAP   // ROW SP.N1 (R352, register 1.-1043): production's eps_q_m -- the mining output gap's residual, data minus law on history (the gap is the measured HP cycle), 0 in projection
 AU_Q_M   // ROW IG3: mining output (identities), foreign read
 AU_HH_COR
 AU_IG
@@ -200,9 +201,11 @@ model;
   // is DEAD in production too and is carried at its compiled zero, not dropped. FRACTION:
   // the AU_YHAT_US bridge /100 makes AUSPAC state production's own fraction object.
   // No residual: production's eps_q_m has no AUSPAC series (disclosed).
+  // [superseded 2026-10-27, row SP.N1 (R352, register 1.-1043)] the line above: the mining gap's history is now the measured HP(1600) cycle of log mining VA less capacity (data/build_dbase.m), which the
+  // residual-free law cannot reproduce (residual sd ~0.019), so production's eps_q_m now has a counterpart: res_AU_QM_GAP, solved by calibrateresiduals on history, zero in projection and not carried by any host.
   [name='AU_QM_GAP']
   AU_QM_GAP = au_rho_qm*AU_QM_GAP(-1) + au_psi_qm*(AU_PCOM_L - AU_PCOM_BAR)
-            + au_psi_qm_wd*AU_YHAT_US(-1)/100;
+            + au_psi_qm_wd*AU_YHAT_US(-1)/100 + res_AU_QM_GAP;
 
   // production's xdd_absm (:3120) — the PEER-B-residual crowd-out's absorption index — on
   // AUSPAC's five components, deviation-form FRACTION growths (g's are %/q -> /100).
