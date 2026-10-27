@@ -867,8 +867,6 @@ parameters
 	au_w_m_e
 	au_w_m_ne
 	au_w_nm_g
-	au_w_o_ar_L1
-	au_w_o_drift
 	au_w_pac_L1
 	au_w_prod_sr
 	au_w_prod_tr
@@ -1726,8 +1724,6 @@ au_w_anchor = 0.72;
 au_w_hom = 1;
 au_w_index = 0.14;
 au_w_kappa = 289.8781;
-au_w_o_ar_L1 = -0.0126743147657947;
-au_w_o_drift = 0.008846500209353037;
 au_w_pac_L1 = 0.14;
 au_w_prod_sr = 0.86;
 au_w_prod_tr = 1;

@@ -1024,3 +1024,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** YUP −0.0836615 → −0.0836618 (unchanged to six decimals); no class-table cell moves by more than 0.006 (the largest: the 10 % appreciation's exports, MCE −2.827 → −2.833); monetary GDP −0.277 / −0.332 / −0.349 (R0 / MCE / HY), unchanged to three decimals.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 50 — 2026-10-28: TWO UNREAD WAGE COEFFICIENTS LEAVE THE JOINT MODEL; REPORTING-ONLY OBJECTS MARKED (ROWS RV2.4 + RV2.6, R360 PROVISIONAL); THE RECORD IS RV2BL1 (register §1.-1055, §1.-1057)
+
+**What changed.** `wages.m` no longer cherrypicks the wage block's difference law `AU_W_O` into the joint model, which already owns that left-hand side through the level identity `AU_WAGE_TARGET`; its two coefficients `au_w_o_drift` and `au_w_o_ar_L1`, read by no equation, leave the joint model. The rest is comments: REPORTING-ONLY notes on `AU_PI_W_M`, `AU_PI_AU_TRAD`, `AU_PI_IB` and `AU_NAIRU_REP`, a [superseded] note in `dwelling.mod`, the `prices.mod` placeholder `au_pq_hat_u` set to its compiled value, and two comment strings corrected. Joint 66a857736742; 491 endogenous, 188 exogenous, **780 parameters** (from 782).
+
+**Evidence.** C1: the joint model equals RV2AL2's once comments and the two deleted names are removed (3018 code lines). Reduced screen RV26 PASS (pilot, recalibration, R0 panel null: max |change| 5e-5 over 208 cells, the record's rounding); live blob = the clone's; landing battery RV2BL1 NO KILL (D0 the same 13 standing rows at their pins; D2 24/23/23; D3 the same 6 standing); the eight landing examples WALLS PASS; Check SEC PASS; Check UP 0 OPEN after `--repin`; sweep 42/42 after the hand acts.
+
+**Effects.** None on any published number: the class table is identical to RV2AL2's in every cell of all three regimes (the only differing line is the probe's own model stamp); YUP −0.0836618 unchanged; YUP_REF unchanged.
+
+**Verdict.** Amendment 10's verdict stands.

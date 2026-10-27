@@ -525,6 +525,8 @@ model;
   // production's nairu_rep (:2726), report-only: the time-varying NAIRU LEVEL in pp. ⚠ INERT by
   // construction -- production's own is report-only too, so an AUSPAC counterpart that nothing reads
   // REPRODUCES that rather than manufacturing it.
+  // ⚠ RV2.6: REPORTING-ONLY. It adds the gap to the reference's CONSTANT au_u_star_ss (4.5), while the model runs on AU_UBAR_EFF = AU_USTAR_GAP +
+  // AU_UBAR (a 40-quarter trailing mean): the two differ by AU_UBAR - 4.5. Read AU_UBAR_EFF for the NAIRU the model uses.
   [name='AU_NAIRU_REP']
   AU_NAIRU_REP = au_u_star_ss + AU_USTAR_GAP;
 

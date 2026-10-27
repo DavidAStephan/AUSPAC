@@ -1,0 +1,25 @@
+[frozen-parity] Check W -- the frozen parity record
+
+  manifest: 11 file(s), SEALED (post-cutover: drift is a FAILURE)
+
+  S1 INTEGRITY: 11 frozen file(s) hashed
+
+  S2 CURRENCY: 11 frozen report(s) compared with their live counterparts
+    ⛔ DRIFT (the record is SEALED — this is a FAILURE):
+  pf_phase2_report.txt               2 non-stamp line(s) differ from probes/pf_phase2_report.txt
+
+  S3 TOKENS: 11 verdict token(s) compared
+
+[frozen-parity] Check W FAIL.
+
+diff frozen vs live pf_phase2_report.txt:
+2c2
+< run stamp: 2026-10-28 03:41:55
+---
+> run stamp: 2026-10-28 07:46:58
+47,48c47,48
+<                AUX_ENDO_LAG_122_1 AUX_ENDO_LAG_129_1 AUX_ENDO_LAG_164_1 AUX_ENDO_LAG_234_1 AUX_ENDO_LAG_296_1 AUX_EXO_LAG_1209_0 
+<                AUX_EXO_LAG_1220_0 AUX_EXO_LAG_1211_0 AUX_EXO_LAG_1245_0 AUX_EXO_LAG_1239_0 
+---
+>                AUX_ENDO_LAG_122_1 AUX_ENDO_LAG_129_1 AUX_ENDO_LAG_164_1 AUX_ENDO_LAG_234_1 AUX_ENDO_LAG_296_1 AUX_EXO_LAG_1207_0 
+>                AUX_EXO_LAG_1218_0 AUX_EXO_LAG_1209_0 AUX_EXO_LAG_1243_0 AUX_EXO_LAG_1237_0 

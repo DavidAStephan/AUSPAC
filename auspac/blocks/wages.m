@@ -522,7 +522,8 @@ fprintf(fid, '\nWAGES BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('wages', fullfile('..', 'simulation', 'estimation', 'wages'), ...
-           {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_W_O', 'AU_PV_U'}, false);
+           {'AU_WAGE_PC', 'AU_RW_L', 'AU_WAGE_TARGET', 'AU_PV_U'}, false);   % ROW RV2.6 (R360): 'AU_W_O' (the block's difference law) removed --
+           % the joint model keeps the level identity AU_WAGE_TARGET for AU_W_O, so the difference law and its two coefficients reached no equation
 
 % ⭐ ROW N1.15 (2026-09-22): the JOINT model's AU_PV_U is rewritten by model/apply_wage_slack.m to ECB-MC's form, (1-beta_w)*AU_U_GAP(-1)/100, and
 % AU_PV_U is a RESIDUAL-FREE identity -- so its HISTORY must obey the law the joint model runs, or the pilot gate's WALL 1 replication breaks

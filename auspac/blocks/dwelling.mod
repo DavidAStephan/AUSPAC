@@ -91,7 +91,9 @@ AU_IH_HAT
 // zero-weighted with a live assertion that it is still zero." ⭑ THAT ASSERTION WOULD FAIL.
 // au_pac.mod:2027 reads `a_ih_uc = -0.4966;  // Composite housing user-cost loading in
 // ih_hat (XM-H1, LIVE).` CLAUDE.md's sentence is a true record of Check J's FOUNDING CASE;
-// the parameter was turned on afterwards. uc_h_gap is a LIVE channel and is ported as one.
+// the parameter was turned on afterwards. uc_h_gap is a LIVE channel and is ported as one. ⚪ [superseded 2026-10-27, RV2.6: since ROW SP.L2
+// (R263-R266, §1.-880..-884) the live target is AU_IH_O + AU_IH_HAT and reads NO user-cost, house-price or new-dwelling-price leg; AU_UC_H_GAP is
+// built and read by no equation of the joint model, and au_ih_uc / au_ih_ph / au_ih_pnew / a_ih_hd_w below are block-only reference values.]
 // READ THE VALUE, NOT THE COMMENT -- and here the stale comment is in CLAUDE.md itself.
 // ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B repoints the LIVE [superseded] NL7-F2 2026-09-27: STEP B landed -- all seven (AU_TAU_PROP_GAP, AU_TAU_STAMP_GAP, AU_UC_TREND, AU_PH_EQ, AU_DLN_PH, AU_PH_GAP, AU_UC_H_GAP) are now read, e.g. AU_IH_TARGET reads AU_UC_H_GAP and AU_PH_GAP.
 // dwelling target. That inertness is the CONTROL -- it is what will make STEP B's IRF
