@@ -718,13 +718,13 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RV2.2 | E2/E3: inherited /100 on US objects (RVQ2) | LANDED | RV2AL2 | §1.-1054 | 2026-10-28 | LANDED on RV2AL2 (R354 provisional; Amendment 49), record 202c5f3f0ac1; re-screened alone after RV2AL1's kill of RV2.3 |
 | RV2.3 | E7/E8: AU_YHAT_NM mining trend; AU_KB depreciation | PARKED | RV2AL1 | §1.-1053 | 2026-10-28 | PARKED: E7 ruled disclose (R355); E8 built, KILLED at RV2AL1 (D0 R0 AU_W_G_GAP −0.0502 vs tol 0.05, bisected to it) and reverted; for the principal: re-land under R350, which owns that row |
 | RV2.4 | S1/S3/S5/I8 small forms | OPEN | — | §1.-1049 | 2026-10-27 | batch B |
-| RV2.5 | I2/I3/I4 regime asymmetries (RVQ5–RVQ7) | OPEN | — | §1.-1049 | 2026-10-27 | batch B/C |
+| RV2.5 | I2/I3/I4 regime asymmetries (RVQ5–RVQ7) | PARKED | — | §1.-1056 | 2026-10-28 | PARKED on the principal's RVQ5–RVQ7 (landed designs: Form A, DW1, SP.H5); I2 measured (R0 10y +1.00 per +1 pp AU_IBAR, MCE −0.003) |
 | RV2.6 | I5/I6/S4 dead laws, parameters and states (RVQ8) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |
-| RV2.7 | I7 consumption target timing (RVQ9) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |
+| RV2.7 | I7 consumption target timing (RVQ9) | PARKED | — | §1.-1056 | 2026-10-28 | PARKED on the principal's ruling RVQ9: the recommended fix is unavailable (the PAC API forces the belief legs contemporaneous) |
 | RV3.1 | term-premium exchange-rate leg (RVQ10) | OPEN | — | §1.-1049 | 2026-10-27 | carries row 8.3's test |
 | RV3.2 | monetary real side vs AU peers; forward 10-year (RVQ11) | RULED | — | §1.-1050 | 2026-10-27 | RULED R356 (provisional): forward 10y = the rule's persistence, measured; disclosed (line 18). The AU-peer band rows are not yet added |
 | RV3.3 | world demand long run (RVQ12) | RULED | — | §1.-1050 | 2026-10-27 | RULED R358 (provisional): disclosed (line 12); the N4.1 class (R108) |
-| RV3.4 | oil real side (RVQ13) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0; §4 4.12 parked |
+| RV3.4 | oil real side (RVQ13) | RULED | — | §1.-1056 | 2026-10-28 | RULED R361 (provisional): measured (consumption −0.03 % R0/MCE, carried by the ToT loss and the rate); disclosed (line 4) |
 | RV3.5 | FX pass-through (RVQ14) | RULED | — | §1.-1050 | 2026-10-27 | RULED R357 (provisional): disclosed (line 3); the import weight is ported, no AU estimate |
-| RV3.6 | MCE consumption on sustained G (RVQ15) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
+| RV3.6 | MCE consumption on sustained G (RVQ15) | RULED | — | §1.-1056 | 2026-10-28 | RULED R362 (provisional): measured (MCE +0.50 % @Q18 via PV_YH); disclosed (line 23) |
 | RV4 | phase close (T3) | OPEN | — | §1.-1049 | 2026-10-27 | left to the principal |
