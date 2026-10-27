@@ -1,0 +1,62 @@
+RV2A SURVIVOR START 10-28 02:54:21 | swap total = 5120.00M  used = 3956.12M  free = 1163.88M  (encrypted)
+ROW SCREEN RV22 START 10-28 02:54:21 | joint 202c5f3f0ac1 | swap total = 5120.00M  used = 3956.12M  free = 1163.88M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (2m)
+CHECK RC: PASS -- calibration fresh (model md5 bb78952aeefa = mod_sha1 202c5f3f0ac1, 2026-10-28 02:59:28): YUP -0.0836617882208, NADD -0.00033742103126; terminal AU_Y_GAP -0.001340 %, AU_U_GAP -0.0019
+S3 recalibration: PASS (10m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/review_fixes_workflow_2026-10-27/evidence/rv2a/record_class_table_1f2de835.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  no R0 cell changed sign, band status or magnitude by more than 10 %
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (11m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 186 PASS, 2 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_IB                   Q(T/2)   +0.005389  Q(T-40)   -0.028952  Q(T)   -0.011942    FAIL MOVING
+   R0    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.011942    FAIL MOVING
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (12m)
+      witness AU_HH_COR    dust 0/0  E(T*) 1.981e-05 1.071e-05 4.993e-06  E(T*+60) 1.981e-05 1.072e-05 5.046e-06  rel move 1.045e-02  v2 2.663e-03
+      witness AU_IB_M      dust 0/0  E(T*) 2.031e-05 6.744e-06 2.062e-06  E(T*+60) 2.031e-05 6.742e-06 2.047e-06  rel move 7.311e-03  v2 7.368e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 4.641e-05 1.817e-05 6.892e-06  E(T*+60) 4.641e-05 1.816e-05 6.856e-06  rel move 5.172e-03  v2 7.640e-04
+      witness AU_IH        dust 0/0  E(T*) 4.310e-06 1.450e-06 4.253e-07  E(T*+60) 4.310e-06 1.450e-06 4.247e-07  rel move 1.378e-03  v2 1.358e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 9.555e-06 4.056e-06 1.791e-06  E(T*+60) 9.555e-06 4.055e-06 1.779e-06  rel move 6.344e-03  v2 1.181e-03
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.573e-07 5.876e-08 2.545e-08  E(T*+60) 1.573e-07 5.878e-08 2.558e-08  rel move 5.048e-03  v2 8.210e-04
+  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 3.56e-02 >= 2e-2 -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 2.66e-03 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (33m)
+ROW SCREEN RV22: PASS (33m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+clone (RV2.2 only) blob 202c5f3f0ac19b04383c550d8f0ea7f502369ac0
+live joint blob 202c5f3f0ac19b04383c550d8f0ea7f502369ac0
+model_facts: FRESH  mod_sha1=202c5f3f0ac19b04383c550d8f0ea7f502369ac0  generated=2026-10-28T03:30:45  head=5406712
+  S5 PASS: MUP 0.0232305294695, terminal market demand gap x100 +0.003148
+CHECK RC: PASS -- calibration fresh (model md5 bb78952aeefa = mod_sha1 202c5f3f0ac1, 2026-10-28 03:33:24): YUP -0.0836617882208, NADD -0.00033742103126; terminal AU_Y_GAP -0.001340 %, AU_U_GAP -0.001943 pp
+---- 03:38:33 LANDING BATTERY RV2AL2 | swap total = 5120.00M  used = 4578.88M  free = 541.12M  (encrypted)
+BATTERY KEY 680141aa7376f8e82cac9402d314c7cffed536fd (264 files; auspac/aux/battery_key.py; manifest auspac/ledger/RV2AL2.keyfiles)
+== RV2AL2 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; RV2AL2_guards.log) ==
+GUARD SWEEP: 32 PASS / 10 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 05:13]
+  D0: OPEN -- 13 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+---- 05:13:43 landing examples + sector probe
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+CHECK SEC: PASS -- adding-up 3.837e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.715 pp on a permanent terms-of-trade rise (model md5 bb78952aeefa = mod_sha1 202c5f3f0ac1)
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex differ(s) from a regeneration off the live class table; run with --write
+  ! check_paper_scoreboard: CHECK SB (paper scoreboard): FAIL -- the paper cites SPNKL1.done; the newest landing record is RV2AL2.done, or its rows differ; run with --write
+GUARD SWEEP: 34 PASS / 8 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 05:57]
+RV2A SURVIVOR END 10-28 05:57:07

@@ -473,7 +473,7 @@ model;
   // reproducing production. Ported as written, and recorded so the question stays visible.
   [name='AU_PCM_F_L']
   AU_PCM_F_L = AU_PCM_F_L(-1)
-             + au_beta_pcmf_us*(AU_PIBAR_US(-1) - au_piss_us)/100
+             + au_beta_pcmf_us*(AU_PIBAR_US(-1) - au_piss_us)   // ROW RV2.2 (RVQ2): %/q into a percent level, NO bridge (the reference's /100 was a unit error)
              + au_beta_pcmf_com*100*AU_DPCOM(-1)
              + res_AU_PCM_F_L;
 

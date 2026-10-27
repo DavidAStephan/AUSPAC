@@ -741,7 +741,7 @@ model;
   // pi_us_gap (au_pac.mod:2326). ⛔ THE /100 IS THE FRACTION->PERCENT BRIDGE ON yhat_us.
   [name='AU_PI_US_GAP']
   AU_PI_US_GAP = au_lambda_pi_us*AU_PI_US_GAP(-1)
-               + au_kappa_pi_us*(AU_YHAT_US(-1)/100) + res_AU_PI_US_GAP;
+               + au_kappa_pi_us*AU_YHAT_US(-1) + res_AU_PI_US_GAP;   // ROW RV2.2 (RVQ2, §1.-1049+): percent gap -> %/q rate, NO bridge (the reference's /100 was a unit error)
 
   // pi_us (au_pac.mod:2271): an IDENTITY, no residual, exactly as production writes it.
   [name='AU_PI_US']
@@ -752,7 +752,7 @@ model;
   // carry, so it is inert here and that is disclosed rather than implied by a row count.
   [name='AU_I_US']
   AU_I_US = AU_IBAR_US + au_alpha_i_us*AU_PI_US_GAP(-1)
-          + au_beta_i_us*(AU_YHAT_US(-1)/100) + res_AU_I_US;
+          + au_beta_i_us*AU_YHAT_US(-1) + res_AU_I_US;   // ROW RV2.2: percent gap -> %/q rate, NO bridge
   // ======================================================================
 
   // ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md) -- T14, PRODUCTION'S NON-CREDIT USER-COST TERMS.

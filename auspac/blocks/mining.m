@@ -273,7 +273,7 @@ b1_eps = [NaN; diff(b1_pbar)];
 % and in mining.mod, at the point of use, never inside a coefficient.
 b1_oil_inc  = 100*b1_dpcom + 100*b1_eps;
 b1_fuel_inc = pval('au_beta_fp')*b1_oil_inc;
-b1_pcmf_inc = pval('au_beta_pcmf_us')*([NaN; b1_pius(1:end-1)] - pval('au_piss_us'))/100 ...
+b1_pcmf_inc = pval('au_beta_pcmf_us')*([NaN; b1_pius(1:end-1)] - pval('au_piss_us')) ...   % ROW RV2.2: no bridge (identically zero on history, asserted below)
             + pval('au_beta_pcmf_com')*100*[NaN; b1_dpcom(1:end-1)];
 b1_oil_inc(~isfinite(b1_oil_inc))   = 0;
 b1_fuel_inc(~isfinite(b1_fuel_inc)) = 0;

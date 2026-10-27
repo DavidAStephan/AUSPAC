@@ -515,7 +515,7 @@ yv = dbase.AU_YHAT_US.data;
 fin = isfinite(yv);
 pg = nan(nT,1); i0 = find(fin,1); pg(1:i0) = 0;             % pi_us_gap SS = 0
 for t = i0+1:nT
-    if fin(t-1), pg(t) = port_f.au_lambda_pi_us*pg(t-1) + port_f.au_kappa_pi_us*(yv(t-1)/100);
+    if fin(t-1), pg(t) = port_f.au_lambda_pi_us*pg(t-1) + port_f.au_kappa_pi_us*yv(t-1);   % ROW RV2.2: no bridge
     else,        pg(t) = port_f.au_lambda_pi_us*pg(t-1); end
 end
 dbase.AU_PI_US_GAP = dseries(pg, dbase.dates(1), 'AU_PI_US_GAP');
@@ -523,7 +523,7 @@ dbase.AU_PI_US_GAP = dseries(pg, dbase.dates(1), 'AU_PI_US_GAP');
 dbase.AU_PI_US = dseries(pg + port_f.au_piss_us, dbase.dates(1), 'AU_PI_US');
 iu = nan(nT,1); iu(1:i0) = port_f.au_iss_us;
 for t = i0+1:nT
-    if fin(t-1), iu(t) = port_f.au_iss_us + port_f.au_alpha_i_us*pg(t-1) + port_f.au_beta_i_us*(yv(t-1)/100);
+    if fin(t-1), iu(t) = port_f.au_iss_us + port_f.au_alpha_i_us*pg(t-1) + port_f.au_beta_i_us*yv(t-1);   % ROW RV2.2
     else,        iu(t) = iu(t-1); end
 end
 dbase.AU_I_US = dseries(iu, dbase.dates(1), 'AU_I_US');
@@ -539,8 +539,8 @@ pg(i0:end) = m7_pi(i0:end) - port_f.au_piss_us; iu(i0:end) = m7_ff(i0:end);
 m7_rpi = zeros(nT,1); m7_riu = zeros(nT,1); m7_ib = dbase.AU_IBAR_US.data;
 for t = i0+1:nT
     if fin(t-1)
-        m7_rpi(t) = pg(t) - (port_f.au_lambda_pi_us*pg(t-1) + port_f.au_kappa_pi_us*(yv(t-1)/100));
-        m7_riu(t) = iu(t) - (m7_ib(t) + port_f.au_alpha_i_us*pg(t-1) + port_f.au_beta_i_us*(yv(t-1)/100));
+        m7_rpi(t) = pg(t) - (port_f.au_lambda_pi_us*pg(t-1) + port_f.au_kappa_pi_us*yv(t-1));   % ROW RV2.2
+        m7_riu(t) = iu(t) - (m7_ib(t) + port_f.au_alpha_i_us*pg(t-1) + port_f.au_beta_i_us*yv(t-1));   % ROW RV2.2
     end
 end
 dbase.AU_PI_US_GAP = dseries(pg, dbase.dates(1), 'AU_PI_US_GAP'); dbase.AU_PI_US = dseries(pg + port_f.au_piss_us, dbase.dates(1), 'AU_PI_US');
@@ -1404,7 +1404,7 @@ for nmf = fn_f'
     fprintf(fid, '  %-24s = %+.10f\n', nmf{1}, pval(nmf{1}));
 end
 fprintf(fid, '  worst |auspac - production| over the twelve = %.3e\n', fworst);
-fprintf(fid, '  ⛔ THE ONE BRIDGE: au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US/100.\n');
+fprintf(fid, '  ⭐ ROW RV2.2 (RVQ2): au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US (percent) with NO bridge -- [superseded] the reference''s /100.\n');
 fprintf(fid, '  production''s yhat_us is FRACTION, AUSPAC''s AU_YHAT_US is its PERCENT copy\n');
 fprintf(fid, '  (belief_core_decl.inc), and KILL-2 asserts the direction from the SERIES:\n');
 fprintf(fid, '  sd(AU_YHAT_US) = %.4f (percent) -> /100 = %.5f (fraction).\n', std(yus), std(yus/100));

@@ -1014,3 +1014,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** YUP −0.086 → −0.084; the launch opens slightly higher (GDP +0.15..+0.17 %, consumption +0.03..+0.13 % over Q1–Q4); monetary responses move ≤ 0.002; the R0 permanent terms-of-trade GDP cell reaches 2.03 × its band edge and its policy-rate cell slips just below its band (both disclosed); the productivity arm's wage response rises slightly.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 49 — 2026-10-28: THE US-BLOCK UNIT BRIDGES REMOVED (ROW RV2.2, R354 PROVISIONAL); THE RECORD IS RV2AL2 (register §1.-1049..-1054)
+
+**What changed.** Three inherited `/100` bridges on percent-to-percent couplings are removed (deep review E2/E3): the US Phillips curve and the US policy rule read the US output gap (percent) with no bridge, and the foreign competitor price level reads US trend inflation (%/q) into a percent level with no bridge; the history builders in `financial.m` and `mining.m` change identically. Joint 202c5f3f0ac1; dimensions unchanged (491 endogenous, 188 exogenous, 782 parameters). The batch's second row, RV2.3 (the business capital stock as the sum of its two stocks), was killed at RV2AL1 on one D0 row and reverted (§1.-1053).
+
+**Evidence.** Row screen RV22 PASS (R0 panel null: 0 sign, 0 band, 0 moves over 208 cells; W3e true, its negative control fires); live blob = the clone's; landing battery RV2AL2 NO KILL (D0 the same 13 standing rows at their pins); the eight landing examples WALLS PASS; Check SEC PASS; sweep 42/42 after the hand acts.
+
+**Effects.** YUP −0.0836615 → −0.0836618 (unchanged to six decimals); no class-table cell moves by more than 0.006 (the largest: the 10 % appreciation's exports, MCE −2.827 → −2.833); monetary GDP −0.277 / −0.332 / −0.349 (R0 / MCE / HY), unchanged to three decimals.
+
+**Verdict.** Amendment 10's verdict stands.

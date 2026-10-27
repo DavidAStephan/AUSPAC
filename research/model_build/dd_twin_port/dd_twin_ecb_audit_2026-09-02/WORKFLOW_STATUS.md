@@ -709,14 +709,14 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RV0 | text, guards and instruments outside the identity key: unit classes, disclosures (count kept at 45), register header, doc/doc fixes, Checks UP/DN/RH | RULED | — | §1.-1049 | 2026-10-27 | RULED (document; no model change; key = SPNKL1, no battery owed). Key-touching text edits moved to RV1 |
 | RV1.1 | battery tag guard in run_step.sh / run_step_fast.sh | RULED | — | §1.-1049 | 2026-10-27 | RULED (process; runners are outside the key); refuses an empty or used tag unless TAG_FORCE=1 |
 | RV1.2 | E4: financial.m vacuous fixed-point assert | RULED | — | §1.-1051 | 2026-10-27 | RULED (engineering, R97: joint blob identical, no battery owed); a real convergence flag; '50 pass(es), CONVERGED' |
-| RV1.3 | E6: forward UIP PV terminal after RI.B | IN-PROGRESS | — | §1.-1051 | 2026-10-27 | measured: bar failed on the no-shock clause; the fixed-point terminal is built in batch A (apply_RV2A.py) |
+| RV1.3 | E6: forward UIP PV terminal after RI.B | PARKED | — | §1.-1052 | 2026-10-28 | PARKED on the principal's ruling RVQ3b: it voids W3E-R's negative control (R287); built and bisected, apply_RV2A.py without --no-rv13 |
 | RV1.4 | I9: MCE reference path with the wage slack | RULED | — | §1.-1050 | 2026-10-27 | RULED R359 (provisional): kept by design; published deviations unaffected, measured |
 | RV1.5 | I11: PF cache key; equivalence battery solver pairing | RULED | — | §1.-1051 | 2026-10-27 | RULED (engineering, R97); a stricter key can only miss; exercised at the next landing battery |
 | RV1.6 | I12: baseline decay-exponent convention | RULED | — | §1.-1051 | 2026-10-27 | RULED (closed by reading; consistent; stated at the line) |
 | RV1.7 | keyed text edits carried from RV0 (builder/baseline comments, block labels and provenance tags, fiscal.mod duplicates, generated include headers, class-table window) | RULED | — | §1.-1051 | 2026-10-27 | RULED (document/engineering, R97); apply_live_n_target comments deferred to batch C |
 | RV2.1 | E1: A$ commodity price and AU_S_BAR (RVQ1) | PARKED | — | §1.-1050 | 2026-10-27 | PARKED on the principal's ruling RVQ1: it touches the landed SP.H5R design (R288/R289); not taken provisionally |
-| RV2.2 | E2/E3: inherited /100 on US objects (RVQ2) | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
-| RV2.3 | E7/E8: AU_YHAT_NM mining trend; AU_KB depreciation | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
+| RV2.2 | E2/E3: inherited /100 on US objects (RVQ2) | LANDED | RV2AL2 | §1.-1054 | 2026-10-28 | LANDED on RV2AL2 (R354 provisional; Amendment 49), record 202c5f3f0ac1; re-screened alone after RV2AL1's kill of RV2.3 |
+| RV2.3 | E7/E8: AU_YHAT_NM mining trend; AU_KB depreciation | PARKED | RV2AL1 | §1.-1053 | 2026-10-28 | PARKED: E7 ruled disclose (R355); E8 built, KILLED at RV2AL1 (D0 R0 AU_W_G_GAP −0.0502 vs tol 0.05, bisected to it) and reverted; for the principal: re-land under R350, which owns that row |
 | RV2.4 | S1/S3/S5/I8 small forms | OPEN | — | §1.-1049 | 2026-10-27 | batch B |
 | RV2.5 | I2/I3/I4 regime asymmetries (RVQ5–RVQ7) | OPEN | — | §1.-1049 | 2026-10-27 | batch B/C |
 | RV2.6 | I5/I6/S4 dead laws, parameters and states (RVQ8) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |

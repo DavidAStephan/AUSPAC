@@ -12,7 +12,7 @@ Usage: apply_RV2A.py --root <clone>/auspac [--dry]. Every anchor asserted exactl
 import sys, pathlib
 root = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]) if '--root' in sys.argv else None
 assert root is not None and (root / 'model' / 'consumption_joint.mod').is_file(), 'apply_RV2A: --root <...>/auspac is required (never the live tree by default)'
-DRY = '--dry' in sys.argv; E = {}
+DRY = '--dry' in sys.argv; NO13 = '--no-rv13' in sys.argv; E = {}   # --no-rv13: the batch without RV1.3 (its screen voided W3E-R's control)
 def rep(rel, old, new):
     s = E.get(rel) or (root / rel).read_text(encoding='utf-8'); n = s.count(old)
     assert n == 1, 'apply_RV2A: %s anchor found %dx: %r' % (rel, n, old[:90]); E[rel] = s.replace(old, new)
@@ -60,27 +60,28 @@ rep(G, "KB-after-removing-KB_NM per KM(-1) %.2e (wall 1e-9) : %s\\n'",
 # settled differential; the 0 pin is a terminal wedge (measured: D(T) = +0.24 %/q on the MCE no-shock path, 0.015 % of FX at Q160; <= 2.2e-5 % in
 # the published deviations).
 S = 'model/pf_solve_auspac.m'
-rep(S, "    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead",
-       "    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & ~strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead; ROW RV1.3: the UIP PV has its own fixed point below")
-rep(S, "ipuT = []; ipuU = []; ipuA = []; ipuX = []; ipuL = 1;\n",
-       "ipuT = []; ipuU = []; ipuA = []; ipuX = []; ipuL = 1;\n"
-       "% ⭐ ROW RV1.3 (2026-10-27, register §1.-1049+): the UNANCHORED forward UIP PV (RI.B removed its slow anchor) has the fixed point\n"
-       "% AU_PV_I_UIP = D for a settled differential D = AU_I_GAP - (AU_I_US - AU_IBAR_US), so AU_PV_I_UIP(T+1) = D(T) of the SOLVED path, iterated with\n"
-       "% the other terminals (the 10.0b device). The 0 pin it replaces left +0.24 %/q of differential unpriced at T on the MCE no-shock path.\n"
-       "iuT = []; iuD = [];\n"
-       "if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)\n"
-       "    iuT = find(strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & M_.lead_lag_incidence(end, :)' > 0);\n"
-       "    if ~isempty(iuT), iuD = [find(strcmp(M_.endo_names, 'AU_I_GAP'), 1), find(strcmp(M_.endo_names, 'AU_I_US'), 1), find(strcmp(M_.endo_names, 'AU_IBAR_US'), 1)];\n"
-       "        assert(numel(iuD) == 3, 'pf_solve_auspac ROW RV1.3: AU_I_GAP / AU_I_US / AU_IBAR_US not all endogenous'); end\n"
-       "end\n")
-rep(S, "ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT);",
-       "ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT);   % ROW RV1.3: + the UIP PV")
-rep(S, "if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end\n",
-       "if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end\n"
-       "if ~isempty(iuT), oo.endo_simul(iuT, end) = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); end   % ROW RV1.3\n")
-rep(S, "if fpmv <= 1e-14, break; end\n",
-       "if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end   % ROW RV1.3\n"
-       "if fpmv <= 1e-14, break; end\n")
+if not NO13:
+  rep(S, "    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead",
+         "    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & ~strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead; ROW RV1.3: the UIP PV has its own fixed point below")
+  rep(S, "ipuT = []; ipuU = []; ipuA = []; ipuX = []; ipuL = 1;\n",
+         "ipuT = []; ipuU = []; ipuA = []; ipuX = []; ipuL = 1;\n"
+         "% ⭐ ROW RV1.3 (2026-10-27, register §1.-1049+): the UNANCHORED forward UIP PV (RI.B removed its slow anchor) has the fixed point\n"
+         "% AU_PV_I_UIP = D for a settled differential D = AU_I_GAP - (AU_I_US - AU_IBAR_US), so AU_PV_I_UIP(T+1) = D(T) of the SOLVED path, iterated with\n"
+         "% the other terminals (the 10.0b device). The 0 pin it replaces left +0.24 %/q of differential unpriced at T on the MCE no-shock path.\n"
+         "iuT = []; iuD = [];\n"
+         "if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)\n"
+         "    iuT = find(strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & M_.lead_lag_incidence(end, :)' > 0);\n"
+         "    if ~isempty(iuT), iuD = [find(strcmp(M_.endo_names, 'AU_I_GAP'), 1), find(strcmp(M_.endo_names, 'AU_I_US'), 1), find(strcmp(M_.endo_names, 'AU_IBAR_US'), 1)];\n"
+         "        assert(numel(iuD) == 3, 'pf_solve_auspac ROW RV1.3: AU_I_GAP / AU_I_US / AU_IBAR_US not all endogenous'); end\n"
+         "end\n")
+  rep(S, "ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT);",
+         "ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT);   % ROW RV1.3: + the UIP PV")
+  rep(S, "if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end\n",
+         "if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end\n"
+         "if ~isempty(iuT), oo.endo_simul(iuT, end) = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); end   % ROW RV1.3\n")
+  rep(S, "if fpmv <= 1e-14, break; end\n",
+         "if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end   % ROW RV1.3\n"
+         "if fpmv <= 1e-14, break; end\n")
 if DRY:
     for k in E: print('would write', k)
 else:

@@ -1,0 +1,40 @@
+RV2A LIVE START 10-28 00:18:08 | record blob 1f2de835049319e683d21eade28b7355e56961e7 | clone blob 548623006be7988c62a4da7d9342d3e30d2ba0d4 | swap total = 6144.00M  used = 4549.50M  free = 1594.50M  (encrypted)
+apply_RV2A: wrote blocks/financial.mod
+apply_RV2A: wrote blocks/financial.m
+apply_RV2A: wrote blocks/mining.mod
+apply_RV2A: wrote blocks/mining.m
+apply_RV2A: wrote blocks/supply.mod
+apply_RV2A: wrote gates/pilot_gate.m
+live joint blob 548623006be7988c62a4da7d9342d3e30d2ba0d4
+model_facts: FRESH  mod_sha1=548623006be7988c62a4da7d9342d3e30d2ba0d4  generated=2026-10-28T00:20:43  head=5406712
+  S5 PASS: MUP 0.0191540182652, terminal market demand gap x100 +0.003206
+CHECK RC: PASS -- calibration fresh (model md5 a5c709aba8b8 = mod_sha1 548623006be7, 2026-10-28 00:23:23): YUP -0.0862001489296, NADD -0.00033464829059; terminal AU_Y_GAP -0.001367 %, AU_U_GAP -0.001973 pp
+---- 00:28:15 LANDING BATTERY RV2AL1 | swap total = 5120.00M  used = 4382.19M  free = 737.81M  (encrypted)
+BATTERY KEY 79e7489de5943ed636158a36c76a82acb569d65a (264 files; auspac/aux/battery_key.py; manifest auspac/ledger/RV2AL1.keyfiles)
+== RV2AL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; RV2AL1_guards.log) ==
+GUARD SWEEP: 34 PASS / 8 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 01:49]
+  D0: FAIL (KILL) -- 1 new failure(s)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0
+---- 01:49:28 landing examples + sector probe
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.722 pp on a permanent terms-of-trade rise (model md5 a5c709aba8b8 = mod_sha1 548623006be7)
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex, documentation/rdp/sections/S11_properties.tex differ(s) from a regeneration off the live class table; run with --write
+  ! check_paper_scoreboard: CHECK SB (paper scoreboard): FAIL -- the paper cites SPNKL1.done; the newest landing record is RV2AL1.done, or its rows differ; run with --write
+GUARD SWEEP: 34 PASS / 8 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 02:30]
+RV2A LIVE END 10-28 02:30:18

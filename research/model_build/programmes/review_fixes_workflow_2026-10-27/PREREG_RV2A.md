@@ -34,3 +34,15 @@ on a mining boom. No outcome is predicted beyond those reach statements (memory:
 - Landing battery: every wall; D0 no NEW failing row; D3 no new sign; class-table cells outside eps_tot_perm/eps_s/eps_i/eps_g mining legs move
   by < 1e-3 (the reach statement above) — a larger move is read and attributed before landing.
 - On a kill: revert the batch, run the record pilot, re-screen each row alone (bisection), record the kill.
+
+## Addendum A (2026-10-28 00:17, after the screen; nothing here changes a bar)
+The batch as first applied also carried RV1.3 (the UIP PV's fixed-point terminal, `pf_solve_auspac.m`). **The row screen STOPPED at S6**: W3e's
+witness stayed INVARIANT (1.76e-5, bar 1e-2) but its in-gate negative control (R287, truncation T*−60 vs T*) DID NOT FIRE (3.45e-4 < 2e-2), so the
+gate reported VOID. S1–S5 passed: pilot ALL PASS with the restated WALL 7; Check RC; R0 panel 0 sign / 1 band (eps_tot_perm policy rate out→IN) /
+3 moves (eps_s government consumption and investment, eps_tot_perm dwellings, all < 0.01); R0 LR the standing R96-family AU_IB row at its pinned
+value plus one knife-edge R96-family row, eps_pibar_au AU_W_G_GAP −0.0496 → −0.0502 (tol 0.05), to be disclosed as SPNKL1 disclosed its sibling.
+**Bisection** (the clone with the record's `pf_solve_auspac.m`, setup cache cleared): W3e witness 2.53e-3, negative control FIRES 3.38e-2, ALL WALLS
+PASS. **Attribution: RV1.3.** It cuts the horizon sensitivity ~140-fold, which removes exactly the terminal contamination the negative control
+uses to prove the wall can fail. RV1.3 leaves the batch and is PARKED on a control-design question for the principal (restate W3E-R's negative
+control so it can fire on the fixed-point solver); the batch lands as RV2.2 + RV2.3 (`apply_RV2A.py --no-rv13`, `tools/rv2a_live.sh`).
+Because S1–S5 never touch the PF solver, the clone's screen stands for the reduced batch.

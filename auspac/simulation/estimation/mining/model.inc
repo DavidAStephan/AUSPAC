@@ -89,5 +89,5 @@ AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)+AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1
 AU_P_FUEL_USD_L = AU_P_FUEL_USD_L(-1)+au_beta_fp*(AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+res_AU_P_FUEL_USD_L;
 
 [name='AU_PCM_F_L']
-AU_PCM_F_L = AU_PCM_F_L(-1)+au_beta_pcmf_us*(AU_PIBAR_US(-1)-au_piss_us)/100+AU_DPCOM(-1)*100*au_beta_pcmf_com+res_AU_PCM_F_L;
+AU_PCM_F_L = AU_PCM_F_L(-1)+au_beta_pcmf_us*(AU_PIBAR_US(-1)-au_piss_us)+AU_DPCOM(-1)*100*au_beta_pcmf_com+res_AU_PCM_F_L;
 
