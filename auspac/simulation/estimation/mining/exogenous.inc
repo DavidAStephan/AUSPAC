@@ -33,6 +33,7 @@ varexo
 	AU_QNM_CYC
 	AU_YHAT_US
 	res_AU_CN
+	res_AU_DLN_KM
 	res_AU_IB_M
 	res_AU_IB_M_O
 	res_AU_PCM_F_L

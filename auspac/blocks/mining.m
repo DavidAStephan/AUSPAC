@@ -54,8 +54,22 @@ for t = 2:numel(ibm_chk)
     end
 end
 seam = max(abs(rec(isfinite(dkm_chk)) - dkm_chk(isfinite(dkm_chk))));
+% ⭐ ROW SP.DN3 (R349, register §1.-1038): THE SEAM RESTATED. With the mining capital on the ABS stock the dbase DLN_KM is no longer the residual-free recursion (it carries res_AU_DLN_KM, mining.mod), so
+% the seam becomes: the dbase DLN_KM EQUALS the B2 growth dlog(AU_KM_ABS) - au_g_km/100 (the COMPILED constant) to 1e-12, and the law's residual is REPORTED. [superseded 2026-10-27, row SP.DN3] the assert
+% below, seam < 1e-9, which now runs only with AUSPAC_DN3_KM=0 (no AU_KM_ABS on the dbase).
+dn3_on = any(strcmp(dbase.name, 'AU_KM_ABS'));
+if dn3_on
+    dn3_x = [NaN; diff(log(dbase.AU_KM_ABS.data))] - gkm_par/100; dn3_x(1) = 0; dn3_f = isfinite(dkm_chk);
+    dn3_seam = max(abs(dn3_x(dn3_f) - dkm_chk(dn3_f)));
+    assert(dn3_seam < 1e-12, ['SP.DN3 SEAM: the dbase AU_DLN_KM is not dlog(AU_KM_ABS) - the compiled au_g_km/100 (max |diff| %.3e) — build_dbase.m and mining.mod carry DIFFERENT constants'], dn3_seam);
+    dn3_r = nan(size(dkm_chk)); dn3_r(2:end) = dkm_chk(2:end) - ((1 - dkm_par - gkm_par/100)*dkm_chk(1:end-1) + (dkm_par + gkm_par/100)*(dln_chk(2:end) - gkm_par/100));
+    dn3_r = dn3_r(isfinite(dn3_r));
+    assert(std(dn3_r) < 0.003 && max(abs(dn3_r)) < 0.012 && abs(mean(dn3_r)) < 0.0005, 'SP.DN3: res_AU_DLN_KM moments out of the scope''s range (sd %.5f, max %.5f, mean %+.5f; expect sd ~0.0011, max ~0.0051, mean ~0)', std(dn3_r), max(abs(dn3_r)), mean(dn3_r));
+    fprintf('mining ROW SP.DN3: SEAM restated -- dbase AU_DLN_KM = dlog(AU_KM_ABS) - g/100 to %.1e; the linear law''s residual on history: sd %.5f mean %+.5f max |.| %.5f (%d quarters)\n', dn3_seam, std(dn3_r), mean(dn3_r), max(abs(dn3_r)), numel(dn3_r));
+else
 assert(seam < 1e-9, ['BGP2 SEAM: the compiled au_g_km recursion does not reproduce the dbase''s ' ...
     'AU_DLN_KM (max |diff| %.3e) — build_dbase.m and mining.mod carry DIFFERENT constants'], seam);
+end
 
 % ---- ⭐⭐⭐ M6 STAGE 7 STEP J: production's CHINA IP GAP (au_pac.mod:3088) and its dln_pcom leg.
 % ⛔ coverage_map_pin.txt adjudicated dln_pcom PARTIAL on "no cn_gap series — a DATA blocker".
@@ -181,7 +195,14 @@ fprintf('STEP L1 mining: au_s_rent_m %.4f au_ibm_cf_load %.4f; unfold BIT-EXACT 
 b8_dkm = dbase.AU_DLN_KM.data;
 b8_inc = b8_dkm + pval('au_g_km')/100;
 b8_inc(~isfinite(b8_inc)) = 0;
-dbase.AU_KM_L = dseries(cumsum(b8_inc), dbase.dates(1), 'AU_KM_L');
+b8_kml = cumsum(b8_inc);
+% ⭐ ROW SP.DN3 (R349): AU_KM_L = log of the ABS-anchored stock (the data level; [superseded 2026-10-27] the zero-start cumsum, an arbitrary origin). The level is inert in the joint model (only AU_NLEAF_M reads it and
+% AU_NADJ_M absorbs a shift exactly); the increments are what carry meaning, and they must still satisfy the law: AU_KM_L(t) - AU_KM_L(t-1) = AU_DLN_KM(t) + au_g_km/100 to 1e-12.
+if dn3_on
+    b8_kml = log(dbase.AU_KM_ABS.data);
+    dn3_i = diff(b8_kml) - b8_inc(2:end); assert(max(abs(dn3_i(isfinite(dn3_i)))) < 1e-12 && all(isfinite(b8_kml)), 'mining ROW SP.DN3: AU_KM_L = log(AU_KM_ABS) does not satisfy KM_L(t) - KM_L(t-1) = DLN_KM + g/100 (max %.3e)', max(abs(dn3_i)));
+end
+dbase.AU_KM_L = dseries(b8_kml, dbase.dates(1), 'AU_KM_L');
 % ---- ⭐⭐ CONTROL 8b-C5 (U1, 2026-09-01): THE HISTORY'S RE-TREND RATE IS READ OUT OF THE .mod.
 % The defect this replaces was invisible for a day because TWO FILES each held the rate and only
 % one was updated. So the rate is no longer asserted equal to a name typed here -- it is PARSED
@@ -395,9 +416,30 @@ for t = i0+1:numel(d)
     else,                g(t) = g(t-1); end
 end
 g = g - mean(g(isfinite(g)));                     % SS = 0, as production's pcom_gap is
+% ⭐ ROW SP.DN8 (R349, register §1.-1038; PREREG_SP_D.md): THE HISTORY IS THE LIVE IDENTITY ON THE DATA. [superseded 2026-10-27, row SP.DN8] the AR(0.90) proxy above
+% (the lines from `rho_pg` to `g - mean(g)`) and its "mints a loading of exactly zero" rationale: (1) the joint model already uses the identity -- pe_eval_names lists
+% AU_PCOM_GAP ("DEFINITIONAL in the joint model") ahead of pac_expectation_pac_mining, so the baseline inversion, the launch state and res_AU_IB_M are computed on the zero
+% gap (control P3a below); (2) the mint reads the companion's parameters, not data (control P2 below); the AR history fed only the NLS native fit, a comparator whose speeds are
+% ported over it unconditionally. Check H's CONVENTION row (identity_history_pin.txt) recorded this tension. AUSPAC_DN8_PCOM_GAP=0 keeps the proxy (control C0).
+dn8_on = ~strcmp(getenv('AUSPAC_DN8_PCOM_GAP'), '0');
+if dn8_on
+    g = dbase.AU_PCOM_L.data - dbase.AU_PCOM_BAR.data;   % the identity on the data (build_dbase.m: BAR = L, so exactly zero where both are finite)
+end
 dbase.AU_PCOM_GAP = dseries(g, dbase.dates(1), 'AU_PCOM_GAP');
-assert(std(dbase.AU_PCOM_GAP.data(isfinite(dbase.AU_PCOM_GAP.data))) > 0, ...
-    'AU_PCOM_GAP has no variation -- it would mint a loading of exactly zero');
+if dn8_on
+    % ⭐ CONTROL SP.DN8-P1 -- the WHOLE stored series equals the identity (not only the indices the lines above wrote), to 0.0, and no NaN where both inputs are finite.
+    dn8_L = dbase.AU_PCOM_L.data; dn8_B = dbase.AU_PCOM_BAR.data; dn8_S = dbase.AU_PCOM_GAP.data; dn8_f = isfinite(dn8_L) & isfinite(dn8_B);
+    assert(any(dn8_f) && all(isfinite(dn8_S(dn8_f))) && all(isnan(dn8_S(~dn8_f))), 'mining ROW SP.DN8 (P1): AU_PCOM_GAP is not finite exactly where AU_PCOM_L and AU_PCOM_BAR are both finite');
+    assert(max(abs(dn8_S(dn8_f) - (dn8_L(dn8_f) - dn8_B(dn8_f)))) == 0, 'mining ROW SP.DN8 (P1): AU_PCOM_GAP is not AU_PCOM_L - AU_PCOM_BAR');
+    % ⭐ CONTROL SP.DN8-P3a -- scope fact 1: the joint model's evaluated history is the identity because pe_eval_names puts AU_PCOM_GAP BEFORE the mining expectation.
+    if isempty(which('pe_eval_names')), addpath(fullfile(fileparts(mfilename('fullpath')), '..')); end
+    dn8_pe = pe_eval_names(); dn8_ia = find(strcmp(dn8_pe, 'AU_PCOM_GAP')); dn8_ib = find(strcmp(dn8_pe, 'pac_expectation_pac_mining'));
+    assert(isscalar(dn8_ia) && isscalar(dn8_ib) && dn8_ia < dn8_ib, 'mining ROW SP.DN8 (P3a): pe_eval_names no longer evaluates AU_PCOM_GAP before pac_expectation_pac_mining -- fact 1 fails, STOP');
+    fprintf('mining ROW SP.DN8: AU_PCOM_GAP history = AU_PCOM_L - AU_PCOM_BAR (max |gap| %.1e over %d quarters; the proxy had sd %.4f); P1 and P3a pass\n', max(abs(dn8_S(dn8_f))), nnz(dn8_f), std(g(dn8_f)));
+else
+    assert(std(dbase.AU_PCOM_GAP.data(isfinite(dbase.AU_PCOM_GAP.data))) > 0, ...
+        'AU_PCOM_GAP has no variation -- it would mint a loading of exactly zero');
+end
 
 % PAC host by NLS.
 dbase.res_AU_IB_M = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_IB_M');
@@ -432,6 +474,21 @@ catch ME_print
     fprintf('NOTE pac.print failed on the mining target: %s\n', ME_print.message);
 end
 
+% ⭐ CONTROL SP.DN8-P2 (R349) -- scope fact 2: the PAC mint does not read data, so the minted h_pac_mining_* vector must equal the PRIOR run's report (read here, before it is
+% rewritten below) to 1e-15 (the report prints %+.16f). A failure means the h-vector DID depend on the AU_PCOM_GAP history: STOP. Retire this control when a later row legitimately re-mints.
+if isfile('mining_block_report.txt')
+    dn8_txt = fileread('mining_block_report.txt'); dn8_w = 0; dn8_n = 0;
+    for i = 1:numel(M_.param_names)
+        nm = M_.param_names{i};
+        if startsWith(nm, 'h_pac_mining')
+            dn8_t = regexp(dn8_txt, ['\n\s*' nm '\s*=\s*([-+0-9.eE]+)'], 'tokens', 'once');
+            assert(~isempty(dn8_t), 'mining ROW SP.DN8 (P2): the prior report carries no %s', nm);
+            dn8_w = max(dn8_w, abs(M_.params(i) - str2double(dn8_t{1}))); dn8_n = dn8_n + 1;
+        end
+    end
+    assert(dn8_n >= 5 && dn8_w < 1e-15, 'mining ROW SP.DN8 (P2): the minted h_pac_mining vector moved by %.3e over %d names against the prior report -- the mint READS the gap history, STOP', dn8_w, dn8_n);
+    fprintf('mining ROW SP.DN8 (P2): minted h_pac_mining_* (%d names) equal the prior report, max |diff| %.1e\n', dn8_n, dn8_w);
+end
 fid = fopen('mining_block_report.txt', 'w');
 fprintf(fid, 'AUSPAC mining block — mining business investment, SIMPLE kind=dl PAC target\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));

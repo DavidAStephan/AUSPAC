@@ -167,7 +167,10 @@ AU_PI_C = au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_N
 AU_PI_AU_CORE = AU_PI_C+res_AU_PI_AU_CORE;
 
 [name='AU_PI_AU']
-AU_PI_AU = AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*(AU_PIBAR+AU_PI_Q_DW)+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
+AU_PI_AU = AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*AU_PI_AU_RENT+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
+
+[name='AU_PI_AU_RENT']
+AU_PI_AU_RENT = AU_PIBAR+AU_PI_Q_DW+res_AU_PI_AU_RENT;
 
 [name='AU_RER_PQ_GAP']
 AU_RER_PQ_GAP = (AU_PCM_AUD_L-AU_PQ_NM_CYC)/100;

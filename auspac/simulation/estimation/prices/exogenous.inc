@@ -22,6 +22,7 @@ varexo
 	AU_PI_AU_CORE
 	AU_PI_AU_EN
 	AU_PI_AU_FOOD
+	AU_PI_AU_RENT
 	AU_PI_AU_TRAD
 	AU_PI_C
 	AU_PI_G
@@ -85,6 +86,7 @@ varexo
 	res_AU_PI_AU_CORE
 	res_AU_PI_AU_EN
 	res_AU_PI_AU_FOOD
+	res_AU_PI_AU_RENT
 	res_AU_PI_C
 	res_AU_PI_G
 	res_AU_PI_IB

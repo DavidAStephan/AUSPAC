@@ -1,5 +1,5 @@
 AUSPAC fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-10-27 10:44:24
+run stamp: 2026-10-27 11:28:30
 estimation range: 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -148,7 +148,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
   forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").
                     raw sd    raw drift   det sd    det drift
   log(AU_IH)        0.1934    +0.5668    0.1083    -0.2278
-  log(AU_HH_COR)    0.2705    +0.9172    0.0383    +0.0897
+  log(AU_HH_COR)    0.2705    +0.9172    0.0442    +0.1152
   ⛔⛔ MY FIRST C3 USED THE WRONG CRITERION and it is recorded, not quietly replaced:
   it asserted |slope(raw)| > 10*|slope(de-trended)| — a SLOPE RATIO, a poor proxy for
   stationarity. It aborted the block on AU_IH (ratio 2.1). Right outcome, wrong test.
@@ -303,10 +303,10 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
   au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
   DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
-  au_yhat_nmkdem_const     = +0.2124179257772162   <- zero-means the gap on history
+  au_yhat_nmkdem_const     = +0.2123676852402187   <- zero-means the gap on history
   history window: 1993Q3..2026Q2
   CONTROL C-D1 (eps_nmk inversion EXACT: max |x| 8.674e-19 < 1e-12)          : PASS
-  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 1.444e-03 > 1e-6)   : PASS
+  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 1.669e-03 > 1e-6)   : PASS
   CONTROL C-D2 (AU_QN_NMK_L's law READS AU_K_G_L(-1) -- its first reader) : PASS
   CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst 0.000e+00)            : PASS
   CONTROL C-D4 (AU_NMK_RESID still absent from build_dbase.m code)       : PASS

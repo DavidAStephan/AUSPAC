@@ -228,6 +228,17 @@ agst_pqh = pprod('a_pQ_GST');
 % the equation cannot generate.
 Yp = dbase.AU_YHAT_NM.data; Ip = dbase.AU_I_GAP.data; Pp = dbase.AU_PI_GAP.data;
 Up = dbase.AU_U_GAP.data; Wp = dbase.AU_PIW_GAP.data;
+% ⭐ CONTROL SP.DN4-C1 (R349, register §1.-1038): AU_PIW_GAP's history IS the joint law (prices.mod AU_PIW_LIVE) evaluated on dbase.AU_W, dbase.AU_PROD_LAB (supply, 4c) and AU_PIBAR, to 1e-12 over
+% the WHOLE series (same finite set), and res_AU_PIW_GAP is absent or zero. It fails on the demeaned history (AUSPAC_DN4_PIW_GAP=0 skips it). B1: 1995Q1+ mean +0.0104, sd 1.0884, launch +0.5444.
+if ~strcmp(getenv('AUSPAC_DN4_PIW_GAP'), '0')
+    dn4_law = [NaN; 100*(diff(log(dbase.AU_W.data)) - diff(dbase.AU_PROD_LAB.data))] - dbase.AU_PIBAR.data;
+    assert(isequal(isfinite(dn4_law), isfinite(Wp)), 'prices ROW SP.DN4 (C1): AU_PIW_GAP and its law are finite on different quarters');
+    dn4_d = max(abs(Wp(isfinite(Wp)) - dn4_law(isfinite(Wp))));
+    assert(dn4_d < 1e-12, 'prices ROW SP.DN4 (C1): AU_PIW_GAP is not 100*(dlog AU_W - d AU_PROD_LAB) - AU_PIBAR (max |diff| %.3e) -- the history is not the live law', dn4_d);
+    if any(strcmp(dbase.name, 'res_AU_PIW_GAP')), assert(max(abs(dbase.res_AU_PIW_GAP.data(isfinite(dbase.res_AU_PIW_GAP.data)))) < 1e-12, 'prices ROW SP.DN4 (C1): res_AU_PIW_GAP is on the dbase and not zero'); end
+    dn4_i95 = find(dbase.dates == dates('1995Q1'), 1); dn4_w = Wp(dn4_i95:end); dn4_w = dn4_w(isfinite(dn4_w));
+    fprintf('prices ROW SP.DN4 (C1): AU_PIW_GAP == the law to %.1e over %d quarters; 1995Q1+ mean %+.4f sd %.4f, launch %+.4f %%/q\n', dn4_d, nnz(isfinite(Wp)), mean(dn4_w), std(dn4_w), Wp(find(isfinite(Wp), 1, 'last')));
+end
 Tp = dbase.AU_TAU_GST_GAP.data;   % M6 S7D -- built immediately above
 finp = isfinite(Yp) & isfinite(Ip) & isfinite(Pp) & isfinite(Up) & isfinite(Wp) & isfinite(Tp);
 xp = nan(size(Yp)); i0p = find(finp, 1); xp(1:i0p) = 0;   % piQ_hat's SS is 0
@@ -1700,6 +1711,30 @@ for t = g13_i0:numel(Bq)
         pwn(t) = pwn(t-1);
     end
 end
+% ⭐ ROW SP.DN5 (R349, register §1.-1038; PREREG_SP_D.md): DATA OVERLAY -- AU_PI_W_NMK is the NON-MARKET wage inflation (production's pi_w_nmk), and its data is the ABS public-sector WPI
+% (6345.0 THRPEB, SA, SECTOR 2; data/build_wpi_public_q.py -> data/wpi_public_q.csv): 100*dlog from 1997Q4. Before it the law history stands (smoothed AU_W, residual 0). The residual on
+% history = data minus the law on data lags (res_AU_PI_W_NMK; the law needs it after the overlay) and res_AU_PI_G recomputes below because the SP.H2b loop reads pwn. A wage RATE index, not
+% earnings per employee: disclosed. [superseded 2026-10-27, row SP.DN5] AU_PI_W_NMK = the AR(1) smoother of 100*dlog AU_W with a zero residual (the loop above). AUSPAC_DN5_WNMK=0 restores it.
+dn5_res = zeros(size(pwn));
+if ~strcmp(getenv('AUSPAC_DN5_WNMK'), '0')
+    dn5_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'wpi_public_q.csv'), 'TextType', 'string'), 'wpi_public_q.csv');
+    dn5_k = str2double(extractBefore(dn5_T.date, 'Q'))*4 + str2double(extractAfter(dn5_T.date, 'Q')) - 1;
+    dn5_pub = [NaN; 100*diff(log(arrayfun(@(k) h2a_pick(dn5_T.wpi_public, dn5_k, k), h2a_kr)))];
+    dn5_i1 = find(isfinite(dn5_pub), 1); assert(~isempty(dn5_i1) && dn5_i1 > g13_i0, 'prices ROW SP.DN5: the public WPI does not start after the law history begins');
+    for t = dn5_i1:numel(Bq)
+        if g13_ok(t)
+            assert(isfinite(dn5_pub(t)), 'prices ROW SP.DN5: the public WPI is missing at %s, inside the overlay range', char(dbase.dates(t)));
+            dn5_res(t) = dn5_pub(t) - (pval('au_rho_wnmk')*pwn(t-1) + (1 - pval('au_rho_wnmk'))*g13_piw(t));
+            pwn(t) = dn5_pub(t);
+        else
+            pwn(t) = pwn(t-1);
+        end
+    end
+    dn5_ok = g13_ok & (1:numel(Bq))' >= dn5_i1;
+    assert(max(abs(pwn(dn5_ok) - dn5_pub(dn5_ok))) < 1e-10, 'prices ROW SP.DN5 (B1): AU_PI_W_NMK is not the public WPI growth from %s', char(dbase.dates(dn5_i1)));
+    fprintf('prices ROW SP.DN5: AU_PI_W_NMK on DATA (public WPI) from %s -- mean %+.4f sd %.4f %%/q (1997Q4+), launch %+.4f; residual on data lags mean %+.3f sd %.3f\n', char(dbase.dates(dn5_i1)), ...
+        mean(pwn(dn5_ok)), std(pwn(dn5_ok)), pwn(find(dn5_ok, 1, 'last')), mean(dn5_res(dn5_ok)), std(dn5_res(dn5_ok)));
+end
 pgg = nan(size(Bq)); pgg(1:g13_i0-1) = 0;
 for t = g13_i0:numel(Bq)
     if g13_ok(t)
@@ -1735,7 +1770,7 @@ dbase.AU_PI_W_NMK     = dseries(pwn, dbase.dates(1), 'AU_PI_W_NMK');
 dbase.AU_PI_G         = dseries(pgg, dbase.dates(1), 'AU_PI_G');
 dbase.AU_P_QG_L       = dseries(pqg, dbase.dates(1), 'AU_P_QG_L');
 dbase.AU_GN_L         = dseries(gnl, dbase.dates(1), 'AU_GN_L');
-dbase.res_AU_PI_W_NMK = dseries(zeros(size(Bq)), dbase.dates(1), 'res_AU_PI_W_NMK');
+dbase.res_AU_PI_W_NMK = dseries(dn5_res, dbase.dates(1), 'res_AU_PI_W_NMK');   % ROW SP.DN5: data minus the law ([superseded 2026-10-27] identically zero)
 dbase.res_AU_PI_G     = dseries(h2b_res_g, dbase.dates(1), 'res_AU_PI_G');   % ROW SP.H2b: data minus the law
 
 % ⛔⛔ STAGE 3a SITS HERE AND NOT WHERE IT WAS FIRST WRITTEN, AND BATTERY AG1 IS WHY.
@@ -1847,7 +1882,32 @@ dbase.AU_PI_C           = dseries(pic,    dbase.dates(1), 'AU_PI_C');
 dbase.AU_PI_AU_CORE     = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE');
 dbase.AU_PI_AU          = dseries(piau,   dbase.dates(1), 'AU_PI_AU');
 dbase.res_AU_PI_C       = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_C');
-dbase.res_AU_PI_AU_CORE = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_AU_CORE');
+% ⭐ ROW SP.DN6 (R349, register §1.-1038; PREREG_SP_D.md): THE CORE AND RENT LEGS OF THE CPI AGGREGATE ON CPI COMPONENT DATA (AUSPAC_DN6_CPI=0 restores the record, control C0).
+%   rent = 100*dlog ABS CPI Rents (30014; data/build_cpi_rents_q.py), core = CORE_IMPL = (100*dlog AU_PQ - w_food*FOOD - w_en*EN - w_rent*RENTS)/w_core -- the CPI excluding the model's three legs
+%   at the model's weights, so the aggregation identity holds on data (res_AU_PQ_C == 0). res_AU_PI_AU_CORE = CORE_IMPL - AU_PI_C; res_AU_PI_AU_RENT = rents - (AU_PIBAR + AU_PI_Q_DW).
+%   [superseded 2026-10-27, row SP.DN6] core = AU_PI_C with res_AU_PI_AU_CORE == 0 and the rent leg = the dwellings VA deflator (above). CORE_IMPL is original (not SA) and fixed-weight; disclosed.
+dn6_res_core = zeros(size(pic)); dn6_res_rent = zeros(size(pic)); dn6_m = false(size(pic));
+if ~strcmp(getenv('AUSPAC_DN6_CPI'), '0')
+    dn6_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'abs_cpi_rents_q.csv'), 'TextType', 'string'), 'abs_cpi_rents_q.csv');
+    dn6_k = str2double(extractBefore(dn6_T.date, 'Q'))*4 + str2double(extractAfter(dn6_T.date, 'Q')) - 1;
+    dn6_r   = [NaN; 100*diff(log(arrayfun(@(k) h2a_pick(dn6_T.rents, dn6_k, k), h2a_kr)))];
+    dn6_cpi = [NaN; 100*diff(log(dbase.AU_PQ.data))];
+    dn6_core = (dn6_cpi - port_ag.au_cpi_w_food*pifd - port_ag.au_cpi_w_en*pien - port_ag.au_cpi_w_rent*dn6_r)/ag_core_w;
+    dn6_m = isfinite(dn6_core) & isfinite(dn6_r) & isfinite(pic) & isfinite(Bq) & isfinite(dbase.AU_PI_Q_DW.data);
+    assert(nnz(dn6_m) > auspac_min_obs(100), 'prices ROW SP.DN6: the CPI core/rent overlay covers only %d quarters', nnz(dn6_m));
+    dn6_res_core(dn6_m) = dn6_core(dn6_m) - pic(dn6_m);
+    dn6_res_rent(dn6_m) = dn6_r(dn6_m) - (Bq(dn6_m) + dbase.AU_PI_Q_DW.data(dn6_m));
+    picore = pic + dn6_res_core;
+    piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
+           + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data + dn6_res_rent) + ag_core_w*picore;
+    dbase.AU_PI_AU_CORE = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE'); dbase.AU_PI_AU = dseries(piau, dbase.dates(1), 'AU_PI_AU');
+    dn6_i95 = find(dbase.dates == dates('1995Q1'), 1); dn6_s = dn6_res_core(dn6_i95:end); dn6_s = dn6_s(dn6_m(dn6_i95:end));
+    fprintf('prices ROW SP.DN6: CPI core/rent legs on DATA over %d quarters -- res_AU_PI_AU_CORE 1995Q1+ mean %+.4f sd %.4f (B1: sd 0.441 +/- 0.01); res_AU_PI_AU_RENT mean %+.4f sd %.4f; rents launch %+.3f, core launch %+.3f %%/q\n', ...
+        nnz(dn6_m), mean(dn6_s), std(dn6_s), mean(dn6_res_rent(dn6_m)), std(dn6_res_rent(dn6_m)), dn6_r(find(dn6_m, 1, 'last')), picore(find(dn6_m, 1, 'last')));
+end
+dbase.res_AU_PI_AU_CORE = dseries(dn6_res_core, dbase.dates(1), 'res_AU_PI_AU_CORE');   % ROW SP.DN6: the data gap ([superseded 2026-10-27] zeros)
+dbase.AU_PI_AU_RENT     = dseries(Bq + dbase.AU_PI_Q_DW.data + dn6_res_rent, dbase.dates(1), 'AU_PI_AU_RENT');
+dbase.res_AU_PI_AU_RENT = dseries(dn6_res_rent, dbase.dates(1), 'res_AU_PI_AU_RENT');
 % ⭑⭑⭑ LADDER ROW 2.3a -- production's p_C_level (au_pac.mod:2297) on STAGE 3a's AU_PI_C, built HERE
 % because pic exists only from this point. LAUNCH-ZERO at AU_PI_C's first finite quarter (no ECM
 % reader in AUSPAC; its future reader is the difference AU_P_IH_L - AU_P_C_L). NaN where the law
@@ -1998,15 +2058,17 @@ ag1 = ag1(isfinite(ag1));
 assert(isempty(ag1) || max(abs(ag1)) < 1e-10, ...
     'prices STAGE 3a (AG-C1): AU_PI_C does not satisfy its own law (max %.3e)', max(abs(ag1)));
 % ⭐ CONTROL AG-C2/AG-C3 -- the identity and the weighted sum, FULL series.
-ag2 = picore - pic; ag2 = ag2(isfinite(ag2));
+ag2 = picore - pic - dn6_res_core; ag2 = ag2(isfinite(ag2));   % ROW SP.DN6: AU_PI_AU_CORE = AU_PI_C + res_AU_PI_AU_CORE ([superseded 2026-10-27] picore - pic)
 assert(isempty(ag2) || max(abs(ag2)) < 1e-12, 'prices STAGE 3a (AG-C2): AU_PI_AU_CORE ~= AU_PI_C');
 ag3 = piau - (port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
-      + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore);
+      + port_ag.au_cpi_w_rent*dbase.AU_PI_AU_RENT.data + ag_core_w*picore);   % ROW SP.DN6: the rent term is AU_PI_AU_RENT = AU_PIBAR + AU_PI_Q_DW + res_AU_PI_AU_RENT
+ag3r = dbase.AU_PI_AU_RENT.data - (Bq + dbase.AU_PI_Q_DW.data + dbase.res_AU_PI_AU_RENT.data); ag3r = ag3r(isfinite(ag3r));
+assert(isempty(ag3r) || max(abs(ag3r)) < 1e-12, 'prices ROW SP.DN6 (AG-C3b): AU_PI_AU_RENT does not satisfy its own identity (max %.3e)', max(abs(ag3r)));
 ag3 = ag3(isfinite(ag3));
 assert(isempty(ag3) || max(abs(ag3)) < 1e-12, ...
     'prices STAGE 3a (AG-C3): AU_PI_AU does not equal its own weighted sum (max %.3e)', max(abs(ag3)));
 % ⭐ CONTROL AG-C5 -- the residuals are identically ZERO, so "generated by the law" is asserted.
-assert(max(abs(dbase.res_AU_PI_C.data - (respc_n33 + h2c_res_c))) == 0 && max(abs(dbase.res_AU_PI_AU_CORE.data)) == 0, ...   % ROW SP.H2c: + the data gap   % ROW N3.3: res_AU_PI_C is EXACTLY minus the level-EC leg, nothing else
+assert(max(abs(dbase.res_AU_PI_C.data - (respc_n33 + h2c_res_c))) == 0 && isequal(dbase.res_AU_PI_AU_CORE.data, dn6_res_core) && isequal(dbase.res_AU_PI_AU_RENT.data, dn6_res_rent) && (max(abs(dn6_res_core(~dn6_m))) == 0), ...   % ROW SP.DN6: [superseded 2026-10-27] res_AU_PI_AU_CORE identically zero; now exactly the data gap   % ROW SP.H2c: + the data gap   % ROW N3.3: res_AU_PI_C is EXACTLY minus the level-EC leg, nothing else
     'prices STAGE 3a (AG-C5): a declared residual is not what the law implies on history');
 % ⭐ CONTROL AG-C8 -- all three MOVE.
 for c8a = {{pic,'AU_PI_C'},{picore,'AU_PI_AU_CORE'},{piau,'AU_PI_AU'}}
@@ -2024,7 +2086,7 @@ end
 g13c1 = 0;
 for t = g13_i0:numel(Bq)
     if g13_ok(t)
-        g13c1 = max(g13c1, abs(pwn(t) - (pval('au_rho_wnmk')*pwn(t-1) + (1-pval('au_rho_wnmk'))*g13_piw(t))));
+        g13c1 = max(g13c1, abs(pwn(t) - (pval('au_rho_wnmk')*pwn(t-1) + (1-pval('au_rho_wnmk'))*g13_piw(t)) - dn5_res(t)));   % ROW SP.DN5: + its residual (the law on data lags)
         g13c1 = max(g13c1, abs(pgg(t) - (pval('au_rho_pg')*pgg(t-1) ...
                  + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
                  + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t)) - h2b_res_g(t)));   % ROW SP.H2b: + its residual
@@ -2053,8 +2115,9 @@ assert(~isempty(regexp(g13txt, 'AU_GN_L\s*=\s*log\(AU_G\)\s*\+\s*AU_P_QG_L/100\s
 
 % ⭐ CONTROL T13-C4 — both residuals are EXACTLY zero on history, by construction.
 % ROW SP.H2b: res_AU_PI_G now carries the data overlay (asserted to be exactly it); res_AU_PI_W_NMK stays identically zero.
-assert(max(abs(dbase.res_AU_PI_W_NMK.data)) == 0 && isequal(dbase.res_AU_PI_G.data, h2b_res_g), ...
-    'prices T13 (C4): res_AU_PI_W_NMK is not identically zero, or res_AU_PI_G is not the SP.H2b data overlay');
+% ROW SP.DN5 (R349): [superseded 2026-10-27] res_AU_PI_W_NMK identically zero -- it is now EXACTLY the data overlay residual (zero before the public WPI starts, and all zero with AUSPAC_DN5_WNMK=0).
+assert(isequal(dbase.res_AU_PI_W_NMK.data, dn5_res) && isequal(dbase.res_AU_PI_G.data, h2b_res_g) && (max(abs(dn5_res(1:g13_i0))) == 0), ...
+    'prices T13 (C4): res_AU_PI_W_NMK is not the SP.DN5 data overlay residual, or res_AU_PI_G is not the SP.H2b data overlay');
 
 % ⭐ and the chain must move end to end -- a FLOOR, not evidence (T13-C1 is the correctness test)
 g13std = [std(pwn(isfinite(pwn))), std(pgg(isfinite(pgg))), std(pqg(isfinite(pqg))), std(gnl(isfinite(gnl)))];
@@ -2779,7 +2842,7 @@ fprintf(fid, '  [superseded 2026-09-21, ROW N3.3 §1.-494: the leg is now PRESEN
 fprintf(fid, '  and REVERTED on kill clause 3. AU_PI_C reproduces THE AUSPAC''S EXISTING LAW, so this\n');
 fprintf(fid, '  is a restructure and not a re-litigation. The pi_c row stays PARTIAL, leg named.\n');
 fprintf(fid, '  CONTROL AG-C1 (AU_PI_C satisfies its own law, FULL series): PASS\n');
-fprintf(fid, '  CONTROL AG-C2 (AU_PI_AU_CORE == AU_PI_C to 1e-12): PASS\n');
+fprintf(fid, '  CONTROL AG-C2 (AU_PI_AU_CORE == AU_PI_C + res_AU_PI_AU_CORE to 1e-12; ROW SP.DN6, [superseded 2026-10-27] AU_PI_AU_CORE == AU_PI_C): PASS\n');
 fprintf(fid, '  CONTROL AG-C3 (AU_PI_AU equals its own weighted sum): PASS\n');
 fprintf(fid, '  CONTROL AG-C4 (the FOUR weights sum to EXACTLY 1): PASS  [%.16g]\n', ag_sum);
 fprintf(fid, '  CONTROL AG-C5 (both declared residuals identically ZERO on history): PASS\n');
@@ -2893,7 +2956,7 @@ fprintf(fid, '                  the x100 on diff(log(AU_W)) in [G1], the /100 in
 fprintf(fid, '  CONTROL T13-C3 (the four constants equal production to 1e-12: worst %.1e)   : PASS\n', g13worst);
 fprintf(fid, '  CONTROL T13-C3b (production rho_pg and prod_pub are EXACTLY zero -- a RESTRICTION,\n');
 fprintf(fid, '                   not a threshold, so it FIRES the day either moves)         : PASS\n');
-fprintf(fid, '  CONTROL T13-C4 (res_AU_PI_W_NMK EXACTLY zero; res_AU_PI_G = the SP.H2b overlay): PASS\n');
+fprintf(fid, '  CONTROL T13-C4 (res_AU_PI_W_NMK = the SP.DN5 public-WPI overlay residual; res_AU_PI_G = the SP.H2b overlay): PASS   [superseded 2026-10-27] res_AU_PI_W_NMK EXACTLY zero\n');
 fprintf(fid, '  CONTROL T15-C1 (AU_PI_W_M satisfies its own law: %.1e)                      : PASS\n', g15c1);
 fprintf(fid, '  CONTROL T15-C2 (BOTH x100 bridges in [G5] present structurally -- the wage one\n');
 fprintf(fid, '                  and PRODUCTION''S OWN on the capex leg)                      : PASS\n');
@@ -2997,7 +3060,14 @@ assert(chk_c < 1e-12, ['prices PQ1-F FIRED: the constructed res_AU_PQ_C does not
 % zero-VARIANCE result would say the CPI law fits history exactly, which would mean it had been
 % written as an identity by mistake.
 mean_c = mean(resc(fin_c));  std_c = std(resc(fin_c));
-assert(std_c > 0, 'prices PQ1-G FIRED: res_AU_PQ_C has zero variance — AU_CPI is an identity');
+% ROW SP.DN6 (R349): with the core leg on CPI data the aggregation identity HOLDS on history by construction, so a zero-variance res_AU_PQ_C is now the design (control SP.DN6-C1 below asserts it is <= 1e-12).
+assert(std_c > 0 || ~strcmp(getenv('AUSPAC_DN6_CPI'), '0'), 'prices PQ1-G FIRED: res_AU_PQ_C has zero variance — AU_CPI is an identity');
+% ⭐ CONTROL SP.DN6-C1 (R349, register §1.-1038): res_AU_PQ_C on history is 0 to 1e-12 on every quarter the CPI core/rent overlay covers, and the bridge is not an artefact of the finite mask.
+if ~strcmp(getenv('AUSPAC_DN6_CPI'), '0')
+    dn6_c1 = max(abs(resc(dn6_m & fin_c)));
+    assert(nnz(dn6_m & fin_c) == nnz(dn6_m) && dn6_c1 < 1e-12, 'prices ROW SP.DN6 (C1): res_AU_PQ_C is not zero on history (max %.3e over %d of %d overlay quarters)', dn6_c1, nnz(dn6_m & fin_c), nnz(dn6_m));
+    fprintf('prices ROW SP.DN6 (C1): res_AU_PQ_C == 0 on history, max |.| %.2e over %d quarters\n', dn6_c1, nnz(dn6_m));
+end
 fprintf(['PQ1 prices: res_AU_PQ_C built from the law (FRACTION units). mean %+.8f = %+.6f %%/q ' ...
          '(STAGE 3b: the wedge data-CPI minus AU_PI_AU/100; [superseded] PREREG P4''s +0.0232 +/- 0.010 %%/q ' ...
          'was the pi_c-shaped law''s residual), sd %+.6f %%/q; reconstruction %.3e\n'], mean_c, 100*mean_c, ...
@@ -3080,6 +3150,8 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % one for the third stage running: this stage is INERT, so its predicted `0 legs moved`
      ... % is BYTE-IDENTICAL to a dropped cherrypick. Triple and Check S BEFORE the legs (§8.1).
      'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU', ...
+     ... % ---- ROW SP.DN6 (R349): the CPI rent leg. RULE 15 -- the name goes in THIS list in the SAME EDIT as the equation (A-C7 two-way guard below).
+     'AU_PI_AU_RENT', ...
      ... % ---- LADDER ROW 2.1, the theta_rer FOLD. RULE 15 an ELEVENTH time. Omitted, the host's
      ... % new term reads AU_RER_PQ_GAP EXOGENOUS-FROM-DBASE (a frozen history), the leg is dead
      ... % in every IRF and every wall passes. (AU_PI_M itself is cherrypicked by imports.m.)
@@ -3105,6 +3177,8 @@ stageA_names = {'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L', ...
                 'AU_P_FOOD_STAR_L', 'AU_PI_AU_FOOD', 'AU_P_FOOD_L', ...
                 ... % ⭐ STAGE 3a's three join the same two-way guard (CONTROL AG-C7).
                 'AU_PI_C', 'AU_PI_AU_CORE', 'AU_PI_AU', ...
+                ... % ⭐ ROW SP.DN6 (R349): AU_PI_AU_RENT joins the same two-way guard (CONTROL A-C7).
+                'AU_PI_AU_RENT', ...
                 ... % ⭐ ROW 2.1's fold joins it (CONTROL C2-C6, prices half).
                 'AU_RER_PQ_GAP', ...
                 ... % ⭐ ROW 2.6's five join the same two-way guard (CONTROL R26-C6).

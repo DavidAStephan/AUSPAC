@@ -689,6 +689,24 @@ for m1a_f = fieldnames(m1a_d)'
     assert(all(isfinite(v(q0:f7t1))), 'fiscal ROW SP.M1a: %s data does not cover the household window', m1a_f{1}); m1a_d.(m1a_f{1}) = v;
 end
 d2y(q0:f7t1) = m1a_d.d2y(q0:f7t1); dsr(q0:f7t1) = m1a_d.dsr(q0:f7t1); fws(q0:f7t1) = m1a_d.fw(q0:f7t1); wlt(q0:f7t1) = m1a_d.wlt(q0:f7t1);
+% ⭐ ROW SP.DN7a (R349, register §1.-1038; PREREG_SP_D.md): AU_TO_GAP ON DATA -- the housing turnover gap is log SA total transfers (ABS 6432.0 Table 2 counts, 30 series, one additive X-11 pass on logs) less an
+% HP(1600) trend of its own span (data/build_housing_turnover_q.py -> data/housing_turnover_q.csv), from 2003Q3; the law's history before it (no counts). The incomplete last quarter is dropped in the builder and the gap
+% carried FLAT to the launch. Coefficients unchanged (a_to_stamp = 1.50 closed). res_AU_TO = data minus the law on data lags (the 2003Q3 residual bridges the law's history to the data). It sits BEFORE the M1a residual
+% loop because m1a_rd reads tog(t-1). [superseded 2026-10-27, row SP.DN7a] the law's history with a zero residual. AUSPAC_DN7A_TO=0 restores it (control C0).
+dn7_res = zeros(nT, 1); dn7_on = ~strcmp(getenv('AUSPAC_DN7A_TO'), '0'); dn7_tog0 = tog; dn7_t1 = NaN;
+if dn7_on
+    dn7_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'housing_turnover_q.csv'), 'TextType', 'string'), 'housing_turnover_q.csv');
+    dn7_k = str2double(extractBefore(dn7_T.date, 'Q'))*4 + str2double(extractAfter(dn7_T.date, 'Q')) - 1;
+    dn7_g = arrayfun(@(k) h2a_pick(dn7_T.to_gap, dn7_k, k), m1a_kr);
+    dn7_f2 = find(isfinite(dn7_g(1:f7t1)), 1, 'last'); dn7_g(dn7_f2+1:f7t1) = dn7_g(dn7_f2);   % the N11 flat-tail convention
+    dn7_t1 = find(isfinite(dn7_g), 1);
+    assert(~isempty(dn7_t1) && dn7_t1 > f7t0 && all(isfinite(dn7_g(dn7_t1:f7t1))), 'fiscal ROW SP.DN7a: the turnover data do not cover the window from their first quarter to the launch');
+    for t = dn7_t1:f7t1
+        dn7_res(t) = dn7_g(t) - (pval('au_rho_to')*tog(t-1) + pval('au_a_to_ph')*E2.AU_DLN_PH(t-1) ...
+                     - pval('au_a_to_stamp')*E2.AU_TAU_STAMP_GAP(t-1) - pval('au_a_to_r')*(E2.AU_I_GAP(t-1)/100));
+        tog(t) = dn7_g(t);
+    end
+end
 m1a_rd = zeros(nT,1); m1a_rs = zeros(nT,1); m1a_rf = zeros(nT,1); m1a_rw = zeros(nT,1);
 for t = f7t0:f7t1
     yg1 = E2.AU_Y_GAP(t-1); ig1 = E2.AU_I_GAP(t-1);
@@ -702,6 +720,25 @@ fprintf('fiscal ROW SP.M1a: household gaps on DATA -- residual mean/sd d2y %+.4f
         mean(m1a_rd(f7t0:f7t1)), std(m1a_rd(f7t0:f7t1)), mean(m1a_rs(f7t0:f7t1)), std(m1a_rs(f7t0:f7t1)), ...
         mean(m1a_rf(f7t0:f7t1)), std(m1a_rf(f7t0:f7t1)), mean(m1a_rw(f7t0:f7t1)), std(m1a_rw(f7t0:f7t1)));
 fprintf('fiscal ROW SP.M1c: transfer income on DATA -- residual mean %+.4f sd %.4f\n', mean(m1c_res(f7t0:f7t1)), std(m1c_res(f7t0:f7t1)));
+if dn7_on
+    % ⭐ CONTROLS SP.DN7a (R349): (i) the WHOLE series: before the first data quarter the history is the law's, untouched, and the residual is zero; from it the history IS the data and satisfies the law with its
+    % residual to 1e-12; (ii) the scope's C0 targets in the block frame (Tier 0 ROW VARIANT: last quarter dropped, flat from 2026Q1), each within 1e-4.
+    assert(isequaln(tog(1:dn7_t1-1), dn7_tog0(1:dn7_t1-1)) && all(dn7_res(1:dn7_t1-1) == 0), 'fiscal ROW SP.DN7a (C-i): the history before the first data quarter moved');
+    dn7_chk = nan(nT, 1);
+    for t = dn7_t1:f7t1
+        dn7_chk(t) = tog(t) - (pval('au_rho_to')*tog(t-1) + pval('au_a_to_ph')*E2.AU_DLN_PH(t-1) - pval('au_a_to_stamp')*E2.AU_TAU_STAMP_GAP(t-1) - pval('au_a_to_r')*(E2.AU_I_GAP(t-1)/100)) - dn7_res(t);
+    end
+    assert(max(abs(dn7_chk(dn7_t1:f7t1))) < 1e-12, 'fiscal ROW SP.DN7a (C-i): AU_TO_GAP does not satisfy its law with its residual (max %.3e)', max(abs(dn7_chk(dn7_t1:f7t1))));
+    dn7_w = (dn7_t1+1):f7t1;
+    dn7_tg = [mean(dn7_res(dn7_w)), std(dn7_res(dn7_w)), tog(f7t1), mean(m1a_rd(dn7_w)), std(m1a_rd(dn7_w)), pval('au_a_d2y_to')*tog(f7t1)];
+    dn7_c0 = [-0.0030, 0.0675, -0.0457, +0.0003, 0.0104, -0.0046];
+    fprintf('fiscal ROW SP.DN7a: AU_TO_GAP on DATA from %s (bridge residual %+.4f) -- res_AU_TO %s..launch mean %+.4f sd %.4f; TO launch %+.4f; res_AU_D2Y mean %+.4f sd %.4f; D2Y leg Q1 %+.5f\n', ...
+        char(dbase.dates(dn7_t1)), dn7_res(dn7_t1), char(dbase.dates(dn7_t1+1)), dn7_tg(1), dn7_tg(2), dn7_tg(3), dn7_tg(4), dn7_tg(5), dn7_tg(6));
+    % The C0 targets are the 2026Q2 vintage's numbers (the Tier 0 on the record dbase): asserted only for that launch and no AUSPAC_DATA_END; on any later vintage the line above is the report.
+    if strcmp(char(dbase.dates(f7t1)), '2026Q2') && isempty(getenv('AUSPAC_DATA_END'))
+        assert(max(abs(dn7_tg - dn7_c0)) < 1e-4, 'fiscal ROW SP.DN7a (C0): the block frame misses the scope''s Tier 0 targets (mean/sd res_AU_TO, TO launch, mean/sd res_AU_D2Y, D2Y leg) %s vs %s', mat2str(dn7_tg, 4), mat2str(dn7_c0, 4));
+    end
+end
 % ⭐ ROW SP.M1d (register §1.-940/-941, R296/R297): DATA OVERLAY -- the deposit rate is the RBA F4 3-month term deposit rate (%/q, less i_ss) and
 % deposit income the 5206 interest-receivable ratio less an HP(1600) trend of its own data (data/deposits_q.csv, data/build_deposits_q.py); seeded
 % at the data at q0, carried flat beyond the data's end; residuals = data minus each law on data lags. [superseded 2026-10-22, row SP.M1d] the laws' histories.
@@ -738,6 +775,7 @@ end
 dbase.res_AU_D2Y = dseries(m1a_rd, dbase.dates(1), 'res_AU_D2Y'); dbase.res_AU_DSR = dseries(m1a_rs, dbase.dates(1), 'res_AU_DSR');   % ROW SP.M1a
 dbase.res_AU_FW = dseries(m1a_rf, dbase.dates(1), 'res_AU_FW'); dbase.res_AU_WEALTH = dseries(m1a_rw, dbase.dates(1), 'res_AU_WEALTH');
 dbase.res_AU_TR_H = dseries(m1c_res, dbase.dates(1), 'res_AU_TR_H');   % ROW SP.M1c
+dbase.res_AU_TO = dseries(dn7_res, dbase.dates(1), 'res_AU_TO');   % ROW SP.DN7a: data minus the law ([superseded 2026-10-27] zeros)
 dbase.res_AU_I_DEP = dseries(m1d_ri, dbase.dates(1), 'res_AU_I_DEP'); dbase.res_AU_DEP_INC = dseries(m1d_rd, dbase.dates(1), 'res_AU_DEP_INC');   % ROW SP.M1d
 dbase.res_AU_TAU_G = dseries(m1b_rt, dbase.dates(1), 'res_AU_TAU_G'); dbase.res_AU_B_G = dseries(m1b_rb, dbase.dates(1), 'res_AU_B_G');   % ROW SP.M1b
 dbase.res_AU_W_G = dseries(m1b_rw, dbase.dates(1), 'res_AU_W_G');

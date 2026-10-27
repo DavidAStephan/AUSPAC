@@ -72,6 +72,8 @@ function dbase = build_dbase()
 %                growth of compensation per employee (au_coe/au_employment) less its
 %                sample mean. The kind-ll component that carries production's
 %                DOMINANT price-target loading a_pQ_w = 0.4367 on pi_w_gap.
+% ⭐ ROW SP.DN4 (R349, register §1.-1038): [superseded 2026-10-27] the "demeaned" definition above -- the history is now the live LAW on the data, 100*(dlog AU_W - d AU_PROD_LAB) - AU_PIBAR,
+%   built where the trend labour inputs exist (below, after AU_EFF_L); AUSPAC_DN4_PIW_GAP=0 keeps the demeaned form (control C0).
 %                PILOT-ONLY construction, disclosed: production's pi_w_gap is wage
 %                inflation against the model's own wage norm, not against a sample
 %                mean.
@@ -276,7 +278,7 @@ fprintf('build_dbase ROW SP.H7: NA-employee share of employed persons %.4f (firs
 % one definition of compensation per employee in this file, not two.
 w_per_emp   = AU_W;
 pi_w_q      = [NaN; 100*diff(log(w_per_emp))];
-AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');
+AU_PIW_GAP  = pi_w_q - mean(pi_w_q, 'omitnan');   % [superseded 2026-10-27, row SP.DN4] wage growth less its sample mean; overwritten below (AUSPAC_DN4_PIW_GAP ~= '0') by the law on the data
 
 
 % ======================================================================
@@ -789,6 +791,17 @@ lE = log(el.^(1/xi) ./ L_act);
 AU_NSUP_L  = align_on(lk, log((1000/PER_MILLION)*LFl .* exp(LFPR_TR) ./ LFPRl), mk);   % log trend heads (MILLIONS) ex-NAIRU
 AU_LSUP_L  = AU_NSUP_L + align_on(lk, HRS_TR, mk);                       % log trend hours ex-NAIRU
 AU_EFF_L   = lEbar;                                                      % log trend efficiency
+% ⭐ ROW SP.DN4 (R349, register §1.-1038; PREREG_SP_D.md): AU_PIW_GAP = the LAW (consumption_joint.mod AU_PIW_LIVE) EVALUATED ON THE DATA: 100*(dlog AU_W - d AU_PROD_LAB) - AU_PIBAR, with
+% AU_PROD_LAB = AU_EFF_L + AU_LSUP_L - AU_NSUP_L (supply.m:1455 materialises the same identity). All inputs are step-1 series, so res_AU_PIW_GAP is identically zero on history. NaN where an
+% input is NaN. [superseded 2026-10-27, row SP.DN4] 100*dlog(AU_W) less its sample mean (above). The COVID trend steps in AU_PROD_LAB (-3.49 / +5.08 / -1.37 %/q) are in the data.
+if ~strcmp(getenv('AUSPAC_DN4_PIW_GAP'), '0')
+    dn4_pl = AU_EFF_L + AU_LSUP_L - AU_NSUP_L;
+    AU_PIW_GAP = [NaN; 100*(diff(log(AU_W)) - diff(dn4_pl))] - AU_PIBAR;
+    dn4_f = isfinite(AU_PIW_GAP);
+    assert(nnz(dn4_f) > auspac_min_obs(100), 'build_dbase ROW SP.DN4: the wage-gap law covers only %d quarters', nnz(dn4_f));
+    fprintf('build_dbase ROW SP.DN4: AU_PIW_GAP = 100*(dlog AU_W - d AU_PROD_LAB) - AU_PIBAR on the data -- %d quarters, mean %+.4f sd %.4f %%/q (the demeaned form had sd %.4f)\n', ...
+        nnz(dn4_f), mean(AU_PIW_GAP(dn4_f)), std(AU_PIW_GAP(dn4_f)), std(pi_w_q(isfinite(pi_w_q))));
+end
 AU_ELS_L   = lEbar + lstar_l;                                  % log effective trend labour
 AU_YSTAR_L = log(au_ces_gamma) + AU_ELS_L + (sigma_nm/(sigma_nm - 1)) * ...
              log( alpha_nm*exp(xi*(log(AU_K) - AU_ELS_L)) + (1 - alpha_nm) );
@@ -1021,6 +1034,24 @@ for t = 2:numel(AU_IB_M)
     end
 end
 AU_DLN_KM(~isfinite(AU_IB_M)) = NaN;
+% ⭐ ROW SP.DN3 (R349, register §1.-1038; PREREG_SP_D.md): THE MINING CAPITAL HISTORY IS THE ABS 5204 STOCK (candidate B2). [superseded 2026-10-27] the zero-start linearised recursion above (it under-accumulates in
+% the boom and over-accumulates since 2015: annual growth drifts -0.69 pp/yr against ABS, corr 0.986). K_M = the perpetual inventory on AU_IB_M within each June year at that year's ABS-IMPLIED depreciation (the
+% quarterly rate making (1-d)^4 K(y-1) + sum (1-d)^(3-j) I_j = K(y)), re-anchored to k_mining at EVERY June benchmark; forward from the last benchmark at delta_k_m; 1993Q1 back from 1993Q2 at the first year's
+% rate. AU_DLN_KM = dlog K_M - g_km/100 (first quarter 0). The linear law then needs a residual (mining.mod res_AU_DLN_KM, calibrated on history, zero in projection). AUSPAC_DN3_KM=0 keeps the record (control C0).
+dn3_on = ~strcmp(getenv('AUSPAC_DN3_KM'), '0'); AU_KM_ABS = nan(size(AU_IB_M));
+if dn3_on
+    dn3_ok = isfinite(m8_C.k_mining) & ismember(m8_C.year*4 + 1, mk); dn3_y = m8_C.year(dn3_ok); dn3_v = m8_C.k_mining(dn3_ok) / M_PER_BN;   % $m CVM -> $bn
+    dn3_bq = arrayfun(@(y) find(mk == y*4 + 1, 1), dn3_y); [dn3_bq, dn3_o] = sort(dn3_bq); dn3_bn = dn3_v(dn3_o);   % June benchmark quarters, ascending
+    AU_KM_ABS = pim_stock_bench(AU_IB_M, delta_k_m, dn3_bq, dn3_bn);
+    % ⭐ CONTROL SP.DN3-P1 (offline-checkable): the stock equals ABS k_mining at EVERY benchmark (to 1e-9 $bn), its annual Q2-Q2 growth equals ABS's (to 1e-12), and it is finite on the whole panel.
+    dn3_kb = AU_KM_ABS(dn3_bq); dn3_a = find(diff(dn3_bq) == 4);
+    assert(all(isfinite(AU_KM_ABS)) && max(abs(dn3_kb - dn3_bn)) < 1e-9, 'build_dbase ROW SP.DN3 (P1): the stock misses ABS k_mining at a June benchmark (max %.3e $bn) or is not finite', max(abs(dn3_kb - dn3_bn)));
+    dn3_ag = max(abs((log(dn3_kb(dn3_a+1)) - log(dn3_kb(dn3_a))) - (log(dn3_bn(dn3_a+1)) - log(dn3_bn(dn3_a)))));
+    assert(dn3_ag < 1e-12, 'build_dbase ROW SP.DN3 (P1): annual growth of the stock differs from ABS (max %.3e)', dn3_ag);
+    AU_DLN_KM = [NaN; diff(log(AU_KM_ABS))] - g_km/100; AU_DLN_KM(1) = 0; AU_DLN_KM(~isfinite(AU_IB_M)) = NaN;   % the first quarter is 0, as in the record (no growth is defined at the panel start)
+    fprintf('build_dbase ROW SP.DN3: mining capital on the ABS 5204 stock -- %d June benchmarks exact (max %.1e $bn), annual growth = ABS (max %.1e); K_M %.1f (1993Q1), %.1f (last benchmark), %.1f $bn (launch); AU_DLN_KM launch %+.5f\n', ...
+        numel(dn3_bq), max(abs(dn3_kb - dn3_bn)), dn3_ag, AU_KM_ABS(1), dn3_kb(end), AU_KM_ABS(end), AU_DLN_KM(end));
+end
 lagk = @(x, k) [NaN(k,1); x(1:end-k)];
 AU_DLN_KM_L = zeros(numel(AU_IB_M), 15);
 for k = 1:15, AU_DLN_KM_L(:, k) = lagk(AU_DLN_KM, k); end
@@ -1462,6 +1493,7 @@ dbase.AU_XUSD_W = dseries(h5_audr - dbase.AU_PCOM_L.data - dbase.AU_S_GAP.data/1
 h5_ok = isfinite(dbase.AU_XUSD_W.data); h5_c = max(abs(dbase.AU_PCOM_L.data(h5_ok) + dbase.AU_S_GAP.data(h5_ok)/100 + dbase.AU_XUSD_W.data(h5_ok) - h5_audr(h5_ok)));
 assert(sum(h5_ok) >= auspac_min_obs(100) && h5_c < 1e-12, 'build_dbase ROW SP.H5: the A$ commodity identity misses its history by %.3e (or covers %d quarters)', h5_c, sum(h5_ok));   % SP.FE1: cut-aware floor
 fprintf('build_dbase ROW SP.H5: real US$ commodity price launch %+.4f; real A$ %+.4f; wedge %+.4f (%d quarters)\n', dbase.AU_PCOM_L.data(find(h5_ok, 1, 'last')), h5_audr(find(h5_ok, 1, 'last')), dbase.AU_XUSD_W.data(find(h5_ok, 1, 'last')), sum(h5_ok));
+if dn3_on, dbase.AU_KM_ABS = dseries(AU_KM_ABS, dbase.dates(1), 'AU_KM_ABS'); end   % ROW SP.DN3 (R349): the ABS-anchored mining capital stock, $bn, read by mining.m (AU_KM_L = log of it) and the seam control
 addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); nall = dbase.AU_N.data;
 nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;
 dbase.AU_N_M = dseries(nm_, dbase.dates(1), 'AU_N_M'); dbase.AU_N_NMK = dseries(nk_, dbase.dates(1), 'AU_N_NMK'); dbase.AU_N_AG = dseries(na_, dbase.dates(1), 'AU_N_AG');
@@ -1759,6 +1791,35 @@ K(ia) = anchor_level_bn;
 for t = ia:-1:ok(1)+1, K(t-1) = (K(t) - I(t))/(1 - delta); end
 for t = ia+1:numel(I)
     if isfinite(I(t)) && isfinite(K(t-1)), K(t) = (1 - delta)*K(t-1) + I(t); end
+end
+end
+
+function K = pim_stock_bench(I, delta_post, ben_q, ben_bn)
+% ⭐ ROW SP.DN3 (R349): the perpetual inventory K(t) = (1-d)K(t-1) + I(t) re-anchored at EVERY benchmark quarter ben_q (ascending panel indices of the June quarters, stocks ben_bn in $bn).
+% Within year j the depreciation d_j solves (1-d)^4 ben_bn(j-1) + sum_i (1-d)^(3-i) I_i = ben_bn(j) by 100 bisections on [-0.05, 0.3] (deterministic); K is reset to ben_bn at each benchmark; forward from
+% the last benchmark at delta_post; backward from the first at the first year's rate by the identity's exact inverse.
+K = nan(size(I)); n = numel(ben_q); dimp = nan(n, 1);
+for j = 2:n
+    if ben_q(j) - ben_q(j-1) ~= 4, continue; end
+    Iy = I(ben_q(j-1)+1:ben_q(j)); Iy = Iy(:);
+    if ~all(isfinite(Iy)), continue; end
+    lo = -0.05; hi = 0.3;
+    for it = 1:100
+        m = 0.5*(lo + hi);
+        if (1-m)^4*ben_bn(j-1) + sum(((1-m).^[3; 2; 1; 0]) .* Iy) - ben_bn(j) > 0, lo = m; else, hi = m; end
+    end
+    dimp(j) = m;
+end
+jf = find(isfinite(dimp), 1); assert(~isempty(jf), 'pim_stock_bench: no June year with four finite flows');
+for j = 2:n
+    if ~isfinite(dimp(j)), continue; end
+    K(ben_q(j-1)) = ben_bn(j-1);
+    for t = ben_q(j-1)+1:ben_q(j), K(t) = (1 - dimp(j))*K(t-1) + I(t); end
+    K(ben_q(j)) = ben_bn(j);
+end
+for t = ben_q(jf-1)-1:-1:1, K(t) = (K(t+1) - I(t+1))/(1 - dimp(jf)); end
+for t = ben_q(find(isfinite(dimp), 1, 'last'))+1:numel(I)
+    if isfinite(I(t)) && isfinite(K(t-1)), K(t) = (1 - delta_post)*K(t-1) + I(t); end
 end
 end
 

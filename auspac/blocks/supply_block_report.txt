@@ -1,5 +1,5 @@
 AUSPAC STRUCTURAL supply side — CES potential output, PIM capital, Okun
-run stamp: 2026-10-27 10:43:48
+run stamp: 2026-10-27 11:27:52
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 WHAT REPLACED WHAT (§1.-75 -> §1.-76):
@@ -153,7 +153,7 @@ M5 STEP A — NON-MINING-MARKET SECTOR POTENTIAL AU_QN_NM_L (au_pac.mod:2482)
   ⛔ NOTHING READS AU_QN_NM_L YET. [superseded] NL7-F2 2026-09-27: AU_YHAT_NM_DEM (supply.mod) now reads it, M5 STEP B+C, 114/136 legs moved. It is built for M5 STEP B (yhat_nm_dem);
      the acceptance test is that EVERY existing IRF leg is unchanged (P4).
 
-ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.846636e-03 (bar 1.469823e-04); K-ID 0.000e+00
+ROW NL4-E3 CONTROL C-E3: law_B==dbase.AU_YHAT_NM to 1.388e-17; arm L max|law_A-law_B|=6.847324e-03 (bar 1.469823e-04); K-ID 0.000e+00
   au_ldsh_c                = +0.5131994493   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
   au_ldsh_ibt              = +0.1515369763   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
   au_ldsh_ih               = +0.0544504983   <- DERIVED: the REAL launch expenditure share D_j/AU_YER at AUSPAC launch quarter (R114; ydom_launch_shares.m)
@@ -265,7 +265,7 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 7.910e-16; arm L 
   CONTROL E-C2  (sum s_div_* == 1 exactly: 1)                : PASS
   CONTROL E-C3  (phi_mcapex_dom == m_ib, so both dln_ib_m legs cancel)   : PASS
   CONTROL E-C4  (the demand bracket is in its TWO-LEG form, structurally) : PASS
-  CONTROL E-C5  (all three MOVE: std 4.1861e-03 2.3140e-03 1.1560e-02)      : PASS
+  CONTROL E-C5  (all three MOVE: std 4.1287e-03 2.2693e-03 1.1317e-02)      : PASS
   ⛔⛔ THE THREE DO NOT SUM TO ZERO, AND I CHECKED BECAUSE I EXPECTED THEM TO.
   sum(s_div_*) = 1 EXACTLY, so they would telescope to zero if sum_div o_div_z == m_z
   for every leg z. Measured: ib 0.000e+00 and g 5.551e-17 HOLD; c 9.568e-02 and
@@ -292,8 +292,8 @@ ROW NL4-E4c CONTROL C-E4c: law==history 0.000e+00; attribution 7.910e-16; arm L 
   ALGEBRAIC (no own lag), so no seed and none of the Check-H head artefact the tilts
   needed the i0-1 seed for -- histories built by direct evaluation.
   CONTROL T9-C1 (sat_sum collapses to the TILT SUM, an identity of sum s_div == 1:
-                 max|diff| = 1.388e-17, wall 1e-12)                       : PASS
-  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.741685e-02, floor 1e-6) : PASS
+                 max|diff| = 6.939e-18, wall 1e-12)                       : PASS
+  CONTROL T9-C2 (and it is NOT vacuously zero: std = 1.706496e-02, floor 1e-6) : PASS
   CONTROL T9-C3 (the four rows internally consistent: 0.0e+00)             : PASS
   ⭐⭐ PRODUCTION CALLS yhat_sat_sum_rep AN "adding-up trap: == 0" AND IT IS NOT ZERO.
   T9-C1 shows why: sum(s_div_*) = 1 EXACTLY, so the definition collapses to the sum of

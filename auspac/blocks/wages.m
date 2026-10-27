@@ -290,7 +290,13 @@ d2_ib   = dbase.AU_IB_M.data;
 d2_dk   = dbase.AU_DLN_KM.data;
 d2_a    = pprod('delta_k_m') + pval('au_g_km')/100;
 d2_brk  = diff(log(d2_ib)) - pval('au_g_km')/100 - d2_dk(2:end);     % the ported bracket
-d2_idn  = ((1 - d2_a)/d2_a) * (d2_dk(2:end) - d2_dk(1:end-1));       % the PIM identity
+% ⭐ ROW SP.DN3 (R349, register §1.-1038): with the mining capital on the ABS stock the DLN_KM law carries a residual r(t) = x(t) - (1-a)x(t-1) - a(dlnIB - g), so the bracket is ((1-a)/a)*d(DLN_KM) - r/a.
+% [superseded 2026-10-27, row SP.DN3] the bracket was IDENTICALLY ((1-a)/a)*d(DLN_KM); with no AU_KM_ABS on the dbase (AUSPAC_DN3_KM=0) r must still be zero (asserted below).
+d2_dn3  = any(strcmp(dbase.name, 'AU_KM_ABS'));
+d2_rs   = d2_dk(2:end) - (1 - d2_a)*d2_dk(1:end-1) - d2_a*(diff(log(d2_ib)) - pval('au_g_km')/100);   % the law's residual on the history
+d2_idn  = ((1 - d2_a)/d2_a) * (d2_dk(2:end) - d2_dk(1:end-1)) - d2_rs/d2_a;       % the PIM identity incl. its residual
+assert(d2_dn3 || max(abs(d2_rs(isfinite(d2_rs)))) < 1e-12, 'wages C3 (SP.DN3 OFF): the DLN_KM history is not residual-free (max |r| %.3e)', max(abs(d2_rs(isfinite(d2_rs)))));
+if d2_dn3, fprintf('wages ROW SP.DN3: C3 on the ABS-stock history -- law residual sd %.5f max |.| %.5f; bracket = ((1-a)/a)*d(DLN_KM) - r/a holds\n', std(d2_rs(isfinite(d2_rs))), max(abs(d2_rs(isfinite(d2_rs))))); end
 d2_fin  = isfinite(d2_brk) & isfinite(d2_idn);
 d2_c3   = max(abs(d2_brk(d2_fin) - d2_idn(d2_fin)));                 % C3
 d2_c3ok = d2_c3 < 1e-12;

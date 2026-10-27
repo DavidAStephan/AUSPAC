@@ -1,0 +1,13 @@
+C1 var        record 418 clone 419 | added ['AU_PI_AU_RENT'] | removed []
+C1 varexo     record 184 clone 186 | added ['res_AU_DLN_KM', 'res_AU_PI_AU_RENT'] | removed []
+C1 parameters record 782 clone 782 | added [] | removed []
+C1 changed lines in the clone: 7 parameter assignments, 8 equation/other lines
+    +	AU_PI_AU_RENT
+    +	res_AU_DLN_KM
+    +	res_AU_PI_AU_RENT
+    +	AU_DLN_KM =  (1-au_delta_k_m-au_g_km/100)*AU_DLN_KM(-1)+(au_delta_k_m+au_g_km/100)*(diff(log(AU_IB_M))-au_g_km/100)+res_AU_DLN_KM;
+    +	AU_PI_AU =  AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*AU_PI_AU_RENT+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
+    +
+    +	[blockname='',name='AU_PI_AU_RENT']
+    +	AU_PI_AU_RENT =  AU_PIBAR+AU_PI_Q_DW+res_AU_PI_AU_RENT;
+C1 verdict: STOP (a declaration changed)

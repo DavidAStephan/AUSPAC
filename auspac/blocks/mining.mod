@@ -97,6 +97,7 @@ AU_PIBAR_US
 res_AU_PCM_F_L         // production's eps_pcm_f  (au_pac.mod:2620)
 res_AU_P_FUEL_USD_L    // production's eps_pfuel  (au_pac.mod:2657)
 res_AU_P_OIL_USD_L
+res_AU_DLN_KM          // ROW SP.DN3 (R349, register 1.-1038): the mining-capital growth law's residual -- data minus the linear PIM law on the ABS stock history; zero in projection
 ;
 
 parameters
@@ -336,7 +337,9 @@ model;
   [name='AU_DLN_KM']
   // BGP2: all three au_g_y slots (decay, weight, de-drift) move to au_g_km TOGETHER — the PI
   // approximation is linearised around the rate capex actually grows at on AUSPAC's BGP.
-  AU_DLN_KM = (1 - au_delta_k_m - au_g_km/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_km/100)*(diff(log(AU_IB_M)) - au_g_km/100);
+  // ROW SP.DN3 (R349, register 1.-1038): the history is the ABS 5204 mining capital stock (data/build_dbase.m), which the linear PIM law cannot reproduce (residual sd ~0.0011/q), so the law now carries a
+  // residual: res_AU_DLN_KM = data minus the law, calibrated on history and ZERO in projection. [superseded 2026-10-27] this equation was residual-free and its history the recursion below.
+  AU_DLN_KM = (1 - au_delta_k_m - au_g_km/100)*AU_DLN_KM(-1) + (au_delta_k_m + au_g_km/100)*(diff(log(AU_IB_M)) - au_g_km/100) + res_AU_DLN_KM;
   [name='AU_DLN_KM_L1']
   AU_DLN_KM_L1 = AU_DLN_KM(-1);
   [name='AU_DLN_KM_L2']

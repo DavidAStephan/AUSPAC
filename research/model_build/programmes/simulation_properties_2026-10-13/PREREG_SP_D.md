@@ -70,3 +70,17 @@ Side finding (not this batch): the landed SP.M8 stocks equal ABS only at 2025; `
 ## Hand acts at landing (not done by the scripts)
 Model object export (`export_auspac_model_object`), Check T / structure pin and cherrypick/coverage pins (+1 endogenous, +2 varexo, +1 equation), DICT regeneration (`data/make_data_dictionary.py`: new files `wpi_public_q.csv`, `abs_cpi_rents_q.csv`, `housing_turnover_q.csv` and the two new
 raw files), DD-DESC / DD-APP, `model_facts` counts; `build_joint_mce.m` regeneration of the MCE/HY/PF joints; retire the `CONVENTION | AU_PCOM_GAP` row of `aux/identity_history_pin.txt` (N8; reads 0.0 against its 4.826e-01 ceiling); restate or retire the N8-P2 and N7a-C0 launch-specific asserts after landing.
+
+## Result — clone 2026-10-27 10:53–11:27 (`evidence/sp_d/clone/`; R349 lean chain, 34 min) — ALL BARS MET; LANDED PROVISIONAL
+Control = the record SP.H5F-b (its clone row launch path; live blob 5c96c24e = it). All six rows applied (N8, N4, N5, N6, N7a, N3); pilot ALL PASS with every
+in-pilot control: N3 K_M = ABS at 33 benchmarks (0.0), the law residual sd 0.00110 max 0.00512, SEAM and C3 restated; N4 C1 0.0 (mean +0.0104 sd 1.0884, launch
++0.5444); N5 WPI public from 1997Q4 (mean 0.8096 sd 0.2498, launch 0.9166; residual on data lags mean −0.036 sd 0.653); N6 res_AU_PQ_C ≤ 1.7e-18, res_AU_PI_AU_CORE
+sd 0.4405, res_AU_PI_AU_RENT mean −0.2165 sd 0.930 (CPI rents run ≈ 0.9 pp/yr below the dwellings-deflator rent leg); N7a from 2003Q3, res_AU_TO sd 0.0675, D2Y leg
+Q1 −0.00457; N8 P1 0.0, P2 the minted mining loadings equal the prior report to 4.2e-17 (inert, as scoped). C1 exactly the declared changes (+AU_PI_AU_RENT;
++res_AU_DLN_KM, +res_AU_PI_AU_RENT; no parameter declaration); parameter values moved: au_consumption_tar_const −0.6478 → −0.6386, the consumption h constant,
+au_ecm_pac_m 0.1277 → 0.1240 (the imports EC, knife-edge since SPM8L1), au_imp_tar_const, au_yhat_nmkdem_const. Check H PASS; Check RC PASS; YUP −0.0940 → −0.0856.
+Launch path vs the control (levels, Q1–Q4): GDP +0.00 / +0.14 / +0.21 / +0.23 %, consumption +0.11 / +0.43 / +0.51 / +0.57 % (inside 1 pp; SP.D partly offsets
+SP.H5F-b's launch dive); imports Q2 −2.98 %/q (−3.37). Screen (SCREEN_SKIP_RECAL): R0 panel vs the pre-H5F-b class table 1 sign (eps_c RER, ±0.023, below
+0.05) and 12 moves (largely SP.H5F-b's: permanent terms-of-trade consumption +0.551 → +0.462); R0 LR only the pinned AU_IB row (the R350 AU_W_G_GAP row passes
+again); W3e TRUE (witness 2.72e-3); PF gates ALL WALLS PASS; Check MF PASS. Closed by disclosure without a row (SCOPE_SP_D_N7.md): AU_I_G_GAP, AU_S_H_GAP,
+AU_CG_K, the resource-revenue rule and twins.

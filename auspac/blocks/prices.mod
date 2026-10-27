@@ -284,6 +284,7 @@ AU_P_FOOD_L
 AU_PI_C
 AU_PI_AU_CORE
 AU_PI_AU
+AU_PI_AU_RENT   // ROW SP.DN6 (R349, register 1.-1038): the CPI rent leg as a named object, PERCENT
 // ---- T9 TRANCHE 2: the two NOMINAL expenditure levels whose deflator this block has ----
 AU_MN_L
 AU_IBN_L
@@ -418,6 +419,7 @@ res_AU_PI_X
 // res_AU_PI_M_NE idiom: the law generates the history, the residual exists for the model.
 res_AU_PI_C
 res_AU_PI_AU_CORE
+res_AU_PI_AU_RENT   // ROW SP.DN6 (R349): the rent leg's data gap -- zero in projection, CPI rents minus (AU_PIBAR + AU_PI_Q_DW) on history
 res_AU_PI_M_NE
 res_AU_PI_M_E
 ;
@@ -861,6 +863,8 @@ model;
   // the raw form parks at trend productivity (+0.288 %/q measured), so AUSPAC-
   // consistent construction nets it: mean +0.025 ≈ 0, corr 0.9988 with the dbase's
   // demeaned series.
+  // ROW SP.DN4 (R349, register 1.-1038): the dbase history of AU_PIW_GAP is now THIS law evaluated on the data (build_dbase.m), not the demeaned series. The numbers above are
+  // superseded: they predate SP.H7 (measured before AU_W became compensation per employee); on the record 1995Q1+ the law has mean +0.0104, sd 1.0884.
   // ⚠ AU_PIBAR WAS varexo HERE AND IS NOW ENDOGENOUS: the SHARED BELIEF CORE declares it and
   // gives it production's own COMPANION law (var_pibar_au), which is the more faithful object --
   // the mint should see agents' perceived inflation target, not an exogenous path. It is still
@@ -1702,8 +1706,12 @@ model;
   // dwelling-rent deflator, NOT a separate estimated component. AU_PI_Q_DW is already PORT.
   [name='AU_PI_AU']
   AU_PI_AU = au_cpi_w_food*AU_PI_AU_FOOD + au_cpi_w_en*AU_PI_AU_EN
-           + au_cpi_w_rent*(AU_PIBAR + AU_PI_Q_DW)
+           + au_cpi_w_rent*AU_PI_AU_RENT   // ROW SP.DN6 (R349): [superseded 2026-10-27] au_cpi_w_rent*(AU_PIBAR + AU_PI_Q_DW), now the named object AU_PI_AU_RENT below
            + (1 - au_cpi_w_food - au_cpi_w_en - au_cpi_w_rent)*AU_PI_AU_CORE;
+  // ROW SP.DN6 (R349, register 1.-1038): the rent leg, PERCENT on PERCENT (no bridge). With the residual at zero (all projection) this is the old rent term exactly; on history the residual
+  // carries CPI rents growth minus the dwellings VA deflator leg. AU_PI_Q_DW is also the ownership-of-dwellings deflator, so it is not overwritten with CPI rents.
+  [name='AU_PI_AU_RENT']
+  AU_PI_AU_RENT = AU_PIBAR + AU_PI_Q_DW + res_AU_PI_AU_RENT;
   // ======================================================================
   // ======================================================================
   // ======================================================================

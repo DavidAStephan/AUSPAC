@@ -32,7 +32,7 @@ AU_CN_GAP = au_rho_cn*AU_CN_GAP(-1)+res_AU_CN;
 AU_PCOM_GAP = AU_PCOM_L-AU_PCOM_BAR;
 
 [name='AU_DLN_KM']
-AU_DLN_KM = (1-au_delta_k_m-au_g_km/100)*AU_DLN_KM(-1)+(au_delta_k_m+au_g_km/100)*(diff(log(AU_IB_M))-au_g_km/100);
+AU_DLN_KM = (1-au_delta_k_m-au_g_km/100)*AU_DLN_KM(-1)+(au_delta_k_m+au_g_km/100)*(diff(log(AU_IB_M))-au_g_km/100)+res_AU_DLN_KM;
 
 [name='AU_DLN_KM_L1']
 AU_DLN_KM_L1 = AU_DLN_KM(-1);
