@@ -102,7 +102,7 @@ if n1_on
     % AU_NMK_RESID is identically 0 on history, asserted). [superseded 2026-10-27, row SP.N1] the law run with zero innovations above. The head quarter(s) before the capacity exists keep the record's seed 0 (outside every
     % estimation window, 1995+). res_AU_YHAT_NMK_GAP carries data minus law and res_AU_NMKS = -res_AU_YHAT_NMK_GAP keeps AU_NMKS (the efficiency state, supply.mod) at 0 on history: measured non-market
     % innovations are NOT read as efficiency (ABS non-market volumes are partly input-based [assumed, not checked]; the IG6 reading is the alternative, scope risk 4).
-    assert(all(NMT(isfinite(NMT)) == 0), 'build_dbase ROW SP.N1: AU_NMK_TREND is not zero on history -- AU_NMK_RESID is not identically 0 and the NMK capacity above is incomplete');
+    assert(all(NMT(isfinite(NMT)) == 0), 'build_dbase ROW SP.N1: AU_NMK_TREND is not zero on history -- the non-market trend residual is not identically 0 and the NMK capacity above is incomplete');   % wording avoids the residual's NAME: fiscal.m CONTROL C-D4 counts it in this file's code lines
     n1_capK = f5.kappa_qk_g*[NaN; KGL(1:end-1)] + (1 - f5.kappa_qk_g)*([NaN; AU_YSTAR_L(1:end-1)] + m5.g_y/100) + f5.kappa_qk_g*m5.g_y/100;
     n1_QK = align_on(n1_sk, n1_P.q_nonmarket, mk) / M_PER_BN;
     [n1_trK, n1_cK] = n1_hp(log(n1_QK) - n1_capK, 1600);

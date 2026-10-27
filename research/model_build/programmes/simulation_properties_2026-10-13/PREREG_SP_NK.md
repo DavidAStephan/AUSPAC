@@ -54,3 +54,16 @@ mining output long-run −0.9 % (−0.10 % of GDP), dwellings +0.29 %, farm +0.5
 
 ## §5 OUTCOME
 (empty — filled by the docs stage from the battery digest)
+
+## Addendum A (2026-10-27, after the first clone pilot) — STOP at supply's SP.C1 (R89), attributed to SP.KS; one apply-script defect fixed
+Clone chain 14:37: every SP.NK in-pilot control that ran passed (N2 states = counterparts; KS hoist 0.0, 33 benchmarks exact, aggregation 4.5e-13; N1 P1a ≤ 1.7e-18,
+sd M 0.0248 NM 0.0141 DW 0.0047 AG 0.0802). PILOT ABORTED at supply ROW SP.C1: the hours-per-worker slope on the output gap re-estimates +0.0913 (t 1.93) against R89's
+|t| ≥ 1.96 (record +0.0891, t 1.96 — on the bar). Bisect (one row off, full pilot): KS off → +0.0891 t 1.96 (the record, exactly); N1 off → +0.0913 t 1.93; N2 off →
++0.0913 t 1.93 — **SP.KS alone** (its re-anchored stocks move potential and so AU_Y_GAP's history). The KS-off run also reached fiscal and tripped CONTROL C-D4 (the
+build-order debt guard counts the token AU_NMK_RESID in build_dbase.m code lines; SP.N1's new assert message named it): an apply-script defect, fixed by rewording the
+message (no code change). The SP.C1 adoption goes to the principal.
+
+## Addendum B (2026-10-27, R353, before the re-run) — apply_SP_C1R.py joins the batch; bars unchanged
+The principal ruled SP.C1's slope CALIBRATED at the data's point estimate (R353, §1.-1046). `apply_SP_C1R.py` (supply.m): 1.90 ≤ t < 1.96 → calibrated, tagged
+CALIBRATED in the block report; t ≥ 1.96 → estimated; t < 1.90 → STOP. Applied after SP.KS; the chain re-runs from the sync with all four scripts. Expected in the pilot
+(REPORTED, not a bar): au_alpha_h_y +0.0913 CALIBRATED (t 1.93). Landing hand act: the provenance table's CALIBRATED count +1 (15 → 16), disclosed.

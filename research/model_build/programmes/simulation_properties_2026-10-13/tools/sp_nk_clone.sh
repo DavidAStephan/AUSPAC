@@ -17,11 +17,11 @@ git -C $C reset -q --hard HEAD && git -C $C clean -qfd auspac data >/dev/null 2>
 git -C $C fetch -q $REPO HEAD && git -C $C reset -q --hard FETCH_HEAD || stop "sync fetch"
 ( cd $REPO && git ls-files --others --ignored --exclude-standard data | while read f; do [ -f "$C/$f" ] || { mkdir -p "$C/$(dirname "$f")"; cp -p "$f" "$C/$f"; }; done )
 cp $C/auspac/model/consumption_joint.mod $EV/base_joint.mod
-for r in N2 N1 KS; do
+for r in N2 N1 KS C1R; do
   python3 $P/apply_SP_$r.py --root $C/auspac >> $LOG 2>&1 || stop "apply $r"
 done
 ( cd $C && $M -batch "run('$C/auspac/run_pilot.m')" > $EV/clone_pilot.log 2>&1 )
-grep -h "ROW SP.N2\|ROW SP.N1\|ROW SP.KS\|WALL 7\|L2-C3\|ROW SP.H2b2: mining" $EV/clone_pilot.log | sort -u | cut -c1-230 >> $LOG
+grep -h "ROW SP.C1\|ROW SP.N2\|ROW SP.N1\|ROW SP.KS\|WALL 7\|L2-C3\|ROW SP.H2b2: mining" $EV/clone_pilot.log | sort -u | cut -c1-230 >> $LOG
 grep -q "PILOT: ABORTED" $EV/clone_pilot.log && { grep -B3 -A10 "PILOT: ABORTED" $EV/clone_pilot.log | head -16 >> $LOG; stop "PILOT: ABORTED"; }
 grep -h "^PILOT GATE" $C/auspac/gates/pilot_gate_report.txt >> $LOG; grep -q "PILOT GATE: ALL PASS" $C/auspac/gates/pilot_gate_report.txt || stop "pilot gate not ALL PASS"
 say "clone joint blob $(git -C $REPO hash-object $C/auspac/model/consumption_joint.mod)"
