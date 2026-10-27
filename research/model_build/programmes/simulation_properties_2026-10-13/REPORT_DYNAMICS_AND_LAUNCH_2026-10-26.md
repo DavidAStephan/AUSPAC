@@ -1,9 +1,10 @@
-<!-- model-sha1: 0b94a2132b132c7b086a3a21e0db281b89e0f399 | written: 2026-10-26, updated 2026-10-27 (§3a, §5, §7) -->
+<!-- model-sha1: 1f2de835049319e683d21eade28b7355e56961e7 | written: 2026-10-26, updated 2026-10-27 (§3a, §5, §7; evening: §3b, §1 note, §5, §7, §8) -->
 # Dynamics programme and launch-path repairs — report, 25–27 October 2026
 
-**Record at the end:** joint model blob `0b94a2132b13`, landing battery **SPLD5AL1** (NO KILL, 27 October), Amendments 43–46 to the production-ready
-declaration. Register entries §1.-1000 to §1.-1035. Every step was pre-registered, committed and pushed. The 26 October version of this report ended
-at the phase close SPMC3 (record SPLD3AL1); §3a and the updated §5 and §7 add the 27 October work (R345–R347, SP.DY2b, SP.LD4, SP.LD5a).
+**Record at the end:** joint model blob `1f2de8350493`, landing battery **SPNKL1** (NO KILL, 27 October evening), Amendments 43–48 to the
+production-ready declaration. Register entries §1.-1000 to §1.-1048. Every step was pre-registered, committed and pushed. The 26 October version of
+this report ended at the phase close SPMC3 (record SPLD3AL1); §3a adds the 27 October launch work (R345–R347, SP.DY2b, SP.LD4, SP.LD5a; record
+SPLD5AL1, `0b94a2132b13`) and §3b the 27 October data-history work (R348–R353: the re-audit, SP.H5F-b, batches SP.D and SP.NK; record SPNKL1).
 
 ## 1. Summary
 
@@ -22,6 +23,9 @@ at the phase close SPMC3 (record SPLD3AL1); §3a and the updated §5 and §7 add
 | Launch export / non-fuel import price inflation | +4.4 / +4.5 %/q | **≈ +1.0 / +1.1** (SP.LD5a) |
 | D0 standing long-run rows | 8 | **12** (none new; MCE slow capital mode, R322) |
 | D2 class cells inside (R0 / MCE / HY) | 25 / 23 / 24 | **25 / 23 / 24** (26 / 23 / 25 at SPLD3AL1; SP.LD5a moved world-demand exports out) |
+
+The table compares SPH2AR5L1 with SPLD5AL1. The data-history work after it (§3b) moved the record again: YUP −0.062 → **−0.084**; monetary
+unemployment **+0.078 / +0.100 / +0.098**, GDP **−0.277 / −0.332 / −0.349**; D0 **13** standing (none new); D2 **24 / 23 / 23**.
 
 Four model changes landed: one to the employment block's belief companion (SP.DY1a), and three to the baseline's launch construction (SP.LD2a,
 SP.LD3a, SP.LD5a). No estimate was overridden and no data history reverted. Three dynamics findings closed by disclosure (43–45) and one earlier
@@ -94,6 +98,40 @@ the shock now hits a baseline whose A$ is not already falling. The sector probe,
 after the battery. The forward-regime solver did more but shorter solves (same 466 failed sub-steps; the step ran in half
 the time of SPLD3AL1's).
 
+## 3b. 27 October, afternoon: the model's histories on actual data (R348–R353)
+
+**R348** asked whether any history in the model was still not data. **The re-audit** (`AUDIT_SP_HISTORY_REAUDIT_2026-10-27.md`, read-only) found every
+headline expenditure, labour, price, rate and tax history already data, and twelve items no ruling or audit row covered: the sector output gaps
+(law histories; the measured cycle sat in add-factors), the twelve belief states (zero on history), mining capital (never anchored to the ABS stock),
+the wage gap, non-market wages, core CPI and rents (proxies), four financial/fiscal laws, the commodity gap, and four low items. The principal also
+reopened **SP.H5F-b**: "load the nominal TWI from data, we can't use a model equation for something so easily obtained".
+
+| row | what went on data | result |
+|---|---|---|
+| **SP.H5F-b** (R348, R350) | the nominal TWI and the trading-partner price behind the real TWI (de-drifted) | W3e — the October parking reason — cleared; failed its launch trigger (consumption −1.7 %, GDP −1.2 % at Q4 against the control; YUP −0.062 → −0.094) and tipped one long-run row by a hair (R0 wage-gap row −0.052 against 0.05). **R350: land it, disclose both.** |
+| **batch SP.D** (R349) | mining capital on the ABS stock at all 33 benchmarks; the wage gap as its law defines it; non-market wages on the public-sector WPI; core CPI and CPI rents from the CPI components (a new rent identity); housing turnover; the commodity gap | every bar met. The bond gap, saving gap, expected capital gain and resource-revenue rule have no quarterly data concept and are disclosed as constructions. Landing battery **SPDL1: NO KILL**; the MCE slow capital mode shrank (non-mining capital −0.026 → −0.020 at Q200). |
+| **batch SP.NK** (R351–R353) | the belief states on their gaps' data (insulation unchanged — history only); the sector output gaps on the HP cycle of output less capacity (two new residuals keep the GDP adding-up exact); the capital stocks equal the ABS stocks at every June benchmark, with the implied mining stock positive throughout | the re-anchored stocks moved potential, and the hours-per-worker slope fell to t 1.93 against R89's 1.96 bar (bisected to the stocks alone); **R353: calibrated at the data's point estimate 0.0913, disclosed.** Launch opens above the SP.D record (GDP +0.15..+0.17 %, consumption +0.03..+0.13 % over Q1–Q4; YUP −0.086 → −0.084). Landing battery **SPNKL1: NO KILL** (below). |
+
+**R349 — lean batteries.** The principal asked for the smallest informative battery. A batch is now one clone chain with no separate control
+pilot (the previous clone's launch log is the control), one recalibration with Check RC still judged, its rows Tier-0'd separately and screened
+together (bisect only on failure), and one landing battery per batch. No wall was dropped. A chain takes about 33 minutes, against 64 before.
+
+**SPNKL1** (§1.-1048, Amendment 48). D0 13 standing, none new: the twelve of SPDL1 plus the MCE GDP row after a temporary inflation-target shock,
+inside tolerance at T (−0.0017 against 0.01) but still moving by 0.0107 over its last 40 quarters (R96 family: disclosed, pinned open). D1, D2′, D3,
+D4 (disclosure), D5 PASS. D2 24 / 23 / 23: the R0 permanent terms-of-trade policy-rate cell slips below its band (0.114 against 0.12). The same arm's R0
+GDP cell is now 2.03 × its band edge (+0.711 against 0.33..0.35), which is new beyond 2×. That is a disclosure, not a kill: the cell is below the 3×
+plausibility bar, and production (+0.753) sits outside the band on the same side. Monetary responses move ≤ 0.002. The sector probe passes, and the
+mining share's rise on a permanent terms-of-trade gain is +1.72 pp (was +1.96).
+The eight landing examples pass their walls. Against SPDL1, the comparator sentinel's largest moves are on the sustained +1 % productivity arm
+(the wage-inflation peak 5.20 → 5.39 pp annualised, nominal wages +1.52 → +1.58 %, dwellings +1.53 → +1.59 %) and the import peak on a 10 %
+appreciation (+0.89 → +1.01 %); the productivity arm's levels rise about +0.05 across the board (GDP +1.42 → +1.47 % in MCE); everything else
+moves ≤ 0.05.
+
+**Process.** The tag `SPDL1` had already been used on 14 October; this morning's battery overwrote that tracked marker instead of adding one, and
+Check PP flagged the pin commit — adjudicated, disclosed, and the tag is now checked unused before a battery. One apply-script defect (an assert
+message naming a residual a fiscal build-order control counts) was found by the bisect run and reworded. An agent fetched raw ABS files beyond its
+Tier 0 brief (disclosed, kept as evidence). The first bisect never ran (`timeout` does not exist on macOS) and was re-run as full background pilots.
+
 ## 4. Impacts and costs
 
 - **Shock responses** move only through labour (SP.DY1a) and, slightly, through the baseline's composition (SP.LD2a/LD3a: permanent terms-of-trade
@@ -111,7 +149,9 @@ the time of SPLD3AL1's).
 R333 (programme), R334 (more Tier 0), R335 (build SP.DY1a), R336 (fixed-rate share), R337 (scope wealth), R338 (disclose DY2), R339 (disclose DY3),
 R340 (disclose DY4, batch close), R341 (re-centre import constant), R342 (attribute the dive), R343 (re-base the non-fuel star) — the principal's.
 R344 (SP.LD3a, fuel excluded) was taken provisionally under the overnight delegation and **confirmed by the principal as R345**. R346 (hold the
-launch exchange rate) and R347 (the decaying hold, 0.92/q) — the principal's.
+launch exchange rate) and R347 (the decaying hold, 0.92/q) — the principal's. R348 (re-audit; SP.H5F-b reopened), R349 (batch SP.D, lean
+batteries), R350 (land SP.H5F-b, disclose both), R351 (N2, N1, then the stocks), R352 (the three designs), R353 (calibrate SP.C1's slope) — the
+principal's.
 
 ## 6. Process record (all in the register)
 
@@ -136,11 +176,17 @@ Against the euro-area PAC family (GDP extremum within 40 quarters, R0 / HY / MCE
 3. ~~Export and non-fuel import launch jumps~~ — attributed (SP.LD4: the projected A$ depreciation) and fixed (SP.LD5a). The SP.LD5a landing is provisional under R284 and cited by no phase close yet; the next phase close cites SPLD5AL1.
 4. **The MCE slow capital mode** after a temporary inflation-target shock grew (non-mining capital −0.026 at Q200); inside R322's family, but the trend of the last two landings is worth watching.
 5. **SP.DY2b** was tested and stopped at its bar (t −1.69 against |t| ≥ 2); adopting the cost-of-equity valuation as a calibration (it fits slightly better) is the principal's choice.
+6. **Provisional landings.** SP.LD5a, SP.H5F-b, batch SP.D and batch SP.NK are landed under R284 and cited by no phase close yet.
+7. **From the data-history work:** the resource-revenue rule's twin launch leg (−0.03 into transfers); the non-market output-gap law's history
+   (adjacent to N1); the non-market response coefficient on the measured cycle (−0.248 against +0.12 before); capital-stock candidate C (an identity)
+   and a depreciation recalibration; and a guard gap — Check RC hashes only the joint `.mod`, so a history-only row reads a stale calibration as
+   fresh (the chains always recalibrate; a guard fix is owed).
 
 **Housekeeping:** seventeen of the eighteen example reports carry disclosure 42's previous comparator wording (edited while the examples ran; the count check is unaffected) — they refresh at the next landing. The Mac must stay awake for long runs (lid open, or `sudo pmset -a disablesleep 1`): `caffeinate -i` does not prevent lid-closed sleep, and the overnight runs lost about nine hours to it.
 
 ## 8. Where to look
 
-PREREG_SP_DY1/DY1a/DY2/DY2b/DY3/DY4/IMPC/LD2/LD2a/LD3/LD4/LD5a.md and `evidence/sp_*` in this folder; SCOPE_SP_DY2_WEALTH.md;
-`auspac/scenario/DISCLOSURES.txt` lines 1, 4, 28, 43–45; `auspac/FORECASTING_MODE.md` (the launch section); the register
-`research/open project issues.md` §1.-1000..-1035; `PRODUCTION_READY_DECLARATION_v3.md` Amendments 43–46.
+PREREG_SP_DY1/DY1a/DY2/DY2b/DY3/DY4/IMPC/LD2/LD2a/LD3/LD4/LD5a/H5F/D/NK.md and `evidence/sp_*` in this folder; SCOPE_SP_DY2_WEALTH.md;
+AUDIT_SP_HISTORY_REAUDIT_2026-10-27.md; SCOPE_SP_D_N3_N8/N4_N6/N7.md, SCOPE_SP_N2_BELIEF_STATES.md, SCOPE_SP_N1_SECTOR_GAPS.md,
+SCOPE_SP_K_CAPITAL_STOCKS.md; `auspac/scenario/DISCLOSURES.txt` lines 1, 4, 28, 43–45; `auspac/FORECASTING_MODE.md` (the launch section); the
+register `research/open project issues.md` §1.-1000..-1048; `PRODUCTION_READY_DECLARATION_v3.md` Amendments 43–48.

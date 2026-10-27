@@ -1004,3 +1004,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** YUP −0.062 → −0.086; the forecast opens weaker (consumption ≈ −1.1 % by Q4 against the pre-row record); shock responses move ≤ 0.01–0.05 except the external arms (terms of trade GDP −0.03..−0.04; appreciation consumption trough smaller); the MCE slow capital mode smaller.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 48 — 2026-10-27: THE BELIEF STATES, THE SECTOR OUTPUT GAPS AND THE CAPITAL STOCKS ON ACTUAL DATA (BATCH SP.NK, R351–R353); THE RECORD IS SPNKL1 (register §1.-1042..-1048)
+
+**What changed.** The twelve belief states carry their own gaps' data histories (history only; the insulated companion is unchanged); the sector output gaps carry the measured sector cycle (HP cycle of output less capacity), with two residuals (res_AU_QM_GAP, res_AU_NMKS) keeping the GDP adding-up exact; the business, dwellings and non-mining capital stocks equal the published ABS stocks at every June benchmark (the implied mining stock positive throughout); the hours-per-worker slope, t 1.93 on the re-anchored stocks, is calibrated at the data's point estimate 0.0913 (R353). Joint 1f2de8350493; 188 exogenous.
+
+**Evidence.** Clone chain (R349 lean) pilot ALL PASS with every in-pilot control; screen PASS; landing battery SPNKL1 NO KILL; the eight landing examples WALLS PASS; Check SEC PASS.
+
+**Effects.** YUP −0.086 → −0.084; the launch opens slightly higher (GDP +0.15..+0.17 %, consumption +0.03..+0.13 % over Q1–Q4); monetary responses move ≤ 0.002; the R0 permanent terms-of-trade GDP cell reaches 2.03 × its band edge and its policy-rate cell slips just below its band (both disclosed); the productivity arm's wage response rises slightly.
+
+**Verdict.** Amendment 10's verdict stands.
