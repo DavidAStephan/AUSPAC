@@ -994,3 +994,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** Export and non-fuel import launch inflation ≈ +1 %/q (was ≈ +4.5); exports dip ≈ 1 % and GDP ≈ 0.3 % in the projection's second quarter. Shock responses shrink slightly through the baseline's trade composition (monetary GDP 2–3 %; the 10 % appreciation's trade responses 8–16 %).
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 47 — 2026-10-27: THE NOMINAL EXCHANGE RATE AND SIX MORE HISTORIES ON ACTUAL DATA (SP.H5F-b, R348/R350; BATCH SP.D, R349); THE RECORD IS SPDL1 (register §1.-1036..-1044)
+
+**What changed.** The nominal TWI and the foreign competitor price; mining capital (the ABS 5204 stock), the wage gap as its law defines it, non-market wages (public-sector WPI), core CPI and CPI rents (a new rent identity), housing turnover (ABS 6432), the commodity gap (its identity) — all on data; re-estimated coefficients follow (mining commodity elasticity 1.27 → 1.05; import-price coefficient 1.14 → 0.93). Two residuals and one identity added (joint 7081edc06668).
+
+**Evidence.** Both rows screened (W3e TRUE — SP.H5F-b's October blocker cleared); SP.H5F-b failed its launch trigger and one knife-edge LR row and was landed by the principal's ruling R350 with both disclosed; SP.D met every bar; landing battery SPDL1 NO KILL; the eight landing examples WALLS PASS.
+
+**Effects.** YUP −0.062 → −0.086; the forecast opens weaker (consumption ≈ −1.1 % by Q4 against the pre-row record); shock responses move ≤ 0.01–0.05 except the external arms (terms of trade GDP −0.03..−0.04; appreciation consumption trough smaller); the MCE slow capital mode smaller.
+
+**Verdict.** Amendment 10's verdict stands.

@@ -493,3 +493,9 @@ SCOPED   auspac/blocks/employment.m|AU_L_TARGET|833ea6531d      # was employment
 SCOPED   auspac/blocks/employment.mod|AU_DLN_L3|8199b0c26c      # was employment.mod|AU_DLN_N3: the same sentence in the block model; re-verified.
 TRUE     auspac/data/build_dbase.m|AU_PCOM_L|b5b7ebfc32      # ROW SP.H5 (§1.-920): AU_PCOM_L's law (mining.mod) is AU_PCOM_L = AU_PCOM_L(-1) + AU_DPCOM - au_lambda_pcom*(AU_PCOM_L(-1) - AU_PCOM_BAR(-1)), no inflation term: a REAL price; verified 2026-10-20
 TRUE     auspac/data/build_sector_layer.m|AU_P_QNM_L|269826a2a0      # ROW SP.H2b (register §1.-926): VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_AG)/100) -- the farm price IS the market price plus the time-varying add-factor (identities model.inc); verified 2026-10-20
+SCOPED   auspac/blocks/prices.m|AU_PIBAR|954c3aeae2      # ROW SP.DN4 (§1.-1038/-1041): "res_AU_PIW_GAP is absent or zero" is about the RESIDUAL of the history identity, not AU_PIBAR's drivers.
+SCOPED   auspac/blocks/prices.m|AU_PIW_GAP|954c3aeae2      # ROW SP.DN4: the same sentence -- the law's residual on history is zero by construction; AU_PIW_GAP keeps its live drivers (AU_W, AU_PROD_LAB, AU_PIBAR).
+SCOPED   auspac/blocks/prices.m|AU_PROD_LAB|954c3aeae2      # ROW SP.DN4: the same sentence; nothing claimed about AU_PROD_LAB's drivers.
+SCOPED   auspac/blocks/prices.m|AU_W|954c3aeae2      # ROW SP.DN4: the same sentence; nothing claimed about AU_W's drivers.
+SCOPED   auspac/blocks/prices.m|AU_E_L|811af5bc17      # ROW SP.H5F-b (§1.-931/-1040): "the law has no drift" is about the AU_E_L law's deterministic TREND (none), not its drivers (AU_S_GAP, AU_S_BAR, the PPP leg).
+SCOPED   auspac/blocks/prices.m|AU_PCM_AUD_L|811af5bc17      # ROW SP.H5F-b: the same sentence; nothing claimed about AU_PCM_AUD_L's drivers.
