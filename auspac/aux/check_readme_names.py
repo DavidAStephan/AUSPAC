@@ -30,8 +30,6 @@ for tok in re.findall(r'`([^`]+)`', txt):
         continue
     if ENV.match(t) or CHECK.match(t) or t in names or t in DYNARE or t in SHELLFN: continue
     if '<block>' in t and os.path.isdir(os.path.join(A, t.split('<block>')[0].rstrip('/'))): continue
-    p = t.split('/')[0] if False else t
-    cand = re.sub(r'<[^>]+>', 'X', t)
     if os.path.exists(os.path.join(ROOT, t)) or os.path.exists(os.path.join(A, t)) or os.path.basename(t) in basenames: continue
     if any(ch in t for ch in '<*') and (os.path.exists(os.path.join(A, os.path.dirname(t))) or os.path.exists(os.path.join(ROOT, os.path.dirname(t)))): continue
     if t.startswith(('AU_', 'au_', 'res_', 'h_pac_')) and any(n.startswith(t.rstrip('*')) for n in names): continue

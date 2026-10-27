@@ -11,5 +11,6 @@ export AUSPAC_MATLAB="${AUSPAC_MATLAB:-/Applications/MATLAB_R2026a.app/bin/matla
 export AUSPAC_DYNARE="${AUSPAC_DYNARE:-/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab}"
 unset _here
 # portable helpers for the two macOS-only calls the runners used (DB7.1): keep the machine awake if the tool exists; a file's mtime.
-auspac_keepawake() { command -v caffeinate >/dev/null 2>&1 && caffeinate -i -w $$ & }
+# ROW RV0.4 (2026-10-27): -dims, not -i: '-i' alone does not hold a lid-closed or display sleep (memory: lid-closed sleep, 10-26).
+auspac_keepawake() { command -v caffeinate >/dev/null 2>&1 && caffeinate -dims -w $$ & }
 auspac_mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }

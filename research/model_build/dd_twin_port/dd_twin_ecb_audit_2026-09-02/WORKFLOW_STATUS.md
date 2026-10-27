@@ -701,3 +701,30 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | SP.P3 | the core price's history = the market GVA deflator (R267, R272) | LANDED | SPP6BL1 | §1.-891..-908 | 2026-10-18 | with SP.P6/P6b; the DFD proxy retired; Amendment 27 |
 | SP.P4 | the price speeds estimated on the VA history (EC 0.08, L1 0) | RULED | — | §1.-893..-898 | 2026-10-18 | killed D0+D3 (SPP4L1), reverted (R271); ported speeds kept, disclosed |
 | SP.P6 | the exchange rate's history = the real TWI (F15); au_s_pi 0 → calibrated 0.2 (R273, R275) | LANDED | SPP6BL1 | §1.-899..-908 | 2026-10-18 | audit H1/H6 closed; Amendment 27 |
+
+## Phase RV — the 2026-10-27 deep review's fixes (2026-10-27; plan research/model_build/programmes/review_fixes_workflow_2026-10-27/WORKFLOW_REVIEW_FIXES.md, review research/audits_reviews/codebase_irf_review_2026-10-27/REVIEW.md; register §1.-1049+; rulings RVQ1–RVQ15 taken PROVISIONALLY under the principal's overnight delegation)
+
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| RV0 | text, guards and instruments outside the identity key: unit classes, disclosures (count kept at 45), register header, doc/doc fixes, Checks UP/DN/RH | RULED | — | §1.-1049 | 2026-10-27 | RULED (document; no model change; key = SPNKL1, no battery owed). Key-touching text edits moved to RV1 |
+| RV1.1 | battery tag guard in run_step.sh / run_step_fast.sh | RULED | — | §1.-1049 | 2026-10-27 | RULED (process; runners are outside the key); refuses an empty or used tag unless TAG_FORCE=1 |
+| RV1.2 | E4: financial.m vacuous fixed-point assert | OPEN | — | §1.-1049 | 2026-10-27 | reduced screen; batch RV1 |
+| RV1.3 | E6: forward UIP PV terminal after RI.B | OPEN | — | §1.-1049 | 2026-10-27 | measure the T+1 wedge first |
+| RV1.4 | I9: MCE reference path with the wage slack | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0, then RVQ4 |
+| RV1.5 | I11: PF cache key; equivalence battery solver pairing | OPEN | — | §1.-1049 | 2026-10-27 | FB.1 equality control |
+| RV1.6 | I12: baseline decay-exponent convention | OPEN | — | §1.-1049 | 2026-10-27 | T0 |
+| RV1.7 | keyed text edits carried from RV0 (builder/baseline comments, block labels and provenance tags, fiscal.mod duplicates, generated include headers, class-table window) | OPEN | — | §1.-1049 | 2026-10-27 | rides batch RV1's screen and landing |
+| RV2.1 | E1: A$ commodity price and AU_S_BAR (RVQ1) | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
+| RV2.2 | E2/E3: inherited /100 on US objects (RVQ2) | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
+| RV2.3 | E7/E8: AU_YHAT_NM mining trend; AU_KB depreciation | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
+| RV2.4 | S1/S3/S5/I8 small forms | OPEN | — | §1.-1049 | 2026-10-27 | batch B |
+| RV2.5 | I2/I3/I4 regime asymmetries (RVQ5–RVQ7) | OPEN | — | §1.-1049 | 2026-10-27 | batch B/C |
+| RV2.6 | I5/I6/S4 dead laws, parameters and states (RVQ8) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |
+| RV2.7 | I7 consumption target timing (RVQ9) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |
+| RV3.1 | term-premium exchange-rate leg (RVQ10) | OPEN | — | §1.-1049 | 2026-10-27 | carries row 8.3's test |
+| RV3.2 | monetary real side vs AU peers; forward 10-year (RVQ11) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
+| RV3.3 | world demand long run (RVQ12) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
+| RV3.4 | oil real side (RVQ13) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0; §4 4.12 parked |
+| RV3.5 | FX pass-through (RVQ14) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0; §4 4.8 parked |
+| RV3.6 | MCE consumption on sustained G (RVQ15) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
+| RV4 | phase close (T3) | OPEN | — | §1.-1049 | 2026-10-27 | left to the principal |

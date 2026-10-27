@@ -74,7 +74,7 @@ CORE = [
     ('b_s_gap_lag', 'AU_S_GAP_LAG',  'percent'),
     ('b_g_gap',     'AU_G_GAP',      'fraction'),
     ('b_yhat_us',   'AU_YHAT_US',    'percent'),   # AUSPAC class; production's b_yhat_us is FRACTION -> /100 bridges below
-    ('dln_pcom',    'AU_DPCOM',      'percent'),
+    ('dln_pcom',    'AU_DPCOM',      'fraction'),  # RV1.7: AUSPAC's AU_DPCOM is a log-difference (FRACTION); every reader bridges 100*AU_DPCOM
     ('pibar_au',    'AU_PIBAR',      'percent'),
     # ⭑⭑⭑ M4 STEP B. pi_m was a BLOCKED row and ITS REASON WAS MISCLASSIFIED: it cited
     # au_pac.mod:3056, the LIVE import-price law (a two-way weighted composite), for a row this

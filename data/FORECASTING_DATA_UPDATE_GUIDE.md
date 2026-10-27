@@ -1,5 +1,10 @@
 # AU-PAC Forecasting-Vintage Update Guide
 
+> ⚠ **ARCHIVED MODEL'S WORKFLOW (banner added 2026-10-27, row RV0.3, register §1.-1049).** Everything below drives the frozen ll
+> reference in `archive/` (`run_forecast`, `forecast_currentvintage`, `forecast_optcontrol`), which production no longer runs (CLAUDE.md).
+> The production forecasting mode is `auspac/FORECASTING_MODE.md`; the quarterly vintage update is `auspac/QUARTERLY_UPDATE_PROCEDURE.md`.
+> The per-series sourcing notes (where each observable comes from, its transform and its gotchas) remain a useful reference.
+
 **Purpose.** The single go-to for refreshing the **forecast inputs** to a new quarter. Documents every
 forecast observable, its file/column, *exactly* where the data comes from (with the source that actually
 works as of 2026-06-28), the transform, the known gotchas, and the update → rebuild → forecast workflow.
@@ -204,7 +209,7 @@ the `fredgraph.csv` download is blocked to automated fetches (use a browser / th
    mode 1b" below).
 4. **Forecast:** `matlab -sd archive -batch "run_forecast"` (or `forecast_currentvintage` for the
    self-pulled current-vintage variant). Output: `archive/forecast/forecast_round.txt` /
-   `archive/forecast/forecast_currentvintage.txt`.
+   `archive/forecast/forecast_currentvintage.txt` (not in the tree since the archive move; the script writes it when run).
 
 **Worked example (2026Q1):** `archive/forecast/forecast_currentvintage.m` does steps 1–4 end-to-end from self-pulled
 RBA/ABS data, with the Hamilton output gap and US/national-accounts/wages imputed — read it as the

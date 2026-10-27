@@ -26,7 +26,7 @@ teardown after writing everything.
    definitions as the published IRF table, plus nominal GDP, NFA/GDP, the government debt gap, the trade balance, hours, participation,
    employment and the output gap), `bands.csv` when asked, and `report.txt`.
 
-## The spec (JSON; every field required)
+## The spec (JSON; every field in the table is required unless marked optional)
 
 | field | meaning |
 |---|---|
@@ -39,6 +39,9 @@ teardown after writing everything.
 | `legs` | list of `{var, instrument, mode, path, window}`; `mode` `delta` (on the baseline) or `level`; `window` [first, last] quarter after launch |
 | `bands` | `none` \| `residual` \| `parameter` \| `both` (DIAGNOSTIC, never a wall) |
 | `draws`, `seed` | band draws and the RNG seed |
+| `credibility` | optional, forward regimes only: `announced` (default) \| `surprise` \| a number c in (0,1); see below |
+| `tool` | optional: `optcontrol` routes the spec to `optcontrol_run.m` (its own required fields are listed under optimal control) |
+| `description` | optional free text, printed in the report header, never parsed |
 
 Units are the variable's own: the policy-rate gap `AU_I_GAP` is %/q (0.25 = +100 bp annualised); the exchange-rate gap `AU_S_GAP` is
 percent, negative = appreciation; commodity prices `AU_PCOM_L` and world demand `AU_WDR_L` are logs (0.10 = +10 %); government
@@ -55,7 +58,7 @@ leg's impact derivative and steps by it (R181, register §1.-726), so `res_AU_G`
 
 ## The two example tiers (row DB0.5, 2026-10-07; `auspac/BATTERY_TIERS.md` §4)
 
-- **Landing set** `specs/EXAMPLE_*.json` (six: three R0, two MCE, one HY), all `bands: none`, about 15 min in all. Check SCN S3
+- **Landing set** `specs/EXAMPLE_*.json` (R0, MCE and HY; list the folder for the current set -- three R0, four MCE, one HY on 2026-10-27), all `bands: none`, about 15 min in all. Check SCN S3
   requires their reports on the LIVE model, so every landing re-runs them (`for s in auspac/scenario/specs/EXAMPLE_*.json; do zsh
   auspac/scenario/run_scenario.sh $s; done`).
 - **Phase set** `specs/PHASE_EXAMPLE_*_bands.json` (the three R0 examples with their 60-draw residual and parameter bands, about

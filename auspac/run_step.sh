@@ -2,8 +2,8 @@
 source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # ROW DB7.1: the one config file (AUSPAC_MATLAB, AUSPAC_DYNARE, AUSPAC_ROOT)
 # run_step.sh <Pnn> — the full non-sealed step sequence under REORDER_RULE_R3:
 #   chain (run_pilot) -> PF battery -> RB3A -> AUSPAC-object export (the three parity legs
-#   retired at P0.1, §1.-580). One MATLAB at a time. Logs in auspac/<Pnn>_*.log;
-#   a done-token in auspac/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
+#   retired at P0.1, §1.-580). One MATLAB at a time. Logs in auspac/ledger/logs/<Pnn>_*.log;
+#   a done-token in auspac/ledger/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
 S=$1
 mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live here, not at the top of auspac/
 M=$AUSPAC_MATLAB
@@ -11,6 +11,14 @@ M=$AUSPAC_MATLAB
 # `cd $AUSPAC_ROOT` made a clean-checkout battery silently run
 # against the MAIN tree, which is exactly the defect the clean-checkout leg exists to catch.
 cd "$(dirname "$0")/.."
+# ROW RV1.1 (2026-10-27, register §1.-1049): THE TAG GUARD. A battery tag must be UNUSED (memory: SPDL1 reused a 10-14 tag and
+#   overwrote a tracked .done; Check PP then failed). Refuse an empty tag and any tag whose token exists, tracked or on disk, unless
+#   TAG_FORCE=1 says the overwrite is deliberate. Placed before the rm so nothing is deleted on a refusal.
+if [ -z "$S" ]; then echo "TAG REFUSED: no tag given (usage: $0 <TAG>)"; exit 2; fi
+if [ -e "auspac/ledger/$S.done" ] || git ls-files --error-unmatch "auspac/ledger/$S.done" >/dev/null 2>&1; then
+  if [ "${TAG_FORCE:-0}" != 1 ]; then echo "TAG REFUSED: auspac/ledger/$S.done already exists -- a battery tag must be UNUSED; choose a new tag (TAG_FORCE=1 overwrites deliberately)"; exit 2; fi
+  echo "TAG_FORCE=1: overwriting auspac/ledger/$S.done deliberately"
+fi
 rm -f auspac/ledger/$S.done
 $M -batch "run('auspac/run_pilot.m')"                    > auspac/ledger/logs/${S}_pilot.log 2>&1
 $M -batch "run('auspac/probes/run_pf_battery.m')"        > auspac/ledger/logs/${S}_pf.log 2>&1

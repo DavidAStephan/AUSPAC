@@ -51,7 +51,7 @@ perfect foresight (MCE: all expectations model-consistent; HY: financial markets
 **One scenario.** From the repository root: `zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/EXAMPLE_policy_rate.json`,
 then read the first line of `auspac/scenario/out/EXAMPLE_policy_rate/report.txt` (`SCENARIO …: WALLS PASS` is the verdict). A spec is a
 JSON file naming the regime (R0, MCE or HY), the horizon and the conditioned paths ("legs": a variable, the residual that moves it, a
-mode and a path); the six `EXAMPLE_*.json` specs are templates (`auspac/scenario/README.md`).
+mode and a path); the `EXAMPLE_*.json` specs are templates (`auspac/scenario/README.md`).
 
 **Five words used below.** *Host*: one behavioural equation of the kind above. *Target*: what a host error-corrects to (a level built
 from trends and gaps). *Belief VAR*: the small auxiliary vector autoregression whose forecasts give each host its expectation term;

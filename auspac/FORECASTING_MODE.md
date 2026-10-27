@@ -11,7 +11,7 @@ ECB-MC's operational mode, reproduced in the backward (R0) AUSPAC:
 1. **Invert residuals on history.** `parity/auspac_baseline.m` calibrates every equation's residual so AUSPAC reproduces the data
    exactly to the last observed quarter.
 2. **Carry add-factors forward.** ⚠ CORRECTED 2026-09-25 (register §1.-598): the live default is `res_carry = 'rebase'`
-   (`parity/auspac_baseline.m:272`, since ROW N1.6d / R74(a), 2026-09-21) — the CLOSED baseline, add-factors rebased at the launch
+   (`parity/auspac_baseline.m:280`, since ROW N1.6d / R74(a), 2026-09-21) — the CLOSED baseline, add-factors rebased at the launch
    distance and the steady-state scalars (YUP, NADD, MUP) READ from `parity/rebase_calibration.txt` (Check RC). [superseded] "The default
    `res_carry = 'hosts'` holds the PAC hosts' residuals at their recent average"
    (`res_window`, `res_decay`, both READ back from `auspac_baseline`'s fifth output `desc`, never typed). `'none'` is the pure-model
@@ -33,7 +33,7 @@ it for the policy-rate gap (`res_AU_I_GAP`, 100 bp annualised above the uncondit
 | S3 | only the named residual moved, and only inside the window |
 | S4 | the conditioned run's GDP and CPI differ from the unconditional run and are finite |
 
-Run from the repo root: `matlab -batch "run('auspac/probes/forecast_mode_smoke.m')"`.
+Run from the repo root: `$AUSPAC_MATLAB -batch "run('auspac/probes/forecast_mode_smoke.m')"`.
 
 ### Scenarios (row DH6, register §1.-675)
 
@@ -107,4 +107,4 @@ fixed-parameter tier shows the same signature at every origin (GDP year-ended h 
   (a pure integrator, `theta_dem = 0`, locked) parks at a large non-zero level and the unemployment gap parks below NAIRU in the
   projection. A forecast user should read the projection's *level* of those two gaps as an artefact of the carried add-factors, not as
   a forecast of slack; the principal question in §1.-428 is what would change it.
-- **No optimal-control or policy-rule-switching mode** is provided (RDP S11 says so for AUSPAC).
+- **No policy-rule-switching mode** is provided (Check SCN S7 refuses a rule change). Optimal control IS provided since 2026-09-30 (§1.-712): a scenario spec with `"tool": "optcontrol"` (`auspac/scenario/optcontrol_run.m`).

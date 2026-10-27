@@ -60,13 +60,13 @@ This folds in `auspac/QUARTERLY_UPDATE_PROCEDURE.md`, which carries the measured
 
 | step | what | command | time |
 |---|---|---|---|
-| 1 | Add the quarter to the raw sources. ABS for every Australian series, FRED/OECD for foreign. Seven inputs must reach the new quarter (or, for the three user-cost files, the quarter before it): the four launch files `data/manual_data_quarterly.csv`, `data/model_data_quarterly.csv`, `data/wdr_observable_q.csv` and the exchange-rate file, plus `data/mining_investment_quarterly_cvm.csv`, `data/dwelling_data_quarterly.csv`, `data/labour_macro_series.csv`. Compare each new raw table with the old one before swapping it (same series IDs, last date, revision size). | editors and the builders under `data/` | by hand |
+| 1 | Add the quarter to the raw sources. ABS for every Australian series, FRED/OECD for foreign. Eight inputs must reach the new quarter (or, for the three user-cost files, the quarter before it): the four launch files `data/manual_data_quarterly.csv`, `data/model_data_quarterly.csv`, `data/wdr_observable_q.csv` and `data/abs_rba/abs_5206_vol.csv`, the real exchange rate `data/abs_rba/rba_f15_real_exchange.csv` (row SP.P6), plus `data/mining_investment_quarterly_cvm.csv`, `data/dwelling_data_quarterly.csv`, `data/labour_macro_series.csv`. Compare each new raw table with the old one before swapping it (same series IDs, last date, revision size). | editors and the builders under `data/` | by hand |
 | 1b | Rebuild the two hand-maintained inputs with their builders (row DB7.5): the labour series from the refreshed 6202/5204 workbooks, the US gap carried forward on BEA; each prints its diff against the committed file first | `python3 data/build_labour_macro_series.py --write` · `python3 data/build_us_ygap.py --fetch --write` | ~1 min |
 | 2 | The pilot: the data bridge, every block re-estimated, the joint model rebuilt | `$AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > auspac/pilot.log 2>&1` | ~2 min |
 | 3 | Judge the pilot by its log, never by the tracked gate report, which is not rewritten by an aborted run | `grep "PILOT: ABORTED" auspac/pilot.log` prints nothing | — |
 | 4 | Re-calibrate the baseline's steady-state scalars | `zsh auspac/run_unconditional.sh 200` then `python3 auspac/aux/check_rebase_calibration.py` | ~4 min |
 | 5 | Read the adoption decisions: every block report says, per coefficient, ESTIMATED or ported/HELD. If a verdict flipped against the last vintage, the vintage is a model change and needs the full battery (step 7). The one estimate near its threshold is the import EC speed. | `grep -h "ESTIMATED (ROW\|ported (ROW\|HELD" auspac/blocks/*_block_report.txt` | — |
-| 6 | Re-run the seven landing example scenarios so the scenario tool's freshness check passes on the new model | `for s in auspac/scenario/specs/EXAMPLE_*.json; do zsh auspac/scenario/run_scenario.sh $s; done` | ~20 min |
+| 6 | Re-run the landing example scenarios (every `EXAMPLE_*.json`) so the scenario tool's freshness check passes on the new model | `for s in auspac/scenario/specs/EXAMPLE_*.json; do zsh auspac/scenario/run_scenario.sh $s; done` | ~20 min |
 | 7 | To make the vintage the record: the landing battery and its hand acts (section 7) | `zsh auspac/run_step_fast.sh <TAG>` | ~45 min |
 
 A projection-only update (steps 1–6) is about half an hour of machine time. Before step 7, the vintage smoke test (section 9) is the
@@ -79,7 +79,7 @@ rebased at launch (`res_carry` `rebase`, the forecasting-mode convention), trend
 demand) extended at their measured drift, simulated backward. `auspac/FORECASTING_MODE.md` states the convention and its walls; the
 scenario tool builds this baseline itself, so you never run it separately.
 
-**A scenario** is a JSON spec in `auspac/scenario/specs/`. Copy one of the seven `EXAMPLE_*.json` files, change the name and the legs, and run:
+**A scenario** is a JSON spec in `auspac/scenario/specs/`. Copy one of the `EXAMPLE_*.json` files, change the name and the legs, and run:
 
 ```sh
 zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/MY_scenario.json
@@ -152,7 +152,7 @@ evidence. The walls:
 - **C-EQ** a partnered one-quarter +100 bp policy path reproduces the model's published eps_i impulse response to 1e-9, in every run:
   the scenario tool and the IRF table are the same model. In the forward regimes **C-CT** adds that the GDP peak equals the published
   cell for the regime.
-- **C-FRESH** the report is newer than the model; **C-RULE** a spec that tries to change the policy rule is refused (the rule is
+- **C-FRESH** the report was rewritten by this run (its mtime is later than the run's start); **C-RULE** a spec that tries to change the policy rule is refused (the rule is
   the model's, not a scenario setting).
 - Optimal control adds BASE, RELRES, MANDATES, FIXPOINT, FEASIBLE, QP, GAIN and FINITE; the header of `auspac/scenario/optcontrol_run.m`
   states each one.
@@ -202,7 +202,7 @@ one verdict line and exits non-zero on any failing or empty guard.
 Nothing in sections 3–5 changes the model. If the model does change (a new vintage made the record, or a model row), the tiers in
 `auspac/BATTERY_TIERS.md` apply. The operator-facing rules:
 
-1. **Ask first whether a battery is owed:** `BATTERY_CHECK_ONLY=1 zsh auspac/run_step_fast.sh X`. The battery key hashes 192 input files;
+1. **Ask first whether a battery is owed:** `BATTERY_CHECK_ONLY=1 zsh auspac/run_step_fast.sh X`. The battery key hashes every input file (`python3 auspac/aux/battery_key.py --count`; 264 on 2026-10-27);
    an identical key owes nothing and prints the token to cite.
 2. **The mini** (`zsh auspac/run_mini.sh <label>`, 4–12 minutes) before any claim about a change: four long-run arms in three regimes.
    It writes no token by design.
@@ -213,7 +213,7 @@ Nothing in sections 3–5 changes the model. If the model does change (a new vin
    --repin`, `python3 auspac/aux/check_lr_neutrality.py --repin`); regenerate the paper's regime and estimates tables
    (`python3 auspac/aux/make_auspac_regime_table.py`, `python3 auspac/aux/make_rdp_estimates_table.py`); re-freeze the parity record
    (`python3 auspac/aux/freeze_parity_record.py --refreeze --register=<entry>`); re-run the sector probe (`zsh auspac/run_sector_probe.sh`);
-   export the model object (`$AUSPAC_MATLAB -batch "addpath('auspac/aux'); export_auspac_model_object"`); re-run the six landing examples;
+   export the model object (`$AUSPAC_MATLAB -batch "addpath('auspac/aux'); export_auspac_model_object"`); re-run the landing examples (every `EXAMPLE_*.json`);
    regenerate the generated documents; then the sweep must read VERDICT PASS.
 5. **The phase close** (record-tier battery with `BATTERY_TIER=close`, the ten `PHASE_*` examples, the full comparator re-run; 5–6 hours):
    once per phase, overnight.
@@ -241,7 +241,7 @@ Nothing in sections 3–5 changes the model. If the model does change (a new vin
 
 ## 9. The vintage smoke test
 
-After the pilot of a new vintage and before any battery (section 3, step 5c):
+After the pilot of a new vintage and before any battery (`QUARTERLY_UPDATE_PROCEDURE.md` step 5c):
 
 ```sh
 zsh auspac/run_vintage_smoke.sh          # about 3 minutes; prints the V1..V4 lines and VINTAGE SMOKE: PASS|FAIL
@@ -266,7 +266,7 @@ pilot aborts in the price layer (register §1.-762) — a vintage that aborts in
 | one MCE scenario | 3–6 min |
 | one HY scenario | 3–9 min |
 | optimal control R0 / MCE / HY | 4 / 8 / 40 min |
-| the six landing examples | 15 min |
+| the landing examples (every `EXAMPLE_*.json`) | 15–20 min |
 | the mini | 4–12 min |
 | the landing battery | 45 min |
 | the record-tier battery | 77 min |

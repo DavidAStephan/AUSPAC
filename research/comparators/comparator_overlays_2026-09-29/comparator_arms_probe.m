@@ -450,6 +450,7 @@ for i = 1:numel(ROWS), fprintf(fc, '%s\n', ROWS{i}); end
 end
 
 function ARMS = arm_table(T, sh, rho_s, rho_tp, ecm_g, L1_g, WIN, rhoB)
+global M_   % ROW RV0.2: read au_taylor_rho for the mon_100bp label
 % every arm: id, shock (schema code), definition, variant, regimes, exo (cellstr), path (T-vector, in the exogenous's own units,
 % multiplied by `scale`, 1 unless normalised), check, and the paper figures it matches (documented in twin_arm_map.csv)
 t = (1:T)'; z = zeros(T,1);
@@ -470,8 +471,12 @@ mk = @(id, shock, def, variant, regimes, exo, path, check) struct('id', id, 'sho
       'neer_win', Inf, 'gpin', false, 'g_target', zeros(T,1), 'extra_exo', {{}}, 'extra_path', zeros(T,1));
 FIS = ' Fiscal rule held: the tax and transfer stabilisers'' feedback zeroed (IR1.2).';
 R3 = {'R0','MCE','HY'};
+% ROW RV0.2 (2026-10-27, register §1.-1049): the rule's smoothing is READ from the compiled model, never typed (a literal 0.953 had
+% survived SP.M9's re-estimate to 0.9615 in every sentinel CSV's shock_definition).
+rho_lbl_ = 'the compiled au_taylor_rho'; ir_ = find(strcmp(M_.param_names, 'au_taylor_rho'), 1);
+if ~isempty(ir_), rho_lbl_ = sprintf('rho %.4f', M_.params(ir_)); end
 ARMS = [
- mk('mon_100bp',            'monetary',       'policy rate +100bp (annualised) one quarter, the auspac''s own rule (rho 0.953) thereafter; belief partner fired; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
+ mk('mon_100bp',            'monetary',       ['policy rate +100bp (annualised) one quarter, the auspac''s own rule (' rho_lbl_ ') thereafter; belief partner fired; everything endogenous'], 'endo', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
  mk('mon_100bp_fxfix',      'monetary',       'policy rate +100bp one quarter, rule on; REAL exchange-rate gap AU_S_GAP exogenised (held at baseline) [label corrected 2026-09-29, MW1.2: the code always held the real gap]', 'fxfix', R3, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')
  mk('mon_m100bp',           'monetary',       'policy rate -100bp (an EASING) one quarter, rule thereafter; everything endogenous', 'endo', R3, [{'res_AU_I_GAP'}, bp], -0.25*imp, 'rate')
  mk('mon_100bp_fiscfix',    'monetary',       ['policy rate +100bp one quarter, the auspac''s own rule thereafter; ECB-BASE convention (exogenous fiscal block, PDF p.47-50).' FIS], 'fiscfix', {'R0'}, [{'res_AU_I_GAP'}, bp], 0.25*imp, 'rate')

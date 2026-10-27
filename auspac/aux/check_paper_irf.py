@@ -24,7 +24,7 @@ and a genuinely moved number fails.
 
 Exit 0 = PASS, 1 = FAIL.
 
-Run: python3 archive/aux/check_paper_irf.py
+Run: python3 auspac/aux/check_paper_irf.py   (from the repository root)
 """
 import os, re, sys
 

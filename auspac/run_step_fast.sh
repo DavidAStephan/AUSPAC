@@ -19,8 +19,8 @@ export PF_SETUP_CACHE=1
 rm -rf "$(dirname "$0")/model/pf_setup_cache"
 # run_step.sh <Pnn> — the full non-sealed step sequence under REORDER_RULE_R3:
 #   chain (run_pilot) -> PF battery -> RB3A -> AUSPAC-object export (the three parity legs
-#   retired at P0.1, §1.-580). One MATLAB at a time. Logs in auspac/<Pnn>_*.log;
-#   a done-token in auspac/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
+#   retired at P0.1, §1.-580). One MATLAB at a time. Logs in auspac/ledger/logs/<Pnn>_*.log;
+#   a done-token in auspac/ledger/<Pnn>.done; tokens summarised at the end. Judge by report tokens.
 S=$1
 mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live here, not at the top of auspac/
 M=$AUSPAC_MATLAB
@@ -30,7 +30,7 @@ M=$AUSPAC_MATLAB
 cd "$(dirname "$0")/.."
 # ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
-#   and a Tier 2 run lost 43 min the same way. caffeinate -i holds an idle-sleep assertion for exactly as long as THIS script lives.
+#   and a Tier 2 run lost 43 min the same way. caffeinate -dims (auspac_keepawake, RV0.4) holds the sleep assertions for exactly as long as THIS script lives.
 auspac_keepawake
 # ⚡ THE IDENTITY GATE (2026-10-07, lean-battery rule; auspac/BATTERY_TIERS.md §2; auspac/aux/battery_key.py). R97 says an identical
 #   model owes no battery, and IR4/IR6 each spent ~55 min on a byte-identical joint because nothing measured identity. The key hashes
@@ -44,6 +44,14 @@ if [ -n "$PREV" ] && [ "${BATTERY_FORCE:-0}" != 1 ]; then
 fi
 echo "BATTERY KEY $KEY ($(python3 auspac/aux/battery_key.py --count) files)${PREV:+ -- FORCED re-run of $PREV}"
 [ "${BATTERY_CHECK_ONLY:-0}" = 1 ] && { echo "battery OWED (no recorded battery has this key); BATTERY_CHECK_ONLY=1 so not run"; exit 0; }
+# ROW RV1.1 (2026-10-27, register §1.-1049): THE TAG GUARD. A battery tag must be UNUSED (memory: SPDL1 reused a 10-14 tag and
+#   overwrote a tracked .done; Check PP then failed). Refuse an empty tag and any tag whose token exists, tracked or on disk, unless
+#   TAG_FORCE=1 says the overwrite is deliberate. Placed before the rm so nothing is deleted on a refusal.
+if [ -z "$S" ]; then echo "TAG REFUSED: no tag given (usage: $0 <TAG>)"; exit 2; fi
+if [ -e "auspac/ledger/$S.done" ] || git ls-files --error-unmatch "auspac/ledger/$S.done" >/dev/null 2>&1; then
+  if [ "${TAG_FORCE:-0}" != 1 ]; then echo "TAG REFUSED: auspac/ledger/$S.done already exists -- a battery tag must be UNUSED; choose a new tag (TAG_FORCE=1 overwrites deliberately)"; exit 2; fi
+  echo "TAG_FORCE=1: overwriting auspac/ledger/$S.done deliberately"
+fi
 rm -f auspac/ledger/$S.done
 $M -batch "run('auspac/run_pilot.m')"                    > auspac/ledger/logs/${S}_pilot.log 2>&1
 $M -batch "run('auspac/probes/run_pf_battery.m')"        > auspac/ledger/logs/${S}_pf.log 2>&1

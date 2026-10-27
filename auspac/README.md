@@ -8,7 +8,7 @@ be this README is `README_BUILD_HISTORY.md`, kept verbatim. What the model is NO
 
 ## 1. Do one thing
 
-| you want to | run (from the repository root) | judge by |
+| you want to | run (from the repository root unless the row says otherwise) | judge by |
 |---|---|---|
 | look up a parameter, variable or dimension | `python3 aux/model_facts.py <name>` (from `auspac/`), `--like`, `--check`, `--stamp` | prints FRESH / STALE against `model/consumption_joint.mod` |
 | run a scenario in R0, MCE or HY | `zsh auspac/scenario/run_scenario.sh auspac/scenario/specs/EXAMPLE_policy_rate.json` | first line of `scenario/out/<name>/report.txt`: `SCENARIO <name>: WALLS PASS` |
@@ -58,8 +58,10 @@ the author's machine as the defaults; set them in your shell to run elsewhere. M
   with `auspac/blocks/`. Call scripts by name with their folder on the path; `run()` changes the working directory.
 - **Judge by the report token and its time stamp, never the exit code.** MATLAB segfaults at teardown after a `-batch` run, success or
   failure; a crashed run leaves the previous report on disk (`run_scenario.sh` proves freshness by mtime, C-FRESH).
-- **Two unit classes.** Percent per quarter (`AU_I_GAP`, `AU_PI_*`, `AU_PQ_NM_CYC`) and fraction (`AU_U_GAP`, `AU_Y_GAP`, `AU_S_GAP`:
-  0.01 = 1 pp); every cross-class coupling carries a visible `/100` or `*100` (Check BR).
+- **Two unit classes.** Percent (`AU_I_GAP`, `AU_PI_*` in %/q; `AU_PQ_NM_CYC`; `AU_U_GAP` in pp, `consumption_joint.mod` `AU_U_GAP = 100*(…)`;
+  `AU_S_GAP` in %, its law bridges `100*AU_PV_I_UIP` and `100*AU_NFA_GDP`) and fraction (log-deviation, 0.01 = 1 %: `AU_Y_GAP`, `AU_YHAT_*`,
+  `AU_DPCOM`, most log levels -- the _L suffix is not a class marker: `AU_E_L`, `AU_PCM_F_L`, `AU_PCM_AUD_L` are percent); every cross-class coupling carries a visible `/100` or `*100` (Check BR). ⚠ Corrected 2026-10-27 (row RV0.1):
+  this line used to put `AU_U_GAP` and `AU_S_GAP` in the fraction class, which is the archived reference's convention for its own u_gap and s_gap.
 - **Batteries by tier** (`BATTERY_TIERS.md`): key first (`aux/battery_key.py`; an identical key owes nothing, R97), Tier 0 and the mini
   while building, the landing battery once per phase, the phase close with the full exhibit sets. No tier removes a wall.
 - **Pins and ratchets** (`aux/*_pin.txt`) are MEASURED or ADJUDICATED (Check PP): a measured pin changes only in a commit that carries

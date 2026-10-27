@@ -47,4 +47,4 @@ elif s5.group(2) != 'PASS' or float(s5.group(1)) >= 1e-12: F.append('S5 DISCREPA
 if F:
     for f in F: print('  ! ' + f)
     print('CHECK SEC: FAIL (%d finding(s))' % len(F)); sys.exit(1)
-print('CHECK SEC: PASS -- adding-up %s $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share %+.3f pp on a permanent terms-of-trade rise (model %s)' % (a.group(1), mining_tot, live[:12]))
+print('CHECK SEC: PASS -- adding-up %s $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share %+.3f pp on a permanent terms-of-trade rise (model md5 %s = mod_sha1 %s)' % (a.group(1), mining_tot, live[:12], hashlib.sha1(b'blob %d\0' % os.path.getsize(mod) + open(mod, 'rb').read()).hexdigest()[:12]))

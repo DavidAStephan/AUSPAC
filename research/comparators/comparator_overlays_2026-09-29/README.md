@@ -190,7 +190,12 @@ and its inflation (`consumption_joint.mod` :2342, :2669, :2681, :2684). No expor
 is expansionary is open: FINDINGS M5, IR2.D1.] An oil shock is not the same object for an energy exporter; the CPI panels are the
 comparable ones.
 
-**Term premium.** FR-BDF: the twin is 3-10 times the paper on GDP (-0.53 / -0.53 / -0.37 against -0.05 / -0.19), the known
+**Term premium.** ⚪ [superseded 2026-10-27, row RV0.2, register §1.-1049: since DB1.4 and SP.DY2 (§1.-1007..-1011) the transmission is a
+tenth of the class, not 3-10 times it. On the SPNKL1 record (sentinel arm `tp_100bp_rho06`, 2026-10-27) GDP is −0.01 / −0.01 / −0.02 (R0 / HY /
+MCE) against ECB-BASE D.7's −0.27, consumption 0.00 against −0.09, and the exchange rate does not move against ECB-BASE's +4 %; FR-BDF 2026
+4.2.1 −0.19 against −0.03 / −0.03 / −0.10; ECB-MC Fig 10 −0.39..−0.54 against −0.05 / −0.05 / −0.17. One channel (the business user
+cost) carries it, and the exchange-rate law has no long-rate leg (DISCLOSURES lines 24 and 43). The sentence that follows is the
+2026-09-29 reading.] FR-BDF: the twin is 3-10 times the paper on GDP (-0.53 / -0.53 / -0.37 against -0.05 / -0.19), the known
 production finding (X4). ECB-BASE D.7: -0.27 / -0.27 / -0.15 against -0.27, on top of it. ECB-MC's four-year version: -0.81 (R0 and
 HY) against -0.4..-0.5, MCE -0.56 inside.
 

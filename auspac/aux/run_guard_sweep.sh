@@ -45,18 +45,22 @@ GUARDS=(
   check_zero_lock            # A
   check_identity_histories   # H  ⭐ ADDED 2026-09-01 (U1). See the header. It was in NO path.
   check_workflow_status      # O  ⭐ ADDED 2026-09-02: the ECB-audit workflow ledger
-  check_unit_bridges         # BR ⭐ ADDED 2026-09-02 (ladder row 0.4): LHS/RHS unit-class bridge
-                             #    products on ported scale coefficients. FAILS BY DESIGN on T1
-                             #    (au_s_pi, OPEN) until ladder row 1.3 lands the x100 bridge.
                              #    (research/model_build/dd_twin_port/dd_twin_ecb_audit_2026-09-02/WORKFLOW_STATUS.md) must
                              #    cite a real battery token and register entry for every LANDED /
                              #    REVERTED / RULED row. A plan kept in prose has no status.
+  check_unit_bridges         # BR ⭐ ADDED 2026-09-02 (ladder row 0.4): LHS/RHS unit-class bridge
+                             #    products on ported scale coefficients. [superseded 2026-10-27, RV0.4: it failed by design on T1
+                             #    (au_s_pi) until ladder row 1.3 landed the x100 bridge; it PASSES on the record.]
   check_provenance_table     # PV-TAB ⭐ ADDED 2026-10-07 (row DB2.1): the parameter provenance table regenerates and its
                              #    UNCLASSIFIED count is a shrink-only ratchet (auspac/aux/provenance_pin.txt).
   check_host_roots           # ROOTS ⭐ ADDED 2026-10-07 (row DB2.3): every PAC host's own roots at the shipped (ec, ar)
                              #    against auspac/aux/host_roots_pin.txt (real->complex crossing or modulus +0.05 = a finding).
   check_paths_live           # PATHS-LIVE ⭐ ADDED 2026-10-07 (row DB7.1): no author-machine path literal in live code
                              #    under auspac/ and data/ (the env file and auspac_paths.m are the two documented defaults).
+  check_unread_params        # UP ⭐ ADDED 2026-10-27 (row RV0.5, register §1.-1049): non-zero parameters no equation of the three generated
+                             #    models reads, ratcheted against auspac/aux/unread_params_pin.txt (the 'built, then unread' class).
+  check_disclosure_numbers   # DN ⭐ ADDED 2026-10-27 (row RV0.5): every {shock/leg/REG} pointer in DISCLOSURES.txt quotes the live class table.
+  check_register_header      # RH ⭐ ADDED 2026-10-27 (row RV0.5): the register's CURRENT STATE block names the live blob or the newest landing.
   check_rulings_index        # RIDX ⭐ ADDED 2026-10-07 (row DB6.6): the rulings index regenerates; its origin count may not fall.
   check_known_limitations    # KL ⭐ ADDED 2026-10-07 (row DB6.3): KNOWN_LIMITATIONS.md regenerates byte-identically.
   check_dd_appendices        # DD-APP ⭐ ADDED 2026-10-09 (row DB6.2, register §1.-777): the RDP's Appendices B-D for the model of record regenerate byte-identically.
@@ -162,8 +166,8 @@ for g in "${GUARDS[@]}"; do
   run_guard "$g" "python3 auspac/aux/$g.py 2>&1 | grep -E '^(CHECK|\[)'"
 done
 
-# ⭐ ADDED 2026-09-29 (register §1.-695): CHECK FZ -- the feature reference archive/au_pac.mod is FROZEN. It lives in archive/aux
-#    beside the reference's other guards, so it is run here by path rather than through the GUARDS list.
+# ⭐ ADDED 2026-09-29 (register §1.-695): CHECK FZ -- the feature reference archive/au_pac.mod is FROZEN. The guard lives in auspac/aux
+#    (check_frozen_reference.py; it moved from archive/aux at §1.-714) and is run here by path rather than through the GUARDS list.
 run_guard "check_frozen_reference" "python3 auspac/aux/check_frozen_reference.py 2>&1 | grep -E '^CHECK FZ'"
 
 echo "----------------------------------------------------------------------------------------------------"

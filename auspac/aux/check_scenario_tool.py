@@ -13,7 +13,7 @@
       out/<name>/report.txt starts `SCENARIO <name>: WALLS PASS` and records the md5 of the LIVE auspac/model/consumption_joint.mod;
       each PHASE_EXAMPLE_*.json (the band-bearing twins, about 30 min each) is walled the same way but is fresh against the RECORD
       model: the `mod_sha1` of the newest auspac/ledger/*.done whose `BATTERY TIER` is close or record (a token with no TIER line is
-      history and counts as record; a landing-tier token never moves this anchor), so a landing row re-runs six cheap examples and the
+      history and counts as record; a landing-tier token never moves this anchor), so a landing row re-runs the cheap EXAMPLE_* set and the
       phase close (T3) regenerates the rest. A report written on another model is not evidence about this one (trap 43).
   S4  DIAGNOSTIC STAYS DIAGNOSTIC: every example report that has a bands.csv carries the text `DIAGNOSTIC -- NOT GATE EVIDENCE`.
   S5  FORWARD REGIMES (register §1.-697, 2026-09-29). One LEG CONVENTION: auspac/scenario/condition_legs.m is the only definition of
@@ -154,12 +154,17 @@ else:
 # the list changes (16 of 28 did, REVIEW §3.7), so the count is checked on every example and optimal-control report.
 import re as _re
 ndisc = len(lines)
+s8b_stale = []
 for sp in specs + ocspecs:
     s = json.loads(sp.read_text()); rp = SC/'out'/s['name']/'report.txt'
     if not rp.exists(): continue
     rt = rp.read_text(errors='replace'); blk = rt[rt.find('DISCLOSURES (auspac/scenario/DISCLOSURES.txt'):] if 'DISCLOSURES (auspac/scenario/DISCLOSURES.txt' in rt else rt[rt.find('standing model properties'):]
     got = len(_re.findall(r'(?m)^\d+\. ', blk))
     if got != ndisc: f.append(f"S8 {s['name']}: report carries {got} disclosure line(s), DISCLOSURES.txt has {ndisc} -- re-run it (run_scenario.sh)")
+    # S8b (row RV0, 2026-10-27, register §1.-1049): S8 counts lines; a refreshed line with the same count left 18 reports publishing superseded
+    # text with nothing to say so. S8b compares the TEXT and NOTES the stale reports (printed in the verdict; not a failure -- re-running every
+    # PHASE report is a phase-close act, BATTERY_TIERS §4).
+    if got == ndisc and set(l.strip() for l in lines) - set(x.strip() for x in blk.splitlines()): s8b_stale.append(s['name'])
 # S9 (row DB8, register §1.-766): the surprise sequencer is one file with two callers; every surprise spec is walled and carries its twin.
 if definers('condition_path_surprise') != ['auspac/scenario/condition_path_surprise.m']:
     f.append(f"S9 condition_path_surprise is defined in {definers('condition_path_surprise')} (expected exactly auspac/scenario/condition_path_surprise.m)")
@@ -197,4 +202,5 @@ if f:
     print(f'CHECK SCN (scenario tool): FAIL ({len(f)} finding(s))'); sys.exit(1)
 print(f'CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; {len(lines)} disclosure(s) owned; '
       f'{nlive} landing example report(s) fresh on the live model and {nphase} band twin(s) on the record model {rec12} ({rectag}) '
-      f'({globals().get("nfwd", 0)} forward, deviations only, {nsurp} surprise sequence(s) walled by the K = 1 identity); {len(ocspecs)} optimal-control report(s) on the record model, one forward setup')
+      f'({globals().get("nfwd", 0)} forward, deviations only, {nsurp} surprise sequence(s) walled by the K = 1 identity); {len(ocspecs)} optimal-control report(s) on the record model, one forward setup; '
+      f'S8b note: {len(s8b_stale)} report(s) carry superseded disclosure text (re-run at the next landing / phase close)')

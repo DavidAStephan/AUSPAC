@@ -7,7 +7,7 @@
 
 ```sh
 git clone <repo> auspac && cd auspac
-zsh auspac/run_step.sh CLEAN1        # ~30-40 min cold; judge by auspac/CLEAN1.done tokens
+zsh auspac/run_step.sh CLEAN1        # ~30-40 min cold; judge by auspac/ledger/CLEAN1.done tokens
 ```
 
 **Nothing else is required for AUSPAC battery.** `run_pilot` (the battery's first step)
@@ -17,8 +17,9 @@ II belief mint (writes `blocks/*_design2_mint.mat` from the tracked
 `auspac/ported/model_object.json`) → the 12 block estimations → `cherrypick` → the joint
 models. Machine prerequisites (config, not data): MATLAB R2026a at
 `/Applications/MATLAB_R2026a.app/bin/matlab` and Dynare 7.0-arm64 at
-`/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab` (both paths appear in the
-runners; edit them for a different machine).
+`/Users/davidstephan/Applications/Dynare/7.0-arm64/matlab` (both are defaults in
+`auspac/aux/auspac_env.sh`, the one config file; override `AUSPAC_MATLAB` / `AUSPAC_DYNARE` in the environment for a
+different machine -- never edit a runner, Check PATHS-LIVE forbids path literals there).
 
 ## What AUSPAC battery reads from git (verified tracked, T1's inventory)
 

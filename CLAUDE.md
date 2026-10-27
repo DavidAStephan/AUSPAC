@@ -35,7 +35,7 @@ Dead dd experiments are in `archive/auspac_experiments/`; battery markers (`<TAG
 > - **Optimal control:** the same shell with a spec carrying `"tool": "optcontrol"` (`auspac/scenario/optcontrol_run.m`, §1.-712): the
 >   frozen reference's `forecast_optcontrol.m` loss, ELB/u-floor QP and mandate panel on measured multipliers, in all three regimes
 >   (forward = commitment, deviations only), around the forecast or a scenario (`"scenario"` legs, §1.-713). Examples
->   `auspac/scenario/specs/PHASE_OC_EXAMPLE_*.json`; Check SCN S6. The six `EXAMPLE_*` specs are the bands-free LANDING set (about 15 min); the `PHASE_*` specs (band twins, optimal control) are regenerated at a phase close (DB0.5, `auspac/BATTERY_TIERS.md` §4).
+>   `auspac/scenario/specs/PHASE_OC_EXAMPLE_*.json`; Check SCN S6. The `EXAMPLE_*` specs (list the folder; three R0, four MCE and one HY on 2026-10-27) are the bands-free LANDING set (about 15–20 min); the `PHASE_*` specs (band twins, optimal control) are regenerated at a phase close (DB0.5, `auspac/BATTERY_TIERS.md` §4).
 
 > **Correction note (2026-07-26):** every earlier version of this file described AUSPAC as an
 > R project and told subagents to recommend `nleqslv` / `rootSolve` / `bvartools` / `rstan`.
@@ -62,8 +62,8 @@ Dead dd experiments are in `archive/auspac_experiments/`; battery markers (`<TAG
   after success (§1.-66): read the lines ABOVE "Abnormal termination" before calling it a crash.
 - **The published IRFs** are `auspac/probes/class_table_report.txt` (all three regimes, scored against
   `auspac/parity/class_bands.txt`); Check TT regenerates the paper's regime table from it.
-- MATLAB/Dynare runs are slow (a fast battery is about an hour; a forward scenario 3–9 minutes). Use generous timeouts or run in the
-  background and poll the log. The Mac sleeps after a minute idle: wrap long runs in `caffeinate -i`.
+- MATLAB/Dynare runs are slow (a landing battery is 45–55 minutes, `auspac/BATTERY_TIERS.md` §1; a forward scenario 3–9 minutes). Use generous timeouts or run in the
+  background and poll the log. The Mac sleeps after a minute idle: wrap long runs in `caffeinate -dims` (`-i` alone does not hold a lid-closed sleep; keep the lid open).
 
 ## Where truth lives
 
@@ -94,7 +94,7 @@ python3 auspac/aux/model_facts.py --stamp        # front matter for a new doc
 
 It reads `auspac/aux/auspac_model_object.json` (the dd model's compiled object; `model_facts.py --check` prints the live
 counts, do not hand-maintain them), freshness-checked against `auspac/model/consumption_joint.mod` and written by the battery's
-export leg (`matlab -batch "addpath('auspac/aux'); export_auspac_model_object"` from the repo root). `--prod` answers from the
+export leg (`$AUSPAC_MATLAB -batch "addpath('auspac/aux'); export_auspac_model_object"` from the repo root, after `source auspac/aux/auspac_env.sh`). `--prod` answers from the
 frozen reference's object instead (its copy `auspac/ported/model_object.json`, byte-identical to `archive/aux/model_object.json`).
 
 **Investigation protocol.** 1. Start from the model — `model_facts` for values, the `.mod` for
@@ -156,10 +156,13 @@ old §3 items 1–10 belong to the frozen reference and are listed in the last s
 
 ## Conventions
 
-- **Two unit classes.** *Percent* (`%/q`: `i_gap`, `pi_*`, `b_i_gap`, `p_*_level`) and
-  *fraction* (log-deviation, `0.01 = 1pp`: `u_gap`, `yhat_nm`, `s_gap`, `b_u_gap`). Any
-  cross-class coupling needs a **visible** `/100` or `*100` bridge in the equation — implicit
-  coefficient rescales are the seam that has caused repeated 100× errors.
+- **Two unit classes.** *Percent* and *fraction* (log-deviation, `0.01 = 1 %`). Any cross-class coupling needs a
+  **visible** `/100` or `*100` bridge in the equation — implicit coefficient rescales are the seam that has caused
+  repeated 100× errors. ⚠ **The two models differ on the gaps:** in the dd model (`auspac/`) `AU_U_GAP` (pp) and
+  `AU_S_GAP` (%) are PERCENT, with `AU_I_GAP` and `AU_PI_*` (%/q); `AU_Y_GAP`, `AU_YHAT_*`, `AU_DPCOM` and most log levels
+  are FRACTION -- but `_L` is not a class marker: `AU_E_L`, `AU_PCM_F_L` and `AU_PCM_AUD_L` are PERCENT-class levels. In the archived reference `u_gap`, `s_gap`, `yhat_nm`, `b_u_gap` are fraction and `i_gap`, `pi_*`,
+  `b_i_gap`, `p_*_level` percent. Check the class with `model_facts.py` and the variable's own equation, never by analogy
+  across the two models (row RV0.1, 2026-10-27).
 - **Data sourcing:** ABS for all Australian series, FRED only for foreign. Builders read raw
   files; estimators read through `get_series`.
 - **Evidence discipline:** mark claims `[stated]` (directly supported by code or a run),
@@ -372,8 +375,8 @@ provenance you cannot date.
 source reaching **2026Q1**; `dataset.csv`/`extended_dataset.csv` stop at 2025Q4 and
 `trend_series.mat` caps the fetch path at 2024Q4.
 ```
-matlab -batch "cd data; build_from_manual"                # -> 132 obs, 1993Q2-2026Q1
-matlab -batch "run('data/build_u_meas_rep_observable.m')" # -> 11th observable + nairu_bar.mat
+$AUSPAC_MATLAB -batch "cd data; build_from_manual"               # -> 132 obs, 1993Q2-2026Q1
+$AUSPAC_MATLAB -batch "run('data/build_u_meas_rep_observable.m')" # -> 11th observable + nairu_bar.mat
 ```
 `archive/{estimation_data,estimation_meta,nairu_bar}.mat` are gitignored and unrecoverable from git.
 `prepare_estimation_data.m` now refuses to overwrite a longer panel.

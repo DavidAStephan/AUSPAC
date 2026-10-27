@@ -66,5 +66,6 @@ if _vx and re.search(r'^\s*AU_SD\s*$', _vx.group(1), re.M):
     if abs(float(_mg)) > 0.01:
         print('  ! S5 NOT CONVERGED: terminal market demand gap x100 %s (bar 0.01)' % _mg); print('CHECK RC: FAIL'); sys.exit(1)
     print('  S5 PASS: MUP %s, terminal market demand gap x100 %s' % (_mu, _mg))
-print('CHECK RC: PASS -- calibration fresh (model %s, %s): YUP %s, NADD %s; terminal AU_Y_GAP %s %%, AU_U_GAP %s pp'
-      % (vals['model_md5'][:12], vals['stamp'], vals['YUP'], vals['NADD'], vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))
+_sha = hashlib.sha1(b'blob %d\0' % os.path.getsize(mod) + open(mod, 'rb').read()).hexdigest()   # RV0.4: the git blob sha1 every other artefact prints
+print('CHECK RC: PASS -- calibration fresh (model md5 %s = mod_sha1 %s, %s): YUP %s, NADD %s; terminal AU_Y_GAP %s %%, AU_U_GAP %s pp'
+      % (vals['model_md5'][:12], _sha[:12], vals['stamp'], vals['YUP'], vals['NADD'], vals['terminal_Y_GAP_pct'], vals['terminal_U_GAP_pp']))

@@ -20,11 +20,11 @@ battery per phase stand; this note implements them with measurements.)
 | export + BGP coherence | 0.5 | model object; three growth-rate walls | guards |
 | `class_table_probe` | **10.5** | 12 shocks × 3 regimes at T = 200 | D2, D3 |
 | `lr_probe` | **9** | 16 arms × 3 regimes at T = 200 | D0 |
-| guard sweep | 0.2 | 26 guards | — |
+| guard sweep | 0.7 | every guard in `run_guard_sweep.sh` (42 on 2026-10-27) | — |
 | **fast battery total** | **≈ 53** | | |
 | mini (`run_mini.sh`, 4 arms × 3 regimes) | 4–12 | LR1/LR2/LR3/LR4 one arm each | diagnostic |
 | **the 13 example scenarios** [superseded 2026-10-07 by the two tiers below, row DB0.5] (Check SCN S3 forced all on the live model after every landing) | **≈ 128** | two R0 examples with 60 × 2 band draws ≈ 30 min each; `OC_EXAMPLE_HY` 44 min; the rest 2–5 min each | SCN |
-| **the LANDING example set** (six `EXAMPLE_*`, bands none; Check SCN S3 live class) | **14** (measured 2026-10-07 while paging: R0 27–54 s, MCE 160–357 s, HY 183 s) | the scenario tool tied to the live model (C-EQ/C-CT) | SCN |
+| **the LANDING example set** (every `EXAMPLE_*`, bands none; eight on 2026-10-27; Check SCN S3 live class) | **14** (measured 2026-10-07 while paging: R0 27–54 s, MCE 160–357 s, HY 183 s) | the scenario tool tied to the live model (C-EQ/C-CT) | SCN |
 | **the PHASE example set** (three `PHASE_EXAMPLE_*_bands`, seven `PHASE_OC_*`; Check SCN S3/S6 record class, regenerated at T3) | **140** (bands 55, optimal control 85; `PHASE_OC_EXAMPLE_HY` alone 46) | the band fan and the optimal-control walls on the record | SCN |
 | **full comparator re-run** (84 arms × 3 regimes, 38 batches) | **120–180** | the overlays | hand act |
 | recursive forecast evaluation T2 (58 origins × ~5 min) | ≈ 300 | REPORT.md | DB4 |

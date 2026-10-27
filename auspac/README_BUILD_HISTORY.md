@@ -3,7 +3,7 @@
 
 > **THIS IS THE MODEL (2026-09-29).** AUSPAC has one model, and this folder holds it: the model of record since the cutover of
 > 2026-09-26 (register §1.-614/-615), production-ready per `research/model_build/programmes/dd_form_production_workflow_2026-09-25/PRODUCTION_READY_DECLARATION_v3.md`
-> (Amendments 1–5). The name `auspac` is historical: it began as a counterpart of the ll model in `archive/`, which is now only the FROZEN
+> (Amendments 1–5). It was built as a twin of the ll model (folder `dd_twin/` until 2026-10-07, §1.-735) in `archive/`, which is now only the FROZEN
 > feature reference (register §1.-695). Forecasting: `FORECASTING_MODE.md`; vintage update: `QUARTERLY_UPDATE_PROCEDURE.md`; scenarios
 > in all three regimes: `scenario/README.md`. Text below that calls this model "AUSPAC" or the ll model "production" is the build
 > history, kept as written.
