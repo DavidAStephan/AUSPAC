@@ -34,6 +34,7 @@ parameter count updated to 780 (Check I); sweep 42/42.
 | R360 | RVQ8 + RV2.4, dead objects | narrowest dynamics-neutral form | Check UP: two unread coefficients; the joint model already owns AU_W_O by the level identity |
 | R361 | RVQ13, oil real side | disclose | fuel +10 % held 8 q: consumption −0.032 % (R0), −0.035 % (MCE); carried by the terms-of-trade loss and the rate |
 | R362 | RVQ15, MCE consumption on sustained G | disclose | MCE consumption +0.50 % at Q18 through PV_YH (+0.51), absent in R0 |
+| R363 | RVQ10, term premium's FX leg (RV3.1) | disclose | in the FX block's own OLS frame (control reproduces au_s_rho 0.979791 to 2e-7): the reference's real long-rate differential −0.064 per %/q, Newey–West t −0.09; the reference's port value rejected, t +2.65 |
 
 ## 3. What was killed or parked, and why
 
@@ -56,7 +57,7 @@ The nine questions in register §1.-1056, each with a recommendation:
 6. RVQ7: re-mint the mining companion (decide with RVQ1).
 7. RVQ9: the consumption target's timing; the recommended fix is blocked by the PAC API.
 8. The RV2.6 remainder: deletions that change the endogenous set.
-9. RV3.1, the term premium's exchange-rate leg (not reached).
+9. Nothing further on RV3.1: R363 measured it and disclosed it (no build). Re-open only if you want the leg imposed against the estimate.
 
 RV4, the phase close (T3, 5–6 hours), is yours to start.
 
