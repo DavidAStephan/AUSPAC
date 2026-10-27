@@ -177,7 +177,7 @@ AU_DLN_PH
 AU_TAU_STAMP_GAP
 AU_I_GAP
 AU_U_GAP
-AU_IH
+// AU_IH -- declared above (with AU_IB); the duplicate declaration here was removed at RV1.7 (2026-10-27): a preprocessor warning
 AU_IH_O
 AU_HH_OCOR_L
 res_AU_I_DEP
@@ -251,7 +251,7 @@ au_chi_cit_gos au_chi_roy_vn au_gosm_y0 au_vnm_y0   // ROW NL5-D3: exact resourc
 // (dyn_ols resolves parameters by SUBSTRING): rho_dep -> au_rho_idep (rho_dep is a substring
 // of rho_dep_inc), alpha_tr_tau -> au_alpha_tr_payg (substring of alpha_tr_tauG),
 // alpha_wtH_tau -> au_alpha_wth_payg, rho_w -> au_rho_wlth (substring of rho_wealth_smooth).
-au_i_ss au_lh_anchor au_g_ih
+au_i_ss au_lh_anchor   // au_g_ih is declared above with the other g_* (duplicate removed, RV1.7)
 au_tp_ss   // ROW NL5-D1: production's own term-premium steady state, PORTED via e7map (a cross-block duplicate at an
            // equal value has au_i_ss as precedent -- financial.mod may carry its own tp_ss)
 au_rho_idep au_omega_dep au_spread_dep au_rho_dep_inc au_dep2y_ss
@@ -310,7 +310,7 @@ au_rho_cp = 0.85; au_phi_db = 0.3; au_phi_df = 0.15;
 // only, lockstepped against financial.mod's OWN au_pcom_norm copy (see [S16], now superseded).
 
 // M6 STAGE 7 STEP F placeholders — fiscal.m overwrites every one from the compiled model.
-au_i_ss = 1.0491; au_lh_anchor = 0.0; au_g_ih = 0.75;
+au_i_ss = 1.0491; au_lh_anchor = 0.0;   // au_g_ih is assigned above (duplicate removed, RV1.7)
 au_tp_ss = 0.3;   // ROW NL5-D1: placeholder, fiscal.m overwrites from the compiled model (production's tp_ss)
 au_rho_idep = 0.8; au_omega_dep = 0.7; au_spread_dep = -0.15;
 au_rho_dep_inc = 0.2897; au_dep2y_ss = 3.1939;

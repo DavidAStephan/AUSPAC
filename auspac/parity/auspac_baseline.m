@@ -290,7 +290,7 @@ res_carry = 'rebase';
 % ⭐ AUSPAC_RES_CARRY (2026-09-18, the principal's minimal check): a DIAGNOSTIC override, read HERE so every
 % caller -- R0, HY, and pf_exhibit_setup's MCE baseline (which calls auspac_baseline(2*T) "at WHATEVER
 % auspac_baseline's defaults now are") -- picks it up without threading opts through call sites. UNSET =>
-% 'hosts', the ruled default, byte-identical. Set to 'none' => the pure-model sensitivity that
+% the default above ('rebase' since ROW N1.6d; [superseded] 'hosts', RV1.7). Set to 'none' => the pure-model sensitivity that
 % FORECASTING_MODE.md names, which is what separates "the parked baseline gaps are add-factors BY
 % CONSTRUCTION" from "the model does not close".
 % ⚠ AN EXPLICIT opts.res_carry STILL WINS: a caller that ASKED for a convention must never be silently
@@ -300,10 +300,10 @@ if ~isempty(envrc), res_carry = envrc; end
 if isfield(opts, 'res_carry')
     res_carry = opts.res_carry;
     assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all', 'rebase'})), ...
-           'auspac_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''');
+           'auspac_baseline: opts.res_carry must be ''none'', ''targets'', ''hosts'', ''hosts_real'', ''all'' or ''rebase''');
 end
 assert(any(strcmp(res_carry, {'none', 'targets', 'hosts', 'hosts_real', 'all', 'rebase'})), ...
-       'auspac_baseline: res_carry (incl. AUSPAC_RES_CARRY) must be ''none'', ''targets'', ''hosts'', ''hosts_real'' or ''all''; got ''%s''', res_carry);
+       'auspac_baseline: res_carry (incl. AUSPAC_RES_CARRY) must be ''none'', ''targets'', ''hosts'', ''hosts_real'', ''all'' or ''rebase''; got ''%s''', res_carry);
 res_decay = 1.0;
 % ⭐ AUSPAC_RES_DECAY (2026-09-18, the principal in session: "decay add factors to zero if u need them
 % for the solve"). Read HERE for the same reason as AUSPAC_RES_CARRY above -- every caller, including
@@ -464,8 +464,11 @@ if strcmp(res_carry, 'rebase')
                     RB{k,2}, SF{isf,2}, Klast, (dlt+gq)/(1+gq)*Klast, dbase_full{RB{k,2}}(last).data, Dsf, D);
             D = Dsf;
         end
-        D = D - ybar;   % the uniform cyclical removal (0 unless AUSPAC_REBASE_YGAP=1)
+        D = D - ybar;   % the uniform cyclical removal (ON by default since ROW N1.6d; AUSPAC_REBASE_YGAP=0 disables -- comment corrected RV1.7)
         if strcmp(RB{k,4}, 'T'), af = D; else, af = M_.params(strcmp(M_.param_names, RB{k,5})) * D; end
+        % RV1.6 (2026-10-27): the convention, stated. The launch STATE carries the full add-factor af (tgtshift, applied at the launch quarter
+        % t = 0) and the projection's add-factor decays FROM it, so Q1 (t = 1) carries af*rho: one decay step after the launch, consistent.
+        % The exchange-rate hold below uses rho^(h-1) because it has NO launch-state shift: its Q1 value must carry the whole hold.
         X0(:, jr) = X0(:, jr) + af * (res_decay .^ (1:T)');
         fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});
         if strcmp(RB{k,4}, 'T') && ~strcmp(getenv('AUSPAC_REBASE_TGTSHIFT'), '0'), tgtshift(end+1, :) = {RB{k,3}, af}; end   %#ok<AGROW> ROW BL1b (register 1.-570): ON by default; '0' disables

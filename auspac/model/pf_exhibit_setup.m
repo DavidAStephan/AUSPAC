@@ -149,10 +149,13 @@ cacheOn = strcmp(getenv('PF_SETUP_CACHE'), '1');
 if cacheOn
     md = java.security.MessageDigest.getInstance('SHA-1');
     md.update(uint8(M_.fname)); md.update(typecast(double(M_.params(:)), 'uint8'));
-    for fld = {'Binit','Xall','Xbase','x2p','e2p','ipe'}
+    % ROW RV1.5 (2026-10-27): + auxIdx/auxVal (lag-2 auxiliaries read history the 1-column Binit does not carry) and the env settings that
+    % change the solves the cache stands for. More key = more misses, never a false hit.
+    for fld = {'Binit','Xall','Xbase','x2p','e2p','ipe','auxIdx','auxVal'}
         if isfield(S.a, fld{1}), md.update(typecast(double(S.a.(fld{1})(:)), 'uint8')); end
     end
     md.update(typecast(double(T), 'uint8'));
+    for ev = {'AUSPAC_UREF_MULT', 'PF_SEED_ACCEPT_RELRES', 'PF_R1_LAST'}, md.update(uint8(['|' ev{1} '=' getenv(ev{1})])); end   % ROW RV1.5
     for fn = {'consumption_joint.mod', 'consumption_joint_mce.mod'}
         fidc = fopen(fn{1}, 'r'); bytes = fread(fidc, Inf, '*uint8'); fclose(fidc); md.update(bytes);
     end

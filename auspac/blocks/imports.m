@@ -250,7 +250,7 @@ fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_ecm_pac_m', pval('au_ecm_pac_m'),
 anchor_test(fid, 'au_ecm_pac_m', bE(1), tE(1), pprod('b0_m_ne'), numel(yE), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'joint OLS in the equation''s form; anchor: production b0_m_ne');   % ROW DB2.2
 anchor_test(fid, 'au_m_pac_L1', bE(2), tE(2), pprod('b1_m_ne'), numel(yE), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'joint OLS; anchor: production b1_m_ne');   % ROW DB2.2
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_m_pac_L1', pval('au_m_pac_L1'), mTag{2});   % ROW E1-m (register 1.-603)
-fprintf(fid, '  %-24s = %+.10f   <- g_m (%%/q; /100 in the fraction host)\n', 'au_g_m', pval('au_g_m'));
+fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_m NOT used; %%/q, /100 in the fraction host) [label RV1.7]\n', 'au_g_m', pval('au_g_m'));
 fprintf(fid, '  %-24s = %+.10f   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)\n', 'au_wm_ne', pval('au_wm_ne'));
 fprintf(fid, '  %-24s = %+.10f   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)\n', 'au_wm_e',  pval('au_wm_e'));
 fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the speeds per ROW E1-m) : %s\n', string(port_ok));
@@ -328,7 +328,7 @@ fprintf(fid, '  %-24s = %+.10f   (ROW 3.5m: = w_m_ne*gamma_m_pne, DERIVED, on AU
 fprintf(fid, '  %-24s = %+.10f   (ROW 3.5m: = w_m_e*gamma_m_pe, DERIVED, on AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100)\n', ...
         'au_gamma_m_e_w', pval('au_gamma_m_e_w'));
 fprintf(fid, '                              a dearer import LOWERS desired imports — production''s sign; [superseded] gamma_m_w*AU_S_GAP)\n');
-fprintf(fid, '  %-24s = %+.10f   (= chi_m_cyc/w_qn_nm on AU_Y_GAP(-1); both FRACTION class,\n', ...
+fprintf(fid, '  %-24s = %+.10f   (= chi_m_cyc/w_qn_nm on AU_YHAT_NM_DEM(-1) (label corrected RV1.7; imports.mod:289); both FRACTION class,\n', ...
         'chi_m_cyc_w', pval('chi_m_cyc_w'));
 fprintf(fid, '                              no /100 — production''s timing since P64)\n');
 

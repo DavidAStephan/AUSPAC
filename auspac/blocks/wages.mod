@@ -41,7 +41,7 @@
 //   lambda_rw     0.03     -> au_w_rw_gap   on diff(AU_RW_L(-1))   1:1 (S-3(e) at P55, now paid)
 //   lambda_rw_lvl 0.055    -> au_ecm_pac_w  on AU_RW_L(-1)         1:1 (name kept)
 //   gamma_w       0        -> no leg (DEAD in production)
-//   kappa_spill*share_n_m 0.007816 -> au_wage_mspill  on (diff(log(AU_IB_M)) - au_g_y/100
+//   kappa_spill*share_n_m 0.007816 -> au_wage_mspill  on (diff(log(AU_IB_M)) - au_g_km/100
 //                             - AU_DLN_KM)   1:1, no net bridge
 // ⭑⭑ M6 STAGE 8 D2 (2026-08-30) PORTED THE MINING-INVESTMENT WAGE SPILLOVER, and the line
 // above replaces one that read "NOT PORTED: no mining capital stock in AUSPAC (S-3(d))".

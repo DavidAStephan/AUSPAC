@@ -708,13 +708,13 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 |---|---|---|---|---|---|---|
 | RV0 | text, guards and instruments outside the identity key: unit classes, disclosures (count kept at 45), register header, doc/doc fixes, Checks UP/DN/RH | RULED | — | §1.-1049 | 2026-10-27 | RULED (document; no model change; key = SPNKL1, no battery owed). Key-touching text edits moved to RV1 |
 | RV1.1 | battery tag guard in run_step.sh / run_step_fast.sh | RULED | — | §1.-1049 | 2026-10-27 | RULED (process; runners are outside the key); refuses an empty or used tag unless TAG_FORCE=1 |
-| RV1.2 | E4: financial.m vacuous fixed-point assert | OPEN | — | §1.-1049 | 2026-10-27 | reduced screen; batch RV1 |
-| RV1.3 | E6: forward UIP PV terminal after RI.B | OPEN | — | §1.-1049 | 2026-10-27 | measure the T+1 wedge first |
-| RV1.4 | I9: MCE reference path with the wage slack | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0, then RVQ4 |
-| RV1.5 | I11: PF cache key; equivalence battery solver pairing | OPEN | — | §1.-1049 | 2026-10-27 | FB.1 equality control |
-| RV1.6 | I12: baseline decay-exponent convention | OPEN | — | §1.-1049 | 2026-10-27 | T0 |
-| RV1.7 | keyed text edits carried from RV0 (builder/baseline comments, block labels and provenance tags, fiscal.mod duplicates, generated include headers, class-table window) | OPEN | — | §1.-1049 | 2026-10-27 | rides batch RV1's screen and landing |
-| RV2.1 | E1: A$ commodity price and AU_S_BAR (RVQ1) | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
+| RV1.2 | E4: financial.m vacuous fixed-point assert | RULED | — | §1.-1051 | 2026-10-27 | RULED (engineering, R97: joint blob identical, no battery owed); a real convergence flag; '50 pass(es), CONVERGED' |
+| RV1.3 | E6: forward UIP PV terminal after RI.B | IN-PROGRESS | — | §1.-1051 | 2026-10-27 | measured: bar failed on the no-shock clause; the fixed-point terminal is built in batch A (apply_RV2A.py) |
+| RV1.4 | I9: MCE reference path with the wage slack | RULED | — | §1.-1050 | 2026-10-27 | RULED R359 (provisional): kept by design; published deviations unaffected, measured |
+| RV1.5 | I11: PF cache key; equivalence battery solver pairing | RULED | — | §1.-1051 | 2026-10-27 | RULED (engineering, R97); a stricter key can only miss; exercised at the next landing battery |
+| RV1.6 | I12: baseline decay-exponent convention | RULED | — | §1.-1051 | 2026-10-27 | RULED (closed by reading; consistent; stated at the line) |
+| RV1.7 | keyed text edits carried from RV0 (builder/baseline comments, block labels and provenance tags, fiscal.mod duplicates, generated include headers, class-table window) | RULED | — | §1.-1051 | 2026-10-27 | RULED (document/engineering, R97); apply_live_n_target comments deferred to batch C |
+| RV2.1 | E1: A$ commodity price and AU_S_BAR (RVQ1) | PARKED | — | §1.-1050 | 2026-10-27 | PARKED on the principal's ruling RVQ1: it touches the landed SP.H5R design (R288/R289); not taken provisionally |
 | RV2.2 | E2/E3: inherited /100 on US objects (RVQ2) | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
 | RV2.3 | E7/E8: AU_YHAT_NM mining trend; AU_KB depreciation | OPEN | — | §1.-1049 | 2026-10-27 | batch A |
 | RV2.4 | S1/S3/S5/I8 small forms | OPEN | — | §1.-1049 | 2026-10-27 | batch B |
@@ -722,9 +722,9 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RV2.6 | I5/I6/S4 dead laws, parameters and states (RVQ8) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |
 | RV2.7 | I7 consumption target timing (RVQ9) | OPEN | — | §1.-1049 | 2026-10-27 | batch C |
 | RV3.1 | term-premium exchange-rate leg (RVQ10) | OPEN | — | §1.-1049 | 2026-10-27 | carries row 8.3's test |
-| RV3.2 | monetary real side vs AU peers; forward 10-year (RVQ11) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
-| RV3.3 | world demand long run (RVQ12) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
+| RV3.2 | monetary real side vs AU peers; forward 10-year (RVQ11) | RULED | — | §1.-1050 | 2026-10-27 | RULED R356 (provisional): forward 10y = the rule's persistence, measured; disclosed (line 18). The AU-peer band rows are not yet added |
+| RV3.3 | world demand long run (RVQ12) | RULED | — | §1.-1050 | 2026-10-27 | RULED R358 (provisional): disclosed (line 12); the N4.1 class (R108) |
 | RV3.4 | oil real side (RVQ13) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0; §4 4.12 parked |
-| RV3.5 | FX pass-through (RVQ14) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0; §4 4.8 parked |
+| RV3.5 | FX pass-through (RVQ14) | RULED | — | §1.-1050 | 2026-10-27 | RULED R357 (provisional): disclosed (line 3); the import weight is ported, no AU estimate |
 | RV3.6 | MCE consumption on sustained G (RVQ15) | OPEN | — | §1.-1049 | 2026-10-27 | Tier 0 |
 | RV4 | phase close (T3) | OPEN | — | §1.-1049 | 2026-10-27 | left to the principal |

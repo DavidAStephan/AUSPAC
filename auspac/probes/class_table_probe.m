@@ -44,6 +44,8 @@
 %     terminal-PE contamination in the FORWARD solves; R0 has no such terminal condition and
 %     is NOT truncated -- it uses equivalence_battery.m's own untruncated convention so P2
 %     can compare it byte-for-byte against the standing report).
+%     ⚠ RV1.7 (2026-10-27): true for the legs WITH a certificate column only; the non-certified R0 legs (the else-branch
+%     below) take max over x(1:W) with a BOUNDARY flag. Stated, not changed (changing it would move pinned cells).
 %   - a PF/HY leg whose argmax lands on quarter 160 (the window edge) is flagged BOUNDARY,
 %     never quoted as a peak (trap 4).
 %   - PF/HY numbers are DIFFERENCES (shocked minus no-shock), baseline disclosed; no level
@@ -745,8 +747,10 @@ frep('\n');
 % ==================================================================== P3: INNER WINDOW
 frep('P3 -- every PF/HY extremum quoted above is argmax over Q1-%d ONLY; a leg whose argmax\n', W);
 frep('   lands on Q%d is flagged BOUNDARY, not a peak (trap 4, §1.-350). PF boundary count = %d;\n', W, n_boundary.PF);
-frep('   HY boundary count = %d. R0 is UNTRUNCATED (equivalence_battery.m''s own convention, so\n', n_boundary.HY);
-frep('   P2 can reproduce the standing report byte-for-byte).\n\n');
+frep('   HY boundary count = %d. R0 is UNTRUNCATED for every leg with a certificate column (equivalence_battery.m''s own\n', n_boundary.HY);
+frep('   convention, so P2 can reproduce the standing report byte-for-byte); an R0 leg WITHOUT a certificate column (eps_pQ_nm,\n');
+frep('   eps_tp, eps_eff_bar and every i10y_ann_pp cell) takes its argmax over Q1-%d and is flagged BOUNDARY at Q%d like PF/HY\n', W, W);
+frep('   (text corrected at row RV1.7, 2026-10-27; the computation is unchanged).\n\n');
 
 % ==================================================================== P4: CAUSE COUNTS
 frep('P4 ⭐⭐ CONTROL -- CAUSE COLUMN, split as SYNTHESIS §7.6(3) asks:\n');

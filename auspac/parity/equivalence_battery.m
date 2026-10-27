@@ -59,7 +59,7 @@ frep('\nTHE LEDGER (READ from %s): %d entries — %d RATIFIED, %d PORT\n', ledge
 IX = readtable(fullfile(csvdir, 'shock_index.csv'), 'TextType', 'string');
 T  = 200;
 [init, innov0, exon, last, bdesc] = auspac_baseline(T);
-sim0 = simul_backward_model(init, T, innov0);
+sim0 = auspac_simul_bw(init, T, innov0);   % ROW RV1.5 (2026-10-27): the SAME solver and fallback chain as the shocked arms (shock_run_arm.m)
 rs   = (last+1):(last+T);
 [LEGS, SHADOW] = shock_legs(rs);   % SHADOW: ladder row 0.1 -- printed beside a NULL leg, never scored
 S    = shock_defs('equivalence');

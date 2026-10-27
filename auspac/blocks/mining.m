@@ -452,7 +452,7 @@ nat_ec_m = pval('au_ecm_pac_mining'); nat_L1_m = pval('au_ib_m_pac_L1'); nat_pc_
 global oo_; nat_T_m = oo_.pac.pac_mining.student; nat_N_m = oo_.pac.pac_mining.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
 set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
 set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
-set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_L)
+set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_AUD_L) (the host reads the A$ index since SP.H5; label RV1.7)
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
@@ -499,7 +499,7 @@ fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare wo
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- b0_ibm\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'));
 fprintf(fid, '  %-24s = %+.10f   <- b1_ibm\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'));
-fprintf(fid, '  %-24s = %+.10f   <- b3_ibm on diff(AU_PCOM_L) (production: dln_pcom/100 — 1:1 on the fraction)\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- b3_ibm on diff(AU_PCOM_AUD_L) (since SP.H5; production: dln_pcom/100 — 1:1 on the fraction)\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)\n', 'au_lambda_pcom', pval('au_lambda_pcom'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_pcom (:3085)\n', 'au_rho_pcom', pval('au_rho_pcom'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_q_us (:2323): the US gap''s own law, so the projection does not hold it flat\n', 'au_lambda_q_us', pval('au_lambda_q_us'));

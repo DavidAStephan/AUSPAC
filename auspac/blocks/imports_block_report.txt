@@ -1,6 +1,6 @@
 AUSPAC imports — PRODUCTION'S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED
 final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host
-run stamp: 2026-10-27 15:27:03
+run stamp: 2026-10-27 23:24:49
 estimation range: target constant + free-elasticity pass 1995Q1..2026Q2
 
 WHY NOT A PAC HOST (imports.mod header): production's import equation (au_pac.mod:3016)
@@ -15,7 +15,7 @@ index and read the gap contemporaneously.
   ANCHOR TEST au_ecm_pac_m           native +0.138942  s.e. 0.040521  anchor +0.048000  t vs anchor  +2.24  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the anchor at 5 %
   ANCHOR TEST au_m_pac_L1            native +0.150309  s.e. 0.066430  anchor +0.080400  t vs anchor  +1.05  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
   au_m_pac_L1              = +0.1503089611   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 2.26, T 124)
-  au_g_m                   = +0.5536810776   <- g_m (%/q; /100 in the fraction host)
+  au_g_m                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_m NOT used; %/q, /100 in the fraction host) [label RV1.7]
   au_wm_ne                 = +0.9500000000   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)
   au_wm_e                  = +0.0500000000   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)
   PORT LANDED (live values equal the port struct to 1e-12; the speeds per ROW E1-m) : true
@@ -94,7 +94,7 @@ imposed (disclosed):
   au_gamma_m_ne_w          = -0.8184250000   (ROW 3.5m: = w_m_ne*gamma_m_pne, DERIVED, on AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100)
   au_gamma_m_e_w           = -0.0095000000   (ROW 3.5m: = w_m_e*gamma_m_pe, DERIVED, on AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100)
                               a dearer import LOWERS desired imports — production's sign; [superseded] gamma_m_w*AU_S_GAP)
-  chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm on AU_Y_GAP(-1); both FRACTION class,
+  chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm on AU_YHAT_NM_DEM(-1) (label corrected RV1.7; imports.mod:289); both FRACTION class,
                               no /100 — production's timing since P64)
 
 P64-RETIRED objects: pac_m, the h_pac_m mint, the GN correction, the perceived

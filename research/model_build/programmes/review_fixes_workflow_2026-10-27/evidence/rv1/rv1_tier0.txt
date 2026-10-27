@@ -1,0 +1,18 @@
+RV1 TIER0 | consumption_joint.mod 1f2de835049319e683d21eade28b7355e56961e7 | 2026-10-27 22:59
+C0 MCE no-shock: converged 1 relres 2.787e-14
+
+=== RV1.3: the forward UIP PV terminal ===
+law discount b = 0.920000, au_s_uip = 0.018500; PV(T+1) pinned to 0.000e+00 on the no-shock path
+no-shock: D(T) = +2.408e-01 %/q; implied PV error at Q40 +3.560e-07, Q160 +7.887e-03 (pp/q); FX effect at Q160 +1.459e-02 %
+eps_i +100 bp one quarter                  relres 2.29e-14 | dD(T) -6.676e-05, dD(T-40) -4.943e-05 | PV error Q40 -9.871e-11 Q160 -2.187e-06 | FX at Q160 -4.046e-06 % | peak |dFX| 0.896 %
+eps_s 10 % appreciation                    relres 1.84e-14 | dD(T) -3.346e-06, dD(T-40) -1.458e-05 | PV error Q40 -4.948e-12 Q160 -1.096e-07 | FX at Q160 -2.028e-07 % | peak |dFX| 10.055 %
+eps_pibar_au +1 pp target (permanent law)  relres 1.11e-14 | dD(T) +3.662e-04, dD(T-40) +3.394e-04 | PV error Q40 +5.414e-10 Q160 +1.199e-05 | FX at Q160 +2.219e-05 % | peak |dFX| 0.736 %
+RV1.3 BAR (FX error at Q160 < 1e-4 % on every arm and on the no-shock path): false
+
+=== RV1.4: the drive-OFF reference against the drive-ON no-shock path ===
+AU_U_GAP (col 1, unread under ecbmc)   max |ref - noshock|: Q1-40 9.961e-02  Q41-160 4.830e-02  Q161-200 4.696e-02
+AU_Y_GAP (col 2)                       max |ref - noshock|: Q1-40 1.009e-03  Q41-160 1.062e-03  Q161-200 2.973e-03
+AU_RW_L (col 3)                        max |ref - noshock|: Q1-40 5.062e-03  Q41-160 3.316e-03  Q161-200 3.335e-03
+RV1.4 BAR (cols 2-3 within 1e-4 over Q1-160): false
+
+RV1 TIER0: DONE

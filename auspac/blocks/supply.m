@@ -296,7 +296,7 @@ assert(std(c1_B) > 100*std(c1_A) && std(c1_B) > 0.05, ...
 % ======================================================================
 
 fid = fopen('supply_block_report.txt', 'w');
-fprintf(fid, 'AUSPAC STRUCTURAL supply side — CES potential output, PIM capital, Okun\n');
+fprintf(fid, 'AUSPAC STRUCTURAL supply side — CES potential output, PIM capital (the Okun relation is retired; label RV1.7)\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: %s..%s (DERIVED)\n\n', char(rangeOLS(1)), char(rangeOLS(end)));
 
@@ -442,7 +442,7 @@ fprintf(fid, '  data-side CES re-derivation |resid| = %.3e   (wall 1e-12)\n', qn
 % line. As the parameter au_g_world it surfaced as a SILENT PORT (caught 2026-08-27); since
 % S1 (Stage 2, 2026-08-31) it is the varexo AU_G_WORLD, seam-asserted above.
 fprintf(fid, '\n  ESTIMATED (native to AUSPAC, disclosed — deliberately NOT production''s value):\n');
-fprintf(fid, '    %-16s = %.10f   (varexo; history = auspac sample mean of dlog(AU_WDR_L), %%%%/q)\n', 'AU_G_WORLD', C.au_g_world);
+fprintf(fid, '    %-16s = %.10f   (varexo; history = auspac sample mean of dlog(AU_WDR_L), %%/q)\n', 'AU_G_WORLD', C.au_g_world);
 fprintf(fid, '  ⛔ AU_G_WORLD''s history = %.6f %%/q is a DECLARED NORMALISATION (auspac sample mean of\n', C.au_g_world);
 fprintf(fid, '     dlog(AU_WDR_L)), NOT production''s ported g_world = %.4f %%/q. Production defines\n', pprod('g_world'));
 fprintf(fid, '     ln_wdr_dd (:2470) as SS=0 and 0.75 does not deliver that on this series; using it\n');

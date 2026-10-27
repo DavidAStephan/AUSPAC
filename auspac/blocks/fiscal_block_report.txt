@@ -1,5 +1,5 @@
 AUSPAC fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-10-27 15:27:07
+run stamp: 2026-10-27 23:24:53
 estimation range: 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -55,7 +55,7 @@ The line that stood here until 2026-08-29 read: "NAMED DEBT: production's fiscal
 is not ported. AUSPAC has no debt, no deficit and no tax block, so a rule reacting to
 any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THREE. 27 rows ported from
 au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2026Q2.
-  PORT LANDED (all 29 values equal production's to 1e-12): worst |diff| 0.000e+00 on 
+  PORT LANDED (all 29 values equal their sources to 1e-12 -- production's, or auspac_bgp_rate() for the g_* drifts): worst |diff| 0.000e+00 on 
 
 === PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ===
   au_rho_i_asset           = +0.983   <- production rho_i_asset
@@ -72,10 +72,10 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2026Q2.
   au_w_bG_payg             = +0.47   <- production w_bG_payg
   au_w_bG_cit              = +0.2   <- production w_bG_cit
   au_w_ib                  = +0.13   <- production w_ib
-  au_g_ib                  = +0.5536810775594332   <- production g_ib
+  au_g_ib                  = +0.5536810775594332   <- BGP rate, auspac_bgp_rate() (R69; production g_ib NOT used)
   au_w_ih                  = +0.06   <- production w_ih
-  au_g_ih                  = +0.5536810775594332   <- production g_ih
-  au_g_c                   = +0.5536810775594332   <- production g_c
+  au_g_ih                  = +0.5536810775594332   <- BGP rate, auspac_bgp_rate() (R69; production g_ih NOT used)
+  au_g_c                   = +0.5536810775594332   <- BGP rate, auspac_bgp_rate() (R69; production g_c NOT used)
   au_rho_wealth_smooth     = +0.98   <- production rho_wealth_smooth
   au_pi_ss                 = +0.625   <- production pi_ss_au
   au_rho_tr                = +0.5   <- production rho_tr
@@ -168,7 +168,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
 
 === PORTED, STEP F (READ from model_object.json — never typed) ===
   au_i_ss                  = +1.0491   <- production i_ss
-  au_g_ih                  = +0.5536810775594332   <- production g_ih
+  au_g_ih                  = +0.5536810775594332   <- BGP rate, auspac_bgp_rate() (R69; production g_ih NOT used)
   au_rho_idep              = +0.8   <- production rho_dep
   au_omega_dep             = +0.7   <- production omega_dep
   au_spread_dep            = -0.15   <- production spread_dep
@@ -274,8 +274,8 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_pac.mod:2645 g_dem_gap     -> AU_G_DEM_GAP   (PERCENT, production's own class)
   ONE PARAMETER PER LINE (rule 17): check_provenance's VALLINE regex matches only
   the FIRST assignment on a line, and packing two per line hid four silent ports.
-  au_g_y                   = +0.5536810775594332   <- production g_y
-  au_g_g                   = +0.5536810775594332   <- production g_g
+  au_g_y                   = +0.5536810775594332   <- BGP rate, auspac_bgp_rate() (R69; production g_y NOT used)
+  au_g_g                   = +0.5536810775594332   <- BGP rate, auspac_bgp_rate() (R69; production g_g NOT used)
   au_rho_nt                = +0.95   <- production rho_nt
   history window: 1993Q3..2026Q2
   CONTROL B1-C1  (AU_DLN_G_REP and AU_G_DEM_GAP MOVE on history)       : PASS

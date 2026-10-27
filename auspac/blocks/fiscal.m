@@ -747,6 +747,8 @@ m1d_k = str2double(extractBefore(m1d_T.date, 'Q'))*4 + str2double(extractAfter(m
 m1d_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m1d_kr = m1d_q1(1)*4 + m1d_q1(2) - 1 + (0:nT-1)';
 m1d_c = @(col) arrayfun(@(k) h2a_pick(m1d_T.(col), m1d_k, k), m1d_kr);
 m1d_i = m1d_c('td3m')/4 - pval('au_i_ss'); m1d_d = m1d_c('dep_inc_gap');   % R296: the %/q bridge visible (% p.a. / 4)
+% ⚠ RV1.7 (2026-10-27): centred on i_ss, while fiscal.mod [H1] zeroes the deposit-rate gap at i_dep_ss = i_ss + 0.3*0.3 - 0.15 = i_ss - 0.06 %/q;
+% the 0.06 offset sits in res_AU_I_DEP's history and the launch state (a constant; deviations unaffected). Disclosed here, not re-centred.
 f2 = find(isfinite(m1d_i(1:f7t1)), 1, 'last'); m1d_i(f2+1:f7t1) = m1d_i(f2);
 f2 = find(isfinite(m1d_d(1:f7t1)), 1, 'last'); m1d_d(f2+1:f7t1) = m1d_d(f2);
 assert(all(isfinite([m1d_i(q0:f7t1); m1d_d(q0:f7t1)])), 'fiscal ROW SP.M1d: the deposit data do not cover the household window');
@@ -1088,6 +1090,8 @@ dbase.res_AU_G = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_G');
 % ran a host dyn_ols for the same reason. Deviation form, exactly the equation being ported:
 %   dlog G - g/100 = rho*(dlog G(-1) - g/100) + b0*(AU_G_O(-1) - log G(-1)) + e
 gG   = 0.75/100;                                   % the placeholder drift; the port overwrites it below
+% ⚠ RV1.7 (2026-10-27): this NATIVE COMPARATOR fit de-drifts at 0.75 %/q, while the ported law the model runs uses au_g_g = auspac_bgp_rate()
+% (0.5537 at writing); its printed anchor t-statistics describe this regression, not the model's law. Kept as the record's comparator; disclosed.
 lg   = log(dbase.AU_G(rangeOLS).data);
 lgm1 = log(dbase.AU_G(rangeOLS-1).data);
 lgm2 = log(dbase.AU_G(rangeOLS-2).data);
@@ -1234,11 +1238,12 @@ fprintf(fid, 'The line that stood here until 2026-08-29 read: "NAMED DEBT: produ
 fprintf(fid, 'is not ported. AUSPAC has no debt, no deficit and no tax block, so a rule reacting to\n');
 fprintf(fid, 'any of them would be reacting to nothing." ⭐ IT NOW HAS ALL THREE. 27 rows ported from\n');
 fprintf(fid, 'au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window %s.\n', e7_win);
-fprintf(fid, '  PORT LANDED (all %d values equal production''s to 1e-12): worst |diff| %.3e on %s\n', ...
+fprintf(fid, '  PORT LANDED (all %d values equal their sources to 1e-12 -- production''s, or auspac_bgp_rate() for the g_* drifts): worst |diff| %.3e on %s\n', ...
         size(e7map,1), e7worst, e7worstname);
 fprintf(fid, '\n=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ===\n');
 for k = 1:size(e7map,1)
-    fprintf(fid, '  %-24s = %+.16g   <- production %s\n', e7map{k,2}, pval(e7map{k,2}), e7map{k,1});
+    if ismember(e7map{k,1}, bgp_n10b.names), src_ = sprintf('BGP rate, auspac_bgp_rate() (R69; production %s NOT used)', e7map{k,1}); else, src_ = ['production ' e7map{k,1}]; end   % RV1.7
+    fprintf(fid, '  %-24s = %+.16g   <- %s\n', e7map{k,2}, pval(e7map{k,2}), src_);
 end
 fprintf(fid, '\n=== DERIVED (computed from the data by this script, not read and not typed) ===\n');
 fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m\n', 'au_pcom_norm (LOCAL)', e7_norm);
@@ -1316,7 +1321,8 @@ fprintf(fid, '  the row was never STAGE 6''s. It is ported here, PARTIAL (the ze
 fprintf(fid, '  DROPPED, not written out, because nfa_gdp cannot exist in AUSPAC yet — i_lh''s rule).\n');
 fprintf(fid, '\n=== PORTED, STEP F (READ from model_object.json — never typed) ===\n');
 for k = 1:size(f7map,1)
-    fprintf(fid, '  %-24s = %+.16g   <- production %s\n', f7map{k,2}, pval(f7map{k,2}), f7map{k,1});
+    if ismember(f7map{k,1}, bgp_n10b.names), src_ = sprintf('BGP rate, auspac_bgp_rate() (R69; production %s NOT used)', f7map{k,1}); else, src_ = ['production ' f7map{k,1}]; end   % RV1.7
+    fprintf(fid, '  %-24s = %+.16g   <- %s\n', f7map{k,2}, pval(f7map{k,2}), src_);
 end
 fprintf(fid, '\n=== DERIVED, STEP F ===\n');
 fprintf(fid, '  %-24s = %+.16g   <- i_ss + (1-omega_lh)*tp_ss + spread_lh (au_pac.mod:3614)\n', 'au_lh_anchor', pval('au_lh_anchor'));
@@ -1421,8 +1427,8 @@ fprintf(fid, '  au_pac.mod:2643 dln_G_rep     -> AU_DLN_G_REP   (PERCENT; the tw
 fprintf(fid, '  au_pac.mod:2645 g_dem_gap     -> AU_G_DEM_GAP   (PERCENT, production''s own class)\n');
 fprintf(fid, '  ONE PARAMETER PER LINE (rule 17): check_provenance''s VALLINE regex matches only\n');
 fprintf(fid, '  the FIRST assignment on a line, and packing two per line hid four silent ports.\n');
-fprintf(fid, '  %-24s = %+.16g   <- production g_y\n',    'au_g_y',    pval('au_g_y'));
-fprintf(fid, '  %-24s = %+.16g   <- production g_g\n',    'au_g_g',    pval('au_g_g'));
+fprintf(fid, '  %-24s = %+.16g   <- BGP rate, auspac_bgp_rate() (R69; production g_y NOT used)\n',    'au_g_y',    pval('au_g_y'));
+fprintf(fid, '  %-24s = %+.16g   <- BGP rate, auspac_bgp_rate() (R69; production g_g NOT used)\n',    'au_g_g',    pval('au_g_g'));
 fprintf(fid, '  %-24s = %+.16g   <- production rho_nt\n', 'au_rho_nt', pval('au_rho_nt'));
 fprintf(fid, '  history window: %s\n', b1_win);
 fprintf(fid, '  CONTROL B1-C1  (AU_DLN_G_REP and AU_G_DEM_GAP MOVE on history)       : PASS\n');

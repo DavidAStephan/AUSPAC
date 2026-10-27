@@ -166,18 +166,18 @@ fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pa
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]\n', 'au_x_fx', pval('au_x_fx'));
 fprintf(fid, '  %-24s = %+.10f   <- w_x_ag_val  on AU_X_AG_USE (supply''s port of dln_x_ag_use; ladder row 1.7 / T16, both FRACTION growth terms, no bridge)\n', 'au_x_ag_val', pval('au_x_ag_val'));
-fprintf(fid, '  %-24s = %+.10f   <- g_x   (%%/q; /100 in the fraction host)\n', 'au_g_x', pval('au_g_x'));
-fprintf(fid, '  %-24s = %+.10f   <- w_x_res on (AU_QNM_CYC + AU_QM_TREND); AU_QM_TREND is\n', 'au_w_x_res', pval('au_w_x_res'));
+fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_x 0.75 NOT used; %%/q, /100 in the fraction host) [label RV1.7]\n', 'au_g_x', pval('au_g_x'));
+fprintf(fid, '  %-24s = %+.10f   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is\n', 'au_w_x_res', pval('au_w_x_res'));
 fprintf(fid, '                              EXOGENOUS — a TREND DRIVER in auspac_baseline''s TRENDS list, drift\n');
 fprintf(fid, '                              DERIVED from its own history (rule P64 §4(2); the §1.-82/-84 class)\n');
 fprintf(fid, '  %-24s = %+.10f   <- rho_qm    (q_m_gap AR, :2282)\n', 'au_rho_qm', pval('au_rho_qm'));
 fprintf(fid, '  %-24s = %+.10f   <- psi_qm    (DEAD in production at 0; carried, not dropped)\n', 'au_psi_qm', pval('au_psi_qm'));
 fprintf(fid, '  %-24s = %+.10f   <- psi_qm_wd on AU_YHAT_US(-1)/100\n', 'au_psi_qm_wd', pval('au_psi_qm_wd'));
-fprintf(fid, '  %-24s = %+.10f   <- g_c\n',  'au_g_c',  pval('au_g_c'));
-fprintf(fid, '  %-24s = %+.10f   <- g_ib\n', 'au_g_ib', pval('au_g_ib'));
-fprintf(fid, '  %-24s = %+.10f   <- g_ih\n', 'au_g_ih', pval('au_g_ih'));
-fprintf(fid, '  %-24s = %+.10f   <- g_g\n',  'au_g_g',  pval('au_g_g'));
-fprintf(fid, '  PORT LANDED (live values equal production''s to 1e-12) : %s\n\n', string(port_ok));
+fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_c NOT used)\n',  'au_g_c',  pval('au_g_c'));
+fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_ib NOT used)\n', 'au_g_ib', pval('au_g_ib'));
+fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_ih NOT used)\n', 'au_g_ih', pval('au_g_ih'));
+fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_g NOT used)\n',  'au_g_g',  pval('au_g_g'));
+fprintf(fid, '  PORT LANDED (live values equal their sources to 1e-12 -- production''s, or auspac_bgp_rate() for the g_* drifts) : %s\n\n', string(port_ok));
 
 fprintf(fid, 'derived (production arithmetic on READ values — the derivation is the tag):\n');
 fprintf(fid, '  %-24s = %+.10f   = (1-w_x_res-w_x_ag)*beta_x + w_x_ag  [farm leg SUBSTITUTED\n', 'au_x_wdr_eff', pval('au_x_wdr_eff'));

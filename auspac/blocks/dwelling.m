@@ -428,6 +428,8 @@ cL1h = oo_.pac.pac_ih.estimator(strcmp(oo_.pac.pac_ih.parnames, 'au_ih_pac_L1'))
 assert(isscalar(cL1h) && isfinite(tL1h), 'dwelling ROW E1-ih: the conditional NLS did not return the lag');
 L1h_live = pprod('b1_ih'); L1h_tag = sprintf('b1_ih, ported (ROW E1-ih: conditional NLS %+.4f, t %.2f < 1.96; b2_ih = 0 asserted)', cL1h, tL1h);
 if abs(tL1h) >= 1.96, L1h_live = cL1h; L1h_tag = sprintf('ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t %.2f; b2_ih = 0 asserted)', tL1h); end
+% ⚠ RV1.7 (2026-10-27): the two speeds below are SET AS LITERALS, the SP.L1 profile's point values (R259/R262); L1h_live / L1h_tag above are computed
+% and NOT applied -- the conditional NLS of ROW E1-ih is reported, the literals are what the model runs.
 set_param_value('au_ecm_pac_ih', 0.05);   % ⭐ ROW SP.L1 (R259, §1.-877): ESTIMATED, PAC-consistent profile (interval 0.020..0.080; b0_ih 0.5397 rejected, LR 236)
 set_param_value('au_ih_pac_L1',  0.20);   % ⭐ ROW SP.L1 (R259): ESTIMATED jointly (set 0.05..0.30; the E1-ih value 0.5665 rejected)
 set_param_value('au_ih_dy',      0);

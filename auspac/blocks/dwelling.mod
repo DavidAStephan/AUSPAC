@@ -25,7 +25,7 @@
 // fourth, uc_h_gap, is
 //   uc_h_gap = (i_lh - (i_ss + (1-omega_lh)*tp_ss + spread_lh))/100 - pi_au_gap/100
 //              + tau_prop_gap - c_eg_h*dln_ph(-1)                (au_pac.mod:3426)
-// i.e. a REAL HOUSING-LOAN RATE gap. AUSPAC carries AU_I_GAP, the real cash-rate
+// i.e. a REAL HOUSING-LOAN RATE gap. AUSPAC carries AU_I_GAP, the NOMINAL (not real; RV1.7) cash-rate
 // gap. That substitution is tighter here than the analogous one in the business
 // block: Australian mortgages are predominantly variable-rate and priced off the
 // cash rate, so the policy rate is the housing user cost's own driver rather than a

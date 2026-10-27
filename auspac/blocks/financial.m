@@ -1228,7 +1228,7 @@ r24b_i10y_prev = h24b_tp('au_rkb_i10y');  r24b_ar_prev = h24b_tp('au_rkb_ar_L1')
 fprintf('ROW 2.4b pass 0 (new terms at 0, on rangeRKB %s..%s): au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f; previous export (%s) %+.10f / %+.10f -> sample effect %+.3e / %+.3e\n', ...
         char(rangeRKB(1)), char(rangeRKB(end)), r24b_i10y_pre, r24b_ar_pre, r24b_prev_stamp, r24b_i10y_prev, r24b_ar_prev, r24b_i10y_pre - r24b_i10y_prev, r24b_ar_pre - r24b_ar_prev);
 % the fixed point, seeded from the pre-stage ar
-r24b_ar = r24b_ar_pre;  r24b_it = 0;  r24b_ar_onepass = NaN;
+r24b_ar = r24b_ar_pre;  r24b_it = 0;  r24b_ar_onepass = NaN;  r24b_conv = false;
 for r24b_k = 1:50
     set_param_value('au_rkb_fisher', 1 - r24b_ar);
     set_param_value('au_rkb_rpk',    (1 - r24b_ar) * r24b_chi * r24b_ucss);
@@ -1237,12 +1237,18 @@ for r24b_k = 1:50
     dyn_ols(dbase, {}, {'AU_RKB_GAP'}, {}, {{'au_rkb_i10y', 'au_rkb_ar_L1'}}, rangeRKB);
     r24b_it = r24b_k;
     if r24b_k == 1, r24b_ar_onepass = pval('au_rkb_ar_L1'); end
-    if abs(pval('au_rkb_ar_L1') - r24b_ar) < 1e-12, break; end
+    r24b_ar_prev_step = r24b_ar;
+    if abs(pval('au_rkb_ar_L1') - r24b_ar) < 1e-12, r24b_conv = true; break; end
     r24b_ar = pval('au_rkb_ar_L1');
 end
-assert(abs(pval('au_rkb_ar_L1') - r24b_ar) < 1e-12, 'ROW 2.4b (C4): the conditional OLS did not converge in 50 passes');
-fprintf('ROW 2.4b fixed point: %d pass(es); au_rkb_ar_L1 one-pass %+.10f -> converged %+.10f; au_rkb_i10y %+.10f\n', ...
-        r24b_it, r24b_ar_onepass, pval('au_rkb_ar_L1'), pval('au_rkb_i10y'));
+% ⚠ ROW RV1.2 (2026-10-27, register §1.-1049): the assert that stood here compared au_rkb_ar_L1 with r24b_ar AFTER the loop had set r24b_ar to
+% that same value on every non-converged pass, so it could not fail; the report printed '50 pass(es)' (the cap) under 'converged'. The live
+% coefficients are the SP.H2aR4 CALIBRATION below, so a non-converged OLS does not reach the model: it is FLAGGED and DISCLOSED, not asserted
+% (asserting would abort every pilot on a disclosure). r24b_ar_loop keeps the loop's last value for the report, before the calibration overwrites it.
+r24b_ar_loop = pval('au_rkb_ar_L1'); r24b_i10y_loop = pval('au_rkb_i10y');
+if ~r24b_conv, fprintf('ROW 2.4b (C4) NOT CONVERGED: the conditional OLS fixed point on ar did not converge in %d passes (last |step| %.3e); the estimate is DISCLOSED only -- the live values are the SP.H2aR4 calibration\n', r24b_it, abs(r24b_ar_loop - r24b_ar_prev_step)); end
+fprintf('ROW 2.4b fixed point: %d pass(es), %s; au_rkb_ar_L1 one-pass %+.10f -> last pass %+.10f; au_rkb_i10y %+.10f\n', ...
+        r24b_it, ifelse_conv(r24b_conv), r24b_ar_onepass, r24b_ar_loop, r24b_i10y_loop);
 
 % ⭑⭑⭑ P67E PRECONDITION (driver NEXT_SESSION_dd_twin_RATE_LEG.md §3.2, 2026-08-25):
 % THE SIGNIFICANCE OF THIS ESTIMATE WAS NEVER PRINTED. au_rkb_i10y is the rate leg whose
@@ -1524,8 +1530,8 @@ fprintf(fid, '  production constants via model_object.json: chi_rpk %.6f, uc_k_s
 fprintf(fid, '  ADDENDUM A2: the user-cost OLS runs on %s..%s, ONE quarter short of the block range %s..%s -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4\n', char(rangeRKB(1)), char(rangeRKB(end)), char(rangeOLS(1)), char(rangeOLS(end)));
 fprintf(fid, '    (the composite''s inputs; fiscal''s window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous\n');
 fprintf(fid, '    auspac export (%s: au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f) = %+.3e / %+.3e.\n', r24b_prev_stamp, r24b_i10y_prev, r24b_ar_prev, r24b_i10y_pre - r24b_i10y_prev, r24b_ar_pre - r24b_ar_prev);
-fprintf(fid, '  OLS fixed point on ar: %d pass(es). Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):\n', r24b_it);
-fprintf(fid, '    au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f; one-pass ar %+.10f; converged ar %+.10f (the Fisher confound = one-pass minus converged).\n', r24b_i10y_pre, r24b_ar_pre, r24b_ar_onepass, pval('au_rkb_ar_L1'));
+fprintf(fid, '  OLS fixed point on ar: %d pass(es), %s. Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):\n', r24b_it, ifelse_conv(r24b_conv));
+fprintf(fid, '    au_rkb_i10y %+.10f, au_rkb_ar_L1 %+.10f; one-pass ar %+.10f; last-pass ar %+.10f (the Fisher confound = one-pass minus last pass); LIVE ar %+.10f is the SP.H2aR4 calibration.\n', r24b_i10y_pre, r24b_ar_pre, r24b_ar_onepass, r24b_ar_loop, pval('au_rkb_ar_L1'));
 fprintf(fid, '  %-16s = %+.10f   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch %s,\n', 'au_rpk_launch', pval('au_rpk_launch'), char(dbase.dates(h24b_i0)));
 fprintf(fid, '                     = -(1-omega_pib)*(AU_P_QNM_L - AU_P_M_L) there (%+.10f, asserted to 1e-10): the two levels sit on\n', h24b_off_alg);
 fprintf(fid, '                     different bases (ECM-zero-at-launch vs launch-zero, §8.3) and production''s rp_k has SS 0, so the\n');
@@ -1735,3 +1741,8 @@ cherrypick('financial', fullfile('..', 'simulation', 'estimation', 'financial'),
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('financial block: FX PORTED, user-cost estimated, cherrypicked\n');
 type('financial_block_report.txt');
+
+function s = ifelse_conv(c)
+% ROW RV1.2: the fixed point's status in words, for the console and the block report.
+if c, s = 'CONVERGED'; else, s = 'NOT CONVERGED (cap reached; disclosed, RV1.2)'; end
+end

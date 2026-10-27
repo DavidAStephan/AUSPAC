@@ -1087,17 +1087,17 @@ Exogenous (188): `X_AU_PIWEDGE`, `X_AU_PIWEDGE_L`, `X_AU_RPREF`, `AU_EFF_L`, `AU
 | `au_food_ecm` | 0.0695 | PORTED-BY-VALUE (unverified) | no |  |
 | `au_food_omega` | 0 | CALIBRATED | no |  |
 | `au_food_rho` | 0.3667 | PORTED-BY-VALUE (unverified) | no |  |
-| `au_g_c` | 0.5536810776 | PORTED | yes | g_c |
-| `au_g_g` | 0.5536810776 | PORTED | yes | g_g |
-| `au_g_ib` | 0.5536810776 | PORTED | yes | g_ib |
-| `au_g_ih` | 0.5536810776 | PORTED | yes | g_ih |
+| `au_g_c` | 0.5536810776 | CALIBRATED | yes | g_c |
+| `au_g_g` | 0.5536810776 | CALIBRATED | yes | g_g |
+| `au_g_ib` | 0.5536810776 | CALIBRATED | yes | g_ib |
+| `au_g_ih` | 0.5536810776 | CALIBRATED | yes | g_ih |
 | `au_g_km` | 0.5508253677 | CALIBRATED | yes |  |
-| `au_g_m` | 0.5536810776 | ESTIMATED-AU | yes | g_m |
+| `au_g_m` | 0.5536810776 | CALIBRATED | yes | g_m |
 | `au_g_pac_L1` | 0 | CALIBRATED | no |  |
 | `au_g_pop` | 0.35 | PORTED | no | g_pop |
 | `au_g_share` | 1 | TYPED/SWITCH | no |  |
-| `au_g_x` | 0.5536810776 | ESTIMATED-AU | yes | g_x |
-| `au_g_y` | 0.5536810776 | PORTED | yes | g_y |
+| `au_g_x` | 0.5536810776 | CALIBRATED | yes | g_x |
+| `au_g_y` | 0.5536810776 | CALIBRATED | yes | g_y |
 | `au_gamma_m_e_w` | -0.0095 | UNCLASSIFIED | no |  |
 | `au_gamma_m_ne_w` | -0.818425 | UNCLASSIFIED | no |  |
 | `au_gamma_yed_w` | 0.3 | PORTED | no | gamma_yed_w |

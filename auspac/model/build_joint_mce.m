@@ -21,7 +21,7 @@ function info = build_joint_mce(opts)
 % redesigned.
 %
 % ⚠ THE TRANSFORM IS GENERATED FROM THE COMPILED BACKWARD MODEL, NOT HAND-WRITTEN.
-% Ten PAC hosts would be ten chances to mistype a parameter name, and a hand-copied
+% Ten PAC hosts would be ten chances to mistype a parameter name [RV1.7: the model carries SIX PAC hosts today, the six PE_MCE_* recursions], and a hand-copied
 % variant is a snapshot that goes stale the moment a block is re-estimated — the
 % doctrine Step 5's mint generator already established. Every host is PARSED out of
 % `consumption_joint.mod` by its own shape:
@@ -236,6 +236,8 @@ if opts.fin
     % while consumption_joint_mce.mod still carries `AU_I10Y_GAP = AU_PV_I+AU_TP_GAP+res_AU_I10Y;`.
     % The reason is that the MCE file of record is built FIN-OFF (FIN_DEFAULT = false; Check MF reports
     % "on-disk form (fin-OFF)") and this rewrite runs ONLY when fin is on.
+    % ⚪ [superseded 2026-10-27, RV1.7] FIN_DEFAULT is TRUE since ROW 10.4 (line ~62): the MCE file of record is built FIN-ON and carries
+    % Form A, AU_I10Y_GAP = (1/40)*sum AU_I_GAP(+k) + AU_TP_GAP + res_AU_I10Y (Check MF: 'on-disk form (Form-A)'). The two sentences above are history.
     % ⇒ TRUE CLAIM: in any FIN-ON build -- which is the HY exhibit's -- AU_PV_I loses its only reader.
     % Production goes further and does not emit the VAR literal at all under its forward branch
     % (au_pac.mod:2821-2830, `@#if PVMODE_i == 0`). Left to the dead-name / zero-loaded guards to

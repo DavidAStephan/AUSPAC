@@ -1,5 +1,5 @@
 AUSPAC exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host
-run stamp: 2026-10-27 15:27:02
+run stamp: 2026-10-27 23:24:48
 estimation range: target constant 1995Q1..2026Q2 (the only estimated object)
 
 WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mod:2967)
@@ -13,18 +13,18 @@ P58 wages class (R3 §5 amendment). The architecture kept here is production's o
   au_x_us                  = +0.0220000000   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]
   au_x_fx                  = +0.1000000000   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]
   au_x_ag_val              = +0.0405090000   <- w_x_ag_val  on AU_X_AG_USE (supply's port of dln_x_ag_use; ladder row 1.7 / T16, both FRACTION growth terms, no bridge)
-  au_g_x                   = +0.5536810776   <- g_x   (%/q; /100 in the fraction host)
-  au_w_x_res               = +0.5157880000   <- w_x_res on (AU_QNM_CYC + AU_QM_TREND); AU_QM_TREND is
+  au_g_x                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_x 0.75 NOT used; %/q, /100 in the fraction host) [label RV1.7]
+  au_w_x_res               = +0.5157880000   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is
                               EXOGENOUS — a TREND DRIVER in auspac_baseline's TRENDS list, drift
                               DERIVED from its own history (rule P64 §4(2); the §1.-82/-84 class)
   au_rho_qm                = +0.6352000000   <- rho_qm    (q_m_gap AR, :2282)
   au_psi_qm                = +0.0000000000   <- psi_qm    (DEAD in production at 0; carried, not dropped)
   au_psi_qm_wd             = +0.1987000000   <- psi_qm_wd on AU_YHAT_US(-1)/100
-  au_g_c                   = +0.5536810776   <- g_c
-  au_g_ib                  = +0.5536810776   <- g_ib
-  au_g_ih                  = +0.5536810776   <- g_ih
-  au_g_g                   = +0.5536810776   <- g_g
-  PORT LANDED (live values equal production's to 1e-12) : true
+  au_g_c                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_c NOT used)
+  au_g_ib                  = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_ib NOT used)
+  au_g_ih                  = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_ih NOT used)
+  au_g_g                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_g NOT used)
+  PORT LANDED (live values equal their sources to 1e-12 -- production's, or auspac_bgp_rate() for the g_* drifts) : true
 
 derived (production arithmetic on READ values — the derivation is the tag):
   au_x_wdr_eff             = +0.4842120000   = (1-w_x_res-w_x_ag)*beta_x + w_x_ag  [farm leg SUBSTITUTED

@@ -9,6 +9,10 @@ function u = pf_uref_auspac(a)
 % pins a DIFFERENT model (both drives off) at the SAME terminal quarter. It is a good reference in the interior and a poor one near T.
 % ⚠ Since N2.2g is the DEFAULT, the wage-slack PV no longer reads column 1 (AU_U_GAP): AU_PV_U is a current lagged gap with no reference.
 % Columns 2-3 (the employment target's output-gap and real-wage references) are still read. AUSPAC_WAGE_SLACK=pv restores column 1's reader.
+% ⚖ ROW RV1.4 (2026-10-27, register §1.-1050, R359 provisional): MEASURED (evidence/rv1/rv1_tier0.txt): with au_pvu_live = 0 the ecbmc wage-slack
+% term is off on this path too, and the reference differs from the drive-ON MCE no-shock path by up to 1.1e-3 (AU_Y_GAP) and 5.1e-3 (AU_RW_L)
+% over Q1-160. It enters the shocked and the no-shock solves IDENTICALLY (an exogenous X_AU_*REF), so every published MCE deviation is
+% unaffected by it; only the unpublished no-shock levels carry it. Kept by design (a fixed, drive-off reference), disclosed here.
 % ROW 10.2m: three columns -- AU_U_GAP, AU_Y_GAP and AU_RW_L on the drive-OFF path (both drives off).
 % ⭐ ROW N4.3 (2026-09-22, register 1.-519): column 2 is AU_Y_GAP. [superseded] AU_YHAT_NM_DEM -- the employment target's object moved to the
 % output gap in the BASE at N1.13 and this reference (and build_joint_mce's mceform) were the last two places still on the demand accumulator.
