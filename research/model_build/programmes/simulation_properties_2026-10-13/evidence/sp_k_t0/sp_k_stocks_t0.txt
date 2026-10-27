@@ -1,0 +1,114 @@
+# Tier 0 SP.K (R351): python3 tools/sp_k_stocks_t0.py <repo> --csv evidence/sp_k_t0/sp_k_stocks_t0.csv | model-sha1 (working tree) 7081edc06668620ebf632719895dbc87e5244a00 ; dbase_updated.mat 2026-10-27 11:40; run 2026-10-27
+SP.K TIER 0 -- capital stocks on ABS 5204 (R351, register 1.-1042). Panel 1993Q1..2026Q2 (134 q), launch 2026Q2.
+params: supply_calib.mat delta_k 0.0134 delta_h 0.00718 sigma 0.5366 alpha 0.35 gamma_l -2.392711 kl0_nm -0.777182 rho_hd 0.714 | model object (stamp 0b94a2132b13, STALE vs the working tree -- read for au_delta_k_m 0.0154, au_g_ib 0.5537 only; neither moved in SP.D) cross-check delta_k 0.0134 delta_h 0.00718
+
+=== C0: the record reproduces ===
+pim_stock_end at 2025Q2: max|diff| AU_KB 0.00e+00  AU_KH 0.00e+00  AU_KB_NM 0.00e+00  AU_K 0.00e+00 $bn -> PASS
+CES base quarter ibase = 2012Q3 (index 79): |log(YER/K) - au_ces_gamma_l| = 0.00e+00
+AU_YSTAR_L = CES(gamma_l, AU_ELS_L, AU_K): max|diff| 8.88e-16;  au_ces_kl0_nm recomputed 0.00e+00;  AU_QN_NM_L: max|diff| 8.88e-16 -> PASS
+AU_EFF_L = broken-trend OLS of the CES-inverted efficiency (hours from labour_macro_series.csv): max|diff| 2.44e-15 -> PASS; AU_ELS_L - AU_EFF_L (trend labour, K-free) carried unchanged
+
+=== D1: the record against ABS at the June benchmarks (ratio model/ABS; $bn) ===
+  year  KB/k_market  KB_NM/k_nm  KH/k_dw   KB-KB_NM   k_mining  KM_ABS(DN3)
+  1993   0.929        1.226       0.994     -260.9     214.5     214.5
+  1996   0.903        1.133       0.966     -158.7     239.3     239.3
+  1999   0.878        1.045       0.949      -48.9     282.8     282.8
+  2001   0.866        0.999       0.942       -5.4     285.5     285.5
+  2002   0.862        0.982       0.941      +20.4     292.9     292.9
+  2005   0.856        0.936       0.941     +110.7     333.8     333.8
+  2008   0.868        0.916       0.947     +276.2     454.8     454.8
+  2011   0.893        0.921       0.952     +477.7     618.9     618.9
+  2014   0.919        0.930       0.960     +888.1     998.8     998.8
+  2017   0.939        0.945       0.971    +1036.7    1125.2    1125.2
+  2020   0.960        0.966       0.982    +1063.8    1126.1    1126.1
+  2023   0.982        0.984       0.992    +1103.4    1130.5    1130.5
+  2024   0.991        0.992       0.996    +1121.7    1135.6    1135.6
+  2025   1.000        1.000       1.000    +1138.1    1138.1    1138.1
+  AU_KB    ratio range 0.855..1.000 (1993 0.929); annual growth corr 0.893, mean drift model-ABS +0.0023 /yr, cumulative +1.066 vs +0.992 log pts
+  AU_KB_NM ratio range 0.916..1.226 (1993 1.226); annual growth corr 0.350, mean drift model-ABS -0.0064 /yr, cumulative +0.645 vs +0.849 log pts
+  AU_KH    ratio range 0.940..1.000 (1993 0.994); annual growth corr 0.818, mean drift model-ABS +0.0002 /yr, cumulative +0.740 vs +0.734 log pts
+  implied mining stock AU_KB - AU_KB_NM non-positive in 34 quarters (1993Q1..2001Q2), min -269.6 $bn; = PIM(AU_IB_M) at delta_k 0.0134 anchored 2025Q2 (linearity)
+  vs the DN3 mining stock AU_KM_ABS: max|KB-KB_NM - KM_ABS| 482.5 $bn (1993Q1)
+
+(ABS 5204 CVM columns: 12 'Mining ;  Net capital st' | 102 'Ownership transfer costs: Chain vo' | 101 'Ownership of dwellings ;  Dwelling')
+
+=== D4: the partition ===
+  csv k_market - k_mining - k_nonmining_market: max 0.0e+00 $m (an identity BY CONSTRUCTION, build_market_sector_capital.m)
+  workbook recipe reproduces the csv k_market: max|diff| 1.82e-12 $bn
+  ALL INDUSTRIES - (19 industries + ownership of dwellings + ownership transfer costs): max|diff| 105.6 $bn (chain-volume non-additivity)
+  => k_market = 16 market industries (incl. mining) + OWNERSHIP TRANSFER COSTS (whole economy); k_nonmining_market = the 15 industries + OTC
+     1993: OTC stock 313.0 $bn = 20.2 % of k_nonmining_market; 15-industry stock 1333.6; csv nm - 15 ind - OTC -95.7
+     2001: OTC stock 368.3 $bn = 19.4 % of k_nonmining_market; 15-industry stock 1620.7; csv nm - 15 ind - OTC -92.1
+     2013: OTC stock 394.3 $bn = 13.8 % of k_nonmining_market; 15-industry stock 2478.1; csv nm - 15 ind - OTC -24.9
+     2025: OTC stock 386.6 $bn = 10.7 % of k_nonmining_market; 15-industry stock 3237.1; csv nm - 15 ind - OTC -0.0
+
+=== D3: flows, June-year sums of the model quarterly flow vs ABS GFCF CVM ($bn) ===
+  AU_IB_M           / ABS mining            ratio mean 1.000  range 1.000..1.000  (1994 1.000, 2010 1.000, 2025 1.000)
+  AU_IB_NM          / ABS nonmining 15 ind  ratio mean 1.000  range 1.000..1.000  (1994 1.000, 2010 1.000, 2025 1.000)
+  AU_IB_NM          / ABS nonmining (csv)   ratio mean 0.857  range 0.794..0.909  (1994 0.909, 2010 0.855, 2025 0.878)
+  AU_IH             / ABS dwellings         ratio mean 0.981  range 0.959..0.996  (1994 0.966, 2010 0.960, 2025 0.980)
+  AU_IB_M+AU_IB_NM  / ABS market            ratio mean 0.889  range 0.820..0.927  (1994 0.927, 2010 0.890, 2025 0.900)
+  OTC GFCF: 1994 38.1, 2010 37.8, 2025 42.3 $bn/yr (in the market stock, in NO model flow)
+
+=== D2: depreciation (quarterly rates; model: delta_k 0.0134 business, delta_h 0.00718 dwellings, delta_k_m 0.0154 mining law) ===
+  ABS-own: annual d_a = 1 - (K_t - I_t)/K_{t-1} from ABS stock and ABS GFCF; quarterly 1-(1-d_a)^(1/4). Mean 1994-2025 [1994, 2010, 2025]:
+    market            0.0149  [0.0116, 0.0158, 0.0184]
+    mining            0.0161  [0.0166, 0.0162, 0.0168]
+    nonmining (csv)   0.0148  [0.0109, 0.0157, 0.0189]
+    nonmining 15 ind  0.0142  [0.0118, 0.0152, 0.0179]
+    OTC               0.0250  [0.0234, 0.0243, 0.0276]
+    dwellings         0.0071  [0.0049, 0.0075, 0.0085]
+  Given the MODEL flows (the B2 bisection: (1-d)^4 K(y-1) + sum (1-d)^(3-j) I_j = K(y), ABS stocks):
+    KB  (IB_M+IB_NM, k_market)   mean 0.0119 median 0.0124 range 0.0085..0.0155  [1994 0.0104, 2010 0.0124, 2025 0.0155]
+    KB_NM (IB_NM, k_nonmining)   mean 0.0113 median 0.0118 range 0.0075..0.0152  [1994 0.0096, 2010 0.0118, 2025 0.0152]
+    KH  (IH, k_dwellings)        mean 0.0067 median 0.0070 range 0.0043..0.0081  [1994 0.0043, 2010 0.0068, 2025 0.0081]
+    KM  (IB_M, k_mining)         mean 0.0154 median 0.0157 range 0.0137..0.0166  [1994 0.0160, 2010 0.0153, 2025 0.0164]
+  the single rate that back-casts ABS 1993 from the 2025 anchor, AU_KB   : 0.0135 (compiled 0.0134)
+  the single rate that back-casts ABS 1993 from the 2025 anchor, AU_KB_NM: 0.0130 (compiled 0.0134)
+  the single rate that back-casts ABS 1993 from the 2025 anchor, AU_KH   : 0.0072 (compiled 0.0072)
+
+=== A: candidate A -- B2 per stock on the ABS sector definitions; AU_KB = AU_KB_NM + AU_KM_ABS ===
+  the DN3 stock rebuilt here = dbase AU_KM_ABS: max|diff| 0.00e+00 $bn
+  AU_KB_NM benchmarks max|K-ABS| 0.0e+00 $bn, annual growth max|diff| 0.0e+00; min 1549.7 $bn (positive: True)
+           res_AU_KB_NM = K - (1-0.01340)K(-1) - I: mean +3.470 sd 5.430 max|.| 10.643 $bn/q (0.261 % of K sd); 2025Q3..launch mean +0.0000; launch -0.0000
+           quarterly dlog corr with the record 0.447; mean growth 0.668 vs 0.511 %/q; level 1993Q1 1549.7 (record 1910.4), 2025Q2 3623.7 (record 3623.7), launch 3770.34 (record 3770.34, +0.0000 %)
+           launch growth q/q +0.9650 % (record +0.9650 %), last-4q +3.967 % (record +3.967 %)
+  AU_KH    benchmarks max|K-ABS| 0.0e+00 $bn, annual growth max|diff| 0.0e+00; min 1481.9 $bn (positive: True)
+           res_AU_KH = K - (1-0.00718)K(-1) - I: mean +0.553 sd 2.242 max|.| 4.591 $bn/q (0.116 % of K sd); 2025Q3..launch mean -0.0000; launch -0.0000
+           quarterly dlog corr with the record 0.819; mean growth 0.572 vs 0.574 %/q; level 1993Q1 1481.9 (record 1477.7), 2025Q2 3113.2 (record 3113.2), launch 3172.39 (record 3172.39, +0.0000 %)
+           launch growth q/q +0.4872 % (record +0.4872 %), last-4q +1.884 % (record +1.884 %)
+  AU_KB    benchmarks max|K-ABS| 9.1e-13 $bn, annual growth max|diff| 4.4e-16; min 1762.6 $bn (positive: True)
+           res_AU_KB = K - (1-0.01340)K(-1) - I: mean +2.340 sd 5.960 max|.| 9.975 $bn/q (0.225 % of K sd); 2025Q3..launch mean -2.2818; launch -2.2873
+           quarterly dlog corr with the record 0.899; mean growth 0.771 vs 0.826 %/q; level 1993Q1 1762.6 (record 1640.8), 2025Q2 4761.8 (record 4761.8), launch 4916.13 (record 4925.07, -0.1816 %)
+           launch growth q/q +0.7830 % (record +0.8266 %), last-4q +3.191 % (record +3.372 %)
+  aggregation AU_KB - AU_KB_NM - AU_KM_ABS: max 4.5e-13 (identity by construction); at the benchmarks vs k_market: max 9.1e-13 $bn
+  implied mining stock AU_KB - AU_KB_NM = AU_KM_ABS: min 212.9 $bn (positive throughout: True)
+  alternative A2 (AU_KB B2 on its own flow/stock): benchmarks exact too; within-year gap to the identity max 0.1820 % of KB, launch +8.95 $bn (A2 forward at delta_k: launch 4925.07 = record 4925.07) -- A2 does NOT give the aggregation identity between benchmarks
+  AU_KB residual split: res_KB = res_KB_NM + [KM_ABS - (1-delta_k)KM_ABS(-1) - IB_M]; the mining part is (delta_k - d_m,y)*KM(-1): mean -1.131, after 2025Q2 (delta_k - delta_k_m)*KM = -2.287 $bn/q
+  AU_K launch 8088.52 vs record 8097.46 (-0.1105 %); 2025Q2 7874.92 vs 7874.92
+
+=== B: candidate B -- AU_KB_NM on the 15 industries its flow is benchmarked to (ex OTC); AU_KB = that + AU_KM_ABS ===
+  implied rates given IB_NM: mean 0.0138 range 0.0105..0.0172 (candidate A: mean 0.0113 range 0.0075..0.0152)
+  res_AU_KB_NM sd 5.237 mean -2.039 $bn/q (A: sd 5.430 mean +3.470); LEVEL at 2025Q2 3237.1 vs 3623.7 (A) = -10.7 % ; launch 3404.0 vs 3770.3
+  => B moves the LAUNCH LEVEL of non-mining (and total business) capital by the OTC share; A keeps every launch level (KB_NM, KH) exactly.
+
+=== K: knock-ons of candidate A (the history readers; MATLAB measures the re-estimates) ===
+  au_ces_gamma_l -2.392711 -> -2.469851 (K(ibase) 5636.6 -> 6088.6, 2012Q3)
+  dAU_EFF_L = dAU_ELS_L (OLS projection of dlE): 1993Q1 +0.0951, 2012Q3 +0.0761, 2008Q3 +0.0632, launch +0.1208 (sd 0.0185)
+  dAU_YSTAR_L (potential, log): 1993Q1 -0.0006, 2001Q2 -0.0007, 2008Q2 -0.0001, 2019Q2 +0.0002, launch +0.0011; sd 0.0006, max|.| 0.0021
+  efficiency trend regime slopes (%/q; breaks 2002Q2, 2008Q3): record 0.8374 / 0.1668 / 0.1301 -> A 0.7318 / 0.1951 / 0.2112 (the projection IMPOSES 0.175 under the default eff_regime rba)
+  the O-targets read AU_ELS_L one-for-one (au_binv_scale, au_dwl_scale, au_ibm_leff, au_xnr_leff = 1) with a sample-mean constant: dELS launch minus its 1995Q1+ mean = +0.0399 (the launch target shift before the rebase add-factor absorbs it); dELS sd over 1995Q1+ 0.0189 (what the EC-gap histories gain)
+  => AU_Y_GAP history change = -dYSTAR: launch -0.0011 (record -0.0121 -> -0.0132, pp -0.11); 1995Q1+ sd of the gap 0.0102 -> 0.0099; corr(new, record) 0.9986
+  pilot_gate WALL 9 on 1995Q1..launch, record: mean -0.00003 (wall 5e-3), drift -0.00096 (wall 2e-2)
+  pilot_gate WALL 9 on 1995Q1..launch, A     : mean -0.00005 (wall 5e-3), drift -0.00071 (wall 2e-2)
+  AU_PROD_TR (trend productivity, the price-target markup base) changes by the same dYSTAR (AU_NSTAR_L is K-free): launch +0.0011
+  CES capital elasticity at launch 0.3369 -> 0.3608 (alpha at ibase by construction)
+  au_ces_kl0_nm -0.777182 -> -0.775924; dAU_QN_NM_L: launch +0.0014, sd 0.0251, max|.| 0.0749 (absorbed into AU_QADJ_NM on history; AU_YHAT_NM_DEM = w(log Q_NM - QN_NM_L - QADJ_NM))
+  AU_Q_GAP (re-centred at launch by au_q_gap_launch, business_inv.m:80-84): launch 0 -> 0; history change sd 0.0840, 1995Q1 +0.1256; gap sd 0.1565 -> 0.1177; au_q_gap_launch moves +0.1208
+  AU_HD_GAP (AR 0.714 on -dlog KH): change launch +0.00085 (record +0.01322), sd of change 0.0037, max|.| 0.0087; gap sd 0.0059 -> 0.0082 (read by the IH PAC h-vector and AU_DLN_PH at alpha_ph_hd)
+  AU_KDW_L = log AU_KH: launch change +0.00e+00 (the post-2025Q2 forward is at delta_h); history sd of the change 0.0197
+  supply.m L2-C3 band [0.40, 0.95]: corr(AU_DLN_KAGG, dlog AU_KB - g_ib) record 0.9435
+  supply.m L2-C3 band [0.40, 0.95]: corr(AU_DLN_KAGG, dlog AU_KB - g_ib) A 0.9783
+  pilot_gate WALL 7 (|res_AU_KB|, |res_AU_KH| < 1e-9): candidate A residuals max 9.975 / 4.591 $bn -> WALL 7 MUST BE RESTATED (see the scope)
+
+wrote /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/simulation_properties_2026-10-13/evidence/sp_k_t0/sp_k_stocks_t0.csv

@@ -1,0 +1,230 @@
+consumption_joint.mod git blob 7081edc06668620ebf632719895dbc87e5244a00, 3448 lines
+
+=== AU_YHAT_NM_DEM  [var]
+  DEF  :3254  residual terms: NONE
+       AU_YHAT_NM_DEM =  au_w_qn_nm*(log(AU_Q_NM) - AU_QN_NM_L - AU_QADJ_NM);
+  READERS (16):
+    :2561  AU_L_MKT                           at (0)
+    :2591  AU_PQ_NM                           at (0)
+    :2819  AU_M_tmp->AU_M_O                   at (-1)
+    :3014  AU_EPS_NMK                         at (-1)
+    :3098  AU_Q_NM_DEM_L                      at (-1)
+    :3104  AU_YHAT_NMK_GAP                    at (-1)
+    :3107  AU_YHAT_DW_GAP                     at (-1)
+    :3185  AU_TILT_CST                        at (-1)
+    :3188  AU_TILT_GDS                        at (-1)
+    :3191  AU_TILT_SVC                        at (-1)
+    :3194  AU_YHAT_CST_REP                    at (0)
+    :3197  AU_YHAT_GDS_REP                    at (0)
+    :3200  AU_YHAT_SVC_REP                    at (0)
+    :3203  AU_YHAT_SAT_SUM_REP                at (0)
+    :3218  AU_DWS                             at (-1)
+    :3221  AU_NMKS                            at (-1)
+
+=== AU_QM_GAP  [var]
+  DEF  :2810  residual terms: NONE
+       AU_QM_GAP =  au_rho_qm*AU_QM_GAP(-1)+au_psi_qm*(AU_PCOM_L-AU_PCOM_BAR)+au_psi_qm_wd*AU_YHAT_US(-1)/100;
+  READERS (18):
+    :2192  pe_ocor                            at (-1)
+    :2195  pe_i_gap                           at (-1)
+    :2198  pe_pi_gap                          at (-1)
+    :2201  pe_yh                              at (-1)
+    :2204  pe_c_tau                           at (-1)
+    :2378  pe_ibnm_o                          at (-1)
+    :2381  pe_ibhat                           at (-1)
+    :2474  AU_INC_OUT_GAP                     at (0)
+    :2507  pe_ih_o                            at (-1)
+    :2510  pe_ih_hat                          at (-1)
+    :2522  AU_IH_HAT                          at (-1)
+    :2555  pe_l_o                             at (-1)
+    :2558  pe_l_hat                           at (-1)
+    :2585  pe_pq_o                            at (-1)
+    :2588  pe_pq_hat                          at (-1)
+    :3080  AU_X_RES_USE                       at (0)
+    :3119  AU_IV_M                            at (0)
+    :3248  AU_Q_M                             at (0)
+
+=== AU_YHAT_DW_GAP  [var]
+  DEF  :3107  residual terms: res_AU_YHAT_DW_GAP
+       AU_YHAT_DW_GAP =  AU_YHAT_DW_GAP(-1)*au_rho_dw+AU_YHAT_NM_DEM(-1)*au_beta_dw_c+res_AU_YHAT_DW_GAP;
+  READERS (20):
+    :2192  pe_ocor                            at (-1)
+    :2195  pe_i_gap                           at (-1)
+    :2198  pe_pi_gap                          at (-1)
+    :2201  pe_yh                              at (-1)
+    :2204  pe_c_tau                           at (-1)
+    :2228  AU_DLN_C                           at (-1) (0)
+    :2378  pe_ibnm_o                          at (-1)
+    :2381  pe_ibhat                           at (-1)
+    :2507  pe_ih_o                            at (-1)
+    :2510  pe_ih_hat                          at (-1)
+    :2522  AU_IH_HAT                          at (-1)
+    :2555  pe_l_o                             at (-1)
+    :2558  pe_l_hat                           at (-1)
+    :2585  pe_pq_o                            at (-1)
+    :2588  pe_pq_hat                          at (-1)
+    :3077  AU_K_DW_USE                        at (-1) (0)
+    :3179  AU_Q_NMK_DEM_L                     at (0)
+    :3182  AU_C_RENT_K                        at (0)
+    :3218  AU_DWS                             at (-1) (0)
+    :3260  AU_Q_DW                            at (0)
+
+=== AU_YHAT_NMK_GAP  [var]
+  DEF  :3104  residual terms: res_AU_YHAT_NMK_GAP
+       AU_YHAT_NMK_GAP =  au_beta_nmk_c*AU_YHAT_NM_DEM(-1)+au_rho_nmk*AU_YHAT_NMK_GAP(-1)+au_beta_nmk_xed*AU_YHAT_US/100+res_AU_YHAT_NMK_GAP;
+  READERS (16):
+    :2192  pe_ocor                            at (-1)
+    :2195  pe_i_gap                           at (-1)
+    :2198  pe_pi_gap                          at (-1)
+    :2201  pe_yh                              at (-1)
+    :2204  pe_c_tau                           at (-1)
+    :2378  pe_ibnm_o                          at (-1)
+    :2381  pe_ibhat                           at (-1)
+    :2507  pe_ih_o                            at (-1)
+    :2510  pe_ih_hat                          at (-1)
+    :2522  AU_IH_HAT                          at (-1)
+    :2555  pe_l_o                             at (-1)
+    :2558  pe_l_hat                           at (-1)
+    :2585  pe_pq_o                            at (-1)
+    :2588  pe_pq_hat                          at (-1)
+    :3014  AU_EPS_NMK                         at (-1) (0)
+    :3221  AU_NMKS                            at (-1) (0)
+
+=== AU_YHAT_AG_GAP  [var]
+  DEF  :3083  residual terms: res_AU_YHAT_AG_GAP
+       AU_YHAT_AG_GAP =  au_rho_ag*AU_YHAT_AG_GAP(-1)+res_AU_YHAT_AG_GAP;
+  READERS (4):
+    :3089  AU_X_AG_USE                        at (-1) (0)
+    :3116  AU_IV_AG                           at (0)
+    :3173  AU_YHAT_NONFARM                    at (0)
+    :3263  AU_Q_AG                            at (0)
+
+=== AU_QADJ_M  [varexo]
+  READERS (1):
+    :3248  AU_Q_M                             at (0)
+
+=== AU_QADJ_NM  [varexo]
+  READERS (1):
+    :3254  AU_YHAT_NM_DEM                     at (0)
+
+=== AU_QADJ_NMK  [varexo]
+  READERS (1):
+    :3257  AU_Q_NMK                           at (0)
+
+=== AU_QADJ_DW  [varexo]
+  READERS (1):
+    :3260  AU_Q_DW                            at (0)
+
+=== AU_QADJ_AG  [varexo]
+  READERS (1):
+    :3263  AU_Q_AG                            at (0)
+
+=== AU_Q_M  [var]
+  DEF  :3248  residual terms: NONE
+       AU_Q_M =  exp(AU_QNM_CYC + AU_QM_TREND + au_x_qm_leff*(AU_ELS_L - AU_QM_TREND) + AU_QM_GAP + AU_QADJ_M);
+  READERS (7):
+    :2210  AU_HH_COR_tmp->AU_HH_OCOR_L        at (-1)
+    :2789  AU_X_RES_O                         at (0)
+    :2804  AU_BUF_M                           at (0)
+    :3209  AU_NLEAF_M                         at (0)
+    :3251  AU_Q_NM                            at (0)
+    :3266  AU_Q_WEDGE                         at (0)
+    :3272  AU_VN_M                            at (0)
+
+=== AU_Q_NM  [var]
+  DEF  :3251  residual terms: NONE
+       AU_Q_NM =  AU_YER - AU_TLS - AU_SD - AU_Q_M - AU_Q_NMK - AU_Q_DW - AU_Q_AG;
+  READERS (3):
+    :3254  AU_YHAT_NM_DEM                     at (0)
+    :3266  AU_Q_WEDGE                         at (0)
+    :3275  AU_VN_NM                           at (0)
+
+=== AU_Q_NMK  [var]
+  DEF  :3257  residual terms: NONE
+       AU_Q_NMK =  exp(AU_Q_NMK_L + AU_QADJ_NMK);
+  READERS (4):
+    :3212  AU_NLEAF_NMK                       at (0)
+    :3251  AU_Q_NM                            at (0)
+    :3266  AU_Q_WEDGE                         at (0)
+    :3278  AU_VN_NMK                          at (0)
+
+=== AU_Q_DW  [var]
+  DEF  :3260  residual terms: NONE
+       AU_Q_DW =  exp(au_kappa_qh*AU_KDW_L(-1) + (1-au_kappa_qh)*AU_ELS_L + AU_YHAT_DW_GAP + AU_QADJ_DW);
+  READERS (5):
+    :3182  AU_C_RENT_K                        at (0)
+    :3251  AU_Q_NM                            at (0)
+    :3266  AU_Q_WEDGE                         at (0)
+    :3281  AU_VN_DW                           at (0)
+    :3392  AU_C_RDEV                          at (0)
+
+=== AU_Q_AG  [var]
+  DEF  :3263  residual terms: NONE
+       AU_Q_AG =  exp(AU_ELS_L + AU_YHAT_AG_GAP + AU_QADJ_AG);
+  READERS (4):
+    :3215  AU_NLEAF_AG                        at (0)
+    :3251  AU_Q_NM                            at (0)
+    :3266  AU_Q_WEDGE                         at (0)
+    :3284  AU_VN_AG                           at (0)
+
+=== AU_Q_WEDGE  [var]
+  DEF  :3266  residual terms: NONE
+       AU_Q_WEDGE =  AU_YER - AU_Q_M - AU_Q_NM - AU_Q_NMK - AU_Q_DW - AU_Q_AG;
+  READERS (1):
+    :3290  AU_PGVA                            at (0)
+
+=== AU_SD  [varexo]
+  READERS (2):
+    :3251  AU_Q_NM                            at (0)
+    :3398  AU_SD_GDP                          at (0)
+
+=== AU_TLS  [var]
+  DEF  :3395  residual terms: NONE
+       AU_TLS =  AU_XR_TLS*(au_tlsp_c*AU_HH_COR + au_tlsp_ibx*AU_IB + au_tlsp_ih*AU_IH + au_tlsp_gc*AU_G + au_tlsp_gi*AU_IG + au_tlsp_x*AU_X + au_tlsp_inv*AU_IV_L);
+  READERS (1):
+    :3251  AU_Q_NM                            at (0)
+
+=== AU_YHAT_NMK_DEM  [var]
+  DEF  :3020  residual terms: NONE
+       AU_YHAT_NMK_DEM =  au_yhat_nmkdem_const+AU_Q_NMK_DEM_L-AU_QN_NMK_L*au_w_qn_nmk;
+  READERS (1):
+    :3023  AU_Q_NMK_L                         at (0)
+
+=== AU_Q_NMK_L  [var]
+  DEF  :3023  residual terms: NONE
+       AU_Q_NMK_L =  AU_QN_NMK_L+AU_YHAT_NMK_DEM/au_w_qn_nmk;
+  READERS (2):
+    :3026  AU_DLN_Q_NMK                       at (-1) (0)
+    :3257  AU_Q_NMK                           at (0)
+
+=== AU_YHAT_NM  [var]
+  DEF  :3128  residual terms: NONE
+       AU_YHAT_NM =  au_rho_ynm*AU_YHAT_NM(-1)+AU_EPS_Q+AU_YHAT_DOM-diff(log(AU_IB_M))*au_ldsh_ibm;
+  READERS (16):
+    :2192  pe_ocor                            at (-1)
+    :2195  pe_i_gap                           at (-1)
+    :2198  pe_pi_gap                          at (-1)
+    :2201  pe_yh                              at (-1)
+    :2204  pe_c_tau                           at (-1)
+    :2378  pe_ibnm_o                          at (-1)
+    :2381  pe_ibhat                           at (-1)
+    :2399  AU_IB_NM_HAT                       at (-1)
+    :2507  pe_ih_o                            at (-1)
+    :2510  pe_ih_hat                          at (-1)
+    :2522  AU_IH_HAT                          at (-1)
+    :2555  pe_l_o                             at (-1)
+    :2558  pe_l_hat                           at (-1)
+    :2585  pe_pq_o                            at (-1)
+    :2588  pe_pq_hat                          at (-1)
+    :2603  AU_PQ_HAT                          at (-1)
+
+=== AU_Q_NM_DEM_L  [var]
+  DEF  :3098  residual terms: NONE
+       AU_Q_NM_DEM_L =  AU_Q_NM_DEM_L(-1)+au_w_c*(au_m_cnr*(AU_DLN_C-AU_G_QNM/100)+AU_K_DW_USE*au_s_crent*(au_m_crent-au_m_cnr))+au_w_ib*au_m_ib*(diff(log(AU_IB))-AU_G_QNM/100-au_w_ib_m*diff(log(AU_IB_M)))+diff(log(AU_IB_M))*au_w_ib_m*au_w_ib*au_phi_mcapex_dom+(diff(log(AU_IH))-AU_G_QNM/100)*au_w_ih*au_m_ih+au_w_gc*au_m_g*(diff(log(AU_G))-AU_G_QNM/100)+au_w_gi*au_m_gi*(diff(log(AU_IG))-AU_G_QNM/100)+au_w ...
+  READERS (3):
+    :3185  AU_TILT_CST                        at (0)
+    :3188  AU_TILT_GDS                        at (0)
+    :3191  AU_TILT_SVC                        at (0)
+
+residual varexo for the gap laws: res_AU_YHAT_AG_GAP, res_AU_YHAT_DW_GAP, res_AU_YHAT_NMK_GAP
+declared varexo shock eps_* for the sector gaps: none

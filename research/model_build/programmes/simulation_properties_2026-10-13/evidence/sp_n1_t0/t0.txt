@@ -1,0 +1,225 @@
+SP.N1 TIER 0 | consumption_joint.mod blob 7081edc06668620ebf632719895dbc87e5244a00 | dbase 134 q 1993Q1..2026Q2 | launch 2026Q2
+live: w_qn nm 0.5830 nmk 0.1849 m 0.1180 ag 0.0213 | x_qm_leff 0.49 kappa_qh 1 | rho qm 0.6352 nmk 0.2134 dw 0.9450 ag 0.6766 | psi_qm 0 psi_qm_wd 0.1987 | beta nmk_c 0.120 nmk_xed 0.080 dw_c 0.053
+
+== C0  the record from the dbase alone
+  C0a AU_QADJ_M   = log AU_Q_M - law: max|diff| 0.00e+00 over 134 q  sd(QADJ) 0.1100  sd(dQADJ) 0.0215  launch -0.5683
+  C0a AU_QADJ_NM  = log AU_Q_NM - law: max|diff| 0.00e+00 over 133 q  sd(QADJ) 0.0493  sd(dQADJ) 0.0140  launch -0.5775
+  C0a AU_QADJ_NMK = log AU_Q_NMK - law: max|diff| 0.00e+00 over 132 q  sd(QADJ) 0.0312  sd(dQADJ) 0.0115  launch -1.2600
+  C0a AU_QADJ_DW  = log AU_Q_DW - law: max|diff| 0.00e+00 over 133 q  sd(QADJ) 0.0125  sd(dQADJ) 0.0024  launch -3.9576
+  C0a AU_QADJ_AG  = log AU_Q_AG - law: max|diff| 0.00e+00 over 134 q  sd(QADJ) 0.1181  sd(dQADJ) 0.0613  launch -6.1924
+  C0a AU_Q_NMK_L = AU_QN_NMK_L + AU_YHAT_NMK_DEM/w (joint :3023): max 0.00e+00
+  C0b AU_QM_GAP law (:2810, NO residual term)      max|res| 1.73e-18 over 133 q
+  C0b AU_YHAT_NMK_GAP law residual (:3104)         max|res| 8.67e-19 over 132 q
+  C0b AU_YHAT_DW_GAP law residual (:3107)          max|res| 1.73e-18 over 132 q
+  C0b AU_YHAT_AG_GAP                               max|x| 0.00e+00 (zero on history)
+  C0b AU_EPS_NMK                                   max|x| 8.67e-19 (zero on history)
+  C0b AU_NMKS                                      max|x| 0.00e+00 (zero on history)
+  C0b AU_DWS                                       max|x| 0.00e+00 (zero on history)
+  C0b AU_C_RDEV                                    max|x| 0.00e+00 (zero on history)
+  C0b AU_EPS_Q                                     max|x| 0.00e+00 (zero on history)
+  C0c adding-up YER - TLS - SD - sum Q (joint :3251): max|.|/YER 1.99e-16 over 132 q; |WEDGE - TLS - SD| max 0.00e+00
+  C0 PASS
+
+== T1  D_k = log AU_Q_k - capacity_k = gap_k + AU_QADJ_k, split into trend (-> add-factor) + cycle (-> gap)
+  capacity: M = AU_QNM_CYC + AU_QM_TREND + x_leff(ELS - QM_TREND); NM = AU_QN_NM_L; NMK = AU_QN_NMK_L; DW = kappa_qh AU_KDW_L(-1) + (1-kappa_qh) ELS; AG = ELS
+  (NMK: the identity carries AU_YHAT_NMK_DEM/w_nmk, NOT the state AU_YHAT_NMK_GAP; both are compared below)
+
+  --- M: D sd 0.1104, D trend slope (linear) -0.2735 %/q, D launch -0.5624; record gap sd 0.0085 launch +0.00585 (12q mean +0.00627); record QADJ sd 0.1100, sd(dQADJ) 0.0215
+      record: the gap carries 0.6 % of var(D - mean D); corr(record gap, D - mean) 0.090; corr(record gap, D - HP1600 trend) 0.095
+      const   gap sd 0.1104 corr(rec) +0.090 launch -0.19935 (d -0.20520) 12q -0.19071 | QADJ after: sd 0.0000 sd(dQADJ) 0.0000 launch -0.3631 (d +0.20520) | law residual sd 0.0441 mean -0.00110 AR1 +0.80
+      linear  gap sd 0.0316 corr(rec) +0.034 launch -0.01750 (d -0.02335) 12q -0.02390 | QADJ after: sd 0.1058 sd(dQADJ) 0.0000 launch -0.5449 (d +0.02335) | law residual sd 0.0207 mean +0.00114 AR1 +0.09
+      HP1600  gap sd 0.0247 corr(rec) +0.095 launch +0.01520 (d +0.00935) 12q -0.00187 | QADJ after: sd 0.1067 sd(dQADJ) 0.0020 launch -0.5776 (d -0.00935) | law residual sd 0.0193 mean +0.00097 AR1 -0.05
+      HP1e5   gap sd 0.0304 corr(rec) +0.108 launch -0.00385 (d -0.00969) 12q -0.01439 | QADJ after: sd 0.1059 sd(dQADJ) 0.0003 launch -0.5586 (d +0.00969) | law residual sd 0.0203 mean +0.00116 AR1 +0.05
+      HPq     gap sd 0.0242 corr(rec) +0.109 launch +0.01675 (d +0.01090) 12q -0.00147 | QADJ after: sd 0.1073 sd(dQADJ) 0.0050 launch -0.5792 (d -0.01090) | law residual sd 0.0189 mean +0.00092 AR1 -0.05
+
+  --- NM: D sd 0.0316, D trend slope (linear) +0.0583 %/q, D launch -0.5921; record gap sd 0.0254 launch -0.01457 (12q mean -0.00872); record QADJ sd 0.0493, sd(dQADJ) 0.0140
+      record: the gap carries 64.6 % of var(D - mean D); corr(record gap, D - mean) -0.490; corr(record gap, D - HP1600 trend) 0.188
+      const   gap sd 0.0316 corr(rec) -0.490 launch +0.02422 (d +0.03879) 12q +0.02648 | QADJ after: sd 0.0000 sd(dQADJ) 0.0000 launch -0.6163 (d -0.03879) | weighted w*cyc: launch +0.01412, 12q mean +0.01544 (AU_Y_GAP 12q mean -0.00508, launch -0.01209)
+      linear  gap sd 0.0223 corr(rec) +0.096 launch -0.01425 (d +0.00032) 12q -0.00879 | QADJ after: sd 0.0224 sd(dQADJ) 0.0000 launch -0.5778 (d -0.00032) | weighted w*cyc: launch -0.00831, 12q mean -0.00513 (AU_Y_GAP 12q mean -0.00508, launch -0.01209)
+      HP1600  gap sd 0.0143 corr(rec) +0.188 launch -0.00464 (d +0.00993) 12q -0.00151 | QADJ after: sd 0.0275 sd(dQADJ) 0.0010 launch -0.5875 (d -0.00993) | weighted w*cyc: launch -0.00271, 12q mean -0.00088 (AU_Y_GAP 12q mean -0.00508, launch -0.01209)
+      HP1e5   gap sd 0.0167 corr(rec) +0.183 launch -0.00052 (d +0.01406) 12q +0.00341 | QADJ after: sd 0.0253 sd(dQADJ) 0.0006 launch -0.5916 (d -0.01406) | weighted w*cyc: launch -0.00030, 12q mean +0.00199 (AU_Y_GAP 12q mean -0.00508, launch -0.01209)
+      HPq     gap sd 0.0162 corr(rec) +0.193 launch -0.00294 (d +0.01163) 12q -0.00004 | QADJ after: sd 0.0281 sd(dQADJ) 0.0057 launch -0.5892 (d -0.01163) | weighted w*cyc: launch -0.00171, 12q mean -0.00002 (AU_Y_GAP 12q mean -0.00508, launch -0.01209)
+
+  --- NMK: D sd 0.0366, D trend slope (linear) +0.0185 %/q, D launch -1.1810; record gap sd 0.0390 launch +0.07891 (12q mean +0.08342); record QADJ sd 0.0312, sd(dQADJ) 0.0115
+      record: the gap carries 113.3 % of var(D - mean D); corr(record gap, D - mean) 0.661; corr(record gap, D - HP1600 trend) 0.163
+      const   gap sd 0.0366 corr(rec) +0.661 launch +0.04978 (d -0.02913) 12q +0.06136 | QADJ after: sd 0.0000 sd(dQADJ) 0.0000 launch -1.2308 (d +0.02913) | law residual sd 0.0292 mean -0.00004 AR1 +0.88 | corr(cycle, AU_YHAT_NMK_GAP state) +0.197
+      linear  gap sd 0.0359 corr(rec) +0.528 launch +0.03766 (d -0.04125) 12q +0.05026 | QADJ after: sd 0.0070 sd(dQADJ) 0.0000 launch -1.2187 (d +0.04125) | law residual sd 0.0288 mean -0.00015 AR1 +0.88 | corr(cycle, AU_YHAT_NMK_GAP state) +0.314
+      HP1600  gap sd 0.0098 corr(rec) +0.163 launch -0.01484 (d -0.09375) 12q -0.00202 | QADJ after: sd 0.0345 sd(dQADJ) 0.0019 launch -1.1662 (d +0.09375) | law residual sd 0.0101 mean +0.00025 AR1 +0.01 | corr(cycle, AU_YHAT_NMK_GAP state) -0.087
+      HP1e5   gap sd 0.0150 corr(rec) +0.428 launch -0.02046 (d -0.09936) 12q +0.00365 | QADJ after: sd 0.0289 sd(dQADJ) 0.0015 launch -1.1606 (d +0.09936) | law residual sd 0.0133 mean +0.00018 AR1 +0.42 | corr(cycle, AU_YHAT_NMK_GAP state) +0.057
+      HPq     gap sd 0.0087 corr(rec) +0.074 launch -0.01493 (d -0.09384) 12q -0.00037 | QADJ after: sd 0.0351 sd(dQADJ) 0.0052 launch -1.1661 (d +0.09384) | law residual sd 0.0089 mean +0.00023 AR1 +0.05 | corr(cycle, AU_YHAT_NMK_GAP state) -0.076
+
+  --- DW: D sd 0.0191, D trend slope (linear) -0.0158 %/q, D launch -3.9574; record gap sd 0.0084 launch +0.00012 (12q mean +0.00236); record QADJ sd 0.0125, sd(dQADJ) 0.0024
+      record: the gap carries 19.2 % of var(D - mean D); corr(record gap, D - mean) 0.873; corr(record gap, D - HP1600 trend) 0.046
+      const   gap sd 0.0191 corr(rec) +0.873 launch -0.01594 (d -0.01606) 12q -0.01186 | QADJ after: sd 0.0000 sd(dQADJ) 0.0000 launch -3.9415 (d +0.01606) | law residual sd 0.0030 mean +0.00023 AR1 +0.89
+      linear  gap sd 0.0182 corr(rec) +0.713 launch -0.00553 (d -0.00565) 12q -0.00232 | QADJ after: sd 0.0061 sd(dQADJ) 0.0000 launch -3.9519 (d +0.00565) | law residual sd 0.0025 mean +0.00037 AR1 +0.85
+      HP1600  gap sd 0.0047 corr(rec) +0.046 launch -0.00280 (d -0.00292) 12q +0.00025 | QADJ after: sd 0.0181 sd(dQADJ) 0.0013 launch -3.9546 (d +0.00292) | law residual sd 0.0020 mean -0.00000 AR1 +0.77
+      HP1e5   gap sd 0.0103 corr(rec) +0.534 launch -0.00005 (d -0.00017) 12q +0.00319 | QADJ after: sd 0.0117 sd(dQADJ) 0.0006 launch -3.9574 (d +0.00017) | law residual sd 0.0022 mean +0.00019 AR1 +0.81
+      HPq     gap sd 0.0060 corr(rec) +0.087 launch -0.00250 (d -0.00262) 12q -0.00042 | QADJ after: sd 0.0184 sd(dQADJ) 0.0015 launch -3.9549 (d +0.00262) | law residual sd 0.0023 mean +0.00001 AR1 +0.79
+
+  --- AG: D sd 0.1181, D trend slope (linear) -0.1697 %/q, D launch -6.1924; record gap sd 0.0000 launch +0.00000 (12q mean +0.00000); record QADJ sd 0.1181, sd(dQADJ) 0.0613
+      record: the gap carries 0.0 % of var(D - mean D); corr(record gap, D - mean) nan; corr(record gap, D - HP1600 trend) nan
+      const   gap sd 0.1181 corr(rec) +nan launch +0.00088 (d +0.00088) 12q -0.03783 | QADJ after: sd 0.0000 sd(dQADJ) 0.0000 launch -6.1933 (d -0.00088) | law residual sd 0.0620 mean -0.00201 AR1 +0.37
+      linear  gap sd 0.0982 corr(rec) +nan launch +0.11376 (d +0.11376) 12q +0.06572 | QADJ after: sd 0.0657 sd(dQADJ) 0.0000 launch -6.3061 (d -0.11376) | law residual sd 0.0594 mean -0.00059 AR1 +0.30
+      HP1600  gap sd 0.0800 corr(rec) +nan launch -0.00521 (d -0.00521) 12q -0.01421 | QADJ after: sd 0.0792 sd(dQADJ) 0.0050 launch -6.1872 (d +0.00521) | law residual sd 0.0557 mean -0.00111 AR1 +0.21
+      HP1e5   gap sd 0.0946 corr(rec) +nan launch +0.06948 (d +0.06948) 12q +0.03560 | QADJ after: sd 0.0669 sd(dQADJ) 0.0010 launch -6.2619 (d -0.06948) | law residual sd 0.0586 mean -0.00075 AR1 +0.29
+      HPq     gap sd 0.0814 corr(rec) +nan launch -0.00708 (d -0.00708) 12q -0.01177 | QADJ after: sd 0.0794 sd(dQADJ) 0.0095 launch -6.1853 (d +0.00708) | law residual sd 0.0576 mean -0.00114 AR1 +0.20
+
+  NM const, N1.6c launch-window normalised (12q mean of w*gap = AU_Y_GAP 12q mean): shift -0.02052, launch w*gap -0.00640 vs record -0.00850; corr(rec) -0.490
+
+  NM linear, N1.6c launch-window normalised (12q mean of w*gap = AU_Y_GAP 12q mean): shift +0.00004, launch w*gap -0.00827 vs record -0.00850; corr(rec) +0.096
+
+  NM HP1600, N1.6c launch-window normalised (12q mean of w*gap = AU_Y_GAP 12q mean): shift -0.00421, launch w*gap -0.00691 vs record -0.00850; corr(rec) +0.188
+
+  NM HPq, N1.6c launch-window normalised (12q mean of w*gap = AU_Y_GAP 12q mean): shift -0.00506, launch w*gap -0.00677 vs record -0.00850; corr(rec) +0.193
+
+== T2  launch arithmetic, coefficients held (nothing re-estimated). HP1600_n16c = every gap the HP1600 cycle of log Q_k - capacity_k, the market gap re-normalised as N1.6c (THE PROPOSAL); HPq_n16c = the same on log Q_k alone (production's estimation object, the alternative arm); HP1600 = no N1.6c re-normalisation; linear beside.
+  coefficients: IV_M net factor 0.0232, IV_AG net factor 0.0163, rent leg chi_csup*s_crent*ldsh_c 0.1116, rho_ynm 0.30; IH_HAT rho 0.699 y 0.301
+
+  [HP1600_n16c] gap changes at launch 2026Q2: QM +0.00935 | NM (weighted) +0.00158 | NMK state -0.01520 | DW -0.00292 | AG -0.00521 | => AU_YHAT_NM +0.00008, AU_IH_HAT -0.00161
+       pe term       d pe(Q1)   x weight            | the host carry: d(term) at T, its 12q mean, net Q1 change (fraction/q)
+       pe_ocor      +0.000000  +0.000000
+       pe_i_gap     -0.000227  +0.000003
+       pe_pi_gap    -0.000585  -0.000007
+       pe_yh        -0.000034  -0.000034
+       pe_c_tau     +0.000000  -0.000000
+       pe_ibnm_o    +0.000000  +0.000000
+       pe_ibhat     +0.000007  +0.000007
+       pe_ih_o      +0.000000  +0.000000
+       pe_ih_hat    -0.000028  -0.000028
+       pe_l_o       +0.000000  +0.000000
+       pe_l_hat     +0.000004  +0.000004
+       pe_pq_o      +0.000000  +0.000000
+       pe_pq_hat    -0.000288  -0.000003
+       host consumption d(term) at T -0.000038, 12q mean -0.000030, net Q1 change if the carried residual absorbs it -0.000008
+       host binv        d(term) at T +0.000007, 12q mean +0.000004, net Q1 change if the carried residual absorbs it +0.000003
+       host ih          d(term) at T -0.000028, 12q mean -0.000026, net Q1 change if the carried residual absorbs it -0.000002
+       host l           d(term) at T -0.000059, 12q mean +0.000003, net Q1 change if the carried residual absorbs it -0.000061
+       host pq          d(term) at T +0.000242, 12q mean -0.000002, net Q1 change if the carried residual absorbs it +0.000244
+       host m_target    d(term) at T -0.001954, 12q mean -0.000643, net Q1 change if the carried residual absorbs it -0.001311
+       direct AU_YHAT_NM_DEM legs at T: employment -0.000063, prices +0.000245 (fraction/q), import target +0.001359 (log level)
+       AU_QADJ_NM launch change -0.002719 -> a recalibrated MUP absorbs it one-for-one (auspac_baseline.m:1037 adds MUP to AU_QADJ_NM) [inferred]
+
+  [HPq_n16c] gap changes at launch 2026Q2: QM +0.01090 | NM (weighted) +0.00172 | NMK state -0.01528 | DW -0.00262 | AG -0.00708 | => AU_YHAT_NM +0.00007, AU_IH_HAT -0.00138
+       pe term       d pe(Q1)   x weight            | the host carry: d(term) at T, its 12q mean, net Q1 change (fraction/q)
+       pe_ocor      +0.000000  +0.000000
+       pe_i_gap     -0.000219  +0.000003
+       pe_pi_gap    -0.000552  -0.000006
+       pe_yh        -0.000032  -0.000032
+       pe_c_tau     +0.000000  -0.000000
+       pe_ibnm_o    +0.000000  +0.000000
+       pe_ibhat     +0.000007  +0.000007
+       pe_ih_o      +0.000000  +0.000000
+       pe_ih_hat    -0.000025  -0.000025
+       pe_l_o       +0.000000  +0.000000
+       pe_l_hat     +0.000004  +0.000004
+       pe_pq_o      +0.000000  +0.000000
+       pe_pq_hat    -0.000271  -0.000003
+       host consumption d(term) at T -0.000036, 12q mean -0.000030, net Q1 change if the carried residual absorbs it -0.000006
+       host binv        d(term) at T +0.000007, 12q mean +0.000004, net Q1 change if the carried residual absorbs it +0.000003
+       host ih          d(term) at T -0.000025, 12q mean -0.000028, net Q1 change if the carried residual absorbs it +0.000004
+       host l           d(term) at T -0.000064, 12q mean +0.000002, net Q1 change if the carried residual absorbs it -0.000067
+       host pq          d(term) at T +0.000263, 12q mean -0.000002, net Q1 change if the carried residual absorbs it +0.000265
+       host m_target    d(term) at T -0.002427, 12q mean -0.000616, net Q1 change if the carried residual absorbs it -0.001810
+       direct AU_YHAT_NM_DEM legs at T: employment -0.000068, prices +0.000266 (fraction/q), import target +0.001476 (log level)
+       AU_QADJ_NM launch change -0.002952 -> a recalibrated MUP absorbs it one-for-one (auspac_baseline.m:1037 adds MUP to AU_QADJ_NM) [inferred]
+
+  [HP1600] gap changes at launch 2026Q2: QM +0.00935 | NM (weighted) +0.00579 | NMK state -0.01520 | DW -0.00292 | AG -0.00521 | => AU_YHAT_NM +0.00008, AU_IH_HAT -0.00161
+       pe term       d pe(Q1)   x weight            | the host carry: d(term) at T, its 12q mean, net Q1 change (fraction/q)
+       pe_ocor      +0.000000  +0.000000
+       pe_i_gap     -0.000227  +0.000003
+       pe_pi_gap    -0.000585  -0.000007
+       pe_yh        -0.000034  -0.000034
+       pe_c_tau     +0.000000  -0.000000
+       pe_ibnm_o    +0.000000  +0.000000
+       pe_ibhat     +0.000007  +0.000007
+       pe_ih_o      +0.000000  +0.000000
+       pe_ih_hat    -0.000028  -0.000028
+       pe_l_o       +0.000000  +0.000000
+       pe_l_hat     +0.000004  +0.000004
+       pe_pq_o      +0.000000  +0.000000
+       pe_pq_hat    -0.000288  -0.000003
+       host consumption d(term) at T -0.000038, 12q mean -0.000030, net Q1 change if the carried residual absorbs it -0.000008
+       host binv        d(term) at T +0.000007, 12q mean +0.000004, net Q1 change if the carried residual absorbs it +0.000003
+       host ih          d(term) at T -0.000028, 12q mean -0.000026, net Q1 change if the carried residual absorbs it -0.000002
+       host l           d(term) at T -0.000225, 12q mean -0.000164, net Q1 change if the carried residual absorbs it -0.000061
+       host pq          d(term) at T +0.000891, 12q mean +0.000647, net Q1 change if the carried residual absorbs it +0.000244
+       host m_target    d(term) at T +0.001653, 12q mean +0.002964, net Q1 change if the carried residual absorbs it -0.001311
+       direct AU_YHAT_NM_DEM legs at T: employment -0.000229, prices +0.000894 (fraction/q), import target +0.004966 (log level)
+       AU_QADJ_NM launch change -0.009932 -> a recalibrated MUP absorbs it one-for-one (auspac_baseline.m:1037 adds MUP to AU_QADJ_NM) [inferred]
+
+  [linear] gap changes at launch 2026Q2: QM -0.02335 | NM (weighted) +0.00019 | NMK state +0.03731 | DW -0.00565 | AG +0.11376 | => AU_YHAT_NM +0.00018, AU_IH_HAT +0.00480
+       pe term       d pe(Q1)   x weight            | the host carry: d(term) at T, its 12q mean, net Q1 change (fraction/q)
+       pe_ocor      +0.000000  +0.000000
+       pe_i_gap     +0.000032  -0.000000
+       pe_pi_gap    -0.000284  -0.000003
+       pe_yh        -0.000015  -0.000015
+       pe_c_tau     +0.000000  -0.000000
+       pe_ibnm_o    +0.000000  +0.000000
+       pe_ibhat     -0.000006  -0.000006
+       pe_ih_o      +0.000000  +0.000000
+       pe_ih_hat    +0.000025  +0.000025
+       pe_l_o       +0.000000  +0.000000
+       pe_l_hat     +0.000001  +0.000001
+       pe_pq_o      +0.000000  +0.000000
+       pe_pq_hat    +0.000080  +0.000001
+       host consumption d(term) at T -0.000019, 12q mean +0.000009, net Q1 change if the carried residual absorbs it -0.000028
+       host binv        d(term) at T -0.000006, 12q mean -0.000011, net Q1 change if the carried residual absorbs it +0.000006
+       host ih          d(term) at T +0.000025, 12q mean +0.000043, net Q1 change if the carried residual absorbs it -0.000018
+       host l           d(term) at T -0.000006, 12q mean -0.000000, net Q1 change if the carried residual absorbs it -0.000006
+       host pq          d(term) at T +0.000029, 12q mean -0.000003, net Q1 change if the carried residual absorbs it +0.000033
+       host m_target    d(term) at T -0.002904, 12q mean -0.000538, net Q1 change if the carried residual absorbs it -0.002365
+       direct AU_YHAT_NM_DEM legs at T: employment -0.000007, prices +0.000029 (fraction/q), import target +0.000159 (log level)
+       AU_QADJ_NM launch change -0.000318 -> a recalibrated MUP absorbs it one-for-one (auspac_baseline.m:1037 adds MUP to AU_QADJ_NM) [inferred]
+
+rows (sector, trend, gap sd, corr rec, launch, d launch, QADJ sd after, sd dQADJ after, law res sd, res AR1):
+  M const +0.1104 +0.0897 -0.1993 -0.2052 +0.0000 +0.0000 +0.0441 +0.7964
+  M linear +0.0316 +0.0344 -0.0175 -0.0233 +0.1058 +0.0000 +0.0207 +0.0881
+  M HP1600 +0.0247 +0.0951 +0.0152 +0.0093 +0.1067 +0.0020 +0.0193 -0.0481
+  M HP1e5 +0.0304 +0.1080 -0.0038 -0.0097 +0.1059 +0.0003 +0.0203 +0.0548
+  M HPq +0.0242 +0.1087 +0.0167 +0.0109 +0.1073 +0.0050 +0.0189 -0.0468
+  NM const +0.0316 -0.4904 +0.0242 +0.0388 +0.0000 +0.0000 +nan +nan
+  NM linear +0.0223 +0.0958 -0.0143 +0.0003 +0.0224 +0.0000 +nan +nan
+  NM HP1600 +0.0143 +0.1878 -0.0046 +0.0099 +0.0275 +0.0010 +nan +nan
+  NM HP1e5 +0.0167 +0.1833 -0.0005 +0.0141 +0.0253 +0.0006 +nan +nan
+  NM HPq +0.0162 +0.1932 -0.0029 +0.0116 +0.0281 +0.0057 +nan +nan
+  NMK const +0.0366 +0.6605 +0.0498 -0.0291 +0.0000 +0.0000 +0.0292 +0.8787
+  NMK linear +0.0359 +0.5276 +0.0377 -0.0412 +0.0070 +0.0000 +0.0288 +0.8750
+  NMK HP1600 +0.0098 +0.1627 -0.0148 -0.0937 +0.0345 +0.0019 +0.0101 +0.0142
+  NMK HP1e5 +0.0150 +0.4277 -0.0205 -0.0994 +0.0289 +0.0015 +0.0133 +0.4242
+  NMK HPq +0.0087 +0.0743 -0.0149 -0.0938 +0.0351 +0.0052 +0.0089 +0.0505
+  DW const +0.0191 +0.8733 -0.0159 -0.0161 +0.0000 +0.0000 +0.0030 +0.8917
+  DW linear +0.0182 +0.7134 -0.0055 -0.0056 +0.0061 +0.0000 +0.0025 +0.8466
+  DW HP1600 +0.0047 +0.0459 -0.0028 -0.0029 +0.0181 +0.0013 +0.0020 +0.7666
+  DW HP1e5 +0.0103 +0.5342 -0.0001 -0.0002 +0.0117 +0.0006 +0.0022 +0.8097
+  DW HPq +0.0060 +0.0867 -0.0025 -0.0026 +0.0184 +0.0015 +0.0023 +0.7918
+  AG const +0.1181 +nan +0.0009 +0.0009 +0.0000 +0.0000 +0.0620 +0.3674
+  AG linear +0.0982 +nan +0.1138 +0.1138 +0.0657 +0.0000 +0.0594 +0.3033
+  AG HP1600 +0.0800 +nan -0.0052 -0.0052 +0.0792 +0.0050 +0.0557 +0.2109
+  AG HP1e5 +0.0946 +nan +0.0695 +0.0695 +0.0669 +0.0010 +0.0586 +0.2858
+  AG HPq +0.0814 +nan -0.0071 -0.0071 +0.0794 +0.0095 +0.0576 +0.1988
+
+== T3  the HP1600 candidate: what the cycle is made of, how persistent it is, and its projection arithmetic
+  M   sd(HPc log Q) 0.0242  sd(HPc capacity) 0.0095  corr(cycle, HPc log Q) +0.924  | corr(cycle, AU_Y_GAP) -0.138 (record gap: +0.321)
+  NM  sd(HPc log Q) 0.0162  sd(HPc capacity) 0.0061  corr(cycle, HPc log Q) +0.927  | corr(cycle, AU_Y_GAP) +0.789 (record gap: +0.233)
+  NMK sd(HPc log Q) 0.0087  sd(HPc capacity) 0.0048  corr(cycle, HPc log Q) +0.873  | corr(cycle, AU_Y_GAP) +0.176 (record gap: +0.241)
+  DW  sd(HPc log Q) 0.0060  sd(HPc capacity) 0.0026  corr(cycle, HPc log Q) +0.905  | corr(cycle, AU_Y_GAP) -0.138 (record gap: +0.119)
+  AG  sd(HPc log Q) 0.0814  sd(HPc capacity) 0.0080  corr(cycle, HPc log Q) +0.995  | corr(cycle, AU_Y_GAP) +0.156 (record gap: +nan)
+  record AU_YHAT_NM_DEM corr AU_Y_GAP +0.233; AU_YHAT_NMK_GAP state corr AU_Y_GAP +0.368; AU_QM_GAP corr AU_Y_GAP +0.321
+  OLS on the HP1600 cycle, M  : rho 0.636 (se 0.068; live 0.6352, t vs live +0.0) other coefs +0.061(0.090)  n=133
+  OLS on the HP1600 cycle, NMK: rho 0.129 (se 0.087; live 0.2134, t vs live -1.0) other coefs +0.047(0.047) -0.248(0.106)  n=131
+  OLS on the HP1600 cycle, DW : rho 0.925 (se 0.038; live 0.9450, t vs live -0.5) other coefs +0.055(0.022)  n=132
+  OLS on the HP1600 cycle, AG : rho 0.704 (se 0.060; live 0.6766, t vs live +0.4) other coefs   n=133
+  projection arithmetic (capacity and forcing held; dgap = new - record at launch; the add-factor change is -dgap, held):
+    M   dgap +0.00935 -> sector level Q4 -0.783 %, long run -0.935 % (-0.694 $bn, -0.099 % of GDP)
+    DW  dgap -0.00292 -> sector level Q4 +0.059 %, long run +0.292 % (+0.176 $bn, +0.025 % of GDP)
+    AG  dgap -0.00521 -> sector level Q4 +0.412 %, long run +0.521 % (+0.081 $bn, +0.012 % of GDP)
+    M via AU_INC_OUT_GAP (joint :2474): phi_fo*wqn_m*100*dQM at launch +0.0772 (decays at rho_qm)
+    AG via AU_X_NR (joint :2774): x_ag_val*eta*chi*(dAG)/(1-w_x_res) at Q1 = +0.00014 /q of X_NR growth (dAG(Q1) = (rho_ag-1)*gap(T))
+  NMK: law residual at launch -0.01302; AU_NMKS(T) if it carries the residuals (IG6 form, no res_AU_NMKS) -0.01549 -> AU_NLEAF_NMK n_q_nmk*NMKS -0.00393 (log, non-market employment leaf), sd(NMKS) on history 0.0103
+  DW: law residual sd 0.0020, launch -0.00086; AU_DWS kept 0 on history by res_AU_DWS = -res_AU_YHAT_DW_GAP (joint :3218 carries res_AU_DWS) -> AU_C_RDEV 0, GDP history exact
+  robustness, production's estimation object HPc(log Q_k) (no capacity netted):
+    M   rho 0.638 (se 0.068; live 0.6352, t vs live +0.0) other +0.074(0.088) | launch +0.01675 vs HPc(D) launch +0.01520
+    NMK rho 0.204 (se 0.090; live 0.2134, t vs live -0.1) other +0.009(0.042) -0.096(0.083) | launch -0.01493 vs HPc(D) launch -0.01484
+    DW  rho 0.933 (se 0.034; live 0.9450, t vs live -0.3) other +0.070(0.022) | launch -0.00250 vs HPc(D) launch -0.00280
+    AG  rho 0.692 (se 0.061; live 0.6766, t vs live +0.3) other  | launch -0.00708 vs HPc(D) launch -0.00521
+    NM  HPc(log Q_NM) launch -0.00294 (x w -0.00171) vs HPc(D) -0.00464; corr +0.927
