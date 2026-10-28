@@ -1064,3 +1064,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** On the permanent +10 % commodity rise GDP +0.47..+0.52 % (was +0.62..+0.70; R0 now 1.48× the band edge, was 1.99×), business investment +1.79 % in R0 (was +2.27), consumption +0.48 / +0.52 (R0, HY / MCE; under D2′'s 0.72); year-ended CPI enters its band in R0 and HY; R0's long-run policy rate leaves its band (+0.121 → +0.082 pp, band ≥ 0.12). On the 10 % appreciation business investment −0.88 % (was −1.10). Other arms move less than 0.09.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 54 — 2026-10-29: THE CONSUMPTION TARGET READS INCOME TAX IN THE CURRENT QUARTER (R373, THE PRINCIPAL'S RULING); THE RECORD IS RVGL1 (register §1.-1066, §1.-1067)
+
+**What changed.** `consumption.mod`: the live target's income-tax (PAYG) leg reads the gap at t, as the belief target does, closing seam G23; wealth stays at t−1 (a stock, end of period). `consumption.m`: the present-value loading is taken from τ_t, au_c_pvtax = au_c_tw_tau = −0.70 × (1−β_c)/(1−β_cρ) = −0.133255 (was −0.103426 from τ_(t−1)). Joint 3915c7383beb; dimensions unchanged (488/416/186/779).
+
+**Evidence.** Row screen RVG PASS; C1 no declaration change; launch trigger PASS (YUP −0.086209 → −0.086673; consumption +0.004..+0.028 % and GDP +0.002..+0.009 % at Q1–Q4); landing battery **RVGL1 NO KILL** (D0 the same 14 standing rows; D1, D2′, D3, D5 PASS; D2 25/23/24 unchanged); the eight landing examples WALLS PASS; Check SEC PASS.
+
+**Effects.** A +1 pp income-tax rise: consumption −0.005 % at Q2 and −0.090 % at Q3 (was +0.009 % at Q2 and −0.079 % at Q3 — the Q2 rise was the timing mismatch). The class table moves by at most 0.003 (MCE consumption on government spending); no cell changes class.
+
+**Verdict.** Amendment 10's verdict stands.

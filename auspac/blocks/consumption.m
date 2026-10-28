@@ -667,10 +667,12 @@ set_param_value('au_c_tw_yh',  a_c_yh);            % 1.0, NOT a_c_yh*wpv(iYH) = 
 % ⭐ v2 (R230, §1.-834): the BELIEF weight equals the live PV loading, so the expectation forecasts the SAME present-value term the target
 % carries (FR-BDF: an expectation of the PV). v1 put -0.70 on the belief target and a tax rise RAISED consumption (§1.-833).
 sf_k = -0.70;
-sf_w = (1 - pprod('beta_c')) * pval('rho_tau_PAYG') / (1 - pprod('beta_c')*pval('rho_tau_PAYG'));   % the AU_PV_YH formula on the gap's belief AR
+% ⭐ R373 (register §1.-1066): the live target reads the gap at t, so the PV weight is the present value FROM tau_t, (1-beta)/(1-beta*rho) -- one rho fewer
+% than R229's PV from tau_(t-1), (1-beta)*rho/(1-beta*rho). The belief weight stays equal to it (R230).
+sf_w = (1 - pprod('beta_c')) / (1 - pprod('beta_c')*pval('rho_tau_PAYG'));   % the PV of the gap's belief AR, from the current quarter
 set_param_value('au_c_pvtax', sf_k * sf_w);
 set_param_value('au_c_tw_tau', sf_k * sf_w);
-assert(abs(pval('au_c_pvtax') - sf_k*(1 - pprod('beta_c'))*pval('rho_tau_PAYG')/(1 - pprod('beta_c')*pval('rho_tau_PAYG'))) < 1e-14 && pval('au_c_pvtax') < 0, ...
+assert(abs(pval('au_c_pvtax') - sf_k*(1 - pprod('beta_c'))/(1 - pprod('beta_c')*pval('rho_tau_PAYG'))) < 1e-14 && pval('au_c_pvtax') < 0, ...   % R373
     'ROW SP.F: au_c_pvtax is not the after-tax scale times the PV weight of the gap under its belief law.');
 assert(pval('au_c_tw_tau') == pval('au_c_pvtax'), 'ROW SP.F v2: the belief weight must equal the live PV loading.');
 fprintf('ROW SP.F v2: after-tax scale %.2f x PV weight %.6f (beta_c %.3f, rho %.4f) -> au_c_pvtax = au_c_tw_tau = %.6f\n', sf_k, sf_w, pprod('beta_c'), pval('rho_tau_PAYG'), pval('au_c_pvtax'));

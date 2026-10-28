@@ -95,15 +95,15 @@ dwelling-services output gap $\gap{y}^{\secdw}$ at unit pass-through ($\chi_c$, 
 \paragraph{The composite target.} The target towards which consumption error-corrects is
 %
 \begin{align}
-c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_{t-1} + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \tilde{\pi}_t\bigr)
+c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_{t} + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \tilde{\pi}_t\bigr)
   + a_{w}\,w_{t-1}.
 \label{eq:dd_households_c_target}
 \end{align}
 %
 It has five parts. The first is the income anchor $o_t$, an I(1) trend described below. The second is the personal income-tax
 (PAYG) gap, entering as the present value of its effect on after-tax income, as FR-BDF and ECB-BASE treat taxes:
-$a_\tau = -0.70\times(1-\beta)\rho_\tau/(1-\beta\rho_\tau) = -0.1032$ (\texttt{au\_c\_pvtax}), where $-0.70$ is the after-tax scale on labour
-income and the second factor the gap's present-value weight, so a temporary tax change moves the target little and a permanent
+$a_\tau = -0.70\times(1-\beta)/(1-\beta\rho_\tau) = -0.1333$ (\texttt{au\_c\_pvtax}), where $-0.70$ is the after-tax scale on labour
+income and the second factor the gap's present-value weight from the current quarter (income tax is a flow, read in the quarter it is paid; wealth, a stock, enters at $t-1$), so a temporary tax change moves the target little and a permanent
 one by the full after-tax scale (disclosure 39). The third is expected income, $pv^{yh}_t$, the discounted present value
 of the household income-ratio gap under the insulated belief VAR, written into the equation as a fixed linear combination of
 lagged belief states whose coefficients are the belief VAR's own (the dominant loading, on $yh_{t-1}$, is 0.1534). The fourth is

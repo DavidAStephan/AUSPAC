@@ -719,8 +719,11 @@ model;
                + AU_PV_YH
   // ⭐ ROW SP.F (R229, register §1.-832): the PAYG (personal income tax) gap enters through the PRESENT VALUE of after-tax income, the
   // FR-BDF way: au_c_pvtax = au_c_tw_tau (-0.70, the after-tax scale) x the gap's PV weight under its belief law (consumption.m derives
-  // and asserts it), read LAGGED as AU_PV_YH's legs are. It replaces the separate contemporaneous au_c_tw_tau*AU_TAU_PAYG_GAP term.
-               + au_c_pvtax*AU_TAU_PAYG_GAP(-1)
+  // and asserts it). It replaces the separate contemporaneous au_c_tw_tau*AU_TAU_PAYG_GAP term.
+  // ⭐ R373 (register §1.-1066, the principal): income tax is a FLOW, read in the CURRENT period, as the belief target reads it -- G23's PAYG seam
+  // closed; the PV loading is the present value from tau_t (consumption.m). Wealth stays at t-1, a stock measured at the end of the period.
+  // superseded: + au_c_pvtax*AU_TAU_PAYG_GAP(-1), the PV from tau_(t-1), read lagged as AU_PV_YH's legs are (R229).
+               + au_c_pvtax*AU_TAU_PAYG_GAP
   // ⭑⭑⭑ M6 STAGE 7 STEP G — PRODUCTION'S FOUR INCOME-COMPOSITION TILTS (au_pac.mod:2140):
   //     + a_c_w  *(wealth_gap(-1)      - yh_inc_agg(-1))
   //     + beta_cl*(wt_H_real_gap(-1)   - yh_inc_agg(-1))
