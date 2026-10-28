@@ -853,6 +853,7 @@ model;
   // the i_10y LEVEL, which AUSPAC approximates by AU_I10Y_GAP (the analogue of pv_i alone).
   // That is the CLOSED R-B3 ruling, not a data gap — do NOT open a search for i_10y. Landing
   // i_COE does not unblock wacc: i_LB_firms and i_BBB still need s_LB_firms and s_BBB.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_I_COE_GAP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_I_COE_GAP']
   AU_I_COE_GAP = au_omega_coe*(AU_I_AU - au_i_ss - AU_PITAR_EFF)   // ROW N3.1/N3.4: a nominal level, NET of the PERCEIVED target
                + (1 - au_omega_coe)*AU_I10Y_GAP

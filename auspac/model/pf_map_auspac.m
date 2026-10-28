@@ -53,8 +53,8 @@ keep = e2p > 0;
 %    endogenous ones would run the solve with a residual column silently zeroed — a shock that does
 %    not reach the model, which is the Check J family and far worse than a stop. A map that cannot
 %    carry a driver must SAY so.
-x2p_missing = xnames(x2p == 0);
-assert(all(x2p > 0), ['pf_map_auspac: %d exogenous name(s) of the source model have NO counterpart ' ...
+x2p_missing = xnames(x2p == 0 & ~ismember(xnames, pf_x_drop()));   % R370 (register §1.-1059): a NAMED legitimate drop (pf_x_drop.m)
+assert(isempty(x2p_missing), ['pf_map_auspac: %d exogenous name(s) of the source model have NO counterpart ' ...
     'in the compiled target model, so the by-name exogenous map carries a ZERO and any ' ...
     'oo.exo_simul(:, x2p) write fails with an opaque index error: %s. Either the target was built ' ...
     'from a different vintage of the source, or it legitimately drops these and the caller must ' ...
@@ -66,6 +66,7 @@ a.e2p     = e2p(keep);
 a.Binit   = Binit(keep, :);
 a.dropped = enames(~keep);
 a.x2p     = x2p;
+a.xkeep   = x2p(:)' > 0;   % R370: the columns the target declares (the rest are pf_x_drop's named drops)
 a.x2p_missing = x2p_missing;   % ROW 8.1: always empty once the assert above holds; kept for callers
 a.Xall    = Xall;
 a.Xbase   = Xall;   % ROW 10.2r: the UNSHOCKED exogenous matrix -- callers shock a.Xall (W3's permanent shock), never this

@@ -1034,3 +1034,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** None on any published number: the class table is identical to RV2AL2's in every cell of all three regimes (the only differing line is the probe's own model stamp); YUP −0.0836618 unchanged; YUP_REF unchanged.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 51 — 2026-10-28: THE BUSINESS CAPITAL STOCK IS THE SUM OF ITS TWO STOCKS; THE DWELLING DEAD-END CHAIN IS DELETED; FULL MCE's DWELLING REAL RATES USE MODEL-CONSISTENT EXPECTED INFLATION (R364, R367, R370; THE PRINCIPAL'S RULINGS); THE RECORD IS RVEL2 (register §1.-1059, §1.-1060)
+
+**What changed.** `supply.mod`: `AU_KB = AU_KB_NM + exp(AU_KM_L) + res_AU_KB` (row RV2.3, E8; the mining stock depreciates inside its own PIM). `dwelling.mod` and its estimator: `AU_UC_H_GAP`, `AU_DLN_IH_L1` and `AU_TAU_PROP_GAP` (with its shock and `au_rho_tau_prop`) and `au_c_eg_h` are deleted, with the four block-only loadings and every control that measured the retired law (R367; no joint equation read them). Full MCE only (`build_joint_mce.m`): the dwelling real rates deflate by `AU_PI_GAP`, the perfect-foresight expectation of the quarter's inflation, instead of the belief layer's (R370); the forward exogenous map names that regime's one legitimate drop (`pf_x_drop.m`). Joint e473b01992e9; 488 endogenous (416 declared), 186 exogenous, **778 parameters**. R366 (the forward 10-year's neutral-rate leg) was in the batch as first run and killed it (below); it is re-landed separately under R372.
+
+**Evidence.** Row screen RVE PASS (R0 panel 0 sign, 1 band in, 3 moves; W3e true with the R287 truncation control firing); C1 the exact declaration sets of the prereg; live blob = the clone's; RVEL1 KILL at D5 (the HY exhibit's compile invariant counted 76 lead auxiliaries against its typed 38 — R366's second lead chain; the run void, nothing adjudicated), R366 reverted, `apply_RVE.py --no-r365 --no-r366` reproduces the live tree byte-for-byte; landing battery **RVEL2 NO KILL** (D0 16 standing, no new failure: R364's pre-pinned row R0 AU_W_G_GAP −0.0502 and two R96-family siblings; D1, D2′, D3, D5 PASS; D2 25/23/23); the eight landing examples WALLS PASS; Check SEC PASS; Check UP 0 OPEN; coverage ratchet re-based 152 → 150 by R367.
+
+**Effects.** YUP −0.0836618 → −0.0862001. Monetary GDP −0.277 / −0.336 / −0.349 (R0 / MCE / HY; MCE was −0.332). The largest class-table move is R370's: MCE dwellings +0.36 → +0.82 % on the 10 % appreciation and −0.78 → −0.85 % on +100 bp, both inside. One cell enters its band: R0's long-run policy rate on the permanent commodity-price rise, +0.114 → +0.121 pp (band ≥ 0.12). No cell leaves one.
+
+**Verdict.** Amendment 10's verdict stands.

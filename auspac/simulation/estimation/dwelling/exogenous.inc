@@ -4,16 +4,13 @@ varexo
 	AU_ELS_L
 	AU_G_GAP
 	AU_HD_GAP
-	AU_IH
 	AU_IH_HAT
 	AU_IH_O
 	AU_I_GAP
 	AU_I_GAP_LAG
-	AU_I_LH
 	AU_PH_EQ
 	AU_PH_GAP
 	AU_PIBAR
-	AU_PITAR_EFF
 	AU_PIW_GAP
 	AU_PI_GAP
 	AU_PI_M
@@ -23,7 +20,6 @@ varexo
 	AU_QM_GAP
 	AU_S_GAP
 	AU_S_GAP_LAG
-	AU_TAU_PROP_GAP
 	AU_TAU_STAMP_GAP
 	AU_UC_TREND
 	AU_U_GAP
@@ -37,7 +33,6 @@ varexo
 	res_AU_IH
 	res_AU_IH_O
 	res_AU_PI_Q_DW
-	res_AU_TAU_PROP_GAP
 	res_AU_TAU_STAMP_GAP
 	res_AU_UC_TREND
 	res_b_ihhat;

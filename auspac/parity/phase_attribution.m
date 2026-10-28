@@ -669,8 +669,7 @@ switch tgt
   % ⚠ THE DECOMPOSITION IS NOW THREE-WAY, NOT TWO: a node that silently kept two legs would
   % under-attribute the target's movement and the shortfall would land in the residual column.
   case 'AU_IH_TARGET'
-    P = {'AU_IH_O', ''; 'AU_UC_H_GAP', 'au_ih_uc'; 'AU_HD_GAP', 'a_ih_hd_w'; ...
-         'AU_PH_GAP', 'au_ih_ph'};
+    P = {'AU_IH_O', ''; 'AU_IH_HAT', 'au_ih_hat_w'};   % R367 (register §1.-1059): the LIVE target AU_IH_O + au_ih_hat_w*AU_IH_HAT (R263-R266); [superseded] the STEP B four-leg law
 end
 dg = s1{tgt}(rs).data - s0{tgt}(rs).data;
 [~, gq] = max(abs(dg)); gp = dg(gq);

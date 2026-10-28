@@ -12,7 +12,6 @@ rho_pdw   = pprod('rho_pdw');
 phi_w_pdw = pprod('phi_w_pdw');
 ih_l  = log(dbase.AU_IH.data);
 d_ih  = [NaN; 100*diff(ih_l)];
-dbase.AU_DLN_IH_L1 = dseries([NaN; d_ih(1:end-1)], dbase.dates(1), 'AU_DLN_IH_L1');
 pw   = dbase.AU_PIW_GAP.data;
 nT_d = dbase.nobs;
 pq   = nan(nT_d,1); pl = nan(nT_d,1);
@@ -29,4 +28,4 @@ dbase.AU_P_QDW_LEVEL = dseries(pl, dbase.dates(1), 'AU_P_QDW_LEVEL');
 dbase.res_AU_PI_Q_DW = dseries(h2b_res_dw, dbase.dates(1), 'res_AU_PI_Q_DW');   % ROW SP.H2b: data minus the law
 assert(std(pq(isfinite(pq))) > 1e-10, 'dwelling_deflator: AU_PI_Q_DW has no variation — the pi_w_gap leg is dead');
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
-fprintf('dwelling_deflator (row 2.3b): AU_DLN_IH_L1 / AU_PI_Q_DW / AU_P_QDW_LEVEL built ahead of prices (rho_pdw %.6f, phi_w_pdw %.6f)\n', rho_pdw, phi_w_pdw);
+fprintf('dwelling_deflator (row 2.3b; R367: AU_DLN_IH_L1 deleted): AU_PI_Q_DW / AU_P_QDW_LEVEL built ahead of prices (rho_pdw %.6f, phi_w_pdw %.6f)\n', rho_pdw, phi_w_pdw);

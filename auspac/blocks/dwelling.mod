@@ -98,15 +98,12 @@ AU_IH_HAT
 // ⚠ INERT IN THIS PASS BY DESIGN: nothing reads these seven until STEP B repoints the LIVE [superseded] NL7-F2 2026-09-27: STEP B landed -- all seven (AU_TAU_PROP_GAP, AU_TAU_STAMP_GAP, AU_UC_TREND, AU_PH_EQ, AU_DLN_PH, AU_PH_GAP, AU_UC_H_GAP) are now read, e.g. AU_IH_TARGET reads AU_UC_H_GAP and AU_PH_GAP.
 // dwelling target. That inertness is the CONTROL -- it is what will make STEP B's IRF
 // movement attributable to the repoint and to nothing else (the M5 STEP D->E pattern).
-AU_TAU_PROP_GAP
 AU_TAU_STAMP_GAP
 AU_UC_TREND
 AU_PH_EQ
 AU_DLN_PH
 AU_PH_GAP
-AU_UC_H_GAP
 // ---- M6 STAGE 7 STEP F (au_pac.mod:2816, :2539, :2541) ----
-AU_DLN_IH_L1
 AU_PI_Q_DW
 AU_P_QDW_LEVEL
 // ======================================================================
@@ -122,7 +119,8 @@ AU_P_QDW_LEVEL
 
 
 varexo
-AU_PITAR_EFF   // ROW N3.4: the PERCEIVED target deviation (policy block), %/q -- IDENTICALLY ZERO in history and on every baseline
+// R367 (register §1.-1059): AU_PITAR_EFF and AU_I_LH are no longer declared here -- AU_UC_H_GAP was their only reader in this block (a declared, unused
+// variable is a Dynare error).
 AU_POP_L
 // ⭑ M5 STEP E: AU_Y_GAP IS EXOGENOUS HERE AGAIN. It was varexo, became a companion member
 // (a var_model member must be endogenous), and at M5 STEP E the member became AU_YHAT_NM --
@@ -143,12 +141,10 @@ res_b_ihhat
 // and aggregate() resolves both against their live owners
 // in the joint model. AU_PH_EQ, AU_PH_GAP and AU_UC_H_GAP are IDENTITIES and carry NO
 // residual -- a residual on any of them would let a defined object drift off its definition.
-AU_I_LH
 // ⛔ AU_PI_GAP IS **NOT** DECLARED HERE. It is already a `var` supplied by the shared belief
 // core (belief_core_decl.inc), and re-declaring it varexo aborts the preprocessor with
 // "Symbol AU_PI_GAP declared twice with different types". Measured, not guessed: that is
 // exactly how this step's first compile failed.
-res_AU_TAU_PROP_GAP
 res_AU_TAU_STAMP_GAP
 res_AU_UC_TREND
 res_AU_DLN_PH
@@ -187,18 +183,13 @@ au_dwl_scale
 // a_ih_uc on AU_I_GAP is 100x OVER-weighted, and NOTHING in the guard set would catch either
 // (sane magnitude, unchanged sign, not a belief object). Retiring the name makes the pairing
 // impossible to get wrong by leaving one half of the edit undone.
-au_ih_uc
-au_ih_ph
-au_ih_pnew
 au_ih_ceg
-a_ih_hd_w
 au_ih_ygap_sr
 au_ih_pop
 // ---- M6 STAGE 7 STEP A: the house-price / user-cost chain. All READ from
 // model_object.json by dwelling.m and asserted to 1e-12 (au_lh_anchor is DERIVED from
 // production's own SS expression at au_pac.mod:3614, not typed). Names checked in BOTH
 // directions against every compiled AUSPAC parameter AND against each other (G18/Check D).
-au_rho_tau_prop
 au_rho_tau_stamp
 au_rho_uc_tr
 au_theta_uc
@@ -208,7 +199,6 @@ au_alpha_ph_y
 au_alpha_ph_r
 au_lambda_ph
 au_alpha_ph_hd
-au_c_eg_h
 au_lh_anchor
 // ---- M6 STAGE 7 STEP F. READ from model_object.json by dwelling.m, asserted to 1e-12.
 au_rho_pdw
@@ -246,11 +236,8 @@ au_dwl_scale = 1.0;
 // P61 (R3) placeholders, set by dwelling.m from model_object.json:
 au_ih_ygap_sr = 0.2179;   // b3_ih on diff(AU_Y_GAP)
 au_ih_pop     = 1.0;      // kappa_ih_pop on diff(AU_POP_L)
-au_ih_uc     = -0.4966;   // = production a_ih_uc, RAW (no /100): AU_UC_H_GAP is FRACTION.
-au_ih_ph     =  0.0434;   // = production a_ih_ph, RAW: AU_PH_GAP is FRACTION too.
-au_ih_pnew   =  0.1736;   // = production a_ih_pnew, RAW: its regressor (AU_P_IH_L - AU_P_C_L)/100 is
-                          // FRACTION (both levels PERCENT, the /100 VISIBLE in the target). Placeholder;
-                          // dwelling.m READS and asserts it (row 2.3b).
+// ⭐ R367 (register §1.-1059): au_ih_uc, au_ih_ph, au_ih_pnew and a_ih_hd_w are DELETED -- the live target (AU_IH_O + au_ih_hat_w*AU_IH_HAT,
+// R263-R266) reads none of them, and no equation compiled them. [superseded] au_ih_uc = -0.4966; au_ih_ph = 0.0434; au_ih_pnew = 0.1736.
 au_ih_ceg    =  0.5481;   // = production c_eg (au_pac.mod:2186), the host's capital-gains
                           // momentum leg. Placeholder; dwelling.m READS and asserts it.
                           // BOTH are overwritten by dwelling.m from model_object.json and
@@ -276,7 +263,7 @@ au_ih_ceg    =  0.5481;   // = production c_eg (au_pac.mod:2186), the host's cap
 // here would be the exact MIRROR of §1.-90's error, which read a companion-space
 // encoding where the live model has a PV. The compiled model is authoritative in both
 // directions.
-a_ih_hd_w    = 0.301;
+// [superseded, R367] a_ih_hd_w    = 0.301;
 
 // The companion. TREND ENTRY: the O-target's GROWTH is the member and the component
 // is kind dd (hVectors.m:60-64). The O-target's DRIVER is NOT a member — an O-target
@@ -533,10 +520,7 @@ model;
   // for why this is seven equations and not twelve (beta_phy = beta_phuc = beta_rent_ph = 0)
   // and for the a_ih_uc correction to CLAUDE.md.
 
-  // au_pac.mod:3432 — property/land-tax RATE gap. Exogenous AR(1), FRACTION class (it enters
-  // uc_h_gap with NO /100 beside terms that have one).
-  [name='AU_TAU_PROP_GAP']
-  AU_TAU_PROP_GAP = au_rho_tau_prop*AU_TAU_PROP_GAP(-1) + res_AU_TAU_PROP_GAP;
+  // ⭐ R367 (register §1.-1059): AU_TAU_PROP_GAP (au_pac.mod:3432, the property/land-tax rate gap) is DELETED with AU_UC_H_GAP, its only reader.
 
   // au_pac.mod:3352 — stamp-duty rate gap. Exogenous AR(1), FRACTION (it enters ph_eq
   // against theta_stamp beside theta_uc*uc_trend, which is fraction by its own /100).
@@ -584,27 +568,13 @@ model;
   [name='AU_PH_GAP']
   AU_PH_GAP = AU_PH_GAP(-1) + AU_DLN_PH;
 
-  // au_pac.mod:3428 — the composite housing user-cost gap: real lending rate above its
-  // anchor, plus the property-tax gap, minus expected capital gain.
-  // ⛔ TWO /100 BRIDGES, BOTH PRODUCTION'S OWN: AU_I_LH and AU_PI_GAP are PERCENT and
-  // uc_h_gap is FRACTION. AU_TAU_PROP_GAP and AU_DLN_PH are ALREADY fraction and take NONE --
-  // a third /100 here would be the error, and their absence is deliberate rather than an
-  // oversight. au_lh_anchor is production's own SS expression i_ss + (1-omega_lh)*tp_ss +
-  // spread_lh (au_pac.mod:3614), DERIVED in dwelling.m from the compiled model, never typed.
-  // ⛔ IDENTITY, NO RESIDUAL.
-  [name='AU_UC_H_GAP']
-  AU_UC_H_GAP = (AU_I_LH - au_lh_anchor - AU_PITAR_EFF)/100   // ROW N3.1/N3.4: the REAL user cost -- the mortgage rate net of the target
-              - AU_PI_GAP/100
-              + AU_TAU_PROP_GAP
-              - au_c_eg_h*AU_DLN_PH(-1);
+  // ⭐ R367 (register §1.-1059): AU_UC_H_GAP (au_pac.mod:3428, the composite housing user-cost gap) is DELETED: no equation of the joint model read it
+  // since R263-R266 repointed the live target to AU_IH_O + au_ih_hat_w*AU_IH_HAT. [superseded] AU_UC_H_GAP = (AU_I_LH - au_lh_anchor - AU_PITAR_EFF)/100
+  // - AU_PI_GAP/100 + AU_TAU_PROP_GAP - au_c_eg_h*AU_DLN_PH(-1).
   // ======================================================================
 
 
-  // ⭑ M6 STAGE 7 STEP F (au_pac.mod:2816): dln_ih_1 = dln_ih(-1). Same exact x100 identity as
-  // AU_DLN_IB_AGG_L1 -- production's ln_ih_level is a DE-DRIFTED 100*log, so the g_ih legs cancel
-  // and dln_ih = 100*dlog IH identically.
-  [name='AU_DLN_IH_L1']
-  AU_DLN_IH_L1 = 100*diff(log(AU_IH(-1)));
+  // ⭐ R367 (register §1.-1059): AU_DLN_IH_L1 (au_pac.mod:2816, dln_ih_1) is DELETED: no equation read it. [superseded] AU_DLN_IH_L1 = 100*diff(log(AU_IH(-1)));
 
   // ⭑ M6 STAGE 7 STEP F (au_pac.mod:2539/:2541): the DWELLING-SERVICES deflator, re-sequenced
   // into STAGE 7 under trap 16 -- its nearest live reader is ph_eq, which landed in this block

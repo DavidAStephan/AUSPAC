@@ -224,6 +224,9 @@ model;
   //
   // NOT THIS ROW'S: pv_u_gap_mce (au_pac.mod:2694-2701, row 4b-M6, OPEN, untouched) and
   // chi_i10y_pv (=0 since register §1.-57, dead, so i_10y is unaffected by this port).
+  // ⭐ R367 (register §1.-1059, review S4): THIS IS THE BLOCK'S ESTIMATION FORM ONLY. The joint model's AU_PV_U is R74's ECB-MC wage slack,
+  // AU_PV_U = (1-beta_w)*AU_U_GAP(-1)/100, written by auspac/model/apply_wage_slack.m (which asserts it rewrites THIS literal); wages.m
+  // estimates the wage Phillips curve on this h-vector's history (wages.m:182, :328), so the literal stays as the block's regressor.
   [name='AU_PV_U']
   AU_PV_U = -0.002509161331*AU_G_GAP(-1)
           - 0.000009974103*(AU_S_GAP(-1)/100)

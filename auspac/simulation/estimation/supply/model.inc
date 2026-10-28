@@ -1,5 +1,5 @@
 [name='AU_KB']
-AU_KB = (1-au_delta_k)*AU_KB(-1)+AU_IB_M+AU_IB_NM+res_AU_KB;
+AU_KB = AU_KB_NM+exp(AU_KM_L)+res_AU_KB;
 
 [name='AU_KH']
 AU_KH = (1-au_delta_h)*AU_KH(-1)+AU_IH+res_AU_KH;
@@ -32,7 +32,7 @@ AU_U = AU_UBAR_EFF+AU_U_GAP;
 AU_HD_GAP = au_rho_hd*AU_HD_GAP(-1)+diff(AU_POP_L)-au_g_pop/100-(diff(log(AU_KH))-AU_G_QNM/100)+res_AU_HD_GAP;
 
 [name='AU_KB_NM']
-AU_KB_NM = AU_IB_NM+(1-au_delta_k)*AU_KB_NM(-1)+res_AU_KB_NM;
+AU_KB_NM = (1-au_delta_k)*AU_KB_NM(-1)+AU_IB_NM+res_AU_KB_NM;
 
 [name='AU_WDR_DD']
 AU_WDR_DD = AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;

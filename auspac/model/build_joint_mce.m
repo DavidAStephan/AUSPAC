@@ -285,6 +285,16 @@ if pac_on
     hyh = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_YH\s*=.*;\s*$', 'once')));
     assert(numel(hyh) == 1, 'build_joint_mce ROW 10.1: expected exactly one AU_PV_YH equation, found %d', numel(hyh));
     lines{hyh} = sprintf('\tAU_PV_YH =  (1-%.16g)*AU_YH_RATIO+%.16g*AU_PV_YH(+1);', beta_c, beta_c);
+    % ⭐ R370 (register §1.-1059, RVQ6): FULL MCE's dwelling real rates deflate by MODEL-CONSISTENT expected inflation. DW1 (§1.-784) reads the
+    % belief layer's AU_BS_PI_GAP(-1) (+ the no-shock wedge) as the expected inflation of each lagged real rate; under perfect foresight
+    % the expectation formed at t-1 of quarter t's inflation is AU_PI_GAP itself. HY keeps the belief form (it keeps belief expectations).
+    dwl = '(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1))';
+    dwn = '(au_dwei_on*AU_PI_GAP+(1-au_dwei_on)*AU_PI_GAP(-1))';
+    ndw = sum(cellfun(@(l) numel(strfind(l, dwl)), lines));
+    assert(ndw == 2, 'build_joint_mce R370: expected DW1''s lagged deflator in exactly 2 equations (AU_UC_TREND, AU_DLN_PH), found %d', ndw);
+    lines = strrep(lines, dwl, dwn);
+    kxw = find(strcmp(strtrim(lines), 'X_AU_PIWEDGE_L'));   % R370: its two readers are gone in MCE, and a declared, unused varexo is a Dynare error
+    assert(numel(kxw) == 1, 'build_joint_mce R370: expected ONE X_AU_PIWEDGE_L declaration, found %d', numel(kxw)); lines(kxw) = [];
 end
 
 % ---- 3. declare the new endogenous and append the equations ---------------------

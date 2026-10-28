@@ -1,3 +1,4 @@
+error('pf_ih_regressor_drift_probe: RETIRED by R367 (register §1.-1059) -- AU_UC_H_GAP and the loadings it decomposes were deleted; the live IH target is AU_IH_O + au_ih_hat_w*AU_IH_HAT');
 % pf_ih_regressor_drift_probe — LADDER ROW 4b-M8 (S3): does the AU_IH_TARGET regressor
 % -au_ih_pnew*(AU_P_IH_L(-1)-AU_P_C_L(-1))/100 need its own PF anchor?
 % STAGE SPEC research/model_build/dd_twin_port/ecb_ladder_2026-09-02/STAGE_SPEC_4BM8_M9.md §1.1 (2026-09-04).

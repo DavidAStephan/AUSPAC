@@ -437,7 +437,10 @@ model;
   // The residuals exist so the identity can be INVERTED and walled, not because
   // anything is meant to drive them.
   [name='AU_KB']
-  AU_KB = (1 - au_delta_k)*AU_KB(-1) + (AU_IB_M + AU_IB_NM) + res_AU_KB;
+  // ⭐ ROW RV2.3 (E8; R364, register §1.-1059): the SUM of the two stocks the model carries -- mining investment depreciates at au_delta_k_m inside
+  // AU_KM_L's own PIM (mining.mod), not at au_delta_k. On history it is the SP.KS identity (build_dbase.m:689, AU_KM_L = log of the ABS stock).
+  // [superseded] AU_KB = (1 - au_delta_k)*AU_KB(-1) + (AU_IB_M + AU_IB_NM) + res_AU_KB;
+  AU_KB = AU_KB_NM + exp(AU_KM_L) + res_AU_KB;
 
   [name='AU_KH']
   AU_KH = (1 - au_delta_h)*AU_KH(-1) + AU_IH + res_AU_KH;

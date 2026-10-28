@@ -127,8 +127,9 @@ oo = perfect_foresight_setup(M_, options_, oo_);
 
 % ---- exogenous path ------------------------------------------------------------
 oo.exo_simul(:) = 0;
-oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p) = a.Xall(1:Tn, :);
-for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p) = a.Xall(1, :); end
+xk = a.x2p(:)' > 0; if isfield(a, 'xkeep'), xk = a.xkeep; end   % R370 (register §1.-1059): skip pf_x_drop's named drops (pf_map_auspac asserted every other name)
+oo.exo_simul(a.mlP+1:a.mlP+Tn, a.x2p(xk)) = a.Xall(1:Tn, xk);
+for kk = 1:a.mlP, oo.exo_simul(kk, a.x2p(xk)) = a.Xall(1, xk); end
 % ⭐ ROW 10.2r (2026-09-15): the wage-slack PV's REFERENCE path, in builds that carry it. Computed ONCE per (model, params, baseline) by
 % pf_uref_auspac -- the no-shock path with the slack drive OFF -- and never from a shocked a.Xall. No X_AU_UREF => untouched.
 iuref = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1);

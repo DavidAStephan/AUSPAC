@@ -19,8 +19,7 @@ assert(~contains(txt, 'X_AU_PIWEDGE'), 'apply_dwelling_expected_inflation: %s al
 lagD = '(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1))';
 nowD = '(au_dwei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_dwei_on)*AU_PI_GAP)';
 R = {'(1-au_rho_uc_tr)*(AU_I_GAP(-1)-AU_PI_GAP(-1))/100', ['(1-au_rho_uc_tr)*(AU_I_GAP(-1)-' lagD ')/100']; ...
-     '+(AU_I_GAP(-1)-AU_PI_GAP(-1))/100*au_alpha_ph_r',   ['+(AU_I_GAP(-1)-' lagD ')/100*au_alpha_ph_r']; ...
-     '(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)/100-AU_PI_GAP/100-AU_DLN_PH(-1)*au_c_eg_h', ['(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)/100-' nowD '/100-AU_DLN_PH(-1)*au_c_eg_h']};
+     '+(AU_I_GAP(-1)-AU_PI_GAP(-1))/100*au_alpha_ph_r',   ['+(AU_I_GAP(-1)-' lagD ')/100*au_alpha_ph_r']};   % R367 (register §1.-1059): AU_UC_H_GAP, the third, deleted
 for k = 1:size(R, 1)
     assert(numel(strfind(txt, R{k, 1})) == 1, 'apply_dwelling_expected_inflation: anchor %d must occur exactly once in %s (found %d)', k, modpath, numel(strfind(txt, R{k, 1})));
     txt = strrep(txt, R{k, 1}, R{k, 2});
@@ -28,7 +27,7 @@ end
 assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])AU_BS_PI_GAP\s*=', 'once')), 'apply_dwelling_expected_inflation: AU_BS_PI_GAP has no equation in %s', modpath);
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_dwei_on\n')], 'once', 'lineanchors');
 assert(numel(txt) > n0, 'apply_dwelling_expected_inflation: the parameter was not declared');
-n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_PIWEDGE\n\tX_AU_PIWEDGE_L\n')], 'once', 'lineanchors');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_PIWEDGE_L\n')], 'once', 'lineanchors');   % R367: X_AU_PIWEDGE (the contemporaneous wedge) was read only by AU_UC_H_GAP
 assert(numel(txt) > n0, 'apply_dwelling_expected_inflation: the varexo were not declared');
 asg = sprintf('au_dwei_on = 1;   // ROW DW1: the dwelling real rates read EXPECTED inflation in gap form (auspac_baseline sets 0 for the reference simulation)\n');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [asg 'model;'], 'once', 'lineanchors');

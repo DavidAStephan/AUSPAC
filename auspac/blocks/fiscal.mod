@@ -615,6 +615,7 @@ model;
   // NEVER PRODUCTION'S. (dln_c - g_c) = Delta ln_c_level is FRACTION (au_pac.mod:71), so
   // production's w_c*(yhat_au - (dln_c - g_c)) is fraction minus fraction. The 100x was the
   // AUSPAC's, put here by the inference refuted at :382. G21 is WITHDRAWN, not deferred to M8.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_B_H is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_B_H']
   AU_B_H = au_w_c*(AU_Y_GAP - (AU_DLN_C - AU_G_QNM/100))
          - au_w_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
@@ -638,6 +639,7 @@ model;
   // (au_pac.mod:3257/:3275/:3278); w_G (:3264) instead carries the NOMINAL-GROWTH erosion
   // factor exp(-(g_y+pi_ss_au)/100) — production's own documented asymmetry, ported as
   // found rather than harmonised. In deviation form the (1-rho)*w_._ss terms drop out.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_W_F_GAP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_W_F_GAP']
   AU_W_F_GAP = au_rho_wealth_smooth*AU_W_F_GAP(-1) + AU_B_F;
 
@@ -649,9 +651,11 @@ model;
   // ROW SP.M1b (register §1.-939, R294): revaluations and other flows (GFS stock-flow) on history; zero in simulation
                + res_AU_W_G;   // ROW NL5-D1: exact ratio, ACTUAL nominal-GDP dilution, SS path subtracted
 
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_W_H_GAP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_W_H_GAP']
   AU_W_H_GAP = au_rho_wealth_smooth*AU_W_H_GAP(-1) + AU_B_H;
 
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_W_N_GAP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_W_N_GAP']
   AU_W_N_GAP = au_rho_wealth_smooth*AU_W_N_GAP(-1) + AU_B_N;
 
@@ -674,6 +678,7 @@ model;
 
   // [S17] terminal accumulator (au_pac.mod:2953). Reporting in substance; production keeps
   // it un-tagged because the self-lag makes it dynamic, and so does AUSPAC.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_GOV_DEBT_RES is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_GOV_DEBT_RES']
   AU_GOV_DEBT_RES = AU_GOV_DEBT_RES(-1) - AU_REV_RES_GAP;
 
@@ -710,6 +715,7 @@ model;
   // [S21] the rest of the world closes the four sector balances (au_pac.mod:3281).
   // ⚠ b_N is identically zero ([S11]), so this is -(b_F + b_G + b_H) in substance. Written
   // with all four terms because production has four; the inertness is asserted, not assumed.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_B_ROW is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_B_ROW']
   AU_B_ROW = -(AU_B_F + AU_B_G + AU_B_H + AU_B_N);
 
@@ -731,6 +737,7 @@ model;
   // ALONE, so adding it would be a real fidelity gain AND a LIVE change with IRF
   // consequences (it feeds s_gap and AU_RKB_GAP). Scoped for the principal, not taken
   // silently inside a port step.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_CP_GAP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_CP_GAP']
   AU_CP_GAP = au_rho_cp*AU_CP_GAP(-1)
             - au_phi_db*AU_W_G_GAP(-1)
@@ -743,16 +750,20 @@ model;
   // ⚠ yf_G's only driver is AU_I_G_GAP; yf_N reduces to -AU_TAU_N_GAP because w_N_ss = 0,
   // and AU_TAU_N_GAP is itself identically zero ([S6]) — so AU_YF_N is a THIRD asserted
   // zero. Written in production's form, asserted in fiscal.m.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_F is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_F']
   AU_YF_F = AU_I_F_GAP*au_w_F_ss - AU_TAU_F_GAP;
 
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_G is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_G']
   AU_YF_G = AU_I_G_GAP*au_w_G_ss;
 
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_H is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_H']
   AU_YF_H = AU_I_H_GAP*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss))
           + AU_TAU_F_GAP + AU_TAU_N_GAP + AU_TAU_G_GAP;
 
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_N is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_N']
   AU_YF_N = AU_I_N_GAP*au_w_N_ss - AU_TAU_N_GAP;
 
@@ -811,12 +822,14 @@ model;
   // the upstream difference is NON-ZERO. AU_I_LH is adjudicated PARTIAL because production's
   // (1-omega_lh)*i_10y leg is dropped -- but omega_lh = 1 EXACTLY, so the dropped leg is worth
   // ZERO and AU_I_LH IS production's i_lh numerically. Its readers are therefore undegraded.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_BLR_HAT is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_BLR_HAT']
   AU_BLR_HAT = au_rho_blr*AU_BLR_HAT(-1)
              + (1 - au_rho_blr)*(AU_I_LH - au_lh_anchor - AU_PITAR_EFF)   // ROW N3.1/N3.4: au_omega_lh == 1 (asserted live, financial.m), so one-for-one
              + res_AU_BLR;
 
   // [H4] macroprudential INTENSITY (au_pac.mod:3414) -- reads the house-price gap directly.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_MAPI_HAT is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_MAPI_HAT']
   AU_MAPI_HAT = au_rho_mapi*AU_MAPI_HAT(-1) + (1 - au_rho_mapi)*AU_PH_GAP + res_AU_MAPI;
 
@@ -824,6 +837,7 @@ model;
   // ⛔⛔ STEP G4: THIS COMMENT WAS WRONG AND IS CORRECTED. It said "x100: production's
   // (dln_ih - g_ih) is PERCENT, AUSPAC's log-diff is FRACTION". (dln_ih - g_ih) is
   // Delta ln_ih_level -- FRACTION -- so no bridge is needed. See :382.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_MAPU_HAT is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_MAPU_HAT']
   AU_MAPU_HAT = au_rho_mapu*AU_MAPU_HAT(-1)
               + (1 - au_rho_mapu)*(diff(log(AU_IH)) - au_g_ih/100)   // STEP G4: x100 removed
@@ -831,6 +845,7 @@ model;
 
   // [H6] the disposable-income trend gap (au_pac.mod:3421): a DRIFTLESS RANDOM WALK on its own
   // shock, SS = 0, so its history is 0 throughout. The AU_USTP_GAP idiom.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_DY_BAR_GAP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_DY_BAR_GAP']
   AU_DY_BAR_GAP = AU_DY_BAR_GAP(-1) + res_AU_DY_BAR;
 
@@ -913,6 +928,7 @@ model;
 
   // [H14] the DISPOSABLE-income reporting bridge (au_pac.mod:3408) -- puts the fiscal transfer
   // component back in. REPORTING-ONLY on both sides. IDENTITY.
+  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YH_DIS_REP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YH_DIS_REP']
   AU_YH_DIS_REP = log(exp(AU_YH_INC_AGG) + au_w_sav_t*(exp(AU_TR_H_REAL_GAP) - exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC))
                       /(au_w_sav_l + au_w_sav_t + au_w_sav_p))

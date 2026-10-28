@@ -1,0 +1,34 @@
+RVE CHAIN START 10-28 14:29:33 | live blob e473b01992e988326192297e7d4e55f0ec8c79eb | swap total = 5120.00M  used = 3557.31M  free = 1562.69M  (encrypted)
+---- 14:29:33 LANDING BATTERY RVEL2 | swap total = 5120.00M  used = 3557.31M  free = 1562.69M  (encrypted)
+BATTERY KEY f8871a31b6a02e12528f1862072a19b9f6e60936 (265 files; auspac/aux/battery_key.py; manifest auspac/ledger/RVEL2.keyfiles)
+== RVEL2 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; RVEL2_guards.log) ==
+GUARD SWEEP: 32 PASS / 10 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 15:45]
+  D0: OPEN -- 16 standing failure(s), each with its owner; no new failure (2 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+---- 15:45:52 landing examples + sector probe
+SCENARIO EXAMPLE_commodity_price: WALLS PASS
+SCENARIO EXAMPLE_policy_rate: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+SCENARIO EXAMPLE_world_demand: WALLS PASS
+SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.722 pp on a permanent terms-of-trade rise (model md5 d871462700c8 = mod_sha1 e473b01992e9)
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_register_header: CHECK RH: FAIL -- the CURRENT STATE block names neither the live joint blob e473b01992e9 nor the newest landing token RVEL2; rewrite it
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex, documentation/rdp/sections/S11_properties.tex differ(s) from a regeneration off the live class table; run with --write
+  ! check_paper_scoreboard: CHECK SB (paper scoreboard): FAIL -- the paper cites RV2BL1.done; the newest landing record is RVEL2.done, or its rows differ; run with --write
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (2 finding(s))
+GUARD SWEEP: 33 PASS / 9 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 16:32]
+RVE TAIL END 10-28 16:32:51
