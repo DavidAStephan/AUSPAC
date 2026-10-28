@@ -1044,3 +1044,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** YUP −0.0836618 → −0.0862001. Monetary GDP −0.277 / −0.336 / −0.349 (R0 / MCE / HY; MCE was −0.332). The largest class-table move is R370's: MCE dwellings +0.36 → +0.82 % on the 10 % appreciation and −0.78 → −0.85 % on +100 bp, both inside. One cell enters its band: R0's long-run policy rate on the permanent commodity-price rise, +0.114 → +0.121 pp (band ≥ 0.12). No cell leaves one.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 52 — 2026-10-28: THE FORWARD UIP PV HAS ITS OWN FIXED-POINT TERMINAL AND THE FORWARD 10-YEAR CARRIES THE NEUTRAL RATE (RV1.3 UNDER R365 + R371; R366 UNDER R372; THE PRINCIPAL'S RULINGS); THE RECORD IS RVEL3 (register §1.-1061, §1.-1062)
+
+**What changed.** Forward regimes only; the R0 model is byte-identical (joint e473b01992e9, 488/416/186/778). `pf_solve_auspac.m`: the unanchored forward UIP PV's terminal is its own fixed point, AU_PV_I_UIP(T+1) = AU_I_GAP − (AU_I_US − AU_IBAR_US) at T, iterated with the other terminals (it was pinned at 0). `pf_gates_auspac.m`: W3E-R's negative control is a planted terminal wedge (the old 0 pin in the T* permanent solve) that must fire at the wall's own bar 1e-2 (R371); the T*−60 truncation control is reported. `build_joint_mce.m`: Form A (MCE and HY) gains (1/40)·Σ(AU_IBAR(+h) − au_iss_dom), the model-consistent counterpart of R0's unit-loading belief leg. `hyb_monetary_irf.m`: the compile invariant reads the expected lead-auxiliary count from the generated file (R372).
+
+**Evidence.** Row screen RVE2 PASS (R0 panel 0/0/0 over 208 cells; C1 R0 joint byte-identical; W3E-R witness 1.75e-5 against 1e-2, the planted control 1.56e-2 FIRES; Check MF PASS) after a first screen aborted on an apply defect (a quote in a report string; no measurement; Addendum A); landing battery **RVEL3 NO KILL** (D0 the same 16 standing rows, no new failure; D1, D2′, D3, D5 PASS; D2 25/23/23 unchanged; the HY invariant 76 = 76 READ, its negative control rejects 38); the eight landing examples WALLS PASS; Check SEC PASS.
+
+**Effects.** No class-table cell changes class; the largest move is 0.006 (the permanent commodity rise's MCE real exchange rate −2.445 → −2.451). The forward solves are about 145× less horizon-dependent (W3E-R witness 2.54e-3 → 1.75e-5). A +100 bp neutral-rate impulse now moves the MCE 10-year +0.72 pp on impact (was −0.003; R0 +1.00), the 40-quarter expected average of the decaying neutral-rate path.
+
+**Verdict.** Amendment 10's verdict stands.

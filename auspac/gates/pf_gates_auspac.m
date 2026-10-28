@@ -655,6 +655,15 @@ for w3T = (T+60):60:W3R_TW
     end
 end
 assert(~isempty(w3s26), 'pf_gates_auspac R287: the T* - 60 truncation control was not solved');
+% ⚖ R365 (register §1.-1059, R371/R372 §1.-1061): THE PLANTED TERMINAL-WEDGE CONTROL. With RV1.3's fixed-point UIP-PV terminal the solves are ~140x less
+% horizon-dependent, so the T* - 60 truncation control (R287) can no longer show the witness failing (3.45e-4 against its 2e-2 bar,
+% register §1.-1052). The control is restated on the defect itself: the T* PERMANENT re-solved with the record's 0 pin on the UIP PV
+% (opt.uip_pin0, the contaminated terminal), the control path left on the fixed point, so permanent-minus-control carries the wedge;
+% the same v2 statistic against the T* solve must FIRE at the WALL's OWN bar (>= 1e-2, R371: a negative control shows the wall
+% fires on a known defect, so its floor IS the wall's tolerance, not a second number -- C-H12's doctrine). The truncation control stays, REPORTED.
+w3b = S.fullb; w3b.guess = w3sol{1, 3}; w3b.uip_pin0 = true;
+[w3opz, w3d] = pf_solve_auspac(W3R_T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
+w3pz = {W3R_T, w3sol{1, 2}, w3opz.endo_simul};
 % NC-R, the data-path negative control: a REAL permanent growth change in the commodity trend (+2.5e-4 every quarter)
 w3aR = aP; w3aR.Xall(1:end, ipc) = w3aR.Xall(1:end, ipc) + 2.5e-4;
 w3b = S.fullb; w3b.guess = w3sol{1, 3};
@@ -724,8 +733,18 @@ for w3k = 1:w3n
     w3E26 = arrayfun(@(w) max(abs(w3g(W3R_W(w,1):W3R_W(3,2)))), 1:3);
     w3tc = max(w3tc, max(abs(squeeze(w3E(1,w3k,:))' - w3E26)) / w3E26(1));
 end
-w3tcok = w3tc >= 2e-2;
-frep('  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
+w3tcok = w3tc >= 2e-2;   % R365: REPORTED (the wall's control is the planted wedge below)
+w3pc = 0;
+for w3k = 1:w3n
+    if w3dust(1,w3k), continue, end
+    w3it = find(strcmp(M_.endo_names, S.binfo.target{w3k}), 1);
+    w3dv = w3pz{3}(w3it, S.mlP+(1:w3pz{1})) - w3pz{2}(w3it, S.mlP+(1:w3pz{1})); w3g = [w3dv(1), diff(w3dv)];
+    w3Epz = arrayfun(@(w) max(abs(w3g(W3R_W(w,1):W3R_W(3,2)))), 1:3);
+    w3pc = max(w3pc, max(abs(squeeze(w3E(1,w3k,:))' - w3Epz)) / w3E(1,w3k,1));
+end
+w3pcok = w3pc >= 1e-2;   % R371: the wall's own bar (W3E-R witness v2 < 1e-2)
+frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e >= 1e-2 (the wall bar, R371) -- %s\n', w3pc, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
+frep('  W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar 1e-2) -- %s\n', w3inv, ...
      strrep(strrep(char(string(w3invok)), 'true', 'INVARIANT'), 'false', 'NOT INVARIANT, VOID'));
 w3kb = find(strcmp(w3h, 'AU_IB_M'), 1); w3iel = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
@@ -763,7 +782,7 @@ frep('  W3E-R NC4 (arithmetic sanity) synthetic permanent component: %d of %d sc
 w3ncr = max(w3rho(3,w3kb,:)) >= 0.999;
 frep('  W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho %.5f >= 0.999 -- %s; N2 c %.3e\n', ...
      max(w3rho(3,w3kb,:)), strrep(strrep(char(string(w3ncr)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'), w3c(3,w3kb));
-if ~(w3ok && w3invok && w3tcok && w3k5 && w3k5n && w3nc4 && w3ncr), void = true; w3e = false; end   % R287: + the truncation control
+if ~(w3ok && w3invok && w3pcok && w3k5 && w3k5n && w3nc4 && w3ncr), void = true; w3e = false; end   % R287: + the truncation control
 frep('  WALL W3e : %s\n\n', string(w3e));
 if ~w3e, allpass = false; end
 

@@ -91,10 +91,17 @@ def scan_text(src, fname):
         # ADJUDICATED FALSE POSITIVE, kept as the reason this pattern is tight:
         #   parity/auspac_baseline.m:398  assert(numel(h2) > 8, '...trailing half is too short...')
         #   h2 = h(floor(end/2):end) can genuinely be shorter than 9, so the assert has content.
-        if not re.search(r'\bassert\s*\(\s*%s\s*\([^)]*\)\s*==' % LEN, ln):
+        am = re.search(r'\bassert\s*\(\s*%s\s*\(\s*(\w+)[^)]*\)\s*==' % LEN, ln)
+        if not am:
             continue
+        # ⚖ THE SLICE MUST ASSIGN THE ASSERTED NAME (programme RV, register §1.-1062). The defect is an assert on the length
+        # of the object the slice just FORCED; a slice that assigns another variable cannot force it.
+        # ADJUDICATED FALSE POSITIVE, kept as the reason this pattern is tight:
+        #   model/pf_solve_auspac.m (ROW RV1.3)  assert(numel(iuD) == 3, ...) two lines after `iuT = find(... (end, :) ...)`:
+        #   iuD concatenates three find(..., 1) results, each EMPTY when its name is absent, so the assert can fail; the
+        #   "slice" seen was iuT's. NC2 still fires (piQ is sliced and asserted), NC5 below proves the RV1.3 shape is silent.
         for j in range(max(0, i - 5), i):
-            if re.search(r'=\s*\w+\s*\([^)]*(?:end|:\s*\w+\s*\))', lines[j]) and '(' in lines[j]:
+            if re.search(r'\b%s\s*=\s*\w+\s*\([^)]*(?:end|:\s*\w+\s*\))' % re.escape(am.group(1)), lines[j]) and '(' in lines[j]:
                 hits.append(('Y-S2', i + 1, ln.strip(),
                              'assert on a length %d line(s) after a slice that may have forced it'
                              % (i - j)))
@@ -193,6 +200,11 @@ def main():
         clean = "x = dbase.AU_W(rng);\ny = dbase.AU_PQ(rng);\nz = x - y;   \n"
         print(f"  NC4 the guard is SILENT on date-aware dseries arithmetic (no false "
               f"positive) : {not scan_text(clean, 'synthetic')}")
+        rv13 = ("iuT = find(strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & M_.lead_lag_incidence(end, :)' > 0);\n"
+                "if ~isempty(iuT), iuD = [find(strcmp(M_.endo_names, 'AU_I_GAP'), 1), find(strcmp(M_.endo_names, 'AU_I_US'), 1)];\n"
+                "    assert(numel(iuD) == 2, 'not all endogenous'); end\n")
+        print(f"  NC5 the guard is SILENT on an assert about ANOTHER variable than the slice's (RV1.3) : "
+              f"{not any(x[0] == 'Y-S2' for x in scan_text(rv13, 'synthetic'))}")
         print()
 
     if hits:

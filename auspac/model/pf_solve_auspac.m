@@ -214,7 +214,8 @@ end
 % every forward pv_* ("cycle-anchored -> fixed point 0", au_pac.mod:2866). MEASURED NEED: without it the T+1 column is the warm start's
 % geometric extrapolation and row 10.1's 2T seed exploded (AU_HH_COR 3e7). No lead => untouched (R0 literals, fin-OFF builds).
 if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
-    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead
+    uip0 = isfield(opt, 'uip_pin0') && ~isempty(opt.uip_pin0) && opt.uip_pin0;   % R365: the PLANTED control keeps the record's 0 pin
+    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & ~(strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & ~uip0) & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead; ROW RV1.3: the UIP PV has its own fixed point below
     oo.endo_simul(ipvf, end) = 0;
 end
 ilaux = []; ilsrc = [];                            % ROW 7.5(i): lead auxiliaries and their resolved roots ('fp' only)
@@ -313,15 +314,27 @@ if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
 end
 % ⭐ ROW 10.2m (10.0c): the ANCHORED wage-slack PV's terminal is ITS OWN fixed point too: AU_PV_U(T+1) = live*(AU_U_GAP(T) - X_AU_UREF(T))/100 - AU_PV_ANCHOR_U(T).
 ipuT = []; ipuU = []; ipuA = []; ipuX = []; ipuL = 1;
+% ⭐ ROW RV1.3 (R365, register §1.-1059, R371/R372 §1.-1061): the UNANCHORED forward UIP PV (RI.B removed its slow anchor) has the fixed point
+% AU_PV_I_UIP = D for a settled differential D = AU_I_GAP - (AU_I_US - AU_IBAR_US), so AU_PV_I_UIP(T+1) = D(T) of the SOLVED path, iterated with
+% the other terminals (the 10.0b device). The 0 pin it replaces left +0.24 %/q of differential unpriced at T on the MCE no-shock path.
+% opt.uip_pin0 = true restores the 0 pin: ONLY W3E-R's planted negative control (pf_gates_auspac.m, R365) sets it.
+iuT = []; iuD = [];
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && ~(isfield(opt, 'uip_pin0') && ~isempty(opt.uip_pin0) && opt.uip_pin0)
+    iuT = find(strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & M_.lead_lag_incidence(end, :)' > 0);
+    if ~isempty(iuT), iuD = [find(strcmp(M_.endo_names, 'AU_I_GAP'), 1), find(strcmp(M_.endo_names, 'AU_I_US'), 1), find(strcmp(M_.endo_names, 'AU_IBAR_US'), 1)];
+        assert(numel(iuD) == 3, 'pf_solve_auspac ROW RV1.3: AU_I_GAP / AU_I_US / AU_IBAR_US not all endogenous'); end
+end
 if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && any(strcmp(M_.exo_names, 'X_AU_UREF'))
     ipuT = find(strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);
     if ~isempty(ipuT), ipuU = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1); ipuA = find(strcmp(M_.endo_names, 'AU_PV_ANCHOR_U'), 1);
         ipuX = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1); ipuL = M_.params(strcmp(M_.param_names, 'au_pvu_live')); end
 end
 nnewt = 0; nr1 = 0; r1last = ~strcmp(getenv('PF_R1_LAST'), '0');   % FB.5 LANDED ON (harness: path within 2.9e-11 abs / 1.2e-15 rel of the every-pass R1, R1 steps 15 -> 5); PF_R1_LAST=0 restores every-pass R1   % ROW FB.4/FB.5 (register 1.-617): every Newton step counted; FB.5 switch
-ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT); pu_tau0 = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
+% ROW RV1.3 (R365): the UIP PV joins the fixed point (iuT). [apply_RV2A.py's form put this comment on the line below, commenting out pu_tau0/pu_g0]
+ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT); pu_tau0 = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
 for kfp = 1:(1 + 40*hasfp)
 if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
+if ~isempty(iuT), oo.endo_simul(iuT, end) = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); end   % ROW RV1.3
 if ~isempty(ipuT)
     % the map tau -> g(tau) (terminal in -> own fixed point out) contracts only at ~beta_w, so plain iteration stalls (measured: W1 1.6e-4 at
     % the 20-pass cap). SECANT on the scalar boundary once two points exist; plain substitution on the first pass.
@@ -395,6 +408,7 @@ if ~isempty(ilaux)
     fpmv = max([fpmv; abs(oo.endo_simul(ilsrc, end-1) - oo.endo_simul(ilaux, end)) ./ max(1, abs(oo.endo_simul(ilsrc, end-1)))]);
 end
 if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1); fpmv = max(fpmv, abs(pt - oo.endo_simul(ipuT, end))/max(1, abs(pt))); end
+if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end   % ROW RV1.3
 if fpmv <= 1e-14, break; end
 end
 d  = pf_resid_auspac(oo, Tn, a);

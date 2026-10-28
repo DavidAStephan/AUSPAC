@@ -1,0 +1,30 @@
+RVE2 CHAIN START 10-28 16:38:27 | live blob e473b01992e988326192297e7d4e55f0ec8c79eb | swap total = 5120.00M  used = 3646.94M  free = 1473.06M  (encrypted)
+apply_RVE2: wrote model/pf_solve_auspac.m
+apply_RVE2: wrote gates/pf_gates_auspac.m
+apply_RVE2: wrote model/build_joint_mce.m
+apply_RVE2: wrote parity/hyb_monetary_irf.m
+---- 16:38:32 ROW SCREEN in the clone (S1 pilot .. S6 PF gates)
+ROW SCREEN RVE2 START 10-28 16:38:32 | joint e473b01992e9 | swap total = 5120.00M  used = 3646.94M  free = 1473.06M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (2m)
+CHECK RC: PASS -- calibration fresh (model md5 d871462700c8 = mod_sha1 e473b01992e9, 2026-10-28 16:43:50): YUP -0.0862001489296, NADD -0.00033464829059; terminal AU_Y_GAP -0.001367 %, AU_U_GAP -0.0019
+S3 recalibration: PASS (9m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/review_fixes_workflow_2026-10-27/evidence/rve2/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  no R0 cell changed sign, band status or magnitude by more than 10 %
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (11m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 185 PASS, 3 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_IB                   Q(T/2)   +0.006386  Q(T-40)   -0.028619  Q(T)   -0.011812    FAIL MOVING
+   R0    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.011812    FAIL MOVING
+   R0    eps_pibar_au   AU_W_G_GAP              req  +0.000000  tol 0.050000   Q(T)   -0.050239    FAIL HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (12m)
+ROW SCREEN RVE2: STOP at S6 pf_gates ABORTED -- 16:51:06
+WALL 7 capital accumulation identity (register §1.-76):
+WALL 7 (SP.KS, restated) the capital laws hold as a depreciation wedge on the ABS stocks (legs a, b, c) : true
+WALL 7 NEGATIVE CONTROL — a depreciation rate wrong by 1e-4/q would put 4.916e-01 in
+C1 var        record 416 clone 416 | added [] | removed []
+C1 varexo     record 186 clone 186 | added [] | removed []
+C1 parameters record 778 clone 778 | added [] | removed []
+C1 changed lines in the clone: 0 parameter assignments, 0 equation/other lines
+RVE2 CHAIN: STOP -- the row screen did not PASS (read screen.log) 16:51:06

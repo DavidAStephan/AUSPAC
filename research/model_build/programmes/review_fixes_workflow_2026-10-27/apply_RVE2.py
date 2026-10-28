@@ -73,7 +73,7 @@ if True:
             "    w3pc = max(w3pc, max(abs(squeeze(w3E(1,w3k,:))' - w3Epz)) / w3E(1,w3k,1));\n"
             "end\n"
             "w3pcok = w3pc >= 1e-2;   % R371: the wall's own bar (W3E-R witness v2 < 1e-2)\n"
-            "frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e >= 1e-2 (the wall's bar, R371) -- %s\\n', w3pc, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));\n")
+            "frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e >= 1e-2 (the wall bar, R371) -- %s\\n', w3pc, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));\n")
     rep(PG, "frep('  W3E-R WITNESS-NEG (R287) truncation control T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\\n',",
             "frep('  W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\\n',")
     rep(PG, "if ~(w3ok && w3invok && w3tcok && ", "if ~(w3ok && w3invok && w3pcok && ")

@@ -1,0 +1,84 @@
+RVE2 CHAIN START 10-28 16:52:56 | live blob e473b01992e988326192297e7d4e55f0ec8c79eb | swap total = 5120.00M  used = 3918.38M  free = 1201.62M  (encrypted)
+apply_RVE2: wrote model/pf_solve_auspac.m
+apply_RVE2: wrote gates/pf_gates_auspac.m
+apply_RVE2: wrote model/build_joint_mce.m
+apply_RVE2: wrote parity/hyb_monetary_irf.m
+SYNTAX CHECK: 0 issue(s) in 4 file(s)
+---- 16:53:06 ROW SCREEN in the clone (S1 pilot .. S6 PF gates)
+ROW SCREEN RVE2 START 10-28 16:53:06 | joint e473b01992e9 | swap total = 5120.00M  used = 3910.38M  free = 1209.62M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (2m)
+CHECK RC: PASS -- calibration fresh (model md5 d871462700c8 = mod_sha1 e473b01992e9, 2026-10-28 16:57:58): YUP -0.0862001489296, NADD -0.00033464829059; terminal AU_Y_GAP -0.001367 %, AU_U_GAP -0.0019
+S3 recalibration: PASS (9m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/review_fixes_workflow_2026-10-27/evidence/rve2/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  no R0 cell changed sign, band status or magnitude by more than 10 %
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (11m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 185 PASS, 3 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+   R0    eps_pibar_au   AU_IB                   Q(T/2)   +0.006386  Q(T-40)   -0.028619  Q(T)   -0.011812    FAIL MOVING
+   R0    eps_pibar_au   AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.011812    FAIL MOVING
+   R0    eps_pibar_au   AU_W_G_GAP              req  +0.000000  tol 0.050000   Q(T)   -0.050239    FAIL HDEP
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (12m)
+      witness AU_HH_COR    dust 0/0  E(T*) 2.229e-05 1.257e-05 6.181e-06  E(T*+60) 2.229e-05 1.257e-05 6.180e-06  rel move 6.298e-05  v2 1.746e-05
+      witness AU_IB_M      dust 0/0  E(T*) 2.162e-05 7.514e-06 2.429e-06  E(T*+60) 2.162e-05 7.514e-06 2.429e-06  rel move 6.789e-05  v2 7.630e-06
+      witness AU_IB_NM     dust 0/0  E(T*) 4.973e-05 2.023e-05 7.954e-06  E(T*+60) 4.973e-05 2.023e-05 7.955e-06  rel move 3.614e-05  v2 5.780e-06
+      witness AU_IH        dust 0/0  E(T*) 4.707e-06 1.715e-06 5.689e-07  E(T*+60) 4.707e-06 1.715e-06 5.689e-07  rel move 1.249e-05  v2 1.510e-06
+      witness AU_L_MKT     dust 0/0  E(T*) 1.067e-05 4.790e-06 2.178e-06  E(T*+60) 1.067e-05 4.790e-06 2.178e-06  rel move 4.442e-05  v2 9.065e-06
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.628e-07 6.275e-08 2.763e-08  E(T*+60) 1.628e-07 6.275e-08 2.763e-08  rel move 3.375e-05  v2 5.730e-06
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.56e-02 >= 1e-2 (the wall bar, R371) -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.75e-05 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (28m)
+ROW SCREEN RVE2: PASS (28m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+WALL 7 capital accumulation identity (register §1.-76):
+WALL 7 (SP.KS, restated) the capital laws hold as a depreciation wedge on the ABS stocks (legs a, b, c) : true
+WALL 7 NEGATIVE CONTROL — a depreciation rate wrong by 1e-4/q would put 4.916e-01 in
+C1 var        record 416 clone 416 | added [] | removed []
+C1 varexo     record 186 clone 186 | added [] | removed []
+C1 parameters record 778 clone 778 | added [] | removed []
+C1 changed lines in the clone: 0 parameter assignments, 0 equation/other lines
+C1 RVE2: PASS (R0 joint byte-identical)
+C1 PASS; clone joint blob e473b01992e988326192297e7d4e55f0ec8c79eb
+---- 17:21:28 LIVE: apply, pilot, export, recalibration
+apply_RVE2: wrote model/pf_solve_auspac.m
+apply_RVE2: wrote gates/pf_gates_auspac.m
+apply_RVE2: wrote model/build_joint_mce.m
+apply_RVE2: wrote parity/hyb_monetary_irf.m
+live joint blob e473b01992e988326192297e7d4e55f0ec8c79eb
+model_facts: FRESH  mod_sha1=e473b01992e988326192297e7d4e55f0ec8c79eb  generated=2026-10-28T17:23:55  head=1ea2d14
+  S5 PASS: MUP 0.0191540182652, terminal market demand gap x100 +0.003206
+CHECK RC: PASS -- calibration fresh (model md5 d871462700c8 = mod_sha1 e473b01992e9, 2026-10-28 17:26:29): YUP -0.0862001489296, NADD -0.00033464829059; terminal AU_Y_GAP -0.001367 %, AU_U_GAP -0.001973 pp
+CHECK UP: PASS -- 0 unread non-zero parameter(s), all pinned (0 OPEN); model e473b01992e9
+---- 17:31:08 LANDING BATTERY RVEL3 | swap total = 6144.00M  used = 5090.19M  free = 1053.81M  (encrypted)
+BATTERY KEY 75e8a927fddcea9ea178a47fb1f06c7c7663e7e6 (265 files; auspac/aux/battery_key.py; manifest auspac/ledger/RVEL3.keyfiles)
+== RVEL3 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; RVEL3_guards.log) ==
+GUARD SWEEP: 37 PASS / 5 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 19:01]
+  D0: OPEN -- 16 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+---- 19:01:53 landing examples + sector probe
+SCENARIO EXAMPLE_commodity_price: WALLS PASS
+SCENARIO EXAMPLE_policy_rate: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+SCENARIO EXAMPLE_world_demand: WALLS PASS
+SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.722 pp on a permanent terms-of-trade rise (model md5 d871462700c8 = mod_sha1 e473b01992e9)
+  ! check_auspac_alignment: CHECK Y: 1 HIT(S) — each must be adjudicated before it is dismissed
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_scoreboard: CHECK SB (paper scoreboard): FAIL -- the paper cites RVEL2.done; the newest landing record is RVEL3.done, or its rows differ; run with --write
+GUARD SWEEP: 36 PASS / 6 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-28 19:53]
+RVE2 CHAIN END 10-28 19:53:09

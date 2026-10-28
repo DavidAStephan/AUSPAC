@@ -24,3 +24,10 @@ chain `tools/rve2_chain.sh` (clone → apply → ROW SCREEN RVE2 → C1 → live
 - **Battery RVEL3:** D0 no new failure; D1 PASS; D2′ PASS; D3 no new disagreement; D5 every wall. The forward 10-year and the MCE/HY rows the
   UIP terminal reaches move; they are read, not predicted (predict nothing from one equation). Comparator bands are warnings.
 - A KILL: revert the row it attributes to (RV1.3 or R366), record pilot, report.
+
+## Addendum A (2026-10-28 16:55) -- the first screen aborted on an apply defect (no measurement)
+The first RVE2 screen passed S1–S5 exactly as predicted (R0 panel 0/0/0 over 208 cells; C1 null; the LR mini's three R0 rows are the
+record's pinned rows) and then ABORTED at S6: `pf_gates_auspac.m:746` would not parse — R371's report string read "the wall's bar", and the
+apostrophe closes a MATLAB single-quoted string. Nothing in S6 ran, so nothing was measured. Fixed in `apply_RVE2.py` ("the wall bar"); all
+four changed files parse (`checkcode`, 0 SYNER) and the check catches the defect on the broken file (2 SYNER at L746). Both chains
+(`rve2_chain.sh`, `rvf_chain.sh`) now run this syntax check on every changed .m right after the clone apply. Bars and predictions unchanged.

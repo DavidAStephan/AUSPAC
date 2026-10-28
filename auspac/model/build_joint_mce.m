@@ -253,7 +253,12 @@ if opts.fin
     for h = 1:fin.H-1, terms{h+1} = sprintf('AU_I_GAP(+%d)', h); end
     tptail = '';
     if has_tp, tptail = '+AU_TP_GAP'; end
-    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)%s+res_AU_I10Y;', fin.H, strjoin(terms, '+'), tptail);
+    % ⭐ R366 (register §1.-1059, R371/R372 §1.-1061, RVQ5): the NEUTRAL-RATE leg, as Form A's own construction -- the H-quarter expected average of
+    % (AU_IBAR(+h) - au_iss_dom), the model-consistent counterpart of R0's unit-loading belief leg 1.0*(AU_IBAR(-1)-au_iss_dom) in AU_PV_I
+    % (the +1 PV restriction, closed, untouched). Without it a neutral-rate move reached the 10-year in R0 only (RV3 Tier 0 (A): +1.00 vs -0.003).
+    ibt = cell(1, fin.H); ibt{1} = '(AU_IBAR-au_iss_dom)';
+    for h = 1:fin.H-1, ibt{h+1} = sprintf('(AU_IBAR(+%d)-au_iss_dom)', h); end
+    fin.eq = sprintf('\tAU_I10Y_GAP =  (1/%d)*(%s)+(1/%d)*(%s)%s+res_AU_I10Y;', fin.H, strjoin(terms, '+'), fin.H, strjoin(ibt, '+'), tptail);
     lines{hit} = fin.eq;
     fin.line = hit;
     assert(~contains(fin.eq, 'au_i10y_'), 'build_joint_mce: the perceived EH weights survived the rewrite');

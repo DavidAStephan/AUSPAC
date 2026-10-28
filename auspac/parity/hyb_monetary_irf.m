@@ -155,12 +155,19 @@ options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 20
 mlP = M_.maximum_lag;
 nLeadAux = 0; if isfield(M_, 'aux_vars') && ~isempty(M_.aux_vars), nLeadAux = sum([M_.aux_vars.type] == 0); end
 noPeMce = isempty(find(startsWith(M_.endo_names, 'PE_MCE_'), 1));
+% ⚖ R372 (register §1.-1059, R371/R372 §1.-1061): the expected AUX_ENDO_LEAD count is READ from the generated file, never typed -- Dynare makes (L-1) lead auxiliaries for
+% each endogenous series whose longest lead is L >= 2. Form A had one such chain (AU_I_GAP, H-2 = 38); R366's neutral-rate leg adds AU_IBAR's.
+r72on = M_.endo_names(1:M_.orig_endo_nbr); ldt = regexp(txtHyb, '([A-Za-z_]\w*)\(\+(\d+)\)', 'tokens'); ldm = containers.Map();
+for r72q = 1:numel(ldt), if any(strcmp(r72on, ldt{r72q}{1})), r72k = str2double(ldt{r72q}{2}); if ~isKey(ldm, ldt{r72q}{1}) || ldm(ldt{r72q}{1}) < r72k, ldm(ldt{r72q}{1}) = r72k; end, end, end
+ldn = keys(ldm); ldL = cell2mat(values(ldm)); lch = ldn(ldL >= 2); expLead = sum(max(ldL - 1, 0));
+ncFires = (nLeadAux ~= expLead - (bHyb.fin.H - 2));   % NEGATIVE CONTROL: dropping one H-1 chain from the expectation must break the equality
 c4 = (M_.maximum_lead == 1) && (M_.orig_maximum_endo_lead == bHyb.fin.H - 1) ...
-     && (nLeadAux == bHyb.fin.H - 2) && noPeMce;
+     && (nLeadAux == expLead) && ncFires && noPeMce;
 frep('COMPILE INVARIANTS: maximum_lead = %d (want 1) | orig_maximum_endo_lead = %d (want H-1=%d)\n', ...
      M_.maximum_lead, M_.orig_maximum_endo_lead, bHyb.fin.H-1);
-frep('   AUX_ENDO_LEAD count = %d (want H-2=%d) | maximum_lag = %d | PE_MCE_* count = 0 : %s\n', ...
-     nLeadAux, bHyb.fin.H-2, mlP, string(noPeMce));
+frep('   AUX_ENDO_LEAD count = %d (want %d, READ: the lead chains %s, (L-1) each; R372) | maximum_lag = %d | PE_MCE_* count = 0 : %s\n', ...
+     nLeadAux, expLead, strjoin(lch, ', '), mlP, string(noPeMce));
+frep('   R372 negative control: one H-1 chain dropped from the expectation (%d) is REJECTED : %s\n', expLead - (bHyb.fin.H - 2), string(ncFires));
 frep('   invariants : %s\n\n', string(c4));
 if ~c4, void = true; kill = tern(isempty(kill), 'compile-invariants', kill); end
 

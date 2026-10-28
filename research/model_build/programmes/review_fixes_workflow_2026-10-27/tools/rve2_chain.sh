@@ -23,6 +23,10 @@ cp "$REPO/research/open project issues.md" "$C/research/"; cp $REPO/.gitignore $
 (cd $C && git init -q . && git add -A auspac research archive data >/dev/null 2>&1 && git -c user.email=clone@local -c user.name=clone commit -q -m clone >/dev/null 2>&1)
 cp $REPO/auspac/model/consumption_joint.mod $EV/record_joint.mod; cp $REPO/auspac/probes/class_table_report.txt $EV/record_class_table.txt
 python3 $P/apply_RVE2.py --root $C/auspac >> $LOG 2>&1 || stop "apply"
+# syntax: every .m the apply changed must parse (checkcode SYNER/NOPAR/PRNBR/EOFER), before any MATLAB run (RVE2 Addendum A)
+CHG=$(cd $C && git diff --name-only -- '*.m' | sed "s#^#$C/#" | paste -sd, -)
+if [ -n "$CHG" ]; then $M -batch "fs=strsplit('$CHG',','); n=0; for i=1:numel(fs), r=checkcode(fs{i},'-id'); e=r(arrayfun(@(x) any(strcmp(x.id,{'SYNER','NOPAR','PRNBR','EOFER'})), r)); for j=1:numel(e), fprintf('SYNTAX %s L%d %s\\n', fs{i}, e(j).line, e(j).message); end, n=n+numel(e); end, fprintf('SYNTAX CHECK: %d issue(s) in %d file(s)\\n', n, numel(fs))" > $EV/syntax.log 2>&1
+  grep -h "SYNTAX" $EV/syntax.log >> $LOG; grep -q "SYNTAX CHECK: 0 issue" $EV/syntax.log || stop "syntax check (read syntax.log)"; fi
 say "---- $(date '+%H:%M:%S') ROW SCREEN in the clone (S1 pilot .. S6 PF gates)"
 ( cd $C && SCREEN_RECORD_CT=$EV/record_class_table.txt zsh auspac/run_screen.sh RVE2 > $EV/screen.log 2>&1 )
 cat $EV/screen.log >> $LOG
