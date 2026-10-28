@@ -1,5 +1,48 @@
+<!-- model-sha1: e8eeaa56ced8c3ccfe283702d12242cbee4c51ca | section 0 written 2026-10-29 07:20 after the RV4 close -->
+# Programme RV — report
+
+## 0. Second night, 2026-10-28/29: every recommendation implemented, programme RV CLOSED
+
+**Record now:** joint blob **e8eeaa56ced8**, landing battery **RVFL1** (§1.-1063, Amendment 53), close token **RV4C1** (sealed by citation,
+§1.-1064). Nothing was pushed. The principal's instructions: "Implement your recommendations" (R364–R370, §1.-1059), "On those two
+questions, implement what u recommend" (R371/R372, §1.-1061), and, at bedtime, "push through all remaining workflows, implement
+recommendations as you go".
+
+| batch | commit | battery | joint | what landed |
+|---|---|---|---|---|
+| E | 1ea2d143 | **RVEL2** NO KILL (RVEL1 KILL at D5, R366 reverted) | e473b01992e9 | R364 two-stock AU_KB (RV2.3); R367 dwelling dead-end deletions (778 parameters); R370 full-MCE dwelling deflator on AU_PI_GAP |
+| E2 | fb01a323 | **RVEL3** NO KILL | e473b01992e9 (R0 untouched) | RV1.3 forward UIP fixed-point terminal (R365 + R371: control fires at the wall bar 1e-2); R366 forward 10-year neutral-rate leg (R372: HY invariant READ, 76 = 76) |
+| F | e6e23132 | **RVFL1** NO KILL | **e8eeaa56ced8** | R368 A$ commodity price at the total real exchange rate; R369 mining companion re-minted in A$ (779 parameters) |
+| RV4 | (this commit) | RV4C1 by citation | e8eeaa56ced8 | T3: 10 PHASE + 8 landing examples ALL WALLS PASS; full comparator 38/38, 0 failed; overlays, paper §11, KL, readiness matrix |
+
+**What changed in the model's behaviour.** Monetary GDP on +100 bp −0.273 / −0.336 / −0.343 (R0 / MCE / HY; was −0.277 / −0.332 /
+−0.349). The permanent +10 % commodity rise: GDP +0.52 / +0.47 / +0.49 (was +0.70 / +0.62 / +0.65; now ~1.5× its band edge, was 2×),
+business investment R0 +1.79 % (was +2.27), consumption +0.48 / +0.52 / +0.48 (under D2′'s 0.72), year-ended CPI into its band in R0 and HY,
+R0's long-run policy rate out of its band (+0.082, band ≥ 0.12). A +100 bp neutral-rate move now lifts the MCE 10-year +0.72 pp (was
+−0.003). The forward solves are ~145× less horizon-dependent (W3E-R witness 2.54e-3 → 1.75e-5). D2 25/23/24; no cell beyond 2× its edge.
+
+**Things that went wrong and were caught (none was a measurement):**
+- RVEL1 KILL at D5: the HY exhibit's compile invariant hard-coded one lead chain; R366 makes two. Reverted; the restatement was put to the
+  principal (R372) rather than made after the result. Lesson filed: a structural invariant typed into a gate is part of a row's spec.
+- E2 attempt 1: an apostrophe in a MATLAB report string from my apply script; the chains now run `checkcode` on changed .m files.
+- F attempt 1: a mining.m control asserted the old law's literal text; restated to R369's law (same purpose).
+- F's launch trigger printed FIRES without measuring (`launch_comp` called without Dynare); resumed at the trigger, now an INCOMPLETE stop.
+- Check Y's Y-S2 flagged RV1.3's assert; adjudicated a false positive, the guard tightened (the slice must assign the asserted name) with NC5.
+
+**Paper and documents.** §11 was re-read against the new table: much of its prose predated RV (term premium −0.04/−0.08 → −0.02/−0.07; the
+term-premium dwelling sign clause was wrong for R0/HY; the Australian-suite table and commodity paragraph carried an older vintage). All
+re-quoted from the class table and the new comparator run. Dimensions 488/416/186/779. The readiness matrix is re-scored for RV: every
+verdict unchanged.
+
+**Left for you.** RV2.7 (RVQ9, the consumption target's timing) is PARKED: its recommended fix is unavailable and I had no alternative to
+recommend, so I did not rule it. Three small items reported at §1.-1060 (wages.mod's block regressor kept, AU_ABS untagged, pf_phase3_probe's
+own map), none owed. The ledger: 515/544 rows LANDED/RULED, 0 OPEN, 7 PARKED.
+
+---
+
+# Programme RV — overnight report, 2026-10-27/28 (first night; kept as written)
+
 <!-- model-sha1: 66a8577367429b5cfe6525977230deaa725ed535 | written: 2026-10-28 07:40, finalised 10:20 after RV2BL1 -->
-# Programme RV — overnight report, 2026-10-27/28
 
 **Record now:** joint blob **66a857736742**, landing battery **RV2BL1** (register §1.-1057, Amendment 50). Nothing was pushed. RV4 (the
 phase close) was not started.

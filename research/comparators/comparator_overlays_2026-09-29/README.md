@@ -31,6 +31,8 @@ remain; the productivity CPI lobes grow 1.52× with the paper's sizing and keep 
 +1.00 at impact on the like-for-like object (M12's magnitude reading was the wrong object). ⚠ New: under the 100-quarter nominal pin the
 gap STATE and the price-deflated real exchange rate diverge (+11.0 vs −0.3 at h = 99 on the FX arm), and exports read the state (M19).
 
+**Programme RV close RV4 (2026-10-29, register §1.-1064): the overlays and `SUMMARY_peaks.md` are re-run on the record e8eeaa56ced8** (RVFL1; `research/model_build/programmes/review_fixes_workflow_2026-10-27/tools/rv4_close.sh`, 38 batches, 0 failed rows, 0 EMPTY); see "Record re-run on RV" at the end. The SPMC3 note below is [superseded 2026-10-29, RV4].
+
 **SP phase close SPMC3 (2026-10-26, register §1.-1027): the overlays and `SUMMARY_peaks.md` are re-run on the record 0b94a2132b13** (`sp_close5.sh`, 38 batches, 0 failed rows, 0 EMPTY). [superseded 2026-10-26] **SP phase close SPMC2 (2026-10-24, register §1.-993): the overlays and `SUMMARY_peaks.md` are re-run on the record dd9b5b935bc1** (`sp_close4.sh`, 38 batches, 0 failed rows, 0 EMPTY, 192 cells). [superseded 2026-10-24] **SP phase close SPMC1 (2026-10-23, register §1.-976): the overlays and `SUMMARY_peaks.md` are re-run on the record 98161965063a** (driver `run_rerun_ir10.sh` via `simulation_properties_2026-10-13/tools/sp_close3.sh`, 38 batches, 0 failed rows, 0 EMPTY, 192 arm × regime cells). [superseded 2026-10-23] **SP phase close (2026-10-17, register §1.-889): the overlays and `SUMMARY_peaks.md` are re-run on the record f81e1a31c3aa** (driver `run_rerun_ir10.sh`, 38 batches, 0 failed rows, 0 EMPTY, 192 arm × regime cells; `merge_batches.py --only ir10_`). Moved since the IR10.2 run: monetary GDP −0.38/−0.51/−0.44 → −0.28/−0.34/−0.33 (R0/HY/MCE), term-premium GDP −0.32 → −0.05 (FR-BDF 2026 arm) — the SP.K business-investment rows.
 
 **IR10.2 (2026-10-07, register §1.-731): the overlays and `SUMMARY_peaks.md` now come from the FINAL record of the IR programme.**
@@ -351,4 +353,15 @@ record. `SUMMARY_peaks.md` and `overlays/` regenerated. One repair on the way: `
 with the scripts at §1.-735 (`overlay_irfs.py` read `auspac_regimes`), so the overlays had been unregenerable since the rename; the column is
 now `auspac_regimes`. The class-table reading of the record is in `auspac/probes/class_table_report.txt` (consumption per +100 bp
 −0.31/−0.42/−0.34 % R0/MCE/HY, §1.-754); the MCE column of this table is unchanged by DB1.4 by construction.
+
+## Record re-run on RV (2026-10-29; programme RV's close RV4; register §1.-1064)
+
+Record e8eeaa56ced8 (landing battery RVFL1, after batches E, E2 and F: R364 two-stock business capital, R367 dwelling deletions, R370 MCE
+dwelling deflator, RV1.3 forward UIP fixed-point terminal, R366 forward 10-year neutral-rate leg, R368 A$ commodity price at the total real
+rate, R369 mining companion in A$). Driver `rv4_close.sh` (evidence `research/model_build/programmes/review_fixes_workflow_2026-10-27/evidence/rv4_close/`):
+38 batch reports, 0 failed rows, 0 EMPTY; merged 614,400 rows, 192 arm × regime cells; `SUMMARY_peaks.md` and `overlays/` regenerated.
+Headline GDP cells against the SPMC3 run (R0 / HY / MCE, lead peak): +100 bp −0.27 / −0.34 / −0.34 (was −0.28 / −0.36 / −0.34);
+G +1 % sustained, FX held (ECB-(RE)BASE Fig 12) +1.25 / +1.25 / +1.30 (was +1.24 / +1.24 / +1.28); world demand permanent (ECB-BASE Fig D.8)
++0.17 in every regime (was +0.18); term premium 16 q (ECB-MC Fig 10) −0.05 / −0.05 / −0.17 (unchanged); value-added price +1 % (FR-BDF 2019
+Fig 5.2.6) −0.17 / −0.17 / −0.15 (was −0.18 in each). The paper's comparator table (S11, `tab:properties_dd_euro`) is re-quoted from this run.
 

@@ -727,4 +727,4 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RV3.4 | oil real side (RVQ13) | RULED | — | §1.-1056 | 2026-10-28 | RULED R361 (provisional): measured (consumption −0.03 % R0/MCE, carried by the ToT loss and the rate); disclosed (line 4) |
 | RV3.5 | FX pass-through (RVQ14) | RULED | — | §1.-1050 | 2026-10-27 | RULED R357 (provisional): disclosed (line 3); the import weight is ported, no AU estimate |
 | RV3.6 | MCE consumption on sustained G (RVQ15) | RULED | — | §1.-1056 | 2026-10-28 | RULED R362 (provisional): measured (MCE +0.50 % @Q18 via PV_YH); disclosed (line 23) |
-| RV4 | phase close (T3) | OPEN | — | §1.-1049 | 2026-10-27 | left to the principal |
+| RV4 | phase close (T3) | RULED | RV4C1 | §1.-1064 | 2026-10-29 | CLOSED: sealed by citation of RVFL1 (R239); PHASE examples + landing examples ALL WALLS PASS; full comparator 38/38, 0 failed; overlays, paper §11, KL and the readiness matrix re-scored |
