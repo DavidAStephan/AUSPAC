@@ -1,18 +1,18 @@
 SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
-run 2026-10-28 19:25:19 | model sha1 e473b01992e988326192297e7d4e55f0ec8c79eb | consumption_joint.mod md5 d871462700c84f89f5c8f0f257f3487d | consumption_joint_mce.mod md5 5da6c69b8cd62f51d1ea5a534cbdf942 | calibration md5 d871462700c84f89f5c8f0f257f3487d (FRESH) | class table 2026-10-28 18:22:29
+run 2026-10-28 22:39:02 | model sha1 e8eeaa56ced8c3ccfe283702d12242cbee4c51ca | consumption_joint.mod md5 f68e71bef9bc8ef04237ab3ed49f3be1 | consumption_joint_mce.mod md5 c55c1fbbd95ab3e33b393b6e241444b3 | calibration md5 f68e71bef9bc8ef04237ab3ed49f3be1 (FRESH) | class table 2026-10-28 21:50:53
 spec auspac/scenario/specs/EXAMPLE_policy_rate_MCE.json sha256 666211920b998c677e66c6822c0230ba0336aaff7205cf0e95ea103d11937f03
 REGIME MCE -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is ANNOUNCED AT 2026Q3 AND FULLY CREDIBLE (perfect foresight).
 baseline (auspac_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair ref (legs off) | launch 2026Q2 | T 200 | H 40 | beliefs partnered
 leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 1.56e-12 | partner res_bs_i_gap
-WALLS: S2 1 | S3 1 | S4 1 | RELRES max 5.41e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3362 @Q8 vs class table -0.3362) | solves 7 | Newton passes 2 | cond(J) 4.99
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 4.23e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3362 @Q8 vs class table -0.3362) | solves 7 | Newton passes 2 | cond(J) 4.99
 
 DEVIATIONS from the regime's own no-shock path (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
   gdp_pct                           -0.0419  -0.1069  -0.2543  -0.3844  -0.3538  -0.2850  -0.1635   |   -0.3844 @Q8
   consumption_pct                   -0.0702  -0.1357  -0.2426  -0.3712  -0.4347  -0.4588  -0.3276   |   -0.4618 @Q18
   business_investment_pct           -0.0787  -0.1798  -0.4008  -0.6940  -0.7548  -0.6630  -0.2802   |   -0.7548 @Q12
   dwelling_investment_pct           -0.0214  -0.0597  -0.4410  -0.9488  -0.6687  -0.2517  -0.0130   |   -0.9488 @Q8
-  govt_consumption_pct              -0.0000  +0.0000  -0.0001  -0.0014  -0.0052  -0.0180  -0.0518   |   -0.0518 @Q40
-  govt_investment_pct               +0.0000  -0.0000  -0.0003  -0.0046  -0.0177  -0.0572  -0.0823   |   -0.0825 @Q36
+  govt_consumption_pct              +0.0000  +0.0000  -0.0001  -0.0014  -0.0052  -0.0180  -0.0518   |   -0.0518 @Q40
+  govt_investment_pct               -0.0000  -0.0000  -0.0003  -0.0046  -0.0177  -0.0572  -0.0823   |   -0.0825 @Q36
   exports_pct                       -0.0244  -0.0988  -0.2561  -0.3660  -0.3172  -0.1895  -0.0754   |   -0.3660 @Q8
   imports_pct                       -0.0545  -0.1057  -0.1935  -0.3557  -0.4571  -0.5032  -0.3567   |   -0.5032 @Q20
   unemployment_rate_pp              +0.0111  +0.0301  +0.0752  +0.1148  +0.0978  +0.0381  +0.0092   |   +0.1148 @Q8

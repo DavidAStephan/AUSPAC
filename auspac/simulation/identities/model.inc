@@ -8,7 +8,7 @@ AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_RE
 AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
 
 [name='AU_PCOM_AUD_L']
-AU_PCOM_AUD_L = AU_PCOM_L + AU_S_GAP/100 + AU_XUSD_W;   // ROW SP.H5 (R279, register §1.-920): the REAL A$ commodity price, read by the A$ income objects
+AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W;   // R368 (register §1.-1059): the A$ price at the TOTAL real rate, the wedge net of AU_S_BAR; ROW SP.H5 (R279, register §1.-920): the REAL A$ commodity price, read by the A$ income objects
 
 [name='AU_PCOM_AUD_BAR']
 AU_PCOM_AUD_BAR = AU_PCOM_BAR + AU_S_BAR/100 + AU_XUSD_W;   // ROW SP.H5: its equilibrium counterpart at the FEER, read by the NFA anchor

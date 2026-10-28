@@ -55,6 +55,7 @@ AU_CN_GAP
 // M2 (PORT_SPEC_ib_m.md §7.2): production's transitory commodity gap, pcom_gap.
 // BELIEF form below; the LIVE identity arrives via the Zimic rename on AU_PCOM_GAP_tmp.
 AU_PCOM_GAP
+AU_S_GAP   // R369 (register §1.-1059): a BELIEF member of esat_mining only (its law below is not cherrypicked; the joint keeps financial's)
 AU_PCOM_GAP_tmp
 AU_DLN_KM
 AU_DLN_KM_L1
@@ -87,6 +88,7 @@ AU_ELS_L
 res_AU_YHAT_US
 res_AU_IB_M
 res_AU_IB_M_O
+res_bm_s_gap   // R369: the belief exchange-rate member's innovation (block-local)
 res_AU_PCOM
 res_AU_PCOM_BAR
 res_AU_CN              // M6 STAGE 7 STEP J -- production's eps_cn
@@ -104,6 +106,9 @@ parameters
 // au_ib_m_o_drift IS GONE: production's var_ib_m is a STATIC map with no own-lag and no
 // drift, and AUSPAC's `drift + AU_IB_M_O(-1)` is exactly what cancelled the -b0 slot.
 au_rho_pcomgap
+au_bm_s_rho
+au_bm_theta_rer
+au_bm_pcom_norm
 au_mining_tar_const
 @#for el in pac_params
 @{el}
@@ -160,6 +165,7 @@ au_piss_us
 // AND DIVERGENT (Check N S1's own example); the load-bearing value is 1 - lambda_pcom.
 // Placeholder only -- mining.m SETS it from the compiled model.
 au_rho_pcomgap      = 0.90;
+au_bm_s_rho = 0.775; au_bm_theta_rer = 0.214; au_bm_pcom_norm = 0;   // R369: placeholders, set by mining.m (rho_s, theta_rer_com, the AU_PCOM_BAR mean)
 au_mining_tar_const = 0.0;
 
 // IMPOSED (coefficient policy: impose targets, estimate speeds, disclose
@@ -225,7 +231,7 @@ au_w_ttb4 = 0.05; au_w_ttb5 = 0.05; au_w_ttb6 = 0.05; au_w_ttb7 = 0.05; au_w_ttb
 // +0.0012625281, pcom_gap +0.0008119812, dln_pcom +0.0010388440. The SHARED CORE buys
 // this block ~nothing (0.80 pp); its OWN TARGET LAW is 97.6 %. Measured, not assumed.
 var_model(model_name = esat_mining, structural,
-          eqtags = ['AU_IB_M_O', 'AU_PCOM_GAP', 'AU_PCOM_BAR', 'AU_DPCOM']);
+          eqtags = ['AU_IB_M_O', 'AU_PCOM_GAP', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_S_GAP_BM']);   // R369: + the belief exchange rate
 
 // kind = dl is DECLARED, never inferred (§1.-46).
 pac_model(auxiliary_model_name = esat_mining, discount = au_beta_discount_mining,
@@ -247,8 +253,16 @@ model;
   // Production's law has NO own-lag term, so the cancellation cannot occur.
   // ⛔ NO rho_ibm_aux term: 0.694 compiled and DEAD in both files -- writing it would restore
   // register 1.-43's wrong-signed object AND re-destroy the -b0 slot this port exists to create.
+  // ⭐ R369 (register §1.-1059, RVQ7): the companion forecasts the A$ COMMODITY COMPONENT the target reads since SP.H5 (and at the TOTAL real rate since
+  // R368): the US$ price plus the exchange rate, AU_S_BAR's commodity leg written out (-theta_rer*(AU_PCOM_BAR - norm), percent/100) and
+  // AU_S_GAP a belief member. [superseded] AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1)) + res_AU_IB_M_O; (production's var_ib_m, US$)
   [name='AU_IB_M_O']
-  AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1)) + res_AU_IB_M_O;
+  AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1) - au_bm_theta_rer*(AU_PCOM_BAR(-1) - au_bm_pcom_norm) + AU_S_GAP(-1)/100) + res_AU_IB_M_O;
+
+  // ⭐ R369: the BELIEF exchange-rate gap, an AR(1) at the live law's ported persistence rho_s (its commodity, UIP and NFA legs omitted: the
+  // companion carries no rate or NFA state). Not cherrypicked -- AU_S_GAP's live law stays financial.mod's.
+  [name='AU_S_GAP_BM']
+  AU_S_GAP = au_bm_s_rho*AU_S_GAP(-1) + res_bm_s_gap;
 
   // production's var_pcom_gap (aux_business_inv_m.mod:176), the BELIEF law the mint must see.
   // res_AU_PCOM_BAR maps production's -eps_tot_perm: a permanent trend innovation OPENS a

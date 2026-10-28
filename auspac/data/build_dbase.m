@@ -1608,10 +1608,11 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
 % AU_PCOM_AUD_L = AU_PCOM_L + AU_S_GAP/100 + AU_XUSD_W hold on history (AU_S_GAP PERCENT: the visible /100).
 h5_audr = log(h5_aud) - log(dbase.AU_PQ.data);
 dbase.AU_PCOM_AUD_L = dseries(h5_audr, dbase.dates(1), 'AU_PCOM_AUD_L');
-dbase.AU_XUSD_W = dseries(h5_audr - dbase.AU_PCOM_L.data - dbase.AU_S_GAP.data/100, dbase.dates(1), 'AU_XUSD_W');
-h5_ok = isfinite(dbase.AU_XUSD_W.data); h5_c = max(abs(dbase.AU_PCOM_L.data(h5_ok) + dbase.AU_S_GAP.data(h5_ok)/100 + dbase.AU_XUSD_W.data(h5_ok) - h5_audr(h5_ok)));
-assert(sum(h5_ok) >= auspac_min_obs(100) && h5_c < 1e-12, 'build_dbase ROW SP.H5: the A$ commodity identity misses its history by %.3e (or covers %d quarters)', h5_c, sum(h5_ok));   % SP.FE1: cut-aware floor
-fprintf('build_dbase ROW SP.H5: real US$ commodity price launch %+.4f; real A$ %+.4f; wedge %+.4f (%d quarters)\n', dbase.AU_PCOM_L.data(find(h5_ok, 1, 'last')), h5_audr(find(h5_ok, 1, 'last')), dbase.AU_XUSD_W.data(find(h5_ok, 1, 'last')), sum(h5_ok));
+% ⭐ R368 (register §1.-1059): the cross-rate wedge AU_XUSD_W is built in financial.m, NET of AU_S_BAR (AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100
+% + AU_XUSD_W), where AU_S_BAR's history exists. [superseded] AU_XUSD_W = h5_audr - AU_PCOM_L - AU_S_GAP/100 here.
+h5_ok = isfinite(h5_audr) & isfinite(dbase.AU_PCOM_L.data);
+assert(sum(h5_ok) >= auspac_min_obs(100), 'build_dbase ROW SP.H5: the real A$ commodity price covers %d quarters', sum(h5_ok));   % SP.FE1: cut-aware floor
+fprintf('build_dbase ROW SP.H5: real US$ commodity price launch %+.4f; real A$ %+.4f (%d quarters; the wedge is built in financial.m, R368)\n', dbase.AU_PCOM_L.data(find(h5_ok, 1, 'last')), h5_audr(find(h5_ok, 1, 'last')), sum(h5_ok));
 if dn3_on, dbase.AU_KM_ABS = dseries(AU_KM_ABS, dbase.dates(1), 'AU_KM_ABS'); end   % ROW SP.DN3 (R349): the ABS-anchored mining capital stock, $bn, read by mining.m (AU_KM_L = log of it) and the seam control
 addpath(fileparts(root)); es = emp_division_shares(dbase.dates(1), dbase.nobs); nall = dbase.AU_N.data;
 nm_ = es.m.*nall; nk_ = es.nmk.*nall; na_ = es.ag.*nall;

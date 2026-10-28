@@ -1,0 +1,241 @@
+AUSPAC CLASS TABLE PROBE -- ROW 9 (ledger 5.2, register), tag L48P, PROBE-ONLY.
+rule: research/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m's own
+ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m's idiom.
+every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doctrine.
+run stamp: 2026-10-28 20:22:24
+
+BACKWARD NORMALISATION BASELINE (shared by R0/PF/HY, P66's own machinery): T=200 from 2026Q3
+res_carry 'rebase' / window 12 / decay 1
+
+ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.019279732
+  two-pass (P66): b1=51.8679 target=1 2 pass(es) err 0.386%
+ARM eps_s             kind=res    exo={res_AU_S_GAP,res_bs_s_gap} impulse=-9.9058254
+  two-pass (P66): b1=1.00951 target=-10 2 pass(es) err 0.000%
+ARM eps_pibar_au      kind=res    exo={res_AU_PIBAR} impulse=0.25
+  two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
+ARM eps_ustar     A   kind=level  exo={AU_UBAR} impulse=-1
+  two-pass (P66): b1=1 target=-1 2 pass(es) err 0.000%
+ARM eps_ustar     B   kind=decay  exo={AU_UBAR} impulse=-1
+  two-pass (P66): b1=1 target=-1 2 pass(es) err 0.000%
+ARM eps_pop_bar   B   kind=level  exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} impulse=0.01
+  two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
+ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
+  two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
+ARM eps_i             kind=res    exo={res_AU_I_GAP,res_bs_i_gap} impulse=0.25
+  two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
+ARM eps_g             kind=res    exo={res_AU_G} impulse=0.043804861
+  two-pass (P66): b1=22.8285 target=1 2 pass(es) err 0.000%
+ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
+  two-pass (P66): b1=100 target=10 2 pass(es) err 0.000%
+
+CLASS TABLE R0 SCREEN (CT_REGIMES=R0, ROW LS1): the R0 column only, T = 200; MCE and HY NOT RUN
+R0SCREEN | eps_c | gdp_pct | +0.887312 | 2 | +0.818952 | 1
+R0SCREEN | eps_c | consumption_pct | +1.949596 | 1 | +1.949596 | 1
+R0SCREEN | eps_c | business_investment_pct | +0.668836 | 3 | +0.578056 | 1
+R0SCREEN | eps_c | dwelling_investment_pct | +0.221549 | 1 | +0.177800 | 1
+R0SCREEN | eps_c | govt_consumption_pct | -0.010636 | 59 | +0.002946 | 9
+R0SCREEN | eps_c | govt_investment_pct | -0.017098 | 58 | +0.006044 | 7
+R0SCREEN | eps_c | exports_pct | -0.107364 | 1 | -0.068058 | 1
+R0SCREEN | eps_c | imports_pct | +1.209759 | 1 | +1.102659 | 1
+R0SCREEN | eps_c | unemployment_rate_pp | -0.255174 | 4 | -0.104701 | 1
+R0SCREEN | eps_c | unemployment_gap_pp | -0.255174 | 5 | -0.104701 | 1
+R0SCREEN | eps_c | cpi_inflation_qtr_pp | +0.061739 | 20 | +0.031146 | 1
+R0SCREEN | eps_c | cpi_inflation_yy_pp | +0.197657 | 21 | +0.088495 | 2
+R0SCREEN | eps_c | policy_rate_ann_pp | +0.123555 | 11 | +0.034220 | 3
+R0SCREEN | eps_c | policy_rate_qtr_pp | +0.030889 | 11 | +0.008555 | 3
+R0SCREEN | eps_c | real_exchange_rate_pct | +0.023239 | 12 | +0.006229 | 1
+R0SCREEN | eps_c | i10y_ann_pp | +0.000160 | 7 | +0.000053 | 3
+R0SCREEN | eps_s | gdp_pct | -1.085317 | 4 | -0.769588 | 2
+R0SCREEN | eps_s | consumption_pct | -0.097215 | 6 | +0.036725 | 2
+R0SCREEN | eps_s | business_investment_pct | -0.877924 | 6 | -0.311120 | 1
+R0SCREEN | eps_s | dwelling_investment_pct | -0.334658 | 4 | -0.177014 | 2
+R0SCREEN | eps_s | govt_consumption_pct | -0.007615 | 33 | -0.002152 | 7
+R0SCREEN | eps_s | govt_investment_pct | -0.024486 | 32 | -0.007026 | 7
+R0SCREEN | eps_s | exports_pct | -2.854880 | 4 | -0.840190 | 1
+R0SCREEN | eps_s | imports_pct | +0.792679 | 14 | +0.579676 | 3
+R0SCREEN | eps_s | unemployment_rate_pp | +0.349351 | 6 | +0.148380 | 7
+R0SCREEN | eps_s | unemployment_gap_pp | +0.349351 | 7 | +0.148380 | 7
+R0SCREEN | eps_s | cpi_inflation_qtr_pp | -0.470777 | 1 | -0.470777 | 1
+R0SCREEN | eps_s | cpi_inflation_yy_pp | -0.884124 | 3 | -0.470777 | 1
+R0SCREEN | eps_s | policy_rate_ann_pp | -0.141873 | 12 | -0.080900 | 2
+R0SCREEN | eps_s | policy_rate_qtr_pp | -0.035468 | 12 | -0.020225 | 2
+R0SCREEN | eps_s | real_exchange_rate_pct | -9.999981 | 1 | -9.999981 | 1
+R0SCREEN | eps_s | i10y_ann_pp | -0.011546 | 2 | -0.011546 | 2
+R0SCREEN | eps_pibar_au | gdp_pct | +0.438156 | 15 | +0.111951 | 6
+R0SCREEN | eps_pibar_au | consumption_pct | +0.338569 | 53 | +0.089726 | 20
+R0SCREEN | eps_pibar_au | business_investment_pct | +1.251629 | 13 | +0.358958 | 9
+R0SCREEN | eps_pibar_au | dwelling_investment_pct | +0.465801 | 5 | +0.117451 | 10
+R0SCREEN | eps_pibar_au | govt_consumption_pct | +0.128093 | 33 | +0.033653 | 32
+R0SCREEN | eps_pibar_au | govt_investment_pct | +0.157461 | 31 | +0.040277 | 23
+R0SCREEN | eps_pibar_au | exports_pct | -0.040010 | 17 | -0.011927 | 2
+R0SCREEN | eps_pibar_au | imports_pct | -0.838544 | 14 | -0.217296 | 6
+R0SCREEN | eps_pibar_au | unemployment_rate_pp | +0.214351 | 14 | +0.060619 | 5
+R0SCREEN | eps_pibar_au | unemployment_gap_pp | +0.214351 | 15 | +0.060619 | 5
+R0SCREEN | eps_pibar_au | cpi_inflation_qtr_pp | +0.040066 | 9 | +0.023919 | 1
+R0SCREEN | eps_pibar_au | cpi_inflation_yy_pp | +0.155581 | 11 | +0.052123 | 2
+R0SCREEN | eps_pibar_au | policy_rate_ann_pp | -0.512635 | 25 | -0.151411 | 6
+R0SCREEN | eps_pibar_au | policy_rate_qtr_pp | -0.128159 | 25 | -0.037853 | 6
+R0SCREEN | eps_pibar_au | real_exchange_rate_pct | -0.106540 | 16 | -0.045216 | 1
+R0SCREEN | eps_pibar_au | i10y_ann_pp | -0.001064 | 33 | +0.000285 | 2
+R0SCREEN | eps_ustarA | gdp_pct | +1.019845 | 12 | +0.294169 | 4
+R0SCREEN | eps_ustarA | consumption_pct | +1.023630 | 13 | +0.367895 | 5
+R0SCREEN | eps_ustarA | business_investment_pct | +1.388039 | 12 | +0.420906 | 3
+R0SCREEN | eps_ustarA | dwelling_investment_pct | +1.049285 | 6 | +0.271584 | 4
+R0SCREEN | eps_ustarA | govt_consumption_pct | +1.010888 | 15 | +0.264493 | 13
+R0SCREEN | eps_ustarA | govt_investment_pct | +1.025288 | 14 | +0.264411 | 5
+R0SCREEN | eps_ustarA | exports_pct | +1.032946 | 8 | +0.364107 | 1
+R0SCREEN | eps_ustarA | imports_pct | +1.023444 | 13 | +0.316114 | 5
+R0SCREEN | eps_ustarA | unemployment_rate_pp | -1.466926 | 4 | -0.566535 | 3
+R0SCREEN | eps_ustarA | unemployment_gap_pp | +0.773395 | 4 | +0.769281 | 1
+R0SCREEN | eps_ustarA | cpi_inflation_qtr_pp | -0.050059 | 6 | -0.018999 | 1
+R0SCREEN | eps_ustarA | cpi_inflation_yy_pp | -0.148832 | 7 | -0.062604 | 2
+R0SCREEN | eps_ustarA | policy_rate_ann_pp | -0.224201 | 10 | -0.087186 | 2
+R0SCREEN | eps_ustarA | policy_rate_qtr_pp | -0.056050 | 10 | -0.021796 | 2
+R0SCREEN | eps_ustarA | real_exchange_rate_pct | +0.034609 | 10 | -0.010253 | 2
+R0SCREEN | eps_ustarA | i10y_ann_pp | -0.000101 | 6 | -0.000035 | 3
+R0SCREEN | eps_ustarB | gdp_pct | +0.604158 | 12 | +0.291719 | 4
+R0SCREEN | eps_ustarB | consumption_pct | +0.606552 | 13 | -0.168946 | 2
+R0SCREEN | eps_ustarB | business_investment_pct | +1.089054 | 12 | +0.416081 | 3
+R0SCREEN | eps_ustarB | dwelling_investment_pct | +0.634811 | 6 | -0.168969 | 2
+R0SCREEN | eps_ustarB | govt_consumption_pct | +0.338868 | 15 | +0.105087 | 6
+R0SCREEN | eps_ustarB | govt_investment_pct | +0.744428 | 14 | +0.255666 | 5
+R0SCREEN | eps_ustarB | exports_pct | +0.664743 | 8 | +0.364107 | 1
+R0SCREEN | eps_ustarB | imports_pct | +0.714937 | 13 | +0.201450 | 4
+R0SCREEN | eps_ustarB | unemployment_rate_pp | -1.367019 | 4 | -0.553073 | 3
+R0SCREEN | eps_ustarB | unemployment_gap_pp | +0.769281 | 4 | +0.769281 | 1
+R0SCREEN | eps_ustarB | cpi_inflation_qtr_pp | -0.048188 | 6 | -0.018999 | 1
+R0SCREEN | eps_ustarB | cpi_inflation_yy_pp | -0.143064 | 7 | -0.062033 | 2
+R0SCREEN | eps_ustarB | policy_rate_ann_pp | -0.216391 | 10 | -0.087186 | 2
+R0SCREEN | eps_ustarB | policy_rate_qtr_pp | -0.054098 | 10 | -0.021796 | 2
+R0SCREEN | eps_ustarB | real_exchange_rate_pct | +0.033186 | 10 | -0.010138 | 2
+R0SCREEN | eps_ustarB | i10y_ann_pp | -0.000095 | 6 | -0.000035 | 3
+R0SCREEN | eps_pop_barB | gdp_pct | +0.984639 | 200 | +0.388829 | 4
+R0SCREEN | eps_pop_barB | consumption_pct | +0.989821 | 200 | +0.364188 | 5
+R0SCREEN | eps_pop_barB | business_investment_pct | +1.278707 | 44 | +0.466436 | 3
+R0SCREEN | eps_pop_barB | dwelling_investment_pct | +2.896636 | 6 | +0.884802 | 1
+R0SCREEN | eps_pop_barB | govt_consumption_pct | +0.977764 | 200 | +0.242163 | 12
+R0SCREEN | eps_pop_barB | govt_investment_pct | +0.990390 | 200 | +0.256545 | 5
+R0SCREEN | eps_pop_barB | exports_pct | +0.994712 | 200 | +0.344162 | 1
+R0SCREEN | eps_pop_barB | imports_pct | +0.988246 | 200 | +0.340688 | 4
+R0SCREEN | eps_pop_barB | unemployment_rate_pp | +0.735597 | 3 | +0.730853 | 1
+R0SCREEN | eps_pop_barB | unemployment_gap_pp | +0.735597 | 3 | +0.730853 | 1
+R0SCREEN | eps_pop_barB | cpi_inflation_qtr_pp | -0.042644 | 6 | -0.016390 | 1
+R0SCREEN | eps_pop_barB | cpi_inflation_yy_pp | +0.135138 | 7 | -0.054500 | 2
+R0SCREEN | eps_pop_barB | policy_rate_ann_pp | -0.211659 | 128 | -0.082554 | 2
+R0SCREEN | eps_pop_barB | policy_rate_qtr_pp | -0.052915 | 125 | -0.020639 | 2
+R0SCREEN | eps_pop_barB | real_exchange_rate_pct | +0.032593 | 11 | -0.008826 | 2
+R0SCREEN | eps_pop_barB | i10y_ann_pp | -0.000081 | 6 | -0.000031 | 3
+R0SCREEN | eps_wdr | gdp_pct | +0.008801 | 200 | +0.032595 | 2
+R0SCREEN | eps_wdr | consumption_pct | -0.023632 | 200 | +0.007736 | 4
+R0SCREEN | eps_wdr | business_investment_pct | +0.052769 | 41 | +0.017706 | 2
+R0SCREEN | eps_wdr | dwelling_investment_pct | -0.037378 | 53 | +0.014124 | 3
+R0SCREEN | eps_wdr | govt_consumption_pct | -0.007970 | 200 | -0.001776 | 70
+R0SCREEN | eps_wdr | govt_investment_pct | -0.008446 | 200 | +0.002020 | 17
+R0SCREEN | eps_wdr | exports_pct | +0.315449 | 14 | +0.143064 | 2
+R0SCREEN | eps_wdr | imports_pct | +0.188861 | 200 | +0.078280 | 4
+R0SCREEN | eps_wdr | unemployment_rate_pp | -0.022576 | 10 | -0.006627 | 3
+R0SCREEN | eps_wdr | unemployment_gap_pp | -0.022576 | 19 | -0.006627 | 3
+R0SCREEN | eps_wdr | cpi_inflation_qtr_pp | -0.009005 | 5 | -0.003415 | 1
+R0SCREEN | eps_wdr | cpi_inflation_yy_pp | -0.035287 | 7 | -0.012677 | 3
+R0SCREEN | eps_wdr | policy_rate_ann_pp | +0.018630 | 47 | +0.004722 | 34
+R0SCREEN | eps_wdr | policy_rate_qtr_pp | +0.004658 | 46 | +0.001181 | 34
+R0SCREEN | eps_wdr | real_exchange_rate_pct | -0.590439 | 11 | -0.159163 | 3
+R0SCREEN | eps_wdr | i10y_ann_pp | -0.000347 | 13 | -0.000118 | 3
+R0SCREEN | eps_i | gdp_pct | -0.273440 | 9 | -0.097812 | 3
+R0SCREEN | eps_i | consumption_pct | -0.296353 | 10 | -0.102427 | 3
+R0SCREEN | eps_i | business_investment_pct | -1.022902 | 11 | -0.286458 | 3
+R0SCREEN | eps_i | dwelling_investment_pct | -0.876687 | 7 | -0.371165 | 4
+R0SCREEN | eps_i | govt_consumption_pct | -0.083386 | 30 | -0.022602 | 21
+R0SCREEN | eps_i | govt_investment_pct | -0.104003 | 29 | -0.028598 | 14
+R0SCREEN | eps_i | exports_pct | -0.165679 | 9 | -0.052971 | 3
+R0SCREEN | eps_i | imports_pct | -0.463961 | 10 | -0.168638 | 4
+R0SCREEN | eps_i | unemployment_rate_pp | +0.077453 | 10 | +0.024991 | 8
+R0SCREEN | eps_i | unemployment_gap_pp | +0.077453 | 11 | +0.024991 | 8
+R0SCREEN | eps_i | cpi_inflation_qtr_pp | -0.024224 | 5 | -0.011539 | 2
+R0SCREEN | eps_i | cpi_inflation_yy_pp | -0.090678 | 7 | -0.030178 | 3
+R0SCREEN | eps_i | policy_rate_ann_pp | +1.000000 | 1 | +1.000000 | 1
+R0SCREEN | eps_i | policy_rate_qtr_pp | +0.250000 | 1 | +0.250000 | 1
+R0SCREEN | eps_i | real_exchange_rate_pct | -0.500748 | 8 | -0.202277 | 2
+R0SCREEN | eps_i | i10y_ann_pp | +0.206162 | 2 | +0.206162 | 2
+R0SCREEN | eps_g | gdp_pct | +1.199389 | 5 | +1.004753 | 1
+R0SCREEN | eps_g | consumption_pct | +0.112287 | 13 | +0.112287 | 2
+R0SCREEN | eps_g | business_investment_pct | +0.747632 | 14 | +0.599400 | 1
+R0SCREEN | eps_g | dwelling_investment_pct | +0.292259 | 13 | +0.218249 | 1
+R0SCREEN | eps_g | govt_consumption_pct | +4.380486 | 6 | +4.380486 | 1
+R0SCREEN | eps_g | govt_investment_pct | -0.038892 | 26 | +0.011869 | 9
+R0SCREEN | eps_g | exports_pct | -0.104666 | 19 | -0.047808 | 1
+R0SCREEN | eps_g | imports_pct | +0.730792 | 15 | +0.486284 | 1
+R0SCREEN | eps_g | unemployment_rate_pp | -0.356717 | 5 | -0.298122 | 1
+R0SCREEN | eps_g | unemployment_gap_pp | -0.356717 | 6 | -0.298122 | 1
+R0SCREEN | eps_g | cpi_inflation_qtr_pp | +0.063197 | 14 | +0.023377 | 1
+R0SCREEN | eps_g | cpi_inflation_yy_pp | +0.201475 | 16 | +0.075357 | 2
+R0SCREEN | eps_g | policy_rate_ann_pp | +0.190596 | 11 | +0.074948 | 3
+R0SCREEN | eps_g | policy_rate_qtr_pp | +0.047649 | 11 | +0.018737 | 3
+R0SCREEN | eps_g | real_exchange_rate_pct | -0.025827 | 17 | +0.013585 | 2
+R0SCREEN | eps_g | i10y_ann_pp | +0.000161 | 7 | +0.000044 | 3
+R0SCREEN | eps_tot_perm | gdp_pct | +0.518121 | 200 | +0.129453 | 33
+R0SCREEN | eps_tot_perm | consumption_pct | +0.482581 | 91 | +0.139539 | 4
+R0SCREEN | eps_tot_perm | business_investment_pct | +1.793515 | 55 | +0.544923 | 7
+R0SCREEN | eps_tot_perm | dwelling_investment_pct | -0.051587 | 8 | -0.016792 | 3
+R0SCREEN | eps_tot_perm | govt_consumption_pct | +0.329810 | 200 | +0.082040 | 42
+R0SCREEN | eps_tot_perm | govt_investment_pct | +0.334592 | 200 | +0.086788 | 27
+R0SCREEN | eps_tot_perm | exports_pct | +1.496600 | 200 | -0.358461 | 8
+R0SCREEN | eps_tot_perm | imports_pct | +1.658439 | 114 | +0.503182 | 5
+R0SCREEN | eps_tot_perm | unemployment_rate_pp | +0.043458 | 11 | +0.013368 | 7
+R0SCREEN | eps_tot_perm | unemployment_gap_pp | +0.043458 | 13 | +0.013368 | 7
+R0SCREEN | eps_tot_perm | cpi_inflation_qtr_pp | +0.095759 | 1 | +0.095759 | 1
+R0SCREEN | eps_tot_perm | cpi_inflation_yy_pp | +0.099507 | 2 | +0.095759 | 1
+R0SCREEN | eps_tot_perm | policy_rate_ann_pp | +0.081830 | 200 | -0.021350 | 11
+R0SCREEN | eps_tot_perm | policy_rate_qtr_pp | +0.020458 | 200 | -0.005337 | 11
+R0SCREEN | eps_tot_perm | real_exchange_rate_pct | -2.137876 | 200 | -1.820848 | 1
+R0SCREEN | eps_tot_perm | i10y_ann_pp | -0.001205 | 2 | -0.001205 | 2
+R0SCREEN | eps_tp | gdp_pct | -0.024212 | 21 | -0.006809 | 7
+R0SCREEN | eps_tp | consumption_pct | -0.016322 | 56 | -0.004970 | 14
+R0SCREEN | eps_tp | business_investment_pct | -0.222550 | 19 | -0.064803 | 7
+R0SCREEN | eps_tp | dwelling_investment_pct | +0.004578 | 34 | -0.001650 | 7
+R0SCREEN | eps_tp | govt_consumption_pct | -0.013385 | 64 | -0.003581 | 25
+R0SCREEN | eps_tp | govt_investment_pct | -0.018316 | 40 | -0.005215 | 19
+R0SCREEN | eps_tp | exports_pct | +0.007123 | 18 | +0.001923 | 9
+R0SCREEN | eps_tp | imports_pct | -0.058589 | 19 | -0.020487 | 9
+R0SCREEN | eps_tp | unemployment_rate_pp | +0.004595 | 15 | -0.001417 | 7
+R0SCREEN | eps_tp | unemployment_gap_pp | +0.004595 | 15 | -0.001417 | 7
+R0SCREEN | eps_tp | cpi_inflation_qtr_pp | -0.001490 | 11 | +0.001009 | 1
+R0SCREEN | eps_tp | cpi_inflation_yy_pp | -0.005777 | 12 | +0.002482 | 2
+R0SCREEN | eps_tp | policy_rate_ann_pp | -0.004981 | 25 | -0.001329 | 14
+R0SCREEN | eps_tp | policy_rate_qtr_pp | -0.001245 | 25 | -0.000332 | 14
+R0SCREEN | eps_tp | real_exchange_rate_pct | -0.000805 | 12 | +0.000202 | 1
+R0SCREEN | eps_tp | i10y_ann_pp | +1.000000 | 1 | +1.000000 | 1
+R0SCREEN | eps_pQ_nm | gdp_pct | -0.144015 | 4 | -0.065925 | 2
+R0SCREEN | eps_pQ_nm | consumption_pct | -0.056290 | 3 | -0.042384 | 2
+R0SCREEN | eps_pQ_nm | business_investment_pct | -0.092443 | 10 | -0.028624 | 2
+R0SCREEN | eps_pQ_nm | dwelling_investment_pct | -0.069904 | 11 | -0.022209 | 3
+R0SCREEN | eps_pQ_nm | govt_consumption_pct | -0.002053 | 28 | -0.000587 | 12
+R0SCREEN | eps_pQ_nm | govt_investment_pct | -0.005260 | 21 | -0.001586 | 11
+R0SCREEN | eps_pQ_nm | exports_pct | -0.182983 | 4 | -0.101918 | 2
+R0SCREEN | eps_pQ_nm | imports_pct | +0.184807 | 5 | +0.064003 | 2
+R0SCREEN | eps_pQ_nm | unemployment_rate_pp | -0.200269 | 6 | -0.094114 | 4
+R0SCREEN | eps_pQ_nm | unemployment_gap_pp | -0.200269 | 6 | -0.094114 | 4
+R0SCREEN | eps_pQ_nm | cpi_inflation_qtr_pp | +0.308917 | 1 | +0.308917 | 1
+R0SCREEN | eps_pQ_nm | cpi_inflation_yy_pp | +0.573558 | 3 | +0.308917 | 1
+R0SCREEN | eps_pQ_nm | policy_rate_ann_pp | +0.089250 | 4 | +0.051448 | 2
+R0SCREEN | eps_pQ_nm | policy_rate_qtr_pp | +0.022312 | 4 | +0.012862 | 2
+R0SCREEN | eps_pQ_nm | real_exchange_rate_pct | +0.084123 | 2 | +0.061783 | 1
+R0SCREEN | eps_pQ_nm | i10y_ann_pp | +0.000397 | 5 | +0.000168 | 2
+R0SCREEN | eps_eff_bar | gdp_pct | +0.970619 | 160 | +0.291095 | 4
+R0SCREEN | eps_eff_bar | consumption_pct | +0.972985 | 160 | +0.307486 | 5
+R0SCREEN | eps_eff_bar | business_investment_pct | +1.238752 | 15 | +0.362828 | 3
+R0SCREEN | eps_eff_bar | dwelling_investment_pct | +1.012824 | 93 | +0.336843 | 5
+R0SCREEN | eps_eff_bar | govt_consumption_pct | +0.948970 | 160 | +0.253561 | 13
+R0SCREEN | eps_eff_bar | govt_investment_pct | +0.975094 | 160 | +0.254620 | 5
+R0SCREEN | eps_eff_bar | exports_pct | +0.987710 | 160 | +0.350585 | 1
+R0SCREEN | eps_eff_bar | imports_pct | +0.977142 | 160 | +0.263847 | 5
+R0SCREEN | eps_eff_bar | unemployment_rate_pp | +0.163638 | 9 | +0.117185 | 1
+R0SCREEN | eps_eff_bar | unemployment_gap_pp | +0.163638 | 9 | +0.117185 | 1
+R0SCREEN | eps_eff_bar | cpi_inflation_qtr_pp | -0.023714 | 1 | -0.023714 | 1
+R0SCREEN | eps_eff_bar | cpi_inflation_yy_pp | -0.081475 | 4 | -0.023714 | 1
+R0SCREEN | eps_eff_bar | policy_rate_ann_pp | -0.073919 | 12 | -0.032160 | 3
+R0SCREEN | eps_eff_bar | policy_rate_qtr_pp | -0.018480 | 12 | -0.008040 | 3
+R0SCREEN | eps_eff_bar | real_exchange_rate_pct | +0.025566 | 10 | -0.006846 | 2
+R0SCREEN | eps_eff_bar | i10y_ann_pp | -0.000074 | 6 | -0.000036 | 3
+CLASS TABLE R0 SCREEN: DONE

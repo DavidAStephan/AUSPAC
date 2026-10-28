@@ -1,36 +1,36 @@
 SCENARIO EXAMPLE_commodity_price: WALLS PASS
-run 2026-10-28 19:02:44 | model sha1 e473b01992e988326192297e7d4e55f0ec8c79eb | consumption_joint.mod md5 d871462700c84f89f5c8f0f257f3487d | calibration md5 d871462700c84f89f5c8f0f257f3487d (FRESH) | class table 2026-10-28 18:22:29
+run 2026-10-28 22:23:23 | model sha1 e8eeaa56ced8c3ccfe283702d12242cbee4c51ca | consumption_joint.mod md5 f68e71bef9bc8ef04237ab3ed49f3be1 | calibration md5 f68e71bef9bc8ef04237ab3ed49f3be1 (FRESH) | class table 2026-10-28 21:50:53
 spec auspac/scenario/specs/EXAMPLE_commodity_price.json sha256 1d73df893c990686cc169e6c4d3e040d59c5c23a6af04934a6dcb523105e2159
 baseline (auspac_baseline, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | launch 2026Q2 | H 40 | beliefs partnered
 leg 1: AU_PCOM_L via res_AU_PCOM (delta) window Q1-Q8 path [0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1] | hit 1.11e-16 | partner none
 WALLS: S2 1 | S3 1 | S4 1 | C-EQ 1 (0.00e+00) | solves 18
 
 DEVIATIONS from the baseline (class-table units)          Q1       Q2       Q4       Q8      Q12      Q20      Q40   | peak (argmax |.|)
-  gdp_pct                           +0.0127  +0.0500  +0.1504  +0.2128  +0.2852  +0.3858  +0.3746   |   +0.4124 @Q27
-  consumption_pct                   +0.0003  +0.0026  +0.1210  +0.2982  +0.4808  +0.6423  +0.6907   |   +0.6910 @Q38
-  business_investment_pct           +0.1776  +0.6950  +0.9058  +1.0794  +0.9706  +0.5242  -0.1445   |   +1.0955 @Q9
-  dwelling_investment_pct           +0.0025  +0.0113  +0.0601  +0.0689  +0.0225  +0.0015  -0.0561   |   +0.0907 @Q6
-  govt_consumption_pct              +0.0000  +0.0000  +0.0003  +0.0030  +0.0084  +0.0233  +0.0460   |   +0.0460 @Q40
-  govt_investment_pct               +0.0000  +0.0001  +0.0010  +0.0099  +0.0292  +0.0705  +0.0550   |   +0.0788 @Q25
-  exports_pct                       -0.0263  -0.1042  -0.0829  -0.1874  -0.1364  +0.1914  +0.4068   |   +0.4269 @Q34
-  imports_pct                       +0.0319  +0.1344  +0.1902  +0.2874  +0.3560  +0.3462  +0.2661   |   +0.3638 @Q15
-  unemployment_rate_pp              -0.0032  -0.0110  -0.0100  -0.0073  -0.0361  -0.0485  -0.0476   |   -0.0574 @Q29
-  unemployment_gap_pp               -0.0032  -0.0110  -0.0100  -0.0073  -0.0361  -0.0485  -0.0476   |   -0.0574 @Q29
-  cpi_inflation_qtr_pp              +0.1688  +0.0936  +0.0507  +0.0327  +0.0056  +0.0050  -0.0044   |   +0.1688 @Q1
-  cpi_inflation_yy_pp               +0.1688  +0.2624  +0.3754  +0.1508  +0.0474  +0.0197  -0.0178   |   +0.3754 @Q4
-  policy_rate_ann_pp                +0.0000  +0.0284  +0.0530  +0.0674  +0.0746  +0.0770  +0.1053   |   +0.1053 @Q40
-  policy_rate_qtr_pp                +0.0000  +0.0071  +0.0133  +0.0168  +0.0187  +0.0193  +0.0263   |   +0.0263 @Q40
-  real_exchange_rate_pct            -0.2662  -0.4968  -0.8345  -1.2038  -1.2164  -0.8023  -0.2789   |   -1.2557 @Q10
-  nominal_gdp_pct                   +1.3247  +1.4634  +1.8757  +2.6591  +2.9968  +3.3620  +3.5645   |   +3.5708 @Q36
-  nfa_gdp_pp                        +0.3429  +0.5326  +1.0534  +2.3311  +3.3823  +4.2367  +3.6990   |   +4.2868 @Q23
-  govt_debt_gap_pp                  +0.0126  +0.0156  +0.0232  +0.0355  +0.0401  +0.0393  +0.0354   |   +0.0404 @Q14
-  trade_balance_gap_pp_gdp          +1.2887  +1.1257  +1.1914  +1.2172  +0.8485  +0.3438  +0.0441   |   +1.2887 @Q1
-  hours_per_worker_gap_pct          +0.0011  +0.0049  +0.0217  +0.0465  +0.0653  +0.0956  +0.1086   |   +0.1123 @Q31
-  participation_gap_pct             +0.0000  +0.0005  +0.0040  +0.0019  +0.0139  +0.0274  +0.0502   |   +0.0508 @Q34
-  total_hours_pct                   +0.0044  +0.0166  +0.0342  +0.0552  +0.1101  +0.1599  +0.1834   |   +0.1952 @Q30
-  gdp_per_hour_pct                  +0.0082  +0.0334  +0.1162  +0.1577  +0.1751  +0.2259  +0.1913   |   +0.2320 @Q24
-  employment_pct                    +0.0034  +0.0117  +0.0124  +0.0086  +0.0448  +0.0644  +0.0747   |   +0.0832 @Q29
-  output_gap_pp                     +0.0117  +0.0452  +0.1365  +0.1792  +0.2341  +0.3177  +0.3247   |   +0.3444 @Q28
+  gdp_pct                           +0.0131  +0.0537  +0.1602  +0.2300  +0.3033  +0.4034  +0.3962   |   +0.4326 @Q28
+  consumption_pct                   +0.0003  +0.0027  +0.1216  +0.2994  +0.4830  +0.6463  +0.6978   |   +0.6982 @Q38
+  business_investment_pct           +0.1800  +0.7167  +0.9649  +1.2079  +1.1261  +0.6537  -0.0980   |   +1.2365 @Q9
+  dwelling_investment_pct           +0.0026  +0.0121  +0.0625  +0.0725  +0.0245  -0.0008  -0.0575   |   +0.0940 @Q6
+  govt_consumption_pct              +0.0000  +0.0000  +0.0003  +0.0030  +0.0087  +0.0250  +0.0524   |   +0.0524 @Q40
+  govt_investment_pct               +0.0000  +0.0001  +0.0010  +0.0101  +0.0303  +0.0758  +0.0660   |   +0.0876 @Q26
+  exports_pct                       -0.0263  -0.1047  -0.0846  -0.1915  -0.1388  +0.2077  +0.4665   |   +0.4801 @Q35
+  imports_pct                       +0.0319  +0.1351  +0.1950  +0.3070  +0.3892  +0.3845  +0.2942   |   +0.4017 @Q15
+  unemployment_rate_pp              -0.0033  -0.0114  -0.0106  -0.0092  -0.0403  -0.0498  -0.0494   |   -0.0587 @Q29
+  unemployment_gap_pp               -0.0033  -0.0114  -0.0106  -0.0092  -0.0403  -0.0498  -0.0494   |   -0.0587 @Q29
+  cpi_inflation_qtr_pp              +0.1688  +0.0938  +0.0514  +0.0338  +0.0061  +0.0047  -0.0045   |   +0.1688 @Q1
+  cpi_inflation_yy_pp               +0.1688  +0.2626  +0.3769  +0.1553  +0.0506  +0.0184  -0.0181   |   +0.3769 @Q4
+  policy_rate_ann_pp                +0.0000  +0.0285  +0.0532  +0.0685  +0.0774  +0.0810  +0.1090   |   +0.1090 @Q40
+  policy_rate_qtr_pp                +0.0000  +0.0071  +0.0133  +0.0171  +0.0193  +0.0202  +0.0273   |   +0.0273 @Q40
+  real_exchange_rate_pct            -0.2662  -0.4968  -0.8342  -1.2031  -1.2159  -0.8025  -0.2793   |   -1.2550 @Q10
+  nominal_gdp_pct                   +1.3246  +1.4661  +1.8844  +2.6769  +3.0196  +3.3921  +3.6088   |   +3.6148 @Q36
+  nfa_gdp_pp                        +0.3425  +0.5316  +1.0524  +2.3316  +3.3835  +4.2371  +3.7077   |   +4.2885 @Q23
+  govt_debt_gap_pp                  +0.0126  +0.0157  +0.0233  +0.0360  +0.0408  +0.0402  +0.0364   |   +0.0412 @Q14
+  trade_balance_gap_pp_gdp          +1.2883  +1.1251  +1.1915  +1.2175  +0.8486  +0.3440  +0.0443   |   +1.2883 @Q1
+  hours_per_worker_gap_pct          +0.0011  +0.0053  +0.0232  +0.0504  +0.0701  +0.0992  +0.1122   |   +0.1159 @Q32
+  participation_gap_pct             +0.0000  +0.0005  +0.0041  +0.0024  +0.0156  +0.0297  +0.0518   |   +0.0522 @Q35
+  total_hours_pct                   +0.0045  +0.0174  +0.0364  +0.0613  +0.1202  +0.1661  +0.1897   |   +0.2008 @Q30
+  gdp_per_hour_pct                  +0.0086  +0.0363  +0.1239  +0.1687  +0.1830  +0.2373  +0.2065   |   +0.2458 @Q24
+  employment_pct                    +0.0034  +0.0121  +0.0131  +0.0109  +0.0501  +0.0669  +0.0775   |   +0.0852 @Q29
+  output_gap_pp                     +0.0121  +0.0488  +0.1461  +0.1951  +0.2489  +0.3279  +0.3356   |   +0.3551 @Q29
 C-RANGE (R0 validity ranges, DB4.6, a warning): AU_PCOM_L = +10.5 units of commodity prices (range -10 .. +20): INSIDE;
 Calibrated-leg sensitivity (ROW DB2.7): the headline multipliers at 0.5x/1x/2x of the five calibrated legs are in auspac/probes/calibrated_leg_sensitivity_report.txt (DISCLOSURES line 32).
 

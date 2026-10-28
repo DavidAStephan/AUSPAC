@@ -1,6 +1,6 @@
 AUSPAC PARITY EXHIBIT §6.3 — E2 double shock + E3 forward guidance (auspac-R0 and
 auspac-PF). Register §1.-86; rule DECISION_RULE_63.md, pre-registered.
-run stamp: 2026-10-28 18:15:32
+run stamp: 2026-10-28 21:42:21
 
 R6: PF certifies EXISTENCE only, never parity/uniqueness; scenario exhibit, never
 gate evidence. HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative.
@@ -30,19 +30,19 @@ Backward realized-rate tracking: peak dev +0.2500 vs anchor peak +0.2500 %/q (th
 the rule REACTING to the downturn — the mechanism, not an error term).
 
 PF realized-rate tracking: peak dev +0.2500 %/q @Q1 vs anchor peak +0.2500 (rule live)
-SOLVES: base/SR/TR/E2 relative residuals 3.02e-14 / 2.74e-14 / 1.46e-14 / 1.54e-14 (wall 1e-10)
-NEGATIVE CONTROL (maxit = 3 on E2): rel resid 8.12e-01 — the wall FIRES : true
+SOLVES: base/SR/TR/E2 relative residuals 2.73e-14 / 4.23e-14 / 2.22e-14 / 1.01e-14 (wall 1e-10)
+NEGATIVE CONTROL (maxit = 3 on E2): rel resid 8.10e-01 — the wall FIRES : true
 
 === E2, auspac-R0 (backward) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
-GDP %             -0.2768 @Q9      -0.3574 @Q40     -0.5238 @Q38      0.47
-pi %/q            -0.0244 @Q5      -0.0122 @Q7      -0.0357 @Q6       0.32
+GDP %             -0.2734 @Q9      -0.3563 @Q40     -0.5188 @Q38      0.47
+pi %/q            -0.0242 @Q5      -0.0121 @Q7      -0.0354 @Q6       0.32
 i_gap %/q         +0.2500 @Q1      +0.2500 @Q1      +0.5000 @Q1       0.50
 i_10y pp ann      +0.2062 @Q2      -0.0001 @Q16     +0.2062 @Q2      -0.00
-s_gap %           -0.5008 @Q7      -0.0052 @Q7      -0.5060 @Q7       0.01
-ln_C %            -0.2965 @Q32     -0.5589 @Q40     -0.8516 @Q40      0.65
-ln_IB %           -1.0730 @Q12     -1.3472 @Q20     -2.3171 @Q14      0.54
-u_gap pp          +0.0779 @Q12     +0.0562 @Q12     +0.1338 @Q12      0.42
+s_gap %           -0.5007 @Q7      -0.0052 @Q7      -0.5059 @Q7       0.01
+ln_C %            -0.2964 @Q32     -0.5583 @Q40     -0.8515 @Q40      0.65
+ln_IB %           -1.0229 @Q12     -1.3339 @Q20     -2.2500 @Q15      0.55
+u_gap pp          +0.0775 @Q12     +0.0561 @Q12     +0.1332 @Q12      0.42
 
 === E2, auspac-PF (m=1 MCE) — peaks over Q1-40 ===
 var                            SR   TR (forced path)          E2 (both)   TR share
@@ -54,7 +54,7 @@ s_gap %           -0.8955 @Q8      -1.4469 @Q10     -2.3228 @Q9       0.61
 ln_C %            -0.4038 @Q18     -0.8235 @Q26     -1.2081 @Q22      0.67
 ln_IB %           -0.6546 @Q12     -1.5019 @Q19     -2.1073 @Q17      0.69
 u_gap pp          +0.1005 @Q8      +0.1632 @Q10     +0.2609 @Q9       0.61
-R85 disclosure: regime 1 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0244 -0.0122 -0.0357 | Q1-40 extremum -0.0244 -0.0122 -0.0357
+R85 disclosure: regime 1 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0242 -0.0121 -0.0354 | Q1-40 extremum -0.0242 -0.0121 -0.0354
 R85 disclosure: regime 2 CPI inflation, SR/TR/E2 -- impact (Q1-12) extremum -0.0336 -0.0502 -0.0838 | Q1-40 extremum -0.0336 -0.0502 -0.0838
 
 WALL E2a GDP (Q1-40) and CPI inflation (impact Q1-12, R85) FALL in SR, TR and E2, both regimes : true
@@ -70,13 +70,13 @@ prod R1 0.53. FR-BDF comparator: TR ~ half of peak GDP/inflation. WARNINGS only.
 
 E3 k-sweep SOLVES (a failed leg is NAMED, not a stack trace — M6 STAGE 3):
   k=1   stopping true   correctness wall true   relative residual 0.000e+00
-  k=4   stopping true   correctness wall true   relative residual 2.841e-14
-  k=8   stopping true   correctness wall true   relative residual 2.672e-14
-  k=12  stopping true   correctness wall true   relative residual 2.325e-14
-  k=16  stopping true   correctness wall true   relative residual 2.514e-14
+  k=4   stopping true   correctness wall true   relative residual 6.294e-14
+  k=8   stopping true   correctness wall true   relative residual 2.490e-14
+  k=12  stopping true   correctness wall true   relative residual 3.960e-14
+  k=16  stopping true   correctness wall true   relative residual 2.335e-14
 === E3, auspac-PF: +100bp dated quarter k, announced Q1 — peaks over Q1-60 ===
 var                   k=1        k=4        k=8       k=12       k=16
-GDP %             -0.3362    -0.3648    -0.3845    -0.4008    -0.4152
+GDP %             -0.3362    -0.3648    -0.3844    -0.4008    -0.4152
 pi %/q            -0.0336    -0.0331    -0.0260    -0.0187    +0.0164
 ln_C %            -0.4038    -0.4246    -0.4461    -0.4610    -0.4713
 ln_IB %           -0.6546    -0.7529    -0.8695    -0.9576    -1.0185

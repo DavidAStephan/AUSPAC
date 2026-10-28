@@ -754,7 +754,7 @@ w3gk = w3G{w3kb}; w3lk = w3LV{w3kb};
 % R285] K5 measured the root of AU_IB_M's target directly against 1 - au_lambda_pcom, which assumes the target is the commodity component ALONE.
 w3cf = pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')); w3dvx = @(nm) w3sol{1,3}(strcmp(M_.endo_names, nm), S.mlP+(1:W3R_T)) - w3sol{1,2}(strcmp(M_.endo_names, nm), S.mlP+(1:W3R_T));
 w3aud = any(strcmp(M_.endo_names, 'AU_PCOM_AUD_L'));
-w3cP = w3cf*w3dvx('AU_PCOM_L'); w3cS = 0*w3cP; if w3aud, w3cS = w3cf*w3dvx('AU_S_GAP')/100; end
+w3cP = w3cf*w3dvx('AU_PCOM_L'); w3cS = 0*w3cP; if w3aud, w3cS = w3cf*(w3dvx('AU_S_GAP') + w3dvx('AU_S_BAR'))/100; end   % R368: the TOTAL real rate
 w3rec = w3cP + w3cS; w3sc = max(abs(w3lk));
 w3k5a = max(abs(w3lk - w3rec)) <= 1e-10*w3sc;                                      % K5a: the target IS the formula's reconstruction
 w3k5an = ~w3aud || max(abs(w3lk - w3cP)) > 1e-6*w3sc;                                % K5a-neg (A$ only): dropping the FX term breaks it

@@ -31,6 +31,7 @@ varexo
 	AU_P_FUEL_USD_L
 	AU_P_OIL_USD_L
 	AU_QNM_CYC
+	AU_S_GAP
 	AU_YHAT_US
 	res_AU_CN
 	res_AU_DLN_KM

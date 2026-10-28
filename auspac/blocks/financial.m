@@ -884,6 +884,13 @@ set_param_value('au_pcom_norm', h7_norm);
 assert(abs(pval('au_pcom_norm') - h7_norm) < 1e-12, 'financial STEP H: au_pcom_norm did not land');
 % ⭐ ROW SP.H5 (R279, register §1.-920): the A$ objects' norm and the NFA anchor's A$ equilibrium price (S_BAR is built above).
 % ⭐ ROW SP.H5R (R288, register §1.-924): the accumulating income objects read the A$ price at the EQUILIBRIUM real rate; the norm is its mean.
+% ⭐ R368 (register §1.-1059): the wedge NET of AU_S_BAR, so AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W holds on history and
+% AU_PCOM_AUD_EQ = data - AU_S_GAP/100 and AU_PCOM_AUD_BAR stop counting AU_S_BAR twice. [superseded] built in build_dbase as data - AU_PCOM_L - AU_S_GAP/100.
+dbase.AU_XUSD_W = dseries(dbase.AU_PCOM_AUD_L.data - dbase.AU_PCOM_L.data - (dbase.AU_S_GAP.data + dbase.AU_S_BAR.data)/100, dbase.dates(1), 'AU_XUSD_W');
+r368_ok = isfinite(dbase.AU_XUSD_W.data);
+r368_c = max(abs(dbase.AU_PCOM_L.data(r368_ok) + (dbase.AU_S_GAP.data(r368_ok) + dbase.AU_S_BAR.data(r368_ok))/100 + dbase.AU_XUSD_W.data(r368_ok) - dbase.AU_PCOM_AUD_L.data(r368_ok)));
+assert(sum(r368_ok) >= auspac_min_obs(100) && r368_c < 1e-12, 'financial R368: the A$ commodity identity misses its history by %.3e (or covers %d quarters)', r368_c, sum(r368_ok));
+fprintf('financial R368: the A$ commodity wedge net of AU_S_BAR -- launch %+.4f (identity %.1e, %d quarters)\n', dbase.AU_XUSD_W.data(find(r368_ok, 1, 'last')), r368_c, sum(r368_ok));
 dbase.AU_PCOM_AUD_EQ = dseries(dbase.AU_PCOM_L.data + dbase.AU_S_BAR.data/100 + dbase.AU_XUSD_W.data, dbase.dates(1), 'AU_PCOM_AUD_EQ');
 h5_al = dbase.AU_PCOM_AUD_EQ.data; h5_norm = mean(h5_al(isfinite(h5_al)));
 set_param_value('au_pcom_aud_norm', h5_norm);

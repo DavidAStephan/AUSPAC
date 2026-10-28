@@ -147,7 +147,7 @@ assert(pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')) == pval('theta_ibm'), ..
 l1_src  = fileread('mining.mod');
 l1_ln   = splitlines(l1_src);
 l1_code = strjoin(l1_ln(~startsWith(strtrim(l1_ln), '//')), newline);
-assert(count(l1_code, 'AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1))') == 1, ...
+assert(count(l1_code, 'AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1) - au_bm_theta_rer*(AU_PCOM_BAR(-1) - au_bm_pcom_norm) + AU_S_GAP(-1)/100)') == 1, ...   % R369 (register §1.-1059): the A$ companion law
     'mining STEP L1 (C1): the BELIEF law no longer carries theta_ibm -- the unfold hit the wrong equation.');
 assert(count(l1_code, 'theta_ibm*AU_PCOM_L') == 0, ...
     'mining STEP L1 (C1): the live target still carries the FOLDED theta_ibm -- the rewrite half-landed.');
@@ -398,6 +398,11 @@ dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, 
 % rho_pcomgap is DEAD AND DIVERGENT (Check N S1's own worked example). The load-bearing value is
 % production's own 1 - lambda_pcom, which is what its level-EC actually runs at.
 set_param_value('au_rho_pcomgap', 1 - pprod('lambda_pcom'));
+% ⭐ R369 (register §1.-1059): the A$ companion's three constants -- the live law's persistence rho_s, AU_S_BAR's commodity loading theta_rer_com and its
+% norm (the mean of the finite AU_PCOM_BAR history, financial_anchors.m's rule) -- READ, never typed.
+set_param_value('au_bm_s_rho', pprod('rho_s')); set_param_value('au_bm_theta_rer', pprod('theta_rer_com'));
+r369_pcb = dbase.AU_PCOM_BAR.data; set_param_value('au_bm_pcom_norm', mean(r369_pcb(isfinite(r369_pcb))));
+assert(abs(pval('au_bm_s_rho') - pprod('rho_s')) < 1e-12 && abs(pval('au_bm_theta_rer') - pprod('theta_rer_com')) < 1e-12, 'mining R369: the A$ companion constants did not land');
 assert(abs(pval('au_rho_pcomgap') - (1 - pprod('lambda_pcom'))) < 1e-12, ...
     'M2: au_rho_pcomgap did not take');
 
@@ -476,7 +481,12 @@ end
 
 % ⭐ CONTROL SP.DN8-P2 (R349) -- scope fact 2: the PAC mint does not read data, so the minted h_pac_mining_* vector must equal the PRIOR run's report (read here, before it is
 % rewritten below) to 1e-15 (the report prints %+.16f). A failure means the h-vector DID depend on the AU_PCOM_GAP history: STOP. Retire this control when a later row legitimately re-mints.
-if isfile('mining_block_report.txt')
+% ⭐ R369 (register §1.-1059) IS the legitimate re-mint this control names: it is skipped exactly when the prior report predates the A$ companion (no
+% h_pac_mining_var_AU_S_GAP_lag_1 line), and runs again from the next pilot on.
+r369_prior = ''; if isfile('mining_block_report.txt'), r369_prior = fileread('mining_block_report.txt'); end
+if isfile('mining_block_report.txt') && ~contains(r369_prior, 'h_pac_mining_var_AU_S_GAP_lag_1')
+    fprintf('mining ROW SP.DN8 (P2): SKIPPED -- the R369 re-mint run (the prior report predates the A$ companion)\n');
+elseif isfile('mining_block_report.txt')
     dn8_txt = fileread('mining_block_report.txt'); dn8_w = 0; dn8_n = 0;
     for i = 1:numel(M_.param_names)
         nm = M_.param_names{i};
@@ -652,7 +662,7 @@ assert(abs(pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')) - pval('theta_ibm'))
 incf = fullfile('..', 'simulation', 'estimation', 'mining', 'model.inc');
 inctxt = fileread(incf);
 oldterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)';
-newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1))';
+newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100))';   % R369: the A$ component (TOTAL real rate) net of the exogenous wedge
 assert(count(inctxt, oldterm) == 1, ...
     'mining BGP1 patch: expected exactly ONE pre-image in model.inc, found %d', count(inctxt, oldterm));
 inctxt = strrep(inctxt, oldterm, newterm);

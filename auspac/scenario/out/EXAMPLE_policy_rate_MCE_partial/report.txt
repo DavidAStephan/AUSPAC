@@ -1,17 +1,17 @@
 SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
-run 2026-10-28 19:34:57 | model sha1 e473b01992e988326192297e7d4e55f0ec8c79eb | consumption_joint.mod md5 d871462700c84f89f5c8f0f257f3487d | consumption_joint_mce.mod md5 5da6c69b8cd62f51d1ea5a534cbdf942 | calibration md5 d871462700c84f89f5c8f0f257f3487d (FRESH) | class table 2026-10-28 18:22:29
+run 2026-10-28 22:49:38 | model sha1 e8eeaa56ced8c3ccfe283702d12242cbee4c51ca | consumption_joint.mod md5 f68e71bef9bc8ef04237ab3ed49f3be1 | consumption_joint_mce.mod md5 c55c1fbbd95ab3e33b393b6e241444b3 | calibration md5 f68e71bef9bc8ef04237ab3ed49f3be1 (FRESH) | class table 2026-10-28 21:50:53
 spec auspac/scenario/specs/EXAMPLE_policy_rate_MCE_partial.json sha256 e5cf8ddb5127cb07836d7374531743e3080a82a3be561b255954e4bc5ec6fccd
 REGIME MCE -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is a PARTIALLY CREDIBLE ANNOUNCEMENT, credibility 0.5, from 2026Q3 (K = 4 one-quarter perfect-foresight problems: each quarter's value is delivered, and agents expect 0.5 x the announced instrument path for the quarters still to come; 0 = a sequence of surprises, 1 = announced; register §1.-783); the ANNOUNCED twin on the same baseline is deviations_announced.csv and the C-SEQ block below is their difference.
 baseline (auspac_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair ref (legs off) | launch 2026Q2 | T 200 | H 40 | beliefs partnered
 leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 0.00e+00 | partner res_bs_i_gap
-WALLS: S2 1 | S3 1 | S4 1 | RELRES max 4.69e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3362 @Q8 vs class table -0.3362) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 4.86e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3362 @Q8 vs class table -0.3362) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
 C-SEQ (no bar): ANNOUNCED minus PARTIAL (c = 0.5), same conditioned levels, different expectations          Q1       Q4       Q8      Q12   | max |diff| (@Q)
   gdp_pct                           -0.0018  -0.0070  -0.0031  -0.0009   |   -0.0070 @Q4
   consumption_pct                   -0.0027  -0.0048  -0.0035  -0.0027   |   -0.0051 @Q3
   business_investment_pct           -0.0043  -0.0128  -0.0099  -0.0060   |   -0.0128 @Q4
   dwelling_investment_pct           -0.0011  -0.0050  -0.0021  +0.0022   |   -0.0050 @Q5
   govt_consumption_pct              +0.0000  -0.0000  -0.0000  -0.0001   |   -0.0004 @Q40
-  govt_investment_pct               +0.0000  -0.0000  -0.0001  -0.0004   |   -0.0006 @Q21
+  govt_investment_pct               -0.0000  -0.0000  -0.0001  -0.0004   |   -0.0006 @Q21
   exports_pct                       -0.0013  -0.0092  -0.0031  +0.0002   |   -0.0092 @Q4
   imports_pct                       -0.0024  -0.0035  -0.0039  -0.0039   |   -0.0042 @Q3
   unemployment_rate_pp              +0.0005  +0.0021  +0.0009  -0.0000   |   +0.0021 @Q4
@@ -34,10 +34,10 @@ DEVIATIONS from the regime's own no-shock path (class-table units)          Q1  
   consumption_pct                   -0.0675  -0.1313  -0.2379  -0.3677  -0.4321  -0.4576  -0.3273   |   -0.4604 @Q18
   business_investment_pct           -0.0744  -0.1711  -0.3879  -0.6841  -0.7488  -0.6604  -0.2799   |   -0.7488 @Q12
   dwelling_investment_pct           -0.0204  -0.0571  -0.4361  -0.9467  -0.6709  -0.2515  -0.0126   |   -0.9467 @Q8
-  govt_consumption_pct              -0.0000  +0.0000  -0.0001  -0.0013  -0.0051  -0.0178  -0.0514   |   -0.0514 @Q40
+  govt_consumption_pct              +0.0000  -0.0000  -0.0001  -0.0013  -0.0051  -0.0178  -0.0514   |   -0.0514 @Q40
   govt_investment_pct               +0.0000  -0.0000  -0.0003  -0.0045  -0.0173  -0.0566  -0.0818   |   -0.0820 @Q37
   exports_pct                       -0.0232  -0.0939  -0.2470  -0.3629  -0.3174  -0.1899  -0.0751   |   -0.3629 @Q8
-  imports_pct                       -0.0522  -0.1018  -0.1900  -0.3518  -0.4532  -0.5009  -0.3562   |   -0.5009 @Q20
+  imports_pct                       -0.0522  -0.1018  -0.1899  -0.3518  -0.4532  -0.5009  -0.3562   |   -0.5009 @Q20
   unemployment_rate_pp              +0.0105  +0.0288  +0.0731  +0.1139  +0.0978  +0.0384  +0.0093   |   +0.1139 @Q8
   unemployment_gap_pp               +0.0105  +0.0288  +0.0731  +0.1139  +0.0978  +0.0384  +0.0093   |   +0.1139 @Q8
   cpi_inflation_qtr_pp              -0.0163  -0.0264  -0.0372  -0.0235  +0.0061  +0.0154  +0.0019   |   -0.0380 @Q5

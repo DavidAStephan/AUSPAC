@@ -1140,6 +1140,7 @@ parameters
 	h_pac_mining_var_AU_IB_M_O_lag_1
 	h_pac_mining_var_AU_PCOM_BAR_lag_1
 	h_pac_mining_var_AU_PCOM_GAP_lag_1
+	h_pac_mining_var_AU_S_GAP_lag_1
 	h_pac_pq_component1_constant
 	h_pac_pq_component1_var_AUX_DIFF_10_lag_1
 	h_pac_pq_component1_var_AU_DPCOM_lag_1
@@ -1369,11 +1370,12 @@ au_w_ttb6 = 0.130844;
 au_w_ttb7 = 0.112481;
 au_w_ttb8 = 0.095147;
 au_w_ttb9 = 0.079667;
-h_pac_mining_constant = 0;
+h_pac_mining_constant = -0.03358315613223406;
 h_pac_mining_var_AU_DPCOM_lag_1 = 0.1038844007828255;
 h_pac_mining_var_AU_IB_M_O_lag_1 = -0.1269;
-h_pac_mining_var_AU_PCOM_BAR_lag_1 = 0.12625281;
+h_pac_mining_var_AU_PCOM_BAR_lag_1 = 0.09923470866000002;
 h_pac_mining_var_AU_PCOM_GAP_lag_1 = 0.08119812457211406;
+h_pac_mining_var_AU_S_GAP_lag_1 = 0.0005580259366703374;
 pac_mining_pac_growth_neutrality_correction = 0.1010934985159645;
 au_binv_df = 0.7762;
 au_binv_hat_w = 1;
@@ -1449,7 +1451,7 @@ au_lambda_pi_us = 0.6529;
 au_nfa_reval = 0.45;
 au_omega_coe = 0.15;
 au_omega_lh = 1;
-au_pcom_aud_norm = -0.5369395142907269;
+au_pcom_aud_norm = -0.5369395142907268;
 au_pcom_norm = -1.242987273961941;
 au_phi_fo = 0.7;
 au_rho_bbb = 0.7611;
@@ -1808,7 +1810,7 @@ au_g_ih = 0.5536810775594332;
 au_g_pac_L1 = 0;
 au_g_share = 1;
 au_g_y = 0.5536810775594332;
-au_gosm_y0 = 0.05555506968404817;
+au_gosm_y0 = 0.05158540815733751;
 au_ig_tar_const = 0.2514786251922549;
 au_kappa_debt = 0.3;
 au_kappa_dsr_d2y = 0.05;
@@ -1848,7 +1850,7 @@ au_she_gx0 = 0.2605504753552509;
 au_tauG_ygap = 0.05;
 au_tau_G_ss = 0.065;
 au_theta_fw = 0.05;
-au_vnm_y0 = 0.06652123941500623;
+au_vnm_y0 = 0.06282329213901217;
 au_w_F_ss = -7;
 au_w_G_ss = -0.9;
 au_w_N_ss = 0;
@@ -2244,7 +2246,7 @@ model;
 	[blockname='',name='AU_PITAR_EFF']
 	AU_PITAR_EFF =  au_lambda_pibar*AU_PITAR_EFF(-1)+(1-au_lambda_pibar)*AU_PITAR_DEV;
 	[blockname='',name='pac_expectation_pac_mining']
-	pac_expectation_pac_mining =  h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1)) + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1) + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1) + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1);
+	pac_expectation_pac_mining =  h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100)) + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1) + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1) + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_mining_var_AU_S_GAP_lag_1*AU_S_GAP(-1);
 	[blockname='',name='AU_IB_M']
 	diff(log(AU_IB_M)) =  au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))+au_ib_m_pcom_sr*diff(AU_PCOM_AUD_L)+PE_MCE_AU_IB_M+res_AU_IB_M;
 	[blockname='',name='AU_IB_M_O', rename='AU_IB_M_tmp->AU_IB_M_O']
@@ -2300,9 +2302,9 @@ model;
 	[blockname='',name='AU_QNM_CYC']
 	AU_QNM_CYC =  AU_QNM_CYC(-1)+au_kappa_qk_m*(AU_DLN_KM_L3(-1)*au_w_ttb4+AU_DLN_KM_L4(-1)*au_w_ttb5+AU_DLN_KM_L5(-1)*au_w_ttb6+AU_DLN_KM_L6(-1)*au_w_ttb7+AU_DLN_KM_L7(-1)*au_w_ttb8+AU_DLN_KM_L8(-1)*au_w_ttb9+AU_DLN_KM_L9(-1)*au_w_ttb10+AU_DLN_KM_L10(-1)*au_w_ttb11+AU_DLN_KM_L11(-1)*au_w_ttb12+AU_DLN_KM_L12(-1)*au_w_ttb13+AU_DLN_KM_L13(-1)*au_w_ttb14+AU_DLN_KM_L14(-1)*au_w_ttb15+au_w_ttb16*AU_DLN_KM_L15(-1));
 	[blockname='',name='AU_P_OIL_USD_L']
-	AU_P_OIL_USD_L =  AU_P_OIL_USD_L(-1)+AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+res_AU_P_OIL_USD_L;
+	AU_P_OIL_USD_L =  AU_P_OIL_USD_L(-1)+100*AU_DPCOM+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+res_AU_P_OIL_USD_L;
 	[blockname='',name='AU_P_FUEL_USD_L']
-	AU_P_FUEL_USD_L =  AU_P_FUEL_USD_L(-1)+au_beta_fp*(AU_DPCOM*100+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+res_AU_P_FUEL_USD_L;
+	AU_P_FUEL_USD_L =  AU_P_FUEL_USD_L(-1)+au_beta_fp*(100*AU_DPCOM+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+res_AU_P_FUEL_USD_L;
 	[blockname='',name='AU_PCM_F_L']
 	AU_PCM_F_L =  AU_PCM_F_L(-1)+au_beta_pcmf_us*(AU_PIBAR_US(-1)-au_piss_us)+AU_DPCOM(-1)*100*au_beta_pcmf_com+res_AU_PCM_F_L;
 	[blockname='',name='pe_ibnm_o']
@@ -2870,7 +2872,7 @@ model;
 	[blockname='',name='AU_Y_GAP', type='longrun']
 	AU_Y_GAP =  log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
 	[blockname='',name='AU_PCOM_AUD_L']
-	AU_PCOM_AUD_L =  AU_PCOM_L + AU_S_GAP/100 + AU_XUSD_W;
+	AU_PCOM_AUD_L =  AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W;
 	[blockname='',name='AU_PCOM_AUD_BAR']
 	AU_PCOM_AUD_BAR =  AU_PCOM_BAR + AU_S_BAR/100 + AU_XUSD_W;
 	[blockname='',name='AU_PCOM_AUD_EQ']

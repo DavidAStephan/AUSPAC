@@ -83,6 +83,10 @@ rep(M, "if isfile('mining_block_report.txt')\n    dn8_txt = fileread('mining_blo
        "elseif isfile('mining_block_report.txt')\n    dn8_txt = fileread('mining_block_report.txt'); dn8_w = 0; dn8_n = 0;")
 rep(M, "newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*AU_PCOM_L(-1))';",
        "newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100))';   % R369: the A$ component (TOTAL real rate) net of the exogenous wedge")
+# R369 consequence for mining.m's STEP L1 control C1 (RVF Addendum A): the control asserts the BELIEF law still carries theta_ibm (the unfold
+# left the companion alone). R369 keeps theta_ibm and adds the A$ terms inside its bracket, so the control asserts R369's law, exactly.
+rep(M, "assert(count(l1_code, 'AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1))') == 1, ...",
+       "assert(count(l1_code, 'AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1) - au_bm_theta_rer*(AU_PCOM_BAR(-1) - au_bm_pcom_norm) + AU_S_GAP(-1)/100)') == 1, ...   % R369 (@REG@): the A$ companion law")
 if DRY:
     for k in E: print('would write', k)
 else:

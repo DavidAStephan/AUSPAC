@@ -1,10 +1,10 @@
 SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
-run 2026-10-28 19:43:58 | model sha1 e473b01992e988326192297e7d4e55f0ec8c79eb | consumption_joint.mod md5 d871462700c84f89f5c8f0f257f3487d | consumption_joint_mce.mod md5 5da6c69b8cd62f51d1ea5a534cbdf942 | calibration md5 d871462700c84f89f5c8f0f257f3487d (FRESH) | class table 2026-10-28 18:22:29
+run 2026-10-28 23:00:16 | model sha1 e8eeaa56ced8c3ccfe283702d12242cbee4c51ca | consumption_joint.mod md5 f68e71bef9bc8ef04237ab3ed49f3be1 | consumption_joint_mce.mod md5 c55c1fbbd95ab3e33b393b6e241444b3 | calibration md5 f68e71bef9bc8ef04237ab3ed49f3be1 (FRESH) | class table 2026-10-28 21:50:53
 spec auspac/scenario/specs/EXAMPLE_policy_rate_MCE_surprise.json sha256 2c38e4bf3e498dce9e5043f247780a995c669d2d17894b065b5064e2fad7a089
 REGIME MCE -- DEVIATIONS ONLY (R9-P, register §1.-314): every number below is the conditioned solve minus this regime's own no-shock solve; no level is published. The path is a SEQUENCE OF UNANNOUNCED SURPRISES from 2026Q3 (K = 4 one-quarter perfect-foresight problems, each launched from the realised state of the last with only that quarter's value known; register §1.-766); the ANNOUNCED twin on the same baseline is deviations_announced.csv and the C-SEQ block below is their difference, the forward-guidance effect.
 baseline (auspac_baseline at 2T, resolved): res_carry rebase | res_window 12 | res_decay 1 | trend 1 | calibration pair ref (legs off) | launch 2026Q2 | T 200 | H 40 | beliefs partnered
 leg 1: AU_I_GAP via res_AU_I_GAP (delta) window Q1-Q4 path [0.25 0.25 0.25 0.25] | hit 0.00e+00 | partner res_bs_i_gap
-WALLS: S2 1 | S3 1 | S4 1 | RELRES max 2.84e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3362 @Q8 vs class table -0.3362) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
+WALLS: S2 1 | S3 1 | S4 1 | RELRES max 4.23e-14 (wall 1e-10) | C-EQ 1 (0.00e+00) | C-CT 1 (GDP peak -0.3362 @Q8 vs class table -0.3362) | solves 16 | Newton passes 1 | cond(J) 1 | C-EQ-S 1 (0.00e+00) | K 4
 C-SEQ (no bar): ANNOUNCED minus SURPRISE, same conditioned levels, different expectations          Q1       Q4       Q8      Q12   | max |diff| (@Q)
   gdp_pct                           -0.0037  -0.0139  -0.0063  -0.0017   |   -0.0139 @Q4
   consumption_pct                   -0.0054  -0.0096  -0.0070  -0.0054   |   -0.0103 @Q3
@@ -34,8 +34,8 @@ DEVIATIONS from the regime's own no-shock path (class-table units)          Q1  
   consumption_pct                   -0.0649  -0.1269  -0.2331  -0.3641  -0.4294  -0.4564  -0.3270   |   -0.4589 @Q18
   business_investment_pct           -0.0700  -0.1624  -0.3751  -0.6742  -0.7428  -0.6577  -0.2796   |   -0.7428 @Q12
   dwelling_investment_pct           -0.0193  -0.0545  -0.4311  -0.9446  -0.6731  -0.2514  -0.0122   |   -0.9446 @Q8
-  govt_consumption_pct              -0.0000  +0.0000  -0.0001  -0.0013  -0.0050  -0.0176  -0.0510   |   -0.0510 @Q40
-  govt_investment_pct               +0.0000  -0.0000  -0.0003  -0.0043  -0.0170  -0.0559  -0.0814   |   -0.0816 @Q37
+  govt_consumption_pct              +0.0000  +0.0000  -0.0001  -0.0013  -0.0050  -0.0176  -0.0510   |   -0.0510 @Q40
+  govt_investment_pct               -0.0000  -0.0000  -0.0003  -0.0043  -0.0170  -0.0559  -0.0814   |   -0.0816 @Q37
   exports_pct                       -0.0219  -0.0891  -0.2378  -0.3598  -0.3176  -0.1903  -0.0748   |   -0.3598 @Q8
   imports_pct                       -0.0498  -0.0979  -0.1864  -0.3480  -0.4493  -0.4986  -0.3556   |   -0.4986 @Q20
   unemployment_rate_pp              +0.0100  +0.0275  +0.0709  +0.1130  +0.0978  +0.0386  +0.0093   |   +0.1130 @Q8

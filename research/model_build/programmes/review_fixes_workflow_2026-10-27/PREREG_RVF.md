@@ -24,3 +24,19 @@ The principal's rulings of register §1.-1059. Apply `apply_RVF.py` (anchors ass
 - **Landing battery RVFL1:** NO KILL; D0 with no NEW row (SPH5L1's NFA rows are the named risk); D2′ read for MCE eps_tot_perm consumption against
   SP.H5's ceiling 3 × 0.24 = 0.72 (record +0.852, OPEN since R289; disclosed either way).
 - **No numeric prediction** of the responses (a GE model); the class table is read against RVEL1's and disclosed.
+
+## Addendum A (2026-10-28 20:20) -- the first screen aborted on an apply omission (no measurement)
+The first RVF screen ABORTED in S1's pilot at `mining.m:150`: STEP L1's control C1 asserts the companion law's literal text
+`AU_IB_M_O = theta_ibm*(AU_PCOM_GAP(-1) + AU_PCOM_BAR(-1))`, which R369 rewrites. The control's purpose (the belief law still carries
+theta_ibm: the L1 unfold left the companion alone) is unchanged by R369, so `apply_RVF.py` now restates the asserted literal as R369's law,
+exactly; the `theta_ibm*AU_PCOM_L == 0` half is unchanged. Pre-flight on a HEAD export with the apply: every `count(l1_code, ...)`
+literal in mining.m holds against the applied mining.mod (2/2); only mining.m reads the old law text; only financial.m reads AU_XUSD_W.
+Nothing was estimated or simulated (`evidence/rvf/attempt1_l1c1_abort/`). Bars and predictions unchanged.
+
+## Addendum B (2026-10-28 20:45) -- the launch trigger's instrument crashed (no measurement); resumed at the trigger
+The second RVF screen PASSED (S1–S6: PF gates ALL WALLS PASS, W3E-R witness 1.83e-5, the planted control 1.96e-2 FIRES, Check MF PASS;
+C1 adds exactly h_pac_mining_var_AU_S_GAP_lag_1; R0 panel 2 sign / 2 band / 14 moves, all on the commodity and exchange-rate arms). The
+launch trigger then printed "FIRES" without measuring: `rvf_chain.sh` called `launch_comp` without Dynare on the path (both runs died at
+`launch_comp.m:3`), and the parser met no LC rows (KeyError). An incomplete artefact is not a measurement. `tools/rvf_resume.sh` resumes AT
+the trigger on the same screened clone (joint e8eeaa56ced8, asserted), adds Dynare and `dynare_config` as `sp_d_clone.sh` does, and STOPs
+as INCOMPLETE (never as FIRES) if a launch log carries no LC rows. The trigger's bars are unchanged.

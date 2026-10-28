@@ -1054,3 +1054,13 @@ grows (YUP −0.149), disclosed.
 **Effects.** No class-table cell changes class; the largest move is 0.006 (the permanent commodity rise's MCE real exchange rate −2.445 → −2.451). The forward solves are about 145× less horizon-dependent (W3E-R witness 2.54e-3 → 1.75e-5). A +100 bp neutral-rate impulse now moves the MCE 10-year +0.72 pp on impact (was −0.003; R0 +1.00), the 40-quarter expected average of the decaying neutral-rate path.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 53 — 2026-10-28: THE A$ COMMODITY PRICE IS PRICED AT THE TOTAL REAL EXCHANGE RATE AND THE MINING COMPANION IS RE-MINTED IN A$ (R368, R369; THE PRINCIPAL'S RULINGS); THE RECORD IS RVFL1 (register §1.-1059, §1.-1063)
+
+**What changed.** `simulation/identities/model.inc`: AU_PCOM_AUD_L = AU_PCOM_L + (AU_S_GAP + AU_S_BAR)/100 + AU_XUSD_W (R368; it read AU_S_GAP only, so the equilibrium rate never reached the A$ price), the cross-rate wedge AU_XUSD_W rebuilt in `financial.m` net of AU_S_BAR, so AU_PCOM_AUD_EQ and AU_PCOM_AUD_BAR stop counting AU_S_BAR twice on history. `mining.mod`: the mining belief companion carries AU_S_GAP as a member and its target law reads the A$ price (R369), minting one new loading, `h_pac_mining_var_AU_S_GAP_lag_1`. Joint e8eeaa56ced8; 488 endogenous (416 declared), 186 exogenous, **779 parameters**.
+
+**Evidence.** Two screen attempts stopped on instrument or apply defects before measuring (Addenda A, B: a mining.m control asserting the old law's text; the launch instrument called without Dynare); row screen RVF PASS (PF gates ALL WALLS PASS, the planted control 1.96e-2 FIRES; C1 adds exactly the one loading); the launch trigger PASS (YUP −0.086200 → −0.086209; GDP +0.03..+0.11 % and consumption ±0.002 % at Q1–Q4; mining investment +1.6..+5.4 %); live blob = the clone's; landing battery **RVFL1 NO KILL** (D0 14 standing, no new failure — two rows healed, R0 AU_W_G_GAP and HY eps_g AU_G; SPH5L1's NFA rows do not return; D1, D2′, D3, D5 PASS; D2 25/23/24); eight landing examples WALLS PASS; Check SEC PASS.
+
+**Effects.** On the permanent +10 % commodity rise GDP +0.47..+0.52 % (was +0.62..+0.70; R0 now 1.48× the band edge, was 1.99×), business investment +1.79 % in R0 (was +2.27), consumption +0.48 / +0.52 (R0, HY / MCE; under D2′'s 0.72); year-ended CPI enters its band in R0 and HY; R0's long-run policy rate leaves its band (+0.121 → +0.082 pp, band ≥ 0.12). On the 10 % appreciation business investment −0.88 % (was −1.10). Other arms move less than 0.09.
+
+**Verdict.** Amendment 10's verdict stands.
