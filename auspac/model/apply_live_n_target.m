@@ -60,7 +60,7 @@ if nargin < 3 || isempty(legs), legs = 'both'; end
 % -0.0121), so the target raises employment, the Taylor rule raises the rate into a negative output gap, and investment parks at 0.93.
 % NO /au_w_qn_nm: AU_Y_GAP is the ECONOMY-WIDE gap (on impact -0.672 against the accumulator's -0.435/0.583 = -0.745), not the market share of it.
 % ROW N1.14 (register 1.-500): 'ygap_rw' = 'ygap' plus the real-wage leg -- ECB-MC's n* = ... + y - w, with production's a_n_rw READ.
-assert(any(strcmp(legs, {'demand', 'both', 'ygap', 'ygap_rw'})), 'apply_live_n_target: legs must be ''demand'', ''ygap'', ''ygap_rw'' or ''both''');
+assert(any(strcmp(legs, {'demand', 'both', 'ygap', 'ygap_rw', 'gapt'})), 'apply_live_n_target: legs must be ''demand'', ''ygap'', ''ygap_rw'', ''gapt'' or ''both''');
 assert(isfile(modpath), 'apply_live_n_target: %s does not exist', modpath);
 
 txt = fileread(modpath);
@@ -85,6 +85,11 @@ ancO = 'au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100';   % ROW SP.DY1a (R335, regis
 if isempty(strfind(txt, anc)) && numel(strfind(txt, ancO)) == 1, anc = ancO; end   % exactly one of the two spellings; the nhit assert below still holds
 if strcmp(legs, 'ygap_rw')
     live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_l_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW SP.C1 (R212): the HOURS target carries the FULL cyclical requirement (theta_h left with ROW DH3's heads target)   % ROW DH3 (R133: hours absorb theta_h of the gap leg)   % build_joint_mce.m recognises THIS EXACT STRING too
+elseif strcmp(legs, 'gapt')
+    % ⭐ R375 (register §1.-1070, the principal): the output gap in the CURRENT quarter, the real-wage leg with the record's partial adjustment --
+    % AU_L_HAT - AU_Y_GAP = rho*(AU_L_HAT(-1) - AU_Y_GAP(-1)) + au_n_rw*AU_RW_L(-1); long run 1 and -au_ces_sigma as under ygap_rw.
+    % ygap_rw put the hours target 4-6 quarters behind the output gap (§1.-1068); R374's immediate real-wage leg was killed at D3 (§1.-1069).
+    live = 'au_nlive*au_n_mkt_w*(AU_Y_GAP-au_l_hat_rho*AU_Y_GAP(-1)+au_n_rw*AU_RW_L(-1))';
 elseif strcmp(legs, 'ygap')
     live = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_l_hat_y*(1-au_theta_h)';   % ROW DH3 (R133)   % build_joint_mce.m recognises THIS EXACT STRING too
 elseif strcmp(legs, 'demand')
@@ -121,7 +126,7 @@ asg = sprintf(['au_nlive = 1;   // ROW 12.7: 1 = production''s live employment t
                'au_n_mkt_w = %.16g;   // the MARKET weight on the live employment target (1 under the default ygap_rw form; ' ...
                'share_n_nm - share_n_nmk - share_n_ag under the retired demand form)\n' ...
                'au_n_rw = %.16g;   // the real-wage loading (production a_n_rw, READ; under ygap_rw the CES-derived value, set below)\n'], n_mkt_w, a_n_rw);
-if strcmp(legs, 'ygap_rw')   % ROW N1.14b: the real-wage coefficient is the model's OWN CES elasticity, as a parameter EXPRESSION (DERIVED, never typed)
+if any(strcmp(legs, {'ygap_rw', 'gapt'}))   % R375: gapt carries the same derived real-wage loading   % ROW N1.14b: the real-wage coefficient is the model's OWN CES elasticity, as a parameter EXPRESSION (DERIVED, never typed)
     assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_ces_sigma\s*=', 'once')) && ~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_l_hat_rho\s*=', 'once')), ...
            'apply_live_n_target ROW N1.14b: au_ces_sigma / au_l_hat_rho are not assigned by the aggregated model');
     asg = sprintf(['au_nlive = 1;   // ROW N1.12: 1 = the live legs of the employment target; 0 switches them off\n' ...

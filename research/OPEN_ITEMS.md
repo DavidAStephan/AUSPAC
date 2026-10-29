@@ -3,4 +3,3 @@
 - **Phase DB**: 3 PARKED — DB4.5; DB7.4; CN1
 - **Phase RI**: 2 PARKED — RI.C; RI.I
 - **Phase SP**: 1 PARKED — SP.B
-- **Disclosed, not fixed, not ruled a permanent limit (the next programme's first items; readiness re-score §(d)):

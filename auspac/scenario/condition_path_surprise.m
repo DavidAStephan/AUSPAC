@@ -45,6 +45,11 @@ Fk = F; nsolves = 0; legi = cell(K, 1); passes = zeros(K, 1); condJ = zeros(K, 1
 % a.refInit): quarter q <= 1 reads the launch value (the state at column mlP of the original problem), q >= 2 the reference at q-1.
 iyg = find(strcmp(F.enames, 'AU_Y_GAP'), 1); irw = find(strcmp(F.enames, 'AU_RW_L'), 1);
 refq = @(col, launch, q) (q <= 1)*launch + (q > 1)*uref0(max(q - 1, 1), col);
+ilrt = find(strcmp(M_.param_names, 'au_l_ref_t'), 1); lrt = 0; if ~isempty(ilrt), lrt = M_.params(ilrt); end   % R375 (register §1.-1070): the gapt target
+if lrt == 2   % its output-gap column is ref_q - rho*ref_(q-1) with ref at t (ref_q = the launch value for q <= 0); the real-wage column is unchanged
+    rho_lh = M_.params(strcmp(M_.param_names, 'au_l_hat_rho')); reft = @(launch, q) (q <= 0)*launch + (q > 0)*uref0(max(q, 1), 2);
+    refq = @(col, launch, q) (col == 2)*(reft(launch, q) - rho_lh*reft(launch, q - 1)) + (col ~= 2)*((q <= 1)*launch + (q > 1)*uref0(max(q - 1, 1), col));
+end
 for k = 1:K
     ak = F.a;
     cols = (k - 1) + (1:mlP);                                % the mlP quarters before quarter k, on the realised path

@@ -1,0 +1,57 @@
+RVI QUICK START 10-29 14:06:47 | live blob 3915c7383beb1e2604c4bb96f53b089383c14286 | swap total = 4096.00M  used = 2490.50M  free = 1605.50M  (encrypted)
+apply_RVI: wrote model/apply_live_n_target.m
+apply_RVI: wrote model/build_joint.m
+apply_RVI: wrote model/build_joint_pf.m
+apply_RVI: wrote model/build_joint_mce.m
+apply_RVI: wrote model/pf_solve_auspac.m
+apply_RVI: wrote scenario/condition_path_surprise.m
+SYNTAX CHECK: 0 issue(s) in 6 file(s)
+---- 14:06:56 pilot + recalibration in the clone
+PILOT GATE: ALL PASS
+	AU_L_HAT =  au_l_hat_rho*AU_L_HAT(-1)+au_nlive*au_n_mkt_w*(AU_Y_GAP-au_l_hat_rho*AU_Y_GAP(-1)+au_n_rw*AU_RW_L(-1))+au_l_hat_pop*AU_DPOP_BAR(-1)+res_b_lhat;
+CHECK RC: PASS -- calibration fresh (model md5 04cf63745ad1 = mod_sha1 4bc2e9d7a65d, 2026-10-29 14:12:11): YUP -0.0866780016558, NADD -0.000341197579335; termin
+---- 14:16:25 class table, three regimes
+CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg. Production is a COMPARATOR (R88).
+----------------------------------------------------------------------------------------------
+  R0   INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+       of the 18 OUTSIDE, 9 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_s/unemployment_rate_pp +0.5504 (1.56x)
+       ratchet: pinned 25/40 -> now 22/40 (-3) -- DISCLOSURE, adjudicate in the landing verdict
+  MCE  INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+       of the 19 OUTSIDE, 10 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_s/unemployment_rate_pp +0.8389 (2.38x)
+       ratchet: pinned 23/40 -> now 21/40 (-2) -- DISCLOSURE, adjudicate in the landing verdict
+  HY   INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+       of the 18 OUTSIDE, 10 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_i/i10y_ann_pp +0.4588 (1.67x)
+       ratchet: pinned 24/40 -> now 22/40 (-2) -- DISCLOSURE, adjudicate in the landing verdict
+  2x-EDGE: 3 cell(s) beyond 2x the nearer edge; pinned 0; NEW 3; cleared 0
+     ⛔ NEW beyond-2x: MCE eps_g/unemployment_gap_pp
+     ⛔ NEW beyond-2x: MCE eps_g/unemployment_rate_pp
+     ⛔ NEW beyond-2x: MCE eps_s/unemployment_rate_pp
+  CAUSE coverage: 0 OUTSIDE cell(s) with NO CAUSE line
+  D2 (R88): one inside count per regime over ALL banded cells; production a COMPARATOR; not an exit test
+D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, AUSPAC agrees in EVERY regime
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+----------------------------------------------------------------------------------------------
+  174 (cell, regime) sign tests with a class consensus: 165 agree, 9 DISAGREE.
+  11 cell(s) are SPLIT or NA and are reported only, never killed.
+     ~ R0   eps_eff_bar/cpi_inflation_yy_pp: class AGREE-, auspac +0.0949 @Q11  (was -0.0815 @Q4)  [sign-only R93-v3]  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe -0.0471 keeps the class sign (s
+     ~ MCE  eps_eff_bar/cpi_inflation_yy_pp: class AGREE-, auspac +0.0890 @Q10  (was -0.0648 @Q4)  [sign-only R93-v3]  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe -0.0392 keeps the class sign (s
+     ~ HY   eps_eff_bar/cpi_inflation_yy_pp: class AGREE-, auspac +0.0946 @Q11  (was -0.0766 @Q4)  [sign-only R93-v3]  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe -0.0444 keeps the class sign (s
+     o MCE  eps_pQ_nm/real_exchange_rate_pct: class AGREE+, auspac -0.0702 @Q8  (was -0.0692 @Q7)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_pQ_nm/real_exchange_rate_pct: class AGREE+, auspac -0.0744 @Q8  (was -0.0778 @Q8)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o R0   eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.0045 @Q30  (was +0.0046 @Q34)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.0185 @Q25  (was +0.0196 @Q27)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.0041 @Q30  (was +0.0043 @Q34)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/business_investment_pct: class AGREE+, auspac -0.1447 @Q35  (was -0.1489 @Q35)  [band]  OPEN-KNOWN (ratcheted)
+  D3: PASS (every disagreement is ratcheted; 9 standing, 0 regained)
+---- 14:38:37 employment: R0 Tier 0 and the MCE solve
+PURPOSE (PREREG_RVH): u gap @Q4 +0.0368 = 34 % of its peak +0.1084 @Q8 (bar >= 25 %); employment @Q4 -0.0403 %
+MCE no-shock: converged 1 relres 2.425e-14
+MCE +100 bp: converged 1 relres 4.208e-14
+unemployment @Q4 +0.1951 = 97 % of its 16-quarter peak +0.2010 @Q5
+RVI QUICK END 10-29 14:51:29

@@ -79,13 +79,16 @@ $c_n$ is a normalisation re-computed at each vintage.
 The cyclical component is an autoregressive labour-demand state. Its live law in the joint model is
 \begin{equation}
 \gap{n}_t = \rho_n\,\gap{n}_{t-1}
-  + a_y\,\gap{y}_{t-1}
+  + \gap{y}_{t} - \rho_n\,\gap{y}_{t-1}
   + a_{rw}\,\mathit{rw}_{t-1}
   + a_{pop}\,d^{pop}_{t-1} + \varepsilon^{\gap{n}}_t ,
 \qquad a_{rw} = -\sigma\,(1-\rho_n),
 \label{eq:dd_labour_hat}
 \end{equation}
-so in the long run desired hours move one for one with the output gap and with $-\sigma$ times the real wage. The
+so $\gap{n}_t - \gap{y}_t$ follows a partial adjustment on the real wage alone: desired hours move one for one with the output gap
+in the quarter it opens and, in the long run, with $-\sigma$ times the real wage. (Until ruling R375 the output gap entered the same
+partial adjustment as $a_y\,\gap{y}_{t-1}$ with $a_y = 1-\rho_n$, which put the hours target four to six quarters behind output and
+left employment flat for six quarters after a rate rise in R0; the change roughly doubles the unemployment responses.) The
 output-gap leg\footnote{Rows N1.13 and N1.14b of the development record introduced the output-gap and real-wage legs.} reads the aggregate gap the supply block constructs; the share $\theta_h$ (\texttt{au\_theta\_h}) of the
 cyclical labour requirement that is met by hours per worker rather than heads is the labour-hoarding device of FR-BDF, so heads
 load only $(1-\theta_h)$ of the gap. The real-wage leg gives the target the long-run real-wage elasticity of the
@@ -162,7 +165,7 @@ $b_3$ & \texttt{au\_l\_pac\_L3} & $0.0201$ & PORTED \\
 $b_y$ & \texttt{au\_l\_ygap\_sr} & $-0.0396$ & PORTED, divided by the non-mining value-added weight \\
 $b_q$ & \texttt{au\_l\_dy} & 0.231 & CARRIED, now on the change of the output gap; hours fit 1.25, $t = 2.90$ \\
 $\rho_n$ & \texttt{au\_l\_hat\_rho} & 0.743 & PORTED (companion own lag) \\
-$a_y$ & \texttt{au\_l\_hat\_y} & 0.257 & PORTED (companion gap loading) \\
+$a_y$ & \texttt{au\_l\_hat\_y} & 0.257 & PORTED (the belief companion's gap loading; since R375 the live law reads no $a_y$) \\
 $a_h$ & \texttt{au\_alpha\_h\_y} & 0.090 & ESTIMATED on hours per worker ex-2020--21, $t = 1.98$ (the retired 0.50 at $t = -9.0$) \\
 $\rho_h$ & \texttt{au\_rho\_h} & 0.821 & ESTIMATED (own lag 0.7215, $t = 11.9$, plus the ported $\lambda_h = 0.1$) \\
 $a_{rw}$ & \texttt{au\_n\_rw} & $-0.138$ & DERIVED, $-\sigma(1-\rho_n)$ \\

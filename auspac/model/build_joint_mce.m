@@ -386,9 +386,14 @@ if pac_on
     mceform_th = 'au_nlive*au_n_mkt_w*((AU_Y_GAP(-1)-X_AU_YGAPREF)*au_l_hat_y*(1-au_theta_h)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';   % the non-default ygap base keeps theta_h   % ROW DH3 (R133)   % ROW N4.3
     ancY = 'au_nlive*au_n_mkt_w*AU_Y_GAP(-1)*au_l_hat_y*(1-au_theta_h)';   % ROW DH3 (R133): the base's gap leg carries (1 - theta_h)   % ROW N1.13: the base built with AUSPAC_NLEG=ygap
     ancYR = 'au_nlive*au_n_mkt_w*(AU_Y_GAP(-1)*au_l_hat_y+au_n_rw*AU_RW_L(-1))';   % ROW SP.C2: the default ygap_rw base (apply_live_n_target)   % ROW DH3 (R133)   % ROW N1.14: the base built with AUSPAC_NLEG=ygap_rw (it DECLARES au_n_rw)
-    base_rw = contains(lines{hnh}, ancYR); base_y = ~base_rw && contains(lines{hnh}, ancY); base_live = base_rw || base_y || contains(lines{hnh}, ancNew);
+    % ⭐ R375 (register §1.-1070): the 'gapt' base. Its referenced form subtracts ONE quasi-differenced output-gap reference (ref_t - rho*ref_(t-1),
+    % filled by pf_solve_auspac / condition_path_surprise under the marker au_l_ref_t = 2) and the real-wage reference at today's alignment.
+    ancGT = 'au_nlive*au_n_mkt_w*(AU_Y_GAP-au_l_hat_rho*AU_Y_GAP(-1)+au_n_rw*AU_RW_L(-1))';
+    mceform_gt = 'au_nlive*au_n_mkt_w*((AU_Y_GAP-au_l_hat_rho*AU_Y_GAP(-1)-X_AU_YGAPREF)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
+    base_gt = contains(lines{hnh}, ancGT);
+    base_rw = ~base_gt && contains(lines{hnh}, ancYR); base_y = ~base_gt && ~base_rw && contains(lines{hnh}, ancY); base_live = base_gt || base_rw || base_y || contains(lines{hnh}, ancNew);
     assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');
-    if base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, mceform); elseif base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform_th); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end   % ROW SP.C2
+    if base_gt, lines{hnh} = strrep(lines{hnh}, ancGT, mceform_gt); elseif base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, mceform); elseif base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform_th); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end   % ROW SP.C2
     nlive_ref = true;
     nrw = numel(newvars);
 end
@@ -423,11 +428,15 @@ if exist('wagepv_ref', 'var') && wagepv_ref
     if exist('nlive_ref', 'var') && nlive_ref
         txt2 = regexprep(txt2, '^varexo\n', ['varexo' newline sprintf('\tX_AU_YGAPREF\n\tX_AU_RWREF\n')], 'once', 'lineanchors');   % ROW N4.3: was X_AU_DEMREF
         a_n_rw = PJ.param(find(strcmp({PJ.param.name}, 'a_n_rw'), 1)).value;
-        if ~base_rw, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors'); end   % ROW N1.14: a ygap_rw base already declares it
+        if ~base_rw && ~base_gt, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_rw\n')], 'once', 'lineanchors'); end   % R375: a gapt base declares it   % ROW N1.14: a ygap_rw base already declares it
         if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_nlive\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it
         n_mkt_w = PJ.param(find(strcmp({PJ.param.name}, 'share_n_nm'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_nmk'), 1)).value - PJ.param(find(strcmp({PJ.param.name}, 'share_n_ag'), 1)).value;
         if ~base_live, txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_n_mkt_w\n')], 'once', 'lineanchors'); end   % ROW N1.12: the base already declares it
-        if base_rw      % ROW N1.14: the base assigns all three
+        if base_gt   % R375 (register §1.-1070): the marker tells the fill sites to put the quasi-differenced output-gap reference in column t
+            txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_l_ref_t\n')], 'once', 'lineanchors');
+            txt2 = regexprep(txt2, '^model;', ['au_l_ref_t = 2;   // R375: X_AU_YGAPREF carries ref_t - au_l_hat_rho*ref_(t-1) in column t (X_AU_RWREF unchanged)' newline 'model;'], 'once', 'lineanchors');
+        end
+        if base_rw || base_gt      % ROW N1.14: the base assigns all three   % R375: so does a gapt base
         elseif base_live   % ROW N1.12: only au_n_rw is new here -- the base assigns au_nlive and au_n_mkt_w itself
             txt2 = regexprep(txt2, '^model;', [sprintf('au_n_rw = %.16g;   // production a_n_rw, READ', a_n_rw) newline 'model;'], 'once', 'lineanchors');
         else
