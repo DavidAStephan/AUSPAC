@@ -1,0 +1,29 @@
+apply_RVJ: wrote blocks/policy.m
+PILOT GATE: ALL PASS
+policy R376: rho 0.9615 -> 0.85 alone; pi_r 0.0416, u_r -0.0273 (long-run pi 0.2775)
+joint c2f4a9ed65fe281a5eeebe47617480bb4736b452
+model_facts: FRESH  mod_sha1=c2f4a9ed65fe281a5eeebe47617480bb4736b452  generated=2026-10-29T17:16:53  head=0e0eb29
+au_taylor_rho   value       0.85   (compiled)
+au_taylor_pi_r   value       0.04162309045855764   (compiled)
+au_taylor_u_r   value       -0.0273056   (compiled)
+CHECK RC: PASS -- calibration fresh (model md5 cd64a85c3c53 = mod_sha1 c2f4a9ed65fe, 2026-10-29 17:19:09): YUP -0.0867226606439, NADD -0.000413381097858; termin
+CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
+  D0: OPEN -- 14 standing failure(s), each with its owner; no new failure
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+  R0   INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+  MCE  INSIDE  16 /  40 banded scored ( 40.0 %)   [0 cell(s) not scorable]
+  HY   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+  2x-EDGE: 3 cell(s) beyond 2x the nearer edge; pinned 0; NEW 3; cleared 0
+     ⛔ NEW beyond-2x: MCE eps_g/unemployment_gap_pp
+     ⛔ NEW beyond-2x: MCE eps_g/unemployment_rate_pp
+     ⛔ NEW beyond-2x: MCE eps_s/unemployment_rate_pp
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 4 standing, 5 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+C0: consumption @Q8 -0.1517 vs class table -0.1517 -> true
+policy rate gap pp ann           +1.000  +0.850  +0.607  +0.422  +0.282  +0.130  +0.080  +0.049  +0.036  +0.023  +0.014  +0.003  -0.001  -0.001  -0.000  -0.000  -0.000  -0.000  -0.000
+consumption %                    -0.018  -0.060  -0.117  -0.144  -0.152  -0.132  -0.132  -0.131  -0.120  -0.113  -0.103  -0.089  -0.076  -0.056  -0.029  -0.015  -0.009  -0.004  -0.002
+RVJ LEAN END 17:41:53

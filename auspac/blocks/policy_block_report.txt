@@ -1,5 +1,5 @@
 AUSPAC policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-10-29 14:54:15
+run stamp: 2026-10-29 17:14:39
 estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
@@ -37,7 +37,7 @@ and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
 THE LIVE VALUES. Production's compiled constants, re-expressed in AUSPAC's
 algebraically identical reduced form:
-  au_taylor_rho            = +0.9614959989   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 59.64, T 126)
+  au_taylor_rho            = +0.8500000000   <- CALIBRATED 0.85 (R376, §1.-1072; the estimate 0.9615 overridden; pi_r and u_r unchanged)
   au_taylor_pi_r           = +0.0416230905   <- ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t 3.13, T 126)
   au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
 production's own three, READ (printed without "=" — they are not auspac
@@ -84,7 +84,7 @@ Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
   au_taylor_u_r    native  -0.0225506894  (s.e. 0.013734)
   R2               native  0.966363
 STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
-  smoothing   rho     native +0.961140   ->  PORTED +0.961496
+  smoothing   rho     native +0.961140   ->  PORTED +0.850000
   inflation   alpha   native +1.089597   ->  PORTED +0.300100   (x0.275)
   slack       beta_u  native +0.580299   ->  PORTED +0.644000   (x1.110)
   ⚠ The native fit's inflation response is 3.63x production's and its slack
