@@ -54,7 +54,8 @@ ep = eparams_c; for k = 1:nq, ep.(pn{k}) = 0; end
 pac.estimate.nls('AU_HRS_PAC', ep, dbx, rangePAC, 'annealing');
 nm = oo_.pac.pac_l.parnames; b = oo_.pac.pac_l.estimator; t = oo_.pac.pac_l.student;
 g = @(p) b(strcmp(nm, p)); gt = @(p) t(strcmp(nm, p));
-out = struct('cL1', g('au_l_pac_L1'), 'tL1', gt('au_l_pac_L1'), 'cdy', g('au_l_dy'), 'tdy', gt('au_l_dy'), ...
+% R378: the EC leg too, when the caller frees it (empty on the conditional design, where EC is held)
+out = struct('cL1', g('au_l_pac_L1'), 'tL1', gt('au_l_pac_L1'), 'cdy', g('au_l_dy'), 'tdy', gt('au_l_dy'), 'cEC', g('au_ecm_pac_l'), 'tEC', gt('au_ecm_pac_l'), ...
              'dummies', cellfun(g, pn), 'quarters', {Q});
 assert(isscalar(out.cL1) && isscalar(out.cdy) && isfinite(out.tL1) && isfinite(out.tdy), ...
        'employment_xcovid_nls: the ex-2020-21 conditional NLS did not return both legs');

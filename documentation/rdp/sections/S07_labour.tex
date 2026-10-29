@@ -141,8 +141,9 @@ hybrid regime makes only financial markets forward-looking and keeps the employm
 Table~\ref{tab:dd_labour_coef} lists the coefficients that matter. The speed and the two deep lags are the reference's, the
 reference's contemporaneous gap loading is carried to the non-mining demand gap by its value-added weight, and the target's
 autoregression and gap loading are the reference's companion values. The hours host's own speeds are not identified as a set: its
-joint non-linear least-squares fit on market total hours, excluding 2020Q1--2021Q4, gives an error-correction speed of 0.091 with
-$t = 1.26$, so by the set rule (ruling R214) the heads host's whole set is carried over (disclosure 35). An earlier build that
+joint non-linear least-squares fit on market total hours, excluding 2020Q1--2021Q4, gives an error-correction speed of 0.050 with
+$t = 1.76$, so by the set rule (ruling R214) the heads host's speed and growth leg are carried over; the momentum lag is calibrated
+at 0.40 (ruling R379, disclosure 35). An earlier build that
 adopted an identified set on market GVA growth overshot after demand shocks and reversed the policy-rate sign of a permanent
 efficiency gain. The hours-per-worker slope is estimated on Australian data excluding 2020--21 ($t = 1.98$) and replaces the
 reference's hand-calibrated 0.50, which the same data reject (disclosure 2). The mechanical classifier behind
@@ -158,12 +159,12 @@ are the block reports'.
 \toprule
 Coefficient & Model name & Value & Provenance and evidence \\
 \midrule
-$b_0$ & \texttt{au\_ecm\_pac\_l} & 0.5034 & CARRIED from the heads host by the set rule (R214); the hours fit's own 0.091 has $t = 1.26$ \\
-$b_1$ & \texttt{au\_l\_pac\_L1} & 0.798 & CARRIED (the heads host's held value); hours fit 0.241, $t = 2.01$ \\
+$b_0$ & \texttt{au\_ecm\_pac\_l} & 0.5034 & CARRIED from the heads host by the set rule (R214); the hours fit's own 0.050 (ex-2020--21) has $t = 1.76$ \\
+$b_1$ & \texttt{au\_l\_pac\_L1} & 0.40 & CALIBRATED (R379; the carried 0.798 made the host oscillate); hours fit 0.285 ex-2020--21, $t = 2.56$ \\
 $b_2$ & \texttt{au\_l\_pac\_L2} & $-0.0048$ & PORTED \\
 $b_3$ & \texttt{au\_l\_pac\_L3} & $0.0201$ & PORTED \\
 $b_y$ & \texttt{au\_l\_ygap\_sr} & $-0.0396$ & PORTED, divided by the non-mining value-added weight \\
-$b_q$ & \texttt{au\_l\_dy} & 0.231 & CARRIED, now on the change of the output gap; hours fit 1.25, $t = 2.90$ \\
+$b_q$ & \texttt{au\_l\_dy} & 0.231 & CARRIED, now on the change of the output gap; hours fit 0.382 ex-2020--21 ($t = 2.06$), 1.46 on the full sample \\
 $\rho_n$ & \texttt{au\_l\_hat\_rho} & 0.743 & PORTED (companion own lag) \\
 $a_y$ & \texttt{au\_l\_hat\_y} & 0.257 & PORTED (the belief companion's gap loading; since R375 the live law reads no $a_y$) \\
 $a_h$ & \texttt{au\_alpha\_h\_y} & 0.090 & ESTIMATED on hours per worker ex-2020--21, $t = 1.98$ (the retired 0.50 at $t = -9.0$) \\
@@ -192,15 +193,18 @@ port, so the lag absorbs part of the speed. The speed is kept and
 disclosed:\footnote{Ruling R201.} the class value is a feature choice, and the native 0.047 is recorded as the one candidate for a
 future re-estimation, which has not been opened. The model's speed is also that of a different host: the reference's speed was
 estimated for non-mining employment, almost all of employment, while the model's host is market employment, about two-thirds of
-it. At the shipped speed and lag the host's own dynamics carry a complex root pair of modulus 0.89 and period 8.4 quarters, so its
-responses oscillate by construction; at the native speed the roots are real (disclosure 31).
+it. With the carried lag of 0.798 the host's own dynamics had a complex root pair of modulus 0.89 and period 8.4 quarters, and
+unemployment oscillated after every shock; ruling R379 calibrates the lag at 0.40, which leaves a pair of modulus 0.64 that damps
+within one cycle. Two alternatives were tested and not adopted: a zero lag shrank every unemployment response two- to threefold, and
+the hours fit's own set (speed 0.050) let the host accumulate its level terms, so that unemployment fell after a tightening
+(disclosure 35).
 
 \paragraph{The launch add-factor.}
 In the forecasting mode the baseline gives the trend component a launch add-factor:\footnote{Ruling R184.} the launch distance
 $D_n = \tgt{n} - \ln N^{mkt}$ in the launch quarter is offset on the target's residual and decays at 0.9 per quarter, so the host
 starts at its target and the first-year unemployment path is driven by the forecast rather than by closing $D_n$ at the ported
 speed. The no-shock projection nevertheless carries a launch swing in the unemployment gap, which an exact term-by-term trace at
-five historical launches attributes to the host's momentum term, 0.80 times the launch quarter's observed employment growth; the
+five historical launches attributes to the host's momentum term, then 0.80 times the launch quarter's observed employment growth (0.40 since R379); the
 add-factor is an order of magnitude smaller (disclosure 6); the switch of the hat to kind \emph{dl} halved the swing (disclosure 36). Scenarios publish
 deviations from the no-shock path, so the swing does not enter them.
 
@@ -353,7 +357,7 @@ in MCE), exceeds the NAIRU move, so the rate overshoots before settling.
 
 Unemployment paths are two-lobed on many shocks (disclosure 16). After the first response the real wage swings the other way, the
 hiring target reads it through the real-wage leg of equation~\eqref{eq:dd_labour_hat}, and a second lobe of the opposite sign
-follows, amplified by the held momentum lag. On the appreciation shock a decomposition that switches the legs off in turn\footnote{Row DB5.1, register §1.-749.} attributes
+follows, amplified by the momentum lag (0.40 since ruling R379, which removed the host's own oscillation). On the appreciation shock a decomposition that switches the legs off in turn\footnote{Row DB5.1, register §1.-749.} attributes
 the opposed lobe first to that real-wage leg, then to the momentum lag, then to the GVA-growth leg. A test was then commissioned of
 whether the class form, the real wage as a contemporaneous level term in the employment target as in FR-BDF and ECB-MC rather than inside
 a persistent target state, would remove it. It was built in a copy of the model and stopped at its first tier, narrowly missing its
@@ -362,8 +366,8 @@ register §1.-756; ruling R198b accepted the stop.} the leg therefore keeps the 
 equation~\eqref{eq:dd_labour_hat}. Unemployment beyond two years should be read with this in mind.
 
 The other limitations are measurement and provenance. No error-correction speed in the labour block is identified on Australian
-data in this form: the employment speed is rejected and kept (disclosure 30). The momentum lag and the growth leg are
-estimates conditional on that speed and are held at values the re-minted regressor no longer reproduces exactly (disclosure 35).
+data in this form: the employment speed is rejected and kept (disclosure 30). The growth leg is
+held at a value the re-minted regressor no longer reproduces exactly, and the momentum lag is calibrated at 0.40 (disclosure 35).
 The monetary unemployment response sits below its class band in R0 and the hybrid regime (disclosure 1), while public-sector hiring
 gives the fiscal response a channel the comparators lack (disclosure 15). The no-shock projection carries the launch swing
 discussed above (disclosures 6 and 36). In MCE the hand-rolled m=1 recursion differs slightly from Dynare's native order-$m$

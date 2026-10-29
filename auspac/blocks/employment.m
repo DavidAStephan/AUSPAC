@@ -224,6 +224,16 @@ else
     ec_live = ec_anchor; L1_live = HOLD_L1; dy_live = HOLD_DY; stag = sprintf('ROW SP.C1 v2 SET RULE: the native joint set fails (t EC %.2f, L1 %.2f, dy %.2f) -- the heads host''s set CARRIED', t_ec, t_l1, t_dy);
     ec_tag = ['PORTED (b0_n; ' stag ')']; L1_tag = ['HELD at the heads host''s record value (R195; ' stag ')']; dy_tag = L1_tag;
 end
+% ⭐ R379 (register §1.-1076, the principal 2026-10-29): the hours host's momentum leg (au_l_pac_L1, the AR(1) on last quarter's hours
+% growth) is CALIBRATED at 0.40; the EC speed and the growth leg stay the set the SP.C1 v2 rule chose above (carried: 0.5034 / 0.231). Carried
+% at 0.798 the host had a complex root pair of modulus 0.889 (period 8.4 q), the unemployment wobble (review_fixes_workflow_2026-10-27/evidence/
+% hours_wobble/); 0.40 sits inside the hours data's own estimates (0.29-0.33 native, 0.36-0.63 conditional). Tested and not landed first:
+% R377 (momentum 0) and R378 (the native sets; the ex-2020-21 set killed at D5). Disclosed (disclosure 35).
+L1_carried = L1_live; L1_live = 0.40;
+xn = employment_xcovid_nls(dbase, rangePAC, eparams_n);
+L1_tag = sprintf('CALIBRATED 0.40 (R379, register 1.-1076; carried %.4f; native %.4f t %.2f; ex-2020-21 native %.4f t %.2f)', L1_carried, nat_L1_n, t_l1, xn.cL1, xn.tL1);
+fprintf('employment R379: host momentum au_l_pac_L1 %.4f -> 0.40 (EC %.4f, dy %.4f kept) | full-sample native EC %+.4f (t %.2f), L1 %+.4f (t %.2f), dy %+.4f (t %.2f) | ex-2020-21 native EC %+.4f (t %.2f), L1 %+.4f (t %.2f), dy %+.4f (t %.2f)\n', ...
+    L1_carried, ec_live, dy_live, nat_ec_n, t_ec, nat_L1_n, t_l1, nat_dy_n, t_dy, xn.cEC, xn.tEC, xn.cL1, xn.tL1, xn.cdy, xn.tdy);
 set_param_value('au_ecm_pac_l', ec_live);
 eparams_c = rmfield(eparams_n, 'au_ecm_pac_l');
 pac.update.expectation('pac_l');
