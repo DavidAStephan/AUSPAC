@@ -6,7 +6,7 @@ twin_arm_map.csv names the arm; where it names a window-held nominal-FX arm (`ne
 variants are the map row's own; FR-BDF's GDP-deflator panels are matched to `inflation_va` (IR1.4). Nothing is rescaled.
 Inputs: ../comparator_irfs_2026-09-26/all_models.csv, auspac_ddform.csv (the last full comparator re-run), twin_arm_map.csv,
 comparator_arms_report.txt (the model stamp). Output: glance_irfs.json beside this script.
-Usage: python3 glance_irfs.py [out.json]"""
+Usage: python3 glance_irfs.py [--out out.json] [--auspac csv] [--report txt]"""
 import csv, json, os, re, sys
 from collections import OrderedDict
 
@@ -15,7 +15,11 @@ PAPER = os.path.join(HERE, '..', 'comparator_irfs_2026-09-26', 'all_models.csv')
 AUSPAC = os.path.join(HERE, 'auspac_ddform.csv')
 MAP = os.path.join(HERE, 'twin_arm_map.csv')
 REPORT = os.path.join(HERE, 'comparator_arms_report.txt')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'glance_irfs.json')
+def _arg(k, d):
+    return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
+# --auspac / --report: an R0-only re-run for the page (glance_r0/, never merged into the phase-close set); defaults = the last full re-run
+AUSPAC = _arg('--auspac', AUSPAC); REPORT = _arg('--report', REPORT)
+OUT = _arg('--out', os.path.join(HERE, 'glance_irfs.json'))
 AUSPACVAR = {('FR-BDF-2019', 'inflation_gdp_deflator'): 'inflation_va', ('FR-BDF-2026', 'inflation_gdp_deflator'): 'inflation_va'}
 # (shock group, model, figure prefix, arm) -- the standard shocks, in reading order; the arm picks the map row when a figure has several
 CURATED = [
@@ -84,7 +88,7 @@ def main():
         figs.append(dict(group=grp, model=model, fig=m['source_ref_prefix'], shock=shock,
                          paper_def=sorted({r['shock_definition'] for r in prow})[0], auspac_def=by_arm[arm][0]['shock_definition'],
                          arm=arm, fx_held=held, fx_note=m.get('fx_held', ''), hmax=hmax, panels=out_p))
-    json.dump(dict(model=stamp.group(1) if stamp else '', source='research/comparators/comparator_overlays_2026-09-29 (auspac_ddform.csv)',
+    json.dump(dict(model=stamp.group(1) if stamp else '', source='research/comparators/comparator_overlays_2026-09-29 (%s)' % os.path.relpath(AUSPAC, HERE),
                    figures=figs), open(OUT, 'w', encoding='utf-8'), separators=(',', ':'))
     print('glance_irfs: %d figures, %d panels, model %s -> %s' % (len(figs), sum(len(f['panels']) for f in figs), stamp.group(1) if stamp else '?', OUT))
 
