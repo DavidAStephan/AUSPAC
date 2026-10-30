@@ -1,0 +1,80 @@
+BC2R TIER0 (data, dbase_updated) | 2026-10-31 10:50 | 1995Q1..2026Q2, n 126
+real rent drift +0.1027 %/q, real house price window as dwelling.m; sd RENT_GAP 0.0473, PH_GAP 0.0901, PR 0.0962, PPD_DEV 3.546
+
+================ full sample ================
+-- PART A: house prices, y = AU_DLN_PH --
+  H0 live regressors         n 126  SSR 0.03180  BIC -1009.990
+      DLN_PH(-1)       +0.54785  t_NW   7.40  (t_OLS   7.25)
+      Y_GAP(-1)        -0.36689  t_NW  -1.79  (t_OLS  -2.32)
+      rr(-1)           -0.44161  t_NW  -1.48  (t_OLS  -1.95)
+      PH_GAP(-1)       -0.04168  t_NW  -2.69  (t_OLS  -2.46)
+      PH_EQ(-1)        -0.36225  t_NW  -2.34  (t_OLS  -2.08)
+      HD_GAP(-1)       +0.26366  t_NW   1.04  (t_OLS   1.07)
+  H1 + RENT_GAP              n 126  SSR 0.03068  BIC -1009.696
+      DLN_PH(-1)       +0.53441  t_NW   7.71  (t_OLS   7.14)
+      Y_GAP(-1)        -0.47709  t_NW  -2.43  (t_OLS  -2.90)
+      rr(-1)           -0.55982  t_NW  -1.81  (t_OLS  -2.43)
+      PH_GAP(-1)       -0.04205  t_NW  -2.83  (t_OLS  -2.52)
+      PH_EQ(-1)        -0.67860  t_NW  -3.06  (t_OLS  -2.96)
+      HD_GAP(-1)       +0.65210  t_NW   2.02  (t_OLS   2.12)
+      RENT_GAP(-1)     -0.08764  t_NW  -1.95  (t_OLS  -2.08)
+  H2 PR replaces PH_GAP      n 126  SSR 0.03279  BIC -1006.132
+      DLN_PH(-1)       +0.53894  t_NW   7.00  (t_OLS   7.00)
+      Y_GAP(-1)        -0.36217  t_NW  -1.70  (t_OLS  -2.21)
+      rr(-1)           -0.37434  t_NW  -1.21  (t_OLS  -1.65)
+      PR(-1)           -0.02407  t_NW  -1.50  (t_OLS  -1.51)
+      PH_EQ(-1)        -0.22431  t_NW  -1.27  (t_OLS  -1.32)
+      HD_GAP(-1)       +0.12615  t_NW   0.47  (t_OLS   0.50)
+-- PART B: rents, y = CPI rent inflation - PIBAR --
+  B0 = BC2 M1                n 126  SSR 11.80978  BIC  -283.778
+      y(-1)            +0.75555  t_NW  11.24  (t_OLS  13.57)
+      PI_Q_DW          +0.07165  t_NW   2.45  (t_OLS   2.39)
+  B1 + RENT_GAP + PPD_DEV    n 126  SSR 11.24797  BIC  -280.246
+      y(-1)            +0.72984  t_NW  11.45  (t_OLS  13.07)
+      PI_Q_DW          +0.05614  t_NW   1.94  (t_OLS   1.86)
+      RENT_GAP(-1)     -1.44110  t_NW  -2.45  (t_OLS  -2.39)
+      PPD_DEV(-1)      -0.01036  t_NW  -1.41  (t_OLS  -1.16)
+  B2 + 4q avg d ppd          n 126  SSR 11.80959  BIC  -278.943
+      y(-1)            +0.75628  t_NW  10.39  (t_OLS  12.95)
+      PI_Q_DW          +0.07194  t_NW   2.25  (t_OLS   2.33)
+      DPP4(-1)         -0.00554  t_NW  -0.04  (t_OLS  -0.04)
+
+================ ex-2020-21 ================
+-- PART A: house prices, y = AU_DLN_PH --
+  H0 live regressors         n 118  SSR 0.02953  BIC  -945.201
+      DLN_PH(-1)       +0.49371  t_NW   6.01  (t_OLS   5.98)
+      Y_GAP(-1)        -0.39518  t_NW  -1.62  (t_OLS  -2.23)
+      rr(-1)           -0.22112  t_NW  -0.73  (t_OLS  -0.89)
+      PH_GAP(-1)       -0.03862  t_NW  -2.33  (t_OLS  -2.25)
+      PH_EQ(-1)        -0.38973  t_NW  -2.26  (t_OLS  -2.14)
+      HD_GAP(-1)       +0.36500  t_NW   1.32  (t_OLS   1.43)
+  H1 + RENT_GAP              n 118  SSR 0.02840  BIC  -945.021
+      DLN_PH(-1)       +0.47529  t_NW   6.22  (t_OLS   5.81)
+      Y_GAP(-1)        -0.51587  t_NW  -2.19  (t_OLS  -2.81)
+      rr(-1)           -0.33963  t_NW  -1.09  (t_OLS  -1.35)
+      PH_GAP(-1)       -0.03883  t_NW  -2.39  (t_OLS  -2.30)
+      PH_EQ(-1)        -0.71115  t_NW  -2.81  (t_OLS  -3.01)
+      HD_GAP(-1)       +0.75804  t_NW   2.18  (t_OLS   2.42)
+      RENT_GAP(-1)     -0.08830  t_NW  -1.80  (t_OLS  -2.09)
+  H2 PR replaces PH_GAP      n 118  SSR 0.03040  BIC  -941.741
+      DLN_PH(-1)       +0.48371  t_NW   5.65  (t_OLS   5.74)
+      Y_GAP(-1)        -0.39467  t_NW  -1.54  (t_OLS  -2.15)
+      rr(-1)           -0.14686  t_NW  -0.48  (t_OLS  -0.59)
+      PR(-1)           -0.02111  t_NW  -1.24  (t_OLS  -1.31)
+      PH_EQ(-1)        -0.26175  t_NW  -1.35  (t_OLS  -1.47)
+      HD_GAP(-1)       +0.24022  t_NW   0.84  (t_OLS   0.92)
+-- PART B: rents, y = CPI rent inflation - PIBAR --
+  B0 = BC2 M1                n 118  SSR 9.17271  BIC  -287.113
+      y(-1)            +0.77424  t_NW  10.18  (t_OLS  13.56)
+      PI_Q_DW          +0.05209  t_NW   2.24  (t_OLS   1.81)
+  B1 + RENT_GAP + PPD_DEV    n 118  SSR 8.51089  BIC  -286.408
+      y(-1)            +0.73657  t_NW   9.63  (t_OLS  12.94)
+      PI_Q_DW          +0.03266  t_NW   1.43  (t_OLS   1.13)
+      RENT_GAP(-1)     -1.62357  t_NW  -2.51  (t_OLS  -2.91)
+      PPD_DEV(-1)      -0.01038  t_NW  -1.33  (t_OLS  -1.29)
+  B2 + 4q avg d ppd          n 118  SSR 9.16750  BIC  -282.410
+      y(-1)            +0.76832  t_NW   8.46  (t_OLS  12.42)
+      PI_Q_DW          +0.05053  t_NW   2.02  (t_OLS   1.71)
+      DPP4(-1)         +0.03101  t_NW   0.22  (t_OLS   0.25)
+
+BC2R TIER0: DONE
