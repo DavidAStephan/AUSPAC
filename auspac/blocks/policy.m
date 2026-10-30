@@ -133,6 +133,18 @@ rho_tag = sprintf('CALIBRATED 0.92 (R384, §1.-1084; the estimate %.4f overridde
 pir_tag = sprintf('RE-DERIVED (R384, §1.-1084): the estimate %.6f x (1-0.92)/(1-%.4f), the long-run inflation response %.4f held', pir_est, rho_est, pir_est/(1 - rho_est));
 fprintf('policy R384: rho %.4f -> 0.92; pi_r %.4f -> %.4f, u_r %.4f (long-run pi %.4f held)\n', rho_est, pir_est, port.au_taylor_pi_r, port.au_taylor_u_r, port.au_taylor_pi_r/(1 - 0.92));
 
+% ---- ⭐ Programme BC row BC1.1 (R386/R387, register §1.-1087; workflow prima_lessons_workflow_2026-10-30): THE RULE IN PRIMA's (1-rho) FORM.
+% Prima (Bank of Canada SAP 2026-47, eq. 3) writes r = rho*r(-1) + (1-rho)*[phi_pi*pi_gap + phi_y*gap]: the long-run responses are the
+% PARAMETERS and a change of smoothing cannot move them. AUSPAC's joint equation stays reduced-form (dyn_ols above needs a form linear in
+% its parameters; nine readers use au_taylor_pi_r/u_r), so the (1-rho) form lives HERE, where every calibration of the rule is made:
+% phi_pi and phi_u are the rule's long-run responses, pi_r = (1-rho)*phi_pi and u_r = (1-rho)*phi_u are what the joint reads. R386:
+% phi_u reproduces the live long-run slack response u_r/(1-0.92). R387: the pilot STOPS if the live phi_pi <= 1 (the Taylor principle;
+% R376's 0.28 killed PF wall W3e, §1.-1083). The estimate's phi_pi is tested against 1 by the delta method on the conditional OLS.
+phi_pi = port.au_taylor_pi_r/(1 - port.au_taylor_rho); phi_u = port.au_taylor_u_r/(1 - port.au_taylor_rho);
+Vc = s2c*inv(Xc'*Xc); gphi = [bc(2)/(1 - bc(1))^2, 1/(1 - bc(1))]; phi_est = bc(2)/(1 - bc(1)); se_phi = sqrt(gphi*Vc*gphi');
+t_phi_vs1 = (phi_est - 1)/se_phi;
+fprintf('policy BC1.1: phi_pi %.4f (estimate %.4f, s.e. %.4f, t vs 1 %+.2f), phi_u %.4f\n', phi_pi, phi_est, se_phi, t_phi_vs1, phi_u);
+
 % ---- then the PORT overwrites, before anything downstream reads the rule -------------
 for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end
 
@@ -151,6 +163,7 @@ u_r  = pval('au_taylor_u_r');
 % ported to a new leg). It is asserted on the LIVE value, not on the native fit.
 slack_ok  = u_r < 0;
 stable_ok = abs(rho) < 1;
+taylor_ok = pi_r/(1 - rho) > 1;   % ⭐ R387 (BC1.1): the Taylor principle on the LIVE values -- the pilot stops below (error) if it fails
 % and the port must actually have landed: the live values must BE production's, to 1e-12.
 port_ok = abs(rho  - port.au_taylor_rho) < 1e-12 ...   % ROW E1-pol (register 1.-599): the live values must equal the port struct (rho, pi_r per the R89 rule)
        && abs(pi_r - port.au_taylor_pi_r) < 1e-12 ...
@@ -201,6 +214,9 @@ fprintf(fid, 'algebraically identical reduced form:\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_taylor_rho', rho, rho_tag);   % ROW E1-pol (register 1.-599)
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_taylor_pi_r', pi_r, pir_tag);   % ROW E1-pol (register 1.-599)
 fprintf(fid, '  %-24s = %+.10f   <- -(1-lambda_i)*beta_u\n',           'au_taylor_u_r',  u_r);
+fprintf(fid, 'THE RULE IN PRIMA''s (1-rho) FORM (BC1.1, R386/R387; printed without "=" -- long-run responses, not parameters):\n');
+fprintf(fid, '  i_gap = rho*i_gap(-1) + (1-rho)*(phi_pi*pi_gap(-1) + phi_u*u_gap(-1)):  phi_pi %+.6f, phi_u %+.6f\n', phi_pi, phi_u);
+fprintf(fid, '  the estimate''s phi_pi %+.6f (s.e. %.6f, delta method on the conditional OLS), t against 1: %+.2f\n', phi_est, se_phi, t_phi_vs1);
 fprintf(fid, 'production''s own three, READ (printed without "=" — they are not auspac\n');
 fprintf(fid, 'parameters and must not be read as a provenance claim about one):\n');
 fprintf(fid, '  lambda_i     (au_pac.mod:2291)   %+.10f\n', lambda_i);
@@ -270,6 +286,7 @@ fprintf(fid, '  rate. The leg is written with a PLUS in the .mod precisely so a 
 fprintf(fid, '  value cannot be disguised by the parameter''s name (the fx_ok lesson, ported\n');
 fprintf(fid, '  to a new leg) : %s\n', string(slack_ok));
 fprintf(fid, '  STABILITY: |rho| < 1 : %s\n', string(stable_ok));
+fprintf(fid, '  TAYLOR PRINCIPLE (R387, BC1.1): the long-run inflation response pi_r/(1-rho) %.4f > 1 : %s\n', pi_r/(1 - rho), string(taylor_ok));
 fprintf(fid, '  PORT LANDED : %s\n\n', string(port_ok));
 
 fprintf(fid, 'DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin\n');
@@ -282,13 +299,16 @@ fprintf(fid, '⚠ CONSUMER: blocks/financial.m DERIVES the 10y EH weights au_i10
 fprintf(fid, 'from au_taylor_rho and runs AFTER this block, so the rho move propagates there.\n');
 fprintf(fid, 'That is why the CHAIN is the unit of re-run, never a single block driver.\n');
 
-if slack_ok && stable_ok && port_ok
+if slack_ok && stable_ok && port_ok && taylor_ok
     fprintf(fid, '\nPOLICY BLOCK: PORTED\n');
 else
     fprintf(fid, '\nPOLICY BLOCK: WALL FAILURE\n');
 end
 fclose(fid);
 
+if ~taylor_ok   % ⭐ R387 (BC1.1): a rule below the Taylor principle stops the pilot -- a wall, not a comparator
+    error('policy R387: the long-run inflation response pi_r/(1-rho) = %.4f is not above 1 (the Taylor principle; register §1.-1087)', pi_r/(1 - rho));
+end
 cherrypick('policy', fullfile('..', 'simulation', 'estimation', 'policy'), ...
     {'AU_I_GAP_RULE', 'AU_I_GAP_LAG', 'AU_PIBAR', 'AU_PI_GAP', 'AU_PITAR_EFF'}, false);   % ROW N3.4
 

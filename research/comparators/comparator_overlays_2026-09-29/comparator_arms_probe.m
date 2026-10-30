@@ -98,6 +98,7 @@ sh.G = sim0B.AU_G(L).data / sim0B.AU_YER(L).data;
 sh.C = sim0B.AU_HH_COR(L).data / sim0B.AU_YER(L).data;
 sh.IBNM = sim0B.AU_IB_NM(L).data / sim0B.AU_YER(L).data;
 sh.XNR = sim0B.AU_X_NR(L).data / sim0B.AU_YER(L).data;
+sh.IH = sim0B.AU_IH(L).data / sim0B.AU_YER(L).data;   % Programme BC (BC0.3, §1.-1087): the dwelling arm's first-pass size
 frep('baseline res_carry %s; launch shares G %.4f C %.4f IB_NM %.4f X_NR %.4f\n', bdescB.res_carry, sh.G, sh.C, sh.IBNM, sh.XNR);
 rho_s = pval('au_s_rho'); rho_tp = pval('au_rho_tp'); ecm_g = pval('au_ecm_pac_g'); L1_g = pval('au_g_pac_L1');
 frep('params read: au_s_rho %.4f au_rho_tp %.4f au_ecm_pac_g %.4f au_g_pac_L1 %.4f\n\n', rho_s, rho_tp, ecm_g, L1_g);
@@ -353,6 +354,8 @@ switch kind
   case 'q1_pq_nm_infl', b = 100*(log(s1.AU_PQ_NM(rs).data(1)) - log(s0.AU_PQ_NM(rs).data(1)));
   case 'pgdp_infl_ann'                     % ECB-BASE D.9: annualised GDP-deflator inflation (q/q x 4), pp, at quarter h
       d = 100*(log(s1.AU_PGDP(rs).data) - log(s0.AU_PGDP(rs).data)); d = diff([0; d]); b = 4*d(h);
+  case 'gdp_q1'                            % Programme BC (BC0.3): Prima Chart 1 sizes each demand shock so GDP rises +1% at quarter h, EX POST
+      b = 100*(log(s1.AU_YER(rs).data(h)) - log(s0.AU_YER(rs).data(h)));
   case 'potential'                         % ECB-(RE)BASE Figs 8-9: potential GDP, % deviation, at quarter h
       b = 100*(s1.AU_YSTAR_L(rs).data(h) - s0.AU_YSTAR_L(rs).data(h));
   otherwise, error('base_of: %s', kind);
@@ -465,7 +468,8 @@ olTP = @(p) p - rho_tp*[0; p(1:end-1)];                  % AU_TP_GAP = rho_tp*TP
 olRW = @(p) p - [0; p(1:end-1)];                         % random-walk level: res = dp
 olG  = @(p) ol_g(p, ecm_g, L1_g);                         % AU_G ECM: res = e + ecm*p(-1) - L1*e(-1), e = dp
 bp = belief_partner('res_AU_I_GAP'); bs = belief_partner('res_AU_S_GAP');
-dG = 0.01/sh.G; dC = 0.01/sh.C; dIB = 0.01/sh.IBNM; dW = 0.01/sh.XNR;
+dG = 0.01/sh.G; dC = 0.01/sh.C; dIB = 0.01/sh.IBNM; dW = 0.01/sh.XNR; dIH = 0.01/sh.IH;
+q2 = [ones(2,1); zeros(T-2,1)]; q8 = [ones(8,1); zeros(T-8,1)];   % Programme BC: Prima Chart 2's energy durations
 mk = @(id, shock, def, variant, regimes, exo, path, check) struct('id', id, 'shock', shock, 'definition', def, 'variant', variant, ...
       'regimes', {regimes}, 'exo', {exo}, 'path', path, 'check', check, 'norm', '', 'norm_target', NaN, 'norm_h', 1, 'target_q1', NaN, 'share', NaN, 'neer', false, 'neer_target', zeros(T,1), ...
       'neer_win', Inf, 'gpin', false, 'g_target', zeros(T,1), 'extra_exo', {{}}, 'extra_path', zeros(T,1));
@@ -510,6 +514,13 @@ ARMS = [
  mk('costpush_gdpd1pp_fiscfix',    'price_markup', ['one-quarter residual on the non-mining VA price equation sized so annualised GDP-DEFLATOR inflation is +1pp at Q1, ECB-BASE D.9''s stated "+1pp on annual GDP-deflator inflation" (IR1.3; replaces costpush_025_endo, which sized the VA price +0.25%); rule on; exchange rate endogenous.' FIS], 'fiscfix', R3, {'res_AU_PQ_NM'}, imp, 'pq')
  mk('cons_1pctgdp_fxfix',          'consumption', 'one-quarter residual on household consumption sized to +1% of GDP ex ante (0.01/(C/Y)); rule on; exchange rate exogenised', 'fxfix', R3, {'res_AU_HH_COR'}, dC*imp, 'c')
  mk('inv_1pctgdp_fxfix',           'investment', 'one-quarter residual on non-mining business investment sized to +1% of GDP ex ante (0.01/(IB_NM/Y)); rule on; exchange rate exogenised', 'fxfix', R3, {'res_AU_IB_NM'}, dIB*imp, 'ib')
+ % ---- Programme BC (BC0.3, register §1.-1087): the Bank of Canada's Prima overview (SAP 2026-47) exhibits; lines in comparator_irfs_2026-09-26/boc_prima.csv. Everything endogenous (Prima holds nothing fixed).
+ mk('prima_dem_cons_1gdp',  'consumption', 'Prima Chart 1: one-quarter residual on household consumption sized so GDP rises +1% at Q1 (ex post, normalised); everything endogenous', 'endo', R3, {'res_AU_HH_COR'}, dC*imp, 'c')
+ mk('prima_dem_hous_1gdp',  'other_housing_demand', 'Prima Chart 1: one-quarter residual on dwelling investment sized so GDP rises +1% at Q1 (ex post, normalised); everything endogenous', 'endo', R3, {'res_AU_IH'}, dIH*imp, '')
+ mk('prima_dem_exp_1gdp',   'foreign_demand', 'Prima Chart 1: one-quarter residual on non-resource exports sized so GDP rises +1% at Q1 (ex post, normalised); everything endogenous', 'endo', R3, {'res_AU_X_NR'}, dW*imp, '')
+ mk('prima_en_2q',          'oil_price', 'Prima Chart 2: imported fuel price (USD) +10% for 2 quarters then back to baseline (the duration is known in MCE/HY, a surprise sequence in R0); everything endogenous', 'endo', R3, {'res_AU_P_FUEL_USD_L'}, olRW(10*q2), 'fuel')
+ mk('prima_en_8q',          'oil_price', 'Prima Chart 2: imported fuel price (USD) +10% for 8 quarters then back to baseline (the duration is known in MCE/HY, a surprise sequence in R0); everything endogenous', 'endo', R3, {'res_AU_P_FUEL_USD_L'}, olRW(10*q8), 'fuel')
+ mk('prima_pop_1pct',       'other_population', 'Prima Chart 7: population +1% PERMANENT with its labour supply (the class table''s eps_pop_barB: AU_POP_L + AU_NSUP_L + AU_LSUP_L); everything endogenous', 'endo', R3, {'AU_POP_L','AU_NSUP_L','AU_LSUP_L'}, 0.01*sust, '')
 ];
 for k = 1:numel(ARMS)
     switch ARMS(k).id
@@ -519,6 +530,7 @@ for k = 1:numel(ARMS)
       case 'prod_1pct_ant20_fxfix',     ARMS(k).norm = 'potential'; ARMS(k).norm_target = 1.0; ARMS(k).norm_h = 20;
       case 'cons_1pctgdp_fxfix',    ARMS(k).share = sh.C;
       case 'inv_1pctgdp_fxfix',     ARMS(k).share = sh.IBNM;
+      case {'prima_dem_cons_1gdp','prima_dem_hous_1gdp','prima_dem_exp_1gdp'}, ARMS(k).norm = 'gdp_q1'; ARMS(k).norm_target = 1.0; ARMS(k).norm_h = 1;   % Programme BC
     end
     if strcmp(ARMS(k).check, 'g'), ARMS(k).target_q1 = dG; end
 end

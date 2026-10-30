@@ -730,3 +730,14 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | RV3.7 | cost-push unemployment sign, fiscal exports, ToT CPI (review §3.1 #6/#7/#9) | RULED | — | §1.-1065 | 2026-10-29 | DONE (principal 2026-10-29): numbers refreshed on RVFL1 by two R0 Tier 0s (C0 reproduces the class table); disclosures 4, 15, 16, 44, 45; fiscal exports now disclosed (inherited); no model change |
 | RV4 | phase close (T3) | RULED | RV4C1 | §1.-1064 | 2026-10-29 | CLOSED: sealed by citation of RVFL1 (R239); PHASE examples + landing examples ALL WALLS PASS; full comparator 38/38, 0 failed; overlays, paper §11, KL and the readiness matrix re-scored |
 | RVX | the battery owed for R375/R379/R380/R381, with the rule re-calibrated (R384) | LANDED | RVXL3 | §1.-1088 | 2026-10-30 | LANDED on RVXL3 (NO KILL; R384 smoothing 0.92 with the long-run inflation response 1.081 held, superseding R376 which RVXL1 killed on W3e; R385 slow MCE capital row into R143's family after RVXL2's D0; Amendment 55), record 0b951ee2b478 |
+
+## Phase BC — lessons from the Bank of Canada's Prima (2026-10-30; plan research/model_build/programmes/prima_lessons_workflow_2026-10-30/WORKFLOW_PRIMA_LESSONS.md, register §1.-1087)
+
+| id | stage | status | battery | register | date | note |
+|---|---|---|---|---|---|---|
+| BC0 | Prima's exhibits as a comparator family (prima_* arms, boc_prima.csv, SCORECARD_BC0.md) | RULED | — | §1.-1089 | 2026-10-30 | DONE, no model change: 21 solves, controls PASS, 22 WARNING cells (R391 no band); disclosure 48 |
+| BC1.1 | the rule in Prima's (1-rho) form; Taylor principle a wall (R386/R387) | LANDED | — | §1.-1091 | 2026-10-30 | LANDED as a NULL row at policy.m's parameterisation (joint unchanged 0b951ee2b478; phi_pi 1.081, t vs 1 +0.14; R387 control fired on R376's 0.28) |
+| BC1.2 | the rule's inflation measure (R388) | RULED | — | §1.-1090 | 2026-10-30 | NULL: the quarterly CPI gap (t 3.09) beats year-ended (t 1.61, not eligible) by 6.75 BIC |
+| BC1.3 | ELB inside the rule (R389) | RULED | — | §1.-1087 | 2026-10-30 | NOT BUILT (R389) |
+| BC2 | rents on persons per dwelling (R390) | RULED | — | §1.-1090 | 2026-10-30 | STOPPED at the BC2.0 gate: no persons-per-dwelling term identified (t -0.12/+0.89/-0.44); disclosed (line 48) |
+| BC2.R | the rent law's unit loading on construction prices (data: 0.072, t -30.9 against 1) | PARKED | — | §1.-1090 | 2026-10-30 | FILED for the principal: re-estimate the rent law (M1, no constant) through a prereg, screen and battery |

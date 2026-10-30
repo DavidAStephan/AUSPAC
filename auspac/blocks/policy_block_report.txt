@@ -1,5 +1,5 @@
 AUSPAC policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-10-30 18:02:58
+run stamp: 2026-10-30 23:00:58
 estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
@@ -40,6 +40,9 @@ algebraically identical reduced form:
   au_taylor_rho            = +0.9200000000   <- CALIBRATED 0.92 (R384, §1.-1084; the estimate 0.9615 overridden; pi_r re-derived, u_r unchanged)
   au_taylor_pi_r           = +0.0864805511   <- RE-DERIVED (R384, §1.-1084): the estimate 0.041623 x (1-0.92)/(1-0.9615), the long-run inflation response 1.0810 held
   au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
+THE RULE IN PRIMA's (1-rho) FORM (BC1.1, R386/R387; printed without "=" -- long-run responses, not parameters):
+  i_gap = rho*i_gap(-1) + (1-rho)*(phi_pi*pi_gap(-1) + phi_u*u_gap(-1)):  phi_pi +1.081007, phi_u -0.341320
+  the estimate's phi_pi +1.081007 (s.e. 0.559947, delta method on the conditional OLS), t against 1: +0.14
 production's own three, READ (printed without "=" — they are not auspac
 parameters and must not be read as a provenance claim about one):
   lambda_i     (au_pac.mod:2291)   +0.9576000000
@@ -100,6 +103,7 @@ WALLS (asserted on the LIVE values, before anything downstream reads the rule):
   value cannot be disguised by the parameter's name (the fx_ok lesson, ported
   to a new leg) : true
   STABILITY: |rho| < 1 : true
+  TAYLOR PRINCIPLE (R387, BC1.1): the long-run inflation response pi_r/(1-rho) 1.0810 > 1 : true
   PORT LANDED : true
 
 DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin

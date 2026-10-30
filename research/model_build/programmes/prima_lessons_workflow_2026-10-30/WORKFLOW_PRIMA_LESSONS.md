@@ -10,6 +10,15 @@ rule written in Prima's form, and (2) rents driven by population against the hou
 Prefix **BC**; ledger Phase BC; register entries `§1.-NNNN [dd-form production] BC.x`; battery tags `BC<n>L<k>`.
 Check `git ls-files auspac/ledger | grep '^.*/BC'` before typing the first tag.
 
+> **Execution status (2026-10-30 night; the principal: "implement the entire BC workflow … implement as you recommend").**
+> - **BC0 DONE** (§1.-1089; `SCORECARD_BC0.md`).
+> - **BC1.1 LANDED** as a null row (§1.-1091). The (1−ρ) form lives at `policy.m`'s parameterisation, not the joint equation, because
+>   the block's `dyn_ols` and nine readers need the reduced form. R387 is a pilot-stopping wall, and its control fired.
+> - **BC1.2 NULL** (§1.-1090): the live quarterly term wins.
+> - **BC2 STOPPED** at its gate (§1.-1090, R390). A separate finding, BC2.R (the rent law's unit construction-price loading is
+>   rejected, t −31), is FILED for the principal.
+> - **BC3:** T3 close on BCC1 (`tools/bc3_close.sh`).
+
 **Opening condition.** The landing battery RVXL3 (R375 + R379 + R380 + R381 + R384 under R385) is read, and either landed and
 committed or reverted, BEFORE this programme runs any MATLAB. The record at opening is whatever that settles; this file is stamped
 on the live joint 0b951ee2b478 under test. One MATLAB at a time.
