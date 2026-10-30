@@ -1,0 +1,23 @@
+comparator_arms_probe | 2026-10-30 08:17:12 | model sha1 298e159806127aef57f6eea0f356e6840dcbe573 | T=200 exported 100
+baseline res_carry rebase; launch shares G 0.2285 C 0.5102 IB_NM 0.1208 X_NR 0.1106
+params read: au_s_rho 0.7750 au_rho_tp 0.8807 au_ecm_pac_g 0.0500 au_g_pac_L1 0.0000
+
+belief rate AR coefficient (C8): 0.9300
+13 arms; regimes R0
+R0  mon_100bp                        endo           policy pp_ann Q1 +1.000 Q4 +0.607 Q16 +0.068 Q17 +0.060 Q20 +0.044
+R0  fisc_1pct_rho09_ruleoff_neerw    rulefix_neerwin G % Q1 +4.376 Q8 +2.093 Q20 +0.591 Q40 +0.072 (target +4.376 at Q1; max|G - target| 9.0e-05 %) NEER-PIN iters 11 max|dE_L| 2.03e-09 over W=41 (released after) G-PIN iters 11 max|dlogG| 9.03e-07
+R0  wdr_1pct_rho09_ruleoff_neerw     rulefix_neerwin WDR % Q1 +1.000 Q8 +0.478 Q20 +0.135; X_NR % Q1 +0.012 NEER-PIN iters 7 max|dE_L| 1.07e-07 over W=41 (released after)
+R0  fx_10pct_8q_ruleoff_neerw        rulefix_neerwin RER apprec % Q1 +10.000 Q8 +15.939 Q9 +15.699 Q16 +14.219 NEER-PIN iters 8 max|dE_L| 7.96e-08 over W=41 (released after)
+R0  oil_10pct_8q_ruleoff_neerw       rulefix_neerwin fuel USD lvl Q1 +10.00 Q8 +10.00 Q20 +2.82 NEER-PIN iters 6 max|dE_L| 1.27e-07 over W=41 (released after)
+R0  tp_100bp_rho091_ruleoff_neerw    rulefix_neerwin 10y pp_ann Q1 +1.000 Q4 +0.754 Q16 +0.243 NEER-PIN iters 5 max|dE_L| 9.77e-08 over W=41 (released after)
+R0  tp_100bp_rho080_ruleoff_neerw    rulefix_neerwin 10y pp_ann Q1 +1.000 Q4 +0.512 Q16 +0.035 NEER-PIN iters 5 max|dE_L| 9.06e-08 over W=41 (released after)
+R0  prod_1pct_phased_ruleoff_neerw   rulefix_neerwin EFF % Q1 +0.140 Q20 +0.951 Q40 +0.998; YSTAR Q1 +0.089 Q20 +0.661 NEER-PIN iters 6 max|dE_L| 2.87e-07 over W=40 (released after)
+  NORM costpush_1pct_ruleoff_neerw: scale 0.00999773 realised 0.999999 target 1
+R0  costpush_1pct_ruleoff_neerw      rulefix_neerwin PQ_NM level % Q1 +1.000 Q4 +0.534; GDP-deflator pp_ann Q1 +1.228 NEER-PIN iters 7 max|dE_L| 9.60e-08 over W=40 (released after)
+R0  mon_100bp_fiscfix                fiscfix        policy pp_ann Q1 +1.000 Q4 +0.607 Q16 +0.069 Q17 +0.061 Q20 +0.045; FISC-HOLD max|d instr| 0.0e+00
+R0  tp_100bp_rho06                   fiscfix        10y pp_ann Q1 +1.000 Q4 +0.216 Q16 +0.000; FISC-HOLD max|d instr| 0.0e+00
+  NORM costpush_gdpd1pp_fiscfix: scale 0.00807776 realised 1.00005 target 1
+R0  costpush_gdpd1pp_fiscfix         fiscfix        PQ_NM level % Q1 +0.808 Q4 +0.443; GDP-deflator pp_ann Q1 +1.000; FISC-HOLD max|d instr| 0.0e+00
+R0  wdr_1pct_permanent_neerw         fiscfix_neerwin WDR % Q1 +1.000 Q8 +1.000 Q20 +1.000; X_NR % Q1 +0.012; FISC-HOLD max|d instr| 0.0e+00 NEER-PIN iters 6 max|dE_L| 8.41e-08 over W=20 (released after)
+
+COMPARATOR ARMS PROBE: DONE

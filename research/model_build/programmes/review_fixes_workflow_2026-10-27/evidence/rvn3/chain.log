@@ -1,0 +1,28 @@
+RVN3 START 10:23:40
+PILOT GATE: ALL PASS
+consumption R380: b3_c 0.0265 -> 0.0800 (calibrated; IV estimate 0.165 ex-2020-21)
+employment ROW SP.C1 v2: HOURS host EC +0.503400, L1 +0.400000, dy +0.231361 [ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.50, L1 2.38, dy 2.71) -- the heads host's set CARRIED]; conditional NLS comparator L1 +0.625845 (t 4.40), dy +0.124831 (t 0.
+prices R381: HFCE deflator legs au_pc_en 0.0426, au_pc_food 0.0801; leg sd 0.1913 %/q
+joint 6c07cb10f6420ac05531160225a5045039ac6391 | 1559:au_l_pac_L1 = 0.4;
+model_facts: FRESH  mod_sha1=6c07cb10f6420ac05531160225a5045039ac6391  generated=2026-10-30T10:26:18  head=5383eda
+CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+CHECK RC: PASS -- calibration fresh (model md5 2470e4b9be07 = mod_sha1 6c07cb10f642, 2026-10-30 10:28:28): YUP -0.0866512022312, NADD -0.000357994448419; termin
+CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
+  D0: OPEN -- 14 standing failure(s), each with its owner; no new failure
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+  R0   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+  MCE  INSIDE  14 /  40 banded scored ( 35.0 %)   [0 cell(s) not scorable]
+  HY   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+  2x-EDGE: 1 cell(s) beyond 2x the nearer edge; pinned 0; NEW 1; cleared 0
+     ⛔ NEW beyond-2x: MCE eps_g/consumption_pct
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 1 standing, 5 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+COMPARATOR ARMS PROBE: DONE
+17
+C0: peak -0.3547 @Q10 vs report +0.3233 @Q4 -> 0
+positive lobe +0.3474 @Q4 | negative lobe -0.3547 @Q10 | ratio 1.021
+RVN3 LEAN END 11:07:27

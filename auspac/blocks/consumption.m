@@ -92,6 +92,11 @@ bel.w_qn_c_sum        = pprod('w_qn_m') + pprod('w_qn_nm') + pprod('w_qn_nmk') +
 calib_ec_consumption = 0.12;
 port.au_hh_cor_pac_L1       = pprod('b1_c');
 port.b3_c                   = pprod('b3_c');
+% ⭐ R380 (register §1.-1079, the principal 2026-10-30): b3_c CALIBRATED at 0.08. The output-gap leg is not identified on AU data ex-2020-21 (IV 0.165,
+% t 1.28; OLS 0.216; review_fixes_workflow_2026-10-27/tools/cons_htm_tier0.m): 0.08 and the ported value above are both inside its interval. The IV point
+% itself failed D2' (evidence/rvn/: MCE permanent terms-of-trade consumption 5.1x its band; spending-shock consumption 2x FR-BDF). Disclosed.
+b3c_port = port.b3_c; port.b3_c = 0.08;
+fprintf('consumption R380: b3_c %.4f -> %.4f (calibrated; IV estimate 0.165 ex-2020-21)\n', b3c_port, port.b3_c);
 % P52: the income OBJECT — production's own-production share of G (au_pac.mod:1640),
 % the w_nm_g in ln_QN_g's law (:2435); the level base is exp(AU_YSTAR_L) - w_nm_g*AU_G.
 % ROW SP.D1 (R217, §1.-816): w_nm_g is NO LONGER ported -- government spending is out of permanent income.

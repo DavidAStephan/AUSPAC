@@ -161,10 +161,10 @@ AU_PI_AU_FOOD = AU_PIBAR+au_food_rho*(AU_PI_AU_FOOD(-1)-AU_PIBAR)+(1-au_food_rho
 AU_P_FOOD_L = AU_PITAR_DEV+au_piss_au+AU_P_FOOD_L(-1)+AU_PI_AU_FOOD-AU_PIBAR;
 
 [name='AU_PI_C']
-AU_PI_C = au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+au_b_ecm_pc*(AU_P_QNM_L(-1)*(1-au_pc_omega)+AU_P_M_L(-1)*au_pc_omega-AU_P_C_L(-1)-AU_P_STAR_L(-1)*(1-au_pc_omega)-au_pc_lvl0)+res_AU_PI_C;
+AU_PI_C = au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+au_b_ecm_pc*(AU_P_QNM_L(-1)*(1-au_pc_omega)+AU_P_M_L(-1)*au_pc_omega-AU_P_C_L(-1)-AU_P_STAR_L(-1)*(1-au_pc_omega)-au_pc_lvl0)+(AU_PI_AU_EN-AU_PIBAR)*au_pc_en-au_pc_rho*au_pc_en*(AU_PI_AU_EN(-1)-AU_PIBAR(-1))+(AU_PI_AU_FOOD-AU_PIBAR)*au_pc_food-au_pc_rho*au_pc_food*(AU_PI_AU_FOOD(-1)-AU_PIBAR(-1))+res_AU_PI_C;
 
 [name='AU_PI_AU_CORE']
-AU_PI_AU_CORE = AU_PI_C+res_AU_PI_AU_CORE;
+AU_PI_AU_CORE = au_pc_rho*au_pc_food*(AU_PI_AU_FOOD(-1)-AU_PIBAR(-1))+au_pc_rho*au_pc_en*(AU_PI_AU_EN(-1)-AU_PIBAR(-1))+AU_PI_C-(AU_PI_AU_EN-AU_PIBAR)*au_pc_en-(AU_PI_AU_FOOD-AU_PIBAR)*au_pc_food+res_AU_PI_AU_CORE;
 
 [name='AU_PI_AU']
 AU_PI_AU = AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*AU_PI_AU_RENT+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);

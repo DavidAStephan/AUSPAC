@@ -451,6 +451,8 @@ au_pc_omega
 au_pc_w_nm
 au_pc_w_nmk
 au_pc_gst
+au_pc_en
+au_pc_food
 au_b_ecm_pc
 au_pc_lvl0
 // ⭑ STAGE 1 (the mining VA deflator): rho_pQm / alpha_pQm / alpha_pQm1, au_pac.mod:2453.
@@ -619,6 +621,8 @@ au_pc_omega      = 0.2162;
 au_pc_w_nm   = 0.8484;
 au_pc_w_nmk  = 0.1516;
 au_pc_gst     = 0.05;
+au_pc_en      = 0.0426;   // R381: ESTIMATED, HFCE IPD history ex-2020-21, t 6.36 (pc_hfce_tier0.m)
+au_pc_food    = 0.0801;   // R381: ESTIMATED, HFCE IPD history ex-2020-21, t 3.27 (pc_hfce_tier0.m)
 au_b_ecm_pc   = 0.03;   // ROW N3.3: = b_ECM_pc, READ by prices.m (PQ1-E)
 au_pc_lvl0    = 0;      // ROW N3.3: the level gap's LAUNCH value, a DECLARED NORMALISATION written by prices.m from its own series
 
@@ -1694,11 +1698,19 @@ model;
   // ROW PC0-prime (register 1.-564): the CPI-level EC compares ACTUAL levels, (1-omega)*P_QNM + omega*(P_M + S) - (P_C + S)
           + au_b_ecm_pc*( (1 - au_pc_omega)*AU_P_QNM_L(-1) + au_pc_omega*AU_P_M_L(-1) - AU_P_C_L(-1)
                           - (1 - au_pc_omega)*AU_P_STAR_L(-1) - au_pc_lvl0 )
+  // ⭐ R381 (register §1.-1079): the TRUE HFCE deflator -- energy and food legs, quasi-differenced at au_pc_rho so the level moves au_pc_en x the
+  // energy level (estimated on the HFCE IPD history ex-2020-21, pc_hfce_tier0.m); the CPI core below subtracts them.
+          + au_pc_en*(AU_PI_AU_EN - AU_PIBAR) - au_pc_en*au_pc_rho*(AU_PI_AU_EN(-1) - AU_PIBAR(-1))
+          + au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR) - au_pc_food*au_pc_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR(-1))
           + res_AU_PI_C;
 
   // au_pac.mod:3314 -- pi_au_core = pi_c + eps_pi. A pure identity plus production's own shock.
   [name='AU_PI_AU_CORE']
-  AU_PI_AU_CORE = AU_PI_C + res_AU_PI_AU_CORE;
+  // R381: the CPI core is the consumption deflator LESS its energy and food legs (the CPI carries its own energy and food components)
+  AU_PI_AU_CORE = AU_PI_C
+          - au_pc_en*(AU_PI_AU_EN - AU_PIBAR) + au_pc_en*au_pc_rho*(AU_PI_AU_EN(-1) - AU_PIBAR(-1))
+          - au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR) + au_pc_food*au_pc_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR(-1))
+          + res_AU_PI_AU_CORE;
 
   // au_pac.mod:2293 -- the CPI as a structural aggregate. RESIDUAL-FREE, as production's is.
   // ⭐ THE FOUR WEIGHTS SUM TO EXACTLY 1 and that is load-bearing, not tidy: without it the

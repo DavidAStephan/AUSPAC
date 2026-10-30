@@ -1,0 +1,50 @@
+CONS HTM TIER0 | consumption_joint.mod 51a51d2294e9c10746b5d98ddcd65847d7b389ee | 2026-10-30 07:42
+record point EC 0.1200 L1 0.0100 | host sample 1997Q4..2026Q2 (115 q) | sd y 0.01722
+memo: sd dlog C 0.01790, sd dWT 0.01175, sd dYD 0.02141, corr(dlog C, dWT) -0.196, corr(dlog C, dYD) -0.456
+
+=== FULL SAMPLE ===
+C0 five live legs only (T 115, SSR 3.5036e-02):
+    Y_GAP (b3_c)                +0.61404 (se 0.17892, t +3.43) | live  +0.02650
+    dWT(-1) (alpha_c_wb)        +0.18732 (se 0.15341, t +1.22) | live  +0.18000
+    dDSR (au_c_dsr)             +0.00143 (se 0.01249, t +0.11) | live  -0.00101
+    dDEP (au_c_dep)             +0.00159 (se 0.02461, t +0.06) | live  +0.00050
+    dTR(-1) (au_c_trwb)         +0.01861 (se 0.02138, t +0.87) | live  +0.03094
+(a) dWT(t) after-tax real labour income  OLS:  -0.3055 (se 0.1432, t -2.13) | dWT(-1) leg  +0.1761 (t +1.14), Y_GAP  +0.6006 | T 114, SSR 3.3584e-02
+                                         IV :      NaN (se NaN, t   NaN) | first-stage R2 0.225
+(b) dYD(t) after-tax real disposable income  OLS:  -0.3556 (se 0.0774, t -4.59) | dWT(-1) leg  +0.2317 (t +1.61), Y_GAP  +0.5240 | T 114, SSR 2.9284e-02
+                                             IV :  -0.1025 (se 0.1974, t -0.52) | first-stage R2 0.279
+
+=== EX-2020Q1-2021Q4 (dummies) ===
+C0 five live legs only (T 115, SSR 1.0041e-02):
+    Y_GAP (b3_c)                +0.21602 (se 0.11305, t +1.91) | live  +0.02650
+    dWT(-1) (alpha_c_wb)        +0.12959 (se 0.10816, t +1.20) | live  +0.18000
+    dDSR (au_c_dsr)             +0.00337 (se 0.00709, t +0.47) | live  -0.00101
+    dDEP (au_c_dep)             -0.00025 (se 0.01415, t -0.02) | live  +0.00050
+    dTR(-1) (au_c_trwb)         -0.02802 (se 0.01447, t -1.94) | live  +0.03094
+(a) dWT(t) after-tax real labour income  OLS:  +0.0715 (se 0.1114, t +0.64) | dWT(-1) leg  +0.1411 (t +1.25), Y_GAP  +0.2114 | T 114, SSR 9.9462e-03
+                                         IV :  +0.5895 (se 2.5332, t +0.23) | first-stage R2 0.520
+(b) dYD(t) after-tax real disposable income  OLS:  -0.0025 (se 0.0654, t -0.04) | dWT(-1) leg  +0.1509 (t +1.32), Y_GAP  +0.2027 | T 114, SSR 9.9871e-03
+                                             IV :  +2.6684 (se 3.0408, t +0.88) | first-stage R2 0.556
+(c) b3_c IV false:  -0.3288 (se 0.2736, t -1.20; t vs live 0.0265 -1.30) | first-stage R2 0.621
+(c) b3_c IV true:  +0.1645 (se 0.1281, t +1.28; t vs live 0.0265 +1.08) | first-stage R2 0.874
+(d) 10y gap level (-1)                   ex-covid 0:  -0.01345 (se 0.00298, t -4.51) | T 115 | memo sd(x) 0.3653
+(e) 10y gap change (-1)                  ex-covid 0:  -0.01888 (se 0.02041, t -0.92) | T 115 | memo sd(x) 0.0925
+(f) 10y minus policy spread (-1)         ex-covid 0:  -0.01915 (se 0.00735, t -2.60) | T 115 | memo sd(x) 0.1895
+(g) real 10y (10y - infl gap) (-1)       ex-covid 0:  -0.00649 (se 0.00220, t -2.95) | T 115 | memo sd(x) 0.6591
+(h) housing lending rate change (-1)     ex-covid 0:  -0.02883 (se 0.02292, t -1.26) | T 115 | memo sd(x) 0.0893
+(d) 10y gap level (-1)                   ex-covid 1:  -0.01721 (se 0.00140, t -12.33) | T 115 | memo sd(x) 0.3653
+(e) 10y gap change (-1)                  ex-covid 1:  -0.00945 (se 0.01153, t -0.82) | T 115 | memo sd(x) 0.0925
+(f) 10y minus policy spread (-1)         ex-covid 1:  -0.02418 (se 0.00357, t -6.77) | T 115 | memo sd(x) 0.1895
+(g) real 10y (10y - infl gap) (-1)       ex-covid 1:  -0.00754 (se 0.00127, t -5.95) | T 115 | memo sd(x) 0.6591
+(h) housing lending rate change (-1)     ex-covid 1:  -0.02211 (se 0.01306, t -1.69) | T 115 | memo sd(x) 0.0893
+(d) 10y gap level (-1)                   ex-covid 0: +const  -0.00505 (t -1.22; const t +2.81) | +const+trend  -0.00317 (t -0.55; trend t +0.47)
+(f) 10y minus policy spread (-1)         ex-covid 0: +const  +0.00989 (t +1.07; const t +4.59) | +const+trend  +0.00896 (t +0.96; trend t +1.09)
+(g) real 10y (10y - infl gap) (-1)       ex-covid 0: +const  -0.00036 (t -0.14; const t +4.20) | +const+trend  +0.00147 (t +0.51; trend t +1.28)
+    memo ex-covid 0: constant alone +0.00790 (t +5.28)
+(d) 10y gap level (-1)                   ex-covid 1: +const  -0.00743 (t -5.17; const t +9.60) | +const+trend  -0.00622 (t -3.23; trend t +0.94)
+(f) 10y minus policy spread (-1)         ex-covid 1: +const  +0.00368 (t +1.19; const t +12.84) | +const+trend  +0.00323 (t +1.12; trend t +3.92)
+(g) real 10y (10y - infl gap) (-1)       ex-covid 1: +const  -0.00071 (t -0.78; const t +13.53) | +const+trend  +0.00111 (t +1.16; trend t +4.05)
+    memo ex-covid 1: constant alone +0.00838 (t +16.81)
+memo: the target's live real-rate leg is au_c_tw_i_live -0.01146 on AU_I_GAP and 0.01146 on AU_PI_GAP (x ec 0.12 per quarter in the host)
+
+CONS HTM TIER0: DONE

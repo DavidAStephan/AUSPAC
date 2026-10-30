@@ -1833,6 +1833,11 @@ assert(~isempty(strfind(ag_cpi, 'AU_PI_AU')) && isempty(strfind(ag_cpi, 'diff(lo
 
 % ---- the histories. ⛔ residuals DECLARED but identically ZERO (the res_AU_PI_IB idiom).
 dpqnm_pct = [NaN; 100*diff(log(dbase.AU_PQ_NM.data))];      % PERCENT, production's class
+% ⭐ R381 (register §1.-1079): the HFCE deflator's energy and food legs, quasi-differenced at au_pc_rho (the .mod's AU_PI_C), zero where the CPI
+% component is not on data; every copy of the law below adds pcleg(t), and the CPI core subtracts it.
+pcen = pien - Bq; pcfd = pifd - Bq; pcen(~isfinite(pcen)) = 0; pcfd(~isfinite(pcfd)) = 0; pcleg = zeros(size(Bq));
+for t = 2:numel(Bq), pcleg(t) = pval('au_pc_en')*(pcen(t) - pval('au_pc_rho')*pcen(t-1)) + pval('au_pc_food')*(pcfd(t) - pval('au_pc_rho')*pcfd(t-1)); end
+fprintf('prices R381: HFCE deflator legs au_pc_en %.4f, au_pc_food %.4f; leg sd %.4f %%/q\n', pval('au_pc_en'), pval('au_pc_food'), std(pcleg));
 pic = nan(size(Bq));
 finag = isfinite(dpqnm_pct) & isfinite(dbase.AU_PI_G.data) & isfinite(dbase.AU_PI_M.data) ...
       & isfinite(dbase.AU_TAU_GST_GAP.data);
@@ -1848,7 +1853,7 @@ for t = i0ag+1:numel(Bq)
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
                                            + pval('au_pc_w_nmk')*pig(t) ) ...
                                            + pval('au_pc_omega')*pim(t) ) ...
-               + pval('au_pc_gst')*gst(t);
+               + pval('au_pc_gst')*gst(t) + pcleg(t);
     else
         pic(t) = pic(t-1); nag = nag + 1;
     end
@@ -1869,12 +1874,12 @@ for t = i0ag+1:numel(Bq)
         assert(isfinite(h2c_c(t)), 'prices ROW SP.H2c: the HFCE IPD is missing at %s, inside AU_PI_C''s range', char(dbase.dates(t)));
         h2c_res_c(t) = h2c_c(t) - (pval('au_pc_rho')*pic(t-1) ...
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) + pval('au_pc_w_nmk')*pig(t) ) ...
-                                           + pval('au_pc_omega')*pim(t) ) + pval('au_pc_gst')*gst(t));
+                                           + pval('au_pc_omega')*pim(t) ) + pval('au_pc_gst')*gst(t) + pcleg(t));
         pic(t) = h2c_c(t);
     end
 end
 fprintf('prices ROW SP.H2c: consumption deflator on DATA -- residual (data part) mean %+.3f sd %.3f %%/q\n', mean(h2c_res_c(finag)), std(h2c_res_c(finag)));
-picore = pic;                                        % :3314, pi_c + eps_pi with eps_pi = 0
+picore = pic - pcleg;                                % R381: core = the deflator less its energy/food legs; :3314, pi_c + eps_pi with eps_pi = 0
 piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
        + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore;
 
@@ -1895,9 +1900,9 @@ if ~strcmp(getenv('AUSPAC_DN6_CPI'), '0')
     dn6_core = (dn6_cpi - port_ag.au_cpi_w_food*pifd - port_ag.au_cpi_w_en*pien - port_ag.au_cpi_w_rent*dn6_r)/ag_core_w;
     dn6_m = isfinite(dn6_core) & isfinite(dn6_r) & isfinite(pic) & isfinite(Bq) & isfinite(dbase.AU_PI_Q_DW.data);
     assert(nnz(dn6_m) > auspac_min_obs(100), 'prices ROW SP.DN6: the CPI core/rent overlay covers only %d quarters', nnz(dn6_m));
-    dn6_res_core(dn6_m) = dn6_core(dn6_m) - pic(dn6_m);
+    dn6_res_core(dn6_m) = dn6_core(dn6_m) - (pic(dn6_m) - pcleg(dn6_m));   % R381: the core identity is AU_PI_C - legs + res
     dn6_res_rent(dn6_m) = dn6_r(dn6_m) - (Bq(dn6_m) + dbase.AU_PI_Q_DW.data(dn6_m));
-    picore = pic + dn6_res_core;
+    picore = pic - pcleg + dn6_res_core;
     piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
            + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data + dn6_res_rent) + ag_core_w*picore;
     dbase.AU_PI_AU_CORE = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE'); dbase.AU_PI_AU = dseries(piau, dbase.dates(1), 'AU_PI_AU');
@@ -2051,14 +2056,14 @@ for t = 2:numel(Bq)
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
                                            + pval('au_pc_w_nmk')*pig(t) ) ...
                                            + pval('au_pc_omega')*pim(t) ) ...
-               + pval('au_pc_gst')*gst(t) ) - h2c_res_c(t);   % ROW SP.H2c: + its residual (data part)
+               + pval('au_pc_gst')*gst(t) + pcleg(t) ) - h2c_res_c(t);   % ROW SP.H2c: + its residual (data part)
     end
 end
 ag1 = ag1(isfinite(ag1));
 assert(isempty(ag1) || max(abs(ag1)) < 1e-10, ...
     'prices STAGE 3a (AG-C1): AU_PI_C does not satisfy its own law (max %.3e)', max(abs(ag1)));
 % ⭐ CONTROL AG-C2/AG-C3 -- the identity and the weighted sum, FULL series.
-ag2 = picore - pic - dn6_res_core; ag2 = ag2(isfinite(ag2));   % ROW SP.DN6: AU_PI_AU_CORE = AU_PI_C + res_AU_PI_AU_CORE ([superseded 2026-10-27] picore - pic)
+ag2 = picore - (pic - pcleg) - dn6_res_core; ag2 = ag2(isfinite(ag2));   % R381: AU_PI_AU_CORE = AU_PI_C - legs + res   % ROW SP.DN6: AU_PI_AU_CORE = AU_PI_C + res_AU_PI_AU_CORE ([superseded 2026-10-27] picore - pic)
 assert(isempty(ag2) || max(abs(ag2)) < 1e-12, 'prices STAGE 3a (AG-C2): AU_PI_AU_CORE ~= AU_PI_C');
 ag3 = piau - (port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
       + port_ag.au_cpi_w_rent*dbase.AU_PI_AU_RENT.data + ag_core_w*picore);   % ROW SP.DN6: the rent term is AU_PI_AU_RENT = AU_PIBAR + AU_PI_Q_DW + res_AU_PI_AU_RENT
@@ -2990,6 +2995,8 @@ fprintf(fid, '  %-24s = %+.10f   <- production omega_pc\n',     'au_pc_omega', p
 fprintf(fid, '  %-24s = %+.10f   <- production w_c_nm_core\n',  'au_pc_w_nm',  pval('au_pc_w_nm'));
 fprintf(fid, '  %-24s = %+.10f   <- production w_c_nmk_core\n', 'au_pc_w_nmk', pval('au_pc_w_nmk'));
 fprintf(fid, '  %-24s = %+.10f   <- production alpha_GST\n',    'au_pc_gst',   pval('au_pc_gst'));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 6.36; pc_hfce_tier0.m)\n', 'au_pc_en', pval('au_pc_en'));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 3.27; pc_hfce_tier0.m)\n', 'au_pc_food', pval('au_pc_food'));
 fprintf(fid, '  worst |auspac - production| = %.3e  (CONTROL PQ1-E, threshold 1e-3 relative)\n', ...
         max([abs(pval('au_pc_rho')-pprod('rho_pc')), abs(pval('au_pc_omega')-pprod('omega_pc')), ...
              abs(pval('au_pc_w_nm')-pprod('w_c_nm_core')), abs(pval('au_pc_w_nmk')-pprod('w_c_nmk_core')), ...

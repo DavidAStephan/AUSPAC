@@ -32,7 +32,7 @@ OBJ = os.path.join(ROOT, 'auspac', 'aux', 'auspac_model_object.json'); REF = os.
 OLD = os.path.join(EV, 'model_object_L166A_02da9792.json'); MOD = os.path.join(ROOT, 'auspac', 'model', 'consumption_joint.mod')
 REFMOD = os.path.join(ROOT, 'archive', 'au_pac.mod')
 TAG = re.compile(r'^\s*([A-Za-z]\w+)\s*=\s*([-+0-9.eE]+)\s*(?:<-\s*(.*)|((?:ESTIMATED|CALIBRATED|IMPOSED)\b.*))$')   # ROW SP.H2b2 (register §1.-927): also a provenance word right after the value, no arrow (prices.m STAGE 1's tagged lines)
-CALIB_NAMES = {'au_pq_hat_y', 'au_s_uip', 'au_rkb_cg_smooth', 'au_taylor_u_r', 'au_c_tw_i', 'au_c_tw_i_live', 'alpha_c_r', 'au_s_nfa', 'au_ecm_pac_consumption'}   # ROW SP.D4 (R223): the consumption EC is CALIBRATED at 0.12   # ROW RI.J (register §1.-801): the NFA loading is CALIBRATED; its block report prints the tag in prose, not as a '<- TAG' line
+CALIB_NAMES = {'au_pq_hat_y', 'au_s_uip', 'au_rkb_cg_smooth', 'au_taylor_u_r', 'au_c_tw_i', 'au_c_tw_i_live', 'alpha_c_r', 'au_s_nfa', 'au_ecm_pac_consumption', 'b3_c'}   # R380 (register §1.-1079/-1082): b3_c CALIBRATED at 0.08 inside the IV estimate   # ROW SP.D4 (R223): the consumption EC is CALIBRATED at 0.12   # ROW RI.J (register §1.-801): the NFA loading is CALIBRATED; its block report prints the tag in prose, not as a '<- TAG' line
 
 def fresh():
     o = json.load(open(OBJ)); live = hashlib.sha1(b'blob %d\0' % os.path.getsize(MOD) + open(MOD, 'rb').read()).hexdigest()

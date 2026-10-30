@@ -1,0 +1,29 @@
+RVO START 09:19:54
+PILOT GATE: ALL PASS
+consumption R380: b3_c 0.0265 -> 0.0800 (calibrated; IV estimate 0.165 ex-2020-21)
+employment ROW SP.C1 v2: HOURS host EC +0.503400, L1 +0.400000, dy +0.231361 [ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.50, L1 2.38, dy 2.71) -- the heads host's set CARRIED]; conditional NLS comparator L1 +0.625845 (t 4.40), dy +0.124831 (t 0.
+prices R381: HFCE deflator legs au_pc_en 0.0426, au_pc_food 0.0801; leg sd 0.1913 %/q
+joint 06313da6c7cf42079a841e57983f2f740d8364ca | 1561:au_l_pac_L1 = 0.4;
+model_facts: FRESH  mod_sha1=06313da6c7cf42079a841e57983f2f740d8364ca  generated=2026-10-30T09:23:29  head=5383eda
+CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+CHECK RC: PASS -- calibration fresh (model md5 f961ef20c58c = mod_sha1 06313da6c7cf, 2026-10-30 09:25:35): YUP -0.0863282283246, NADD -0.000373353928881; termin
+CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
+  D0: OPEN -- 14 standing failure(s), each with its owner; no new failure
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+  R0   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+  MCE  INSIDE  14 /  40 banded scored ( 35.0 %)   [0 cell(s) not scorable]
+  HY   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+  2x-EDGE: 1 cell(s) beyond 2x the nearer edge; pinned 0; NEW 1; cleared 0
+     ⛔ NEW beyond-2x: MCE eps_g/consumption_pct
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+     ⛔ MCE  eps_tot_perm/dwelling_investment_pct: class AGREE-, auspac +0.0758 @Q3  (was -0.0654 @Q9)  [sign-only]  ⛔ NEW -- THE STAGE LOST THIS SIGN
+  D3: FAIL (KILL) -- 1 NEWLY LOST sign(s)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+COMPARATOR ARMS PROBE: DONE
+17
+C0: peak -0.3538 @Q10 vs report +0.3233 @Q4 -> 0
+positive lobe +0.3463 @Q4 | negative lobe -0.3538 @Q10 | ratio 1.022
+RVO LEAN END 10:06:40

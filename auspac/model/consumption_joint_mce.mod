@@ -692,6 +692,8 @@ parameters
 	au_omega_dep
 	au_omega_lh
 	au_omega_pibar
+	au_pc_en
+	au_pc_food
 	au_pc_gst
 	au_pc_lvl0
 	au_pc_omega
@@ -1232,7 +1234,7 @@ au_hh_ypot = 1;
 au_s_crent = 0.217552;
 au_wb_l_launch = -3.236860875223329;
 au_ypot_qk = 0.51;
-b3_c = 0.0265;
+b3_c = 0.08;
 h_pac_consumption_component1_constant = 0.00582228640172851;
 h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.00944897994009666;
 h_pac_consumption_component1_var_AU_DPCOM_lag_1 = 0;
@@ -1632,6 +1634,8 @@ au_food_rho = 0.3667;
 au_gamma_yed_w = 0.3;
 au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
+au_pc_en = 0.0426;
+au_pc_food = 0.0801;
 au_pc_gst = 0.05;
 au_pc_lvl0 = -11.03325501738121;
 au_pc_omega = 0.2162;
@@ -2550,9 +2554,9 @@ model;
 	[blockname='',name='AU_P_FOOD_L']
 	AU_P_FOOD_L =  AU_PITAR_DEV+au_piss_au+AU_P_FOOD_L(-1)+AU_PI_AU_FOOD-AU_PIBAR;
 	[blockname='',name='AU_PI_C']
-	AU_PI_C =  au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+au_b_ecm_pc*(AU_P_QNM_L(-1)*(1-au_pc_omega)+AU_P_M_L(-1)*au_pc_omega-AU_P_C_L(-1)-AU_P_STAR_L(-1)*(1-au_pc_omega)-au_pc_lvl0)+res_AU_PI_C;
+	AU_PI_C =  au_pc_rho*AU_PI_C(-1)+(1-au_pc_rho)*((1-au_pc_omega)*(diff(log(AU_PQ_NM))*100*au_pc_w_nm+au_pc_w_nmk*AU_PI_G)+AU_PI_M*au_pc_omega)+AU_TAU_GST_GAP*au_pc_gst+au_b_ecm_pc*(AU_P_QNM_L(-1)*(1-au_pc_omega)+AU_P_M_L(-1)*au_pc_omega-AU_P_C_L(-1)-AU_P_STAR_L(-1)*(1-au_pc_omega)-au_pc_lvl0)+(AU_PI_AU_EN-AU_PIBAR)*au_pc_en-au_pc_rho*au_pc_en*(AU_PI_AU_EN(-1)-AU_PIBAR(-1))+(AU_PI_AU_FOOD-AU_PIBAR)*au_pc_food-au_pc_rho*au_pc_food*(AU_PI_AU_FOOD(-1)-AU_PIBAR(-1))+res_AU_PI_C;
 	[blockname='',name='AU_PI_AU_CORE']
-	AU_PI_AU_CORE =  AU_PI_C+res_AU_PI_AU_CORE;
+	AU_PI_AU_CORE =  au_pc_rho*au_pc_food*(AU_PI_AU_FOOD(-1)-AU_PIBAR(-1))+au_pc_rho*au_pc_en*(AU_PI_AU_EN(-1)-AU_PIBAR(-1))+AU_PI_C-(AU_PI_AU_EN-AU_PIBAR)*au_pc_en-(AU_PI_AU_FOOD-AU_PIBAR)*au_pc_food+res_AU_PI_AU_CORE;
 	[blockname='',name='AU_PI_AU']
 	AU_PI_AU =  AU_PI_AU_FOOD*au_cpi_w_food+AU_PI_AU_EN*au_cpi_w_en+au_cpi_w_rent*AU_PI_AU_RENT+AU_PI_AU_CORE*(1-au_cpi_w_food-au_cpi_w_en-au_cpi_w_rent);
 	[blockname='',name='AU_PI_AU_RENT']

@@ -280,14 +280,15 @@ Australian-dollar oil prices (exports).
 \subsection{Consumer prices}
 \label{sec:dd_prices_cpi}
 
-\paragraph{Core.}
-Core consumer-price inflation $\pi^{C}$ (\texttt{AU\_PI\_C}) is the reference's consumption-deflator law:
+\paragraph{The consumption deflator.}
+Consumption-deflator inflation $\pi^{C}$ (\texttt{AU\_PI\_C}) follows the reference's law, with energy and food legs added:
 \begin{equation}
 \begin{aligned}
   \pi^{C}_t = {} & \rho_c\,\pi^{C}_{t-1}
     + (1-\rho_c)\left[(1-\mu_c)\left(w_{nm}\,\pi^{Q}_t + w_{nmk}\,\pi^{G}_t\right) + \mu_c\,\pi^{M}_t\right]
     + a_{gst}\,\gap{\tau}^{gst}_t \\
-  & + b^{ec}_{c}\left[(1-\mu_c)\left(P^{Q}_{t-1} - P^{\star}_{t-1}\right) + \mu_c\,P_{M,t-1} - P_{C,t-1} - \kappa_c\right]
+  & + b^{ec}_{c}\left[(1-\mu_c)\left(P^{Q}_{t-1} - P^{\star}_{t-1}\right) + \mu_c\,P_{M,t-1} - P_{C,t-1} - \kappa_c\right] \\
+  & + \sum_{k \in \{en,\,food\}} a_{k}\left[\left(\pi^{k}_t - \trend{\pi}_t\right) - \rho_c\left(\pi^{k}_{t-1} - \trend{\pi}_{t-1}\right)\right]
     + \varepsilon^{C}_t ,
 \end{aligned}
 \label{eq:dd_prices_core}
@@ -295,7 +296,13 @@ Core consumer-price inflation $\pi^{C}$ (\texttt{AU\_PI\_C}) is the reference's 
 with $\rho_c = 0.6609$, import share $\mu_c = 0.2162$, market and non-market weights $w_{nm} = 0.8484$ and $w_{nmk} = 0.1516$
 on the domestic side, a GST leg of $0.05$, and an error correction of $0.03$ toward the blend of the net-of-anchor VA and import price
 levels. The constant $\kappa_c$ (\texttt{au\_pc\_lvl0}) is the consumer-price level gap in the launch quarter, re-computed from
-the data each vintage, so the error correction starts at zero. Core inflation in the CPI aggregate equals $\pi^{C}$ up to a residual.
+the data each vintage, so the error correction starts at zero. The energy and food legs make $\pi^{C}$ the household consumption
+deflator its history already is (the ABS HFCE deflator, which contains fuel and food): written in quasi-differences at $\rho_c$, they
+move the deflator's level by $a_{en}$ times the energy price level and $a_{food}$ times the food price level, with $a_{en} = 0.0426$
+($t = 6.4$) and $a_{food} = 0.0801$ ($t = 3.3$) estimated on that history excluding 2020--21.\footnote{Ruling R381 (register §1.-1079).
+Before it the law carried neither, so households' real income, deflated by the consumption deflator (ruling §1.-557(3)), did not fall
+when fuel or food prices rose.} Core inflation in the CPI aggregate is $\pi^{C}$ less these two legs, up to a residual, so the CPI,
+which carries its own energy and food components, does not count them twice.
 
 \paragraph{Headline.}
 Headline CPI inflation is a fixed-weight aggregate,
