@@ -1,3 +1,4 @@
+<!-- model-sha1: 0b951ee2b478e019127d9e30833159b64aea3b34 | repo-head: 316f287 | flags:  | written: 2026-10-30 -->
 # BOC-PRIMA — Bank of Canada, "Prima: The Bank of Canada's New Projection and Policy-Analysis Model — An Overview"
 
 Coletti, Kuncl, Harding, Matveev, Özden and Zhang, Staff Analytical Paper 2026-47 (DOI 10.34989/sap-2026-47). The PDF is in

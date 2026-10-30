@@ -1,0 +1,51 @@
+BC3 CLOSE START 10-30 23:14:45 | model 0b951ee2b478e019127d9e30833159b64aea3b34 | swap total = 6144.00M  used = 5247.44M  free = 896.56M  (encrypted)
+---- 23:14:45 (1) close-tier battery BCC1
+BATTERY KEY 6967a6c9e916fc75f1fc52a6472b0033dd7ee589 (265 files; auspac/aux/battery_key.py; manifest auspac/ledger/BCC1.keyfiles)
+BATTERY TIER close
+== BCC1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; BCC1_guards.log) ==
+GUARD SWEEP: 36 PASS / 6 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-31 01:03]
+  D0: OPEN -- 8 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+BLOB after battery: 0b951ee2b478e019127d9e30833159b64aea3b34
+---- 01:03:24 (2) landing + PHASE example reports
+[01:04:03] EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+[01:04:36] EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+[01:09:58] EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+[01:16:28] EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+[01:23:59] EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+[01:31:32] EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+[01:32:00] EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+[01:38:05] EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+[02:10:23] PHASE_EXAMPLE_commodity_price_bands: SCENARIO PHASE_EXAMPLE_commodity_price_bands: WALLS PASS
+[02:30:24] PHASE_EXAMPLE_policy_rate_bands: SCENARIO PHASE_EXAMPLE_policy_rate_bands: WALLS PASS
+[02:36:38] PHASE_EXAMPLE_world_demand_bands: SCENARIO PHASE_EXAMPLE_world_demand_bands: WALLS PASS
+[03:23:49] PHASE_OC_EXAMPLE_HY: OPTIMAL CONTROL PHASE_OC_EXAMPLE_HY: WALLS PASS
+[03:34:47] PHASE_OC_EXAMPLE_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_MCE: WALLS PASS
+[03:37:55] PHASE_OC_EXAMPLE_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0: WALLS PASS
+[03:41:10] PHASE_OC_EXAMPLE_R0_ELB: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0_ELB: WALLS PASS
+[03:55:52] PHASE_OC_EXAMPLE_SCN_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE: WALLS PASS
+[04:10:43] PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: WALLS PASS
+[04:14:28] PHASE_OC_EXAMPLE_SCN_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_R0: WALLS PASS
+CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; 48 disclosure(s) owned; 8 landing example report(s) fresh on the live model and 3 band twin(s) on the record model 0b9
+---- 04:14:29 (3) sector probe
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.588 pp on a permanent terms-of-trade rise (model md5 e286230f4b2a = mod_sha1 0b951ee2b478)
+---- 04:15:08 (4) full comparator re-run | swap total = 5120.00M  used = 3744.31M  free = 1375.69M  (encrypted)
+total failed rows across batches: 0
+EMPTY batches: 0
+COMPARATOR CHAIN: 38 batch reports, 0 failed rows, 0 EMPTY -- VERDICT PASS
+merge/overlays/summary/glance exit 0
+glance_irfs: 17 figures, 215 panels, model 0b951ee2b478 -> /Users/davidstephan/Documents/AUSPAC/research/comparators/comparator_overlays_2026-09-29/glance_irfs.json
+---- 10:42:46 (5) guard sweep
+  ! check_workflow_status: CHECK O (workflow ledger): FAIL (7 finding(s)) -- 523/552 rows LANDED/RULED
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live c
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex differ(s) from a regeneration off the live class table; run with 
+GUARD SWEEP: 37 PASS / 5 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-31 10:43]
+BC3 CLOSE END 10-31 10:43:30 | swap total = 6144.00M  used = 4403.31M  free = 1740.69M  (encrypted)

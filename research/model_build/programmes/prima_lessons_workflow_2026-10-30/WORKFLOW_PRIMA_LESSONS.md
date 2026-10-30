@@ -17,7 +17,9 @@ Check `git ls-files auspac/ledger | grep '^.*/BC'` before typing the first tag.
 > - **BC1.2 NULL** (§1.-1090): the live quarterly term wins.
 > - **BC2 STOPPED** at its gate (§1.-1090, R390). A separate finding, BC2.R (the rent law's unit construction-price loading is
 >   rejected, t −31), is FILED for the principal.
-> - **BC3:** T3 close on BCC1 (`tools/bc3_close.sh`).
+> - **BC3 LANDED** (§1.-1092, 2026-10-31): BCC1 NO KILL on 0b951ee2b478 (close tier, every D-row read); 18 example reports WALLS PASS,
+>   SCN PASS; the full comparator re-run had 38 batches, 0 failed rows and 0 empty; Glance page v16. **PROGRAMME BC CLOSED**; BC2.R PARKED
+>   for the principal (with the 2026-10-31 rents → house prices design question, §1.-1092).
 
 **Opening condition.** The landing battery RVXL3 (R375 + R379 + R380 + R381 + R384 under R385) is read, and either landed and
 committed or reverted, BEFORE this programme runs any MATLAB. The record at opening is whatever that settles; this file is stamped

@@ -1,3 +1,4 @@
+<!-- model-sha1: 0b951ee2b478e019127d9e30833159b64aea3b34 | repo-head: 316f287 | flags:  | written: 2026-10-30 -->
 # BC0 scorecard — AUSPAC against Prima (SAP 2026-47) (record 0b951ee2b478, 2026-10-30)
 
 Prima lines: eye-read (boc_prima_NOTES.md). AUSPAC: comparator_arms_probe dumps. R391: no band; |ratio| > 2 or < 0.5, or a sign
