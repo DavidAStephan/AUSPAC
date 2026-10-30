@@ -1,5 +1,5 @@
 AUSPAC financial / FX — term structure (EH identity), exchange rate, user cost
-run stamp: 2026-10-30 11:13:39
+run stamp: 2026-10-30 18:03:37
 estimation range: 1995Q1..2026Q2 (DERIVED)
 
 NO PAC TARGET HERE, and that is the faithful port: production's long rate is the
@@ -9,10 +9,10 @@ gap loadings off — and reaching for a composite target here would invent a blo
 production does not have.
 
 IMPOSED, DERIVED from the policy block's TAYLOR RULE own-lag persistence
-au_taylor_rho = 0.850000 (§1.-79 built the rule; ⚠ P54 PORTED its speeds, so this is
+au_taylor_rho = 0.920000 (§1.-79 built the rule; ⚠ P54 PORTED its speeds, so this is
 now production's lambda_i and no longer the native fit — the weights below move
 with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
-  [superseded 2026-09-04, row 3.1]: au_i10y_i0               = +0.1664162831   (weight on i_gap_t)
+  [superseded 2026-09-04, row 3.1]: au_i10y_i0               = +0.3013733836   (weight on i_gap_t)
   [superseded 2026-09-04, row 3.1]: au_i10y_i1               = +0.0000000000   (weight on i_gap_{t-1})
   RETIRED (row 3.1): AU_I10Y_GAP no longer reads these weights -- it reads AU_PV_I,
   production's belief-companion VAR-PV literal (au_pac.mod:2821-2825); the coefficient on
@@ -28,9 +28,9 @@ with it, which is why the CHAIN is the unit of re-run), H = 40 quarters:
   leg FIRED and its premise was wrong, so it was corrected, not widened): the
   weights moved off their placeholders AND the matrix recursion reproduces an
   independent explicit forward iteration, |diff| = 0.000e+00 : true
-  DISCLOSED, not walled: a 10-year rate spans 99.8%% of the expected policy path
-  (truncated 40q sum 6.6567 against the infinite-horizon sum 6.6667). At a policy
-  smoothing parameter of 0.8500 the path matters well beyond ten years. That is
+  DISCLOSED, not walled: a 10-year rate spans 96.4%% of the expected policy path
+  (truncated 40q sum 12.0549 against the infinite-horizon sum 12.5000). At a policy
+  smoothing parameter of 0.9200 the path matters well beyond ten years. That is
   economics, not an error — and walling it would force the rule's persistence
   down to make a wall pass, which is exactly backwards.
 
@@ -173,7 +173,7 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   production constants via model_object.json: chi_rpk 1.000000, uc_k_ss 2.473908, alpha_CIT 3.534154; the /100 on AU_RP_K is production's own (uc_k_ss/100).
   ADDENDUM A2: the user-cost OLS runs on 1995Q1..2026Q2, ONE quarter short of the block range 1995Q1..2026Q2 -- AU_P_IB_L / AU_P_QNM_L / AU_TAU_CIT_GAP end at 2025Q4
     (the composite's inputs; fiscal's window), and a fabricated quarter is forbidden (§8.4). SAMPLE EFFECT, measured: pass 0 minus the previous
-    auspac export (2026-10-30T10:26:18: au_rkb_i10y +0.0676986515, au_rkb_ar_L1 +0.8907411806) = +7.126e-03 / +1.341e-02.
+    auspac export (2026-10-30T16:41:01: au_rkb_i10y +0.0676986515, au_rkb_ar_L1 +0.8907411806) = +7.126e-03 / +1.341e-02.
   OLS fixed point on ar: 50 pass(es), CONVERGED. Pass 0 (pre-stage reproduction on rangeRKB, new terms at 0, Fisher at the .mod placeholder):
     au_rkb_i10y +0.0748242581, au_rkb_ar_L1 +0.9041490316; one-pass ar +0.9428830140; last-pass ar +0.9282948049 (the Fisher confound = one-pass minus last pass); LIVE ar +0.8907411806 is the SP.H2aR4 calibration.
   au_rpk_launch    = -0.4313430089   <- DERIVED from the data (ADDENDUM A1): (AU_P_IB_L - AU_P_QNM_L) at the family launch 1993Q2,
@@ -275,7 +275,7 @@ estimated (dyn_ols):
 
 comparators (WARNINGS, never walls — no gate flag is computed from these):
   the same term structure FITTED rather than imposed: +1.309013 on i_gap_t, -0.357063 on
-  i_gap_{t-1}, against the RETIRED (row 3.1) EH-derived weights +0.166416 / +0.000000
+  i_gap_{t-1}, against the RETIRED (row 3.1) EH-derived weights +0.301373 / +0.000000
   [superseded 2026-09-04, row 3.1: AU_I10Y_GAP no longer reads these -- it reads
   AU_PV_I's own PORTED coefficient +0.206162049959 on AU_I_GAP(-1)]. Divergence here is a
   statement about the term premium's correlation with the policy path, not a defect.
@@ -286,7 +286,7 @@ comparators (WARNINGS, never walls — no gate flag is computed from these):
 
 ⚠ THE COMPARISON THIS SETS UP, stated before it was run: production's pv_i is the PV
 of the BELIEF VAR's expected short rate at a1_i = 0.93, far more persistent than the
-AUSPAC's realized AR(2) (L1+L2 = 0.8500). The EH mapping is IDENTICAL in both; the
+AUSPAC's realized AR(2) (L1+L2 = 0.9200). The EH mapping is IDENTICAL in both; the
 perceived persistence is not. So AUSPAC's long rate should move roughly a third of
 production's on the same shock, and that gap is attributable to the belief/realized
 wedge alone. Measured in parity/monetary_irf_report.txt.

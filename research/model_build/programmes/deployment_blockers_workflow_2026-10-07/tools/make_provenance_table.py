@@ -61,6 +61,7 @@ def main(argv):
         cls = rule = ''
         if n.startswith('h_pac_') or 'growth_neutrality_correction' in n: cls, rule = 'MINTED', 'name family'
         elif any('ESTIMATED' in b for _, b in t): cls, rule = 'ESTIMATED-AU', 'block report tag'
+        elif any(b.startswith('RE-DERIVED') for _, b in t): cls, rule = 'ESTIMATED-AU', 'block report RE-DERIVED tag: the estimate\'s long-run response held under a calibrated smoothing (R384)'
         elif any(re.match(r'(CALIBRATED|IMPOSED|BGP|LADDER ROW)', b) for _, b in t) or n in CALIB_NAMES: cls, rule = 'CALIBRATED', 'block report tag' if t else 'documented calibrated leg'
         elif any(b.startswith(('DERIVED', 'derived')) for _, b in t) or re.search(r'_launch$|_tar_const$|_norm$|_(lvl0|y0|rp0)$|^au_ldsh_|^au_share_', n): cls, rule = 'LAUNCH/NORMALISATION', 'block report DERIVED tag' if t else 'name family'
         elif (refname and abs(ref[refname] - v) < 1e-9) or any(b.startswith('production') for _, b in t): cls, rule = 'PORTED', f'reference value match ({refname})' if refname else 'block report production tag'

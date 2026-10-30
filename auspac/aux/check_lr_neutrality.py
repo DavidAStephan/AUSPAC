@@ -90,8 +90,12 @@ R96_OWNER = 'Phase N2 (R96 slow-mode family, register §1.-591)'
 # ⚖ R203 (THE PRINCIPAL, 2026-10-09, register §1.-775, on R-DB5.3 with its test attached): the MCE business-capital row of the same arm joins
 # the family. Under DB5.3 it is SMALLER than the record's at every horizon (Q200 0.088 vs 0.099) but fails R75's ratio (0.57 > 0.5); at T = 300
 # it PASSES on both models (0.0104 / 0.0121). It inherits the family's caps (3x tol; R99 no-worse-than-record via its LR_REF 0.099347).
-R143_ROWS = {('LR4', 'eps_pibar_perm', 'HY', 'AU_K'), ('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM'), ('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM')}
-R143_OWNER = 'Phase N3 (R143 slow capital mode, register §1.-687; R203 §1.-775)'
+# ⚖ R385 (THE PRINCIPAL, 2026-10-30, register §1.-1086, on RVXL2's D0 kill with its T = 300 test attached): the MCE TOTAL-capital row of the
+# same arm (the aggregate of R203's AU_KB_NM) joins the family, as R143 took HY's AU_K and AU_KB_NM together. Under R384 (pi_r doubled) it is
+# +0.0503 at T = 200 vs tol 0.05 (AU_KB_NM +0.0924); at T = 300 it PASSES (+0.0113; AU_KB_NM +0.0205). Caps as the family (3x tol; R99 via LR_REF 0.033553).
+R143_ROWS = {('LR4', 'eps_pibar_perm', 'HY', 'AU_K'), ('LR4', 'eps_pibar_perm', 'HY', 'AU_KB_NM'), ('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM'),
+             ('LR4', 'eps_pibar_perm', 'MCE', 'AU_K')}
+R143_OWNER = 'Phase N3 (R143 slow capital mode, register §1.-687; R203 §1.-775; R385 §1.-1086)'
 
 
 def r96_family(key):
@@ -456,8 +460,12 @@ def selftest():
     case('S23 R143: a new LR4/eps_pibar_perm/HY/AU_KB_NM failure within 3x tol -> OPEN, disclosed, NO kill', _syn(f4), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
     # R203 (§1.-775) moved LR4/eps_pibar_perm/MCE/AU_KB_NM INTO the family, so S24's control is now the MCE row of the OTHER capital object (AU_K),
     # which stays outside it, and S24b asserts the ruled row is disclosed.
-    f5 = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_K', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
-    case('S24 R143/R203: a row of the arm OUTSIDE the ruled set (MCE AU_K) still KILLS', _syn(f5), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/MCE/AU_K')
+    # R385 (§1.-1086) moved LR4/eps_pibar_perm/MCE/AU_K INTO the family too, so S24's control is now the R0 row of the same object (R0 stays
+    # outside the ruled set), and S24c asserts the ruled MCE AU_K row (RVXL2's numbers) is disclosed.
+    f5 = [('LR4', 'eps_pibar_perm', 'R0', 'AU_K', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]
+    case('S24 R143/R203/R385: a row of the arm OUTSIDE the ruled set (R0 AU_K) still KILLS', _syn(f5), 'ROWS | 1\n', 'FAIL', True, 'NEW FAILURE LR4/eps_pibar_perm/R0/AU_K')
+    f5c = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_K', 0.0, 0.05, 0.0398, 0.0742, 0.0503, 'FAIL')]
+    case('S24c R385: the ruled MCE AU_K row (RVXL2 numbers) -> OPEN, disclosed, NO kill', _syn(f5c), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
     f5b = [('LR4', 'eps_pibar_perm', 'MCE', 'AU_KB_NM', 0.0, 0.05, 0.1540, 0.1505, 0.0877, 'FAIL')]
     case('S24b R203: the ruled MCE AU_KB_NM row (DB5L1 numbers) -> OPEN, disclosed, NO kill', _syn(f5b), 'ROWS | 1\n', 'OPEN', False, 'R96 FAMILY')
     f6 = [('LR4', 'eps_pibar_perm', 'HY', 'AU_YER', 0.0, 0.05, 0.2027, 0.2127, 0.1235, 'FAIL')]

@@ -119,14 +119,19 @@ pir_tag = sprintf('(1-lambda_i)*alpha_i_live, ported (ROW E1-pol: conditional OL
 if abs(tc(1)) >= 1.96, port.au_taylor_rho = bc(1); rho_tag = sprintf('ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t %.2f, T %d)', tc(1), numel(yc)); end
 if abs(tc(2)) >= 1.96, port.au_taylor_pi_r = bc(2); pir_tag = sprintf('ESTIMATED (ROW E1-pol, R89: OLS conditional on the fixed u-weight, t %.2f, T %d)', tc(2), numel(yc)); end
 
-% ---- ⭐ R376 (register §1.-1072, the principal: "set it to 0.85"): the smoothing is CALIBRATED at 0.85, overriding the estimate above;
+% ---- ⭐ R376 (register §1.-1072, the principal: "set it to 0.85") [superseded 2026-10-30 by R384, below]: the smoothing was CALIBRATED at 0.85;
 % the inflation and slack coefficients are re-derived so the LONG-RUN responses stay those the estimate implies (pi_r/(1-rho), u_r/(1-rho)).
 % Measured before (evidence/cons_mon/r0_rule085.txt): R0 +100 bp consumption trough -0.29 % at Q36 -> -0.14 % at Q7; the rate +0.57 -> +0.03 pp at Q12.
 % ATTEMPT 2 (the principal's literal instruction): rho ALONE -- the short-run inflation and slack reactions stay as estimated/ported; the
 % long-run inflation response becomes pi_r/(1-0.85). Attempt 1 held the long-run responses and quadrupled the short-run reactions (D2' NOT MET).
-rho_est = port.au_taylor_rho; port.au_taylor_rho = 0.85;
-rho_tag = sprintf('CALIBRATED 0.85 (R376, §1.-1072; the estimate %.4f overridden; pi_r and u_r unchanged)', rho_est);
-fprintf('policy R376: rho %.4f -> 0.85 alone; pi_r %.4f, u_r %.4f (long-run pi %.4f)\n', rho_est, port.au_taylor_pi_r, port.au_taylor_u_r, port.au_taylor_pi_r/(1 - 0.85));
+% ⭐ R384 (register §1.-1084, the principal: "Faster rule, Taylor principle held") SUPERSEDES attempt 2: RVXL1 killed at D5 on PF wall
+% W3e and the bisection (evidence/rvx/w3e_bisect/) put the kill on R376's rho 0.85 ALONE, whose long-run inflation response 0.28 is below 1.
+% The smoothing is CALIBRATED at 0.92 and pi_r is re-derived so the long-run inflation response stays the estimate's (pi_r/(1-rho) = 1.081);
+% u_r unchanged. Tier 0 (evidence/rvx/r0_rule092.txt): R0 +100 bp consumption trough -0.36 % @Q21 (estimate) -> -0.27 % @Q15.
+rho_est = port.au_taylor_rho; pir_est = port.au_taylor_pi_r; port.au_taylor_rho = 0.92; port.au_taylor_pi_r = pir_est*(1 - 0.92)/(1 - rho_est);
+rho_tag = sprintf('CALIBRATED 0.92 (R384, §1.-1084; the estimate %.4f overridden; pi_r re-derived, u_r unchanged)', rho_est);
+pir_tag = sprintf('RE-DERIVED (R384, §1.-1084): the estimate %.6f x (1-0.92)/(1-%.4f), the long-run inflation response %.4f held', pir_est, rho_est, pir_est/(1 - rho_est));
+fprintf('policy R384: rho %.4f -> 0.92; pi_r %.4f -> %.4f, u_r %.4f (long-run pi %.4f held)\n', rho_est, pir_est, port.au_taylor_pi_r, port.au_taylor_u_r, port.au_taylor_pi_r/(1 - 0.92));
 
 % ---- then the PORT overwrites, before anything downstream reads the rule -------------
 for fn = fieldnames(port)', set_param_value(fn{1}, port.(fn{1})); end

@@ -1074,3 +1074,29 @@ grows (YUP −0.149), disclosed.
 **Effects.** A +1 pp income-tax rise: consumption −0.005 % at Q2 and −0.090 % at Q3 (was +0.009 % at Q2 and −0.079 % at Q3 — the Q2 rise was the timing mismatch). The class table moves by at most 0.003 (MCE consumption on government spending); no cell changes class.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 55 — 2026-10-30: FIVE ROWS LANDED WITHOUT A BATTERY ARE BATTERY-MEASURED, WITH THE RULE RE-CALIBRATED SO ITS LONG-RUN INFLATION RESPONSE STAYS ABOVE ONE (R384, R385); THE RECORD IS RVXL3 (register §1.-1083..-1088)
+
+**What changed.** `policy.m` (R384): the rule's smoothing is CALIBRATED at 0.92 (the estimate 0.9615 overridden) and the inflation coefficient is RE-DERIVED, pi_r = 0.041623 × (1−0.92)/(1−0.9615) = 0.086481, so the long-run inflation response pi_r/(1−ρ) stays the estimate's 1.081. The slack coefficient −0.0273 is unchanged. R384 supersedes R376 (smoothing 0.85 ALONE, long-run response 0.28). It lands together with the four rows landed earlier without a battery: R375 (the hours target reads the output gap at t), R379 (the hours momentum 0.40), and R380/R381 (the consumption output-gap leg 0.08, the true HFCE deflator). `check_lr_neutrality.py` (R385): LR4/eps_pibar_perm/MCE/AU_K joins the R143 slow-capital family, which passes at T = 300. Joint 0b951ee2b478; dimensions 488/416/186/781.
+
+**Evidence.**
+- RVXL1 (R376 in place) was KILLED at D5 on PF wall W3e; the bisection isolated R376.
+- R384's row screen: W3e TRUE.
+- RVXL2 was KILLED at D0 on the one slow MCE capital row, ruled into the family by R385.
+- **RVXL3 NO KILL** (forced re-battery, identity key equal to RVXL2's):
+  - D0: 8 standing rows, no new failure, 9 healed;
+  - D1, D2′, D3 and D5 PASS;
+  - D2 INSIDE 21/20/20, down 4/3/4.
+- The eight landing examples: WALLS PASS. Check SEC PASS.
+- Comparator sentinel: every family moves against the RVGL1 record, as expected for a rule change.
+
+**Effects** (+100 bp, R0 / MCE / HY):
+- GDP −0.27 / −0.25 / −0.28 %;
+- consumption −0.27 / −0.30 / −0.27 %, at Q14–16;
+- CPI year-ended −0.10 pp;
+- 10-year +0.21 / +0.27 / +0.28 pp;
+- real exchange rate −0.50 / −0.57 / −0.60 %.
+
+The MCE consumption cell and the HY 10-year cell sit just outside their class bands. These are comparators, and they are disclosed.
+
+**Verdict.** Amendment 10's verdict stands.

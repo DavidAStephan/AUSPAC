@@ -649,3 +649,17 @@ residual carry are recorded in register §1.-579; none changes a scoring rule, s
   regime → KILL), S25 (another HY object → KILL); control: DP1's archived mini scores its two killing rows as family disclosures and
   nothing else changes; the L165A record's D0 is unchanged.
 - ⛔ Not changed: every other LR4 row, LR1, LR2, LR3's family, the tolerances, R70's horizon, R75's CONVERGING test, D1–D5.
+
+
+# v25 — 2026-10-30, R385: THE MCE TOTAL-CAPITAL ROW OF THE SAME ARM JOINS THE R143 FAMILY (register §1.-1086) — THE PRINCIPAL'S RULING ("Add to R143 family, re-battery", decided with the T = 300 test attached)
+(R203, register §1.-775, added LR4/eps_pibar_perm/MCE/AU_KB_NM to `R143_ROWS` on 2026-10-09 without a version entry here; it is cited in `check_lr_neutrality.py`.)
+
+## R385 — LR4/eps_pibar_perm/MCE/AU_K is a family row
+- Ground: battery RVXL2 (§1.-1085; R375+R379+R380+R381+R384) killed on this one row at T = 200, +0.0503 vs tol 0.05 — the aggregate of R203's
+  AU_KB_NM (+0.0924, pinned OPEN), enlarged by R384's re-derived pi_r (record +0.0336). At T = 300 it PASSES (+0.0113; AU_KB_NM +0.0205;
+  the T = 200 control reproduced +0.050310), `evidence/rvx2/lr300/`. R143 took HY's AU_K and AU_KB_NM together; this is MCE's AU_K.
+- It inherits the family's caps (3 × tol; R99 no-worse-than-record via LR_REF 0.033553, the record's dev@T).
+- Implemented in `check_lr_neutrality.py` (`R143_ROWS`, `R143_OWNER`); self-tests S24 (control moved to R0 AU_K → KILL) and S24c (the ruled row,
+  RVXL2's numbers → OPEN); 27/27 PASS. Re-scored on RVXL2's report: D0 OPEN, no new failure.
+- ⛔ Not changed: every other LR4 row (R0 rows of the arm, other objects, other arms), LR1, LR2, LR3's family, the tolerances, R70's horizon,
+  R75's CONVERGING test, D1–D5.
