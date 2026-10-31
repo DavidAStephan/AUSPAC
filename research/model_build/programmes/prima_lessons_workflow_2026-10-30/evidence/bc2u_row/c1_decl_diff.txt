@@ -1,0 +1,17 @@
+C1 var        record 416 clone 417 | added ['AU_RENT_L', 'AU_UC_H'] | removed ['AU_UC_TREND']
+C1 varexo     record 186 clone 185 | added [] | removed ['res_AU_UC_TREND']
+C1 parameters record 781 clone 785 | added ['au_rent_rho', 'au_rho_ph2', 'au_rho_ph3', 'au_uc_fl', 'au_uc_ss', 'au_uc_wedge'] | removed ['au_rho_uc_tr', 'au_theta_uc']
+C1 changed lines in the clone: 10 parameter assignments, 15 equation/other lines
+    +	AU_RENT_L
+    +	AU_UC_H
+    +	au_rent_rho
+    +	au_rho_ph2
+    +	au_rho_ph3
+    +	au_uc_fl
+    +	au_uc_ss
+    +	au_uc_wedge
+    +	[blockname='',name='AU_UC_H']
+    +	AU_UC_H =  au_uc_fl*log(1+exp((4*(AU_I_LH-AU_PITAR_EFF)/100+au_uc_wedge)/au_uc_fl));
+    +
+    +	[blockname='',name='AU_RENT_L']
+C1 verdict: STOP (a declaration changed)

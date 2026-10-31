@@ -1,4 +1,5 @@
-function bc2w_tier0(out)
+function bc2w_tier0(out, startq)
+if nargin < 2, startq = '1995Q1'; end   % '2004Q1' = the ABS RPPI-only sample (the BIS back-chain ends 2003Q3 + 2 lags)
 % bc2w_tier0 -- principal 2026-10-31: "do we have lagged house price growth in the SR?" DATA TIER 0, no model change.
 % The BC2U/BC2V anchor (U1 z = log real P - log real R + log uc) with HD_GAP: (a) the momentum coefficient(s) and the half-life of the
 % LEVEL adjustment from the dominant root of the implied AR polynomial in log P (the ln0.5/ln(1+lambda) half-life of BC2U/V ignores
@@ -16,7 +17,7 @@ lpq = log(db.AU_PQ.data); ph = pa - lpq;
 rent = db.AU_PI_AU_RENT.data; f = find(isfinite(rent), 1); lr = nan(N,1); lr(f) = 0; for t = f+1:N, lr(t) = lr(t-1) + rent(t)/100; end
 rr_ = lr - lpq; ix = (1:N)'; okr = isfinite(rr_); bR = [ones(sum(okr),1) ix(okr)] \ rr_(okr); g = 4*bR(2);
 luc = log(4*(db.AU_I_LH.data - db.AU_PIBAR.data)/100 + 4*dl - g); z = ph - rr_ + luc;
-rng = dates('1995Q1'):db.dates(find(isfinite(db.AU_DLN_PH.data) & isfinite(z), 1, 'last')); NR = numel(db.AU_PQ(rng).data);
+rng = dates(startq):db.dates(find(isfinite(db.AU_DLN_PH.data) & isfinite(z), 1, 'last')); NR = numel(db.AU_PQ(rng).data);
 k0 = find(db.dates == rng(1)); K = (k0:k0+NR-1)'; s = string(rng.strings); yr = str2double(extractBefore(s(:), 'Q')); cov = (yr == 2020 | yr == 2021);
 Ld = @(nm, k) db.(nm)(rng - k).data; Y = Ld('AU_DLN_PH', 0);
 p('BC2W TIER0 (data) | %s | %s..%s, n %d | anchor U1, with HD_GAP(-1)\n', char(datetime('now','Format','yyyy-MM-dd HH:mm')), char(rng(1)), char(rng(end)), NR);
