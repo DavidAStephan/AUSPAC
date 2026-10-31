@@ -1,0 +1,22 @@
+BC2U CHAIN B START 10-31 21:29:48 | live blob 0b951ee2b478e019127d9e30833159b64aea3b34 | swap total = 3072.00M  used = 1570.81M  free = 1501.19M  (encrypted)
+apply_BC2U: applied (dwelling.mod, dwelling.m, pilot_gate.m, apply_dwelling_expected_inflation.m, build_joint_mce.m)
+apply_R394_R395: applied (pf_gates_auspac.m, check_lr_neutrality.py)
+SELF-TEST: PASS (30 of 30)
+live joint blob 3c8f01f2de49f6c5557826f6306b7770c284949a
+model_facts: FRESH  mod_sha1=3c8f01f2de49f6c5557826f6306b7770c284949a  generated=2026-10-31T21:32:49  head=5487397
+  S5 PASS: MUP 0.0195617232268, terminal market demand gap x100 +0.000053
+CHECK RC: PASS -- calibration fresh (model md5 d5cf4133a728 = mod_sha1 3c8f01f2de49, 2026-10-31 21:35:30): YUP -0.0872879295066, NADD -0.000349883917432; terminal AU_Y_GAP +0.004424 %, AU_U_GAP -0.000896 pp
+CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model 3c8f01f2de49
+---- 21:39:14 LANDING BATTERY BCUL1 | swap total = 3072.00M  used = 2551.81M  free = 520.19M  (encrypted)
+BATTERY KEY 0f992ecef775cda72f868ff38651d3bf288966e3 (265 files; auspac/aux/battery_key.py; manifest auspac/ledger/BCUL1.keyfiles)
+== BCUL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; BCUL1_guards.log) ==
+GUARD SWEEP: 29 PASS / 13 non-PASS / 0 empty / 0 allowed (of 42) -- VERDICT FAIL   [2026-10-31 22:40]
+  D0: FAIL (KILL) -- 8 new failure(s)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 8 standing, 2 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D0
+BC2U CHAIN B: STOP -- BCUL1 is not NO KILL (read every D-row) 22:40:14

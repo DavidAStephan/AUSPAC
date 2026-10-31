@@ -2,7 +2,7 @@
 """check_paper_scoreboard.py -- CHECK SB (ROW SP.M5, register §1.-951): the RDP Section 11 scoreboard table (S11_properties.tex,
 tab:properties_dd_scoreboard) was TYPED from auspac/ledger/DB5L2.done and nothing re-read it: at SP.M5 it was twelve landings stale (D2 23/24/20 against a
 live 26/24/24; "D2' flags no cell" while D2' had been NOT MET since Amendment 35). Now:
-  S1  the .done file the paper's footnote cites must be the NEWEST landing record in auspac/ledger (a <TAG>L<n>.done with a THREE-REGIME SCOREBOARD line);
+  S1  the .done file the paper's footnote cites must be the NEWEST landing record in auspac/ledger (a <TAG>L<n>.done whose THREE-REGIME SCOREBOARD line says NO KILL; a killed battery is not a landing, BCUL1 §1.-1100);
   S2  the table's D0 (LR1-LR4), D1, D2, D2', D3 and D5 cells regenerate from that file (D4's cells are fixed text: R0 and HY carry no D4 measurement).
   default : FAIL if the .tex differs from a regeneration;  --write : rewrite the rows and the footnote's file name from the newest landing record."""
 import os, re, sys, glob
@@ -13,7 +13,7 @@ def newest_landing():
     best = None
     for f in glob.glob(os.path.join(REPO, 'auspac', 'ledger', '*L[0-9].done')):
         t = open(f, encoding='utf-8', errors='replace').read()
-        if 'THREE-REGIME SCOREBOARD:' in t and (best is None or os.path.getmtime(f) > os.path.getmtime(best)): best = f
+        if 'THREE-REGIME SCOREBOARD: NO KILL' in t and (best is None or os.path.getmtime(f) > os.path.getmtime(best)): best = f
     return best
 def word(n): return ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] if n < 10 else str(n)
 def rows(done):
