@@ -1,0 +1,36 @@
+BC2V TIER0 (data) | 2026-10-31 11:13 | 1995Q1..2026Q2, n 126 | U1 uc: F5 mortgage - PIBAR + delta_h - real-rent drift 0.0041/yr
+V9 extrapolative g: 40q trailing real house-price growth, uc floored at 0.5% in 0 of 126 sample quarters
+
+================ E1 (no HD_GAP) ================
+variant                       lambda  t full  t exCV   halfq       BIC  ADF gap  other
+V0 base                    n 126   -0.0119   -2.34   -2.22    58.1  -1016.28    -0.61  
+V1 + COVID dummies         n 126   -0.0116   -2.14   -2.22    59.4   -987.07    -0.61  
+V2 + linear trend          n 126   -0.0117   -1.37   -1.50    59.1  -1011.44    -0.57  anchor drift -0.08 %/yr (t -0.03) to the break/end
+                           ADF on the de-drifted gap (5% -2.89; a free trend would be -3.45)
+V3 + trend + COVID         n 126   -0.0140   -1.43   -1.50    49.0   -982.39    -1.10  anchor drift +0.81 %/yr (t 0.31) to the break/end
+                           ADF on the de-drifted gap (5% -2.89; a free trend would be -3.45)
+V4 broken trend @2004Q1    n 126   -0.0153   -2.26   -2.29    44.8  -1012.29    -1.07  anchor drift +4.36 %/yr (t 1.02) to the break/end
+V6 free uc loading         n 126   -0.0128   -2.42   -2.11    53.7  -1011.72    -0.34  implied uc loading b +0.61 (theory +1; t of b=1 restriction 0.43)
+V7 free uc + trend         n 126   -0.0241   -1.67   -1.49    28.4  -1007.53    -1.31  implied uc loading b +0.28 (theory +1; t of b=1 restriction 0.89); drift +1.73 %/yr
+                           ADF on the de-drifted gap (5% -2.89; a free trend would be -3.45)
+V8 + stamp duty            n 126   -0.0118   -2.43   -2.22    58.6  -1014.42    -0.61  stamp -8.8401 (t -1.52)
+V9 extrapolative g         n  93   -0.0004   -0.10   -0.21  1777.1   -736.59    -1.50  
+V5 broken trend @1998Q1 (srch) n 126   -0.0133   -2.61   -2.55    51.8  -1013.31    -1.94  anchor drift +26.06 %/yr (t 2.35) to the break/end
+
+================ E1h (with HD_GAP(-1)) ================
+variant                       lambda  t full  t exCV   halfq       BIC  ADF gap  other
+V0 base                    n 126   -0.0201   -3.26   -3.53    34.2  -1014.55    -0.61   | HD +0.44 (t 1.94)
+V1 + COVID dummies         n 126   -0.0229   -3.42   -3.53    30.0   -988.03    -0.61   | HD +0.59 (t 2.44)
+V2 + linear trend          n 126   -0.0142   -1.80   -1.83    48.3  -1012.30     0.40  anchor drift -4.04 %/yr (t -1.36) to the break/end | HD +0.78 (t 2.32)
+                           ADF on the de-drifted gap (5% -2.89; a free trend would be -3.45)
+V3 + trend + COVID         n 126   -0.0161   -1.74   -1.83    42.7   -986.24     0.41  anchor drift -4.13 %/yr (t -1.29) to the break/end | HD +0.99 (t 2.62)
+                           ADF on the de-drifted gap (5% -2.89; a free trend would be -3.45)
+V4 broken trend @2004Q1    n 126   -0.0210   -3.19   -3.67    32.6  -1009.87    -0.69  anchor drift +1.40 %/yr (t 0.46) to the break/end | HD +0.41 (t 1.75)
+V6 free uc loading         n 126   -0.0254   -3.53   -3.36    27.0  -1011.54    -0.37  implied uc loading b +0.46 (theory +1; t of b=1 restriction 1.19) | HD +0.58 (t 2.20)
+V7 free uc + trend         n 126   -0.0135   -0.76   -0.43    50.9  -1007.47     0.43  implied uc loading b +1.07 (theory +1; t of b=1 restriction -0.04); drift -4.47 %/yr | HD +0.79 (t 1.91)
+                           ADF on the de-drifted gap (5% -2.89; a free trend would be -3.45)
+V8 + stamp duty            n 126   -0.0188   -3.02   -3.53    36.5  -1011.86    -0.61  stamp -7.5242 (t -1.41) | HD +0.38 (t 1.70)
+V9 extrapolative g         n  93   -0.0010   -0.16   -0.66   712.4   -732.11    -1.50   | HD +0.07 (t 0.18)
+V5 broken trend @2016Q1 (srch) n 126   -0.0169   -2.68   -2.87    40.6  -1013.03    -0.29  anchor drift -4.21 %/yr (t -1.69) to the break/end | HD +0.82 (t 2.55)
+
+BC2V TIER0: DONE
