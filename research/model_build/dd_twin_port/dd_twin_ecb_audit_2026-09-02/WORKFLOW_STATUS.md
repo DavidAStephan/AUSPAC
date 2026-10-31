@@ -743,3 +743,11 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | BC2.R | the rent law's unit loading on construction prices (data: 0.072, t -30.9 against 1) | RULED | — | §1.-1094, §1.-1095 | 2026-10-31 | NOT BUILT (R392, the principal: "no"); the unit loading stays, disclosed (line 48). R393's asset-pricing test (BC2U Tier 0): P = R/uc identified on U1 (z t -2.34), slow EC; BC2V speed search (§1.-1095): tops out at 0.020-0.025/q; BC2.U (V0 E1h, theory loading imposed) recommended, not built |
 | BC2.U | house price = rent / user cost in the joint model (R393) | RULED | BCUL1 | §1.-1097, §1.-1099, §1.-1100 | 2026-11-01 | NOT LANDED (R396, the principal: "dont land"): BCUL1 D0 KILL on 8 long-run rows, all passing by T = 400; consumption per +100bp doubles and troughs at Q25-41; live tree reverted to 0b951ee2b478; R394 and R395 lapse |
 | BC3 | the Programme BC phase close (T3): close-tier battery, landing + PHASE examples, full comparator re-run, sweep | LANDED | BCC1 | §1.-1092 | 2026-10-31 | LANDED (phase close): BCC1 NO KILL on 0b951ee2b478; 18 example reports WALLS PASS, SCN PASS; comparator 38 batches/0 failed/198 cells VERDICT PASS; Glance v16; PROGRAMME BC CLOSED (BC2.R PARKED) |
+
+## Phase IOC — closing expenditure and value added in simulation (2026-11-01; plan research/model_build/programmes/io_closure_workflow_2026-11-01/WORKFLOW_IO_CLOSURE.md)
+
+| ID | Item | Status | Tag | Register | Date | Note |
+|---|---|---|---|---|---|---|
+| IOC0 | Tier 0: the bridge on the model's own rows (R397) | RULED | — | §1.-1101 | 2026-11-01 | DONE, no model change: non-market and tax close on their own; the account is content less Z plus inventories, FARM and DWC |
+| IOC1 | the exact market account, Check IOA (R397) | RULED | — | §1.-1101 | 2026-11-01 | DONE, no model change: remainder 1.3e-12 $bn on 7 arms, wall 1e-8, planted control fires; farm and dwelling rows stay named, the import weights go to their own measurement |
+| IOC2 | nominal closure: discrepancy share exogenous on the projection, nominal market value added the residual (R397) | OPEN | — | §1.-1101 | 2026-11-01 | Tier 0 first |

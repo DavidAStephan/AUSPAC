@@ -99,6 +99,7 @@ GUARDS=(
                              #    steady-state scalars from parity/rebase_calibration.txt, stamped with the MD5 of the model they
                              #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
                              #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
+  check_io_account           # IOA ⭐ ADDED 2026-11-01 (ROW IOC1, R397, register §1.-1101): the exact market account; AU_Q_NM is proved, not a plug
   check_sector_layer         # SEC ⭐ ADDED 2026-09-21 (multi-industry layer, registers §1.-510..-512): the five sector levels + the wedge
                              #    ADD UP to GDP, the nominal shares SUM TO ONE on three paths, every sector SCALES on a permanent
                              #    productivity shock, and the mining share RISES on a permanent terms-of-trade rise. Reads

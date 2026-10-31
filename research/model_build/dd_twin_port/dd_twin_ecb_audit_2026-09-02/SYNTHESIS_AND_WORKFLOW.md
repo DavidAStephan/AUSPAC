@@ -1470,3 +1470,7 @@ The principal ranks simulation properties first and forecasting performance last
 ## ADDENDUM A64 (2026-10-30) — PROGRAMME BC (PRIMA LESSONS) (register §1.-1087; plan research/model_build/programmes/prima_lessons_workflow_2026-10-30/WORKFLOW_PRIMA_LESSONS.md)
 
 Lessons from the Bank of Canada's Prima (SAP 2026-47), rulings R386–R391. Rows: **BC0** (Prima's exhibits as a no-band comparator family, §1.-1089); **BC1.1** (the rule in the (1−ρ)φ form, the Taylor principle a wall, §1.-1091); **BC1.2** (the rule's inflation measure, §1.-1090); **BC1.3** (ELB inside the rule — not built, R389); **BC2** (rents on persons per dwelling, stopped at its gate under R390, §1.-1090); **BC2.R** (the rent law's construction-price loading, filed for the principal, §1.-1090); **BC3** (the phase close, §1.-1092). Added 2026-10-31 under R393: **BC2.U** (house price = rent / user cost in the joint model, §1.-1097). **BC2.U** (house price = rent / user cost, R393) was built and tested on BCUL1, D0 KILL, and not landed (R396, §1.-1100).
+
+## ADDENDUM A65 (2026-11-01) — PROGRAMME IOC (CLOSING EXPENDITURE AND VALUE ADDED IN SIMULATION) (register §1.-1101; plan research/model_build/programmes/io_closure_workflow_2026-11-01/WORKFLOW_IO_CLOSURE.md)
+
+The principal's R397. Rows: **IOC0** (the bridge on the model's own rows), **IOC1** (the exact market account, Check IOA, no model change), **IOC2** (nominal closure).
