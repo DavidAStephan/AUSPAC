@@ -324,7 +324,7 @@ dbase.res_AU_W = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_W');
 % ---- ROW E1-w (register 1.-605): R89. The lag by OLS in the equation's form under dynamic homogeneity (anchor = prod = 1 - lag);
 % lambda_rw_lvl is CLOSED and held, as are kappa, the rw-gap and the spill legs. Classical s.e.; adopted iff |t| >= 1.96.
 dlw = @(r) log(dbase.AU_W(r).data) - log(dbase.AU_W(r-1).data);
-nomW = @(r) dbase.AU_PIBAR(r).data/100 + dbase.AU_PROD_LAB(r).data - dbase.AU_PROD_LAB(r-1).data;
+nomW = @(r) (pprod('pi_ss_au') + dbase.AU_PITAR_DEV(r).data)/100 + dbase.AU_PROD_LAB(r).data - dbase.AU_PROD_LAB(r-1).data;   % ROW WT
 impW = -pval('au_w_kappa')*dbase.AU_PV_U(rangeOLS).data/100 - pval('au_w_rw_gap')*(dbase.AU_RW_L(rangeOLS-1).data - dbase.AU_RW_L(rangeOLS-2).data) ...
        - pval('au_ecm_pac_w')*dbase.AU_RW_L(rangeOLS-1).data ...
        + pval('au_wage_mspill')*(log(dbase.AU_IB_M(rangeOLS).data) - log(dbase.AU_IB_M(rangeOLS-1).data) - pval('au_g_km')/100 - dbase.AU_DLN_KM(rangeOLS).data);
@@ -347,7 +347,7 @@ end
 % gamma_w*(pi_CPI(-1) - pibar)/100, re-estimated here every pilot by OLS in the same frame with lambda held (ex-2020Q1-2021Q4); adopted iff
 % positive and |t| >= 1.96, else ECB-BASE's 0.14. Homogeneity: au_w_anchor = 1 - lambda - gamma; au_w_prod_sr = 1 - lambda.
 lam_c = 0.14;
-xI = (100*(log(dbase.AU_PQ(rangeOLS-1).data) - log(dbase.AU_PQ(rangeOLS-2).data)) - dbase.AU_PIBAR(rangeOLS).data)/100;
+xI = (100*(log(dbase.AU_PQ(rangeOLS-1).data) - log(dbase.AU_PQ(rangeOLS-2).data)) - pprod('pi_ss_au') - dbase.AU_PITAR_DEV(rangeOLS).data)/100;   % ROW WT
 yI = dlw(rangeOLS) - nomW(rangeOLS) - impW - lam_c*(dlw(rangeOLS-1) - nomW(rangeOLS));
 kI = isfinite(yI) & isfinite(xI) & ~covW(:);
 gI = xI(kI) \ yI(kI); eI = yI(kI) - xI(kI)*gI; tI = gI / sqrt(((eI'*eI)/(nnz(kI) - 1))/(xI(kI)'*xI(kI)));

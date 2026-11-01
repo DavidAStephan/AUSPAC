@@ -877,7 +877,7 @@ model;
   // ⛔ Its belief and live forms DIFFER by design: production's live pibar_au (au_pac.mod:2335)
   // additionally loads omega_pibar*pi_au(-1); the companion's does not (belief_core_eqns.inc).
   [name='AU_PIW_LIVE', rename='AU_PIW_tmp->AU_PIW_GAP']
-  AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_LAB)) - AU_PIBAR + res_AU_PIW_GAP;   // ROW 11.26: production's dln_ulc nets dln_lambdaN
+  AU_PIW_tmp = 100*(diff(log(AU_W)) - diff(AU_PROD_LAB)) - (au_piss_au + AU_PITAR_DEV) + res_AU_PIW_GAP;   // ROW 11.26: production's dln_ulc nets dln_lambdaN
 
   // Perceived law of the real rate gap.
 

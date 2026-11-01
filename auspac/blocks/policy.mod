@@ -97,7 +97,7 @@
 // register §5.47 ruled that Fisher wiring "not worth doing", so porting it would be
 // porting a wiring production ruled against.
 
-var AU_I_GAP AU_I_GAP_LAG AU_PIBAR AU_PI_GAP AU_PITAR_EFF;   // ROW N3.4
+var AU_I_GAP AU_I_GAP_LAG AU_PIBAR AU_PI_GAP AU_PI_GAP_TAR AU_PITAR_EFF;   // ROW N3.4
 
 varexo
 AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
@@ -148,6 +148,9 @@ model;
 
   // ROW N3.4: the PERCEIVED target deviation -- the announced target filtered at the anchor's OWN speed. RESIDUAL-FREE and zero on
   // every baseline. Read by every nominal rate LEVEL (financial, fiscal, dwelling); the price-level paths keep AU_PITAR_DEV itself.
+  [name='AU_PI_GAP_TAR']
+  AU_PI_GAP_TAR = 100*diff(log(AU_PQ)) - au_pi_ss - AU_PITAR_DEV;   // ROW WT: read by the rule alone
+
   [name='AU_PITAR_EFF']
   AU_PITAR_EFF = au_lambda_pibar*AU_PITAR_EFF(-1) + (1 - au_lambda_pibar)*AU_PITAR_DEV;
 
@@ -160,7 +163,7 @@ model;
   // a plus sign and is expected to come out negative.
   [name='AU_I_GAP_RULE']
   AU_I_GAP = au_taylor_rho*AU_I_GAP(-1)
-           + au_taylor_pi_r*AU_PI_GAP(-1)
+           + au_taylor_pi_r*AU_PI_GAP_TAR(-1)   // ROW WT: reads the target path, not the belief AU_PIBAR
            + au_taylor_u_r*AU_U_GAP(-1)
            + res_AU_I_GAP;
 

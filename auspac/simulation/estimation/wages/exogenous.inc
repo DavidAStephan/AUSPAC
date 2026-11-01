@@ -4,7 +4,7 @@ varexo
 	AU_G_GAP
 	AU_IB_M
 	AU_I_GAP
-	AU_PIBAR
+	AU_PITAR_DEV
 	AU_PI_GAP
 	AU_PI_M
 	AU_PQ

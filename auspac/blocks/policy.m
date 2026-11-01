@@ -81,6 +81,7 @@ if isfolder(sprintf('%s/policy', pwd())), rmdir('policy', 's'); end
 dynare('policy', 'nopreprocessoroutput', 'notime')
 
 % ---- NATIVE OLS first: re-derived from data, never remembered ------------------------
+dbase.AU_PI_GAP_TAR = dseries(dbase.AU_PI_GAP.data + dbase.AU_PIBAR.data - pprod('pi_ss_au') - dbase.AU_PITAR_DEV.data, dbase.dates(1), 'AU_PI_GAP_TAR');   % ROW WT
 dyn_ols(dbase, {}, {'AU_I_GAP_RULE'}, {}, ...
         {{'au_taylor_rho', 'au_taylor_pi_r', 'au_taylor_u_r'}}, rangeOLS);
 
@@ -110,7 +111,7 @@ nat_beta  = -nat_u_r / (1 - nat_rho);   % sign flipped so it is comparable with 
 u_fix = port.au_taylor_u_r;
 anc_pol = port;   % ROW DB2.2: the ported rule coefficients BEFORE any R89 adoption, the anchors of the tests below
 yc = dbase.AU_I_GAP(rangeOLS).data - u_fix*dbase.AU_U_GAP(rangeOLS-1).data;
-Xc = [dbase.AU_I_GAP(rangeOLS-1).data, dbase.AU_PI_GAP(rangeOLS-1).data];
+Xc = [dbase.AU_I_GAP(rangeOLS-1).data, dbase.AU_PI_GAP_TAR(rangeOLS-1).data];   % ROW WT
 kc = isfinite(yc) & all(isfinite(Xc), 2); yc = yc(kc); Xc = Xc(kc, :);
 bc = Xc \ yc; ecr = yc - Xc*bc; s2c = (ecr'*ecr)/(numel(yc) - 2); tc = bc ./ sqrt(diag(s2c*inv(Xc'*Xc)));
 assert(numel(yc) > 40 && all(isfinite(tc)), 'policy ROW E1-pol: the conditional OLS did not return');
@@ -310,7 +311,7 @@ if ~taylor_ok   % ⭐ R387 (BC1.1): a rule below the Taylor principle stops the 
     error('policy R387: the long-run inflation response pi_r/(1-rho) = %.4f is not above 1 (the Taylor principle; register §1.-1087)', pi_r/(1 - rho));
 end
 cherrypick('policy', fullfile('..', 'simulation', 'estimation', 'policy'), ...
-    {'AU_I_GAP_RULE', 'AU_I_GAP_LAG', 'AU_PIBAR', 'AU_PI_GAP', 'AU_PITAR_EFF'}, false);   % ROW N3.4
+    {'AU_I_GAP_RULE', 'AU_I_GAP_LAG', 'AU_PIBAR', 'AU_PI_GAP', 'AU_PI_GAP_TAR', 'AU_PITAR_EFF'}, false);   % ROW N3.4
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 

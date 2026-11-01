@@ -1480,3 +1480,7 @@ The principal's R397. Rows: **IOC0** (the bridge on the model's own rows), **IOC
 ## ADDENDUM A66 (2026-11-01) — ROW PT1 (THE DEFLATOR LAWS READ THE TARGET PATH) (register §1.-1103..-1106)
 
 The principal's R398, from the Tier 0 on why GDP(E) and value added parted on the trend-inflation arm. Rows: **PT0** (Tier 0 across the six legs), **PT0G** (the government leg's history), **PT1** (the laws read the target). Row PT1 LANDED on PTL1, record c4a538696e9d, Amendment 57; a T3 close is owed.
+
+## ADDENDUM A67 (2026-11-02) — ROW WT (THE WAGE ANCHOR, THE WAGE GAP AND THE RULE READ THE TARGET PATH) (register §1.-1107..-1111)
+
+The principal's R401, from the Tier 0 on why R0 unemployment does not track GDP and the test of the wage reading the target (R399, R400). Row **WT** LANDED on WTL1, record 1ba018de13bb, Amendment 58, and the one T3 close over IOC2, PT1 and WT is discharged.

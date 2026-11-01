@@ -40,6 +40,7 @@ $b^G_t$, $w^G_t$ & \texttt{AU\_B\_G}, \texttt{AU\_W\_G\_GAP} & Government net le
 $Y_t$, $Y^n_t$ & \texttt{AU\_YER}, \texttt{AU\_YEN} & Real and nominal GDP \\
 $i_t$ & \texttt{AU\_I\_GAP} & Policy-rate gap (per cent per quarter) \\
 $\pi_t$, $\trend{\pi}_t$, $\gap{\pi}_t$ & $100\Delta\ln$\texttt{AU\_PQ}, \texttt{AU\_PIBAR}, \texttt{AU\_PI\_GAP} & Headline CPI inflation; its anchor; the gap \\
+$\gap{\pi}^{tar}_t$ & \texttt{AU\_PI\_GAP\_TAR} & Inflation gap against the target path (the rule reads it) \\
 $u_t$ & \texttt{AU\_U\_GAP} & Unemployment gap (percentage points) \\
 $\pi^{tar}_t$, $\pi^{e\!f\!f}_t$ & \texttt{AU\_PITAR\_DEV}, \texttt{AU\_PITAR\_EFF} & Inflation-target deviation; its smoothed effective value \\
 $\trend{\imath}_t$, $i^{au}_t$ & \texttt{AU\_IBAR}, \texttt{AU\_I\_AU} & Nominal neutral anchor; the policy-rate level \\
@@ -249,14 +250,15 @@ unemployment gap, the MARTIN convention of leaning against unemployment rather t
 \citep{cusbert2018martin}:
 \begin{equation}
   \label{eq:dd_fiscal_monetary_taylor}
-  i_t \;=\; \rho_i\,i_{t-1} \;+\; \phi_\pi\,\gap{\pi}_{t-1} \;+\; \phi_u\,u_{t-1} \;+\; \varepsilon^i_t ,
+  i_t \;=\; \rho_i\,i_{t-1} \;+\; \phi_\pi\,\gap{\pi}^{tar}_{t-1} \;+\; \phi_u\,u_{t-1} \;+\; \varepsilon^i_t ,
 \end{equation}
-with $\rho_i$ = \texttt{au\_taylor\_rho} $=0.92$ (calibrated, ruling R384; the Australian estimate is $0.9615$, whose rate path kept consumption near its trough for a decade), $\phi_\pi$ = \texttt{au\_taylor\_pi\_r} $=0.0865$
-(re-derived so that the long-run inflation response $\phi_\pi/(1-\rho_i)=1.08$ is the estimate's; smoothing $0.85$ alone, ruling R376, had left it at $0.28$, below one)
+with $\rho_i$ = \texttt{au\_taylor\_rho} $=0.92$ (calibrated, ruling R384; the Australian estimate is $0.9600$, and the estimate that drew the ruling $0.9615$, whose rate path kept consumption near its trough for a decade), $\phi_\pi$ = \texttt{au\_taylor\_pi\_r} $=0.0815$
+(re-derived so that the long-run inflation response $\phi_\pi/(1-\rho_i)=1.02$ is the estimate's; smoothing $0.85$ alone, ruling R376, had left it at $0.28$, below one)
 and $\phi_u$ = \texttt{au\_taylor\_u\_r} $=-0.0273$.  The slack leg is written with a plus sign so that
 its negative coefficient is visible; a rise in unemployment lowers the rate.  The inflation gap is
-headline CPI inflation less the adaptive anchor of equation~\eqref{eq:dd_fiscal_monetary_pibar},
-$\gap{\pi}_t = \pi_t - \trend{\pi}_t$, and the level of the policy rate adds the gap to the effective
+headline CPI inflation less the target path, $\gap{\pi}^{tar}_t = \pi_t - \pi^{ss} - \pi^{tar}_t$ (\texttt{AU\_PI\_GAP\_TAR}), since row WT (ruling R401), so a shock to
+the perceived anchor of equation~\eqref{eq:dd_fiscal_monetary_pibar} is not answered by the rule; the gap against that anchor,
+$\gap{\pi}_t = \pi_t - \trend{\pi}_t$, stays for its other readers (consumption, the exchange rate, dwellings and the price target).  The history does not separate the two gaps (Diebold--Mariano $t = -0.77$, register \S1.-1108).  The level of the policy rate adds the gap to the effective
 target deviation and a slow-moving nominal neutral anchor,
 \begin{equation}
   \label{eq:dd_fiscal_monetary_iau}
@@ -267,21 +269,21 @@ where $i_{ss}$ = \texttt{au\_iss\_dom} $=1.0491$ per cent per quarter and $\tren
 with its own shock.
 
 \paragraph{Provenance.}  The smoothing and inflation coefficients are estimated on Australian data by OLS
-over 1995Q1--2026Q2 ($T=126$), conditional on the unemployment weight ($t=59.64$ and $t=3.13$), and adopted
+over 1995Q1--2026Q2 ($T=126$), conditional on the unemployment weight ($t=59.38$ and $t=3.07$), and adopted
 under the project's significance rule.\footnote{Rule R89 ($|t|\ge1.96$); row E1-pol of the policy block
 report.}  The unemployment weight is carried from the reference's structural rule,
 $\phi_u = -(1-\lambda_i)\beta_u$ with its smoothing $\lambda_i = 0.9576$ and slack response $\beta_u = 0.644$,
 and is one of the model's calibrated legs.  The anchor tests set a free fit against the reference's values.
-The free smoothing, 0.9611 (s.e.\ 0.018), does not distinguish the reference's 0.9576 ($t=+0.20$); the free
-inflation weight, 0.0423 (s.e.\ 0.0138), rejects the reference's reduced-form 0.0127 ($t=+2.14$), so the
+The free smoothing, 0.9600 (s.e.\ 0.018), does not distinguish the reference's 0.9576 ($t=+0.14$); the free
+inflation weight, 0.0419 (s.e.\ 0.0139), rejects the reference's reduced-form 0.0127 ($t=+2.10$), so the
 Australian data want a stronger inflation response than the reference carried; the free unemployment
-weight, $-0.0226$ (s.e.\ 0.0137), does not distinguish the carried $-0.0273$ ($t=+0.35$).  Since row SP.M9 the
+weight, $-0.0218$ (s.e.\ 0.0139), does not distinguish the carried $-0.0273$ ($t=+0.39$).  Since row SP.M9 the
 rule is estimated on the observed unemployment gap (it was the labour-accounting identity's gap).
 
 \paragraph{Long-run properties.}  At these values the rule's long-run response to a sustained
-inflation gap is $\phi_\pi/(1-\rho_i) \approx 1.08$, just above one (0.80 before row SP.M9), and to a sustained
-unemployment gap $\phi_u/(1-\rho_i)\approx-0.71$ (per cent per quarter per percentage point of unemployment, about
-$-2.8$ percentage points at an annual rate).  Both legs read last quarter's gaps, so the rate does not
+inflation gap is $\phi_\pi/(1-\rho_i) \approx 1.02$, just above one (1.08 on the gap against the anchor; the Australian data cannot tell either from one, disclosure 33; the pilot stops if a calibration takes it to one or below, ruling R387), and to a sustained
+unemployment gap $\phi_u/(1-\rho_i)\approx-0.34$ (per cent per quarter per percentage point of unemployment, about
+$-1.4$ percentage points at an annual rate).  Both legs read last quarter's gaps, so the rate does not
 move in the impact quarter of a non-rate shock (disclosure 19).  The rule carries no neutral-rate term:
 $\trend{\imath}_t$ does not respond to the economy, so a permanent demand shock is met by a permanently
 positive rate gap and leaves a small permanent output gap (disclosure 7).  Nominal stability does not rest on that
@@ -421,11 +423,11 @@ evidence, not requirements: a response outside one is re-verified and disclosed,
 Response & Class band & R0 & MCE & HY \\
 \midrule
 \multicolumn{5}{l}{\emph{Policy rate $+100$\,bp for one quarter}} \\
-GDP (\%) & $-0.68$ to $-0.15$ & $-0.27$ & $-0.25$ & $-0.28$ \\
+GDP (\%) & $-0.68$ to $-0.15$ & $-0.27$ & $-0.24$ & $-0.28$ \\
 Unemployment rate (pp) & $0.11$ to $0.22$ & $+0.07$ & $+0.11$ & $+0.07$ \\
 CPI inflation, year-ended (pp) & $-0.157$ to $-0.054$ & $-0.10$ & $-0.10$ & $-0.10$ \\
 Ten-year yield (pp) & $0.11$ to $0.28$ & $+0.21$ & $+0.27$ & $+0.28$ \\
-Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.58$ & $-0.60$ \\
+Real exchange rate (\%) & $-2.4$ to $-0.4$ & $-0.50$ & $-0.57$ & $-0.60$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Government consumption $+1$ per cent of GDP}} \\
 GDP (\%) & $0.86$ to $1.24$ & $+1.25$ & $+1.29$ & $+1.25$ \\
@@ -434,10 +436,10 @@ Consumption (\%) & $-0.75$ to $-0.24$ & $+0.32$ & $+0.47$ & $+0.32$ \\
 Business investment (\%) & $0.58$ to $1.32$ & $+0.81$ & $+0.84$ & $+0.79$ \\
 CPI inflation, year-ended (pp) & $0.147$ to $0.445$ & $+0.25$ & $+0.25$ & $+0.23$ \\
 Policy rate, annual (pp) & $0.22$ to $0.28$ & $+0.25$ & $+0.32$ & $+0.24$ \\
-Ten-year yield (pp) & none & $+0.00$ & $+0.13$ & $+0.07$ \\
+Ten-year yield (pp) & none & $+0.00$ & $+0.13$ & $+0.08$ \\
 \midrule
 \multicolumn{5}{l}{\emph{Term premium $+100$\,bp}} \\
-GDP (\%) & none & $-0.03$ & $-0.08$ & $-0.03$ \\
+GDP (\%) & none & $-0.03$ & $-0.08$ & $-0.02$ \\
 Business investment (\%) & none & $-0.22$ & $-0.59$ & $-0.22$ \\
 \bottomrule
 \end{tabular}

@@ -1,5 +1,5 @@
 AUSPAC policy block — THE TAYLOR RULE, FIDELITY-PORTED (register §1.-79; rule P54)
-run stamp: 2026-11-01 13:13:25
+run stamp: 2026-11-01 20:56:43
 estimation range 1995Q1..2026Q2 (DERIVED — AU_U_GAP ends a quarter before the panel)
 
 === WHAT THIS BLOCK IS, AND WHAT P54 CHANGED ========================
@@ -37,23 +37,23 @@ and beta_u ports at face value. AU_PI_GAP and pi_au_gap are both %/q. [stated]
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
 THE LIVE VALUES. Production's compiled constants, re-expressed in AUSPAC's
 algebraically identical reduced form:
-  au_taylor_rho            = +0.9200000000   <- CALIBRATED 0.92 (R384, §1.-1084; the estimate 0.9615 overridden; pi_r re-derived, u_r unchanged)
-  au_taylor_pi_r           = +0.0864805511   <- RE-DERIVED (R384, §1.-1084): the estimate 0.041623 x (1-0.92)/(1-0.9615), the long-run inflation response 1.0810 held
+  au_taylor_rho            = +0.9200000000   <- CALIBRATED 0.92 (R384, §1.-1084; the estimate 0.9600 overridden; pi_r re-derived, u_r unchanged)
+  au_taylor_pi_r           = +0.0815412048   <- RE-DERIVED (R384, §1.-1084): the estimate 0.040731 x (1-0.92)/(1-0.9600), the long-run inflation response 1.0193 held
   au_taylor_u_r            = -0.0273056000   <- -(1-lambda_i)*beta_u
 THE RULE IN PRIMA's (1-rho) FORM (BC1.1, R386/R387; printed without "=" -- long-run responses, not parameters):
-  i_gap = rho*i_gap(-1) + (1-rho)*(phi_pi*pi_gap(-1) + phi_u*u_gap(-1)):  phi_pi +1.081007, phi_u -0.341320
-  the estimate's phi_pi +1.081007 (s.e. 0.559947, delta method on the conditional OLS), t against 1: +0.14
+  i_gap = rho*i_gap(-1) + (1-rho)*(phi_pi*pi_gap(-1) + phi_u*u_gap(-1)):  phi_pi +1.019265, phi_u -0.341320
+  the estimate's phi_pi +1.019265 (s.e. 0.512538, delta method on the conditional OLS), t against 1: +0.04
 production's own three, READ (printed without "=" — they are not auspac
 parameters and must not be read as a provenance claim about one):
   lambda_i     (au_pac.mod:2291)   +0.9576000000
   alpha_i_live (au_pac.mod:1176)   +0.3001000000
   beta_u       (au_pac.mod:1179)   +0.6440000000
   PORT LANDED (live values equal the port struct to 1e-12; rho and pi_r per ROW E1-pol) : true
-CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.961496 (t 59.64), pi_r +0.041623 (t 3.13), T 126
+CONDITIONAL OLS (ROW E1-pol) -- u-weight held at -0.027306: rho +0.960038 (t 59.38), pi_r +0.040731 (t 3.07), T 126
 
-  ANCHOR TEST au_taylor_rho          native +0.961140  s.e. 0.017597  anchor +0.957600  t vs anchor  +0.20  T 126 (1995Q1..2026Q2; native OLS (dyn_ols); anchor: production lambda_i) -> not distinguishable from the anchor
-  ANCHOR TEST au_taylor_pi_r         native +0.042342  s.e. 0.013847  anchor +0.012724  t vs anchor  +2.14  T 126 (1995Q1..2026Q2; native OLS; anchor: (1-lambda_i)*alpha_i_live) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_taylor_u_r          native -0.022551  s.e. 0.013734  anchor -0.027306  t vs anchor  +0.35  T 126 (1995Q1..2026Q2; native OLS; anchor: the ported unemployment weight) -> not distinguishable from the anchor
+  ANCHOR TEST au_taylor_rho          native +0.960045  s.e. 0.017570  anchor +0.957600  t vs anchor  +0.14  T 126 (1995Q1..2026Q2; native OLS (dyn_ols); anchor: production lambda_i) -> not distinguishable from the anchor
+  ANCHOR TEST au_taylor_pi_r         native +0.041934  s.e. 0.013924  anchor +0.012724  t vs anchor  +2.10  T 126 (1995Q1..2026Q2; native OLS; anchor: (1-lambda_i)*alpha_i_live) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_taylor_u_r          native -0.021843  s.e. 0.013869  anchor -0.027306  t vs anchor  +0.39  T 126 (1995Q1..2026Q2; native OLS; anchor: the ported unemployment weight) -> not distinguishable from the anchor
 THE NOMINAL ANCHOR, also READ (au_pac.mod:2335). ⚠ These three were TYPED
 LITERALS in policy.mod while build_dbase.m read the same three from
 model_object.json to build the AU_PIBAR SERIES — two copies of one constant,
@@ -82,16 +82,16 @@ auspac_model_object.json — which the seal cycle re-exports, so by the next run
 "archive" is the PORTED value (visible today in consumption_block_report.txt,
 whose ARCHIVED NATIVE au_ecm_pac_consumption is byte-identical to its PORTED one).
 Reduced form (dyn_ols is linear in parameters and (1-rho)*alpha is not):
-  au_taylor_rho    native  +0.9611395657  (s.e. 0.017597)
-  au_taylor_pi_r   native  +0.0423421942  (s.e. 0.013847)
-  au_taylor_u_r    native  -0.0225506894  (s.e. 0.013734)
-  R2               native  0.966363
+  au_taylor_rho    native  +0.9600452240  (s.e. 0.017570)
+  au_taylor_pi_r   native  +0.0419342436  (s.e. 0.013924)
+  au_taylor_u_r    native  -0.0218429277  (s.e. 0.013869)
+  R2               native  0.966291
 STRUCTURAL long-run coefficients of the native fit, against what SHIPS:
-  smoothing   rho     native +0.961140   ->  PORTED +0.920000
-  inflation   alpha   native +1.089597   ->  PORTED +0.300100   (x0.275)
-  slack       beta_u  native +0.580299   ->  PORTED +0.644000   (x1.110)
-  ⚠ The native fit's inflation response is 3.63x production's and its slack
-    response 0.90x. Under §1.-136 these are COMPARATORS, and the re-estimation
+  smoothing   rho     native +0.960045   ->  PORTED +0.920000
+  inflation   alpha   native +1.049543   ->  PORTED +0.300100   (x0.286)
+  slack       beta_u  native +0.546691   ->  PORTED +0.644000   (x1.178)
+  ⚠ The native fit's inflation response is 3.50x production's and its slack
+    response 0.85x. Under §1.-136 these are COMPARATORS, and the re-estimation
     phase — not this port — is where they are re-litigated against the
     recreated baseline. A number outside a comparator obliges re-verification
     and disclosure, never tuning (ruled 2026-08-18).
@@ -103,7 +103,7 @@ WALLS (asserted on the LIVE values, before anything downstream reads the rule):
   value cannot be disguised by the parameter's name (the fx_ok lesson, ported
   to a new leg) : true
   STABILITY: |rho| < 1 : true
-  TAYLOR PRINCIPLE (R387, BC1.1): the long-run inflation response pi_r/(1-rho) 1.0810 > 1 : true
+  TAYLOR PRINCIPLE (R387, BC1.1): the long-run inflation response pi_r/(1-rho) 1.0193 > 1 : true
   PORT LANDED : true
 
 DISCLOSED: the BELIEF companions are untouched. consumption.mod and its kin

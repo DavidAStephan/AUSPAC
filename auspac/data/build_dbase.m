@@ -848,7 +848,7 @@ AU_EFF_L   = lEbar;                                                      % log t
 % input is NaN. [superseded 2026-10-27, row SP.DN4] 100*dlog(AU_W) less its sample mean (above). The COVID trend steps in AU_PROD_LAB (-3.49 / +5.08 / -1.37 %/q) are in the data.
 if ~strcmp(getenv('AUSPAC_DN4_PIW_GAP'), '0')
     dn4_pl = AU_EFF_L + AU_LSUP_L - AU_NSUP_L;
-    AU_PIW_GAP = [NaN; 100*(diff(log(AU_W)) - diff(dn4_pl))] - AU_PIBAR;
+    AU_PIW_GAP = [NaN; 100*(diff(log(AU_W)) - diff(dn4_pl))] - pi_ss_au; AU_PIW_GAP(~isfinite(AU_PIBAR)) = NaN;   % ROW WT: nets the target; AU_PITAR_DEV is zero on history
     dn4_f = isfinite(AU_PIW_GAP);
     assert(nnz(dn4_f) > auspac_min_obs(100), 'build_dbase ROW SP.DN4: the wage-gap law covers only %d quarters', nnz(dn4_f));
     fprintf('build_dbase ROW SP.DN4: AU_PIW_GAP = 100*(dlog AU_W - d AU_PROD_LAB) - AU_PIBAR on the data -- %d quarters, mean %+.4f sd %.4f %%/q (the demeaned form had sd %.4f)\n', ...

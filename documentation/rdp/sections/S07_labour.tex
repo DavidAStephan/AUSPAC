@@ -15,7 +15,7 @@ from trend market hours and a cyclical labour requirement, hours per worker foll
 total hours divided by hours per worker (row SP.C of the development record, ruling R212). Employment in the non-market, mining and
 agricultural industries follows those industries' output. The
 nominal wage is set by a backward-looking Phillips curve in the slack form of ECB-MC \citep{angelini2025ecbmc}, anchored to the
-inflation anchor and trend productivity and error-correcting on the real-wage level. The shell turns employment into unemployment
+inflation-target path and trend productivity and error-correcting on the real-wage level. The shell turns employment into unemployment
 through an exact labour-accounting identity against the NAIRU and a cyclical participation margin, so the unemployment gap that
 drives wages and the policy rule is the residual of the employment block, as in FR-BDF \citep{dubois2026frbdf}. Trend labour
 supply, the NAIRU path and potential output belong to the supply block (Section~\ref{sec:dd_supply}); this section takes them as
@@ -50,7 +50,7 @@ $\tilde{u}_t$, $u_t$ & \texttt{AU\_U\_GAP}, \texttt{AU\_U} & unemployment gap an
 $\trend{u}_t$ & \texttt{AU\_UBAR\_EFF} & effective NAIRU (per cent) \\
 $\gap{l}_t$ & \texttt{AU\_LFP\_GAP} & cyclical participation gap (fraction) \\
 $W_t$ & \texttt{AU\_W} & compensation per employee (level; COE over employees and incorporated owner-managers) \\
-$\trend{\pi}_t$ & \texttt{AU\_PIBAR} & inflation anchor (per cent per quarter) \\
+$\pi^{ss}+\pi^{tar}_t$ & \texttt{au\_pi\_ss}, \texttt{AU\_PITAR\_DEV} & inflation-target path (per cent per quarter) \\
 $\mathit{prod}_t$ & \texttt{AU\_PROD\_LAB} & trend labour productivity (log) \\
 \bottomrule
 \end{tabular}
@@ -261,11 +261,11 @@ hours-per-worker equation of the market employment subsection, and market heads 
 \paragraph{The wage Phillips curve.}
 The wage block is not a PAC host. The reference's wage equation is a backward Phillips curve with no forward expectation and no
 growth-neutrality term, and the model keeps that architecture term for term: a PAC encoding of it diverged the perfect-foresight
-seed at the reference's lag, and the price block's anchor netting needs this block's indexation to the inflation anchor. Nominal
+seed at the reference's lag, and the price block's anchor netting needs this block's indexation to the inflation-target path. Nominal
 wage growth is
 \begin{equation}
 \begin{aligned}
-\Delta\ln W_t = {} & \lambda_w\,\Delta\ln W_{t-1} + \gamma_w\,\frac{\pi^{C}_{t-1}}{100} + (1-\lambda_w-\gamma_w)\,\frac{\trend{\pi}_t}{100} + (1-\lambda_w)\,\Delta\mathit{prod}_t
+\Delta\ln W_t = {} & \lambda_w\,\Delta\ln W_{t-1} + \gamma_w\,\frac{\pi^{C}_{t-1}}{100} + (1-\lambda_w-\gamma_w)\,\frac{\pi^{ss}+\pi^{tar}_t}{100} + (1-\lambda_w)\,\Delta\mathit{prod}_t
   - \frac{\kappa_w(1-\beta_w)}{100}\cdot\frac{\tilde{u}_{t-1}}{100} \\
 & - \lambda_{rw}\,\Delta\mathit{rw}_{t-1} - \lambda_{rw,lvl}\,\mathit{rw}_{t-1}
   + \kappa_{ms}\Bigl(\Delta\ln I^{B,\secm}_t - \frac{g_{km}}{100} - \Delta k^{\secm}_t\Bigr) + \varepsilon^{w}_t ,
@@ -276,7 +276,7 @@ wage growth is
 \mathit{rw}_t = \ln W_t - \ln P^{Q,\secnm}_t - \mathit{prod}_t - c_w - \mathit{rw}^{reb}_t .
 \label{eq:dd_labour_rw}
 \end{equation}
-In the Dynare text the slack enters as $\kappa_w\,\texttt{AU\_PV\_U}/100$ with $\texttt{AU\_PV\_U} = (1-\beta_w)\,\tilde{u}_{t-1}/100$;
+The anchor leg reads the target path, not perceived trend inflation $\trend{\pi}_t$, since row WT (ruling R401): a shock to the belief has no cost behind it, so it no longer moves wages, and a rise in the target reaches wages at once (disclosure 26). The history does not choose between the two readings: on $\trend{\pi}_t$ the wage loads $+1.24$ (s.e.\ 1.69), and the Reserve Bank's survey measures of expectations load no better (\S1.-1109 of the register). In the Dynare text the slack enters as $\kappa_w\,\texttt{AU\_PV\_U}/100$ with $\texttt{AU\_PV\_U} = (1-\beta_w)\,\tilde{u}_{t-1}/100$;
 both bridges are visible, since the left-hand side is a fraction and the gap is in percentage points. Here $\pi^{C}_{t-1} = 100\,\Delta\ln P^{C}_{t-1}$ is last quarter's
 consumer-price inflation (the CPI, ABS 6401). The price weights $\lambda_w$, $\gamma_w$ and $1-\lambda_w-\gamma_w$ sum to one and the weight on trend
 productivity is $1-\lambda_w$ (dynamic homogeneity). The indexation leg is ECB-BASE's ($\delta = 0.14$ on consumer prices) and FR-BDF 2026's
@@ -308,9 +308,9 @@ value but is not its source.
 \paragraph{Provenance.}
 The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.14$ is CALIBRATED at ECB-BASE's value (row SP.W1, ruling R276). Estimated on Australian data
 by OLS in the equation's own form under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2
-excluding 2020Q1--2021Q4 (one free dummy per quarter; $T = 118$), it is 0.062 ($t = 0.78$) on compensation per employee (0.142, $t = 1.72$,
-per employed person), short of the R89 rule's threshold ($|t| \geq 1.96$), and it rejects the reference's 0.498 ($t = -5.45$). The indexation weight
-$\gamma_w$ (\texttt{au\_w\_index}) is estimated in the same frame with $\lambda_w$ held, at 0.17 ($t = 1.42$); by the rule fixed before the run it is CALIBRATED at ECB-BASE's 0.14, which the estimate
+excluding 2020Q1--2021Q4 (one free dummy per quarter; $T = 118$), it is 0.062 ($t = 0.77$) on compensation per employee (0.142, $t = 1.72$,
+per employed person, measured before row WT), short of the R89 rule's threshold ($|t| \geq 1.96$), and it rejects the reference's 0.498 ($t = -5.33$). The indexation weight
+$\gamma_w$ (\texttt{au\_w\_index}) is estimated in the same frame with $\lambda_w$ held, at 0.20 ($t = 1.70$); by the rule fixed before the run it is CALIBRATED at ECB-BASE's 0.14, which the estimate
 does not reject. The anchor weight \texttt{au\_w\_anchor} $= 0.72$ and the productivity weight \texttt{au\_w\_prod\_sr} $= 0.86$ are derived from them.
 With the leg the wage host's dominant root is 0.94 (0.87 before). The slack coefficient
 \texttt{au\_w\_kappa} $= 289.8781$ is ported; in the reference it is itself a calibrated, disclosed transform of a slope the

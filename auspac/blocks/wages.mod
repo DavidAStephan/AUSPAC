@@ -105,7 +105,7 @@ AU_YHAT_US
 AU_PI_M
 AU_DPCOM
 AU_PROD_LAB   // ROW 11.26 (R63): [superseded] AU_PROD_TR, trend output per head incl. capital deepening
-AU_PIBAR
+AU_PITAR_DEV
 AU_PQ      // ROW SP.W1 (R276): the CPI, read by the indexation leg
 AU_IB_M
 AU_DLN_KM
@@ -246,7 +246,7 @@ model;
   // pac_expectation, no growth-neutrality correction — production has neither.
   [name='AU_WAGE_PC']
   diff(log(AU_W)) = au_w_pac_L1*diff(log(AU_W(-1)))
-  + au_w_anchor*AU_PIBAR/100
+  + au_w_anchor*(au_pi_ss + AU_PITAR_DEV)/100   // ROW WT: reads the target path, not the belief AU_PIBAR
   + au_w_index*diff(log(AU_PQ(-1)))   // ⭐ ROW SP.W1 (R276, §1.-909): CPI indexation gamma*(pi_CPI(-1))/100 with au_w_anchor = 1-lambda-gamma (homogeneity)
   + au_w_prod_sr*diff(AU_PROD_LAB)   // ROW 11.26: production's (1-lambda_w)*dln_prod on the LABOUR-AUGMENTING trend
   - au_w_kappa*(AU_PV_U/100)

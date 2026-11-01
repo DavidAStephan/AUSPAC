@@ -1,0 +1,79 @@
+WT CHAIN START 11-01 20:42:21 | live blob c4a538696e9d291342b3b898e9c3ddd8de6bc5ee | swap total = 4096.00M  used = 2661.31M  free = 1434.69M  (encrypted)
+apply_WT: wage anchor, wage gap, rule
+live joint blob 1ba018de13bbfec3e8a9359a527d65abba7f237d
+model_facts: FRESH  mod_sha1=1ba018de13bbfec3e8a9359a527d65abba7f237d  generated=2026-11-01T20:46:53  head=c3d1aef
+  S5 PASS: MUP 0.0193156628861, terminal market demand gap x100 +0.003446
+CHECK RC: PASS -- calibration fresh (model md5 9e298803a413 = mod_sha1 1ba018de13bb, 2026-11-01 20:50:06): YUP -0.0866733528062, NADD -0.000326321909615; terminal AU_Y_GAP +0.000074 %, AU_U_GAP -0.001254 pp
+CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model 1ba018de13bb
+---- 20:56:28 CLOSE-TIER BATTERY WTL1 | swap total = 5120.00M  used = 3863.50M  free = 1256.50M  (encrypted)
+BATTERY KEY cb10b938912cd6b9bb545674066b1e7027cf91d4 (265 files; auspac/aux/battery_key.py; manifest auspac/ledger/WTL1.keyfiles)
+BATTERY TIER close
+== WTL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; WTL1_guards.log) ==
+GUARD SWEEP: 33 PASS / 10 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-01 22:27]
+  D0: OPEN -- 1 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 7 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+BLOB after battery: 1ba018de13bbfec3e8a9359a527d65abba7f237d
+---- 22:27:10 landing + PHASE examples
+[22:27:47] EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+[22:28:19] EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+[22:37:28] EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+[22:42:50] EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+[22:49:22] EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+[22:55:48] EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+[22:56:16] EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+[23:01:20] EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+[23:33:29] PHASE_EXAMPLE_commodity_price_bands: SCENARIO PHASE_EXAMPLE_commodity_price_bands: WALLS PASS
+[23:53:24] PHASE_EXAMPLE_policy_rate_bands: SCENARIO PHASE_EXAMPLE_policy_rate_bands: WALLS PASS
+[23:59:35] PHASE_EXAMPLE_world_demand_bands: SCENARIO PHASE_EXAMPLE_world_demand_bands: WALLS PASS
+[01:01:34] PHASE_OC_EXAMPLE_HY: OPTIMAL CONTROL PHASE_OC_EXAMPLE_HY: WALLS PASS
+[01:12:10] PHASE_OC_EXAMPLE_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_MCE: WALLS PASS
+[01:15:17] PHASE_OC_EXAMPLE_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0: WALLS PASS
+[01:18:31] PHASE_OC_EXAMPLE_R0_ELB: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0_ELB: WALLS PASS
+[01:32:13] PHASE_OC_EXAMPLE_SCN_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE: WALLS PASS
+[01:46:04] PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: WALLS PASS
+[01:49:47] PHASE_OC_EXAMPLE_SCN_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_R0: WALLS PASS
+CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; 48 disclosure(s) owned; 8 landing example report(s) fresh on the live model and 3 band twin(s) on the record model 1ba
+---- 01:49:48 sector probe, account
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.568 pp on a permanent terms-of-trade rise (model md5 9e298803a413 = mod_sha1 1ba018de13bb)
+CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column
+market column m_k: cnr 0.4977  crent 0.0749  ibnm 0.5542  ibm 0.5542  ih 0.6576  g 0.3626  gi 0.6593  xnr 0.6089  xres 0.2439
+launch ratios imports 1.0884 farm 1.1038
+
+shock          Q_NM  content        Z   IV_net     FARM      DWC NMK_RENT   remainder  Z:index
+eps_i         0.860    0.826    0.053    0.078    0.034    0.036    0.000    6.82e-13    0.091
+eps_c         1.470    1.331    0.168    0.297    0.061    0.058    0.000    6.82e-13    0.131
+eps_g         1.662    1.585    0.196    0.398    0.027    0.083    0.000    7.96e-13    0.130
+eps_s         2.438    1.224    0.813    0.418    0.138    0.070    0.000    7.96e-13    0.133
+eps_pibar     0.252    0.211    0.045    0.008    0.006    0.002    0.000    6.82e-13    0.042
+eps_wdr       0.306    0.390    0.183    0.025    0.047    0.031    0.000    5.68e-13    0.055
+eps_tot       0.355    1.011    1.235    0.033    0.052    0.023    0.000    7.96e-13    0.141
+
+market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: eps_i 0.032  eps_c 0.041  eps_g 0.045  eps_s 0.381  eps_pibar 0.489  eps_wdr 0.029  eps_tot 0.265
+CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.009 $bn
+---- 01:50:49 comparator sentinel WTL1
+wdr_1pct_permanent               R0   unemployment_rate          pp                -0.0257@5      -0.0257@5     1.596e-03  DIFF
+wdr_1pct_permanent               R0   wage_to_productivity       pct_dev_level     +0.0335@14     +0.0399@15    1.200e-02  DIFF
+768 cells compared, 740 above the floor 1e-06. A DIFF on an arm the row did not pre-register is a finding.
+---- 02:25:03 full comparator re-run | swap total = 5120.00M  used = 3627.12M  free = 1492.88M  (encrypted)
+total failed rows across batches: 0
+EMPTY batches: 0
+COMPARATOR CHAIN: 38 batch reports, 0 failed rows, 0 EMPTY -- VERDICT PASS
+merge/overlays/summary/glance exit 0
+---- 08:04:56 guard sweep
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_register_header: CHECK RH: FAIL -- the CURRENT STATE block names neither the live joint blob 1ba018de13bb nor the newest landing token WTL1; rewrite it
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live c
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex, documentation/rdp/sections/S11_properties.tex differ(s) from a r
+  ! check_paper_scoreboard: CHECK SB (paper scoreboard): FAIL -- the paper cites PTL1.done; the newest landing record is WTL1.done, or its rows differ; run with --write
+  ! check_rdp_estimates_table: CHECK RDP-H (R89 estimates table): FAIL (STALE or missing) -- 5 rows
+GUARD SWEEP: 34 PASS / 9 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-02 08:05]
+WT CHAIN END 11-02 08:05:20 | swap total = 5120.00M  used = 3917.62M  free = 1202.38M  (encrypted)

@@ -231,7 +231,7 @@ Up = dbase.AU_U_GAP.data; Wp = dbase.AU_PIW_GAP.data;
 % ⭐ CONTROL SP.DN4-C1 (R349, register §1.-1038): AU_PIW_GAP's history IS the joint law (prices.mod AU_PIW_LIVE) evaluated on dbase.AU_W, dbase.AU_PROD_LAB (supply, 4c) and AU_PIBAR, to 1e-12 over
 % the WHOLE series (same finite set), and res_AU_PIW_GAP is absent or zero. It fails on the demeaned history (AUSPAC_DN4_PIW_GAP=0 skips it). B1: 1995Q1+ mean +0.0104, sd 1.0884, launch +0.5444.
 if ~strcmp(getenv('AUSPAC_DN4_PIW_GAP'), '0')
-    dn4_law = [NaN; 100*(diff(log(dbase.AU_W.data)) - diff(dbase.AU_PROD_LAB.data))] - dbase.AU_PIBAR.data;
+    dn4_law = [NaN; 100*(diff(log(dbase.AU_W.data)) - diff(dbase.AU_PROD_LAB.data))] - pprod('pi_ss_au') - dbase.AU_PITAR_DEV.data; dn4_law(~isfinite(dbase.AU_PIBAR.data)) = NaN;   % ROW WT
     assert(isequal(isfinite(dn4_law), isfinite(Wp)), 'prices ROW SP.DN4 (C1): AU_PIW_GAP and its law are finite on different quarters');
     dn4_d = max(abs(Wp(isfinite(Wp)) - dn4_law(isfinite(Wp))));
     assert(dn4_d < 1e-12, 'prices ROW SP.DN4 (C1): AU_PIW_GAP is not 100*(dlog AU_W - d AU_PROD_LAB) - AU_PIBAR (max |diff| %.3e) -- the history is not the live law', dn4_d);

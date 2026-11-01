@@ -31,3 +31,7 @@ History: H3, not separated on AU_PIBAR. VG passes bars 1-3 in R0. Clone WT (blob
 ## Addendum C (2026-11-01, R401, before the landing chain)
 
 Candidate blob 1ba018de13bb. Bars for the landing, PT1's: (1) the live pilot reproduces the clone's blob; (2) WTL1 NO KILL, a new D0 row is a stop for the principal; (3) every example WALLS PASS; (4) sentinel: on arms other than the two trend arms a cell moving more than 0.05 pp is a finding to read; (5) the full comparator 0 failed rows, 0 EMPTY.
+
+## Outcome (2026-11-02, §1.-1111)
+
+LANDED on WTL1, NO KILL at the close tier, record 1ba018de13bb. Bars 1, 2, 3 and 5 met. Bar 4: 21 sentinel cells above 0.05 pp on one arm, fx_10pct_8q_ruleoff, read as the row's own channel (register). D3 7 standing, three added lobe changes, reported in the register.

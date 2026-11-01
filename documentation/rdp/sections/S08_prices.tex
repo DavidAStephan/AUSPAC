@@ -65,11 +65,11 @@ with $\gap{y}_{nm}$ the non-mining output gap (\texttt{AU\_YHAT\_NM}), $\gap{\im
 inflation gap, $\gap{u}$ the unemployment gap, $\gap{\tau}^{gst}$ the GST-rate gap state and $\gap{\pi}^{w}$ the wage-inflation gap
 at trend productivity (\texttt{AU\_PIW\_GAP}),
 \begin{equation}
-  \gap{\pi}^{w}_t = 100\left(\Delta\ln W_t - \Delta\,\mathit{prod}_t\right) - \trend{\pi}_t + \varepsilon^{w}_t,
+  \gap{\pi}^{w}_t = 100\left(\Delta\ln W_t - \Delta\,\mathit{prod}_t\right) - \left(\pi^{ss} + \pi^{dev}_t\right) + \varepsilon^{w}_t,
   \label{eq:dd_prices_piw}
 \end{equation}
-where $W$ is the wage (Section~\ref{sec:dd_labour}), $\mathit{prod}$ trend labour productivity and $\trend{\pi}_t$ (\texttt{AU\_PIBAR})
-the adaptive inflation anchor. The coefficients are $\phi_h = 0.334$, $a_{w} = 0.4367$, $a_{y} = 0.043$, $a_{i} = -0.021$,
+where $W$ is the wage (Section~\ref{sec:dd_labour}), $\mathit{prod}$ trend labour productivity and $\pi^{ss}+\pi^{dev}_t$
+the inflation-target path, on history as in simulation (since row WT, ruling R401; it was the adaptive anchor $\trend{\pi}_t$). The coefficients are $\phi_h = 0.334$, $a_{w} = 0.4367$, $a_{y} = 0.043$, $a_{i} = -0.021$,
 $a_{\pi} = 0.007$, $a_{u} = -0.021$ and $a_{\tau} = 0.05$ (\texttt{au\_pq\_hat\_*}). The wage-inflation gap dominates: firms' desired
 prices respond to cost far more than to slack, and the demand response of desired prices runs mainly through wages.
 
@@ -87,7 +87,7 @@ The host is
 where $b_0$ (\texttt{au\_ecm\_pac\_pq}) is the error-correction speed, $b_1$ (\texttt{au\_pq\_pac\_L1}) the momentum lag, $g_o$ the
 minted growth-neutrality correction on the trend component, and $\PV^{o}_t$ and $\PV^{h}_t$ (\texttt{pe\_pq\_o}, \texttt{pe\_pq\_hat})
 the PAC expectations of the two target components. The four short-run legs are: unit labour cost, through the wage-inflation gap of
-equation~\eqref{eq:dd_prices_piw}, which is demeaned by the anchor so that the leg vanishes on a balanced-growth path; the real
+equation~\eqref{eq:dd_prices_piw}, which is demeaned by the target path so that the leg vanishes on a balanced-growth path; the real
 exchange rate,
 \begin{equation}
   q_t = \left(pcm^{aud}_t - c_t\right)/100 , \label{eq:dd_prices_rer}

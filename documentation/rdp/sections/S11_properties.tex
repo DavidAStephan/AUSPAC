@@ -9,7 +9,7 @@
 %%   auspac/probes/calibrated_leg_sensitivity_report.txt   the six calibrated legs at 0.5x / 2x (model 98161965063a)
 %%   research/comparators/comparator_overlays_2026-09-29/SUMMARY_peaks.md and README.md   (overlay run on dd9b5b935bc1 at the close SPMC2, register §1.-993)
 %%   research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/au_evidence.md   (Australian peers, Part A only)
-%%   auspac/scenario/README.md, auspac/scenario/out/EXAMPLE_* (model 77c2f1ad9268), auspac/scenario/out/PHASE_OC_* (model 77c2f1ad9268)
+%%   auspac/scenario/README.md, auspac/scenario/out/EXAMPLE_* (model 1ba018de13bb), auspac/scenario/out/PHASE_OC_* (model 1ba018de13bb)
 %%   auspac/scenario/DISCLOSURES.txt (cited by line number), PRODUCTION_READY_DECLARATION_v3.md (Amendments 1-9)
 %% Generated table: tables/tab_s11_auspac_three_regime.tex (Check TT; do not edit by hand).
 %% Voice: academic third person; no audit-trail language in the reader's face; rulings in footnotes only.
@@ -26,7 +26,7 @@ transmission (Section~\ref{sec:properties:monetary}); the responses to the remai
 was ported, including its impulse-response pins, growth-neutrality tables and regime-uniqueness certificates, are kept in
 Appendix~\ref{app:reference}; they describe a different model and are not repeated here.
 
-Every response quoted below is computed on the record, the joint model whose compiled text has blob \texttt{77c2f1ad9268}, and is read
+Every response quoted below is computed on the record, the joint model whose compiled text has blob \texttt{1ba018de13bb}, and is read
 from the class-table probe (\texttt{auspac/probes/class\_table\_report.txt}) unless another source is named.  Three expectation regimes
 are reported throughout.  \emph{R0} is the backward regime, in which each PAC expectation is formed by the belief VAR of
 Section~\ref{sec:dd_expectations}; it is the forecasting and scenario mode.  \emph{MCE} is fully model-consistent: every expectation
@@ -55,7 +55,7 @@ is certified by the landing battery whose scoreboard Table~\ref{tab:properties_d
 its amendments are
 \texttt{research/model\_build/programmes/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}; the
 declaration was taken under ruling R100 and the present record's last rows under rulings R300 to R303.  The scoreboard is
-\texttt{auspac/ledger/PTL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
+\texttt{auspac/ledger/WTL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
 
 \begin{table}[htbp]
 \centering
@@ -72,7 +72,7 @@ D0 exact: temporary shocks (LR3) & pass & 1 slow-mode row & pass \\[0.2em]
 D1 the standard shock set solves & pass & pass & pass \\[0.2em]
 D2 banded cells inside the class band (a disclosure) & 21 of 40 & 20 of 40 & 20 of 40 \\[0.2em]
 D2$'$ no implausible magnitude & none & none & none \\[0.2em]
-D3 class-consensus signs (170 of 174 tests agree) & 1 standing & 2 standing & 1 standing \\[0.2em]
+D3 class-consensus signs (167 of 174 tests agree) & 1 standing & 2 standing & 1 standing \\[0.2em]
 D4 anticipation (ten-year and exchange-rate impacts fall with the announcement horizon) & -- & pass & not measured \\[0.2em]
 D5 correctness walls (solver, identities, exchange-rate sign and phase, balanced growth) & pass & pass & pass \\
 \bottomrule
@@ -111,18 +111,18 @@ reports the GDP and inflation rows.
 \toprule
 \textbf{Arm} & \textbf{Object} & \textbf{Required} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
-LR1 population $+1$\% (heads, trend heads, trend hours) & GDP (\%) & $+1.000$ & $+0.982$ & $+0.984$ & $+0.982$ \\
+LR1 population $+1$\% (heads, trend heads, trend hours) & GDP (\%) & $+1.000$ & $+0.982$ & $+0.984$ & $+0.983$ \\
 LR2 participation $+1$\% & GDP (\%) & $+1.000$ & $+0.980$ & $+0.982$ & $+0.980$ \\
 LR2 trend hours per head $+1$\% & GDP (\%) & $+1.000$ & $+0.980$ & $+0.982$ & $+0.981$ \\
 LR2 labour efficiency $+1$\% & GDP (\%) & $+1.000$ & $+0.980$ & $+0.982$ & $+0.980$ \\
 LR2 NAIRU $-1$ pp, permanent & GDP (\%) & $+1.038$ & $+1.017$ & $+1.016$ & $+1.018$ \\
 LR4 inflation target $+1$ pp, permanent & CPI inflation (pp ann.) & $+1.000$ & $+1.000$ & $+1.000$ & $+1.000$ \\
-LR4 inflation target $+1$ pp, permanent & GDP (\%) & $0.000$ & $-0.006$ & $-0.003$ & $-0.008$ \\
+LR4 inflation target $+1$ pp, permanent & GDP (\%) & $0.000$ & $+0.004$ & $+0.003$ & $+0.004$ \\
 LR3 policy rate $+100$ bp, one quarter & GDP (\%) & $0.000$ & $-0.002$ & $0.000$ & $-0.003$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
-Deviation from the no-shock path at quarter 200.  Source: \texttt{auspac/probes/lr\_neutrality\_report.txt} (model 77c2f1ad9268).
+Deviation from the no-shock path at quarter 200.  Source: \texttt{auspac/probes/lr\_neutrality\_report.txt} (model 1ba018de13bb).
 \end{table}
 
 Permanent supply shocks scale the economy one for one in every regime: population, participation, hours and labour efficiency each move
@@ -132,20 +132,12 @@ leaves GDP within a hundredth of a per cent of its no-shock path, the property t
 Section~\ref{sec:dd_prices} is designed to deliver (disclosure 17).  Over all sixteen arms and three regimes the probe scores 993 wall
 rows, of which 992 pass and one fails (a standing row on the government-spending arm in MCE); no arm fails to solve.
 
-The 18 failing rows are one slow real-side mode and its external counterpart, and none is new.  Seventeen belong to the temporary arms.
-Nine are the business capital stock, potential output and the capital-output ratio after a temporary shock to the perceived inflation
-anchor (three rows in R0, four in MCE, two in HY), with deviations between $-0.01$ and $-0.07$ per cent at quarter 200.  Four more come
-from the same arm: household consumption and public investment in MCE, about $-0.01$ per cent, and exports in MCE and HY, inside
-tolerance but still moving.  The last four are exports and the net-foreign-asset ratio after a monetary shock in the two forward
-regimes, the ratio still $+0.18$ percentage points of GDP at quarter 200.  The eighteenth failing row is the MCE business-capital row of
-the permanent target arm, $+0.088$ per cent against a tolerance of 0.05 and still moving.  A further 62 rows lie outside tolerance at quarter 200 but
-shrink monotonically and are disclosed as converging rather than failed.  Measured at quarter 400 on an earlier record, the capital family
+The one failing row is government consumption itself after a government-spending shock in MCE, $-0.011$ per cent at quarter 200 against a tolerance of 0.01: it is the standing row of the slow-mode family (ruling R96).  A further 53 rows lie outside tolerance at quarter 200 but shrink monotonically and are disclosed as converging rather than failed: 35 on the decayed NAIRU arm, a sensitivity, 10 on the temporary shock to the perceived anchor (the largest the MCE business capital stock, $+0.064$ per cent against 0.01 and halving every forty quarters or so), five on government spending, two on the monetary shock and one on the term premium.  Measured at quarter 400 on an earlier record, the capital family
 decays to within 0.002 per cent, a half-life of about thirty quarters, which is within the range the class documents for its own slow
 capital adjustment (disclosure 13).  The exact tier for temporary shocks is therefore met in the sense the declaration adopted: long-run
 traces that are close to zero and converging, disclosed with their owners.\footnote{Ruling R100 accepted near-zero, converging traces
 at quarters 200 and 400 as meeting the tier; rulings R96 and R143 pinned the slow-capital family so that each landing is judged on new
-failures only, and ruling R203 added the MCE target-arm row on the present record after measuring it smaller than on the previous
-record at every horizon and passing at quarter 300.}
+failures only.  Ruling R203's MCE target-arm row, added on an earlier record, now passes.}
 
 Two permanent demand-composition shocks are reported without a wall, because the policy rule carries no neutral-rate term and a
 permanent change in the composition of demand therefore leaves a small permanent gap (disclosure 7).  A permanent $+1$ per cent rise in
@@ -160,14 +152,14 @@ publish only differences from their own no-shock path (disclosure 9).
 \subsection{Monetary Policy Transmission}
 \label{sec:properties:monetary}
 
-The policy rate follows an inertial rule on last quarter's inflation and unemployment gaps (\texttt{consumption\_joint.mod}, line 2248),
+The policy rate follows an inertial rule on last quarter's inflation and unemployment gaps (\texttt{consumption\_joint.mod}, line 2269),
 \[
   i^{gap}_t \;=\; \rho_i\, i^{gap}_{t-1} \;+\; \phi_\pi\, \pi^{gap}_{t-1} \;+\; \phi_u\, u^{gap}_{t-1} \;+\; \varepsilon^{i}_t ,
 \]
-where $i^{gap}$ (\texttt{AU\_I\_GAP}) is the policy-rate gap and $\pi^{gap}$ (\texttt{AU\_PI\_GAP}) the inflation gap, both in per cent
+where $i^{gap}$ (\texttt{AU\_I\_GAP}) is the policy-rate gap and $\pi^{gap}$ (\texttt{AU\_PI\_GAP\_TAR}) the inflation gap against the target path, both in per cent
 per quarter, and $u^{gap}$ (\texttt{AU\_U\_GAP}) the unemployment gap in percentage points.  The coefficients are
-$\rho_i = 0.962$ (\texttt{au\_taylor\_rho}), $\phi_\pi = 0.042$ (\texttt{au\_taylor\_pi\_r}) and $\phi_u = -0.0273$
-(\texttt{au\_taylor\_u\_r}).  The long-run response to a sustained inflation gap, $\phi_\pi/(1-\rho_i) \approx 1.08$, is just above one, and
+$\rho_i = 0.92$ (\texttt{au\_taylor\_rho}), $\phi_\pi = 0.0815$ (\texttt{au\_taylor\_pi\_r}) and $\phi_u = -0.0273$
+(\texttt{au\_taylor\_u\_r}).  The long-run response to a sustained inflation gap, $\phi_\pi/(1-\rho_i) \approx 1.02$, is just above one, and
 the rule has no neutral-rate term; nominal stability rests on the price-level anchor and the slack term rather than on that marginal Taylor
 principle, and the perceived inflation anchor adapts to realised inflation with weights $0.30$ (\texttt{au\_omega\_pibar}) and $0.93$
 (\texttt{au\_lambda\_pibar}) (disclosures 17, 19 and 33; Section~\ref{sec:dd_fiscal_monetary}).  The monetary shock is a $+25$ basis
@@ -183,15 +175,15 @@ that agents' beliefs see the same rate path.
 \toprule
 \textbf{Variable} & \textbf{Class band} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
-GDP (\%) & $[-0.68, -0.147]$ & $-0.27$ (Q8) & $-0.25$ (Q7) & $-0.28$ (Q8) \\
-Consumption (\%) & $[-0.30, -0.12]$ & $-0.27$ (Q15) & $-0.30$ (Q14) & $-0.27$ (Q16) \\
-Business investment (\%) & $[-3.3, -0.67]$ & $-0.83$ (Q10) & $-0.36$ (Q9) & $-0.85$ (Q10) \\
+GDP (\%) & $[-0.68, -0.147]$ & $-0.27$ (Q8) & $-0.24$ (Q7) & $-0.28$ (Q8) \\
+Consumption (\%) & $[-0.30, -0.12]$ & $-0.26$ (Q15) & $-0.30$ (Q14) & $-0.27$ (Q16) \\
+Business investment (\%) & $[-3.3, -0.67]$ & $-0.83$ (Q9) & $-0.36$ (Q9) & $-0.85$ (Q10) \\
 Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.77$ (Q8) & $-0.71$ (Q7) & $-0.77$ (Q8) \\
 Exports (\%) & $[-0.95, -0.16]$ & $-0.17$ (Q7) & $-0.20$ (Q7) & $-0.21$ (Q7) \\
-Imports (\%) & $[-1.52, -0.25]$ & $-0.39$ (Q13) & $-0.30$ (Q13) & $-0.40$ (Q13) \\
+Imports (\%) & $[-1.52, -0.25]$ & $-0.39$ (Q12) & $-0.30$ (Q13) & $-0.40$ (Q13) \\
 Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.07$ (Q8) & $+0.11$ (Q5) & $+0.07$ (Q7) \\
 CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.10$ (Q7) & $-0.10$ (Q6) & $-0.10$ (Q6) \\
-Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.58$ (Q6) & $-0.60$ (Q6) \\
+Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.57$ (Q6) & $-0.60$ (Q6) \\
 Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.27$ (Q1) & $+0.28$ (Q1) \\
 \bottomrule
 \end{tabular}
@@ -306,8 +298,7 @@ and HY and $1.3$ points by quarter 4 in MCE, and GDP converges to the long-run g
 eases by up to $0.20$ points.  A permanent one per cent rise in labour efficiency raises GDP by $0.97$ per cent by quarter 160 in every
 regime; year-ended CPI inflation falls $0.07$ to $0.09$ points on it, the class sign (it rose $0.13$ to $0.15$ points in an earlier vintage
 [superseded 2026-10-20], when this was a standing sign disagreement).  A permanent one per cent rise in population raises GDP by $0.98$ per cent in the long run and dwelling investment by about
-$2.7$ to $2.9$ per cent within six quarters, while unemployment rises by $0.6$ to $0.7$ points within three quarters.  A temporary one-point shock to the perceived inflation anchor, with the target unchanged, lowers the policy rate by about $0.49$ to $0.54$ points and raises
-GDP by $0.28$ per cent in R0, $0.38$ in HY and $0.56$ in MCE, with business investment up $1.4$ to $2.4$ per cent; since row PT1 (ruling R398) the deflator laws read the target, so the belief shock reaches import prices only through costs, and in R0 peak CPI inflation is slightly negative. It is
+$2.7$ to $2.9$ per cent within six quarters, while unemployment rises by $0.6$ to $0.7$ points within three quarters.  A temporary one-point shock to the perceived inflation anchor, with the target unchanged, is nearly inert: it raises GDP by $0.04$ per cent in R0 and HY and $0.14$ in MCE, the policy rate by about $0.04$ to $0.05$ points and business investment by $0.5$ to $1.4$ per cent, and it leaves unemployment within $0.03$ points. Since rows PT1 and WT (rulings R398 and R401) the deflator laws, the wage anchor, the price block's wage gap and the rule read the target, so the model cannot speak to a de-anchoring of expectations (disclosure 26). It is
 the arm that carries the slowest capital row of Section~\ref{sec:properties:neutrality}.
 
 \paragraph{Term premium, cost-push and demand residuals.}  A 100 basis point term-premium shock lowers GDP by about $0.02$ per cent in R0 and HY (quarter 21) and $0.07$ per cent in MCE
@@ -362,7 +353,7 @@ Australian numbers from \texttt{research/model\_build/programmes/deployment\_blo
 Part A, with the page or figure cited there; AUSPAC numbers from the class-table report on the record.
 \end{table}
 
-The monetary transmission of the model of record lies at the shallow edge of the Australian suite on output and inflation.  Its GDP trough of $-0.25$ to
+The monetary transmission of the model of record lies at the shallow edge of the Australian suite on output and inflation.  Its GDP trough of $-0.24$ to
 $-0.28$ per cent is shallower than MARTIN's and the multi-sector DSGE model's, at the shallow edge of the survey's range of a quarter to one per cent
 under the rule's smoothing of $0.92$ with the estimated long-run inflation response held (ruling R384; $-0.15$ to $-0.22$ under ruling R376's $0.85$ alone,
 $-0.27$ to $-0.34$ with the estimated $0.9615$), and arrives in

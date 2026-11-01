@@ -1135,3 +1135,17 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** A T3 close, for this row and row IOC2.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## Amendment 58 (2026-11-02): row WT, the wage anchor, the wage gap and the rule read the target path (§1.-1111, R401)
+
+**What changed.** The wage's anchor leg reads `au_pi_ss + AU_PITAR_DEV` in place of `AU_PIBAR`. `AU_PIW_GAP` nets the target path, on history too. A new identity `AU_PI_GAP_TAR` is read by the policy rule alone, whose inflation coefficient re-derives to 0.0815 and long-run response to 1.02; `AU_PI_GAP` stays for its other readers. 491 endogenous, 419 declared, 187 exogenous, 781 parameters. Record blob 1ba018de13bb, battery WTL1.
+
+**Battery.** WTL1 NO KILL at the close tier: D0 OPEN with 1 standing row and no new failure; D1, D2', D3, D4, D5 PASS; D2 21/20/20 unchanged; D3 7 standing (4 before), three of them lobe changes, one with R50's adjudication owed. All 18 examples WALLS PASS; Checks SCN, SEC and IOA PASS; comparator 38 reports, 0 failed, 0 EMPTY.
+
+**Effects.** The belief arm eps_pibar_au is nearly inert: GDP peak R0 +0.28 → +0.04, MCE +0.56 → +0.14, HY +0.38 → +0.04. On a permanent target rise GDP peaks +0.16 / +0.08 / +0.20 (R0/MCE/HY). R75 converging rows fall 73 → 53. Other arms stay below 0.05 pp except `fx_10pct_8q_ruleoff`, 21 cells up to 0.16, read as the row's own channel.
+
+**Limits, disclosed (26, 33).** The model cannot speak to de-anchoring. The rule's long-run response is 1.02, and the data cannot tell it from one. A target rise jumps the wage at once in R0 and HY. The history does not choose between belief and target.
+
+**T3 close.** Discharged for rows IOC2, PT1 and WT.
+
+**Verdict.** Amendment 10's verdict stands.
