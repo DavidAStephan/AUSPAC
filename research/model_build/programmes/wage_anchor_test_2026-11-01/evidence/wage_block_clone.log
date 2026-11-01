@@ -1,0 +1,77 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+wages ROW 4a-B3 (C1): AU_PV_U regressor finite ranges (warm dbase, printed before the build):
+  AU_G_GAP         1993Q2 .. 2026Q2
+  AU_S_GAP         1993Q1 .. 2026Q2
+  AU_S_GAP_LAG     1993Q2 .. 2026Q2
+  AU_YHAT_NM       1993Q2 .. 2026Q2
+  AU_QM_GAP        1993Q1 .. 2026Q2
+  AU_YHAT_NMK_GAP  1993Q2 .. 2026Q2
+  AU_YHAT_DW_GAP   1993Q2 .. 2026Q2
+  AU_I_GAP         1993Q1 .. 2026Q2
+  AU_PI_GAP        1993Q2 .. 2026Q2
+  AU_U_GAP         1993Q1 .. 2026Q2
+  AU_YHAT_US       1993Q1 .. 2026Q2
+  AU_PI_M          1993Q2 .. 2026Q2
+  AU_DPCOM         1993Q2 .. 2026Q2
+wages ROW 4a-B3 (C1-C3): launch 1993Q2, sd(AU_PV_U) = 0.000697 vs sd(AU_U_GAP) = 0.8095, sd(AU_YHAT_NM) = 0.011717
+wages ROW 4a-B3 (C6): term contributions at 2026Q2 (matches built history to 2.168e-19):
+    AU_G_GAP         -0.0002807304
+    AU_S_GAP         +0.0000019321
+    AU_S_GAP_LAG     -0.0000169943
+    AU_YHAT_NM       -0.0000149380
+    AU_QM_GAP        -0.0000004461
+    AU_YHAT_NMK_GAP  +0.0000040553
+    AU_YHAT_DW_GAP   +0.0000016599
+    AU_I_GAP         -0.0001547205
+    AU_PI_GAP        -0.0000626118
+    AU_U_GAP         +0.0000052366
+    AU_YHAT_US       -0.0000158806
+    AU_PI_M          +0.0000029105
+    AU_DPCOM         -0.0000041595
+wages ROW 4a-B3 (C-EQ): -kappa_w*b_u_gap*1e-4 = -0.001834056630533 vs retired au_w_slack (L35R) -0.001834056630530, |d| 2.530e-15
+
+
+                     OLS Estimation of equation 'AU_WAGE_TARGET'
+
+    Dependent Variable: AU_W_tmp
+    No. Independent Variables: 1
+    Observations: 125 from 1995Q2 to 2026Q2
+
+                            Estimates          t-statistic          Std. Error   
+                         ________________    ________________    ________________
+
+    au_wage_tar_const              -7.747             -4228.7            0.001832
+
+    R^2: 0.995485
+    R^2 Adjusted: 0.995485
+    s^2: 0.000420
+    Durbin-Watson: 0.367432
+_________________________________________________________________________________
+
+
+
+                      OLS Estimation of equation 'AU_W_O'
+
+    Dependent Variable: AU_W_O
+    No. Independent Variables: 2
+    Observations: 123 from 1995Q4 to 2026Q2
+
+                       Estimates          t-statistic          Std. Error   
+                    ________________    ________________    ________________
+
+    au_w_o_drift           0.0088465              7.4947           0.0011804
+    au_w_o_ar_L1           -0.012674             -0.1392            0.091054
+
+    R^2: 0.000160
+    R^2 Adjusted: -0.008103
+    s^2: 0.000092
+    Durbin-Watson: 1.996945
+____________________________________________________________________________
+
+wages ROW SP.DN3: C3 on the ABS-stock history -- law residual sd 0.00110 max |.| 0.00512; bracket = ((1-a)/a)*d(DLN_KM) - r/a holds
+WAT EXPORT DONE gI 0.181398 tI 1.479
+wages ROW N1.15: AU_PV_U history regenerated under the ECB-MC wage-slack form (beta_w = 0.98 READ)
+wages block: ported (Phillips curve), cherrypicked

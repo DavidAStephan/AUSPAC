@@ -1,0 +1,62 @@
+WT CHAIN START 11-01 19:41:01 | live blob c4a538696e9d291342b3b898e9c3ddd8de6bc5ee
+apply_WT: wage anchor, wage gap, rule
+SYNTAX CHECK: 0 issue(s)
+---- 19:41:35 ROW SCREEN in the clone
+ROW SCREEN WT START 11-01 19:41:35 | joint c4a538696e9d | swap total = 3072.00M  used = 2000.62M  free = 1071.38M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (4m)
+CHECK RC: PASS -- calibration fresh (model md5 9e298803a413 = mod_sha1 1ba018de13bb, 2026-11-01 19:48:59): YUP -0.0866733528062, NADD -0.000326321909615; terminal AU_Y_GAP +0.000074 %, AU_U_GAP -0.001
+S3 recalibration: PASS (13m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/wage_anchor_test_2026-11-01/evidence/wt/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pQ_nm      govt_consumption_pct         record   -0.0021  screen   -0.0024  MOVE
+  eps_pibar_au   business_investment_pct      record   +1.3599  screen   +0.4837  MOVE
+  eps_pibar_au   consumption_pct              record   +0.4089  screen   +0.0181  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   -0.0150  screen   +0.0155  SIGN, MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   -0.0486  screen   +0.0611  SIGN, MOVE
+  eps_pibar_au   dwelling_investment_pct      record   +0.4407  screen   -0.1251  SIGN, MOVE
+  eps_pibar_au   gdp_pct                      record   +0.2800  screen   +0.0446  MOVE
+  eps_pibar_au   govt_consumption_pct         record   +0.1241  screen   +0.0302  MOVE
+  eps_pibar_au   govt_investment_pct          record   +0.1557  screen   +0.0389  MOVE
+  eps_pibar_au   imports_pct                  record   +0.5421  screen   +0.0969  MOVE
+  eps_pibar_au   policy_rate_ann_pp           record   -0.5404  screen   +0.0395  SIGN, MOVE
+  eps_pibar_au   policy_rate_qtr_pp           record   -0.1351  screen   +0.0099  SIGN, MOVE
+  eps_pibar_au   unemployment_gap_pp          record   +0.1807  screen   +0.0053  MOVE
+  eps_pibar_au   unemployment_rate_pp         record   +0.1807  screen   +0.0053  MOVE
+  eps_wdr        policy_rate_ann_pp           record   -0.0100  screen   -0.0125  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   -0.0025  screen   -0.0031  MOVE
+R0 SCREEN DIFF: 5 sign, 0 band (0 in / 0 out), 16 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (15m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 188 PASS, 0 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (16m)
+      witness AU_HH_COR    dust 0/0  E(T*) 8.618e-06 5.056e-06 2.851e-06  E(T*+60) 8.617e-06 5.055e-06 2.850e-06  rel move 2.328e-04  v2 7.698e-05
+      witness AU_IB_M      dust 0/0  E(T*) 1.011e-05 3.669e-06 1.197e-06  E(T*+60) 1.011e-05 3.669e-06 1.197e-06  rel move 2.098e-04  v2 2.484e-05
+      witness AU_IB_NM     dust 0/0  E(T*) 2.890e-05 1.285e-05 5.282e-06  E(T*+60) 2.890e-05 1.285e-05 5.282e-06  rel move 8.547e-05  v2 1.562e-05
+      witness AU_IH        dust 0/0  E(T*) 9.590e-07 2.545e-07 4.027e-08  E(T*+60) 9.590e-07 2.545e-07 4.028e-08  rel move 1.708e-04  v2 7.174e-06
+      witness AU_L_MKT     dust 0/0  E(T*) 1.158e-05 5.007e-06 2.193e-06  E(T*+60) 1.158e-05 5.008e-06 2.193e-06  rel move 9.539e-05  v2 1.806e-05
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.836e-07 6.158e-08 2.616e-08  E(T*+60) 1.836e-07 6.158e-08 2.615e-08  rel move 8.819e-05  v2 1.257e-05
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.29e-02 >= 1e-2 (the wall bar, R371) -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 7.70e-05 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (30m)
+ROW SCREEN WT: PASS (30m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.568 pp on a permanent terms-of-trade rise (model md5 9e298803a413 = mod_sha1 1ba018de13bb)
+CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column
+market column m_k: cnr 0.4977  crent 0.0749  ibnm 0.5542  ibm 0.5542  ih 0.6576  g 0.3626  gi 0.6593  xnr 0.6089  xres 0.2439
+launch ratios imports 1.0884 farm 1.1038
+
+shock          Q_NM  content        Z   IV_net     FARM      DWC NMK_RENT   remainder  Z:index
+eps_i         0.860    0.826    0.053    0.078    0.034    0.036    0.000    6.82e-13    0.091
+eps_c         1.470    1.331    0.168    0.297    0.061    0.058    0.000    6.82e-13    0.131
+eps_g         1.662    1.585    0.196    0.398    0.027    0.083    0.000    7.96e-13    0.130
+eps_s         2.438    1.224    0.813    0.418    0.138    0.070    0.000    7.96e-13    0.133
+eps_pibar     0.252    0.211    0.045    0.008    0.006    0.002    0.000    6.82e-13    0.042
+eps_wdr       0.306    0.390    0.183    0.025    0.047    0.031    0.000    5.68e-13    0.055
+eps_tot       0.355    1.011    1.235    0.033    0.052    0.023    0.000    7.96e-13    0.141
+
+market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: eps_i 0.032  eps_c 0.041  eps_g 0.045  eps_s 0.381  eps_pibar 0.489  eps_wdr 0.029  eps_tot 0.265
+CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.009 $bn
+clone joint blob 1ba018de13bbfec3e8a9359a527d65abba7f237d
+WT CHAIN: DONE 20:13:03

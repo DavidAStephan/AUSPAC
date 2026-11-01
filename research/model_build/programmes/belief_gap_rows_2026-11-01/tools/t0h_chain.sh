@@ -11,6 +11,8 @@ run() { # tag rows
 }
 case "$1" in
   addendum) run VD D; run VE DB ;;
+  wage) run VF AD ;;
+  wage3) run VG ADB ;;
   *) rm -f $EV/dump.csv; run V0 ""; run VA A; run VB B; run VC AB ;;
 esac
 print "T0H CHAIN END $(date '+%H:%M:%S') blob $(git -C $REPO hash-object auspac/model/consumption_joint.mod | cut -c1-12)" >> $LOG

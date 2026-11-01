@@ -1,0 +1,773 @@
+AUSPAC CLASS TABLE PROBE -- ROW 9 (ledger 5.2, register), tag L48P, PROBE-ONLY.
+rule: research/lean/ROW_5.2.md. No .mod edit, no battery owed, no wall/pin/ratchet.
+legs from shock_legs.m (NOT the ad-hoc 11-leg map); R0 from equivalence_battery.m's own
+ph_un rule; PF/HY solved via pf_class_shocks_probe.m / hyb_class_shocks_probe.m's idiom.
+every PF/HY number is a DIFFERENCE (shocked minus no-shock path), R9-P doctrine.
+run stamp: 2026-11-01 14:04:05
+
+BACKWARD NORMALISATION BASELINE (shared by R0/PF/HY, P66's own machinery): T=200 from 2026Q3
+res_carry 'rebase' / window 12 / decay 1
+
+ARM eps_c             kind=res    exo={res_AU_HH_COR} impulse=0.018926841
+  two-pass (P66): b1=53.4926 target=1 3 pass(es) err 0.000%
+ARM eps_s             kind=res    exo={res_AU_S_GAP,res_bs_s_gap} impulse=-9.9057861
+  two-pass (P66): b1=1.00951 target=-10 2 pass(es) err 0.000%
+ARM eps_pibar_au      kind=res    exo={res_AU_PIBAR} impulse=0.25
+  two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
+ARM eps_ustar     A   kind=level  exo={AU_UBAR} impulse=-1
+  two-pass (P66): b1=1 target=-1 2 pass(es) err 0.000%
+ARM eps_ustar     B   kind=decay  exo={AU_UBAR} impulse=-1
+  two-pass (P66): b1=1 target=-1 2 pass(es) err 0.000%
+ARM eps_pop_bar   B   kind=level  exo={AU_POP_L,AU_NSUP_L,AU_LSUP_L} impulse=0.01
+  two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
+ARM eps_wdr           kind=level  exo={AU_WDR_L} impulse=0.01
+  two-pass (P66): b1=1 target=0.01 2 pass(es) err 0.000%
+ARM eps_i             kind=res    exo={res_AU_I_GAP,res_bs_i_gap} impulse=0.25
+  two-pass (P66): b1=1 target=0.25 2 pass(es) err 0.000%
+ARM eps_g             kind=res    exo={res_AU_G} impulse=0.043789283
+  two-pass (P66): b1=22.8366 target=1 2 pass(es) err 0.000%
+ARM eps_tot_perm      kind=res    exo={res_AU_PCOM_BAR} impulse=0.1
+  two-pass (P66): b1=100 target=10 2 pass(es) err 0.000%
+
+PF SETUP (pf_exhibit_setup, default shk): 6 PAC hosts, beta=0.9800, PESTAR derived once at 2T=400
+
+PF NO-SHOCK REFERENCE: converged true, relres 2.337e-14 : true
+
+
+HY MODEL BUILT HERE (row 11.6; NOT inherited): mode=hybrid pac=0 fin.on=1 fin.H=40
+HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=87, a0.shock=0.250000, a0.mlP=1
+
+HY NO-SHOCK REFERENCE: converged true, relres 7.730e-15 : true
+
+
+PRODUCTION verdicts parsed from the standing CLASS BANDS block: 40 row(s) -- used ONLY for
+the INHERITED/AUSPAC-OWN split, which is COMPUTED from them, never composed.
+
+================================================================================
+THE D-STYLE CLASS TABLE -- legs down, regimes (R0/PF/HY) across, class_bands.txt WARNINGS
+================================================================================
+
+-- eps_c (household consumption +1% of GDP at peak) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.9102 @Q2(cert-q,auspac-q2) NA          +0.9326 @Q2            NA          +0.9072 @Q2   (NA)    
+      LEAD: R0 +0.8221 @Q1 | PF +0.8239 @Q1 | HY +0.8214 @Q1
+  consumption_pct              (no band)   +1.9582 @Q1(cert-q,auspac-q1) NA          +1.9690 @Q1            NA          +1.9582 @Q1   (NA)    
+      LEAD: R0 +1.9582 @Q1 | PF +1.9690 @Q1 | HY +1.9582 @Q1
+  business_investment_pct      (no band)   +0.6850 @Q3(cert-q,auspac-q2) NA          +0.7081 @Q3            NA          +0.6817 @Q2   (NA)    
+      LEAD: R0 +0.5803 @Q1 | PF +0.5800 @Q1 | HY +0.5794 @Q1
+  dwelling_investment_pct      (no band)   +0.2266 @Q1(cert-q,auspac-q2) NA          -0.2730 @Q12           NA          +0.2260 @Q2   (NA)    
+      LEAD: R0 +0.1785 @Q1 | PF +0.1792 @Q1 | HY +0.1783 @Q1
+  govt_consumption_pct         (no band)   -0.0065 @Q59(cert-q,auspac-q68) NA          -0.0100 @Q78           NA          -0.0066 @Q67  (NA)    
+      LEAD: R0 +0.0019 @Q7 | PF +0.0026 @Q8 | HY +0.0019 @Q7
+  govt_investment_pct          (no band)   +0.0158 @Q58(cert-q,auspac-q14) NA          +0.0189 @Q15           NA          +0.0154 @Q14  (NA)    
+      LEAD: R0 +0.0043 @Q6 | PF +0.0066 @Q7 | HY +0.0043 @Q6
+  exports_pct                  (no band)   -0.1152 @Q1(cert-q,auspac-q5) NA          -0.1750 @Q6            NA          -0.1496 @Q6   (NA)    
+      LEAD: R0 -0.0683 @Q1 | PF -0.0717 @Q1 | HY -0.0705 @Q1
+  imports_pct                  (no band)   +1.2581 @Q1(cert-q,auspac-q3) NA          +1.3118 @Q3            NA          +1.2592 @Q3   (NA)    
+      LEAD: R0 +1.1075 @Q1 | PF +1.1123 @Q1 | HY +1.1070 @Q1
+  unemployment_rate_pp         (no band)   -0.2681 @Q4(cert-q,auspac-q3) NA          -0.4904 @Q2            NA          -0.2672 @Q3   (NA)    
+      LEAD: R0 -0.1051 @Q1 | PF -0.3552 @Q1 | HY -0.1050 @Q1
+  unemployment_gap_pp          (no band)   -0.2681 @Q5(cert-q,auspac-q3) NA          -0.4904 @Q2            NA          -0.2672 @Q3   (NA)    
+      LEAD: R0 -0.1051 @Q1 | PF -0.3552 @Q1 | HY -0.1050 @Q1
+  cpi_inflation_qtr_pp         (no band)   +0.0705 @Q20(cert-q,auspac-q3) NA          +0.0739 @Q3            NA          +0.0679 @Q3   (NA)    
+      LEAD: R0 +0.0313 @Q1 | PF +0.0304 @Q1 | HY +0.0301 @Q1
+  cpi_inflation_yy_pp          (no band)   +0.2257 @Q21(cert-q,auspac-q5) NA          +0.2335 @Q5            NA          +0.2155 @Q5   (NA)    
+      LEAD: R0 +0.0929 @Q2 | PF +0.0932 @Q2 | HY +0.0896 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   +0.1664 @Q11(cert-q,auspac-q6) NA          +0.2152 @Q6            NA          +0.1624 @Q6   (NA)    
+      LEAD: R0 +0.0657 @Q3 | PF +0.1204 @Q3 | HY +0.0646 @Q3
+  policy_rate_qtr_pp           (no band)   +0.0416 @Q11(cert-q,auspac-q6) NA          +0.0538 @Q6            NA          +0.0406 @Q6   (NA)    
+      LEAD: R0 +0.0164 @Q3 | PF +0.0301 @Q3 | HY +0.0161 @Q3
+  real_exchange_rate_pct       (no band)   -0.0284 @Q12(cert-q,auspac-q12) NA          -0.1315 @Q8            NA          -0.0967 @Q8   (NA)    
+      LEAD: R0 +0.0168 @Q2 | PF -0.0533 @Q2 | HY -0.0319 @Q2
+  i10y_ann_pp                  (no band)   +0.0002 @Q7(cert-q,auspac-q7) NA          +0.0396 @Q1            NA          +0.0249 @Q1   (NA)    
+      LEAD: R0 +0.0001 @Q3 | PF +0.0396 @Q1 | HY +0.0249 @Q1
+
+-- eps_s (10% exchange-rate APPRECIATION) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      -1.42..-0.3   -1.1587 @Q4(cert-q,auspac-q4) INSIDE      -1.2138 @Q4            INSIDE      -1.1520 @Q4   (INSIDE)
+      LEAD: R0 -0.7847 @Q2 | PF -0.7909 @Q2 | HY -0.7827 @Q2
+  consumption_pct              -0.9..0.3   -0.2036 @Q6(cert-q,auspac-q7) INSIDE      -0.2388 @Q6            INSIDE      -0.2024 @Q7   (INSIDE)
+      LEAD: R0 -0.0988 @Q4 | PF -0.1111 @Q3 | HY -0.0992 @Q4
+  business_investment_pct      -2.6..1.7   -0.8979 @Q6(cert-q,auspac-q3) INSIDE      -0.8999 @Q4            INSIDE      -0.8936 @Q3   (INSIDE)
+      LEAD: R0 -0.3148 @Q1 | PF -0.4177 @Q1 | HY -0.3137 @Q1
+  dwelling_investment_pct      -0.65..3    +0.3836 @Q4(cert-q,auspac-q11) INSIDE      +0.9162 @Q11           INSIDE      +0.3788 @Q11  (INSIDE)
+      LEAD: R0 -0.1805 @Q2 | PF -0.3928 @Q2 | HY -0.1800 @Q2
+  govt_consumption_pct         (no band)   -0.0065 @Q33(cert-q,auspac-q16) NA          -0.0091 @Q19           NA          -0.0069 @Q50  (NA)    
+      LEAD: R0 -0.0022 @Q7 | PF -0.0025 @Q7 | HY -0.0022 @Q7
+  govt_investment_pct          (no band)   -0.0220 @Q32(cert-q,auspac-q14) NA          -0.0291 @Q15           NA          -0.0218 @Q14  (NA)    
+      LEAD: R0 -0.0071 @Q7 | PF -0.0082 @Q7 | HY -0.0071 @Q7
+  exports_pct                  -3.55..-2.25   -2.8526 @Q4(cert-q,auspac-q3) INSIDE      -2.8195 @Q3            INSIDE      -2.8412 @Q3   (INSIDE)
+      LEAD: R0 -0.8397 @Q1 | PF -0.8333 @Q1 | HY -0.8370 @Q1
+  imports_pct                  -2.05..1.2   +0.6888 @Q14(cert-q,auspac-q4) INSIDE      +0.5853 @Q4            INSIDE      +0.6816 @Q4   (INSIDE)
+      LEAD: R0 -0.1807 @Q1 | PF -0.2050 @Q1 | HY -0.1801 @Q1
+  unemployment_rate_pp         0.353..0.353   +0.3167 @Q6(cert-q,auspac-q5) OUTSIDE     +0.6390 @Q3            OUTSIDE     +0.3150 @Q5   (OUTSIDE)
+      LEAD: R0 +0.1026 @Q2 | PF +0.2046 @Q1 | HY +0.1023 @Q2
+      CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (+0.5698 @Q6) but NOT the same miss: auspac BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.5698 @Q6; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: ⛔ OPPOSED -- production is also OUTSIDE (+0.5698 @Q6) but NOT the same miss: auspac BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+  unemployment_gap_pp          (no band)   +0.3167 @Q7(cert-q,auspac-q5) NA          +0.6390 @Q3            NA          +0.3150 @Q5   (NA)    
+      LEAD: R0 +0.1026 @Q2 | PF +0.2046 @Q1 | HY +0.1023 @Q2
+  cpi_inflation_qtr_pp         (no band)   -0.4710 @Q1(cert-q,auspac-q1) NA          -0.4713 @Q1            NA          -0.4692 @Q1   (NA)    
+      LEAD: R0 -0.4710 @Q1 | PF -0.4713 @Q1 | HY -0.4692 @Q1
+  cpi_inflation_yy_pp          -0.8..-0.386   -0.9322 @Q3(cert-q,auspac-q4) OUTSIDE     -0.9344 @Q4            OUTSIDE     -0.9225 @Q4   (OUTSIDE)
+      LEAD: R0 -0.4710 @Q1 | PF -0.4713 @Q1 | HY -0.4692 @Q1
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.9043 @Q3; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.9043 @Q3; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.9043 @Q3; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           -0.28..0    -0.3195 @Q12(cert-q,auspac-q5) OUTSIDE     -0.4446 @Q5            OUTSIDE     -0.3164 @Q5   (OUTSIDE)
+      LEAD: R0 -0.1655 @Q2 | PF -0.1854 @Q2 | HY -0.1649 @Q2
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.3615 @Q12; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.3615 @Q12; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.3615 @Q12; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  policy_rate_qtr_pp           (no band)   -0.0799 @Q12(cert-q,auspac-q5) NA          -0.1112 @Q5            NA          -0.0791 @Q5   (NA)    
+      LEAD: R0 -0.0414 @Q2 | PF -0.0463 @Q2 | HY -0.0412 @Q2
+  real_exchange_rate_pct       (no band)  -10.0000 @Q1(cert-q,auspac-q1) NA          -9.9514 @Q1            NA          -9.9632 @Q1   (NA)    
+      LEAD: R0 -10.0000 @Q1 | PF -9.9514 @Q1 | HY -9.9632 @Q1
+  i10y_ann_pp                  (no band)   -0.0115 @Q2(cert-q,auspac-q2) NA          +0.0655 @Q11           NA          +0.0490 @Q11  (NA)    
+      LEAD: R0 -0.0115 @Q2 | PF +0.0208 @Q5 | HY +0.0164 @Q5
+
+-- eps_pibar_au (inflation target +1pp) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.2800 @Q15(cert-q,auspac-q32) NA          +0.5638 @Q21           NA          +0.3765 @Q23  (NA)    
+      LEAD: R0 +0.0725 @Q5 | PF +0.1661 @Q4 | HY +0.1082 @Q4
+  consumption_pct              (no band)   +0.4089 @Q53(cert-q,auspac-q46) NA          +0.6413 @Q29           NA          +0.4374 @Q43  (NA)    
+      LEAD: R0 +0.1155 @Q4 | PF +0.1922 @Q5 | HY +0.1158 @Q4
+  business_investment_pct      (no band)   +1.3599 @Q13(cert-q,auspac-q24) NA          +2.3762 @Q18           NA          +1.6131 @Q25  (NA)    
+      LEAD: R0 +0.4216 @Q8 | PF +0.7221 @Q4 | HY +0.4419 @Q7
+  dwelling_investment_pct      (no band)   +0.4407 @Q5(cert-q,auspac-q24) NA          -0.4224 @Q5            NA          +0.4269 @Q24  (NA)    
+      LEAD: R0 +0.1361 @Q8 | PF -0.2349 @Q3 | HY +0.1174 @Q7
+  govt_consumption_pct         (no band)   +0.1241 @Q33(cert-q,auspac-q75) NA          +0.1907 @Q68           NA          +0.1493 @Q76  (NA)    
+      LEAD: R0 +0.0321 @Q29 | PF +0.0520 @Q25 | HY +0.0386 @Q29
+  govt_investment_pct          (no band)   +0.1557 @Q31(cert-q,auspac-q54) NA          +0.2453 @Q45           NA          +0.1865 @Q55  (NA)    
+      LEAD: R0 +0.0408 @Q21 | PF +0.0621 @Q17 | HY +0.0504 @Q21
+  exports_pct                  (no band)   -0.0509 @Q17(cert-q,auspac-q11) NA          +0.2396 @Q14           NA          +0.2801 @Q14  (NA)    
+      LEAD: R0 -0.0138 @Q2 | PF +0.0654 @Q3 | HY +0.0746 @Q3
+  imports_pct                  (no band)   +0.5421 @Q14(cert-q,auspac-q27) NA          +0.9379 @Q24           NA          +0.6730 @Q31  (NA)    
+      LEAD: R0 +0.1424 @Q6 | PF +0.2836 @Q6 | HY +0.1967 @Q9
+  unemployment_rate_pp         (no band)   +0.1807 @Q14(cert-q,auspac-q15) NA          +0.1469 @Q19           NA          +0.1604 @Q17  (NA)    
+      LEAD: R0 +0.0555 @Q6 | PF +0.0425 @Q6 | HY +0.0581 @Q7
+  unemployment_gap_pp          (no band)   +0.1807 @Q15(cert-q,auspac-q15) NA          +0.1469 @Q19           NA          +0.1604 @Q17  (NA)    
+      LEAD: R0 +0.0555 @Q6 | PF +0.0425 @Q6 | HY +0.0581 @Q7
+  cpi_inflation_qtr_pp         (no band)   -0.0150 @Q9(cert-q,auspac-q3) NA          +0.0204 @Q8            NA          +0.0174 @Q8   (NA)    
+      LEAD: R0 +0.0067 @Q1 | PF +0.0115 @Q1 | HY +0.0134 @Q1
+  cpi_inflation_yy_pp          (no band)   -0.0486 @Q11(cert-q,auspac-q5) NA          +0.0793 @Q10           NA          +0.0667 @Q10  (NA)    
+      LEAD: R0 -0.0228 @Q3 | PF +0.0356 @Q6 | HY +0.0262 @Q6
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.5404 @Q25(cert-q,auspac-q17) NA          -0.4927 @Q20           NA          -0.5107 @Q19  (NA)    
+      LEAD: R0 -0.1628 @Q3 | PF -0.1554 @Q3 | HY -0.1565 @Q3
+  policy_rate_qtr_pp           (no band)   -0.1351 @Q25(cert-q,auspac-q17) NA          -0.1232 @Q20           NA          -0.1277 @Q19  (NA)    
+      LEAD: R0 -0.0407 @Q3 | PF -0.0389 @Q3 | HY -0.0391 @Q3
+  real_exchange_rate_pct       (no band)   -0.1392 @Q16(cert-q,auspac-q6) NA          +0.7706 @Q17           NA          +0.7896 @Q17  (NA)    
+      LEAD: R0 -0.0487 @Q1 | PF +0.2735 @Q3 | HY +0.2804 @Q3
+  i10y_ann_pp                  (no band)   -0.0023 @Q14(cert-q,auspac-q14) NA          -0.4126 @Q6            NA          -0.4177 @Q5   (NA)    
+      LEAD: R0 -0.0008 @Q4 | PF -0.3936 @Q1 | HY -0.4000 @Q1
+
+-- eps_ustarA (NAIRU -1pp (ARM A: PERMANENT level shift — PRIMARY)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +1.0173 @Q12(cert-q,auspac-q200) NA          +1.0079 @Q160 BOUNDARY NA          +1.0061 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.4066 @Q5 | PF +0.2576 @Q4 | HY +0.4288 @Q5
+  consumption_pct              (no band)   +1.0181 @Q13(cert-q,auspac-q200) NA          +1.0028 @Q160 BOUNDARY NA          +1.0052 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3462 @Q6 | PF +0.2928 @Q6 | HY +0.3489 @Q6
+  business_investment_pct      (no band)   +1.4053 @Q12(cert-q,auspac-q11) NA          +1.2457 @Q18           NA          +1.4188 @Q10  (NA)    
+      LEAD: R0 +0.3877 @Q3 | PF +0.4237 @Q3 | HY +0.3984 @Q3
+  dwelling_investment_pct      (no band)   +1.0491 @Q6(cert-q,auspac-q106) NA          +1.0475 @Q113          NA          +1.0490 @Q106 (NA)    
+      LEAD: R0 +0.3989 @Q5 | PF +0.2867 @Q6 | HY +0.2638 @Q4
+  govt_consumption_pct         (no band)   +1.0093 @Q15(cert-q,auspac-q200) NA          +0.9900 @Q160 BOUNDARY NA          +0.9852 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2647 @Q13 | PF +0.2640 @Q13 | HY +0.2649 @Q13
+  govt_investment_pct          (no band)   +1.0241 @Q14(cert-q,auspac-q200) NA          +1.0159 @Q160 BOUNDARY NA          +1.0121 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2643 @Q5 | PF +0.2648 @Q5 | HY +0.2644 @Q5
+  exports_pct                  (no band)   +1.0332 @Q8(cert-q,auspac-q200) NA          +1.0279 @Q160 BOUNDARY NA          +1.0266 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3652 @Q1 | PF +0.3632 @Q1 | HY +0.3691 @Q1
+  imports_pct                  (no band)   +1.0193 @Q13(cert-q,auspac-q200) NA          +1.0103 @Q160 BOUNDARY NA          +1.0107 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3192 @Q6 | PF +0.3086 @Q7 | HY +0.3090 @Q6
+  unemployment_rate_pp         (no band)   -1.1809 @Q4(cert-q,auspac-q7) NA          -1.1019 @Q5            NA          -1.1884 @Q7   (NA)    
+      LEAD: R0 -0.3877 @Q3 | PF -0.5028 @Q2 | HY -0.3895 @Q3
+  unemployment_gap_pp          (no band)   +0.8801 @Q4(cert-q,auspac-q2) NA          +0.7683 @Q1            NA          +0.8795 @Q2   (NA)    
+      LEAD: R0 +0.7710 @Q1 | PF +0.7683 @Q1 | HY +0.7709 @Q1
+  cpi_inflation_qtr_pp         (no band)   -0.0579 @Q6(cert-q,auspac-q3) NA          -0.0481 @Q3            NA          -0.0534 @Q3   (NA)    
+      LEAD: R0 -0.0195 @Q1 | PF -0.0169 @Q1 | HY -0.0174 @Q1
+  cpi_inflation_yy_pp          (no band)   -0.1703 @Q7(cert-q,auspac-q4) NA          -0.1408 @Q4            NA          +0.1567 @Q10  (NA)    
+      LEAD: R0 -0.0668 @Q2 | PF -0.0582 @Q2 | HY -0.0610 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.2878 @Q10(cert-q,auspac-q5) NA          -0.1755 @Q4            NA          -0.2826 @Q5   (NA)    
+      LEAD: R0 -0.0910 @Q2 | PF -0.0898 @Q2 | HY -0.0902 @Q2
+  policy_rate_qtr_pp           (no band)   -0.0719 @Q10(cert-q,auspac-q5) NA          -0.0439 @Q4            NA          -0.0707 @Q5   (NA)    
+      LEAD: R0 -0.0227 @Q2 | PF -0.0224 @Q2 | HY -0.0226 @Q2
+  real_exchange_rate_pct       (no band)   +0.0404 @Q10(cert-q,auspac-q11) NA          +0.1056 @Q8            NA          +0.1579 @Q7   (NA)    
+      LEAD: R0 -0.0111 @Q2 | PF +0.0274 @Q1 | HY +0.0428 @Q1
+  i10y_ann_pp                  (no band)   -0.0001 @Q6(cert-q,auspac-q6) NA          -0.0340 @Q2            NA          -0.0513 @Q2   (NA)    
+      LEAD: R0 -0.0000 @Q3 | PF -0.0339 @Q1 | HY -0.0512 @Q1
+
+-- eps_ustarB (NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVITY, NOT A WALL)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.5964 @Q12(cert-q,auspac-q8) NA          +0.4651 @Q9            NA          +0.6122 @Q8   (NA)    
+      LEAD: R0 +0.2346 @Q4 | PF +0.2196 @Q4 | HY +0.2475 @Q4
+  consumption_pct              (no band)   +0.5320 @Q13(cert-q,auspac-q17) NA          +0.3874 @Q22           NA          +0.5325 @Q17  (NA)    
+      LEAD: R0 -0.2383 @Q2 | PF -0.1056 @Q2 | HY -0.2383 @Q2
+  business_investment_pct      (no band)   +1.2179 @Q12(cert-q,auspac-q9) NA          +0.8016 @Q10           NA          +1.2265 @Q9   (NA)    
+      LEAD: R0 +0.3839 @Q3 | PF +0.2044 @Q2 | HY +0.3918 @Q3
+  dwelling_investment_pct      (no band)   +0.7150 @Q6(cert-q,auspac-q10) NA          +0.4969 @Q11           NA          +0.7133 @Q10  (NA)    
+      LEAD: R0 +0.2655 @Q4 | PF +0.1879 @Q6 | HY +0.2688 @Q4
+  govt_consumption_pct         (no band)   +0.3385 @Q15(cert-q,auspac-q34) NA          +0.3261 @Q33           NA          +0.3385 @Q34  (NA)    
+      LEAD: R0 +0.1050 @Q6 | PF +0.0820 @Q5 | HY +0.1051 @Q6
+  govt_investment_pct          (no band)   +0.7456 @Q14(cert-q,auspac-q14) NA          +0.7363 @Q14           NA          +0.7460 @Q14  (NA)    
+      LEAD: R0 +0.2556 @Q5 | PF +0.2559 @Q5 | HY +0.2556 @Q5
+  exports_pct                  (no band)   +0.6722 @Q8(cert-q,auspac-q5) NA          +0.7077 @Q5            NA          +0.7131 @Q5   (NA)    
+      LEAD: R0 +0.3652 @Q1 | PF +0.3637 @Q1 | HY +0.3681 @Q1
+  imports_pct                  (no band)   +0.6751 @Q13(cert-q,auspac-q14) NA          +0.4717 @Q17           NA          +0.6792 @Q14  (NA)    
+      LEAD: R0 +0.2081 @Q5 | PF +0.1210 @Q5 | HY +0.2019 @Q5
+  unemployment_rate_pp         (no band)   -1.0766 @Q4(cert-q,auspac-q6) NA          -1.0077 @Q5            NA          -1.0817 @Q6   (NA)    
+      LEAD: R0 -0.3775 @Q3 | PF -0.4840 @Q2 | HY -0.3788 @Q3
+  unemployment_gap_pp          (no band)   +0.8570 @Q4(cert-q,auspac-q2) NA          +0.7736 @Q1            NA          +0.8565 @Q2   (NA)    
+      LEAD: R0 +0.7710 @Q1 | PF +0.7736 @Q1 | HY +0.7709 @Q1
+  cpi_inflation_qtr_pp         (no band)   -0.0559 @Q6(cert-q,auspac-q3) NA          -0.0483 @Q3            NA          -0.0525 @Q3   (NA)    
+      LEAD: R0 -0.0195 @Q1 | PF -0.0174 @Q1 | HY -0.0179 @Q1
+  cpi_inflation_yy_pp          (no band)   +0.1691 @Q7(cert-q,auspac-q10) NA          -0.1416 @Q4            NA          +0.1645 @Q10  (NA)    
+      LEAD: R0 -0.0662 @Q2 | PF -0.0593 @Q2 | HY -0.0618 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.2715 @Q10(cert-q,auspac-q5) NA          -0.1730 @Q4            NA          -0.2676 @Q5   (NA)    
+      LEAD: R0 -0.0910 @Q2 | PF -0.0905 @Q2 | HY -0.0904 @Q2
+  policy_rate_qtr_pp           (no band)   -0.0679 @Q10(cert-q,auspac-q5) NA          -0.0432 @Q4            NA          -0.0669 @Q5   (NA)    
+      LEAD: R0 -0.0227 @Q2 | PF -0.0226 @Q2 | HY -0.0226 @Q2
+  real_exchange_rate_pct       (no band)   +0.0388 @Q10(cert-q,auspac-q10) NA          +0.0868 @Q7            NA          +0.1036 @Q6   (NA)    
+      LEAD: R0 -0.0109 @Q2 | PF +0.0239 @Q1 | HY +0.0314 @Q1
+  i10y_ann_pp                  (no band)   -0.0001 @Q6(cert-q,auspac-q6) NA          -0.0242 @Q1            NA          -0.0214 @Q1   (NA)    
+      LEAD: R0 -0.0000 @Q3 | PF -0.0242 @Q1 | HY -0.0214 @Q1
+
+-- eps_pop_barA (population +1% PERMANENT (ARM A: AU_POP_L alone — the driver §2 table's named counterpart)) --------------------------------------------------------------
+  ALL THREE REGIMES ABSENT: NORMALISATION BASE 0.000e+00 BELOW THE 1e-12 FLOOR (equivalence_battery.m's own class) -- structural-zero, no leg on ANY regime
+
+-- eps_pop_barB (population +1% PERMANENT (ARM B: AU_POP_L + AU_NSUP_L + AU_LSUP_L — PRIMARY)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.9820 @Q200(cert-q,horizon) NA          +0.9752 @Q160 BOUNDARY NA          +0.9727 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3383 @Q4 | PF +0.3857 @Q4 | HY +0.3531 @Q4
+  consumption_pct              (no band)   +0.9839 @Q200(cert-q,horizon) NA          +0.9717 @Q160 BOUNDARY NA          +0.9739 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3739 @Q6 | PF +0.3035 @Q5 | HY +0.3762 @Q6
+  business_investment_pct      (no band)   +1.3573 @Q44(cert-q,auspac-q9) NA          +1.1723 @Q21           NA          +1.3737 @Q9   (NA)    
+      LEAD: R0 +0.4374 @Q3 | PF +0.3014 @Q2 | HY +0.4466 @Q3
+  dwelling_investment_pct      (no band)   +2.9011 @Q6(cert-q,auspac-q6) NA          +2.6870 @Q6            NA          +2.9067 @Q6   (NA)    
+      LEAD: R0 +0.8822 @Q1 | PF +0.9403 @Q1 | HY +0.8824 @Q1
+  govt_consumption_pct         (no band)   +0.9762 @Q200(cert-q,horizon) NA          +0.9604 @Q160 BOUNDARY NA          +0.9556 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2422 @Q12 | PF +0.2422 @Q12 | HY +0.2424 @Q12
+  govt_investment_pct          (no band)   +0.9892 @Q200(cert-q,horizon) NA          +0.9837 @Q160 BOUNDARY NA          +0.9796 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2565 @Q5 | PF +0.2570 @Q5 | HY +0.2565 @Q5
+  exports_pct                  (no band)   +0.9949 @Q200(cert-q,horizon) NA          +0.9909 @Q160 BOUNDARY NA          +0.9886 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3452 @Q1 | PF +0.3424 @Q1 | HY +0.3485 @Q1
+  imports_pct                  (no band)   +0.9838 @Q200(cert-q,horizon) NA          +0.9774 @Q160 BOUNDARY NA          +0.9770 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2636 @Q4 | PF +0.2456 @Q3 | HY +0.2590 @Q4
+  unemployment_rate_pp         (no band)   +0.8285 @Q3(cert-q,auspac-q2) NA          +0.7103 @Q1            NA          +0.8280 @Q2   (NA)    
+      LEAD: R0 +0.7321 @Q1 | PF +0.7103 @Q1 | HY +0.7320 @Q1
+  unemployment_gap_pp          (no band)   +0.8285 @Q3(cert-q,auspac-q2) NA          +0.7103 @Q1            NA          +0.8280 @Q2   (NA)    
+      LEAD: R0 +0.7321 @Q1 | PF +0.7103 @Q1 | HY +0.7320 @Q1
+  cpi_inflation_qtr_pp         (no band)   -0.0495 @Q6(cert-q,auspac-q3) NA          -0.0388 @Q3            NA          -0.0456 @Q3   (NA)    
+      LEAD: R0 -0.0169 @Q1 | PF -0.0143 @Q1 | HY -0.0150 @Q1
+  cpi_inflation_yy_pp          (no band)   +0.1560 @Q7(cert-q,auspac-q10) NA          +0.1129 @Q9            NA          +0.1546 @Q10  (NA)    
+      LEAD: R0 -0.0582 @Q2 | PF -0.0494 @Q2 | HY -0.0531 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.2621 @Q128(cert-q,auspac-q5) NA          -0.1506 @Q4            NA          -0.2577 @Q5   (NA)    
+      LEAD: R0 -0.0858 @Q2 | PF -0.0825 @Q2 | HY -0.0851 @Q2
+  policy_rate_qtr_pp           (no band)   -0.0655 @Q125(cert-q,auspac-q5) NA          -0.0376 @Q4            NA          -0.0644 @Q5   (NA)    
+      LEAD: R0 -0.0214 @Q2 | PF -0.0206 @Q2 | HY -0.0213 @Q2
+  real_exchange_rate_pct       (no band)   +0.0367 @Q11(cert-q,auspac-q10) NA          +0.0830 @Q8            NA          +0.1358 @Q7   (NA)    
+      LEAD: R0 -0.0095 @Q2 | PF +0.0211 @Q1 | HY +0.0370 @Q1
+  i10y_ann_pp                  (no band)   -0.0001 @Q6(cert-q,auspac-q6) NA          -0.0282 @Q2            NA          -0.0441 @Q2   (NA)    
+      LEAD: R0 -0.0000 @Q3 | PF -0.0280 @Q1 | HY -0.0439 @Q1
+
+-- eps_wdr (world demand +1% PERMANENT) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      0.105..0.21   +0.0182 @Q200(cert-q,horizon) OUTSIDE     +0.0824 @Q5            OUTSIDE     +0.0838 @Q5   (OUTSIDE)
+      LEAD: R0 +0.0334 @Q2 | PF +0.0339 @Q2 | HY +0.0336 @Q2
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] UP-fiscal (GDP decomposition at Q200: consumption -0.108; govt_consumption -0.047; exports -0.040;
+                business_investment -0.013; imports +0.013; govt_investment -0.008; dwelling_investment -0.001; ) —
+                [RESTATED 2026-08-25, CHARTER RESET §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD
+                ANYWAY -- a Check L blind spot, because L matches PARAMETER NAMES and these were stated as PROSE
+                ("speeds") and as EQUATION STRUCTURE. (a) the C-2 "AU_G_O share rule on LAGGED ACTUAL GDP ->
+                OPPOSITE SIGN BY CONSTRUCTION" ground: the twin now reads AU_YSTAR_L(-1), POTENTIAL
+                (consumption_joint.mod:1037), and blocks/fiscal.mod:107 says in terms "Reading AU_YSTAR_L instead is
+                what pays it". (b) the "speeds" ground: fiscal_block_report.txt records au_ecm_pac_g=0.05<-b0_g,
+                au_g_pac_L1=0.85<-rho_g, au_g_g=0.75<-g_g, "PORT LANDED (live values equal production's to 1e-12) :
+                true". ⭑ TIER 1 IS STRUCK: the sign licence rested ENTIRELY on the paid C-2 ground, and this was one
+                of only THREE rows licensing a sign and the ONLY one doing so on `*`. REMAINING, and it is real:
+                [RESTATED 2026-09-02, ladder row 0.1 -- the sentence that stood here, "NO GOVERNMENT INVESTMENT
+                BLOCK (production's ln_ig/dln_ig/b_ig/ln_QN_g_target; the twin has no AU_IG and govt_investment_pct
+                is a NULL leg -- ig is FOLDED into AU_IB_NM, disclosed)", was FALSE from M5 STEP B+C and a Check L
+                blind spot again (prose, no parameter name): fiscal.mod:346 carries production's dln_ig law on AU_IG
+                (inventory row dln_ig -> AU_IG, PARTIAL) and govt_investment_pct is SCORED from row 0.1. What
+                survives is narrower: AU_IG's target AU_QN_G_TARGET is SUBST (ln_QN_g_target reads production's
+                potential; :3094), and this row's legs are deliberately NOT extended to govt_investment_pct -- what
+                licenses that leg is measured, not granted]; tau_CIT and tau_GST absent (twin carries
+                AU_TAU_PAYG_GAP only); and the resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on
+                PD-4's withdrawal.
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-fiscal (GDP decomposition at
+                Q200: consumption -0.108; govt_consumption -0.047; exports -0.040; business_investment -0.013;
+                imports +0.013; govt_investment -0.008; dwelling_investment -0.001; ) — [RESTATED 2026-08-25,
+                CHARTER RESET §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a Check L
+                blind spot, because L matches PARAMETER NAMES and these were stated as PROSE ("speeds") and as
+                EQUATION STRUCTURE. (a) the C-2 "AU_G_O share rule on LAGGED ACTUAL GDP -> OPPOSITE SIGN BY
+                CONSTRUCTION" ground: the twin now reads AU_YSTAR_L(-1), POTENTIAL (consumption_joint.mod:1037), and
+                blocks/fiscal.mod:107 says in terms "Reading AU_YSTAR_L instead is what pays it". (b) the "speeds"
+                ground: fiscal_block_report.txt records au_ecm_pac_g=0.05<-b0_g, au_g_pac_L1=0.85<-rho_g,
+                au_g_g=0.75<-g_g, "PORT LANDED (live values equal production's to 1e-12) : true". ⭑ TIER 1 IS
+                STRUCK: the sign licence rested ENTIRELY on the paid C-2 ground, and this was one of only THREE rows
+                licensing a sign and the ONLY one doing so on `*`. REMAINING, and it is real: [RESTATED 2026-09-02,
+                ladder row 0.1 -- the sentence that stood here, "NO GOVERNMENT INVESTMENT BLOCK (production's
+                ln_ig/dln_ig/b_ig/ln_QN_g_target; the twin has no AU_IG and govt_investment_pct is a NULL leg -- ig
+                is FOLDED into AU_IB_NM, disclosed)", was FALSE from M5 STEP B+C and a Check L blind spot again
+                (prose, no parameter name): fiscal.mod:346 carries production's dln_ig law on AU_IG (inventory row
+                dln_ig -> AU_IG, PARTIAL) and govt_investment_pct is SCORED from row 0.1. What survives is narrower:
+                AU_IG's target AU_QN_G_TARGET is SUBST (ln_QN_g_target reads production's potential; :3094), and
+                this row's legs are deliberately NOT extended to govt_investment_pct -- what licenses that leg is
+                measured, not granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and the
+                resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's withdrawal.
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] UP-fiscal (GDP decomposition at
+                Q200: consumption -0.108; govt_consumption -0.047; exports -0.040; business_investment -0.013;
+                imports +0.013; govt_investment -0.008; dwelling_investment -0.001; ) — [RESTATED 2026-08-25,
+                CHARTER RESET §1.-170] ⛔ BOTH PRIOR GROUNDS WERE PAID BY P66 AND THE ROW STOOD ANYWAY -- a Check L
+                blind spot, because L matches PARAMETER NAMES and these were stated as PROSE ("speeds") and as
+                EQUATION STRUCTURE. (a) the C-2 "AU_G_O share rule on LAGGED ACTUAL GDP -> OPPOSITE SIGN BY
+                CONSTRUCTION" ground: the twin now reads AU_YSTAR_L(-1), POTENTIAL (consumption_joint.mod:1037), and
+                blocks/fiscal.mod:107 says in terms "Reading AU_YSTAR_L instead is what pays it". (b) the "speeds"
+                ground: fiscal_block_report.txt records au_ecm_pac_g=0.05<-b0_g, au_g_pac_L1=0.85<-rho_g,
+                au_g_g=0.75<-g_g, "PORT LANDED (live values equal production's to 1e-12) : true". ⭑ TIER 1 IS
+                STRUCK: the sign licence rested ENTIRELY on the paid C-2 ground, and this was one of only THREE rows
+                licensing a sign and the ONLY one doing so on `*`. REMAINING, and it is real: [RESTATED 2026-09-02,
+                ladder row 0.1 -- the sentence that stood here, "NO GOVERNMENT INVESTMENT BLOCK (production's
+                ln_ig/dln_ig/b_ig/ln_QN_g_target; the twin has no AU_IG and govt_investment_pct is a NULL leg -- ig
+                is FOLDED into AU_IB_NM, disclosed)", was FALSE from M5 STEP B+C and a Check L blind spot again
+                (prose, no parameter name): fiscal.mod:346 carries production's dln_ig law on AU_IG (inventory row
+                dln_ig -> AU_IG, PARTIAL) and govt_investment_pct is SCORED from row 0.1. What survives is narrower:
+                AU_IG's target AU_QN_G_TARGET is SUBST (ln_QN_g_target reads production's potential; :3094), and
+                this row's legs are deliberately NOT extended to govt_investment_pct -- what licenses that leg is
+                measured, not granted]; tau_CIT and tau_GST absent (twin carries AU_TAU_PAYG_GAP only); and the
+                resource-fiscal satellite rev_res_gap/gov_debt_res folded in here on PD-4's withdrawal.
+  consumption_pct              (no band)   -0.0036 @Q200(cert-q,horizon) NA          +0.0492 @Q14           NA          +0.0332 @Q9   (NA)    
+      LEAD: R0 +0.0101 @Q3 | PF +0.0180 @Q3 | HY +0.0101 @Q3
+  business_investment_pct      0.165..0.55   +0.0579 @Q41(cert-q,auspac-q6) OUTSIDE     -0.1456 @Q36           OUTSIDE     +0.0590 @Q6   (OUTSIDE)
+      LEAD: R0 +0.0183 @Q2 | PF -0.0442 @Q12 | HY +0.0184 @Q2
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.1454 @Q41; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: ⛔ OPPOSED -- production is also OUTSIDE (+0.1454 @Q41) but NOT the same miss: auspac BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.1454 @Q41; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  dwelling_investment_pct      (no band)   -0.0298 @Q53(cert-q,auspac-q93) NA          -0.0281 @Q13           NA          -0.0299 @Q92  (NA)    
+      LEAD: R0 +0.0147 @Q3 | PF +0.0096 @Q3 | HY +0.0148 @Q3
+  govt_consumption_pct         (no band)   -0.0048 @Q200(cert-q,horizon) NA          -0.0203 @Q127          NA          -0.0059 @Q160 BOUNDARY (NA)
+      LEAD: R0 -0.0011 @Q76 | PF -0.0053 @Q40 | HY -0.0015 @Q76
+  govt_investment_pct          (no band)   -0.0051 @Q200(cert-q,horizon) NA          -0.0219 @Q93           NA          -0.0065 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.0014 @Q13 | PF -0.0060 @Q28 | HY +0.0017 @Q14
+  exports_pct                  0.34..0.95   +0.3141 @Q14(cert-q,auspac-q7) OUTSIDE     +0.3117 @Q7            OUTSIDE     +0.3172 @Q7   (OUTSIDE)
+      LEAD: R0 +0.1430 @Q2 | PF +0.1429 @Q2 | HY +0.1435 @Q2
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] no ratified entry and no PORT row licenses tiers 23 for candidate block(s) {exports}; owned by block
+                exports
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] no ratified entry and no PORT
+                row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] no ratified entry and no PORT
+                row licenses tiers 23 for candidate block(s) {exports}; owned by block exports
+  imports_pct                  0.43..0.565   +0.2050 @Q200(cert-q,horizon) OUTSIDE     +0.1948 @Q19           OUTSIDE     +0.2240 @Q36  (OUTSIDE)
+      LEAD: R0 +0.0566 @Q3 | PF +0.0574 @Q3 | HY +0.0567 @Q3
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2517 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  unemployment_rate_pp         (no band)   -0.0257 @Q10(cert-q,auspac-q6) NA          -0.0456 @Q4            NA          -0.0260 @Q6   (NA)    
+      LEAD: R0 -0.0120 @Q3 | PF -0.0264 @Q2 | HY -0.0121 @Q3
+  unemployment_gap_pp          (no band)   -0.0257 @Q19(cert-q,auspac-q6) NA          -0.0456 @Q4            NA          -0.0260 @Q6   (NA)    
+      LEAD: R0 -0.0120 @Q3 | PF -0.0264 @Q2 | HY -0.0121 @Q3
+  cpi_inflation_qtr_pp         (no band)   -0.0094 @Q5(cert-q,auspac-q11) NA          -0.0099 @Q11           NA          -0.0093 @Q11  (NA)    
+      LEAD: R0 -0.0034 @Q1 | PF -0.0035 @Q1 | HY -0.0034 @Q1
+  cpi_inflation_yy_pp          (no band)   -0.0365 @Q7(cert-q,auspac-q13) NA          -0.0384 @Q12           NA          -0.0362 @Q13  (NA)    
+      LEAD: R0 -0.0132 @Q3 | PF -0.0131 @Q3 | HY -0.0130 @Q3
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           0.06..0.06   -0.0100 @Q47(cert-q,auspac-q18) OUTSIDE     +0.0110 @Q7            OUTSIDE     -0.0096 @Q19  (OUTSIDE)
+      LEAD: R0 -0.0034 @Q12 | PF +0.0038 @Q4 | HY +0.0024 @Q8
+      CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (+0.0252 @Q47) but NOT the same miss: auspac BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.0252 @Q47; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: ⛔ OPPOSED -- production is also OUTSIDE (+0.0252 @Q47) but NOT the same miss: auspac BELOW the band, production BELOW it, and their SIGNS DIFFER. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+  policy_rate_qtr_pp           (no band)   -0.0025 @Q46(cert-q,auspac-q18) NA          +0.0028 @Q7            NA          -0.0024 @Q19  (NA)    
+      LEAD: R0 -0.0008 @Q12 | PF +0.0010 @Q4 | HY +0.0006 @Q8
+  real_exchange_rate_pct       (no band)   -0.5903 @Q11(cert-q,auspac-q75) NA          -0.6003 @Q66           NA          -0.6081 @Q69  (NA)    
+      LEAD: R0 -0.1592 @Q3 | PF -0.1611 @Q3 | HY -0.1568 @Q3
+  i10y_ann_pp                  (no band)   -0.0003 @Q13(cert-q,auspac-q13) NA          +0.0054 @Q54           NA          +0.0094 @Q64  (NA)    
+      LEAD: R0 -0.0001 @Q3 | PF -0.0014 @Q7 | HY -0.0032 @Q1
+
+-- eps_i (100bp policy-rate tightening (1 quarter)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      -0.68..-0.147   -0.2679 @Q9(cert-q,auspac-q8) INSIDE      -0.2460 @Q7            INSIDE      -0.2825 @Q8   (INSIDE)
+      LEAD: R0 -0.0993 @Q3 | PF -0.0773 @Q2 | HY -0.1263 @Q3
+  consumption_pct              -0.3..-0.12   -0.2657 @Q10(cert-q,auspac-q15) INSIDE      -0.3048 @Q14           OUTSIDE     -0.2729 @Q16  (INSIDE)
+      LEAD: R0 -0.1068 @Q3 | PF -0.1088 @Q2 | HY -0.1070 @Q3
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.7276 @Q10; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  business_investment_pct      -3.3..-0.67   -0.8349 @Q11(cert-q,auspac-q10) INSIDE      -0.3635 @Q9            OUTSIDE     -0.8537 @Q10  (INSIDE)
+      LEAD: R0 -0.2834 @Q3 | PF -0.1056 @Q2 | HY -0.3069 @Q3
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-ib_nm (owned by block ib_nm)
+                — companion + speeds + tau_CIT; the §1.-79 D2 weak-rate-channel debt (plan §1)
+  dwelling_investment_pct      -2.5..-0.64   -0.7724 @Q7(cert-q,auspac-q8) INSIDE      -0.7100 @Q7            INSIDE      -0.7710 @Q8   (INSIDE)
+      LEAD: R0 -0.3651 @Q4 | PF -0.1882 @Q3 | HY -0.3735 @Q4
+  govt_consumption_pct         (no band)   -0.0495 @Q30(cert-q,auspac-q55) NA          -0.0230 @Q48           NA          -0.0532 @Q57  (NA)    
+      LEAD: R0 -0.0138 @Q18 | PF -0.0065 @Q16 | HY -0.0142 @Q18
+  govt_investment_pct          (no band)   -0.0706 @Q29(cert-q,auspac-q29) NA          -0.0359 @Q26           NA          -0.0738 @Q30  (NA)    
+      LEAD: R0 -0.0212 @Q13 | PF -0.0111 @Q12 | HY -0.0220 @Q13
+  exports_pct                  -0.95..-0.16   -0.1666 @Q9(cert-q,auspac-q7) INSIDE      -0.2027 @Q7            INSIDE      -0.2088 @Q7   (INSIDE)
+      LEAD: R0 -0.0529 @Q3 | PF -0.0656 @Q2 | HY -0.0689 @Q2
+  imports_pct                  -1.52..-0.25   -0.3916 @Q10(cert-q,auspac-q13) INSIDE      -0.3012 @Q13           INSIDE      -0.3964 @Q13  (INSIDE)
+      LEAD: R0 -0.1172 @Q3 | PF -0.0777 @Q2 | HY -0.1054 @Q3
+  unemployment_rate_pp         0.11..0.22   +0.0664 @Q10(cert-q,auspac-q8) OUTSIDE     +0.1139 @Q5            INSIDE      +0.0708 @Q7   (OUTSIDE)
+      LEAD: R0 +0.0302 @Q4 | PF +0.0617 @Q2 | HY +0.0206 @Q3
+      CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (+0.2612 @Q10) but NOT the same miss: auspac BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+      CAUSE[HY]: ⛔ OPPOSED -- production is also OUTSIDE (+0.2612 @Q10) but NOT the same miss: auspac BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+  unemployment_gap_pp          0.11..0.22   +0.0664 @Q11(cert-q,auspac-q8) OUTSIDE     +0.1139 @Q5            INSIDE      +0.0708 @Q7   (OUTSIDE)
+      LEAD: R0 +0.0302 @Q4 | PF +0.0617 @Q2 | HY +0.0206 @Q3
+      CAUSE[R0]: ⛔ OPPOSED -- production is also OUTSIDE (+0.3334 @Q11) but NOT the same miss: auspac BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+      CAUSE[HY]: ⛔ OPPOSED -- production is also OUTSIDE (+0.3334 @Q11) but NOT the same miss: auspac BELOW the band, production ABOVE it. "Both outside" does NOT make this inherited; AUSPAC does NOT reproduce production here. AUSPAC-OWN of the worst kind.
+  cpi_inflation_qtr_pp         (no band)   -0.0258 @Q5(cert-q,auspac-q5) NA          -0.0264 @Q4            NA          -0.0265 @Q5   (NA)    
+      LEAD: R0 -0.0116 @Q2 | PF -0.0118 @Q1 | HY -0.0108 @Q1
+  cpi_inflation_yy_pp          -0.157..-0.054   -0.0966 @Q7(cert-q,auspac-q7) INSIDE      -0.0997 @Q6            INSIDE      -0.1000 @Q6   (INSIDE)
+      LEAD: R0 -0.0315 @Q3 | PF -0.0317 @Q2 | HY -0.0293 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   +1.0000 @Q1(cert-q,auspac-q1) NA          +1.0000 @Q1            NA          +1.0000 @Q1   (NA)    
+      LEAD: R0 +1.0000 @Q1 | PF +1.0000 @Q1 | HY +1.0000 @Q1
+  policy_rate_qtr_pp           (no band)   +0.2500 @Q1(cert-q,auspac-q1) NA          +0.2500 @Q1            NA          +0.2500 @Q1   (NA)    
+      LEAD: R0 +0.2500 @Q1 | PF +0.2500 @Q1 | HY +0.2500 @Q1
+  real_exchange_rate_pct       -2.4..-0.4   -0.5016 @Q8(cert-q,auspac-q7) INSIDE      -0.5754 @Q6            INSIDE      -0.6014 @Q6   (INSIDE)
+      LEAD: R0 -0.2023 @Q2 | PF -0.2234 @Q1 | HY -0.2296 @Q1
+  i10y_ann_pp                  0.108..0.275   +0.2062 @Q2(cert-q,auspac-q2) INSIDE      +0.2716 @Q1            INSIDE      +0.2831 @Q1   (OUTSIDE)
+      LEAD: R0 +0.2062 @Q2 | PF +0.2716 @Q1 | HY +0.2831 @Q1
+      CAUSE[HY]: SPLIT UNKNOWN -- production's verdict on this band is not in the standing CLASS BANDS block (not in the standing block), so INHERITED-vs-AUSPAC-OWN cannot be computed and is NOT guessed.
+
+-- eps_g (govt consumption +1% of GDP at peak) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      0.855..1.24   +1.2523 @Q5(cert-q,auspac-q2) OUTSIDE     +1.2860 @Q2            OUTSIDE     +1.2468 @Q2   (OUTSIDE)
+      LEAD: R0 +1.0276 @Q1 | PF +1.0380 @Q1 | HY +1.0265 @Q1
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] inside the certificate band
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] inside the certificate band
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] inside the certificate band
+  consumption_pct              -0.75..-0.24   +0.3169 @Q13(cert-q,auspac-q4) OUTSIDE     +0.4708 @Q12           OUTSIDE     +0.3162 @Q4   (OUTSIDE)
+      LEAD: R0 +0.0820 @Q1 | PF +0.3368 @Q2 | HY +0.0820 @Q1
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] UP-wages (ported block; worst input policy_rate_qtr_pp -> ) — speeds-only port; D3 (C-7)
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-wages (ported block; worst
+                input policy_rate_qtr_pp -> ) — speeds-only port; D3 (C-7)
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] UP-wages (ported block; worst
+                input policy_rate_qtr_pp -> ) — speeds-only port; D3 (C-7)
+  business_investment_pct      0.58..1.32   +0.8064 @Q14(cert-q,auspac-q3) INSIDE      +0.8403 @Q3            INSIDE      +0.7945 @Q3   (INSIDE)
+      LEAD: R0 +0.6156 @Q1 | PF +0.6098 @Q1 | HY +0.6140 @Q1
+  dwelling_investment_pct      (no band)   +0.3046 @Q13(cert-q,auspac-q2) NA          +0.3423 @Q3            NA          +0.3033 @Q2   (NA)    
+      LEAD: R0 +0.2232 @Q1 | PF +0.2247 @Q1 | HY +0.2230 @Q1
+  govt_consumption_pct         (no band)   +4.3789 @Q6(cert-q,auspac-q1) NA          +4.3789 @Q1            NA          +4.3789 @Q1   (NA)    
+      LEAD: R0 +4.3789 @Q1 | PF +4.3789 @Q1 | HY +4.3789 @Q1
+  govt_investment_pct          (no band)   -0.0250 @Q26(cert-q,auspac-q59) NA          -0.0485 @Q62           NA          -0.0276 @Q59  (NA)    
+      LEAD: R0 +0.0073 @Q7 | PF +0.0135 @Q9 | HY +0.0072 @Q7
+  exports_pct                  -0.83..-0.28   -0.1226 @Q19(cert-q,auspac-q6) OUTSIDE     -0.2580 @Q7            OUTSIDE     -0.1955 @Q7   (OUTSIDE)
+      LEAD: R0 -0.0497 @Q1 | PF -0.0964 @Q2 | HY -0.0540 @Q1
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-0.0578 @Q19; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  imports_pct                  0.41..1.13   +0.9280 @Q15(cert-q,auspac-q5) INSIDE      +1.1037 @Q6            INSIDE      +0.9370 @Q5   (INSIDE)
+      LEAD: R0 +0.5175 @Q1 | PF +0.5303 @Q1 | HY +0.5166 @Q1
+  unemployment_rate_pp         -0.44..-0.19   -0.4646 @Q5(cert-q,auspac-q3) OUTSIDE     -0.7466 @Q2            OUTSIDE     -0.4628 @Q3   (OUTSIDE)
+      LEAD: R0 -0.3010 @Q1 | PF -0.6036 @Q1 | HY -0.3008 @Q1
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24,
+                RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief
+                COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only
+                once the SUPPLY block's unemployment law ports (P68)
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-employment (GDP is INSIDE,
+                so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at
+                P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
+                Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
+                unemployment law ports (P68)
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] UP-employment (GDP is INSIDE,
+                so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at
+                P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
+                Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
+                unemployment law ports (P68)
+  unemployment_gap_pp          -0.44..-0.19   -0.4646 @Q6(cert-q,auspac-q3) OUTSIDE     -0.7466 @Q2            OUTSIDE     -0.4628 @Q3   (OUTSIDE)
+      LEAD: R0 -0.3010 @Q1 | PF -0.6036 @Q1 | HY -0.3008 @Q1
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] UP-employment (GDP is INSIDE, so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24,
+                RULING R4-1] speeds PAID at P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief
+                COMPANION (P67) and the Okun/participation object (C-6) — which §1.-150 measured is reachable only
+                once the SUPPLY block's unemployment law ports (P68)
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-employment (GDP is INSIDE,
+                so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at
+                P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
+                Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
+                unemployment law ports (P68)
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] UP-employment (GDP is INSIDE,
+                so the miss is the labour block's own (Okun)) — [RESTATED 2026-08-24, RULING R4-1] speeds PAID at
+                P60 (§1.-150), and a_n_y_w corrected there. REMAINING: the belief COMPANION (P67) and the
+                Okun/participation object (C-6) — which §1.-150 measured is reachable only once the SUPPLY block's
+                unemployment law ports (P68)
+  cpi_inflation_qtr_pp         (no band)   +0.0745 @Q14(cert-q,auspac-q3) NA          +0.0771 @Q3            NA          +0.0697 @Q3   (NA)    
+      LEAD: R0 +0.0243 @Q1 | PF +0.0222 @Q1 | HY +0.0220 @Q1
+  cpi_inflation_yy_pp          0.147..0.445   +0.2499 @Q16(cert-q,auspac-q5) INSIDE      +0.2549 @Q5            INSIDE      +0.2305 @Q5   (INSIDE)
+      LEAD: R0 +0.0815 @Q2 | PF +0.0797 @Q2 | HY +0.0752 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           0.22..0.28   +0.2485 @Q11(cert-q,auspac-q7) INSIDE      +0.3180 @Q6            OUTSIDE     +0.2406 @Q6   (INSIDE)
+      LEAD: R0 +0.1078 @Q3 | PF +0.1690 @Q3 | HY +0.1056 @Q3
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] no ratified entry and no PORT
+                row licenses tiers 23 for candidate block(s) {employment, policy}; inherits the worse Taylor input
+                unemployment_gap_pp -> employment
+  policy_rate_qtr_pp           (no band)   +0.0621 @Q11(cert-q,auspac-q7) NA          +0.0795 @Q6            NA          +0.0602 @Q6   (NA)    
+      LEAD: R0 +0.0269 @Q3 | PF +0.0422 @Q3 | HY +0.0264 @Q3
+  real_exchange_rate_pct       (no band)   -0.0364 @Q17(cert-q,auspac-q12) NA          -0.3217 @Q9            NA          -0.2069 @Q9   (NA)    
+      LEAD: R0 +0.0148 @Q2 | PF -0.1281 @Q2 | HY -0.0791 @Q2
+  i10y_ann_pp                  (no band)   +0.0002 @Q7(cert-q,auspac-q7) NA          +0.1289 @Q2            NA          +0.0739 @Q2   (NA)    
+      LEAD: R0 +0.0000 @Q3 | PF +0.1280 @Q1 | HY +0.0735 @Q1
+
+-- eps_tot_perm (commodity prices +10% PERMANENT) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      0.33..0.35   +0.5787 @Q200(cert-q,horizon) OUTSIDE     +0.5666 @Q160 BOUNDARY OUTSIDE     +0.5515 @Q160 BOUNDARY (OUTSIDE)
+      LEAD: R0 +0.1453 @Q35 | PF +0.1442 @Q34 | HY +0.1418 @Q35
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.7534 @Q200; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  consumption_pct              0.24..NaN   +0.4863 @Q91(cert-q,auspac-q51) INSIDE      +0.6188 @Q130          INSIDE      +0.4836 @Q50  (INSIDE)
+      LEAD: R0 +0.1511 @Q5 | PF +0.1583 @Q4 | HY +0.1518 @Q5
+  business_investment_pct      0.37..3     +1.7747 @Q55(cert-q,auspac-q46) INSIDE      +1.5735 @Q47           INSIDE      +1.7660 @Q44  (INSIDE)
+      LEAD: R0 +0.5308 @Q7 | PF +0.4253 @Q5 | HY +0.5363 @Q7
+  dwelling_investment_pct      (no band)   -0.0422 @Q8(cert-q,auspac-q6) NA          -0.0893 @Q9            NA          -0.0415 @Q6   (NA)    
+      LEAD: R0 -0.0138 @Q2 | PF +0.0421 @Q2 | HY -0.0138 @Q2
+  govt_consumption_pct         (no band)   +0.3407 @Q200(cert-q,horizon) NA          +0.2741 @Q160 BOUNDARY NA          +0.3228 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.0821 @Q42 | PF +0.0720 @Q39 | HY +0.0826 @Q42
+  govt_investment_pct          (no band)   +0.3478 @Q200(cert-q,horizon) NA          +0.2833 @Q130          NA          +0.3382 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.0870 @Q27 | PF +0.0741 @Q24 | HY +0.0878 @Q27
+  exports_pct                  (no band)   +1.4916 @Q200(cert-q,horizon) NA          +1.3754 @Q160 BOUNDARY NA          +1.3947 @Q160 BOUNDARY (NA)
+      LEAD: R0 -0.3565 @Q8 | PF -0.3593 @Q9 | HY -0.3666 @Q9
+  imports_pct                  (no band)   +1.7605 @Q114(cert-q,auspac-q200) NA          +1.8191 @Q160 BOUNDARY NA          +1.7344 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.4807 @Q5 | PF +0.5526 @Q5 | HY +0.4802 @Q5
+  unemployment_rate_pp         (no band)   -0.0289 @Q11(cert-q,auspac-q200) NA          -0.0633 @Q160 BOUNDARY NA          -0.0272 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.0125 @Q3 | PF +0.0293 @Q3 | HY +0.0125 @Q3
+  unemployment_gap_pp          (no band)   -0.0289 @Q13(cert-q,auspac-q200) NA          -0.0633 @Q160 BOUNDARY NA          -0.0272 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.0125 @Q3 | PF +0.0293 @Q3 | HY +0.0125 @Q3
+  cpi_inflation_qtr_pp         (no band)   +0.0958 @Q1(cert-q,auspac-q1) NA          +0.0972 @Q1            NA          +0.0959 @Q1   (NA)    
+      LEAD: R0 +0.0958 @Q1 | PF +0.0972 @Q1 | HY +0.0959 @Q1
+  cpi_inflation_yy_pp          0.01..0.1   +0.1338 @Q2(cert-q,auspac-q2) OUTSIDE     +0.1388 @Q2            OUTSIDE     +0.1342 @Q2   (OUTSIDE)
+      LEAD: R0 +0.0958 @Q1 | PF +0.0972 @Q1 | HY +0.0959 @Q1
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (+0.2346 @Q2; both ABOVE, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           0.12..NaN   +0.0393 @Q200(cert-q,horizon) OUTSIDE     +0.0853 @Q160 BOUNDARY OUTSIDE     +0.0425 @Q3   (OUTSIDE)
+      LEAD: R0 +0.0331 @Q2 | PF +0.0339 @Q2 | HY +0.0332 @Q2
+      CAUSE[R0]: AUSPAC-OWN -- [equivalence_legs.csv] UP-policy (inherits the worse Taylor input unemployment_gap_pp -> employment) — [RESTATED
+                2026-08-24, RULING R4-1/R4-3] speeds PAID at P59 (§1.-149). C-3 STRUCK — §1.-142(4) measured its
+                premise FALSE against the compiled model: pibar_au IS endogenous (au_pac.mod:2335) and the twin's
+                AU_PIBAR is that law term for term. REMAINING: the belief COMPANION's anticipation of the anchor
+                (P67) and the §1.-79 perceived/realized wedge. Tier 2 struck
+      CAUSE[PF]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to PF] UP-policy (inherits the worse
+                Taylor input unemployment_gap_pp -> employment) — [RESTATED 2026-08-24, RULING R4-1/R4-3] speeds
+                PAID at P59 (§1.-149). C-3 STRUCK — §1.-142(4) measured its premise FALSE against the compiled
+                model: pibar_au IS endogenous (au_pac.mod:2335) and the twin's AU_PIBAR is that law term for term.
+                REMAINING: the belief COMPANION's anticipation of the anchor (P67) and the §1.-79 perceived/realized
+                wedge. Tier 2 struck
+      CAUSE[HY]: AUSPAC-OWN -- [equivalence_legs.csv] [REGIME-UNSPECIFIC: this source is R0-only and does not speak to HY] UP-policy (inherits the worse
+                Taylor input unemployment_gap_pp -> employment) — [RESTATED 2026-08-24, RULING R4-1/R4-3] speeds
+                PAID at P59 (§1.-149). C-3 STRUCK — §1.-142(4) measured its premise FALSE against the compiled
+                model: pibar_au IS endogenous (au_pac.mod:2335) and the twin's AU_PIBAR is that law term for term.
+                REMAINING: the belief COMPANION's anticipation of the anchor (P67) and the §1.-79 perceived/realized
+                wedge. Tier 2 struck
+  policy_rate_qtr_pp           (no band)   +0.0098 @Q200(cert-q,horizon) NA          +0.0213 @Q160 BOUNDARY NA          +0.0106 @Q3   (NA)    
+      LEAD: R0 +0.0083 @Q2 | PF +0.0085 @Q2 | HY +0.0083 @Q2
+  real_exchange_rate_pct       -1.5..-1    -2.1378 @Q200(cert-q,horizon) OUTSIDE     -2.2846 @Q160 BOUNDARY OUTSIDE     -2.1987 @Q160 BOUNDARY (OUTSIDE)
+      LEAD: R0 -1.8208 @Q1 | PF -1.8162 @Q1 | HY -1.8174 @Q1
+      CAUSE[R0]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[PF]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+      CAUSE[HY]: INHERITED -- production (cert) is OUTSIDE the SAME SIDE of this band (-2.1330 @Q200; both BELOW, same sign). COMPUTED from the PRODUCTION column and the band, not cited: AUSPAC reproduces production's miss, so it is a ticket, not a auspac stage (§7.6(3)).
+  i10y_ann_pp                  (no band)   -0.0012 @Q2(cert-q,auspac-q2) NA          +0.0874 @Q160 BOUNDARY NA          +0.0377 @Q160 BOUNDARY (NA)
+      LEAD: R0 -0.0012 @Q2 | PF -0.0219 @Q5 | HY -0.0182 @Q1
+
+-- eps_tp (100bp term-premium shock) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   -0.0258 @Q21(cert-q,auspac-q21) NA          -0.0820 @Q19           NA          -0.0251 @Q22  (NA)    
+      LEAD: R0 -0.0074 @Q7 | PF -0.0274 @Q4 | HY -0.0070 @Q7
+  consumption_pct              (no band)   -0.0175 @Q34(cert-q,auspac-q34) NA          -0.0740 @Q24           NA          -0.0175 @Q39  (NA)    
+      LEAD: R0 -0.0058 @Q12 | PF -0.0228 @Q6 | HY -0.0056 @Q12
+  business_investment_pct      (no band)   -0.2210 @Q19(cert-q,auspac-q19) NA          -0.5912 @Q15           NA          -0.2198 @Q19  (NA)    
+      LEAD: R0 -0.0655 @Q7 | PF -0.2081 @Q4 | HY -0.0650 @Q7
+  dwelling_investment_pct      (no band)   -0.0044 @Q11(cert-q,auspac-q11) NA          +0.0159 @Q23           NA          -0.0042 @Q11  (NA)    
+      LEAD: R0 -0.0013 @Q6 | PF -0.0046 @Q4 | HY -0.0013 @Q6
+  govt_consumption_pct         (no band)   -0.0135 @Q65(cert-q,auspac-q65) NA          -0.0362 @Q59           NA          -0.0135 @Q65  (NA)    
+      LEAD: R0 -0.0036 @Q25 | PF -0.0093 @Q21 | HY -0.0036 @Q25
+  govt_investment_pct          (no band)   -0.0183 @Q41(cert-q,auspac-q41) NA          -0.0505 @Q36           NA          -0.0182 @Q41  (NA)    
+      LEAD: R0 -0.0052 @Q19 | PF -0.0131 @Q15 | HY -0.0052 @Q19
+  exports_pct                  (no band)   +0.0073 @Q18(cert-q,auspac-q18) NA          +0.0316 @Q14           NA          +0.0096 @Q18  (NA)    
+      LEAD: R0 +0.0020 @Q9 | PF +0.0084 @Q4 | HY +0.0032 @Q9
+  imports_pct                  (no band)   -0.0622 @Q20(cert-q,auspac-q20) NA          -0.1865 @Q16           NA          -0.0621 @Q20  (NA)    
+      LEAD: R0 -0.0156 @Q8 | PF -0.0487 @Q4 | HY -0.0157 @Q8
+  unemployment_rate_pp         (no band)   +0.0046 @Q15(cert-q,auspac-q15) NA          +0.0202 @Q9            NA          +0.0044 @Q15  (NA)    
+      LEAD: R0 +0.0012 @Q8 | PF +0.0084 @Q2 | HY +0.0018 @Q9
+  unemployment_gap_pp          (no band)   +0.0046 @Q15(cert-q,auspac-q15) NA          +0.0202 @Q9            NA          +0.0044 @Q15  (NA)    
+      LEAD: R0 +0.0012 @Q8 | PF +0.0084 @Q2 | HY +0.0018 @Q9
+  cpi_inflation_qtr_pp         (no band)   -0.0017 @Q10(cert-q,auspac-q10) NA          -0.0034 @Q8            NA          -0.0016 @Q10  (NA)    
+      LEAD: R0 +0.0010 @Q1 | PF +0.0010 @Q1 | HY +0.0010 @Q1
+  cpi_inflation_yy_pp          (no band)   -0.0067 @Q12(cert-q,auspac-q12) NA          -0.0130 @Q10           NA          -0.0063 @Q12  (NA)    
+      LEAD: R0 +0.0026 @Q2 | PF -0.0049 @Q6 | HY +0.0026 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.0053 @Q19(cert-q,auspac-q19) NA          -0.0216 @Q16           NA          -0.0050 @Q19  (NA)    
+      LEAD: R0 +0.0014 @Q4 | PF -0.0059 @Q6 | HY +0.0014 @Q4
+  policy_rate_qtr_pp           (no band)   -0.0013 @Q19(cert-q,auspac-q19) NA          -0.0054 @Q16           NA          -0.0013 @Q19  (NA)    
+      LEAD: R0 +0.0003 @Q4 | PF -0.0015 @Q6 | HY +0.0003 @Q4
+  real_exchange_rate_pct       (no band)   -0.0009 @Q12(cert-q,auspac-q12) NA          +0.0270 @Q14           NA          +0.0056 @Q19  (NA)    
+      LEAD: R0 +0.0005 @Q2 | PF +0.0082 @Q2 | HY +0.0016 @Q3
+  i10y_ann_pp                  (no band)   +1.0000 @Q1(cert-q,auspac-q1) NA          +0.9899 @Q1            NA          +0.9982 @Q1   (NA)    
+      LEAD: R0 +1.0000 @Q1 | PF +0.9899 @Q1 | HY +0.9982 @Q1
+
+-- eps_pQ_nm (1pp cost-push (non-mining VA deflator)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   -0.1650 @Q4(cert-q,auspac-q4) NA          -0.1448 @Q4            NA          -0.1708 @Q4   (NA)    
+      LEAD: R0 -0.0735 @Q2 | PF -0.0669 @Q2 | HY -0.0754 @Q2
+  consumption_pct              (no band)   -0.0899 @Q4(cert-q,auspac-q4) NA          -0.0908 @Q4            NA          -0.0902 @Q4   (NA)    
+      LEAD: R0 -0.0609 @Q2 | PF -0.0589 @Q2 | HY -0.0610 @Q2
+  business_investment_pct      (no band)   -0.1342 @Q6(cert-q,auspac-q6) NA          +0.0973 @Q16           NA          -0.1391 @Q6   (NA)    
+      LEAD: R0 -0.0338 @Q2 | PF -0.0386 @Q3 | HY -0.0359 @Q2
+  dwelling_investment_pct      (no band)   -0.1043 @Q8(cert-q,auspac-q8) NA          -0.4054 @Q10           NA          -0.1045 @Q8   (NA)    
+      LEAD: R0 -0.0262 @Q3 | PF +0.1251 @Q2 | HY -0.0272 @Q3
+  govt_consumption_pct         (no band)   -0.0021 @Q24(cert-q,auspac-q24) NA          +0.0029 @Q52           NA          -0.0021 @Q23  (NA)    
+      LEAD: R0 -0.0007 @Q11 | PF +0.0008 @Q26 | HY -0.0005 @Q10
+  govt_investment_pct          (no band)   -0.0060 @Q19(cert-q,auspac-q19) NA          +0.0057 @Q35           NA          -0.0059 @Q19  (NA)    
+      LEAD: R0 -0.0017 @Q10 | PF +0.0016 @Q24 | HY -0.0018 @Q10
+  exports_pct                  (no band)   -0.1787 @Q4(cert-q,auspac-q4) NA          -0.1987 @Q4            NA          -0.1943 @Q4   (NA)    
+      LEAD: R0 -0.1007 @Q2 | PF -0.1084 @Q2 | HY -0.1067 @Q2
+  imports_pct                  (no band)   +0.1522 @Q4(cert-q,auspac-q4) NA          +0.1897 @Q4            NA          +0.1542 @Q4   (NA)    
+      LEAD: R0 +0.0536 @Q2 | PF +0.0645 @Q2 | HY +0.0535 @Q2
+  unemployment_rate_pp         (no band)   -0.0799 @Q6(cert-q,auspac-q6) NA          -0.0673 @Q4            NA          -0.0781 @Q6   (NA)    
+      LEAD: R0 -0.0375 @Q4 | PF -0.0318 @Q2 | HY -0.0363 @Q4
+  unemployment_gap_pp          (no band)   -0.0799 @Q6(cert-q,auspac-q6) NA          -0.0673 @Q4            NA          -0.0781 @Q6   (NA)    
+      LEAD: R0 -0.0375 @Q4 | PF -0.0318 @Q2 | HY -0.0363 @Q4
+  cpi_inflation_qtr_pp         (no band)   +0.3089 @Q1(cert-q,auspac-q1) NA          +0.3095 @Q1            NA          +0.3081 @Q1   (NA)    
+      LEAD: R0 +0.3089 @Q1 | PF +0.3095 @Q1 | HY +0.3081 @Q1
+  cpi_inflation_yy_pp          (no band)   +0.6163 @Q3(cert-q,auspac-q3) NA          +0.6160 @Q3            NA          +0.6126 @Q3   (NA)    
+      LEAD: R0 +0.3089 @Q1 | PF +0.3095 @Q1 | HY +0.3081 @Q1
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   +0.1845 @Q4(cert-q,auspac-q4) NA          +0.1945 @Q4            NA          +0.1832 @Q4   (NA)    
+      LEAD: R0 +0.1069 @Q2 | PF +0.1086 @Q2 | HY +0.1066 @Q2
+  policy_rate_qtr_pp           (no band)   +0.0461 @Q4(cert-q,auspac-q4) NA          +0.0486 @Q4            NA          +0.0458 @Q4   (NA)    
+      LEAD: R0 +0.0267 @Q2 | PF +0.0271 @Q2 | HY +0.0266 @Q2
+  real_exchange_rate_pct       (no band)   +0.0906 @Q2(cert-q,auspac-q2) NA          +0.0578 @Q2            NA          +0.0582 @Q2   (NA)    
+      LEAD: R0 +0.0618 @Q1 | PF +0.0441 @Q1 | HY +0.0443 @Q1
+  i10y_ann_pp                  (no band)   +0.0004 @Q4(cert-q,auspac-q4) NA          -0.0212 @Q10           NA          -0.0195 @Q10  (NA)    
+      LEAD: R0 +0.0002 @Q2 | PF -0.0057 @Q4 | HY -0.0053 @Q4
+
+-- eps_eff_bar (labour efficiency +1% PERMANENT (level)) --------------------------------------------------------------
+  leg                          band      R0                       verdict   PF                       verdict   HY (verdict)            
+  gdp_pct                      (no band)   +0.9684 @Q160(cert-q,auspac-q160) NA          +0.9724 @Q160 BOUNDARY NA          +0.9688 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3532 @Q5 | PF +0.3504 @Q5 | HY +0.3619 @Q5
+  consumption_pct              (no band)   +0.9686 @Q160(cert-q,auspac-q160) NA          +0.9696 @Q160 BOUNDARY NA          +0.9689 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2553 @Q6 | PF +0.2478 @Q6 | HY +0.2564 @Q6
+  business_investment_pct      (no band)   +1.2117 @Q14(cert-q,auspac-q14) NA          +1.2084 @Q18           NA          +1.2148 @Q13  (NA)    
+      LEAD: R0 +0.3323 @Q3 | PF +0.4188 @Q3 | HY +0.3363 @Q3
+  dwelling_investment_pct      (no band)   +1.0119 @Q100(cert-q,auspac-q100) NA          +1.0094 @Q112          NA          +1.0119 @Q100 (NA)    
+      LEAD: R0 +0.3306 @Q5 | PF +0.2729 @Q6 | HY +0.3328 @Q5
+  govt_consumption_pct         (no band)   +0.9470 @Q160(cert-q,auspac-q160) NA          +0.9538 @Q160 BOUNDARY NA          +0.9473 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2536 @Q13 | PF +0.2542 @Q13 | HY +0.2537 @Q13
+  govt_investment_pct          (no band)   +0.9736 @Q160(cert-q,auspac-q160) NA          +0.9788 @Q160 BOUNDARY NA          +0.9739 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.2545 @Q5 | PF +0.2551 @Q5 | HY +0.2546 @Q5
+  exports_pct                  (no band)   +0.9879 @Q160(cert-q,auspac-q160) NA          +0.9903 @Q160 BOUNDARY NA          +0.9885 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3517 @Q1 | PF +0.3490 @Q1 | HY +0.3530 @Q1
+  imports_pct                  (no band)   +0.9737 @Q160(cert-q,auspac-q160) NA          +0.9760 @Q160 BOUNDARY NA          +0.9741 @Q160 BOUNDARY (NA)
+      LEAD: R0 +0.3165 @Q7 | PF +0.2866 @Q7 | HY +0.3128 @Q7
+  unemployment_rate_pp         (no band)   +0.2201 @Q3(cert-q,auspac-q3) NA          +0.3278 @Q2            NA          +0.2194 @Q3   (NA)    
+      LEAD: R0 +0.1188 @Q1 | PF +0.2652 @Q1 | HY +0.1188 @Q1
+  unemployment_gap_pp          (no band)   +0.2201 @Q3(cert-q,auspac-q3) NA          +0.3278 @Q2            NA          +0.2194 @Q3   (NA)    
+      LEAD: R0 +0.1188 @Q1 | PF +0.2652 @Q1 | HY +0.1188 @Q1
+  cpi_inflation_qtr_pp         (no band)   -0.0285 @Q2(cert-q,auspac-q2) NA          -0.0235 @Q3            NA          -0.0272 @Q2   (NA)    
+      LEAD: R0 -0.0242 @Q1 | PF -0.0222 @Q1 | HY -0.0234 @Q1
+  cpi_inflation_yy_pp          (no band)   -0.1004 @Q4(cert-q,auspac-q4) NA          -0.0873 @Q4            NA          -0.0949 @Q4   (NA)    
+      LEAD: R0 -0.0527 @Q2 | PF -0.0222 @Q1 | HY -0.0506 @Q2
+  gdp_deflator_inflation_qtr_pp NULL LEG (no auspac counterpart, all regimes)
+  policy_rate_ann_pp           (no band)   -0.1037 @Q6(cert-q,auspac-q6) NA          -0.1174 @Q5            NA          -0.1012 @Q6   (NA)    
+      LEAD: R0 -0.0522 @Q3 | PF -0.0367 @Q2 | HY -0.0514 @Q3
+  policy_rate_qtr_pp           (no band)   -0.0259 @Q6(cert-q,auspac-q6) NA          -0.0294 @Q5            NA          -0.0253 @Q6   (NA)    
+      LEAD: R0 -0.0130 @Q3 | PF -0.0092 @Q2 | HY -0.0129 @Q3
+  real_exchange_rate_pct       (no band)   +0.0309 @Q11(cert-q,auspac-q11) NA          +0.0896 @Q8            NA          +0.0753 @Q8   (NA)    
+      LEAD: R0 -0.0079 @Q2 | PF +0.0337 @Q2 | HY +0.0234 @Q2
+  i10y_ann_pp                  (no band)   -0.0001 @Q6(cert-q,auspac-q6) NA          -0.0275 @Q2            NA          -0.0196 @Q2   (NA)    
+      LEAD: R0 -0.0000 @Q3 | PF -0.0274 @Q1 | HY -0.0196 @Q1
+
+P1 PASS -- the table's leg set is shock_legs.m's own LEGS(:,1) (17 legs), and every leg
+   name parsed out of equivalence_report.txt's EPS_I block (16 names) is a MEMBER of it.
+
+P2 DISCLOSURE (a RETIRED control, row P0.1 §1.-580) FAIL -- my R0 column against the SEALED L135A CLASS BANDS block:
+   the reference instrument no longer runs, so a mismatch here is DRIFT SINCE L135A (the model moved), not a failed control.
+   39 rows compared row-for-row (value to 1e-4, verdict string); 39 mismatch(es)
+   MISMATCH: eps_i/gdp_pct: mine -0.267946 [INSIDE] vs report -0.555600 @Q9 [INSIDE] (|diff|=2.877e-01)
+   MISMATCH: eps_i/consumption_pct: mine -0.265653 [INSIDE] vs report -0.653100 @Q13 [OUTSIDE] (|diff|=3.874e-01)
+   MISMATCH: eps_i/business_investment_pct: mine -0.834864 [INSIDE] vs report -2.263900 @Q9 [INSIDE] (|diff|=1.429e+00)
+   MISMATCH: eps_i/dwelling_investment_pct: mine -0.772419 [INSIDE] vs report -0.857400 @Q6 [INSIDE] (|diff|=8.498e-02)
+   MISMATCH: eps_i/exports_pct: mine -0.166593 [INSIDE] vs report -0.167600 @Q7 [INSIDE] (|diff|=1.007e-03)
+   MISMATCH: eps_i/imports_pct: mine -0.391621 [INSIDE] vs report -0.811200 @Q10 [INSIDE] (|diff|=4.196e-01)
+   MISMATCH: eps_i/unemployment_rate_pp: mine +0.066362 [OUTSIDE] vs report +0.340700 @Q12 [OUTSIDE] (|diff|=2.743e-01)
+   MISMATCH: eps_i/unemployment_gap_pp: mine +0.066362 [OUTSIDE] vs report +0.340700 @Q12 [OUTSIDE] (|diff|=2.743e-01)
+   MISMATCH: eps_i/cpi_inflation_yy_pp: mine -0.096594 [INSIDE] vs report -0.054900 @Q5 [INSIDE] (|diff|=4.169e-02)
+   MISMATCH: eps_i/real_exchange_rate_pct: mine -0.501558 [INSIDE] vs report -0.522800 @Q6 [INSIDE] (|diff|=2.124e-02)
+   MISMATCH: eps_g/gdp_pct: mine +1.252325 [OUTSIDE] vs report +1.039000 @Q5 [INSIDE] (|diff|=2.133e-01)
+   MISMATCH: eps_g/consumption_pct: mine +0.316856 [OUTSIDE] vs report -0.354600 @Q17 [INSIDE] (|diff|=6.715e-01)
+   MISMATCH: eps_g/business_investment_pct: mine +0.806443 [INSIDE] vs report -1.774900 @Q15 [OUTSIDE] (|diff|=2.581e+00)
+   MISMATCH: eps_g/imports_pct: mine +0.928033 [INSIDE] vs report -0.557700 @Q18 [OUTSIDE] (|diff|=1.486e+00)
+   MISMATCH: eps_g/exports_pct: mine -0.122637 [OUTSIDE] vs report -0.045400 @Q5 [OUTSIDE] (|diff|=7.724e-02)
+   MISMATCH: eps_g/cpi_inflation_yy_pp: mine +0.249943 [INSIDE] vs report -0.104300 @Q21 [OUTSIDE] (|diff|=3.542e-01)
+   MISMATCH: eps_g/policy_rate_ann_pp: mine +0.248526 [INSIDE] vs report +0.408100 @Q14 [OUTSIDE] (|diff|=1.596e-01)
+   MISMATCH: eps_g/unemployment_rate_pp: mine -0.464623 [OUTSIDE] vs report -0.572900 @Q9 [OUTSIDE] (|diff|=1.083e-01)
+   MISMATCH: eps_g/unemployment_gap_pp: mine -0.464623 [OUTSIDE] vs report -0.572900 @Q9 [OUTSIDE] (|diff|=1.083e-01)
+   MISMATCH: eps_s/gdp_pct: mine -1.158700 [INSIDE] vs report -1.183100 @Q4 [INSIDE] (|diff|=2.440e-02)
+   MISMATCH: eps_s/consumption_pct: mine -0.203619 [INSIDE] vs report +0.362100 @Q22 [OUTSIDE] (|diff|=5.657e-01)
+   MISMATCH: eps_s/business_investment_pct: mine -0.897913 [INSIDE] vs report +2.778400 @Q16 [OUTSIDE] (|diff|=3.676e+00)
+   MISMATCH: eps_s/dwelling_investment_pct: mine +0.383552 [INSIDE] vs report -1.118500 @Q4 [OUTSIDE] (|diff|=1.502e+00)
+   MISMATCH: eps_s/exports_pct: mine -2.852644 [INSIDE] vs report -3.026500 @Q3 [INSIDE] (|diff|=1.739e-01)
+   MISMATCH: eps_s/imports_pct: mine +0.688761 [INSIDE] vs report +0.648000 @Q17 [INSIDE] (|diff|=4.076e-02)
+   MISMATCH: eps_s/cpi_inflation_yy_pp: mine -0.932242 [OUTSIDE] vs report -0.795100 @Q3 [INSIDE] (|diff|=1.371e-01)
+   MISMATCH: eps_s/policy_rate_ann_pp: mine -0.319531 [OUTSIDE] vs report -0.360800 @Q13 [OUTSIDE] (|diff|=4.127e-02)
+   MISMATCH: eps_s/unemployment_rate_pp: mine +0.316728 [OUTSIDE] vs report +0.634000 @Q8 [OUTSIDE] (|diff|=3.173e-01)
+   MISMATCH: eps_tot_perm/gdp_pct: mine +0.578675 [OUTSIDE] vs report +0.545300 @Q200 [OUTSIDE] (|diff|=3.337e-02)
+   MISMATCH: eps_tot_perm/consumption_pct: mine +0.486323 [INSIDE] vs report +0.131800 @Q46 [OUTSIDE] (|diff|=3.545e-01)
+   MISMATCH: eps_tot_perm/business_investment_pct: mine +1.774669 [INSIDE] vs report +2.565700 @Q47 [INSIDE] (|diff|=7.910e-01)
+   MISMATCH: eps_tot_perm/real_exchange_rate_pct: mine -2.137816 [OUTSIDE] vs report -2.140400 @Q54 [OUTSIDE] (|diff|=2.584e-03)
+   MISMATCH: eps_tot_perm/cpi_inflation_yy_pp: mine +0.133850 [OUTSIDE] vs report +0.273100 @Q3 [OUTSIDE] (|diff|=1.393e-01)
+   MISMATCH: eps_tot_perm/policy_rate_ann_pp: mine +0.039340 [OUTSIDE] vs report +0.179700 @Q200 [INSIDE] (|diff|=1.404e-01)
+   MISMATCH: eps_wdr/gdp_pct: mine +0.018217 [OUTSIDE] vs report +0.012200 @Q5 [OUTSIDE] (|diff|=6.017e-03)
+   MISMATCH: eps_wdr/exports_pct: mine +0.314087 [OUTSIDE] vs report +0.324600 @Q6 [OUTSIDE] (|diff|=1.051e-02)
+   MISMATCH: eps_wdr/imports_pct: mine +0.205024 [OUTSIDE] vs report +0.196000 @Q61 [OUTSIDE] (|diff|=9.024e-03)
+   MISMATCH: eps_wdr/business_investment_pct: mine +0.057948 [OUTSIDE] vs report -0.311700 @Q16 [OUTSIDE] (|diff|=3.696e-01)
+   MISMATCH: eps_wdr/policy_rate_ann_pp: mine -0.009964 [OUTSIDE] vs report +0.034500 @Q16 [OUTSIDE] (|diff|=4.446e-02)
+   ⚠ DISCLOSED, not silent: 1 standing row(s) had no counterpart in my band set and were
+     NOT compared -- eps_i/cpi_inflation_yy_pp@RBA. A skipped row is not a matching row.
+
+P3 -- every PF/HY extremum quoted above is argmax over Q1-160 ONLY; a leg whose argmax
+   lands on Q160 is flagged BOUNDARY, not a peak (trap 4, §1.-350). PF boundary count = 28;
+   HY boundary count = 29. R0 is UNTRUNCATED for every leg with a certificate column (equivalence_battery.m's own
+   convention, so P2 can reproduce the standing report byte-for-byte); an R0 leg WITHOUT a certificate column (eps_pQ_nm,
+   eps_tp, eps_eff_bar and every i10y_ann_pp cell) takes its argmax over Q1-160 and is flagged BOUNDARY at Q160 like PF/HY
+   (text corrected at row RV1.7, 2026-10-27; the computation is unchanged).
+
+P4 ⭐⭐ CONTROL -- CAUSE COLUMN, split as SYNTHESIS §7.6(3) asks:
+   INHERITED (production ALSO outside the band -- COMPUTED, not cited) : 26
+   OPPOSED (production also outside but the OTHER side/sign -- auspac-own) : 9
+   AUSPAC-OWN, CITED (production INSIDE; citation printed)              : 23
+   AUSPAC-OWN, UNATTRIBUTED (production INSIDE; no citation found)      : 0
+   SPLIT UNKNOWN (production not in the standing block; NOT guessed)   : 1
+   INVENTED (a mechanism composed here rather than cited)             : 0
+   ⚠ THE FIRST BUILD OF THIS PROBE REPORTED 59 CITED / 0 UNATTRIBUTED by quoting
+   equivalence_legs.csv's `why` for EVERY outside verdict. That column answers auspac-vs-
+   CERTIFICATE and a class band asks auspac-vs-REFERENCE-MODELS: a citation that is always
+   available discriminates nothing, and it produced an OUTSIDE whose cause read "inside
+   the certificate band". Corrected before landing; UNATTRIBUTED is now a real outcome.
+   (INVENTED must be 0 by construction -- every printed cause is either a citation lookup
+   hit or the literal string UNATTRIBUTED; nothing here composes a mechanism from memory).
+
+P6 ⚠ MEASURED -- per-regime coverage (scorable legs / total possible cells, and WHY each
+   unscorable one is not):
+   R0: 208 scorable; 1 unscorable
+       eps_pop_barA: structural-zero base
+   PF: 208 scorable; 1 unscorable
+       eps_pop_barA: structural-zero base
+   HY: 208 scorable; 1 unscorable
+       eps_pop_barA: structural-zero base
+
+P5 PASS -- mod_sha1 entry=c4a538696e9d exit=c4a538696e9d (EQUAL: this probe moved nothing -- the invariant.
+   The value is PRINTED, not walled: row 5.2's frozen 737d70bf9331 was removed at row 7.4
+   because row 7.6 legitimately moved the model and a frozen literal turned "the probe is
+   clean" into "the model has not changed since 2026-09-07"); archive/ clean: 1;
+   pin files (fx_phase/fx_q1_pos/equivalence_pin) byte-identical entry->exit: 1;
+   equivalence_legs.csv/biphasic_legs.csv UNCHANGED BY THIS PROBE (entry==exit, THE INVARIANT): 1
+   [tree state, PRINTED not walled] those csvs clean vs HEAD: 1 (0 is EXPECTED while a live
+      .mod row is on the tree -- the shock/equivalence batteries rewrote them earlier in the battery)
+
+================================================================================
+CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
