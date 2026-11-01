@@ -1,0 +1,36 @@
+ROW SCREEN PT1 START 11-01 12:26:53 | joint 734af4b5aa6b | swap total = 3072.00M  used = 1785.69M  free = 1286.31M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (4m)
+CHECK RC: PASS -- calibration fresh (model md5 0eec83552ce0 = mod_sha1 c4a538696e9d, 2026-11-01 12:34:07): YUP -0.0866590187348, NADD -0.000336294355804; terminal AU_Y_GAP +0.000073 %, AU_U_GAP -0.001
+S3 recalibration: PASS (12m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/pibar_leg_t0_2026-11-01/evidence/pt1/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0395  screen   -0.0150  SIGN, MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.1540  screen   -0.0486  SIGN, MOVE
+  eps_pibar_au   exports_pct                  record   -0.0450  screen   -0.0509  MOVE
+  eps_pibar_au   gdp_pct                      record   +0.4824  screen   +0.2800  MOVE
+  eps_pibar_au   govt_consumption_pct         record   +0.1119  screen   +0.1241  MOVE
+  eps_pibar_au   i10y_ann_pp                  record   -0.0011  screen   -0.0023  MOVE
+  eps_pibar_au   imports_pct                  record   -0.7259  screen   +0.5421  SIGN, MOVE
+  eps_pibar_au   policy_rate_ann_pp           record   -0.4626  screen   -0.5404  MOVE
+  eps_pibar_au   policy_rate_qtr_pp           record   -0.1156  screen   -0.1351  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   -0.1116  screen   -0.1392  MOVE
+  eps_pibar_au   unemployment_gap_pp          record   +0.1558  screen   +0.1807  MOVE
+  eps_pibar_au   unemployment_rate_pp         record   +0.1558  screen   +0.1807  MOVE
+R0 SCREEN DIFF: 3 sign, 0 band (0 in / 0 out), 12 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (14m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 188 PASS, 0 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (15m)
+      witness AU_HH_COR    dust 0/0  E(T*) 8.010e-06 5.267e-06 2.977e-06  E(T*+60) 8.010e-06 5.267e-06 2.976e-06  rel move 2.188e-04  v2 8.130e-05
+      witness AU_IB_M      dust 0/0  E(T*) 1.065e-05 3.944e-06 1.275e-06  E(T*+60) 1.065e-05 3.944e-06 1.275e-06  rel move 1.895e-04  v2 2.268e-05
+      witness AU_IB_NM     dust 0/0  E(T*) 2.972e-05 1.323e-05 5.407e-06  E(T*+60) 2.972e-05 1.323e-05 5.407e-06  rel move 8.050e-05  v2 1.465e-05
+      witness AU_IH        dust 0/0  E(T*) 9.910e-07 3.472e-07 6.807e-08  E(T*+60) 9.910e-07 3.472e-07 6.808e-08  rel move 8.981e-05  v2 6.169e-06
+      witness AU_L_MKT     dust 0/0  E(T*) 1.164e-05 5.083e-06 2.219e-06  E(T*+60) 1.164e-05 5.083e-06 2.219e-06  rel move 9.246e-05  v2 1.763e-05
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.408e-07 4.688e-08 2.086e-08  E(T*+60) 1.408e-07 4.688e-08 2.086e-08  rel move 9.761e-05  v2 1.446e-05
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.42e-02 >= 1e-2 (the wall bar, R371) -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 8.13e-05 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (30m)
+ROW SCREEN PT1: PASS (30m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
