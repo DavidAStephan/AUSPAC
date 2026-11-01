@@ -55,6 +55,13 @@ if not fails and re.search(r'^\s*au_nlive\s*$', open(mod, encoding='utf-8').read
 if fails:
     for f in fails: print('  ! ' + f)
     print('CHECK RC: FAIL (%d finding(s)) -- re-run auspac/probes/unconditional_close.m' % len(fails)); sys.exit(1)
+# ROW IOC2 (R397, register §1.-1101): S6 -- a model with the exogenous discrepancy share carries a CONVERGED no-shock path on THIS model.
+_spf = os.path.join(ROOT, 'auspac', 'parity', 'sdn_share_path.txt')
+if re.search(r'^\s*AU_SDN_S\s*$', open(mod, encoding='utf-8').read(), re.M):
+    _st = open(_spf, encoding='utf-8').read() if os.path.isfile(_spf) else ''
+    _m = re.search(r'^model_md5=([0-9a-f]{32})$', _st, re.M)
+    if 'SDN SHARE PATH: DONE' not in _st or not _m or _m.group(1) != hashlib.md5(open(mod, 'rb').read()).hexdigest():
+        print('CHECK RC: FAIL (1 finding(s)) -- S6 the share path auspac/parity/sdn_share_path.txt is missing or on another model; run zsh auspac/run_unconditional.sh 200'); sys.exit(1)
 # ROW IG2 (register 1.-539): S5 -- a model whose market GVA is the demand residual (AU_SD declared in varexo) carries a CONVERGED MUP: the
 # terminal market demand gap is part of goal 1, at the same 0.01 bar as the other two.
 _vx = re.search(r'^varexo\s*$(.*?)^;?\s*$', open(mod, encoding='utf-8').read(), re.M | re.S)

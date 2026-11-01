@@ -9,7 +9,7 @@ dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 [initB, innov0B, exonB, lastB] = auspac_baseline(T);
 rs = (lastB+1):(lastB+T); sim0 = auspac_simul_bw(initB, T, innov0B);
-V = {'AU_YER','AU_HH_COR','AU_C_RENT_K','AU_IB_M','AU_IB_NM','AU_IH','AU_G','AU_IG','AU_X_NR','AU_X_RES','AU_M','AU_IV_L','AU_BUF_M','AU_Q_M','AU_Q_NM','AU_Q_NMK','AU_Q_DW','AU_Q_AG','AU_TLS','AU_IAD_L','AU_YHAT_DW_GAP','AU_C_RDEV'};
+V = {'AU_YER','AU_HH_COR','AU_C_RENT_K','AU_IB_M','AU_IB_NM','AU_IH','AU_G','AU_IG','AU_X_NR','AU_X_RES','AU_M','AU_IV_L','AU_BUF_M','AU_Q_M','AU_Q_NM','AU_Q_NMK','AU_Q_DW','AU_Q_AG','AU_TLS','AU_IAD_L','AU_YHAT_DW_GAP','AU_C_RDEV','AU_SD_N','AU_YEN','AU_MARGIN_NM'};
 X0 = {'AU_REST_DEM','res_AU_YER','AU_SD'};
 mdS = java.security.MessageDigest.getInstance('MD5'); fS = fopen(fullfile(pwd,'consumption_joint.mod'),'r'); mdS.update(fread(fS, Inf, '*uint8')); fclose(fS);
 f = fullfile(root,'probes','io_account_dump.csv'); fid = fopen(f,'w'); c = onCleanup(@() fclose(fid));

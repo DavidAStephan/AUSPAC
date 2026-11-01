@@ -49,8 +49,14 @@ AU_PTREND_L = AU_PTREND_L(-1) + au_piss_au + AU_PITAR_DEV;   // STAGE M2 (2026-0
 [name='AU_VN_M', type='longrun']
 AU_VN_M = AU_Q_M*exp((AU_P_QM_L + AU_PTREND_L + AU_PADJ_M)/100);   // mining nominal VA: volume x the ABSOLUTE mining VA deflator (AU_P_QM_L is gap form, vs steady inflation), re-based to the ABS reference year
 
+[name='AU_VN_NM_H', type='longrun']
+AU_VN_NM_H = AU_Q_NM*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // market nominal VA at the host price (AU_P_QNM_L is already absolute)
+
 [name='AU_VN_NM', type='longrun']
-AU_VN_NM = AU_Q_NM*exp((AU_P_QNM_L + AU_PADJ_NM)/100);   // market nominal VA (AU_P_QNM_L is already absolute)
+AU_VN_NM = AU_YEN*(1 - AU_SDN_S) - AU_VN_M - AU_VN_NMK - AU_VN_DW - AU_VN_AG - AU_TLS_N;   // ROW IOC2 (R397): nominal market VA is the residual of nominal GDP, as AU_Q_NM is of real GDP (P-8); the timing gap between VA and expenditure prices lands on the market margin
+
+[name='AU_MARGIN_NM', type='longrun']
+AU_MARGIN_NM = 100*(AU_VN_NM/AU_VN_NM_H - 1);   // ROW IOC2: the market margin, % of market VA at the host price; 0 on the no-shock path
 
 [name='AU_VN_NMK', type='longrun']
 AU_VN_NMK = AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // non-market nominal VA (AU_P_QG_L is net of the anchor)
@@ -179,7 +185,7 @@ AU_SD_GDP = 100*AU_SD/AU_YER;   // the discrepancy in PERCENT of GDP: the fracti
 AU_TLS_N = AU_XR_TLS*(au_tlsp_c*AU_EN_C + au_tlsp_ibx*AU_EN_IB + au_tlsp_ih*AU_EN_IH + au_tlsp_gc*AU_EN_G + au_tlsp_gi*AU_EN_IG + au_tlsp_x*AU_EN_X + au_tlsp_inv*AU_IV_L*AU_PGDP);   // NOMINAL taxes less subsidies, the same weights on nominal expenditure (inventories at the GDP deflator, as AU_YEN values them)
 
 [name='AU_SD_N', type='longrun']
-AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N;   // the NOMINAL discrepancy. REPORT, never a wall: it closes only if the VA deflators and the expenditure deflators are IO-consistent, which is the price side (PEER-A pg to pst, row IG8), not this module
+AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N;   // the NOMINAL discrepancy. ROW IOC2 (R397): = AU_SDN_S*AU_YEN by construction, so a shock cannot move its share (Check IOA S5); history keeps the data
 
 [name='AU_COE_M', type='longrun']
 AU_COE_M = AU_W*AU_N_M*AU_ESH_M;   // ROW SP.H7: x the sector's employee share. THE INCOME SIDE: compensation of employees by sector at the AGGREGATE wage -- no sector wage LEVEL exists in the auspac (disclosed). Dwellings employ nobody (ownership of dwellings, goal G7), so there is no AU_COE_DW

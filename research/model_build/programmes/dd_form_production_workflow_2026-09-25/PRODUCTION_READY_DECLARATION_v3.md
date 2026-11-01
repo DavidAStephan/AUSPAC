@@ -1100,3 +1100,24 @@ grows (YUP −0.149), disclosed.
 The MCE consumption cell and the HY 10-year cell sit just outside their class bands. These are comparators, and they are disclosed.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## ✅ AMENDMENT 56 — 2026-11-01: THE TWO NOMINAL GDP SIDES NO LONGER PART UNDER A SHOCK (ROW IOC2, R397); THE RECORD IS IOCL1 (register §1.-1102)
+
+**What changed.** Nominal market value added is the residual of nominal GDP, as real market value added already was of real GDP. The nominal discrepancy share `AU_SDN_S` is exogenous: data on history, a no-shock fixed point on the projection. A market margin `AU_MARGIN_NM` takes the gap between the value-added price and the expenditure deflators. Two variables and one exogenous series are added; no parameter changes.
+
+**Evidence.**
+- Row screen PASS, W3e TRUE on the standing bar; launch YUP within 2e-8 of the record's.
+- **IOCL1 NO KILL:**
+  - D0: 7 standing rows, no new failure, 1 healed;
+  - D1, D2′, D3 and D5 PASS;
+  - D2 INSIDE 21/20/20, unchanged.
+- The eight landing examples: WALLS PASS. Check SEC and Check IOA PASS.
+- Comparator sentinel: 663 of 768 cells differ, the largest 0.0034 pp, inside the size Tier 0 stated. The class table's largest move is 0.0039 pp (eps_tot_perm consumption).
+
+**Effects.** The discrepancy share holds to 1e-10 pp on every arm. The margin's RMS over 40 quarters is 0.03-0.05 % of market value added on demand shocks and at most 0.39 % (eps_s). IRFs move in the third or fourth decimal.
+
+**Limits, disclosed (26).** The share path holds at the launch and model of record only. Real GDP's market residual is an exact account with named terms: the farm and dwelling rows are not closed and the import weights are not re-based.
+
+**Owed.** A T3 close.
+
+**Verdict.** Amendment 10's verdict stands.

@@ -170,6 +170,7 @@ var
 	AU_M
 	AU_MAPI_HAT
 	AU_MAPU_HAT
+	AU_MARGIN_NM
 	AU_MN_DOM
 	AU_MN_L
 	AU_M_O
@@ -351,6 +352,7 @@ var
 	AU_VN_M
 	AU_VN_NM
 	AU_VN_NMK
+	AU_VN_NM_H
 	AU_W
 	AU_WB_L
 	AU_WDR_CAP
@@ -2019,6 +2021,7 @@ varexo
 	AU_REST_DEM
 	AU_RW_REB
 	AU_SD
+	AU_SDN_S
 	AU_UBAR
 	AU_WDR_DD_BAR
 	AU_WDR_L
@@ -3257,8 +3260,14 @@ model;
 	[blockname='',name='AU_VN_M', type='longrun']
 	AU_VN_M =  AU_Q_M*exp((AU_P_QM_L + AU_PTREND_L + AU_PADJ_M)/100);
 
+	[blockname='',name='AU_VN_NM_H', type='longrun']
+	AU_VN_NM_H =  AU_Q_NM*exp((AU_P_QNM_L + AU_PADJ_NM)/100);
+
 	[blockname='',name='AU_VN_NM', type='longrun']
-	AU_VN_NM =  AU_Q_NM*exp((AU_P_QNM_L + AU_PADJ_NM)/100);
+	AU_VN_NM =  AU_YEN*(1 - AU_SDN_S) - AU_VN_M - AU_VN_NMK - AU_VN_DW - AU_VN_AG - AU_TLS_N;
+
+	[blockname='',name='AU_MARGIN_NM', type='longrun']
+	AU_MARGIN_NM =  100*(AU_VN_NM/AU_VN_NM_H - 1);
 
 	[blockname='',name='AU_VN_NMK', type='longrun']
 	AU_VN_NMK =  AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);

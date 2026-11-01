@@ -1,0 +1,60 @@
+IOC2 CHAIN B START 11-01 08:12:26 | live blob 0b951ee2b478e019127d9e30833159b64aea3b34 | swap total = 4096.00M  used = 2667.38M  free = 1428.62M  (encrypted)
+apply_IOC2: applied
+live joint blob 734af4b5aa6bdd93fea075edeb8189d7f1b655eb
+model_facts: FRESH  mod_sha1=734af4b5aa6bdd93fea075edeb8189d7f1b655eb  generated=2026-11-01T08:16:48  head=d9cdf66
+  S5 PASS: MUP 0.0193109031557, terminal market demand gap x100 +0.003438
+CHECK RC: PASS -- calibration fresh (model md5 7021c3c3d3cd = mod_sha1 734af4b5aa6b, 2026-11-01 08:20:06): YUP -0.0866484820836, NADD -0.000336485284638; terminal AU_Y_GAP +0.000071 %, AU_U_GAP -0.001250 pp
+CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model 734af4b5aa6b
+---- 08:26:09 LANDING BATTERY IOCL1 | swap total = 4096.00M  used = 3259.38M  free = 836.62M  (encrypted)
+BATTERY KEY 6987d69d00d9425d20e7a7dce62a6f69d80785be (265 files; auspac/aux/battery_key.py; manifest auspac/ledger/IOCL1.keyfiles)
+== IOCL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; IOCL1_guards.log) ==
+GUARD SWEEP: 33 PASS / 10 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-01 09:58]
+  D0: OPEN -- 7 standing failure(s), each with its owner; no new failure
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 6 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+---- 09:58:37 landing examples + sector probe
+SCENARIO EXAMPLE_commodity_price: WALLS PASS
+SCENARIO EXAMPLE_policy_rate: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+SCENARIO EXAMPLE_world_demand: WALLS PASS
+SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+CHECK SEC: PASS -- adding-up 3.411e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.567 pp on a permanent terms-of-trade rise (model md5 7021c3c3d3cd = mod_sha1 734af4b5aa6b)
+CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column
+market column m_k: cnr 0.4977  crent 0.0749  ibnm 0.5542  ibm 0.5542  ih 0.6576  g 0.3626  gi 0.6593  xnr 0.6089  xres 0.2439
+launch ratios imports 1.0884 farm 1.1038
+
+shock          Q_NM  content        Z   IV_net     FARM      DWC NMK_RENT   remainder  Z:index
+eps_i         0.870    0.830    0.050    0.078    0.034    0.036    0.000    5.68e-13    0.092
+eps_c         1.472    1.332    0.165    0.296    0.061    0.059    0.000    7.96e-13    0.132
+eps_g         1.672    1.589    0.189    0.398    0.027    0.084    0.000    5.12e-13    0.130
+eps_s         2.437    1.224    0.817    0.416    0.138    0.071    0.000    7.96e-13    0.133
+eps_pibar     2.710    1.198    1.541    0.088    0.038    0.114    0.000    1.02e-12    0.167
+eps_wdr       0.294    0.385    0.194    0.025    0.047    0.031    0.000    5.68e-13    0.054
+eps_tot       0.359    1.006    1.242    0.033    0.053    0.023    0.000    6.82e-13    0.141
+
+market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: eps_i 0.035  eps_c 0.045  eps_g 0.048  eps_s 0.391  eps_pibar 0.205  eps_wdr 0.025  eps_tot 0.262
+CHECK IOA: PASS -- the market account closes to 1.0e-12 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.009 $bn
+---- 10:39:09 comparator sentinel IOCL1
+wdr_1pct_permanent               R0   trade_balance              pp                +0.0506@3      +0.0506@3     6.388e-05  DIFF
+wdr_1pct_permanent               R0   trade_balance_volume       pp                +0.0481@3      +0.0481@3     6.080e-05  DIFF
+wdr_1pct_permanent               R0   unemployment_rate          pp                -0.0257@5      -0.0257@5     1.978e-05  DIFF
+wdr_1pct_permanent               R0   wage_to_productivity       pct_dev_level     +0.0335@14     +0.0335@14    1.864e-05  DIFF
+768 cells compared, 663 above the floor 1e-06. A DIFF on an arm the row did not pre-register is a finding.
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_register_header: CHECK RH: FAIL -- the CURRENT STATE block names neither the live joint blob 734af4b5aa6b nor the newest landing token IOCL1; rewrite it
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex differ(s) from a regeneration off the live class table; run with --write
+  ! check_paper_scoreboard: CHECK SB (paper scoreboard): FAIL -- the paper cites RVXL3.done; the newest landing record is IOCL1.done, or its rows differ; run with --write
+GUARD SWEEP: 35 PASS / 8 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-01 11:08]
+IOC2 CHAIN B END 11-01 11:08:27

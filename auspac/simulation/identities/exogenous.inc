@@ -1,4 +1,5 @@
 varexo
+	AU_SDN_S
 	AU_REST_DEM
 	res_AU_YER
 	res_AU_ABS

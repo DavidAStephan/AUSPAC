@@ -1474,3 +1474,5 @@ Lessons from the Bank of Canada's Prima (SAP 2026-47), rulings R386–R391. Rows
 ## ADDENDUM A65 (2026-11-01) — PROGRAMME IOC (CLOSING EXPENDITURE AND VALUE ADDED IN SIMULATION) (register §1.-1101; plan research/model_build/programmes/io_closure_workflow_2026-11-01/WORKFLOW_IO_CLOSURE.md)
 
 The principal's R397. Rows: **IOC0** (the bridge on the model's own rows), **IOC1** (the exact market account, Check IOA, no model change), **IOC2** (nominal closure).
+
+**A65 update (2026-11-01, §1.-1102):** row IOC2 LANDED on IOCL1, record 734af4b5aa6b, Amendment 56; a T3 close is owed.

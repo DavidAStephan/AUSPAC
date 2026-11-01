@@ -1045,6 +1045,23 @@ elseif mup ~= 0
     error('auspac_baseline ROW IG2: a MUP is set but AU_SD is not an exogenous of this model -- the calibration belongs to an IG2 model');
 end
 
+% ROW IOC2 (R397, register §1.-1101): the nominal discrepancy SHARE on the projection, READ from sdn_share_path.txt (the no-shock fixed point, sdn_share_path.m) when that file is on this
+% model and this launch; otherwise the launch share is held and the line below says so (Check RC guards the file; a held share leaves a no-shock margin, a differenced experiment is unmoved).
+jsn = find(strcmp(exon, 'AU_SDN_S'), 1);
+if ~isempty(jsn)
+    sl = dbase_full{'AU_SDN_S'}(last).data; assert(isfinite(sl), 'auspac_baseline ROW IOC2: no finite launch AU_SDN_S');
+    X0(:, jsn) = sl; spf = fullfile(root, 'parity', 'sdn_share_path.txt'); srcS = 'launch share HELD: no path file';
+    if isfile(spf)
+        st = fileread(spf); tm = regexp(st, 'model_md5=([0-9a-f]{32})', 'tokens', 'once'); tl = regexp(st, 'launch=(\S+)', 'tokens', 'once');
+        mdB = java.security.MessageDigest.getInstance('MD5'); fB = fopen(fullfile(root, 'model', 'consumption_joint.mod'), 'r'); mdB.update(fread(fB, Inf, '*uint8')); fclose(fB);
+        if strcmp(tm{1}, sprintf('%02x', typecast(mdB.digest(), 'uint8'))) && strcmp(tl{1}, char(last))
+            tv = regexp(st, '(?m)^S=(\S+)$', 'tokens'); sv = cellfun(@(c) str2double(c{1}), tv); n3 = min(numel(sv), size(X0, 1));
+            X0(1:n3, jsn) = sv(1:n3); X0(n3+1:end, jsn) = sv(n3); srcS = 'sdn_share_path.txt';
+        else, srcS = 'launch share HELD: the path file is on another model or launch'; end
+    end
+    fprintf('auspac_baseline ROW IOC2: AU_SDN_S from %s (launch %.5f)\n', srcS, sl);
+end
+
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);

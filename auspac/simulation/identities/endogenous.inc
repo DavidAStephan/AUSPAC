@@ -1,4 +1,6 @@
 var
+	AU_VN_NM_H
+	AU_MARGIN_NM
 	AU_YER
 	AU_ABS
 	AU_Y_GAP

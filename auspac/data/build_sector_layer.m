@@ -255,6 +255,8 @@ tls = xr .* dem; sd = wedge - tls;
 dbase.AU_TLS = dseries(tls, d0, 'AU_TLS'); dbase.AU_SD = dseries(sd, d0, 'AU_SD'); dbase.AU_SD_GDP = dseries(100*sd ./ ygdp, d0, 'AU_SD_GDP');
 tlsn = xr .* (tw.c*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp));
 dbase.AU_TLS_N = dseries(tlsn, d0, 'AU_TLS_N'); dbase.AU_SD_N = dseries(yen - gvan - tlsn, d0, 'AU_SD_N');
+% ROW IOC2 (R397, register §1.-1101): on history the share IS the data discrepancy, so AU_VN_NM's residual form returns the data and the margin is 0.
+dbase.AU_SDN_S = dseries((yen - gvan - tlsn) ./ yen, d0, 'AU_SDN_S'); dbase.AU_VN_NM_H = dseries(VN(:, 2), d0, 'AU_VN_NM_H'); dbase.AU_MARGIN_NM = dseries(zeros(size(yen)), d0, 'AU_MARGIN_NM');
 % ROW SP.H7 (register §1.-915): AU_W is COE per EMPLOYEE, so sector COE = AU_W x heads x the sector's employee share (as the joint identities).
 wg = g('AU_W'); cm = wg .* dbase.AU_N_M.data .* g('AU_ESH_M'); cn = wg .* dbase.AU_N_NMK.data .* g('AU_ESH_NMK'); ca = wg .* dbase.AU_N_AG.data .* g('AU_ESH_AG'); ck = wg .* nmkt .* g('AU_ESH_MKT');
 dbase.AU_COE_M = dseries(cm, d0, 'AU_COE_M'); dbase.AU_COE_NMK = dseries(cn, d0, 'AU_COE_NMK'); dbase.AU_COE_AG = dseries(ca, d0, 'AU_COE_AG'); dbase.AU_COE_MKT = dseries(ck, d0, 'AU_COE_MKT');

@@ -31,6 +31,10 @@ DYN=$AUSPAC_DYNARE
 REP=auspac/probes/lr_neutrality_report.txt
 KEEP=$(mktemp -t lr_report_keep); [ -f "$REP" ] && cp "$REP" "$KEEP"
 
+# ROW IOC2 (R397, register §1.-1101): the no-shock discrepancy share, before the calibration and again on its scalars.
+sdn_path() { $M -batch "addpath('$DYN'); dynare_config; r=fullfile(pwd,'auspac'); addpath(r); addpath([r '/parity']); addpath([r '/probes']); cd([r '/model']); sdn_share_path" > auspac/ledger/logs/SDN_path.log 2>&1
+  grep -q "SDN SHARE PATH: DONE" auspac/parity/sdn_share_path.txt 2>/dev/null || { echo "⛔ no share path -- read auspac/ledger/logs/SDN_path.log"; [ -s "$KEEP" ] && cp "$KEEP" "$REP"; exit 1; }; }
+sdn_path
 echo "== 1. calibrating on the backward model (T=$T) =="
 UC_T=$T $M -batch "addpath('$DYN'); dynare_config; r=fullfile(pwd,'auspac'); addpath(r); addpath([r '/parity']); addpath([r '/probes']); cd([r '/model']); unconditional_close" > auspac/UNCONDITIONAL_calibrate.log 2>&1
 CAL=$(grep '^CALIBRATED:' auspac/probes/unconditional_close_report.txt)
@@ -39,6 +43,7 @@ YUP=$(echo "$CAL" | sed -E 's/.*AUSPAC_REBASE_YUP=([-0-9.e+]+).*/\1/'); NADD=$(e
 sed -n '2,12p' auspac/probes/unconditional_close_report.txt
 echo "   -> AUSPAC_REBASE_YUP=$YUP  AUSPAC_REBASE_NADD=$NADD"
 
+sdn_path
 echo ""; echo "== 2. the no-shock path in R0 / MCE / HY on that baseline (T=200, R70's horizon) =="
 # PF_SEED_ACCEPT_RELRES: the forward terminal seed judges a rung on the SAME 1e-10 correctness wall (ROW N1.2b's rule); without it
 # pf_solve_pereq's stall rule mislabels a rung that solved to 2e-14 as non-converged and the setup aborts (measured, §1.-490).

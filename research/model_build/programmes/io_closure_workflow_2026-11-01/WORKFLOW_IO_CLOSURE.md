@@ -10,3 +10,5 @@ The requirement: in simulation a shock's market response equals its input-output
 | IOC2 | nominal closure: the discrepancy share exogenous on the projection, nominal market value added the residual | Tier 0 first, then a clone, screen and landing |
 
 IOC2's two stated risks: margins feed household income through AU_GOS_DIST, so IRFs move; and the no-shock drift in AU_SD_N must be held on its path so the launch does not move.
+
+**Status 2026-11-01:** IOC0 and IOC1 done (§1.-1101); IOC2 LANDED on IOCL1 (§1.-1102, record 734af4b5aa6b). A T3 close is owed.

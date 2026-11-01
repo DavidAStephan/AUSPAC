@@ -748,4 +748,4 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 
 | IOC0 | Tier 0: the bridge on the model's own rows (R397) | RULED | — | §1.-1101 | 2026-11-01 | DONE, no model change: non-market and tax close on their own; the account is content less Z plus inventories, FARM and DWC |
 | IOC1 | the exact market account, Check IOA (R397) | RULED | — | §1.-1101 | 2026-11-01 | DONE, no model change: remainder 1.3e-12 $bn on 7 arms, wall 1e-8, planted control fires; farm and dwelling rows stay named, the import weights go to their own measurement |
-| IOC2 | nominal closure: discrepancy share exogenous on the projection, nominal market value added the residual (R397) | OPEN | — | §1.-1101 | 2026-11-01 | Tier 0 first |
+| IOC2 | nominal closure: discrepancy share exogenous on the projection, nominal market value added the residual (R397) | LANDED | IOCL1 | §1.-1102 | 2026-11-01 | LANDED on IOCL1 (NO KILL, record 734af4b5aa6b, Amendment 56): share holds to 1e-10 pp on every arm, IRFs move at most 0.004 pp; T3 close owed |

@@ -11,6 +11,7 @@ RUNS NOTHING. AU_Q_NM is the level residual of GDP(E) (P-8). This guard proves w
   S2  every market column coefficient lies in (0, 1)
   S3  the identities the account reads are textually the same in R0, MCE and HY, so the R0 proof covers the forward regimes
   S4  negative control: a 1 % error planted in one non-market coefficient must fail S1
+  S5  ROW IOC2: no arm moves the nominal discrepancy SHARE from the no-shock path (wall 1e-10, a fraction of nominal GDP); the market margin takes the timing gap and is printed
 STATED LIMITS: Z and IV_net are NOT an error term, they are behaviour with no input-output column; the table prints their size per shock and walls nothing on it. FARM and DWC stay
 because farm has no export split (a data row, exports.mod) and the dwelling cycle has no use leg. S1 is an accounting proof: it cannot see a wrong coefficient that is wrong on every path."""
 import collections, csv, hashlib, json, math, os, re, sys
@@ -77,6 +78,9 @@ def main():
     for pt in pats:
         g = [re.findall(pt, x, re.M) for x in txt]
         if not g[0] or g[0] != g[1] or g[0] != g[2]: F.append('S3 %s differs across the regime files' % pt[5:16])
+    shr = lambda arm: [D[arm][q]['AU_SD_N']/D[arm][q]['AU_YEN'] - D['base'][q]['AU_SD_N']/D['base'][q]['AU_YEN'] for q in sorted(D[arm])]
+    S5 = max(abs(v) for a in arms for v in shr(a))
+    if S5 > 1e-10: F.append('S5 a shock moved the nominal discrepancy share by %.3e' % S5)
     plant = dict(p); plant['au_n_cnr'] = p['au_n_cnr']*1.01; o2 = account(D, plant, c)[0]     # the account re-derives its ratio, so the plant shows wherever a shock moves the demand composition
     Sp = max(abs(a['rem'] - b['rem']) for arm in arms for a, b in zip(o2[arm], o2['base']))
     if Sp <= WALL: F.append('S4 the planted coefficient reads %.3e $bn, inside the wall' % Sp)
@@ -84,6 +88,7 @@ def main():
         L = ['CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column', 'market column m_k: ' + '  '.join('%s %.4f' % kv for kv in col.items()), 'launch ratios imports %.4f farm %.4f' % (xi['xiM'], xi['xiA']), '']
         L.append('%-10s %8s %8s %8s %8s %8s %8s %8s %11s %8s' % ('shock', 'Q_NM', 'content', 'Z', 'IV_net', 'FARM', 'DWC', 'NMK_RENT', 'remainder', 'Z:index'))
         for a in arms: L.append('%-10s %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %11.2e %8.3f' % (a, rms(dev(a, 'QNM')), rms(dev(a, 'IO')), rms(dev(a, 'Z')), rms(dev(a, 'IV_net')), rms(dev(a, 'FARM')), rms(dev(a, 'DWC')), rms(dev(a, 'NMK_RENT')), max(abs(v) for v in dev(a, 'rem')), rms(dev(a, 'Zwt'))))
+        L += ['', 'market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: ' + '  '.join('%s %.3f' % (a, math.sqrt(sum((D[a][q]['AU_MARGIN_NM'] - D['base'][q]['AU_MARGIN_NM'])**2 for q in range(1, 41))/40)) for a in arms)]
         print('\n'.join(L))
         if '--report' in sys.argv: open(os.path.join(ROOT, 'probes', 'io_account_report.txt'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     if F: print('CHECK IOA: FAIL -- ' + ' ; '.join(F)); return 1

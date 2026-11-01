@@ -254,9 +254,13 @@ where net taxes on products are input--output-weighted shares $\tau_k$ of the ex
 exogenous ratio $\xi_t$. The statistical discrepancy $SD_t$ is exogenous and zero on every projection by design, so the
 production and expenditure sides agree exactly in any simulation. The nominal layer mirrors this. Sector
 nominal value added is $V^j_t = Q^j_t\exp(p^j_t/100)$ with $p^j_t$ the sector's price level in per cent log units (the price
-block, Section~\ref{sec:dd_prices}); nominal GVA is $\sum_j V^j_t$; the GVA deflator is nominal GVA over real GDP net of the
-wedge; nominal GDP is real GDP times the expenditure-weighted deflator; and the nominal discrepancy is the residual
-$SD^N_t = Y^N_t - \sum_j V^j_t - TLS^N_t$, a price-side object of two independently built sides. On the income side, sector
+block, Section~\ref{sec:dd_prices}); nominal GDP is real GDP times the expenditure-weighted deflator; and non-mining market
+value added is the residual of nominal GDP, as its real counterpart is of real GDP,
+$V^{NM}_t = Y^N_t(1-s^N_t) - \sum_{j\neq NM} V^j_t - TLS^N_t$. The discrepancy share $s^N_t$ is exogenous: data on history and, on
+a projection, the path that reproduces the no-shock discrepancy, so it does not respond to a shock. The market sector's output
+at its price level stays in the model as the host value added, and the margin between the two,
+$100(V^{NM}_t/(Q^{NM}_t\exp(p^{NM}_t/100))-1)$, takes the gap between the value-added price and the expenditure deflators.
+Nominal GVA is $\sum_j V^j_t$ and the GVA deflator is nominal GVA over real GDP net of the wedge. On the income side, sector
 compensation is the wage times sector heads, gross operating surplus is value added less compensation, and income GDP is their
 sum plus net taxes, so the income account holds by construction.
 
@@ -397,7 +401,7 @@ traces with a half-life of about 30 quarters (disclosure 13), the temporary and 
 converge more slowly still (disclosures 2 and 10), and permanent demand-composition shocks, world demand and the commodity-price
 trend among them, leave small permanent gaps because the policy rule carries no neutral-rate term (disclosure 7). World demand
 reaches GDP with about half the class's effect because resource exports are set by mining capacity (disclosure 12). The
-nominal discrepancy absorbs about half of a nominal value-added price rise on impact (disclosure 26), the nominal shares are
+market sector's margin takes the gap between the value-added price and the expenditure deflators (disclosure 26), the nominal shares are
 reliable near launch only (disclosure 28), and a launch at a non-positive residual demand item cannot be built
 (disclosure 27). The sector shares of trend employment and the ported value-added weight are constants, so structural change
 in the industry mix appears in a long projection as sector add-factors rather than as share drift.
