@@ -2598,13 +2598,13 @@ model;
 	AU_TAU_GST_GAP =  res_pq_taugst+au_tau_gst_rho*AU_TAU_GST_GAP(-1)+au_tau_gst_y*AU_Y_GAP(-1);
 
 	[blockname='',name='AU_PI_IB']
-	AU_PI_IB =  au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+AU_PIBAR*(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)+au_b_ecm_pib*(AU_P_IB_STAR_L(-1)-au_pib_wq*AU_P_STAR_L(-1)-AU_P_IB_L(-1))+res_AU_PI_IB;
+	AU_PI_IB =  au_rho_pib*AU_PI_IB(-1)+AU_PI_M*au_beta_pib_m+(1-au_rho_pib-au_alpha_pib-au_beta_pib_m)*(au_piss_au+AU_PITAR_DEV)+au_b_ecm_pib*(AU_P_IB_STAR_L(-1)-au_pib_wq*AU_P_STAR_L(-1)-AU_P_IB_L(-1))+res_AU_PI_IB;
 
 	[blockname='',name='AU_P_IB_L']
-	AU_P_IB_L =  AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR+au_piss_au+AU_PITAR_DEV;
+	AU_P_IB_L =  AU_PITAR_DEV+au_piss_au+AU_P_IB_L(-1)+AU_PI_IB-AU_PIBAR;
 
 	[blockname='',name='AU_PI_IH']
-	AU_PI_IH =  au_rho_pih*AU_PI_IH(-1)+diff(log(AU_PQ_NM))*100*au_alpha_pih+AU_PI_M*au_beta_pih_m+AU_PIBAR*(1-au_rho_pih-au_alpha_pih-au_beta_pih_m)+au_b_ecm_pih*(AU_P_IH_STAR_L(-1)-AU_P_STAR_L(-1)*au_pih_wq-AU_P_IH_L(-1))+res_AU_PI_IH;
+	AU_PI_IH =  au_rho_pih*AU_PI_IH(-1)+diff(log(AU_PQ_NM))*100*au_alpha_pih+AU_PI_M*au_beta_pih_m+(au_piss_au+AU_PITAR_DEV)*(1-au_rho_pih-au_alpha_pih-au_beta_pih_m)+au_b_ecm_pih*(AU_P_IH_STAR_L(-1)-AU_P_STAR_L(-1)*au_pih_wq-AU_P_IH_L(-1))+res_AU_PI_IH;
 
 	[blockname='',name='AU_P_IH_L']
 	AU_P_IH_L =  AU_PITAR_DEV+au_piss_au+AU_P_IH_L(-1)+AU_PI_IH-AU_PIBAR;
@@ -2616,7 +2616,7 @@ model;
 	AU_P_C_L =  AU_PITAR_DEV+au_piss_au+AU_P_C_L(-1)+AU_PI_C-AU_PIBAR;
 
 	[blockname='',name='AU_PI_X']
-	AU_PI_X =  au_rho_px*AU_PI_X(-1)+diff(log(AU_PQ_NM))*100*au_alpha_px+AU_PIBAR*(1-au_rho_px-au_alpha_px)+au_b_sr_px*(AU_P_OIL_AUD_L-AU_P_OIL_AUD_L(-1))+au_b_ecm_px*(AU_P_X_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_X_L(-1))+res_AU_PI_X;
+	AU_PI_X =  au_rho_px*AU_PI_X(-1)+diff(log(AU_PQ_NM))*100*au_alpha_px+(au_piss_au+AU_PITAR_DEV)*(1-au_rho_px-au_alpha_px)+au_b_sr_px*(AU_P_OIL_AUD_L-AU_P_OIL_AUD_L(-1))+au_b_ecm_px*(AU_P_X_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_X_L(-1))+res_AU_PI_X;
 
 	[blockname='',name='AU_P_X_L']
 	AU_P_X_L =  AU_PITAR_DEV+au_piss_au+AU_P_X_L(-1)+AU_PI_X-AU_PIBAR;
@@ -2655,7 +2655,7 @@ model;
 	AU_PI_W_NMK =  au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;
 
 	[blockname='',name='AU_PI_G']
-	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+AU_PIBAR*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+(au_piss_au+AU_PITAR_DEV)*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
 
 	[blockname='',name='AU_P_QG_L']
 	AU_P_QG_L =  AU_PITAR_DEV+au_piss_au+AU_P_QG_L(-1)+AU_PI_G-AU_PIBAR;
@@ -2691,7 +2691,7 @@ model;
 	AU_P_M_NE_STAR_L =  AU_P_QNM_L+(AU_PCM_AUD_L-AU_PQ_NM_CYC)*(1-au_pmne_w);
 
 	[blockname='',name='AU_PI_M_NE']
-	AU_PI_M_NE =  au_pmne_rho*AU_PI_M_NE(-1)+100*diff(log(AU_PQ_NM))*au_pmne_alpha+AU_PIBAR*(1-au_pmne_rho-au_pmne_alpha)+au_pmne_sr*(AU_PCM_AUD_L-AU_PCM_AUD_L(-1))+au_pmne_ecm*(AU_P_M_NE_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_M_NE_L(-1))+res_AU_PI_M_NE;
+	AU_PI_M_NE =  au_pmne_rho*AU_PI_M_NE(-1)+100*diff(log(AU_PQ_NM))*au_pmne_alpha+(au_piss_au+AU_PITAR_DEV)*(1-au_pmne_rho-au_pmne_alpha)+au_pmne_sr*(AU_PCM_AUD_L-AU_PCM_AUD_L(-1))+au_pmne_ecm*(AU_P_M_NE_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_M_NE_L(-1))+res_AU_PI_M_NE;
 
 	[blockname='',name='AU_P_M_NE_L']
 	AU_P_M_NE_L =  AU_PITAR_DEV+au_piss_au+AU_P_M_NE_L(-1)+AU_PI_M_NE-AU_PIBAR;
@@ -2700,7 +2700,7 @@ model;
 	AU_P_M_E_STAR_L =  AU_P_QNM_L+au_pme_w*(AU_P_FUEL_AUD_L-AU_PQ_NM_CYC);
 
 	[blockname='',name='AU_PI_M_E']
-	AU_PI_M_E =  au_pme_rho*AU_PI_M_E(-1)+100*diff(log(AU_PQ_NM))*au_pme_alpha+AU_PIBAR*(1-au_pme_rho-au_pme_alpha)+au_pme_sr*(AU_P_FUEL_AUD_L-AU_P_FUEL_AUD_L(-1))+au_pme_ecm*(AU_P_M_E_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_M_E_L(-1))+res_AU_PI_M_E;
+	AU_PI_M_E =  au_pme_rho*AU_PI_M_E(-1)+100*diff(log(AU_PQ_NM))*au_pme_alpha+(au_piss_au+AU_PITAR_DEV)*(1-au_pme_rho-au_pme_alpha)+au_pme_sr*(AU_P_FUEL_AUD_L-AU_P_FUEL_AUD_L(-1))+au_pme_ecm*(AU_P_M_E_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_M_E_L(-1))+res_AU_PI_M_E;
 
 	[blockname='',name='AU_P_M_E_L']
 	AU_P_M_E_L =  AU_PITAR_DEV+au_piss_au+AU_P_M_E_L(-1)+AU_PI_M_E-AU_PIBAR;

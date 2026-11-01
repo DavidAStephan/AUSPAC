@@ -674,6 +674,7 @@ starne_g = starne - psl; stare_g = stare - psl;   % ROW PC0-prime (register 1.-5
 % PERCENT-class with SS = pibar_au (its weights sum to 1 once the ECM and pass-through terms
 % are at rest), and seeding a percent object at zero would inject a spurious -0.6 %/q initial
 % condition that the AR would carry for years. The AU_PI_IB / AU_PIQ_PHIL_REP reason, verbatim.
+Tq = port_pib.au_piss_au*ones(size(Bq));   % ROW PT1 (R398, §1.-1105): the target path on history (AU_PITAR_DEV is zero there), read by the six deflator laws' legs
 finpm = isfinite(pcmA) & isfinite(pqcyc) & isfinite(pqnml) & isfinite(Bq) & isfinite(fuelaud) & isfinite(dpq);
 i0m   = find(finpm, 1);
 assert(~isempty(i0m), 'prices PHASE C: no quarter has all import-price inputs finite');
@@ -688,13 +689,13 @@ for t = i0m+1:numel(Bq)
         d_fue = fuelaud(t) - fuelaud(t-1);
         pmne(t) = port_pmx.au_pmne_rho*pmne(t-1) ...
                 + port_pmx.au_pmne_alpha*dpq(t) ...
-                + (1 - port_pmx.au_pmne_rho - port_pmx.au_pmne_alpha)*Bq(t) ...
+                + (1 - port_pmx.au_pmne_rho - port_pmx.au_pmne_alpha)*Tq(t) ...
                 + port_pmx.au_pmne_sr*d_pcm ...
                 + port_pmx.au_pmne_ecm*(starne_g(t-1) - pmnel(t-1));
         pmnel(t) = pmnel(t-1) + (pmne(t) - Bq(t)) + port_pib.au_piss_au;
         pme(t)  = port_pmx.au_pme_rho*pme(t-1) ...
                 + port_pmx.au_pme_alpha*dpq(t) ...
-                + (1 - port_pmx.au_pme_rho - port_pmx.au_pme_alpha)*Bq(t) ...
+                + (1 - port_pmx.au_pme_rho - port_pmx.au_pme_alpha)*Tq(t) ...
                 + port_pmx.au_pme_sr*d_fue ...
                 + port_pmx.au_pme_ecm*(stare_g(t-1) - pmel(t-1));
         pmel(t) = pmel(t-1) + (pme(t) - Bq(t)) + port_pib.au_piss_au;
@@ -732,10 +733,10 @@ for t = i0m+1:numel(Bq)
         pmnel(t) = pmnel(t-1) + (pmne(t) - Bq(t)) + port_pib.au_piss_au;
         pmel(t)  = pmel(t-1)  + (pme(t)  - Bq(t)) + port_pib.au_piss_au;
         h2a_res_ne(t) = pmne(t) - (port_pmx.au_pmne_rho*pmne(t-1) + port_pmx.au_pmne_alpha*dpq(t) ...
-            + (1 - port_pmx.au_pmne_rho - port_pmx.au_pmne_alpha)*Bq(t) + port_pmx.au_pmne_sr*(pcmA(t) - pcmA(t-1)) ...
+            + (1 - port_pmx.au_pmne_rho - port_pmx.au_pmne_alpha)*Tq(t) + port_pmx.au_pmne_sr*(pcmA(t) - pcmA(t-1)) ...
             + port_pmx.au_pmne_ecm*(starne_g(t-1) - pmnel(t-1)));
         h2a_res_e(t) = pme(t) - (port_pmx.au_pme_rho*pme(t-1) + port_pmx.au_pme_alpha*dpq(t) ...
-            + (1 - port_pmx.au_pme_rho - port_pmx.au_pme_alpha)*Bq(t) + port_pmx.au_pme_sr*(fuelaud(t) - fuelaud(t-1)) ...
+            + (1 - port_pmx.au_pme_rho - port_pmx.au_pme_alpha)*Tq(t) + port_pmx.au_pme_sr*(fuelaud(t) - fuelaud(t-1)) ...
             + port_pmx.au_pme_ecm*(stare_g(t-1) - pmel(t-1)));
     end
 end
@@ -870,7 +871,7 @@ for t = i0n+1:numel(Bq)
     if finm(t)
         gap = pibstar_g(t-1) - pibl(t-1);
         if ~isfinite(gap), gap = 0; necm = necm + 1; end
-        pib(t)  = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
+        pib(t)  = port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Tq(t) ...
                   + port_pib.au_b_ecm_pib*gap;
         pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
     else
@@ -888,7 +889,7 @@ pib(finm) = h2a_ib(finm); h2a_res_ib = zeros(size(pib));
 for t = i0n+1:numel(Bq)
     if finm(t)
         pibl(t) = pibl(t-1) + (pib(t) - Bq(t)) + port_pib.au_piss_au;
-        h2a_res_ib(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t) ...
+        h2a_res_ib(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Tq(t) ...
             + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1)));
     end
 end
@@ -961,9 +962,9 @@ for t = i0h+1:numel(Bq)
         gap = pihstar_g(t-1) - pihl(t-1);
         if ~isfinite(gap), gap = 0; necm_h = necm_h + 1; end
         pih(t)  = port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
-                  + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*gap;
+                  + wbar_h*Tq(t) + port_pih.au_b_ecm_pih*gap;
         pihl(t) = pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au;
-        pih0(t) = port_pih.au_rho_pih*pih0(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) + wbar_h*Bq(t);
+        pih0(t) = port_pih.au_rho_pih*pih0(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) + wbar_h*Tq(t);
     else
         pih(t) = pih(t-1); pihl(t) = pihl(t-1); pih0(t) = pih0(t-1);
     end
@@ -977,7 +978,7 @@ for t = i0h+1:numel(Bq)
     if finh(t)
         pihl(t) = pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au;
         h2a_res_ih(t) = pih(t) - (port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
-            + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1)));
+            + wbar_h*Tq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1)));
     end
 end
 fprintf('prices ROW SP.H2a: dwellings on DATA -- residual mean %+.3f sd %.3f %%/q\n', mean(h2a_res_ih(finh)), std(h2a_res_ih(finh)));
@@ -994,7 +995,7 @@ chk_h1 = nan(size(Bq)); chk_h2 = nan(size(Bq)); chk_h3 = nan(size(Bq));
 for t = i0h+1:numel(Bq)
     if finh(t) && finh(t-1)
         chk_h1(t) = pih(t) - (port_pih.au_rho_pih*pih(t-1) + port_pih.au_alpha_pih*dpq(t) + port_pih.au_beta_pih_m*Mp(t) ...
-                    + wbar_h*Bq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1))) - h2a_res_ih(t);   % ROW SP.H2a
+                    + wbar_h*Tq(t) + port_pih.au_b_ecm_pih*(pihstar_g(t-1) - pihl(t-1))) - h2a_res_ih(t);   % ROW SP.H2a
         chk_h2(t) = pihl(t) - (pihl(t-1) + (pih(t) - Bq(t)) + port_pib.au_piss_au);
     end
     if isfinite(pihstar(t))
@@ -1421,10 +1422,10 @@ for t = i0x+1:numel(Bq)
         gap = pxstar_g(t-1) - pxl(t-1);
         if ~isfinite(gap), gap = 0; necm_x = necm_x + 1; end
         doil = oilaud(t) - oilaud(t-1);
-        pix(t)  = port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
+        pix(t)  = port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) ...
                   + port_px.au_b_sr_px*doil + port_px.au_b_ecm_px*gap;
         pxl(t)  = pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au;
-        pix0(t) = port_px.au_rho_px*pix0(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) + port_px.au_b_sr_px*doil;
+        pix0(t) = port_px.au_rho_px*pix0(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) + port_px.au_b_sr_px*doil;
     else
         pix(t) = pix(t-1); pxl(t) = pxl(t-1); pix0(t) = pix0(t-1);
     end
@@ -1437,7 +1438,7 @@ pix(finx) = h2a_x(finx); h2a_res_x = zeros(size(pix));
 for t = i0x+1:numel(Bq)
     if finx(t)
         pxl(t) = pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au;
-        h2a_res_x(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
+        h2a_res_x(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) ...
             + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1)));
     end
 end
@@ -1454,7 +1455,7 @@ assert(ecm_bite_x > 1e-10, 'prices ROW 2.4a (C4): AU_PI_X is unchanged by its EC
 chk_x1 = nan(size(Bq)); chk_x2 = nan(size(Bq)); chk_x3 = nan(size(Bq));
 for t = i0x+1:numel(Bq)
     if finx(t) && finx(t-1)
-        chk_x1(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Bq(t) ...
+        chk_x1(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) ...
                     + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1))) - h2a_res_x(t);   % ROW SP.H2a
         chk_x2(t) = pxl(t) - (pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au);
     end
@@ -1494,7 +1495,7 @@ pix_std = std(pix(finx)); pxl_rng = max(pxl(finx)) - min(pxl(finx));
 pib0 = nan(size(Bq)); pib0(1:i0n) = Bq(i0n);
 for t = i0n+1:numel(Bq)
     if finm(t)
-        pib0(t) = port_pib.au_rho_pib*pib0(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Bq(t);
+        pib0(t) = port_pib.au_rho_pib*pib0(t-1) + port_pib.au_beta_pib_m*Mp(t) + w_bar*Tq(t);
     else
         pib0(t) = pib0(t-1);
     end
@@ -1521,7 +1522,7 @@ for t = i0c+1:numel(Bq)
     end
     if finm(t) && finm(t-1) && isfinite(pibstar(t-1))
         chk_a4(t) = pib(t) - (port_pib.au_rho_pib*pib(t-1) + port_pib.au_beta_pib_m*Mp(t) ...
-                    + w_bar*Bq(t) + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1))) - h2a_res_ib(t);   % ROW SP.H2a: + its residual
+                    + w_bar*Tq(t) + port_pib.au_b_ecm_pib*(pibstar_g(t-1) - pibl(t-1))) - h2a_res_ib(t);   % ROW SP.H2a: + its residual
     end
 end
 for a6 = {{chk_a1,'AU_PQ_NM_CYC'}, {chk_a2,'AU_P_QNM_L'}, {chk_a3,'AU_P_IB_STAR_L'}, {chk_a4,'AU_PI_IB'}}
@@ -1739,7 +1740,7 @@ pgg = nan(size(Bq)); pgg(1:g13_i0-1) = 0;
 for t = g13_i0:numel(Bq)
     if g13_ok(t)
         pgg(t) = pval('au_rho_pg')*pgg(t-1) + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-               + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t);
+               + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Tq(t);
     else
         pgg(t) = pgg(t-1);
     end
@@ -1753,7 +1754,7 @@ for t = g13_i0:numel(Bq)
     if g13_ok(t)
         assert(isfinite(h2b_g(t)), 'prices ROW SP.H2b: the non-market VA deflator is missing at %s, inside the law''s range', char(dbase.dates(t)));
         h2b_res_g(t) = h2b_g(t) - (pval('au_rho_pg')*pgg(t-1) + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-                     + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t));
+                     + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Tq(t));
         pgg(t) = h2b_g(t);
     else
         pgg(t) = pgg(t-1);
@@ -2094,7 +2095,7 @@ for t = g13_i0:numel(Bq)
         g13c1 = max(g13c1, abs(pwn(t) - (pval('au_rho_wnmk')*pwn(t-1) + (1-pval('au_rho_wnmk'))*g13_piw(t)) - dn5_res(t)));   % ROW SP.DN5: + its residual (the law on data lags)
         g13c1 = max(g13c1, abs(pgg(t) - (pval('au_rho_pg')*pgg(t-1) ...
                  + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-                 + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Bq(t)) - h2b_res_g(t)));   % ROW SP.H2b: + its residual
+                 + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Tq(t)) - h2b_res_g(t)));   % ROW SP.H2b: + its residual
     end
     if t > g13_i0 && g13_ok(t)
         g13c1 = max(g13c1, abs(pqg(t) - (pqg(t-1) + (pgg(t) - Bq(t)) + pval('au_piss_au'))));

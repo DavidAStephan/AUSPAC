@@ -1476,3 +1476,7 @@ Lessons from the Bank of Canada's Prima (SAP 2026-47), rulings R386–R391. Rows
 The principal's R397. Rows: **IOC0** (the bridge on the model's own rows), **IOC1** (the exact market account, Check IOA, no model change), **IOC2** (nominal closure).
 
 **A65 update (2026-11-01, §1.-1102):** row IOC2 LANDED on IOCL1, record 734af4b5aa6b, Amendment 56; a T3 close is owed.
+
+## ADDENDUM A66 (2026-11-01) — ROW PT1 (THE DEFLATOR LAWS READ THE TARGET PATH) (register §1.-1103..-1106)
+
+The principal's R398, from the Tier 0 on why GDP(E) and value added parted on the trend-inflation arm. Rows: **PT0** (Tier 0 across the six legs), **PT0G** (the government leg's history), **PT1** (the laws read the target). Row PT1 LANDED on PTL1, record c4a538696e9d, Amendment 57; a T3 close is owed.

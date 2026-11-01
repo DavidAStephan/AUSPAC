@@ -749,3 +749,9 @@ RULES    a LANDED / REVERTED row MUST cite a battery tag whose auspac/<TAG>.done
 | IOC0 | Tier 0: the bridge on the model's own rows (R397) | RULED | — | §1.-1101 | 2026-11-01 | DONE, no model change: non-market and tax close on their own; the account is content less Z plus inventories, FARM and DWC |
 | IOC1 | the exact market account, Check IOA (R397) | RULED | — | §1.-1101 | 2026-11-01 | DONE, no model change: remainder 1.3e-12 $bn on 7 arms, wall 1e-8, planted control fires; farm and dwelling rows stay named, the import weights go to their own measurement |
 | IOC2 | nominal closure: discrepancy share exogenous on the projection, nominal market value added the residual (R397) | LANDED | IOCL1 | §1.-1102 | 2026-11-01 | LANDED on IOCL1 (NO KILL, record 734af4b5aa6b, Amendment 56): share holds to 1e-10 pp on every arm, IRFs move at most 0.004 pp; T3 close owed |
+
+## Phase PT — the deflator laws' trend leg (2026-11-01; plan research/model_build/programmes/pibar_leg_t0_2026-11-01/PREREG_PT1.md)
+
+| PT0 | Tier 0 across the six AU_PIBAR deflator legs, R0 (the principal) | RULED | — | §1.-1103, §1.-1104 | 2026-11-01 | DONE, no model change: the import leg carries the macro effect; reading the target passes R0 long-run rows only with the government leg |
+| PT0G | the government leg's history estimated, data from 1997Q4 (R398) | RULED | — | §1.-1105 | 2026-11-01 | DONE, no model change: t 0.97 to 2.53 across 14 specifications; imposed laws not separated (DM t −1.52); reading post hoc |
+| PT1 | the six deflator laws read the target path (R398) | LANDED | PTL1 | §1.-1106 | 2026-11-01 | LANDED on PTL1 (NO KILL, record c4a538696e9d, Amendment 57): 6 long-run rows healed; R0 belief-arm CPI peak flips sign, disclosed; T3 close owed |

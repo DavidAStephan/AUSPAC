@@ -181,7 +181,7 @@ run without add-factors.\footnote{Register item 4.10, open.}
 \paragraph{The common form.}
 Most other deflators are ported partial-adjustment laws in percent, of the general form
 \begin{equation}
-  \pi^{j}_t = \rho_j\,\pi^{j}_{t-1} + \alpha_j\,\pi^{Q}_t + \beta_j\,\pi^{M}_t + (1-\rho_j-\alpha_j-\beta_j)\,\trend{\pi}_t
+  \pi^{j}_t = \rho_j\,\pi^{j}_{t-1} + \alpha_j\,\pi^{Q}_t + \beta_j\,\pi^{M}_t + (1-\rho_j-\alpha_j-\beta_j)\,(\pi^{ss}+\pi^{dev}_t)
     + b^{sr}_j\,\Delta x^{j}_t + b^{ec}_j\left(\tgt{P}_{j,t-1} - \omega_j P^{\star}_{t-1} - P_{j,t-1}\right) + \varepsilon^{j}_t ,
   \label{eq:dd_prices_family}
 \end{equation}
@@ -190,7 +190,7 @@ with a level accumulator net of the anchor and a single anchor-drift level,
   P_{j,t} &= P_{j,t-1} + \pi^{j}_t - \trend{\pi}_t + \pi^{ss} + \pi^{dev}_t, \label{eq:dd_prices_level}\\
   P^{\star}_t &= P^{\star}_{t-1} + \trend{\pi}_t - \pi^{ss} - \pi^{dev}_t . \label{eq:dd_prices_pstar}
 \end{align}
-The intercept weight on the anchor makes each law homogeneous: if every inflation rate equals the anchor the law reproduces it.
+The intercept weight on the target path makes each law homogeneous: if every inflation rate equals the target the law reproduces it. The weight reads the target rather than the perceived anchor $\trend{\pi}_t$ because a shock to the belief has no cost behind it (row PT1, ruling R398; disclosure 26); the ported laws read the anchor until then, and history does not separate the two.
 $P^{\star}$ (\texttt{AU\_P\_STAR\_L}) cumulates the drift of the adaptive anchor away from the target, so $P_{j} + P^{\star}$ is the
 actual level of deflator $j$; this is the convention under which the error-correction terms compare levels net of the anchor. The VA
 side of each target reads the cumulated VA price $P^{Q}_t = P^{Q}_{t-1} + \pi^{Q}_t$ (\texttt{AU\_P\_QNM\_L}). Each deflator level that enters an error correction is
@@ -236,7 +236,7 @@ The government consumption deflator is a cascade from wages:
 \begin{align}
   \pi^{w,nmk}_t &= \rho_{wnmk}\,\pi^{w,nmk}_{t-1} + (1-\rho_{wnmk})\,100\,\Delta\ln W_t + \varepsilon^{wnmk}_t, \label{eq:dd_prices_wnmk}\\
   \pi^{G}_t &= \rho_{pg}\,\pi^{G}_{t-1} + \alpha_{pg}\left(\pi^{w,nmk}_t - \mathit{prod}^{pub}\right)
-     + (1-\rho_{pg}-\alpha_{pg})\,\trend{\pi}_t + \varepsilon^{G}_t, \label{eq:dd_prices_gov}
+     + (1-\rho_{pg}-\alpha_{pg})\,(\pi^{ss}+\pi^{dev}_t) + \varepsilon^{G}_t, \label{eq:dd_prices_gov}
 \end{align}
 with $\alpha_{pg} = 0.54$ and, in the reference's own specification, $\rho_{pg} = 0$ and public-sector productivity growth
 $\mathit{prod}^{pub} = 0$. Its history is the non-market value-added deflator of the industry accounts (row SP.H2b); in nominal GDP,

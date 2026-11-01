@@ -16,3 +16,7 @@
 6. This row's own first measure of MCE and HY: the trend arms' GDP peaks are reported in all three regimes.
 
 **Stated limits.** The tradables CPI leg still reads the belief. The government deflator keeps no error correction, and on a permanent target shift it ends 0.27 above the VA price (Tier 0). Weights w are unchanged and ported. A row in another launch inherits the launch gap through the residuals.
+
+## Outcome (2026-11-01, §1.-1106)
+
+LANDED on PTL1, NO KILL, record c4a538696e9d. Bars 1-4 met. Bar 5: examples WALLS PASS; 7 sentinel cells above 0.05 pp on one arm, fx_10pct_8q_ruleoff, read as the row's own channel (register). Bar 6 reported in the register.

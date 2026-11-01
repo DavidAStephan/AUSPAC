@@ -1121,3 +1121,17 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** A T3 close.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## Amendment 57 (2026-11-01): row PT1, the deflator laws read the target path (§1.-1106, R398)
+
+**What changed.** The six deflator laws for non-energy and energy imports, business and dwelling investment, exports and government consumption read the target path (`au_piss_au + AU_PITAR_DEV`) in the leg that read the perceived trend `AU_PIBAR`; their history laws likewise. Dimensions unchanged. Record blob c4a538696e9d, battery PTL1.
+
+**Battery.** PTL1 NO KILL: D0 OPEN with 1 standing row and no new failure, 6 pinned rows healed; D1, D2', D3, D4, D5 PASS; D2 21/20/20 unchanged. 8 landing examples WALLS PASS; Checks SEC and IOA PASS.
+
+**Effects.** On the belief arm eps_pibar_au imports rise with GDP and the GDP peak falls (R0 +0.48 → +0.28, MCE +0.78 → +0.56, HY +0.57 → +0.38). On a 10 % appreciation imports move up to 0.11 % and the price level 0.05 %, read as the row's own channel. Other arms' cells stay below 0.05 pp.
+
+**Limits, disclosed (26).** Peak R0 CPI inflation on the belief arm flips sign (year-ended +0.15 → −0.05). The history does not choose between belief and target, and the reading is post hoc. Consumer-price components still read the belief. The government deflator ends +0.27 above VA on a permanent target rise.
+
+**Owed.** A T3 close, for this row and row IOC2.
+
+**Verdict.** Amendment 10's verdict stands.

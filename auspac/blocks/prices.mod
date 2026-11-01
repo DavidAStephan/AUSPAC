@@ -1224,7 +1224,7 @@ model;
   // but a non-zero value would break nominal homogeneity -- add the leg before ever setting it.
   [name='AU_PI_IB']
   AU_PI_IB = au_rho_pib*AU_PI_IB(-1) + au_beta_pib_m*AU_PI_M
-           + (1 - au_rho_pib - au_alpha_pib - au_beta_pib_m)*AU_PIBAR
+           + (1 - au_rho_pib - au_alpha_pib - au_beta_pib_m)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, the target omega*P_QNM + (1-omega)*(P_M + S) against P_IB + S
            + au_b_ecm_pib*(AU_P_IB_STAR_L(-1) - au_pib_wq*AU_P_STAR_L(-1) - AU_P_IB_L(-1))
            + res_AU_PI_IB;
@@ -1249,7 +1249,7 @@ model;
   AU_PI_IH = au_rho_pih*AU_PI_IH(-1)
            + au_alpha_pih*100*diff(log(AU_PQ_NM))
            + au_beta_pih_m*AU_PI_M
-           + (1 - au_rho_pih - au_alpha_pih - au_beta_pih_m)*AU_PIBAR
+           + (1 - au_rho_pih - au_alpha_pih - au_beta_pih_m)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, as AU_PI_IB
            + au_b_ecm_pih*(AU_P_IH_STAR_L(-1) - au_pih_wq*AU_P_STAR_L(-1) - AU_P_IH_L(-1))
            + res_AU_PI_IH;
@@ -1283,7 +1283,7 @@ model;
   [name='AU_PI_X']
   AU_PI_X = au_rho_px*AU_PI_X(-1)
           + au_alpha_px*100*diff(log(AU_PQ_NM))
-          + (1 - au_rho_px - au_alpha_px)*AU_PIBAR
+          + (1 - au_rho_px - au_alpha_px)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
           + au_b_sr_px*(AU_P_OIL_AUD_L - AU_P_OIL_AUD_L(-1))
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, the target is actual P_QNM plus a commodity leg
           + au_b_ecm_px*(AU_P_X_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_X_L(-1))
@@ -1537,7 +1537,7 @@ model;
   [name='AU_PI_M_NE']
   AU_PI_M_NE = au_pmne_rho*AU_PI_M_NE(-1)
              + au_pmne_alpha*(100*diff(log(AU_PQ_NM)))
-             + (1 - au_pmne_rho - au_pmne_alpha)*AU_PIBAR
+             + (1 - au_pmne_rho - au_pmne_alpha)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
              + au_pmne_sr*(AU_PCM_AUD_L - AU_PCM_AUD_L(-1))
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
              + au_pmne_ecm*(AU_P_M_NE_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_M_NE_L(-1))
@@ -1561,7 +1561,7 @@ model;
   [name='AU_PI_M_E']
   AU_PI_M_E = au_pme_rho*AU_PI_M_E(-1)
             + au_pme_alpha*(100*diff(log(AU_PQ_NM)))
-            + (1 - au_pme_rho - au_pme_alpha)*AU_PIBAR
+            + (1 - au_pme_rho - au_pme_alpha)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
             + au_pme_sr*(AU_P_FUEL_AUD_L - AU_P_FUEL_AUD_L(-1))
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
             + au_pme_ecm*(AU_P_M_E_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_M_E_L(-1))
@@ -1871,7 +1871,7 @@ model;
   [name='AU_PI_G']
   AU_PI_G = au_rho_pg*AU_PI_G(-1)
           + au_alpha_pg*(AU_PI_W_NMK - au_prod_pub)
-          + (1 - au_rho_pg - au_alpha_pg)*AU_PIBAR
+          + (1 - au_rho_pg - au_alpha_pg)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
           + res_AU_PI_G;
 
   // [G3] au_pac.mod:2117  p_Qg_level = p_Qg_level(-1) + (pi_g - pibar_au) + pi_ss_au.

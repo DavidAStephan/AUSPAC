@@ -55,7 +55,7 @@ is certified by the landing battery whose scoreboard Table~\ref{tab:properties_d
 its amendments are
 \texttt{research/model\_build/programmes/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}; the
 declaration was taken under ruling R100 and the present record's last rows under rulings R300 to R303.  The scoreboard is
-\texttt{auspac/ledger/IOCL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
+\texttt{auspac/ledger/PTL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
 
 \begin{table}[htbp]
 \centering
@@ -67,12 +67,12 @@ declaration was taken under ruling R100 and the present record's last rows under
 \textbf{Line} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
 D0 exact: population, participation, hours, NAIRU and efficiency (LR1, LR2) & pass & pass & pass \\[0.2em]
-D0 exact: permanent inflation-target shift (LR4) & pass & one slow row, disclosed & pass \\[0.2em]
-D0 exact: temporary shocks (LR3) & pass & 6 slow-mode rows & pass \\[0.2em]
+D0 exact: permanent inflation-target shift (LR4) & pass & pass & pass \\[0.2em]
+D0 exact: temporary shocks (LR3) & pass & 1 slow-mode row & pass \\[0.2em]
 D1 the standard shock set solves & pass & pass & pass \\[0.2em]
 D2 banded cells inside the class band (a disclosure) & 21 of 40 & 20 of 40 & 20 of 40 \\[0.2em]
 D2$'$ no implausible magnitude & none & none & none \\[0.2em]
-D3 class-consensus signs (168 of 174 tests agree) & 1 standing & 3 standing & 2 standing \\[0.2em]
+D3 class-consensus signs (170 of 174 tests agree) & 1 standing & 2 standing & 1 standing \\[0.2em]
 D4 anticipation (ten-year and exchange-rate impacts fall with the announcement horizon) & -- & pass & not measured \\[0.2em]
 D5 correctness walls (solver, identities, exchange-rate sign and phase, balanced growth) & pass & pass & pass \\
 \bottomrule
@@ -111,14 +111,14 @@ reports the GDP and inflation rows.
 \toprule
 \textbf{Arm} & \textbf{Object} & \textbf{Required} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
-LR1 population $+1$\% (heads, trend heads, trend hours) & GDP (\%) & $+1.000$ & $+0.983$ & $+0.985$ & $+0.985$ \\
-LR2 participation $+1$\% & GDP (\%) & $+1.000$ & $+0.983$ & $+0.984$ & $+0.984$ \\
-LR2 trend hours per head $+1$\% & GDP (\%) & $+1.000$ & $+0.983$ & $+0.984$ & $+0.984$ \\
-LR2 labour efficiency $+1$\% & GDP (\%) & $+1.000$ & $+0.983$ & $+0.984$ & $+0.984$ \\
-LR2 NAIRU $-1$ pp, permanent & GDP (\%) & $+1.038$ & $+1.021$ & $+1.018$ & $+1.022$ \\
-LR4 inflation target $+1$ pp, permanent & CPI inflation (pp ann.) & $+1.000$ & $+1.000$ & $+0.999$ & $+0.999$ \\
-LR4 inflation target $+1$ pp, permanent & GDP (\%) & $0.000$ & $+0.004$ & $+0.007$ & $+0.000$ \\
-LR3 policy rate $+100$ bp, one quarter & GDP (\%) & $0.000$ & $-0.003$ & $-0.006$ & $-0.008$ \\
+LR1 population $+1$\% (heads, trend heads, trend hours) & GDP (\%) & $+1.000$ & $+0.982$ & $+0.984$ & $+0.982$ \\
+LR2 participation $+1$\% & GDP (\%) & $+1.000$ & $+0.980$ & $+0.982$ & $+0.980$ \\
+LR2 trend hours per head $+1$\% & GDP (\%) & $+1.000$ & $+0.980$ & $+0.982$ & $+0.981$ \\
+LR2 labour efficiency $+1$\% & GDP (\%) & $+1.000$ & $+0.980$ & $+0.982$ & $+0.980$ \\
+LR2 NAIRU $-1$ pp, permanent & GDP (\%) & $+1.038$ & $+1.017$ & $+1.016$ & $+1.018$ \\
+LR4 inflation target $+1$ pp, permanent & CPI inflation (pp ann.) & $+1.000$ & $+1.000$ & $+1.000$ & $+1.000$ \\
+LR4 inflation target $+1$ pp, permanent & GDP (\%) & $0.000$ & $-0.006$ & $-0.003$ & $-0.008$ \\
+LR3 policy rate $+100$ bp, one quarter & GDP (\%) & $0.000$ & $-0.002$ & $0.000$ & $-0.003$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize
@@ -126,11 +126,11 @@ Deviation from the no-shock path at quarter 200.  Source: \texttt{auspac/probes/
 \end{table}
 
 Permanent supply shocks scale the economy one for one in every regime: population, participation, hours and labour efficiency each move
-GDP by between $+0.983$ and $+0.985$ per cent at quarter 200 against a required $+1$, and the forty-quarter settlement test passes on
+GDP by between $+0.980$ and $+0.984$ per cent at quarter 200 against a required $+1$, and the forty-quarter settlement test passes on
 every object of those arms.  A permanent one-point rise in the inflation target raises inflation one for one in all three regimes and
 leaves GDP within a hundredth of a per cent of its no-shock path, the property that the price-level anchor of
 Section~\ref{sec:dd_prices} is designed to deliver (disclosure 17).  Over all sixteen arms and three regimes the probe scores 993 wall
-rows, of which 975 pass and 18 fail; no arm fails to solve.
+rows, of which 992 pass and one fails (a standing row on the government-spending arm in MCE); no arm fails to solve.
 
 The 18 failing rows are one slow real-side mode and its external counterpart, and none is new.  Seventeen belong to the temporary arms.
 Nine are the business capital stock, potential output and the capital-output ratio after a temporary shock to the perceived inflation
@@ -185,13 +185,13 @@ that agents' beliefs see the same rate path.
 \midrule
 GDP (\%) & $[-0.68, -0.147]$ & $-0.27$ (Q8) & $-0.25$ (Q7) & $-0.28$ (Q8) \\
 Consumption (\%) & $[-0.30, -0.12]$ & $-0.27$ (Q15) & $-0.30$ (Q14) & $-0.27$ (Q16) \\
-Business investment (\%) & $[-3.3, -0.67]$ & $-0.83$ (Q9) & $-0.36$ (Q9) & $-0.85$ (Q10) \\
+Business investment (\%) & $[-3.3, -0.67]$ & $-0.83$ (Q10) & $-0.36$ (Q9) & $-0.85$ (Q10) \\
 Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.77$ (Q8) & $-0.71$ (Q7) & $-0.77$ (Q8) \\
 Exports (\%) & $[-0.95, -0.16]$ & $-0.17$ (Q7) & $-0.20$ (Q7) & $-0.21$ (Q7) \\
-Imports (\%) & $[-1.52, -0.25]$ & $-0.39$ (Q12) & $-0.29$ (Q13) & $-0.39$ (Q12) \\
+Imports (\%) & $[-1.52, -0.25]$ & $-0.39$ (Q13) & $-0.30$ (Q13) & $-0.40$ (Q13) \\
 Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.07$ (Q8) & $+0.11$ (Q5) & $+0.07$ (Q7) \\
 CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.10$ (Q7) & $-0.10$ (Q6) & $-0.10$ (Q6) \\
-Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.57$ (Q6) & $-0.60$ (Q6) \\
+Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.50$ (Q7) & $-0.58$ (Q6) & $-0.60$ (Q6) \\
 Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.27$ (Q1) & $+0.28$ (Q1) \\
 \bottomrule
 \end{tabular}
@@ -306,9 +306,9 @@ and HY and $1.3$ points by quarter 4 in MCE, and GDP converges to the long-run g
 eases by up to $0.20$ points.  A permanent one per cent rise in labour efficiency raises GDP by $0.97$ per cent by quarter 160 in every
 regime; year-ended CPI inflation falls $0.07$ to $0.09$ points on it, the class sign (it rose $0.13$ to $0.15$ points in an earlier vintage
 [superseded 2026-10-20], when this was a standing sign disagreement).  A permanent one per cent rise in population raises GDP by $0.98$ per cent in the long run and dwelling investment by about
-$2.7$ to $2.9$ per cent within six quarters, while unemployment rises by $0.6$ to $0.7$ points within three quarters.  A temporary one-point shock to the perceived inflation anchor lowers the policy rate by about $0.42$ to $0.45$ points and raises
-GDP by $0.37$ per cent in R0 and $0.47$ to $0.59$ per cent in the forward regimes, with business investment up $1.1$ to $2.6$ per cent; it is
-the arm that carries the slow capital rows of Section~\ref{sec:properties:neutrality}.
+$2.7$ to $2.9$ per cent within six quarters, while unemployment rises by $0.6$ to $0.7$ points within three quarters.  A temporary one-point shock to the perceived inflation anchor, with the target unchanged, lowers the policy rate by about $0.49$ to $0.54$ points and raises
+GDP by $0.28$ per cent in R0, $0.38$ in HY and $0.56$ in MCE, with business investment up $1.4$ to $2.4$ per cent; since row PT1 (ruling R398) the deflator laws read the target, so the belief shock reaches import prices only through costs, and in R0 peak CPI inflation is slightly negative. It is
+the arm that carries the slowest capital row of Section~\ref{sec:properties:neutrality}.
 
 \paragraph{Term premium, cost-push and demand residuals.}  A 100 basis point term-premium shock lowers GDP by about $0.02$ per cent in R0 and HY (quarter 21) and $0.07$ per cent in MCE
 (quarter 18), through business investment ($-0.22$ and $-0.58$ per cent): a small fraction of its size before the business-investment rows
