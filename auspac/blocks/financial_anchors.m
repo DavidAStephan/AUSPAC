@@ -15,6 +15,7 @@
 h24b_db = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 h24b_PJ = jsondecode(fileread(fullfile('..', '..', 'auspac', 'ported', 'model_object.json')));
 h24b_pp = @(nm) h24b_PJ.param(find(strcmp({h24b_PJ.param.name}, nm), 1)).value;
+h24b_pp = auspac_fuel_lookup(h24b_pp);   % ROW FW (register §1.-1117): w_m_e, w_m_ne read the ABS fuel share
 h24b_nT = h24b_db.nobs;
 % (a) AU_PIBAR_US: production's US inflation anchor sits AT its steady state on history (financial.m
 %     "HISTORIES" paragraph): a constant series at pi_ss_us, the shock unfired.

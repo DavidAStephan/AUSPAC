@@ -176,6 +176,8 @@ def section2(vectors, repin=False):
     if repin or not os.path.exists(PIN):
         with open(PIN, 'w') as fh:
             fh.write("# minted_loadings_pin.txt -- pinned SET of exactly-zero minted h_pac_* loadings.\n")
+            fh.write("# PIN-CLASS: ADJUDICATED\n")
+            fh.write("# PIN-CLASS-WHY: bare names, a presence set adjudicated by hand\n")
             fh.write("# Guarded by auspac/aux/check_minted_loadings.py Section 2 (a RATCHET, not a\n")
             fh.write("# threshold, mirroring archive/aux/zero_loaded_pin.txt): the check fails when this\n")
             fh.write("# SET CHANGES. Format: <vector>:<STATE>. No @Qn tokens (Check Q).\n")

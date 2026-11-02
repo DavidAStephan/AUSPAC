@@ -611,7 +611,7 @@ model;
   // with F the companion's reduced form. research/t16_2026-09-01/ reconstructs production's
   // fifteen coefficients from that formula to max |diff| = 4.9e-13 (CONTROL P1), and the closed
   // form on the dominant leg is exact by hand: (1-beta)*rho_yh_aux/(1-beta*rho_yh_aux)
-  // = 0.153374953520 against the literal's 0.153374953520.
+  // = 0.569638212343 against the literal's 0.569638212343.
   //
   // ⭐⭐ THE DESIGN FORK THE DRIVER NAMED IS NOT A FORK, AND THAT IS A MEASUREMENT.
   // (a) copy production's literal vs (b) re-derive from AUSPAC's own belief core: ROUTE T runs
@@ -666,19 +666,19 @@ model;
   // (yh_ratio_hat -> AU_YH_RATIO, dln_pcom -> AU_DPCOM; pi_m unwritten as above) stay live. The
   // realised-for-belief substitution row BS1 (§1.-389) found here is REMOVED, not worked around.
   [name='AU_PV_YH']
-  AU_PV_YH = +0.153374953520*AU_YH_RATIO(-1)
-           + 0.047939909352*AU_BS_YHAT_NM(-1)
-           - 0.033395127595*(AU_BS_U_GAP(-1)/100)
-           + 0.022209168407*AU_BS_YHAT_DW_GAP(-1)
-           + 0.007222000817*AU_BS_QM_GAP(-1)
-           + 0.006295684247*(AU_BS_YHAT_US(-1)/100)
-           + 0.005754057174*AU_BS_YHAT_NMK_GAP(-1)
-           + 0.004584151597*AU_BS_G_GAP(-1)
-           - 0.001728858060*AU_BS_I_GAP(-1)
-           + 0.000202790341*AU_BS_PI_GAP(-1)
-           - 0.000246045400*(AU_BS_S_GAP_LAG(-1)/100)
-           + 0.000046643678*(AU_BS_S_GAP(-1)/100)
-           + 0.000001455582*(100*AU_DPCOM(-1));
+  AU_PV_YH = +0.569638212343*AU_YH_RATIO(-1)
+           + 0.000000000000*AU_BS_YHAT_NM(-1)
+           - 0.000000000000*(AU_BS_U_GAP(-1)/100)
+           + 0.000000000000*AU_BS_YHAT_DW_GAP(-1)
+           + 0.000000000000*AU_BS_QM_GAP(-1)
+           + 0.000000000000*(AU_BS_YHAT_US(-1)/100)
+           + 0.000000000000*AU_BS_YHAT_NMK_GAP(-1)
+           + 0.000000000000*AU_BS_G_GAP(-1)
+           - 0.000000000000*AU_BS_I_GAP(-1)
+           + 0.000000000000*AU_BS_PI_GAP(-1)
+           - 0.000000000000*(AU_BS_S_GAP_LAG(-1)/100)
+           + 0.000000000000*(AU_BS_S_GAP(-1)/100)
+           + 0.000000000000*(100*AU_DPCOM(-1));
 
   [name='AU_HH_TARGET_LIVE', rename='AU_HH_TARGET_tmp->AU_HH_TARGET']
   // ⚠ THIS EQUATION's COEFFICIENTS ARE UNCHANGED IN VALUE: only the parameter NAMES move, and

@@ -1,6 +1,6 @@
 AUSPAC imports — PRODUCTION'S GROWTH-FORM ECM on the IMPORT-CONTENT-WEIGHTED
 final-demand index, elasticity IMPOSED AT 1 (rule P64, R3; §1.-78); NOT a PAC host
-run stamp: 2026-11-02 16:15:18
+run stamp: 2026-11-03 06:49:49
 estimation range: target constant + free-elasticity pass 1995Q1..2026Q2
 
 WHY NOT A PAC HOST (imports.mod header): production's import equation (au_pac.mod:3016)
@@ -11,15 +11,15 @@ contemporaneous in the target, the output gap at (-1) — the old auspac target 
 index and read the gap contemporaneously.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  au_ecm_pac_m             = +0.1389418263   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 3.43, T 124)
-  ANCHOR TEST au_ecm_pac_m           native +0.138942  s.e. 0.040521  anchor +0.048000  t vs anchor  +2.24  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_m_pac_L1            native +0.150309  s.e. 0.066430  anchor +0.080400  t vs anchor  +1.05  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
-  au_m_pac_L1              = +0.1503089611   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 2.26, T 124)
+  au_ecm_pac_m             = +0.1500344945   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 3.46, T 124)
+  ANCHOR TEST au_ecm_pac_m           native +0.150034  s.e. 0.043400  anchor +0.048000  t vs anchor  +2.35  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_m_pac_L1            native +0.150720  s.e. 0.066369  anchor +0.080400  t vs anchor  +1.06  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
+  au_m_pac_L1              = +0.1507200562   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 2.27, T 124)
   au_g_m                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_m NOT used; %/q, /100 in the fraction host) [label RV1.7]
-  au_wm_ne                 = +0.9500000000   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)
-  au_wm_e                  = +0.0500000000   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)
+  au_wm_ne                 = +0.9210958636   <- w_m_ne (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_NE; pct on pct, no bridge)
+  au_wm_e                  = +0.0789041364   <- w_m_e  (ladder row 2.1: the composite AU_PI_M weight on AU_PI_M_E;  pct on pct, no bridge)
   PORT LANDED (live values equal the port struct to 1e-12; the speeds per ROW E1-m) : true
-OLS (ROW E1-m) -- joint: EC +0.138942 (t 3.43), lag +0.150309 (t 2.26); after the two-step: EC +0.138942 (t 3.43), lag +0.150309 (t 2.26); T 124
+OLS (ROW E1-m) -- joint: EC +0.150034 (t 3.46), lag +0.150720 (t 2.27); after the two-step: EC +0.150034 (t 3.46), lag +0.150720 (t 2.27); T 124
 
 derived (production arithmetic on READ values — the derivation is the tag):
   AU_G_IAD (history)       = +0.0075000000   = SUM_i w_iad_i*g_i/100, the index's steady HISTORY growth
@@ -27,10 +27,10 @@ derived (production arithmetic on READ values — the derivation is the tag):
                                the deviation-form iad leg: diff(AU_IAD_L) - AU_G_IAD)
 
 === THE FREE ESTIMATE ON THE RIGHT OBJECT (kept, §1.-78 doctrine) ======
-  au_m_abs FREE on the weighted index   = +1.095913  (OLS s.e. 0.013824, R2 0.991203)
-  IMPOSED (shipped)                     = +1.000000  (R2 0.987759)
-  gap                                   = +0.095913
-  R2 cost of the restriction            = -0.003443
+  au_m_abs FREE on the weighted index   = +1.079732  (OLS s.e. 0.013391, R2 0.991745)
+  IMPOSED (shipped)                     = +1.000000  (R2 0.989365)
+  gap                                   = +0.079732
+  R2 cost of the restriction            = -0.002379
   ⚠ THE STANDARD ERROR IS NOT A TEST (levels regression of one log I(1) series
     on another; printed as a scale, not as evidence). [stated]
 
@@ -84,15 +84,15 @@ THE ENERGY WEIGHT SET (au_pac.mod:2996 `iad_e`; AU_IAD_E_L in the dbase):
   driver held open as a possible DATA: row is an object this reads none of.
 
 estimated:
-  au_imp_tar_const         = -0.6263297083
-  au_m_o_drift             = +0.0103165239   (perceived law, standalone-only — not shipped)
-  au_m_o_ar_L1             = +0.1639466304   (perceived law, standalone-only — not shipped)
+  au_imp_tar_const         = -0.6377604078
+  au_m_o_drift             = +0.0103408413   (perceived law, standalone-only — not shipped)
+  au_m_o_ar_L1             = +0.1758741274   (perceived law, standalone-only — not shipped)
 
 imposed (disclosed):
   au_m_abs                 = +1.0000000000   (PRINCIPAL RULING — theory unit demand elasticity,
                               production's own beta_m_ne = 1.00 at au_pac.mod:3008)
-  au_gamma_m_ne_w          = -0.8184250000   (ROW 3.5m: = w_m_ne*gamma_m_pne, DERIVED, on AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100)
-  au_gamma_m_e_w           = -0.0095000000   (ROW 3.5m: = w_m_e*gamma_m_pe, DERIVED, on AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100)
+  au_gamma_m_ne_w          = -0.7935240865   (ROW 3.5m: = w_m_ne*gamma_m_pne, DERIVED, on AU_RPM_NE_GAP = (AU_P_M_NE_L - AU_P_QNM_L)/100)
+  au_gamma_m_e_w           = -0.0149917859   (ROW 3.5m: = w_m_e*gamma_m_pe, DERIVED, on AU_RPM_E_GAP = (AU_P_M_E_L - AU_P_QNM_L)/100)
                               a dearer import LOWERS desired imports — production's sign; [superseded] gamma_m_w*AU_S_GAP)
   chi_m_cyc_w              = +0.8576330000   (= chi_m_cyc/w_qn_nm on AU_YHAT_NM_DEM(-1) (label corrected RV1.7; imports.mod:289); both FRACTION class,
                               no /100 — production's timing since P64)
@@ -108,7 +108,7 @@ derived residual pinned to average 1). [stated]
 [superseded 2026-09-03, ladder row 2.1] the sentence that stood here, "no ENERGY import
 auspac (w_m_ne = 0.95/w_m_e = 0.05, one aggregate auspac series)", was FALSE for PRICES since
 PHASE C STEP 1 (§1.-264): AU_PI_M_NE and AU_PI_M_E are live, and this block now carries
-production's composite AU_PI_M = 0.9500*AU_PI_M_NE + 0.0500*AU_PI_M_E (:3056), LIVE and endogenous.
+production's composite AU_PI_M = 0.9211*AU_PI_M_NE + 0.0789*AU_PI_M_E (:3056), LIVE and endogenous.
   ROW 2.1 CONTROLS: C2-C1 |AU_PI_M - identity| max 0.000e+00 over 133 quarters; C2-C2 weights sum 1;
   C2-C5 Check D sweep PASS; C2-C6 RULE 15 PASS; C2-C9 NaN pattern == AU_PI_M_NE's PASS.
 

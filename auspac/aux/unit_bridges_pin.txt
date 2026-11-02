@@ -56,8 +56,8 @@ au_b_ecm_px | b_ECM_px   | pct  | pct  | pct  | pct  | 1     | EXPECTED | ROW 2.
 BACKLOG | 319
 au_g_pop   | g_pop      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 1.5 (T9): the population DRIFT (%/q both sides), not a scale coefficient; registered so the PORTED backlog stays at its pin
 au_x_ag_val | w_x_ag_val | frac | frac | frac | frac | 1     | EXPECTED | ladder row 1.7 (T16): the farm-capacity export weight on AU_X_AG_USE, FRACTION growth terms both sides, no bridge
-au_wm_ne   | w_m_ne     | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.1 (T5): the composite AU_PI_M's weight on AU_PI_M_NE, %/q on %/q both sides, no bridge (imports.mod)
-au_wm_e    | w_m_e      | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.1 (T5): the composite AU_PI_M's weight on AU_PI_M_E, %/q on %/q both sides, no bridge (imports.mod)
+au_wm_ne   | w_m_ne     | pct  | pct  | pct  | pct  | 1     | RULED    | row FW (R404, register §1.-1119): the composite AU_PI_M weights moved from the ported 0.95 / 0.05 to the ABS fuel share of imports (0.9211 / 0.0789), no bridge; was EXPECTED at ladder row 2.1
+au_wm_e    | w_m_e      | pct  | pct  | pct  | pct  | 1     | RULED    | row FW (R404, register §1.-1119): the composite AU_PI_M weights moved from the ported 0.95 / 0.05 to the ABS fuel share of imports (0.9211 / 0.0789), no bridge; was EXPECTED at ladder row 2.1
 au_pq_rer  | theta_rer  | frac | pct  | frac | pct  | 1     | EXPECTED | ladder row 2.1: the price host's RER/commodity EC leg. Production's LHS and gap are PERCENT; AUSPAC's host is a log difference (FRACTION) and the regressor is the FOLD AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100, FRACTION -- both bridges cancel INSIDE the fold, so the coefficient is 1:1 (prices.mod [RER])
 au_rho_pih | rho_pih    | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih's own lag, %/q on %/q, no bridge (prices.mod [IH])
 au_alpha_pih | alpha_pih | pct  | pct  | pct  | pct  | 1     | EXPECTED | ladder row 2.3a: pi_ih on 100*dlog(AU_PQ_NM) (piQ substitute), %/q on %/q, no bridge

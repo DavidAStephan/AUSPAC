@@ -1,0 +1,20 @@
+CT LAND START 11-03 06:33:39 | swap total = 3072.00M  used = 1632.12M  free = 1439.88M  (encrypted)
+live joint blob c755990683c60ce9f61570d7bad3700de7cd744e
+joint vs clone, comments stripped:        0 diff lines
+model_facts: FRESH  mod_sha1=c755990683c60ce9f61570d7bad3700de7cd744e  generated=2026-11-03T06:40:01  head=b987200
+  S5 PASS: MUP 0.0159739459376, terminal market demand gap x100 +0.000245
+CHECK RC: PASS -- calibration fresh (model md5 0eb42007de1f = mod_sha1 c755990683c6, 2026-11-03 06:42:49): YUP -0.0754889646365, NADD -0.000350522722391; terminal AU_Y_GAP +0.002084 %, AU_U_GAP -0.000813 pp
+---- 06:48:55 LANDING BATTERY CTL1
+BATTERY KEY fdb15f662be66250aa072c35cf559706dc35447e (270 files; auspac/aux/battery_key.py; manifest auspac/ledger/CTL1.keyfiles)
+BATTERY TIER landing
+== CTL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; CTL1_guards.log) ==
+GUARD SWEEP: 26 PASS / 17 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-03 08:23]
+  D0: PASS -- every LR wall passes in every regime
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 5 standing, 2 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: FAIL (KILL) -- PF wall W3e
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D5 (new wall failure: PF wall W3e)
+CT LAND END 11-03 08:23:44 | blob c755990683c60ce9f61570d7bad3700de7cd744e

@@ -182,9 +182,10 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `au_mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `bop_nfa_q.csv` | `build_bop_nfa_q.py` | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
-| `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_tg_history.m`, `apply_tg_income.m`, `auspac_baseline.m` +29 |
+| `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_income_ratio_gap.m`, `apply_tg_history.m`, `apply_tg_income.m` +30 |
 | `deposits_q.csv` | `build_deposits_q.py` | `fiscal.m` |
 | `foreign_prices_q.csv` | `build_foreign_prices_q.py` | `mining.m`, `prices.m` |
+| `fuel_import_share_q.csv` | *no writer found* | `auspac_fuel_weight.m` |
 | `govt_accounts_q.csv` | `build_govt_accounts_q.py` | `fiscal.m` |
 | `house_price_q.csv` | `build_house_price_q.py` | `dwelling.m` |
 | `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |

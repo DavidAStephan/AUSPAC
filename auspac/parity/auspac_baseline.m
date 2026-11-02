@@ -1103,8 +1103,9 @@ end
 % still carries the other term (C-Q1 would then fail by the other term's effect). X_AU_PIWEDGE(t) = AU_PI_GAP - AU_BS_PI_GAP of quarter t,
 % X_AU_PIWEDGE_L(t) the same of t-1 (apply_dwelling_expected_inflation.m).
 jrp = find(strcmp(exon, 'X_AU_RPREF'), 1); jpw = find(strcmp(exon, 'X_AU_PIWEDGE'), 1); jpl = find(strcmp(exon, 'X_AU_PIWEDGE_L'), 1);
+jyh = find(strcmp(exon, 'X_AU_YHREF'), 1); jpc = find(strcmp(exon, 'X_AU_PCREF'), 1);   % ROW CT (R404)
 if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LAGGED wedge, the one the joint still reads
-    gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end
+    gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
     ign = zeros(1, numel(gnm));
     for g = 1:numel(gnm), ii = find(strcmp(M_.param_names, gnm{g}), 1); assert(~isempty(ii), 'auspac_baseline ROW DB5.3/DW1: reference column without its gate %s', gnm{g}); ign(g) = ii; end
     if M_.maximum_lead == 0
@@ -1125,6 +1126,10 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             wd = sref.AU_PI_GAP.data - sref.AU_BS_PI_GAP.data;
             if ~isempty(jpw), X0(:, jpw) = wd(ilast + (1:T)); end; X0(:, jpl) = wd(ilast + (0:T-1));   % R367: X_AU_PIWEDGE no longer declared
             fprintf('auspac_baseline ROW DW1: X_AU_PIWEDGE_L filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jpl), T, X0(T, jpl));
+        end
+        if ~isempty(jyh)   % ROW CT (R404)
+            yd = sref.AU_YH_DIS_REP.data; X0(:, jyh) = yd(ilast + (1:T));
+            rr = (sref.AU_P_C_L.data + sref.AU_P_STAR_L.data + sref.AU_PADJ_C.data - sref.AU_P_QNM_L.data)/100; X0(:, jpc) = rr(ilast + (0:T-1));
         end
         innov0 = dseries(X0, last+1, exon);
     else

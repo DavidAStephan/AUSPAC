@@ -64,3 +64,6 @@ W3e fails with the trading gain on or off, so it belongs to income in the target
 - E's share path bar was loosened to 1e-10 in the clone (noise floor about 7e-11 against 1e-11). A landing would need that resolved, not copied.
 - The chain's S4 panel printed 0 sign, 0 band, 0 move for E; the same diff run by hand on the same files prints 9, 2, 44. The hand run agrees with the class table. The chain's line is unexplained, and no number here reads it.
 - Variant C's wealth leg was not run on D or E, and rule-of-thumb channels were not touched.
+
+## Outcome (2026-11-03)
+Variant E landed by ruling R404 with W3e open, battery CTL1, record c755990683c6 (register §1.-1119, §1.-1120). The D0 row above is now measured: PASS. The share path bar 1e-10 was copied into the live tree; see §1.-1120.

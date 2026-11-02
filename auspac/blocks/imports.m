@@ -42,6 +42,7 @@ dynare('imports', 'nopreprocessoroutput', 'notime')
 % ======================================================================
 PJ = jsondecode(fileread(fullfile('..', '..', 'auspac', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+pprod = auspac_fuel_lookup(pprod);   % ROW FW (register §1.-1117): w_m_e, w_m_ne read the ABS fuel share
 
 N_full = pval('N_iad_tw');   % includes the ig leg, exactly as production's N_iad_ne does
 chkA = { ...

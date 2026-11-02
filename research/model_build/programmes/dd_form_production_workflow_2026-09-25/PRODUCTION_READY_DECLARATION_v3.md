@@ -1163,3 +1163,17 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** A T3 close.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## Amendment 60 (2026-11-03): rows FW and CT, landed with W3e open by ruling (§1.-1119, §1.-1120, R404)
+
+**What changed.** The consumption target reads actual real after-tax income, with an income-only PV and the trading-gain terms off. The fuel weight in AU_PI_M is the ABS import share, 0.0789. 491 endogenous, 189 exogenous, 783 parameters. Record blob c755990683c6, battery CTL1.
+
+**Battery.** As run, KILL D5 on W3e. D0, D1, D3, D4 PASS; D2 19/21/19; D2' NOT MET, MCE consumption on eps_tot_perm 3.04× the far edge. W3e is pinned open by R404 with its bar unchanged, so the PF gates token reads VOID. Checks SEC, IOA, RC PASS.
+
+**Effects.** Fuel consumption −0.045 → −0.056 %. Monetary consumption R0 / MCE / HY −0.264 / −0.301 / −0.270 → −0.302 / −0.392 / −0.322, with the R0 trough at Q25. Consumption on eps_tot_perm +0.490 / +0.616 / +0.487 → +0.136 / +0.729 / +0.122.
+
+**Limits, disclosed (11, 12, 49).** The consumption tail past about Q100 is not settled. Row FW's launch bar 4 is missed and accepted.
+
+**Owed.** A T3 close for rows DV, FW and CT, with the examples, comparator and paper.
+
+**Verdict.** This declaration does not cover W3e on this record. It stays open until a row closes it or the principal rules again.

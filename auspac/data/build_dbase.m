@@ -336,6 +336,7 @@ r_real_q = i_nom_q - pi_au_q;                        % kept: reported as a compa
 % and it is READ ONLY here (R6 — nothing regenerates it).
 PJ    = jsondecode(fileread(fullfile(root, '..', '..', 'auspac', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+pprod = auspac_fuel_lookup(pprod);   % ROW FW (register §1.-1117): w_m_e, w_m_ne read the ABS fuel share
 lambda_pibar = pprod('lambda_pibar');   % au_pac.mod:2335
 omega_pibar  = pprod('omega_pibar');
 pi_ss_au     = pprod('pi_ss_au');       % %/q; = 2.5%/yr, the RBA midpoint

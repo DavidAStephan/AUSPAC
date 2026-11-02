@@ -49,6 +49,8 @@ dbase.AU_HH_COR_tmp = log(dbase.AU_HH_COR);
 % ---- PORT: production values READ from model_object.json (never typed) --------
 PJ = jsondecode(fileread(fullfile('..', '..', 'auspac', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(find(strcmp({PJ.param.name}, nm), 1)).value;
+pj0 = pprod;
+pprod = auspac_income_rho_lookup(pprod);   % ROW CT (R404, register §1.-1119)
 
 port = struct();
 % ⭑⭑⭑ M3 STAGE C: the TEN companion-law coefficients that used to live in `port` are GONE from
@@ -293,7 +295,7 @@ assert(abs(pprod('w_qn_m') + pprod('w_qn_nm') + pprod('w_qn_ag') + pprod('w_qn_n
     'M3C C6: the five VA weights do not sum to 1 — a_yh_y would be RE-SCALED, not redistributed');
 yh   = nan(size(ygap)); okg = find(isfinite(ygap) & isfinite(ugap)); yh(okg(1)) = 0;
 for t = okg(1)+1:okg(end)
-    yh(t) = port.rho_yh_aux*yh(t-1) + port.a_yh_y*ygap(t-1) + port.a_yh_u*(ugap(t-1)/100);
+    yh(t) = pj0('rho_yh_aux')*yh(t-1) + pj0('a_yh_y')*ygap(t-1) + pj0('a_yh_u')*(ugap(t-1)/100);   % ROW CT (R404): the record's history
 end
 dbase.AU_YH_RATIO     = dseries(yh, dbase.dates(1), 'AU_YH_RATIO');
 dbase.res_AU_YH_RATIO = dseries(zeros(size(yh)), dbase.dates(1), 'res_AU_YH_RATIO');
@@ -501,13 +503,13 @@ pvA1(pvix('yh_ratio_hat'), [pvix('yh_ratio_hat') pvix('b_q_m_gap') pvix('b_yhat_
      pprod('a_yh_y')*pprod('w_qn_nmk'), pprod('a_yh_y')*pprod('w_qn_dw'), pprod('a_yh_u')];
 pvF  = pvA0 \ pvA1;
 pvW  = (1 - pprod('beta_c')) * (pvE / (eye(np) - pprod('beta_c')*pvF)) * pvF;
-pv_written = { 'yh_ratio_hat',  +0.153374953520 ; 'b_yhat_nm',      +0.047939909352 ; ...
-               'b_u_gap',       -0.033395127595 ; 'b_yhat_dw_gap',  +0.022209168407 ; ...
-               'b_q_m_gap',     +0.007222000817 ; 'b_yhat_us',      +0.006295684247 ; ...
-               'b_yhat_nmk_gap',+0.005754057174 ; 'b_g_gap',        +0.004584151597 ; ...
-               'b_i_gap',       -0.001728858060 ; 'b_pi_au_gap',    +0.000202790341 ; ...
-               'b_s_gap_lag',   -0.000246045400 ; 'b_s_gap',        +0.000046643678 ; ...
-               'dln_pcom',      +0.000001455582 };
+pv_written = { 'yh_ratio_hat',  +0.569638212343 ; 'b_yhat_nm',      +0.000000000000 ; ...
+               'b_u_gap',       -0.000000000000 ; 'b_yhat_dw_gap',  +0.000000000000 ; ...
+               'b_q_m_gap',     +0.000000000000 ; 'b_yhat_us',      +0.000000000000 ; ...
+               'b_yhat_nmk_gap',+0.000000000000 ; 'b_g_gap',        +0.000000000000 ; ...
+               'b_i_gap',       -0.000000000000 ; 'b_pi_au_gap',    +0.000000000000 ; ...
+               'b_s_gap_lag',   -0.000000000000 ; 'b_s_gap',        +0.000000000000 ; ...
+               'dln_pcom',      +0.000000000000 };
 for k = 1:size(pv_written,1)
     d = pvW(pvix(pv_written{k,1})) - pv_written{k,2};
     assert(abs(d) < 1e-11, ...
@@ -692,7 +694,7 @@ assert(abs(pval('au_c_tw_i')  - pprod('a_c_i')/100)  < 1e-15 && ...
 assert(pprod('a_c_u') == 0, 'M2/c: a_c_u came alive in the compiled model -- port it.');
 % ⛔ au_c_tw_y_live IS RETIRED WITH THE CHAIN (T16 / STAGE 8a). It was a_c_yh*wpv(iY), the pv
 % share the 7-state form put on b_yhat_nm; AU_PV_YH now loads that state at production's own
-% +0.047939909352 and the collapsed weight has no meaning. The M5 STEP E judgement call about
+% +0.000000000000 and the collapsed weight has no meaning. The M5 STEP E judgement call about
 % WHICH series it should multiply is resolved rather than re-argued -- production's literal names
 % its own states.
 % ---- ⭐ CONTROL C-T16d: the two surviving *_live weights now hold the DIRECT legs alone, so they

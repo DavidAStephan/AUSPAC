@@ -44,6 +44,7 @@ dbase.AU_PQ_tmp = log(dbase.AU_PQ_NM);   % the O-target block is written in logs
 % LOG-LEVEL bridge, carried here and in the .mod's placeholder comment and nowhere else.
 PJ    = jsondecode(fileread(fullfile('..', '..', 'auspac', 'ported', 'model_object.json')));
 pprod = @(nm) PJ.param(strcmp({PJ.param.name}, nm)).value;
+pprod = auspac_fuel_lookup(pprod);   % ROW FW (register §1.-1117): w_m_e, w_m_ne read the ABS fuel share
 % ⚠ HISTORICAL NOTE, kept because it is the reason the derive-never-type convention exists here:
 % four target weights used to be TYPED decimal literals in prices.mod and a_pQ_y_w had drifted by
 % 5.9e-04 relative before §1.-97 made them derived. [superseded] Those five loose weights are now
