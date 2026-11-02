@@ -1,0 +1,28 @@
+ROW SCREEN FW START 11-02 20:14:02 | joint 43d1771b820a | swap total = 3072.00M  used = 1988.12M  free = 1083.88M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (4m)
+CHECK RC: PASS -- calibration fresh (model md5 ec424b398c6f = mod_sha1 4b90f712f01b, 2026-11-02 20:21:37): YUP -0.0831777596768, NADD -0.000327341788047; terminal AU_Y_GAP -0.000003 %, AU_U_GAP -0.001
+S3 recalibration: PASS (15m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/fuel_import_weight_2026-11-02/evidence/clone/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_tot_perm   cpi_inflation_qtr_pp         record   +0.0958  screen   +0.1061  MOVE
+  eps_tot_perm   cpi_inflation_yy_pp          record   +0.1339  screen   +0.1532  MOVE
+  eps_tot_perm   i10y_ann_pp                  record   -0.0012  screen   -0.0008  MOVE
+  eps_wdr        consumption_pct              record   -0.0036  screen   -0.0029  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 4 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (17m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 188 PASS, 0 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (18m)
+      witness AU_HH_COR    dust 0/0  E(T*) 9.126e-06 5.300e-06 2.954e-06  E(T*+60) 9.126e-06 5.300e-06 2.953e-06  rel move 2.247e-04  v2 7.271e-05
+      witness AU_IB_M      dust 0/0  E(T*) 1.056e-05 3.802e-06 1.242e-06  E(T*+60) 1.056e-05 3.802e-06 1.243e-06  rel move 2.016e-04  v2 2.371e-05
+      witness AU_IB_NM     dust 0/0  E(T*) 2.984e-05 1.314e-05 5.371e-06  E(T*+60) 2.984e-05 1.314e-05 5.371e-06  rel move 8.391e-05  v2 1.510e-05
+      witness AU_IH        dust 0/0  E(T*) 9.594e-07 2.540e-07 3.950e-08  E(T*+60) 9.594e-07 2.541e-07 3.951e-08  rel move 1.744e-04  v2 7.181e-06
+      witness AU_L_MKT     dust 0/0  E(T*) 1.164e-05 5.054e-06 2.216e-06  E(T*+60) 1.164e-05 5.054e-06 2.216e-06  rel move 9.431e-05  v2 1.795e-05
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.811e-07 6.151e-08 2.618e-08  E(T*+60) 1.811e-07 6.151e-08 2.618e-08  rel move 8.787e-05  v2 1.270e-05
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.21e-02 >= 1e-2 (the wall bar, R371) -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 7.27e-05 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (35m)
+ROW SCREEN FW: PASS (35m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them

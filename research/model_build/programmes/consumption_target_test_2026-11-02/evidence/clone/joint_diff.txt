@@ -1,0 +1,65 @@
+426a427,428
+> 	au_cty_on
+> 	au_ctw_on
+1291c1293
+< h_pac_consumption_component4_constant = 1.878122913173729e-06;
+---
+> h_pac_consumption_component4_constant = 3.5864745358675e-06;
+1293,1294c1295,1296
+< h_pac_consumption_component4_var_AU_DPCOM_lag_1 = 2.952025858326686e-05;
+< h_pac_consumption_component4_var_AU_G_GAP_lag_1 = 0.0007940389799916605;
+---
+> h_pac_consumption_component4_var_AU_DPCOM_lag_1 = 5.637206302117744e-05;
+> h_pac_consumption_component4_var_AU_G_GAP_lag_1 = 0.001516306576858559;
+1296,1302c1298,1304
+< h_pac_consumption_component4_var_AU_I_GAP_lag_1 = -0.0002139079993382822;
+< h_pac_consumption_component4_var_AU_PIBAR_lag_1 = -3.988433571156771e-06;
+< h_pac_consumption_component4_var_AU_PI_GAP_lag_1 = 4.781449774024254e-05;
+< h_pac_consumption_component4_var_AU_PI_M_lag_1 = 9.834369100788044e-07;
+< h_pac_consumption_component4_var_AU_QM_GAP_lag_1 = 0.001649296619499326;
+< h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1 = -4.648847962304402e-07;
+< h_pac_consumption_component4_var_AU_S_GAP_lag_1 = 1.941678089528154e-07;
+---
+> h_pac_consumption_component4_var_AU_I_GAP_lag_1 = -0.0004084807237715975;
+> h_pac_consumption_component4_var_AU_PIBAR_lag_1 = -7.616336312535984e-06;
+> h_pac_consumption_component4_var_AU_PI_GAP_lag_1 = 9.130759263980171e-05;
+> h_pac_consumption_component4_var_AU_PI_M_lag_1 = 1.877977055147984e-06;
+> h_pac_consumption_component4_var_AU_QM_GAP_lag_1 = 0.003152331887997302;
+> h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1 = -8.87746735625574e-07;
+> h_pac_consumption_component4_var_AU_S_GAP_lag_1 = 3.707839882596123e-07;
+1304,1309c1306,1311
+< h_pac_consumption_component4_var_AU_U_GAP_lag_1 = -9.910226212385878e-05;
+< h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1 = 0.003172830674675669;
+< h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1 = 0.001463971878676794;
+< h_pac_consumption_component4_var_AU_YHAT_NM_lag_1 = 0.01086787525636012;
+< h_pac_consumption_component4_var_AU_YHAT_US_lag_1 = 9.123884772399079e-06;
+< h_pac_consumption_component4_var_AU_YH_RATIO_lag_1 = -0.07991375422046715;
+---
+> h_pac_consumption_component4_var_AU_U_GAP_lag_1 = -0.0001893862381574875;
+> h_pac_consumption_component4_var_AU_YHAT_DW_GAP_lag_1 = 0.006061085900012364;
+> h_pac_consumption_component4_var_AU_YHAT_NMK_GAP_lag_1 = 0.002800016195153021;
+> h_pac_consumption_component4_var_AU_YHAT_NM_lag_1 = 0.02076785186004878;
+> h_pac_consumption_component4_var_AU_YHAT_US_lag_1 = 1.742308601205563e-05;
+> h_pac_consumption_component4_var_AU_YH_RATIO_lag_1 = -0.02568818709458783;
+1332c1334
+< rho_yh_aux = 0.7837;
+---
+> rho_yh_aux = 0.9636;
+1984a1987,1988
+> 	X_AU_YHREF
+> 	X_AU_PCREF
+2186a2191,2192
+> au_cty_on = 1;   // TEST ROW CT: the income ratio on actual income
+> au_ctw_on = 0;   // TEST ROW CT: the real-wealth leg
+2218c2224
+< 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1);
+---
+> 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+AU_PI_GAP*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)-au_ctw_on*au_c_w*((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1)-AU_P_QNM_L(-1))/100-X_AU_PCREF);
+2221c2227
+< 	AU_YH_RATIO =  res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)+a_yh_y*AU_Y_GAP(-1);
+---
+> 	AU_YH_RATIO =  (1-au_cty_on)*(res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)+a_yh_y*AU_Y_GAP(-1))+au_cty_on*(AU_YH_DIS_REP-X_AU_YHREF);
+2230c2236
+< 	AU_PV_YH =  AU_YH_RATIO(-1)*0.153374953520+AU_BS_YHAT_NM(-1)*0.047939909352-0.033395127595*AU_BS_U_GAP(-1)/100+AU_BS_YHAT_DW_GAP(-1)*0.022209168407+AU_BS_QM_GAP(-1)*0.007222000817+AU_BS_YHAT_US(-1)/100*0.006295684247+AU_BS_YHAT_NMK_GAP(-1)*0.005754057174+AU_BS_G_GAP(-1)*0.004584151597-AU_BS_I_GAP(-1)*0.001728858060+AU_BS_PI_GAP(-1)*0.000202790341-0.000246045400*AU_BS_S_GAP_LAG(-1)/100+0.000046643678*AU_BS_S_GAP(-1)/100+100*AU_DPCOM(-1)*0.000001455582;
+---
+> 	AU_PV_YH =  AU_YH_RATIO(-1)*0.569638212343+AU_BS_YHAT_NM(-1)*0.144808793341-0.100874369516*AU_BS_U_GAP(-1)/100+AU_BS_YHAT_DW_GAP(-1)*0.067085710458+AU_BS_QM_GAP(-1)*0.021815002112+AU_BS_YHAT_US(-1)/100*0.019016941239+AU_BS_YHAT_NMK_GAP(-1)*0.017380885519+AU_BS_G_GAP(-1)*0.013847032049-AU_BS_I_GAP(-1)*0.005222242865+AU_BS_PI_GAP(-1)*0.000612554862-0.000743212448*AU_BS_S_GAP_LAG(-1)/100+0.000140893355*AU_BS_S_GAP(-1)/100+100*AU_DPCOM(-1)*0.000004396777;
