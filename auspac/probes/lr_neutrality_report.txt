@@ -17,7 +17,7 @@ ARMS (16):
   LRARMDEF | eps_i           | LR3 | kind=res   | size=0.25 | exo={res_AU_I_GAP,res_bs_i_gap} | 100bp policy-rate tightening (1 quarter)
   LRARMDEF | eps_g           | LR3 | kind=res   | size=0.043789198 | exo={res_AU_G} | govt consumption +1% of GDP at peak
   LRARMDEF | eps_s           | LR3 | kind=res   | size=-9.9057861 | exo={res_AU_S_GAP,res_bs_s_gap} | 10% exchange-rate APPRECIATION
-  LRARMDEF | eps_pibar_au    | LR3 | kind=res   | size=0.25 | exo={res_AU_PIBAR} | inflation target +1pp
+  LRARMDEF | eps_pibar_au    | LR3 | kind=res   | size=0.25 | exo={res_AU_PIBAR} | belief in trend inflation +1pp
   LRARMDEF | eps_ustar_B     | LR3 | kind=decay | size=-1 | exo={AU_UBAR} | NAIRU -1pp (ARM B: decayed at production's rho_ustar — SENSITIVITY, NOT A WALL)
   LRARMDEF | eps_tp          | LR3 | kind=res   | size=0.25 | exo={res_AU_TP} | 100bp term-premium shock
   LRARMDEF | eps_pQ_nm       | LR3 | kind=res   | size=0.01 | exo={res_AU_PQ_NM} | 1pp cost-push (non-mining VA deflator)
@@ -1094,7 +1094,7 @@ LR3  eps_s  (10% exchange-rate APPRECIATION)
   LRROW | LR3 | eps_s | HY | AU_INC_OUT_GAP         | %GDPq  |        NaN |      NaN |   +0.001611 |   +0.000447 |   +0.000188 | REPORT
   LRROW | LR3 | eps_s | HY | AU_SD_GDP              | pp     |        NaN |      NaN |   +0.000000 |   +0.000000 |   +0.000000 | REPORT
 ================================================================================
-LR3  eps_pibar_au  (inflation target +1pp)
+LR3  eps_pibar_au  (belief in trend inflation +1pp)
   LRARM | eps_pibar_au | R0 | SOLVED | simul_backward_model
   LRROW | LR3 | eps_pibar_au | R0 | AU_YSTAR_L             | %      |  +0.000000 | 0.010000 |   +0.018422 |   +0.005476 |   +0.002443 | PASS HDEP
   LRROW | LR3 | eps_pibar_au | R0 | AU_YER                 | %      |  +0.000000 | 0.010000 |   +0.010335 |   +0.000447 |   -0.001862 | PASS HDEP
