@@ -62,7 +62,7 @@ AU_MARGIN_NM = 100*(AU_VN_NM/AU_VN_NM_H - 1);   // ROW IOC2: the market margin, 
 AU_VN_NMK = AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // non-market nominal VA (AU_P_QG_L is net of the anchor)
 
 [name='AU_VN_DW', type='longrun']
-AU_VN_DW = AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_P_STAR_L + AU_PADJ_DW)/100);   // dwellings nominal VA (rents are gap form vs the ANCHOR)
+AU_VN_DW = AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_PADJ_DW)/100);   // dwellings nominal VA (rents are gap form vs the ANCHOR); ROW DV: on the target path, AU_PADJ_DW carries AU_P_STAR_L on history
 
 [name='AU_VN_AG', type='longrun']
 AU_VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_AG)/100);   // ROW SP.H2b: farm nominal VA at the market price plus a time-varying add-factor = the farm deflator on history, held on the projection

@@ -2920,7 +2920,7 @@ model;
 	[blockname='',name='AU_VN_NMK', type='longrun']
 	AU_VN_NMK =  AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);
 	[blockname='',name='AU_VN_DW', type='longrun']
-	AU_VN_DW =  AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_P_STAR_L + AU_PADJ_DW)/100);
+	AU_VN_DW =  AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_PADJ_DW)/100);
 	[blockname='',name='AU_VN_AG', type='longrun']
 	AU_VN_AG =  AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_AG)/100);
 	[blockname='',name='AU_GVAN', type='longrun']

@@ -1149,3 +1149,17 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **T3 close.** Discharged for rows IOC2, PT1 and WT.
 
 **Verdict.** Amendment 10's verdict stands.
+
+## Amendment 59 (2026-11-02): row DV, nominal dwelling value added stands on the target path (§1.-1114, R403)
+
+**What changed.** `AU_VN_DW` no longer reads the belief level `AU_P_STAR_L`; `AU_PADJ_DW` carries that read on history, which does not change, and holds at launch. 491 endogenous, 419 declared, 187 exogenous, 781 parameters. Record blob 43d1771b820a, battery DVL1.
+
+**Battery.** DVL1 NO KILL at the landing tier: D0 OPEN with 1 standing row and no new failure; D1, D2', D3, D4, D5 PASS; D2 21/20/20 unchanged; D3 7 standing. All 8 landing examples WALLS PASS; Checks SEC, IOA and RC PASS. Sentinel: none of 768 cells above 0.05 pp, largest 0.00037.
+
+**Effects.** Market margin RMS on the belief arm 0.49 → 0.10 %, on a permanent target rise 0.35 → 0.12 %. Largest class-table move 0.0085, consumption on the near-inert belief arm. No-shock real paths do not move.
+
+**Limits, disclosed (26).** No-shock dwelling value added is lower by 1.1 % at Q80 and the discrepancy share higher by up to 0.08 pp of nominal GDP. Tier 0's margin bar of 0.10 is missed by 0.004 and was not moved.
+
+**Owed.** A T3 close.
+
+**Verdict.** Amendment 10's verdict stands.

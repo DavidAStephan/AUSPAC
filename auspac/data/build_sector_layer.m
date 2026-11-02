@@ -74,13 +74,17 @@ piss = pprod('pi_ss_au'); ptr = nan(n, 1); ptr(1) = 0; tdev = g('AU_PITAR_DEV');
 for t = 2:n, ptr(t) = ptr(t-1) + piss + tdev(t); end
 dbase.AU_PTREND_L = dseries(ptr, d0, 'AU_PTREND_L');
 star = g('AU_P_STAR_L');
-PL = struct('M', g('AU_P_QM_L') + ptr, 'NM', g('AU_P_QNM_L'), 'NMK', g('AU_P_QG_L') + star, 'DW', g('AU_P_QDW_LEVEL') + ptr + star, ...
+PL = struct('M', g('AU_P_QM_L') + ptr, 'NM', g('AU_P_QNM_L'), 'NMK', g('AU_P_QG_L') + star, 'DW', g('AU_P_QDW_LEVEL') + ptr, ...
             'C', g('AU_P_C_L') + star, 'IB', g('AU_P_IB_L') + star, 'IH', g('AU_P_IH_L') + star, 'X', g('AU_P_X_L') + star, 'IMP', g('AU_P_M_L') + star);
 fn = fieldnames(PL); PA = struct();
 for k = 1:numel(fn)
     m = mean(PL.(fn{k})(rw)); assert(isfinite(m), 'build_sector_layer M2: price level %s is not finite over the reference year', fn{k});
     PA.(fn{k}) = -m; dbase.(['AU_PADJ_' fn{k}]) = dseries(-m*ones(n, 1), d0, ['AU_PADJ_' fn{k}]);
 end
+% ⭐ ROW DV (R403, register §1.-1113): AU_VN_DW no longer adds AU_P_STAR_L, the belief's cumulated gap to the target, which left dwellings the one nominal VA price on the
+% belief. Its HISTORY goes into a TIME-VARYING AU_PADJ_DW (the IG7a pattern of AU_PADJ_C), so AU_VN_DW is unchanged on history; the projection holds it at launch.
+assert(all(isfinite(star)), 'build_sector_layer ROW DV: AU_P_STAR_L is not finite on the whole sample');
+PA.DW = PA.DW - mean(star(rw)) + star; dbase.AU_PADJ_DW = dseries(PA.DW, d0, 'AU_PADJ_DW');
 % ROW IG7a (register 1.-568) IG7a-D: the consumption deflator's HISTORY is the ABS HFCE IPD (A2303940R), so AU_PADJ_C is TIME-VARYING there,
 % carried backward from its first finite value and forward from its last; the projection holds it (exogenous levels are held).
 % It reaches only the nominal reporting layer (AU_EN_C and its sums) and the household-income identity, which build_dbase built on the

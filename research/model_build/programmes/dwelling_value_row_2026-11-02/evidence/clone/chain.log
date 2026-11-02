@@ -1,0 +1,76 @@
+DV CHAIN START 11-02 15:25:19 | live blob 1ba018de13bbfec3e8a9359a527d65abba7f237d | swap total = 3072.00M  used = 1911.31M  free = 1160.69M  (encrypted)
+apply_DV: AU_VN_DW, AU_PADJ_DW history
+SYNTAX CHECK: 0 issue(s)
+---- 15:25:53 ROW SCREEN in the clone
+ROW SCREEN DV START 11-02 15:25:53 | joint 1ba018de13bb | swap total = 3072.00M  used = 1839.31M  free = 1232.69M  (encrypt
+PILOT GATE: ALL PASS
+S1 pilot: PASS (3m)
+CHECK RC: PASS -- calibration fresh (model md5 24369b4fcf13 = mod_sha1 43d1771b820a, 2026-11-02 15:32:43): YUP -0.0866734146786, NADD -0.00032635861458; terminal AU_Y_GAP +0.000070 %, AU_U_GAP -0.0012
+S3 recalibration: PASS (13m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/dwelling_value_row_2026-11-02/evidence/clone/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pibar_au   consumption_pct              record   +0.0181  screen   +0.0266  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 1 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (15m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 188 PASS, 0 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (15m)
+      witness AU_HH_COR    dust 0/0  E(T*) 8.608e-06 5.049e-06 2.848e-06  E(T*+60) 8.608e-06 5.049e-06 2.847e-06  rel move 2.332e-04  v2 7.712e-05
+      witness AU_IB_M      dust 0/0  E(T*) 1.011e-05 3.670e-06 1.197e-06  E(T*+60) 1.011e-05 3.670e-06 1.198e-06  rel move 2.099e-04  v2 2.486e-05
+      witness AU_IB_NM     dust 0/0  E(T*) 2.890e-05 1.286e-05 5.284e-06  E(T*+60) 2.890e-05 1.286e-05 5.284e-06  rel move 8.550e-05  v2 1.564e-05
+      witness AU_IH        dust 0/0  E(T*) 9.593e-07 2.547e-07 4.030e-08  E(T*+60) 9.593e-07 2.547e-07 4.031e-08  rel move 1.708e-04  v2 7.177e-06
+      witness AU_L_MKT     dust 0/0  E(T*) 1.159e-05 5.009e-06 2.194e-06  E(T*+60) 1.159e-05 5.009e-06 2.194e-06  rel move 9.543e-05  v2 1.807e-05
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.835e-07 6.160e-08 2.617e-08  E(T*+60) 1.835e-07 6.159e-08 2.616e-08  rel move 8.829e-05  v2 1.259e-05
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.29e-02 >= 1e-2 (the wall bar, R371) -- FIRES
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 7.71e-05 (bar 1e-2) -- INVARIANT
+  WALL W3e : true
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+S6 PF gates alone: ALL WALLS PASS (31m)
+ROW SCREEN DV: PASS (31m) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them
+joint differing lines: 1
+DV HIST: 537 and 537 series; only in A: ; only in B: 
+DV HIST DIFF AU_PADJ_DW               max rel 7.880e-03  NaN mismatches 0
+DV HIST: 1 series differ above 1e-10 of 537
+DV HIST: DONE
+CHECK SEC: PASS -- adding-up 4.121e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.569 pp on a permanent terms-of-trade rise (model md5 24369b4fcf13 = mod_sha1 43d1771b820a)
+CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column
+market column m_k: cnr 0.4977  crent 0.0749  ibnm 0.5542  ibm 0.5542  ih 0.6576  g 0.3626  gi 0.6593  xnr 0.6089  xres 0.2439
+launch ratios imports 1.0884 farm 1.1038
+
+shock          Q_NM  content        Z   IV_net     FARM      DWC NMK_RENT   remainder  Z:index
+eps_i         0.860    0.826    0.053    0.078    0.034    0.036    0.000    7.96e-13    0.091
+eps_c         1.470    1.331    0.168    0.297    0.061    0.058    0.000    7.96e-13    0.131
+eps_g         1.662    1.585    0.196    0.398    0.027    0.083    0.000    6.82e-13    0.130
+eps_s         2.438    1.224    0.813    0.418    0.138    0.070    0.000    7.39e-13    0.133
+eps_pibar     0.256    0.215    0.045    0.008    0.006    0.002    0.000    5.68e-13    0.042
+eps_wdr       0.306    0.389    0.183    0.025    0.047    0.031    0.000    5.68e-13    0.055
+eps_tot       0.355    1.011    1.235    0.033    0.052    0.023    0.000    9.09e-13    0.141
+
+market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: eps_i 0.033  eps_c 0.043  eps_g 0.046  eps_s 0.385  eps_pibar 0.104  eps_wdr 0.027  eps_tot 0.262
+CHECK IOA: PASS -- the market account closes to 9.1e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.009 $bn
+DV T0: DONE
+margin RMS Q1-40 | Q80 deviation from own base
+  belief       record 0.489 | -0.537   strip cfD 0.104 | -0.003   clone 0.104 | -0.003
+  target       record 0.352 | +0.490   strip cfD 0.118 | -0.030   clone 0.118 | -0.029
+  monetary     record 0.032 | -0.000   strip cfD 0.033 | +0.000   clone 0.033 | -0.000
+  consumption  record 0.041 | -0.001   strip cfD 0.043 | -0.000   clone 0.043 | -0.000
+  fx           record 0.381 | +0.004   strip cfD 0.385 | +0.004   clone 0.385 | +0.004
+  tot          record 0.265 | +0.302   strip cfD 0.263 | +0.300   clone 0.262 | +0.296
+  cost         record 0.124 | -0.001   strip cfD 0.126 | -0.001   clone 0.126 | -0.001
+other arms, clone vs record cf0, max |difference in deviation| Q1-80
+  eps_i           YER 0.0000  U_GAP 0.0000  PI_AU 0.0000  I_GAP 0.0000
+  eps_c           YER 0.0000  U_GAP 0.0000  PI_AU 0.0000  I_GAP 0.0000
+  eps_s           YER 0.0000  U_GAP 0.0000  PI_AU 0.0000  I_GAP 0.0000
+  eps_tot         YER 0.0000  U_GAP 0.0000  PI_AU 0.0000  I_GAP 0.0000
+  eps_pQ          YER 0.0000  U_GAP 0.0000  PI_AU 0.0000  I_GAP 0.0000
+  eps_pibar       YER 0.0034  U_GAP 0.0005  PI_AU 0.0000  I_GAP 0.0002
+  eps_pibar_perm  YER 0.0033  U_GAP 0.0004  PI_AU 0.0000  I_GAP 0.0002
+no-shock dwelling VA, % vs record: Q1 -0.0687 Q20 -0.4433 Q40 -1.0276 Q80 -1.1382
+no-shock market VA, % vs record: Q1 -0.0000 Q20 -0.0000 Q40 -0.0000 Q80 -0.0000
+no-shock nominal GDP, % vs record: Q1 -0.0000 Q20 -0.0000 Q40 -0.0000 Q80 -0.0000
+no-shock real GDP, % vs record: Q1 -0.0000 Q20 -0.0000 Q40 -0.0000 Q80 -0.0000
+no-shock consumption, % vs record: Q1 -0.0000 Q20 -0.0000 Q40 -0.0000 Q80 -0.0000
+no-shock margin, pp vs record: max |.| 0.00000
+DV READ: DONE
+clone joint blob 43d1771b820a893a75dda24622978c90bdb5a6d0
+DV CHAIN: DONE 15:59:19

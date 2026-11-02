@@ -1484,3 +1484,7 @@ The principal's R398, from the Tier 0 on why GDP(E) and value added parted on th
 ## ADDENDUM A67 (2026-11-02) — ROW WT (THE WAGE ANCHOR, THE WAGE GAP AND THE RULE READ THE TARGET PATH) (register §1.-1107..-1111)
 
 The principal's R401, from the Tier 0 on why R0 unemployment does not track GDP and the test of the wage reading the target (R399, R400). Row **WT** LANDED on WTL1, record 1ba018de13bb, Amendment 58, and the one T3 close over IOC2, PT1 and WT is discharged.
+
+## ADDENDUM A68 (2026-11-02) — ROW DV (NOMINAL DWELLING VALUE ADDED ON THE TARGET PATH) (register §1.-1112..-1114)
+
+The principal's R403, from the §1.-1112 finding that AU_VN_DW's AU_P_STAR_L read carried the market margin. Row **DV** LANDED on DVL1, record 43d1771b820a, Amendment 59; a T3 close is owed.
