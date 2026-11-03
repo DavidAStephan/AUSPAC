@@ -118,3 +118,35 @@ Items 1 and 2 should also be read on W3e: row CT's tail is the suspected cause [
 - The rule strip does not change the belief VAR's own rate law (as R376 disclosed), so R0's 10-year rate and exchange rate stay on the old law.
 - No walls, LR arms or W3e were scored on any strip.
 - The peers' tails may also depend on their shorter simulated horizons: ECB-BASE, FRB/US and RBA MSM stop near Q20.
+
+## 7. Trial of section 5, items 1 and 2 (2026-11-03; clones only, nothing landed)
+The principal: "trial your recommendation in order, make sure the builds/tests are as lean as possible". Tools `tools/w_est.m`, `tools/apply_CW.py`, `tools/w_chain.sh`; evidence `evidence/w_est.txt`, `evidence/trial_all.txt`, `evidence/cw/`. Trial base is record c755990683c6; the screen clone also holds the 1e-10 share-path bar.
+
+**Item 2, the trend anchor: REJECTED, my recommendation withdrawn.** The anchor was tried as a one-line clone edit (off switch equals base exactly). It helps the tail: monetary half-recovery Q63 → Q49. But Australian history rejects it. With the capital term estimated in the host, k (0 potential, 1 trend) is −0.94 to −1.20, se about 0.56, t against 1 from −3.5 to −3.9 in every spec with a step. It is also significantly different from 0 at about t −2, on the side away from a trend. On a permanent productivity gain consumption overshoots its long-run level (+1.06 at Q40 and +1.10 at Q80 against 1.0, GDP +0.85; FR-BDF +0.72 at Q40). Under the rule against imposing a form against a significant estimate, it stops. Note that k's estimate uses a slow-moving series with sd 0.015.
+
+**Item 1, wealth.** Estimated in the host frame at EC 0.12; the law's history control is exact.
+- Without deterministic terms, heavy smoothing looks best (rho 0.9: a 0.134, t 1.97; rho 0.95: a 0.256, t 3.40). With a 2008Q4 target step that preference goes: rho 0.9 falls to t 1.0. With step and trend, the unsmoothed composite is a 0.105, t 2.03, against rho 0.9 at t 0.95.
+- The financial leg does not earn its place: t −0.05 unsmoothed, wrong-signed as the smoothing rises (−1.48 at rho 0.9, t −1.79). The housing composite unsmoothed, step and trend: a 0.102, t 1.88.
+
+**Row CW, built at block level on the clone:** smoother off, financial leg out of the composite, weight 0.102.
+
+| Consumption, R0 / MCE / HY | Record | Row CW |
+|---|---|---|
+| 100 bp peak | −0.302 / −0.392 / −0.322 | −0.283 / −0.349 / −0.295 |
+| Band −0.30..−0.12 | out by 0.002 / 0.092 / 0.022 | in / out by 0.049 / in |
+| R0 trough, half-recovery | Q25, Q63 | Q16, Q45 |
+| R0 Q40 | −0.254 | −0.167 |
+| R0 GDP half-recovery | Q31 | Q24 |
+| eps_tot_perm, band 0.24 up | +0.136 / +0.729 / +0.122 | +0.085 / +0.692 / +0.078 |
+
+Pilot, Check RC and Check MF PASS. D1, D3 PASS (5 standing, 2 regained). **D2' PASS**, 0 implausible, and R383's test holds (MCE +0.692 ≤ 0.72, dwellings −0.092). D2 20/21/20 against pins 19/21/19. R0 LR mini 188 PASS, 0 FAIL. Fiscal half-recovery Q23 → Q20; cost push and productivity essentially unchanged.
+
+**W3e still fails.** AU_HH_COR rho1 0.99706, rho2 0.99084 against 0.99288: rho2 now passes and rho1 misses by 0.0042 (record 0.99876 / 0.99313). The envelope is E(M, L1, L2) 8.3, 7.1, 4.5e-06, larger at Q100 and about equal at Q200 (record 6.2, 5.8, 4.1e-06). The plant reads 9.14e-03 and does not fire, so the token stays VOID. The screen stopped at S6 on that, as expected.
+
+**Limits.**
+- Scoreboard PF reports other than `pf_gates` are the clone's older runs (11-02): phase 0, phase 2, monetary exhibits, e2/e3 and BGP. D0 is NOT MEASURED beyond the R0 mini.
+- The case against the smoother rests on a 2008Q4 step the live target does not carry. Without it the smoother fits better.
+- The weight has t 1.88; neither it nor the record's 0.119 is rejected.
+- The principal asked for wealth in the target. Row CW keeps housing and debt and drops financial wealth, because the data do not support it. AU_FWSTOCK_GAP would then be read by no consumption equation.
+- No-shock consumption moves against the record: −0.18 % at Q4, +0.30 % at Q20, +0.10 % at Q40; imports +0.34 % at Q20.
+- R0 eps_pop_bar CPI flips −0.143 → +0.149. The reported peak moved Q4 → Q10 and MCE and HY were already positive, so it reads as a lobe crossing with no band [inferred]; the other lobe's value was not read.

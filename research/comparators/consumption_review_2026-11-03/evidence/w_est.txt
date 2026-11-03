@@ -1,0 +1,43 @@
+WEALTH EST on the clone | EC 0.120 L1 0.010 a_w 0.1193 rho 0.90 | implied host residual on history: max abs 1.305e-01, sd ex-COVID below
+one-step law at the record rho vs history AU_WEALTH_GAP from 1997Q3: implied residual minus res_AU_WEALTH max|diff| 0.000e+00; implied residual sd 0.02313 max 0.0939; sd W 0.0391
+
+HOST FORM, y = EC*a*W(-2) + EC*const + COVID dummies (2020Q1-2021Q4) + e; a against the record 0.1193
+rho   a         t       t vs rec a_h       t       a_f       t                 R2-gain   N       SSR       
+0.00    +0.0622   +1.12    -1.03   +0.0669   +1.13   -0.0152   -0.05         0.0119    114     4.61225e-03
+0.25    +0.0589   +1.04    -1.07   +0.0673   +1.13   -0.0922   -0.28         0.0104    114     4.61925e-03
+0.50    +0.0557   +0.96    -1.10   +0.0685   +1.13   -0.2226   -0.61         0.0088    114     4.62646e-03
+0.70    +0.0587   +0.97    -1.00   +0.0748   +1.21   -0.4309   -1.00         0.0090    114     4.62572e-03
+0.80    +0.0714   +1.14    -0.76   +0.0900   +1.41   -0.6756   -1.29         0.0123    114     4.61023e-03
+0.90    +0.1338   +1.97    +0.21   +0.1579   +2.31   -1.4788   -1.79         0.0359    114     4.50010e-03
+0.95    +0.2556   +3.40    +1.81   +0.2942   +3.89   -3.0414   -2.09         0.1001    114     4.20026e-03
+
+HOUSING ONLY, smoother on the housing composite, target step 2008Q4 and trend sensitivities, a against the record
+rho 0.00: housing a +0.0665 t +1.14 (vs rec -0.91) | +step +0.0985 t +1.84 | +step+trend +0.1019 t +1.88 | composite +step+trend +0.1051 t +2.03
+rho 0.25: housing a +0.0650 t +1.11 (vs rec -0.93) | +step +0.0923 t +1.70 | +step+trend +0.0957 t +1.75 | composite +step+trend +0.0973 t +1.85
+rho 0.50: housing a +0.0643 t +1.07 (vs rec -0.92) | +step +0.0829 t +1.50 | +step+trend +0.0862 t +1.55 | composite +step+trend +0.0856 t +1.59
+rho 0.70: housing a +0.0693 t +1.12 (vs rec -0.81) | +step +0.0721 t +1.26 | +step+trend +0.0756 t +1.31 | composite +step+trend +0.0722 t +1.28
+rho 0.80: housing a +0.0830 t +1.30 (vs rec -0.57) | +step +0.0660 t +1.11 | +step+trend +0.0699 t +1.17 | composite +step+trend +0.0643 t +1.10
+rho 0.90: housing a +0.1457 t +2.12 (vs rec +0.38) | +step +0.0679 t +1.00 | +step+trend +0.0733 t +1.07 | composite +step+trend +0.0643 t +0.95
+rho 0.95: housing a +0.2664 t +3.52 (vs rec +1.94) | +step +0.1119 t +1.20 | +step+trend +0.1159 t +1.23 | composite +step+trend +0.1024 t +1.10
+
+LONG-RUN FORM, c - target_ex_wealth = const + a*W(-1) + 2 leads and lags of dW + e, ex 2020Q1-2021Q4, Newey-West 4
+rho 0.00: a  +0.0633, t  +0.80, t vs rec  -0.71 | resid AR1 0.938 | N 102
+rho 0.25: a  +0.0688, t  +0.87, t vs rec  -0.64 | resid AR1 0.937 | N 102
+rho 0.50: a  +0.0799, t  +1.00, t vs rec  -0.49 | resid AR1 0.936 | N 102
+rho 0.70: a  +0.1001, t  +1.25, t vs rec  -0.24 | resid AR1 0.934 | N 102
+rho 0.80: a  +0.1251, t  +1.57, t vs rec  +0.07 | resid AR1 0.932 | N 102
+rho 0.90: a  +0.2112, t  +2.63, t vs rec  +1.14 | resid AR1 0.924 | N 102
+rho 0.95: a  +0.3794, t  +4.93, t vs rec  +3.38 | resid AR1 0.900 | N 102
+
+ANCHOR: y = EC*(-k)*Kdev(-2) + EC*a*W + EC*const + dummies; Kdev = YSTAR-ELS, demeaned; k 0 = potential (record), k 1 = trend
+rho 0.0 composite W, no det        k  -1.600 (se 0.336) t vs 0 -4.76, t vs 1 -7.74 | wealth +0.0612 t +1.21
+rho 0.0 composite W, step          k  -0.942 (se 0.552) t vs 0 -1.71, t vs 1 -3.52 | wealth +0.0835 t +1.59
+rho 0.0 composite W, step+trend    k  -1.065 (se 0.567) t vs 0 -1.88, t vs 1 -3.64 | wealth +0.0829 t +1.58
+rho 0.0 housing W, step+trend      k  -1.145 (se 0.557) t vs 0 -2.05, t vs 1 -3.85 | wealth +0.0871 t +1.62
+rho 0.9 composite W, no det        k  -1.553 (se 0.366) t vs 0 -4.25, t vs 1 -6.98 | wealth +0.0241 t +0.35
+rho 0.9 composite W, step          k  -1.087 (se 0.563) t vs 0 -1.93, t vs 1 -3.71 | wealth +0.0255 t +0.37
+rho 0.9 composite W, step+trend    k  -1.205 (se 0.576) t vs 0 -2.09, t vs 1 -3.83 | wealth +0.0301 t +0.44
+rho 0.9 housing W, step+trend      k  -1.189 (se 0.574) t vs 0 -2.07, t vs 1 -3.81 | wealth +0.0403 t +0.58
+sd Kdev 0.0147, sd detrended 0.0123
+
+WEALTH EST: DONE
