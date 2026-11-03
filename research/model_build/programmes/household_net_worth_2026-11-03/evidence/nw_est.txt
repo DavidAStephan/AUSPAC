@@ -1,0 +1,22 @@
+NW EST on /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/f72e9467-0fef-4338-a482-75a16514cd5c/scratchpad/nw/AUSPAC | EC 0.120 L1 0.010 record a_w 0.1193 | host residual on history: max abs 1.305e-01
+ABS nw_gap vs the record history AU_WEALTH_GAP (RBA E2): corr 0.9613, sd 0.0400 / 0.0389, 1997Q2..2026Q2
+
+LAW vs DATA, one-step, 1997Q3..2026Q2 (116 q)
+  record law (rho 0.9, the four calibrated legs) vs record history: residual sd 0.02313 (sd of history 0.03906)
+  share law, income raw DIS_REP: residual sd 0.06409, corr(law, ABS) 0.4978
+  share law, income HP-gapped:   residual sd 0.05915, corr(law, ABS) 0.4990
+  housing leg: ABS ghw_gap vs PH_GAP - DIS_REP corr 0.5408; vs PH_GAP - HP(DIS_REP) corr 0.5551; vs PH_GAP alone corr 0.4969; sd DIS_REP 0.0704, HP-gapped 0.0212
+
+WEIGHT, host frame y = EC*a*W(-2) + EC*const + COVID dummies; t against 0 and against the record 0.1193 and ECB-BASE 0.078
+  ABS nw_gap (row NW)    no det       a +0.1000 se 0.1357 t +0.74 | t vs rec -0.14 | t vs 0.078 +0.16 | N 115
+  ABS nw_gap (row NW)    +step        a +0.1957 se 0.1264 t +1.55 | t vs rec +0.60 | t vs 0.078 +0.93 | N 115
+  ABS nw_gap (row NW)    +step+trend  a +0.2028 se 0.1345 t +1.51 | t vs rec +0.62 | t vs 0.078 +0.93 | N 115
+  record E2 wealth_gap   no det       a +0.2283 se 0.1357 t +1.68 | t vs rec +0.80 | t vs 0.078 +1.11 | N 115
+  record E2 wealth_gap   +step        a +0.3246 se 0.1251 t +2.60 | t vs rec +1.64 | t vs 0.078 +1.97 | N 115
+  record E2 wealth_gap   +step+trend  a +0.3449 se 0.1324 t +2.61 | t vs rec +1.70 | t vs 0.078 +2.02 | N 115
+
+LONG-RUN FORM, c - target_ex_wealth = const + a*W(-1) + 2 leads/lags of dW, ex COVID, Newey-West 4
+  ABS nw_gap (row NW)    a +0.4088 t +1.66 t vs rec +1.17 | resid AR1 0.938 | N 103
+  record E2 wealth_gap   a +0.3746 t +1.43 t vs rec +0.97 | resid AR1 0.943 | N 103
+
+NW EST: DONE

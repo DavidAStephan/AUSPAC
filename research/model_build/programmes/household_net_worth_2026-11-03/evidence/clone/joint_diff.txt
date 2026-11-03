@@ -1,0 +1,27 @@
+605a606
+> 	au_kappa_nwy
+1225c1226
+< au_c_w = 0.1193317422434368;
+---
+> au_c_w = 0.1;
+1818c1819
+< au_kappa_debt = 0.3;
+---
+> au_kappa_debt = 0.2016;
+1820,1822c1821,1824
+< au_kappa_fw = 0.5;
+< au_kappa_ihq = 0.1;
+< au_kappa_ph = 1;
+---
+> au_kappa_fw = 0.5129;
+> au_kappa_ihq = 0;
+> au_kappa_nwy = 0.6887;
+> au_kappa_ph = 0.6887;
+1849c1851
+< au_rho_wlth = 0.9;
+---
+> au_rho_wlth = 0;
+2998c3000
+< 	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw)+res_AU_WEALTH;
+---
+> 	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-au_kappa_nwy*AU_YH_DIS_REP(-1)-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw)+res_AU_WEALTH;

@@ -1,0 +1,58 @@
+<!-- model-sha1: c755990683c60ce9f61570d7bad3700de7cd744e | repo-head: 781d29a2 | flags:  | written: 2026-11-03 -->
+# Row NW: household net worth from ABS data, ECB-BASE form (clone only, nothing landed)
+
+The principal, 2026-11-03: "do the net worth built from ABS data like ECB-Base". Register §1.-1123. Every number below comes from a run in this folder's `evidence/` [stated] unless it is tagged otherwise.
+
+## What ECB-BASE does (WP 2315, read from the paper text)
+- Target, eq 5: `c* = η0 + η_T·eyh_T + η_P·eyh_P + η_D·hw_D + η_L·eyh_L`, with the η summing to 1. η_D (financial and housing wealth) is 0.078, s.e. 0.067.
+- Wealth, eqs 59–61: HHW = GHW + NFW. Gross housing wealth accumulates dwelling investment and revalues with house prices (land and other non-modelled parts ignored). Net financial wealth is financial assets less liabilities, built up from saving and revaluations.
+
+## What row NW builds
+- **History.** ABS 5232 Table 35 (residential land and dwellings, financial assets, liabilities) and ABS 5206 gross disposable income: `nw = log((GHW + FA − L)/(4·GDI))`, less an HP(1600) trend (R293, the SP.M1a convention). This replaces RBA E2's `wealth_gap`. Builder: `tools/build_household_nw_q.py`.
+- **Law.** `AU_WEALTH_GAP = s_g·(AU_PH_GAP(−1) − AU_YH_DIS_REP(−1)) + s_f·AU_FWSTOCK_GAP(−1) − s_l·AU_D2Y_GAP(−1) + res`, with ABS shares of household wealth (last four quarters) s_g 0.6887, s_f 0.5129, s_l 0.2016, summing to 1. There is no smoother and no flow leg. Housing enters as a ratio to income, because the financial and debt gaps already are ratios. The ratio form is ECB-BASE's homogeneity: c* = y + η(nw − y).
+- **Weight.** au_c_w 0.100, the Tier 0 estimate in the model's own form. Not identified (t 0.74), so it is calibrated at the estimate.
+- **Code.** `tools/apply_NW.py` changes four files in the clone: fiscal.mod (the law and one new parameter, au_kappa_nwy, default 0), fiscal.m (weights, ABS history, both copies of the law in the history code), consumption.m (the weight; beta_cp keeps the G7 sum), and the data builder.
+
+## Tier 0 (`evidence/nw_data.txt`, `evidence/nw_est.txt`)
+| check | result |
+|---|---|
+| Share identity on ABS data, fixed shares | residual sd 0.0016 against gap sd 0.037, correlation 0.9995 |
+| ABS net-worth gap vs RBA E2 wealth gap | correlation 0.95 |
+| Weight, host frame, no deterministic terms | 0.100, t 0.74 |
+| Weight with a 2008Q4 step / step and trend | 0.196, t 1.55 / 0.203, t 1.51 |
+| Same frame on the record's E2 gap | 0.228, t 1.68 (no det); 0.345, t 2.61 (step and trend) |
+| Neither 0.078 nor 0.119 rejected | t −0.14 to +0.93 |
+| Law on the model's component histories vs ABS gap | correlation 0.50; the housing leg (house-price gap less income) correlates 0.54 with ABS housing wealth over income |
+
+## Results (clone chain `evidence/clone/`, `evidence/nw_arms.txt`)
+| | record | row CW | row NW |
+|---|---|---|---|
+| 100 bp consumption, R0 / MCE / HY (band −0.30..−0.12) | −0.302 / −0.392 / −0.322 | −0.283 / −0.349 / −0.295 | −0.294 / −0.366 / −0.308 |
+| R0 trough, half-recovery | Q25, Q63 | Q16, Q45 | Q19, Q50 |
+| R0 consumption at Q40 | −0.254 | −0.167 | −0.196 |
+| R0 GDP half-recovery | Q31 | Q24 | Q25 |
+| eps_tot_perm consumption, R0 / MCE / HY (D2' edge 0.72) | +0.136 / +0.729 / +0.122 | +0.085 / +0.692 / +0.078 | +0.077 / +0.641 / +0.068 |
+| Fiscal consumption half-recovery | Q23 | Q20 | Q24 |
+| D2 inside, R0 / MCE / HY (pins 19 / 21 / 19) | | 20 / 21 / 20 | 20 / 20 / 19 |
+| W3e rho1 / rho2 (bar 0.99288) | 0.99876 / 0.99313 | 0.99706 / 0.99084 | 0.99811 / 0.99192 |
+| W3e envelopes Q100 / Q150 / Q200 | 6.21 / 5.84 / 4.14e-06 | 8.27 / 7.13 / 4.50e-06 | 6.71 / 6.10 / 4.07e-06 |
+
+The screen: pilot PASS, Check RC PASS, R0 LR mini 188 PASS 0 FAIL, Check MF PASS, S6 STOP on W3e only (report stamped 14:04). The scoreboard reads NO KILL: D1, D2', D3 and D5 PASS. D5 passes only because W3e is pinned open (R404). Cost push and productivity barely move.
+
+**Where the tail now comes from.** At Q40 after 100 bp the wealth gap is −0.46. Weighted by their shares, the legs are financial stock −0.34, house prices −0.17, income +0.06 and debt +0.001. The financial stock still falls −0.66 at Q40, down from −1.07 at Q17. Its law is the reference's calibration (decumulation 0.05, rate valuation −0.675, §1.-1009: not estimated), so the remaining wealth tail sits in that law, not in the weights.
+
+**The housing stock leg left out.** ECB-BASE's GHW accumulates investment. Read off the dumps as a_w·s_g·Δlog AU_KH, it adds at most −0.007 to the consumption target after 100 bp, +0.001 after fiscal and 0.000 after cost push. That is negligible against peaks of ±0.3. On the permanent productivity arm the raw stock reading grows to +0.057 by Q160, but the right object there is the stock relative to income, which this reading does not net out. Left out and disclosed. With the leg included, the stock would decay at δ_h and add a slow mode.
+
+## No-shock path (`evidence/nw_noshock.txt`) — a defect of this build, owed before any landing
+- **Income drift.** On the no-shock path AU_YH_DIS_REP rises from −3.3 % at launch to +1.6 % and does not return. Row CT's reference X_AU_YHREF tracks exactly that. The wealth law reads the raw series, so its income term sits about −1.1 points low for good (−0.0111 at Q80, −0.0109 at Q150). **Fix:** read the income net of its reference, AU_YH_RATIO(−1), in the joint patch `apply_income_ratio_gap.m`, and adjust res_AU_WEALTH on history by κ·(DIS_REP(−1) − RATIO(−1)). The IRFs are deviations from this path and do not change. Not built.
+- **Launch jump.** The last history residual (+0.016) goes to zero at launch, and the composite there is −0.043 (house-price leg −0.059). So the wealth gap jumps from −0.004 to −0.043 in one quarter. The record's smoother spread this out. No-shock consumption against the record: +0.04 % Q4, +0.21 % Q8, +0.10 % Q20, −0.13 % Q40. Imports: +0.39 % Q8, +0.24 % Q80. Row CW moved consumption by −0.19 / +0.30 / +0.10 at the same quarters.
+
+## Limits
+- The weight is not identified (t 0.74). 0.100 is the point estimate in the model's own form. 0.078 (ECB-BASE) and 0.119 (record) fit the data as well.
+- The financial-wealth and debt histories stay on RBA E2 (ABS-derived, row SP.M1a). Only the net-worth series moved to ABS directly. The shares come from ABS.
+- House prices are deflated by the VA price and income by the consumer price. The housing ratio ignores that relative price. [inferred: small outside terms-of-trade shocks]
+- D0 NOT MEASURED beyond the R0 mini. The other PF reports in the scoreboard are the live record's, copied into the clone and not re-run, so D1, D4 and part of D5 are not fresh.
+- W3e still fails. The plant (9.23e-03) does not fire, so the token is VOID, as on the record.
+
+## Reading
+Row NW is ECB-BASE's object on ABS data: housing plus financial assets less debt, at measured shares, as a ratio to income, with an estimated (if weak) weight. Its properties land between the record and row CW. It keeps financial wealth, which row CW dropped, and the remaining tail is that leg's calibrated law. It is the row to land in place of row CW, once the income-reference fix above is built (a landing battery covers it, because the IRFs do not change). The next lever on the tail is estimating the financial-stock law on its ABS history (candidate SP.DY2b, §1.-1009).
