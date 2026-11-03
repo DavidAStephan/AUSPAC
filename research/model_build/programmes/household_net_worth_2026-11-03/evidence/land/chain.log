@@ -1,0 +1,30 @@
+NW LAND START 11-03 15:51:04 | record blob c755990683c60ce9f61570d7bad3700de7cd744e | swap total = 4096.00M  used = 2531.88M  free = 1564.12M  (encrypted)
+apply_NW: ok
+apply_NW_ref: ok
+ auspac/blocks/consumption.m                             |  2 ++
+ auspac/blocks/fiscal.m                                  |  8 +++++++-
+ auspac/blocks/fiscal.mod                                |  7 ++++---
+ auspac/model/apply_income_ratio_gap.m                   | 17 +++++++++++++++++
+ .../household_net_worth_2026-11-03/tools/apply_NW.py    |  2 +-
+ .../household_net_worth_2026-11-03/tools/nw_read.py     |  4 ++--
+ 6 files changed, 33 insertions(+), 7 deletions(-)
+apply_income_ratio_gap ROW NW: res_AU_WEALTH re-computed on history (sd 0.05676; price term on history max |0.00e+00|)
+live joint blob 0cc9c7a598a03db28daf54d425e2f1181e96dbff
+joint vs clone, comments stripped:     3457 diff lines
+model_facts: FRESH  mod_sha1=0cc9c7a598a03db28daf54d425e2f1181e96dbff  generated=2026-11-03T15:57:35  head=2a8631e
+  S5 PASS: MUP 0.0156445551863, terminal market demand gap x100 +0.004175
+CHECK RC: PASS -- calibration fresh (model md5 6a27089ca0aa = mod_sha1 0cc9c7a598a0, 2026-11-03 16:00:30): YUP -0.0743026116559, NADD -0.000336557608874; terminal AU_Y_GAP +0.002458 %, AU_U_GAP -0.001430 pp
+---- 16:06:34 LANDING BATTERY NWL1
+BATTERY KEY be6af8b32231389ba1625a88dc20b6ff93c5721d (271 files; auspac/aux/battery_key.py; manifest auspac/ledger/NWL1.keyfiles)
+BATTERY TIER landing
+== NWL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; NWL1_guards.log) ==
+GUARD SWEEP: 30 PASS / 13 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-03 17:49]
+  D0: PASS -- every LR wall passes in every regime
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 5 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: EXIT CONDITION MET (charter §13) -- D0-D5 PASS; DISCLOSED: nothing
+NW LAND END 11-03 17:49:28 | blob 0cc9c7a598a03db28daf54d425e2f1181e96dbff

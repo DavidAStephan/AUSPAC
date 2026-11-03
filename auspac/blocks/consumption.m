@@ -120,6 +120,8 @@ g7map = {'beta_cl','beta_cl'; 'beta_ct','beta_ct'; 'beta_cp','beta_cp'; 'a_c_w',
 for k = 1:size(g7map,1)
     port.(g7map{k,2}) = pprod(g7map{k,1});
 end
+port.au_c_w = 0.1;   % ROW NW: the Tier 0 estimate on ABS household wealth, the model's own form (t 0.74, not identified; calibrated at the estimate)
+port.beta_cp = port.beta_cp + pprod('a_c_w') - port.au_c_w;   % keeps the G7 reference sum; beta_cp is not in the live target (SP.E)
 
 % ---- M6 STAGE 7 STEP G2: production's LIVE HOST cash-flow legs (au_pac.mod:2134) ----
 % READ, never typed -- the phi_fo_w_qn_m idiom nine lines up.

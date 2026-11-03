@@ -611,6 +611,7 @@ parameters
 	au_kappa_ihq
 	au_kappa_lev_bbb
 	au_kappa_lev_lb
+	au_kappa_nwy
 	au_kappa_ph
 	au_kappa_pi_us
 	au_kappa_qh
@@ -1229,7 +1230,7 @@ au_c_tw_pi = 0.01145584725536993;
 au_c_tw_pi_live = 0.01145584725536993;
 au_c_tw_tau = -0.1332546299414719;
 au_c_tw_yh = 1;
-au_c_w = 0.1193317422434368;
+au_c_w = 0.1;
 au_chi_csup = 1;
 au_consumption_tar_const = -0.6366129248337145;
 au_ecm_pac_consumption = 0.12;
@@ -1822,11 +1823,12 @@ au_g_share = 1;
 au_g_y = 0.5536810775594332;
 au_gosm_y0 = 0.05158540815733751;
 au_ig_tar_const = 0.2514786251922549;
-au_kappa_debt = 0.3;
+au_kappa_debt = 0.2016;
 au_kappa_dsr_d2y = 0.05;
-au_kappa_fw = 0.5;
-au_kappa_ihq = 0.1;
-au_kappa_ph = 1;
+au_kappa_fw = 0.5129;
+au_kappa_ihq = 0;
+au_kappa_nwy = 0.6887;
+au_kappa_ph = 0.6887;
 au_kappa_qk_g = 0.1079;
 au_kappa_wG_stab = 0.25;
 au_lh_anchor = 1.6674;
@@ -1853,7 +1855,7 @@ au_rho_tau_CIT = 0.9399999999999999;
 au_rho_to = 0.75;
 au_rho_tr = 0.5;
 au_rho_wealth_smooth = 0.98;
-au_rho_wlth = 0.9;
+au_rho_wlth = 0;
 au_rs0 = 0.2681693475404633;
 au_s_fw = 0.0625;
 au_she_gx0 = 0.2605504753552509;
@@ -2734,7 +2736,7 @@ model;
 	[blockname='',name='AU_FWSTOCK_GAP']
 	AU_FWSTOCK_GAP =  (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_GAP(-1)*au_alpha_fw_y+AU_I_GAP(-1)/100*au_alpha_fw_i+res_AU_FW;
 	[blockname='',name='AU_WEALTH_GAP']
-	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw)+res_AU_WEALTH;
+	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-au_kappa_nwy*(au_cty_on*(AU_YH_DIS_REP(-1)-X_AU_YHREF(-1)+(AU_P_C_L(-2)+AU_P_STAR_L(-2)+AU_PADJ_C(-2)-AU_P_QNM_L(-2))/100-X_AU_PCREF(-1)))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw)+res_AU_WEALTH;
 	[blockname='',name='AU_POT_TREND']
 	AU_POT_TREND =  au_g_y/100+AU_POT_TREND(-1);
 	[blockname='',name='AU_NMK_RESID']

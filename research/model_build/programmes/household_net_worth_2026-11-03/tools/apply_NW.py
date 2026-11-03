@@ -10,7 +10,7 @@ to disposable income, the homogeneous form of ECB-BASE eq 5 (propensities sum to
 fiscal.mod gains one parameter, au_kappa_nwy (default 0 = the record law), the housing leg's income denominator. Run on a CLONE only."""
 import sys, shutil, subprocess, pathlib
 C = pathlib.Path(sys.argv[sys.argv.index('--root') + 1]); A = C / 'auspac' / 'blocks'; HERE = pathlib.Path(__file__).resolve().parent
-assert (C / '.git').is_dir() and 'scratchpad' in str(C), 'apply_NW: --root must be a scratchpad clone'
+assert (C / '.git').is_dir() and ('scratchpad' in str(C) or '--live' in sys.argv), 'apply_NW: --root must be a scratchpad clone, or pass --live (a landing)'
 SG, SF, SL, AW = 0.6887, 0.5129, 0.2016, 0.100
 def edit(p, pairs):
     s = p.read_text(encoding='utf-8')

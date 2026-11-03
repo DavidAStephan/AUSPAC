@@ -1177,3 +1177,17 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** A T3 close for rows DV, FW and CT, with the examples, comparator and paper.
 
 **Verdict.** This declaration does not cover W3e on this record. It stays open until a row closes it or the principal rules again.
+
+## Amendment 61 (2026-11-03): row NW, household wealth as ECB-BASE net worth (§1.-1123, §1.-1124, R405)
+
+**What changed.** The consumption target's wealth leg is residential land and dwellings plus financial assets less liabilities (ABS 5232 Table 35) over disposable income, its law the share identity at ABS shares 0.6887 / 0.5129 / 0.2016 with housing over nominal income, no smoother; weight 0.100 (not identified, t 0.74). One new parameter, au_kappa_nwy (784). Record blob 0cc9c7a598a0, battery NWL1.
+
+**Battery.** NO KILL: D0 PASS (every LR wall in every regime), D1, D2', D3, D4, D5 PASS; D2 20/21/19. W3e still fails (rho1 0.99791, rho2 0.99183 against 0.99288) and stays pinned open by R404, its bar unchanged; the PF gates token reads VOID. Checks SEC, IOA, RC PASS.
+
+**Effects.** Monetary consumption R0 / MCE / HY −0.302 / −0.392 / −0.322 → −0.292 / −0.365 / −0.306, the R0 trough Q25 → Q19, half-recovery Q63 → Q51. Consumption on eps_tot_perm +0.136 / +0.729 / +0.122 → +0.091 / +0.658 / +0.082 (D2' met).
+
+**Limits, disclosed (11, 12, 49, 50).** The consumption tail sits in the calibrated financial-wealth law; neither its level form nor ECB-MC's change form is identified on Australian data. The tail past about Q100 is not settled.
+
+**Owed.** As Amendment 60: a T3 close for rows DV, FW, CT and NW, with the examples, comparator and paper.
+
+**Verdict.** This declaration does not cover W3e on this record.

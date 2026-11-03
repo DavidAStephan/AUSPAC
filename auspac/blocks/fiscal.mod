@@ -259,7 +259,7 @@ au_rho_blr au_rho_mapi au_rho_mapu au_rho_to au_a_to_ph au_a_to_stamp au_a_to_r
 au_rho_d2y au_a_d2y_to au_alpha_wth_payg
 au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
 au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
-au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa
+au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa au_kappa_nwy
 au_prop_launch
 au_she_gx0 au_rs0   // ROW NL5-D2v (R104): declared normalisations for D2 built IN VOLUMES at launch relative prices, set by fiscal.m
 ;
@@ -323,7 +323,7 @@ au_w_sav_l = 0.896; au_w_sav_t = 0.154; au_w_sav_p = 0.132; au_c_share_sav = 0.8
 au_rho_dsr = 0.2897; au_d2y_ss = 5.9098; au_kappa_dsr_d2y = 0.05;
 au_theta_fw = 0.05; au_s_fw = 0.0625; au_alpha_fw_y = 0.1; au_alpha_fw_i = -0.675;
 au_rho_wlth = 0.9; au_kappa_ph = 1.0; au_kappa_ihq = 0.1; au_kappa_debt = 0.3;
-au_kappa_fw = 0.5; au_kappa_nfa = 0.0;
+au_kappa_fw = 0.5; au_kappa_nfa = 0.0; au_kappa_nwy = 0;   // ROW NW: the housing leg over income; 0 = the record law, set in fiscal.m
 au_prop_launch = 0;   // ROW IG7c2 (register 1.-575): placeholder, set by fiscal.m to the launch value (re-centring). rho_prop, alpha_prop_y/ph/i/com RETIRED
 au_she_gx0 = 0;   // ROW NL5-D2v (R104): DECLARED NORMALISATION placeholder (launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN at e7t1), set by fiscal.m; DERIVED, never typed
 au_rs0 = 0;   // ROW NL5-D2v (R104): DECLARED NORMALISATION placeholder (launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1), set by fiscal.m; DERIVED, never typed
@@ -928,7 +928,7 @@ model;
 
   // [H14] the DISPOSABLE-income reporting bridge (au_pac.mod:3408) -- puts the fiscal transfer
   // component back in. REPORTING-ONLY on both sides. IDENTITY.
-  // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YH_DIS_REP is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
+  // ⚠ R367 (register §1.-1059): [superseded by rows CT and NW] AU_YH_DIS_REP is read by the consumption target (AU_YH_RATIO, row CT, R404) and by the wealth law (row NW).
   [name='AU_YH_DIS_REP']
   AU_YH_DIS_REP = log(exp(AU_YH_INC_AGG) + au_w_sav_t*(exp(AU_TR_H_REAL_GAP) - exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC))
                       /(au_w_sav_l + au_w_sav_t + au_w_sav_p))
@@ -970,6 +970,7 @@ model;
   AU_WEALTH_GAP = au_rho_wlth*AU_WEALTH_GAP(-1)
                 + (1 - au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)
                                    + au_kappa_ihq*(log(AU_IH(-1)) - AU_IH_O(-1))
+                                   - au_kappa_nwy*AU_YH_DIS_REP(-1)   // ROW NW: gross housing wealth as a ratio to disposable income (ECB-BASE eq 59, homogeneous eq 5)
                                    - au_kappa_debt*AU_D2Y_GAP(-1)
                                    + au_kappa_fw*AU_FWSTOCK_GAP(-1))
   // ROW SP.M1a (register §1.-935): the residual that carries the household net-worth data gap on history; zero in simulation

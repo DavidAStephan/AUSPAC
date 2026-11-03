@@ -15,7 +15,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302916W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2302919C` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `fiscal.m`, `prepare_household_income.m` |
 | `A2302924W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_deposits_q.py`, `build_household_bs_q.py`, `build_household_tax_rate.py`, `prepare_household_income.m` |
+| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_deposits_q.py`, `build_household_bs_q.py`, `build_household_nw_q.py`, `build_household_tax_rate.py` +1 |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m`, `prices.m` |
@@ -36,7 +36,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `abs_5206_124` | Q | `abs_rba/abs_5206_vol.csv` (abscol) | 1959-07..2026-04 | *no reader found by name* |
 | `abs_5206_87` | Q | `abs_rba/abs_5206_vol.csv` (abscol) | 1959-07..2026-04 | `prepare_estimation_data.m` |
 | `A2304098T` | Q | `abs_rba/abs_5206_vol.csv` (abscol) | 1959-07..2026-04 | *no reader found by name* |
-| `A83722657A` | Q | `abs_rba/abs_5232_household_balance_sheet.xlsx` (absxlsx) | 1988-07..2025-10 | *no reader found by name* |
+| `A83722657A` | Q | `abs_rba/abs_5232_household_balance_sheet.xlsx` (absxlsx) | 1988-07..2025-10 | `build_household_nw_q.py` |
 | `abs_3101_erp` | Q | `abs_3101_erp_q.csv` (sdmx_index) | 1981-07..2025-07 | *no reader found by name* |
 | `BHFDDIH` | Q | `abs_rba/rba_e2_data.csv` (rba_col) | 1988-07..2025-10 | *no reader found by name* |
 | `A2716163R` | Q | `abs_rba/abs_5206_industry_gva.xlsx` (absxlsx) | 1974-07..2026-04 | *no reader found by name* |
@@ -166,7 +166,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302914T` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2323360T` | Q | `abs_rba/abs_5206_taxes.xlsx` (absxlsx) | 1959-07..2026-04 | `build_tax_rates_q.py` |
 
-45 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
+46 of 158 ids are named by a dd-side file or a builder; the rest reach the model only through the consolidated files' column order or a derived file (section B) and are kept for the builders that produce those.
 
 ## B. Derived and hand-maintained files the dd model reads directly
 
@@ -189,6 +189,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `govt_accounts_q.csv` | `build_govt_accounts_q.py` | `fiscal.m` |
 | `house_price_q.csv` | `build_house_price_q.py` | `dwelling.m` |
 | `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |
+| `household_nw_q.csv` | `build_household_nw_q.py` | `fiscal.m` |
 | `housing_turnover_q.csv` | `build_housing_turnover_q.py` | `fiscal.m` |
 | `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `io_content_weights.m`, `supply.m`, `tls_weights.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |

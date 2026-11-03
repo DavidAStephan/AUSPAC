@@ -3,7 +3,7 @@
 housing-STOCK leg ECB-BASE eq 60 carries and row NW leaves out, read off the dumps as a_w*s_g*dev(log AU_KH) (no feedback; an upper-bound reading)."""
 import csv, math
 S = '/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/f72e9467-0fef-4338-a482-75a16514cd5c/scratchpad/'
-RUNS = [('record', S + 'ctrial/base/dump/'), ('CW', S + 'ctrial/CW/dump/'), ('NW', S + 'nw/arms/dump/')]
+RUNS = [('record', S + 'ctrial/base/dump/'), ('CW', S + 'ctrial/CW/dump/'), ('NW', S + 'nw/arms/dump/'), ('NW2', S + 'nw/arms2/dump/')]
 SG, AW = 0.6887, 0.100
 def load(f):
     r = list(csv.reader(open(f))); h = r[0]; R = [[float(x) for x in row] for row in r[1:]]
@@ -18,7 +18,7 @@ for arm in ['mon_100bp', 'fisc_1pct_rho09_ruleoff_neerw', 'costpush_1pct_ruleoff
         lg = lambda v: [100 * (math.log(s1[v][i0 + q]) - math.log(s0[v][i0 + q])) for q in range(160)]
         lv = lambda v: [100 * (s1[v][i0 + q] - s0[v][i0 + q]) for q in range(160)]
         rows = [('C', lg('AU_HH_COR'), True), ('GDP', lg('AU_YER'), True), ('W gap', lv('AU_WEALTH_GAP'), False)]
-        if tag == 'NW':
+        if tag == 'NW2':
             rows += [('  PH', lv('AU_PH_GAP'), False), ('  YH', lv('AU_YH_DIS_REP'), False), ('  FW', lv('AU_FWSTOCK_GAP'), False), ('  D2Y', lv('AU_D2Y_GAP'), False),
                      ('  stock leg in C*', [AW * SG * x for x in lg('AU_KH')], False)]
         for nm, p, hl in rows:

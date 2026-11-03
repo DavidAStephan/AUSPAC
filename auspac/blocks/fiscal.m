@@ -526,6 +526,7 @@ for k = 1:size(f7map, 1)
     if d > f7worst, f7worst = d; f7worstname = f7map{k,2}; end
 end
 assert(f7worst < 1e-12, 'fiscal STEP F: port failed, worst |diff| %.3e on %s', f7worst, f7worstname);
+set_param_value('au_rho_wlth', 0); set_param_value('au_kappa_ph', 0.6887); set_param_value('au_kappa_ihq', 0); set_param_value('au_kappa_nwy', 0.6887); set_param_value('au_kappa_fw', 0.5129); set_param_value('au_kappa_debt', 0.2016);   % ROW NW: ECB-BASE household wealth, ABS 5232 T35 shares (last 4 q)
 
 % au_lh_anchor — i_lh's OWN steady state, DERIVED from production's expression (au_pac.mod:3614),
 % never typed. The identical derivation dwelling.m already performs; recomputed here rather than
@@ -673,6 +674,7 @@ for t = f7t0:f7t1
     wlt(t)  = pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))* ...
               (pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
              + pval('au_kappa_ihq')*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) ...   % STEP G3: the x100 removed
+             - pval('au_kappa_nwy')*yhd(t-1) ...   % ROW NW
              - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1));
 end
 
@@ -684,6 +686,10 @@ m1a_k = str2double(extractBefore(m1a_T.date, 'Q'))*4 + str2double(extractAfter(m
 m1a_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); m1a_kr = m1a_q1(1)*4 + m1a_q1(2) - 1 + (0:nT-1)';
 m1a_c = @(col) arrayfun(@(k) h2a_pick(m1a_T.(col), m1a_k, k), m1a_kr);
 m1a_d = struct('d2y', m1a_c('d2y_gap'), 'dsr', m1a_c('dsr_gap'), 'fw', m1a_c('fw_gap'), 'wlt', m1a_c('wealth_gap'));
+% ROW NW: the wealth gap is ECB-BASE household wealth over disposable income from ABS 5232 T35 + 5206 (data/household_nw_q.csv), replacing RBA E2's
+nw_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'household_nw_q.csv'), 'TextType', 'string'), 'household_nw_q.csv');
+nw_k = str2double(extractBefore(nw_T.date, 'Q'))*4 + str2double(extractAfter(nw_T.date, 'Q')) - 1;
+m1a_d.wlt = arrayfun(@(k) h2a_pick(nw_T.nw_gap, nw_k, k), m1a_kr);
 for m1a_f = fieldnames(m1a_d)'
     v = m1a_d.(m1a_f{1}); f2 = find(isfinite(v), 1, 'last'); v(f2+1:end) = v(f2);
     assert(all(isfinite(v(q0:f7t1))), 'fiscal ROW SP.M1a: %s data does not cover the household window', m1a_f{1}); m1a_d.(m1a_f{1}) = v;
@@ -714,7 +720,7 @@ for t = f7t0:f7t1
     m1a_rs(t) = dsr(t) - (pval('au_rho_dsr')*dsr(t-1) + (1-pval('au_rho_dsr'))*pval('au_d2y_ss')*(E2.AU_I_LH(t) - f7_lh_anchor) + pval('au_kappa_dsr_d2y')*d2y(t));
     m1a_rf(t) = fws(t) - ((1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100));
     m1a_rw(t) = wlt(t) - (pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))*(pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
-                + pval('au_kappa_ihq')*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1)));
+                + pval('au_kappa_ihq')*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) - pval('au_kappa_nwy')*yhd(t-1) - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1)));   % ROW NW
 end
 fprintf('fiscal ROW SP.M1a: household gaps on DATA -- residual mean/sd d2y %+.4f/%.4f dsr %+.4f/%.4f fw %+.4f/%.4f wealth %+.4f/%.4f\n', ...
         mean(m1a_rd(f7t0:f7t1)), std(m1a_rd(f7t0:f7t1)), mean(m1a_rs(f7t0:f7t1)), std(m1a_rs(f7t0:f7t1)), ...
