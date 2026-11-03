@@ -28,6 +28,7 @@ varexo
 	AU_IH
 	AU_IH_O
 	AU_I_AU
+	AU_I_COE_GAP
 	AU_I_DEP_GAP
 	AU_I_F_GAP
 	AU_I_GAP

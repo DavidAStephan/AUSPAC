@@ -1191,3 +1191,23 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** As Amendment 60: a T3 close for rows DV, FW, CT and NW, with the examples, comparator and paper.
 
 **Verdict.** This declaration does not cover W3e on this record.
+
+## Amendment 62 (2026-11-03): row FWV, financial wealth revalued on yield changes (§1.-1125, §1.-1126, R406)
+
+**What changed.** The financial-wealth law revalues on CHANGES of the cost-of-equity gap (−0.23128) and the 10-year gap (−0.08938), the ECB-MC form (DE_HH_FWN). The level leg on the short-rate gap (−0.675) is set to zero. The loadings are calibrated from ABS 5232 T35 and APRA shares at perpetuity durations; the form is not identified on Australian data. Two new parameters (786). Record blob 668810a0e826, battery FWVL1.
+
+**Battery.** NO KILL.
+- D0 OPEN on one R96-family row, MCE eps_g/AU_G at 1.07× its tolerance, disclosed and pinned.
+- D1, D2', D3 and D4 PASS; D2 20/21/19.
+- D5 PASS with W3e pinned open by R404. Both roots now fail (0.99978 / 0.99394 against 0.99288), with smaller envelopes than NWL1's, and the PF gates token reads VOID.
+- Checks SEC, IOA and RC PASS.
+
+**Effects.** Monetary consumption R0 / MCE / HY −0.292 / −0.365 / −0.306 → −0.292 / −0.345 / −0.317, troughs earlier (R0 Q19 → Q13), R0 half-recovery Q51 → Q38. Consumption on eps_tot_perm +0.091 / +0.658 / +0.082 → +0.096 / +0.681 / +0.085 (D2' met).
+
+**Limits, disclosed (11, 12, 50).** A calibration with an assumed equity premium. No-shock consumption moves −0.15 % at Q20 as the baseline's yield path revalues wealth.
+
+**Programme MC (§1.-1127).** No model change: all four ECB-MC Tier 0s failed their pre-set bars.
+
+**Owed.** As Amendment 61, with row FWV added to the T3 close.
+
+**Verdict.** This declaration does not cover W3e on this record.

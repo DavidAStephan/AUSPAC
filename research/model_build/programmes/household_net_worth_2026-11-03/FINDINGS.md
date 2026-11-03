@@ -80,3 +80,16 @@ The principal: "try the financial wealth calibration". `tools/apply_FWV.py`, `to
 - **Sensitivity, super not revalued (ECB-MC's literal treatment, weights 0.195 / 0.001):** consumption −0.265 @Q15, half Q43, Q40 −0.143.
 - **No-shock path:** the baseline's yield path now revalues financial wealth: consumption against the record −0.05 % Q4, −0.08 % Q8, −0.15 % Q20, −0.13 % Q40, 0.00 % Q80.
 - **Limits:** a calibration, not an estimate (neither form is identified, §1.-1124); the equity premium is a long-run figure, not a model state; super's allocation is one quarter's; D0 beyond the R0 mini and the other PF reports are not re-run.
+
+## Addendum 3, 2026-11-03 (§1.-1126): row FWV LANDED on FWVL1 by ruling R406 (record 668810a0e826, Amendment 62)
+The principal: "land FWV with W3e open under R404". `tools/fwv_land.sh`, `evidence/fwv_land/`, `auspac/ledger/FWVL1.done`. The live joint equals the screened clone's (0 diff lines, comments stripped); model_facts FRESH; Check RC PASS.
+- **Every D-row as run:** NO KILL. **D0 OPEN**: LR1, LR2, LR4 PASS in every regime; LR3 PASS in R0 and HY, and fails one row in MCE, eps_g/AU_G, dev@T −0.0107 against tol 0.0100 (1.07×; NWL1 −0.00997, just inside). The scoreboard classes it as an R96-family row (a tipped slow-mode sibling, owner Phase N2, §1.-591): disclosed, pinned OPEN by the repin, not a kill. 53 R75 rows converging, disclosed. D1 PASS. D2 20/21/19 (pins 20/21/19). D2' PASS (MCE eps_tot_perm consumption +0.681). D3 PASS, 5 standing. D4 ordering disclosed, anticipation PASS. D5 PASS with W3e OPEN-KNOWN: rho1 0.99978, rho2 0.99394 against 0.99288, plant 9.64e-03 does not fire, so the token is VOID. Parity 2 WALL FAILURE standing, as at NWL1.
+- **Effects (R0 / MCE / HY), 100 bp consumption:** −0.292 / −0.345 / −0.317 at Q13 / Q11 / Q14 (NWL1 −0.292 / −0.365 / −0.306 at Q19 / Q14 / Q20). R0 half-recovery Q51 → Q38. GDP −0.276 / −0.268 / −0.295.
+- **Hand acts:**
+  - Check V: au_fw_ve and au_fw_vb pinned DERIVED. Check X: au_alpha_fw_i zero EXPECTED. PV-TAB: both loadings classed CALIBRATED; UNCLASSIFIED 45 → 44.
+  - Check U: README §6.2 −0.3799 / −0.2679, parity-1 39.26 %. Check DN: disclosures 11, 12 and 50 re-quoted.
+  - Check W: drift captured in `evidence/fwv_land/check_W_drift_before_refreeze.txt`, then refrozen. three_regime_pin and lr_pin repinned (1 open, 993 rows).
+  - Regenerated: KL, DICT, DD-DESC, DD-APP, TT, S10T, RDP-H, SB.
+  - Paper parameter count 784 → 786 in main.tex, S01, S02 and H_record (Check I).
+  - SEC and IOA PASS.
+  - Final sweep (`evidence/fwv_land/final_guard_sweep.txt`, after the register entry and SB's regeneration): 42 PASS / 1 non-PASS of 43, the one being SCN (examples not re-run, R404).

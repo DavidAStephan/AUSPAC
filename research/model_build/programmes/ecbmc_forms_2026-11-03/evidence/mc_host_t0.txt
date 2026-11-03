@@ -1,0 +1,13 @@
+control containers: init dseries 1997Q2..2026Q2 603 series | calibrateresiduals(init) dseries 1997Q4..2026Q2 83 series | exon cell
+MC HOST T0 | live joint, 2026-11-03 22:10 | history 1997Q2..2026Q2
+MC1 business investment CONTROL [calibrateresiduals(init)]: max |host - calibrated res_AU_IB_NM| 1.39e-17 over 114 q (sd host 0.04308, sd calibrated 0.04308)
+MC1: residual on ec*(log YER - ELS)(-1), de-meaned and de-trended: k -1.525 (s.e. 3.743, t -0.41, t vs 1 -0.67), N 114, sd of the regressor 0.0166
+     with the user-cost gap beside it (record loads it at sigma inside the smoothed HAT): k -2.296 (t -0.55), user cost -0.1018 (t -0.42)
+MC2 non-resource exports CONTROL [calibrateresiduals(init)]: max |host - calibrated res_AU_X_NR| 2.78e-17 over 114 q (sd host 0.07977, sd calibrated 0.07977)
+MC2 LEVEL only (record form)    YHAT_US -0.2110 (t -1.16) [record 0.022], S_GAP +0.0729 (t +3.50) [record 0.100]; residual s.e. 0.06672, N 115
+MC2 CHANGE only (ECB-MC form)   dYHAT_US -0.6280 (t -0.96), dS_GAP +0.0709 (t +0.77); residual s.e. 0.06983
+MC2 NESTED                      levels YHAT_US -0.2173 (t -1.15), S_GAP +0.0706 (t +3.25); changes -0.0866 (t -0.13), +0.0695 (t +0.78); residual s.e. 0.06713
+MC3 non-mining VA price CONTROL [calibrateresiduals(init)]: max |host - calibrated res_AU_PQ_NM| 6.94e-18 over 114 q (sd host 0.01174, sd calibrated 0.01174)
+MC3 HELD frame: demand-gap slope -0.2838 (s.e. 0.1508, t -1.88, t vs record 0.1544 -2.91), N 115
+MC3 FREE short run: demand gap -0.3645 (t -2.76), wage gap +0.1727 (t +1.43) [record 0.3488], RER -0.02799 (t -4.92) [record 0.00670]
+MC HOST T0: DONE

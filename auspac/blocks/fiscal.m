@@ -526,7 +526,8 @@ for k = 1:size(f7map, 1)
     if d > f7worst, f7worst = d; f7worstname = f7map{k,2}; end
 end
 assert(f7worst < 1e-12, 'fiscal STEP F: port failed, worst |diff| %.3e on %s', f7worst, f7worstname);
-set_param_value('au_rho_wlth', 0); set_param_value('au_kappa_ph', 0.6887); set_param_value('au_kappa_ihq', 0); set_param_value('au_kappa_nwy', 0.6887); set_param_value('au_kappa_fw', 0.5129); set_param_value('au_kappa_debt', 0.2016);   % ROW NW: ECB-BASE household wealth, ABS 5232 T35 shares (last 4 q)
+set_param_value('au_rho_wlth', 0); set_param_value('au_kappa_ph', 0.6887); set_param_value('au_kappa_ihq', 0); set_param_value('au_kappa_nwy', 0.6887); set_param_value('au_kappa_fw', 0.5129); set_param_value('au_kappa_debt', 0.2016);
+set_param_value('au_alpha_fw_i', 0); set_param_value('au_fw_ve', -0.23128); set_param_value('au_fw_vb', -0.08938);   % ROW FWV: the ECB-MC revaluation, calibrated (apply_FWV.py)   % ROW NW: ECB-BASE household wealth, ABS 5232 T35 shares (last 4 q)
 
 % au_lh_anchor — i_lh's OWN steady state, DERIVED from production's expression (au_pac.mod:3614),
 % never typed. The identical derivation dwelling.m already performs; recomputed here rather than
@@ -556,6 +557,7 @@ for k = 1:numel(f7in), f7ok = f7ok & isfinite(E2.(f7in{k})); end
 f7ok(2:end) = f7ok(2:end) & f7ok(1:end-1); f7ok(1) = false;
 f7t0 = find(f7ok, 1, 'first'); f7t1 = find(f7ok, 1, 'last');
 assert(~isempty(f7t0) && f7t1 > f7t0 + 8, 'fiscal STEP F: no usable window for the household chain');
+E2.AU_I_COE_GAP = dbase.AU_I_COE_GAP.data; E2.AU_I_COE_GAP(~isfinite(E2.AU_I_COE_GAP)) = 0;   % ROW FWV: read AFTER the window (it does not move it), gaps outside the data at 0
 
 % ⭐⭐⭐ CONTROL C3, ON THE DATA, BEFORE THE MODEL RUNS — AND IT FIRED ON ITS FIRST RUN.
 % WHAT IT GUARDS: production's ln_c_level / ln_ih_level are STATIONARY, SS = 0 objects that each
@@ -668,7 +670,8 @@ for t = f7t0:f7t1
     dsr(t)  = pval('au_rho_dsr')*dsr(t-1) + (1-pval('au_rho_dsr'))*pval('au_d2y_ss') ...
               *(E2.AU_I_LH(t) - f7_lh_anchor) + pval('au_kappa_dsr_d2y')*d2y(t);
     fws(t)  = (1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) ...
-            + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100);
+            + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100) ...
+            + pval('au_fw_ve')*(E2.AU_I_COE_GAP(t) - E2.AU_I_COE_GAP(t-1)) + pval('au_fw_vb')*(E2.AU_I10Y_GAP(t) - E2.AU_I10Y_GAP(t-1));   % ROW FWV
     yhd(t)  = log(exp(yhi(t)) + pval('au_w_sav_t')*(exp(trh(t)) - exp(trh(t) - trH(t)))/wsum) - E2.AU_TAU_PAYG_GAP(t);   % ROW NL4-E1
     % ---- wave 4
     wlt(t)  = pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))* ...
@@ -718,7 +721,8 @@ for t = f7t0:f7t1
     yg1 = E2.AU_Y_GAP(t-1); ig1 = E2.AU_I_GAP(t-1);
     m1a_rd(t) = d2y(t) - (pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1));
     m1a_rs(t) = dsr(t) - (pval('au_rho_dsr')*dsr(t-1) + (1-pval('au_rho_dsr'))*pval('au_d2y_ss')*(E2.AU_I_LH(t) - f7_lh_anchor) + pval('au_kappa_dsr_d2y')*d2y(t));
-    m1a_rf(t) = fws(t) - ((1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100));
+    m1a_rf(t) = fws(t) - ((1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100) ...
+                + pval('au_fw_ve')*(E2.AU_I_COE_GAP(t) - E2.AU_I_COE_GAP(t-1)) + pval('au_fw_vb')*(E2.AU_I10Y_GAP(t) - E2.AU_I10Y_GAP(t-1)));   % ROW FWV
     m1a_rw(t) = wlt(t) - (pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))*(pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
                 + pval('au_kappa_ihq')*(log(E2.AU_IH(t-1)) - E2.AU_IH_O(t-1)) - pval('au_kappa_nwy')*yhd(t-1) - pval('au_kappa_debt')*d2y(t-1) + pval('au_kappa_fw')*fws(t-1)));   % ROW NW
 end

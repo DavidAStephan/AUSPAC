@@ -555,6 +555,8 @@ parameters
 	au_food_ecm
 	au_food_omega
 	au_food_rho
+	au_fw_vb
+	au_fw_ve
 	au_g_c
 	au_g_g
 	au_g_ib
@@ -1790,7 +1792,7 @@ au_a_to_ph = 0.5;
 au_a_to_r = 0.5;
 au_a_to_stamp = 1.5;
 au_alpha_bG_y = 0.3;
-au_alpha_fw_i = -0.675;
+au_alpha_fw_i = 0;
 au_alpha_fw_y = 0.1;
 au_alpha_tr_payg = -0.4;
 au_alpha_tr_tauG = 0.4;
@@ -1809,6 +1811,8 @@ au_delta_k_g = 0.01229;
 au_dep2y_ss = 3.1939;
 au_ecm_pac_g = 0.05;
 au_fisc_tar_const = -1.674402381642235;
+au_fw_vb = -0.08938;
+au_fw_ve = -0.23128;
 au_g_g = 0.5536810775594332;
 au_g_ih = 0.5536810775594332;
 au_g_pac_L1 = 0;
@@ -2994,7 +2998,7 @@ model;
 	AU_DSR_GAP =  au_rho_dsr*AU_DSR_GAP(-1)+(AU_I_LH-au_lh_anchor-AU_PITAR_EFF)*(1-au_rho_dsr)*au_d2y_ss+AU_D2Y_GAP*au_kappa_dsr_d2y+res_AU_DSR;
 
 	[blockname='',name='AU_FWSTOCK_GAP']
-	AU_FWSTOCK_GAP =  (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_GAP(-1)*au_alpha_fw_y+AU_I_GAP(-1)/100*au_alpha_fw_i+res_AU_FW;
+	AU_FWSTOCK_GAP =  (1-au_theta_fw)*AU_FWSTOCK_GAP(-1)+au_s_fw*AU_S_H_GAP(-1)+AU_Y_GAP(-1)*au_alpha_fw_y+AU_I_GAP(-1)/100*au_alpha_fw_i+au_fw_ve*(AU_I_COE_GAP-AU_I_COE_GAP(-1))+au_fw_vb*(AU_I10Y_GAP-AU_I10Y_GAP(-1))+res_AU_FW;
 
 	[blockname='',name='AU_WEALTH_GAP']
 	AU_WEALTH_GAP =  au_rho_wlth*AU_WEALTH_GAP(-1)+(1-au_rho_wlth)*(au_kappa_ph*AU_PH_GAP(-1)+au_kappa_ihq*(log(AU_IH(-1))-AU_IH_O(-1))-au_kappa_nwy*(au_cty_on*(AU_YH_DIS_REP(-1)-X_AU_YHREF(-1)+(AU_P_C_L(-2)+AU_P_STAR_L(-2)+AU_PADJ_C(-2)-AU_P_QNM_L(-2))/100-X_AU_PCREF(-1)))-AU_D2Y_GAP(-1)*au_kappa_debt+AU_FWSTOCK_GAP(-1)*au_kappa_fw)+res_AU_WEALTH;

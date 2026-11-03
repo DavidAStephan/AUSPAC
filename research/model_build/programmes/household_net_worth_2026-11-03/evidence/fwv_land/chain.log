@@ -1,0 +1,24 @@
+FWV LAND START 11-03 20:11:08 | record blob 0cc9c7a598a03db28daf54d425e2f1181e96dbff | swap total = 4096.00M  used = 2376.44M  free = 1719.56M  (encrypted)
+apply_FWV: ok
+ auspac/blocks/fiscal.m   | 10 +++++++---
+ auspac/blocks/fiscal.mod |  6 ++++--
+ 2 files changed, 11 insertions(+), 5 deletions(-)
+live joint blob 668810a0e826f43a5692582a437a73ab352459af
+joint vs clone, comments stripped:        0 diff lines
+model_facts: FRESH  mod_sha1=668810a0e826f43a5692582a437a73ab352459af  generated=2026-11-03T20:17:58  head=d4c201b
+  S5 PASS: MUP 0.0156712410699, terminal market demand gap x100 +0.002611
+CHECK RC: PASS -- calibration fresh (model md5 427c0092b34c = mod_sha1 668810a0e826, 2026-11-03 20:21:05): YUP -0.0743043306926, NADD -0.000352592265266; terminal AU_Y_GAP +0.002505 %, AU_U_GAP -0.000871 pp
+---- 20:27:11 LANDING BATTERY FWVL1
+BATTERY KEY 5f711f7d0f9a0ed7277f284012b5f6cc133646f1 (271 files; auspac/aux/battery_key.py; manifest auspac/ledger/FWVL1.keyfiles)
+BATTERY TIER landing
+== FWVL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; FWVL1_guards.log) ==
+GUARD SWEEP: 30 PASS / 13 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-03 22:03]
+  D0: OPEN -- 1 standing failure(s), each with its owner; no new failure (1 R96 family row(s) disclosed above)
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 5 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN
+FWV LAND END 11-03 22:03:25 | blob 668810a0e826f43a5692582a437a73ab352459af
