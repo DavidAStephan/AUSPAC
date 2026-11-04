@@ -33,7 +33,20 @@ Plan and bars: `IRD_WORKFLOW.md`. **Outcome: the marked divergence is diagnosed;
   - **The likely source is a detrending convention** (E_L is net of the steady-state inflation differential, AU_PCM_F_L of π_ss_us, the price cycles of the target path). This is `[inferred]`, not tested.
 - **A data test voided.** `tools/ird1b_data_t0.py` on `FXRTWI` covered only 14 quarters (`evidence/ird1b_data_t0_FXRTWI_14q.txt`). On `FXRTWI_full` it is a tautology, because that series is the NOMINAL TWI (RBA F11) that `twi_nom` is built from (`evidence/ird1b_data_t0.txt`, PASS void). The real TWI (F15) enters only through `pf_tp`.
 
+## 3b. IRD1c: what drifts `[stated]` (`tools/fx_hist_cpi.m`, `evidence/fx_hist_cpi.txt`; bar fixed before the run: r_cpi + AU_S_BAR DF t < −2.9 or sd < 1 pp)
+**`AU_S_GAP`'s history is the WHOLE RBA real TWI**: `build_dbase.m:1044`, `−(100·log F15 − mean)`. It is not the real TWI net of `AU_S_BAR`. Yet the nominal law and R368's A$ commodity price treat `AU_S_GAP + AU_S_BAR` as the total real rate.
+
+**`AU_S_BAR`'s own history is most of the identity's drift:** sd 7.80, from +9.1 (1997) to −2.3 (2026). Adding it back cuts the residual's sd from 7.88 to 2.36 (VA price) and from 9.87 to 2.83 (CPI).
+
+**What is left still drifts:** VA −11.8 → −7.2, DF t −1.86; CPI 56.4 → 64.7, DF t −1.14. **IRD1c FAILS its bar; not built.** That remainder is the deflators' detrending convention `[inferred]`.
+
+**The structural point for the principal.** In simulation `AU_S_BAR` (the commodity and FEER equilibrium) rides on top of a gap whose history already contains the whole real rate. A coherent identity needs a choice the principal owns:
+- (i) re-define `AU_S_GAP`'s history as real TWI minus `AU_S_BAR`, so the gap is a gap; or
+- (ii) drop `AU_S_BAR` from the laws that add it to `AU_S_GAP`.
+
+Either touches R368 and the UIP/NFA legs estimated on today's history, so it is a programme, not a row.
+
 ## 4. For the principal
 - **The finding to disclose (done, line 47).** On the comparator's exchange-rate arm, the 2–4× is about 1.76× instrument sizing, with the rest the nominal pin acting on two real rates that the model does not tie together.
-- **The open question (row IRD1c, not built).** Find the drift between the latent rate's history and "nominal + relative prices" before any identity can be imposed. It is a history-construction question in `prices.m`, `financial.m` and `mining.m`: Python and the dbase, no model change.
+- **IRD1c, measured (§3b).** Most of the drift is `AU_S_BAR` riding on a gap whose history is already the whole real TWI. What is left is detrending. The choice of (i) or (ii) is the principal's, and it reaches R368.
 - **Not done:** re-sizing the FR-BDF 2026 arm to 5.67 %. IR1 kept 10 % with the gap noted; a change of the instrument is the principal's.
