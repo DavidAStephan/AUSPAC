@@ -1,0 +1,15 @@
+(A) measured legs                      E(M) 5.401e-06 E(L1) 5.366e-06 E(L2) 3.925e-06 rho1 0.99987 rho2 0.99376 argmax Q140 -> FAIL at 0.99288
+(A) one leg alone (potential income)   E(M) 1.875e-05 E(L1) 9.776e-06 E(L2) 5.097e-06 rho1 0.98706 rho2 0.98706 argmax Q96 -> PASS at 0.99288
+(A) same legs, SAME sign               E(M) 3.534e-05 E(L1) 1.419e-05 E(L2) 6.270e-06 rho1 0.98191 rho2 0.98380 argmax Q96 -> PASS at 0.99288
+
+(B) growth-gap decay per quarter on later windows of the same solve (|g| at the window start, rate = (|g(b)|/|g(a)|)^(1/(b-a)))
+    TARGET                       |g| Q96 2.724e-06 Q146 5.244e-06 Q196 3.870e-06 Q246 2.538e-06 Q280 1.826e-06 | rate 96-146 1.01318 146-196 0.99394 196-246 0.99160 246-280 0.99036
+    income PV                    |g| Q96 1.659e-05 Q146 4.409e-06 Q196 7.051e-07 Q246 5.098e-07 Q280 6.908e-07 | rate 96-146 0.97385 146-196 0.96400 196-246 0.99353 246-280 1.00898
+    potential income (OCOR_L)    |g| Q96 1.875e-05 Q146 9.776e-06 Q196 4.693e-06 Q246 2.138e-06 Q280 1.223e-06 | rate 96-146 0.98706 146-196 0.98543 196-246 0.98440 246-280 0.98372
+    wealth x c_w                 |g| Q96 1.466e-06 Q146 8.068e-07 Q196 3.557e-07 Q246 1.716e-07 Q280 1.035e-07 | rate 96-146 0.98812 146-196 0.98375 196-246 0.98553 246-280 0.98522
+    i-gap leg                    |g| Q96 1.254e-06 Q146 4.290e-07 Q196 1.445e-07 Q246 3.265e-08 Q280 4.703e-09 | rate 96-146 0.97877 146-196 0.97848 196-246 0.97069 246-280 0.94461
+    tax leg                      |g| Q96 6.422e-07 Q146 2.250e-07 Q196 7.985e-08 Q246 2.378e-08 Q280 8.013e-09 | rate 96-146 0.97924 146-196 0.97950 196-246 0.97606 246-280 0.96851
+
+(B) the gate statistic itself on windows moved 100 q later (Q196/Q230/Q264 to Q280, step 34 q): rho1 0.99169 rho2 0.99119
+
+W3E CANCEL: DONE

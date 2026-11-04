@@ -659,7 +659,9 @@ assert(~isempty(w3s26), 'pf_gates_auspac R287: the T* - 60 truncation control wa
 % horizon-dependent, so the T* - 60 truncation control (R287) can no longer show the witness failing (3.45e-4 against its 2e-2 bar,
 % register §1.-1052). The control is restated on the defect itself: the T* PERMANENT re-solved with the record's 0 pin on the UIP PV
 % (opt.uip_pin0, the contaminated terminal), the control path left on the fixed point, so permanent-minus-control carries the wedge;
-% the same v2 statistic against the T* solve must FIRE at the WALL's OWN bar (>= 1e-2, R371: a negative control shows the wall
+% ⚖ R407 (register §1.-1129; R394's change, §1.-1098, re-taken on the FWVL1 record): the wall is TIGHTENED to 3e-3, witness and plant alike: the plant, divided by
+% AU_HH_COR's E(M), read 9.64e-03 < 1e-2 on FWVL1, so at 1e-2 the wall would MISS the defect. [superseded 1e-2]
+% the same v2 statistic against the T* solve must FIRE at the WALL's OWN bar (>= 3e-3, R371/R407: a negative control shows the wall
 % fires on a known defect, so its floor IS the wall's tolerance, not a second number -- C-H12's doctrine). The truncation control stays, REPORTED.
 w3b = S.fullb; w3b.guess = w3sol{1, 3}; w3b.uip_pin0 = true;
 [w3opz, w3d] = pf_solve_auspac(W3R_T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
@@ -723,7 +725,7 @@ for w3k = 1:w3n
          squeeze(w3E(1,w3k,:)), squeeze(w3E(2,w3k,:)), max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))), ...
          max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:)))) / w3E(1,w3k,1));   % rel move = v1 (REPORTED), v2 = the wall's statistic (R287)
 end
-w3invok = w3invok && w3inv < 1e-2;
+w3invok = w3invok && w3inv < 3e-3;   % R407: was 1e-2
 % ⚖ R287: the truncation control -- v2 between T* - 60 and T* must FIRE (>= 2e-2), or the witness cannot see the case it exists for
 w3tc = 0;
 for w3k = 1:w3n
@@ -742,10 +744,10 @@ for w3k = 1:w3n
     w3Epz = arrayfun(@(w) max(abs(w3g(W3R_W(w,1):W3R_W(3,2)))), 1:3);
     w3pc = max(w3pc, max(abs(squeeze(w3E(1,w3k,:))' - w3Epz)) / w3E(1,w3k,1));
 end
-w3pcok = w3pc >= 1e-2;   % R371: the wall's own bar (W3E-R witness v2 < 1e-2)
-frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e >= 1e-2 (the wall bar, R371) -- %s\n', w3pc, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
+w3pcok = w3pc >= 3e-3;   % R371/R407: the wall's own bar (W3E-R witness v2 < 3e-3)
+frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e >= 3e-3 (the wall bar, R371/R407) -- %s\n', w3pc, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 frep('  W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
-frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar 1e-2) -- %s\n', w3inv, ...
+frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar 3e-3, R407) -- %s\n', w3inv, ...
      strrep(strrep(char(string(w3invok)), 'true', 'INVARIANT'), 'false', 'NOT INVARIANT, VOID'));
 w3kb = find(strcmp(w3h, 'AU_IB_M'), 1); w3iel = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
 w3del = max(abs(w3sol{1,3}(w3iel, S.mlP+(1:W3R_T)) - w3sol{1,2}(w3iel, S.mlP+(1:W3R_T))));

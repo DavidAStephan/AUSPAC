@@ -1,0 +1,29 @@
+[frozen-parity] Check W -- the frozen parity record
+
+  manifest: 11 file(s), SEALED (post-cutover: drift is a FAILURE)
+
+  S1 INTEGRITY: 11 frozen file(s) hashed
+
+  S2 CURRENCY: 11 frozen report(s) compared with their live counterparts
+    ⛔ DRIFT (the record is SEALED — this is a FAILURE):
+  pf_gates_auspac_report.txt         4 non-stamp line(s) differ from gates/pf_gates_auspac_report.txt
+
+  S3 TOKENS: 11 verdict token(s) compared
+    ⚠ TOKEN CHANGED since the freeze — a different event from a numeric drift:
+  pf_gates_auspac_report.txt         frozen: W3E-R NC4 (arithmetic sanity) synthetic permanent component: 6 of 6 scored hosts FAIL -- FIRES
+                                     live  : PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+
+[frozen-parity] Check W FAIL.
+185c185
+<   W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 9.64e-03 >= 1e-2 (the wall bar, R371) -- DOES NOT FIRE
+---
+>   W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 9.64e-03 >= 3e-3 (the wall bar, R371/R407) -- FIRES
+187c187
+<   W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.91e-03 (bar 1e-2) -- INVARIANT
+---
+>   W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.91e-03 (bar 3e-3, R407) -- INVARIANT
+200,201c200
+< PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did
+< not fire; nothing is adjudicated from this run
+---
+> PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
