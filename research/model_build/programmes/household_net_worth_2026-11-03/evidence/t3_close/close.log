@@ -1,0 +1,49 @@
+T3 CLOSE START 11-04 06:17:09 | model 668810a0e826f43a5692582a437a73ab352459af | KEY 5f711f7d0f9a0ed7277f284012b5f6cc133646f1  271 files | swap total = 3072.00M  used = 1855.19M  free = 1216.81M  (encrypted)
+---- 06:17:09 (0) close token FWVC1 by citation of FWVL1
+SEALED FWVC1: phase close by citation of FWVL1 (key 5f711f7d0f9a, mod_sha1 668810a0e826)
+---- 06:17:09 (1) landing + PHASE example reports
+[06:17:58] EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS
+[06:18:28] EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS
+[06:28:17] EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS
+[06:41:35] EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS
+[06:49:38] EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS
+[06:57:25] EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS
+[06:57:53] EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS
+[07:04:06] EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS
+[07:37:14] PHASE_EXAMPLE_commodity_price_bands: SCENARIO PHASE_EXAMPLE_commodity_price_bands: WALLS PASS
+[07:57:33] PHASE_EXAMPLE_policy_rate_bands: SCENARIO PHASE_EXAMPLE_policy_rate_bands: WALLS PASS
+[08:03:51] PHASE_EXAMPLE_world_demand_bands: SCENARIO PHASE_EXAMPLE_world_demand_bands: WALLS PASS
+[09:07:30] PHASE_OC_EXAMPLE_HY: OPTIMAL CONTROL PHASE_OC_EXAMPLE_HY: WALLS PASS
+[09:20:31] PHASE_OC_EXAMPLE_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_MCE: WALLS PASS
+[09:23:41] PHASE_OC_EXAMPLE_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0: WALLS PASS
+[09:27:00] PHASE_OC_EXAMPLE_R0_ELB: OPTIMAL CONTROL PHASE_OC_EXAMPLE_R0_ELB: WALLS PASS
+[09:44:05] PHASE_OC_EXAMPLE_SCN_MCE: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE: WALLS PASS
+[10:01:38] PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_MCE_FLOOR: WALLS PASS
+[10:05:28] PHASE_OC_EXAMPLE_SCN_R0: OPTIMAL CONTROL PHASE_OC_EXAMPLE_SCN_R0: WALLS PASS
+CHECK SCN (scenario tool): PASS -- one leg convention, one loop per regime class; 50 disclosure(s) owned; 8 landing example report(s) fresh on the live model and 3 band twin(s) on the record model 668
+---- 10:05:29 (2) sector probe, account
+CHECK SEC: PASS -- adding-up 3.979e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.584 pp on a permanent terms-of-trade rise (model md5 427c0092b34c = mod_sha1 668810a0e826)
+CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column
+market column m_k: cnr 0.4974  crent 0.0749  ibnm 0.5538  ibm 0.5538  ih 0.6574  g 0.3625  gi 0.6589  xnr 0.6087  xres 0.2437
+launch ratios imports 1.0900 farm 1.1031
+
+shock          Q_NM  content        Z   IV_net     FARM      DWC NMK_RENT   remainder  Z:index
+eps_i         0.862    0.833    0.058    0.081    0.035    0.036    0.000    6.82e-13    0.087
+eps_c         1.513    1.410    0.181    0.290    0.066    0.067    0.000    7.96e-13    0.140
+eps_g         1.812    1.796    0.216    0.394    0.038    0.097    0.000    7.96e-13    0.156
+eps_s         2.431    1.213    0.840    0.418    0.137    0.073    0.000    5.68e-13    0.127
+eps_pibar     0.361    0.323    0.042    0.012    0.011    0.007    0.000    5.68e-13    0.056
+eps_wdr       0.392    0.488    0.189    0.025    0.052    0.026    0.000    7.96e-13    0.068
+eps_tot       0.962    0.350    1.173    0.049    0.087    0.056    0.000    6.82e-13    0.035
+
+market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: eps_i 0.034  eps_c 0.043  eps_g 0.047  eps_s 0.388  eps_pibar 0.103  eps_wdr 0.029  eps_tot 0.241
+CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.009 $bn
+---- 10:06:31 (3) full comparator re-run | swap total = 4096.00M  used = 3016.56M  free = 1079.44M  (encrypted)
+total failed rows across batches: 0
+EMPTY batches: 0
+COMPARATOR CHAIN: 38 batch reports, 0 failed rows, 0 EMPTY -- VERDICT PASS
+merge/overlays/summary/glance exit 0
+glance_irfs: 17 figures, 215 panels, model 668810a0e826 -> /Users/davidstephan/Documents/AUSPAC/research/comparators/comparator_overlays_2026-09-29/glance_irfs.json
+---- 16:17:43 (4) guard sweep
+GUARD SWEEP: 43 PASS / 0 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT PASS   [2026-11-04 16:18]
+T3 CLOSE END 11-04 16:18:07 | swap total = 4096.00M  used = 3487.12M  free = 608.88M  (encrypted)
