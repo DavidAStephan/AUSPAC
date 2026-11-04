@@ -1,0 +1,156 @@
+RX CHAIN START 11-05 08:12:17 | live blob 668810a0e826f43a5692582a437a73ab352459af | swap total = 3072.00M  used = 1549.38M  free = 1522.62M  (encrypted)
+clone blob 668810a0e826f43a5692582a437a73ab352459af
+apply_RX1: auspac/data/build_dbase.m: 2 edit(s)
+apply_RX1: auspac/blocks/financial_anchors.m: 1 edit(s)
+apply_RX1: auspac/blocks/financial.mod: 3 edit(s)
+apply_RX1: auspac/blocks/financial.m: 1 edit(s)
+apply_RX1: auspac/blocks/prices.mod: 3 edit(s)
+apply_RX1: auspac/blocks/prices.m: 7 edit(s)
+apply_RX1: auspac/parity/auspac_baseline.m: 1 edit(s)
+apply_RX1: DONE
+ auspac/blocks/financial.m         | 19 +++++++++++++++++++
+ auspac/blocks/financial.mod       | 11 +++++++++++
+ auspac/blocks/financial_anchors.m |  7 +++++++
+ auspac/blocks/prices.m            | 17 +++++++----------
+ auspac/blocks/prices.mod          | 13 +++++++------
+ auspac/data/build_dbase.m         | 11 +++++++++++
+ auspac/parity/auspac_baseline.m   |  2 +-
+ 7 files changed, 63 insertions(+), 17 deletions(-)
+SYNTAX CHECK: 0 issue(s)
+---- 08:12:40 clone pilot
+build_dbase ROW RX1: AU_S_GAP = real TWI net of AU_S_BAR (theta 0.214): sd 10.793 (whole rate 16.633), launch -18.642 (whole -22.476)
+financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR = the real TWI on 134 quarters (max 1.8e-15): PASS
+  ROW RX1 (R409): au_lambda_ppp RETIRED -- AU_E_L moves with d(AU_S_GAP + AU_S_BAR) + d(AU_PQ_NM_CYC) - d(AU_PCM_F_L)
+  CONTROL B-C4: RETIRED (ROW RX1)
+financial ROW RX1: au_s_mom OLS +0.207463 (rho at the ruled 0.775, N 132, Newey-West(4) t +2.83; bar |t| >= 1.96: true) -> shipped +0.207463
+PILOT GATE: ALL PASS
+clone joint blob 430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49
+2431:	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)+AU_S_GAP(-1)*au_s_mom-au_s_mom*AU_S_GAP_LAG(-1)+au_s_mom*AU_S_BAR(-1)-au_s_mom*AU_S_BAR(-2)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP-au_s_nfa*100*AU_NFA_GDP(-1)+au_s_nfa*100*AU_NFA_BAR(-1)+res_AU_S_GAP;
+2698:	AU_E_L =  AU_E_L(-1)+res_AU_E_L+AU_S_GAP-AU_S_GAP(-1)+AU_S_BAR-AU_S_BAR(-1)+AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1)-(AU_PCM_F_L-AU_PCM_F_L(-1));
+---- 08:18:55 rx_t0 record + clone
+---- 08:20:07 comparator arms (clone, R0)
+comparator: COMPARATOR ARMS PROBE: DONE
+RX T0 BARS: FAIL (t3 missing clone gdp, t3 missing clone exports)
+RX CHAIN: STOP -- Tier 0 bars (read rx_t0.txt) 08:21:43
+RX CHAIN START 11-05 08:22:14 | live blob 668810a0e826f43a5692582a437a73ab352459af | swap total = 3072.00M  used = 1493.38M  free = 1578.62M  (encrypted)
+RESUMED at the comparator step (RX_RESUME=comp) on clone blob 430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49
+---- 08:22:14 comparator arms (clone, R0)
+comparator: R0  fx_10pct_8q_ruleoff              rulefix        RER apprec % Q1 +10.096 Q8 +10.525 Q9 +9.346 Q16 +3.432
+RX T0 BARS: FAIL (t3 missing clone gdp, t3 missing clone exports)
+RX CHAIN: STOP -- Tier 0 bars (read rx_t0.txt) 08:23:28
+RX CHAIN START 11-05 08:24:49 | live blob 668810a0e826f43a5692582a437a73ab352459af | swap total = 3072.00M  used = 1493.38M  free = 1578.62M  (encrypted)
+RESUMED at the comparator step (RX_RESUME=comp) on clone blob 430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49
+---- 08:24:49 comparator arms (clone, R0)
+comparator: COMPARATOR ARMS PROBE: DONE
+RX T0 BARS: PASS
+---- 08:27:21 ROW SCREEN
+ROW SCREEN RX1 START 11-05 08:27:21 | joint 430466c6a0cb | swap total = 3072.00M  used = 1493.38M  free = 1578.62M  (encrypt
+CHECK RC: PASS -- calibration fresh (model md5 69b1e2aa83c4 = mod_sha1 430466c6a0cb, 2026-11-05 08:30:21): YUP -0.0543284004946, NADD -0.000337700124012; terminal AU_Y_GAP +0.002072 %, AU_U_GAP -0.000
+S3 recalibration: PASS (10m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/rba_exchange_rate_2026-11-05/evidence/rx1/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          cpi_inflation_qtr_pp         record   +0.0700  screen   +0.0822  MOVE
+  eps_c          cpi_inflation_yy_pp          record   +0.2256  screen   +0.2681  MOVE
+  eps_c          exports_pct                  record   -0.1173  screen   -0.0682  MOVE
+  eps_c          i10y_ann_pp                  record   +0.0002  screen   +0.0005  MOVE
+  eps_c          real_exchange_rate_pct       record   -0.0272  screen   +0.0396  SIGN, MOVE
+  eps_eff_bar    cpi_inflation_qtr_pp         record   -0.0283  screen   -0.0349  MOVE
+  eps_eff_bar    cpi_inflation_yy_pp          record   -0.1006  screen   -0.1244  MOVE
+  eps_eff_bar    i10y_ann_pp                  record   -0.0001  screen   -0.0003  MOVE
+  eps_eff_bar    real_exchange_rate_pct       record   +0.0300  screen   +0.0364  MOVE
+  eps_g          cpi_inflation_qtr_pp         record   +0.0741  screen   +0.0864  MOVE
+  eps_g          cpi_inflation_yy_pp          record   +0.2508  screen   +0.2956  MOVE
+  eps_g          exports_pct                  record   -0.1277  screen   -0.0554  MOVE
+  eps_g          i10y_ann_pp                  record   +0.0002  screen   +0.0005  MOVE
+  eps_g          real_exchange_rate_pct       record   -0.0343  screen   -0.0424  MOVE
+  eps_i          consumption_pct              record   -0.2921  screen   -0.3023  BAND in->OUT
+  eps_i          cpi_inflation_qtr_pp         record   -0.0254  screen   -0.0366  MOVE
+  eps_i          cpi_inflation_yy_pp          record   -0.0959  screen   -0.1375  MOVE
+  eps_i          exports_pct                  record   -0.1681  screen   -0.2691  MOVE
+  eps_i          gdp_pct                      record   -0.2755  screen   -0.3249  MOVE
+  eps_i          imports_pct                  record   -0.4203  screen   -0.3255  MOVE
+  eps_i          real_exchange_rate_pct       record   -0.5014  screen   -0.5792  MOVE
+  eps_i          unemployment_gap_pp          record   +0.0686  screen   +0.0790  MOVE
+  eps_i          unemployment_rate_pp         record   +0.0686  screen   +0.0790  MOVE
+  eps_pQ_nm      business_investment_pct      record   -0.1425  screen   -0.1613  MOVE
+  eps_pQ_nm      cpi_inflation_qtr_pp         record   +0.3089  screen   +0.3558  MOVE
+  eps_pQ_nm      cpi_inflation_yy_pp          record   +0.6167  screen   +0.7286  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.1063  screen   -0.1397  MOVE
+  eps_pQ_nm      exports_pct                  record   -0.1794  screen   +0.0528  SIGN, MOVE
+  eps_pQ_nm      gdp_pct                      record   -0.1744  screen   -0.0618  MOVE
+  eps_pQ_nm      govt_consumption_pct         record   -0.0025  screen   -0.0029  MOVE
+  eps_pQ_nm      govt_investment_pct          record   -0.0068  screen   -0.0082  MOVE
+  eps_pQ_nm      i10y_ann_pp                  record   +0.0004  screen   +0.0014  MOVE
+  eps_pQ_nm      imports_pct                  record   +0.1544  screen   -0.0617  SIGN, MOVE
+  eps_pQ_nm      policy_rate_ann_pp           record   +0.1796  screen   +0.2143  MOVE
+  eps_pQ_nm      policy_rate_qtr_pp           record   +0.0449  screen   +0.0536  MOVE
+  eps_pQ_nm      real_exchange_rate_pct       record   +0.0907  screen   +0.1224  MOVE
+  eps_pQ_nm      unemployment_gap_pp          record   -0.0775  screen   -0.1072  MOVE
+  eps_pQ_nm      unemployment_rate_pp         record   -0.0775  screen   -0.1072  MOVE
+  eps_pibar_au   exports_pct                  record   -0.0555  screen   -0.0851  MOVE
+  eps_pibar_au   gdp_pct                      record   +0.0686  screen   +0.0594  MOVE
+  eps_pibar_au   imports_pct                  record   +0.1446  screen   +0.1624  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   -0.1356  screen   -0.1544  MOVE
+  eps_pibar_au   unemployment_gap_pp          record   -0.0089  screen   -0.0075  MOVE
+  eps_pibar_au   unemployment_rate_pp         record   -0.0089  screen   -0.0075  MOVE
+  eps_pop_barB   cpi_inflation_qtr_pp         record   -0.0491  screen   -0.0574  MOVE
+  eps_pop_barB   cpi_inflation_yy_pp          record   +0.1459  screen   +0.1757  MOVE
+  eps_pop_barB   i10y_ann_pp                  record   -0.0001  screen   -0.0003  MOVE
+  eps_pop_barB   real_exchange_rate_pct       record   +0.0356  screen   +0.0449  MOVE
+  eps_s          business_investment_pct      record   -0.9027  screen   -1.0865  MOVE
+  eps_s          consumption_pct              record   -0.2232  screen   -0.3037  MOVE
+  eps_s          cpi_inflation_yy_pp          record   -0.9416  screen   -1.3931  MOVE
+  eps_s          dwelling_investment_pct      record   +0.3931  screen   +0.5044  MOVE
+  eps_s          exports_pct                  record   -2.8662  screen   -3.6227  BAND in->OUT, MOVE
+  eps_s          gdp_pct                      record   -1.1778  screen   -1.5630  BAND in->OUT, MOVE
+  eps_s          govt_consumption_pct         record   -0.0066  screen   -0.0080  MOVE
+  eps_s          govt_investment_pct          record   -0.0222  screen   -0.0273  MOVE
+  eps_s          imports_pct                  record   +0.7398  screen   +1.2110  BAND in->OUT, MOVE
+  eps_s          policy_rate_ann_pp           record   -0.3248  screen   -0.5053  MOVE
+  eps_s          policy_rate_qtr_pp           record   -0.0812  screen   -0.1263  MOVE
+  eps_s          unemployment_gap_pp          record   +0.3226  screen   +0.4275  MOVE
+  eps_s          unemployment_rate_pp         record   +0.3226  screen   +0.4275  MOVE
+  eps_tot_perm   consumption_pct              record   +0.0957  screen   +0.0687  MOVE
+  eps_tot_perm   cpi_inflation_yy_pp          record   +0.1531  screen   +0.1356  MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.0617  screen   -0.0731  MOVE
+  eps_tot_perm   i10y_ann_pp                  record   -0.0009  screen   -0.0012  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0223  screen   +0.0197  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0056  screen   +0.0049  MOVE
+  eps_tot_perm   unemployment_gap_pp          record   +0.0426  screen   +0.0564  MOVE
+  eps_tot_perm   unemployment_rate_pp         record   +0.0426  screen   +0.0564  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   -0.0055  screen   -0.0066  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0203  screen   -0.0244  MOVE
+  eps_tp         exports_pct                  record   +0.0151  screen   +0.0072  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0168  screen   -0.0186  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0042  screen   -0.0047  MOVE
+  eps_tp         real_exchange_rate_pct       record   +0.0025  screen   -0.0035  SIGN, MOVE
+  eps_ustarA     cpi_inflation_qtr_pp         record   -0.0574  screen   -0.0672  MOVE
+  eps_ustarA     cpi_inflation_yy_pp          record   -0.1717  screen   -0.2034  MOVE
+  eps_ustarA     i10y_ann_pp                  record   -0.0001  screen   -0.0004  MOVE
+  eps_ustarA     real_exchange_rate_pct       record   +0.0391  screen   +0.0491  MOVE
+  eps_ustarB     cpi_inflation_qtr_pp         record   -0.0554  screen   -0.0649  MOVE
+  eps_ustarB     cpi_inflation_yy_pp          record   -0.1638  screen   -0.1918  MOVE
+  eps_ustarB     i10y_ann_pp                  record   -0.0001  screen   -0.0003  MOVE
+  eps_ustarB     real_exchange_rate_pct       record   +0.0371  screen   +0.0476  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0088  screen   -0.0102  MOVE
+  eps_wdr        cpi_inflation_yy_pp          record   -0.0341  screen   -0.0396  MOVE
+  eps_wdr        gdp_pct                      record   +0.0408  screen   +0.0357  MOVE
+  eps_wdr        policy_rate_ann_pp           record   +0.0132  screen   -0.0134  SIGN, MOVE
+  eps_wdr        policy_rate_qtr_pp           record   +0.0033  screen   -0.0033  SIGN, MOVE
+R0 SCREEN DIFF: 6 sign, 4 band (0 in / 4 out), 87 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (12m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 188 PASS, 0 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (13m)
+      witness AU_HH_COR    dust 0/0  E(T*) 7.367e-06 5.304e-06 3.426e-06  E(T*+60) 7.368e-06 5.305e-06 3.434e-06  rel move 2.585e-03  v2 1.205e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.067e-05 3.121e-06 8.334e-07  E(T*+60) 1.067e-05 3.121e-06 8.306e-07  rel move 3.403e-03  v2 2.648e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 2.016e-05 9.178e-06 3.451e-06  E(T*+60) 2.016e-05 9.177e-06 3.446e-06  rel move 1.483e-03  v2 2.535e-04
+      witness AU_IH        dust 0/0  E(T*) 1.566e-06 3.852e-07 8.078e-08  E(T*+60) 1.566e-06 3.852e-07 8.069e-08  rel move 1.042e-03  v2 5.371e-05
+      witness AU_L_MKT     dust 0/0  E(T*) 1.030e-05 4.124e-06 1.593e-06  E(T*+60) 1.030e-05 4.124e-06 1.590e-06  rel move 1.574e-03  v2 2.430e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.016e-07 4.970e-08 2.037e-08  E(T*+60) 1.016e-07 4.970e-08 2.040e-08  rel move 1.226e-03  v2 2.462e-04
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.27e-03 >= 3e-3 (the wall bar, R371/R407) -- DOES NOT FIRE
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.20e-03 (bar 3e-3, R407) -- INVARIANT
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+ROW SCREEN RX1: STOP at S6 PF gates (W3e) not ALL WALLS PASS -- 08:55:04
+RX CHAIN: DONE 08:55:04

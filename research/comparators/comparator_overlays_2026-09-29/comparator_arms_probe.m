@@ -89,6 +89,14 @@ VN = fieldnames(VARIANTS);
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 P0B = M_.params; enames = M_.endo_names; xnamesB = M_.exo_names;
+% ROW RX1 (R409, register §1.-1131): a model whose gap law carries the momentum leg exogenises it with the rest of the law (every variant that
+% zeroes au_s_rho also zeroes au_s_mom); a model without it is untouched. The MCE and HY joints are generated from this one and share its names.
+if any(strcmp(M_.param_names, 'au_s_mom'))
+    for fv = VN'
+        kv = VARIANTS.(fv{1}); if any(strcmp(kv(1:2:end), 'au_s_rho')), VARIANTS.(fv{1}) = [kv, {'au_s_mom', 0}]; end
+    end
+    SFIX = [SFIX, {'au_s_mom', 0}];
+end
 [initB, innov0B, exonB, lastB, bdescB] = auspac_baseline(T);
 sim0B = simul_backward_model(initB, T, innov0B);
 rs0 = (lastB+1):(lastB+T);
@@ -668,7 +676,8 @@ if A.neer
     % passed through the law's inverse AR filter (the open-loop transform olS); without it the update overshoots and diverges (NaN in
     % the 2026-10-05 smoke run). Under every exogenised variant au_s_rho = 0 and the filter is the identity (L169A unchanged).
     rho = M_.params(strcmp(M_.param_names, 'au_s_rho')); if isempty(rho), rho = 0; end
-    u(:, 1) = u(:, 1) - rho * [0; u(1:end-1, 1)];
+    mom = M_.params(strcmp(M_.param_names, 'au_s_mom')); if isempty(mom), mom = 0; end   % ROW RX1: the gap law's momentum leg (AR(2) in the gap)
+    u(:, 1) = u(:, 1) - (rho + mom) * [0; u(1:end-1, 1)] + mom * [0; 0; u(1:end-2, 1)];
     if isfinite(A.neer_win), u(A.neer_win+1:end, 1) = 0; end   % IR1.1: no pin after the window; the '_neer' arms (Inf) update all T as at L169A
 end
 if A.gpin
@@ -692,12 +701,17 @@ function u = neer_update(s1, s0, rs, tgt, step)
 % (the map is a contraction: prices answer the gap path through lam = au_lambda_ppp ~ 0.09 and lagged legs).
 % [first version, superseded 2026-09-29 before any row was written: pin <- pin - 0.8*dE_L, which crept in MCE (8.6e-04 after 14).]
 global M_
-lam = M_.params(strcmp(M_.param_names, 'au_lambda_ppp'));
 d = @(v) s1{v}(rs).data - s0{v}(rs).data;
 dS = d('AU_S_GAP'); dSB = d('AU_S_BAR'); dPQC = d('AU_PQ_NM_CYC'); dPCMF = d('AU_PCM_AUD_L') - d('AU_E_L');
 tg = tgt(:); n = numel(dS); req = zeros(n, 1); lag = @(x) [0; x(1:end-1)];
-inc = (tg - lag(tg)) - (dSB - lag(dSB)) + lam * (lag(tg) + lag(dPCMF) - lag(dPQC) - lag(dSB));
-req(1) = inc(1); for t = 2:n, req(t) = req(t-1) + inc(t); end
+jlam = strcmp(M_.param_names, 'au_lambda_ppp');
+if any(jlam)   % the PPP-leg law (every model before row RX1)
+    lam = M_.params(jlam);
+    inc = (tg - lag(tg)) - (dSB - lag(dSB)) + lam * (lag(tg) + lag(dPCMF) - lag(dPQC) - lag(dSB));
+    req(1) = inc(1); for t = 2:n, req(t) = req(t-1) + inc(t); end
+else           % ROW RX1 (R409, register §1.-1131): E_L moves with d(S_GAP + S_BAR) + d(PQ_NM_CYC) - d(PCM_F_L), so in deviations dE_L = tgt needs
+    req = tg - dSB - dPQC + dPCMF;   % dS = tgt - dSB - dPQC + dPCMF, read off the latest iterate's prices (no PPP leg, no cumulation)
+end
 u = step * (req - dS);
 end
 

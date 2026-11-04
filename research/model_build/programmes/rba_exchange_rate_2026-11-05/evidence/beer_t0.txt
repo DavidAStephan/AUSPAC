@@ -1,0 +1,14 @@
+units check: AU_I_AU mean 1.01  AU_PI_AU mean 0.67  AU_I_US mean 0.66  AU_PI_US mean 0.64  PCOM_L range -1.82..-0.49
+
+-- the model's own objects (percent; S positive = depreciation) --
+AU_S_GAP history (= whole real TWI)          1993Q1..2026Q2 N 134 sd  16.57  AR 0.976  ADF t (0 lag) -1.25 (1 lag) -1.60  first/last 8q +23.25 / -14.62
+AU_S_BAR history (-21.4 x real US$ pcom)     1993Q1..2026Q2 N 134 sd   7.57  AR 0.984  ADF t (0 lag) -1.08 (1 lag) -1.84  first/last 8q  +6.02 /  -2.31
+OPTION (i) gap: AU_S_GAP - AU_S_BAR          1993Q1..2026Q2 N 134 sd  10.75  AR 0.947  ADF t (0 lag) -1.84 (1 lag) -2.35  first/last 8q +17.22 / -12.31
+
+-- a BEER on our own data: real TWI (appreciation +) on 100 x log real US$ commodity price --
+theta (commodity) 0.404 (se 0.021)   [model: 0.214]
+  residual (Engle-Granger 5%% crit about -3.34) 1993Q1..2026Q2 N 134 sd   8.40  AR 0.896  ADF t (0 lag) -2.60 (1 lag) -3.58  first/last 8q -11.88 / +10.26
+with real policy-rate differential: theta 0.390 (se 0.021)  rird 0.307 (se 0.404)
+  residual (Engle-Granger 5%% crit about -3.74) 1994Q1..2026Q2 N 130 sd   8.13  AR 0.893  ADF t (0 lag) -2.60 (1 lag) -3.49  first/last 8q -13.41 / +10.48
+
+AR(1) of the option-(i) gap 0.947  [model au_s_rho 0.775; RBA ECM speed 0.22/q -> 0.78]
