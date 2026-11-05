@@ -44,7 +44,35 @@ The PF leg ran 22 min on DB0L2 and 56 min today. The difference is **paging** (8
 - **Control** (no edit): 0 sign / 0 band / 0 move over 208 cells; LR 96 PASS, 0 FAIL.
 - **A real question** (a `DEV_SET` test edit moving the consumption-deflator persistence from the live 0.6609 to the history's estimate, 0.29; a test value, not the model's): 39 moves. The exchange-rate CPI response gets LARGER (−0.48 → −0.80 %/q), which settles in one iteration that persistence alone cannot fix the pass-through (FINDINGS Addendum C).
 
-## 3. The next phases (designed, not built)
+## 3a. Phases 2 and 3 as BUILT and MEASURED (2026-11-05, the principal: "ok build phases 2 and 3")
+**Phase 2: BUILT.** Run it as `DEV_MCE=1 [DEV_SET=... | DEV_PATCH=... | DEV_SWEEP="a=1;a=2"] zsh auspac/run_dev.sh <label>`. It uses `auspac/probes/dev_panel.m` and `auspac/aux/dev_panel_diff.py`.
+
+What it runs:
+- every class shock: the record report's 10 normalised ARM impulses, plus eps_tp, eps_pQ_nm and eps_eff_bar sized from the pin file exactly as `class_table_probe.m` does;
+- in R0 at T = 200 and in MCE at T = 100, in one session, through `pf_exhibit_setup` and `pf_solve_auspac`, with no 2T ramp and no fallbacks;
+- against the record's own dev panel at the same settings, cached by the record joint's hash.
+
+Measured:
+- **Speed.** A panel takes 190–200 s (R0 55 s for 13 arms; MCE 135 s). An iteration therefore takes about 3.5–4.5 min once the record is cached.
+- **Null control:** 0 sign, 0 move, 0 peak-quarter changes over 403 cells (R0 195, MCE 208). Every MCE arm solves.
+- **Fidelity against the battery's own class table (RXL2):**
+  - R0: 124 cells with |value| ≥ 0.02, median relative difference 0.000, 90th percentile 0.001, 0 sign disagreements;
+  - MCE: 146 cells, median 0.000, 90th percentile 0.036, 0 sign disagreements.
+  - The worst gaps are permanent shocks quoted at a different horizon (the battery takes its level at Q160–200; the dev MCE window ends at Q80).
+- **Would it have caught RX1's D3 kill?** YES. With the pre-RX1 joint as the variant, the panel flags MCE eps_tot_perm/dwelling_investment as SIGN (+0.0686 @Q3 against −0.0939 @Q10; the battery read −0.0922 @Q10). It also flags the R0 cost-push export and import sign changes, in 268 s.
+
+**Phase 2b (the warm server): DROPPED on the measurements.** It would save only MATLAB start and the compile, about 7 s a request. The baseline, the PF setup and the no-shock solves depend on the edited parameters and must be redone for every variant anyway. `DEV_SWEEP` gives the same convenience for parameter sweeps.
+
+**Phase 3: MEASURED; nothing to build in software.**
+- **(a) One PF setup per battery** already exists: `run_step_fast.sh` sets `PF_SETUP_CACHE=1`.
+- **(b) Memory is the stacked system, not the runtime.**
+  - Running MATLAB without its Java VM (`-nojvm`, after replacing the nine Java digest sites with a Java-free `auspac_md` class, self-test PASS) gives a peak of 3493 MB against 3587 MB, the same results to 10 digits. That is −3 %, not worth moving the battery key, so the change is NOT kept. The class is kept in `tools/auspac_md.m`.
+  - Dynare's block solver (`stack_solve_algo` 6) was stopped after more than 8 min on a solve the default does in about 90 s.
+  - So the sparse direct solver stays, and paging is a property of an 8 GB machine solving 2T = 400 stacked systems.
+- **(c) Reusing the landing chain's pilot inside the battery** would save 7.5 min of about 2 h. It needs a key stamp that survives the recalibration and an equality battery, so it is NOT built.
+- **The remaining lever is hardware.** The same battery ran 42 min unpaged (DB0L2) against 2 h 05 paged (RXL2). A 32 GB machine, or a cloud runner with MATLAB R2026a and Dynare 7.0, is the change that moves the landing path.
+
+## 3. The next phases (as designed before the build; see 3a for what was built)
 **Phase 2: the forward regimes in Tier D (target ≈ 3 min for R0 + MCE).**
 - `DEV_MCE=1`: in ONE session, build the MCE joint from the edited workspace joint (`build_joint_mce.m`), compile, then `pf_exhibit_setup(T/2)` with `PF_SETUP_CACHE=1`.
 - Solve the no-shock path ONCE at T = 200 (76 s), then the 5 critical arms (monetary, exchange rate, permanent terms of trade, spending, cost push) from it (8 s each), with the same record-vs-variant subtraction.
