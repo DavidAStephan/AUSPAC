@@ -52,6 +52,7 @@ inputs, the battery's own instruments and the class bands (no `.mat`: MATLAB sta
 
 | tier | command | cost | when | what it can and cannot say |
 |---|---|---|---|---|
+| **D dev loop** (2026-11-05, `research/model_build/programmes/dev_loop_2026-11-05/DESIGN.md`) | `DEV_SET="p=v,..."` / `DEV_PATCH=x.py` `zsh auspac/run_dev.sh <label>` | ≈ 2.5 min (measured: null control 0/208 moves, LR 96 PASS) | every DESIGN iteration: an edit to the generated joint, no clone | R0 class panel vs the live record + the R0 LR mini, in a persistent workspace outside the repo; NO pilot (set changed coefficients by hand), NO recalibration, NO MCE/HY, NO PF walls. Never a `.done`. |
 | **T0 diagnosis** | `R0D_* zsh auspac/run_r0_diag.sh`; scratch probes on `M_.params` | 20–60 s | every iteration while building | R0 only; any arm, every variable dumped. Says nothing about MCE/HY or long-run walls. |
 | **T1a iteration mini** | `MINI_REGIMES=R0 zsh auspac/run_mini.sh <label>` | ≈ 1 min | each build iteration of a live row | the four LR arms in R0 at T = 200; the probe prints NOT SCOREABLE by design |
 | **T1 mini** | `zsh auspac/run_mini.sh <label>` (+ `MINI_ARMS=` for the row's own arm) | 4–12 min | before any claim about a row; before read (a) | LR1–LR4 one arm each, three regimes. Its "healed" list is arms it did not run. Not D0, not D1–D5. |
