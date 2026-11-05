@@ -35,6 +35,13 @@ assert(abs(mean(h24b_sbar(isfinite(h24b_sbar)))) < 1e-10, ...
 % there, build_dbase.m), so AU_S_BAR's history is the commodity leg alone, unchanged. theta is printed for the record (feer_theta.m).
 h24b_thf = feer_theta(h24b_pp);
 h24b_db.AU_S_BAR = dseries(h24b_sbar, h24b_db.dates(1), 'AU_S_BAR');
+% ⭐ ROW RX1 CONTROL RX-C1 (R409, §1.-1131): the gap's history is the real TWI net of THIS equilibrium, to machine precision (build_dbase.m built it
+% from the same formula and the same norm rule), so the total AU_S_GAP + AU_S_BAR the nominal law and R368 read IS the data.
+h24b_rx1c1 = h24b_db.AU_S_GAP.data + h24b_sbar - h24b_db.AU_S_REAL_HIST.data; h24b_rx1k = isfinite(h24b_rx1c1);
+assert(sum(h24b_rx1k) > 100 && max(abs(h24b_rx1c1(h24b_rx1k))) < 1e-10, 'financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR is not the real TWI (max %.3e over %d q)', ...
+       max(abs(h24b_rx1c1(h24b_rx1k))), sum(h24b_rx1k));
+fprintf('financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR = the real TWI on %d quarters (max %.1e): PASS\n', sum(h24b_rx1k), max(abs(h24b_rx1c1(h24b_rx1k))));
+clear h24b_rx1c1 h24b_rx1k
 h24b_db.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 fprintf('financial_anchors (row 2.4b): AU_PIBAR_US (pi_ss_us %.6f) and AU_S_BAR (theta_rer_com %.6f, norm %.6f; ROW N4.2 theta_feer %.6f, leg zero on history) built ahead of mining/prices; financial runs at 7c-ii\n', ...
         h24b_piss_us, h24b_theta, h24b_norm, h24b_thf);

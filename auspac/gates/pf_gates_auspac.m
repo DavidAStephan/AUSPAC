@@ -666,6 +666,14 @@ assert(~isempty(w3s26), 'pf_gates_auspac R287: the T* - 60 truncation control wa
 w3b = S.fullb; w3b.guess = w3sol{1, 3}; w3b.uip_pin0 = true;
 [w3opz, w3d] = pf_solve_auspac(W3R_T, aP, w3b); w3ok = w3ok && w3d.relres < 1e-10;
 w3pz = {W3R_T, w3sol{1, 2}, w3opz.endo_simul};
+% ⚖ R410 (register §1.-1132; research/model_build/programmes/rba_exchange_rate_2026-11-05/PREREG_RX1.md Addendum A): A SECOND PLANTED TERMINAL DEFECT, the same
+% class: row 7.5(i)'s superseded lead-auxiliary terminal 'flat', seeded from the T* CONTROL (the pre-7.5(i) gate's warm start; 7.5(i): "a permanent shock
+% seeded from the no-shock path kept the no-shock policy gap", L86A W3e 0.387). The planted control FIRES iff the larger plant >= 3e-3, the wall's own bar
+% (C-H12/R371/R407, unchanged). WHY: with one real exchange rate (row RX1) the UIP-PV plant reverts with the gap and read 1.27e-03 (the record 9.64e-03).
+% A plant-2 solve that does not converge is REPORTED and does not void the gate's other legs; the control then rests on plant 1.
+w3b = S.fullb; w3b.guess = w3sol{1, 2}; w3b.leadterm = 'flat';
+[w3opf, w3d] = pf_solve_auspac(W3R_T, aP, w3b); w3pfs = w3d.relres < 1e-10;
+w3pf = {W3R_T, w3sol{1, 2}, w3opf.endo_simul};
 % NC-R, the data-path negative control: a REAL permanent growth change in the commodity trend (+2.5e-4 every quarter)
 w3aR = aP; w3aR.Xall(1:end, ipc) = w3aR.Xall(1:end, ipc) + 2.5e-4;
 w3b = S.fullb; w3b.guess = w3sol{1, 3};
@@ -744,8 +752,20 @@ for w3k = 1:w3n
     w3Epz = arrayfun(@(w) max(abs(w3g(W3R_W(w,1):W3R_W(3,2)))), 1:3);
     w3pc = max(w3pc, max(abs(squeeze(w3E(1,w3k,:))' - w3Epz)) / w3E(1,w3k,1));
 end
-w3pcok = w3pc >= 3e-3;   % R371/R407: the wall's own bar (W3E-R witness v2 < 3e-3)
-frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e >= 3e-3 (the wall bar, R371/R407) -- %s\n', w3pc, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
+w3pcf = NaN;   % R410: plant 2, the 'flat' lead terminal seeded from the control
+if w3pfs
+    w3pcf = 0;
+    for w3k = 1:w3n
+        if w3dust(1,w3k), continue, end
+        w3it = find(strcmp(M_.endo_names, S.binfo.target{w3k}), 1);
+        w3dv = w3pf{3}(w3it, S.mlP+(1:w3pf{1})) - w3pf{2}(w3it, S.mlP+(1:w3pf{1})); w3g = [w3dv(1), diff(w3dv)];
+        w3Epf = arrayfun(@(w) max(abs(w3g(W3R_W(w,1):W3R_W(3,2)))), 1:3);
+        w3pcf = max(w3pcf, max(abs(squeeze(w3E(1,w3k,:))' - w3Epf)) / w3E(1,w3k,1));
+    end
+end
+w3pcok = max(w3pc, w3pcf) >= 3e-3;   % R371/R407: the wall's own bar (W3E-R witness v2 < 3e-3); R410: either plant (max ignores a NaN plant 2)
+if w3pfs, w3pft = sprintf('v2 %.2e', w3pcf); else, w3pft = 'NOT SOLVED (relres >= 1e-10)'; end
+frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e | wedge 2 (R410: lead terminal ''flat'' seeded from the control) %s -- max >= 3e-3 (the wall bar, R371/R407): %s\n', w3pc, w3pft, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 frep('  W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar 3e-3, R407) -- %s\n', w3inv, ...
      strrep(strrep(char(string(w3invok)), 'true', 'INVARIANT'), 'false', 'NOT INVARIANT, VOID'));

@@ -32,6 +32,7 @@ OBJ = os.path.join(ROOT, 'auspac', 'aux', 'auspac_model_object.json'); REF = os.
 OLD = os.path.join(EV, 'model_object_L166A_02da9792.json'); MOD = os.path.join(ROOT, 'auspac', 'model', 'consumption_joint.mod')
 REFMOD = os.path.join(ROOT, 'archive', 'au_pac.mod')
 TAG = re.compile(r'^\s*([A-Za-z]\w+)\s*=\s*([-+0-9.eE]+)\s*(?:<-\s*(.*)|((?:ESTIMATED|CALIBRATED|IMPOSED)\b.*))$')   # ROW SP.H2b2 (register §1.-927): also a provenance word right after the value, no arrow (prices.m STAGE 1's tagged lines)
+EST_NAMES = {'au_s_mom'}   # ROW RX1 (R409/R411, register §1.-1131/-1133): the RBA momentum coefficient, OLS in financial.m (NW t 2.83); provenance_pin.txt ESTIMATED
 CALIB_NAMES = {'au_fw_ve', 'au_fw_vb', 'au_pq_hat_y', 'au_s_uip', 'au_rkb_cg_smooth', 'au_taylor_u_r', 'au_c_tw_i', 'au_c_tw_i_live', 'alpha_c_r', 'au_s_nfa', 'au_ecm_pac_consumption', 'b3_c'}   # ROW FWV (R406, register §1.-1126): the financial-wealth revaluation loadings are CALIBRATED on ABS 5232 / APRA shares   # R380 (register §1.-1079/-1082): b3_c CALIBRATED at 0.08 inside the IV estimate   # ROW SP.D4 (R223): the consumption EC is CALIBRATED at 0.12   # ROW RI.J (register §1.-801): the NFA loading is CALIBRATED; its block report prints the tag in prose, not as a '<- TAG' line
 
 def fresh():
@@ -61,6 +62,7 @@ def main(argv):
         cls = rule = ''
         if n.startswith('h_pac_') or 'growth_neutrality_correction' in n: cls, rule = 'MINTED', 'name family'
         elif any('ESTIMATED' in b for _, b in t): cls, rule = 'ESTIMATED-AU', 'block report tag'
+        elif n in EST_NAMES: cls, rule = 'ESTIMATED-AU', 'documented estimate (Check V pin ESTIMATED; the block-report tag is owed)'
         elif any(b.startswith('RE-DERIVED') for _, b in t): cls, rule = 'ESTIMATED-AU', 'block report RE-DERIVED tag: the estimate\'s long-run response held under a calibrated smoothing (R384)'
         elif any(re.match(r'(CALIBRATED|IMPOSED|BGP|LADDER ROW)', b) for _, b in t) or n in CALIB_NAMES: cls, rule = 'CALIBRATED', 'block report tag' if t else 'documented calibrated leg'
         elif any(b.startswith(('DERIVED', 'derived')) for _, b in t) or re.search(r'_launch$|_tar_const$|_norm$|_(lvl0|y0|rp0)$|^au_ldsh_|^au_share_', n): cls, rule = 'LAUNCH/NORMALISATION', 'block report DERIVED tag' if t else 'name family'

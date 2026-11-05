@@ -24,7 +24,6 @@ au_food_ecm = 0.06950000000000001;
 au_food_omega = 0;
 au_food_rho = 0.3667;
 au_gamma_yed_w = 0.3;
-au_lambda_ppp = 0.09370000000000001;
 au_lambda_yed = 0.5;
 au_pc_en = 0.0426;
 au_pc_food = 0.0801;

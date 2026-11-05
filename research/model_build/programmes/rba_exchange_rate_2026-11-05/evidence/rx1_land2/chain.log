@@ -1,0 +1,44 @@
+RX LAND START 11-05 13:00:22 | record blob 668810a0e826f43a5692582a437a73ab352459af | swap total = 4096.00M  used = 2379.44M  free = 1716.56M  (encrypted)
+apply_RX1: auspac/data/build_dbase.m: 2 edit(s)
+apply_RX1: auspac/blocks/financial_anchors.m: 1 edit(s)
+apply_RX1: auspac/blocks/financial.mod: 3 edit(s)
+apply_RX1: auspac/blocks/financial.m: 1 edit(s)
+apply_RX1: auspac/blocks/prices.mod: 3 edit(s)
+apply_RX1: auspac/blocks/prices.m: 7 edit(s)
+apply_RX1: auspac/parity/auspac_baseline.m: 1 edit(s)
+apply_RX1: DONE
+apply_R410: auspac/gates/pf_gates_auspac.m: 3 edits; DONE
+ auspac/blocks/financial.m         | 19 +++++++++++++++++++
+ auspac/blocks/financial.mod       | 11 +++++++++++
+ auspac/blocks/financial_anchors.m |  7 +++++++
+ auspac/blocks/prices.m            | 17 +++++++----------
+ auspac/blocks/prices.mod          | 13 +++++++------
+ auspac/data/build_dbase.m         | 11 +++++++++++
+ auspac/gates/pf_gates_auspac.m    | 24 ++++++++++++++++++++++--
+ auspac/parity/auspac_baseline.m   |  2 +-
+ research/open project issues.md   |  4 ++++
+ 9 files changed, 89 insertions(+), 19 deletions(-)
+build_dbase ROW RX1: AU_S_GAP = real TWI net of AU_S_BAR (theta 0.214): sd 10.793 (whole rate 16.633), launch -18.642 (whole -22.476)
+financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR = the real TWI on 134 quarters (max 1.8e-15): PASS
+  ROW RX1 (R409): au_lambda_ppp RETIRED -- AU_E_L moves with d(AU_S_GAP + AU_S_BAR) + d(AU_PQ_NM_CYC) - d(AU_PCM_F_L)
+  CONTROL B-C4: RETIRED (ROW RX1)
+financial ROW RX1: au_s_mom OLS +0.207463 (rho at the ruled 0.775, N 132, Newey-West(4) t +2.83; bar |t| >= 1.96: true) -> shipped +0.207463
+live joint blob 430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49
+joint vs clone, comments stripped:        0 diff lines
+model_facts: FRESH  mod_sha1=430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49  generated=2026-11-05T13:07:06  head=4684e26
+  S5 PASS: MUP 0.00747733395784, terminal market demand gap x100 +0.002365
+CHECK RC: PASS -- calibration fresh (model md5 69b1e2aa83c4 = mod_sha1 430466c6a0cb, 2026-11-05 13:10:04): YUP -0.0543284004946, NADD -0.000337700124012; terminal AU_Y_GAP +0.002072 %, AU_U_GAP -0.000812 pp
+---- 13:18:41 LANDING BATTERY RXL2
+BATTERY KEY 7458ec6f5bd3a142a60f0da65c052479b50b850c (271 files; auspac/aux/battery_key.py; manifest auspac/ledger/RXL2.keyfiles)
+BATTERY TIER landing
+== RXL2 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; RXL2_guards.log) ==
+GUARD SWEEP: 30 PASS / 13 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-05 15:23]
+  D0: PASS -- every LR wall passes in every regime
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: FAIL (KILL) -- 1 NEWLY LOST sign(s)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: KILL(S): D3
+RX LAND END 11-05 15:23:28 | blob 430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49

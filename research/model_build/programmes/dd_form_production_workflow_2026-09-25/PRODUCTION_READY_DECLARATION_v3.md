@@ -1211,3 +1211,34 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** As Amendment 61, with row FWV added to the T3 close.
 
 **Verdict.** This declaration does not cover W3e on this record.
+
+## Amendment 63 (2026-11-05): row RX1, an RBA-type real exchange rate (§1.-1131..-1133, R409–R411)
+**The record.** Joint blob 430466c6a0cb on landing battery RXL2 (landing tier, key 7458ec6f).
+
+**What changed.**
+- The exchange-rate gap's history is the F15 real TWI net of the commodity equilibrium `AU_S_BAR`.
+- The gap law is the RBA error-correction model (Hambur et al. 2015; Chapman et al. 2018). The speed is 0.225/q (ρ 0.775, ruled R273). The equilibrium elasticity is 0.214 (ruled). The momentum term is estimated at +0.2075 (Newey–West t 2.83).
+- The nominal rate follows the total real rate plus the inflation differential. The model has one real exchange rate, and `lambda_ppp` is retired.
+- The W3E-R planted control carries a second plant (R410). No bar moved.
+
+**The battery.**
+- D0 PASS in every regime: the record's pinned MCE row healed.
+- D1, D2′, D4 (disclosed, anticipation PASS) and D5 PASS. D5: W3e is the standing miss; the control FIRES.
+- D2: inside counts 20/21/19 → 16/19/18, with two new beyond-2× cells (MCE eps_s policy rate and unemployment), re-pinned.
+- **D3: one cell STANDING by ruling R411:** MCE eps_tot_perm/dwelling_investment_pct, a two-lobed response whose early rise (+0.069 % at Q3) now exceeds its later fall (record −0.092 % at Q10). R0 and HY keep the sign.
+- After the re-pin the scoreboard's exit condition is MET.
+- Checks SEC, IOA and RC PASS.
+
+**Effects (R0).**
+- The FR-BDF 2026 exchange-rate arm reverts: GDP −0.26 % at Q40 against −1.40.
+- The own exchange-rate shock is larger: GDP −1.56 against −1.18.
+- Monetary: GDP −0.32 against −0.28, consumption −0.302 (just outside the class band), CPI y/y −0.138 (inside the RBA band).
+- Cost-push exports and imports change sign.
+
+**Limits, disclosed (3, 11, 12, 14, 18, 47, 51).**
+- The ruled speed 0.775 is faster than every estimate on Australian data: 0.947 on the new gap, BIS PPP 0.89–0.92.
+- The no-shock path carries the launch wedge between the price-deflated real rate and F15: the nominal rate ends 6.7 % stronger by Q200, exports −3.3 % and GDP −1.3 %.
+
+**Owed.** The T3 close (the PHASE examples, the full comparator re-run and the Glance page, the comparator's held-gap arms re-derived for momentum), and the paper prose.
+
+**Verdict.** This declaration covers RX1 with the one D3 row standing; it does not cover W3e on this record.

@@ -1192,6 +1192,25 @@ end
 assert(pval('au_s_uip') > 0, 'financial: au_s_uip must be positive -- AU_S_GAP < 0 is an appreciation');
 assert(pval('au_s_uip') == pprod('alpha_s_uip'), ...
     'financial ROW 3.2 (C13b): au_s_uip did not land on production''s alpha_s_uip');
+% ⭐⭐ ROW RX1 (R409, register §1.-1131; PREREG_RX1.md): THE RBA MOMENTUM COEFFICIENT, ESTIMATED with au_s_rho AT THE RULED 0.775 (R273) -- the coefficient
+% policy: the target (theta 0.214) and the speed are ruled, the short-run dynamics are estimated. OLS without a constant (the law has none), every other leg
+% of the law at its compiled value moved to the left:
+%   y = AU_S_GAP - rho*AU_S_GAP(-1) + uip*100*AU_PV_I_UIP + tot*(AU_PCOM_L - AU_PCOM_BAR) - pi*(AU_PI_GAP - AU_PI_US_GAP) + nfa*100*(AU_NFA_GDP - AU_NFA_BAR)(-1)
+%   x = d(AU_S_GAP + AU_S_BAR)(-1).  BAR (fixed before the run): Newey-West(4) |t| >= 1.96, else au_s_mom = 0 and the row says so.
+% Runs AFTER the native au_s_rho comparator (dyn_ols above, au_s_mom = 0 there, the record's object) and after the port, so rho here IS the shipped 0.775.
+rx_L = @(x) [NaN; x(1:end-1)];
+rx_g = dbase.AU_S_GAP.data; rx_q = rx_g + dbase.AU_S_BAR.data;
+rx_y = rx_g - pval('au_s_rho')*rx_L(rx_g) + pval('au_s_uip')*100*dbase.AU_PV_I_UIP.data + pval('au_s_tot')*(dbase.AU_PCOM_L.data - dbase.AU_PCOM_BAR.data) ...
+     - pval('au_s_pi')*(dbase.AU_PI_GAP.data - dbase.AU_PI_US_GAP.data) + pval('au_s_nfa')*100*(rx_L(dbase.AU_NFA_GDP.data) - rx_L(dbase.AU_NFA_BAR.data));
+rx_x = rx_L(rx_q - rx_L(rx_q));
+rx_k = isfinite(rx_y) & isfinite(rx_x); rx_X = rx_x(rx_k); rx_Y = rx_y(rx_k);
+rx_b = (rx_X'*rx_Y)/(rx_X'*rx_X); rx_e = rx_Y - rx_X*rx_b; rx_u = rx_X.*rx_e; rx_S = rx_u'*rx_u;
+for rx_l = 1:4, rx_S = rx_S + 2*(1 - rx_l/5)*(rx_u(rx_l+1:end)'*rx_u(1:end-rx_l)); end
+rx_t = rx_b/sqrt(rx_S/(rx_X'*rx_X)^2); rx_ok = abs(rx_t) >= 1.96;
+set_param_value('au_s_mom', rx_b*rx_ok);
+fprintf('financial ROW RX1: au_s_mom OLS %+.6f (rho at the ruled %.3f, N %d, Newey-West(4) t %+.2f; bar |t| >= 1.96: %s) -> shipped %+.6f\n', ...
+        rx_b, pval('au_s_rho'), sum(rx_k), rx_t, char(string(rx_ok)), pval('au_s_mom'));
+assert(abs(pval('au_s_rho') - 0.775) < 1e-12, 'financial ROW RX1: au_s_mom was estimated at rho %.6f, not the ruled 0.775', pval('au_s_rho'));
 
 % ⭑⭑⭑ LADDER ROW 2.4b (2026-09-03, PREREG_2_4B_UCK_TERMS_T14.md) -- T14: production's NON-CREDIT user-cost terms
 % (au_pac.mod:2774) enter AUSPAC's user-cost gap as LONG-RUN gains under the P67D doctrine:

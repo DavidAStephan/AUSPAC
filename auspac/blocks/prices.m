@@ -334,7 +334,6 @@ port_pib = struct('au_rho_pib',    pprod('rho_pib'), ...
                   'au_beta_pib_m', pprod('beta_pib_m'), ...
                   'au_pib_wq',     pprod('omega_pib'), ...
                   'au_b_ecm_pib',  pprod('b_ECM_pib'), ...
-                  'au_lambda_ppp', pprod('lambda_ppp'), ...
                   'au_piss_au',   pprod('pi_ss_au'));
 fn_pib = fieldnames(port_pib);
 for k = 1:numel(fn_pib), set_param_value(fn_pib{k}, port_pib.(fn_pib{k})); end
@@ -476,12 +475,14 @@ pcmA = nan(size(Bq));
 eL(1:i0c)   = pqcyc(i0c) + sbr(i0c) - pcmf(i0c);
 pcmA(i0c)   = pcmf(i0c) + eL(i0c);
 nppp = 0;
+% ROW RX1 (R409, §1.-1131): the nominal law is the real-rate identity in differences -- the relative-price change d(pqcyc) - d(pcmf), 0 where undefined.
+rx1_dp = [0; diff(pqcyc(:))] - [0; diff(pcmf(:))]; rx1_dp(~isfinite(rx1_dp)) = 0;
 for t = i0c+1:numel(Bq)
     d_sg = sgp(t) - sgp(t-1);   if ~isfinite(d_sg), d_sg = 0; nppp = nppp + 1; end
     d_sb = sbr(t) - sbr(t-1);   if ~isfinite(d_sb), d_sb = 0; end
     ppp  = pcmA(t-1) - pqcyc(t-1) - sbr(t-1);
     if ~isfinite(ppp), ppp = 0; end
-    eL(t)   = eL(t-1) + d_sg + d_sb - port_pib.au_lambda_ppp*ppp;
+    eL(t)   = eL(t-1) + d_sg + d_sb + rx1_dp(t);   % ROW RX1 [superseded] - port_pib.au_lambda_ppp*ppp
     pcmA(t) = pcmf(t) + eL(t);
 end
 % ⭐ ROW SP.H5F-b (PREREG_SP_H5F Addendum C): DATA OVERLAY -- AU_E_L = -100*log nominal TWI (A$ per foreign currency) NET of the steady-state inflation
@@ -495,7 +496,7 @@ for t = i0c+1:numel(Bq)
         d_sg = sgp(t) - sgp(t-1);   if ~isfinite(d_sg), d_sg = 0; end
         d_sb = sbr(t) - sbr(t-1);   if ~isfinite(d_sb), d_sb = 0; end
         ppp  = pcmA(t-1) - pqcyc(t-1) - sbr(t-1); if ~isfinite(ppp), ppp = 0; end
-        h5f_res_e(t) = eL(t) - (eL(t-1) + d_sg + d_sb - port_pib.au_lambda_ppp*ppp);
+        h5f_res_e(t) = eL(t) - (eL(t-1) + d_sg + d_sb + rx1_dp(t));   % ROW RX1 [superseded] - port_pib.au_lambda_ppp*ppp
     end
 end
 fprintf('prices ROW SP.H5F-b: AU_E_L on DATA (nominal TWI net of the steady-state inflation differential) -- residual mean %+.3f sd %.3f; PPP gap at launch %+.3f\n', ...
@@ -530,11 +531,7 @@ assert(ppp_rng > 1e-8, ...
 assert(nppp == 0, ...
     ['prices PHASE B (B-C3): AU_S_GAP was non-finite in %d quarter(s) after launch and its ' ...
      'difference was substituted with 0, so the history does NOT satisfy the written law.'], nppp);
-% ⭐ CONTROL B-C4 — lambda_ppp is LIVE. At zero this is branch (i), the PARTIAL T18 REFUSED,
-% wearing the full port's name.
-assert(pprod('lambda_ppp') ~= 0, ...
-    ['prices PHASE B (B-C4): lambda_ppp is ZERO in production. The PPP anchor is then a ' ...
-     'structural zero and this port should be re-adjudicated, not shipped as a full port.']);
+% [superseded 2026-11-05, ROW RX1 (R409, §1.-1131)] CONTROL B-C4 (lambda_ppp is LIVE): RETIRED with the PPP leg -- the nominal law is the real-rate identity.
 % ⭐ CONTROL B-C5 — AU_S_BAR must be ON THE NORMALISED BASE. This port is only correct because
 % financial.m now applies au_pcom_norm; if that is ever reverted, the anchor silently targets a
 % level ~85 pp away from production's and B-C2 alone would still pass (eL absorbs it at launch).
@@ -2707,7 +2704,7 @@ fprintf(fid, '  CONTROL A-C7 (all five STAGE A/PHASE B names are in the cherrypi
 fprintf(fid, '\n  ⭐⭐⭐ PHASE B: THE FX LEVEL AND THE COMMODITY PRICE IN AUD (au_pac.mod:2622, :2648).\n');
 fprintf(fid, '  au_pac.mod:2622 e_level       -> AU_E_L        (the PPP anchor is PORTED, not dropped)\n');
 fprintf(fid, '  au_pac.mod:2648 pcm_aud_level -> AU_PCM_AUD_L  (residual-free identity)\n');
-fprintf(fid, '  %-20s = %+.16g   <- production lambda_ppp\n', 'au_lambda_ppp', pval('au_lambda_ppp'));
+fprintf(fid, '  ROW RX1 (R409): au_lambda_ppp RETIRED -- AU_E_L moves with d(AU_S_GAP + AU_S_BAR) + d(AU_PQ_NM_CYC) - d(AU_PCM_F_L)\n');
 fprintf(fid, '  CONTROL B-C1 (AU_PCM_AUD_L satisfies pcm_f_level + e_level to 1e-12): PASS\n');
 fprintf(fid, '  CONTROL B-C2 (launch-date PPP disequilibrium EXACTLY 0): PASS  [%.3e]\n', ppp0);
 
@@ -2860,7 +2857,7 @@ fprintf(fid, '  PASS. This is what makes "0 legs moved" a PREDICTION rather than
 fprintf(fid, '  inert stage that result is byte-identical to a dropped cherrypick (§8.1).\n');
 fprintf(fid, '  ⚠ %d quarter(s) non-evaluable and held NaN, not carried forward (§8.4).\n', nag);
 fprintf(fid, '  CONTROL B-C3 (the PPP anchor MOVES): range %.6e\n', ppp_rng);
-fprintf(fid, '  CONTROL B-C4 (lambda_ppp is LIVE in production): PASS\n');
+fprintf(fid, '  CONTROL B-C4: RETIRED (ROW RX1)\n');
 fprintf(fid, '  CONTROL B-C5 (AU_S_BAR is on the au_pcom_norm base): PASS\n');
 fprintf(fid, '    ⚠ REPORTED not asserted -- the anchor''s SAMPLE MEAN: %+.6f\n', ppp_mean);
 fprintf(fid, '    Launch-zero is the base chosen; a mean-zero base is the alternative and this\n');

@@ -247,6 +247,7 @@ res_AU_NFA_BAR
 parameters
 au_s_rho
 au_s_uip
+au_s_mom      // ROW RX1 (R409): the RBA momentum coefficient on d(AU_S_GAP + AU_S_BAR)(-1)
 au_s_tot
 au_rkb_i10y
 au_rkb_ar_L1
@@ -350,6 +351,7 @@ au_s_pi            = 0.01;
 // coefficient carries x100 on the s side; a regressor that is itself 100x production's
 // (the commodity gap) carries a SECOND x100. Two-class doctrine, no implicit rescales.
 au_s_rho     = 0.775;  // PORTED from rho_s
+au_s_mom     = 0;      // ROW RX1: placeholder; ESTIMATED in financial.m with au_s_rho at the ruled 0.775 (R273)
 au_s_uip     = 0.0185; // PORTED from alpha_s_uip (au_pac.mod:2878); the x100 class bridge is
                         // VISIBLE on the variable (100*AU_PV_I_UIP, A8/A9 below), not here.
                         // [superseded 2026-09-07, LADDER ROW 3.2 (SOLO): the 1.00 placeholder
@@ -567,6 +569,15 @@ model;
 
   [name='AU_S_GAP']
   AU_S_GAP = au_s_rho*AU_S_GAP(-1)
+  // ⭐⭐ ROW RX1 (R409, register §1.-1131; PREREG_RX1.md): THE RBA ERROR-CORRECTION FORM. With the gap's history the real TWI net of AU_S_BAR, this law is
+  // the RBA ECM (Hambur et al. RDP 2015-12; Chapman et al. Bulletin 2018) term for term on the TOTAL real rate q = AU_S_GAP + AU_S_BAR:
+  //     dq = -(1 - au_s_rho)*(q - AU_S_BAR)(-1) + d(AU_S_BAR) + au_s_mom*dq(-1) + short-run legs,
+  // speed 1 - 0.775 = 0.225/q (the RBA's gamma -0.22; ruled R273), long run AU_S_BAR (theta 0.214, ruled), momentum = the RBA's alpha1*dRTWI(t-1), ESTIMATED.
+  // Four additive regressors sharing one parameter, the au_s_pi idiom below (one bracketed difference is the shape dyn_ols's parser refuses).
+  + au_s_mom*AU_S_GAP(-1)
+  - au_s_mom*AU_S_GAP_LAG(-1)
+  + au_s_mom*AU_S_BAR(-1)
+  - au_s_mom*AU_S_BAR(-2)
   - au_s_uip*(100*AU_PV_I_UIP)
   - au_s_tot*(AU_PCOM_L - AU_PCOM_BAR)
   // ⛔⛔ TWO ADDITIVE REGRESSORS SHARING ONE PARAMETER, NOT au_s_pi*(A - B), AND THAT IS THE

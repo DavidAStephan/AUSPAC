@@ -535,7 +535,7 @@ if strcmp(res_carry, 'rebase')
         Gsg = dbase_full{'AU_S_GAP'}(last).data;
         Gpp = dbase_full{'AU_PCM_AUD_L'}(last).data - dbase_full{'AU_PQ_NM_CYC'}(last).data - dbase_full{'AU_S_BAR'}(last).data;
         assert(isfinite(Gsg) && isfinite(Gpp), 'auspac_baseline ROW SP.LD5a: no finite launch-quarter exchange-rate gap');
-        afsg = (1 - M_.params(strcmp(M_.param_names, 'au_s_rho')))*Gsg; afel = M_.params(strcmp(M_.param_names, 'au_lambda_ppp'))*Gpp;
+        afsg = (1 - M_.params(strcmp(M_.param_names, 'au_s_rho')))*Gsg; afel = 0; jlp = strcmp(M_.param_names, 'au_lambda_ppp'); if any(jlp), afel = M_.params(jlp)*Gpp; end   % ROW RX1 (R409): no PPP leg in the nominal law -> no PPP add-factor
         dcy = 0.92 .^ ((1:size(X0, 1))' - 1);   % v2 (R347): the hold DECAYS at 0.92 a quarter (half-life ~8 q, the RBA forecast horizon); the long run is the model's own
         X0(:, jsg) = X0(:, jsg) + afsg*dcy; X0(:, jel) = X0(:, jel) + afel*dcy;
         fprintf('  %-14s G = %+8.4f  the real exchange rate held, decaying 0.92 (ROW SP.LD5a v2): add-factor at Q1 %+.6f on res_AU_S_GAP; PPP gap %+.4f, add-factor %+.6f on res_AU_E_L\n', 'AU_S_GAP', Gsg, afsg, Gpp, afel);

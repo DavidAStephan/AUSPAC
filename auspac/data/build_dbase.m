@@ -1042,6 +1042,16 @@ twi         = align_on(qkey(f15_d(:)), f15_v(:), mk);
 assert(sum(isfinite(twi)) > auspac_min_obs(100), 'build_dbase ROW SP.P6: the F15 real TWI covers only %d panel quarters', sum(isfinite(twi)));
 ln_twi      = 100*log(twi);
 AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
+% ⭐⭐ ROW RX1 (R409, register §1.-1131; research/model_build/programmes/rba_exchange_rate_2026-11-05/PREREG_RX1.md): THE GAP IS A GAP. The model's total real
+% exchange rate is AU_S_BAR + AU_S_GAP (the nominal law, R368's A$ commodity price), so the gap's history is the real TWI NET of the commodity equilibrium
+% AU_S_BAR = -theta_rer_com*100*(AU_PCOM_BAR - mean) -- financial_anchors.m's formula, bar = level on history, the FEER leg zero on history. theta_rer_com is
+% the PORTED 0.214 (BIS-corroborated, register 2026-08-11: 'do not move it'). [superseded by RX1] the gap's history was the WHOLE real TWI (IRD1c, §1.-1130).
+% The whole rate is kept as AU_S_REAL_HIST for control RX-C1 (financial_anchors.m).
+rx1_real = AU_S_GAP;
+rx1_sbar = -pprod('theta_rer_com')*100*(AU_PCOM_L - mean(AU_PCOM_L(isfinite(AU_PCOM_L))));
+AU_S_GAP = rx1_real - rx1_sbar;
+fprintf('build_dbase ROW RX1: AU_S_GAP = real TWI net of AU_S_BAR (theta %.3f): sd %.3f (whole rate %.3f), launch %+.3f (whole %+.3f)\n', pprod('theta_rer_com'), ...
+        std(AU_S_GAP, 'omitnan'), std(rx1_real, 'omitnan'), AU_S_GAP(find(isfinite(AU_S_GAP), 1, 'last')), rx1_real(find(isfinite(rx1_real), 1, 'last')));
 
 names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP', ...
          'AU_IB_M','AU_PCOM_L','AU_IB_NM','AU_RKB_GAP','AU_IH','AU_N','AU_PQ','AU_PQ_NM', ...
@@ -1601,6 +1611,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...
                  AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q ...
                  AU_X_RES AU_X_NR AU_MN_DOM AU_XR_M AU_BUF_M AU_X_RES_O AU_X_RES_O_EST], q1, names);   % ROW IG3 (register 1.-545)
+dbase.AU_S_REAL_HIST = dseries(rx1_real, dbase.dates(1), 'AU_S_REAL_HIST');   % ROW RX1: the whole real TWI (PERCENT, + = depreciation), for control RX-C1 only
 
 % ROW IG5 (register 1.-553) IG5-D: SECTOR EMPLOYMENT HISTORIES FROM ABS DATA. The Labour Account's division SHARES (emp_division_shares.m, the one source)
 % applied to the LFS AU_N -- levels are never mixed. Market employment is the data remainder, and AU_NSTAR_MKT_L is labour-supply-consistent

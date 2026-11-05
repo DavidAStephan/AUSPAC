@@ -544,9 +544,7 @@ au_alpha_px
 au_px_wva
 au_b_sr_px
 au_b_ecm_px
-// ⭑⭑ PHASE B: the PPP-anchor speed. Placeholder only — prices.m overwrites it from
-// model_object.json via pprod and asserts to 1e-12.
-au_lambda_ppp
+// SUPERSEDED 2026-11-05, ROW RX1 (R409, §1.-1131): au_lambda_ppp, the PPP-anchor speed, RETIRED -- the nominal law is the real-rate identity in differences.
 // ---- T13: the four government-deflator cascade constants. ALL READ from production via
 // pprod() and asserted to 1e-12 in prices.m; two of them are ZERO and are written OUT rather
 // than folded away (trap 11), so the equations keep production's shape and CONTROL T13-C3
@@ -650,8 +648,7 @@ au_alpha_px   = 0.593;    // = alpha_px
 au_px_wva     = 0.32;     // = w_px_va    (the VA weight of the export deflator's star; 1 - w on commodity-in-AUD)
 au_b_sr_px    = 0.5565;   // = b_sr_px    (the short-run pass-through of the oil-in-AUD CHANGE)
 au_b_ecm_px   = 0.0347;   // = b_ECM_px
-au_lambda_ppp = 0.0937;   // = lambda_ppp  (compiled, exact). NOT zero: PPPANCHOR = 1 at
-                          // au_pac.mod:39, so :2624-2626 is COMPILED, not dead code.
+// SUPERSEDED 2026-11-05, ROW RX1: au_lambda_ppp = 0.0937 (= the reference's BIS lambda_ppp): retired with the PPP leg.
 
 // ⭑⭑⭑ PHASE C STEP 1 — the import-price block's ten constants. PLACEHOLDERS ONLY, kept so the
 // block compiles standalone (trap 35/41); prices.m overwrites every one from
@@ -1438,7 +1435,11 @@ model;
   [name='AU_E_L']
   AU_E_L = AU_E_L(-1) + res_AU_E_L
          + (AU_S_GAP - AU_S_GAP(-1)) + (AU_S_BAR - AU_S_BAR(-1))
-         - au_lambda_ppp*(AU_PCM_AUD_L(-1) - AU_PQ_NM_CYC(-1) - AU_S_BAR(-1));
+  // ⭐⭐ ROW RX1 (R409, register §1.-1131; PREREG_RX1.md): ONE REAL EXCHANGE RATE. The nominal rate moves with the total real rate AU_S_GAP + AU_S_BAR
+  // PLUS the inflation differential, so in deviations the PPP real rate 100*AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC) IS AU_S_GAP + AU_S_BAR (ECB-BASE
+  // eq. 38's prices at 1/-1; FR-BDF's q = xi + p - p*). SUPERSEDED: - au_lambda_ppp*(AU_PCM_AUD_L(-1) - AU_PQ_NM_CYC(-1) - AU_S_BAR(-1)): a PPP
+  // correction that let the latent gap and the PPP real rate part (IRD, §1.-1130: +12.5 % against -0.2 % at Q40 under a nominal pin). All PERCENT.
+         + (AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1)) - (AU_PCM_F_L - AU_PCM_F_L(-1));
 
   // au_pac.mod:2648. A pure identity, RESIDUAL-FREE -- so Check H holds its history to its own
   // law, which is the acceptance test for the .m/.mod replication rule.

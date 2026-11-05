@@ -95,3 +95,41 @@ D3 scores the larger lobe, so the sign flipped. R0 and HY keep the class sign (�
 **For the principal (owed):**
 - **(i)** Rule the MCE dwelling cell a standing D3 row: pinned and disclosed as a two-lobed response whose early lobe is now the larger, under 0.1 %, with R0 and HY keeping the sign. Then land RX1 on RXL1's measurement (same model, same key) and do the post-landing regeneration.
 - **(ii)** Keep RX1 filed.
+
+## Addendum B (2026-11-05, ruling R411, register §1.-1133): RX1 LANDED on RXL2, with the D3 cell standing
+**The principal, on Addendum A's choice:** "(i)".
+
+**The landing** (`tools/rx_land2.sh`, `evidence/rx1_land2/`):
+- A fresh battery, because RXL1's PF and monetary reports had been overwritten by the revert.
+- Re-applied RX1 + R410; pilot ALL PASS; live joint **430466c6a0cb** (= RXL1's, 0 diff lines against the screened clone); Check RC PASS.
+- Battery **RXL2** (landing tier, key 7458ec6f): every D-row as RXL1's.
+
+**The D-rows:**
+- **D0 PASS in every regime.** The record's pinned MCE eps_g/AU_G row HEALED; lr_pin re-pinned with 0 open, 993 rows.
+- D1 PASS.
+- **D2 inside counts 20/21/19 → 16/19/18.** Two NEW beyond-2× cells, both MCE eps_s (the policy rate and unemployment), from the larger exchange-rate response. D2 is a disclosure ratchet, so these are re-pinned.
+- D2′ PASS.
+- **D3: the one KILL on RXL1 and RXL2 is MCE eps_tot_perm/dwelling_investment_pct, now STANDING by R411.**
+  - `--repin` also recorded, by the scoreboard's own standing rules: MCE eps_pQ_nm/gdp_pct (R77 lead lobe agrees, −0.022); R0 and HY eps_wdr/policy_rate_ann_pp (R50 lobe crossings, ±0.013); HY eps_tot_perm/policy_rate REGAINED.
+  - After the re-pin the scoreboard reads **EXIT CONDITION MET, D0–D5 PASS**.
+- D4 disclosed, anticipation PASS.
+- D5 PASS: W3e the standing miss; the control FIRES on plant 2.
+
+**Hand acts:**
+- **Check W:** drift captured (`evidence/rx1_land2/check_W_drift_before_refreeze.txt`); parity re-frozen with `--refreeze --register="§1.-1133 R411"`.
+- **Check V:** `au_s_mom` pinned ESTIMATED in provenance_pin.txt.
+- **PV-TAB:** `au_s_mom` classed ESTIMATED-AU in make_provenance_table.py (EST_NAMES); UNCLASSIFIED 44 = pin.
+- **Check U:** README §6.2 re-quoted. Business investment −0.3799 → −0.3932, GDP −0.2679 → −0.3181, parity-1 39.26 → 40.19 %.
+- **Check DN:** disclosures 3, 11, 12 and 18 re-quoted. Their claims changed: the monetary CPI trough is now INSIDE the RBA band in all three regimes (−0.138 / −0.148 / −0.145); monetary consumption is just outside the class band in R0 (−0.302); the 10-year rate is inside the class band in HY.
+- **Disclosures 14 and 47** rewritten; **disclosure 51** (RX1) added.
+- KL, DD-DESC, TT, S10T and RDP-H regenerated.
+- SEC and IOA PASS (sector probe re-run).
+- The landing examples re-run (`evidence/rx1_post/`).
+- The parameter count is unchanged at 786 (`au_s_mom` in, `au_lambda_ppp` out), so Check I needs nothing.
+- Amendment 63 written.
+
+**Owed (T3):**
+- the PHASE example set;
+- the full comparator re-run (the Glance page; MCE and HY on the exchange-rate arms);
+- the comparator's unpinned held-gap arms re-derived for momentum;
+- the paper prose (R404).
