@@ -60,3 +60,38 @@ RX1 is ready to land except for one control. The choices:
 - **(b)** Leave RX1 filed and keep the record.
 
 The measurement is complete either way. The landing chain is written, but without (a) the battery's PF leg would read the same VOID.
+
+## Addendum A (2026-11-05, ruling R410, register §1.-1132): the control re-taken, the landing battery RXL1, a D3 KILL; NOT LANDED
+**The re-take** (`tools/apply_R410.py`, PREREG Addendum A, fixed before the run). Plant 2 is row 7.5(i)'s superseded lead terminal `'flat'`, seeded from the T* control.
+- On the RX1 clone it reads **v2 3.01e-02**, against plant 1's 1.27e-03, so the control **FIRES** at the unchanged 3e-3 bar. The PF token reads **WALLS MISS**, as on the record (`evidence/r410/`).
+- No bar was moved.
+
+**Live landing** (`tools/rx_land.sh`, `evidence/rx1_land/`):
+- apply RX1 + R410; pilot ALL PASS; joint blob 430466c6a0cb, 0 diff lines against the screened clone;
+- Check RC PASS;
+- battery **RXL1** (landing tier, key eb902b82, 09:58–11:56, paging at swap 4.2–4.7 GB).
+
+**Every D-row read** (`evidence/rx1_land/RXL1_three_regime.txt`):
+- **D0 PASS: every LR wall passes in every regime.** The record had D0 OPEN on one pinned R96 row.
+- D1 PASS.
+- D2′ PASS (0 implausible).
+- **D3 FAIL (KILL): one newly lost sign.** MCE `eps_tot_perm/dwelling_investment_pct`, class AGREE−: +0.0686 at Q3, against the record's −0.0922 at Q10.
+- D4 ordering DISCLOSED, anticipation PASS.
+- D5 PASS (every open wall ratcheted).
+
+**The guard sweep: 30/43.** The 13 non-PASS are the post-landing regeneration set: Check W refreeze; Check U and V; PV-TAB; DN; KL; DD-DESC; TT; S10T; RDP-H; SCN (the landing examples); IOA and SEC (the sector probe).
+
+**The D3 cell, read.** The MCE response is two-lobed on both models:
+- the early positive lobe is +0.048 at Q2 on the record and +0.069 at Q3 on RX1;
+- the later negative lobe is −0.092 on the record and below 0.069 in magnitude on RX1 (the class table keeps no per-quarter path).
+
+D3 scores the larger lobe, so the sign flipped. R0 and HY keep the class sign (−0.073 and −0.072). Every value is under 0.1 %. `[inferred]` The shift is in the expected-inflation path the dwelling real rate reads (row DW1). Under RX1 the nominal rate moves with the inflation differential instead of closing a PPP gap, so the MCE disinflation that drove the negative lobe is smaller. Not traced.
+
+**Outcome.** A D3 kill is a battery kill, so **RX1 is NOT LANDED**.
+- The tracked tree was restored from HEAD.
+- The gitignored state was rebuilt at the record (`tools/rx_revert.sh`, `evidence/rx1_revert/`).
+- `auspac/ledger/RXL1.done` is kept as the record of the kill, as for BCUL1.
+
+**For the principal (owed):**
+- **(i)** Rule the MCE dwelling cell a standing D3 row: pinned and disclosed as a two-lobed response whose early lobe is now the larger, under 0.1 %, with R0 and HY keeping the sign. Then land RX1 on RXL1's measurement (same model, same key) and do the post-landing regeneration.
+- **(ii)** Keep RX1 filed.

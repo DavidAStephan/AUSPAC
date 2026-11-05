@@ -1,5 +1,5 @@
 #!/bin/zsh
-# rx_land.sh -- row RX1 LANDED PROVISIONAL on the live tree (ruling R409, register §1.-1131; PREREG_RX1.md), after the clone chain's Tier 0 bars PASS and
+# rx_land.sh -- row RX1 LANDED PROVISIONAL on the live tree (rulings R409/R410, register §1.-1131/-1132; PREREG_RX1.md + Addendum A), after the clone chain's Tier 0 bars PASS and
 # the row screen: apply, pilot, joint-vs-clone, export, recalibration + Check RC, one landing battery RXL1 (the fwv_land.sh recipe). Judge by tokens.
 set -u
 REPO=/Users/davidstephan/Documents/AUSPAC; P=$REPO/research/model_build/programmes/rba_exchange_rate_2026-11-05
@@ -10,6 +10,7 @@ cd $REPO
 git ls-files auspac/ledger | grep -q "$TAG" && stop "tag $TAG is used"; [ -f auspac/ledger/$TAG.done ] && stop "tag $TAG has a marker"
 say "RX LAND START $(date '+%m-%d %H:%M:%S') | record blob $(git hash-object auspac/model/consumption_joint.mod) | swap $(sysctl -n vm.swapusage)"
 python3 $P/tools/apply_RX1.py --root $REPO --live >> $LOG 2>&1 || stop "apply_RX1"
+python3 $P/tools/apply_R410.py --root $REPO --live >> $LOG 2>&1 || stop "apply_R410"   # R410 (§1.-1132): the W3E-R second plant
 git diff --stat >> $LOG
 $M -batch "run('auspac/run_pilot.m')" > $EV/live_pilot.log 2>&1
 grep -h "ROW RX1" $EV/live_pilot.log | cut -c1-220 >> $LOG

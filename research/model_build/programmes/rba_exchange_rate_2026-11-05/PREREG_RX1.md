@@ -70,3 +70,18 @@ The comparator objects:
 - Land provisionally under R409, then add the register entry, the disclosure, and a CURRENT STATE update.
 
 If any bar fails, nothing lands and the measurement is filed.
+
+## Addendum A (2026-11-05, ruling R410, register §1.-1132): the W3E-R planted control re-taken for RX1, fixed before the run
+**The principal, on FINDINGS §5:** "try a) first".
+
+**What failed.** The R365 plant (the UIP present value's old zero terminal pin in the T* permanent) read 1.27e-03 on the RX1 clone. That is below the wall's 3e-3 bar and only 6 % above the witness (1.20e-03), so no bar can separate them. **No bar is changed**: the 0.99288 bar, the witness bar of 3e-3 and the plant bar of 3e-3 (C-H12/R371/R407: the control's floor is the wall's own tolerance) all stay.
+
+**The re-take: a second planted defect of the same class** (a contaminated terminal on a forward object, which W3E-R exists to catch). This is row 7.5(i)'s superseded lead-auxiliary terminal `'flat'`, seeded from the CONTROL path. The pre-7.5(i) gate did exactly that, warm-starting each permanent from the grown control, and 7.5(i) recorded it as a real defect: "a permanent shock seeded from the no-shock path kept the no-shock policy gap (L86A W3e 0.387)".
+- The plant re-solves the T* permanent with `opt.leadterm = 'flat'` and `opt.guess` = the T* control.
+- **The planted control FIRES iff max(plant 1, plant 2) ≥ 3e-3.** Both are reported.
+- If plant 2's solve does not converge (relres ≥ 1e-10), it is reported as not solved and does not void the gate's other legs. The control then rests on plant 1 alone.
+- On the record, plant 1 already fires (9.64e-03), so the record's token is unchanged.
+
+**Bar for (a)** (fixed now): on the RX1 clone the planted control FIRES and the PF token reads WALLS MISS (W3e the standing miss), with every other leg as at the screen. Then land on `tools/rx_land.sh` (battery RXL1, every D-row read).
+- **Kills:** any wall, any D0 row new and outside the slow-mode family, and the screen's other legs.
+- **If plant 2 does not fire either,** (a) has failed: RX1 stays filed and this is reported.
