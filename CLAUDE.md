@@ -27,6 +27,11 @@ reference". Older register entries and research records say `dynare/…`: read t
 Dead dd experiments are in `archive/auspac_experiments/`; battery markers (`<TAG>.done`, `.blockcheck`) are in `auspac/ledger/`.
 
 > - **Model state:** `python3 auspac/aux/model_facts.py <name>` answers from the dd model (`--prod` for the frozen reference).
+> - **Testing a change, the default order (2026-11-05):** design iterations go through **Tier D first**, `DEV_SET="p=v,..."` or
+>   `DEV_PATCH=x.py` `zsh auspac/run_dev.sh <label>` (~2.5 min: R0 class panel + R0 LR against the live record, no clone/pilot/recalibration;
+>   `auspac/BATTERY_TIERS.md`, `research/model_build/programmes/dev_loop_2026-11-05/DESIGN.md`). Only a candidate that Tier D supports goes to the
+>   screen (`run_screen.sh` in a clone, ~30 min, the pilot and PF walls) and then the landing battery, once per batch. Tier D is R0-only and never
+>   re-estimates: forward-regime effects and re-estimated coefficients are seen at the screen. Run its null control after every landing.
 > - **Battery for a change:** `zsh auspac/run_mini.sh <TAG>` per row (R97), `zsh auspac/run_step_fast.sh <TAG>` per phase or
 >   landing, plus `zsh auspac/aux/run_guard_sweep.sh`. Judge a pilot by its log (`PILOT: ABORTED`), never by the tracked gate report.
 > - **Forecasting:** `auspac/FORECASTING_MODE.md` (R0, add-factored); **quarterly vintage update:** `auspac/QUARTERLY_UPDATE_PROCEDURE.md`.
