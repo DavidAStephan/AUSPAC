@@ -133,3 +133,37 @@ D3 scores the larger lobe, so the sign flipped. R0 and HY keep the class sign (�
 - the full comparator re-run (the Glance page; MCE and HY on the exchange-rate arms);
 - the comparator's unpinned held-gap arms re-derived for momentum;
 - the paper prose (R404).
+
+## Addendum C (2026-11-05): the exchange-rate CPI pass-through and the small cost push, diagnosed on the RX1 record (no model change)
+Evidence: `evidence/glance_reread/` (`fam_new.txt`, `pt_cp_decomp.txt`, `pc_erpt_t0.txt`); tools `pt_cp_decomp.py` (comparator dumps, R0) and `pc_erpt_t0.py` (history).
+
+**1. Exchange-rate CPI pass-through (FR-BDF 2026 arm, 4.2×).**
+- **The border stage is in line.** Import prices fall −5.7 % on impact and −7.1 % by Q3, about 0.7 of the 10 % (RBA Bulletin 2011: about 0.8).
+- **The consumer stage is too deep and too fast.**
+  - The CPI level falls −1.9 % by Q5 and −2.6 % by Q9, against the RBA's about −1 % over up to three years.
+  - Year-ended CPI at the peak (Q5, −1.47 pp) is core −1.17, food −0.18 and energy −0.10.
+  - Core is the consumption deflator. Its import leg (−0.42 at impact) is repeated by the ported persistence 0.661. Value-added prices add −0.33 and −0.27 a quarter, because the rule is off and GDP falls 2 %.
+- **On the dd history** (Newey–West):
+  - The consumption-deflator law's import weight relative to value added is **0.207 (se 0.088), equal to the ported 0.216 (t −0.1)**.
+  - But both cost legs are small: VA +0.095 and imports +0.032 a quarter, with an own lag of 0.29 and a constant carrying about 58 % of mean inflation.
+  - The reduced-form consumer pass-through on E_L is **0.049 (se 0.025)** per unit.
+- **So the excess comes from the law's FORM, not from the import weight.** The model passes both cost legs through fully and fast, with no anchor share, while the data's consumer inflation is largely anchored. This confirms §4 4.8's diagnosis (front-loaded, and the data dispute the level), now on the dd model's own data.
+- **A remedy is a specification row, not a parameter.** An anchored law, `PI_C = ρ·PI_C(−1) + a·AU_PIBAR + (1−ρ−a)·[cost legs] + ECM`, keeps level homogeneity through the ECM, with a ≈ 0.6 on the history.
+  - ⚠ It would also weaken the VA → CPI pass-through. The cost-push CPI response is already half FR-BDF's (+0.59 against +1.26 pp), so that would widen the cost-push gap.
+
+**2. The small cost push (ECB-BASE D.9 arm, GDP 0.26×).**
+- **The trade channel now matches ECB-BASE.** ECB-BASE's own nominal rate depreciates (−0.59 %) and its exports rise (+0.11). AUSPAC depreciates +0.78 % on impact with the real rate about flat, and exports rise +0.03.
+- **Before RX1 the 0.82× came from exports falling the wrong way.**
+- **What is small is domestic demand:**
+  - real disposable income −0.002 % and the real wage −0.007 (wage inflation +0.08 the next quarter catches up with CPI);
+  - consumption −0.07 against −0.21;
+  - the policy rate +0.036 %/q at its peak (+0.14 pp annualised) against ECB-BASE's +0.37, and the 10-year rate about 0 against +0.10;
+  - investment −0.10 to −0.15 against −0.53.
+- **The causes sit in ruled parts of the model:**
+  - consumer prices pass the VA shock through only 0.26 on impact;
+  - wages index to CPI;
+  - the policy rule's smoothing is R384's.
+- None is an exchange-rate property; RX1 only exposed them.
+- The FR-BDF arm (NEER pinned, rule off) is GDP −0.21 against −0.47: exports −0.38 against −0.92 (AUSPAC's real appreciation is transitory) and dwelling investment −0.04 against −0.76.
+
+**Nothing is changed by this addendum.**
