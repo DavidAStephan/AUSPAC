@@ -2,9 +2,12 @@
 """divergence_read.py -- programme IRD step 1 (register §1.-1130): every Glance panel (glance_irfs.json, R0) against the paper's lead variant, by peak
 (largest |value| within the figure's horizon). Writes evidence/divergence.txt (one line per panel) and prints the family x variable aggregation.
 Flags: SIGN (ratio < 0), >2x, <0.5x. A ratio is a COMPARATOR reading (bands are warnings), never a landing criterion."""
-import json, numpy as np, pathlib, collections
+import json, numpy as np, pathlib, collections, sys
 H = pathlib.Path(__file__).resolve().parents[1]; G = H.parents[2]/'comparators'/'comparator_overlays_2026-09-29'/'glance_irfs.json'
-d = json.load(open(G)); out = open(H/'evidence'/'divergence.txt', 'w'); agg = collections.defaultdict(list)
+# programme RX follow-up (2026-11-05): --glance <json> --out <txt> score another Glance export (e.g. an R0-only re-run on a new record); defaults unchanged
+if '--glance' in sys.argv: G = pathlib.Path(sys.argv[sys.argv.index('--glance') + 1])
+OUTF = pathlib.Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else H/'evidence'/'divergence.txt'
+d = json.load(open(G)); out = open(OUTF, 'w'); agg = collections.defaultdict(list)
 print('model', d['model'], file=out)
 for f in d['figures']:
     for p in f['panels']:
