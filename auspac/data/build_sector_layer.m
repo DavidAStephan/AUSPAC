@@ -57,19 +57,15 @@ assert(all(wedge(okw)./dbase.AU_YER.data(okw) > 0.02 & wedge(okw)./dbase.AU_YER.
 % ===================================================================================== STAGE M2 (register 1.-511): THE EXACT NOMINAL LAYER
 % History of every M2 identity, computed with the SAME formulas as simulation/identities/model.inc (they are residual-free, so the pilot gate's
 % replication wall checks this file against that one). ⛔ Sector PRICES are the model's own deflator laws (principal's decision 2): the ABS
-% publishes no quarterly current-price industry VA. The price indices are re-based to the ABS REFERENCE YEAR, which is FOUND, not typed:
-% chain-volume components add up exactly in the reference year, so it is the July-June year minimising |GDP - GVA - TLS - SD|.
-gp = abs(P.q_gdp - P.q_gva - P.q_tls - P.q_sd) ./ P.q_gdp; best = Inf; ry = NaN;
-for y = min(2015, year(pd(end)) - 1):year(pd(end))   % E1 (register 1.-715): the floor moves only when the data end before 2016
-    w = (pd >= datetime(y-1, 7, 1)) & (pd <= datetime(y, 6, 30));
-    % A2 (register 1.-715, the principal's ruling): under AUSPAC_DATA_END the LATEST complete July-June year, the year a real-time ABS vintage
-    % would be referenced to (the final vintage's 2025-26 reference is invisible to a truncated build); unset = the minimum-gap rule, unchanged.
-    if sum(w) == 4 && all(isfinite(gp(w))) && (mean(gp(w)) < best || isfinite(auspac_data_end())), best = mean(gp(w)); ry = y; end
-end
-assert(isfinite(ry), 'build_sector_layer M2: no complete July-June year found in the panel');
+% publishes no quarterly current-price industry VA. The price indices are re-based to the ABS REFERENCE YEAR, which is FOUND, not typed: the year the
+% ABS IPDs average 100 (ROW IS1 (programme IS, register §1.-1139), auspac_ref_year.m; A2 kept under AUSPAC_DATA_END). [superseded 2026-11-06, ROW IS1] the July-June year
+% minimising |GDP - GVA - TLS - SD|: chain volumes also add up exactly in the years AFTER the reference year, so it chose 2025-26 on rounding.
+gp = abs(P.q_gdp - P.q_gva - P.q_tls - P.q_sd) ./ P.q_gdp;
+[ry, ryhow] = auspac_ref_year(pd, gp);
+best = mean(gp((pd >= datetime(ry-1, 7, 1)) & (pd <= datetime(ry, 6, 30))));
 refq = string(year(pd((pd >= datetime(ry-1, 7, 1)) & (pd <= datetime(ry, 6, 30))))) + "Q" + string(quarter(pd((pd >= datetime(ry-1, 7, 1)) & (pd <= datetime(ry, 6, 30)))));
 rw = ismember(dq, refq); assert(sum(rw) == 4, 'build_sector_layer M2: the reference year is not inside dbase');
-fprintf('build_sector_layer M2: ABS reference year FOUND = %d-%02d (mean additivity gap %.2e of GDP); price indices re-based to 1 over it\n', ry-1, mod(ry,100), best);
+fprintf('build_sector_layer M2: ABS reference year FOUND = %d-%02d by %s (mean additivity gap %.2e of GDP); price indices re-based to 1 over it\n', ry-1, mod(ry,100), ryhow, best);   % ROW IS1 (programme IS, register §1.-1139)
 piss = pprod('pi_ss_au'); ptr = nan(n, 1); ptr(1) = 0; tdev = g('AU_PITAR_DEV');
 for t = 2:n, ptr(t) = ptr(t-1) + piss + tdev(t); end
 dbase.AU_PTREND_L = dseries(ptr, d0, 'AU_PTREND_L');
@@ -195,7 +191,8 @@ fprintf('build_sector_layer IG5 at %s: employment (m)  mining %.3f | non-market 
 % (a) the identities block's PARAMETER FILES, GENERATED from the bridge (never typed): aggregate() reads simulation/identities/parameters.inc
 %     and parameter-values.inc like any cherrypicked block's. pilot_gate WALL 13 asserts the compiled values equal tls_weights().
 tw = tls_weights();
-TP = {'au_tlsp_c', tw.c; 'au_tlsp_ibx', tw.ibx; 'au_tlsp_ih', tw.ih; 'au_tlsp_gc', tw.gc; 'au_tlsp_gi', tw.gi; 'au_tlsp_x', tw.x; 'au_tlsp_inv', tw.inv};
+TP = {'au_tlsp_cnr', tw.cnr; 'au_tlsp_crent', tw.crent; 'au_tlsp_ibx', tw.ibx;   % ROW IS7 (programme IS batch C, ruling R416, register §1.-1142; review M4)
+      'au_tlsp_ih', tw.ih; 'au_tlsp_gc', tw.gc; 'au_tlsp_gi', tw.gi; 'au_tlsp_x', tw.x; 'au_tlsp_inv', tw.inv};
 % ROW IG3 (register 1.-545): AU_Q_M's effective-labour leg au_x_qm_leff was declared in this model ONLY through the export block (its target read it);
 % the export split took the mining leg out of that target, so the identities block declares the parameter itself -- READ, 1 - kappa_qk_m, as exports.m sets it.
 TP = [TP; {'au_x_qm_leff', 1 - pprod('kappa_qk_m')}];
@@ -252,12 +249,14 @@ fp = fopen(fullfile(idd, 'parameters.inc'), 'w'); fprintf(fp, 'parameters %s ;\n
 fv = fopen(fullfile(idd, 'parameter-values.inc'), 'w'); for k = 1:size(TP, 1), fprintf(fv, '%s = %.16g;\n', TP{k, 1}, TP{k, 2}); end; fclose(fv);
 % (b) the histories, by the SAME formulas as simulation/identities/model.inc (all residual-free; law = history, trap 2)
 ivl = g('AU_IV_L'); ygdp = g('AU_YER');
-dem = tw.c*g('AU_HH_COR') + tw.ibx*g('AU_IB') + tw.ih*g('AU_IH') + tw.gc*g('AU_G') + tw.gi*g('AU_IG') + tw.x*g('AU_X') + tw.inv*ivl;
+crs = crk ./ g('AU_HH_COR');   % ROW IS7 (programme IS batch C, ruling R416, register §1.-1142; review M4): the rent share of consumption (real), also used for the nominal leg
+i0s = find(isfinite(crs), 1); crs(1:i0s-1) = crs(i0s);   % AU_C_RENT_K has no 1993Q1: its first finite share carried back, so AU_TLS keeps its span (PREREG_ISB Addendum F)
+dem = tw.cnr*g('AU_HH_COR').*(1 - crs) + tw.crent*g('AU_HH_COR').*crs + tw.ibx*g('AU_IB') + tw.ih*g('AU_IH') + tw.gc*g('AU_G') + tw.gi*g('AU_IG') + tw.x*g('AU_X') + tw.inv*ivl;
 qtls = col('q_tls'); xr = qtls ./ dem;
 dbase.AU_XR_TLS = dseries(xr, d0, 'AU_XR_TLS');
 tls = xr .* dem; sd = wedge - tls;
 dbase.AU_TLS = dseries(tls, d0, 'AU_TLS'); dbase.AU_SD = dseries(sd, d0, 'AU_SD'); dbase.AU_SD_GDP = dseries(100*sd ./ ygdp, d0, 'AU_SD_GDP');
-tlsn = xr .* (tw.c*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp));
+tlsn = xr .* ((tw.cnr*(1 - crs) + tw.crent*crs).*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp));
 dbase.AU_TLS_N = dseries(tlsn, d0, 'AU_TLS_N'); dbase.AU_SD_N = dseries(yen - gvan - tlsn, d0, 'AU_SD_N');
 % ROW IOC2 (R397, register §1.-1101): on history the share IS the data discrepancy, so AU_VN_NM's residual form returns the data and the margin is 0.
 dbase.AU_SDN_S = dseries((yen - gvan - tlsn) ./ yen, d0, 'AU_SDN_S'); dbase.AU_VN_NM_H = dseries(VN(:, 2), d0, 'AU_VN_NM_H'); dbase.AU_MARGIN_NM = dseries(zeros(size(yen)), d0, 'AU_MARGIN_NM');
@@ -286,9 +285,9 @@ assert(sum(okT) >= auspac_min_obs(100), 'build_sector_layer IG0: only %d finite 
 assert(all(tls(okT) ./ ygdp(okT) > 0.03 & tls(okT) ./ ygdp(okT) < 0.10), 'build_sector_layer IG0: taxes less subsidies outside 3..10 %% of GDP somewhere -- units or the wrong column');
 assert(max(abs(tls(okT) - qtls(okT))) < 1e-9*max(qtls(okT)), 'build_sector_layer IG0: the AU_TLS law does not reproduce the ABS series it was inverted from');
 assert(max(abs(yen(iT) - gdpi(iT) - (yen(iT) - gvan(iT) - tlsn(iT)))) < 1e-9*yen(iT), 'build_sector_layer IG0: GDP(I) + SD_N ~= GDP(E) -- the income account does not close');
-fprintf(['build_sector_layer IG0 at %s: TLS %.3f %% of GDP (tax ratio AU_XR_TLS %.4f; IO weights c %.4f ibx %.4f ih %.4f gc %.4f gi %.4f x %.4f inv %.4f)\n' ...
+fprintf(['build_sector_layer IG0 at %s: TLS %.3f %% of GDP (tax ratio AU_XR_TLS %.4f; IO weights cnr %.4f crent %.4f ibx %.4f ih %.4f gc %.4f gi %.4f x %.4f inv %.4f)\n' ...
          '  discrepancy AU_SD %.3f $bn = %.3f %% of GDP (history range %.2f .. %.2f %%); nominal SD_N %.3f %% of GDP(E); GOS share of nominal GVA %.3f\n'], ...
-        char(dbase.dates(iT)), 100*tls(iT)/ygdp(iT), xr(iT), tw.c, tw.ibx, tw.ih, tw.gc, tw.gi, tw.x, tw.inv, sd(iT), 100*sd(iT)/ygdp(iT), ...
+        char(dbase.dates(iT)), 100*tls(iT)/ygdp(iT), xr(iT), tw.cnr, tw.crent, tw.ibx, tw.ih, tw.gc, tw.gi, tw.x, tw.inv, sd(iT), 100*sd(iT)/ygdp(iT), ...
         100*min(sd(okT)./ygdp(okT)), 100*max(sd(okT)./ygdp(okT)), 100*(yen(iT) - gvan(iT) - tlsn(iT))/yen(iT), (gm(iT) + gnm(iT) + gnk(iT) + VN(iT, 4) + gag(iT))/gvan(iT));
 
 % ⭐ CONTROL SP.N1-P1(b)/(c) (R352, register §1.-1043; PREREG_SP_NK.md): the sector gaps now carry the measured cycle, the add-factors the trend, and the ADDING-UP is untouched. (b) |YER - TLS - SD - sum_k Q_k|/YER <= 1e-12 on

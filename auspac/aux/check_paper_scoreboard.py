@@ -13,7 +13,9 @@ def newest_landing():
     best = None
     for f in glob.glob(os.path.join(REPO, 'auspac', 'ledger', '*L[0-9].done')):
         t = open(f, encoding='utf-8', errors='replace').read()
-        if 'THREE-REGIME SCOREBOARD: NO KILL' in t and (best is None or os.path.getmtime(f) > os.path.getmtime(best)): best = f
+        # R417 session (register §1.-1144): a landing reads NO KILL *or* EXIT CONDITION MET (D0-D5 PASS, the stronger verdict); the first form alone
+        # skipped ISDL1 and cited ISCL1 as the newest record. [superseded 2026-11-07] 'THREE-REGIME SCOREBOARD: NO KILL' only.
+        if re.search(r'THREE-REGIME SCOREBOARD: (NO KILL|EXIT CONDITION MET)', t) and (best is None or os.path.getmtime(f) > os.path.getmtime(best)): best = f
     return best
 def word(n): return ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] if n < 10 else str(n)
 def rows(done):

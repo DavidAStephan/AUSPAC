@@ -97,6 +97,7 @@ dbase{'res_AU_S_GAP'}  = [];
 dbase{'res_AU_W'}      = [];
 dbase{'res_AU_X_NR'}   = [];   % ROW IG3 (register 1.-545)
 dbase{'res_AU_X_RES'}  = [];
+dbase{'res_AU_X_AG'}   = [];   % ROW FS3 (R414, register §1.-1136): the farm export host's residual, solved by the inversion
 dbase{'res_AU_M'}      = [];
 dbase{'res_AU_G'}      = [];
 dbase{'res_AU_U_GAP'}  = [];
@@ -507,38 +508,45 @@ else
     assert(residuals.res_AU_KH.nobs == ks7_n && residuals.res_AU_KB_NM.nobs == ks7_n, 'pilot_gate WALL 7 (SP.KS): res_AU_KH / res_AU_KB_NM are not on the same dates as res_AU_KB');
     ks7_rB = residuals.res_AU_KB.data; ks7_rH = residuals.res_AU_KH.data; ks7_rN = residuals.res_AU_KB_NM.data;
     ks7_fin = isfinite(ks7_rB) & isfinite(ks7_rH) & isfinite(ks7_rN);
-    ks7_KB = dbase.AU_KB.data; ks7_KH = dbase.AU_KH.data; ks7_KN = dbase.AU_KB_NM.data; ks7_KM = ks7_KB - ks7_KN;
+    ks7_KB = dbase.AU_KB.data; ks7_KH = dbase.AU_KH.data; ks7_KN = dbase.AU_KB_NM.data; ks7_KA = dbase.AU_KB_AG.data; ks7_KM = ks7_KB - ks7_KN - ks7_KA;   % ROW M2(a) (R418, register §1.-1146): AU_KB = KB_NM + KM + the farm stock
+    ks7_rA = residuals.res_AU_KB_AG.data;   % ROW M2(a) (R418, register §1.-1146)
     ks7_C = readtable(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'market_sector_capital.csv'));
     [ks7_fb, ks7_bi] = ismember(string(ks7_C.year) + "Q2", ks7_q);
     ks7_fb = ks7_fb & isfinite(ks7_C.k_market) & isfinite(ks7_C.k_nonmining_market) & isfinite(ks7_C.k_dwellings) & isfinite(ks7_C.k_mining);
     ks7_bi = ks7_bi(ks7_fb); ks7_Cb = ks7_C(ks7_fb, :);
+    % ROW M2(a) (R418, register §1.-1146): the farm net capital stock (ABS 5204 T63, data/farm_gfcf_q.csv) at each June; KB_NM's benchmark is k_nonmining_market MINUS it
+    ks7_F = readtable(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'farm_gfcf_q.csv'), 'CommentStyle', '#', 'TextType', 'string');
+    ks7_Fj = isfinite(double(ks7_F.k_ag_june)); ks7_Fy = str2double(extractBefore(ks7_F.TIME_PERIOD(ks7_Fj), 5)); ks7_Fv = double(ks7_F.k_ag_june(ks7_Fj));
+    [ks7_Fin, ks7_Floc] = ismember(ks7_Cb.year, ks7_Fy); assert(all(ks7_Fin), 'pilot_gate WALL 7 (ROW M2(a) (R418, register §1.-1146)): a June benchmark year has no farm stock');
+    ks7_kag = ks7_Fv(ks7_Floc);
     assert(numel(ks7_bi) >= 25 && all(diff(ks7_bi) > 0), 'pilot_gate WALL 7 (SP.KS): fewer than 25 June benchmarks inside the database (%d)', numel(ks7_bi));
     % (c) June levels = ABS
     assert(all(isfinite(ks7_KN(ks7_bi))) && all(isfinite(ks7_KH(ks7_bi))) && all(isfinite(ks7_KB(ks7_bi))), 'pilot_gate WALL 7 (SP.KS): a stock is not finite at a June benchmark');
-    ks7_lv = [max(abs(ks7_KN(ks7_bi) - ks7_Cb.k_nonmining_market/1000)), max(abs(ks7_KH(ks7_bi) - ks7_Cb.k_dwellings/1000)), ...
-              max(abs(ks7_KB(ks7_bi) - ks7_Cb.k_market/1000)), max(abs(ks7_KM(ks7_bi) - ks7_Cb.k_mining/1000))];
+    ks7_lv = [max(abs(ks7_KN(ks7_bi) - (ks7_Cb.k_nonmining_market - ks7_kag)/1000)), max(abs(ks7_KH(ks7_bi) - ks7_Cb.k_dwellings/1000)), ...
+              max(abs(ks7_KB(ks7_bi) - ks7_Cb.k_market/1000)), max(abs(ks7_KM(ks7_bi) - ks7_Cb.k_mining/1000)), max(abs(ks7_KA(ks7_bi) - ks7_kag/1000))];   % ROW M2(a) (R418, register §1.-1146): KB_NM ex-farm; + the farm stock
     ks7_okc = all(ks7_lv < 1e-9);
-    frep('       (c) June levels = ABS 5204 at %d benchmarks: max|KB_NM %.2e  KH %.2e  KB(k_market) %.2e  KM(KB-KB_NM vs k_mining) %.2e| (wall 1e-9 $bn) : %s\n', numel(ks7_bi), ks7_lv, string(ks7_okc));
+    frep('       (c) June levels = ABS 5204 at %d benchmarks: max|KB_NM %.2e  KH %.2e  KB(k_market) %.2e  KM(KB-KB_NM-KB_AG vs k_mining) %.2e  KB_AG(farm) %.2e| (wall 1e-9 $bn) : %s\n', numel(ks7_bi), ks7_lv, string(ks7_okc));
     % (a) the post-benchmark window is the law itself, bar the mining wedge
     ks7_post = ks7_fin & (ks7_ix > max(ks7_bi)); assert(any(ks7_post), 'pilot_gate WALL 7 (SP.KS): no residual quarter after the last June benchmark');
     ks7_dk = pval('au_delta_k'); ks7_dm = pval('au_delta_k_m');
-    ks7_a = [max(abs(ks7_rN(ks7_post))), max(abs(ks7_rH(ks7_post))), max(abs(ks7_rB(ks7_post)))];   % ROW RV2.3: res_AU_KB is the two-stock identity's residual
-    ks7_oka = all(ks7_a(1:2) < 1e-9) && ks7_a(3) < 1e-6;
-    frep('       (a) after the last benchmark %s..%s (%d q): max|res_AU_KB_NM| %.2e  max|res_AU_KH| %.2e  max|res_AU_KB| (RV2.3 identity, wall 1e-6) %.2e (walls 1e-9 / 1e-6) : %s\n', ...
+    ks7_a = [max(abs(ks7_rN(ks7_post))), max(abs(ks7_rH(ks7_post))), max(abs(ks7_rB(ks7_post))), max(abs(ks7_rA(ks7_post)))];   % ROW RV2.3: res_AU_KB is the stock identity's residual; ROW M2(a) (R418, register §1.-1146): + res_AU_KB_AG
+    ks7_oka = all(ks7_a([1 2 4]) < 1e-9) && ks7_a(3) < 1e-6;
+    frep('       (a) after the last benchmark %s..%s (%d q): max|res_AU_KB_NM| %.2e  max|res_AU_KH| %.2e  max|res_AU_KB| (RV2.3 identity, wall 1e-6) %.2e  max|res_AU_KB_AG| %.2e (walls 1e-9 / 1e-6) : %s\n', ...
          char(ks7_q(min(ks7_ix(ks7_post)))), char(ks7_q(max(ks7_ix(ks7_post)))), nnz(ks7_post), ks7_a, string(ks7_oka));
     % (b) a pure depreciation wedge inside every June year
-    ks7_sp = zeros(1, 3); ks7_ny = 0;
+    ks7_sp = zeros(1, 4); ks7_ny = 0;
     for ks7_j = 2:numel(ks7_bi)
         if ks7_bi(ks7_j) - ks7_bi(ks7_j-1) ~= 4, continue; end
         ks7_s = ks7_fin & ks7_ix >= ks7_bi(ks7_j-1) + 1 & ks7_ix <= ks7_bi(ks7_j);
         if nnz(ks7_s) < 2, continue; end
         ks7_lg = ks7_ix(ks7_s) - 1;
         ks7_wN = ks7_rN(ks7_s) ./ ks7_KN(ks7_lg); ks7_wH = ks7_rH(ks7_s) ./ ks7_KH(ks7_lg); ks7_wM = ks7_rB(ks7_s) ./ ks7_KB(ks7_lg);   % ROW RV2.3: the identity residual per KB(-1) -- ~0, so its spread is ~0
-        ks7_sp = max(ks7_sp, [max(ks7_wN) - min(ks7_wN), max(ks7_wH) - min(ks7_wH), max(ks7_wM) - min(ks7_wM)]); ks7_ny = ks7_ny + 1;
+        ks7_wA = ks7_rA(ks7_s) ./ ks7_KA(ks7_lg);   % ROW M2(a) (R418, register §1.-1146)
+        ks7_sp = max(ks7_sp, [max(ks7_wN) - min(ks7_wN), max(ks7_wH) - min(ks7_wH), max(ks7_wM) - min(ks7_wM), max(ks7_wA) - min(ks7_wA)]); ks7_ny = ks7_ny + 1;
     end
     assert(ks7_ny >= 20, 'pilot_gate WALL 7 (SP.KS): only %d June years inside the residual window', ks7_ny);
     ks7_okb = all(ks7_sp < 1e-9);
-    frep('       (b) pure depreciation wedge inside %d June years: max within-year spread of res/K(-1): KB_NM %.2e  KH %.2e  res_AU_KB per KB(-1) (RV2.3 identity) %.2e (wall 1e-9) : %s\n', ks7_ny, ks7_sp, string(ks7_okb));
+    frep('       (b) pure depreciation wedge inside %d June years: max within-year spread of res/K(-1): KB_NM %.2e  KH %.2e  res_AU_KB per KB(-1) (RV2.3 identity) %.2e  KB_AG %.2e (wall 1e-9) : %s\n', ks7_ny, ks7_sp, string(ks7_okb));
     ok7 = ks7_okc && ks7_oka && ks7_okb;
 end
 % NEGATIVE CONTROL: what the same residual would be if the depreciation rate were
@@ -733,7 +741,7 @@ if ~ok12 || ~(ctrl12 > 1e-12), allpass = false; end
 % seven au_tlsp_* equal a fresh tls_weights() call, so a stale generated file (or a hand edit of it) cannot reach a battery.
 % ⚠ The printed csv carries 6 decimals, so equality is to %.16g of the SAME parsed number, not to the Table 4/5 arithmetic.
 frep('\nWALL 13 the identities block''s au_tlsp_* are the bridge''s tlsp_* rows (ROW IG0):\n');
-tw13 = tls_weights(); f13 = {'c','ibx','ih','gc','gi','x','inv'}; ok13 = true;
+tw13 = tls_weights(); f13 = {'cnr','crent','ibx','ih','gc','gi','x','inv'}; ok13 = true;
 for k13 = 1:numel(f13)
     pn = ['au_tlsp_' f13{k13}]; i13 = find(strcmp(M_.param_names, pn), 1);
     if isempty(i13), frep('        %-12s ABSENT from the compiled model\n', pn); ok13 = false; continue, end
@@ -741,7 +749,7 @@ for k13 = 1:numel(f13)
     frep('        %-12s compiled %.10f  bridge %.10f  |diff| %.1e\n', pn, M_.params(i13), tw13.(f13{k13}), d13);
     if ~(d13 < 1e-12), ok13 = false; end
 end
-frep('WALL 13 the seven purchasers''-price tax contents reached the compiled model unchanged : %s\n', string(ok13));
+frep('WALL 13 the eight purchasers''-price tax contents reached the compiled model unchanged : %s\n', string(ok13));
 if ~ok13, allpass = false; end
 
 

@@ -55,7 +55,7 @@ is certified by the landing battery whose scoreboard Table~\ref{tab:properties_d
 its amendments are
 \texttt{research/model\_build/programmes/dd\_form\_production\_workflow\_2026-09-25/PRODUCTION\_READY\_DECLARATION\_v3.md}; the
 declaration was taken under ruling R100 and the present record's last rows under rulings R300 to R303.  The scoreboard is
-\texttt{auspac/ledger/FWVL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
+\texttt{auspac/ledger/ISDL1.done}, recomputed from the battery's reports by \texttt{auspac/aux/check\_three\_regime.py}.}
 
 \begin{table}[htbp]
 \centering
@@ -68,11 +68,11 @@ declaration was taken under ruling R100 and the present record's last rows under
 \midrule
 D0 exact: population, participation, hours, NAIRU and efficiency (LR1, LR2) & pass & pass & pass \\[0.2em]
 D0 exact: permanent inflation-target shift (LR4) & pass & pass & pass \\[0.2em]
-D0 exact: temporary shocks (LR3) & pass & 1 slow-mode row & pass \\[0.2em]
+D0 exact: temporary shocks (LR3) & pass & pass & pass \\[0.2em]
 D1 the standard shock set solves & pass & pass & pass \\[0.2em]
-D2 banded cells inside the class band (a disclosure) & 20 of 40 & 21 of 40 & 19 of 40 \\[0.2em]
+D2 banded cells inside the class band (a disclosure) & 20 of 40 & 20 of 40 & 20 of 40 \\[0.2em]
 D2$'$ no implausible magnitude & none & none & none \\[0.2em]
-D3 class-consensus signs (169 of 174 tests agree) & 0 standing & 3 standing & 2 standing \\[0.2em]
+D3 class-consensus signs (166 of 174 tests agree) & 1 standing & 5 standing & 2 standing \\[0.2em]
 D4 anticipation (ten-year and exchange-rate impacts fall with the announcement horizon) & -- & pass & not measured \\[0.2em]
 D5 correctness walls (solver, identities, exchange-rate sign and phase, balanced growth) & pass & pass & pass \\
 \bottomrule
@@ -86,8 +86,8 @@ disagreements that stand on every regime's ratchet; none was newly lost.  Apart 
 Two lines of the scoreboard are disclosures rather than tests.  The D2 inside count is a ratchet that records class conformance; a cell
 outside its band obliges a re-check and a stated mechanism, not a retune, and every outside cell in the record carries one.  D4's
 regime-ordering clause is also a disclosure, because the class itself is split on it (Section~\ref{sec:properties:monetary}).  The
-plausibility screen D2$'$ flags no cell on this record (MCE consumption after a permanent commodity-price rise, the cell it last
-flagged, is $0.52$ per cent against a ceiling of $0.72$; disclosure 4).  On this record the model is deployment-ready for scenario work in all three regimes, with the standing disclosures that
+plausibility screen D2$'$ flags no cell on this record: MCE consumption after a permanent commodity-price rise is $0.62$ per cent,
+inside its one-sided band (at least $0.24$) and under the screen's ceiling of three times that edge ($0.72$); it was $0.76$ on the two records before, flagged and disclosed (disclosures 54--56).  On this record the model is deployment-ready for scenario work in all three regimes, with the standing disclosures that
 every scenario report prints (\texttt{auspac/scenario/DISCLOSURES.txt}, cited below by line number).  Appendix~\ref{app:record} lists
 the model's dimensions and the coefficients it estimates on its own history.
 
@@ -175,15 +175,15 @@ that agents' beliefs see the same rate path.
 \toprule
 \textbf{Variable} & \textbf{Class band} & \textbf{R0} & \textbf{MCE} & \textbf{HY} \\
 \midrule
-GDP (\%) & $[-0.68, -0.147]$ & $-0.32$ (Q9) & $-0.32$ (Q8) & $-0.35$ (Q9) \\
-Consumption (\%) & $[-0.30, -0.12]$ & $-0.30$ (Q14) & $-0.37$ (Q13) & $-0.33$ (Q15) \\
-Business investment (\%) & $[-3.3, -0.67]$ & $-0.87$ (Q9) & $-0.39$ (Q8) & $-0.88$ (Q9) \\
-Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.79$ (Q8) & $-0.75$ (Q7) & $-0.79$ (Q8) \\
-Exports (\%) & $[-0.95, -0.16]$ & $-0.27$ (Q9) & $-0.29$ (Q8) & $-0.31$ (Q8) \\
-Imports (\%) & $[-1.52, -0.25]$ & $-0.33$ (Q12) & $-0.27$ (Q10) & $-0.33$ (Q12) \\
-Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.08$ (Q8) & $+0.14$ (Q5) & $+0.09$ (Q8) \\
-CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.14$ (Q7) & $-0.15$ (Q6) & $-0.15$ (Q7) \\
-Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.58$ (Q6) & $-0.61$ (Q5) & $-0.65$ (Q5) \\
+GDP (\%) & $[-0.68, -0.147]$ & $-0.30$ (Q9) & $-0.30$ (Q8) & $-0.33$ (Q9) \\
+Consumption (\%) & $[-0.30, -0.12]$ & $-0.29$ (Q14) & $-0.36$ (Q13) & $-0.31$ (Q15) \\
+Business investment (\%) & $[-3.3, -0.67]$ & $-0.83$ (Q10) & $-0.37$ (Q8) & $-0.84$ (Q9) \\
+Dwelling investment (\%) & $[-2.5, -0.64]$ & $-0.78$ (Q8) & $-0.74$ (Q7) & $-0.78$ (Q8) \\
+Exports (\%) & $[-0.95, -0.16]$ & $-0.24$ (Q9) & $-0.26$ (Q8) & $-0.27$ (Q8) \\
+Imports (\%) & $[-1.52, -0.25]$ & $-0.32$ (Q11) & $-0.26$ (Q9) & $-0.32$ (Q11) \\
+Unemployment rate (pp) & $[0.11, 0.22]$ & $+0.07$ (Q8) & $+0.13$ (Q5) & $+0.08$ (Q8) \\
+CPI inflation, year-ended (pp) & $[-0.157, -0.054]$ & $-0.13$ (Q7) & $-0.14$ (Q6) & $-0.14$ (Q7) \\
+Real exchange rate (\%, $-$ = appreciation) & $[-2.4, -0.4]$ & $-0.58$ (Q6) & $-0.62$ (Q5) & $-0.66$ (Q5) \\
 Ten-year rate (pp ann.) & $[0.108, 0.275]$ & $+0.21$ (Q2) & $+0.25$ (Q1) & $+0.27$ (Q1) \\
 \bottomrule
 \end{tabular}

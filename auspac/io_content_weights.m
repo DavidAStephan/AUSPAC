@@ -17,7 +17,7 @@ function w = io_content_weights()
 % volumes; the level difference is absorbed by the ratios AU_XR_M / AU_XR_AG, exactly as AU_XR_TLS absorbs it for taxes.
 f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'data', 'io_bridge_coefficients.csv');
 L = splitlines(string(fileread(f)));   % parsed by line: the description field carries commas, so no table reader
-map = {'c', '_c'; 'ibx', '_ibx'; 'ih', '_ih_io'; 'gc', '_g'; 'gi', '_gi_io'; 'xnr', '_xnr'; 'xres', '_xres'};
+map = {'c', '_c'; 'ibx', '_ibx'; 'ih', '_ih_io'; 'gc', '_g'; 'gi', '_gi_io'; 'xnr', '_xnr'; 'xres', '_xres'; 'xoth', '_xoth'; 'xag', '_xag'};   % ROW FS3 (R414, register §1.-1136): xoth = AU_X_NR since the farm split, xag = AU_X_AG; xnr kept for its readers
 w = struct('mn', struct(), 'ag', struct());
 for s = {'mn', 'ag'}
     for k = 1:size(map, 1)

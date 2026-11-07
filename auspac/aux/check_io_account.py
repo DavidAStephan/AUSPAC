@@ -5,7 +5,7 @@ RUNS NOTHING. AU_Q_NM is the level residual of GDP(E) (P-8). This guard proves w
     Q_NM = sum_k m_k F_k - Z + IV_net + FARM - DWC - NMK_RENT + REST
   the market column m_k = 1 - rT tl_k - rM mn_k - rN n_k - od(k=rent) - iota_k - alpha_k, every row the MODEL's OWN (TLS, mining, non-market, rent), imports and farm at their
   bridge contents scaled to launch. Z = M - sum iota_k F_k (imports away from their input-output content: relative prices, the estimated lag, the index weights).
-  IV_net = inventories less the mining buffer, less its tax. FARM = farm's content of demand less farm output. DWC = dwelling output less the rent it is delivered through.
+  IV_net = inventories less the mining buffer and the farm inventories, less their tax; IVF = the exogenous farm inventories (ROW FS3, R414). FARM = farm's content of demand less farm output. DWC = dwelling output less the rent it is delivered through.
   S0  the dump is COMPLETE and on the LIVE model (md5), the compiled object is fresh -- otherwise NOT MEASURED, never a pass
   S1  the account closes on every arm at every quarter, the ratios taken from the NO-SHOCK path only: a row that a shock moves off its launch ratio fails here (wall 1e-8 $bn)
   S2  every market column coefficient lies in (0, 1)
@@ -19,15 +19,16 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 DUMP = os.path.join(ROOT, 'probes', 'io_account_dump.csv'); MOD = os.path.join(ROOT, 'model', 'consumption_joint.mod')
 WALL = 1e-8
 def legs(x):
-    return {'cnr': x['AU_HH_COR'] - x['AU_C_RENT_K'], 'crent': x['AU_C_RENT_K'], 'ibnm': x['AU_IB_NM'], 'ibm': x['AU_IB_M'], 'ih': x['AU_IH'], 'g': x['AU_G'], 'gi': x['AU_IG'], 'xnr': x['AU_X_NR'], 'xres': x['AU_X_RES']}
+    return {'cnr': x['AU_HH_COR'] - x['AU_C_RENT_K'], 'crent': x['AU_C_RENT_K'], 'ibnm': (x['AU_IB'] - x['AU_IB_M']) if 'AU_IB' in x else x['AU_IB_NM'], 'ibm': x['AU_IB_M'], 'ih': x['AU_IH'], 'g': x['AU_G'], 'gi': x['AU_IG'], 'xnr': x['AU_X_NR'], 'xres': x['AU_X_RES'], 'xag': x['AU_X_AG']}   # ROW FS3 (R414): AU_X_NR is the non-farm slice
 def account(D, p, c):
     s = c['s_crent_val']; rent = lambda n: (c[n + '_c'] - (1 - s)*c[n + '_cnr'])/s
-    tl = dict(cnr=p['au_tlsp_c'], crent=p['au_tlsp_c'], ibnm=p['au_tlsp_ibx'], ibm=p['au_tlsp_ibx'], ih=p['au_tlsp_ih'], g=p['au_tlsp_gc'], gi=p['au_tlsp_gi'], xnr=p['au_tlsp_x'], xres=p['au_tlsp_x'])
-    mn = dict(cnr=p['au_mnio_c'], crent=p['au_mnio_c'], ibnm=p['au_mnio_ibx'], ibm=p['au_mnio_ibx'], ih=p['au_mnio_ih'], g=p['au_mnio_gc'], gi=p['au_mnio_gi'], xnr=p['au_mnio_xnr'], xres=p['au_mn_xres_c'])
-    nk = dict(cnr=p['au_n_cnr'], crent=p['au_n_crent'], ibnm=p['au_n_ib'], ibm=p['au_phi_mcapex_nmk'], ih=p['au_n_ih'], g=p['au_w_nm_g'], gi=p['au_n_gi'], xnr=p['au_n_xoth'], xres=p['au_n_xres'])
-    tx = dict(cnr=c['tax_cnr'], crent=rent('tax'), ibnm=c['tax_ibx'], ibm=c['tax_ibx'], ih=c['tax_ih'], g=c['tax_g'], gi=c['tax_gi'], xnr=c['tax_xnr'], xres=c['tax_xres'])
-    im = dict(cnr=c['imp_cnr'], crent=rent('imp'), ibnm=c['imp_ibx'], ibm=c['imp_ibx'], ih=c['imp_ih'], g=c['imp_g'], gi=c['imp_gi'], xnr=c['imp_xnr'], xres=c['imp_xres'])
-    ag = dict(cnr=c['ag_cnr'], crent=rent('ag'), ibnm=c['ag_ibx'], ibm=c['ag_ibx'], ih=c['ag_ih_io'], g=c['ag_g'], gi=c['ag_gi_io'], xnr=c['ag_xnr'], xres=c['ag_xres'])
+    tl = dict(cnr=p['au_tlsp_cnr'], crent=p['au_tlsp_crent'],   # ROW IS7 (review M4): the rent line's own rate
+               ibnm=p['au_tlsp_ibx'], ibm=p['au_tlsp_ibx'], ih=p['au_tlsp_ih'], g=p['au_tlsp_gc'], gi=p['au_tlsp_gi'], xnr=p['au_tlsp_x'], xres=p['au_tlsp_x'], xag=p['au_tlsp_x'])
+    mn = dict(cnr=p['au_mnio_c'], crent=p['au_mnio_c'], ibnm=p['au_mnio_ibx'], ibm=p['au_mnio_ibx'], ih=p['au_mnio_ih'], g=p['au_mnio_gc'], gi=p['au_mnio_gi'], xnr=p['au_mnio_xnr'], xres=p['au_mn_xres_c'], xag=p['au_mnio_xag'])
+    nk = dict(cnr=p['au_n_cnr'], crent=p['au_n_crent'], ibnm=p['au_n_ib'], ibm=p['au_phi_mcapex_nmk'], ih=p['au_n_ih'], g=p['au_w_nm_g'], gi=p['au_n_gi'], xnr=p['au_n_xoth'], xres=p['au_n_xres'], xag=p['au_n_xag'])
+    tx = dict(cnr=c['tax_cnr'], crent=rent('tax'), ibnm=c['tax_ibx'], ibm=c['tax_ibx'], ih=c['tax_ih'], g=c['tax_g'], gi=c['tax_gi'], xnr=c['tax_xoth'], xres=c['tax_xres'], xag=c['tax_xag'])
+    im = dict(cnr=c['imp_cnr'], crent=rent('imp'), ibnm=c['imp_ibx'], ibm=c['imp_ibx'], ih=c['imp_ih'], g=c['imp_g'], gi=c['imp_gi'], xnr=c['imp_xoth'], xres=c['imp_xres'], xag=c['imp_xag'])
+    ag = dict(cnr=c['ag_cnr'], crent=rent('ag'), ibnm=c['ag_ibx'], ibm=c['ag_ibx'], ih=c['ag_ih_io'], g=c['ag_g'], gi=c['ag_gi_io'], xnr=c['ag_xoth'], xres=c['ag_xres'], xag=c['ag_xag'])
     basis = {k: (1 - tl[k])/(1 - tx[k]) for k in tl}          # the bridge is per basic-price $, the components are purchasers'-price volumes
     Tl = lambda x, F: sum(tl[k]*F[k] for k in tl) + p['au_tlsp_inv']*x['AU_IV_L']
     Mn = lambda F: sum(mn[k]*F[k] for k in mn)
@@ -43,7 +44,7 @@ def account(D, p, c):
             rT = y['AU_TLS']/Tl(y, Fy); rM = (y['AU_Q_M'] - y['AU_BUF_M'])/Mn(Fy); rN = y['AU_Q_NMK']/Nk(y, Fy)     # the NO-SHOCK ratios, on every arm: S1's content
             m = {k: 1 - rT*tl[k] - rM*mn[k] - rN*nk[k] - (p['au_od_rent'] if k == 'crent' else 0) - iota[k] - alpha[k] for k in F}
             if q == 1 and arm == 'base': col = m
-            t = dict(IO=sum(m[k]*F[k] for k in F), Z=-(x['AU_M'] - sum(iota[k]*F[k] for k in F)), IV_net=x['AU_IV_L'] - x['AU_BUF_M'] - rT*p['au_tlsp_inv']*x['AU_IV_L'], FARM=sum(alpha[k]*F[k] for k in F) - x['AU_Q_AG'],
+            t = dict(IO=sum(m[k]*F[k] for k in F), Z=-(x['AU_M'] - sum(iota[k]*F[k] for k in F)), IV_net=x['AU_IV_L'] - x['AU_IV_FARM'] - x['AU_BUF_M'] - rT*p['au_tlsp_inv']*x['AU_IV_L'], IVF=x['AU_IV_FARM'], FARM=sum(alpha[k]*F[k] for k in F) - x['AU_Q_AG'],
                      DWC=-(x['AU_Q_DW'] - p['au_od_rent']*x['AU_C_RENT_K']), NMK_RENT=-rN*F['crent']*p['au_n_crent']*(math.exp(x['AU_YHAT_DW_GAP']*p['au_chi_csup']) - 1),
                      REST=x['AU_REST_DEM'] + x['res_AU_YER'] + x['AU_C_RDEV'] - x['AU_SD'])
             t['rem'] = x['AU_Q_NM'] - sum(t.values()); rows.append(t | dict(QNM=x['AU_Q_NM'], Zwt=(y['AU_M']*(x['AU_IAD_L'] - y['AU_IAD_L']) - sum(iota[k]*(F[k] - Fy[k]) for k in F))))
@@ -86,8 +87,8 @@ def main():
     if Sp <= WALL: F.append('S4 the planted coefficient reads %.3e $bn, inside the wall' % Sp)
     if '-v' in sys.argv or '--report' in sys.argv:
         L = ['CHECK IOA -- the exact market account, $bn, RMS of the deviation over Q1-40, R0; the account closes to the remainder column', 'market column m_k: ' + '  '.join('%s %.4f' % kv for kv in col.items()), 'launch ratios imports %.4f farm %.4f' % (xi['xiM'], xi['xiA']), '']
-        L.append('%-10s %8s %8s %8s %8s %8s %8s %8s %11s %8s' % ('shock', 'Q_NM', 'content', 'Z', 'IV_net', 'FARM', 'DWC', 'NMK_RENT', 'remainder', 'Z:index'))
-        for a in arms: L.append('%-10s %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %11.2e %8.3f' % (a, rms(dev(a, 'QNM')), rms(dev(a, 'IO')), rms(dev(a, 'Z')), rms(dev(a, 'IV_net')), rms(dev(a, 'FARM')), rms(dev(a, 'DWC')), rms(dev(a, 'NMK_RENT')), max(abs(v) for v in dev(a, 'rem')), rms(dev(a, 'Zwt'))))
+        L.append('%-10s %8s %8s %8s %8s %8s %8s %8s %8s %11s %8s' % ('shock', 'Q_NM', 'content', 'Z', 'IV_net', 'IVF', 'FARM', 'DWC', 'NMK_RENT', 'remainder', 'Z:index'))
+        for a in arms: L.append('%-10s %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %8.3f %11.2e %8.3f' % (a, rms(dev(a, 'QNM')), rms(dev(a, 'IO')), rms(dev(a, 'Z')), rms(dev(a, 'IV_net')), rms(dev(a, 'IVF')), rms(dev(a, 'FARM')), rms(dev(a, 'DWC')), rms(dev(a, 'NMK_RENT')), max(abs(v) for v in dev(a, 'rem')), rms(dev(a, 'Zwt'))))
         L += ['', 'market margin, %% of market VA at the host price, RMS Q1-40, deviation from no-shock: ' + '  '.join('%s %.3f' % (a, math.sqrt(sum((D[a][q]['AU_MARGIN_NM'] - D['base'][q]['AU_MARGIN_NM'])**2 for q in range(1, 41))/40)) for a in arms)]
         print('\n'.join(L))
         if '--report' in sys.argv: open(os.path.join(ROOT, 'probes', 'io_account_report.txt'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')

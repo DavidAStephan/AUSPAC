@@ -1,0 +1,32 @@
+ISE1 START 11-07 10:48:29 | record blob 55e9c89c230d7ad2e9e63841b91f4cc1e3465857
+backup /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/ise1_backup.tgz  32M
+apply_M6a: data/build_industry_deflators_q.py             4 edits
+apply_M6a: DONE
+apply_M9b: auspac/blocks/prices.mod        4 edits
+apply_M9b: auspac/blocks/prices.m          5 edits
+apply_M9b: DONE
+  C1 total      : max relative FY error 2.2e-16 -> PASS
+  M6(a) the 4 extrapolated quarter(s) keep the record market value; step at the splice +0.233 % against the record step
+  C1 market     : max relative FY error 2.2e-16 -> PASS   (ROW M6: its own benchmark)
+  C1 total (sum): max relative FY error 2.2e-16 -> PASS   (ROW M6: the total is the sum of the five)
+  C2 the five groups add to the total: max |diff| 0.00e+00 $m -> PASS
+  C6 market     : corr with A$ commodity prices, q/q +0.162 | FY +0.202
+INDUSTRY DEFLATORS: DONE
+---- 10:48:33 LIGHT BATTERY ISEL1
+LIGHT ISEL1 START 2026-11-07 10:48:33 | joint before 55e9c89c230d | record table copied
+L1 pilot PASS -- joint f9720639e24aab84c15320391c1b234e3bc77d36 (5 min)
+L2 model_facts: FRESH  mod_sha1=f9720639e24aab84c15320391c1b234e3bc77d36  generated=2026-11-07T10:53:53  head=5b593f1
+L3 CHECK RC: PASS -- calibration fresh (model md5 6c2a9a6f8115 = mod_sha1 f9720639e24a, 2026-11-07 10:57:04): YUP -0.0522313299637, NADD -0.00033806417462; terminal AU_Y_GAP +0.001882 %, AU_U_GAP -0.0007 (15 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.055e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.558e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 8 standing, 0 regained)
+L5 CLASS DIFF3: 0 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint f9720639e24a | 48 min
+prices ROW M9b: au_m9b_lvl = -101.0521 (eL - the real A$ rate at 2026Q2); the rate is finite from index 1, eL from 1
+---- 11:36:56 M9b read: the foreign price-level arm, R0
+M9b record eps_pibar_us Q200: GDP -0.0201 %, consumption -0.0468 %; Q40 GDP -0.0150 %
+M9b E1     eps_pibar_us Q200: GDP +0.0000 %, consumption +0.0000 %; Q40 GDP +0.0000 %
+ISE1 END 11-07 11:37:32 | blob f9720639e24aab84c15320391c1b234e3bc77d36

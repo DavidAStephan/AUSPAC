@@ -122,6 +122,13 @@ if fcallers != ['auspac/probes/surprise_probe.m', 'auspac/scenario/optcontrol_ru
 oc = (SC/'optcontrol_run.m').read_text(errors='replace') if (SC/'optcontrol_run.m').exists() else ''
 if not re.search(r'(?m)^[^%\n]*\bcondition_legs\(', oc): f.append('S6 optcontrol_run.m does not take its instrument from condition_legs')
 ocspecs = sorted((SC/'specs').glob('PHASE_OC_*.json'))
+# R417 (register §1.-1145, the T3 trim): a PHASE_OC report solved on an older model is record-class FRESH when it carries a CITED line naming the
+# record AND oc_cite.py's test passes NOW (its inputs unchanged, its regime's class table and, for R0, the forecast of record within tolerance).
+def oc_cited(sp, s, rt):
+    if not (rec12 and re.search(r'(?m)^CITED at T3 \S+ on the record %s ' % rec12, rt)): return False
+    import importlib.util as _iu
+    _s = _iu.spec_from_file_location('oc_cite', str(SC/'oc_cite.py')); _m = _iu.module_from_spec(_s); _s.loader.exec_module(_m)
+    return _m.check_one(str(sp), s)[0]
 for sp in sorted((SC/'specs').glob('OC_*.json')): f.append(f'S6 {sp.name}: an optimal-control spec outside the PHASE_OC_* tier (DB0.5)')
 for sp in ocspecs:
     s = json.loads(sp.read_text())
@@ -131,7 +138,7 @@ for sp in ocspecs:
     if not rp.exists(): f.append(f'S6 {sp.name}: no report (run zsh auspac/scenario/run_scenario.sh {sp.relative_to(R)})'); continue
     rt = rp.read_text(errors='replace')
     if not rt.startswith(f"OPTIMAL CONTROL {s['name']}: WALLS PASS"): f.append(f"S6 {s['name']}: report does not read WALLS PASS")
-    if not fresh(rt, 'record'): f.append(f"S6 {s['name']} (record class): report is not on {whichmodel('record')}")
+    if not fresh(rt, 'record') and not oc_cited(sp, s, rt): f.append(f"S6 {s['name']} (record class): report is not on {whichmodel('record')}, nor CITED on it (oc_cite.py, R417)")
     if s['regime'] in ('MCE', 'HY'):
         if 'DEVIATIONS ONLY (R9-P' not in rt: f.append(f"S6 {s['name']}: forward report lacks the R9-P token")
         for lvl in ('baseline.csv', 'optimal.csv', 'forecast.csv'):

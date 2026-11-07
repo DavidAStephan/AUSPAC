@@ -1,0 +1,36 @@
+M6 CHAIN START 11-06 21:16:31 | live blob d5a09b6f73c947ccb218810d6bfbae3cbfd9c200 | swap total = 4096.00M  used = 2570.38M  free = 1525.62M  (encrypted)
+clone made: blob d5a09b6f73c947ccb218810d6bfbae3cbfd9c200
+apply_M6: data/build_industry_deflators_q.py             4 edits
+apply_M6: DONE
+SYNTAX CHECK: 0 issue(s) (no .m file changed)
+---- 21:16:36 build_industry_deflators_q in the clone
+  C1 market     : max relative FY error 2.2e-16 -> PASS   (ROW M6: its own benchmark)
+  C1 total (sum): max relative FY error 2.2e-16 -> PASS   (ROW M6: the total is the sum of the five)
+  C2 the five groups add to the total: max |diff| 0.00e+00 $m -> PASS
+  C6 market     : corr with A$ commodity prices, q/q +0.162 | FY +0.202
+  C6 nonmarket  : corr with A$ commodity prices, q/q +0.426 | FY +0.089
+  C6 dwellings  : corr with A$ commodity prices, q/q +0.192 | FY -0.212
+  C6 total      : corr with A$ commodity prices, q/q +0.857 | FY +0.808
+---- 21:16:36 clone pilot
+  ANCHOR TEST au_ecm_pac_pq          native +0.015852  s.e. 0.004689  anchor +0.257700  t vs anchor -51.58  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+WALL 13 the identities block's au_tlsp_* are the bridge's tlsp_* rows (ROW IG0):
+WALL 13 the seven purchasers'-price tax contents reached the compiled model unchanged : true
+PILOT GATE: ALL PASS
+parameter lines changed by the pilot: 9 (evidence/m6_clone/param_diff.txt)
+clone joint blob c3cd1da5ff21aaf5e22b9b26485097433406e769
+CHECK H -- residual-free identities vs their hand-built histories
+CHECK H: PASS
+---- 21:20:54 m6_t0 record + clone
+Data
+G0 DATA WALL: 17 data series unchanged on history to 1e-9: PASS
+G0 histories that moved (printed): AU_CG_K 5.6e+00, AU_GDPI_N 7.5e-03, AU_GOS_DIST 2.6e-02, AU_GOS_NM 3.2e-02, AU_GVAN 8.2e-03, AU_IBN_L 2.6e-03, AU_IHN_L 3.8e-03, AU_M_O 2.4e-03, AU_PADJ_AG 3.0e-02, AU_PADJ_IB 3.3e-02, AU_PADJ_IH 1.0e-02, AU_PADJ_NM 8.5e-03, AU_PADJ_X 3.7e-03, AU_PGVA 8.2e-03, AU_PQ_NM 1.3e-02, AU_PQ_NM_CYC 1.1e+02, AU_PQ_O 1.6e-03, AU_PQ_TARGET 1.6e-03, AU_PQ_tmp 3.1e-03, AU_PROPADJ 1.7e-02, AU_P_EN_L 3.0e-01, AU_P_EN_STAR_L 2.6e+00, AU_P_FOOD_L 8.6e-01, AU_P_FOOD_STAR_L 8.5e-01, AU_P_IB_L 2.8e+01, AU_P_IB_STAR_L 4.7e+00, AU_P_IH_L 8.6e-01, AU_P_IH_STAR_L 8.5e-01, AU_P_M_E_L 1.3e+02, AU_P_M_E_STAR_L 6.6e+00, AU_P_M_NE_L 2.3e+01, AU_P_M_NE_STAR_L 9.4e-02, AU_P_QNM_L 8.5e-01, AU_P_X_L 1.4e-01, AU_P_X_STAR_L 7.0e-01, AU_RER_PQ_GAP 1.0e+00, AU_RPM_E_GAP 5.3e-01, AU_RPM_NE_GAP 1.6e+00, AU_RP_K 7.6e+00, AU_RW_L 3.1e+01, AU_SDN_S 1.5e+01, AU_SD_N 1.5e+01, AU_SH_AG 8.1e-03, AU_SH_DIST 1.5e-02, AU_SH_DW 8.1e-03, AU_SH_M 8.1e-03, AU_SH_NM 5.9e-03, AU_SH_NMK 8.1e-03, AU_VA_DIST 1.2e-02, AU_VN_NM 1.3e-02, AU_VN_NM_H 1.3e-02, AU_W_O 4.8e-03, AU_XN_L 9.2e-04, AU_X_GAP 1.7e+02, AU_X_NR_GAP 8.5e-01, AU_X_NR_O 2.6e-03, AU_X_O 1.2e-03, X_AU_PCREF 2.5e-02, res_AU_E_L 2.8e+02, res_AU_PI_AU_EN 4.9e+00, res_AU_PI_AU_FOOD 1.3e+01, res_AU_PI_C 4.6e+01, res_AU_PI_IB 8.2e-01, res_AU_PI_IH 1.3e+01, res_AU_PI_M_E 5.5e+00, res_AU_PI_M_NE 2.3e+00, res_AU_PI_Q_M 7.4e+00, res_AU_PI_X 3.1e+01
+G1 market deflator q/q corr with A$ commodities record -0.220 clone +0.162 (FY +0.202): PASS
+G2 eps_s CPI level % Q4/Q8 record -1.3295 / -1.1351 clone -1.3316 / -1.1404 | market price % Q4 record -0.7824 clone -0.7868 | GDP % Q4 record -1.3094 clone -1.3211
+G2 eps_i CPI level % Q4/Q8 record -0.0660 / -0.1968 clone -0.0660 / -0.1969 | market price % Q4 record -0.0499 clone -0.0500 | GDP % Q4 record -0.1491 clone -0.1492
+G2 eps_g CPI level % Q4/Q8 record +0.2458 / +0.3141 clone +0.2458 / +0.3134 | market price % Q4 record +0.3783 clone +0.3782 | GDP % Q4 record +1.1117 clone +1.1111
+G3 no-shock AU_YER     max |clone/record - 1| Q1-40 0.1765 %: KILL
+G3 no-shock AU_PQ      max |clone/record - 1| Q1-40 0.1342 %: printed
+G3 no-shock AU_PQ_NM   max |clone/record - 1| Q1-40 0.9742 %: printed
+G3 no-shock AU_HH_COR  max |clone/record - 1| Q1-40 0.1166 %: printed
+M6 T0 BARS: KILL
+M6 CHAIN: STOP -- Tier 0 bars (read m6_t0.txt) 21:21:45

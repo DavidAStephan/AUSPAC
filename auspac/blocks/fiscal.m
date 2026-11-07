@@ -160,11 +160,7 @@ d2v_P  = auspac_cut(readtable(fullfile('..', '..', 'data', 'sector_va_panel.csv'
 d2v_pd = datetime(d2v_P.date, 'InputFormat', 'yyyy-MM-dd');
 d2v_dq = strings(nT, 1); for d2v_i = 1:nT, d2v_dq(d2v_i) = string(strtrim(char(dbase.dates(d2v_i)))); end
 d2v_gp = abs(d2v_P.q_gdp - d2v_P.q_gva - d2v_P.q_tls - d2v_P.q_sd) ./ d2v_P.q_gdp;
-d2v_best = Inf; d2v_ry = NaN;
-for d2v_y = min(2015, year(d2v_pd(end)) - 1):year(d2v_pd(end))   % E1 (register 1.-715): the floor moves only when the data end before 2016
-    d2v_w = (d2v_pd >= datetime(d2v_y-1, 7, 1)) & (d2v_pd <= datetime(d2v_y, 6, 30));
-    if sum(d2v_w) == 4 && all(isfinite(d2v_gp(d2v_w))) && (mean(d2v_gp(d2v_w)) < d2v_best || isfinite(auspac_data_end())), d2v_best = mean(d2v_gp(d2v_w)); d2v_ry = d2v_y; end   % A2: build_sector_layer.m's rule
-end
+d2v_ry = auspac_ref_year(d2v_pd, d2v_gp);   % ROW IS1 (programme IS, register §1.-1139): build_sector_layer.m's rule, ONE function (the IPDs average 100; A2 kept)
 assert(isfinite(d2v_ry), 'fiscal ROW NL5-D2v: no complete July-June reference year found in the panel');
 d2v_wf   = (d2v_pd >= datetime(d2v_ry-1, 7, 1)) & (d2v_pd <= datetime(d2v_ry, 6, 30));
 d2v_refq = string(year(d2v_pd(d2v_wf))) + "Q" + string(quarter(d2v_pd(d2v_wf)));
@@ -939,12 +935,18 @@ b1_win = sprintf('%s..%s', char(dbase.dates(b1t0)), char(dbase.dates(b1t1)));
 % built from the DATA, separates the CONTEMPORANEOUS reads from the LAGGED ones, and is used
 % by nothing else.
 % ======================================================================================
+% ROW IS4 (programme IS, register §1.-1139): rho_nmk and beta_nmk_c are ESTIMATED in supply.m (run before this block, pilot step 4c) and READ here from its parameter file,
+% the build_sector_layer.m pattern for au_kappa_qh; the four others stay production's.
+is4_inc = fileread(fullfile('..', 'simulation', 'estimation', 'supply', 'parameter-values.inc'));
+is4_val = @(nm) str2double(regexp(is4_inc, ['(?m)^' nm ' = ([-+0-9.eE]+);'], 'tokens', 'once'));
+is4_rho = is4_val('au_rho_nmk'); is4_bc = is4_val('au_beta_nmk_c');
+assert(isfinite(is4_rho) && isfinite(is4_bc), 'fiscal ROW IS4: au_rho_nmk / au_beta_nmk_c not found in the supply block''s parameter-values.inc');
 d8map = {'rho_nmk','au_rho_nmk'; 'beta_nmk_xed','au_beta_nmk_xed'; 'beta_nmk_c','au_beta_nmk_c'; ...
          'w_qn_nmk','au_w_qn_nmk'; 'kappa_qk_g','au_kappa_qk_g'; 'g_y','au_g_y'};
 d8worst = 0; d8worstname = '';
 for k = 1:size(d8map, 1)
     % ROW N1.0b / R69: g_y takes AUSPAC's derived BGP; the five others stay production's.
-    if ismember(d8map{k,1}, bgp_n10b.names), d8src = g_bgp_n10b; else, d8src = pprod_e(d8map{k,1}); end
+    if ismember(d8map{k,1}, bgp_n10b.names), d8src = g_bgp_n10b; elseif strcmp(d8map{k,1}, 'rho_nmk'), d8src = is4_rho; elseif strcmp(d8map{k,1}, 'beta_nmk_c'), d8src = is4_bc; else, d8src = pprod_e(d8map{k,1}); end   % ROW IS4
     set_param_value(d8map{k,2}, d8src);
     d = abs(pval(d8map{k,2}) - d8src);
     if d > d8worst, d8worst = d; d8worstname = d8map{k,2}; end
@@ -1136,7 +1138,7 @@ end
 % ⭑⭑⭑ M5 STEP B+C, TIER B (GATE 2, ruled by the principal). Eleven more of production's
 % own constants, READ from the compiled model and asserted to 1e-12 — never typed.
 f5names = {'g_y','rho_ig','b_ig','delta_k_g','rho_nt','kappa_qk_g','chi_gnmk', ...
-           'w_gc','w_nm_g','w_gi','n_gi'};
+           'w_gc','w_nm_g','w_gi'};   % ROW IS2 (programme IS, register §1.-1139): n_gi left this port list -- au_n_gi is the IO bridge content x its basis factor, set below
 f5worst = 0; f5worstname = '';
 for k = 1:numel(f5names)
     tw = ['au_' f5names{k}];
@@ -1147,6 +1149,8 @@ for k = 1:numel(f5names)
     if d > f5worst, f5worst = d; f5worstname = tw; end
 end
 assert(f5worst < 1e-12, 'fiscal: TIER B port failed, worst |diff| %.3e on %s', f5worst, f5worstname);
+is2 = nmk_io_contents(); set_param_value('au_n_gi', is2.gi);   % ROW IS2 (programme IS, register §1.-1139): the SAME function supply.m calls, so the two blocks agree
+assert(abs(pval('au_n_gi') - is2.gi) < 1e-15, 'fiscal ROW IS2: au_n_gi did not land');
 
 % ⛔ ASSERTED, NOT ASSUMED. chi_gnmk = 1 is what makes [F8]'s repair the faithful reading:
 % production's government-consumption target cumulates NON-MARKET potential at FULL weight.
@@ -1466,9 +1470,9 @@ fprintf(fid, '  au_pac.mod:2497 ln_Q_nmk      -> AU_Q_NMK_L      (PORT)\n');
 fprintf(fid, '  au_pac.mod:2499 dln_Q_nmk     -> AU_DLN_Q_NMK    (PORT; explicit lag, no aux var)\n');
 fprintf(fid, '  and the eps_nmk INVERSION AU_EPS_NMK, which is not a production equation.\n');
 fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod from the compiled model:\n');
-fprintf(fid, '  %-24s = %+.16g   <- production rho_nmk\n',       'au_rho_nmk',      pval('au_rho_nmk'));
+fprintf(fid, '  %-24s = %+.16g   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file\n', 'au_rho_nmk', pval('au_rho_nmk'));
 fprintf(fid, '  %-24s = %+.16g   <- production beta_nmk_xed\n',  'au_beta_nmk_xed', pval('au_beta_nmk_xed'));
-fprintf(fid, '  %-24s = %+.16g   <- production beta_nmk_c\n',    'au_beta_nmk_c',   pval('au_beta_nmk_c'));
+fprintf(fid, '  %-24s = %+.16g   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file\n', 'au_beta_nmk_c', pval('au_beta_nmk_c'));
 fprintf(fid, '  %-24s = %+.16g   <- production w_qn_nmk\n',      'au_w_qn_nmk',     pval('au_w_qn_nmk'));
 fprintf(fid, '  %-24s = %+.16g   <- production kappa_qk_g\n',    'au_kappa_qk_g',   pval('au_kappa_qk_g'));
 fprintf(fid, '  DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):\n');

@@ -58,7 +58,7 @@ inputs, the battery's own instruments and the class bands (no `.mat`: MATLAB sta
 | **T1 mini** | `zsh auspac/run_mini.sh <label>` (+ `MINI_ARMS=` for the row's own arm) | 4–12 min | before any claim about a row; before read (a) | LR1–LR4 one arm each, three regimes. Its "healed" list is arms it did not run. Not D0, not D1–D5. |
 | **T2 landing battery** | `zsh auspac/run_step_fast.sh <TAG>` | ≈ 53 min (less after §5) | once per PHASE, or once per live row the principal asks to land alone; overnight | every wall, the scoreboard, a `.done` token, the key |
 | **T2-x landing exhibits** | the landing example set (§4) + the comparator sentinel (§4) | ≈ 15 + 25 min | with T2 | the scenario tool is tied to the IRFs (C-EQ/C-CT) on the live model; no comparator family moved that was not pre-registered |
-| **T3 phase close** | T2 + all 13 examples + the full comparator re-run + `run_step.sh` (record tier) if a record is being sealed | 5–6 h, overnight | once per phase (DB9, and the end of DB1/DB3/DB5 if a model row landed) | the published artefacts are regenerated on the record |
+| **T3 phase close** | T2 + the PHASE examples (the optimal-control ones CITED where `auspac/scenario/oc_cite.py` allows, R417) + the comparator TRIMMED (`run_t3_comparator.sh <TAG>`: the sentinel, then only the MOVED families in full, the rest CITED in `comparator_provenance.txt`, R417) + `run_step.sh` (record tier) if a record is being sealed | 5–6 h at most; the trims cut it when the phase's rows are local (a phase that moves every family, e.g. one carrying RX1, re-runs everything) | once per phase, covering every row landed since the last close (R417: ONE close for RX1, FS3 and programme IS) | the published artefacts are regenerated on the record, or cited with the test that allows it |
 
 **What never changes:** D0–D5 clauses, every wall, the scoreboard, the sweep, the report-token rule, "judge by mtime". A tier below T2
 never writes a `.done`.
@@ -115,6 +115,12 @@ need (≈ 30 min of PF/HY solves at T = 200/400), and the only lever left is the
 5. A tier never removes a wall; a lean tier says what it did NOT run, in its own token (the mini's precedent).
 
 ## 7. Tier S — the ROW SCREEN, and batched landings (ROW LS1, R284, register §1.-921; 2026-10-19)
+
+**R417 (2026-11-07, register §1.-1145).** (1) A ONE-ROW batch skips the screen: its clone Tier 0 goes straight to the landing battery, which re-runs every
+screen leg on the same joint (M9(a)'s screen M9C1 cost 29 min and told nothing ISDL1 did not). A batch of two or more rows keeps a screen per row (a
+batch kill is bisected with them). (3) A landing chain passes its pilot to the battery (`PILOT_REUSE_LOG`, `PILOT_REUSE_BLOB`; `run_step_fast.sh`).
+(5) S6 reads W3e as D5 does (`auspac/aux/screen_w3e_read.py`): the record's pinned miss is OPEN-KNOWN, a new failing host or an unhealthy W3E-R
+machinery still stops, and the failing hosts' rho1 is printed against the record's. The W3e READING itself stays the principal's (R404/R407).
 `zsh auspac/run_screen.sh <label>` in a row's clone after its apply (and its own C1/P1): S1 pilot + gate, S3 recalibration + Check RC, S4 the R0 critical-
 response panel (`CT_REGIMES=R0` class table → `auspac/aux/class_table_diff.py`: sign / band / > 10 % moves against the record's R0 column), S5 the R0 LR mini
 (9 arms), S6 export + `pf_gates_auspac` ALONE (`probes/run_pf_gates_only.m`; W1–W3, W3E-R with the per-host witness, the controls) + Check MF. **Measured on

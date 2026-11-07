@@ -100,6 +100,7 @@ dbase{'res_AU_S_GAP'}  = [];
 dbase{'res_AU_W'}      = [];
 dbase{'res_AU_X_NR'}   = [];   % ROW IG3 (register 1.-545): the split's two host residuals
 dbase{'res_AU_X_RES'}  = [];
+dbase{'res_AU_X_AG'}   = [];   % ROW FS3 (R414, register §1.-1136): the farm export host's residual, solved by the inversion
 dbase{'res_AU_M'}      = [];
 dbase{'res_AU_G'}      = [];
 dbase{'res_AU_U_GAP'}  = [];
@@ -360,6 +361,7 @@ if strcmp(res_carry, 'rebase')
           'res_AU_IB_NM_O','AU_IB_NM', 'AU_IB_NM_TARGET','T','',''; ...
           'res_AU_IH_O',   'AU_IH',    'AU_IH_TARGET',   'T','',''; ...
           'res_AU_X_NR_O', 'AU_X_NR',  'AU_X_NR_O',      'T','',''; ...   % ROW IG3: NON-RESOURCE only -- the resource target must carry NO add-factor
+          'res_AU_X_AG_O', 'AU_X_AG',  'AU_X_AG_O',      'T','',''; ...   % ROW FS3 (R414, register §1.-1136): the farm export share at launch (no buffer reads this target)
           'res_AU_M_O',    'AU_M',     'AU_M_O',         'T','',''; ...
           'res_AU_G_O',    'AU_G',     'AU_G_O',         'T','',''; ...
           'res_AU_IG',     'AU_IG',    'AU_QN_G_TARGET', 'H','au_b_ig','au_ig_tar_const'};
@@ -573,7 +575,7 @@ if ~strcmp(res_carry, 'none') && ~strcmp(res_carry, 'rebase')
         % residual' would also sweep in the identity and state-law residuals, which are a
         % different object (res_AU_YER closes the demand identity; res_AU_Y_GAP the gap
         % definition) and carrying those would move the accounting, not the disequilibrium.
-        hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X_NR','res_AU_X_RES', ...
+        hosts = {'res_AU_HH_COR','res_AU_IB_M','res_AU_IB_NM','res_AU_IH','res_AU_X_NR','res_AU_X_RES','res_AU_X_AG', ...   % ROW FS3 (R414, register §1.-1136)
                  'res_AU_M','res_AU_G','res_AU_L_MKT','res_AU_PQ_NM','res_AU_W', ...
                  ... % ⭑⭑⭑ PQ1 — AND THIS ONE IS CARRIED FOR A DIFFERENT REASON THAN THE OTHERS,
                  ... % WHICH IS WHY IT IS COMMENTED SEPARATELY RATHER THAN APPENDED SILENTLY.
@@ -1002,6 +1004,10 @@ if opts.trend
         lvl = Xterm(last).data(j);
         assert(isfinite(lvl) && lvl > 0, 'auspac_baseline: AU_REST_DEM terminal level must be positive to grow geometrically');
         X0(:, j) = lvl * exp((gder.AU_EFF_L + gder.AU_LSUP_L) * (1:T)');
+        jf = find(strcmp(exon, 'AU_IV_FARM'), 1);   % ROW FS3 (R414, register §1.-1136): farm inventories take AU_REST_DEM's own rule -- the record carried them INSIDE it
+        if ~isempty(jf), lvf = Xterm(last).data(jf); assert(isfinite(lvf), 'auspac_baseline ROW FS3: AU_IV_FARM has no launch value'); X0(:, jf) = lvf * exp((gder.AU_EFF_L + gder.AU_LSUP_L) * (1:T)'); end
+        jb = find(strcmp(exon, 'AU_IB_AG'), 1);   % ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF, exogenous, at AU_IV_FARM's rule (the launch value at trend growth)
+        if ~isempty(jb), lvb = Xterm(last).data(jb); assert(isfinite(lvb) && lvb > 0, 'auspac_baseline ROW M2(a): AU_IB_AG has no positive launch value'); X0(:, jb) = lvb * exp((gder.AU_EFF_L + gder.AU_LSUP_L) * (1:T)'); end
     end
 else
     % ⭐ ROW N1.0 (2026-09-17, register §1.-459): THE TREND-OFF BASELINE'S DE-DRIFT RATES ARE ALIGNED WITH ITS FLAT DRIVERS.
@@ -1027,7 +1033,7 @@ end
 jxm = find(strcmp(exon, 'AU_XR_M'), 1);
 if ~isempty(jxm)   % the history carries the EXACT ratio, so its last value IS the launch ratio: recomputed here and ASSERTED equal (a stale dbase fails)
     iw3 = io_content_weights(); L3 = @(v) dbase_full{v}(last).data;
-    dom3 = iw3.mn.c*L3('AU_HH_COR') + iw3.mn.ibx*L3('AU_IB') + iw3.mn.ih*L3('AU_IH') + iw3.mn.gc*L3('AU_G') + iw3.mn.gi*L3('AU_IG') + iw3.mn.xnr*L3('AU_X_NR');
+    dom3 = iw3.mn.c*L3('AU_HH_COR') + iw3.mn.ibx*L3('AU_IB') + iw3.mn.ih*L3('AU_IH') + iw3.mn.gc*L3('AU_G') + iw3.mn.gi*L3('AU_IG') + iw3.mn.xoth*L3('AU_X_NR') + iw3.mn.xag*L3('AU_X_AG');   % ROW FS3 (R414, register §1.-1136)
     xm3 = L3('AU_Q_M')/(dom3 + iw3.mn.xres*L3('AU_X_RES'));
     assert(isfinite(xm3) && abs(xm3 - L3('AU_XR_M')) < 1e-9, 'auspac_baseline ROW IG3: the launch IO ratio %.9f is not the history''s last value %.9f', xm3, L3('AU_XR_M'));
     X0(:, jxm) = xm3;

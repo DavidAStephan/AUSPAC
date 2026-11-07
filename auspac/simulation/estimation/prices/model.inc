@@ -74,7 +74,7 @@ AU_CN_L = log(AU_HH_COR)+AU_P_C_L/100;
 AU_IHN_L = log(AU_IH)+AU_P_IH_L/100;
 
 [name='AU_PI_AU_TRAD']
-AU_PI_AU_TRAD = AU_PI_M*au_delta_trad_pm+AU_PIBAR*(1-au_delta_trad_pm)+(AU_E_L+100*AU_DPCOM-AU_E_L(-1))*au_delta_trad_pcom+AU_S_GAP*au_delta_trad_s;
+AU_PI_AU_TRAD = AU_PI_M*au_delta_trad_pm+AU_PIBAR*(1-au_delta_trad_pm)+au_delta_trad_pcom*(AU_E_L+100*AU_DPCOM-AU_E_L(-1))+AU_S_GAP*au_delta_trad_s;
 
 [name='AU_PI_AU_NONTRAD']
 AU_PI_AU_NONTRAD = (AU_PI_AU-AU_PI_AU_TRAD*au_cpi_trad_w)/(1-au_cpi_trad_w);
@@ -113,7 +113,7 @@ AU_E_L = AU_E_L(-1)+res_AU_E_L+AU_S_GAP-AU_S_GAP(-1)+AU_S_BAR-AU_S_BAR(-1)+AU_PQ
 AU_PCM_AUD_L = AU_E_L+AU_PCM_F_L;
 
 [name='AU_P_FUEL_AUD_L']
-AU_P_FUEL_AUD_L = AU_E_L+AU_P_FUEL_USD_L;
+AU_P_FUEL_AUD_L = AU_PQ_NM_CYC+AU_S_BAR+AU_S_GAP+AU_P_FUEL_USD_L+100*AU_XUSD_W+au_m9b_lvl;
 
 [name='AU_P_M_NE_STAR_L']
 AU_P_M_NE_STAR_L = AU_P_QNM_L+(AU_PCM_AUD_L-AU_PQ_NM_CYC)*(1-au_pmne_w);
@@ -134,13 +134,13 @@ AU_PI_M_E = au_pme_rho*AU_PI_M_E(-1)+100*diff(log(AU_PQ_NM))*au_pme_alpha+(au_pi
 AU_P_M_E_L = AU_PITAR_DEV+au_piss_au+AU_P_M_E_L(-1)+AU_PI_M_E-AU_PIBAR;
 
 [name='AU_PI_Q_M']
-AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_E_L+100*AU_DPCOM-AU_E_L(-1)+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+au_pqm_alpha1*(100*AU_DPCOM(-1)+AU_E_L(-1)-AU_E_L(-2))-(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1))*(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)+res_AU_PI_Q_M;
+AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_PQ_NM_CYC+100*AU_DPCOM+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+AU_S_GAP+AU_S_BAR-(AU_S_GAP(-1)+AU_S_BAR(-1))+100*(AU_XUSD_W-AU_XUSD_W(-1))-AU_PQ_NM_CYC(-1))+au_pqm_alpha1*(AU_PQ_NM_CYC(-1)+100*AU_DPCOM(-1)+AU_S_GAP(-1)+AU_S_BAR(-1)-(AU_S_GAP(-2)+AU_S_BAR(-2))+100*(AU_XUSD_W(-1)-AU_XUSD_W(-2))-AU_PQ_NM_CYC(-2))-(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1))*(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)+res_AU_PI_Q_M;
 
 [name='AU_P_QM_L']
 AU_P_QM_L = AU_PI_Q_M+AU_P_QM_L(-1);
 
 [name='AU_P_OIL_AUD_L']
-AU_P_OIL_AUD_L = AU_E_L+AU_P_OIL_USD_L;
+AU_P_OIL_AUD_L = au_m9b_lvl+AU_PQ_NM_CYC+100*AU_XUSD_W+AU_S_BAR+AU_S_GAP+AU_P_OIL_USD_L;
 
 [name='AU_P_EN_STAR_L']
 AU_P_EN_STAR_L = AU_P_QNM_L*(1-au_en_omega)+AU_P_M_E_L*au_en_omega;

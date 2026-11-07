@@ -53,7 +53,18 @@ if [ -e "auspac/ledger/$S.done" ] || git ls-files --error-unmatch "auspac/ledger
   echo "TAG_FORCE=1: overwriting auspac/ledger/$S.done deliberately"
 fi
 rm -f auspac/ledger/$S.done
-$M -batch "run('auspac/run_pilot.m')"                    > auspac/ledger/logs/${S}_pilot.log 2>&1
+# ⚡ R417 item 3 (register §1.-1145): a landing chain that ran the pilot on THIS tree just before (and judged its gate) passes PILOT_REUSE_LOG and
+#   PILOT_REUSE_BLOB; the pilot is not run a second time when ALL hold: the log reached step 10 (PAC HOST PROBE) without 'PILOT: ABORTED', the
+#   pilot gate report reads ALL PASS, and the joint's blob still equals PILOT_REUSE_BLOB. The log is copied to <TAG>_pilot.log under a header
+#   line the token block prints. Anything else: the pilot runs, as before.
+if [ -n "${PILOT_REUSE_LOG:-}" ] && [ -f "$PILOT_REUSE_LOG" ] && ! grep -q "PILOT: ABORTED" "$PILOT_REUSE_LOG" && grep -q "=== PILOT step 10" "$PILOT_REUSE_LOG" \
+   && grep -q "PAC HOST PROBE:" "$PILOT_REUSE_LOG" && grep -q "PILOT GATE: ALL PASS" auspac/gates/pilot_gate_report.txt \
+   && [ "$(git hash-object auspac/model/consumption_joint.mod)" = "${PILOT_REUSE_BLOB:-none}" ]; then
+  { echo "PILOT REUSED (R417): $PILOT_REUSE_LOG on joint blob $PILOT_REUSE_BLOB -- the block and gate reports predate this battery by design"; cat "$PILOT_REUSE_LOG"; } > auspac/ledger/logs/${S}_pilot.log
+  echo "PILOT REUSED (R417) from $PILOT_REUSE_LOG -- joint blob ${PILOT_REUSE_BLOB:0:12}"
+else
+  $M -batch "run('auspac/run_pilot.m')"                    > auspac/ledger/logs/${S}_pilot.log 2>&1
+fi
 $M -batch "run('auspac/probes/run_pf_battery.m')"        > auspac/ledger/logs/${S}_pf.log 2>&1
 # (RB3A probe: record battery only — run_step.sh)
 # ⚖ ROW P0.1 (= N0.3, register §1.-580, 2026-09-25): the production-parity object -- run_shock_battery.m,
@@ -125,6 +136,7 @@ for f in blocks/consumption_block_report.txt blocks/prices_block_report.txt bloc
 done
 echo "-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and"
 echo "--   its token describes whatever model it was last written against (trap 43)."
+head -1 auspac/ledger/logs/${S}_pilot.log | grep "^PILOT REUSED"   # R417 item 3: why the block reports predate the battery
 grep -h "ABORTED\|UNREGENERATED" auspac/ledger/logs/${S}_*.log | head -5
 grep -h "terminal-condition fixed point" auspac/probes/pf_phase2_report.txt | head -1
 grep -h "endo " auspac/ledger/logs/${S}_export.log | head -1

@@ -1,0 +1,54 @@
+ISB1 CHAIN START 11-06 14:12:10 | live blob fb811527c9e70f86582608980ee3102ea26351b3 | swap total = 3072.00M  used = 2153.75M  free = 918.25M  (encrypted)
+clone made: blob fb811527c9e70f86582608980ee3102ea26351b3
+apply_ISB1: auspac/data/build_dbase.m                      1 edits
+apply_ISB1: data/build_io_bridge.m                         2 edits
+apply_ISB1: auspac/tls_weights.m                           2 edits
+apply_ISB1: auspac/data/build_sector_layer.m               5 edits
+apply_ISB1: auspac/simulation/identities/model.inc         3 edits
+apply_ISB1: auspac/gates/pilot_gate.m                      2 edits
+apply_ISB1: auspac/aux/check_io_account.py                 1 edits
+apply_ISB1: auspac/nmk_io_contents.m                       3 edits
+apply_ISB1: DONE
+SYNTAX CHECK: 0 issue(s)
+---- 14:12:21 build_io_bridge in the clone
+build_io_bridge IS7: consumption net product-tax content non-rent 0.096257 rent 0.019415 (blend 0.080675; rent purchasers' share 0.202775)
+ data/io_bridge_coefficients.csv | 2 ++
+ 1 file changed, 2 insertions(+)
+---- 14:12:25 clone pilot
+  The contents below are the IO bridge's per purchasers' $ (ROW IS2); au_w_qn_nmk is READ from production's compiled object,
+  au_beta_nmk_c            = -0.2570840692652905   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
+  au_n_cnr = +0.09268101196038105   <- DERIVED: IO bridge n_cnr x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_crent = +0.001526014168971781   <- DERIVED: IO bridge the rent split of n_c x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_gi = +0.01506971382401212   <- DERIVED: IO bridge n_gi_io x the basis factor (nmk_io_contents.m, ROW IS2); fiscal.m sets the same. Live in the JOINT model via fiscal.mod,
+  au_n_ib = +0.01583734902666733   <- DERIVED: IO bridge n_ibx x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_ih = +0.01227894384756588   <- DERIVED: IO bridge n_ih_io x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xag = +0.00560632637391759   <- DERIVED: IO bridge n_xag x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xoth = +0.05870080165504706   <- DERIVED: IO bridge n_xoth x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xres = +0.005336947217688293   <- DERIVED: IO bridge n_xres x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_phi_mcapex_nmk = +0.01583734902666733   <- DERIVED: = au_n_ib, the business-investment content (nmk_io_contents.m, ROW IS2; dln_ib_m cancels)
+  au_rho_nmk               = +0.136129849205411   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
+  ⛔ THE ROW IS NOT CLEAN AND THIS IS THE HONEST STATEMENT OF IT: AU_P_IB_STAR_L is
+=== ROW IS4 (programme IS, register §1.-1139): the non-market gap law, ESTIMATED -- OLS, NW(4), 126 obs; beta_c rejected production's 0.12 at t -2.91 ===
+build_sector_layer M2: ABS reference year FOUND = 2023-24 by the ABS IPDs average 100 (HFCE 0.000 off; ipd_ib, ipd_m within 0.25) (mean additivity gap 6.60e-05 of GDP); price indices re-based to 1 over it
+supply ROW IS2: S_p at the typed weights 0.166142 (w_qn_nmk 0.184900; was 1 by the retired s_n closure)
+supply ROW IS4: non-market gap law OLS 1995Q1..2026Q2 (126 q): rho 0.1361 (NW se 0.1282), beta_c -0.2571 (NW se 0.1297; t -1.98 vs 0, -2.91 vs production 0.12) -> ADOPTED
+WALL 13 the identities block's au_tlsp_* are the bridge's tlsp_* rows (ROW IG0):
+WALL 13 the eight purchasers'-price tax contents reached the compiled model unchanged : true
+PILOT GATE: ALL PASS
+clone joint blob 871363dadcff9d44083b536a51dc84f515eda572
+CHECK H -- residual-free identities vs their hand-built histories
+      AU_QN_G_L          OPEN       2.168e-19 vs pinned ceiling 6.407e-05  ok
+CHECK H: PASS
+---- 14:16:26 isb_t0 record + clone
+P0 bridge CSV: 2 row(s) added (tlsp_cnr, tlsp_crent), 0 existing row(s) changed or lost: PASS
+P0 tlsp_cnr 0.096257 (0.096 +- 0.004) tlsp_crent 0.019415 (0.019 +- 0.004) blend tlsp_c 0.080675: PASS
+P1 dbase histories moved (rel > 1e-9): AU_DLN_Q_NMK 3.84e+00, AU_GDPI_N 5.41e-05, AU_QADJ_NMK 5.52e-04, AU_QN_G_L 1.24e+00, AU_Q_NMK_DEM_L 1.03e-03, AU_Q_NMK_L 1.17e-04, AU_SDN_S 4.85e-02, AU_SD_N 4.85e-02, AU_TLS inf, AU_TLS_N 6.02e-04, AU_XR_TLS inf, AU_YHAT_NMK_DEM 4.71e-01
+P1 only the allowed set moved (AU_QN_G_L, AU_SDN_S, AU_SD_N, AU_TLS_N, AU_XR_TLS, and *NMK* names): KILL -- also AU_GDPI_N, AU_TLS
+P2 eps_c Q1 dTLS/dC record 0.08792 clone 0.10385 ratio 1.1812 (predicted 1.1931 +- 0.03): PASS
+   eps_c Q1 dQ_NM/dC record 0.63429 clone 0.61960; dC_RENT_K/dC record 0.00000 clone 0.00000
+P3 no-shock AU_YER     max |clone/record - 1| Q1-40 0.0046 %: PASS
+P3 no-shock AU_Q_NM    max |clone/record - 1| Q1-40 0.0320 %: PASS
+P3 no-shock AU_TLS     max |clone/record - 1| Q1-40 0.3714 %: printed
+P3 no-shock AU_HH_COR  max |clone/record - 1| Q1-40 0.0046 %: printed
+ISB1 T0 BARS: KILL
+ISB1 CHAIN: STOP -- Tier 0 bars (read isb1_t0.txt) 14:17:14

@@ -71,6 +71,9 @@ okB = abs(sum(W6) - 1) < 1e-14;
 % is pilot_gate WALL 10).
 iw   = iad_weights();
 okC  = max(abs(W6 - [iw.c iw.ibnm iw.ibm iw.ih iw.g iw.x iw.ig])) < 1e-14;
+WX = [pval('w_iad_xres') pval('w_iad_xnr') pval('w_iad_xag')];   % ROW IS8 (programme IS batch B, register §1.-1141; review M5): the export leg's three sub-weights
+okC  = okC && max(abs(WX - [iw.xres iw.xnr iw.xag])) < 1e-14 && abs(sum(WX) - pval('w_iad_x')) < 1e-14;
+assert(okC, 'imports CHECK C: the .mod index weights (incl. the ROW IS8 export split) disagree with ../iad_weights.m');
 
 % CHECK D — M5 STEP B+C. The UN-FOLDED ib_nm leg and the ig leg must now each equal
 % production's own compiled weight, which the FOLDED version could not: folding made

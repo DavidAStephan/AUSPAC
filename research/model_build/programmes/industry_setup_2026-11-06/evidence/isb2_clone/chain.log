@@ -1,0 +1,80 @@
+ISB2 CHAIN START 11-06 15:57:06 | live blob fb811527c9e70f86582608980ee3102ea26351b3 | swap total = 4096.00M  used = 2854.31M  free = 1241.69M  (encrypted)
+clone made: blob fb811527c9e70f86582608980ee3102ea26351b3
+apply_ISB2: auspac/data/build_dbase.m                      4 edits
+apply_ISB2: auspac/iad_weights.m                           1 edits
+apply_ISB2: auspac/blocks/imports.mod                      4 edits
+apply_ISB2: auspac/blocks/imports.m                        1 edits
+apply_ISB2: DONE
+SYNTAX CHECK: 0 issue(s)
+---- 15:57:14 clone pilot
+  ANCHOR TEST au_ecm_pac_m           native +0.146847  s.e. 0.041767  anchor +0.048000  t vs anchor  +2.37  T 124 (1995Q1..2026Q2; joint OLS in the equation's form; anchor: production b0_m_ne) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_m_pac_L1            native +0.145543  s.e. 0.065880  anchor +0.080400  t vs anchor  +0.99  T 124 (1995Q1..2026Q2; joint OLS; anchor: production b1_m_ne) -> not distinguishable from the anchor
+  The contents below are the IO bridge's per purchasers' $ (ROW IS2); au_w_qn_nmk is READ from production's compiled object,
+  au_beta_nmk_c            = -0.2570840692652905   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
+  au_ecm_pac_m             = +0.1468466695   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 3.52, T 124)
+  au_m_pac_L1              = +0.1455425957   <- ESTIMATED (ROW E1-m, R89: OLS in the equation's form, t 2.21, T 124)
+  au_n_cnr = +0.09427898342833892   <- DERIVED: IO bridge n_cnr x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_crent = +0.001430679620726385   <- DERIVED: IO bridge the rent split of n_c x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_gi = +0.01506971382401212   <- DERIVED: IO bridge n_gi_io x the basis factor (nmk_io_contents.m, ROW IS2); fiscal.m sets the same. Live in the JOINT model via fiscal.mod,
+  au_n_ib = +0.01583734902666733   <- DERIVED: IO bridge n_ibx x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_ih = +0.01227894384756588   <- DERIVED: IO bridge n_ih_io x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xag = +0.00560632637391759   <- DERIVED: IO bridge n_xag x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xoth = +0.05870080165504706   <- DERIVED: IO bridge n_xoth x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xres = +0.005336947217688293   <- DERIVED: IO bridge n_xres x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_phi_mcapex_nmk = +0.01583734902666733   <- DERIVED: = au_n_ib, the business-investment content (nmk_io_contents.m, ROW IS2; dln_ib_m cancels)
+  au_rho_nmk               = +0.136129849205411   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
+  ⛔ THE ROW IS NOT CLEAN AND THIS IS THE HONEST STATEMENT OF IT: AU_P_IB_STAR_L is
+=== ROW IS4 (programme IS, register §1.-1139): the non-market gap law, ESTIMATED -- OLS, NW(4), 126 obs; beta_c rejected production's 0.12 at t -2.91 ===
+CHECK C .mod weights == ../iad_weights.m (the bridge's own copy) : true
+build_sector_layer M2: ABS reference year FOUND = 2023-24 by the ABS IPDs average 100 (HFCE 0.000 off; ipd_ib, ipd_m within 0.25) (mean additivity gap 6.60e-05 of GDP); price indices re-based to 1 over it
+supply ROW IS2: S_p at the typed weights 0.166818 (w_qn_nmk 0.184900; was 1 by the retired s_n closure)
+supply ROW IS4: non-market gap law OLS 1995Q1..2026Q2 (126 q): rho 0.1361 (NW se 0.1282), beta_c -0.2571 (NW se 0.1297; t -1.98 vs 0, -2.91 vs production 0.12) -> ADOPTED
+WALL 13 the identities block's au_tlsp_* are the bridge's tlsp_* rows (ROW IG0):
+WALL 13 the seven purchasers'-price tax contents reached the compiled model unchanged : true
+PILOT GATE: ALL PASS
+clone joint blob d5a09b6f73c947ccb218810d6bfbae3cbfd9c200
+CHECK H -- residual-free identities vs their hand-built histories
+      AU_QN_G_L          OPEN       2.168e-19 vs pinned ceiling 6.407e-05  ok
+CHECK H: PASS
+---- 16:01:17 isb_t0 record + clone
+P1 DATA WALL: 17 data series unchanged on history to 1e-9: PASS
+P1 histories that moved (printed): AU_IAD 1.3e+02, AU_IAD_L 2.8e-02, AU_M_O 3.8e-03, AU_QN_G_L 1.2e+00, AU_Q_NM_DEM_L 1.1e-03, AU_TILT_CST 1.5e+00, AU_TILT_GDS 4.7e-01, AU_TILT_SVC 1.1e-01, AU_YHAT_CST_REP 2.7e+00, AU_YHAT_GDS_REP 1.5e-01, AU_YHAT_SAT_SUM_REP 1.0e+00, AU_YHAT_SVC_REP 1.6e+00
+P2 eps_s Q4 AU_IAD_L record -0.006480 clone -0.009668 (ratio 1.492) | imports % record +1.1826 clone +0.7904 | X_NR % record -8.9883 clone -8.9859 | X_RES % record +0.5376 clone +0.5357
+P2 eps_i Q4 AU_IAD_L record -0.001706 clone -0.001827 (ratio 1.070) | imports % record -0.1513 clone -0.1644 | X_NR % record -0.3383 clone -0.3383 | X_RES % record +0.0445 clone +0.0445
+P2 eps_g Q4 AU_IAD_L record +0.006284 clone +0.006326 (ratio 1.007) | imports % record +0.8827 clone +0.8806 | X_NR % record +0.0275 clone +0.0275 | X_RES % record -0.1029 clone -0.1029
+P2 eps_s Q4 |AU_IAD_L| clone > record (the non-resource leg weighs 1.41x): PASS
+P4 no-shock AU_YER     max |clone/record - 1| Q1-40 0.0797 %: DISCLOSE
+P4 no-shock AU_M       max |clone/record - 1| Q1-40 0.3272 %: PASS
+P4 no-shock AU_HH_COR  max |clone/record - 1| Q1-40 0.0478 %: printed
+ISB2 T0 BARS: PASS
+---- 16:02:05 ROW SCREEN
+ROW SCREEN ISB2 START 11-06 16:02:05 | joint d5a09b6f73c9 | swap total = 4096.00M  used = 2814.31M  free = 1281.69M  (encrypt
+CHECK RC: PASS -- calibration fresh (model md5 116986c00e77 = mod_sha1 d5a09b6f73c9, 2026-11-06 16:04:58): YUP -0.0510488144208, NADD -0.000338209502114; terminal AU_Y_GAP +0.001920 %, AU_U_GAP -0.000
+S3 recalibration: PASS (10m)
+S4 panel baseline: /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/industry_setup_2026-11-06/evidence/isb2_clone/record_class_table.txt
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_s          gdp_pct                      record   -1.4422  screen   -1.3179  BAND out->IN
+  eps_s          imports_pct                  record   +1.3302  screen   +1.0626  BAND out->IN, MOVE
+  eps_tot_perm   consumption_pct              record   +0.1068  screen   +0.1434  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0246  screen   +0.0305  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0062  screen   +0.0076  MOVE
+  eps_wdr        gdp_pct                      record   +0.0287  screen   +0.0253  MOVE
+  eps_wdr        unemployment_gap_pp          record   -0.0216  screen   -0.0194  MOVE
+  eps_wdr        unemployment_rate_pp         record   -0.0216  screen   -0.0194  MOVE
+R0 SCREEN DIFF: 0 sign, 2 band (2 in / 0 out), 7 move | 208 cells
+S4 R0 critical-response panel: DONE -- a report, read above (12m)
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 188 PASS, 0 FAIL, 18 ABSENT arm-regimes over 9 arms x 3 regimes
+S5 R0 LR mini: DONE -- compare the FAIL rows with auspac/aux/lr_pin.txt's R0 rows (12m)
+      witness AU_HH_COR    dust 0/0  E(T*) 6.226e-06 5.263e-06 3.575e-06  E(T*+60) 6.226e-06 5.265e-06 3.584e-06  rel move 2.600e-03  v2 1.497e-03
+      witness AU_IB_M      dust 0/0  E(T*) 1.081e-05 3.199e-06 8.640e-07  E(T*+60) 1.081e-05 3.199e-06 8.609e-07  rel move 3.565e-03  v2 2.839e-04
+      witness AU_IB_NM     dust 0/0  E(T*) 2.414e-05 1.072e-05 4.019e-06  E(T*+60) 2.414e-05 1.072e-05 4.014e-06  rel move 1.368e-03  v2 2.275e-04
+      witness AU_IH        dust 0/0  E(T*) 1.614e-06 4.354e-07 1.118e-07  E(T*+60) 1.614e-06 4.353e-07 1.116e-07  rel move 2.171e-03  v2 1.501e-04
+      witness AU_L_MKT     dust 0/0  E(T*) 1.234e-05 4.903e-06 1.893e-06  E(T*+60) 1.234e-05 4.903e-06 1.890e-06  rel move 1.475e-03  v2 2.259e-04
+      witness AU_PQ_NM     dust 0/0  E(T*) 1.354e-07 6.181e-08 2.476e-08  E(T*+60) 1.354e-07 6.181e-08 2.478e-08  rel move 1.118e-03  v2 2.047e-04
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 6.85e-04 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 4.78e-02 -- max >= 3e-3 (the
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.50e-03 (bar 3e-3, R407) -- INVARIANT
+  WALL W3e : false
+PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+ROW SCREEN ISB2: STOP at S6 PF gates (W3e) not ALL WALLS PASS -- 16:30:09
+ISB2 CHAIN: STOP -- the screen did not PASS (read screen.log) 16:30:09

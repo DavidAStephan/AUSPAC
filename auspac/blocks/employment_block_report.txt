@@ -1,5 +1,5 @@
 AUSPAC employment — the PAC host is MARKET TOTAL HOURS (ROW SP.C1, R212); heads are the residual. Target kind=dd (production's n_nm, carried)
-run stamp: 2026-11-05 13:19:31
+run stamp: 2026-11-07 15:25:59
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 declared kind =    (§1.-46: never left to inference, even where inference agrees)
@@ -21,8 +21,8 @@ the case that gives the ruling a THIRD outcome:
   several sessions while this paragraph said otherwise.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed; rule P60 under R3) ====
-  au_ecm_pac_l             = +0.5034000000   <- PORTED (b0_n; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.50, L1 2.38, dy 2.71) -- the heads host's set CARRIED)
-  au_l_pac_L1              = +0.4000000000   <- CALIBRATED 0.40 (R379, register 1.-1076; carried 0.7980; native 0.3332 t 2.38; ex-2020-21 native 0.2851 t 2.56)
+  au_ecm_pac_l             = +0.5034000000   <- PORTED (b0_n; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.49, L1 2.38, dy 2.71) -- the heads host's set CARRIED)
+  au_l_pac_L1              = +0.4000000000   <- CALIBRATED 0.40 (R379, register 1.-1076; carried 0.7980; native 0.3329 t 2.38; ex-2020-21 native 0.2854 t 2.56)
   au_l_pac_L2              = -0.0048000000   <- b2_n (second lag, separate regressor)
   au_l_pac_L3              = +0.0201000000   <- b3_n (third lag; b4_n = 0 asserted)
   au_l_ygap_sr             = -0.0396226415   <- b5_n / w_qn_nm on AU_YHAT_NM_DEM (both fraction; aggregate->non-mining)
@@ -31,7 +31,7 @@ the case that gives the ruling a THIRD outcome:
        a_n_y/w_qn_nm = 0.2570/0.5830 = 0.4408, right while AU_Y_GAP stood in for the LIVE yhat_nm_dem (a
        VA-weighted CONTRIBUTION). The MINT sees the BELIEF form var_n, which writes a_n_y*yhat_nm
        directly, and the core substitutes b_yhat_nm -> AU_Y_GAP 1:1. Both = a double bridge of 1.715x.
-  au_l_hat_okun            = -0.8401743569   <- ESTIMATED (ROW SP.DY1a, R335): OLS of AU_Y_GAP on AU_U_GAP/100, t -6.88, R2 0.290, N 118, 1995Q1..2026Q2 ex 2020Q1-2021Q4;
+  au_l_hat_okun            = -0.8401761206   <- ESTIMATED (ROW SP.DY1a, R335): OLS of AU_Y_GAP on AU_U_GAP/100, t -6.88, R2 0.290, N 118, 1995Q1..2026Q2 ex 2020Q1-2021Q4;
        the companion's hat forcing au_l_hat_y*au_l_hat_okun*AU_U_GAP(-1)/100 (was the reference var_n's AU_YHAT_NM; register §1.-1004)
   au_l_hat_pop             = +1.0000000000   <- a_n_pop, EXACTLY 1, NO /100 (dln_pop_bar is FRACTION)
   au_l_dpop_rho            = +0.5579000000   <- rho_pop (DEMEANED dln(WAP/ERP); the §1.-99 kill regressed a NON-demeaned
@@ -42,17 +42,17 @@ imposed (disclosed):
   ⚠ AU_DPOP_BAR is diff(AU_POP_L) = ACTUAL population growth; production's dln_pop_bar is a TREND.
        Inherited substitution (build_dbase.m:403-405, dwelling.mod:213), restated not silently reused.
        std(AU_DPOP_BAR) = 1.225e-03 (KILL-3 floor 1e-5)
-  au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.50, L1 2.38, dy 2.71) -- the heads host's set CARRIED)
+  au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.49, L1 2.38, dy 2.71) -- the heads host's set CARRIED)
   PORT LANDED (live values equal the port struct to 1e-12; L1 and dy per ROW L1) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_l  native +0.1676589446   ported +0.5034000000   ratio 3.00x
-  au_l_pac_L1   native +0.3331531558   live +0.4000000000
-  au_l_dy       native +1.4643080375   live +0.2313605527
-  ANCHOR TEST au_ecm_pac_l           native +0.167659  s.e. 0.112015  anchor +0.503400  t vs anchor  -3.00  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_l_pac_L1            native +0.333153  s.e. 0.140061  anchor +0.797963  t vs anchor  -3.32  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_l_dy                native +1.464308  s.e. 0.540346  anchor +0.231361  t vs anchor  +2.28  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-CONDITIONAL NLS (ROW L1) -- the EC speed held at 0.5034 (ROW SP.C1: the adopted value): au_l_pac_L1 +0.625614 (t 4.39), au_l_dy +0.124831 (t 0.75)
-  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: -0.0095 -0.1271 +0.0579 -0.0084 +0.0147 +0.0101 -0.0508 +0.0355 ); the full-sample comparator is au_l_pac_L1 +0.595027 (t 5.02), au_l_dy +1.406390 (t 2.46)
+  au_ecm_pac_l  native +0.1672627181   ported +0.5034000000   ratio 3.01x
+  au_l_pac_L1   native +0.3329466374   live +0.4000000000
+  au_l_dy       native +1.4651511525   live +0.2313605527
+  ANCHOR TEST au_ecm_pac_l           native +0.167263  s.e. 0.111921  anchor +0.503400  t vs anchor  -3.00  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_l_pac_L1            native +0.332947  s.e. 0.139959  anchor +0.797963  t vs anchor  -3.32  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_l_dy                native +1.465151  s.e. 0.540841  anchor +0.231361  t vs anchor  +2.28  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+CONDITIONAL NLS (ROW L1) -- the EC speed held at 0.5034 (ROW SP.C1: the adopted value): au_l_pac_L1 +0.624071 (t 4.45), au_l_dy +0.125053 (t 0.75)
+  ROW LB1 (R153): the fit above is on the EX-2020Q1-2021Q4 sample (one free dummy per quarter: -0.0095 -0.1271 +0.0577 -0.0083 +0.0147 +0.0102 -0.0508 +0.0353 ); the full-sample comparator is au_l_pac_L1 +0.595617 (t 5.02), au_l_dy +1.406626 (t 2.46)
 NOT PORTED, S-3, sized: rho_n_aux +0.7430 (target AR; LR gap response 1/(1-rho) = 3.89x impact — the pQ
   S-3(a) class) -- ⭑ rho_n_aux and a_n_pop are NOW PORTED (M3 STAGE A); the §1.-99 KILL is VOID:
   it regressed a NON-demeaned population series and got rho 0.9863, and b0_n is imposed post-NLS.
@@ -152,28 +152,28 @@ minted PAC expectation parameters:
   h_pac_l_component1_var_AU_PIBAR_lag_1                = +0.0000000000000000
   h_pac_l_component1_var_AU_PI_M_lag_1                 = +0.0000000000000000
   pac_l_component1_pac_growth_neutrality_correction    = -0.0132913201395866
-  h_pac_l_component2_constant                          = -0.0000002273833008
+  h_pac_l_component2_constant                          = -0.0000002273837782
   h_pac_l_component2_var_AUX_DIFF_10_lag_1             = +0.0000000000000000
   h_pac_l_component2_var_AU_L_HAT_lag_1                = -0.1653119088017335
   h_pac_l_component2_var_AU_DPOP_BAR_lag_1             = +0.6078714036675557
-  h_pac_l_component2_var_AU_YHAT_NM_lag_1              = +0.0015830322160313
-  h_pac_l_component2_var_AU_I_GAP_lag_1                = +0.0000269265531077
+  h_pac_l_component2_var_AU_YHAT_NM_lag_1              = +0.0015830355391512
+  h_pac_l_component2_var_AU_I_GAP_lag_1                = +0.0000269266096323
   h_pac_l_component2_var_AU_I_GAP_LAG_lag_1            = +0.0000000000000000
-  h_pac_l_component2_var_AU_PI_GAP_lag_1               = +0.0000054235320018
-  h_pac_l_component2_var_AU_U_GAP_lag_1                = -0.0014023499012401
-  h_pac_l_component2_var_AU_QM_GAP_lag_1               = -0.0000096070839808
-  h_pac_l_component2_var_AU_YHAT_NMK_GAP_lag_1         = +0.0000998734151810
-  h_pac_l_component2_var_AU_YHAT_DW_GAP_lag_1          = -0.0000217820959180
-  h_pac_l_component2_var_AU_S_GAP_lag_1                = -0.0000002326127515
-  h_pac_l_component2_var_AU_S_GAP_LAG_lag_1            = +0.0000002467346976
-  h_pac_l_component2_var_AU_G_GAP_lag_1                = -0.0001089785178184
-  h_pac_l_component2_var_AU_YHAT_US_lag_1              = -0.0000003245961399
-  h_pac_l_component2_var_AU_DPCOM_lag_1                = -0.0000149108706729
-  h_pac_l_component2_var_AU_PIBAR_lag_1                = +0.0000008798459235
-  h_pac_l_component2_var_AU_PI_M_lag_1                 = -0.0000005160326422
+  h_pac_l_component2_var_AU_PI_GAP_lag_1               = +0.0000054235433870
+  h_pac_l_component2_var_AU_U_GAP_lag_1                = -0.0014023528450695
+  h_pac_l_component2_var_AU_QM_GAP_lag_1               = -0.0000096071041481
+  h_pac_l_component2_var_AU_YHAT_NMK_GAP_lag_1         = +0.0000998736248364
+  h_pac_l_component2_var_AU_YHAT_DW_GAP_lag_1          = -0.0000217821416432
+  h_pac_l_component2_var_AU_S_GAP_lag_1                = -0.0000002326132398
+  h_pac_l_component2_var_AU_S_GAP_LAG_lag_1            = +0.0000002467352155
+  h_pac_l_component2_var_AU_G_GAP_lag_1                = -0.0001089787465874
+  h_pac_l_component2_var_AU_YHAT_US_lag_1              = -0.0000003245968213
+  h_pac_l_component2_var_AU_DPCOM_lag_1                = -0.0000149109019740
+  h_pac_l_component2_var_AU_PIBAR_lag_1                = +0.0000008798477705
+  h_pac_l_component2_var_AU_PI_M_lag_1                 = -0.0000005160337255
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (05-Nov-2026 13:19:31).
+// This file has been generated by Dynare (07-Nov-2026 15:25:59).
 h_pac_l_component1_constant+au_l_hat_w*h_pac_l_component2_constant + (h_pac_l_component1_var_AUX_DIFF_10_lag_1+au_l_hat_w*h_pac_l_component2_var_AUX_DIFF_10_lag_1)*diff(AU_L_O(-1))
  + (h_pac_l_component1_var_AU_L_HAT_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_L_HAT_lag_1)*AU_L_HAT(-1)
  + (h_pac_l_component1_var_AU_DPOP_BAR_lag_1+au_l_hat_w*h_pac_l_component2_var_AU_DPOP_BAR_lag_1)*AU_DPOP_BAR(-1)

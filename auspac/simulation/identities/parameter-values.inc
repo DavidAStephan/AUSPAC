@@ -1,4 +1,5 @@
-au_tlsp_c = 0.080675;
+au_tlsp_cnr = 0.096257;
+au_tlsp_crent = 0.019415;
 au_tlsp_ibx = 0.071871;
 au_tlsp_ih = 0.124604;
 au_tlsp_gc = 0.006683;
@@ -11,4 +12,4 @@ au_share_n_m = 0.01525473485743031;
 au_share_n_nmk = 0.3065984157421058;
 au_share_n_ag = 0.02918777640636359;
 au_phi_fo = 0.7;
-au_sh_dist0 = 0.4277720816413559;
+au_sh_dist0 = 0.4611150381605833;

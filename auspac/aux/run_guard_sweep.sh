@@ -100,6 +100,10 @@ GUARDS=(
                              #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
                              #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
   check_io_account           # IOA ⭐ ADDED 2026-11-01 (ROW IOC1, R397, register §1.-1101): the exact market account; AU_Q_NM is proved, not a plug
+  check_relative_prices      # RP ⭐ ADDED 2026-11-06 (ROW M3b, R416, register §1.-1142/-1143): the sector relative prices' LR rows (dwellings,
+                             #    non-market, mining against the market price, full levels) as a DISCLOSURE RATCHET on relprice_pin.txt: a row that
+                             #    grows past its pin by more than max(0.05 pp, 10 %), or goes missing, fails. Not a neutrality wall: relative
+                             #    prices may move on real shocks (LR5 terms of trade), and R110 (Baumol) is closed.
   check_sector_layer         # SEC ⭐ ADDED 2026-09-21 (multi-industry layer, registers §1.-510..-512): the five sector levels + the wedge
                              #    ADD UP to GDP, the nominal shares SUM TO ONE on three paths, every sector SCALES on a permanent
                              #    productivity shock, and the mining share RISES on a permanent terms-of-trade rise. Reads

@@ -279,7 +279,11 @@ end
 % ======================================================================
 % ⭑ M6 STAGE 7 STEP F — dln_ih_1 (au_pac.mod:2816) and the dwelling-services deflator
 % pi_Q_dw / p_Qdw_level (:2539/:2541). ⛔ ABOVE THE dyn_ols CALL (run-rule 11).
-port_fd = struct('au_rho_pdw', pprod('rho_pdw'), 'au_phi_w_pdw', pprod('phi_w_pdw'));
+% ⭐ ROW DW-E (ruling R419, register §1.-1148): ESTIMATED by pdw_ols.m on the hoisted data series (dwelling_deflator.m, pilot 7a, ran the same estimator on the same series).
+% [superseded 2026-11-07, ROW DW-E] struct('au_rho_pdw', pprod('rho_pdw'), 'au_phi_w_pdw', pprod('phi_w_pdw')), the ported values.
+dwe_pw = dbase.AU_PIW_GAP.data; dwe_ok = find(isfinite(dwe_pw));
+[dwe_rho, dwe_phi, dwe_st] = pdw_ols(dbase.AU_PI_Q_DW.data, dwe_pw, dwe_ok(1), dwe_ok(end), 'phi0');   % RULING R420 (register §1.-1149): phi IMPOSED 0
+port_fd = struct('au_rho_pdw', dwe_rho, 'au_phi_w_pdw', dwe_phi);
 fnfd = fieldnames(port_fd);
 for k = 1:numel(fnfd), set_param_value(fnfd{k}, port_fd.(fnfd{k})); end
 fd_worst = 0;
@@ -605,9 +609,10 @@ fclose(fid);
 % variable, omitting it leaves the joint model DECLARING that variable with no
 % equation to define it.
 fid_fd = fopen('dwelling_block_report.txt', 'a');
-fprintf(fid_fd, '\n=== M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (PORTED, READ not typed) ===\n');
-fprintf(fid_fd, '  %-24s = %+.16g   <- production rho_pdw\n', 'au_rho_pdw', pval('au_rho_pdw'));
-fprintf(fid_fd, '  %-24s = %+.16g   <- production phi_w_pdw\n', 'au_phi_w_pdw', pval('au_phi_w_pdw'));
+fprintf(fid_fd, '\n=== M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (rho ESTIMATED since ROW DW-E, R419; phi IMPOSED 0, R420; pdw_ols.m) ===\n');
+fprintf(fid_fd, '  %-24s = %+.16g   <- ESTIMATED (NW t %.2f; n %d; the ported rho_pdw %.4f, superseded)\n', 'au_rho_pdw', pval('au_rho_pdw'), dwe_st.t(2), dwe_st.n, pprod('rho_pdw'));
+fprintf(fid_fd, '  %-24s = %+.16g   <- IMPOSED 0 (R420, register §1.-1149: the unrestricted estimate %.4f, NW t %.2f, is the wrong sign at the 5 %% edge; the ported %.4f, superseded)\n', 'au_phi_w_pdw', pval('au_phi_w_pdw'), dwe_st.u.b(3), dwe_st.u.t(3), pprod('phi_w_pdw'));
+fprintf(fid_fd, '  (the regression constant %+.4f %%/q is the history''s relative-price drift; it is NOT in the law, so the projection keeps balanced growth)\n', dwe_st.b(1));
 fprintf(fid_fd, '  CONTROLS: std(AU_PI_Q_DW) = %.6e > 0 (AU_DLN_IH_L1 deleted, R367).\n', fd_piqdw_std);
 fprintf(fid_fd, '  ⚠ INERT AND SAID SO: ph_eq''s beta_rent_ph is EXACTLY ZERO, so nothing in AUSPAC\n');
 fprintf(fid_fd, '  reads the dwelling deflator today. Carried because the object is real and cheap.\n');

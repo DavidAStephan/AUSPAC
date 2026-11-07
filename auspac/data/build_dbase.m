@@ -162,6 +162,17 @@ AU_PCOM_L = align_on(h5_k, h5_R.pcom_usd_real, mk);
 h5_aud = align_on(qkey(P.date), P.GRCPAIAD, mk);   % the A$ index, deflated by the AU CPI below for the A$ objects' history
 
 AU_IB_NM   = T.au_nm_investment_cvm / M_PER_BN;      % $m -> $bn
+% ⭐ ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF leaves the non-mining market flow (market VA and hours exclude farm since FS3). AU_IB_AG = data/farm_gfcf_q.csv
+% (ABS 5204 T64 FY totals, Denton PFD on farm GVA: there is no quarterly ABS farm GFCF; chain volumes are not additive, so the subtraction is an
+% approximation, disclosed). [superseded 2026-11-07, ROW M2(a)] AU_IB_NM included agriculture (about 13 % of it in 1995, 4.2 % in 2025).
+M2F = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'farm_gfcf_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'farm_gfcf_q.csv');
+m2k = str2double(extractBefore(M2F.TIME_PERIOD, 5))*4 + str2double(extractAfter(M2F.TIME_PERIOD, '-Q')) - 1;
+AU_IB_AG = align_on(m2k, M2F.ib_ag_cvm, mk) / M_PER_BN;
+m2_nm0 = AU_IB_NM; assert(all(isfinite(AU_IB_AG(isfinite(m2_nm0)))), 'build_dbase ROW M2(a): farm GFCF is missing where AU_IB_NM is finite');
+AU_IB_NM = AU_IB_NM - AU_IB_AG;
+m2f = find(isfinite(m2_nm0), 1); m2l = find(isfinite(m2_nm0), 1, 'last');
+fprintf('build_dbase ROW M2(a): farm GFCF out of AU_IB_NM -- share %.1f %% at %d, %.1f %% at launch; AU_IB_NM ex-farm %.2f -> %.2f $bn\n', ...
+    100*AU_IB_AG(m2f)/m2_nm0(m2f), m2f, 100*AU_IB_AG(m2l)/m2_nm0(m2l), AU_IB_NM(m2f), AU_IB_NM(m2l));
 i_10y_q    = T.au_10y / 4;                           % percent/annum -> percent/quarter
 % ⭐ ROW SP.M5 (register §1.-945/-947, R300): the real long rate is the RBA 10-year INDEXED bond yield (F2), its 2013Q3..2014Q3 hole filled from the
 % 10y yield less market economists' 2-year expectations (G3), level-matched at the hole's edges -- data/real_rate_q.csv (data/build_real_rate_q.py).
@@ -383,6 +394,12 @@ fprintf('  AU_PI_GAP mean %+.4f sd %.4f   corr(nominal gap, retired real gap) = 
 % said to find it first — found, and it was in the repo all along.
 AU_X = align_on(qkey(P.date), P.A2304114F, mk) / M_PER_BN;   % exports of g&s, cvm, $m -> $bn
 AU_M = align_on(qkey(P.date), P.A2304115J, mk) / M_PER_BN;   % imports of g&s, cvm, $m -> $bn
+% ⭐ ROW FS3 (R414, register §1.-1136): farm exports (the unprocessed BOP bundle, R412 decision 2) and farm inventories (ABS A2302516K), SA chain volume, FY2024
+% reference, $m -> $bn -- data/build_farm_series.py (ROW FS1: its own X-11-type seasonal filter; ABS publishes no SA for either).
+FSD  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'farm_series_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'farm_series_q.csv');
+fsdk = str2double(extractBefore(FSD.TIME_PERIOD, 5))*4 + str2double(extractAfter(FSD.TIME_PERIOD, '-Q')) - 1;
+AU_X_AG = align_on(fsdk, FSD.x_ag_cvm_sa, mk) / M_PER_BN;  AU_IV_FARM = align_on(fsdk, FSD.iv_farm_sa, mk) / M_PER_BN;
+assert(sum(isfinite(AU_X_AG)) > 100 && sum(isfinite(AU_IV_FARM)) > 100, 'build_dbase ROW FS3: farm_series_q.csv did not align (%d / %d quarters)', sum(isfinite(AU_X_AG)), sum(isfinite(AU_IV_FARM)));
 
 W        = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'wdr_observable_q.csv')), 'wdr_observable_q.csv');
 wq       = W.q;                                        % '1991Q1' style keys
@@ -643,7 +660,7 @@ m8_Y = max(m8_C.year(ismember(m8_C.year*4 + 1, mk)));
 m8_a = find(mk == m8_Y*4 + 1, 1);   % the June benchmark quarter (2025Q2 on the record)
 assert(~isempty(m8_a), 'build_dbase ROW SP.M8: no benchmark-year June quarter inside the panel');
 m8_v = @(col) m8_C.(col)(m8_C.year == m8_Y) / M_PER_BN;
-AU_KB   = pim_stock_end(AU_IB_M + AU_IB_NM, delta_k, m8_v('k_market'), m8_a, (1 - sh_dw)*kabs_q);
+AU_KB   = pim_stock_end(AU_IB_M + AU_IB_NM + AU_IB_AG, delta_k, m8_v('k_market'), m8_a, (1 - sh_dw)*kabs_q);   % ROW M2(a) (ruling R418, register §1.-1146; review M2): k_market keeps farm, so its flow does
 AU_KH   = pim_stock_end(AU_IH,              delta_h, m8_v('k_dwellings'), m8_a, sh_dw*kabs_q);
 AU_K    = AU_KB + AU_KH;
 
@@ -654,7 +671,10 @@ AU_K    = AU_KB + AU_KH;
 % ⭑ THE SHARE IS DATA, NOT A CHOICE. That file's partition is additive and VERIFIED:
 %   k_market + k_dwellings + k_pubadm + k_edu + k_health = k_all  (2025, exactly), and
 %   k_nonmining_market = k_market - k_mining. So k_nonmining_market is market, EX-mining,
-% EX-dwellings — production's own `nm` partition, the one w_qn_nm = 0.583 weights.
+% EX-dwellings -- ⚠ but NOT the model's `nm` value-added partition: it INCLUDES AGRICULTURE (182.9 of 3,623.7 $bn in 2025, 5.0 %; 9.7 % in
+% 1993; data/build_market_sector_capital.m:39 keeps division A), and so does the flow AU_IB_NM (about 4.2 %), while market VA and hours exclude
+% farm since ROW FS3 (review M2; ruling R416, register §1.-1142; disclosed). [superseded 2026-11-06, R416] "production's own `nm` partition, the one
+% w_qn_nm = 0.583 weights" -- false for the farm division.
 % ⛔ AND THE FLOW IS AU_IB_NM ALONE, not AU_IB_M + AU_IB_NM. That is the whole point: the
 % AUSPAC's AU_K feeds the CES with mining AND dwelling capital included, where production's
 % ln_QN_nm (:2482) is fed ln_K_nm. FINDINGS_M5_SCOPING.md §3.1 measured that as one of the
@@ -676,22 +696,29 @@ fprintf('build_dbase ROW SP.M8: stocks anchored at 2025Q2 -- KB %.1f KH %.1f KB_
 % they are exactly 0 for KB_NM and KH, and (delta_k - delta_k_m)*KM(-1) for KB (the projection still accumulates mining inside AU_KB at delta_k: a pre-existing two-mining-capital-laws inconsistency, DISCLOSED; the fix is
 % a follow-up row that makes AU_KB an identity). OTC (ownership transfer costs, ~11 % of the market stock in 2025, in the stock but in no model flow) stays in the anchor, as R311 ruled (candidate B, the 15-industry stock, not taken).
 ks_on = ~strcmp(getenv('AUSPAC_KS_STOCKS'), '0'); ks_KM = nan(size(AU_IB_M));
+% ⭐ ROW M2(a) (ruling R418, register §1.-1146; review M2): the farm net capital stock (ABS 5204 T63, at each June, from data/farm_gfcf_q.csv) is a FOURTH SP.KS stock, and the non-mining market
+% benchmark is ABS k_nonmining_market MINUS it (the flow AU_IB_NM is ex-farm above). AU_KB = AU_KB_NM + KM + AU_KB_AG, still ABS k_market at every June.
+% The AUSPAC_KS_STOCKS=0 control path does not build the farm stock (AU_KB_AG stays NaN there).
+AU_KB_AG = nan(size(AU_IB_M));
+m2kj = ~ismissing(M2F.k_ag_june) & isfinite(double(M2F.k_ag_june)); m2ky = str2double(extractBefore(M2F.TIME_PERIOD(m2kj), 5)); m2kv = double(M2F.k_ag_june(m2kj));
+m8_C.k_ag = nan(height(m8_C), 1); [m2in, m2loc] = ismember(m8_C.year, m2ky); m8_C.k_ag(m2in) = m2kv(m2loc(m2in));
+m8_C.k_nm_exag = m8_C.k_nonmining_market - m8_C.k_ag;
 if ks_on
     ks_rec = {AU_KB, AU_KH, AU_KB_NM, AU_K};   % the SP.M8 record stocks: NaN pattern control and the build line
-    ks_cols = {'k_nonmining_market', 'k_dwellings', 'k_mining'}; ks_flow = {AU_IB_NM, AU_IH, AU_IB_M}; ks_dlt = {delta_k, delta_h, pprod('delta_k_m')};
-    ks_stk = cell(1, 3); ks_bq = cell(1, 3); ks_bn = cell(1, 3); ks_by = cell(1, 3);
-    for ks_j = 1:3
+    ks_cols = {'k_nm_exag', 'k_dwellings', 'k_mining', 'k_ag'}; ks_flow = {AU_IB_NM, AU_IH, AU_IB_M, AU_IB_AG}; ks_dlt = {delta_k, delta_h, pprod('delta_k_m'), delta_k};   % ROW M2(a) (ruling R418, register §1.-1146; review M2)
+    ks_stk = cell(1, 4); ks_bq = cell(1, 4); ks_bn = cell(1, 4); ks_by = cell(1, 4);
+    for ks_j = 1:4
         ks_ok = isfinite(m8_C.(ks_cols{ks_j})) & ismember(m8_C.year*4 + 1, mk);
         ks_y = m8_C.year(ks_ok); ks_v = m8_C.(ks_cols{ks_j})(ks_ok) / M_PER_BN;   % $m CVM -> $bn
         ks_q = arrayfun(@(y) find(mk == y*4 + 1, 1), ks_y); [ks_q, ks_o] = sort(ks_q); ks_v = ks_v(ks_o); ks_y = ks_y(ks_o);   % June benchmark quarters, ascending
         ks_stk{ks_j} = pim_stock_bench(ks_flow{ks_j}, ks_dlt{ks_j}, ks_q, ks_v); ks_bq{ks_j} = ks_q; ks_bn{ks_j} = ks_v; ks_by{ks_j} = ks_y;
     end
-    AU_KB_NM = ks_stk{1}; AU_KH = ks_stk{2}; ks_KM = ks_stk{3};
-    AU_KB = AU_KB_NM + ks_KM; AU_K = AU_KB + AU_KH;
+    AU_KB_NM = ks_stk{1}; AU_KH = ks_stk{2}; ks_KM = ks_stk{3}; AU_KB_AG = ks_stk{4};
+    AU_KB = AU_KB_NM + ks_KM + AU_KB_AG; AU_K = AU_KB + AU_KH;   % ROW M2(a) (ruling R418, register §1.-1146; review M2): + the farm stock
     % ⭐ CONTROL SP.KS-P1 (offline mirror: tools/sp_k_stocks_t0.py <repo> --after <dbase>): every stock equals ABS at EVERY June benchmark (to 1e-9 $bn), its annual Q2-Q2 growth equals ABS's (to 1e-12), the aggregation
     % AU_KB = AU_KB_NM + KM_KS holds on the whole history (1e-11: one ulp of a 5e3 $bn float is 9e-13, so the scope's 1e-12 would be a rounding trap), the implied mining stock is positive throughout, and every stock has exactly the record's NaN pattern.
-    ks_names = {'AU_KB_NM', 'AU_KH', 'AU_KM'}; ks_dev = zeros(1, 3); ks_agr = zeros(1, 3);
-    for ks_j = 1:3
+    ks_names = {'AU_KB_NM', 'AU_KH', 'AU_KM', 'AU_KB_AG'}; ks_dev = zeros(1, 4); ks_agr = zeros(1, 4);
+    for ks_j = 1:4
         ks_kb = ks_stk{ks_j}(ks_bq{ks_j}); ks_a = find(diff(ks_bq{ks_j}) == 4);
         assert(all(isfinite(ks_kb)), 'build_dbase ROW SP.KS (P1): %s is not finite at a June benchmark', ks_names{ks_j});
         ks_dev(ks_j) = max(abs(ks_kb - ks_bn{ks_j}));
@@ -703,7 +730,7 @@ if ks_on
     assert(numel(ks_kmv) == numel(ks_by{1}), 'build_dbase ROW SP.KS (P1): k_market is missing in a benchmark year');
     ks_devB = max(abs(AU_KB(ks_bq{1}) - ks_kmv));
     assert(ks_devB < 1e-9, 'build_dbase ROW SP.KS (P1): AU_KB misses ABS k_market at a June benchmark (max %.3e $bn)', ks_devB);
-    ks_agg = max(abs(AU_KB - AU_KB_NM - ks_KM), [], 'omitnan');
+    ks_agg = max(abs(AU_KB - AU_KB_NM - ks_KM - AU_KB_AG), [], 'omitnan');   % ROW M2(a) (ruling R418, register §1.-1146; review M2)
     assert(ks_agg < 1e-11, 'build_dbase ROW SP.KS (P1): AU_KB - AU_KB_NM - KM_KS = %.3e', ks_agg);
     assert(min(ks_KM) > 0 && min(AU_KB - AU_KB_NM) > 0, 'build_dbase ROW SP.KS (P1): the implied mining stock is not positive throughout (min %.2f $bn)', min(ks_KM));
     for ks_j = 1:4
@@ -903,7 +930,7 @@ save(fullfile(root, 'supply_calib.mat'), 'delta_k', 'delta_h', 'sigma_nm', 'alph
 % filter's end-of-sample bias is; feeding it the reconstituted identity would make that
 % diagnosis compare the object to itself. The identity's own comparison is printed above.
 supply_construction_report(root, T.date, AU_U_OBS, AU_UBAR, AU_U_OBS - AU_UBAR, AU_K, AU_KB, AU_KH, ...
-    kabs_q, AU_IB_M + AU_IB_NM + AU_IH, delta_k, delta_h, sigma_nm, alpha_nm, ...
+    kabs_q, AU_IB_M + AU_IB_NM + AU_IB_AG + AU_IH, delta_k, delta_h, sigma_nm, alpha_nm, ...
     au_ces_gamma, ibase, re, rl, rh, lfp_c, hrs_c, AU_Y_GAP, AU_PROD_TR, AU_YER, AU_N, ...
     AU_NSTAR_L, ld, UBARl, Ul);
 
@@ -927,7 +954,7 @@ supply_construction_report(root, T.date, AU_U_OBS, AU_UBAR, AU_U_OBS - AU_UBAR, 
 % twice.
 % ladder row 1.2a / T4 (2026-09-02): net AU_IG too, so public GFCF leaves the remainder and the
 % identity AU_YER = C + IB_M + IB_NM + IH + X - M + G + IG + REST stays EXACT on data (WALL 2).
-AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU_G - AU_IG;
+AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IB_AG - AU_IH - AU_X + AU_M - AU_G - AU_IG;   % ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF stays out of the remainder
 
 % ======================================================================
 % THE IMPORT-CONTENT-WEIGHTED FINAL-DEMAND INDEX (register §1.-78).
@@ -1005,11 +1032,23 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IH - AU_X + AU_M - AU
 % weight that drifts on one side and not the other makes the gate fail. Two further
 % checks in blocks/imports.m assert the reconstruction against production itself.
 % ======================================================================
+% ⭐ ROW IS8 (programme IS batch B, register §1.-1141; review M5): the resource / non-resource / farm export split (ROW IG3, unchanged), built HERE because the index's export leg reads it
+BG3  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'abs_bop_goods_exports_cvm_2026q2.csv'), 'TextType', 'string', 'Delimiter', ','), 'abs_bop_goods_exports_cvm_2026q2.csv');
+bk3  = @(s) str2double(extractBefore(s, 5))*4 + str2double(extractAfter(s, 6)) - 1;   % '2026-Q1' -> the qkey of 2026Q1
+xr3  = zeros(numel(mk), 1);
+for it3 = [1400 1450 1500]
+    r3 = BG3.DATA_ITEM == it3 & ~ismissing(BG3.OBS_VALUE);
+    assert(sum(r3) > 100, 'build_dbase ROW IG3: BOP item %d has only %d observations', it3, sum(r3));
+    xr3 = xr3 + align_on(bk3(BG3.TIME_PERIOD(r3)), BG3.OBS_VALUE(r3), mk);
+end
+AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn, NaN wherever any of the three items is missing
+AU_X_NR  = AU_X - AU_X_RES - AU_X_AG;   % ROW FS3 (R414, register §1.-1136): non-resource NON-FARM exports
 iadw     = iad_weights();
-AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM) + iadw.ibm*log(AU_IB_M) ...
-         + iadw.ih  *log(AU_IH)     + iadw.g   *log(AU_G)     + iadw.x  *log(AU_X) ...
+AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM + AU_IB_AG) + iadw.ibm*log(AU_IB_M) ...   % ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF at the non-mining content
+         + iadw.ih  *log(AU_IH)     + iadw.g   *log(AU_G) ...
+         + iadw.xres*log(AU_X_RES) + iadw.xnr*log(AU_X_NR) + iadw.xag*log(AU_X_AG) ...   % ROW IS8 (programme IS batch B, register §1.-1141; review M5)
          + iadw.ig  *log(AU_IG);
-AU_IAD_E_L = iadw.e.c   *log(AU_HH_COR) + iadw.e.ibnm*log(AU_IB_NM) + iadw.e.ibm*log(AU_IB_M) ...
+AU_IAD_E_L = iadw.e.c   *log(AU_HH_COR) + iadw.e.ibnm*log(AU_IB_NM + AU_IB_AG) + iadw.e.ibm*log(AU_IB_M) ...
            + iadw.e.ih  *log(AU_IH)     + iadw.e.g   *log(AU_G)     + iadw.e.x  *log(AU_X) ...
            + iadw.e.ig  *log(AU_IG);
 
@@ -1071,10 +1110,10 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_PITAR_EFF', ...   % ROW N3.4
          'AU_IBAR', ...        % ROW SP.M4 (register §1.-932): the anchor path AU_I_GAP is built against, saved so AU_I_AU = AU_I_GAP + AU_IBAR is the data
          'AU_IG', 'AU_IAD_E_L', ...   % M5 STEP B+C
-         'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
+         'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG', 'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', 'AU_YHAT_NM_DEM', ...
          'AU_QN_G_TARGET', 'AU_K_G_G', 'AU_K_G_L', 'AU_NMK_TREND', 'AU_YSTAR_NMK_G', 'AU_QN_G_L', 'AU_QN_GC_TARGET', 'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...
-         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q', ...
-         'AU_X_RES', 'AU_X_NR', 'AU_MN_DOM', 'AU_XR_M', 'AU_BUF_M', 'AU_X_RES_O', 'AU_X_RES_O_EST'};   % ROW IG3 (register 1.-545)
+         'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_FARM', 'AU_Q_AG_EST', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', 'AU_YHAT_NM', 'AU_EPS_Q', ...
+         'AU_X_RES', 'AU_X_NR', 'AU_MN_DOM', 'AU_XR_M', 'AU_BUF_M', 'AU_X_RES_O', 'AU_X_RES_O_EST', 'AU_IB_AG', 'AU_KB_AG'};   % ROW IG3 (register 1.-545)
 % ---- P63 (R3): production's mining capital / time-to-build capacity chain on HISTORY ----
 % (au_pac.mod:2409/2416/2464; every constant READ). De-drifted growth: dln_k_m = (1-d-g)*dln_k_m(-1)
 % + (d+g)*(dln_ib_m - g). Zero start (the first years biased toward zero; disclosed). The consumption
@@ -1135,7 +1174,7 @@ AU_DPCOM    = [NaN; diff(AU_PCOM_L)];
 g_qm = pprod('g_qm'); rho_qm = pprod('rho_qm'); psi_qm_wd = pprod('psi_qm_wd');
 tq = (0:numel(AU_IB_M)-1)'; tl = find(isfinite(AU_IB_M), 1, 'last');
 AU_QM_TREND = (tq - tq(tl)) * g_qm/100;             % deterministic capacity trend, ZERO at launch
-AU_IB = AU_IB_M + AU_IB_NM;                          % total business investment (declared; the unary-op trap)
+AU_IB = AU_IB_M + AU_IB_NM + AU_IB_AG;               % total business investment (ROW M2(a) (ruling R418, register §1.-1146; review M2): + farm) (declared; the unary-op trap)
 AU_QM_GAP = zeros(size(AU_IB_M));                    % production's mining output gap on history (psi_qm = 0)
 for t = 2:numel(AU_QM_GAP)
     yl = AU_YHAT_US(t-1); if ~isfinite(yl), yl = 0; end
@@ -1237,7 +1276,7 @@ AU_PITAR_DEV = zeros(numel(AU_YER), 1);   % ROW N3.1: the inflation target's dev
 
 nT   = numel(AU_YER);
 zz   = @() nan(nT,1);
-KDWG = zz(); KDWU = zz(); XRES = zz(); AGG = zz(); XAGC = zz(); XAGU = zz();
+KDWG = zz(); KDWU = zz(); XRES = zz(); AGG = zz(); XAGU = zz();
 IADv = zz(); IADE = zz(); QDEM = zz(); QABS = zz(); YNMD = zz(); NMK = zz(); DW = zz();
 % ROW MI8 (2026-09-22): PRODUCTION'S MINING-CAPACITY OBJECT, ln_QN_m_cyc -- the capital chain AU_QNM_CYC PLUS the effective-labour leg at
 % 1 - kappa_qk_m, taken against its launch value (AU_QNM_CYC is a de-drifted cycle at SS 0). THE SAME EXPRESSION supply.mod carries in
@@ -1249,7 +1288,7 @@ dIADL = [NaN; diff(AU_IAD_L)];   dIADE = [NaN; diff(AU_IAD_E_L)];
 dELS  = [NaN; diff(AU_ELS_L)];   dQNMC = [NaN; diff(AU_QNM_CYC)];
 dQMG  = [NaN; diff(AU_QM_GAP)];
 dC    = dl(AU_HH_COR); dIB = dl(AU_IB); dIBM = dl(AU_IB_M); dIH = dl(AU_IH);
-dG    = dl(AU_G); dIG = dl(AU_IG); dX = dl(AU_X); dM = dl(AU_M);
+dG    = dl(AU_G); dIG = dl(AU_IG); dX = dl(AU_X); dM = dl(AU_M); dXAG = dl(AU_X_AG);   % ROW FS3 (R414, register §1.-1136)
 
 % au_yhat_nmdem_const is a DECLARED NORMALISATION (blocks/supply.mod [J]): it fixes the
 % level AU_QN_NM_L's raw CES constant leaves behind, and production's own object is SS = 0.
@@ -1262,7 +1301,7 @@ mi8_cap = @(t) fin(AU_QNM_CYC(t)) + mi8_leff*(fin(mi8_els(t)) - mi8_els0);   % R
 
 nmd_const = 0;
 for iter = 1:200
-    KDWG(:) = NaN; KDWU(:) = NaN; XRES(:) = NaN; AGG(:) = 0; XAGC(:) = NaN; XAGU(:) = NaN;
+    KDWG(:) = NaN; KDWU(:) = NaN; XRES(:) = NaN; AGG(:) = 0; XAGU(:) = NaN;
     IADv(:) = NaN; IADE(:) = NaN; QDEM(:) = NaN; QABS(:) = NaN; YNMD(:) = NaN;
     NMK(:) = NaN; DW(:) = NaN;
     AU_XDD = AU_XDD_BASE;                          % ITEM B: rent added per-t below
@@ -1305,8 +1344,7 @@ for iter = 1:200
         % step retires by giving the state a real law).
         AGG(t)  = m5.rho_ag*AGG(t-1);
         if n1_on, AGG(t) = n1_c.AG(t); end   % ROW SP.N1: the farm gap is the measured cycle, no longer identically 0 (res_AU_YHAT_AG_GAP carries the innovations)
-        XAGC(t) = m5.eta_xag*fin(dELS(t));
-        XAGU(t) = m5.chi_xagcap*XAGC(t) + m5.chi_xag*m5.eta_xag*(AGG(t) - AGG(t-1));
+        XAGU(t) = fin(dXAG(t) - m5.g_qnm/100);   % ROW FS3 (R414, register §1.-1136): the ACTUAL farm-export deviation growth (supply.mod's AU_X_AG_USE; AU_G_QNM's history is m5.g_qnm)
         % [G] the two absorption indices, deviation growth
         IADv(t) = fin(dIADL(t)) - g_iad_s;
         IADE(t) = fin(dIADE(t)) - g_iad_e;
@@ -1382,38 +1420,38 @@ RENTV = fillmissing(RENTV, 'constant', 0);
 % ⭑ The object that fills the h-vector's FIRST slot in production (h_pac_*_var_yhat_nm_lag_1,
 % 26.34 % of pQ_nm's |h|). Built INERT here — nothing reads AU_YHAT_NM; the expectation
 % repoint is STEP E, measured on its own.
+% ⭐ ROW IS3 (programme IS, register §1.-1139): AU_YHAT_DOM reads the resource / non-resource export split, built above the import-demand index since ROW IS8 (programme IS batch B, register §1.-1141; review M5)
+dXNR = dl(AU_X_NR);
 d5 = struct();
 for f = {'lambda_iv','psi_iv','chi_ivag','chi_ivm','chi_ivmcap','w_qn_ag','ag_xag_c', ...
          'w_qn_m','w_nm_g','rho_ynm'}
     d5.(f{1}) = pprod(f{1});
 end
 e3 = ydom_launch_shares(struct('HH_COR', AU_HH_COR, 'IB', AU_IB, 'IH', AU_IH, 'G', AU_G, ...
-    'IG', AU_IG, 'X', AU_X, 'M', AU_M, 'IB_M', AU_IB_M, 'YER', AU_YER));   % ROW NL4-E3 (R101(d)/R114):
+    'IG', AU_IG, 'X', AU_X_NR, 'M', AU_M, 'IB_M', AU_IB_M, 'YER', AU_YER));   % ROW IS3: X = the non-resource non-farm slice. ROW NL4-E3 (R101(d)/R114):
     % LAUNCH real expenditure shares, on the SAME rule supply.m's CONTROL C-E3 re-derives
 IVS = zz(); IVG = zz(); IVA = zz(); IVM = zz(); YDOM = zz(); YNM = zz();
 % the two constant netting factors, production's own bracketed expressions
-nf_ag = d5.chi_ivag*(d5.w_qn_ag - m5.chi_xag*m5.eta_xag*m5.w_x*m5.w_x_ag_val*d5.ag_xag_c);
+% [retired 2026-11-05, ROW FS3 (R414, register §1.-1136)] nf_ag and IVA: AU_IV_AG retired; farm inventories are the ABS series AU_IV_FARM
 nf_m  =            (d5.w_qn_m  - m5.chi_xsup*m5.eta_xm*m5.w_x*m5.w_x_res*m5.mn_xres_c);
 k0 = find(isfinite(AU_Y_GAP) & isfinite(dC) & isfinite(dIG) & isfinite(dQNMC), 1);
 IVS(k0) = 0; IVG(k0) = 0; YDOM(k0) = 0; YNM(k0) = 0;
-IVA(k0) = nf_ag*AGG(k0);
 IVM(k0) = d5.chi_ivm*nf_m*fin(AU_QM_GAP(k0)) + d5.chi_ivmcap*nf_m*mi8_cap(k0);
 for t = k0+1:nT
     IVS(t)  = (1 - d5.lambda_iv)*IVS(t-1) + d5.psi_iv*fin(AU_Y_GAP(t-1));
     IVG(t)  = IVS(t) - IVS(t-1);
-    IVA(t)  = nf_ag*AGG(t);
     IVM(t)  = d5.chi_ivm*nf_m*fin(AU_QM_GAP(t)) + d5.chi_ivmcap*nf_m*mi8_cap(t);
     YDOM(t) = e3.c  *fin(dC(t) + RENTV(t) - m5.g_c/100) ...
             + e3.ibt*fin(dIB(t) - m5.g_ib/100) ...
             + e3.ih *fin(dIH(t) - m5.g_ih/100) ...
             + (1 - d5.w_nm_g)*e3.gc*fin(dG(t)  - m5.g_g/100) ...
             + e3.gi *fin(dIG(t) - m5.g_g/100) ...
-            + e3.x  *fin(dX(t)  - m5.g_x/100) ...
+            + e3.x  *fin(dXNR(t) - m5.g_x/100) ...
             - e3.m  *fin(dM(t)  - m5.g_m/100) ...
-            + (IVG(t) - IVG(t-1)) + (IVA(t) - IVA(t-1)) + (IVM(t) - IVM(t-1));
+            + (IVG(t) - IVG(t-1));   % ROW IS3 (programme IS, register §1.-1139): non-resource non-farm exports; AU_IV_M out (it stays in AU_Q_DIV_L)
     YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - e3.ibm*fin(dIBM(t)));   % ROW NL4-E3: launch shares, (1-d5.w_nm_g) and the m5.g_* de-drift KEPT
 end
-AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
+AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_M = IVM;
 % ---- LADDER ROW 1.2b: the $bn inventories flow, and the remainder netted by it -----------------
 % The unit bridge is the SAME one supply.mod's [D4b] carries: AU_IV_GAP is a flow as a share of
 % GDP, exp(AU_YSTAR_L) is potential in AU_YER's units. fin() (NaN -> 0) is used on BOTH sides so
@@ -1431,21 +1469,13 @@ AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_AG = IVA;  AU_IV_M = IVM;
 % the target equals the data and the speeds are not identified). The FARM buffer is WITHDRAWN: farm exports sit inside the non-resource host at
 % the average content, so any shock that moves non-resource exports (the RER on a terms-of-trade rise) left a PERMANENT farm inventory flow
 % (+0.010 % of GDP/q, measured); a farm export split needs a data row first (ABS rural goods include processed food, IO xag does not).
-BG3  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'abs_bop_goods_exports_cvm_2026q2.csv'), 'TextType', 'string', 'Delimiter', ','), 'abs_bop_goods_exports_cvm_2026q2.csv');
-bk3  = @(s) str2double(extractBefore(s, 5))*4 + str2double(extractAfter(s, 6)) - 1;   % '2026-Q1' -> the qkey of 2026Q1
-xr3  = zeros(numel(mk), 1);
-for it3 = [1400 1450 1500]
-    r3 = BG3.DATA_ITEM == it3 & ~ismissing(BG3.OBS_VALUE);
-    assert(sum(r3) > 100, 'build_dbase ROW IG3: BOP item %d has only %d observations', it3, sum(r3));
-    xr3 = xr3 + align_on(bk3(BG3.TIME_PERIOD(r3)), BG3.OBS_VALUE(r3), mk);
-end
-AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn, NaN wherever any of the three items is missing
-AU_X_NR  = AU_X - AU_X_RES;
+% [moved 2026-11-06, ROW IS3 (programme IS, register §1.-1139)] the AU_X_RES / AU_X_NR construction is above, before the AU_YHAT_DOM history reads it
 SP3  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'sector_va_panel.csv'), 'TextType', 'string'), 'sector_va_panel.csv');
 sk3  = qkey(datetime(SP3.date, 'InputFormat', 'yyyy-MM-dd'));
 QM3  = align_on(sk3, SP3.q_mining, mk) / M_PER_BN; QA3 = align_on(sk3, SP3.q_ag, mk) / M_PER_BN;   % the SAME columns build_sector_layer.m reads
+AU_Q_AG_EST = QA3;   % ROW FS3 (R414, register §1.-1136): farm VA for the farm export host's estimation in exports.m, which runs before build_sector_layer.m writes AU_Q_AG (the same column)
 IW3  = io_content_weights();
-AU_MN_DOM = IW3.mn.c*AU_HH_COR + IW3.mn.ibx*AU_IB + IW3.mn.ih*AU_IH + IW3.mn.gc*AU_G + IW3.mn.gi*AU_IG + IW3.mn.xnr*AU_X_NR;
+AU_MN_DOM = IW3.mn.c*AU_HH_COR + IW3.mn.ibx*AU_IB + IW3.mn.ih*AU_IH + IW3.mn.gc*AU_G + IW3.mn.gi*AU_IG + IW3.mn.xoth*AU_X_NR + IW3.mn.xag*AU_X_AG;   % ROW FS3 (R414, register §1.-1136): the bridge xoth and xag rows
 AU_XR_M   = QM3 ./ (AU_MN_DOM + IW3.mn.xres*AU_X_RES);                                          % EXACT on history
 XRMs3     = movmean(AU_XR_M, [4 3], 'omitnan', 'Endpoints', 'shrink'); XRMs3(~isfinite(AU_XR_M)) = NaN;   % smoothed: ESTIMATION ONLY
 AU_BUF_M  = QM3 - AU_XR_M .* (AU_MN_DOM + IW3.mn.xres*AU_X_RES);                                % = 0 on history by construction
@@ -1457,7 +1487,7 @@ fprintf(['build_dbase ROW IG3: X_RES %.2f of X %.2f $bn at the last quarter (sha
         AU_X_RES(find(ok3,1,'last'))/AU_X(find(ok3,1,'last')), AU_XR_M(find(ok3,1,'last')), XRMs3(find(ok3,1,'last')), max(abs(AU_BUF_M(ok3))), 0, sum(ok3), ...
         std(AU_X_RES_O_EST(ok3) - log(AU_X_RES(ok3))));
 IVP_L       = fin(AU_IV_STOCK) .* exp(AU_YSTAR_L);   % ROW NL4-E4c (R121): the stock at the $bn scale, NaN exactly where AU_YSTAR_L is (the pre-row mask)
-AU_IV_L     = IVP_L - fin([NaN; IVP_L(1:end-1)]) + fin(AU_BUF_M);   % ROW NL4-E4c: the EXACT stock difference, supply.mod's law. ROW IG3: the mining buffer is inventory investment (0 on history by construction)
+AU_IV_L     = IVP_L - fin([NaN; IVP_L(1:end-1)]) + fin(AU_BUF_M) + fin(AU_IV_FARM);   % ROW FS3 (R414, register §1.-1136): + the ABS farm inventories (they leave AU_REST_DEM on the next line)   % ROW NL4-E4c: the EXACT stock difference, supply.mod's law. ROW IG3: the mining buffer is inventory investment (0 on history by construction)
 AU_REST_DEM = AU_REST_DEM - AU_IV_L;   % row 1.2a netted AU_IG here in one line; same mechanism,
                                        % so WALL 2 stays EXACT BY CONSTRUCTION (res_AU_YER == 0).
 AU_YHAT_DOM = YDOM; AU_YHAT_NM = YNM;
@@ -1472,7 +1502,7 @@ fprintf('  AU_YHAT_NM sd %.6f  vs AU_Y_GAP sd %.6f  (ratio %.2f — the P7 unit 
 fprintf('  corr(AU_YHAT_NM, AU_Y_GAP) = %+.4f   AU_YHAT_DOM sd %.6f\n', ...
     corr(YNM(isfinite(YNM)&isfinite(AU_Y_GAP)), AU_Y_GAP(isfinite(YNM)&isfinite(AU_Y_GAP))), ...
     std(YDOM(isfinite(YDOM))));
-fprintf('  inventory netting factors: ag %+.6f  mining %+.6f\n', nf_ag, nf_m);
+fprintf('  inventory netting factor: mining %+.6f (the farm factor retired with AU_IV_AG, ROW FS3)\n', nf_m);
 
 % ---- M5 STEP B+C, TIER B: the non-market supply chain on history (GATE 2, ruled).
 % Every one is a cumulator or an AR(1) in objects AUSPAC already carries — no new data.
@@ -1480,6 +1510,7 @@ f5 = struct();
 for f = {'rho_ig','b_ig','delta_k_g','rho_nt','kappa_qk_g','chi_gnmk','w_nm_g','n_gi'}
     f5.(f{1}) = pprod(f{1});
 end
+f5.n_gi = getfield(nmk_io_contents(), 'gi');   % ROW IS6 (programme IS batch B, register §1.-1141): the joint's au_n_gi (ROW IS2); [superseded 2026-11-06] pprod('n_gi'), the s_n-scaled 0.019175
 dYS = [NaN; diff(AU_YSTAR_L)];
 QNGT = zz(); KGG = zz(); KGL = zz(); NMT = zz(); YSNG = zz(); QNGL = zz(); QNGCT = zz();
 j0 = find(isfinite(dYS) & isfinite(dIG) & isfinite(dG), 1);
@@ -1520,7 +1551,7 @@ au_yhat_nmdem_const = nmd_const;
 save(fullfile(root, 'supply_calib.mat'), 'au_yhat_nmdem_const', 'au_ig_tar_const', '-append');
 
 AU_K_DW_G = KDWG;  AU_K_DW_USE = KDWU;  AU_X_RES_USE = XRES;
-AU_YHAT_AG_GAP = AGG;  AU_X_AG_CAP = XAGC;  AU_X_AG_USE = XAGU;
+AU_YHAT_AG_GAP = AGG;  AU_X_AG_USE = XAGU;
 AU_IAD = IADv;  AU_IAD_E = IADE;  AU_Q_NM_DEM_L = QDEM;  AU_QNM_ABS = QABS;
 AU_YHAT_NM_DEM = YNMD;
 
@@ -1607,10 +1638,10 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_PITAR_EFF ...   % ROW N3.4
                  AU_IBAR ...        % ROW SP.M4: the matrix column for the name above
                  AU_IG AU_IAD_E_L ...   % M5 STEP B+C
-                 AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG_CAP AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
+                 AU_K_DW_G AU_K_DW_USE AU_X_RES_USE AU_YHAT_AG_GAP AU_X_AG AU_X_AG_USE AU_IAD AU_IAD_E AU_Q_NM_DEM_L AU_QNM_ABS AU_YHAT_NM_DEM ...
                  AU_QN_G_TARGET AU_K_G_G AU_K_G_L AU_NMK_TREND AU_YSTAR_NMK_G AU_QN_G_L AU_QN_GC_TARGET AU_YHAT_NMK_GAP AU_YHAT_DW_GAP ...
-                 AU_IV_STOCK AU_IV_GAP AU_IV_AG AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q ...
-                 AU_X_RES AU_X_NR AU_MN_DOM AU_XR_M AU_BUF_M AU_X_RES_O AU_X_RES_O_EST], q1, names);   % ROW IG3 (register 1.-545)
+                 AU_IV_STOCK AU_IV_GAP AU_IV_FARM AU_Q_AG_EST AU_IV_M AU_IV_L AU_YHAT_DOM AU_YHAT_NM AU_EPS_Q ...
+                 AU_X_RES AU_X_NR AU_MN_DOM AU_XR_M AU_BUF_M AU_X_RES_O AU_X_RES_O_EST AU_IB_AG AU_KB_AG], q1, names);   % ROW M2(a) (ruling R418, register §1.-1146; review M2)   % ROW IG3 (register 1.-545)
 dbase.AU_S_REAL_HIST = dseries(rx1_real, dbase.dates(1), 'AU_S_REAL_HIST');   % ROW RX1: the whole real TWI (PERCENT, + = depreciation), for control RX-C1 only
 
 % ROW IG5 (register 1.-553) IG5-D: SECTOR EMPLOYMENT HISTORIES FROM ABS DATA. The Labour Account's division SHARES (emp_division_shares.m, the one source)

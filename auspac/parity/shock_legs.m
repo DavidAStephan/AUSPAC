@@ -42,8 +42,8 @@ function [LEGS, SHADOW] = shock_legs(rs)
 %     ruled on a number that is live at every battery instead of on one probe.
 dl  = @(s1, s0, v) 100*(log(s1{v}(rs).data) - log(s0{v}(rs).data));
 dlv = @(s1, s0, v) s1{v}(rs).data - s0{v}(rs).data;
-dib = @(s1, s0) 100*(log(s1.AU_IB_M(rs).data + s1.AU_IB_NM(rs).data) ...
-                   - log(s0.AU_IB_M(rs).data + s0.AU_IB_NM(rs).data));
+% ROW M2(a) (ruling R418, register §1.-1146; review M2): total business investment is AU_IB (mining + non-mining ex-farm + farm). [superseded 2026-11-07] AU_IB_M + AU_IB_NM, which is now ex-farm.
+dib = @(s1, s0) 100*(log(s1.AU_IB(rs).data) - log(s0.AU_IB(rs).data));
 % quarterly CPI-inflation DEVIATION, parity 1's own construction (diff([0; d]) == [d(1); diff(d)])
 dpi = @(s1, s0) diff([0; dl(s1, s0, 'AU_PQ')]);
 % year-ended CPI-inflation DEVIATION: the 4-quarter trailing sum of dpi with a zero pre-shock
@@ -70,7 +70,7 @@ dpiyy = @(s1, s0) yy4(dpi(s1, s0));
 LEGS = {
  'gdp_pct',                        'AU_YER',            @(a,b) dl(a,b,'AU_YER')
  'consumption_pct',                'AU_HH_COR',         @(a,b) dl(a,b,'AU_HH_COR')
- 'business_investment_pct',        'AU_IB_M+AU_IB_NM',  @(a,b) dib(a,b)
+ 'business_investment_pct',        'AU_IB',             @(a,b) dib(a,b)
  'dwelling_investment_pct',        'AU_IH',             @(a,b) dl(a,b,'AU_IH')
  'govt_consumption_pct',           'AU_G',              @(a,b) dl(a,b,'AU_G')
  'govt_investment_pct',            'AU_IG',             @(a,b) dl(a,b,'AU_IG')

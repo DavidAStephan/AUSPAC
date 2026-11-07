@@ -88,13 +88,13 @@ assert(pprod('chi_wdrcap') == 1, 'supply: production chi_wdrcap is no longer 1 �
 % PREREG_S10_ONE_RATE.md): the parameter is retired — the demand identity's rate is the
 % varexo AU_G_QNM, seam-asserted below. The other g_j stay (host anchors etc., STAY rows).
 m5names = {'g_y','g_c','g_ib','g_ih','g_g','g_x','g_m','chi_csup','eta_xm', ...
-    'b_xres','chi_xsup','chi_xdd','mn_xres_c','rho_ag','eta_xag','chi_xagcap','chi_xag', ...
+    'b_xres','chi_xsup','chi_xdd','mn_xres_c','rho_ag', ...   % ROW FS3 (R414, register §1.-1136): eta_xag, chi_xagcap, chi_xag retired
     'w_c','m_cnr','s_crent','m_crent','w_ib','m_ib','w_ib_m','phi_mcapex_dom','w_ih', ...
     'm_ih','w_gc','m_g','w_gi','m_gi','w_x','m_xoth','w_x_res','m_xres','w_x_ag_val', ...
     'm_xag','phi_msub','w_m','w_m_ne','w_m_e','theta_dem','w_qn_nm','kappa_mqc', ...
     'rho_abs','rho_nmk','beta_nmk_xed','beta_nmk_c','rho_dw','beta_dw_c', ...
     ... % M5 STEP D
-    'lambda_iv','psi_iv','chi_ivag','chi_ivm','chi_ivmcap','w_qn_ag','ag_xag_c', ...
+    'lambda_iv','psi_iv','chi_ivm','chi_ivmcap','w_qn_ag', ...   % ROW FS3 (R414, register §1.-1136): chi_ivag, ag_xag_c retired
     'w_qn_m','w_nm_g','rho_ynm'};
 % ⭐⭐ ROW N1.0b / PRINCIPAL RULING R69 (register §1.-464): SEVEN of the fifty-one names below are
 % the growth constants g_y/g_c/g_ib/g_ih/g_g/g_x/g_m, and they take the AUSPAC's own derived
@@ -300,6 +300,29 @@ fid = fopen('supply_block_report.txt', 'w');
 fprintf(fid, 'AUSPAC STRUCTURAL supply side — CES potential output, PIM capital (the Okun relation is retired; label RV1.7)\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 fprintf(fid, 'estimation range: %s..%s (DERIVED)\n\n', char(rangeOLS(1)), char(rangeOLS(end)));
+% ⭐⭐ ROW IS4 (programme IS, register §1.-1139): THE NON-MARKET GAP LAW'S SPEED AND MARKET LOADING, ESTIMATED (the coefficient rule: production's beta_nmk_c = +0.12 is
+% rejected by the dd history). OLS of AU_YHAT_NMK_GAP(t) - beta_nmk_xed*AU_YHAT_US(t)/100 on AU_YHAT_NMK_GAP(t-1) and AU_YHAT_NM_DEM(t-1), no constant
+% (HP-cycle gaps), 1995Q1 to the last finite quarter, Newey-West(4) standard errors; beta_nmk_xed stays production's (its joint estimate is t 0.46).
+% Adopted when the ported beta_nmk_c is rejected against the estimate at |t| > 2 and 0 <= rho < 1 (PREREG_IS.md, fixed before the run); otherwise
+% production's values stay and the result is printed. fiscal.m reads the adopted values from this block's parameter file.
+is4_y = dbase.AU_YHAT_NMK_GAP.data; is4_d = dbase.AU_YHAT_NM_DEM.data; is4_u = dbase.AU_YHAT_US.data/100;   % AU_YHAT_US is PERCENT: the /100 visible
+is4_q = strings(dbase.nobs, 1); for is4_i = 1:dbase.nobs, is4_q(is4_i) = string(strtrim(char(dbase.dates(is4_i)))); end
+is4_t0 = find(is4_q == "1995Q1", 1); assert(~isempty(is4_t0), 'supply ROW IS4: 1995Q1 is not in dbase');
+is4_t = (max(is4_t0, 2):dbase.nobs)'; is4_t = is4_t(isfinite(is4_y(is4_t)) & isfinite(is4_y(is4_t-1)) & isfinite(is4_d(is4_t-1)) & isfinite(is4_u(is4_t)));
+assert(numel(is4_t) >= auspac_min_obs(100), 'supply ROW IS4: only %d quarters for the non-market gap law', numel(is4_t));
+is4_Y = is4_y(is4_t) - pval('au_beta_nmk_xed')*is4_u(is4_t); is4_X = [is4_y(is4_t-1), is4_d(is4_t-1)];
+is4_b = is4_X \ is4_Y; is4_e = is4_Y - is4_X*is4_b; is4_XXi = inv(is4_X'*is4_X); is4_S = (is4_X.*is4_e)'*(is4_X.*is4_e);
+for is4_L = 1:4, is4_w = 1 - is4_L/5; is4_G = (is4_X(is4_L+1:end,:).*is4_e(is4_L+1:end))'*(is4_X(1:end-is4_L,:).*is4_e(1:end-is4_L)); is4_S = is4_S + is4_w*(is4_G + is4_G'); end
+is4_se = sqrt(diag(is4_XXi*is4_S*is4_XXi)); is4_ta = (is4_b(2) - pprod('beta_nmk_c'))/is4_se(2);
+is4_ok = abs(is4_ta) > 2 && is4_b(1) >= 0 && is4_b(1) < 1; is4_msg = 'production kept'; if is4_ok, is4_msg = 'ADOPTED'; end
+fprintf('supply ROW IS4: non-market gap law OLS %s..%s (%d q): rho %.4f (NW se %.4f), beta_c %.4f (NW se %.4f; t %.2f vs 0, %.2f vs production %.2f) -> %s\n', ...
+    is4_q(is4_t(1)), is4_q(is4_t(end)), numel(is4_t), is4_b(1), is4_se(1), is4_b(2), is4_se(2), is4_b(2)/is4_se(2), is4_ta, pprod('beta_nmk_c'), is4_msg);
+if is4_ok
+    set_param_value('au_rho_nmk', is4_b(1)); set_param_value('au_beta_nmk_c', is4_b(2));
+    fprintf(fid, '=== ROW IS4 (programme IS, register §1.-1139): the non-market gap law, ESTIMATED -- OLS, NW(4), %d obs; beta_c rejected production''s %.2f at t %.2f ===\n', numel(is4_t), pprod('beta_nmk_c'), is4_ta);
+    fprintf(fid, '  au_rho_nmk               = %+.10f   <- ESTIMATED (NW t %.2f)\n', pval('au_rho_nmk'), is4_b(1)/is4_se(1));
+    fprintf(fid, '  au_beta_nmk_c            = %+.10f   <- ESTIMATED (NW t %.2f vs 0, %.2f vs production)\n\n', pval('au_beta_nmk_c'), is4_b(2)/is4_se(2), is4_ta);
+end
 
 fprintf(fid, 'WHAT REPLACED WHAT (§1.-75 -> §1.-76):\n');
 fprintf(fid, '  AU_YSTAR_L  potential emp x cumulated trailing-mean productivity growth\n');
@@ -568,7 +591,7 @@ assert(l2worst < 1e-12, 'supply STEP L2 (C2): port failed, worst |diff| %.3e on 
 % HISTORY. The recursion is seeded at its steady state (0) and driven by AUSPAC's OWN investment
 % growth, exactly as the .mod equation will run it. FRACTION class throughout: AUSPAC's
 % diff(log(AU_IB)) is a plain log difference and au_g_ib is %/q, hence the visible /100.
-l2_ib   = dbase.AU_IB_M.data + dbase.AU_IB_NM.data;
+l2_ib   = dbase.AU_IB_M.data + (dbase.AU_IB_NM.data + dbase.AU_IB_AG.data);
 l2_dib  = [NaN; diff(log(l2_ib))];
 l2_n    = numel(l2_dib);
 l2_wlag = 1 - pval('au_delta_k') - pval('au_g_y')/100;
@@ -666,13 +689,13 @@ dbase.AU_YHAT_NONFARM = dseries(dbase.AU_Y_GAP.data - pval('au_w_qn_ag')*dbase.A
 % equal when consumption.mod gained production's rent leg, and AU_Q_DIV_L is residual-free.
 b8g = @(x) [NaN; diff(log(x))];
 b8d = pval('au_w_c') *(dbase.AU_DLN_C.data - pval('au_g_c') /100) ...
-    + pval('au_w_ib')*(b8g(dbase.AU_IB_M.data + dbase.AU_IB_NM.data) - pval('au_g_ib')/100) ...
+    + pval('au_w_ib')*(b8g(dbase.AU_IB_M.data + (dbase.AU_IB_NM.data + dbase.AU_IB_AG.data)) - pval('au_g_ib')/100) ...
     + pval('au_w_ih')*(b8g(dbase.AU_IH.data) - pval('au_g_ih')/100) ...
     + pval('au_w_gc')*(b8g(dbase.AU_G.data)  - pval('au_g_g') /100) ...
     + pval('au_w_gi')*(b8g(dbase.AU_IG.data) - pval('au_g_g') /100) ...
     + pval('au_w_x') *(b8g(dbase.AU_X.data)  - pval('au_g_x') /100) ...
     - pval('au_w_m') *(b8g(dbase.AU_M.data)  - pval('au_g_m') /100) ...
-    + [NaN; diff(dbase.AU_IV_GAP.data)] + [NaN; diff(dbase.AU_IV_AG.data)] + [NaN; diff(dbase.AU_IV_M.data)] ...
+    + [NaN; diff(dbase.AU_IV_GAP.data)] + [NaN; diff(dbase.AU_IV_M.data)] ...   % ROW FS3 (R414, register §1.-1136): AU_IV_AG retired
     + pval('au_g_y')/100;
 b8d(~isfinite(b8d)) = 0;
 dbase.AU_Q_DIV_L = dseries(cumsum(b8d), dbase.dates(1), 'AU_Q_DIV_L');
@@ -693,7 +716,7 @@ end
 % supply.mod declares (E2/E3), each asserted to land to 1e-15. CONTROL C-E3 (whole series) follows.
 % ================================================================================================
 e3 = ydom_launch_shares(struct('HH_COR', dbase.AU_HH_COR.data, 'IB', dbase.AU_IB.data, ...
-    'IH', dbase.AU_IH.data, 'G', dbase.AU_G.data, 'IG', dbase.AU_IG.data, 'X', dbase.AU_X.data, ...
+    'IH', dbase.AU_IH.data, 'G', dbase.AU_G.data, 'IG', dbase.AU_IG.data, 'X', dbase.AU_X_NR.data, ...   % ROW IS3: the non-resource non-farm slice
     'M', dbase.AU_M.data, 'IB_M', dbase.AU_IB_M.data, 'YER', dbase.AU_YER.data));
 e3names = {'au_ldsh_c','au_ldsh_ibt','au_ldsh_ih','au_ldsh_gc','au_ldsh_gi','au_ldsh_x','au_ldsh_m','au_ldsh_ibm'};
 e3vals  = [e3.c, e3.ibt, e3.ih, e3.gc, e3.gi, e3.x, e3.m, e3.ibm];
@@ -716,10 +739,10 @@ e3dIB  = e3dg(dbase.AU_IB.data)   - e3gQ;
 e3dIH  = e3dg(dbase.AU_IH.data)   - e3gQ;
 e3dG   = e3dg(dbase.AU_G.data)    - e3gQ;
 e3dIG  = e3dg(dbase.AU_IG.data)   - e3gQ;
-e3dX   = e3dg(dbase.AU_X.data)    - e3gQ;
+e3dX   = e3dg(dbase.AU_X_NR.data) - e3gQ;   % ROW IS3 (programme IS, register §1.-1139)
 e3dM   = e3dg(dbase.AU_M.data)    - e3gQ;
 e3dIBM = e3dg(dbase.AU_IB_M.data);
-e3dIV  = [NaN; diff(dbase.AU_IV_GAP.data)] + [NaN; diff(dbase.AU_IV_AG.data)] + [NaN; diff(dbase.AU_IV_M.data)];
+e3dIV  = [NaN; diff(dbase.AU_IV_GAP.data)];   % ROW IS3 (programme IS, register §1.-1139): AU_IV_M left AU_YHAT_DOM (ROW FS3 retired AU_IV_AG)
 % verifier STOP 2: the HISTORY law (build_dbase.m) fin()s every leg (missing -> 0; e.g. AU_IB_M ends 2025Q4 while the
 % panel runs to 2026Q1), so the control applies the SAME convention -- never a looser mask.
 e3fin = @(x) fillmissing(x, 'constant', 0);
@@ -756,7 +779,7 @@ for e3i = 1:numel(e3names)   % ROW NL4-E3r TAGS (register 1.-664): Check V prove
 end
 
 % ⭐⭐⭐ ROW NL4-E4c (R121) CONTROL C-E4c (whole series, $bn, tolerances relative to max|AU_IV_L|)
-c4S = dbase.AU_IV_STOCK.data; c4Y = dbase.AU_YSTAR_L.data; c4B = dbase.AU_BUF_M.data;
+c4S = dbase.AU_IV_STOCK.data; c4Y = dbase.AU_YSTAR_L.data; c4B = dbase.AU_BUF_M.data + fillmissing(dbase.AU_IV_FARM.data, 'constant', 0);   % ROW FS3 (R414, register §1.-1136): the exogenous farm inventories ride with the buffer (both outside the stock law)
 c4L = dbase.AU_IV_L.data;     c4G = dbase.AU_IV_GAP.data;
 c4f = @(x) fillmissing(x, 'constant', 0); c4Sl = [NaN; c4S(1:end-1)]; c4Yl = [NaN; c4Y(1:end-1)];
 assert(isequal(isfinite(c4L), isfinite(c4Y)), 'supply ROW NL4-E4c C-E4c (i): AU_IV_L NaN mask moved');
@@ -825,15 +848,23 @@ fprintf('STAGE 8b supply: au_kappa_qh %.4f; AU_KDW_L (= log AU_KH, read by AU_Q_
 % needed no declaration. A block compiles against its OWN .mod: the preprocessor refused with
 % `Unknown symbol: au_n_gi`. It is now declared in supply.mod AND re-asserted (not set) below,
 % because fiscal.mod owns its value.
-b82p = {'au_n_cnr','n_cnr'; 'au_n_crent','n_crent'; 'au_n_ib','n_ib'; ...
-        'au_phi_mcapex_nmk','phi_mcapex_nmk'; 'au_n_ih','n_ih'; 'au_n_xoth','n_xoth'; ...
-        'au_n_xres','n_xres'; 'au_n_xag','n_xag'; 'au_w_qn_nmk','w_qn_nmk'};
+b82p = {'au_w_qn_nmk','w_qn_nmk'};   % ROW IS2 (programme IS, register §1.-1139): the nine contents left this port list (set from the IO bridge just below)
 for b82i = 1:size(b82p, 1)
     set_param_value(b82p{b82i,1}, pprod(b82p{b82i,2}));
     assert(abs(pval(b82p{b82i,1}) - pprod(b82p{b82i,2})) < 1e-12, ...
         'supply STAGE 8b2 (C1): %s did not land production''s %s', b82p{b82i,1}, b82p{b82i,2});
 end
-for b82r = {'au_n_gi','n_gi'; 'au_w_c','w_c'; 'au_s_crent','s_crent'; 'au_w_ib','w_ib'; ...
+% ⭐ ROW IS2 (programme IS, register §1.-1139): the non-market contents are the IO bridge's, per purchasers' $ (nmk_io_contents.m). [superseded 2026-11-06, ROW IS2]
+% production's values, each the bridge content x the closure scalar s_n = 1.270867, which put every non-government leg +27 % against government.
+is2 = nmk_io_contents();
+is2map = {'au_n_cnr', is2.cnr; 'au_n_crent', is2.crent; 'au_n_ib', is2.ib; 'au_phi_mcapex_nmk', is2.ibm; 'au_n_ih', is2.ih; ...
+          'au_n_gi', is2.gi; 'au_n_xoth', is2.xoth; 'au_n_xres', is2.xres; 'au_n_xag', is2.xag};
+for is2i = 1:size(is2map, 1)
+    set_param_value(is2map{is2i, 1}, is2map{is2i, 2});
+    assert(abs(pval(is2map{is2i, 1}) - is2map{is2i, 2}) < 1e-15, 'supply ROW IS2: %s did not land', is2map{is2i, 1});
+end
+assert(abs(pval('au_w_nm_g') - is2.g) < 1e-12, 'supply ROW IS2: au_w_nm_g (%.9f) is not the bridge''s n_g (%.9f)', pval('au_w_nm_g'), is2.g);
+for b82r = {'au_w_c','w_c'; 'au_s_crent','s_crent'; 'au_w_ib','w_ib'; ...
             'au_w_ib_m','w_ib_m'; 'au_w_ih','w_ih'; 'au_w_gc','w_gc'; 'au_w_nm_g','w_nm_g'; ...
             'au_w_gi','w_gi'; 'au_w_x','w_x'; 'au_w_x_res','w_x_res'; 'au_w_x_ag_val','w_x_ag_val'}'
     assert(abs(pval(b82r{1}) - pprod(b82r{2})) < 1e-12, ...
@@ -896,21 +927,21 @@ dbase.AU_C_RENT_K = dseries(CRK, dbase.dates(1), 'AU_C_RENT_K');
 b82_w = pval('au_w_qn_nmk'); b82_n_cnr = pval('au_n_cnr'); b82_n_crent = pval('au_n_crent');
 b82_n_ib = pval('au_n_ib'); b82_phi = pval('au_phi_mcapex_nmk'); b82_n_ih = pval('au_n_ih');
 b82_w_nm_g = pval('au_w_nm_g'); b82_n_gi = pval('au_n_gi'); b82_n_xoth = pval('au_n_xoth');
-b82_n_xres = pval('au_n_xres'); b82_chi = pval('au_chi_csup');
-b82Sfun = @(HH,CRK_,YDW_,IBNM,IBM,IH,G,IG,XNR,XRES) ...
+b82_n_xres = pval('au_n_xres'); b82_chi = pval('au_chi_csup'); b82_n_xag = pval('au_n_xag');   % ROW FS3 (R414, register §1.-1136)
+b82Sfun = @(HH,CRK_,YDW_,IBNM,IBM,IH,G,IG,XNR,XRES,XAG) ...   % ROW FS3 (R414, register §1.-1136): XAG, the farm export slot
     b82_n_cnr*(HH - CRK_) + b82_n_crent*CRK_.*exp(b82_chi*YDW_) ...
     + b82_n_ib*IBNM + b82_phi*IBM + b82_n_ih*IH ...
-    + b82_w_nm_g*G + b82_n_gi*IG + b82_n_xoth*XNR + b82_n_xres*XRES;
-b82S = b82Sfun(dbase.AU_HH_COR.data, CRK, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, ...
-    dbase.AU_IH.data, dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data);
+    + b82_w_nm_g*G + b82_n_gi*IG + b82_n_xoth*XNR + b82_n_xres*XRES + b82_n_xag*XAG;
+b82S = b82Sfun(dbase.AU_HH_COR.data, CRK, YDW, (dbase.AU_IB_NM.data + dbase.AU_IB_AG.data), dbase.AU_IB_M.data, ...
+    dbase.AU_IH.data, dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data, dbase.AU_X_AG.data);
 % ⛔ NO NaN->0, NO FILL (SPEC E2(a)): a level with a missing input is a missing observation, not
 % a zero increment -- unlike the retired growth-form accumulator, this object has no cumulant to
 % protect from a single missing quarter.
 dbase.AU_Q_NMK_DEM_L = dseries(b82_w*log(b82S), dbase.dates(1), 'AU_Q_NMK_DEM_L');
 
 % ⭐⭐⭐ CONTROL C-A3-1 -- THE IDENTITY, EXACT, ITS NaN PATTERN, AND TWO POWER ARMS.
-b82in = [dbase.AU_HH_COR.data, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, dbase.AU_IH.data, ...
-         dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data, QDW];
+b82in = [dbase.AU_HH_COR.data, YDW, (dbase.AU_IB_NM.data + dbase.AU_IB_AG.data), dbase.AU_IB_M.data, dbase.AU_IH.data, ...
+         dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_NR.data, dbase.AU_X_RES.data, dbase.AU_X_AG.data, QDW];
 b82ok = all(isfinite(b82in), 2);
 assert(sum(b82ok) >= auspac_min_obs(100), 'supply C-A3-1: only %d finite quarters', sum(b82ok));
 assert(isequal(isfinite(b82S), b82ok), 'supply C-A3-1: the NaN pattern is not the union of the inputs');
@@ -922,14 +953,14 @@ assert(max(abs(b82chk(b82ok))) < 1e-12, ...
     'supply C-A3-1: AU_Q_NMK_DEM_L does not equal w*log(S) (max %.3e)', max(abs(b82chk(b82ok))));
 % power arm 1: n_crent := n_cnr must differ by > 1e-6
 b82Sp1 = b82_n_cnr*(dbase.AU_HH_COR.data - CRK) + b82_n_cnr*CRK.*exp(b82_chi*YDW) ...
-     + b82_n_ib*dbase.AU_IB_NM.data + b82_phi*dbase.AU_IB_M.data + b82_n_ih*dbase.AU_IH.data ...
+     + b82_n_ib*(dbase.AU_IB_NM.data + dbase.AU_IB_AG.data) + b82_phi*dbase.AU_IB_M.data + b82_n_ih*dbase.AU_IH.data ...
      + b82_w_nm_g*dbase.AU_G.data + b82_n_gi*dbase.AU_IG.data ...
-     + b82_n_xoth*dbase.AU_X_NR.data + b82_n_xres*dbase.AU_X_RES.data;
+     + b82_n_xoth*dbase.AU_X_NR.data + b82_n_xres*dbase.AU_X_RES.data + b82_n_xag*dbase.AU_X_AG.data;
 b82d1 = b82_w*(log(b82Sp1(b82ok)) - log(b82S(b82ok)));
 assert(max(abs(b82d1)) > 1e-6, 'supply C-A3-1 power arm 1 DID NOT FAIL: n_crent := n_cnr has no power');
 % power arm 2: X_NR <-> X_RES swapped must differ by > 1e-6
-b82Sp2 = b82Sfun(dbase.AU_HH_COR.data, CRK, YDW, dbase.AU_IB_NM.data, dbase.AU_IB_M.data, ...
-    dbase.AU_IH.data, dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_RES.data, dbase.AU_X_NR.data);
+b82Sp2 = b82Sfun(dbase.AU_HH_COR.data, CRK, YDW, (dbase.AU_IB_NM.data + dbase.AU_IB_AG.data), dbase.AU_IB_M.data, ...
+    dbase.AU_IH.data, dbase.AU_G.data, dbase.AU_IG.data, dbase.AU_X_RES.data, dbase.AU_X_NR.data, dbase.AU_X_AG.data);
 b82d2 = b82_w*(log(b82Sp2(b82ok)) - log(b82S(b82ok)));
 assert(max(abs(b82d2)) > 1e-6, 'supply C-A3-1 power arm 2 DID NOT FAIL: swapping X_NR/X_RES has no power');
 
@@ -949,12 +980,12 @@ b82_w_x_ag_val = pval('au_w_x_ag_val'); b82_n_xag = pval('au_n_xag');
 % phi*w_ib*w_ib_m on IB_M -- using w_ib for BOTH slots (as an earlier draft of this control did)
 % double-counts the mining-capex content and misses the scale check by +2.79e-3.
 b82base = {b82_w_c, b82_w_c*b82_s_crent, 0, b82_w_ib*(1-b82_w_ib_m), b82_w_ib*b82_w_ib_m, ...
-           b82_w_ih_s, b82_w_gc, b82_w_gi, b82_w_x*(1-b82_w_x_res), b82_w_x*b82_w_x_res};
+           b82_w_ih_s, b82_w_gc, b82_w_gi, b82_w_x*(1-b82_w_x_res-b82_w_x_ag_val), b82_w_x*b82_w_x_res, b82_w_x*b82_w_x_ag_val};   % ROW FS3 (R414, register §1.-1136): the farm slot
 b82Sp = b82Sfun(b82base{:});
-b82farm = b82_w_x*b82_w_x_ag_val*(b82_n_xag - b82_n_xoth);
-assert(abs(b82Sp + b82farm - b82_w) < 1e-6, ...
-    'supply C-A3-2 scale: S_p (%.9f) plus the farm leg (%.9f) does not reproduce au_w_qn_nmk (%.9f)', ...
-    b82Sp, b82farm, b82_w);
+b82farm = 0;   % ROW FS3 (R414, register §1.-1136): the farm leg is a slot of S_p now (AU_X_AG), no longer a separate correction -- the same algebra
+% ROW IS2 (programme IS, register §1.-1139): the SCALE half of C-A3-2 is retired with s_n -- it asserted the closure s_n was built to force (S_p at the typed weights =
+% w_qn_nmk); the level is the declared constant's (fiscal.m). The per-leg doubling checks below are unchanged (they hold at any scale).
+fprintf('supply ROW IS2: S_p at the typed weights %.6f (w_qn_nmk %.6f; was 1 by the retired s_n closure)\n', b82Sp + b82farm, b82_w);
 b82ratio = b82_w/b82Sp;   % measured 0.99632 by the verifier; DERIVED here, never typed
 % PER-LEG DERIVATIVE via DOUBLING: S is affine in every argument at YDW=0 (chi's exp() enters only
 % through the crent slot, held fixed here), so Sfun(2*x_j) - Sfun(x_j) = coefficient_j * x_j
@@ -967,8 +998,9 @@ b82legs = { ...
     'ih',    6,  b82ratio*b82_w_ih_s*b82_n_ih; ...
     'g',     7,  b82ratio*b82_w_gc*b82_w_nm_g; ...
     'gi',    8,  b82ratio*b82_w_gi*b82_n_gi; ...
-    'xnr',   9,  b82ratio*b82_w_x*(1 - b82_w_x_res)*b82_n_xoth; ...
-    'xres',  10, b82ratio*b82_w_x*b82_w_x_res*b82_n_xres };
+    'xnr',   9,  b82ratio*b82_w_x*(1 - b82_w_x_res - b82_w_x_ag_val)*b82_n_xoth; ...
+    'xres',  10, b82ratio*b82_w_x*b82_w_x_res*b82_n_xres; ...
+    'xag',   11, b82ratio*b82_w_x*b82_w_x_ag_val*b82_n_xag };   % ROW FS3 (R414, register §1.-1136)
 for b82k = 1:size(b82legs, 1)
     b82args = b82base; b82args{b82legs{b82k, 2}} = 2*b82base{b82legs{b82k, 2}};
     b82Sd = b82Sfun(b82args{:});
@@ -1359,24 +1391,24 @@ fprintf(fid, '  [superseded 2026-09-26: "PORTED" fused-accumulator framing -- pr
 fprintf(fid, '  (:3183) + ln_Q_nmk_dem (:3185) fusion is replaced by the exact identity of ROW NL2-A3.]\n');
 fprintf(fid, '  AU_Q_NMK_DEM_L = au_w_qn_nmk*log(S), S the non-market IO-content sum in $bn; the rent\n');
 fprintf(fid, '  leg reads AU_C_RENT_K = AU_Q_DW*exp(-AU_YHAT_DW_GAP)/au_od_rent.\n');
-fprintf(fid, '  Every coefficient below is READ from production''s compiled object, never typed,\n');
+fprintf(fid, '  The contents below are the IO bridge''s per purchasers'' $ (ROW IS2); au_w_qn_nmk is READ from production''s compiled object,\n');
 fprintf(fid, '  and asserted equal to 1e-12 by control 8b2-C1 (unchanged).\n');
 % ⛔ ONE PARAMETER PER LINE, AND THAT IS LOAD-BEARING. check_provenance.py's VALLINE regex is
 % `^\s{2,}(name)\s*=\s*(value)` -- it matches only the FIRST assignment on a line. This section
 % first printed two and three per line, and Check V correctly reported au_n_crent, au_n_xag,
 % au_n_xres and au_phi_mcapex_nmk as SILENT PORTS: live parameters with no provenance tag anywhere.
 fprintf(fid, '  au_w_qn_nmk = %+.16g   <- production w_qn_nmk\n', pval('au_w_qn_nmk'));
-fprintf(fid, '  au_n_cnr = %+.16g   <- production n_cnr\n', pval('au_n_cnr'));
-fprintf(fid, '  au_n_crent = %+.16g   <- production n_crent\n', pval('au_n_crent'));
-fprintf(fid, '  au_n_ib = %+.16g   <- production n_ib\n', pval('au_n_ib'));
-fprintf(fid, '  au_phi_mcapex_nmk = %+.16g   <- production phi_mcapex_nmk (EQUAL to au_n_ib => dln_ib_m cancels)\n', pval('au_phi_mcapex_nmk'));
-fprintf(fid, '  au_n_ih = %+.16g   <- production n_ih\n', pval('au_n_ih'));
-fprintf(fid, '  au_n_xoth = %+.16g   <- production n_xoth\n', pval('au_n_xoth'));
-fprintf(fid, '  au_n_xres = %+.16g   <- production n_xres\n', pval('au_n_xres'));
-fprintf(fid, '  au_n_xag = %+.16g   <- production n_xag\n', pval('au_n_xag'));
-fprintf(fid, '  au_n_gi = %+.16g   <- production n_gi. ⛔ Live in the JOINT model via fiscal.mod,\n', pval('au_n_gi'));
+fprintf(fid, '  au_n_cnr = %+.16g   <- DERIVED: IO bridge n_cnr x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_cnr'));
+fprintf(fid, '  au_n_crent = %+.16g   <- DERIVED: IO bridge the rent split of n_c x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_crent'));
+fprintf(fid, '  au_n_ib = %+.16g   <- DERIVED: IO bridge n_ibx x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_ib'));
+fprintf(fid, '  au_phi_mcapex_nmk = %+.16g   <- DERIVED: = au_n_ib, the business-investment content (nmk_io_contents.m, ROW IS2; dln_ib_m cancels)\n', pval('au_phi_mcapex_nmk'));
+fprintf(fid, '  au_n_ih = %+.16g   <- DERIVED: IO bridge n_ih_io x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_ih'));
+fprintf(fid, '  au_n_xoth = %+.16g   <- DERIVED: IO bridge n_xoth x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_xoth'));
+fprintf(fid, '  au_n_xres = %+.16g   <- DERIVED: IO bridge n_xres x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_xres'));
+fprintf(fid, '  au_n_xag = %+.16g   <- DERIVED: IO bridge n_xag x the basis factor (nmk_io_contents.m, ROW IS2)\n', pval('au_n_xag'));
+fprintf(fid, '  au_n_gi = %+.16g   <- DERIVED: IO bridge n_gi_io x the basis factor (nmk_io_contents.m, ROW IS2); fiscal.m sets the same. Live in the JOINT model via fiscal.mod,\n', pval('au_n_gi'));
 fprintf(fid, '   but a block compiles against its OWN .mod -- trap 35, and it cost a block check\n');
-fprintf(fid, '   (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and re-asserted, not set.\n');
+fprintf(fid, '   (`Unknown symbol: au_n_gi`). Declared in supply.mod too, and set here from the same function.\n');
 fprintf(fid, '⛔ [superseded 2026-09-26, ROW NL2-A3] "THERE IS NO nmk CYCLE" / "PARTIAL, NOT PORT" --\n');
 fprintf(fid, '   both paragraphs described the RETIRED fused-accumulator''s dropped theta_dem_nmk*\n');
 fprintf(fid, '   yhat_nmk_dem(-1) leg. A LEVEL carries no increment for an error-correction term, so\n');
@@ -1474,11 +1506,11 @@ dbase.AU_DWS = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_DWS');
 cherrypick('supply', fullfile('..', 'simulation', 'estimation', 'supply'), ...
     {'AU_KB', 'AU_KH', 'AU_K', 'AU_NSTAR_L', 'AU_ELS_L', 'AU_YSTAR_L', ...
      'AU_PROD_TR', 'AU_PROD_LAB', 'AU_U_GAP', 'AU_U', 'AU_HD_GAP', ...   % ROW 11.26: RULE 15, the name in the list in the same edit
-     'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A
-     'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', 'AU_X_AG_CAP', ...
+     'AU_KB_NM', 'AU_KB_AG', 'AU_WDR_DD', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A; ROW M2(a) (ruling R418, register §1.-1146; review M2): AU_KB_AG
+     'AU_K_DW_G', 'AU_K_DW_USE', 'AU_X_RES_USE', 'AU_YHAT_AG_GAP', ...   % ROW FS3 (R414, register §1.-1136): AU_X_AG_CAP retired
      'AU_X_AG_USE', 'AU_IAD', 'AU_IAD_E', 'AU_Q_NM_DEM_L', 'AU_QNM_ABS', ...
      'AU_YHAT_NMK_GAP', 'AU_YHAT_DW_GAP', ...   % M5 STEP B+C. ROW IG2 (register 1.-539): AU_YHAT_NM_DEM LEFT this list -- the joint model derives it from market GVA in simulation/identities/model.inc; this block's accumulator equation is its HISTORY LAW only
-     'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_AG', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', ...
+     'AU_IV_STOCK', 'AU_IV_GAP', 'AU_IV_M', 'AU_IV_L', 'AU_YHAT_DOM', ...
      'AU_YHAT_NM', 'AU_EPS_Q', ...   % M5 STEP D
      'AU_N_LEVEL', 'AU_LFP_GAP', 'AU_H_GAP', 'AU_H_STAR_GAP', ...        % M6 STAGE 3
      'AU_LFP_STAR_GAP', 'AU_DLN_H_STAR', ...                              % M6 STAGE 7 STEP I

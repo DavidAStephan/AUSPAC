@@ -1,0 +1,10 @@
+# sector_leak_pin.txt -- CHECK SEC S6 (auspac/aux/check_sector_layer.py), ROW IS5 of programme IS (register §1.-1139/-1140; review M1,
+# research/audits_reviews/industry_setup_review_2026-11-06/REVIEW.md).
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: the value is read from auspac/probes/sector_layer_report.txt (run_sector_probe.sh on the landed model); a changing commit carries that landing's battery token
+# WHAT: on the farm leak arm (a +1 % one-quarter farm gap) the OTHER sectors' Q1 change per $ of farm VA. Since FS3 farm inventories are exogenous,
+# so a harvest the farm export host has not yet shipped is absorbed by the market residual (AU_Q_NM = GDP - the other sectors): the market demand gap
+# falls. Disclosure 52 states it. RATCHET: S6 fails if |value| grows by more than TOL or the sign flips; re-pin only with the landing row that moves it.
+# FORMAT  <arm> | <quarter> | <value> | <tol>
+# model fb811527c9e7 (ISL1); FSL1 measured the same -0.8174 (IS1-IS4 do not reach it)
+farm | Q1 | -0.8174 | 0.05

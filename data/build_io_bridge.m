@@ -604,6 +604,20 @@ for li = 1:size(tlsp_leg, 1)
     tlsp.(['spend_' kk]) = basic + dr;
     tl_dir = tl_dir + dr; tl_chain = tl_chain + ch;
 end
+% ROW IS7 (programme IS batch C, ruling R416, register §1.-1142; review M4): the consumption leg split at the rent line, the SAME carve as the
+% cnr content rows above (nonrent_pos / dwell_pos): direct taxes are Table 4's household column over each product set, chain taxes the
+% chainamt of each slice. NOT in the seven-leg closure sums (they partition tlsp_c), so they are asserted to rebuild it instead.
+c4 = t4col(T4C.c); D_Crent = cv(D_C, dwell_pos); M_Crent = cv(M_C, dwell_pos);
+tlsp_sub = {'cnr', D_Cnr, M_Cnr, sum(c4(nonrent_pos + 1)); 'crent', D_Crent, M_Crent, sum(c4(dwell_pos + 1))};
+for li = 1:size(tlsp_sub, 1)
+    kk = tlsp_sub{li, 1}; Dk = tlsp_sub{li, 2}; Mk = tlsp_sub{li, 3}; dr = tlsp_sub{li, 4};
+    tlsp.(kk) = (dr + chainamt(Dk)) / (sum(Dk) + sum(Mk) + dr); tlsp.(['spend_' kk]) = sum(Dk) + sum(Mk) + dr;
+end
+assert(abs(tlsp.spend_cnr + tlsp.spend_crent - tlsp.spend_c) < 1e-9*tlsp.spend_c && ...
+       abs(tlsp.cnr*tlsp.spend_cnr + tlsp.crent*tlsp.spend_crent - tlsp.c*tlsp.spend_c) < 1e-9*tlsp.spend_c, ...
+       'build_io_bridge IS7: tlsp_cnr / tlsp_crent do not rebuild tlsp_c spend-weighted');
+fprintf('build_io_bridge IS7: consumption net product-tax content non-rent %.6f rent %.6f (blend %.6f; rent purchasers'' share %.6f)\n', ...
+        tlsp.cnr, tlsp.crent, tlsp.c, tlsp.spend_crent/tlsp.spend_c);
 p3row = find_label_row(t5, 'P3');
 p3_int = numcell(t5{p3row, COL_INTERMED}); p3_fd = numcell(t5{p3row, COL_TFD}); p3_tot = numcell(t5{p3row, COL_TOTUSE});
 gdp_pub = numcell(t5{find_label_row(t5, 'GDP'), COL_TOTUSE});   % Table 5's own published GDP (purchasers' prices)
@@ -798,6 +812,9 @@ end
 for li = 1:size(tlsp_leg, 1)
     kk = tlsp_leg{li, 1};
     w(sprintf('tlsp_%s,%.6f,nominal_purchasers_price,NET-PRODUCT-TAX content per $ of PURCHASERS''-price %s: direct taxes on the final product (Table 4) + taxes on intermediates in its domestic chain; the seven legs add to GDP - GVA exactly (asserted). tax_%s is the chain part only, per $ of BASIC-price spend', kk, tlsp.(kk), kk, kk));
+end
+for kk = {'cnr', 'crent'}   % ROW IS7 (programme IS batch C, ruling R416, register §1.-1142; review M4)
+    w(sprintf('tlsp_%s,%.6f,nominal_purchasers_price,NET-PRODUCT-TAX content per $ of PURCHASERS''-price %s (the consumption leg split at the rent line, ROW IS7): direct taxes on its products (Table 4) + chain taxes; spend-weighted the two rebuild tlsp_c (asserted)', kk{1}, tlsp.(kk{1}), kk{1}));
 end
 % THE THREE-FRAME RECONCILIATION for consumption -- register 1.-6's owed s_c item, discharged.
 % Emitted together and in nesting order so that no reader can substitute one for another

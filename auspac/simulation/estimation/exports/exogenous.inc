@@ -5,6 +5,7 @@ varexo
 	AU_G_QNM
 	AU_HH_COR
 	AU_IB
+	AU_IB_AG
 	AU_IB_M
 	AU_IB_NM
 	AU_IG
@@ -14,13 +15,16 @@ varexo
 	AU_PCOM_L
 	AU_QM_GAP
 	AU_QM_TREND
+	AU_Q_AG
 	AU_Q_M
 	AU_RER_PQ_GAP
 	AU_S_GAP
 	AU_WDR_L
 	AU_X
 	AU_XR_M
-	AU_X_AG_USE
+	AU_X_AG
+	AU_X_AG_GAP
+	AU_X_AG_O
 	AU_X_NR
 	AU_X_NR_GAP
 	AU_X_NR_O
@@ -30,6 +34,8 @@ varexo
 	AU_X_RES_O
 	AU_YHAT_US
 	res_AU_QM_GAP
+	res_AU_X_AG
+	res_AU_X_AG_O
 	res_AU_X_NR
 	res_AU_X_NR_O
 	res_AU_X_RES;

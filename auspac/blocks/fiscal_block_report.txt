@@ -1,5 +1,5 @@
 AUSPAC fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-11-05 13:19:58
+run stamp: 2026-11-07 15:26:21
 estimation range: 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -19,9 +19,9 @@ imposed (disclosed):
 estimated:
   phi_g = 0 in production, ASSERTED not assumed — the whole subject of the ledger's
   C-2 row. NO output-gap leg: production's government spending does NOT chase the cycle.
-  NATIVE FIT — comparator only (no "="): au_ecm_pac_g native -0.001284 ported +0.050000 ;
+  NATIVE FIT — comparator only (no "="): au_ecm_pac_g native -0.001285 ported +0.050000 ;
     au_g_pac_L1 native -0.126108 ported +0.000000
-  ANCHOR TEST au_ecm_pac_g           native -0.001284  s.e. 0.013460  anchor +0.050000  t vs anchor  -3.81  T 125 (1995Q1..2026Q2; OLS in the equation's form) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ecm_pac_g           native -0.001285  s.e. 0.013460  anchor +0.050000  t vs anchor  -3.81  T 125 (1995Q1..2026Q2; OLS in the equation's form) -> DIFFERS from the anchor at 5 %
   ANCHOR TEST au_g_pac_L1            native -0.126108  s.e. 0.090530  anchor +0.000000  t vs anchor  -1.39  T 125 (1995Q1..2026Q2; OLS in the equation's form) -> not distinguishable from the anchor
   ⭑ THE TARGET OBJECT CHANGED, and that is what pays C-2: AUSPAC read LAGGED ACTUAL
   GDP (a share rule, so G MOVED WITH the cycle — opposite-signed to production by
@@ -29,16 +29,16 @@ estimated:
   (g_g - g_y) = 0, so its level IS potential. AUSPAC now reads AU_YSTAR_L(-1).
 
 estimated:
-  au_fisc_tar_const        = -1.6744023816
-  au_g_o_drift             = +0.0072089684
-  au_g_o_ar_L1             = +0.0557761046
+  au_fisc_tar_const        = -1.6743985003
+  au_g_o_drift             = +0.0072089820
+  au_g_o_ar_L1             = +0.0557763886
 
 imposed (disclosed):
   au_g_share               = +1.0000000000   (stable government share in the long run)
 
 DEMAND DECOMPOSITION at 2026Q2, checkable arithmetic rather than an assumption:
   government consumption share of GDP = 0.2283
-  AU_REST_DEM (the remainder after C, IB_M, IB_NM, IH, X-M, G, IG (row 1.2a) and IV_L (row 1.2b)) = +0.7642 % of GDP at 2026Q2
+  AU_REST_DEM (the remainder after C, IB_M, IB_NM, IH, X-M, G, IG (row 1.2a) and IV_L (row 1.2b)) = +0.6801 % of GDP at 2026Q2
   ⭑ COMPUTED, not asserted. This line read a HARDCODED "-0.16 %" until 2026-08-27,
     under a heading promising "checkable arithmetic rather than an assumption".
   ⛔ AND ITS INFERENCE WAS BACKWARDS. It said public investment "already sits inside
@@ -93,17 +93,17 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2026Q2.
     LOCAL (e7_norm), not a auspac parameter, lockstepped against financial.mod's own copy.
     Used only to derive au_gosm_y0/au_vnm_y0 below (CONTROL C4, REV_new(e7t1) == REV_old(e7t1)).
     Formerly [superseded]: a constant of ~-54 pp of GDP would enter AU_REV_RES_GAP raw.
-  au_prop_launch           = -4.676316926112669   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring
-  au_she_gx0               = +0.2605504753552509   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
+  au_prop_launch           = -4.676316664796165   <- the launch value of log(AU_PROP_HR) - (NSTAR + PROD_LAB), a re-centring
+  au_she_gx0               = +0.2743876716291631   <- DERIVED, ROW NL5-D2v (R104): the launch NOMINAL spending share (AU_EN_G+AU_EN_IG)/AU_YEN
     at e7t1, duplicating build_sector_layer.m's STAGE M2 nominal identity at one index (fiscal runs before that
     file); LOCKED there by CONTROL C-SHE. Check V.
   au_rs0                   = +0.2681693475404633   <- DERIVED, ROW NL5-D2v (R104): the launch REAL volume share (AU_G+AU_IG)/AU_YER at e7t1
-  au_chi_cit_gos           = +0.106224837701671   <- DERIVED, ROW NL5-D3: s_vn0 = VN_M(e7t1)/AU_YEN(e7t1); production's
-    chi_cit_gdp 0.011000 / s_vn0 0.103554 (unit price pass-through, DISCLOSED).
-  au_chi_roy_vn            = +0.08691123084682173   <- DERIVED, ROW NL5-D3: production's chi_roy_gdp 0.009000 / s_vn0 (ditto)
-  au_gosm_y0               = +0.05555506968404817   <- DERIVED, ROW NL5-D3: launch constant, GOS_M/AU_YEN(e7t1) - s_vn0*(PCOM_L(e7t1)-e7_norm)
-    so that REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, diff 0.000e+00).
-  au_vnm_y0                = +0.06652123941500623   <- DERIVED, ROW NL5-D3: launch constant, VN_M/AU_YEN(e7t1-1) - s_vn0*(PCOM_L(e7t1-1)-e7_norm)
+  au_chi_cit_gos           = +0.1207927349375271   <- DERIVED, ROW NL5-D3: s_vn0 = VN_M(e7t1)/AU_YEN(e7t1); production's
+    chi_cit_gdp 0.011000 / s_vn0 0.091065 (unit price pass-through, DISCLOSED).
+  au_chi_roy_vn            = +0.09883041949434034   <- DERIVED, ROW NL5-D3: production's chi_roy_gdp 0.009000 / s_vn0 (ditto)
+  au_gosm_y0               = +0.04798711738931579   <- DERIVED, ROW NL5-D3: launch constant, GOS_M/AU_YEN(e7t1) - s_vn0*(PCOM_L(e7t1)-e7_norm)
+    so that REV_new(e7t1) == REV_old(e7t1) EXACTLY (CONTROL C4, diff 1.110e-16).
+  au_vnm_y0                = +0.05848306570175545   <- DERIVED, ROW NL5-D3: launch constant, VN_M/AU_YEN(e7t1-1) - s_vn0*(PCOM_L(e7t1-1)-e7_norm)
     CONSTANT with no economics (the au_wb_l_launch idiom, ROW IG7c2): the property-income gap is zero at launch.
 
 ⛔⛔ WHAT THIS BLOCK IS, HONESTLY: A DYNAMIC SINK. It READS live auspac objects and is
@@ -127,19 +127,19 @@ plus a c_hat re-mint is what makes it live — a separate step, its own pre-regi
   yf_N         : = -tau_N, hence zero too.
   ⚠ trap 21 distinction: these zeros are EXPECTED and ADJUDICATED. A zero on AU_B_G
   would be a FAILED port. Both are asserted, in opposite directions.
-  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 3.108745e-02 > 0. PASSED.
+  ⭐ CONTROL C1 (must FAIL if the port is inert): std(AU_B_G) = 3.059200e-02 > 0. PASSED.
 
 === M6 STAGE 7 STEP F: THE HOUSEHOLD INCOME / WEALTH CHAIN (17 of 23 rows) ===
 au_pac.mod:3354-:3443. The other 6 sit in business_inv (2), dwelling (3), financial (1).
 Window 1995Q3..2026Q2. Worst |diff| on 36 ported values: 0.000e+00 on 
-ROW NL4-E1 CONTROL C-E1: exact-minus-linear on history max 2.7793e-02 at 2020Q2, launch 6.3386e-04
+ROW NL4-E1 CONTROL C-E1: exact-minus-linear on history max 2.8298e-02 at 2020Q2, launch 7.1080e-04
   au_lh_anchor DERIVED from production i_ss + (1-omega_lh)*tp_ss + spread_lh = +1.6674
 ⛔⛔ STILL A DYNAMIC SINK. Production's only route from this chain into the live model
 is ph_eq's beta_phy*(wt_H + tr_H + prop_H), and beta_phy is EXACTLY ZERO (asserted
 above, not assumed). ⇒ STEP F cannot move TOTALGAP either. ⭐ The c_hat RE-MINT is
 what makes BOTH steps live: beta_cl 0.5135 / beta_ct 0.2735 / beta_cp 0.0937 /
 a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc direct.
-⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 5.529861e-02,
+⭐ CONTROLS (each must FAIL if the chain is inert): std(AU_WT_H_REAL_GAP) = 5.529878e-02,
   std(AU_WEALTH_GAP) = 3.926733e-02. Both > 0. PASSED.
 ⭐⭐⭐ CONTROL C3, ON THE DATA, AND IT FIRED ON ITS FIRST RUN — the abort is on the record.
   It guards the two seams where production's ln_c_level / ln_ih_level are STATIONARY
@@ -148,7 +148,7 @@ a_c_w 0.1193 are all live in the compiled model, and beta_ct reads tr_H_fisc dir
   forbids in terms ("the true ln_K_dw is I(1)/trending and must not enter a gap").
                     raw sd    raw drift   det sd    det drift
   log(AU_IH)        0.1934    +0.5668    0.1202    -0.2798
-  log(AU_HH_COR)    0.2705    +0.9172    0.0441    +0.1141
+  log(AU_HH_COR)    0.2705    +0.9172    0.0444    +0.1161
   ⛔⛔ MY FIRST C3 USED THE WRONG CRITERION and it is recorded, not quietly replaced:
   it asserted |slope(raw)| > 10*|slope(de-trended)| — a SLOPE RATIO, a poor proxy for
   stationarity. It aborted the block on AU_IH (ratio 2.1). Right outcome, wrong test.
@@ -297,16 +297,16 @@ PUT THEM HERE IS REFUTED BY PRODUCTION'S OWN WORDS.
   au_pac.mod:2499 dln_Q_nmk     -> AU_DLN_Q_NMK    (PORT; explicit lag, no aux var)
   and the eps_nmk INVERSION AU_EPS_NMK, which is not a production equation.
   ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod from the compiled model:
-  au_rho_nmk               = +0.2134   <- production rho_nmk
+  au_rho_nmk               = +0.1363537336840409   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
   au_beta_nmk_xed          = +0.08   <- production beta_nmk_xed
-  au_beta_nmk_c            = +0.12   <- production beta_nmk_c
+  au_beta_nmk_c            = -0.2555198152076967   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
   au_w_qn_nmk              = +0.1849   <- production w_qn_nmk
   au_kappa_qk_g            = +0.1079   <- production kappa_qk_g
   DECLARED NORMALISATION, not a ported value (the au_yhat_nmdem_const idiom):
-  au_yhat_nmkdem_const     = +0.2125699277429829   <- zero-means the gap on history
+  au_yhat_nmkdem_const     = +0.2328652818414609   <- zero-means the gap on history
   history window: 1993Q3..2026Q2
-  CONTROL C-D1 (ROW SP.N1, restated: the eps_nmk inversion is the law residual of the MEASURED non-market cycle; sd 0.01020 max 0.0458; exactness asserted in pilot_gate P1d)   : PASS
-  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 4.349e-02 > 1e-6)   : PASS
+  CONTROL C-D1 (ROW SP.N1, restated: the eps_nmk inversion is the law residual of the MEASURED non-market cycle; sd 0.00959 max 0.0371; exactness asserted in pilot_gate P1d)   : PASS
+  CONTROL C-D1 POWER (same inversion at rho = 0: max |x| 3.721e-02 > 1e-6)   : PASS
   CONTROL C-D2 (AU_QN_NMK_L's law READS AU_K_G_L(-1) -- its first reader) : PASS
   CONTROL C-D3 (6 coefficients == pprod to 1e-12, worst 0.000e+00)            : PASS
   CONTROL C-D4 (AU_NMK_RESID still absent from build_dbase.m code)       : PASS

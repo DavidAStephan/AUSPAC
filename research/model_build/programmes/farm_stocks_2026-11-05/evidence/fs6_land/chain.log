@@ -1,0 +1,46 @@
+FS LAND START 11-05 21:08:15 | record blob 430466c6a0cb1aaeb41e5cd30b6ecaa88aac9d49 | swap total = 4096.00M  used = 2755.81M  free = 1340.19M  (encrypted)
+apply_FS3: auspac/blocks/exports.mod                     10 edits
+apply_FS3: auspac/blocks/exports.m                       7 edits
+apply_FS3: auspac/blocks/supply.mod                      17 edits
+apply_FS3: auspac/blocks/supply.m                        18 edits
+apply_FS3: auspac/data/build_dbase.m                     20 edits
+apply_FS3: auspac/io_content_weights.m                   1 edits
+apply_FS3: auspac/parity/auspac_baseline.m               5 edits
+apply_FS3: auspac/gates/pilot_gate.m                     1 edits
+apply_FS3: auspac/probes/io_account_probe.m              2 edits
+apply_FS3: auspac/aux/check_io_account.py                12 edits
+apply_FS3: DONE
+ auspac/aux/check_io_account.py   | 22 ++++++++++-----------
+ auspac/blocks/exports.m          | 30 +++++++++++++++++++++++-----
+ auspac/blocks/exports.mod        | 36 +++++++++++++++++++++++++++-------
+ auspac/blocks/supply.m           | 37 ++++++++++++++++++-----------------
+ auspac/blocks/supply.mod         | 33 +++++++++++++------------------
+ auspac/data/build_dbase.m        | 42 ++++++++++++++++++++++------------------
+ auspac/gates/pilot_gate.m        |  1 +
+ auspac/io_content_weights.m      |  2 +-
+ auspac/parity/auspac_baseline.m  |  8 ++++++--
+ auspac/probes/io_account_probe.m |  4 ++--
+ research/open project issues.md  | 15 ++++++++++++++
+ 11 files changed, 145 insertions(+), 85 deletions(-)
+  inventory netting factor: mining +0.023216 (the farm factor retired with AU_IV_AG, ROW FS3)
+ROW FS3 farm export host: a = 0.3751 (t 4.12), ecm = 0.1018 (t 2.66), const -0.7367, 126 obs, R2 0.150
+=== ROW FS3 (R414, register §1.-1136): ESTIMATED -- the farm export host, OLS on the resource host's range, no constant (growth neutrality) ===
+live joint blob 4b78d43274ee1ec61f62aaf4ee51ba87f5b9cc5f
+joint vs clone, comments stripped:        0 diff lines
+model_facts: FRESH  mod_sha1=4b78d43274ee1ec61f62aaf4ee51ba87f5b9cc5f  generated=2026-11-05T21:14:15  head=5b593f1
+  S5 PASS: MUP 0.00673033444159, terminal market demand gap x100 +0.002276
+CHECK RC: PASS -- calibration fresh (model md5 c0dcc1940ee1 = mod_sha1 4b78d43274ee, 2026-11-05 21:17:26): YUP -0.0521064655574, NADD -0.00033937867178; terminal AU_Y_GAP +0.002009 %, AU_U_GAP -0.000790 pp
+---- 21:25:13 LANDING BATTERY FSL1
+BATTERY KEY 834d9c6e755ce0317d597c0dc862991339eccb8b (274 files; auspac/aux/battery_key.py; manifest auspac/ledger/FSL1.keyfiles)
+BATTERY TIER landing
+== FSL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; FSL1_guards.log) ==
+GUARD SWEEP: 27 PASS / 16 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-05 23:19]
+  D0: PASS -- every LR wall passes in every regime
+  D1: PASS
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 8 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: EXIT CONDITION MET (charter §13) -- D0-D5 PASS; DISCLOSED: D2 INSIDE fell -1 in MCE
+FS LAND END 11-05 23:19:14 | blob 4b78d43274ee1ec61f62aaf4ee51ba87f5b9cc5f

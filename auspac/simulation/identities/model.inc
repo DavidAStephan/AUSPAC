@@ -1,8 +1,8 @@
 [name='AU_YER', type='longrun']
-AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER + AU_C_RDEV;   // + AU_IV_L at ladder row 1.2b (production's ln_Q carries iv_gap, au_pac.mod:2552)
+AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IB_AG + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER + AU_C_RDEV;   // + AU_IV_L at ladder row 1.2b (production's ln_Q carries iv_gap, au_pac.mod:2552)
 
 [name='AU_ABS', type='longrun']
-AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS;   // stockbuilding is domestic absorption too (row 1.2b)
+AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IB_AG + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS;   // stockbuilding is domestic absorption too (row 1.2b)
 
 [name='AU_Y_GAP', type='longrun']
 AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;
@@ -176,13 +176,13 @@ AU_TBN_GDP = 100*(AU_SHE_X - AU_SHE_M);   // production's tbn_gdp (au_pac.mod:29
 AU_C_RDEV = AU_Q_DW*(1 - exp(-AU_DWS))/au_od_rent;   // ROW IGDW (register 1.-552): RENT consumption of the ownership-of-dwellings output the gap SHOCK adds (AU_DWS, 0 on every no-shock path); au_od_rent = OD VA per $ of rent, READ. Not in TLS or imports (their 0.04 per $ lands in the market residual, disclosed)
 
 [name='AU_TLS', type='longrun']
-AU_TLS = AU_XR_TLS*(au_tlsp_c*AU_HH_COR + au_tlsp_ibx*AU_IB + au_tlsp_ih*AU_IH + au_tlsp_gc*AU_G + au_tlsp_gi*AU_IG + au_tlsp_x*AU_X + au_tlsp_inv*AU_IV_L);   // ROW IG0 (register 1.-529): TAXES LESS SUBSIDIES ON PRODUCTS, IO-weighted on final demand (PEER-A gits = xrgits*egits). au_tlsp_* are PURCHASERS'-price net product-tax contents per $ of each leg, DERIVED from ABS 5209 by data/build_io_bridge.m (direct taxes on the final product + taxes on intermediates in its chain; the seven legs add to GDP - GVA exactly) and written into this block's parameter files by build_sector_layer.m from tls_weights.m. NOT the basic-price tax_* rows, which omit GST. AU_XR_TLS is exogenous: history carries ABS 5206 taxes less subsidies (chain volume) exactly, the projection holds it at launch. AU_REST_DEM carries no tax content (not an I-O final-demand category).
+AU_TLS = AU_XR_TLS*(au_tlsp_cnr*(AU_HH_COR - AU_C_RENT_K) + au_tlsp_crent*AU_C_RENT_K + au_tlsp_ibx*AU_IB + au_tlsp_ih*AU_IH + au_tlsp_gc*AU_G + au_tlsp_gi*AU_IG + au_tlsp_x*AU_X + au_tlsp_inv*AU_IV_L);   // ROW IG0 (register 1.-529): TAXES LESS SUBSIDIES ON PRODUCTS, IO-weighted on final demand (PEER-A gits = xrgits*egits). au_tlsp_* are PURCHASERS'-price net product-tax contents per $ of each leg, DERIVED from ABS 5209 by data/build_io_bridge.m (direct taxes on the final product + taxes on intermediates in its chain; the seven legs add to GDP - GVA exactly) and written into this block's parameter files by build_sector_layer.m from tls_weights.m. NOT the basic-price tax_* rows, which omit GST. AU_XR_TLS is exogenous: history carries ABS 5206 taxes less subsidies (chain volume) exactly, the projection holds it at launch. AU_REST_DEM carries no tax content (not an I-O final-demand category).
 
 [name='AU_SD_GDP', type='longrun']
 AU_SD_GDP = 100*AU_SD/AU_YER;   // the discrepancy in PERCENT of GDP: the fraction AU_SD/AU_YER bridged by a VISIBLE *100. Read by lr_probe as a REPORT row in all three regimes
 
 [name='AU_TLS_N', type='longrun']
-AU_TLS_N = AU_XR_TLS*(au_tlsp_c*AU_EN_C + au_tlsp_ibx*AU_EN_IB + au_tlsp_ih*AU_EN_IH + au_tlsp_gc*AU_EN_G + au_tlsp_gi*AU_EN_IG + au_tlsp_x*AU_EN_X + au_tlsp_inv*AU_IV_L*AU_PGDP);   // NOMINAL taxes less subsidies, the same weights on nominal expenditure (inventories at the GDP deflator, as AU_YEN values them)
+AU_TLS_N = AU_XR_TLS*((au_tlsp_cnr + (au_tlsp_crent - au_tlsp_cnr)*AU_C_RENT_K/AU_HH_COR)*AU_EN_C + au_tlsp_ibx*AU_EN_IB + au_tlsp_ih*AU_EN_IH + au_tlsp_gc*AU_EN_G + au_tlsp_gi*AU_EN_IG + au_tlsp_x*AU_EN_X + au_tlsp_inv*AU_IV_L*AU_PGDP);   // NOMINAL taxes less subsidies, the same weights on nominal expenditure (ROW IS7: nominal consumption split by the REAL rent share, AUSPAC carries no nominal rent) (inventories at the GDP deflator, as AU_YEN values them)
 
 [name='AU_SD_N', type='longrun']
 AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N;   // the NOMINAL discrepancy. ROW IOC2 (R397): = AU_SDN_S*AU_YEN by construction, so a shock cannot move its share (Check IOA S5); history keeps the data

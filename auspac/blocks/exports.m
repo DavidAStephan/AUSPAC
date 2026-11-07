@@ -52,7 +52,6 @@ port_x = struct( ...
     'au_g_ib',      g_bgp_n10b, ...
     'au_g_ih',      g_bgp_n10b, ...
     'au_g_g',       g_bgp_n10b, ...
-    'au_x_ag_val',  pprod('w_x_ag_val'), ...
     'au_gamma_x',   pprod('gamma_x'));   % ROW 3.5: production's competitiveness-level loading (au_pac.mod:2961), on AU_RER_PQ_GAP   % ladder row 1.7 / T16: production's farm-capacity export leg (au_pac.mod:2967), on supply's AU_X_AG_USE (= dln_x_ag_use)
 der_x = struct( ...
     'au_x_wdr_eff', (1 - pprod('w_x_res') - pprod('w_x_ag'))*pprod('beta_x') + pprod('w_x_ag'), ...
@@ -93,7 +92,8 @@ iw3 = io_content_weights();
 set_param_value('au_xnr_wdr', pval('au_x_wdr_eff')/(1 - pval('au_w_x_res'))); set_param_value('au_xnr_leff', (1 - pprod('w_x_res'))/(1 - pval('au_w_x_res')));   % ROW N1.10's 1 - w_x_res, on the non-resource level
 set_param_value('au_xnr_gamma', pval('au_gamma_x')/(1 - pval('au_w_x_res')));
 assert(abs(pval('au_xnr_leff') - 1) < 1e-12, 'exports ROW IG3: (1 - w_x_res)/(1 - au_w_x_res) = %.6f is not 1', pval('au_xnr_leff'));
-for f3 = {'c','ibx','ih','gc','gi','xnr'}, set_param_value(['au_mnio_' f3{1}], iw3.mn.(f3{1})); end
+for f3 = {'c','ibx','ih','gc','gi'}, set_param_value(['au_mnio_' f3{1}], iw3.mn.(f3{1})); end
+set_param_value('au_mnio_xnr', iw3.mn.xoth); set_param_value('au_mnio_xag', iw3.mn.xag);   % ROW FS3 (R414, register §1.-1136): AU_X_NR is the non-farm slice (bridge xoth); farm exports at xag
 set_param_value('au_mn_xres_c', pprod('mn_xres_c'));
 assert(abs(pval('au_mn_xres_c') - iw3.mn.xres) < 1e-6, 'exports ROW IG3: production mn_xres_c %.6f differs from the bridge mn_xres %.6f', pval('au_mn_xres_c'), iw3.mn.xres);
 % Target: the ONLY estimated object is the OLS constant — it absorbs the level of
@@ -143,6 +143,24 @@ assert(r3b(1) > 0 && r3b(1) <= 1 && abs(r3t(1)) > 2 && r3b(2) > 0 && abs(r3t(2))
     'exports ROW IG3 (SPEC P2): the resource host is not identified (a %.4f t %.2f, ecm %.4f t %.2f) -- STOP, the principal decides', r3b(1), r3t(1), r3b(2), r3t(2));
 set_param_value('au_xres_a', r3b(1)); set_param_value('au_ecm_xres', r3b(2));
 dbase.res_AU_X_RES = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_X_RES');
+%% ---- ⭐⭐⭐ ROW FS3 (R414, register §1.-1136): THE FARM EXPORT HOST's TWO SPEEDS, ESTIMATED, the resource host's regression on the same range (no constant: growth
+%% neutrality). The target is log farm VA plus the range-mean export share (θ = 1 IMPOSED, R414). AU_Q_AG_EST is farm VA from build_dbase.m (the column
+%% build_sector_layer.m writes AU_Q_AG from, which runs after this block). ⛔ The SPEC P2 stop rule as the resource host's: a in (0, 1], ecm > 0, each |t| > 2.
+f3q = log(dbase.AU_Q_AG_EST.data); f3x = log(dbase.AU_X_AG.data); f3in = r3in & isfinite(f3q) & isfinite(f3x);
+f3c = mean(f3x(f3in) - f3q(f3in)); set_param_value('au_xag_const', f3c);
+f3o = f3q + f3c; f3g = f3o - f3x; f3do = [NaN; diff(f3o)]; f3dx = [NaN; diff(f3x)];
+f3y = f3dx - [NaN; f3do(1:end-1)]; f3X = [f3do - [NaN; f3do(1:end-1)], [NaN; f3g(1:end-1)]];
+f3k = f3in & isfinite(f3y) & all(isfinite(f3X), 2);
+f3b = f3X(f3k,:) \ f3y(f3k); f3e = f3y(f3k) - f3X(f3k,:)*f3b; f3s2 = (f3e'*f3e)/(sum(f3k) - 2); f3t = f3b ./ sqrt(diag(f3s2*inv(f3X(f3k,:)'*f3X(f3k,:))));
+fprintf('ROW FS3 farm export host: a = %.4f (t %.2f), ecm = %.4f (t %.2f), const %.4f, %d obs, R2 %.3f\n', f3b(1), f3t(1), f3b(2), f3t(2), f3c, sum(f3k), 1 - var(f3e)/var(f3y(f3k)));
+assert(f3b(1) > 0 && f3b(1) <= 1 && abs(f3t(1)) > 2 && f3b(2) > 0 && abs(f3t(2)) > 2, ...
+    'exports ROW FS3 (SPEC P2): the farm export host is not identified (a %.4f t %.2f, ecm %.4f t %.2f) -- STOP, the principal decides', f3b(1), f3t(1), f3b(2), f3t(2));
+set_param_value('au_xag_a', f3b(1)); set_param_value('au_ecm_xag', f3b(2));
+dbase.AU_X_AG_O = dseries(f3o, dbase.dates(1), 'AU_X_AG_O'); dbase.AU_X_AG_GAP = dseries(f3g, dbase.dates(1), 'AU_X_AG_GAP');
+dbase.res_AU_X_AG_O = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'res_AU_X_AG_O'); dbase.res_AU_X_AG = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_X_AG');
+% the COMPOSITE target and gap (written above, before the farm target existed) re-written with the farm leg, as exports.mod's AU_X_O now reads it
+dbase.AU_X_O   = dseries(log(exp(dbase.AU_X_RES_O.data) + exp(dbase.AU_X_NR_O.data) + exp(f3o)), dbase.dates(1), 'AU_X_O');
+dbase.AU_X_GAP = dseries(dbase.AU_X_O.data - log(dbase.AU_X.data), dbase.dates(1), 'AU_X_GAP');
 x1_gapf = x1_gap(isfinite(x1_gap));
 assert(~isempty(x1_gapf) && std(x1_gapf) > 1e-8, ...
     'exports STEP L1 (C4): AU_X_GAP has no variation (std %.3e); the error-correction channel is dead', std(x1_gapf));
@@ -165,7 +183,6 @@ anchor_not_estimable(fid, 'au_ecm_pac_x', pval('au_ecm_pac_x'), 'the non-resourc
 fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pac_L1', pval('au_x_pac_L1'));
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]\n', 'au_x_fx', pval('au_x_fx'));
-fprintf(fid, '  %-24s = %+.10f   <- w_x_ag_val  on AU_X_AG_USE (supply''s port of dln_x_ag_use; ladder row 1.7 / T16, both FRACTION growth terms, no bridge)\n', 'au_x_ag_val', pval('au_x_ag_val'));
 fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_x 0.75 NOT used; %%/q, /100 in the fraction host) [label RV1.7]\n', 'au_g_x', pval('au_g_x'));
 fprintf(fid, '  %-24s = %+.10f   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is\n', 'au_w_x_res', pval('au_w_x_res'));
 fprintf(fid, '                              EXOGENOUS — a TREND DRIVER in auspac_baseline''s TRENDS list, drift\n');
@@ -212,14 +229,17 @@ fprintf(fid, '\nROW IG3 (register 1.-545): THE SPLIT. resource host ESTIMATED: a
 fprintf(fid, '\n=== ROW IG3: ESTIMATED -- the resource host''s speeds, OLS on AU_X_RES_O_EST, no constant (growth neutrality) ===\n');
 fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_xres_a', pval('au_xres_a'), r3t(1)); fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_ecm_xres', pval('au_ecm_xres'), r3t(2));
 fprintf(fid, '\n=== ROW IG3: DERIVED from the ABS 5209 IO bridge rows (data/io_bridge_coefficients.csv) through io_content_weights() -- mining VA content per $ of each leg; not a production port ===\n');
-for f3 = {'c','ibx','ih','gc','gi','xnr'}, fprintf(fid, '  %-24s = %+.10f\n', ['au_mnio_' f3{1}], pval(['au_mnio_' f3{1}])); end
+for f3 = {'c','ibx','ih','gc','gi','xnr','xag'}, fprintf(fid, '  %-24s = %+.10f\n', ['au_mnio_' f3{1}], pval(['au_mnio_' f3{1}])); end
 fprintf(fid, '\n=== ROW IG3: DERIVED -- the non-resource target''s loadings, the aggregate loading / (1 - au_w_x_res) ===\n');
 for f3 = {'au_xnr_wdr','au_xnr_leff','au_xnr_gamma'}, fprintf(fid, '  %-24s = %+.10f\n', f3{1}, pval(f3{1})); end
+fprintf(fid, '\n=== ROW FS3 (R414, register §1.-1136): ESTIMATED -- the farm export host, OLS on the resource host''s range, no constant (growth neutrality) ===\n');
+fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_xag_a', pval('au_xag_a'), f3t(1)); fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_ecm_xag', pval('au_ecm_xag'), f3t(2));
+fprintf(fid, '  %-24s = %+.10f   (ESTIMATED: the range mean of log(X_AG/Q_AG), %d obs -- the imposed θ = 1 target''s level)\n', 'au_xag_const', pval('au_xag_const'), sum(f3in));
 fprintf(fid, '\nEXPORTS BLOCK: PORTED\n');
 fclose(fid);
 
 cherrypick('exports', fullfile('..', 'simulation', 'estimation', 'exports'), ...
-    {'AU_EXP_ECM', 'AU_EXP_TARGET', 'AU_X_NR_GAP', 'AU_X_RES_ECM', 'AU_X_RES_GAP', 'AU_X_RES_O', 'AU_MN_DOM', 'AU_X_SUM', 'AU_X_O', 'AU_X_GAP', ...   % ROW IG3 (register 1.-545): RULE 15, every name in the same edit
+    {'AU_EXP_ECM', 'AU_EXP_TARGET', 'AU_X_NR_GAP', 'AU_X_AG_ECM', 'AU_X_AG_GAP', 'AU_X_AG_O', 'AU_X_RES_ECM', 'AU_X_RES_GAP', 'AU_X_RES_O', 'AU_MN_DOM', 'AU_X_SUM', 'AU_X_O', 'AU_X_GAP', ...   % ROW IG3 (register 1.-545): RULE 15, every name in the same edit
      'AU_BUF_M', 'AU_IB', 'AU_QM_GAP', 'AU_XDD'}, false);
 
 dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');

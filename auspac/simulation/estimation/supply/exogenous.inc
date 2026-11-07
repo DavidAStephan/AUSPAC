@@ -21,16 +21,18 @@ varexo
 	AU_IAD_E_L
 	AU_IAD_L
 	AU_IB
+	AU_IB_AG
 	AU_IB_M
 	AU_IB_NM
 	AU_IG
 	AU_IH
-	AU_IV_AG
+	AU_IV_FARM
 	AU_IV_GAP
 	AU_IV_M
 	AU_IV_STOCK
 	AU_K
 	AU_KB
+	AU_KB_AG
 	AU_KB_NM
 	AU_KH
 	AU_KM_L
@@ -72,7 +74,7 @@ varexo
 	AU_WDR_L
 	AU_X
 	AU_XDD
-	AU_X_AG_CAP
+	AU_X_AG
 	AU_X_AG_USE
 	AU_X_NR
 	AU_X_RES
@@ -96,6 +98,7 @@ varexo
 	res_AU_H_STAR_GAP
 	res_AU_IV_STOCK
 	res_AU_KB
+	res_AU_KB_AG
 	res_AU_KB_NM
 	res_AU_KH
 	res_AU_LFP_GAP

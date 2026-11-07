@@ -8,7 +8,8 @@ function s = ydom_launch_shares(L)
 % ROOT, not blocks/ -- on the pilot path (the NL5-D1 lesson: run_pilot.m:99 addpath(root) precedes
 % :111 addpath(fullfile(root,'blocks'))), so both callers reach it.
 %
-% L: a struct with numeric COLUMN fields HH_COR, IB, IH, G, IG, X, M, IB_M, YER -- the nine dbase
+% L: a struct with numeric COLUMN fields HH_COR, IB, IH, G, IG, X, M, IB_M, YER (ROW IS3, register §1.-1139: both callers pass X = AU_X_NR, the
+% non-resource non-farm exports AU_YHAT_DOM reads, so s.x = au_ldsh_x is that slice's share) -- the nine dbase
 % histories research/model_build/programmes/nonlinear_scope_2026-09-26/nl4_e3_t0.m's own T0 probe reads and prints (its
 % LAUNCH SHARES line is this function's own convention, inlined there since T0 makes NO model
 % change; verified to reproduce that line's 6 d.p. values before this file was written).

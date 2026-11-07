@@ -1,0 +1,25 @@
+CHECK H -- residual-free identities vs their hand-built histories
+  model model/consumption_joint.mod
+  dbase data/dbase_updated.mat   134 obs from 1993Q1
+  mtimes: .mod 2026-11-06 20:36 | dbase 2026-11-06 20:36
+  420 equations, 279 residual-free, 265 evaluated, 14 not evaluable
+
+  H1  every evaluated identity is satisfied by its history
+      HEAD      AU_S_H_GAP         max 6.896e-02  rel 3.78e-01  (line 3006, n=125)
+      ZIMIC     AU_HH_TARGET       max 2.500e-02  rel 4.26e-03  (line 2238, n=124)
+      HEAD      AU_YH_DIS_REP      max 1.514e-02  rel 7.07e-02  (line 3012, n=125)
+      HEAD      AU_YH_INC_AGG      max 1.097e-02  rel 5.57e-02  (line 3009, n=125)
+
+  H2  no pinned row has degraded
+      AU_HH_TARGET       ZIMIC      2.500e-02 vs pinned ceiling 1.054e-01  ok
+      AU_IB_NM_TARGET    ZIMIC      0.000e+00 vs pinned ceiling 4.708e-01  ok
+      AU_IH_TARGET       ZIMIC      0.000e+00 vs pinned ceiling 2.349e-02  ok
+      AU_PCOM_GAP        CONVENTION 0.000e+00 vs pinned ceiling 4.826e-01  ok
+      AU_S_H_GAP         HEAD       first obs 6.896e-02, tail 0.000e+00 vs wall 1.00e-10  ok
+      AU_YH_DIS_REP      HEAD       first obs 1.514e-02, tail 1.249e-16 vs wall 1.00e-10  ok
+      AU_YH_INC_AGG      HEAD       first obs 1.097e-02, tail 2.255e-16 vs wall 1.00e-10  ok
+
+  H3  the not-evaluable set is unchanged
+      14 not evaluable, 14 pinned NOEVAL
+
+CHECK H: PASS

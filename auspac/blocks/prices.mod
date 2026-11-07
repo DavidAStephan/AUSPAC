@@ -323,6 +323,9 @@ AU_PCM_F_L
 // it, and the @#include below brings that in. Declaring it again is a duplicate-declaration
 // error, exactly as the AU_S_GAP note above records.
 AU_PCOM_BAR
+// ⭐ ROW M9a (ruling R416, register §1.-1142/-1144; review M9): AU_XUSD_W, the cross-rate wedge (FRACTION), a foreign read on the same footing. The identities layer
+// declares it exogenous in the joint (simulation/identities/exogenous.inc); financial.m builds its history (R368).
+AU_XUSD_W
 // ⭑⭑ STAGE 3a: a SIXTH foreign read. dwelling owns AU_PI_Q_DW and cherrypicks it (the
 // coverage pin adjudicates pi_Q_dw -> AU_PI_Q_DW as PORT), so aggregate() resolves it
 // ENDOGENOUS in the joint model. The rent leg of pi_au is (pibar_au + pi_Q_dw), production's
@@ -576,6 +579,7 @@ au_pme_alpha
 au_pme_sr
 au_pme_ecm
 au_pme_w
+au_m9b_lvl
 ;
 
 // ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME states
@@ -665,6 +669,7 @@ au_pme_alpha  = 0.0500;   // = alpha_pm_e   -- also NOT zero
 au_pme_sr     = 0.8000;   // = b_sr_pm_e
 au_pme_ecm    = 0.1000;   // = b_ECM_pm_e
 au_pme_w      = 0.8000;   // = beta0_pm_e
+au_m9b_lvl    = 0;        // ROW M9b (ruling R418, register §1.-1146; review M9): SET by prices.m (eL - the real A$ rate at the last history quarter; PERCENT)
 
 // IMPOSED target coefficients (coefficient policy), every one disclosed:
 //  * long-run homogeneity of the desired price level in nominal unit labour cost;
@@ -1523,8 +1528,11 @@ model;
   // au_pac.mod:2660  p_fuel_aud_level = p_fuel_usd_level + e_level.  A pure identity,
   // RESIDUAL-FREE -- so Check H holds its history to its own law. ⭐ Its coverage row was the
   // one candidate in this family whose blocker column already read NONE.
+  // ⭐ ROW M9b (ruling R418, register §1.-1146; review M9): the REAL US$ fuel price at the REAL A$ rate (S_GAP + S_BAR + the cross-rate wedge, FRACTION -> *100) plus domestic
+  // cyclical inflation, + a launch constant (prices.m) so the launch level is unchanged. [superseded 2026-11-07, ROW M9b] + AU_E_L, the NOMINAL
+  // TWI: a foreign price-level rise read as an A$ fuel price fall (Addendum J).
   [name='AU_P_FUEL_AUD_L']
-  AU_P_FUEL_AUD_L = AU_P_FUEL_USD_L + AU_E_L;
+  AU_P_FUEL_AUD_L = AU_P_FUEL_USD_L + AU_S_GAP + AU_S_BAR + 100*AU_XUSD_W + AU_PQ_NM_CYC + au_m9b_lvl;
 
   // au_pac.mod:3039  p_M_ne_star_level = pQ_level_nm + (1-beta0_pm)*(pcm_aud_level - pQ_level_nm_cyc).
   // The NON-ENERGY import price's long-run target: a blend of the domestic VA deflator and the
@@ -1599,11 +1607,18 @@ model;
   // predicted as endo +3 / aux +1, not +2 (prereg MQ-P1). Production writes the same lag.
   [name='AU_PI_Q_M']
   AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)
-            + au_pqm_alpha0*(100*AU_DPCOM     + AU_E_L     - AU_E_L(-1)
-                             + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1)))
-            + au_pqm_alpha1*(100*AU_DPCOM(-1) + AU_E_L(-1) - AU_E_L(-2))
+  // ⭐ ROW M9a (ruling R416, register §1.-1142/-1144; review M9): the driver is the REAL A$ commodity price (R368's object: the real US$ index at the total real rate
+  // S_GAP + S_BAR and the cross-rate wedge AU_XUSD_W, FRACTION -> *100) plus domestic cyclical inflation AU_PQ_NM_CYC, i.e. the A$ commodity
+  // price net of the inflation trend. [superseded 2026-11-07, ROW M9a] AU_E_L - AU_E_L(-1): the REAL US$ price at the NOMINAL TWI, which
+  // subtracted the foreign price level dAU_PCM_F_L (a +3.57 % foreign price level left the mining VA price -4.2 % permanently; PREREG_ISB Addendum J).
+            + au_pqm_alpha0*(100*AU_DPCOM + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1))
+                             + (AU_S_GAP + AU_S_BAR) - (AU_S_GAP(-1) + AU_S_BAR(-1)) + 100*(AU_XUSD_W - AU_XUSD_W(-1))
+                             + AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1))
+            + au_pqm_alpha1*(100*AU_DPCOM(-1) + (AU_S_GAP(-1) + AU_S_BAR(-1)) - (AU_S_GAP(-2) + AU_S_BAR(-2))
+                             + 100*(AU_XUSD_W(-1) - AU_XUSD_W(-2)) + AU_PQ_NM_CYC(-1) - AU_PQ_NM_CYC(-2))
   // ROW PM0 (register 1.-573): the domestic INPUT-COST leg, so a uniform nominal shift moves the mining VA deflator 1:1 (the FX leg's long-run
-  // pass-through is (a0 + a1)/(1 - rho) = 1.53, the commodity leverage, which must apply to the RELATIVE commodity price only)
+  // pass-through is (a0 + a1)/(1 - rho), the commodity leverage -- 1.17 on the ISCL1 record [superseded: 1.53, the ported values] -- which must apply
+  // to the RELATIVE commodity price only)
             - (au_pqm_alpha0 + au_pqm_alpha1 - 1 + au_pqm_rho)*(AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1))
   // ROW SP.H2b (register §1.-926): the residual that carries the mining VA deflator's data on history; zero in simulation
             + res_AU_PI_Q_M;
@@ -1629,8 +1644,9 @@ model;
 
   // [E0] au_pac.mod:2653 -- oil in AUD. A PURE TWO-TERM IDENTITY, residual-free, and the same
   // shape as PHASE C STEP 1's AU_P_FUEL_AUD_L. Its blocker column already read NONE.
+  // ⭐ ROW M9b (ruling R418, register §1.-1146; review M9): as AU_P_FUEL_AUD_L. [superseded 2026-11-07, ROW M9b] + AU_E_L.
   [name='AU_P_OIL_AUD_L']
-  AU_P_OIL_AUD_L = AU_P_OIL_USD_L + AU_E_L;
+  AU_P_OIL_AUD_L = AU_P_OIL_USD_L + AU_S_GAP + AU_S_BAR + 100*AU_XUSD_W + AU_PQ_NM_CYC + au_m9b_lvl;
 
   // ---- ENERGY. :3302, :3308, :3305. ⭐ THE LARGEST Q1 CONTRIBUTOR OF THE FOUR (+0.1335), and
   // it was unblocked by PHASE C STEP 1: its star level reads p_M_e_level = AU_P_M_E_L.

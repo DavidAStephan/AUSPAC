@@ -1,0 +1,23 @@
+DEV M9ALL START 11-07 02:10:40 | record 731dce52158c | sync 0s
+M9 patch: the mining VA price reads the real A$ commodity price + domestic cyclical inflation
+M9-ALL patch: oil, fuel and the CPI tradables commodity leg also read the real A$ rate (measurement only)
+edited joint a1b35b9fe3d9 (4 line(s) changed) | 0s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    real_exchange_rate_pct       record   +0.0361  screen   +0.0405  MOVE
+  eps_i          consumption_pct              record   -0.2938  screen   -0.3046  BAND in->OUT
+  eps_s          consumption_pct              record   -0.2680  screen   -0.3336  MOVE
+  eps_tot_perm   consumption_pct              record   +0.1434  screen   +0.5077  BAND out->IN, MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.0666  screen   -0.0592  MOVE
+  eps_tot_perm   gdp_pct                      record   +0.5079  screen   +0.6241  MOVE
+  eps_tot_perm   imports_pct                  record   +1.3741  screen   +1.6300  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0306  screen   +0.0505  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0077  screen   +0.0126  MOVE
+  eps_tot_perm   unemployment_gap_pp          record   +0.0485  screen   +0.0418  MOVE
+  eps_tot_perm   unemployment_rate_pp         record   +0.0485  screen   +0.0418  MOVE
+  eps_wdr        consumption_pct              record   +0.0498  screen   +0.0392  MOVE
+  eps_wdr        gdp_pct                      record   +0.0254  screen   +0.0223  MOVE
+R0 SCREEN DIFF: 0 sign, 2 band (1 in / 1 out), 12 move | 208 cells
+R0 panel: 102s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 331 PASS, 0 FAIL, 32 ABSENT arm-regimes over 16 arms x 3 regimes
+R0 LR: 176s
+DEV M9ALL: DONE (176s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_M9ALL_20261107_021040.log

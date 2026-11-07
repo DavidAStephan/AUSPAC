@@ -13,7 +13,7 @@ audit snapshot of the OLD pipeline's 118 series is research/audits_reviews/DATA_
 """
 import os, re, sys, csv, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = os.path.join(HERE, 'DATA_DICTIONARY.md')
-DD_GLOBS = ['auspac/blocks/*.m', 'auspac/parity/*.m', 'auspac/model/*.m', 'auspac/*.m', 'auspac/scenario/*.m', 'auspac/probes/*.m', 'auspac/aux/*.m']
+DD_GLOBS = ['auspac/blocks/*.m', 'auspac/data/*.m', 'auspac/parity/*.m', 'auspac/model/*.m', 'auspac/*.m', 'auspac/scenario/*.m', 'auspac/probes/*.m', 'auspac/aux/*.m']
 BUILDER_GLOBS = ['data/build_*.m', 'data/prepare_*.m', 'data/compute_*.m', 'data/build_*.py', 'data/refresh_*.py', 'data/make_manual_data.m']
 WRITE_RE = re.compile(r'writetable|writematrix|csvwrite|fprintf\(fid|\.save\(|save\(|open\([^)]*[\'"]w[\'"]|to_csv|writecell|xlswrite')
 

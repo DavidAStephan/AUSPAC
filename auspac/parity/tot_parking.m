@@ -567,7 +567,7 @@ idcomp = unique(regexp(yline, 'AU_[A-Z0-9_]+', 'match'));
 idcomp = setdiff(idcomp, {'AU_YER'});
 % What this reference models explicitly, plus what is EXOGENOUS on this shock and cannot move.
 REF_USES = {'AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_X','AU_M','AU_G','AU_IG','AU_IV_L','AU_C_RDEV'};   % + AU_C_RDEV at ROW IGDW (register 1.-552): the rent delivery of the dwelling gap's shock component, 0 on this arm by construction and read from the simulations like the rest.   % + AU_IG at ladder row 1.2a (2026-09-02): the T5b wall fired on it, as designed, and L12B's pilot ABORTED here. + AU_IV_L at ladder row 1.2b (2026-09-08): IT FIRED AGAIN, ON THE SAME WALL, FOR THE SAME REASON — battery L56A's pilot ABORTED here and the row's prereg had named only THREE consumers of the AU_YER identity when there are FOUR. This line's own 1.2a note said so and I did not read it.
-REF_EXOG = {'AU_REST_DEM'};   % exogenous — contributes zero to the difference by construction
+REF_EXOG = {'AU_REST_DEM', 'AU_IB_AG'};   % exogenous — contributes zero to the difference by construction (AU_IB_AG: farm GFCF, ROW M2(a), R418, register §1.-1146)
 missing  = setdiff(idcomp, [REF_USES, REF_EXOG]);
 assert(isempty(missing), ['tot_parking T5b: AU_YER''s identity gained component(s) {%s} that this ' ...
        'reference does not carry. The wall is STALE, not failing — add them to REF_USES (read ' ...

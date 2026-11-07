@@ -77,10 +77,14 @@ AU_P_STAR_L   // ROW PC0-prime (register 1.-564): the relative import prices com
 AU_YHAT_NM_DEM
 AU_HH_COR
 AU_IB_NM
+AU_IB_AG   // ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF, a foreign read
 AU_IB_M
 AU_IH
 AU_G
 AU_X
+AU_X_RES       // ROW IS8 (programme IS batch B, register §1.-1141; review M5): the export leg un-blended
+AU_X_NR
+AU_X_AG
 AU_IG          // M5 STEP B+C: the un-folded ig leg of the iad index
 // ⭑ LADDER ROW 2.1: the two import-price rates are FOREIGN READS (prices.mod owns and
 // cherrypicks both, so aggregate() resolves them ENDOGENOUS in the joint model; trap 35/41).
@@ -120,6 +124,7 @@ w_iad_e_c w_iad_e_ibnm w_iad_e_ibm w_iad_e_ih w_iad_e_g w_iad_e_x w_iad_e_ig
 iad_w_c iad_w_ib iad_w_ih iad_w_gc iad_w_x iad_w_gi iad_w_ib_m
 N_iad_tw
 w_iad_c w_iad_ibnm w_iad_ibm w_iad_ih w_iad_g w_iad_x w_iad_ig
+mu_iad_xres mu_iad_xag iad_sx_res iad_sx_ag w_iad_xres w_iad_xnr w_iad_xag   // ROW IS8 (programme IS batch B, register §1.-1141; review M5)
 ;
 
 au_imp_tar_const = 0.0;
@@ -204,6 +209,16 @@ w_iad_ih   =  mu_iad_ih*iad_w_ih / N_iad_tw;
 w_iad_g    =  mu_iad_g*iad_w_gc / N_iad_tw;
 w_iad_x    =  mu_iad_x*iad_w_x / N_iad_tw;
 w_iad_ig   =  mu_iad_ig*iad_w_gi / N_iad_tw;   // == production's w_iad_ne_ig = 0.045731149318288825
+// ⭐ ROW IS8 (programme IS batch B, register §1.-1141; review M5): the export leg un-blended at the bridge's within-leg value shares and import contents (io_bridge s_xres_val,
+// s_xag_val, imp_xres, imp_xag); the leg total w_iad_x is kept and the non-farm weight is the residual. LOCKSTEP with ../iad_weights.m (imports.m
+// CHECK C asserts the three to 1e-14; pilot_gate WALL 10 inverts res_AU_IAD_L to machine zero).
+mu_iad_xres = 0.076664;    // io_bridge imp_xres
+mu_iad_xag  = 0.141590;    // io_bridge imp_xag
+iad_sx_res  = 0.515788;    // io_bridge s_xres_val
+iad_sx_ag   = 0.040509;    // io_bridge s_xag_val
+w_iad_xres = w_iad_x*iad_sx_res*mu_iad_xres/mu_iad_x;
+w_iad_xag  = w_iad_x*iad_sx_ag*mu_iad_xag/mu_iad_x;
+w_iad_xnr  = w_iad_x - w_iad_xres - w_iad_xag;
 
 // IMPOSED (disclosed): the relative-import-price weight, production's gamma_m_pne with
 // the percent -> fraction bridge in one place; SIGN: a depreciation (s_gap > 0) LOWERS
@@ -233,8 +248,9 @@ model;
   AU_RPM_E_GAP = (AU_P_M_E_L + AU_P_STAR_L - AU_P_QNM_L)/100;
 
   [name='AU_IAD_L']
-  AU_IAD_L = w_iad_c*log(AU_HH_COR) + w_iad_ibnm*log(AU_IB_NM) + w_iad_ibm*log(AU_IB_M)
-           + w_iad_ih*log(AU_IH) + w_iad_g*log(AU_G) + w_iad_x*log(AU_X)
+  AU_IAD_L = w_iad_c*log(AU_HH_COR) + w_iad_ibnm*log((AU_IB_NM + AU_IB_AG)) + w_iad_ibm*log(AU_IB_M)
+           + w_iad_ih*log(AU_IH) + w_iad_g*log(AU_G)
+           + w_iad_xres*log(AU_X_RES) + w_iad_xnr*log(AU_X_NR) + w_iad_xag*log(AU_X_AG)   // ROW IS8 (programme IS batch B, register §1.-1141; review M5)
            + w_iad_ig*log(AU_IG)
            + res_AU_IAD_L;
 
@@ -244,7 +260,7 @@ model;
   // 'same construction'. It needed NO new data: `iad_e` is a weighted sum of FINAL-DEMAND levels, not an import volume, which is why
   // the missing energy-import volume series (DATA-BLOCKED) was never the blocker this row was held open behind.
   [name='AU_IAD_E_L']
-  AU_IAD_E_L = w_iad_e_c*log(AU_HH_COR) + w_iad_e_ibnm*log(AU_IB_NM) + w_iad_e_ibm*log(AU_IB_M)
+  AU_IAD_E_L = w_iad_e_c*log(AU_HH_COR) + w_iad_e_ibnm*log((AU_IB_NM + AU_IB_AG)) + w_iad_e_ibm*log(AU_IB_M)
              + w_iad_e_ih*log(AU_IH) + w_iad_e_g*log(AU_G) + w_iad_e_x*log(AU_X)
              + w_iad_e_ig*log(AU_IG)
              + res_AU_IAD_E_L;

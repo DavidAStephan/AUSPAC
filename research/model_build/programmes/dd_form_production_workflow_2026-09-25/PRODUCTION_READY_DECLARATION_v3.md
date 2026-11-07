@@ -1242,3 +1242,161 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Owed.** The T3 close (the PHASE examples, the full comparator re-run and the Glance page, the comparator's held-gap arms re-derived for momentum), and the paper prose.
 
 **Verdict.** This declaration covers RX1 with the one D3 row standing; it does not cover W3e on this record.
+
+## Amendment 64 (2026-11-05): row FS3, farm exports and farm inventories (§1.-1134..-1137, R412–R414)
+**The record.** Joint blob 4b78d43274ee on landing battery FSL1 (landing tier, key 834d9c6e).
+
+**What changed.**
+- Farm exports are the IO-consistent unprocessed bundle (ABS BOP cereals, wool, live animals, fruit and vegetables, oil-seeds, textile fibres), seasonally adjusted by AUSPAC, with their own host: a growth-neutral error-correction on farm output. The long-run elasticity is imposed at 1 (the free estimate is 1.51). The speeds are estimated: impact 0.3751 (t 4.12), error-correction 0.1018 a quarter (t 2.66).
+- The non-resource export host loses its farm leg. Its exchange-rate and world-demand elasticities apply to the non-farm slice only.
+- Farm inventories are the ABS series on history and exogenous in scenarios (`AU_IV_FARM` in `AU_IV_L`). The data show no stock response to farm output (first-year share −0.008), so the gap-share rule `AU_IV_AG` is retired with the farm capacity leg.
+
+**The battery.**
+- D0 PASS in every regime (993 rows, 0 failing). D1, D2′, D3 (8 standing, unchanged) and D5 PASS. D4 disclosed, anticipation PASS. W3e is the standing miss; the control FIRES.
+- D2 inside counts 16/19/18 → 18/18/19. MCE −1 is eps_i imports, 0.0007 past the band edge.
+- The scoreboard's exit condition is MET. Checks SEC, IOA and RC PASS.
+
+**Effects (R0).**
+- Monetary 25 bp: GDP −0.316 against −0.325; consumption −0.298, now inside the class band; exports −0.234 against −0.269.
+- 10 % appreciation: exports −3.19 against −3.62, GDP −1.44 against −1.56.
+- A farm supply shock reaches GDP through farm exports: first-year delivery 0.65 against 0.28.
+
+**Limits, disclosed (12, 52).**
+- The launch path moves by up to 0.16 % in GDP and 0.65 % in total exports (the new farm histories).
+- θ = 1 is imposed against a free 1.51. The farm seasonal filter is not X-13.
+
+**Owed.** The T3 close (with RX1's), the paper prose for the farm block, and the principal's confirmation of the provisional P8 reading (the screen stopped on the standing W3e).
+
+**Verdict.** This declaration covers FS3 on top of RX1; it does not cover W3e on this record.
+
+## Amendment 65 (2026-11-06): programme IS batch A, the industry layer's accounting (§1.-1138..-1140, R415)
+**The record.** Joint blob fb811527c9e7 on landing battery ISL1 (landing tier, key ca248516).
+
+**What changed.**
+- IS1: sector price indices are re-based to the ABS reference year, found from the data (2023-24, the year the ABS expenditure deflators average 100). Sector nominal value added now equals ABS current-price value added on history to 9.4e-4; the record was off by up to 20 % (farm), 12 % (mining).
+- IS2: each demand leg's non-market content is the IO bridge content converted to purchasers' prices leg by leg. The reference's closure scalar s_n = 1.2709, which lifted every non-government leg 27 % against government, is retired.
+- IS3: the market demand gap state reads non-resource non-farm exports (launch share 0.099) and no longer the mining inventory change.
+- IS4: the non-market gap law is estimated (persistence 0.136, market-gap loading −0.257, t −2.91 against the reference's +0.12), adopted by a rule fixed before the estimate.
+- IS5: disclosure 52 states the FS3 farm leak (other sectors −0.82 per $ of farm VA at Q1), and Check SEC S6 ratchets it.
+
+**The battery.**
+- D0 PASS in every regime (993 rows, 0 failing). D1, D2′, D3 (9 standing: FSL1's 8 and one R50 lobe crossing, MCE eps_eff_bar CPI, adjudication owed) and D5 PASS. D4 disclosed, anticipation PASS. W3e is the standing miss (ρ1 0.99433 against 0.99328); the control FIRES.
+- D2 inside counts 18/18/19 → 18/19/19 (MCE eps_i imports into the band).
+- The scoreboard's exit condition is MET. Checks SEC, IOA and RC PASS.
+
+**Effects.** Small: class-table cells move by at most 0.032. Monetary GDP −0.315 against −0.316 (R0); fiscal CPI +0.28 pp against +0.29; the mining nominal share on a permanent terms-of-trade rise +1.26 pp against +1.49.
+
+**Limits, disclosed (3, 52, 53).**
+- The launch path moves by up to 0.07 % in GDP and 0.13 % in consumption.
+- The market-gap state still disagrees in sign with the output gap at some horizons (R355's design, unchanged).
+- The estimated market-gap loading is not significant against zero (t −1.98).
+- The AU_QN_G_L history still uses the reference's content (no reader; Check H OPEN; fixed in batch B).
+
+**Owed.** Batch B (the review's other medium findings); the T3 close (with RX1's and FS3's); the paper prose; the principal's confirmation of the provisional P6 reading (the screen stopped on the standing W3e).
+
+**Verdict.** This declaration covers programme IS batch A on top of FS3 and RX1; it does not cover W3e on this record.
+
+## Amendment 66 (2026-11-06): programme IS batch B, the export leg of the import-demand index and the government non-market history (§1.-1141)
+**The record.** Joint blob d5a09b6f73c9 on landing battery ISBL1 (landing tier, key 58df58fe).
+
+**What changed.**
+- IS6: the AU_QN_G_L history is built with the joint's IO content (0.0151, was the reference's 0.0192). It satisfies its law to 2e-19 (Check H; was 6.4e-05, pinned OPEN at ISL1, now removed).
+- IS8: the import-demand index weights resource, non-resource non-farm and farm exports at the IO bridge's within-leg value shares and import contents (0.0429, 0.0825, 0.0062; the leg total 0.1316 is kept). Per dollar against the old blend, resource exports carry 0.63× the import content, farm 1.17×, non-resource non-farm 1.41×.
+- Not landed: IS7 (the consumption tax split at the rent line) failed its clone Tier 0 (P1) and was bisected out; its bar ruling is the principal's. M8 was measured and closed (no double count).
+
+**The battery.**
+- D0 PASS in every regime (993 rows, 0 failing). D1, D3 and D5 PASS. D4 disclosed, anticipation PASS.
+- D3: 8 standing; the R50 lobe crossing owed at Amendment 65 (MCE eps_eff_bar CPI) is regained.
+- D2 inside counts 18/19/19 → 20/20/20 (eps_s GDP and imports into their bands).
+- D2′ NOT MET: MCE consumption on a permanent commodity-price rise +0.76 % is inside its one-sided band (≥ 0.24) but 3.18× its edge. Disclosed (54), not tuned.
+- The scoreboard: NO KILL, NOTHING OPEN. W3e is the standing miss (ρ1 0.99664 against 0.99433 at ISL1, bar 0.99288); the control FIRES. Checks SEC, IOA, RC and H PASS.
+
+**Effects.** On a 10 % appreciation imports rise about 0.27 pp less and GDP falls about 0.12 pp less, in every regime. Consumption on a permanent commodity-price rise is +0.14 % (R0, was +0.11) and +0.76 % (MCE, was +0.69). Monetary GDP −0.308 (R0) against −0.315. Everything else moves by at most 0.06.
+
+**Limits, disclosed (54).**
+- The GDP launch path moves by 0.080 % (above the 0.05 % prediction, below the 0.10 % kill).
+- The consumption leg's rent split, the leg shares and an energy sub-split are not done.
+- D2′ NOT MET on one MCE cell.
+- W3e has widened on three successive landings.
+
+**Owed.** The IS7 P1 bar ruling; the W3e readings; the M9, M2, M3 and M6 designs (`research/model_build/programmes/industry_setup_2026-11-06/DESIGNS_FOR_PRINCIPAL.md`); the T3 close; the paper prose.
+
+**Verdict.** This declaration covers programme IS batch B on top of batch A, FS3 and RX1; it does not cover W3e or D2′ on this record.
+
+## Amendment 67 (2026-11-06): programme IS batch C, consumption's product-tax content and the sector relative prices (ruling R416, §1.-1142/-1143)
+**The record.** Joint blob 731dce52158c on landing battery ISCL1 (landing tier, key befb730a).
+
+**What changed.**
+- IS7: taxes less subsidies on products read consumption at two rates split at the rent line (non-rent 0.0963, rent 0.0194; spend-weighted they rebuild the retired blend 0.0807). The IO bridge's non-market contents use each leg's own rate. The 1993Q1 rent share is carried back from 1993Q2. R416 admitted AU_GDPI_N to P1 as the identity consequence of AU_TLS_N. The model has 788 parameters (au_tlsp_c retired, two added).
+- M2c: a false comment in build_dbase.m is corrected. Agriculture is inside market capital and AU_IB_NM but not inside market value added or hours; this is disclosed (55), and M2a is batch D.
+- M3b: Check RP ratchets the dwelling, non-market and mining prices against the market price, as full levels, on every long-run arm and regime (144 rows).
+- Not landed: M6 (the market deflator interpolated on the domestic final demand deflator) was killed at its clone seam (no-shock GDP 0.18 % against the 0.10 % kill) and bisected out; its redesign is the principal's.
+
+**The battery.**
+- D0 PASS in every regime (993 rows, 0 failing). D1, D3 (8 standing) and D5 PASS. D4 disclosed, anticipation PASS.
+- D2 inside counts 20/20/20, unchanged.
+- D2′ NOT MET on the standing MCE cell: consumption on a permanent commodity-price rise +0.760 %, 3.17× its one-sided edge. Disclosed (54, 55), not tuned.
+- The scoreboard: NO KILL, NOTHING OPEN. W3e is the standing miss (ρ1 0.99658 against 0.99664 at ISBL1, bar 0.99288). RC and H PASS.
+
+**Effects.** The class-table cells move by at most 0.002 and the no-shock GDP path by 0.004 %. Check RP's readings: a permanent +1 pp inflation target leaves dwellings' relative price +0.46 % in R0 and HY and −0.17 % in MCE (no level anchor; M3a is batch D), and non-market's +0.27 / −0.14. Hours and efficiency shifts raise non-market's by 0.54 % (Baumol, R110). A permanent terms-of-trade gain raises mining's by about 9 %.
+
+**Limits, disclosed (55).**
+- Nominal consumption is split by the real rent share.
+- The quarterly sector deflators keep the GDP IPD's commodity loading (M6 not landed).
+- Agriculture stays inside market capital and AU_IB_NM.
+- D2′ NOT MET on one MCE cell.
+- W3e is still open.
+
+**Owed.** Batch D (M9a, M2a, M3a); the W3e readings; the M6 redesign; the T3 close; the paper prose.
+
+**Verdict.** This declaration covers programme IS batch C on top of batches A and B, FS3 and RX1. It does not cover W3e or D2′ on this record.
+
+## Amendment 68 (2026-11-07): programme IS batch D, the mining value-added price on the real A$ commodity price (ruling R416, §1.-1144)
+**The record.** Joint blob 55e9c89c230d on landing battery ISDL1 (landing tier, key e942daf1). The scoreboard reads EXIT CONDITION MET (D0–D5 PASS).
+
+**What changed.**
+- M9(a): the mining VA price reads the real A$ commodity price plus domestic cyclical inflation, in place of the real US$ index at the nominal exchange rate. Its commodity elasticity is re-estimated on that regressor (FY slope 1.245; long-run multiplier 1.38, was 1.17).
+- The model compiles to 505 endogenous variables (85 auxiliaries, +3 from the new lags).
+- Not landed: M3(a) (the dwelling-price error correction is not identified in the data) and M2(a) (four specification choices). Both are with the principal.
+
+**The battery.**
+- D0, D1, D3 (8 standing) and D5 PASS; D4 disclosed, anticipation PASS.
+- D2 20/20/20.
+- **D2′ MET:** MCE consumption on a permanent commodity rise is +0.62 % (was +0.76, flagged on the two records before).
+- W3e is the standing miss (ρ1 0.99730, bar 0.99288).
+
+**Effects.** A foreign price-level rise no longer lowers the mining price (−4.1 % → −0.02 %). On a permanent commodity rise, mining's relative price is +10.6 % in the long run (was 9.0). The class-table cells move only on that arm (MCE consumption −0.14, imports −0.09, GDP −0.03); everything else moves by at most 0.012.
+
+**Limits, disclosed (56).**
+- The oil and fuel conversions keep the same seam, so the foreign price-level shock keeps a small permanent real effect (GDP −0.04 %).
+- The quarterly fit is worse.
+- The no-shock mining price level is +4.8 pp.
+- W3e is still open.
+
+**Verdict.** This declaration covers programme IS batches A–D on top of FS3 and RX1. It does not cover W3e on this record.
+
+## Amendment 69 (2026-11-07): programme IS batch E on the LIGHT battery — M6(a), M9b, M2(a); M3(a) disclosed (rulings R418, §1.-1146/-1147)
+
+**What changed.**
+- M9b: the oil and fuel A$ prices read the real A$ rate, as mining does since M9(a). A foreign price-level rise is now exactly neutral (GDP and consumption +0.0000 % at Q200).
+- M6(a): the market deflator is interpolated within each published year on the domestic final demand deflator; the extrapolated quarters keep the record's values.
+- M2(a): farm investment leaves the non-mining business investment host and its capital stock; it is exogenous at trend, stays in total investment and GDP, and a farm capital stock keeps farm capital in potential output.
+
+**Evidence: the light battery (R418).** ISEL1 and ISEL4 CONVERGE in R0, MCE and HY (the no-shock references and every standard shock solve; D1 PASS). D2 21/20/20, D2′ and D3 PASS on the class table; no cell moves beyond max(0.01, 10 %); one MCE CPI cell switches its peak lobe. Pilot gate, Check H and Check RC PASS. Joint b4189f17b582.
+
+**Limits, disclosed (57, 58).**
+- The PF gates, the LR probe and the comparator were NOT run on these rows (R418); W3e is confirmed as the standing miss and not re-measured.
+- Farm GFCF is interpolated on farm output (no quarterly ABS series) and does not respond to shocks.
+- The dwelling VA price has no level anchor (M3(a), not identified in the data).
+
+**Verdict.** This declaration covers programme IS batches A–E on top of FS3 and RX1, batch E on the light battery's convergence test. It does not cover W3e, or the long-run neutrality rows (D0) on this record, which were last measured on ISDL1.
+
+## Amendment 70 (2026-11-07): programme IS batch E3 on the LIGHT battery — M6b and DW-E (rulings R419 / R420, §1.-1148/-1149)
+
+**What changed.** The non-market and dwelling VA deflators are interpolated within each year on domestic indicators (the government consumption deflator; CPI rents). The dwelling VA price law's persistence is estimated on that history (0.820, t 15.9), replacing the ported 0.6848; its wage loading is imposed at 0 by the principal's ruling (the estimate, −0.076 at t −2.01, had the wrong sign).
+
+**Evidence.** ISEL6 converges in R0, MCE and HY; the class table is unchanged against ISEL4 (largest change 0.003). Joint fafc0883ef60.
+
+**Limits, disclosed (59).** The PF gates, the LR probe and the comparator were not run (R418). The dwelling price's quarterly persistence partly reflects its interpolation indicator. φ = 0 is a calibration against an estimate at the 5 % edge.
+
+**Verdict.** This declaration covers programme IS batches A–E, batch E on the light battery's convergence test. It does not cover W3e, or the long-run neutrality rows (D0), which were last measured on ISDL1.

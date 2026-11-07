@@ -1,0 +1,185 @@
+ISC LAND START 11-06 21:25:12 | record blob d5a09b6f73c947ccb218810d6bfbae3cbfd9c200 | swap total = 4096.00M  used = 2450.38M  free = 1645.62M  (encrypted)
+apply_IS7: data/build_io_bridge.m                         2 edits
+apply_IS7: auspac/tls_weights.m                           2 edits
+apply_IS7: auspac/data/build_sector_layer.m               5 edits
+apply_IS7: auspac/simulation/identities/model.inc         3 edits
+apply_IS7: auspac/gates/pilot_gate.m                      2 edits
+apply_IS7: auspac/aux/check_io_account.py                 1 edits
+apply_IS7: auspac/nmk_io_contents.m                       3 edits
+apply_IS7: DONE
+build_io_bridge IS7: consumption net product-tax content non-rent 0.096257 rent 0.019415 (blend 0.080675; rent purchasers' share 0.202775)
+ auspac/KNOWN_LIMITATIONS.md                        |   13 +-
+ auspac/README_BUILD_HISTORY.md                     |    4 +-
+ auspac/aux/auspac_model_object.json                | 2947 ++++++++--------
+ auspac/aux/check_io_account.py                     |   23 +-
+ auspac/aux/check_sector_layer.py                   |   20 +-
+ auspac/aux/claim_names_pin.txt                     |    3 +
+ auspac/aux/coverage_inventory.csv                  |   10 +-
+ auspac/aux/coverage_map_pin.txt                    |   10 +-
+ auspac/aux/coverage_pin.txt                        |    5 +-
+ auspac/aux/lr_pin.txt                              |  320 +-
+ auspac/aux/param_shadow_pin.txt                    |    2 +-
+ auspac/aux/provenance_pin.txt                      |   21 +-
+ auspac/aux/provenance_table_pin.txt                |    2 +-
+ auspac/aux/three_regime_pin.txt                    |  330 +-
+ auspac/aux/unit_bridges_pin.txt                    |    2 +-
+ auspac/blocks/business_inv_block_report.txt        |   16 +-
+ auspac/blocks/business_inv_m_design2_mint.txt      |    2 +-
+ auspac/blocks/business_inv_nm_design2_mint.txt     |    2 +-
+ auspac/blocks/consumption_block_report.txt         |    4 +-
+ auspac/blocks/consumption_design2_mint.txt         |    2 +-
+ auspac/blocks/dwelling_block_report.txt            |   20 +-
+ auspac/blocks/employment_block_report.txt          |   26 +-
+ auspac/blocks/employment_nm_design2_mint.txt       |    2 +-
+ auspac/blocks/exports.m                            |   30 +-
+ auspac/blocks/exports.mod                          |   36 +-
+ auspac/blocks/exports_block_report.txt             |   19 +-
+ auspac/blocks/financial_block_report.txt           |   10 +-
+ auspac/blocks/fiscal.m                             |   22 +-
+ auspac/blocks/fiscal_block_report.txt              |   34 +-
+ auspac/blocks/housing_inv_design2_mint.txt         |    2 +-
+ auspac/blocks/imports.m                            |    3 +
+ auspac/blocks/imports.mod                          |   17 +-
+ auspac/blocks/imports_block_report.txt             |   30 +-
+ auspac/blocks/mining_block_report.txt              |    4 +-
+ auspac/blocks/pQ_nm_design2_mint.txt               |    2 +-
+ auspac/blocks/policy_block_report.txt              |    2 +-
+ auspac/blocks/prices_block_report.txt              |   18 +-
+ auspac/blocks/step5_belief_layer_report.txt        |    2 +-
+ auspac/blocks/supply.m                             |  108 +-
+ auspac/blocks/supply.mod                           |   45 +-
+ auspac/blocks/supply_block_report.txt              |   38 +-
+ auspac/blocks/wages_block_report.txt               |   12 +-
+ auspac/data/build_dbase.m                          |   77 +-
+ auspac/data/build_sector_layer.m                   |   31 +-
+ auspac/data/supply_construction_report.txt         |    2 +-
+ auspac/gates/pf_gates_auspac_report.txt            |  182 +-
+ auspac/gates/pilot_gate.m                          |    5 +-
+ auspac/gates/pilot_gate_report.txt                 |  126 +-
+ auspac/iad_weights.m                               |   11 +
+ auspac/io_content_weights.m                        |    2 +-
+ auspac/model/consumption_joint.mod                 |  129 +-
+ auspac/model/consumption_joint_mce.mod             |  124 +-
+ auspac/model/consumption_joint_pf.mod              |  129 +-
+ auspac/parity/auspac_baseline.m                    |    8 +-
+ auspac/parity/cutover_package_report.txt           |  130 +-
+ auspac/parity/frozen_parity_record/MANIFEST.txt    |   26 +-
+ .../cutover_package_report.txt                     |  130 +-
+ .../frozen_parity_record/govt_shock_report.txt     |   28 +-
+ .../frozen_parity_record/monetary_irf_report.txt   |   74 +-
+ .../frozen_parity_record/pf_e2_e3_report.txt       |   78 +-
+ .../pf_gates_auspac_report.txt                     |  182 +-
+ .../pf_monetary_irf_report.txt                     |   52 +-
+ .../frozen_parity_record/pf_phase0_report.txt      |   14 +-
+ .../frozen_parity_record/pf_phase2_report.txt      |  130 +-
+ .../frozen_parity_record/pilot_gate_report.txt     |  126 +-
+ .../frozen_parity_record/tot_parking_report.txt    |  110 +-
+ auspac/parity/govt_shock_report.txt                |   28 +-
+ auspac/parity/hyb_monetary_irf_report.txt          |   72 +-
+ auspac/parity/monetary_irf_report.txt              |   74 +-
+ auspac/parity/pf_e2_e3_report.txt                  |   78 +-
+ auspac/parity/pf_monetary_irf_report.txt           |   52 +-
+ auspac/parity/rebase_calibration.txt               |   28 +-
+ auspac/parity/sdn_share_path.txt                   |  806 ++---
+ auspac/parity/tot_parking_report.txt               |  110 +-
+ auspac/probes/bgp_coherence_probe_report.txt       |   20 +-
+ .../probes/calibrated_leg_sensitivity_report.txt   |   40 +-
+ auspac/probes/class_table_report.txt               |  921 +++--
+ auspac/probes/io_account_dump.csv                  | 1284 +++----
+ auspac/probes/io_account_probe.m                   |    4 +-
+ auspac/probes/lr_neutrality_report.txt             | 3572 ++++++++++----------
+ auspac/probes/lr_probe.m                           |    5 +
+ auspac/probes/pac_host_probe_report.txt            |    2 +-
+ auspac/probes/pf_phase0_report.txt                 |   14 +-
+ auspac/probes/pf_phase2_report.txt                 |  130 +-
+ auspac/probes/sector_layer_report.txt              |  102 +-
+ auspac/probes/unconditional_close_report.txt       |  207 +-
+ .../probes/unconditional_three_regime_report.txt   |  376 +--
+ auspac/scenario/DISCLOSURES.txt                    |    9 +-
+ .../out/EXAMPLE_commodity_price/baseline.csv       |   80 +-
+ .../out/EXAMPLE_commodity_price/deviations.csv     |   80 +-
+ .../out/EXAMPLE_commodity_price/report.txt         |   61 +-
+ .../out/EXAMPLE_commodity_price/scenario.csv       |   80 +-
+ .../scenario/out/EXAMPLE_policy_rate/baseline.csv  |   80 +-
+ .../out/EXAMPLE_policy_rate/deviations.csv         |   80 +-
+ auspac/scenario/out/EXAMPLE_policy_rate/report.txt |   61 +-
+ .../scenario/out/EXAMPLE_policy_rate/scenario.csv  |   80 +-
+ .../out/EXAMPLE_policy_rate_HY/deviations.csv      |   80 +-
+ .../scenario/out/EXAMPLE_policy_rate_HY/report.txt |   59 +-
+ .../out/EXAMPLE_policy_rate_MCE/deviations.csv     |   80 +-
+ .../out/EXAMPLE_policy_rate_MCE/report.txt         |   59 +-
+ .../EXAMPLE_policy_rate_MCE_partial/deviations.csv |   80 +-
+ .../deviations_announced.csv                       |   80 +-
+ .../out/EXAMPLE_policy_rate_MCE_partial/report.txt |   99 +-
+ .../deviations.csv                                 |   80 +-
+ .../deviations_announced.csv                       |   80 +-
+ .../EXAMPLE_policy_rate_MCE_surprise/report.txt    |  101 +-
+ .../scenario/out/EXAMPLE_world_demand/baseline.csv |   80 +-
+ .../out/EXAMPLE_world_demand/deviations.csv        |   80 +-
+ .../scenario/out/EXAMPLE_world_demand/report.txt   |   61 +-
+ .../scenario/out/EXAMPLE_world_demand/scenario.csv |   80 +-
+ .../out/EXAMPLE_world_demand_MCE/deviations.csv    |   80 +-
+ .../out/EXAMPLE_world_demand_MCE/report.txt        |   57 +-
+ .../simulation/estimation/exports/endogenous.inc   |    3 +
+ auspac/simulation/estimation/exports/exogenous.inc |    7 +-
+ auspac/simulation/estimation/exports/model.inc     |   17 +-
+ .../estimation/exports/parameter-values.inc        |   13 +-
+ .../simulation/estimation/exports/parameters.inc   |    2 +-
+ .../estimation/financial/parameter-values.inc      |    2 +-
+ .../estimation/fiscal/parameter-values.inc         |   18 +-
+ auspac/simulation/estimation/imports/exogenous.inc |    3 +
+ auspac/simulation/estimation/imports/model.inc     |    4 +-
+ .../estimation/imports/parameter-values.inc        |   10 +-
+ .../simulation/estimation/imports/parameters.inc   |    2 +-
+ auspac/simulation/estimation/supply/endogenous.inc |    2 -
+ auspac/simulation/estimation/supply/exogenous.inc  |    4 +-
+ auspac/simulation/estimation/supply/model.inc      |   16 +-
+ .../estimation/supply/parameter-values.inc         |   28 +-
+ auspac/simulation/estimation/supply/parameters.inc |    2 +-
+ auspac/simulation/identities/model.inc             |    4 +-
+ auspac/simulation/identities/parameter-values.inc  |    2 +-
+ auspac/tls_weights.m                               |    5 +-
+ auspac/ydom_launch_shares.m                        |    3 +-
+ data/DATA_DICTIONARY.md                            |   49 +-
+ data/build_io_bridge.m                             |   17 +
+ data/io_bridge_coefficients.csv                    |    2 +
+ data/make_data_dictionary.py                       |    2 +-
+ documentation/AUSPAC_MODEL_DESCRIPTION.md          | 1759 +++++-----
+ documentation/rdp/appendix/H_record.tex            |    4 +-
+ documentation/rdp/appendix/gen/ddB_equations.tex   |  535 +--
+ documentation/rdp/appendix/gen/ddC_variables.tex   |    7 +-
+ documentation/rdp/appendix/gen/ddD_parameters.tex  |   71 +-
+ documentation/rdp/main.tex                         |    2 +-
+ documentation/rdp/sections/S01_intro.tex           |    4 +-
+ documentation/rdp/sections/S02_overview.tex        |    8 +-
+ documentation/rdp/sections/S10_fiscal_monetary.tex |   20 +-
+ documentation/rdp/sections/S11_properties.tex      |   32 +-
+ documentation/rdp/tables/tab_h_r89_estimates.tex   |    8 +-
+ .../rdp/tables/tab_s11_auspac_three_regime.tex     |   76 +-
+ .../glance_irfs.json                               |    2 +-
+ .../comparator_overlays_2026-09-29/neer_pins.mat   |  Bin 64292 -> 59864 bytes
+ .../PRODUCTION_READY_DECLARATION_v3.md             |   80 +
+ .../evidence/db2/provenance.tsv                    |   81 +-
+ .../tools/make_provenance_table.py                 |    5 +-
+ research/open project issues.md                    |   68 +
+ 154 files changed, 9657 insertions(+), 9220 deletions(-)
+  ANCHOR TEST au_ecm_pac_pq          native +0.019038  s.e. 0.010013  anchor +0.257700  t vs anchor -23.83  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+live joint blob 731dce52158c951f52962aefab313f9f28c885fa
+joint vs the row-7 clone, comments stripped:        0 diff lines
+model_facts: FRESH  mod_sha1=731dce52158c951f52962aefab313f9f28c885fa  generated=2026-11-06T21:29:48  head=5b593f1
+  S5 PASS: MUP 0.00603279646291, terminal market demand gap x100 +0.002477
+CHECK RC: PASS -- calibration fresh (model md5 eeb6421345f9 = mod_sha1 731dce52158c, 2026-11-06 21:32:50): YUP -0.0510450918532, NADD -0.00033797376602; terminal AU_Y_GAP +0.001847 %, AU_U_GAP -0.000782 pp
+---- 21:39:40 LANDING BATTERY ISCL1
+BATTERY KEY befb730a34e0d62ae45d330fe51db54ef98964ba (276 files; auspac/aux/battery_key.py; manifest auspac/ledger/ISCL1.keyfiles)
+BATTERY TIER landing
+== ISCL1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; ISCL1_guards.log) ==
+GUARD SWEEP: 32 PASS / 11 non-PASS / 0 empty / 0 allowed (of 43) -- VERDICT FAIL   [2026-11-06 23:34]
+  D0: PASS -- every LR wall passes in every regime
+  D1: PASS
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 8 standing, 0 regained)
+   D4: ordering DISCLOSED; anticipation PASS
+  D5: PASS (every open wall is ratcheted)
+   D6: RETIRED
+THREE-REGIME SCOREBOARD: NO KILL, NOTHING OPEN
+ISC LAND END 11-06 23:34:30 | blob 731dce52158c951f52962aefab313f9f28c885fa

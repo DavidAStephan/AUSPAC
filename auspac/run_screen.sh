@@ -4,7 +4,8 @@ source "$(cd "$(dirname "$0")" && pwd)/./aux/auspac_env.sh"   # the one config f
 # DESIGN_LEAN_ROW_SCREEN.md). Run from the repo root of a CLONE whose row has been applied (and whose own C1/P1 checks the row's script ran). In order,
 # stopping at the first failure:
 #   S1 pilot + pilot gate (WALL 1 incl.)       S3 recalibration + Check RC          S4 R0 critical-response panel (class table R0 + class_table_diff.py)
-#   S5 R0 LR mini (9 arms)                     S6 export + pf_gates_auspac ALONE (W1-W3, W3E-R with the per-host witness, the controls) + Check MF
+#   S5 R0 LR mini (9 arms)                     S6 export + pf_gates_auspac ALONE (W1-W3, W3E-R with the per-host witness, the controls) + Check MF;
+#                                              W3e read as D5 reads it (R417, auspac/aux/screen_w3e_read.py)
 # NOT RUN (and the token says so): the MCE/HY class table, the MCE monetary and HY exhibits, pf_phase0/phase2 (LEG C, the seed ramp), LR in MCE/HY, the
 # examples. NEVER writes a .done; a screen is never a landing. One MATLAB at a time; judge by the token, never the exit code.
 #   SCREEN_SKIP_PILOT=1  skip S1 (the row's own clone script already ran the pilot and its gate)
@@ -41,7 +42,13 @@ env PF_SETUP_CACHE=1 $M -batch "run('auspac/probes/run_pf_gates_only.m')" > ${OU
 grep -q "PF GATES: ABORTED" ${OUT%.log}_pfg.log && stop "S6 pf_gates ABORTED"
 grep -h "witness AU_\|W3E-R WITNESS\|WALL W3e\|^PF GATES" auspac/gates/pf_gates_auspac_report.txt | cut -c1-200 | tee -a $OUT
 python3 auspac/aux/check_mce_form.py 2>&1 | tail -1 | cut -c1-160 | tee -a $OUT
-grep -q "^PF GATES (auspac, §6.5 PF half): ALL WALLS PASS" auspac/gates/pf_gates_auspac_report.txt || stop "S6 PF gates (W3e) not ALL WALLS PASS"
+# ⚖ R417 (register §1.-1145): S6 reads W3e as D5 does -- the record's own pinned miss is OPEN-KNOWN, not a stop -- and is STRICTER than D5: every
+#   other wall true, the W3E-R machinery healthy, no host failing that does not fail on the record, the failing hosts' rho1 printed against the
+#   record's. The record's report is this clone's committed copy (HEAD, the live record at clone time) or SCREEN_RECORD_PFG.
+#   [superseded 2026-11-07, R417] stop unless ALL WALLS PASS (six rows in a row stopped on the standing row, each read by hand).
+PFG_REC=${SCREEN_RECORD_PFG:-${OUT%.log}_pfg_record.txt}; [ -n "${SCREEN_RECORD_PFG:-}" ] || git show HEAD:auspac/gates/pf_gates_auspac_report.txt > $PFG_REC 2>/dev/null
+W3R=$(python3 auspac/aux/screen_w3e_read.py auspac/gates/pf_gates_auspac_report.txt $PFG_REC auspac/aux/three_regime_pin.txt); say "$W3R"
+echo "$W3R" | grep -qE "^S6 W3e: (PASS|OPEN-KNOWN)" || stop "S6 PF gates (${W3R#S6 W3e: })"
 python3 auspac/aux/check_mce_form.py > /dev/null 2>&1 || stop "S6 Check MF"
-say "S6 PF gates alone: ALL WALLS PASS ($(lap))"
+say "S6 PF gates alone: PASS -- ${W3R#S6 W3e: } ($(lap))"
 say "ROW SCREEN ${L}: PASS ($(lap)) | NOT RUN: MCE/HY class table, MCE monetary + HY exhibits, PF phase 0/2 (LEG C; the gate's phase-2 precondition read the RECORD's report), LR in MCE/HY, examples -- the batch landing battery runs them"

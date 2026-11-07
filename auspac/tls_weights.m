@@ -12,7 +12,8 @@ function w = tls_weights()
 % seven legs add to GDP - GVA exactly.
 %
 % Field -> leg -> the AU_YER component it multiplies:
-%   c   household consumption                 AU_HH_COR
+%   cnr non-rent household consumption        AU_HH_COR - AU_C_RENT_K   (ROW IS7 (programme IS batch C, ruling R416, register §1.-1142; review M4))
+%   crent rent (actual + imputed)             AU_C_RENT_K               [superseded 2026-11-06, ROW IS7] c on AU_HH_COR, one blended rate
 %   ibx business GFCF (ex residential, ex GG) AU_IB (= AU_IB_M + AU_IB_NM)
 %   ih  residential building, private + PC    AU_IH
 %   gc  government final consumption          AU_G     (csv tlsp_g; renamed so au_tlsp_c is not a substring hazard)
@@ -23,7 +24,7 @@ function w = tls_weights()
 % table. Disclosed in the spec; its share of GDP is what bounds the error.
 f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'data', 'io_bridge_coefficients.csv');
 L = splitlines(string(fileread(f)));   % parsed by line: the description field carries commas, so no table reader
-map = {'c', 'tlsp_c'; 'ibx', 'tlsp_ibx'; 'ih', 'tlsp_ih'; 'gc', 'tlsp_g'; 'gi', 'tlsp_gi'; 'x', 'tlsp_x'; 'inv', 'tlsp_inv'};
+map = {'cnr', 'tlsp_cnr'; 'crent', 'tlsp_crent'; 'ibx', 'tlsp_ibx'; 'ih', 'tlsp_ih'; 'gc', 'tlsp_g'; 'gi', 'tlsp_gi'; 'x', 'tlsp_x'; 'inv', 'tlsp_inv'};
 w = struct();
 for k = 1:size(map, 1)
     j = find(startsWith(L, map{k, 2} + ","));

@@ -6,6 +6,8 @@ READS auspac/probes/sector_layer_report.txt (written by auspac/probes/sector_lay
   S2  the five nominal VA shares and the eight expenditure shares sum to 1 to 1e-8 on the no-shock, productivity and terms-of-trade paths
   S3  after a PERMANENT +1 % productivity shock every sector's output is within 0.85..1.15 at Q200 and no nominal VA share moves > 0.25 pp
   S4  after a PERMANENT terms-of-trade RISE the mining nominal share is HIGHER at Q200 (the response a first-order solve returns as zero)
+  S5  the ENFORCED discrepancy wall (ROW IG2)
+  S6  the farm leak ratchet: the other sectors' Q1 change per $ of farm VA against aux/sector_leak_pin.txt (ROW IS5, review M1)
 STATED LIMITS: S3's band is a WALL ON SCALING, not on convergence speed (dwellings converges on its capital stock: 0.93 at Q200 is inside it).
 The wedge's DRIFT on the no-shock path is PRINTED by the probe and is a disclosure, not a wall -- it measures the baseline, not the layer."""
 import os, re, sys, hashlib
@@ -44,7 +46,23 @@ elif mining_tot is None or mining_tot <= 0: F.append('S4 the mining nominal shar
 s5 = re.search(r'^DISCREPANCY WALL \(S5, ENFORCED since ROW IG2\): .*? = ' + num + r' against 1e-12 : (PASS|FAIL)$', t, re.M)
 if not s5: F.append('S5 the ENFORCED discrepancy wall line is ABSENT from the report')
 elif s5.group(2) != 'PASS' or float(s5.group(1)) >= 1e-12: F.append('S5 DISCREPANCY WALL: max |AU_SD|/AU_YER = %s (wall 1e-12)' % s5.group(1))
+# ROW IS5 (programme IS, register §1.-1140; review M1): S6 -- THE FARM LEAK RATCHET. With farm inventories exogenous (FS3) the market residual absorbs
+# an unshipped harvest; the other sectors' Q1 change per $ of farm VA is pinned in aux/sector_leak_pin.txt and may not grow by more than its tolerance
+# or change sign. An absent line is a FAILURE. NEGATIVE CONTROL: the same rule on 1.5x the pinned value must fire.
+def leak_fails(v, pin, tol): return (v * pin < 0) or (abs(v) > abs(pin) + tol)
+lk = {}
+for ln in open(os.path.join(HERE, 'sector_leak_pin.txt'), encoding='utf-8'):
+    p = [x.strip() for x in ln.split('|')]
+    if ln.strip() and not ln.startswith('#') and len(p) == 4: lk[(p[0], p[1])] = (float(p[2]), float(p[3]))
+if not lk: F.append('S6 aux/sector_leak_pin.txt carries no row')
+leak_txt = []
+for (arm, q), (pv, tol) in sorted(lk.items()):
+    r = re.search(r'^LEAK %s\s+%s\s+dQ .*?\| other\s+%s' % (re.escape(arm), re.escape(q), num), t, re.M)
+    if not r: F.append('S6 the LEAK %s %s line is ABSENT from the report' % (arm, q)); continue
+    v = float(r.group(1)); leak_txt.append('%s %s other %+.4f (pin %+.4f)' % (arm, q, v, pv))
+    if leak_fails(v, pv, tol): F.append('S6 LEAK %s %s: other sectors %+.4f per $ against the pin %+.4f (tol %.2f) -- a landing that moves it re-pins it' % (arm, q, v, pv, tol))
+    if not leak_fails(1.5 * pv, pv, tol): F.append('S6 NEGATIVE CONTROL: 1.5x the %s %s pin does not fire' % (arm, q))
 if F:
     for f in F: print('  ! ' + f)
     print('CHECK SEC: FAIL (%d finding(s))' % len(F)); sys.exit(1)
-print('CHECK SEC: PASS -- adding-up %s $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share %+.3f pp on a permanent terms-of-trade rise (model md5 %s = mod_sha1 %s)' % (a.group(1), mining_tot, live[:12], hashlib.sha1(b'blob %d\0' % os.path.getsize(mod) + open(mod, 'rb').read()).hexdigest()[:12]))
+print('CHECK SEC: PASS -- adding-up %s $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share %+.3f pp on a permanent terms-of-trade rise; leak %s (model md5 %s = mod_sha1 %s)' % (a.group(1), mining_tot, '; '.join(leak_txt), live[:12], hashlib.sha1(b'blob %d\0' % os.path.getsize(mod) + open(mod, 'rb').read()).hexdigest()[:12]))

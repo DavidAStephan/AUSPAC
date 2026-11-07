@@ -1,0 +1,35 @@
+ISB1 CHAIN START 11-06 13:41:34 | live blob fb811527c9e70f86582608980ee3102ea26351b3 | swap total = 3072.00M  used = 2289.75M  free = 782.25M  (encrypted)
+clone made: blob fb811527c9e70f86582608980ee3102ea26351b3
+apply_ISB1: auspac/data/build_dbase.m                      1 edits
+apply_ISB1: data/build_io_bridge.m                         2 edits
+apply_ISB1: auspac/tls_weights.m                           2 edits
+apply_ISB1: auspac/data/build_sector_layer.m               5 edits
+apply_ISB1: auspac/simulation/identities/model.inc         3 edits
+apply_ISB1: auspac/gates/pilot_gate.m                      2 edits
+apply_ISB1: auspac/aux/check_io_account.py                 1 edits
+apply_ISB1: auspac/nmk_io_contents.m                       3 edits
+apply_ISB1: DONE
+SYNTAX CHECK: 0 issue(s)
+---- 13:41:42 build_io_bridge in the clone
+build_io_bridge IS7: consumption net product-tax content non-rent 0.096257 rent 0.019415 (blend 0.080675; rent purchasers' share 0.202775)
+ data/io_bridge_coefficients.csv | 2 ++
+ 1 file changed, 2 insertions(+)
+---- 13:41:47 clone pilot
+  The contents below are the IO bridge's per purchasers' $ (ROW IS2); au_w_qn_nmk is READ from production's compiled object,
+  au_beta_nmk_c            = -0.2570840692652905   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
+  au_n_cnr = +0.09268101196038105   <- DERIVED: IO bridge n_cnr x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_crent = +0.001526014168971781   <- DERIVED: IO bridge the rent split of n_c x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_gi = +0.01506971382401212   <- DERIVED: IO bridge n_gi_io x the basis factor (nmk_io_contents.m, ROW IS2); fiscal.m sets the same. Live in the JOINT model via fiscal.mod,
+  au_n_ib = +0.01583734902666733   <- DERIVED: IO bridge n_ibx x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_ih = +0.01227894384756588   <- DERIVED: IO bridge n_ih_io x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xag = +0.00560632637391759   <- DERIVED: IO bridge n_xag x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xoth = +0.05870080165504706   <- DERIVED: IO bridge n_xoth x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_n_xres = +0.005336947217688293   <- DERIVED: IO bridge n_xres x the basis factor (nmk_io_contents.m, ROW IS2)
+  au_phi_mcapex_nmk = +0.01583734902666733   <- DERIVED: = au_n_ib, the business-investment content (nmk_io_contents.m, ROW IS2; dln_ib_m cancels)
+  au_rho_nmk               = +0.136129849205411   <- ESTIMATED in supply.m (ROW IS4), read from its parameter file
+  ⛔ THE ROW IS NOT CLEAN AND THIS IS THE HONEST STATEMENT OF IT: AU_P_IB_STAR_L is
+=== ROW IS4 (programme IS, register §1.-1139): the non-market gap law, ESTIMATED -- OLS, NW(4), 126 obs; beta_c rejected production's 0.12 at t -2.91 ===
+build_sector_layer M2: ABS reference year FOUND = 2023-24 by the ABS IPDs average 100 (HFCE 0.000 off; ipd_ib, ipd_m within 0.25) (mean additivity gap 6.60e-05 of GDP); price indices re-based to 1 over it
+supply ROW IS2: S_p at the typed weights 0.166142 (w_qn_nmk 0.184900; was 1 by the retired s_n closure)
+supply ROW IS4: non-market gap law OLS 1995Q1..2026Q2 (126 q): rho 0.1361 (NW se 0.1282), beta_c -0.2571 (NW se 0.1297; t -1.98 vs 0, -2.91 vs production 0.12) -> ADOPTED
+ISB1 CHAIN: STOP -- PILOT: ABORTED (read pilot.log) 13:42:51

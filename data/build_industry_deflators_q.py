@@ -78,19 +78,26 @@ pub_fys = [f for f in fys if FIRST_FY <= f <= last_fy and all(fy_of(k) != f or T
 pub_fys = [f for f in pub_fys if sum(fy_of(k) == f for k in qs) == 4]
 
 # ---- price indicators (quarterly)
-gdp = {}
+gdp, dfd = {}, {}
 for r in csv.DictReader(open(HERE / 'au_domestic_deflators_q.csv')):
     d = datetime.date(int(r['date'][:4]), int(r['date'][5:7]), 1); gdp[f'{d.year}Q{(d.month - 1) // 3 + 1}'] = float(r['gdp_ipd'])
+    dfd[f'{d.year}Q{(d.month - 1) // 3 + 1}'] = float(r['dfd_ipd'])   # ROW M6 / M6(a) (rulings R416 / R418, register §1.-1142 / §1.-1146): the market group's domestic indicator
 ws = openpyxl.load_workbook(RAW / 'rba_i02_commodity.xlsx', read_only=True, data_only=True)['Data']
 rows = list(ws.iter_rows(values_only=True)); sid = [r for r in rows if r and r[0] == 'Series ID'][0]
-acc = {'GRCPNRAD': {}, 'GRCPRCAD': {}}
+acc = {'GRCPNRAD': {}, 'GRCPRCAD': {}, 'GRCPAIAD': {}}   # GRCPAIAD: C6's all-commodities A$ index (ROW M6 / M6(a) (rulings R416 / R418, register §1.-1142 / §1.-1146))
 for r in rows:
     if r and isinstance(r[0], datetime.datetime):
         for c in acc:
             v = r[sid.index(c)]
             if v not in (None, ''): acc[c].setdefault(qkey(r[0]), []).append(float(v))
 comm = {c: {k: float(np.mean(v)) for k, v in d.items()} for c, d in acc.items()}
-IND = {'mining': comm['GRCPNRAD'], 'agriculture': comm['GRCPRCAD'], 'nonmarket': gdp, 'dwellings': gdp, 'total': gdp}
+# ⭐ ROW M6b (ruling R419, register §1.-1148): DOMESTIC within-year indicators for non-market (the general government final consumption IPD, ABS 5206 SA) and dwellings (CPI rents);
+# [superseded 2026-11-07, ROW M6b] both on the GDP IPD, whose within-year path carries the mining terms of trade (q/q commodity corr +0.43 / +0.19).
+IPD = sheet(RAW / 'abs_5206_ipd.xlsx', 'Data1', 'Seasonally Adjusted', 'Index Numbers')
+ggfce = one(IPD, 'General government ;  Final consumption expenditure ;')
+rents = {r['date']: float(r['rents']) for r in csv.DictReader(open(HERE / 'abs_cpi_rents_q.csv')) if r['rents'].strip()}
+IND = {'mining': comm['GRCPNRAD'], 'agriculture': comm['GRCPRCAD'], 'nonmarket': ggfce, 'dwellings': rents, 'total': gdp}
+M6B = ('nonmarket', 'dwellings')   # the extrapolated quarters keep the record's (GDP-IPD) values, M6(a)'s rule
 
 def denton(x, fy_idx, bench):
     """Denton-Cholette PFD: r = Y/X minimises sum (r_t - r_{t-1})^2 s.t. sum_{t in FY} X_t r_t = bench[FY]."""
@@ -109,12 +116,33 @@ for g in ['mining', 'agriculture', 'nonmarket', 'dwellings', 'total']:
     if np.isnan(V).any() or np.isnan(I).any(): sys.exit(f'build_industry_deflators_q: {g} has missing quarters')
     bench = {f: add(ann_nom[g], f'{f}Q2') for f in pub_fys}
     Y = denton(V * I, fy_idx, bench)
+    if g in M6B:   # ROW M6b (ruling R419, register §1.-1148)
+        Yr = denton(V * np.array([gdp.get(k, np.nan) for k in qs]), fy_idx, bench); Y[ext] = Yr[ext]
+        p(f'  M6b {g:11s}: the {int(ext.sum())} extrapolated quarter(s) keep the record value; max |deflator change| {100 * np.nanmax(np.abs(Y / Yr - 1)):.2f} %')
     c1 = max(abs(Y[fy_idx == f].sum() / b - 1) for f, b in bench.items())
     p(f'  C1 {g:11s}: max relative FY error {c1:.1e} -> {"PASS" if c1 < 1e-9 else "FAIL"}')
     if c1 >= 1e-9: sys.exit('C1 FAIL')
     nom[g], vol[g] = Y, V
-nom['market'] = nom['total'] - sum(nom[g] for g in ['mining', 'agriculture', 'nonmarket', 'dwellings'])
 vol['market'] = vol['total'] - sum(vol[g] for g in ['mining', 'agriculture', 'nonmarket', 'dwellings'])
+# ⭐ ROW M6 / M6(a) (rulings R416 / R418, register §1.-1142 / §1.-1146): market is interpolated on its OWN indicator, market volume x the DFD IPD, and benchmarked to its own FY totals (all industries less
+# the four groups); the total is then the sum of the five, so its FY sums are still 5204's. [superseded 2026-11-06, ROW M6] market = the residual of a
+# total interpolated on the GDP IPD, whose within-year path carries the mining terms of trade (review M6: market q/q corr -0.20 with A$ commodities).
+IDF = np.array([dfd.get(k, np.nan) for k in qs])
+if np.isnan(IDF).any(): sys.exit('build_industry_deflators_q ROW M6: the DFD IPD has missing quarters')
+bench_m = {f: add(ann_nom['total'], f'{f}Q2') - sum(add(ann_nom[g], f'{f}Q2') for g in ['mining', 'agriculture', 'nonmarket', 'dwellings']) for f in pub_fys}
+m6_rec = nom['total'] - sum(nom[g] for g in ['mining', 'agriculture', 'nonmarket', 'dwellings'])   # the record's market (residual of the GDP-IPD total)
+nom['market'] = denton(vol['market'] * IDF, fy_idx, bench_m)
+# ⭐ ROW M6(a) (ruling R418, register §1.-1146; DESIGNS_FOR_PRINCIPAL.md §7): ONLY the published FYs are re-interpolated. The extrapolated quarters
+# keep the record's values (its within-year path, r held), so the launch price level does not move (M6's G3 kill: 2026Q2 +0.78 %, au_rpk_launch).
+nom['market'][ext] = m6_rec[ext]
+p(f'  M6(a) the {int(ext.sum())} extrapolated quarter(s) keep the record market value; step at the splice {100 * (nom["market"][ext][0] / nom["market"][~ext][-1] / (m6_rec[ext][0] / m6_rec[~ext][-1]) - 1):+.3f} % against the record step')
+c1m = max(abs(nom['market'][fy_idx == f].sum() / b - 1) for f, b in bench_m.items())
+p(f'  C1 market     : max relative FY error {c1m:.1e} -> {"PASS" if c1m < 1e-9 else "FAIL"}   (ROW M6: its own benchmark)')
+if c1m >= 1e-9: sys.exit('C1 FAIL')
+nom['total'] = sum(nom[g] for g in ['mining', 'agriculture', 'nonmarket', 'dwellings', 'market'])
+c1t = max(abs(nom['total'][fy_idx == f].sum() / add(ann_nom['total'], f'{f}Q2') - 1) for f in pub_fys)
+p(f'  C1 total (sum): max relative FY error {c1t:.1e} -> {"PASS" if c1t < 1e-9 else "FAIL"}   (ROW M6: the total is the sum of the five)')
+if c1t >= 1e-9: sys.exit('C1 FAIL')
 c2 = np.max(np.abs(sum(nom[g] for g in ['mining', 'agriculture', 'nonmarket', 'dwellings', 'market']) - nom['total']))
 p(f'  C2 the five groups add to the total: max |diff| {c2:.2e} $m -> {"PASS" if c2 < 1e-6 else "FAIL"}')
 if c2 >= 1e-6: sys.exit('C2 FAIL')
@@ -133,6 +161,12 @@ for g in ['mining', 'agriculture']:
     bench = {f: add(ann_nom[g], f'{f}Q2') for f in pub_fys}
     alt = denton(vol[g] * gd, fy_idx, bench) / vol[g]; base = nom[g] / vol[g]
     p(f'  C5 {g:11s}: deflator with the GDP IPD as indicator instead: max |diff| {100 * np.max(np.abs(alt / base - 1)):.1f} %, mean |diff| {100 * np.mean(np.abs(alt / base - 1)):.1f} %')
+# C6 (ROW M6 / M6(a) (rulings R416 / R418, register §1.-1142 / §1.-1146)): each group's deflator against the A$ all-commodities index (RBA I02 GRCPAIAD), q/q log changes and FY-average log changes
+ca = np.array([comm['GRCPAIAD'].get(k, np.nan) for k in qs])
+for g in ['market', 'nonmarket', 'dwellings', 'total']:
+    dq = np.diff(np.log(defl[g])); dc = np.diff(np.log(ca)); f = np.isfinite(dq) & np.isfinite(dc) & ~ext[1:]
+    fa = [np.log(defl[g][fy_idx == y].mean()) for y in pub_fys]; fc = [np.log(ca[fy_idx == y].mean()) for y in pub_fys]
+    p(f'  C6 {g:11s}: corr with A$ commodity prices, q/q {np.corrcoef(dq[f], dc[f])[0, 1]:+.3f} | FY {np.corrcoef(np.diff(fa), np.diff(fc))[0, 1]:+.3f}')
 # annual-average growth summary
 for g in ['mining', 'agriculture', 'nonmarket', 'dwellings', 'market', 'total']:
     a = [defl[g][fy_idx == f].mean() for f in pub_fys]

@@ -60,6 +60,9 @@ AU_X_RES_GAP
 AU_X_NR_GAP
 AU_MN_DOM
 AU_BUF_M
+AU_X_AG       // ROW FS3 (R414, register §1.-1136): farm exports (the unprocessed BOP bundle, data/farm_series_q.csv), their own host
+AU_X_AG_O
+AU_X_AG_GAP
 // ⭐ M6 STAGE 7 STEP L1: production's x_gap (au_pac.mod:2964), named rather than inline.
 AU_X_GAP
 AU_QM_GAP
@@ -83,9 +86,13 @@ AU_RER_PQ_GAP   // ROW 3.5: production's competitiveness level (pcm_aud_level - 
 // declared-but-unread variable. The check is right and the declaration is gone rather than
 // bypassed with `nostrict`. ⭐ Naming an object can ORPHAN ITS INPUT'S DECLARATION.
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
-AU_X_AG_USE   // ladder row 1.7 / T16 (2026-09-03): production's dln_x_ag_use (au_pac.mod:2984), defined in supply.mod:1054
+// [retired 2026-11-05, ROW FS3 (R414, register §1.-1136)] AU_X_AG_USE: the farm leg left the non-resource host -- farm exports have their own host (AU_X_AG)
+AU_Q_AG   // ROW FS3 (R414, register §1.-1136): farm output (identities), foreign read -- the farm export target
+res_AU_X_AG
+res_AU_X_AG_O
 AU_IB_M
 AU_IB_NM
+AU_IB_AG   // ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF, exogenous (data/farm_gfcf_q.csv), a foreign read
 AU_IH
 AU_G
 // ---- ROW N1.0b / R69 (register §1.-465): AUSPAC's ONE growth rate (declared and built at S10
@@ -123,7 +130,7 @@ au_psi_qm
 au_psi_qm_wd
 au_x_qm_sr
 au_x_xdd
-au_x_ag_val
+au_xag_a au_ecm_xag au_xag_const au_mnio_xag   // ROW FS3 (R414, register §1.-1136): the farm export host
 au_xdd_c
 au_xdd_ib
 au_xdd_ih
@@ -165,7 +172,7 @@ au_psi_qm     = 0.0;
 au_psi_qm_wd  = 0.1987;
 au_x_qm_sr    = 0.515788;
 au_x_xdd      = 5.441851;
-au_x_ag_val   = 0.040509;   // placeholder; exports.m READS production w_x_ag_val (ladder row 1.7 / T16). A NEW NAME, not a second assignment of supply's au_w_x_ag_val.
+au_xag_a = 0.4; au_ecm_xag = 0.1; au_xag_const = -0.74; au_mnio_xag = 0;   // ROW FS3 (R414, register §1.-1136): placeholders; exports.m ESTIMATES the first three, READS the last (io_content_weights)
 au_xdd_c      = 0.006781;
 au_xdd_ib     = 0.003230;
 au_xdd_ih     = 0.001198;
@@ -195,7 +202,8 @@ model;
   // diff(log(AU_IB_M + AU_IB_NM)) inline would mint an aux the inversion cannot build;
   // history in data/build_dbase.m).
   [name='AU_IB']
-  AU_IB = AU_IB_M + AU_IB_NM;
+  // ROW M2(a) (ruling R418, register §1.-1146; review M2): total business investment keeps farm GFCF. [superseded 2026-11-07] AU_IB_M + AU_IB_NM
+  AU_IB = AU_IB_M + AU_IB_NM + AU_IB_AG;
 
   // production's mining output gap (:2281-2282). psi_qm = 0 READ — the commodity-gap leg
   // is DEAD in production too and is carried at its compiled zero, not dropped. FRACTION:
@@ -229,7 +237,7 @@ model;
   diff(log(AU_X_NR)) = au_g_x/100
   + au_ecm_pac_x*AU_X_NR_GAP(-1)
   + au_x_pac_L1*(diff(log(AU_X_NR(-1))) - au_g_x/100)
-  + (au_x_us*AU_YHAT_US/100 + au_x_fx*AU_S_GAP/100 + au_x_ag_val*AU_X_AG_USE)/(1 - au_w_x_res)
+  + (au_x_us*AU_YHAT_US/100 + au_x_fx*AU_S_GAP/100)/(1 - au_w_x_res)   // ROW FS3 (R414, register §1.-1136): the farm leg left with farm exports (AU_X_AG); the non-farm slice keeps its own elasticities
   + res_AU_X_NR;
 
   [name='AU_X_NR_GAP']
@@ -258,22 +266,38 @@ model;
   AU_X_RES_O = log((AU_Q_M - AU_XR_M*AU_MN_DOM)/(au_mn_xres_c*AU_XR_M));
 
   [name='AU_MN_DOM']
-  AU_MN_DOM = au_mnio_c*AU_HH_COR + au_mnio_ibx*AU_IB + au_mnio_ih*AU_IH + au_mnio_gc*AU_G + au_mnio_gi*AU_IG + au_mnio_xnr*AU_X_NR;
+  AU_MN_DOM = au_mnio_c*AU_HH_COR + au_mnio_ibx*AU_IB + au_mnio_ih*AU_IH + au_mnio_gc*AU_G + au_mnio_gi*AU_IG + au_mnio_xnr*AU_X_NR + au_mnio_xag*AU_X_AG;   // ROW FS3 (R414, register §1.-1136): au_mnio_xnr is the bridge mn_xoth (AU_X_NR is non-farm), au_mnio_xag its mn_xag
 
   [name='AU_X_SUM']
-  AU_X = AU_X_RES + AU_X_NR;
+  AU_X = AU_X_RES + AU_X_NR + AU_X_AG;   // ROW FS3 (R414, register §1.-1136)
 
   // the COMPOSITE target and gap, kept for their one reader (AU_TB_GAP, financial.mod) and for phase_attribution's host table.
   [name='AU_X_O']
-  AU_X_O = log(exp(AU_X_RES_O) + exp(AU_X_NR_O));
+  AU_X_O = log(exp(AU_X_RES_O) + exp(AU_X_NR_O) + exp(AU_X_AG_O));   // ROW FS3 (R414, register §1.-1136)
 
   [name='AU_X_GAP']
   AU_X_GAP = AU_X_O - log(AU_X);
+
+  // ---- ⭐⭐⭐ ROW FS3 (R414, register §1.-1136): THE FARM EXPORT HOST. Farm exports (the unprocessed BOP bundle: cereals, wool, live animals, fruit and vegetables,
+  // oil-seeds, textile fibres; R412 decision 2) error-correct on farm OUTPUT, the resource host's growth-neutral form. θ = 1 IMPOSED (a constant
+  // export share, R414; the free estimate 1.51 is disclosed); the speeds are ESTIMATED in exports.m. ABS farm inventories do not absorb farm
+  // output surprises (FS2: first-year stock share -0.008), so there is no farm buffer: farm inventories are the exogenous AU_IV_FARM (supply.mod).
+  // res_AU_X_AG_O is the launch share's rebase add-factor (auspac_baseline.m); with no buffer reading this target it is not a permanent flow.
+  [name='AU_X_AG_ECM']
+  diff(log(AU_X_AG)) = diff(AU_X_AG_O(-1)) + au_xag_a*(diff(AU_X_AG_O) - diff(AU_X_AG_O(-1))) + au_ecm_xag*AU_X_AG_GAP(-1) + res_AU_X_AG;
+
+  [name='AU_X_AG_GAP']
+  AU_X_AG_GAP = AU_X_AG_O - log(AU_X_AG);
+
+  [name='AU_X_AG_O']
+  AU_X_AG_O = log(AU_Q_AG) + au_xag_const + res_AU_X_AG_O;
 
   // ---- THE SUPPLY BUFFERS (P-7's last clause): a supply sector's output not taken by its IO content of actual final demand is INVENTORY
   // investment, read by AU_IV_L (supply.mod). Long run: AU_X_RES -> its target, so AU_BUF_M -> 0 exactly -- the buffer is the ECM lag only.
   // ⛔ THE FARM BUFFER IS WITHDRAWN (measured: farm exports inside AU_X_NR at the average content left a PERMANENT farm inventory flow whenever
   // non-resource exports moved -- +0.010 % of GDP/q after a terms-of-trade rise). A farm export split needs a data row first; farm stays displaced.
+  // [superseded 2026-11-05, ROW FS3 (R414, register §1.-1136)] the line above: the data row is FS1 and the split is the farm host above; the buffer stays withdrawn because
+  // the data reject it (FS2), not for want of a split.
   [name='AU_BUF_M']
   AU_BUF_M = AU_Q_M - AU_XR_M*(AU_MN_DOM + au_mn_xres_c*AU_X_RES);
 

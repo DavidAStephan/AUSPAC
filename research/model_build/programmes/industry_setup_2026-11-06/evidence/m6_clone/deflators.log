@@ -1,0 +1,36 @@
+/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/m6/AUSPAC/data/build_industry_deflators_q.py:100: RuntimeWarning: divide by zero encountered in matmul
+  K = np.block([[2 * Dm.T @ Dm, C.T], [C, np.zeros((m, m))]])
+/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/m6/AUSPAC/data/build_industry_deflators_q.py:100: RuntimeWarning: overflow encountered in matmul
+  K = np.block([[2 * Dm.T @ Dm, C.T], [C, np.zeros((m, m))]])
+/private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/m6/AUSPAC/data/build_industry_deflators_q.py:100: RuntimeWarning: invalid value encountered in matmul
+  K = np.block([[2 * Dm.T @ Dm, C.T], [C, np.zeros((m, m))]])
+Data
+INDUSTRY DEFLATORS | 5204 T5 FY 1992-93..2024-25 | 5206 T6 SA 1992Q3..2026Q2 | 4 quarter(s) extrapolated (2025Q3, 2025Q4, 2026Q1, 2026Q2) | 2026-11-06 21:16
+  C1 mining     : max relative FY error 2.2e-16 -> PASS
+  C1 agriculture: max relative FY error 2.2e-16 -> PASS
+  C1 nonmarket  : max relative FY error 2.2e-16 -> PASS
+  C1 dwellings  : max relative FY error 2.2e-16 -> PASS
+  C1 total      : max relative FY error 2.2e-16 -> PASS
+  C1 market     : max relative FY error 2.2e-16 -> PASS   (ROW M6: its own benchmark)
+  C1 total (sum): max relative FY error 2.2e-16 -> PASS   (ROW M6: the total is the sum of the five)
+  C2 the five groups add to the total: max |diff| 0.00e+00 $m -> PASS
+  C3 total GVA deflator vs GDP IPD: q/q growth corr 0.893; max |level gap| 1.70 %
+  C4 mining     : FY sum of 5206 SA volumes vs 5204 annual volume: max |diff| 0.10 %, mean +0.00 %
+  C4 agriculture: FY sum of 5206 SA volumes vs 5204 annual volume: max |diff| 2.90 %, mean -0.09 %
+  C4 nonmarket  : FY sum of 5206 SA volumes vs 5204 annual volume: max |diff| 0.01 %, mean +0.00 %
+  C4 dwellings  : FY sum of 5206 SA volumes vs 5204 annual volume: max |diff| 0.01 %, mean +0.00 %
+  C4 total      : FY sum of 5206 SA volumes vs 5204 annual volume: max |diff| 0.15 %, mean -0.00 %
+  C5 mining     : deflator with the GDP IPD as indicator instead: max |diff| 25.6 %, mean |diff| 3.2 %
+  C5 agriculture: deflator with the GDP IPD as indicator instead: max |diff| 11.6 %, mean |diff| 2.4 %
+  C6 market     : corr with A$ commodity prices, q/q +0.162 | FY +0.202
+  C6 nonmarket  : corr with A$ commodity prices, q/q +0.426 | FY +0.089
+  C6 dwellings  : corr with A$ commodity prices, q/q +0.192 | FY -0.212
+  C6 total      : corr with A$ commodity prices, q/q +0.857 | FY +0.808
+  mining     : deflator FY 1992-93   21.6 -> FY 2024-25   88.9 (2023-24 = 100); avg +4.42 %/yr; last quarter 2026Q2 90.9
+  agriculture: deflator FY 1992-93   53.5 -> FY 2024-25  109.1 (2023-24 = 100); avg +2.23 %/yr; last quarter 2026Q2 131.3
+  nonmarket  : deflator FY 1992-93   40.2 -> FY 2024-25  104.8 (2023-24 = 100); avg +3.00 %/yr; last quarter 2026Q2 109.4
+  dwellings  : deflator FY 1992-93   32.3 -> FY 2024-25  107.8 (2023-24 = 100); avg +3.77 %/yr; last quarter 2026Q2 113.0
+  market     : deflator FY 1992-93   48.7 -> FY 2024-25  103.3 (2023-24 = 100); avg +2.35 %/yr; last quarter 2026Q2 107.5
+  total      : deflator FY 1992-93   42.7 -> FY 2024-25  102.5 (2023-24 = 100); avg +2.73 %/yr; last quarter 2026Q2 107.0
+wrote au_industry_deflators_q.csv: 136 quarters x 6 groups (nominal $m, chain volume $m, deflator 2023-24 = 100)
+INDUSTRY DEFLATORS: DONE

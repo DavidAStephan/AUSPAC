@@ -10,4 +10,4 @@ au_w_prod_sr = 0.86;
 au_w_prod_tr = 1;
 au_w_rw_gap = 0.03;
 au_wage_mspill = 0.007816;
-au_wage_tar_const = -7.746977398558423;
+au_wage_tar_const = -7.747004579121445;

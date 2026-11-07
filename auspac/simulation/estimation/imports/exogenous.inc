@@ -3,6 +3,7 @@ varexo
 	AU_G_IAD
 	AU_HH_COR
 	AU_IAD_L
+	AU_IB_AG
 	AU_IB_M
 	AU_IB_NM
 	AU_IG
@@ -18,6 +19,9 @@ varexo
 	AU_RPM_E_GAP
 	AU_RPM_NE_GAP
 	AU_X
+	AU_X_AG
+	AU_X_NR
+	AU_X_RES
 	AU_YHAT_NM_DEM
 	res_AU_IAD_E_L
 	res_AU_IAD_L

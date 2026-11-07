@@ -1,0 +1,25 @@
+FS2 Tier 0 (WORKFLOW Addendum C). c = au_ag_xag_c 0.489347, XR = 1.1031 (Check IOA launch ratio), rho_ag 0.6766
+
+(a) farm export law, 1986-Q4..2026-Q2, 159 obs, R2 0.122, NW(4) se
+    c0              +0.0015  (se 0.0061, t  +0.25)
+    a (tg-1)        -0.0370  (se 0.0501, t  -0.74)
+    kappa (sg-1)    -0.7629  (se 0.3978, t  -1.92)
+    b (dx-1)        +0.1138  (se 0.0910, t  +1.25)
+    eta (dq)        +0.5470  (se 0.1852, t  +2.95)
+    FS2-B1 (a > 0, |t| > 2): FAIL
+    target gap tg sd 0.2106; stock gap sg sd 0.0183 (years of farm output)
+    without kappa  a -0.0508 (t -1.00), R2 0.107
+    without eta    a -0.0090 (t -0.16), R2 0.021
+
+(b) inventory stock law, the estimator's construction (OLS se as estimate_inventories_stock_ec.m)
+    CONTROL total SA, 207 obs: phi 0.7481 (anchor 0.7447), psi 0.1965 (anchor 0.1978)
+    control reproduces the anchor to 1e-3: FAIL
+    NON-FARM SA, 207 obs: phi 0.7445 (se 0.0335; vs anchor t -0.01) -> lambda 0.2555; psi 0.1931 (se 0.0338; vs anchor t -0.14); R2 0.786
+    verdict: neither moves at |t| > 2 vs the anchor: the anchor STAYS (disclosed)
+
+(c) first-year stock share of a farm VA innovation (LP, 201 obs): data -0.0078 (cum IV -220.8 $m / cum extra output 28287.6 $m per unit innovation)
+    simulated system: 1.0694; FS2-B2 (within +-50 % of the data): FAIL
+    simulated stock path (cum IV / Q0, years of output... per 1 %% shock): Q1 +0.0084 Q4 +0.0262 Q8 +0.0683 Q20 +1.1548 Q40 +7.0023
+    simulated exports %% vs base: Q1 +0.547 Q4 -0.942 Q8 -4.799 Q20 -112.011 Q40 -2468.486
+
+FS2: B1 FAIL, B2 FAIL, non-farm control FAIL

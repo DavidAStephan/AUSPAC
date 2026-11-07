@@ -184,7 +184,7 @@ for k = 1:nA
 end
 frep('  (LR4 size = (1-%.4g)*(1-%.4g)*0.25, read from the compiled model)\n\n', lam, omg);
 
-VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IH','AU_M','AU_X','AU_G','AU_IG', ...
+VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU_IB_NM','AU_IB','AU_IH','AU_M','AU_X','AU_G','AU_IG', ...
         'AU_Q_NMK_L','AU_QN_G_L','AU_U_GAP','AU_U','AU_LFP_GAP','AU_H_GAP','AU_Y_GAP','AU_YHAT_NM_DEM','AU_PQ','AU_PQ_NM', ...
         'AU_YHAT_NMK_DEM','AU_QM_GAP','AU_YHAT_DW_GAP','AU_IV_GAP','AU_YHAT_AG_GAP', ...   % ROW N1.6: the six sector gaps N1.1 would sum
         'AU_Q_NM_DEM_L','AU_QN_NM_L','AU_ELS_L','AU_KB_NM', ...   % ROW N1.6: the two SIDES of the demand gap, to read their growth rates
@@ -193,6 +193,7 @@ VARS = {'AU_YER','AU_YSTAR_L','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IB_M','AU
         'AU_PI_AU','AU_I_AU','AU_I10Y_GAP','AU_W','AU_RW_L','AU_S_GAP','AU_S_BAR','AU_B_ROW','AU_B_G','AU_GOV_DEBT_RES', ...
         'AU_NFA_BAR','AU_UBAR_EFF','AU_PIBAR', ...
         'AU_W_G_GAP','AU_NFA_GDP','AU_TB_GAP','AU_INC_OUT_GAP', ...
+        'AU_P_QNM_L','AU_P_QDW_LEVEL','AU_P_QG_L','AU_P_QM_L','AU_PTREND_L','AU_P_STAR_L', ...   % ROW M3b (programme IS batch C, ruling R416, register §1.-1142; review M3): the sector price levels
         'AU_SD_GDP'};   % ROW IG0 (register 1.-529): the statistical discrepancy, % of GDP -- a REPORT row on every arm, never a wall until row IG2   % ⭐ ROW W0.1 / N2.1: the two STOCK RATIOS. AU_W_G_GAP is compiled today
                                   % (consumption_joint.mod:2613, the discounted accumulation of AU_B_G); AU_NFA does NOT
                                   % and AU_NFA_GDP is ROW N2.1's stock (the 'AU_NFA' placeholder until N2.1 built it).
@@ -524,12 +525,17 @@ switch key
   case {'AU_YER','AU_N','AU_K','AU_KB_NM','AU_HH_COR','AU_IH','AU_M','AU_X','AU_G','AU_IG','AU_PQ','AU_PQ_NM','AU_W'}
     unit = '%';  ok = has(key); if ok, x = dl(key); end
   case 'AU_IB'
-    unit = '%';  ok = has('AU_IB_M','AU_IB_NM');
-    if ok, x = 100*(log(P1.AU_IB_M + P1.AU_IB_NM) - log(P0.AU_IB_M + P0.AU_IB_NM)); end
+    unit = '%';  ok = has('AU_IB');   % ROW M2(a) (ruling R418, register §1.-1146; review M2): AU_IB keeps farm; AU_IB_M + AU_IB_NM is ex-farm
+    if ok, x = dl('AU_IB'); end
   case {'AU_YSTAR_L','AU_Q_NMK_L','AU_QN_G_L'}                                     % log levels, FRACTION -> % (*100)
     unit = '%';  ok = has(key); if ok, x = 100*dv(key); end
   case 'cpi_rel_va'   % ROW CPI1 (register 1.-558): headline CPI against the VA deflator, 100*dlog(PQ/PQ_NM) -- REPORT on the LR4 arm
     unit = '%';  ok = has('AU_PQ','AU_PQ_NM'); if ok, x = dl('AU_PQ') - dl('AU_PQ_NM'); end
+  case {'relp_dw','relp_g','relp_m'}   % ROW M3b (programme IS batch C, ruling R416, register §1.-1142; review M3): a sector's VA price level against the market one, 100*log, PERCENT class both sides
+    % ⚠ the sector levels are DETRENDED: the nominal accounts add AU_PTREND_L (mining, dwellings; joint AU_VN_M / AU_VN_DW) or AU_P_STAR_L
+    %   (non-market; AU_VN_NMK), while AU_P_QNM_L is the full market level. The FULL price is compared, as the accounts use it.
+    src = struct('relp_dw', {{'AU_P_QDW_LEVEL','AU_PTREND_L'}}, 'relp_g', {{'AU_P_QG_L','AU_P_STAR_L'}}, 'relp_m', {{'AU_P_QM_L','AU_PTREND_L'}});
+    sv = src.(key); unit = '%';  ok = has(sv{1}, sv{2}, 'AU_P_QNM_L'); if ok, x = dv(sv{1}) + dv(sv{2}) - dv('AU_P_QNM_L'); end
   case 'real_wage'                                                                % 100*dlog(W/PQ_NM)
     unit = '%';  ok = has('AU_W','AU_PQ_NM'); if ok, x = dl('AU_W') - dl('AU_PQ_NM'); end
   case 'AU_RW_L'
@@ -670,6 +676,7 @@ switch a.id
     W = add(W, {'AU_PIBAR','AU_PQ','AU_PQ_NM','AU_W','AU_PI_AU','AU_I_AU','AU_QN_G_L', ...
                 'cum_B_G','AU_GOV_DEBT_RES','AU_NFA_BAR','cum_B_ROW','AU_TB_GAP','AU_INC_OUT_GAP','AU_SD_GDP'}, NaN, NaN, 'report');
 end
+W = add(W, {'relp_dw','relp_g','relp_m'}, NaN, NaN, 'report');   % ROW M3b (programme IS batch C, ruling R416, register §1.-1142; review M3): EVERY arm; Check RP ratchets |dev@T|
 end
 
 function s = ternary(c, a, b)

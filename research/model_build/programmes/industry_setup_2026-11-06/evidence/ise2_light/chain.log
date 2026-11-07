@@ -1,0 +1,48 @@
+ISE2 START 11-07 11:38:07 | record blob f9720639e24aab84c15320391c1b234e3bc77d36
+backup /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/ise2_backup.tgz  31M
+FARM GFCF | 5204 T64 FY 1975..2025 | indicator q_ag 1974Q3..2026Q2 | 4 quarter(s) extrapolated | 2026-11-07 11:38
+  C1 FY sums: max relative error 2.2e-16 -> PASS
+  ratio GFCF/farm GVA: FY1975 0.547, FY2025 0.223; extrapolated at 0.205
+wrote farm_gfcf_q.csv: 208 quarters; k_ag_june at 51 June quarters
+FARM GFCF: DONE
+apply_M2a: auspac/data/build_dbase.m                  14 edits
+apply_M2a: auspac/blocks/exports.mod                   2 edits
+apply_M2a: auspac/blocks/imports.mod                   3 edits
+apply_M2a: auspac/blocks/supply.mod                    6 edits
+apply_M2a: auspac/blocks/supply.m                      2 edits
+apply_M2a: auspac/simulation/identities/model.inc      1 edits
+apply_M2a: auspac/simulation/identities/exogenous.inc  1 edits
+apply_M2a: auspac/parity/auspac_baseline.m             1 edits
+apply_M2a: auspac/parity/shock_legs.m                  2 edits
+apply_M2a: auspac/probes/lr_probe.m                    2 edits
+apply_M2a: auspac/probes/io_account_probe.m            1 edits
+apply_M2a: auspac/aux/check_io_account.py              1 edits
+apply_M2a: DONE
+---- 11:38:11 LIGHT BATTERY ISEL2
+LIGHT ISEL2 START 2026-11-07 11:38:11 | joint before f9720639e24a | record table copied
+LIGHT ISEL2: STOP -- L1 PILOT: ABORTED (read auspac/ledger/logs/ISEL2_pilot.log) (1 min)
+LIGHT VERDICT: NOT MEASURED -- L1 PILOT: ABORTED (read auspac/ledger/logs/ISEL2_pilot.log)
+build_dbase ROW M2(a): farm GFCF out of AU_IB_NM -- share 14.9 % at 1, 3.7 % at launch; AU_IB_NM ex-farm 15.04 -> 83.07 $bn
+ISE2: STOP -- not converged (read auspac/ledger/logs/ISEL2.light.txt) 11:40:01
+---- 11:40:45 RE-RUN after the tot_parking T5b fix (REF_EXOG + AU_IB_AG), tag ISEL3
+LIGHT ISEL3 START 2026-11-07 11:40:45 | joint before b4189f17b582 | record table copied
+LIGHT ISEL3: STOP -- L1 the pilot gate is not ALL PASS (4 min)
+LIGHT VERDICT: NOT MEASURED -- L1 the pilot gate is not ALL PASS
+build_dbase ROW M2(a): farm GFCF out of AU_IB_NM -- share 14.9 % at 1, 3.7 % at launch; AU_IB_NM ex-farm 15.04 -> 83.07 $bn
+---- 11:46:32 RE-RUN after the WALL 7 farm-stock legs (pilot_gate.m), tag ISEL4
+LIGHT ISEL4 START 2026-11-07 11:46:32 | joint before b4189f17b582 | record table copied
+L1 pilot PASS -- joint b4189f17b582009fe9fb60ebf73d2f620230bce5 (4 min)
+L2 model_facts: FRESH  mod_sha1=b4189f17b582009fe9fb60ebf73d2f620230bce5  generated=2026-11-07T11:51:05  head=5b593f1
+L3 CHECK RC: PASS -- calibration fresh (model md5 1c5360d03df9 = mod_sha1 b4189f17b582, 2026-11-07 11:54:15): YUP -0.0520545194881, NADD -0.00033812220882; terminal AU_Y_GAP +0.001908 %, AU_U_GAP -0.0007 (14 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 1.805e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 3.719e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 8 standing, 0 regained)
+L5   SIGN   eps_eff_bar    cpi_inflation_qtr_pp           MCE   +0.0287 ->   -0.0285  (-0.0572)
+L5 CLASS DIFF3: 1 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint b4189f17b582 | 44 min

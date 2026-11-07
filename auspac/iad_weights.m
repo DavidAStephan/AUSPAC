@@ -94,6 +94,17 @@ w.ih   =  mu_ih*w_ih / N;
 w.g    =  mu_g*w_gc / N;
 w.x    =  mu_x*w_x / N;
 w.ig   =  mu_ig*w_gi / N;              % ⭑ un-folded; == production's w_iad_ne_ig exactly
+% ⭐ ROW IS8 (programme IS batch B, register §1.-1141; review M5): the export leg UN-BLENDED within itself, READ from the bridge
+% (data/io_bridge_coefficients.csv): value shares s_xres_val / s_xag_val and import contents imp_xres / imp_xag / imp_xoth. The leg total w.x is kept;
+% the non-farm weight is the residual, so the three add to w.x exactly (the bridge's 6-decimal rows rebuild mu_x to 3e-7, asserted below 1e-5).
+% Per $ against the blend: resource 0.63x, farm 1.17x, non-resource non-farm 1.41x. [superseded 2026-11-06, ROW IS8] one blended mu_x on AU_X.
+bc = readtable(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'data', 'io_bridge_coefficients.csv'), 'TextType', 'string');
+bv = @(k) bc.value(find(bc.coefficient == k, 1));
+sx_res = bv('s_xres_val'); sx_ag = bv('s_xag_val'); mx_res = bv('imp_xres'); mx_ag = bv('imp_xag'); mx_oth = bv('imp_xoth');
+assert(abs(sx_res*mx_res + sx_ag*mx_ag + (1 - sx_res - sx_ag)*mx_oth - mu_x) < 1e-5, 'iad_weights ROW IS8: the export sub-contents do not rebuild mu_x');
+w.xres = w.x*sx_res*mx_res/mu_x;
+w.xag  = w.x*sx_ag*mx_ag/mu_x;
+w.xnr  = w.x - w.xres - w.xag;
 
 % The weights sum to ONE by construction, and that is the whole point: it is what
 % makes "unit elasticity" a restriction on this index rather than a restriction on

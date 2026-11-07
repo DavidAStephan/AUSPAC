@@ -79,6 +79,7 @@ AU_U_GAP
 AU_U
 AU_HD_GAP
 AU_KB_NM
+AU_KB_AG   // ROW M2(a) (ruling R418, register §1.-1146; review M2): the farm capital stock
 AU_WDR_DD
 AU_WDR_CAP
 AU_QN_NM_L
@@ -87,7 +88,6 @@ AU_K_DW_G
 AU_K_DW_USE
 AU_X_RES_USE
 AU_YHAT_AG_GAP
-AU_X_AG_CAP
 AU_X_AG_USE
 AU_IAD
 AU_IAD_E
@@ -99,7 +99,6 @@ AU_YHAT_DW_GAP
 // ---- M5 STEP D: the non-mining market gap yhat_nm and its expenditure chain ----
 AU_IV_STOCK
 AU_IV_GAP
-AU_IV_AG
 AU_IV_M
 AU_IV_L
 AU_YHAT_DOM
@@ -156,6 +155,7 @@ AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the u
 AU_BUF_M   // ROW IG3 (register 1.-545): the supply buffers (exports.mod), foreign reads
 AU_IB_M
 AU_IB_NM
+AU_IB_AG   // ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF, exogenous, a foreign read
 AU_IH
 AU_NSUP_L
 AU_LSUP_L
@@ -210,6 +210,7 @@ AU_G_QNM
 res_AU_KB
 res_AU_KH
 res_AU_KB_NM
+res_AU_KB_AG   // ROW M2(a) (ruling R418, register §1.-1146; review M2)
 res_AU_U_GAP
 res_AU_HD_GAP
 // ---- M5 STEP B+C inputs (all dbase series; endogenous in the joint model) ----
@@ -221,6 +222,7 @@ res_AU_HD_GAP
 AU_DLN_C   // M6 STAGE 7 STEP L2: production's dln_c, defined in consumption.mod
 AU_HH_COR   // ROW NL2-A3: RE-DECLARED -- the non-market content sum reads the consumption LEVEL (the STEP L2 removal above is superseded)
 AU_X_NR AU_X_RES   // ROW NL2-A3: the export split (exports.mod), foreign reads
+AU_X_AG AU_IV_FARM   // ROW FS3 (R414, register §1.-1136): farm exports (exports.mod) and farm inventories (exogenous, ABS data), foreign reads
 AU_IB
 AU_G
 AU_X
@@ -327,7 +329,7 @@ au_xres_leff   // ROW N1.10c: 1 - kappa_qk_m, READ in supply.m. ⭐ ROW MI8 (202
                // economic object (the effective-labour leg of mining capacity) and the SAME number, so a fourth alias for 1 - kappa_qk_m
                // would be the defect the audit of 2026-09-22 already named (three names -- au_x_qm_leff, au_xres_leff, au_ypot_qk -- for it).
 au_qm_els0     // ROW MI8: the launch value of AU_ELS_L - AU_QM_TREND, READ in supply.m; the SAME normalisation consumption.mod calls au_elsqmt_launch
-au_rho_ag au_eta_xag au_chi_xagcap au_chi_xag
+au_rho_ag   // ROW FS3 (R414, register §1.-1136): au_eta_xag, au_chi_xagcap, au_chi_xag retired with AU_X_AG_CAP and AU_IV_AG
 au_w_c au_m_cnr au_s_crent au_m_crent
 au_w_ib au_m_ib au_w_ib_m au_phi_mcapex_dom
 au_w_ih au_m_ih au_w_gc au_m_g au_w_gi au_m_gi
@@ -337,8 +339,8 @@ au_theta_dem au_w_qn_nm au_kappa_mqc au_rho_abs
 au_rho_nmk au_beta_nmk_xed au_beta_nmk_c au_rho_dw au_beta_dw_c
 au_yhat_nmdem_const
 // ---- M5 STEP D. All READ from model_object.json by supply.m, asserted to 1e-12.
-au_lambda_iv au_psi_iv au_chi_ivag au_chi_ivm au_chi_ivmcap
-au_w_qn_ag au_ag_xag_c au_w_qn_m au_w_nm_g au_rho_ynm
+au_lambda_iv au_psi_iv au_chi_ivm au_chi_ivmcap
+au_w_qn_ag au_w_qn_m au_w_nm_g au_rho_ynm
 au_ldsh_c au_ldsh_ibt au_ldsh_ih au_ldsh_gc au_ldsh_gi au_ldsh_x au_ldsh_m au_ldsh_ibm   // ROW NL4-E3 (R101(d)/R114): LAUNCH real expenditure shares (accounting); DERIVED by
                                            // ydom_launch_shares.m, set in supply.m. `au_ldsh_ib` is
                                            // DELIBERATELY absent so `ibt`/`ibm` do not collide by
@@ -395,8 +397,7 @@ au_g_x = 0.75; au_g_m = 0.75;
 au_chi_csup = 1; au_eta_xm = 1; au_b_xres = 0; au_chi_xsup = 1; au_chi_xdd = 1;
 au_xres_leff = 0.49;   % ROW N1.10c placeholder -- supply.m SETS it to 1 - kappa_qk_m
 au_qm_els0 = 0;        % ROW MI8 placeholder -- supply.m SETS it from the dbase
-au_mn_xres_c = 0.735062; au_rho_ag = 0.6766; au_eta_xag = 1;
-au_chi_xagcap = 1; au_chi_xag = 1;
+au_mn_xres_c = 0.735062; au_rho_ag = 0.6766;
 au_w_c = 0.55; au_m_cnr = 0.583593099397; au_s_crent = 0.217552; au_m_crent = 0.143806528467;
 au_w_ib = 0.13; au_m_ib = 0.625309159306; au_w_ib_m = 0.21; au_phi_mcapex_dom = 0.625309159306;
 au_w_ih = 0.06; au_m_ih = 0.766969862411; au_w_gc = 0.20; au_m_g = 0.310886456482;
@@ -422,8 +423,8 @@ au_o_svc_c = 0.409104754443; au_o_svc_ib = 0.324709913852;
 au_o_svc_g = 0.258517474708; au_o_svc_x = 0.298295524453; au_s_div_svc = 0.731419;
 
 // M5 STEP D placeholders — supply.m overwrites every one from the compiled model.
-au_lambda_iv = 0.2553; au_psi_iv = 0.1978; au_chi_ivag = 1; au_chi_ivm = 1; au_chi_ivmcap = 1;
-au_w_qn_ag = 0.0213; au_ag_xag_c = 0.489347; au_w_qn_m = 0.118; au_w_nm_g = 0.577098;
+au_lambda_iv = 0.2553; au_psi_iv = 0.1978; au_chi_ivm = 1; au_chi_ivmcap = 1;
+au_w_qn_ag = 0.0213; au_w_qn_m = 0.118; au_w_nm_g = 0.577098;
 au_rho_ynm = 0.3;
 au_ldsh_c = 0.55; au_ldsh_ibt = 0.13; au_ldsh_ih = 0.06; au_ldsh_gc = 0.2; au_ldsh_gi = 0.04; au_ldsh_x = 0.25; au_ldsh_m = 0.23; au_ldsh_ibm = 0.0273;   // ROW NL4-E3 placeholders; supply.m sets
                                                                           // the DERIVED launch shares
@@ -440,7 +441,8 @@ model;
   // ⭐ ROW RV2.3 (E8; R364, register §1.-1059): the SUM of the two stocks the model carries -- mining investment depreciates at au_delta_k_m inside
   // AU_KM_L's own PIM (mining.mod), not at au_delta_k. On history it is the SP.KS identity (build_dbase.m:689, AU_KM_L = log of the ABS stock).
   // [superseded] AU_KB = (1 - au_delta_k)*AU_KB(-1) + (AU_IB_M + AU_IB_NM) + res_AU_KB;
-  AU_KB = AU_KB_NM + exp(AU_KM_L) + res_AU_KB;
+  // ROW M2(a) (ruling R418, register §1.-1146; review M2): + the farm stock, so AU_K (aggregate potential) keeps farm capital. [superseded 2026-11-07] AU_KB_NM + exp(AU_KM_L) + res_AU_KB
+  AU_KB = AU_KB_NM + exp(AU_KM_L) + AU_KB_AG + res_AU_KB;
 
   [name='AU_KH']
   AU_KH = (1 - au_delta_h)*AU_KH(-1) + AU_IH + res_AU_KH;
@@ -577,6 +579,11 @@ model;
   // against build_dbase.m's own accumulation, not because anything is meant to drive it.
   [name='AU_KB_NM']
   AU_KB_NM = (1 - au_delta_k)*AU_KB_NM(-1) + AU_IB_NM + res_AU_KB_NM;
+
+  // ROW M2(a) (ruling R418, register §1.-1146; review M2): the farm capital stock, the AU_KB_NM law on the farm flow (history: build_dbase.m's SP.KS fourth stock on ABS T63; the
+  // residual carries the depreciation wedge between benchmarks, zero in projection).
+  [name='AU_KB_AG']
+  AU_KB_AG = (1 - au_delta_k)*AU_KB_AG(-1) + AU_IB_AG + res_AU_KB_AG;
 
   // ---- de-drifted world demand, au_pac.mod:2470 verbatim in SHAPE:
   //        ln_wdr_dd = ln_wdr_dd(-1) + (dln_wdr - g_world),  SS = 0
@@ -872,7 +879,6 @@ model;
              + au_w_x*(diff(log(AU_X)) - au_g_x/100)
              - au_w_m*(diff(log(AU_M)) - au_g_m/100)
              + (AU_IV_GAP - AU_IV_GAP(-1))
-             + (AU_IV_AG  - AU_IV_AG(-1))
              + (AU_IV_M   - AU_IV_M(-1))
              + au_g_y/100;
 
@@ -914,9 +920,9 @@ model;
   [name='AU_Q_NMK_DEM_L']
   AU_Q_NMK_DEM_L = au_w_qn_nmk*log( au_n_cnr*(AU_HH_COR - AU_C_RENT_K)
       + au_n_crent*AU_C_RENT_K*exp(au_chi_csup*AU_YHAT_DW_GAP)
-      + au_n_ib*AU_IB_NM + au_phi_mcapex_nmk*AU_IB_M + au_n_ih*AU_IH
+      + au_n_ib*(AU_IB_NM + AU_IB_AG) + au_phi_mcapex_nmk*AU_IB_M + au_n_ih*AU_IH   // ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF at the non-mining content
       + au_w_nm_g*AU_G + au_n_gi*AU_IG
-      + au_n_xoth*AU_X_NR + au_n_xres*AU_X_RES );
+      + au_n_xoth*AU_X_NR + au_n_xres*AU_X_RES + au_n_xag*AU_X_AG );   // ROW FS3 (R414, register §1.-1136): the farm leg at the bridge n_xag (AU_X_NR is the xoth slice it was valued at)
   // ======================================================================
   // [E] ⭑⭑ M6 STAGE 8 ITEM E — PRODUCTION'S THREE DIVISION COMPOSITION TILTS.
   // au_pac.mod:3159 / :3161 / :3163. Construction, goods and services: AR(1-theta_tilt) =
@@ -1154,13 +1160,11 @@ model;
   // [E] farm-export capacity (au_pac.mod:2982) = eta_xag*(dln_y_star_ag - g_y), and
   // dln_y_star_ag - g_y is the effective-labour-SUPPLY trend (:2506) — the identical sum
   // production accumulates into ln_Leff_cyc (:2491), which is what AU_ELS_L carries.
-  [name='AU_X_AG_CAP']
-  AU_X_AG_CAP = au_eta_xag*diff(AU_ELS_L);
+  // [retired 2026-11-05, ROW FS3 (R414, register §1.-1136)] AU_X_AG_CAP: farm exports have their own host (exports.mod)
 
   // [F] farm-export use (au_pac.mod:2984).
   [name='AU_X_AG_USE']
-  AU_X_AG_USE = au_chi_xagcap*AU_X_AG_CAP
-              + au_chi_xag*au_eta_xag*(AU_YHAT_AG_GAP - AU_YHAT_AG_GAP(-1));
+  AU_X_AG_USE = diff(log(AU_X_AG)) - AU_G_QNM/100;   // ROW FS3 (R414, register §1.-1136): the ACTUAL farm-export deviation growth (exports.mod's host), not production's capacity proxy
 
   // [G] the two import-content absorption indices in DEVIATION-GROWTH form. AU_IAD is
   // production's `iad` (:2993) and AU_IAD_E its energy counterpart `iad_e` (:2996); AUSPAC
@@ -1307,9 +1311,8 @@ model;
 
   // [D3] farm inventories (au_pac.mod:3117). ⭑ AU_YHAT_AG_GAP is M5 STEP B+C's — this leg
   // is the reason STEP D could not have been done before it.
-  [name='AU_IV_AG']
-  AU_IV_AG = au_chi_ivag*(au_w_qn_ag - au_chi_xag*au_eta_xag*au_w_x*au_w_x_ag_val*au_ag_xag_c)
-             *AU_YHAT_AG_GAP;
+  // [retired 2026-11-05, ROW FS3 (R414, register §1.-1136)] AU_IV_AG: ABS farm inventories do not absorb farm output surprises (FS2: first-year stock share -0.008), and the
+  // gap-share term fed AU_YHAT_NM but not GDP. Farm inventories are the exogenous AU_IV_FARM in AU_IV_L (ABS data on history, R412 decision 3).
 
   // [D4] mining inventories (au_pac.mod:3119). ⚠ chi_ivmcap = 1 IN THE COMPILED MODEL, and
   // production's own comment on that line calls 0 the "default" — READ THE VALUE, NOT THE
@@ -1327,7 +1330,8 @@ model;
   //   deliberate: iv_ag is a netted transform of yhat_ag_gap, which ln_Q_ag ALREADY carries
   //   (:2511), and iv_m of q_m_gap, which ln_Q_m ALREADY carries (:2440) -- putting them in the
   //   identity would DOUBLE-COUNT the farm and mining cycles. Both stay where production puts
-  //   them, in the expenditure-GROWTH object AU_YHAT_DOM below.
+  //   them, in the expenditure-GROWTH object AU_YHAT_DOM below. [superseded 2026-11-06: ROW FS3 retired iv_ag; ROW IS3 took AU_IV_M out of
+  //   AU_YHAT_DOM -- it is read only by the reporting AU_Q_DIV_L now]
   // ⛔ UNITS, VISIBLE (CLAUDE.md's two-class rule): AU_IV_GAP is a flow as a SHARE OF GDP
   //   (fraction class); AU_YSTAR_L is LOG POTENTIAL in AU_YER's own units (build_dbase.m:722
   //   defines AU_Y_GAP = log(AU_YER) - AU_YSTAR_L). exp(AU_YSTAR_L) is therefore the $bn scale.
@@ -1337,7 +1341,7 @@ model;
   // ROW IG3 (register 1.-545): the MINING and FARM buffers (exports.mod) are inventory investment -- output not taken by its IO content of actual
   // final demand. Long run the mining buffer is the resource-export ECM's lag only.
   [name='AU_IV_L']
-  AU_IV_L = AU_IV_STOCK*exp(AU_YSTAR_L) - AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1)) + AU_BUF_M;   // ROW NL4-E4c (R121): the EXACT stock difference. The FARM buffer withdrawn (exports.mod says why)
+  AU_IV_L = AU_IV_STOCK*exp(AU_YSTAR_L) - AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1)) + AU_BUF_M + AU_IV_FARM;   // ROW FS3 (R414, register §1.-1136): + the exogenous farm inventories   // ROW NL4-E4c (R121): the EXACT stock difference. The FARM buffer withdrawn (exports.mod says why)
 
   // [D5] the expenditure-side domestic gap (au_pac.mod:3110).
   // ⭑ GOVERNMENT ENTERS ASYMMETRICALLY AND IT IS PRODUCTION'S ECONOMICS, NOT A TYPO:
@@ -1357,11 +1361,13 @@ model;
               + au_ldsh_ih*(diff(log(AU_IH)) - AU_G_QNM/100)
               + (1 - au_w_nm_g)*au_ldsh_gc*(diff(log(AU_G)) - AU_G_QNM/100)
               + au_ldsh_gi*(diff(log(AU_IG)) - AU_G_QNM/100)
-              + au_ldsh_x*(diff(log(AU_X)) - AU_G_QNM/100)
+              + au_ldsh_x*(diff(log(AU_X_NR)) - AU_G_QNM/100)
               - au_ldsh_m*(diff(log(AU_M)) - AU_G_QNM/100)
-              + (AU_IV_GAP - AU_IV_GAP(-1))
-              + (AU_IV_AG  - AU_IV_AG(-1))
-              + (AU_IV_M   - AU_IV_M(-1));
+              + (AU_IV_GAP - AU_IV_GAP(-1));
+  // ⭐ ROW IS3 (programme IS, register §1.-1139): the market-gap state's expenditure measure reads NON-RESOURCE NON-FARM exports (au_ldsh_x is now the
+  // launch AU_X_NR/AU_YER share) and loses the mining-inventory gap-share change AU_IV_M - AU_IV_M(-1), which is not in GDP (mining inventories are
+  // AU_BUF_M in AU_IV_L): resource and farm exports are mining and farm value added, netted here as mining capex already is in AU_YHAT_NM -- the
+  // AU_IV_AG class ROW FS3 removed. [superseded 2026-11-06, ROW IS3] au_ldsh_x*(diff(log(AU_X)) - AU_G_QNM/100) + (AU_IV_M - AU_IV_M(-1)).
   // ROW NL4-E3 (R101(d)/R114): LAUNCH real expenditure shares (accounting); ydom_launch_shares.m
 
   // [D6] ⭑⭑⭑ THE DAMPED MARKET OUTPUT-GAP PROXY (au_pac.mod:2278). Production's own comment

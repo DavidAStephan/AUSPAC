@@ -5,8 +5,8 @@
 % live target. The EQUATIONS stay in dwelling.mod (ownership and cherrypick unchanged); only the
 % history moves. dwelling.m rebuilds the same three series and ASSERTS them identical to 1e-12
 % (control 2.3b-C2), so a coefficient changed in one place and not the other is caught.
-% Inputs: step-1 data only (AU_IH, AU_PIW_GAP from build_dbase.m) and two PORTED parameters read
-% via pprod (no compiled model here). Runs with CWD = auspac/blocks/.
+% Inputs: step-1 data only (AU_IH, AU_PIW_GAP from build_dbase.m); the two law parameters are ESTIMATED here since ROW DW-E (R419; the
+% ported pprod values are read only as the comparator). Runs with CWD = auspac/blocks/.
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 rho_pdw   = pprod('rho_pdw');
 phi_w_pdw = pprod('phi_w_pdw');
@@ -23,6 +23,13 @@ for t = max(d0,2):d1
     pl(t) = pl(t-1) + pq(t);
 end
 [pq, pl, h2b_res_dw] = h2b_dwelling_overlay(pq, pl, pw, rho_pdw, phi_w_pdw, d0, d1, dbase);   % ROW SP.H2b: the data overlay
+% ⭐ ROW DW-E (ruling R419, register §1.-1148): rho / phi ESTIMATED on the series the overlay just put in pq (pdw_ols.m: OLS with a constant, NW(4)); the overlay is re-run
+% on the estimates, which leaves pq / pl unchanged (they are data) and re-derives the residual. [superseded 2026-11-07, ROW DW-E] the ported
+% pprod values 0.6848 / 0.0967 (about 3.4 se from the dd estimate, PREREG_ISB Addendum L).
+% RULING R420 (register §1.-1149): phi IMPOSED at 0, rho re-estimated with it fixed. [superseded 2026-11-07, R420] pdw_ols(pq, pw, d0, d1), phi estimated -0.0757 (t -2.01).
+dwe_rho0 = rho_pdw; dwe_phi0 = phi_w_pdw; [rho_pdw, phi_w_pdw, dwe_st] = pdw_ols(pq, pw, d0, d1, 'phi0');
+fprintf('dwelling_deflator ROW DW-E (R420: phi IMPOSED 0; unrestricted phi %.4f, NW t %.2f): rho %.4f (NW t %.2f) phi %.4f const %+.4f, n %d, %s..%s, residual sd %.3f %%/q; ported %.4f / %.4f\n', dwe_st.u.b(3), dwe_st.u.t(3), rho_pdw, dwe_st.t(2), phi_w_pdw, dwe_st.b(1), dwe_st.n, char(dbase.dates(dwe_st.first)), char(dbase.dates(dwe_st.last)), dwe_st.sd, dwe_rho0, dwe_phi0);
+[pq, pl, h2b_res_dw] = h2b_dwelling_overlay(pq, pl, pw, rho_pdw, phi_w_pdw, d0, d1, dbase);   % ROW DW-E (ruling R419, register §1.-1148): the residual on the estimates
 dbase.AU_PI_Q_DW     = dseries(pq, dbase.dates(1), 'AU_PI_Q_DW');
 dbase.AU_P_QDW_LEVEL = dseries(pl, dbase.dates(1), 'AU_P_QDW_LEVEL');
 dbase.res_AU_PI_Q_DW = dseries(h2b_res_dw, dbase.dates(1), 'res_AU_PI_Q_DW');   % ROW SP.H2b: data minus the law

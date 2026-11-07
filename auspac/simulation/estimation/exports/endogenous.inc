@@ -5,6 +5,9 @@ var
 	AU_QM_GAP
 	AU_X
 	AU_XDD
+	AU_X_AG
+	AU_X_AG_GAP
+	AU_X_AG_O
 	AU_X_GAP
 	AU_X_NR
 	AU_X_NR_GAP
