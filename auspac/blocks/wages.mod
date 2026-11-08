@@ -111,7 +111,7 @@ AU_IB_M
 AU_DLN_KM
 res_AU_W
 res_AU_W_O
-AU_RW_REB   // ROW RW1 (register 1.-559): the real-wage level rebase, 0 on history, the launch-window mean on the projection (auspac_baseline)
+AU_PQ_O   // ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the price target, a foreign read (prices.mod), for AU_RW_L. [retired 2026-11-07] AU_RW_REB, the real-wage launch rebase
 ;
 
 parameters
@@ -180,7 +180,11 @@ model;
   // wage block on AU_PQ is a coherent (if substituted) model, which is what makes the fallback
   // available at all. See PREREG §M4/M5.
   [name='AU_RW_L']
-  AU_RW_L = log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const - AU_RW_REB;   // ROW RW1 (register 1.-559): - the launch rebase (0 on history). ROW 11.26: production's ln_rw_level nets dln_lambdaN, not capital deepening
+  // ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): labour demand's real-wage leg reads the PRICE-SIDE MARKUP GAP (desired minus actual price; the same sign as the
+  // real-wage gap it replaces): the real wage against the marginal product the price target embeds. Its long-run zero is the price host's
+  // growth-neutral EC: no typed constant, no launch rebase. [superseded 2026-11-07] log(AU_W) - log(AU_PQ_NM) - AU_PROD_LAB - au_wage_tar_const
+  // - AU_RW_REB (with no wage-side correction its constant and the launch rebase shifted labour demand for ever, WP2).
+  AU_RW_L = AU_PQ_O - log(AU_PQ_NM);   // ROW RW1 (register 1.-559): - the launch rebase (0 on history). ROW 11.26: production's ln_rw_level nets dln_lambdaN, not capital deepening
 
   // ⭑⭑⭑ LADDER ROW 4a-B3 (2026-09-06, STAGE_SPEC_4A_B3_PV_U_GAP.md; probe P4B3 MEASURED
   // LIVE, register §1.-327 / ADJUDICATION_P4B3.md): production's pv_u_gap

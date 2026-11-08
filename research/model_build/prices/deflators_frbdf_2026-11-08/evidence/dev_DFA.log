@@ -1,0 +1,44 @@
+DEV DFA START 11-08 15:24:31 | record 43499ef98f28 | sync 1s
+DF patch: launch gaps kept -- consumption +0.0000 (const -2.3901), exports +35.7687 (const -15.3375)
+DF patch: 1b energy identity, 3a consumption FR-BDF/IO, 3b piQ leg, 4 export IO target -- applied
+edited joint da941cd8439b (5 line(s) changed) | 1s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 376s
+---- variant 1: au_pmne_rho=0.117,au_pmne_alpha=0.098,au_pmne_sr=0.650,au_pmne_ecm=0.017,au_alpha_pg=0.8311,au_rho_pib=0.323,au_alpha_pib=0.253,au_beta_pib_m=0.152,au_b_ecm_pib=0.011,au_pib_wq=0.705,au_rho_pih=0.338,au_alpha_pih=0.443,au_beta_pih_m=0
+DEV_SET au_pmne_rho: 0.223 -> 0.117
+DEV_SET au_pmne_alpha: 0.0568 -> 0.098
+DEV_SET au_pmne_sr: 0.5494 -> 0.650
+DEV_SET au_pmne_ecm: 0.0255 -> 0.017
+DEV_SET au_alpha_pg: 0.54 -> 0.8311
+DEV_SET au_rho_pib: 0.4659 -> 0.323
+DEV_SET au_alpha_pib: 0 -> 0.253
+DEV_SET au_beta_pib_m: 0.0927 -> 0.152
+DEV_SET au_b_ecm_pib: 0.07000000000000001 -> 0.011
+DEV_SET au_pib_wq: 0.678 -> 0.705
+DEV_SET au_rho_pih: 0.356 -> 0.338
+DEV_SET au_alpha_pih: 0.256 -> 0.443
+DEV_SET au_beta_pih_m: -0.0318 -> 0
+DF patch: launch gaps kept -- consumption +0.0000 (const -2.3901), exports +35.7687 (const -15.3375)
+DF patch: 1b energy identity, 3a consumption FR-BDF/IO, 3b piQ leg, 4 export IO target -- applied
+edited joint 2547907536bb (18 line(s) changed) | 377s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_i            imports_pct                  record   -0.2173 @Q9   variant   -0.1941 @Q9   MOVE
+  MCE  eps_pQ_nm        business_investment_pct      record   -0.1057 @Q10  variant   +0.1166 @Q25  SIGN, MOVE, Q
+  MCE  eps_pQ_nm        govt_consumption_pct         record   -0.0033 @Q29  variant   +0.0035 @Q80  MOVE, Q
+  MCE  eps_pQ_nm        imports_pct                  record   -0.1169 @Q17  variant   -0.0963 @Q16  MOVE
+  MCE  eps_s            govt_consumption_pct         record   +0.0098 @Q69  variant   -0.0090 @Q16  SIGN, MOVE, Q
+  MCE  eps_s            imports_pct                  record   +0.8725 @Q6   variant   +1.0076 @Q5   MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   +0.1183 @Q3   variant   -0.1173 @Q9   SIGN, MOVE, Q
+  MCE  eps_tp           unemployment_gap_pp          record   +0.0341 @Q5   variant   +0.0342 @Q13  Q
+  MCE  eps_tp           unemployment_rate_pp         record   +0.0341 @Q5   variant   +0.0342 @Q13  Q
+  MCE  eps_wdr          business_investment_pct      record   -0.0970 @Q61  variant   -0.1080 @Q75  MOVE, Q
+  MCE  eps_wdr          consumption_pct              record   +0.3909 @Q80  variant   +0.3939 @Q75  Q
+  MCE  eps_wdr          imports_pct                  record   +0.4288 @Q76  variant   +0.4456 @Q48  Q
+  R0   eps_s            imports_pct                  record   +0.9690 @Q6   variant   +1.0995 @Q5   MOVE
+  R0   eps_tot_perm     imports_pct                  record   +1.3561 @Q160 variant   +1.3684 @Q145 Q
+  R0   eps_wdr          imports_pct                  record   +0.3569 @Q160 variant   +0.3635 @Q65  Q
+  R0   eps_wdr          real_exchange_rate_pct       record   -0.5914 @Q72  variant   -0.5914 @Q66  Q
+DEV PANEL DIFF: 3 sign, 9 move, 12 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 730s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 96 PASS, 0 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+R0 LR: 773s
+DEV DFA: DONE (773s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_DFA_20261108_152431.log

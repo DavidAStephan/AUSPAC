@@ -151,6 +151,7 @@ res_AU_DLN_PH
 // ---- M6 STAGE 7 STEP F ----
 res_AU_PI_Q_DW
 AU_PIW_GAP
+AU_PQ_NM_CYC   // ROW R426 (ruling R426, register §1.-1157): prices' detrended market VA price level, a foreign read, for the dwelling price law's relative form
 // ---- LADDER ROW 2.3b (2026-09-03) ----
 // ⭑ AU_P_IH_L and AU_P_C_L are prices' (prices.mod [IH], row 2.3a), read from the dbase: this block
 // now runs at PILOT 7d, AFTER prices (7c) — the ordering decision row 2.3b owns (PREREG_2_3B). A
@@ -583,7 +584,11 @@ model;
   // reads these two today. They are carried because the object is real and cheap, and because an
   // absence here would be the silent kind -- the AU_S_BAR / piQ_phil_rep adjudication again.
   [name='AU_PI_Q_DW']
-  AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1) + au_phi_w_pdw*AU_PIW_GAP + res_AU_PI_Q_DW;
+  // ⭐ ROW R426 (ruling R426, register §1.-1157): the law is written in the RELATIVE price, so the dwelling VA price follows the market VA price level one for one (row
+  // WP3 made that level drift after every shock; Check RP read the dwelling price staying on its trend path). diff(AU_PQ_NM_CYC) is the
+  // market's detrended inflation, the same detrending as AU_PI_Q_DW. rho ESTIMATED on the relative series (pdw_ols), phi IMPOSED 0 (R420).
+  // [superseded 2026-11-08, R426] AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1) + au_phi_w_pdw*AU_PIW_GAP + res_AU_PI_Q_DW (anchored on the trend path).
+  AU_PI_Q_DW = diff(AU_PQ_NM_CYC) + au_rho_pdw*(AU_PI_Q_DW(-1) - diff(AU_PQ_NM_CYC(-1))) + au_phi_w_pdw*AU_PIW_GAP + res_AU_PI_Q_DW;
 
   // ...and its cumulated LEVEL. A residual-free accumulator, ported verbatim.
   [name='AU_P_QDW_LEVEL']

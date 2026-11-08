@@ -32,7 +32,7 @@ AU_DLN_PH = AU_DLN_PH(-1)*au_rho_ph+au_alpha_ph_y*AU_Y_GAP(-1)+(AU_I_GAP(-1)-AU_
 AU_PH_GAP = AU_DLN_PH+AU_PH_GAP(-1);
 
 [name='AU_PI_Q_DW']
-AU_PI_Q_DW = au_rho_pdw*AU_PI_Q_DW(-1)+au_phi_w_pdw*AU_PIW_GAP+res_AU_PI_Q_DW;
+AU_PI_Q_DW = diff(AU_PQ_NM_CYC)+au_rho_pdw*(AU_PI_Q_DW(-1)-diff(AU_PQ_NM_CYC(-1)))+au_phi_w_pdw*AU_PIW_GAP+res_AU_PI_Q_DW;
 
 [name='AU_P_QDW_LEVEL']
 AU_P_QDW_LEVEL = AU_PI_Q_DW+AU_P_QDW_LEVEL(-1);

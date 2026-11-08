@@ -1,0 +1,52 @@
+WP3 CLONE2 START 11-08 07:11:21 | live blob fafc0883ef601f8fca2d50a073c5bbeec4bc4b99
+apply_WP3b: auspac/blocks/prices.mod      7 edits
+apply_WP3b: auspac/blocks/prices.m       13 edits
+apply_WP3b: auspac/model/build_joint_mce.m  1 edits
+apply_WP3b: auspac/blocks/wages.mod       2 edits
+apply_WP3b: auspac/blocks/wages.m         5 edits
+apply_WP3b: DONE
+---- 07:11:27 clone pilot
+  ANCHOR TEST au_ecm_pac_pq          native +0.028996  s.e. 0.013079  anchor +0.050000  t vs anchor  -1.61  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_pq_pac_L1           native +0.598188  s.e. 0.061976  anchor +0.582222  t vs anchor  +0.26  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ROW WP3 (rulings R423/R424, register §1.-1153/-1154): AU_PQ_O = c0 + log AU_W - AU_PROD_LAB, the pure markup over trend ULC; c0 +7.755693 (the mean markup over rangeOLS);
+estimated -- ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the perceived law of the price target's growth (dyn_ols, AR(1) with drift);
+prices ROW WP3: AU_PQ_O = the pure markup over trend ULC: c0 +7.755693, the markup gap sd 0.0212 over rangeOLS, launch +0.0134
+prices ROW WP3: the FR-BDF anchor coefficient au_pq_pitar = +0.383803 = 1 - L1 0.5822 - GN 0.035033 - h(growth) -0.000846 - 100*h(PIBAR) -0.000212
+prices ROW WP3: the target-growth perceived law ESTIMATED: drift +0.006359, AR -0.0172
+wages ROW WP3: AU_RW_L = the markup gap; mean +0.0016 sd 0.0217, launch +0.0134
+PILOT GATE: ALL PASS
+CHECK H -- residual-free identities vs their hand-built histories
+CHECK H: PASS
+---- 07:15:42 MCE calibration of au_pq_pitar_mce (backward-derived au_pq_pitar +0.383803)
+  au_pq_pitar_mce 0     -> MCE LR4 real wage -0.687655
+  au_pq_pitar_mce +0.383803 -> MCE LR4 real wage -1.553595
+  au_pq_pitar_mce -0.304783 (interpolated) -> MCE LR4 real wage -0.003932 (verification)
+---- 07:31:12 light battery in the clone (pilot reused; au_pq_pitar_mce -0.304783 set in build_joint_mce)
+LIGHT WPD1 START 2026-11-08 07:31:12 | joint before ca072128970c | record table copied
+L1 pilot REUSED from /Users/davidstephan/Documents/AUSPAC/research/model_build/wage_price/va_price_ulc_scope_2026-11-07/evidence/wp3_clone2/pilot.log
+L1 pilot PASS -- joint ca072128970c65812e76cb9417f320133ac0ff78 (0 min)
+L2 model_facts: FRESH  mod_sha1=ca072128970c65812e76cb9417f320133ac0ff78  generated=2026-11-08T07:31:18  head=9beb7d2
+L3 CHECK RC: PASS -- calibration fresh (model md5 c79009be1065 = mod_sha1 ca072128970c, 2026-11-08 07:34:48): YUP -0.0521921973167, NADD 0.00390875725839; terminal AU_Y_GAP -0.001850 %, AU_U_GAP -0.00211 (11 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 1.809e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.152e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 15 standing, 2 regained)
+L5 CLASS DIFF3: 47 sign, 222 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint ca072128970c | 47 min
+---- 08:18:13 R0 no-shock drift
+BASELINE DRIFT (R0, %/q; the inflation target 0.625): q | target growth | wage growth - trend prod growth | VA inflation | CPI | PIBAR | u gap | prod growth
+  Q38  +0.6537 +0.6537 +0.6833 +0.6863 +0.6772 -0.2370 +0.1750
+  Q63  +0.6395 +0.6395 +0.6204 +0.6167 +0.6336 -0.2269 +0.1750
+  Q100 +0.6309 +0.6309 +0.6158 +0.6148 +0.6223 -0.1084 +0.1750
+  Q200 +0.6247 +0.6247 +0.6224 +0.6224 +0.6241 -0.0016 +0.1750
+---- 08:18:40 R0 LR mini (4 arms) and HY LR4
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 96 PASS, 0 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 46 PASS, 0 FAIL, 1 ABSENT arm-regimes over 1 arms x 3 regimes
+---- FX read (eps_i real exchange rate)
+  real_exchange_rate_pct       -2.4..-0.4   -0.5826 @Q8(cert-q,auspac-q6) INSIDE      -0.5503 @Q5            INSIDE      -0.5868 @Q5   (INSIDE)
+WP3 CLONE2 END 11-08 08:23:41 | clone blob ca072128970c65812e76cb9417f320133ac0ff78

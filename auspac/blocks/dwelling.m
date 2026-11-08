@@ -282,7 +282,7 @@ end
 % ⭐ ROW DW-E (ruling R419, register §1.-1148): ESTIMATED by pdw_ols.m on the hoisted data series (dwelling_deflator.m, pilot 7a, ran the same estimator on the same series).
 % [superseded 2026-11-07, ROW DW-E] struct('au_rho_pdw', pprod('rho_pdw'), 'au_phi_w_pdw', pprod('phi_w_pdw')), the ported values.
 dwe_pw = dbase.AU_PIW_GAP.data; dwe_ok = find(isfinite(dwe_pw));
-[dwe_rho, dwe_phi, dwe_st] = pdw_ols(dbase.AU_PI_Q_DW.data, dwe_pw, dwe_ok(1), dwe_ok(end), 'phi0');   % RULING R420 (register §1.-1149): phi IMPOSED 0
+[dwe_rho, dwe_phi, dwe_st] = pdw_ols(dbase.AU_PI_Q_DW.data - pdw_market(dbase, pprod), dwe_pw, dwe_ok(1), dwe_ok(end), 'phi0');   % ROW R426 (ruling R426, register §1.-1157): the relative series   % RULING R420 (register §1.-1149): phi IMPOSED 0
 port_fd = struct('au_rho_pdw', dwe_rho, 'au_phi_w_pdw', dwe_phi);
 fnfd = fieldnames(port_fd);
 for k = 1:numel(fnfd), set_param_value(fnfd{k}, port_fd.(fnfd{k})); end
@@ -304,7 +304,7 @@ for t = max(d0,2):d1
     pq(t) = pval('au_rho_pdw')*pq(t-1) + pval('au_phi_w_pdw')*pw(t);
     pl(t) = pl(t-1) + pq(t);
 end
-[pq, pl, h2b_res_dw] = h2b_dwelling_overlay(pq, pl, pw, pval('au_rho_pdw'), pval('au_phi_w_pdw'), d0, d1, dbase);   % ROW SP.H2b: the data overlay
+[pq, pl, h2b_res_dw] = h2b_dwelling_overlay(pq, pl, pw, pval('au_rho_pdw'), pval('au_phi_w_pdw'), d0, d1, dbase, pdw_market(dbase, pprod));   % ROW SP.H2b: the data overlay
 % ⭐ LADDER ROW 2.3b — CONTROL 2.3b-C2: these three series were ALREADY built at PILOT 7a by
 % dwelling_deflator.m (the hoist that lets prices run before this block). The rebuild above is kept
 % verbatim and must reproduce them to 1e-12 over the whole series — a coefficient changed in one
@@ -610,7 +610,7 @@ fclose(fid);
 % equation to define it.
 fid_fd = fopen('dwelling_block_report.txt', 'a');
 fprintf(fid_fd, '\n=== M6 STAGE 7 STEP F: dln_ih_1, pi_Q_dw, p_Qdw_level (rho ESTIMATED since ROW DW-E, R419; phi IMPOSED 0, R420; pdw_ols.m) ===\n');
-fprintf(fid_fd, '  %-24s = %+.16g   <- ESTIMATED (NW t %.2f; n %d; the ported rho_pdw %.4f, superseded)\n', 'au_rho_pdw', pval('au_rho_pdw'), dwe_st.t(2), dwe_st.n, pprod('rho_pdw'));
+fprintf(fid_fd, '  %-24s = %+.16g   <- ESTIMATED (R426: on the dwelling price RELATIVE to the market VA price; NW t %.2f; n %d; the ported rho_pdw %.4f, superseded)\n', 'au_rho_pdw', pval('au_rho_pdw'), dwe_st.t(2), dwe_st.n, pprod('rho_pdw'));
 fprintf(fid_fd, '  %-24s = %+.16g   <- IMPOSED 0 (R420, register §1.-1149: the unrestricted estimate %.4f, NW t %.2f, is the wrong sign at the 5 %% edge; the ported %.4f, superseded)\n', 'au_phi_w_pdw', pval('au_phi_w_pdw'), dwe_st.u.b(3), dwe_st.u.t(3), pprod('phi_w_pdw'));
 fprintf(fid_fd, '  (the regression constant %+.4f %%/q is the history''s relative-price drift; it is NOT in the law, so the projection keeps balanced growth)\n', dwe_st.b(1));
 fprintf(fid_fd, '  CONTROLS: std(AU_PI_Q_DW) = %.6e > 0 (AU_DLN_IH_L1 deleted, R367).\n', fd_piqdw_std);

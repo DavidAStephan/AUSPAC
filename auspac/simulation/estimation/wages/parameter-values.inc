@@ -1,4 +1,4 @@
-au_ecm_pac_w = 0.055;
+au_ecm_pac_w = 0;
 au_g_km = 0.5508253677238478;
 au_pi_ss = 0.625;
 au_w_anchor = 0.72;
@@ -8,6 +8,6 @@ au_w_kappa = 289.8781;
 au_w_pac_L1 = 0.14;
 au_w_prod_sr = 0.86;
 au_w_prod_tr = 1;
-au_w_rw_gap = 0.03;
+au_w_rw_gap = 0;
 au_wage_mspill = 0.007816;
 au_wage_tar_const = -7.747004579121445;

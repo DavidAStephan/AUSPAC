@@ -134,8 +134,9 @@ port_w = struct( ...
     'au_w_anchor',  1 - lambda_w, ...                  % (1-lambda_w-gamma_w) on AU_PIBAR/100
     'au_w_prod_sr', 1 - lambda_w, ...                  % (1-lambda_w) on diff(AU_PROD_TR) = dln_prod
     'au_w_kappa',  kappa_w, ...                        % LADDER ROW 4a-B3: 1:1; the /100 bridge is now VISIBLE in wages.mod's equation (AU_PV_U/100)
-    'au_w_rw_gap',  lambda_rw, ...                     % 1:1 — on diff(AU_RW_L(-1)) = rw_gap(-1)
-    'au_ecm_pac_w', lambda_rw_lvl, ...                 % 1:1 — on AU_RW_L(-1) = ln_rw_level(-1)
+    'au_w_rw_gap',  0, ...                             % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): IMPOSED 0 with the level leg [superseded: lambda_rw 0.03]
+    'au_ecm_pac_w', 0, ...                             % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): IMPOSED 0 -- the price markup pins the real wage; the closed lambda_rw_lvl 0.055
+    ...                                                %   is cited, not re-litigated (register line 3040's rule); WP1's free estimate 0.125 (t -3.4) is overruled by R423
     'au_wage_mspill',  kappa_spill * share_n_m);          % D2 — 1:1, NO net bridge (see below)
 % BGP2: au_g_y left the block (the de-drift is au_g_km now, set below); g_y_prod stays a
 % local for report prose only.
@@ -312,11 +313,13 @@ assert(d2_c4ok, 'wages C4: the spillover bracket has sd %.3e on history — a DE
 % ⭑⭑⭑ PQ1: the history must use the SAME deflator as the equation (wages.mod AU_RW_L) or the
 % fitted constant centres one series while the model corrects another. The .mod and this line are
 % the two places the deflator appears and they move together.
-dbase.AU_RW_REB = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_RW_REB');   % ROW RW1 (register 1.-559): 0 on history, so this history is unchanged
+% ROW WP3 (rulings R423/R424, register §1.-1153/-1154): AU_RW_REB retired (its launch rebase would shift the markup gap's zero). [superseded] dbase.AU_RW_REB = zeros
 % ROW SP.H7 (register §1.-915): AU_W is COE per EMPLOYEE and AU_PROD_LAB output per PERSON EMPLOYED, so AU_RW_L is the log ADJUSTED wage share
 % (AMECO/ECB-BASE), less its constant. [superseded 2026-10-18] per employed person: the unadjusted share.
-dbase.AU_RW_L = dseries(log(dbase.AU_W.data) - log(dbase.AU_PQ_NM.data) - dbase.AU_PROD_LAB.data ...
-                        - pval('au_wage_tar_const'), dbase.dates(1), 'AU_RW_L');
+% ROW WP3 (rulings R423/R424, register §1.-1153/-1154): AU_RW_L = the price-side markup gap, AU_PQ_O (prices.m, step 7c) - log AU_PQ_NM. [superseded] log W - log PQ_NM - prod - au_wage_tar_const
+assert(any(strcmp(dbase.name, 'AU_PQ_O')), 'wages ROW WP3: AU_PQ_O is not on the dbase -- prices.m (7c) must run first');
+dbase.AU_RW_L = dseries(dbase.AU_PQ_O.data - log(dbase.AU_PQ_NM.data), dbase.dates(1), 'AU_RW_L');
+fprintf('wages ROW WP3: AU_RW_L = the markup gap; mean %+.4f sd %.4f, launch %+.4f\n', mean(dbase.AU_RW_L.data, 'omitnan'), std(dbase.AU_RW_L.data, 'omitnan'), dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last')));
 rw_launch = dbase.AU_RW_L.data(find(isfinite(dbase.AU_RW_L.data), 1, 'last'));
 rw_kick   = pval('au_w_rw_gap') * abs(rw_launch);
 dbase.res_AU_W = dseries(nan(dbase.nobs, 1), dbase.dates(1), 'res_AU_W');
@@ -385,13 +388,13 @@ fprintf(fid, '  %-24s = %+.10f   <- %s, on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)\n', 'au_w_kappa', pval('au_w_kappa'));
 fprintf(fid, '  %-24s = %+.10f   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)\n', 'au_pi_ss', pval('au_pi_ss'));
-fprintf(fid, '  %-24s = %+.10f   <- lambda_rw      on diff(AU_RW_L(-1)) = rw_gap(-1)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
-fprintf(fid, '  %-24s = %+.10f   <- lambda_rw_lvl  on AU_RW_L(-1) = ln_rw_level(-1)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (R423; lambda_rw 0.03 superseded)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (R423: the price markup pins the real wage; the closed lambda_rw_lvl 0.055 cited; WP1 free estimate 0.125, t -3.4, overruled)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
 fprintf(fid, '  %-24s = %+.16g   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)\n', 'au_wage_mspill', pval('au_wage_mspill'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  %-24s = %+.16g   <- BGP2: AUSPAC''s mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)\n', 'au_g_km', pval('au_g_km'));
 fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-w) : %s\n', string(port_ok));
-fprintf(fid, 'OLS (ROW E1-w) -- under homogeneity, EC lambda_rw_lvl %.4f held (closed): lag %+.6f (t %.2f), T %d\n', pval('au_ecm_pac_w'), bW, tW, numel(yW));
+fprintf(fid, 'OLS (ROW E1-w) -- under homogeneity, the level EC %.4f held (R423: 0): lag %+.6f (t %.2f), T %d\n', pval('au_ecm_pac_w'), bW, tW, numel(yW));
 fprintf(fid, '  WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,\n');
 fprintf(fid, '   -au_w_kappa*(AU_PV_U/100)) : %s\n', string(kappa_ok));
 fprintf(fid, '  gamma_w = 0 in production (asserted) -> no price-indexation leg.\n');

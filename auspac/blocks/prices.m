@@ -54,9 +54,9 @@ pprod = auspac_fuel_lookup(pprod);   % ROW FW (register §1.-1117): w_m_e, w_m_n
 % ---- P55: THE HOST PORT. Production's compiled speeds and cost legs, READ (never typed).
 % Unit reasoning in prices.mod's header; every bridge is visible here and nowhere else.
 port_host = struct( ...
-    'au_ecm_pac_pq', pprod('b0_pQ'), ...                              % 1:1, both EC gaps own-unit
+    'au_ecm_pac_pq', 0.05, ...                                        % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): CALIBRATED at FR-BDF's 2026 update Table 3.3.3 beta0 (R425; AGAINST the native 0.0216, t 2.2: disclosed) [superseded: pprod('b0_pQ') 0.2577]
     'au_pq_pac_L1',  pprod('b1_pQ'), ...                              % 1:1, lagged own inflation
-    'au_pq_ulc_sr',  pprod('gamma_ulc_nm'));                          % 1:1, on the DEMEANED ULC leg
+    'au_pq_ulc_sr',  0);                                              % ROW WP3 (rulings R423/R424, register §1.-1153/-1154): 0, FR-BDF has no short-run ULC leg (native insignificant) [superseded: pprod('gamma_ulc_nm')]
 % the two NEW host legs, set BEFORE nls so it holds them fixed at the ported value
 port_new = struct( ...
     'au_pq_ygap_sr', 0.09 / pprod('w_qn_nm'), ...     % ROW DH4.3 (register 1.-673): FR-BDF wp736 Table 4.4.3 beta2 = 0.09 on the AGGREGATE gap, CALIBRATED (production's b2_pQ is wrong-signed and insignificant; AUSPAC's price speeds are unidentified); /w_qn_nm = aggregate -> AUSPAC's share-weighted non-mining gap; NO /100 (FR-BDF is log-fraction on both sides)
@@ -679,6 +679,12 @@ starne_g = starne - psl; stare_g = stare - psl;   % ROW PC0-prime (register 1.-5
 % PERCENT-class with SS = pibar_au (its weights sum to 1 once the ECM and pass-through terms
 % are at rest), and seeding a percent object at zero would inject a spurious -0.6 %/q initial
 % condition that the AR would carry for years. The AU_PI_IB / AU_PIQ_PHIL_REP reason, verbatim.
+% ⭐ ROW DF (ruling R427, register §1.-1158): AU_PTREND_L is a FOREIGN READ of the export target (prices.mod), so this block's model carries its lag and pac.estimate's
+% auxiliary-series step (below) needs it in dbase: built HERE exactly as data/build_sector_layer.m builds it (that script runs later and rewrites it
+% with the same values; the DF section asserts the match).
+df_ptr = nan(dbase.nobs, 1); df_ptr(1) = 0; df_tdev0 = dbase.AU_PITAR_DEV.data;
+for t = 2:dbase.nobs, df_ptr(t) = df_ptr(t-1) + pprod('pi_ss_au') + df_tdev0(t); end
+dbase.AU_PTREND_L = dseries(df_ptr, dbase.dates(1), 'AU_PTREND_L');
 Tq = port_pib.au_piss_au*ones(size(Bq));   % ROW PT1 (R398, §1.-1105): the target path on history (AU_PITAR_DEV is zero there), read by the six deflator laws' legs
 finpm = isfinite(pcmA) & isfinite(pqcyc) & isfinite(pqnml) & isfinite(Bq) & isfinite(fuelaud) & isfinite(dpq);
 i0m   = find(finpm, 1);
@@ -1749,11 +1755,13 @@ if ~strcmp(getenv('AUSPAC_DN5_WNMK'), '0')
     fprintf('prices ROW SP.DN5: AU_PI_W_NMK on DATA (public WPI) from %s -- mean %+.4f sd %.4f %%/q (1997Q4+), launch %+.4f; residual on data lags mean %+.3f sd %.3f\n', char(dbase.dates(dn5_i1)), ...
         mean(pwn(dn5_ok)), std(pwn(dn5_ok)), pwn(find(dn5_ok, 1, 'last')), mean(dn5_res(dn5_ok)), std(dn5_res(dn5_ok)));
 end
+% ⭐ ROW R426 (ruling R426, register §1.-1157): the government deflator's anchor share reads market VA inflation dpq (100*dlog AU_PQ_NM), not the target path Tq.
+assert(all(isfinite(dpq(g13_ok))), 'prices ROW R426: market VA inflation is missing inside the government deflator law''s range');
 pgg = nan(size(Bq)); pgg(1:g13_i0-1) = 0;
 for t = g13_i0:numel(Bq)
     if g13_ok(t)
         pgg(t) = pval('au_rho_pg')*pgg(t-1) + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-               + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Tq(t);
+               + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*dpq(t);
     else
         pgg(t) = pgg(t-1);
     end
@@ -1767,7 +1775,7 @@ for t = g13_i0:numel(Bq)
     if g13_ok(t)
         assert(isfinite(h2b_g(t)), 'prices ROW SP.H2b: the non-market VA deflator is missing at %s, inside the law''s range', char(dbase.dates(t)));
         h2b_res_g(t) = h2b_g(t) - (pval('au_rho_pg')*pgg(t-1) + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-                     + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Tq(t));
+                     + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*dpq(t));
         pgg(t) = h2b_g(t);
     else
         pgg(t) = pgg(t-1);
@@ -2108,7 +2116,7 @@ for t = g13_i0:numel(Bq)
         g13c1 = max(g13c1, abs(pwn(t) - (pval('au_rho_wnmk')*pwn(t-1) + (1-pval('au_rho_wnmk'))*g13_piw(t)) - dn5_res(t)));   % ROW SP.DN5: + its residual (the law on data lags)
         g13c1 = max(g13c1, abs(pgg(t) - (pval('au_rho_pg')*pgg(t-1) ...
                  + pval('au_alpha_pg')*(pwn(t) - pval('au_prod_pub')) ...
-                 + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*Tq(t)) - h2b_res_g(t)));   % ROW SP.H2b: + its residual
+                 + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*dpq(t)) - h2b_res_g(t)));   % ROW SP.H2b: + its residual
     end
     if t > g13_i0 && g13_ok(t)
         g13c1 = max(g13c1, abs(pqg(t) - (pqg(t-1) + (pgg(t) - Bq(t)) + pval('au_piss_au'))));
@@ -2219,9 +2227,16 @@ dbase = belief_core_dbase(dbase, pprod);
 % AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 (prices.mod AU_PRICE_TARGET). NO parameter remains to estimate,
 % so dyn_ols is not called: the history IS the identity, residual-free. [superseded] the markup regression
 % dyn_ols(dbase, {'AU_PRICE_TARGET','AU_PQ_O'}, {'AU_PRICE_TARGET'}, {}, {{'au_price_tar_const'}}, rangeOLS).
+% ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the target is the PURE MARKUP OVER TREND ULC (prices.mod AU_PRICE_TARGET), built by the same law; c0 = the mean of
+% log P - (log W(-1) - prod(-1)) over rangeOLS. [superseded 2026-11-07, ROW WP3] r1114_o = log(AU_PQ_NM) - AU_PQ_NM_CYC/100.
+wp3_z  = log(dbase.AU_W.data) - dbase.AU_PROD_LAB.data;
+wp3_zl = wp3_z;   % the CURRENT wage and trend productivity (the timing fix; the name kept for the lines below)
 r1114_lp  = log(dbase.AU_PQ_NM.data);
-r1114_cyc = dbase.AU_PQ_NM_CYC.data;
-r1114_o   = r1114_lp - r1114_cyc/100;
+wp3_mk = dseries(r1114_lp - wp3_zl, dbase.dates(1), 'WP3_MK'); wp3_mkr = wp3_mk(rangeOLS).data; wp3_c0 = mean(wp3_mkr, 'omitnan');
+assert(all(isfinite(wp3_mkr)), 'prices ROW WP3: the markup is not finite over rangeOLS (%d NaN)', sum(~isfinite(wp3_mkr)));
+set_param_value('au_pq_c0', wp3_c0);
+r1114_o   = wp3_c0 + wp3_zl;
+fprintf('prices ROW WP3: AU_PQ_O = the pure markup over trend ULC: c0 %+.6f, the markup gap sd %.4f over rangeOLS, launch %+.4f\n', wp3_c0, std(wp3_mkr - wp3_c0), r1114_o(find(isfinite(r1114_o), 1, 'last')) - r1114_lp(find(isfinite(r1114_o), 1, 'last')));
 dbase.AU_PQ_O = dseries(r1114_o, dbase.dates(1), 'AU_PQ_O');
 r1114_res = NaN(size(r1114_o)); r1114_res(isfinite(r1114_o)) = 0;
 dbase.res_AU_PQ_O = dseries(r1114_res, dbase.dates(1), 'res_AU_PQ_O');
@@ -2230,10 +2245,8 @@ r1114_rng = dbase.AU_PQ_O(rangeOLS).data;
 assert(all(isfinite(r1114_rng)), 'prices ROW 11.14 (C-1114a): AU_PQ_O is not finite over rangeOLS (%d NaN)', sum(~isfinite(r1114_rng)));
 % C-1114b: THE PREMISE THAT LICENSES IMPOSING THE PERCEIVED LAW -- diff(AU_PQ_O) == au_piss_au/100 on the whole
 % finite history, to rounding. If AU_PQ_NM_CYC's history were not built by its own law this fails loudly.
-r1114_d = diff(r1114_o); r1114_d = r1114_d(isfinite(r1114_d));
-r1114_dev = max(abs(r1114_d - pval('au_piss_au')/100));
-assert(r1114_dev < 1e-10, 'prices ROW 11.14 (C-1114b): diff(AU_PQ_O) deviates from au_piss_au/100 by %.3e -- the identity does not hold on history', r1114_dev);
-fprintf('prices ROW 11.14: AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 built residual-free; C-1114a finite over rangeOLS; C-1114b max|diff - au_piss_au/100| = %.3e\n', r1114_dev);
+% ROW WP3 (rulings R423/R424, register §1.-1153/-1154): C-1114b retired with the identity it asserted. The law's own control: the history equals c0 + the lagged trend ULC to rounding.
+wp3_chk = r1114_o - (wp3_c0 + wp3_zl); assert(max(abs(wp3_chk(isfinite(wp3_chk)))) < 1e-12, 'prices ROW WP3: AU_PQ_O history breaks its own law');
 
 % Companion by dyn_ols EQUATION BY EQUATION rather than SUR, and the reason is
 % structural rather than a tooling workaround. The O-target's growth is unit labour
@@ -2246,10 +2259,12 @@ fprintf('prices ROW 11.14: AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 built resi
 % constant au_piss_au/100, so an AR(1) regression of a constant on a constant is singular, and the law's true
 % coefficients are drift = au_piss_au/100, AR = 0, exactly. [superseded]
 % dyn_ols(dbase, {}, {'AU_PQ_O'}, {}, {{'au_pq_o_drift', 'au_pq_o_ar_L1'}}, rangeOLS);
-set_param_value('au_pq_o_drift', pval('au_piss_au')/100);
-set_param_value('au_pq_o_ar_L1', 0);
-assert(abs(pval('au_pq_o_drift') - pval('au_piss_au')/100) < 1e-15 && pval('au_pq_o_ar_L1') == 0, ...
-    'prices ROW 11.14: the imposed perceived law did not land on M_');
+% ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the perceived law ESTIMATED again (the pre-11.14 call); the target's own residual history (zero) is restored after it,
+% because dyn_ols writes the perceived law's residual under the same name. [superseded] drift = au_piss_au/100, AR = 0, IMPOSED.
+wp3_res0 = dbase.res_AU_PQ_O;
+dbase = dyn_ols(dbase, {}, {'AU_PQ_O'}, {}, {{'au_pq_o_drift', 'au_pq_o_ar_L1'}}, rangeOLS);
+dbase.res_AU_PQ_O = wp3_res0;
+fprintf('prices ROW WP3: the target-growth perceived law ESTIMATED: drift %+.6f, AR %+.4f\n', pval('au_pq_o_drift'), pval('au_pq_o_ar_L1'));
 % ⛔ THE FIVE DIAGONAL AR(1) OLS CALLS ARE GONE WITH THE LAWS THEY FITTED. AU_I_GAP, AU_Y_GAP,
 % AU_PI_GAP and AU_U_GAP now carry production's OWN belief laws from the shared core, and
 % AU_PIW_GAP carries production's var_pi_w_gap. Estimating a ported law would be the §1.-136
@@ -2343,9 +2358,23 @@ for fn = fieldnames(port_host)', set_param_value(fn{1}, port_host.(fn{1})); end
 % mint) — it simply never had an NLS stage to make the ordering visible.
 pac.update.expectation('pac_pq');
 
-port_ok = abs(pval('au_ecm_pac_pq') - pprod('b0_pQ'))        < 1e-12 ...
+% ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the FR-BDF inflation-anchor coefficient, DERIVED on the minted expectation so the host is exactly homogeneous in a
+% permanent inflation-target change d: in the new steady state the target grows d faster, AU_PIBAR (live) sits 100*d higher, every gap is
+% zero, so the target gap stays zero iff c = 1 - L1 - GN - (h1 + tw*h2)[target growth] - 100*(h1 + tw*h2)[AU_PIBAR]. The h names carry a
+% block-specific AUX_DIFF number, so they are found by pattern. PITAR_DEV is identically zero on history: the term moves no estimate.
+wp3_pn = cellstr(M_.param_names); wp3_h = @(rx) pval(wp3_pn{~cellfun(@isempty, regexp(wp3_pn, rx, 'once'))});
+assert(nnz(~cellfun(@isempty, regexp(wp3_pn, '^h_pac_pq_component1_var_AUX_DIFF_\d+_lag_1$', 'once'))) == 1, 'prices ROW WP3: not exactly one component-1 target-growth h');
+wp3_tw = pval('au_pq_hat_tw');
+wp3_hg = wp3_h('^h_pac_pq_component1_var_AUX_DIFF_\d+_lag_1$') + wp3_tw*wp3_h('^h_pac_pq_component2_var_AUX_DIFF_\d+_lag_1$');
+wp3_hp = wp3_h('^h_pac_pq_component1_var_AU_PIBAR_lag_1$') + wp3_tw*wp3_h('^h_pac_pq_component2_var_AU_PIBAR_lag_1$');
+wp3_gn = pval('pac_pq_component1_pac_growth_neutrality_correction');
+wp3_cpi = 1 - pval('au_pq_pac_L1') - wp3_gn - wp3_hg - 100*wp3_hp;
+set_param_value('au_pq_pitar', wp3_cpi);
+fprintf('prices ROW WP3: the FR-BDF anchor coefficient au_pq_pitar = %+.6f = 1 - L1 %.4f - GN %.6f - h(growth) %.6f - 100*h(PIBAR) %.6f\n', wp3_cpi, pval('au_pq_pac_L1'), wp3_gn, wp3_hg, 100*wp3_hp);
+
+port_ok = abs(pval('au_ecm_pac_pq') - port_host.au_ecm_pac_pq) < 1e-12 ...   % ROW WP3 (rulings R423/R424, register §1.-1153/-1154)
        && abs(pval('au_pq_pac_L1')  - port_host.au_pq_pac_L1) < 1e-12 ...   % ROW E1-pq (register 1.-600)
-       && abs(pval('au_pq_ulc_sr')  - pprod('gamma_ulc_nm')) < 1e-12 ...
+       && abs(pval('au_pq_ulc_sr')  - port_host.au_pq_ulc_sr) < 1e-12 ...
        && abs(pval('au_pq_ygap_sr') - port_new.au_pq_ygap_sr) < 1e-15 ...
        && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15 ...
        && abs(pval('au_pq_rer')     - pprod('theta_rer'))       < 1e-15;
@@ -2358,9 +2387,131 @@ catch ME_print
     fprintf('NOTE pac.print failed on the composite target: %s\n', ME_print.message);
 end
 
+% ======================================================================
+% ⭑⭑⭑ PROGRAMME DF (ruling R427, register §1.-1158; research/model_build/prices/deflators_frbdf_2026-11-08/): THE DEMAND AND VA DEFLATORS IN FR-BDF
+% FORM (wp736 §4.7; the 2026 update §3.6). Every law above was built on the archived reference's PORTED coefficients and its history then overlaid
+% with data; here each law is ESTIMATED on that data history (df_ols: OLS with a constant that stays OUT of the law, the pdw_ols convention; NW(4) t),
+% the changed targets take the IO bridge's content weights (FR-BDF's IAD principle), and each residual is re-derived as data minus the law on data
+% lags, so the joint's laws hold on history (Check H). It runs HERE, after every port loop and placeholder assert above (PQ1-E, g13p, N3.3), and
+% before the report, which prints what it sets. (1a) non-energy imports: short run re-estimated on the ported target. (1b) energy imports: an
+% IDENTITY on the A$ fuel price. (2) au_alpha_pg = the non-market VA wage share (ABS 5204). (3a) consumption: FR-BDF form, EC on the IO sector-content
+% target. (3b) business investment: the IO target and the VA leg. (3c) dwelling investment: short run re-estimated, the EC CALIBRATED (unidentified),
+% imports IMPOSED 0. (4) exports: EC on the IO content target, short run on mining VA and import inflation. (5) farm: not built (no driver).
+df_g = @(n) dbase.(n).data;
+df_io = @(nm) str2double(regexp(fileread(fullfile('..', '..', 'data', 'io_bridge_coefficients.csv')), ['(?m)^' nm ',([-+0-9.eE]+),'], 'tokens', 'once'));
+df_L = @(x) [NaN; x(1:end-1)];
+df_z = @(x) fillmissing(x, 'constant', 0);   % a residual is zero where the law is not evaluable (the overlays' rule)
+df_piss = pval('au_piss_au'); df_tdev = df_g('AU_PITAR_DEV'); df_T = df_piss + df_tdev;   % the target path (PITAR_DEV is zero on history)
+df_dq = [NaN; 100*diff(log(df_g('AU_PQ_NM')))]; df_psl = df_g('AU_P_STAR_L'); df_qnm = df_g('AU_P_QNM_L');
+df_pml = df_g('AU_P_M_L'); df_pim = df_g('AU_PI_M'); df_bq = df_g('AU_PIBAR'); df_one = ones(size(df_T));
+df_ptr2 = nan(size(df_T)); df_ptr2(1) = 0;
+for t = 2:numel(df_ptr2), df_ptr2(t) = df_ptr2(t-1) + df_piss + df_tdev(t); end
+assert(max(abs(df_ptr2 - df_ptr)) < 1e-12, 'prices ROW DF: AU_PTREND_L written early does not match its construction');   % build_sector_layer.m:69's
+df_i94 = find(dbase.dates == dates('1994Q1'), 1); assert(~isempty(df_i94), 'prices ROW DF: 1994Q1 is not in dbase');
+df_t = (max(df_i94, 3):numel(df_T))';
+df_rep = {sprintf('=== %s: the deflator laws re-estimated on the dd history (df_ols, NW(4) t; constants out of the laws) ===', 'ROW DF (ruling R427, register §1.-1158)')};
+df_est = @(nm, st, j, how) sprintf('  %-24s = %+.16g   <- ESTIMATED (ROW DF, R427: %s; NW t %.2f; n %d, %s..%s)', nm, st.b(j), how, st.t(j), st.n, char(dbase.dates(st.first)), char(dbase.dates(st.last)));
+df_set = @(nm, v) set_param_value(nm, v);
+% ---- (1a) non-energy imports, on the ported target (no weight cointegrates, Tier 0; FR-BDF's pass-through 0.21 is not the Australian number)
+df_y = df_g('AU_PI_M_NE'); df_pcm = df_g('AU_PCM_AUD_L'); df_gap = df_L(df_g('AU_P_M_NE_STAR_L') - df_psl - df_g('AU_P_M_NE_L'));
+st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, [NaN; diff(df_pcm)], df_gap, df_one], {'rho', 'alpha', 'sr', 'ecm', 'const'}, df_t);
+assert(st.b(4) > 0, 'prices ROW DF (1a): the non-energy import EC is wrong-signed (%+.4f)', st.b(4));
+df_set('au_pmne_rho', st.b(1)); df_set('au_pmne_alpha', st.b(2)); df_set('au_pmne_sr', st.b(3)); df_set('au_pmne_ecm', st.b(4));
+df_fit = pval('au_pmne_rho')*df_L(df_y) + pval('au_pmne_alpha')*df_dq + (1 - pval('au_pmne_rho') - pval('au_pmne_alpha'))*df_T + pval('au_pmne_sr')*[NaN; diff(df_pcm)] + pval('au_pmne_ecm')*df_gap;
+dbase.res_AU_PI_M_NE = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_M_NE');
+df_rep = [df_rep, {df_est('au_pmne_rho', st, 1, 'non-energy imports, own lag'), df_est('au_pmne_alpha', st, 2, 'market VA inflation'), ...
+    df_est('au_pmne_sr', st, 3, 'the A$ foreign price change'), df_est('au_pmne_ecm', st, 4, 'EC on the ported target'), ...
+    sprintf('    (1a) constant %+.4f (t %.2f), out of the law; residual sd %.3f %%/q', st.b(5), st.t(5), st.sd)}];
+% ---- (1b) energy imports: the identity on the A$ fuel price
+df_y = df_g('AU_PI_M_E'); df_fuel = df_g('AU_P_FUEL_AUD_L');
+st = df_ols(df_y - df_T, [[NaN; diff(df_fuel)], df_one], {'slope', 'const'}, df_t);
+dbase.res_AU_PI_M_E = dseries(df_z(df_y - ([NaN; diff(df_fuel)] + df_T)), dbase.dates(1), 'res_AU_PI_M_E');
+df_rep = [df_rep, {sprintf('    (1b) AU_PI_M_E = the A$ fuel price change + the target path, an IDENTITY: on history the slope is %.4f (t %.1f), residual sd %.3f %%/q', st.b(1), st.t(1), st.sd)}];
+% ---- (2) the non-market VA deflator's wage elasticity = the non-market VA wage share (ABS 5204, O+P+Q, COE / current-price GVA)
+df_ws = readtable(fullfile('..', '..', 'data', 'au_nonmarket_wage_share_fy.csv'));
+df_wsk = df_ws.fy >= 1994 & df_ws.fy <= str2double(extractBefore(char(dbase.dates(end)), 'Q'));
+assert(nnz(df_wsk) >= 25, 'prices ROW DF (2): only %d financial years of the non-market wage share', nnz(df_wsk));
+df_set('au_alpha_pg', mean(df_ws.share(df_wsk)));
+df_y = df_g('AU_PI_G'); df_pwn = df_g('AU_PI_W_NMK');
+df_fit = pval('au_rho_pg')*df_L(df_y) + pval('au_alpha_pg')*(df_pwn - pval('au_prod_pub')) + (1 - pval('au_rho_pg') - pval('au_alpha_pg'))*df_dq;
+dbase.res_AU_PI_G = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_G');
+df_rep = [df_rep, {sprintf('  %-24s = %+.16g   <- CALIBRATED (ROW DF, R427: the non-market VA wage share, ABS 5204 O+P+Q, mean FY%d..FY%d, sd %.4f; FR-BDF''s 0.54 is France''s share of government SPENDING)', ...
+    'au_alpha_pg', pval('au_alpha_pg'), min(df_ws.fy(df_wsk)), max(df_ws.fy(df_wsk)), std(df_ws.share(df_wsk)))}];
+% ---- (3a) consumption: FR-BDF form, EC on the IO sector-content target
+df_set('au_pc_wn', df_io('n_c')); df_set('au_pc_wdw', df_io('dw_c')); df_set('au_pc_wl', df_io('leak_c'));
+df_wq = 1 - pval('au_pc_wn') - pval('au_pc_wdw') - pval('au_pc_wl');
+df_cg0 = df_wq*df_qnm + pval('au_pc_wn')*(df_g('AU_P_QG_L') + df_psl) + pval('au_pc_wdw')*(df_g('AU_P_QDW_LEVEL') + df_ptr) ...
+       + pval('au_pc_wl')*(df_pml + df_psl) - df_g('AU_P_C_L') - df_psl;
+df_kc = find(isfinite(df_cg0), 1, 'last'); df_set('au_pc_lvl0', df_cg0(df_kc));   % ROW N3.3's doctrine: the gap is zero at launch
+df_gap = df_L(df_cg0 - pval('au_pc_lvl0'));
+df_en = df_g('AU_PI_AU_EN') - df_bq; df_fd = df_g('AU_PI_AU_FOOD') - df_bq; df_gst = df_g('AU_TAU_GST_GAP');
+df_y = df_g('AU_PI_C');
+st = df_ols(df_y - df_T - pval('au_pc_gst')*df_gst, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_en, df_fd, df_gap, df_one], ...
+    {'rho', 'alpha', 'sm', 'en', 'food', 'ecm', 'const'}, df_t);
+assert(st.b(6) > 0, 'prices ROW DF (3a): the consumption EC is wrong-signed (%+.4f)', st.b(6));
+df_set('au_pc_rho', st.b(1)); df_set('au_pc_alpha', st.b(2)); df_set('au_pc_sm', st.b(3)); df_set('au_pc_en', st.b(4)); df_set('au_pc_food', st.b(5)); df_set('au_b_ecm_pc', st.b(6));
+df_legs = pval('au_pc_en')*df_en + pval('au_pc_food')*df_fd;
+df_fit = pval('au_pc_rho')*df_L(df_y) + pval('au_pc_alpha')*df_dq + pval('au_pc_sm')*df_pim + (1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'))*df_T ...
+       + pval('au_pc_gst')*df_gst + pval('au_b_ecm_pc')*df_gap + df_legs;
+dbase.res_AU_PI_C = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_C');
+dbase.res_AU_PI_AU_CORE = dseries(df_z(df_g('AU_PI_AU_CORE') - (df_y - df_legs)), dbase.dates(1), 'res_AU_PI_AU_CORE');   % the core identity, legs no longer quasi-differenced
+df_rep = [df_rep, {df_est('au_pc_rho', st, 1, 'consumption deflator, own lag'), df_est('au_pc_alpha', st, 2, 'market VA inflation'), df_est('au_pc_sm', st, 3, 'import inflation'), ...
+    df_est('au_pc_en', st, 4, 'CPI energy leg'), df_est('au_pc_food', st, 5, 'CPI food leg'), df_est('au_b_ecm_pc', st, 6, 'EC on the IO sector-content target'), ...
+    sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge n_c)', 'au_pc_wn', pval('au_pc_wn')), sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge dw_c)', 'au_pc_wdw', pval('au_pc_wdw')), ...
+    sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge leak_c)', 'au_pc_wl', pval('au_pc_wl')), ...
+    sprintf('    (3a) constant %+.4f (t %.2f), out of the law; residual sd %.3f %%/q; au_pc_lvl0 %+.6f (the new target''s launch gap)', st.b(7), st.t(7), st.sd, pval('au_pc_lvl0'))}];
+% ---- (3b) business investment: the IO target, the VA leg
+% the target weight stays the PORTED 0.678 (the IO bridge's 1 - leak_ib is 0.705): financial.m's user-cost block reads the ported omega_pib for its
+% ECM-zero-at-launch offset (ROW 2.4b), so a re-weight would re-base that block too (DFL3 aborted there); Tier 0's EC was the same under both weights.
+df_gap = df_L(df_g('AU_P_IB_STAR_L') - pval('au_pib_wq')*df_psl - df_g('AU_P_IB_L')); df_y = df_g('AU_PI_IB');
+st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'beta_m', 'ecm', 'const'}, df_t);
+assert(st.b(4) > 0, 'prices ROW DF (3b): the business-investment EC is wrong-signed (%+.4f)', st.b(4));
+df_set('au_rho_pib', st.b(1)); df_set('au_alpha_pib', st.b(2)); df_set('au_beta_pib_m', st.b(3)); df_set('au_b_ecm_pib', st.b(4));
+df_fit = pval('au_rho_pib')*df_L(df_y) + pval('au_alpha_pib')*df_dq + pval('au_beta_pib_m')*df_pim ...
+       + (1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'))*df_T + pval('au_b_ecm_pib')*df_gap;
+dbase.res_AU_PI_IB = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_IB');
+df_rep = [df_rep, {df_est('au_rho_pib', st, 1, 'business investment deflator, own lag'), df_est('au_alpha_pib', st, 2, 'market VA inflation'), ...
+    df_est('au_beta_pib_m', st, 3, 'import inflation'), df_est('au_b_ecm_pib', st, 4, 'EC on the ported target'), ...
+    sprintf('    (3b) au_pib_wq stays the PORTED %.4f (the IO bridge gives %.4f; financial.m ROW 2.4b reads the ported weight)', pval('au_pib_wq'), 1 - df_io('leak_ib')), ...
+    sprintf('    (3b) constant %+.4f (t %.2f), out of the law (the relative-price drift); residual sd %.3f %%/q', st.b(5), st.t(5), st.sd)}];
+% ---- (3c) dwelling investment: the EC CALIBRATED (unidentified on the history: Tier 0 +0.003, t 0.55), imports IMPOSED 0
+df_gap = df_L(df_g('AU_P_IH_STAR_L') - pval('au_pih_wq')*df_psl - df_g('AU_P_IH_L')); df_y = df_g('AU_PI_IH');
+stu = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'beta_m', 'ecm', 'const'}, df_t);
+st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_gap, df_one], {'rho', 'alpha', 'ecm_free', 'const'}, df_t);   % the EC FREE here: imposing the calibrated 0.07 on a trending gap loads the trend onto rho and alpha (DFL2: their sum 1.31)
+df_set('au_rho_pih', st.b(1)); df_set('au_alpha_pih', st.b(2)); df_set('au_beta_pih_m', 0);
+df_fit = pval('au_rho_pih')*df_L(df_y) + pval('au_alpha_pih')*df_dq + (1 - pval('au_rho_pih') - pval('au_alpha_pih'))*df_T + pval('au_b_ecm_pih')*df_gap;
+dbase.res_AU_PI_IH = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_IH');
+df_rep = [df_rep, {df_est('au_rho_pih', st, 1, 'dwelling investment deflator, own lag; imports 0, the EC free in the fit'), df_est('au_alpha_pih', st, 2, 'market VA inflation; imports 0, the EC free in the fit'), ...
+    sprintf('  %-24s = %+.16g   <- IMPOSED (ROW DF: the unrestricted estimate %+.4f, t %.2f, is wrong-signed and insignificant)', 'au_beta_pih_m', 0, stu.b(3), stu.t(3)), ...
+    sprintf('  %-24s = %+.16g   <- CALIBRATED (ROW DF: unidentified on the history, the unrestricted EC %+.4f, t %.2f; FR-BDF 2019 0.09)', 'au_b_ecm_pih', pval('au_b_ecm_pih'), stu.b(4), stu.t(4))}];
+% ---- (4) exports: EC on the IO content target, short run on mining VA and import inflation
+df_set('au_px_wqm', df_io('mn_x')); df_set('au_px_wm', df_io('leak_x'));
+df_xs = df_qnm + pval('au_px_wqm')*(df_g('AU_P_QM_L') + df_ptr - df_qnm) + pval('au_px_wm')*(df_pml + df_psl - df_qnm);
+dbase.AU_P_X_STAR_L = dseries(df_xs, dbase.dates(1), 'AU_P_X_STAR_L');
+df_gap = df_L(df_xs - df_psl - df_g('AU_P_X_L')); df_y = df_g('AU_PI_X'); df_pqm = df_g('AU_PI_Q_M');
+st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pqm, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'sqm', 'sm', 'ecm', 'const'}, df_t);
+assert(st.b(5) > 0, 'prices ROW DF (4): the export EC is wrong-signed (%+.4f)', st.b(5));
+df_set('au_rho_px', st.b(1)); df_set('au_alpha_px', st.b(2)); df_set('au_px_sqm', st.b(3)); df_set('au_px_sm', st.b(4)); df_set('au_b_ecm_px', st.b(5));
+df_fit = pval('au_rho_px')*df_L(df_y) + pval('au_alpha_px')*df_dq + pval('au_px_sqm')*(df_pqm + df_T) + pval('au_px_sm')*df_pim ...
+       + (1 - pval('au_rho_px') - pval('au_alpha_px') - pval('au_px_sqm') - pval('au_px_sm'))*df_T + pval('au_b_ecm_px')*df_gap;
+dbase.res_AU_PI_X = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_X');
+df_rep = [df_rep, {df_est('au_rho_px', st, 1, 'export deflator, own lag'), df_est('au_alpha_px', st, 2, 'market VA inflation'), df_est('au_px_sqm', st, 3, 'mining VA inflation'), ...
+    df_est('au_px_sm', st, 4, 'import inflation'), df_est('au_b_ecm_px', st, 5, 'EC on the IO content target'), ...
+    sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge mn_x)', 'au_px_wqm', pval('au_px_wqm')), sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge leak_x)', 'au_px_wm', pval('au_px_wm')), ...
+    sprintf('    (4) constant %+.4f (t %.2f), out of the law; residual sd %.3f %%/q (the oil form''s %.3f)', st.b(6), st.t(6), st.sd, std(h2a_res_x(finx)))}];
+% ⭐ CONTROL DF-C1 -- every re-specified law's anchor share is a weight in [0, 1): the laws stay homogeneous with a positive anchor.
+df_aw = [1 - pval('au_pmne_rho') - pval('au_pmne_alpha'), 1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'), ...
+         1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'), 1 - pval('au_rho_pih') - pval('au_alpha_pih'), ...
+         1 - pval('au_rho_px') - pval('au_alpha_px') - pval('au_px_sqm') - pval('au_px_sm')];
+fprintf('prices ROW DF: anchor shares (1a, 3a, 3b, 3c, 4) %s\n', mat2str(df_aw, 4));
+assert(all(df_aw > -0.05 & df_aw < 1), 'prices ROW DF (C1): an anchor share is outside [0, 1): %s', mat2str(df_aw, 4));
+df_rep = [df_rep, {sprintf('    anchor shares (1a, 3a, 3b, 3c, 4): %s', mat2str(df_aw, 4))}];
+fprintf('%s\n', df_rep{:});
+
 fid = fopen('prices_block_report.txt', 'w');
 fprintf(fid, 'AUSPAC prices — COMPOSITE (Design II) target, THREE components\n');
 fprintf(fid, 'run stamp: %s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
+fprintf(fid, '%s\n', df_rep{:});   % ROW DF (ruling R427, register §1.-1158)
 fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED)\n\n', ...
         char(rangeOLS(1)), char(rangeOLS(end)), char(rangePAC(1)), char(rangePAC(end)));
 fprintf(fid, 'PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:\n');
@@ -2382,12 +2533,14 @@ fprintf(fid, '  §1.-75, four at §1.-97). Nothing in the API restricts the coun
 fprintf(fid, '  composite had never been minted in this repo before this block — so the Design II\n');
 fprintf(fid, '  scaling answer is now measured across four, not asserted for two.\n\n');
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- b0_pQ        (1:1, both EC gaps own-unit)\n', ...
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED (R425: CALIBRATED at FR-BDF 2026 beta0 0.05, against the native 0.0216 t 2.2; the ported b0_pQ 0.2577 superseded)\n', ...
         'au_ecm_pac_pq', pval('au_ecm_pac_pq'));
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', ...   % ROW E1-pq (register 1.-600)
         'au_pq_pac_L1', pval('au_pq_pac_L1'), L1p_tag);
-fprintf(fid, '  %-24s = %+.10f   <- gamma_ulc_nm (1:1, ON THE DEMEANED ULC LEG)\n', ...
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (R423: FR-BDF has no short-run ULC leg; the native is insignificant; gamma_ulc_nm superseded)\n', ...
         'au_pq_ulc_sr', pval('au_pq_ulc_sr'));
+fprintf(fid, '  %-24s = %+.10f   <- DERIVED (R424: the FR-BDF inflation-anchor term, 1 - L1 - GN - h(growth) - 100*h(PIBAR), exact homogeneity in the target)\n', ...
+        'au_pq_pitar', pval('au_pq_pitar'));
 fprintf(fid, '  %-24s = %+.12f <- 0.09/w_qn_nm (ROW DH4.3: FR-BDF beta2, CALIBRATED; was b2_pQ/w_qn_nm/100)\n', ...
         'au_pq_ygap_sr', pval('au_pq_ygap_sr'));
 fprintf(fid, '  %-24s = %+.12f <- gamma_uck_nm/100    (NEW leg)\n', ...
@@ -2448,12 +2601,13 @@ fprintf(fid, '  (a_pQ_GST IS NOW PORTED — M6 STAGE 7 STEP D, 2026-08-29. The r
 fprintf(fid, '   here, "no GST or tax-rate series exists in the panel (unchanged)", is\n');
 fprintf(fid, '   WITHDRAWN: the state needs no series. See the PORTED block below.)\n');
 fprintf(fid, '  theta_cost  %+.4f  CLOSED (register §5) — nothing to port.\n', pprod('theta_cost'));
-fprintf(fid, '\nimposed (disclosed) -- LEDGER ROW 11.14: the target''s trend half is production''s de-drifted\n');
-fprintf(fid, 'price path, AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100, whose growth is au_piss_au/100 exactly:\n');
+fprintf(fid, '\nestimated -- ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the perceived law of the price target''s growth (dyn_ols, AR(1) with drift);\n');
+fprintf(fid, 'the target is the pure markup over trend ULC. [superseded, row 11.14] the de-drifted path, drift au_piss_au/100 imposed:\n');
 for nm = {'au_pq_o_drift','au_pq_o_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '  C-1114b: max|diff(AU_PQ_O) - au_piss_au/100| on history = %.3e\n', r1114_dev);
+fprintf(fid, '  ROW WP3 (rulings R423/R424, register §1.-1153/-1154): AU_PQ_O = c0 + log AU_W - AU_PROD_LAB, the pure markup over trend ULC; c0 %+.6f (the mean markup over rangeOLS);\n', wp3_c0);   % [superseded] the C-1114b line
+fprintf(fid, '  the perceived law of its growth ESTIMATED: drift %+.6f, AR %+.4f\n', pval('au_pq_o_drift'), pval('au_pq_o_ar_L1'));
 fprintf(fid, '  [superseded] au_price_tar_const (ULC markup, estimated) and au_pq_ulc (ULC elasticity, imposed 1)\n');
 fprintf(fid, '  are RETIRED with the ULC-level target (§1.-73/-75 -> row 11.14).\n');
 fprintf(fid, '\nM2 BELIEF-LAYER PORT (PORT_SPEC_pQ_nm.md) -- PORTED, read from the compiled\n');

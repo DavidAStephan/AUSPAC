@@ -1,0 +1,89 @@
+DF LAND START 11-08 15:51:43 | record blob 43499ef98f28eab3569bea06746c89491458ea5e
+backup /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/df_backup.tgz  32M
+apply_DF: auspac/blocks/prices.mod           10 edits
+apply_DF: auspac/blocks/prices.m             3 edits
+apply_DF: DONE
+---- 15:51:46 LIGHT BATTERY DFL4
+LIGHT DFL4 START 2026-11-08 15:51:46 | joint before 43499ef98f28 | record table copied
+L1 pilot PASS -- joint 7ef189eb39124f38fef60905682413deb7f832c8 (8 min)
+L2 model_facts: FRESH  mod_sha1=7ef189eb39124f38fef60905682413deb7f832c8  generated=2026-11-08T16:00:15  head=cb6400c
+L3 CHECK RC: PASS -- calibration fresh (model md5 953fdc80e4bf = mod_sha1 7ef189eb3912, 2026-11-08 16:04:48): YUP -0.0529469793598, NADD 0.00391696545044; terminal AU_Y_GAP -0.002309 %, AU_U_GAP -0.00236 (20 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.068e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.145e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 15 standing, 1 regained)
+L5 CLASS DIFF3: 15 sign, 159 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 7ef189eb3912 | 56 min
+=== ROW IS4 (programme IS, register §1.-1139): the non-market gap law, ESTIMATED -- OLS, NW(4), 126 obs; beta_c rejected production's 0.12 at t -2.89 ===
+       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).
+prices ROW DF: anchor shares (1a, 3a, 3b, 3c, 4) [0.8107 0.5269 0.2801 0.2603 0.02979]
+=== ROW DF (ruling R427, register §1.-1158): the deflator laws re-estimated on the dd history (df_ols, NW(4) t; constants out of the laws) ===
+  au_pmne_rho              = +0.1134551247680232   <- ESTIMATED (ROW DF, R427: non-energy imports, own lag; NW t 2.38; n 130, 1994Q1..2026Q2)
+  au_pmne_alpha            = +0.07586491753885712   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 0.30; n 130, 1994Q1..2026Q2)
+  au_pmne_sr               = +0.6467061399005236   <- ESTIMATED (ROW DF, R427: the A$ foreign price change; NW t 15.54; n 130, 1994Q1..2026Q2)
+  au_pmne_ecm              = +0.01817323210378996   <- ESTIMATED (ROW DF, R427: EC on the ported target; NW t 2.33; n 130, 1994Q1..2026Q2)
+    (1a) constant -0.9172 (t -2.79), out of the law; residual sd 1.325 %/q
+    (1b) AU_PI_M_E = the A$ fuel price change + the target path, an IDENTITY: on history the slope is 1.0140 (t 177.3), residual sd 0.581 %/q
+  au_alpha_pg              = +0.83116053125   <- CALIBRATED (ROW DF, R427: the non-market VA wage share, ABS 5204 O+P+Q, mean FY1994..FY2025, sd 0.0106; FR-BDF's 0.54 is France's share of government SPENDING)
+  au_pc_rho                = +0.1540164967096893   <- ESTIMATED (ROW DF, R427: consumption deflator, own lag; NW t 2.16; n 130, 1994Q1..2026Q2)
+  au_pc_alpha              = +0.2985515024874228   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 4.34; n 130, 1994Q1..2026Q2)
+  au_pc_sm                 = +0.02058155057653887   <- ESTIMATED (ROW DF, R427: import inflation; NW t 3.61; n 130, 1994Q1..2026Q2)
+  au_pc_en                 = +0.04294441979120738   <- ESTIMATED (ROW DF, R427: CPI energy leg; NW t 4.95; n 130, 1994Q1..2026Q2)
+  au_pc_food               = +0.08903044712568929   <- ESTIMATED (ROW DF, R427: CPI food leg; NW t 3.59; n 130, 1994Q1..2026Q2)
+  au_b_ecm_pc              = +0.05575697313417992   <- ESTIMATED (ROW DF, R427: EC on the IO sector-content target; NW t 4.41; n 130, 1994Q1..2026Q2)
+  au_pc_wn                 = +0.079612   <- DERIVED (ROW DF: IO bridge n_c)
+  au_pc_wdw                = +0.17655   <- DERIVED (ROW DF: IO bridge dw_c)
+  au_pc_wl                 = +0.229063   <- DERIVED (ROW DF: IO bridge leak_c)
+    (3a) constant +0.0947 (t 2.50), out of the law; residual sd 0.237 %/q; au_pc_lvl0 -2.390142 (the new target's launch gap)
+  au_rho_pib               = +0.3171263878511518   <- ESTIMATED (ROW DF, R427: business investment deflator, own lag; NW t 3.51; n 130, 1994Q1..2026Q2)
+  au_alpha_pib             = +0.2495234993135328   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 2.66; n 130, 1994Q1..2026Q2)
+  au_beta_pib_m            = +0.153223876515898   <- ESTIMATED (ROW DF, R427: import inflation; NW t 9.64; n 130, 1994Q1..2026Q2)
+  au_b_ecm_pib             = +0.01191120106865764   <- ESTIMATED (ROW DF, R427: EC on the ported target; NW t 3.30; n 130, 1994Q1..2026Q2)
+    (3b) au_pib_wq stays the PORTED 0.6780 (the IO bridge gives 0.7054; financial.m ROW 2.4b reads the ported weight)
+    (3b) constant -0.4544 (t -4.37), out of the law (the relative-price drift); residual sd 0.488 %/q
+  au_rho_pih               = +0.3181425529779946   <- ESTIMATED (ROW DF, R427: dwelling investment deflator, own lag; imports 0, the EC free in the fit; NW t 1.15; n 130, 1994Q1..2026Q2)
+  au_alpha_pih             = +0.4215209065647242   <- ESTIMATED (ROW DF, R427: market VA inflation; imports 0, the EC free in the fit; NW t 1.41; n 130, 1994Q1..2026Q2)
+  au_beta_pih_m            = +0   <- IMPOSED (ROW DF: the unrestricted estimate -0.0220, t -0.80, is wrong-signed and insignificant)
+  au_b_ecm_pih             = +0.07000000000000001   <- CALIBRATED (ROW DF: unidentified on the history, the unrestricted EC -0.0052, t -0.71; FR-BDF 2019 0.09)
+  au_rho_px                = +0.01202804976175344   <- ESTIMATED (ROW DF, R427: export deflator, own lag; NW t 0.45; n 130, 1994Q1..2026Q2)
+  au_alpha_px              = +0.2097492666945391   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 1.04; n 130, 1994Q1..2026Q2)
+  au_px_sqm                = +0.4553635307577933   <- ESTIMATED (ROW DF, R427: mining VA inflation; NW t 17.75; n 130, 1994Q1..2026Q2)
+  au_px_sm                 = +0.2930689793882874   <- ESTIMATED (ROW DF, R427: import inflation; NW t 6.12; n 130, 1994Q1..2026Q2)
+  au_b_ecm_px              = +0.04107718941013692   <- ESTIMATED (ROW DF, R427: EC on the IO content target; NW t 2.21; n 130, 1994Q1..2026Q2)
+  au_px_wqm                = +0.406014   <- DERIVED (ROW DF: IO bridge mn_x)
+  au_px_wm                 = +0.131705   <- DERIVED (ROW DF: IO bridge leak_x)
+    (4) constant -0.9267 (t -2.26), out of the law; residual sd 1.267 %/q (the oil form's 7.049)
+    anchor shares (1a, 3a, 3b, 3c, 4): [0.8107 0.5269 0.2801 0.2603 0.02979]
+financial ROW RX1: au_s_mom OLS +0.207237 (rho at the ruled 0.775, N 132, Newey-West(4) t +2.82; bar |t| >= 1.96: true) -> shipped +0.207237
+    (auspac history 1995Q3-2026Q1, NW(4): momentum -0.154 t -1.44; ECM -0.0054 t -0.44). With it the law had COMPLEX roots
+---- 16:47:46 the FULL long-run probe and the deflator Tier 0
+LR NEUTRALITY PROBE: WALLS OPEN -- 991 PASS, 2 FAIL, 0 ABSENT arm-regimes over 16 arms x 3 regimes
+  LRROW | LR3 | eps_g | R0 | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.013207 |   -0.019034 |   -0.010952 | FAIL HDEP
+  LRROW | LR3 | eps_g | HY | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.011105 |   -0.018360 |   -0.010664 | FAIL HDEP
+CHECK RP: FAIL -- 144 relative-price rows (48 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 10.528 %; eps_tot_perm/HY/relp_m 10.523 %; eps_tot_perm/MCE/relp_m 10.303 % -- 9 grown or missing
+== res_AU_PQ_NM +0.01 one quarter ==
+  AU_P_QG_L          +0.0381   -0.0074   -0.0008
+  AU_P_QDW_LEVEL     +0.0000   -0.0000   -0.0000   (PTREND family)
+  CPI AU_PQ          +0.0994   -0.0047   -0.0081
+== res_AU_G +0.01 one quarter ==
+  AU_P_QG_L          -0.0615   -0.0110   -0.0011
+  AU_P_QDW_LEVEL     -0.0000   -0.0000   -0.0000   (PTREND family)
+  CPI AU_PQ          -0.0242   -0.0065   -0.0053
+---- 17:11:18 sector probe and the LANDING example set
+SECTOR PROBE: sector_layer_probe | 2026-11-08 17:11:37 | T=200 | model_md5=953fdc80e4bfb2645a247d5751693ef7  === (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200 | CHECK SEC: PASS -- adding-up 3.126e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.507 pp on a permanent terms-of-trade rise; leak farm Q1 other | CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.008 $bn 17:12:23
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS 17:13:03
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS 17:13:36
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS 17:23:35
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS 17:29:32
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS 17:37:54
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS 17:45:55
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS 17:46:24
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS 17:51:33
+  S8 PHASE_OC_EXAMPLE_SCN_R0: report carries 50 disclosure line(s), DISCLOSURES.txt has 60 -- re-run it (run_scenario.sh)
+CHECK SCN (scenario tool): FAIL (10 finding(s))
+DF LAND END 11-08 17:51:35 | blob 7ef189eb39124f38fef60905682413deb7f832c8

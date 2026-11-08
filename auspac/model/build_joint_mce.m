@@ -470,6 +470,20 @@ end
 % ROW 4c-H3: 'hybrid' mode skips the `end;` re-append at :204, which is what terminates the
 % mce file with a newline -- so consumption_joint_hyb.mod ended without one. A NO-OP on the
 % 'mce' path, and C-H8's byte-identity is what says so.
+% ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): in 'mce' mode the price host's FR-BDF anchor term reads its MCE coefficient. The backward-derived au_pq_pitar
+% compensates an expectation that misses a target change; MCE's model-consistent expectation does not miss it, so the backward value
+% double-counts. HY keeps au_pq_pitar. The MCE value is DERIVED, the same homogeneity condition on the m=1 recursion written below:
+% under a permanent rise g in target growth PE_MCE settles at a*g/(1 - beta*(1-a)), so the host passes through L1 + a/(1-beta*(1-a)) of g
+% (1.31 at a 0.05, L1 0.58) and homogeneity needs c = 1 - L1 - a/(1-beta*(1-a)) (NEGATIVE). Clone run 3 measured the zero by interpolation
+% at -0.3048 against this formula's -0.3069 (research/model_build/wage_price/va_price_ulc_scope_2026-11-07/evidence/wp3_clone2/chain.log).
+% au_pq_pitar_mce is read by no R0 equation, so aggregate() drops it from the joint: it is declared and set HERE, as an expression.
+if pac_on && contains(txt2, 'AU_PITAR_DEV*au_pq_pitar/100')
+    assert(numel(strfind(txt2, 'AU_PITAR_DEV*au_pq_pitar/100')) == 1, 'build_joint_mce ROW WP3: the anchor term is not unique');
+    txt2 = strrep(txt2, 'AU_PITAR_DEV*au_pq_pitar/100', 'AU_PITAR_DEV*au_pq_pitar_mce/100');
+    txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_pq_pitar_mce\n')], 'once', 'lineanchors');
+    assert(numel(regexp(txt2, '^model;', 'lineanchors')) == 1, 'build_joint_mce ROW WP3: model; is not unique');
+    txt2 = regexprep(txt2, '^model;', sprintf('au_pq_pitar_mce = 1 - au_pq_pac_L1 - au_ecm_pac_pq/(1 - %.17g*(1 - au_ecm_pac_pq));   // ROW WP3: MCE homogeneity\nmodel;', beta), 'once', 'lineanchors');
+end
 if ~endsWith(txt2, newline), txt2 = [txt2 newline]; end
 fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);
 

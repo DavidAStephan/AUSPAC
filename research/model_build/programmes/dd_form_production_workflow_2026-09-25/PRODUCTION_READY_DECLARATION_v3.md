@@ -1400,3 +1400,33 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Limits, disclosed (59).** The PF gates, the LR probe and the comparator were not run (R418). The dwelling price's quarterly persistence partly reflects its interpolation indicator. φ = 0 is a calibration against an estimate at the 5 % edge.
 
 **Verdict.** This declaration covers programme IS batches A–E, batch E on the light battery's convergence test. It does not cover W3e, or the long-run neutrality rows (D0), which were last measured on ISDL1.
+
+## Amendment 71 (2026-11-08): row WP3 on the LIGHT battery — the market VA price as a markup over trend ULC (rulings R421–R425, §1.-1151..-1156)
+
+**What changed.** The market value-added price error-corrects on a markup over trend unit labour cost (wage per employee over trend productivity), the EMMA / FR-BDF form, at the speed 0.05 of FR-BDF's 2026 update. The wage equation no longer corrects the real wage: the real-wage relation is enforced once, on the price side. Labour demand reads the same markup gap. FR-BDF's inflation-anchor term keeps a permanent change in the inflation target neutral. Its coefficient is derived from the PAC expectation in R0 and HY, and from the m=1 recursion in MCE.
+
+**Evidence.** WPL1 converges in R0, MCE and HY (joint ca072128970c). The full long-run probe passes 989 of 993 rows. The four failures are a slow tail of the government-spending shock, which pass at T=300. A permanent inflation-target change is neutral in all three regimes.
+
+**Limits, disclosed (60).** The form is imposed against the data: the market price and trend ULC are not cointegrated on Australian data, and the wage-side correction the data support is dropped by the ruling. The speed 0.05 is calibrated against the native 0.029. The price level now drifts after a shock: monetary-policy CPI is outside its class band, a cost push passes through wages and back, and an appreciation raises consumption in R0 and HY. The PF gates and the comparator were not run (R418).
+
+**Verdict.** This declaration covers row WP3 on the light battery's convergence test and the full long-run probe. It does not cover W3e. The paper's prices-and-wages prose still describes the earlier form.
+
+## Amendment 72 (2026-11-08): ruling R426 on the LIGHT battery — the dwelling and government deflators follow the market price (§1.-1157)
+
+**What changed.** The dwelling value-added price law is written relative to the market value-added price, with its persistence re-estimated on the relative series (0.591). The government deflator's anchor share reads market value-added inflation instead of the target path. Both now follow the market price level, which drifts since row WP3.
+
+**Evidence.** WPL3 converges in R0, MCE and HY (joint 43499ef98f28). The full long-run probe passes 989 of 993 rows, the same slow government-spending tail as WPL1. Check RP (§1.-1156's open item) is resolved: the dwelling relative price returns exactly on every arm, the government one within 0.03 % on the nominal arms. Against WPL1 one class cell changes sign (a peak-picking switch) and 45 move.
+
+**Limits, disclosed (3, 59, 60).** Every CPI response is about 11 % larger, because the two deflators now carry the market price into CPI: monetary-policy CPI is −0.26 pp, outside its class band and just outside the RBA comparator band. A permanent real shock still moves the government relative price (Baumol). The PF gates and the comparator were not run (R418).
+
+**Verdict.** This declaration covers ruling R426 on the light battery's convergence test and the full long-run probe. It does not cover W3e. The paper's prose on the satellite deflators still describes the earlier form.
+
+## Amendment 73 (2026-11-08): programme DF on the LIGHT battery — the demand and VA deflators re-estimated in FR-BDF form (ruling R427, §1.-1158/-1159)
+
+**What changed.** The import, consumption, business- and dwelling-investment, export and non-market VA deflators keep FR-BDF's template and lose the archived reference's ported coefficients. Each is estimated in the pilot on Australian data. The consumption deflator corrects toward the input-output content of a dollar of consumption, which includes dwellings and non-market output. The export deflator corrects toward the input-output content of a dollar of exports, which puts the mining VA price in place of the oil price. The energy import price is the A$ fuel price. The non-market wage elasticity is Australia's non-market wage share, 0.831.
+
+**Evidence.** DFL4 converges in R0, MCE and HY (joint 7ef189eb3912). The full long-run probe passes 991 of 993 rows; the two failures are the slow government-spending tail.
+
+**Limits, disclosed (3, 11, 60, 61).** Every CPI response is about 30 % smaller than on WPL3: monetary-policy CPI is back inside the RBA band and the fiscal response inside its class band, while the appreciation response remains outside its class band by less. The dwelling-investment error correction is calibrated because the data do not identify it. The business-investment target weight stays the ported 0.678. No farm VA deflator is built. The government relative price now rises more under a permanent real shock (Baumol). The PF gates and the comparator were not run (R418).
+
+**Verdict.** This declaration covers programme DF on the light battery's convergence test and the full long-run probe. It does not cover W3e. The paper's prose on the deflators still describes the ported laws.

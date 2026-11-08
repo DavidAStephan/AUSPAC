@@ -16,6 +16,7 @@ varexo
 	AU_PI_M
 	AU_PI_Q_DW
 	AU_POP_L
+	AU_PQ_NM_CYC
 	AU_P_QDW_LEVEL
 	AU_QM_GAP
 	AU_S_GAP

@@ -305,6 +305,8 @@ AU_PI_AU_NONTRAD
 
 varexo
 AU_PITAR_DEV   // ROW N3.1: the inflation target's deviation from au_pi_ss, %/q -- IDENTICALLY ZERO in history and on every baseline
+AU_PTREND_L    // ROW DF (ruling R427, register §1.-1158): the trend price level (simulation/identities owns it), a FOREIGN READ for the export target's mining leg
+AU_P_QDW_LEVEL // ROW DF (ruling R427, register §1.-1158): the dwelling VA price level (dwelling owns it), a FOREIGN READ for the consumption target's dwelling leg
 // ⭑⭑ PHASE B. res_AU_E_L is production's OWN eps_e_lvl (au_pac.mod:2623) under AUSPAC's
 // residual naming. AU_S_BAR and AU_PCM_F_L are FOREIGN READS declared exogenous HERE so this
 // block compiles standalone (trap 35/41); financial.m owns the first and mining.m the second,
@@ -458,6 +460,15 @@ au_pc_en
 au_pc_food
 au_b_ecm_pc
 au_pc_lvl0
+au_pc_alpha    // ROW DF (ruling R427, register §1.-1158): consumption deflator, market VA inflation (ESTIMATED)
+au_pc_sm       // ROW DF (ruling R427, register §1.-1158): consumption deflator, import inflation (ESTIMATED)
+au_pc_wn       // ROW DF (ruling R427, register §1.-1158): consumption target, non-market VA content (IO bridge n_c)
+au_pc_wdw      // ROW DF (ruling R427, register §1.-1158): consumption target, dwellings VA content (IO bridge dw_c)
+au_pc_wl       // ROW DF (ruling R427, register §1.-1158): consumption target, imports + net product taxes (IO bridge leak_c)
+au_px_wqm      // ROW DF (ruling R427, register §1.-1158): export target, mining VA content (IO bridge mn_x)
+au_px_wm       // ROW DF (ruling R427, register §1.-1158): export target, imports + net product taxes (IO bridge leak_x)
+au_px_sqm      // ROW DF (ruling R427, register §1.-1158): export deflator, mining VA inflation (ESTIMATED)
+au_px_sm       // ROW DF (ruling R427, register §1.-1158): export deflator, import inflation (ESTIMATED)
 // ⭑ STAGE 1 (the mining VA deflator): rho_pQm / alpha_pQm / alpha_pQm1, au_pac.mod:2453.
 // ⚠⚠ RENAMED, AND NOT FOR TIDINESS: production's OWN `alpha_pQm` is a SUBSTRING of its OWN
 // `alpha_pQm1`, so a verbatim port would leave the second coefficient unreachable under
@@ -483,6 +494,8 @@ au_cpi_w_food au_cpi_w_en au_cpi_w_rent
 au_delta_trad_pm au_delta_trad_pcom au_delta_trad_s au_cpi_trad_w
 au_pq_o_drift
 au_pq_o_ar_L1
+au_pq_c0   // ROW WP3 (rulings R423/R424, register §1.-1153/-1154)
+au_pq_pitar   // ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the FR-BDF anchor term's coefficient, DERIVED in prices.m
 // production's var_pi_w_gap (aux_pQ_nm.mod:203-204) replaces the bare AR(1) au_piw_ar_L1.
 au_piw_rho
 au_piw_pi
@@ -592,8 +605,10 @@ au_m9b_lvl
 @{pac_params[el]} = @{pac_vals[el]};
 @#endfor
 
-au_pq_o_drift      = 0.00625;   // ROW 11.14: IMPOSED = au_piss_au/100 in prices.m (the CYC identity)
-au_pq_o_ar_L1      = 0.0;       // ROW 11.14: IMPOSED = 0, same identity
+au_pq_o_drift      = 0.00625;   // ROW WP3 (rulings R423/R424, register §1.-1153/-1154): ESTIMATED again in prices.m [superseded: IMPOSED = au_piss_au/100, the CYC identity]
+au_pq_o_ar_L1      = 0.0;       // ROW WP3 (rulings R423/R424, register §1.-1153/-1154): ESTIMATED again in prices.m [superseded: IMPOSED = 0]
+au_pq_c0           = 7.76;      // ROW WP3 (rulings R423/R424, register §1.-1153/-1154): SET by prices.m, the mean markup over the OLS range
+au_pq_pitar        = 0;         // ROW WP3 (rulings R423/R424, register §1.-1153/-1154): SET by prices.m after the final mint (dynamic homogeneity in the inflation target)
 // M2: production's own belief laws replace the five diagonal AR(1) speeds that stood here.
 // Placeholders only -- prices.m SETS every one, from the compiled model where it exists and from
 // the READ-ONLY companion (with a self-asserting guard) where production never compiled it.
@@ -627,6 +642,16 @@ au_pc_en      = 0.0426;   // R381: ESTIMATED, HFCE IPD history ex-2020-21, t 6.3
 au_pc_food    = 0.0801;   // R381: ESTIMATED, HFCE IPD history ex-2020-21, t 3.27 (pc_hfce_tier0.m)
 au_b_ecm_pc   = 0.03;   // ROW N3.3: = b_ECM_pc, READ by prices.m (PQ1-E)
 au_pc_lvl0    = 0;      // ROW N3.3: the level gap's LAUNCH value, a DECLARED NORMALISATION written by prices.m from its own series
+// ROW DF (ruling R427, register §1.-1158): placeholders at the Tier 0 values (evidence/df_tier0.txt); prices.m's DF section ESTIMATES / reads each one and sets it.
+au_pc_alpha   = 0.297;
+au_pc_sm      = 0.021;
+au_pc_wn      = 0.079612;
+au_pc_wdw     = 0.176550;
+au_pc_wl      = 0.229063;
+au_px_wqm     = 0.406014;
+au_px_wm      = 0.131705;
+au_px_sqm     = 0.456;
+au_px_sm      = 0.289;
 
 // M6 STAGE 8 ITEM C placeholders — prices.m overwrites every one from the compiled model.
 // ⛔ THE NAME IS au_piss_au AND NOT au_pi_ss_au, AND CHECK D IS WHY. fiscal.mod already
@@ -839,6 +864,7 @@ end;
 model;
 
   // Perceived law of the trending desired price level: AR(1) in growth.
+  // ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): AU_PQ_O is the markup over trend ULC again, so this AR(1) is ESTIMATED (prices.m). [superseded, row 11.14:]
   // ⭐ ROW 11.14 (2026-09-13): AU_PQ_O is now log(AU_PQ_NM) - AU_PQ_NM_CYC/100, whose growth is
   // au_piss_au/100 EXACTLY (AU_PQ_NM_CYC's own law), so this law holds with drift = au_piss_au/100 and
   // AR = 0 and NO residual variance -- the two are IMPOSED in prices.m and the identity is asserted there.
@@ -1014,6 +1040,9 @@ model;
   // lines "+ au_pq_ulc_sr*diff(log(AU_COE/AU_YER)) - au_pq_ulc_sr*AU_PIBAR/100" netted REALISED
   // productivity (B §A.1.1). The coefficient is unchanged (PORTED gamma_ulc_nm).
   + au_pq_ulc_sr*AU_PIW_GAP/100
+  // ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): FR-BDF's inflation-anchor term (wp736 eq 44, (1-b1-omega)*pibar). DERIVED in prices.m so that a permanent
+  // inflation-target change leaves a zero steady-state target gap: c = 1 - L1 - GN - h(target growth) - 100*h(AU_PIBAR), both PAC components.
+  + au_pq_pitar*AU_PITAR_DEV/100
   // ⭐ LADDER ROW 2.1 (2026-09-03, PREREG_2_1_PI_M_THETA_RER_JOINT.md): production's
   // theta_rer*(pcm_aud_level(-1) - pQ_level_nm_cyc(-1)) at :2211, theta_rer = 0.0067 LIVE. A
   // FOLD because a PAC additive term takes only <one parameter>*<one variable> (§8.7; the grammar
@@ -1056,7 +1085,13 @@ model;
   // prices through the host's short-run leg au_pq_ulc_sr*AU_PIW_GAP -- exactly where production puts it.
   // /100 is the PERCENT -> LOG-LEVEL bridge on AU_PQ_NM_CYC, visible. RESIDUAL-FREE on history (prices.m).
   [name='AU_PRICE_TARGET', rename='AU_PQ_tmp->AU_PQ_O']
-  AU_PQ_tmp = log(AU_PQ_NM) - AU_PQ_NM_CYC/100 + res_AU_PQ_O;
+  // ⭐ ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the desired price is a MARKUP OVER TREND UNIT LABOUR COST (the labour FOC at a constant markup; EMMA eq 6,
+  // FR-BDF wp736 eq 38 on a balanced growth path): unit elasticity imposed, c0 the mean markup. The CES K/E term is NOT carried (R424: with it,
+  // labour demand and the price side disagreed on the real wage, WP2). IMPOSED against WP1's data (not cointegrated there; the price EC
+  // insignificant), R423, disclosed. [superseded 2026-11-07, ROW WP3] log(AU_PQ_NM) - AU_PQ_NM_CYC/100 + res (the own trend path, row 11.14).
+  // The CURRENT wage and trend productivity (the timing fix after the second clone run: with W(-1) inside a target the host already reads
+  // at (-1), a permanent inflation rise left the real wage +0.22 %, one quarter of inflation; FR-BDF eq 38 dates the ULC at t).
+  AU_PQ_tmp = au_pq_c0 + log(AU_W) - AU_PROD_LAB + res_AU_PQ_O;
 
   // ======================================================================
   // ⭑⭑⭑ PQ1 -- THE CPI, DOWNSTREAM OF THE VA DEFLATOR. Production's pi_c, au_pac.mod:3063:
@@ -1222,10 +1257,10 @@ model;
   // (build_dbase.m has one deflator note and it is about the missing VA deflator), so the
   // history is GENERATED BY THIS LAW with its residual identically zero -- the
   // AU_TAU_GST_GAP / res_pq_taugst idiom above, disclosed at the point of construction.
-  // ⚠ RV2.6: au_alpha_pib sits in the PIBAR weight below with no matching 100*diff(log(AU_PQ_NM)) leg (cf. AU_PI_IH): harmless at the compiled 0,
-  // but a non-zero value would break nominal homogeneity -- add the leg before ever setting it.
+  // [superseded 2026-11-08, ROW DF (ruling R427, register §1.-1158)] RV2.6: au_alpha_pib sat in the PIBAR weight with no matching VA leg (harmless at the compiled 0).
+  // ⭐ ROW DF (ruling R427, register §1.-1158): the VA leg is written (FR-BDF 2026 carries it, 0.151); au_alpha_pib ESTIMATED on the dd history (prices.m DF section).
   [name='AU_PI_IB']
-  AU_PI_IB = au_rho_pib*AU_PI_IB(-1) + au_beta_pib_m*AU_PI_M
+  AU_PI_IB = au_rho_pib*AU_PI_IB(-1) + au_beta_pib_m*AU_PI_M + au_alpha_pib*100*diff(log(AU_PQ_NM))
            + (1 - au_rho_pib - au_alpha_pib - au_beta_pib_m)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, the target omega*P_QNM + (1-omega)*(P_M + S) against P_IB + S
            + au_b_ecm_pib*(AU_P_IB_STAR_L(-1) - au_pib_wq*AU_P_STAR_L(-1) - AU_P_IB_L(-1))
@@ -1279,14 +1314,21 @@ model;
   // prices.mod [E]/[F]) -- so p_X_star_level is SUBST. ⛔ INERT BY DESIGN: no equation outside [X]
   // reads any of the three (production's readers are the nominal overlay's reporting identities).
   // au_pac.mod:3075  p_X_star_level = pQ_level_nm + (1 - w_px_va)*(p_oil_aud_level - pQ_level_nm_cyc)
+  // ⭐ ROW DF (ruling R427, register §1.-1158): FR-BDF's IAD form -- the export price's target is the IO content of a dollar of exports at each producer's price: mining VA
+  // (au_px_wqm, at its FULL level AU_P_QM_L + AU_PTREND_L), imports + net product taxes (au_px_wm, the full import level AU_P_M_L + AU_P_STAR_L),
+  // the rest (market, non-market, dwellings, farm) at the market VA price. Homogeneous by construction.
+  // [superseded 2026-11-08, ROW DF (ruling R427, register §1.-1158)] AU_P_X_STAR_L = AU_P_QNM_L + (1 - au_px_wva)*(AU_P_OIL_AUD_L - AU_PQ_NM_CYC) (0.68 on A$ oil; short-run R2 0.28).
   [name='AU_P_X_STAR_L']
-  AU_P_X_STAR_L = AU_P_QNM_L + (1 - au_px_wva)*(AU_P_OIL_AUD_L - AU_PQ_NM_CYC);
+  AU_P_X_STAR_L = AU_P_QNM_L + au_px_wqm*(AU_P_QM_L + AU_PTREND_L - AU_P_QNM_L) + au_px_wm*(AU_P_M_L + AU_P_STAR_L - AU_P_QNM_L);
   // au_pac.mod:3081
   [name='AU_PI_X']
+  // ⭐ ROW DF (ruling R427, register §1.-1158): the short run on mining VA inflation (full: AU_PI_Q_M is detrended) and import inflation; every coefficient ESTIMATED.
+  // [superseded 2026-11-08, ROW DF (ruling R427, register §1.-1158)] + au_b_sr_px*(AU_P_OIL_AUD_L - AU_P_OIL_AUD_L(-1)), the A$ oil change.
   AU_PI_X = au_rho_px*AU_PI_X(-1)
           + au_alpha_px*100*diff(log(AU_PQ_NM))
-          + (1 - au_rho_px - au_alpha_px)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
-          + au_b_sr_px*(AU_P_OIL_AUD_L - AU_P_OIL_AUD_L(-1))
+          + au_px_sqm*(AU_PI_Q_M + au_piss_au + AU_PITAR_DEV)
+          + au_px_sm*AU_PI_M
+          + (1 - au_rho_px - au_alpha_px - au_px_sqm - au_px_sm)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
   // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels, the target is actual P_QNM plus a commodity leg
           + au_b_ecm_px*(AU_P_X_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_X_L(-1))
           + res_AU_PI_X;
@@ -1568,12 +1610,12 @@ model;
   // au_pac.mod:3052  pi_m_e.  Same five-leg shape as AU_PI_M_NE, with the short-run
   // pass-through on fuel-in-AUD rather than the commodity basket.
   [name='AU_PI_M_E']
-  AU_PI_M_E = au_pme_rho*AU_PI_M_E(-1)
-            + au_pme_alpha*(100*diff(log(AU_PQ_NM)))
-            + (1 - au_pme_rho - au_pme_alpha)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
-            + au_pme_sr*(AU_P_FUEL_AUD_L - AU_P_FUEL_AUD_L(-1))
-  // ROW PC0-prime (register 1.-564): the EC compares ACTUAL levels
-            + au_pme_ecm*(AU_P_M_E_STAR_L(-1) - AU_P_STAR_L(-1) - AU_P_M_E_L(-1))
+  // ⭐ ROW DF (ruling R427, register §1.-1158): AN IDENTITY. The energy import price IS the A$ fuel price: on history both are the ABS 6457 SITC-3 mineral fuels import price
+  // (build_foreign_prices_q.py builds AU_P_FUEL_AUD_L's real US$ leg from it; a fit of one on the other: pass-through 1.02, t 184). AU_P_FUEL_AUD_L
+  // is a level net of the trend path (AU_PQ_NM_CYC's convention), so the full inflation adds the target path back. res_AU_PI_M_E carries the
+  // history's conversion gap (US CPI against the domestic cyclical price). [superseded 2026-11-08, ROW DF (ruling R427, register §1.-1158)] the five-leg EC law on the
+  // reference's placeholder coefficients au_pme_rho 0.1, au_pme_alpha 0.05, au_pme_sr 0.8, au_pme_ecm 0.1 (they stay declared for the history code).
+  AU_PI_M_E = (AU_P_FUEL_AUD_L - AU_P_FUEL_AUD_L(-1)) + au_piss_au + AU_PITAR_DEV
             + res_AU_PI_M_E;
 
   // au_pac.mod:3049  p_M_e_level = p_M_e_level(-1) + (pi_m_e - pibar_au) + pi_ss_au.
@@ -1707,26 +1749,32 @@ model;
   // The star level is the integral of THIS equation's own rate law (composite AU_P_M_L, as AU_PI_M is read above); au_pc_lvl0 is the
   // gap's launch value, so the leg is zero at launch.
   [name='AU_PI_C']
+  // ⭐ ROW DF (ruling R427, register §1.-1158): FR-BDF's form (wp736 eq 80; the 2026 update eq 51) -- an anchor share on the target path, market VA and import inflation, the
+  // energy and food legs (R381) and the GST gap, and the level EC on the IO SECTOR-CONTENT target: a dollar of consumption at the market VA price
+  // (1 - wn - wdw - wl), the non-market VA price (au_pc_wn), the dwelling VA price (au_pc_wdw; rents are 22 % of consumption) and the import level
+  // (au_pc_wl), all FULL levels; au_pc_lvl0 zeroes the gap at launch (ROW N3.3). rho, alpha, sm, en, food and the EC ESTIMATED (prices.m DF);
+  // au_pc_gst stays ported (its estimate is insignificant). [superseded 2026-11-08, ROW DF (ruling R427, register §1.-1158)] the partial-adjustment form au_pc_rho*AU_PI_C(-1)
+  // + (1-au_pc_rho)*((1-au_pc_omega)*(au_pc_w_nm*piQ + au_pc_w_nmk*AU_PI_G) + au_pc_omega*AU_PI_M), the EC on (1-omega)*P_QNM + omega*P_M, the
+  // energy and food legs quasi-differenced at au_pc_rho (au_pc_omega, au_pc_w_nm, au_pc_w_nmk stay declared for the history code).
   AU_PI_C = au_pc_rho*AU_PI_C(-1)
-          + (1 - au_pc_rho)*( (1 - au_pc_omega)*( au_pc_w_nm*100*diff(log(AU_PQ_NM))
-                                                + au_pc_w_nmk*AU_PI_G )
-                              + au_pc_omega*AU_PI_M )
+          + au_pc_alpha*100*diff(log(AU_PQ_NM))
+          + au_pc_sm*AU_PI_M
+          + (1 - au_pc_rho - au_pc_alpha - au_pc_sm)*(au_piss_au + AU_PITAR_DEV)
           + au_pc_gst*AU_TAU_GST_GAP
-  // ROW PC0-prime (register 1.-564): the CPI-level EC compares ACTUAL levels, (1-omega)*P_QNM + omega*(P_M + S) - (P_C + S)
-          + au_b_ecm_pc*( (1 - au_pc_omega)*AU_P_QNM_L(-1) + au_pc_omega*AU_P_M_L(-1) - AU_P_C_L(-1)
-                          - (1 - au_pc_omega)*AU_P_STAR_L(-1) - au_pc_lvl0 )
-  // ⭐ R381 (register §1.-1079): the TRUE HFCE deflator -- energy and food legs, quasi-differenced at au_pc_rho so the level moves au_pc_en x the
-  // energy level (estimated on the HFCE IPD history ex-2020-21, pc_hfce_tier0.m); the CPI core below subtracts them.
-          + au_pc_en*(AU_PI_AU_EN - AU_PIBAR) - au_pc_en*au_pc_rho*(AU_PI_AU_EN(-1) - AU_PIBAR(-1))
-          + au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR) - au_pc_food*au_pc_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR(-1))
+          + au_b_ecm_pc*( (1 - au_pc_wn - au_pc_wdw - au_pc_wl)*AU_P_QNM_L(-1) + au_pc_wn*(AU_P_QG_L(-1) + AU_P_STAR_L(-1))
+                          + au_pc_wdw*(AU_P_QDW_LEVEL(-1) + AU_PTREND_L(-1)) + au_pc_wl*(AU_P_M_L(-1) + AU_P_STAR_L(-1))
+                          - AU_P_C_L(-1) - AU_P_STAR_L(-1) - au_pc_lvl0 )
+          + au_pc_en*(AU_PI_AU_EN - AU_PIBAR)
+          + au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR)
           + res_AU_PI_C;
 
   // au_pac.mod:3314 -- pi_au_core = pi_c + eps_pi. A pure identity plus production's own shock.
   [name='AU_PI_AU_CORE']
   // R381: the CPI core is the consumption deflator LESS its energy and food legs (the CPI carries its own energy and food components)
+  // ROW DF (ruling R427, register §1.-1158): the legs are no longer quasi-differenced (the consumption law above). [superseded 2026-11-08] + au_pc_en*au_pc_rho*(...)(-1) terms.
   AU_PI_AU_CORE = AU_PI_C
-          - au_pc_en*(AU_PI_AU_EN - AU_PIBAR) + au_pc_en*au_pc_rho*(AU_PI_AU_EN(-1) - AU_PIBAR(-1))
-          - au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR) + au_pc_food*au_pc_rho*(AU_PI_AU_FOOD(-1) - AU_PIBAR(-1))
+          - au_pc_en*(AU_PI_AU_EN - AU_PIBAR)
+          - au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR)
           + res_AU_PI_AU_CORE;
 
   // au_pac.mod:2293 -- the CPI as a structural aggregate. RESIDUAL-FREE, as production's is.
@@ -1888,7 +1936,10 @@ model;
   [name='AU_PI_G']
   AU_PI_G = au_rho_pg*AU_PI_G(-1)
           + au_alpha_pg*(AU_PI_W_NMK - au_prod_pub)
-          + (1 - au_rho_pg - au_alpha_pg)*(au_piss_au + AU_PITAR_DEV)   // ROW PT1 (R398, §1.-1105): reads the target path, not the belief AU_PIBAR; a belief shock has no cost behind it
+          // ⭐ ROW R426 (ruling R426, register §1.-1157): the anchor share reads MARKET VA INFLATION, so the non-market price follows the market price level one for one (row WP3
+          // made that level drift; with the target here it followed only the wage share alpha). A cost, not a belief, so PT1's reason holds.
+          // [superseded 2026-11-08, R426] (1 - au_rho_pg - au_alpha_pg)*(au_piss_au + AU_PITAR_DEV), ROW PT1 (R398, §1.-1105): the target path.
+          + (1 - au_rho_pg - au_alpha_pg)*100*diff(log(AU_PQ_NM))
           + res_AU_PI_G;
 
   // [G3] au_pac.mod:2117  p_Qg_level = p_Qg_level(-1) + (pi_g - pibar_au) + pi_ss_au.

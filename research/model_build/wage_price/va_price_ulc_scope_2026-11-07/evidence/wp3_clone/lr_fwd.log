@@ -1,0 +1,71 @@
+==============================================================================
+MINI BATTERY 'WPC1F'  —  2026-11-07 20:50:03
+  arms : eps_pibar_perm
+  regimes: MCE,HY   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 6456dc633ee3 (git blob hash, as the probe stamps it)
+  swap : total = 6144.00M  used = 4587.88M  free = 1556.12M  (encrypted)
+==============================================================================
+
+== MINI 'WPC1F': 422 s wall clock ==
+
+-- solve --
+R0 solved (19 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 2.495e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (289 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 2.053e-14 : true
+HY solved (413 s)
+
+-- verdicts per regime (wall rows only) --
+  R0      2 FAIL HDEP   21 PASS 
+  MCE    19 FAIL HDEP    2 FAIL MOVING HDEP    2 PASS 
+  HY      2 FAIL HDEP   21 PASS 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   MCE   eps_pibar_perm   real_wage               Q(T/2)   -1.387319  Q(T-40)   -1.389366  Q(T)   -1.323811    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_RW_L                 Q(T/2)   -1.650417  Q(T-40)   -1.652572  Q(T)   -1.585826    FAIL MOVING HDEP
+
+-- FAIL rows --
+   R0    eps_pibar_perm   AU_HH_COR               req  +0.000000  tol 0.050000   Q(T)   +0.053864    FAIL HDEP
+   R0    eps_pibar_perm   real_wage               req  +0.000000  tol 0.050000   Q(T)   +0.218765    FAIL HDEP
+   MCE   eps_pibar_perm   AU_YSTAR_L              req  +0.000000  tol 0.050000   Q(T)   -0.072346    FAIL HDEP
+   MCE   eps_pibar_perm   AU_YER                  req  +0.000000  tol 0.050000   Q(T)   -0.853116    FAIL HDEP
+   MCE   eps_pibar_perm   AU_N                    req  +0.000000  tol 0.050000   Q(T)   +0.248364    FAIL HDEP
+   MCE   eps_pibar_perm   AU_K                    req  +0.000000  tol 0.050000   Q(T)   -0.215700    FAIL HDEP
+   MCE   eps_pibar_perm   AU_KB_NM                req  +0.000000  tol 0.050000   Q(T)   -0.219262    FAIL HDEP
+   MCE   eps_pibar_perm   AU_HH_COR               req  +0.000000  tol 0.050000   Q(T)   -2.012089    FAIL HDEP
+   MCE   eps_pibar_perm   AU_IB                   req  +0.000000  tol 0.050000   Q(T)   -0.244621    FAIL HDEP
+   MCE   eps_pibar_perm   AU_IH                   req  +0.000000  tol 0.050000   Q(T)   -0.128760    FAIL HDEP
+   MCE   eps_pibar_perm   AU_M                    req  +0.000000  tol 0.050000   Q(T)   -1.352350    FAIL HDEP
+   MCE   eps_pibar_perm   AU_G                    req  +0.000000  tol 0.050000   Q(T)   -0.073644    FAIL HDEP
+   MCE   eps_pibar_perm   AU_IG                   req  +0.000000  tol 0.050000   Q(T)   -0.072539    FAIL HDEP
+   MCE   eps_pibar_perm   AU_Q_NMK_L              req  +0.000000  tol 0.050000   Q(T)   -0.594476    FAIL HDEP
+   MCE   eps_pibar_perm   real_wage               req  +0.000000  tol 0.050000   Q(T)   -1.323811    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -1.585826    FAIL MOVING HDEP
+   MCE   eps_pibar_perm   RER                     req  +0.000000  tol 0.050000   Q(T)   -0.461497    FAIL HDEP
+   MCE   eps_pibar_perm   AU_U_GAP                req  +0.000000  tol 0.050000   Q(T)   -0.161168    FAIL HDEP
+   MCE   eps_pibar_perm   AU_U                    req  +0.000000  tol 0.050000   Q(T)   -0.161168    FAIL HDEP
+   MCE   eps_pibar_perm   AU_Y_GAP                req  +0.000000  tol 0.050000   Q(T)   -0.780770    FAIL HDEP
+   MCE   eps_pibar_perm   AU_YHAT_NM_DEM          req  +0.000000  tol 0.050000   Q(T)   -0.551830    FAIL HDEP
+   MCE   eps_pibar_perm   real_policy_rate        req  +0.000000  tol 0.050000   Q(T)   +0.239523    FAIL HDEP
+   MCE   eps_pibar_perm   AU_I_AU                 req  +1.000000  tol 0.050000   Q(T)   +1.264428    FAIL HDEP
+   HY    eps_pibar_perm   AU_HH_COR               req  +0.000000  tol 0.050000   Q(T)   +0.052455    FAIL HDEP
+   HY    eps_pibar_perm   real_wage               req  +0.000000  tol 0.050000   Q(T)   +0.227228    FAIL HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 44 PASS, 25 FAIL, 0 ABSENT arm-regimes over 1 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [11-07 20:57] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (114 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_pibar_perm'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_WPC1F_20261107_205003.log

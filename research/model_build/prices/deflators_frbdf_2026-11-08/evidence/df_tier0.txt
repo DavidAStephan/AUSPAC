@@ -1,0 +1,131 @@
+DF TIER 0 | 1994Q1..2026Q1 | pibar 0.6250 %/q | dbase auspac/data/dbase_updated.mat | IO: data/io_bridge_coefficients.csv
+
+======================================================================================================================
+1a NON-ENERGY IMPORT PRICE  (MNE)  sample 1994Q1..2026Q1
+======================================================================================================================
+  FR-BDF: p* = 0.56 pQ + 0.44 pCM (+ emerging-market weight); SR pi_CM 0.21, lag 0.36, lam -0.07. AUSPAC target weight on pCM = 1 - au_pmne_w.
+  LR-free : b_CM +1.390  (domestic VA -0.390)  R2 0.828  n 129  EG ADF -2.47 (5 % -3.77)
+  LR-port : b_CM 0.560  (domestic VA 0.440)  EG ADF -2.41 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-port: rho +0.117 (t +2.43)  a_Q +0.098 (t +0.39)  s_CM +0.650 (t +15.98)  lam -0.017 (t -2.25)  const -0.283 (t -2.12)  | R2 0.78 sd 1.310 n 129
+  SR on LR-free: rho +0.110 (t +2.09)  a_Q +0.096 (t +0.35)  s_CM +0.663 (t +14.98)  lam -0.022 (t -1.55)  const -0.290 (t -2.06)  | R2 0.77 sd 1.330 n 128
+  ported short run: rho 0.223 a_Q 0.0568 s_CM 0.5494 lam 0.0255
+
+======================================================================================================================
+1b ENERGY IMPORT PRICE  (ME)  sample 1994Q1..2026Q1
+======================================================================================================================
+  FR-BDF: p* = 0.18 pQ + 0.82 (oil - usd); SR d(oil-usd) 0.55, lam -0.65. AUSPAC: fuel in A$ (6457 SITC-3 overlay = the history).
+  LR-free : b_FUEL +1.021  (domestic VA -0.021)  R2 0.996  n 129  EG ADF -1.77 (5 % -3.77)
+  LR-port : b_FUEL 0.800  (domestic VA 0.200)  EG ADF -2.43 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-port: rho +0.001 (t +0.34)  a_Q -0.612 (t -5.82)  s_FUEL +1.019 (t +183.77)  lam +0.003 (t +0.45)  const +0.052 (t +1.09)  | R2 1.00 sd 0.484 n 129
+  SR on LR-free: rho +0.001 (t +0.40)  a_Q -0.579 (t -5.39)  s_FUEL +1.018 (t +186.66)  lam -0.014 (t -0.77)  const +0.050 (t +1.05)  | R2 1.00 sd 0.485 n 128
+  ported short run: rho 0.100 a_Q 0.0500 s_FUEL 0.8000 lam 0.1000
+
+======================================================================================================================
+3a CONSUMPTION DEFLATOR  (C)  sample 1994Q1..2026Q1
+======================================================================================================================
+  FR-BDF 2026: p* = 0.78 pQ + 0.22 pM; SR 0.385 piQ + 0.224 piQ(-1) + 0.061 dpMHNRJ + 0.023 d(PEN/Pbar), lam -0.072. x0 = GST gap. s_ENd = FR-BDF absolute energy change.
+  LR-free : b_M +0.088  (domestic VA +0.912)  R2 0.630  n 129  EG ADF -2.45 (5 % -3.77)
+  LR-IO   : b_M 0.229  (domestic VA 0.771)  EG ADF -2.73 (5 % -3.37; weights imposed, 1 regressor)
+  LR-port : b_M 0.216  (domestic VA 0.784)  EG ADF -2.79 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.244 (t +2.29)  a_Q +0.369 (t +3.89)  s_M +0.017 (t +2.11)  s_ENd +0.354 (t +4.23)  lam -0.014 (t -1.78)  x0 -11.285 (t -0.83)  const -0.012 (t -0.45)  | R2 0.50 sd 0.285 n 129
+      lam vs the ported EC 0.0300 (lam = -EC: the model multiplies target minus level): t +2.05
+  SR on LR-port: rho +0.243 (t +2.29)  a_Q +0.369 (t +3.90)  s_M +0.017 (t +2.12)  s_ENd +0.354 (t +4.24)  lam -0.015 (t -1.84)  x0 -11.068 (t -0.83)  const -0.012 (t -0.45)  | R2 0.50 sd 0.285 n 129
+  SR on LR-free: rho +0.232 (t +2.48)  a_Q +0.367 (t +4.15)  s_M +0.016 (t +2.13)  s_ENd +0.346 (t +4.04)  lam -0.043 (t -2.73)  x0 -2.087 (t -0.16)  const -0.012 (t -0.43)  | R2 0.51 sd 0.284 n 128
+  ported short run: partial adjustment rho 0.661, (1-rho)*[(1-om)(0.848 piQ + 0.152 piG) + om piM], om 0.2162, lam 0.0300, en 0.0426, gst 0.050
+
+======================================================================================================================
+3a' CONSUMPTION DEFLATOR, the IO sector contents (non-market, dwellings, imports+taxes; market the rest)  (C)  sample 1994Q1..2026Q1
+======================================================================================================================
+  IO per $ of consumption: non-market 0.080, dwellings 0.177, imports+taxes 0.229 (farm 0.019 and mining 0.010 on pQ).
+  LR-free : b_QG +0.511  b_QDW -0.092  b_M +0.179  (domestic VA +0.403)  R2 0.840  n 129  EG ADF -4.41 (5 % -4.40)
+  LR-IO   : b_QG 0.080  b_QDW 0.177  b_M 0.229  (domestic VA 0.515)  EG ADF -2.86 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.167 (t +2.26)  a_Q +0.415 (t +4.45)  s_QG -0.065 (t -1.95)  s_QDW +0.046 (t +0.84)  s_M +0.018 (t +2.32)  s_ENd +0.392 (t +5.34)  lam -0.059 (t -4.78)  x0 +1.549 (t +0.11)  const -0.021 (t -0.55)  | R2 0.57 sd 0.265 n 129
+      lam vs the ported EC 0.0300 (lam = -EC: the model multiplies target minus level): t -2.34
+  SR on LR-free: rho +0.158 (t +2.08)  a_Q +0.382 (t +4.35)  s_QG -0.029 (t -0.83)  s_QDW +0.007 (t +0.13)  s_M +0.022 (t +2.87)  s_ENd +0.356 (t +4.50)  lam -0.139 (t -4.53)  x0 +4.385 (t +0.36)  const -0.011 (t -0.31)  | R2 0.58 sd 0.260 n 128
+
+======================================================================================================================
+3a'' CONSUMPTION DEFLATOR, IO sector contents, the MODEL's regressors (CPI energy and food, GST gap)  (C)  sample 1994Q1..2026Q1
+======================================================================================================================
+  The build candidate: s_EN, s_FOOD on (pi_k - AU_PIBAR) as the live law reads them; the non-market and dwelling short-run legs (insignificant in 3a') dropped.
+  LR-free : b_QG +0.511  b_QDW -0.092  b_M +0.179  (domestic VA +0.403)  R2 0.840  n 129  EG ADF -4.41 (5 % -4.40)
+  LR-IO   : b_QG 0.080  b_QDW 0.177  b_M 0.229  (domestic VA 0.515)  EG ADF -2.86 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.153 (t +2.30)  a_Q +0.297 (t +4.22)  s_M +0.021 (t +3.48)  s_EN +0.043 (t +4.89)  s_FOOD +0.089 (t +3.41)  lam -0.056 (t -4.86)  x0 +2.380 (t +0.22)  const -0.033 (t -1.50)  | R2 0.65 sd 0.237 n 129
+      lam vs the ported EC 0.0300 (lam = -EC: the model multiplies target minus level): t -2.27
+  SR on LR-free: rho +0.142 (t +1.93)  a_Q +0.294 (t +4.46)  s_M +0.025 (t +3.91)  s_EN +0.039 (t +4.27)  s_FOOD +0.074 (t +3.02)  lam -0.127 (t -5.01)  x0 +5.123 (t +0.50)  const -0.029 (t -1.18)  | R2 0.67 sd 0.233 n 128
+
+  MINING VA convention: corr(dAU_P_QM_L, dlog defl_mining) 1.0000; mean dAU_P_QM_L 0.5026 vs mean dlog defl_mining 1.1276 (difference = the PTREND drift if the model level is detrended)
+
+======================================================================================================================
+3b BUSINESS INVESTMENT DEFLATOR  (IB)  sample 1994Q1..2026Q1
+======================================================================================================================
+  FR-BDF 2026: p* = 0.72 pQ + 0.28 imports; SR piM 0.144, lag 0.301, piQ 0.151, lam -0.131 (2019: lam -0.06).
+  LR-free : b_M +0.796  (domestic VA +0.204)  R2 0.950  n 129  EG ADF -3.22 (5 % -3.77)
+  LR-IO   : b_M 0.295  (domestic VA 0.705)  EG ADF -1.92 (5 % -3.37; weights imposed, 1 regressor)
+  LR-port : b_M 0.322  (domestic VA 0.678)  EG ADF -1.78 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.323 (t +3.52)  a_Q +0.253 (t +2.69)  s_M +0.152 (t +9.44)  lam -0.011 (t -3.08)  const -0.211 (t -4.42)  | R2 0.61 sd 0.488 n 129
+      lam vs the ported EC 0.0700 (lam = -EC: the model multiplies target minus level): t +16.91
+  SR on LR-port: rho +0.320 (t +3.48)  a_Q +0.252 (t +2.69)  s_M +0.152 (t +9.47)  lam -0.012 (t -3.15)  const -0.212 (t -4.45)  | R2 0.61 sd 0.488 n 129
+  SR on LR-free: rho +0.165 (t +1.57)  a_Q +0.163 (t +2.05)  s_M +0.175 (t +9.79)  lam -0.070 (t -3.78)  const -0.271 (t -5.30)  | R2 0.64 sd 0.464 n 128
+  ported short run: rho 0.466 a_Q 0.000 b_M 0.0927 lam 0.070
+
+======================================================================================================================
+3c DWELLING INVESTMENT DEFLATOR  (IH)  sample 1994Q1..2026Q1
+======================================================================================================================
+  FR-BDF 2026: p* = 0.83 pQ + 0.17 pM; SR piQ 0.237, dpM 0.227, lam -0.276. IO: the bridge gives ih the GFCF content (leak 0.295, imports + taxes).
+  LR-free : b_M -0.412  (domestic VA +1.412)  R2 0.533  n 129  EG ADF -1.16 (5 % -3.77)
+  LR-IO   : b_M 0.295  (domestic VA 0.705)  EG ADF -0.53 (5 % -3.37; weights imposed, 1 regressor)
+  LR-port : b_M 0.037  (domestic VA 0.963)  EG ADF 0.09 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.338 (t +1.24)  a_Q +0.443 (t +1.48)  s_M -0.024 (t -0.86)  lam +0.003 (t +0.55)  const +0.184 (t +1.55)  | R2 0.22 sd 0.862 n 129
+      lam vs the ported EC 0.0700 (lam = -EC: the model multiplies target minus level): t +13.88
+  SR on LR-port: rho +0.334 (t +1.23)  a_Q +0.436 (t +1.45)  s_M -0.024 (t -0.84)  lam +0.004 (t +0.59)  const +0.185 (t +1.56)  | R2 0.22 sd 0.861 n 129
+  SR on LR-free: rho +0.330 (t +1.21)  a_Q +0.428 (t +1.45)  s_M -0.021 (t -0.67)  lam +0.006 (t +0.62)  const +0.187 (t +1.56)  | R2 0.22 sd 0.865 n 128
+  ported short run: rho 0.356 a_Q 0.256 b_M -0.0318 lam 0.070
+
+======================================================================================================================
+4a EXPORT DEFLATOR, the live form (oil)  (X)  sample 1994Q1..2026Q1
+======================================================================================================================
+  The live target: pQ + (1 - au_px_wva)(oil A$ - pQ).
+  LR-free : b_OIL +0.167  (domestic VA +0.833)  R2 0.286  n 129  EG ADF -3.11 (5 % -3.77)
+  LR-port : b_OIL 0.680  (domestic VA 0.320)  EG ADF -2.71 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-port: rho +0.410 (t +5.99)  a_Q +0.190 (t +0.37)  s_OIL +0.101 (t +3.71)  lam -0.033 (t -2.17)  const +0.005 (t +0.02)  | R2 0.28 sd 3.648 n 129
+  SR on LR-free: rho +0.448 (t +5.68)  a_Q +1.108 (t +1.61)  s_OIL +0.084 (t +2.61)  lam -0.123 (t -2.35)  const +0.032 (t +0.11)  | R2 0.33 sd 3.531 n 128
+  ported short run: rho 0.038 a_Q 0.593 s_OIL 0.5565 lam 0.0347
+
+======================================================================================================================
+4b EXPORT DEFLATOR, FR-BDF IAD form (sector VA prices + imports)  (X)  sample 1994Q1..2026Q1
+======================================================================================================================
+  IAD weights per $ of exports (IO bridge): mining VA 0.406, farm VA 0.035, imports+taxes 0.132; market + non-market + dwellings the rest (on pQ).
+  LR-free : b_QM +0.452  b_QAG +0.070  b_M +0.355  (domestic VA +0.123)  R2 0.948  n 129  EG ADF -2.50 (5 % -4.40)
+  LR-IO   : b_QM 0.406  b_QAG 0.035  b_M 0.132  (domestic VA 0.427)  EG ADF -2.33 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.012 (t +0.46)  a_Q +0.216 (t +1.07)  s_QM +0.456 (t +17.75)  s_M +0.289 (t +5.93)  lam -0.042 (t -2.17)  const -0.010 (t -0.10)  | R2 0.91 sd 1.265 n 129
+  SR on LR-free: rho +0.006 (t +0.23)  a_Q +0.136 (t +0.70)  s_QM +0.452 (t +16.56)  s_M +0.315 (t +5.79)  lam -0.086 (t -2.14)  const +0.003 (t +0.02)  | R2 0.91 sd 1.265 n 128
+
+======================================================================================================================
+4c EXPORT DEFLATOR, FR-BDF 2019 form (competitors' price + import content)  (X)  sample 1994Q1..2026Q1
+======================================================================================================================
+  FR-BDF eq 85: (1-b2)[domestic + import content] + b2 pCX; pCX proxied by the foreign price in A$ (pCM); b2 0.27 is FR-BDF's.
+  LR-free : b_CM -0.141  b_M -0.065  (domestic VA +1.206)  R2 0.081  n 129  EG ADF -3.42 (5 % -4.11)
+  LR-IO   : b_CM 0.270  b_M 0.132  (domestic VA 0.598)  EG ADF -2.18 (5 % -3.37; weights imposed, 1 regressor)
+  SR on LR-IO  : rho +0.191 (t +4.26)  a_Q +1.152 (t +2.04)  s_CM -0.253 (t -2.20)  s_M +1.203 (t +5.41)  lam -0.069 (t -3.28)  const +0.563 (t +1.89)  | R2 0.49 sd 3.069 n 129
+  SR on LR-free: rho +0.229 (t +5.02)  a_Q +1.712 (t +2.57)  s_CM -0.237 (t -2.03)  s_M +1.128 (t +5.82)  lam -0.131 (t -3.92)  const +0.547 (t +1.92)  | R2 0.53 sd 2.941 n 128
+
+======================================================================================================================
+2 NON-MARKET VA (GOVERNMENT) DEFLATOR  -- the wage share is from ABS 5204 (data, separate script); here the law on history
+======================================================================================================================
+  FR-BDF eq 92 (anchor)         rho -0.421 (t -3.06)  w +0.315 (t +1.19)  w(-1) +0.834 (t +3.65)  const -0.026 | R2 0.26 sd 0.798 n 129
+  R426 (market VA inflation)    rho -0.317 (t -2.19)  w +0.256 (t +2.21)  w(-1) +0.529 (t +4.83)  const +0.044 | R2 0.25 sd 0.714 n 129
+  live: rho_pg 0.000 alpha_pg 0.540 prod_pub 0.000 (FR-BDF 0.54 = French public wage share of government spending, 2014Q4)
+  NOTE: the non-market VA deflator's quarterly path is interpolated within each FY on the GG consumption deflator (row M6b): its quarterly persistence partly reflects that indicator.
+
+======================================================================================================================
+5 FARM VA DEFLATOR -- the live model has none (nominal farm VA = real x the market VA price x exogenous AU_PADJ_AG)
+======================================================================================================================
+
+======================================================================================================================
+5 FARM VA DEFLATOR vs the A$ commodity price and the market VA price  (QAG)  sample 1994Q1..2026Q1
+======================================================================================================================
+  No rural commodity price exists in the model; the mining VA price (A$ commodity-driven) stands in for the world price. Quarterly path interpolated on RBA rural (SP.P1d).
+  LR-free : b_QM -0.072  (domestic VA +1.072)  R2 0.046  n 129  EG ADF -2.42 (5 % -3.77)
+  SR on LR-free: rho +0.038 (t +0.49)  a_Q +0.218 (t +0.32)  s_QM +0.050 (t +0.72)  lam -0.087 (t -2.33)  const -0.027 (t -0.07)  | R2 0.05 sd 4.478 n 128
+
+DF TIER 0: DONE

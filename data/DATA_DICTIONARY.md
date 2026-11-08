@@ -183,6 +183,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `au_household_tax_rate_q.csv` | `build_household_tax_rate.py` | `consumption.m` |
 | `au_industry_deflators_q.csv` | `build_industry_deflators_q.py` | `build_dbase.m`, `build_sector_layer.m`, `h2b_dwelling_overlay.m`, `prices.m` |
 | `au_mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
+| `au_nonmarket_wage_share_fy.csv` | `build_nonmarket_wage_share.py` | `prices.m` |
 | `bop_nfa_q.csv` | `build_bop_nfa_q.py` | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `build_dbase.m`, `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
 | `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_income_ratio_gap.m`, `apply_tg_history.m`, `apply_tg_income.m` +31 |
@@ -197,7 +198,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |
 | `household_nw_q.csv` | `build_household_nw_q.py` | `fiscal.m` |
 | `housing_turnover_q.csv` | `build_housing_turnover_q.py` | `fiscal.m` |
-| `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `build_sector_layer.m`, `iad_weights.m`, `io_content_weights.m`, `nmk_io_contents.m`, `supply.m` +1 |
+| `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `build_sector_layer.m`, `iad_weights.m`, `io_content_weights.m`, `nmk_io_contents.m`, `prices.m` +2 |
 | `labour_macro_series.csv` | `build_labour_macro_series.py` (row DB7.5) | `build_dbase.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |
 | `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m`, `build_dbase.m`, `financial.m` |

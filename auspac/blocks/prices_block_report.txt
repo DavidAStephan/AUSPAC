@@ -1,5 +1,42 @@
 AUSPAC prices — COMPOSITE (Design II) target, THREE components
-run stamp: 2026-11-07 15:26:09
+run stamp: 2026-11-08 15:52:35
+=== ROW DF (ruling R427, register §1.-1158): the deflator laws re-estimated on the dd history (df_ols, NW(4) t; constants out of the laws) ===
+  au_pmne_rho              = +0.1134551247680232   <- ESTIMATED (ROW DF, R427: non-energy imports, own lag; NW t 2.38; n 130, 1994Q1..2026Q2)
+  au_pmne_alpha            = +0.07586491753885712   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 0.30; n 130, 1994Q1..2026Q2)
+  au_pmne_sr               = +0.6467061399005236   <- ESTIMATED (ROW DF, R427: the A$ foreign price change; NW t 15.54; n 130, 1994Q1..2026Q2)
+  au_pmne_ecm              = +0.01817323210378996   <- ESTIMATED (ROW DF, R427: EC on the ported target; NW t 2.33; n 130, 1994Q1..2026Q2)
+    (1a) constant -0.9172 (t -2.79), out of the law; residual sd 1.325 %/q
+    (1b) AU_PI_M_E = the A$ fuel price change + the target path, an IDENTITY: on history the slope is 1.0140 (t 177.3), residual sd 0.581 %/q
+  au_alpha_pg              = +0.83116053125   <- CALIBRATED (ROW DF, R427: the non-market VA wage share, ABS 5204 O+P+Q, mean FY1994..FY2025, sd 0.0106; FR-BDF's 0.54 is France's share of government SPENDING)
+  au_pc_rho                = +0.1540164967096893   <- ESTIMATED (ROW DF, R427: consumption deflator, own lag; NW t 2.16; n 130, 1994Q1..2026Q2)
+  au_pc_alpha              = +0.2985515024874228   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 4.34; n 130, 1994Q1..2026Q2)
+  au_pc_sm                 = +0.02058155057653887   <- ESTIMATED (ROW DF, R427: import inflation; NW t 3.61; n 130, 1994Q1..2026Q2)
+  au_pc_en                 = +0.04294441979120738   <- ESTIMATED (ROW DF, R427: CPI energy leg; NW t 4.95; n 130, 1994Q1..2026Q2)
+  au_pc_food               = +0.08903044712568929   <- ESTIMATED (ROW DF, R427: CPI food leg; NW t 3.59; n 130, 1994Q1..2026Q2)
+  au_b_ecm_pc              = +0.05575697313417992   <- ESTIMATED (ROW DF, R427: EC on the IO sector-content target; NW t 4.41; n 130, 1994Q1..2026Q2)
+  au_pc_wn                 = +0.079612   <- DERIVED (ROW DF: IO bridge n_c)
+  au_pc_wdw                = +0.17655   <- DERIVED (ROW DF: IO bridge dw_c)
+  au_pc_wl                 = +0.229063   <- DERIVED (ROW DF: IO bridge leak_c)
+    (3a) constant +0.0947 (t 2.50), out of the law; residual sd 0.237 %/q; au_pc_lvl0 -2.390142 (the new target's launch gap)
+  au_rho_pib               = +0.3171263878511518   <- ESTIMATED (ROW DF, R427: business investment deflator, own lag; NW t 3.51; n 130, 1994Q1..2026Q2)
+  au_alpha_pib             = +0.2495234993135328   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 2.66; n 130, 1994Q1..2026Q2)
+  au_beta_pib_m            = +0.153223876515898   <- ESTIMATED (ROW DF, R427: import inflation; NW t 9.64; n 130, 1994Q1..2026Q2)
+  au_b_ecm_pib             = +0.01191120106865764   <- ESTIMATED (ROW DF, R427: EC on the ported target; NW t 3.30; n 130, 1994Q1..2026Q2)
+    (3b) au_pib_wq stays the PORTED 0.6780 (the IO bridge gives 0.7054; financial.m ROW 2.4b reads the ported weight)
+    (3b) constant -0.4544 (t -4.37), out of the law (the relative-price drift); residual sd 0.488 %/q
+  au_rho_pih               = +0.3181425529779946   <- ESTIMATED (ROW DF, R427: dwelling investment deflator, own lag; imports 0, the EC free in the fit; NW t 1.15; n 130, 1994Q1..2026Q2)
+  au_alpha_pih             = +0.4215209065647242   <- ESTIMATED (ROW DF, R427: market VA inflation; imports 0, the EC free in the fit; NW t 1.41; n 130, 1994Q1..2026Q2)
+  au_beta_pih_m            = +0   <- IMPOSED (ROW DF: the unrestricted estimate -0.0220, t -0.80, is wrong-signed and insignificant)
+  au_b_ecm_pih             = +0.07000000000000001   <- CALIBRATED (ROW DF: unidentified on the history, the unrestricted EC -0.0052, t -0.71; FR-BDF 2019 0.09)
+  au_rho_px                = +0.01202804976175344   <- ESTIMATED (ROW DF, R427: export deflator, own lag; NW t 0.45; n 130, 1994Q1..2026Q2)
+  au_alpha_px              = +0.2097492666945391   <- ESTIMATED (ROW DF, R427: market VA inflation; NW t 1.04; n 130, 1994Q1..2026Q2)
+  au_px_sqm                = +0.4553635307577933   <- ESTIMATED (ROW DF, R427: mining VA inflation; NW t 17.75; n 130, 1994Q1..2026Q2)
+  au_px_sm                 = +0.2930689793882874   <- ESTIMATED (ROW DF, R427: import inflation; NW t 6.12; n 130, 1994Q1..2026Q2)
+  au_b_ecm_px              = +0.04107718941013692   <- ESTIMATED (ROW DF, R427: EC on the IO content target; NW t 2.21; n 130, 1994Q1..2026Q2)
+  au_px_wqm                = +0.406014   <- DERIVED (ROW DF: IO bridge mn_x)
+  au_px_wm                 = +0.131705   <- DERIVED (ROW DF: IO bridge leak_x)
+    (4) constant -0.9267 (t -2.26), out of the law; residual sd 1.267 %/q (the oil form's 7.049)
+    anchor shares (1a, 3a, 3b, 3c, 4): [0.8107 0.5269 0.2801 0.2603 0.02979]
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
@@ -22,9 +59,10 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   scaling answer is now measured across four, not asserted for two.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  au_ecm_pac_pq            = +0.2577000000   <- b0_pQ        (1:1, both EC gaps own-unit)
-  au_pq_pac_L1             = +0.3037000000   <- b1_pQ, ported (ROW E1-pq/RI.G: ex-2020Q1-2021Q4 conditional NLS +0.4139, t 0.77 < 1.96; full-sample fit +0.6141, t 1.13)
-  au_pq_ulc_sr             = +0.3488000000   <- gamma_ulc_nm (1:1, ON THE DEMEANED ULC LEG)
+  au_ecm_pac_pq            = +0.0500000000   <- IMPOSED (R425: CALIBRATED at FR-BDF 2026 beta0 0.05, against the native 0.0216 t 2.2; the ported b0_pQ 0.2577 superseded)
+  au_pq_pac_L1             = +0.5822217903   <- ESTIMATED (ROW E1-pq/RI.G, R89: NLS conditional on the fixed EC and ULC legs, ex-2020Q1-2021Q4, t 6.77; full-sample fit +0.5991, t 8.71)
+  au_pq_ulc_sr             = +0.0000000000   <- IMPOSED 0 (R423: FR-BDF has no short-run ULC leg; the native is insignificant; gamma_ulc_nm superseded)
+  au_pq_pitar              = +0.3838032805   <- DERIVED (R424: the FR-BDF inflation-anchor term, 1 - L1 - GN - h(growth) - 100*h(PIBAR), exact homogeneity in the target)
   au_pq_ygap_sr            = +0.154373927959 <- 0.09/w_qn_nm (ROW DH4.3: FR-BDF beta2, CALIBRATED; was b2_pQ/w_qn_nm/100)
   au_pq_uck_sr             = +0.001878000000 <- gamma_uck_nm/100    (NEW leg)
   au_pq_rer                = +0.006700000000 <- theta_rer (1:1; ladder row 2.1, the /100 is inside AU_RER_PQ_GAP)
@@ -85,11 +123,12 @@ silently dropped:
    WITHDRAWN: the state needs no series. See the PORTED block below.)
   theta_cost  +0.0000  CLOSED (register §5) — nothing to port.
 
-imposed (disclosed) -- LEDGER ROW 11.14: the target's trend half is production's de-drifted
-price path, AU_PQ_O = log(AU_PQ_NM) - AU_PQ_NM_CYC/100, whose growth is au_piss_au/100 exactly:
-  au_pq_o_drift            = +0.0062500000
-  au_pq_o_ar_L1            = +0.0000000000
-  C-1114b: max|diff(AU_PQ_O) - au_piss_au/100| on history = 5.326e-16
+estimated -- ROW WP3 (rulings R423/R424, register §1.-1153/-1154): the perceived law of the price target's growth (dyn_ols, AR(1) with drift);
+the target is the pure markup over trend ULC. [superseded, row 11.14] the de-drifted path, drift au_piss_au/100 imposed:
+  au_pq_o_drift            = +0.0063586744
+  au_pq_o_ar_L1            = -0.0171903871
+  ROW WP3 (rulings R423/R424, register §1.-1153/-1154): AU_PQ_O = c0 + log AU_W - AU_PROD_LAB, the pure markup over trend ULC; c0 +7.755693 (the mean markup over rangeOLS);
+  the perceived law of its growth ESTIMATED: drift +0.006359, AR -0.0172
   [superseded] au_price_tar_const (ULC markup, estimated) and au_pq_ulc (ULC elasticity, imposed 1)
   are RETIRED with the ULC-level target (§1.-73/-75 -> row 11.14).
 
@@ -167,7 +206,7 @@ persistence, and AU_U_GAP had no perceived law here. It has one now:
   bridge VISIBLE in the equation) rather than as a loose ll component, so WALL 6 is
   measuring a different channel than the one it was asked to decide. Read the new
   WALL 6 row as a fresh measurement, NOT as the verdict on the old rule.
-  h minted on AU_U_GAP inside the PORTED var_piQ_hat component: 2.4956e-04
+  h minted on AU_U_GAP inside the PORTED var_piQ_hat component: 1.5641e-04
 ⚠ THE VERDICT IS THE GATE'S, NOT THIS REPORT'S: read WALL 6's prices rows in
 gates/pilot_gate_report.txt. ⛔ BUT THE PRE-REGISTERED a_pQ_u RULE NO LONGER BINDS AS
 WRITTEN: it commits both ways on the h of a STANDALONE ll component on AU_U_GAP, and
@@ -185,13 +224,13 @@ because the seal cycle re-exports that file at the end of every cycle. An estima
 re-derived from data cannot go stale. Printed WITHOUT "=" so Check V reads no
 provenance claim from a superseded number, and so pval_block's first-match rule
 in blocks/wages.m keeps finding the PORTED au_ecm_pac_pq above):
-  au_ecm_pac_pq  native +0.0154232160   ported +0.2577000000   ratio 16.709x
-  au_pq_pac_L1   native +0.5835364492   live +0.3037000000
-CONDITIONAL NLS (ROW E1-pq) -- EC 0.2577 and ULC 0.3488 held: au_pq_pac_L1 +0.614057 (t 1.13)
-  au_pq_ulc_sr   native +0.0112981745   ported +0.3488000000
-  ANCHOR TEST au_ecm_pac_pq          native +0.015423  s.e. 0.004777  anchor +0.257700  t vs anchor -50.72  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_pq_pac_L1           native +0.583536  s.e. 0.087296  anchor +0.303700  t vs anchor  +3.21  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_pq_ulc_sr           native +0.011298  s.e. 0.022644  anchor +0.348800  t vs anchor -14.90  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  au_ecm_pac_pq  native +0.0289962863   ported +0.0500000000   ratio 1.724x
+  au_pq_pac_L1   native +0.5981877157   live +0.5822217903
+CONDITIONAL NLS (ROW E1-pq) -- EC 0.0500 and ULC 0.0000 held: au_pq_pac_L1 +0.599093 (t 8.71)
+  au_pq_ulc_sr   native +0.0271901119   ported +0.0000000000
+  ANCHOR TEST au_ecm_pac_pq          native +0.028996  s.e. 0.013079  anchor +0.050000  t vs anchor  -1.61  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_pq_pac_L1           native +0.598188  s.e. 0.061976  anchor +0.582222  t vs anchor  +0.26  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_pq_ulc_sr           native +0.027190  s.e. 0.024228  anchor +0.000000  t vs anchor  +1.12  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
   ⚠ the native au_pq_ulc_sr is conditional on the DEMEANED regressor and on the
     two new ported host legs, so it is NOT the §1.-73 number and is not comparable
     with it. Stated rather than left to be discovered.
@@ -247,8 +286,8 @@ READ from auspac/ported/model_object.json, asserted to 1e-12, never typed:
   That inertness is REPRODUCED, not manufactured -- the AU_H_GAP adjudication.
 
 minted PAC expectation parameters:
-  h_pac_pq_component1_constant                         = +0.0042793559740283
-  h_pac_pq_component1_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
+  h_pac_pq_component1_constant                         = +0.0023979099449332
+  h_pac_pq_component1_var_AUX_DIFF_10_lag_1            = -0.0008458089220050
   h_pac_pq_component1_var_AU_PIW_GAP_lag_1             = +0.0000000000000000
   h_pac_pq_component1_var_AU_PQ_HAT_lag_1              = +0.0000000000000000
   h_pac_pq_component1_var_AU_YHAT_NM_lag_1             = +0.0000000000000000
@@ -267,30 +306,30 @@ minted PAC expectation parameters:
   h_pac_pq_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
   h_pac_pq_component1_var_AU_PI_M_lag_1                = +0.0000000000000000
   h_pac_pq_component1_var_AU_TAU_GST_GAP_lag_1         = +0.0000000000000000
-  pac_pq_component1_pac_growth_neutrality_correction   = +0.0116030441554685
-  h_pac_pq_component2_constant                         = +0.0001506522116208
+  pac_pq_component1_pac_growth_neutrality_correction   = +0.0350329106646102
+  h_pac_pq_component2_constant                         = +0.0001030595921309
   h_pac_pq_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
-  h_pac_pq_component2_var_AU_PIW_GAP_lag_1             = +0.0533871447053588
-  h_pac_pq_component2_var_AU_PQ_HAT_lag_1              = -0.2244524333910025
-  h_pac_pq_component2_var_AU_YHAT_NM_lag_1             = +0.0788148019497619
-  h_pac_pq_component2_var_AU_I_GAP_lag_1               = -0.0066837459502380
+  h_pac_pq_component2_var_AU_PIW_GAP_lag_1             = +0.0030368103421823
+  h_pac_pq_component2_var_AU_PQ_HAT_lag_1              = -0.0482852373139261
+  h_pac_pq_component2_var_AU_YHAT_NM_lag_1             = +0.0139860302062602
+  h_pac_pq_component2_var_AU_I_GAP_lag_1               = -0.0012655007734503
   h_pac_pq_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
-  h_pac_pq_component2_var_AU_PI_GAP_lag_1              = +0.0209690709232338
-  h_pac_pq_component2_var_AU_U_GAP_lag_1               = +0.0002495582599004
-  h_pac_pq_component2_var_AU_QM_GAP_lag_1              = +0.0134882500508720
-  h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0154527066661293
-  h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0139808871553540
-  h_pac_pq_component2_var_AU_G_GAP_lag_1               = +0.0019221395380803
-  h_pac_pq_component2_var_AU_YHAT_US_lag_1             = +0.0000208442632236
-  h_pac_pq_component2_var_AU_DPCOM_lag_1               = +0.0088838182913233
-  h_pac_pq_component2_var_AU_S_GAP_lag_1               = +0.0000848549986757
-  h_pac_pq_component2_var_AU_S_GAP_LAG_lag_1           = -0.0001035125688893
-  h_pac_pq_component2_var_AU_PIBAR_lag_1               = -0.0005603944554608
-  h_pac_pq_component2_var_AU_PI_M_lag_1                = +0.0003193509168675
-  h_pac_pq_component2_var_AU_TAU_GST_GAP_lag_1         = +0.0144757242650596
+  h_pac_pq_component2_var_AU_PI_GAP_lag_1              = +0.0018701424396047
+  h_pac_pq_component2_var_AU_U_GAP_lag_1               = +0.0001564079889031
+  h_pac_pq_component2_var_AU_QM_GAP_lag_1              = +0.0027641018591652
+  h_pac_pq_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0022294772327678
+  h_pac_pq_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0055704715191212
+  h_pac_pq_component2_var_AU_G_GAP_lag_1               = +0.0009174258641278
+  h_pac_pq_component2_var_AU_YHAT_US_lag_1             = +0.0000138655123467
+  h_pac_pq_component2_var_AU_DPCOM_lag_1               = +0.0014507597944133
+  h_pac_pq_component2_var_AU_S_GAP_lag_1               = +0.0000091983333538
+  h_pac_pq_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000246571228283
+  h_pac_pq_component2_var_AU_PIBAR_lag_1               = -0.0002121725412212
+  h_pac_pq_component2_var_AU_PI_M_lag_1                = +0.0000472771938117
+  h_pac_pq_component2_var_AU_TAU_GST_GAP_lag_1         = +0.0021038767937374
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (07-Nov-2026 15:26:09).
+// This file has been generated by Dynare (08-Nov-2026 15:52:35).
 h_pac_pq_component1_constant+au_pq_hat_tw*h_pac_pq_component2_constant + (h_pac_pq_component1_var_AUX_DIFF_10_lag_1+au_pq_hat_tw*h_pac_pq_component2_var_AUX_DIFF_10_lag_1)*diff(AU_PQ_O(-1))
  + (h_pac_pq_component1_var_AU_PIW_GAP_lag_1+au_pq_hat_tw*h_pac_pq_component2_var_AU_PIW_GAP_lag_1)*AU_PIW_GAP(-1)
  + (h_pac_pq_component1_var_AU_PQ_HAT_lag_1+au_pq_hat_tw*h_pac_pq_component2_var_AU_PQ_HAT_lag_1)*AU_PQ_HAT(-1)
@@ -320,13 +359,13 @@ pac.print on the composite target succeeded: true
   au_pac.mod:2320 def_p_IH_star_level -> AU_P_IH_STAR_L  (SUBST: 96.26 % of it is the ruled DFD-IPD substitute)
   au_pac.mod:2297 def_p_C_level       -> AU_P_C_L        (PORT, launch-zero, on STAGE 3a's AU_PI_C)
   ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod (READ from model_object.json, never typed):
-  au_rho_pih           = +0.356   <- production rho_pih     (PORTED)
-  au_alpha_pih         = +0.256   <- production alpha_pih   (PORTED; LIVE and material, PHASE E's open decision settled by the piQ ruling)
-  au_beta_pih_m        = -0.0318   <- production beta_pih_m  (PORTED; NEGATIVE, asserted -- a sign no magnitude gate catches)
+  au_rho_pih           = +0.3181425529779946   <- production rho_pih     (PORTED)
+  au_alpha_pih         = +0.4215209065647242   <- production alpha_pih   (PORTED; LIVE and material, PHASE E's open decision settled by the piQ ruling)
+  au_beta_pih_m        = +0   <- production beta_pih_m  (PORTED; NEGATIVE, asserted -- a sign no magnitude gate catches)
   au_pih_wq            = +0.9626   <- production omega_pih   (PORTED)
   au_b_ecm_pih         = +0.07000000000000001   <- production b_ECM_pih   (PORTED)
-  au_b_ecm_pc          = +0.03   <- production b_ECM_pc   (PORTED, ROW N3.3)
-  au_pc_lvl0           = -11.51194557453593   <- the CPI level gap at launch, from this block's own series   (DERIVED, ROW N3.3)
+  au_b_ecm_pc          = +0.05575697313417992   <- production b_ECM_pc   (PORTED, ROW N3.3)
+  au_pc_lvl0           = -2.390141789276983   <- the CPI level gap at launch, from this block's own series   (DERIVED, ROW N3.3)
   UNITS: PERCENT throughout, NO bridge -- the [C]/[E] family convention.
   CONTROLS: C1 five coefficients to 1e-12 + beta_pih_m < 0 PASS; C2 four laws to 1e-12 PASS; C3 IH ECM gap 0 at launch, range 4.4095e+01 PASS;
             C4 ECM bites (max |with - without| 6.5129e+00) PASS; C5 Check D sweep PASS; C6 RULE 15 PASS.
@@ -341,11 +380,11 @@ pac.print on the composite target succeeded: true
   au_pac.mod:3081 pi_x               -> AU_PI_X         (PARTIAL: piQ -> 100*dlog(AU_PQ_NM), the STEP 1 ruling)
   au_pac.mod:3078 def_p_X_level      -> AU_P_X_L        (PORT, ECM-zero-at-launch base)
   ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod (READ from model_object.json, never typed):
-  au_rho_px            = +0.0379   <- production rho_px      (PORTED)
-  au_alpha_px          = +0.593   <- production alpha_px    (PORTED; LIVE and material on VA inflation)
+  au_rho_px            = +0.01202804976175344   <- production rho_px      (PORTED)
+  au_alpha_px          = +0.2097492666945391   <- production alpha_px    (PORTED; LIVE and material on VA inflation)
   au_px_wva            = +0.32   <- production w_px_va     (PORTED)
   au_b_sr_px           = +0.5565   <- production b_sr_px     (PORTED; the oil-in-AUD change, PERCENT on PERCENT)
-  au_b_ecm_px          = +0.0347   <- production b_ECM_px    (PORTED)
+  au_b_ecm_px          = +0.04107718941013692   <- production b_ECM_px    (PORTED)
   UNITS: PERCENT throughout, NO bridge -- the [C]/[E]/[IH] family convention.
   CONTROLS: C1 five coefficients to 1e-12 PASS; C2 three laws to 1e-12 PASS; C3 X ECM gap 0 at launch, range 9.4159e+01 PASS;
             C4 ECM bites (max |with - without| 3.3266e+01) PASS; C5 Check D sweep PASS; C6 RULE 15 PASS; C7 all three move PASS.
@@ -359,12 +398,12 @@ pac.print on the composite target succeeded: true
   au_pac.mod:3067 pi_ib          -> AU_PI_IB   (the ECM leg is WRITTEN, STAGE A 2026-09-01)
   au_pac.mod:2310 def_p_IB_level -> AU_P_IB_L  (PORT)
   ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod:
-  au_rho_pib           = +0.4659   <- production rho_pib
-  au_alpha_pib         = +0   <- production alpha_pib
-  au_beta_pib_m        = +0.0927   <- production beta_pib_m
+  au_rho_pib           = +0.3171263878511518   <- production rho_pib
+  au_alpha_pib         = +0.2495234993135328   <- production alpha_pib
+  au_beta_pib_m        = +0.153223876515898   <- production beta_pib_m
   au_piss_au           = +0.625   <- production pi_ss_au
   au_pib_wq            = +0.678   <- production omega_pib
-  au_b_ecm_pib         = +0.07000000000000001   <- production b_ECM_pib
+  au_b_ecm_pib         = +0.01191120106865764   <- production b_ECM_pib
   UNITS: PERCENT throughout, NO bridge -- the AU_P_QDW_LEVEL family convention.
   CONTROL C-C1 (AU_P_IB_L satisfies its residual-free law; both series MOVE): PASS
     std(AU_PI_IB) = 7.727774e-01   range(AU_P_IB_L) = 3.365138e+01
@@ -414,10 +453,10 @@ pac.print on the composite target succeeded: true
   PHASE B's anchor error-corrects (AU_PCM_AUD_L - AU_PQ_NM_CYC) to AU_S_BAR rather
   than to zero, so a launch-zero seed would inject a CONSTANT into an ECM -- battery
   PHB1's abort verbatim. CONTROL C1-C3 asserts it.
-  au_pmne_rho              = +0.2230000000   PORTED from model_object.json via pprod (asserted 1e-12)
-  au_pmne_alpha            = +0.0568000000   PORTED from model_object.json via pprod (asserted 1e-12)
-  au_pmne_sr               = +0.5494000000   PORTED from model_object.json via pprod (asserted 1e-12)
-  au_pmne_ecm              = +0.0255000000   PORTED from model_object.json via pprod (asserted 1e-12)
+  au_pmne_rho              = +0.1134551248   PORTED from model_object.json via pprod (asserted 1e-12)
+  au_pmne_alpha            = +0.0758649175   PORTED from model_object.json via pprod (asserted 1e-12)
+  au_pmne_sr               = +0.6467061399   PORTED from model_object.json via pprod (asserted 1e-12)
+  au_pmne_ecm              = +0.0181732321   PORTED from model_object.json via pprod (asserted 1e-12)
   au_pmne_w                = +0.4400000000   PORTED from model_object.json via pprod (asserted 1e-12)
   au_pme_rho               = +0.1000000000   PORTED from model_object.json via pprod (asserted 1e-12)
   au_pme_alpha             = +0.0500000000   PORTED from model_object.json via pprod (asserted 1e-12)
@@ -636,7 +675,7 @@ pac.print on the composite target succeeded: true
   au_pac.mod:2921 ln_GN      -> AU_GN_L      (PORT)
   ONE PARAMETER PER LINE (rule 17), every one READ from production via pprod:
   au_rho_wnmk      = +0.1957   <- production rho_wnmk
-  au_alpha_pg      = +0.54   <- production alpha_pg
+  au_alpha_pg      = +0.83116053125   <- production alpha_pg
   au_rho_pg        = +0   <- production rho_pg
   au_prod_pub      = +0   <- production prod_pub
   au_rho_wm        = +0.7056   <- production rho_wm
@@ -673,14 +712,14 @@ pac.print on the composite target succeeded: true
 PRICES BLOCK: PORTED
 
 === STAGE PQ1: production's pi_c law (au_pac.mod:3063) — PORTED, READ not typed ===
-  au_pc_rho                = +0.6609000000   <- production rho_pc
+  au_pc_rho                = +0.1540164967   <- production rho_pc
   au_pc_omega              = +0.2162000000   <- production omega_pc
   au_pc_w_nm               = +0.8484000000   <- production w_c_nm_core
   au_pc_w_nmk              = +0.1516000000   <- production w_c_nmk_core
   au_pc_gst                = +0.0500000000   <- production alpha_GST
-  au_pc_en                 = +0.0426000000   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 6.36; pc_hfce_tier0.m)
-  au_pc_food               = +0.0801000000   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 3.27; pc_hfce_tier0.m)
-  worst |auspac - production| = 0.000e+00  (CONTROL PQ1-E, threshold 1e-3 relative)
+  au_pc_en                 = +0.0429444198   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 6.36; pc_hfce_tier0.m)
+  au_pc_food               = +0.0890304471   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 3.27; pc_hfce_tier0.m)
+  worst |auspac - production| = 5.069e-01  (CONTROL PQ1-E, threshold 1e-3 relative)
   ⛔ THE AUSPAC-SIDE SPELLING IS au_pc_* AND NOT production's, because CHECK D FAILED:
   au_rho_pc sits inside the existing au_rho_pcom, and au_w_c_nm_core/au_w_c_nmk_core
   contain the existing au_w_c. Renamed rather than pinned — the pin is for collisions

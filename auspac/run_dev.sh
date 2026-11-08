@@ -29,6 +29,9 @@ say() { echo "$*" | tee -a $OUT; }
 J=$WS/auspac/model/consumption_joint.mod; REC=$(git -C $LIVE hash-object auspac/model/consumption_joint.mod)
 say "DEV ${L} START $(date '+%m-%d %H:%M:%S') | record ${REC:0:12} | sync $(lap)"
 apply_edits() {   # $1 = a DEV_SET string ('' = none); DEV_PATCH from the environment. Always starts from the pristine live joint.
+  # $2 = 'record': THE RECORD's panel -- no DEV_PATCH, and the joint must be the live one byte for byte. ⚠ (2026-11-08, register §1.-1159) the
+  # record step applied DEV_PATCH too, so with DEV_MCE=1 a structural patch sat in BOTH panels (the diff showed only DEV_SET) and the patched
+  # panel was cached under the record's hash: R426A's '0 sign / 0 move' and DFA's '3 sign / 9 move' compared the patch with itself.
   cp $LIVE/auspac/model/consumption_joint.mod $J
   if [ -n "$1" ]; then
     python3 - "$J" "$1" <<'PY' | tee -a $OUT || return 1
@@ -42,7 +45,8 @@ for item in kv.split(','):
 open(p, 'w').write(t)
 PY
   fi
-  if [ -n "${DEV_PATCH:-}" ]; then python3 "$DEV_PATCH" "$J" 2>&1 | tee -a $OUT; [ ${pipestatus[1]} -eq 0 ] || return 1; fi
+  if [ -n "${DEV_PATCH:-}" ] && [ "${2:-}" != record ]; then python3 "$DEV_PATCH" "$J" 2>&1 | tee -a $OUT; [ ${pipestatus[1]} -eq 0 ] || return 1; fi
+  if [ "${2:-}" = record ] && ! cmp -s $LIVE/auspac/model/consumption_joint.mod $J; then say "DEV ${L}: STOP -- the record panel's joint is not the live joint"; return 1; fi
   say "edited joint $(git -C $LIVE hash-object $J | cut -c1-12) ($(diff $LIVE/auspac/model/consumption_joint.mod $J | grep -c '^>') line(s) changed) | $(lap)"
 }
 run_lr() {
@@ -71,7 +75,7 @@ PANEL() {   # $1 = output csv. The panel runs in the workspace tree on whatever 
 }
 RCSV=$WS/devcache/record_${REC:0:12}_R${RT}_M${MT}_${RG//,/}_${CS//,/-}.csv
 if [ ! -s $RCSV ]; then
-  apply_edits "" || exit 1
+  apply_edits "" record || exit 1
   PANEL $RCSV || { say "DEV ${L}: STOP -- the record's dev panel did not finish (read ${RCSV%.csv}.log)"; rm -f $RCSV; exit 1; }
   say "record dev panel computed and cached ($RG, R0 T=$RT, MCE T=$MT): $(lap)"
 else
