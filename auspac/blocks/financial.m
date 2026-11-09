@@ -727,6 +727,11 @@ assert(abs(pval('au_theta_feer') - n42_theta) < 1e-12 && abs(pval('au_rho_wdrcap
 n42_wdd = dbase.AU_WDR_DD.data; n42_ref = dbase.AU_WDR_DD_BAR.data; n42_ok = isfinite(n42_wdd) & isfinite(n42_ref);
 assert(any(n42_ok) && max(abs(n42_wdd(n42_ok) - n42_ref(n42_ok))) == 0, 'financial ROW N4.2: AU_WDR_DD_BAR is not equal to AU_WDR_DD on history -- the FEER leg would not be zero there');
 assert(isequal(isfinite(n42_wdd), isfinite(n42_ref)), 'financial ROW N4.2: AU_WDR_DD_BAR has a different NaN pattern from AU_WDR_DD');
+% ROW XC (R429a, register §1.-1161): the relative-supply leg's reference equals AU_ELS_L - AU_QM_TREND on history (build_dbase.m) -- asserted, so
+% the leg is zero there too and AU_FEER_L's history stays zero by its own law
+xc_els = dbase.AU_ELS_L.data - dbase.AU_QM_TREND.data; xc_ref = dbase.AU_ELSQ_BAR.data; xc_ok = isfinite(xc_els) & isfinite(xc_ref);
+assert(any(xc_ok) && max(abs(xc_els(xc_ok) - xc_ref(xc_ok))) < 1e-12 && isequal(isfinite(xc_els), isfinite(xc_ref)), 'financial ROW XC: AU_ELSQ_BAR is not AU_ELS_L - AU_QM_TREND on history -- the FEER leg would not be zero there');
+n42_ok = n42_ok & xc_ok;
 n42_fz = zeros(size(n42_wdd)); n42_fz(~n42_ok) = NaN;   % AU_FEER_L's history: zero by its own law (its input is zero), on the fundamental's NaN pattern
 dbase.AU_FEER_L = dseries(n42_fz, dbase.dates(1), 'AU_FEER_L');
 assert(max(abs(n42_wdd(n42_ok))) < 1, 'financial ROW N4.2: AU_WDR_DD max|.| = %.3f -- expected a FRACTION log level (< 1); the 100* bridge would be a 100x error', max(abs(n42_wdd(n42_ok))));

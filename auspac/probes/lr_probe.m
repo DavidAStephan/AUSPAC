@@ -100,6 +100,11 @@ A = addA(A, 'eps_part_bar',  'LR2', {'AU_NSUP_L','AU_LSUP_L'},            'level
 A = addA(A, 'eps_hours_bar', 'LR2', {'AU_LSUP_L'},                         'level', 0.01, NaN, 'trend hours per head +1 %: AU_LSUP_L = AU_NSUP_L + trend hours (build_dbase.m:717)');
 A = addA(A, 'eps_ustar_A',   'LR2', {'AU_UBAR'},                           'level', -1,   NaN, 'NAIRU -1 pp, permanent');
 A = addA(A, 'eps_eff_bar',   'LR2', {'AU_EFF_L'},                          'level', 0.01, NaN, 'labour-augmenting efficiency +1 %');
+% ⚖ ROW XC (R429c, register §1.-1161; PROVISIONAL): the GLOBAL twins -- the home arm AND world demand +1 %. With R72's export leg removed (R428) a
+% home-only expansion moves the terms of trade (the FEER's relative-supply leg), so consumption and imports no longer scale 1:1 on the home arms;
+% every-volume-+1 is walled HERE, where home and world grow together, with exports added.
+A = addA(A, 'eps_pop_wdr',   'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','AU_WDR_L'}, 'level', 0.01, NaN, 'GLOBAL: population +1 % AND world demand +1 % (ROW XC)');
+A = addA(A, 'eps_eff_wdr',   'LR2', {'AU_EFF_L','AU_WDR_L'},               'level', 0.01, NaN, 'GLOBAL: efficiency +1 % AND world demand +1 % (ROW XC)');
 tmp = {'eps_c','';'eps_i','';'eps_g','';'eps_s','';'eps_pibar_au','';'eps_ustar','B';'eps_tp','';'eps_pQ_nm',''};
 for k = 1:size(tmp,1)
     ix = find(strcmp({CLS.cert}, tmp{k,1}) & strcmp({CLS.arm}, tmp{k,2}), 1);
@@ -601,14 +606,19 @@ add = @(W, keys, req, tol, cls) [W; [keys(:), repmat({req}, numel(keys), 1), rep
 switch a.id
   case {'eps_wdr_perm', 'eps_tot_perm'}   % ROW N4.1 / ROW LD1: REPORT every gap, rate, level and external object; nothing is walled
     W = add(W, [Q, G, R, {'real_wage','AU_RW_L','RER','AU_X','AU_PQ','AU_W','AU_NFA_GDP','AU_W_G_GAP','AU_TB_GAP','AU_INC_OUT_GAP','AU_SD_GDP'}], NaN, NaN, 'report');
-  case {'eps_pop_bar_B','eps_part_bar','eps_hours_bar','eps_eff_bar','eps_ustar_A'}
+  case {'eps_pop_bar_B','eps_part_bar','eps_hours_bar','eps_eff_bar','eps_ustar_A','eps_pop_wdr','eps_eff_wdr'}
     if strcmp(a.id, 'eps_ustar_A')
         one = @(P0) 100*(log(1 - (P0.AU_UBAR_EFF - 1)/100) - log(1 - P0.AU_UBAR_EFF/100));   % +1/(1-u) %, u = the BASELINE NAIRU path
     else
         one = 1.00;
     end
-    W = add(W, setdiff(Q, {'AU_N'}, 'stable'), one, TOLQ, 'wall');
-    if any(strcmp(a.id, {'eps_hours_bar','eps_eff_bar'})), W = add(W, {'AU_N'}, 0, TOLQ, 'wall');
+    XCH = {'AU_HH_COR','AU_M'};   % ROW XC (R429c): REPORTED on a home-only arm, WALLED (with AU_X) on a global one
+    if any(strcmp(a.id, {'eps_pop_wdr','eps_eff_wdr'}))
+        W = add(W, [setdiff(Q, {'AU_N'}, 'stable'), {'AU_X'}], one, TOLQ, 'wall');
+    else
+        W = add(W, setdiff(Q, [{'AU_N'}, XCH], 'stable'), one, TOLQ, 'wall'); W = add(W, XCH, NaN, NaN, 'report');
+    end
+    if any(strcmp(a.id, {'eps_hours_bar','eps_eff_bar','eps_eff_wdr'})), W = add(W, {'AU_N'}, 0, TOLQ, 'wall');
     else,                                                  W = add(W, {'AU_N'}, one, TOLQ, 'wall'); end
     if strcmp(a.id, 'eps_ustar_A')
         W = add(W, {'AU_U'}, -1, TOLG, 'wall'); W = add(W, setdiff(G, {'AU_U'}, 'stable'), 0, TOLG, 'wall');
@@ -617,11 +627,12 @@ switch a.id
     end
     W = add(W, R, 0, TOLG, 'wall');
     switch a.id
-      case 'eps_eff_bar',   W = add(W, {'real_wage'}, 1.00, TOLQ, 'wall'); W = add(W, {'AU_RW_L'}, 0, TOLQ, 'wall');
+      case {'eps_eff_bar','eps_eff_wdr'}, W = add(W, {'real_wage'}, 1.00, TOLQ, 'wall'); W = add(W, {'AU_RW_L'}, 0, TOLQ, 'wall');
       case 'eps_hours_bar', W = add(W, {'real_wage'}, 1.00, TOLQ, 'report'); W = add(W, {'AU_RW_L'}, 0, TOLQ, 'wall');
       otherwise,            W = add(W, {'real_wage','AU_RW_L'}, 0, TOLQ, 'wall');
     end
-    W = add(W, RPT, NaN, NaN, 'report');
+    if any(strcmp(a.id, {'eps_pop_wdr','eps_eff_wdr'})), W = add(W, setdiff(RPT, {'AU_X'}, 'stable'), NaN, NaN, 'report');   % ROW XC: AU_X is walled there
+    else, W = add(W, RPT, NaN, NaN, 'report'); end
   case 'eps_pibar_perm'
     W = add(W, [Q, {'real_wage','AU_RW_L','RER'}], 0, TOLQ, 'wall');
     W = add(W, {'AU_U_GAP','AU_U','AU_Y_GAP','AU_YHAT_NM_DEM','real_policy_rate'}, 0, TOLG, 'wall');

@@ -189,6 +189,9 @@ res_AU_USTP_GAP
 res_AU_PI_US_GAP
 res_AU_I_US
 AU_WDR_DD_BAR   // ROW N4.2: the FEER's REFERENCE -- equal to AU_WDR_DD on history, held at launch on the projection (NOT res_: never zeroed)
+AU_ELS_L      // ROW XC (R429a, register §1.-1161): domestic effective labour (supply.mod), a FOREIGN READ -- the FEER's relative-supply leg
+AU_QM_TREND   // ROW XC (R429a): the deterministic capacity trend (exogenous), foreign read -- the leg reads AU_ELS_L - AU_QM_TREND, flat on the BGP
+AU_ELSQ_BAR   // ROW XC (R429a): the leg's REFERENCE -- equal to AU_ELS_L - AU_QM_TREND on history, held at launch on the projection (the AU_WDR_DD_BAR idiom)
 // ---- M6 STAGE 7 STEP A ---- (AU_I_AU is an IDENTITY and carries NO residual)
 res_AU_I_LH
 res_AU_S_COE   // M6 STAGE 7 STEP F -- production's eps_COE
@@ -666,7 +669,11 @@ model;
   // (GDP peak +0.098 -> +0.017 %, exports +0.48 -> +0.25, below the class band); smoothed, GDP +0.082 at Q4, exports +0.37, the SAME long run.
   // RESIDUAL-FREE; identically zero on history because its input is.
   [name='AU_FEER_L']
-  AU_FEER_L = au_rho_wdrcap*AU_FEER_L(-1) + (1 - au_rho_wdrcap)*(AU_WDR_DD - AU_WDR_DD_BAR);
+  // ⚖ ROW XC (R429a, register §1.-1161; PROVISIONAL): the fundamental is world demand RELATIVE TO domestic effective labour. A home-only
+  // supply expansion now depreciates the equilibrium rate by the same theta (Marshall-Lerner at internal balance) a world-demand rise appreciates
+  // it, and a global one (both) leaves it unchanged -- the closure R72's export leg (removed, R428) used to impose. Both references equal their
+  // fundamentals on history and are held at launch on the projection, so the leg is ZERO on history and on every no-shock path. FRACTION.
+  AU_FEER_L = au_rho_wdrcap*AU_FEER_L(-1) + (1 - au_rho_wdrcap)*((AU_WDR_DD - AU_WDR_DD_BAR) - (AU_ELS_L - AU_QM_TREND - AU_ELSQ_BAR));
 
   // ⭑⭑⭑ M6 STAGE 7 STEP A — au_pac.mod:2260, `i_au = i_gap + ibar`, VERBATIM.
   // A pure IDENTITY: no residual, no parameter, no bridge. AU_I_GAP and AU_IBAR are both

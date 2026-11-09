@@ -71,9 +71,7 @@ AU_IB
 ;
 
 varexo
-AU_ELS_L   // ROW N1.2: effective labour supply (supply.mod), foreign read
 AU_WDR_L
-AU_QM_TREND
 AU_YHAT_US
 AU_S_GAP
 AU_PCOM_L
@@ -150,7 +148,6 @@ au_mnio_xnr
 au_xres_a
 au_ecm_xres
 au_xnr_wdr
-au_xnr_leff
 au_xnr_gamma
 ;
 
@@ -185,7 +182,7 @@ au_g_g        = 0.75;
 // ROW IG3 (register 1.-545): placeholders; exports.m SETS every one (READ from io_content_weights(), or ESTIMATED)
 au_mn_xres_c = 0.735062;
 au_mnio_c = 0; au_mnio_ibx = 0; au_mnio_ih = 0; au_mnio_gc = 0; au_mnio_gi = 0; au_mnio_xnr = 0;
-au_xres_a = 0.5; au_ecm_xres = 0.2; au_xnr_wdr = 1; au_xnr_leff = 1; au_xnr_gamma = 0.8;
+au_xres_a = 0.5; au_ecm_xres = 0.2; au_xnr_wdr = 1; au_xnr_gamma = 0.8;
 
 model;
 
@@ -248,7 +245,9 @@ model;
   // only estimated object, as before.
   [name='AU_EXP_TARGET', rename='AU_X_NR_tmp->AU_X_NR_O']
   // the three loadings are DERIVED in exports.m as the aggregate loading / (1 - au_w_x_res) (dyn_ols cannot parse the quotient inline)
-  AU_X_NR_tmp = au_exp_tar_const + au_xnr_wdr*AU_WDR_L + au_xnr_leff*(AU_ELS_L - AU_QM_TREND) + au_xnr_gamma*AU_RER_PQ_GAP + res_AU_X_NR_O;
+  // ⚖ ROW XC (R428, register §1.-1161): R72's supply leg au_xnr_leff*(AU_ELS_L - AU_QM_TREND) (row N1.10, §1.-487) REMOVED -- non-resource exports ride world demand and
+  // competitiveness alone (FR-BDF's form); a home-only supply expansion reaches them through the FEER's relative-supply leg (financial.mod).
+  AU_X_NR_tmp = au_exp_tar_const + au_xnr_wdr*AU_WDR_L + au_xnr_gamma*AU_RER_PQ_GAP + res_AU_X_NR_O;
 
   // ---- THE RESOURCE HOST: a plain growth-neutral ECM (PEER-A's xmin). The target's growth enters with weights summing to one, so the gap closes on
   // ANY smooth target path; au_xres_a (impact pass-through) and au_ecm_xres (speed) are ESTIMATED in exports.m (OLS, no constant).

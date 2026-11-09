@@ -1103,6 +1103,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', 'AU_PCOM_BAR', 'AU_DPCOM', ...
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_DD_BAR', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
+         'AU_ELSQ_BAR', ...   % ROW XC (R429a): the FEER's relative-supply reference
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
          'AU_G_QNM', ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
@@ -1174,6 +1175,9 @@ AU_DPCOM    = [NaN; diff(AU_PCOM_L)];
 g_qm = pprod('g_qm'); rho_qm = pprod('rho_qm'); psi_qm_wd = pprod('psi_qm_wd');
 tq = (0:numel(AU_IB_M)-1)'; tl = find(isfinite(AU_IB_M), 1, 'last');
 AU_QM_TREND = (tq - tq(tl)) * g_qm/100;             % deterministic capacity trend, ZERO at launch
+% ROW XC (R429a, register §1.-1161): the FEER's relative-supply REFERENCE -- an EXOGENOUS equal to AU_ELS_L - AU_QM_TREND on history (the
+% AU_WDR_DD_BAR idiom), so financial.mod's leg is identically zero here; auspac_baseline holds it at launch on the projection (not res_*).
+AU_ELSQ_BAR = AU_ELS_L - AU_QM_TREND;
 AU_IB = AU_IB_M + AU_IB_NM + AU_IB_AG;               % total business investment (ROW M2(a) (ruling R418, register §1.-1146; review M2): + farm) (declared; the unary-op trap)
 AU_QM_GAP = zeros(size(AU_IB_M));                    % production's mining output gap on history (psi_qm = 0)
 for t = 2:numel(AU_QM_GAP)
@@ -1631,6 +1635,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_DLN_KM AU_DLN_KM_L(:,1) AU_DLN_KM_L(:,2) AU_DLN_KM_L(:,3) AU_DLN_KM_L(:,4) AU_DLN_KM_L(:,5) AU_DLN_KM_L(:,6) AU_DLN_KM_L(:,7) AU_DLN_KM_L(:,8) AU_DLN_KM_L(:,9) AU_DLN_KM_L(:,10) AU_DLN_KM_L(:,11) AU_DLN_KM_L(:,12) AU_DLN_KM_L(:,13) AU_DLN_KM_L(:,14) AU_DLN_KM_L(:,15) AU_QNM_CYC AU_PCOM_BAR AU_DPCOM ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
                  AU_KB_NM AU_WDR_DD AU_WDR_DD_BAR AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
+                 AU_ELSQ_BAR ...   % ROW XC (R429a): the FEER's relative-supply reference
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
                  AU_G_QNM ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q

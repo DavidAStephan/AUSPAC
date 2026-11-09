@@ -41,7 +41,7 @@ AU_KB_AG = (1-au_delta_k)*AU_KB_AG(-1)+AU_IB_AG+res_AU_KB_AG;
 AU_WDR_DD = AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;
 
 [name='AU_WDR_CAP']
-AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
+AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1)+(1-au_rho_wdrcap)*AU_WDR_DD_BAR;
 
 [name='AU_QN_NM_L']
 AU_QN_NM_L = AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L-au_ces_kl0_nm)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);

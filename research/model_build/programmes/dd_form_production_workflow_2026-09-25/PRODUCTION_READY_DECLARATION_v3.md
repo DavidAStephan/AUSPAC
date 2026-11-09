@@ -1430,3 +1430,13 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Limits, disclosed (3, 11, 60, 61).** Every CPI response is about 30 % smaller than on WPL3: monetary-policy CPI is back inside the RBA band and the fiscal response inside its class band, while the appreciation response remains outside its class band by less. The dwelling-investment error correction is calibrated because the data do not identify it. The business-investment target weight stays the ported 0.678. No farm VA deflator is built. The government relative price now rises more under a permanent real shock (Baumol). The PF gates and the comparator were not run (R418).
 
 **Verdict.** This declaration covers programme DF on the light battery's convergence test and the full long-run probe. It does not cover W3e. The paper's prose on the deflators still describes the ported laws.
+
+## Amendment 74 (2026-11-09): row XC on the LIGHT battery — the export closure on relative supply (rulings R428/R429, §1.-1160/-1161)
+
+**What changed.** Non-resource exports no longer scale with domestic effective labour; they follow world demand and competitiveness alone, as in FR-BDF (R428, the principal's). Provisionally (R429), the equilibrium real exchange rate reads world demand relative to domestic effective labour, and world demand no longer raises domestic potential on the projection. The long-run supply checks were restated before the battery: home-only supply shocks report consumption and imports, and two global shocks (home and world together) check every volume, exports included.
+
+**Evidence.** XCL1 converges in R0, MCE and HY (joint f2326f90ee33). A global productivity rise takes every volume to +1 % in all three regimes with the real exchange rate and net foreign assets unchanged. A home-only rise depreciates the real exchange rate by 0.59 % (FR-BDF: 0.50 %). No business-cycle shock's response moved. All eight landing examples pass their walls.
+
+**Limits, disclosed (12, 62).** The full long-run probe passes 1,101 of 1,119 rows. Sixteen failures are business investment and non-mining capital about 5 % short of +1 on the home-only supply shocks; they were not walled away and await a ruling. The other two are the slow government-spending tail. A home-only supply rise leaves net foreign assets 2.6 % of GDP lower. World demand is now a pure demand shock, and its GDP response sits below the class band in all three regimes. The PF gates and the comparator's three-regime set were not run (R418).
+
+**Verdict.** This declaration covers row XC on the light battery's convergence test and the full long-run probe. It does not cover W3e, and it does not settle the sixteen investment rows.

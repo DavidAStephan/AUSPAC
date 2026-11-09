@@ -1,0 +1,72 @@
+==============================================================================
+MINI BATTERY 'DEV_JXA'  —  2026-11-09 06:58:00
+  arms : eps_eff_bar,eps_wdr_perm,eps_eff_wdr
+  regimes: R0   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 7cbd1f746857 (git blob hash, as the probe stamps it)
+  swap : total = 4096.00M  used = 3587.50M  free = 508.50M  (encrypted)
+==============================================================================
+
+== MINI 'DEV_JXA': 36 s wall clock ==
+
+-- solve --
+R0 solved (26 s)
+MCE solved (26 s)
+HY solved (26 s)
+
+-- verdicts per regime (wall rows only) --
+  R0      5 FAIL   25 FAIL HDEP   16 PASS    4 PASS HDEP 
+  MCE  
+  HY   
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+
+-- FAIL rows --
+   R0    eps_eff_bar    AU_YER                  req  +1.000000  tol 0.050000   Q(T)   +0.932018    FAIL HDEP
+   R0    eps_eff_bar    AU_K                    req  +1.000000  tol 0.050000   Q(T)   +1.053199    FAIL HDEP
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +1.178497    FAIL HDEP
+   R0    eps_eff_bar    AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.118357    FAIL HDEP
+   R0    eps_eff_bar    AU_IH                   req  +1.000000  tol 0.050000   Q(T)   +1.061829    FAIL HDEP
+   R0    eps_eff_bar    AU_M                    req  +1.000000  tol 0.050000   Q(T)   +0.829601    FAIL HDEP
+   R0    eps_eff_bar    AU_N                    req  +0.000000  tol 0.050000   Q(T)   -0.077666    FAIL HDEP
+   R0    eps_eff_bar    AU_U_GAP                req  +0.000000  tol 0.050000   Q(T)   +0.050320    FAIL
+   R0    eps_eff_bar    AU_U                    req  +0.000000  tol 0.050000   Q(T)   +0.050320    FAIL
+   R0    eps_eff_bar    AU_LFP_GAP              req  +0.000000  tol 0.050000   Q(T)   -0.050285    FAIL
+   R0    eps_eff_bar    AU_Y_GAP                req  +0.000000  tol 0.050000   Q(T)   -0.086667    FAIL HDEP
+   R0    eps_eff_bar    AU_YHAT_NM_DEM          req  +0.000000  tol 0.050000   Q(T)   -0.084987    FAIL HDEP
+   R0    eps_eff_bar    AU_I_AU                 req  +0.000000  tol 0.050000   Q(T)   -0.084435    FAIL HDEP
+   R0    eps_eff_bar    real_wage               req  +1.000000  tol 0.050000   Q(T)   +1.231295    FAIL HDEP
+   R0    eps_eff_bar    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.231295    FAIL HDEP
+   R0    eps_eff_wdr    AU_K                    req  +1.000000  tol 0.050000   Q(T)   +1.129742    FAIL
+   R0    eps_eff_wdr    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +1.304681    FAIL HDEP
+   R0    eps_eff_wdr    AU_HH_COR               req  +1.000000  tol 0.050000   Q(T)   +1.179763    FAIL HDEP
+   R0    eps_eff_wdr    AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.216532    FAIL HDEP
+   R0    eps_eff_wdr    AU_IH                   req  +1.000000  tol 0.050000   Q(T)   +1.101655    FAIL HDEP
+   R0    eps_eff_wdr    AU_M                    req  +1.000000  tol 0.050000   Q(T)   +1.180897    FAIL HDEP
+   R0    eps_eff_wdr    AU_Q_NMK_L              req  +1.000000  tol 0.050000   Q(T)   +1.053208    FAIL
+   R0    eps_eff_wdr    AU_N                    req  +0.000000  tol 0.050000   Q(T)   -0.134027    FAIL HDEP
+   R0    eps_eff_wdr    AU_U_GAP                req  +0.000000  tol 0.050000   Q(T)   +0.086814    FAIL HDEP
+   R0    eps_eff_wdr    AU_U                    req  +0.000000  tol 0.050000   Q(T)   +0.086814    FAIL HDEP
+   R0    eps_eff_wdr    AU_LFP_GAP              req  +0.000000  tol 0.050000   Q(T)   -0.086786    FAIL HDEP
+   R0    eps_eff_wdr    AU_YHAT_NM_DEM          req  +0.000000  tol 0.050000   Q(T)   -0.165617    FAIL HDEP
+   R0    eps_eff_wdr    AU_I_AU                 req  +0.000000  tol 0.050000   Q(T)   -0.145572    FAIL HDEP
+   R0    eps_eff_wdr    real_wage               req  +1.000000  tol 0.050000   Q(T)   +1.536917    FAIL HDEP
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.536917    FAIL HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 20 PASS, 30 FAIL, 6 ABSENT arm-regimes over 3 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [11-09 06:58] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (119 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_eff_bar,eps_wdr_perm,eps_eff_wdr'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_DEV_JXA_20261109_065800.log

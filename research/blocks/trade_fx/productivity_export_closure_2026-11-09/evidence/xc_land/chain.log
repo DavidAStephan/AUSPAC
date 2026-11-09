@@ -1,0 +1,90 @@
+XC LAND START 11-09 08:00:53 | record blob 7ef189eb39124f38fef60905682413deb7f832c8
+backup /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/xc_backup.tgz  32M
+apply_XC: auspac/blocks/exports.mod (4 edits)
+apply_XC: auspac/blocks/exports.m (3 edits)
+apply_XC: auspac/blocks/financial.mod (2 edits)
+apply_XC: auspac/blocks/financial.m (1 edits)
+apply_XC: auspac/data/build_dbase.m (3 edits)
+apply_XC: auspac/blocks/supply.mod (2 edits)
+apply_XC: auspac/probes/lr_probe.m (6 edits)
+apply_XC: done
+---- 08:00:56 LIGHT BATTERY XCL1
+LIGHT XCL1 START 2026-11-09 08:00:56 | joint before 7ef189eb3912 | record table copied
+L1 pilot PASS -- joint f2326f90ee33b31b30f46bddc53f5b23173b3ff5 (7 min)
+L2 model_facts: FRESH  mod_sha1=f2326f90ee33b31b30f46bddc53f5b23173b3ff5  generated=2026-11-09T08:08:22  head=e9732ef
+L3 CHECK RC: PASS -- calibration fresh (model md5 8c45f03f9f8c = mod_sha1 f2326f90ee33, 2026-11-09 08:12:18): YUP -0.0535796960902, NADD 0.00391754417626; terminal AU_Y_GAP -0.002322 %, AU_U_GAP -0.00238 (19 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.041e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.168e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 13 standing, 3 regained)
+L5 CLASS DIFF3: 12 sign, 64 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint f2326f90ee33 | 51 min
+auspac_model_object.json — which the seal cycle re-exports, so by the next run the
+  rent term on consumption and the resource/ag terms on exports, and the tilts do
+   exports), and STILL zero predicted IRF movement: AU_CN_GAP is identically zero on
+prices ROW SP.H2a: exports on DATA -- residual mean -1.137 sd 7.049 %/q
+because the seal cycle re-exports that file at the end of every cycle. An estimate
+financial ROW N4.2 (FEER): theta_feer = 0.589464 = w_x*x_wdr_eff/(w_x*gamma_x - w_m*(g_m_ne_w*(1-beta0_pm) + g_m_e_w*beta0_pm_e)) = 0.2500*0.484212/0.205361; leg identically zero on history (reference = fundamental); AU_WDR_DD at 
+=== PILOT step 7f: trade blocks (Phase C, exports then imports) ===
+    au_exp_tar_const              2.9838               181.6            0.016431
+STEP L1 exports: AU_X_GAP named (was inline); std 0.184436 over 126 finite obs
+exports block: ported (production ECM), cherrypicked
+AUSPAC exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host
+WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mod:2967)
+  au_w_x_res               = +0.5157880000   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is
+  au_exp_tar_const         = +2.9837816118
+[superseded 2026-10-27, row SP.N1 (R352)] "AU_QM_GAP carries no residual": it now carries res_AU_QM_GAP (varexo, exports.mod) -- production's eps_q_m on the MEASURED mining cycle
+  au_xnr_leff                REMOVED (ROW XC (R428, register §1.-1161)): R72's supply leg left the non-resource target
+  w_iad_x      = 0.1316488967   exports
+AU_FEER_L                          0.000000
+AU_FEER_L                         -0.000000
+AU_FEER_L                         0.000000
+AU_FEER_L                           0.000000
+          exports  dlog X(Q1) = +0.00024960, level contribution +0.043841 (crowd-out through AU_XDD)
+  exports_pct               -0.237373 @Q9     -0.565289 @Q9    true  (auspac/cert 0.420)
+  exports_pct               -0.066978 @Q1     -0.068112 @Q1    true  (auspac/cert 0.983)
+  exports_pct               -3.209858 @Q4     -3.833317 @Q4    true  (auspac/cert 0.837)
+  exports_pct               -0.054502 @Q2     -0.057784 @Q19   true  (auspac/cert 0.943)
+  exports_pct               +0.575002 @Q60    +1.731547 @Q200  true  (auspac/cert 0.332)
+  exports_pct               +0.711129 @Q60    +0.303213 @Q8    true  (auspac/cert 2.345)
+  exports_pct               +0.270889 @Q6     +0.390977 @Q14   true  (auspac/cert 0.693)
+  exports_pct               -1.852339 @Q60    +0.542262 @Q17   false (auspac/cert -3.416)
+---- 08:52:49 the FULL long-run probe (with the global twins)
+LR NEUTRALITY PROBE: WALLS OPEN -- 1101 PASS, 18 FAIL, 0 ABSENT arm-regimes over 18 arms x 3 regimes
+  LRROW | LR1 | eps_pop_bar_B | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.956118 |   +0.949516 |   +0.948409 | FAIL
+  LRROW | LR1 | eps_pop_bar_B | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.894747 |   +0.925484 |   +0.927861 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.866452 |   +0.918803 |   +0.931821 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.955014 |   +0.948220 |   +0.947236 | FAIL
+  LRROW | LR2 | eps_part_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.953419 |   +0.948394 |   +0.947828 | FAIL
+  LRROW | LR2 | eps_part_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.888484 |   +0.921094 |   +0.925109 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.858205 |   +0.914086 |   +0.928795 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.952397 |   +0.947014 |   +0.946571 | FAIL
+  LRROW | LR2 | eps_hours_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.898521 |   +0.931067 |   +0.934274 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.856776 |   +0.913429 |   +0.927949 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | R0 | AU_IB                  | %      |  +1.038283 | 0.050000 |   +0.986422 |   +0.983729 |   +0.983925 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | MCE | AU_KB_NM               | %      |  +1.038283 | 0.050000 |   +0.921054 |   +0.955802 |   +0.958415 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | MCE | AU_Q_NMK_L             | %      |  +1.038283 | 0.050000 |   +0.890471 |   +0.948732 |   +0.962993 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | HY | AU_IB                  | %      |  +1.038283 | 0.050000 |   +0.986441 |   +0.982518 |   +0.982675 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.899656 |   +0.932157 |   +0.935094 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.856934 |   +0.913655 |   +0.928143 | FAIL HDEP
+  LRROW | LR3 | eps_g | R0 | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.013207 |   -0.019066 |   -0.010975 | FAIL HDEP
+  LRROW | LR3 | eps_g | HY | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.011089 |   -0.018384 |   -0.010682 | FAIL HDEP
+CHECK RP: FAIL -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 10.528 %; eps_tot_perm/HY/relp_m 10.524 %; eps_tot_perm/MCE/relp_m 10.304 % -- 34 grown or missing
+---- 09:19:55 sector probe and the LANDING example set
+SECTOR PROBE: sector_layer_probe | 2026-11-09 09:20:17 | T=200 | model_md5=8c45f03f9f8c64d31910af2eab1f1c55  === (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200 | CHECK SEC: PASS -- adding-up 4.263e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.506 pp on a permanent terms-of-trade rise; leak farm Q1 other | CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.008 $bn 09:21:04
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS 09:21:45
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS 09:22:20
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS 09:33:56
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS 09:40:19
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS 09:49:01
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS 09:57:31
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS 09:58:00
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS 10:03:31
+  S8 PHASE_OC_EXAMPLE_SCN_R0: report carries 50 disclosure line(s), DISCLOSURES.txt has 61 -- re-run it (run_scenario.sh)
+CHECK SCN (scenario tool): FAIL (10 finding(s))
+XC LAND END 11-09 10:03:32 | blob f2326f90ee33b31b30f46bddc53f5b23173b3ff5

@@ -930,7 +930,6 @@ parameters
 	au_xdd_ih
 	au_xdd_x
 	au_xnr_gamma
-	au_xnr_leff
 	au_xnr_wdr
 	au_xres_a
 	au_xres_leff
@@ -1757,7 +1756,7 @@ au_wage_tar_const = -7.747004579121445;
 au_ecm_pac_x = 0.3749;
 au_ecm_xag = 0.1017583880527578;
 au_ecm_xres = 1.190228442889616;
-au_exp_tar_const = -6.124775815779667;
+au_exp_tar_const = 2.983781611844678;
 au_g_x = 0.5536810775594332;
 au_mn_xres_c = 0.735062;
 au_mnio_c = 0.010275;
@@ -1781,7 +1780,6 @@ au_xdd_ib = 0.00322959;
 au_xdd_ih = 0.0011976;
 au_xdd_x = 0.0149255;
 au_xnr_gamma = 0.8112149223893667;
-au_xnr_leff = 1;
 au_xnr_wdr = 1;
 au_xres_a = 0.9861801761232963;
 au_ecm_pac_m = 0.1522158912736716;
@@ -2014,6 +2012,7 @@ varexo
 	X_AU_PCREF
 	X_AU_RPREF
 	AU_EFF_L
+	AU_ELSQ_BAR
 	AU_ESH_AG
 	AU_ESH_M
 	AU_ESH_MKT
@@ -2422,7 +2421,7 @@ model;
 	[blockname='',name='AU_GNI_GAP']
 	AU_GNI_GAP =  100*AU_Y_GAP+(AU_PCOM_AUD_EQ-au_pcom_aud_norm)*100*au_w_x_res*au_w_x-AU_INC_OUT_GAP;
 	[blockname='',name='AU_FEER_L']
-	AU_FEER_L =  au_rho_wdrcap*AU_FEER_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR);
+	AU_FEER_L =  au_rho_wdrcap*AU_FEER_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR-(AU_ELS_L-AU_QM_TREND-AU_ELSQ_BAR));
 	[blockname='',name='AU_S_LB_GAP']
 	AU_S_LB_GAP =  au_rho_lb*AU_S_LB_GAP(-1)+AU_LEV_NFC_GAP(-1)*au_kappa_lev_lb+res_AU_S_LB;
 	[blockname='',name='AU_S_BBB_GAP']
@@ -2610,7 +2609,7 @@ model;
 	[blockname='',name='AU_X_NR']
 	diff(log(AU_X_NR)) =  au_g_x/100+au_ecm_pac_x*AU_X_NR_GAP(-1)+au_x_pac_L1*(diff(log(AU_X_NR(-1)))-au_g_x/100)+(au_x_us*AU_YHAT_US/100+au_x_fx*AU_S_GAP/100)/(1-au_w_x_res)+res_AU_X_NR;
 	[blockname='',name='AU_X_NR_O', rename='AU_X_NR_tmp->AU_X_NR_O']
-	AU_X_NR_O =  res_AU_X_NR_O+au_exp_tar_const+au_xnr_wdr*AU_WDR_L+au_xnr_leff*(AU_ELS_L-AU_QM_TREND)+au_xnr_gamma*AU_RER_PQ_GAP;
+	AU_X_NR_O =  res_AU_X_NR_O+au_exp_tar_const+au_xnr_wdr*AU_WDR_L+au_xnr_gamma*AU_RER_PQ_GAP;
 	[blockname='',name='AU_X_NR_GAP']
 	AU_X_NR_GAP =  AU_X_NR_O-log(AU_X_NR);
 	[blockname='',name='AU_X_AG']
@@ -2812,7 +2811,7 @@ model;
 	[blockname='',name='AU_WDR_DD']
 	AU_WDR_DD =  AU_WDR_DD(-1)+diff(AU_WDR_L)-AU_G_WORLD/100;
 	[blockname='',name='AU_WDR_CAP']
-	AU_WDR_CAP =  au_rho_wdrcap*AU_WDR_CAP(-1)+AU_WDR_DD*(1-au_rho_wdrcap);
+	AU_WDR_CAP =  au_rho_wdrcap*AU_WDR_CAP(-1)+(1-au_rho_wdrcap)*AU_WDR_DD_BAR;
 	[blockname='',name='AU_QN_NM_L']
 	AU_QN_NM_L =  AU_ELS_L+au_ces_gamma_l+au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-AU_ELS_L-au_ces_kl0_nm)))+au_kappa_xq*(AU_WDR_DD*(1-au_chi_wdrcap)+AU_WDR_CAP*au_chi_wdrcap);
 	[blockname='',name='AU_K_DW_G']

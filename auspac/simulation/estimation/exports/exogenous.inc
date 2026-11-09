@@ -1,6 +1,5 @@
 varexo
 	AU_DLN_C
-	AU_ELS_L
 	AU_G
 	AU_G_QNM
 	AU_HH_COR
@@ -14,7 +13,6 @@ varexo
 	AU_PCOM_BAR
 	AU_PCOM_L
 	AU_QM_GAP
-	AU_QM_TREND
 	AU_Q_AG
 	AU_Q_M
 	AU_RER_PQ_GAP

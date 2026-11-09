@@ -71,6 +71,7 @@ varexo
 	AU_U_GAP
 	AU_WDR_CAP
 	AU_WDR_DD
+	AU_WDR_DD_BAR
 	AU_WDR_L
 	AU_X
 	AU_XDD

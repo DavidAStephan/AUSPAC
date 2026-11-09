@@ -89,9 +89,9 @@ assert(count(x1_code, 'au_ecm_pac_x*AU_X_NR_GAP(-1)') == 1, ...   % ROW IG3: the
 iw3 = io_content_weights();
 % the NON-RESOURCE target's three loadings, DERIVED: the aggregate loading re-expressed on the non-resource level (au_x_wdr_eff = au_x_nr_leff = 1 - w_x_res
 % by construction, so the first two are 1 -- asserted, a check that the re-expression is the right one)
-set_param_value('au_xnr_wdr', pval('au_x_wdr_eff')/(1 - pval('au_w_x_res'))); set_param_value('au_xnr_leff', (1 - pprod('w_x_res'))/(1 - pval('au_w_x_res')));   % ROW N1.10's 1 - w_x_res, on the non-resource level
+set_param_value('au_xnr_wdr', pval('au_x_wdr_eff')/(1 - pval('au_w_x_res')));   % ROW XC (R428, register §1.-1161): the R72 leg au_xnr_leff left the target
 set_param_value('au_xnr_gamma', pval('au_gamma_x')/(1 - pval('au_w_x_res')));
-assert(abs(pval('au_xnr_leff') - 1) < 1e-12, 'exports ROW IG3: (1 - w_x_res)/(1 - au_w_x_res) = %.6f is not 1', pval('au_xnr_leff'));
+assert(abs((1 - pprod('w_x_res'))/(1 - pval('au_w_x_res')) - 1) < 1e-12, 'exports ROW IG3: (1 - w_x_res)/(1 - au_w_x_res) = %.6f is not 1', (1 - pprod('w_x_res'))/(1 - pval('au_w_x_res')));
 for f3 = {'c','ibx','ih','gc','gi'}, set_param_value(['au_mnio_' f3{1}], iw3.mn.(f3{1})); end
 set_param_value('au_mnio_xnr', iw3.mn.xoth); set_param_value('au_mnio_xag', iw3.mn.xag);   % ROW FS3 (R414, register §1.-1136): AU_X_NR is the non-farm slice (bridge xoth); farm exports at xag
 set_param_value('au_mn_xres_c', pprod('mn_xres_c'));
@@ -231,7 +231,8 @@ fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_xres_a', pval('au_xres_a'), r3
 fprintf(fid, '\n=== ROW IG3: DERIVED from the ABS 5209 IO bridge rows (data/io_bridge_coefficients.csv) through io_content_weights() -- mining VA content per $ of each leg; not a production port ===\n');
 for f3 = {'c','ibx','ih','gc','gi','xnr','xag'}, fprintf(fid, '  %-24s = %+.10f\n', ['au_mnio_' f3{1}], pval(['au_mnio_' f3{1}])); end
 fprintf(fid, '\n=== ROW IG3: DERIVED -- the non-resource target''s loadings, the aggregate loading / (1 - au_w_x_res) ===\n');
-for f3 = {'au_xnr_wdr','au_xnr_leff','au_xnr_gamma'}, fprintf(fid, '  %-24s = %+.10f\n', f3{1}, pval(f3{1})); end
+for f3 = {'au_xnr_wdr','au_xnr_gamma'}, fprintf(fid, '  %-24s = %+.10f\n', f3{1}, pval(f3{1})); end
+fprintf(fid, '  au_xnr_leff                REMOVED (ROW XC (R428, register §1.-1161)): R72''s supply leg left the non-resource target\n');
 fprintf(fid, '\n=== ROW FS3 (R414, register §1.-1136): ESTIMATED -- the farm export host, OLS on the resource host''s range, no constant (growth neutrality) ===\n');
 fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_xag_a', pval('au_xag_a'), f3t(1)); fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_ecm_xag', pval('au_ecm_xag'), f3t(2));
 fprintf(fid, '  %-24s = %+.10f   (ESTIMATED: the range mean of log(X_AG/Q_AG), %d obs -- the imposed θ = 1 target''s level)\n', 'au_xag_const', pval('au_xag_const'), sum(f3in));

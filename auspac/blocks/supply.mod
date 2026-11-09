@@ -152,6 +152,7 @@ varexo
 AU_Q_M AU_Q_NMK AU_Q_AG AU_Q_DW AU_KM_L   // STAGE M3: sector output levels (identities) and mining capital (mining block), foreign reads; ROW NL2-A3: AU_Q_DW, the rent base
 AU_NADJ_M AU_NADJ_NMK AU_NADJ_AG   // STAGE M3: the leaves' launch-window centring constants (data/build_sector_layer.m)
 AU_QM_TREND   // ROW N1.10c: the mining trend (exogenous), foreign read -- the use identity's labour leg de-trends against it
+AU_WDR_DD_BAR   // ROW XC (R429b, register §1.-1161): world demand's REFERENCE (build_dbase.m; = AU_WDR_DD on history), foreign read
 AU_BUF_M   // ROW IG3 (register 1.-545): the supply buffers (exports.mod), foreign reads
 AU_IB_M
 AU_IB_NM
@@ -612,7 +613,11 @@ model;
   // capacity follows a permanent world-demand shift with a build lag instead of jumping
   // with it. NO RESIDUAL, same reason.
   [name='AU_WDR_CAP']
-  AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1) + (1 - au_rho_wdrcap)*AU_WDR_DD;
+  // ⚖ ROW XC (R429b, register §1.-1161; PROVISIONAL): the state smooths world demand's REFERENCE, which equals AU_WDR_DD on history (every
+  // history unchanged) and is held at launch on the projection, so a world-demand SHOCK no longer raises domestic potential (au_kappa_xq 0.24,
+  // the reference model's export-capacity channel). Measured why (§1.-1160, Tier D XB -> XC): with it a GLOBAL productivity rise (home + world
+  // demand +1 %) took GDP to +1.06 and consumption to +1.12; without it every volume lands on +1.
+  AU_WDR_CAP = au_rho_wdrcap*AU_WDR_CAP(-1) + (1 - au_rho_wdrcap)*AU_WDR_DD_BAR;
 
   // ---- and the sector potential itself: au_pac.mod:2482, term for term.
   //   ln_QN_nm = (ln_N_eff + ln_lambdaN)
