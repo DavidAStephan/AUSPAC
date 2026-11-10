@@ -1089,6 +1089,10 @@ AU_S_GAP    = -(ln_twi - mean(ln_twi, 'omitnan'));   % NEGATIVE = APPRECIATION
 rx1_real = AU_S_GAP;
 rx1_sbar = -pprod('theta_rer_com')*100*(AU_PCOM_L - mean(AU_PCOM_L(isfinite(AU_PCOM_L))));
 AU_S_GAP = rx1_real - rx1_sbar;
+% ROW RE (R433, register §1.-1165): the market price law's RER leg REFERENCE -- an EXOGENOUS equal to AU_S_BAR on history (financial_anchors.m's
+% series; RX-C1 holds the two equal), the AU_ELSQ_BAR idiom, so prices.mod's fold AU_RER_PQ_EQ is AU_RER_PQ_GAP here; auspac_baseline holds
+% it at launch on the projection (not res_*), so the no-shock path is unchanged and only the equilibrium rate's MOVES are netted out.
+AU_S_BAR_REF = rx1_sbar;
 fprintf('build_dbase ROW RX1: AU_S_GAP = real TWI net of AU_S_BAR (theta %.3f): sd %.3f (whole rate %.3f), launch %+.3f (whole %+.3f)\n', pprod('theta_rer_com'), ...
         std(AU_S_GAP, 'omitnan'), std(rx1_real, 'omitnan'), AU_S_GAP(find(isfinite(AU_S_GAP), 1, 'last')), rx1_real(find(isfinite(rx1_real), 1, 'last')));
 
@@ -1104,6 +1108,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_DD_BAR', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
          'AU_ELSQ_BAR', ...   % ROW XC (R429a): the FEER's relative-supply reference
+         'AU_S_BAR_REF', ...   % ROW RE (R433): the price law's RER-leg reference
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
          'AU_G_QNM', ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q
@@ -1636,6 +1641,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
                  AU_KB_NM AU_WDR_DD AU_WDR_DD_BAR AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
                  AU_ELSQ_BAR ...   % ROW XC (R429a): the FEER's relative-supply reference
+                 AU_S_BAR_REF ...   % ROW RE (R433): the price law's RER-leg reference
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
                  AU_G_QNM ...     % S10 (Stage 2): the demand identity's ONE rate series, %/q

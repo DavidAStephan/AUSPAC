@@ -1,0 +1,63 @@
+RE LAND START 11-10 11:37:41 | record blob 8c2aa1b5d1dc6bf50a56d98fbe4ffb1eec0a06cc |  3 files changed, 31 insertions(+), 2 deletions(-)
+---- 11:37:41 LIGHT BATTERY REL1
+LIGHT REL1 START 2026-11-10 11:37:42 | joint before 8c2aa1b5d1dc | record table copied
+L1 pilot PASS -- joint 752ad7b0a1381cea7f9968e93e84dffc1118795d (5 min)
+L2 model_facts: FRESH  mod_sha1=752ad7b0a1381cea7f9968e93e84dffc1118795d  generated=2026-11-10T11:43:36  head=8847604
+L3 CHECK RC: PASS -- calibration fresh (model md5 7c8fb257cf71 = mod_sha1 752ad7b0a138, 2026-11-10 11:47:17): YUP -0.0535759278714, NADD 0.00391753902695; terminal AU_Y_GAP -0.002321 %, AU_U_GAP -0.00238 (16 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.163e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.121e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: FAIL (KILL) -- 1 NEWLY LOST sign(s)
+L5 CLASS DIFF3: 7 sign, 26 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 752ad7b0a138 | 47 min
+auspac/model/consumption_joint.mod:1
+auspac/model/consumption_joint_hyb.mod:1
+auspac/model/consumption_joint_mce.mod:1
+---- 12:25:41 the FULL long-run probe
+LR NEUTRALITY PROBE: WALLS OPEN -- 1097 PASS, 22 FAIL, 0 ABSENT arm-regimes over 18 arms x 3 regimes
+  LRROW | LR1 | eps_pop_bar_B | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.896003 |   +0.937225 |   +0.943296 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.068277 |   +1.054016 |   +1.051173 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.897158 |   +0.925440 |   +0.927279 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | HY | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.893334 |   +0.936069 |   +0.942452 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.900695 |   +0.937184 |   +0.942726 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.065578 |   +1.052893 |   +1.050592 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.890896 |   +0.921051 |   +0.924526 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | HY | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.897473 |   +0.935908 |   +0.941811 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.902896 |   +0.942047 |   +0.948026 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.070207 |   +1.057380 |   +1.054796 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.900938 |   +0.931029 |   +0.933697 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | HY | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.899907 |   +0.940878 |   +0.947219 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.068576 |   +1.055321 |   +1.052781 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | R0 | AU_KB_NM               | %      |  +1.038283 | 0.050000 |   +0.932469 |   +0.970489 |   +0.977215 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | R0 | AU_IB                  | %      |  +1.038283 | 0.050000 |   +1.102836 |   +1.092154 |   +1.090539 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | MCE | AU_KB_NM               | %      |  +1.038283 | 0.050000 |   +0.923601 |   +0.955800 |   +0.957851 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | HY | AU_KB_NM               | %      |  +1.038283 | 0.050000 |   +0.930428 |   +0.970093 |   +0.976811 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.071035 |   +1.058167 |   +1.055284 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.902072 |   +0.932119 |   +0.934518 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +1.069091 |   +1.056048 |   +1.053254 | FAIL HDEP
+  LRROW | LR3 | eps_g | R0 | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.013207 |   -0.019066 |   -0.010975 | FAIL HDEP
+  LRROW | LR3 | eps_g | HY | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.011089 |   -0.018384 |   -0.010682 | FAIL HDEP
+CHECK RP: PASS -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 10.529 %; eps_tot_perm/HY/relp_m 10.439 %; eps_tot_perm/MCE/relp_m 10.259 %
+---- 12:48:20 arm dump (R0, MCE, HY)
+add_arms: prod_perm_endo, prod_perm_fiscfix added
+COMPARATOR ARMS PROBE: DONE
+---- 13:13:34 commodity-trend path probe, R0, T=400
+TOT PATH PROBE: DONE -> /Users/davidstephan/Documents/AUSPAC/research/model_build/wage_price/rer_level_term_2026-11-10/evidence/tot_paths400_REL1.csv
+---- 13:14:12 sector probe and the LANDING example set
+SECTOR PROBE: sector_layer_probe | 2026-11-10 13:14:30 | T=200 | model_md5=7c8fb257cf71b1500bc1a276da209672  === (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200 | CHECK SEC: PASS -- adding-up 3.126e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2822, a read); mining share +1.522 pp on a permane | CHECK IOA: PASS -- the market account closes to 1.0e-12 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.008 $bn 13:15:18
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS 13:15:56
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS 13:16:28
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS 13:27:32
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS 13:32:11
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS 13:39:03
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS 13:45:42
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS 13:46:10
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS 13:50:00
+  S8 PHASE_OC_EXAMPLE_SCN_R0: report carries 50 disclosure line(s), DISCLOSURES.txt has 64 -- re-run it (run_scenario.sh)
+CHECK SCN (scenario tool): FAIL (10 finding(s))
+RE LAND END 11-10 13:50:01 | blob 752ad7b0a1381cea7f9968e93e84dffc1118795d

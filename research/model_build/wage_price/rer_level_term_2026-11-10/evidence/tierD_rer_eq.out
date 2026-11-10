@@ -1,0 +1,46 @@
+DEV rer_eq START 11-10 11:15:56 | record 8c2aa1b5d1dc | sync 0s
+edited joint 8c2aa1b5d1dc (0 line(s) changed) | 0s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 363s
+---- variant 1: <DEV_PATCH only>
+rer_eq_patch[eq] applied to the market VA price law
+edited joint 2deb79495350 (1 line(s) changed) | 363s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_pop_bar/B    real_exchange_rate_pct       record   +0.5803 @Q15  variant   +0.5891 @Q70  Q
+  MCE  eps_tot_perm     consumption_pct              record   +0.4913 @Q48  variant   +0.3146 @Q49  MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1032 @Q9   variant   +0.0904 @Q3   SIGN, MOVE, Q
+  MCE  eps_tot_perm     gdp_pct                      record   +0.4280 @Q80  variant   +0.3560 @Q80  MOVE
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.0536 @Q80  variant   +0.0764 @Q80  MOVE
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   -0.0556 @Q14  variant   +0.0610 @Q80  SIGN, MOVE, Q
+  MCE  eps_tot_perm     policy_rate_qtr_pp           record   -0.0139 @Q14  variant   +0.0152 @Q80  SIGN, MOVE, Q
+  MCE  eps_tot_perm     unemployment_gap_pp          record   +0.0670 @Q4   variant   +0.0748 @Q4   MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   +0.0670 @Q4   variant   +0.0748 @Q4   MOVE
+  MCE  eps_wdr          business_investment_pct      record   -0.0687 @Q31  variant   -0.0807 @Q27  MOVE
+  MCE  eps_wdr          consumption_pct              record   +0.1420 @Q80  variant   +0.0919 @Q80  MOVE
+  MCE  eps_wdr          cpi_inflation_yy_pp          record   -0.0318 @Q18  variant   -0.0264 @Q19  MOVE
+  MCE  eps_wdr          i10y_ann_pp                  record   -0.0169 @Q31  variant   -0.0110 @Q30  MOVE
+  R0   eps_tot_perm     consumption_pct              record   +0.1675 @Q73  variant   +0.0752 @Q65  MOVE, Q
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   -0.1788 @Q8   variant   +0.1708 @Q2   SIGN, MOVE, Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.1193 @Q37  variant   -0.0763 @Q6   SIGN, MOVE, Q
+  R0   eps_tot_perm     gdp_pct                      record   +0.5091 @Q160 variant   +0.4571 @Q160 MOVE
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1297 @Q28  variant   -0.0752 @Q29  MOVE
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0324 @Q28  variant   -0.0188 @Q29  MOVE
+  R0   eps_tot_perm     unemployment_gap_pp          record   +0.0848 @Q17  variant   +0.0549 @Q6   MOVE, Q
+  R0   eps_tot_perm     unemployment_rate_pp         record   +0.0848 @Q17  variant   +0.0549 @Q6   MOVE, Q
+  R0   eps_wdr          business_investment_pct      record   -0.0913 @Q22  variant   -0.1047 @Q24  MOVE
+  R0   eps_wdr          consumption_pct              record   +0.0705 @Q160 variant   +0.0418 @Q160 MOVE
+  R0   eps_wdr          cpi_inflation_yy_pp          record   -0.0379 @Q19  variant   -0.0293 @Q19  MOVE
+  R0   eps_wdr          dwelling_investment_pct      record   +0.0353 @Q54  variant   +0.0214 @Q55  MOVE
+  R0   eps_wdr          govt_consumption_pct         record   -0.0077 @Q111 variant   -0.0125 @Q145 Q
+  R0   eps_wdr          govt_investment_pct          record   -0.0083 @Q68  variant   -0.0131 @Q110 Q
+  R0   eps_wdr          imports_pct                  record   +0.3258 @Q46  variant   +0.3134 @Q40  Q
+  R0   eps_wdr          policy_rate_ann_pp           record   -0.0393 @Q46  variant   -0.0250 @Q45  MOVE
+  R0   eps_wdr          unemployment_gap_pp          record   +0.0226 @Q160 variant   -0.0161 @Q5   SIGN, MOVE, Q
+  R0   eps_wdr          unemployment_rate_pp         record   +0.0226 @Q160 variant   -0.0161 @Q5   SIGN, MOVE, Q
+DEV PANEL DIFF: 7 sign, 27 move, 14 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 699s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 92 PASS, 3 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_bar    AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.054584    FAIL HDEP
+   R0    eps_pop_bar_B   AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.051049    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.943190    FAIL HDEP
+R0 LR: 746s
+DEV rer_eq: DONE (746s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_rer_eq_20261110_111556.log

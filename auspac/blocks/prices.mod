@@ -229,6 +229,7 @@ AU_PCM_AUD_L
 // at the foot of the model. Built and reverted ALONE at C0A (§1.-263); lands here WITH the
 // AU_PI_M composite (imports.mod), the joint stage §1.-266(5) scoped.
 AU_RER_PQ_GAP
+AU_RER_PQ_EQ   // ROW RE (R433): the fold the price law reads -- AU_RER_PQ_GAP net of the equilibrium rate's move from its reference
 // ⭑⭑⭑ PHASE C STEP 1 (2026-09-02): production's IMPORT-PRICE BLOCK, au_pac.mod :2660,
 // :3039, :3042, :3046, :3049, :3052, :3060. Seven equations, and every input was already
 // live -- STAGE A supplied AU_PQ_NM_CYC / AU_P_QNM_L and PHASE B supplied AU_E_L /
@@ -317,6 +318,7 @@ AU_P_QDW_LEVEL // ROW DF (ruling R427, register §1.-1158): the dwelling VA pric
 // file at the @#include below. Declaring it again is a duplicate-declaration error.
 res_AU_E_L
 AU_S_BAR
+AU_S_BAR_REF   // ROW RE (R433, register §1.-1165): AU_S_BAR on history (build_dbase.m), held at launch on the projection -- the RER leg's reference
 AU_PCM_F_L
 // ⭑⭑ STAGE 1 (the mining VA deflator): a FOURTH foreign read on the same footing. mining owns
 // AU_PCOM_BAR and cherrypicks it, so aggregate() resolves it ENDOGENOUS in the joint model
@@ -1050,7 +1052,10 @@ model;
   // AU_RER_PQ_GAP's own definition, so au_pq_rer carries over 1:1. ⛔ Landed WITH the AU_PI_M
   // composite, never alone: alone it flipped the ToT->CPI leg (§1.-263), and so did the composite
   // alone (§1.-266) -- and §1.-272 then measured that the leg compares CORE against HEADLINE.
-  + au_pq_rer*AU_RER_PQ_GAP(-1)
+  // ⭐ ROW RE (R433, register §1.-1165): the leg reads AU_RER_PQ_EQ, the real rate NET OF THE EQUILIBRIUM RATE's move (S_GAP/100 in deviations).
+  // Since RX1 (R409) the PPP real rate is S_GAP + S_BAR, and S_BAR moves permanently (R429, theta_rer_com): read whole, the leg was a permanent
+  // constant in this growth law, held off only by a permanent markup gap (the R0/HY real-wage / U gap of §1.-1164). [superseded] AU_RER_PQ_GAP(-1).
+  + au_pq_rer*AU_RER_PQ_EQ(-1)
   // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT -- and this is the leg the
   // AU_PQ_HAT comment above flagged as "open to the same objection". Production's :2211 reads
   // (yhat_nm_dem/w_qn_nm)*b2_pQ and au_pq_ygap_sr already folds /w_qn_nm/100 (prices.m:56).
@@ -1501,6 +1506,11 @@ model;
   // the leg is a pure error correction. RESIDUAL-FREE; Check H reads it against this line.
   [name='AU_RER_PQ_GAP']
   AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100;
+  // ⭐ ROW RE (R433, register §1.-1165): the price law's fold. Its SS is 0 again, as the reference intended: AU_S_BAR_REF equals AU_S_BAR on
+  // history (so this IS AU_RER_PQ_GAP there) and is held at launch on the projection. Both inputs PERCENT; the /100 is the visible bridge.
+  // RESIDUAL-FREE; Check H reads it against this line.
+  [name='AU_RER_PQ_EQ']
+  AU_RER_PQ_EQ = AU_RER_PQ_GAP - (AU_S_BAR - AU_S_BAR_REF)/100;
   // ======================================================================
 
   // ======================================================================

@@ -555,6 +555,15 @@ dbase.AU_P_QNM_L     = dseries(pqnml,   dbase.dates(1), 'AU_P_QNM_L');
 % the fold, so au_pq_rer = theta_rer carries 1:1. ⛔ TRAP 17: above every dyn_ols / NLS call.
 rerg = (pcmA - pqcyc)/100;
 dbase.AU_RER_PQ_GAP = dseries(rerg, dbase.dates(1), 'AU_RER_PQ_GAP');
+% ⭐ ROW RE (R433, register §1.-1165): the price law reads AU_RER_PQ_EQ = AU_RER_PQ_GAP - (AU_S_BAR - AU_S_BAR_REF)/100. The reference equals
+% AU_S_BAR on history (build_dbase.m) -- ASSERTED, so the fold's history IS AU_RER_PQ_GAP's and nothing estimated moves (where either is
+% missing the fold carries AU_RER_PQ_GAP, so no estimation sample shrinks).
+re_sb = dbase.AU_S_BAR.data; re_ref = dbase.AU_S_BAR_REF.data; re_ok = isfinite(re_sb) & isfinite(re_ref);
+assert(any(re_ok) && max(abs(re_sb(re_ok) - re_ref(re_ok))) < 1e-10, ...
+    'prices ROW RE: AU_S_BAR_REF is not AU_S_BAR on history (max %.3e) -- the RER fold would move there', max(abs(re_sb(re_ok) - re_ref(re_ok))));
+rereq = rerg; rereq(re_ok) = rerg(re_ok) - (re_sb(re_ok) - re_ref(re_ok))/100;
+assert(max(abs(rereq(isfinite(rereq)) - rerg(isfinite(rereq)))) < 1e-12, 'prices ROW RE: the RER fold''s history differs from AU_RER_PQ_GAP''s');
+dbase.AU_RER_PQ_EQ = dseries(rereq, dbase.dates(1), 'AU_RER_PQ_EQ');
 % ⭐ CONTROL CR-1 -- residual-free, so the history satisfies its own law to machine precision.
 chk_r1 = rerg - (pcmA - pqcyc)/100;
 assert(max(abs(chk_r1(isfinite(chk_r1)))) < 1e-12, 'prices ROW 2.1 (CR-1): AU_RER_PQ_GAP law breach %.3e', ...
@@ -3330,7 +3339,9 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % ---- LADDER ROW 2.1, the theta_rer FOLD. RULE 15 an ELEVENTH time. Omitted, the host's
      ... % new term reads AU_RER_PQ_GAP EXOGENOUS-FROM-DBASE (a frozen history), the leg is dead
      ... % in every IRF and every wall passes. (AU_PI_M itself is cherrypicked by imports.m.)
-     'AU_RER_PQ_GAP'}, false);
+     'AU_RER_PQ_GAP', ...
+     ... % ---- ROW RE (R433): the price law's fold. RULE 15 -- the name goes in THIS list in the SAME EDIT as the equation.
+     'AU_RER_PQ_EQ'}, false);
 % ⭐⭐ CONTROL A-C7 (STAGE A) — THE CHERRYPICK-LIST REGRESSION GUARD, AND IT CLOSES A GAP CHECK S
 % STRUCTURALLY CANNOT SEE. check_cherrypick.py:103 tests `v in joint_exo and v not in joint_endo`,
 % so it catches a dropped equation ONLY when something still READS the name. An equation dropped
@@ -3356,6 +3367,8 @@ stageA_names = {'AU_PQ_NM_CYC', 'AU_P_QNM_L', 'AU_P_IB_STAR_L', ...
                 'AU_PI_AU_RENT', ...
                 ... % ⭐ ROW 2.1's fold joins it (CONTROL C2-C6, prices half).
                 'AU_RER_PQ_GAP', ...
+                ... % ⭐ ROW RE (R433): the price law's fold joins the same two-way guard.
+                'AU_RER_PQ_EQ', ...
                 ... % ⭐ ROW 2.6's five join the same two-way guard (CONTROL R26-C6).
                 'AU_XN_L', 'AU_CN_L', 'AU_IHN_L', 'AU_PI_AU_TRAD', 'AU_PI_AU_NONTRAD'};
 cp_src = fileread('prices.mod');

@@ -1,0 +1,22 @@
+[frozen-parity] Check W -- the frozen parity record
+
+  manifest: 11 file(s), SEALED (post-cutover: drift is a FAILURE)
+
+  S1 INTEGRITY: 11 frozen file(s) hashed
+
+  S2 CURRENCY: 11 frozen report(s) compared with their live counterparts
+    ⛔ DRIFT (the record is SEALED — this is a FAILURE):
+  pilot_gate_report.txt              10 non-stamp line(s) differ from gates/pilot_gate_report.txt
+  monetary_irf_report.txt            1 non-stamp line(s) differ from parity/monetary_irf_report.txt
+  tot_parking_report.txt             35 non-stamp line(s) differ from parity/tot_parking_report.txt
+  govt_shock_report.txt              1 non-stamp line(s) differ from parity/govt_shock_report.txt
+  cutover_package_report.txt         21 non-stamp line(s) differ from parity/cutover_package_report.txt
+
+  S3 TOKENS: 11 verdict token(s) compared
+
+[frozen-parity] Check W FAIL.
+
+# READ (row RE, 2026-11-10, before the refreeze under §1.-1165): tot_parking (35 lines) and cutover_package (21 lines) move on the
+# permanent terms-of-trade / commodity-trend arm -- the change row RE intends (disclosure 65: GDP/consumption/dwelling on eps_tot_perm);
+# pilot_gate's WALL 1 replication moves at 1e-12..1e-15, monetary_irf in a late decimal of the FX path, govt_shock's residual
+# 1.2e-14 -> 9.8e-14: solver precision. No unexplained drift.
