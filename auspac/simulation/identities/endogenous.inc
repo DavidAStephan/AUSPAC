@@ -36,6 +36,10 @@ var
 	AU_EN_G
 	AU_EN_IG
 	AU_EN_X
+	AU_EN_X_RES
+	AU_EN_X_AG
+	AU_EN_X_NR
+	AU_P_X_L
 	AU_EN_M
 	AU_YEN
 	AU_PGDP

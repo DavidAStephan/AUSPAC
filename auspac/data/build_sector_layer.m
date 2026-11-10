@@ -131,6 +131,28 @@ for k = 1:5, dbase.(shn{k}) = dseries(VN(:, k) ./ gvan, d0, shn{k}); end
 EN = [g('AU_HH_COR').*px('C'), g('AU_IB').*px('IB'), g('AU_IH').*px('IH'), g('AU_G').*px('G'), g('AU_IG').*px('IG'), g('AU_X').*px('X'), g('AU_M').*px('IMP')];
 enm = {'AU_EN_C','AU_EN_IB','AU_EN_IH','AU_EN_G','AU_EN_IG','AU_EN_X','AU_EN_M'};
 for k = 1:7, dbase.(enm{k}) = dseries(EN(:, k), d0, enm{k}); end
+% ⭐ PROGRAMME XD (row XD1, register §1.-1166): nominal exports BY TYPE. Resource (SA BOP current prices) and farm (the bundle's SA nominal) are the data
+% (data/export_prices_by_type_q.csv); non-resource is AU_EN_X's residual, so the three add up to AU_EN_X EXACTLY. Each AU_PADJ_X<i> is TIME-VARYING on
+% history (100 log(nominal / volume) - the model's price level; the NR one also carries the residual volume's chain non-additivity), carried flat
+% beyond the data and held on the projection (the IG7a pattern of AU_PADJ_C).
+xdT = auspac_cut(readtable(fullfile(root, '..', 'data', 'export_prices_by_type_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'export_prices_by_type_q.csv');
+[xd_tf, xd_lo] = ismember(dq, xdT.date); xd_nres = nan(n, 1); xd_nag = nan(n, 1);
+xd_nres(xd_tf) = xdT.n_res_sa(xd_lo(xd_tf))/1000; xd_nag(xd_tf) = xdT.n_ag_sa(xd_lo(xd_tf))/1000;   % $m -> $bn
+XDN = struct('XRES', xd_nres, 'XAG', xd_nag, 'XNR', EN(:, 6) - xd_nres - xd_nag);
+XDQ = struct('XRES', g('AU_X_RES'), 'XAG', g('AU_X_AG'), 'XNR', g('AU_X_NR')); XDE = struct('XRES', 'AU_EN_X_RES', 'XAG', 'AU_EN_X_AG', 'XNR', 'AU_EN_X_NR');
+xd_sum = zeros(n, 1);
+for xd_c = {'XRES', 'XAG', 'XNR'}
+    xk = xd_c{1}; xpl = g(['AU_P_' xk '_L']) + star;
+    xpa = 100*log(XDN.(xk)./XDQ.(xk)) - xpl; xf1 = find(isfinite(xpa), 1); xf2 = find(isfinite(xpa), 1, 'last');
+    assert(~isempty(xf1) && xf2 - xf1 > auspac_min_obs(100), 'build_sector_layer PROGRAMME XD: %s nominal and price overlap in too few quarters', xk);
+    xpa(1:xf1-1) = xpa(xf1); xpa(xf2+1:end) = xpa(xf2);
+    dbase.(['AU_PADJ_' xk]) = dseries(xpa, d0, ['AU_PADJ_' xk]);
+    xen = XDQ.(xk).*exp((xpl + xpa)/100); dbase.(XDE.(xk)) = dseries(xen, d0, XDE.(xk)); xd_sum = xd_sum + xen;
+    fprintf('build_sector_layer PROGRAMME XD: AU_PADJ_%s time-varying on history (%s..%s), range %+.3f..%+.3f; held at %+.4f\n', xk, char(dq(xf1)), char(dq(xf2)), min(xpa), max(xpa), xpa(end));
+end
+xd_ok = isfinite(xd_sum) & isfinite(EN(:, 6)) & isfinite(XDN.XRES) & isfinite(XDN.XAG);
+assert(nnz(xd_ok) > auspac_min_obs(100) && max(abs(xd_sum(xd_ok) - EN(xd_ok, 6))) < 1e-9*max(abs(EN(xd_ok, 6))), ...
+       'build_sector_layer PROGRAMME XD: the typed nominal exports do not add up to AU_EN_X on history (max %.3e $bn)', max(abs(xd_sum(xd_ok) - EN(xd_ok, 6))));
 idn = sum(EN(:, 1:6), 2) - EN(:, 7); idr = g('AU_HH_COR') + g('AU_IB') + g('AU_IH') + g('AU_G') + g('AU_IG') + g('AU_X') - g('AU_M');
 yen = idn .* g('AU_YER') ./ idr; dbase.AU_YEN = dseries(yen, d0, 'AU_YEN'); dbase.AU_PGDP = dseries(yen ./ g('AU_YER'), d0, 'AU_PGDP');
 she = {'AU_SHE_C','AU_SHE_IB','AU_SHE_IH','AU_SHE_G','AU_SHE_IG','AU_SHE_X','AU_SHE_M'}; SHE = EN ./ yen;

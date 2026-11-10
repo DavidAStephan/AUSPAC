@@ -103,8 +103,20 @@ AU_EN_G = AU_G*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_G)/100);   // ROW SP.H3: g
 [name='AU_EN_IG', type='longrun']
 AU_EN_IG = AU_IG*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_IG)/100);   // ROW SP.H3: public investment, the same with the public GFCF IPD on history
 
+[name='AU_EN_X_RES', type='longrun']
+AU_EN_X_RES = AU_X_RES*exp((AU_P_XRES_L + AU_P_STAR_L + AU_PADJ_XRES)/100);   // PROGRAMME XD (register §1.-1166): nominal exports BY TYPE at their own deflators; AU_PADJ_X<i> time-varying on history (= the data), held on the projection
+
+[name='AU_EN_X_AG', type='longrun']
+AU_EN_X_AG = AU_X_AG*exp((AU_P_XAG_L + AU_P_STAR_L + AU_PADJ_XAG)/100);
+
+[name='AU_EN_X_NR', type='longrun']
+AU_EN_X_NR = AU_X_NR*exp((AU_P_XNR_L + AU_P_STAR_L + AU_PADJ_XNR)/100);   // its add-factor also carries the chain non-additivity of the residual volume
+
 [name='AU_EN_X', type='longrun']
-AU_EN_X = AU_X*exp((AU_P_X_L + AU_P_STAR_L + AU_PADJ_X)/100);
+AU_EN_X = AU_EN_X_RES + AU_EN_X_AG + AU_EN_X_NR;   // PROGRAMME XD: EXACT nominal additivity; superseded 2026-11-10, PROGRAMME XD: AU_X*exp((AU_P_X_L + AU_P_STAR_L + AU_PADJ_X)/100)
+
+[name='AU_P_X_L']
+AU_P_X_L = 100*log(AU_EN_X/AU_X) - AU_P_STAR_L - AU_PADJ_X;   // PROGRAMME XD: the AGGREGATE implicit export deflator (prices.mod's AU_XN_L reads it); the FRACTION log bridged by a visible *100
 
 [name='AU_EN_M', type='longrun']
 AU_EN_M = AU_M*exp((AU_P_M_L + AU_P_STAR_L + AU_PADJ_IMP)/100);

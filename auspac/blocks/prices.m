@@ -1403,113 +1403,19 @@ for c9e = {{oilaud,'AU_P_OIL_AUD_L'},{enstar,'AU_P_EN_STAR_L'},{pien,'AU_PI_AU_E
         c9e{1}{2}, max(v9) - min(v9));
 end
 % ======================================================================
-% ⭑⭑⭑ LADDER ROW 2.4a (2026-09-03) -- PHASE F: PRODUCTION'S EXPORT-DEFLATOR FAMILY [X].
-% Prereg research/model_build/dd_twin_port/ecb_ladder_2026-09-02/PREREG_2_4A_EXPORT_DEFLATOR_FAMILY.md. Built HERE, after the
-% oil-in-AUD level (oilaud) and the two VA levels it reads, above every dyn_ols/NLS call (trap 17).
-% The [IH] recursion is the template, term for term, with production's pi_x coefficients READ via pprod.
-port_px = struct('au_rho_px',   pprod('rho_px'), ...
-                 'au_alpha_px', pprod('alpha_px'), ...
-                 'au_px_wva',   pprod('w_px_va'), ...
-                 'au_b_sr_px',  pprod('b_sr_px'), ...
-                 'au_b_ecm_px', pprod('b_ECM_px'));
-fn_px = fieldnames(port_px);
-for k = 1:numel(fn_px), set_param_value(fn_px{k}, port_px.(fn_px{k})); end
-% ⭐ CONTROL 2.4a-C1 -- every coefficient equals production's to 1e-12; the VA weight interior; the anchor weight positive.
-for k = 1:numel(fn_px)
-    assert(abs(pval(fn_px{k}) - port_px.(fn_px{k})) < 1e-12, 'prices ROW 2.4a (C1): %s did not take', fn_px{k});
-end
-assert(port_px.au_px_wva > 0 && port_px.au_px_wva < 1, 'prices ROW 2.4a (C1): w_px_va = %.6f is not interior', port_px.au_px_wva);
-assert(1 - port_px.au_rho_px - port_px.au_alpha_px > 0, 'prices ROW 2.4a (C1): the pibar anchor weight is not positive');
-% ⭐ CONTROL 2.4a-C5 -- Check D / §8.8, both directions, over the LIVE parameter list.
-all_pn_x = pnames();
-for k = 1:numel(fn_px)
-    for j = 1:numel(all_pn_x)
-        if strcmp(all_pn_x{j}, fn_px{k}), continue; end
-        assert(isempty(strfind(all_pn_x{j}, fn_px{k})) && isempty(strfind(fn_px{k}, all_pn_x{j})), ...
-            'prices ROW 2.4a (C5): %s and %s are in a SUBSTRING relation (Check D). Rename one.', fn_px{k}, all_pn_x{j});
-    end
-end
-% [X-star] au_pac.mod:3075 on the family's launch-based levels -- the FOOD star's own shape (EF-C2b);
-% NaN where any input is (§8.4).
-pxstar = pqnml + (1 - port_px.au_px_wva)*(oilaud - pqcyc);
-pxstar_g = pxstar - psl;   % ROW PC0-prime (register 1.-564): the EC gap in ACTUAL levels (target minus its S weight, the level net); the stored star is unchanged
-% the pi_x law and its LEVEL accumulator (au_pac.mod:3081, :3078), ONE recursion; the mask is the set
-% of quarters where EVERY input is evaluable, INCLUDING the oil level's own lag (the b_sr_px leg reads
-% its first difference) -- the whole series, not the region a loop wrote (§6).
-oil_l1 = [NaN; oilaud(1:end-1)];
-finx = isfinite(Bq) & isfinite(dpq) & isfinite(pxstar) & isfinite(oilaud) & isfinite(oil_l1);
-i0x  = find(finx, 1);
-assert(~isempty(i0x) && i0x >= i0n, 'prices ROW 2.4a: the pi_x launch (%d) precedes the composite''s (%d)', i0x, i0n);
-wbar_x = 1 - port_px.au_rho_px - port_px.au_alpha_px;
-pix  = nan(size(Bq)); pix(1:i0x)  = Bq(i0x);          % a PERCENT rate with SS = pibar: seeds at AU_PIBAR
-pxl  = nan(size(Bq)); pxl(1:i0x)  = pxstar_g(i0x);      % ECM-ZERO-AT-LAUNCH (§8.3), NOT launch-zero
-pix0 = pix;                                            % the no-ECM auspac, for 2.4a-C4
-necm_x = 0;
+% ⭑ [superseded 2026-11-10, PROGRAMME XD (register §1.-1166)] LADDER ROW 2.4a (2026-09-03) -- PHASE F: PRODUCTION'S EXPORT-DEFLATOR FAMILY [X]
+% (PREREG_2_4A_EXPORT_DEFLATOR_FAMILY.md): the ported pi_x law, its star and level, with ROW SP.H2a's data overlay; ROW DF re-estimated it on the IO
+% content target. Since programme XD each export type has its own law (the XD section after ROW DF), and AU_P_X_L is the AGGREGATE implicit
+% deflator, an IDENTITY of the nominal layer (identities/model.inc: 100 log(AU_EN_X/AU_X) - AU_P_STAR_L - AU_PADJ_X). Its HISTORY stays the 5206
+% exports IPD (A2303728F, ROW SP.H2a), accumulated on the AU_P_X_L convention from the first quarter it and AU_PIBAR are finite; AU_PI_X retires.
+pix = h2a_pi('ipd_x'); finx = isfinite(pix) & isfinite(Bq);
+i0x = find(finx, 1); assert(~isempty(i0x), 'prices PROGRAMME XD: the exports IPD and AU_PIBAR never overlap');
+pxl = nan(size(Bq)); pxl(i0x) = 0;
 for t = i0x+1:numel(Bq)
-    if finx(t)
-        gap = pxstar_g(t-1) - pxl(t-1);
-        if ~isfinite(gap), gap = 0; necm_x = necm_x + 1; end
-        doil = oilaud(t) - oilaud(t-1);
-        pix(t)  = port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) ...
-                  + port_px.au_b_sr_px*doil + port_px.au_b_ecm_px*gap;
-        pxl(t)  = pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au;
-        pix0(t) = port_px.au_rho_px*pix0(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) + port_px.au_b_sr_px*doil;
-    else
-        pix(t) = pix(t-1); pxl(t) = pxl(t-1); pix0(t) = pix0(t-1);
-    end
+    if finx(t), pxl(t) = pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au; else, pxl(t) = pxl(t-1); end
 end
-pix(~finx) = NaN; pxl(~finx) = NaN; pix0(~finx) = NaN; pxstar(~isfinite(pxstar)) = NaN;   % §8.4: never a carried value
-% ⭐ ROW SP.H2a: DATA OVERLAY -- the 5206 exports IPD (A2303728F); level re-accumulated; residual = data minus the law on data lags.
-h2a_x = h2a_pi('ipd_x');
-assert(all(isfinite(h2a_x(finx))), 'prices ROW SP.H2a: exports IPD missing inside the evaluable range');
-pix(finx) = h2a_x(finx); h2a_res_x = zeros(size(pix));
-for t = i0x+1:numel(Bq)
-    if finx(t)
-        pxl(t) = pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au;
-        h2a_res_x(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) ...
-            + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1)));
-    end
-end
-fprintf('prices ROW SP.H2a: exports on DATA -- residual mean %+.3f sd %.3f %%/q\n', mean(h2a_res_x(finx)), std(h2a_res_x(finx)));
-% ⭐ CONTROL 2.4a-C3 -- the ECM gap is EXACTLY 0 at launch and MOVES afterwards.
-assert(abs(pxstar_g(i0x) - pxl(i0x)) < 1e-12 && necm_x == 0, ...
-    'prices ROW 2.4a (C3): the X ECM gap is %.3e at launch (non-finite in %d quarters)', abs(pxstar_g(i0x) - pxl(i0x)), necm_x);
-gap_x = pxstar_g(finx) - pxl(finx);
-assert(max(gap_x) - min(gap_x) > 1e-8, 'prices ROW 2.4a (C3): the X ECM gap does not move (range %.3e)', max(gap_x) - min(gap_x));
-% ⭐ CONTROL 2.4a-C4 -- the ECM leg BITES: with it and without it differ.
-ecm_bite_x = max(abs(pix(finx) - pix0(finx)));
-assert(ecm_bite_x > 1e-10, 'prices ROW 2.4a (C4): AU_PI_X is unchanged by its ECM leg (max |diff| %.3e)', ecm_bite_x);
-% ⭐ CONTROL 2.4a-C2 -- each history satisfies its own written law over the WHOLE evaluable range.
-chk_x1 = nan(size(Bq)); chk_x2 = nan(size(Bq)); chk_x3 = nan(size(Bq));
-for t = i0x+1:numel(Bq)
-    if finx(t) && finx(t-1)
-        chk_x1(t) = pix(t) - (port_px.au_rho_px*pix(t-1) + port_px.au_alpha_px*dpq(t) + wbar_x*Tq(t) ...
-                    + port_px.au_b_sr_px*(oilaud(t) - oilaud(t-1)) + port_px.au_b_ecm_px*(pxstar_g(t-1) - pxl(t-1))) - h2a_res_x(t);   % ROW SP.H2a
-        chk_x2(t) = pxl(t) - (pxl(t-1) + (pix(t) - Bq(t)) + port_pib.au_piss_au);
-    end
-    if isfinite(pxstar(t))
-        chk_x3(t) = pxstar(t) - (pqnml(t) + (1 - port_px.au_px_wva)*(oilaud(t) - pqcyc(t)));
-    end
-end
-assert(max(abs([chk_x1(isfinite(chk_x1)); chk_x2(isfinite(chk_x2)); chk_x3(isfinite(chk_x3))])) < 1e-12, ...
-    'prices ROW 2.4a (C2): an [X] history breaks its own law (%.3e / %.3e / %.3e)', ...
-    max(abs(chk_x1(isfinite(chk_x1)))), max(abs(chk_x2(isfinite(chk_x2)))), max(abs(chk_x3(isfinite(chk_x3)))));
-% ⭐ CONTROL 2.4a-C6 -- RULE 15 in the block: all three names in prices.mod AND in the cherrypick list.
-for nm = {'AU_PI_X', 'AU_P_X_L', 'AU_P_X_STAR_L'}
-    assert(~isempty(regexp(fileread('prices.mod'), ['\[name=''' nm{1} '''\]'], 'once')), 'prices ROW 2.4a (C6): %s has no equation in prices.mod', nm{1});
-    assert(numel(strfind(fileread([mfilename('fullpath') '.m']), ['''' nm{1} ''''])) >= 2, ...
-        ['prices ROW 2.4a (C6): %s is not in this file''s cherrypick list -- aggregate() would resolve it ' ...
-         'EXOGENOUS-FROM-DBASE and "0 legs moved" would be the failure mode wearing the prediction. RULE 15.'], nm{1});
-end
-% ⭐ CONTROL 2.4a-C7 -- all three MOVE ("inert in the model" is not "flat", EF-C9's form).
-for c7x = {{pix,'AU_PI_X'},{pxl,'AU_P_X_L'},{pxstar,'AU_P_X_STAR_L'}}
-    v7 = c7x{1}{1}; v7 = v7(isfinite(v7));
-    assert(~isempty(v7) && (max(v7) - min(v7)) > 1e-8, 'prices ROW 2.4a (C7): %s does not move (range %.3e)', c7x{1}{2}, max(v7) - min(v7));
-end
-dbase.AU_PI_X       = dseries(pix,    dbase.dates(1), 'AU_PI_X');
-dbase.AU_P_X_L      = dseries(pxl,    dbase.dates(1), 'AU_P_X_L');
-dbase.AU_P_X_STAR_L = dseries(pxstar, dbase.dates(1), 'AU_P_X_STAR_L');
-dbase.res_AU_PI_X   = dseries(h2a_res_x, dbase.dates(1), 'res_AU_PI_X');   % ROW SP.H2a: data minus the law
+pxl(~finx) = NaN;
+dbase.AU_P_X_L = dseries(pxl, dbase.dates(1), 'AU_P_X_L');
 pix_std = std(pix(finx)); pxl_rng = max(pxl(finx)) - min(pxl(finx));
 % ======================================================================
 
@@ -2316,6 +2222,30 @@ for fn = fieldnames(port_new)'
     set_param_value(fn{1}, port_new.(fn{1}));
 end
 
+% ⭐ PROGRAMME XD (row XD1, register §1.-1166), pilot fix 1: the XD HISTORIES go on dbase BEFORE any pac.estimate -- the joint block's
+% dynamic_set_auxiliary_series reads the (-2) lags of the A$ drivers (XDL1 aborted here). The four A$ drivers (prices.mod's identities, the same
+% series as the XD section), each type's inflation and level from data/export_prices_by_type_q.csv, and its target on the .mod PLACEHOLDER weights;
+% the XD section after ROW DF re-derives every one with the estimated weights and writes the residuals.
+xe_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'export_prices_by_type_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'export_prices_by_type_q.csv');
+xe_k = str2double(extractBefore(xe_T.date, 'Q'))*4 + str2double(extractAfter(xe_T.date, 'Q')) - 1;
+xe_lv = @(col) arrayfun(@(k) h2a_pick(xe_T.(col), xe_k, k), h2a_kr);
+xe_g = @(nm) dbase.(nm).data;
+xe_rw = 100*log(xe_g('AU_PQ')) + xe_g('AU_S_GAP') + xe_g('AU_S_BAR') + 100*xe_g('AU_XUSD_W');
+xe_q = xe_g('AU_P_QNM_L');
+xe_drv = struct('BULK', 100*(xe_g('AU_PCOM_L') + xe_g('AU_PBULK_W')) + xe_rw, 'COM', 100*xe_g('AU_PCOM_L') + xe_rw, ...
+                'FARM', xe_g('AU_P_FARM_USD_L') + xe_rw, 'PCM', xe_q + xe_g('AU_PCM_AUD_L') - xe_g('AU_PQ_NM_CYC'));
+for xe_c = fieldnames(xe_drv)', dbase.(['AU_P_' xe_c{1} '_XD_L']) = dseries(xe_drv.(xe_c{1}), dbase.dates(1), ['AU_P_' xe_c{1} '_XD_L']); end
+xe_spec = {'XRES', 'p_xres', {'BULK'}, {'au_pxr_wb'}; 'XAG', 'p_xag', {'FARM', 'PCM'}, {'au_pxa_wf', 'au_pxa_wc'}; ...
+           'XNR', 'p_xnr', {'PCM', 'COM', 'FARM'}, {'au_pxn_wc', 'au_pxn_wm', 'au_pxn_wf'}};
+for xe_s = 1:size(xe_spec, 1)
+    xe_a = 100*log(xe_lv(xe_spec{xe_s, 2})); xe_nm = xe_spec{xe_s, 1};
+    xe_star = xe_q; for j = 1:numel(xe_spec{xe_s, 3}), xe_star = xe_star + pval(xe_spec{xe_s, 4}{j})*(xe_drv.(xe_spec{xe_s, 3}{j}) - xe_q); end
+    dbase.(['AU_PI_' xe_nm]) = dseries([NaN; diff(xe_a)], dbase.dates(1), ['AU_PI_' xe_nm]);
+    dbase.(['AU_P_' xe_nm '_L']) = dseries(xe_a - dbase.AU_P_STAR_L.data, dbase.dates(1), ['AU_P_' xe_nm '_L']);
+    dbase.(['AU_P_' xe_nm '_STAR_L']) = dseries(xe_star, dbase.dates(1), ['AU_P_' xe_nm '_STAR_L']);
+    dbase.(['res_AU_PI_' xe_nm]) = dseries(zeros(dbase.nobs, 1), dbase.dates(1), ['res_AU_PI_' xe_nm]);
+end
+
 % PAC host by NLS on the composite target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
 % variable itself has to be on the database before NLS — it is an endogenous defined
@@ -2493,28 +2423,101 @@ dbase.res_AU_PI_IH = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_IH'
 df_rep = [df_rep, {df_est('au_rho_pih', st, 1, 'dwelling investment deflator, own lag; imports 0, the EC free in the fit'), df_est('au_alpha_pih', st, 2, 'market VA inflation; imports 0, the EC free in the fit'), ...
     sprintf('  %-24s = %+.16g   <- IMPOSED (ROW DF: the unrestricted estimate %+.4f, t %.2f, is wrong-signed and insignificant)', 'au_beta_pih_m', 0, stu.b(3), stu.t(3)), ...
     sprintf('  %-24s = %+.16g   <- CALIBRATED (ROW DF: unidentified on the history, the unrestricted EC %+.4f, t %.2f; FR-BDF 2019 0.09)', 'au_b_ecm_pih', pval('au_b_ecm_pih'), stu.b(4), stu.t(4))}];
-% ---- (4) exports: EC on the IO content target, short run on mining VA and import inflation
-df_set('au_px_wqm', df_io('mn_x')); df_set('au_px_wm', df_io('leak_x'));
-df_xs = df_qnm + pval('au_px_wqm')*(df_g('AU_P_QM_L') + df_ptr - df_qnm) + pval('au_px_wm')*(df_pml + df_psl - df_qnm);
-dbase.AU_P_X_STAR_L = dseries(df_xs, dbase.dates(1), 'AU_P_X_STAR_L');
-df_gap = df_L(df_xs - df_psl - df_g('AU_P_X_L')); df_y = df_g('AU_PI_X'); df_pqm = df_g('AU_PI_Q_M');
-st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pqm, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'sqm', 'sm', 'ecm', 'const'}, df_t);
-assert(st.b(5) > 0, 'prices ROW DF (4): the export EC is wrong-signed (%+.4f)', st.b(5));
-df_set('au_rho_px', st.b(1)); df_set('au_alpha_px', st.b(2)); df_set('au_px_sqm', st.b(3)); df_set('au_px_sm', st.b(4)); df_set('au_b_ecm_px', st.b(5));
-df_fit = pval('au_rho_px')*df_L(df_y) + pval('au_alpha_px')*df_dq + pval('au_px_sqm')*(df_pqm + df_T) + pval('au_px_sm')*df_pim ...
-       + (1 - pval('au_rho_px') - pval('au_alpha_px') - pval('au_px_sqm') - pval('au_px_sm'))*df_T + pval('au_b_ecm_px')*df_gap;
-dbase.res_AU_PI_X = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_X');
-df_rep = [df_rep, {df_est('au_rho_px', st, 1, 'export deflator, own lag'), df_est('au_alpha_px', st, 2, 'market VA inflation'), df_est('au_px_sqm', st, 3, 'mining VA inflation'), ...
-    df_est('au_px_sm', st, 4, 'import inflation'), df_est('au_b_ecm_px', st, 5, 'EC on the IO content target'), ...
-    sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge mn_x)', 'au_px_wqm', pval('au_px_wqm')), sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge leak_x)', 'au_px_wm', pval('au_px_wm')), ...
-    sprintf('    (4) constant %+.4f (t %.2f), out of the law; residual sd %.3f %%/q (the oil form''s %.3f)', st.b(6), st.t(6), st.sd, std(h2a_res_x(finx)))}];
+% ---- (4) exports: [superseded 2026-11-10, PROGRAMME XD (register §1.-1166)] ONE deflator, an EC on the IO content of a dollar of TOTAL exports (au_px_wqm
+% mining VA, au_px_wm imports + taxes), the short run on mining VA and import inflation. Each export type now has its own law: the XD section below.
+% ======================================================================
+% ⭑⭑⭑ PROGRAMME XD (row XD1, register §1.-1166; research/blocks/trade_fx/export_deflators_2026-11-10/DESIGN.md): THE EXPORT DEFLATORS BY TYPE, matching
+% the volume split -- resource (BOP 1400+1450+1500), farm (the R412 bundle), non-resource (the rest). Each TARGET is the market VA price plus weighted
+% A$ driver levels RELATIVE to it, homogeneous by construction, the weights by DOLS (xd_dols, +-2, NW(4)) on these histories; each LAW is the DF form
+% (own lag, the drivers' changes, the target path, an EC), estimated by df_ols; the constant (and the resource law's 2009Q2 dummy: the annual iron-ore
+% and coal benchmark contracts re-priced in April 2009) estimated and kept OUT of the law. The bars are DESIGN.md §3's, each an assert below.
+xd_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'export_prices_by_type_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'export_prices_by_type_q.csv');
+xd_k = str2double(extractBefore(xd_T.date, 'Q'))*4 + str2double(extractAfter(xd_T.date, 'Q')) - 1;
+xd_lv = @(col) arrayfun(@(k) h2a_pick(xd_T.(col), xd_k, k), h2a_kr);
+% the A$ drivers, ABSOLUTE 100 log levels (prices.mod's four identities, the same series): 100 log CPI + the REAL A$ price (the model's SP.H5/R368
+% conversion; on history exactly 100 log of the nominal A$ price), and the competitor price as the market VA price plus PCM relative to it
+xd_rw = 100*log(df_g('AU_PQ')) + df_g('AU_S_GAP') + df_g('AU_S_BAR') + 100*df_g('AU_XUSD_W');   % PERCENT + 100 x FRACTION, the bridges visible
+xd_drv = struct('BULK', 100*(df_g('AU_PCOM_L') + df_g('AU_PBULK_W')) + xd_rw, ...
+                'COM',  100*df_g('AU_PCOM_L') + xd_rw, ...
+                'FARM', df_g('AU_P_FARM_USD_L') + xd_rw, ...
+                'PCM',  df_qnm + df_g('AU_PCM_AUD_L') - df_g('AU_PQ_NM_CYC'));
+% CONTROL XD-C0: the A$ all-items commodity driver IS 100 log of the A$ index on history (AU_PCOM_AUD_L's identity, SP.H5/R368), to 1e-9
+xd_c0 = xd_drv.COM - 100*(df_g('AU_PCOM_AUD_L') + log(df_g('AU_PQ'))); xd_c0 = xd_c0(isfinite(xd_c0));
+assert(~isempty(xd_c0) && max(abs(xd_c0)) < 1e-9, 'prices PROGRAMME XD (XD-C0): the A$ commodity driver is not the A$ index on history (max %.3e)', max(abs(xd_c0)));
+for xd_c = fieldnames(xd_drv)'
+    dbase.(['AU_P_' xd_c{1} '_XD_L']) = dseries(xd_drv.(xd_c{1}), dbase.dates(1), ['AU_P_' xd_c{1} '_XD_L']);
+end
+xd_i93 = find(dbase.dates == dates('1993Q1'), 1); xd_i23 = find(dbase.dates == dates('2023Q4'), 1); xd_i09 = find(dbase.dates == dates('2009Q2'), 1);
+assert(~isempty(xd_i93) && ~isempty(xd_i23) && ~isempty(xd_i09), 'prices PROGRAMME XD: 1993Q1 / 2023Q4 / 2009Q2 is not in dbase');
+xd_n = numel(df_T); xd_dd = @(x) [NaN; diff(x)];
+xd_est = @(nm, st, j, how) sprintf('  %-24s = %+.16g   <- ESTIMATED (PROGRAMME XD: %s; NW t %.2f; n %d, %s..%s)', nm, st.b(j), how, st.t(j), st.n, char(dbase.dates(st.first)), char(dbase.dates(st.last)));
+% name, data column, long-run drivers, short-run legs {driver, lag}, long-run and short-run sample ends (NR to 2023Q4: the 2024-26 gold surge is
+% composition a fixed-weight target cannot carry, DESIGN.md §1), the dummy quarter, the weight / leg / rho / EC parameter names, the EC t >= 2 bar
+xd_spec = { ...
+  'XRES', 'p_xres', {'BULK'},               {{'BULK', 0}, {'BULK', 1}},              xd_n,   xd_n,   xd_i09, {'au_pxr_wb'},                           {'au_pxr_b0', 'au_pxr_b1'},              'au_pxr_rho', 'au_pxr_ecm', true; ...
+  'XAG',  'p_xag',  {'FARM', 'PCM'},        {{'FARM', 0}, {'PCM', 0}, {'PCM', 1}},  xd_n,   xd_n,   [],     {'au_pxa_wf', 'au_pxa_wc'},              {'au_pxa_f0', 'au_pxa_c0', 'au_pxa_c1'}, 'au_pxa_rho', 'au_pxa_ecm', true; ...
+  'XNR',  'p_xnr',  {'PCM', 'COM', 'FARM'}, {{'PCM', 0}, {'COM', 0}, {'FARM', 0}},  xd_i23, xd_i23, [],     {'au_pxn_wc', 'au_pxn_wm', 'au_pxn_wf'}, {'au_pxn_c0', 'au_pxn_m0', 'au_pxn_f0'}, 'au_pxn_rho', 'au_pxn_ecm', false};
+xd_rep = {sprintf('=== PROGRAMME XD (register §1.-1166): the export deflators BY TYPE (DOLS long run +-2, NW(4); df_ols short run; constants and dummies out of the laws) ===')};
+for xd_s = 1:size(xd_spec, 1)
+    [xd_nm, xd_col, xd_lr, xd_sr, xd_lre, xd_sre, xd_dq, xd_wn, xd_gn, xd_rn, xd_en, xd_bar] = xd_spec{xd_s, :};
+    xd_a = 100*log(xd_lv(xd_col));                   % the export price, ABSOLUTE 100 log (the builder's index)
+    xd_pi = [NaN; diff(xd_a)]; xd_pl = xd_a - df_psl;  % AU_PI_X<i> (%/q) and AU_P_X<i>_L on the AU_P_X_L convention (the level net of the star)
+    % (1) the long run: (price - P_QNM) on (driver_j - P_QNM), DOLS from 1993Q1
+    xd_X = cell2mat(cellfun(@(j) xd_drv.(j) - df_qnm, xd_lr, 'UniformOutput', false));
+    xd_l = xd_dols(xd_a - df_qnm, xd_X, xd_lr, (xd_i93:xd_lre)', 2);
+    xd_w = xd_l.b;
+    assert(all(xd_w >= 0) && sum(xd_w) <= 1, 'prices PROGRAMME XD (%s): a long-run weight is outside [0, 1] or they sum above 1: %s', xd_nm, mat2str(xd_w', 4));
+    for j = 1:numel(xd_wn), df_set(xd_wn{j}, xd_w(j)); end
+    xd_star = df_qnm + xd_X*xd_w;                    % the target, ABSOLUTE; no constant (df_ols's constant carries it, SP.LD3a the launch gap)
+    xd_gap = df_L(xd_star - df_psl - xd_pl);
+    % (2) the short run
+    xd_R = df_L(xd_pi) - df_T; xd_legs = zeros(xd_n, numel(xd_sr));
+    for j = 1:numel(xd_sr)
+        xd_legs(:, j) = xd_dd(xd_drv.(xd_sr{j}{1})); if xd_sr{j}{2} == 1, xd_legs(:, j) = df_L(xd_legs(:, j)); end
+        xd_R = [xd_R, xd_legs(:, j) - df_T]; %#ok<AGROW>
+    end
+    xd_R = [xd_R, xd_gap]; xd_nmr = [{'rho'}, xd_gn, {'ecm'}];
+    if ~isempty(xd_dq), xd_R = [xd_R, double((1:xd_n)' == xd_dq)]; xd_nmr = [xd_nmr, {'dummy'}]; end
+    xd_R = [xd_R, ones(xd_n, 1)]; xd_nmr = [xd_nmr, {'const'}];
+    st = df_ols(xd_pi - df_T, xd_R, xd_nmr, (df_i94:xd_sre)');
+    xd_ke = numel(xd_gn) + 2;                        % the EC's column
+    assert(st.b(xd_ke) > 0, 'prices PROGRAMME XD (%s): the EC is wrong-signed (%+.4f, t %.2f)', xd_nm, st.b(xd_ke), st.t(xd_ke));
+    if xd_bar, assert(st.t(xd_ke) >= 2, 'prices PROGRAMME XD (%s): the EC t %.2f < 2, the pre-registered bar', xd_nm, st.t(xd_ke)); end
+    df_set(xd_rn, st.b(1)); for j = 1:numel(xd_gn), df_set(xd_gn{j}, st.b(1 + j)); end; df_set(xd_en, st.b(xd_ke));
+    xd_aw = 1 - st.b(1) - sum(st.b(2:1+numel(xd_gn)));
+    assert(xd_aw > -0.05 && xd_aw < 1, 'prices PROGRAMME XD (%s): the anchor share %.4f is outside (-0.05, 1)', xd_nm, xd_aw);
+    xd_fit = st.b(1)*df_L(xd_pi) + xd_legs*st.b(2:1+numel(xd_gn)) + xd_aw*df_T + st.b(xd_ke)*xd_gap;
+    xd_res = df_z(xd_pi - xd_fit);                   % data minus the law: carries the constant and the dummy (out of the law)
+    % CONTROL XD-C1: the level accumulator of prices.mod holds on history (AU_P_STAR_L's own law gives the star's change)
+    xd_c1 = xd_pl - (df_L(xd_pl) + (xd_pi - df_bq) + df_piss + df_tdev); xd_c1 = max(abs(xd_c1(isfinite(xd_c1))));
+    assert(xd_c1 < 1e-9, 'prices PROGRAMME XD (XD-C1, %s): the level does not accumulate its inflation (max %.3e)', xd_nm, xd_c1);
+    dbase.(['AU_PI_' xd_nm]) = dseries(xd_pi, dbase.dates(1), ['AU_PI_' xd_nm]);
+    dbase.(['AU_P_' xd_nm '_L']) = dseries(xd_pl, dbase.dates(1), ['AU_P_' xd_nm '_L']);
+    dbase.(['AU_P_' xd_nm '_STAR_L']) = dseries(xd_star, dbase.dates(1), ['AU_P_' xd_nm '_STAR_L']);
+    dbase.(['res_AU_PI_' xd_nm]) = dseries(xd_res, dbase.dates(1), ['res_AU_PI_' xd_nm]);
+    xd_rep = [xd_rep, {sprintf('  [%s] long run (DOLS %s..%s, n %d): %s; market VA %.4f; EG ADF on the residual %.2f (lag %d; MacKinnon 5 %%: -3.34 one driver, -3.74 two, -4.10 three); sd %.4f', ...
+        xd_nm, char(dbase.dates(xd_l.first)), char(dbase.dates(xd_l.last)), xd_l.n, strjoin(arrayfun(@(j) sprintf('%s %.4f (t %.1f)', xd_lr{j}, xd_w(j), xd_l.t(j)), 1:numel(xd_w), 'UniformOutput', false), ', '), ...
+        1 - sum(xd_w), xd_l.adf, xd_l.adf_lag, xd_l.sd)}]; %#ok<AGROW>
+    for j = 1:numel(xd_wn), xd_rep = [xd_rep, {sprintf('  %-24s = %+.16g   <- ESTIMATED (PROGRAMME XD: DOLS long-run weight on the A$ %s price; NW t %.2f; n %d)', xd_wn{j}, xd_w(j), xd_lr{j}, xd_l.t(j), xd_l.n)}]; end %#ok<AGROW>
+    xd_rep = [xd_rep, {xd_est(xd_rn, st, 1, sprintf('export deflator %s, own lag', xd_nm))}]; %#ok<AGROW>
+    for j = 1:numel(xd_gn), xd_rep = [xd_rep, {xd_est(xd_gn{j}, st, 1 + j, sprintf('the change in the A$ %s price%s', xd_sr{j}{1}, repmat(', lagged', 1, xd_sr{j}{2})))}]; end %#ok<AGROW>
+    xd_rep = [xd_rep, {xd_est(xd_en, st, xd_ke, sprintf('EC on the %s target%s', xd_nm, repmat(' (no t >= 2 bar: weakly identified, DISCLOSED)', 1, ~xd_bar)))}]; %#ok<AGROW>
+    if ~isempty(xd_dq), xd_rep = [xd_rep, {sprintf('    (%s) dummy %s %+.4f (t %.2f), out of the law', xd_nm, char(dbase.dates(xd_dq)), st.b(end-1), st.t(end-1))}]; end %#ok<AGROW>
+    xd_rep = [xd_rep, {sprintf('    (%s) constant %+.4f (t %.2f), out of the law; anchor share %.4f; residual sd %.3f %%/q', xd_nm, st.b(end), st.t(end), xd_aw, st.sd)}]; %#ok<AGROW>
+end
+% CONTROL XD-C2 -- RULE 15: every typed name has an equation in prices.mod AND is in this file's cherrypick list.
+for xd_c = {'AU_PI_XRES', 'AU_P_XRES_L', 'AU_P_XRES_STAR_L', 'AU_PI_XAG', 'AU_P_XAG_L', 'AU_P_XAG_STAR_L', 'AU_PI_XNR', 'AU_P_XNR_L', 'AU_P_XNR_STAR_L', ...
+            'AU_P_BULK_XD_L', 'AU_P_COM_XD_L', 'AU_P_FARM_XD_L', 'AU_P_PCM_XD_L'}
+    assert(~isempty(regexp(fileread('prices.mod'), ['\[name=''' xd_c{1} '''\]'], 'once')), 'prices PROGRAMME XD (XD-C2): %s has no equation in prices.mod', xd_c{1});
+    assert(numel(strfind(fileread([mfilename('fullpath') '.m']), ['''' xd_c{1} ''''])) >= 2, 'prices PROGRAMME XD (XD-C2): %s is not in the cherrypick list (RULE 15)', xd_c{1});
+end
+fprintf('%s\n', xd_rep{:});
 % ⭐ CONTROL DF-C1 -- every re-specified law's anchor share is a weight in [0, 1): the laws stay homogeneous with a positive anchor.
 df_aw = [1 - pval('au_pmne_rho') - pval('au_pmne_alpha'), 1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'), ...
-         1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'), 1 - pval('au_rho_pih') - pval('au_alpha_pih'), ...
-         1 - pval('au_rho_px') - pval('au_alpha_px') - pval('au_px_sqm') - pval('au_px_sm')];
-fprintf('prices ROW DF: anchor shares (1a, 3a, 3b, 3c, 4) %s\n', mat2str(df_aw, 4));
+         1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'), 1 - pval('au_rho_pih') - pval('au_alpha_pih')];   % PROGRAMME XD: (4) retired; the typed laws' anchor shares are asserted in the XD section
+fprintf('prices ROW DF: anchor shares (1a, 3a, 3b, 3c) %s\n', mat2str(df_aw, 4));
 assert(all(df_aw > -0.05 & df_aw < 1), 'prices ROW DF (C1): an anchor share is outside [0, 1): %s', mat2str(df_aw, 4));
-df_rep = [df_rep, {sprintf('    anchor shares (1a, 3a, 3b, 3c, 4): %s', mat2str(df_aw, 4))}];
+df_rep = [df_rep, {sprintf('    anchor shares (1a, 3a, 3b, 3c): %s', mat2str(df_aw, 4))}, xd_rep];   % PROGRAMME XD's lines follow ROW DF's in the report
 fprintf('%s\n', df_rep{:});
 
 fid = fopen('prices_block_report.txt', 'w');
@@ -2826,24 +2829,8 @@ fprintf(fid, '  ⛔ INERT BY DESIGN: nothing outside [IH] reads any of the four.
 fprintf(fid, '     dwelling target, and dwelling.m runs at PILOT 7a, BEFORE this block builds these histories (the §8.5 class):\n');
 fprintf(fid, '     2.3b owns that ordering decision. 0 of 145 legs moving is this stage''s PREDICTION, evidence only once the\n');
 fprintf(fid, '     dimension triple and Check S say the four equations are IN the joint model (§8.9).\n');
-fprintf(fid, '\n=== LADDER ROW 2.4a (2026-09-03): PHASE F, THE EXPORT-DEFLATOR FAMILY [X] ===\n');
-fprintf(fid, '  au_pac.mod:3075 p_X_star_level     -> AU_P_X_STAR_L   (SUBST: pQ_level_nm / pQ_level_nm_cyc are the ruled DFD-IPD substitutes)\n');
-fprintf(fid, '  au_pac.mod:3081 pi_x               -> AU_PI_X         (PARTIAL: piQ -> 100*dlog(AU_PQ_NM), the STEP 1 ruling)\n');
-fprintf(fid, '  au_pac.mod:3078 def_p_X_level      -> AU_P_X_L        (PORT, ECM-zero-at-launch base)\n');
-fprintf(fid, '  ONE PARAMETER PER LINE (rule 17), every one PORTED via pprod (READ from model_object.json, never typed):\n');
-fprintf(fid, '  %-20s = %+.16g   <- production rho_px      (PORTED)\n', 'au_rho_px',   pval('au_rho_px'));
-fprintf(fid, '  %-20s = %+.16g   <- production alpha_px    (PORTED; LIVE and material on VA inflation)\n', 'au_alpha_px', pval('au_alpha_px'));
-fprintf(fid, '  %-20s = %+.16g   <- production w_px_va     (PORTED)\n', 'au_px_wva',   pval('au_px_wva'));
-fprintf(fid, '  %-20s = %+.16g   <- production b_sr_px     (PORTED; the oil-in-AUD change, PERCENT on PERCENT)\n', 'au_b_sr_px',  pval('au_b_sr_px'));
-fprintf(fid, '  %-20s = %+.16g   <- production b_ECM_px    (PORTED)\n', 'au_b_ecm_px', pval('au_b_ecm_px'));
-fprintf(fid, '  UNITS: PERCENT throughout, NO bridge -- the [C]/[E]/[IH] family convention.\n');
-fprintf(fid, '  CONTROLS: C1 five coefficients to 1e-12 PASS; C2 three laws to 1e-12 PASS; C3 X ECM gap 0 at launch, range %.4e PASS;\n', max(gap_x) - min(gap_x));
-fprintf(fid, '            C4 ECM bites (max |with - without| %.4e) PASS; C5 Check D sweep PASS; C6 RULE 15 PASS; C7 all three move PASS.\n', ecm_bite_x);
-fprintf(fid, '    std(AU_PI_X) = %.6e   range(AU_P_X_L) = %.6e\n', pix_std, pxl_rng);
-fprintf(fid, '  ⛔ INERT BY DESIGN: nothing outside [X] reads any of the three -- production''s readers of p_X_level are the\n');
-fprintf(fid, '     nominal-overlay reporting identities share_x_nom and ln_XN, which AUSPAC does not carry. 0 of 145 legs\n');
-fprintf(fid, '     moving is this stage''s PREDICTION, evidence only once the dimension triple and Check S say the three\n');
-fprintf(fid, '     equations are IN the joint model (§8.9).\n');
+fprintf(fid, '\n=== [superseded 2026-11-10, PROGRAMME XD (register §1.-1166)] LADDER ROW 2.4a: THE EXPORT-DEFLATOR FAMILY [X] -- the typed laws are in the PROGRAMME XD lines above ===\n');
+fprintf(fid, '  AU_P_X_L is the aggregate implicit export deflator (identities/model.inc); its history is the 5206 exports IPD: std(100 dlog) %.6e, range(AU_P_X_L) %.6e\n', pix_std, pxl_rng);
 fprintf(fid, '\n=== M6 STAGE 8 ITEM C: THE BUSINESS-INVESTMENT DEFLATOR PAIR ===\n');
 fprintf(fid, '  au_pac.mod:3067 pi_ib          -> AU_PI_IB   (the ECM leg is WRITTEN, STAGE A 2026-09-01)\n');
 fprintf(fid, '  au_pac.mod:2310 def_p_IB_level -> AU_P_IB_L  (PORT)\n');
@@ -3275,9 +3262,10 @@ cherrypick('prices', fullfile('..', 'simulation', 'estimation', 'prices'), ...
      ... % ---- LADDER ROW 2.3a: the housing-investment deflator family + p_C_level. RULE 15 -- the four
      ... % names go in THIS list in the SAME EDIT as the equations (CONTROL 2.3a-C6 asserts it).
      'AU_PI_IH', 'AU_P_IH_L', 'AU_P_IH_STAR_L', 'AU_P_C_L', ...
-     ... % ---- LADDER ROW 2.4a: the export-deflator family. RULE 15 -- the three names go in THIS list in the
-     ... % SAME EDIT as the equations (CONTROL 2.4a-C6 asserts it).
-     'AU_PI_X', 'AU_P_X_L', 'AU_P_X_STAR_L', ...
+     ... % ---- [superseded 2026-11-10, PROGRAMME XD] LADDER ROW 2.4a's 'AU_PI_X', 'AU_P_X_L', 'AU_P_X_STAR_L' (AU_P_X_L is the nominal layer's now).
+     ... % ---- PROGRAMME XD (row XD1, register §1.-1166): the typed export deflators, their targets and A$ drivers. RULE 15 (CONTROL XD-C2 asserts it).
+     'AU_PI_XRES', 'AU_P_XRES_L', 'AU_P_XRES_STAR_L', 'AU_PI_XAG', 'AU_P_XAG_L', 'AU_P_XAG_STAR_L', 'AU_PI_XNR', 'AU_P_XNR_L', 'AU_P_XNR_STAR_L', ...
+     'AU_P_BULK_XD_L', 'AU_P_COM_XD_L', 'AU_P_FARM_XD_L', 'AU_P_PCM_XD_L', ...
      ... % ---- M6 STAGE 8 ITEM E: the two remaining price-level accumulators. RULE 15 again.
      'AU_P_M_L', 'AU_P_STAR_L', ...
      ... % ---- T9 TRANCHE 2 [F]: the two nominal expenditure levels. RULE 15 a third time.

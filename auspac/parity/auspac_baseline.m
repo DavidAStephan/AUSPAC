@@ -516,7 +516,9 @@ if strcmp(res_carry, 'rebase')
     if ~strcmp(getenv('AUSPAC_REBASE_PLAWS'), '0')
         PL = {'res_AU_PI_IB', 'au_b_ecm_pib', 'AU_P_IB_STAR_L', 'au_pib_wq', 'AU_P_IB_L';
               'res_AU_PI_IH', 'au_b_ecm_pih', 'AU_P_IH_STAR_L', 'au_pih_wq', 'AU_P_IH_L';
-              'res_AU_PI_X', 'au_b_ecm_px', 'AU_P_X_STAR_L', '', 'AU_P_X_L';
+              'res_AU_PI_XRES', 'au_pxr_ecm', 'AU_P_XRES_STAR_L', '', 'AU_P_XRES_L';   % PROGRAMME XD (register §1.-1166): the three typed export laws [superseded: res_AU_PI_X]
+              'res_AU_PI_XAG', 'au_pxa_ecm', 'AU_P_XAG_STAR_L', '', 'AU_P_XAG_L';
+              'res_AU_PI_XNR', 'au_pxn_ecm', 'AU_P_XNR_STAR_L', '', 'AU_P_XNR_L';
               'res_AU_PI_AU_FOOD', 'au_food_ecm', 'AU_P_FOOD_STAR_L', '', 'AU_P_FOOD_L'};
         for kpl = 1:size(PL, 1)
             jpl = find(strcmp(exon, PL{kpl, 1}), 1); assert(~isempty(jpl), 'auspac_baseline ROW SP.LD3a: %s is not exogenous', PL{kpl, 1});

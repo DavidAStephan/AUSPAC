@@ -43,14 +43,44 @@ AU_P_IH_STAR_L = au_pih_wq*AU_P_QNM_L+(1-au_pih_wq)*AU_P_M_L;
 [name='AU_P_C_L']
 AU_P_C_L = AU_PITAR_DEV+au_piss_au+AU_P_C_L(-1)+AU_PI_C-AU_PIBAR;
 
-[name='AU_PI_X']
-AU_PI_X = au_rho_px*AU_PI_X(-1)+diff(log(AU_PQ_NM))*100*au_alpha_px+au_px_sqm*(AU_PITAR_DEV+au_piss_au+AU_PI_Q_M)+AU_PI_M*au_px_sm+(au_piss_au+AU_PITAR_DEV)*(1-au_rho_px-au_alpha_px-au_px_sqm-au_px_sm)+au_b_ecm_px*(AU_P_X_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_X_L(-1))+res_AU_PI_X;
+[name='AU_PI_XRES']
+AU_PI_XRES = au_pxr_rho*AU_PI_XRES(-1)+au_pxr_b0*(AU_P_BULK_XD_L-AU_P_BULK_XD_L(-1))+au_pxr_b1*(AU_P_BULK_XD_L(-1)-AU_P_BULK_XD_L(-2))+(au_piss_au+AU_PITAR_DEV)*(1-au_pxr_rho-au_pxr_b0-au_pxr_b1)+au_pxr_ecm*(AU_P_XRES_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_XRES_L(-1))+res_AU_PI_XRES;
 
-[name='AU_P_X_L']
-AU_P_X_L = AU_PITAR_DEV+au_piss_au+AU_P_X_L(-1)+AU_PI_X-AU_PIBAR;
+[name='AU_P_XRES_L']
+AU_P_XRES_L = AU_PITAR_DEV+au_piss_au+AU_P_XRES_L(-1)+AU_PI_XRES-AU_PIBAR;
 
-[name='AU_P_X_STAR_L']
-AU_P_X_STAR_L = AU_P_QNM_L+au_px_wqm*(AU_P_QM_L+AU_PTREND_L-AU_P_QNM_L)+au_px_wm*(AU_P_M_L+AU_P_STAR_L-AU_P_QNM_L);
+[name='AU_P_XRES_STAR_L']
+AU_P_XRES_STAR_L = AU_P_QNM_L+au_pxr_wb*(AU_P_BULK_XD_L-AU_P_QNM_L);
+
+[name='AU_PI_XAG']
+AU_PI_XAG = au_pxa_rho*AU_PI_XAG(-1)+au_pxa_f0*(AU_P_FARM_XD_L-AU_P_FARM_XD_L(-1))+au_pxa_c0*(AU_P_PCM_XD_L-AU_P_PCM_XD_L(-1))+au_pxa_c1*(AU_P_PCM_XD_L(-1)-AU_P_PCM_XD_L(-2))+(au_piss_au+AU_PITAR_DEV)*(1-au_pxa_rho-au_pxa_f0-au_pxa_c0-au_pxa_c1)+au_pxa_ecm*(AU_P_XAG_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_XAG_L(-1))+res_AU_PI_XAG;
+
+[name='AU_P_XAG_L']
+AU_P_XAG_L = AU_PITAR_DEV+au_piss_au+AU_P_XAG_L(-1)+AU_PI_XAG-AU_PIBAR;
+
+[name='AU_P_XAG_STAR_L']
+AU_P_XAG_STAR_L = AU_P_QNM_L+au_pxa_wf*(AU_P_FARM_XD_L-AU_P_QNM_L)+au_pxa_wc*(AU_P_PCM_XD_L-AU_P_QNM_L);
+
+[name='AU_PI_XNR']
+AU_PI_XNR = au_pxn_rho*AU_PI_XNR(-1)+(AU_P_PCM_XD_L-AU_P_PCM_XD_L(-1))*au_pxn_c0+au_pxn_m0*(AU_P_COM_XD_L-AU_P_COM_XD_L(-1))+(AU_P_FARM_XD_L-AU_P_FARM_XD_L(-1))*au_pxn_f0+(au_piss_au+AU_PITAR_DEV)*(1-au_pxn_rho-au_pxn_c0-au_pxn_m0-au_pxn_f0)+au_pxn_ecm*(AU_P_XNR_STAR_L(-1)-AU_P_STAR_L(-1)-AU_P_XNR_L(-1))+res_AU_PI_XNR;
+
+[name='AU_P_XNR_L']
+AU_P_XNR_L = AU_PITAR_DEV+au_piss_au+AU_P_XNR_L(-1)+AU_PI_XNR-AU_PIBAR;
+
+[name='AU_P_XNR_STAR_L']
+AU_P_XNR_STAR_L = AU_P_QNM_L+(AU_P_PCM_XD_L-AU_P_QNM_L)*au_pxn_wc+au_pxn_wm*(AU_P_COM_XD_L-AU_P_QNM_L)+(AU_P_FARM_XD_L-AU_P_QNM_L)*au_pxn_wf;
+
+[name='AU_P_BULK_XD_L']
+AU_P_BULK_XD_L = AU_S_GAP+100*log(AU_PQ)+100*(AU_PCOM_L+AU_PBULK_W+AU_XUSD_W)+AU_S_BAR;
+
+[name='AU_P_COM_XD_L']
+AU_P_COM_XD_L = AU_S_BAR+AU_S_GAP+100*log(AU_PQ)+100*(AU_PCOM_L+AU_XUSD_W);
+
+[name='AU_P_FARM_XD_L']
+AU_P_FARM_XD_L = AU_S_BAR+AU_S_GAP+100*log(AU_PQ)+AU_P_FARM_USD_L+100*AU_XUSD_W;
+
+[name='AU_P_PCM_XD_L']
+AU_P_PCM_XD_L = AU_P_QNM_L+AU_PCM_AUD_L-AU_PQ_NM_CYC;
 
 [name='AU_P_M_L']
 AU_P_M_L = AU_PITAR_DEV+au_piss_au+AU_P_M_L(-1)+AU_PI_M-AU_PIBAR;
@@ -113,7 +143,7 @@ AU_E_L = AU_E_L(-1)+res_AU_E_L+AU_S_GAP-AU_S_GAP(-1)+AU_S_BAR-AU_S_BAR(-1)+AU_PQ
 AU_PCM_AUD_L = AU_E_L+AU_PCM_F_L;
 
 [name='AU_P_FUEL_AUD_L']
-AU_P_FUEL_AUD_L = AU_PQ_NM_CYC+AU_S_BAR+AU_S_GAP+AU_P_FUEL_USD_L+100*AU_XUSD_W+au_m9b_lvl;
+AU_P_FUEL_AUD_L = AU_PQ_NM_CYC+100*AU_XUSD_W+AU_S_BAR+AU_S_GAP+AU_P_FUEL_USD_L+au_m9b_lvl;
 
 [name='AU_P_M_NE_STAR_L']
 AU_P_M_NE_STAR_L = AU_P_QNM_L+(AU_PCM_AUD_L-AU_PQ_NM_CYC)*(1-au_pmne_w);

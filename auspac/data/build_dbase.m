@@ -1033,15 +1033,23 @@ AU_REST_DEM = AU_YER - AU_HH_COR - AU_IB_M - AU_IB_NM - AU_IB_AG - AU_IH - AU_X 
 % checks in blocks/imports.m assert the reconstruction against production itself.
 % ======================================================================
 % ⭐ ROW IS8 (programme IS batch B, register §1.-1141; review M5): the resource / non-resource / farm export split (ROW IG3, unchanged), built HERE because the index's export leg reads it
-BG3  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'abs_bop_goods_exports_cvm_2026q2.csv'), 'TextType', 'string', 'Delimiter', ','), 'abs_bop_goods_exports_cvm_2026q2.csv');
-bk3  = @(s) str2double(extractBefore(s, 5))*4 + str2double(extractAfter(s, 6)) - 1;   % '2026-Q1' -> the qkey of 2026Q1
-xr3  = zeros(numel(mk), 1);
-for it3 = [1400 1450 1500]
-    r3 = BG3.DATA_ITEM == it3 & ~ismissing(BG3.OBS_VALUE);
-    assert(sum(r3) > 100, 'build_dbase ROW IG3: BOP item %d has only %d observations', it3, sum(r3));
-    xr3 = xr3 + align_on(bk3(BG3.TIME_PERIOD(r3)), BG3.OBS_VALUE(r3), mk);
-end
-AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn, NaN wherever any of the three items is missing
+% ⭐ ROW XD0 (programme XD, register §1.-1166; research/blocks/trade_fx/export_deflators_2026-11-10/DESIGN.md §1): AU_X_RES is the SEASONALLY ADJUSTED BOP
+% chain volume of items 1400 + 1450 + 1500 (ABS data API, dataflow BOP, TSEST 20; data/build_export_prices_q.py -> data/export_prices_by_type_q.csv,
+% x_res_sa). [superseded 2026-11-10, ROW XD0] the ORIGINAL series (dataflow BOP_GOODS, TSEST 10, data/abs_bop_goods_exports_cvm_2026q2.csv): "ABS
+% publishes no SA for these items" held for BOP_GOODS only. Its quarterly growth had a 14.4 pp seasonal spread (quarter-dummy p 1.7e-31), AU_X_NR
+% (= AU_X SA - AU_X_RES - AU_X_AG) carried the inverse, and the launch quarter's factor (1.022 at 2026Q2) was held for ever by AU_XR_M. The SA
+% series keeps the original financial-year sums (C1 of the builder, 4e-5).
+XDP  = auspac_cut(readtable(fullfile(root, '..', '..', 'data', 'export_prices_by_type_q.csv'), 'CommentStyle', '#', 'TextType', 'string'), 'export_prices_by_type_q.csv');
+xdpk = str2double(extractBefore(XDP.date, 'Q'))*4 + str2double(extractAfter(XDP.date, 'Q')) - 1;   % '2026Q1' -> the qkey of 2026Q1
+xr3  = align_on(xdpk, XDP.x_res_sa, mk);
+assert(sum(isfinite(xr3)) > 100, 'build_dbase ROW XD0: the SA resource volume aligned on only %d quarters', sum(isfinite(xr3)));
+AU_X_RES = xr3 / M_PER_BN;                          % $m -> $bn
+% ⭐ PROGRAMME XD (row XD1): the two new EXOGENOUS export-price drivers, data on history, held at launch (exogenous levels are held). AU_PBULK_W = log(RBA
+% bulk-commodities US$) - log(RBA all-items US$) (FRACTION; the AU_XUSD_W idiom: a commodity shock moves bulk prices one for one); AU_P_FARM_USD_L =
+% 100 log(the world price of the farm bundle, US$ / US CPI) (PERCENT; FRED IMF prices chained on the bundle's own BOP shares).
+AU_PBULK_W = align_on(xdpk, XDP.bulk_w, mk);
+AU_P_FARM_USD_L = align_on(xdpk, XDP.farm_usd_real, mk);
+assert(sum(isfinite(AU_PBULK_W)) > 100 && sum(isfinite(AU_P_FARM_USD_L)) > 100, 'build_dbase PROGRAMME XD: the export-price drivers aligned on too few quarters');
 AU_X_NR  = AU_X - AU_X_RES - AU_X_AG;   % ROW FS3 (R414, register §1.-1136): non-resource NON-FARM exports
 iadw     = iad_weights();
 AU_IAD_L = iadw.c   *log(AU_HH_COR) + iadw.ibnm*log(AU_IB_NM + AU_IB_AG) + iadw.ibm*log(AU_IB_M) ...   % ROW M2(a) (ruling R418, register §1.-1146; review M2): farm GFCF at the non-mining content
@@ -1108,6 +1116,7 @@ names = {'AU_HH_COR','AU_HH_DIR','AU_H_Q_YER','AU_YER','AU_REST_DEM','AU_I_GAP',
          'AU_QM_TREND', 'AU_IB', 'AU_QM_GAP', 'AU_XDD', ...
          'AU_KB_NM', 'AU_WDR_DD', 'AU_WDR_DD_BAR', 'AU_WDR_CAP', 'AU_QN_NM_L', ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
          'AU_ELSQ_BAR', ...   % ROW XC (R429a): the FEER's relative-supply reference
+         'AU_PBULK_W', 'AU_P_FARM_USD_L', ...   % PROGRAMME XD (row XD1): the export-price drivers
          'AU_S_BAR_REF', ...   % ROW RE (R433): the price law's RER-leg reference
          'AU_G_WORLD', ...   % S1 (Stage 2): the de-drift rate series, %/q
          'AU_G_IAD', ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
@@ -1641,6 +1650,7 @@ dbase = dseries([AU_HH_COR AU_HH_DIR AU_H_Q_YER AU_YER AU_REST_DEM AU_I_GAP ...
                  AU_QM_TREND AU_IB AU_QM_GAP AU_XDD ...
                  AU_KB_NM AU_WDR_DD AU_WDR_DD_BAR AU_WDR_CAP AU_QN_NM_L ...   % M5 STEP A; AU_WDR_DD_BAR ROW N4.2
                  AU_ELSQ_BAR ...   % ROW XC (R429a): the FEER's relative-supply reference
+                 AU_PBULK_W AU_P_FARM_USD_L ...   % PROGRAMME XD (row XD1): the export-price drivers
                  AU_S_BAR_REF ...   % ROW RE (R433): the price law's RER-leg reference
                  AU_G_WORLD ...   % S1 (Stage 2): the de-drift rate series, %/q
                  AU_G_IAD ...     % S2 (Stage 2): the IAD de-drift rate series, FRACTION/q
