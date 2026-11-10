@@ -662,7 +662,11 @@ assert(abs(pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')) - pval('theta_ibm'))
 incf = fullfile('..', 'simulation', 'estimation', 'mining', 'model.inc');
 inctxt = fileread(incf);
 oldterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)';
-newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100))';   % R369: the A$ component (TOTAL real rate) net of the exogenous wedge
+newterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100+au_theta_feer*AU_FEER_L(-1)))';   % R369: the A$ component (TOTAL real rate) net of the exogenous wedge
+% ⭐ ROW MF (2026-11-10, the principal on FINDINGS.md 'Mining follow-up'): ... and NET OF AU_S_BAR's FEER PART (+au_theta_feer*AU_FEER_L, i.e.
+% -(-100*au_theta_feer*AU_FEER_L)/100). The companion (line 150) carries AU_S_BAR's commodity part only; the FEER part (R429) is a target driver
+% it does not carry, so feeding it here at h = -ecm cancelled the EC and zeroed its long-run effect on R0 mining (this block's BGP1 failure,
+% measured: home-only supply R0 +1.00 vs target +1.59). It now reaches mining through the EC, as AU_ELS_L and AU_XUSD_W do.
 assert(count(inctxt, oldterm) == 1, ...
     'mining BGP1 patch: expected exactly ONE pre-image in model.inc, found %d', count(inctxt, oldterm));
 inctxt = strrep(inctxt, oldterm, newterm);
@@ -678,6 +682,8 @@ fprintf(fid, '  production''s own REGIME=0 form (au_pac.mod:2396, the F1b commen
 fprintf(fid, '  the joint fed the FULL trending target into the -b0 slot and the host had no\n');
 fprintf(fid, '  balanced growth path (projection capex exactly flat). Guarded: pre-image\n');
 fprintf(fid, '  count==1, post-image count==1, bridge identity < 1e-12.\n');
+fprintf(fid, '  ROW MF (2026-11-10): the slot reads AU_S_BAR NET OF its FEER part (+au_theta_feer*AU_FEER_L(-1)),\n');
+fprintf(fid, '  the A$ conversion the companion forecasts; FEER_L reaches mining through the EC.\n');
 
 fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);

@@ -1440,3 +1440,23 @@ The MCE consumption cell and the HY 10-year cell sit just outside their class ba
 **Limits, disclosed (12, 62).** The full long-run probe passes 1,101 of 1,119 rows. Sixteen failures are business investment and non-mining capital about 5 % short of +1 on the home-only supply shocks; they were not walled away and await a ruling. The other two are the slow government-spending tail. A home-only supply rise leaves net foreign assets 2.6 % of GDP lower. World demand is now a pure demand shock, and its GDP response sits below the class band in all three regimes. The PF gates and the comparator's three-regime set were not run (R418).
 
 **Verdict.** This declaration covers row XC on the light battery's convergence test and the full long-run probe. It does not cover W3e, and it does not settle the sixteen investment rows.
+
+## Amendment 75 (2026-11-09): row NF on the LIGHT battery — the foreign owners of mining paid out of the commodity export receipts (ruling R431, §1.-1162/-1163)
+
+**Change.** The trade balance now counts the commodity export receipts that pay the foreign owners of mining, at the same weight and A$ price as the income outflow. The equilibrium NFA anchor's commodity leg, which those receipts cancel exactly, is removed. Before, residents in effect spent the owners' share of every commodity windfall. Now they spend only their own. The income outflow and GNI are unchanged (R279).
+
+**Evidence.** NFL1 converges in R0, MCE and HY (joint 254fbf03be91), and every class impulse response is unchanged. The full long-run probe fails the same 18 rows as XCL1. Under every permanent A$ commodity-price move, net foreign assets now end near zero: −0.04 to −0.50 % of GDP after a +10 % commodity trend, where XCL1 gave −33. The no-shock NFA path decays from its launch level to +2.5 at Q199, where it used to fall to −166. All eight landing examples pass their walls.
+
+**Limits, disclosed (63).** On the projection the reported trade-balance gap sits near +3.2 % of quarterly GDP: these are the owners' receipts, because the projection holds the commodity price above its norm. The PF gates and the comparator's three-regime set were not run (R418). The sixteen home-only investment rows were accepted as composition by R430.
+
+**Verdict.** This declaration covers row NF on the light battery's convergence test and the full long-run probe. It does not cover W3e or the R0 mining-expectation finding of §1.-1162.
+
+## Amendment 76 (2026-11-10): row MF on the LIGHT battery — mining investment responds to the equilibrium real rate in every regime (ruling R432, §1.-1162/-1164)
+
+**Change.** Mining investment's expectation term no longer cancels the FEER part of the equilibrium real exchange rate (R429), which the term's forecasting model does not carry. Before, R0 and HY mining investment ignored a permanent move in that part, while MCE responded. That part now acts through the error correction, as domestic effective labour and the cross rate already do. Check SEC's sector-scaling wall now reads a global productivity shock, home and world together, which leaves relative prices unchanged. The home-only shock's sector outputs are printed as a read (R432).
+
+**Evidence.** MFL1 converges in R0, MCE and HY (joint 8c2aa1b5d1dc); the baseline and the MCE responses are unchanged. On a home-only productivity rise, mining investment is +1.59, +1.57 and +1.57 in R0, MCE and HY (R0 was +1.00), and mining output is +1.28 in all three. A world-demand rise lowers mining investment by 0.55–0.59 % (R0 was 0). The class table moves only on world demand and on the home-only arms' exports, in R0 and HY. Check SEC and all eight landing examples pass.
+
+**Limits, disclosed (64).** On the five home-only supply shocks, R0 and HY now settle with a larger permanent gap between the real product wage and productivity: −0.07 to −0.10 % of the shock, up from −0.035 to −0.05. They also settle with an unemployment gap near −0.017 pp, and non-mining capital ends at 0.92 of the shock. The backward wage–price–hours loop produces these gaps, because the wage equation has no real-wage correction (R423). The full long-run probe now fails 40 rows (18 at NFL1); MCE's rows are unchanged. On world demand, R0 GDP ends 0.02 % lower. The PF gates and the comparator's three-regime set were not run (R418).
+
+**Verdict.** This declaration covers row MF on the light battery's convergence test and the full long-run probe. It does not cover W3e or the R0/HY permanent real-wage gap on composition shifts.

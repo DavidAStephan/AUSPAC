@@ -33,16 +33,27 @@ if has('AU_Q_WEDGE')
     fprintf(fid,'ADDING-UP (S1): max |AU_YER - sum(sectors) - AU_Q_WEDGE| = %.3e $bn\n', max(abs(yer - tot - w)));
     fprintf(fid,'WEDGE DRIFT   : share moves %+.3f pp of GDP from Q1 to Q%d (0 = the five capacities and gaps add up to expenditure GDP on the projection)\n', 100*(w(T)/yer(T) - w(1)/yer(1)), T);
 end
-% ---- (B) permanent +1 % labour-augmenting productivity
+% ---- (B) permanent +1 % labour-augmenting productivity, HOME-ONLY. Since ROW MF (register R432) a READ: the FEER (R429) moves the real rate on
+% it, so the A$ commodity price, and with it mining, rise by more than one (R0 = MCE = HY). The scaling wall reads the GLOBAL arm (B') below.
 X1 = innov0B.data; ii = find(strcmp(exonB,'AU_EFF_L'),1); X1(:,ii) = X1(:,ii) + 0.01;
 sim1 = auspac_simul_bw(initB, T, dseries(X1, lastB+1, exonB));
-fprintf(fid,'\n=== (B) PERMANENT +1 %% PRODUCTIVITY: deviation from the no-shock path, %%, at Q20 / Q100 / Q%d ===\n', T);
+fprintf(fid,'\n=== (B) PERMANENT +1 %% PRODUCTIVITY, HOME-ONLY (a READ, R432): deviation from the no-shock path, %%, at Q20 / Q100 / Q%d ===\n', T);
 L = [SEC(:,1)', {'AU_YER'}]; nm = [SEC(:,2)', {'GDP'}];
 for k = 1:numel(L)
     if ~has(L{k}), continue, end
     d = 100*(log(G(sim1,L{k})) - log(G(sim0,L{k}))); fprintf(fid,'%-12s %+9.4f %+9.4f %+9.4f\n', nm{k}, d([20 100 T]));
 end
 if has('AU_Q_WEDGE'), d = 100*(G(sim1,'AU_Q_WEDGE')./G(sim1,'AU_YER') - G(sim0,'AU_Q_WEDGE')./G(sim0,'AU_YER')); fprintf(fid,'%-12s %+9.4f %+9.4f %+9.4f   (pp of GDP)\n','wedge share', d([20 100 T])); end
+% ---- (B') ROW MF (R432): the same +1 % productivity GLOBAL, i.e. with world demand +1 % (the LR probe's eps_eff_wdr, ROW XC): no relative price
+% moves, so every sector must scale (Check SEC S3)
+X1g = X1; ig = find(strcmp(exonB,'AU_WDR_L'),1); X1g(:,ig) = X1g(:,ig) + 0.01;
+sim1g = auspac_simul_bw(initB, T, dseries(X1g, lastB+1, exonB));
+fprintf(fid,'\n=== (B'') PERMANENT +1 %% PRODUCTIVITY, GLOBAL (AU_EFF_L and AU_WDR_L +1 %%; the S3 wall): deviation from the no-shock path, %%, at Q20 / Q100 / Q%d ===\n', T);
+for k = 1:numel(L)
+    if ~has(L{k}), continue, end
+    d = 100*(log(G(sim1g,L{k})) - log(G(sim0,L{k}))); fprintf(fid,'%-12s %+9.4f %+9.4f %+9.4f\n', nm{k}, d([20 100 T]));
+end
+if has('AU_S_BAR'), d = G(sim1g,'AU_S_BAR') - G(sim0,'AU_S_BAR'); fprintf(fid,'%-12s %+9.4f %+9.4f %+9.4f   (%%, the equilibrium real rate)\n','S_BAR', d([20 100 T])); end
 % ---- (B2) PERMANENT terms-of-trade rise: a one-quarter +0.10 on res_AU_PCOM_BAR, which the trend then CARRIES FOR EVER (the class table's eps_tot_perm)
 jt = find(strcmp(exonB,'res_AU_PCOM_BAR'),1); sim2 = [];
 if ~isempty(jt), X2 = innov0B.data; X2(1,jt) = X2(1,jt) + 0.10; sim2 = auspac_simul_bw(initB, T, dseries(X2, lastB+1, exonB)); end

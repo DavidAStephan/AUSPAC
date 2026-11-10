@@ -1,0 +1,33 @@
+DEV MINE_feer_out START 11-10 05:58:05 | record 254fbf03be91 | sync 1s
+edited joint 254fbf03be91 (0 line(s) changed) | 1s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 341s
+---- variant 1: <DEV_PATCH only>
+feer_slot_patch[feer_out] applied to the mining PAC expectation own-target slot
+edited joint 8c2aa1b5d1dc (1 line(s) changed) | 341s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_eff_bar      dwelling_investment_pct      record   +1.0030 @Q125 variant   +0.9879 @Q120 Q
+  R0   eps_eff_bar      exports_pct                  record   +0.7751 @Q160 variant   +0.9429 @Q160 MOVE
+  R0   eps_pop_bar/B    exports_pct                  record   +0.7748 @Q160 variant   +0.9426 @Q160 MOVE
+  R0   eps_tot_perm     imports_pct                  record   +1.3493 @Q154 variant   +1.3534 @Q160 Q
+  R0   eps_ustar/A      dwelling_investment_pct      record   +1.0377 @Q138 variant   +1.0217 @Q132 Q
+  R0   eps_ustar/A      exports_pct                  record   +0.8047 @Q160 variant   +0.9790 @Q160 MOVE
+  R0   eps_wdr          business_investment_pct      record   +0.0462 @Q52  variant   -0.0913 @Q22  SIGN, MOVE, Q
+  R0   eps_wdr          dwelling_investment_pct      record   +0.0252 @Q49  variant   +0.0353 @Q54  MOVE, Q
+  R0   eps_wdr          govt_consumption_pct         record   +0.0090 @Q160 variant   -0.0077 @Q111 SIGN, MOVE, Q
+  R0   eps_wdr          govt_investment_pct          record   +0.0095 @Q160 variant   -0.0083 @Q68  SIGN, MOVE, Q
+  R0   eps_wdr          imports_pct                  record   +0.3717 @Q53  variant   +0.3259 @Q46  MOVE, Q
+  R0   eps_wdr          policy_rate_ann_pp           record   -0.0277 @Q40  variant   -0.0393 @Q46  MOVE, Q
+  R0   eps_wdr          policy_rate_qtr_pp           record   -0.0069 @Q40  variant   -0.0098 @Q46  Q
+  R0   eps_wdr          unemployment_gap_pp          record   -0.0164 @Q5   variant   +0.0227 @Q160 SIGN, MOVE, Q
+  R0   eps_wdr          unemployment_rate_pp         record   -0.0164 @Q5   variant   +0.0227 @Q160 SIGN, MOVE, Q
+DEV PANEL DIFF: 5 sign, 11 move, 12 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 700s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 66 PASS, 6 FAIL, 10 ABSENT arm-regimes over 5 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.919524    FAIL HDEP
+   R0    eps_eff_bar    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.093299    FAIL HDEP
+   R0    eps_eff_bar    real_wage               req  +1.000000  tol 0.050000   Q(T)   +0.906701    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.916261    FAIL HDEP
+   R0    eps_pop_bar_B   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.097337    FAIL HDEP
+   R0    eps_pop_bar_B   real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.097337    FAIL HDEP
+R0 LR: 743s
+DEV MINE_feer_out: DONE (743s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_MINE_feer_out_20261110_055805.log

@@ -1,0 +1,49 @@
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_auspac_claims          CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_auspac_structure       CHECK X: PASS (28 adjudicated EXPECTED)
+check_auspac_alignment       CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_auspac_irf             [auspac-irf] Check U PASS.
+check_frozen_parity          [frozen-parity] Check W PASS.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 534/562 rows LANDED/RULED, 0 OPEN, 0 BLOCKED, 6 PARKED
+check_unit_bridges           CHECK BR: PASS
+check_provenance_table       CHECK PV-TAB (provenance table): PASS -- 790 parameters: ESTIMATED-AU 60 | PORTED 233 | PORTED-BY-VALUE (unverified) 70 | CALIBRATED 36 | LAUNCH/NORMALISATION 63 | MINTED 261 | TYPED/SWITCH 24 | UNCLASSIFIED 43; data-dependent 241 (audit control 109); UNCLASSIFIED pin 43
+check_host_roots             CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+check_paths_live             CHECK PATHS-LIVE: PASS -- 0 author-machine path literal(s) in live code (2 documented-default sites exempt)
+check_unread_params          CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model 254fbf03be91
+check_disclosure_numbers     CHECK DN: PASS -- 15 disclosure pointer(s) on 4 line(s) agree with the live class table (model 254fbf03be91)
+check_register_header        CHECK RH: PASS -- the CURRENT STATE block names the live blob 254fbf03be91
+check_rulings_index          CHECK RIDX (rulings index): PASS -- 422 of R3..R431 have an origin entry (pin 422); /Users/davidstephan/Documents/AUSPAC/research/RULINGS_INDEX.tsv
+check_known_limitations      CHECK KL (known limitations): PASS -- regenerates byte-identically
+check_dd_appendices          CHECK DD-APP (dd appendices B-D): FAIL -- stale ddB_equations.tex, ddC_variables.tex, ddD_parameters.tex; run research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/make_dd_appendices.py
+check_data_dictionary        CHECK DICT (data dictionary): PASS -- regenerates byte-identically
+check_readme_names           CHECK README-NAMES: PASS -- 150 backticked name(s) in the manual, 0 unknown
+check_dd_description         CHECK DD-DESC (model description): PASS -- regenerates byte-identically; every named endogenous, 421 equations and 790 parameters present
+check_paths                  CHECK PATHS (quoted paths exist): PASS -- 0 dead path(s) in the paper and the live markdown (0 allowed)
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): FAIL — S5 pf_termpe prose FAIL: S5c: the guarded phrase is GONE from pf_termpe.m (the extreme hosts are AU_L_MKT / AU_PQ_NM, and their ec); S5f: prose says two, model gives one (hosts under 1 % at 20 quarters); S5g: prose says 9.695, model gives 34.310 (slowest of ALL ten au_ecm_pac_*, half-life in quarters) [S4 hybrid: PASS]
+check_pin_provenance         CHECK PP: PASS
+check_auspac_regime_table    CHECK TT (auspac regime table): PASS -- AUSPAC REGIME TABLE: PASS (regenerates byte-identically)
+check_paper_response_tables  CHECK S10T (paper response tables): PASS -- S10 14 rows and S11 10 rows regenerate byte-identically from the live class table
+check_paper_scoreboard       CHECK SB (paper scoreboard): PASS -- the S11 scoreboard regenerates from ISDL1.done, the newest landing record
+check_rdp_estimates_table    CHECK RDP-H (R89 estimates table): PASS (regenerates byte-identically) -- 5 rows
+check_scenario_tool          CHECK SCN (scenario tool): FAIL (10 finding(s))
+check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model md5 04d6dca12a7b = mod_sha1 254fbf03be91, 2026-11-09 20:03:49): YUP -0.0535759077234, NADD 0.00391753900821; terminal AU_Y_GAP -0.002321 %, AU_U_GAP -0.002385 pp
+check_io_account             CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.008 $bn
+check_relative_prices        CHECK RP: PASS -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 10.528 %; eps_tot_perm/HY/relp_m 10.524 %; eps_tot_perm/MCE/relp_m 10.304 %
+check_sector_layer           CHECK SEC: PASS -- adding-up 3.411e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.506 pp on a permanent terms-of-trade rise; leak farm Q1 other -0.8185 (pin -0.8174) (model md5 04d6dca12a7b = mod_sha1 254fbf03be91)
+check_spiral_drift           CHECK SD (spiral drift): PASS
+check_frozen_reference       CHECK FZ: PASS -- 16 frozen files match the pin (frozen under §1.-732)
+----------------------------------------------------------------------------------------------------
+  ! check_dd_appendices: CHECK DD-APP (dd appendices B-D): FAIL -- stale ddB_equations.tex, ddC_variables.tex, ddD_parameters.tex; run research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/make_dd_appendices.py
+  ! check_mce_form: CHECK MF (MCE form): FAIL — S5 pf_termpe prose FAIL: S5c: the guarded phrase is GONE from pf_termpe.m (the extreme hosts are AU_L_MKT / AU_PQ_NM, and their ec); S5f: prose says two, model gives one (hosts under 1 % at 20 quarters); S5g: prose says 9.695, model gives 34.310 (slowest of ALL ten au_ecm_pac_*, half-life in quarters) [S4 hybrid: PASS]
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))
+GUARD SWEEP: 41 PASS / 3 non-PASS / 0 empty / 0 allowed (of 44) -- VERDICT FAIL   [2026-11-09 22:28]

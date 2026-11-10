@@ -886,8 +886,9 @@ model;
   // AND the au_pcom_norm DECLARED NORMALISATION for the level, exactly as STEP E's rev_res_gap.
   // ⭑ The (i_ss + tp_ss)/100 factor is PRODUCTION'S OWN visible bridge, ported unchanged.
   [name='AU_NFA_BAR']
+  // ROW NF (register §1.-1163): the commodity leg -phi_fo*w_qn_m*100*(AU_PCOM_AUD_BAR - norm) is REMOVED -- AU_TB_GAP now carries the
+  // receipts that pay the foreign owners, which cancel it exactly, so the equilibrium NFA no longer drifts with the A$ commodity price.
   AU_NFA_BAR = (1 - au_theta_nfa + au_chi_nfa_i*((au_i_ss + au_tp_ss)/100))*AU_NFA_BAR(-1)
-             - au_phi_fo*au_wqn_m*100*(AU_PCOM_AUD_BAR - au_pcom_aud_norm)   // ROW SP.H5: the A$ equilibrium commodity price
   // ROW SP.L4 (register §1.-967, R314): the anchor's history is the HP trend of the data's net foreign assets; this residual carries it, zero in simulation
              + res_AU_NFA_BAR;
 
@@ -931,6 +932,9 @@ model;
   [name='AU_TB_GAP']
   AU_TB_GAP = 100*(AU_SHE_X*(1 - exp(AU_X_GAP)) - AU_SHE_M*(1 - exp(AU_M_O - log(AU_M))))   // ROW NL6-C1b: EXACT form
             + 100*au_w_x_res*AU_SHE_X*exp(AU_X_GAP)*(1 - exp(AU_PCOM_BAR - AU_PCOM_L))
+            + au_phi_fo*au_wqn_m*100*(AU_PCOM_AUD_BAR - au_pcom_aud_norm)   // ROW NF (§1.-1163): the receipts that pay the foreign owners of mining
+            // (AU_INC_OUT_GAP's equilibrium outflow, same weight and A$ price): residents spend their own share, so a permanent A$ commodity
+            // price move -- US$ trend or real rate -- leaves the current account and NFA unchanged; the US$ cycle stays in the term above
             + res_AU_TB_GAP;
 
   [name='AU_INC_OUT_GAP']

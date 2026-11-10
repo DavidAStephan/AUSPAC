@@ -999,10 +999,10 @@ for l4_v = {'l4_nfa', 'l4_bar', 'l4_tbg', 'l4_iog'}
 end
 dbase.AU_NFA_GDP = dseries(l4_nfa, dbase.dates(1), 'AU_NFA_GDP'); dbase.AU_NFA_BAR = dseries(l4_bar, dbase.dates(1), 'AU_NFA_BAR');
 dbase.AU_TB_GAP = dseries(l4_tbg, dbase.dates(1), 'AU_TB_GAP'); dbase.AU_INC_OUT_GAP = dseries(l4_iog, dbase.dates(1), 'AU_INC_OUT_GAP');
-l4_pcb = dbase.AU_PCOM_AUD_BAR.data; l4_rb = zeros(dbase.nobs, 1);
+l4_rb = zeros(dbase.nobs, 1);
 l4_rho = 1 - pval('au_theta_nfa') + pval('au_chi_nfa_i')*((pval('au_i_ss') + pval('au_tp_ss'))/100);
 for t = find(l4_fin)'
-    if t > 1 && l4_fin(t-1), l4_rb(t) = l4_bar(t) - (l4_rho*l4_bar(t-1) - pval('au_phi_fo')*pval('au_wqn_m')*100*(l4_pcb(t) - pval('au_pcom_aud_norm'))); end
+    if t > 1 && l4_fin(t-1), l4_rb(t) = l4_bar(t) - l4_rho*l4_bar(t-1); end   % ROW NF (§1.-1163): the anchor's commodity leg is gone (AU_TB_GAP pays the owners)
 end
 dbase.res_AU_NFA_BAR = dseries(l4_rb, dbase.dates(1), 'res_AU_NFA_BAR');
 fprintf('financial ROW SP.L4: the external block on DATA -- NFA launch level %+.1f, cyclical gap sd %.2f, launch %+.2f; TB gap sd %.3f, INC_OUT gap sd %.3f (%% of quarterly GDP)\n', ...

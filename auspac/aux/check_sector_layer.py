@@ -4,7 +4,8 @@ READS auspac/probes/sector_layer_report.txt (written by auspac/probes/sector_lay
   S0  the report is COMPLETE and was made on the LIVE consumption_joint.mod (md5) -- a stale or truncated report is NOT MEASURED, never a pass
   S1  ADDING-UP: |AU_YER - sum(five sectors) - wedge| <= 1e-8 $bn
   S2  the five nominal VA shares and the eight expenditure shares sum to 1 to 1e-8 on the no-shock, productivity and terms-of-trade paths
-  S3  after a PERMANENT +1 % productivity shock every sector's output is within 0.85..1.15 at Q200 and no nominal VA share moves > 0.25 pp
+  S3  after a PERMANENT +1 % GLOBAL productivity shock (home efficiency and world demand together, block (B'), since ROW MF / R432) every
+      sector's output is within 0.85..1.15 at Q200; after the home-only one (block (B), whose mining output is a READ) no nominal VA share moves > 0.25 pp
   S4  after a PERMANENT terms-of-trade RISE the mining nominal share is HIGHER at Q200 (the response a first-order solve returns as zero)
   S5  the ENFORCED discrepancy wall (ROW IG2)
   S6  the farm leak ratchet: the other sectors' Q1 change per $ of farm VA against aux/sector_leak_pin.txt (ROW IS5, review M1)
@@ -27,11 +28,18 @@ s2 = re.findall(r'^(no-shock|productivity|terms of trade)\s+VA shares ' + num + 
 if len(s2) < 3: F.append('S2 only %d of 3 paths reported' % len(s2))
 for lab, v, e in s2:
     if float(v) > 1e-8 or float(e) > 1e-8: F.append('S2 %s: shares sum to 1 only to %s / %s' % (lab, v, e))
-blk = re.search(r'=== \(B\) PERMANENT .*?\n(.*?)\n\n', t, re.S)
+# ROW MF (register R432, the principal 2026-11-10): the scaling wall reads the GLOBAL arm (B'). The home-only arm (B) moves the real rate under the
+# FEER (R429), so mining rises by more than one there in every regime; it is printed as a read, as R429(c) did for the LR probe's home-only arms.
+blk = re.search(r"=== \(B'\) PERMANENT .*?\n(.*?)\n\n", t, re.S); seen = 0
+if not blk: F.append("S3 the GLOBAL productivity block (B') is ABSENT from the report")
 for ln in (blk.group(1).splitlines() if blk else []):
     f = ln.split()
-    if f and f[0] in ('mining', 'market', 'non-market', 'dwellings', 'agriculture') and not (0.85 <= float(f[-1]) <= 1.15):
-        F.append('S3 %s output %+.4f at the last horizon for a +1 %% productivity shock (wall 0.85..1.15)' % (f[0], float(f[-1])))
+    if f and f[0] in ('mining', 'market', 'non-market', 'dwellings', 'agriculture'):
+        seen += 1
+        if not (0.85 <= float(f[-1]) <= 1.15): F.append('S3 %s output %+.4f at the last horizon for a GLOBAL +1 %% productivity shock (wall 0.85..1.15)' % (f[0], float(f[-1])))
+if blk and seen < 5: F.append("S3 only %d of 5 sectors in the GLOBAL block (B')" % seen)
+home = re.search(r'=== \(B\) PERMANENT .*?\n(.*?)\n\n', t, re.S)
+home_m = next((ln.split()[-1] for ln in (home.group(1).splitlines() if home else []) if ln.startswith('mining')), 'ABSENT')
 s3 = re.search(r'=== \(S3\) NOMINAL VA SHARES.*?\n(.*?)\nAU_PGDP', t, re.S); mining_tot = None
 for ln in (s3.group(1).splitlines() if s3 else []):
     parts = [x.strip() for x in ln.split('|')]
@@ -65,4 +73,4 @@ for (arm, q), (pv, tol) in sorted(lk.items()):
 if F:
     for f in F: print('  ! ' + f)
     print('CHECK SEC: FAIL (%d finding(s))' % len(F)); sys.exit(1)
-print('CHECK SEC: PASS -- adding-up %s $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share %+.3f pp on a permanent terms-of-trade rise; leak %s (model md5 %s = mod_sha1 %s)' % (a.group(1), mining_tot, '; '.join(leak_txt), live[:12], hashlib.sha1(b'blob %d\0' % os.path.getsize(mod) + open(mod, 'rb').read()).hexdigest()[:12]))
+print('CHECK SEC: PASS -- adding-up %s $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining %s, a read); mining share %+.3f pp on a permanent terms-of-trade rise; leak %s (model md5 %s = mod_sha1 %s)' % (a.group(1), home_m, mining_tot, '; '.join(leak_txt), live[:12], hashlib.sha1(b'blob %d\0' % os.path.getsize(mod) + open(mod, 'rb').read()).hexdigest()[:12]))

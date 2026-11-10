@@ -1,0 +1,60 @@
+NF LAND START 11-09 19:52:49 | record blob f2326f90ee33b31b30f46bddc53f5b23173b3ff5
+backup /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/353c7fe1-402e-4e17-b93f-70f561a67c68/scratchpad/nf_backup.tgz  31M
+apply_NF: auspac/blocks/financial.mod: 2 edit(s)
+apply_NF: auspac/blocks/financial.m: 2 edit(s)
+---- 19:52:52 LIGHT BATTERY NFL1
+LIGHT NFL1 START 2026-11-09 19:52:52 | joint before f2326f90ee33 | record table copied
+L1 pilot PASS -- joint 254fbf03be91e2852adf9bd8d46da03eba8301d9 (7 min)
+L2 model_facts: FRESH  mod_sha1=254fbf03be91e2852adf9bd8d46da03eba8301d9  generated=2026-11-09T20:00:03  head=21e4d45
+L3 CHECK RC: PASS -- calibration fresh (model md5 04d6dca12a7b = mod_sha1 254fbf03be91, 2026-11-09 20:03:49): YUP -0.0535759077234, NADD 0.00391753900821; terminal AU_Y_GAP -0.002321 %, AU_U_GAP -0.00238 (18 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.017e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.175e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 13 standing, 3 regained)
+L5 CLASS DIFF3: 0 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 254fbf03be91 | 50 min
+financial ROW SP.L4: the external block on DATA -- NFA launch level +101.9, cyclical gap sd 8.23, launch -19.26; TB gap sd 1.047, INC_OUT gap sd 0.529 (% of quarterly GDP)
+res_AU_NFA_BAR             0.000000
+res_AU_TB_GAP              0.000000
+---- 20:43:48 the FULL long-run probe
+LR NEUTRALITY PROBE: WALLS OPEN -- 1101 PASS, 18 FAIL, 0 ABSENT arm-regimes over 18 arms x 3 regimes
+  LRROW | LR1 | eps_pop_bar_B | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.956118 |   +0.949515 |   +0.948408 | FAIL
+  LRROW | LR1 | eps_pop_bar_B | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.894747 |   +0.925484 |   +0.927860 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.866452 |   +0.918804 |   +0.931821 | FAIL HDEP
+  LRROW | LR1 | eps_pop_bar_B | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.955013 |   +0.948219 |   +0.947235 | FAIL
+  LRROW | LR2 | eps_part_bar | R0 | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.953418 |   +0.948393 |   +0.947828 | FAIL
+  LRROW | LR2 | eps_part_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.888485 |   +0.921094 |   +0.925109 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.858205 |   +0.914086 |   +0.928795 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | HY | AU_IB                  | %      |  +1.000000 | 0.050000 |   +0.952396 |   +0.947013 |   +0.946570 | FAIL
+  LRROW | LR2 | eps_hours_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.898521 |   +0.931066 |   +0.934272 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.856777 |   +0.913429 |   +0.927949 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | R0 | AU_IB                  | %      |  +1.038283 | 0.050000 |   +0.986419 |   +0.983726 |   +0.983922 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | MCE | AU_KB_NM               | %      |  +1.038283 | 0.050000 |   +0.921055 |   +0.955802 |   +0.958415 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | MCE | AU_Q_NMK_L             | %      |  +1.038283 | 0.050000 |   +0.890472 |   +0.948732 |   +0.962993 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | HY | AU_IB                  | %      |  +1.038283 | 0.050000 |   +0.986438 |   +0.982516 |   +0.982673 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.899655 |   +0.932156 |   +0.935093 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | MCE | AU_Q_NMK_L             | %      |  +1.000000 | 0.050000 |   +0.856934 |   +0.913656 |   +0.928143 | FAIL HDEP
+  LRROW | LR3 | eps_g | R0 | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.013207 |   -0.019066 |   -0.010975 | FAIL HDEP
+  LRROW | LR3 | eps_g | HY | AU_G                   | %      |  +0.000000 | 0.010000 |   -0.011089 |   -0.018384 |   -0.010682 | FAIL HDEP
+CHECK RP: PASS -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 10.528 %; eps_tot_perm/HY/relp_m 10.524 %; eps_tot_perm/MCE/relp_m 10.304 %
+---- 21:04:22 no-shock dump (baseline NFA path)
+add_arms: prod_perm_endo, prod_perm_fiscfix added
+COMPARATOR ARMS PROBE: DONE
+---- 21:05:56 sector probe and the LANDING example set
+SECTOR PROBE: sector_layer_probe | 2026-11-09 21:06:18 | T=200 | model_md5=04d6dca12a7b4756a010e56f4a83eca8  === (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200 | CHECK SEC: PASS -- adding-up 3.411e-13 $bn; shares sum to one on three paths; every sector scales on a productivity shock; mining share +1.506 pp on a permanent terms-of-trade rise; leak farm Q1 other | CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.008 $bn 21:07:03
+EXAMPLE_commodity_price: SCENARIO EXAMPLE_commodity_price: WALLS PASS 21:07:44
+EXAMPLE_policy_rate: SCENARIO EXAMPLE_policy_rate: WALLS PASS 21:08:18
+EXAMPLE_policy_rate_HY: SCENARIO EXAMPLE_policy_rate_HY: WALLS PASS 21:19:19
+EXAMPLE_policy_rate_MCE: SCENARIO EXAMPLE_policy_rate_MCE: WALLS PASS 21:25:10
+EXAMPLE_policy_rate_MCE_partial: SCENARIO EXAMPLE_policy_rate_MCE_partial: WALLS PASS 21:33:13
+EXAMPLE_policy_rate_MCE_surprise: SCENARIO EXAMPLE_policy_rate_MCE_surprise: WALLS PASS 21:41:09
+EXAMPLE_world_demand: SCENARIO EXAMPLE_world_demand: WALLS PASS 21:41:37
+EXAMPLE_world_demand_MCE: SCENARIO EXAMPLE_world_demand_MCE: WALLS PASS 21:46:37
+  S8 PHASE_OC_EXAMPLE_SCN_R0: report carries 50 disclosure line(s), DISCLOSURES.txt has 62 -- re-run it (run_scenario.sh)
+CHECK SCN (scenario tool): FAIL (10 finding(s))
+NF LAND END 11-09 21:46:39 | blob 254fbf03be91e2852adf9bd8d46da03eba8301d9
