@@ -142,7 +142,7 @@ A = addA(A, 'eps_wdr_perm', 'LR5', {'AU_WDR_L'}, 'level', 0.01, NaN, 'world dema
 % inherited long-run non-neutrality on eps_tot_perm). No wall of the charter covers it either -- every row is REPORT, same as eps_wdr_perm above.
 % res_AU_PCOM_BAR is a DRIFTLESS random walk (consumption_joint.mod:2250), so a single Q1 'res' innovation of log(1.10) is EXACTLY a permanent
 % +10%% level shift of AU_PCOM_BAR -- the SAME size shock_defs.m:70-72 certifies with impulse=0.1 (that instrument's own rounding of log(1.10)).
-A = addA(A, 'eps_tot_perm', 'LR5', {'res_AU_PCOM_BAR'}, 'res', log(1.10), NaN, 'commodity-price TREND +10 % PERMANENT (ROW LD1: REPORT rows only, no wall)');
+A = addA(A, 'eps_tot_perm', 'LR5', {'res_AU_PCOM_BAR','res_AU_PCOM_STEP'}, 'res', log(1.10), NaN, 'commodity price +10 % PERMANENT, REALISED: trend and observed level (ROW LD1: REPORT rows only, no wall; review row 1.0)');
 if DIAG
     A = addA(A, 'diag_pop_wdr', 'LR1', {'AU_POP_L','AU_NSUP_L','AU_LSUP_L','AU_WDR_L'}, 'level', 0.01, NaN, ...
              'DIAGNOSTIC: population +1 % AND world demand +1 % (export target +au_x_wdr_eff %) -- isolates the export leg');
@@ -243,8 +243,9 @@ frep('R0 solved (%.0f s)\n', toc(t0));
 % ============================================================================ MCE (full model-consistent)
 okM = false; PATH.MCE = cell(nA,1); WHY.MCE = repmat({'regime not selected (LR_REGIMES)'}, nA, 1); ROUTE.MCE = cell(nA,1);
 if any(strcmp(REGSEL, 'MCE'))
-S0 = pf_exhibit_setup(T/2);                 % PESTAR derived at 2*(T/2) = T and held fixed; a.Xall carries T rows
-b0 = S0.fullb; b0.guess = S0.oo2T0.endo_simul;
+S0 = pf_exhibit_setup(T);                   % REVIEW ROW 0.4 (R434, 2026-11-10; finding H4): PESTAR derived at 2T, the class table's own idiom, so the row scored at Q(T) is not
+%                                           % the quarter the terminal condition was derived at. [superseded] pf_exhibit_setup(T/2), guess oo2T0: the MCE no-shock path bent at Q(T)
+b0 = S0.fullb; b0.guess = S0.ooT0.endo_simul;
 [oo0, d0] = pf_solve_auspac(T, S0.a, b0);
 okM = d0.ok && d0.relres < 1e-10;
 frep('MCE NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e (seed: pf_exhibit_setup''s 2T fixed-point solve) : %s\n', T, d0.ok, d0.relres, string(okM));

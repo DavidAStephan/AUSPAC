@@ -2,7 +2,7 @@
 pac_expectation_pac_mining = h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100+au_theta_feer*AU_FEER_L(-1))) + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1) + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1) + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_mining_var_AU_S_GAP_lag_1*AU_S_GAP(-1);
 
 [name='AU_MINING_PAC']
-diff(log(AU_IB_M)) = au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))+pac_expectation_pac_mining+pac_mining_pac_growth_neutrality_correction*diff(AU_IB_M_O(-1))+au_ib_m_pcom_sr*diff(AU_PCOM_AUD_L)+res_AU_IB_M;
+diff(log(AU_IB_M)) = au_ecm_pac_mining*(AU_IB_M_O(-1)-log(AU_IB_M(-1)))+au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))+pac_expectation_pac_mining+pac_mining_pac_growth_neutrality_correction*diff(AU_IB_M_O(-1))+au_ib_m_pcom_sr*diff(AU_PCOM_AUD_L)+au_ib_m_kgap*AU_KM_TGAP(-1)+res_AU_IB_M;
 
 [name='AU_MINING_TARGET', rename='AU_IB_M_tmp->AU_IB_M_O']
 AU_IB_M_O = res_AU_IB_M_O+au_mining_tar_const+au_ibm_cf_load*AU_CF_IBM_GAP+au_ibm_leff*AU_ELS_L;
@@ -13,11 +13,14 @@ AU_CF_IBM_GAP = AU_PCOM_AUD_L*(1-au_s_rent_m);
 [name='AU_KM_L']
 AU_KM_L = au_g_km/100+AU_DLN_KM+AU_KM_L(-1);
 
+[name='AU_KM_TGAP']
+AU_KM_TGAP = AU_IB_M_O-AU_KM_L-au_km_tgap_c;
+
 [name='AU_YHAT_US']
 AU_YHAT_US = au_lambda_q_us*AU_YHAT_US(-1)+res_AU_YHAT_US;
 
 [name='AU_PCOM_L']
-AU_PCOM_L = AU_DPCOM+AU_PCOM_L(-1)-au_lambda_pcom*(AU_PCOM_L(-1)-AU_PCOM_BAR(-1));
+AU_PCOM_L = AU_DPCOM+AU_PCOM_L(-1)-au_lambda_pcom*(AU_PCOM_L(-1)-AU_PCOM_BAR(-1))+res_AU_PCOM_STEP;
 
 [name='AU_PCOM_BAR']
 AU_PCOM_BAR = AU_PCOM_BAR(-1)+res_AU_PCOM_BAR;
@@ -83,11 +86,11 @@ AU_DLN_KM_L15 = AU_DLN_KM_L14(-1);
 AU_QNM_CYC = AU_QNM_CYC(-1)+au_kappa_qk_m*(AU_DLN_KM_L3(-1)*au_w_ttb4+AU_DLN_KM_L4(-1)*au_w_ttb5+AU_DLN_KM_L5(-1)*au_w_ttb6+AU_DLN_KM_L6(-1)*au_w_ttb7+AU_DLN_KM_L7(-1)*au_w_ttb8+AU_DLN_KM_L8(-1)*au_w_ttb9+AU_DLN_KM_L9(-1)*au_w_ttb10+AU_DLN_KM_L10(-1)*au_w_ttb11+AU_DLN_KM_L11(-1)*au_w_ttb12+AU_DLN_KM_L12(-1)*au_w_ttb13+AU_DLN_KM_L13(-1)*au_w_ttb14+AU_DLN_KM_L14(-1)*au_w_ttb15+au_w_ttb16*AU_DLN_KM_L15(-1));
 
 [name='AU_P_OIL_USD_L']
-AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)+100*AU_DPCOM+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+res_AU_P_OIL_USD_L;
+AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)+100*(AU_PCOM_L-AU_PCOM_L(-1))+res_AU_P_OIL_USD_L;
 
 [name='AU_P_FUEL_USD_L']
-AU_P_FUEL_USD_L = AU_P_FUEL_USD_L(-1)+au_beta_fp*(100*AU_DPCOM+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1)))+res_AU_P_FUEL_USD_L;
+AU_P_FUEL_USD_L = AU_P_FUEL_USD_L(-1)+100*(AU_PCOM_L-AU_PCOM_L(-1))*au_beta_fp+res_AU_P_FUEL_USD_L;
 
 [name='AU_PCM_F_L']
-AU_PCM_F_L = AU_PCM_F_L(-1)+au_beta_pcmf_us*(AU_PIBAR_US(-1)-au_piss_us)+AU_DPCOM(-1)*100*au_beta_pcmf_com+res_AU_PCM_F_L;
+AU_PCM_F_L = AU_PCM_F_L(-1)+au_beta_pcmf_us*(AU_PIBAR_US(-1)-au_piss_us)+100*au_beta_pcmf_com*(AU_PCOM_L(-1)-AU_PCOM_L(-2))+res_AU_PCM_F_L;
 

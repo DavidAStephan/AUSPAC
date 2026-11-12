@@ -83,6 +83,14 @@ dy1_se = sqrt(diag(((dy1_e'*dy1_e)/(dy1_n - 2)) * inv(dy1_X'*dy1_X))); dy1_t = d
 dy1_r2 = 1 - (dy1_e'*dy1_e)/sum((dy1_y(dy1_k) - mean(dy1_y(dy1_k))).^2); dy1_dd = dy1_d(find(dy1_k)); dy1_s0 = char(dy1_dd(1)); dy1_s1 = char(dy1_dd(end));
 assert(dy1_b(2) < 0 && dy1_t < -3, 'employment ROW SP.DY1a: the Okun map is not a significant negative projection (b %+.4f, t %.2f) -- re-read before minting', dy1_b(2), dy1_t);
 set_param_value('au_l_hat_okun', dy1_b(2)); assert(abs(pval('au_l_hat_okun') - dy1_b(2)) < 1e-15, 'employment ROW SP.DY1a: au_l_hat_okun not set');
+% REVIEW ROW 2.5 (first review E6, register 1.-1172): the companion's forcing is the Okun projection DIVIDED BY the non-mining market share
+% w_qn_nm. Since review row 3.1 the live hat target is the market output gap, AU_YHAT_NM_DEM/au_w_qn_nm; the projection above maps unemployment
+% to the AGGREGATE gap, so the companion's target moved 0.583 times as far as the target the error correction closes on. The estimate stays
+% printed; the scale is an identity of the live target law, not a fitted value. AUSPAC_LOKS = a number sets the scale by hand (1 = before the row).
+loks_env = getenv('AUSPAC_LOKS'); if isempty(loks_env), loks = 1/pprod('w_qn_nm'); else, loks = str2double(loks_env); end
+assert(isfinite(loks) && loks > 0, 'employment REVIEW ROW 2.5: AUSPAC_LOKS must be a positive number');
+set_param_value('au_l_hat_okun', loks * dy1_b(2));
+fprintf('employment REVIEW ROW 2.5: companion forcing scaled by %.4f (1/w_qn_nm unless AUSPAC_LOKS is set): au_l_hat_okun %+.6f\n', loks, pval('au_l_hat_okun'));
 fprintf('employment ROW SP.DY1a: companion hat forcing au_l_hat_okun %+.6f (t %.2f, R2 %.3f, N %d, %s..%s ex 2020Q1-2021Q4)\n', dy1_b(2), dy1_t, dy1_r2, dy1_n, dy1_s0, dy1_s1);
 
 % ---- THE SHARED BELIEF CORE. Its coefficients are LITERALS generated from the compiled
@@ -230,6 +238,18 @@ end
 % hours_wobble/); 0.40 sits inside the hours data's own estimates (0.29-0.33 native, 0.36-0.63 conditional). Tested and not landed first:
 % R377 (momentum 0) and R378 (the native sets; the ex-2020-21 set killed at D5). Disclosed (disclosure 35).
 L1_carried = L1_live; L1_live = 0.40;
+% REVIEW ROW 3.4 (register 1.-1169): the hours host's EC speed is CALIBRATED at 0.30 (AUSPAC_LK, default '0.30'; 'ported' restores the set the
+% SP.C1 v2 rule chose; the h-vector and the growth-neutrality correction are re-minted at it below). The port 0.5034 is rejected by the native
+% fit (0.167, s.e. 0.112, t vs the port -3.0); 0.30 is inside the native 95 % interval (upper end 0.387). With the market-gap hours target
+% (row 3.1) the port gave an MCE unemployment response of 0.9 pp per 1 % of GDP after an appreciation. L1 (R379) and dy are untouched.
+lk_env = getenv('AUSPAC_LK'); if isempty(lk_env), lk_env = '0.30'; end
+lk_num = str2double(lk_env);
+if ~strcmp(lk_env, 'ported')
+    assert(isfinite(lk_num) && lk_num > 0 && lk_num < 1, 'employment REVIEW ROW 3.4: AUSPAC_LK must be ''ported'' or a speed in (0,1)');
+    ec_tag = sprintf('CALIBRATED %.4f (REVIEW ROW 3.4, register 1.-1169; ported %.4f; native %.4f t %.2f, s.e. %.4f)', lk_num, ec_live, nat_ec_n, t_ec, abs(nat_ec_n/t_ec));
+    fprintf('employment REVIEW ROW 3.4: hours host EC speed %.4f -> %.4f (native %+.4f, t %.2f)\n', ec_live, lk_num, nat_ec_n, t_ec);
+    ec_live = lk_num;
+end
 xn = employment_xcovid_nls(dbase, rangePAC, eparams_n);
 L1_tag = sprintf('CALIBRATED 0.40 (R379, register 1.-1076; carried %.4f; native %.4f t %.2f; ex-2020-21 native %.4f t %.2f)', L1_carried, nat_L1_n, t_l1, xn.cL1, xn.tL1);
 fprintf('employment R379: host momentum au_l_pac_L1 %.4f -> 0.40 (EC %.4f, dy %.4f kept) | full-sample native EC %+.4f (t %.2f), L1 %+.4f (t %.2f), dy %+.4f (t %.2f) | ex-2020-21 native EC %+.4f (t %.2f), L1 %+.4f (t %.2f), dy %+.4f (t %.2f)\n', ...

@@ -457,7 +457,9 @@ def main(argv):
     #   every synthetic fixture in the self-test has 5 cells, so the floor turned 10 of 12 controls
     #   STALE at a stroke. A threshold calibrated on the LIVE artefact is not a property of the
     #   artefact CLASS, and the fixtures are the same class. The token is.
-    if not stale and tt is not None and 'CLASS TABLE PROBE' not in tt:
+    # Review row 0.1 (2026-11-10, research/audits_reviews/dynamics_review_2026-11-10): the token is matched at a LINE START. The report's
+    # first line is 'AUSPAC CLASS TABLE PROBE -- ROW 9 ...', so the substring test above this fix could never fire on a truncated table.
+    if not stale and tt is not None and not re.search(r'(?m)^CLASS TABLE PROBE \(', tt):
         stale = ('the class table carries NO completion token -- `class_table_probe` did not '
                  'finish (it writes "CLASS TABLE PROBE (...): PASS/FAIL" as its last line). '
                  'Read its report tail and the battery\'s _classtab.log; %d cell(s) parsed'
@@ -1401,7 +1403,7 @@ def selftest():
     # off ZERO cells. A vacuous pass is worse than no scoreboard. The fixture here is one arm short
     # of the 16-leg floor, so it must come back STALE with the word STUB in it.
     # the stub is the fixture MINUS its completion token -- exactly what an aborted probe leaves.
-    stub = '\n'.join(l for l in _syn_table().split('\n') if 'CLASS TABLE PROBE' not in l)
+    stub = '\n'.join(l for l in _syn_table().split('\n') if not l.startswith('CLASS TABLE PROBE'))   # the header line stays, as on a truncated real table
     run('C12 a TRUNCATED class table is NOT MEASURED, never a pass', _SYN_BANDS, stub,
         pin_txt=pinbase, expect_kill=False,
         expect_in=['NO completion token', "D2' plausibility       NOT MEASURED",

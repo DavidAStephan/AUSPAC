@@ -43,7 +43,8 @@ elseif any(strcmp(M_.exo_names, 'X_AU_UREF')), uref0 = pf_uref_auspac(F.a); end 
 Fk = F; nsolves = 0; legi = cell(K, 1); passes = zeros(K, 1); condJ = zeros(K, 1);
 % ROW PC1b (register §1.-783): the ORIGINAL run's output-gap and real-wage reference by quarter, for the hand-over (pf_solve_auspac's
 % a.refInit): quarter q <= 1 reads the launch value (the state at column mlP of the original problem), q >= 2 the reference at q-1.
-iyg = find(strcmp(F.enames, 'AU_Y_GAP'), 1); irw = find(strcmp(F.enames, 'AU_RW_L'), 1);
+lrefnm = 'AU_Y_GAP'; ilrm = find(strcmp(M_.param_names, 'au_l_ref_m'), 1); if ~isempty(ilrm) && M_.params(ilrm) == 1, lrefnm = 'AU_YHAT_NM_DEM'; end   % REVIEW ROW 3.1 (register §1.-1169): the hours target's own gap object
+iyg = find(strcmp(F.enames, lrefnm), 1); irw = find(strcmp(F.enames, 'AU_RW_L'), 1);
 refq = @(col, launch, q) (q <= 1)*launch + (q > 1)*uref0(max(q - 1, 1), col);
 ilrt = find(strcmp(M_.param_names, 'au_l_ref_t'), 1); lrt = 0; if ~isempty(ilrt), lrt = M_.params(ilrt); end   % R375 (register §1.-1070): the gapt target
 if lrt == 2   % its output-gap column is ref_q - rho*ref_(q-1) with ref at t (ref_q = the launch value for q <= 0); the real-wage column is unchanged

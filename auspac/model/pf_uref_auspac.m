@@ -76,7 +76,8 @@ assert(~isfield(dR, 'rampfail') && size(ooR.endo_simul, 2) >= a.mlP + Nsolve && 
        'pf_uref_auspac: the drive-OFF reference solve failed (relres %.3e, %d columns for %d quarters) -- no reference, no forward wage PV', ...
        dR.relres, size(ooR.endo_simul, 2) - a.mlP - 1, N);
 u = ooR.endo_simul(iu, a.mlP + (1:N)).';
-idm = find(strcmp(M_.endo_names, 'AU_Y_GAP'), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1);   % ROW N4.3: column 2 was AU_YHAT_NM_DEM
+lrefnm = 'AU_Y_GAP'; ilrm = find(strcmp(M_.param_names, 'au_l_ref_m'), 1); if ~isempty(ilrm) && M_.params(ilrm) == 1, lrefnm = 'AU_YHAT_NM_DEM'; end   % REVIEW ROW 3.1 (register §1.-1169): the hours target's own gap object
+idm = find(strcmp(M_.endo_names, lrefnm), 1); irw = find(strcmp(M_.endo_names, 'AU_RW_L'), 1);   % ROW N4.3: column 2 was AU_YHAT_NM_DEM
 assert(~isempty(idm) && ~isempty(irw), 'pf_uref_auspac ROW N4.3: AU_Y_GAP / AU_RW_L not in the compiled model');
 u = [u, ooR.endo_simul(idm, a.mlP + (1:N)).', ooR.endo_simul(irw, a.mlP + (1:N)).'];
 clear restorer

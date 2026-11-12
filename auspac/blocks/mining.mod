@@ -31,8 +31,10 @@
 // term is what pins the drivers the companion does not carry, so AUSPAC's mining
 // EC pins the commodity trend alone. This closes when the supply side migrates.
 
-@#define pac_params = ["au_beta_discount_mining", "au_ecm_pac_mining", "au_ib_m_pac_L1", "au_ib_m_pcom_sr"]
-@#define pac_vals   = [0.98, 0.1269, 0.0742, 0.0986]
+// ⭐ REVIEW ROW 1.5 (R434 delegation, register §1.-1169; first review A3): au_ib_m_kgap, the loading of investment growth on the CAPITAL-STOCK gap
+// AU_KM_TGAP (below), estimated with the host's other three by the NLS.
+@#define pac_params = ["au_beta_discount_mining", "au_ecm_pac_mining", "au_ib_m_pac_L1", "au_ib_m_pcom_sr", "au_ib_m_kgap"]
+@#define pac_vals   = [0.98, 0.1269, 0.0742, 0.0986, 0.05]
 
 eparams_m = struct();
 @#for i in 2:length(pac_params)
@@ -48,6 +50,7 @@ AU_PCOM_L
 AU_CF_IBM_GAP
 // M6 STAGE 8b (au_pac.mod:2410): the mining capital LEVEL
 AU_KM_L
+AU_KM_TGAP   // REVIEW ROW 1.5: the capital-stock gap (FRACTION, a log difference)
 AU_PCOM_BAR
 AU_DPCOM
 // ---- M6 STAGE 7 STEP J: production's China IP-yoy gap leaf (au_pac.mod:3088) ----
@@ -90,6 +93,7 @@ res_AU_IB_M
 res_AU_IB_M_O
 res_bm_s_gap   // R369: the belief exchange-rate member's innovation (block-local)
 res_AU_PCOM
+res_AU_PCOM_STEP   // REVIEW ROW 1.0 (2026-11-10, register §1.-1168): a step of the OBSERVED price level; zero on history, fired with res_AU_PCOM_BAR for a REALISED permanent rise
 res_AU_PCOM_BAR
 res_AU_CN              // M6 STAGE 7 STEP J -- production's eps_cn
 // ---- M6 STAGE 8 B1. AU_PIBAR_US is ENDOGENOUS in financial.mod and an INPUT here, so
@@ -110,6 +114,7 @@ au_bm_s_rho
 au_bm_theta_rer
 au_bm_pcom_norm
 au_mining_tar_const
+au_km_tgap_c   // REVIEW ROW 1.5: the sample mean of the raw capital-stock gap (SET by mining.m), so the gap has mean zero on the estimation range
 @#for el in pac_params
 @{el}
 @#endfor
@@ -167,6 +172,7 @@ au_piss_us
 au_rho_pcomgap      = 0.90;
 au_bm_s_rho = 0.775; au_bm_theta_rer = 0.214; au_bm_pcom_norm = 0;   // R369: placeholders, set by mining.m (rho_s, theta_rer_com, the AU_PCOM_BAR mean)
 au_mining_tar_const = 0.0;
+au_km_tgap_c = 0.0;
 
 // IMPOSED (coefficient policy: impose targets, estimate speeds, disclose
 // calibrations). Production's effective long-run elasticity of mining investment
@@ -342,7 +348,7 @@ model;
   AU_DPCOM = au_rho_pcom*AU_DPCOM(-1) + au_b_us_pcom*AU_YHAT_US/100
            + au_b_cn_pcom*AU_CN_GAP(-1)/100 + res_AU_PCOM;
   [name='AU_PCOM_L']
-  AU_PCOM_L = AU_PCOM_L(-1) + AU_DPCOM - au_lambda_pcom*(AU_PCOM_L(-1) - AU_PCOM_BAR(-1));
+  AU_PCOM_L = AU_PCOM_L(-1) + AU_DPCOM - au_lambda_pcom*(AU_PCOM_L(-1) - AU_PCOM_BAR(-1)) + res_AU_PCOM_STEP;   // REVIEW ROW 1.0: the level step
 
   // P63: production's mining capital and time-to-build capacity (:2409, :2416, :2464), in
   // de-drifted growth rates: dln_k_m = (1-d-g)dln_k_m(-1) + (d+g)(dln_ib_m - g). The 4..16
@@ -395,6 +401,7 @@ model;
   + au_ib_m_pac_L1*diff(log(AU_IB_M(-1)))
   + pac_expectation(pac_mining)
   + au_ib_m_pcom_sr*diff(AU_PCOM_AUD_L)   // ROW SP.H5: the A$ price (an appreciation lowers it on impact)
+  + au_ib_m_kgap*AU_KM_TGAP(-1)            // REVIEW ROW 1.5: stock adjustment -- investment grows while capital is below the level its target implies
   + res_AU_IB_M;
 
   // The O-target's structural equation: mining investment's desired level is the
@@ -431,6 +438,14 @@ model;
   // ⛔ PORTED UNWIRED: production's reader is ln_QN_m (:2462), which is still UNADJUDICATED and [superseded] NL7-F2 2026-09-27: AU_KM_L IS now read in the joint model, cross-block, by AU_NLEAF_M (supply.mod:694) -- ln_QN_m itself remains unadjudicated, so
   // sits in a later 8b wave together with ln_pot_trend, whose UNIT CLASS cannot be settled until
   // exactly those readers exist. The equation lands; the wiring waits for the wave that needs it.
+  // ⭐ REVIEW ROW 1.5 (register §1.-1169; first review A3): THE CAPITAL-STOCK GAP. The flow target AU_IB_M_O says what investment a commodity price
+  // sustains; on a balanced path investment is a fixed multiple of capital, so AU_IB_M_O less a constant is also the capital stock that price
+  // sustains, and AU_KM_TGAP is how far the ABS-anchored stock AU_KM_L is below it. With it in the host a permanent price rise gives an investment
+  // boom while the stock is built and a fall back as it arrives (the 2003-13 shape), where the flow target alone gave a step. FRACTION class (logs);
+  // au_km_tgap_c is the sample mean. Residual-free.
+  [name='AU_KM_TGAP']
+  AU_KM_TGAP = AU_IB_M_O - AU_KM_L - au_km_tgap_c;
+
   [name='AU_KM_L']
   AU_KM_L = AU_KM_L(-1) + AU_DLN_KM + au_g_km/100;   // BGP2: re-trend matches the de-drift, so KM_L stays the true capital level
 
@@ -463,8 +478,9 @@ model;
   // [B1e] au_pac.mod:2651  p_oil_usd_level = p_oil_usd_level(-1) + dln_pcom + eps_tot_perm.
   [name='AU_P_OIL_USD_L']
   AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)
-                 + 100*AU_DPCOM
-                 + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1))
+  // REVIEW ROW 1.1 (2026-11-10, research/audits_reviews/dynamics_review_2026-11-10, finding A1): the OBSERVED price level change. [superseded] 100*AU_DPCOM + 100*dAU_PCOM_BAR,
+  // which never followed AU_PCOM_L back to trend (a +10 % one-quarter rise left the level up for ever).
+                 + 100*(AU_PCOM_L - AU_PCOM_L(-1))
   // ROW SP.H5F (register §1.-931): the residual that carries real Brent on history; zero in simulation
                  + res_AU_P_OIL_USD_L;
 
@@ -472,7 +488,7 @@ model;
   //   p_fuel_usd_level = p_fuel_usd_level(-1) + beta_fp*(dln_pcom + eps_tot_perm) + eps_pfuel.
   [name='AU_P_FUEL_USD_L']
   AU_P_FUEL_USD_L = AU_P_FUEL_USD_L(-1)
-                  + au_beta_fp*(100*AU_DPCOM + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1)))
+                  + au_beta_fp*(100*(AU_PCOM_L - AU_PCOM_L(-1)))   // REVIEW ROW 1.1
                   + res_AU_P_FUEL_USD_L;
 
   // [B1g] au_pac.mod:2620
@@ -488,7 +504,7 @@ model;
   [name='AU_PCM_F_L']
   AU_PCM_F_L = AU_PCM_F_L(-1)
              + au_beta_pcmf_us*(AU_PIBAR_US(-1) - au_piss_us)   // ROW RV2.2 (RVQ2): %/q into a percent level, NO bridge (the reference's /100 was a unit error)
-             + au_beta_pcmf_com*100*AU_DPCOM(-1)
+             + au_beta_pcmf_com*100*(AU_PCOM_L(-1) - AU_PCOM_L(-2))   // REVIEW ROW 1.0: the observed level change. [superseded] 100*AU_DPCOM(-1), the same series on history
              + res_AU_PCM_F_L;
 
 end;

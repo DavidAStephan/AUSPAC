@@ -1112,8 +1112,15 @@ end
 % X_AU_PIWEDGE_L(t) the same of t-1 (apply_dwelling_expected_inflation.m).
 jrp = find(strcmp(exon, 'X_AU_RPREF'), 1); jpw = find(strcmp(exon, 'X_AU_PIWEDGE'), 1); jpl = find(strcmp(exon, 'X_AU_PIWEDGE_L'), 1);
 jyh = find(strcmp(exon, 'X_AU_YHREF'), 1); jpc = find(strcmp(exon, 'X_AU_PCREF'), 1);   % ROW CT (R404)
+jgn = find(strcmp(exon, 'X_AU_NMKXREF'), 1); jgm = find(strcmp(exon, 'X_AU_NMSREF'), 1); jga = find(strcmp(exon, 'X_AU_GAREF'), 1);   % REVIEW ROW GM (register §1.-1170): the market share of trend heads, the reference of quarter t-1
 if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LAGGED wedge, the one the joint still reads
-    gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
+    gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jgm), gnm{end+1} = 'au_gm_on'; end; if ~isempty(jgn), gnm{end+1} = 'au_gn_on'; end; if ~isempty(jga), gnm{end+1} = 'au_ga_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
+    jbw = find(strcmp(exon, 'X_AU_PBWREF'), 1); if ~isempty(jbw), X0(:, jbw) = X0(:, strcmp(exon, 'AU_PBULK_W')); end   % REVIEW ROW BW (register 1.-1173): the reference is the bulk wedge's own projection, so its deviation is zero on the no-shock path
+    jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
+    if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
+    jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
+    jyp = find(strcmp(exon, 'X_AU_YHPREF'), 1); if ~isempty(jyp), X0(:, jyp) = 0; end   % REVIEW ROW 2.3: the income ratio is a gap on the projection, so its reference there is zero
+    if any(strcmp(M_.param_names, 'au_yp_on')), gnm{end+1} = 'au_yp_on'; end   % REVIEW ROW 2.3 (register 1.-1172): the permanent-income term is off on the reference pass, as the income-ratio gap it reads is
     ign = zeros(1, numel(gnm));
     for g = 1:numel(gnm), ii = find(strcmp(M_.param_names, gnm{g}), 1); assert(~isempty(ii), 'auspac_baseline ROW DB5.3/DW1: reference column without its gate %s', gnm{g}); ign(g) = ii; end
     if M_.maximum_lead == 0
@@ -1138,6 +1145,23 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
         if ~isempty(jyh)   % ROW CT (R404)
             yd = sref.AU_YH_DIS_REP.data; X0(:, jyh) = yd(ilast + (1:T));
             rr = (sref.AU_P_C_L.data + sref.AU_P_STAR_L.data + sref.AU_PADJ_C.data - sref.AU_P_QNM_L.data)/100; X0(:, jpc) = rr(ilast + (0:T-1));
+        end
+        if ~isempty(jga)   % REVIEW ROW GA (register §1.-1171): government consumption over its target, the same quarter
+            gg = log(sref.AU_G.data) - sref.AU_G_O.data; X0(:, jga) = gg(ilast + (1:T));
+            fprintf('auspac_baseline REVIEW ROW GA: X_AU_GAREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jga), T, X0(T, jga));
+        end
+        if ~isempty(jtb)   % REVIEW ROW TB (register 1.-1173): the nominal trade balance less the target-distance object, the same quarter
+            tq = sref.AU_TBN_GDP.data - sref.AU_TB_GAP.data; X0(:, jtb) = tq(ilast + (1:T));
+            fprintf('auspac_baseline REVIEW ROW TB: X_AU_TBNREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jtb), T, X0(T, jtb));
+        end
+        if ~isempty(jkd)   % REVIEW ROW KD (register 1.-1173): potential output per efficiency unit of labour, the same quarter
+            kq = sref.AU_YSTAR_L.data - sref.AU_ELS_L.data; X0(:, jkd) = kq(ilast + (1:T));
+            fprintf('auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkd), T, X0(T, jkd));
+        end
+        if ~isempty(jgn), gq = sref.AU_NMK_XS.data; X0(:, jgn) = gq(ilast + (0:T-1)); end   % REVIEW ROW GN: the smoothed non-market output of quarter t-1
+        if ~isempty(jgm)   % REVIEW ROW GM
+            gs = sref.AU_NSTAR_MKT_L.data - sref.AU_NSTAR_L.data; X0(:, jgm) = gs(ilast + (0:T-1));
+            fprintf('auspac_baseline REVIEW ROW GM: X_AU_NMSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jgm), T, X0(T, jgm));
         end
         innov0 = dseries(X0, last+1, exon);
     else

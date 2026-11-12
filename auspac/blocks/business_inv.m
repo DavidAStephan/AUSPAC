@@ -47,6 +47,18 @@ set_param_value('sigma_nm_w',     -pprod('sigma_nm')/pprod('uc_k_ss'));
 % uc_k_ss*rKB_hat, so a coefficient landing ON AU_RKB_GAP scales UP by uc_k_ss. The /100 form
 % would understate it by 100/2.4739 = 40.4x, which is the exact error P67C corrected.
 set_param_value('au_rkb_i_belief', psat('aux_business_inv_nm.mod','a_rKB_i') * pprod('uc_k_ss'));
+% REVIEW ROW 2.2 (first review E2, register 1.-1172): the belief law's cash-rate loading is the REDUCED FORM OF THE LIVE user-cost law,
+%   au_rkb_i10y*(au_rkb_wcash + (1-au_rkb_wcash)*w), w = the weight of the policy-rate gap in the expected long rate (AU_PV_I, 0.2062):
+%   (1 - 0.8907)*(0.25 + 0.75*0.2062) = 0.0442. Production's a_rKB_i*uc_k_ss (0.5987) loaded the cash rate about 14 times harder than the
+%   live law does, so R0 and HY business investment answered the rate through a law the live model does not have (-0.89 % per +100 bp
+%   against MCE's -0.40 %). This block runs BEFORE the financial block, so the value is a literal; apply_review_rows.m asserts it against
+%   the joint's own three numbers at every build. AUSPAC_RKBB = 'ported' restores production's loading; a number sets it by hand.
+rkbb_env = getenv('AUSPAC_RKBB'); if isempty(rkbb_env), rkbb_env = '0.0442'; end
+if ~strcmp(rkbb_env, 'ported')
+    rkbb_num = str2double(rkbb_env);
+    assert(isfinite(rkbb_num) && rkbb_num >= 0 && rkbb_num < 1, 'business_inv REVIEW ROW 2.2: AUSPAC_RKBB must be ''ported'' or a loading in [0,1)');
+    set_param_value('au_rkb_i_belief', rkbb_num);
+end
 set_param_value('rho_ib_aux_w',    pprod('rho_ib_aux'));
 assert(abs(pval('rho_ib_aux_w') + (1 - pval('rho_ib_aux_w')) - 1) < 1e-12 && ...
        pval('rho_ib_aux_w') > 0 && pval('rho_ib_aux_w') < 1, ...
@@ -312,7 +324,7 @@ fprintf(fid, '  %-24s = %+.10f   <- theta_kq (inside AU_Q_GAP)\n', 'au_theta_kq'
 fprintf(fid, '  %-24s = %+.10f   <- uc_k_ss (au_pac.mod:1778); PORTED, the CES bridge divisor\n', 'au_uc_k_ss', pval('au_uc_k_ss'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_ib_aux (var_ib own lag; unit long-run weight asserted)\n', 'rho_ib_aux_w', pval('rho_ib_aux_w'));
 fprintf(fid, 'derived (from a SATELLITE value and a ported steady state):\n');
-fprintf(fid, '  %-24s = %+.10f   = a_rKB_i (%.4f, aux_business_inv_nm.mod:77 via psat) x uc_k_ss (%.6f).\n', 'au_rkb_i_belief', pval('au_rkb_i_belief'), psat('aux_business_inv_nm.mod','a_rKB_i'), pprod('uc_k_ss'));
+fprintf(fid, '  %-24s = %+.10f   REVIEW ROW 2.2 (AUSPAC_RKBB = %s): CALIBRATED, the reduced form of the LIVE user-cost law unless ''ported''. Production''s value: a_rKB_i (%.4f, aux_business_inv_nm.mod:77 via psat) x uc_k_ss (%.6f) = %.6f.\n', 'au_rkb_i_belief', pval('au_rkb_i_belief'), rkbb_env, psat('aux_business_inv_nm.mod','a_rKB_i'), pprod('uc_k_ss'), psat('aux_business_inv_nm.mod','a_rKB_i') * pprod('uc_k_ss'));
 fprintf(fid, '       ⛔ It is *uc_k_ss, NEVER *100 -- the P67C bridge in REVERSE. The /100 form would understate it\n');
 fprintf(fid, '       by 100/uc_k_ss = %.1fx. Without this cross-link the companion is DIAGONAL and every added\n', 100/pprod('uc_k_ss'));
 fprintf(fid, '       state mints EXACTLY ZERO (§1.-97, §1.-173(4)).\n');

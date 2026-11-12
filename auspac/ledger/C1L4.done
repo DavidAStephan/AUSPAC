@@ -1,0 +1,52 @@
+LIGHT C1L4 START 2026-11-11 10:27:42 | joint before dde07ca6070b | record table copied
+L1 pilot PASS -- joint c205e51295ebe2524d7d2ae690231bff5dd99568 (6 min)
+L2 model_facts: FRESH  mod_sha1=c205e51295ebe2524d7d2ae690231bff5dd99568  generated=2026-11-11T10:34:34  head=8552556
+L3 CHECK RC: PASS -- calibration fresh (model md5 867b5e3da407 = mod_sha1 c205e51295eb, 2026-11-11 10:38:26): YUP -0.0424979893369, NADD -0.00038320493429; terminal AU_Y_GAP +0.000970 %, AU_U_GAP +0.0016 (40 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 1.324e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.041e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: FAIL (KILL) -- 2 NEWLY LOST sign(s)
+L5   SIGN   eps_c          dwelling_investment_pct        HY    -0.2562 ->   +0.2232  (+0.4794)
+L5   SIGN   eps_pQ_nm      govt_consumption_pct           HY    +0.0063 ->   -0.0058  (-0.0121)
+L5   SIGN   eps_pibar_au   unemployment_gap_pp            R0    -0.0078 ->   +0.0062  (+0.0140)
+L5   SIGN   eps_pibar_au   unemployment_rate_pp           R0    -0.0078 ->   +0.0062  (+0.0140)
+L5   SIGN   eps_pop_barB   i10y_ann_pp                    HY    +0.0355 ->   -0.0370  (-0.0725)
+L5   SIGN   eps_tot_perm   i10y_ann_pp                    MCE   -0.0393 ->   +0.0369  (+0.0762)
+L5   SIGN   eps_ustarA     i10y_ann_pp                    HY    +0.0407 ->   -0.0461  (-0.0868)
+L5   SIGN   eps_wdr        cpi_inflation_yy_pp            MCE   +0.0288 ->   -0.0284  (-0.0572)
+L5   MOVE   eps_s          unemployment_gap_pp            R0    +0.7664 ->   +0.4406  (-0.3258)
+L5   MOVE   eps_s          unemployment_rate_pp           R0    +0.7664 ->   +0.4406  (-0.3258)
+L5   MOVE   eps_s          unemployment_gap_pp            HY    +0.7396 ->   +0.4271  (-0.3125)
+L5   MOVE   eps_s          unemployment_rate_pp           HY    +0.7396 ->   +0.4271  (-0.3125)
+L5   MOVE   eps_s          unemployment_gap_pp            MCE   +1.1224 ->   +0.8193  (-0.3031)
+L5   MOVE   eps_s          unemployment_rate_pp           MCE   +1.1224 ->   +0.8193  (-0.3031)
+L5   MOVE   eps_c          unemployment_gap_pp            MCE   -0.6591 ->   -0.3920  (+0.2671)
+L5   MOVE   eps_c          unemployment_rate_pp           MCE   -0.6591 ->   -0.3920  (+0.2671)
+L5   MOVE   eps_c          unemployment_gap_pp            R0    -0.4092 ->   -0.2286  (+0.1806)
+L5   MOVE   eps_c          unemployment_rate_pp           R0    -0.4092 ->   -0.2286  (+0.1806)
+L5   MOVE   eps_c          unemployment_gap_pp            HY    -0.4046 ->   -0.2262  (+0.1784)
+L5   MOVE   eps_c          unemployment_rate_pp           HY    -0.4046 ->   -0.2262  (+0.1784)
+L5   MOVE   eps_g          unemployment_gap_pp            MCE   -0.6298 ->   -0.4699  (+0.1599)
+L5   MOVE   eps_g          unemployment_rate_pp           MCE   -0.6298 ->   -0.4699  (+0.1599)
+L5   MOVE   eps_eff_bar    unemployment_gap_pp            MCE   +0.4096 ->   +0.2618  (-0.1478)
+L5   MOVE   eps_eff_bar    unemployment_rate_pp           MCE   +0.4096 ->   +0.2618  (-0.1478)
+L5   MOVE   eps_s          policy_rate_ann_pp             R0    -0.7107 ->   -0.5925  (+0.1182)
+L5   MOVE   eps_s          policy_rate_ann_pp             HY    -0.6772 ->   -0.5653  (+0.1119)
+L5   MOVE   eps_eff_bar    unemployment_gap_pp            R0    +0.2897 ->   +0.1806  (-0.1091)
+L5   MOVE   eps_eff_bar    unemployment_rate_pp           R0    +0.2897 ->   +0.1806  (-0.1091)
+L5   MOVE   eps_eff_bar    unemployment_gap_pp            HY    +0.2890 ->   +0.1802  (-0.1088)
+L5   MOVE   eps_eff_bar    unemployment_rate_pp           HY    +0.2890 ->   +0.1802  (-0.1088)
+L5   MOVE   eps_s          dwelling_investment_pct        R0    +0.7244 ->   +0.6194  (-0.1050)
+L5   MOVE   eps_s          dwelling_investment_pct        HY    +0.6822 ->   +0.5866  (-0.0956)
+L5   MOVE   eps_s          policy_rate_ann_pp             MCE   -0.7837 ->   -0.6967  (+0.0870)
+L5   ... 60 more MOVE rows
+L5 CLASS DIFF3: 8 sign, 85 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) -- BUT D3 KILL: a newly lost class sign; NOT A LANDING TOKEN until the cell is owned (R434) | joint c205e51295eb | 83 min
+BATTERY KEY 24007ebe6b64c2a817fd6805f6999f7ee991009d (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/C1L4.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

@@ -1,5 +1,5 @@
 AUSPAC exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host
-run stamp: 2026-11-10 15:32:02
+run stamp: 2026-11-13 01:54:16
 estimation range: target constant 1995Q1..2026Q2 (the only estimated object)
 
 WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mod:2967)
@@ -7,11 +7,15 @@ is a growth-form ECM with no forward expectation and no growth-neutrality term �
 P58 wages class (R3 §5 amendment). The architecture kept here is production's own.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  au_ecm_pac_x             = +0.3749000000   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)
-  ANCHOR TEST au_ecm_pac_x           NOT ESTIMABLE HERE (carried +0.374900): the non-resource host has no NLS call since ROW IG3 (its last native NLS, 0.0476, is history); the RESOURCE host's two speeds are ESTIMATED below with their t
-  au_x_pac_L1              = +0.0979000000   <- b1_x  on (dlog X(-1) - g_x/100)
+  REVIEW ROW 1.7b (register 1.-1170), the non-resource host: ESTIMATED, ex 2020Q1-2021Q4 (117 obs): ec 0.0499 (s.e. 0.0189, t 2.64), L1 -0.2158 (t -2.49), do 0.2616 (t 2.89); a leg with |t| < 2 is IMPOSED 0; ported ec 0.3749, L1 0.0979
+  au_ecm_pac_x             = +0.0499213306   <- the EC speed on the log gap (production b0_x = +0.3749)
+  au_x_pac_L1              = -0.2158172064   <- on (dlog X(-1) - g_x/100) (production b1_x = +0.0979)
+  au_x_do                  = +0.2615788537   <- on (diff(AU_X_NR_O) - g_x/100): the target's change in the same quarter (no production counterpart)
+    full range        : ec +0.0163 (s.e. 0.0203, t 0.80; t against the ported speed -17.63), L1 -0.0170 (t -0.19), do +0.3464 (t 3.32), 125 obs, R2 0.082
+    ex 2020Q1-2021Q4  : ec +0.0499 (s.e. 0.0189, t 2.64; t against the ported speed -17.19), L1 -0.2158 (t -2.49), do +0.2616 (t 2.89), 117 obs, R2 0.111
+    to 2019Q4         : ec +0.0140 (s.e. 0.0268, t 0.52; t against the ported speed -13.45), L1 -0.2795 (t -2.94), do +0.2908 (t 3.02), 99 obs, R2 0.136
   au_x_us                  = +0.0220000000   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]
-  au_x_fx                  = +0.1000000000   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]
+  au_x_fx                  = +0.0000000000   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]
   au_g_x                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_x 0.75 NOT used; %/q, /100 in the fraction host) [label RV1.7]
   au_w_x_res               = +0.5157880000   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is
                               EXOGENOUS — a TREND DRIVER in auspac_baseline's TRENDS list, drift

@@ -100,10 +100,17 @@ fprintf('build_sector_layer ROW IG7a-D: AU_PADJ_C time-varying on history (%s..%
 h2b_T = auspac_cut(readtable(fullfile(root, '..', 'data', 'au_industry_deflators_q.csv'), 'TextType', 'string'), 'au_industry_deflators_q.csv');
 [h2b_tf, h2b_lo] = ismember(dq, h2b_T.date); h2b_ag = nan(n, 1); h2b_ag(h2b_tf) = 100*log(h2b_T.defl_agriculture(h2b_lo(h2b_tf)));
 assert(all(isfinite(h2b_ag(rw))), 'build_sector_layer ROW SP.H2b: the agriculture deflator does not cover the reference year');
-pa_ag = h2b_ag - mean(h2b_ag(rw)) - PL.NM; f1_ag = find(isfinite(pa_ag), 1); f2_ag = find(isfinite(pa_ag), 1, 'last');
+% ⭐ REVIEW ROW 1.6 (R434 delegation, register §1.-1169; first review A5): the farm VA price's REFERENCE is a mix of the farm export deflator
+% (AU_P_XAG_L + AU_P_STAR_L, programme XD) and the market VA price, at the export share of farm production au_w_ag_x = 0.70 (CALIBRATED: ABARES puts
+% the exported share of Australian agricultural production at about 70 per cent), so a world farm-price move lands in FARM nominal VA and not in
+% the market sector's residual. The add-factor still makes the history the agriculture deflator exactly. Where the export deflator has no history
+% the reference is the market price. [superseded] the market VA price alone (PL.NM).
+r16_w = 0.70; r16_x = g('AU_P_XAG_L') + g('AU_P_STAR_L'); r16_ref = (1 - r16_w)*PL.NM + r16_w*r16_x; r16_ref(~isfinite(r16_x)) = PL.NM(~isfinite(r16_x));
+fprintf('build_sector_layer REVIEW ROW 1.6: farm VA price reference = %.2f x the farm export deflator + %.2f x the market VA price (%d quarters with the export deflator)\n', r16_w, 1 - r16_w, nnz(isfinite(r16_x)));
+pa_ag = h2b_ag - mean(h2b_ag(rw)) - r16_ref; f1_ag = find(isfinite(pa_ag), 1); f2_ag = find(isfinite(pa_ag), 1, 'last');
 assert(~isempty(f1_ag) && f2_ag - f1_ag > auspac_min_obs(100), 'build_sector_layer ROW SP.H2b: the agriculture deflator and the market price overlap in too few quarters');
 pa_ag(1:f1_ag-1) = pa_ag(f1_ag); pa_ag(f2_ag+1:end) = pa_ag(f2_ag);
-PL.AG = PL.NM; PA.AG = pa_ag; dbase.AU_PADJ_AG = dseries(pa_ag, d0, 'AU_PADJ_AG');
+PL.AG = r16_ref; PA.AG = pa_ag; dbase.AU_PADJ_AG = dseries(pa_ag, d0, 'AU_PADJ_AG');
 % ⭐ ROW SP.H3 (register §1.-929, audit H3): the nominal EXPENDITURE layer on the ABS 5206 implicit price deflators. Government consumption and public
 % investment were priced at the non-market VA price, business investment and imports at their LAW levels (parked on the laws, R282/R283); each now
 % reads a TIME-VARYING add-factor on history = 100*log IPD - its reference-year mean - the model's price level, carried flat beyond the data and held on
@@ -196,6 +203,9 @@ lw = @(v) mean(v(find(isfinite(v), 12, 'last')));
 sh = struct('M', lw(g('AU_N_M')./g('AU_N')), 'NMK', lw(g('AU_N_NMK')./g('AU_N')), 'AG', lw(g('AU_N_AG')./g('AU_N')));
 assert(all(isfinite([sh.M sh.NMK sh.AG])) && numel([sh.M sh.NMK sh.AG]) == 3, 'build_sector_layer IG5-D: a sector share is not a finite scalar');
 els = g('AU_ELS_L'); nst = g('AU_NSTAR_L');
+% ⭐ REVIEW ROW 3.3 (register §1.-1169; first review L3): the sector heads read the FOUR-QUARTER AVERAGE of trend heads (identities/model.inc), so the
+% leaves are built on the same average and the head identities hold on history exactly. [superseded] nst itself.
+r33 = nst; r33(4:end) = (nst(4:end) + nst(3:end-1) + nst(2:end-2) + nst(1:end-3))/4; r33(1:3) = NaN; nst = r33;
 raw = struct('M', pprod('n_q_m')*(log(QM) - els) + pprod('a3_nem')*(log(g('AU_IB_M')) - g('AU_KM_L')), 'NMK', pprod('n_q_nmk')*(log(QNMK) - els), 'AG', pprod('n_q_ag')*(log(QAG) - els));
 fl = fieldnames(raw); LEAF = struct();
 for k = 1:numel(fl)
@@ -264,6 +274,7 @@ assert(max(lock_rel) < 1e-12, ...
 fprintf('build_sector_layer C-A3-3 (ROW NL2-A3): au_od_rent supply==identities to %.3e; AU_C_RENT_K identity max %.3e (power arm %.3e); panel-read lock max rel %.3e\n', ...
     abs(odr_supply - odr_id), max(abs(crk_d)), max(abs(crk_pd)), max(lock_rel));
 TP = [TP; {'au_share_n_m', sh.M; 'au_share_n_nmk', sh.NMK; 'au_share_n_ag', sh.AG}];
+TP = [TP; {'au_w_ag_x', r16_w}];   % REVIEW ROW 1.6: the export share of farm production in the farm VA price reference (CALIBRATED 0.70)
 TP = [TP; {'au_phi_fo', pprod('phi_fo')}];   % ROW IG7c2 (register 1.-575): the foreign-owned mining share, READ (financial.mod ports the same value; one source, production)   % ROW IG5-D (register 1.-553): ABS DATA shares, READ here, one source
 dbase.AU_C_RDEV = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'AU_C_RDEV');   % 0 on history: AU_DWS is 0 there
 idd = fullfile(root, 'simulation', 'identities');

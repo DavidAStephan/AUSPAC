@@ -1310,6 +1310,13 @@ h2r4_est = [pval('au_rkb_i10y'), pval('au_rkb_ar_L1')];
 set_param_value('au_rkb_i10y', 0.0676986514847918); set_param_value('au_rkb_ar_L1', 0.8907411805671234);
 fprintf('financial ROW SP.H2aR4: user cost CALIBRATED at the record values (au_rkb_i10y %.4f, au_rkb_ar_L1 %.4f); the actual-data OLS gave %+.4f / %+.4f (disclosed)\n', ...
         pval('au_rkb_i10y'), pval('au_rkb_ar_L1'), h2r4_est(1), h2r4_est(2));
+% REVIEW ROW 2.2 (first review E2/P4, register 1.-1172): the rate leg's LONG-RUN gain is IMPOSED at 1, the P67D doctrine the Fisher leg below already
+% follows (au_rkb_fisher = 1 - ar), so the user cost reads the REAL cost of funds: the record's 0.0677 gave the nominal rate a long-run gain of
+% 0.62 beside the inflation leg's 1. CALIBRATED on theory (the OLS above does not identify the leg). AUSPAC_RKBR = 'record' restores 0.0677.
+if ~strcmp(getenv('AUSPAC_RKBR'), 'record')
+    set_param_value('au_rkb_i10y', 1 - pval('au_rkb_ar_L1'));
+    fprintf('financial REVIEW ROW 2.2: au_rkb_i10y IMPOSED at 1 - au_rkb_ar_L1 = %.10f (long-run gain 1; the record value was 0.0677)\n', pval('au_rkb_i10y'));
+end
 
 % ⭑ P67D: the Fisher coefficient, NOW that au_rkb_ar_L1 is estimated. Production's anchor
 % coefficient inside uc_k is an identity of exactly 1 and uc_k has NO own-lag, so the

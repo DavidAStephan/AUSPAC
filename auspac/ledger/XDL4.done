@@ -1,0 +1,39 @@
+LIGHT XDL4 START 2026-11-10 16:55:31 | joint before 6dc64b33ee97 | record table copied
+L1 pilot REUSED from auspac/ledger/logs/XDL3_pilot.log
+L1 pilot PASS -- joint 6dc64b33ee9778ef64a3b6f322e8477be6908103 (0 min)
+L2 model_facts: FRESH  mod_sha1=6dc64b33ee9778ef64a3b6f322e8477be6908103  generated=2026-11-10T16:55:36  head=8552556
+L3 CHECK RC: PASS -- calibration fresh (model md5 b0d7c9e5e98a = mod_sha1 6dc64b33ee97, 2026-11-10 16:59:38): YUP -0.0499095147983, NADD 0.00391814840951; terminal AU_Y_GAP -0.002275 %, AU_U_GAP -0.00232 (13 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.101e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.174e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 17 standing, 5 regained)
+L5   SIGN   eps_tot_perm   consumption_pct                HY    +0.0728 ->   -0.1159  (-0.1887)
+L5   SIGN   eps_tot_perm   consumption_pct                R0    +0.0752 ->   -0.1298  (-0.2050)
+L5   SIGN   eps_tot_perm   dwelling_investment_pct        MCE   +0.0904 ->   -0.1071  (-0.1975)
+L5   SIGN   eps_tot_perm   dwelling_investment_pct        R0    -0.0764 ->   +0.0941  (+0.1705)
+L5   SIGN   eps_tot_perm   i10y_ann_pp                    MCE   +0.1164 ->   -0.0694  (-0.1858)
+L5   SIGN   eps_tot_perm   policy_rate_ann_pp             MCE   +0.1122 ->   -0.0801  (-0.1923)
+L5   SIGN   eps_tot_perm   policy_rate_qtr_pp             MCE   +0.0281 ->   -0.0200  (-0.0481)
+L5   MOVE   eps_tot_perm   consumption_pct                MCE   +0.3090 ->   +0.0805  (-0.2285)
+L5   MOVE   eps_tot_perm   imports_pct                    MCE   +1.4332 ->   +1.2707  (-0.1625)
+L5   MOVE   eps_tot_perm   business_investment_pct        MCE   +1.5133 ->   +1.6755  (+0.1622)
+L5   MOVE   eps_tot_perm   govt_investment_pct            MCE   +0.2638 ->   +0.3013  (+0.0375)
+L5   MOVE   eps_tot_perm   govt_consumption_pct           MCE   +0.2561 ->   +0.2925  (+0.0364)
+L5   MOVE   eps_tot_perm   unemployment_gap_pp            MCE   +0.0749 ->   +0.1080  (+0.0331)
+L5   MOVE   eps_tot_perm   unemployment_rate_pp           MCE   +0.0749 ->   +0.1080  (+0.0331)
+L5   MOVE   eps_tot_perm   policy_rate_ann_pp             R0    +0.0532 ->   +0.0220  (-0.0312)
+L5   MOVE   eps_pibar_au   consumption_pct                MCE   +0.2215 ->   +0.2519  (+0.0304)
+L5   MOVE   eps_tot_perm   policy_rate_ann_pp             HY    -0.0523 ->   -0.0752  (-0.0229)
+L5   MOVE   eps_tot_perm   i10y_ann_pp                    HY    -0.0475 ->   -0.0679  (-0.0204)
+L5   MOVE   eps_tot_perm   unemployment_gap_pp            R0    +0.0550 ->   +0.0711  (+0.0161)
+L5   MOVE   eps_tot_perm   unemployment_rate_pp           R0    +0.0550 ->   +0.0711  (+0.0161)
+L5 CLASS DIFF3: 7 sign, 13 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 6dc64b33ee97 | 51 min
+BATTERY KEY 70e000eb1e0673da2dad9d59c9009d497d271956 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/XDL4.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

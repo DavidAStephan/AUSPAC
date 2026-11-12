@@ -71,13 +71,13 @@ AU_P_XNR_L = AU_PITAR_DEV+au_piss_au+AU_P_XNR_L(-1)+AU_PI_XNR-AU_PIBAR;
 AU_P_XNR_STAR_L = AU_P_QNM_L+(AU_P_PCM_XD_L-AU_P_QNM_L)*au_pxn_wc+au_pxn_wm*(AU_P_COM_XD_L-AU_P_QNM_L)+(AU_P_FARM_XD_L-AU_P_QNM_L)*au_pxn_wf;
 
 [name='AU_P_BULK_XD_L']
-AU_P_BULK_XD_L = AU_S_GAP+100*log(AU_PQ)+100*(AU_PCOM_L+AU_PBULK_W+AU_XUSD_W)+AU_S_BAR;
+AU_P_BULK_XD_L = AU_S_GAP+AU_P_QNM_L+au_xd_lvl+100*(AU_PCOM_L+AU_PBULK_W+AU_XUSD_W)+AU_S_BAR;
 
 [name='AU_P_COM_XD_L']
-AU_P_COM_XD_L = AU_S_BAR+AU_S_GAP+100*log(AU_PQ)+100*(AU_PCOM_L+AU_XUSD_W);
+AU_P_COM_XD_L = AU_S_BAR+AU_S_GAP+AU_P_QNM_L+au_xd_lvl+100*(AU_PCOM_L+AU_XUSD_W);
 
 [name='AU_P_FARM_XD_L']
-AU_P_FARM_XD_L = AU_S_BAR+AU_S_GAP+100*log(AU_PQ)+AU_P_FARM_USD_L+100*AU_XUSD_W;
+AU_P_FARM_XD_L = AU_S_BAR+AU_S_GAP+AU_P_QNM_L+au_xd_lvl+AU_P_FARM_USD_L+100*AU_XUSD_W;
 
 [name='AU_P_PCM_XD_L']
 AU_P_PCM_XD_L = AU_P_QNM_L+AU_PCM_AUD_L-AU_PQ_NM_CYC;
@@ -164,7 +164,7 @@ AU_PI_M_E = AU_PITAR_DEV+au_piss_au+AU_P_FUEL_AUD_L-AU_P_FUEL_AUD_L(-1)+res_AU_P
 AU_P_M_E_L = AU_PITAR_DEV+au_piss_au+AU_P_M_E_L(-1)+AU_PI_M_E-AU_PIBAR;
 
 [name='AU_PI_Q_M']
-AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_PQ_NM_CYC+100*AU_DPCOM+100*(AU_PCOM_BAR-AU_PCOM_BAR(-1))+AU_S_GAP+AU_S_BAR-(AU_S_GAP(-1)+AU_S_BAR(-1))+100*(AU_XUSD_W-AU_XUSD_W(-1))-AU_PQ_NM_CYC(-1))+au_pqm_alpha1*(AU_PQ_NM_CYC(-1)+100*AU_DPCOM(-1)+AU_S_GAP(-1)+AU_S_BAR(-1)-(AU_S_GAP(-2)+AU_S_BAR(-2))+100*(AU_XUSD_W(-1)-AU_XUSD_W(-2))-AU_PQ_NM_CYC(-2))-(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1))*(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)+res_AU_PI_Q_M;
+AU_PI_Q_M = au_pqm_rho*AU_PI_Q_M(-1)+au_pqm_alpha0*(AU_PQ_NM_CYC+100*(AU_PCOM_L-AU_PCOM_L(-1))+AU_S_GAP+AU_S_BAR-(AU_S_GAP(-1)+AU_S_BAR(-1))+100*(AU_XUSD_W-AU_XUSD_W(-1))-AU_PQ_NM_CYC(-1))+au_pqm_alpha1*(AU_PQ_NM_CYC(-1)+AU_S_GAP(-1)+AU_S_BAR(-1)+100*(AU_PCOM_L(-1)-AU_PCOM_L(-2))-(AU_S_GAP(-2)+AU_S_BAR(-2))+100*(AU_XUSD_W(-1)-AU_XUSD_W(-2))-AU_PQ_NM_CYC(-2))-(AU_PQ_NM_CYC-AU_PQ_NM_CYC(-1))*(au_pqm_rho+au_pqm_alpha0+au_pqm_alpha1-1)+res_AU_PI_Q_M;
 
 [name='AU_P_QM_L']
 AU_P_QM_L = AU_PI_Q_M+AU_P_QM_L(-1);

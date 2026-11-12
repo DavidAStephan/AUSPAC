@@ -133,6 +133,32 @@ rho_est = port.au_taylor_rho; pir_est = port.au_taylor_pi_r; port.au_taylor_rho 
 rho_tag = sprintf('CALIBRATED 0.92 (R384, §1.-1084; the estimate %.4f overridden; pi_r re-derived, u_r unchanged)', rho_est);
 pir_tag = sprintf('RE-DERIVED (R384, §1.-1084): the estimate %.6f x (1-0.92)/(1-%.4f), the long-run inflation response %.4f held', pir_est, rho_est, pir_est/(1 - rho_est));
 fprintf('policy R384: rho %.4f -> 0.92; pi_r %.4f -> %.4f, u_r %.4f (long-run pi %.4f held)\n', rho_est, pir_est, port.au_taylor_pi_r, port.au_taylor_u_r, port.au_taylor_pi_r/(1 - 0.92));
+% ---- ⭐ REVIEW ROW 5.1 (register §1.-1173): THE SMOOTHING RE-ESTIMATED WITHOUT THE FLOOR QUARTERS, AND R384's 0.92 KEPT. The same conditional
+% OLS without 2020Q2-2022Q1 (the cash rate at its floor; a quarter is dropped when it or its lag is in the window) gives a smoothing whose
+% 95 % interval CONTAINS 0.92, where the full-sample estimate is 2.3 standard errors above it: R384's calibration no longer stands against a
+% significant estimate, and it is kept. The ex-floor estimate itself was tested (Tier D, pilot-built, with the house-price row): the
+% consumption trough per +100 bp moves from Q12 to Q20-24 and deepens to -0.35 % (R0) / -0.42 % (MCE), the symptom R384 was ruled for.
+% AUSPAC_RULE=exfloor ships the ex-floor estimate (pi_r re-derived to hold the full-sample long-run inflation response, R384's treatment;
+% the ex-floor fit's own long-run response is below one and R387's wall would stop the pilot). A second lag was tried offline (it fits,
+% DW 1.6 against 0.9, but the inflation response loses its sign) and is not used.
+xf_in = rangeOLS >= dates('2020Q2') & rangeOLS <= dates('2022Q1'); xf_in = xf_in(:);
+assert(sum(xf_in) == 8, 'policy REVIEW ROW 5.1: the floor window dropped %d quarters, not 8', sum(xf_in));
+xf_drop = xf_in | [false; xf_in(1:end-1)];
+xf_y = dbase.AU_I_GAP(rangeOLS).data - u_fix*dbase.AU_U_GAP(rangeOLS-1).data; xf_X = [dbase.AU_I_GAP(rangeOLS-1).data, dbase.AU_PI_GAP_TAR(rangeOLS-1).data];
+xf_k = isfinite(xf_y) & all(isfinite(xf_X), 2) & ~xf_drop; xf_y = xf_y(xf_k); xf_X = xf_X(xf_k, :);
+xf_b = xf_X \ xf_y; xf_e = xf_y - xf_X*xf_b; xf_se = sqrt(diag((xf_e'*xf_e)/(numel(xf_y) - 2) * inv(xf_X'*xf_X)));
+assert(numel(xf_y) > 80 && all(isfinite(xf_se)), 'policy REVIEW ROW 5.1: the ex-floor OLS did not return');
+xf_in92 = abs(xf_b(1) - 0.92) <= 1.96*xf_se(1); xf_ship = strcmp(getenv('AUSPAC_RULE'), 'exfloor') && xf_b(1) > 0 && xf_b(1) < 1;
+if xf_ship
+    port.au_taylor_rho = xf_b(1); port.au_taylor_pi_r = pir_est*(1 - xf_b(1))/(1 - rho_est);
+    rho_tag = sprintf('ESTIMATED without the floor quarters 2020Q2-2022Q1 (REVIEW ROW 5.1, AUSPAC_RULE=exfloor: %.4f, s.e. %.4f, T %d; the full-sample estimate is %.4f)', xf_b(1), xf_se(1), numel(xf_y), rho_est);
+    pir_tag = sprintf('RE-DERIVED (REVIEW ROW 5.1, R384''s treatment): the full-sample long-run inflation response %.4f x (1-%.4f); the ex-floor OLS gives %.4f (s.e. %.4f)', pir_est/(1 - rho_est), xf_b(1), xf_b(2), xf_se(2));
+else
+    rho_tag = sprintf('CALIBRATED 0.92 (R384, §1.-1084; REVIEW ROW 5.1: the estimate without the floor quarters 2020Q2-2022Q1 is %.4f, s.e. %.4f, T %d, t against 0.92 %+.2f, so 0.92 is %s its 95 %% interval; the full-sample estimate %.4f; pi_r re-derived, u_r unchanged)', ...
+                      xf_b(1), xf_se(1), numel(xf_y), (xf_b(1) - 0.92)/xf_se(1), ternary_str(xf_in92, 'INSIDE', 'OUTSIDE'), rho_est);
+end
+fprintf('policy REVIEW ROW 5.1: ex-floor OLS rho %.4f (s.e. %.4f, t against 0.92 %+.2f: 0.92 is %s the interval), pi_r %.4f (s.e. %.4f), T %d -> %s; ships rho %.4f, pi_r %.4f, u_r %.4f\n', ...
+        xf_b(1), xf_se(1), (xf_b(1) - 0.92)/xf_se(1), ternary_str(xf_in92, 'inside', 'OUTSIDE'), xf_b(2), xf_se(2), numel(xf_y), ternary_str(xf_ship, 'the ex-floor estimate SHIPPED (AUSPAC_RULE=exfloor)', 'R384''s 0.92 KEPT'), port.au_taylor_rho, port.au_taylor_pi_r, port.au_taylor_u_r);
 
 % ---- ⭐ Programme BC row BC1.1 (R386/R387, register §1.-1087; workflow prima_lessons_workflow_2026-10-30): THE RULE IN PRIMA's (1-rho) FORM.
 % Prima (Bank of Canada SAP 2026-47, eq. 3) writes r = rho*r(-1) + (1-rho)*[phi_pi*pi_gap + phi_y*gap]: the long-run responses are the
@@ -317,3 +343,8 @@ dbase.save(fullfile('..', 'data', 'dbase_updated'), 'mat');
 
 fprintf('policy block: PORTED, cherrypicked\n');
 type('policy_block_report.txt');
+
+function o = ternary_str(c, a, b)
+% ternary_str -- a or b (REVIEW ROW 5.1's print)
+if c, o = a; else, o = b; end
+end

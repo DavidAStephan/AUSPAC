@@ -122,6 +122,7 @@ au_ecm_pac_x
 au_x_pac_L1
 au_x_us
 au_x_fx
+au_x_do
 au_g_x
 au_rho_qm
 au_psi_qm
@@ -163,6 +164,7 @@ au_ecm_pac_x  = 0.3749;
 au_x_pac_L1   = 0.0979;
 au_x_us       = 0.0220;
 au_x_fx       = 0.10;
+au_x_do       = 0;      // REVIEW ROW 1.7b (register 1.-1170): the pass-through of the target's CHANGE into the same quarter; ESTIMATED in exports.m
 au_g_x        = 0.75;
 au_rho_qm     = 0.6352;
 au_psi_qm     = 0.0;
@@ -234,6 +236,7 @@ model;
   diff(log(AU_X_NR)) = au_g_x/100
   + au_ecm_pac_x*AU_X_NR_GAP(-1)
   + au_x_pac_L1*(diff(log(AU_X_NR(-1))) - au_g_x/100)
+  + au_x_do*(diff(AU_X_NR_O) - au_g_x/100)   // REVIEW ROW 1.7b (register 1.-1170): world demand and the real exchange rate reach exports in the quarter they move, at a fraction of the target's weights; zero on the balanced growth path, where the target grows at au_g_x
   + (au_x_us*AU_YHAT_US/100 + au_x_fx*AU_S_GAP/100)/(1 - au_w_x_res)   // ROW FS3 (R414, register §1.-1136): the farm leg left with farm exports (AU_X_AG); the non-farm slice keeps its own elasticities
   + res_AU_X_NR;
 

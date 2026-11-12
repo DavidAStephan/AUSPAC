@@ -58,9 +58,13 @@ say "L5 the IRFs (READ, not walled; R418):"
 echo "$SB" | grep -E "^\s+D2'?:|^\s+D3:|^\s+(R0|MCE|HY)\s+INSIDE" | sed 's/^ */L5   /' | tee -a $OUT
 python3 auspac/aux/class_table_diff3.py $G.ct_record.txt $CT --top 25 | sed 's/^/L5 /' | tee -a $OUT
 if [ $CONV = 1 ]; then V="CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve)"; else V="DOES NOT CONVERGE -- read the L4 lines"; fi
+# R434 (register §1.-1167/-1168, review phase 0): the IRFs are still READ, not walled, with ONE exception -- a NEWLY LOST class sign (D3 KILL). A row
+# that loses a sign does not land on this token until the loss is owned (fixed, or re-pinned under a ruling that names the cell).
+D3K=0; echo "$SB" | grep -qE "^\s+D3: FAIL \(KILL\)" && D3K=1
+[ $D3K = 1 ] && V="$V -- BUT D3 KILL: a newly lost class sign; NOT A LANDING TOKEN until the cell is owned (R434)"
 say "LIGHT VERDICT: $V | joint ${JB:0:12} | $(lap)"
 { cat $OUT
   echo "BATTERY KEY $(python3 auspac/aux/battery_key.py --write-manifest $S) ($(python3 auspac/aux/battery_key.py --count) files; auspac/aux/battery_key.py; manifest auspac/ledger/$S.keyfiles)"
   echo "BATTERY TIER light"
   echo "NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep"; } > auspac/ledger/$S.done
-[ $CONV = 1 ]
+[ $CONV = 1 ] && [ $D3K = 0 ]

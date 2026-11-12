@@ -5,7 +5,7 @@
 % dev_panel run at the same settings (run_dev.sh caches the record's). CWD = auspac/model, CALLED BY NAME.
 % ENV: DEV_OUT (csv path, required), DEV_IMPULSES (the record class_table_report.txt the impulses are read from, required), DEV_REGIMES (R0 | R0,MCE;
 % default R0,MCE), DEV_RT (R0 horizon, default 200), DEV_MT (MCE horizon, default 100), DEV_CERTS (comma list of shocks; default every class shock).
-% Token 'DEV PANEL: DONE'.
+% DEV_PATHS (optional: a file the per-leg PATHS are appended to at a quarter grid). Token 'DEV PANEL: DONE'.
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'dev_panel: CWD must be auspac/model');
 root = fileparts(pwd); addpath(root); addpath(fullfile(root, 'parity')); addpath(fullfile(root, 'probes'));
 global M_ options_ %#ok<NUSED>
@@ -85,5 +85,11 @@ for j = 1:size(LEGS, 1)
     try, x = LEGS{j, 3}(s1, s0); catch, continue, end
     x = x(:); if isempty(x) || ~all(isfinite(x(1:min(W, end)))), continue, end
     [~, q] = max(abs(x(1:min(W, end)))); fprintf(f, '%s,%s,%s,%s,%.6g,%d,ok\n', reg, a.cert, a.arm, LEGS{j, 1}, x(q), q);
+    % DEV_PATHS=<file> (2026-11-11, second review N2): also append each leg's PATH at a fixed quarter grid, so a peak statistic's sign can be read against its path
+    pf = getenv('DEV_PATHS');
+    if ~isempty(pf)
+        g = [1 2 3 4 6 8 12 16 20 24 32 40 60 80]; g = g(g <= numel(x)); fp = fopen(pf, 'a');
+        fprintf(fp, '%-4s %-12s %-28s', reg, a.cert, LEGS{j, 1}); fprintf(fp, ' Q%d %+.4f', [g; x(g)']); fprintf(fp, '\n'); fclose(fp);
+    end
 end
 end

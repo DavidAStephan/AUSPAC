@@ -93,6 +93,7 @@ assert(pprod('b_cn_pcom') ~= 0, ...
     'mining STEP J (J2): production b_cn_pcom is EXACTLY zero — this would be a Check J row, not a port.');
 dbase.AU_CN_GAP = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'AU_CN_GAP');
 dbase.res_AU_CN = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_CN');
+dbase.res_AU_PCOM_STEP = dseries(zeros(dbase.nobs,1), dbase.dates(1), 'res_AU_PCOM_STEP');   % REVIEW ROW 1.0: zero on history
 % ⭐⭐⭐ CONTROL J3 -- THE LEG REACHES THE LIVE EQUATION AND **NOT THE MINT**, AND THE MIDDLE
 % CLAUSE IS THE LOAD-BEARING ONE. ⛔ mining.mod does NOT include the belief core: it carries ONE
 % AU_DPCOM which is BOTH the live law AND an eqtags MEMBER of esat_mining. So "the belief law is
@@ -228,7 +229,7 @@ assert(std(b8_km) > 1e-8, 'mining STAGE 8b: AU_KM_L is constant (std %.3e); the 
 % ⭐ CONTROL 8b-C2 -- UNWIRED WITHIN mining.mod, asserted STRUCTURALLY (trap 40), on code lines only (trap 22). [superseded] NL7-F2 2026-09-27: AU_KM_L IS read cross-block by AU_NLEAF_M (supply.mod); this control only ever asserted no reader IN THIS FILE.
 b8_ln  = splitlines(fileread('mining.mod'));
 b8_hit = strtrim(b8_ln(~startsWith(strtrim(b8_ln), '//') & contains(b8_ln, 'AU_KM_L')));
-b8_ok  = strcmp(b8_hit,'AU_KM_L') | startsWith(b8_hit,'[name=''AU_KM_L''') | startsWith(b8_hit,'AU_KM_L =');
+b8_ok  = strcmp(b8_hit,'AU_KM_L') | startsWith(b8_hit,'[name=''AU_KM_L''') | startsWith(b8_hit,'AU_KM_L =') | startsWith(b8_hit,'AU_KM_TGAP =');   % REVIEW ROW 1.5 (register §1.-1169): the capital-stock gap is its ONE reader in this file
 assert(all(b8_ok), ['mining STAGE 8b (C2): AU_KM_L is READ by another equation in mining.mod ' ...
     '(offending line: "%s"). It is ported UNWIRED -- its production reader ln_QN_m is in a later wave. [superseded] NL7-F2 2026-09-27: AU_KM_L now has a cross-block reader, AU_NLEAF_M (supply.mod); this message describes mining.mod-internal wiring only.'], ...
     strjoin(b8_hit(~b8_ok), ' | '));
@@ -271,7 +272,7 @@ b1_eps = [NaN; diff(b1_pbar)];
 % x100: production's dln_pcom and these price levels are PERCENT; AUSPAC's AU_DPCOM and
 % AU_PCOM_BAR are FRACTION (build_dbase.m:153 sets AU_PCOM_L = log(pcom)). The bridge is here
 % and in mining.mod, at the point of use, never inside a coefficient.
-b1_oil_inc  = 100*b1_dpcom + 100*b1_eps;
+b1_oil_inc  = 100*b1_dpcom;   % REVIEW ROW 1.1 (2026-11-10): the law reads 100*dAU_PCOM_L, which AU_DPCOM is on history. [superseded] + 100*b1_eps
 b1_fuel_inc = pval('au_beta_fp')*b1_oil_inc;
 b1_pcmf_inc = pval('au_beta_pcmf_us')*([NaN; b1_pius(1:end-1)] - pval('au_piss_us')) ...   % ROW RV2.2: no bridge (identically zero on history, asserted below)
             + pval('au_beta_pcmf_com')*100*[NaN; b1_dpcom(1:end-1)];
@@ -379,6 +380,14 @@ fprintf('B1 mining: 3 foreign price levels accumulated, UNWIRED within mining.mo
 % Target: constant estimated, commodity elasticity imposed at theta_ibm (in the .mod).
 dbase = dyn_ols(dbase, {'AU_MINING_TARGET', 'AU_IB_M_O'}, {'AU_MINING_TARGET'}, {}, ...
                 {{'au_mining_tar_const'}}, rangeOLS);
+% ⭐ REVIEW ROW 1.5 (register §1.-1169; first review A3): the capital-stock gap's history and its centring constant. AU_IB_M_O's history is the target
+% just fitted; AU_KM_L is the ABS-anchored stock (SP.DN3). The constant is the mean over the target's range, so the gap is zero on average there.
+mk_raw = dbase.AU_IB_M_O.data - dbase.AU_KM_L.data; mk_in = false(size(mk_raw)); mk_in(find(dbase.dates == rangeOLS(1), 1):find(dbase.dates == rangeOLS(end), 1)) = true; mk_in = mk_in & isfinite(mk_raw);
+assert(nnz(mk_in) >= 100, 'mining REVIEW ROW 1.5: the capital-stock gap is finite on %d quarters of the target range', nnz(mk_in));
+mk_c = mean(mk_raw(mk_in)); set_param_value('au_km_tgap_c', mk_c);
+dbase.AU_KM_TGAP = dseries(mk_raw - mk_c, dbase.dates(1), 'AU_KM_TGAP');
+fprintf('mining REVIEW ROW 1.5: au_km_tgap_c = %+.6f; the gap at 2003Q1 / 2008Q1 / 2012Q4 / 2016Q4 / last = %+.3f / %+.3f / %+.3f / %+.3f / %+.3f (sd %.3f, %d quarters)\n', mk_c, ...
+        dbase.AU_KM_TGAP(dates('2003Q1')).data, dbase.AU_KM_TGAP(dates('2008Q1')).data, dbase.AU_KM_TGAP(dates('2012Q4')).data, dbase.AU_KM_TGAP(dates('2016Q4')).data, mk_raw(find(mk_in, 1, 'last')) - mk_c, std(mk_raw(mk_in)), nnz(mk_in));
 
 % The O-target's perceived-law drift, estimated equation by equation rather than by
 % SUR. SUR needs a nonsingular cross-equation residual covariance and there is none
@@ -455,9 +464,36 @@ pac.estimate.nls('AU_MINING_PAC', eparams_m, dbase, rangePAC, 'annealing');
 % ---- the NATIVE fit (comparator), then the PORT, then the RE-MINT (§1.-143(5)) ---------
 nat_ec_m = pval('au_ecm_pac_mining'); nat_L1_m = pval('au_ib_m_pac_L1'); nat_pc_m = pval('au_ib_m_pcom_sr');
 global oo_; nat_T_m = oo_.pac.pac_mining.student; nat_N_m = oo_.pac.pac_mining.parnames;   % ROW DB2.2: the native fit's t (vs zero), for the anchor tests in the report
-set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
-set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
-set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_AUD_L) (the host reads the A$ index since SP.H5; label RV1.7)
+nat_kg_m = pval('au_ib_m_kgap');   % REVIEW ROW 1.5: the capital-stock gap's native loading (its t is in nat_T_m)
+% ⭐ REVIEW ROW 1.5 (R434 delegation, register §1.-1169; first review A3): WHAT SHIPS. AUSPAC_MK selects it (default below):
+%   'ported'  production's three speeds and NO capital-stock gap (the record before this row);
+%   'native'  the joint NLS fit above, all four;
+%   a number  the flow error-correction speed HELD at that value, the other three re-estimated conditional on it (the employment block's idiom).
+% DEFAULT '0.03' (CALIBRATED, disclosed): at the native speed 0.0037 the mining capital cycle is so lightly damped that long-run rows are still MOVING
+% at 200 quarters (Tier D MK1: AU_IB on the supply arms, AU_X on the appreciation arm); at 0.03 they settle (Tier D MK2) and the boom and fall-back
+% remain (+2.3 %% of business investment at Q24-Q32, +1.7 %% at Q80 on a permanent +10 %% commodity rise). 0.03 is inside one standard error of the
+% unrestricted OLS estimate (0.013, s.e. 0.017, register §1.-1169) and far below the ported 0.1269 the data reject (t against the anchor -71).
+mk_mode = getenv('AUSPAC_MK'); if isempty(mk_mode), mk_mode = '0.03'; end
+mk_b0 = str2double(mk_mode);
+if strcmp(mk_mode, 'ported')
+    set_param_value('au_ecm_pac_mining', pprod('b0_ibm'));
+    set_param_value('au_ib_m_pac_L1',    pprod('b1_ibm'));
+    set_param_value('au_ib_m_pcom_sr',   pprod('b3_ibm'));   % b3_ibm*(dln_pcom/100): percent->fraction, so 1:1 on diff(AU_PCOM_AUD_L) (the host reads the A$ index since SP.H5; label RV1.7)
+    set_param_value('au_ib_m_kgap', 0);
+elseif strcmp(mk_mode, 'native')
+elseif isfinite(mk_b0)
+    assert(mk_b0 > 0 && mk_b0 < 1, 'mining REVIEW ROW 1.5: AUSPAC_MK = %s is not a speed', mk_mode);
+    set_param_value('au_ecm_pac_mining', mk_b0);
+    mk_ep = struct('au_ib_m_pac_L1', nat_L1_m, 'au_ib_m_pcom_sr', nat_pc_m, 'au_ib_m_kgap', nat_kg_m);
+    pac.estimate.nls('AU_MINING_PAC', mk_ep, dbase, rangePAC, 'annealing');
+    assert(abs(pval('au_ecm_pac_mining') - mk_b0) < 1e-12, 'mining REVIEW ROW 1.5: the conditional NLS moved the held speed');
+else
+    error('mining REVIEW ROW 1.5: AUSPAC_MK = %s is not ''ported'', ''native'' or a number', mk_mode);
+end
+mk_T = oo_.pac.pac_mining.student; mk_N = oo_.pac.pac_mining.parnames;   % the t-statistics of whichever NLS ran last
+fprintf('mining REVIEW ROW 1.5 (%s): ships ec %+.6f  L1 %+.6f  pcom_sr %+.6f  kgap %+.6f | native ec %+.6f  L1 %+.6f  pcom_sr %+.6f  kgap %+.6f\n', mk_mode, ...
+        pval('au_ecm_pac_mining'), pval('au_ib_m_pac_L1'), pval('au_ib_m_pcom_sr'), pval('au_ib_m_kgap'), nat_ec_m, nat_L1_m, nat_pc_m, nat_kg_m);
+for mk_k = 1:numel(mk_N), fprintf('mining REVIEW ROW 1.5 (%s): last NLS %-20s t %+.2f\n', mk_mode, mk_N{mk_k}, mk_T(mk_k)); end
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
 % Declines the port overwrite above for this host when AUSPAC_R1_NATIVE names it, so the
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
@@ -484,7 +520,13 @@ end
 % ⭐ R369 (register §1.-1059) IS the legitimate re-mint this control names: it is skipped exactly when the prior report predates the A$ companion (no
 % h_pac_mining_var_AU_S_GAP_lag_1 line), and runs again from the next pilot on.
 r369_prior = ''; if isfile('mining_block_report.txt'), r369_prior = fileread('mining_block_report.txt'); end
-if isfile('mining_block_report.txt') && ~contains(r369_prior, 'h_pac_mining_var_AU_S_GAP_lag_1')
+% ⭐ REVIEW ROW 1.5 (register §1.-1169) is a legitimate re-mint too: the h-vector is a function of the host's speed and lag, so the control is skipped
+% exactly when the prior report shipped a different speed or lag (it runs again from the next pilot on).
+mk_pe = regexp(r369_prior, 'au_ecm_pac_mining\s*=\s*([-+0-9.eE]+)', 'tokens', 'once'); mk_pl = regexp(r369_prior, 'au_ib_m_pac_L1\s*=\s*([-+0-9.eE]+)', 'tokens', 'once');
+mk_remint = isempty(mk_pe) || isempty(mk_pl) || abs(str2double(mk_pe{1}) - pval('au_ecm_pac_mining')) > 5e-11 || abs(str2double(mk_pl{1}) - pval('au_ib_m_pac_L1')) > 5e-11;
+if isfile('mining_block_report.txt') && mk_remint
+    fprintf('mining ROW SP.DN8 (P2): SKIPPED -- REVIEW ROW 1.5 re-mint (the prior report shipped a different speed or lag)\n');
+elseif isfile('mining_block_report.txt') && ~contains(r369_prior, 'h_pac_mining_var_AU_S_GAP_lag_1')
     fprintf('mining ROW SP.DN8 (P2): SKIPPED -- the R369 re-mint run (the prior report predates the A$ companion)\n');
 elseif isfile('mining_block_report.txt')
     dn8_txt = fileread('mining_block_report.txt'); dn8_w = 0; dn8_n = 0;
@@ -507,9 +549,13 @@ fprintf(fid, 'estimation range: target/companion %s..%s, host %s..%s (DERIVED fr
 fprintf(fid, 'declared kind = %s   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)\n\n', ...
         M_.pac.pac_mining.kind);
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- b0_ibm\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'));
-fprintf(fid, '  %-24s = %+.10f   <- b1_ibm\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'));
-fprintf(fid, '  %-24s = %+.10f   <- b3_ibm on diff(AU_PCOM_AUD_L) (since SP.H5; production: dln_pcom/100 — 1:1 on the fraction)\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'));
+fprintf(fid, '  REVIEW ROW 1.5 (register 1.-1169), the HOST ships the set AUSPAC_MK = %s -- NOT the port, unless that reads ''ported'':\n', mk_mode);
+fprintf(fid, '  %-24s = %+.10f   <- the flow error-correction speed: HELD (CALIBRATED) when AUSPAC_MK is a number; production b0_ibm = %+.4f\n', 'au_ecm_pac_mining', pval('au_ecm_pac_mining'), pprod('b0_ibm'));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED conditional on the held speed (NLS); production b1_ibm = %+.4f\n', 'au_ib_m_pac_L1', pval('au_ib_m_pac_L1'), pprod('b1_ibm'));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED conditional on the held speed (NLS), on diff(AU_PCOM_AUD_L); production b3_ibm = %+.4f\n', 'au_ib_m_pcom_sr', pval('au_ib_m_pcom_sr'), pprod('b3_ibm'));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED conditional on the held speed (NLS): the loading on the capital-stock gap AU_KM_TGAP(-1); native joint fit %+.6f\n', 'au_ib_m_kgap', pval('au_ib_m_kgap'), nat_kg_m);
+for mk_k = 1:numel(mk_N), fprintf(fid, '    last NLS t: %-20s %+.2f\n', mk_N{mk_k}, mk_T(mk_k)); end
+fprintf(fid, '  %-24s = %+.10f   <- the sample mean of AU_IB_M_O - AU_KM_L (DERIVED), so the gap is zero on average over the target range\n', 'au_km_tgap_c', pval('au_km_tgap_c'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)\n', 'au_lambda_pcom', pval('au_lambda_pcom'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_pcom (:3085)\n', 'au_rho_pcom', pval('au_rho_pcom'));
 fprintf(fid, '  %-24s = %+.10f   <- lambda_q_us (:2323): the US gap''s own law, so the projection does not hold it flat\n', 'au_lambda_q_us', pval('au_lambda_q_us'));
@@ -638,7 +684,7 @@ fprintf(fid, '  leg 100x smaller than the neighbouring commodity leg scale. arch
 fprintf(fid, '  recorded so the question stays visible rather than silently fixed.\n');
 
 cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
-    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', ...
+    {'AU_MINING_PAC', 'AU_MINING_TARGET', 'AU_CF_IBM_GAP', 'AU_KM_L', 'AU_KM_TGAP', 'AU_YHAT_US', 'AU_PCOM_L', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_CN_GAP', 'AU_PCOM_GAP_LIVE', 'AU_DLN_KM', 'AU_DLN_KM_L1', 'AU_DLN_KM_L2', 'AU_DLN_KM_L3', 'AU_DLN_KM_L4', 'AU_DLN_KM_L5', 'AU_DLN_KM_L6', 'AU_DLN_KM_L7', 'AU_DLN_KM_L8', 'AU_DLN_KM_L9', 'AU_DLN_KM_L10', 'AU_DLN_KM_L11', 'AU_DLN_KM_L12', 'AU_DLN_KM_L13', 'AU_DLN_KM_L14', 'AU_DLN_KM_L15', 'AU_QNM_CYC', ...
      ... % M6 STAGE 8 DEEP PUSH, TRANCHE B1 -- rule 15 / trap 22: the name goes in THIS list
      ... % in the SAME EDIT as the equation, or the port reaches the joint model as a varexo
      ... % with every guard passing.

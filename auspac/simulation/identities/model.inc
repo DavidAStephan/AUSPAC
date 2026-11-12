@@ -65,7 +65,7 @@ AU_VN_NMK = AU_Q_NMK*exp((AU_P_QG_L + AU_P_STAR_L + AU_PADJ_NMK)/100);   // non-
 AU_VN_DW = AU_Q_DW*exp((AU_P_QDW_LEVEL + AU_PTREND_L + AU_PADJ_DW)/100);   // dwellings nominal VA (rents are gap form vs the ANCHOR); ROW DV: on the target path, AU_PADJ_DW carries AU_P_STAR_L on history
 
 [name='AU_VN_AG', type='longrun']
-AU_VN_AG = AU_Q_AG*exp((AU_P_QNM_L + AU_PADJ_AG)/100);   // ROW SP.H2b: farm nominal VA at the market price plus a time-varying add-factor = the farm deflator on history, held on the projection
+AU_VN_AG = AU_Q_AG*exp(((1 - au_w_ag_x)*AU_P_QNM_L + au_w_ag_x*(AU_P_XAG_L + AU_P_STAR_L) + AU_PADJ_AG)/100);   // REVIEW ROW 1.6 (register §1.-1169): the reference price is 0.70 farm export deflator + 0.30 market VA price; SUPERSEDED: the market price alone.   // ROW SP.H2b: farm nominal VA at the market price plus a time-varying add-factor = the farm deflator on history, held on the projection
 
 [name='AU_GVAN', type='longrun']
 AU_GVAN = AU_VN_M + AU_VN_NM + AU_VN_NMK + AU_VN_DW + AU_VN_AG;   // nominal gross value added
@@ -152,13 +152,13 @@ AU_SHE_M = AU_EN_M/AU_YEN;
 AU_SHE_REST = 1 - AU_SHE_C - AU_SHE_IB - AU_SHE_IH - AU_SHE_G - AU_SHE_IG - AU_SHE_X + AU_SHE_M;   // inventories + the unidentified remainder, so C+IB+IH+G+IG+X-M+REST = 1 EXACTLY
 
 [name='AU_N_M', type='longrun']
-AU_N_M = au_share_n_m*exp(AU_NSTAR_L + AU_NLEAF_M);   // sector employment LEVELS (millions, AU_N's units): the sector's share of trend employment, moved by its leaf
+AU_N_M = au_share_n_m*exp((AU_NSTAR_L + AU_NSTAR_L(-1) + AU_NSTAR_L(-2) + AU_NSTAR_L(-3))/4 + AU_NLEAF_M);   // sector employment LEVELS (millions, AU_N's units): the sector's share of trend employment, moved by its leaf. REVIEW ROW 3.3 (register 1.-1169, first review L3): the three sector heads read the FOUR-QUARTER AVERAGE of trend heads (build_sector_layer.m builds the leaves on the same average, so each identity holds on history exactly); SUPERSEDED: the same quarter's trend heads, with which 35 per cent of heads jumped with labour supply
 
 [name='AU_N_NMK', type='longrun']
-AU_N_NMK = au_share_n_nmk*exp(AU_NSTAR_L + AU_NLEAF_NMK);
+AU_N_NMK = au_share_n_nmk*exp((AU_NSTAR_L + AU_NSTAR_L(-1) + AU_NSTAR_L(-2) + AU_NSTAR_L(-3))/4 + AU_NLEAF_NMK);
 
 [name='AU_N_AG', type='longrun']
-AU_N_AG = au_share_n_ag*exp(AU_NSTAR_L + AU_NLEAF_AG);
+AU_N_AG = au_share_n_ag*exp((AU_NSTAR_L + AU_NSTAR_L(-1) + AU_NSTAR_L(-2) + AU_NSTAR_L(-3))/4 + AU_NLEAF_AG);
 
 [name='AU_N_MKT']
 AU_N_MKT = AU_L_MKT/exp(AU_HRS_TR_L + AU_H_GAP + AU_HMKT_REL_L);   // ROW SP.H4 (R277, §1.-914): + the market's relative hours per worker (Labour Account, exogenous). ROW SP.C1 (R212, register §1.-805): MARKET HEADS ARE THE RESIDUAL of the hours host and the cyclical hours per worker

@@ -150,7 +150,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `labo_hrs_mining` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | *no reader found by name* |
 | `A2303801R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-10..2026-04 | `prepare_trade_price_data.m` |
 | `A2303729J` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_trade_price_data.m` |
-| `GRCPAIUSD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_foreign_prices_q.py`, `build_real_commodity_q.py` |
+| `GRCPAIUSD` | Q | `abs_rba/rba_i02_commodity.xlsx` (rba_i02) | 1982-07..2026-07 | `build_export_prices_q.py`, `build_foreign_prices_q.py`, `build_real_commodity_q.py` |
 | `labo_emp_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_emp_total` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
 | `labo_hrs_mining_B` | Q | `abs_rba/abs_labour_acct_q_mining_total_sa.csv` (sdmx_measure) | 1994-07..2025-10 | `prepare_supply_data_sector.m` |
@@ -173,7 +173,6 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | file | written by | read by (auspac/) |
 |---|---|---|
 | `abs_5206_vol.csv` | `build_dataset.m`, `build_farm_series.py`, `make_manual_data.m`, `prepare_estimation_data.m` | `build_dbase.m` |
-| `abs_bop_goods_exports_cvm_2026q2.csv` | *no writer found* | `build_dbase.m` |
 | `abs_cpi_components_q.csv` | `build_cpi_components_q.py`, `build_cpi_rents_q.py`, `build_foreign_prices_q.py` | `prices.m` |
 | `abs_cpi_rents_q.csv` | `build_cpi_rents_q.py`, `build_industry_deflators_q.py` | `prices.m` |
 | `abs_expenditure_deflators_q.csv` | `build_expenditure_deflators_q.py`, `build_foreign_prices_q.py` | `auspac_ref_year.m`, `build_sector_layer.m`, `fiscal.m`, `prices.m` |
@@ -186,11 +185,12 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `au_nonmarket_wage_share_fy.csv` | `build_nonmarket_wage_share.py` | `prices.m` |
 | `bop_nfa_q.csv` | `build_bop_nfa_q.py` | `financial.m` |
 | `dbase.mat` | the blocks' own `dbase.save` [inferred] | `build_dbase.m`, `consumption.m`, `run_pilot.m`, `scale_map_check.m` |
-| `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_income_ratio_gap.m`, `apply_tg_history.m`, `apply_tg_income.m` +31 |
+| `dbase_updated.mat` | the blocks' own `dbase.save` [inferred] | `apply_dwelling_expected_inflation.m`, `apply_import_income_gap.m`, `apply_income_ratio_gap.m`, `apply_review_rows.m`, `apply_tg_history.m` +32 |
 | `deposits_q.csv` | `build_deposits_q.py` | `fiscal.m` |
 | `dwelling_data_quarterly.csv` | `build_dwelling_data.m` | `build_dbase.m` |
+| `export_prices_by_type_q.csv` | `build_export_prices_q.py` | `build_dbase.m`, `build_sector_layer.m`, `prices.m` |
 | `farm_gfcf_q.csv` | `build_farm_gfcf_q.py` | `build_dbase.m` |
-| `farm_series_q.csv` | `build_farm_series.py` | `build_dbase.m` |
+| `farm_series_q.csv` | `build_export_prices_q.py`, `build_farm_series.py` | `build_dbase.m` |
 | `foreign_prices_q.csv` | `build_foreign_prices_q.py` | `mining.m`, `prices.m` |
 | `fuel_import_share_q.csv` | *no writer found* | `auspac_fuel_weight.m` |
 | `govt_accounts_q.csv` | `build_govt_accounts_q.py` | `fiscal.m` |
@@ -207,7 +207,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `model_data_quarterly.csv` | `build_foreign_prices_q.py`, `build_model_data.m`, `build_real_commodity_q.py`, `build_u_meas_rep_observable.m`, `prepare_household_income.m` | `build_dbase.m` |
 | `mortgage_rate_q.csv` | `build_mortgage_rate_q.py` | `financial.m` |
 | `rba_f15_real_exchange.csv` | `build_foreign_prices_q.py` | `build_dbase.m` |
-| `real_commodity_prices_q.csv` | `build_real_commodity_q.py` | `build_dbase.m` |
+| `real_commodity_prices_q.csv` | `build_export_prices_q.py`, `build_real_commodity_q.py` | `build_dbase.m` |
 | `real_rate_q.csv` | `build_real_rate_q.py` | `build_dbase.m` |
 | `sector_va_panel.csv` | `build_farm_gfcf_q.py`, `build_sector_va_panel.m` | `build_dbase.m`, `build_sector_layer.m`, `fiscal.m`, `supply.m` |
 | `supply_calib.mat` | *no writer found* | `build_dbase.m`, `dwelling.m`, `fiscal.m`, `supply.m` |

@@ -300,6 +300,17 @@ if pac_on
     lines = strrep(lines, dwl, dwn);
     kxw = find(strcmp(strtrim(lines), 'X_AU_PIWEDGE_L'));   % R370: its two readers are gone in MCE, and a declared, unused varexo is a Dynare error
     assert(numel(kxw) == 1, 'build_joint_mce R370: expected ONE X_AU_PIWEDGE_L declaration, found %d', numel(kxw)); lines(kxw) = [];
+    % ⭐ REVIEW ROW 4.1 (register §1.-1173): the consumption target's real rate, the same doctrine. apply_review_rows.m put the belief
+    % layer's expected inflation (+ the no-shock wedge) in AU_HH_TARGET; under perfect foresight the expectation formed in quarter t of
+    % next quarter's inflation is AU_PI_GAP(+1). HY keeps the belief form.
+    cwl = '(au_cei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_cei_on)*AU_PI_GAP)';
+    ncw = sum(cellfun(@(l) numel(strfind(l, cwl)), lines));
+    kxc = find(strcmp(strtrim(lines), 'X_AU_PIWEDGE'));
+    % the row is all or nothing: one reader with one declaration, or neither (a joint built before the row, which Tier D's record panel solves)
+    assert((ncw == 1 && numel(kxc) == 1) || (ncw == 0 && isempty(kxc)), 'build_joint_mce ROW 4.1: the contemporaneous expected-inflation deflator has %d reader(s) and %d X_AU_PIWEDGE declaration(s); expected 1 and 1, or 0 and 0', ncw, numel(kxc));
+    if ncw == 1
+        lines = strrep(lines, cwl, '(au_cei_on*AU_PI_GAP(+1)+(1-au_cei_on)*AU_PI_GAP)'); lines(kxc) = [];
+    end
 end
 
 % ---- 3. declare the new endogenous and append the equations ---------------------
@@ -391,9 +402,15 @@ if pac_on
     ancGT = 'au_nlive*au_n_mkt_w*(AU_Y_GAP-au_l_hat_rho*AU_Y_GAP(-1)+au_n_rw*AU_RW_L(-1))';
     mceform_gt = 'au_nlive*au_n_mkt_w*((AU_Y_GAP-au_l_hat_rho*AU_Y_GAP(-1)-X_AU_YGAPREF)+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
     base_gt = contains(lines{hnh}, ancGT);
+    % ⭐ REVIEW ROW 3.1 (register §1.-1169): the 'gapm' base, gapt on the market sector's own gap. Same referencing; the marker au_l_ref_m = 1 (below)
+    % tells the three fill sites that the reference object is AU_YHAT_NM_DEM, not AU_Y_GAP.
+    ancGM = 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM-au_l_hat_rho*AU_YHAT_NM_DEM(-1))/au_w_qn_nm+au_n_rw*AU_RW_L(-1))';
+    mceform_gm = 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM-au_l_hat_rho*AU_YHAT_NM_DEM(-1)-X_AU_YGAPREF)/au_w_qn_nm+au_n_rw*(AU_RW_L(-1)-X_AU_RWREF))';
+    base_gm = contains(lines{hnh}, ancGM);
+    if base_gm, lines{hnh} = strrep(lines{hnh}, ancGM, mceform_gm); base_gt = true; end   % everything a gapt base does below applies (declarations, the au_l_ref_t marker)
     base_rw = ~base_gt && contains(lines{hnh}, ancYR); base_y = ~base_gt && ~base_rw && contains(lines{hnh}, ancY); base_live = base_gt || base_rw || base_y || contains(lines{hnh}, ancNew);
     assert(base_live || contains(lines{hnh}, ancOld), '11.1m: anchor');
-    if base_gt, lines{hnh} = strrep(lines{hnh}, ancGT, mceform_gt); elseif base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, mceform); elseif base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform_th); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end   % ROW SP.C2
+    if base_gm, elseif base_gt, lines{hnh} = strrep(lines{hnh}, ancGT, mceform_gt); elseif base_rw, lines{hnh} = strrep(lines{hnh}, ancYR, mceform); elseif base_y, lines{hnh} = strrep(lines{hnh}, ancY, mceform_th); elseif base_live, lines{hnh} = strrep(lines{hnh}, ancNew, mceform); else, lines{hnh} = strrep(lines{hnh}, ancOld, mceform); end   % ROW SP.C2
     nlive_ref = true;
     nrw = numel(newvars);
 end
@@ -435,6 +452,10 @@ if exist('wagepv_ref', 'var') && wagepv_ref
         if base_gt   % R375 (register §1.-1070): the marker tells the fill sites to put the quasi-differenced output-gap reference in column t
             txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_l_ref_t\n')], 'once', 'lineanchors');
             txt2 = regexprep(txt2, '^model;', ['au_l_ref_t = 2;   // R375: X_AU_YGAPREF carries ref_t - au_l_hat_rho*ref_(t-1) in column t (X_AU_RWREF unchanged)' newline 'model;'], 'once', 'lineanchors');
+            if exist('base_gm', 'var') && base_gm   % REVIEW ROW 3.1: the reference OBJECT is the market gap
+                txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_l_ref_m\n')], 'once', 'lineanchors');
+                txt2 = regexprep(txt2, '^model;', ['au_l_ref_m = 1;   // REVIEW ROW 3.1: X_AU_YGAPREF is built from AU_YHAT_NM_DEM (the market gap), not AU_Y_GAP' newline 'model;'], 'once', 'lineanchors');
+            end
         end
         if base_rw || base_gt      % ROW N1.14: the base assigns all three   % R375: so does a gapt base
         elseif base_live   % ROW N1.12: only au_n_rw is new here -- the base assigns au_nlive and au_n_mkt_w itself

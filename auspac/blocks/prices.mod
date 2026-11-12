@@ -339,7 +339,7 @@ AU_PCM_F_L
 // ⚠ AU_DPCOM is DELIBERATELY ABSENT from this list -- belief_core_decl.inc:38 already declares
 // it, and the @#include below brings that in. Declaring it again is a duplicate-declaration
 // error, exactly as the AU_S_GAP note above records.
-AU_PCOM_BAR
+// REVIEW ROW 1.1 (2026-11-10): AU_PCOM_BAR is no longer read here (the mining VA deflator reads dAU_PCOM_L), so its declaration is removed.
 // ⭐ ROW M9a (ruling R416, register §1.-1142/-1144; review M9): AU_XUSD_W, the cross-rate wedge (FRACTION), a foreign read on the same footing. The identities layer
 // declares it exogenous in the joint (simulation/identities/exogenous.inc); financial.m builds its history (R368).
 AU_XUSD_W
@@ -627,6 +627,7 @@ au_pme_sr
 au_pme_ecm
 au_pme_w
 au_m9b_lvl
+au_xd_lvl
 ;
 
 // ---- THE SHARED BELIEF CORE (register 1.-173): 88 % of the belief layer is the SAME states
@@ -740,6 +741,7 @@ au_pme_sr     = 0.8000;   // = b_sr_pm_e
 au_pme_ecm    = 0.1000;   // = b_ECM_pm_e
 au_pme_w      = 0.8000;   // = beta0_pm_e
 au_m9b_lvl    = 0;        // ROW M9b (ruling R418, register §1.-1146; review M9): SET by prices.m (eL - the real A$ rate at the last history quarter; PERCENT)
+au_xd_lvl     = 0;        // ROW XP (register §1.-1169): SET by prices.m (100 log CPI - AU_P_QNM_L at the last history quarter; PERCENT)
 
 // IMPOSED target coefficients (coefficient policy), every one disclosed:
 //  * long-run homogeneity of the desired price level in nominal unit labour cost;
@@ -1364,12 +1366,18 @@ model;
   // of the nominal A$ prices on history and grow with the CPI on the projection (homogeneous). AU_PCOM_L, AU_PBULK_W and AU_XUSD_W are FRACTION logs,
   // bridged by a visible *100; AU_P_FARM_USD_L (100 log of the real US$ world farm-bundle price, deflated like AU_PCOM_L) is PERCENT. AU_PBULK_W and
   // AU_P_FARM_USD_L are EXOGENOUS (data on history, held at launch). RESIDUAL-FREE; Check H reads them here.
+  // ⭐ ROW XP (review 2026-11-11, R434 delegation, register §1.-1169; first review A8, second review N1): the conversion price is the MARKET VA PRICE
+  // LEVEL AU_P_QNM_L plus a launch constant au_xd_lvl (SET by prices.m: 100 log CPI - AU_P_QNM_L at the last history quarter, so every level is
+  // unchanged at launch), the M9b idiom and the price the nominal exchange-rate law AU_E_L is built on. [superseded] 100*log(AU_PQ): the CPI LEVEL
+  // shifts for ever against the VA price after an inflation-anchor shock (the kept cpi_rel_va row, §1.-558), and through these drivers that nominal
+  // artefact became a real export-price gain (MCE eps_pibar_au output gap +0.012 pp at Q200 and rising; +0.0005 with this row). On history the
+  // drivers now differ from 100 log of the nominal A$ prices by the CPI-to-VA-price wedge's drift from its launch value.
   [name='AU_P_BULK_XD_L']
-  AU_P_BULK_XD_L = 100*log(AU_PQ) + 100*(AU_PCOM_L + AU_PBULK_W + AU_XUSD_W) + AU_S_GAP + AU_S_BAR;
+  AU_P_BULK_XD_L = AU_P_QNM_L + au_xd_lvl + 100*(AU_PCOM_L + AU_PBULK_W + AU_XUSD_W) + AU_S_GAP + AU_S_BAR;
   [name='AU_P_COM_XD_L']
-  AU_P_COM_XD_L = 100*log(AU_PQ) + 100*(AU_PCOM_L + AU_XUSD_W) + AU_S_GAP + AU_S_BAR;
+  AU_P_COM_XD_L = AU_P_QNM_L + au_xd_lvl + 100*(AU_PCOM_L + AU_XUSD_W) + AU_S_GAP + AU_S_BAR;
   [name='AU_P_FARM_XD_L']
-  AU_P_FARM_XD_L = 100*log(AU_PQ) + AU_P_FARM_USD_L + 100*AU_XUSD_W + AU_S_GAP + AU_S_BAR;
+  AU_P_FARM_XD_L = AU_P_QNM_L + au_xd_lvl + AU_P_FARM_USD_L + 100*AU_XUSD_W + AU_S_GAP + AU_S_BAR;
   [name='AU_P_PCM_XD_L']
   AU_P_PCM_XD_L = AU_P_QNM_L + AU_PCM_AUD_L - AU_PQ_NM_CYC;   // the competitor price in A$ (the non-energy import target's form)
   // THE TARGETS, homogeneous by construction (the weights ESTIMATED by DOLS on these histories, prices.m's XD section; the market VA price takes the
@@ -1735,10 +1743,12 @@ model;
   // S_GAP + S_BAR and the cross-rate wedge AU_XUSD_W, FRACTION -> *100) plus domestic cyclical inflation AU_PQ_NM_CYC, i.e. the A$ commodity
   // price net of the inflation trend. [superseded 2026-11-07, ROW M9a] AU_E_L - AU_E_L(-1): the REAL US$ price at the NOMINAL TWI, which
   // subtracted the foreign price level dAU_PCM_F_L (a +3.57 % foreign price level left the mining VA price -4.2 % permanently; PREREG_ISB Addendum J).
-            + au_pqm_alpha0*(100*AU_DPCOM + 100*(AU_PCOM_BAR - AU_PCOM_BAR(-1))
+  // REVIEW ROW 1.1 (2026-11-10, research/audits_reviews/dynamics_review_2026-11-10, finding A1): the OBSERVED price level change. [superseded] 100*AU_DPCOM + 100*dAU_PCOM_BAR,
+  // which never followed AU_PCOM_L back to trend (a +10 % one-quarter rise left the level up for ever).
+            + au_pqm_alpha0*(100*(AU_PCOM_L - AU_PCOM_L(-1))
                              + (AU_S_GAP + AU_S_BAR) - (AU_S_GAP(-1) + AU_S_BAR(-1)) + 100*(AU_XUSD_W - AU_XUSD_W(-1))
                              + AU_PQ_NM_CYC - AU_PQ_NM_CYC(-1))
-            + au_pqm_alpha1*(100*AU_DPCOM(-1) + (AU_S_GAP(-1) + AU_S_BAR(-1)) - (AU_S_GAP(-2) + AU_S_BAR(-2))
+            + au_pqm_alpha1*(100*(AU_PCOM_L(-1) - AU_PCOM_L(-2)) + (AU_S_GAP(-1) + AU_S_BAR(-1)) - (AU_S_GAP(-2) + AU_S_BAR(-2))
                              + 100*(AU_XUSD_W(-1) - AU_XUSD_W(-2)) + AU_PQ_NM_CYC(-1) - AU_PQ_NM_CYC(-2))
   // ROW PM0 (register 1.-573): the domestic INPUT-COST leg, so a uniform nominal shift moves the mining VA deflator 1:1 (the FX leg's long-run
   // pass-through is (a0 + a1)/(1 - rho), the commodity leverage -- 1.17 on the ISCL1 record [superseded: 1.53, the ported values] -- which must apply

@@ -42,7 +42,7 @@ port_x = struct( ...
     'au_ecm_pac_x', pprod('b0_x'), ...
     'au_x_pac_L1',  pprod('b1_x'), ...
     'au_x_us',      pprod('b2_x'), ...
-    'au_x_fx',      pprod('b3_x'), ...
+    'au_x_fx',      0, ...                 % REVIEW ROW 1.7a (R434, register §1.-1168): the exchange-rate LEVEL in the growth law is off -- the target already carries the real rate (au_xnr_gamma), and the two together gave 1.36 on the gap against 0.81 on the equilibrium rate. [superseded] pprod('b3_x') = 0.10
     'au_g_x',       g_bgp_n10b, ...        % ROW N1.0b / R69: AUSPAC's own BGP, not production's g_x
     'au_w_x_res',   pprod('w_x_res'), ...
     'au_rho_qm',    pprod('rho_qm'), ...
@@ -161,6 +161,38 @@ dbase.res_AU_X_AG_O = dseries(zeros(dbase.nobs, 1), dbase.dates(1), 'res_AU_X_AG
 % the COMPOSITE target and gap (written above, before the farm target existed) re-written with the farm leg, as exports.mod's AU_X_O now reads it
 dbase.AU_X_O   = dseries(log(exp(dbase.AU_X_RES_O.data) + exp(dbase.AU_X_NR_O.data) + exp(f3o)), dbase.dates(1), 'AU_X_O');
 dbase.AU_X_GAP = dseries(dbase.AU_X_O.data - log(dbase.AU_X.data), dbase.dates(1), 'AU_X_GAP');
+%% ---- REVIEW ROW 1.7b (register 1.-1170): THE NON-RESOURCE HOST ON AUSTRALIAN DATA. The ported error-correction speed (0.3749 a quarter) is rejected by
+%% the host's own law on Australian data at t -14 to -18 in every sample; the data put the speed near 0.06 and show the target's CHANGE (world demand,
+%% the real exchange rate) reaching exports in the same quarter at about a quarter of its weight. The law estimated, with the target as fitted above, the
+%% BGP drift imposed and the ported world-gap term moved to the left:
+%%   dlog X_NR - g - us_ported = ec*GAP(-1) + L1*(dlog X_NR(-1) - g) + do*(dO - g) + e,   no constant (growth neutrality: every term is zero on the BGP).
+%% Three samples are printed: the full range, the range ex 2020Q1-2021Q4 as a dependent observation (the closed border; the convention of the employment
+%% and consumption blocks), and the range to 2019Q4. AUSPAC_XK sets what ships: 'native' (default) = the ex-2020Q1-2021Q4 fit, an insignificant leg IMPOSED 0;
+%% 'ported' = the reference's two speeds and no change term (the model before this row).
+n7g = pval('au_g_x')/100; n7x = log(dbase.AU_X_NR.data); n7dx = [NaN; diff(n7x)] - n7g; n7gap = x1_gap(:); n7do = [NaN; diff(dbase.AU_X_NR_O.data(:))] - n7g;
+n7y = n7dx - (pprod('b2_x')*dbase.AU_YHAT_US.data(:)/100)/(1 - pval('au_w_x_res')); n7X = [[NaN; n7gap(1:end-1)], [NaN; n7dx(1:end-1)], n7do];
+n7c1 = find(strcmp(r3ds, '2020Q1')); n7c2 = find(strcmp(r3ds, '2021Q4')); assert(isscalar(n7c1) && isscalar(n7c2), 'exports REVIEW ROW 1.7b: 2020Q1-2021Q4 is not inside dbase');
+n7cov = false(dbase.nobs, 1); n7cov(n7c1:n7c2) = true; n7pre = false(dbase.nobs, 1); n7pre(1:n7c1-1) = true;
+n7base = r3in & isfinite(n7y) & all(isfinite(n7X), 2);
+n7S = {'full range', n7base; 'ex 2020Q1-2021Q4', n7base & ~n7cov; 'to 2019Q4', n7base & n7pre}; n7R = struct('b', {}, 't', {}, 'se', {}, 'n', {}, 'r2', {});
+for n7i = 1:3
+    n7k = n7S{n7i, 2}; n7b = n7X(n7k,:) \ n7y(n7k); n7e = n7y(n7k) - n7X(n7k,:)*n7b; n7V = ((n7e'*n7e)/(sum(n7k) - 3))*inv(n7X(n7k,:)'*n7X(n7k,:));
+    n7R(n7i) = struct('b', n7b, 't', n7b ./ sqrt(diag(n7V)), 'se', sqrt(diag(n7V)), 'n', sum(n7k), 'r2', 1 - (n7e'*n7e)/sum((n7y(n7k) - mean(n7y(n7k))).^2));
+    fprintf('REVIEW ROW 1.7b non-resource host, %-18s: ec %+.4f (s.e. %.4f, t %.2f; t against the ported %.4f: %.2f), L1 %+.4f (t %.2f), do %+.4f (t %.2f), %d obs, R2 %.3f\n', ...
+        n7S{n7i, 1}, n7b(1), n7R(n7i).se(1), n7R(n7i).t(1), pprod('b0_x'), (n7b(1) - pprod('b0_x'))/n7R(n7i).se(1), n7b(2), n7R(n7i).t(2), n7b(3), n7R(n7i).t(3), sum(n7k), n7R(n7i).r2);
+end
+n7env = getenv('AUSPAC_XK'); if isempty(n7env), n7env = 'native'; end
+if strcmp(n7env, 'native')
+    assert(n7R(2).b(1) > 0 && n7R(2).b(1) < 1 && abs(n7R(2).t(1)) > 2, 'exports REVIEW ROW 1.7b: the native EC speed is not identified (%.4f, t %.2f) -- STOP, or set AUSPAC_XK=ported', n7R(2).b(1), n7R(2).t(1));
+    n7ship = n7R(2).b; n7ship(abs(n7R(2).t) < 2) = 0;
+    set_param_value('au_ecm_pac_x', n7ship(1)); set_param_value('au_x_pac_L1', n7ship(2)); set_param_value('au_x_do', n7ship(3));
+    n7tag = sprintf('ESTIMATED, ex 2020Q1-2021Q4 (%d obs): ec %.4f (s.e. %.4f, t %.2f), L1 %.4f (t %.2f), do %.4f (t %.2f); a leg with |t| < 2 is IMPOSED 0; ported ec %.4f, L1 %.4f', ...
+        n7R(2).n, n7R(2).b(1), n7R(2).se(1), n7R(2).t(1), n7R(2).b(2), n7R(2).t(2), n7R(2).b(3), n7R(2).t(3), pprod('b0_x'), pprod('b1_x'));
+else
+    assert(strcmp(n7env, 'ported'), 'exports REVIEW ROW 1.7b: AUSPAC_XK must be native or ported');
+    set_param_value('au_x_do', 0); n7tag = 'PORTED (AUSPAC_XK=ported: the reference''s speeds and no change term, the model before REVIEW ROW 1.7b)';
+end
+fprintf('REVIEW ROW 1.7b ships: au_ecm_pac_x %.4f, au_x_pac_L1 %.4f, au_x_do %.4f -- %s\n', pval('au_ecm_pac_x'), pval('au_x_pac_L1'), pval('au_x_do'), n7tag);
 x1_gapf = x1_gap(isfinite(x1_gap));
 assert(~isempty(x1_gapf) && std(x1_gapf) > 1e-8, ...
     'exports STEP L1 (C4): AU_X_GAP has no variation (std %.3e); the error-correction channel is dead', std(x1_gapf));
@@ -178,9 +210,11 @@ fprintf(fid, 'is a growth-form ECM with no forward expectation and no growth-neu
 fprintf(fid, 'P58 wages class (R3 §5 amendment). The architecture kept here is production''s own.\n\n');
 
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed) ====\n');
-fprintf(fid, '  %-24s = %+.10f   <- b0_x  (EC speed on the log gap; the old NLS estimate was 0.0476)\n', 'au_ecm_pac_x', pval('au_ecm_pac_x'));
-anchor_not_estimable(fid, 'au_ecm_pac_x', pval('au_ecm_pac_x'), 'the non-resource host has no NLS call since ROW IG3 (its last native NLS, 0.0476, is history); the RESOURCE host''s two speeds are ESTIMATED below with their t');   % ROW DB2.2
-fprintf(fid, '  %-24s = %+.10f   <- b1_x  on (dlog X(-1) - g_x/100)\n', 'au_x_pac_L1', pval('au_x_pac_L1'));
+fprintf(fid, '  REVIEW ROW 1.7b (register 1.-1170), the non-resource host: %s\n', n7tag);
+fprintf(fid, '  %-24s = %+.10f   <- the EC speed on the log gap (production b0_x = %+.4f)\n', 'au_ecm_pac_x', pval('au_ecm_pac_x'), pprod('b0_x'));
+fprintf(fid, '  %-24s = %+.10f   <- on (dlog X(-1) - g_x/100) (production b1_x = %+.4f)\n', 'au_x_pac_L1', pval('au_x_pac_L1'), pprod('b1_x'));
+fprintf(fid, '  %-24s = %+.10f   <- on (diff(AU_X_NR_O) - g_x/100): the target''s change in the same quarter (no production counterpart)\n', 'au_x_do', pval('au_x_do'));
+for n7i = 1:3, fprintf(fid, '    %-18s: ec %+.4f (s.e. %.4f, t %.2f; t against the ported speed %.2f), L1 %+.4f (t %.2f), do %+.4f (t %.2f), %d obs, R2 %.3f\n', n7S{n7i, 1}, n7R(n7i).b(1), n7R(n7i).se(1), n7R(n7i).t(1), (n7R(n7i).b(1) - pprod('b0_x'))/n7R(n7i).se(1), n7R(n7i).b(2), n7R(n7i).t(2), n7R(n7i).b(3), n7R(n7i).t(3), n7R(n7i).n, n7R(n7i).r2); end
 fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));
 fprintf(fid, '  %-24s = %+.10f   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]\n', 'au_x_fx', pval('au_x_fx'));
 fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_x 0.75 NOT used; %%/q, /100 in the fraction host) [label RV1.7]\n', 'au_g_x', pval('au_g_x'));

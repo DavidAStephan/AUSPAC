@@ -1,0 +1,52 @@
+LIGHT RCL2 START 2026-11-12 20:07:56 | joint before 47868dd6b666 | record table copied
+L1 pilot REUSED from /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/RCL2_pilot.log
+L1 pilot PASS -- joint 47868dd6b6666d61f7eb2a7040fdf7cb1fcdeb3e (0 min)
+L2 model_facts: FRESH  mod_sha1=47868dd6b6666d61f7eb2a7040fdf7cb1fcdeb3e  generated=2026-11-12T20:08:02  head=8552556
+L3 CHECK RC: PASS -- calibration fresh (model md5 e83eedd474cf = mod_sha1 47868dd6b666, 2026-11-12 20:12:19): YUP -0.0426654263683, NADD -0.000443723387995; terminal AU_Y_GAP +0.001336 %, AU_U_GAP +0.002 (30 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 4.091e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.144e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 17 standing, 0 regained)
+L5   SIGN   eps_c          govt_investment_pct            HY    -0.0239 ->   +0.0180  (+0.0419)
+L5   SIGN   eps_c          govt_investment_pct            MCE   +0.0189 ->   -0.0182  (-0.0371)
+L5   SIGN   eps_c          govt_investment_pct            R0    -0.0250 ->   +0.0191  (+0.0441)
+L5   SIGN   eps_g          business_investment_pct        HY    -0.7565 ->   +0.7020  (+1.4585)
+L5   SIGN   eps_g          business_investment_pct        R0    -0.8020 ->   +0.7181  (+1.5201)
+L5   SIGN   eps_pQ_nm      govt_consumption_pct           R0    -0.0065 ->   +0.0051  (+0.0116)
+L5   SIGN   eps_pQ_nm      govt_investment_pct            HY    -0.0153 ->   +0.0105  (+0.0258)
+L5   MOVE   eps_i          business_investment_pct        R0    -0.8865 ->   -0.3562  (+0.5303)
+L5   MOVE   eps_i          business_investment_pct        HY    -0.8966 ->   -0.3806  (+0.5160)
+L5   MOVE   eps_ustarB     business_investment_pct        HY    +1.4366 ->   +1.1783  (-0.2583)
+L5   MOVE   eps_tp         business_investment_pct        MCE   -0.4317 ->   -0.6853  (-0.2536)
+L5   MOVE   eps_ustarB     business_investment_pct        R0    +1.4732 ->   +1.2243  (-0.2489)
+L5   MOVE   eps_pop_barB   business_investment_pct        HY    +1.6240 ->   +1.3845  (-0.2395)
+L5   MOVE   eps_ustarA     business_investment_pct        HY    +1.7366 ->   +1.4999  (-0.2367)
+L5   MOVE   eps_ustarA     business_investment_pct        R0    +1.7660 ->   +1.5326  (-0.2334)
+L5   MOVE   eps_pop_barB   business_investment_pct        R0    +1.6422 ->   +1.4118  (-0.2304)
+L5   MOVE   eps_pQ_nm      business_investment_pct        HY    -0.2884 ->   -0.1193  (+0.1691)
+L5   MOVE   eps_pQ_nm      business_investment_pct        R0    -0.3153 ->   -0.1519  (+0.1634)
+L5   MOVE   eps_i          business_investment_pct        MCE   -0.3985 ->   -0.5431  (-0.1446)
+L5   MOVE   eps_i          imports_pct                    R0    -0.2728 ->   -0.1569  (+0.1159)
+L5   MOVE   eps_i          imports_pct                    HY    -0.2689 ->   -0.1531  (+0.1158)
+L5   MOVE   eps_tp         business_investment_pct        R0    -0.1440 ->   -0.2569  (-0.1129)
+L5   MOVE   eps_tp         business_investment_pct        HY    -0.1408 ->   -0.2514  (-0.1106)
+L5   MOVE   eps_pQ_nm      imports_pct                    R0    -0.0806 ->   -0.1721  (-0.0915)
+L5   MOVE   eps_tp         imports_pct                    MCE   -0.1823 ->   -0.2607  (-0.0784)
+L5   MOVE   eps_pQ_nm      imports_pct                    HY    -0.0929 ->   -0.1671  (-0.0742)
+L5   MOVE   eps_pibar_au   consumption_pct                HY    +0.0835 ->   +0.1509  (+0.0674)
+L5   MOVE   eps_pibar_au   consumption_pct                R0    +0.0867 ->   +0.1529  (+0.0662)
+L5   MOVE   eps_tot_perm   consumption_pct                R0    +0.3417 ->   +0.4043  (+0.0626)
+L5   MOVE   eps_tot_perm   consumption_pct                HY    +0.3287 ->   +0.3910  (+0.0623)
+L5   MOVE   eps_i          gdp_pct                        R0    -0.2694 ->   -0.2130  (+0.0564)
+L5   MOVE   eps_i          gdp_pct                        HY    -0.2818 ->   -0.2277  (+0.0541)
+L5   ... 61 more MOVE rows
+L5 CLASS DIFF3: 7 sign, 86 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 47868dd6b666 | 78 min
+BATTERY KEY bd381833ce48d491c0f1013a318f99e05ae3e721 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/RCL2.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

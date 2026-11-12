@@ -273,6 +273,33 @@ for nmk = {'AU_UC_TREND','AU_PH_GAP','AU_DLN_PH','AU_PH_EQ'}   % R367: AU_UC_H_G
 end
 
 % ⭐ R367: the STEP B 100x guard on AU_UC_H_GAP is RETIRED with the variable (no equation read it).
+% ⭐ REVIEW ROW 4.3 (register §1.-1173; ruling R435): THE HOUSE-PRICE LAW's SPEEDS ARE ESTIMATED ON AUSTRALIAN DATA. OLS of the law as it
+% ships (no constant), sample 1995Q1 on without 2020Q1-2021Q4. Persistence is ADOPTED when significant (R89's rule); the correction speed
+% when it rejects the reference value it replaces. The two loadings are NOT identified by this regression (the real-rate loading is -0.02 to -0.52 across
+% three samples, none significant: the cash rate responds to the housing cycle) and stay CALIBRATED: the real-rate loading at the
+% reference's value (rejected by this fit on two of three samples, disclosed), the housing-demand loading at the reference's
+% LONG-RUN value (loading over speed held, which the fit does not reject; the reference's impact value is rejected at t about -6).
+% AUSPAC_PH=ported restores the four reference values.
+ph4 = struct('rho', port_hp.au_rho_ph, 'lam', port_hp.au_lambda_ph, 'r', port_hp.au_alpha_ph_r, 'hd', port_hp.au_alpha_ph_hd, 'tag', 'PORTED (AUSPAC_PH=ported)');
+ph4_t = (find(dbase.dates == dates('1995Q1')):nT_hp)'; ph4_cv = dbase.dates(ph4_t) >= dates('2020Q1') & dbase.dates(ph4_t) <= dates('2021Q4'); ph4_t = ph4_t(~ph4_cv);
+ph4_hd = dbase.AU_HD_GAP.data;
+ph4_y = ph_dl(ph4_t); ph4_X = [ph_dl(ph4_t-1), uc_rr(ph4_t-1), -(ph_gp(ph4_t-1) - ph_eqh(ph4_t-1)), ph4_hd(ph4_t-1)];
+ph4_k = isfinite(ph4_y) & all(isfinite(ph4_X), 2); ph4_y = ph4_y(ph4_k); ph4_X = ph4_X(ph4_k, :);
+ph4_b = ph4_X \ ph4_y; ph4_e = ph4_y - ph4_X*ph4_b; ph4_se = sqrt(diag((ph4_e'*ph4_e)/(numel(ph4_y) - 4) * inv(ph4_X'*ph4_X))); ph4_tv = ph4_b ./ ph4_se;
+assert(numel(ph4_y) > 80 && all(isfinite(ph4_tv)), 'dwelling REVIEW ROW 4.3: the house-price OLS did not return');
+if ~strcmp(getenv('AUSPAC_PH'), 'ported')
+    % the speed is adopted on the test AGAINST THE REFERENCE VALUE IT REPLACES (rejected at t about -9), not on its t against zero, which is
+    % borderline (1.9 here; 2.0-2.4 on the full and the pre-2020 samples): a correction speed cannot be zero, and the reference's cannot stand.
+    assert(abs(ph4_tv(1)) >= 1.96 && abs((ph4_b(3) - port_hp.au_lambda_ph)/ph4_se(3)) >= 1.96 && ph4_b(1) > 0 && ph4_b(1) < 1 && ph4_b(3) > 0 && ph4_b(3) < 1, ...
+           'dwelling REVIEW ROW 4.3: persistence %.4f (t %.2f) or speed %.4f (t %.2f) is not a stable estimate that rejects the reference -- set AUSPAC_PH=ported and re-rule', ph4_b(1), ph4_tv(1), ph4_b(3), ph4_tv(3));
+    ph4.rho = ph4_b(1); ph4.lam = ph4_b(3); ph4.hd = port_hp.au_alpha_ph_hd * ph4_b(3) / port_hp.au_lambda_ph; ph4.tag = 'ESTIMATED speeds, CALIBRATED loadings';
+    set_param_value('au_rho_ph', ph4.rho); set_param_value('au_lambda_ph', ph4.lam); set_param_value('au_alpha_ph_hd', ph4.hd);
+end
+fprintf('dwelling REVIEW ROW 4.3 (%s): OLS T %d -- persistence %+.4f (t %.2f; reference %.4f), real rate %+.4f (t %.2f; reference %.4f, t against it %+.2f), speed %+.4f (t %.2f; reference %.4f, t against it %+.2f), housing demand %+.4f (t %.2f; reference %.4f); SHIPPED persistence %.4f, speed %.4f, real rate %.4f, housing demand %.4f\n', ...
+        ph4.tag, numel(ph4_y), ph4_b(1), ph4_tv(1), port_hp.au_rho_ph, ph4_b(2), ph4_tv(2), port_hp.au_alpha_ph_r, (ph4_b(2) - port_hp.au_alpha_ph_r)/ph4_se(2), ph4_b(3), ph4_tv(3), port_hp.au_lambda_ph, (ph4_b(3) - port_hp.au_lambda_ph)/ph4_se(3), ph4_b(4), ph4_tv(4), port_hp.au_alpha_ph_hd, ph4.rho, ph4.lam, ph4.r, ph4.hd);
+% the law's two roots, printed for Check ROOTS's reader (x^2 - (1 + rho - lam) x + rho)
+ph4_rt = roots([1, -(1 + ph4.rho - ph4.lam), ph4.rho]);
+fprintf('dwelling REVIEW ROW 4.3: house-price law roots %s (modulus %.4f / %.4f)\n', mat2str(ph4_rt.', 5), abs(ph4_rt(1)), abs(ph4_rt(2)));
 % ======================================================================
 
 % Target: constant estimated, accelerator elasticity imposed at 1 (in the .mod).
@@ -573,6 +600,13 @@ for nmh = fn_hp'
 end
 fprintf(fid, '  worst |auspac - production| = %.3e   (au_lh_anchor is DERIVED from\n', hpworst);
 fprintf(fid, '  production''s own SS expression at au_pac.mod:3614, not typed)\n');
+fprintf(fid, '  ⭐ REVIEW ROW 4.3 (register §1.-1173): three of the values above are NO LONGER the reference''s (%s).\n', ph4.tag);
+fprintf(fid, '    OLS of the house-price law as it ships, 1995Q1 on without 2020Q1-2021Q4, T %d:\n', numel(ph4_y));
+fprintf(fid, '    persistence   %+.4f (t %.2f)   reference %.4f   shipped %.4f  ESTIMATED\n', ph4_b(1), ph4_tv(1), port_hp.au_rho_ph, pval('au_rho_ph'));
+fprintf(fid, '    speed         %+.4f (t %.2f)   reference %.4f (t against it %+.2f)   shipped %.4f  ESTIMATED\n', ph4_b(3), ph4_tv(3), port_hp.au_lambda_ph, (ph4_b(3) - port_hp.au_lambda_ph)/ph4_se(3), pval('au_lambda_ph'));
+fprintf(fid, '    real rate     %+.4f (t %.2f)   reference %.4f (t against it %+.2f)   shipped %.4f  CALIBRATED at the reference (not identified)\n', ph4_b(2), ph4_tv(2), port_hp.au_alpha_ph_r, (ph4_b(2) - port_hp.au_alpha_ph_r)/ph4_se(2), pval('au_alpha_ph_r'));
+fprintf(fid, '    housing demand %+.4f (t %.2f)  reference %.4f (t against it %+.2f)   shipped %.4f  CALIBRATED: the reference''s long-run loading (t of the fit against it %+.2f)\n', ph4_b(4), ph4_tv(4), port_hp.au_alpha_ph_hd, (ph4_b(4) - port_hp.au_alpha_ph_hd)/ph4_se(4), pval('au_alpha_ph_hd'), (ph4_b(4) - pval('au_alpha_ph_hd'))/ph4_se(4));
+fprintf(fid, '    law roots %s (modulus %.4f / %.4f)\n', mat2str(ph4_rt.', 5), abs(ph4_rt(1)), abs(ph4_rt(2)));
 fprintf(fid, '  ⭐ SEVEN EQUATIONS, NOT TWELVE, AND THE REASON IS MEASURED: beta_phy,\n');
 fprintf(fid, '  beta_phuc and beta_rent_ph are ALL EXACTLY ZERO in the compiled model, so\n');
 fprintf(fid, '  ph_eq reduces to -theta_uc*uc_trend(-1) - theta_stamp*tau_stamp_gap(-1) and\n');
@@ -596,7 +630,7 @@ fprintf(fid, '  CONTROL C2 (on data, before the model runs): raw real drift %+.5
 fprintf(fid, '  de-trended drift %+.2e log/q — the de-trend is load-bearing, not decoration.\n', c2_det(2));
 fprintf(fid, '  ⚠ DISCLOSED, NOT GATED: sd(AU_DLN_PH) = %.5f. The ported law has effective\n', std(ph_dl(isfinite(ph_dl))));
 fprintf(fid, '  root 1-lambda_ph = %.3f (half-life ~%.1f q) while the de-trended house-price\n', ...
-        1-port_hp.au_lambda_ph, log(0.5)/log(1-port_hp.au_lambda_ph));
+        1-pval('au_lambda_ph'), log(0.5)/log(1-pval('au_lambda_ph')));   % REVIEW ROW 4.3: the shipped speed
 fprintf(fid, '  gap has decade-long swings, so res_AU_DLN_PH is EXPECTED to be large. That is\n');
 fprintf(fid, '  an honest statement about the object, not a failed port: production carries\n');
 fprintf(fid, '  eps_ph precisely because production does not explain it either.\n');

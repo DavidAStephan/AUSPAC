@@ -521,6 +521,30 @@ fprintf(fid, '  stable in the real dimension : %s\n', string(abs(real_root) < 1)
 fprintf(fid, '  ⚠ the NOMINAL level has a unit root (register debt D3) — production''s anchor law is the same\n');
 fprintf(fid, '  class (pibar_au is an AR with indexation). Inflation responses over a finite horizon stay\n');
 fprintf(fid, '  meaningful (that is what parity compares); no wall may be written as if the level returned.\n');
+% ---- ⭐ REVIEW ROW 3.5 (finding L5; register §1.-1173): THE PHILLIPS SLOPE IS ESTIMATED IN THE FORM THE JOINT MODEL SIMULATES. The joint model's
+% slack term is au_w_kappa*(1-beta_w)*AU_U_GAP(-1)/100/100 (apply_wage_slack.m, ECB-MC's form); the reference's kappa_w was estimated on a
+% present-value literal the joint model no longer carries. OLS of the wage equation as it ships (lag, indexation, anchor, productivity and
+% spill coefficients held at their shipped values), 1995Q1 on without 2020Q1-2021Q4; adopted iff |t| >= 1.96 (R89's rule). Every control
+% above ran on the reference's value (they test the port); only the value handed to the joint model moves. AUSPAC_WK=ported restores it.
+r35_bw = pprod('beta_w'); r35_r = rangeOLS; r35_cv = r35_r >= dates('2020Q1') & r35_r <= dates('2021Q4'); r35_cv = r35_cv(:);
+assert(sum(r35_cv) == 8, 'wages REVIEW ROW 3.5: the 2020Q1-2021Q4 window dropped %d quarters, not 8', sum(r35_cv));
+r35_dpq = log(dbase.AU_PQ(r35_r-1).data) - log(dbase.AU_PQ(r35_r-2).data);
+r35_y = dlw(r35_r) - pval('au_w_pac_L1')*dlw(r35_r-1) - pval('au_w_anchor')*(pprod('pi_ss_au') + dbase.AU_PITAR_DEV(r35_r).data)/100 - pval('au_w_index')*r35_dpq ...
+        - pval('au_w_prod_sr')*(dbase.AU_PROD_LAB(r35_r).data - dbase.AU_PROD_LAB(r35_r-1).data) ...
+        - pval('au_wage_mspill')*(log(dbase.AU_IB_M(r35_r).data) - log(dbase.AU_IB_M(r35_r-1).data) - pval('au_g_km')/100 - dbase.AU_DLN_KM(r35_r).data);
+r35_x = -(1 - r35_bw)*dbase.AU_U_GAP(r35_r-1).data/100/100;
+r35_k = isfinite(r35_y) & isfinite(r35_x) & ~r35_cv; r35_y = r35_y(r35_k); r35_x = r35_x(r35_k);
+r35_b = r35_x \ r35_y; r35_e = r35_y - r35_x*r35_b; r35_se = sqrt((r35_e'*r35_e)/(numel(r35_y) - 1)/(r35_x'*r35_x)); r35_t = r35_b/r35_se;
+r35_port = pval('au_w_kappa'); r35_ship = ~strcmp(getenv('AUSPAC_WK'), 'ported') && abs(r35_t) >= 1.96 && r35_b > 0;
+r35_tag = 'NOT adopted (the reference''s value ships)'; if r35_ship, set_param_value('au_w_kappa', r35_b); r35_tag = 'ESTIMATED, adopted (R89)'; end
+fprintf('wages REVIEW ROW 3.5: slope in the simulated form %.4f (s.e. %.4f, t %.2f, t against the reference''s %.4f %+.2f, T %d) = %.4f %%/q per pp of unemployment gap (the reference''s: %.4f) -> %s\n', ...
+        r35_b, r35_se, r35_t, r35_port, (r35_b - r35_port)/r35_se, numel(r35_y), r35_b*(1 - r35_bw)/100, r35_port*(1 - r35_bw)/100, r35_tag);
+fprintf(fid, '\nREVIEW ROW 3.5 (register §1.-1173): THE SLOPE RE-ESTIMATED IN THE SIMULATED FORM (adopted only if it meets the rule of R89; the shipped line below says which).\n');
+fprintf(fid, '  OLS of the wage equation as it ships on -(1-beta_w)*AU_U_GAP(-1)/100/100, the other coefficients held, 1995Q1 on without 2020Q1-2021Q4, T %d:\n', numel(r35_y));
+fprintf(fid, '  au_w_kappa estimate %.4f (s.e. %.4f, t %.2f; t against the reference''s %.4f: %+.2f) = %.4f %%/q of wage growth per pp of unemployment gap (the reference''s: %.4f)\n', ...
+        r35_b, r35_se, r35_t, r35_port, (r35_b - r35_port)/r35_se, r35_b*(1 - r35_bw)/100, r35_port*(1 - r35_bw)/100);
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_w_kappa (shipped)', pval('au_w_kappa'), r35_tag);
+fprintf(fid, '  (every control and line above reports the REFERENCE''s value, which the block''s port tests use)\n');
 fprintf(fid, '\nWAGES BLOCK: PORTED\n');
 fclose(fid);
 

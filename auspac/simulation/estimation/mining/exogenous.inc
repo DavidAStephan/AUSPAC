@@ -40,6 +40,7 @@ varexo
 	res_AU_PCM_F_L
 	res_AU_PCOM
 	res_AU_PCOM_BAR
+	res_AU_PCOM_STEP
 	res_AU_P_FUEL_USD_L
 	res_AU_P_OIL_USD_L
 	res_AU_YHAT_US;

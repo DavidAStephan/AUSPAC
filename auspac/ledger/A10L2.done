@@ -1,0 +1,43 @@
+LIGHT A10L2 START 2026-11-10 20:39:05 | joint before e70efa204f86 | record table copied
+L1 pilot PASS -- joint f1850ff1741cb089cfa9cddb733af361ae0e528c (6 min)
+L2 model_facts: FRESH  mod_sha1=f1850ff1741cb089cfa9cddb733af361ae0e528c  generated=2026-11-10T20:45:37  head=8552556
+L3 CHECK RC: PASS -- calibration fresh (model md5 d2eb44b7efa4 = mod_sha1 f1850ff1741c, 2026-11-10 20:49:40): YUP -0.0497750258254, NADD 0.00391736788555; terminal AU_Y_GAP -0.002273 %, AU_U_GAP -0.00231 (19 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 2.423e-14 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.565e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: FAIL (KILL) -- 1 NEWLY LOST sign(s)
+L5   SIGN   eps_tot_perm   cpi_inflation_qtr_pp           HY    -0.0574 ->   +0.1467  (+0.2041)
+L5   SIGN   eps_tot_perm   cpi_inflation_qtr_pp           MCE   -0.0574 ->   +0.1476  (+0.2050)
+L5   SIGN   eps_tot_perm   cpi_inflation_qtr_pp           R0    -0.0579 ->   +0.1461  (+0.2040)
+L5   SIGN   eps_tot_perm   dwelling_investment_pct        HY    -0.0677 ->   +0.1123  (+0.1800)
+L5   SIGN   eps_tot_perm   dwelling_investment_pct        MCE   -0.0796 ->   +0.1653  (+0.2449)
+L5   MOVE   eps_tot_perm   real_exchange_rate_pct         HY    -2.1598 ->   -2.5127  (-0.3529)
+L5   MOVE   eps_tot_perm   real_exchange_rate_pct         MCE   -2.2350 ->   -2.4944  (-0.2594)
+L5   MOVE   eps_tot_perm   cpi_inflation_yy_pp            R0    -0.0759 ->   -0.2177  (-0.1418)
+L5   MOVE   eps_tot_perm   cpi_inflation_yy_pp            MCE   -0.0673 ->   -0.1979  (-0.1306)
+L5   MOVE   eps_tot_perm   cpi_inflation_yy_pp            HY    -0.0717 ->   -0.1930  (-0.1213)
+L5   MOVE   eps_tot_perm   policy_rate_ann_pp             MCE   -0.0638 ->   -0.1618  (-0.0980)
+L5   MOVE   eps_tot_perm   policy_rate_ann_pp             HY    -0.0607 ->   -0.1309  (-0.0702)
+L5   MOVE   eps_tot_perm   dwelling_investment_pct        R0    +0.0791 ->   +0.1457  (+0.0666)
+L5   MOVE   eps_tot_perm   i10y_ann_pp                    MCE   -0.0569 ->   -0.1070  (-0.0501)
+L5   MOVE   eps_tot_perm   unemployment_gap_pp            MCE   +0.0973 ->   +0.1434  (+0.0461)
+L5   MOVE   eps_tot_perm   unemployment_rate_pp           MCE   +0.0973 ->   +0.1434  (+0.0461)
+L5   MOVE   eps_tot_perm   unemployment_gap_pp            R0    +0.0663 ->   +0.1092  (+0.0429)
+L5   MOVE   eps_tot_perm   unemployment_rate_pp           R0    +0.0663 ->   +0.1092  (+0.0429)
+L5   MOVE   eps_tot_perm   i10y_ann_pp                    HY    -0.0562 ->   -0.0962  (-0.0400)
+L5   MOVE   eps_tot_perm   consumption_pct                MCE   +0.1121 ->   +0.1497  (+0.0376)
+L5   MOVE   eps_tot_perm   unemployment_gap_pp            HY    +0.0544 ->   +0.0879  (+0.0335)
+L5   MOVE   eps_tot_perm   unemployment_rate_pp           HY    +0.0544 ->   +0.0879  (+0.0335)
+L5   MOVE   eps_tot_perm   policy_rate_qtr_pp             MCE   -0.0160 ->   -0.0404  (-0.0244)
+L5   MOVE   eps_tot_perm   policy_rate_qtr_pp             HY    -0.0152 ->   -0.0327  (-0.0175)
+L5   MOVE   eps_tot_perm   consumption_pct                R0    -0.0539 ->   -0.0684  (-0.0145)
+L5 CLASS DIFF3: 5 sign, 20 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) -- BUT D3 KILL: a newly lost class sign; NOT A LANDING TOKEN until the cell is owned (R434) | joint f1850ff1741c | 56 min
+BATTERY KEY 5fd527cd1a075d3915624b56b21ef047ce88732b (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/A10L2.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

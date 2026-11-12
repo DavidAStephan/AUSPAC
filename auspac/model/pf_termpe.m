@@ -34,8 +34,8 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % weeks; §1.-350's terminal-window probe is what finally compared it to the model.
 % ⭐ THE RE-PIN WAS A FACTOR-OF-THREE MOVE AT THE SLOW END, NOT A NUDGE: on today's parameters
 % a 14-quarter half-life needs ec = 0.028882, which is below every MCE HOST's ec; across all
-% ten au_ecm_pac_* (four of which are no longer MCE hosts) the band tops out at 9.695 q -- since ROW SP.H2aR5 the dwelling and
-% government-consumption hosts (au_ecm_pac_ih and _g, both 0.05); it was 15.268 q at the IMPORTS host (au_ecm_pac_m 0.0249) from row SP.M8
+% ten au_ecm_pac_* (four of which are no longer MCE hosts) the band tops out at 34.310 q -- the wage host, au_ecm_pac_w = 0 since programme WP3 (the wage law is no longer a PAC host, so only beta discounts it);
+% among the non-zero speeds it is 9.695 q at the dwelling, government-consumption and market VA price hosts (au_ecm_pac_ih, _g and _pq, all 0.05); it was 15.268 q at the IMPORTS host (au_ecm_pac_m 0.0249) from row SP.M8
 % [superseded 2026-10-24, row SP.H2aR5: on the import-price data the speed re-estimates at 0.128], and 9.989 q before [superseded 2026-10-22, row SP.M8]. So the old MCE band cannot be recovered by a re-count of hosts — it needs the old SPEEDS.
 % ⚠ SO THE DEFECT IS NOT A SLIP IN THE ARITHMETIC — IT IS THAT A CORRECT SENTENCE WENT ON
 % STANDING AFTER THE NUMBERS UNDER IT MOVED, which is the failure mode CLAUDE.md names as this
@@ -48,12 +48,12 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % the numbers written here drift from it — which is what makes them safe to write down at all
 % while Phase 6 re-estimates the very ec speeds they are made of.
 %
-%     half-life = ln(2) / (-ln((1-ec)*beta))   —   DERIVED BAND [0.962, 9.695] quarters
+%     half-life = ln(2) / (-ln((1-ec)*beta))   —   DERIVED BAND [1.839, 13.682] quarters
 %
-% across the six MCE hosts at beta = 0.98 (fastest AU_L_MKT, ec = 0.5034; slowest AU_IH,
-% ec = 0.0500 [ROW SP.L1 (R259): dwellings 0.5397 -> 0.05, from fastest to slowest; the slowest was AU_IB_NM at 0.0700]),
-% so the slow end retains 5.728 % of a terminal error 40 quarters
-% earlier, and 23.93 % of it 20 quarters earlier; two of the six retain under 1 % at 20 quarters [ROW SP.L1: was three -- dwellings left that set].
+% across the six MCE hosts at beta = 0.98 (fastest AU_L_MKT, ec = 0.3000; slowest AU_IB_M, ec = 0.0300
+% [REVIEW ROWS 3.4 and 1.5, register 1.-1169, 2026-11-11: the hours host 0.5034 -> 0.30 and the mining host 0.1269 -> 0.03; before them the slowest was AU_PQ_NM at 0.0500, tied with AU_IH]),
+% so the slow end retains 13.180 % of a terminal error 40 quarters
+% earlier, and 36.30 % of it 20 quarters earlier; one of the six retain under 1 % at 20 quarters [ROW SP.L1: was three -- dwellings left that set; the market VA price host left it on 2026-11-08].
 %
 % ⚠ THE RE-PIN ALSO SHORTENED THE REACH, AND WHAT THAT COSTS §1.-81 IS NOT SETTLED HERE.
 % MEASURED at §1.-81 on the converged T=80 path: every one of the ten PE states is dragged
@@ -61,8 +61,8 @@ function [pes, tbl] = pf_termpe(binfo, Y, mlP, Tn, mode)
 % across the ten hosts), so the mis-specification is real and visible inside the window, not
 % confined to the last few quarters. THAT MEASUREMENT WAS SOUND AT ITS VINTAGE and is not
 % touched. What changed is the OTHER half of the argument: at [4.26, 14.15] q an error at T
-% still carried into the middle of the window, and at [0.962, 9.695] q it carries much less (the slowest host keeps
-% about a quarter of it 20 quarters back; ROW SP.L1 -- it was 15.64 % at the [0.871, 7.471] q band).
+% still carried into the middle of the window, and at [1.839, 13.682] q it carries less (the slowest host keeps
+% about a third of it 20 quarters back; it was about a quarter at the [0.962, 9.695] q band before review rows 3.4 and 1.5; ROW SP.L1 -- it was 15.64 % at the [0.871, 7.471] q band).
 % ⛔ AND "REACH" HERE IS ONLY THE RECURSION'S OWN EIGENVALUE (1-ec)*beta — a PE error also
 % reaches the window through the LEVEL equations the host feeds, which this arithmetic cannot
 % see. So how far inside the window an error of §1.-81's SIZE is actually visible under the

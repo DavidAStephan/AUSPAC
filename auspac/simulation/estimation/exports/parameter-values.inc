@@ -1,4 +1,4 @@
-au_ecm_pac_x = 0.3749;
+au_ecm_pac_x = 0.04992133059313102;
 au_ecm_xag = 0.1017583880527578;
 au_ecm_xres = 0.722188706944317;
 au_exp_tar_const = 2.984410120841413;
@@ -15,8 +15,9 @@ au_psi_qm = 0;
 au_psi_qm_wd = 0.1987;
 au_rho_qm = 0.6352;
 au_w_x_res = 0.515788;
-au_x_fx = 0.1;
-au_x_pac_L1 = 0.0979;
+au_x_do = 0.2615788537058418;
+au_x_fx = 0;
+au_x_pac_L1 = -0.2158172063552648;
 au_x_us = 0.022;
 au_xag_a = 0.3750805178480579;
 au_xag_const = -0.7367086310604588;

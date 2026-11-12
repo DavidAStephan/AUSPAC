@@ -141,7 +141,8 @@ if ~isempty(iuref)
     idr = find(strcmp(M_.exo_names, 'X_AU_YGAPREF'), 1);   % ROW N4.3: was X_AU_DEMREF
     if ~isempty(idr)
         % X_AU_YGAPREF is read CONTEMPORANEOUSLY against AU_Y_GAP(-1): column t carries the reference at t-1 (t=1: the launch value).
-        idm0 = find(strcmp(M_.endo_names, 'AU_Y_GAP'), 1); d0 = oo.endo_simul(idm0, a.mlP);
+        lrefnm = 'AU_Y_GAP'; ilrm = find(strcmp(M_.param_names, 'au_l_ref_m'), 1); if ~isempty(ilrm) && M_.params(ilrm) == 1, lrefnm = 'AU_YHAT_NM_DEM'; end   % REVIEW ROW 3.1 (register §1.-1169)
+        idm0 = find(strcmp(M_.endo_names, lrefnm), 1); d0 = oo.endo_simul(idm0, a.mlP);
         ilrt = find(strcmp(M_.param_names, 'au_l_ref_t'), 1); lrt = 0; if ~isempty(ilrt), lrt = M_.params(ilrt); end   % R375 (register §1.-1070)
         if lrt == 2   % the gapt target: column t = ref_t - rho*ref_(t-1), ref_0 = the launch value
             rho_lh = M_.params(strcmp(M_.param_names, 'au_l_hat_rho')); rl = a.uref(1:Tn,2) - rho_lh*[d0; a.uref(1:Tn-1,2)];

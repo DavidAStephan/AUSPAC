@@ -1159,7 +1159,7 @@ nqm = 0;
 for t = i1qm:numel(Bq)
     if okqm(t)
         piqm(t) = port_pqm.au_pqm_rho*piqm(t-1) ...
-                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + m9_ra(t)   - m9_ra(t-1) + 100*eps_id(t)) ...
+                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + m9_ra(t)   - m9_ra(t-1)) ...   % REVIEW ROW 1.1: dAU_PCOM_L once (dpcom_f IS it on history)
                 + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + m9_ra(t-1) - m9_ra(t-2)) ...
                 - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1));   % ROW PM0 (register 1.-573)
         pqml(t) = pqml(t-1) + piqm(t);
@@ -1179,7 +1179,7 @@ for t = i1qm:numel(Bq)
     if okqm(t)
         assert(isfinite(h2b_m(t)), 'prices ROW SP.H2b: the mining VA deflator is missing at %s, inside the law''s evaluable range', char(dbase.dates(t)));
         h2b_res_qm(t) = h2b_m(t) - (port_pqm.au_pqm_rho*piqm(t-1) ...
-                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + m9_ra(t)   - m9_ra(t-1) + 100*eps_id(t)) ...
+                + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + m9_ra(t)   - m9_ra(t-1)) ...   % REVIEW ROW 1.1: dAU_PCOM_L once (dpcom_f IS it on history)
                 + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + m9_ra(t-1) - m9_ra(t-2)) ...
                 - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1)));
         piqm(t) = h2b_m(t); pqml(t) = pqml(t-1) + piqm(t);
@@ -1198,7 +1198,7 @@ mq1 = nan(size(Bq));
 for t = 3:numel(Bq)
     if isfinite(piqm(t)) && isfinite(piqm(t-1)) && okqm(t)
         mq1(t) = piqm(t) - ( port_pqm.au_pqm_rho*piqm(t-1) ...
-               + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + m9_ra(t)   - m9_ra(t-1) + 100*eps_id(t)) ...
+               + port_pqm.au_pqm_alpha0*(100*dpcom_f(t)   + m9_ra(t)   - m9_ra(t-1)) ...   % REVIEW ROW 1.1: dAU_PCOM_L once (dpcom_f IS it on history)
                + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + m9_ra(t-1) - m9_ra(t-2)) ...
                - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1)) ) - h2b_res_qm(t);   % ROW PM0 (register 1.-573); ROW SP.H2b: + its residual
     end
@@ -2230,8 +2230,13 @@ xe_T = auspac_cut(readtable(fullfile('..', '..', 'data', 'export_prices_by_type_
 xe_k = str2double(extractBefore(xe_T.date, 'Q'))*4 + str2double(extractAfter(xe_T.date, 'Q')) - 1;
 xe_lv = @(col) arrayfun(@(k) h2a_pick(xe_T.(col), xe_k, k), h2a_kr);
 xe_g = @(nm) dbase.(nm).data;
-xe_rw = 100*log(xe_g('AU_PQ')) + xe_g('AU_S_GAP') + xe_g('AU_S_BAR') + 100*xe_g('AU_XUSD_W');
 xe_q = xe_g('AU_P_QNM_L');
+% ⭐ ROW XP (register §1.-1169; reviews A8 / N1): the conversion price is the market VA price level plus the launch constant au_xd_lvl (the M9b idiom),
+% not the CPI level, whose permanent shift against the VA price after an anchor shock (cpi_rel_va, §1.-558) these drivers made a real export-price gain.
+xp_w = 100*log(xe_g('AU_PQ')) - xe_q; xp_iL = find(isfinite(xp_w), 1, 'last'); xp_lvl = xp_w(xp_iL);
+set_param_value('au_xd_lvl', xp_lvl);
+fprintf('prices ROW XP: au_xd_lvl = %+.4f (100 log CPI - AU_P_QNM_L at %s); the wedge 40 / 80 quarters earlier %+.4f / %+.4f\n', xp_lvl, char(dbase.dates(xp_iL)), xp_w(xp_iL-40), xp_w(xp_iL-80));
+xe_rw = xe_q + xp_lvl + xe_g('AU_S_GAP') + xe_g('AU_S_BAR') + 100*xe_g('AU_XUSD_W');   % [superseded, ROW XP] 100*log(AU_PQ) + ...
 xe_drv = struct('BULK', 100*(xe_g('AU_PCOM_L') + xe_g('AU_PBULK_W')) + xe_rw, 'COM', 100*xe_g('AU_PCOM_L') + xe_rw, ...
                 'FARM', xe_g('AU_P_FARM_USD_L') + xe_rw, 'PCM', xe_q + xe_g('AU_PCM_AUD_L') - xe_g('AU_PQ_NM_CYC'));
 for xe_c = fieldnames(xe_drv)', dbase.(['AU_P_' xe_c{1} '_XD_L']) = dseries(xe_drv.(xe_c{1}), dbase.dates(1), ['AU_P_' xe_c{1} '_XD_L']); end
@@ -2436,13 +2441,13 @@ xd_k = str2double(extractBefore(xd_T.date, 'Q'))*4 + str2double(extractAfter(xd_
 xd_lv = @(col) arrayfun(@(k) h2a_pick(xd_T.(col), xd_k, k), h2a_kr);
 % the A$ drivers, ABSOLUTE 100 log levels (prices.mod's four identities, the same series): 100 log CPI + the REAL A$ price (the model's SP.H5/R368
 % conversion; on history exactly 100 log of the nominal A$ price), and the competitor price as the market VA price plus PCM relative to it
-xd_rw = 100*log(df_g('AU_PQ')) + df_g('AU_S_GAP') + df_g('AU_S_BAR') + 100*df_g('AU_XUSD_W');   % PERCENT + 100 x FRACTION, the bridges visible
+xd_rw = df_qnm + xp_lvl + df_g('AU_S_GAP') + df_g('AU_S_BAR') + 100*df_g('AU_XUSD_W');   % ROW XP (register §1.-1169): the VA price level + au_xd_lvl; [superseded] 100*log(df_g('AU_PQ')) + ...   % PERCENT + 100 x FRACTION, the bridges visible
 xd_drv = struct('BULK', 100*(df_g('AU_PCOM_L') + df_g('AU_PBULK_W')) + xd_rw, ...
                 'COM',  100*df_g('AU_PCOM_L') + xd_rw, ...
                 'FARM', df_g('AU_P_FARM_USD_L') + xd_rw, ...
                 'PCM',  df_qnm + df_g('AU_PCM_AUD_L') - df_g('AU_PQ_NM_CYC'));
 % CONTROL XD-C0: the A$ all-items commodity driver IS 100 log of the A$ index on history (AU_PCOM_AUD_L's identity, SP.H5/R368), to 1e-9
-xd_c0 = xd_drv.COM - 100*(df_g('AU_PCOM_AUD_L') + log(df_g('AU_PQ'))); xd_c0 = xd_c0(isfinite(xd_c0));
+xd_c0 = xd_drv.COM - 100*df_g('AU_PCOM_AUD_L') - df_qnm - xp_lvl; xd_c0 = xd_c0(isfinite(xd_c0));   % ROW XP: the REAL A$ index plus the conversion price; [superseded] ... + log(df_g('AU_PQ'))
 assert(~isempty(xd_c0) && max(abs(xd_c0)) < 1e-9, 'prices PROGRAMME XD (XD-C0): the A$ commodity driver is not the A$ index on history (max %.3e)', max(abs(xd_c0)));
 for xd_c = fieldnames(xd_drv)'
     dbase.(['AU_P_' xd_c{1} '_XD_L']) = dseries(xd_drv.(xd_c{1}), dbase.dates(1), ['AU_P_' xd_c{1} '_XD_L']);
