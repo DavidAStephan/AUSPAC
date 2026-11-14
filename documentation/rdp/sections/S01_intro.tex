@@ -33,11 +33,12 @@ adjustment toward those targets, closed by an explicit expectations layer whose 
 feed each forward-looking behavioural equation.  Theory targets are imposed, a coefficient is
 adopted from an Australian estimate only when its $t$-statistic reaches 1.96, and otherwise the
 feature reference's value is carried and the Australian estimate is printed against it as an
-anchor test; the error-correction speeds are carried from the reference except the dwelling host's, estimated, and two calibrated inside their Australian intervals,
+anchor test; error-correction speeds that the Australian data do not identify are carried from
+the reference or calibrated, each disclosed with the test against the value it replaces,
 and the growth-neutrality corrections are minted by Dynare's PAC machinery.  Block samples run
 from 1995Q1 (the PAC hosts from 1996Q2) to 2026Q2.  The model of record is simulated in levels
-from the data without a steady state, and compiles to 537 endogenous variables (443 declared),
-211 exogenous variables and 823 parameters.
+from the data without a steady state, and compiles to 543 endogenous variables (447 declared),
+213 exogenous variables and 813 parameters.
 
 \subsection{The FR-BDF/ECB-MC lineage and where AUSPAC departs}
 \label{sec:intro_lineage}
@@ -156,16 +157,25 @@ block file estimated on Australian national accounts data from 1995Q1 (the PAC h
 PAC machinery, imposed rather than tested, as in FR-BDF and ECB-BASE (Appendix~\ref{app:pac}).
 A coefficient is adopted from an Australian estimate only when its $t$-statistic reaches 1.96;
 otherwise the feature reference's value is carried and the native estimate is printed against it
-as an anchor test.  The error-correction speeds of all six hosts are carried, and none is identified
-on Australian data in this form: the data reject four, do not distinguish non-mining investment's,
-and cannot test consumption's (Section~\ref{sec:dd_expectations}).  The wage
-Phillips curve takes ECB-MC's slack form on the lagged unemployment gap, with an own lag
-(\texttt{au\_w\_pac\_L1}) of $0.526$ estimated on 1995Q1--2026Q2 ($t = 6.53$) and a ported slope of about
-$0.058$ per cent per quarter per percentage point of the unemployment gap.  The policy rule is a
+as an anchor test.  No host's error-correction speed is identified on Australian data in this
+form: consumption's is carried from the reference, dwelling investment's lies inside its
+Australian likelihood interval, and those of business investment, mining investment, market hours
+and the value-added price are calibrated and disclosed with the native estimates beside them
+(Section~\ref{sec:dd_expectations}).  The wage
+Phillips curve takes ECB-MC's slack form on the lagged unemployment gap, with a calibrated own lag
+(\texttt{au\_w\_pac\_L1}) and a ported slope of about
+$0.058$ per cent per quarter per percentage point of the unemployment gap; the wage carries no
+real-wage level correction, because the real-wage relation is enforced once, on the price side,
+where the value-added price is a markup over trend unit labour cost as in FR-BDF.  Re-estimated in
+the form the model simulates, the slope is larger but short of the adoption threshold, so the
+ported value is kept.  The policy rule is a
 partial-adjustment rule on the lagged inflation and unemployment gaps whose smoothing ($0.92$) is calibrated
 and whose inflation weight ($0.086$) keeps the long-run inflation response ($1.08$) estimated on Australian data, conditional on an unemployment
 weight ($-0.0273$) carried from the reference and calibrated, in the spirit of the RBA's
-documented unemployment-gap reaction \citep{cusbert2018martin}.
+documented unemployment-gap reaction \citep{cusbert2018martin}.  Estimated without the quarters at
+the effective lower bound, the smoothing's confidence interval contains the calibrated value, and
+shipping that estimate moved the consumption trough after a tightening several years later, so the
+calibration is kept.
 
 \textbf{Third, three expectation regimes.}  The backward joint model is the forecasting and
 scenario regime (R0): every expectation is a fixed linear combination of lagged belief-VAR
@@ -180,10 +190,14 @@ their own no-shock paths; no determinacy claim is made for them.  Under a one-qu
 HY (quarter 7): the forward regimes deepen transmission, consistent with the forward ten-year
 yield in the user cost (Section~\ref{sec:properties}).
 
-\textbf{Fourth, a commodity trend/cycle decomposition.}  Beyond the stationary cyclical real
-exchange rate gap $s^{gap}$ (a modified uncovered interest parity process with a
-commodity-currency leg and a net-foreign-asset stabiliser), AUSPAC carries a permanent RER
-trend $\bar{s}$ that reads the commodity-price trend.  A permanent 10 per cent rise in the
+\textbf{Fourth, a commodity trend/cycle decomposition.}  The total real exchange rate
+error-corrects, in the form of the RBA's exchange-rate equations, toward a permanent equilibrium
+$\bar{s}$ that reads the commodity-price trend, world demand relative to home effective labour,
+and public absorption; the stationary cyclical gap $s^{gap}$ carries an uncovered-interest-parity
+present value, a commodity-currency leg, a momentum term and a net-foreign-asset stabiliser.  The
+foreign owners' share of mining income is paid out of the commodity export receipts, and net
+foreign assets accumulate the nominal trade balance, so a permanent commodity windfall does not
+run down the external position.  A permanent 10 per cent rise in the
 commodity-price trend raises GDP by about 0.83 per cent in R0 (0.78 in MCE, 0.76 in HY), roughly
 two and a half times the class band, and leaves an output gap of about $+0.35$ per cent at quarter 200, read as
 an upper bound (disclosure 4).  The real exchange rate appreciates about 2.1--2.5 per cent in the

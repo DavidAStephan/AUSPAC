@@ -1,5 +1,5 @@
 au_alpha_ph_hd = 0.1408904278021261;
-au_alpha_ph_r = -0.8253;
+au_alpha_ph_r = -0.1360440740202348;
 au_alpha_ph_y = 0;
 au_dwl_scale = 1;
 au_dwl_tar_const = -5.267346620360728;

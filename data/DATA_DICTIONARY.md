@@ -198,7 +198,8 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `household_bs_q.csv` | `build_household_bs_q.py` | `fiscal.m` |
 | `household_nw_q.csv` | `build_household_nw_q.py` | `fiscal.m` |
 | `housing_turnover_q.csv` | `build_housing_turnover_q.py` | `fiscal.m` |
-| `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `build_sector_layer.m`, `iad_weights.m`, `io_content_weights.m`, `nmk_io_contents.m`, `prices.m` +2 |
+| `io_bridge_coefficients.csv` | `build_io_bridge.m`, `build_io_division_rows.m` | `apply_review_rows.m`, `build_sector_layer.m`, `iad_weights.m`, `io_content_weights.m`, `nmk_io_contents.m` +3 |
+| `io_division_rows.csv` | `build_io_division_rows.m` | `prices.m` |
 | `labour_macro_series.csv` | `build_labour_macro_series.py` (row DB7.5) | `build_dbase.m` |
 | `lfs_employee_shares_by_sector_q.csv` | `build_lfs_employee_shares_q.py` | `emp_division_shares.m` |
 | `manual_data_quarterly.csv` | hand file (procedure step 4); `us_ygap` by `build_us_ygap.py` (row DB7.5) | `auspac_min_obs.m`, `build_dbase.m`, `financial.m` |

@@ -100,6 +100,9 @@ GUARDS=(
                              #    were calibrated on. A calibration made on a DIFFERENT model still runs -- a differenced experiment
                              #    does not care -- but the unconditional solve then closes only approximately and nothing else says so.
   check_io_account           # IOA ⭐ ADDED 2026-11-01 (ROW IOC1, R397, register §1.-1101): the exact market account; AU_Q_NM is proved, not a plug
+                             #    ⭐ 2026-11-13 (programme CO, ROW CO7): + the in-transit farm stock term IVS and S6 (au_ags_cx = the account's own farm export content).
+  check_ca_account           # CA ⭐ ADDED 2026-11-13 (programme CO, ROW CO8.E1 / spec E5): the external-account identity -- net foreign assets = trade balance + owners' income
+                             #    + interest + valuation, levels on every path and deviations from the nominal layer, from auspac/probes/ca_account_dump.csv (run_sector_probe.sh).
   check_relative_prices      # RP ⭐ ADDED 2026-11-06 (ROW M3b, R416, register §1.-1142/-1143): the sector relative prices' LR rows (dwellings,
                              #    non-market, mining against the market price, full levels) as a DISCLOSURE RATCHET on relprice_pin.txt: a row that
                              #    grows past its pin by more than max(0.05 pp, 10 %), or goes missing, fails. Not a neutrality wall: relative

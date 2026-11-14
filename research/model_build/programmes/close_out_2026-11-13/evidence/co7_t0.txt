@@ -1,0 +1,118 @@
+CO7 Tier 0 (CO7_SPEC.md section 4). 208 quarters 1974-Q3..2026-Q2; bundle (x_ag_cvm_sa) from 1985-Q3.
+model-sha1 stamp: model_facts: FRESH  mod_sha1=a10fb0a316cfc105667be443bd15b695ed10731d  generated=2026-11-13T08:39:08  head=ebdbbf1
+
+(1) CONTROL: the farm-held first-year share must be -0.008 +- 0.001 (FS2-B2), 197 obs
+    farm-held inventories, LP share h0 +0.1014, h0..3 -0.0078, h0..7 -0.0009
+    control reproduces FS2-B2 (-0.008): PASS
+
+(a) local projections: where a harvest goes. Share = coef(num on e)/coef(dQ on e); t = NW(4) t of the numerator coef
+  farm-held inv h0 share                                           0.1014   spec     0.101   ok
+  farm-held inv h0 t                                               2.0158   spec      2.02   ok
+  farm-held inv h0..3 share                                       -0.0078   spec    -0.008   ok
+  farm-held inv h0..7 share                                       -0.0009   spec    -0.001   ok
+  non-farm inv h0 share                                            0.4607   spec     0.461   ok
+  non-farm inv h0 t                                                2.0863   spec      2.09   ok
+  non-farm inv h0..3 share                                         0.3263   spec     0.326   ok
+  non-farm inv h0..3 t                                             1.9850   spec      1.99   ok
+  non-farm inv h0..7 share                                         0.3447   spec     0.345   ok
+  non-farm inv h0..7 t                                             1.3881   spec      1.39   ok
+  total inv h0 share                                               0.5622   spec     0.562   ok
+  total inv h0 t                                                   2.4931   spec      2.49   ok
+  total inv h0..3 share                                            0.3186   spec     0.319   ok
+  total inv h0..3 t                                                1.8154   spec      1.82   ok
+  total inv h0..7 share                                            0.3438   spec     0.344   ok
+  total inv h0..7 t                                                1.3619   spec      1.36   ok
+  farm export bundle (n155) h0 share                               0.2371   spec     0.237   ok
+  farm export bundle (n155) h0 t                                   2.8465   spec      2.85   ok
+  farm export bundle (n155) h0..3 share                            0.5829   spec     0.583   ok
+  farm export bundle (n155) h0..3 t                                4.0497   spec      4.05   ok
+  farm export bundle (n155) h0..7 share                            0.6864   spec     0.686   ok
+  farm export bundle (n155) h0..7 t                                3.4427   spec      3.44   ok
+  total exports h0 share                                           0.8166   spec     0.817   ok
+  total exports h0 t                                               2.2100   spec      2.21   ok
+  total exports h0..3 share                                        1.1024   spec     1.102   ok
+  total exports h0..7 share                                        1.7761   spec     1.776   ok
+  total exports h0..7 t                                            2.4076   spec      2.41   ok
+  imports h0 share                                                 0.5207   spec     0.521   ok
+  imports h0 t                                                     1.2663   spec      1.27   ok
+  imports h0..3 share                                              0.6909   spec     0.691   ok
+  imports h0..7 share                                              1.1876   spec     1.188   ok
+  imports h0..7 t                                                  1.0926   spec      1.09   ok
+  GDP h0 share                                                     1.8477   spec     1.848   ok
+  GDP h0 t                                                         2.5103   spec      2.51   ok
+  GDP h0..3 share                                                  2.6764   spec     2.676   ok
+  GDP h0..7 share                                                  3.6082   spec     3.608   ok
+  market VA h0 share                                               1.1304   spec     1.130   ok
+  market VA h0 t                                                   2.1124   spec      2.11   ok
+  market VA h0..3 share                                            1.9066   spec     1.907   ok
+  market VA h0..7 share                                            2.5900   spec     2.590   ok
+
+    robustness: total-inventory h0 share with controls (non-farm GDP growth, contemporaneous and lagged, plus two GDP growth lags)
+  total inv h0 share, controls, full sample                        0.5622   spec     0.562   ok
+  total inv h0 t, controls, full sample                            2.3335   spec      2.33   ok
+  total inv h0 share, 1986Q3+, no controls                         0.6355   spec     0.635   ok
+  total inv h0 t, 1986Q3+, no controls                             2.3798   spec      2.38   ok
+  total inv h0 share, 1986Q3+, controls                            0.6997   spec     0.700   ok
+  total inv h0 t, 1986Q3+, controls                                2.3343   spec      2.33   ok
+  GDP per $ h0 controlled, full sample                             0.9387   spec      0.94   ok
+  GDP per $ h0 controlled t, full sample                           3.0071   spec       3.0   ok
+  GDP per $ h0 controlled, 1986Q3+                                 1.0283   spec      1.03   ok
+  GDP per $ h0 controlled t, 1986Q3+                               5.4504   spec       5.5   ok
+
+(c) the calibration au_ags_cx = xiA * ag_xag * (1 - au_tlsp_x)/(1 - tax_xag), the construction of Check IOA S6 (check_io_account.py)
+    live dump io_account_dump.csv: model_md5 fa7f70ecd673 (live joint fa7f70ecd673, FRESH); base Q1 farm launch ratio xiA = 1.042948
+    ag_xag 0.489347, au_tlsp_x 0.012926, tax_xag 0.022667, basis 1.009967
+    cx on the LIVE dump              = 0.515450
+    cx on io_account_report.txt:3    = 0.545179   (the report is dated 2026-11-04, farm ratio 1.1031: the spec's 1.1031 is this stale vintage)
+  au_ags_cx from the spec's construction (report ratio 1.1031)       0.5452   spec    0.5452   ok
+    ==> the LIVE dump gives 0.5155, not the spec's 0.5452: Check IOA S6 asserts the live value, so the live value is the one to ship.
+
+(b) stock-law fit, cx of the spec's vintage (xiA 1.1031): cx = 0.545179, bundle sample n=155, S_h = (1-d) S_{h-1} + om U_h, h = 0..8, diagonal weights 1/se(S_h)^2 (the spec 4.1 construction)
+  free om                                                          0.5791   spec      0.58   ok
+  free delta                                                       0.0727   spec      0.07   ok
+  free chi2                                                        1.3619   spec      1.36   ok
+  om=1 imposed: delta                                              0.4531   spec     0.455   MISMATCH  (continuous minimiser; the spec prints "about 0.455")
+  om=1 imposed: chi2                                               4.1099   spec      4.11   ok
+  om=1 test: delta chi2 (free - imposed)                           2.7480   spec      2.75   ok
+  impact S0/U0                                                     0.7413   spec     0.741   ok
+  impact se (se(S0)/U0)                                            0.3028   spec     0.303   ok
+  impact t vs 1                                                   -0.8543   spec     -0.85   ok
+  profile 95% set for delta | om=1, lower                          0.1565   spec      0.16   ok
+  profile 95% set for delta | om=1, upper                          1.0000   spec       1.0   ok
+  delta = 0 rejected: delta chi2                                  16.9341   spec      16.9   ok
+  on dQ instead of U: om=1 delta chi2                              3.4491   spec      3.45   ok
+    note: on a 0.005 grid the om=1 minimum is delta = 0.455 (continuous minimum 0.45309); chi2 is flat to 1e-3 between them.
+
+(b) stock-law fit, cx of the LIVE dump: cx = 0.515450, bundle sample n=155, S_h = (1-d) S_{h-1} + om U_h, h = 0..8, diagonal weights 1/se(S_h)^2 (the spec 4.1 construction)
+    free: om 0.5724 delta 0.0792 chi2 1.3866 | om=1: delta 0.4805 chi2 4.1840 | delta chi2 2.7974 | S0/U0 0.7354 (se 0.3004, t vs 1 -0.88) | profile set [0.173, 1.000] | delta=0: delta chi2 18.74
+
+(4.2) steps 2-5 with the LIVE cx: moving-block bootstrap (block 8, 2000 draws, AR(2) re-estimated in each draw), distance-metric test of om=1,
+      profile delta | om=1 with its bootstrap 95% interval; robustness (ii) 1986Q3+ and (iii) the non-farm accelerator netted out of S_h.
+    bootstrap draws used: 2000 of 2000
+    bundle sample, un-netted: bootstrap covariance cond 2.98e+03: full inverse used
+    bundle sample, un-netted           free om 0.9350 d 0.6252 chi2 14.785 | om=1: d 0.6247 chi2 14.891 | distance-metric stat 0.106 vs chi2(1) 3.841, p 0.745 | boot 95% d|om=1 [0.129, 0.907] | profile set [0.305, 0.889]
+    bundle sample, accelerator NETTED: bootstrap covariance cond 1.53e+03: full inverse used
+    bundle sample, accelerator NETTED  free om 0.9214 d 0.8076 chi2 16.995 | om=1: d 0.8063 chi2 17.123 | distance-metric stat 0.128 vs chi2(1) 3.841, p 0.720 | boot 95% d|om=1 [0.538, 1.000] | profile set [0.516, 1.000]
+    1986Q3+ sample, un-netted          (diag boot weights) free om 0.5658 d 0.0802 chi2 1.478 | om=1: d 0.4914 chi2 4.666 | delta chi2 3.187
+    accelerator netted out of S_h (estimator anchors lambda 0.2553, psi 0.1978; LP gap path of 100*hp(log GDP); GDP mean 421209 $m): S_h  5845 8292 7550 7826 9825 16722 19830 20254 15670
+                                                                                                              accel 0 271 1534 2667 2274 2678 2529 2925 3690
+    [implementation choice, underdetermined in the spec: the accelerator is x_h = (1-lam) x_{h-1} + psi*g_{h-1}, g_h the LP coefficient of the HP gap of log GDP at t+h on e_t, in $ via mean GDP/100.]
+
+ADOPTION RULE (fixed in the spec): (A) om=1 not rejected at 5%: PASS (netted statistic 0.128; un-netted 0.106).  (B) netted delta|om=1 bootstrap 95% interval [0.538, 1.000] excludes 0 and lies in (0, 1]: PASS.
+
+(6) cumulative LP, export-$ or import-$ per $ of farm VA (Sum_j (level_{t+j} - level_{t-1}) / Sum_j dQ), h = 0..8 (the read section 1.-1150 asked for)
+    farm export bundle   +0.237(t+2.8) +0.394(t+3.5) +0.500(t+3.8) +0.583(t+4.0) +0.614(t+4.1) +0.641(t+3.9) +0.664(t+3.6) +0.686(t+3.4) +0.714(t+3.4)
+    total exports        +0.817(t+2.2) +0.893(t+2.0) +1.035(t+2.2) +1.102(t+2.3) +1.237(t+2.4) +1.381(t+2.3) +1.564(t+2.3) +1.776(t+2.4) +1.943(t+2.4)
+    imports              +0.521(t+1.3) +0.587(t+1.2) +0.658(t+1.2) +0.691(t+1.2) +0.716(t+1.1) +0.888(t+1.1) +1.035(t+1.1) +1.188(t+1.1) +1.243(t+1.1)
+
+RESULT: diagonal-weight om=1 fit (the spec 4.1 construction): delta = 0.480509 at the LIVE cx 0.515450, 0.453093 at the spec-vintage cx 0.545179 (spec "about 0.455").
+The strict spec 4.2 step-5 adoption value (bootstrap-weighted, accelerator netted, live cx) is 0.806286, far from 0.455: see the report; it is NOT the DELTA line below.
+Lines below: CX = Check IOA S6 value on the live dump; DELTA = diagonal-weight delta | om=1 at that cx (the spec 4.1 construction the bars of section 5 use).
+CO7 CX_SPECVINTAGE 0.545179
+CO7 DELTA_SPECVINTAGE 0.453093
+CO7 DELTA_ADOPTION 0.806286
+CO7 CX 0.515450
+CO7 DELTA 0.480509
+CO7 T0: MISMATCH
+  - au_ags_cx on the live Check IOA dump is 0.515450 (xiA 1.0429), not the spec's 0.5452 (xiA 1.1031 is from the Nov-4 report, before later rows)
+  - om=1 imposed: delta: got 0.4531, spec 0.455 (continuous minimiser; the spec prints "about 0.455")

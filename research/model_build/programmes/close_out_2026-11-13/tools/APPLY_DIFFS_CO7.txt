@@ -1,0 +1,66 @@
+--- auspac/model/apply_review_rows.m	2026-11-13 00:58:08
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/tmp.bbi6r3iir9/R7/auspac/model/apply_review_rows.m	2026-11-13 07:29:16
+@@ -199,6 +199,26 @@
+ n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_kd_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_kd_on not declared');
+ n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_KDREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_KDREF not declared');
+ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_kd_on = 1;   // REVIEW ROW KD: the market VA price target reads capital deepening, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_kd_on not assigned');
++% ---- ROW CO7 (programme CO, register 1.-NNNN; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
++% host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
++% harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
++% the ABS data it sits in TOTAL inventories on impact -- 0.56 per $ (t 2.49), mostly NON-FARM (0.46; farm-held 0.10), which FS2 did not
++% read (farm-held only). AU_S_AGS is that in-transit stock: farm output less the farm VA content of farm exports (au_ags_cx, Check IOA's
++% alpha_xag), net of its reference ratio scaled by trend efficiency, drawn down at au_ags_d; its change AU_IV_AGS enters inventories.
++% Farm exports do NOT read it (FS2: the stock term is wrong-signed). Gap form (X_AU_AGSREF: the realised ratio on history; the
++% all-terms-off no-shock path on the projection; gate au_ags_on), so no history, estimate or no-shock path moves.
++cx_co7 = 0.5452; d_co7 = 0.455;   % cx_co7: Check IOA alpha_xag on the live dump (CO7 spec 3.1); d_co7: tools/co7_t0.py (evidence/co7_t0.txt)
++aco7 = 'AU_IV_L =  AU_IV_STOCK*exp(AU_YSTAR_L)-AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1))+AU_BUF_M+AU_IV_FARM;';
++assert(numel(strfind(txt, aco7)) == 1, 'apply_review_rows ROW CO7: the AU_IV_L equation');
++txt = strrep(txt, aco7, ['AU_IV_L =  AU_IV_STOCK*exp(AU_YSTAR_L)-AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1))+AU_BUF_M+AU_IV_FARM+AU_IV_AGS;' newline newline ...
++      sprintf('\t[blockname='''',name=''AU_S_AGS'']') newline sprintf('\tAU_S_AGS =  (1-au_ags_d)*AU_S_AGS(-1)+au_ags_on*(AU_Q_AG-au_ags_cx*AU_X_AG-exp(AU_ELS_L)*X_AU_AGSREF);') newline newline ...
++      sprintf('\t[blockname='''',name=''AU_IV_AGS'']') newline sprintf('\tAU_IV_AGS =  AU_S_AGS-AU_S_AGS(-1);')]);
++n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_S_AGS\n\tAU_IV_AGS\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_S_AGS / AU_IV_AGS not declared');
++n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ags_on\n\tau_ags_d\n\tau_ags_cx\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ags_* not declared');
++n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_AGSREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_AGSREF not declared');
++n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_ags_on = 1;   // REVIEW ROW CO7: the unshipped harvest goes to an in-transit stock, gap form (auspac_baseline sets 0 for one no-shock pass)\n') ...
++      sprintf('au_ags_d = %.16g;   // REVIEW ROW CO7: the stock''s draw-down speed, ESTIMATED with omega = 1 imposed (tools/co7_t0.py)\n', d_co7) ...
++      sprintf('au_ags_cx = %.16g;   // REVIEW ROW CO7: farm VA per $ of farm exports = Check IOA alpha_xag (asserted there, S6)\n', cx_co7) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ags_* not assigned');
+ if nargin >= 2 && ~isempty(root)
+     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
+     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
+@@ -215,9 +235,13 @@
+     tbx = db.AU_TBN_GDP.data - db.AU_TB_GAP.data; tbg = db.AU_TB_GAP.data; tbx(~isfinite(tbx)) = 0;   % REVIEW ROW TB: AU_TB_EFF equals AU_TB_GAP on history
+     db.AU_TB_EFF = dseries(tbg, db.dates(1), 'AU_TB_EFF'); db.X_AU_TBNREF = dseries(tbx, db.dates(1), 'X_AU_TBNREF');
+     fprintf('apply_review_rows ROWS 4.1/BW/KD/TB: reference histories written (bulk wedge last %.4f, capital deepening last %.4f, trade-balance difference last %.4f)\n', bwx(end), kdx(end), tbx(end));
++    assert(all(ismember({'AU_Q_AG', 'AU_X_AG', 'AU_ELS_L'}, db.name)), 'apply_review_rows ROW CO7: dbase_updated lacks AU_Q_AG, AU_X_AG or AU_ELS_L');
++    agx = (db.AU_Q_AG.data - cx_co7*db.AU_X_AG.data) ./ exp(db.AU_ELS_L.data); agx(~isfinite(agx)) = 0;   % REVIEW ROW CO7: the realised ratio, so the stock is zero on history
++    db.AU_S_AGS = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_S_AGS'); db.AU_IV_AGS = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_IV_AGS');
++    db.X_AU_AGSREF = dseries(agx, db.dates(1), 'X_AU_AGSREF'); fprintf('apply_review_rows ROW CO7: X_AU_AGSREF history written (last %.6f)\n', agx(end));
+     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
+     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));
+ end
+ fid = fopen(modpath, 'w'); assert(fid > 0, 'apply_review_rows: cannot write %s', modpath); fwrite(fid, txt); fclose(fid);
+-fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB and KD applied\n', modpath);
++fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB and KD, CO7 applied\n', modpath);
+ end
+--- auspac/parity/auspac_baseline.m	2026-11-12 22:59:57
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/tmp.bbi6r3iir9/R7/auspac/parity/auspac_baseline.m	2026-11-13 07:29:16
+@@ -1119,6 +1119,7 @@
+     jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
+     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
+     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
++    jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
+     jyp = find(strcmp(exon, 'X_AU_YHPREF'), 1); if ~isempty(jyp), X0(:, jyp) = 0; end   % REVIEW ROW 2.3: the income ratio is a gap on the projection, so its reference there is zero
+     if any(strcmp(M_.param_names, 'au_yp_on')), gnm{end+1} = 'au_yp_on'; end   % REVIEW ROW 2.3 (register 1.-1172): the permanent-income term is off on the reference pass, as the income-ratio gap it reads is
+     ign = zeros(1, numel(gnm));
+@@ -1157,6 +1158,11 @@
+         if ~isempty(jkd)   % REVIEW ROW KD (register 1.-1173): potential output per efficiency unit of labour, the same quarter
+             kq = sref.AU_YSTAR_L.data - sref.AU_ELS_L.data; X0(:, jkd) = kq(ilast + (1:T));
+             fprintf('auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkd), T, X0(T, jkd));
++        end
++        if ~isempty(jag)   % REVIEW ROW CO7: farm output less the farm content of farm exports, over trend efficiency, the same quarter
++            cxa = M_.params(strcmp(M_.param_names, 'au_ags_cx')); assert(numel(cxa) == 1, 'auspac_baseline ROW CO7: au_ags_cx not found');
++            aq = (sref.AU_Q_AG.data - cxa*sref.AU_X_AG.data) ./ exp(sref.AU_ELS_L.data); X0(:, jag) = aq(ilast + (1:T));
++            fprintf('auspac_baseline REVIEW ROW CO7: X_AU_AGSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jag), T, X0(T, jag));
+         end
+         if ~isempty(jgn), gq = sref.AU_NMK_XS.data; X0(:, jgn) = gq(ilast + (0:T-1)); end   % REVIEW ROW GN: the smoothed non-market output of quarter t-1
+         if ~isempty(jgm)   % REVIEW ROW GM

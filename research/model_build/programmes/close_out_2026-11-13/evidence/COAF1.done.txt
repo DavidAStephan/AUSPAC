@@ -1,0 +1,293 @@
+== COAF1 TOKENS ==
+BATTERY KEY 2f4ba775a6e66929dbd00177a155f6d9a9af00c3 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/COAF1.keyfiles)
+blocks/consumption_block_report.txt      [11-13 06:57] CONSUMPTION BLOCK: PORTED + MINTED
+blocks/prices_block_report.txt           [11-13 06:58]   (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).
+blocks/wages_block_report.txt            [11-13 06:58] WAGES BLOCK: PORTED
+blocks/policy_block_report.txt           [11-13 06:57] POLICY BLOCK: PORTED
+blocks/employment_block_report.txt       [11-13 06:58] EMPLOYMENT BLOCK: PORTED
+blocks/dwelling_block_report.txt         [11-13 06:58] DWELLING BLOCK: PORTED
+blocks/business_inv_block_report.txt     [11-13 06:58] BUSINESS INV BLOCK: PORTED
+blocks/mining_block_report.txt           [11-13 06:57] MINING BLOCK: PORTED
+blocks/exports_block_report.txt          [11-13 06:58] EXPORTS BLOCK: PORTED
+blocks/imports_block_report.txt          [11-13 06:58] IMPORTS BLOCK: PORTED
+blocks/fiscal_block_report.txt           [11-13 06:58] FISCAL BLOCK: PORTED
+blocks/financial_block_report.txt        [11-13 06:58] FINANCIAL BLOCK: PORTED
+gates/pilot_gate_report.txt              [11-13 06:58] PILOT GATE: ALL PASS
+probes/bgp_coherence_probe_report.txt    [11-13 08:39] BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)
+parity/monetary_irf_report.txt           [11-13 06:59] PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 6 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+parity/tot_parking_report.txt            [11-13 07:03] PARITY 2 (permanent ToT parking): WALL FAILURE
+parity/govt_shock_report.txt             [11-13 07:03] PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+parity/cutover_package_report.txt        [11-13 07:03] CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+probes/pac_host_probe_report.txt         [11-13 07:03] PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+blocks/step5_belief_layer_report.txt     [11-13 06:57] STEP 5 BELIEF LAYER: ALL PASS
+probes/pf_phase0_report.txt              [11-13 07:04] PF PHASE-0 PROBE: PASS — AUSPAC solves under perfect foresight
+probes/pf_phase2_report.txt              [11-13 08:00] PF PHASE-2 PROBE: PASS — AUSPAC has a forward-expectations regime
+parity/pf_monetary_irf_report.txt        [11-13 08:24]   TIER-3 COMPARATORS OUTSIDE BAND — MEASURED, ATTRIBUTED, NOT WALLED
+parity/hyb_monetary_irf_report.txt       [11-13 08:38] Q200-CLASSIFICATION FOR THE RECORD: RECORD TIER ONLY
+parity/pf_e2_e3_report.txt               [11-13 08:26] PF E2/E3 (§6.3): ALL WALLS PASS
+gates/pf_gates_auspac_report.txt         [11-13 08:33] PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+probes/class_table_report.txt            [11-13 09:12] CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
+probes/lr_neutrality_report.txt          [11-13 09:57] LR NEUTRALITY PROBE: WALLS OPEN -- 1089 PASS, 30 FAIL, 0 ABSENT arm-regimes over 18 arms x 3 regimes
+probes/calibrated_leg_sensitivity_report.txt [11-13 10:02] CALIBRATED-LEG SENSITIVITY: DONE
+-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and
+--   its token describes whatever model it was last written against (trap 43).
+      terminal-condition fixed point: absolute 4.366e-11 (ok = true), CORRECTNESS relres = 3.321e-14 (wall 1e-10) : true
+  endo 537 (aux 94) | exo 211 | param 823 | mod_sha1 a10fb0a316cf
+BATTERY TIER landing
+== COAF1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; COAF1_guards.log) ==
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_auspac_claims          CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_auspac_structure       CHECK X: PASS (30 adjudicated EXPECTED)
+check_auspac_alignment       CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_auspac_irf             [auspac-irf] Check U FAIL.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 534/562 rows LANDED/RULED, 0 OPEN, 0 BLOCKED, 6 PARKED
+check_unit_bridges           CHECK BR: PASS
+check_provenance_table       CHECK PV-TAB (provenance table): PASS -- 823 parameters: ESTIMATED-AU 86 | PORTED 230 | PORTED-BY-VALUE (unverified) 63 | CALIBRATED 44 | LAUNCH/NORMALISATION 63 | MINTED 261 | TYPED/SWITCH 34 | UNCLASSIFIED 42; data-dependent 252 (audit control 109); UNCLASSIFIED pin 43
+check_host_roots             CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+check_paths_live             CHECK PATHS-LIVE: PASS -- 0 author-machine path literal(s) in live code (2 documented-default sites exempt)
+check_unread_params          CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model a10fb0a316cf
+check_disclosure_numbers     CHECK DN: PASS -- 16 disclosure pointer(s) on 4 line(s) agree with the live class table (model a10fb0a316cf)
+check_register_header        CHECK RH: PASS -- the CURRENT STATE block names the live blob a10fb0a316cf
+check_rulings_index          CHECK RIDX (rulings index): PASS -- 426 of R3..R435 have an origin entry (pin 425); /Users/davidstephan/Documents/AUSPAC/research/RULINGS_INDEX.tsv
+check_known_limitations      CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+check_dd_appendices          CHECK DD-APP (dd appendices B-D): PASS -- 443 equations in 15 blocks, 443 variables, 823 parameters (model a10fb0a316cf) regenerate byte-identically
+check_data_dictionary        CHECK DICT (data dictionary): PASS -- regenerates byte-identically
+check_readme_names           CHECK README-NAMES: PASS -- 150 backticked name(s) in the manual, 0 unknown
+check_dd_description         CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+check_paths                  CHECK PATHS (quoted paths exist): PASS -- 0 dead path(s) in the paper and the live markdown (0 allowed)
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+check_pin_provenance         CHECK PP: PASS
+check_auspac_regime_table    CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+check_paper_response_tables  CHECK S10T (paper response tables): PASS -- S10 14 rows and S11 10 rows regenerate byte-identically from the live class table
+check_paper_scoreboard       CHECK SB (paper scoreboard): PASS -- the S11 scoreboard regenerates from ISDL1.done, the newest landing record
+check_rdp_estimates_table    CHECK RDP-H (R89 estimates table): PASS (regenerates byte-identically) -- 5 rows
+check_scenario_tool          CHECK SCN (scenario tool): FAIL (10 finding(s))
+check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model md5 fa7f70ecd673 = mod_sha1 a10fb0a316cf, 2026-11-13 02:03:43): YUP -0.0424946278049, NADD -0.000384345207069; terminal AU_Y_GAP -0.007371 %, AU_U_GAP -0.000822 pp
+check_io_account             CHECK IOA: PASS -- the market account closes to 1.0e-10 $bn on 7 arms (wall 1e-08); 9 identities the same in R0, MCE, HY; control fires at 0.008 $bn
+check_relative_prices        CHECK RP: PASS -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 10.129 %; eps_tot_perm/HY/relp_m 10.095 %; eps_tot_perm/MCE/relp_m 9.994 %
+check_sector_layer           CHECK SEC: PASS -- adding-up 3.126e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2906, a read); mining share +1.402 pp on a permanent terms-of-trade rise; leak farm Q1 other -0.8185 (pin -0.8174) (model md5 fa7f70ecd673 = mod_sha1 a10fb0a316cf)
+check_spiral_drift           CHECK SD (spiral drift): PASS
+check_frozen_reference       CHECK FZ: PASS -- 16 frozen files match the pin (frozen under §1.-732)
+----------------------------------------------------------------------------------------------------
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))
+GUARD SWEEP: 38 PASS / 6 non-PASS / 0 empty / 0 allowed (of 44) -- VERDICT FAIL   [2026-11-13 10:03]
+== COAF1 THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
+==============================================================================================
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+==============================================================================================
+run stamp: 2026-11-13 10:03:19
+bands    : auspac/parity/class_bands.txt  [10-07 10:24]  42 banded rows, 29 sign-only, 30 regime rows, 4 order rows
+artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
+   table     [11-13 09:12] auspac/probes/class_table_report.txt           <- class_table_probe (row 7.4)
+   pf0       [11-13 07:04] auspac/probes/pf_phase0_report.txt             <- run_pf_battery
+   pf2       [11-13 08:00] auspac/probes/pf_phase2_report.txt             <- run_pf_battery
+   pfgates   [11-13 08:33] auspac/gates/pf_gates_auspac_report.txt        <- run_pf_battery
+   pfmon     [11-13 08:24] auspac/parity/pf_monetary_irf_report.txt       <- run_pf_battery
+   hybmon    [11-13 08:38] auspac/parity/hyb_monetary_irf_report.txt      <- run_pf_battery
+   mon       [11-13 06:59] auspac/parity/monetary_irf_report.txt          <- run_pilot
+   e2e3      [11-13 08:26] auspac/parity/pf_e2_e3_report.txt              <- run_pf_battery
+   pilot     [11-13 06:58] auspac/gates/pilot_gate_report.txt             <- run_pilot
+   bgp       [11-13 08:39] auspac/probes/bgp_coherence_probe_report.txt   <- run_bgp_coherence_probe
+
+----------------------------------------------------------------------------------------------
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+----------------------------------------------------------------------------------------------
+  + the class table was written at or after class_bands.txt, and every scored cell's
+    printed band matches the live file. D2/D3 are readable.
+  208 cell(s) parsed from the table.
+
+----------------------------------------------------------------------------------------------
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+----------------------------------------------------------------------------------------------
+  report [11-13 09:57] auspac/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 1 FAIL | MCE 1 FAIL | HY 1 FAIL
+  LR2  R0 4 FAIL | MCE 2 FAIL | HY 4 FAIL
+  LR3  R0 8 FAIL | MCE 4 FAIL | HY 5 FAIL
+  LR4  R0 PASS | MCE PASS | HY PASS
+  1119 wall row(s) scored; 30 failing (incl. unsolved arms / absent objects); 78 MOVING (R70 settled leg); 379 HDEP pass(es) disclosed
+  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- R0 Y-gap -0.021 / u-gap +0.004 pp / rate -0.007 | MCE Y-gap -0.011 / u-gap +0.003 pp / rate -0.005 | HY Y-gap -0.020 / u-gap +0.004 pp / rate -0.006
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.201 / u-gap -0.018 pp / rate +0.031 | MCE Y-gap +0.184 / u-gap -0.034 pp / rate +0.054 | HY Y-gap +0.194 / u-gap -0.016 pp / rate +0.029
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 67 row(s) -- R0 18 / MCE 27 / HY 22; |d200|/tol median 1.2, max 3.6 (LR3/eps_pibar_au/MCE/AU_NFA_GDP: -1.1292 -> -0.3465 -> -0.1821)
+  ⛔ NEW FAILURE LR3/eps_c/R0/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.0501 > tol 0.0500 (dev@T-40 +0.0744) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/AU_NFA_GDP: dev@Q100 -2.5777, dev@Q160 -0.2514, dev@T +0.0281 vs tol 0.0500 (0.56x) -- MOVING: |dev@T - dev@T-40| = 0.2795 > tol 0.0500 (dev@T-40 -0.2514) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/AU_X: dev@Q100 -0.0137, dev@Q160 +0.0315, dev@T +0.0067 vs tol 0.0100 (0.67x) -- MOVING: |dev@T - dev@T-40| = 0.0249 > tol 0.0100 (dev@T-40 +0.0315) HDEP
+  ⛔ NEW FAILURE LR3/eps_g/MCE/AU_IH: dev@T +0.0132 vs required +0.0000 (tol 0.0100) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/MCE/AU_NFA_GDP: dev@Q100 -3.1681, dev@Q160 -0.4759, dev@T +0.0053 vs tol 0.0500 (0.11x) -- MOVING: |dev@T - dev@T-40| = 0.4812 > tol 0.0500 (dev@T-40 -0.4759) HDEP
+  ⛔ NEW FAILURE LR3/eps_g/R0/AU_IH: MOVING: |dev@T - dev@T-40| = 0.0108 > tol 0.0100 (dev@T-40 +0.0130) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/R0/AU_NFA_GDP: dev@Q100 -2.5818, dev@Q160 -0.2351, dev@T +0.0238 vs tol 0.0500 (0.48x) -- MOVING: |dev@T - dev@T-40| = 0.2588 > tol 0.0500 (dev@T-40 -0.2351) HDEP
+  ⛔ NEW FAILURE LR3/eps_s/HY/AU_IH: MOVING: |dev@T - dev@T-40| = 0.0144 > tol 0.0100 (dev@T-40 +0.0161) HDEP
+  ⛔ NEW FAILURE LR3/eps_s/HY/AU_NFA_GDP: dev@T +0.0665 vs required +0.0000 (tol 0.0500); MOVING: |dev@T - dev@T-40| = 0.0525 > tol 0.0500 (dev@T-40 +0.0140) HDEP
+  ⛔ NEW FAILURE LR3/eps_s/R0/AU_X: MOVING: |dev@T - dev@T-40| = 0.0132 > tol 0.0100 (dev@T-40 +0.0128) HDEP
+  ⛔ NEW FAILURE LR3/eps_ustar_B/HY/AU_NFA_GDP: dev@T -0.2765 vs required +0.0000 (tol 0.0500); MOVING: |dev@T - dev@T-40| = 0.0724 > tol 0.0500 (dev@T-40 -0.2041) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_ustar_B/MCE/AU_NFA_GDP: dev@Q100 +0.7365, dev@Q160 +0.0056, dev@T -0.1473 vs tol 0.0500 (2.95x) -- dev@T -0.1473 vs required +0.0000 (tol 0.0500); MOVING: |dev@T - dev@T-40| = 0.1529 > tol 0.0500 (dev@T-40 +0.0056) HDEP
+  ⛔ NEW FAILURE LR3/eps_ustar_B/R0/AU_NFA_GDP: dev@T -0.2625 vs required +0.0000 (tol 0.0500); MOVING: |dev@T - dev@T-40| = 0.0698 > tol 0.0500 (dev@T-40 -0.1927) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_ustar_B/R0/RER: dev@Q100 -0.0391, dev@Q160 -0.0090, dev@T +0.0027 vs tol 0.0100 (0.27x) -- MOVING: |dev@T - dev@T-40| = 0.0118 > tol 0.0100 (dev@T-40 -0.0090) HDEP
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0629, pinned +1.0556)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +0.9434, pinned +0.9142)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0620, pinned +1.0561)
+  o OPEN-KNOWN LR2/eps_eff_bar/HY/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0671, pinned +1.0599)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0652, pinned +1.0600)
+  o OPEN-KNOWN LR2/eps_hours_bar/HY/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0663, pinned +1.0589)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0644, pinned +1.0589)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0637, pinned +1.0564)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +0.9462, pinned +0.9133)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.0623, pinned +1.0568)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.1046, pinned +1.0967)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +0.9793, pinned +0.9444)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_IB -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +1.1032, pinned +1.0971)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_X -> row GA (register §1.-1171): slow decay after a temporary shock through the absorption term of the equilibrium real rate, 1.0-1.3x tolerance at Q200 and falling; disclosed (dev@T +0.0143, pinned +0.0122)
+  o OPEN-KNOWN LR3/eps_g/R0/AU_X -> row GA (register §1.-1171): slow decay after a temporary shock through the absorption term of the equilibrium real rate, 1.0-1.3x tolerance at Q200 and falling; disclosed (dev@T +0.0055, pinned +0.0101)
+  o OPEN-KNOWN LR3/eps_g/R0/RER -> row GA (register §1.-1171): slow decay after a temporary shock through the absorption term of the equilibrium real rate, 1.0-1.3x tolerance at Q200 and falling; disclosed (dev@T -0.0005, pinned +0.0107)
+  + HEALED (pinned OPEN, now passing): LR2/eps_eff_bar/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR2/eps_hours_bar/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/RER
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_IB
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_W_G_GAP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_X
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_W_G_GAP
+  D0: FAIL (KILL) -- 8 new failure(s)
+
+----------------------------------------------------------------------------------------------
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+----------------------------------------------------------------------------------------------
+  terminal-condition fixed point: absolute 4.366e-11 (ok = true), CORRECTNESS relres = 3.321e-14 (wall 1e-10) : true
+  + pf_phase0 (the PF regime solves)
+  + pf_phase2 (terminal fixed point)
+  + no NEW regime REFUSAL
+  + no pf_termpe own-rate REFUSAL
+  D1: PASS
+
+----------------------------------------------------------------------------------------------
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg. Production is a COMPARATOR (R88).
+----------------------------------------------------------------------------------------------
+  R0   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+       of the 21 OUTSIDE, 6 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_s/policy_rate_ann_pp -0.4836 (1.73x)
+       ratchet: pinned 18/40 -> now 19/40 (+1) -- DISCLOSURE, adjudicate in the landing verdict
+  MCE  INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+       of the 22 OUTSIDE, 9 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_s/policy_rate_ann_pp -0.5594 (2.00x)
+       ratchet: pinned 18/40 -> now 18/40 (+0) -- DISCLOSURE, adjudicate in the landing verdict
+  HY   INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+       of the 21 OUTSIDE, 6 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_tot_perm/real_exchange_rate_pct -2.5671 (1.71x)
+       ratchet: pinned 18/40 -> now 19/40 (+1) -- DISCLOSURE, adjudicate in the landing verdict
+  2x-EDGE: 0 cell(s) beyond 2x the nearer edge; pinned 1; NEW 0; cleared 1
+     ✅ cleared: MCE eps_s/policy_rate_ann_pp
+  CAUSE coverage: 0 OUTSIDE cell(s) with NO CAUSE line
+  D2 (R88): one inside count per regime over ALL banded cells; production a COMPARATOR; not an exit test
+
+----------------------------------------------------------------------------------------------
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+   IMPLAUSIBLE = |x| > 3x the band's FAR edge, or a wrong sign vs an AGREE consensus with |x| >= 100 % of the NEARER edge.
+----------------------------------------------------------------------------------------------
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+
+----------------------------------------------------------------------------------------------
+D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, AUSPAC agrees in EVERY regime
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+----------------------------------------------------------------------------------------------
+  174 (cell, regime) sign tests with a class consensus: 157 agree, 17 DISAGREE.
+  11 cell(s) are SPLIT or NA and are reported only, never killed.
+     o MCE  eps_eff_bar/i10y_ann_pp: class AGREE-, auspac +0.0205 @Q16  (was +0.0322 @Q18)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o HY   eps_eff_bar/i10y_ann_pp: class AGREE-, auspac +0.0244 @Q16  (was +0.0317 @Q19)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_pQ_nm/dwelling_investment_pct: class AGREE-, auspac +0.8359 @Q5  (was +0.5810 @Q4)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o R0   eps_pQ_nm/real_exchange_rate_pct: class AGREE+, auspac -0.2237 @Q9  (was -0.2461 @Q9)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o R0   eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.0679 @Q24  (was +0.0250 @Q21)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.1109 @Q28  (was +0.0318 @Q22)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.0607 @Q25  (was +0.0224 @Q21)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/business_investment_pct: class AGREE+, auspac -0.1354 @Q47  (was -0.1046 @Q54)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/business_investment_pct: class AGREE+, auspac -0.0585 @Q53  (was -0.0805 @Q48)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/business_investment_pct: class AGREE+, auspac -0.1225 @Q51  (was -0.0984 @Q55)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/gdp_pct: class AGREE+, auspac -0.0390 @Q200  (was -0.0442 @Q200)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/gdp_pct: class AGREE+, auspac -0.0426 @Q86  (was -0.0435 @Q102)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0296 @Q26  (was -0.0255 @Q26)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0231 @Q28  (was -0.0194 @Q28)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0255 @Q28  (was -0.0218 @Q28)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/unemployment_rate_pp: class AGREE-, auspac +0.0114 @Q15  (was +0.0090 @Q14)  [sign-only]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/unemployment_rate_pp: class AGREE-, auspac +0.0094 @Q15  (was +0.0075 @Q14)  [sign-only]  OPEN-KNOWN (ratcheted)
+  D3: PASS (every disagreement is ratcheted; 17 standing, 0 regained)
+
+----------------------------------------------------------------------------------------------
+D4 REGIME ORDERING -- the fan on eps_i.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+   class_bands.txt's #ORDER block records ECB-(RE)BASE DAMPENING toward MCE while BOTH
+   FR-BDF vintages AMPLIFY, seven years apart. Driver §1.2: where the class is SPLIT,
+   reported only. The ANTICIPATION clauses below are NOT split and DO kill.
+----------------------------------------------------------------------------------------------
+   class: ECB-(RE)BASE           full MCE -0.38 < bwd+fin+UIP -0.56 < Hybrid -0.59 < backward -0.68
+   class: FR-BDF 2019            VAR 0.148 < MCE 0.190 < Hybrid 0.281 (an easing)
+   class: FR-BDF 2026            VBE -0.211 < MCE -0.276 < Hybrid -0.341 (a tightening)
+   class: AUSPAC production      R1 -0.599 < R0 -0.636 < R2 -0.701
+   auspac (class table eps_i/gdp_pct, ONE convention): R0 -0.2461 | MCE -0.2824 | HY -0.2529
+   cross-check, the three exhibits (each its OWN baseline/window -- NOT comparable across regimes, printed only; R0 has no gdp_pct leg in its exhibit BY DESIGN): R0 NOT PARSED | MCE -0.2824 | HY -0.2529
+   auspac ordering: MCE >= R0 in magnitude ⇒ AUSPAC AMPLIFIES toward MCE (agreeing with ECB-(RE)BASE,
+     disagreeing with FR-BDF). DISCLOSED; neither is the class's sign.
+   HY between R0 and MCE, or within 10 % of either: True (|HY| = 0.2529 vs [0.2461, 0.2824])
+   ANTICIPATION (E3a/E3c: the 10-y and FX impacts DECLINE with the announcement horizon k)
+     live (pf_e2_e3, computed): 10-y IMPACT declines with k under auspac-PF: true  (production 0.2755 -> 0.1478)
+     historical (TYPED in pf_e2_e3.m, the 2026-08-22 rb3a FIN build, NOT this run): 10-y impact 0.4020 -> 0.2915 over k = 1..16
+   + pf_e2_e3 token: ALL WALLS PASS
+   D4: ordering DISCLOSED; anticipation PASS
+
+----------------------------------------------------------------------------------------------
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+----------------------------------------------------------------------------------------------
+  + PILOT gate                     True
+  + PF wall W2                     True
+  + PF wall W3a                    True
+  + PF wall W3b                    True
+  + PF wall W3c                    True
+  o PF wall W3e                    False  OPEN-KNOWN (ratcheted)
+  + pf_e2_e3 walls                 True
+  + PF monetary exhibit TIER 1     True
+  + HY monetary exhibit TIER 1     True
+  + R0 monetary exhibit TIER 1     True
+  + BGP coherence walls            True
+  D5: PASS (every open wall is ratcheted)
+
+----------------------------------------------------------------------------------------------
+D6 PRODUCTION PARITY -- RETIRED (row P0.1 = N0.3, register §1.-580; the charter retired production as the benchmark)
+----------------------------------------------------------------------------------------------
+   Nothing is read and nothing is scored here. The shock battery, phase attribution, equivalence battery,
+   Check Z and Check Q no longer run in any battery; their LAST MEASURED RUN (L135A, model 12468d041339)
+   is sealed in auspac/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).
+   The production value per banded cell stays printed in the class table as a COMPARATOR (R88).
+   D6: RETIRED
+
+==============================================================================================
+  D0 long-run neutral    FAIL
+  D1 solves              PASS
+  D2' plausibility       PASS
+  D3 class sign          PASS
+  D4 regime ordering     PASS
+  D5 walls               PASS
+  D6 prod. parity        RETIRED
+
+THREE-REGIME SCOREBOARD: KILL(S): D0
+==============================================================================================

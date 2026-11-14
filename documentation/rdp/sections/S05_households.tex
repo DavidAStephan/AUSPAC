@@ -41,11 +41,14 @@ $c^{*}_t$ & \texttt{AU\_HH\_TARGET} & Composite consumption target (log) \\
 $o_t$ & \texttt{AU\_HH\_OCOR\_L} & Household income anchor, the target's trend component (log) \\
 $Y^{P}_t$ & \texttt{AU\_HH\_YPOT} & Private domestic potential income (level) \\
 $\tilde{\imath}_t,\ \tilde{\pi}_t$ & \texttt{AU\_I\_GAP}, \texttt{AU\_PI\_GAP} & Policy-rate and inflation gaps (per cent per quarter) \\
-$yh_t,\ pv^{yh}_t$ & \texttt{AU\_YH\_RATIO}, \texttt{AU\_PV\_YH} & Household income ratio gap and its belief present value \\
+$\pi^{e}_t$ & \texttt{AU\_BS\_PI\_GAP}, \texttt{X\_AU\_PIWEDGE} & Expected inflation gap in R0 and HY: the belief state plus a reference wedge (per cent per quarter) \\
+$yh_t,\ pv^{yh}_t$ & \texttt{AU\_YH\_RATIO}, \texttt{AU\_PV\_YH} & Real after-tax household income gap and its present value \\
+$P_t$ & \texttt{AU\_YHP} & Permanent-income state, the smoothed income gap (R0 and HY) \\
+$fw_t$ & \texttt{AU\_FWSTOCK\_GAP} & Household financial-wealth gap (fraction) \\
 $\tau^{P}_t$ & \texttt{AU\_TAU\_PAYG\_GAP} & Personal income-tax (PAYG) rate gap on compensation (fraction) \\
 $wt_t,\ tr_t,\ tr^{f}_t,\ pr_t$ & \texttt{AU\_WT\_H\_REAL\_GAP}, \ldots & Real labour, transfer, fiscal-transfer and property income gaps (fraction) \\
 $yh^{agg}_t$ & \texttt{AU\_YH\_INC\_AGG} & Share-weighted aggregate of the household income gaps \\
-$w_t$ & \texttt{AU\_WEALTH\_GAP} & Net-equity wealth gap (fraction) \\
+$w_t$ & \texttt{AU\_WEALTH\_GAP} & Household wealth gap, net worth relative to income (fraction) \\
 $dsr_t,\ dep_t$ & \texttt{AU\_DSR\_GAP}, \texttt{AU\_DEP\_INC\_GAP} & Debt-service and deposit-income gaps (fraction) \\
 $wb_t$ & \texttt{AU\_WB\_L} & Real labour income relative to trend effective labour (log) \\
 $\gap{y}_t$ & \texttt{AU\_Y\_GAP} & Aggregate output gap (fraction) \\
@@ -95,7 +98,7 @@ dwelling-services output gap $\gap{y}^{\secdw}$ at unit pass-through ($\chi_c$, 
 \paragraph{The composite target.} The target towards which consumption error-corrects is
 %
 \begin{align}
-c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_{t} + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \tilde{\pi}_t\bigr)
+c^{*}_t &= o_t + a_{\tau}\,\tau^{P}_{t} + pv^{yh}_t + a_{i}\bigl(\tilde{\imath}_t - \pi^{e}_t\bigr)
   + a_{w}\,w_{t-1}.
 \label{eq:dd_households_c_target}
 \end{align}
@@ -104,28 +107,48 @@ It has five parts. The first is the income anchor $o_t$, an I(1) trend described
 (PAYG) gap, entering as the present value of its effect on after-tax income, as FR-BDF and ECB-BASE treat taxes:
 $a_\tau = -0.70\times(1-\beta)/(1-\beta\rho_\tau) = -0.1333$ (\texttt{au\_c\_pvtax}), where $-0.70$ is the after-tax scale on labour
 income and the second factor the gap's present-value weight from the current quarter (income tax is a flow, read in the quarter it is paid; wealth, a stock, enters at $t-1$), so a temporary tax change moves the target little and a permanent
-one by the full after-tax scale (disclosure 39). The third is expected income, $pv^{yh}_t$, the discounted present value
-of the household income-ratio gap under the insulated belief VAR, written into the equation as a fixed linear combination of
-lagged belief states whose coefficients are the belief VAR's own (the dominant loading, on $yh_{t-1}$, is 0.1534). The fourth is
-the real-rate term: the rate and inflation gaps load with equal and opposite weights, $a_i = -a_\pi$
+one by the full after-tax scale (disclosure 39). The third is expected income, $pv^{yh}_t$, the present value of the
+household's actual real after-tax income gap $yh_t$ (defined with the auxiliary laws below). It is the FR-BDF form, a present value of
+income alone rather than a combination of belief states. In R0 and HY it is
+%
+\begin{equation}
+pv^{yh}_t = \omega_{yh}\,yh_{t-1} + (1-\omega_{yh})\,P_{t-1},
+\qquad
+P_t = \rho_{P}\,P_{t-1} + (1-\rho_{P})\,yh_t ,
+\label{eq:dd_households_c_pv}
+\end{equation}
+%
+where $\omega_{yh}$ is the closed-form present-value weight of the perceived autoregression of the income gap and $P_t$
+(\texttt{AU\_YHP}) is the household's estimate of permanent income, the income gap smoothed at the discount factor of the
+model-consistent income recursion ($\rho_P$, \texttt{au\_yp\_rho}, calibrated). Without $P_t$ the backward present value treated
+every change in income as transitory, while the model-consistent one does not; $P_t$ is written in gap form, zero on history and
+along the no-shock path. In MCE $pv^{yh}_t$ is the forward recursion of Section~\ref{sec:dd_expectations_regimes}. The fourth is
+the real-rate term: the policy-rate gap less expected inflation, with equal and opposite weights $a_i = -a_\pi$
 (\texttt{au\_c\_tw\_i\_live} $= -0.0115$), so the target reads the real policy-rate gap with a semi-elasticity of about
-$-0.29$ per cent per 100 basis points. The fifth is household wealth, a level term with propensity $a_w = 0.1193$ (\texttt{au\_c\_w}), as in ECB-BASE's
-permanent-income measure; until row SP.G it entered relative to aggregate household income, which made a fall in household income
-raise the target (disclosure 40). The reference also carried labour, transfer and property income tilts; they are dropped, so income enters through the
+$-0.29$ per cent per 100 basis points. Expected inflation $\pi^{e}_t$ is, in R0 and HY, the belief layer's inflation state plus a
+reference wedge that makes it equal realised inflation on history and along the no-shock path (gap form), and in MCE next
+quarter's inflation; the target no longer deflates the rate by same-quarter inflation, under which a price spike raised it.
+The fifth is household wealth, a level term with propensity $a_w = 0.1193$ (\texttt{au\_c\_w}), as in ECB-BASE's
+permanent-income measure. The wealth gap is household wealth as ECB-BASE defines it, residential land and dwellings plus financial
+assets less liabilities (ABS 5232), in ratio to disposable income and less a statistical trend; its propensity is not identified on
+Australian data and is calibrated at the estimate (disclosure 50). The reference also carried labour, transfer and property income tilts; they are dropped, so income enters through the
 aggregate, as in FR-BDF: on Australian data the aggregate target fits exactly as well as the one with the tilts, and the
 tilts are not separately identified (disclosure 38).
 
 The wealth gap is the household balance sheet's summary state,
 %
 \begin{equation}
-w_t = \rho_{w}\,w_{t-1} + (1-\rho_{w})\Bigl(\kappa_{ph}\,ph_{t-1} + \kappa_{ihq}\bigl(\ln I^{H}_{t-1} - o^{h}_{t-1}\bigr)
-  - \kappa_{debt}\,d2y_{t-1} + \kappa_{fw}\,fw_{t-1}\Bigr),
+w_t = \kappa_{ph}\bigl(ph_{t-1} - y^{n}_{t-1}\bigr) - \kappa_{debt}\,d2y_{t-1} + \kappa_{fw}\,fw_{t-1},
 \label{eq:dd_households_wealth}
 \end{equation}
 %
-(\texttt{AU\_WEALTH\_GAP}, in the fiscal block), which tracks the real house-price gap, dwelling investment relative to its
-anchor, the debt-to-income gap $d2y$ and the financial-wealth stock gap $fw$, with persistence $\rho_w = 0.9$
-(\texttt{au\_rho\_wlth}) and loadings ported from the feature reference. House prices therefore reach consumption through the
+(\texttt{AU\_WEALTH\_GAP}, in the fiscal block), the share identity of household wealth: the real house-price gap relative to
+nominal household income $y^{n}$ (the income gap plus the consumer-to-value-added relative price, each net of its no-shock
+reference), the debt-to-income gap $d2y$ and the financial-wealth gap $fw$, at the shares of housing, financial assets and
+liabilities in the ABS household balance sheet. The law carries no smoother and no dwelling-flow term
+(\texttt{au\_rho\_wlth} and \texttt{au\_kappa\_ihq} are set to zero). The financial-wealth gap accumulates saving and the output
+and rate gaps and is revalued on changes in the 10-year and cost-of-equity yield gaps, as ECB-MC's household financial wealth is
+(disclosure 50). House prices therefore reach consumption through the
 target, and housing credit reaches it twice: through the debt term in \eqref{eq:dd_households_wealth} and through the
 debt-service leg of the host, whose gap is driven by the mortgage rate and the debt-to-income gap
 (Section~\ref{sec:dd_fiscal_monetary}).
@@ -136,7 +159,7 @@ debt-service leg of the host, whose gap is driven by the mortgage rate and the d
 o_t &= \kappa^{c}_{0} + a_{y}\,\ln Y^{P}_{t-1}
   + a_{tg}\,\ln\!\Bigl(1 + s_{res}\,\frac{VN^{\secm}_{t-1}/P^{C}_{t-1} - \bar{q}^{\secm}_{0}\,Q^{\secm}_{t-1}}{Y^{P}_{t-1}}\Bigr)
   \notag \\
-&\quad - d_{M}\,a_{tg}\,\ln\!\Bigl(1 + s_{M}\,\frac{M_{t-1}\bigl(e^{(p^{M}_{t-1}-p^{C}_{t-1})/100} - e^{r^{ref}_t}\bigr)}{Y^{P}_{t-1}}\Bigr)
+&\quad - d_{M}\,a_{tgm}\,\ln\!\Bigl(1 + s_{M}\,\frac{M_{t-1}\bigl(e^{(p^{M}_{t-1}-p^{C}_{t-1})/100} - e^{r^{ref}_t}\bigr)}{Y^{P}_{t-1}}\Bigr)
   + \varepsilon^{o}_t ,
 \label{eq:dd_households_c_anchor}
 \end{align}
@@ -158,15 +181,20 @@ entered as a permanent income loss, and Australian data do not support that nett
 $a_y$ (\texttt{au\_hh\_ypot}) is imposed at one, and the constant $\kappa^{c}_{0}$ (\texttt{au\_consumption\_tar\_const}
 $= -0.6472$) is re-estimated with each data vintage as a normalisation.
 
-The first logarithm in \eqref{eq:dd_households_c_anchor} is the residents' real trading gain: the resident share
-$s_{res} = 1-\phi_{fo}$ (\texttt{au\_tg\_res} $= 0.3$) of the real income that mining earns when its price rises relative to
+The first logarithm in \eqref{eq:dd_households_c_anchor} is the public share of the real trading gain. Because the income gap in
+the target is measured household income, the residents' private share of a terms-of-trade gain already reaches the target through
+labour and property income; the term adds the share $s_{res}$ (\texttt{au\_tg\_res}), the company-tax rate on mining surplus plus
+the royalty rate, that the gain pays to government and that the model passes to households, of the real income that mining earns when its price rises relative to
 consumer prices, measured against the relative price at launch ($\bar{q}^{\secm}_{0}$, \texttt{au\_tg\_rp0} $= 0.9469$, a launch
 constant) and applied at the anchor's unit income elasticity ($a_{tg}$, \texttt{au\_c\_tg}, imposed at one). It is zero at
 launch and makes a permanent commodity-price gain raise consumption, as it raises real national income. The anchor's history
 carries the same term, re-centred on its sample mean, so the consumption equation error-corrects on history to the target it simulates
 (disclosure 41; on Australian data the host fits about five BIC points better without it).
 
-The second logarithm is the import mirror of the trading gain, added with the model of record's latest amendment. When import
+The second logarithm is the import mirror of the trading gain. It is built but carries no weight: its loading
+(\texttt{au\_c\_tgm}) is set to zero because measured real income, deflated by consumer prices, already counts what cheaper or
+dearer imports do to household purchasing power. The construction is kept, and it is described here because its gap form is the
+pattern the model's later gap-form terms follow. When import
 prices rise relative to consumer prices, the volume of imports households buy costs more real income, a share $s_M$
 (\texttt{au\_tgm\_res} $= 0.5146$, consumption's weight in the model's import-content-weighted demand index, a calibration) of
 which falls on consumption. The term is written in \emph{gap form}: the relative price is compared not with a constant but with
@@ -183,16 +211,22 @@ that.\footnote{The gap-form term was built under ruling R202 and re-landed under
 in register~\S4, item 4.12. Disclosure 11 notes that scenarios which switch parameters after the baseline read the default
 no-shock path as the term's reference.}
 
-\paragraph{Auxiliary laws.} The income-ratio gap and the income-tax (PAYG) gap that the target reads are
+\paragraph{Auxiliary laws.} The income gap and the income-tax (PAYG) gap that the target reads are
 %
 \begin{equation}
-yh_t = \rho_{yh}\,yh_{t-1} + a_{yh,y}\,\gap{y}_{t-1} + a_{yh,u}\,\frac{\tilde{u}_{t-1}}{100} + \varepsilon^{yh}_t ,
+yh_t = yh^{dis}_t - yh^{ref}_t ,
 \qquad
 \tau^{P}_t = \rho_{\tau}\,\tau^{P}_{t-1} + \alpha_{\tau}\,\gap{y}_{t-1} + \varepsilon^{\tau}_t ,
 \label{eq:dd_households_c_aux}
 \end{equation}
 %
-with $\rho_{yh} = 0.7837$, $a_{yh,y} = 0.12$ and $a_{yh,u} = -0.07$ ported. The income-tax gap is the household income-tax rate on
+where $yh^{dis}_t$ (\texttt{AU\_YH\_DIS\_REP}) is actual real after-tax household income relative to trend: the share-weighted
+aggregate of the real labour, transfer and property income gaps at consumer prices, $yh^{agg}_t$, less the income-tax gap. The
+reference $yh^{ref}_t$ (\texttt{X\_AU\_YHREF}) is set on history so that $yh_t$ is the recorded ratio, and on the projection it is
+the no-shock path, so in simulation $yh_t$ is income's deviation from its own no-shock path. The perceived law of $yh_t$, from
+which the belief companion and the weight $\omega_{yh}$ are formed, is an autoregression estimated on Australian data; the
+autoregressive law on the output and unemployment gaps that the gap followed before the target read actual income is switched off.
+The income-tax gap is the household income-tax rate on
 compensation of employees (ABS 5206) relative to its mean since 1995; its persistence $\rho_\tau = 0.776$ is estimated on it each
 vintage, and its output-gap loading $\alpha_\tau = 0.05$ is the reference's, the estimate being insignificant. The
 labour-income state of the host is $wb_t = \ln(COE_t/P^{C}_t) - n^{*}_t - eff_t - lsup_t + nsup_t - c_{wb}$, real compensation at
@@ -218,6 +252,14 @@ count; the error correction still runs on the full target.\footnote{Row DB1.4, t
 moved the no-shock launch path permanently: the consumption level is about $-0.22$ per cent lower at the 20th quarter (disclosure
 36).}
 
+The income component's expectation $pe^{yh}_t$ is minted, like the others, on the perceived autoregression of $yh_t$, but the target
+counts the present value \eqref{eq:dd_households_c_pv}, which is known a quarter ahead and whose permanent part $P_t$ is not expected
+to revert. Forecasting the perceived law alone left R0 consumption short of the target's move after a lasting change in income,
+where MCE delivers all of it. The expectation therefore adds four terms, on the income gap and on $P_t$ at their first and second
+lags (\texttt{au\_cyx\_*}), computed from the host's own PAC weights so that the transitory part of income is expected to be gone
+next quarter and its permanent part to stay; their long-run sum cancels the minted loading on $yh_{t-1}$. The terms are in gap form,
+zero on history and along the no-shock path, and are read in R0 and HY only.
+
 In the model-consistent regime (MCE) the whole backward expectation block of the host --- every $pe^{k}$ and the
 growth-neutrality term --- is replaced by the forward recursion of order one on the composite target,
 %
@@ -228,7 +270,9 @@ pe_t = (1-\beta^{c}_{0})\,\beta\,pe_{t+1} + \beta^{c}_{0}\bigl(c^{*}_t - c^{*}_{
 %
 with $\beta = 0.98$ (\texttt{beta\_pac}, carried from the feature reference) and the system solved by perfect foresight
 (Appendix~\ref{app:solution}). In the hybrid regime (HY) financial-market prices are forward-looking while the PAC hosts keep
-the belief-VAR expectations of R0. A component's kind therefore matters in R0 and HY, not in MCE.
+the belief-VAR expectations of R0. A component's kind therefore matters in R0 and HY, not in MCE. The target's own forward
+objects follow the regime: in MCE the income present value is the forward recursion on $yh_t$ and expected inflation is next
+quarter's inflation, while HY keeps the R0 forms of both.
 
 \paragraph{Provenance.} Table~\ref{tab:dd_households_c_prov} sets out the coefficients that shape the block's responses. Almost
 every other one is the feature reference's value carried across. The error-correction speed is calibrated at 0.12, not the
@@ -255,9 +299,9 @@ $\beta^{c}_{0}$ & \texttt{au\_ecm\_pac\_consumption} & 0.12 & calibrated inside 
 $\beta^{c}_{1}$ & \texttt{au\_hh\_cor\_pac\_L1} & 0.01 & ported; not estimable in the block \\
 $a_i = -a_\pi$ & \texttt{au\_c\_tw\_i\_live} & $-0.0115$ & calibrated to FR-BDF (ruling R155) \\
 $a_\tau$ & \texttt{au\_c\_tw\_tau} & $-0.2387$ & ported (by value) \\
-$a_w$ & \texttt{au\_c\_w} & 0.1193 & ported \\
+$a_w$ & \texttt{au\_c\_w} & 0.1193 & calibrated at the estimate (not identified; ABS household wealth) \\
 $a_y,\ a_{tg}$ & \texttt{au\_hh\_ypot}, \texttt{au\_c\_tg} & 1, 1 & imposed \\
-$s_M$ & \texttt{au\_tgm\_res} & 0.5146 & calibrated (import-content weight) \\
+$s_M$ & \texttt{au\_tgm\_res} & 0.5146 & calibrated (import-content weight); the term's loading \texttt{au\_c\_tgm} is off \\
 $b^{c}_{3}$ & \texttt{b3\_c} & 0.08 & calibrated inside the Australian estimate (IV 0.165, $t = 1.28$, ex-2020--21; ruling R380) \\
 $\alpha_{wb}$ & \texttt{alpha\_c\_wb} & 0.18 & ported \\
 $\alpha_{dsr},\ \alpha_{dep}$ & \texttt{au\_c\_dsr}, \texttt{au\_c\_dep} & $-0.0010$, 0.0005 & ported (reference values$/100$) \\
@@ -355,8 +399,8 @@ $w_{\hat{h}}$ & \texttt{au\_ih\_hat\_w} & 1 & imposed (the composite target, row
 $a_{els}$ & \texttt{au\_dwl\_scale} & 1 & imposed (unit long-run elasticity) \\
 $\rho_{\hat{h}},\ a_{\hat{h},y}$ & \texttt{au\_ih\_hat\_rho}, \texttt{au\_ih\_hat\_y} & 0.699, 0.301 & ported (sum imposed at one) \\
 $\kappa^{h}_{0}$ & \texttt{au\_dwl\_tar\_const} & $-5.1876$ & estimated each vintage (normalisation) \\
-$\rho_{ph},\ \alpha_{ph,r}$ & \texttt{au\_rho\_ph}, \texttt{au\_alpha\_ph\_r} & 0.5114, $-0.8253$ & ported \\
-$\lambda_{ph},\ \alpha_{ph,hd}$ & \texttt{au\_lambda\_ph}, \texttt{au\_alpha\_ph\_hd} & 0.184, 0.8547 & ported \\
+$\rho_{ph},\ \lambda_{ph}$ & \texttt{au\_rho\_ph}, \texttt{au\_lambda\_ph} & 0.5114, 0.184 & estimated (the speed is not significant against zero; the reference's speed is rejected) \\
+$\alpha_{ph,r},\ \alpha_{ph,hd}$ & \texttt{au\_alpha\_ph\_r}, \texttt{au\_alpha\_ph\_hd} & $-0.8253$, 0.8547 & calibrated: not identified, set to keep the reference's long-run effects at the estimated speed \\
 $\theta_{uc},\ \theta_{stamp},\ \rho_{uc}$ & \texttt{au\_theta\_uc}, \ldots & 4, 2, 0.95 & ported \\
 \bottomrule
 \end{tabular}
@@ -374,21 +418,30 @@ is the CPI-deflated level less a linear trend over the window. The real house-pr
 $ph_t = ph_{t-1} + \Delta ph_t$, and
 %
 \begin{align}
-\Delta ph_t &= \rho_{ph}\,\Delta ph_{t-1} + \alpha_{ph,y}\,\gap{y}_{t-1} + \alpha_{ph,r}\,\frac{\tilde{\imath}_{t-1} - \tilde{\pi}_{t-1}}{100}
+\Delta ph_t &= \rho_{ph}\,\Delta ph_{t-1} + \alpha_{ph,y}\,\gap{y}_{t-1} + \alpha_{ph,r}\,\frac{\tilde{\imath}_{t-1} - \pi^{e}_{t-1}}{100}
   - \lambda_{ph}\bigl(ph_{t-1} - ph^{eq}_{t-1}\bigr) + \alpha_{ph,hd}\,hd_{t-1} + \varepsilon^{ph}_t , \notag \\
 ph^{eq}_t &= -\theta_{uc}\,uc^{tr}_{t-1} - \theta_{stamp}\,\tau^{stamp}_{t-1}, \qquad
-uc^{tr}_t = \rho_{uc}\,uc^{tr}_{t-1} + (1-\rho_{uc})\,\frac{\tilde{\imath}_{t-1} - \tilde{\pi}_{t-1}}{100} + \varepsilon^{uc}_t ,
+uc^{tr}_t = \rho_{uc}\,uc^{tr}_{t-1} + (1-\rho_{uc})\,\frac{\tilde{\imath}_{t-1} - \pi^{e}_{t-1}}{100} + \varepsilon^{uc}_t ,
 \label{eq:dd_households_ph}
 \end{align}
 %
 so house-price inflation has momentum ($\rho_{ph} = 0.5114$), falls with the real policy rate ($\alpha_{ph,r} = -0.8253$), rises
 with a shortage of dwellings per head ($\alpha_{ph,hd} = 0.8547$) and closes the gap to an equilibrium ($\lambda_{ph} = 0.184$)
 that capitalises a smoothed real rate ($\theta_{uc} = 4$, $\rho_{uc} = 0.95$) and the stamp-duty gap ($\theta_{stamp} = 2$). The
-output-gap loading $\alpha_{ph,y}$ is zero. All are ported from the feature reference, whose equilibrium carried three further
-terms that are exactly zero there, so the chain here has no dependence on the fiscal accounts. The house-price gap is measured as
+output-gap loading $\alpha_{ph,y}$ is zero. The law was ported whole from the feature reference; its persistence and its
+error-correction speed are now estimated on Australian data (1995 on, without 2020--21). The estimated speed is several times slower
+than the reference's, which the data reject, and is itself not significant against zero. The real-rate loading is not identified on
+the same fit, and the reference's short-run housing-demand loading is rejected by it; both loadings are calibrated so that, at the
+estimated speed, they keep the reference's long-run effects (the reference's value scaled by the ratio of the two speeds), and the
+fit rejects neither calibrated value (disclosure 72). The equilibrium's capitalisation and stamp-duty terms are the reference's, whose equilibrium carried
+three further terms that are exactly zero there, so the chain here has no dependence on the fiscal accounts. The real rates in the
+law and in the smoothed user cost $uc^{tr}$ are deflated by expected inflation $\pi^{e}$, the belief layer's state with a reference
+wedge in R0 and HY and current inflation in MCE, in gap form. The house-price gap is measured as
 the linearly de-trended log of a nominal house-price index deflated by the consumer price index, and its residual is large by
-construction: the ported law closes gaps with a half-life of about three and a half quarters, while the de-trended series swings over
-decades. The housing user cost, which the dwelling target read until row SP.L2 and which is now computed for reporting only, is
+construction: even at the estimated speed the law closes gaps in years, while the de-trended series swings over decades. Because
+house prices now correct more slowly, the policy rate moves them further and for longer, and through them dwelling investment and
+household wealth. The housing user cost, which the dwelling target read until row SP.L2, is computed in the dwelling block's
+estimation only and no equation of the joint model reads it; it is
 %
 \begin{equation}
 uc^{H}_t = \tau^{prop}_t + \frac{i^{LH}_t - \bar{\imath}^{LH} - \pi^{tar}_t}{100} - \frac{\tilde{\pi}_t}{100} - c^{h}_{eg}\,\Delta ph_{t-1},
@@ -401,8 +454,9 @@ effective inflation target, less the inflation gap and an adaptive expected capi
 property-tax and stamp-duty gaps are AR(1) policy levers with persistence 0.9 and 0.95; their histories are land taxes and stamp duties
 as rates on the household residential stock, each against a statistical trend (row SP.M2). The dwelling-per-capita gap $hd_t$ is
 built in the supply block from population growth less the growth of the dwelling stock, with persistence $\rho_{hd} = 0.714$.
-The block also carries the dwelling value-added deflator, a law that no other equation reads at present, and a reporting lag of
-dwelling investment growth.
+The block also carries the dwelling value-added deflator, whose inflation follows the market value-added price's and adds a
+persistent deviation of its own (Section~\ref{sec:dd_prices}); the rent component of consumer prices, the consumption deflator's
+target and nominal dwelling value added read it. The block's last law is a reporting lag of dwelling investment growth.
 
 %% =========================================================================
 \subsection{Key responses}
@@ -420,7 +474,7 @@ thousandth of a point short of its weak edge in MCE. On government consumption o
 MCE) and then dips below zero, short of the band of $-0.75$ to $-0.24$: because
 potential income does not net government spending, a temporary rise does not lower the consumption anchor (disclosure 23). A permanent 10 per cent rise in commodity prices raises consumption by about $0.58$ per
 cent in R0 and HY and $0.66$ per cent in MCE, inside the one-sided band (at least $+0.24$), because household income counts the
-residents' trading gain (disclosure 4).
+terms-of-trade gain in measured real income and the target adds the public share of the trading gain (disclosure 4).
 
 The import-price channel shows in the open-economy shocks. A 10 per cent appreciation now raises consumption slightly, by about $0.08$
 per cent in R0 and HY ($0.09$ in MCE), inside the band of $-0.9$ to $+0.3$, because cheaper imports raise real household income;
@@ -438,15 +492,17 @@ before it rose slightly (disclosure 11).
 
 Five standing properties bear on these blocks. First, the consumption response to the policy rate exceeds the class band in every
 regime, and the AU evidence on the real-rate term does not support a weaker anchor (disclosure 11, ruling R155). Second, the real
-rate in the consumption target reads the headline inflation gap. The house-price law, the house-price equilibrium and the
-housing user cost read expected inflation, the belief layer's state, in gap form (row DW1, register \S1.-784), so an
+rates in the consumption target, the house-price law and the house-price equilibrium read expected inflation, the belief layer's
+state in gap form in R0 and HY and model-consistent inflation in MCE (row DW1, register \S1.-784, for the housing rates), so an
 imported-fuel price rise with the nominal rate held lifted dwelling investment by only about 0.09 per cent in the third quarter
 of the fuel scenario above (0.31 per cent when these rates read headline inflation; disclosure 11; measured before row SP.L2
-removed the user cost from the dwelling target). Third, no error-correction speed in either host is identified on Australian data: consumption's
-cannot be tested in this form and dwellings' is rejected (disclosure 30, ruling R201). Fourth, the potential-income base
+removed the user cost from the dwelling target and before the consumption target read expected inflation). Third, consumption's
+error-correction speed is a calibration inside the range the Australian estimates span, and the house-price law's speed, though
+estimated, is not significant against zero; it is kept because the reference's speed is rejected, and the law's two loadings are
+calibrations (disclosures 37 and 72). Fourth, the potential-income base
 of the consumption anchor over-subtracts the foreign-owned mining slice, so the long-run output gap after a terms-of-trade gain is
-best read as an upper bound, and a debt-financed rise in government consumption lowers the anchor at once (disclosures 4 and
-23). Fifth, in the forward regimes the order-one recursion \eqref{eq:dd_households_mce} differs slightly from Dynare's native
+best read as an upper bound (disclosure 4). In the forward regimes the late tail of the consumption response, beyond about a hundred
+quarters, is not settled: household property income in the target decays very slowly there (disclosure 49). Fifth, in the forward regimes the order-one recursion \eqref{eq:dd_households_mce} differs slightly from Dynare's native
 order-$m$ form --- by up to $2.3\times10^{-3}$ per quarter in dwelling investment and $1.2\times10^{-4}$ in consumption on the
 monetary shock --- and omits the growth-neutrality correction, so the forward regimes' no-shock drifts are their own (disclosure
 9). In addition, the consumption anchor's in-sample residual is one-signed over 1997--2018 and close to zero after 2019, a level
@@ -458,14 +514,19 @@ misfit of the target before 2019 that is recorded but not yet addressed (registe
 %% =========================================================================
 
 The two hosts keep the economics of the feature reference (Appendix~\ref{app:reference}) and most of its coefficients: the
-consumption target's real-rate anchor, income-tax (PAYG) leg, present value of the income ratio and wealth tilt (the labour,
-transfer and property tilts are dropped), the cash-flow legs of the host, and on the housing side the user-cost, scarcity, house-price and new-dwelling-price legs,
-the capital-gains momentum term, the house-price chain and the anchor on effective labour supply. What changes is the form. The
+consumption target's real-rate anchor, income-tax (PAYG) leg and wealth term (the labour, transfer and property tilts are
+dropped), the cash-flow legs of the host, and on the housing side the capital-gains momentum term, the structure of the
+house-price chain and the anchor on effective labour supply; the user-cost, scarcity, house-price and new-dwelling-price legs of
+the reference's dwelling target are not carried (Section~\ref{sec:dd_households_dwelling}). What changes is the form. The
 reference error-corrected a de-trended (cyclical) consumption level towards an auto-regressive target in gap form; the model of record
 simulates levels, so the consumption target is a log level whose trend is an explicit income anchor on private domestic
 potential income, and the PAC expectation is assembled from components of declared kind (dd for the anchors, dl for the
-consumption gaps, ll for the dwelling belief state). Two channels are new: the residents'
-trading gain and, in gap form, its import mirror, both in the consumption anchor. Two things were dropped or held: the dwelling
+consumption gaps, ll for the dwelling belief state). The consumption target reads the household's actual real after-tax income
+through an income-only present value with a permanent-income state, where the reference read a belief present value of a
+modelled income ratio; its wealth term is household wealth built from the ABS balance sheet, with financial wealth revalued on
+yield changes; its real rate is deflated by expected inflation; and its anchor carries the public share of the trading gain, with
+the import mirror built but switched off. Two things were dropped or held: the dwelling
 host's GDP-growth leg (retired, its native estimate indistinguishable from zero), and the reference's hand-to-mouth host legs,
-which are exactly zero in the reference itself and are therefore not wired. The momentum lag of the dwelling host is the one
-behavioural coefficient re-estimated on Australian data; every speed remains the reference's.
+which are exactly zero in the reference itself and are therefore not wired. The dwelling host's speed and momentum lag and the
+house-price law's persistence and speed are estimated on Australian data, the consumption speed is a calibration inside the
+Australian range, and the other coefficients of the two hosts are the reference's or calibrations to it.

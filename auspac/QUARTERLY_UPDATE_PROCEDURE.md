@@ -19,6 +19,8 @@ Evidence: `research/model_build/programmes/dd_form_production_workflow_2026-09-2
 | 6 | Read the R89 adoption decisions (step below). If any flipped, it is a model change and needs the full battery. | `grep -h "ESTIMATED (ROW\|ported (ROW" auspac/blocks/*_block_report.txt` | — |
 | 7 | To make the new vintage the record: the full battery, then the landing hand acts (re-pins, parity re-freeze, the §11 table, README §6.2, sector probe) | `zsh auspac/run_step_fast.sh <TAG>` | ~45–55 min |
 
+**Step 2 on a new vintage (programme CO, row CO3):** the business-investment belief companion mints its user-cost persistence from the live `au_rkb_ar_L1` as exported by the PREVIOUS pilot (`aux/auspac_model_object.json`), while `financial.m` re-estimates that parameter later in the same pilot. On a new data vintage the first pilot therefore stops at the `apply_review_rows.m` ROW CO3 build assert; run the model-object export (`export_auspac_model_object`) and then a second full pilot (not `PILOT_REUSE`).
+
 **A projection-only update (steps 1–6) takes about half an hour of machine time**, most of it the landing examples of step 5b (the pilot, recalibration and projection alone are about 7 minutes). Making the new vintage the record adds the battery.
 
 ## What moves when a quarter is added, measured

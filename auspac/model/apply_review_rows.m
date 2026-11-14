@@ -97,7 +97,9 @@ end
 % AU_ABS_L, the smoothed excess of government consumption over its target (log(AU_G) - AU_G_O) times its GDP share, the home twin of AU_FEER_L:
 % more public absorption of home output needs a stronger real rate to make room. au_ga_theta is CALIBRATED (not identified on history: the
 % excess is small and trendless there): 3.7 % of real appreciation per 1 % of GDP, the value at which GDP returns to its no-shock path after
-% a sustained rise (Tier D; 2.47, the size the world-demand term implies, leaves +0.16 %). au_ga_sh is the share of government
+% a sustained rise (Tier D; 2.47, the size the world-demand term implies, leaves +0.16 %) [superseded 2026-11-14, row GA2: 3.7 was that value while households paid
+% only about half of the stabiliser; ROW GA2 (ROW FC1 in blocks/fiscal.m makes them pay it in full, so consumption does most of the crowding out) re-calibrates it under
+% the same rule on the same control arm: 1.2 leaves GDP -0.006 % at 25 years (3.7 leaves -0.31 %, 2.47 -0.16 %, 0 +0.14 % and still falling)]. au_ga_sh is the share of government
 % consumption in GDP (0.228 in the launch quarter); au_ga_rho is au_rho_wdrcap's value. GAP form, as ROWS GM and GN: X_AU_GAREF is the same-quarter reference of the
 % excess (history: the realised value; projection: the term-off no-shock path), so AU_ABS_L is zero on history and on the no-shock path.
 aga = '-100*au_theta_feer*AU_FEER_L;';
@@ -108,7 +110,7 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_ABS
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ga_on\n\tau_ga_theta\n\tau_ga_rho\n\tau_ga_sh\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GAREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GAREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_ga_on = 1;   // REVIEW ROW GA: the equilibrium real exchange rate reads public absorption, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
-      'au_ga_theta = 3.7;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target\n' ...
+      'au_ga_theta = 1.2;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA2: re-calibrated on row FC1''s closure\n' ...
       'au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap\n' ...
       'au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not assigned');
 % ---- ROW 2.3 (finding E3; register 1.-1172). R0 and HY project household income with a fixed weight (0.57) on the current income-ratio gap; MCE's
@@ -141,6 +143,30 @@ if ~strcmp(getenv('AUSPAC_RKBR'), 'record') && isempty(getenv('AUSPAC_RKBB'))
     assert(abs(rkbb_rf - rkbb_ship) <= 0.10 * rkbb_ship, 'apply_review_rows ROW 2.2: the live law''s reduced form is %.4f, business_inv.m ships %.4f (more than 10 %% apart): re-derive the literal', rkbb_rf, rkbb_ship);
 end
 fprintf('apply_review_rows ROW 2.2: reduced form of the live user-cost law %.4f (au_rkb_i10y %s, expected-long-rate weight %s); business_inv.m ships %.4f\n', rkbb_rf, tk{1}, wk{1}, rkbb_ship);
+% ---- ROW CO3 (programme CO, 2026-11-13, register §1.-1174; persistence only): business_inv.m now mints the companion's user-cost persistence at the live law's own
+% au_rkb_ar_L1 (read from the previous compiled object, because that block runs before financial.m). This is the check that what it minted is still this joint's value.
+% The block reports the value and its source on a line "au_rkb_ar_L1 is now <value> = the live law ..." (or "= rho_rKB_aux, PORTED" under AUSPAC_BIRK=ported). The check is an
+% ERROR if the line is missing or from before this row (re-run the pilot, not PILOT_REUSE; AUSPAC_BIRK_NOCHECK=1 downgrades only that case to a warning), if the report and
+% this build disagree on AUSPAC_BIRK=ported, or if the minted value differs from the joint's au_rkb_ar_L1 by 1e-6 or more.
+brk_env = strcmp(getenv('AUSPAC_BIRK'), 'ported');
+brk_j = regexp(txt, '(?m)^au_rkb_ar_L1\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once'); assert(~isempty(brk_j), 'apply_review_rows ROW CO3: au_rkb_ar_L1 assignment');
+brk_f = fullfile(fileparts(mfilename('fullpath')), '..', 'blocks', 'business_inv_block_report.txt');
+brk_r = ''; if isfile(brk_f), brk_r = fileread(brk_f); end
+brk_m = regexp(brk_r, 'au_rkb_ar_L1 is now ([-+0-9.eE]+) = (the live law|rho_rKB_aux, PORTED)', 'tokens', 'once');
+if isempty(brk_m)
+    brk_msg = 'apply_review_rows ROW CO3: business_inv_block_report.txt carries no "au_rkb_ar_L1 is now <value> = ..." line from this row, so the companion user-cost persistence cannot be checked -- re-run the pilot (a full run of the business_inv block, not PILOT_REUSE)';
+    if strcmp(getenv('AUSPAC_BIRK_NOCHECK'), '1'), fprintf('%s\n   WARNING only because AUSPAC_BIRK_NOCHECK=1\n', brk_msg); else, error('%s', brk_msg); end
+else
+    brk_rep = strncmp(brk_m{2}, 'rho_rKB_aux', 11);
+    brk_lab = {'the live law', 'PORTED (AUSPAC_BIRK=ported)'}; brk_lab2 = {'unset', 'ported'};
+    assert(brk_rep == brk_env, 'apply_review_rows ROW CO3: business_inv_block_report.txt says the block ran with %s but this build has AUSPAC_BIRK %s -- re-run the business_inv block under the same setting', brk_lab{brk_rep + 1}, brk_lab2{brk_env + 1});
+    if ~brk_env
+        assert(abs(str2double(brk_m{1}) - str2double(brk_j{1})) < 1e-6, 'apply_review_rows ROW CO3: business_inv.m minted the companion user-cost persistence at %s, this joint''s live au_rkb_ar_L1 is %s -- re-run the business_inv block (the first pilot on a new data vintage stops here; a second pilot after the model-object export follows)', brk_m{1}, brk_j{1});
+        fprintf('apply_review_rows ROW CO3: companion user-cost persistence %s = the joint''s live au_rkb_ar_L1 %s\n', brk_m{1}, brk_j{1});
+    else
+        fprintf('apply_review_rows ROW CO3: AUSPAC_BIRK=ported in both the block and this build (companion persistence %s)\n', brk_m{1});
+    end
+end
 % ---- ROW 4.1 (finding D1; register 1.-1173). The consumption target's real rate deflated the policy-rate gap by SAME-QUARTER headline CPI
 % inflation, so a price spike (fuel, a cost push) RAISED the target. As ROW DW1 did for the dwelling real rates, the term reads EXPECTED
 % inflation in gap form: AU_BS_PI_GAP plus the no-shock wedge X_AU_PIWEDGE (the realised wedge on history, apply_dwelling_expected_inflation
@@ -186,6 +212,26 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_TB_
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_tbn_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_tbn_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_TBNREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_TBNREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_tbn_on = 1;   // REVIEW ROW TB: net foreign assets accumulate the nominal trade balance, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_tbn_on not assigned');
+% ---- ROW CO8.E1 (research/model_build/programmes/close_out_2026-11-13/specs/CO8_SPEC.md; finding A6, review row 1.3 proper). The foreign owners'
+% income read a fixed weight (au_phi_fo*au_wqn_m) times the A$ commodity price at the equilibrium real rate, the bulk wedge and the mining output
+% gap, gross of tax. It now moves with the sector layer's mining surplus: the foreign share of AU_GOS_M net of company tax and royalties, booked
+% on the objects and timing AU_REV_RES_GAP uses, so the foreign, government and resident claims on a mining surplus sum to it. Gap form
+% (X_AU_OWNREF: the realised difference on history; the all-terms-off no-shock path on the projection; gate au_own_on): no residual, history or
+% no-shock path moves. Reopens SP.H5R's equilibrium-rate owners' leg (R288/R289) under R435, carrying its LR3 eps_pibar_au NFA test.
+aow = 'AU_INC_OUT_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_AUD_EQ-au_pcom_aud_norm)+au_bw_on*100*AU_PBW_DEV+100*AU_QM_GAP)';
+aoe = '-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;';
+arv = 'AU_REV_RES_GAP =  100*au_chi_cit_gos*(AU_GOS_M/AU_YEN-au_gosm_y0)+100*au_chi_roy_vn*(AU_VN_M(-1)/AU_YEN(-1)-au_vnm_y0);';
+assert(numel(strfind(txt, [aow aoe])) == 1, 'apply_review_rows ROW CO8.E1: the AU_INC_OUT_GAP equation');
+assert(numel(strfind(txt, arv)) == 1 && numel(strfind(txt, 'AU_GOS_M =  AU_VN_M - AU_COE_M;')) == 1, 'apply_review_rows ROW CO8.E1: the resource-revenue law or the mining surplus moved (the shares must book the same objects)');
+txt = strrep(txt, [aow aoe], ['AU_INC_OUT_GAP =  AU_OWN_GAP+au_own_on*(AU_OWN_N-AU_OWN_GAP-X_AU_OWNREF)' aoe newline newline ...
+      sprintf('\t[blockname='''',name=''AU_OWN_GAP'']') newline ...
+      sprintf('\tAU_OWN_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_AUD_EQ-au_pcom_aud_norm)+au_bw_on*100*AU_PBW_DEV+100*AU_QM_GAP);') newline newline ...
+      sprintf('\t[blockname='''',name=''AU_OWN_N'']') newline ...
+      sprintf('\tAU_OWN_N =  100*au_phi_fo*((1-au_chi_cit_gos)*AU_GOS_M/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));')]);
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_OWN_GAP\n\tAU_OWN_N\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_OWN_GAP / AU_OWN_N not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_own_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_own_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_OWNREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_OWNREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_own_on = 1;   // ROW CO8.E1: the owners'' income on the nominal layer, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_own_on not assigned');
 % ---- ROW KD (finding L7; register 1.-1173). The market VA price target is the wage over trend labour productivity AU_PROD_LAB (efficiency and
 % trend hours), which leaves out capital deepening: when capital per efficiency unit of labour rises, potential output per hour rises and
 % the price target did not fall, so the labour share fell. The target now also subtracts AU_KDEEP, the capital-deepening part of potential
@@ -199,6 +245,97 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_KDE
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_kd_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_kd_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_KDREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_KDREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_kd_on = 1;   // REVIEW ROW KD: the market VA price target reads capital deepening, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_kd_on not assigned');
+% ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
+% host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
+% harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
+% the ABS data it sits in TOTAL inventories on impact -- 0.56 per $ (t 2.49), mostly NON-FARM (0.46; farm-held 0.10), which FS2 did not
+% read (farm-held only). AU_S_AGS is that in-transit stock: farm output less the farm VA content of farm exports (au_ags_cx, Check IOA's
+% alpha_xag), net of its reference ratio scaled by trend efficiency, drawn down at au_ags_d; its change AU_IV_AGS enters inventories.
+% Farm exports do NOT read it (FS2: the stock term is wrong-signed). Gap form (X_AU_AGSREF: the realised ratio on history; the
+% all-terms-off no-shock path on the projection; gate au_ags_on), so no history, estimate or no-shock path moves.
+% ROW AF1.a (2026-11-14): cx_co7 is COMPUTED here, not typed. It is Check IOA's alpha_xag (xiA*ag_xag*basis_xag, auspac/aux/check_io_account.py account()) evaluated on the LAUNCH
+% quarter of the history: the quarter auspac_baseline launches the simulation from, which io_account_probe.m writes as quarter 0 of its base arm (S6 holds the joint's au_ags_cx to it at
+% 1e-6). The data are the demand legs and AU_Q_AG of dbase_updated.mat at its last observed quarter; the labour-tax rates tl are the au_tlsp_* assignments of the joint text being edited;
+% the tax, farm-content and rent-share coefficients are data/io_bridge_coefficients.csv (the file Check IOA reads). [superseded] cx_co7 = 0.515450, typed from the dump's quarter 1,
+% which moves with every landing (0.515560 on TXL1: the wall missed). d_co7: tools/co7_t0.py (evidence/co7_t0.txt).
+assert(nargin >= 2 && ~isempty(root), 'apply_review_rows ROW AF1.a: root is required -- au_ags_cx is computed from data/dbase_updated.mat');
+af_cf = readtable(fullfile(fileparts(root), 'data', 'io_bridge_coefficients.csv'), 'TextType', 'string');   % root is auspac/; the bridge is the repo-level data/ (as nmk_io_contents.m reads it)
+af_v = @(k) af_cf.value(find(af_cf.coefficient == k, 1));
+af_k = {'s_crent_val', 'tax_c', 'tax_cnr', 'tax_ibx', 'tax_ih', 'tax_g', 'tax_gi', 'tax_xoth', 'tax_xres', 'tax_xag', 'ag_c', 'ag_cnr', 'ag_ibx', 'ag_ih_io', 'ag_g', 'ag_gi_io', 'ag_xoth', 'ag_xres', 'ag_xag'};
+for k = 1:numel(af_k), assert(nnz(af_cf.coefficient == af_k{k}) == 1 && isfinite(af_v(af_k{k})), 'apply_review_rows ROW AF1.a: %s is not exactly once in io_bridge_coefficients.csv', af_k{k}); end
+af_s = af_v('s_crent_val'); af_rent = @(n) (af_v([n '_c']) - (1 - af_s)*af_v([n '_cnr']))/af_s;   % the rent leg, the bridge's own split (Check IOA's rent())
+af_tn = {'cnr', 'crent', 'ibx', 'ih', 'gc', 'gi', 'x'}; af_t = zeros(1, numel(af_tn));
+for k = 1:numel(af_tn)
+    af_tk = regexp(txt, ['(?<![A-Za-z0-9_])au_tlsp_' af_tn{k} '\s*=\s*([-0-9.eE+]+)\s*;'], 'tokens');
+    assert(numel(af_tk) == 1, 'apply_review_rows ROW AF1.a: au_tlsp_%s is not exactly one numeric assignment in the joint (found %d)', af_tn{k}, numel(af_tk));
+    af_t(k) = str2double(af_tk{1}{1});
+end
+% the ten legs, in Check IOA's order: cnr crent ibnm ibm ih g gi xnr xres xag (tl: the TLS rate of each; ibnm and ibm share au_tlsp_ibx, xnr / xres / xag share au_tlsp_x)
+af_tl = af_t([1 2 3 3 4 5 6 7 7 7]);
+af_tx = [af_v('tax_cnr') af_rent('tax') af_v('tax_ibx') af_v('tax_ibx') af_v('tax_ih') af_v('tax_g') af_v('tax_gi') af_v('tax_xoth') af_v('tax_xres') af_v('tax_xag')];
+af_ag = [af_v('ag_cnr') af_rent('ag') af_v('ag_ibx') af_v('ag_ibx') af_v('ag_ih_io') af_v('ag_g') af_v('ag_gi_io') af_v('ag_xoth') af_v('ag_xres') af_v('ag_xag')];
+af_bas = (1 - af_tl)./(1 - af_tx);   % the bridge is per basic-price $, the components are purchasers'-price volumes
+af_db = dseries(fullfile(root, 'data', 'dbase_updated.mat'));
+af_ib = 'AU_IB_NM'; if any(strcmp(af_db.name, 'AU_IB')), af_ib = 'AU_IB'; end   % mirrors check_io_account.legs(): AU_IB - AU_IB_M when AU_IB exists, else AU_IB_NM
+af_n = {'AU_HH_COR', 'AU_C_RENT_K', 'AU_IB_M', af_ib, 'AU_IH', 'AU_G', 'AU_IG', 'AU_X_NR', 'AU_X_RES', 'AU_X_AG', 'AU_Q_AG'};
+assert(all(ismember(af_n, af_db.name)), 'apply_review_rows ROW AF1.a: dbase_updated lacks a demand leg or AU_Q_AG');
+af_H = zeros(af_db.nobs, numel(af_n)); for k = 1:numel(af_n), af_H(:, k) = af_db{af_n{k}}.data; end
+af_r = find(all(isfinite(af_H), 2), 1, 'last'); assert(~isempty(af_r), 'apply_review_rows ROW AF1.a: no quarter of dbase_updated has every demand leg and AU_Q_AG');
+af_h = af_H(af_r, :); af_ibnm = af_h(4); if strcmp(af_ib, 'AU_IB'), af_ibnm = af_h(4) - af_h(3); end
+af_F = [af_h(1) - af_h(2), af_h(2), af_ibnm, af_h(3), af_h(5:10)];
+cx_co7 = (af_h(11)/sum(af_ag.*af_bas.*af_F))*af_ag(end)*af_bas(end);   % xiA*ag_xag*basis_xag
+assert(isfinite(cx_co7) && cx_co7 >= 0.45 && cx_co7 <= 0.60, 'apply_review_rows ROW AF1.a: the computed farm export content au_ags_cx = %g is outside the plausible [0.45, 0.60] (typed 0.515450 at CO7): read the launch-quarter legs before building', cx_co7);
+fprintf('apply_review_rows ROW AF1.a: au_ags_cx = %.6f computed on the launch quarter %s of the history (Check IOA S6 holds the dump quarter 0 to it at 1e-6)\n', cx_co7, char(af_db.dates(af_r)));
+d_co7 = 0.480509;   % d_co7: tools/co7_t0.py (evidence/co7_t0.txt)
+aco7 = 'AU_IV_L =  AU_IV_STOCK*exp(AU_YSTAR_L)-AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1))+AU_BUF_M+AU_IV_FARM;';
+assert(numel(strfind(txt, aco7)) == 1, 'apply_review_rows ROW CO7: the AU_IV_L equation');
+txt = strrep(txt, aco7, ['AU_IV_L =  AU_IV_STOCK*exp(AU_YSTAR_L)-AU_IV_STOCK(-1)*exp(AU_YSTAR_L(-1))+AU_BUF_M+AU_IV_FARM+AU_IV_AGS;' newline newline ...
+      sprintf('\t[blockname='''',name=''AU_S_AGS'']') newline sprintf('\tAU_S_AGS =  (1-au_ags_d)*AU_S_AGS(-1)+au_ags_on*(AU_Q_AG-au_ags_cx*AU_X_AG-exp(AU_ELS_L)*X_AU_AGSREF);') newline newline ...
+      sprintf('\t[blockname='''',name=''AU_IV_AGS'']') newline sprintf('\tAU_IV_AGS =  AU_S_AGS-AU_S_AGS(-1);')]);
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_S_AGS\n\tAU_IV_AGS\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_S_AGS / AU_IV_AGS not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ags_on\n\tau_ags_d\n\tau_ags_cx\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ags_* not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_AGSREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_AGSREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_ags_on = 1;   // REVIEW ROW CO7: the unshipped harvest goes to an in-transit stock, gap form (auspac_baseline sets 0 for one no-shock pass)\n') ...
+      sprintf('au_ags_d = %.16g;   // REVIEW ROW CO7: the stock''s draw-down speed, CALIBRATED at the diagonal-weight fit with omega = 1 imposed; weakly identified, 0.48 to 0.81 by procedure (tools/co7_t0.py)\n', d_co7) ...
+      sprintf('au_ags_cx = %.16g;   // REVIEW ROW CO7: farm VA per $ of farm exports = Check IOA alpha_xag on the launch quarter, COMPUTED in this build (ROW AF1.a; asserted there, S6)\n', cx_co7) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ags_* not assigned');
+% ---- ROW CO2 (programme CO, 2026-11-13, register §1.-1174; finding E7, variant (iii)). The consumption income expectation pe_yh forecasts the
+% companion's income ratio y_t under the companion's AR(rho_yh_aux), but the host's target counts the LIVE leg AU_PV_YH (w*y(-1) + (1-w)*AU_YHP(-1), ROW 2.3), which
+% is known a quarter ahead and whose permanent part is not expected to revert. In a sustained change of the ratio that left R0 consumption at
+% 1 + h_y/a0 = 0.786 of the target's move where MCE gives 1. The correction is ROW 2.3's own decomposition (P is the household's estimate of permanent
+% income, so E dP = 0 and the transitory part y - P is expected to be gone next quarter): pe* = d0*dPV + d1*w*(P(-1) - y(-1)), d0 and d1 the PAC weights of
+% the shipped host (d0 = a0), less the shipped term h_y*y(-1); it is added INSIDE pe_yh's own equation, so the MCE builder (which drops au_c_tw_yh*pe_yh from
+% the host and keeps the pe equation as reporting-only) never reads it, and HY (which keeps the host term) does. GAP form: AU_YHD = AU_YH_RATIO - X_AU_YHPREF
+% (ROW 2.3's reference, already declared) is zero on history and on the no-shock path, as AU_YHP is. The four coefficients are COMPUTED here from this joint's own
+% assignments and Dynare's hVectors (a white-noise state and its lag give h = (d0-d1, -d0)); their long-run sum cancels h_y exactly. AUSPAC_CYX=ported restores
+% the shipped expectation (au_cyx_on = 0). auspac_baseline sets au_cyx_on = 0 for the reference pass, as for au_yp_on (the ratio is not a gap there).
+if isempty(which('hVectors')), cx_pth = fullfile(fileparts(which('dynare')), 'pac-tools'); assert(isfolder(cx_pth), 'apply_review_rows ROW CO2: hVectors (Dynare pac-tools) is not on the path'); addpath(cx_pth); end
+cx_v = @(nm) str2double(regexp(txt, ['(?m)^' nm '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));
+cx_a0 = cx_v('au_ecm_pac_consumption'); cx_a1 = cx_v('au_hh_cor_pac_L1'); cx_hy = cx_v('h_pac_consumption_component4_var_AU_YH_RATIO_lag_1'); cx_rho = cx_v('rho_yh_aux'); cx_w = str2double(wyh{1});
+cx_on1 = cx_v('au_yp_on'); assert(numel([cx_a0 cx_a1 cx_hy cx_rho cx_w cx_on1]) == 6 && all(isfinite([cx_a0 cx_a1 cx_hy cx_rho cx_w])) && cx_on1 == 1, 'apply_review_rows ROW CO2: the consumption host inputs, or au_yp_on == 1, are not in the joint');
+cx_PJ = jsondecode(fileread(fullfile(fileparts(mfilename('fullpath')), '..', 'ported', 'model_object.json')));
+cx_beta = cx_PJ.param(find(strcmp({cx_PJ.param.name}, 'beta_pac'), 1)).value;   % the host's discount factor (consumption.m asserts au_beta_discount_consumption equals it)
+cx_chk = hVectors([cx_a0; cx_a1; cx_beta], cx_rho, 'var', 'dl', 1);
+assert(abs(cx_chk - cx_hy) < 1e-10, 'apply_review_rows ROW CO2: hVectors gives %.12g for the shipped income expectation, the joint carries %.12g -- the weights are not the ones that minted the host', cx_chk, cx_hy);
+cx_h = hVectors([cx_a0; cx_a1; cx_beta], [0 0; 1 0], 'var', 'dl', 2); cx_d0 = -cx_h(2); cx_d1 = cx_d0 - cx_h(1);
+assert(abs(cx_d0 - cx_a0) < 1e-12, 'apply_review_rows ROW CO2: d0 %.12g is not the error-correction speed %.12g', cx_d0, cx_a0);
+cx_y1 = cx_w*(cx_d0 - cx_d1) - cx_hy; cx_y2 = -cx_d0*cx_w; cx_p1 = cx_d0*(1 - cx_w) + cx_d1*cx_w; cx_p2 = -cx_d0*(1 - cx_w);
+assert(abs((cx_y1 + cx_y2 + cx_p1 + cx_p2) + cx_hy) < 1e-12, 'apply_review_rows ROW CO2: the long-run property (sum of the correction + h_y = 0) failed');
+fprintf('apply_review_rows ROW CO2: PAC weights d0 %.8f d1 %.8f; coefficients y1 %.8f y2 %.8f p1 %.8f p2 %.8f (patch_co2.py printed 0.03508066 -0.06835659 0.11060753 -0.05164341 at the record)\n', cx_d0, cx_d1, cx_y1, cx_y2, cx_p1, cx_p2);
+cx_a = 'h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1);';
+assert(numel(strfind(txt, cx_a)) == 1, 'apply_review_rows ROW CO2: the pe_yh equation end');
+txt = strrep(txt, cx_a, ['h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1)' ...
+      '+au_cyx_on*(au_cyx_y1*AU_YHD(-1)+au_cyx_y2*AU_YHD(-2)+au_cyx_p1*AU_YHP(-1)+au_cyx_p2*AU_YHP(-2));']);
+cx_b = 'AU_YHP =  au_yp_rho*AU_YHP(-1)+(1-au_yp_rho)*(AU_YH_RATIO-X_AU_YHPREF);';
+assert(numel(strfind(txt, cx_b)) == 1, 'apply_review_rows ROW CO2: the AU_YHP equation');
+txt = strrep(txt, cx_b, [cx_b newline newline sprintf('\t[blockname='''',name=''AU_YHD'']') newline sprintf('\tAU_YHD =  AU_YH_RATIO-X_AU_YHPREF;')]);
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_YHD\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_YHD not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_cyx_on\n\tau_cyx_y1\n\tau_cyx_y2\n\tau_cyx_p1\n\tau_cyx_p2\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cyx_* not declared');
+cx_on = double(~strcmp(getenv('AUSPAC_CYX'), 'ported'));
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_cyx_on = %d;   // ROW CO2 (programme CO): the income expectation forecasts the live income leg AU_PV_YH, gap form (AUSPAC_CYX=ported: 0; auspac_baseline sets 0 for one no-shock pass)\n' ...
+      'au_cyx_y1 = %.16g;   // ROW CO2: coefficient on AU_YHD(-1), computed from this joint (w*(d0-d1) - h_y)\n' ...
+      'au_cyx_y2 = %.16g;   // ROW CO2: coefficient on AU_YHD(-2), -d0*w\n' ...
+      'au_cyx_p1 = %.16g;   // ROW CO2: coefficient on AU_YHP(-1), d0*(1-w) + d1*w\n' ...
+      'au_cyx_p2 = %.16g;   // ROW CO2: coefficient on AU_YHP(-2), -d0*(1-w)\n'], cx_on, cx_y1, cx_y2, cx_p1, cx_p2) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cyx_* not assigned');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -211,13 +348,26 @@ if nargin >= 2 && ~isempty(root)
     bwx = db.AU_PBULK_W.data; kdx = db.AU_YSTAR_L.data - db.AU_ELS_L.data; kdx(~isfinite(kdx)) = 0;   % REVIEW ROWS BW, KD: each reference is the realised series, so both deviations are zero on history
     db.AU_PBW_DEV = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PBW_DEV'); db.X_AU_PBWREF = dseries(bwx, db.dates(1), 'X_AU_PBWREF');
     db.AU_KDEEP = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_KDEEP'); db.X_AU_KDREF = dseries(kdx, db.dates(1), 'X_AU_KDREF');
+    db.AU_YHD = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_YHD');   % ROW CO2: AU_YH_RATIO - X_AU_YHPREF is zero on history by construction (X_AU_YHPREF is the realised ratio)
     assert(all(ismember({'AU_TBN_GDP', 'AU_TB_GAP'}, db.name)), 'apply_review_rows ROW TB: dbase_updated lacks AU_TBN_GDP or AU_TB_GAP');
     tbx = db.AU_TBN_GDP.data - db.AU_TB_GAP.data; tbg = db.AU_TB_GAP.data; tbx(~isfinite(tbx)) = 0;   % REVIEW ROW TB: AU_TB_EFF equals AU_TB_GAP on history
     db.AU_TB_EFF = dseries(tbg, db.dates(1), 'AU_TB_EFF'); db.X_AU_TBNREF = dseries(tbx, db.dates(1), 'X_AU_TBNREF');
     fprintf('apply_review_rows ROWS 4.1/BW/KD/TB: reference histories written (bulk wedge last %.4f, capital deepening last %.4f, trade-balance difference last %.4f)\n', bwx(end), kdx(end), tbx(end));
+    assert(all(ismember({'AU_Q_AG', 'AU_X_AG', 'AU_ELS_L'}, db.name)), 'apply_review_rows ROW CO7: dbase_updated lacks AU_Q_AG, AU_X_AG or AU_ELS_L');
+    agx = (db.AU_Q_AG.data - cx_co7*db.AU_X_AG.data) ./ exp(db.AU_ELS_L.data); agx(~isfinite(agx)) = 0;   % REVIEW ROW CO7: the realised ratio, so the stock is zero on history
+    db.AU_S_AGS = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_S_AGS'); db.AU_IV_AGS = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_IV_AGS');
+    db.X_AU_AGSREF = dseries(agx, db.dates(1), 'X_AU_AGSREF'); fprintf('apply_review_rows ROW CO7: X_AU_AGSREF history written (last %.6f)\n', agx(end));
+    assert(all(ismember({'AU_GOS_M', 'AU_VN_M', 'AU_YEN', 'AU_PCOM_AUD_EQ', 'AU_QM_GAP'}, db.name)), 'apply_review_rows ROW CO8.E1: dbase_updated lacks a mining-surplus or owners'' history');
+    pv = @(n) str2double(regexp(txt, ['(?<![A-Za-z0-9_])' n '\s*=\s*([-0-9.eE+]+)\s*;'], 'tokens', 'once'));
+    pp = cellfun(pv, {'au_phi_fo', 'au_wqn_m', 'au_pcom_aud_norm', 'au_chi_cit_gos', 'au_chi_roy_vn'}); assert(all(isfinite(pp)), 'apply_review_rows ROW CO8.E1: an owners'' parameter is not a numeric literal in the joint');
+    og = pp(1)*pp(2)*(100*(db.AU_PCOM_AUD_EQ.data - pp(3)) + 100*db.AU_QM_GAP.data);   % AU_PBW_DEV is zero on history (ROW BW)
+    vy = db.AU_VN_M.data./db.AU_YEN.data; on = 100*pp(1)*((1 - pp(4))*db.AU_GOS_M.data./db.AU_YEN.data - pp(5)*[NaN; vy(1:end-1)]);
+    ox = on - og; ox(~isfinite(ox)) = 0;   % ROW CO8.E1: X_AU_OWNREF is the realised difference, so the term is zero on history
+    db.AU_OWN_GAP = dseries(og, db.dates(1), 'AU_OWN_GAP'); db.AU_OWN_N = dseries(on, db.dates(1), 'AU_OWN_N'); db.X_AU_OWNREF = dseries(ox, db.dates(1), 'X_AU_OWNREF');
+    fprintf('apply_review_rows ROW CO8.E1: owners'' histories written (gap object last %.4f, nominal layer last %.4f, reference last %.4f)\n', og(end), on(end), ox(end));
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));
 end
 fid = fopen(modpath, 'w'); assert(fid > 0, 'apply_review_rows: cannot write %s', modpath); fwrite(fid, txt); fclose(fid);
-fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB and KD applied\n', modpath);
+fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB, KD and CO2, CO7, CO8.E1 applied\n', modpath);
 end

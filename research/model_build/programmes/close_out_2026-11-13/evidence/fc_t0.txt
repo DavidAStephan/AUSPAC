@@ -1,0 +1,27 @@
+--- the tax-rate gap laws: gap_t = c + rho*gap_{t-1} + a*Y_GAP_{t-1}   (the model: a = 0.05 for all three; rho GST 0.9, CIT 0.94, PAYG 0.776)
+TAU_GST_GAP, full sample to 2026Q1                         n 132 R2 0.733 | c +0.0000 (t +0.35)  rho +0.8522 (t +10.80)  a_y -0.0164 (t -1.22)
+     long-run loading a/(1-rho) = -0.111; t of a_y against the model 0.05: -4.94
+TAU_GST_GAP, 2000Q4 to 2026Q1                              n 102 R2 0.791 | c +0.0001 (t +0.44)  rho +0.8701 (t +10.42)  a_y -0.0161 (t -1.11)
+     long-run loading a/(1-rho) = -0.124; t of a_y against the model 0.05: -4.56
+TAU_GST_GAP, 2000Q4 to 2019Q4                              n  77 R2 0.793 | c -0.0000 (t -0.19)  rho +0.8753 (t +8.82)  a_y -0.0129 (t -0.56)
+     long-run loading a/(1-rho) = -0.104; t of a_y against the model 0.05: -2.72
+TAU_CIT_GAP, full sample to 2026Q1                         n 132 R2 0.680 | c +0.0003 (t +0.29)  rho +0.8167 (t +12.87)  a_y +0.0040 (t +0.04)
+     long-run loading a/(1-rho) = +0.022; t of a_y against the model 0.05: -0.43
+TAU_CIT_GAP, 2000Q4 to 2026Q1                              n 102 R2 0.597 | c +0.0010 (t +0.82)  rho +0.7656 (t +8.52)  a_y +0.0309 (t +0.27)
+     long-run loading a/(1-rho) = +0.132; t of a_y against the model 0.05: -0.17
+TAU_CIT_GAP, 2000Q4 to 2019Q4                              n  77 R2 0.628 | c +0.0007 (t +0.48)  rho +0.7567 (t +6.59)  a_y +0.1646 (t +0.86)
+     long-run loading a/(1-rho) = +0.676; t of a_y against the model 0.05: +0.60
+TAU_PAYG_GAP, full sample to 2026Q1                        n 132 R2 0.596 | c +0.0001 (t +0.07)  rho +0.7767 (t +7.36)  a_y +0.0102 (t +0.12)
+     long-run loading a/(1-rho) = +0.046; t of a_y against the model 0.05: -0.46
+TAU_PAYG_GAP, 2000Q4 to 2026Q1                             n 102 R2 0.706 | c +0.0001 (t +0.09)  rho +0.8415 (t +11.12)  a_y +0.0010 (t +0.01)
+     long-run loading a/(1-rho) = +0.006; t of a_y against the model 0.05: -0.55
+TAU_PAYG_GAP, 2000Q4 to 2019Q4                             n  77 R2 0.562 | c -0.0020 (t -1.69)  rho +0.7444 (t +6.88)  a_y -0.1074 (t -0.82)
+     long-run loading a/(1-rho) = -0.420; t of a_y against the model 0.05: -1.20
+--- the transfers law: TR_t = rho*TR_{t-1} + b*(TAU_G - TAU_G_RES)_{t-1}/0.065 + a_u*U_GAP_{t-1}/100   (the model: rho 0.5, b = (1-rho)*0.4 = 0.2, a_u 0.3)
+TR_H_REAL_GAP, full sample to 2026Q1                       n 123 R2 0.449 | c +0.0536 (t +3.47)  rho +0.6404 (t +7.15)  b +0.0268 (t +0.59)  a_u +0.0309 (t +0.03)
+     implied pass-through alpha = b/(1-rho) = +0.075
+  static: TR_t on (TAU_G - RES)_t/0.065 and Y_GAP_t, full sample to 2026Q1 n 124 R2 0.469 | c +0.1329 (t +11.28)  alpha +0.3330 (t +5.49)  y -0.8858 (t -0.69)
+TR_H_REAL_GAP, 2000Q4 to 2019Q4                            n  77 R2 0.356 | c +0.0744 (t +2.67)  rho +0.6829 (t +7.51)  b -0.1687 (t -1.88)  a_u -2.0224 (t -1.54)
+     implied pass-through alpha = b/(1-rho) = -0.532
+  static: TR_t on (TAU_G - RES)_t/0.065 and Y_GAP_t, 2000Q4 to 2019Q4 n  77 R2 0.233 | c +0.1469 (t +7.68)  alpha +0.3079 (t +2.00)  y +1.3324 (t +0.89)
+corr(TR, TAU_G/0.065) = 0.875; sd TR 0.0998, sd TAU_G/0.065 0.1315

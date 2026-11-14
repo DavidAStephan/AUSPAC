@@ -125,22 +125,29 @@ carry, so the anchor's loading in (\ref{eq:dd_expectations_core_pc}) is the impo
 alone. Two rate persistences coexist by design. The perceived cash-rate persistence is $0.93$,
 the reference's; the live rule carries persistence $0.92$ (calibrated; the Australian estimate is $0.9615$) and an inflation response of
 $0.0865$, re-derived so that the long-run response ($1.08$) is the one estimated on Australian data conditional on a ported unemployment response of
-$-0.0273$, all on lagged gaps (disclosure~33).
+$-0.0273$, all on lagged gaps (disclosure~33). Re-estimated without the quarters at the effective
+lower bound, the smoothing estimate's confidence interval contains the calibrated value; shipping
+that estimate instead was tested, and it delayed and deepened the consumption trough after a
+tightening, so the calibration stands (disclosure~72).
 
 \paragraph{The belief states in the joint model.}
 The core appears in the joint model a second time, as prefixed states \texttt{AU\_BS\_*} that
 obey exactly the laws above (generated into \texttt{auspac/blocks/belief\_state\_eqns.inc}).
 These states are driven only by their own innovations and by the three realised series in the
 inflation row; no live gap enters them, so the live economy does not feed back into them. They
-are read by the present-value sums that the backward regime uses for financial markets and
-permanent income: the 10-year present value (\texttt{AU\_PV\_I}), the UIP present value that
-drives the exchange rate (\texttt{AU\_PV\_I\_UIP}), and the permanent-income present value in
-the consumption target (\texttt{AU\_PV\_YH}). Each is a linear combination of lagged belief
-states (with a few realised terms: the lagged neutral rate at unit weight in the 10-year sum,
-US rates in the UIP sum, the lagged household income ratio in the permanent-income sum) whose
-coefficients are the reference's closed-form belief-VAR present values, written out by the
-builder from the reference's frozen model object; the 10-year sum, for instance, loads the
-belief rate gap at $0.21$ and passes the lagged neutral rate through at one. The
+are read by the two present-value sums that the backward regime uses for financial markets: the
+10-year present value (\texttt{AU\_PV\_I}) and the UIP present value that drives the exchange rate
+(\texttt{AU\_PV\_I\_UIP}). Each is a linear combination of lagged states whose coefficients are
+the reference's closed-form belief-VAR present values, written out by the builder from the
+reference's frozen model object; the 10-year sum, for instance, loads the rate gap at $0.21$ and
+passes the lagged neutral rate through at one. The rate gap they load is the \emph{realised}
+lagged policy-rate gap, not the belief state: with the belief state in that slot, R0's long rate
+and exchange rate ignored the rule's own response to a shock, and after a rise in government
+spending R0's exchange rate depreciated while both forward regimes' appreciated. The other states
+in the two sums are belief states, and a few realised terms remain (the lagged neutral rate at unit
+weight in the 10-year sum, US rates in the UIP sum). The present value of household income in the
+consumption target (\texttt{AU\_PV\_YH}) no longer reads the belief states: it is a present value of
+realised income alone (Section~\ref{sec:dd_households_consumption}). The
 fiscal belief state stays at its zero history, because no published shock fires its innovation.
 
 \paragraph{Why the layer is insulated, and what it costs.}
@@ -152,20 +159,22 @@ shadow states that the live economy does not drive removes the loop while leavin
 internally coherent. A second benefit is specific to the model of record: because every R0
 expectation is either a fixed linear combination of lagged realised states or a function of the
 lagged belief states, the backward model contains no forward variable at all and is solved
-period by period without a terminal condition.
+period by period without a terminal condition. The two financial present values now read the
+realised policy-rate gap at a lag, which closes that loop again through one term; the belief VAR
+itself is unchanged and still insulated, and the model with this term solves in all three regimes.
 
 The cost is that agents do not perceive most shocks as such. A live shock moves the realised
 states, and through (\ref{eq:dd_expectations_pe}) the PAC expectations one quarter later, but it
-reaches the financial and permanent-income present values only if the corresponding belief
+reaches the belief-state legs of the financial present values only if the corresponding belief
 state is moved too. The model moves it for two drivers only: a policy-rate innovation and an
 exchange-rate innovation are fired jointly in the live equation and in the belief equation
 (the \emph{partnered} convention, the default of the scenario tool and the form of the
 published policy-rate and exchange-rate shocks). Every other driver leaves the belief states to
-their own laws (disclosure~8). On the policy-rate shock this is material: without the partner the
-rate path cannot reach the UIP leg, which reads the belief state, and a monetary scenario would
-lose its exchange-rate channel.\footnote{Ruling R132 made the partnered convention the
-default, and the scenario tool's conditioning loop applies it.} The R0 10-year yield is a second, smaller consequence: it
-reads the belief states at a lag, so it does not move in the quarter of a rate shock
+their own laws (disclosure~8). The realised rate gap in the two financial sums carries the rule's
+path into the long rate and the exchange rate whatever the convention; the partner adds the
+belief system's own propagation of the rate shock.\footnote{Ruling R132 made the partnered convention the
+default, and the scenario tool's conditioning loop applies it.} The R0 10-year yield
+reads the rate gap and the belief states at a lag, so it does not move in the quarter of a rate shock
 (disclosure~20).
 
 %% ---------------------------------------------------------------------------
@@ -218,9 +227,9 @@ expectation term. Table~\ref{tab:dd_expectations_hosts} lists every host's compo
       & 0.05 & 0.20 & $+0.1793$ \\[2pt]
     Mining inv. & cash-flow target \texttt{AU\_IB\_M\_O}, a single component (dl)
       & 0.1269 & 0.0742 & $+0.1011$ \\[2pt]
-    Market employment & employment level \texttt{AU\_N\_O} (dd); belief hat \texttt{AU\_N\_HAT} (dl)
+    Market employment & employment level \texttt{AU\_L\_O} (dd); belief hat \texttt{AU\_L\_HAT} (dl)
       & 0.5034 & 0.40, $-0.0048$, 0.0201 & $-0.0133$ \\[2pt]
-    Non-mining VA price & price level \texttt{AU\_PQ\_O} (dd); belief hat \texttt{AU\_PQ\_HAT} (dl)
+    Non-mining VA price & markup over trend unit labour cost \texttt{AU\_PQ\_O} (dd); belief hat \texttt{AU\_PQ\_HAT} (dl)
       & 0.2577 & 0.3037 & $+0.0116$ \\
     \bottomrule
   \end{tabular}
@@ -229,31 +238,50 @@ expectation term. Table~\ref{tab:dd_expectations_hosts} lists every host's compo
   (\texttt{au\_ecm\_pac\_*}, \texttt{au\_*\_pac\_L*}, \texttt{pac\_*\_pac\_growth\_neutrality\_correction}).
   Every mint uses the discount factor $\beta=0.98$. The dwelling speed and first lag are
   estimated on Australian data (a PAC-consistent profile, row SP.L1); consumption's and non-mining
-  business investment's speeds are calibrated inside their Australian intervals; the other speeds
-  are the reference's, ported. The first employment lag is held at its estimated value
-  (disclosure~35); the other lags are ported. The block
+  business investment's speeds are calibrated inside or at the edge of their Australian intervals,
+  employment's inside its native interval, the price host's at FR-BDF's value and mining's at a value
+  the native fit rejects. The price and mining hosts' first lags are estimated, and the first
+  employment lag is calibrated; the other lags are ported. The block
   sections give each coefficient's full provenance.
 \end{table}
 
-The hosts' error-correction speeds are the reference's, and none is identified on Australian data
-in this form: native fits are several times slower (disclosure~30), and the block reports print
-each native estimate against the carried value. Because the speeds and lags enter the mint, they
+Only the dwelling host's error-correction speed is estimated on Australian data in this form; the
+others are calibrations, each set against its native fit, which is usually several times slower than
+the reference's speed it replaced (disclosure~30), and the block reports print each native estimate
+against the carried value. Because the speeds and lags enter the mint, they
 also set the loadings $h_k$ and the growth-neutrality correction, so that carried values shape
 the expectation terms as well as the error correction.
 
 \paragraph{Belief weights and the live target.}
 A host's error correction reads its \emph{live} target, while its expectation term decomposes
 the \emph{belief} target --- the composite the mint sees --- into its components at their
-belief weights $\omega_k$. The two need not coincide, and in three hosts they do not. The
+belief weights $\omega_k$. The two need not coincide. In the dwelling, business-investment,
+employment and price hosts they do: each live target is the trend component plus the belief hat
+at its belief weight, and the hat carries the host's own drivers (the user-cost gap, for business
+investment). In consumption they do not. The
 consumption block's belief target weights the rate and inflation gaps at $\mp0.0115$, the income
-ratio at one and the income-tax gap at $-0.1032$ (its live present-value loading), while its live target replaces the income
-ratio by the permanent-income present value and adds a wealth term (the household
-wealth gap, a level) that the belief target does not carry. The dwelling host's live target reads the user cost, the housing
-demand and house-price gaps and the relative price of new dwellings directly, but not the belief
-hat its expectation forecasts; and the business-investment host's live target reads the
-user-cost gap directly rather than through the hat. This split is the ECB practice the block
+ratio at one and the income-tax gap at $-0.1032$ (its live present-value loading), while its live
+target replaces the income ratio by the present value of actual income, deflates the rate by
+expected inflation rather than the inflation gap, and adds a wealth term (the household wealth gap,
+a level) that the belief target does not carry. This split is the ECB practice the block
 files follow \citep{zimic2023semistructbasics}, and it has a consequence for the forward regimes
 measured in Section~\ref{sec:dd_expectations_regimes}.
+
+\paragraph{Companions that follow the live laws.}
+Where a companion's perceived law for a host's own target differs from the live equation it
+stands for, R0 and MCE disagree for a reason that has nothing to do with expectations: MCE sees the
+live law and R0 sees the companion's. Three such differences have been removed. The
+business-investment companion's user-cost law now loads the policy-rate gap at the reduced form of
+the live law (its cash-rate leg plus its long-rate leg taken through the long rate's own loading on
+the policy rate), in place of the reference satellite's coefficient, which was many times
+larger, and its persistence is the live law's own; a term-premium leg in the same companion was
+tested and not adopted, because it took R0 past MCE on the term-premium shock. The hours companion's
+forcing on the unemployment gap carries the same scaling by the inverse of the non-mining value-added
+share that the live employment target applies to the non-mining output gap. And the consumption host's income expectation forecasts the live
+income present value, permanent part included, rather than the perceived autoregression alone
+(Section~\ref{sec:dd_households_consumption}). The R0 and MCE responses of unemployment to the policy
+rate still differ, mainly in timing, and no R0 counterpart of the difference has been identified
+(disclosure~71).
 
 \paragraph{The double count, and the switch to \texttt{dl}.}
 In the previous version of the record, seven gap components --- the four consumption gaps,
@@ -274,12 +302,13 @@ $+3.05$, prices (hat, price shock) $+0.59$; after: $-0.32$, $-0.22$, $+2.40$ and
 (\texttt{evidence/db1/DB1\_RESULT.md} and \texttt{S\_table\_live.md} in the deployment
 programme's folder; ruling R195).} The seven components are now of
 kind \texttt{dl}, which is the PAC logic of a level target whose expectation forecasts the
-target's changes. The double count is removed from consumption, employment and prices. It is
-only partly removed from business investment, because the switch acts on the hat while the live
-target reads the user-cost gap directly, so on a rate shock the expectation and the error
-correction still pull together (disclosure~34). The dwelling hat stays of kind \texttt{ll}: its
-live target does not contain the hat, its four gap terms share one expectation, and no single
-pairing exists to test. The switch roughly halved the R0 consumption response to the policy rate
+target's changes. The double count is removed from consumption, employment and prices. It was
+only partly removed from business investment, because at the switch the live target read the
+user-cost gap directly while the switch acted on the hat, so on a rate shock the expectation and
+the error correction still pulled together (disclosure~34); the live target now reads the user cost
+through the hat, and the ratio has not been measured again since. The dwelling hat stays of kind
+\texttt{ll}: at the switch the live dwelling target did not contain the hat, so no pairing existed
+to test, and the kind was kept when the target became the trend plus the hat. The switch roughly halved the R0 consumption response to the policy rate
 (disclosure~11) and moved the no-shock launch path, which is reported rather than hidden
 (disclosure~36). It leaves the full-MCE regime untouched, because that regime replaces the
 whole belief expectation block (Section~\ref{sec:dd_expectations_regimes}).
@@ -370,12 +399,14 @@ objects change.
     \midrule
     PAC host expectations (six hosts) & belief loadings on lagged states, with GN & as R0
       & one-lead recursion on the live target, no GN \\[2pt]
-    10-year yield & belief present value plus term premium
+    10-year yield & belief present value on the realised lagged rate gap, plus term premium
       & 40-quarter average of future cash-rate gaps plus term premium & as HY \\[2pt]
-    UIP present value (exchange rate) & belief present value
+    UIP present value (exchange rate) & belief present value on the realised lagged rate gap
       & forward recursion, discount 0.92 & as HY \\[2pt]
-    Permanent income (consumption target) & belief present value & as R0
+    Income present value (consumption target) & realised income and a permanent-income state & as R0
       & forward recursion, discount 0.95 \\[2pt]
+    Expected inflation (consumption and housing real rates) & belief inflation state plus a
+      reference wedge & as R0 & model-consistent inflation \\[2pt]
     Solution & period by period, no terminal condition
       & perfect foresight, $T=200$ & perfect foresight, $T=200$ \\
     \bottomrule
@@ -387,8 +418,10 @@ objects change.
 \end{table}
 
 \paragraph{R0: backward, the forecasting mode.}
-In R0 every expectation is a belief-layer forecast: the PAC expectations
-(\ref{eq:dd_expectations_pe}) and the present-value sums on the belief states. The model has no
+In R0 the PAC expectations (\ref{eq:dd_expectations_pe}) are belief-layer forecasts, the two
+financial present-value sums read the belief states and the realised lagged rate gap, the income
+present value reads realised income, and expected inflation in the real rates is the belief
+inflation state. The model has no
 lead, and Dynare's \texttt{simul\_backward\_model} solves it quarter by quarter from the
 data-launched baseline \texttt{auspac/parity/auspac\_baseline.m}, with residuals inverted on
 history and carried forward as add-factors. Forecasts run in this regime, as do scenarios and
@@ -405,8 +438,9 @@ growth-neutrality term --- is replaced by one forward recursion on the host's li
     \;+\; \mathrm{ec}\,\bigl(\tgt{y}_t - \tgt{y}_{t-1}\bigr), \qquad \beta = 0.98,
 \end{equation}
 the reference's own full-MCE recursion (\texttt{PE\_MCE\_*} in the generated file), which the
-project treats as a closed design choice. The financial objects go forward as in HY below, and
-the permanent-income present value becomes the forward recursion
+project treats as a closed design choice. The financial objects go forward as in HY below,
+expected inflation in the consumption and housing real rates becomes model-consistent inflation, and
+the income present value becomes the forward recursion
 $PV^{yh}_t = (1-\beta_c)\,\widehat{yh}_t + \beta_c\,PV^{yh}_{t+1}$ with $\beta_c=0.95$. The
 model is then solved by perfect foresight over $T=200$ quarters with a terminal condition
 derived once at $2T=400$ (\texttt{pf\_solve\_auspac.m}), every solve walled at a relative
@@ -460,8 +494,8 @@ effect; the MCE and HY columns of every regime table carry it as a caveat (discl
 \end{table}
 
 \paragraph{HY: financial markets forward.}
-The hybrid regime keeps every PAC host and the permanent-income present value on their belief
-expectations and makes the financial objects forward-looking. The 10-year yield becomes the
+The hybrid regime keeps every PAC host on its belief expectations, and the income present value
+and expected inflation in their R0 forms, and makes the financial objects forward-looking. The 10-year yield becomes the
 expectations-hypothesis average of the model-consistent cash-rate gap path over $H=40$ quarters,
 plus the term premium; the UIP present value becomes the one-period forward recursion
 $PV^{uip}_t = (1-\beta_{uip})(\hat{\imath}_t - \hat{\imath}^{us}_t)
@@ -472,8 +506,8 @@ out of the present value. The model of record drops that anchor (row RI.B, regis
 differential is already net of the inflation target, so it barely parks under the permanent shocks
 the long-run walls test, while under a temporary shock the anchor's memory was the whole of the
 forward exchange rate's late tail (about 5 per cent of its peak still present after 46 years) and
-absorbed 10--30 per cent of its cyclical response. The business user cost reads the
-10-year yield and so becomes forward-looking through it. MCE carries the same two financial
+absorbed 10--30 per cent of its cyclical response. The business user cost's rate leg is mostly
+the 10-year yield, with a smaller cash-rate share, so it becomes forward-looking through it. MCE carries the same two financial
 substitutions. The regime is solved by perfect foresight with a ramp warm start
 (\texttt{pf\_solve\_ramp.m}).
 
@@ -528,7 +562,7 @@ are comparisons, not requirements.
 \end{table}
 
 The regimes agree on sign everywhere and differ in timing and depth. The clearest regime effect is
-financial. In R0 the 10-year yield reads the belief states at a lag and peaks at about $+0.21$
+financial. In R0 the 10-year yield reads the rate gap and the belief states at a lag and peaks at about $+0.21$
 percentage points in the second quarter; in both forward regimes it jumps in the impact quarter,
 to about $+0.39$ (MCE) and $+0.42$ (HY), above the class band, and the real exchange rate
 appreciates by about $0.9$ per cent against about $0.6$ in R0. GDP falls by about $0.27$ per cent
@@ -549,9 +583,9 @@ every regime.
 
 The model of record keeps the reference's expectation economics and changes their machinery
 (Appendix~\ref{app:reference}). It keeps the insulated belief VAR
-with every coefficient, the closed-form present values of the financial and permanent-income
-objects, the discount factors ($0.98$ for the PAC hosts, $0.92$ for UIP, $0.95$ for permanent
-income), the UIP loading and the one-lead MCE recursion. It changes three things. The
+with every coefficient, the closed-form present values of the financial objects, the discount
+factors ($0.98$ for the PAC hosts, $0.92$ for UIP, $0.95$ for permanent
+income), the UIP loading and the one-lead MCE recursion. It changes four things. The
 expectation loadings are minted at build time inside each block rather than pasted into the
 model as literals checked by a synchronisation procedure, and each host's companion is the full
 shared core plus its own target laws, so the loadings are multivariate. The PAC targets are
@@ -559,6 +593,10 @@ composites in the dd form, with an explicit kind per component, and seven gap co
 forecast in changes rather than levels, which removes a double count the level form carried.
 And the regimes are three generated models solved without a steady state --- R0 backward and the
 forward two by perfect foresight --- rather than one model linearised and gated by
-Blanchard--Kahn conditions under a compile-time flag. It drops two things: the Phillips row's
+Blanchard--Kahn conditions under a compile-time flag. And the backward regime is brought closer to
+the live model where a difference from MCE had nothing to do with expectations: R0's financial
+present values read the realised policy-rate gap, the consumption target's income present value
+reads realised income with a permanent-income state, real rates are deflated by expected rather
+than current inflation, and three companions follow the live laws they stand for. It drops two things: the Phillips row's
 non-mining deflator leg, which the database cannot supply, and the reference's uniqueness
 certificate for its forward regimes, for which perfect foresight has no counterpart.

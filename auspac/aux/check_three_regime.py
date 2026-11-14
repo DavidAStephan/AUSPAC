@@ -951,7 +951,7 @@ def main(argv):
     pil = read(ART['pilot'][0])
     walls.append(('PILOT gate', bool(pil and 'PILOT GATE: ALL PASS' in pil)))
     if pg:
-        for w in ('W2', 'W3a', 'W3b', 'W3c'):
+        for w in ('W1', 'W2', 'W3a', 'W3b', 'W3c'):   # ROW CO-W1 (register 1.-1174): W1 was not read; it failed unseen at COAF1 and COF1
             # ⛔ NOT `[^\n:]*`: these lines carry a ':' inside their own arithmetic
             # (`W3a permanent : |d(Q190) - shock| = ... : true`), so a non-greedy stop at the
             # FIRST colon never reaches the verdict. Match to the LAST colon on the line.
@@ -1181,7 +1181,7 @@ def _live_open_walls():
     """The walls the LIVE gate reports show as failing right now -- read, never typed."""
     pg = read(ART['pfgates'][0]) or ''
     out = []
-    for w in ('W2', 'W3a', 'W3b', 'W3c', 'W3e'):
+    for w in ('W1', 'W2', 'W3a', 'W3b', 'W3c', 'W3e'):   # ROW CO-W1 (register 1.-1174)
         mm = re.findall(r'^\s*(?:WALL )?%s\b.*:\s*(true|false)\s*$' % re.escape(w), pg, re.M)
         m = mm[0] if (len(mm) == 1 or w != 'W3e') and mm else None   # W3E-R (register 1.-641, R109): W3e counted once
         if m is None or m == 'false':

@@ -675,16 +675,23 @@ set_param_value('au_c_tw_yh',  a_c_yh);            % 1.0, NOT a_c_yh*wpv(iYH) = 
 % -0.70), not production's a_c_PAYG; the live target reads its PV through au_c_pvtax.
 % ⭐ v2 (R230, §1.-834): the BELIEF weight equals the live PV loading, so the expectation forecasts the SAME present-value term the target
 % carries (FR-BDF: an expectation of the PV). v1 put -0.70 on the belief target and a tax rise RAISED consumption (§1.-833).
-sf_k = -0.70;
-% ⭐ R373 (register §1.-1066): the live target reads the gap at t, so the PV weight is the present value FROM tau_t, (1-beta)/(1-beta*rho) -- one rho fewer
-% than R229's PV from tau_(t-1), (1-beta)*rho/(1-beta*rho). The belief weight stays equal to it (R230).
-sf_w = (1 - pprod('beta_c')) / (1 - pprod('beta_c')*pval('rho_tau_PAYG'));   % the PV of the gap's belief AR, from the current quarter
-set_param_value('au_c_pvtax', sf_k * sf_w);
-set_param_value('au_c_tw_tau', sf_k * sf_w);
-assert(abs(pval('au_c_pvtax') - sf_k*(1 - pprod('beta_c'))/(1 - pprod('beta_c')*pval('rho_tau_PAYG'))) < 1e-14 && pval('au_c_pvtax') < 0, ...   % R373
-    'ROW SP.F: au_c_pvtax is not the after-tax scale times the PV weight of the gap under its belief law.');
-assert(pval('au_c_tw_tau') == pval('au_c_pvtax'), 'ROW SP.F v2: the belief weight must equal the live PV loading.');
-fprintf('ROW SP.F v2: after-tax scale %.2f x PV weight %.6f (beta_c %.3f, rho %.4f) -> au_c_pvtax = au_c_tw_tau = %.6f\n', sf_k, sf_w, pprod('beta_c'), pval('rho_tau_PAYG'), pval('au_c_pvtax'));
+% ⭐⭐ ROW TX1 (2026-11-14; research/model_build/programmes/close_out_2026-11-13/specs/ROW_TX1.md): THE SEPARATE PRESENT-VALUE TAX TERM RETIRES. Since row CT (R404)
+% the target's income leg is disposable income, so the gap reached the target four times (payable leg of AU_YH_DIS_REP through AU_YH_RATIO and AU_PV_YH,
+% the after-tax labour leg, the transfers leg, and this direct PV term): a long-run loading of -1.44 against about -0.70. The after-tax scale sf_k = -0.70
+% now sits ONCE, in the payable leg of AU_YH_DIS_REP: au_dis_tax = sf_k - (w_l/sum w)*au_alpha_wth_payg (fiscal.m derives and asserts it, and asserts
+% that this line's sf_k is the value it used). au_c_pvtax and au_c_tw_tau stay DECLARED at 0 (R229, R230, R373 reopened): the live target keeps
+% `+au_c_pvtax*AU_TAU_PAYG_GAP` at weight 0, and the belief target and its fifth component (pe_c_tau) are gone from consumption.mod.
+% [superseded 2026-11-14, row TX1] the lines below set au_c_pvtax = au_c_tw_tau = sf_k*sf_w (R229 stage A: host -1.12, long run -0.72, never rejecting -0.70).
+sf_k = -0.70;   % ROW TX1: still the AFTER-TAX scale; now carried by au_dis_tax in fiscal.m (the payable leg of AU_YH_DIS_REP)
+% [superseded 2026-11-14, row TX1] % ⭐ R373 (register §1.-1066): the live target reads the gap at t, so the PV weight is the present value FROM tau_t, (1-beta)/(1-beta*rho) -- one rho fewer
+% [superseded 2026-11-14, row TX1] % than R229's PV from tau_(t-1), (1-beta)*rho/(1-beta*rho). The belief weight stays equal to it (R230).
+% [superseded 2026-11-14, row TX1] sf_w = (1 - pprod('beta_c')) / (1 - pprod('beta_c')*pval('rho_tau_PAYG'));   % the PV of the gap's belief AR, from the current quarter
+% [superseded 2026-11-14, row TX1] set_param_value('au_c_pvtax', sf_k * sf_w);  set_param_value('au_c_tw_tau', sf_k * sf_w);   (asserts: R373 PV weight, < 0, belief == live)
+set_param_value('au_c_pvtax', 0);
+set_param_value('au_c_tw_tau', 0);
+assert(pval('au_c_pvtax') == 0, 'ROW TX1: au_c_pvtax must be 0 -- the separate present-value tax term is retired (the after-tax scale lives in au_dis_tax, fiscal.m).');
+assert(pval('au_c_tw_tau') == 0, 'ROW TX1: au_c_tw_tau must be 0 -- belief component 5 is retired.');
+fprintf('ROW TX1: after-tax scale %.2f now carried by au_dis_tax (fiscal.m); au_c_pvtax = au_c_tw_tau = %g (retired)\n', sf_k, pval('au_c_pvtax'));
 % Self-asserting: the belief legs must equal production's COMPANION values, not its live ones.
 assert(abs(pval('au_c_tw_yh') - 1.0) < 1e-12, ...
     'M2/c: the belief yh weight must be the companion a_c_yh = 1.0, not the live/PV 0.0862');

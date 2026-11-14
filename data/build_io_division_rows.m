@@ -173,6 +173,34 @@ for d = 1:3
 end
 fprintf('sum   %.6f %.6f  %.6f  %.6f  %.6f  %.6f  (= m_k pinned)\n', sum(s_d), sum(o,1));
 
+% -------- (3) mining commodity-sales shares (programme CO row CO5, register 1.-1174; spec CO4_CO5_CO6_SPEC.md CO5.2) --------
+% The mining value-added price moves with the A$ commodity price in proportion to the commodity-priced mining output sold OUTSIDE the mining division relative to the
+% division's value added: S_X = exports / VA_B, S_IO = (exports + sales to industries outside division B + domestic final use) / VA_B. Commodity-priced industries are
+% MINING_CODES(1:5) (601 701 801 802 901); 1001 (exploration and support) is a service. Table 5 (industry by industry, direct allocation), the layout of build_io_bridge.m:
+% industry at 0-based position p sits at row p+2 and column p+2, exports in column 124, domestic final use in columns 118..123, gross value added in row 129.
+% prices.m reads these two rows (it does not read the workbook).
+t5 = readcell(XLSX, 'Sheet', 'Table 5');
+assert(size(t5,1) >= 129 && size(t5,2) >= 126, 'Table 5 is %d x %d, expected at least 129 x 126 (layout moved)', size(t5,1), size(t5,2));
+assert(strcmp(strtrim(cell2str(t5{125,1})), 'P6'), 'Table 5 row 125 is not P6 (layout moved)');
+assert(isequal(MINING_CODES(1:5), [601 701 801 802 901]), 'MINING_CODES(1:5) are no longer the commodity-priced industries');
+for p = mining_pos
+    assert(round(numcell(t5{p+2,1})) == codes(p+1) && round(str2double_any(t5{1,p+2})) == codes(p+1), 'Table 5 row/column label of position %d is not IOIG %d', p, codes(p+1));
+end
+comm_pos = mining_pos(1:5);
+other_pos = setdiff(0:114, mining_pos, 'stable');
+X_c = 0; D_oth = 0; D_fu = 0;
+for p = comm_pos
+    X_c = X_c + numcell(t5{p+2, COL_X});
+    for c = other_pos; D_oth = D_oth + numcell(t5{p+2, c+2}); end
+    for c = COL_C:COL_INV; D_fu = D_fu + numcell(t5{p+2, c}); end
+end
+VA_B = 0; for p = mining_pos; VA_B = VA_B + numcell(t5{129, p+2}); end
+GO_B = 0; for p = mining_pos; GO_B = GO_B + numcell(t5{127, p+2}); end
+assert(VA_B > 0 && VA_B < GO_B, 'mining division VA %g is not below its gross output %g (layout moved)', VA_B, GO_B);
+S_X_mining = X_c / VA_B; S_IO_mining = (X_c + D_oth + D_fu) / VA_B;
+assert(S_IO_mining > S_X_mining && S_X_mining > 0, 'mining commodity-sales shares are not sensible (S_X %g, S_IO %g)', S_X_mining, S_IO_mining);
+fprintf('\n=== MINING COMMODITY-SALES SHARES (programme CO row CO5) ===\nexports %.0f, other industries %.0f, domestic final use %.0f, division VA %.0f $M: S_X %.6f, S_IO %.6f\n', X_c, D_oth, D_fu, VA_B, S_X_mining, S_IO_mining);
+
 % -------- write CSV --------
 fid = fopen(OUT, 'w');
 w = @(s) fprintf(fid, '%s\n', s);
@@ -191,6 +219,8 @@ for i = 1:numel(fn)
 end
 w(sprintf('beta_go_A1_external,%.6f,share_of_gross_output,imports+mining+elecgas+petrol intermediate cost share of market GO (A1 index base)', ext/market_go));
 w(sprintf('beta_va_A1_external,%.6f,share_of_va,imports+mining+elecgas+petrol intermediate cost share of market VA (A1 index base)', ext/market_va));
+w(sprintf('s_x_mining,%.10f,ratio_to_mining_division_va,commodity-priced mining exports (IOIG 601 701 801 802 901) / mining division VA incl 1001 (ABS 5209 2021-22 Table 5; programme CO row CO5)', S_X_mining));
+w(sprintf('s_io_mining,%.10f,ratio_to_mining_division_va,commodity-priced mining output sold outside the mining division (exports + other industries + domestic final use) / mining division VA (ABS 5209 2021-22 Table 5; programme CO row CO5)', S_IO_mining));
 fclose(fid);
 fprintf('\nwrote %s\n', OUT);
 

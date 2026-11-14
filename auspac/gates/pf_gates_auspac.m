@@ -90,6 +90,17 @@ frep('  ramp-A solve: converged %s, rel resid %.2e | chain-B (via T=100): %s, %.
 frep('  (chain-B''s T=100 warm seed: converged %s, rel resid %.2e — P63: printed so a seed failure is not read as a grown-solve failure)\n', ...
      string(d100.ok), d100.relres);
 frep('  worst relative A-vs-B deviation over Q1-100 = %.3e (wall 1e-8) : %s\n', w1dev, string(w1));
+% ROW CO-W1 (programme CO, register 1.-1174, 2026-11-13): W1 gets a `WALL W1` line so the scoreboard's D5 row can read it. It had none, D5 parsed
+% W2 and W3a-W3e only, and W1 failed unseen at COAF1 (8.286e-08) and COF1 (6.979e-07): review row 4.1's lead AU_PI_GAP(+1) had no terminal
+% treatment. The solver's generic flat terminal set (pf_solve_auspac, d.flatfp) is printed so a new untreated lead is named here.
+w1tf = [NaN NaN]; w1mv = [NaN NaN];   % fixed-point passes and last boundary move, A then B (NaN where the solver did not report one)
+if isfield(dC, 'termfp'), w1tf(1) = dC.termfp; end, if isfield(dW, 'termfp'), w1tf(2) = dW.termfp; end
+if isfield(dC, 'fpmv'), w1mv(1) = dC.fpmv; end, if isfield(dW, 'fpmv'), w1mv(2) = dW.fpmv; end
+if isfield(dW, 'flatfp')
+    frep('  generic flat terminal (pf_solve_auspac ROW CO-W1), %d variable(s): %s | fixed point passes A %d, B %d; last boundary move A %.1e, B %.1e\n', ...
+         dW.nflatfp, strjoin(cellstr(dW.flatfp), ', '), w1tf(1), w1tf(2), w1mv(1), w1mv(2));
+end
+frep('WALL W1 : %s\n', string(w1));
 frep('  (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)\n\n');
 if ~okw1solve, void = true; end
 if ~w1, allpass = false; end

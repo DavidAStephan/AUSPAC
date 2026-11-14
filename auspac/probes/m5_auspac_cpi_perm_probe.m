@@ -265,7 +265,7 @@ try
     end
 
     % ---- DERIVED floors ----
-    K_pic = au_pc_rho + (1 - au_pc_rho)*((1 - au_pc_omega)*(100*au_pc_w_nm + au_pc_w_nmk) + au_pc_omega) + au_pc_gst + 1 + isCF*(2*abs(au_pc_ecm)+1);
+    K_pic = au_pc_rho + (1 - au_pc_rho)*((1 - au_pc_omega)*(100*au_pc_w_nm + au_pc_w_nmk) + au_pc_omega) + 100*au_pc_gst + 1 + isCF*(2*abs(au_pc_ecm)+1);
     nfloorPic = max(2*K_pic*options_.dynatol.f, 1e-12);
     K_pac = abs(au_ecm_pac_pq) + abs(au_pq_pac_L1) + abs(au_pq_ulc_sr) + abs(au_pq_rer) + abs(au_pq_ygap_sr) + abs(au_pq_uck_sr) + 1;
     nfloorPac = max(2*K_pac*options_.dynatol.f, 1e-12);
@@ -346,7 +346,7 @@ try
         f_VA = (1 - au_pc_rho)*(1 - au_pc_omega)*au_pc_w_nm*100*dlogPQNM_dev;
         f_PIG = (1 - au_pc_rho)*(1 - au_pc_omega)*au_pc_w_nmk*dv_PIG;
         f_PIMNE = (1 - au_pc_rho)*au_pc_omega*dv_PIM;
-        f_GST = au_pc_gst*dv_GST;
+        f_GST = au_pc_gst*100*dv_GST;   % ROW FC3: the law's visible *100 on the FRACTION GST gap
         f_RES1 = dv_RESPIC;
 
         if isCF

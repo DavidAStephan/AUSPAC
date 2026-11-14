@@ -258,6 +258,7 @@ au_tp_ss   // ROW NL5-D1: production's own term-premium steady state, PORTED via
 au_rho_idep au_omega_dep au_spread_dep au_rho_dep_inc au_dep2y_ss
 au_rho_blr au_rho_mapi au_rho_mapu au_rho_to au_a_to_ph au_a_to_stamp au_a_to_r
 au_rho_d2y au_a_d2y_to au_alpha_wth_payg
+au_dis_tax   // ROW TX1: the payable leg of AU_YH_DIS_REP reads the tax gap at sf_k - (w_l/sum w)*au_alpha_wth_payg = -0.396785 (DERIVED and asserted in fiscal.m)
 au_alpha_tr_u au_alpha_tr_payg au_w_sav_l au_w_sav_t au_w_sav_p au_c_share_sav
 au_rho_dsr au_d2y_ss au_kappa_dsr_d2y au_theta_fw au_s_fw au_alpha_fw_y au_alpha_fw_i
 au_rho_wlth au_kappa_ph au_kappa_ihq au_kappa_debt au_kappa_fw au_kappa_nfa au_kappa_nwy au_fw_ve au_fw_vb
@@ -301,8 +302,8 @@ au_rho_stab_1 = 0.1; au_rho_stab_2 = 0.1; au_tau_G_ss = 0.065;
 au_tauG_ygap = 0.05; au_kappa_wG_stab = 0.25; au_alpha_bG_y = 0.3;
 au_w_c = 0.55; au_w_bG_payg = 0.47; au_w_bG_cit = 0.2;
 au_w_ib = 0.13; au_g_ib = 0.75; au_w_ih = 0.06; au_g_ih = 0.75; au_g_c = 0.75;
-au_rho_wealth_smooth = 0.98; au_pi_ss = 0.625; au_rho_tr = 0.5; au_alpha_tr_tauG = 0.4;
-au_rho_tau_CIT = 0.94; au_cit_ygap = 0.05;
+au_rho_wealth_smooth = 0.98; au_pi_ss = 0.625; au_rho_tr = 0.5; au_alpha_tr_tauG = 0.743037;   // ROW FC1: placeholder equal to the derived value (fiscal.m sets and asserts it); [superseded 2026-11-14] the archived 0.4
+au_rho_tau_CIT = 0.94; au_cit_ygap = 0;   // ROW FC2: IMPOSED 0 (fiscal.m sets it); [superseded 2026-11-14] alpha_tau 0.05
 au_chi_cit_gos = 0.0; au_chi_roy_vn = 0.0; au_gosm_y0 = 0.0; au_vnm_y0 = 0.0;   // ROW NL5-D3: DECLARED
   // NORMALISATION placeholders, set by fiscal.m; DERIVED, never typed.
 au_rho_cp = 0.85; au_phi_db = 0.3; au_phi_df = 0.15;
@@ -318,8 +319,9 @@ au_rho_dep_inc = 0.2897; au_dep2y_ss = 3.1939;
 au_rho_blr = 0.9; au_rho_mapi = 0.85; au_rho_mapu = 0.8;
 au_rho_to = 0.75; au_a_to_ph = 0.5; au_a_to_stamp = 1.5; au_a_to_r = 0.5;
 au_rho_d2y = 0.68; au_a_d2y_to = 0.1;
+au_dis_tax = -0.396785;   // ROW TX1: placeholder equal to the derived value; fiscal.m sets and asserts it
 au_alpha_wth_payg = -0.4;   // ROW IG7a (register 1.-568): rho_wtH, alpha_wtH_y, alpha_wtH_u RETIRED with the proxy
-au_alpha_tr_u = 0.3; au_alpha_tr_payg = -0.4;
+au_alpha_tr_u = 0.3; au_alpha_tr_payg = 0;   // ROW TX1: 0 (was -0.4, the reference's net-transfer-income loading; transfer history is gross benefits since SP.M1c); fiscal.m ports then overrides
 au_w_sav_l = 0.896; au_w_sav_t = 0.154; au_w_sav_p = 0.132; au_c_share_sav = 0.826;
 au_rho_dsr = 0.2897; au_d2y_ss = 5.9098; au_kappa_dsr_d2y = 0.05;
 au_theta_fw = 0.05; au_s_fw = 0.0625; au_alpha_fw_y = 0.1; au_alpha_fw_i = -0.675;
@@ -933,7 +935,7 @@ model;
   [name='AU_YH_DIS_REP']
   AU_YH_DIS_REP = log(exp(AU_YH_INC_AGG) + au_w_sav_t*(exp(AU_TR_H_REAL_GAP) - exp(AU_TR_H_REAL_GAP - AU_TR_H_FISC))
                       /(au_w_sav_l + au_w_sav_t + au_w_sav_p))
-                - AU_TAU_PAYG_GAP;
+                + au_dis_tax*AU_TAU_PAYG_GAP;   // ROW TX1: the payable leg at au_dis_tax = -0.396785 (was - AU_TAU_PAYG_GAP); the after-tax labour leg (au_alpha_wth_payg) and this leg together carry sf_k = -0.70
 
   // [H15] DEBT-SERVICE RATIO gap (au_pac.mod:3362). Same (i_lh - anchor) bracket as [H3], and
   // PORT on the same ground.

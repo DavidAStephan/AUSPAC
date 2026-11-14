@@ -1,0 +1,79 @@
+=== CO2 variant iii (default). Variants ii and off differ only in the au_cyx_* assignment values (ii: y1 0.09106348, p1 0.0394053; off: au_cyx_on = 0)
++	AU_YHD
++	au_cyx_on
++	au_cyx_y1
++	au_cyx_y2
++	au_cyx_p1
++	au_cyx_p2
++au_cyx_on = 1;   // ROW CO2 (Tier D, variant iii): pe_yh forecasts the live income leg AU_PV_YH
++au_cyx_y1 = 0.03508065536604114;   // ROW CO2: coefficient on AU_YHD(-1)
++au_cyx_y2 = -0.06835658548116;   // ROW CO2: coefficient on AU_YHD(-2)
++au_cyx_p1 = 0.1106075317285467;   // ROW CO2: coefficient on AU_YHP(-1)
++au_cyx_p2 = -0.05164341451883999;   // ROW CO2: coefficient on AU_YHP(-2)
+-	pe_yh =  h_pac_consumption_component4_constant + h_pac_con [...] t4_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_consumption_component4_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1);
++	pe_yh =  h_pac_consumption_component4_constant + h_pac_con [...] P_LAG(-1) + h_pac_consumption_component4_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1)+au_cyx_on*(au_cyx_y1*AU_YHD(-1)+au_cyx_y2*AU_YHD(-2)+au_cyx_p1*AU_YHP(-1)+au_cyx_p2*AU_YHP(-2));
++	[blockname='',name='AU_YHD']
++	AU_YHD =  AU_YH_RATIO-X_AU_YHPREF;
++
+
+=== CO2 variant ii
++	AU_YHD
++	au_cyx_on
++	au_cyx_y1
++	au_cyx_y2
++	au_cyx_p1
++	au_cyx_p2
++au_cyx_on = 1;   // ROW CO2 (Tier D, variant ii): pe_yh forecasts the live income leg AU_PV_YH
++au_cyx_y1 = 0.09106347709458783;   // ROW CO2: coefficient on AU_YHD(-1)
++au_cyx_y2 = -0.06835658548116;   // ROW CO2: coefficient on AU_YHD(-2)
++au_cyx_p1 = 0.0394053;   // ROW CO2: coefficient on AU_YHP(-1)
++au_cyx_p2 = -0.05164341451883999;   // ROW CO2: coefficient on AU_YHP(-2)
+-	pe_yh =  h_pac_consumption_component4_constant + h_pac_con [...] t4_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_consumption_component4_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1);
++	pe_yh =  h_pac_consumption_component4_constant + h_pac_con [...] P_LAG(-1) + h_pac_consumption_component4_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1)+au_cyx_on*(au_cyx_y1*AU_YHD(-1)+au_cyx_y2*AU_YHD(-2)+au_cyx_p1*AU_YHP(-1)+au_cyx_p2*AU_YHP(-2));
++	[blockname='',name='AU_YHD']
++	AU_YHD =  AU_YH_RATIO-X_AU_YHPREF;
++
+
+=== CO2 variant off
++	AU_YHD
++	au_cyx_on
++	au_cyx_y1
++	au_cyx_y2
++	au_cyx_p1
++	au_cyx_p2
++au_cyx_on = 0;   // ROW CO2 (Tier D, variant off): pe_yh forecasts the live income leg AU_PV_YH
++au_cyx_y1 = 0.03508065536604114;   // ROW CO2: coefficient on AU_YHD(-1)
++au_cyx_y2 = -0.06835658548116;   // ROW CO2: coefficient on AU_YHD(-2)
++au_cyx_p1 = 0.1106075317285467;   // ROW CO2: coefficient on AU_YHP(-1)
++au_cyx_p2 = -0.05164341451883999;   // ROW CO2: coefficient on AU_YHP(-2)
+-	pe_yh =  h_pac_consumption_component4_constant + h_pac_con [...] t4_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_consumption_component4_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_consumption_component4_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1);
++	pe_yh =  h_pac_consumption_component4_constant + h_pac_con [...] P_LAG(-1) + h_pac_consumption_component4_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_consumption_component4_var_AU_PI_M_lag_1*AU_PI_M(-1)+au_cyx_on*(au_cyx_y1*AU_YHD(-1)+au_cyx_y2*AU_YHD(-2)+au_cyx_p1*AU_YHP(-1)+au_cyx_p2*AU_YHP(-2));
++	[blockname='',name='AU_YHD']
++	AU_YHD =  AU_YH_RATIO-X_AU_YHPREF;
++
+
+=== CO3 TPb = DEV_SET (co3tp_dev_set.txt) + patch_co3tp.py
+-h_pac_binv_component2_var_AU_I_GAP_lag_1 = -0.0006834550065549592;
++h_pac_binv_component2_var_AU_I_GAP_lag_1 = -0.00155;
+-h_pac_binv_component2_var_AU_RKB_GAP_lag_1 = -0.001539701275686878;
++h_pac_binv_component2_var_AU_RKB_GAP_lag_1 = -0.00684595;
+-	pe_ibhat =  h_pac_binv_component2_constant + h_pac_binv_co [...] -1) + h_pac_binv_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_binv_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
++	pe_ibhat =  h_pac_binv_component2_constant + h_pac_binv_co [...] var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_binv_component2_var_AU_PI_M_lag_1*AU_PI_M(-1)+(-0.00223889)*AU_TP_GAP(-1);
+
+=== CO6 Tier D default, reference AU_G_WORLD (CO6_REF=world)
++	au_gnt_on
++	au_gnt_c
++au_gnt_on = 1;   // ROW CO6 (Tier D): consumption host homogeneous in trend growth, gap form (reference AU_G_WORLD)
++au_gnt_c = 0.8555006352019087;   // ROW CO6: 1 - L1 - GN - sum tw*h(target growth), computed from this joint's own assignments
+-	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARG [...] _H_REAL_GAP(-1)-au_c_trwb*AU_TR_H_REAL_GAP(-2)+pe_ocor+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))+au_c_tw_i*pe_i_gap+au_c_tw_pi*pe_pi_gap+au_c_tw_yh*pe_yh+au_c_tw_tau*pe_c_tau+res_AU_HH_COR;
++	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARG [...] )+pe_ocor+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))+au_gnt_on*au_gnt_c*(AU_G_QNM-AU_G_WORLD)/100+au_c_tw_i*pe_i_gap+au_c_tw_pi*pe_pi_gap+au_c_tw_yh*pe_yh+au_c_tw_tau*pe_c_tau+res_AU_HH_COR;
+
+=== CO6 spec-literal reference X_AU_GQREF (CO6_REF=xref; not runnable in Tier D)
++	au_gnt_on
++	au_gnt_c
++	X_AU_GQREF
++au_gnt_on = 1;   // ROW CO6 (Tier D): consumption host homogeneous in trend growth, gap form (reference X_AU_GQREF)
++au_gnt_c = 0.8555006352019087;   // ROW CO6: 1 - L1 - GN - sum tw*h(target growth), computed from this joint's own assignments
+-	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARG [...] _H_REAL_GAP(-1)-au_c_trwb*AU_TR_H_REAL_GAP(-2)+pe_ocor+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))+au_c_tw_i*pe_i_gap+au_c_tw_pi*pe_pi_gap+au_c_tw_yh*pe_yh+au_c_tw_tau*pe_c_tau+res_AU_HH_COR;
++	diff(log(AU_HH_COR)) =  au_ecm_pac_consumption*(AU_HH_TARG [...] )+pe_ocor+pac_consumption_component1_pac_growth_neutrality_correction*diff(AU_HH_OCOR_L(-1))+au_gnt_on*au_gnt_c*(AU_G_QNM-X_AU_GQREF)/100+au_c_tw_i*pe_i_gap+au_c_tw_pi*pe_pi_gap+au_c_tw_yh*pe_yh+au_c_tw_tau*pe_c_tau+res_AU_HH_COR;
+

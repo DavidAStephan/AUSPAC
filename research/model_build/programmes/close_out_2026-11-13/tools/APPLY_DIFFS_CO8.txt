@@ -1,0 +1,69 @@
+--- auspac/model/apply_review_rows.m	2026-11-13 00:58:08
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/tmp.bbi6r3iir9/R8/auspac/model/apply_review_rows.m	2026-11-13 07:29:16
+@@ -186,6 +186,26 @@
+ n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_tbn_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_tbn_on not declared');
+ n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_TBNREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_TBNREF not declared');
+ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_tbn_on = 1;   // REVIEW ROW TB: net foreign assets accumulate the nominal trade balance, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_tbn_on not assigned');
++% ---- ROW CO8.E1 (research/model_build/programmes/close_out_2026-11-13/specs/CO8_SPEC.md; finding A6, review row 1.3 proper). The foreign owners'
++% income read a fixed weight (au_phi_fo*au_wqn_m) times the A$ commodity price at the equilibrium real rate, the bulk wedge and the mining output
++% gap, gross of tax. It now moves with the sector layer's mining surplus: the foreign share of AU_GOS_M net of company tax and royalties, booked
++% on the objects and timing AU_REV_RES_GAP uses, so the foreign, government and resident claims on a mining surplus sum to it. Gap form
++% (X_AU_OWNREF: the realised difference on history; the all-terms-off no-shock path on the projection; gate au_own_on): no residual, history or
++% no-shock path moves. Reopens SP.H5R's equilibrium-rate owners' leg (R288/R289) under R435, carrying its LR3 eps_pibar_au NFA test.
++aow = 'AU_INC_OUT_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_AUD_EQ-au_pcom_aud_norm)+au_bw_on*100*AU_PBW_DEV+100*AU_QM_GAP)';
++aoe = '-AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100+res_AU_INC_OUT_GAP;';
++arv = 'AU_REV_RES_GAP =  100*au_chi_cit_gos*(AU_GOS_M/AU_YEN-au_gosm_y0)+100*au_chi_roy_vn*(AU_VN_M(-1)/AU_YEN(-1)-au_vnm_y0);';
++assert(numel(strfind(txt, [aow aoe])) == 1, 'apply_review_rows ROW CO8.E1: the AU_INC_OUT_GAP equation');
++assert(numel(strfind(txt, arv)) == 1 && numel(strfind(txt, 'AU_GOS_M =  AU_VN_M - AU_COE_M;')) == 1, 'apply_review_rows ROW CO8.E1: the resource-revenue law or the mining surplus moved (the shares must book the same objects)');
++txt = strrep(txt, [aow aoe], ['AU_INC_OUT_GAP =  AU_OWN_GAP+au_own_on*(AU_OWN_N-AU_OWN_GAP-X_AU_OWNREF)' aoe newline newline ...
++      sprintf('\t[blockname='''',name=''AU_OWN_GAP'']') newline ...
++      sprintf('\tAU_OWN_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_AUD_EQ-au_pcom_aud_norm)+au_bw_on*100*AU_PBW_DEV+100*AU_QM_GAP);') newline newline ...
++      sprintf('\t[blockname='''',name=''AU_OWN_N'']') newline ...
++      sprintf('\tAU_OWN_N =  100*au_phi_fo*((1-au_chi_cit_gos)*AU_GOS_M/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));')]);
++n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_OWN_GAP\n\tAU_OWN_N\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_OWN_GAP / AU_OWN_N not declared');
++n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_own_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_own_on not declared');
++n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_OWNREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_OWNREF not declared');
++n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_own_on = 1;   // ROW CO8.E1: the owners'' income on the nominal layer, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_own_on not assigned');
+ % ---- ROW KD (finding L7; register 1.-1173). The market VA price target is the wage over trend labour productivity AU_PROD_LAB (efficiency and
+ % trend hours), which leaves out capital deepening: when capital per efficiency unit of labour rises, potential output per hour rises and
+ % the price target did not fall, so the labour share fell. The target now also subtracts AU_KDEEP, the capital-deepening part of potential
+@@ -215,9 +235,17 @@
+     tbx = db.AU_TBN_GDP.data - db.AU_TB_GAP.data; tbg = db.AU_TB_GAP.data; tbx(~isfinite(tbx)) = 0;   % REVIEW ROW TB: AU_TB_EFF equals AU_TB_GAP on history
+     db.AU_TB_EFF = dseries(tbg, db.dates(1), 'AU_TB_EFF'); db.X_AU_TBNREF = dseries(tbx, db.dates(1), 'X_AU_TBNREF');
+     fprintf('apply_review_rows ROWS 4.1/BW/KD/TB: reference histories written (bulk wedge last %.4f, capital deepening last %.4f, trade-balance difference last %.4f)\n', bwx(end), kdx(end), tbx(end));
++    assert(all(ismember({'AU_GOS_M', 'AU_VN_M', 'AU_YEN', 'AU_PCOM_AUD_EQ', 'AU_QM_GAP'}, db.name)), 'apply_review_rows ROW CO8.E1: dbase_updated lacks a mining-surplus or owners'' history');
++    pv = @(n) str2double(regexp(txt, ['(?<![A-Za-z0-9_])' n '\s*=\s*([-0-9.eE+]+)\s*;'], 'tokens', 'once'));
++    pp = cellfun(pv, {'au_phi_fo', 'au_wqn_m', 'au_pcom_aud_norm', 'au_chi_cit_gos', 'au_chi_roy_vn'}); assert(all(isfinite(pp)), 'apply_review_rows ROW CO8.E1: an owners'' parameter is not a numeric literal in the joint');
++    og = pp(1)*pp(2)*(100*(db.AU_PCOM_AUD_EQ.data - pp(3)) + 100*db.AU_QM_GAP.data);   % AU_PBW_DEV is zero on history (ROW BW)
++    vy = db.AU_VN_M.data./db.AU_YEN.data; on = 100*pp(1)*((1 - pp(4))*db.AU_GOS_M.data./db.AU_YEN.data - pp(5)*[NaN; vy(1:end-1)]);
++    ox = on - og; ox(~isfinite(ox)) = 0;   % ROW CO8.E1: X_AU_OWNREF is the realised difference, so the term is zero on history
++    db.AU_OWN_GAP = dseries(og, db.dates(1), 'AU_OWN_GAP'); db.AU_OWN_N = dseries(on, db.dates(1), 'AU_OWN_N'); db.X_AU_OWNREF = dseries(ox, db.dates(1), 'X_AU_OWNREF');
++    fprintf('apply_review_rows ROW CO8.E1: owners'' histories written (gap object last %.4f, nominal layer last %.4f, reference last %.4f)\n', og(end), on(end), ox(end));
+     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
+     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));
+ end
+ fid = fopen(modpath, 'w'); assert(fid > 0, 'apply_review_rows: cannot write %s', modpath); fwrite(fid, txt); fclose(fid);
+-fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB and KD applied\n', modpath);
++fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB and KD, CO8.E1 applied\n', modpath);
+ end
+--- auspac/parity/auspac_baseline.m	2026-11-12 22:59:57
++++ /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/tmp.bbi6r3iir9/R8/auspac/parity/auspac_baseline.m	2026-11-13 07:29:16
+@@ -1117,6 +1117,7 @@
+     gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jgm), gnm{end+1} = 'au_gm_on'; end; if ~isempty(jgn), gnm{end+1} = 'au_gn_on'; end; if ~isempty(jga), gnm{end+1} = 'au_ga_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
+     jbw = find(strcmp(exon, 'X_AU_PBWREF'), 1); if ~isempty(jbw), X0(:, jbw) = X0(:, strcmp(exon, 'AU_PBULK_W')); end   % REVIEW ROW BW (register 1.-1173): the reference is the bulk wedge's own projection, so its deviation is zero on the no-shock path
+     jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
++    jow = find(strcmp(exon, 'X_AU_OWNREF'), 1); if ~isempty(jow), gnm{end+1} = 'au_own_on'; end   % ROW CO8.E1: off on the reference pass
+     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
+     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
+     jyp = find(strcmp(exon, 'X_AU_YHPREF'), 1); if ~isempty(jyp), X0(:, jyp) = 0; end   % REVIEW ROW 2.3: the income ratio is a gap on the projection, so its reference there is zero
+@@ -1154,6 +1155,10 @@
+             tq = sref.AU_TBN_GDP.data - sref.AU_TB_GAP.data; X0(:, jtb) = tq(ilast + (1:T));
+             fprintf('auspac_baseline REVIEW ROW TB: X_AU_TBNREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jtb), T, X0(T, jtb));
+         end
++        if ~isempty(jow)   % ROW CO8.E1: the owners' income on the nominal layer less the gap object, the same quarter
++            oq = sref.AU_OWN_N.data - sref.AU_OWN_GAP.data; X0(:, jow) = oq(ilast + (1:T));
++            fprintf('auspac_baseline ROW CO8.E1: X_AU_OWNREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jow), T, X0(T, jow));
++        end
+         if ~isempty(jkd)   % REVIEW ROW KD (register 1.-1173): potential output per efficiency unit of labour, the same quarter
+             kq = sref.AU_YSTAR_L.data - sref.AU_ELS_L.data; X0(:, jkd) = kq(ilast + (1:T));
+             fprintf('auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkd), T, X0(T, jkd));

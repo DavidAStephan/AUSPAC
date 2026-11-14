@@ -29,7 +29,11 @@ carried forward on the hosts (add-factored, as in ECB-MC's operational mode), ex
 drivers extrapolate at their measured drifts, and each quarter is solved as a system of
 nonlinear equations given the past.  Expectations are the belief layer's own forecasts, formed
 by the insulated belief VAR and the PAC expectation vectors, so the model has no forward
-variables and there is no terminal condition.  Every scenario and every forecast in this paper
+variables and there is no terminal condition.  Where an expectation stands for a live
+equation it reads that equation's own variables: the ten-year and uncovered-interest-parity
+present values read the live policy-rate gap, and the companions behind the business user
+cost, permanent income and the hiring target carry the live laws' coefficients, so that R0 and
+MCE differ in how expectations are formed and not in what they are expectations of.  Every scenario and every forecast in this paper
 is produced in this mode unless its regime is named.
 
 \paragraph{MCE and HY (perfect foresight).}
@@ -59,25 +63,40 @@ Section~\ref{sec:properties} carries that number in its footnote, read from the 
 hand form also omits the growth-neutrality correction the backward hosts carry, so the MCE no-shock
 drift is its own; this is one reason R9-P publishes deviations only.
 
-\subsection{What is tested on every battery}
+\subsection{What is tested on every landing battery}
 \label{app:solution:walls}
+
+The walls below are those of the landing battery that certifies a record.  Between landing
+batteries a single change may be landed on a light battery, whose one wall is that the
+no-shock path and every standard shock converge in R0, MCE and HY; it regenerates and reads the
+class table but runs neither the forward-regime walls nor the long-run probe, and the next
+landing battery owes them.
 
 \paragraph{R0: reversion and long-run neutrality.}
 There is no eigenvalue or Blanchard--Kahn test anywhere in the model of record (no
-\texttt{stoch\_simul}, no \texttt{check}).  The stability evidence for R0 is measured
+\texttt{stoch\_simul}, no \texttt{check}).  The eigenvalues of the one-step backward map at the
+end of the no-shock baseline are read, not walled
+(\texttt{auspac/probes/system\_roots\_report.txt}): every root above one belongs to a level that
+grows on the baseline (nominal GDP, the price level, the capital stock, a nominal non-market
+account), and none loads on a gap or a rate.  The stability evidence for R0 is measured
 reversion: on every arm of the shock-scale ladder (the policy rate at $\pm50$ to $\pm300$\,bp,
 commodity prices at $\pm5$ to $\pm40$ per cent, world demand at $\pm1$ to $\pm4$ per cent,
 government consumption at 1 to 4 per cent of GDP) GDP at $T=200$ is reported beside its peak
-(\texttt{auspac/probes/scale\_ladder\_report.txt}, row DB4.6), and the long-run probe's sixteen
-arms test exact neutrality at $T=200$: a permanent change in trend growth, population, the
-NAIRU or the inflation target moves every level one-for-one with no residual drift (classes
-LR1, LR2 and LR4 exact; the LR3 class, permanent relative-price shifts, carries disclosed
-slow-mode rows under ruling R100; \texttt{auspac/probes/lr\_neutrality\_report.txt}).  Linearity
+(\texttt{auspac/probes/scale\_ladder\_report.txt}, row DB4.6), and the long-run probe's eighteen
+arms test exact neutrality at $T=200$: a permanent change in population, participation, hours,
+labour efficiency (alone, and together with world demand), the NAIRU or the inflation target
+moves every level one-for-one with no residual drift (classes LR1, LR2 and LR4 exact; the LR3
+class, temporary shocks, carries disclosed slow-mode rows under ruling R100;
+\texttt{auspac/probes/lr\_neutrality\_report.txt}).  A rise in the trend growth rate is not an
+arm of the probe; read separately, it leaves a small drift in the unemployment gap (disclosure~72).
+Seven further R0 arms that the class table does not carry (a transitory commodity-price rise, a
+farm harvest, the mining gap and trend, the bulk-price wedge, the world farm price and a
+trend-growth ramp) are read, not walled (\texttt{auspac/probes/extra\_arms\_report.txt}).  Linearity
 is stated as the ladder's validity range, outside which a scenario leg prints a warning.
 
 \paragraph{MCE and HY: residual, terminal, horizon, negative control.}
 Uniqueness is not tested: a perfect-foresight solve finds a path, not the set of paths.  What
-is tested, on every battery: (i) the relative residual of the solved path on every equation,
+is tested, on every landing battery: (i) the relative residual of the solved path on every equation,
 wall $10^{-10}$ (\texttt{pf\_phase2\_probe} leg~B, \texttt{pf\_monetary\_irf},
 \texttt{hyb\_monetary\_irf}); (ii) the terminal condition's fixed-point line in
 \texttt{pf\_phase2\_report.txt}; (iii) horizon insensitivity, leg~C ($T=200$ against $2T=400$,
@@ -92,7 +111,14 @@ discrepancy is identically zero on every simulated path, and the nominal identit
 household and government accounts, the current account and net foreign assets) are exact
 accounting, asserted as identity-residual walls by the gate scripts rather than printed as
 diagnostics.  The five-way value-added partition (mining, non-mining market, non-market,
-dwellings, agriculture) aggregates exactly by its weights.  A failure of any identity wall is
+dwellings, agriculture) aggregates exactly by its weights, and each sector's nominal value added
+equals the ABS current-price value added on history.  Market-sector output is the residual of the
+expenditure measure of GDP; a guard decomposes it, on every arm and quarter, into the market
+sector's input--output content of each demand component and the terms that have no input--output
+column (imports away from their input--output content, inventories, the farm harvest not yet
+shipped), so that the residual is an account and not a plug.  Net foreign assets accumulate the
+nominal trade balance less the income paid abroad, chiefly to the foreign owners of mining out of
+the sector layer's mining surplus net of company tax and royalties.  A failure of any identity wall is
 a stop, never a comparator (the register's ruling on bands against walls).
 
 \paragraph{Ties between the tools and the published responses.}

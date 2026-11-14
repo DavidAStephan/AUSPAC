@@ -11,8 +11,8 @@ Sections~\ref{sec:dd_supply}--\ref{sec:dd_fiscal_monetary}; the feature referenc
 Appendix~\ref{app:reference}.
 
 \paragraph{Dimensions.}
-AUSPAC compiles to 537 endogenous variables (443 declared and 94 preprocessor auxiliaries),
-211 exogenous shocks and 823 parameters across thirteen blocks.  Model state is queried with
+AUSPAC compiles to 543 endogenous variables (447 declared and 96 preprocessor auxiliaries),
+213 exogenous shocks and 813 parameters across thirteen blocks.  Model state is queried with
 \texttt{python3 auspac/aux/model\_facts.py <name>}, which answers from the compiled \emph{dd} model
 and refuses to answer from a stale model object; \texttt{--prod} queries the \emph{ll} feature
 reference instead.
@@ -27,8 +27,14 @@ the block reports.  Three further significant estimates were \emph{refused} beca
 broke a correctness wall of the exact long-run tier: a much slower mining-investment error-correction
 speed and a much slower non-resource-export speed each left a capital or external stock outside its
 long-run tolerance at the 200-quarter horizon, and the capital-gap feedback on business investment was
-estimated with the wrong sign.  In each case the ported value, itself an estimate on Australian data,
-is kept and the refusal is disclosed (register \S1.-602, \S1.-604, \S1.-613).  The consumption host's
+estimated with the wrong sign.  Each refusal is disclosed (register \S1.-602, \S1.-604, \S1.-613).
+Two have since been revisited: the mining-investment speed is now calibrated between the native
+estimate and the ported value, and the non-resource export host's speeds are estimated in a form that
+adds the same-quarter change of its target.  The rule has also been departed from in both directions,
+each case disclosed: the house-price law's error-correction speed is adopted below the threshold because
+the data reject the reference's speed far more decisively, and the speeds of market hours and the
+value-added price and the house-price law's loadings are calibrated where the data do not identify them
+or the class's practice was preferred to the native estimate.  The consumption host's
 speeds, whose regressors are built after its block runs, were tested after the full pipeline and are
 not rejected (register \S1.-607).
 

@@ -139,11 +139,15 @@ set_param_value('au_pq_hat_w',   pprod('a_pQ_w'));
 %                  consumption.m:198 makes for the sibling tau_PAYG_gap.
 set_param_value('au_pq_hat_gst',  pprod('a_pQ_GST'));
 set_param_value('au_tau_gst_rho', pprod('rho_tau_GST'));
-set_param_value('au_tau_gst_y',   pprod('alpha_tau'));
+% ⭐ ROW FC2 (2026-11-14; research/model_build/programmes/close_out_2026-11-13/evidence/fc_t0.txt): au_tau_gst_y, the GST gap's cyclical loading on AU_Y_GAP, is IMPOSED 0. It was the income-tax law's alpha_tau (0.05),
+% never estimated for this gap: on the GST gap's own data (data/tax_rates_q.csv) the estimate is -0.016 (t -1.2) and the ported 0.05 is rejected (t -4.9), so the budget booked cyclical GST revenue no private
+% account paid. [superseded 2026-11-14, row FC2] set_param_value('au_tau_gst_y', pprod('alpha_tau')). The history recursion below (ay_gst) and its residual res_pq_taugst read the model value, so law = history.
+% The belief-companion loading au_pq_hat_gst, the persistence au_tau_gst_rho and alpha_tau itself (the income-tax gap) are unchanged.
+set_param_value('au_tau_gst_y',   0);
 assert(abs(pval('au_pq_hat_gst') - pprod('a_pQ_GST')) < 1e-15 ...
     && abs(pval('au_tau_gst_rho') - pprod('rho_tau_GST')) < 1e-15 ...
-    && abs(pval('au_tau_gst_y')   - pprod('alpha_tau')) < 1e-15, ...
-    'M6 S7D: the tau_GST port did not take');
+    && pval('au_tau_gst_y') == 0, ...
+    'M6 S7D / ROW FC2: the tau_GST port did not take (au_tau_gst_y must be the imposed 0)');
 % ⚠ THE /w_qn_nm IS DELIBERATELY GONE from au_pq_hat_y and its absence is the port. Production's
 % COMPANION writes a_pQ_y*yhat_nm RAW (aux_pQ_nm.mod:212); the /w_qn_nm belongs to the LIVE form's
 % yhat_nm_dem, which is ALREADY share-scaled (au_pac.mod:3156), so dividing UN-scales it rather
@@ -190,7 +194,7 @@ set_param_value('au_piw_u',   piw_port.u);
 % input, eps_tau_GST, is structurally EXCLUDED here because innovations are zero.
 % ⛔ TRAP 17: this block sits ABOVE the AU_PQ_HAT loop that reads it, and above every dyn_ols
 % call (trap 11). A construction placed below its reader is not a construction.
-rho_gst = pprod('rho_tau_GST'); ay_gst = pprod('alpha_tau');
+rho_gst = pprod('rho_tau_GST'); ay_gst = pval('au_tau_gst_y');   % ROW FC2: the model value (imposed 0), so the law the residual below is taken against is the law the joint carries. [superseded 2026-11-14, row FC2] pprod('alpha_tau')
 Gy = dbase.AU_Y_GAP.data; fing = isfinite(Gy);
 tg = nan(size(Gy)); i0g = find(fing, 1); tg(1:i0g) = 0;   % tau_GST_gap's SS is 0
 for t = i0g+1:numel(Gy)
@@ -1782,7 +1786,7 @@ i0ag = find(finag, 1);
 assert(~isempty(i0ag), 'prices STAGE 3a: AU_PI_C is nowhere evaluable');
 pic(1:i0ag) = Bq(i0ag);                 % a PERCENT rate with SS = pibar_au; seeding at 0 would
                                         % inject a spurious -0.63 %/q the AR would carry for years
-pig = dbase.AU_PI_G.data; pim = dbase.AU_PI_M.data; gst = dbase.AU_TAU_GST_GAP.data;
+pig = dbase.AU_PI_G.data; pim = dbase.AU_PI_M.data; gst = dbase.AU_TAU_GST_GAP.data;   % ROW FC3: gst is a FRACTION; every copy of AU_PI_C's law below reads au_pc_gst*100*gst, the .mod's visible bridge
 nag = 0;
 for t = i0ag+1:numel(Bq)
     if finag(t)
@@ -1790,7 +1794,7 @@ for t = i0ag+1:numel(Bq)
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
                                            + pval('au_pc_w_nmk')*pig(t) ) ...
                                            + pval('au_pc_omega')*pim(t) ) ...
-               + pval('au_pc_gst')*gst(t) + pcleg(t);
+               + pval('au_pc_gst')*100*gst(t) + pcleg(t);   % ROW FC3: the *100 bridge
     else
         pic(t) = pic(t-1); nag = nag + 1;
     end
@@ -1811,7 +1815,7 @@ for t = i0ag+1:numel(Bq)
         assert(isfinite(h2c_c(t)), 'prices ROW SP.H2c: the HFCE IPD is missing at %s, inside AU_PI_C''s range', char(dbase.dates(t)));
         h2c_res_c(t) = h2c_c(t) - (pval('au_pc_rho')*pic(t-1) ...
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) + pval('au_pc_w_nmk')*pig(t) ) ...
-                                           + pval('au_pc_omega')*pim(t) ) + pval('au_pc_gst')*gst(t) + pcleg(t));
+                                           + pval('au_pc_omega')*pim(t) ) + pval('au_pc_gst')*100*gst(t) + pcleg(t));   % ROW FC3: the *100 bridge
         pic(t) = h2c_c(t);
     end
 end
@@ -1993,7 +1997,7 @@ for t = 2:numel(Bq)
                + (1 - pval('au_pc_rho'))*( (1 - pval('au_pc_omega'))*( pval('au_pc_w_nm')*dpqnm_pct(t) ...
                                            + pval('au_pc_w_nmk')*pig(t) ) ...
                                            + pval('au_pc_omega')*pim(t) ) ...
-               + pval('au_pc_gst')*gst(t) + pcleg(t) ) - h2c_res_c(t);   % ROW SP.H2c: + its residual (data part)
+               + pval('au_pc_gst')*100*gst(t) + pcleg(t) ) - h2c_res_c(t);   % ROW SP.H2c: + its residual (data part)
     end
 end
 ag1 = ag1(isfinite(ag1));
@@ -2388,15 +2392,15 @@ df_cg0 = df_wq*df_qnm + pval('au_pc_wn')*(df_g('AU_P_QG_L') + df_psl) + pval('au
        + pval('au_pc_wl')*(df_pml + df_psl) - df_g('AU_P_C_L') - df_psl;
 df_kc = find(isfinite(df_cg0), 1, 'last'); df_set('au_pc_lvl0', df_cg0(df_kc));   % ROW N3.3's doctrine: the gap is zero at launch
 df_gap = df_L(df_cg0 - pval('au_pc_lvl0'));
-df_en = df_g('AU_PI_AU_EN') - df_bq; df_fd = df_g('AU_PI_AU_FOOD') - df_bq; df_gst = df_g('AU_TAU_GST_GAP');
+df_en = df_g('AU_PI_AU_EN') - df_bq; df_fd = df_g('AU_PI_AU_FOOD') - df_bq; df_gst = df_g('AU_TAU_GST_GAP');   % ROW FC3: a FRACTION; the law reads au_pc_gst*100*df_gst, and so does the imposed offset below and the fitted value
 df_y = df_g('AU_PI_C');
-st = df_ols(df_y - df_T - pval('au_pc_gst')*df_gst, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_en, df_fd, df_gap, df_one], ...
+st = df_ols(df_y - df_T - pval('au_pc_gst')*100*df_gst, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_en, df_fd, df_gap, df_one], ...
     {'rho', 'alpha', 'sm', 'en', 'food', 'ecm', 'const'}, df_t);
 assert(st.b(6) > 0, 'prices ROW DF (3a): the consumption EC is wrong-signed (%+.4f)', st.b(6));
 df_set('au_pc_rho', st.b(1)); df_set('au_pc_alpha', st.b(2)); df_set('au_pc_sm', st.b(3)); df_set('au_pc_en', st.b(4)); df_set('au_pc_food', st.b(5)); df_set('au_b_ecm_pc', st.b(6));
 df_legs = pval('au_pc_en')*df_en + pval('au_pc_food')*df_fd;
 df_fit = pval('au_pc_rho')*df_L(df_y) + pval('au_pc_alpha')*df_dq + pval('au_pc_sm')*df_pim + (1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'))*df_T ...
-       + pval('au_pc_gst')*df_gst + pval('au_b_ecm_pc')*df_gap + df_legs;
+       + pval('au_pc_gst')*100*df_gst + pval('au_b_ecm_pc')*df_gap + df_legs;
 dbase.res_AU_PI_C = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_C');
 dbase.res_AU_PI_AU_CORE = dseries(df_z(df_g('AU_PI_AU_CORE') - (df_y - df_legs)), dbase.dates(1), 'res_AU_PI_AU_CORE');   % the core identity, legs no longer quasi-differenced
 df_rep = [df_rep, {df_est('au_pc_rho', st, 1, 'consumption deflator, own lag'), df_est('au_pc_alpha', st, 2, 'market VA inflation'), df_est('au_pc_sm', st, 3, 'import inflation'), ...
@@ -2517,6 +2521,66 @@ for xd_c = {'AU_PI_XRES', 'AU_P_XRES_L', 'AU_P_XRES_STAR_L', 'AU_PI_XAG', 'AU_P_
     assert(numel(strfind(fileread([mfilename('fullpath') '.m']), ['''' xd_c{1} ''''])) >= 2, 'prices PROGRAMME XD (XD-C2): %s is not in the cherrypick list (RULE 15)', xd_c{1});
 end
 fprintf('%s\n', xd_rep{:});
+% ⭐ ROW CO5 (programme CO, 2026-11-13, register §1.-1174; spec CO4_CO5_CO6_SPEC.md CO5): THE MINING VA PRICE's LONG-RUN ELASTICITY TO THE A$ COMMODITY PRICE IS IMPOSED AT THE
+% ACCOUNTING VALUE. The unrestricted FY estimate above (ROW SP.H2b2) puts it at (alpha0 + alpha1)/(1 - rho) = 1.37, which looked like an accounting error against the
+% receipts' share of mining value added; it is not: in the ABS 5209 2021-22 input-output table the commodity-priced mining output SOLD OUTSIDE the mining division (exports and
+% domestic sales at export parity) is S_IO times division value added, and each unit of it moves at the model's own resource export price elasticity (au_pxr_wb, estimated by
+% programme XD just above). The accounting elasticity is eps* = au_pxr_wb * S_IO. It is TESTED inside the shipped estimator, not assumed: the restricted pair is
+% (alpha0, alpha1) = s* x the ported pair with s* = eps*(1 - rho)/(alpha0p + alpha1p), rho kept, and t = (FY slope of the data - FY slope of the restricted law)/se of the data slope
+% (h2b2_mining_scale itself, one restriction). IMPOSED when the data do not reject it (|t| < 1.96) and do not reject S_IO alone (kill clause K3: opposite verdicts adopt nothing),
+% else the unrestricted estimate stays. THE ORDER: au_pxr_wb is estimated far below the mining law, so the pair is set here and the law's history is rebuilt (the same two passes
+% as ROW SP.H2b, replayed with the restricted pair); nothing between the first build and here reads the mining history or the pair. AUSPAC_PQM=estimated keeps the unrestricted
+% estimate. S_IO is READ from data/io_division_rows.csv (row s_io_mining, written by data/build_io_division_rows.m from the ABS workbook), never typed.
+co5_rep = {};
+if ~strcmp(getenv('AUSPAC_PQM'), 'estimated')
+    co5_wb = pval('au_pxr_wb'); assert(isfinite(co5_wb) && co5_wb > 0, 'prices ROW CO5: au_pxr_wb %g is not estimated yet (the XD section must run first)', co5_wb);
+    co5_io = readtable(fullfile('..', '..', 'data', 'io_division_rows.csv'), 'TextType', 'string');   % written by data/build_io_division_rows.m from the workbook (builders read raw files, estimators do not)
+    co5_get = @(nm) co5_io.value(strcmp(co5_io.coefficient, nm));
+    assert(numel(co5_get('s_io_mining')) == 1 && numel(co5_get('s_x_mining')) == 1, 'prices ROW CO5: data/io_division_rows.csv lacks s_io_mining / s_x_mining -- run  matlab -batch "cd data; build_io_division_rows"  (programme CO row CO5)');
+    co5_SIO = co5_get('s_io_mining'); co5_SX = co5_get('s_x_mining');
+    assert(isfinite(co5_SIO) && isfinite(co5_SX) && co5_SIO > co5_SX && co5_SX > 0, 'prices ROW CO5: the IO shares are not sensible (S_X %g, S_IO %g)', co5_SX, co5_SIO);
+    co5_rho = pprod('rho_pQm'); co5_a0p = pprod('alpha_pQm'); co5_a1p = pprod('alpha_pQm1');
+    co5_un0 = port_pqm.au_pqm_alpha0; co5_un1 = port_pqm.au_pqm_alpha1;        % the unrestricted ESTIMATE set by ROW SP.H2b2 above (or the ported pair if that was not adopted)
+    co5_eps = [co5_wb*co5_SIO, co5_SIO]; co5_s = co5_eps*(1 - co5_rho)/(co5_a0p + co5_a1p); co5_t = zeros(1, 2); co5_sl = zeros(1, 2);
+    for co5_j = 1:2
+        co5_E = h2b2_mining_scale(h2b2_y, h2b2_x0, h2b2_x1, h2b2_dc, h2b2_fy, h2b2_keep, co5_rho, co5_s(co5_j)*co5_a0p, co5_s(co5_j)*co5_a1p);
+        assert(abs(co5_E.slope - h2b2.slope) < 1e-12, 'prices ROW CO5: the data slope moved between calls');
+        co5_sl(co5_j) = co5_E.ported_slope; co5_t(co5_j) = (h2b2.slope - co5_E.ported_slope)/h2b2.se;
+    end
+    co5_ok = all(abs(co5_t) < 1.96);
+    co5_rep = {sprintf('  ROW CO5 (programme CO, register 1.-1174): IO shares READ from data/io_division_rows.csv (ABS 5209 2021-22 Table 5, built by build_io_division_rows.m): commodity-priced mining sales outside the division over division VA, exports alone S_X %.6f, all sales S_IO %.6f', co5_SX, co5_SIO), ...
+               sprintf('  ROW CO5: accounting elasticity eps* = au_pxr_wb %.6f x S_IO %.4f = %.4f; s* %.4f; restricted alpha0 %.6f alpha1 %.6f; unrestricted estimate alpha0 %.6f alpha1 %.6f (elasticity %.4f)', co5_wb, co5_SIO, co5_eps(1), co5_s(1), co5_s(1)*co5_a0p, co5_s(1)*co5_a1p, co5_un0, co5_un1, (co5_un0 + co5_un1)/(1 - co5_rho)), ...
+               sprintf('  ROW CO5: the restriction in the FY estimator -- data FY slope %.4f (se %.4f), restricted law slope %.4f, t of eps* %+.2f (df %d); S_IO alone (eps %.4f): slope %.4f, t %+.2f', h2b2.slope, h2b2.se, co5_sl(1), co5_t(1), h2b2.T - 2, co5_eps(2), co5_sl(2), co5_t(2))};
+    if co5_ok
+        port_pqm.au_pqm_alpha0 = co5_s(1)*co5_a0p; port_pqm.au_pqm_alpha1 = co5_s(1)*co5_a1p;
+        set_param_value('au_pqm_alpha0', port_pqm.au_pqm_alpha0); set_param_value('au_pqm_alpha1', port_pqm.au_pqm_alpha1);
+        h2b2_tag = sprintf('IMPOSED (ROW CO5, programme CO: eps* = au_pxr_wb x S_IO = %.4f x the ported pair scaled by s* %.4f; the FY data do not reject it, t %+.2f; unrestricted estimate %.6f / %.6f)', co5_eps(1), co5_s(1), co5_t(1), co5_un0, co5_un1);
+        co5_pi = nan(size(Bq)); co5_pi(1:i0qm) = 0; co5_pl = nan(size(Bq)); co5_pl(1:i0qm) = 0; co5_res = zeros(size(Bq));
+        co5_law = @(t, pm1) port_pqm.au_pqm_rho*pm1 + port_pqm.au_pqm_alpha0*(100*dpcom_f(t) + m9_ra(t) - m9_ra(t-1)) + port_pqm.au_pqm_alpha1*(100*dpcom_f(t-1) + m9_ra(t-1) - m9_ra(t-2)) ...
+                          - (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1 - 1 + port_pqm.au_pqm_rho)*(pqcyc(t) - pqcyc(t-1));   % ROW SP.H2b2's law, the restricted pair
+        for t = i1qm:numel(Bq)                                                 % pass 1: the law on its own lags (ROW SP.H2b2's loop)
+            if okqm(t), co5_pi(t) = co5_law(t, co5_pi(t-1)); co5_pl(t) = co5_pl(t-1) + co5_pi(t); else, co5_pi(t) = co5_pi(t-1); co5_pl(t) = co5_pl(t-1); end
+        end
+        co5_pi(nonev) = NaN; co5_pl(nonev) = NaN;
+        for t = i1qm:numel(Bq)                                                 % pass 2: the data overlay and its residual (ROW SP.H2b's loop)
+            if okqm(t)
+                assert(isfinite(h2b_m(t)), 'prices ROW CO5: the mining VA deflator is missing at %s, inside the law''s evaluable range', char(dbase.dates(t)));
+                co5_res(t) = h2b_m(t) - co5_law(t, co5_pi(t-1)); co5_pi(t) = h2b_m(t); co5_pl(t) = co5_pl(t-1) + co5_pi(t);
+            end
+        end
+        co5_c1 = nan(size(Bq)); for t = 3:numel(Bq), if okqm(t) && isfinite(co5_pi(t)) && isfinite(co5_pi(t-1)), co5_c1(t) = co5_pi(t) - co5_law(t, co5_pi(t-1)) - co5_res(t); end, end
+        co5_c2 = co5_pl(2:end) - co5_pl(1:end-1) - co5_pi(2:end);
+        assert(all(abs(co5_c1(isfinite(co5_c1))) < 1e-9) && all(abs(co5_c2(isfinite(co5_c2))) < 1e-9), 'prices ROW CO5: the rebuilt mining history does not satisfy its law / accumulator');
+        dbase.AU_PI_Q_M = dseries(co5_pi, dbase.dates(1), 'AU_PI_Q_M'); dbase.AU_P_QM_L = dseries(co5_pl, dbase.dates(1), 'AU_P_QM_L'); dbase.res_AU_PI_Q_M = dseries(co5_res, dbase.dates(1), 'res_AU_PI_Q_M');
+        co5_rep{end+1} = sprintf('  ROW CO5: IMPOSED -- alpha0 %.6f alpha1 %.6f (long-run elasticity %.4f) replace the unrestricted estimate; the mining history rebuilt (residual mean %+.3f sd %.3f %%/q); AUSPAC_PQM=estimated restores %.6f / %.6f', ...
+                                  port_pqm.au_pqm_alpha0, port_pqm.au_pqm_alpha1, (port_pqm.au_pqm_alpha0 + port_pqm.au_pqm_alpha1)/(1 - co5_rho), mean(co5_res(okqm)), std(co5_res(okqm)), co5_un0, co5_un1); %#ok<AGROW>
+    else
+        co5_rep{end+1} = sprintf('  ROW CO5: NOT imposed -- |t| of eps* %.2f / of S_IO %.2f is not below 1.96 for both (kill clause K3 / rejection): the unrestricted estimate stays (alpha0 %.6f alpha1 %.6f)', abs(co5_t(1)), abs(co5_t(2)), co5_un0, co5_un1); %#ok<AGROW>
+    end
+else
+    co5_rep = {'  ROW CO5: AUSPAC_PQM=estimated -- the unrestricted FY estimate of the mining VA price pair stays'};
+end
+fprintf('%s\n', co5_rep{:});
 % ⭐ CONTROL DF-C1 -- every re-specified law's anchor share is a weight in [0, 1): the laws stay homogeneous with a positive anchor.
 df_aw = [1 - pval('au_pmne_rho') - pval('au_pmne_alpha'), 1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'), ...
          1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'), 1 - pval('au_rho_pih') - pval('au_alpha_pih')];   % PROGRAMME XD: (4) retired; the typed laws' anchor shares are asserted in the XD section
@@ -2636,7 +2700,7 @@ fprintf(fid, '  %-24s = %+.10f   PORTED a_pQ_GST — M6 S7D, the LAST loading of
         'au_pq_hat_gst', pval('au_pq_hat_gst'));
 fprintf(fid, '  %-24s = %+.10f   PORTED rho_tau_GST (aux_pQ_nm.mod:208 = au_pac.mod:3345)\n', ...
         'au_tau_gst_rho', pval('au_tau_gst_rho'));
-fprintf(fid, '  %-24s = %+.10f   PORTED alpha_tau (au_pac.mod:3345, LIVE leg only)\n', ...
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (ROW FC2): the estimate on the GST gap''s data is -0.016 (t -1.2); the ported alpha_tau 0.05 is rejected (t -4.9)\n', ...
         'au_tau_gst_y', pval('au_tau_gst_y'));
 fprintf(fid, '\nPORTED, but TYPED from the READ-ONLY companion because production never compiled\n');
 fprintf(fid, 'them (model_facts.py: "not a parameter"); guarded by an aux-file re-read:\n');
@@ -2929,6 +2993,7 @@ fprintf(fid, '  %-24s = %+.10f   PORTED from model_object.json via pprod (assert
 for nmq = {'au_pqm_alpha0', 'au_pqm_alpha1'}   % ROW SP.H2b2 (R290): the live value and its tag
     fprintf(fid, '  %-24s = %+.10f   %s\n', nmq{1}, pval(nmq{1}), h2b2_tag);
 end
+fprintf(fid, '%s\n', co5_rep{:});   % ROW CO5 (programme CO): the accounting restriction, beside the unrestricted estimate
 fprintf(fid, '  ⭐⭐⭐ WHY: §1.-270 measured that AUSPAC''s MISSING ToT IMPACT IMPULSE is exactly\n');
 fprintf(fid, '  this object. Production''s pi_Q_m reads eps_tot_perm DIRECTLY and contemporaneously\n');
 fprintf(fid, '  ("a permanent ToT shift durably lifts the mining VA deflator", its own comment), and\n');

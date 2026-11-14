@@ -650,7 +650,7 @@ au_pq_pitar        = 0;         // ROW WP3 (rulings R423/R424, register §1.-115
 au_piw_rho = 0.21;  au_piw_pi = 0.35;  au_piw_u = -0.05;
 au_pq_hat_rho = 0.334;  au_pq_hat_y = 0.043;  au_pq_hat_i = -0.021;
 au_pq_hat_pi  = 0.007;  au_pq_hat_u = -0.021;  au_pq_hat_w = 0.4367;   // RV2.6: placeholder set to the reference's a_pQ_u (prices.m overwrites it); it read -0.00021, 100x off
-au_pq_hat_gst = 0.05;  au_tau_gst_rho = 0.90;  au_tau_gst_y = 0.05;
+au_pq_hat_gst = 0.05;  au_tau_gst_rho = 0.90;  au_tau_gst_y = 0;   // ROW FC2: au_tau_gst_y IMPOSED 0 (prices.m sets it); [superseded 2026-11-14] alpha_tau 0.05
 // The ll component's target weight: production's companion target IS piQ_hat, so it is 1 by
 // construction -- but written as a NAMED parameter, not a literal, so pilot_gate's WALL 6 (the
 // AUSPAC-side zero-loaded-channel guard) can read this channel as it reads every other block's.
@@ -997,6 +997,8 @@ model;
   // PERCENT. That is a candidate 100x INSIDE PRODUCTION, recorded for the principal in
   // research/dd_twin_m6_2026-08-29/PREREG_M6_S7D_TAU_GST.md §5 and NOT acted on here:
   // production is READ-ONLY and this port is covariant to the answer.
+  // ROW FC3 (2026-11-14): THE UNIT QUESTION IS RESOLVED HERE. AUSPAC's AU_TAU_GST_GAP is a FRACTION (the rate gap in fractions: fiscal.mod's budget reads it as au_w_c*AU_TAU_GST_GAP, with no scale), and AU_PI_C is %/q,
+  // so the consumer-price law carries a visible 100* on it (au_pc_gst*100*AU_TAU_GST_GAP; the coefficient stays the ported 0.05 per percentage point). Every history twin of that law in prices.m reads the same 100*.
   [name='AU_TAU_GST_GAP']
   AU_TAU_GST_GAP = au_tau_gst_rho*AU_TAU_GST_GAP(-1) + res_pq_taugst;
 
@@ -1831,8 +1833,8 @@ model;
   // repairs (the aggregate AND the AR object), not one.
   //
   // ⛔ UNITS: AU_PI_C is PERCENT, production's own class. That is why AU_CPI's three /100
-  // bridges become ONE visible 100* on diff(log(AU_PQ_NM)) here -- AU_PI_G, AU_PI_M and
-  // AU_TAU_GST_GAP are already PERCENT and take none. §8.6: the LHS is bare, the 100* is on
+  // bridges become ONE visible 100* on diff(log(AU_PQ_NM)) here -- AU_PI_G and AU_PI_M are already PERCENT and take none.
+  // ROW FC3 (2026-11-14): AU_TAU_GST_GAP is NOT percent, it is a FRACTION, and carries its own visible 100* on the GST term below. [superseded] 'AU_TAU_GST_GAP are already PERCENT and take none'. §8.6: the LHS is bare, the 100* is on
   // the right.
   //
   // ⭐ ROW N3.3 (2026-09-21, register §1.-494): THE b_ECM_pc CPI-LEVEL LEG IS PRESENT. §1.-268 built it and reverted it on a
@@ -1852,7 +1854,7 @@ model;
           + au_pc_alpha*100*diff(log(AU_PQ_NM))
           + au_pc_sm*AU_PI_M
           + (1 - au_pc_rho - au_pc_alpha - au_pc_sm)*(au_piss_au + AU_PITAR_DEV)
-          + au_pc_gst*AU_TAU_GST_GAP
+          + au_pc_gst*100*AU_TAU_GST_GAP
           + au_b_ecm_pc*( (1 - au_pc_wn - au_pc_wdw - au_pc_wl)*AU_P_QNM_L(-1) + au_pc_wn*(AU_P_QG_L(-1) + AU_P_STAR_L(-1))
                           + au_pc_wdw*(AU_P_QDW_LEVEL(-1) + AU_PTREND_L(-1)) + au_pc_wl*(AU_P_M_L(-1) + AU_P_STAR_L(-1))
                           - AU_P_C_L(-1) - AU_P_STAR_L(-1) - au_pc_lvl0 )

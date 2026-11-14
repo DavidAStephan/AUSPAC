@@ -28,6 +28,18 @@ The notation follows the FR-BDF convention of \citet{lemoine2019frbdf} and
 \citet{dubois2026frbdf}, which this appendix cites for any claim about the
 French reference specification; AU-specific departures are stated explicitly.
 
+The cost function, the present-value weights, the $+1$ restriction, the growth-neutrality
+correction and the $m=1$ recursion (Sections~\ref{sec:pac_cost}--\ref{sec:pac_gn} and the first
+part of Section~\ref{sec:pac_mce}) apply to both models in this paper.  The implementation
+details that follow them --- the preprocessor regimes, the frozen $h$-vector literals of
+\texttt{au\_pac.mod}, the analytical $\kappa$ form of the investment blocks, the iterative OLS
+estimates, the Blanchard--Kahn counts and the business-investment calibration --- describe the
+archived feature reference.  The model of record's PAC hosts, their belief companions and its
+regime builder are described in Section~\ref{sec:dd_expectations} and
+Appendix~\ref{app:solution}: each host's backward expectation is built by Dynare's PAC tools
+from that host's own companion, and its MCE regime replaces each host's expectation by the recursion of
+Section~\ref{sec:pac_mce} on the live target.
+
 %% ============================================================
 \subsection{Cost function and first-order condition}
 \label{sec:pac_cost}

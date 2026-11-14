@@ -428,11 +428,8 @@ pac_target_info(pac_consumption);
   // carries them (au_c_tw_y_live / au_c_tw_u_live). Only the MINT stops decomposing the target
   // along them, which is what production's companion does.
 
-  component AU_TAU_PAYG_GAP;
-    auxname pe_c_tau;
-    kind dl;   // ROW DB1.4 (R195, register §1.-753; first attempt §1.-739): was ll. A level member of this block's var_model; dl mints the
-               // forecast of its future CHANGES (BDT A.74); the EC on the full target keeps its level pull (§1.-74). The ll form double-counted
-               // the gap (S > 0 at §1.-738); the mining host's own dl form is the precedent (archive/aux/aux_business_inv_m.mod:238-245).
+  // ROW TX1 (2026-11-14, research/model_build/programmes/close_out_2026-11-13/specs/ROW_TX1.md): belief component 5 (`component AU_TAU_PAYG_GAP; auxname pe_c_tau; kind dl;`) RETIRES with the
+  // separate present-value tax term (au_c_tw_tau = 0). It was the LAST component, so no later one renumbers. AU_TAU_PAYG_GAP stays a MEMBER of the var_model above (a state).
 
 end;
 
@@ -592,7 +589,7 @@ model;
   // the class register 1.-173 names, in the one place it costs the most.
   [name='AU_HH_TARGET']
   AU_HH_TARGET = AU_HH_OCOR_L + au_c_tw_i*AU_I_GAP + au_c_tw_pi*AU_PI_GAP
-               + au_c_tw_yh*AU_YH_RATIO + au_c_tw_tau*AU_TAU_PAYG_GAP;
+               + au_c_tw_yh*AU_YH_RATIO;   // ROW TX1: [superseded 2026-11-14] + au_c_tw_tau*AU_TAU_PAYG_GAP (component 5 retired)
 
   // ⛔ P49: the LIVE target. Production's LIVE c_hat (au_pac.mod:2140) reads a
   // de-drifted POTENTIAL level for its income leg, NOT the output gap — only the

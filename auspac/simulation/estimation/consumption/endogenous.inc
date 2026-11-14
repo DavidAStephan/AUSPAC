@@ -27,7 +27,6 @@ var
 	AU_WB_L
 	AU_YHAT_DW_GAP
 	AU_YH_RATIO
-	pe_c_tau
 	pe_i_gap
 	pe_ocor
 	pe_pi_gap

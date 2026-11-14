@@ -29,7 +29,10 @@
 # w_ttb4..16 READ"; au_pac.mod's w_ttb4..w_ttb16 and g_y). The RIGHT fix is a tag in
 # blocks/mining.m's report writer — owed to the mining generator's next regeneration; pinned
 # here so the debt is adjudicated and visible rather than silent.
-DERIVED  au_c_pvtax   # ROW SP.F (R229/R230, §1.-837): -0.70 (after-tax scale) x the PAYG gap's PV weight (1-beta_c)rho/(1-beta_c rho), set and asserted in consumption.m
+# [superseded 2026-11-14, row TX1] DERIVED  au_c_pvtax   # ROW SP.F (R229/R230, §1.-837): -0.70 (after-tax scale) x the PAYG gap's PV weight (1-beta_c)rho/(1-beta_c rho), set and asserted in consumption.m
+IMPOSED  au_c_pvtax   # ROW TX1 (2026-11-14, R437, §1.-1175): 0 -- the separate present-value tax term is off (the target reads after-tax income since row CT, so the term counted the tax gap again); set and asserted in consumption.m
+IMPOSED  au_alpha_tr_payg   # ROW TX1 (2026-11-14, R437, §1.-1175): 0 -- fiscal.m overrides the ported -0.4 [superseded 2026-11-14, row TX1] and asserts it; the tax is netted once, in disposable income
+DERIVED  au_dis_tax   # ROW TX1 (2026-11-14, R437, §1.-1175): the payable leg's loading in AU_YH_DIS_REP = R229's after-tax scale (-0.70) less the labour share x au_alpha_wth_payg, so the two legs sum to -0.70; derived and asserted in fiscal.m
 PORTED   au_g_y       # = production g_y 0.75 (au_pac.mod:1198 class); DECISION_RULE_P63 §1 READ
 PORTED   au_w_ttb4    # = production w_ttb4  (time-to-build weight, au_pac.mod); P63 §1 READ
 PORTED   au_w_ttb5    # = production w_ttb5  ; P63 §1 READ
@@ -161,3 +164,7 @@ ESTIMATED  au_ecm_xag   # row FS3 (R414, §1.-1136): the farm export host's erro
 DERIVED    au_m9b_lvl   # row M9b (ruling R418, register §1.-1146/-1147): eL minus the real A$ rate at the last history quarter (prices.m), so the oil and fuel A$ LEVELS are unchanged at launch; a level constant, no economics
 ESTIMATED  au_pq_c0   # row WP3 (rulings R423/R424, register §1.-1156): the markup level of the market VA price target AU_PQ_O = c0 + log AU_W - AU_PROD_LAB, the mean of log PQ_NM - (log W - PROD_LAB) over rangeOLS (7.755693) -- the OLS constant of the cointegrating relation with the unit vector IMPOSED (R423); the tag belongs in prices.m's report writer at its next regeneration
 DERIVED    au_xd_lvl   # row XP (register §1.-1169): 100 log CPI minus the market VA price level at the last history quarter (prices.m), so the three typed export-deflator driver LEVELS are unchanged at launch when the drivers convert foreign prices at the VA price instead of the CPI; a level constant, read by no growth rate
+DERIVED  au_alpha_tr_tauG   # ROW FC1 (2026-11-14, R438 PROVISIONAL, §1.-1176): tau_G_ss x 0.70 / (transfer share x w_bG_payg): one budget dollar of the stabiliser is one dollar of household transfers; fiscal.m overrides the archived 0.4 [superseded 2026-11-14, row FC1] and asserts it
+IMPOSED  au_tau_gst_y   # ROW FC2 (2026-11-14, R438 PROVISIONAL, §1.-1176): 0 -- the GST gap's estimate is -0.016 (t -1.2); set and asserted in prices.m
+IMPOSED  au_cit_ygap   # ROW FC2 (2026-11-14, R438 PROVISIONAL, §1.-1176): 0 -- unidentified on the company-tax gap's data; set and asserted in fiscal.m
+DERIVED  au_ags_cx   # ROW AF1 (2026-11-14, §1.-1176): Check IOA's farm export content on the launch quarter of the history, computed in apply_review_rows.m; Check IOA S6 holds it

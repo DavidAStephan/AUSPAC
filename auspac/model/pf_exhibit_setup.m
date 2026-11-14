@@ -159,6 +159,12 @@ if cacheOn
     for fn = {'consumption_joint.mod', 'consumption_joint_mce.mod'}
         fidc = fopen(fn{1}, 'r'); bytes = fread(fidc, Inf, '*uint8'); fclose(fidc); md.update(bytes);
     end
+    % ROW CO-W1 (programme CO, register 1.-1174, 2026-11-13): + the SOLVER's own bytes. The key hashed every numeric input and no code, so a
+    % changed terminal treatment in pf_solve_auspac (this row) would have been a false HIT on solves made under the old one.
+    for fn = {'pf_solve_auspac', 'pf_solve_ramp', 'pf_solve_pereq', 'pf_grow_continue', 'pf_termpe'}
+        wfn = which(fn{1}); if isempty(wfn), continue; end
+        fidc = fopen(wfn, 'r'); bytes = fread(fidc, Inf, '*uint8'); fclose(fidc); md.update(bytes);
+    end
     ckey = sprintf('%02x', typecast(md.digest(), 'uint8'));
     cdir = fullfile(pwd, 'pf_setup_cache'); if ~isfolder(cdir), mkdir(cdir); end
     cfile = fullfile(cdir, ['setup_' ckey(1:16) '.mat']);

@@ -29,7 +29,7 @@ want = getenv('EXTRA_ARMS'); if isempty(want), A = A(1:7, :); else, A = A(ismemb
 PCT = {'AU_YER', 'AU_YEN', 'AU_PGDP', 'AU_HH_COR', 'AU_IB', 'AU_IB_M', 'AU_IB_NM', 'AU_IH', 'AU_X', 'AU_X_RES', 'AU_X_AG', 'AU_X_NR', 'AU_M', ...
        'AU_Q_M', 'AU_Q_AG', 'AU_Q_NM', 'AU_GOS_M', 'AU_GOS_AG', 'AU_GOS_NM', 'AU_HH_DIR', 'AU_KB', 'AU_N', 'AU_L_TOT', 'AU_W', 'AU_PQ', 'AU_PQ_NM'};
 RAW = {'AU_Y_GAP', 'AU_U_GAP', 'AU_PI_AU', 'AU_I_GAP', 'AU_S_GAP', 'AU_S_BAR', 'AU_RW_L', 'AU_TLS', 'AU_NFA_GDP', 'AU_YH_RATIO', 'AU_PCOM_L', 'AU_YSTAR_L', ...
-       'AU_DLN_C', 'AU_ELS_L', 'AU_PH_GAP', 'AU_LFP_GAP', 'AU_H_GAP'};
+       'AU_DLN_C', 'AU_ELS_L', 'AU_PH_GAP', 'AU_LFP_GAP', 'AU_H_GAP', 'AU_S_AGS', 'AU_IV_AGS', 'AU_INC_OUT_GAP', 'AU_TB_EFF', 'AU_SD'};   % the last five: programme CO rows CO7 / CO8 (absent names are skipped)
 G = [1 2 4 8 12 20 40 80 120 200]; f = fopen(out, 'w');
 fprintf(f, 'AUSPAC EXTRA ARMS PROBE -- review row 0.3, R0 only, READ not walled. run stamp %s\n', datestr(now, 'yyyy-mm-dd HH:MM:SS'));
 fprintf(f, 'every number: shocked minus no-shock. PCT legs in %% of the no-shock level; RAW legs in the variable''s own unit (x100 for fraction-class gaps is NOT applied).\n');

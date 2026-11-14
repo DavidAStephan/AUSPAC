@@ -7,4 +7,6 @@
 # falls. Disclosure 52 states it. RATCHET: S6 fails if |value| grows by more than TOL or the sign flips; re-pin only with the landing row that moves it.
 # FORMAT  <arm> | <quarter> | <value> | <tol>
 # model fb811527c9e7 (ISL1); FSL1 measured the same -0.8174 (IS1-IS4 do not reach it)
-farm | Q1 | -0.8174 | 0.05
+# 2026-11-13 (programme CO, ROW CO7): the farm row below is the pre-CO7 value; the orchestrator re-pins it from the post-battery sector probe (CO7 spec T3: predicted to change sign, about +0.10). Check SEC S6 fails by design until then.
+# 2026-11-14 (row TX1 landing, light record TXL1, joint 8f1ba9ae0026, register §1.-1175): re-pinned from the first sector probe run since row CO7 landed. The in-transit farm stock (CO7) takes the unshipped harvest, so the other sectors no longer fall in Q1: +0.1436 per $ (the CO7 spec predicted about +0.10); the leak now arrives as the stock runs down (Q4: -0.81 per $ of a farm change a third the size). Was: farm | Q1 | -0.8174 | 0.05 [superseded 2026-11-14, row CO7].
+farm | Q1 | +0.1436 | 0.05

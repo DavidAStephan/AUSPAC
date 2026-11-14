@@ -1,0 +1,83 @@
+--- a/auspac/model/pf_solve_auspac.m
++++ b/auspac/model/pf_solve_auspac.m
+@@ -334,9 +334,27 @@
+     if ~isempty(ipuT), ipuU = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1); ipuA = find(strcmp(M_.endo_names, 'AU_PV_ANCHOR_U'), 1);
+         ipuX = find(strcmp(M_.exo_names, 'X_AU_UREF'), 1); ipuL = M_.params(strcmp(M_.param_names, 'au_pvu_live')); end
+ end
++% ⭐ ROW CO-W1 (programme CO, register 1.-1174, 2026-11-13): EVERY OTHER LEAD takes the flat one-step FIXED POINT y(T+1) = SOLVED y(T), DERIVED from the
++% compiled lead incidence, never from a name list. MEASURED NEED: review row 4.1 (register §1.-1173) put AU_PI_GAP(+1) in the MCE
++% consumption target, a lead in none of the sets above, so its T+1 column was the GUESS's (sim1 never solves it): ramp A carried a
++% 51-quarter extrapolation, chain B a 101-quarter one, and W1 read 8.286e-08 (COAF1) / 6.979e-07 (COF1) with A-B 4.47e-4 at Q200 --
++% the L86A class ROW 7.5(i) fixed for the lead chains (two guesses, two terminals). iflat = carries a lead AND is in none of a.ipe
++% (termPE), ipvf (the 0 pin), iyhT, iuT, ipuT, ilaux, ilroot. Flat, not 0: a gap that has not closed by T (AUSPAC's gaps park under
++% a permanent shock) would make a 0 pin a terminal wedge -- the reason AU_PV_YH left its 0 pin (ROW 10.0b, L82A).
++% Under opt.leadterm 'flat'/'ar' (attribution modes) the set is EMPTY: those modes keep their pre-CO-W1 terminal byte for byte.
++% A negative control (opt.maxit, no opt.polish) still gets ONE pass and NO extra step; the flat value is assigned before that pass,
++% as the lead auxiliaries' is. A set that does not contract shows as d.termfp = 41 (the cap) with d.fpmv > 1e-14.
++iflat = [];
++ltco = 'fp'; if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), ltco = opt.leadterm; end
++if strcmp(ltco, 'fp') && M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
++    ilead = find(M_.lead_lag_incidence(end, :)' > 0);
++    itreated = [a.ipe(:); iyhT(:); iuT(:); ipuT(:); ilaux(:); ilroot(:)];
++    if exist('ipvf', 'var'), itreated = [itreated; ipvf(:)]; end
++    iflat = setdiff(ilead, itreated);
++end
+ nnewt = 0; nr1 = 0; r1last = ~strcmp(getenv('PF_R1_LAST'), '0');   % FB.5 LANDED ON (harness: path within 2.9e-11 abs / 1.2e-15 rel of the every-pass R1, R1 steps 15 -> 5); PF_R1_LAST=0 restores every-pass R1   % ROW FB.4/FB.5 (register 1.-617): every Newton step counted; FB.5 switch
+ % ROW RV1.3 (R365): the UIP PV joins the fixed point (iuT). [apply_RV2A.py's form put this comment on the line below, commenting out pu_tau0/pu_g0]
+-ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT); pu_tau0 = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
++ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT) || ~isempty(iflat); pu_tau0 = NaN; fpmv = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
+ for kfp = 1:(1 + 40*hasfp)
+ if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
+ if ~isempty(iuT), oo.endo_simul(iuT, end) = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); end   % ROW RV1.3
+@@ -357,6 +375,7 @@
+     oo.endo_simul(ilroot, end) = oo.endo_simul(ilroot, end-1);          % y_root(T+1) = SOLVED y_root(T)
+     oo.endo_simul(ilaux, end)  = oo.endo_simul(ilsrc, end-1);           % each lead aux carries y_root(T+1+h) = y_root(T)
+ end
++if ~isempty(iflat), oo.endo_simul(iflat, end) = oo.endo_simul(iflat, end-1); end   % ROW CO-W1: y(T+1) = SOLVED y(T), every untreated lead
+ oo = perfect_foresight_solver(M_, options_, oo);
+ if isfield(oo.deterministic_simulation, 'iterations'), nnewt = nnewt + oo.deterministic_simulation.iterations; end   % ROW FB.4/FB.5 (register 1.-617)
+ 
+@@ -396,7 +415,7 @@
+ % the boundary moved, so the LAST-PERIOD PV equation can sit below Dynare's absolute stopping rule yet above the relative wall (its scale
+ % is ~5e-2): one explicit Newton step on the stacked system after the terminal update, the R1 device, for every non-control solve.
+ % ROW FB.4/FB.5 (register 1.-617) FB.5: with PF_R1_LAST=1 the R1 step is skipped on a pass whose boundary is still moving (it is discarded by the next pass).
+-fb5_skip = r1last && kfp < (1 + 40*hasfp) && fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA) > 1e-14;
++fb5_skip = r1last && kfp < (1 + 40*hasfp) && fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA, iuT, iuD, iflat) > 1e-14;   % ROW CO-W1: + iuT, iflat
+ if ~fb5_skip && all(isfinite(oo.endo_simul(:)))
+     yyp = oo.endo_simul(:, a.mlP+(1:Tn));
+     [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
+@@ -414,12 +433,16 @@
+ end
+ if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1); fpmv = max(fpmv, abs(pt - oo.endo_simul(ipuT, end))/max(1, abs(pt))); end
+ if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end   % ROW RV1.3
++if ~isempty(iflat), fpmv = max([fpmv; abs(oo.endo_simul(iflat, end-1) - oo.endo_simul(iflat, end)) ./ max(1, abs(oo.endo_simul(iflat, end-1)))]); end   % ROW CO-W1
+ if fpmv <= 1e-14, break; end
+ end
+ d  = pf_resid_auspac(oo, Tn, a);
+ d.termfp = ntermfp;
+ d.newton = nnewt; d.r1 = nr1;   % ROW FB.4/FB.5 (register 1.-617): every Newton step this call took; R1 steps alone
+ d.nleadfp = numel(ilaux);                                               % ROW 7.5(i): lead auxiliaries on the fixed-point terminal (0 = no-op)
++d.nflatfp = numel(iflat);                                              % ROW CO-W1: variables on the generic flat terminal (0 = none)
++d.flatfp  = M_.endo_names(iflat)';                                     % ... and their names, so a gate can print which took it
++d.fpmv    = fpmv;                                                       % ROW CO-W1: final boundary move; > 1e-14 with termfp = 41 = the CAP bound, NOT a fixed point
+ d.polish = npolish;
+ d.tolf    = options_.dynatol.f;
+ d.tolmode = tolmode;
+@@ -430,7 +453,7 @@
+ end
+ end
+ 
+-function fpmv = fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA)
++function fpmv = fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA, iuT, iuD, iflat)
+ % ROW FB.4/FB.5 (register 1.-617): the worst terminal boundary move, VERBATIM from the loop body (so PF_R1_LAST can read it before R1).
+ fpmv = 0;
+ if ~isempty(iyhT), fpmv = abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) / max(1, abs(oo.endo_simul(iyhD, end-1))); end
+@@ -438,4 +461,8 @@
+     fpmv = max([fpmv; abs(oo.endo_simul(ilsrc, end-1) - oo.endo_simul(ilaux, end)) ./ max(1, abs(oo.endo_simul(ilsrc, end-1)))]);
+ end
+ if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1); fpmv = max(fpmv, abs(pt - oo.endo_simul(ipuT, end))/max(1, abs(pt))); end
++% ROW CO-W1: the UIP terminal (ROW RV1.3) was in the loop's measure but not here, so a pass on which ONLY it moved took an R1 step the
++% next pass discards (cost, never correctness: the loop's own fpmv carried it). Now verbatim again, with the generic flat set.
++if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end
++if ~isempty(iflat), fpmv = max([fpmv; abs(oo.endo_simul(iflat, end-1) - oo.endo_simul(iflat, end)) ./ max(1, abs(oo.endo_simul(iflat, end-1)))]); end
+ end

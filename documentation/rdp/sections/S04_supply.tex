@@ -78,16 +78,13 @@ deviation 0.35; zero in simulation, where the identity determines the gap). The 
 participation law \eqref{eq:dd_supply_lfp} and by the belief states behind the PAC expectations; a NAIRU shock is therefore
 transmitted both through the employment-rate margin of potential and through the gap.
 
-The cyclical split of labour input between heads and hours enters through the employment block. The desired-heads belief state
-(Section~\ref{sec:dd_labour}) loads $(1-\theta_h)$ of the lagged output gap, so $\theta_h$ (\texttt{au\_theta\_h}) is the hours
-share of the cyclical labour requirement. It is ESTIMATED on Australian data: the dynamic regression of the hours-per-worker
-gap on the lagged output gap, excluding 2020Q1--2021Q4 (the JobKeeper collapse in hours), gives a long-run coefficient of
-0.323 (standard error 0.158, $t = 2.05$, 123 observations, 1993Q2--2025Q4), and $\theta_h = 0.323$ is in the model. The full-sample
-fit is not identified (long-run 0.0665, $t = 0.46$), and the choice of the ex-2020/21 specification as the deciding one is a
-ruling, disclosed as such.\footnote{Ruling R138; disclosure 2. The value it replaced was an FR-BDF-derived calibration.} A
-separate hours gap (\texttt{AU\_H\_GAP}, $\rho_h = 0.7$, $\alpha_{h,y} = 0.5$, $\lambda_h = 0.1$, ported) is carried for
-reporting and is read by no other equation. The reference's trend-participation and trend-hours gaps are ported as equations
-but deliberately not wired into $\ell_t$: $l^s_t$ already carries trend hours, and wiring them would count hours twice.
+The cyclical split of labour input between heads and hours enters through the employment block. Its host is market total
+hours, whose target carries the full cyclical labour requirement; hours per worker (\texttt{AU\_H\_GAP}) follow the output gap
+by their own estimated law, and market heads are total hours divided by hours per worker (Section~\ref{sec:dd_labour}). An
+earlier build gave the heads target only a share of the gap, the rest being met by hours per worker; that share is retired
+with the hours host, and the hours-per-worker law now does its work. The reference's trend-participation and trend-hours gaps
+are ported as equations but deliberately not wired into $\ell_t$: $l^s_t$ already carries trend hours, and wiring them would
+count hours twice.
 
 % ---------------------------------------------------------------------------
 \subsection{Capital Stocks}
@@ -97,17 +94,20 @@ but deliberately not wired into $\ell_t$: $l^s_t$ already carries trend hours, a
 Capital is held in billions of chained dollars, as are the investment flows, so the perpetual-inventory laws carry no unit
 bridge:
 \begin{align}
-K^B_t &= I^{B,\secnm}_t + I^{B,\secm}_t + (1-\delta_k)\,K^B_{t-1} + \varepsilon^{KB}_t, &
-K^H_t &= I^H_t + (1-\delta_h)\,K^H_{t-1} + \varepsilon^{KH}_t, \nonumber\\
-K_t &= K^B_t + K^H_t, &
-K^{B,\secnm}_t &= I^{B,\secnm}_t + (1-\delta_k)\,K^{B,\secnm}_{t-1} + \varepsilon^{KBnm}_t ,
+K^{B,\secnm}_t &= I^{B,\secnm}_t + (1-\delta_k)\,K^{B,\secnm}_{t-1} + \varepsilon^{KBnm}_t, &
+K^{B,\secag}_t &= I^{B,\secag}_t + (1-\delta_k)\,K^{B,\secag}_{t-1} + \varepsilon^{KBag}_t, \nonumber\\
+K^B_t &= K^{B,\secnm}_t + e^{k^\secm_t} + K^{B,\secag}_t + \varepsilon^{KB}_t, &
+K^H_t &= I^H_t + (1-\delta_h)\,K^H_{t-1} + \varepsilon^{KH}_t, \qquad K_t = K^B_t + K^H_t,
 \label{eq:dd_supply_capital}
 \end{align}
 where $I^{B,\secnm}$ (\texttt{AU\_IB\_NM}) and $I^{B,\secm}$ (\texttt{AU\_IB\_M}) are non-mining and mining business
-investment and $I^H$ (\texttt{AU\_IH}) dwelling investment, each a PAC host of Section~\ref{sec:dd_investment}. The quarterly
+investment and $I^H$ (\texttt{AU\_IH}) dwelling investment, each a PAC host of Section~\ref{sec:dd_investment}, and
+$I^{B,\secag}$ (\texttt{AU\_IB\_AG}) is farm business investment, an exogenous path whose stock is the farm slice of market
+capital. The business stock is the sum of the non-mining, mining and farm stocks, with mining capital $k^\secm_t$
+(\texttt{AU\_KM\_L}) the log level accumulated from the growth law below. The quarterly
 depreciation rates $\delta_k = 0.0134$ and $\delta_h = 0.00718$ are the reference's values. The total stock $K_t$
 (\texttt{AU\_K}) enters aggregate potential; the non-mining business stock $K^{B,\secnm}_t$ (\texttt{AU\_KB\_NM}) enters the
-non-mining-market sector's potential (Section~\ref{sec:dd_supply_sectors}). Mining capital is tracked separately in growth form for
+non-mining-market sector's potential (Section~\ref{sec:dd_supply_sectors}). Mining capital is carried in growth form for
 the capacity chain: the de-drifted growth rate $\Delta\tilde k^\secm_t$ (\texttt{AU\_DLN\_KM}) is the perpetual-inventory law
 linearised around the mining balanced-growth path,
 \begin{equation}
@@ -147,7 +147,7 @@ that \eqref{eq:dd_supply_ces} holds end to end through the simulation.
 Trend productivity per worker is $y^*_t - n^*_t$ (\texttt{AU\_PROD\_TR}), a reporting object. Potential output is read by
 the household block's potential-income measure, the government consumption and investment targets and the non-market sector's
 potential, the inventory identity, and the output gap. The gap itself is read widely: by consumption and dwelling investment,
-the employment block's belief state, the fiscal block's tax and balance gaps and the inventory stock; the house-price law and
+the employment block's hours-per-worker law and growth leg, the fiscal block's tax and balance gaps and the inventory stock; the house-price law and
 the term premium carry it at a zero loading.
 
 % ---------------------------------------------------------------------------
@@ -176,7 +176,8 @@ the exogenous trend of mining output. Utilisation does not respond to the commod
 ($\psi_{qm} = 0$, supply-constrained) but is rationed by world activity ($\psi_{qm,wd} = 0.1987$, $\rho_{qm} = 0.6352$). Every
 coefficient in \eqref{eq:dd_supply_mining}--\eqref{eq:dd_supply_qmgap} is ported from the reference, where the capacity
 elasticity, the time-to-build weights and the world-demand loading were estimated (Appendix~\ref{app:reference}); none is
-re-estimated here. The commodity price that drives mining investment is a level $p^{com}_t$ (\texttt{AU\_PCOM\_L}) that
+re-estimated here. Mining investment is driven by the commodity price in Australian dollars, the world level $p^{com}_t$
+(\texttt{AU\_PCOM\_L}) converted at the real exchange rate; the world level
 error-corrects at $\lambda_{pcom} = 0.1$ to a driftless random-walk trend $\trend{p}^{com}_t$ (\texttt{AU\_PCOM\_BAR}), moved
 only by the permanent terms-of-trade shock, with AR growth driven by the US and China activity gaps. Mining investment, the PAC
 host that feeds \eqref{eq:dd_supply_km}, is described in Section~\ref{sec:dd_investment}; mining capacity also sets resource
@@ -203,36 +204,47 @@ Both belong to the fiscal block (Section~\ref{sec:dd_fiscal_monetary}).
 
 \paragraph{The non-mining market sector.} Non-mining market value added $Q^\secnm_t$ (\texttt{AU\_Q\_NM}) is the residual of
 expenditure GDP after net taxes on products $TLS_t$, the statistical discrepancy $SD_t$ and the four other sectors. Its
-potential is the same CES evaluated on the non-mining business stock, plus a world-demand capacity leg:
+potential is the same CES evaluated on the non-mining business stock and on the market sector's share of effective labour,
+plus a world-demand capacity leg:
 \begin{align}
 Q^\secnm_t &= Y_t - TLS_t - SD_t - Q^\secm_t - Q^\secnmk_t - Q^\secdw_t - Q^\secag_t, \label{eq:dd_supply_qnm}\\
-q^{N,\secnm}_t &= \ell_t + \gamma_\ell + \frac{\sigma}{\sigma-1}\ln\!\Bigl[1-\alpha+\alpha\exp\!\Bigl(\frac{\sigma-1}{\sigma}
-  \bigl(\ln K^{B,\secnm}_t - \ell_t - k_0\bigr)\Bigr)\Bigr] + \kappa_{xq}\,w^{cap}_t, \label{eq:dd_supply_qnnm}\\
+q^{N,\secnm}_t &= \ell^{mkt}_t + \gamma_\ell + \frac{\sigma}{\sigma-1}\ln\!\Bigl[1-\alpha+\alpha\exp\!\Bigl(\frac{\sigma-1}{\sigma}
+  \bigl(\ln K^{B,\secnm}_t - \ell^{mkt}_t - k_0\bigr)\Bigr)\Bigr] + \kappa_{xq}\,w^{cap}_t, \label{eq:dd_supply_qnnm}\\
+\ell^{mkt}_t &= \ell_t + \bigl(n^{*,mkt}_{t-1} - n^*_{t-1} - \bar{s}^{mkt}_t\bigr), \nonumber\\
 \gap{y}^{\secnm,dem}_t &= w^{QN}_\secnm\,\bigl(\ln Q^\secnm_t - q^{N,\secnm}_t - a^\secnm_t\bigr). \label{eq:dd_supply_ynmdem}
 \end{align}
-The constant $k_0 = -0.8570$ (\texttt{au\_ces\_kl0\_nm}) is the log ratio of the non-mining business stock to the total stock at the
+The market sector's effective labour $\ell^{mkt}_t$ adds to trend effective labour the lagged log share of trend heads left to
+the market sector once mining, non-market and farm heads are taken (the trend market employment $n^{*,mkt}$ of
+\eqref{eq:dd_supply_emp} below), measured from a reference path $\bar{s}^{mkt}_t$ that equals the realised share on history and
+the no-shock share on a projection. The term is therefore zero on history and on the baseline, and labour drawn into the other
+sectors by a shock lowers market potential. The constant $k_0 = -0.8570$ (\texttt{au\_ces\_kl0\_nm}) is the log ratio of the non-mining business stock to the total stock at the
 CES base quarter, derived from the data, so the sector and aggregate production functions share one normalisation. The
-world-demand leg reads a smoothed, de-drifted world-demand level $w^{cap}_t = \rho_w w^{cap}_{t-1} + (1-\rho_w)w^{dd}_t$, with
-$w^{dd}_t$ (\texttt{AU\_WDR\_DD}) the world-demand level net of its sample-mean growth (about 1.27 per cent per quarter, a declared
-normalisation), at $\kappa_{xq} = 0.24$ and $\rho_w = 0.9$ (ported); the unsmoothed form of the leg is carried but switched off by a ported
-weight of one on the smoothed form.
-Aggregate potential \eqref{eq:dd_supply_ces} carries no world-demand term, so world demand raises the sector's capacity without
-raising aggregate potential. The non-mining demand gap $\gap{y}^{\secnm,dem}_t$ (\texttt{AU\_YHAT\_NM\_DEM}) is expressed in
+world-demand leg reads a smoothed, de-drifted world-demand level $w^{cap}_t = \rho_w w^{cap}_{t-1} + (1-\rho_w)\bar{w}^{dd}_t$, where
+$\bar{w}^{dd}_t$ (\texttt{AU\_WDR\_DD\_BAR}) is the world-demand level net of its sample-mean growth (about 1.27 per cent per quarter, a declared
+normalisation) on history and its no-shock path on a projection, at $\kappa_{xq} = 0.24$ and $\rho_w = 0.9$ (ported); the unsmoothed form of the leg is carried but switched off by a ported
+weight of one on the smoothed form. The leg holds history, but a world-demand shock no longer moves the sector's capacity:
+world demand is a demand shock in the model, and its long-run effect runs through the equilibrium real exchange rate, which
+reads world demand relative to domestic effective labour (Section~\ref{sec:dd_trade}).
+Aggregate potential \eqref{eq:dd_supply_ces} carries no world-demand term either. The non-mining demand gap $\gap{y}^{\secnm,dem}_t$ (\texttt{AU\_YHAT\_NM\_DEM}) is expressed in
 GDP-share units through the ported weight $w^{QN}_\secnm = 0.583$; it is the slack measure read by the business-investment,
 employment and price hosts, the import target and the dwelling and non-market gaps.
 
-\paragraph{Sector employment.} Employment in the three leaf sectors is a fixed share of trend employment adjusted by an
-intensity term in the sector's output per unit of effective labour:
+\paragraph{Sector employment.} Employment in the three leaf sectors is a fixed share of trend employment, averaged over four
+quarters, adjusted by an intensity term in the sector's output per unit of effective labour:
 \begin{equation}
-N^j_t = s^j_n \exp\!\bigl(n^*_t + \nu^j_t\bigr),\quad j\in\{\secm,\secnmk,\secag\}, \qquad
+N^j_t = s^j_n \exp\!\Bigl(\tfrac14\textstyle\sum_{i=0}^{3} n^*_{t-i} + \nu^j_t\Bigr),\quad j\in\{\secm,\secnmk,\secag\}, \qquad
 N_t = N^{mkt}_t + \sum_j N^j_t, \qquad n^{*,mkt}_t = \ln\!\Bigl(e^{n^*_t} - \sum_j N^j_t\Bigr),
 \label{eq:dd_supply_emp}
 \end{equation}
 with $\nu^\secm_t = n_{q,\secm}(\ln Q^\secm_t - \ell_t) + a_{3}(\ln I^{B,\secm}_t - k^\secm_t)$ plus an add-factor, and
-analogous single-term forms for the non-market and farm sectors. The shares $s^j_n$ are ABS Labour Account shares, recomputed at
-each vintage; the intensity elasticities are ported. Market employment $N^{mkt}_t$ is the PAC host of
-Section~\ref{sec:dd_labour}, whose target reads the market sector's trend employment $n^{*,mkt}_{t-1}$, so the unemployment
-identity \eqref{eq:dd_supply_ugap} reads the exact sum of the four sectors' heads.
+an analogous single-term form for the farm sector. The non-market leaf keeps the ported short-run elasticity on non-market output
+per unit of effective labour and adds the remainder to one on a smoothed value of the same ratio, measured from its reference
+path, so non-market heads follow non-market output with a unit long-run elasticity; the smoothing is estimated on the heads'
+history with that elasticity imposed. The shares $s^j_n$ are ABS Labour Account shares, recomputed at
+each vintage; the other intensity elasticities are ported. Market employment $N^{mkt}_t$ is total market hours, the PAC host of
+Section~\ref{sec:dd_labour}, divided by hours per worker; the host's target reads trend market hours, built on the market
+sector's trend employment $n^{*,mkt}_{t-1}$, so the unemployment identity \eqref{eq:dd_supply_ugap} reads the exact sum of the
+four sectors' heads.
 
 % ---------------------------------------------------------------------------
 \subsection{The Identities that Aggregate Value Added}
@@ -241,9 +253,21 @@ identity \eqref{eq:dd_supply_ugap} reads the exact sum of the four sectors' head
 
 Expenditure GDP is the sum of household consumption (with a dwelling-rent correction), the three private investment flows,
 public consumption and investment, exports less imports, the inventory change and a small residual demand item. The inventory change is
-$IV_t = B^\secm_t + e^{y^*_t}\iota_t - e^{y^*_{t-1}}\iota_{t-1}$, where the inventory stock relative to potential, $\iota_t$
+$IV_t = B^\secm_t + e^{y^*_t}\iota_t - e^{y^*_{t-1}}\iota_{t-1} + IV^{\secag}_t + (S^{\secag}_t - S^{\secag}_{t-1})$, where the inventory stock relative to potential, $\iota_t$
 (\texttt{AU\_IV\_STOCK}), follows $\iota_t = (1-\lambda_{iv})\iota_{t-1} + \psi_{iv}\gap{y}_{t-1}$ ($\lambda_{iv} = 0.2553$,
-$\psi_{iv} = 0.1978$, ported) and $B^\secm_t$ is the mining buffer, mining output less its domestic and export uses.
+$\psi_{iv} = 0.1978$, ported), $B^\secm_t$ is the mining buffer, mining output less its domestic and export uses, and
+$IV^{\secag}_t$ (\texttt{AU\_IV\_FARM}) is the ABS series of farm-held inventories, an exogenous path. The last term holds the
+harvest that farm exports have not yet shipped. The in-transit stock (\texttt{AU\_S\_AGS})
+\begin{equation}
+S^{\secag}_t = (1-\delta_{ags})\,S^{\secag}_{t-1} + Q^\secag_t - c_{x}\,X^{\secag}_t - e^{\ell_t}\bar{s}^{\secag}_t
+\label{eq:dd_supply_ags}
+\end{equation}
+takes farm output less the farm value added that farm exports $X^{\secag}_t$ carry ($c_x$ is that content per dollar of farm
+exports, from the input--output account), measured from a reference path $\bar{s}^{\secag}_t$ that makes it zero on history and
+on the baseline, and runs down at the calibrated rate $\delta_{ags}$. Without it a harvest that was not exported in its quarter
+was absorbed by the residual market sector, which lowered market output in the harvest quarter; with it the harvest raises
+GDP by the farm sector's share and the stock's run-down spreads the adjustment over the following quarters. The run-down has no
+use of its own, so the stock moves the timing of the market sector's adjustment to a harvest, not its total.
 The partition closes through the wedge
 \begin{equation}
 Q^{wedge}_t \equiv Y_t - \sum_{j} Q^j_t = TLS_t + SD_t, \qquad
@@ -254,7 +278,10 @@ where net taxes on products are input--output-weighted shares $\tau_k$ of the ex
 exogenous ratio $\xi_t$. The statistical discrepancy $SD_t$ is exogenous and zero on every projection by design, so the
 production and expenditure sides agree exactly in any simulation. The nominal layer mirrors this. Sector
 nominal value added is $V^j_t = Q^j_t\exp(p^j_t/100)$ with $p^j_t$ the sector's price level in per cent log units (the price
-block, Section~\ref{sec:dd_prices}); nominal GDP is real GDP times the expenditure-weighted deflator; and non-mining market
+block, Section~\ref{sec:dd_prices}). The sector price indices are referenced to the ABS reference year found from the data, the
+year in which the ABS expenditure deflators average 100, so that sector nominal value added reproduces ABS current-price value
+added on history, and the input--output bridge converts each expenditure component's non-market content from basic to
+purchasers' prices component by component. Nominal GDP is real GDP times the expenditure-weighted deflator; and non-mining market
 value added is the residual of nominal GDP, as its real counterpart is of real GDP,
 $V^{NM}_t = Y^N_t(1-s^N_t) - \sum_{j\neq NM} V^j_t - TLS^N_t$. The discrepancy share $s^N_t$ is exogenous: data on history and, on
 a projection, the path that reproduces the no-shock discrepancy, so it does not respond to a shock. The market sector's output
@@ -262,7 +289,8 @@ at its price level stays in the model as the host value added, and the margin be
 $100(V^{NM}_t/(Q^{NM}_t\exp(p^{NM}_t/100))-1)$, takes the gap between the value-added price and the expenditure deflators.
 Nominal GVA is $\sum_j V^j_t$ and the GVA deflator is nominal GVA over real GDP net of the wedge. On the income side, sector
 compensation is the wage times sector heads, gross operating surplus is value added less compensation, and income GDP is their
-sum plus net taxes, so the income account holds by construction.
+sum plus net taxes, so the income account holds by construction. The mining sector's gross operating surplus, net of company tax
+and royalties, is also the base of the income paid to the foreign owners of mining (Section~\ref{sec:dd_trade}).
 
 The sector probe measures these properties on the model of record. On the no-shock path the real shares of GDP at the first
 projection quarter are 10.6 per cent mining, 54.3 non-mining market, 17.8 non-market, 8.6 dwellings and 2.2 agriculture, with
@@ -281,8 +309,11 @@ not discipline far from launch (disclosure 28).
 Table~\ref{tab:dd_supply_params} lists the coefficients that shape potential output and the partition. No behavioural coefficient
 of the supply block is estimated on Australian data in the dd form: the reduced-form Okun law the block once estimated was
 retired when the unemployment gap became the identity \eqref{eq:dd_supply_ugap}, and the technology, capacity and gap-process
-coefficients are imposed or ported, with the reference's estimation history in Appendix~\ref{app:reference}. The one estimated
-coefficient on this side of the model is the hours share $\theta_h$, read by the employment block. The normalisation constants
+coefficients are imposed or ported, with the reference's estimation history in Appendix~\ref{app:reference}. Two coefficients
+of the sector layer rest on Australian data: the smoothing of non-market heads, estimated on the heads' history with the unit
+long-run elasticity imposed, and the run-down rate of the in-transit farm stock, calibrated within the range the data allow but
+do not pin. The split of the cyclical labour requirement between heads and hours belongs to the employment block's
+hours-per-worker law (Section~\ref{sec:dd_labour}). The normalisation constants
 are recomputed from the data at every vintage. Under the project's coefficient policy the theory restrictions (constant returns
 in mining capacity, labour-augmenting technology, $\kappa_{qh} = 1$) are imposed, and the unidentified levels are
 calibrated and disclosed; Appendix~\ref{app:parameters} gives every value with its provenance class.
@@ -313,7 +344,6 @@ Dwelling gap $\rho_{dw}$, $\beta_{dw,c}$ & \texttt{au\_rho\_dw}, \texttt{au\_bet
 Farm weather gap $\rho_{ag}$ & \texttt{au\_rho\_ag} & 0.6766 & ported \\
 NAIRU gap persistence $\rho_{u^*}$ & \texttt{au\_rho\_ustar} & 0.97 & ported \\
 Participation $\phi_{lfp}$, $\rho_{lfp}$, $\alpha_{lfp,u}$ & \texttt{au\_phi\_lfp} etc. & 0.5, 0.85, $-0.15$ & ported \\
-Hours share of cyclical labour $\theta_h$ & \texttt{au\_theta\_h} & 0.323 & ESTIMATED, $t = 2.05$, ex-2020/21 \\
 Non-mining VA weight $w^{QN}_\secnm$ & \texttt{au\_w\_qn\_nm} & 0.583 & ported \\
 Inventory $\lambda_{iv}$, $\psi_{iv}$ & \texttt{au\_lambda\_iv}, \texttt{au\_psi\_iv} & 0.2553, 0.1978 & ported \\
 \bottomrule
@@ -321,8 +351,8 @@ Inventory $\lambda_{iv}$, $\psi_{iv}$ & \texttt{au\_lambda\_iv}, \texttt{au\_psi
 
 \smallskip
 {\footnotesize\textit{Notes:} values are the compiled model's. ``Ported'' means the archived reference's value under the same
-name; ``imposed'' a theory restriction or the reference's value adopted as a restriction. $\theta_h$: dynamic hours-per-worker-gap
-regression, 1993Q2--2025Q4 excluding 2020Q1--2021Q4, 123 observations, long-run standard error 0.158.}
+name; ``imposed'' a theory restriction or the reference's value adopted as a restriction. The non-market heads smoothing and the
+farm stock's run-down rate are listed with their values in Appendix~\ref{app:parameters}.}
 \end{table}
 
 % ---------------------------------------------------------------------------
@@ -394,13 +424,17 @@ at quarter 21 in R0 (disclosure 22).
 % ---------------------------------------------------------------------------
 
 The NAIRU is a statistical trend of the unemployment rate with a stationary process added, not a structural object; both
-structural constructions tried were degenerate on Australian data, and the paper records this as an open debt. The hours share
-$\theta_h$ rests on a specification that excludes 2020--21, chosen by ruling because the full-sample fit is not identified
-(disclosure 2). Long-run convergence of the capital stocks is slow: transitory shocks leave capital and net-foreign-asset
+structural constructions tried were degenerate on Australian data, and the paper records this as an open debt. Long-run
+convergence of the capital stocks is slow: transitory shocks leave capital and net-foreign-asset
 traces with a half-life of about 30 quarters (disclosure 13), the temporary and permanent inflation-target shocks' capital rows
-converge more slowly still (disclosures 2 and 10), and permanent demand-composition shocks, world demand and the commodity-price
-trend among them, leave small permanent gaps because the policy rule carries no neutral-rate term (disclosure 7). World demand
-reaches GDP with about half the class's effect because resource exports are set by mining capacity (disclosure 12). The
+converge more slowly still (disclosures 2 and 10), and permanent demand-composition shocks can leave small permanent gaps
+because the policy rule carries no neutral-rate term (disclosure 7). For sustained government spending the equilibrium real
+exchange rate now reads public absorption, so exports make room for the extra public demand and GDP returns to its no-shock
+path; that coefficient is calibrated, not identified on history (disclosure 70). World demand is a pure demand shock: it does not
+raise the market sector's capacity on a projection and the equilibrium real exchange rate appreciates with it, so its GDP
+effect is small (disclosure 12). A farm harvest is held in the in-transit stock and run down, which moves the market sector's
+adjustment to the harvest into the following quarters without removing it, and a sustained farm output gap is still absorbed
+by the other sectors. The
 market sector's margin takes the gap between the value-added price and the expenditure deflators (disclosure 26), the nominal shares are
 reliable near launch only (disclosure 28), and a launch at a non-positive residual demand item cannot be built
 (disclosure 27). The sector shares of trend employment and the ported value-added weight are constants, so structural change

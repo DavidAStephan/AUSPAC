@@ -9,7 +9,7 @@ dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 [initB, innov0B, exonB, lastB] = auspac_baseline(T);
 rs = (lastB+1):(lastB+T); sim0 = auspac_simul_bw(initB, T, innov0B);
-V = {'AU_YER','AU_HH_COR','AU_C_RENT_K','AU_IB_M','AU_IB_NM','AU_IB','AU_IH','AU_G','AU_IG','AU_X_NR','AU_X_RES','AU_X_AG','AU_M','AU_IV_L','AU_BUF_M','AU_Q_M','AU_Q_NM','AU_Q_NMK','AU_Q_DW','AU_Q_AG','AU_TLS','AU_IAD_L','AU_YHAT_DW_GAP','AU_C_RDEV','AU_SD_N','AU_YEN','AU_MARGIN_NM'};
+V = {'AU_YER','AU_HH_COR','AU_C_RENT_K','AU_IB_M','AU_IB_NM','AU_IB','AU_IH','AU_G','AU_IG','AU_X_NR','AU_X_RES','AU_X_AG','AU_M','AU_IV_L','AU_BUF_M','AU_Q_M','AU_Q_NM','AU_Q_NMK','AU_Q_DW','AU_Q_AG','AU_TLS','AU_IAD_L','AU_YHAT_DW_GAP','AU_C_RDEV','AU_SD_N','AU_YEN','AU_MARGIN_NM','AU_IV_AGS','AU_S_AGS'};   % ROW CO7: the in-transit farm stock (Check IOA IVS term, S6)
 X0 = {'AU_REST_DEM','res_AU_YER','AU_SD','AU_IV_FARM'};   % ROW FS3 (R414, register §1.-1136): + AU_X_AG / AU_IV_FARM
 mdS = java.security.MessageDigest.getInstance('MD5'); fS = fopen(fullfile(pwd,'consumption_joint.mod'),'r'); mdS.update(fread(fS, Inf, '*uint8')); fclose(fS);
 f = fullfile(root,'probes','io_account_dump.csv'); fid = fopen(f,'w'); c = onCleanup(@() fclose(fid));
@@ -23,6 +23,10 @@ for a = 1:size(A,1)
     D = zeros(T, numel(V)+numel(X0));
     for i = 1:numel(V), D(:,i) = s{V{i}}(rs).data; end
     for i = 1:numel(X0), j = find(strcmp(exonB,X0{i}),1); assert(~isempty(j),'io_account_probe: %s is not exogenous',X0{i}); D(:,numel(V)+i) = X(1:T,j); end
+    if a == 1   % ROW AF1.a: quarter 0 of the base arm = the LAUNCH quarter the simulation starts from (the last history observation, in the initial condition); Check IOA S6 evaluates the build's au_ags_cx on it. The exogenous columns are not defined there (NaN).
+        D0 = nan(1, numel(V)+numel(X0)); for i = 1:numel(V), D0(i) = s{V{i}}(lastB).data; end
+        fprintf(fid,'%s,0,%s\n', A{a,1}, strjoin(arrayfun(@(v) sprintf('%.17g',v), D0, 'UniformOutput', false), ','));
+    end
     for t = 1:T, fprintf(fid,'%s,%d,%s\n', A{a,1}, t, strjoin(arrayfun(@(v) sprintf('%.17g',v), D(t,:), 'UniformOutput', false), ',')); end
 end
 fprintf(fid,'# IO ACCOUNT PROBE: DONE\n');

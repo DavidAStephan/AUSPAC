@@ -265,8 +265,24 @@ dbase = dyn_ols(dbase, {'AU_BINV_TARGET', 'AU_IB_NM_O'}, {'AU_BINV_TARGET'}, {},
 sur(dbase, {'au_ib_nm_o_drift', 'au_ib_nm_o_ar_L1'}, ...
     {'AU_IB_NM_O', 'AU_RKB_GAP'}, 'AU_IB_NM_O', true, rangeOLS);
 nat_rkb_ar = pval('au_rkb_ar_L1');
-set_param_value('au_rkb_ar_L1', pprod('rho_rKB_aux'));
-assert(abs(pval('au_rkb_ar_L1') - pprod('rho_rKB_aux')) < 1e-12, 'A2: rho_rKB_aux did not land');
+% ⭐ PROGRAMME CO, ROW CO3 (persistence only; 2026-11-13, register §1.-1174): THE COMPANION's USER-COST PERSISTENCE IS THE LIVE LAW's OWN. Amendment A2's port of
+% production's rho_rKB_aux (0.162) left the belief expecting any user-cost move to be gone within two quarters while the live law (financial.m, au_rkb_ar_L1)
+% keeps it for years, and ROW 2.2's cash-rate loading (au_rkb_i_belief) is the reduced form of the live law only at the live persistence: the minted
+% expectation loading on AU_RKB_GAP(-1) was about a fifth of what the live law implies. The live value is ESTIMATED in financial.m (dyn_ols run to a fixed point, about line 1252), which runs AFTER this block,
+% so it is READ from the previous export of the compiled object (the idiom of financial.m's ROW 2.4b previous-export read; the seal cycle re-exports it);
+% apply_review_rows.m asserts at every build that the joint's own au_rkb_ar_L1 equals the value minted here. On a new data vintage the re-estimate moves, so the first pilot
+% stops at that build assert; a second pilot after the model-object export mints the new value. AUSPAC_BIRK=ported restores rho_rKB_aux. No term-premium
+% leg is added to the companion (Tier D: it overshoots).
+if strcmp(getenv('AUSPAC_BIRK'), 'ported')
+    birk_ar = pprod('rho_rKB_aux'); birk_src = 'rho_rKB_aux, PORTED (AUSPAC_BIRK=ported)';
+else
+    birk_TJ = jsondecode(fileread(fullfile('..', 'aux', 'auspac_model_object.json')));
+    birk_i = find(strcmp({birk_TJ.param.name}, 'au_rkb_ar_L1'), 1); assert(~isempty(birk_i), 'business_inv ROW CO3: the compiled object has no au_rkb_ar_L1');
+    birk_ar = birk_TJ.param(birk_i).value; birk_src = sprintf('the live law''s au_rkb_ar_L1, read from the compiled object (export %s)', birk_TJ.stamp.generated);
+    assert(isscalar(birk_ar) && isfinite(birk_ar) && birk_ar > 0 && birk_ar < 1, 'business_inv ROW CO3: the live user-cost persistence %g is not in (0,1)', birk_ar);
+end
+set_param_value('au_rkb_ar_L1', birk_ar);
+assert(abs(pval('au_rkb_ar_L1') - birk_ar) < 1e-12, 'ROW CO3: the companion user-cost persistence did not land');
 
 % PAC host by NLS on the composite target.
 % The host now error-corrects to the FULL composite target (§1.-74), so the target
@@ -367,8 +383,8 @@ fprintf(fid, 'is blocks/financial.mod''s realized one under the SAME parameter n
 fprintf(fid, 'this line tagging 0.5073 as if live against financial''s 0.2498, §1.-102):\n');
 fprintf(fid, '  %-24s = %+.10f   (perceived AR(1) of the user-cost gap, companion only)\n', ...
         'au_rkb_ar_L1', pval('au_rkb_ar_L1'));
-fprintf(fid, '  au_rkb_ar_L1 is now PORTED at rho_rKB_aux = %+.10f (the value before the port was %+.10f, %.2fx -- the .mod LITERAL, NOT an estimate: au_rkb_ar_L1 is not in the SUR list above; label RV1.7).\n', ...
-        pval('au_rkb_ar_L1'), nat_rkb_ar, nat_rkb_ar/pprod('rho_rKB_aux'));
+fprintf(fid, '  au_rkb_ar_L1 is now %+.10f = %s (the value before the port was %+.10f, %.2fx; production''s rho_rKB_aux is %+.10f -- NOT an estimate: au_rkb_ar_L1 is not in the SUR list above; label RV1.7; programme CO row CO3, register 1.-1174).\n', ...
+        pval('au_rkb_ar_L1'), birk_src, nat_rkb_ar, nat_rkb_ar/pval('au_rkb_ar_L1'), pprod('rho_rKB_aux'));
 fprintf(fid, '  ⛔ a_rKB_CIT*tau_CIT_gap is a DATA: BLOCKER -- no corporate-income-tax gap series exists\n');
 fprintf(fid, '     in AUSPAC dbase. Worth 0.49%% of this block''s |h|. NOT substituted; only a new series pays it.\n');
 fprintf(fid, '\nimposed (disclosed):\n');

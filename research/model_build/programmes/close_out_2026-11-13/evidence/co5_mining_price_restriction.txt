@@ -1,0 +1,49 @@
+co5_mining_price_restriction  (spec CO5.3-CO5.5)   run 13-Nov-2026 10:06:09
+dbase_updated.mat mtime 13-Nov-2026 07:04:00, 486704 bytes (read from a copy)
+model_facts --stamp (status 0): <!-- model-sha1: a10fb0a316cfc105667be443bd15b695ed10731d | repo-head: ebdbbf1 | flags:  | written: 2026-11-13 -->
+ported: rho_pQm 0.2226  alpha_pQm 1.2194  alpha_pQm1 -0.0265  pi_ss_au 0.6250 | compiled: au_pxr_wb 0.9021184411  au_pqm_alpha0 1.08573187341636  au_pqm_alpha1 -0.0235951243607787
+pqcyc: frame AU_PQ_NM_CYC vs prices.m construction, max |difference| 0.000e+00
+C0 [frame AU_PQ_NM_CYC]: FY slope 1.2231249068 (shipped 1.2231249068) | se 0.0538 (0.0538) | T 30 (30) | s 0.8904 (0.8904) | ported slope 1.3723 (1.372) | s*alpha0 1.08573187342 vs compiled 1.08573187342, s*alpha1 -0.0235951243608 vs -0.0235951243608
+C0 [frame AU_PQ_NM_CYC]: slope 1 se 1 T 1 s 1 ported 1 alphas(rel 1e-6) 1
+C0 PASSED using: frame AU_PQ_NM_CYC
+
+IO (ABS 5209 2021-22 Table 5, industry x industry): X_c 332055 | D_c 85922 = to manufacturing(ANZSIC 11-25) 53234 + utilities(26-29) 4901 + other industries 15822 + domestic final use 11965 | intra-division sales 10261 | VA_B 292712 | X_nmo (2102, 1701) 58677
+IO shares: S_X = X_c/VA_B = 1.1344 (spec 1.134)   S_IO = (X_c+D_c)/VA_B = 1.4279 (spec 1.428)   [manufacturing/utilities split uses floor(IOIG/100) as the ANZSIC subdivision: inferred]
+IO controls PASSED
+
+Frame: EN_X_RES/VN_M last quarter (2026Q2) 1.1752 | mean of last four 1.1530 | mean over the FY-sample rows 1.1266 | au_pxr_wb 0.902118 | eps_M = wb*last-quarter ratio = 1.0602 (spec 1.06)
+Restricted FY regressions (inside h2b2_mining_scale; data FY slope 1.223125, se 0.053842, T 30, df 28)
+eps                                           value       s*    alpha0    alpha1  slope(s*)        t |t|<1.96       LR
+shipped                                      1.3663   0.8904    1.0857   -0.0236     1.2231    +0.00    yes   1.3663
+wb*S_IO (target eps*)                        1.2882   0.8395    1.0237   -0.0222     1.1539    +1.29    yes   1.2882
+S_IO (no wb)                                 1.4279   0.9306    1.1347   -0.0247     1.2778    -1.02    yes   1.4279
+S_X                                          1.1344   0.7393    0.9015   -0.0196     1.0175    +3.82     no   1.1344
+wb*S_X                                       1.0234   0.6669    0.8132   -0.0177     0.9191    +5.65     no   1.0234
+eps_M = wb*EN_X_RES/VN_M (profit neutral)    1.0602   0.6909    0.8425   -0.0183     0.9517    +5.04     no   1.0602
+Spec pre-registration: t(1.288) +1.29, t(S_IO) -1.01, t(S_X) +3.81, t(wb*S_X) +5.64, t(1.06) +5.04
+
+Accepted interval (|t| < 1.96): eps in [1.2473, 1.4853]   (spec [1.247, 1.485])
+  wb*S_IO 1.2882 inside: yes | S_IO 1.4279 inside: yes | S_X 1.1344 inside: no | wb*S_X 1.0234 inside: no | eps_M 1.0602 inside: no
+
+REPORT ONLY -- DOLS on FY levels (Y = cumsum of FY sums of y on X = cumsum of FY sums of x0; regressors X, const, dX(-1), dX, dX(+1) with dX = the FY sum of x0; Newey-West(2), Bartlett): T 28, long-run coefficient 1.3200 (se 0.0559)
+  t of the DOLS coefficient against shipped                                    = 1.3663: -0.83
+  t of the DOLS coefficient against wb*S_IO (target eps*)                      = 1.2882: +0.57
+  t of the DOLS coefficient against S_IO (no wb)                               = 1.4279: -1.93
+  t of the DOLS coefficient against S_X                                        = 1.1344: +3.32
+  t of the DOLS coefficient against wb*S_X                                     = 1.0234: +5.31
+  t of the DOLS coefficient against eps_M = wb*EN_X_RES/VN_M (profit neutral)  = 1.0602: +4.65
+  (the DOLS coefficient is the cumulated-level analogue of the FY slope; it is a cross-check and plays no part in the rule)
+
+Accounting, +10% permanent commodity price at fixed volumes, at 2026Q2: dGOS_NM/GOS_NM = (wb*EN_X_RES - eps*VN_M)*0.1/GOS_NM   [EN_X_RES 79.420, VN_M 67.578, GOS_NM 174.573]
+  shipped                                    eps 1.3663: -1.185 %
+  wb*S_IO (target eps*)                      eps 1.2882: -0.883 %
+  S_IO (no wb)                               eps 1.4279: -1.424 %
+  S_X                                        eps 1.1344: -0.287 %
+  wb*S_X                                     eps 1.0234: +0.143 %
+  eps_M = wb*EN_X_RES/VN_M (profit neutral)  eps 1.0602: +0.000 %
+  IO-legitimate part, wb*(X_nmo - D_c)/VA_B*VN_M*0.1/GOS_NM = -0.325 %  (X_nmo 58677, D_c 85922, VA_B 292712)
+
+Rule: |t(eps*)| = 1.29 < 1.96 -> accepted ; |t(S_IO)| = 1.02 -> accepted
+IMPOSE detail: eps* = wb*S_IO = 1.288176  s* = 0.839490  alpha0 = 1.023674  alpha1 = -0.022246  (DEV_SET="au_pqm_alpha0=1.023674,au_pqm_alpha1=-0.022246")
+CO5: IMPOSE 1.2882
+CO5 ESTIMATE: DONE

@@ -1,0 +1,40 @@
+DEV FCall START 11-14 21:43:15 | record 8f1ba9ae0026 | sync 1s
+edited joint 8f1ba9ae0026 (0 line(s) changed) | 1s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 357s
+---- variant 1: au_alpha_tr_tauG=0.7447,au_tau_gst_y=0,au_cit_ygap=0
+DEV_SET au_alpha_tr_tauG: 0.4 -> 0.7447
+DEV_SET au_tau_gst_y: 0.05 -> 0
+DEV_SET au_cit_ygap: 0.05 -> 0
+FC3: AU_PI_C reads 100*AU_TAU_GST_GAP*au_pc_gst
+edited joint f9e77f793249 (4 line(s) changed) | 357s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_c            govt_consumption_pct         record   -0.0094 @Q63  variant   +0.0057 @Q17  SIGN, MOVE, Q
+  MCE  eps_c            govt_investment_pct          record   -0.0182 @Q35  variant   +0.0180 @Q15  SIGN, MOVE, Q
+  MCE  eps_g            consumption_pct              record   +0.2343 @Q3   variant   -0.3431 @Q20  SIGN, MOVE, Q
+  MCE  eps_g            govt_investment_pct          record   -0.0420 @Q38  variant   -0.0283 @Q35  MOVE
+  MCE  eps_g            i10y_ann_pp                  record   -0.0372 @Q15  variant   -0.0654 @Q14  MOVE
+  MCE  eps_g            imports_pct                  record   +1.2300 @Q9   variant   +1.0497 @Q8   MOVE
+  MCE  eps_i            consumption_pct              record   -0.2459 @Q8   variant   -0.2767 @Q9   MOVE
+  MCE  eps_i            imports_pct                  record   -0.2126 @Q20  variant   -0.2498 @Q19  MOVE
+  MCE  eps_s            consumption_pct              record   -0.1360 @Q5   variant   -0.1644 @Q5   MOVE
+  MCE  eps_tot_perm     consumption_pct              record   +0.5252 @Q36  variant   +0.5830 @Q39  MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.0614 @Q72  variant   -0.0692 @Q72  MOVE
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.1067 @Q46  variant   +0.1207 @Q46  MOVE
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   +0.1111 @Q62  variant   +0.1252 @Q62  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   +0.0693 @Q5   variant   -0.0709 @Q53  SIGN, MOVE, Q
+  MCE  eps_tot_perm     unemployment_rate_pp         record   +0.0693 @Q5   variant   -0.0709 @Q53  SIGN, MOVE, Q
+  R0   eps_c            govt_investment_pct          record   -0.0206 @Q35  variant   +0.0185 @Q15  SIGN, MOVE, Q
+  R0   eps_g            consumption_pct              record   +0.2956 @Q4   variant   -0.5340 @Q49  SIGN, MOVE, Q
+  R0   eps_s            consumption_pct              record   +0.1459 @Q46  variant   +0.1386 @Q55  Q
+  R0   eps_tot_perm     consumption_pct              record   +0.5529 @Q84  variant   +0.6608 @Q94  MOVE, Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.0510 @Q8   variant   -0.0542 @Q72  Q
+  R0   eps_tot_perm     gdp_pct                      record   +0.6034 @Q82  variant   +0.6453 @Q87  Q
+  R0   eps_tot_perm     govt_consumption_pct         record   +0.3003 @Q109 variant   +0.3055 @Q114 Q
+  R0   eps_tot_perm     imports_pct                  record   +1.8100 @Q54  variant   +1.8714 @Q68  Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   +0.0726 @Q53  variant   +0.0820 @Q60  MOVE, Q
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   +0.0181 @Q53  variant   +0.0205 @Q60  Q
+  R0   eps_tot_perm     unemployment_gap_pp          record   +0.0391 @Q9   variant   -0.0397 @Q52  SIGN, MOVE, Q
+  R0   eps_tot_perm     unemployment_rate_pp         record   +0.0391 @Q9   variant   -0.0397 @Q52  SIGN, MOVE, Q
+DEV PANEL DIFF: 9 sign, 21 move, 17 peak-quarter, 0 one-sided | 155 cells (MCE+R0)
+variant 1 panel: 665s
+DEV FCall: DONE (665s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_FCall_20261114_214315.log

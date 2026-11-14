@@ -62,6 +62,23 @@ for k = 1:size(e7map, 1)
     if d > e7worst, e7worst = d; e7worstname = e7map{k,2}; end
 end
 assert(e7worst < 1e-12, 'fiscal STEP E: port failed, worst |diff| %.3e on %s', e7worst, e7worstname);
+% ⭐⭐ ROW FC1 / ROW FC2 (2026-11-14; research/model_build/programmes/close_out_2026-11-13/evidence/fc_t0.txt): two declared overrides of the exact port above (like au_rho_wlth and ROW TX1), set HERE
+% because the transfers history (the trH recursion below) and the company-tax residual (m2_rc below) read them before STEP F runs.
+% FC1: the budget's stabiliser AU_TAU_G_GAP reaches household transfers at au_alpha_tr_tauG = tau_G_ss x (-sf_k) / (transfer share of w_sav x au_w_bG_payg): ONE budget dollar of the stabiliser is ONE dollar of
+% household transfers, valued with the same disposable-income-to-GDP ratio (au_w_bG_payg / 0.70) the income-tax leg uses. = 0.065 x 0.70 / (0.130288 x 0.47) = 0.743037. [superseded 2026-11-14, row FC1] the
+% archived model's calibration 0.4 (the budget booked about twice the dollars households received). au_w_sav_* are not yet ported to AUSPAC names here (STEP F's f7map is further down, and ports production's w_sav
+% exactly), so the shares are READ from production; the STEP F re-check below asserts the same derivation on the model's own au_w_sav_* and sf_k.
+fc1_sf_k = -0.70;   % = consumption.m's sf_k; the re-check after ROW TX1 asserts fc1_sf_k == tx1_sf_k, which asserts that line
+fc1_share_t = pprod_e('w_sav_T')/(pprod_e('w_sav_L') + pprod_e('w_sav_T') + pprod_e('w_sav_P'));
+set_param_value('au_alpha_tr_tauG', pval('au_tau_G_ss')*(-fc1_sf_k)/(fc1_share_t*pval('au_w_bG_payg')));
+assert(abs(pval('au_alpha_tr_tauG') - 0.743037) < 1e-6, 'ROW FC1: au_alpha_tr_tauG = %.9f, want 0.743037 (tau_G_ss 0.065 x 0.70 / (transfer share 0.130288 x au_w_bG_payg 0.47)).', pval('au_alpha_tr_tauG'));
+fprintf('ROW FC1: au_alpha_tr_tauG = %.9f (tau_G_ss %.4f x %.2f / (transfer share %.6f x au_w_bG_payg %.2f)); the archived 0.4 overridden\n', pval('au_alpha_tr_tauG'), pval('au_tau_G_ss'), -fc1_sf_k, fc1_share_t, pval('au_w_bG_payg'));
+% FC2: the company-tax gap's cyclical loading au_cit_ygap is IMPOSED 0. It was the income-tax law's alpha_tau (0.05), never estimated for this gap; on the company-tax gap's own data (data/tax_rates_q.csv) it is +0.004 (t 0.04),
+% unidentified, and at 0.05 the budget booked cyclical company-tax revenue that no private account pays. [superseded 2026-11-14, row FC2] 'alpha_tau' -> au_cit_ygap by the e7map port (kept exact above, then overridden).
+% The history is the data (ROW SP.M2); m2_rc below reads the model value, so law and history agree. alpha_tau itself (the income-tax gap) and au_tauG_ygap are not touched.
+set_param_value('au_cit_ygap', 0);
+assert(pval('au_cit_ygap') == 0, 'ROW FC2: au_cit_ygap = %g, want 0 (imposed).', pval('au_cit_ygap'));
+fprintf('ROW FC2: au_cit_ygap = %g (imposed; the ported alpha_tau 0.05 overridden)\n', pval('au_cit_ygap'));
 
 % ROW NL5-D3: production's OWN chi_cit_gdp/chi_roy_gdp, READ (not ported into an AUSPAC parameter --
 % au_chi_cit_gdp/au_chi_roy_gdp and the e7map row that fed them are REMOVED by this row) and used only
@@ -524,6 +541,23 @@ end
 assert(f7worst < 1e-12, 'fiscal STEP F: port failed, worst |diff| %.3e on %s', f7worst, f7worstname);
 set_param_value('au_rho_wlth', 0); set_param_value('au_kappa_ph', 0.6887); set_param_value('au_kappa_ihq', 0); set_param_value('au_kappa_nwy', 0.6887); set_param_value('au_kappa_fw', 0.5129); set_param_value('au_kappa_debt', 0.2016);
 set_param_value('au_alpha_fw_i', 0); set_param_value('au_fw_ve', -0.23128); set_param_value('au_fw_vb', -0.08938);   % ROW FWV: the ECB-MC revaluation, calibrated (apply_FWV.py)   % ROW NW: ECB-BASE household wealth, ABS 5232 T35 shares (last 4 q)
+% ⭐⭐ ROW TX1 (2026-11-14; research/model_build/programmes/close_out_2026-11-13/specs/ROW_TX1.md): the income-tax gap reached the consumption target four times.
+% (a) the transfers leg retires: transfer history has been gross benefits since SP.M1c, so the reference's "net transfer income" loading is a duplicate -> au_alpha_tr_payg = 0
+% (the f7map port above stays exact; this is a declared override, like au_rho_wlth). (b) the payable leg of AU_YH_DIS_REP reads the gap at au_dis_tax =
+% sf_k - (w_l/sum w)*au_alpha_wth_payg, so the after-tax labour leg (au_alpha_wth_payg, kept: R231's host leg reads it) and the payable leg together carry
+% R229's after-tax scale sf_k = -0.70 and nothing more. sf_k is DEFINED in consumption.m (which runs BEFORE this block, so it cannot be read from here as a
+% parameter): this block restates it and ASSERTS that consumption.m's own `sf_k = ...;` line carries the same value.
+set_param_value('au_alpha_tr_payg', 0);
+tx1_sf_k = -0.70;
+tx1_tok = regexp(fileread('consumption.m'), '^sf_k\s*=\s*([-+0-9.]+);', 'tokens', 'lineanchors');   % CWD = auspac/blocks/
+assert(numel(tx1_tok) == 1 && str2double(tx1_tok{1}{1}) == tx1_sf_k, 'ROW TX1: consumption.m''s sf_k is not the after-tax scale %.2f this block uses for au_dis_tax.', tx1_sf_k);
+set_param_value('au_dis_tax', tx1_sf_k - (pval('au_w_sav_l')/(pval('au_w_sav_l') + pval('au_w_sav_t') + pval('au_w_sav_p')))*pval('au_alpha_wth_payg'));
+assert(abs(pval('au_dis_tax') - (-0.396785)) < 1e-6 && pval('au_alpha_tr_payg') == 0, 'ROW TX1: au_dis_tax = %.9f, want -0.396785 (sf_k -0.70 less the labour share 0.758037 x au_alpha_wth_payg -0.4); au_alpha_tr_payg = %g.', pval('au_dis_tax'), pval('au_alpha_tr_payg'));
+fprintf('ROW TX1: au_dis_tax = %.9f (sf_k %.2f - labour share x au_alpha_wth_payg %.2f); au_alpha_tr_payg = %g\n', pval('au_dis_tax'), tx1_sf_k, pval('au_alpha_wth_payg'), pval('au_alpha_tr_payg'));
+% ROW FC1 re-check, now that STEP F has ported the model's own au_w_sav_* and TX1 has asserted sf_k: the same derivation on the model's values must give the value the transfers history above used.
+assert(fc1_sf_k == tx1_sf_k, 'ROW FC1: the sf_k used for au_alpha_tr_tauG (%.2f) is not the after-tax scale %.2f.', fc1_sf_k, tx1_sf_k);
+fc1_chk = pval('au_tau_G_ss')*(-tx1_sf_k)/((pval('au_w_sav_t')/(pval('au_w_sav_l') + pval('au_w_sav_t') + pval('au_w_sav_p')))*pval('au_w_bG_payg'));
+assert(abs(fc1_chk - pval('au_alpha_tr_tauG')) < 1e-12 && abs(pval('au_alpha_tr_tauG') - 0.743037) < 1e-6, 'ROW FC1: au_alpha_tr_tauG = %.12f but the derivation on the model''s own au_w_sav_* gives %.12f (want 0.743037).', pval('au_alpha_tr_tauG'), fc1_chk);
 
 % au_lh_anchor — i_lh's OWN steady state, DERIVED from production's expression (au_pac.mod:3614),
 % never typed. The identical derivation dwelling.m already performs; recomputed here rather than
@@ -668,7 +702,7 @@ for t = f7t0:f7t1
     fws(t)  = (1-pval('au_theta_fw'))*fws(t-1) + pval('au_s_fw')*shg(t-1) ...
             + pval('au_alpha_fw_y')*yg1 + pval('au_alpha_fw_i')*(ig1/100) ...
             + pval('au_fw_ve')*(E2.AU_I_COE_GAP(t) - E2.AU_I_COE_GAP(t-1)) + pval('au_fw_vb')*(E2.AU_I10Y_GAP(t) - E2.AU_I10Y_GAP(t-1));   % ROW FWV
-    yhd(t)  = log(exp(yhi(t)) + pval('au_w_sav_t')*(exp(trh(t)) - exp(trh(t) - trH(t)))/wsum) - E2.AU_TAU_PAYG_GAP(t);   % ROW NL4-E1
+    yhd(t)  = log(exp(yhi(t)) + pval('au_w_sav_t')*(exp(trh(t)) - exp(trh(t) - trH(t)))/wsum) + pval('au_dis_tax')*E2.AU_TAU_PAYG_GAP(t);   % ROW NL4-E1; ROW TX1: the payable leg at au_dis_tax, was -1
     % ---- wave 4
     wlt(t)  = pval('au_rho_wlth')*wlt(t-1) + (1-pval('au_rho_wlth'))* ...
               (pval('au_kappa_ph')*E2.AU_PH_GAP(t-1) ...
@@ -1257,8 +1291,11 @@ fprintf(fid, '  PORT LANDED (all %d values equal their sources to 1e-12 -- produ
 fprintf(fid, '\n=== PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ===\n');
 for k = 1:size(e7map,1)
     if ismember(e7map{k,1}, bgp_n10b.names), src_ = sprintf('BGP rate, auspac_bgp_rate() (R69; production %s NOT used)', e7map{k,1}); else, src_ = ['production ' e7map{k,1}]; end   % RV1.7
+    if strcmp(e7map{k,2}, 'au_alpha_tr_tauG'), src_ = 'DERIVED, ROW FC1: tau_G_ss x 0.70 / (transfer share x w_bG_payg): one budget dollar of the stabiliser is one dollar of household transfers; the archived 0.4 overridden'; end   % ROW FC1: the model value is the derivation (no 'ported' in the tag: check_provenance would class it PORTED)
+    if strcmp(e7map{k,2}, 'au_cit_ygap'), src_ = 'IMPOSED 0 (ROW FC2): unidentified on the company-tax gap''s data (+0.004, t 0.04); at the ported 0.05 the budget booked cyclical revenue no private account paid'; end   % ROW FC2
     fprintf(fid, '  %-24s = %+.16g   <- %s\n', e7map{k,2}, pval(e7map{k,2}), src_);
 end
+fprintf(fid, '  ROW FC1 / ROW FC2 override two values after the exact port above (au_alpha_tr_tauG and au_cit_ygap): the value printed on each of their lines is the model value, and its tag says how it is set.\n');
 fprintf(fid, '\n=== DERIVED (computed from the data by this script, not read and not typed) ===\n');
 fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m\n', 'au_pcom_norm (LOCAL)', e7_norm);
 fprintf(fid, '    LOCAL (e7_norm), not a auspac parameter, lockstepped against financial.mod''s own copy.\n');
@@ -1336,9 +1373,12 @@ fprintf(fid, '  DROPPED, not written out, because nfa_gdp cannot exist in AUSPAC
 fprintf(fid, '\n=== PORTED, STEP F (READ from model_object.json — never typed) ===\n');
 for k = 1:size(f7map,1)
     if ismember(f7map{k,1}, bgp_n10b.names), src_ = sprintf('BGP rate, auspac_bgp_rate() (R69; production %s NOT used)', f7map{k,1}); else, src_ = ['production ' f7map{k,1}]; end   % RV1.7
+    if strcmp(f7map{k,2}, 'au_alpha_tr_payg'), src_ = 'IMPOSED 0 (ROW TX1): the ported production alpha_tr_tau is overridden; the tax is netted once, in disposable income'; end   % ROW AF1.b: the model value is the override, so the tag must not read `production`
     fprintf(fid, '  %-24s = %+.16g   <- %s\n', f7map{k,2}, pval(f7map{k,2}), src_);
 end
+fprintf(fid, '  ROW TX1 overrides the ported au_alpha_tr_payg above: it is 0 in the model (ported from production alpha_tr_tau by f7map, then overridden; the value printed on its line is the model value).\n');
 fprintf(fid, '\n=== DERIVED, STEP F ===\n');
+fprintf(fid, '  %-24s = %+.16g   <- DERIVED, ROW TX1: sf_k (%.2f, consumption.m) - labour share of w_sav x au_alpha_wth_payg; the payable leg of AU_YH_DIS_REP (ROW AF1.b: the tag starts DERIVED for the provenance table)\n', 'au_dis_tax', pval('au_dis_tax'), tx1_sf_k);
 fprintf(fid, '  %-24s = %+.16g   <- i_ss + (1-omega_lh)*tp_ss + spread_lh (au_pac.mod:3614)\n', 'au_lh_anchor', pval('au_lh_anchor'));
 
 % ---- ⭐⭐⭐ CONTROL E1 (M6 STAGE 7 STEP G4): THE 100x CANNOT COME BACK SILENTLY -------------

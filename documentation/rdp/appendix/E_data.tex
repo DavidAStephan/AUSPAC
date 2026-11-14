@@ -48,7 +48,9 @@ use 1995:Q1--2026:Q2 (124 to 126 observations).  Each block report prints its sa
 every estimate and, since row DB2.2, the native estimate against each carried value with its
 $t$-statistic (\texttt{evidence/db2/anchor\_tests.md} under the deployment-blockers programme).
 Equations estimated on hours per worker exclude 2020--21, where the full-sample fit is not
-identified (ruling R138).  The baseline is launched at the last observed quarter, 2026:Q2.  Capital-stock accumulation
+identified (ruling R138).  Several other equations are estimated either without 2020:Q1--2021:Q4 or with one free dummy
+per quarter of it: the wage host's lag, the hours host's momentum, the non-resource export host and the house-price law.  The demand and value-added deflators are estimated by OLS with Newey--West standard errors on the full sample.
+The baseline is launched at the last observed quarter, 2026:Q2.  Capital-stock accumulation
 equations use annual data from ABS 5204 (Net Capital Stock, Table~63;
 GFCF by Industry, Table~64), disaggregated to quarterly frequency by the
 proportional Denton method using ABS 5625 (Private New Capital Expenditure)
@@ -108,6 +110,30 @@ the data:
 \end{itemize}
 The Australian output gap and the trend-growth deviation are filter constructs, not
 downloads, as in the feature reference.
+
+Several histories the model of record estimates on are also constructed by the pipeline rather
+than read as published:
+\begin{itemize}
+\item \emph{Sector prices and nominal value added.}  The market sector's value-added deflator is
+  ABS~5204's annual current-price value added, benchmarked by the Denton method on ABS~5206
+  quarterly volumes.  Within each published financial year the quarterly path of each sector
+  deflator is interpolated on a domestic indicator (the domestic final demand deflator for the
+  market sector, the government consumption deflator for the non-market sector, CPI rents for
+  dwellings) rather than on the GDP deflator, whose within-year path carries the mining terms of
+  trade.  The sector price indices are re-based to the ABS reference year found from the
+  published implicit price deflators, so each sector's nominal value added equals ABS
+  current-price value added on history.
+\item \emph{Household wealth}, the consumption target's wealth leg: residential land and
+  dwellings plus financial assets less liabilities from ABS~5232, over disposable income from
+  ABS~5206, as ECB-BASE defines household wealth.
+\item \emph{Farm exports}: the unprocessed bundle of the balance-of-payments goods credits
+  (cereals, wool, live animals, fruit and vegetables, oil-seeds and textile fibres), seasonally
+  adjusted by the model's own two-pass filter rather than X-13, so its last two years revise.
+\item \emph{Input--output shares}: the bridge contents of each demand component, the product-tax
+  rates split at the rent line, and the commodity-priced share of mining sales that fixes the
+  mining value-added price's long-run elasticity to commodity prices are read from the ABS~5209
+  input--output tables cited in Section~\ref{app:data:sample}.
+\end{itemize}
 
 \subsection{Known data quality flags}
 \label{app:data:flags}

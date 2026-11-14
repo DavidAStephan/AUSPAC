@@ -347,8 +347,6 @@ end
 % labour market, prices, the policy rate and the exchange rate are the PURE model and must close on their own.
 nmshift = 0;   % ROW N1.6b: set inside the rebase block, applied to init at the end of the function
 tgtshift = cell(0, 2);   % ROW BL1b (register 1.-570): each 'T' target's launch STATE shift, applied to init at the end (the pqshift pattern)
-rwshift = 0;   % ROW L3 (RW1d, register 1.-596): the real-wage launch-state shift, applied to init at the end (the BL1b pattern)
-pqshift = 0;   % ROW RW1b: the price target's launch-state shift, applied to init at the end (the nmshift pattern)
 ntshift = 0;   % R184 (row IR6.2): the employment target's launch-state shift under AUSPAC_REBASE_NTGT_DECAY (ON by default, rho 0.9; =0 disables)
 mup = 0;       % ROW IG2 (register 1.-539): MUP, the market-potential steady-state scalar -- READ inside the rebase block, applied with the AU_SD block below
 if strcmp(res_carry, 'rebase')
@@ -475,29 +473,10 @@ if strcmp(res_carry, 'rebase')
         fprintf('  %-14s D = %+8.4f  mode %s  add-factor = %+.6f on %s\n', RB{k,2}, D, RB{k,4}, af, RB{k,1});
         if strcmp(RB{k,4}, 'T') && ~strcmp(getenv('AUSPAC_REBASE_TGTSHIFT'), '0'), tgtshift(end+1, :) = {RB{k,3}, af}; end   %#ok<AGROW> ROW BL1b (register 1.-570): ON by default; '0' disables
     end
-    % ROW RW1 (register 1.-559) (the principal's ruling (1), register 1.-557): the REAL-WAGE LEVEL ANCHOR joins the rebase. AU_RW_REB (0 on history) takes the
-    % launch-window mean of the history AU_RW_L on the projection, so the wage ECM, the employment target's CES leg and MCE's referenced leg all
-    % read the gap against the LAUNCH real wage. Data check (ROW_RW1_SPEC.md): most of the +5.4 %% launch-window gap is the DFD stand-in
-    % deflator's drift against producer prices (GDP-deflated: -1.6 %%), not labour-cost excess to be corrected in a year.
-    jrw = find(strcmp(exon, 'AU_RW_REB'), 1);
-    if ~isempty(jrw)
-        Drw = dbase_full{'AU_RW_L'}(last).data;   % ROW RW1c: the LAUNCH-QUARTER value -- a level anchor whose launch distance is a measurement artefact starts with NO pull (the window mean pulled, RW1b)
-        assert(isfinite(Drw), 'auspac_baseline ROW RW1: no finite launch-window AU_RW_L');
-        X0(:, jrw) = Drw;
-        fprintf('  %-14s D = %+8.4f  the real-wage level rebase (ROW RW1c, launch quarter) on AU_RW_REB\n', 'AU_RW_L', Drw);
-        if ~strcmp(getenv('AUSPAC_REBASE_RWSHIFT'), '0'), rwshift = -Drw; end   % ROW L3 (RW1d): ON by default; '0' disables
-    end
-    % ROW RW1b (register 1.-559): the PRICE-LEVEL anchor joins the rebase too. The price host launched +6.3 % below its own target (the markup
-    % gap AU_PQ_NM_CYC, the mirror of the real-wage gap), offset on history by its residual; zeroed at launch, the ECM term alone added +1.6 %%/q of
-    % inflation. The target's residual carries the launch-window distance, so the target starts where prices are. OUTSIDE the RB loop: that loop
-    % adds YUP, a real-demand scalar that must not move a price target.
-    jpo = find(strcmp(exon, 'res_AU_PQ_O'), 1);
-    if ~isempty(jpo) && ~isempty(jrw)
-        Dp = log(dbase_full{'AU_PQ_NM'}(last).data) - dbase_full{'AU_PQ_TARGET'}(last).data;   % ROW RW1c: the LAUNCH-QUARTER distance (the window mean started the target 0.9 %% below prices)
-        assert(isfinite(Dp), 'auspac_baseline ROW RW1b: no finite launch-window price-target distance');
-        X0(:, jpo) = X0(:, jpo) + Dp; pqshift = Dp;   % the LAUNCH-QUARTER target too: the host reads AU_PQ_TARGET(-1) at Q1
-        fprintf('  %-14s D = %+8.4f  the price-level rebase (ROW RW1c, launch quarter) on res_AU_PQ_O\n', 'AU_PQ_NM', Dp);
-    end
+    % ROW CO-RB (programme CO, register 1.-1174, 2026-11-14): the real-wage re-base (ROW RW1/RW1c, its launch-state shift ROW L3) and the price-target
+    % re-base (ROW RW1b) are DELETED. Both were guarded on the exogenous AU_RW_REB, which row WP3 (R423/R424) retired because a launch re-base
+    % shifts the markup gap's zero; neither had run since. Reviving either is a ruling, so the absence is asserted, not assumed.
+    assert(isempty(find(strcmp(exon, 'AU_RW_REB'), 1)), 'auspac_baseline ROW CO-RB: AU_RW_REB is compiled again -- its launch re-bases were deleted (register 1.-1174); restore them by ruling, not by accident');
     % ⭐⭐ ROW SP.LD2a (R343, register §1.-1021; PREREG_SP_LD2a.md): the NON-FUEL IMPORT-PRICE STAR joins the launch rebase. On the data (SP.H2aR5) the
     % non-fuel import price sits ~56 % below its ported star -- the relative price trends down and the star carries no trend; the history's law residual
     % absorbs the gap, so zeroed at the launch the EC term lifted non-fuel import inflation to +5.6 %/q and imports collapsed (SP.LD2, §1.-1020). The star
@@ -1086,14 +1065,6 @@ if ntshift ~= 0   % R184 (row IR6.2): the employment target's launch STATE carri
     end
     init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
 end
-if pqshift ~= 0   % ROW RW1b: the price target's launch STATE, shifted as the add-factor shifts it on the projection, so Q1 reads no history distance
-    init{'AU_PQ_TARGET'} = dseries(init{'AU_PQ_TARGET'}.data + pqshift, init.dates(1), 'AU_PQ_TARGET');
-end
-if rwshift ~= 0   % ROW L3 (RW1d, register 1.-596): the real-wage LAUNCH STATE carries RW1c's rebase, so every reader of AU_RW_L(-1) at Q1
-    % (the employment target's CES leg, the wage ECM, MCE's referenced leg) sees the launch gap as zero, as RW1c intended; the auxiliary lags follow (BL1b).
-    init{'AU_RW_L'} = dseries(init{'AU_RW_L'}.data + rwshift, init.dates(1), 'AU_RW_L');
-    init = feval([M_.fname '.dynamic_set_auxiliary_series'], init, M_.params);
-end
 if nmshift ~= 0   % ROW N1.6b (rebase + AUSPAC_REBASE_NMDEM): the accumulator's launch level, shifted on the STATE so every regime inherits it
     for nmv = {'AU_Q_NM_DEM_L', 'AU_YHAT_NM_DEM'}
         init{nmv{1}} = dseries(init{nmv{1}}.data + nmshift, init.dates(1), nmv{1});
@@ -1117,10 +1088,13 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jgm), gnm{end+1} = 'au_gm_on'; end; if ~isempty(jgn), gnm{end+1} = 'au_gn_on'; end; if ~isempty(jga), gnm{end+1} = 'au_ga_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
     jbw = find(strcmp(exon, 'X_AU_PBWREF'), 1); if ~isempty(jbw), X0(:, jbw) = X0(:, strcmp(exon, 'AU_PBULK_W')); end   % REVIEW ROW BW (register 1.-1173): the reference is the bulk wedge's own projection, so its deviation is zero on the no-shock path
     jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
+    jow = find(strcmp(exon, 'X_AU_OWNREF'), 1); if ~isempty(jow), gnm{end+1} = 'au_own_on'; end   % ROW CO8.E1: off on the reference pass
     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
+    jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
     jyp = find(strcmp(exon, 'X_AU_YHPREF'), 1); if ~isempty(jyp), X0(:, jyp) = 0; end   % REVIEW ROW 2.3: the income ratio is a gap on the projection, so its reference there is zero
     if any(strcmp(M_.param_names, 'au_yp_on')), gnm{end+1} = 'au_yp_on'; end   % REVIEW ROW 2.3 (register 1.-1172): the permanent-income term is off on the reference pass, as the income-ratio gap it reads is
+    if any(strcmp(M_.param_names, 'au_cyx_on')), gnm{end+1} = 'au_cyx_on'; end   % ROW CO2 (programme CO, register 1.-1174): the income-expectation correction is off on the reference pass, as au_yp_on is; its state AU_YHD reads the same X_AU_YHPREF (zero on the projection), so there is no fill of its own
     ign = zeros(1, numel(gnm));
     for g = 1:numel(gnm), ii = find(strcmp(M_.param_names, gnm{g}), 1); assert(~isempty(ii), 'auspac_baseline ROW DB5.3/DW1: reference column without its gate %s', gnm{g}); ign(g) = ii; end
     if M_.maximum_lead == 0
@@ -1154,9 +1128,18 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             tq = sref.AU_TBN_GDP.data - sref.AU_TB_GAP.data; X0(:, jtb) = tq(ilast + (1:T));
             fprintf('auspac_baseline REVIEW ROW TB: X_AU_TBNREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jtb), T, X0(T, jtb));
         end
+        if ~isempty(jow)   % ROW CO8.E1: the owners' income on the nominal layer less the gap object, the same quarter
+            oq = sref.AU_OWN_N.data - sref.AU_OWN_GAP.data; X0(:, jow) = oq(ilast + (1:T));
+            fprintf('auspac_baseline ROW CO8.E1: X_AU_OWNREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jow), T, X0(T, jow));
+        end
         if ~isempty(jkd)   % REVIEW ROW KD (register 1.-1173): potential output per efficiency unit of labour, the same quarter
             kq = sref.AU_YSTAR_L.data - sref.AU_ELS_L.data; X0(:, jkd) = kq(ilast + (1:T));
             fprintf('auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkd), T, X0(T, jkd));
+        end
+        if ~isempty(jag)   % REVIEW ROW CO7: farm output less the farm content of farm exports, over trend efficiency, the same quarter
+            cxa = M_.params(strcmp(M_.param_names, 'au_ags_cx')); assert(numel(cxa) == 1, 'auspac_baseline ROW CO7: au_ags_cx not found');
+            aq = (sref.AU_Q_AG.data - cxa*sref.AU_X_AG.data) ./ exp(sref.AU_ELS_L.data); X0(:, jag) = aq(ilast + (1:T));
+            fprintf('auspac_baseline REVIEW ROW CO7: X_AU_AGSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jag), T, X0(T, jag));
         end
         if ~isempty(jgn), gq = sref.AU_NMK_XS.data; X0(:, jgn) = gq(ilast + (0:T-1)); end   % REVIEW ROW GN: the smoothed non-market output of quarter t-1
         if ~isempty(jgm)   % REVIEW ROW GM
