@@ -1091,6 +1091,7 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     jow = find(strcmp(exon, 'X_AU_OWNREF'), 1); if ~isempty(jow), gnm{end+1} = 'au_own_on'; end   % ROW CO8.E1: off on the reference pass
     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
+    jhy = find(strcmp(exon, 'X_AU_HYREF'), 1); if ~isempty(jhy), gnm{end+1} = 'au_hy_on'; end   % ROW A1 (register 1.-1178): the income ratio's potential term is off on the reference pass
     jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
     jyp = find(strcmp(exon, 'X_AU_YHPREF'), 1); if ~isempty(jyp), X0(:, jyp) = 0; end   % REVIEW ROW 2.3: the income ratio is a gap on the projection, so its reference there is zero
     if any(strcmp(M_.param_names, 'au_yp_on')), gnm{end+1} = 'au_yp_on'; end   % REVIEW ROW 2.3 (register 1.-1172): the permanent-income term is off on the reference pass, as the income-ratio gap it reads is
@@ -1135,6 +1136,10 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
         if ~isempty(jkd)   % REVIEW ROW KD (register 1.-1173): potential output per efficiency unit of labour, the same quarter
             kq = sref.AU_YSTAR_L.data - sref.AU_ELS_L.data; X0(:, jkd) = kq(ilast + (1:T));
             fprintf('auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkd), T, X0(T, jkd));
+        end
+        if ~isempty(jhy)   % ROW A1 (register 1.-1178): household potential over the efficiency-labour trend, the same quarter
+            hq = log(sref.AU_HH_YPOT.data) - sref.AU_ELS_L.data; X0(:, jhy) = hq(ilast + (1:T));
+            fprintf('auspac_baseline ROW A1: X_AU_HYREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jhy), T, X0(T, jhy));
         end
         if ~isempty(jag)   % REVIEW ROW CO7: farm output less the farm content of farm exports, over trend efficiency, the same quarter
             cxa = M_.params(strcmp(M_.param_names, 'au_ags_cx')); assert(numel(cxa) == 1, 'auspac_baseline ROW CO7: au_ags_cx not found');

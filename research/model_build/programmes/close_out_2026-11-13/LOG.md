@@ -374,3 +374,164 @@ The principal: "Implement the decisions you recommend then continue working on a
 - Check G on the added lines (temporary index, the real index untouched): five tested-variant values in the programme's CO specs
   marked; clean.
 - Not done: the other forward walls, the long-run probe, the phase close, the At a Glance page, paper prose. Nothing committed.
+
+## Audit 2: counting and closure defects across the whole model (2026-11-15)
+
+- The principal, 2026-11-15: "Push and commit. Then continue investigating potential model issues that you have found, be thorough,
+  we have already had the issue of triple counting taxes, maybe there are other issues like that in the model". Committed 6a1e1c4d3
+  and pushed (with ebdbbf1ca). `research/comparators/comparator_overlays_2026-09-29/neer_pins.mat` left out of the commit: it was
+  rewritten by a stopped comparator run on 2026-11-14 and is not a record of anything.
+- Seven read-only Opus reviewers on one shared brief (`specs/AUDIT2_BRIEF.md`): households; prices and wages; the external sector;
+  investment, housing and finance; supply, labour and the GDP identities; the income accounts and a whole-model unit-bridge sweep;
+  the belief expectations of every PAC host. Each finding is to be verified against the compiled model before any use.
+- A mechanical instrument beside them: `tools/jac_dump.m` writes the dynamic Jacobian of the R0 joint on the no-shock path (quarter
+  40; max residual 6.3e-8, so the ordering is right) and `tools/path_audit.py` forms long-run coefficients per equation, expands
+  each behavioural equation's right-hand side through the 374 definitions and lists every driver that arrives by two or more routes
+  (`evidence/audit2/`). 608 (equation, driver) pairs with two same-sign routes of comparable size: a candidate list for reading, used
+  to check the reviewers' channel counts, not a verdict (many pairs are the nominal-GDP aggregator or a lag ladder).
+- Reviewers' reports condensed in `evidence/audit2/FINDINGS.md` (about 45 findings; each area also lists the chains that add up).
+  Verified against the compiled model and read in the dev tier (R0, `evidence/audit2/tierD_*.txt`; `tools/audit2_tierD_batch1.sh`,
+  `audit2_tierD_batch2.sh`, `audit2_tierD_combined.sh`, `dev_patch_audit2.py`, `dev_patch_a1.py`, `irf_vars.m`):
+  G1 dwelling hat `kind ll` (dwellings per +100 bp -0.480 -> -0.352, MCE -0.338); G2 mining growth-neutrality on the whole target
+  (business investment after a 10 % appreciation -1.239 -> -0.710, MCE -0.693); F1 the budget's ported 0.30 beside the exact share
+  leg; B4 the CPI rent leg on the anchor; B1 the price law's exchange-rate loading against the imposed speed (0.0067 -> 0.0013:
+  CPI after a 10 % appreciation -0.814 -> -0.699, into the band); G3, A5, F6, F2 (no class cell moves; F2 read on a GST shock).
+  A1 (the consumption target's mixed normalisers) verified, NOT a one-line fix: the consistent form gives consumption +1.02 %
+  after a permanent 10 % commodity rise (bar 0.72); decomposition in `irf_totperm_record.txt`. Reads only, no change proposed: D1
+  (the house-price law's two real-rate routes), A6 (nothing moves), E2, E4, C1.
+- The candidate batch together, R0 and MCE: solves; 3 sign, 45 move of 403; long-run mini 110 PASS, 5 FAIL (the standing slow
+  net-foreign-asset rows, all inside tolerance and still moving). Sustained-spending control with F1: GDP -0.011 % at year 25 at
+  `au_ga_theta` 1.2, so no re-calibration. A Sonnet agent is writing `tools/apply_AU2.py` (source-level form; scratch-tree test only).
+  The first form of the G2 patch broke `build_joint_mce.m`'s reader of the growth-neutrality term (row 4b-M5); the form kept is
+  `diff(AU_ELS_L(-1))` with `au_ibm_leff = 1` asserted.
+- `tools/apply_AU2.py` (Sonnet agent; nine rows at source; scratch-tree test; diff `evidence/audit2/APPLY_DIFF_AU2.txt`), then
+  `tools/au2_ws_test.sh`: fresh dev workspace, apply, workspace pilot `PILOT GATE: ALL PASS`, joint diff 106 lines (two hosts
+  re-estimate: mining `au_ib_m_pcom_sr` 0.214 -> 0.315, the price host's own lag 0.5822 -> 0.5847), R0 + MCE panel 1 sign, 43 move
+  of 403, Check SEC and Check IOA PASS in the workspace. Business investment after a 10 % appreciation R0 -0.90, MCE -0.89.
+  Spec `specs/ROW_AU2.md`. The live tree is untouched; a landing (one light battery and its tail, about three hours) waits for
+  the principal.
+
+## Batch AU2 landing (2026-11-15, the principal: "Land")
+
+- 12:05: before the battery: disclosure line 75 written (workspace numbers, to be re-quoted) and supersession notes on lines 48,
+  65 and 74 (line 74's budget arithmetic left out the spending-share leg); Check X S4 rows and provenance verdicts for the two
+  imposed zeros. `tools/apply_AU2.py --root` on the LIVE tree (`evidence/audit2/live_apply_AU2.txt`): the eleven source files are
+  byte-identical to the tested workspace copies.
+- 12:09: `tools/au_landing_chain.sh` started: light battery AUL1, the landing tail, `w1_only`, the sustained-spending control on
+  the landed model. About three hours. Mains power, lid open.
+- 13:21: `LIGHT VERDICT: CONVERGES in R0, MCE and HY | joint 9bb1eb6492e2 | 71 min`. Pilot PASS, Check RC PASS, relres 8.3e-15 /
+  2.2e-14, D1, D2', D3 (16 standing, 1 regained) PASS, INSIDE 16 / 20 / 18 of 40 (16 / 18 / 19). CLASS DIFF3 against FCL1: 4 sign,
+  51 move of 624. The R0 and MCE cells equal the workspace landing-form panel.
+- 14:05: tail done (`evidence/t3_close/landing_tail_AUL1.log`): eight example reports carry 75 lines; Check SEC, IOA, CA PASS;
+  guard sweep 32 PASS / 12 non-PASS / 1 allowed (`sweep_AUL1_tail.txt`), all twelve bookkeeping (B, U, W, BR, DN, RH, KL, DD-DESC,
+  MJ, TT, S10T, RDP-H). 14:11: `evidence/W1_only_AUL1.txt` 2.598e-13, true. 14:13: `evidence/gsus_AUL1/`: year-25 GDP -0.044 % at
+  the loading 1.2 (+0.018 on FCL1; -0.011 in the dev-tier read before the landing, which ran on the parameter variant and not on
+  the re-estimated landing form: a miss of the test's design).
+- Band verdicts that changed (R0 / MCE / HY). Into the band: CPI after a 10 % appreciation (R0 and MCE; -0.69 / -0.71 / -0.67 pp),
+  MCE CPI per +100 bp (-0.144), the MCE policy rate after government spending (+0.279, by 0.001). Out of the band: imports per
+  +100 bp in all three (-0.226 / -0.227 / -0.230 % against an edge of -0.25).
+- Sign cells: R0 consumption after the appreciation (the later rise, +0.14 at Q54, was the larger lobe; now the early fall, -0.16 at Q6,
+  is, and the later rise is +0.12 at Q60); HY real exchange rate and government investment after a consumption shock, HY 10-year yield after an efficiency shock
+  (lobe switches of 0.02 to 0.13).
+- After an inflation-anchor shock dwelling investment is -0.07 / -0.28 / -0.06 % (-0.16 / -0.27 / -0.15): R0 and HY further from
+  MCE on that arm. Not attributed.
+- 14:15 to 14:21: the control on the landed model at 1.0, 0.9, 0.8: -0.017, -0.004, +0.009. 14:22 to 14:35: Tier D (R0 + MCE)
+  at 0.9 (`evidence/audit2/tierD_GA3a.txt`): 0 sign, 5 move of 403, all after government spending (exports R0 -0.175 -> -0.129,
+  MCE -0.198 -> -0.157; real exchange rate -0.82 -> -0.66, -0.76 -> -0.62). NOT landed: one light battery a batch; put to the
+  principal.
+- Bookkeeping: Check B (verdict `pQ_nm/tau_GST_gap`; pin rows `ih` 10 of 11, `pQ_nm` 14 of 15), Check MJ (verdict, `--repin`),
+  Check BR (`au_pq_rer` RULED), Check DN (lines 3, 11, 12), notes on lines 71, 73, 74, line 75's reads from the class table and
+  the loading's control; KL, DICT, DD-DESC then DD-APP, TT, S10T, RDP-H regenerated; Check I counts in four paper lines
+  (542 endogenous, 95 auxiliaries); Check U quote 30.36 %; Check W drift saved and the record re-frozen under §1.-1177; the
+  CURRENT STATE header; the allow row's wording.
+- Probes outside every battery: `mce_wedge_probe.m` (dwelling `dl`; the growth variable read from the joint and asserted) and
+  `pf_price_host_rate_probe.m` (control A-C1 expects `AU_ELS_L` for mining) updated; `mce_native_xcheck_probe.m` left, it stops
+  at its own assertion.
+- 14:36 to 14:57: `mce_wedge_probe` re-run on the landed joint (its tracked report was the model of 2026-10-09's; copy in
+  `evidence/audit2/mce_wedge_report_before_AU2_model_77c2f1ad9268.txt`): gates ALL PASS; largest IRF wedge 9.1e-05 a quarter
+  (consumption, ratio 0.28); dwelling 7.8e-06 (0.09), mining 6.2e-06 (0.06); 2.3e-03 in dwelling investment on the October
+  model. The regime table's note regenerated; disclosure line 9 re-quoted. `pf_price_host_rate_probe.m`'s edit NOT run.
+- 14:58 to 15:01: register §1.-1177 (R439) inserted; rulings index 430; the three R0 example reports re-run on the final
+  disclosure text (twice: line 9 was re-quoted after the first pass). Guard sweep 44 PASS / 0 non-PASS / 1 allowed
+  (`evidence/guard_sweep_after_AUL1.txt`). Check G on the added lines (temporary index): one reviewer-proposed value in
+  `FINDINGS.md` marked; clean.
+- Not done: the other forward walls, the long-run probe, the phase close, the At a Glance page, paper prose. Open for the
+  principal: `au_ga_theta` 1.2 against about 0.9 on this model; row A1. Nothing committed since 6a1e1c4d3.
+
+## Batch A1: the consumption target in the reference models' form; the loading re-calibrated (2026-11-15 afternoon)
+
+- The principal, on the two decisions put after AUL1: "implement what you recommend on those decisions. on target variables, when
+  in doubt, refer to ECB/FRBDF models for their targets. do either of them iclude potnetial output?"
+- The references read (`references/wp736.pdf` eq. 59-60 and section 4.3.3; `FR-BDF-update.pdf` eq. 33-34; `ecb-base.pdf` eq. 5 and
+  B.42-B.46; `ecb-mc.pdf` Appendix E, `DE_HH_EDIR`): all three carry potential or long-run output in the consumption target, as the
+  denominator of the income ratio AND as the add-back, so the long-run target is actual income. Spec `specs/ROW_A1.md`.
+- 15:17 to 15:38, dev tier on AUL1 (`evidence/a1/tierD_A1V1.txt`, `tierD_A1F4.txt`). The ratio on potential with the mining
+  correction off (the audit's variant A1b, now on the model after row F1): consumption after a permanent commodity rise R0 +0.545 ->
+  +0.815 %, MCE +0.513 -> +0.658 % (it was +1.02 in R0 before F1). With F4 as well (residents' mining income net of tax): +0.768 /
+  +0.616. F4 left out: at source it needs the fiscal block's derived tax shares inside the sector-layer build.
+- The landing form: `AU_HYDEEP = log(AU_HH_YPOT) - AU_ELS_L - X_AU_HYREF`, subtracted from the income ratio, gap form on row KD's
+  pattern (`tools/apply_A1.py`). Household potential keeps its mining correction (it now divides the ratio too).
+- 15:39 to 15:53, `tools/a1_ws_test.sh grid` (`evidence/a1/`): workspace pilot ALL PASS; the joint differs from the live one by the
+  row's own nine lines, no coefficient re-estimates. The no-shock path against the live tree's is NOT a clean comparison (the
+  workspace joint has another hash, so the launch calibration reads STALE and the discrepancy share path is held; the reference
+  paths themselves differ): compared instead in ONE tree with the gate on and off (`noshock_ws.txt`, `noshock_ws_gate_off.txt`,
+  `tools/noshock_dump.m`): Q1 and Q2 identical, consumption at most 0.0013 % apart (years 20 to 30), GDP 0.0004 %.
+  Row GA's control on the workspace form: year-25 GDP -0.034 % at 1.2, -0.005 at 1.0, +0.010 at 0.9, +0.024 at 0.8. The rule's
+  value WITH row A1 in is 1.0, not the 0.9 read on AUL1.
+- 15:54 to 16:12, `tools/a1_ws_test.sh final 1.0`: pilot ALL PASS; joint diff 11 lines; control -0.005; panel against the record,
+  R0 and MCE (`A1_landing_form_panel_diff.txt`): 6 sign, 47 move, 46 peak-quarter of 403. Consumption after a permanent commodity
+  rise R0 +0.712 % at Q106, MCE +0.664 % at Q49 (0.72 is the plausibility bar); after a permanent efficiency rise R0 +1.03 % at
+  Q55 (it was +0.90 at Q160 and still rising), GDP +1.03; per +100 bp MCE imports -0.196 % (-0.227). Check SEC and Check IOA PASS.
+  R0 long-run mini, four arms: 91 PASS, 1 FAIL (the appreciation arm's net foreign assets, still moving; a standing row).
+- 16:14, the commodity arm decomposed on the final form (`irf_totperm_A1_final.txt`, R0, Q80, log points x 100): target +0.51 =
+  income present value +0.47 + add-back and trading-gain term +0.06. The ratio +0.49 = measured income +0.29 (transfers +0.19,
+  property +0.10, labour 0) + 0.20 (household potential fell: the mining correction). The trading-gain term (the public share) is
+  +0.26 inside the add-back. Consumption +0.68 sits above its target +0.51 because the host's output-gap leg acts on a permanent
+  output gap of +0.33 pp (disclosure line 7's class): 0.08 x 0.33 / 0.12 = 0.22.
+- 16:14: disclosure line 76 written (workspace numbers, to be re-quoted), two notes on line 75. `apply_A1.py --root` on the LIVE
+  tree with `--ga 1.0` (`evidence/a1/live_apply_A1.txt`): both source files byte-identical to the tested workspace copies.
+- 16:15: `tools/a1_landing_chain.sh` started: light battery YTL1, the landing tail, `w1_only`, the control on the landed model.
+- 16:15 to 17:22, battery YTL1 (`auspac/ledger/logs/YTL1.light.txt`): `LIGHT VERDICT: CONVERGES` in R0, MCE and HY, 67 min, joint
+  0894983795b0 (byte-identical to the workspace joint). Pilot PASS; Check RC PASS (YUP -0.0423124, NADD -0.000429867; AUL1's
+  -0.0423084, -0.000429950); relres 7.1e-15 / 2.1e-14; D1 PASS; D2' PASS, 0 implausible; D3 PASS (18 standing, 0 regained);
+  INSIDE 16 / 20 / 18 of 40; 7 sign, 46 move of 624 against AUL1.
+- 17:22 to 18:15, tail: eight EXAMPLE reports carry 76 lines; Check SEC, IOA, CA PASS; W1 alone 3.698e-13
+  (`evidence/W1_only_YTL1.txt`); the control on the landed model GDP -0.008 % at year 25 (`evidence/gsus_YTL1/`; -0.005 in the
+  workspace, whose launch calibration was stale).
+- Class table R0 / MCE / HY (AUL1): commodity-rise consumption +0.704 / +0.656 / +0.676 at Q103 / Q46 / Q102 (+0.545 / +0.512 /
+  +0.518), bar 0.72; efficiency consumption +1.026 / +0.947 / +1.015 (+0.904 / +0.919 / +0.913), GDP +1.025 / +1.009 / +1.022;
+  per +100 bp consumption -0.212 / -0.229 / -0.224; MCE imports -0.197; G-arm real exchange rate -0.71 / -0.67 / -0.74 (-0.82 /
+  -0.76 / -0.83), exports -0.14 / -0.17 / -0.15; MCE policy rate after G +0.2845, 0.005 past the band's edge (was 0.001 inside);
+  MCE policy rate after the commodity rise +0.146, into its band. Sign cells: MCE GDP after world demand (+0.028 @Q3 -> -0.028
+  @Q78), MCE 10-year yield on three supply arms, exports after a term-premium shock (MCE, HY), R0 government investment after a
+  market-price shock: lobe switches of 0.01 to 0.04.
+- 18:16 to 18:47, bookkeeping: Check DN (lines 11, 12 re-quoted; line 76's effects from the class table; notes on 70, 74, 75);
+  KL, DICT, TT, S10T, RDP-H, DD-DESC then DD-APP regenerated; Check I counts (543 endogenous, 448 declared, 214 exogenous, 814
+  parameters); Check U quote 30.32 %; Check W drift saved, record re-frozen under §1.-1178; register §1.-1178 (R440) and the
+  CURRENT STATE header; rulings index 431; allow row wording; the three R0 EXAMPLE reports re-run on the final text. Guard sweep
+  44 PASS / 0 non-PASS / 1 allowed (`evidence/guard_sweep_after_YTL1.txt`). Check G on the added lines (temporary index): clean.
+- Not done: the other forward walls, the long-run probe, the phase close, the At a Glance page, paper prose. Recorded and unfixed:
+  F4, F3, C2. Nothing committed since 6a1e1c4d3.
+
+## After YTL1: reads, no landing (2026-11-15 evening)
+
+- The principal: "keep working on improving the model along the lines you have been or any other issues you have found"; then
+  "while you wait you could read the EMMA or AUSM model details for ways to handle the flow of incomes in a macro-econometric model".
+- 18:57 to 19:07, Tier D null control on YTL1 (`NULLYTL1`): 0 sign, 0 move, 0 peak-quarter of 403; R0 long-run mini 91 PASS / 1 FAIL.
+  The record panel cache is rebuilt on joint 0894983795b0.
+- 19:08 to 19:50, the FULL long-run probe on the landed joint, run in the dev workspace (the live tracked report and `lr_pin.txt`
+  are COF1's and untouched; copy `evidence/lr_YTL1/lr_neutrality_report_YTL1_devws.txt`): 1100 PASS, 19 FAIL (29 on COF1), 0 absent,
+  18 arms x 3 regimes. Rows not passing 99 (119): 43 healed, 23 new. Healed: net foreign assets after the rate, consumption,
+  appreciation and market-price shocks, and most rows after government spending. New and worth knowing: non-mining capital after
+  the permanent supply shocks is further from +1 in MCE (+0.92 to +0.94 at year 50 against +0.95 to +0.96; slower, still rising);
+  the real wage after the temporary trend-unemployment shock is still +0.025 at year 50 in R0 and HY (tolerance 0.01; it passed on
+  COF1); four small rows after the inflation-anchor shock at 0.010 to 0.015. No new long-run drift.
+- 18:54, a closure of the permanent output gap through the equilibrium exchange rate, tested and dropped (`evidence/ib/`).
+- EMMA and AUS-M read for the flow of incomes: `evidence/income_flows/EMMA_AUSM_INCOME_FLOWS.md` (the table; what it says about
+  F3, C2, F4, D4; a first income account on the commodity arm).
+- 19:54 to 20:10, dev tier: the transfer-route row (R0 +1.013 %, MCE +0.878 % consumption after the permanent commodity rise: over
+  the 0.72 bar, NOT landed, the principal's decision) and the owners'-income row (no class cell moves; net foreign assets on the
+  commodity arm settle at +1.3 % of GDP instead of about -1.3 %; kept unapplied). `tools/dev_patch_tg.py`; `tools/irf_vars.m`
+  takes a quarter grid (`IV_Q`).
+- Nothing applied to the live tree, nothing committed since 6a1e1c4d3.
+

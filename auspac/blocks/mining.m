@@ -705,6 +705,9 @@ cherrypick('mining', fullfile('..', 'simulation', 'estimation', 'mining'), ...
 % au_ibm_cf_load*(1-au_s_rent_m) = theta_ibm is used and ASSERTED numerically first.
 assert(abs(pval('au_ibm_cf_load')*(1 - pval('au_s_rent_m')) - pval('theta_ibm')) < 1e-12, ...
     'mining BGP1 patch: the joint-side bridge cf_load*(1-s_rent) no longer equals theta_ibm');
+% ⭐ ROW AU2.G2 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): pac_mining's growth-neutrality term reads diff(AU_ELS_L(-1)) (mining.mod), the trend part of the target, NOT the whole target. That is the target's trend part ONLY because
+% the target carries AU_ELS_L at au_ibm_leff = 1 (its other term, au_ibm_cf_load*AU_CF_IBM_GAP, is the commodity component the companion forecasts). Any other au_ibm_leff makes the term the wrong fraction of the drift.
+assert(pval('au_ibm_leff') == 1, 'mining ROW AU2.G2: au_ibm_leff = %g, want exactly 1 -- the growth-neutrality term diff(AU_ELS_L(-1)) stands for the target trend part only at unit loading', pval('au_ibm_leff'));
 incf = fullfile('..', 'simulation', 'estimation', 'mining', 'model.inc');
 inctxt = fileread(incf);
 oldterm = 'h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)';
@@ -730,6 +733,7 @@ fprintf(fid, '  balanced growth path (projection capex exactly flat). Guarded: p
 fprintf(fid, '  count==1, post-image count==1, bridge identity < 1e-12.\n');
 fprintf(fid, '  ROW MF (2026-11-10): the slot reads AU_S_BAR NET OF its FEER part (+au_theta_feer*AU_FEER_L(-1)),\n');
 fprintf(fid, '  the A$ conversion the companion forecasts; FEER_L reaches mining through the EC.\n');
+fprintf(fid, '  ROW AU2.G2 (2026-11-15): the growth-neutrality term is %.7f*diff(AU_ELS_L(-1)), the trend part of the target, not the whole target (au_ibm_leff = %g, asserted 1).\n', pval('pac_mining_pac_growth_neutrality_correction'), pval('au_ibm_leff'));
 
 fprintf(fid, '\nMINING BLOCK: PORTED\n');
 fclose(fid);

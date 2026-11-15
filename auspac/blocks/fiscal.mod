@@ -299,7 +299,7 @@ au_yhat_nmkdem_const = 0.0;   // DECLARED NORMALISATION, set by fiscal.m from th
 // M6 STAGE 7 STEP E placeholders — fiscal.m overwrites every one from the compiled model.
 au_rho_i_asset = 0.983; au_w_F_ss = -7.0; au_w_G_ss = -0.9; au_w_N_ss = 0.0;
 au_rho_stab_1 = 0.1; au_rho_stab_2 = 0.1; au_tau_G_ss = 0.065;
-au_tauG_ygap = 0.05; au_kappa_wG_stab = 0.25; au_alpha_bG_y = 0.3;
+au_tauG_ygap = 0.05; au_kappa_wG_stab = 0.25; au_alpha_bG_y = 0;   // ROW AU2.F1 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): IMPOSED 0 (fiscal.m sets it); [superseded 2026-11-15, row AU2.F1] the ported alpha_bG_y 0.3
 au_w_c = 0.55; au_w_bG_payg = 0.47; au_w_bG_cit = 0.2;
 au_w_ib = 0.13; au_g_ib = 0.75; au_w_ih = 0.06; au_g_ih = 0.75; au_g_c = 0.75;
 au_rho_wealth_smooth = 0.98; au_pi_ss = 0.625; au_rho_tr = 0.5; au_alpha_tr_tauG = 0.743037;   // ROW FC1: placeholder equal to the derived value (fiscal.m sets and asserts it); [superseded 2026-11-14] the archived 0.4
@@ -602,7 +602,7 @@ model;
   // stays a DISCLOSED OMISSION (R104): au_she_gx0 fixes the launch SCALE at the nominal share, but the
   // running term tracks the REAL volume ratio only.
   AU_B_G = - au_she_gx0*((AU_G + AU_IG)/AU_YER/au_rs0 - 1)
-           + au_alpha_bG_y*AU_Y_GAP
+           + au_alpha_bG_y*AU_Y_GAP   // ROW AU2.F1 (2026-11-15): au_alpha_bG_y is IMPOSED 0 (fiscal.m): the stabiliser is the exact spending-share leg above; the term stays as a zero loading
            - AU_TAU_G_GAP
            + (au_i_ss + au_tp_ss + AU_PITAR_DEV + AU_I_G_GAP)/100*(au_w_G_ss + AU_W_G_GAP(-1))*AU_YEN(-1)/AU_YEN   // ROW NL5-D1: exact dilution, ACTUAL rate
            - (au_i_ss + au_tp_ss + AU_PITAR_DEV)/100*au_w_G_ss*exp(-(au_g_y + au_pi_ss + AU_PITAR_DEV)/100)   // ROW NL5-D1: SS path subtracted (deviation form)
@@ -918,6 +918,7 @@ model;
   AU_S_H_GAP = au_w_sav_l*AU_WT_H_REAL_GAP
              + au_w_sav_t*AU_TR_H_REAL_GAP
              + au_w_sav_p*AU_PROP_H_REAL_GAP
+             + (au_w_sav_l + au_w_sav_t + au_w_sav_p)*au_dis_tax*AU_TAU_PAYG_GAP   // ROW AU2.A5 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): the income-tax payable leg that AU_YH_DIS_REP carries (row TX1's au_dis_tax); without it a tax rise RAISED household financial wealth (model +0.18 per unit of the tax gap, accounting -0.16)
              - au_c_share_sav*(log(AU_HH_COR) - AU_HH_OCOR_L);
 
   // [H13] AGGREGATE household income (au_pac.mod:3406) -- transfers enter NET of the fiscal

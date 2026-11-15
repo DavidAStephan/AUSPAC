@@ -79,6 +79,14 @@ fprintf('ROW FC1: au_alpha_tr_tauG = %.9f (tau_G_ss %.4f x %.2f / (transfer shar
 set_param_value('au_cit_ygap', 0);
 assert(pval('au_cit_ygap') == 0, 'ROW FC2: au_cit_ygap = %g, want 0 (imposed).', pval('au_cit_ygap'));
 fprintf('ROW FC2: au_cit_ygap = %g (imposed; the ported alpha_tau 0.05 overridden)\n', pval('au_cit_ygap'));
+% ⭐ ROW AU2.F1 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): au_alpha_bG_y, the budget's loading on the output gap (AU_B_G, fiscal.mod), is IMPOSED 0. It was ported from production (0.30), where it was the WHOLE cyclical semi-elasticity because the
+% reference's spending leg was in growth form. Since row NL5-D2v (R104) the budget carries the automatic stabiliser exactly, as the real spending share -au_she_gx0*((G+IG)/YER/au_rs0 - 1) (0.274 per 1 % of GDP),
+% and no private account pays the 0.30: it counted the stabiliser twice (long-run budget response to a 1 % output gap 0.59 with it, 0.44 without; class 0.3 to 0.5). [superseded 2026-11-15, row AU2.F1] the e7map
+% port of production's alpha_bG_y = 0.3 (kept exact above, then overridden). The history residual of the budget law (res_AU_B_G, the SCC loop below, and its C7 control) reads the model value, so law = history.
+% The term and the parameter stay in fiscal.mod (a zero loading, not a deleted leg); au_tauG_ygap and alpha_tau are not touched.
+set_param_value('au_alpha_bG_y', 0);
+assert(pval('au_alpha_bG_y') == 0, 'ROW AU2.F1: au_alpha_bG_y = %g, want 0 (imposed).', pval('au_alpha_bG_y'));
+fprintf('ROW AU2.F1: au_alpha_bG_y = %g (imposed; the ported 0.30 overridden)\n', pval('au_alpha_bG_y'));
 
 % ROW NL5-D3: production's OWN chi_cit_gdp/chi_roy_gdp, READ (not ported into an AUSPAC parameter --
 % au_chi_cit_gdp/au_chi_roy_gdp and the e7map row that fed them are REMOVED by this row) and used only
@@ -693,6 +701,7 @@ for t = f7t0:f7t1
     d2y(t)  = pval('au_rho_d2y')*d2y(t-1) + pval('au_a_d2y_to')*tog(t-1);
     depi(t) = pval('au_rho_dep_inc')*depi(t-1) + (1-pval('au_rho_dep_inc'))*pval('au_dep2y_ss')*idep(t);
     shg(t)  = pval('au_w_sav_l')*wth(t) + pval('au_w_sav_t')*trh(t) + pval('au_w_sav_p')*prh(t) ...
+            + (pval('au_w_sav_l') + pval('au_w_sav_t') + pval('au_w_sav_p'))*pval('au_dis_tax')*E2.AU_TAU_PAYG_GAP(t) ...   % ROW AU2.A5 (2026-11-15): the payable leg, as fiscal.mod's AU_S_H_GAP and this loop's yhd; the history is the law's value
             - pval('au_c_share_sav')*(log(E2.AU_HH_COR(t)) - E2.AU_HH_OCOR_L(t));   % STEP G3: the x100 removed, see fiscal.mod [H12]
     yhi(t)  = log((pval('au_w_sav_l')*exp(wth(t)) + pval('au_w_sav_t')*exp(trh(t) - trH(t)) ...
              + pval('au_w_sav_p')*exp(prh(t)))/wsum);   % ROW NL4-E1: law = history
@@ -1293,9 +1302,11 @@ for k = 1:size(e7map,1)
     if ismember(e7map{k,1}, bgp_n10b.names), src_ = sprintf('BGP rate, auspac_bgp_rate() (R69; production %s NOT used)', e7map{k,1}); else, src_ = ['production ' e7map{k,1}]; end   % RV1.7
     if strcmp(e7map{k,2}, 'au_alpha_tr_tauG'), src_ = 'DERIVED, ROW FC1: tau_G_ss x 0.70 / (transfer share x w_bG_payg): one budget dollar of the stabiliser is one dollar of household transfers; the archived 0.4 overridden'; end   % ROW FC1: the model value is the derivation (no 'ported' in the tag: check_provenance would class it PORTED)
     if strcmp(e7map{k,2}, 'au_cit_ygap'), src_ = 'IMPOSED 0 (ROW FC2): unidentified on the company-tax gap''s data (+0.004, t 0.04); at the ported 0.05 the budget booked cyclical revenue no private account paid'; end   % ROW FC2
+    if strcmp(e7map{k,2}, 'au_alpha_bG_y'), src_ = 'IMPOSED 0 (ROW AU2.F1: the automatic stabiliser is the exact spending-share leg au_she_gx0 since row NL5-D2v; the ported 0.30 duplicated it)'; end   % ROW AU2.F1
     fprintf(fid, '  %-24s = %+.16g   <- %s\n', e7map{k,2}, pval(e7map{k,2}), src_);
 end
 fprintf(fid, '  ROW FC1 / ROW FC2 override two values after the exact port above (au_alpha_tr_tauG and au_cit_ygap): the value printed on each of their lines is the model value, and its tag says how it is set.\n');
+fprintf(fid, '  ROW AU2.F1 also overrides au_alpha_bG_y after the exact port above (imposed 0): the value printed on its line is the model value.\n');
 fprintf(fid, '\n=== DERIVED (computed from the data by this script, not read and not typed) ===\n');
 fprintf(fid, '  %-24s = %+.16g   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m\n', 'au_pcom_norm (LOCAL)', e7_norm);
 fprintf(fid, '    LOCAL (e7_norm), not a auspac parameter, lockstepped against financial.mod''s own copy.\n');

@@ -1,0 +1,44 @@
+apply_AU2: rows G1,G2,G3,F1,B4,B1,A5,F6,F2 applied under /Users/davidstephan/AUSPAC_devws/auspac
+  edit  G1   dwelling.mod               AU_IH_HAT component kind ll -> dl
+  edit  G2   mining.mod                 pac_model growth = diff(AU_ELS_L(-1)) (was diff(AU_IB_M_O(-1)))
+  edit  G2   mining.m                   assert au_ibm_leff == 1 beside the BGP1 bridge assert
+  edit  G2   mining.m                   report line: the growth term reads AU_ELS_L
+  edit  G3   apply_review_rows.m        pac_expectation_pac_mining slot nets au_ga_on*au_ga_theta*AU_ABS_L(-1) (after row GA)
+  edit  F1   fiscal.m                   au_alpha_bG_y imposed 0 after FC2 (before the SCC loop and the C7 control)
+  edit  F1   fiscal.m                   e7map report loop: au_alpha_bG_y tag IMPOSED 0 (ROW AU2.F1)
+  edit  F1   fiscal.m                   e7map report: override note line
+  edit  F1   fiscal.mod                 placeholder au_alpha_bG_y = 0 (ROW AU2.F1)
+  edit  F1   fiscal.mod                 AU_B_G equation note (the term stays)
+  edit  B4   prices.mod                 AU_PI_AU_RENT = au_piss_au + AU_PITAR_DEV + AU_PI_Q_DW + res
+  edit  B4   prices.m                   pre-overlay AU_PI_AU (piau): rent leg reads Tq + AU_PITAR_DEV
+  edit  B4   prices.m                   ROW SP.DN6 comment: the residual definition
+  edit  B4   prices.m                   dn6_tar defined before the AUSPAC_DN6_CPI switch
+  edit  B4   prices.m                   dn6_res_rent = rents - (target path + AU_PI_Q_DW)
+  edit  B4   prices.m                   DN6 piau reads dn6_tar
+  edit  B4   prices.m                   dbase.AU_PI_AU_RENT = target path + AU_PI_Q_DW + residual
+  edit  B4   prices.m                   AG-C3 comment
+  edit  B4   prices.m                   control AG-C3b reads the target path
+  edit  B1   prices.m                   port_new au_pq_rer = theta_rer x speed / b0_pQ
+  edit  B1   prices.m                   comment above the fold: the loading rule
+  edit  B1   prices.m                   CR-2 contribution reads port_new.au_pq_rer
+  edit  B1   prices.m                   CR-3 neighbour: new assert of the rule and the value
+  edit  B1   prices.m                   port_ok reads port_new.au_pq_rer
+  edit  B1   prices.m                   block report tag for au_pq_rer
+  edit  B1   prices.m                   report line: the rule and the long-run effect
+  edit  B1   prices.mod                 placeholder au_pq_rer = 0.0013 (the prices.m placeholder assert needs it)
+  edit  B1   prices.mod                 equation note on the leg
+  edit  A5   fiscal.mod                 AU_S_H_GAP carries the income-tax payable leg
+  edit  A5   fiscal.m                   shg history carries the income-tax payable leg
+  edit  F6   prices.m                   au_pq_hat_gst imposed 0
+  edit  F6   prices.m                   port assert: au_pq_hat_gst must be the imposed 0
+  edit  F6   prices.m                   port assert message
+  edit  F6   prices.m                   history coefficient agst_pqh reads the model value
+  edit  F6   prices.m                   block report tag for au_pq_hat_gst
+  edit  F6   prices.mod                 placeholder au_pq_hat_gst = 0 (ROW AU2.F6)
+  edit  F6   prices.mod                 AU_PQ_HAT equation note (the term stays)
+  edit  F2   model.inc                  AU_TLS_N = AU_XR_TLS*(...) + AU_TAU_GST_GAP*AU_EN_C
+  edit  F2   build_sector_layer.m       tlsn history carries + AU_TAU_GST_GAP * AU_EN_C (AU_XR_TLS unchanged)
+OWED AT LANDING (not touched): rebuild the blocks and joints (run_pilot.m: dwelling, mining, prices, fiscal blocks re-mint/re-run; build_sector_layer), Tier D / light battery,
+  provenance_pin / auspac_structure_pin S4 (au_alpha_bG_y, au_pq_hat_gst become exactly-zero IMPOSED parameters), unit_bridges_pin au_pq_rer row (factor 1 no longer holds),
+  minted_loadings_pin + verdicts (prices_c2:AU_TAU_GST_GAP), identity_history_pin (AU_S_H_GAP HEAD), coverage_map_pin au_pq_rer, every *_report.txt, auspac_model_object.json,
+  probes/mce_native_xcheck_probe.m (expects an ll component on pac_ih), probes/mce_wedge_probe.m (dwelling kinds), probes/pf_price_host_rate_probe.m (A-C1: mining trend = its own target).

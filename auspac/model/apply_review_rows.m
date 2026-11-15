@@ -110,9 +110,19 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_ABS
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ga_on\n\tau_ga_theta\n\tau_ga_rho\n\tau_ga_sh\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GAREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GAREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_ga_on = 1;   // REVIEW ROW GA: the equilibrium real exchange rate reads public absorption, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
-      'au_ga_theta = 1.2;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA2: re-calibrated on row FC1''s closure\n' ...
+      'au_ga_theta = 1.0;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA3: re-calibrated on the model of batches AU2 and A1 [superseded] 1.2 (ROW GA2)\n' ...
       'au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap\n' ...
       'au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not assigned');
+% ---- ROW AU2.G3 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): THE MINING EXPECTATION'S TARGET SLOT NETS THE PUBLIC-ABSORPTION PART OF AU_S_BAR. The slot of pac_expectation_pac_mining (mining.m, BGP1 patch) holds the A$ commodity component the
+% companion forecasts: AU_S_BAR(-1)/100 with the FEER part netted by +au_theta_feer*AU_FEER_L(-1) (row MF). Row GA then added -au_ga_on*100*au_ga_theta*AU_ABS_L to AU_S_BAR, a target driver the
+% companion does not carry, so the slot kept it: R0 and HY mining followed 57 % of that part of the target (government consumption +1 % of GDP: mining target -1.19 %, R0 and HY -0.68 %). The slot now
+% nets it the same way: AU_S_BAR(-1)/100 carries -au_ga_on*au_ga_theta*AU_ABS_L(-1), so the term to add is +au_ga_on*au_ga_theta*AU_ABS_L(-1). It reaches mining through the EC, as the FEER part does.
+g3_old = '+au_theta_feer*AU_FEER_L(-1)))'; g3_new = '+au_theta_feer*AU_FEER_L(-1)+au_ga_on*au_ga_theta*AU_ABS_L(-1)))';
+g3_at = strfind(txt, g3_old);
+assert(numel(g3_at) == 1, 'apply_review_rows ROW AU2.G3: expected exactly one "%s" in the joint, found %d', g3_old, numel(g3_at));
+g3_nl = find(txt(1:g3_at) == newline, 1, 'last'); if isempty(g3_nl), g3_nl = 0; end
+assert(~isempty(regexp(txt(g3_nl+1:g3_at-1), '^\s*pac_expectation_pac_mining\s*=', 'once')), 'apply_review_rows ROW AU2.G3: the anchor is not on the pac_expectation_pac_mining line');
+txt = strrep(txt, g3_old, g3_new);
 % ---- ROW 2.3 (finding E3; register 1.-1172). R0 and HY project household income with a fixed weight (0.57) on the current income-ratio gap; MCE's
 % forward recursion gives a PERMANENT change weight 1, so long-run consumption depended on the regime (home supply arms 0.96-0.97 in R0 and HY
 % against 0.91-0.92 in MCE). AU_YHP is a slow average of the income-ratio gap (au_yp_rho 0.95, CALIBRATED: the discount factor of MCE's own
@@ -245,6 +255,21 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_KDE
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_kd_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_kd_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_KDREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_KDREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_kd_on = 1;   // REVIEW ROW KD: the market VA price target reads capital deepening, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_kd_on not assigned');
+% ---- ROW A1 (audit 2, register 1.-1178). The consumption target is FR-BDF's c* = a0 + PV(yH - ybar) + ybar + a1*(real-rate gap) (wp736 eq. 59-60;
+% ECB-BASE eq. B.45 and ECB-MC's DE_HH_EDIR have the same form on potential output): the present value of the RATIO of real household disposable
+% income to long-run output, plus that long-run output. The add-back is household potential AU_HH_YPOT, but the income ratio's legs are taken from the
+% efficiency-labour trend AU_ELS_L (AU_WB_L, AU_PROP_H_REAL_GAP), so the target moved with (log AU_HH_YPOT - AU_ELS_L), capital per efficiency unit and
+% the foreign-owned mining correction, on top of actual income. The ratio now subtracts AU_HYDEEP, that difference as a deviation from its reference
+% path, so the ratio is to the object that is added back and the long-run target is actual income. Gap form (X_AU_HYREF: the realised term on history;
+% the all-terms-off no-shock path on the projection; gate au_hy_on), so the host's target history, its estimates and the no-shock path do not move.
+ahy = '+au_cty_on*(AU_YH_DIS_REP-X_AU_YHREF);'; assert(numel(strfind(txt, ahy)) == 1, 'apply_review_rows ROW A1: the income-ratio term');
+ihy = strfind(txt, ahy); lhy = txt(find(txt(1:ihy) == newline, 1, 'last')+1:ihy); assert(startsWith(strtrim(lhy), 'AU_YH_RATIO ='), 'apply_review_rows ROW A1: the term is not on the AU_YH_RATIO line');
+txt = strrep(txt, ahy, ['+au_cty_on*(AU_YH_DIS_REP-X_AU_YHREF-au_hy_on*AU_HYDEEP);' newline newline ...
+      sprintf('\t[blockname='''',name=''AU_HYDEEP'']') newline sprintf('\tAU_HYDEEP =  log(AU_HH_YPOT)-AU_ELS_L-X_AU_HYREF;')]);
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_HYDEEP\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_HYDEEP not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_hy_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_hy_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_HYREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_HYREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_hy_on = 1;   // ROW A1: the household income ratio is taken from household potential, the object the target adds back (FR-BDF form), gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_hy_on not assigned');
 % ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
 % host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
 % harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
@@ -348,6 +373,10 @@ if nargin >= 2 && ~isempty(root)
     bwx = db.AU_PBULK_W.data; kdx = db.AU_YSTAR_L.data - db.AU_ELS_L.data; kdx(~isfinite(kdx)) = 0;   % REVIEW ROWS BW, KD: each reference is the realised series, so both deviations are zero on history
     db.AU_PBW_DEV = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PBW_DEV'); db.X_AU_PBWREF = dseries(bwx, db.dates(1), 'X_AU_PBWREF');
     db.AU_KDEEP = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_KDEEP'); db.X_AU_KDREF = dseries(kdx, db.dates(1), 'X_AU_KDREF');
+    assert(all(ismember({'AU_HH_YPOT', 'AU_ELS_L'}, db.name)), 'apply_review_rows ROW A1: dbase_updated lacks AU_HH_YPOT or AU_ELS_L');
+    hyx = log(db.AU_HH_YPOT.data) - db.AU_ELS_L.data; hyx(~isfinite(hyx)) = 0;   % ROW A1: the reference is the realised series, so AU_HYDEEP is zero on history
+    db.AU_HYDEEP = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_HYDEEP'); db.X_AU_HYREF = dseries(hyx, db.dates(1), 'X_AU_HYREF');
+    fprintf('apply_review_rows ROW A1: reference history written (household potential over the efficiency-labour trend, last %.4f)\n', hyx(end));
     db.AU_YHD = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_YHD');   % ROW CO2: AU_YH_RATIO - X_AU_YHPREF is zero on history by construction (X_AU_YHPREF is the realised ratio)
     assert(all(ismember({'AU_TBN_GDP', 'AU_TB_GAP'}, db.name)), 'apply_review_rows ROW TB: dbase_updated lacks AU_TBN_GDP or AU_TB_GAP');
     tbx = db.AU_TBN_GDP.data - db.AU_TB_GAP.data; tbg = db.AU_TB_GAP.data; tbx(~isfinite(tbx)) = 0;   % REVIEW ROW TB: AU_TB_EFF equals AU_TB_GAP on history

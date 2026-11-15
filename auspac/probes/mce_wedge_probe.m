@@ -19,16 +19,29 @@ H(end+1) = struct('name','consumption','ec','au_ecm_pac_consumption','lags',{{'a
     'comps',{{'AU_HH_OCOR_L','AU_I_GAP','AU_PI_GAP','AU_YH_RATIO'}},'kinds',{{'dd','dl','dl','dl'}}, ...   % ROW TX1: component 5 (AU_TAU_PAYG_GAP) retired
     'coef',{{'1','au_c_tw_i','au_c_tw_pi','au_c_tw_yh'}},'gn','pac_consumption_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_HH_COR');
 H(end+1) = struct('name','mining','ec','au_ecm_pac_mining','lags',{{'au_ib_m_pac_L1'}},'target','AU_IB_M_O', ...
-    'comps',{{'AU_IB_M_O'}},'kinds',{{'dd'}},'coef',{{'1'}},'gn','pac_mining_pac_growth_neutrality_correction','pe','PE_MCE_AU_IB_M');   % kind dl WITH growth = the differenced arm + GN
+    'comps',{{'AU_IB_M_O'}},'kinds',{{'dd'}},'coef',{{'1'}},'gn','pac_mining_pac_growth_neutrality_correction','pe','PE_MCE_AU_IB_M');   % kind dl WITH growth = the differenced arm + GN; ROW AU2.G2: the GN term reads diff(AU_ELS_L(-1)) (GVAR below)
 H(end+1) = struct('name','business_inv','ec','au_ecm_pac_binv','lags',{{'au_ib_nm_pac_L1','au_ib_nm_pac_L2'}},'target','AU_IB_NM_TARGET', ...
     'comps',{{'AU_IB_NM_O','AU_IB_NM_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_binv_hat_w'}},'gn','pac_binv_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_IB_NM');
 H(end+1) = struct('name','dwelling','ec','au_ecm_pac_ih','lags',{{'au_ih_pac_L1'}},'target','AU_IH_TARGET', ...
-    'comps',{{'AU_IH_O','AU_IH_HAT'}},'kinds',{{'dd','ll'}},'coef',{{'1','au_ih_hat_w'}},'gn','pac_ih_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_IH');
+    'comps',{{'AU_IH_O','AU_IH_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_ih_hat_w'}},'gn','pac_ih_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_IH');   % ROW AU2.G1 (register 1.-1177): the hat component is kind dl (it was ll)
 H(end+1) = struct('name','employment','ec','au_ecm_pac_l','lags',{{'au_l_pac_L1','au_l_pac_L2','au_l_pac_L3'}},'target','AU_L_TARGET', ...   % ROW SP.C2: the hours host
     'comps',{{'AU_L_O','AU_L_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_l_hat_w'}},'gn','pac_l_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_L_MKT');
 H(end+1) = struct('name','prices','ec','au_ecm_pac_pq','lags',{{'au_pq_pac_L1'}},'target','AU_PQ_TARGET', ...
     'comps',{{'AU_PQ_O','AU_PQ_HAT'}},'kinds',{{'dd','dl'}},'coef',{{'1','au_pq_hat_tw'}},'gn','pac_pq_component1_pac_growth_neutrality_correction','pe','PE_MCE_AU_PQ_NM');
 mceTxt = fileread(fullfile(root,'model','consumption_joint_mce.mod')); r0Txt = fileread(fullfile(root,'model','consumption_joint.mod'));
+% ROW AU2.G2 (register 1.-1177): the variable whose lagged growth each host's GN term multiplies, READ from the R0 joint (it was assumed to be the
+% dd component itself; mining's is AU_ELS_L since the row). Asserted per host, so a moved growth term stops the probe instead of being modelled the old way.
+GVAR = cell(1, numel(H));
+for h = 1:numel(H)
+    tk = regexp(r0Txt, [regexptranslate('escape', H(h).gn) '\*diff\((\w+)\(-1\)\)'], 'tokens', 'once');
+    assert(~isempty(tk), 'mce_wedge_probe: host %s carries no %s*diff(X(-1)) term in the R0 joint', H(h).name, H(h).gn);
+    GVAR{h} = tk{1};
+    assert(strcmp(GVAR{h}, H(h).comps{1}) || (strcmp(H(h).name, 'mining') && strcmp(GVAR{h}, 'AU_ELS_L')), ...
+        'mce_wedge_probe: host %s: the GN term reads %s, neither its dd component %s nor a form this probe models', H(h).name, GVAR{h}, H(h).comps{1});
+end
+% the dwelling hat component's kind is asserted against the block that mints it (ROW AU2.G1)
+dwTxt = fileread(fullfile(root,'blocks','dwelling.mod'));
+assert(~isempty(regexp(dwTxt, 'kind\s+dl\s*;', 'once')) && isempty(regexp(dwTxt, 'kind\s+ll\s*;', 'once')), 'mce_wedge_probe: dwelling.mod does not carry one dl and no ll component (the host table says dd, dl)');
 % ---- the paths (M7A leg A): pf_exhibit_setup's 2T no-shock path, re-solved as the control, and the eps_i path
 t0 = tic; S = pf_exhibit_setup(200); T = S.T; Tn = 2*T; nm = M_.endo_names; pn = M_.param_names;
 Y = S.oo2T0.endo_simul(:, S.mlP+(1:Tn));
@@ -70,7 +83,8 @@ for h = 1:numel(H)
         for j = 1:numel(hh.comps)
             x = P(YY{p}, hh.comps{j}); x0 = P0(OO{p}, hh.comps{j}); comp = comp + coef(j)*x; comp0 = comp0 + coef(j)*x0;
             switch hh.kinds{j}
-                case 'dd', A1 = bwdDDm(x, x0, alpha, beta, ec, cc, x, x0, NPAD); A2 = bwdDDm(x, x0, alpha, beta, ec, 0, x, x0, NPAD); A3 = bwdDDm(x, x0, (ec-1), beta, ec, 0, x, x0, NPAD);
+                case 'dd', tr = P(YY{p}, GVAR{h}); tr0 = P0(OO{p}, GVAR{h});   % ROW AU2.G2: the GN term's own growth variable
+                    A1 = bwdDDm(x, x0, alpha, beta, ec, cc, tr, tr0, NPAD); A2 = bwdDDm(x, x0, alpha, beta, ec, 0, x, x0, NPAD); A3 = bwdDDm(x, x0, (ec-1), beta, ec, 0, x, x0, NPAD);
                 case 'dl', A1 = bwdDDm(x, x0, alpha, beta, ec, 0, x, x0, NPAD); A2 = A1; A3 = bwdDDm(x, x0, (ec-1), beta, ec, 0, x, x0, NPAD);
                 case 'll', A1 = bwdLLm(x, alpha, beta, ec, NPAD); A2 = A1; A3 = bwdLLm(x, (ec-1), beta, ec, NPAD);
             end

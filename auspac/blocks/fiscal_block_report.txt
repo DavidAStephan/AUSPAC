@@ -1,5 +1,5 @@
 AUSPAC fiscal — government consumption, SIMPLE kind=dd target
-run stamp: 2026-11-14 22:32:19
+run stamp: 2026-11-15 16:16:12
 estimation range: 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 SMALL AND HONEST, as §4 asked. Government consumption is a policy INSTRUMENT, not
@@ -67,7 +67,7 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2026Q2.
   au_tau_G_ss              = +0.065   <- production tau_G_ss
   au_tauG_ygap             = +0.05   <- production alpha_tauG_y
   au_kappa_wG_stab         = +0.25   <- production kappa_wG_stab
-  au_alpha_bG_y            = +0.3   <- production alpha_bG_y
+  au_alpha_bG_y            = +0   <- IMPOSED 0 (ROW AU2.F1: the automatic stabiliser is the exact spending-share leg au_she_gx0 since row NL5-D2v; the ported 0.30 duplicated it)
   au_w_c                   = +0.55   <- production w_c
   au_w_bG_payg             = +0.47   <- production w_bG_payg
   au_w_bG_cit              = +0.2   <- production w_bG_cit
@@ -88,6 +88,7 @@ au_pac.mod:3212-3281, :2951/:2953, :3371 and :3459. Window 1993Q2..2026Q2.
   au_i_ss                  = +1.0491   <- production i_ss
   au_tp_ss                 = +0.3   <- production tp_ss
   ROW FC1 / ROW FC2 override two values after the exact port above (au_alpha_tr_tauG and au_cit_ygap): the value printed on each of their lines is the model value, and its tag says how it is set.
+  ROW AU2.F1 also overrides au_alpha_bG_y after the exact port above (imposed 0): the value printed on its line is the model value.
 
 === DERIVED (computed from the data by this script, not read and not typed) ===
   au_pcom_norm (LOCAL)     = -0.5369395142907269   <- mean(AU_PCOM_L) over the finite sample -- ROW NL5-D3: now a fiscal.m

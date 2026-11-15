@@ -650,7 +650,7 @@ au_pq_pitar        = 0;         // ROW WP3 (rulings R423/R424, register §1.-115
 au_piw_rho = 0.21;  au_piw_pi = 0.35;  au_piw_u = -0.05;
 au_pq_hat_rho = 0.334;  au_pq_hat_y = 0.043;  au_pq_hat_i = -0.021;
 au_pq_hat_pi  = 0.007;  au_pq_hat_u = -0.021;  au_pq_hat_w = 0.4367;   // RV2.6: placeholder set to the reference's a_pQ_u (prices.m overwrites it); it read -0.00021, 100x off
-au_pq_hat_gst = 0.05;  au_tau_gst_rho = 0.90;  au_tau_gst_y = 0;   // ROW FC2: au_tau_gst_y IMPOSED 0 (prices.m sets it); [superseded 2026-11-14] alpha_tau 0.05
+au_pq_hat_gst = 0;  au_tau_gst_rho = 0.90;  au_tau_gst_y = 0;   // ROW FC2: au_tau_gst_y IMPOSED 0 (prices.m sets it); [superseded 2026-11-14] alpha_tau 0.05. ROW AU2.F6 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): au_pq_hat_gst IMPOSED 0 (prices.m sets it); [superseded 2026-11-15, row AU2.F6] a_pQ_GST 0.05
 // The ll component's target weight: production's companion target IS piQ_hat, so it is 1 by
 // construction -- but written as a NAMED parameter, not a literal, so pilot_gate's WALL 6 (the
 // AUSPAC-side zero-loaded-channel guard) can read this channel as it reads every other block's.
@@ -825,7 +825,7 @@ au_xd_lvl     = 0;        // ROW XP (register §1.-1169): SET by prices.m (100 l
 //   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
 //   live value anyway, and re-estimation is the later phase.
 au_pq_ygap_sr = 0.154374;  // placeholder; ROW DH4.3 (register 1.-673): = 0.09/w_qn_nm (FR-BDF beta2, CALIBRATED), derived in prices.m
-au_pq_rer     = 0.0067;     // placeholder; = theta_rer, READ in prices.m (ladder row 2.1)
+au_pq_rer     = 0.0013;     // placeholder; = theta_rer x au_ecm_pac_pq / b0_pQ, SET in prices.m (ROW AU2.B1, 2026-11-15; prices.m asserts it within 1e-3 relative of the port value). [superseded 2026-11-15, row AU2.B1] = theta_rer 0.0067, 1:1 (ladder row 2.1)
 //   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
 //   real rate in %/q, so the only bridge is percent -> fraction.
 au_pq_uck_sr  =  0.001878;  // placeholder; = gamma_uck_nm/100, derived in prices.m
@@ -1041,7 +1041,7 @@ model;
   // ⭑⭑⭑ M6 STAGE 7 STEP D: production's a_pQ_GST leg, the last one this block was missing
   // (4.84 % of |h|). NO BRIDGE -- percent-on-percent, exactly as a_pQ_w; see the AU_TAU_GST_GAP
   // equations above for why the state's units are production's by construction.
-            + au_pq_hat_gst*AU_TAU_GST_GAP(-1) + res_b_pqhat;
+            + au_pq_hat_gst*AU_TAU_GST_GAP(-1) + res_b_pqhat;   // ROW AU2.F6 (2026-11-15): au_pq_hat_gst is IMPOSED 0 (prices.m): a value-added price at basic prices carries no GST; the term stays as a zero loading
 
   // The COMPOSITE target. au_pq_hat_tw = 0.01 is the HOST-UNIT bridge: production's piQ_hat is
   // PERCENT (pQ_level_nm, au_pac.mod:2211) and AUSPAC's target is a LOG LEVEL (fraction).
@@ -1102,7 +1102,7 @@ model;
   // ⭐ ROW RE (R433, register §1.-1165): the leg reads AU_RER_PQ_EQ, the real rate NET OF THE EQUILIBRIUM RATE's move (S_GAP/100 in deviations).
   // Since RX1 (R409) the PPP real rate is S_GAP + S_BAR, and S_BAR moves permanently (R429, theta_rer_com): read whole, the leg was a permanent
   // constant in this growth law, held off only by a permanent markup gap (the R0/HY real-wage / U gap of §1.-1164). [superseded] AU_RER_PQ_GAP(-1).
-  + au_pq_rer*AU_RER_PQ_EQ(-1)
+  + au_pq_rer*AU_RER_PQ_EQ(-1)   // ROW AU2.B1 (2026-11-15): au_pq_rer = theta_rer x au_ecm_pac_pq / b0_pQ (prices.m), the reference's long-run loading at the imposed speed; [superseded 2026-11-15, row AU2.B1] theta_rer 1:1
   // ⛔⛔ M5 STEP E: NOT REPOINTED, REFUSED ON A MEASUREMENT -- and this is the leg the
   // AU_PQ_HAT comment above flagged as "open to the same objection". Production's :2211 reads
   // (yhat_nm_dem/w_qn_nm)*b2_pQ and au_pq_ygap_sr already folds /w_qn_nm/100 (prices.m:56).
@@ -1883,8 +1883,11 @@ model;
            + (1 - au_cpi_w_food - au_cpi_w_en - au_cpi_w_rent)*AU_PI_AU_CORE;
   // ROW SP.DN6 (R349, register 1.-1038): the rent leg, PERCENT on PERCENT (no bridge). With the residual at zero (all projection) this is the old rent term exactly; on history the residual
   // carries CPI rents growth minus the dwellings VA deflator leg. AU_PI_Q_DW is also the ownership-of-dwellings deflator, so it is not overwritten with CPI rents.
+  // ROW AU2.B4 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): the rent leg adds the inflation TARGET (au_piss_au + AU_PITAR_DEV, the object every deflator law adds) to the dwelling price inflation, not the belief anchor AU_PIBAR. Since R426
+  // AU_PI_Q_DW is net of the TARGET, so with the anchor here the rent LEVEL drifted by the cumulated gap between anchor and target (an anchor impulse of 1 lifted it about 14 and the CPI level about 0.93).
+  // [superseded 2026-11-15, row AU2.B4] AU_PIBAR + AU_PI_Q_DW + res_AU_PI_AU_RENT. The history twin in prices.m reads the same right-hand side, so the residual is this equation's residual on history.
   [name='AU_PI_AU_RENT']
-  AU_PI_AU_RENT = AU_PIBAR + AU_PI_Q_DW + res_AU_PI_AU_RENT;
+  AU_PI_AU_RENT = au_piss_au + AU_PITAR_DEV + AU_PI_Q_DW + res_AU_PI_AU_RENT;
   // ======================================================================
   // ======================================================================
   // ======================================================================

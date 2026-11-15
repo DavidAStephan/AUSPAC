@@ -289,7 +289,11 @@ qtls = col('q_tls'); xr = qtls ./ dem;
 dbase.AU_XR_TLS = dseries(xr, d0, 'AU_XR_TLS');
 tls = xr .* dem; sd = wedge - tls;
 dbase.AU_TLS = dseries(tls, d0, 'AU_TLS'); dbase.AU_SD = dseries(sd, d0, 'AU_SD'); dbase.AU_SD_GDP = dseries(100*sd ./ ygdp, d0, 'AU_SD_GDP');
-tlsn = xr .* ((tw.cnr*(1 - crs) + tw.crent*crs).*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp));
+% ⭐ ROW AU2.F2 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): AU_TLS_N carries the GST gap on nominal consumption (simulation/identities/model.inc: + AU_TAU_GST_GAP*AU_EN_C), so its history does too (law = history). AU_XR_TLS is NOT changed: it is the REAL ratio, fitted above
+% to the real ABS series (qtls ./ dem), and AU_TLS is real; the nominal AU_TLS_N is derived from it and so absorbs the term here, and the nominal discrepancy AU_SD_N = AU_YEN - AU_GVAN - AU_TLS_N (and AU_SDN_S) take the
+% opposite sign on history (the income account still closes: AU_GDPI_N carries tlsn). AU_TAU_GST_GAP is built by prices.m (PILOT 7c, before both passes of this file, finite from the first quarter) and is a FRACTION.
+gst_f2 = g('AU_TAU_GST_GAP'); assert(all(isfinite(gst_f2(isfinite(xr)))), 'build_sector_layer ROW AU2.F2: AU_TAU_GST_GAP is not finite wherever AU_XR_TLS is -- prices.m (PILOT 7c) must run before this file');
+tlsn = xr .* ((tw.cnr*(1 - crs) + tw.crent*crs).*EN(:, 1) + tw.ibx*EN(:, 2) + tw.ih*EN(:, 3) + tw.gc*EN(:, 4) + tw.gi*EN(:, 5) + tw.x*EN(:, 6) + tw.inv*ivl .* (yen ./ ygdp)) + gst_f2 .* EN(:, 1);   % ROW AU2.F2: + the GST gap on nominal consumption, as the identity
 dbase.AU_TLS_N = dseries(tlsn, d0, 'AU_TLS_N'); dbase.AU_SD_N = dseries(yen - gvan - tlsn, d0, 'AU_SD_N');
 % ROW IOC2 (R397, register §1.-1101): on history the share IS the data discrepancy, so AU_VN_NM's residual form returns the data and the margin is 0.
 dbase.AU_SDN_S = dseries((yen - gvan - tlsn) ./ yen, d0, 'AU_SDN_S'); dbase.AU_VN_NM_H = dseries(VN(:, 2), d0, 'AU_VN_NM_H'); dbase.AU_MARGIN_NM = dseries(zeros(size(yen)), d0, 'AU_MARGIN_NM');

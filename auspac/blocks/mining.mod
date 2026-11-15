@@ -240,8 +240,12 @@ var_model(model_name = esat_mining, structural,
           eqtags = ['AU_IB_M_O', 'AU_PCOM_GAP', 'AU_PCOM_BAR', 'AU_DPCOM', 'AU_S_GAP_BM']);   // R369: + the belief exchange rate
 
 // kind = dl is DECLARED, never inferred (§1.-46).
+// ROW AU2.G2 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): the growth-neutrality term multiplies the TREND part of the target only. It was diff(AU_IB_M_O(-1)), the whole target, whose changes are mostly A$ commodity-price
+// and exchange-rate moves the minted expectation already forecasts: after a step x in the target R0 added 0.2437*x next quarter [superseded 2026-11-15, row AU2.G2] against MCE's 0.03*x.
+// AU_ELS_L is the target's trend part (the target reads au_ibm_leff*AU_ELS_L, au_ibm_leff = 1 IMPOSED above and asserted in mining.m); it is varexo in THIS block and endogenous in the joint.
+// The form is diff(<one variable>(-1)) so build_joint_mce.m (row 4b-M5) still reads the host's trend half off the generated term; there it pins the terminal expectation to AU_ELS_L's drift.
 pac_model(auxiliary_model_name = esat_mining, discount = au_beta_discount_mining,
-          model_name = pac_mining, kind = dl, growth = diff(AU_IB_M_O(-1)));
+          model_name = pac_mining, kind = dl, growth = diff(AU_ELS_L(-1)));
 
 model;
 

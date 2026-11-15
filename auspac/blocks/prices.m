@@ -61,7 +61,7 @@ port_host = struct( ...
 port_new = struct( ...
     'au_pq_ygap_sr', 0.09 / pprod('w_qn_nm'), ...     % ROW DH4.3 (register 1.-673): FR-BDF wp736 Table 4.4.3 beta2 = 0.09 on the AGGREGATE gap, CALIBRATED (production's b2_pQ is wrong-signed and insignificant; AUSPAC's price speeds are unidentified); /w_qn_nm = aggregate -> AUSPAC's share-weighted non-mining gap; NO /100 (FR-BDF is log-fraction on both sides)
     'au_pq_uck_sr',  pprod('gamma_uck_nm') / 100, ...                 % percent/q -> fraction
-    'au_pq_rer',     pprod('theta_rer'));                             % ROW 2.1: 1:1, the /100 is INSIDE the fold AU_RER_PQ_GAP
+    'au_pq_rer',     pprod('theta_rer')*port_host.au_ecm_pac_pq/pprod('b0_pQ'));   % ROW AU2.B1 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): the reference's LONG-RUN loading theta_rer kept at the imposed speed, x (imposed speed au_ecm_pac_pq / the reference speed b0_pQ), the rule of row CO4 = 0.0013; the /100 is INSIDE the fold AU_RER_PQ_GAP. [superseded 2026-11-15, row AU2.B1] pprod('theta_rer'), 1:1 = 0.0067, which with the speed at 0.05 (row WP3) was 5.3 times the reference's long-run effect
 
 % ---- PQ1: production's pi_c law (au_pac.mod:3063), READ and never typed. All five are 1:1 --
 % every term of that equation is PERCENT in production and every term of AUSPAC's AU_CPI is
@@ -137,17 +137,20 @@ set_param_value('au_pq_hat_w',   pprod('a_pQ_w'));
 %   au_tau_gst_y   alpha_tau on AU_Y_GAP. Production's yhat_au is FRACTION (au_pac.mod:3345)
 %                  and AU_Y_GAP is FRACTION (build_dbase.m:663) -- the SAME call
 %                  consumption.m:198 makes for the sibling tau_PAYG_gap.
-set_param_value('au_pq_hat_gst',  pprod('a_pQ_GST'));
+% ⭐ ROW AU2.F6 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): au_pq_hat_gst, the belief companion's loading of the market price's target on the GST gap, is IMPOSED 0. A value-added price at BASIC prices carries no GST, and the ported
+% a_pQ_GST = 0.05 [superseded 2026-11-15, row AU2.F6] read a FRACTION-class gap (AU_TAU_GST_GAP, row FC3) in a PERCENT-class law (AU_PQ_HAT is percent, no x100 bridge). Set HERE, before the history of AU_PQ_HAT
+% below (agst_pqh) is built, so the history is the law the joint carries. The gap itself, its persistence au_tau_gst_rho and the consumer-price leg au_pc_gst*100*AU_TAU_GST_GAP (row FC3) are not touched.
+set_param_value('au_pq_hat_gst',  0);
 set_param_value('au_tau_gst_rho', pprod('rho_tau_GST'));
 % ⭐ ROW FC2 (2026-11-14; research/model_build/programmes/close_out_2026-11-13/evidence/fc_t0.txt): au_tau_gst_y, the GST gap's cyclical loading on AU_Y_GAP, is IMPOSED 0. It was the income-tax law's alpha_tau (0.05),
 % never estimated for this gap: on the GST gap's own data (data/tax_rates_q.csv) the estimate is -0.016 (t -1.2) and the ported 0.05 is rejected (t -4.9), so the budget booked cyclical GST revenue no private
 % account paid. [superseded 2026-11-14, row FC2] set_param_value('au_tau_gst_y', pprod('alpha_tau')). The history recursion below (ay_gst) and its residual res_pq_taugst read the model value, so law = history.
 % The belief-companion loading au_pq_hat_gst, the persistence au_tau_gst_rho and alpha_tau itself (the income-tax gap) are unchanged.
 set_param_value('au_tau_gst_y',   0);
-assert(abs(pval('au_pq_hat_gst') - pprod('a_pQ_GST')) < 1e-15 ...
+assert(pval('au_pq_hat_gst') == 0 ...   % ROW AU2.F6: imposed 0; [superseded 2026-11-15] abs(pval('au_pq_hat_gst') - pprod('a_pQ_GST')) < 1e-15
     && abs(pval('au_tau_gst_rho') - pprod('rho_tau_GST')) < 1e-15 ...
     && pval('au_tau_gst_y') == 0, ...
-    'M6 S7D / ROW FC2: the tau_GST port did not take (au_tau_gst_y must be the imposed 0)');
+    'M6 S7D / ROW FC2 / ROW AU2.F6: the tau_GST port did not take (au_tau_gst_y and au_pq_hat_gst must be the imposed 0)');
 % ⚠ THE /w_qn_nm IS DELIBERATELY GONE from au_pq_hat_y and its absence is the port. Production's
 % COMPANION writes a_pQ_y*yhat_nm RAW (aux_pQ_nm.mod:212); the /w_qn_nm belongs to the LIVE form's
 % yhat_nm_dem, which is ALREADY share-scaled (au_pac.mod:3156), so dividing UN-scales it rather
@@ -226,7 +229,7 @@ gst_std = std(dbase.AU_TAU_GST_GAP.data(isfinite(dbase.AU_TAU_GST_GAP.data)));
 
 rho_pqh = pprod('rho_pQ_aux'); ay_pqh = pprod('a_pQ_y');  ai_pqh = pprod('a_pQ_i');
 api_pqh = pprod('a_pQ_pi');    au_pqh = pprod('a_pQ_u')/100; aw_pqh = pprod('a_pQ_w');
-agst_pqh = pprod('a_pQ_GST');
+agst_pqh = pval('au_pq_hat_gst');   % ROW AU2.F6: the model value (imposed 0), so the companion history is the law the joint carries. [superseded 2026-11-15, row AU2.F6] pprod('a_pQ_GST') = 0.05
 % ⭑⭑⭑ M5 STEP E: THE FORCING IS AU_YHAT_NM, matching the equation, which now reads
 % production's own yhat_nm. ⛔ §6 trap 2 -- the equation and the history must agree, and it
 % broke WALL 1 at both of the last two steps. A history left on AU_Y_GAP would be a series
@@ -556,7 +559,7 @@ dbase.AU_P_QNM_L     = dseries(pqnml,   dbase.dates(1), 'AU_P_QNM_L');
 % ⭑⭑⭑ LADDER ROW 2.1 [RER] -- THE theta_rer FOLD's HISTORY (PREREG_PHASE_C0_THETA_RER.md §1,
 % lifted verbatim; built and reverted ALONE at C0A, §1.-263, lands here WITH the composite).
 % Both inputs PERCENT, the host is FRACTION: the /100 is the one visible bridge and it is INSIDE
-% the fold, so au_pq_rer = theta_rer carries 1:1. ⛔ TRAP 17: above every dyn_ols / NLS call.
+% the fold, so au_pq_rer carries theta_rer's long-run loading with no further bridge: ROW AU2.B1 (2026-11-15) scales it by the imposed speed over the reference speed, au_pq_rer = theta_rer x au_ecm_pac_pq / b0_pQ [superseded 2026-11-15, row AU2.B1: au_pq_rer = theta_rer 1:1 = 0.0067]. ⛔ TRAP 17: above every dyn_ols / NLS call.
 rerg = (pcmA - pqcyc)/100;
 dbase.AU_RER_PQ_GAP = dseries(rerg, dbase.dates(1), 'AU_RER_PQ_GAP');
 % ⭐ ROW RE (R433, register §1.-1165): the price law reads AU_RER_PQ_EQ = AU_RER_PQ_GAP - (AU_S_BAR - AU_S_BAR_REF)/100. The reference equals
@@ -575,11 +578,14 @@ assert(max(abs(chk_r1(isfinite(chk_r1)))) < 1e-12, 'prices ROW 2.1 (CR-1): AU_RE
 % ⭐ CONTROL CR-2 -- the gap MOVES and its contribution is reported in the host's own units.
 rerg_fin = rerg(isfinite(rerg));
 rer_rng  = max(rerg_fin) - min(rerg_fin);
-rer_contrib = pprod('theta_rer')*rer_rng;
+rer_contrib = port_new.au_pq_rer*rer_rng;   % ROW AU2.B1: the leg's loading is the scaled one (port_new; the .mod placeholder is only set to it at the apply loop below)
 assert(rer_rng > 1e-8, 'prices ROW 2.1 (CR-2): AU_RER_PQ_GAP does not move (range %.3e) -- the leg is inert', rer_rng);
 % ⭐ CONTROL CR-3 (inverse class, trap 11) -- theta_rer is NON-ZERO in production.
 assert(pprod('theta_rer') ~= 0, ...
     'prices ROW 2.1 (CR-3): production''s theta_rer is ZERO -- the leg is a structural zero and should be written OUT');
+% ⭐ CONTROL AU2.B1-C1 (ROW AU2.B1, 2026-11-15) -- the loading is the reference's long-run loading at the imposed speed, theta_rer x au_ecm_pac_pq / b0_pQ = 0.0067*0.05/0.2577 = 0.0013, and it is not zero.
+assert(port_new.au_pq_rer ~= 0 && abs(port_new.au_pq_rer - pprod('theta_rer')*port_host.au_ecm_pac_pq/pprod('b0_pQ')) < 1e-15 && abs(port_new.au_pq_rer - 0.0013) < 1e-6, ...
+    'prices ROW AU2.B1: au_pq_rer = %.10f, want theta_rer x au_ecm_pac_pq / b0_pQ = 0.0013 (0.0067 x 0.05 / 0.2577)', port_new.au_pq_rer);
 % ⭐ CONTROL CR-4 -- the Check D hazard, tested in THIS block's live list: au_pq_rer is in a
 % SUBSTRING relation with NO compiled parameter (both directions), and production's theta_rer
 % and theta_rer_com are DISTINCT values (so the two AUSPAC names must map to two objects).
@@ -1822,7 +1828,7 @@ end
 fprintf('prices ROW SP.H2c: consumption deflator on DATA -- residual (data part) mean %+.3f sd %.3f %%/q\n', mean(h2c_res_c(finag)), std(h2c_res_c(finag)));
 picore = pic - pcleg;                                % R381: core = the deflator less its energy/food legs; :3314, pi_c + eps_pi with eps_pi = 0
 piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
-       + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data) + ag_core_w*picore;
+       + port_ag.au_cpi_w_rent*(Tq + dbase.AU_PITAR_DEV.data + dbase.AU_PI_Q_DW.data) + ag_core_w*picore;   % ROW AU2.B4: the rent leg adds the target path (Tq = au_piss_au, AU_PITAR_DEV zero on history), as prices.mod's AU_PI_AU_RENT; [superseded 2026-11-15] Bq + AU_PI_Q_DW
 
 dbase.AU_PI_C           = dseries(pic,    dbase.dates(1), 'AU_PI_C');
 dbase.AU_PI_AU_CORE     = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE');
@@ -1830,9 +1836,10 @@ dbase.AU_PI_AU          = dseries(piau,   dbase.dates(1), 'AU_PI_AU');
 dbase.res_AU_PI_C       = dseries(zeros(size(pic)), dbase.dates(1), 'res_AU_PI_C');
 % ⭐ ROW SP.DN6 (R349, register §1.-1038; PREREG_SP_D.md): THE CORE AND RENT LEGS OF THE CPI AGGREGATE ON CPI COMPONENT DATA (AUSPAC_DN6_CPI=0 restores the record, control C0).
 %   rent = 100*dlog ABS CPI Rents (30014; data/build_cpi_rents_q.py), core = CORE_IMPL = (100*dlog AU_PQ - w_food*FOOD - w_en*EN - w_rent*RENTS)/w_core -- the CPI excluding the model's three legs
-%   at the model's weights, so the aggregation identity holds on data (res_AU_PQ_C == 0). res_AU_PI_AU_CORE = CORE_IMPL - AU_PI_C; res_AU_PI_AU_RENT = rents - (AU_PIBAR + AU_PI_Q_DW).
+%   at the model's weights, so the aggregation identity holds on data (res_AU_PQ_C == 0). res_AU_PI_AU_CORE = CORE_IMPL - AU_PI_C; res_AU_PI_AU_RENT = rents - (au_piss_au + AU_PITAR_DEV + AU_PI_Q_DW) (ROW AU2.B4, 2026-11-15; [superseded] rents - (AU_PIBAR + AU_PI_Q_DW)).
 %   [superseded 2026-10-27, row SP.DN6] core = AU_PI_C with res_AU_PI_AU_CORE == 0 and the rent leg = the dwellings VA deflator (above). CORE_IMPL is original (not SA) and fixed-weight; disclosed.
 dn6_res_core = zeros(size(pic)); dn6_res_rent = zeros(size(pic)); dn6_m = false(size(pic));
+dn6_tar = Tq + dbase.AU_PITAR_DEV.data;   % ROW AU2.B4 (2026-11-15): the target path on history (the rent equation's own anchor, au_piss_au + AU_PITAR_DEV; zero deviation on history), defined OUTSIDE the AUSPAC_DN6_CPI switch because the record path below reads it too
 if ~strcmp(getenv('AUSPAC_DN6_CPI'), '0')
     dn6_T = auspac_cut(readtable(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'data', 'abs_cpi_rents_q.csv'), 'TextType', 'string'), 'abs_cpi_rents_q.csv');
     dn6_k = str2double(extractBefore(dn6_T.date, 'Q'))*4 + str2double(extractAfter(dn6_T.date, 'Q')) - 1;
@@ -1842,17 +1849,17 @@ if ~strcmp(getenv('AUSPAC_DN6_CPI'), '0')
     dn6_m = isfinite(dn6_core) & isfinite(dn6_r) & isfinite(pic) & isfinite(Bq) & isfinite(dbase.AU_PI_Q_DW.data);
     assert(nnz(dn6_m) > auspac_min_obs(100), 'prices ROW SP.DN6: the CPI core/rent overlay covers only %d quarters', nnz(dn6_m));
     dn6_res_core(dn6_m) = dn6_core(dn6_m) - (pic(dn6_m) - pcleg(dn6_m));   % R381: the core identity is AU_PI_C - legs + res
-    dn6_res_rent(dn6_m) = dn6_r(dn6_m) - (Bq(dn6_m) + dbase.AU_PI_Q_DW.data(dn6_m));
+    dn6_res_rent(dn6_m) = dn6_r(dn6_m) - (dn6_tar(dn6_m) + dbase.AU_PI_Q_DW.data(dn6_m));   % ROW AU2.B4: the mask keeps isfinite(Bq), so no estimation or launch sample moves; [superseded 2026-11-15] Bq(dn6_m) + AU_PI_Q_DW
     picore = pic - pcleg + dn6_res_core;
     piau   = port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
-           + port_ag.au_cpi_w_rent*(Bq + dbase.AU_PI_Q_DW.data + dn6_res_rent) + ag_core_w*picore;
+           + port_ag.au_cpi_w_rent*(dn6_tar + dbase.AU_PI_Q_DW.data + dn6_res_rent) + ag_core_w*picore;   % ROW AU2.B4: the target path; with the residual on, this is the rents data wherever dn6_m holds
     dbase.AU_PI_AU_CORE = dseries(picore, dbase.dates(1), 'AU_PI_AU_CORE'); dbase.AU_PI_AU = dseries(piau, dbase.dates(1), 'AU_PI_AU');
     dn6_i95 = find(dbase.dates == dates('1995Q1'), 1); dn6_s = dn6_res_core(dn6_i95:end); dn6_s = dn6_s(dn6_m(dn6_i95:end));
     fprintf('prices ROW SP.DN6: CPI core/rent legs on DATA over %d quarters -- res_AU_PI_AU_CORE 1995Q1+ mean %+.4f sd %.4f (B1: sd 0.441 +/- 0.01); res_AU_PI_AU_RENT mean %+.4f sd %.4f; rents launch %+.3f, core launch %+.3f %%/q\n', ...
         nnz(dn6_m), mean(dn6_s), std(dn6_s), mean(dn6_res_rent(dn6_m)), std(dn6_res_rent(dn6_m)), dn6_r(find(dn6_m, 1, 'last')), picore(find(dn6_m, 1, 'last')));
 end
 dbase.res_AU_PI_AU_CORE = dseries(dn6_res_core, dbase.dates(1), 'res_AU_PI_AU_CORE');   % ROW SP.DN6: the data gap ([superseded 2026-10-27] zeros)
-dbase.AU_PI_AU_RENT     = dseries(Bq + dbase.AU_PI_Q_DW.data + dn6_res_rent, dbase.dates(1), 'AU_PI_AU_RENT');
+dbase.AU_PI_AU_RENT     = dseries(dn6_tar + dbase.AU_PI_Q_DW.data + dn6_res_rent, dbase.dates(1), 'AU_PI_AU_RENT');   % ROW AU2.B4: the target path, as prices.mod's AU_PI_AU_RENT
 dbase.res_AU_PI_AU_RENT = dseries(dn6_res_rent, dbase.dates(1), 'res_AU_PI_AU_RENT');
 % ⭑⭑⭑ LADDER ROW 2.3a -- production's p_C_level (au_pac.mod:2297) on STAGE 3a's AU_PI_C, built HERE
 % because pic exists only from this point. LAUNCH-ZERO at AU_PI_C's first finite quarter (no ECM
@@ -2007,8 +2014,8 @@ assert(isempty(ag1) || max(abs(ag1)) < 1e-10, ...
 ag2 = picore - (pic - pcleg) - dn6_res_core; ag2 = ag2(isfinite(ag2));   % R381: AU_PI_AU_CORE = AU_PI_C - legs + res   % ROW SP.DN6: AU_PI_AU_CORE = AU_PI_C + res_AU_PI_AU_CORE ([superseded 2026-10-27] picore - pic)
 assert(isempty(ag2) || max(abs(ag2)) < 1e-12, 'prices STAGE 3a (AG-C2): AU_PI_AU_CORE ~= AU_PI_C');
 ag3 = piau - (port_ag.au_cpi_w_food*pifd + port_ag.au_cpi_w_en*pien ...
-      + port_ag.au_cpi_w_rent*dbase.AU_PI_AU_RENT.data + ag_core_w*picore);   % ROW SP.DN6: the rent term is AU_PI_AU_RENT = AU_PIBAR + AU_PI_Q_DW + res_AU_PI_AU_RENT
-ag3r = dbase.AU_PI_AU_RENT.data - (Bq + dbase.AU_PI_Q_DW.data + dbase.res_AU_PI_AU_RENT.data); ag3r = ag3r(isfinite(ag3r));
+      + port_ag.au_cpi_w_rent*dbase.AU_PI_AU_RENT.data + ag_core_w*picore);   % ROW SP.DN6: the rent term is AU_PI_AU_RENT = au_piss_au + AU_PITAR_DEV + AU_PI_Q_DW + res_AU_PI_AU_RENT (ROW AU2.B4; [superseded 2026-11-15] AU_PIBAR + AU_PI_Q_DW)
+ag3r = dbase.AU_PI_AU_RENT.data - (Tq + dbase.AU_PITAR_DEV.data + dbase.AU_PI_Q_DW.data + dbase.res_AU_PI_AU_RENT.data); ag3r = ag3r(isfinite(ag3r));   % ROW AU2.B4: the equation's own right-hand side; [superseded 2026-11-15] Bq + AU_PI_Q_DW + res
 assert(isempty(ag3r) || max(abs(ag3r)) < 1e-12, 'prices ROW SP.DN6 (AG-C3b): AU_PI_AU_RENT does not satisfy its own identity (max %.3e)', max(abs(ag3r)));
 ag3 = ag3(isfinite(ag3));
 assert(isempty(ag3) || max(abs(ag3)) < 1e-12, ...
@@ -2325,7 +2332,7 @@ port_ok = abs(pval('au_ecm_pac_pq') - port_host.au_ecm_pac_pq) < 1e-12 ...   % R
        && abs(pval('au_pq_ulc_sr')  - port_host.au_pq_ulc_sr) < 1e-12 ...
        && abs(pval('au_pq_ygap_sr') - port_new.au_pq_ygap_sr) < 1e-15 ...
        && abs(pval('au_pq_uck_sr')  - port_new.au_pq_uck_sr)  < 1e-15 ...
-       && abs(pval('au_pq_rer')     - pprod('theta_rer'))       < 1e-15;
+       && abs(pval('au_pq_rer')     - port_new.au_pq_rer)       < 1e-15;   % ROW AU2.B1: the scaled loading; [superseded 2026-11-15] pprod('theta_rer')
 
 try
     pac.print('pac_pq', 'AU_PRICE_PAC');
@@ -2626,7 +2633,7 @@ fprintf(fid, '  %-24s = %+.12f <- 0.09/w_qn_nm (ROW DH4.3: FR-BDF beta2, CALIBRA
         'au_pq_ygap_sr', pval('au_pq_ygap_sr'));
 fprintf(fid, '  %-24s = %+.12f <- gamma_uck_nm/100    (NEW leg)\n', ...
         'au_pq_uck_sr', pval('au_pq_uck_sr'));
-fprintf(fid, '  %-24s = %+.12f <- theta_rer (1:1; ladder row 2.1, the /100 is inside AU_RER_PQ_GAP)\n', ...
+fprintf(fid, '  %-24s = %+.12f <- theta_rer x (imposed speed 0.05 / the reference speed b0_pQ): the reference''s long-run loading kept (ROW AU2.B1, the rule of row CO4)\n', ...
         'au_pq_rer', pval('au_pq_rer'));
 fprintf(fid, '  PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-pq) : %s\n', string(port_ok));
 fprintf(fid, 'THE LIVE HOST. Rule P55 ports production''s speeds and cost legs under the\n');
@@ -2696,7 +2703,7 @@ fprintf(fid, 'production model except where noted:\n');
 for nm = {'au_pq_hat_rho','au_pq_hat_y','au_pq_hat_i','au_pq_hat_pi','au_pq_hat_u','au_pq_hat_w'}
     fprintf(fid, '  %-24s = %+.10f   PORTED from aux_pQ_nm.mod:212 via model_object.json\n', nm{1}, pval(nm{1}));
 end
-fprintf(fid, '  %-24s = %+.10f   PORTED a_pQ_GST — M6 S7D, the LAST loading of this vector\n', ...
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (ROW AU2.F6: a value-added price at basic prices carries no GST; the ported 0.05 read a fraction-class gap in a percent-class law)\n', ...
         'au_pq_hat_gst', pval('au_pq_hat_gst'));
 fprintf(fid, '  %-24s = %+.10f   PORTED rho_tau_GST (aux_pQ_nm.mod:208 = au_pac.mod:3345)\n', ...
         'au_tau_gst_rho', pval('au_tau_gst_rho'));
@@ -3262,6 +3269,8 @@ for k24 = 1:numel(c24_w)
 end
 fprintf(fid, '  CR-1 fold residual-free PASS; CR-2 AU_RER_PQ_GAP range %.4f, contribution au_pq_rer*range = %.4e /q (NOT inert)\n', rer_rng, rer_contrib);
 fprintf(fid, '  CR-3 theta_rer = %.4f nonzero PASS; CR-4 au_pq_rer substring-free in this block, theta_rer_com = %.4f distinct PASS\n', pprod('theta_rer'), pprod('theta_rer_com'));
+fprintf(fid, '  ROW AU2.B1 (2026-11-15): au_pq_rer = theta_rer %.4f x au_ecm_pac_pq %.4f / b0_pQ %.4f = %.10f; its long-run effect au_pq_rer/au_ecm_pac_pq = %.4f equals the reference''s theta_rer/b0_pQ = %.4f. NOT estimated here: no regression in this block reads AU_RER_PQ_EQ or AU_RER_PQ_GAP, and the conditional NLS holds the loading fixed.\n', ...
+        pprod('theta_rer'), port_host.au_ecm_pac_pq, pprod('b0_pQ'), port_new.au_pq_rer, port_new.au_pq_rer/port_host.au_ecm_pac_pq, pprod('theta_rer')/pprod('b0_pQ'));
 fprintf(fid, '  ⛔ NOT IN SCOPE, DISCLOSED: AU_PI_C / AU_CPI still read the COMPOSITE where production''s pi_c reads pi_m_ne\n');
 fprintf(fid, '  (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).\n');
 

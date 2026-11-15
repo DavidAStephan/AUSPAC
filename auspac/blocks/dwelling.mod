@@ -309,7 +309,9 @@ pac_target_info(pac_ih);
   // companion rule of :331-336; production's a_ih_hd lives in the TARGET law, a different object.
   component AU_IH_HAT;
     auxname pe_ih_hat;
-    kind ll;
+    kind dl;   // ROW AU2.G1 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): was ll (the row DB1.4 defect, business_inv.mod:223, never extended to dwellings). The ll form loaded the hat's LEVEL into the expectation
+               // with the sign of the error correction: own-state h +0.0074313 where dl gives -0.0425687 [superseded 2026-11-15, row AU2.G1]. dl mints the forecast of the hat's future CHANGES
+               // (BDT A.74); the EC on the full target keeps its level pull (§1.-74).
 
 end;
 

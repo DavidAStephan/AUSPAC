@@ -1,0 +1,19 @@
+5a6
+> 	AU_HYDEEP
+460a462
+> 	au_hy_on
+2049a2052
+> 	X_AU_HYREF
+2287c2290
+< au_ga_theta = 1.2;   // REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA2: re-calibrated on row FC1's closure
+---
+> au_ga_theta = 1.0;   // REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA3: re-calibrated on the model of batches AU2 and A1 [superseded] 1.2 (ROW GA2)
+2296a2300
+> au_hy_on = 1;   // ROW A1: the household income ratio is taken from household potential, the object the target adds back (FR-BDF form), gap form (auspac_baseline sets 0 for one no-shock pass)
+2335c2339,2342
+< 	AU_YH_RATIO =  (1-au_cty_on)*(res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)+a_yh_y*AU_Y_GAP(-1))+au_cty_on*(AU_YH_DIS_REP-X_AU_YHREF);
+---
+> 	AU_YH_RATIO =  (1-au_cty_on)*(res_AU_YH_RATIO+a_yh_u*AU_U_GAP(-1)/100+rho_yh_aux*AU_YH_RATIO(-1)+a_yh_y*AU_Y_GAP(-1))+au_cty_on*(AU_YH_DIS_REP-X_AU_YHREF-au_hy_on*AU_HYDEEP);
+> 
+> 	[blockname='',name='AU_HYDEEP']
+> 	AU_HYDEEP =  log(AU_HH_YPOT)-AU_ELS_L-X_AU_HYREF;

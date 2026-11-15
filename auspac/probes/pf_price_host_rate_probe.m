@@ -123,8 +123,10 @@ end
 % missed the mining host's `pac_mining_pac_growth_neutrality_correction` (no `_component1_`); the
 % compiled model carries SIX, one per host, and AU_IB_M's names its own target AU_IB_M_O. The
 % control tests what the prereg meant -- every host carries one -- with the measured count.]
-okC1 = (nGN == S.binfo.n_hosts) && strcmp(trend{find(strcmp(S.binfo.hosts,'AU_IB_M'),1)}, S.binfo.target{find(strcmp(S.binfo.hosts,'AU_IB_M'),1)});
-frep('  A-C1 GN terms parsed: %d of %d hosts (must be every host; the prereg said 5 -- a grep slip, see the source), AU_IB_M -> its own target : %s\n', nGN, S.binfo.n_hosts, string(okC1));
+% [ROW AU2.G2, 2026-11-15, register 1.-1177: the mining host's GN term reads diff(AU_ELS_L(-1)), the trend part of its target, where it read the
+% whole target AU_IB_M_O; the control now asserts THAT, and the host's trend half below is AU_ELS_L.]
+okC1 = (nGN == S.binfo.n_hosts) && strcmp(trend{find(strcmp(S.binfo.hosts,'AU_IB_M'),1)}, 'AU_ELS_L');
+frep('  A-C1 GN terms parsed: %d of %d hosts (must be every host; the prereg said 5 -- a grep slip, see the source), AU_IB_M -> AU_ELS_L (row AU2.G2; its own target before) : %s\n', nGN, S.binfo.n_hosts, string(okC1));
 allctrl = allctrl && okC1;
 frep('  wall WIDTH (0.45*au_pi_ss/100, unchanged) = %.4e ; gR = %.4e (AU_ELS_L) ; gN = %.4e ; gP = au_pi_ss/100 = %.4e\n', WALL, gR0, gN0, gP);
 frep('  %-10s %-14s %-11s %-11s %-11s %-9s %-9s %-11s %-11s %-11s %s\n', 'host', 'trend half', 'gObs', 'gTrend', 'gap-drift', '|d|/wall', 'p(typed)', 'PE* pinned', 'PE* own', 'mis-pin %', 'four-window TARGET | TREND (spread)');

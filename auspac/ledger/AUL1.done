@@ -1,0 +1,48 @@
+LIGHT AUL1 START 2026-11-15 12:09:16 | joint before 634281e35e8f | record table copied
+L1 pilot PASS -- joint 9bb1eb6492e2616ef4e4683ee4c41467ebfd2714 (5 min)
+L2 model_facts: FRESH  mod_sha1=9bb1eb6492e2616ef4e4683ee4c41467ebfd2714  generated=2026-11-15T12:15:15  head=6a1e1c4
+L3 CHECK RC: PASS -- calibration fresh (model md5 e55b69aebd3f = mod_sha1 9bb1eb6492e2, 2026-11-15 12:19:35): YUP -0.0423084040588, NADD -0.000429949633032; terminal AU_Y_GAP -0.000737 %, AU_U_GAP +0.001 (36 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 8.255e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.168e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  16 /  40 banded scored ( 40.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 16 standing, 1 regained)
+L5   SIGN   eps_c          govt_investment_pct            HY    -0.0178 ->   +0.0167  (+0.0345)
+L5   SIGN   eps_c          real_exchange_rate_pct         HY    -0.1290 ->   +0.1286  (+0.2576)
+L5   SIGN   eps_eff_bar    i10y_ann_pp                    HY    -0.0240 ->   +0.0196  (+0.0436)
+L5   SIGN   eps_s          consumption_pct                R0    +0.1385 ->   -0.1582  (-0.2967)
+L5   MOVE   eps_s          business_investment_pct        R0    -1.2386 ->   -0.9009  (+0.3377)
+L5   MOVE   eps_s          business_investment_pct        HY    -1.2110 ->   -0.8847  (+0.3263)
+L5   MOVE   eps_s          business_investment_pct        MCE   -0.6928 ->   -0.8943  (-0.2015)
+L5   MOVE   eps_i          dwelling_investment_pct        R0    -0.4804 ->   -0.3526  (+0.1278)
+L5   MOVE   eps_i          dwelling_investment_pct        HY    -0.4773 ->   -0.3504  (+0.1269)
+L5   MOVE   eps_s          cpi_inflation_yy_pp            R0    -0.8141 ->   -0.6894  (+0.1247)
+L5   MOVE   eps_s          cpi_inflation_yy_pp            HY    -0.7948 ->   -0.6740  (+0.1208)
+L5   MOVE   eps_tot_perm   consumption_pct                R0    +0.6548 ->   +0.5449  (-0.1099)
+L5   MOVE   eps_s          cpi_inflation_yy_pp            MCE   -0.8187 ->   -0.7121  (+0.1066)
+L5   MOVE   eps_pibar_au   dwelling_investment_pct        R0    -0.1594 ->   -0.0657  (+0.0937)
+L5   MOVE   eps_tot_perm   consumption_pct                HY    +0.6078 ->   +0.5177  (-0.0901)
+L5   MOVE   eps_pibar_au   dwelling_investment_pct        HY    -0.1461 ->   -0.0571  (+0.0890)
+L5   MOVE   eps_s          dwelling_investment_pct        R0    +0.3515 ->   +0.2673  (-0.0842)
+L5   MOVE   eps_s          dwelling_investment_pct        HY    +0.3253 ->   +0.2504  (-0.0749)
+L5   MOVE   eps_tot_perm   consumption_pct                MCE   +0.5803 ->   +0.5119  (-0.0684)
+L5   MOVE   eps_g          consumption_pct                HY    -0.4901 ->   -0.5531  (-0.0630)
+L5   MOVE   eps_g          consumption_pct                MCE   -0.3372 ->   -0.3992  (-0.0620)
+L5   MOVE   eps_g          consumption_pct                R0    -0.5149 ->   -0.5750  (-0.0601)
+L5   MOVE   eps_s          policy_rate_ann_pp             R0    -0.4908 ->   -0.4333  (+0.0575)
+L5   MOVE   eps_s          policy_rate_ann_pp             HY    -0.4682 ->   -0.4152  (+0.0530)
+L5   MOVE   eps_pibar_au   consumption_pct                R0    +0.3556 ->   +0.3133  (-0.0423)
+L5   MOVE   eps_pibar_au   real_exchange_rate_pct         MCE   -0.2609 ->   -0.2249  (+0.0360)
+L5   MOVE   eps_ustarB     imports_pct                    R0    +0.2902 ->   +0.3219  (+0.0317)
+L5   MOVE   eps_ustarB     imports_pct                    HY    +0.2750 ->   +0.3056  (+0.0306)
+L5   MOVE   eps_pibar_au   cpi_inflation_yy_pp            MCE   +0.1002 ->   +0.0724  (-0.0278)
+L5   ... 26 more MOVE rows
+L5 CLASS DIFF3: 4 sign, 51 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 9bb1eb6492e2 | 71 min
+BATTERY KEY 7c7e4062f75c037704e51c242f46bd35fab1e817 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/AUL1.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep
