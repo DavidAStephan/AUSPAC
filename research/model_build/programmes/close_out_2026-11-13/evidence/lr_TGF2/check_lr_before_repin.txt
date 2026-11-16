@@ -1,0 +1,48 @@
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [11-16 05:48] auspac/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 1 FAIL | MCE 1 FAIL | HY PASS
+  LR2  R0 1 FAIL | MCE 2 FAIL | HY PASS
+  LR3  R0 5 FAIL | MCE 1 FAIL | HY 7 FAIL
+  LR4  R0 PASS | MCE PASS | HY PASS
+  1119 wall row(s) scored; 18 failing (incl. unsolved arms / absent objects); 92 MOVING (R70 settled leg); 443 HDEP pass(es) disclosed
+  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- R0 Y-gap -0.027 / u-gap +0.005 pp / rate -0.008 | MCE Y-gap -0.022 / u-gap +0.007 pp / rate -0.011 | HY Y-gap -0.025 / u-gap +0.004 pp / rate -0.007
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.342 / u-gap -0.039 pp / rate +0.064 | MCE Y-gap +0.287 / u-gap -0.071 pp / rate +0.113 | HY Y-gap +0.324 / u-gap -0.035 pp / rate +0.059
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 89 row(s) -- R0 28 / MCE 27 / HY 34; |d200|/tol median 1.1, max 4.0 (LR3/eps_pibar_au/MCE/AU_KB_NM: +0.3122 -> +0.0895 -> +0.0404)
+  ⛔ NEW FAILURE LR1/eps_pop_bar_B/R0/AU_KB_NM: dev@T +0.9500 vs required +1.0000 (tol 0.0500) HDEP
+  ⛔ NEW FAILURE LR2/eps_part_bar/MCE/AU_KB_NM: dev@T +0.9172 vs required +1.0000 (tol 0.0500) HDEP
+  ⛔ NEW FAILURE LR2/eps_ustar_A/R0/AU_KB_NM: dev@T +0.9867 vs required +1.0383 (tol 0.0500) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/RER: dev@Q100 -0.0083, dev@Q160 -0.0173, dev@T -0.0052 vs tol 0.0100 (0.52x) -- MOVING: |dev@T - dev@T-40| = 0.0120 > tol 0.0100 (dev@T-40 -0.0173)
+  ⛔ NEW FAILURE LR3/eps_ustar_B/HY/AU_RW_L: dev@T +0.0158 vs required +0.0000 (tol 0.0100) HDEP
+  ⛔ NEW FAILURE LR3/eps_ustar_B/HY/real_wage: dev@T +0.0262 vs required +0.0000 (tol 0.0100); MOVING: |dev@T - dev@T-40| = 0.0150 > tol 0.0100 (dev@T-40 +0.0412) HDEP
+  ⛔ NEW FAILURE LR3/eps_ustar_B/R0/real_wage: dev@T +0.0251 vs required +0.0000 (tol 0.0100); MOVING: |dev@T - dev@T-40| = 0.0172 > tol 0.0100 (dev@T-40 +0.0423) HDEP
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +0.9158, pinned +0.9471)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted (dev@T +0.9392, pinned +0.9789)
+  o OPEN-KNOWN LR3/eps_c/HY/AU_NFA_GDP -> programme CO (register §1.-1174, R436 provisional): slow net-foreign-asset cycle after a temporary shock (rows TB, CO2, CO8.E1) and its siblings, up to 5.4x tolerance at Q200 or still moving through it; every R0 row returns by Q400; disclosed (line 73) (dev@T +0.0409, pinned +0.0626)
+  o OPEN-KNOWN LR3/eps_c/R0/AU_NFA_GDP -> programme CO (register §1.-1174, R436 provisional): slow net-foreign-asset cycle after a temporary shock (rows TB, CO2, CO8.E1) and its siblings, up to 5.4x tolerance at Q200 or still moving through it; every R0 row returns by Q400; disclosed (line 73) (dev@T +0.0395, pinned +0.0654)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_X -> row GA (register §1.-1171): slow decay after a temporary shock through the absorption term of the equilibrium real rate, 1.0-1.3x tolerance at Q200 and falling; disclosed (dev@T +0.0041, pinned +0.0202)
+  o OPEN-KNOWN LR3/eps_g/R0/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T +0.0049, pinned +0.0085)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_NFA_GDP -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T +0.0422, pinned +0.1155)
+  o OPEN-KNOWN LR3/eps_pQ_nm/HY/AU_NFA_GDP -> programme CO (register §1.-1174, R436 provisional): slow net-foreign-asset cycle after a temporary shock (rows TB, CO2, CO8.E1) and its siblings, up to 5.4x tolerance at Q200 or still moving through it; every R0 row returns by Q400; disclosed (line 73) (dev@T -0.0315, pinned -0.0884)
+  o OPEN-KNOWN LR3/eps_pQ_nm/R0/AU_NFA_GDP -> programme CO (register §1.-1174, R436 provisional): slow net-foreign-asset cycle after a temporary shock (rows TB, CO2, CO8.E1) and its siblings, up to 5.4x tolerance at Q200 or still moving through it; every R0 row returns by Q400; disclosed (line 73) (dev@T -0.0153, pinned -0.0569)
+  o OPEN-KNOWN LR3/eps_s/HY/AU_NFA_GDP -> programme CO (register §1.-1174, R436 provisional): slow net-foreign-asset cycle after a temporary shock (rows TB, CO2, CO8.E1) and its siblings, up to 5.4x tolerance at Q200 or still moving through it; every R0 row returns by Q400; disclosed (line 73) (dev@T +0.0034, pinned +0.0591)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_RW_L -> programme CO (register §1.-1174, R436 provisional): slow net-foreign-asset cycle after a temporary shock (rows TB, CO2, CO8.E1) and its siblings, up to 5.4x tolerance at Q200 or still moving through it; every R0 row returns by Q400; disclosed (line 73) (dev@T +0.0143, pinned -0.0107)
+  + HEALED (pinned OPEN, now passing): LR2/eps_eff_wdr/R0/AU_RW_L
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/AU_X
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/AU_X
+  + HEALED (pinned OPEN, now passing): LR3/eps_i/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_pQ_nm/HY/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_pQ_nm/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/HY/AU_HH_COR
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/HY/real_wage
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/HY/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/MCE/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/AU_NFA_GDP
+  + HEALED (pinned OPEN, now passing): LR3/eps_ustar_B/R0/RER
+  D0: FAIL (KILL) -- 6 new failure(s)

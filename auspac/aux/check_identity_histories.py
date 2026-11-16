@@ -90,6 +90,23 @@ def parse_mod(path):
         m = re.match(r'^\s*([A-Za-z_]\w*)\s*=\s*(-?[\d.eE+-]+)\s*;\s*(//.*)?$', l)
         if m:
             pv[m.group(1)] = float(m.group(2))
+    # ROW TR (register §1.-1179): a parameter assigned as arithmetic on other parameters (au_tg_res = au_chi_cit_gos + au_chi_roy_vn) was
+    # read as UNKNOWN, so the first residual-free identity reading one (AU_TGAIN) dropped out of evaluation. Resolved here, to a fixed point,
+    # only where every name on the right is already a known parameter and the expression is plain arithmetic.
+    pend = {}
+    for l in lines[pj + 1:]:
+        if l.strip() == 'model;':
+            break
+        m = re.match(r'^\s*([A-Za-z_]\w*)\s*=\s*([^;]+);\s*(//.*)?$', l)
+        if m and m.group(1) in params and m.group(1) not in pv and re.match(r'^[\w\s.+\-*/()]+$', m.group(2)):
+            pend[m.group(1)] = m.group(2)
+    moved = True
+    while moved and pend:
+        moved = False
+        for n, e in list(pend.items()):
+            names = set(re.findall(r'[A-Za-z_]\w*', re.sub(r'\d+\.?\d*[eE][+-]?\d+', '0', e)))
+            if names <= set(pv):
+                pv[n] = float(eval(e, {'__builtins__': {}}, {k: pv[k] for k in names})); del pend[n]; moved = True
 
     mi = lines.index('model;')
     eqs = []; nm = None

@@ -535,3 +535,109 @@ The principal: "Implement the decisions you recommend then continue working on a
   takes a quarter grid (`IV_Q`).
 - Nothing applied to the live tree, nothing committed since 6a1e1c4d3.
 
+
+## Batch TR: built, applied, and the first full battery TGF1 (2026-11-15 night to 2026-11-16)
+
+- The principal, 2026-11-15 about 20:30: "commit and push. then continue working, i am off to sleep. run whatever tests/probes you
+  need. we need to continue working towards a completed, ready to use model, dont pause for review. ill check in in the morning when
+  i wake up". Committed and pushed as 050e77c72. Later work of the night is NOT committed.
+- 20:40 to 21:30, the landing form of rows TR and C2 (`specs/ROW_TR.md`, `tools/apply_TR.py`, `tools/tr_ws_test.sh`): gap form
+  for the target's add-on and for the transfer law's new term; the owners' history and reference path from the same equation.
+  Workspace test `TRC2` (`evidence/tr/TRC2_*`): pilot ALL PASS, 0 of 136 legs moved; joint diff 18 lines, no coefficient
+  re-estimates; no-shock path with the gates on and off 4e-06 (consumption) and 1e-06 (GDP) apart; row GA's control GDP -0.007 % at
+  year 25, so the loading stays at 1.0; panel against the record 0 sign, 16 move, 15 peak-quarter of 403; Check SEC and IOA PASS.
+- 21:33, applied to the live tree (`evidence/tr/live_apply_TR.txt`); the two edited files are byte-identical to the workspace's.
+- 21:34: the laptop was found on battery power (83 %); mains came back before 00:06 (80 %, AC attached).
+- 21:35 to 00:06, full landing battery `TGF1` (`auspac/ledger/TGF1.done`, `evidence/TGF1.out`), joint 651b1b388764 (byte-identical
+  to the workspace joint). Pilot ALL PASS. D1 PASS. D5 PASS: W1, W2, W3a to W3c true (read line by line in
+  `auspac/gates/pf_gates_auspac_report.txt`); W3e open as before, on the price host only (rho 0.998 against the bar 0.99288; its
+  witness 2.8e-03 against the bar 3e-03, 1.6e-03 on the last full battery). D3 PASS (18 standing, 0 regained). D4 PASS.
+  **D2' NOT MET**, as expected: consumption after the permanent 10 % commodity rise +0.956 / +0.837 / +0.910 % (R0 / MCE / HY)
+  against the bar 0.72. **D0 FAIL, 6 new rows** (below). INSIDE 16 / 20 / 18 of 40, the counts of YTL1. Against YTL1's table: 0
+  sign changes; 25 cells move by 0.02 or more, all on the commodity-rise and appreciation arms.
+- **TGF1 ran on a STALE launch calibration** (my error, the one of COF1, stage F above): `run_step_fast.sh` does not recalibrate,
+  the battery's pilot built the new joint, and every later leg printed `rebase_calibration.txt STALE` and held the nominal
+  discrepancy share at its launch value. At COF1 that frame moved permanent-arm class cells by up to 0.006 and long-run rows by up
+  to 0.004. So TGF1 is NOT the record: the battery is re-run on a fresh calibration (`tools/tr_full_chain.sh`, tag TGF2).
+- **The six new D0 rows, and where they come from.** Five are on YTL1 already (the full long-run probe run on YTL1 in the dev
+  workspace, `evidence/lr_YTL1/`), so they entered between COF1 and YTL1 (rows TX1, FC, AU2 and A1, all landed on light batteries,
+  which do not run the long-run probe); batch TR moves each by 0.006 or less. The sixth crossed its tolerance by 0.0002.
+
+| row (tolerance) | COF1 | YTL1 (workspace) | TGF1 | R0 at Q400 (diagnostic) |
+|---|---|---|---|---|
+| population B / R0 / non-mining capital, required +1 (0.05) | +0.960 | +0.951 | +0.950 FAIL | +0.957 PASS |
+| participation / MCE / non-mining capital, required +1 (0.05) | +0.950 | +0.922 FAIL | +0.917 FAIL | MCE itself +0.919 at Q400: SETTLED, a level shortfall (R0 sibling +0.956 PASS) |
+| trend unemployment A / R0 / non-mining capital, required +1.038 (0.05) | +0.999 | +0.988 FAIL | +0.986 FAIL | +0.994 PASS |
+| trend unemployment B / HY / real wage level (0.01) | -0.006 | +0.016 FAIL | +0.016 FAIL | HY itself PASS at Q400 (R0 sibling +0.0005) |
+| trend unemployment B / HY / real wage (0.01) | +0.002 | +0.026 FAIL | +0.026 FAIL | HY itself PASS at Q400 (R0 sibling +0.001) |
+| trend unemployment B / R0 / real wage (0.01) | -0.001 | +0.025 FAIL | +0.025 FAIL | +0.001 PASS |
+
+  The 400-quarter R0 diagnostic (`evidence/lr_TGF1/lr_T400_R0_diagnostic_TGF1.txt`, four arms, dev workspace, a diagnostic and not
+  D0; it too ran on the workspace's stale calibration): every row of the four arms passes. So the rows are slow convergence, not a
+  level trace: capital settles at +0.957, inside the tolerance (the home-only composition of R430), and the real wage after the
+  temporary shock returns. [stated for R0; the MCE and HY rows are read from their R0 siblings unless the forward diagnostic below
+  solves]
+- Check H failed on H3: `AU_TGAIN` was the first residual-free identity to read a parameter assigned as arithmetic on other
+  parameters (`au_tg_res`), which the guard's parser read as unknown. The parser now resolves such assignments; the identity is
+  evaluated on history and holds (291 evaluated; `auspac/aux/check_identity_histories.py`). The owners' identity with depreciation
+  netted out also holds on its history.
+- Check RP (a disclosure ratchet): the non-market price relative to the market price after the commodity rise is -0.35 / -0.27 /
+  -0.33 % at year 50 (-0.24 / -0.20 / -0.22 on YTL1): a larger permanent demand gain. To be re-pinned on the record battery.
+- **The forward 400-quarter diagnostic (00:11 to 03:35; `evidence/lr_TGF1/lr_T400_MCE_HY_diagnostic_TGF1.txt`).** Two arms
+  (participation, temporary trend unemployment) in MCE and HY, dev workspace, stale calibration: a diagnostic, not D0. The real-wage
+  rows after the temporary trend-unemployment shock pass at Q400 in MCE and HY (+0.0005..+0.0013), as in R0. Non-mining capital
+  after the participation shock in MCE is +0.919 at Q400 (+0.917 at Q200): SETTLED, so that row is a level shortfall and not slow
+  convergence (HY +0.954 and R0 +0.956 pass). This corrects the sentence above the table for the MCE row. COST: 3.4 hours of the
+  one MATLAB slot (12,627 perfect-foresight solves). Read Q400 in R0 only in future.
+
+## Batch TR landed on the full battery TGF2 (2026-11-16, 03:39 to about 07:30)
+
+- **TGF2 (`tools/tr_full_chain.sh TGF2 auspac/ledger/logs/TGF1_pilot.log`; `evidence/TGF2.out`, `auspac/ledger/TGF2.done`).**
+  Recalibration 03:39 to 04:08: Check RC PASS (YUP -0.0423125, NADD -0.000429846). Battery 04:08 to 05:54, TGF1's pilot log reused
+  on the same joint blob (R417). STALE lines in the battery's logs: 0. Pilot ALL PASS; D1 PASS (relres 9.1e-15); D5 PASS, the walls
+  report read line by line (W1 true 4.4e-13, W2 true, W3a to W3c true, W3e false on `AU_PQ_NM` only, 0.99633 / 0.99796 against
+  0.99288, witness 2.66e-03 against 3e-3); D3 PASS (18 standing); D4 PASS; INSIDE 16 / 20 / 18 of 40. **D2' NOT MET**: consumption
+  after the permanent commodity rise +0.9502 / +0.8347 / +0.9051 % (R0 / MCE / HY), 3.96 / 3.48 / 3.77 times the far edge 0.24.
+  D0: the same six new rows as TGF1 (the table above; values within 0.001). Against YTL1's class table: 0 sign, 25 move cells, all
+  after the commodity rise and the appreciation.
+- **The income account on the landed model (`tools/income_account_dump.sh TGF2`, R0,
+  `evidence/income_flows/totperm_income_account_TGF2.txt`).** Consumption after the commodity rise +0.01 / +0.17 / +0.47 / +0.89 /
+  +0.82 % at Q8 / Q20 / Q40 / Q80 / Q200 (YTL1 +0.12 / +0.30 / +0.48 / +0.68 / +0.63). The path is slower early and larger late:
+  the add-on moved with A$ commodity prices in the quarter, the budget pays out as its debt falls. At Q20, the horizon of the
+  comparator's +0.24, the model is at +0.17; the D2' test compares the comparator's five-year value with the model's largest move
+  over 50 years (Q91). The real transfer gap at Q80 +0.049 (+0.015); the owners' income 0.63 % of GDP (0.71); net foreign assets at
+  Q200 -0.04 % of GDP (-1.45).
+- **Hand acts.** `check_lr_neutrality.py --repin` (18 open of 1,119; 29 before; 18 healed), then the six owners by hand in
+  `auspac/aux/lr_pin.txt`: the three capital rows to R430, the three real-wage rows to R436's family (`evidence/lr_TGF2/`).
+  `check_relative_prices.py --repin`. The scoreboard after: NO KILL, D0 OPEN, D2' NOT MET, D2 INSIDE -2 in R0 against its pin
+  (`evidence/TGF2_scoreboard_after_repin.txt`). The three-regime pin was NOT re-pinned (the model is provisional).
+- **Ruling R441 (agent-recommended, PROVISIONAL)**, register §1.-1179; disclosure line 77 (and notes on lines 4, 11, 12, 76).
+  The 0.72 bar is not moved and not ruled on.
+- **Bookkeeping.** KL, TT, S10T, DD-DESC, DD-APP regenerated; Check I counts in four paper lines (545 / 449 / 216 / 816); Check U's
+  three quotes (the forward exhibit's business investment -0.5995, GDP -0.2043; parity-1 30.21 %); Check W drift saved and the
+  record re-frozen under §1.-1179; rulings index (R441, hand row); the allow row (77 lines). The landing tail was started at 05:59,
+  stopped at 06:04 to correct three statements in line 77 (the Check RP object was mis-named; two rounded numbers) and restarted
+  at 06:07 on the final text.
+- **Landing tail (`evidence/t3_close/landing_tail_TGF2.log`, 06:04 to 06:57).** Eight EXAMPLE reports: each carries all 77
+  disclosure lines. Check SEC PASS, Check IOA PASS. **Check CA FAILED** (S2 deviation residual 7.7e-02 on the commodity arm): the
+  guard recomputed the owners' income on the surplus gross of depreciation, the form before row C2. Not a model defect: the guard
+  and `auspac/probes/ca_account_probe.m` now carry the depreciation term (three price columns and the lagged mining stock in the
+  dump; negative control S6c, the owners' leg without depreciation, reproduces 7.726e-02). Sector probes re-run (07:01,
+  `evidence/t3_close/sector_probe_TGF2_rerun.log`): Check CA PASS, the external account closes to 3.3e-14 on six arms; SEC and IOA
+  PASS. My omission: Check CA was not among the workspace tests before the battery (`specs/ROW_TR.md` lists SEC and IOA only).
+- **Final guard sweep (`evidence/guard_sweep_after_TGF2.txt`, 07:02): 44 PASS / 0 non-PASS / 1 allowed** (Check SCN S8 on the ten
+  PHASE reports, 50 disclosure lines against 77, until 2026-11-28). Check G on the uncommitted tree through a temporary index:
+  added prose agrees with the live model.
+- **Dev-tier null control and paths on the new record (07:03 to 07:22).** `DEV_MCE=1 run_dev.sh NULLTGF2`: 0 sign, 0 move, 0
+  peak-quarter of 403 cells (`evidence/tr/tierD_null_TGF2.txt`). Paths with `DEV_PATHS` on the commodity rise and the appreciation
+  (`evidence/tr/TGF2_paths_totperm_eps_s_R0_MCE.txt`): consumption after the commodity rise at Q8 / Q20 / Q40 / Q80 is +0.01 /
+  +0.17 / +0.47 / +0.89 % in R0 and +0.45 / +0.73 / +0.83 / +0.82 % in MCE. So at the comparator's five-year horizon R0 is under
+  the comparator's +0.24 and MCE is three times it (+0.56 on YTL1): households that anticipate the budget's payout spend it early.
+  Line 77 and the register carry both numbers; the tail was re-run in full on that text (07:23 on).
+- **Final tail on the final text (07:21 to 08:14, `evidence/t3_close/landing_tail_TGF2.log`; the first full tail is kept as
+  `landing_tail_TGF2_first.log`).** Eight EXAMPLE reports carry all 77 lines; Checks SEC, IOA and CA PASS; guard sweep 44 PASS /
+  0 non-PASS / 1 allowed (`evidence/guard_sweep_after_TGF2.txt`). Batch TR's landing is complete. Nothing committed.
+- **At a Glance page, version 37 (09:00).** `run_glance_r0.sh` on the live model (0 failed rows), `glance_irfs.py`, then
+  `make_model_glance.py`; republished to the same link on joint 651b1b388764 (449 equations, 816 parameters). The page had not been
+  refreshed since NTL2.
+

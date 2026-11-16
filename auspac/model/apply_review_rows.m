@@ -270,6 +270,35 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_HYD
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_hy_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_hy_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_HYREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_HYREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_hy_on = 1;   // ROW A1: the household income ratio is taken from household potential, the object the target adds back (FR-BDF form), gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_hy_on not assigned');
+% ---- ROW TR (audit 2, finding F3; register 1.-1179). The budget pays the public share of a commodity windfall (company tax and royalties) out through
+% its stabiliser, but the household transfer law netted the resource-driven part of the stabiliser out (AU_TAU_G_GAP - AU_TAU_G_RES, ported) and the
+% consumption target carried an add-on instead (review row 1.4), which scales consumption by the gain over POTENTIAL OUTPUT: about 55 cents in the dollar,
+% the rest of the booked payout reaching no account. EMMA and AUS-M return a public windfall through the budget's instrument, so through measured household
+% income; the reference models' consumption targets carry measured income only. Transfers now read the WHOLE stabiliser and the target's add-on is held on
+% its reference path. Gap form (X_AU_TGRREF, the resource-driven stabiliser, and X_AU_TGXREF, the add-on: the realised series on history, the all-terms-off
+% no-shock path on the projection; gate au_trx_on), so history, the estimates and the no-shock path do not move.
+atr = '(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1))/au_tau_G_ss'; assert(numel(strfind(txt, atr)) == 2, 'apply_review_rows ROW TR: the netted stabiliser must occur twice (AU_TR_H_FISC and AU_TR_H_REAL_GAP)');
+assert(~isempty(regexp(txt, 'AU_TR_H_FISC =  [^\n]*\(AU_TAU_G_GAP\(-1\)-AU_TAU_G_RES\(-1\)\)/au_tau_G_ss', 'once')) && ~isempty(regexp(txt, 'AU_TR_H_REAL_GAP =  [^\n]*\(AU_TAU_G_GAP\(-1\)-AU_TAU_G_RES\(-1\)\)/au_tau_G_ss', 'once')), 'apply_review_rows ROW TR: the netted stabiliser is not on the two transfer lines');
+txt = strrep(txt, atr, '(AU_TAU_G_GAP(-1)-AU_TAU_G_RES(-1)+au_trx_on*(AU_TAU_G_RES(-1)-X_AU_TGRREF(-1)))/au_tau_G_ss');
+atg = 'log(1+au_tg_res*(AU_VN_M(-1)/exp((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1))/100)-au_tg_rp0*AU_Q_M(-1))/AU_HH_YPOT(-1))';
+assert(numel(strfind(txt, ['+au_c_tg*' atg])) == 1, 'apply_review_rows ROW TR: the target''s trading-gain term');
+itg = strfind(txt, ['+au_c_tg*' atg]); ltg = txt(find(txt(1:itg) == newline, 1, 'last')+1:itg); assert(startsWith(strtrim(ltg), 'AU_HH_OCOR_L ='), 'apply_review_rows ROW TR: the term is not on the AU_HH_OCOR_L line');
+txt = strrep(txt, ['+au_c_tg*' atg], '+au_c_tg*((1-au_trx_on)*AU_TGAIN+au_trx_on*X_AU_TGXREF)');
+itg = strfind(txt, '+au_c_tg*((1-au_trx_on)*AU_TGAIN+au_trx_on*X_AU_TGXREF)'); etg = itg + find(txt(itg:end) == newline, 1) - 1;   % the newline that ends the AU_HH_OCOR_L line
+txt = [txt(1:etg-1) newline newline sprintf('\t[blockname='''',name=''AU_TGAIN'']') newline sprintf('\tAU_TGAIN =  ') atg ';' txt(etg:end)];
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_TGAIN\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_TGAIN not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_trx_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_trx_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_TGRREF\n\tX_AU_TGXREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_TGRREF / X_AU_TGXREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_trx_on = 1;   // ROW TR: household transfers read the whole budget stabiliser and the target''s trading-gain add-on is held on its reference path, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_trx_on not assigned');
+% ---- ROW C2 (audit 2, finding C2; register 1.-1179). The foreign owners' income (ROW CO8.E1) was paid on the mining surplus GROSS of depreciation. It is paid
+% on the surplus net of depreciation: au_delta_k_m times the mining capital stock of the quarter before at the business-investment price (EMMA's and AUS-M's
+% owners are paid out of income net of depreciation). Switch au_owd_on (0 restores the gross form). The owners' reference path is filled from this equation.
+aod = '(1-au_chi_cit_gos)*AU_GOS_M/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));'; assert(numel(strfind(txt, aod)) == 1, 'apply_review_rows ROW C2: the owners'' income term');
+iod = strfind(txt, aod); lod = txt(find(txt(1:iod) == newline, 1, 'last')+1:iod); assert(startsWith(strtrim(lod), 'AU_OWN_N ='), 'apply_review_rows ROW C2: the term is not on the AU_OWN_N line');
+assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_delta_k_m\s*=\s*[-0-9.eE+]+\s*;', 'once')), 'apply_review_rows ROW C2: au_delta_k_m is not a numeric literal in the joint');
+txt = strrep(txt, aod, '(1-au_chi_cit_gos)*(AU_GOS_M-au_owd_on*au_delta_k_m*exp(AU_KM_L(-1)+(AU_P_IB_L+AU_P_STAR_L+AU_PADJ_IB)/100))/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_owd_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_owd_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_owd_on = 1;   // ROW C2: the foreign owners are paid on the mining surplus net of depreciation (0: gross, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_owd_on not assigned');
 % ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
 % host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
 % harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
@@ -377,6 +406,13 @@ if nargin >= 2 && ~isempty(root)
     hyx = log(db.AU_HH_YPOT.data) - db.AU_ELS_L.data; hyx(~isfinite(hyx)) = 0;   % ROW A1: the reference is the realised series, so AU_HYDEEP is zero on history
     db.AU_HYDEEP = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_HYDEEP'); db.X_AU_HYREF = dseries(hyx, db.dates(1), 'X_AU_HYREF');
     fprintf('apply_review_rows ROW A1: reference history written (household potential over the efficiency-labour trend, last %.4f)\n', hyx(end));
+    assert(all(ismember({'AU_TAU_G_RES', 'AU_VN_M', 'AU_P_C_L', 'AU_P_STAR_L', 'AU_PADJ_C', 'AU_Q_M', 'AU_HH_YPOT'}, db.name)), 'apply_review_rows ROW TR: dbase_updated lacks the resource stabiliser or a leg of the trading-gain term');
+    trv = @(n) str2double(regexp(txt, ['(?<![A-Za-z0-9_])' n '\s*=\s*([-0-9.eE+]+)\s*;'], 'tokens', 'once')); trl = @(x) [NaN; x(1:end-1)];
+    trp = [trv('au_chi_cit_gos') + trv('au_chi_roy_vn'), trv('au_tg_rp0')]; assert(all(isfinite(trp)), 'apply_review_rows ROW TR: a trading-gain parameter is not a numeric literal in the joint');
+    tgx = log(1 + trp(1)*(trl(db.AU_VN_M.data)./exp((trl(db.AU_P_C_L.data) + trl(db.AU_P_STAR_L.data) + trl(db.AU_PADJ_C.data))/100) - trp(2)*trl(db.AU_Q_M.data))./trl(db.AU_HH_YPOT.data)); tgx(~isfinite(tgx)) = 0;
+    trr = db.AU_TAU_G_RES.data; trr(~isfinite(trr)) = 0;   % ROW TR: the references are the realised series, so both terms are zero on history
+    db.AU_TGAIN = dseries(tgx, db.dates(1), 'AU_TGAIN'); db.X_AU_TGXREF = dseries(tgx, db.dates(1), 'X_AU_TGXREF'); db.X_AU_TGRREF = dseries(trr, db.dates(1), 'X_AU_TGRREF');
+    fprintf('apply_review_rows ROW TR: reference histories written (trading-gain term last %.6f, resource stabiliser last %.6f)\n', tgx(end), trr(end));
     db.AU_YHD = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_YHD');   % ROW CO2: AU_YH_RATIO - X_AU_YHPREF is zero on history by construction (X_AU_YHPREF is the realised ratio)
     assert(all(ismember({'AU_TBN_GDP', 'AU_TB_GAP'}, db.name)), 'apply_review_rows ROW TB: dbase_updated lacks AU_TBN_GDP or AU_TB_GAP');
     tbx = db.AU_TBN_GDP.data - db.AU_TB_GAP.data; tbg = db.AU_TB_GAP.data; tbx(~isfinite(tbx)) = 0;   % REVIEW ROW TB: AU_TB_EFF equals AU_TB_GAP on history
@@ -390,7 +426,10 @@ if nargin >= 2 && ~isempty(root)
     pv = @(n) str2double(regexp(txt, ['(?<![A-Za-z0-9_])' n '\s*=\s*([-0-9.eE+]+)\s*;'], 'tokens', 'once'));
     pp = cellfun(pv, {'au_phi_fo', 'au_wqn_m', 'au_pcom_aud_norm', 'au_chi_cit_gos', 'au_chi_roy_vn'}); assert(all(isfinite(pp)), 'apply_review_rows ROW CO8.E1: an owners'' parameter is not a numeric literal in the joint');
     og = pp(1)*pp(2)*(100*(db.AU_PCOM_AUD_EQ.data - pp(3)) + 100*db.AU_QM_GAP.data);   % AU_PBW_DEV is zero on history (ROW BW)
-    vy = db.AU_VN_M.data./db.AU_YEN.data; on = 100*pp(1)*((1 - pp(4))*db.AU_GOS_M.data./db.AU_YEN.data - pp(5)*[NaN; vy(1:end-1)]);
+    assert(all(ismember({'AU_KM_L', 'AU_P_IB_L', 'AU_P_STAR_L', 'AU_PADJ_IB'}, db.name)), 'apply_review_rows ROW C2: dbase_updated lacks the mining capital stock or the business-investment price');
+    odg = [pv('au_owd_on') pv('au_delta_k_m')]; assert(all(isfinite(odg)), 'apply_review_rows ROW C2: au_owd_on or au_delta_k_m is not a numeric literal in the joint');
+    odp = odg(1)*odg(2)*[NaN; exp(db.AU_KM_L.data(1:end-1))].*exp((db.AU_P_IB_L.data + db.AU_P_STAR_L.data + db.AU_PADJ_IB.data)/100);   % ROW C2: mining depreciation at the business-investment price
+    vy = db.AU_VN_M.data./db.AU_YEN.data; on = 100*pp(1)*((1 - pp(4))*(db.AU_GOS_M.data - odp)./db.AU_YEN.data - pp(5)*[NaN; vy(1:end-1)]);
     ox = on - og; ox(~isfinite(ox)) = 0;   % ROW CO8.E1: X_AU_OWNREF is the realised difference, so the term is zero on history
     db.AU_OWN_GAP = dseries(og, db.dates(1), 'AU_OWN_GAP'); db.AU_OWN_N = dseries(on, db.dates(1), 'AU_OWN_N'); db.X_AU_OWNREF = dseries(ox, db.dates(1), 'X_AU_OWNREF');
     fprintf('apply_review_rows ROW CO8.E1: owners'' histories written (gap object last %.4f, nominal layer last %.4f, reference last %.4f)\n', og(end), on(end), ox(end));
