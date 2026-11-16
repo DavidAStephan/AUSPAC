@@ -1,0 +1,5 @@
+workspace form: row CT only | dump md5 = workspace joint md5: True | arms: ['base', 'eps_i', 'eps_c', 'eps_s', 'eps_pibar_au', 'eps_tot_perm', 'eps_pbulk', 'eps_cit']
+CHECK CA -- external-account identity (E5). % of quarterly GDP; d(.) = arm - base; q lags common at q=0
+S2 max |residual| per arm: eps_i 3.53e-14  eps_c 2.89e-14  eps_s 2.04e-14  eps_pibar_au 1.79e-14  eps_tot_perm 2.01e-14  eps_pbulk 1.80e-14  eps_cit 2.45e-14
+S6 control phi*1.01: 7.051e-03; S6b control v*1.01: 4.487e-02; S6c control without mining depreciation (row C2): 7.726e-02; S6d control without the company-tax share of the owners (row CT): 3.415e-02
+CHECK CA: PASS -- NFA identity: levels 2.8e-14, deviations 3.5e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.05e-03 / 4.49e-02)

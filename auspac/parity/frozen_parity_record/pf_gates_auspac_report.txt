@@ -1,6 +1,6 @@
 AUSPAC PF GATES — §6.5 PF half: zero-path/guess-independence, jumper reversion,
 permanent-shock I(1) parking. Register §1.-86; rule DECISION_RULE_65.md.
-run stamp: 2026-11-16 04:43:40
+run stamp: 2026-11-16 17:12:10
 
 R6: PF certifies EXISTENCE only; machinery gates, never conformance evidence.
 HORIZON DISCLOSURE (§1.-85): forward numbers carry ~1.2e-04 relative. Trend-ON
@@ -14,10 +14,10 @@ return to, so the portable content is that the no-shock solve is guess-independe
 and at the solver's floor). ⚠ RESTATED at §1.-88: a cold flat guess DIVERGES under
 the trend-ON default (measured), so the pair is two independent guess PROVENANCES
 (A = 50q ramp, B = chain via T=100), the same content on the reachable geometry:
-  ramp-A solve: converged true, rel resid 7.15e-15 | chain-B (via T=100): true, 7.25e-15
-  (chain-B's T=100 warm seed: converged true, rel resid 4.98e-15 — P63: printed so a seed failure is not read as a grown-solve failure)
-  worst relative A-vs-B deviation over Q1-100 = 4.410e-13 (wall 1e-8) : true
-  generic flat terminal (pf_solve_auspac ROW CO-W1), 1 variable(s): AU_PI_GAP | fixed point passes A 1, B 26; last boundary move A 5.4e-15, B 4.4e-15
+  ramp-A solve: converged true, rel resid 7.87e-15 | chain-B (via T=100): true, 6.94e-15
+  (chain-B's T=100 warm seed: converged true, rel resid 5.75e-15 — P63: printed so a seed failure is not read as a grown-solve failure)
+  worst relative A-vs-B deviation over Q1-100 = 3.236e-13 (wall 1e-8) : true
+  generic flat terminal (pf_solve_auspac ROW CO-W1), 1 variable(s): AU_PI_GAP | fixed point passes A 3, B 23; last boundary move A 8.5e-15, B 6.1e-15
 WALL W1 : true
   (pf_blip CONTROL G measured 3.6e-13 pp on this construction at rung level)
 
@@ -105,7 +105,7 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
     au_w_qn_nm*d(log AU_Q_NM)        7.746e-06     -1.032e-05    2.327e-06     0.300
     au_w_qn_nm*d(AU_QN_NM_L)         -1.791e-05    -2.860e-06    1.052e-06     -0.059
     d(AU_YHAT_NM_DEM)                2.566e-05     -7.456e-06    1.275e-06     0.050
-    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 1.308e-15
+    CONTROL (the identity itself): max |dev(AU_YHAT_NM_DEM) - sum of terms| = 1.010e-15
     NEGATIVE CONTROL (au_w_qn_nm forced to 1.0): residual = 1.461e-03 -- MUST be >> the
       line above, or the identity test has no power and neither does the split.
     au_theta_dem = 0.0 (LOCKED, Check A / §1.-220) -- the demand EC leg is INERT here
@@ -131,7 +131,7 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
     IMPORTS -phi_msub*w_m*(dln_m-absorp) -6.573e-06    2.997e-06     7.938e-07     -0.121
     theta_dem leg (LOCKED at 0)        -0.000e+00    -0.000e+00    -0.000e+00    NaN
     = d(AU_Q_NM_DEM_L) (the flow)      1.287e-05     -8.762e-06    2.346e-06     0.182
-    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 3.367e-15
+    CONTROL (the identity itself): max |d(dev AU_Q_NM_DEM_L) - sum of legs| = 3.311e-15
     NEGATIVE CONTROL (IMPORTS leg dropped): residual = 3.895e-04 -- MUST be >> the line
       above, or the leg decomposition has no power.
     ⭑ A leg whose Q190 is at the solver floor has DIED and is innocent. The leg still
@@ -188,7 +188,7 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
   W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 9.30e-03 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 9.16e-04 -- max >= 3e-3 (the wall bar, R371/R407): FIRES
   W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 3.89e-02 >= 2e-2 -- FIRES
   W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 2.66e-03 (bar 3e-3, R407) -- INVARIANT
-  W3E-R K5a target = reconstruction 2.1e-14 (rel) -- PASS | K5a-neg (A$ term dropped) FIRES | K5a-idx (AU_IB_NM) FIRES
+  W3E-R K5a target = reconstruction 2.0e-14 (rel) -- PASS | K5a-neg (A$ term dropped) FIRES | K5a-idx (AU_IB_NM) FIRES
   W3E-R K5 known root (commodity component of AU_IB_M's target) 0.90000 vs 0.90000 (max|dev AU_ELS_L| 0.0e+00) -- PASS | level-fed (arithmetic sanity) 1.00000 -- FIRES
   W3E-R NC4 (arithmetic sanity) synthetic permanent component: 6 of 6 scored hosts FAIL -- FIRES
   W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho 1.00000 >= 0.999 -- FIRES; N2 c 1.898e-04
@@ -197,7 +197,7 @@ AU_PCOM_L is AUSPAC's driftless-RW I(1) accumulator, §1.-82 = production pcom_b
 NEGATIVE CONTROLS (every wall seen firing somewhere):
   NC1 permanent AU_PCOM_L under W2's reversion criterion: ratio 1.000 > 1e-2 — FIRES : true
   NC2 transitory AU_PCOM_L under W3c's parks-nonzero: |d(Q190)| = 0.00e+00 < 0.0477 — FIRES : true
-  NC3 cold maxit-3 solve: rel resid 2.48e-01 >= 1e-10 — FIRES : true
+  NC3 cold maxit-3 solve: rel resid 2.51e-01 >= 1e-10 — FIRES : true
 
 
 PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED

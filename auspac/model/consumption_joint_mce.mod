@@ -471,6 +471,7 @@ parameters
 	au_ags_on
 	au_ags_d
 	au_ags_cx
+	au_cti_on
 	au_owd_on
 	au_trx_on
 	au_hy_on
@@ -2063,6 +2064,7 @@ varexo
 	X_AU_RWREF
 	X_AU_UREF
 	X_AU_AGSREF
+	X_AU_CITREF
 	X_AU_TGRREF
 	X_AU_TGXREF
 	X_AU_HYREF
@@ -2312,6 +2314,7 @@ au_kd_on = 1;   // REVIEW ROW KD: the market VA price target reads capital deepe
 au_hy_on = 1;   // ROW A1: the household income ratio is taken from household potential, the object the target adds back (FR-BDF form), gap form (auspac_baseline sets 0 for one no-shock pass)
 au_trx_on = 1;   // ROW TR: household transfers read the whole budget stabiliser and the target's trading-gain add-on is held on its reference path, gap form (auspac_baseline sets 0 for one no-shock pass)
 au_owd_on = 1;   // ROW C2: the foreign owners are paid on the mining surplus net of depreciation (0: gross, the form before the row)
+au_cti_on = 1;   // ROW CT: a change in company tax is paid by owners, residents out of property income and the foreign owners of mining out of theirs, gap form (0: paid by no account, the form before the row)
 au_ags_on = 1;   // REVIEW ROW CO7: the unshipped harvest goes to an in-transit stock, gap form (auspac_baseline sets 0 for one no-shock pass)
 au_ags_d = 0.480509;   // REVIEW ROW CO7: the stock's draw-down speed, CALIBRATED at the diagonal-weight fit with omega = 1 imposed; weakly identified, 0.48 to 0.81 by procedure (tools/co7_t0.py)
 au_ags_cx = 0.5120486727827404;   // REVIEW ROW CO7: farm VA per $ of farm exports = Check IOA alpha_xag on the launch quarter, COMPUTED in this build (ROW AF1.a; asserted there, S6)
@@ -2530,7 +2533,7 @@ model;
 	[blockname='',name='AU_OWN_GAP']
 	AU_OWN_GAP =  au_phi_fo*au_wqn_m*(100*(AU_PCOM_AUD_EQ-au_pcom_aud_norm)+au_bw_on*100*AU_PBW_DEV+100*AU_QM_GAP);
 	[blockname='',name='AU_OWN_N']
-	AU_OWN_N =  100*au_phi_fo*((1-au_chi_cit_gos)*(AU_GOS_M-au_owd_on*au_delta_k_m*exp(AU_KM_L(-1)+(AU_P_IB_L+AU_P_STAR_L+AU_PADJ_IB)/100))/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));
+	AU_OWN_N =  100*au_phi_fo*((1-au_chi_cit_gos)*(AU_GOS_M-au_owd_on*au_delta_k_m*exp(AU_KM_L(-1)+(AU_P_IB_L+AU_P_STAR_L+AU_PADJ_IB)/100))/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1))-100*au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)*(1-AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M));
 	[blockname='',name='AU_NFA_GDP']
 	AU_NFA_GDP =  AU_TB_EFF+AU_NFA_GDP(-1)-AU_NFA_GDP(-1)*au_theta_nfa-AU_INC_OUT_GAP+au_nfa_reval*(AU_S_GAP-AU_S_GAP(-1))+res_AU_NFA_GDP;
 	[blockname='',name='AU_CA_GAP']
@@ -3218,7 +3221,7 @@ model;
 	[blockname='',name='AU_SH_DIST', type='longrun']
 	AU_SH_DIST =  AU_GOS_DIST / AU_VA_DIST;
 	[blockname='',name='AU_PROPN', type='longrun']
-	AU_PROPN =  exp(AU_PROPADJ + (AU_SH_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST;
+	AU_PROPN =  exp(AU_PROPADJ + (AU_SH_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST - AU_YEN*au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)*AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M);
 	[blockname='',name='AU_PROP_HR', type='longrun']
 	AU_PROP_HR =  AU_PROPN / exp((AU_P_C_L + AU_P_STAR_L + AU_PADJ_C)/100);
 	[blockname='',name='AU_GDPI_N', type='longrun']

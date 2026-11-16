@@ -36,6 +36,9 @@ LEGS  (levels, % of quarterly GDP; N = AU_NFA_GDP, chi_i = chi*(i_ss+tp_ss)/100,
   S3  decomposition at Q4/Q20/Q120/Q200 (REPORT), S4 shares (REPORT; WALL with --s4-wall, i.e. after E6), S5 equation text R0 = MCE = HY,
   S6  negative control: S2 with phi*1.01 must FAIL (needs E1; before E1 phi does not enter S2). S6b (ADDITION, not in the spec): v*1.01 must FAIL.
       S6c (row C2): S2 with the depreciation term dropped must FAIL.
+      ROW CT (register §1.-1181): once au_cti_on is compiled the owners also pay their share of a change in company tax,
+      OWN* -= 100 au_cti_on au_w_bG_cit (TAU_CIT_GAP - X_AU_CITREF) (1 - GOS_DIST/(GOS_DIST + phi GOS_M)); the dump then carries AU_TAU_CIT_GAP, X_AU_CITREF and a
+      seventh arm, eps_cit (a company-tax impulse), the only arm on which the term moves. S6d: S2 without the term must FAIL.
 STATED LIMIT: S2 proves the bookkeeping, not the shares' values (phi, cit, roy), and not the theta flow's economics (CO8 spec E5)."""
 import csv, collections, hashlib, json, math, os, re, subprocess, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # auspac/aux/ -> auspac/ -> repo
@@ -47,6 +50,7 @@ COLS = ['AU_NFA_GDP', 'AU_TB_EFF', 'AU_TBN_GDP', 'AU_EN_X', 'AU_EN_M', 'AU_YEN',
         'AU_S_GAP', 'AU_S_BAR', 'AU_CA_GAP', 'AU_B_ROW', 'res_AU_NFA_GDP', 'res_AU_INC_OUT_GAP', 'X_AU_TBNREF']
 COLS_E1 = ['AU_OWN_GAP', 'AU_OWN_N', 'X_AU_OWNREF']
 COLS_C2 = ['AU_P_IB_L', 'AU_P_STAR_L', 'AU_PADJ_IB', 'AU_KM_L_LAG']
+COLS_CT = ['AU_TAU_CIT_GAP', 'X_AU_CITREF']
 EQNS = ['AU_NFA_GDP', 'AU_INC_OUT_GAP', 'AU_OWN_GAP', 'AU_OWN_N', 'AU_TB_EFF', 'AU_CA_GAP']
 DONE = '# CA ACCOUNT PROBE: DONE'
 
@@ -70,6 +74,7 @@ def params(obj):
              cit=p['au_chi_cit_gos'], roy=p['au_chi_roy_vn'], gy=p['au_g_y'], piss=p['au_pi_ss'], e1='au_own_on' in p, e2='au_vb_on' in p)
     P['chi_i'] = P['chi'] * (P['iss'] + P['tpss']) / 100; P['rho'] = 1 - P['theta'] + P['chi_i']
     P['owd'] = p.get('au_owd_on', 0.0); P['dkm'] = p.get('au_delta_k_m', 0.0); P['c2'] = 'au_owd_on' in p     # ROW C2 (register §1.-1179)
+    P['cti'] = p.get('au_cti_on', 0.0); P['wcit'] = p.get('au_w_bG_cit', 0.0); P['ct'] = 'au_cti_on' in p    # ROW CT (register §1.-1181)
     return P
 
 
@@ -94,12 +99,19 @@ def dep_m(x, P, owd=None):
     return [owd * P['dkm'] * math.exp(k + (a + s + j) / 100) for k, a, s, j in zip(x['AU_KM_L_LAG'], x['AU_P_IB_L'], x['AU_P_STAR_L'], x['AU_PADJ_IB'])]
 
 
-def own_star(x, P, phi=None, owd=None):
+def arms_of(P): return ARMS + (['eps_cit'] if P.get('ct') else [])
+
+
+def own_star(x, P, phi=None, owd=None, cti=None):
     """100 phi ((1-cit) (GOS_M_q - DEP_q)/YEN_q - roy VN_M_{q-1}/YEN_{q-1}); the q=0 ratio is set to the q=1 value's lag-free stand-in 0 and ONLY used inside deviations,
     where it cancels because q=0 is common to every arm (the caller subtracts base)."""
     phi = P['phi'] if phi is None else phi
     g = [(m - d) / y for m, d, y in zip(x['AU_GOS_M'], dep_m(x, P, owd), x['AU_YEN'])]; vl = [None] + [m / y for m, y in zip(x['AU_VN_M'][:-1], x['AU_YEN'][:-1])]
-    return [100 * phi * ((1 - P['cit']) * g[q] - P['roy'] * (vl[q] if vl[q] is not None else 0.0)) for q in range(len(g))]
+    own = [100 * phi * ((1 - P['cit']) * g[q] - P['roy'] * (vl[q] if vl[q] is not None else 0.0)) for q in range(len(g))]
+    cti = P.get('cti', 0.0) if cti is None else cti
+    if P.get('ct') and cti:     # ROW CT: the foreign owners' share of a change in company tax (the resident share is paid out of property income)
+        own = [o - 100 * cti * P['wcit'] * (c - r) * (1 - d / (d + P['phi'] * m)) for o, c, r, d, m in zip(own, x['AU_TAU_CIT_GAP'], x['X_AU_CITREF'], x['AU_GOS_DIST'], x['AU_GOS_M'])]
+    return own
 
 
 def owner_part_model(x, P):
@@ -107,11 +119,11 @@ def owner_part_model(x, P):
     nl = lag(x['AU_NFA_GDP']); return [x['AU_INC_OUT_GAP'][q] + P['chi_i'] * nl[q] - x['res_AU_INC_OUT_GAP'][q] for q in range(len(nl))]
 
 
-def s2_residual(x, b, P, e1, phi=None, v=None, owd=None):
+def s2_residual(x, b, P, e1, phi=None, v=None, owd=None, cti=None):
     """d(N_q) - rho d(N_{q-1}) - d(TBN*_q) + d(OWN_q) - v d(dS_GAP_q) [- v d(dS_BAR_q) if E2]. The q=1 lags are common to all arms (deviation 0)."""
     v = P['v'] if v is None else v
     dN = dev(x['AU_NFA_GDP'], b['AU_NFA_GDP']); dTB = dev(tbn_star(x), tbn_star(b))
-    own = (lambda z: own_star(z, P, phi, owd)) if e1 else (lambda z: owner_part_model(z, P)); dOWN = dev(own(x), own(b))
+    own = (lambda z: own_star(z, P, phi, owd, cti)) if e1 else (lambda z: owner_part_model(z, P)); dOWN = dev(own(x), own(b))
     dS = dev(x['AU_S_GAP'], b['AU_S_GAP']); ddS = [dS[q] - (dS[q - 1] if q else 0.0) for q in range(len(dS))]
     out = [dN[q] - P['rho'] * (dN[q - 1] if q else 0.0) - dTB[q] + dOWN[q] - v * ddS[q] for q in range(len(dN))]
     if P['e2']:
@@ -133,12 +145,12 @@ def s4_residual(x, b, P):
 def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
     """-> (exit code, [lines]). D = {arm: {col: [..]}}. S0 (md5, model_facts, DONE) is the caller's job; here only columns/arms are checked."""
     F, L = [], []
-    need = COLS + (COLS_E1 if P['e1'] else []) + (COLS_C2 if P.get('c2') else [])
-    miss = [(a, c) for a in ARMS for c in need if a not in D or c not in D[a]]
+    need = COLS + (COLS_E1 if P['e1'] else []) + (COLS_C2 if P.get('c2') else []) + (COLS_CT if P.get('ct') else []); ARMS_ = arms_of(P)
+    miss = [(a, c) for a in ARMS_ for c in need if a not in D or c not in D[a]]
     if miss: return 2, ['CHECK CA: NOT MEASURED -- the dump lacks %s' % miss[:6]]
-    arms = [a for a in ARMS if a != 'base']; b = D['base']; T = len(b['AU_NFA_GDP'])
+    arms = [a for a in ARMS_ if a != 'base']; b = D['base']; T = len(b['AU_NFA_GDP'])
     # S1
-    s1 = max(abs(r) for a in ARMS for r in s1_levels_residual(D[a]['AU_NFA_GDP'], D[a]['AU_TB_EFF'], D[a]['AU_INC_OUT_GAP'], D[a]['AU_S_GAP'], D[a]['res_AU_NFA_GDP'], P))
+    s1 = max(abs(r) for a in ARMS_ for r in s1_levels_residual(D[a]['AU_NFA_GDP'], D[a]['AU_TB_EFF'], D[a]['AU_INC_OUT_GAP'], D[a]['AU_S_GAP'], D[a]['res_AU_NFA_GDP'], P))
     sr = max(abs(u - w) for a in arms for c in ('res_AU_NFA_GDP', 'res_AU_INC_OUT_GAP') for u, w in zip(D[a][c], b[c]))
     if s1 > S1_WALL: F.append('S1 levels residual %.3e (wall %.0e)' % (s1, S1_WALL))
     if sr > RES_WALL: F.append('S1 a shock moved a residual by %.3e (wall %.0e)' % (sr, RES_WALL))
@@ -157,6 +169,10 @@ def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
     if P['e1'] and P.get('c2') and P.get('owd'):     # ROW C2: the owners' leg without its depreciation term must not close
         S6c = max(abs(r) for a in arms for r in s2_residual(D[a], b, P, True, owd=0.0))
         if S6c <= S2_WALL: F.append('S6c the no-depreciation control reads %.3e, inside the S2 wall' % S6c)
+    S6d = None
+    if P['e1'] and P.get('ct') and P.get('cti'):     # ROW CT: the owners' leg without their share of the company-tax change must not close
+        S6d = max(abs(r) for a in arms for r in s2_residual(D[a], b, P, True, cti=0.0))
+        if S6d <= S2_WALL: F.append('S6d the no-company-tax control reads %.3e, inside the S2 wall' % S6d)
     # S4
     s4 = {a: s4_residual(D[a], b, P) for a in ('eps_tot_perm', 'eps_pbulk')}; S4 = max(abs(r) for a in s4 for r in s4[a][0])
     if s4_wall and S4 > S4_WALL: F.append('S4 shares residual %.3e (wall %.0e)' % (S4, S4_WALL))
@@ -181,7 +197,7 @@ def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
         for a, (res, exc, dg) in s4.items():
             L.append('S4 %-12s identity residual %.2e (%s); gross resident booking claims the tax twice: max |excess| %.4f, max |d(100 GOS_M/YEN)| %.4f' % (a, max(abs(r) for r in res), 'WALL' if s4_wall else 'REPORT', max(abs(e) for e in exc), max(abs(g) for g in dg)))
         L.append('')
-    L.append('S6 control phi*1.01: %s; S6b control v*1.01: %.3e; S6c control without mining depreciation (row C2): %s' % ('n/a before E1' if S6 is None else '%.3e' % S6, S6b, 'n/a' if S6c is None else '%.3e' % S6c))
+    L.append('S6 control phi*1.01: %s; S6b control v*1.01: %.3e; S6c control without mining depreciation (row C2): %s; S6d control without the company-tax share of the owners (row CT): %s' % ('n/a before E1' if S6 is None else '%.3e' % S6, S6b, 'n/a' if S6c is None else '%.3e' % S6c, 'n/a' if S6d is None else '%.3e' % S6d))
     if F: L.append('CHECK CA: FAIL -- ' + ' ; '.join(F)); return 1, L
     L.append('CHECK CA: PASS -- NFA identity: levels %.1e, deviations %.1e (wall %.0e), %d arms, T=%d; controls fire (%s / %.2e)%s' % (s1, S2, S2_WALL, len(arms), T, 'n/a' if S6 is None else '%.2e' % S6, S6b, '' if P['e1'] else '; owners leg NOT yet on the nominal layer (E1 absent)'))
     return 0, L
@@ -191,13 +207,14 @@ def selftest_dump(P, T=60, break_what=None):
     """a synthetic dump that satisfies every identity with E1 live; break_what in {None,'trade','owners','phi'} plants an error."""
     import random; random.seed(7); D = {}; mu_e = [random.uniform(-.2, .2) for _ in range(T)]
     base_paths = None
-    for k, a in enumerate(ARMS):
+    for k, a in enumerate(arms_of(P)):
         sh = 0.0 if a == 'base' else 1.0; x = collections.defaultdict(list); N = 98.8; S = 0.0
         for q in range(T):
             ph = math.sin(q / 6.0) * sh
             yen = 750 * math.exp(0.0118 * q + 0.002 * ph); exv = 140 * (1 + 0.01 * q ** .5 + 0.03 * ph); imv = 138 * (1 + 0.008 * q ** .5 - 0.02 * ph)
             gos = 62 * (1 + 0.004 * q + 0.05 * ph * (k % 3)); vn = 68 * (1 + 0.004 * q + 0.04 * ph * (k % 3)); s = -1.5 * ph * (1 if k % 2 else -1); sb = 0.3 * ph
             x['AU_EN_X'].append(exv); x['AU_EN_M'].append(imv); x['AU_YEN'].append(yen); x['AU_GOS_M'].append(gos); x['AU_VN_M'].append(vn); x['AU_S_GAP'].append(s); x['AU_S_BAR'].append(sb)
+            x['AU_GOS_DIST'].append(300 + (1 - P['phi']) * gos); x['AU_TAU_CIT_GAP'].append(0.004 + (0.01 * 0.94 ** q if a == 'eps_cit' else 0.0)); x['X_AU_CITREF'].append(0.004)   # ROW CT
             x['AU_KM_L_LAG'].append(math.log(1150.0) + 0.003 * q + 0.01 * ph * (k % 2)); x['AU_P_IB_L'].append(0.5 * ph); x['AU_P_STAR_L'].append(0.6 * q); x['AU_PADJ_IB'].append(0.0)   # ROW C2
         T_ = {c: x[c] for c in x}; tbn = tbn_star(T_); own = own_star(T_, P)
         if break_what == 'trade' and a == 'eps_c': tbn = [t * 1.0001 for t in tbn]
@@ -213,7 +230,7 @@ def selftest_dump(P, T=60, break_what=None):
             x['X_AU_TBNREF'].append(xtb); x['AU_OWN_N'].append(own[q]); x['AU_OWN_GAP'].append(own[q] - xow); x['X_AU_OWNREF'].append(xow); N = Nn
         g = [m / y for m, y in zip(x['AU_GOS_M'], x['AU_YEN'])]; vl = [0.0] + [m / y for m, y in zip(x['AU_VN_M'][:-1], x['AU_YEN'][:-1])]
         x['AU_REV_RES_GAP'] = [100 * (P['cit'] * (g[q] - .048) + P['roy'] * (vl[q] - .058)) for q in range(T)]
-        x['AU_GOS_DIST'] = [300 + (1 - P['phi']) * m for m in x['AU_GOS_M']]; x['AU_CA_GAP'] = [x['AU_TB_EFF'][q] - x['AU_INC_OUT_GAP'][q] for q in range(T)]; x['AU_B_ROW'] = [-c for c in x['AU_CA_GAP']]
+        x['AU_CA_GAP'] = [x['AU_TB_EFF'][q] - x['AU_INC_OUT_GAP'][q] for q in range(T)]; x['AU_B_ROW'] = [-c for c in x['AU_CA_GAP']]
         D[a] = {c: list(v) for c, v in x.items()}
     return D
 

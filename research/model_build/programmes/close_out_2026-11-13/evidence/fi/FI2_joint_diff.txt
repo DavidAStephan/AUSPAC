@@ -1,0 +1,22 @@
+5a6
+> 	AU_PINT
+462a464,465
+> 	au_gi_on
+> 	au_cti_on
+2054a2058,2059
+> 	X_AU_PINTREF
+> 	X_AU_CITREF
+2307a2313,2314
+> au_cti_on = 1;   // ROW CT: a change in company tax is paid by owners, residents out of property income and the foreign owners of mining out of theirs, gap form (0: paid by no account, the form before the row)
+> au_gi_on = 1;   // ROW GI: households receive the private sector's net interest income (what the budget pays on its debt plus what the country earns abroad), gap form (0: received by no account, the form before the row)
+2625c2632
+< 	AU_OWN_N =  100*au_phi_fo*((1-au_chi_cit_gos)*(AU_GOS_M-au_owd_on*au_delta_k_m*exp(AU_KM_L(-1)+(AU_P_IB_L+AU_P_STAR_L+AU_PADJ_IB)/100))/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));
+---
+> 	AU_OWN_N =  100*au_phi_fo*((1-au_chi_cit_gos)*(AU_GOS_M-au_owd_on*au_delta_k_m*exp(AU_KM_L(-1)+(AU_P_IB_L+AU_P_STAR_L+AU_PADJ_IB)/100))/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1))-100*au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)*(1-AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M));
+3657c3664,3667
+< 	AU_PROPN =  exp(AU_PROPADJ + (AU_SH_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST;
+---
+> 	AU_PROPN =  exp(AU_PROPADJ + (AU_SH_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST - AU_YEN*au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)*AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M) + AU_YEN*au_gi_on*(AU_PINT-X_AU_PINTREF);
+> 
+> 	[blockname='',name='AU_PINT']
+> 	AU_PINT =  -((AU_I_G_GAP+au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*(AU_W_G_GAP(-1)+au_w_G_ss)*AU_YEN(-1)/AU_YEN-au_w_G_ss*(au_i_ss+au_tp_ss+AU_PITAR_DEV)/100*exp((-(AU_PITAR_DEV+au_g_y+au_pi_ss))/100))+AU_NFA_GDP(-1)*au_chi_nfa_i*(au_i_ss+au_tp_ss)/100/100;

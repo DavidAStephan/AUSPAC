@@ -299,6 +299,21 @@ assert(~isempty(regexp(txt, '(?<![A-Za-z0-9_])au_delta_k_m\s*=\s*[-0-9.eE+]+\s*;
 txt = strrep(txt, aod, '(1-au_chi_cit_gos)*(AU_GOS_M-au_owd_on*au_delta_k_m*exp(AU_KM_L(-1)+(AU_P_IB_L+AU_P_STAR_L+AU_PADJ_IB)/100))/AU_YEN-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));');
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_owd_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_owd_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_owd_on = 1;   // ROW C2: the foreign owners are paid on the mining surplus net of depreciation (0: gross, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_owd_on not assigned');
+% ---- BATCH FI (register 1.-1181): two income flows the budget or the external account books and no private account paid or received.
+fpl = regexp(txt, '\n\tAU_PROPN =  [^\n]*;', 'match'); assert(numel(fpl) == 1, 'apply_review_rows BATCH FI: the AU_PROPN line occurs %d times', numel(fpl));
+fsr = 'AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M)';   % the resident owners' share of the distributable surplus
+% ---- ROW CT. A change in company tax (au_w_bG_cit*AU_TAU_CIT_GAP of GDP in the budget) is paid by owners: resident owners out of household property
+% income, in proportion to their share of the distributable surplus, and the foreign owners of mining out of their income, the rest. Before the row no
+% account paid it, so a company-tax rise RAISED consumption through the budget's stabiliser. Gap form (X_AU_CITREF: the realised tax gap on history, the
+% no-shock path on the projection; gate au_cti_on), so history, the estimates and the no-shock path do not move.
+fct = 'au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)';
+fpl = regexp(txt, '\n\tAU_PROPN =  [^\n]*;', 'match', 'once'); txt = strrep(txt, fpl, [fpl(1:end-1) ' - AU_YEN*' fct '*' fsr ';']);
+fon = '-au_chi_roy_vn*AU_VN_M(-1)/AU_YEN(-1));'; assert(numel(strfind(txt, fon)) == 1, 'apply_review_rows ROW CT: the end of the owners'' income line');
+ion = strfind(txt, fon); lon = txt(find(txt(1:ion) == newline, 1, 'last')+1:ion); assert(startsWith(strtrim(lon), 'AU_OWN_N ='), 'apply_review_rows ROW CT: the term is not on the AU_OWN_N line');
+txt = strrep(txt, fon, [fon(1:end-1) '-100*' fct '*(1-' fsr ');']);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_cti_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cti_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_CITREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_CITREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_cti_on = 1;   // ROW CT: a change in company tax is paid by owners, residents out of property income and the foreign owners of mining out of theirs, gap form (0: paid by no account, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cti_on not assigned');
 % ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
 % host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
 % harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
@@ -406,6 +421,9 @@ if nargin >= 2 && ~isempty(root)
     hyx = log(db.AU_HH_YPOT.data) - db.AU_ELS_L.data; hyx(~isfinite(hyx)) = 0;   % ROW A1: the reference is the realised series, so AU_HYDEEP is zero on history
     db.AU_HYDEEP = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_HYDEEP'); db.X_AU_HYREF = dseries(hyx, db.dates(1), 'X_AU_HYREF');
     fprintf('apply_review_rows ROW A1: reference history written (household potential over the efficiency-labour trend, last %.4f)\n', hyx(end));
+    assert(any(strcmp(db.name, 'AU_TAU_CIT_GAP')), 'apply_review_rows ROW CT: dbase_updated lacks the company-tax gap');
+    ctx = db.AU_TAU_CIT_GAP.data; ctx(~isfinite(ctx)) = 0; db.X_AU_CITREF = dseries(ctx, db.dates(1), 'X_AU_CITREF');   % ROW CT: the reference is the realised gap, so the term is zero on history
+    fprintf('apply_review_rows ROW CT: reference history written (company-tax gap last %.6f)\n', ctx(end));
     assert(all(ismember({'AU_TAU_G_RES', 'AU_VN_M', 'AU_P_C_L', 'AU_P_STAR_L', 'AU_PADJ_C', 'AU_Q_M', 'AU_HH_YPOT'}, db.name)), 'apply_review_rows ROW TR: dbase_updated lacks the resource stabiliser or a leg of the trading-gain term');
     trv = @(n) str2double(regexp(txt, ['(?<![A-Za-z0-9_])' n '\s*=\s*([-0-9.eE+]+)\s*;'], 'tokens', 'once')); trl = @(x) [NaN; x(1:end-1)];
     trp = [trv('au_chi_cit_gos') + trv('au_chi_roy_vn'), trv('au_tg_rp0')]; assert(all(isfinite(trp)), 'apply_review_rows ROW TR: a trading-gain parameter is not a numeric literal in the joint');

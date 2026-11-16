@@ -16,6 +16,9 @@ rs = (lastB+1):(lastB+Tca); sim0 = auspac_simul_bw(initB, Tca, innov0B);
 % capital stock one quarter earlier (AU_KM_L_LAG: q=1 carries the launch stock, which no arm moves).
 Vca = {'AU_NFA_GDP','AU_TB_EFF','AU_TBN_GDP','AU_EN_X','AU_EN_M','AU_YEN','AU_INC_OUT_GAP','AU_OWN_GAP','AU_OWN_N','AU_GOS_M','AU_VN_M','AU_REV_RES_GAP','AU_GOS_DIST','AU_S_GAP','AU_S_BAR','AU_CA_GAP','AU_B_ROW','AU_P_IB_L','AU_P_STAR_L'};
 Xca = {'res_AU_NFA_GDP','res_AU_INC_OUT_GAP','X_AU_TBNREF','X_AU_OWNREF','AU_PADJ_IB'};
+% ROW CT (register §1.-1181): once the company-tax reference is compiled, the owners pay their share of a change in company tax; the dump then carries the
+% tax gap, its reference and a seventh arm, a company-tax impulse (the only arm on which that term moves).
+hasCT = any(strcmp(exonB, 'X_AU_CITREF')); if hasCT, Vca{end+1} = 'AU_TAU_CIT_GAP'; Xca{end+1} = 'X_AU_CITREF'; end
 mdCA = java.security.MessageDigest.getInstance('MD5'); fCA = fopen(fullfile(pwd,'consumption_joint.mod'),'r'); mdCA.update(fread(fCA, Inf, '*uint8')); fclose(fCA);
 fileCA = fullfile(root,'probes','ca_account_dump.csv'); fidCA = fopen(fileCA,'w'); cCA = onCleanup(@() fclose(fidCA));
 fprintf(fidCA,'# ca_account_probe | %s | T=%d | model_md5=%s\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')), Tca, sprintf('%02x', typecast(mdCA.digest(), 'uint8')));
@@ -23,6 +26,7 @@ fprintf(fidCA,'arm,q,%s,%s,AU_KM_L_LAG\n', strjoin(Vca,','), strjoin(Xca,','));
 %        arm            exogenous names                          size         impulse (1) or level (0)
 Aca = {'base',{},0,1; 'eps_i',{'res_AU_I_GAP','res_bs_i_gap'},0.25,1; 'eps_c',{'res_AU_HH_COR'},0.018927839,1; 'eps_s',{'res_AU_S_GAP','res_bs_s_gap'},-9.9057861,1; ...
        'eps_pibar_au',{'res_AU_PIBAR'},0.25,1; 'eps_tot_perm',{'res_AU_PCOM_BAR','res_AU_PCOM_STEP'},log(1.10),1; 'eps_pbulk',{'AU_PBULK_W'},0.10,0};
+if hasCT, Aca(end+1,:) = {'eps_cit',{'res_fisc_taucit'},0.01,1}; end
 for a = 1:size(Aca,1)
     X = innov0B.data;
     for e = Aca{a,2}, j = find(strcmp(exonB,e{1}),1); assert(~isempty(j),'ca_account_probe: %s is not exogenous',e{1}); if Aca{a,4}, X(1,j) = X(1,j) + Aca{a,3}; else, X(:,j) = X(:,j) + Aca{a,3}; end, end

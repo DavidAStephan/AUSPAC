@@ -641,3 +641,68 @@ The principal: "Implement the decisions you recommend then continue working on a
   `make_model_glance.py`; republished to the same link on joint 651b1b388764 (449 equations, 816 parameters). The page had not been
   refreshed since NTL2.
 
+## Ruling R442: batch TR is kept (2026-11-16 midday)
+
+- Committed and pushed as fa05e167e at the principal's instruction ("Push and commit then tell me what is left").
+- The principal on the plausibility bar: "The plausbility bar is fine, i agree with you". Recorded as R442 (register §1.-1180): the
+  batch stays, the excess over 0.72 on the commodity arm's consumption is accepted, the bar's number is unchanged and D2' keeps
+  printing NOT MET on that cell. Not ruled: the six long-run row owners, R438, R436, R429.
+- Disclosure lines 77 and 4 edited; KL and the rulings index regenerated; the three R0 EXAMPLE reports re-run
+  (`evidence/t3_close/ex_*_R442.log`); guard sweep 44 PASS / 1 allowed (`evidence/guard_sweep_after_R442.txt`). Uncommitted.
+
+## Batch FI: company tax paid by owners (row CT), interest to a private account (row GI): built and tested, NOT landed (2026-11-16 afternoon)
+
+- The principal: "Go" (on "the two fiscal income-flow rows ... tested in the dev tier before any battery"). Spec `specs/ROW_FI.md`.
+- **Sizes on the record (`evidence/fi/base_cit.txt`, `base_mon.txt`, R0).** A company-tax rise of 1 pp of the gap improves the
+  budget by 0.18 % of GDP and RAISES consumption (+0.07 % at year 5, +0.09 % at year 10): nobody pays the tax and the stabiliser
+  hands it to households. The government's interest rate moves +0.005 %/q at most after +100 bp, so the interest flow on a rate
+  shock is about 4e-05 of GDP.
+- **The reference models** (an agent read of the four papers; equations and pages in the spec): none routes government interest
+  who-to-whom; FR-BDF pays each sector a rate on its own financial wealth. Company tax: FR-BDF lowers dividends gradually;
+  ECB-BASE and ECB-MC key dividends to the surplus before tax; EMMA and AUS-M pay owners after tax.
+- **Tier D, the sizing form** (`tools/dev_patch_fi.py`, `evidence/fi/tierD_FI1.txt`): 0 sign, 2 move of 403; the control -0.005.
+- **The landing form in the workspace** (`tools/apply_FI.py`, `tools/fi_ws_test.sh FI2`, 14:00 to 14:18): pilot ALL PASS; 14 joint
+  lines; no-shock consumption 1.9e-05 apart with the switches on and off; panel 0 sign, 2 move; control -0.005; SEC and IOA PASS; CA
+  closes on seven arms (direct call); the company-tax arm's consumption +0.02 / +0.04 % at years 5 / 10.
+- **Guards updated before any battery:** `auspac/aux/check_ca_account.py` and `auspac/probes/ca_account_probe.m` carry row CT's
+  owners' term, a company-tax arm and the control S6d, conditional on the row being compiled (PASS on the live model, 6 arms).
+- A wrong run, deleted: a held `res_AU_G` in `irf_vars` is not a sustained-spending arm (the residual accumulates); the control arm
+  is `comparator_arms_probe_x`'s.
+- **Forward walls alone on the workspace form with both rows (14:19 to 14:46, `evidence/fi/FI2_pf_gates_workspace.txt`): VOID.**
+  W3e's witness on the consumption host 3.11e-03 against the bar 3e-3 (2.66e-03 on the record). The horizon move is unchanged; its
+  divisor, the peak of the consumption target's response to the commodity rise, is 16 % smaller. Attributed to row GI by
+  construction (row CT is zero on that arm), not by a GI-only run.
+- **Row CT alone (`fi_ws_test.sh FI3 --rows CT`, 14:47 to 15:04):** pilot ALL PASS; 7 joint lines; no-shock path IDENTICAL with the
+  switch on and off; panel 0 sign, 0 move of 403; control -0.007; SEC, IOA PASS; CA closes on seven arms (direct call), S6d fires.
+  The script's own no-shock comparison failed for this form (it sets both switches off and row GI's does not exist); the off pass
+  was re-run by hand with the one switch.
+- **Recommendation put to the principal:** land row CT alone on one light battery; close row GI by measurement.
+
+
+## Row CT landed on the light record CITL1; row GI closed by measurement (2026-11-16, 15:10 to 18:35)
+
+- The principal: "land" (on "Land row CT alone on one light battery. Close row GI by measurement"). Ruling R443, register §1.-1181.
+- `tools/apply_FI.py --root <live tree> --rows CT`: the two source files byte-identical to the tested workspace (FI3) copies.
+- 16:03 to 17:10, light battery CITL1 (`auspac/ledger/logs/CITL1.light.txt`, `evidence/CITL1.out`): `LIGHT VERDICT: CONVERGES` in R0,
+  MCE and HY, 66 min, joint ea271379eb58. Pilot PASS; Check RC PASS (YUP -0.0423125, NADD -0.000429846); relres 6.6e-15 / 2.2e-14;
+  D1 PASS; D2' NOT MET, 3 instances (R442's cell); D3 PASS (18 standing); INSIDE 16 / 20 / 18 of 40; class table against TGF2
+  0 sign, 0 move, 0 lost, 0 gained of 624 (a line diff of the report: stamps, solver residuals and the hash only). STALE lines: 12
+  in the pilot log (before the recalibration leg, as at YTL1 and AUL1), 0 in the others.
+- Why nothing moves: the tax gap's law has its own residual only (the cyclical coefficient is zero in the compiled model).
+- 17:11, the company-tax arm on the landed model, R0, switch on and off (`evidence/fi/CITL1_cit_arm_on.txt`, `_off.txt`):
+  consumption +0.02 / +0.04 % at years 5 / 10 (+0.07 / +0.09 off); foreign owners -0.035 % of GDP at Q1, residents 0.165;
+  property income -1.46 % at Q1; business investment -0.17 % at year 5 (-0.16); net foreign assets +0.40 % of GDP at year 5 (-0.05).
+- 17:12 to 17:24, the forward walls alone on the landed model, BEFORE the disclosure line (`evidence/pf_gates_CITL1.txt`; TGF2's
+  `evidence/pf_gates_TGF2.txt`): token WALLS MISS — MEASURED, ATTRIBUTED, as on TGF2. W1 3.236e-13; W2, W3a to W3c true; W3e false
+  on the price host only (open by ruling), witness 2.66e-03 against 3e-3, INVARIANT. Run because the wall that went VOID with both
+  rows had not been read with row CT alone.
+- 17:25, disclosure line 78 and the note on line 74 written; register §1.-1181 and the CURRENT STATE header; KL; rulings index
+  (R443); Check DN PASS.
+- 17:25 to 18:29, `tools/co_landing_tail.sh` (`evidence/t3_close/landing_tail_CITL1.log`): eight EXAMPLE reports carry 78 lines;
+  Check SEC PASS; Check IOA PASS (7 arms); Check CA PASS on 7 arms (2.8e-14 / 2.3e-14; S6d 3.5e-02). The tail's own sweep: 42 PASS,
+  2 non-PASS (Check W, the refreeze owed; DD-DESC, regenerated before the provenance class of the new switch was written).
+- 18:30, bookkeeping: DD-DESC then DD-APP, TT, S10T; Check I counts (545 / 449 / 217 / 817) in four paper lines; Check U PASS, no
+  quote moved; Check W drift saved (`evidence/check_W_drift_before_refreeze_CITL1.txt`, solver-floor lines) and re-frozen under
+  §1.-1181; allow row wording (78 lines). Guard sweep 44 PASS / 0 non-PASS / 1 allowed (`evidence/guard_sweep_after_CITL1.txt`).
+  Check G on the added lines (temporary index): clean.
+- Not run: the long-run probe; MCE and HY on the company-tax arm; the phase close. Nothing committed since fa05e167e.

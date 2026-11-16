@@ -1,0 +1,21 @@
+LANDING TAIL START 11-16 17:25:58 | model ea271379eb58
+---- (1) landing example reports
+[17:27:01] EXAMPLE_commodity_price: C-DISC: report carries all 78 disclosure lines
+[17:27:48] EXAMPLE_policy_rate: C-DISC: report carries all 78 disclosure lines
+[17:44:22] EXAMPLE_policy_rate_HY: C-DISC: report carries all 78 disclosure lines
+[17:52:18] EXAMPLE_policy_rate_MCE: C-DISC: report carries all 78 disclosure lines
+[18:04:57] EXAMPLE_policy_rate_MCE_partial: C-DISC: report carries all 78 disclosure lines
+[18:14:56] EXAMPLE_policy_rate_MCE_surprise: C-DISC: report carries all 78 disclosure lines
+[18:15:28] EXAMPLE_world_demand: C-DISC: report carries all 78 disclosure lines
+[18:25:43] EXAMPLE_world_demand_MCE: C-DISC: report carries all 78 disclosure lines
+CHECK SCN (scenario tool): FAIL (10 finding(s))
+---- 18:25:46 (2) sector, input-output and current-account probes
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2858, a read); mining share +1.304 pp on a permanent terms-of-trade rise; leak farm Q1 oth
+CHECK IOA: PASS -- the market account closes to 6.8e-13 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+CHECK CA: PASS -- NFA identity: levels 2.8e-14, deviations 2.3e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.05e-03 / 4.49e-02)
+---- 18:29:00 (3) guard sweep
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))   <- ALLOWED (row TX1 (register §1.-1175) , until 2026-11-28; S8 on the ten PHASE_* reports only (50 disclosure lines against 78 since CITL1, regis
+GUARD SWEEP: 42 PASS / 2 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-16 18:29]
+LANDING TAIL END 11-16 18:29:40

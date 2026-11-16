@@ -1,0 +1,8 @@
+dump md5 = workspace joint md5: True | DONE token: True | arms: ['base', 'eps_i', 'eps_c', 'eps_s', 'eps_pibar_au', 'eps_tot_perm', 'eps_pbulk', 'eps_cit']
+CHECK CA -- external-account identity (E5). % of quarterly GDP; d(.) = arm - base; q lags common at q=0
+S2 max |residual| per arm: eps_i 2.30e-14  eps_c 1.62e-14  eps_s 1.78e-14  eps_pibar_au 1.87e-14  eps_tot_perm 2.04e-14  eps_pbulk 3.12e-14  eps_cit 2.87e-14
+owners: max |d(owner leg the MODEL books) - d(OWN*)| per arm (0 by construction after E1): eps_i 0.000  eps_c 0.000  eps_s 0.000  eps_pibar_au 0.000  eps_tot_perm 0.000  eps_pbulk 0.000  eps_cit 0.000
+S4 eps_tot_perm identity residual 2.00e-15 (REPORT); gross resident booking claims the tax twice: max |excess| 0.0808, max |d(100 GOS_M/YEN)| 1.2282
+S4 eps_pbulk    identity residual 1.78e-15 (REPORT); gross resident booking claims the tax twice: max |excess| 0.0830, max |d(100 GOS_M/YEN)| 1.2629
+S6 control phi*1.01: 7.051e-03; S6b control v*1.01: 4.487e-02; S6c control without mining depreciation (row C2): 7.735e-02; S6d control without the company-tax share of the owners (row CT): 3.415e-02
+CHECK CA: FAIL -- S5 AU_OWN_N differs across the regime files (or is missing)
