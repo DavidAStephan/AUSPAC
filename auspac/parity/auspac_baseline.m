@@ -1093,6 +1093,9 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
     jhy = find(strcmp(exon, 'X_AU_HYREF'), 1); if ~isempty(jhy), gnm{end+1} = 'au_hy_on'; end   % ROW A1 (register 1.-1178): the income ratio's potential term is off on the reference pass
     jtx = find(strcmp(exon, 'X_AU_TGXREF'), 1); jtr = find(strcmp(exon, 'X_AU_TGRREF'), 1); if ~isempty(jtx), gnm{end+1} = 'au_trx_on'; end   % ROW TR (register 1.-1179): transfers and the target's add-on take the forms before the row on the reference pass
+    jry = find(strcmp(exon, 'X_AU_RYREF'), 1); if ~isempty(jry), gnm{end+1} = 'au_ry_on'; end   % ROW RY (register 1.-1182): residents' property income gross of royalties on the reference pass
+    jkh = find(strcmp(exon, 'X_AU_KHREF'), 1); if ~isempty(jkh), gnm{end+1} = 'au_ihk_on'; end   % ROW IHK (candidate): a flow target on the reference pass
+    jdw = find(strcmp(exon, 'X_AU_DWHREF'), 1); jyi = find(strcmp(exon, 'X_AU_YHDREF'), 1); if ~isempty(jdw), gnm{end+1} = 'au_dwi_on'; end   % ROW DW (register 1.-1182): the dwelling surplus reaches no household account on the reference pass
     jci = find(strcmp(exon, 'X_AU_CITREF'), 1); if ~isempty(jci), gnm{end+1} = 'au_cti_on'; end   % ROW CT (register 1.-1181): company tax is paid by no account on the reference pass
     jpn = [];
     jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
@@ -1148,6 +1151,19 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             assert(~isempty(jtr), 'auspac_baseline ROW TR: X_AU_TGXREF without X_AU_TGRREF');
             tq = sref.AU_TGAIN.data; X0(:, jtx) = tq(ilast + (1:T)); rq = sref.AU_TAU_G_RES.data; X0(:, jtr) = rq(ilast + (1:T));
             fprintf('auspac_baseline ROW TR: X_AU_TGXREF and X_AU_TGRREF filled from the all-terms-off no-shock path (Q1 %.6f / %.6f, Q%d %.6f / %.6f)\n', X0(1, jtx), X0(1, jtr), T, X0(T, jtx), X0(T, jtr));
+        end
+        if ~isempty(jry)   % ROW RY (register 1.-1182): the royalty base, mining value added over nominal GDP a quarter earlier
+            rq = sref.AU_VN_M.data./sref.AU_YEN.data; X0(:, jry) = rq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW RY: X_AU_RYREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jry), T, X0(T, jry));
+        end
+        if ~isempty(jkh)   % ROW IHK (candidate): the log dwelling stock a quarter earlier
+            kq = log(sref.AU_KH.data) - sref.AU_ELS_L.data; X0(:, jkh) = kq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW IHK: X_AU_KHREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkh), T, X0(T, jkh));
+        end
+        if ~isempty(jdw)   % ROW DW (register 1.-1182): the dwelling income leg and three-leg disposable income, the same quarter
+            assert(~isempty(jyi), 'auspac_baseline ROW DW: X_AU_DWHREF is compiled without X_AU_YHDREF');
+            dq = sref.AU_DWH_REAL.data; X0(:, jdw) = dq(ilast + (1:T)); yq = sref.AU_YH_DIS_REP.data; X0(:, jyi) = yq(ilast + (1:T));
+            fprintf('auspac_baseline ROW DW: X_AU_DWHREF and X_AU_YHDREF filled from the all-terms-off no-shock path (Q1 %.6f / %.6f)\n', X0(1, jdw), X0(1, jyi));
         end
         if ~isempty(jci)   % ROW CT (register 1.-1181): the company-tax gap, the same quarter
             cq = sref.AU_TAU_CIT_GAP.data; X0(:, jci) = cq(ilast + (1:T));

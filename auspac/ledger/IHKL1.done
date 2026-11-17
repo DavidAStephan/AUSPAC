@@ -1,0 +1,49 @@
+LIGHT IHKL1 START 2026-11-17 07:20:46 | joint before aea17681d2af | record table copied
+L1 pilot PASS -- joint 76ed80cb5fc7d0199f22db172600a4cbe6a87a76 (8 min)
+L2 model_facts: FRESH  mod_sha1=76ed80cb5fc7d0199f22db172600a4cbe6a87a76  generated=2026-11-17T07:29:02  head=609bb05
+L3 CHECK RC: PASS -- calibration fresh (model md5 65cda34ec3c9 = mod_sha1 76ed80cb5fc7, 2026-11-17 07:33:28): YUP -0.0423942469087, NADD -0.000433365145161; terminal AU_Y_GAP -0.000307 %, AU_U_GAP +0.001 (34 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 6.436e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.177e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  16 /  40 banded scored ( 40.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 3 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 17 standing, 1 regained)
+L5   SIGN   eps_c          govt_consumption_pct           MCE   +0.0054 ->   -0.0058  (-0.0112)
+L5   SIGN   eps_c          govt_investment_pct            HY    +0.0167 ->   -0.0179  (-0.0346)
+L5   SIGN   eps_c          govt_investment_pct            R0    +0.0178 ->   -0.0182  (-0.0360)
+L5   SIGN   eps_pQ_nm      dwelling_investment_pct        MCE   +0.1089 ->   -0.1573  (-0.2662)
+L5   SIGN   eps_pQ_nm      govt_investment_pct            R0    -0.0098 ->   +0.0104  (+0.0202)
+L5   MOVE   eps_ustarA     dwelling_investment_pct        HY    +1.0488 ->   +1.8986  (+0.8498)
+L5   MOVE   eps_ustarA     dwelling_investment_pct        R0    +1.0494 ->   +1.8972  (+0.8478)
+L5   MOVE   eps_eff_bar    dwelling_investment_pct        HY    +1.0162 ->   +1.7866  (+0.7704)
+L5   MOVE   eps_eff_bar    dwelling_investment_pct        R0    +1.0173 ->   +1.7777  (+0.7604)
+L5   MOVE   eps_ustarB     dwelling_investment_pct        R0    +0.7078 ->   +1.4237  (+0.7159)
+L5   MOVE   eps_ustarB     dwelling_investment_pct        HY    +0.6969 ->   +1.4121  (+0.7152)
+L5   MOVE   eps_ustarA     dwelling_investment_pct        MCE   +1.0474 ->   +1.6469  (+0.5995)
+L5   MOVE   eps_pop_barB   dwelling_investment_pct        R0    +1.8262 ->   +2.4254  (+0.5992)
+L5   MOVE   eps_pop_barB   dwelling_investment_pct        HY    +1.8286 ->   +2.4208  (+0.5922)
+L5   MOVE   eps_eff_bar    dwelling_investment_pct        MCE   +1.0123 ->   +1.5805  (+0.5682)
+L5   MOVE   eps_pop_barB   dwelling_investment_pct        MCE   +1.6557 ->   +2.1209  (+0.4652)
+L5   MOVE   eps_ustarB     dwelling_investment_pct        MCE   +0.4824 ->   +0.9337  (+0.4513)
+L5   MOVE   eps_pibar_au   dwelling_investment_pct        MCE   -0.2828 ->   -0.4482  (-0.1654)
+L5   MOVE   eps_i          dwelling_investment_pct        R0    -0.3519 ->   -0.4959  (-0.1440)
+L5   MOVE   eps_i          dwelling_investment_pct        HY    -0.3498 ->   -0.4922  (-0.1424)
+L5   MOVE   eps_i          dwelling_investment_pct        MCE   -0.3326 ->   -0.4404  (-0.1078)
+L5   MOVE   eps_s          dwelling_investment_pct        MCE   +0.2757 ->   +0.3786  (+0.1029)
+L5   MOVE   eps_s          dwelling_investment_pct        R0    +0.2589 ->   +0.3510  (+0.0921)
+L5   MOVE   eps_s          dwelling_investment_pct        HY    +0.2431 ->   +0.3312  (+0.0881)
+L5   MOVE   eps_pibar_au   dwelling_investment_pct        R0    -0.0665 ->   -0.1332  (-0.0667)
+L5   MOVE   eps_pibar_au   dwelling_investment_pct        HY    -0.0582 ->   -0.1227  (-0.0645)
+L5   MOVE   eps_ustarB     imports_pct                    HY    +0.3959 ->   +0.4556  (+0.0597)
+L5   MOVE   eps_ustarB     imports_pct                    R0    +0.4114 ->   +0.4638  (+0.0524)
+L5   MOVE   eps_tot_perm   dwelling_investment_pct        MCE   -0.0931 ->   -0.1430  (-0.0499)
+L5   MOVE   eps_ustarB     imports_pct                    MCE   +0.2535 ->   +0.2894  (+0.0359)
+L5   ... 6 more MOVE rows
+L5 CLASS DIFF3: 5 sign, 31 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 76ed80cb5fc7 | 67 min
+BATTERY KEY 015695dc678c7451664032766184bdcc12fa04bf (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/IHKL1.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

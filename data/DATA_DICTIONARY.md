@@ -15,7 +15,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 | `A2302916W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_dbase.m` |
 | `A2302919C` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `fiscal.m`, `prepare_household_income.m` |
 | `A2302924W` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
-| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `build_deposits_q.py`, `build_household_bs_q.py`, `build_household_nw_q.py`, `build_household_tax_rate.py` +1 |
+| `A2302939L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `apply_review_rows.m`, `build_deposits_q.py`, `build_household_bs_q.py`, `build_household_nw_q.py` +2 |
 | `A2304037L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | `prepare_household_income.m` |
 | `A85125535L` | Q | `abs_rba/abs_5206_household_income.xlsx` (absxlsx) | 1959-07..2026-04 | *no reader found by name* |
 | `A2303713R` | Q | `abs_rba/abs_5206_ipd.xlsx` (absxlsx) | 1959-07..2026-04 | `build_expenditure_deflators_q.py`, `prepare_l2_data_extras.m`, `prices.m` |
@@ -172,6 +172,7 @@ Every row below is read from the tree: the consolidated-data manifest (`data/mod
 
 | file | written by | read by (auspac/) |
 |---|---|---|
+| `abs_5206_household_income.xlsx` | `build_deposits_q.py`, `build_household_bs_q.py`, `build_household_nw_q.py`, `build_household_tax_rate.py` | `apply_review_rows.m` |
 | `abs_5206_vol.csv` | `build_dataset.m`, `build_farm_series.py`, `make_manual_data.m`, `prepare_estimation_data.m` | `build_dbase.m` |
 | `abs_cpi_components_q.csv` | `build_cpi_components_q.py`, `build_cpi_rents_q.py`, `build_foreign_prices_q.py` | `prices.m` |
 | `abs_cpi_rents_q.csv` | `build_cpi_rents_q.py`, `build_industry_deflators_q.py` | `prices.m` |

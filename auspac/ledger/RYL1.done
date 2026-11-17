@@ -1,0 +1,24 @@
+LIGHT RYL1 START 2026-11-17 01:46:51 | joint before c5cb420d459e | record table copied
+L1 pilot PASS -- joint aea17681d2afbf72efe38d69f92e75e296393098 (8 min)
+L2 model_facts: FRESH  mod_sha1=aea17681d2afbf72efe38d69f92e75e296393098  generated=2026-11-17T01:55:03  head=609bb05
+L3 CHECK RC: PASS -- calibration fresh (model md5 b3ccaeb70024 = mod_sha1 aea17681d2af, 2026-11-17 01:59:31): YUP -0.0423125196391, NADD -0.000429846854988; terminal AU_Y_GAP -0.000738 %, AU_U_GAP +0.001 (31 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 7.228e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.155e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  16 /  40 banded scored ( 40.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 3 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 18 standing, 0 regained)
+L5   MOVE   eps_ustarB     imports_pct                    R0    +0.3739 ->   +0.4114  (+0.0375)
+L5   MOVE   eps_ustarB     imports_pct                    HY    +0.3591 ->   +0.3959  (+0.0368)
+L5   MOVE   eps_pQ_nm      imports_pct                    HY    -0.1286 ->   -0.1485  (-0.0199)
+L5   MOVE   eps_pQ_nm      imports_pct                    R0    -0.1496 ->   -0.1684  (-0.0188)
+L5   MOVE   eps_eff_bar    i10y_ann_pp                    MCE   +0.0274 ->   +0.0392  (+0.0118)
+L5   MOVE   eps_ustarA     i10y_ann_pp                    MCE   +0.0309 ->   +0.0417  (+0.0108)
+L5 CLASS DIFF3: 0 sign, 6 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint aea17681d2af | 67 min
+BATTERY KEY d28ecd2890c3c378c04b7414d5b6ddbd9e2b84c1 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/RYL1.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

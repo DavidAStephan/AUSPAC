@@ -1,0 +1,45 @@
+==============================================================================
+MINI BATTERY 'DEV_PHR52LR'  —  2026-11-17 10:40:33
+  arms : eps_i,eps_eff_bar,eps_hours_bar
+  regimes: R0,MCE,HY   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: 2b8d58b986c9 (git blob hash, as the probe stamps it)
+  swap : total = 5120.00M  used = 4165.81M  free = 954.19M  (encrypted)
+==============================================================================
+
+== MINI 'DEV_PHR52LR': 1688 s wall clock ==
+
+-- solve --
+R0 solved (30 s)
+MCE NO-SHOCK REFERENCE at T=200: ok 1 relres 1.039e-14 (seed: pf_exhibit_setup's 2T fixed-point solve) : true
+MCE solved (1468 s)
+HY NO-SHOCK REFERENCE at T=200: ok 1 relres 1.828e-14 : true
+HY solved (1675 s)
+
+-- verdicts per regime (wall rows only) --
+  R0      2 CONVERGING HDEP    1 FAIL HDEP   43 PASS   22 PASS HDEP 
+  MCE     3 CONVERGING HDEP   42 PASS   23 PASS HDEP 
+  HY      1 CONVERGING HDEP   42 PASS   25 PASS HDEP 
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+
+-- FAIL rows --
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.948809    FAIL HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 203 PASS, 1 FAIL, 0 ABSENT arm-regimes over 3 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [11-17 11:08] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (366 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_i,eps_eff_bar,eps_hours_bar'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_DEV_PHR52LR_20261117_104033.log

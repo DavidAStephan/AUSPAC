@@ -1,0 +1,28 @@
+DEV IHR_V3 START 11-16 20:42:06 | record ea271379eb58 | sync 1s
+record dev panel CACHED: record_ea271379eb58_R200_M100_R0MCE_eps_i-eps_g-eps_s-eps_tot_perm.csv
+---- variant 1: <DEV_PATCH only>
+IHR: au_ih_hat_i = -0.01565
+IHR: au_ih_hat_pi = 0.01565
+IHR: au_ecm_pac_ih = 0.10
+IHR sizing patch applied
+edited joint fa751725dc2a (6 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_g            dwelling_investment_pct      record   +0.2860 @Q2   variant   -0.3405 @Q17  SIGN, MOVE, Q
+  MCE  eps_g            govt_investment_pct          record   -0.0354 @Q55  variant   -0.0414 @Q56  MOVE
+  MCE  eps_i            dwelling_investment_pct      record   -0.3326 @Q12  variant   -0.7378 @Q10  MOVE
+  MCE  eps_i            govt_consumption_pct         record   -0.0456 @Q62  variant   -0.0548 @Q64  MOVE
+  MCE  eps_i            govt_investment_pct          record   -0.0600 @Q36  variant   -0.0701 @Q35  MOVE
+  MCE  eps_i            imports_pct                  record   -0.1962 @Q20  variant   -0.2166 @Q18  MOVE
+  MCE  eps_s            dwelling_investment_pct      record   +0.2757 @Q21  variant   +0.5924 @Q18  MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.0959 @Q71  variant   -0.3960 @Q80  MOVE, Q
+  R0   eps_g            dwelling_investment_pct      record   +0.3006 @Q2   variant   -0.4230 @Q20  SIGN, MOVE, Q
+  R0   eps_g            govt_investment_pct          record   -0.0421 @Q40  variant   -0.0493 @Q40  MOVE
+  R0   eps_i            dwelling_investment_pct      record   -0.3519 @Q12  variant   -0.6996 @Q13  MOVE
+  R0   eps_i            govt_consumption_pct         record   -0.0452 @Q61  variant   -0.0549 @Q64  MOVE
+  R0   eps_i            govt_investment_pct          record   -0.0610 @Q35  variant   -0.0719 @Q35  MOVE
+  R0   eps_i            imports_pct                  record   -0.2129 @Q21  variant   -0.2409 @Q21  MOVE
+  R0   eps_s            dwelling_investment_pct      record   +0.2589 @Q17  variant   +0.4607 @Q21  MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.0569 @Q7   variant   -0.2154 @Q102 MOVE, Q
+DEV PANEL DIFF: 2 sign, 16 move, 4 peak-quarter, 0 one-sided | 124 cells (MCE+R0)
+variant 1 panel: 301s
+DEV IHR_V3: DONE (301s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_IHR_V3_20261116_204206.log

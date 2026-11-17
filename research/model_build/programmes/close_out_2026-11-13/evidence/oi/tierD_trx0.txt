@@ -1,0 +1,37 @@
+DEV OI_TRX0 START 11-16 19:09:29 | record ea271379eb58 | sync 0s
+record dev panel CACHED: record_ea271379eb58_R200_M100_R0MCE_all.csv
+---- variant 1: au_trx_on=0
+DEV_SET au_trx_on: 1 -> 0
+edited joint 4645ba8654dc (1 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_tot_perm     consumption_pct              record   +0.8429 @Q54  variant   +0.6717 @Q50  MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.0959 @Q71  variant   -0.0765 @Q70  MOVE
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.1736 @Q45  variant   +0.1361 @Q43  MOVE
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   +0.1797 @Q60  variant   +0.1420 @Q58  MOVE
+  MCE  eps_tot_perm     policy_rate_qtr_pp           record   +0.0449 @Q60  variant   +0.0355 @Q58  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   -0.1004 @Q52  variant   -0.0807 @Q48  MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   -0.1004 @Q52  variant   -0.0807 @Q48  MOVE
+  MCE  eps_wdr          business_investment_pct      record   -0.0349 @Q46  variant   -0.0449 @Q46  MOVE
+  MCE  eps_wdr          consumption_pct              record   +0.0388 @Q46  variant   +0.0515 @Q48  MOVE
+  MCE  eps_wdr          govt_investment_pct          record   -0.0053 @Q58  variant   -0.0066 @Q63  Q
+  R0   eps_eff_bar      imports_pct                  record   +0.7387 @Q64  variant   +0.7370 @Q59  Q
+  R0   eps_pop_bar/B    consumption_pct              record   +1.0333 @Q62  variant   +1.0249 @Q56  Q
+  R0   eps_pop_bar/B    imports_pct                  record   +0.7339 @Q76  variant   +0.7216 @Q69  Q
+  R0   eps_s            consumption_pct              record   -0.0813 @Q7   variant   -0.1569 @Q6   MOVE
+  R0   eps_tot_perm     consumption_pct              record   +0.9502 @Q106 variant   +0.7113 @Q107 MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.0569 @Q7   variant   -0.0466 @Q7   MOVE
+  R0   eps_tot_perm     imports_pct                  record   +2.0912 @Q82  variant   +1.9354 @Q66  Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   +0.0999 @Q70  variant   +0.0768 @Q57  MOVE, Q
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   +0.0250 @Q70  variant   +0.0192 @Q57  MOVE, Q
+  R0   eps_tot_perm     unemployment_gap_pp          record   +0.0635 @Q8   variant   +0.0479 @Q8   MOVE
+  R0   eps_tot_perm     unemployment_rate_pp         record   +0.0635 @Q8   variant   +0.0479 @Q8   MOVE
+  R0   eps_ustar/A      consumption_pct              record   +1.0763 @Q67  variant   +1.0647 @Q61  Q
+  R0   eps_ustar/A      imports_pct                  record   +0.7708 @Q73  variant   +0.7587 @Q68  Q
+  R0   eps_wdr          consumption_pct              record   +0.0270 @Q80  variant   +0.0437 @Q94  MOVE, Q
+  R0   eps_wdr          gdp_pct                      record   -0.0492 @Q78  variant   -0.0446 @Q71  Q
+  R0   eps_wdr          imports_pct                  record   +0.2887 @Q38  variant   +0.2907 @Q65  Q
+DEV PANEL DIFF: 0 sign, 17 move, 12 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 378s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 91 PASS, 1 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+R0 LR: 421s
+DEV OI_TRX0: DONE (422s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_OI_TRX0_20261116_190929.log

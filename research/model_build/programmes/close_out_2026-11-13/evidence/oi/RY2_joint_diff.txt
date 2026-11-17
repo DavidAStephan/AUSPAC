@@ -1,0 +1,10 @@
+462a463
+> 	au_ry_on
+2055a2057
+> 	X_AU_RYREF
+2310a2313
+> au_ry_on = 1;   // ROW RY: residents' property income moves with their share of the mining surplus net of royalties, gap form (0: gross of royalties, the form before the row)
+3660c3663
+< 	AU_PROPN =  exp(AU_PROPADJ + (AU_SH_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST - AU_YEN*au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)*AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M);
+---
+> 	AU_PROPN =  exp(AU_PROPADJ + (AU_SH_DIST - au_ry_on*(1-au_phi_fo)*au_chi_roy_vn*(AU_VN_M(-1)/AU_YEN(-1)-X_AU_RYREF)*AU_YEN/AU_VA_DIST - au_sh_dist0)/au_sh_dist0)*AU_VA_DIST - AU_YEN*au_cti_on*au_w_bG_cit*(AU_TAU_CIT_GAP-X_AU_CITREF)*AU_GOS_DIST/(AU_GOS_DIST+au_phi_fo*AU_GOS_M);

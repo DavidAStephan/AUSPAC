@@ -81,6 +81,19 @@ assert(abs(pprod('a_ih_uc')/100 - pval('au_ih_hat_i')) < 1e-9, ...   % R367: au_
     pprod('a_ih_uc')/100, pval('au_ih_hat_i'));
 assert(abs(pval('au_ih_hat_rho') + pval('au_ih_hat_y') - 1) < 1e-12, ...
     'var_ih: rho_ih_aux + a_ih_y must be exactly 1 (unit long-run weight) — production changed shape');
+% ⭐ ROW IHR (register 1.-1182; the principal, 2026-11-16: "re-open the dwellings investment volume equation reponse"). The pair above is the PORTED
+% one and both asserts hold on it. It is the only place the interest rate enters the dwelling target, at a long-run -0.41 % per sustained +1 pp.
+% FR-BDF, ECB-BASE and ECB-MC carry a real lending-rate user cost in the target; on Australian data in ECB-BASE's form the user cost enters at
+% -1.2968 on its level, fraction p.a. (NW t -1.37; ECB-BASE's -0.16 on the log is -1.41 at the launch user cost): right-signed, the references'
+% size, not identified at 5 %. CALIBRATED at that value (the theory target imposed, R440): the companion's long run carries it on the real
+% cash-rate gap, a_i = (4/100) x b_uc x (1 - rho), the 4/100 bridging %/q to a fraction p.a.; a_pi = -a_i. AUSPAC_IHHAT=ported restores the port.
+ihr_buc = -1.2968;
+if ~strcmp(getenv('AUSPAC_IHHAT'), 'ported')
+    ihr_ai = (4/100)*ihr_buc*(1 - pval('au_ih_hat_rho'));
+    set_param_value('au_ih_hat_i', ihr_ai); set_param_value('au_ih_hat_pi', -ihr_ai);
+    assert(abs(pval('au_ih_hat_i') - ihr_ai) < 1e-15 && abs(pval('au_ih_hat_i') + pval('au_ih_hat_pi')) < 1e-15, 'dwelling ROW IHR: the re-calibrated pair did not land');
+    fprintf('dwelling ROW IHR: companion real-rate pair a_i %+.6f, a_pi %+.6f (ported -0.004966, +0.003132); long run %+.3f %% per sustained +1 pp real cash rate\n', ihr_ai, -ihr_ai, ihr_buc);
+end
 % AU_IH_HAT is a CONSTRUCTED companion state, so PAC's NLS needs a history: run its own law on
 % the observed forcing (the AU_Q_GAP idiom). A zero series would mint a loading of exactly zero.
 % ⚠ THE HISTORY MUST MATCH THE EQUATION, or the NLS reads a series the equation cannot
@@ -474,8 +487,8 @@ fprintf(fid, '  %-24s = %+.10f   <- kappa_ih_pop on diff(AU_POP_L) (production: 
 fprintf(fid, '  %-24s = %+.10f   <- RETIRED: production has no GDP-growth host leg\n', 'au_ih_dy', pval('au_ih_dy'));
 fprintf(fid, '  %-24s = %+.10f   <- rho_ih_aux  (var_ih own lag; rho + a_ih_y == 1 asserted)\n', 'au_ih_hat_rho', pval('au_ih_hat_rho'));
 fprintf(fid, '  %-24s = %+.10f   <- a_ih_y      (the FULL income elasticity; the a_ih_y*w_qn_nm variant was REFUSED)\n', 'au_ih_hat_y', pval('au_ih_hat_y'));
-fprintf(fid, '  %-24s = %+.10f   <- a_ih_i  READ FROM THE SATELLITE aux_housing_inv.mod:110 via psat(), NOT pprod()\n', 'au_ih_hat_i', pval('au_ih_hat_i'));
-fprintf(fid, '  %-24s = %+.10f   <- a_ih_pi READ FROM THE SATELLITE (the signed pair). ⛔ pprod() returns 0 for both --\n', 'au_ih_hat_pi', pval('au_ih_hat_pi'));
+fprintf(fid, '  %-24s = %+.10f   <- CALIBRATED (ROW IHR, register 1.-1182): (4/100) x b_uc x (1 - rho), b_uc -1.2968 the AU user-cost coefficient in ECB-BASE''s form (NW t -1.37); the ported satellite value was -0.004966 (AUSPAC_IHHAT=ported)\n', 'au_ih_hat_i', pval('au_ih_hat_i'));
+fprintf(fid, '  %-24s = %+.10f   <- CALIBRATED (ROW IHR): minus the rate loading, so the pair is a real rate; the ported satellite value was +0.003132. pprod() returns 0 for both --\n', 'au_ih_hat_pi', pval('au_ih_hat_pi'));
 fprintf(fid, '       the LIVE model retires them because it routes the rate through uc_h_gap, which the COMPANION\n');
 fprintf(fid, '       does not carry. Check N adjudicates the divergence DELIBERATE (satellite_fidelity_pin.txt:57-58).\n');
 fprintf(fid, 'imposed (disclosed):\n');

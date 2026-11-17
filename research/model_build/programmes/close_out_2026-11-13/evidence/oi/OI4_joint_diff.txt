@@ -1,0 +1,54 @@
+462a463,464
+> 	au_ihk_on
+> 	au_ih_k
+1542,1543c1544,1545
+< au_ih_hat_i = -0.004966;
+< au_ih_hat_pi = 0.003132;
+---
+> au_ih_hat_i = -0.015613472;
+> au_ih_hat_pi = 0.015613472;
+1582c1584
+< h_pac_ih_component2_constant = 3.018169743069219e-06;
+---
+> h_pac_ih_component2_constant = 1.223198426881853e-05;
+1584,1585c1586,1587
+< h_pac_ih_component2_var_AU_DPCOM_lag_1 = 3.290598042450102e-05;
+< h_pac_ih_component2_var_AU_G_GAP_lag_1 = 0.000291144633139864;
+---
+> h_pac_ih_component2_var_AU_DPCOM_lag_1 = 0.0001330650731772561;
+> h_pac_ih_component2_var_AU_G_GAP_lag_1 = 4.685274648276679e-05;
+1589,1600c1591,1602
+< h_pac_ih_component2_var_AU_I_GAP_lag_1 = -0.0004860781218829516;
+< h_pac_ih_component2_var_AU_PIBAR_lag_1 = -5.903957693818149e-06;
+< h_pac_ih_component2_var_AU_PI_GAP_lag_1 = 4.510838904589464e-05;
+< h_pac_ih_component2_var_AU_PI_M_lag_1 = 1.0748861049074e-06;
+< h_pac_ih_component2_var_AU_QM_GAP_lag_1 = 0.0009977251693108775;
+< h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1 = -5.479743839995348e-07;
+< h_pac_ih_component2_var_AU_S_GAP_lag_1 = 1.549261149694317e-07;
+< h_pac_ih_component2_var_AU_U_GAP_lag_1 = 7.413416732010439e-05;
+< h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1 = 0.002594598734528769;
+< h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1 = 0.000770787909604616;
+< h_pac_ih_component2_var_AU_YHAT_NM_lag_1 = 0.004354113346122615;
+< h_pac_ih_component2_var_AU_YHAT_US_lag_1 = 6.032731939352286e-06;
+---
+> h_pac_ih_component2_var_AU_I_GAP_lag_1 = -0.001246311130908254;
+> h_pac_ih_component2_var_AU_PIBAR_lag_1 = -2.391589218367762e-05;
+> h_pac_ih_component2_var_AU_PI_GAP_lag_1 = 0.0001799903091879439;
+> h_pac_ih_component2_var_AU_PI_M_lag_1 = 4.344717353567986e-06;
+> h_pac_ih_component2_var_AU_QM_GAP_lag_1 = 0.001176236814557953;
+> h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1 = -2.219686898571701e-06;
+> h_pac_ih_component2_var_AU_S_GAP_lag_1 = 6.266454936587935e-07;
+> h_pac_ih_component2_var_AU_U_GAP_lag_1 = 0.0001905895848565166;
+> h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1 = 0.003084004301204143;
+> h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1 = 0.0008830855337442277;
+> h_pac_ih_component2_var_AU_YHAT_NM_lag_1 = 0.002891881751093953;
+> h_pac_ih_component2_var_AU_YHAT_US_lag_1 = 5.619136657290081e-06;
+2056a2059
+> 	X_AU_KHREF
+2313a2317,2318
+> au_ihk_on = 1;   // ROW IHK: the dwelling-investment target carries the dwelling stock, gap form (0: a flow target, the form before the row)
+> au_ih_k = 1.5;   // ROW IHK: CALIBRATED, the target's loading on the log dwelling stock (the data's point value about 1.5, not identified)
+2679c2684
+< 	AU_IH_TARGET =  AU_IH_O+AU_IH_HAT*au_ih_hat_w;
+---
+> 	AU_IH_TARGET =  AU_IH_O+AU_IH_HAT*au_ih_hat_w-au_ihk_on*au_ih_k*(log(AU_KH(-1))-X_AU_KHREF);

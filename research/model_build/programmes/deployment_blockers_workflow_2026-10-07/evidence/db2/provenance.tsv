@@ -1,4 +1,4 @@
-# provenance table | model ea271379eb58 | generated from auspac_model_object.json (2026-11-16T16:09:55), block reports, auspac/ported/model_object.json, archive/au_pac.mod comments (read-only)
+# provenance table | model 124cabfbb2df | generated from auspac_model_object.json (2026-11-17T16:29:05), block reports, auspac/ported/model_object.json, archive/au_pac.mod comments (read-only)
 name	value	class	rule	data_dependent	ref_name	ref_value	ref_provenance	block_report_tags
 au_cyx_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
 au_cyx_y1	0.03508065536604114	LAUNCH/NORMALISATION	name family	new				
@@ -8,6 +8,11 @@ au_cyx_p2	-0.05164341451884002	LAUNCH/NORMALISATION	name family	new
 au_ags_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
 au_ags_d	0.480509	CALIBRATED	documented calibrated leg	new				
 au_ags_cx	0.5120486727827404	LAUNCH/NORMALISATION	name family	new				
+au_dwi_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
+au_w_sav_d	0.132917696314	UNCLASSIFIED		new				
+au_ihk_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
+au_ih_k	1.5	PORTED-BY-VALUE (unverified)	value equals SOME reference value (a_to_stamp): a renamed port OR a coincidence; the name is not verified	new				
+au_ry_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
 au_cti_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
 au_owd_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
 au_trx_on	1.0	TYPED/SWITCH	exact 0/+-1	new				
@@ -186,8 +191,8 @@ au_ibm_leff	1.0	TYPED/SWITCH	exact 0/+-1	no
 au_ig_tar_const	0.2514800508916866	LAUNCH/NORMALISATION	name family	yes				
 au_ih_ceg	0.5481	PORTED-BY-VALUE (unverified)	value equals SOME reference value (c_eg_h): a renamed port OR a coincidence; the name is not verified	no				
 au_ih_dy	0.0	TYPED/SWITCH	exact 0/+-1	no				dwelling_block_report.txt: RETIRED: production has no GDP-growth host leg
-au_ih_hat_i	-0.004966	UNCLASSIFIED		no				dwelling_block_report.txt: a_ih_i  READ FROM THE SATELLITE aux_housing_inv.mod:110 via psat(), NOT pprod()
-au_ih_hat_pi	0.003132	UNCLASSIFIED		no				dwelling_block_report.txt: a_ih_pi READ FROM THE SATELLITE (the signed pair). ⛔ pprod() returns 0 for both --
+au_ih_hat_i	-0.015613472	CALIBRATED	block report tag	yes				dwelling_block_report.txt: CALIBRATED (ROW IHR, register 1.-1182): (4/100) x b_uc x (1 - rho), b_uc -1.2968 the AU user-cost coefficient 
+au_ih_hat_pi	0.015613472	CALIBRATED	block report tag	yes				dwelling_block_report.txt: CALIBRATED (ROW IHR): minus the rate loading, so the pair is a real rate; the ported satellite value was +0.00
 au_ih_hat_rho	0.699	PORTED-BY-VALUE (unverified)	value equals SOME reference value (rho_ih_aux): a renamed port OR a coincidence; the name is not verified	no				dwelling_block_report.txt: rho_ih_aux  (var_ih own lag; rho + a_ih_y == 1 asserted)
 au_ih_hat_w	1.0	TYPED/SWITCH	exact 0/+-1	no				
 au_ih_hat_y	0.301	PORTED-BY-VALUE (unverified)	value equals SOME reference value (a_ih_hd): a renamed port OR a coincidence; the name is not verified	no				dwelling_block_report.txt: a_ih_y      (the FULL income elasticity; the a_ih_y*w_qn_nm variant was REFUSED)
@@ -687,25 +692,25 @@ h_pac_ih_component1_var_AU_YHAT_DW_GAP_lag_1	0.0	MINTED	name family	no
 h_pac_ih_component1_var_AU_YHAT_NMK_GAP_lag_1	0.0	MINTED	name family	no				
 h_pac_ih_component1_var_AU_YHAT_NM_lag_1	0.0	MINTED	name family	no				
 h_pac_ih_component1_var_AU_YHAT_US_lag_1	0.0	MINTED	name family	no				
-h_pac_ih_component2_constant	3.018169743069219e-06	MINTED	name family	yes				
+h_pac_ih_component2_constant	1.223198426881853e-05	MINTED	name family	yes				
 h_pac_ih_component2_var_AUX_DIFF_10_lag_1	0.0	MINTED	name family	no				
-h_pac_ih_component2_var_AU_DPCOM_lag_1	3.290598042450102e-05	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_G_GAP_lag_1	0.000291144633139864	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_DPCOM_lag_1	0.0001330650731772561	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_G_GAP_lag_1	4.685274648276679e-05	MINTED	name family	yes				
 h_pac_ih_component2_var_AU_HD_GAP_lag_1	0.0	MINTED	name family	no				
 h_pac_ih_component2_var_AU_IH_HAT_lag_1	-0.04256872475751735	MINTED	name family	yes				
 h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1	0.0	MINTED	name family	no				
-h_pac_ih_component2_var_AU_I_GAP_lag_1	-0.0004860781218829516	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_PIBAR_lag_1	-5.903957693818149e-06	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_PI_GAP_lag_1	4.510838904589464e-05	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_PI_M_lag_1	1.0748861049074e-06	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_QM_GAP_lag_1	0.0009977251693108775	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1	-5.479743839995348e-07	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_S_GAP_lag_1	1.549261149694317e-07	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_U_GAP_lag_1	7.413416732010439e-05	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1	0.002594598734528769	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1	0.000770787909604616	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_YHAT_NM_lag_1	0.004354113346122615	MINTED	name family	yes				
-h_pac_ih_component2_var_AU_YHAT_US_lag_1	6.032731939352286e-06	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_I_GAP_lag_1	-0.001246311130908254	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_PIBAR_lag_1	-2.391589218367762e-05	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_PI_GAP_lag_1	0.0001799903091879439	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_PI_M_lag_1	4.344717353567986e-06	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_QM_GAP_lag_1	0.001176236814557953	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1	-2.219686898571701e-06	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_S_GAP_lag_1	6.266454936587935e-07	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_U_GAP_lag_1	0.0001905895848565166	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1	0.003084004301204143	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1	0.0008830855337442277	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_YHAT_NM_lag_1	0.002891881751093953	MINTED	name family	yes				
+h_pac_ih_component2_var_AU_YHAT_US_lag_1	5.619136657290081e-06	MINTED	name family	yes				
 h_pac_l_component1_constant	0.002189691960962005	MINTED	name family	new				
 h_pac_l_component1_var_AUX_DIFF_10_lag_1	-0.01412518775178265	MINTED	name family	new				
 h_pac_l_component1_var_AU_DPCOM_lag_1	0.0	MINTED	name family	new				

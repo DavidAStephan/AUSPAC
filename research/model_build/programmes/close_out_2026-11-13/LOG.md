@@ -706,3 +706,162 @@ The principal: "Implement the decisions you recommend then continue working on a
   §1.-1181; allow row wording (78 lines). Guard sweep 44 PASS / 0 non-PASS / 1 allowed (`evidence/guard_sweep_after_CITL1.txt`).
   Check G on the added lines (temporary index): clean.
 - Not run: the long-run probe; MCE and HY on the company-tax arm; the phase close. Nothing committed since fa05e167e.
+
+## Batch OI: the open items after CITL1, and the dwelling re-open (2026-11-16 18:55 to 2026-11-17 morning)
+
+- The principal: "commit and push, then tackle the open items" (commit 609bb05db, pushed); then an RBA multi-industry DSGE chart of a
+  +100 bp shock; "imputed rents to households is in the household incoem account spreadsheet from national accounts"; at night "push
+  through any remaining open rows, then re-open the dwellings investment volume equation reponse. then do any remiaing open rows in
+  the push to make this a production ready model". Spec `specs/ROW_OI.md`; evidence `evidence/oi/`, `evidence/ih/`.
+- 18:58 to 19:16, dev tier: the null control on CITL1 (0 of 403); `au_trx_on` off (`tierD_trx0.txt`): R0 consumption's first fall
+  after a 10 % appreciation -0.081 -> -0.157 %, MCE unchanged: the MCE-to-backward gap is row TR.
+- 19:17 to 19:25, row RY's sizing form (`tierD_RY1.txt`): 0 / 0 / 0 of 403; commodity consumption +0.950 -> +0.935 (R0).
+- 19:27, the chart against AUSPAC's R0 arm (`rba_msm_compare.md`; the first guess at the model, Rees-Smith-Hall, was wrong and is
+  corrected in the file).
+- 19:28, a first workspace run of row RY stopped on my apply script's own guard (it looked for "ROW CT " and the row is written
+  "ROW CT."); re-run 19:29 to 19:53 (`RY2_*`): pilot ALL PASS, panel 0 / 0 / 0, no-shock levels to 1e-6.
+- 19:53 to 20:11, row DW in the workspace (`DW1_*`): pilot ALL PASS; panel 0 sign, 5 move, 16 peak-quarter; consumption at year 20
+  after the efficiency rise +0.95 beside GDP +1.01 (flagged); R0 long-run mini, five arms, 92 pass / 0 fail.
+- 20:16 to 20:30, the dwelling data test (`tools/ih_target_t0.m`, five parts) and the decomposition of the rate arm; an agent read of
+  the reference models' housing-investment equations (`evidence/ih/reference_models_housing_investment.md`).
+- 20:19 to 20:58, dev tier for row IHR (`tierD_IHR*.txt`). A wrong run, recorded: `DEV_SWEEP` applies its values before the patch,
+  so two variants that set the patch's new parameter printed an assertion and "0 move" (vacuous); re-run with the values set inside
+  the patch. The pair alone -0.39 / -0.48 %; with a house-price level leg -0.46 / -0.56; with a speed of 0.10 as well -0.70 / -0.74
+  (neither supported by the data, not built); the house-price loading at -0.52 / -0.8253: -0.95 / -1.07 and -1.39 / -1.55.
+- 20:59 to 21:42, the three rows in the workspace with the forward walls (`OI1_*`): W2 FALSE, 1.018e-02. 21:42 to 22:22, RY + IHR
+  (`OI2_*`): W2 FALSE, 1.047e-02: the dwelling row. 22:23 to 23:09, RY + DW (`OI3_*`): every wall as on the record, W2 8.16e-03.
+- 23:09 to 01:45, rows RY and DW on the live tree, the full battery OIF1 on a fresh calibration (`evidence/OIF1_chain.out`,
+  `evidence/oi/OIF1_reports/`): D1, D3, D4, D5 PASS, D2' NOT MET (R442's cell), **D0 KILL, four new long-run rows**; consumption after
+  the efficiency rise +0.94 at Q100, Q160 and Q200 (the record, TGF2's long-run report: +0.99 / +0.96 / +0.96 in R0). Row DW REVERTED (the two files restored to the commit, row RY re-applied).
+- 01:46 to 02:53, light battery RYL1 on row RY alone: CONVERGES, joint aea17681d2af; against the committed CITL1 table 0 sign,
+  0 move of 624. 02:54 to 03:06, the forward walls alone: W1 2.7e-13, W2 8.94e-03 true, witness 2.63e-03.
+- The tracked reports the killed battery wrote and nothing re-wrote (the long-run report, the forward exhibits, sensitivity, coherence,
+  `consumption_joint_pf.mod`, the provenance table) restored to the commit.
+- 03:07 to 03:52, rows IHR and IHK (stock term 1.5, first form) in the workspace (`OI4_*`): W2 TRUE, 8.77e-03; dwellings per +100 bp
+  -0.50 / -0.44 % then +0.11 / +0.08 at year 15 while the stock is rebuilt. Check SEC S3 FAILED: dwellings +0.39 after a permanent
+  global efficiency rise (wall 0.85..1.15): the first form measured the stock against a fixed path. Corrected: the stock over the
+  efficiency-labour trend.
+- 03:56 to 04:03, the null control on RYL1 (`tierD_null_RYL1.txt`): 0 of 403. 04:03 to 04:48, rows IHR and IHK, the corrected form
+  (`OI5_*`): pilot ALL PASS, Check SEC PASS, every forward wall as on the record (W2 8.774e-03; the monetary arm's numbers equal the
+  first form's, as they should: the efficiency trend does not move on it). Not landed: for the principal.
+- 04:50, disclosure line 79 final (written before the example reports), a note on line 77; register §1.-1182 and the CURRENT STATE
+  header; KL; the rulings index (R444, hand row, agent-provisional); DD-DESC, DD-APP, TT, S10T; Check I counts (545 / 449 / 218 /
+  818); Check U PASS; the allow row's wording (79 lines). The landing tail started 04:51.
+- 04:49 to 05:45, the landing tail (`evidence/t3_close/landing_tail_RYL1.log`): eight EXAMPLE reports carry 79 lines; Check SEC, IOA
+  and CA PASS (CA on seven arms, 1.4e-14 / 3.7e-14). Its sweep: Check T (two candidates from row RY's history-fill comment,
+  adjudicated SCOPED in the pin), Check W (refreeze owed) and DD-DESC (regenerated after the provenance class was written).
+- 05:46: Check W drift saved and the record re-frozen under §1.-1182; final guard sweep 44 PASS / 0 non-PASS / 1 allowed
+  (`evidence/guard_sweep_after_RYL1.txt`); Check G on the added lines (temporary index): clean. The At a Glance page republished
+  (version 39, model aea17681d2af; its R0 lines are TGF2's).
+- 05:48, a three-regime long-run mini on rows IHR and IHK in the workspace (five arms; `evidence/oi/OI5_lr_mini.log`): result in the
+  register entry's addendum below if it finished before the morning report.
+- Not done: the long-run probe on RYL1; a battery on rows IHR and IHK; the phase close. Nothing committed since 609bb05db.
+- 05:48 to 06:17, the long-run mini on rows IHR and IHK (`evidence/oi/OI5_lr_mini.log`, `OI5_lr_mini_report.txt`; five arms, three
+  regimes, workspace calibration): 347 pass, 4 fail. Three of the four are standing rows of the record (R0 and MCE non-mining capital
+  after the population rise, +0.945 and +0.913 against +0.950 and +0.916 on TGF2; HY net foreign assets after +100 bp still moving).
+  One is new by 0.001: R0 non-mining capital after the hours rise +0.949 (+0.956 on TGF2; the R430 family). Consumption after the
+  efficiency rise at Q200 +0.966 / +0.963 / +0.966 (+0.960 / +0.955 / +0.962 on TGF2); dwelling investment back at +0.99 to +1.00.
+- 06:20, A CORRECTION OF MY OWN TEXT. Reading TGF2's long-run report for that comparison showed the record's consumption after the
+  efficiency rise is +0.96 at Q200, not the class-table peak +1.02 I had set beside row DW's +0.94. Disclosure line 79, the register
+  entry and header, the spec and the memory notes said "0.94 beside GDP 1.01 for 50 years" with an inferred dissaving mechanism; all
+  corrected to the like-for-like numbers (0.02 to 0.05 lower on the whole path; the leg's own arithmetic). The D0 kill and the revert
+  do not depend on it. The three R0 EXAMPLE reports re-run on the corrected line; the five forward ones re-run after.
+
+## Rows IHR and IHK landed on the light record IHKL1; the two tests of R445 (2026-11-17, 07:15 on)
+
+- The principal, on the morning report's three decisions: "decision: 1) land, 2) test moving after landing the dwelling plus stock
+  feedback; 3) retest". Ruling R445, register §1.-1183.
+- `apply_IHR.py` and `apply_IHK.py` on the live tree: the three edited files byte-identical to the tested workspace copies.
+- 07:20 to 08:27, light battery IHKL1: CONVERGES in R0, MCE and HY, 67 min, joint 76ed80cb5fc7 (= the workspace joint of test OI5).
+  Pilot PASS; Check RC PASS (YUP -0.0423942, NADD -0.000433365); D1 PASS; D2' NOT MET (R442's cell); D3 PASS, 17 standing, 1
+  regained (MCE dwellings after a cost-push shock); INSIDE 16 / 20 / 18 of 40; against RYL1 5 sign, 31 move of 624 (28 dwelling
+  investment). Dwellings per +100 bp -0.496 / -0.440 / -0.492 %.
+- 08:28 to 08:39, forward walls alone (`evidence/pf_gates_IHKL1.txt`): W1 3.3e-13; W2 true, 8.773e-03; W3e open on the price host,
+  witness 2.60e-03.
+- 08:40, disclosure line 80 and the note on line 79; register §1.-1183 and the CURRENT STATE header; KL.
+- 08:40 to 09:31, the landing tail (`evidence/t3_close/landing_tail_IHKL1.log`): eight EXAMPLE reports carry 80 lines; Check SEC,
+  IOA, CA PASS.
+- 09:32: rulings index (R445), DD-DESC, DD-APP, TT, S10T; Check I counts (545 / 449 / 219 / 820); Check U quote (parity-1 business
+  investment 30.38 %); Check W drift saved and re-frozen under §1.-1183; allow row (80 lines). Guard sweep 44 PASS / 0 non-PASS /
+  1 allowed (`evidence/guard_sweep_after_IHKL1.txt`).
+- 09:33, the tests of R445 items 2 and 3 started (`tools/r445_null.sh`, `tools/phr_ws_test.sh`, `tools/oi_ws_test.sh`).
+- 09:33 to 10:07, the null reads on IHKL1 (`evidence/ih/NULL_*`): null control 0 of 403; long-run mini 347 pass, 4 fail.
+- 10:07 to 11:08, the house-price loading at -0.52 (`PHR52_*`): dwellings -1.04 / -1.01 %; W2 6.35e-03; the dwelling host's W3e roots
+  pass; witness 2.76e-03; long-run mini 203 pass, 1 fail (the landed model's marginal row).
+- 11:09 to 12:18, row DW on the landed model (`evidence/oi/DW2_*`): every wall holds; consumption after the efficiency rise within
+  0.004 of the landed model; long-run mini 346 pass, 5 fail. (I started this run detached with `&`, which the harness does not
+  track; a waiter job reported it.)
+- 12:18 to 12:53, the loading at -0.8253 (`PHR83_*`; panel and walls): dwellings -1.48 / -1.47 %; W3e FAILS on the dwelling host
+  (0.99661); witness 2.81e-03.
+- Neither test is landed; both are in register §1.-1183 for the principal.
+- 13:00, the principal: "ok for 1. take -0.47; for 2. land" (R446). 13:01 to 13:51, rows PHR (-0.47) and DW in the workspace, the
+  landing form (`evidence/oi/PD1_*`): pilot ALL PASS (the block's test passes at t +1.95); dwellings -0.97 / -0.93 %; W1, W2 true;
+  **W3e FAILS on the CONSUMPTION host, rho2 0.99420 against 0.99288**.
+- 13:55, A CORRECTION OF MY REPORT. Re-reading the earlier reports host by host: the -0.52 test (`PHR52`) had ALSO failed the
+  consumption host (0.99848) and -0.8253 both the dwelling and the consumption hosts. `phr_ws_test.sh` printed the dwelling host's
+  line only and I told the principal that -0.52 "passes every wall"; R446's first item was given on that. Register §1.-1183, the
+  spec's table and memory corrected; both test scripts now print every host. Row PHR is NOT landed; row DW alone passed every host
+  in `DW2` and lands alone on a full battery.
+- 13:53, rows... the first full battery for row DW (`DWF1`) started on the first form; about 13:20 the principal asked for an audit of
+  the other blocks while it ran; five read-only reviewers launched (`evidence/audit3/`).
+- 14:27, the fiscal reviewer's finding 5: row DW's first form scaled the pre-tax income aggregate and left the stabiliser's transfers
+  and the tax leg outside. Checked against the equations: right. Battery DWF1 STOPPED in its recalibration leg (no MATLAB left
+  running; no `.done`); row DW taken out of the live tree; the landed model rebuilt by the pilot (joint 76ed80cb5fc7 reproduced;
+  Check RC then reads FAIL because the stopped recalibration left the calibration file for another joint: the next chain recalibrates).
+- `tools/apply_DW.py` rewritten: the leg enters `AU_YH_DIS_REP` as a whole (reference `X_AU_YHDREF`), so wages, transfers with the
+  stabiliser's part, property income and the tax leg are scaled alike; `AU_YH_INC_AGG` is untouched (only disposable income reads it).
+- 14:17 to 15:00, the corrected row in the workspace (`evidence/oi/DW3_*`): pilot ALL PASS; panel 0 sign, 8 move, 14 peak-quarter of
+  403; Check SEC, IOA PASS; W1, W2 true; W3e by host: every host passes but the price host (consumption 0.957 / 0.983); witness
+  2.63e-03. Commodity-rise consumption in R0 +0.83 at Q80, +0.90 at Q120 (+0.87, +0.93 landed): the corrected form LOWERS it.
+- Row GA's control on the corrected form: GDP +0.073 % at year 25 at the loading 1.0 (-0.005 landed). Grid (`DW3_gsus_grid/`):
+  +0.035 at 1.25, -0.004 at 1.5, -0.043 at 1.75. The rule's value with row DW in is 1.5. NOT changed in this landing (the audit's
+  finding on the stabiliser's debt term bears on the same control); disclosed and put to the principal.
+- 15:05, the corrected row applied to the live tree (files identical to the workspace's) and the full battery DWF2 started
+  (`tools/oi_landing_chain.sh`).
+- All five audit reports in by 14:50; synthesis `evidence/audit3/SYNTHESIS.md`; reported to the principal.
+
+## Row DW landed PROVISIONAL on the full battery DWF2 (2026-11-17, 15:05 to evening)
+
+- 15:05 to 17:30, `tools/oi_landing_chain.sh DWF2` (`evidence/DWF2_chain.out`, `evidence/dw/DWF2_reports/`, `auspac/ledger/DWF2.done`).
+  Live pilot PASS, joint 124cabfbb2df identical to the workspace's; Check RC PASS (YUP -0.0424003, NADD -0.000433362); STALE lines 0.
+  D1 PASS (relres 8.0e-15); D3 PASS (17 standing, 1 regained); D4 PASS; D5 PASS; INSIDE 16 / 20 / 18 of 40; D2' NOT MET
+  (commodity-rise consumption +0.8984 / +0.7997 / +0.8581 %; +0.9305 / +0.8191 / +0.8869 on RYL1's table).
+- The walls report read host by host: W1 3.9e-13; W2 true, the price expectation 8.43e-03, consumption's 1.78e-03; W3a to W3c
+  true; W3e false on `AU_PQ_NM` only (0.99612 / 0.99790 against 0.99288); `AU_HH_COR` 0.95853 / 0.98596, `AU_IH` 0.96103 / 0.98913,
+  `AU_IB_M`, `AU_IB_NM`, `AU_L_MKT` pass; witness 2.54e-03 against 3e-3.
+- **D0 KILL: four new long-run rows.** `eps_part_bar/R0/AU_KB_NM` +0.9474, `eps_part_bar/HY/AU_KB_NM` +0.9472 (against +1, tolerance
+  0.05), `eps_ustar_A/HY/AU_KB_NM` +0.9800 (against +1.0383), `eps_eff_wdr/R0/AU_RW_L` +0.0542 (against 0). TGF2, the last full
+  probe: +0.9520, +0.9543, +0.9873 (converging), +0.0362. Five of TGF2's open rows healed; `eps_g/HY/AU_NFA_GDP` +0.0551 printed as
+  an R96-family row. The rows the first form broke on OIF1 (HY business investment, MCE non-mining capital) pass.
+- 17:31 to 17:35, ATTRIBUTION in the dev tier (the dev tier with the switch `au_dwi_on` set to zero, four long-run arms, R0, the same calibration;
+  `evidence/dw/tierD_DWOFF.txt`, `evidence/dw/DWOFF_lr_R0_report.txt`). With row DW OFF (the IHKL1 model): participation row +0.9451
+  (fails), hours row +0.9490 (fails; +0.9528 and passing with the row on), trend-unemployment row +0.9795, real-wage row +0.0436
+  (passes). So the three capital rows are rows IHR and IHK's, landed light on IHKL1 without those arms, and row DW moves them 0.002
+  to 0.004 toward passing; the real-wage row is row DW's (+0.011). HY not separated (no parameter override in the long-run probe).
+  R0 panel with the switch off against on: 0 sign, 3 move of 208 (consumption after government spending -0.573 off, -0.489 on).
+- **Decision: land PROVISIONAL, pin the four rows open (R447, agent-recommended).** Reverting row DW would leave three of the four
+  failing and add the hours row; the principal ruled the landing (R446 item 2); each row is within 0.008 of its tolerance edge. The
+  TGF2 precedent (R441). Hand acts: `check_lr_neutrality.py --repin` (18 open of 1,119), the four owners written in
+  `auspac/aux/lr_pin.txt` (pin before: `evidence/dw/DWF2_reports/lr_pin_before_repin.txt`); scoreboard after: NO KILL, D0 OPEN, D2
+  INSIDE -2 in R0 against its pin (`evidence/dw/DWF2_scoreboard_after_repin.txt`). No tolerance moved. The three-regime pin not
+  re-pinned (the model is provisional).
+- R446 item 1, the house-price loading at -0.47: NOT landed (W3e on the consumption host, 0.99420; test PD1 above).
+- 17:36 to 17:52, disclosure line 81 and notes on lines 79 and 80 (written before the example reports); register §1.-1184 and the
+  CURRENT STATE header; rulings index (R446 principal, R447 agent-provisional, hand rows; pin 438); KL, the data dictionary (the
+  household income workbook has a new reader), DD-DESC, DD-APP, TT, S10T regenerated; Check I counts in five paper lines (546 / 450
+  / 221 / 822); Check U's three quotes (the forward exhibit's business investment -0.6004, GDP -0.2117; parity-1 30.40 %); Check T
+  PASS; the allow row's wording (81 lines). Check W drift saved (`evidence/check_W_drift_before_refreeze_DWF2.txt`).
+- 17:52, the landing tail started (`tools/co_landing_tail.sh`; `evidence/t3_close/landing_tail_DWF2.log`).
+- 17:55, the principal: "implement decision for 1 through 4 as you recommend. then commit and push. then start implementing the
+  entire list of 13 things in your audit items, dont stop till you have fixed them all. dont pause for review unless it seems
+  critically necessary" (R448, register §1.-1184). The tail was stopped after two reports so that line 81 carries the ruling
+  (R447 confirmed; the loading search and row GA's re-calibration ordered after the audit's consumption and stabiliser changes), and
+  restarted at 17:59.
+- 17:59 to 18:53, the landing tail on the final text (`evidence/t3_close/landing_tail_DWF2.log`): eight EXAMPLE reports carry all 81
+  lines; Check SEC, IOA, CA PASS (the market account 9.1e-13, the external account 2.8e-14 / 3.5e-14 on seven arms).
+- 18:53, the parity record re-frozen under §1.-1184; final guard sweep 44 PASS / 0 non-PASS / 1 allowed
+  (`evidence/guard_sweep_after_DWF2.txt`). Check G on everything a commit would add (temporary index): clean after five
+  counterfactual settings were reworded.
+- 18:54 to 19:06, the dev-tier null control on the new record (`evidence/dw/tierD_null_DWF2.txt`): 0 sign, 0 move of 403.
+- Programme A3 opened (`specs/PROGRAMME_A3.md`; briefs for four design agents in `specs/a3/`; the fiscal findings' dev-tier sweep
+  started 19:08).

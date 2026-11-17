@@ -314,6 +314,52 @@ txt = strrep(txt, fon, [fon(1:end-1) '-100*' fct '*(1-' fsr ');']);
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_cti_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cti_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_CITREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_CITREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_cti_on = 1;   // ROW CT: a change in company tax is paid by owners, residents out of property income and the foreign owners of mining out of theirs, gap form (0: paid by no account, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cti_on not assigned');
+% ---- ROW RY (register 1.-1182; the rest of review row 1.3, audit-2 finding F4's royalties part). Residents' share of the mining surplus reached
+% household property income gross of royalties, which the budget books and pays to households through transfers: counted twice. The residents'
+% share of the change in royalties comes out of the distributable share that sets the payout. Gap form (X_AU_RYREF: the realised royalty base on
+% history, the no-shock path on the projection; gate au_ry_on), so history, the estimates and the no-shock path do not move.
+rpo = '(AU_SH_DIST - au_sh_dist0)/au_sh_dist0'; assert(numel(strfind(txt, rpo)) == 1, 'apply_review_rows ROW RY: the payout term occurs %d times', numel(strfind(txt, rpo)));
+irp = strfind(txt, rpo); lrp = txt(find(txt(1:irp) == newline, 1, 'last')+1:irp); assert(startsWith(strtrim(lrp), 'AU_PROPN ='), 'apply_review_rows ROW RY: the payout term is not on the AU_PROPN line');
+txt = strrep(txt, rpo, '(AU_SH_DIST - au_ry_on*(1-au_phi_fo)*au_chi_roy_vn*(AU_VN_M(-1)/AU_YEN(-1)-X_AU_RYREF)*AU_YEN/AU_VA_DIST - au_sh_dist0)/au_sh_dist0');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ry_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ry_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_RYREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_RYREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_ry_on = 1;   // ROW RY: residents'' property income moves with their share of the mining surplus net of royalties, gap form (0: gross of royalties, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ry_on not assigned');
+% ---- ROW IHK (candidate, programme CO 2026-11-16 night). The dwelling-investment target is a flow target: after a period of low building nothing
+% rebuilds the stock but depreciation. A stock term in the target, gap form (X_AU_KHREF: the realised log stock a quarter earlier on history, the
+% no-shock path on the projection; gate au_ihk_on), so history, the estimates and the no-shock path do not move. au_ih_k CALIBRATED, not identified.
+ikl = regexp(txt, '\n\tAU_IH_TARGET =  [^\n]*;', 'match'); assert(numel(ikl) == 1, 'apply_review_rows ROW IHK: the AU_IH_TARGET line occurs %d times', numel(ikl));
+txt = strrep(txt, ikl{1}, [ikl{1}(1:end-1) '-au_ihk_on*au_ih_k*(log(AU_KH(-1))-AU_ELS_L(-1)-X_AU_KHREF);']);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ihk_on\n\tau_ih_k\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ihk_on / au_ih_k not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_KHREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_KHREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_ihk_on = 1;   // ROW IHK: the dwelling-investment target carries the dwelling stock, gap form (0: a flow target, the form before the row)\n') ...
+      sprintf('au_ih_k = 1.5;   // ROW IHK: CALIBRATED, the target''s loading on the log dwelling stock (the data''s point value about 1.5, not identified)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: the ROW IHK parameters not assigned');
+% ---- ROW DW (register 1.-1182; audit-2 finding F5 = A2). The gross operating surplus of dwellings owned by persons reached no household account,
+% while rent is inside the consumption the target explains; ABS 5206 Table 20 puts it at 13 % of gross disposable income. A fourth income leg,
+% AU_DWH_REAL (dwelling value added at consumption prices over the property leg's real trend), weighted au_w_sav_d: the data's share over the last
+% eight quarters, read here from the raw workbook. Gap form (X_AU_DWHREF, X_AU_YHDREF; gate au_dwi_on): history, the estimates and the no-shock
+% path do not move. The leg enters DISPOSABLE income as a whole: its deviations are (1-s) x the three-leg disposable income (wages, transfers
+% with the stabiliser's part, property income and the tax leg, all scaled alike) + s x the dwelling leg. A first form scaled the pre-tax aggregate
+% only and left the stabiliser's add-back and the tax leg unscaled (audit 3, part D, finding 5; register 1.-1184).
+dwf = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'abs_rba', 'abs_5206_household_income.xlsx');
+assert(isfile(dwf), 'apply_review_rows ROW DW: the household income account workbook is missing: %s', dwf);
+dwc = readcell(dwf, 'Sheet', 'Data1'); dwid = string(dwc(10, :)); dwj = find(dwid == "A2303373F", 1); dwg = find(dwid == "A2302939L", 1);
+assert(~isempty(dwj) && ~isempty(dwg), 'apply_review_rows ROW DW: A2303373F or A2302939L is not in Table 20');
+dwa = dwc(11:end, dwj); dwb = dwc(11:end, dwg); dwn = cellfun(@(x) isnumeric(x) && isscalar(x), dwa) & cellfun(@(x) isnumeric(x) && isscalar(x), dwb);
+dwr = cell2mat(dwa(dwn))./cell2mat(dwb(dwn)); dwr = dwr(isfinite(dwr)); assert(numel(dwr) >= 8, 'apply_review_rows ROW DW: fewer than eight quarters of the dwelling share');
+dww = mean(dwr(end-7:end)); assert(dww > 0.05 && dww < 0.25, 'apply_review_rows ROW DW: the dwelling share %.4f is implausible', dww);
+fprintf('apply_review_rows ROW DW: au_w_sav_d = %.6f (GOS of dwellings owned by persons over gross disposable income, ABS 5206 A2303373F / A2302939L SA, mean of the last eight quarters)\n', dww);
+dwl = regexp(txt, '\n\tAU_YH_DIS_REP =  [^\n]*;', 'match'); assert(numel(dwl) == 1, 'apply_review_rows ROW DW: the AU_YH_DIS_REP line occurs %d times', numel(dwl)); dwl = dwl{1};
+dwh = [newline sprintf('\t') 'AU_YH_DIS_REP =  ']; assert(startsWith(dwl, dwh), 'apply_review_rows ROW DW: the AU_YH_DIS_REP line has another head');
+dwx = dwl(numel(dwh)+1:end-1); dws = 'au_dwi_on*au_w_sav_d/(au_w_sav_p+au_w_sav_l+au_w_sav_t+au_w_sav_d)';
+txt = strrep(txt, dwl, [dwh dwx ' + ' dws '*((AU_DWH_REAL-X_AU_DWHREF)-(' dwx '-X_AU_YHDREF));' newline newline sprintf('\t[blockname='''',name=''AU_DWH_REAL'']') newline ...
+      sprintf('\t') 'AU_DWH_REAL =  log(AU_VN_DW)-(AU_P_C_L+AU_P_STAR_L+AU_PADJ_C)/100-AU_NSTAR_L-AU_EFF_L-AU_LSUP_L+AU_NSUP_L;']);
+sgl = regexp(txt, '\n\tAU_S_H_GAP =  [^\n]*;', 'match'); assert(numel(sgl) == 1, 'apply_review_rows ROW DW: the AU_S_H_GAP line occurs %d times', numel(sgl));
+txt = strrep(txt, sgl{1}, [sgl{1}(1:end-1) '+au_dwi_on*au_w_sav_d*(AU_DWH_REAL-X_AU_DWHREF);']);
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_DWH_REAL\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_DWH_REAL not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_dwi_on\n\tau_w_sav_d\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_dwi_on / au_w_sav_d not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DWHREF\n\tX_AU_YHDREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: the ROW DW references not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_dwi_on = 1;   // ROW DW: household income counts the operating surplus of dwellings owned by persons, gap form (0: it reaches no account, the form before the row)\n') ...
+      sprintf('au_w_sav_d = %.12g;   // ROW DW: CALIBRATED from data, GOS of dwellings owned by persons over gross disposable income (ABS 5206 A2303373F / A2302939L, SA, mean of the last eight quarters)\n', dww) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: the ROW DW parameters not assigned');
 % ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
 % host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
 % harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
@@ -421,6 +467,20 @@ if nargin >= 2 && ~isempty(root)
     hyx = log(db.AU_HH_YPOT.data) - db.AU_ELS_L.data; hyx(~isfinite(hyx)) = 0;   % ROW A1: the reference is the realised series, so AU_HYDEEP is zero on history
     db.AU_HYDEEP = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_HYDEEP'); db.X_AU_HYREF = dseries(hyx, db.dates(1), 'X_AU_HYREF');
     fprintf('apply_review_rows ROW A1: reference history written (household potential over the efficiency-labour trend, last %.4f)\n', hyx(end));
+    assert(all(ismember({'AU_VN_M', 'AU_YEN'}, db.name)), 'apply_review_rows ROW RY: dbase_updated lacks the mining value added or nominal GDP');
+    ryx = [NaN; db.AU_VN_M.data(1:end-1)./db.AU_YEN.data(1:end-1)]; ryf = find(isfinite(ryx), 1); assert(~isempty(ryf), 'apply_review_rows ROW RY: no finite royalty base on history');
+    ryx(~isfinite(ryx)) = ryx(ryf);   % ROW RY: the reference is the realised base, so the term is zero on history (the first quarter has no lag and is never evaluated)
+    db.X_AU_RYREF = dseries(ryx, db.dates(1), 'X_AU_RYREF');
+    fprintf('apply_review_rows ROW RY: reference history written (royalty base, mining VA over GDP a quarter earlier, last %.6f)\n', ryx(end));
+    assert(all(ismember({'AU_KH', 'AU_ELS_L'}, db.name)), 'apply_review_rows ROW IHK: dbase_updated lacks the dwelling stock or the efficiency-labour trend');
+    khx = [NaN; log(db.AU_KH.data(1:end-1)) - db.AU_ELS_L.data(1:end-1)]; khf = find(isfinite(khx), 1); assert(~isempty(khf), 'apply_review_rows ROW IHK: no finite dwelling stock on history');
+    khx(~isfinite(khx)) = khx(khf); db.X_AU_KHREF = dseries(khx, db.dates(1), 'X_AU_KHREF');   % ROW IHK: the realised stock a quarter earlier, so the term is zero on history
+    fprintf('apply_review_rows ROW IHK: reference history written (log dwelling stock over the efficiency-labour trend a quarter earlier, last %.6f)\n', khx(end));
+    assert(all(ismember({'AU_VN_DW', 'AU_P_C_L', 'AU_P_STAR_L', 'AU_PADJ_C', 'AU_NSTAR_L', 'AU_EFF_L', 'AU_LSUP_L', 'AU_NSUP_L', 'AU_YH_DIS_REP'}, db.name)), 'apply_review_rows ROW DW: dbase_updated lacks a leg of the dwelling income or disposable income');
+    dwx = log(db.AU_VN_DW.data) - (db.AU_P_C_L.data + db.AU_P_STAR_L.data + db.AU_PADJ_C.data)/100 - db.AU_NSTAR_L.data - db.AU_EFF_L.data - db.AU_LSUP_L.data + db.AU_NSUP_L.data;
+    dwq = dwx; dwq(~isfinite(dwq)) = 0; db.AU_DWH_REAL = dseries(dwx, db.dates(1), 'AU_DWH_REAL'); db.X_AU_DWHREF = dseries(dwq, db.dates(1), 'X_AU_DWHREF');   % ROW DW: the realised leg, so the term is zero on history
+    yhq = db.AU_YH_DIS_REP.data; yhq(~isfinite(yhq)) = 0; db.X_AU_YHDREF = dseries(yhq, db.dates(1), 'X_AU_YHDREF');   % ROW DW: realised disposable income on the three legs (law = history, ROW NL4-E1)
+    fprintf('apply_review_rows ROW DW: reference histories written (dwelling leg last %.6f, three-leg disposable income last %.6f)\n', dwx(find(isfinite(dwx), 1, 'last')), yhq(find(yhq ~= 0, 1, 'last')));
     assert(any(strcmp(db.name, 'AU_TAU_CIT_GAP')), 'apply_review_rows ROW CT: dbase_updated lacks the company-tax gap');
     ctx = db.AU_TAU_CIT_GAP.data; ctx(~isfinite(ctx)) = 0; db.X_AU_CITREF = dseries(ctx, db.dates(1), 'X_AU_CITREF');   % ROW CT: the reference is the realised gap, so the term is zero on history
     fprintf('apply_review_rows ROW CT: reference history written (company-tax gap last %.6f)\n', ctx(end));
