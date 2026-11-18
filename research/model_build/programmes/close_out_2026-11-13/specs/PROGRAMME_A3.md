@@ -587,3 +587,133 @@ held and only the witness failed (3.51e-03; under the new rule the bar in that r
 IQ and IKN with the stock term at 0.8, on the landed model. The house-price loading is tested after it, on the same joint, at -0.20
 and at the largest value below -0.26 that every host admits; it lands only with every wall held and at least the record's margin on
 the consumption host kept positive. A wall that fails stops the row; nothing is tuned to pass.
+
+**Amendment to the paragraph above, written before any run of this step (18:10).** The two existing reads bracket a narrow window for
+the stock term: W2's price-host reading falls with the loading (1.43e-02 at 0.35, 8.96e-03 at 0.8; on a straight line it meets its bar
+at about 0.71) and the dwelling host's slow root rises with it (0.99047 at 0.35, 0.99273 at 0.8 against 0.99288; meets its bar at about
+0.83). At 0.8 the dwelling host passes by 0.00015, which a recalibration alone could reverse. The stock term is CALIBRATED (not
+identified), so its value is taken inside that window by this rule, fixed now: the workspace candidate (the landed model with rows IKN,
+IQ and IY, the public-absorption loading as landed) is read at 0.75 and at 0.80; the value landed is the one whose SMALLEST relative
+margin over W2's price host (against 1e-2), the consumption host and the dwelling host (each as 1 - root against 1 - 0.99288) is the
+larger; if neither passes W1, W2, every W3e host but the opened price host and the witness under R452, the rows stay out. Both values are
+within one standard error of the data's point (0.36, s.e. 0.46). Disclosed with the landing as a wall-constrained calibration.
+Then, on the chosen candidate: row GA's control at loadings around 1.7 (R435's rule to one decimal), and the house-price loading.
+
+### The candidate in the workspace: the landed model with rows IKN, IQ and IY, stock term 0.80 (`evidence/a3/ws_INV80.log`, `evidence/a3/ws/INV80_*`; 18:03 to 19:00)
+
+[stated; workspace, pilot-built, the launch calibration is the landed model's (one STALE line in the walls log, by construction)]
+
+| Leg | Result |
+|---|---|
+| workspace pilot | PILOT GATE ALL PASS; every estimate of the landed batch reproduced; joint diff 19 lines |
+| one-tree no-shock control (the three switches on against off) | GDP 6.8e-06, consumption 4.6e-06; the largest relative moves are on gaps near zero (exchange-rate gap 1.1e-02, unemployment gap 3.0e-03) |
+| row GA's control at the landed loading 1.7 | GDP +0.015 % at year 25 (the rule: zero) |
+| R0 + MCE panel against the record | 9 sign, 106 move of 403. Per +100 bp business investment -1.33 / -1.23 % (record -0.65 / -0.60; band -3.3 to -0.67: INSIDE), GDP -0.268 / -0.267 % (record -0.208 / -0.209; band -0.68 to -0.147), consumption -0.221 / -0.239 %, CPI -0.139 / -0.157 pp, unemployment +0.080 / +0.154 pp. After world demand R0 GDP is positive (+0.038, the class sign) and MCE business investment positive (+0.035, the class sign). R0 business investment after government spending: the later fall (-0.78 % at Q20) is now larger than the early rise (+0.77 % at Q3 on the record); the class row is SPLIT (biphasic), not a sign row |
+| sector, input-output checks | PASS, PASS |
+| **forward walls** | W1 true; W2 true (price expectation 8.76e-03, consumption's 1.77e-03); W3e: consumption host 0.95092 / 0.96198, dwelling host 0.95954 / 0.99239, non-mining business investment 0.98709, mining 0.95423, market hours 0.97511, all PASS; the opened price host 0.99906; witness 3.43e-03 against the bar 6.02e-03 (plants 1.20e-02 / 2.30e-03 FIRE): INVARIANT |
+| R0 long-run mini, eleven arms | 221 PASS, 11 FAIL lines. Non-mining capital on the five home-only supply arms 0.914 to 0.948 (record 0.948 to 0.983; two of them, the efficiency and hours arms, pass on the record); the record's real-wage row on the global arm 0.0545; after government spending business investment -0.011 against tolerance 0.01 and net foreign assets +0.057, both still moving |
+
+Smallest relative wall margin at 0.80: the dwelling host, 6.9 % (1 - 0.99239 against 1 - 0.99288); W2's price host 12.4 %.
+
+**A cost read before the landing: the home-only capital rows get DEEPER, not shallower.** With the rows non-mining capital after a home-only
+supply rise sits at 0.91 to 0.93 at 50 years in R0, against 0.95 on the record, and two more R0 rows leave tolerance. On the GLOBAL
+efficiency arm capital passes. Whether 0.91 is settled or a slow approach is read at 100 years next (`evidence/a3/cal/INV80_q400_R0_*`),
+before any mechanism is written.
+
+**The 100-year read, the control and the walls at 0.75 (19:03 to 19:56; `evidence/a3/inv_cal_queue.log`, `evidence/a3/cal/INV80_q400_R0_report.txt`, `INV75_pf_gates_workspace.txt`).** [stated, workspace]
+- The home-only capital rows SETTLE; they do not drift. Non-mining capital after the home-only efficiency rise reads 0.9259 at 50
+  years, 0.9311 at 90 and 0.9318 at 100 (the record at 100 years: 0.967); after the population and participation rises 0.927, after
+  the hours rise 0.932; total business investment on those arms 1.015 to 1.017 (the record's pinned HY row's R0 sibling read 1.046).
+  After government spending business investment and net foreign assets are back inside tolerance by year 90 (transients). On the
+  GLOBAL efficiency arm capital is 1.014 and the real wage 0.038 at 100 years. So the rows deepen R430's home-only composition effect
+  by about 0.035: with a stock term the capital stock answers the user cost, and a home-only supply rise leaves a permanently weaker
+  real exchange rate [the mechanism is inferred, not decomposed]. These rows will fail D0 at 50 years and are R430's family.
+- Row GA's control on the candidate: GDP at year 25 +0.042 / +0.015 / -0.024 % at loadings 1.5 / 1.7 / 2.0: zero at 1.82. The rule's
+  value to one decimal is 1.8.
+- Walls at the stock term 0.75: W1 true; W2 true (price expectation 9.28e-03); consumption host 0.96396; dwelling host 0.99214;
+  witness 3.41e-03 against 5.95e-03, INVARIANT. Smallest relative margin 7.2 % (W2) against 6.9 % at 0.80 (the dwelling host).
+  **By the rule fixed above the stock term is 0.75.**
+
+**The house-price loading on the candidate: the plan amended before any run of it (20:00).** The earlier paragraph took the consumption
+host as the binding wall (its bar is reached near -0.26 on the landed model). On the candidate that host reads 0.964 and no longer
+binds; the dwelling host and W2 both GAIN margin from a larger house-price loading (the landed model at -0.20: dwelling host 0.98891 to
+0.98603, W2 8.59e-03 to 8.12e-03). The principal's own choice is on record: R446, "take -0.47", refused then only by the consumption
+host. So the candidate is read ONCE with the loading at -0.47 (with the stock term 0.75 and the absorption loading 1.8): if W1, W2, every
+W3e host but the opened price host and the witness hold, -0.47 lands with the batch; if any fails, -0.30 is read the same way, then
+-0.20; the largest that holds lands; if none, the loading stays as landed. Also read on that candidate before the live chain: the R0 and
+MCE panel against the record, the R0 long-run mini on eleven arms, and row GA's control at 1.7, 1.8 and 2.0.
+
+**The full candidate in the workspace: stock term 0.75, absorption loading 1.8, house-price loading -0.47 (`tools/a3/a3_cand.sh`; `evidence/a3/cand47.log`, `evidence/a3/cal/CAND47_*`; 19:57 to 20:49).** [stated; workspace, the launch calibration is the landed model's]
+
+| Leg | Result |
+|---|---|
+| forward walls | W1 true; W2 true (price expectation 6.92e-03, consumption's 1.52e-03); W3e: consumption host 0.96031 / 0.95881, dwelling host 0.97726 / 0.97582, non-mining business investment 0.98707, mining 0.95529, market hours 0.97393, all PASS; the opened price host 0.99917; witness 3.47e-03 against the bar 6.37e-03 (plants 1.27e-02 / 2.29e-03 FIRE): INVARIANT |
+| R0 + MCE panel against the record | 14 sign, 128 move of 403 |
+| per +100 bp (R0 / MCE; record in brackets) | GDP -0.300 / -0.303 % (-0.208 / -0.209); consumption -0.289 / -0.297 % (-0.194 / -0.210); business investment -1.31 / -1.21 % (-0.65 / -0.60; band from -0.67: INSIDE); dwellings -0.99 / -0.95 % (-0.50 / -0.44; band -2.5 to -0.64: INSIDE); year-ended CPI -0.153 / -0.174 pp (-0.119 / -0.136); unemployment +0.089 / +0.172 pp; imports -0.47 / -0.45 % |
+| other cells | permanent commodity rise: consumption +0.895 / +0.757 % (record +0.910 / +0.813; the plausibility bar 0.72 still not met). World demand: R0 GDP +0.038 (the class sign, regained), MCE business investment +0.035 (the class sign). Term premium: business investment -1.69 / -1.45 % (record -0.60 / -0.70; the comparators -0.47 to -0.86 per pp: a sign-only row, now two to three times their size) and GDP -0.21 / -0.17 % |
+| sign changes to read | MCE dwellings after a cost push +0.46 % at Q5 (record -0.16 at Q16; the class sign AGREE-, regained at IHKL1, is lost again in MCE; R0 keeps it, -0.25): the larger house-price loading answers the fall in the expected real rate, as the -0.52 test showed before R446. Dwellings after the consumption and government-spending shocks end lower (-0.35 to -0.48 % at Q16 to Q19 against the early +0.22 to +0.30). R0 business investment after government spending: the later fall is the larger lobe (a SPLIT row) |
+| R0 long-run mini, eleven arms | the same seven failing rows as at 0.80 without the house-price change: non-mining capital on the five home-only arms 0.914 to 0.949, the record's real-wage row on the global arm 0.0524, business investment after government spending -0.0105 against 0.01 and moving |
+| row GA's control | GDP at year 25 +0.009 / -0.004 / -0.030 % at 1.7 / 1.8 / 2.0: zero at 1.77; one decimal: 1.8 |
+
+Every wall the plan names holds, so the batch for the live tree is: rows IKN, IQ (0.75) and IY; row GA5 (1.8); row PHR (-0.47, R446).
+What the battery is expected to print [predictions, written before it]: D0 KILL on new long-run rows of R430's home-only family
+(non-mining capital on the efficiency and hours arms at least, in R0; MCE and HY siblings likely) and possibly the government-spending
+business-investment row; D3 one class sign lost again (MCE dwellings after a cost push); D2' NOT MET, nearer its bar; the forward walls
+as above within the workspace's usual 3 % of over-read.
+
+## Battery A3F4: the investment batch on the live tree (2026-11-18 20:51 to 2026-11-19 00:26)
+
+<!-- model-sha1: 78f8eede4933cb42e362f067d3f4b17c3f9f7566 | repo-head: 4245f50 | flags:  | written: 2026-11-19 -->
+
+[stated unless marked] Chain `tools/a3/a3_landing_chain.sh A3F4` (`evidence/a3/landing/A3F4_chain.log`): pilot PASS, Check RC PASS,
+forward-wall pre-check holds, R0 mini, full battery, 0 STALE lines. Register §1.-1187 carries the record; this section keeps the
+prediction check and the reads behind ruling R453.
+
+**Predictions against the battery.**
+
+| Prediction (written before the chain) | Battery | |
+|---|---|---|
+| forward walls as in the workspace, within about 3 % | W2 6.96e-03 (workspace 6.92e-03); dwelling host 0.97711 (0.97726); witness 3.36e-03 against 6.32e-03 (3.47e-03 against 6.37e-03); the consumption host's second window 0.97509 (0.95881) | met; the consumption host's later window moved more than 3 % and still passes by a wide margin |
+| D0 KILL on home-only non-mining capital rows in R0, MCE and HY siblings likely | ten new rows, all three regimes | met |
+| possibly business investment after government spending | R0 and HY rows, pinned by the scoreboard's R96 rule | met |
+| nothing else at D0 | 22 temporary-shock rows and 3 rows on the global efficiency arm | **missed** |
+| D3: the MCE dwelling sign after a cost push lost again | lost, a ratcheted row, D3 PASS | met |
+| D2' not met, nearer its bar | +0.889 / +0.750 / +0.817 (0.910 / 0.806 / 0.866) | met |
+| R0 GDP after world demand positive (the workspace panel) | the later fall is still the largest move, -0.025 % at Q200 | **missed** |
+
+Why the D0 miss: the workspace long-run mini ran eleven arms in R0 only. The unpredicted rows sit on arms it did not run (consumption,
+cost push, term premium, temporary trend unemployment, the anchor) or in the forward regimes. The lesson is the one already in memory
+for household-income rows: a row that changes a stock's dynamics needs every long-run arm read before the battery, and the forward
+regimes cannot be read cheaply, so the prediction should have said "R0 arms read: eleven of eighteen; forward rows unknown".
+
+**The reads behind R453** (`evidence/a3/landing/`): `A3F4_lr_report.txt` against `A3F3_lr_report.txt`; `A3F4_q400_R0_report.txt`
+(R0, all eighteen arms, 400 quarters); `A3F4_strip_{NULL,INV,PHR,GA,IKN,IQ,IY}_lr.txt` (R0, Q200, the dev tier on the live record,
+`tools/a3/a3_strips.sh`). The null control reproduces the battery's R0 rows to four decimals and the class table exactly.
+
+R0 rows at Q200 (F fail, M moving through tolerance, c converging):
+
+| Row | A3F3 | A3F4 | investment rows off | house-price loading back | scale row off | stock term off | Q400 |
+|---|---|---|---|---|---|---|---|
+| population / non-mining capital (req 1, tol 0.05) | 0.9477 F | 0.9143 F | 0.9473 | 0.9145 | 0.9280 | 0.9037 c | 0.9273 |
+| efficiency / non-mining capital | 0.9548 | 0.9266 F | 0.9541 | 0.9266 | 0.9377 | 0.9038 c | 0.9339 |
+| hours / non-mining capital | 0.9541 | 0.9201 F | 0.9533 | 0.9201 | 0.9324 | 0.9081 c | 0.9337 |
+| trend unemployment / non-mining capital (req 1.038) | 0.9831 F | 0.9488 F | 0.9827 | 0.9488 | 0.9632 | 0.9366 c | 0.9640 |
+| global efficiency / real wage (req 0, tol 0.05) | 0.0555 F | 0.0560 F | 0.0499 | 0.0545 | 0.0523 | 0.0482 | 0.0473 |
+| government spending / business investment (tol 0.01) | -0.0055 | -0.0105 F | -0.0053 | -0.0111 | -0.0086 M | -0.0033 | +0.0001 |
+| cost push / non-mining capital | -0.0011 | -0.0104 F | -0.0012 | -0.0105 | -0.0089 | +0.0005 | -0.0002 |
+| +100 bp / non-mining capital | -0.0117 c | +0.0014 M | -0.0113 c | +0.0012 M | +0.0032 | -0.0419 c | -0.0004 |
+| government spending / dwellings | -0.0028 | -0.0016 M | -0.0006 M | -0.0033 | -0.0016 M | -0.0003 M | -0.0001 |
+| exchange rate / dwellings | +0.0007 | -0.0022 M | -0.0027 M | +0.0010 | -0.0022 M | -0.0029 M | +0.0000 |
+
+Reading: the three investment rows off return A3F3's rows; the stock term owns the temporary-shock capital and investment rows (and
+without it the scale row alone leaves capital slower than on A3F3); the scale row and the stock term together own the home-only rows;
+the house-price loading owns both dwelling rows (each passes with the loading back and still moves with the investment rows off); rows IY and GA5 own
+none (their strips equal the null to 0.001 on every row above but the global real wage, 0.0520 and 0.0523).
+
+**What was not read.** The 25 MCE and HY rows at 400 quarters and any forward strip. The mechanism of the deeper home-only shortfall
+(user cost through a weaker real exchange rate) is inferred from the form of the stock term, not decomposed.
+
+**For the principal (R453 is provisional).** Confirm the pin, or reverse: the three switches of the investment rows return the record's
+long-run rows and put the rate responses back outside their bands. A middle course exists and is NOT tested: the house-price loading and
+row GA5 without the investment rows (the earlier model refused the loading at its W3e consumption host, so it would need the walls
+re-read).

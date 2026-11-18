@@ -462,6 +462,11 @@ parameters
 	au_ags_on
 	au_ags_d
 	au_ags_cx
+	au_inv_y_on
+	au_inv_k_on
+	au_binv_k
+	au_inv_kn_on
+	au_inv_kn
 	au_uipus_on
 	au_uip_us_x
 	au_gk_on
@@ -1544,7 +1549,7 @@ au_w_x = 0.25;
 au_w_x_res = 0.515788;
 au_wqn_m = 0.118;
 au_alpha_ph_hd = 0.1408904278021261;
-au_alpha_ph_r = -0.1360440740202348;
+au_alpha_ph_r = -0.47;
 au_alpha_ph_y = 0;
 au_dwl_scale = 1;
 au_dwl_tar_const = -5.267346620360728;
@@ -2068,6 +2073,9 @@ au_sh_dist0 = 0.4611150381605833;
 
 varexo
 	X_AU_AGSREF
+	X_AU_GNMREF
+	X_AU_QREF
+	X_AU_KNMREF
 	X_AU_BSYUSREF
 	X_AU_GKREF
 	X_AU_DELSREF
@@ -2317,7 +2325,7 @@ au_gm_on = 1;   // REVIEW ROW GM: market potential reads the market share of tre
 au_gn_on = 1;   // REVIEW ROW GN: the long-run unit elasticity of non-market heads, gap form (auspac_baseline sets 0 for one no-shock simulation)
 au_gn_rho = 0.95;   // REVIEW ROW GN: ESTIMATED (grid; least squares on the heads' history with the long-run elasticity imposed 1)
 au_ga_on = 1;   // REVIEW ROW GA: the equilibrium real exchange rate reads public absorption, gap form (auspac_baseline sets 0 for one no-shock simulation)
-au_ga_theta = 1.7;   // REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA4 (programme A3, R448): re-calibrated under the same rule on the model with imputed rent a household income leg and programme A3's rows [superseded] 1.0 (ROW GA3), 1.2 (ROW GA2)
+au_ga_theta = 1.8;   // REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)
 au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap
 au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)
 au_yp_on = 1;   // REVIEW ROW 2.3: the income expectation counts a sustained change in the income ratio in full (auspac_baseline sets 0 for one no-shock pass)
@@ -2340,6 +2348,11 @@ au_cwg_on = 1;   // ROW CW: the consumption wage leg nets the trend step (0: the
 au_gk_on = 1;   // ROW GK: the government-consumption target follows aggregate potential in deviations (0: non-market potential, public capital included, the form before the row)
 au_uipus_on = 1;   // ROW UIP: the R0 exchange-rate present value prices the live US rule (0: the frozen literal alone)
 au_uip_us_x = -(0.08)*(au_alpha_i_us*(0.92*au_kappa_pi_us/((1-0.92*au_lambda_pi_us)*(1-0.92*0.8954)))+au_beta_i_us*(1/(1-0.92*0.8954)-1))+0.193823687246/100;   // ROW UIP: DERIVED, the live rule US leg per percent of gap less the part the literal carries
+au_inv_kn_on = 1;   // ROW IKN: the business-investment scale carries the capital part of market potential, gap form (0: trend efficiency labour alone, the form before the row)
+au_inv_kn = 1;   // ROW IKN: IMPOSED, the references' unit scale on output (the data's free loading does not reject it)
+au_inv_k_on = 1;   // ROW IQ: the business-investment target carries the q gap (the stock against the desired stock), gap form (0: a flow target, the form before the row)
+au_binv_k = 0.75;   // ROW IQ: CALIBRATED, the target's loading on the q gap (the data's point 0.36, s.e. 0.46: not identified; forward walls W2 and W3e fail at that point, the value is the walls' window, register 1.-1187)
+au_inv_y_on = 1;   // ROW IY: the investment companions read the LEVEL market gap, gap form (0: the demand-growth filter AU_YHAT_NM, the form before the row)
 au_ags_on = 1;   // REVIEW ROW CO7: the unshipped harvest goes to an in-transit stock, gap form (auspac_baseline sets 0 for one no-shock pass)
 au_ags_d = 0.480509;   // REVIEW ROW CO7: the stock's draw-down speed, CALIBRATED at the diagonal-weight fit with omega = 1 imposed; weakly identified, 0.48 to 0.81 by procedure (tools/co7_t0.py)
 au_ags_cx = 0.5120486727827404;   // REVIEW ROW CO7: farm VA per $ of farm exports = Check IOA alpha_xag on the launch quarter, COMPUTED in this build (ROW AF1.a; asserted there, S6)
@@ -2561,10 +2574,10 @@ model;
 	diff(log(AU_IB_NM)) =  au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1+au_ib_nm_pac_L2*AU_DLN_IB1(-1)+pe_ibnm_o+pac_binv_component1_pac_growth_neutrality_correction*diff(AU_IB_NM_O(-1))+au_binv_hat_w*pe_ibhat+AU_DF_G*au_binv_df+au_binv_kacc*AU_Q_GAP(-1)+res_AU_IB_NM;
 
 	[blockname='',name='AU_IB_NM_O', rename='AU_IB_NM_tmp->AU_IB_NM_O']
-	AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1);
+	AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1)+au_inv_kn_on*au_inv_kn*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-X_AU_KNMREF);
 
 	[blockname='',name='AU_IB_NM_TARGET', rename='AU_IB_NM_TARGET_tmp->AU_IB_NM_TARGET']
-	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w;
+	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w+au_inv_k_on*au_binv_k*(AU_Q_GAP(-1)-X_AU_QREF);
 
 	[blockname='',name='AU_DLN_IB1']
 	AU_DLN_IB1 =  diff(log(AU_IB_NM(-1)));
@@ -2573,7 +2586,7 @@ model;
 	AU_Q_GAP =  AU_ELS_L-AU_RKB_GAP*au_theta_kq/au_uc_k_ss-log(AU_KB_NM)-au_q_gap_launch;
 
 	[blockname='',name='AU_IB_NM_HAT']
-	AU_IB_NM_HAT =  rho_ib_aux_w*AU_IB_NM_HAT(-1)+(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)+res_b_ibhat;
+	AU_IB_NM_HAT =  rho_ib_aux_w*AU_IB_NM_HAT(-1)+(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)+res_b_ibhat+au_inv_y_on*(1-rho_ib_aux_w)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF);
 
 	[blockname='',name='AU_DLN_IB_AGG_L1']
 	AU_DLN_IB_AGG_L1 =  100*diff(log(AU_IB(-1)));

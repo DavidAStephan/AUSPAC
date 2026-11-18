@@ -1,84 +1,81 @@
-AUSPAC_SIMUL_BW: solve_algo 9 (fallback after  solve_algo 4: AUSPAC NEWTON FAILURE: Nonlinear solver routine failed with errorcode=4 in period 119. | largest residuals at the Newton starting guess (y = the previous quarter): AU_KB_NM -33.4, AU_KH -15, AU_BS_S_GAP_LAG -4.19, AU_BS_S_GAP -3.25, AU_P_XRES_L -3.05, AU_NFA_GDP 2.9, AU_PI_XRES 2.19, AU_NFA_BAR 2.17)
 sector_layer_probe -> /Users/davidstephan/Documents/AUSPAC/auspac/probes/sector_layer_report.txt
-AUSPAC_SIMUL_BW: solve_algo 9 (fallback after  solve_algo 4: AUSPAC NEWTON FAILURE: Nonlinear solver routine failed with errorcode=4 in period 119. | largest residuals at the Newton starting guess (y = the previous quarter): AU_KB_NM -33.4, AU_KH -15, AU_BS_S_GAP_LAG -4.19, AU_BS_S_GAP -3.25, AU_P_XRES_L -3.05, AU_NFA_GDP 2.9, AU_PI_XRES 2.19, AU_NFA_BAR 2.17)
-AUSPAC_SIMUL_BW: solve_algo 9 (fallback after  solve_algo 4: AUSPAC NEWTON FAILURE: Nonlinear solver routine failed with errorcode=4 in period 119. | largest residuals at the Newton starting guess (y = the previous quarter): AU_KB_NM -33.4, AU_KH -15, AU_BS_S_GAP_LAG -4.19, AU_BS_S_GAP -3.25, AU_P_XRES_L -3.05, AU_NFA_GDP 2.9, AU_PI_XRES 2.19, AU_NFA_BAR 2.17)
-sector_layer_probe | 2026-11-18 14:59:01 | T=200 | model_md5=0e71b4dfd8b11e56083bdfc470541e9c
+sector_layer_probe | 2026-11-19 02:44:36 | T=200 | model_md5=c06795a3b221f7260ac87acb6f64aaa9
 
-=== (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200, and mean growth %/q over the last 40 q (GDP: 0.5575) ===
-mining         10.575    9.865    8.886    8.896   growth  +0.5529
-market         54.374   55.879   57.043   57.087   growth  +0.5582
-non-market     17.771   17.346   17.430   17.544   growth  +0.5622
-dwellings       8.642    8.457    8.122    7.974   growth  +0.5483
-agriculture     2.223    2.204    2.146    2.128   growth  +0.5537
-wedge           6.415    6.250    6.373    6.371   (GDP - five sectors: taxes less subsidies + discrepancy)
-ADDING-UP (S1): max |AU_YER - sum(sectors) - AU_Q_WEDGE| = 6.679e-13 $bn
+=== (A) NO-SHOCK PATH: share of GDP (%) at Q1 / Q20 / Q100 / Q200, and mean growth %/q over the last 40 q (GDP: 0.5577) ===
+mining         10.575    9.864    8.890    8.896   growth  +0.5529
+market         54.374   55.884   57.045   57.082   growth  +0.5583
+non-market     17.771   17.344   17.430   17.545   growth  +0.5624
+dwellings       8.642    8.454    8.116    7.979   growth  +0.5488
+agriculture     2.223    2.204    2.147    2.128   growth  +0.5537
+wedge           6.415    6.251    6.371    6.371   (GDP - five sectors: taxes less subsidies + discrepancy)
+ADDING-UP (S1): max |AU_YER - sum(sectors) - AU_Q_WEDGE| = 3.837e-13 $bn
 WEDGE DRIFT   : share moves -0.044 pp of GDP from Q1 to Q200 (0 = the five capacities and gaps add up to expenditure GDP on the projection)
 
 === (B) PERMANENT +1 % PRODUCTIVITY, HOME-ONLY (a READ, R432): deviation from the no-shock path, %, at Q20 / Q100 / Q200 ===
-mining         +0.6186   +1.3996   +1.2878
-market         +0.9725   +1.0081   +0.9893
-non-market     +0.5394   +0.9426   +0.9668
-dwellings      +0.1937   +1.0144   +1.0011
+mining         +0.6192   +1.4059   +1.2864
+market         +1.0256   +1.0157   +0.9799
+non-market     +0.5514   +0.9539   +0.9628
+dwellings      +0.2116   +1.0179   +0.9992
 agriculture    +1.0000   +1.0000   +1.0000
-GDP            +0.7992   +1.0300   +1.0110
-wedge share    +0.0125   -0.0033   -0.0035   (pp of GDP)
+GDP            +0.8367   +1.0375   +1.0041
+wedge share    +0.0143   -0.0034   -0.0036   (pp of GDP)
 
 === (B') PERMANENT +1 % PRODUCTIVITY, GLOBAL (AU_EFF_L and AU_WDR_L +1 %; the S3 wall): deviation from the no-shock path, %, at Q20 / Q100 / Q200 ===
-mining         +0.5913   +1.0637   +0.9887
-market         +0.9514   +0.9817   +0.9723
-non-market     +0.5686   +0.9593   +0.9865
-dwellings      +0.1974   +1.0002   +0.9883
+mining         +0.5919   +1.0709   +0.9887
+market         +1.0035   +0.9990   +0.9727
+non-market     +0.5803   +0.9761   +0.9890
+dwellings      +0.2142   +1.0054   +0.9871
 agriculture    +1.0000   +1.0000   +1.0000
-GDP            +0.7911   +0.9878   +0.9783
-S_BAR          +0.1329   +0.0162   +0.0005   (%, the equilibrium real rate)
+GDP            +0.8277   +1.0027   +0.9789
+S_BAR          +0.1428   +0.0165   -0.0003   (%, the equilibrium real rate)
 
 === (S2) SHARES SUM TO ONE, on all three paths: max |sum - 1| ===
-no-shock         VA shares 3.331e-16   expenditure shares (imports negative) 4.441e-16
+no-shock         VA shares 2.220e-16   expenditure shares (imports negative) 2.220e-16
 productivity     VA shares 2.220e-16   expenditure shares (imports negative) 4.441e-16
-terms of trade   VA shares 2.220e-16   expenditure shares (imports negative) 4.441e-16
+terms of trade   VA shares 2.220e-16   expenditure shares (imports negative) 3.331e-16
 
 === (S3) NOMINAL VA SHARES, % of nominal GVA: no-shock at Q1 / Q200 | deviation (pp) at Q200 after +1 % productivity | after a PERMANENT +10 % terms of trade at Q20 / Q200 ===
-mining          9.660    9.446 |  +0.0602 |  +0.9069  +1.2804
-market         58.064   55.998 |  -0.1269 |  -0.6709  -0.9021
-non-market     19.540   23.367 |  +0.0993 |  -0.0966  -0.2384
-dwellings       9.780    8.288 |  -0.0322 |  -0.0789  -0.0665
-agriculture     2.957    2.901 |  -0.0005 |  -0.0604  -0.0734
-AU_PGDP      no-shock growth %/q last 40 q +0.6745 | productivity dev % at Q200  +0.3445 | ToT dev % at Q20 / Q200  +0.4588  +1.5017
-AU_PGVA      no-shock growth %/q last 40 q +0.6558 | productivity dev % at Q200  +0.3573 | ToT dev % at Q20 / Q200  +0.5028  +1.5334
-AU_YEN       no-shock growth %/q last 40 q +1.2320 | productivity dev % at Q200  +1.3556 | ToT dev % at Q20 / Q200  +0.4409  +2.1569
+mining          9.660    9.446 |  +0.0605 |  +0.9067  +1.2789
+market         58.064   55.986 |  -0.1285 |  -0.6698  -0.8996
+non-market     19.540   23.372 |  +0.1000 |  -0.0978  -0.2367
+dwellings       9.780    8.294 |  -0.0317 |  -0.0786  -0.0685
+agriculture     2.957    2.902 |  -0.0003 |  -0.0605  -0.0740
+AU_PGDP      no-shock growth %/q last 40 q +0.6750 | productivity dev % at Q200  +0.3416 | ToT dev % at Q20 / Q200  +0.4618  +1.4755
+AU_PGVA      no-shock growth %/q last 40 q +0.6563 | productivity dev % at Q200  +0.3543 | ToT dev % at Q20 / Q200  +0.5057  +1.5075
+AU_YEN       no-shock growth %/q last 40 q +1.2326 | productivity dev % at Q200  +1.3457 | ToT dev % at Q20 / Q200  +0.4518  +2.1471
 
 === (C) LATER-STAGE OBJECTS: no-shock value at Q1 / Q100 / Q200 | productivity-arm deviation at Q200 (% for levels, pp for shares) ===
-AU_N_M            0.22782      0.33244      0.48408 |   +0.0719
-AU_N_NMK          4.59009      6.71607      9.84599 |   -0.0346
-AU_N_AG           0.42139      0.61412      0.89683 |   -0.0000
-AU_N_MKT          9.59039     13.89473     20.18397 |   +0.0087
-AU_N             14.82969     21.55736     31.41086 |   -0.0042
+AU_N_M            0.22782      0.33244      0.48408 |   +0.0715
+AU_N_NMK          4.59009      6.71550      9.84610 |   -0.0368
+AU_N_AG           0.42139      0.61412      0.89683 |   +0.0000
+AU_N_MKT          9.59044     13.89494     20.18480 |   +0.0092
+AU_N             14.82974     21.55700     31.41181 |   -0.0045
 AU_NLEAF_M        0.01663      0.01880      0.01591 |   +0.0007
-AU_NLEAF_NMK      0.01909      0.02394      0.02782 |   -1.2501
-AU_NLEAF_AG      -0.01721     -0.01634     -0.01634 |   -0.0000
-AU_N_LEVEL        0.00307      0.00226      0.00002 |  +48.9541
-AU_NSTAR_MKT_L      2.25601      2.62800      3.00486 |   +0.0050
+AU_NLEAF_NMK      0.01910      0.02386      0.02783 |   -1.3299
+AU_NLEAF_AG      -0.01721     -0.01634     -0.01634 |   +0.0000
+AU_N_LEVEL        0.00307      0.00224      0.00005 | -364.8432
+AU_NSTAR_MKT_L      2.25601      2.62804      3.00486 |   +0.0054
 
 === (D) ROW IG0: THE STATISTICAL DISCREPANCY AU_SD = GDP(E) - sum GVA - IO-weighted TLS (the principal's invariant: 0 in any simulation) ===
-no-shock, % of GDP at Q1 / Q20 / Q100 / Q200:  TLS    6.415    6.250    6.373    6.371 | SD  -0.0000   0.0000   0.0000  -0.0000
-DISCREPANCY no-shock: max |AU_SD|/AU_YER on the no-shock path = 2.730e-16 against 1e-12 : PASS
-DISCREPANCY DRIFT: the SD share moves -0.0000 pp of GDP from Q1 to Q200 (the wedge share moves -0.0439; TLS takes the rest)
-INCOME ACCOUNT (identity by construction): max |AU_YEN - AU_GDPI_N - AU_SD_N| = 3.354e-12 $bn; nominal SD_N at Q1 / Q200 = -0.120 / 3.218 % of GDP(E) (REPORT: a price-side object)
+no-shock, % of GDP at Q1 / Q20 / Q100 / Q200:  TLS    6.415    6.251    6.371    6.371 | SD  -0.0000  -0.0000  -0.0000  -0.0000
+DISCREPANCY no-shock: max |AU_SD|/AU_YER on the no-shock path = 3.911e-16 against 1e-12 : PASS
+DISCREPANCY DRIFT: the SD share moves -0.0000 pp of GDP from Q1 to Q200 (the wedge share moves -0.0443; TLS takes the rest)
+INCOME ACCOUNT (identity by construction): max |AU_YEN - AU_GDPI_N - AU_SD_N| = 2.615e-12 $bn; nominal SD_N at Q1 / Q200 = -0.120 / 3.230 % of GDP(E) (REPORT: a price-side object)
 LEAK REPORT: a +1 % TEMPORARY sector gap (one-quarter +0.01 on its residual). Per $ of the shocked sector's GVA change dQ:
   delivered to GDP dY/dQ | into the discrepancy dSD/dQ | into taxes dTLS/dQ | other sectors dQo/dQ   and the u-gap change (pp)
 LEAK farm        Q1  dQ  +0.15671 $bn | GDP  +1.1270 | SD  +0.0000 | TLS  -0.0173 | other  +0.1444 | u-gap -0.00585
-LEAK farm        Q4  dQ  +0.04930 $bn | GDP  +0.2312 | SD  +0.0000 | TLS  +0.0549 | other  -0.8236 | u-gap +0.00206
-LEAK farm        Q20 dQ  +0.00010 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap -0.00057
-LEAK farm        max |dSD|/AU_YER over the path = 3.276e-16 (inside the ENFORCED wall below)
-LEAK dwellings   Q1  dQ  +0.60925 $bn | GDP  +1.2873 | SD  -0.0000 | TLS  +0.0074 | other  +0.2799 | u-gap +0.00305
-LEAK dwellings   Q4  dQ  +0.52509 $bn | GDP  +1.6129 | SD  +0.0000 | TLS  +0.0228 | other  +0.5901 | u-gap -0.00657
-LEAK dwellings   Q20 dQ  +0.24392 $bn | GDP  +1.9679 | SD  -0.0000 | TLS  +0.1328 | other  +0.8351 | u-gap -0.00031
-LEAK dwellings   max |dSD|/AU_YER over the path = 3.549e-16 (inside the ENFORCED wall below)
-LEAK non-market  Q1  dQ  -0.00000 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap +0.07529
-LEAK non-market  Q4  dQ  +0.00051 $bn | GDP +36.2127 | SD  +0.0000 | TLS  +1.9254 | other +33.2873 | u-gap -0.00521
-LEAK non-market  Q20 dQ  +0.00105 $bn | GDP +19.2475 | SD  -0.0000 | TLS  +1.3783 | other +16.8692 | u-gap +0.00058
-LEAK non-market  max |dSD|/AU_YER over the path = 4.526e-16 (inside the ENFORCED wall below)
-DISCREPANCY WALL (S5, ENFORCED since ROW IG2): max |AU_SD|/AU_YER over the no-shock path and every leak arm = 2.931e-16 against 1e-12 : PASS
+LEAK farm        Q4  dQ  +0.04930 $bn | GDP  +0.2317 | SD  +0.0000 | TLS  +0.0549 | other  -0.8232 | u-gap +0.00206
+LEAK farm        Q20 dQ  +0.00010 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap -0.00064
+LEAK farm        max |dSD|/AU_YER over the path = 5.018e-16 (inside the ENFORCED wall below)
+LEAK dwellings   Q1  dQ  +0.60925 $bn | GDP  +1.2873 | SD  +0.0000 | TLS  +0.0074 | other  +0.2799 | u-gap +0.00305
+LEAK dwellings   Q4  dQ  +0.52509 $bn | GDP  +1.6124 | SD  +0.0000 | TLS  +0.0227 | other  +0.5896 | u-gap -0.00656
+LEAK dwellings   Q20 dQ  +0.24327 $bn | GDP  +1.9629 | SD  +0.0000 | TLS  +0.1315 | other  +0.8314 | u-gap -0.00016
+LEAK dwellings   max |dSD|/AU_YER over the path = 3.391e-16 (inside the ENFORCED wall below)
+LEAK non-market  Q1  dQ  +0.00000 $bn | GDP      NaN | SD      NaN | TLS      NaN | other      NaN | u-gap +0.07529
+LEAK non-market  Q4  dQ  +0.00050 $bn | GDP +36.2524 | SD  +0.0000 | TLS  +1.9378 | other +33.3145 | u-gap -0.00521
+LEAK non-market  Q20 dQ  +0.00153 $bn | GDP +17.6582 | SD  +0.0000 | TLS  +1.5037 | other +15.1545 | u-gap +0.00046
+LEAK non-market  max |dSD|/AU_YER over the path = 3.262e-16 (inside the ENFORCED wall below)
+DISCREPANCY WALL (S5, ENFORCED since ROW IG2): max |AU_SD|/AU_YER over the no-shock path and every leak arm = 3.911e-16 against 1e-12 : PASS
   mining is NOT an arm here: the mining gap AU_QM_GAP has no own residual (its drivers are AU_PCOM_L, AU_PCOM_BAR and AU_YHAT_US); row IG3 builds its delivery and its arm
 
 SECTOR LAYER PROBE: DONE

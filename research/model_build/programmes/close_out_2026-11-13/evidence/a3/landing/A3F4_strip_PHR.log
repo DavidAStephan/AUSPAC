@@ -1,0 +1,36 @@
+DEV A3F4SPHR START 11-19 00:39:04 | record 78f8eede4933 | sync 0s
+DEV_SET au_alpha_ph_r: -0.47 -> -0.1360440740202348
+edited joint 228e16bc8526 (1 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          dwelling_investment_pct      record   -0.3520  screen   +0.2235  SIGN, MOVE
+  eps_g          dwelling_investment_pct      record   -0.4805  screen   +0.2957  SIGN, MOVE
+  eps_i          consumption_pct              record   -0.2890  screen   -0.2192  MOVE
+  eps_i          cpi_inflation_yy_pp          record   -0.1529  screen   -0.1374  MOVE
+  eps_i          dwelling_investment_pct      record   -0.9886  screen   -0.5112  BAND in->OUT, MOVE
+  eps_i          gdp_pct                      record   -0.2998  screen   -0.2639  MOVE
+  eps_i          imports_pct                  record   -0.4716  screen   -0.4027  MOVE
+  eps_i          unemployment_gap_pp          record   +0.0887  screen   +0.0791  MOVE
+  eps_i          unemployment_rate_pp         record   +0.0887  screen   +0.0791  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.2498  screen   -0.1124  MOVE
+  eps_pibar_au   dwelling_investment_pct      record   -0.2975  screen   -0.1948  MOVE
+  eps_s          dwelling_investment_pct      record   +0.6827  screen   +0.3772  MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.1489  screen   -0.0882  MOVE
+  eps_tp         dwelling_investment_pct      record   +0.1211  screen   +0.0712  MOVE
+  eps_ustarB     dwelling_investment_pct      record   +1.5801  screen   +1.4071  MOVE
+  eps_wdr        dwelling_investment_pct      record   +0.0339  screen   +0.0181  MOVE
+R0 SCREEN DIFF: 2 sign, 1 band (0 in / 1 out), 16 move | 208 cells
+R0 panel: 126s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 357 PASS, 16 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.926584    FAIL HDEP
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.054499    FAIL
+   R0    eps_g          AU_IB                   Q(T/2)   +0.105278  Q(T-40)   -0.024152  Q(T)   -0.011073    FAIL MOVING HDEP
+   R0    eps_g          AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.011073    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   -0.445197  Q(T-40)   +0.122943  Q(T)   +0.050187    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.050187    FAIL MOVING HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.920085    FAIL HDEP
+   R0    eps_pQ_nm      AU_KB_NM                req  +0.000000  tol 0.010000   Q(T)   -0.010540    FAIL HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.914514    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.914513    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.948804    FAIL HDEP
+R0 LR: 221s
+DEV A3F4SPHR: DONE (221s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_A3F4SPHR_20261119_003904.log

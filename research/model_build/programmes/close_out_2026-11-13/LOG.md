@@ -918,3 +918,58 @@ The principal: "Implement the decisions you recommend then continue working on a
 - 18:05: register §1.-1186, the CURRENT STATE header, rulings index R452 (pin 443), notes on disclosure lines 49 and 82,
   KNOWN_LIMITATIONS regenerated, the long-run pin's owner text (R451 confirmed), Check W drift saved
   (`evidence/check_W_drift_before_refreeze_R452.txt`) and the parity record re-frozen under §1.-1186.
+- 18:10: programme A3 and R452 committed and pushed, 4245f5063 (the one commit R452 authorised).
+- 18:03 to 19:00 (the script's clock): workspace test INV80, the landed model with rows IKN, IQ (0.80) and IY: pilot PASS, every
+  forward wall holds under R452 (`evidence/a3/ws_INV80.log`).
+- 19:03 to 19:56: row GA's control on it (zero at 1.82), the R0 read to 100 years (the home-only capital rows settle near 0.93), the
+  walls at the stock term 0.75. By the rule fixed before these runs the stock term is 0.75.
+- 19:57 to 20:49: the full candidate, 0.75 with the absorption loading 1.8 and the house-price loading -0.47
+  (`tools/a3/a3_cand.sh`, `evidence/a3/cand47.log`): every wall holds; panel 14 sign, 128 move of 403.
+- 20:50: the batch applied to the live tree (`apply_INV.py` with IKN, IQ at 0.75, IY; `apply_PHR.py`; `apply_GA5.py`); the five
+  edited files syntax-checked. Two committed evidence folders (`evidence/a3/cal/ga_1.5`, `ga_2.0`) that the 19:03 control run had
+  overwritten were restored from the commit; the new reads are in `evidence/a3/cal/inv80/`.
+- 20:51: the landing chain A3F4 started (`tools/a3/a3_landing_chain.sh`; `evidence/a3/landing/A3F4_chain.log`).
+- 20:51 to 00:26 (2026-11-19): chain A3F4 complete (`evidence/a3/landing/A3F4_chain.log`). Pilot PASS, joint 78f8eede4933; Check RC
+  PASS; forward-wall pre-check holds (W1, W2 true; five W3e hosts pass, the opened price host 0.99907; witness 3.36e-03 against
+  6.32e-03); battery 0 STALE lines. Scoreboard: D0 KILL on 35 new long-run rows; D1, D3, D4, D5 PASS; D2' NOT MET.
+- 00:27 to 00:31: evidence copies (`A3F4_lr_report.txt`, `A3F4_class_table.txt`, `A3F4_pf_gates.txt`, `A3F4_scoreboard_before_pin.txt`);
+  the R0 read to 100 years on all eighteen arms (`A3F4_q400_R0_*`; the battery's long-run report put back, byte-identical): five
+  home-only capital rows fail at Q400 (settled, 0.927 to 0.964), every other R0 row passes.
+- 00:31 to 00:58: a null control and six R0 strips through the dev tier (`tools/a3/a3_strips.sh`, `A3F4_strip_*`): the null is exact;
+  the investment rows off return A3F3's long-run rows. Meanwhile: the forward-wall report read line by line; the class table against
+  A3F3 in all three regimes (`tools/a3/ct3_diff.py`: 17 sign, 12 verdict, 204 move of 624); Checks D and T adjudicated for the new
+  parameters (two shadowing pairs, one comment).
+- 01:00 to 01:40: ruling R453 (agent-provisional): the batch stays landed, the 35 rows pinned open. `check_lr_neutrality.py --repin`
+  (58 open of 1,119; the pin before in `A3F4_lr_pin_before.txt`), owners written by `tools/a3/a3f4_pin_owners.py`; scoreboard NO KILL,
+  D0 OPEN (`A3F4_scoreboard_after_pin.txt`). Disclosure line 83; lines 3, 11, 12 re-quoted (Check DN PASS); register §1.-1187 and the
+  CURRENT STATE header (Check RH PASS); rulings index R453 (Check RIDX PASS, pin 444); KL, DD-DESC, DD-APP, TT, S10T regenerated;
+  Check I counts in four paper lines (450 equations unchanged; 228 exogenous, 833 parameters); the build history's two live pin quotes
+  (Check U PASS); the allow row's wording (83 lines).
+- 01:42: the landing tail started (`tools/co_landing_tail.sh`).
+- 02:46: the landing tail ended (`evidence/t3_close/landing_tail_A3F4.log`; start 01:37:54 on 78f8eede4933). The eight EXAMPLE reports each
+  carry all 83 disclosure lines; Check SEC PASS (adding-up 3.8e-13 $bn), Check IOA PASS (market account 1.0e-12 $bn on 7 arms), Check CA PASS
+  (NFA identity 1.4e-14 levels, 3.5e-14 deviations); Check SCN's ten findings are the ten PHASE reports the allow row covers. The tail's own
+  sweep: 43 PASS, Check W the one non-PASS (the re-freeze owed).
+- 02:47: Check W drift saved (`evidence/check_W_drift_before_refreeze_A3F4.txt`: ten reports differ; one token changed, the forward monetary
+  parity report's comparator count, 7 of 8 legs outside the reference band where the frozen record had 8 of 8, structural walls PASS in
+  both) and the parity record re-frozen under §1.-1187 (Check W PASS). Check G on a temporary index of everything a commit would add: "added
+  prose agrees with the live model". Final guard sweep `evidence/guard_sweep_after_A3F4.txt`: 44 PASS / 0 non-PASS / 1 allowed (of 45),
+  VERDICT PASS. The dev-tier null control on the new record is the strips' null run (0 sign, 0 move of 208 cells).
+- 02:48: the At a Glance page's R0 lines started (`run_glance_r0.sh`, log `evidence/a3/landing/A3F4_glance_r0.log`).
+- 03:34: the R0 comparator lines finished ("GLANCE R0: DONE 0 failed rows", probe stamp 2026-11-19 02:47:48 on 78f8eede4933); the At a Glance
+  page regenerated (17 figures, 215 panels, 833 parameters parsed) and republished, version 41.
+- CLOSE of the A3F4 landing: the record is the full battery A3F4 on joint 78f8eede4933, landed PROVISIONAL under R453 (agent-provisional,
+  the principal's to confirm or reverse). NOT COMMITTED: the last commit is 4245f5063 (A3F3 + R452). Still with the principal: R453 and its
+  35 pinned long-run rows, the stock term's calibrated value, R444, R438, R436, R429 and the six long-run owners of §1.-1179.
+- 2026-11-19 06:33 to 06:44, THE THREE READS (the principal: "agree, run the three reads"; register §1.-1188, measurement only). `tools/a3/a3_reads.sh`
+  ran `a3_reads.m` three times in the dev workspace on 78f8eede4933 (0 fallback lines, 0 refused arms); `tools/a3/a3_reads.py` decomposes each
+  host exactly (controls 1e-9 or smaller); report `evidence/a3/reads/A3_READS_REPORT.txt`. Read 1: the home-only capital gap is the relative
+  price of capital goods (+0.115 %) under a weaker exchange rate, times a long-run elasticity of about 0.8; the global arms (home supply with
+  world demand) show no such gap. Read 2: one cost-of-capital channel, -1.2 to -1.5 % of non-mining investment per point-year of the gap on
+  all three shocks in R0 and MCE; believed trend inflation opens a gap of -0.47 pp because actual inflation and the policy rate hardly move
+  (row PT1's price anchor). Read 3: the MCE dwelling rise after a cost push is the house-price law reading the shock quarter's realised
+  inflation as expected inflation (build_joint_mce.m, R370); the landed loading scales it by 3.5. Nothing changed in the model.
+- 2026-11-19 07:10, RULING R454 (the principal: "ok, implement what u recommend"; register §1.-1189): R453 confirmed and the batch committed;
+  the MCE dwelling real rates to be corrected (dev tier first, a light battery to land); the trend-inflation arm left. Header, rulings index
+  (pin 445), the 53 owner texts of `auspac/aux/lr_pin.txt`; guard sweep 44 PASS / 1 allowed. Disclosure line 83 keeps its text until the
+  next landing tail (the eight EXAMPLE reports carry it as written).

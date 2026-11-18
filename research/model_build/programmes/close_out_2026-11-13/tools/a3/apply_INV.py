@@ -9,7 +9,8 @@ ROW IKN (finding 3). The business-investment target scaled on trend efficiency l
   scale on output; the data's free loading 1.7, s.e. 3.3, does not reject it). Gap form: X_AU_KNMREF, switch au_inv_kn_on.
 ROW IQ (finding 2). Non-mining business capital had no stock term: the target is a flow target and the host's q pull is wired at zero
   (R242/R248). The existing gap AU_Q_GAP (the stock against the desired stock, user cost inside at au_theta_kq) enters the TARGET at au_binv_k,
-  CALIBRATED 0.35 (the data's point 0.36, s.e. 0.46: right sign, not identified; row IHK's precedent). The q form, not the pure stock form:
+  CALIBRATED (A3_INV_PSI; landed 0.75: the data's point 0.36, s.e. 0.46, right sign, not identified, FAILS forward walls W2 and W3e; 0.75 is inside the
+  window the walls admit, register 1.-1187; row IHK's precedent). The q form, not the pure stock form:
   the pure form scales the long-run user-cost response down by 1/(1+psi) (spec F2.3). Gap form: X_AU_QREF, switch au_inv_k_on.
 ROW IY (finding 1). The two investment companions read AU_YHAT_NM, a filter of demand growth that forgets a level gap; they now read the LEVEL
   market gap AU_YHAT_NM_DEM/au_w_qn_nm in its place (the hours companion's object since review row 3.1). Gap form on the DIFFERENCE of the two
@@ -59,14 +60,15 @@ txt = strrep(txt, ikn, [ikn(1:end-1) '+au_inv_kn_on*au_inv_kn*(""" + CESK + r"""
 if 'IQ' in rows:
     row = (r"""% ---- ROW IQ (programme A3, audit 3 finding 2; ruling R448). Non-mining business capital had no stock term: the target was a flow target and the
 % host's q pull is wired at zero (R242/R248). The gap AU_Q_GAP (the stock against the desired stock, the user cost inside it) enters the TARGET at
-% au_binv_k (CALIBRATED: the data's point 0.36, s.e. 0.46). Gap form (X_AU_QREF: the realised gap a quarter earlier; gate au_inv_k_on).
+% au_binv_k (CALIBRATED: the data's point is 0.36, s.e. 0.46, not identified; at that point forward wall W2 and the consumption host of W3e fail, so the
+% value is taken inside the window the walls admit, 0.75, by the rule of register 1.-1187). Gap form (X_AU_QREF: the realised gap a quarter earlier; gate au_inv_k_on).
 iql = regexp(txt, '\n\tAU_IB_NM_TARGET =  [^\n]*;', 'match'); assert(numel(iql) == 1, 'apply_review_rows ROW IQ: the AU_IB_NM_TARGET line occurs %d times', numel(iql)); iql = iql{1};
 iqk = regexp(txt, '(?m)^au_binv_kacc\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once'); assert(~isempty(iqk) && str2double(iqk{1}) == 0, 'apply_review_rows ROW IQ: au_binv_kacc is not zero -- the host q pull would double the stock term');
 assert(numel(regexp(txt, '\n\tAU_Q_GAP =  AU_ELS_L-AU_RKB_GAP\*au_theta_kq/au_uc_k_ss-log\(AU_KB_NM\)-au_q_gap_launch;', 'match')) == 1, 'apply_review_rows ROW IQ: the AU_Q_GAP law is not the form the row was written for');
 txt = strrep(txt, iql, [iql(1:end-1) '+au_inv_k_on*au_binv_k*(AU_Q_GAP(-1)-X_AU_QREF);']);
 """ + g.declare('parameters', ['au_inv_k_on', 'au_binv_k']) + g.declare('varexo', ['X_AU_QREF'])
         + g.assign([('au_inv_k_on = 1;', 'ROW IQ: the business-investment target carries the q gap (the stock against the desired stock), gap form (0: a flow target, the form before the row)'),
-                    ('au_binv_k = %s;' % PSI, "ROW IQ: CALIBRATED, the target's loading on the q gap (the data's point 0.36, s.e. 0.46: not identified)")]))
+                    ('au_binv_k = %s;' % PSI, "ROW IQ: CALIBRATED, the target's loading on the q gap (the data's point 0.36, s.e. 0.46: not identified; forward walls W2 and W3e fail at that point, the value is the walls' window, register 1.-1187)")]))
     hist = ("    assert(any(strcmp(db.name, 'AU_Q_GAP')), 'apply_review_rows ROW IQ: dbase_updated lacks the q gap');\n"
             "    iqx = [NaN; db.AU_Q_GAP.data(1:end-1)]; iqf = find(isfinite(iqx), 1); assert(~isempty(iqf), 'apply_review_rows ROW IQ: no finite q gap on history'); iqx(~isfinite(iqx)) = iqx(iqf);\n"
             "    db.X_AU_QREF = dseries(iqx, db.dates(1), 'X_AU_QREF');   % ROW IQ: the realised q gap a quarter earlier, so the row's term is zero on history\n"

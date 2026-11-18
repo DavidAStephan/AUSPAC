@@ -1,0 +1,28 @@
+463a464,468
+> 	au_inv_y_on
+> 	au_inv_k_on
+> 	au_binv_k
+> 	au_inv_kn_on
+> 	au_inv_kn
+2069a2075,2077
+> 	X_AU_GNMREF
+> 	X_AU_QREF
+> 	X_AU_KNMREF
+2341a2350,2354
+> au_inv_kn_on = 1;   // ROW IKN: the business-investment scale carries the capital part of market potential, gap form (0: trend efficiency labour alone, the form before the row)
+> au_inv_kn = 1;   // ROW IKN: IMPOSED, the references' unit scale on output (the data's free loading does not reject it)
+> au_inv_k_on = 1;   // ROW IQ: the business-investment target carries the q gap (the stock against the desired stock), gap form (0: a flow target, the form before the row)
+> au_binv_k = 0.80;   // ROW IQ: CALIBRATED, the target's loading on the q gap (the data's point 0.36, s.e. 0.46: not identified)
+> au_inv_y_on = 1;   // ROW IY: the investment companions read the LEVEL market gap, gap form (0: the demand-growth filter AU_YHAT_NM, the form before the row)
+2563c2576
+< 	AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1);
+---
+> 	AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1)+au_inv_kn_on*au_inv_kn*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-X_AU_KNMREF);
+2566c2579
+< 	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w;
+---
+> 	AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w+au_inv_k_on*au_binv_k*(AU_Q_GAP(-1)-X_AU_QREF);
+2575c2588
+< 	AU_IB_NM_HAT =  rho_ib_aux_w*AU_IB_NM_HAT(-1)+(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)+res_b_ibhat;
+---
+> 	AU_IB_NM_HAT =  rho_ib_aux_w*AU_IB_NM_HAT(-1)+(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)+res_b_ibhat+au_inv_y_on*(1-rho_ib_aux_w)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF);

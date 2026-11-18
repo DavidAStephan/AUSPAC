@@ -110,7 +110,7 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_ABS
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ga_on\n\tau_ga_theta\n\tau_ga_rho\n\tau_ga_sh\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GAREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GAREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_ga_on = 1;   // REVIEW ROW GA: the equilibrium real exchange rate reads public absorption, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
-      'au_ga_theta = 1.7;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA4 (programme A3, R448): re-calibrated under the same rule on the model with imputed rent a household income leg and programme A3''s rows [superseded] 1.0 (ROW GA3), 1.2 (ROW GA2)\n' ...
+      'au_ga_theta = 1.8;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)\n' ...
       'au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap\n' ...
       'au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not assigned');
 % ---- ROW AU2.G3 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): THE MINING EXPECTATION'S TARGET SLOT NETS THE PUBLIC-ABSORPTION PART OF AU_S_BAR. The slot of pac_expectation_pac_mining (mining.m, BGP1 patch) holds the A$ commodity component the
@@ -392,6 +392,37 @@ txt = strrep(txt, upl, [upl(1:end-1) '+au_uipus_on*au_uip_us_x*(AU_BS_YHAT_US(-1
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_uipus_on\n\tau_uip_us_x\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_BSYUSREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_BSYUSREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_uipus_on = 1;   // ROW UIP: the R0 exchange-rate present value prices the live US rule (0: the frozen literal alone)\n') sprintf('au_uip_us_x = -(0.08)*(au_alpha_i_us*(0.92*au_kappa_pi_us/((1-0.92*au_lambda_pi_us)*(1-0.92*0.8954)))+au_beta_i_us*(1/(1-0.92*0.8954)-1))+0.193823687246/100;   // ROW UIP: DERIVED, the live rule US leg per percent of gap less the part the literal carries\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not assigned');
+% ---- ROW IKN (programme A3, audit 3 finding 3; ruling R448). The business-investment target scaled on trend efficiency labour, which carries no
+% capital; the references scale on output (FR-BDF wp736 eq. 63; ECB-BASE K* = s_K*Y/UC). The capital part of non-mining market potential (the CES
+% term of AU_QN_NM_L on the non-mining stock, a quarter earlier) joins the scale at au_inv_kn (IMPOSED 1). Gap form (X_AU_KNMREF; gate au_inv_kn_on).
+ikn = regexp(txt, '\n\tAU_IB_NM_O =  [^\n]*;', 'match'); assert(numel(ikn) == 1, 'apply_review_rows ROW IKN: the AU_IB_NM_O line occurs %d times', numel(ikn)); ikn = ikn{1};
+assert(contains(ikn, 'au_binv_scale*AU_ELS_L(-1)'), 'apply_review_rows ROW IKN: the scale line is not the form the row was written for');
+assert(contains(txt, 'au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-') && contains(txt, '-au_ces_kl0_nm)))'), 'apply_review_rows ROW IKN: AU_QN_NM_L no longer carries the CES term this row copies');
+txt = strrep(txt, ikn, [ikn(1:end-1) '+au_inv_kn_on*au_inv_kn*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-X_AU_KNMREF);']);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_inv_kn_on\n\tau_inv_kn\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_inv_kn_on / au_inv_kn not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_KNMREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_KNMREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_inv_kn_on = 1;   // ROW IKN: the business-investment scale carries the capital part of market potential, gap form (0: trend efficiency labour alone, the form before the row)\n') sprintf('au_inv_kn = 1;   // ROW IKN: IMPOSED, the references'' unit scale on output (the data''s free loading does not reject it)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_inv_kn_on / au_inv_kn not assigned');
+% ---- ROW IQ (programme A3, audit 3 finding 2; ruling R448). Non-mining business capital had no stock term: the target was a flow target and the
+% host's q pull is wired at zero (R242/R248). The gap AU_Q_GAP (the stock against the desired stock, the user cost inside it) enters the TARGET at
+% au_binv_k (CALIBRATED: the data's point is 0.36, s.e. 0.46, not identified; at that point forward wall W2 and the consumption host of W3e fail, so the
+% value is taken inside the window the walls admit, 0.75, by the rule of register 1.-1187). Gap form (X_AU_QREF: the realised gap a quarter earlier; gate au_inv_k_on).
+iql = regexp(txt, '\n\tAU_IB_NM_TARGET =  [^\n]*;', 'match'); assert(numel(iql) == 1, 'apply_review_rows ROW IQ: the AU_IB_NM_TARGET line occurs %d times', numel(iql)); iql = iql{1};
+iqk = regexp(txt, '(?m)^au_binv_kacc\s*=\s*([-+0-9.eE]+)\s*;', 'tokens', 'once'); assert(~isempty(iqk) && str2double(iqk{1}) == 0, 'apply_review_rows ROW IQ: au_binv_kacc is not zero -- the host q pull would double the stock term');
+assert(numel(regexp(txt, '\n\tAU_Q_GAP =  AU_ELS_L-AU_RKB_GAP\*au_theta_kq/au_uc_k_ss-log\(AU_KB_NM\)-au_q_gap_launch;', 'match')) == 1, 'apply_review_rows ROW IQ: the AU_Q_GAP law is not the form the row was written for');
+txt = strrep(txt, iql, [iql(1:end-1) '+au_inv_k_on*au_binv_k*(AU_Q_GAP(-1)-X_AU_QREF);']);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_inv_k_on\n\tau_binv_k\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_inv_k_on / au_binv_k not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_QREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_QREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_inv_k_on = 1;   // ROW IQ: the business-investment target carries the q gap (the stock against the desired stock), gap form (0: a flow target, the form before the row)\n') sprintf('au_binv_k = 0.75;   // ROW IQ: CALIBRATED, the target''s loading on the q gap (the data''s point 0.36, s.e. 0.46: not identified; forward walls W2 and W3e fail at that point, the value is the walls'' window, register 1.-1187)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_inv_k_on / au_binv_k not assigned');
+% ---- ROW IY (programme A3, audit 3 finding 1; ruling R448). The two investment companions read AU_YHAT_NM, a filter of demand GROWTH that forgets
+% a level gap; they read the LEVEL market gap AU_YHAT_NM_DEM/au_w_qn_nm in its place (the hours companion's object since review row 3.1). Gap form on
+% the difference of the two objects (X_AU_GNMREF: the realised difference a quarter earlier; gate au_inv_y_on). The expectation vectors are not re-minted.
+iyb = regexp(txt, '\n\tAU_IB_NM_HAT =  [^\n]*;', 'match'); assert(numel(iyb) == 1, 'apply_review_rows ROW IY: the AU_IB_NM_HAT line occurs %d times', numel(iyb)); iyb = iyb{1};
+assert(contains(iyb, '(1-rho_ib_aux_w)*(AU_YHAT_NM(-1)+AU_RKB_GAP(-1)*sigma_nm_w)'), 'apply_review_rows ROW IY: the business companion is not the form the row was written for');
+txt = strrep(txt, iyb, [iyb(1:end-1) '+au_inv_y_on*(1-rho_ib_aux_w)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF);']);
+% (the dwelling companion keeps the demand-growth state: with the level gap in it, dwelling investment after a permanent commodity rise loses its class sign in MCE; dev tier INVF1b, 2026-11-18)
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_inv_y_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_inv_y_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GNMREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GNMREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_inv_y_on = 1;   // ROW IY: the investment companions read the LEVEL market gap, gap form (0: the demand-growth filter AU_YHAT_NM, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_inv_y_on not assigned');
 % ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
 % host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
 % harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
@@ -522,6 +553,21 @@ if nargin >= 2 && ~isempty(root)
     assert(any(strcmp(db.name, 'AU_BS_YHAT_US')), 'apply_review_rows ROW UIP: dbase_updated lacks AU_BS_YHAT_US');
     upe = db.AU_BS_YHAT_US.data; upx = [NaN; upe(1:end-1)]; upx(~isfinite(upx)) = 0; db.X_AU_BSYUSREF = dseries(upx, db.dates(1), 'X_AU_BSYUSREF');   % ROW UIP: X(t) = AU_BS_YHAT_US(t-1), so the term is zero on history
     fprintf('apply_review_rows ROW UIP: reference history written (the lagged belief US gap, last %.6f)\n', upx(end));
+    assert(all(ismember({'AU_KB_NM', 'AU_ELS_L'}, db.name)), 'apply_review_rows ROW IKN: dbase_updated lacks the non-mining capital stock or the efficiency-labour trend');
+    ikv = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once')); iks = ikv('au_ces_sigma'); ika = ikv('au_ces_alpha'); ik0 = ikv('au_ces_kl0_nm'); assert(numel([iks ika ik0]) == 3 && all(isfinite([iks ika ik0])), 'apply_review_rows ROW IKN: a CES parameter is not a literal in the joint');
+    ikz = log(db.AU_KB_NM.data) - db.AU_ELS_L.data - ik0; ikx = iks/(iks-1)*log(1 - ika + ika*exp((iks-1)/iks*ikz)); ikx = [NaN; ikx(1:end-1)];
+    ikf = find(isfinite(ikx), 1); assert(~isempty(ikf), 'apply_review_rows ROW IKN: no finite capital term on history'); ikx(~isfinite(ikx)) = ikx(ikf);
+    db.X_AU_KNMREF = dseries(ikx, db.dates(1), 'X_AU_KNMREF');   % ROW IKN: the realised capital term a quarter earlier, so the row's term is zero on history
+    fprintf('apply_review_rows ROW IKN: reference history written (the CES capital term of market potential a quarter earlier, last %.6f)\n', ikx(end));
+    assert(any(strcmp(db.name, 'AU_Q_GAP')), 'apply_review_rows ROW IQ: dbase_updated lacks the q gap');
+    iqx = [NaN; db.AU_Q_GAP.data(1:end-1)]; iqf = find(isfinite(iqx), 1); assert(~isempty(iqf), 'apply_review_rows ROW IQ: no finite q gap on history'); iqx(~isfinite(iqx)) = iqx(iqf);
+    db.X_AU_QREF = dseries(iqx, db.dates(1), 'X_AU_QREF');   % ROW IQ: the realised q gap a quarter earlier, so the row's term is zero on history
+    fprintf('apply_review_rows ROW IQ: reference history written (the q gap a quarter earlier, last %.6f)\n', iqx(end));
+    assert(all(ismember({'AU_YHAT_NM_DEM', 'AU_YHAT_NM'}, db.name)), 'apply_review_rows ROW IY: dbase_updated lacks the market gap or the demand-growth state');
+    iyv = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once')); iyw = iyv('au_w_qn_nm'); assert(isscalar(iyw) && isfinite(iyw) && iyw > 0, 'apply_review_rows ROW IY: au_w_qn_nm is not a literal in the joint');
+    iyx = db.AU_YHAT_NM_DEM.data/iyw - db.AU_YHAT_NM.data; iyx = [NaN; iyx(1:end-1)]; iyx(~isfinite(iyx)) = 0;
+    db.X_AU_GNMREF = dseries(iyx, db.dates(1), 'X_AU_GNMREF');   % ROW IY: the realised difference of the two gap objects a quarter earlier, so the row's terms are zero on history
+    fprintf('apply_review_rows ROW IY: reference history written (the level market gap less the demand-growth state a quarter earlier, last %.6f)\n', iyx(end));
     assert(any(strcmp(db.name, 'AU_TAU_CIT_GAP')), 'apply_review_rows ROW CT: dbase_updated lacks the company-tax gap');
     ctx = db.AU_TAU_CIT_GAP.data; ctx(~isfinite(ctx)) = 0; db.X_AU_CITREF = dseries(ctx, db.dates(1), 'X_AU_CITREF');   % ROW CT: the reference is the realised gap, so the term is zero on history
     fprintf('apply_review_rows ROW CT: reference history written (company-tax gap last %.6f)\n', ctx(end));

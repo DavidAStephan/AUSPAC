@@ -1,0 +1,39 @@
+set au_binv_k = 0.75
+set au_ga_theta = 1.8
+set au_alpha_ph_r = -0.47
+[20:34:54] forward walls (workspace; au_binv_k=0.75,au_ga_theta=1.8,au_alpha_ph_r=-0.47; run stamp 2026-11-18 19:57:47): WALL W1 : true|WALL W2 : true|  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.27e-02 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 2.29e-03 -- max >= 3e-3 (the plant's floor, R371/R407): FIRES|  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 3.47e-03 (bar 6.37e-03 = min(1e-2, half the larger planted wedge), R452) -- INVARIANT|  WALL W3e : false|PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED|
+  PE_MCE_AU_HH_COR                   3.664e-04    5.552e-07    1.515e-03  true
+  PE_MCE_AU_PQ_NM                    3.956e-05    2.738e-07    6.921e-03  true
+[20:34:54] W3e by host:
+    AU_HH_COR rho1 0.96031 rho2 0.95881 PASS
+    AU_IB_M rho1 0.96216 rho2 0.95529 PASS
+    AU_IB_NM rho1 0.95469 rho2 0.98707 PASS
+    AU_IH rho1 0.97726 rho2 0.97582 PASS
+    AU_L_MKT rho1 0.98114 rho2 0.97393 PASS
+    AU_PQ_NM rho1 0.99610 rho2 0.99917 FAIL
+[20:43:16] panel: 1 done
+[20:43:16] DEV PANEL DIFF: 14 sign, 128 move, 64 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+  MCE  eps_i            business_investment_pct      record   -0.5964 @Q14  variant   -1.2092 @Q14  MOVE
+  MCE  eps_i            consumption_pct              record   -0.2095 @Q11  variant   -0.2968 @Q14  MOVE
+  MCE  eps_i            cpi_inflation_yy_pp          record   -0.1361 @Q10  variant   -0.1743 @Q10  MOVE
+  MCE  eps_i            dwelling_investment_pct      record   -0.4436 @Q11  variant   -0.9453 @Q11  MOVE
+  MCE  eps_i            gdp_pct                      record   -0.2088 @Q10  variant   -0.3029 @Q10  MOVE
+  MCE  eps_i            unemployment_rate_pp         record   +0.1284 @Q6   variant   +0.1722 @Q6   MOVE
+  R0   eps_i            business_investment_pct      record   -0.6521 @Q14  variant   -1.3070 @Q16  MOVE
+  R0   eps_i            consumption_pct              record   -0.1938 @Q14  variant   -0.2887 @Q22  MOVE, Q
+  R0   eps_i            cpi_inflation_yy_pp          record   -0.1192 @Q11  variant   -0.1529 @Q12  MOVE
+  R0   eps_i            dwelling_investment_pct      record   -0.5023 @Q12  variant   -0.9886 @Q12  MOVE
+  R0   eps_i            gdp_pct                      record   -0.2084 @Q11  variant   -0.2999 @Q13  MOVE
+  R0   eps_i            unemployment_rate_pp         record   +0.0684 @Q10  variant   +0.0887 @Q11  MOVE
+[20:44:36] R0 long-run mini: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 218 PASS, 14 FAIL, 22 ABSENT arm-regimes over 11 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.926154    FAIL HDEP
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.052389    FAIL
+   R0    eps_g          AU_IB                   req  +0.000000  tol 0.010000   Q(T)   -0.010478    FAIL MOVING HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.919677    FAIL
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.914236    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.914248    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.948656    FAIL HDEP
+[20:46:15] row GA's control, loading 1.7: GDP at years 5 / 10 / 25 0.436167 0.178779 0.00916566
+[20:47:54] row GA's control, loading 1.8: GDP at years 5 / 10 / 25 0.424166 0.16544 -0.00374052
+[20:49:31] row GA's control, loading 2.0: GDP at years 5 / 10 / 25 0.400164 0.138775 -0.029525
+[20:49:31] A3 CAND END (CAND47)

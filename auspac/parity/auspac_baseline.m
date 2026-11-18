@@ -1099,6 +1099,9 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     jcw = find(strcmp(exon, 'X_AU_DELSREF'), 1); if ~isempty(jcw), gnm{end+1} = 'au_cwg_on'; end   % ROW CW (programme A3): the wage leg reads the gap's change on the reference pass
     jgk = find(strcmp(exon, 'X_AU_GKREF'), 1); if ~isempty(jgk), gnm{end+1} = 'au_gk_on'; end   % ROW GK (programme A3): the target cumulates non-market potential on the reference pass
     jup = find(strcmp(exon, 'X_AU_BSYUSREF'), 1); if ~isempty(jup), gnm{end+1} = 'au_uipus_on'; end   % ROW UIP (programme A3): the literal alone on the reference pass
+    jkn = find(strcmp(exon, 'X_AU_KNMREF'), 1); if ~isempty(jkn), gnm{end+1} = 'au_inv_kn_on'; end   % ROW IKN (programme A3): the scale is trend efficiency labour alone on the reference pass
+    jiq = find(strcmp(exon, 'X_AU_QREF'), 1); if ~isempty(jiq), gnm{end+1} = 'au_inv_k_on'; end   % ROW IQ (programme A3): a flow target on the reference pass
+    jiy = find(strcmp(exon, 'X_AU_GNMREF'), 1); if ~isempty(jiy), gnm{end+1} = 'au_inv_y_on'; end   % ROW IY (programme A3): the companions read the demand-growth state alone on the reference pass
     jci = find(strcmp(exon, 'X_AU_CITREF'), 1); if ~isempty(jci), gnm{end+1} = 'au_cti_on'; end   % ROW CT (register 1.-1181): company tax is paid by no account on the reference pass
     jpn = [];
     jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
@@ -1179,6 +1182,20 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
         if ~isempty(jup)   % ROW UIP (programme A3): the lagged belief US gap
             eq = sref.AU_BS_YHAT_US.data; X0(:, jup) = eq(ilast + (1:T) - 1);
             fprintf('auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jup), T, X0(T, jup));
+        end
+        if ~isempty(jkn)   % ROW IKN (programme A3): the CES capital term of market potential a quarter earlier
+            ikp = @(n) M_.params(strcmp(M_.param_names, n)); iks = ikp('au_ces_sigma'); ika = ikp('au_ces_alpha'); ik0 = ikp('au_ces_kl0_nm'); assert(numel([iks ika ik0]) == 3, 'auspac_baseline ROW IKN: a CES parameter not found');
+            kq = iks/(iks-1)*log(1 - ika + ika*exp((iks-1)/iks*(log(sref.AU_KB_NM.data) - sref.AU_ELS_L.data - ik0))); X0(:, jkn) = kq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jkn), T, X0(T, jkn));
+        end
+        if ~isempty(jiq)   % ROW IQ (programme A3): the q gap a quarter earlier
+            qq = sref.AU_Q_GAP.data; X0(:, jiq) = qq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jiq), T, X0(T, jiq));
+        end
+        if ~isempty(jiy)   % ROW IY (programme A3): the level market gap less the demand-growth state, a quarter earlier
+            iyw = M_.params(strcmp(M_.param_names, 'au_w_qn_nm')); assert(numel(iyw) == 1, 'auspac_baseline ROW IY: au_w_qn_nm not found');
+            gq = sref.AU_YHAT_NM_DEM.data/iyw - sref.AU_YHAT_NM.data; X0(:, jiy) = gq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jiy), T, X0(T, jiy));
         end
         if ~isempty(jci)   % ROW CT (register 1.-1181): the company-tax gap, the same quarter
             cq = sref.AU_TAU_CIT_GAP.data; X0(:, jci) = cq(ilast + (1:T));

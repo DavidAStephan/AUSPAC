@@ -1,0 +1,362 @@
+
+======================================================================================================================================================
+READ 1 -- a 1 % home-only supply rise, R0, to 100 years: why non-mining capital settles short of proportional
+
+  --- eps_pop_bar   controls: cost-of-capital legs vs AU_RKB_GAP 4.0e-14; hat legs vs AU_IB_NM_HAT 9.3e-15; target legs vs AU_IB_NM_TARGET 5.6e-14; investment legs vs log AU_IB_NM 1.3e-09; cost-of-capital sources vs the leg 4.1e-15
+                                                    Q20      Q40      Q80     Q120     Q160     Q200     Q300     Q400
+  efficiency labour supply (AU_ELS_L), %         +1.000   +1.000   +1.000   +1.000   +1.000   +1.000   +1.000   +1.000
+  non-mining capital, %                          +0.540   +0.865   +0.946   +0.933   +0.919   +0.914   +0.922   +0.927
+  non-mining capital / proportional              +0.540   +0.865   +0.946   +0.933   +0.919   +0.914   +0.922   +0.927
+  non-mining investment, %                       +1.901   +1.184   +0.945   +0.912   +0.907   +0.914   +0.927   +0.929
+  cost-of-capital gap, annual pp                 -0.021   +0.006   +0.011   +0.013   +0.013   +0.013   +0.011   +0.011
+      from the cash rate                         -0.009   +0.007   -0.001   -0.002   -0.001   -0.000   -0.000   -0.000
+      from the 10-year yield                     -0.008   +0.004   -0.000   -0.001   -0.001   -0.000   -0.000   -0.000
+      from the believed trend inflation          -0.008   -0.008   +0.003   +0.003   +0.001   +0.000   +0.000   +0.000
+      from the capital-goods price               +0.004   +0.004   +0.009   +0.013   +0.014   +0.013   +0.012   +0.011
+  relative price of capital goods (AU_RP_K), %   -0.039   +0.096   +0.155   +0.154   +0.135   +0.123   +0.116   +0.115
+  level market output gap / weight, %            +0.134   +0.064   +0.038   +0.012   +0.006   +0.007   +0.007   +0.007
+  real exchange rate gap (AU_S_GAP), %           +0.048   +0.074   +0.045   +0.005   -0.005   -0.004   -0.002   -0.002
+  exchange-rate anchor (AU_S_BAR)                +0.670   +0.688   +0.618   +0.594   +0.589   +0.589   +0.590   +0.590
+    investment leg: cost of capital              +0.405   -0.002   -0.097   -0.118   -0.129   -0.127   -0.111   -0.107
+    investment leg: output                       +0.249   +0.103   +0.017   -0.003   -0.002   +0.001   +0.002   +0.001
+    investment leg: stock and scale              +1.225   +1.105   +1.025   +1.028   +1.035   +1.038   +1.035   +1.033
+    investment leg: expected policy rate         +0.035   -0.020   +0.002   +0.005   +0.002   +0.001   +0.001   +0.001
+    investment leg: expected inflation (belief terms)   -0.000   +0.000   +0.000   +0.000   +0.000   -0.000   +0.000   +0.000
+    investment leg: other belief states          -0.013   -0.003   -0.001   +0.000   +0.000   +0.000   +0.000   +0.000
+  LONG-RUN ALGEBRA at Q400 (the target equation with investment proportional to the stock): capital share in the scale term 0.3012;
+    gap of capital against supply, simulated -0.07270 %; implied by the target -0.07182 % = [ hat (-0.05264) + stock term x cost of capital (-0.06839) + the standing expectation terms of the host / speed (+0.01697) ] / 1.4488
+    of the hat: cost of capital -0.05927, level output gap +0.00664 (sum -0.05263 against -0.05264)
+    investment against capital at Q400: +0.00122 % (zero when the stock has settled); scale term dO +0.97809 %
+    selected variables at Q300 and Q400 (deviation; log % where the variable is a positive level):
+      AU_RP_K            dev@Q300    +0.116032  dev@Q400    +0.115222  log%       +nan
+      AU_P_IB_L          dev@Q300    +0.030960  dev@Q400    +0.023178  log%    +0.0083
+      AU_P_STAR_L        dev@Q300    -0.005066  dev@Q400    -0.007685  log%    -0.1631
+      AU_P_QNM_L         dev@Q300    -0.090138  dev@Q400    -0.099729  log%    -0.0300
+      AU_S_GAP           dev@Q300    -0.002073  dev@Q400    -0.001694  log%    -8.3470
+      AU_S_BAR           dev@Q300    +0.589608  dev@Q400    +0.589517  log%       +nan
+      AU_RER_PQ_GAP      dev@Q300    +0.005875  dev@Q400    +0.005878  log%       +nan
+      AU_RER_PQ_EQ       dev@Q300    -0.000021  dev@Q400    -0.000017  log%       +nan
+      AU_E_L             dev@Q300    +0.497397  dev@Q400    +0.488094  log%       +nan
+      AU_P_IB_STAR_L     dev@Q300    +0.024327  dev@Q400    +0.015577  log%    +0.0049
+      AU_KM_L            dev@Q300    +0.015853  dev@Q400    +0.015853  log%    +0.1749
+      AU_IB_M            dev@Q300    +1.612622  dev@Q400    +2.806575  log%    +1.5854
+      AU_KB              dev@Q300  +308.828502  dev@Q400  +539.872345  log%    +1.0067
+      AU_K               dev@Q300  +470.336539  dev@Q400  +820.794778  log%    +1.0047
+      AU_KDEEP           dev@Q300    +0.000007  dev@Q400    +0.000016  log%       +nan
+      AU_PCM_AUD_L       dev@Q300    +0.497397  dev@Q400    +0.488094  log%       +nan
+      AU_PCM_F_L         dev@Q300    +0.000000  dev@Q400    +0.000000  log%    +0.0000
+      AU_P_M_L           dev@Q300    +0.265341  dev@Q400    +0.258366  log%    +0.0901
+      AU_FEER_L          dev@Q300    -0.010000  dev@Q400    -0.010000  log%       +nan
+      AU_I_GAP           dev@Q300    -0.000343  dev@Q400    -0.000390  log%       +nan
+      AU_I10Y_GAP        dev@Q300    -0.000071  dev@Q400    -0.000080  log%       +nan
+      AU_NFA_GDP         dev@Q300    +0.064179  dev@Q400    +0.060481  log%   +90.5239
+      AU_YER             dev@Q300   +39.358884  dev@Q400   +68.493369  log%    +1.0162
+      AU_Q_NM            dev@Q300   +21.977198  dev@Q400   +38.241369  log%    +0.9941
+      AU_Q_M             dev@Q300    +4.482319  dev@Q400    +7.808842  log%    +1.2985
+      AU_KB_NM           dev@Q300  +230.015099  dev@Q400  +402.759318  log%    +0.9273
+      AU_KH              dev@Q300  +161.508036  dev@Q400  +280.922433  log%    +1.0007
+      AU_HH_COR          dev@Q300   +18.837214  dev@Q400   +32.720162  log%    +0.9622
+      AU_X               dev@Q300    +7.759647  dev@Q400   +13.516977  log%    +0.8855
+      AU_M               dev@Q300    +5.465983  dev@Q400    +9.498716  log%    +0.6824
+      AU_Y_GAP           dev@Q300    +0.000152  dev@Q400    +0.000146  log%       +nan
+      AU_YHAT_NM_DEM     dev@Q300    +0.000044  dev@Q400    +0.000039  log%       +nan
+      AU_PIBAR           dev@Q300    -0.000025  dev@Q400    -0.000026  log%    -0.0041
+      AU_RW_L            dev@Q300    -0.000142  dev@Q400    -0.000126  log%    -2.6654
+      AU_L_MKT           dev@Q300   +42.407289  dev@Q400   +61.853597  log%    +1.0161
+
+  --- eps_eff_bar   controls: cost-of-capital legs vs AU_RKB_GAP 8.2e-15; hat legs vs AU_IB_NM_HAT 5.5e-15; target legs vs AU_IB_NM_TARGET 4.9e-14; investment legs vs log AU_IB_NM 1.2e-09; cost-of-capital sources vs the leg 1.4e-15
+                                                    Q20      Q40      Q80     Q120     Q160     Q200     Q300     Q400
+  efficiency labour supply (AU_ELS_L), %         +1.000   +1.000   +1.000   +1.000   +1.000   +1.000   +1.000   +1.000
+  non-mining capital, %                          +0.439   +0.755   +0.911   +0.940   +0.934   +0.927   +0.930   +0.934
+  non-mining capital / proportional              +0.439   +0.755   +0.911   +0.940   +0.934   +0.927   +0.930   +0.934
+  non-mining investment, %                       +1.603   +1.141   +0.992   +0.946   +0.922   +0.921   +0.933   +0.935
+  cost-of-capital gap, annual pp                 -0.002   +0.011   +0.007   +0.009   +0.011   +0.012   +0.010   +0.010
+      from the cash rate                         +0.002   +0.013   +0.000   -0.003   -0.002   -0.001   -0.001   -0.001
+      from the 10-year yield                     -0.000   +0.008   +0.000   -0.002   -0.001   -0.001   -0.001   -0.001
+      from the believed trend inflation          -0.007   -0.013   +0.002   +0.003   +0.001   +0.000   +0.000   +0.000
+      from the capital-goods price               +0.004   +0.002   +0.005   +0.011   +0.013   +0.013   +0.012   +0.011
+  relative price of capital goods (AU_RP_K), %   -0.030   +0.028   +0.131   +0.155   +0.140   +0.126   +0.116   +0.115
+  level market output gap / weight, %            +0.092   +0.066   +0.034   -0.002   -0.011   -0.009   -0.006   -0.006
+  real exchange rate gap (AU_S_GAP), %           +0.014   +0.027   +0.035   -0.004   -0.019   -0.020   -0.017   -0.016
+  exchange-rate anchor (AU_S_BAR)                +0.661   +0.682   +0.622   +0.596   +0.589   +0.589   +0.590   +0.590
+    investment leg: cost of capital              +0.112   -0.090   -0.074   -0.086   -0.108   -0.113   -0.101   -0.097
+    investment leg: output                       +0.250   +0.116   +0.018   -0.004   -0.005   -0.002   -0.001   -0.001
+    investment leg: stock and scale              +1.243   +1.152   +1.048   +1.028   +1.028   +1.032   +1.032   +1.030
+    investment leg: expected policy rate         +0.004   -0.035   +0.000   +0.008   +0.005   +0.003   +0.003   +0.003
+    investment leg: expected inflation (belief terms)   -0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    investment leg: other belief states          -0.006   -0.003   -0.001   +0.001   +0.001   +0.001   +0.001   +0.001
+  LONG-RUN ALGEBRA at Q400 (the target equation with investment proportional to the stock): capital share in the scale term 0.3012;
+    gap of capital against supply, simulated -0.06607 %; implied by the target -0.06543 % = [ hat (-0.05976) + stock term x cost of capital (-0.06237) + the standing expectation terms of the host / speed (+0.02735) ] / 1.4488
+    of the hat: cost of capital -0.05406, level output gap -0.00566 (sum -0.05972 against -0.05976)
+    investment against capital at Q400: +0.00093 % (zero when the stock has settled); scale term dO +0.98009 %
+    selected variables at Q300 and Q400 (deviation; log % where the variable is a positive level):
+      AU_RP_K            dev@Q300    +0.116248  dev@Q400    +0.115267  log%       +nan
+      AU_P_IB_L          dev@Q300    +0.056538  dev@Q400    +0.041029  log%    +0.0146
+      AU_P_STAR_L        dev@Q300    +0.025158  dev@Q400    +0.019561  log%    +0.4139
+      AU_P_QNM_L         dev@Q300    -0.034551  dev@Q400    -0.054677  log%    -0.0164
+      AU_S_GAP           dev@Q300    -0.017128  dev@Q400    -0.015937  log%  -140.0152
+      AU_S_BAR           dev@Q300    +0.589568  dev@Q400    +0.589510  log%       +nan
+      AU_RER_PQ_GAP      dev@Q300    +0.005724  dev@Q400    +0.005736  log%       +nan
+      AU_RER_PQ_EQ       dev@Q300    -0.000171  dev@Q400    -0.000159  log%       +nan
+      AU_E_L             dev@Q300    +0.537890  dev@Q400    +0.518896  log%       +nan
+      AU_P_IB_STAR_L     dev@Q300    +0.067610  dev@Q400    +0.049427  log%    +0.0156
+      AU_KM_L            dev@Q300    +0.015743  dev@Q400    +0.015750  log%    +0.1737
+      AU_IB_M            dev@Q300    +1.602041  dev@Q400    +2.788706  log%    +1.5753
+      AU_KB              dev@Q300  +310.095232  dev@Q400  +541.871243  log%    +1.0104
+      AU_K               dev@Q300  +471.742607  dev@Q400  +823.058561  log%    +1.0074
+      AU_KDEEP           dev@Q300    +0.000017  dev@Q400    +0.000025  log%       +nan
+      AU_PCM_AUD_L       dev@Q300    +0.537890  dev@Q400    +0.518896  log%       +nan
+      AU_PCM_F_L         dev@Q300    +0.000000  dev@Q400    +0.000000  log%    +0.0000
+      AU_P_M_L           dev@Q300    +0.282720  dev@Q400    +0.268626  log%    +0.0937
+      AU_FEER_L          dev@Q300    -0.010000  dev@Q400    -0.010000  log%       +nan
+      AU_I_GAP           dev@Q300    -0.001089  dev@Q400    -0.001057  log%       +nan
+      AU_I10Y_GAP        dev@Q300    -0.000225  dev@Q400    -0.000218  log%       +nan
+      AU_NFA_GDP         dev@Q300    +0.416409  dev@Q400    +0.391105  log%  +235.3482
+      AU_YER             dev@Q300   +39.022555  dev@Q400   +67.980161  log%    +1.0086
+      AU_Q_NM            dev@Q300   +21.755152  dev@Q400   +37.901858  log%    +0.9853
+      AU_Q_M             dev@Q300    +4.462714  dev@Q400    +7.777026  log%    +1.2932
+      AU_KB_NM           dev@Q300  +231.830511  dev@Q400  +405.653053  log%    +0.9339
+      AU_KH              dev@Q300  +161.647375  dev@Q400  +281.187317  log%    +1.0017
+      AU_HH_COR          dev@Q300   +18.428176  dev@Q400   +32.107495  log%    +0.9443
+      AU_X               dev@Q300    +7.704551  dev@Q400   +13.426311  log%    +0.8795
+      AU_M               dev@Q300    +5.371352  dev@Q400    +9.361112  log%    +0.6725
+      AU_Y_GAP           dev@Q300    +0.000055  dev@Q400    +0.000061  log%       +nan
+      AU_YHAT_NM_DEM     dev@Q300    -0.000037  dev@Q400    -0.000033  log%       +nan
+      AU_PIBAR           dev@Q300    -0.000054  dev@Q400    -0.000054  log%    -0.0086
+      AU_RW_L            dev@Q300    +0.000104  dev@Q400    +0.000091  log%    +1.8891
+      AU_L_MKT           dev@Q300    +0.490786  dev@Q400    +0.696340  log%    +0.0115
+
+======================================================================================================================================================
+READ 2 -- non-mining business investment by leg: +100 bp (eps_i), the term premium (eps_tp), believed trend inflation (eps_pibar_au)
+  units: investment %, deviation from the no-shock path; the cost-of-capital gap in annual percentage points (4 x AU_RKB_GAP)
+
+  --- R0  eps_i   (largest move of investment in the first 20 years: -1.552 % at Q16)
+  controls (max abs gap, should be ~0): cost-of-capital legs vs AU_RKB_GAP 5.1e-14; hat legs vs AU_IB_NM_HAT 5.1e-14; target legs vs AU_IB_NM_TARGET 6.7e-14; investment legs vs log AU_IB_NM 4.2e-10; cost-of-capital sources vs the leg 3.4e-15
+                                                     Q1       Q2       Q4       Q8      Q12      Q16      Q20      Q30      Q40      Q60      Q80
+  investment, simulated                          +0.000   -0.059   -0.275   -0.917   -1.396   -1.552   -1.450   -0.811   -0.345   -0.005   +0.077
+    leg: cost of capital                         +0.000   -0.005   -0.084   -0.511   -0.970   -1.228   -1.264   -0.885   -0.521   -0.197   -0.061
+    leg: output                                  +0.000   -0.012   -0.049   -0.138   -0.162   -0.138   -0.100   -0.024   +0.009   +0.025   +0.021
+    leg: stock and scale                         +0.000   +0.000   -0.000   +0.001   +0.009   +0.028   +0.059   +0.151   +0.206   +0.193   +0.132
+    leg: expected policy rate                    +0.000   -0.042   -0.143   -0.273   -0.285   -0.231   -0.163   -0.058   -0.039   -0.026   -0.014
+    leg: expected inflation (belief terms)       +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.000   -0.000   -0.000   -0.000   -0.000
+    leg: other belief states                     +0.000   -0.000   +0.000   +0.004   +0.012   +0.018   +0.017   +0.005   +0.000   -0.001   -0.001
+      cost of capital from the cash rate         +0.000   -0.005   -0.068   -0.351   -0.641   -0.795   -0.802   -0.518   -0.286   -0.140   -0.077
+      cost of capital from the 10-year yield     +0.000   +0.000   -0.017   -0.158   -0.320   -0.400   -0.393   -0.218   -0.111   -0.079   -0.049
+      cost of capital from the believed trend inflation   +0.000   +0.000   -0.000   -0.001   -0.010   -0.034   -0.069   -0.133   -0.087   +0.050   +0.059
+      cost of capital from the capital-goods price   +0.000   +0.000   +0.000   +0.000   +0.001   +0.001   -0.000   -0.016   -0.036   -0.027   +0.006
+  cost-of-capital gap, annual pp                 +0.027   +0.066   +0.121   +0.164   +0.158   +0.130   +0.100   +0.052   +0.032   +0.012   +0.003
+      from the cash rate                         +0.027   +0.049   +0.081   +0.106   +0.100   +0.080   +0.059   +0.027   +0.018   +0.011   +0.006
+      from the 10-year yield                     +0.000   +0.017   +0.040   +0.056   +0.051   +0.038   +0.025   +0.009   +0.008   +0.007   +0.004
+      from the believed trend inflation          +0.000   -0.000   +0.000   +0.002   +0.007   +0.012   +0.016   +0.012   +0.001   -0.007   -0.005
+      from the capital-goods price               -0.000   -0.000   -0.000   -0.000   -0.000   +0.000   +0.001   +0.004   +0.004   +0.001   -0.002
+
+  --- R0  eps_tp   (largest move of investment in the first 20 years: -2.089 % at Q17)
+  controls (max abs gap, should be ~0): cost-of-capital legs vs AU_RKB_GAP 1.2e-13; hat legs vs AU_IB_NM_HAT 5.2e-14; target legs vs AU_IB_NM_TARGET 5.2e-14; investment legs vs log AU_IB_NM 4.2e-10; cost-of-capital sources vs the leg 1.5e-14
+                                                     Q1       Q2       Q4       Q8      Q12      Q16      Q20      Q30      Q40      Q60      Q80
+  investment, simulated                          +0.000   -0.014   -0.217   -1.057   -1.779   -2.078   -2.002   -1.138   -0.419   +0.067   +0.135
+    leg: cost of capital                         +0.000   -0.014   -0.199   -0.987   -1.730   -2.087   -2.076   -1.336   -0.669   -0.172   -0.034
+    leg: output                                  +0.000   -0.000   -0.018   -0.072   -0.069   -0.050   -0.036   -0.026   -0.016   +0.011   +0.018
+    leg: stock and scale                         +0.000   +0.000   -0.000   +0.001   +0.008   +0.031   +0.069   +0.193   +0.272   +0.250   +0.161
+    leg: expected policy rate                    +0.000   +0.000   -0.000   +0.000   +0.006   +0.019   +0.031   +0.029   -0.003   -0.020   -0.009
+    leg: expected inflation (belief terms)       +0.000   -0.000   -0.000   +0.000   +0.000   +0.000   +0.000   -0.000   -0.000   -0.000   +0.000
+    leg: other belief states                     +0.000   -0.000   +0.000   +0.002   +0.006   +0.010   +0.009   +0.001   -0.003   -0.002   -0.001
+      cost of capital from the cash rate         +0.000   +0.000   -0.000   -0.000   +0.003   +0.018   +0.048   +0.109   +0.066   -0.062   -0.052
+      cost of capital from the 10-year yield     +0.000   -0.014   -0.199   -0.987   -1.731   -2.094   -2.093   -1.364   -0.675   -0.163   -0.050
+      cost of capital from the believed trend inflation   +0.000   +0.000   +0.000   +0.000   -0.001   -0.010   -0.028   -0.066   -0.035   +0.057   +0.041
+      cost of capital from the capital-goods price   +0.000   +0.000   +0.000   +0.000   -0.000   -0.001   -0.003   -0.015   -0.026   -0.005   +0.027
+  cost-of-capital gap, annual pp                 +0.082   +0.145   +0.228   +0.280   +0.256   +0.205   +0.152   +0.065   +0.031   +0.008   +0.000
+      from the cash rate                         +0.000   +0.000   +0.000   -0.000   -0.004   -0.009   -0.013   -0.010   +0.001   +0.007   +0.004
+      from the 10-year yield                     +0.082   +0.145   +0.228   +0.280   +0.257   +0.208   +0.156   +0.066   +0.029   +0.009   +0.003
+      from the believed trend inflation          +0.000   -0.000   -0.000   +0.000   +0.002   +0.005   +0.008   +0.006   -0.002   -0.006   -0.003
+      from the capital-goods price               -0.000   -0.000   -0.000   -0.000   +0.000   +0.001   +0.001   +0.003   +0.003   -0.001   -0.004
+
+  --- R0  eps_pibar_au   (largest move of investment in the first 20 years: +3.777 % at Q20)
+  controls (max abs gap, should be ~0): cost-of-capital legs vs AU_RKB_GAP 5.0e-13; hat legs vs AU_IB_NM_HAT 8.1e-14; target legs vs AU_IB_NM_TARGET 1.3e-13; investment legs vs log AU_IB_NM 4.2e-10; cost-of-capital sources vs the leg 3.4e-14
+                                                     Q1       Q2       Q4       Q8      Q12      Q16      Q20      Q30      Q40      Q60      Q80
+  investment, simulated                          -0.001   +0.033   +0.319   +1.517   +2.774   +3.556   +3.777   +2.825   +1.481   +0.096   -0.238
+    leg: cost of capital                         +0.000   +0.019   +0.272   +1.437   +2.708   +3.539   +3.839   +3.137   +1.980   +0.668   +0.197
+    leg: output                                  -0.001   +0.014   +0.046   +0.082   +0.092   +0.101   +0.110   +0.110   +0.071   -0.017   -0.044
+    leg: stock and scale                         +0.000   +0.000   +0.000   -0.001   -0.012   -0.046   -0.108   -0.338   -0.528   -0.569   -0.403
+    leg: expected policy rate                    +0.000   +0.000   +0.000   -0.000   -0.008   -0.026   -0.050   -0.076   -0.043   +0.011   +0.011
+    leg: expected inflation (belief terms)       +0.000   +0.000   +0.001   +0.001   +0.001   +0.001   +0.001   +0.001   +0.000   +0.000   +0.000
+    leg: other belief states                     +0.000   +0.000   -0.000   -0.002   -0.007   -0.013   -0.015   -0.008   +0.000   +0.002   +0.002
+      cost of capital from the cash rate         +0.000   +0.000   +0.000   +0.001   -0.004   -0.025   -0.070   -0.215   -0.235   -0.027   +0.042
+      cost of capital from the 10-year yield     +0.000   +0.000   +0.000   +0.001   +0.001   -0.008   -0.032   -0.123   -0.147   -0.021   +0.026
+      cost of capital from the believed trend inflation   +0.000   +0.019   +0.272   +1.436   +2.710   +3.570   +3.936   +3.449   +2.309   +0.674   +0.140
+      cost of capital from the capital-goods price   +0.000   +0.000   +0.000   +0.000   +0.001   +0.002   +0.006   +0.027   +0.053   +0.043   -0.011
+  cost-of-capital gap, annual pp                 -0.109   -0.199   -0.330   -0.454   -0.467   -0.425   -0.360   -0.208   -0.117   -0.038   -0.009
+      from the cash rate                         +0.000   -0.000   -0.000   +0.001   +0.005   +0.013   +0.022   +0.029   +0.016   -0.003   -0.004
+      from the 10-year yield                     +0.000   -0.000   -0.000   -0.000   +0.002   +0.006   +0.012   +0.018   +0.011   -0.002   -0.003
+      from the believed trend inflation          -0.109   -0.199   -0.330   -0.455   -0.474   -0.443   -0.392   -0.249   -0.137   -0.030   -0.005
+      from the capital-goods price               -0.000   -0.000   -0.000   -0.000   -0.000   -0.001   -0.002   -0.005   -0.007   -0.002   +0.003
+
+  --- MCE  eps_i   (largest move of investment in the first 20 years: -1.423 % at Q14)
+  controls (max abs gap, should be ~0): cost-of-capital legs vs AU_RKB_GAP 6.6e-14; hat legs vs AU_IB_NM_HAT 4.6e-14; target legs vs AU_IB_NM_TARGET 5.1e-14; investment legs vs log AU_IB_NM 5.5e-14; expectation legs vs PE_MCE_AU_IB_NM 2.1e-15; cost-of-capital sources vs the leg 3.5e-15
+                                                     Q1       Q2       Q4       Q8      Q12      Q16      Q20      Q30      Q40      Q60      Q80
+  investment, simulated                          -0.107   -0.251   -0.592   -1.161   -1.406   -1.390   -1.231   -0.736   -0.409   -0.090   +0.026
+    leg: cost of capital                         -0.081   -0.192   -0.451   -0.909   -1.164   -1.230   -1.179   -0.881   -0.606   -0.263   -0.110
+    leg: output                                  -0.030   -0.070   -0.166   -0.308   -0.331   -0.278   -0.198   -0.042   +0.000   +0.009   +0.022
+    leg: stock and scale                         +0.004   +0.010   +0.025   +0.057   +0.089   +0.119   +0.145   +0.187   +0.197   +0.164   +0.115
+    leg: expected policy rate                    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+      cost of capital from the cash rate         -0.046   -0.107   -0.252   -0.500   -0.618   -0.618   -0.549   -0.333   -0.211   -0.114   -0.061
+      cost of capital from the 10-year yield     -0.031   -0.074   -0.173   -0.349   -0.451   -0.485   -0.479   -0.408   -0.330   -0.193   -0.106
+      cost of capital from the believed trend inflation   -0.004   -0.010   -0.023   -0.053   -0.084   -0.111   -0.127   -0.100   -0.020   +0.061   +0.045
+      cost of capital from the capital-goods price   -0.000   -0.001   -0.003   -0.007   -0.011   -0.017   -0.024   -0.041   -0.045   -0.017   +0.011
+  cost-of-capital gap, annual pp                 +0.045   +0.080   +0.129   +0.163   +0.155   +0.133   +0.112   +0.073   +0.050   +0.021   +0.008
+      from the cash rate                         +0.027   +0.049   +0.079   +0.099   +0.087   +0.066   +0.047   +0.022   +0.016   +0.010   +0.005
+      from the 10-year yield                     +0.017   +0.031   +0.049   +0.060   +0.057   +0.050   +0.044   +0.035   +0.029   +0.016   +0.009
+      from the believed trend inflation          +0.000   +0.000   +0.001   +0.004   +0.010   +0.016   +0.018   +0.011   -0.000   -0.006   -0.004
+      from the capital-goods price               -0.000   -0.000   -0.000   -0.000   +0.000   +0.001   +0.002   +0.005   +0.005   +0.001   -0.001
+
+  --- MCE  eps_tp   (largest move of investment in the first 20 years: -1.813 % at Q14)
+  controls (max abs gap, should be ~0): cost-of-capital legs vs AU_RKB_GAP 1.0e-13; hat legs vs AU_IB_NM_HAT 4.8e-14; target legs vs AU_IB_NM_TARGET 5.7e-14; investment legs vs log AU_IB_NM 6.7e-14; expectation legs vs PE_MCE_AU_IB_NM 2.5e-15; cost-of-capital sources vs the leg 1.3e-14
+                                                     Q1       Q2       Q4       Q8      Q12      Q16      Q20      Q30      Q40      Q60      Q80
+  investment, simulated                          -0.137   -0.324   -0.760   -1.474   -1.789   -1.772   -1.562   -0.857   -0.372   +0.005   +0.086
+    leg: cost of capital                         -0.130   -0.305   -0.717   -1.425   -1.782   -1.824   -1.673   -1.072   -0.612   -0.190   -0.051
+    leg: output                                  -0.013   -0.032   -0.075   -0.120   -0.118   -0.097   -0.070   -0.015   +0.005   +0.016   +0.023
+    leg: stock and scale                         +0.006   +0.013   +0.031   +0.071   +0.111   +0.149   +0.181   +0.231   +0.235   +0.180   +0.115
+    leg: expected policy rate                    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+      cost of capital from the cash rate         +0.003   +0.008   +0.019   +0.044   +0.069   +0.088   +0.097   +0.064   -0.003   -0.057   -0.037
+      cost of capital from the 10-year yield     -0.131   -0.310   -0.728   -1.450   -1.819   -1.870   -1.721   -1.101   -0.616   -0.190   -0.064
+      cost of capital from the believed trend inflation   -0.001   -0.003   -0.006   -0.015   -0.024   -0.032   -0.036   -0.018   +0.018   +0.040   +0.018
+      cost of capital from the capital-goods price   -0.000   -0.001   -0.002   -0.004   -0.007   -0.010   -0.014   -0.018   -0.012   +0.016   +0.032
+  cost-of-capital gap, annual pp                 +0.080   +0.141   +0.221   +0.268   +0.244   +0.200   +0.156   +0.081   +0.045   +0.014   +0.003
+      from the cash rate                         +0.000   -0.000   -0.001   -0.004   -0.009   -0.013   -0.014   -0.007   +0.002   +0.006   +0.003
+      from the 10-year yield                     +0.080   +0.141   +0.221   +0.271   +0.250   +0.207   +0.163   +0.083   +0.044   +0.014   +0.005
+      from the believed trend inflation          +0.000   -0.000   +0.000   +0.001   +0.003   +0.005   +0.006   +0.002   -0.003   -0.004   -0.001
+      from the capital-goods price               +0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.002   +0.002   +0.002   -0.002   -0.003
+
+  --- MCE  eps_pibar_au   (largest move of investment in the first 20 years: +3.429 % at Q16)
+  controls (max abs gap, should be ~0): cost-of-capital legs vs AU_RKB_GAP 4.9e-13; hat legs vs AU_IB_NM_HAT 8.8e-14; target legs vs AU_IB_NM_TARGET 1.8e-13; investment legs vs log AU_IB_NM 9.6e-14; expectation legs vs PE_MCE_AU_IB_NM 8.5e-15; cost-of-capital sources vs the leg 2.6e-14
+                                                     Q1       Q2       Q4       Q8      Q12      Q16      Q20      Q30      Q40      Q60      Q80
+  investment, simulated                          +0.211   +0.501   +1.184   +2.424   +3.176   +3.429   +3.310   +2.298   +1.270   +0.189   -0.124
+    leg: cost of capital                         +0.222   +0.524   +1.238   +2.536   +3.329   +3.619   +3.548   +2.687   +1.763   +0.670   +0.236
+    leg: output                                  -0.001   +0.001   +0.005   +0.022   +0.058   +0.097   +0.120   +0.096   +0.035   -0.036   -0.056
+    leg: stock and scale                         -0.010   -0.024   -0.059   -0.134   -0.211   -0.287   -0.357   -0.485   -0.528   -0.445   -0.304
+    leg: expected policy rate                    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+      cost of capital from the cash rate         -0.003   -0.008   -0.019   -0.044   -0.071   -0.098   -0.119   -0.121   -0.057   +0.054   +0.059
+      cost of capital from the 10-year yield     -0.008   -0.019   -0.044   -0.091   -0.117   -0.120   -0.101   +0.002   +0.107   +0.163   +0.111
+      cost of capital from the believed trend inflation   +0.233   +0.550   +1.299   +2.667   +3.510   +3.826   +3.754   +2.788   +1.704   +0.484   +0.127
+      cost of capital from the capital-goods price   +0.000   +0.001   +0.002   +0.004   +0.007   +0.010   +0.013   +0.017   +0.010   -0.031   -0.061
+  cost-of-capital gap, annual pp                 -0.106   -0.192   -0.318   -0.435   -0.446   -0.410   -0.356   -0.227   -0.140   -0.051   -0.017
+      from the cash rate                         +0.000   -0.000   +0.000   +0.002   +0.007   +0.012   +0.016   +0.014   +0.005   -0.006   -0.005
+      from the 10-year yield                     +0.003   +0.006   +0.011   +0.018   +0.020   +0.018   +0.014   -0.001   -0.012   -0.015   -0.009
+      from the believed trend inflation          -0.109   -0.199   -0.330   -0.454   -0.473   -0.439   -0.384   -0.238   -0.131   -0.033   -0.008
+      from the capital-goods price               -0.000   -0.000   -0.000   -0.000   -0.000   -0.001   -0.001   -0.002   -0.002   +0.003   +0.006
+
+  SUMMARY (at the quarter of investment's largest move)
+  reg  shock           invest %    Q |  gap peak pp    Q   gap pp-years |   cost cap   output  exp. rate    stock | cost-cap leg / pp-year
+  R0   eps_i             -1.552   16 |       +0.166    9         +0.921 |     -1.228   -0.138     -0.231   +0.028 |                 -1.382
+  R0   eps_tp            -2.089   17 |       +0.280    8         +1.452 |     -2.114   -0.046     +0.022   +0.039 |                 -1.460
+  R0   eps_pibar_au      +3.777   20 |       -0.471   11         -3.009 |     +3.839   +0.110     -0.050   -0.108 |                 -1.278
+  MCE  eps_i             -1.423   14 |       +0.163    9         +1.036 |     -1.216   -0.311     +0.000   +0.104 |                 -1.187
+  MCE  eps_tp            -1.813   14 |       +0.268    8         +1.486 |     -1.835   -0.109     +0.000   +0.130 |                 -1.236
+  MCE  eps_pibar_au      +3.429   16 |       -0.450   11         -3.017 |     +3.619   +0.097     +0.000   -0.287 |                 -1.203
+  gap pp-years = the cost-of-capital gap summed over the first ten years, in annual percentage points x years. The last column is the
+  cost-of-capital leg's own largest move divided by it: the same filter applies to every shock, so it differs only with the gap's time profile.
+
+======================================================================================================================================================
+READ 3 -- the cost push (eps_pQ_nm): house-price growth and dwelling investment by leg
+  units: dwelling investment and the house-price LEVEL in %, deviation from the no-shock path; rates and inflation in annual percentage points
+
+  --- MCE, house-price real-rate loading -0.4700   (dwellings' largest move in 20 years: +0.463 % at Q5)
+  controls (max abs gap, should be ~0): house-price legs vs AU_DLN_PH 5.2e-15; hat legs vs AU_IH_HAT 7.4e-15; target legs vs AU_IH_TARGET 7.2e-15; expectation legs vs PE_MCE_AU_IH 5.4e-16; dwelling legs vs log AU_IH 1.4e-14
+                                                     Q1       Q2       Q3       Q4       Q5       Q6       Q8      Q10      Q12      Q16      Q20      Q30      Q40
+  policy rate, annual pp                         +0.000   +0.151   +0.248   +0.287   +0.283   +0.254   +0.163   +0.071   -0.001   -0.080   -0.095   -0.049   -0.025
+  quarterly inflation, annual pp                 +1.867   +1.365   +0.740   +0.257   -0.068   -0.267   -0.419   -0.405   -0.333   -0.176   -0.069   +0.002   -0.007
+  inflation the house-price law reads, annual pp   +1.867   +1.365   +0.740   +0.257   -0.068   -0.267   -0.419   -0.405   -0.333   -0.176   -0.069   +0.002   -0.007
+  real rate the law reads, annual pp             -1.867   -1.365   -0.589   -0.008   +0.356   +0.550   +0.629   +0.520   +0.365   +0.108   -0.026   -0.056   -0.019
+  output gap, %                                  -0.005   -0.050   -0.085   -0.104   -0.110   -0.109   -0.099   -0.088   -0.074   -0.039   -0.006   +0.028   +0.020
+  house-price level, simulated                   +0.219   +0.497   +0.711   +0.815   +0.811   +0.724   +0.411   +0.065   -0.211   -0.462   -0.423   -0.079   +0.031
+    leg: output gap                              +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: policy rate                             +0.000   +0.000   -0.018   -0.056   -0.110   -0.171   -0.280   -0.346   -0.358   -0.267   -0.118   +0.115   +0.133
+    leg: expected inflation                      +0.219   +0.497   +0.726   +0.863   +0.906   +0.872   +0.658   +0.377   +0.118   -0.210   -0.312   -0.193   -0.090
+    leg: equilibrium price                       +0.000   +0.000   +0.003   +0.009   +0.018   +0.027   +0.043   +0.051   +0.049   +0.026   -0.001   -0.030   -0.019
+    leg: housing demand gap                      +0.000   -0.000   -0.000   -0.001   -0.002   -0.005   -0.011   -0.017   -0.020   -0.011   +0.009   +0.029   +0.007
+  dwelling investment, simulated                 +0.002   +0.116   +0.279   +0.408   +0.463   +0.441   +0.235   -0.041   -0.270   -0.447   -0.348   +0.041   +0.106
+    leg: activity and income                     -0.001   -0.011   -0.020   -0.025   -0.027   -0.025   -0.020   -0.014   -0.008   +0.003   +0.011   +0.013   +0.004
+    leg: policy rate (companion)                 -0.003   -0.008   -0.012   -0.016   -0.020   -0.024   -0.027   -0.025   -0.020   -0.003   +0.015   +0.036   +0.035
+    leg: inflation (companion)                   +0.007   +0.016   +0.022   +0.024   +0.021   +0.015   -0.005   -0.028   -0.048   -0.070   -0.072   -0.046   -0.027
+    leg: stock and scale                         -0.000   -0.000   -0.001   -0.001   -0.001   -0.002   -0.002   -0.001   +0.000   +0.004   +0.010   +0.019   +0.017
+    leg: house prices: output gap                +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: house prices: policy rate               +0.000   +0.000   +0.000   -0.010   -0.032   -0.065   -0.135   -0.183   -0.191   -0.115   +0.001   +0.133   +0.084
+    leg: house prices: expected inflation        +0.000   +0.120   +0.290   +0.435   +0.518   +0.532   +0.407   +0.190   -0.020   -0.272   -0.311   -0.109   +0.002
+    leg: house prices: equilibrium price         +0.000   +0.000   +0.000   +0.002   +0.005   +0.010   +0.021   +0.028   +0.027   +0.010   -0.010   -0.023   -0.007
+    leg: house prices: housing demand gap        +0.000   +0.000   -0.000   -0.000   -0.001   -0.001   -0.005   -0.008   -0.011   -0.006   +0.007   +0.016   -0.003
+
+  --- MCE, house-price real-rate loading -0.1360   (dwellings' largest move in 20 years: -0.159 % at Q16)
+  controls (max abs gap, should be ~0): house-price legs vs AU_DLN_PH 8.4e-16; hat legs vs AU_IH_HAT 1.0e-14; target legs vs AU_IH_TARGET 7.4e-15; expectation legs vs PE_MCE_AU_IH 6.2e-16; dwelling legs vs log AU_IH 3.5e-15
+                                                     Q1       Q2       Q3       Q4       Q5       Q6       Q8      Q10      Q12      Q16      Q20      Q30      Q40
+  policy rate, annual pp                         +0.000   +0.150   +0.247   +0.285   +0.279   +0.248   +0.155   +0.065   -0.003   -0.073   -0.084   -0.048   -0.027
+  quarterly inflation, annual pp                 +1.867   +1.364   +0.736   +0.249   -0.079   -0.279   -0.426   -0.403   -0.322   -0.161   -0.063   -0.004   -0.008
+  inflation the house-price law reads, annual pp   +1.867   +1.364   +0.736   +0.249   -0.079   -0.279   -0.426   -0.403   -0.322   -0.161   -0.063   -0.004   -0.008
+  real rate the law reads, annual pp             -1.867   -1.364   -0.585   -0.002   +0.364   +0.558   +0.630   +0.510   +0.350   +0.098   -0.021   -0.047   -0.020
+  output gap, %                                  -0.006   -0.055   -0.098   -0.123   -0.132   -0.129   -0.108   -0.082   -0.059   -0.021   +0.004   +0.025   +0.018
+  house-price level, simulated                   +0.064   +0.144   +0.207   +0.242   +0.247   +0.228   +0.148   +0.054   -0.025   -0.109   -0.115   -0.044   -0.008
+    leg: output gap                              +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: policy rate                             +0.000   +0.000   -0.005   -0.016   -0.032   -0.049   -0.080   -0.098   -0.101   -0.075   -0.035   +0.028   +0.037
+    leg: expected inflation                      +0.064   +0.144   +0.210   +0.249   +0.261   +0.251   +0.187   +0.106   +0.032   -0.059   -0.085   -0.055   -0.028
+    leg: equilibrium price                       +0.000   +0.000   +0.003   +0.009   +0.018   +0.027   +0.043   +0.051   +0.048   +0.026   -0.001   -0.029   -0.021
+    leg: housing demand gap                      +0.000   -0.000   -0.000   -0.000   -0.001   -0.001   -0.003   -0.004   -0.004   -0.001   +0.005   +0.012   +0.004
+  dwelling investment, simulated                 +0.002   +0.030   +0.071   +0.102   +0.115   +0.107   +0.046   -0.036   -0.104   -0.159   -0.129   -0.001   +0.036
+    leg: activity and income                     -0.001   -0.012   -0.023   -0.030   -0.032   -0.030   -0.021   -0.011   -0.003   +0.008   +0.013   +0.011   +0.004
+    leg: policy rate (companion)                 -0.003   -0.008   -0.012   -0.016   -0.020   -0.023   -0.027   -0.025   -0.020   -0.004   +0.013   +0.034   +0.035
+    leg: inflation (companion)                   +0.007   +0.015   +0.022   +0.024   +0.021   +0.015   -0.005   -0.028   -0.047   -0.068   -0.070   -0.046   -0.028
+    leg: stock and scale                         +0.000   +0.000   +0.000   +0.001   +0.001   +0.001   +0.001   +0.002   +0.003   +0.005   +0.008   +0.012   +0.011
+    leg: house prices: output gap                +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: house prices: policy rate               +0.000   +0.000   +0.000   -0.003   -0.009   -0.019   -0.039   -0.052   -0.054   -0.032   -0.000   +0.036   +0.024
+    leg: house prices: expected inflation        +0.000   +0.035   +0.084   +0.126   +0.150   +0.153   +0.116   +0.053   -0.007   -0.078   -0.087   -0.032   -0.001
+    leg: house prices: equilibrium price         +0.000   +0.000   +0.000   +0.002   +0.005   +0.010   +0.021   +0.027   +0.026   +0.010   -0.010   -0.022   -0.008
+    leg: house prices: housing demand gap        +0.000   +0.000   -0.000   -0.000   -0.000   -0.000   -0.001   -0.002   -0.003   -0.001   +0.003   +0.006   -0.001
+
+  --- R0, house-price real-rate loading -0.4700   (dwellings' largest move in 20 years: -0.250 % at Q12)
+  controls (max abs gap, should be ~0): house-price legs vs AU_DLN_PH 5.3e-16; hat legs vs AU_IH_HAT 6.3e-15; target legs vs AU_IH_TARGET 7.3e-15; dwelling legs vs log AU_IH 6.2e-15
+                                                     Q1       Q2       Q3       Q4       Q5       Q6       Q8      Q10      Q12      Q16      Q20      Q30      Q40
+  policy rate, annual pp                         +0.000   +0.152   +0.254   +0.297   +0.296   +0.268   +0.174   +0.077   +0.000   -0.086   -0.107   -0.069   -0.043
+  quarterly inflation, annual pp                 +1.868   +1.361   +0.731   +0.246   -0.080   -0.276   -0.422   -0.405   -0.333   -0.182   -0.078   -0.003   -0.011
+  inflation the house-price law reads, annual pp   +0.000   +0.000   +0.062   +0.056   +0.030   +0.008   -0.016   -0.019   -0.016   -0.008   -0.003   +0.000   -0.000
+  real rate the law reads, annual pp             +0.000   +0.000   +0.090   +0.198   +0.267   +0.289   +0.240   +0.143   +0.052   -0.064   -0.103   -0.074   -0.044
+  output gap, %                                  +0.002   -0.065   -0.123   -0.155   -0.164   -0.161   -0.142   -0.123   -0.105   -0.072   -0.043   -0.017   -0.025
+  house-price level, simulated                   +0.000   -0.000   -0.011   -0.039   -0.086   -0.144   -0.263   -0.347   -0.377   -0.305   -0.153   +0.122   +0.173
+    leg: output gap                              +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: policy rate                             +0.000   +0.000   -0.018   -0.057   -0.113   -0.175   -0.291   -0.361   -0.376   -0.282   -0.123   +0.147   +0.190
+    leg: expected inflation                      +0.000   +0.000   +0.007   +0.018   +0.027   +0.032   +0.031   +0.021   +0.009   -0.007   -0.012   -0.007   -0.003
+    leg: equilibrium price                       +0.000   +0.000   +0.000   +0.000   -0.000   -0.001   -0.003   -0.009   -0.016   -0.030   -0.038   -0.023   +0.004
+    leg: housing demand gap                      +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.003   +0.006   +0.014   +0.019   +0.005   -0.017
+  dwelling investment, simulated                 +0.000   -0.005   -0.012   -0.023   -0.043   -0.075   -0.155   -0.223   -0.250   -0.178   -0.031   +0.187   +0.149
+    leg: activity and income                     +0.000   -0.014   -0.029   -0.038   -0.041   -0.040   -0.033   -0.025   -0.017   -0.003   +0.006   +0.010   +0.003
+    leg: policy rate (companion)                 +0.000   +0.000   +0.000   -0.003   -0.010   -0.022   -0.052   -0.080   -0.098   -0.097   -0.064   +0.024   +0.053
+    leg: inflation (companion)                   +0.000   +0.000   +0.036   +0.094   +0.151   +0.196   +0.228   +0.201   +0.142   +0.021   -0.053   -0.073   -0.043
+    leg: stock and scale                         +0.000   +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.002   +0.007   +0.014   +0.024   +0.014
+    leg: expectation terms (not split)           +0.000   +0.009   -0.020   -0.070   -0.121   -0.158   -0.177   -0.140   -0.079   +0.032   +0.084   +0.058   +0.016
+    leg: house prices: output gap                +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: house prices: policy rate               +0.000   +0.000   +0.000   -0.010   -0.033   -0.066   -0.140   -0.190   -0.200   -0.122   +0.001   +0.153   +0.107
+    leg: house prices: expected inflation        +0.000   +0.000   +0.000   +0.004   +0.010   +0.016   +0.019   +0.014   +0.004   -0.009   -0.012   -0.004   +0.000
+    leg: house prices: equilibrium price         +0.000   +0.000   +0.000   +0.000   +0.000   -0.000   -0.001   -0.003   -0.007   -0.015   -0.018   -0.003   +0.013
+    leg: house prices: housing demand gap        +0.000   +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.002   +0.007   +0.009   -0.001   -0.013
+
+  --- R0, house-price real-rate loading -0.1360   (dwellings' largest move in 20 years: -0.112 % at Q13)
+  controls (max abs gap, should be ~0): house-price legs vs AU_DLN_PH 5.7e-16; hat legs vs AU_IH_HAT 9.0e-15; target legs vs AU_IH_TARGET 6.0e-15; dwelling legs vs log AU_IH 2.7e-15
+                                                     Q1       Q2       Q3       Q4       Q5       Q6       Q8      Q10      Q12      Q16      Q20      Q30      Q40
+  policy rate, annual pp                         +0.000   +0.152   +0.254   +0.297   +0.296   +0.268   +0.174   +0.078   +0.002   -0.082   -0.103   -0.070   -0.045
+  quarterly inflation, annual pp                 +1.868   +1.361   +0.731   +0.246   -0.080   -0.276   -0.420   -0.401   -0.329   -0.179   -0.080   -0.006   -0.011
+  inflation the house-price law reads, annual pp   +0.000   +0.000   +0.062   +0.056   +0.030   +0.008   -0.016   -0.019   -0.016   -0.007   -0.003   -0.000   -0.000
+  real rate the law reads, annual pp             +0.000   +0.000   +0.090   +0.198   +0.267   +0.289   +0.240   +0.144   +0.053   -0.061   -0.099   -0.075   -0.046
+  output gap, %                                  +0.002   -0.065   -0.123   -0.155   -0.164   -0.159   -0.137   -0.116   -0.097   -0.066   -0.042   -0.021   -0.028
+  house-price level, simulated                   +0.000   -0.000   -0.003   -0.011   -0.025   -0.042   -0.078   -0.106   -0.120   -0.108   -0.069   +0.020   +0.051
+    leg: output gap                              +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: policy rate                             +0.000   +0.000   -0.005   -0.017   -0.033   -0.051   -0.084   -0.105   -0.109   -0.082   -0.037   +0.041   +0.055
+    leg: expected inflation                      +0.000   +0.000   +0.002   +0.005   +0.008   +0.009   +0.009   +0.006   +0.003   -0.002   -0.003   -0.002   -0.001
+    leg: equilibrium price                       +0.000   +0.000   +0.000   +0.000   -0.000   -0.001   -0.003   -0.009   -0.016   -0.030   -0.038   -0.024   +0.003
+    leg: housing demand gap                      +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.001   +0.003   +0.006   +0.009   +0.005   -0.006
+  dwelling investment, simulated                 +0.000   -0.005   -0.012   -0.019   -0.027   -0.039   -0.069   -0.097   -0.111   -0.093   -0.038   +0.068   +0.077
+    leg: activity and income                     +0.000   -0.014   -0.029   -0.038   -0.041   -0.040   -0.032   -0.023   -0.015   -0.002   +0.006   +0.008   +0.002
+    leg: policy rate (companion)                 +0.000   +0.000   +0.000   -0.003   -0.010   -0.022   -0.052   -0.080   -0.098   -0.098   -0.065   +0.022   +0.053
+    leg: inflation (companion)                   +0.000   +0.000   +0.036   +0.094   +0.151   +0.196   +0.228   +0.201   +0.143   +0.022   -0.051   -0.073   -0.045
+    leg: stock and scale                         +0.000   +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.001   +0.004   +0.007   +0.013   +0.010
+    leg: expectation terms (not split)           +0.000   +0.009   -0.020   -0.070   -0.121   -0.158   -0.177   -0.141   -0.079   +0.031   +0.083   +0.059   +0.018
+    leg: house prices: output gap                +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000   +0.000
+    leg: house prices: policy rate               +0.000   +0.000   +0.000   -0.003   -0.010   -0.019   -0.041   -0.055   -0.058   -0.036   -0.000   +0.044   +0.032
+    leg: house prices: expected inflation        +0.000   +0.000   +0.000   +0.001   +0.003   +0.005   +0.006   +0.004   +0.001   -0.002   -0.003   -0.001   -0.000
+    leg: house prices: equilibrium price         +0.000   +0.000   +0.000   +0.000   +0.000   -0.000   -0.001   -0.003   -0.007   -0.015   -0.018   -0.003   +0.013
+    leg: house prices: housing demand gap        +0.000   +0.000   -0.000   +0.000   +0.000   +0.000   +0.000   +0.001   +0.001   +0.003   +0.004   +0.001   -0.005

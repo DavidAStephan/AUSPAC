@@ -314,11 +314,19 @@ if ~strcmp(getenv('AUSPAC_PH'), 'ported')
     if ~strcmp(getenv('AUSPAC_PHR'), 'ported')
         % ROW CO4/E (programme CO, 2026-11-13, register §1.-1174): the reference's LONG-RUN rate loading at the estimated speed, as the housing-demand loading above
         ph4.r = port_hp.au_alpha_ph_r * ph4_b(3) / port_hp.au_lambda_ph;
+        ph4_rlr = ph4.r; ph4_phr = ~strcmp(getenv('AUSPAC_PHR'), 'longrun');
+        % ⭐ ROW PHR (register 1.-1184; ruling R446, the principal, 2026-11-17: "take -0.47"). The loading is CALIBRATED at -0.47: the largest value the
+        % acceptance test below admits on this sample (the free estimate's 95 % interval reaches about -0.474) and close to the law's estimate to
+        % 2019Q4 (-0.52, t -1.83). Row CO4/E's long-run value (-0.136) gave dwellings -0.35 % per +100 bp against a comparator band of -2.5..-0.64;
+        % refused on battery DWF2's model by wall W3e on the consumption host; landed with programme A3's investment rows (register 1.-1187), with
+        % which every forward wall but the opened price host holds. AUSPAC_PHR=longrun restores row CO4/E's value.
+        if ph4_phr, ph4.r = -0.47; end
         % acceptance test: the free estimate must not reject the rescaled loading it is replaced by (predicted t +0.57 at NTL2); else the loading is not supported
         assert(abs((ph4_b(2) - ph4.r)/ph4_se(2)) < 1.96, 'dwelling REVIEW ROW CO4/E: the free real-rate estimate %.4f rejects the shipped long-run loading %.4f (t %.2f) -- set AUSPAC_PHR=ported and re-rule', ph4_b(2), ph4.r, (ph4_b(2) - ph4.r)/ph4_se(2));
         set_param_value('au_alpha_ph_r', ph4.r);
         ph4_ntxt = 'the two speeds and the housing-demand and real-rate loadings are NO LONGER the reference''s';
         ph4_rtxt = 'CALIBRATED: the reference''s long-run effect at the estimated speed, reference x speed / reference speed (ROW CO4/E, programme CO, register §1.-1174; AUSPAC_PHR=ported keeps the reference value)';
+        if ph4_phr, ph4_rtxt = sprintf('CALIBRATED at -0.47 (ROW PHR, ruled in register 1.-1184, R446; landed in 1.-1187): the largest loading the block''s acceptance test admits, near the estimate to 2019Q4; row CO4/E''s long-run value was %.4f (AUSPAC_PHR=longrun restores it; AUSPAC_PHR=ported keeps the reference value)', ph4_rlr); end
     else
         ph4.tag = 'ESTIMATED speeds, CALIBRATED loadings (rate loading at the reference impact value, AUSPAC_PHR=ported)';
         ph4_rtxt = 'CALIBRATED at the reference impact value (AUSPAC_PHR=ported; not identified)';
