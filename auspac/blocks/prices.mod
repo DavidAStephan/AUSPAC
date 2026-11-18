@@ -480,6 +480,8 @@ au_pc_omega
 au_pc_w_nm
 au_pc_w_nmk
 au_pc_gst
+au_gstpt_sr
+au_gstpt_lr
 au_pc_en
 au_pc_food
 au_b_ecm_pc
@@ -673,6 +675,8 @@ au_pc_omega      = 0.2162;
 au_pc_w_nm   = 0.8484;
 au_pc_w_nmk  = 0.1516;
 au_pc_gst     = 0.05;
+au_gstpt_sr   = 0.417;   // ROW GST (programme A3): impact GST pass-through into the consumption deflator; ESTIMATED in prices.m ROW DF (3a) on the raw rate, this is the placeholder
+au_gstpt_lr   = 1;       // ROW GST: long-run GST pass-through, IMPOSED (the budget books the whole gap on nominal consumption; FR-BDF wp736 eq. 78)
 au_pc_en      = 0.0426;   // R381: ESTIMATED, HFCE IPD history ex-2020-21, t 6.36 (pc_hfce_tier0.m)
 au_pc_food    = 0.0801;   // R381: ESTIMATED, HFCE IPD history ex-2020-21, t 3.27 (pc_hfce_tier0.m)
 au_b_ecm_pc   = 0.03;   // ROW N3.3: = b_ECM_pc, READ by prices.m (PQ1-E)
@@ -1854,10 +1858,10 @@ model;
           + au_pc_alpha*100*diff(log(AU_PQ_NM))
           + au_pc_sm*AU_PI_M
           + (1 - au_pc_rho - au_pc_alpha - au_pc_sm)*(au_piss_au + AU_PITAR_DEV)
-          + au_pc_gst*100*AU_TAU_GST_GAP
+          + au_gstpt_sr*100*(diff(AU_TAU_GST_GAP) - au_pc_rho*diff(AU_TAU_GST_GAP(-1)))   // ROW GST (programme A3): the impact, quasi-differenced on the own lag; was the LEVEL of the gap at the ported au_pc_gst
           + au_b_ecm_pc*( (1 - au_pc_wn - au_pc_wdw - au_pc_wl)*AU_P_QNM_L(-1) + au_pc_wn*(AU_P_QG_L(-1) + AU_P_STAR_L(-1))
                           + au_pc_wdw*(AU_P_QDW_LEVEL(-1) + AU_PTREND_L(-1)) + au_pc_wl*(AU_P_M_L(-1) + AU_P_STAR_L(-1))
-                          - AU_P_C_L(-1) - AU_P_STAR_L(-1) - au_pc_lvl0 )
+                          - AU_P_C_L(-1) - AU_P_STAR_L(-1) - au_pc_lvl0 + au_gstpt_lr*100*AU_TAU_GST_GAP(-1) )   // ROW GST: the tax is in the level the EC closes on
           + au_pc_en*(AU_PI_AU_EN - AU_PIBAR)
           + au_pc_food*(AU_PI_AU_FOOD - AU_PIBAR)
           + res_AU_PI_C;

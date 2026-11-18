@@ -1,0 +1,997 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+apply_live_n_target ROW 12.7: live employment target applied to consumption_joint_pf.mod (au_n_mkt_w 1, au_n_rw -0.0159)
+apply_wage_slack ROW N1.15: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_pf.mod -- AU_PV_U reads a CURRENT LAGGED u-gap; implied direct slack coefficient au_w_kappa*(1-beta_w)/100 with beta_w = 0.98
+apply_tg_income: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_pf.mod -- launch relative price 0.845140 (row 134)
+apply_import_income_gap: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_pf.mod -- import-income gap term; X_AU_RPREF history written to dbase_updated (134 rows, last -0.555131)
+apply_income_ratio_gap ROW NW: res_AU_WEALTH re-computed on history (sd 0.05676; price term on history max |0.00e+00|)
+apply_income_ratio_gap: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_pf.mod
+apply_dwelling_expected_inflation: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_pf.mod -- dwelling real rates on expected inflation (gap form); wedge history written (134 rows, last 0.000000)
+apply_review_rows ROW GM: X_AU_NMSREF history written to dbase_updated (134 rows, last -0.437992)
+apply_review_rows ROW GN: AU_NMK_XS and X_AU_NMKXREF histories written to dbase_updated (last -4.242965)
+apply_review_rows ROW 2.2: reduced form of the live user-cost law 0.0442 (au_rkb_i10y 0.1092588194328766, expected-long-rate weight 0.206162049959); business_inv.m ships 0.0442
+apply_review_rows ROW CO3: companion user-cost persistence +0.8907411806 = the joint's live au_rkb_ar_L1 0.8907411805671234
+apply_review_rows ROW DW: au_w_sav_d = 0.132918 (GOS of dwellings owned by persons over gross disposable income, ABS 5206 A2303373F / A2302939L SA, mean of the last eight quarters)
+apply_review_rows ROW AF1.a: au_ags_cx = 0.512049 computed on the launch quarter 2026Q2 of the history (Check IOA S6 holds the dump quarter 0 to it at 1e-6)
+apply_review_rows ROW CO2: PAC weights d0 0.12000000 d1 0.10351152; coefficients y1 0.03508066 y2 -0.06835659 p1 0.11060753 p2 -0.05164341 (patch_co2.py printed 0.03508066 -0.06835659 0.11060753 -0.05164341 at the record)
+apply_review_rows ROW GA: government consumption over GDP, last quarter 0.2283, last four 0.2291 (au_ga_sh 0.2233)
+apply_review_rows ROW A1: reference history written (household potential over the efficiency-labour trend, last -2.5433)
+apply_review_rows ROW RY: reference history written (royalty base, mining VA over GDP a quarter earlier, last 0.090733)
+apply_review_rows ROW IHK: reference history written (log dwelling stock over the efficiency-labour trend a quarter earlier, last -0.989276)
+apply_review_rows ROW DW: reference histories written (dwelling leg last -4.904601, three-leg disposable income last -0.018432)
+apply_review_rows ROW CW: reference history written (the lagged change of AU_ELS_L, last 0.007162)
+apply_review_rows ROW GK: reference history written (non-market less aggregate potential growth, last 0.001180)
+apply_review_rows ROW UIP: reference history written (the lagged belief US gap, last 0.982580)
+apply_review_rows ROW CT: reference history written (company-tax gap last 0.009536)
+apply_review_rows ROW TR: reference histories written (trading-gain term last 0.000117, resource stabiliser last 0.009806)
+apply_review_rows ROWS 4.1/BW/KD/TB: reference histories written (bulk wedge last -0.1011, capital deepening last -2.4892, trade-balance difference last -0.4268)
+apply_review_rows ROW CO7: X_AU_AGSREF history written (last 0.001323)
+apply_review_rows ROW CO8.E1: owners' histories written (gap object last 3.2932, nominal layer last 2.9530, reference last -0.3402)
+apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last 0.137991)
+apply_review_rows: /Users/davidstephan/Documents/AUSPAC/auspac/model/consumption_joint_pf.mod -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB, KD and CO2, CO7, CO8.E1 applied
+build_joint_pf: consumption_joint_pf.mod written (PF variant, no `stochastic`)
+Note: 1 warning(s) encountered in the preprocessor
+85 exogenous variables are missing in the database...
+These variables can be calibrated by calling calibrateresiduals routine.
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+auspac_baseline rebase: scalars from rebase_calibration.txt (model hash MATCHES)
+auspac_baseline ROW N1.6b res_carry=rebase: window 12 q, uniform target shift = -0.029161 (launch gap removed, +YUP -0.034179), NADD -0.000431
+  AU_HH_COR      D =  -0.0123  mode T  add-factor = -0.012292 on res_AU_HH_OCOR
+  AU_IB_M        D =  -0.3384  mode T  add-factor = -0.338396 on res_AU_IB_M_O
+  AU_IB_NM       D =  +0.1546  mode T  add-factor = +0.154639 on res_AU_IB_NM_O
+  AU_IH          D =  -0.2196  mode T  add-factor = -0.219596 on res_AU_IH_O
+  AU_X_NR        D =  +0.0171  mode T  add-factor = +0.017054 on res_AU_X_NR_O
+  AU_X_AG        D =  +0.1982  mode T  add-factor = +0.198159 on res_AU_X_AG_O
+  AU_M           D =  +0.0622  mode T  add-factor = +0.062168 on res_AU_M_O
+  AU_G           D =  +0.1106  mode T  add-factor = +0.110595 on res_AU_G_O
+  AU_IG          D =  +0.2710  mode H  add-factor = +0.019576 on res_AU_IG
+  AU_P_M_NE_L    G = +45.9356  the non-fuel import-price star rebase (ROW SP.LD2a, launch quarter): add-factor -0.834799 on res_AU_PI_M_NE
+  AU_P_IB_L      G = +33.8984  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor -0.403770 on res_AU_PI_IB
+  AU_P_IH_L      G = -43.1187  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +3.018312 on res_AU_PI_IH
+  AU_P_XRES_L    G = -204.9243  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +15.479504 on res_AU_PI_XRES
+  AU_P_XAG_L     G = -171.4706  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +69.563401 on res_AU_PI_XAG
+  AU_P_XNR_L     G = -402.7611  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +30.144300 on res_AU_PI_XNR
+  AU_P_FOOD_L    G = -18.0703  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor +1.255887 on res_AU_PI_AU_FOOD
+  AU_S_GAP       G = -18.6424  the real exchange rate held, decaying 0.92 (ROW SP.LD5a v2): add-factor at Q1 -4.194545 on res_AU_S_GAP; PPP gap -23.8632, add-factor +0.000000 on res_AU_E_L
+  AU_L_MKT       D_n =  -0.0071  employment-target launch add-factor +0.007119 decaying at 0.900/q on res_AU_L_O (R184; =0 disables)
+auspac_baseline ROW IG3: the mining IO ratio held at its EXACT launch value 0.904249
+auspac_baseline ROW IG2: AU_SD -> 0 on the projection (launch -0.0760 $bn into the market level, AU_QADJ_NM -0.000200) and MUP -0.007457
+auspac_baseline ROW IOC2: AU_SDN_S from sdn_share_path.txt (launch -0.00575)
+auspac_baseline ROW DB5.3: X_AU_RPREF filled from the term-off no-shock path (Q1 -0.526199, Q60 -0.434463)
+auspac_baseline ROW DW1: X_AU_PIWEDGE_L filled from the all-terms-off no-shock path (Q1 0.000000, Q60 0.021236)
+auspac_baseline REVIEW ROW GA: X_AU_GAREF filled from the all-terms-off no-shock path (Q1 0.025036, Q60 -0.007629)
+auspac_baseline REVIEW ROW TB: X_AU_TBNREF filled from the all-terms-off no-shock path (Q1 -2.300810, Q60 -1.287976)
+auspac_baseline ROW CO8.E1: X_AU_OWNREF filled from the all-terms-off no-shock path (Q1 -0.396193, Q60 0.315756)
+auspac_baseline REVIEW ROW KD: X_AU_KDREF filled from the all-terms-off no-shock path (Q1 -2.488938, Q60 -2.475251)
+auspac_baseline ROW A1: X_AU_HYREF filled from the all-terms-off no-shock path (Q1 -2.542685, Q60 -2.512194)
+auspac_baseline ROW TR: X_AU_TGXREF and X_AU_TGRREF filled from the all-terms-off no-shock path (Q1 0.000000 / 0.009241, Q60 0.004032 / 0.008071)
+auspac_baseline ROW RY: X_AU_RYREF filled from the all-terms-off no-shock path (Q1 0.091065, Q60 0.093333)
+auspac_baseline ROW IHK: X_AU_KHREF filled from the all-terms-off no-shock path (Q1 -0.990540, Q60 -1.013106)
+auspac_baseline ROW DW: X_AU_DWHREF and X_AU_YHDREF filled from the all-terms-off no-shock path (Q1 -4.906349 / -0.023912)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q60 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000682, Q60 0.000137)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q60 0.001207)
+auspac_baseline ROW CT: X_AU_CITREF filled from the all-terms-off no-shock path (Q1 0.008964, Q60 0.000233)
+auspac_baseline REVIEW ROW CO7: X_AU_AGSREF filled from the all-terms-off no-shock path (Q1 0.001331, Q60 0.001277)
+auspac_baseline REVIEW ROW GM: X_AU_NMSREF filled from the all-terms-off no-shock path (Q1 -0.437301, Q60 -0.438278)
+Newton failed on iteration i = 2.
+
+Values of the endogenous variables before the nonlinear solver failure
+----------------------------------------------------------------------
+
+VARIABLES                           VALUES
+AU_YHD                            0.000000
+AU_S_AGS                          0.000000
+AU_IV_AGS                         0.000000
+AU_DWH_REAL                      -4.906349
+AU_TGAIN                          0.000000
+AU_HYDEEP                         0.000000
+AU_KDEEP                          0.000000
+AU_OWN_GAP                        3.315275
+AU_OWN_N                          2.919082
+AU_TB_EFF                         2.196653
+AU_PBW_DEV                        0.000000
+AU_YHP                            0.000000
+AU_ABS_L                          0.000000
+AU_NMK_XS                        -4.242452
+AU_ABS                          695.615452
+AU_BLR_HAT                        0.267999
+AU_BS_G_GAP                       0.000000
+AU_BS_I_GAP                      -0.035256
+AU_BS_I_GAP_LAG                  -0.019702
+AU_BS_PI_GAP                     -0.005149
+AU_BS_QM_GAP                      0.009988
+AU_BS_S_GAP                     -14.447877
+AU_BS_S_GAP_LAG                 -18.642422
+AU_BS_U_GAP                       0.287070
+AU_BS_YHAT_DW_GAP                -0.004252
+AU_BS_YHAT_NM                    -0.006655
+AU_BS_YHAT_NMK_GAP               -0.003783
+AU_BS_YHAT_US                     0.732386
+AU_BUF_M                         -0.194728
+AU_B_F                            0.029566
+AU_B_G                            0.022511
+AU_B_G_RES                       -0.001660
+AU_B_H                           -0.038246
+AU_B_N                           -0.000000
+AU_B_ROW                         -0.013831
+AU_CA_GAP                        -0.431576
+AU_CF_IBM_GAP                    -0.168296
+AU_CG_K                          -0.210016
+AU_CN_GAP                         0.000000
+AU_CN_L                           6.662747
+AU_COE                          366.410220
+AU_COE_AG                         7.661960
+AU_COE_M                          6.129171
+AU_COE_MKT                      234.448853
+AU_COE_NMK                      118.170237
+AU_CP_GAP                        -0.124404
+AU_C_RDEV                         0.000000
+AU_C_RENT_K                      75.048455
+AU_D2Y_GAP                       -0.005697
+AU_DEP_INC_GAP                   -0.476250
+AU_DF_G                          -0.002852
+AU_DLN_C                          0.003620
+AU_DLN_G_REP                      0.416700
+AU_DLN_H_STAR                     0.000000
+AU_DLN_IB1                       -0.057028
+AU_DLN_IB_AGG_L1                 -4.216015
+AU_DLN_IB_STAR_BAR                0.000000
+AU_DLN_KAGG                       0.003048
+AU_DLN_KM                        -0.003593
+AU_DLN_KM_L1                     -0.003643
+AU_DLN_KM_L10                    -0.004936
+AU_DLN_KM_L11                    -0.003970
+AU_DLN_KM_L12                    -0.003938
+AU_DLN_KM_L13                    -0.004554
+AU_DLN_KM_L14                    -0.004685
+AU_DLN_KM_L15                    -0.005264
+AU_DLN_KM_L2                     -0.003881
+AU_DLN_KM_L3                     -0.003955
+AU_DLN_KM_L4                     -0.003795
+AU_DLN_KM_L5                     -0.004940
+AU_DLN_KM_L6                     -0.004647
+AU_DLN_KM_L7                     -0.005058
+AU_DLN_KM_L8                     -0.005251
+AU_DLN_KM_L9                     -0.004622
+AU_DLN_L1                         0.004170
+AU_DLN_L2                         0.008273
+AU_DLN_L3                         0.001761
+AU_DLN_LFP_STAR                   0.000000
+AU_DLN_PH                        -0.006788
+AU_DLN_Q_NMK                      0.003623
+AU_DLN_YSTAR_DW_REP              -0.002363
+AU_DPCOM                          0.006615
+AU_DPOP_BAR                      -0.000027
+AU_DSR_GAP                        1.471894
+AU_DWS                            0.000000
+AU_DY_BAR_GAP                     0.000000
+AU_D_IAD_E                        0.068555
+AU_ELS_L                          9.058317
+AU_EN_C                         389.854631
+AU_EN_G                         176.064826
+AU_EN_IB                        109.844619
+AU_EN_IG                         29.873592
+AU_EN_IH                         41.807985
+AU_EN_M                         178.325270
+AU_EN_X                         177.542772
+AU_EN_X_AG                        8.314319
+AU_EN_X_NR                       87.099267
+AU_EN_X_RES                      82.129186
+AU_EPS_NMK                        0.000000
+AU_EPS_Q                          0.000000
+AU_E_L                          -34.535120
+AU_FEER_L                         0.000000
+AU_FWSTOCK_GAP                   -0.027194
+AU_G                            160.348783
+AU_GDPI_N                       752.162909
+AU_GNI_GAP                        0.785902
+AU_GN_L                           6.055922
+AU_GOS_AG                        13.131630
+AU_GOS_DIST                     205.563885
+AU_GOS_M                         61.804266
+AU_GOS_NM                       173.890975
+AU_GOS_NMK                       19.243324
+AU_GOV_DEBT_RES                 -44.563976
+AU_GVAN                         703.257288
+AU_G_DEM_GAP                     42.267214
+AU_G_O                            5.052315
+AU_HD_GAP                         0.010818
+AU_HH_COR                       360.277314
+AU_HH_DIR                       338.611573
+AU_HH_OCOR_L                      5.860545
+AU_HH_TARGET                      5.856354
+AU_HH_YPOT                      675.621047
+AU_HRS_TR_L                       4.912886
+AU_H_GAP                          0.000716
+AU_H_STAR_GAP                     0.000000
+AU_I10Y_GAP                      -0.008512
+AU_IAD                           -0.005203
+AU_IAD_E                         -0.002748
+AU_IAD_E_L                        5.652460
+AU_IAD_L                          5.070669
+AU_IB                           104.875962
+AU_IBAR                           1.082526
+AU_IBAR_US                        0.625000
+AU_IBN_L                          4.919713
+AU_IB_M                          19.831565
+AU_IB_M_O                         2.951613
+AU_IB_NM                         81.851195
+AU_IB_NM_HAT                     -0.001255
+AU_IB_NM_O                        4.304920
+AU_IB_NM_TARGET                   4.303665
+AU_IB_STAR_L                      0.741933
+AU_IG                            27.890215
+AU_IH                            37.926413
+AU_IHN_L                          4.824382
+AU_IH_HAT                         0.010628
+AU_IH_O                           3.565837
+AU_IH_TARGET                      3.576466
+AU_INC_OUT_GAP                    2.628229
+AU_IV_GAP                        -0.001207
+AU_IV_L                          -0.486636
+AU_IV_M                           0.011655
+AU_IV_STOCK                      -0.006724
+AU_I_AU                           1.054604
+AU_I_COE_GAP                     -0.006410
+AU_I_DEP_GAP                     -0.179020
+AU_I_F_GAP                       -0.392388
+AU_I_GAP                         -0.027922
+AU_I_GAP_LAG                     -0.019702
+AU_I_G_GAP                       -0.392388
+AU_I_H_GAP                       -0.392388
+AU_I_LH                           2.034787
+AU_I_N_GAP                       -0.392388
+AU_I_US                           1.284278
+AU_K                           8140.383533
+AU_KB                          4952.846941
+AU_KB_AG                        186.249920
+AU_KB_NM                       3618.609734
+AU_KDW_L                          8.067004
+AU_KH                          3187.536592
+AU_KM_L                           7.045766
+AU_KM_TGAP                       -0.422042
+AU_K_DW_G                        -0.000519
+AU_K_DW_USE                      -0.000679
+AU_K_G_G                          0.004412
+AU_K_G_L                          1.395477
+AU_LEV_NFC_GAP                   -0.012485
+AU_LFP_GAP                        0.003107
+AU_LFP_STAR_GAP                   0.000000
+AU_LSTAR_MKT_L                    7.203900
+AU_L_HAT                          0.003965
+AU_L_MKT                       1352.034043
+AU_L_O                            7.210705
+AU_L_TARGET                       7.214670
+AU_L_TOT                       2018.747967
+AU_M                            167.783590
+AU_MAPI_HAT                      -0.091971
+AU_MAPU_HAT                       0.002695
+AU_MARGIN_NM                      0.000000
+AU_MN_DOM                        12.970601
+AU_MN_L                           5.369827
+AU_M_O                            5.074841
+AU_N                             14.829693
+AU_NAIRU_REP                      4.500000
+AU_NFA_BAR                      118.905544
+AU_NFA_GDP                       98.726788
+AU_NLEAF_AG                      -0.017208
+AU_NLEAF_M                        0.016632
+AU_NLEAF_NMK                      0.019094
+AU_NMKS                           0.000000
+AU_NMK_RESID                      0.000000
+AU_NMK_TREND                      0.000000
+AU_NSTAR_L                        2.693563
+AU_NSTAR_MKT_L                    2.256012
+AU_N_AG                           0.421392
+AU_N_LEVEL                        0.003069
+AU_N_M                            0.227817
+AU_N_MKT                          9.590394
+AU_N_NMK                          4.590090
+AU_PCM_AUD_L                    -33.450286
+AU_PCM_F_L                        1.084834
+AU_PCOM_AUD_BAR                  -0.153499
+AU_PCOM_AUD_EQ                   -0.146884
+AU_PCOM_AUD_L                    -0.336592
+AU_PCOM_BAR                      -1.063855
+AU_PCOM_GAP                       0.006615
+AU_PCOM_L                        -1.057240
+AU_PGDP                           1.070937
+AU_PGVA                           1.071222
+AU_PH_EQ                          0.022527
+AU_PH_GAP                        -0.115774
+AU_PIBAR                          0.693708
+AU_PIBAR_US                       0.500000
+AU_PIQ_PHIL_REP                   0.928340
+AU_PITAR_EFF                      0.000000
+AU_PIW_GAP                        0.054541
+AU_PI_AU                          0.476867
+AU_PI_AU_CORE                     0.520504
+AU_PI_AU_EN                      -0.117473
+AU_PI_AU_FOOD                     0.580364
+AU_PI_AU_NONTRAD                  1.604687
+AU_PI_AU_RENT                     0.379665
+AU_PI_AU_TRAD                    -1.617657
+AU_PI_C                           0.472048
+AU_PI_G                           0.777384
+AU_PI_GAP                        -0.216841
+AU_PI_GAP_TAR                    -0.148133
+AU_PI_IB                          0.537465
+AU_PI_IH                          0.773816
+AU_PI_M                           0.219869
+AU_PI_M_E                         0.621424
+AU_PI_M_NE                        0.185470
+AU_PI_Q_DW                       -0.245335
+AU_PI_Q_M                        -0.023756
+AU_PI_US                          1.146401
+AU_PI_US_GAP                      0.646401
+AU_PI_W_M                         1.071591
+AU_PI_W_NMK                       0.866685
+AU_PI_XAG                         1.945731
+AU_PI_XNR                         0.371004
+AU_PI_XRES                        3.117855
+AU_POT_TREND                      0.736396
+AU_PQ                           148.014150
+AU_PQ_HAT                         0.286235
+AU_PQ_NM                        107.042151
+AU_PQ_NM_CYC                     -5.425252
+AU_PQ_O                           4.689998
+AU_PQ_TARGET                      4.692860
+AU_PROD_LAB                       6.364754
+AU_PROD_TR                        3.875816
+AU_PROPN                         85.580021
+AU_PROP_HR                       79.087274
+AU_PROP_H_REAL_GAP               -0.011448
+AU_PTREND_L                      83.750000
+AU_PV_I                           0.008817
+AU_PV_I_UIP                      -0.157788
+AU_PV_U                           0.000052
+AU_PV_YH                         -0.001615
+AU_P_BULK_XD_L                  455.823891
+AU_P_COM_XD_L                   465.932465
+AU_P_C_L                         77.587285
+AU_P_EN_L                       119.863423
+AU_P_EN_STAR_L                  111.544898
+AU_P_FARM_XD_L                  474.919690
+AU_P_FOOD_L                      95.593006
+AU_P_FOOD_STAR_L                 78.324748
+AU_P_FUEL_AUD_L                  71.319187
+AU_P_FUEL_USD_L                 105.731696
+AU_P_IB_L                        26.693515
+AU_P_IB_STAR_L                   61.062483
+AU_P_IH_L                       118.873372
+AU_P_IH_STAR_L                   76.319752
+AU_P_M_E_L                      169.189490
+AU_P_M_E_STAR_L                 139.720300
+AU_P_M_L                         24.715229
+AU_P_M_NE_L                      15.682057
+AU_P_M_NE_STAR_L                 62.630729
+AU_P_OIL_AUD_L                   48.791768
+AU_P_OIL_USD_L                   83.204277
+AU_P_PCM_XD_L                    50.299714
+AU_P_QDW_LEVEL                   41.024202
+AU_P_QG_L                        97.857047
+AU_P_QM_L                        64.321254
+AU_P_QNM_L                       78.324748
+AU_P_STAR_L                       1.044649
+AU_P_XAG_L                      461.839405
+AU_P_XAG_STAR_L                 289.499371
+AU_P_XNR_L                      565.526291
+AU_P_XNR_STAR_L                 163.674481
+AU_P_XRES_L                     625.232943
+AU_P_XRES_STAR_L                418.873686
+AU_P_X_L                         94.402418
+AU_QM_GAP                         0.011309
+AU_QNM_ABS                        0.512372
+AU_QNM_CYC                        0.490730
+AU_QN_GC_TARGET                   6.616119
+AU_QN_G_L                         0.019188
+AU_QN_G_TARGET                    2.789904
+AU_QN_NMK_L                       6.010364
+AU_QN_NM_L                        6.549936
+AU_Q_AG                          15.592697
+AU_Q_DIV_L                        0.975133
+AU_Q_DW                          60.620980
+AU_Q_GAP                          0.037829
+AU_Q_M                           74.187023
+AU_Q_NM                         381.437496
+AU_Q_NMK                        124.661883
+AU_Q_NMK_DEM_L                    0.894766
+AU_Q_NMK_L                        6.098593
+AU_Q_NM_DEM_L                     3.727593
+AU_Q_WEDGE                       45.001953
+AU_RER_PQ_EQ                     -0.280250
+AU_RER_PQ_GAP                    -0.280250
+AU_REV_RES_GAP                    0.736085
+AU_RKB_GAP                       -0.074854
+AU_RPM_E_GAP                      0.919094
+AU_RPM_NE_GAP                    -0.615980
+AU_RP_K                         -50.525864
+AU_RW_L                           0.016775
+AU_SD_GDP                         0.000000
+AU_SD_N                          -0.898188
+AU_SHE_C                          0.518931
+AU_SHE_G                          0.234358
+AU_SHE_IB                         0.146213
+AU_SHE_IG                         0.039764
+AU_SHE_IH                         0.055650
+AU_SHE_M                          0.237367
+AU_SHE_REST                       0.006125
+AU_SHE_X                          0.236325
+AU_SH_AG                          0.029568
+AU_SH_DIST                        0.457303
+AU_SH_DW                          0.097798
+AU_SH_M                           0.096598
+AU_SH_NM                          0.580641
+AU_SH_NMK                         0.195396
+AU_S_BAR                         -3.833424
+AU_S_BBB_GAP                      0.000527
+AU_S_COE_GAP                      0.000000
+AU_S_GAP                        -18.970851
+AU_S_GAP_LAG                    -18.642422
+AU_S_H_GAP                       -0.050369
+AU_S_LB_GAP                       0.000459
+AU_TAU_CIT_GAP                    0.008964
+AU_TAU_F_GAP                      0.000000
+AU_TAU_GST_GAP                    0.001275
+AU_TAU_G_GAP                     -0.000290
+AU_TAU_G_RES                      0.009241
+AU_TAU_N_GAP                      0.000000
+AU_TAU_PAYG_GAP                   0.018695
+AU_TAU_STAMP_GAP                  0.000309
+AU_TBN_GDP                       -0.104157
+AU_TB_GAP                         2.196653
+AU_TILT_CST                      -0.004439
+AU_TILT_GDS                      -0.006449
+AU_TILT_SVC                      -0.033402
+AU_TLS                           45.001953
+AU_TLS_N                         48.905621
+AU_TO_GAP                        -0.045825
+AU_TP_GAP                        -0.017329
+AU_TR_H_FISC                     -0.174679
+AU_TR_H_REAL_GAP                 -0.080832
+AU_U                              4.040977
+AU_UBAR_EFF                       4.186262
+AU_UC_TREND                      -0.005461
+AU_USTAR_GAP                      0.000000
+AU_USTP_GAP                      -0.057762
+AU_U_GAP                         -0.145284
+AU_VA_DIST                      449.513448
+AU_VN_AG                         20.793589
+AU_VN_DW                         68.776873
+AU_VN_M                          67.933437
+AU_VN_NM                        408.339828
+AU_VN_NMK                       137.413560
+AU_VN_NM_H                      408.339828
+AU_W                             27.087140
+AU_WB_L                           0.003397
+AU_WDR_CAP                       -0.140256
+AU_WDR_DD                        -0.138907
+AU_WEALTH_GAP                    -0.063796
+AU_WT_H_REAL_GAP                 -0.006578
+AU_W_F_GAP                        0.706769
+AU_W_G_GAP                        0.049717
+AU_W_G_RES                        0.021299
+AU_W_H_GAP                       -0.781685
+AU_W_N_GAP                        0.000000
+AU_W_O                            3.285845
+AU_X                            173.670170
+AU_XDD                           -0.000142
+AU_XN_L                           6.101182
+AU_X_AG                           8.119827
+AU_X_AG_GAP                       0.113944
+AU_X_AG_O                         2.208253
+AU_X_AG_USE                      -0.011270
+AU_X_GAP                         -0.002455
+AU_X_NR                          71.289712
+AU_X_NR_GAP                      -0.015735
+AU_X_NR_O                         4.251018
+AU_X_O                            5.154702
+AU_X_RES                         94.260631
+AU_X_RES_GAP                     -0.003113
+AU_X_RES_O                        4.542951
+AU_X_RES_USE                     -0.004803
+AU_YEN                          751.264720
+AU_YER                          701.502033
+AU_YF_F                           2.746714
+AU_YF_G                           0.353149
+AU_YF_H                          -3.100153
+AU_YF_N                          -0.000000
+AU_YHAT_AG_GAP                   -0.003457
+AU_YHAT_CST_REP                  -0.005152
+AU_YHAT_DOM                      -0.001619
+AU_YHAT_DW_GAP                   -0.004659
+AU_YHAT_GDS_REP                  -0.007212
+AU_YHAT_NM                       -0.004538
+AU_YHAT_NMK_DEM                   0.016314
+AU_YHAT_NMK_GAP                   0.000372
+AU_YHAT_NM_DEM                   -0.005493
+AU_YHAT_NONFARM                  -0.016082
+AU_YHAT_SAT_SUM_REP              -0.044290
+AU_YHAT_SVC_REP                  -0.037420
+AU_YHAT_US                        0.659017
+AU_YH_DIS_REP                    -0.023912
+AU_YH_INC_AGG                     0.006556
+AU_YH_RATIO                      -0.000000
+AU_YPH_L                         -1.057009
+AU_YSTAR_L                        6.569379
+AU_YSTAR_NMK_G                    0.006527
+AU_Y_GAP                         -0.016155
+pac_expectation_pac_mining        0.004655
+pe_i_gap                         -0.000981
+pe_ibhat                         -0.000683
+pe_ibnm_o                         0.004339
+pe_ih_hat                        -0.000798
+pe_ih_o                           0.004579
+pe_l_hat                         -0.001170
+pe_l_o                            0.002099
+pe_ocor                           0.005895
+pe_pi_gap                         0.015436
+pe_pq_hat                        -0.005720
+pe_pq_o                           0.002377
+pe_yh                             0.000073
+
+Values of the exogenous variables before the nonlinear solver failure
+---------------------------------------------------------------------
+
+VARIABLES                    VALUES
+X_AU_AGSREF                0.001327
+X_AU_BSYUSREF              0.732386
+X_AU_GKREF                 0.000579
+X_AU_DELSREF               0.005537
+X_AU_DWHREF               -4.908266
+X_AU_YHDREF               -0.021531
+X_AU_KHREF                -0.991313
+X_AU_RYREF                 0.090425
+X_AU_CITREF                0.008426
+X_AU_TGRREF                0.008734
+X_AU_TGXREF                0.000026
+X_AU_HYREF                -2.542185
+X_AU_KDREF                -2.488766
+X_AU_OWNREF               -0.357554
+X_AU_TBNREF               -2.024838
+X_AU_PBWREF               -0.101086
+X_AU_PIWEDGE              -0.184470
+X_AU_YHPREF                0.000000
+X_AU_GAREF                 0.023033
+X_AU_NMKXREF              -4.242452
+X_AU_NMSREF               -0.437550
+X_AU_PIWEDGE_L            -0.211692
+X_AU_YHREF                -0.021531
+X_AU_PCREF                -0.704348
+X_AU_RPREF                -0.528721
+AU_EFF_L                   1.453619
+AU_ELSQ_BAR                9.052780
+AU_ESH_AG                  0.671259
+AU_ESH_M                   0.993235
+AU_ESH_MKT                 0.902503
+AU_ESH_NMK                 0.950438
+AU_G_GAP                   0.109883
+AU_G_IAD                   0.005537
+AU_G_QNM                   0.553681
+AU_G_WORLD                 0.553681
+AU_HMKT_REL_L              0.035002
+AU_IB_AG                   3.210931
+AU_IV_FARM                 0.594980
+AU_LSUP_L                  7.652999
+AU_NADJ_AG                 1.560670
+AU_NADJ_M                  1.878805
+AU_NADJ_NMK                1.093357
+AU_NSUP_L                  2.740114
+AU_PADJ_AG              -318.732054
+AU_PADJ_C                -70.741946
+AU_PADJ_DW              -112.151552
+AU_PADJ_G                -89.551604
+AU_PADJ_IB               -23.109317
+AU_PADJ_IG               -92.031802
+AU_PADJ_IH              -110.174064
+AU_PADJ_IMP              -19.666454
+AU_PADJ_M               -156.877342
+AU_PADJ_NM               -71.509474
+AU_PADJ_NMK              -89.162703
+AU_PADJ_X                -93.241705
+AU_PADJ_XAG             -460.517019
+AU_PADJ_XNR             -546.541296
+AU_PADJ_XRES            -640.054610
+AU_PBULK_W                -0.101086
+AU_PITAR_DEV               0.000000
+AU_POP_L                   3.147205
+AU_PROPADJ                -1.650447
+AU_P_FARM_USD_L          -96.736814
+AU_QADJ_AG                -6.308057
+AU_QADJ_DW                -3.952940
+AU_QADJ_M                 -0.636850
+AU_QADJ_NM                -0.596567
+AU_QADJ_NMK               -1.272988
+AU_QM_TREND                0.011074
+AU_REST_DEM                4.809958
+AU_SD                      0.000000
+AU_SDN_S                   0.000132
+AU_S_BAR_REF              -3.833424
+AU_UBAR                    4.186262
+AU_WDR_DD_BAR             -0.138907
+AU_WDR_L                   1.695361
+AU_XNR_TR                  1.250000
+AU_XR_M                    0.904249
+AU_XR_TLS                  1.004153
+AU_XUSD_W                  0.948691
+res_AU_ABS                 0.000000
+res_AU_BLR                 0.000000
+res_AU_B_G                 0.000000
+res_AU_CN                  0.000000
+res_AU_COE                 0.000000
+res_AU_D2Y                 0.000000
+res_AU_DEP_INC             0.000000
+res_AU_DLN_KM              0.000000
+res_AU_DLN_PH              0.000000
+res_AU_DSR                 0.000000
+res_AU_DWS                 0.000000
+res_AU_DY_BAR              0.000000
+res_AU_EPS_Q               0.000000
+res_AU_E_L                 0.000000
+res_AU_FW                  0.000000
+res_AU_G                   0.000000
+res_AU_G_O                 0.110595
+res_AU_HD_GAP              0.000000
+res_AU_HH_COR              0.000000
+res_AU_HH_DIR              0.000000
+res_AU_HH_OCOR            -0.012292
+res_AU_H_GAP               0.000000
+res_AU_H_STAR_GAP          0.000000
+res_AU_I10Y                0.000000
+res_AU_IAD_E_L             0.000000
+res_AU_IAD_L               0.000000
+res_AU_IBAR                0.000000
+res_AU_IBAR_US             0.000000
+res_AU_IB_M                0.000000
+res_AU_IB_M_O             -0.338396
+res_AU_IB_NM               0.000000
+res_AU_IB_NM_O             0.154639
+res_AU_IG                  0.019576
+res_AU_IH                  0.000000
+res_AU_IH_O               -0.219596
+res_AU_INC_OUT_GAP         0.000000
+res_AU_IV_STOCK            0.000000
+res_AU_I_DEP               0.000000
+res_AU_I_GAP               0.000000
+res_AU_I_LH                0.000000
+res_AU_I_US                0.000000
+res_AU_KB                  0.000000
+res_AU_KB_AG               0.000000
+res_AU_KB_NM               0.000000
+res_AU_KH                  0.000000
+res_AU_LEV                 0.000000
+res_AU_LFP_GAP             0.000000
+res_AU_LFP_STAR            0.000000
+res_AU_L_MKT               0.000000
+res_AU_L_O                 0.005335
+res_AU_M                   0.000000
+res_AU_MAPI                0.000000
+res_AU_MAPU                0.000000
+res_AU_M_O                 0.062168
+res_AU_NFA_BAR             0.000000
+res_AU_NFA_GDP             0.000000
+res_AU_NMKS                0.000000
+res_AU_NMK_RESID           0.000000
+res_AU_NMK_TREND           0.000000
+res_AU_PCM_F_L             0.000000
+res_AU_PCOM                0.000000
+res_AU_PCOM_BAR            0.000000
+res_AU_PCOM_STEP           0.000000
+res_AU_PIBAR               0.000000
+res_AU_PIBAR_US            0.000000
+res_AU_PIW_GAP             0.000000
+res_AU_PI_AU_CORE          0.000000
+res_AU_PI_AU_EN            0.000000
+res_AU_PI_AU_FOOD          1.255887
+res_AU_PI_AU_RENT          0.000000
+res_AU_PI_C                0.000000
+res_AU_PI_G                0.000000
+res_AU_PI_GAP              0.000000
+res_AU_PI_IB              -0.403770
+res_AU_PI_IH               3.018312
+res_AU_PI_M_E              0.000000
+res_AU_PI_M_NE            -0.834799
+res_AU_PI_Q_DW             0.000000
+res_AU_PI_Q_M              0.000000
+res_AU_PI_US_GAP           0.000000
+res_AU_PI_W_M              0.000000
+res_AU_PI_W_NMK            0.000000
+res_AU_PI_XAG             69.563401
+res_AU_PI_XNR             30.144300
+res_AU_PI_XRES            15.479504
+res_AU_PQ_C                0.000000
+res_AU_PQ_NM               0.000000
+res_AU_PQ_O                0.000000
+res_AU_PROP_H              0.000000
+res_AU_P_FUEL_USD_L        0.000000
+res_AU_P_OIL_USD_L         0.000000
+res_AU_QM_GAP              0.000000
+res_AU_RKB_GAP             0.000000
+res_AU_S_BBB               0.000000
+res_AU_S_COE               0.000000
+res_AU_S_GAP              -3.858981
+res_AU_S_LB                0.000000
+res_AU_TAU_G               0.000000
+res_AU_TAU_STAMP_GAP       0.000000
+res_AU_TB_GAP              0.000000
+res_AU_TO                  0.000000
+res_AU_TP                  0.000000
+res_AU_TR_H                0.000000
+res_AU_UC_TREND            0.000000
+res_AU_USTAR               0.000000
+res_AU_USTP_GAP            0.000000
+res_AU_U_GAP               0.000000
+res_AU_W                   0.000000
+res_AU_WEALTH              0.000000
+res_AU_WT_H                0.000000
+res_AU_W_G                 0.000000
+res_AU_W_O                 0.000000
+res_AU_X_AG                0.000000
+res_AU_X_AG_O              0.198159
+res_AU_X_NR                0.000000
+res_AU_X_NR_O              0.017054
+res_AU_X_RES               0.000000
+res_AU_YER                 0.000000
+res_AU_YHAT_AG_GAP         0.000000
+res_AU_YHAT_DW_GAP         0.000000
+res_AU_YHAT_NMK_GAP        0.000000
+res_AU_YHAT_US             0.000000
+res_AU_YH_RATIO            0.000000
+res_AU_YSTAR_NMK_G         0.000000
+res_AU_Y_GAP               0.000000
+res_b_dpopbar              0.000000
+res_b_ibhat                0.000000
+res_b_ihhat                0.000000
+res_b_lhat                 0.000000
+res_b_pqhat                0.000000
+res_bs_g_gap               0.000000
+res_bs_i_gap               0.000000
+res_bs_i_gap_lag           0.000000
+res_bs_pi_gap              0.000000
+res_bs_qm_gap              0.000000
+res_bs_s_gap               0.000000
+res_bs_s_gap_lag           0.000000
+res_bs_u_gap               0.000000
+res_bs_yhat_dw_gap         0.000000
+res_bs_yhat_nm             0.000000
+res_bs_yhat_nmk_gap        0.000000
+res_bs_yhat_us             0.000000
+res_c_taupayg              0.000000
+res_fisc_taucit            0.000000
+res_pq_taugst              0.000000
+
+
+AUSPAC_SIMUL_BW: solve_algo 2 (fallback after  solve_algo 4: AUSPAC NEWTON FAILURE: Nonlinear solver routine failed with errorcode=4 in period 119. | largest residuals at the Newton starting guess (y = the previous quarter): AU_KB_NM -33.4, AU_KH -15, AU_BS_S_GAP_LAG -4.19, AU_BS_S_GAP -3.25, AU_P_XRES_L -3.05, AU_NFA_GDP 2.9, AU_PI_XRES 2.19, AU_NFA_BAR 2.17)
+Note: 1 warning(s) encountered in the preprocessor
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=4 in period 3
+
+Entering the homotopy method iterations...
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=2 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+5 	 | 0.06250 	 | failed 	 | 3.197730e+04 	 | 0.5
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+5 	 | 0.06250 	 | failed 	 | 3.197730e+04 	 | 0.5
+6 	 | 0.03125 	 | failed 	 | 3.907542e+04 	 | 0.4
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+5 	 | 0.06250 	 | failed 	 | 3.197730e+04 	 | 0.5
+6 	 | 0.03125 	 | failed 	 | 3.907542e+04 	 | 0.4
+7 	 | 0.01562 	 | failed 	 | 4.319374e+04 	 | 0.3
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+5 	 | 0.06250 	 | failed 	 | 3.197730e+04 	 | 0.5
+6 	 | 0.03125 	 | failed 	 | 3.907542e+04 	 | 0.4
+7 	 | 0.01562 	 | failed 	 | 4.319374e+04 	 | 0.3
+8 	 | 0.00781 	 | failed 	 | 4.541259e+04 	 | 0.3
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+5 	 | 0.06250 	 | failed 	 | 3.197730e+04 	 | 0.5
+6 	 | 0.03125 	 | failed 	 | 3.907542e+04 	 | 0.4
+7 	 | 0.01562 	 | failed 	 | 4.319374e+04 	 | 0.3
+8 	 | 0.00781 	 | failed 	 | 4.541259e+04 	 | 0.3
+9 	 | 0.00391 	 | failed 	 | 4.656433e+04 	 | 0.3
+sim1_purely_backward: Nonlinear solver routine failed with errorcode=0 in period 2
+
+Iter. 	 | Share 	 | Status 	 | Max. residual	 | Duration (sec)
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+1 	 | 1.00000 	 | failed 	 | 6.839711e+01 	 | 12.2
+2 	 | 0.50000 	 | failed 	 | 1.869486e+03 	 | 2.4
+3 	 | 0.25000 	 | failed 	 | 9.574891e+03 	 | 1.0
+4 	 | 0.12500 	 | failed 	 | 2.140811e+04 	 | 0.5
+5 	 | 0.06250 	 | failed 	 | 3.197730e+04 	 | 0.5
+6 	 | 0.03125 	 | failed 	 | 3.907542e+04 	 | 0.4
+7 	 | 0.01562 	 | failed 	 | 4.319374e+04 	 | 0.3
+8 	 | 0.00781 	 | failed 	 | 4.541259e+04 	 | 0.3
+9 	 | 0.00391 	 | failed 	 | 4.656433e+04 	 | 0.3
+10 	 | 0.00195 	 | failed 	 | 4.715109e+04 	 | 0.3
+
+Failed to solve perfect foresight model
+
+
+Perfect foresight solution found.
+
+pf_phase0_probe: report written to /Users/davidstephan/Documents/AUSPAC/auspac/probes/pf_phase0_report.txt
+
+AUSPAC PF PHASE-0 PROBE — can AUSPAC be solved by perfect foresight? (§1.-80)
+run stamp: 2026-11-18 07:26:43
+
+LEG 1 the PF variant is the SAME MODEL, differing only in the option line:
+      same line count true; differing lines: 1
+      backward line 1 : // --+ options: stochastic,json=compute +--
+      PF       line 1 : // --+ options: json=compute +--
+      ⚠ that one directive is the whole point: §1.-66 recorded `options: stochastic`
+      on line 1 as production's "unknown-#1 blocker" for PFMODE, and AUSPAC's
+      joint model has carried it since §1.-70.
+LEG 1 : true
+
+LEG 2 backward baseline: 549 endogenous, 225 exogenous, maximum_lag 1, maximum_lead 0
+      horizon 60 quarters from 2026Q3
+      ⚠ maximum_lead = 0 IS WHAT MAKES THIS PROBE DECISIVE: with no leads the
+      stacked PF system is block lower-triangular, so its solution is unique and
+      must EQUAL the backward recursion. Any disagreement is a harness defect.
+
+      initial conditions: 549 of 549 endogenous from the inverted history (ALL of
+      them, auxiliaries included — see the code note)
+      comparison set: 450 of 549; simul_backward_model does not return the 99
+      AUX_* auxiliaries, which are deterministic functions of the rest
+
+LEG 3 perfect_foresight_setup/solver on AUSPAC, 60 quarters:
+      initial guess: FLAT at the launch value (deliberately bad — see the header)
+      converged = true   wall = 19.5 s
+      solve_algo 2 (fallback after the default solve_algo 4 did not converge; ROW SB)
+
+LEG 4 THE WALL — PF must reproduce the backward recursion (no leads => same system):
+      all finite = true
+      worst ABSOLUTE |PF - backward| = 0.000e+00 on AU_YHD (wall 1e-6, i.e. 1e3 x the
+        pinned dynatol.f — a solution error is not a residual error)
+      worst RELATIVE |PF - backward| = 0.000e+00 on AU_YHD (DISCLOSED, not walled: the
+        AUSPAC's endogenous span 1e5 down to ~1e-4 in one vector)
+LEG 4 : true
+      the FLAT initial guess was 1.623e+06 away from the answer in the same relative
+      units, i.e. 2e+14 times the wall — the solver did real work : true
+
+WHAT THIS DOES AND DOES NOT ESTABLISH:
+  ESTABLISHES: the PF harness works on AUSPAC — initial conditions, exogenous
+  injection, the 1e5 levels scale and the solver settings — validated against an
+  answer that was already known. And it establishes it WITHOUT a steady state,
+  which is the thing production's PFMODE relies on and AUSPAC cannot supply.
+  DOES NOT ESTABLISH: anything about MCE. maximum_lead is 0, so no expectation
+  in this model is forward-looking; this is a solver-equivalence result, not an
+  economics result. Scoping §6.2/§6.3 need the m=1 forward recursion, which adds
+  one lead per PAC block and with it a TERMINAL CONDITION AUSPAC has no steady
+  state to supply. Production's own answer to that is gate G3 — horizon
+  insensitivity (T400 vs T600) — and it ports directly.
+
+PF PHASE-0 PROBE: PASS — AUSPAC solves under perfect foresight
+
+--------------------------------------------------------------------------------
+          Segmentation violation detected at 2026-11-18 07:27:24 +1100
+--------------------------------------------------------------------------------
+
+Configuration:
+  Crash Decoding           : Disabled - No sandbox or build area path
+  Crash Mode               : continue (default)
+  Default Encoding         : UTF-8
+  Deployed                 : false
+  Graphics Driver          : Uninitialized hardware 
+  Java Version             : Java 11.0.31+11-LTS with Amazon.com Inc. OpenJDK 64-Bit Server VM mixed mode
+  MATLAB Architecture      : maca64
+  MATLAB Entitlement ID    : 13890454
+  MATLAB Root              : /Applications/MATLAB_R2026a.app
+  MATLAB Version           : 26.1.0.3251617 (R2026a) Update 2
+  OpenGL                   : hardware
+  Operating System         : Mac OS Version 26.6.2 (Build 25G83)
+  Process ID               : 58179
+  Processor ID             : ABI64 ARM ARM64E
+  Session Key              : 9mfemdg108w8rped672row8r2
+  Window System            : Quartz
+
+Fault Count: 1
+
+
+Abnormal termination:
+Segmentation violation
+
+Current Thread: 'MCR 0 interpreter thread' id 0x16db3f000
+
+Register State (from fault):
+   X0 = 0000000740406440   X1 = ffffffffb0000000
+   X2 = 0000000000000060   X3 = fffff0007fc00000
+   X4 = 000000016db3ee10   X5 = 000000016db3ee6f
+   X6 = 0000000000000000   X7 = 0000000000004d00
+   X8 = 000000037ba83e40   X9 = fffffffc8457c1bf
+  X10 = 0000000000000000  X11 = 0000000000000000
+  X12 = 0a0db06d1006c93b  X13 = 0a0da06c9006c360
+  X14 = 000000000006c800  X15 = 0000000000000011
+  X16 = 952d00074162d3b0  X17 = 00000000da06cb60
+  X18 = 0000000000000000  X19 = 000000016db3f000
+  X20 = 0000000000000000  X21 = 000000016db3f8e0
+  X22 = 00000001f0024030  X23 = 000000016db3f4c8
+  X24 = 000000016db3f130  X25 = 00000001f001c000
+  X26 = 0000000000000061  X27 = 0000000000000000
+  X28 = 0000000000000000
+
+   FP = 000000016db3ef90   LR = 00000001835cd67c
+   SP = 000000016db3ef40   PC = 000000037ba83e40
+
+ CPSR = 80000800
+
+
+Stack Trace (from fault):
+[  0] 0x00000001043465f8 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00009720 _ZN10foundation4core4diag15stacktrace_base7captureERKNS1_14thread_contextEm+00000064
+[  1] 0x0000000104349850 /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00022608 _ZN10foundation4core4test17terminate_handledERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE+00002216
+[  2] 0x0000000104348c8c /Applications/MATLAB_R2026a.app/bin/maca64/libmwfl.dylib+00019596 _ZN10foundation4core4diag13terminate_logEPKcPK17__darwin_ucontext+00000140
+[  3] 0x0000000115b66208 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00565768 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00012072
+[  4] 0x0000000115b64044 /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00557124 _Z19mnPrintErrorMessageRKNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+00003428
+[  5] 0x0000000115b615bc /Applications/MATLAB_R2026a.app/bin/maca64/libmwmcr.dylib+00546236 mnFatalSignalHandler+00000136
+[  6] 0x00000001835d9744           /usr/lib/system/libsystem_platform.dylib+00014148 _sigtramp+00000056
+[  7] 0x00000001835cd67c            /usr/lib/system/libsystem_pthread.dylib+00018044 _pthread_tsd_cleanup+00000488
+[  8] 0x00000001835d0334            /usr/lib/system/libsystem_pthread.dylib+00029492 _pthread_exit+00000084
+[  9] 0x00000001835cfc64            /usr/lib/system/libsystem_pthread.dylib+00027748 _pthread_start+00000148
+[ 10] 0x00000001835cac1c            /usr/lib/system/libsystem_pthread.dylib+00007196 thread_start+00000008
+
+** This crash report has been saved to disk as /Users/davidstephan/matlab_crash_dump.58179-1 **
+
+
+
+MATLAB is exiting because of fatal error

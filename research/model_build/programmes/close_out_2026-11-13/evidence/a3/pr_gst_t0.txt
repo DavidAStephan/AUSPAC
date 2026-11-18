@@ -1,0 +1,29 @@
+pr_gst_t0   run 17-Nov-2026 22:18:30
+model_facts --stamp (status 0): <!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+au_pc_lvl0: rebuilt -2.390141789277, joint -2.390141789277
+the GST gap in the dbase = data/tax_rates_q.csv gst_gap: max |diff| 0.00e+00 over 134 quarters (the within-regime gap; the 2000Q3 step is NOT in it)
+around the GST: rate [0.04131 0.05791 0.06914 0.06861] | AU_PI_C [0.898 2.3 0.349 0.867] (2000Q2..2001Q1)
+CONTROL C-R (n 130): [0.147503348 0.2953908405 0.02104385913 0.04298922057 0.08742386525 0.05790347203]
+                joint [0.147503348 0.2953908405 0.02104385913 0.04298922057 0.08742386525 0.05790347203]
+
+=== A  record form, GST level loading free
+  primary 1994Q1 on (df_t)   n 130 | ecm 0.0564 (t 4.86) | GST level loading +0.0160 (t +0.15; ported 0.05) -> implied long run 0.283 (se 1.891) | sd 0.2368
+  without 2020Q1-2021Q4      n 122 | ecm 0.0567 (t 4.85) | GST level loading +0.0060 (t +0.05; ported 0.05) -> implied long run 0.106 (se 2.272) | sd 0.2380
+
+=== B  level in the EC on the GAP, quasi-differenced impact
+  primary 1994Q1 on (df_t)   n 130 | ecm 0.0568 (t 5.03; record 0.0579) | level +0.05045 (t +0.56) -> theta 0.888 (se 1.582; t vs 1 -0.07) | impact s -0.174 (t -0.66; t vs 1 -4.44) | rho 0.170 sd 0.2344
+  without 2020Q1-2021Q4      n 122 | ecm 0.0569 (t 4.97; record 0.0579) | level +0.05386 (t +0.52) -> theta 0.946 (se 1.762; t vs 1 -0.03) | impact s -0.230 (t -0.78; t vs 1 -4.17) | rho 0.187 sd 0.2345
+
+=== C  level in the EC on the RAW rate, quasi-differenced impact
+  primary 1994Q1 on (df_t)   n 130 | ecm 0.0652 (t 4.58; record 0.0579) | level +0.05039 (t +2.31) -> theta 0.773 (se 0.289; t vs 1 -0.79) | impact s +0.417 (t +3.74; t vs 1 -5.24) | rho 0.095 sd 0.2220
+  without 2020Q1-2021Q4      n 122 | ecm 0.0714 (t 4.77; record 0.0579) | level +0.06535 (t +2.67) -> theta 0.916 (se 0.295; t vs 1 -0.29) | impact s +0.495 (t +5.71; t vs 1 -5.82) | rho 0.066 sd 0.2188
+
+=== C2 as C, impact on the two-quarter change, level a quarter ahead
+  primary 1994Q1 on (df_t)   n 129 | ecm 0.0651 (t 4.59; record 0.0579) | level +0.05807 (t +2.54) -> theta 0.891 (se 0.282; t vs 1 -0.39) | impact s +0.227 (t +3.32; t vs 1 -11.32) | rho 0.107 sd 0.2233
+  without 2020Q1-2021Q4      n 121 | ecm 0.0720 (t 4.85; record 0.0579) | level +0.07623 (t +3.09) -> theta 1.059 (se 0.274; t vs 1 +0.22) | impact s +0.285 (t +6.96; t vs 1 -17.46) | rho 0.076 sd 0.2179
+
+VERDICT (rule fixed in the header):
+  G1 the long run is IMPOSED at 1 (theta 0.773, se 0.289, t vs 1 -0.79)
+  G2 the impact is ESTIMATED: pr_gst_sr = 0.417 (t 3.74); the timing-robust bracket (C2) 0.227 (t 3.32)
+  G3 the EC speed is the record's within 2 s.e. (0.0652 against 0.0579)
+PR GST T0: DONE

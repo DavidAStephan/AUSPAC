@@ -2401,15 +2401,37 @@ df_kc = find(isfinite(df_cg0), 1, 'last'); df_set('au_pc_lvl0', df_cg0(df_kc)); 
 df_gap = df_L(df_cg0 - pval('au_pc_lvl0'));
 df_en = df_g('AU_PI_AU_EN') - df_bq; df_fd = df_g('AU_PI_AU_FOOD') - df_bq; df_gst = df_g('AU_TAU_GST_GAP');   % ROW FC3: a FRACTION; the law reads au_pc_gst*100*df_gst, and so does the imposed offset below and the fitted value
 df_y = df_g('AU_PI_C');
-st = df_ols(df_y - df_T - pval('au_pc_gst')*100*df_gst, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_en, df_fd, df_gap, df_one], ...
-    {'rho', 'alpha', 'sm', 'en', 'food', 'ecm', 'const'}, df_t);
+% ⭐ ROW GST (programme A3, audit 3 finding 12): the tax gap is in the LEVEL the error correction closes on at the long-run pass-through
+% au_gstpt_lr (IMPOSED 1) and its CHANGE enters at the impact pass-through au_gstpt_sr, quasi-differenced on the law's own lag. The impact is
+% estimated on the RAW rate (gst_rate carries the 2000Q3 step; the within-regime gap the model reads cannot identify it), form C of
+% tools/a3/pr_gst_t0.m; the own lag in its quasi-difference is this regression's, so the two are solved together (a fixed point in one number).
+% [superseded 2026-11-17, row GST] the gap's LEVEL at the ported au_pc_gst as an offset.
+gs_G = 100*df_gst; gs_dG = [NaN; diff(gs_G)]; gs_lr = 1; df_set('au_gstpt_lr', gs_lr);   % 100*: the gap is a FRACTION, the law percent
+gs_R = 100*m2_c('gst_rate'); gs_dR = [NaN; diff(gs_R)]; gs_sr = 0; gs_nm = {'rho', 'alpha', 'sm', 'en', 'food', 'ecm', 'const'};
+for gs_it = 1:50
+    st = df_ols(df_y - df_T - gs_sr*gs_dG, [df_L(df_y) - df_T - gs_sr*df_L(gs_dG), df_dq - df_T, df_pim - df_T, df_en, df_fd, df_gap + gs_lr*df_L(gs_G), df_one], gs_nm, df_t);
+    gs_c = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_en, df_fd, df_gap, df_L(gs_R), gs_dR - st.b(1)*df_L(gs_dR), df_one], ...
+        {'rho', 'alpha', 'sm', 'en', 'food', 'ecm', 'level', 'impact', 'const'}, df_t);
+    if gs_c.t(8) >= 1.96, gs_new = gs_c.b(8); else, gs_new = gs_lr; end   % the rule: estimated if significant, else the identity
+    if abs(gs_new - gs_sr) < 1e-12, break; end
+    gs_sr = gs_new;
+end
+assert(gs_it < 50, 'prices ROW GST: the impact pass-through did not settle');
+assert(gs_sr > 0 && gs_sr <= 1.5, 'prices ROW GST: the impact pass-through %+.4f is outside (0, 1.5]', gs_sr);
+df_set('au_gstpt_sr', gs_sr);
+fprintf('prices ROW GST: impact pass-through %.4f (raw-rate form: %.4f, NW t %.2f; level %.5f over ecm %.4f = long run %.3f, imposed %.0f) in %d passes\n', ...
+    gs_sr, gs_c.b(8), gs_c.t(8), gs_c.b(7), gs_c.b(6), gs_c.b(7)/gs_c.b(6), gs_lr, gs_it);
 assert(st.b(6) > 0, 'prices ROW DF (3a): the consumption EC is wrong-signed (%+.4f)', st.b(6));
 df_set('au_pc_rho', st.b(1)); df_set('au_pc_alpha', st.b(2)); df_set('au_pc_sm', st.b(3)); df_set('au_pc_en', st.b(4)); df_set('au_pc_food', st.b(5)); df_set('au_b_ecm_pc', st.b(6));
 df_legs = pval('au_pc_en')*df_en + pval('au_pc_food')*df_fd;
 df_fit = pval('au_pc_rho')*df_L(df_y) + pval('au_pc_alpha')*df_dq + pval('au_pc_sm')*df_pim + (1 - pval('au_pc_rho') - pval('au_pc_alpha') - pval('au_pc_sm'))*df_T ...
-       + pval('au_pc_gst')*100*df_gst + pval('au_b_ecm_pc')*df_gap + df_legs;
+       + pval('au_gstpt_sr')*(gs_dG - pval('au_pc_rho')*df_L(gs_dG)) + pval('au_b_ecm_pc')*(df_gap + pval('au_gstpt_lr')*df_L(gs_G)) + df_legs;   % ROW GST
 dbase.res_AU_PI_C = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_C');
 dbase.res_AU_PI_AU_CORE = dseries(df_z(df_g('AU_PI_AU_CORE') - (df_y - df_legs)), dbase.dates(1), 'res_AU_PI_AU_CORE');   % the core identity, legs no longer quasi-differenced
+if gs_c.t(8) >= 1.96, gs_tag = sprintf('ESTIMATED (ROW GST, programme A3: on the raw GST rate with the 2000Q3 step, NW t %.2f; n %d)', gs_c.t(8), gs_c.n);
+else, gs_tag = sprintf('CALIBRATED (ROW GST: the raw-rate estimate %+.3f is not significant, NW t %.2f; the identity, = the long run)', gs_c.b(8), gs_c.t(8)); end
+df_rep = [df_rep, {sprintf('  %-24s = %+.16g   <- %s', 'au_gstpt_sr', pval('au_gstpt_sr'), gs_tag), ...
+    sprintf('  %-24s = %+.16g   <- IMPOSED (ROW GST: the budget books the whole gap on nominal consumption; raw-rate point %.3f)', 'au_gstpt_lr', pval('au_gstpt_lr'), gs_c.b(7)/gs_c.b(6))}];
 df_rep = [df_rep, {df_est('au_pc_rho', st, 1, 'consumption deflator, own lag'), df_est('au_pc_alpha', st, 2, 'market VA inflation'), df_est('au_pc_sm', st, 3, 'import inflation'), ...
     df_est('au_pc_en', st, 4, 'CPI energy leg'), df_est('au_pc_food', st, 5, 'CPI food leg'), df_est('au_b_ecm_pc', st, 6, 'EC on the IO sector-content target'), ...
     sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge n_c)', 'au_pc_wn', pval('au_pc_wn')), sprintf('  %-24s = %+.16g   <- DERIVED (ROW DF: IO bridge dw_c)', 'au_pc_wdw', pval('au_pc_wdw')), ...
@@ -3235,7 +3257,7 @@ fprintf(fid, '  %-24s = %+.10f   <- production rho_pc\n',       'au_pc_rho',   p
 fprintf(fid, '  %-24s = %+.10f   <- production omega_pc\n',     'au_pc_omega', pval('au_pc_omega'));
 fprintf(fid, '  %-24s = %+.10f   <- production w_c_nm_core\n',  'au_pc_w_nm',  pval('au_pc_w_nm'));
 fprintf(fid, '  %-24s = %+.10f   <- production w_c_nmk_core\n', 'au_pc_w_nmk', pval('au_pc_w_nmk'));
-fprintf(fid, '  %-24s = %+.10f   <- production alpha_GST\n',    'au_pc_gst',   pval('au_pc_gst'));
+fprintf(fid, '  %-24s = %+.10f   <- production alpha_GST (history copies of the superseded law only since ROW GST: the joint law reads au_gstpt_sr and au_gstpt_lr)\n',    'au_pc_gst',   pval('au_pc_gst'));
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 6.36; pc_hfce_tier0.m)\n', 'au_pc_en', pval('au_pc_en'));
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (R381, register 1.-1079: the HFCE IPD history ex-2020-21, t 3.27; pc_hfce_tier0.m)\n', 'au_pc_food', pval('au_pc_food'));
 fprintf(fid, '  worst |auspac - production| = %.3e  (CONTROL PQ1-E, threshold 1e-3 relative)\n', ...

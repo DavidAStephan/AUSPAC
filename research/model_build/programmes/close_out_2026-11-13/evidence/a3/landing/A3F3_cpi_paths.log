@@ -1,0 +1,57 @@
+DEV A3CPIP START 11-18 12:55:32 | record a541e05e58ab | sync 0s
+record dev panel CACHED: record_a541e05e58ab_R200_M100_R0MCE_eps_eff_bar.csv
+---- variant 1: au_ga_theta=1.70
+DEV_SET au_ga_theta: 1.7 -> 1.70
+edited joint 7fda5db763e0 (1 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  no cell changed sign, moved by more than 10 %, or shifted its peak by more than 4 quarters
+DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 31 cells (MCE+R0)
+variant 1 panel: 324s
+---- variant 2: au_ga_theta=1.0
+DEV_SET au_ga_theta: 1.7 -> 1.0
+edited joint 57b29e112173 (1 line(s) changed) | 324s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      cpi_inflation_yy_pp          record   +0.1323 @Q13  variant   -0.1287 @Q5   SIGN, MOVE, Q
+  MCE  eps_eff_bar      real_exchange_rate_pct       record   +0.6742 @Q45  variant   +0.6536 @Q51  Q
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.6943 @Q14  variant   +0.6677 @Q53  Q
+DEV PANEL DIFF: 1 sign, 1 move, 3 peak-quarter, 0 one-sided | 31 cells (MCE+R0)
+variant 2 panel: 666s
+---- variant 3: au_cwg_on=0
+DEV_SET au_cwg_on: 1 -> 0
+edited joint ea78c48ca0bd (1 line(s) changed) | 666s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      cpi_inflation_qtr_pp         record   -0.0383 @Q3   variant   -0.0477 @Q3   MOVE
+  MCE  eps_eff_bar      cpi_inflation_yy_pp          record   +0.1323 @Q13  variant   -0.1624 @Q5   SIGN, MOVE, Q
+  MCE  eps_eff_bar      policy_rate_ann_pp           record   -0.1020 @Q6   variant   -0.1279 @Q6   MOVE
+  MCE  eps_eff_bar      policy_rate_qtr_pp           record   -0.0255 @Q6   variant   -0.0320 @Q6   MOVE
+  MCE  eps_eff_bar      unemployment_gap_pp          record   +0.2103 @Q2   variant   +0.2461 @Q2   MOVE
+  MCE  eps_eff_bar      unemployment_rate_pp         record   +0.2103 @Q2   variant   +0.2461 @Q2   MOVE
+  R0   eps_eff_bar      cpi_inflation_yy_pp          record   -0.1746 @Q4   variant   -0.2071 @Q5   MOVE
+  R0   eps_eff_bar      policy_rate_ann_pp           record   -0.1321 @Q7   variant   -0.1539 @Q7   MOVE
+  R0   eps_eff_bar      policy_rate_qtr_pp           record   -0.0330 @Q7   variant   -0.0385 @Q7   MOVE
+  R0   eps_eff_bar      unemployment_gap_pp          record   +0.1900 @Q3   variant   +0.2113 @Q4   MOVE
+  R0   eps_eff_bar      unemployment_rate_pp         record   +0.1900 @Q3   variant   +0.2113 @Q4   MOVE
+DEV PANEL DIFF: 1 sign, 11 move, 1 peak-quarter, 0 one-sided | 31 cells (MCE+R0)
+variant 3 panel: 1053s
+---- variant 4: au_ga_theta=1.0,au_cwg_on=0
+DEV_SET au_ga_theta: 1.7 -> 1.0
+DEV_SET au_cwg_on: 1 -> 0
+edited joint 62d51ed6b303 (2 line(s) changed) | 1053s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      cpi_inflation_qtr_pp         record   -0.0383 @Q3   variant   -0.0485 @Q3   MOVE
+  MCE  eps_eff_bar      cpi_inflation_yy_pp          record   +0.1323 @Q13  variant   -0.1656 @Q5   SIGN, MOVE, Q
+  MCE  eps_eff_bar      i10y_ann_pp                  record   +0.0423 @Q14  variant   +0.0363 @Q15  MOVE
+  MCE  eps_eff_bar      policy_rate_ann_pp           record   -0.1020 @Q6   variant   -0.1298 @Q6   MOVE
+  MCE  eps_eff_bar      policy_rate_qtr_pp           record   -0.0255 @Q6   variant   -0.0324 @Q6   MOVE
+  MCE  eps_eff_bar      real_exchange_rate_pct       record   +0.6742 @Q45  variant   +0.6483 @Q52  Q
+  MCE  eps_eff_bar      unemployment_gap_pp          record   +0.2103 @Q2   variant   +0.2471 @Q2   MOVE
+  MCE  eps_eff_bar      unemployment_rate_pp         record   +0.2103 @Q2   variant   +0.2471 @Q2   MOVE
+  R0   eps_eff_bar      cpi_inflation_yy_pp          record   -0.1746 @Q4   variant   -0.2099 @Q5   MOVE
+  R0   eps_eff_bar      policy_rate_ann_pp           record   -0.1321 @Q7   variant   -0.1554 @Q7   MOVE
+  R0   eps_eff_bar      policy_rate_qtr_pp           record   -0.0330 @Q7   variant   -0.0388 @Q7   MOVE
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.6943 @Q14  variant   +0.6610 @Q55  Q
+  R0   eps_eff_bar      unemployment_gap_pp          record   +0.1900 @Q3   variant   +0.2118 @Q4   MOVE
+  R0   eps_eff_bar      unemployment_rate_pp         record   +0.1900 @Q3   variant   +0.2118 @Q4   MOVE
+DEV PANEL DIFF: 1 sign, 12 move, 3 peak-quarter, 0 one-sided | 31 cells (MCE+R0)
+variant 4 panel: 1501s
+DEV A3CPIP: DONE (1501s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_A3CPIP_20261118_125532.log

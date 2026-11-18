@@ -1,4 +1,4 @@
-function s = auspac_simul_bw(init, H, innov)
+function s = auspac_simul_bw(init, H, innov, order)
 % auspac_simul_bw -- THE production backward (R0) simulation of the dd-form model (R180, register §1.-726; IR4.2). Same inputs and output
 % as Dynare's simul_backward_model, which it calls.
 %   * The DEFAULT solver (options_.solve_algo as the caller left it) runs first. Wherever it converges the result is the plain call's,
@@ -12,6 +12,10 @@ function s = auspac_simul_bw(init, H, innov)
 %     without an error once the failure branch can run (IR2.F1 D1), so the finiteness test here is the guarantee, not the throw.
 %   * It puts the fail-loud Newton helper (auspac/aux/newton_diag, R182) on the path, so a failure names its errorcode, period and
 %     equations instead of Dynare 7.0's masked "Undefined function".
+%   * ORDER (optional; ROW SB, programme A3, R449): the fallback solvers in the order tried, default [9 0 2] (R180's, what every production caller
+%     gets). The battery probes that hold an exactness wall pass [2 9 0]: solve_algo 2 is the default's own block-recursive class and agrees
+%     with it to 1.3e-8 absolute over all 450 variables wherever both converge, where the whole-system solvers 9 and 0 sit 2.9e-6 away
+%     (evidence/a3/diag/solver_diag_A3F1.txt: the A3F1 launch, where the default stops at Q2 and 9, 0 and 2 all converge).
 % options_.solve_algo is restored on every exit.
 global options_ %#ok<GVMIS>
 persistent nd
@@ -21,7 +25,8 @@ if isempty(nd)
 end
 if ~contains([pathsep path pathsep], [pathsep nd pathsep]), addpath(nd); end
 alg0 = options_.solve_algo; c = onCleanup(@() restore_algo(alg0));
-algs = [alg0, setdiff([9 0 2], alg0, 'stable')];
+if nargin < 4, order = [9 0 2]; end
+algs = [alg0, setdiff(order, alg0, 'stable')];
 why = '';
 for k = 1:numel(algs)
     options_.solve_algo = algs(k);

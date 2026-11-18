@@ -1,0 +1,36 @@
+DEV INVF3 START 11-17 20:14:04 | record 124cabfbb2df | sync 1s
+record dev panel CACHED: record_124cabfbb2df_R200_M100_R0MCE_eps_i-eps_g-eps_c-eps_eff_bar-eps_tot_perm-eps_wdr-eps_pop_bar-eps_s.csv
+---- variant 1: <DEV_PATCH only>
+INV F3: launch capital share s_K = 0.3535 (z -0.0177; alpha 0.35, sigma 0.5366)
+INV F3: inv_f3_ref (k) at dbase row 133 (start 1993Q1) = -0.006229790676548058 (/Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+INV F3: done (object k, site O, phi 1); AU_IB_NM_O now: AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1)+inv_f3_phi*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-inv_f3_ref);
+INV (f3): written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint a85909bf7a5e (5 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      business_investment_pct      record   +1.2336 @Q18  variant   +1.0738 @Q44  MOVE, Q
+  MCE  eps_i            govt_consumption_pct         record   -0.0466 @Q61  variant   -0.0526 @Q65  MOVE
+  MCE  eps_pop_bar/B    business_investment_pct      record   +1.2530 @Q15  variant   +1.0799 @Q14  MOVE
+  MCE  eps_wdr          business_investment_pct      record   -0.0370 @Q46  variant   +0.0165 @Q80  SIGN, MOVE, Q
+  MCE  eps_wdr          gdp_pct                      record   -0.0289 @Q76  variant   +0.0260 @Q3   SIGN, MOVE, Q
+  MCE  eps_wdr          govt_consumption_pct         record   -0.0043 @Q78  variant   -0.0022 @Q57  Q
+  MCE  eps_wdr          govt_investment_pct          record   -0.0053 @Q58  variant   -0.0032 @Q39  Q
+  R0   eps_c            govt_investment_pct          record   -0.0180 @Q34  variant   +0.0179 @Q14  SIGN, MOVE, Q
+  R0   eps_eff_bar      business_investment_pct      record   +1.4011 @Q18  variant   +1.1760 @Q18  MOVE
+  R0   eps_eff_bar      consumption_pct              record   +0.9750 @Q68  variant   +0.9555 @Q100 Q
+  R0   eps_eff_bar      gdp_pct                      record   +1.0416 @Q85  variant   +1.0187 @Q93  Q
+  R0   eps_eff_bar      imports_pct                  record   +0.7195 @Q56  variant   +0.6948 @Q65  Q
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.6579 @Q52  variant   +0.6428 @Q14  Q
+  R0   eps_i            govt_consumption_pct         record   -0.0469 @Q59  variant   -0.0521 @Q64  MOVE, Q
+  R0   eps_pop_bar/B    business_investment_pct      record   +1.5447 @Q14  variant   +1.3283 @Q14  MOVE
+  R0   eps_pop_bar/B    consumption_pct              record   +1.0015 @Q81  variant   +0.9875 @Q100 Q
+  R0   eps_pop_bar/B    gdp_pct                      record   +1.0536 @Q82  variant   +1.0326 @Q88  Q
+  R0   eps_pop_bar/B    govt_investment_pct          record   +1.0044 @Q124 variant   +0.9918 @Q160 Q
+  R0   eps_pop_bar/B    imports_pct                  record   +0.7168 @Q82  variant   +0.7093 @Q160 Q
+  R0   eps_wdr          govt_consumption_pct         record   -0.0155 @Q111 variant   -0.0138 @Q101 Q
+  R0   eps_wdr          govt_investment_pct          record   -0.0172 @Q84  variant   -0.0155 @Q77  Q
+DEV PANEL DIFF: 3 sign, 9 move, 17 peak-quarter, 0 one-sided | 248 cells (MCE+R0)
+variant 1 panel: 328s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 91 PASS, 1 FAIL, 10 ABSENT arm-regimes over 5 arms x 3 regimes
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.065520    FAIL
+R0 LR: 375s
+DEV INVF3: DONE (375s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_INVF3_20261117_201404.log

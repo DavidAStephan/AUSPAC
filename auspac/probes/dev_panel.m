@@ -40,12 +40,12 @@ shape = @(a, T) local_shape(a, T);
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 if any(strcmp(REGS, 'R0'))
-    evalc('[init, innov0, exon, last] = auspac_baseline(RT);'); rs = (last+1):(last+RT); s0 = simul_backward_model(init, RT, innov0);
+    evalc('[init, innov0, exon, last] = auspac_baseline(RT);'); rs = (last+1):(last+RT); s0 = auspac_simul_bw(init, RT, innov0, [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper, block-recursive fallback first
     LEGS = shock_legs(rs); W = min(160, RT);
     for k = 1:numel(A)
         ix = find(ismember(exon, A(k).exo)); if numel(ix) ~= numel(A(k).exo), fprintf(f, 'R0,%s,%s,,,,EXO-MISSING\n', A(k).cert, A(k).arm); continue, end
         X1 = innov0.data; X1(:, ix) = X1(:, ix) + A(k).imp * shape(A(k), size(X1, 1));
-        try, s1 = simul_backward_model(init, RT, dseries(X1, last+1, exon)); catch e, fprintf(f, 'R0,%s,%s,,,,FAILED %s\n', A(k).cert, A(k).arm, strrep(e.message, ',', ';')); continue, end
+        try, s1 = auspac_simul_bw(init, RT, dseries(X1, last+1, exon), [2 9 0]); catch e, fprintf(f, 'R0,%s,%s,,,,FAILED %s\n', A(k).cert, A(k).arm, strrep(e.message, ',', ';')); continue, end
         local_write(f, 'R0', A(k), LEGS, s1, s0, W);
     end
     fprintf('dev_panel R0: %d arms, %.0f s\n', numel(A), toc(t00));

@@ -392,12 +392,12 @@ for jj = 1:numel(S.enames)
 end
 options_.dynatol.f = max(1e-9, 8*eps(scb));
 rng_sim = (S.last+1):(S.last+T);
-sim0 = simul_backward_model(S.init, T, S.innov0(rng_sim));
+sim0 = auspac_simul_bw(S.init, T, S.innov0(rng_sim), [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first
 X0 = S.innov0(rng_sim).data;
 
 % SR
 X1 = X0; X1(1, [S.ishk(:); S.ibs(:)]') = X1(1, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b: the IMPULSE is shared (never the anchor path)
-simSR = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
+simSR = auspac_simul_bw(S.init, T, dseries(X1, S.last+1, S.exon), [2 9 0]);   % ROW SB
 
 % TR: the OPEN-LOOP anchor path — res(t) = tgt(t) - rho*tgt(t-1) shifts the rule's
 % implied anchor by tgt while the reaction legs stay LIVE (production's own E2
@@ -411,18 +411,18 @@ rho = pval('au_taylor_rho');
 res = tgt;
 res(2:end) = tgt(2:end) - rho*tgt(1:end-1);
 X1 = X0; X1(1:T, S.ishk) = X1(1:T, S.ishk) + res;
-simTR = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
+simTR = auspac_simul_bw(S.init, T, dseries(X1, S.last+1, S.exon), [2 9 0]);   % ROW SB
 devTR = simTR.AU_I_GAP(rng_sim).data - base_ig;
 [~, qtp] = max(abs(devTR(1:40)));
 
 % E2: the TR residual path plus the Q1 impulse
 X1 = X0; X1(1:T, S.ishk) = X1(1:T, S.ishk) + res;
 X1(1, [S.ishk(:); S.ibs(:)]') = X1(1, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b: the IMPULSE is shared (never the anchor path)
-simE2 = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
+simE2 = auspac_simul_bw(S.init, T, dseries(X1, S.last+1, S.exon), [2 9 0]);   % ROW SB
 
 % the E3 backward control: a k=8 DATED shock (the backward model cannot see it coming)
 X1 = X0; X1(8, [S.ishk(:); S.ibs(:)]') = X1(8, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b
-simK8 = simul_backward_model(S.init, T, dseries(X1, S.last+1, S.exon));
+simK8 = auspac_simul_bw(S.init, T, dseries(X1, S.last+1, S.exon), [2 9 0]);   % ROW SB
 
 bwvars = @(s1) e23_bwvars(s1, sim0, rng_sim);
 bw = struct();

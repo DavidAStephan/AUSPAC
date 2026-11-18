@@ -1,0 +1,42 @@
+==============================================================================
+MINI BATTERY 'A3F3Q400'  —  2026-11-18 11:33:28
+  arms : eps_eff_bar,eps_eff_wdr,eps_part_bar,eps_pop_bar_B,eps_ustar_A
+  regimes: R0   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 400   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: a541e05e58ab (git blob hash, as the probe stamps it)
+  swap : total = 4096.00M  used = 3062.38M  free = 1033.62M  (encrypted)
+==============================================================================
+
+== MINI 'A3F3Q400': 71 s wall clock ==
+
+-- solve --
+R0 solved (62 s)
+MCE solved (62 s)
+HY solved (62 s)
+
+-- verdicts per regime (wall rows only) --
+  R0    114 PASS    4 PASS HDEP 
+  MCE  
+  HY   
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+
+-- FAIL rows --
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 118 PASS, 0 FAIL, 10 ABSENT arm-regimes over 5 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [11-18 11:34] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (205 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_eff_bar,eps_eff_wdr,eps_part_bar,eps_pop_bar_B,eps_ustar_A'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_A3F3Q400_20261118_113328.log

@@ -981,6 +981,11 @@ g8off_env = getenv('AUSPAC_S7G2_OFF');
 g8_off    = ~isempty(g8off_env);
 g8_zero   = {};
 g8names   = {'au_c_dsr', 'au_c_dep', 'au_c_trwb'};
+% ⭐ ROW CF0 (programme A3, audit 3 finding 12; ruling R448; research/model_build/programmes/close_out_2026-11-13/evidence/a3/cl_consumption_t0.txt): the
+% debt-service and deposit-income legs are IMPOSED 0. Production's loadings were impact values it marked insignificant; in this host's own frame on
+% AUSPAC's history both are unidentified and wrong-signed (debt service +0.004 per pp, t +1.0; deposits -0.002, t -0.2; ex-2020-21), as in the two
+% earlier reads, and no reference model carries either leg. The legs stay written in the host: remove a name from g8_imp0 to switch it back on.
+g8_imp0   = {'au_c_dsr', 'au_c_dep'};
 if g8_off
     if any(strcmpi(g8off_env, {'1','all','true'}))
         g8_zero = g8names;
@@ -1054,7 +1059,7 @@ assert(count(g8_code, 'diff(') == 3, ...
 fprintf('STEP G2 D4: all three host legs present in consumption.mod; host diff() count = 3\n');
 
 for k = 1:numel(g8names)
-    if ismember(g8names{k}, g8_zero)
+    if ismember(g8names{k}, g8_zero) || ismember(g8names{k}, g8_imp0)   % ROW CF0: the two imposed zeros
         set_param_value(g8names{k}, 0);
     else
         set_param_value(g8names{k}, port.(g8names{k}));
@@ -1064,8 +1069,10 @@ if g8_off
     fprintf('⚠⚠ STEP G2 NEGATIVE CONTROL ACTIVE (AUSPAC_S7G2_OFF=%s): ZEROED %s. PROBE, not a landed configuration.\n', ...
             g8off_env, strjoin(g8_zero, ' '));
 else
-    assert(all(cellfun(@(n) pval(n) ~= 0, g8names)), ...
+    assert(all(cellfun(@(n) pval(n) ~= 0, setdiff(g8names, g8_imp0))), ...
         'STEP G2: a wired host cash-flow leg is EXACTLY zero -- the port did not land.');
+    assert(all(cellfun(@(n) pval(n) == 0, g8_imp0)), 'ROW CF0: an imposed-zero cash-flow leg is not zero.');
+    fprintf('ROW CF0: au_c_dsr and au_c_dep IMPOSED 0 (production %+.6g, %+.6g overridden; unidentified and wrong-signed on AUSPAC history)\n', port.au_c_dsr, port.au_c_dep);
     fprintf('STEP G2 host cash-flow legs LIVE: au_c_dsr %+.8g  au_c_dep %+.8g  au_c_trwb %+.8g\n', ...
             pval('au_c_dsr'), pval('au_c_dep'), pval('au_c_trwb'));
 end
@@ -1268,6 +1275,10 @@ fprintf(fid, 'HOST LEG, where neither Check J nor AUSPAC''s Check F looks.\n');
 % line asserting a provenance that does not exist is precisely what Check V exists to catch.
 g8prov = {'alpha_DSR/100', 'alpha_dep/100', 'alpha_c_wb*w_sav_T/w_sav_L'};
 for k = 1:numel(g8names)
+    if ismember(g8names{k}, g8_imp0) && ~ismember(g8names{k}, g8_zero)   % ROW CF0
+        fprintf(fid, '  %-12s = %+.16g   <- IMPOSED 0 (ROW CF0): production %s = %+.6g overridden; unidentified and wrong-signed in this host''s frame on AUSPAC history\n', g8names{k}, pval(g8names{k}), g8prov{k}, port.(g8names{k}));
+        continue
+    end
     fprintf(fid, '  %-12s = %+.16g   <- production %s%s\n', g8names{k}, pval(g8names{k}), ...
             g8prov{k}, repmat('   [ZEROED: AUSPAC_S7G2_OFF probe]', 1, double(ismember(g8names{k}, g8_zero))));
 end

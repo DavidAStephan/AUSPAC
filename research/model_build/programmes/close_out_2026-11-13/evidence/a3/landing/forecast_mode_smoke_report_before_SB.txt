@@ -1,0 +1,12 @@
+forecast_mode_smoke -- ROW 12.2 (backward twin, add-factored projection)
+run stamp: 2026-09-14 17:34:12
+baseline: res_carry=hosts res_window=12 res_decay=1 trend=1 (READ from twin_baseline's desc)
+S1 unconditional projection finite over 40q : 1
+S2 conditioned AU_I_GAP path hit in Q1..Q4: max miss 0.000e+00 : 1
+S3 only res_AU_I_GAP moved, only in the conditioning window : 1
+S4 conditioned vs unconditional finite and different : 1
+   GDP % dev Q1/Q4/Q8/Q12/Q20: [-0.007019 -0.2482 -0.3762 -0.4896 -0.4279]
+   CPI qtr pp dev Q1/Q4/Q8/Q12/Q20: [1.833e-06 -0.03272 -0.03905 0.0009729 0.02602]
+   add-factors imposed on res_AU_I_GAP Q1..Q4: [0.25 0.01059 0.0109 0.01146]
+
+FORECAST MODE SMOKE: PASS

@@ -1,0 +1,22 @@
+DEV INV0 START 11-17 19:45:33 | record 124cabfbb2df | sync 0s
+edited joint 124cabfbb2df (0 line(s) changed) | 0s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 392s
+---- variant 1: <DEV_PATCH only>
+INV F1 [ib, own]: AU_IB_NM_HAT reads the level market gap at weight 0
+INV F1 [ih, own]: AU_IH_HAT reads the level market gap at weight 0 (au_ih_hat_rho 0.699, au_ih_hat_y 0.301)
+INV F1: done (laws both, weight 0, smoothing own)
+INV F2: inv_f2_ref = log(AU_KB_NM) - AU_ELS_L at dbase row 133 (start 1993Q1) = -0.86832352531321 (/Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+INV F2: done (form pure, psi 0); AU_IB_NM_TARGET now: AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w-inv_f2_psi*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-inv_f2_ref);
+INV F3: launch capital share s_K = 0.3535 (z -0.0177; alpha 0.35, sigma 0.5366)
+INV F3: inv_f3_ref (k) at dbase row 133 (start 1993Q1) = -0.006229790676548058 (/Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+INV F3: done (object k, site O, phi 0); AU_IB_NM_O now: AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1)+inv_f3_phi*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-inv_f3_ref);
+INV (f1,f2,f3): written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint 3a305675a1ce (14 line(s) changed) | 393s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  no cell changed sign, moved by more than 10 %, or shifted its peak by more than 4 quarters
+DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 248 cells (MCE+R0)
+variant 1 panel: 735s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 91 PASS, 1 FAIL, 10 ABSENT arm-regimes over 5 arms x 3 regimes
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.946538    FAIL HDEP
+R0 LR: 783s
+DEV INV0: DONE (783s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_INV0_20261117_194533.log

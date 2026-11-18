@@ -132,9 +132,9 @@ ishk   = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')])
 pintxt = fileread(fullfile(fileparts(root), 'auspac', 'ported', 'CURRENT_IRF_PINS.txt'));
 tk     = regexp(pintxt, '100bp eps_i[^=\n]*=\s*([0-9.]+)/q', 'tokens', 'once');
 shock  = str2double(tk{1});
-simB0  = simul_backward_model(init, T, innov0(last+1:last+T));
+simB0  = auspac_simul_bw(init, T, innov0(last+1:last+T), [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first
 X1     = innov0(last+1:last+T).data; X1(1, ishk) = X1(1, ishk) + shock;
-simB1  = simul_backward_model(init, T, dseries(X1, last+1, exon));
+simB1  = auspac_simul_bw(init, T, dseries(X1, last+1, exon), [2 9 0]);   % ROW SB
 irfB   = 100*(log(simB1.AU_HH_COR(last+1:last+T).data) - log(simB0.AU_HH_COR(last+1:last+T).data));
 
 mlB   = M_.maximum_lag;

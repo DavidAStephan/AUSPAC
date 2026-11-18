@@ -1,0 +1,24 @@
+<!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+tr_us_rule_t0 | dbase 1993Q1, 134 quarters | live au_alpha_i_us 0.5, au_beta_i_us 0.5 (model_facts)
+units check: sd AU_I_US 0.544 %/q, sd AU_PI_US_GAP 0.542 %/q, sd AU_YHAT_US 1.822 (percent), sd (i - ibar) 0.544
+
+=== the laws form (no constant)
+  S 1995Q1 on                n 126 | pi gap -0.0853 (t -0.78; t vs 0.5 -5.34) | output gap +0.2108 (t +6.78; t vs 0.5 -9.30; t vs 0.125 +2.76) | sd 0.381
+  D 1995Q1 on                n 126 | rho 0.942 (t 27.7) | long-run pi gap +0.3666 (se 0.6255) | long-run output gap +0.2381 (se 0.0633; t vs 0.5 -4.13; t vs 0.125 +1.79) | sd 0.104
+  S 1995Q1-2008Q4            n  56 | pi gap +0.1161 (t +0.65; t vs 0.5 -2.15) | output gap +0.3408 (t +5.63; t vs 0.5 -2.63; t vs 0.125 +3.57) | sd 0.334
+  D 1995Q1-2008Q4            n  56 | rho 0.903 (t 15.2) | long-run pi gap -0.4846 (se 0.8930) | long-run output gap +0.5609 (se 0.1722; t vs 0.5 +0.35; t vs 0.125 +2.53) | sd 0.116
+  S ex lower-bound quarters  n  91 | pi gap -0.1216 (t -0.82; t vs 0.5 -4.19) | output gap +0.3447 (t +6.52; t vs 0.5 -2.93; t vs 0.125 +4.15) | sd 0.359
+  D ex lower-bound quarters  n  91 | rho 0.902 (t 19.2) | long-run pi gap +0.2372 (se 0.6078) | long-run output gap +0.4096 (se 0.1045; t vs 0.5 -0.86; t vs 0.125 +2.72) | sd 0.114
+
+=== with a constant
+  S 1995Q1 on                n 126 | pi gap -0.1601 (t -1.34; t vs 0.5 -5.53) | output gap +0.2320 (t +7.46; t vs 0.5 -8.62; t vs 0.125 +3.44) | sd 0.378
+  D 1995Q1 on                n 126 | rho 0.941 (t 27.5) | long-run pi gap +0.3497 (se 0.5160) | long-run output gap +0.2408 (se 0.0820; t vs 0.5 -3.16; t vs 0.125 +1.41) | sd 0.104
+  S 1995Q1-2008Q4            n  56 | pi gap -0.1800 (t -1.26; t vs 0.5 -4.75) | output gap +0.2871 (t +7.81; t vs 0.5 -5.79; t vs 0.125 +4.41) | sd 0.308
+  D 1995Q1-2008Q4            n  56 | rho 0.890 (t 12.4) | long-run pi gap -0.4960 (se 0.7794) | long-run output gap +0.5135 (se 0.1608; t vs 0.5 +0.08; t vs 0.125 +2.42) | sd 0.116
+  S ex lower-bound quarters  n  91 | pi gap -0.2442 (t -2.04; t vs 0.5 -6.23) | output gap +0.3092 (t +6.70; t vs 0.5 -4.13; t vs 0.125 +3.99) | sd 0.351
+  D ex lower-bound quarters  n  91 | rho 0.899 (t 18.8) | long-run pi gap +0.2030 (se 0.5479) | long-run output gap +0.4009 (se 0.0920; t vs 0.5 -1.08; t vs 0.125 +3.00) | sd 0.114
+
+VERDICT (rule in the header; static form, no constant, 1995Q1 on):
+  au_alpha_i_us (inflation gap): the live 0.50 is REJECTED (t -5.34) and the estimate is not positive (-0.0853): a calibration, disclosed
+  au_beta_i_us (output gap): the live 0.50 is REJECTED (t -9.30): re-set to the estimate 0.2108 (t 6.78)
+TR US RULE T0: DONE

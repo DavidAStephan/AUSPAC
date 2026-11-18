@@ -36,10 +36,10 @@ for k = 0:size(LEGS, 1)
     for sc = scales
         M_.params = P0;
         if k > 0, for n = LEGS{k, 2}, M_.params(pix(n{1})) = sc*P0(pix(n{1})); end, end
-        s0 = simul_backward_model(init, T, innov0); out = nan(1, 5); col = 0;
+        s0 = auspac_simul_bw(init, T, innov0, [2 9 0]); out = nan(1, 5); col = 0;   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first; the default's result bit for bit where it converges
         for a = 1:size(ARMS, 1)
             X = innov0.data; for e = ARMS{a, 2}, ie = find(strcmp(exon, e{1}), 1); X(1, ie) = X(1, ie) + ARMS{a, 3}; end
-            s1 = simul_backward_model(init, T, dseries(X, last+1, exon));
+            s1 = auspac_simul_bw(init, T, dseries(X, last+1, exon), [2 9 0]);   % ROW SB
             g = function_out(s1, s0, 'AU_YER'); [~, i] = max(abs(g(2:W+1))); col = col + 1; out(col) = g(i+1);
             if a == 1
                 u = s1.AU_U(rs).data - s0.AU_U(rs).data; [~, i] = max(abs(u(2:W+1))); col = col + 1; out(col) = u(i+1);

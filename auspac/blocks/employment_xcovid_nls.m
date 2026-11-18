@@ -17,9 +17,9 @@ Q = {'2020Q1','2020Q2','2020Q3','2020Q4','2021Q1','2021Q2','2021Q3','2021Q4'};
 Q = Q(ismember(string(Q), string(strings(rangePAC)))); nq = numel(Q);
 dn = cellfun(@(q) ['AU_D' q(3:4) q(5:6)], Q, 'UniformOutput', false);      % AU_D20Q1 ...
 pn = arrayfun(@(k) sprintf('au_dq%d', k), 1:nq, 'UniformOutput', false);
-A1 = 'AU_Y_GAP   // ROW SP.C1 v3';
+A1 = 'AU_LSTAR_MKT_L   // ROW IG5';   % ROW LDY (programme A3): was the AU_Y_GAP declaration, which the row removed
 A2 = sprintf('parameters\n');
-A3 = '  + au_l_dy*diff(AU_Y_GAP)';
+A3 = '  + au_l_dy*diff(AU_YHAT_NM_DEM)';   % ROW LDY (programme A3): the host leg's text
 for a = {A1, A2, A3}
     n = numel(strfind(src, a{1})); assert(n == 1, 'employment_xcovid_nls: anchor "%s" found %dx in employment.mod', strtrim(a{1}), n);
 end

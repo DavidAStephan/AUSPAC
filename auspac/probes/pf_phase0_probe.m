@@ -85,7 +85,7 @@ if ~ok1, allpass = false; end
 % ------------------------------------------------------- LEG 2: the backward baseline
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last] = auspac_baseline(T);
-simB   = simul_backward_model(init, T, innov0);
+simB   = auspac_simul_bw(init, T, innov0, [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first; the default's result bit for bit where it converges
 enames = M_.endo_names;
 xnames = M_.exo_names;
 maxlag = M_.maximum_lag;
@@ -180,19 +180,28 @@ oo_.endo_simul(e2p, 1:mlP) = Binit(:, end-mlP+1:end);
 % is wrong by tens of percent at the end of the horizon, so the solver has to work.
 oo_.endo_simul(e2p, mlP+1:end) = repmat(Binit(:,end), 1, size(oo_.endo_simul,2)-mlP);
 
-t0 = tic;
-try
-    oo_ = perfect_foresight_solver(M_, options_, oo_);
-    solved = oo_.deterministic_simulation.status;
-    solve_err = '';
-catch ME_pf
-    solved = false; solve_err = ME_pf.message;
+% ROW SB (programme A3, R449): with no leads Dynare solves this period by period with options_.solve_algo (sim1_purely_backward), so the default
+% trust region's Q2 stall (R130, R180) stops it exactly where it stops the backward solve. On a non-converged attempt the SAME flat guess is
+% solved with the wrapper's fallbacks, block-recursive first; the solver that ran is reported. Where the default converges nothing changes.
+t0 = tic; oo_seed = oo_; algP0 = options_.solve_algo; algP = [algP0, setdiff([2 9 0], algP0, 'stable')]; algRan = algP0;
+for ka = 1:numel(algP)
+    oo_ = oo_seed; options_.solve_algo = algP(ka); algRan = algP(ka);
+    try
+        oo_ = perfect_foresight_solver(M_, options_, oo_);
+        solved = oo_.deterministic_simulation.status;
+        solve_err = '';
+    catch ME_pf
+        solved = false; solve_err = ME_pf.message;
+    end
+    if solved, break, end
 end
+options_.solve_algo = algP0;
 wall = toc(t0);
 
 frep('LEG 3 perfect_foresight_setup/solver on AUSPAC, %d quarters:\n', T);
 frep('      initial guess: FLAT at the launch value (deliberately bad — see the header)\n');
 frep('      converged = %s   wall = %.1f s\n', string(solved), wall);
+if algRan ~= algP0, frep('      solve_algo %d (fallback after the default solve_algo %d did not converge; ROW SB)\n', algRan, algP0); end
 if ~isempty(solve_err), frep('      solver message: %s\n', solve_err); end
 if ~solved, allpass = false; end
 

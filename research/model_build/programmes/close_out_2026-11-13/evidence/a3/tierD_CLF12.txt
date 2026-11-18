@@ -1,0 +1,19 @@
+DEV CLF12 START 11-17 21:12:55 | record 124cabfbb2df | sync 1s
+record dev panel CACHED: record_124cabfbb2df_R200_M100_R0MCE_all.csv
+---- variant 1: au_c_dsr=0,au_c_dep=0
+DEV_SET au_c_dsr: -0.001006 -> 0
+DEV_SET au_c_dep: 0.0005 -> 0
+edited joint 60bcbbe0c5cf (2 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_i            consumption_pct              record   -0.2358 @Q8   variant   -0.2098 @Q11  MOVE
+  MCE  eps_pQ_nm        imports_pct                  record   -0.0654 @Q23  variant   -0.0763 @Q22  MOVE
+  MCE  eps_s            consumption_pct              record   -0.1796 @Q6   variant   -0.2017 @Q6   MOVE
+  R0   eps_pop_bar/B    imports_pct                  record   +0.7168 @Q82  variant   +0.7169 @Q160 Q
+  R0   eps_s            consumption_pct              record   -0.0822 @Q7   variant   -0.1002 @Q7   MOVE
+  R0   eps_ustar/B      consumption_pct              record   +0.5309 @Q12  variant   +0.5355 @Q24  Q
+DEV PANEL DIFF: 0 sign, 4 move, 2 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 372s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 91 PASS, 1 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.946533    FAIL HDEP
+R0 LR: 414s
+DEV CLF12: DONE (414s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_CLF12_20261117_211255.log

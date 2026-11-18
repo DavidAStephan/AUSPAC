@@ -537,6 +537,23 @@ f2 = find(isfinite(m7_pi), 1, 'last'); m7_pi(f2+1:end) = m7_pi(f2); f2 = find(is
 assert(all(isfinite(m7_pi(i0:end))) && all(isfinite(m7_ff(i0:end))), 'financial ROW SP.M7: US inflation / the federal funds rate do not cover the window');
 pg(i0:end) = m7_pi(i0:end) - port_f.au_piss_us; iu(i0:end) = m7_ff(i0:end);
 m7_rpi = zeros(nT,1); m7_riu = zeros(nT,1); m7_ib = dbase.AU_IBAR_US.data;
+% ⭐ ROW USR (programme A3): the US rule's output-gap coefficient on the model's own series. The law's form, no constant: (i_us - ibar_us) on the
+% lagged inflation gap and the lagged output gap (PERCENT, no bridge: row RV2.2), 1995Q1 on, Newey-West(4). The estimate ships only if it rejects
+% the ported value and is positive and significant; else the ported value stays. [superseded 2026-11-17, row USR] the ported 0.5 on the percent gap.
+usr_y = iu - m7_ib; usr_X = [[NaN; pg(1:end-1)], [NaN; yv(1:end-1)]];
+usr_k = find(m7_kr(:) >= 1995*4 & isfinite(usr_y) & all(isfinite(usr_X), 2) & [false; fin(1:end-1)] & [false; isfinite(usr_y(1:end-1))]);
+assert(numel(usr_k) >= 100, 'financial ROW USR: only %d quarters', numel(usr_k));
+usr_XX = usr_X(usr_k, :); usr_b = usr_XX \ usr_y(usr_k); usr_e = usr_y(usr_k) - usr_XX*usr_b; usr_Q = inv(usr_XX'*usr_XX); usr_S = (usr_XX.*usr_e)'*(usr_XX.*usr_e);
+for usr_L = 1:4, usr_G = (usr_XX(usr_L+1:end, :).*usr_e(usr_L+1:end))'*(usr_XX(1:end-usr_L, :).*usr_e(1:end-usr_L)); usr_S = usr_S + (1 - usr_L/5)*(usr_G + usr_G'); end
+usr_se = sqrt(diag(usr_Q*usr_S*usr_Q)); usr_port = port_f.au_beta_i_us;
+if abs((usr_b(2) - usr_port)/usr_se(2)) >= 1.96 && usr_b(2)/usr_se(2) >= 1.96
+    port_f.au_beta_i_us = usr_b(2); set_param_value('au_beta_i_us', usr_b(2));
+    usr_tag = sprintf('ESTIMATED (ROW USR, programme A3: the rule''s own form on the funds rate, %d obs from 1995Q1, NW t %.2f; t against the ported %.2f: %.2f)', numel(usr_k), usr_b(2)/usr_se(2), usr_port, (usr_b(2) - usr_port)/usr_se(2));
+else
+    usr_tag = sprintf('PORTED (ROW USR: the estimate %+.4f, NW t %.2f, does not reject it, t %.2f, or is not positive and significant)', usr_b(2), usr_b(2)/usr_se(2), (usr_b(2) - usr_port)/usr_se(2));
+end
+fprintf('financial ROW USR: US rule on data -- inflation gap %+.4f (NW t %.2f; ported %.2f kept), output gap %+.4f (NW t %.2f; t against the ported %.2f: %.2f) -> au_beta_i_us %.4f\n', ...
+    usr_b(1), usr_b(1)/usr_se(1), port_f.au_alpha_i_us, usr_b(2), usr_b(2)/usr_se(2), usr_port, (usr_b(2) - usr_port)/usr_se(2), pval('au_beta_i_us'));
 for t = i0+1:nT
     if fin(t-1)
         m7_rpi(t) = pg(t) - (port_f.au_lambda_pi_us*pg(t-1) + port_f.au_kappa_pi_us*yv(t-1));   % ROW RV2.2
@@ -1442,6 +1459,8 @@ for nmf = fn_f'
     fprintf(fid, '  %-24s = %+.10f\n', nmf{1}, pval(nmf{1}));
 end
 fprintf(fid, '  worst |auspac - production| over the twelve = %.3e\n', fworst);
+fprintf(fid, '  (the list above prints the SHIPPED values; the port check was taken before ROW USR, which then set:)\n');
+fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_beta_i_us', pval('au_beta_i_us'), usr_tag);
 fprintf(fid, '  ⭐ ROW RV2.2 (RVQ2): au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US (percent) with NO bridge -- [superseded] the reference''s /100.\n');
 fprintf(fid, '  production''s yhat_us is FRACTION, AUSPAC''s AU_YHAT_US is its PERCENT copy\n');
 fprintf(fid, '  (belief_core_decl.inc), and KILL-2 asserts the direction from the SERIES:\n');

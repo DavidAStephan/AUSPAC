@@ -865,3 +865,56 @@ The principal: "Implement the decisions you recommend then continue working on a
 - 18:54 to 19:06, the dev-tier null control on the new record (`evidence/dw/tierD_null_DWF2.txt`): 0 sign, 0 move of 403.
 - Programme A3 opened (`specs/PROGRAMME_A3.md`; briefs for four design agents in `specs/a3/`; the fiscal findings' dev-tier sweep
   started 19:08).
+
+## 2026-11-18, programme A3 (the spec `specs/PROGRAMME_A3.md` carries every result; this is the time line)
+
+- 2026-11-17 19:08 to 2026-11-18 02:36: data tests, three dev-tier rounds by group (fiscal, investment, consumption and labour,
+  prices, trade) and the combined workspace test. The forward walls fail with the investment rows (findings 1 to 3); the batch
+  without them holds every wall (`evidence/a3/cal/NOINV_*`, `BASE_NOGKIGE_*`).
+- 04:51 to 04:58: row GA's control at four loadings (`evidence/a3/cal/ga_*`); the rule's value 1.66, landed 1.7.
+- 05:01 to 07:18: the landing chain A3F1 (`tools/a3/a3_landing_chain.sh`; live pilot PASS, joint a541e05e58ab, recalibration,
+  Check RC PASS, forward-wall pre-check holds). The battery printed D1 FAIL, growth coherence VOID and D0 NOT MEASURED: the default
+  solver's quarter-2 stall in four probes that bypass the production wrapper. Row SB (R449, agent-provisional).
+- 07:27 to 08:59: battery A3F2, aborted one probe later on the same stall (nine more raw calls). Row SB extended to every raw
+  backward call on the battery's path.
+- 09:00 to 11:32: battery A3F3, complete. One kill: D0 on one new long-run row.
+- 11:35 to 11:50: the R0 read to 100 years and six R0 strips of the new row (`evidence/a3/landing/A3F3_q400_R0_*`,
+  `A3F3_strip_*`): settled at +1.046, moved by the estimated export elasticity.
+- 11:52 to 12:54: the consumer-price attribution sweep, ten one-change variants (`A3F3_cpi_sweep.log`). Its first start stopped at
+  once: the dev tier's two-regime panel called the raw simulator too; two calls pointed at the wrapper (part of row SB).
+- 12:55 to 13:20: the same cell's paths in four variants (`A3F3_cpi_paths.txt`): two lobes in every variant; the batch makes the
+  first-year fall smaller, the later rise pre-dates it. The landing stands (R450).
+- 13:20: `check_lr_neutrality.py --repin` (13 open of 1,119; the pin before in `A3F3_lr_pin_before.txt`), four owners written;
+  scoreboard NO KILL, D0 OPEN (`A3F3_scoreboard_after_pin.txt`). R451.
+- 13:21 to 13:53: the house-price loading at -0.20, forward walls alone in the workspace (`tools/a3/a3_phr_live.sh`,
+  `evidence/a3/cal/PHR_live_0.20_*`): every host but the price host passes, witness 2.99e-03 against 3e-3. Not landed.
+- 13:53 to 13:55: disclosure line 82, register §1.-1185 and the CURRENT STATE header, rulings index R449 to R451 (Check RIDX PASS,
+  pin 442), KNOWN_LIMITATIONS regenerated, Check W drift saved (`evidence/check_W_drift_before_refreeze_A3F3.txt`), the allow row's
+  wording (82 lines). Checks RH, KL, DN PASS.
+- 13:55: the landing tail started (`tools/co_landing_tail.sh`; `evidence/t3_close/landing_tail_A3F3.log`).
+- 13:55 to 15:01, the landing tail (`evidence/t3_close/landing_tail_A3F3.log`): eight EXAMPLE reports carry all 82 lines; Check SEC,
+  IOA, CA PASS (the market account 9.1e-13, the external account 2.8e-14 / 3.0e-14 on seven arms); Check SCN's ten findings are the
+  ten PHASE reports the allow row covers.
+- 15:02, the parity record re-frozen under §1.-1185 (Check W PASS); final guard sweep 44 PASS / 0 non-PASS / 1 allowed
+  (`evidence/guard_sweep_after_A3F3.txt`). Check G on everything a commit would add (temporary index): clean after fifteen
+  design-time test settings in the design agents' specs (`specs/a3/CL.md`, `PR.md`, `TRADE.md`) were marked superseded.
+- 15:05, the dev-tier null control on the new record started (`evidence/a3/landing/tierD_null_A3F3.txt`).
+- 15:02 to 15:17, the dev-tier null control on the new record (`evidence/a3/landing/tierD_null_A3F3.txt`): 0 sign, 0 move of 403;
+  the R0 long-run mini shows the record's one pinned row on its four arms and no other.
+- 15:18, the At a Glance page's R0 lines started (`research/comparators/comparator_overlays_2026-09-29/run_glance_r0.sh`).
+- 15:18, the R0 lines stopped at once on the quarter-2 solver stall (`comparator_arms_probe.m` line 101 called the raw simulator).
+  Its four calls pointed at the production wrapper (row SB, recorded in §1.-1185); 15:20 to 16:04 the batch completed, 0 failed rows.
+- 16:05, At a Glance regenerated on a541e05e58ab (17 figures, R0 lines from this run) and republished, version 40.
+- About 16:15, the principal on the four items of the close-out report: "1) change the witness wall to be less strict; 2) ok, implement
+  what you recommedn, 3) implement you recommendartion, 4) push and commit." RULING R452 (register §1.-1186).
+- 16:30: the witness rule written in the spec before any run; `tools/a3/apply_R452.py` applied to `auspac/gates/pf_gates_auspac.m`.
+- 16:40 to 17:43: the forward walls alone on the live record: ABORTED on a syntax error of mine in the report line (an unescaped
+  apostrophe); the report on disk stayed A3F3's (stamp 10:15). Fixed, the apply script corrected and shown to reproduce the live gate
+  from the saved original, `checkcode` clean.
+- 17:44 to 17:58: the re-run (`evidence/a3/landing/R452_pf_gates_live.txt`): against A3F3's report only the stamp and the two bar
+  texts differ; witness 2.88e-03 against the bar 4.53e-03, INVARIANT; plants 9.06e-03 / 1.26e-03 FIRE.
+- 17:59 to 18:00: row SB extended to the two operator smoke tests (three calls); forecast-mode smoke PASS, vintage smoke PASS, the
+  wrapper's fallback running in both (so both would have stopped on the raw call).
+- 18:05: register §1.-1186, the CURRENT STATE header, rulings index R452 (pin 443), notes on disclosure lines 49 and 82,
+  KNOWN_LIMITATIONS regenerated, the long-run pin's owner text (R451 confirmed), Check W drift saved
+  (`evidence/check_W_drift_before_refreeze_R452.txt`) and the parity record re-frozen under §1.-1186.

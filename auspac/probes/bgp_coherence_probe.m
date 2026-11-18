@@ -81,7 +81,7 @@ for cand = [400 300 240 160]
     try
         [init0, iv0, exon0, last0, desc0] = auspac_baseline(cand, ...
             struct('res_carry','none', 'trend', true));
-        sim0 = simul_backward_model(init0, cand, iv0);
+        sim0 = auspac_simul_bw(init0, cand, iv0, [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first; the default's result bit for bit where it converges
         T = cand; break
     catch
     end

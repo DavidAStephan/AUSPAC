@@ -1,0 +1,101 @@
+inv_stock_t0   run 17-Nov-2026 19:45:32
+model_facts --stamp (status 0): <!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+model_facts --check (status 0): [32mmodel_facts: FRESH[0m  mod_sha1=124cabfbb2df2dee114436db1dadc4d7e4f70f5f  generated=2026-11-17T16:29:05  head=609bb05
+
+DECISION RULES (fixed before the results; see the file header):
+  F2 pure: b on the de-trended stock gap (lag 2), ex 2020-21. (a) b<0, t<=-1.96 estimated, psi=-b/EC; (b) b<0, |t|<1.96 not identified,
+     calibration admissible only as row IHK's precedent and only in the q form beside F3; (c) b>=0, t<1.96 not built alone; (d) b>0, t>=1.96 closed.
+  F2 q: the record's AU_Q_GAP at lag 2, the same cases with theory sign b>0.  F1: proceeds unless BIC worsens by > 6 (2..6: disclosed).
+  F3: phi imposed at 1 unless the free loading is significantly negative (t <= -1.96).
+
+Record coefficients (compiled object): EC 0.0700, L1 0.3300, L2 0.1100, DF 0.7762, kacc 0, hat_w 1, GN 0.087830, rho_ib 0.6940, sigma_nm_w -0.216904, theta_kq 0.825538
+CONTROLS: C-T max|O+hat_w*HAT - AU_IB_NM_TARGET| 0.00e+00 | C-O max|O - (const + scale*ELS(-1))| 0.00e+00 | C-D max|AU_DLN_IB1 - dlog IB(-1)| 0.00e+00
+C-PE parsed terms: pe_ibnm_o 19 (object has 19 h_pac_binv_component1_*), pe_ibhat 19 (19)
+host residual at the record: sd 0.05130, mean -0.00095 over 113 q (primary); first row 1996Q2
+stock gap log(AU_KB_NM) - AU_ELS_L: trend +0.00043 /q (de-trended on 1995Q1 on); launch value -0.86832; sd de-trended 0.0290; CES capital term sd 0.0119
+
+=== PART 1: the residual at the record's coefficients on each stock form -- ex 2020-21 (PRIMARY)
+  P1 pure stock gap, de-trended (lag 2) [F2 PRIMARY]         T 113 | b -0.05790 (NW t -0.54) | implied target loading +0.827 (s.e. 1.525) | BIC -662.89 vs const-only -667.51
+  P2 pure stock gap, demeaned (lag 2)                        T 113 | b +0.04286 (NW t +0.52) | implied target loading -0.612 (s.e. 1.184) | BIC -662.87 vs const-only -667.51
+  P3 pure stock gap, de-trended (lag 1, host timing)         T 113 | b -0.06340 (NW t -0.58) | implied target loading +0.906 (s.e. 1.551) | BIC -662.91 vs const-only -667.51
+  Q2 AU_Q_GAP theta_kq (lag 2) [F2 q form]                   T 113 | b +0.02527 (NW t +0.79) | implied target loading +0.361 (s.e. 0.455) | BIC -663.02 vs const-only -667.51
+  Q1 AU_Q_GAP theta_kq (lag 1, R242's host term)             T 113 | b +0.03999 (NW t +1.12) | implied target loading +0.571 (s.e. 0.509) | BIC -663.33 vs const-only -667.51
+  QS q gap at theta = sigma (lag 2)                          T 113 | b +0.03682 (NW t +0.71) | implied target loading +0.526 (s.e. 0.739) | BIC -662.98 vs const-only -667.51
+  PU stock gap de-trended and user cost (lag 2), jointly     T 113 | b -0.07834 (NW t -0.72) | user cost -0.02260 (t -1.00) | implied target loading +1.119 (s.e. 1.564) | BIC -658.52 vs const-only -667.51
+  -- PART 2 (indicative: EC free, the expectation held at the record's h): dlog IB - E - L1 - L2 - DF on [gap, X]
+     P1 pure stock gap, de-trended (lag 2) [F2 PRIMARY]       EC +0.0876 (t +3.10) | b -0.04045 (t -0.33) | loading +0.462
+     Q2 AU_Q_GAP theta_kq (lag 2) [F2 q form]                 EC +0.0920 (t +3.47) | b +0.02847 (t +0.85) | loading +0.309
+
+=== PART 1: the residual at the record's coefficients on each stock form -- full
+  P1 pure stock gap, de-trended (lag 2) [F2 PRIMARY]         T 121 | b +0.00169 (NW t +0.02) | implied target loading -0.024 (s.e. 1.583) | BIC -716.26 vs const-only -721.06
+  P2 pure stock gap, demeaned (lag 2)                        T 121 | b +0.07954 (NW t +0.93) | implied target loading -1.136 (s.e. 1.226) | BIC -716.60 vs const-only -721.06
+  P3 pure stock gap, de-trended (lag 1, host timing)         T 121 | b -0.04000 (NW t -0.39) | implied target loading +0.571 (s.e. 1.459) | BIC -716.32 vs const-only -721.06
+  Q2 AU_Q_GAP theta_kq (lag 2) [F2 q form]                   T 121 | b +0.01416 (NW t +0.50) | implied target loading +0.202 (s.e. 0.406) | BIC -716.36 vs const-only -721.06
+  Q1 AU_Q_GAP theta_kq (lag 1, R242's host term)             T 121 | b +0.02886 (NW t +0.93) | implied target loading +0.412 (s.e. 0.443) | BIC -716.67 vs const-only -721.06
+  QS q gap at theta = sigma (lag 2)                          T 121 | b +0.01597 (NW t +0.34) | implied target loading +0.228 (s.e. 0.665) | BIC -716.31 vs const-only -721.06
+  PU stock gap de-trended and user cost (lag 2), jointly     T 121 | b -0.01236 (NW t -0.11) | user cost -0.01485 (t -0.71) | implied target loading +0.177 (s.e. 1.630) | BIC -711.67 vs const-only -721.06
+  -- PART 2 (indicative: EC free, the expectation held at the record's h): dlog IB - E - L1 - L2 - DF on [gap, X]
+     P1 pure stock gap, de-trended (lag 2) [F2 PRIMARY]       EC +0.0906 (t +3.20) | b +0.02044 (t +0.16) | loading -0.226
+     Q2 AU_Q_GAP theta_kq (lag 2) [F2 q form]                 EC +0.0902 (t +3.45) | b +0.01526 (t +0.51) | loading +0.169
+
+=== PART 1: the residual at the record's coefficients on each stock form -- to 2019Q4
+  P1 pure stock gap, de-trended (lag 2) [F2 PRIMARY]         T  95 | b -0.00596 (NW t -0.06) | implied target loading +0.085 (s.e. 1.476) | BIC -551.11 vs const-only -555.66
+  P2 pure stock gap, demeaned (lag 2)                        T  95 | b +0.02455 (NW t +0.30) | implied target loading -0.351 (s.e. 1.158) | BIC -551.13 vs const-only -555.66
+  P3 pure stock gap, de-trended (lag 1, host timing)         T  95 | b -0.00551 (NW t -0.05) | implied target loading +0.079 (s.e. 1.477) | BIC -551.11 vs const-only -555.66
+  Q2 AU_Q_GAP theta_kq (lag 2) [F2 q form]                   T  95 | b +0.01276 (NW t +0.36) | implied target loading +0.182 (s.e. 0.509) | BIC -551.15 vs const-only -555.66
+  Q1 AU_Q_GAP theta_kq (lag 1, R242's host term)             T  95 | b +0.03505 (NW t +0.95) | implied target loading +0.501 (s.e. 0.527) | BIC -551.45 vs const-only -555.66
+  QS q gap at theta = sigma (lag 2)                          T  95 | b +0.01749 (NW t +0.30) | implied target loading +0.250 (s.e. 0.839) | BIC -551.14 vs const-only -555.66
+  PU stock gap de-trended and user cost (lag 2), jointly     T  95 | b -0.01969 (NW t -0.17) | user cost -0.01145 (t -0.44) | implied target loading +0.281 (s.e. 1.619) | BIC -546.62 vs const-only -555.66
+  -- PART 2 (indicative: EC free, the expectation held at the record's h): dlog IB - E - L1 - L2 - DF on [gap, X]
+     P1 pure stock gap, de-trended (lag 2) [F2 PRIMARY]       EC +0.1251 (t +4.08) | b +0.08180 (t +0.62) | loading -0.654
+     Q2 AU_Q_GAP theta_kq (lag 2) [F2 q form]                 EC +0.1175 (t +3.97) | b +0.01783 (t +0.46) | loading +0.152
+
+=== PART 3: the business hat on the LEVEL market gap G = AU_YHAT_NM_DEM/au_w_qn_nm (finding 1)
+  G: trend +0.00138 pp/q, sd 0.0142, AR(1) 0.705 | AU_YHAT_NM: sd 0.0110, AR(1) 0.116 | corr 0.362 | the belief's persistence bc_lambda_q 0.6769
+  C-H the hat law rebuilt on AU_YHAT_NM reproduces the dbase hat: max|diff| 5.55e-17 (seed: the first forcing value, as business_inv.m)
+  C-R the record row rebuilt through the same path reproduces the residual: max|diff| 0.00e+00
+  -- ex 2020-21 (PRIMARY) (T 113, common rows)
+     record (AU_YHAT_NM, own smoothing)         | residual sd 0.05130 | BIC change vs the record  +0.00 (same rows, same parameter count)
+     level gap, own smoothing (INV_F1_S=own)    | residual sd 0.05130 | BIC change vs the record  -0.01 (same rows, same parameter count)
+     level gap, unsmoothed (INV_F1_S=0)         | residual sd 0.05130 | BIC change vs the record  -0.01 (same rows, same parameter count)
+  -- full (T 121, common rows)
+     record (AU_YHAT_NM, own smoothing)         | residual sd 0.05002 | BIC change vs the record  +0.00 (same rows, same parameter count)
+     level gap, own smoothing (INV_F1_S=own)    | residual sd 0.05002 | BIC change vs the record  -0.02 (same rows, same parameter count)
+     level gap, unsmoothed (INV_F1_S=0)         | residual sd 0.05002 | BIC change vs the record  -0.01 (same rows, same parameter count)
+  -- to 2019Q4 (T 95, common rows)
+     record (AU_YHAT_NM, own smoothing)         | residual sd 0.05270 | BIC change vs the record  +0.00 (same rows, same parameter count)
+     level gap, own smoothing (INV_F1_S=own)    | residual sd 0.05270 | BIC change vs the record  +0.00 (same rows, same parameter count)
+     level gap, unsmoothed (INV_F1_S=0)         | residual sd 0.05270 | BIC change vs the record  -0.00 (same rows, same parameter count)
+
+=== PART 4 / 5 -- ex 2020-21 (PRIMARY)
+  PART 4 free loading on the CES capital term (lag 2): b +0.12020 (NW t +0.52) -> phi = b/EC +1.717 (s.e. 3.285); t of phi against 1: +0.22
+  PART 5 record                       T 113 | residual sd 0.05130 | BIC change vs the record  +0.00 (no parameter estimated)
+  PART 5 F3 phi 1                     T 113 | residual sd 0.05128 | BIC change vs the record  -0.07 (no parameter estimated)
+  PART 5 F3 + F2q psi 0.35            T 113 | residual sd 0.05124 | BIC change vs the record  -0.27 (no parameter estimated)
+  PART 5 F3 + F2q psi 1               T 113 | residual sd 0.05143 | BIC change vs the record  +0.56 (no parameter estimated)
+  PART 5 F3 + F2q psi 1.5             T 113 | residual sd 0.05181 | BIC change vs the record  +2.22 (no parameter estimated)
+  PART 5 F2q psi 1 alone              T 113 | residual sd 0.05142 | BIC change vs the record  +0.51 (no parameter estimated)
+  PART 5 F1 own + F3 + F2q psi 1      T 113 | residual sd 0.05143 | BIC change vs the record  +0.57 (no parameter estimated)
+
+=== PART 4 / 5 -- full
+  PART 4 free loading on the CES capital term (lag 2): b +0.21945 (NW t +0.92) -> phi = b/EC +3.135 (s.e. 3.400); t of phi against 1: +0.63
+  PART 5 record                       T 121 | residual sd 0.05002 | BIC change vs the record  +0.00 (no parameter estimated)
+  PART 5 F3 phi 1                     T 121 | residual sd 0.04999 | BIC change vs the record  -0.18 (no parameter estimated)
+  PART 5 F3 + F2q psi 0.35            T 121 | residual sd 0.04999 | BIC change vs the record  -0.17 (no parameter estimated)
+  PART 5 F3 + F2q psi 1               T 121 | residual sd 0.05033 | BIC change vs the record  +1.46 (no parameter estimated)
+  PART 5 F3 + F2q psi 1.5             T 121 | residual sd 0.05088 | BIC change vs the record  +4.10 (no parameter estimated)
+  PART 5 F2q psi 1 alone              T 121 | residual sd 0.05033 | BIC change vs the record  +1.47 (no parameter estimated)
+  PART 5 F1 own + F3 + F2q psi 1      T 121 | residual sd 0.05033 | BIC change vs the record  +1.45 (no parameter estimated)
+
+=== PART 4 / 5 -- to 2019Q4
+  PART 4 free loading on the CES capital term (lag 2): b +0.06796 (NW t +0.30) -> phi = b/EC +0.971 (s.e. 3.215); t of phi against 1: -0.01
+  PART 5 record                       T  95 | residual sd 0.05270 | BIC change vs the record  +0.00 (no parameter estimated)
+  PART 5 F3 phi 1                     T  95 | residual sd 0.05269 | BIC change vs the record  -0.03 (no parameter estimated)
+  PART 5 F3 + F2q psi 0.35            T  95 | residual sd 0.05270 | BIC change vs the record  -0.00 (no parameter estimated)
+  PART 5 F3 + F2q psi 1               T  95 | residual sd 0.05296 | BIC change vs the record  +0.94 (no parameter estimated)
+  PART 5 F3 + F2q psi 1.5             T  95 | residual sd 0.05338 | BIC change vs the record  +2.44 (no parameter estimated)
+  PART 5 F2q psi 1 alone              T  95 | residual sd 0.05294 | BIC change vs the record  +0.88 (no parameter estimated)
+  PART 5 F1 own + F3 + F2q psi 1      T  95 | residual sd 0.05297 | BIC change vs the record  +0.97 (no parameter estimated)
+
+NOT COVERED: the dwelling hat (finding 1's second law) -- Tier D only; the expectation is never re-minted here (h at the record's EC).
+INV STOCK T0: DONE

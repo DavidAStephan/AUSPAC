@@ -1,0 +1,15 @@
+DEV CLLM START 11-17 21:05:45 | record 124cabfbb2df | sync 1s
+record dev panel CACHED: record_124cabfbb2df_R200_M100_R0MCE_all.csv
+---- variant 1: <DEV_PATCH only>
+CL LMKT patch (agg): au_l_dy*diff(AU_Y_GAP) -> au_l_dy*diff(AU_YHAT_NM_DEM)
+edited joint 8452c7e9bb45 (1 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_g            unemployment_gap_pp          record   -0.5096 @Q2   variant   -0.4506 @Q2   MOVE
+  MCE  eps_g            unemployment_rate_pp         record   -0.5096 @Q2   variant   -0.4506 @Q2   MOVE
+  R0   eps_pop_bar/B    imports_pct                  record   +0.7168 @Q82  variant   +0.7169 @Q160 Q
+DEV PANEL DIFF: 0 sign, 2 move, 1 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 387s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 91 PASS, 1 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.946412    FAIL HDEP
+R0 LR: 430s
+DEV CLLM: DONE (430s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_CLLM_20261117_210545.log

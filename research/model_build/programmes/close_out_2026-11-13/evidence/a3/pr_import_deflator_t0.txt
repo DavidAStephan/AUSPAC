@@ -1,0 +1,13 @@
+pr_import_deflator_t0   run 17-Nov-2026 22:18:26
+model_facts --stamp (status 0): <!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+decomposition control: max |EC gap - (D + (1 - au_pmne_w)*R)| = 1.42e-14 (au_pmne_w 0.4400, ported long-run foreign weight 0.5600)
+CONTROL C-R (record form, n 130): rho 0.1134551248 alpha 0.0758649175 sr 0.6467061399 ecm 0.0181732321 | joint 0.1134551248 0.0758649175 0.6467061399 0.0181732321
+
+FREE LONG-RUN WEIGHT: y = rho*y(-1) + alpha*(dq-T) + sr*dPCM + lamD*D(-1) + lamR*R(-1) + c;  theta = lamR/lamD (ported 0.56)
+  primary 1994Q1 on (df_t)   n 130 | rho +0.111 alpha +0.070 sr +0.648 (t  14.8) | lamD +0.0207 (t +1.50) lamR +0.0149 (t +0.83) | theta 0.721 (se 0.438; t vs 0.56 +0.37) | sr/(1-rho) 0.730, theta minus it t -0.02 | sd 1.324
+  without 2020Q1-2021Q4      n 122 | rho +0.095 alpha +0.177 sr +0.644 (t  14.1) | lamD +0.0117 (t +0.83) lamR +0.0031 (t +0.16) | theta 0.264 (se 1.317; t vs 0.56 -0.22) | sr/(1-rho) 0.711, theta minus it t -0.34 | sd 1.268
+  to 2019Q4                  n 104 | rho +0.093 alpha +0.089 sr +0.656 (t  14.6) | lamD +0.0080 (t +0.59) lamR +0.0010 (t +0.05) | theta 0.121 (se 2.094; t vs 0.56 -0.21) | sr/(1-rho) 0.723, theta minus it t -0.29 | sd 1.226
+
+VERDICT (rule fixed in the header): R2 CLOSE BY MEASUREMENT: the weight stays 0.56 (lamD t 1.50; theta 0.721, se 0.438); disclose
+R3: the data cannot tell the long run from the cumulated short run (t -0.02): disclose the overshoot as unidentified
+PR IMPORT DEFLATOR T0: DONE

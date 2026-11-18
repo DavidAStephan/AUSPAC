@@ -744,7 +744,7 @@ for w3k = 1:w3n
          squeeze(w3E(1,w3k,:)), squeeze(w3E(2,w3k,:)), max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))), ...
          max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:)))) / w3E(1,w3k,1));   % rel move = v1 (REPORTED), v2 = the wall's statistic (R287)
 end
-w3invok = w3invok && w3inv < 3e-3;   % R407: was 1e-2
+% R452: the witness's verdict is taken BELOW, after the planted wedges are read (its bar is half the larger plant). [superseded 2026-11-18, R452] here: w3inv < 3e-3 (R407)
 % ⚖ R287: the truncation control -- v2 between T* - 60 and T* must FIRE (>= 2e-2), or the witness cannot see the case it exists for
 w3tc = 0;
 for w3k = 1:w3n
@@ -774,11 +774,19 @@ if w3pfs
         w3pcf = max(w3pcf, max(abs(squeeze(w3E(1,w3k,:))' - w3Epf)) / w3E(1,w3k,1));
     end
 end
-w3pcok = max(w3pc, w3pcf) >= 3e-3;   % R371/R407: the wall's own bar (W3E-R witness v2 < 3e-3); R410: either plant (max ignores a NaN plant 2)
+w3pcok = max(w3pc, w3pcf) >= 3e-3;   % R371/R407: the plant's floor, UNCHANGED by R452; R410: either plant (max ignores a NaN plant 2)
+% ⚖ R452 (register §1.-1186; the principal, 2026-11-18: "change the witness wall to be less strict"): the witness is INVARIANT iff its v2 is below HALF THE LARGER
+% PLANTED WEDGE'S OWN v2 IN THIS RUN, capped at R109's 1e-2. [superseded 2026-11-18, R452] the fixed 3e-3 (R407). WHY THIS FORM: the witness and the plants are the
+% same statistic over the same normaliser (each host's peak envelope E(M)), so the witness is read against a defect of KNOWN size in the same solve, not against a
+% number taken on an earlier model. A row that makes a host settle sooner shrinks E(M) and raises witness and plant alike (programme A3: the witness's numerator
+% moved 5.5e-08 to 6.8e-08 while its reading went 2.88e-03 to 3.51e-03). The bar TIGHTENS when the plant is weak (a plant at its floor gives 1.5e-3) and cannot
+% pass R109's 1 %. The plant's floor above still has to hold on its own fixed number, so the control cannot pass by scaling.
+w3bar = min(1e-2, max(w3pc, w3pcf) / 2);
+w3invok = w3invok && w3inv < w3bar;
 if w3pfs, w3pft = sprintf('v2 %.2e', w3pcf); else, w3pft = 'NOT SOLVED (relres >= 1e-10)'; end
-frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e | wedge 2 (R410: lead terminal ''flat'' seeded from the control) %s -- max >= 3e-3 (the wall bar, R371/R407): %s\n', w3pc, w3pft, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
+frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e | wedge 2 (R410: lead terminal ''flat'' seeded from the control) %s -- max >= 3e-3 (the plant''s floor, R371/R407): %s\n', w3pc, w3pft, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 frep('  W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
-frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar 3e-3, R407) -- %s\n', w3inv, ...
+frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar %.2e = min(1e-2, half the larger planted wedge), R452) -- %s\n', w3inv, w3bar, ...
      strrep(strrep(char(string(w3invok)), 'true', 'INVARIANT'), 'false', 'NOT INVARIANT, VOID'));
 w3kb = find(strcmp(w3h, 'AU_IB_M'), 1); w3iel = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
 w3del = max(abs(w3sol{1,3}(w3iel, S.mlP+(1:W3R_T)) - w3sol{1,2}(w3iel, S.mlP+(1:W3R_T))));

@@ -1,0 +1,20 @@
+DEV PRKD0 START 11-17 22:18:33 | record 124cabfbb2df | sync 1s
+edited joint 124cabfbb2df (0 line(s) changed) | 1s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 409s
+---- variant 1: <DEV_PATCH only>
+PR KD: AU_PQ_O now: AU_PQ_O =  res_AU_PQ_O+log(AU_W)+au_pq_c0-AU_PROD_LAB-au_kd_on*pr_kd_c*AU_KDEEP(-1);
+PR KD: AU_KDEEP now: AU_KDEEP =  AU_YSTAR_L-AU_ELS_L-X_AU_KDREF;
+PR KD: done (form whole, coefficient 1.000000; 1/sigma = 1.863586)
+PR KD: written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint cda6d7599d76 (3 line(s) changed) | 409s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  no cell changed sign, moved by more than 10 %, or shifted its peak by more than 4 quarters
+DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 279 cells (MCE+R0)
+variant 1 panel: 818s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 137 PASS, 4 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.050549    FAIL
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.947311    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.946538    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.981825    FAIL HDEP
+R0 LR: 868s
+DEV PRKD0: DONE (868s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PRKD0_20261117_221833.log

@@ -1,0 +1,45 @@
+DEV PRKDwd START 11-17 22:33:59 | record 124cabfbb2df | sync 0s
+record dev panel CACHED: record_124cabfbb2df_R200_M100_R0MCE_eps_i-eps_c-eps_g-eps_s-eps_pQ_nm-eps_eff_bar-eps_pop_bar-eps_tot_perm-eps_wdr.csv
+---- variant 1: <DEV_PATCH only>
+PR KD: AU_PQ_O now: AU_PQ_O =  res_AU_PQ_O+log(AU_W)+au_pq_c0-AU_PROD_LAB-au_kd_on*pr_kd_c*AU_KDEEP(-1);
+PR KD: AU_KDEEP now: AU_KDEEP =  AU_YSTAR_L-AU_ELS_L-X_AU_KDREF;
+PR KD: done (form wholedual, coefficient 1.863586; 1/sigma = 1.863586)
+PR KD: written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint 8032261681b0 (3 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      business_investment_pct      record   +1.2336 @Q18  variant   +1.2646 @Q37  Q
+  MCE  eps_eff_bar      cpi_inflation_qtr_pp         record   -0.0492 @Q3   variant   +0.0395 @Q12  SIGN, MOVE, Q
+  MCE  eps_eff_bar      cpi_inflation_yy_pp          record   -0.1695 @Q5   variant   +0.1532 @Q13  SIGN, MOVE, Q
+  MCE  eps_eff_bar      i10y_ann_pp                  record   +0.0376 @Q15  variant   +0.0319 @Q14  MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_qtr_pp         record   -0.0644 @Q3   variant   -0.0533 @Q3   MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_yy_pp          record   -0.2081 @Q5   variant   +0.1780 @Q12  SIGN, MOVE, Q
+  MCE  eps_tot_perm     consumption_pct              record   +0.8077 @Q55  variant   +0.9033 @Q55  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   -0.0960 @Q51  variant   -0.1075 @Q51  MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   -0.0960 @Q51  variant   -0.1075 @Q51  MOVE
+  R0   eps_eff_bar      consumption_pct              record   +0.9750 @Q68  variant   +0.9629 @Q160 Q
+  R0   eps_eff_bar      cpi_inflation_yy_pp          record   -0.2148 @Q5   variant   +0.1899 @Q14  SIGN, MOVE, Q
+  R0   eps_eff_bar      gdp_pct                      record   +1.0416 @Q85  variant   +1.0327 @Q94  Q
+  R0   eps_eff_bar      govt_investment_pct          record   +1.0053 @Q160 variant   +1.0078 @Q129 Q
+  R0   eps_eff_bar      imports_pct                  record   +0.7195 @Q56  variant   +0.6998 @Q160 Q
+  R0   eps_eff_bar      policy_rate_ann_pp           record   -0.1634 @Q7   variant   -0.1449 @Q7   MOVE
+  R0   eps_pop_bar/B    consumption_pct              record   +1.0015 @Q81  variant   +0.9903 @Q137 Q
+  R0   eps_pop_bar/B    cpi_inflation_qtr_pp         record   -0.0769 @Q3   variant   -0.0671 @Q2   MOVE
+  R0   eps_pop_bar/B    cpi_inflation_yy_pp          record   -0.2619 @Q5   variant   +0.2174 @Q13  SIGN, MOVE, Q
+  R0   eps_pop_bar/B    gdp_pct                      record   +1.0536 @Q82  variant   +1.0458 @Q89  Q
+  R0   eps_pop_bar/B    govt_investment_pct          record   +1.0044 @Q124 variant   +1.0072 @Q116 Q
+  R0   eps_pop_bar/B    imports_pct                  record   +0.7168 @Q82  variant   +0.7180 @Q160 Q
+  R0   eps_tot_perm     consumption_pct              record   +0.8984 @Q110 variant   +1.0501 @Q114 MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.0750 @Q73  variant   -0.0789 @Q80  Q
+  R0   eps_tot_perm     imports_pct                  record   +2.0446 @Q85  variant   +2.1304 @Q97  Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   +0.0908 @Q71  variant   +0.1010 @Q105 MOVE, Q
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   +0.0227 @Q71  variant   +0.0253 @Q105 Q
+  R0   eps_wdr          consumption_pct              record   +0.0303 @Q84  variant   +0.0249 @Q73  MOVE, Q
+DEV PANEL DIFF: 5 sign, 15 move, 19 peak-quarter, 0 one-sided | 279 cells (MCE+R0)
+variant 1 panel: 342s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 137 PASS, 4 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.055477    FAIL
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.947697    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.946885    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.982374    FAIL HDEP
+R0 LR: 392s
+DEV PRKDwd: DONE (392s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PRKDwd_20261117_223359.log

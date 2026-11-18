@@ -1,0 +1,91 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+tr_exports_t0   run 17-Nov-2026 19:45:20
+model_facts --stamp (status 0): <!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+live (joint): au_g_x 0.553681 %/q, au_w_x_res 0.515788, au_xnr_gamma 0.811215, au_x_us 0.0220, au_ecm_pac_x 0.049921, au_xres_a 0.882207, au_ecm_xres 0.722189
+block range 1995Q1..2026Q2 (126 quarters); the ECM samples drop 2020Q1-2021Q4 on the block sample, the levels regressions dummy them
+Units: AU_WDR_L and log volumes are FRACTION; AU_RER_PQ_GAP is FRACTION ((PCM_AUD - PQ_NM_CYC)/100, + = real depreciation); AU_YHAT_US is
+PERCENT (the block reads it /100). The trend regressor is quarters/100, so tau x 4 = the trend in % a year.
+
+CONTROL C1 (row 1.7b, ex 2020-21, live AU_X_NR_O): ec 0.04992133 against the live au_ecm_pac_x 0.04992133
+CONTROL C2 (resource host, full block range): a 0.88220667, ecm 0.72218871 against the live 0.88220667, 0.72218871
+
+=== PART A: log X_NR - AU_WDR_L on the competitiveness level (and a trend); static OLS and DOLS(2,2), Newey-West(8) t; residual ADF(4)
+    approximate 5 % critical values for the ADF(4) t of the residual: -3.34 (one regressor, constant), -3.78 (+ trend), -4.99 (Gregory-Hansen,
+    a break in the trend, A4); A0/A3 impose gamma and are read against -2.86/-3.41 (no stochastic regressor estimated)
+
+  A0 live: gamma imposed, no trend
+    block (ex 2020-21)  T 126 | ADF(4) -1.69 | sd resid 0.1487 | c +3.0096 (NW t +80.14)
+    full                T 126 | ADF(4) -1.42 | sd resid 0.1804 | c +2.9844 (NW t +65.59)
+    to 2019Q4           T 100 | ADF(4) -0.82 | sd resid 0.1069 | c +3.0561 (NW t +105.54)
+
+  A1 gamma free, no trend
+    block (ex 2020-21)  T 126 | ADF(4) -2.13 | sd resid 0.1372 | c +3.0452 (NW t +102.91) gamma +1.1697 (NW t +7.99) | DOLS gamma +1.2198 (NW t +7.95)
+    full                T 126 | ADF(4) -1.62 | sd resid 0.1697 | c +3.0227 (NW t +78.79) gamma +1.1929 (NW t +6.93) | DOLS gamma +1.2467 (NW t +6.77)
+    to 2019Q4           T 100 | ADF(4) -1.27 | sd resid 0.0976 | c +3.0771 (NW t +131.68) gamma +1.0606 (NW t +10.50) | DOLS gamma +1.1131 (NW t +10.55)
+
+  A2 gamma free + linear trend (GOVERNING)
+    block (ex 2020-21)  T 126 | ADF(4) -3.85 | sd resid 0.0732 | c +3.2856 (NW t +81.20) gamma +0.5357 (NW t +5.82) trend/100q -0.4413 (NW t -6.80) | DOLS gamma +0.5663 (NW t +5.55)
+    full                T 126 | ADF(4) -3.69 | sd resid 0.0925 | c +3.3105 (NW t +69.22) gamma +0.4580 (NW t +4.01) trend/100q -0.5057 (NW t -5.88) | DOLS gamma +0.4674 (NW t +3.66)
+    to 2019Q4           T 100 | ADF(4) -3.16 | sd resid 0.0609 | c +3.2590 (NW t +80.96) gamma +0.6179 (NW t +11.38) trend/100q -0.3747 (NW t -6.88) | DOLS gamma +0.6784 (NW t +10.40)
+
+  A3 gamma imposed + linear trend
+    block (ex 2020-21)  T 126 | ADF(4) -3.62 | sd resid 0.0804 | c +3.2558 (NW t +84.35) trend/100q -0.3583 (NW t -6.68)
+    full                T 126 | ADF(4) -3.07 | sd resid 0.1023 | c +3.2753 (NW t +72.47) trend/100q -0.4068 (NW t -5.78)
+    to 2019Q4           T 100 | ADF(4) -2.95 | sd resid 0.0653 | c +3.2267 (NW t +85.14) trend/100q -0.2917 (NW t -5.30)
+
+  A4 gamma free + broken trend (DIAGNOSTIC)
+    block (ex 2020-21)  T 126 | ADF(4) -3.76 | sd resid 0.0636 | c +3.0438 (NW t +69.75) gamma +0.5471 (NW t +6.84) trend/100q +0.6190 (NW t +3.30) trend break -1.1252 (NW t -4.93) | break 1999Q3 | DOLS gamma +0.5663 (NW t +5.55)
+    full                T 126 | ADF(4) -3.74 | sd resid 0.0833 | c +3.0415 (NW t +76.18) gamma +0.4758 (NW t +4.91) trend/100q +0.6710 (NW t +3.50) trend break -1.2442 (NW t -4.82) | break 1999Q3 | DOLS gamma +0.4674 (NW t +3.66)
+    to 2019Q4           T 100 | ADF(4) -2.82 | sd resid 0.0448 | c +2.9603 (NW t +117.60) gamma +0.5830 (NW t +11.39) trend/100q +1.1522 (NW t +8.22) trend break -1.6349 (NW t -10.16) | break 1998Q3 | DOLS gamma +0.6784 (NW t +10.40)
+
+  A5 TOTAL exports (log AU_X - AU_WDR_L), gamma free, with and without the trend (diagnostic; resource exports follow mining capacity)
+    block T 126 | ADF(4) -2.58 | c +3.7654 (NW t +223.57) gamma +0.7706 (NW t +10.37)
+    block T 126 | ADF(4) -3.22 | c +3.8462 (NW t +135.11) gamma +0.5577 (NW t +10.44) trend/100q -0.1482 (NW t -3.71)
+
+=== PART B (au_x_us on the left at 0.022) and PART C (au_x_us FREE): dlog X_NR - g = ec*(O - x)(-1) + L1*(dlog X_NR(-1) - g) + do*(dO - g) [+ us*AU_YHAT_US/100/(1-w)]
+    no constant (row 1.7b); OLS t and NW(4) t; the "+c" line adds a constant (robustness: on history world demand does not grow at au_g_x)
+  B0 live AU_X_NR_O (the record)     lhs    | block (ex: ec +0.0499 (t +2.64/NW +2.44) L1 -0.216 (t -2.49) do +0.262 (t +2.89) n 117 | full: ec +0.0163 (t +0.80/NW +0.69) L1 -0.017 (t -0.19) do +0.346 (t +3.32) n 125 | to 2019Q4: ec +0.0140 (t +0.52/NW +0.60) L1 -0.279 (t -2.94) do +0.291 (t +3.02) n 99
+  B0 live AU_X_NR_O (the record)     free   | block (ex: ec +0.0447 (t +2.34/NW +2.20) L1 -0.240 (t -2.74) do +0.247 (t +2.73) us +0.1550 (t +1.83/NW +2.51) n 117 | full: ec +0.0073 (t +0.36/NW +0.31) L1 -0.082 (t -0.94) do +0.294 (t +2.86) us +0.3001 (t +3.23/NW +2.38) n 125 | to 2019Q4: ec +0.0110 (t +0.41/NW +0.52) L1 -0.303 (t -3.17) do +0.275 (t +2.86) us +0.1608 (t +1.82/NW +3.19) n 99
+  B0 live AU_X_NR_O (the record)     lhs+c  | block (ex: ec +0.0562 (t +3.01/NW +3.52) L1 -0.253 (t -2.95) do +0.244 (t +2.75) n 117 | full: ec +0.0163 (t +0.80/NW +0.70) L1 -0.018 (t -0.20) do +0.344 (t +3.26) n 125 | to 2019Q4: ec +0.0453 (t +1.42/NW +1.90) L1 -0.284 (t -3.01) do +0.276 (t +2.88) n 99
+  B-A0                               lhs    | block (ex: ec +0.0566 (t +3.00/NW +3.08) L1 -0.220 (t -2.57) do +0.269 (t +3.03) n 118 | full: ec +0.0166 (t +0.83/NW +0.67) L1 -0.016 (t -0.19) do +0.347 (t +3.36) n 126 | to 2019Q4: ec +0.0241 (t +0.82/NW +0.97) L1 -0.271 (t -2.88) do +0.299 (t +3.14) n 100
+  B-A0                               free   | block (ex: ec +0.0524 (t +2.77/NW +2.90) L1 -0.243 (t -2.83) do +0.256 (t +2.88) us +0.1561 (t +1.88/NW +2.65) n 118 | full: ec +0.0097 (t +0.50/NW +0.40) L1 -0.079 (t -0.92) do +0.297 (t +2.92) us +0.2991 (t +3.25/NW +2.37) n 126 | to 2019Q4: ec +0.0240 (t +0.82/NW +1.09) L1 -0.293 (t -3.10) do +0.285 (t +3.01) us +0.1619 (t +1.85/NW +3.35) n 100
+  B-A0                               lhs+c  | block (ex: ec +0.0560 (t +3.01/NW +3.51) L1 -0.250 (t -2.93) do +0.248 (t +2.82) n 118 | full: ec +0.0162 (t +0.80/NW +0.70) L1 -0.017 (t -0.20) do +0.345 (t +3.30) n 126 | to 2019Q4: ec +0.0452 (t +1.43/NW +1.90) L1 -0.280 (t -3.00) do +0.280 (t +2.95) n 100
+  B-A1                               lhs    | block (ex: ec +0.0714 (t +3.55/NW +4.50) L1 -0.237 (t -2.81) do +0.219 (t +3.23) n 118 | full: ec +0.0216 (t +1.01/NW +0.83) L1 -0.017 (t -0.20) do +0.255 (t +3.12) n 126 | to 2019Q4: ec +0.0449 (t +1.42/NW +2.00) L1 -0.271 (t -2.91) do +0.229 (t +3.16) n 100
+  B-A1                               free   | block (ex: ec +0.0653 (t +3.11/NW +3.58) L1 -0.250 (t -2.93) do +0.209 (t +3.05) us +0.1090 (t +1.28/NW +1.55) n 118 | full: ec +0.0076 (t +0.36/NW +0.27) L1 -0.082 (t -0.95) do +0.211 (t +2.61) us +0.2994 (t +3.16/NW +2.11) n 126 | to 2019Q4: ec +0.0352 (t +1.08/NW +1.38) L1 -0.291 (t -3.08) do +0.215 (t +2.94) us +0.1348 (t +1.49/NW +2.09) n 100
+  B-A1                               lhs+c  | block (ex: ec +0.0710 (t +3.60/NW +5.42) L1 -0.270 (t -3.21) do +0.210 (t +3.15) n 118 | full: ec +0.0207 (t +0.96/NW +0.85) L1 -0.019 (t -0.22) do +0.253 (t +3.07) n 126 | to 2019Q4: ec +0.0723 (t +2.14/NW +3.17) L1 -0.288 (t -3.13) do +0.221 (t +3.10) n 100
+  B-A2                               lhs    | block (ex: ec +0.1825 (t +5.38/NW +5.85) L1 -0.227 (t -2.84) do +0.294 (t +2.89) n 118 | full: ec +0.1064 (t +2.93/NW +1.99) L1 +0.007 (t +0.09) do +0.422 (t +3.51) n 126 | to 2019Q4: ec +0.1962 (t +3.99/NW +4.23) L1 -0.248 (t -2.84) do +0.346 (t +3.11) n 100
+  B-A2                               free   | block (ex: ec +0.1766 (t +5.21/NW +5.89) L1 -0.249 (t -3.09) do +0.278 (t +2.74) us +0.1457 (t +1.88/NW +2.29) n 118 | full: ec +0.0931 (t +2.60/NW +1.73) L1 -0.049 (t -0.59) do +0.364 (t +3.06) us +0.2674 (t +2.96/NW +2.22) n 126 | to 2019Q4: ec +0.1895 (t +3.84/NW +4.27) L1 -0.264 (t -3.00) do +0.329 (t +2.95) us +0.1240 (t +1.49/NW +1.90) n 100
+  B-A2                               lhs+c  | block (ex: ec +0.1787 (t +5.36/NW +5.49) L1 -0.259 (t -3.25) do +0.290 (t +2.89) n 118 | full: ec +0.1057 (t +2.86/NW +2.04) L1 +0.006 (t +0.08) do +0.421 (t +3.50) n 126 | to 2019Q4: ec +0.1997 (t +4.10/NW +3.99) L1 -0.266 (t -3.06) do +0.333 (t +3.02) n 100
+  B-A3                               lhs    | block (ex: ec +0.1679 (t +5.42/NW +6.26) L1 -0.250 (t -3.13) do +0.281 (t +3.38) n 118 | full: ec +0.0865 (t +2.59/NW +1.85) L1 -0.004 (t -0.05) do +0.355 (t +3.49) n 126 | to 2019Q4: ec +0.1716 (t +3.81/NW +4.40) L1 -0.267 (t -3.05) do +0.311 (t +3.46) n 100
+  B-A3                               free   | block (ex: ec +0.1619 (t +5.03/NW +5.95) L1 -0.258 (t -3.19) do +0.273 (t +3.23) us +0.0782 (t +0.97/NW +1.17) n 118 | full: ec +0.0662 (t +1.96/NW +1.39) L1 -0.058 (t -0.69) do +0.305 (t +3.00) us +0.2556 (t +2.73/NW +1.90) n 126 | to 2019Q4: ec +0.1650 (t +3.47/NW +3.92) L1 -0.274 (t -3.07) do +0.305 (t +3.32) us +0.0616 (t +0.70/NW +0.88) n 100
+  B-A3                               lhs+c  | block (ex: ec +0.1653 (t +5.44/NW +6.18) L1 -0.283 (t -3.56) do +0.278 (t +3.41) n 118 | full: ec +0.0855 (t +2.51/NW +1.91) L1 -0.005 (t -0.06) do +0.355 (t +3.47) n 126 | to 2019Q4: ec +0.1814 (t +4.07/NW +4.72) L1 -0.288 (t -3.33) do +0.302 (t +3.41) n 100
+  B-A4                               lhs    | block (ex: ec +0.1962 (t +4.95/NW +5.26) L1 -0.197 (t -2.45) do +0.334 (t +3.29) n 118 | full: ec +0.1152 (t +2.81/NW +1.82) L1 +0.015 (t +0.18) do +0.440 (t +3.74) n 126 | to 2019Q4: ec +0.2658 (t +3.86/NW +4.42) L1 -0.202 (t -2.25) do +0.400 (t +3.69) n 100
+  B-A4                               free   | block (ex: ec +0.1919 (t +4.87/NW +5.31) L1 -0.223 (t -2.74) do +0.312 (t +3.08) us +0.1587 (t +2.03/NW +2.67) n 118 | full: ec +0.1030 (t +2.56/NW +1.62) L1 -0.041 (t -0.49) do +0.376 (t +3.21) us +0.2655 (t +2.94/NW +2.30) n 126 | to 2019Q4: ec +0.2590 (t +3.76/NW +4.37) L1 -0.218 (t -2.42) do +0.379 (t +3.46) us +0.1219 (t +1.47/NW +1.80) n 100
+  B-A4                               lhs+c  | block (ex: ec +0.1908 (t +4.87/NW +4.91) L1 -0.227 (t -2.82) do +0.321 (t +3.21) n 118 | full: ec +0.1151 (t +2.76/NW +1.86) L1 +0.015 (t +0.18) do +0.440 (t +3.72) n 126 | to 2019Q4: ec +0.2637 (t +3.85/NW +3.98) L1 -0.216 (t -2.41) do +0.383 (t +3.52) n 100
+
+=== PART D: dlog X_RES - dO(-1) = a*(dO - dO(-1)) + ecm*GAP(-1) + c*dP(-k), on AU_X_RES_O_EST (exports.m:127-144), no constant; OLS t / NW(4) t
+  block range (the host's)   PRIMARY dRER (AU_RER_PQ_GAP) c -0.0436 (t -0.80/NW -0.66) | a 0.8842 ecm 0.7111 | n 126
+  block range (the host's)   dRER(-1)                     c -0.0466 (t -0.86/NW -0.87) | a 0.8810 ecm 0.7241 | n 126
+  block range (the host's)   dRTWI ((S_GAP+S_BAR)/100)    c -0.0520 (t -0.96/NW -0.82) | a 0.8851 ecm 0.7085 | n 126
+  block range (the host's)   dRTWI(-1)                    c -0.0624 (t -1.17/NW -1.28) | a 0.8797 ecm 0.7255 | n 126
+  block range (the host's)   dPCOM_AUD                    c +0.0258 (t +0.84/NW +0.92) | a 0.8821 ecm 0.7460 | n 126
+  block range (the host's)   dPCOM_AUD(-1)                c -0.0310 (t -1.04/NW -1.19) | a 0.8738 ecm 0.7047 | n 126
+  ex 2020-21                 PRIMARY dRER (AU_RER_PQ_GAP) c -0.0719 (t -1.29/NW -1.19) | a 0.8662 ecm 0.6744 | n 118
+  ex 2020-21                 dRER(-1)                     c -0.0597 (t -1.08/NW -1.15) | a 0.8634 ecm 0.7013 | n 118
+  ex 2020-21                 dRTWI ((S_GAP+S_BAR)/100)    c -0.0785 (t -1.42/NW -1.38) | a 0.8668 ecm 0.6722 | n 118
+  ex 2020-21                 dRTWI(-1)                    c -0.0690 (t -1.26/NW -1.43) | a 0.8627 ecm 0.7033 | n 118
+  ex 2020-21                 dPCOM_AUD                    c +0.0180 (t +0.56/NW +0.62) | a 0.8655 ecm 0.7141 | n 118
+  ex 2020-21                 dPCOM_AUD(-1)                c -0.0359 (t -1.16/NW -1.33) | a 0.8546 ecm 0.6759 | n 118
+  to 2019Q4                  PRIMARY dRER (AU_RER_PQ_GAP) c -0.0695 (t -1.17/NW -1.09) | a 0.8843 ecm 0.6710 | n 100
+  to 2019Q4                  dRER(-1)                     c -0.0553 (t -0.94/NW -1.05) | a 0.8821 ecm 0.6988 | n 100
+  to 2019Q4                  dRTWI ((S_GAP+S_BAR)/100)    c -0.0762 (t -1.29/NW -1.26) | a 0.8846 ecm 0.6684 | n 100
+  to 2019Q4                  dRTWI(-1)                    c -0.0629 (t -1.08/NW -1.26) | a 0.8817 ecm 0.7005 | n 100
+  to 2019Q4                  dPCOM_AUD                    c +0.0211 (t +0.57/NW +0.62) | a 0.8841 ecm 0.7179 | n 100
+  to 2019Q4                  dPCOM_AUD(-1)                c -0.0346 (t -0.98/NW -1.10) | a 0.8722 ecm 0.6722 | n 100
+
+=== PART E: launch volume shares (2026Q2, of the sum of the three): non-resource 0.411, resource 0.542, farm 0.047
+    long-run total-export elasticity to the competitiveness level = share_NR x gamma: live 0.411 x 0.8112 = 0.333; A2 (block fit) 0.411 x 0.5357 = 0.220
+TR EXPORTS T0: DONE

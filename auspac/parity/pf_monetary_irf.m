@@ -547,10 +547,10 @@ type(report);
 % model is current in the globals ---------------------------------------------------
 function bw = pf_mon_bw(S)
 Tb = S.T;
-simB0 = simul_backward_model(S.init, Tb, S.innov0(S.last+1:S.last+Tb));
+simB0 = auspac_simul_bw(S.init, Tb, S.innov0(S.last+1:S.last+Tb), [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first
 X1 = S.innov0(S.last+1:S.last+Tb).data;
 X1(1, [S.ishk(:); S.ibs(:)]') = X1(1, [S.ishk(:); S.ibs(:)]') + S.shock;   % ROW B1b: + the belief partner
-simB1 = simul_backward_model(S.init, Tb, dseries(X1, S.last+1, S.exon));
+simB1 = auspac_simul_bw(S.init, Tb, dseries(X1, S.last+1, S.exon), [2 9 0]);   % ROW SB
 bw = struct();
 bw.irfC = 100*(log(simB1.AU_HH_COR(S.last+1:S.last+Tb).data) - ...
                log(simB0.AU_HH_COR(S.last+1:S.last+Tb).data));

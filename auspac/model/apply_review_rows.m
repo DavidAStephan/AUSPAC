@@ -110,7 +110,7 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_ABS
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ga_on\n\tau_ga_theta\n\tau_ga_rho\n\tau_ga_sh\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GAREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GAREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_ga_on = 1;   // REVIEW ROW GA: the equilibrium real exchange rate reads public absorption, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
-      'au_ga_theta = 1.0;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA3: re-calibrated on the model of batches AU2 and A1 [superseded] 1.2 (ROW GA2)\n' ...
+      'au_ga_theta = 1.7;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA4 (programme A3, R448): re-calibrated under the same rule on the model with imputed rent a household income leg and programme A3''s rows [superseded] 1.0 (ROW GA3), 1.2 (ROW GA2)\n' ...
       'au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap\n' ...
       'au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not assigned');
 % ---- ROW AU2.G3 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): THE MINING EXPECTATION'S TARGET SLOT NETS THE PUBLIC-ABSORPTION PART OF AU_S_BAR. The slot of pac_expectation_pac_mining (mining.m, BGP1 patch) holds the A$ commodity component the
@@ -360,6 +360,38 @@ n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline spr
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DWHREF\n\tX_AU_YHDREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: the ROW DW references not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_dwi_on = 1;   // ROW DW: household income counts the operating surplus of dwellings owned by persons, gap form (0: it reaches no account, the form before the row)\n') ...
       sprintf('au_w_sav_d = %.12g;   // ROW DW: CALIBRATED from data, GOS of dwellings owned by persons over gross disposable income (ABS 5206 A2303373F / A2302939L, SA, mean of the last eight quarters)\n', dww) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: the ROW DW parameters not assigned');
+% ---- ROW CW (programme A3, audit 3 finding 7; ruling R448). The consumption host's wage-and-transfer leg read the change of a gap whose TREND steps
+% on a permanent labour-supply or efficiency shock, so consumption fell although no income fell. The leg now reads actual real labour-income growth
+% less the trend growth of the no-shock path (FR-BDF 2026 eq. 35: growth less a smooth trend growth): the trend's own change is added back, less its
+% reference. Gap form (X_AU_DELSREF = the lagged change of AU_ELS_L; gate au_cwg_on). AU_ELS_L reads only exogenous variables, so on every temporary
+% shock the term is zero.
+cwl = regexp(txt, '\n\tdiff\(log\(AU_HH_COR\)\) =  [^\n]*;', 'match'); assert(numel(cwl) == 1, 'apply_review_rows ROW CW: the AU_HH_COR host occurs %d times', numel(cwl)); cwl = cwl{1};
+cwo = 'alpha_c_wb*diff(AU_WT_H_REAL_GAP(-1))'; assert(numel(strfind(cwl, cwo)) == 1, 'apply_review_rows ROW CW: the wage leg occurs %d times in the host', numel(strfind(cwl, cwo)));
+txt = strrep(txt, cwl, strrep(cwl, cwo, 'alpha_c_wb*(diff(AU_WT_H_REAL_GAP(-1))+au_cwg_on*(diff(AU_ELS_L(-1))-X_AU_DELSREF))'));
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_cwg_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cwg_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_DELSREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_DELSREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_cwg_on = 1;   // ROW CW: the consumption wage leg nets the trend step (0: the change of the gap, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cwg_on not assigned');
+% ---- ROW GK (programme A3, audit 3 finding 10; ruling R448). The government-consumption target cumulated non-market potential growth, of which
+% au_kappa_qk_g is public-capital growth, while aggregate potential excludes public capital: public investment raised the government-consumption
+% target and nothing else. The target's deviations now follow aggregate potential growth (FR-BDF, ECB-BASE: government consumption tied to long-run
+% output): the wedge between the two growth rates is held on its reference path. Gap form (X_AU_GKREF; gate au_gk_on).
+gkl = regexp(txt, '\n\tAU_QN_GC_TARGET =  [^\n]*;', 'match'); assert(numel(gkl) == 1, 'apply_review_rows ROW GK: the AU_QN_GC_TARGET line occurs %d times', numel(gkl)); gkl = gkl{1};
+assert(contains(gkl, 'AU_YSTAR_NMK_G*au_chi_gnmk') && contains(gkl, 'diff(AU_YSTAR_L)*(1-au_chi_gnmk)'), 'apply_review_rows ROW GK: the target line is not the form the row was written for');
+txt = strrep(txt, gkl, [gkl(1:end-1) '-au_gk_on*au_chi_gnmk*(AU_YSTAR_NMK_G-diff(AU_YSTAR_L)-X_AU_GKREF);']);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_gk_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_gk_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GKREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GKREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_gk_on = 1;   // ROW GK: the government-consumption target follows aggregate potential in deviations (0: non-market potential, public capital included, the form before the row)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_gk_on not assigned');
+% ---- ROW UIP (programme A3, audit 3 finding 11; ruling R448). R0's exchange-rate present value is a frozen literal minted on the reference's US
+% rule, where the US gap was a fraction; the live rule reads it in percent (row RV2.2), so the literal's US leg priced a hundredth of the rule
+% the model simulates. The missing part is added in gap form (X_AU_BSYUSREF = the lagged belief US gap; gate au_uipus_on); its loading is DERIVED
+% from the live rule's coefficients. The forward regimes replace this equation, so they do not read the term.
+upl = regexp(txt, '\n\tAU_PV_I_UIP =  [^\n]*;', 'match'); assert(numel(upl) == 1, 'apply_review_rows ROW UIP: the AU_PV_I_UIP law occurs %d times', numel(upl)); upl = upl{1};
+assert(numel(strfind(upl, 'AU_BS_YHAT_US(-1)/100*0.042706705601')) == 1, 'apply_review_rows ROW UIP: the literal''s US-gap loading is not the one the split was derived from');
+assert(numel(strfind(txt, sprintf('\n\tAU_BS_YHAT_US =  AU_BS_YHAT_US(-1)*0.8954+res_bs_yhat_us;'))) == 1, 'apply_review_rows ROW UIP: the belief US-gap law is not the AR(0.8954) the loading is derived on');
+txt = strrep(txt, upl, [upl(1:end-1) '+au_uipus_on*au_uip_us_x*(AU_BS_YHAT_US(-1)-X_AU_BSYUSREF);']);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_uipus_on\n\tau_uip_us_x\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_BSYUSREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_BSYUSREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_uipus_on = 1;   // ROW UIP: the R0 exchange-rate present value prices the live US rule (0: the frozen literal alone)\n') sprintf('au_uip_us_x = -(0.08)*(au_alpha_i_us*(0.92*au_kappa_pi_us/((1-0.92*au_lambda_pi_us)*(1-0.92*0.8954)))+au_beta_i_us*(1/(1-0.92*0.8954)-1))+0.193823687246/100;   // ROW UIP: DERIVED, the live rule US leg per percent of gap less the part the literal carries\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_uipus_on / au_uip_us_x not assigned');
 % ---- ROW CO7 (programme CO, register 1.-1174; the farm-harvest finding of 1.-1173). Farm output is a supply process, the farm export
 % host ships a harvest with a lag (R414: impact au_xag_a, EC au_ecm_xag) and farm-held inventories are exogenous (R414), so the part of a
 % harvest not yet shipped landed in residual MARKET output (-0.35 % at Q1 for a 10 % harvest; Check SEC S6 -0.82 per $ of farm VA). In
@@ -481,6 +513,15 @@ if nargin >= 2 && ~isempty(root)
     dwq = dwx; dwq(~isfinite(dwq)) = 0; db.AU_DWH_REAL = dseries(dwx, db.dates(1), 'AU_DWH_REAL'); db.X_AU_DWHREF = dseries(dwq, db.dates(1), 'X_AU_DWHREF');   % ROW DW: the realised leg, so the term is zero on history
     yhq = db.AU_YH_DIS_REP.data; yhq(~isfinite(yhq)) = 0; db.X_AU_YHDREF = dseries(yhq, db.dates(1), 'X_AU_YHDREF');   % ROW DW: realised disposable income on the three legs (law = history, ROW NL4-E1)
     fprintf('apply_review_rows ROW DW: reference histories written (dwelling leg last %.6f, three-leg disposable income last %.6f)\n', dwx(find(isfinite(dwx), 1, 'last')), yhq(find(yhq ~= 0, 1, 'last')));
+    assert(any(strcmp(db.name, 'AU_ELS_L')), 'apply_review_rows ROW CW: dbase_updated lacks AU_ELS_L');
+    cwe = db.AU_ELS_L.data; cwx = [NaN; NaN; cwe(2:end-1) - cwe(1:end-2)]; cwx(~isfinite(cwx)) = 0; db.X_AU_DELSREF = dseries(cwx, db.dates(1), 'X_AU_DELSREF');   % ROW CW: X(t) = ELS(t-1) - ELS(t-2), so the term is zero on history
+    fprintf('apply_review_rows ROW CW: reference history written (the lagged change of AU_ELS_L, last %.6f)\n', cwx(end));
+    assert(all(ismember({'AU_YSTAR_NMK_G', 'AU_YSTAR_L'}, db.name)), 'apply_review_rows ROW GK: dbase_updated lacks a leg of the potential-growth wedge');
+    gkx = db.AU_YSTAR_NMK_G.data - [NaN; diff(db.AU_YSTAR_L.data)]; gkx(~isfinite(gkx)) = 0; db.X_AU_GKREF = dseries(gkx, db.dates(1), 'X_AU_GKREF');   % ROW GK: the realised wedge, so the term is zero on history
+    fprintf('apply_review_rows ROW GK: reference history written (non-market less aggregate potential growth, last %.6f)\n', gkx(end));
+    assert(any(strcmp(db.name, 'AU_BS_YHAT_US')), 'apply_review_rows ROW UIP: dbase_updated lacks AU_BS_YHAT_US');
+    upe = db.AU_BS_YHAT_US.data; upx = [NaN; upe(1:end-1)]; upx(~isfinite(upx)) = 0; db.X_AU_BSYUSREF = dseries(upx, db.dates(1), 'X_AU_BSYUSREF');   % ROW UIP: X(t) = AU_BS_YHAT_US(t-1), so the term is zero on history
+    fprintf('apply_review_rows ROW UIP: reference history written (the lagged belief US gap, last %.6f)\n', upx(end));
     assert(any(strcmp(db.name, 'AU_TAU_CIT_GAP')), 'apply_review_rows ROW CT: dbase_updated lacks the company-tax gap');
     ctx = db.AU_TAU_CIT_GAP.data; ctx(~isfinite(ctx)) = 0; db.X_AU_CITREF = dseries(ctx, db.dates(1), 'X_AU_CITREF');   % ROW CT: the reference is the realised gap, so the term is zero on history
     fprintf('apply_review_rows ROW CT: reference history written (company-tax gap last %.6f)\n', ctx(end));

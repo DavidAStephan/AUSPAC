@@ -19,6 +19,7 @@ varexo
 	AU_S_GAP
 	AU_WDR_L
 	AU_X
+	AU_XNR_TR
 	AU_XR_M
 	AU_X_AG
 	AU_X_AG_GAP

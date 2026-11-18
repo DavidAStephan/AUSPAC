@@ -280,6 +280,8 @@ if opts.fin
     fin.uipeqs  = {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_UIP'']\n\tAU_PV_ANCHOR_UIP =  %.16g*AU_PV_ANCHOR_UIP(-1)' ...
                             '+(1-%.16g)*%s;\n'], rho_pv_anchor, rho_pv_anchor, diffu)};
     fin.uipline = hitu;
+    kxu = find(strcmp(strtrim(lines), 'X_AU_BSYUSREF'));   % ROW UIP (programme A3): the row's one reader is the R0 literal replaced above; a declared, unused varexo is a Dynare error
+    assert(numel(kxu) <= 1, 'build_joint_mce ROW UIP: expected at most ONE X_AU_BSYUSREF declaration, found %d', numel(kxu)); lines(kxu) = [];
 end
 
 % ---- ROW 10.1 (2026-09-14): PERMANENT INCOME FORWARD in 'mce' mode -- production REGIME=1's pv_yh branch (au_pac.mod:2755),

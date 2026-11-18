@@ -1,0 +1,91 @@
+DEV PRKDmdINVr0 START 11-18 01:29:34 | record 124cabfbb2df | sync 1s
+INV F2: done (form q, psi 0.35); AU_IB_NM_TARGET now: AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w+inv_f2_psi*AU_Q_GAP(-1);
+INV F3: launch capital share s_K = 0.3535 (z -0.0177; alpha 0.35, sigma 0.5366)
+INV F3: inv_f3_ref (k) at dbase row 133 (start 1993Q1) = -0.006229790676548058 (/Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+INV F3: done (object k, site O, phi 1); AU_IB_NM_O now: AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1)+inv_f3_phi*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-inv_f3_ref);
+PR KD: INV patches applied first (f2,f3)
+PR KD: control -- rebuilt AU_QN_NM_L on dbase row 133 minus the dbase series = 0.00e+00
+PR KD: market capital share at launch s_K = 0.35349 (z -0.01771); pr_kd_ref = -0.006229790676548058 (dbase row 133, start 1993Q1, /Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+PR KD: AU_PQ_O now: AU_PQ_O =  res_AU_PQ_O+log(AU_W)+au_pq_c0-AU_PROD_LAB-au_kd_on*pr_kd_c*AU_KDEEP(-1);
+PR KD: AU_KDEEP now: AU_KDEEP =  au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-(AU_ELS_L+au_gm_on*(AU_NSTAR_MKT_L(-1)-AU_NSTAR_L(-1)-X_AU_NMSREF))-au_ces_kl0_nm)))-pr_kd_ref+pr_kd_zero*X_AU_KDREF;
+PR KD: done (form mktdual, coefficient 1.863586; 1/sigma = 1.863586)
+PR KD: written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint 600319b1879e (16 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          govt_consumption_pct         record   -0.0083  screen   -0.0115  MOVE
+  eps_c          govt_investment_pct          record   -0.0180  screen   -0.0230  MOVE
+  eps_eff_bar    cpi_inflation_yy_pp          record   -0.2148  screen   +0.2068  SIGN, MOVE
+  eps_eff_bar    i10y_ann_pp                  record   -0.0336  screen   -0.0292  MOVE
+  eps_eff_bar    policy_rate_ann_pp           record   -0.1634  screen   -0.1426  MOVE
+  eps_eff_bar    policy_rate_qtr_pp           record   -0.0409  screen   -0.0357  MOVE
+  eps_g          consumption_pct              record   -0.4885  screen   -0.3906  MOVE
+  eps_g          cpi_inflation_yy_pp          record   +0.4573  screen   +0.4110  BAND out->IN, MOVE
+  eps_g          govt_investment_pct          record   -0.0435  screen   -0.0488  MOVE
+  eps_i          business_investment_pct      record   -0.6348  screen   -0.9316  BAND out->IN, MOVE
+  eps_i          gdp_pct                      record   -0.2085  screen   -0.2330  MOVE
+  eps_i          govt_consumption_pct         record   -0.0469  screen   -0.0687  MOVE
+  eps_i          govt_investment_pct          record   -0.0648  screen   -0.0933  MOVE
+  eps_i          imports_pct                  record   -0.2261  screen   -0.3150  BAND out->IN, MOVE
+  eps_pQ_nm      govt_consumption_pct         record   +0.0072  screen   +0.0110  MOVE
+  eps_pQ_nm      govt_investment_pct          record   +0.0098  screen   +0.0147  MOVE
+  eps_pibar_au   business_investment_pct      record   +1.0998  screen   +2.0979  MOVE
+  eps_pibar_au   consumption_pct              record   +0.2673  screen   +0.4662  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0234  screen   +0.0279  MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.0925  screen   +0.1097  MOVE
+  eps_pibar_au   dwelling_investment_pct      record   -0.1332  screen   -0.1514  MOVE
+  eps_pibar_au   exports_pct                  record   -0.0533  screen   -0.0791  MOVE
+  eps_pibar_au   gdp_pct                      record   +0.1776  screen   +0.3393  MOVE
+  eps_pibar_au   govt_consumption_pct         record   +0.0745  screen   +0.1480  MOVE
+  eps_pibar_au   govt_investment_pct          record   +0.0958  screen   +0.1932  MOVE
+  eps_pibar_au   i10y_ann_pp                  record   +0.0171  screen   +0.0216  MOVE
+  eps_pibar_au   imports_pct                  record   +0.4540  screen   +0.7207  MOVE
+  eps_pibar_au   policy_rate_ann_pp           record   +0.0837  screen   +0.1060  MOVE
+  eps_pibar_au   policy_rate_qtr_pp           record   +0.0209  screen   +0.0265  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   -0.1492  screen   +0.1904  SIGN, MOVE
+  eps_pibar_au   unemployment_gap_pp          record   -0.0296  screen   -0.0509  MOVE
+  eps_pibar_au   unemployment_rate_pp         record   -0.0296  screen   -0.0509  MOVE
+  eps_pop_barB   cpi_inflation_qtr_pp         record   -0.0769  screen   -0.0671  MOVE
+  eps_pop_barB   cpi_inflation_yy_pp          record   -0.2619  screen   +0.2315  SIGN, MOVE
+  eps_s          consumption_pct              record   -0.0822  screen   +0.0926  SIGN, MOVE
+  eps_tot_perm   consumption_pct              record   +0.8984  screen   +0.7618  MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.0750  screen   +0.0657  SIGN, MOVE
+  eps_tot_perm   i10y_ann_pp                  record   +0.0188  screen   +0.0165  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0646  screen   +0.0543  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0162  screen   +0.0136  MOVE
+  eps_tp         business_investment_pct      record   -0.5949  screen   -1.1340  MOVE
+  eps_tp         cpi_inflation_qtr_pp         record   -0.0137  screen   -0.0167  MOVE
+  eps_tp         cpi_inflation_yy_pp          record   -0.0533  screen   -0.0648  MOVE
+  eps_tp         dwelling_investment_pct      record   +0.0372  screen   +0.0482  MOVE
+  eps_tp         exports_pct                  record   -0.0177  screen   -0.0299  MOVE
+  eps_tp         gdp_pct                      record   -0.0995  screen   -0.1555  MOVE
+  eps_tp         govt_consumption_pct         record   -0.0366  screen   -0.0701  MOVE
+  eps_tp         govt_investment_pct          record   -0.0483  screen   -0.0952  MOVE
+  eps_tp         imports_pct                  record   -0.2252  screen   -0.3557  MOVE
+  eps_tp         policy_rate_ann_pp           record   -0.0437  screen   -0.0573  MOVE
+  eps_tp         policy_rate_qtr_pp           record   -0.0109  screen   -0.0143  MOVE
+  eps_tp         real_exchange_rate_pct       record   -0.0545  screen   -0.0981  MOVE
+  eps_tp         unemployment_gap_pp          record   +0.0307  screen   +0.0408  MOVE
+  eps_tp         unemployment_rate_pp         record   +0.0307  screen   +0.0408  MOVE
+  eps_ustarA     cpi_inflation_qtr_pp         record   -0.0883  screen   -0.0768  MOVE
+  eps_ustarA     cpi_inflation_yy_pp          record   -0.3051  screen   -0.2318  MOVE
+  eps_ustarB     cpi_inflation_qtr_pp         record   -0.0852  screen   -0.0751  MOVE
+  eps_ustarB     cpi_inflation_yy_pp          record   -0.2878  screen   +0.2333  SIGN, MOVE
+  eps_wdr        business_investment_pct      record   -0.1142  screen   -0.0811  MOVE
+  eps_wdr        consumption_pct              record   +0.0270  screen   +0.0549  MOVE
+  eps_wdr        gdp_pct                      record   -0.0376  screen   -0.0242  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0128  screen   -0.0081  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0124  screen   -0.0076  MOVE
+R0 SCREEN DIFF: 6 sign, 3 band (3 in / 0 out), 63 move | 208 cells
+R0 panel: 128s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 132 PASS, 9 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.943763    FAIL HDEP
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.062757    FAIL HDEP
+   R0    eps_eff_wdr    real_wage               req  +1.000000  tol 0.050000   Q(T)   +1.062888    FAIL
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.929423    FAIL
+   R0    eps_part_bar   real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.054868    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.928897    FAIL HDEP
+   R0    eps_pop_bar_B   real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.054920    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.944565    FAIL HDEP
+   R0    eps_ustar_A    real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.055682    FAIL HDEP
+R0 LR: 178s
+DEV PRKDmdINVr0: DONE (178s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PRKDmdINVr0_20261118_012934.log

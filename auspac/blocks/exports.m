@@ -12,6 +12,9 @@ rng(20260820, 'twister');
 
 dbase = dseries(fullfile('..', 'data', 'dbase_updated.mat'));
 dbase.AU_X_NR_tmp = log(dbase.AU_X_NR);   % ROW IG3 (register 1.-545): the NON-RESOURCE O-target, written in logs
+% ⭐ ROW XT (programme A3): the share trend's history, quarters since 1995Q1 over 100 (a fixed origin, so the constant does not move with the dbase's first date)
+xt_q1 = sscanf(char(dbase.dates(1)), '%dQ%d'); xt_k = xt_q1(1)*4 + xt_q1(2) - 1 + (0:dbase.nobs-1)';
+dbase.AU_XNR_TR = dseries((xt_k - 1995*4)/100, dbase.dates(1), 'AU_XNR_TR');
 
 ok       = find(isfinite(dbase.AU_X_NR.data) & isfinite(dbase.AU_WDR_L.data) ...
               & isfinite(dbase.AU_S_GAP.data) & isfinite(dbase.AU_YHAT_US.data) ...
@@ -90,7 +93,23 @@ iw3 = io_content_weights();
 % the NON-RESOURCE target's three loadings, DERIVED: the aggregate loading re-expressed on the non-resource level (au_x_wdr_eff = au_x_nr_leff = 1 - w_x_res
 % by construction, so the first two are 1 -- asserted, a check that the re-expression is the right one)
 set_param_value('au_xnr_wdr', pval('au_x_wdr_eff')/(1 - pval('au_w_x_res')));   % ROW XC (R428, register §1.-1161): the R72 leg au_xnr_leff left the target
-set_param_value('au_xnr_gamma', pval('au_gamma_x')/(1 - pval('au_w_x_res')));
+% ⭐ ROW XT (programme A3, audit 3 finding 4): the target's price elasticity and share trend ESTIMATED, with the constant, by explicit OLS on the block
+% range: log X_NR - au_xnr_wdr*AU_WDR_L = c + gamma*AU_RER_PQ_GAP + tau*AU_XNR_TR + one dummy per quarter 2020Q1-2021Q4. Newey-West(8) t.
+% ⛔ gamma > 0 and the trend, each |t| >= 1.96, or the block STOPS (tools/a3/tr_exports_t0.m, rule R-T12). [superseded 2026-11-17, row XT] the
+% reference's total-export elasticity re-expressed, au_gamma_x/(1 - au_w_x_res).
+xt_ds = arrayfun(@(i) strtrim(char(dbase.dates(i))), (1:dbase.nobs)', 'UniformOutput', false);
+xt_i1 = find(strcmp(xt_ds, strtrim(char(rangeOLS(1))))); xt_i2 = find(strcmp(xt_ds, strtrim(char(rangeOLS(end))))); assert(isscalar(xt_i1) && isscalar(xt_i2), 'exports ROW XT: the OLS range is not inside dbase');
+xt_y = log(dbase.AU_X_NR.data(:)) - pval('au_xnr_wdr')*dbase.AU_WDR_L.data(:); xt_rer = dbase.AU_RER_PQ_GAP.data(:); xt_tr = dbase.AU_XNR_TR.data(:);
+xt_r = (xt_i1:xt_i2)'; assert(all(isfinite(xt_y(xt_r))) && all(isfinite(xt_rer(xt_r))), 'exports ROW XT: a non-finite input inside the range');
+xt_D = double(xt_k(xt_r) == (2020*4:2021*4+3)); xt_D = xt_D(:, any(xt_D, 1));   % a quarter outside the range gets no dummy
+xt_X = [ones(numel(xt_r), 1), xt_rer(xt_r), xt_tr(xt_r), xt_D]; xt_b = xt_X \ xt_y(xt_r); xt_e = xt_y(xt_r) - xt_X*xt_b;
+xt_Q = inv(xt_X'*xt_X); xt_S = (xt_X.*xt_e)'*(xt_X.*xt_e);
+for xt_L = 1:8, xt_G = (xt_X(xt_L+1:end, :).*xt_e(xt_L+1:end))'*(xt_X(1:end-xt_L, :).*xt_e(1:end-xt_L)); xt_S = xt_S + (1 - xt_L/9)*(xt_G + xt_G'); end
+xt_se = sqrt(diag(xt_Q*xt_S*xt_Q)); xt_t = xt_b ./ xt_se;
+fprintf('ROW XT non-resource target: c %+.4f, gamma %+.4f (NW t %.2f), trend %+.4f per 100 q (NW t %.2f; %.2f %% a year), %d obs, sd %.4f; the re-expressed reference elasticity was %.4f\n', ...
+    xt_b(1), xt_b(2), xt_t(2), xt_b(3), xt_t(3), 4*xt_b(3), numel(xt_r), std(xt_e), pval('au_gamma_x')/(1 - pval('au_w_x_res')));
+assert(xt_b(2) > 0 && abs(xt_t(2)) >= 1.96 && abs(xt_t(3)) >= 1.96, 'exports ROW XT: the target is not identified (gamma %.4f t %.2f, trend %.4f t %.2f) -- STOP, the principal decides', xt_b(2), xt_t(2), xt_b(3), xt_t(3));
+set_param_value('au_xnr_gamma', xt_b(2)); set_param_value('au_xnr_tau', xt_b(3));
 assert(abs((1 - pprod('w_x_res'))/(1 - pval('au_w_x_res')) - 1) < 1e-12, 'exports ROW IG3: (1 - w_x_res)/(1 - au_w_x_res) = %.6f is not 1', (1 - pprod('w_x_res'))/(1 - pval('au_w_x_res')));
 for f3 = {'c','ibx','ih','gc','gi'}, set_param_value(['au_mnio_' f3{1}], iw3.mn.(f3{1})); end
 set_param_value('au_mnio_xnr', iw3.mn.xoth); set_param_value('au_mnio_xag', iw3.mn.xag);   % ROW FS3 (R414, register §1.-1136): AU_X_NR is the non-farm slice (bridge xoth); farm exports at xag
@@ -101,6 +120,10 @@ assert(abs(pval('au_mn_xres_c') - iw3.mn.xres) < 1e-6, 'exports ROW IG3: product
 % so dyn_ols moves the imposed regressors to the left-hand side and fits the constant.
 dbase = dyn_ols(dbase, {'AU_EXP_TARGET', 'AU_X_NR_O'}, {'AU_EXP_TARGET'}, {}, ...
                 {{'au_exp_tar_const'}}, rangeOLS);
+% ROW XT: dyn_ols fitted the constant with the slopes imposed and no dummies; the target's constant is the dummied fit's (the same regression as
+% gamma and tau), so the level moves by the difference, in the parameter and in the series dyn_ols wrote.
+xt_dc = xt_b(1) - pval('au_exp_tar_const'); dbase.AU_X_NR_O = dseries(dbase.AU_X_NR_O.data + xt_dc, dbase.dates(1), 'AU_X_NR_O'); set_param_value('au_exp_tar_const', xt_b(1));
+fprintf('ROW XT: the target constant %+.6f (the fit without the 2020-21 dummies gave %+.6f)\n', xt_b(1), xt_b(1) - xt_dc);
 
 % Perceived-law companion (standalone-only; balances the tmp/rename pair — not shipped).
 dyn_ols(dbase, {}, {'AU_X_NR_O'}, {}, {{'au_x_o_drift', 'au_x_o_ar_L1'}}, rangeOLS);
@@ -170,10 +193,21 @@ dbase.AU_X_GAP = dseries(dbase.AU_X_O.data - log(dbase.AU_X.data), dbase.dates(1
 %% and consumption blocks), and the range to 2019Q4. AUSPAC_XK sets what ships: 'native' (default) = the ex-2020Q1-2021Q4 fit, an insignificant leg IMPOSED 0;
 %% 'ported' = the reference's two speeds and no change term (the model before this row).
 n7g = pval('au_g_x')/100; n7x = log(dbase.AU_X_NR.data); n7dx = [NaN; diff(n7x)] - n7g; n7gap = x1_gap(:); n7do = [NaN; diff(dbase.AU_X_NR_O.data(:))] - n7g;
-n7y = n7dx - (pprod('b2_x')*dbase.AU_YHAT_US.data(:)/100)/(1 - pval('au_w_x_res')); n7X = [[NaN; n7gap(1:end-1)], [NaN; n7dx(1:end-1)], n7do];
+n7us = (dbase.AU_YHAT_US.data(:)/100)/(1 - pval('au_w_x_res'));   % ROW XT: the US-gap leg's regressor (percent gap -> fraction, the visible /100), as the host reads it
+n7y = n7dx; n7X = [[NaN; n7gap(1:end-1)], [NaN; n7dx(1:end-1)], n7do];
 n7c1 = find(strcmp(r3ds, '2020Q1')); n7c2 = find(strcmp(r3ds, '2021Q4')); assert(isscalar(n7c1) && isscalar(n7c2), 'exports REVIEW ROW 1.7b: 2020Q1-2021Q4 is not inside dbase');
 n7cov = false(dbase.nobs, 1); n7cov(n7c1:n7c2) = true; n7pre = false(dbase.nobs, 1); n7pre(1:n7c1-1) = true;
 n7base = r3in & isfinite(n7y) & all(isfinite(n7X), 2);
+% ⭐ ROW XT (audit 3 finding 12, trade part): the US-gap leg under this row's own rule, on the shipping sample (ex 2020Q1-2021Q4), beside the three speeds.
+% |t| >= 2 ships the estimate; else IMPOSED 0. The three speeds are then fitted with the leg at its shipped value on the left. [superseded 2026-11-17,
+% row XT] the reference's ported b2_x on the left.
+n7k4 = n7base & isfinite(n7us) & ~n7cov; n7X4 = [n7X(n7k4, :), n7us(n7k4)]; n7b4 = n7X4 \ n7y(n7k4); n7e4 = n7y(n7k4) - n7X4*n7b4;
+n7t4 = n7b4 ./ sqrt(diag(((n7e4'*n7e4)/(sum(n7k4) - 4))*inv(n7X4'*n7X4)));
+if strcmp(getenv('AUSPAC_XK'), 'ported'), n7us_ship = pprod('b2_x'); n7ustag = 'PORTED (AUSPAC_XK=ported: production b2_x)';
+elseif abs(n7t4(4)) >= 2, n7us_ship = n7b4(4); n7ustag = sprintf('ESTIMATED (ROW XT, ex 2020Q1-2021Q4, %d obs: %.4f, t %.2f; ported b2_x %.4f)', sum(n7k4), n7b4(4), n7t4(4), pprod('b2_x'));
+else, n7us_ship = 0; n7ustag = sprintf('IMPOSED 0 (ROW XT: estimated %+.4f, t %.2f, |t| < 2, ex 2020Q1-2021Q4, %d obs; ported b2_x %.4f)', n7b4(4), n7t4(4), sum(n7k4), pprod('b2_x')); end
+set_param_value('au_x_us', n7us_ship); n7y = n7dx - n7us_ship*n7us; n7base = n7base & isfinite(n7y);
+fprintf('ROW XT US-gap leg: %+.4f (t %.2f) beside ec %+.4f, L1 %+.4f, do %+.4f -> ships %+.4f\n', n7b4(4), n7t4(4), n7b4(1), n7b4(2), n7b4(3), n7us_ship);
 n7S = {'full range', n7base; 'ex 2020Q1-2021Q4', n7base & ~n7cov; 'to 2019Q4', n7base & n7pre}; n7R = struct('b', {}, 't', {}, 'se', {}, 'n', {}, 'r2', {});
 for n7i = 1:3
     n7k = n7S{n7i, 2}; n7b = n7X(n7k,:) \ n7y(n7k); n7e = n7y(n7k) - n7X(n7k,:)*n7b; n7V = ((n7e'*n7e)/(sum(n7k) - 3))*inv(n7X(n7k,:)'*n7X(n7k,:));
@@ -215,7 +249,7 @@ fprintf(fid, '  %-24s = %+.10f   <- the EC speed on the log gap (production b0_x
 fprintf(fid, '  %-24s = %+.10f   <- on (dlog X(-1) - g_x/100) (production b1_x = %+.4f)\n', 'au_x_pac_L1', pval('au_x_pac_L1'), pprod('b1_x'));
 fprintf(fid, '  %-24s = %+.10f   <- on (diff(AU_X_NR_O) - g_x/100): the target''s change in the same quarter (no production counterpart)\n', 'au_x_do', pval('au_x_do'));
 for n7i = 1:3, fprintf(fid, '    %-18s: ec %+.4f (s.e. %.4f, t %.2f; t against the ported speed %.2f), L1 %+.4f (t %.2f), do %+.4f (t %.2f), %d obs, R2 %.3f\n', n7S{n7i, 1}, n7R(n7i).b(1), n7R(n7i).se(1), n7R(n7i).t(1), (n7R(n7i).b(1) - pprod('b0_x'))/n7R(n7i).se(1), n7R(n7i).b(2), n7R(n7i).t(2), n7R(n7i).b(3), n7R(n7i).t(3), n7R(n7i).n, n7R(n7i).r2); end
-fprintf(fid, '  %-24s = %+.10f   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'));
+fprintf(fid, '  %-24s = %+.10f   <- %s; on AU_YHAT_US/100 [percent gap -> fraction]\n', 'au_x_us', pval('au_x_us'), n7ustag);
 fprintf(fid, '  %-24s = %+.10f   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]\n', 'au_x_fx', pval('au_x_fx'));
 fprintf(fid, '  %-24s = %+.10f   <- BGP rate, auspac_bgp_rate() (R69; production''s g_x 0.75 NOT used; %%/q, /100 in the fraction host) [label RV1.7]\n', 'au_g_x', pval('au_g_x'));
 fprintf(fid, '  %-24s = %+.10f   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is\n', 'au_w_x_res', pval('au_w_x_res'));
@@ -265,7 +299,11 @@ fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_xres_a', pval('au_xres_a'), r3
 fprintf(fid, '\n=== ROW IG3: DERIVED from the ABS 5209 IO bridge rows (data/io_bridge_coefficients.csv) through io_content_weights() -- mining VA content per $ of each leg; not a production port ===\n');
 for f3 = {'c','ibx','ih','gc','gi','xnr','xag'}, fprintf(fid, '  %-24s = %+.10f\n', ['au_mnio_' f3{1}], pval(['au_mnio_' f3{1}])); end
 fprintf(fid, '\n=== ROW IG3: DERIVED -- the non-resource target''s loadings, the aggregate loading / (1 - au_w_x_res) ===\n');
-for f3 = {'au_xnr_wdr','au_xnr_gamma'}, fprintf(fid, '  %-24s = %+.10f\n', f3{1}, pval(f3{1})); end
+fprintf(fid, '  %-24s = %+.10f\n', 'au_xnr_wdr', pval('au_xnr_wdr'));
+fprintf(fid, '\n=== ROW XT (programme A3): ESTIMATED -- the non-resource target, OLS on the block range with one dummy per quarter 2020Q1-2021Q4, Newey-West(8) ===\n');
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW XT: the competitiveness level, NW t %.2f, %d obs; the re-expressed reference value was %.4f)\n', 'au_xnr_gamma', pval('au_xnr_gamma'), xt_t(2), numel(xt_r), pval('au_gamma_x')/(1 - pval('au_w_x_res')));
+fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW XT: the share trend per 100 quarters on AU_XNR_TR, NW t %.2f; %.2f %% a year; frozen on the projection)\n', 'au_xnr_tau', pval('au_xnr_tau'), xt_t(3), 4*pval('au_xnr_tau'));
+fprintf(fid, '  (au_exp_tar_const, under "estimated" above, is the same regression''s constant.)\n');
 fprintf(fid, '  au_xnr_leff                REMOVED (ROW XC (R428, register §1.-1161)): R72''s supply leg left the non-resource target\n');
 fprintf(fid, '\n=== ROW FS3 (R414, register §1.-1136): ESTIMATED -- the farm export host, OLS on the resource host''s range, no constant (growth neutrality) ===\n');
 fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_xag_a', pval('au_xag_a'), f3t(1)); fprintf(fid, '  %-24s = %+.10f   (t %.2f)\n', 'au_ecm_xag', pval('au_ecm_xag'), f3t(2));

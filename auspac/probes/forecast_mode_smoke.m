@@ -20,7 +20,7 @@ H = 40; NC = 4; PATH = 0.25;
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last, desc] = auspac_baseline(H);
 rep('baseline: res_carry=%s res_window=%d res_decay=%.3g trend=%d (READ from auspac_baseline''s desc)\n', desc.res_carry, desc.res_window, desc.res_decay, desc.trend);
-sim0 = simul_backward_model(init, H, innov0);
+sim0 = auspac_simul_bw(init, H, innov0, [2 9 0]);   % ROW SB (R449, confirmed R452): the production wrapper, block-recursive fallback first
 rs = (last+1):(last+H);
 S1 = all(isfinite(sim0.AU_YER(rs).data)) && all(isfinite(sim0.AU_I_GAP(rs).data));
 rep('S1 unconditional projection finite over %dq : %d\n', H, S1);

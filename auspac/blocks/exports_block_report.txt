@@ -1,5 +1,5 @@
 AUSPAC exports — PRODUCTION'S GROWTH-FORM ECM, term for term (rule P64, R3); NOT a PAC host
-run stamp: 2026-11-17 15:06:44
+run stamp: 2026-11-18 05:02:50
 estimation range: target constant 1995Q1..2026Q2 (the only estimated object)
 
 WHY NOT A PAC HOST (exports.mod header): production's export equation (au_pac.mod:2967)
@@ -7,14 +7,14 @@ is a growth-form ECM with no forward expectation and no growth-neutrality term �
 P58 wages class (R3 §5 amendment). The architecture kept here is production's own.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
-  REVIEW ROW 1.7b (register 1.-1170), the non-resource host: ESTIMATED, ex 2020Q1-2021Q4 (117 obs): ec 0.0499 (s.e. 0.0189, t 2.64), L1 -0.2158 (t -2.49), do 0.2616 (t 2.89); a leg with |t| < 2 is IMPOSED 0; ported ec 0.3749, L1 0.0979
-  au_ecm_pac_x             = +0.0499213306   <- the EC speed on the log gap (production b0_x = +0.3749)
-  au_x_pac_L1              = -0.2158172064   <- on (dlog X(-1) - g_x/100) (production b1_x = +0.0979)
-  au_x_do                  = +0.2615788537   <- on (diff(AU_X_NR_O) - g_x/100): the target's change in the same quarter (no production counterpart)
-    full range        : ec +0.0163 (s.e. 0.0203, t 0.80; t against the ported speed -17.63), L1 -0.0170 (t -0.19), do +0.3464 (t 3.32), 125 obs, R2 0.082
-    ex 2020Q1-2021Q4  : ec +0.0499 (s.e. 0.0189, t 2.64; t against the ported speed -17.19), L1 -0.2158 (t -2.49), do +0.2616 (t 2.89), 117 obs, R2 0.111
-    to 2019Q4         : ec +0.0140 (s.e. 0.0268, t 0.52; t against the ported speed -13.45), L1 -0.2795 (t -2.94), do +0.2908 (t 3.02), 99 obs, R2 0.136
-  au_x_us                  = +0.0220000000   <- b2_x  on AU_YHAT_US/100 [percent gap -> fraction]
+  REVIEW ROW 1.7b (register 1.-1170), the non-resource host: ESTIMATED, ex 2020Q1-2021Q4 (117 obs): ec 0.1853 (s.e. 0.0347, t 5.33), L1 -0.2213 (t -2.74), do 0.3007 (t 2.91); a leg with |t| < 2 is IMPOSED 0; ported ec 0.3749, L1 0.0979
+  au_ecm_pac_x             = +0.1853035248   <- the EC speed on the log gap (production b0_x = +0.3749)
+  au_x_pac_L1              = -0.2213160293   <- on (dlog X(-1) - g_x/100) (production b1_x = +0.0979)
+  au_x_do                  = +0.3007012749   <- on (diff(AU_X_NR_O) - g_x/100): the target's change in the same quarter (no production counterpart)
+    full range        : ec +0.1090 (s.e. 0.0371, t 2.93; t against the ported speed -7.16), L1 +0.0141 (t 0.17), do +0.4294 (t 3.53), 125 obs, R2 0.141
+    ex 2020Q1-2021Q4  : ec +0.1853 (s.e. 0.0347, t 5.33; t against the ported speed -5.46), L1 -0.2213 (t -2.74), do +0.3007 (t 2.91), 117 obs, R2 0.231
+    to 2019Q4         : ec +0.2025 (s.e. 0.0512, t 3.95; t against the ported speed -3.37), L1 -0.2402 (t -2.71), do +0.3540 (t 3.14), 99 obs, R2 0.244
+  au_x_us                  = +0.0000000000   <- IMPOSED 0 (ROW XT: estimated +0.1449, t 1.86, |t| < 2, ex 2020Q1-2021Q4, 117 obs; ported b2_x 0.0220); on AU_YHAT_US/100 [percent gap -> fraction]
   au_x_fx                  = +0.0000000000   <- b3_x  on AU_S_GAP/100   [percent gap -> fraction]
   au_g_x                   = +0.5536810776   <- BGP rate, auspac_bgp_rate() (R69; production's g_x 0.75 NOT used; %/q, /100 in the fraction host) [label RV1.7]
   au_w_x_res               = +0.5157880000   <- w_x_res on (AU_ELS_L - AU_QM_TREND) (label corrected RV1.7; exports.mod:78); AU_QM_TREND is
@@ -41,9 +41,9 @@ derived (production arithmetic on READ values — the derivation is the tag):
   au_xdd_x                 = +0.0149255000   = chi_xddx*mn_iad_xoth*w_x
 
 estimated:
-  au_exp_tar_const         = +2.9844101208
-  au_x_o_drift             = +0.0085823844   (perceived law, standalone-only — not shipped)
-  au_x_o_ar_L1             = +0.0236004755   (perceived law, standalone-only — not shipped)
+  au_exp_tar_const         = +3.2459151460
+  au_x_o_drift             = +0.0051073880   (perceived law, standalone-only — not shipped)
+  au_x_o_ar_L1             = +0.0489801303   (perceived law, standalone-only — not shipped)
 
 imposed (disclosed):
   au_gamma_x               = +0.3928000000   (ROW 3.5: production gamma_x, PORTED, on AU_RER_PQ_GAP = (AU_PCM_AUD_L - AU_PQ_NM_CYC)/100 --
@@ -76,7 +76,11 @@ ROW IG3 (register 1.-545): THE SPLIT. resource host ESTIMATED: au_xres_a = +0.88
 
 === ROW IG3: DERIVED -- the non-resource target's loadings, the aggregate loading / (1 - au_w_x_res) ===
   au_xnr_wdr               = +1.0000000000
-  au_xnr_gamma             = +0.8112149224
+
+=== ROW XT (programme A3): ESTIMATED -- the non-resource target, OLS on the block range with one dummy per quarter 2020Q1-2021Q4, Newey-West(8) ===
+  au_xnr_gamma             = +0.5357392081   <- ESTIMATED (ROW XT: the competitiveness level, NW t 5.82, 126 obs; the re-expressed reference value was 0.8112)
+  au_xnr_tau               = -0.4413075435   <- ESTIMATED (ROW XT: the share trend per 100 quarters on AU_XNR_TR, NW t -6.80; -1.77 % a year; frozen on the projection)
+  (au_exp_tar_const, under "estimated" above, is the same regression's constant.)
   au_xnr_leff                REMOVED (ROW XC (R428, register §1.-1161)): R72's supply leg left the non-resource target
 
 === ROW FS3 (R414, register §1.-1136): ESTIMATED -- the farm export host, OLS on the resource host's range, no constant (growth neutrality) ===

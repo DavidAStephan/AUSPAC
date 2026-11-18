@@ -1,0 +1,12 @@
+DEV PRKDmd START 11-18 01:21:54 | record 124cabfbb2df | sync 0s
+record dev panel CACHED: record_124cabfbb2df_R200_M100_R0MCE_eps_i-eps_c-eps_g-eps_s-eps_pQ_nm-eps_eff_bar-eps_pop_bar-eps_tot_perm-eps_wdr.csv
+---- variant 1: <DEV_PATCH only>
+PR KD: control -- rebuilt AU_QN_NM_L on dbase row 133 minus the dbase series = 0.00e+00
+PR KD: market capital share at launch s_K = 0.35349 (z -0.01771); pr_kd_ref = -0.006229790676548058 (dbase row 133, start 1993Q1, /Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+PR KD: AU_PQ_O now: AU_PQ_O =  res_AU_PQ_O+log(AU_W)+au_pq_c0-AU_PROD_LAB-au_kd_on*pr_kd_c*AU_KDEEP(-1);
+PR KD: AU_KDEEP now: AU_KDEEP =  au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM)-(AU_ELS_L+au_gm_on*(AU_NSTAR_MKT_L(-1)-AU_NSTAR_L(-1)-X_AU_NMSREF))-au_ces_kl0_nm)))-pr_kd_ref+pr_kd_zero*X_AU_KDREF;
+PR KD: done (form mktdual, coefficient 1.863586; 1/sigma = 1.863586)
+PR KD: written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint e4c7550fd1c3 (8 line(s) changed) | 1s
+DEV PRKDmd: variant 1 -- the dev panel did not finish (read /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PRKDmd_20261118_012154_v1.log)
+DEV PRKDmd: DONE (341s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PRKDmd_20261118_012154.log

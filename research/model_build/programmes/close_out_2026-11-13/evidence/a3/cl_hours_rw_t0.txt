@@ -1,0 +1,36 @@
+cl_hours_rw_t0   run 17-Nov-2026 20:43:19
+model_facts --stamp (status 0): <!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+live (model_facts): sigma 0.5366 | EC 0.3000 L1 0.4000 L2 -0.0048 L3 0.0201 dy 0.2314 ysr -0.0396 | w_qn_nm 0.583 | hat rho 0.743 | au_n_rw 0.0000
+real-wage objects: rwA FR-BDF w-pQ-e-h ; rwB the model's AU_RW_L (productivity from AU_PROD_LAB) | target T0: rebuilt live form: AU_LSTAR_MKT_L(-1) + AU_YHAT_NM_DEM/au_w_qn_nm
+
+=== PART 1  FR-BDF eq.29: log L - (log Q_NM - EFF_L)
+  rwA FR-BDF w-pQ-e-h        trend 0 1996Q2 on, full    T 121 | beta OLS -0.8406 (NW t -4.93, t vs -sigma -1.78) | DOLS -0.9505 (t -4.91, vs -sigma -2.14) | ADF(4) -2.69
+  rwA FR-BDF w-pQ-e-h        trend 0 1996Q2 to 2019Q4   T  95 | beta OLS -1.0128 (NW t -4.23, t vs -sigma -1.99) | DOLS -1.1206 (t -4.45, vs -sigma -2.32) | ADF(4) -2.62
+  rwA FR-BDF w-pQ-e-h        trend 1 1996Q2 on, full    T 121 | beta OLS -0.4686 (NW t -3.70, t vs -sigma +0.54) | DOLS -0.4307 (t -2.40, vs -sigma +0.59) | ADF(4) -2.57
+  rwA FR-BDF w-pQ-e-h        trend 1 1996Q2 to 2019Q4   T  95 | beta OLS -0.5137 (NW t -4.47, t vs -sigma +0.20) | DOLS -0.5080 (t -3.49, vs -sigma +0.20) | ADF(4) -2.64
+  rwB the model's AU_RW_L    trend 0 1996Q2 on, full    T 121 | beta OLS -0.8406 (NW t -4.93, t vs -sigma -1.78) | DOLS -0.9505 (t -4.91, vs -sigma -2.14) | ADF(4) -2.69
+  rwB the model's AU_RW_L    trend 0 1996Q2 to 2019Q4   T  95 | beta OLS -1.0128 (NW t -4.23, t vs -sigma -1.99) | DOLS -1.1206 (t -4.45, vs -sigma -2.32) | ADF(4) -2.62
+  rwB the model's AU_RW_L    trend 1 1996Q2 on, full    T 121 | beta OLS -0.4686 (NW t -3.70, t vs -sigma +0.54) | DOLS -0.4307 (t -2.40, vs -sigma +0.59) | ADF(4) -2.57
+  rwB the model's AU_RW_L    trend 1 1996Q2 to 2019Q4   T  95 | beta OLS -0.5137 (NW t -4.47, t vs -sigma +0.20) | DOLS -0.5080 (t -3.49, vs -sigma +0.20) | ADF(4) -2.64
+
+=== PART 2  model target: log L - T0
+  rwA FR-BDF w-pQ-e-h        trend 0 1996Q2 on, full    T 121 | beta OLS -0.4023 (NW t -2.43, t vs -sigma +0.81) | DOLS -0.3472 (t -1.60, vs -sigma +0.87) | ADF(4) -2.78
+  rwA FR-BDF w-pQ-e-h        trend 0 1996Q2 to 2019Q4   T  95 | beta OLS -0.4276 (NW t -1.98, t vs -sigma +0.50) | DOLS -0.4460 (t -1.62, vs -sigma +0.33) | ADF(4) -2.54
+  rwA FR-BDF w-pQ-e-h        trend 1 1996Q2 on, full    T 121 | beta OLS -0.4551 (NW t -2.92, t vs -sigma +0.52) | DOLS -0.3885 (t -1.71, vs -sigma +0.65) | ADF(4) -3.00
+  rwA FR-BDF w-pQ-e-h        trend 1 1996Q2 to 2019Q4   T  95 | beta OLS -0.3391 (NW t -1.42, t vs -sigma +0.83) | DOLS -0.3261 (t -1.04, vs -sigma +0.67) | ADF(4) -2.35
+  rwB the model's AU_RW_L    trend 0 1996Q2 on, full    T 121 | beta OLS -0.4023 (NW t -2.43, t vs -sigma +0.81) | DOLS -0.3472 (t -1.60, vs -sigma +0.87) | ADF(4) -2.78
+  rwB the model's AU_RW_L    trend 0 1996Q2 to 2019Q4   T  95 | beta OLS -0.4276 (NW t -1.98, t vs -sigma +0.50) | DOLS -0.4460 (t -1.62, vs -sigma +0.33) | ADF(4) -2.54
+  rwB the model's AU_RW_L    trend 1 1996Q2 on, full    T 121 | beta OLS -0.4551 (NW t -2.92, t vs -sigma +0.52) | DOLS -0.3885 (t -1.71, vs -sigma +0.65) | ADF(4) -3.00
+  rwB the model's AU_RW_L    trend 1 1996Q2 to 2019Q4   T  95 | beta OLS -0.3391 (NW t -1.42, t vs -sigma +0.83) | DOLS -0.3261 (t -1.04, vs -sigma +0.67) | ADF(4) -2.35
+
+=== PART 3  the hours host, partial residual at the live L1/L2/L3/dy/ysr (expectation term left out)
+  rwA FR-BDF w-pQ-e-h        1996Q2 on, full                                T 121 | (a) beta +0.1156 (t vs 0 +0.34, vs -sigma +1.90) | (b) hat timing -0.3004 (t -1.26, vs -sigma +0.99) | (c) EC +0.204 (t +2.96), beta +0.3655 (t +1.12, vs -sigma +2.76)
+  rwA FR-BDF w-pQ-e-h        1996Q2 on, ex 2020-21 (dummies) -- GOVERNING   T 121 | (a) beta -0.2694 (t vs 0 -1.26, vs -sigma +1.25) | (b) hat timing -0.3106 (t -1.24, vs -sigma +0.90) | (c) EC +0.122 (t +4.09), beta -0.0788 (t -0.21, vs -sigma +1.23)
+  rwA FR-BDF w-pQ-e-h        1996Q2 to 2019Q4                               T  95 | (a) beta -0.4141 (t vs 0 -2.04, vs -sigma +0.60) | (b) hat timing -0.5509 (t -2.21, vs -sigma -0.06) | (c) EC +0.131 (t +3.58), beta -0.3850 (t -1.35, vs -sigma +0.53)
+  rwB the model's AU_RW_L    1996Q2 on, full                                T 121 | (a) beta +0.1156 (t vs 0 +0.34, vs -sigma +1.90) | (b) hat timing -0.3004 (t -1.26, vs -sigma +0.99) | (c) EC +0.204 (t +2.96), beta +0.3655 (t +1.12, vs -sigma +2.76)
+  rwB the model's AU_RW_L    1996Q2 on, ex 2020-21 (dummies) -- GOVERNING   T 121 | (a) beta -0.2694 (t vs 0 -1.26, vs -sigma +1.25) | (b) hat timing -0.3106 (t -1.24, vs -sigma +0.90) | (c) EC +0.122 (t +4.09), beta -0.0788 (t -0.21, vs -sigma +1.23)
+  rwB the model's AU_RW_L    1996Q2 to 2019Q4                               T  95 | (a) beta -0.4141 (t vs 0 -2.04, vs -sigma +0.60) | (b) hat timing -0.5509 (t -2.21, vs -sigma -0.06) | (c) EC +0.131 (t +3.58), beta -0.3850 (t -1.35, vs -sigma +0.53)
+
+DECISION (rule in the header; PART 3(a), rwB the model's AU_RW_L, ex-2020-21): (2) NOT IDENTIFIED (beta -0.2694, t -1.26; vs -sigma +1.25): the anchor -0.5366 may be imposed -- a ruling (row 3.2a)
+Reading a beta: a sustained +1 % real wage moves the hours target by beta % in the long run; FR-BDF imposes -0.53, ECB-BASE/ECB-MC -1.
+CL HOURS RW T0: DONE

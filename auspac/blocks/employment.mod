@@ -101,7 +101,6 @@ varexo
 // repoint reached every reader rather than most of them.
 AU_YHAT_NM_DEM
 AU_LSTAR_MKT_L   // ROW IG5: labour-supply-consistent market employment (simulation/identities), the O-target driver
-AU_Y_GAP   // ROW SP.C1 v3 (register §1.-811): the growth leg reads the CHANGE of the output gap (was market GVA growth, ROW DP5)
 res_AU_L_MKT
 res_AU_L_O
 res_b_lhat
@@ -336,7 +335,7 @@ model;
   // comes first. ⭑ A HISTORY STATISTIC DOES NOT BOUND AN IRF.
   // Production's :2257 is (yhat_nm_dem/w_qn_nm)*b5_n; au_l_ygap_sr = b5_n/w_qn_nm (employment.m:41).
   + au_l_ygap_sr*AU_YHAT_NM_DEM
-  + au_l_dy*diff(AU_Y_GAP)   // ROW SP.C1 v3: supply-neutral (was diff(log(AU_Q_NM))) // ROW DP5 (R142, register 1.-683): market GVA growth, not total GDP -- the government's own production employs AU_N_NMK, not this host
+  + au_l_dy*diff(AU_YHAT_NM_DEM)   // ROW LDY (programme A3, audit 3 A1 F3): the change of the MARKET gap (was diff(AU_Y_GAP), ROW SP.C1 v3: supply-neutral; before that diff(log(AU_Q_NM))) // ROW DP5 (R142, register 1.-683): market GVA growth, not total GDP -- the government's own production employs AU_N_NMK, not this host
   + res_AU_L_MKT;
 
   // The O-target's structural equation: desired employment scales with TREND EMPLOYMENT,

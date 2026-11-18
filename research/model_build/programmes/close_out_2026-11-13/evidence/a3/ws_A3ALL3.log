@@ -1,0 +1,113 @@
+[01:50:46] apply_INV: rows IKN, IQ, IY applied
+[01:57:05] pilot:   Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and PILOT GATE: ALL PASS 
+ROW CF0: au_c_dsr and au_c_dep IMPOSED 0 (production -0.001006, +0.0005 overridden; unidentified and wrong-signed on AUSPAC history)
+  au_c_dsr     = +0   <- IMPOSED 0 (ROW CF0): production alpha_DSR/100 = -0.001006 overridden; unidentified and wrong-signed in this host's frame on AUSPAC history
+  au_c_dep     = +0   <- IMPOSED 0 (ROW CF0): production alpha_dep/100 = +0.0005 overridden; unidentified and wrong-signed in this host's frame on AUSPAC history
+employment ROW SP.C1 v2: HOURS host EC +0.300000, L1 +0.400000, dy +0.231361 [ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.53, L1 2.46, dy 3.04) -- the heads host's set CARRIED]; conditional NLS comparator L1 +0.445282 (t 3.74), dy +0.327073 (t 1.
+  au_l_dy                  = +0.2313605527   <- HELD at the heads host's record value (R195; ROW SP.C1 v2 SET RULE: the native joint set fails (t EC 1.53, L1 2.46, dy 3.04) -- the heads host's set CARRIED)
+prices ROW GST: impact pass-through 0.3994 (raw-rate form: 0.3994, NW t 3.58; level 0.04959 over ecm 0.0653 = long run 0.759, imposed 1) in 10 passes
+  au_gstpt_sr              = +0.3994415053375007   <- ESTIMATED (ROW GST, programme A3: on the raw GST rate with the 2000Q3 step, NW t 3.58; n 130)
+  au_gstpt_lr              = +1   <- IMPOSED (ROW GST: the budget books the whole gap on nominal consumption; raw-rate point 0.759)
+  au_gstpt_sr              = +0.3994415053375007   <- ESTIMATED (ROW GST, programme A3: on the raw GST rate with the 2000Q3 step, NW t 3.58; n 130)
+  au_gstpt_lr              = +1   <- IMPOSED (ROW GST: the budget books the whole gap on nominal consumption; raw-rate point 0.759)
+  au_pc_gst                = +0.0500000000   <- production alpha_GST (history copies of the superseded law only since ROW GST: the joint law reads au_gstpt_sr and au_gstpt_lr)
+financial ROW USR: US rule on data -- inflation gap -0.0853 (NW t -0.78; ported 0.50 kept), output gap +0.2108 (NW t 6.78; t against the ported 0.50: -9.30) -> au_beta_i_us 0.2108
+  (the list above prints the SHIPPED values; the port check was taken before ROW USR, which then set:)
+  au_beta_i_us             = +0.2108464131   <- ESTIMATED (ROW USR, programme A3: the rule's own form on the funds rate, 126 obs from 1995Q1, NW t 6.78; t against the ported 0.50: -9.30)
+ROW XT non-resource target: c +3.2459, gamma +0.5357 (NW t 5.82), trend -0.4413 per 100 q (NW t -6.80; -1.77 % a year), 126 obs, sd 0.0732; the re-expressed reference elasticity was 0.8112
+ROW XT: the target constant +3.245915 (the fit without the 2020-21 dummies gave +3.232570)
+ROW XT US-gap leg: +0.1449 (t 1.86) beside ec +0.1780, L1 -0.2479, do +0.2811 -> ships +0.0000
+REVIEW ROW 1.7b ships: au_ecm_pac_x 0.1853, au_x_pac_L1 -0.2213, au_x_do 0.3007 -- ESTIMATED, ex 2020Q1-2021Q4 (117 obs): ec 0.1853 (s.e. 0.0347, t 5.33), L1 -0.2213 (t -2.74), do 0.3007 (t 2.91); a leg with |t| < 2 is IMPOSED 0; ported ec 0.3749, L1 0.0979
+  au_x_us                  = +0.0000000000   <- IMPOSED 0 (ROW XT: estimated +0.1449, t 1.86, |t| < 2, ex 2020Q1-2021Q4, 117 obs; ported b2_x 0.0220); on AU_YHAT_US/100 [percent gap -> fraction]
+=== ROW XT (programme A3): ESTIMATED -- the non-resource target, OLS on the block range with one dummy per quarter 2020Q1-2021Q4, Newey-West(8) ===
+  au_xnr_gamma             = +0.5357392081   <- ESTIMATED (ROW XT: the competitiveness level, NW t 5.82, 126 obs; the re-expressed reference value was 0.8112)
+  au_xnr_tau               = -0.4413075435   <- ESTIMATED (ROW XT: the share trend per 100 quarters on AU_XNR_TR, NW t -6.80; -1.77 % a year; frozen on the projection)
+ROW IGE: au_rho_ig +0.8500 -> -0.3152 (t -3.70; against the ported value t -13.67), au_b_ig +0.0500 -> +0.0722 (t +1.89; against the ported value t +0.58); roots +0.9458, -0.3332; T 126
+estimated (ROW IGE, programme A3): the public-investment law, OLS in its own form, T 126
+  au_rho_ig                = -0.3151899683   <- ESTIMATED (ROW IGE): t -3.70; the ported momentum is rejected (t -13.67 against it)
+  au_b_ig                  = +0.0722397605   <- ESTIMATED (ROW IGE): t +1.89; t +0.58 against the ported value
+apply_review_rows ROW CW: reference history written (the lagged change of AU_ELS_L, last 0.007162)
+apply_review_rows ROW GK: reference history written (non-market less aggregate potential growth, last 0.001180)
+apply_review_rows ROW UIP: reference history written (the lagged belief US gap, last 0.982580)
+apply_review_rows ROW IKN: reference history written (the CES capital term of market potential a quarter earlier, last -0.007581)
+apply_review_rows ROW IQ: reference history written (the q gap a quarter earlier, last 0.004931)
+apply_review_rows ROW IY: reference history written (the level market gap less the demand-growth state a quarter earlier, last -0.014364)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q60 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q60 0.000129)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q60 0.001207)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q60 0.047083)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q60 0.227279)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q60 0.001138)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q520 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q520 0.000000)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q520 0.000000)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q520 0.081999)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q520 0.140170)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q520 -0.007262)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q398 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q398 0.000001)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q398 0.000000)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q398 0.081902)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q398 0.140305)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q398 -0.007116)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q400 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q400 0.000001)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q400 0.000000)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q400 0.081905)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q400 0.140299)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q400 -0.007119)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q300 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q300 0.000005)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q300 0.000000)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q300 0.081549)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q300 0.141249)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q300 -0.006913)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q240 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q240 0.000011)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q240 0.000000)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q240 0.080720)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q240 0.143899)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q240 -0.006607)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q398 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000648, Q398 -0.000003)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q398 0.000000)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q398 0.028355)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q398 -0.101074)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q398 0.120634)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q60 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q60 0.000129)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q60 0.001207)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q60 0.047083)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q60 0.227279)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q60 0.001138)
+auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 0.006137, Q60 0.005537)
+auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 0.000687, Q60 0.000129)
+auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 0.817943, Q60 0.001207)
+auspac_baseline ROW IKN: X_AU_KNMREF filled from the all-terms-off no-shock path (Q1 -0.006230, Q60 0.047083)
+auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 0.000000, Q60 0.227279)
+auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 -0.003861, Q60 0.001138)
+[01:57:05] joint diff: 85 changed lines
+[01:57:55] no-shock path, gates on against off (one tree): AU_HH_COR 2.1e-06; AU_YER 2.5e-06; AU_PROPN 8.2e-06; AU_PROP_H_REAL_GAP 1.8e-04; AU_OWN_N 8.9e-07; AU_TR_H_REAL_GAP 7.3e-05; AU_NFA_GDP 2.6e-04; AU_INC_OUT_GAP 4.6e-06; AU_TAU_G_GAP 4.2e-05; AU_S_GAP 8.0e-04; AU_PI_AU 1.8e-05; AU_U_GAP 4.5e-04
+[01:59:28] control on this form: year-25 GDP 0.104131
+[02:07:12] panel: 1 done
+[02:07:12] DEV PANEL DIFF: 7 sign, 136 move, 63 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+[02:09:19] CHECK SEC: PASS -- adding-up 3.411e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2889, a read); mining share +1.229 pp on a permanent terms-of-trade ri
+[02:09:19] CHECK IOA: PASS -- the market account closes to 8.0e-13 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); contro
+[02:09:19]   working tree       : 8ca3251d7fb2ff
+[02:09:44] permanent commodity arm (+10 %, R0): consumption    +0.0014   -0.0239   +0.0054   +0.1407   +0.4382   +0.8597   +0.9221
+[02:34:58] forward walls (workspace): WALL W1 : true|WALL W2 : false|  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 3.43e-03 (bar 3e-3, R407) -- NOT INVARIANT, VOID|  WALL W3e : false|PF GATES (auspac, §6.5 PF half): VOID — a correctness leg failed or a control did|
+[02:34:58] W3e by host (EVERY host; the ruling opens the price host only):
+    AU_HH_COR rho1 0.92827 rho2 0.99779 FAIL
+    AU_IB_M rho1 0.97170 rho2 0.94835 PASS
+    AU_IB_NM rho1 0.96546 rho2 0.95566 PASS
+    AU_IH rho1 0.96065 rho2 0.99047 PASS
+    AU_L_MKT rho1 0.97026 rho2 0.96479 PASS
+    AU_PQ_NM rho1 0.99665 rho2 0.99864 FAIL
+[02:36:08] R0 long-run mini: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 226 PASS, 6 FAIL, 22 ABSENT arm-regimes over 11 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.930564    FAIL HDEP
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.052519    FAIL
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.927154    FAIL HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.922549    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.921879    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.958886    FAIL HDEP
+[02:36:08] WS TEST END (A3ALL3)

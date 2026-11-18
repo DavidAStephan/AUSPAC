@@ -219,7 +219,7 @@ if ~isempty(gq)
     frep('⚠ AUSPAC_G_QNM OVERRIDE: AU_G_QNM forced to %s %%/q on the forward path. NOT SCOREABLE.\n', gq);
 end
 rs = (lastB+1):(lastB+T);
-sim0 = simul_backward_model(initB, T, innov0B);
+sim0 = auspac_simul_bw(initB, T, innov0B, [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper (R180), block-recursive fallback first; the default's result bit for bit where it converges
 P0.R0 = paths_ds(sim0, VARS, rs);
 PATH.R0 = cell(nA,1); WHY.R0 = cell(nA,1);
 for k = 1:nA
@@ -231,7 +231,7 @@ for k = 1:nA
     end
     if ~isempty(WHY.R0{k}), continue, end
     try
-        s1 = simul_backward_model(initB, T, dseries(X1, lastB+1, exonB));
+        s1 = auspac_simul_bw(initB, T, dseries(X1, lastB+1, exonB), [2 9 0]);   % ROW SB
         PATH.R0{k} = paths_ds(s1, VARS, rs);
         if ~all(isfinite(PATH.R0{k}.AU_YER)), WHY.R0{k} = 'non-finite GDP path'; PATH.R0{k} = []; end
     catch err

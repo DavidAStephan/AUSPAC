@@ -1,0 +1,54 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+CL CONSUMPTION T0 | consumption_joint.mod 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | 2026-11-17 20:50
+model_facts --stamp (status 0): <!-- model-sha1: 124cabfbb2df2dee114436db1dadc4d7e4f70f5f | repo-head: 609bb05 | flags:  | written: 2026-11-17 -->
+CONTROL C-H PASS: the host is the record's, term for term
+Note: 1 warning(s) encountered in the preprocessor
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+record point: EC 0.1200, L1 0.0100 | host sample 1997Q4..2026Q2 (115 q) | sd y 0.01726 | live legs: +0.08 +0.18 -0.001006 +0.0005 +0.0309375 
+units: AU_DSR_GAP and AU_DEP_INC_GAP are PERCENT class, so a coefficient is per pp, the class of the live au_c_dsr / au_c_dep (alpha/100)
+
+=== PART A (finding 12): the debt-service and deposit-income legs ===
+
+-- C0, five legs free + constant, FULL SAMPLE (T 115, SSR 2.8024e-02)
+    Y_GAP (b3_c)              +0.604345  OLS se 0.160762 t  +3.76 | NW(4) t  +1.95 | live  +0.080000, t vs live  +3.26
+    dWT(-1) (alpha_c_wb)      +0.146982  OLS se 0.138087 t  +1.06 | NW(4) t  +0.83 | live  +0.180000, t vs live  -0.24
+    dDSR (au_c_dsr)           +0.001643  OLS se 0.011219 t  +0.15 | NW(4) t  +0.25 | live  -0.001006, t vs live  +0.24
+    dDEP (au_c_dep)           +0.001977  OLS se 0.022112 t  +0.09 | NW(4) t  +0.12 | live  +0.000500, t vs live  +0.07
+    dTR(-1) (au_c_trwb)       +0.019869  OLS se 0.019219 t  +1.03 | NW(4) t  +0.74 | live  +0.030937, t vs live  -0.58
+    joint Wald (dDSR, dDEP) = 0: chi2(2) 0.32, p 0.852
+    C1 (b3_c, alpha_c_wb, au_c_trwb at live): dDSR +0.001358 (t +0.12, NW +0.35) | dDEP +0.013283 (t +0.61, NW +0.82)
+
+-- C0, five legs free + constant, EX-2020Q1-2021Q4 (one dummy per quarter) -- GOVERNING (T 115, SSR 2.8640e-03)
+    Y_GAP (b3_c)              +0.145777  OLS se 0.060825 t  +2.40 | NW(4) t  +1.82 | live  +0.080000, t vs live  +1.08
+    dWT(-1) (alpha_c_wb)      +0.096412  OLS se 0.058114 t  +1.66 | NW(4) t  +1.98 | live  +0.180000, t vs live  -1.44
+    dDSR (au_c_dsr)           +0.003950  OLS se 0.003806 t  +1.04 | NW(4) t  +1.48 | live  -0.001006, t vs live  +1.30
+    dDEP (au_c_dep)           -0.001761  OLS se 0.007594 t  -0.23 | NW(4) t  -0.30 | live  +0.000500, t vs live  -0.30
+    dTR(-1) (au_c_trwb)       -0.023031  OLS se 0.007779 t  -2.96 | NW(4) t  -3.93 | live  +0.030937, t vs live  -6.94
+    joint Wald (dDSR, dDEP) = 0: chi2(2) 4.22, p 0.121
+    C1 (b3_c, alpha_c_wb, au_c_trwb at live): dDSR +0.004400 (t +0.98, NW +1.22) | dDEP -0.002739 (t -0.32, NW -0.31)
+
+DECISION (rule in the header; governing = C0 ex-2020-21): au_c_dsr -> 0 (not significant with the theory sign; disclose); au_c_dep -> 0 (not significant with the theory sign; disclose)
+memo, earlier reads of the same legs (not this run): SP.D2 1.-818 full -0.02619 (t -0.89) / +0.04337 (t +0.67), ex-2020/21 -0.01405 (t -1.57) / +0.02234 (t +1.14);
+      cons_htm_tier0 2026-10-30 (joint 51a51d22) full +0.00143 (t +0.11) / +0.00159 (t +0.06), ex-2020-21 +0.00337 (t +0.47) / -0.00025 (t -0.02)
+
+=== PART B (finding 7, diagnostic): candidate forms of the two legs, each swapped into C0 ===
+  full       W0 live: dWT(-1) = d[log HH_DIR - ELS](-1) + payg              coef  +0.1470 (t +1.06, NW +0.83) | T 115 | dBIC vs live  +0.00
+  full       W1 Tier D form: dWT(-1) + dELS(-1) - G_QNM(-1)/100             coef  -0.0504 (t -0.30, NW -0.46) | T 115 | dBIC vs live  +1.10
+  full       W2 FR-BDF 2026 eq.35: dlog HH_DIR(-1) - HP trend output growth(-1) coef  -0.1162 (t -0.53, NW -0.70) | T 115 | dBIC vs live  +0.89
+  full       G0 live: Y_GAP                                                 coef  +0.6043 (t +3.76, NW +1.95) | T 115 | dBIC vs live  +0.00
+  full       G1 FR-BDF 2019 eq.61: d(Y_GAP)                                 coef  +1.5863 (t +9.38, NW +3.80) | T 115 | dBIC vs live -54.09
+  full       G2 dlog YER - G_QNM/100                                        coef  +1.5059 (t +18.38, NW +8.15) | T 115 | dBIC vs live -148.19
+  ex-2020-21 W0 live: dWT(-1) = d[log HH_DIR - ELS](-1) + payg              coef  +0.0964 (t +1.66, NW +1.98) | T 115 | dBIC vs live  +0.00
+  ex-2020-21 W1 Tier D form: dWT(-1) + dELS(-1) - G_QNM(-1)/100             coef  +0.0199 (t +0.32, NW +0.36) | T 115 | dBIC vs live  +2.97
+  ex-2020-21 W2 FR-BDF 2026 eq.35: dlog HH_DIR(-1) - HP trend output growth(-1) coef  +0.0588 (t +0.75, NW +0.75) | T 115 | dBIC vs live  +2.45
+  ex-2020-21 G0 live: Y_GAP                                                 coef  +0.1458 (t +2.40, NW +1.82) | T 115 | dBIC vs live  +0.00
+  ex-2020-21 G1 FR-BDF 2019 eq.61: d(Y_GAP)                                 coef  +0.4291 (t +3.44, NW +3.35) | T 115 | dBIC vs live  -6.39
+  ex-2020-21 G2 dlog YER - G_QNM/100                                        coef  +0.1584 (t +1.26, NW +1.33) | T 115 | dBIC vs live  +4.58
+reading Part B: same parameter count in every swap, so dBIC = T*log(SSR/SSR_live) (negative favours the candidate). The output-gap leg is
+contemporaneous (OLS is biased up: Y_GAP contains C; R380's IV ex-2020-21 was 0.165, t 1.28); this part sizes, it does not set.
+
+CL CONSUMPTION T0: DONE

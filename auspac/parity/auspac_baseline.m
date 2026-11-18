@@ -1096,6 +1096,9 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     jry = find(strcmp(exon, 'X_AU_RYREF'), 1); if ~isempty(jry), gnm{end+1} = 'au_ry_on'; end   % ROW RY (register 1.-1182): residents' property income gross of royalties on the reference pass
     jkh = find(strcmp(exon, 'X_AU_KHREF'), 1); if ~isempty(jkh), gnm{end+1} = 'au_ihk_on'; end   % ROW IHK (candidate): a flow target on the reference pass
     jdw = find(strcmp(exon, 'X_AU_DWHREF'), 1); jyi = find(strcmp(exon, 'X_AU_YHDREF'), 1); if ~isempty(jdw), gnm{end+1} = 'au_dwi_on'; end   % ROW DW (register 1.-1182): the dwelling surplus reaches no household account on the reference pass
+    jcw = find(strcmp(exon, 'X_AU_DELSREF'), 1); if ~isempty(jcw), gnm{end+1} = 'au_cwg_on'; end   % ROW CW (programme A3): the wage leg reads the gap's change on the reference pass
+    jgk = find(strcmp(exon, 'X_AU_GKREF'), 1); if ~isempty(jgk), gnm{end+1} = 'au_gk_on'; end   % ROW GK (programme A3): the target cumulates non-market potential on the reference pass
+    jup = find(strcmp(exon, 'X_AU_BSYUSREF'), 1); if ~isempty(jup), gnm{end+1} = 'au_uipus_on'; end   % ROW UIP (programme A3): the literal alone on the reference pass
     jci = find(strcmp(exon, 'X_AU_CITREF'), 1); if ~isempty(jci), gnm{end+1} = 'au_cti_on'; end   % ROW CT (register 1.-1181): company tax is paid by no account on the reference pass
     jpn = [];
     jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
@@ -1164,6 +1167,18 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             assert(~isempty(jyi), 'auspac_baseline ROW DW: X_AU_DWHREF is compiled without X_AU_YHDREF');
             dq = sref.AU_DWH_REAL.data; X0(:, jdw) = dq(ilast + (1:T)); yq = sref.AU_YH_DIS_REP.data; X0(:, jyi) = yq(ilast + (1:T));
             fprintf('auspac_baseline ROW DW: X_AU_DWHREF and X_AU_YHDREF filled from the all-terms-off no-shock path (Q1 %.6f / %.6f)\n', X0(1, jdw), X0(1, jyi));
+        end
+        if ~isempty(jcw)   % ROW CW (programme A3): the lagged change of the efficient-labour trend
+            eq = sref.AU_ELS_L.data; X0(:, jcw) = eq(ilast + (1:T) - 1) - eq(ilast + (1:T) - 2);
+            fprintf('auspac_baseline ROW CW: X_AU_DELSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jcw), T, X0(T, jcw));
+        end
+        if ~isempty(jgk)   % ROW GK (programme A3): the wedge between non-market and aggregate potential growth, the same quarter
+            gq = sref.AU_YSTAR_NMK_G.data; ysq = sref.AU_YSTAR_L.data; X0(:, jgk) = gq(ilast + (1:T)) - (ysq(ilast + (1:T)) - ysq(ilast + (1:T) - 1));
+            fprintf('auspac_baseline ROW GK: X_AU_GKREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jgk), T, X0(T, jgk));
+        end
+        if ~isempty(jup)   % ROW UIP (programme A3): the lagged belief US gap
+            eq = sref.AU_BS_YHAT_US.data; X0(:, jup) = eq(ilast + (1:T) - 1);
+            fprintf('auspac_baseline ROW UIP: X_AU_BSYUSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jup), T, X0(T, jup));
         end
         if ~isempty(jci)   % ROW CT (register 1.-1181): the company-tax gap, the same quarter
             cq = sref.AU_TAU_CIT_GAP.data; X0(:, jci) = cq(ilast + (1:T));

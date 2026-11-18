@@ -19,7 +19,8 @@ rep('VINTAGE SMOKE -- ROW DB7.3 | model %s | H = %d | run stamp %s\n', sha(1:min
 dynare('consumption_joint', 'stochastic', 'nopreprocessoroutput', 'notime');
 [init, innov0, exon, last, desc] = auspac_baseline(H);
 rep('baseline: launch %s | res_carry=%s trend=%d (READ from auspac_baseline''s desc)\n', char(last), desc.res_carry, desc.trend);
-s0 = simul_backward_model(init, H, innov0); rs = (last+1):(last+H);
+% ROW SB (R449, confirmed R452): the production wrapper, block-recursive fallback first (the default solver stops at quarter 2 of the A3F3 launch)
+s0 = auspac_simul_bw(init, H, innov0, [2 9 0]); rs = (last+1):(last+H);
 % ---- V1
 V1 = true; for v = {'AU_YER','AU_U','AU_PQ_NM','AU_I_GAP'}, V1 = V1 && all(isfinite(s0.(v{1})(rs).data)); end
 rep('V1 FINITE over %dq (AU_YER, AU_U, AU_PQ_NM, AU_I_GAP): %d\n', H, V1);
@@ -45,7 +46,7 @@ leg = struct('var', 'AU_I_GAP', 'instr', 'res_AU_I_GAP', 'mode', 'delta', 'path'
 [sc, ~, info] = condition_path(init, H, innov0, exon, last, s0, leg, struct('beliefs', 'partnered'));
 X = innov0.data; ex = [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')];
 for e = 1:numel(ex), ie = find(strcmp(exon, ex{e}), 1); assert(~isempty(ie), 'vintage_smoke: %s not exogenous', ex{e}); X(1, ie) = X(1, ie) + 0.25; end
-sf = simul_backward_model(init, H, dseries(X, last+1, exon));
+sf = auspac_simul_bw(init, H, dseries(X, last+1, exon), [2 9 0]);
 dyc = 100*(log(sc.AU_YER(rs).data) - log(s0.AU_YER(rs).data)); dyf = 100*(log(sf.AU_YER(rs).data) - log(s0.AU_YER(rs).data));
 ceq = max(abs(dyc - dyf)); V4 = isfinite(ceq) && ceq <= CEQ && info.leg(1).S2;
 rep('V4 C-EQ conditioned +100 bp (partnered) vs fired eps_i arm: max |dGDP diff| %.2e (wall %.0e), leg hit %d : %d\n', ceq, CEQ, info.leg(1).S2, V4);

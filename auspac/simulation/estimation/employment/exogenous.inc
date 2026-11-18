@@ -22,7 +22,6 @@ varexo
 	AU_YHAT_NMK_GAP
 	AU_YHAT_NM_DEM
 	AU_YHAT_US
-	AU_Y_GAP
 	res_AU_L_MKT
 	res_AU_L_O
 	res_b_dpopbar

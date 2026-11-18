@@ -1,0 +1,51 @@
+DEV INVA35ib START 11-18 01:00:29 | record 124cabfbb2df | sync 1s
+record dev panel CACHED: record_124cabfbb2df_R200_M100_R0MCE_eps_i-eps_g-eps_c-eps_eff_bar-eps_tot_perm-eps_wdr-eps_pop_bar-eps_s.csv
+---- variant 1: <DEV_PATCH only>
+INV F1 [ib, own]: AU_IB_NM_HAT reads the level market gap at weight 1
+INV F1: done (laws ib, weight 1, smoothing own)
+INV F2: done (form q, psi 0.35); AU_IB_NM_TARGET now: AU_IB_NM_TARGET =  AU_IB_NM_O+AU_IB_NM_HAT*au_binv_hat_w+inv_f2_psi*AU_Q_GAP(-1);
+INV F3: launch capital share s_K = 0.3535 (z -0.0177; alpha 0.35, sigma 0.5366)
+INV F3: inv_f3_ref (k) at dbase row 133 (start 1993Q1) = -0.006229790676548058 (/Users/davidstephan/AUSPAC_devws/auspac/data/dbase_updated.mat)
+INV F3: done (object k, site O, phi 1); AU_IB_NM_O now: AU_IB_NM_O =  res_AU_IB_NM_O+au_binv_tar_const+au_binv_scale*AU_ELS_L(-1)+inv_f3_phi*(au_ces_sigma/(au_ces_sigma-1)*log(1-au_ces_alpha+au_ces_alpha*exp((au_ces_sigma-1)/au_ces_sigma*(log(AU_KB_NM(-1))-AU_ELS_L(-1)-au_ces_kl0_nm)))-inv_f3_ref);
+INV (f1,f2,f3): written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint c832d96aea96 (11 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_c            govt_consumption_pct         record   -0.0061 @Q59  variant   +0.0072 @Q19  SIGN, MOVE, Q
+  MCE  eps_eff_bar      business_investment_pct      record   +1.2336 @Q18  variant   +1.1765 @Q44  Q
+  MCE  eps_g            govt_investment_pct          record   -0.0398 @Q55  variant   -0.0346 @Q57  MOVE
+  MCE  eps_i            business_investment_pct      record   -0.5817 @Q14  variant   -0.9694 @Q14  MOVE
+  MCE  eps_i            exports_pct                  record   -0.0931 @Q39  variant   -0.0941 @Q45  Q
+  MCE  eps_i            gdp_pct                      record   -0.2117 @Q8   variant   -0.2491 @Q9   MOVE
+  MCE  eps_i            govt_consumption_pct         record   -0.0466 @Q61  variant   -0.0732 @Q62  MOVE
+  MCE  eps_i            govt_investment_pct          record   -0.0622 @Q35  variant   -0.0971 @Q36  MOVE
+  MCE  eps_i            imports_pct                  record   -0.2077 @Q19  variant   -0.3202 @Q18  MOVE
+  MCE  eps_i            unemployment_gap_pp          record   +0.1345 @Q5   variant   +0.1512 @Q5   MOVE
+  MCE  eps_i            unemployment_rate_pp         record   +0.1345 @Q5   variant   +0.1512 @Q5   MOVE
+  MCE  eps_s            govt_consumption_pct         record   -0.0142 @Q25  variant   -0.0192 @Q29  MOVE
+  MCE  eps_s            govt_investment_pct          record   -0.0368 @Q17  variant   -0.0453 @Q18  MOVE
+  MCE  eps_wdr          business_investment_pct      record   -0.0370 @Q46  variant   +0.0201 @Q5   SIGN, MOVE, Q
+  MCE  eps_wdr          gdp_pct                      record   -0.0289 @Q76  variant   +0.0266 @Q3   SIGN, MOVE, Q
+  MCE  eps_wdr          govt_consumption_pct         record   -0.0043 @Q78  variant   -0.0006 @Q50  Q
+  MCE  eps_wdr          govt_investment_pct          record   -0.0053 @Q58  variant   -0.0012 @Q36  Q
+  R0   eps_eff_bar      govt_investment_pct          record   +1.0053 @Q160 variant   +1.0032 @Q129 Q
+  R0   eps_i            business_investment_pct      record   -0.6348 @Q13  variant   -0.9565 @Q16  MOVE
+  R0   eps_i            exports_pct                  record   -0.0714 @Q40  variant   -0.0718 @Q47  Q
+  R0   eps_i            gdp_pct                      record   -0.2085 @Q10  variant   -0.2334 @Q11  MOVE
+  R0   eps_i            govt_consumption_pct         record   -0.0469 @Q59  variant   -0.0699 @Q61  MOVE
+  R0   eps_i            govt_investment_pct          record   -0.0648 @Q34  variant   -0.0953 @Q36  MOVE
+  R0   eps_i            imports_pct                  record   -0.2261 @Q21  variant   -0.3200 @Q21  MOVE
+  R0   eps_pop_bar/B    consumption_pct              record   +1.0015 @Q81  variant   +1.0129 @Q70  Q
+  R0   eps_pop_bar/B    govt_investment_pct          record   +1.0044 @Q124 variant   +1.0043 @Q105 Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.0750 @Q73  variant   +0.0701 @Q26  SIGN, MOVE, Q
+  R0   eps_wdr          business_investment_pct      record   -0.1142 @Q47  variant   -0.0896 @Q38  MOVE, Q
+  R0   eps_wdr          govt_consumption_pct         record   -0.0155 @Q111 variant   -0.0121 @Q98  Q
+  R0   eps_wdr          govt_investment_pct          record   -0.0172 @Q84  variant   -0.0137 @Q73  Q
+DEV PANEL DIFF: 4 sign, 20 move, 15 peak-quarter, 0 one-sided | 248 cells (MCE+R0)
+variant 1 panel: 348s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 114 PASS, 4 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.934388    FAIL HDEP
+   R0    eps_eff_wdr    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   +0.051152    FAIL
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.926096    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.925458    FAIL HDEP
+R0 LR: 398s
+DEV INVA35ib: DONE (398s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_INVA35ib_20261118_010029.log

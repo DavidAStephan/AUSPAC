@@ -98,7 +98,7 @@ if any(strcmp(M_.param_names, 'au_s_mom'))
     SFIX = [SFIX, {'au_s_mom', 0}];
 end
 [initB, innov0B, exonB, lastB, bdescB] = auspac_baseline(T);
-sim0B = simul_backward_model(initB, T, innov0B);
+sim0B = auspac_simul_bw(initB, T, innov0B, [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper, block-recursive fallback first
 rs0 = (lastB+1):(lastB+T);
 L = lastB+1;
 sh = struct();
@@ -133,7 +133,7 @@ ROWS = {};   % collected CSV rows (cell of strings) -- written at the end of eac
 % R0 loop, per variant
 for iv = 1:numel(VN)
     v = VN{iv}; M_.params = P0B; setparams(VARIANTS.(v)); setparams(XSET);
-    sim0v = simul_backward_model(initB, T, innov0B);
+    sim0v = auspac_simul_bw(initB, T, innov0B, [2 9 0]);
     for k = 1:nA
         A = ARMS(k); if ~strcmp(A.variant, v) || ~any(strcmp(A.regimes, 'R0')), continue, end
         if ~any(strcmp(REGS, 'R0')) && isempty(A.norm) && ~A.neer && ~A.gpin, continue, end
@@ -352,7 +352,7 @@ for a = 1:numel(A.exo)
     X1(1:T, ii) = X1(1:T, ii) + scale * A.path(:);
 end
 X1 = add_extra(A, scale, X1, exon, T);
-s1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+s1 = auspac_simul_bw(init, T, dseries(X1, last+1, exon), [2 9 0]);
 end
 
 function b = base_of(kind, s1, s0, rs, h)
@@ -630,7 +630,7 @@ for it = 1:maxit
     X1 = add_extra(A, scale, X1, exon, T);
     if A.neer, X1(1:T, iS) = X1(1:T, iS) + pin(:, 1); end
     if A.gpin, X1(1:T, iG) = X1(1:T, iG) + pin(:, 2); end
-    s1 = simul_backward_model(init, T, dseries(X1, last+1, exon));
+    s1 = auspac_simul_bw(init, T, dseries(X1, last+1, exon), [2 9 0]);
     [mdE, mdG, u] = pin_step(A, s1, s0, rs, E0, H, scale, step);
     if mdE < tol && mdG < tol, return, end
     pin = pin + u;
