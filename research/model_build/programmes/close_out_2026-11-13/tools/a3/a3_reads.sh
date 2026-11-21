@@ -17,7 +17,7 @@ say "A3 READS START | joint $(git -C $LIVE hash-object auspac/model/consumption_
 INV=AU_IB_NM,AU_KB_NM,AU_ELS_L,AU_IB_NM_O,AU_IB_NM_TARGET,AU_IB_NM_HAT,AU_Q_GAP,AU_RKB_GAP,AU_YHAT_NM,AU_YHAT_NM_DEM,AU_I_GAP,AU_I_GAP_LAG,AU_I10Y_GAP,AU_PIBAR,AU_PITAR_EFF,AU_RP_K,AU_CG_K,AU_TAU_CIT_GAP,AU_DF_G,AU_DLN_IB1,pe_ibnm_o,pe_ibhat,PE_MCE_AU_IB_NM,AU_YER,AU_Y_GAP,AU_S_GAP,AU_S_BAR,AU_KB_M,AU_IB_M,AU_NFA_GDP,AU_PI_GAP
 DWL=AU_IH,AU_KH,AU_IH_O,AU_IH_TARGET,AU_IH_HAT,AU_DLN_PH,AU_PH_GAP,AU_PH_EQ,AU_HD_GAP,AU_I_GAP,AU_PI_GAP,AU_BS_PI_GAP,AU_Y_GAP,AU_YER,AU_POP_L,AU_ELS_L,AU_UC_TREND,AU_TAU_STAMP_GAP,pe_ih_o,pe_ih_hat,PE_MCE_AU_IH,AU_QM_GAP,AU_YHAT_NM,AU_YHAT_NMK_GAP,AU_YHAT_DW_GAP,AU_PIBAR,AU_HH_COR,AU_PQ_NM,AU_G_QNM
 RUN() {   # $1 = label; the RD_* settings come from the environment of the call
-  ( cd $WS/auspac/model && env PF_SETUP_CACHE=1 RD_OUT=$EV/$1.csv RD_IMPULSES=$LIVE/auspac/probes/class_table_report.txt caffeinate -dims $AUSPAC_MATLAB -batch \
+  ( cd $WS/auspac/model && env PF_SETUP_CACHE=1 RD_OUT=$EV/$1.csv RD_IMPULSES=$LIVE/auspac/probes/class_table_report.txt caffeinate -ims $AUSPAC_MATLAB -batch \
       "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools/a3'); addpath('../probes'); a3_reads" > $EV/$1.log 2>&1 )
   say "$1: $(grep -c 'A3 READS: DONE' $EV/$1.log) done | $(grep -c 'AUSPAC_SIMUL_BW' $EV/$1.log) fallback line(s) | $(grep -c 'REFUSED\|NOT-MAPPED' $EV/$1.csv 2>/dev/null) refused | $(wc -l < $EV/$1.csv 2>/dev/null) csv lines"
 }

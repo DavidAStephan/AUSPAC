@@ -5,8 +5,8 @@ REPO=/Users/davidstephan/Documents/AUSPAC; P=$REPO/research/model_build/programm
 cd $REPO
 run() {   # label, DEV_SET, AUDIT2_ROWS (may be empty)
   pgrep -f MATLAB_R2026a > /dev/null && { echo "STOP: a MATLAB is running"; exit 1; }
-  if [ -n "$3" ]; then DEV_SKIP_LR=1 DEV_SET="$2" AUDIT2_ROWS="$3" DEV_PATCH=$P/tools/dev_patch_audit2.py caffeinate -dims zsh auspac/run_dev.sh $1 > $EV/tierD_$1.txt 2>&1
-  else DEV_SKIP_LR=1 DEV_SET="$2" DEV_PATCH= caffeinate -dims zsh auspac/run_dev.sh $1 > $EV/tierD_$1.txt 2>&1; fi
+  if [ -n "$3" ]; then DEV_SKIP_LR=1 DEV_SET="$2" AUDIT2_ROWS="$3" DEV_PATCH=$P/tools/dev_patch_audit2.py caffeinate -ims zsh auspac/run_dev.sh $1 > $EV/tierD_$1.txt 2>&1
+  else DEV_SKIP_LR=1 DEV_SET="$2" DEV_PATCH= caffeinate -ims zsh auspac/run_dev.sh $1 > $EV/tierD_$1.txt 2>&1; fi
   echo "[$(date '+%H:%M:%S')] $1 ($2 | $3): $(grep 'R0 SCREEN DIFF' $EV/tierD_$1.txt)"
 }
 run G2a "" "G2"

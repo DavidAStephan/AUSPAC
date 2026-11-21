@@ -15,7 +15,7 @@ export PF_SETUP_CACHE=1
 BLOB=$(git -C $REPO hash-object $REPO/auspac/model/consumption_joint.mod)
 run_batch() {
   echo "[$(date '+%H:%M:%S')] T3 batch $2 ($1): $3"
-  COMPARM_REGIMES=$1 COMPARM_SUFFIX=$2 COMPARM_ONLY=$3 caffeinate -dims $M -batch "addpath('$DYN'); addpath('$HERE'); cd('$REPO/auspac/model'); comparator_arms_probe" > $LOG/$2.log 2>&1
+  COMPARM_REGIMES=$1 COMPARM_SUFFIX=$2 COMPARM_ONLY=$3 caffeinate -ims $M -batch "addpath('$DYN'); addpath('$HERE'); cd('$REPO/auspac/model'); comparator_arms_probe" > $LOG/$2.log 2>&1
   echo "[$(date '+%H:%M:%S')] T3 batch $2: $(grep -c 'FAILED\|REFUSED\|ABSENT' $HERE/comparator_arms_report_$2.txt 2>/dev/null) failed, DONE=$(grep -c 'COMPARATOR ARMS PROBE: DONE' $HERE/comparator_arms_report_$2.txt 2>/dev/null)"
 }
 if [ "${T3_FULL:-0}" = 1 ]; then

@@ -1,0 +1,64 @@
+CHAIN START 11-20 23:00:37 |  -InternalBattery-0 (id=23396451)	100%; charged; 0:00 remaining present: true
+[23:08:49] live pilot PASS | joint d64eafbd88678a6df826c7f41dec1db429285810
+[23:08:54] model_facts: FRESH  mod_sha1=d64eafbd88678a6df826c7f41dec1db429285810  generated=2026-11-20T23:08:54  head=0f8cc97
+[23:51:29] recalibration: CHECK RC: PASS -- calibration fresh (model md5 4b7bc01dd417 = mod_sha1 d64eafbd8867, 2026-11-20 23:13:47): YUP -0.0342189200593, NADD -0.000403829278903; terminal AU_Y_GAP -0.003963 %, AU_U_GAP -0.001
+[00:26:22] forward walls, live and freshly calibrated: WALL W1 : true|WALL W2 : true|  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 6.94e-03 (bar 9.14e-03 = min(1e-2, half the larger planted wedge), R452) -- INVARIANT|  WALL W3e : false|PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED|
+    AU_HH_COR rho1 0.97987 rho2 0.97195 PASS
+    AU_IB_M rho1 0.95637 rho2 0.98107 PASS
+    AU_IB_NM rho1 0.95282 rho2 0.98730 PASS
+    AU_IH rho1 0.97942 rho2 0.97476 PASS
+    AU_L_MKT rho1 0.97532 rho2 0.96236 PASS
+    AU_PQ_NM rho1 0.99732 rho2 0.99915 FAIL
+[00:26:22] pre-check holds
+[00:27:33] R0 long-run mini: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 214 PASS, 18 FAIL, 22 ABSENT arm-regimes over 11 arms x 3 regimes
+  LRROW | LR1 | eps_pop_bar_B | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.936131 |   +0.919784 |   +0.913192 | FAIL HDEP
+  LRROW | LR2 | eps_part_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.938922 |   +0.920399 |   +0.912639 | FAIL HDEP
+  LRROW | LR2 | eps_hours_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.945147 |   +0.929233 |   +0.921595 | FAIL HDEP
+  LRROW | LR2 | eps_ustar_A | R0 | AU_KB_NM               | %      |  +1.038283 | 0.050000 |   +0.964681 |   +0.951768 |   +0.946875 | FAIL HDEP
+  LRROW | LR2 | eps_eff_bar | R0 | AU_KB_NM               | %      |  +1.000000 | 0.050000 |   +0.925148 |   +0.937312 |   +0.927609 | FAIL HDEP
+  LRROW | LR2 | eps_eff_wdr | R0 | real_wage              | %      |  +1.000000 | 0.050000 |   +1.009567 |   +1.077425 |   +1.069795 | FAIL
+  LRROW | LR2 | eps_eff_wdr | R0 | AU_RW_L                | %      |  +0.000000 | 0.050000 |   +0.013852 |   +0.080394 |   +0.075635 | FAIL
+BATTERY KEY 34c8524fa13bc644d1fe91b08e6f51b5a2284f75 (285 files)
+PILOT REUSED (R417) from /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/close_out_2026-11-13/evidence/a3/landing/HHF1_pilot0.log -- joint blob d64eafbd8867
+[03:15:00] battery HHF1 ended |  -InternalBattery-0 (id=23396451)	100%; charged; 0:00 remaining present: true
+STALE lines in the battery's logs (must be 0): 0
+94:GUARD SWEEP: 37 PASS / 7 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-21 03:14]
+134:  ⛔ NEW FAILURE LR2/eps_eff_wdr/HY/AU_KB_NM: dev@T +1.0588 vs required +1.0000 (tol 0.0500)
+135:  ⛔ NEW FAILURE LR2/eps_eff_wdr/MCE/AU_RW_L: dev@T +0.0578 vs required +0.0000 (tol 0.0500)
+136:  ⛔ NEW FAILURE LR2/eps_eff_wdr/MCE/real_wage: dev@T +1.0679 vs required +1.0000 (tol 0.0500)
+137:  ⛔ NEW FAILURE LR2/eps_eff_wdr/R0/real_wage: dev@T +1.0698 vs required +1.0000 (tol 0.0500)
+138:  ⛔ NEW FAILURE LR3/eps_c/HY/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.0893 > tol 0.0500 (dev@T-40 +0.1371) HDEP
+141:  ⛔ NEW FAILURE LR3/eps_g/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0203 > tol 0.0100 (dev@T-40 +0.0180) HDEP
+143:  ⛔ NEW FAILURE LR3/eps_g/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0271 > tol 0.0100 (dev@T-40 +0.0218) HDEP
+145:  ⛔ NEW FAILURE LR3/eps_g/R0/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0110 > tol 0.0100 (dev@T-40 +0.0064) HDEP
+146:  ⛔ NEW FAILURE LR3/eps_g/R0/real_wage: MOVING: |dev@T - dev@T-40| = 0.0142 > tol 0.0100 (dev@T-40 +0.0089) HDEP
+150:  ⛔ NEW FAILURE LR3/eps_i/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0251 > tol 0.0100 (dev@T-40 -0.0238) HDEP
+152:  ⛔ NEW FAILURE LR3/eps_i/R0/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0116 > tol 0.0100 (dev@T-40 -0.0107) HDEP
+153:  ⛔ NEW FAILURE LR3/eps_i/R0/real_wage: MOVING: |dev@T - dev@T-40| = 0.0123 > tol 0.0100 (dev@T-40 -0.0106) HDEP
+154:  ⛔ NEW FAILURE LR3/eps_pQ_nm/HY/AU_IH: MOVING: |dev@T - dev@T-40| = 0.0109 > tol 0.0100 (dev@T-40 -0.0072) HDEP
+155:  ⛔ NEW FAILURE LR3/eps_pQ_nm/HY/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.1328 > tol 0.0500 (dev@T-40 +0.1182) HDEP
+156:  ⛔ NEW FAILURE LR3/eps_pQ_nm/R0/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.0889 > tol 0.0500 (dev@T-40 +0.0881) HDEP
+157:  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/AU_IH: MOVING: |dev@T - dev@T-40| = 0.0116 > tol 0.0100 (dev@T-40 -0.0122) HDEP
+159:  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/AU_M: dev@T +0.0127 vs required +0.0000 (tol 0.0100) HDEP
+160:  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0188 > tol 0.0100 (dev@T-40 +0.0150) HDEP
+161:  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0266 > tol 0.0100 (dev@T-40 +0.0212) HDEP
+162:  ⛔ NEW FAILURE LR3/eps_pibar_au/MCE/AU_M: dev@T +0.0111 vs required +0.0000 (tol 0.0100) HDEP
+163:  ⛔ NEW FAILURE LR3/eps_pibar_au/MCE/real_wage: MOVING: |dev@T - dev@T-40| = 0.0106 > tol 0.0100 (dev@T-40 +0.0054) HDEP
+165:  ⛔ NEW FAILURE LR3/eps_pibar_au/R0/AU_M: dev@T +0.0139 vs required +0.0000 (tol 0.0100) HDEP
+166:  ⛔ NEW FAILURE LR3/eps_pibar_au/R0/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0135 > tol 0.0100 (dev@T-40 +0.0072) HDEP
+167:  ⛔ NEW FAILURE LR3/eps_pibar_au/R0/real_wage: MOVING: |dev@T - dev@T-40| = 0.0197 > tol 0.0100 (dev@T-40 +0.0146) HDEP
+168:  ⛔ NEW FAILURE LR3/eps_s/HY/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.1512 > tol 0.0500 (dev@T-40 -0.1489) HDEP
+169:  ⛔ NEW FAILURE LR3/eps_s/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0116 > tol 0.0100 (dev@T-40 -0.0088) HDEP
+170:  ⛔ NEW FAILURE LR3/eps_s/R0/AU_X: MOVING: |dev@T - dev@T-40| = 0.0118 > tol 0.0100 (dev@T-40 +0.0113) HDEP
+171:  ⛔ NEW FAILURE LR3/eps_tp/HY/AU_NFA_GDP: dev@T +0.0982 vs required +0.0000 (tol 0.0500) HDEP
+172:  ⛔ NEW FAILURE LR3/eps_tp/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0100 > tol 0.0100 (dev@T-40 -0.0061) HDEP
+173:  ⛔ NEW FAILURE LR3/eps_tp/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0123 > tol 0.0100 (dev@T-40 -0.0063) HDEP
+174:  ⛔ NEW FAILURE LR3/eps_tp/R0/AU_NFA_GDP: dev@T +0.0977 vs required +0.0000 (tol 0.0500) HDEP
+347:  - HY monetary exhibit TIER 1     False  ⛔ NEW FAILURE
+362:  D0 long-run neutral    FAIL
+363:  D1 solves              PASS
+364:  D2' plausibility       NOT MET
+365:  D3 class sign          PASS
+367:  D5 walls               FAIL
+370:THREE-REGIME SCOREBOARD: KILL(S): D0; D5 (new wall failure: HY monetary exhibit TIER 1)
+CHAIN END 11-21 03:15:00

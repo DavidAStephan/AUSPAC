@@ -1,0 +1,371 @@
+== HHF1 TOKENS ==
+BATTERY KEY 34c8524fa13bc644d1fe91b08e6f51b5a2284f75 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/HHF1.keyfiles)
+blocks/consumption_block_report.txt      [11-20 23:00] CONSUMPTION BLOCK: PORTED + MINTED
+blocks/prices_block_report.txt           [11-20 23:01]   (driver §3.5; §1.-268 measured it must not land alone). AU_CPI still reads diff(log(AU_PQ(-1))), not AU_PI_AU (row 2.2).
+blocks/wages_block_report.txt            [11-20 23:01] WAGES BLOCK: PORTED
+blocks/policy_block_report.txt           [11-20 23:00] POLICY BLOCK: PORTED
+blocks/employment_block_report.txt       [11-20 23:01] EMPLOYMENT BLOCK: PORTED
+blocks/dwelling_block_report.txt         [11-20 23:01] DWELLING BLOCK: PORTED
+blocks/business_inv_block_report.txt     [11-20 23:00] BUSINESS INV BLOCK: PORTED
+blocks/mining_block_report.txt           [11-20 23:00] MINING BLOCK: PORTED
+blocks/exports_block_report.txt          [11-20 23:01] EXPORTS BLOCK: PORTED
+blocks/imports_block_report.txt          [11-20 23:01] IMPORTS BLOCK: PORTED
+blocks/fiscal_block_report.txt           [11-20 23:01] FISCAL BLOCK: PORTED
+blocks/financial_block_report.txt        [11-20 23:01] FINANCIAL BLOCK: PORTED
+gates/pilot_gate_report.txt              [11-20 23:01] PILOT GATE: ALL PASS
+probes/bgp_coherence_probe_report.txt    [11-21 01:55] BGP COHERENCE PROBE: WALLS PASS (economy 0.013, sector 0.022, transition 0.020 %/q — ALL THREE pairs)
+parity/monetary_irf_report.txt           [11-20 23:02] PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 6 of 7 TIER-3 COMPARATORS OUTSIDE BAND
+parity/tot_parking_report.txt            [11-20 23:08] PARITY 2 (permanent ToT parking): WALL FAILURE
+parity/govt_shock_report.txt             [11-20 23:08] PARITY 3 (1pp government spending): WALLS PASS — crowding-out legs miss, attributed
+parity/cutover_package_report.txt        [11-20 23:08] CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+probes/pac_host_probe_report.txt         [11-20 23:08] PAC HOST PROBE: REPRODUCED, CONTROL PASSES
+blocks/step5_belief_layer_report.txt     [11-20 23:00] STEP 5 BELIEF LAYER: ALL PASS
+probes/pf_phase0_report.txt              [11-21 00:28] PF PHASE-0 PROBE: PASS — AUSPAC solves under perfect foresight
+probes/pf_phase2_report.txt              [11-21 01:13] PF PHASE-2 PROBE: PASS — AUSPAC has a forward-expectations regime
+parity/pf_monetary_irf_report.txt        [11-21 01:42]   TIER-3 COMPARATORS OUTSIDE BAND — MEASURED, ATTRIBUTED, NOT WALLED
+parity/hyb_monetary_irf_report.txt       [11-21 01:53] 
+parity/pf_e2_e3_report.txt               [11-21 01:46] PF E2/E3 (§6.3): ALL WALLS PASS
+gates/pf_gates_auspac_report.txt         [11-21 01:53] PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED
+probes/class_table_report.txt            [11-21 02:25] CLASS TABLE PROBE (ROW 9, ledger 5.2, L48P): PASS -- P1=PASS P4=PASS P5=PASS (P2/P3/P6 disclosure; P2 FAIL vs the sealed L135A block)
+probes/lr_neutrality_report.txt          [11-21 03:09] LR NEUTRALITY PROBE: WALLS OPEN -- 1025 PASS, 94 FAIL, 0 ABSENT arm-regimes over 18 arms x 3 regimes
+probes/calibrated_leg_sensitivity_report.txt [11-21 03:14] CALIBRATED-LEG SENSITIVITY: DONE
+-- ⚠ READ THE [mm-dd HH:MM] STAMPS. A report older than this battery DID NOT RUN in it, and
+--   its token describes whatever model it was last written against (trap 43).
+PILOT REUSED (R417): /Users/davidstephan/Documents/AUSPAC/research/model_build/programmes/close_out_2026-11-13/evidence/a3/landing/HHF1_pilot0.log on joint blob d64eafbd88678a6df826c7f41dec1db429285810 -- the block and gate reports predate this battery by design
+PF BATTERY: ABORTED
+      terminal-condition fixed point: absolute 7.276e-11 (ok = true), CORRECTNESS relres = 9.033e-15 (wall 1e-10) : true
+  endo 557 (aux 99) | exo 235 | param 855 | mod_sha1 d64eafbd8867
+BATTERY TIER landing
+== HHF1 GUARD SWEEP (auspac/aux/run_guard_sweep.sh; HHF1_guards.log) ==
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_auspac_claims          CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_auspac_structure       CHECK X: PASS (40 adjudicated EXPECTED)
+check_auspac_alignment       CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_auspac_irf             [auspac-irf] Check U FAIL.
+check_frozen_parity          [frozen-parity] Check W FAIL.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 534/562 rows LANDED/RULED, 0 OPEN, 0 BLOCKED, 6 PARKED
+check_unit_bridges           CHECK BR: PASS
+check_provenance_table       CHECK PV-TAB (provenance table): PASS -- 855 parameters: ESTIMATED-AU 93 | PORTED 218 | PORTED-BY-VALUE (unverified) 61 | CALIBRATED 65 | LAUNCH/NORMALISATION 80 | MINTED 242 | TYPED/SWITCH 55 | UNCLASSIFIED 41; data-dependent 268 (audit control 109); UNCLASSIFIED pin 43
+check_host_roots             CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+check_paths_live             CHECK PATHS-LIVE: PASS -- 0 author-machine path literal(s) in live code (2 documented-default sites exempt)
+check_unread_params          CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model d64eafbd8867
+check_disclosure_numbers     CHECK DN: PASS -- 16 disclosure pointer(s) on 4 line(s) agree with the live class table (model d64eafbd8867)
+check_register_header        CHECK RH: PASS -- the CURRENT STATE block names the live blob d64eafbd8867
+check_rulings_index          CHECK RIDX (rulings index): PASS -- 449 of R3..R458 have an origin entry (pin 449); /Users/davidstephan/Documents/AUSPAC/research/RULINGS_INDEX.tsv
+check_known_limitations      CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+check_dd_appendices          CHECK DD-APP (dd appendices B-D): PASS -- 458 equations in 15 blocks, 458 variables, 855 parameters (model d64eafbd8867) regenerate byte-identically
+check_data_dictionary        CHECK DICT (data dictionary): PASS -- regenerates byte-identically
+check_readme_names           CHECK README-NAMES: PASS -- 150 backticked name(s) in the manual, 0 unknown
+check_dd_description         CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+check_paths                  CHECK PATHS (quoted paths exist): PASS -- 0 dead path(s) in the paper and the live markdown (0 allowed)
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+check_pin_provenance         CHECK PP: PASS
+check_auspac_regime_table    CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+check_paper_response_tables  CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex differ(s) from a regeneration off the live class table; run with --write
+check_paper_scoreboard       CHECK SB (paper scoreboard): PASS -- the S11 scoreboard regenerates from ISDL1.done, the newest landing record
+check_rdp_estimates_table    CHECK RDP-H (R89 estimates table): PASS (regenerates byte-identically) -- 5 rows
+check_scenario_tool          CHECK SCN (scenario tool): FAIL (10 finding(s))
+check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model md5 4b7bc01dd417 = mod_sha1 d64eafbd8867, 2026-11-20 23:13:47): YUP -0.0342189200593, NADD -0.000403829278903; terminal AU_Y_GAP -0.003963 %, AU_U_GAP -0.001374 pp
+check_io_account             CHECK IOA: PASS -- the market account closes to 9.1e-13 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+check_ca_account             CHECK CA: PASS -- NFA identity: levels 2.8e-14, deviations 3.1e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.04e-03 / 4.49e-02)
+check_relative_prices        CHECK RP: FAIL -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 9.399 %; eps_tot_perm/HY/relp_m 9.300 %; eps_tot_perm/MCE/relp_m 9.088 % -- 1 grown or missing
+check_sector_layer           CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2840, a read); mining share +1.279 pp on a permanent terms-of-trade rise; leak farm Q1 other +0.1444 (pin +0.1436) (model md5 4b7bc01dd417 = mod_sha1 d64eafbd8867)
+check_spiral_drift           CHECK SD (spiral drift): PASS
+check_frozen_reference       CHECK FZ: PASS -- 16 frozen files match the pin (frozen under §1.-732)
+----------------------------------------------------------------------------------------------------
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex differ(s) from a regeneration off the live class table; run with --write
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))   <- ALLOWED (row TX1 (register §1.-1175) , until 2026-11-28; S8 on the ten PHASE_* reports only (50 disclosure lines against 87 since HHL1, register §1.-1194): they are regenerated at a T3 phase close (BATTERY_TIERS.md §4), which the principal deferred to a settled model on 2026-11-14; the eight EXAMPLE_* landing reports are re-run at each landing (last on A3F4) and pass. Any other SCN finding is NOT covered: read the guard's own lines.)
+  ! check_relative_prices: CHECK RP: FAIL -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 9.399 %; eps_tot_perm/HY/relp_m 9.300 %; eps_tot_perm/MCE/relp_m 9.088 % -- 1 grown or missing
+GUARD SWEEP: 37 PASS / 7 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-21 03:14]
+== HHF1 THREE-REGIME SCOREBOARD (auspac/aux/check_three_regime.py; driver §1) ==
+==============================================================================================
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+==============================================================================================
+run stamp: 2026-11-21 03:15:00
+bands    : auspac/parity/class_bands.txt  [10-07 10:24]  42 banded rows, 29 sign-only, 30 regime rows, 4 order rows
+artefacts read, with the mtime beside each (trap 43 -- an old stamp means it did not run):
+   table     [11-21 02:25] auspac/probes/class_table_report.txt           <- class_table_probe (row 7.4)
+   pf0       [11-21 00:28] auspac/probes/pf_phase0_report.txt             <- run_pf_battery
+   pf2       [11-21 01:13] auspac/probes/pf_phase2_report.txt             <- run_pf_battery
+   pfgates   [11-21 01:53] auspac/gates/pf_gates_auspac_report.txt        <- run_pf_battery
+   pfmon     [11-21 01:42] auspac/parity/pf_monetary_irf_report.txt       <- run_pf_battery
+   hybmon    [11-21 01:53] auspac/parity/hyb_monetary_irf_report.txt      <- run_pf_battery
+   mon       [11-20 23:02] auspac/parity/monetary_irf_report.txt          <- run_pilot
+   e2e3      [11-21 01:46] auspac/parity/pf_e2_e3_report.txt              <- run_pf_battery
+   pilot     [11-20 23:01] auspac/gates/pilot_gate_report.txt             <- run_pilot
+   bgp       [11-21 01:55] auspac/probes/bgp_coherence_probe_report.txt   <- run_bgp_coherence_probe
+
+----------------------------------------------------------------------------------------------
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+----------------------------------------------------------------------------------------------
+  + the class table was written at or after class_bands.txt, and every scored cell's
+    printed band matches the live file. D2/D3 are readable.
+  208 cell(s) parsed from the table.
+
+----------------------------------------------------------------------------------------------
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+----------------------------------------------------------------------------------------------
+  report [11-21 03:09] auspac/probes/lr_neutrality_report.txt; pin present
+  horizon: report T=200
+  LR1  R0 1 FAIL | MCE 1 FAIL | HY 1 FAIL
+  LR2  R0 6 FAIL | MCE 5 FAIL | HY 5 FAIL
+  LR3  R0 23 FAIL | MCE 6 FAIL | HY 46 FAIL
+  LR4  R0 PASS | MCE PASS | HY PASS
+  1119 wall row(s) scored; 94 failing (incl. unsolved arms / absent objects); 137 MOVING (R70 settled leg); 391 HDEP pass(es) disclosed
+  ⚖ N4.1 DISCLOSURE (no wall): world demand +1 % PERMANENT leaves at Q200 -- R0 Y-gap -0.018 / u-gap +0.003 pp / rate -0.004 | MCE Y-gap -0.016 / u-gap +0.005 pp / rate -0.008 | HY Y-gap -0.017 / u-gap +0.003 pp / rate -0.004
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.350 / u-gap -0.041 pp / rate +0.068 | MCE Y-gap +0.305 / u-gap -0.085 pp / rate +0.136 | HY Y-gap +0.338 / u-gap -0.039 pp / rate +0.065
+  ⚖ R75 CONVERGING (accepted and DISCLOSED, not failed): 73 row(s) -- R0 21 / MCE 29 / HY 23; |d200|/tol median 0.5, max 4.6 (LR3/eps_pibar_au/MCE/AU_NFA_GDP: -0.9069 -> -0.3480 -> -0.2306)
+  ⛔ NEW FAILURE LR2/eps_eff_wdr/HY/AU_KB_NM: dev@T +1.0588 vs required +1.0000 (tol 0.0500)
+  ⛔ NEW FAILURE LR2/eps_eff_wdr/MCE/AU_RW_L: dev@T +0.0578 vs required +0.0000 (tol 0.0500)
+  ⛔ NEW FAILURE LR2/eps_eff_wdr/MCE/real_wage: dev@T +1.0679 vs required +1.0000 (tol 0.0500)
+  ⛔ NEW FAILURE LR2/eps_eff_wdr/R0/real_wage: dev@T +1.0698 vs required +1.0000 (tol 0.0500)
+  ⛔ NEW FAILURE LR3/eps_c/HY/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.0893 > tol 0.0500 (dev@T-40 +0.1371) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/AU_IG: dev@Q100 +0.0254, dev@Q160 +0.0115, dev@T -0.0004 vs tol 0.0100 (0.04x) -- MOVING: |dev@T - dev@T-40| = 0.0119 > tol 0.0100 (dev@T-40 +0.0115) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/AU_Q_NMK_L: dev@Q100 +0.0062, dev@Q160 +0.0125, dev@T +0.0019 vs tol 0.0100 (0.19x) -- MOVING: |dev@T - dev@T-40| = 0.0106 > tol 0.0100 (dev@T-40 +0.0125)
+  ⛔ NEW FAILURE LR3/eps_g/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0203 > tol 0.0100 (dev@T-40 +0.0180) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/HY/RER: dev@Q100 +0.0032, dev@Q160 -0.0188, dev@T -0.0065 vs tol 0.0100 (0.65x) -- MOVING: |dev@T - dev@T-40| = 0.0123 > tol 0.0100 (dev@T-40 -0.0188)
+  ⛔ NEW FAILURE LR3/eps_g/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0271 > tol 0.0100 (dev@T-40 +0.0218) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_g/MCE/AU_NFA_GDP: dev@Q100 -1.2403, dev@Q160 -0.1406, dev@T +0.0188 vs tol 0.0500 (0.38x) -- MOVING: |dev@T - dev@T-40| = 0.1593 > tol 0.0500 (dev@T-40 -0.1406) HDEP
+  ⛔ NEW FAILURE LR3/eps_g/R0/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0110 > tol 0.0100 (dev@T-40 +0.0064) HDEP
+  ⛔ NEW FAILURE LR3/eps_g/R0/real_wage: MOVING: |dev@T - dev@T-40| = 0.0142 > tol 0.0100 (dev@T-40 +0.0089) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_i/HY/AU_IG: dev@Q100 -0.0677, dev@Q160 -0.0111, dev@T +0.0003 vs tol 0.0100 (0.03x) -- MOVING: |dev@T - dev@T-40| = 0.0115 > tol 0.0100 (dev@T-40 -0.0111) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_i/HY/AU_K: dev@Q100 -0.1261, dev@Q160 -0.0056, dev@T +0.0070 vs tol 0.0100 (0.70x) -- MOVING: |dev@T - dev@T-40| = 0.0126 > tol 0.0100 (dev@T-40 -0.0056) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_i/HY/RER: dev@Q100 +0.0013, dev@Q160 +0.0177, dev@T +0.0054 vs tol 0.0100 (0.54x) -- MOVING: |dev@T - dev@T-40| = 0.0123 > tol 0.0100 (dev@T-40 +0.0177)
+  ⛔ NEW FAILURE LR3/eps_i/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0251 > tol 0.0100 (dev@T-40 -0.0238) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_i/R0/AU_NFA_GDP: dev@Q100 -0.2840, dev@Q160 -0.0736, dev@T +0.0266 vs tol 0.0500 (0.53x) -- MOVING: |dev@T - dev@T-40| = 0.1002 > tol 0.0500 (dev@T-40 -0.0736) HDEP
+  ⛔ NEW FAILURE LR3/eps_i/R0/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0116 > tol 0.0100 (dev@T-40 -0.0107) HDEP
+  ⛔ NEW FAILURE LR3/eps_i/R0/real_wage: MOVING: |dev@T - dev@T-40| = 0.0123 > tol 0.0100 (dev@T-40 -0.0106) HDEP
+  ⛔ NEW FAILURE LR3/eps_pQ_nm/HY/AU_IH: MOVING: |dev@T - dev@T-40| = 0.0109 > tol 0.0100 (dev@T-40 -0.0072) HDEP
+  ⛔ NEW FAILURE LR3/eps_pQ_nm/HY/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.1328 > tol 0.0500 (dev@T-40 +0.1182) HDEP
+  ⛔ NEW FAILURE LR3/eps_pQ_nm/R0/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.0889 > tol 0.0500 (dev@T-40 +0.0881) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/AU_IH: MOVING: |dev@T - dev@T-40| = 0.0116 > tol 0.0100 (dev@T-40 -0.0122) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_pibar_au/HY/AU_KB_NM: dev@Q100 +0.4367, dev@Q160 +0.0347, dev@T -0.0054 vs tol 0.0100 (0.54x) -- MOVING: |dev@T - dev@T-40| = 0.0401 > tol 0.0100 (dev@T-40 +0.0347) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/AU_M: dev@T +0.0127 vs required +0.0000 (tol 0.0100) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0188 > tol 0.0100 (dev@T-40 +0.0150) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0266 > tol 0.0100 (dev@T-40 +0.0212) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/MCE/AU_M: dev@T +0.0111 vs required +0.0000 (tol 0.0100) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/MCE/real_wage: MOVING: |dev@T - dev@T-40| = 0.0106 > tol 0.0100 (dev@T-40 +0.0054) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_pibar_au/R0/AU_IB: dev@Q100 -0.1906, dev@Q160 -0.0491, dev@T +0.0004 vs tol 0.0100 (0.04x) -- MOVING: |dev@T - dev@T-40| = 0.0495 > tol 0.0100 (dev@T-40 -0.0491) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/R0/AU_M: dev@T +0.0139 vs required +0.0000 (tol 0.0100) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/R0/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0135 > tol 0.0100 (dev@T-40 +0.0072) HDEP
+  ⛔ NEW FAILURE LR3/eps_pibar_au/R0/real_wage: MOVING: |dev@T - dev@T-40| = 0.0197 > tol 0.0100 (dev@T-40 +0.0146) HDEP
+  ⛔ NEW FAILURE LR3/eps_s/HY/AU_NFA_GDP: MOVING: |dev@T - dev@T-40| = 0.1512 > tol 0.0500 (dev@T-40 -0.1489) HDEP
+  ⛔ NEW FAILURE LR3/eps_s/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0116 > tol 0.0100 (dev@T-40 -0.0088) HDEP
+  ⛔ NEW FAILURE LR3/eps_s/R0/AU_X: MOVING: |dev@T - dev@T-40| = 0.0118 > tol 0.0100 (dev@T-40 +0.0113) HDEP
+  ⛔ NEW FAILURE LR3/eps_tp/HY/AU_NFA_GDP: dev@T +0.0982 vs required +0.0000 (tol 0.0500) HDEP
+  ⛔ NEW FAILURE LR3/eps_tp/HY/AU_RW_L: MOVING: |dev@T - dev@T-40| = 0.0100 > tol 0.0100 (dev@T-40 -0.0061) HDEP
+  ⛔ NEW FAILURE LR3/eps_tp/HY/real_wage: MOVING: |dev@T - dev@T-40| = 0.0123 > tol 0.0100 (dev@T-40 -0.0063) HDEP
+  ⛔ NEW FAILURE LR3/eps_tp/R0/AU_NFA_GDP: dev@T +0.0977 vs required +0.0000 (tol 0.0500) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_ustar_B/HY/AU_KB_NM: dev@Q100 +0.0769, dev@Q160 +0.0094, dev@T -0.0066 vs tol 0.0100 (0.66x) -- MOVING: |dev@T - dev@T-40| = 0.0160 > tol 0.0100 (dev@T-40 +0.0094) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_ustar_B/R0/AU_K: dev@Q100 +0.1478, dev@Q160 +0.0114, dev@T -0.0007 vs tol 0.0100 (0.07x) -- MOVING: |dev@T - dev@T-40| = 0.0121 > tol 0.0100 (dev@T-40 +0.0114) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_ustar_B/R0/AU_X: dev@Q100 +0.1113, dev@Q160 -0.0158, dev@T -0.0057 vs tol 0.0100 (0.57x) -- MOVING: |dev@T - dev@T-40| = 0.0100 > tol 0.0100 (dev@T-40 -0.0158) HDEP
+  ⚖ R96 FAMILY (a tipped slow-mode sibling: DISCLOSED, pinned OPEN by --repin, NOT a kill) LR3/eps_ustar_B/R0/RER: dev@Q100 -0.0187, dev@Q160 -0.0207, dev@T -0.0053 vs tol 0.0100 (0.53x) -- MOVING: |dev@T - dev@T-40| = 0.0155 > tol 0.0100 (dev@T-40 -0.0207) HDEP
+  o OPEN-KNOWN LR1/eps_pop_bar_B/HY/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9242 at Q200 (+0.9518 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.9243, pinned +0.9242)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9116 at Q200 (+0.9263 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.9010, pinned +0.9116)
+  o OPEN-KNOWN LR1/eps_pop_bar_B/R0/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; entered the Q200 list between batteries COF1 and TGF2 (register §1.-1179, R441 provisional); the R0 rows are inside tolerance at Q400, the MCE row settles at +0.919; disclosed (line 77) ⟶ DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9143 at Q200 (+0.9477 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. R0 at Q400: +0.9273. (dev@T +0.9132, pinned +0.9143)
+  o OPEN-KNOWN LR2/eps_eff_bar/R0/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9266 at Q200 (+0.9548 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. R0 at Q400: +0.9339. (dev@T +0.9276, pinned +0.9266)
+  o OPEN-KNOWN LR2/eps_eff_wdr/HY/AU_RW_L -> row DW's family (register §1.-1184, R447) with rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): the real wage per efficiency unit after the global efficiency rise, +0.0513 at Q200 against a tolerance of 0.05 (+0.0498 on A3F3); the R0 sibling is the pinned row, +0.0560 at Q200 and inside tolerance at Q400 (+0.0473); the R0 strip with the investment rows off reads +0.0499. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0731, pinned +0.0513)
+  o OPEN-KNOWN LR2/eps_eff_wdr/HY/real_wage -> row DW's family (register §1.-1184, R447) with rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): the real wage per efficiency unit after the global efficiency rise, +1.0529 at Q200 against a tolerance of 0.05 (+1.0467 on A3F3); the R0 sibling is the pinned row, +0.0560 at Q200 and inside tolerance at Q400 (+0.0473); the R0 strip with the investment rows off reads +0.0499. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +1.0777, pinned +1.0529)
+  o OPEN-KNOWN LR2/eps_eff_wdr/MCE/AU_KB_NM -> rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): non-mining capital after the GLOBAL efficiency rise overshoots in MCE, +1.0718 at Q160 and +1.0645 at Q200, falling back (+1.0427 on A3F3 and rising); the R0 sibling passes at Q200 and Q400. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +1.0830, pinned +1.0645)
+  o OPEN-KNOWN LR2/eps_eff_wdr/R0/AU_RW_L -> row DW (register §1.-1184, R447, confirmed by the principal, R448): the real wage per efficiency unit after the global efficiency rise, 1.08x tolerance at Q200 in R0 and rising 0.002 over the last 40 quarters; +0.0436 with the row switched off (au_dwi_on=0), +0.0362 on TGF2; MCE +0.0423 and HY +0.0479 pass ⟶ battery A3F4 (register §1.-1187): +0.0560 at Q200, inside tolerance at Q400 in R0 (+0.0473). (dev@T +0.0756, pinned +0.0560)
+  o OPEN-KNOWN LR2/eps_hours_bar/R0/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9201 at Q200 (+0.9541 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. R0 at Q400: +0.9337. (dev@T +0.9216, pinned +0.9201)
+  o OPEN-KNOWN LR2/eps_part_bar/HY/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9244 at Q200 (+0.9527 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.9246, pinned +0.9244)
+  o OPEN-KNOWN LR2/eps_part_bar/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9122 at Q200 (+0.9271 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.8998, pinned +0.9122)
+  o OPEN-KNOWN LR2/eps_part_bar/R0/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; entered the Q200 list at battery DWF2 (register §1.-1184, R447, confirmed by the principal, R448). The row belongs to rows IHR and IHK, landed on the light record IHKL1 without a long-run probe: with the imputed-rent row switched off (au_dwi_on=0, the IHKL1 model, same calibration) the R0 participation row reads +0.9451, and with it on +0.9474; +0.9520 on TGF2. HY not separated (inferred from R0) ⟶ DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9143 at Q200 (+0.9484 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. R0 at Q400: +0.9273. (dev@T +0.9126, pinned +0.9143)
+  o OPEN-KNOWN LR2/eps_ustar_A/HY/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9563 at Q200 (+0.9858 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.9556, pinned +0.9563)
+  o OPEN-KNOWN LR2/eps_ustar_A/MCE/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted ⟶ DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9217 at Q200 (+0.9488 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.9096, pinned +0.9217)
+  o OPEN-KNOWN LR2/eps_ustar_A/R0/AU_KB_NM -> R430 (register §1.-1161): home-only investment composition, accepted; entered the Q200 list between batteries COF1 and TGF2 (register §1.-1179, R441 provisional); the R0 rows are inside tolerance at Q400, the MCE row settles at +0.919; disclosed (line 77) ⟶ DEEPER since rows IKN and IQ, battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): +0.9488 at Q200 (+0.9831 on A3F3); in R0 the home-only rows settle at +0.927 to +0.934 at Q400 (+0.961 to +0.967 before the rows; the trend-unemployment arm +0.964 against a required +1.038); the R0 strip with the three investment rows off returns the record's reading. R0 at Q400: +0.9640. (dev@T +0.9469, pinned +0.9488)
+  o OPEN-KNOWN LR3/eps_c/HY/AU_IB -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0153 at Q160 and -0.0108 at Q200 against a tolerance of 0.01 (-0.0039 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0106, pinned -0.0108)
+  o OPEN-KNOWN LR3/eps_c/HY/AU_KB_NM -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0055 at Q160 and -0.0057 at Q200 against a tolerance of 0.01 (-0.0019 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0056, pinned -0.0057)
+  o OPEN-KNOWN LR3/eps_g/HY/AU_IB -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0370 at Q160 and -0.0200 at Q200 against a tolerance of 0.01 (-0.0080 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0188, pinned -0.0200)
+  o OPEN-KNOWN LR3/eps_g/HY/AU_IH -> row PHR, the house-price loading on the real rate (R446; battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83)): dwelling investment after a temporary shock is -0.0141 at Q160 and -0.0030 at Q200 against a tolerance of 0.01, inside it or returning through it (-0.0033 on A3F3); the R0 strip with the loading at its earlier value removes the R0 rows of the family, which are inside 0.0002 at Q400. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0006, pinned -0.0030)
+  o OPEN-KNOWN LR3/eps_g/HY/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0180 at Q160 and -0.0031 at Q200 against a tolerance of 0.01 (+0.0035 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0089, pinned -0.0031)
+  o OPEN-KNOWN LR3/eps_g/HY/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0288 at Q160 and -0.0020 at Q200 against a tolerance of 0.01 (+0.0089 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0107, pinned -0.0020)
+  o OPEN-KNOWN LR3/eps_g/HY/AU_NFA_GDP -> Phase N2 (R96 slow-mode family, register §1.-591) (dev@T -0.0420, pinned +0.0492)
+  o OPEN-KNOWN LR3/eps_g/HY/K_over_YSTAR -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0118 at Q160 and -0.0020 at Q200 against a tolerance of 0.01 (+0.0023 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0058, pinned -0.0020)
+  o OPEN-KNOWN LR3/eps_g/MCE/AU_X -> row GA (register §1.-1171): slow decay after a temporary shock through the absorption term of the equilibrium real rate, 1.0-1.3x tolerance at Q200 and falling; disclosed (dev@T +0.0030, pinned +0.0053)
+  o OPEN-KNOWN LR3/eps_g/R0/AU_IB -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0238 at Q160 and -0.0105 at Q200 against a tolerance of 0.01 (-0.0055 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. R0 at Q400: +0.0001. (dev@T -0.0037, pinned -0.0105)
+  o OPEN-KNOWN LR3/eps_g/R0/AU_IH -> row PHR, the house-price loading on the real rate (R446; battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83)): dwelling investment after a temporary shock is -0.0132 at Q160 and -0.0016 at Q200 against a tolerance of 0.01, inside it or returning through it (-0.0028 on A3F3); the R0 strip with the loading at its earlier value removes the R0 rows of the family, which are inside 0.0002 at Q400. R0 at Q400: -0.0001. (dev@T +0.0034, pinned -0.0016)
+  o OPEN-KNOWN LR3/eps_g/R0/AU_NFA_GDP -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F3 (register §1.-1185): inside tolerance at Q200 but still MOVING through it over the last 40 quarters, pinned by the scoreboard's own rule; disclosed (line 82) (dev@T -0.0407, pinned +0.0453)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0198 at Q160 and +0.0050 at Q200 against a tolerance of 0.01 (-0.0148 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0074, pinned +0.0050)
+  o OPEN-KNOWN LR3/eps_i/HY/AU_NFA_GDP -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0255 at Q160 and +0.0271 at Q200 against a tolerance of 0.05 (+0.0454 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0318, pinned +0.0271)
+  o OPEN-KNOWN LR3/eps_i/R0/AU_KB_NM -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0098 at Q160 and +0.0014 at Q200 against a tolerance of 0.01 (-0.0117 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. R0 at Q400: -0.0004. (dev@T +0.0003, pinned +0.0014)
+  o OPEN-KNOWN LR3/eps_pQ_nm/HY/AU_K -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0071 at Q160 and -0.0102 at Q200 against a tolerance of 0.01 (-0.0006 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0117, pinned -0.0102)
+  o OPEN-KNOWN LR3/eps_pQ_nm/HY/AU_KB_NM -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0064 at Q160 and -0.0157 at Q200 against a tolerance of 0.01 (+0.0008 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0182, pinned -0.0157)
+  o OPEN-KNOWN LR3/eps_pQ_nm/HY/AU_RW_L -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0108 at Q160 and -0.0003 at Q200 against a tolerance of 0.01 (+0.0000 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0031, pinned -0.0003)
+  o OPEN-KNOWN LR3/eps_pQ_nm/HY/real_wage -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0084 at Q160 and -0.0038 at Q200 against a tolerance of 0.01 (-0.0002 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0072, pinned -0.0038)
+  o OPEN-KNOWN LR3/eps_pQ_nm/R0/AU_KB_NM -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0107 at Q160 and -0.0104 at Q200 against a tolerance of 0.01 (-0.0011 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. R0 at Q400: -0.0002. (dev@T -0.0101, pinned -0.0104)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0223 at Q160 and -0.0003 at Q200 against a tolerance of 0.01 (+0.0165 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0050, pinned -0.0003)
+  o OPEN-KNOWN LR3/eps_pibar_au/HY/K_over_YSTAR -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0146 at Q160 and -0.0002 at Q200 against a tolerance of 0.01 (+0.0108 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0033, pinned -0.0002)
+  o OPEN-KNOWN LR3/eps_pibar_au/MCE/AU_IH -> row PHR, the house-price loading on the real rate (R446; battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83)): dwelling investment after a temporary shock is -0.0219 at Q160 and -0.0103 at Q200 against a tolerance of 0.01, inside it or returning through it (-0.0037 on A3F3); the R0 strip with the loading at its earlier value removes the R0 rows of the family, which are inside 0.0002 at Q400. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0079, pinned -0.0103)
+  o OPEN-KNOWN LR3/eps_s/HY/AU_IB -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0246 at Q160 and +0.0108 at Q200 against a tolerance of 0.01 (+0.0046 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0092, pinned +0.0108)
+  o OPEN-KNOWN LR3/eps_s/HY/AU_IH -> row PHR, the house-price loading on the real rate (R446; battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83)): dwelling investment after a temporary shock is +0.0142 at Q160 and -0.0006 at Q200 against a tolerance of 0.01, inside it or returning through it (+0.0015 on A3F3); the R0 strip with the loading at its earlier value removes the R0 rows of the family, which are inside 0.0002 at Q400. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0021, pinned -0.0006)
+  o OPEN-KNOWN LR3/eps_s/HY/AU_KB_NM -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0009 at Q160 and +0.0128 at Q200 against a tolerance of 0.01 (+0.0017 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0156, pinned +0.0128)
+  o OPEN-KNOWN LR3/eps_s/HY/real_wage -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0114 at Q160 and +0.0022 at Q200 against a tolerance of 0.01 (+0.0007 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0062, pinned +0.0022)
+  o OPEN-KNOWN LR3/eps_s/R0/AU_IH -> row PHR, the house-price loading on the real rate (R446; battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83)): dwelling investment after a temporary shock is +0.0111 at Q160 and -0.0022 at Q200 against a tolerance of 0.01, inside it or returning through it (+0.0007 on A3F3); the R0 strip with the loading at its earlier value removes the R0 rows of the family, which are inside 0.0002 at Q400. R0 at Q400: +0.0000. (dev@T -0.0041, pinned -0.0022)
+  o OPEN-KNOWN LR3/eps_tp/HY/AU_KB_NM -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0053 at Q160 and +0.0066 at Q200 against a tolerance of 0.01 (-0.0100 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T +0.0082, pinned +0.0066)
+  o OPEN-KNOWN LR3/eps_tp/R0/AU_IB -> rows IKN and IQ, the stock term's slow mode (R96's class, outside its enumerated family); battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0178 at Q160 and -0.0021 at Q200 against a tolerance of 0.01 (+0.0010 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. R0 at Q400: -0.0001. (dev@T -0.0030, pinned -0.0021)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/AU_K -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: +0.0084 at Q160 and -0.0028 at Q200 against a tolerance of 0.01 (+0.0089 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0035, pinned -0.0028)
+  o OPEN-KNOWN LR3/eps_ustar_B/HY/RER -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0179 at Q160 and -0.0064 at Q200 against a tolerance of 0.01 (-0.0048 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0092, pinned -0.0064)
+  o OPEN-KNOWN LR3/eps_ustar_B/MCE/AU_IH -> row PHR, the house-price loading on the real rate (R446; battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83)): dwelling investment after a temporary shock is -0.0524 at Q160 and -0.0251 at Q200 against a tolerance of 0.01, inside it or returning through it (-0.0230 on A3F3); the R0 strip with the loading at its earlier value removes the R0 rows of the family, which are inside 0.0002 at Q400. A forward row: not read at Q400 and not stripped, attributed by its R0 sibling [inferred]. (dev@T -0.0249, pinned -0.0251)
+  o OPEN-KNOWN LR3/eps_ustar_B/R0/AU_IB -> Phase N2 (R96 slow-mode family, register §1.-591); a tipped sibling at battery A3F4 (register §1.-1187, R453, confirmed by the principal under R454, register §1.-1189); disclosed (line 83): after a temporary shock non-mining capital returns faster than on the record and through its path, and investment, the real wage and imports follow it: -0.0163 at Q160 and +0.0036 at Q200 against a tolerance of 0.01 (+0.0028 on A3F3); every R0 row of the family is inside 0.001 at Q400 (net foreign assets 0.0015); the R0 strips give the rows to the stock term, with the scale row. R0 at Q400: +0.0004. (dev@T +0.0017, pinned +0.0036)
+  + HEALED (pinned OPEN, now passing): LR2/eps_eff_bar/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR2/eps_hours_bar/HY/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR2/eps_hours_bar/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/HY/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/AU_K
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_g/R0/AU_M
+  + HEALED (pinned OPEN, now passing): LR3/eps_pQ_nm/MCE/AU_KB_NM
+  + HEALED (pinned OPEN, now passing): LR3/eps_s/MCE/AU_KB_NM
+  D0: FAIL (KILL) -- 31 new failure(s)
+
+----------------------------------------------------------------------------------------------
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+----------------------------------------------------------------------------------------------
+  terminal-condition fixed point: absolute 7.276e-11 (ok = true), CORRECTNESS relres = 9.033e-15 (wall 1e-10) : true
+  + pf_phase0 (the PF regime solves)
+  + pf_phase2 (terminal fixed point)
+  + no NEW regime REFUSAL
+  + no pf_termpe own-rate REFUSAL
+  D1: PASS
+
+----------------------------------------------------------------------------------------------
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg. Production is a COMPARATOR (R88).
+----------------------------------------------------------------------------------------------
+  R0   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+       of the 19 OUTSIDE, 7 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_tot_perm/cpi_inflation_yy_pp -0.1570 (15.70x)
+       ratchet: pinned 18/40 -> now 21/40 (+3) -- DISCLOSURE, adjudicate in the landing verdict
+  MCE  INSIDE  23 /  40 banded scored ( 57.5 %)   [0 cell(s) not scorable]
+       of the 17 OUTSIDE, 9 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_s/policy_rate_ann_pp -0.5330 (1.90x)
+       ratchet: pinned 18/40 -> now 23/40 (+5) -- DISCLOSURE, adjudicate in the landing verdict
+  HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+       of the 20 OUTSIDE, 7 carry a COMPUTED INHERITED label (production outside the same side) -- disclosure only, R88
+       worst OUTSIDE: eps_tot_perm/gdp_pct +0.6457 (1.84x)
+       ratchet: pinned 18/40 -> now 20/40 (+2) -- DISCLOSURE, adjudicate in the landing verdict
+  2x-EDGE: 1 cell(s) beyond 2x the nearer edge; pinned 1; NEW 1; cleared 1
+     ⛔ NEW beyond-2x: R0 eps_tot_perm/cpi_inflation_yy_pp
+     ✅ cleared: MCE eps_s/policy_rate_ann_pp
+  CAUSE coverage: 0 OUTSIDE cell(s) with NO CAUSE line
+  D2 (R88): one inside count per regime over ALL banded cells; production a COMPARATOR; not an exit test
+
+----------------------------------------------------------------------------------------------
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+   IMPLAUSIBLE = |x| > 3x the band's FAR edge, or a wrong sign vs an AGREE consensus with |x| >= 100 % of the NEARER edge.
+----------------------------------------------------------------------------------------------
+     ⛔ R0   eps_tot_perm/consumption_pct = +0.8925 : magnitude 3.72x the far edge 0.24
+     ⛔ MCE  eps_tot_perm/consumption_pct = +0.7335 : magnitude 3.06x the far edge 0.24
+     ⛔ HY   eps_tot_perm/consumption_pct = +0.8394 : magnitude 3.50x the far edge 0.24
+  D2': NOT MET -- 3 implausible (cell, regime) instance(s)
+
+----------------------------------------------------------------------------------------------
+D3 CLASS SIGN -- where class_bands.txt v2 says AGREE, AUSPAC agrees in EVERY regime
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+----------------------------------------------------------------------------------------------
+  174 (cell, regime) sign tests with a class consensus: 158 agree, 16 DISAGREE.
+  11 cell(s) are SPLIT or NA and are reported only, never killed.
+     ~ R0   eps_eff_bar/cpi_inflation_yy_pp: class AGREE-, auspac +0.1808 @Q15  (was -0.2667 @Q5)  [sign-only R93-v3]  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe -0.0841 keeps the class sign (sign-only row; pinned OPEN, adjudication owed)
+     ~ MCE  eps_eff_bar/cpi_inflation_yy_pp: class AGREE-, auspac +0.1438 @Q14  (was -0.2403 @Q5)  [sign-only R93-v3]  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe -0.0478 keeps the class sign (sign-only row; pinned OPEN, adjudication owed)
+     o MCE  eps_eff_bar/i10y_ann_pp: class AGREE-, auspac +0.0510 @Q13  (was +0.0322 @Q18)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o HY   eps_eff_bar/i10y_ann_pp: class AGREE-, auspac +0.0586 @Q16  (was +0.0317 @Q19)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o R0   eps_pQ_nm/real_exchange_rate_pct: class AGREE+, auspac -0.2071 @Q9  (was -0.2461 @Q9)  [sign-only]  OPEN-KNOWN (ratcheted)
+     ~ R0   eps_tot_perm/cpi_inflation_yy_pp: class AGREE+, auspac -0.1570 @Q9  (was +0.1527 @Q2)  [band]  ⚖ R50 LOBE-CROSSING, NOT A KILL: |0.1527| vs |-0.1570| within KNIFE 0.95 (ratio 0.9726) and the argmax moved Q2 -> Q9
+     ~ HY   eps_tot_perm/dwelling_investment_pct: class AGREE-, auspac +0.1365 @Q23  (was -0.0802 @Q7)  [sign-only]  ⚖ R77 LEAD LOBE AGREES, NOT A KILL: the lead lobe -0.0406 keeps the class sign (sign-only row; pinned OPEN, adjudication owed)
+     o R0   eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.1217 @Q26  (was +0.0250 @Q21)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.1208 @Q26  (was +0.0318 @Q22)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o HY   eps_tp/dwelling_investment_pct: class AGREE-, auspac +0.1049 @Q26  (was +0.0224 @Q21)  [sign-only R93-v3]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/business_investment_pct: class AGREE+, auspac -0.1163 @Q28  (was -0.1046 @Q54)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/business_investment_pct: class AGREE+, auspac -0.0544 @Q24  (was -0.0984 @Q55)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/gdp_pct: class AGREE+, auspac -0.0253 @Q200  (was -0.0442 @Q200)  [band]  OPEN-KNOWN (ratcheted)
+     o R0   eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0225 @Q31  (was -0.0255 @Q26)  [band]  OPEN-KNOWN (ratcheted)
+     o MCE  eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0209 @Q37  (was -0.0194 @Q28)  [band]  OPEN-KNOWN (ratcheted)
+     o HY   eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0182 @Q35  (was -0.0218 @Q28)  [band]  OPEN-KNOWN (ratcheted)
+     ✅ REGAINED: HY   eps_wdr/gdp_pct now agrees with the class
+     ✅ REGAINED: HY   eps_wdr/unemployment_rate_pp now agrees with the class
+     ✅ REGAINED: MCE  eps_pQ_nm/dwelling_investment_pct now agrees with the class
+     ✅ REGAINED: MCE  eps_wdr/business_investment_pct now agrees with the class
+     ✅ REGAINED: R0   eps_wdr/unemployment_rate_pp now agrees with the class
+     ⚖ 1 cell(s) scored LOBE-CROSSING under R50 — pinned OPEN, adjudication owed, NOT a kill. ⚠ R50 reads the extremums VALUE and QUARTER, not the two lobes
+       ratio: biphasic_legs.csv decomposes lobes for R0 ONLY, so a PF/HY lobe ratio
+       is still unmeasured and this is evidence of a crossing, not a decomposition.
+  D3: PASS (every disagreement is ratcheted; 16 standing, 5 regained)
+
+----------------------------------------------------------------------------------------------
+D4 REGIME ORDERING -- the fan on eps_i.
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+   class_bands.txt's #ORDER block records ECB-(RE)BASE DAMPENING toward MCE while BOTH
+   FR-BDF vintages AMPLIFY, seven years apart. Driver §1.2: where the class is SPLIT,
+   reported only. The ANTICIPATION clauses below are NOT split and DO kill.
+----------------------------------------------------------------------------------------------
+   class: ECB-(RE)BASE           full MCE -0.38 < bwd+fin+UIP -0.56 < Hybrid -0.59 < backward -0.68
+   class: FR-BDF 2019            VAR 0.148 < MCE 0.190 < Hybrid 0.281 (an easing)
+   class: FR-BDF 2026            VBE -0.211 < MCE -0.276 < Hybrid -0.341 (a tightening)
+   class: AUSPAC production      R1 -0.599 < R0 -0.636 < R2 -0.701
+   auspac (class table eps_i/gdp_pct, ONE convention): R0 -0.3001 | MCE -0.2914 | HY -0.3112
+   cross-check, the three exhibits (each its OWN baseline/window -- NOT comparable across regimes, printed only; R0 has no gdp_pct leg in its exhibit BY DESIGN): R0 NOT PARSED | MCE -0.2914 | HY NOT PARSED
+   auspac ordering: MCE < R0 in magnitude ⇒ AUSPAC DAMPENS toward MCE (agreeing with ECB-(RE)BASE,
+     disagreeing with FR-BDF). DISCLOSED; neither is the class's sign.
+   HY between R0 and MCE, or within 10 % of either: True (|HY| = 0.3112 vs [0.2914, 0.3001])
+   ANTICIPATION (E3a/E3c: the 10-y and FX impacts DECLINE with the announcement horizon k)
+     live (pf_e2_e3, computed): 10-y IMPACT declines with k under auspac-PF: true  (production 0.2755 -> 0.1478)
+     historical (TYPED in pf_e2_e3.m, the 2026-08-22 rb3a FIN build, NOT this run): 10-y impact 0.4020 -> 0.2915 over k = 1..16
+   + pf_e2_e3 token: ALL WALLS PASS
+   D4: ordering DISCLOSED; anticipation PASS
+
+----------------------------------------------------------------------------------------------
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+----------------------------------------------------------------------------------------------
+  + PILOT gate                     True
+  + PF wall W1                     True
+  + PF wall W2                     True
+  + PF wall W3a                    True
+  + PF wall W3b                    True
+  + PF wall W3c                    True
+  o PF wall W3e                    False  OPEN-KNOWN (ratcheted)
+  + pf_e2_e3 walls                 True
+  + PF monetary exhibit TIER 1     True
+  - HY monetary exhibit TIER 1     False  ⛔ NEW FAILURE
+  + R0 monetary exhibit TIER 1     True
+  + BGP coherence walls            True
+  D5: FAIL (KILL) -- HY monetary exhibit TIER 1
+
+----------------------------------------------------------------------------------------------
+D6 PRODUCTION PARITY -- RETIRED (row P0.1 = N0.3, register §1.-580; the charter retired production as the benchmark)
+----------------------------------------------------------------------------------------------
+   Nothing is read and nothing is scored here. The shock battery, phase attribution, equivalence battery,
+   Check Z and Check Q no longer run in any battery; their LAST MEASURED RUN (L135A, model 12468d041339)
+   is sealed in auspac/parity/retired_parity_L135A/ (MANIFEST.txt, sha256 per file).
+   The production value per banded cell stays printed in the class table as a COMPARATOR (R88).
+   D6: RETIRED
+
+==============================================================================================
+  D0 long-run neutral    FAIL
+  D1 solves              PASS
+  D2' plausibility       NOT MET
+  D3 class sign          PASS
+  D4 regime ordering     PASS
+  D5 walls               FAIL
+  D6 prod. parity        RETIRED
+
+THREE-REGIME SCOREBOARD: KILL(S): D0; D5 (new wall failure: HY monetary exhibit TIER 1)
+==============================================================================================

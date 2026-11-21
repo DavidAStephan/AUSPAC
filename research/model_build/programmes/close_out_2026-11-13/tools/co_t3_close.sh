@@ -18,7 +18,7 @@ pgrep -f MATLAB_R2026a > /dev/null && { say "STOP: a MATLAB is running"; exit 1;
 { [ -e auspac/ledger/$TAG.done ] || git ls-files auspac/ledger | grep -q "$TAG"; } && { say "STOP: tag $TAG used"; exit 1; }
 say "T3 CLOSE START $(date '+%m-%d %H:%M:%S') | model $(git hash-object auspac/model/consumption_joint.mod) | $(python3 auspac/aux/battery_key.py | grep '^KEY') | power $(pmset -g batt | tail -1 | cut -c1-60) | swap $(sysctl -n vm.swapusage)"
 say "---- $(date '+%H:%M:%S') (0) full battery $TAG, BATTERY_TIER=close"
-BATTERY_TIER=close BATTERY_FORCE=1 caffeinate -dims zsh auspac/run_step_fast.sh $TAG > $EV/$TAG.out 2>&1
+BATTERY_TIER=close BATTERY_FORCE=1 caffeinate -ims zsh auspac/run_step_fast.sh $TAG > $EV/$TAG.out 2>&1
 if grep -q "BATTERY TIER close" auspac/ledger/$TAG.done 2>/dev/null; then
   say "$TAG.done written: $(grep -h 'THREE-REGIME SCOREBOARD' auspac/ledger/$TAG.done | tail -1 | cut -c1-200)"
   grep -h "WALL W\|A-vs-B" auspac/gates/pf_gates_auspac_report.txt | cut -c1-160 >> $LOG
@@ -26,14 +26,14 @@ else
   say "T3 CLOSE: STOP -- $TAG.done not written (read $EV/$TAG.out)"; tail -5 $EV/$TAG.out | cut -c1-200 >> $LOG; exit 1
 fi
 say "---- $(date '+%H:%M:%S') (1) landing + PHASE example reports"
-for s in auspac/scenario/specs/EXAMPLE_*.json auspac/scenario/specs/PHASE_*.json; do n=$(basename $s .json); caffeinate -dims zsh auspac/scenario/run_scenario.sh $s > $EV/ex_$n.log 2>&1; say "[$(date '+%H:%M:%S')] $n: $(head -1 auspac/scenario/out/$(python3 -c "import json;print(json.load(open('$s'))['name'])")/report.txt 2>/dev/null | cut -c1-120) | report mtime $(stat -f '%Sm' -t '%H:%M:%S' auspac/scenario/out/$(python3 -c "import json;print(json.load(open('$s'))['name'])")/report.txt 2>/dev/null)"; done
+for s in auspac/scenario/specs/EXAMPLE_*.json auspac/scenario/specs/PHASE_*.json; do n=$(basename $s .json); caffeinate -ims zsh auspac/scenario/run_scenario.sh $s > $EV/ex_$n.log 2>&1; say "[$(date '+%H:%M:%S')] $n: $(head -1 auspac/scenario/out/$(python3 -c "import json;print(json.load(open('$s'))['name'])")/report.txt 2>/dev/null | cut -c1-120) | report mtime $(stat -f '%Sm' -t '%H:%M:%S' auspac/scenario/out/$(python3 -c "import json;print(json.load(open('$s'))['name'])")/report.txt 2>/dev/null)"; done
 python3 auspac/scenario/oc_cite.py snapshot >> $LOG 2>&1
 python3 auspac/aux/check_scenario_tool.py 2>&1 | tail -1 | cut -c1-200 >> $LOG
 say "---- $(date '+%H:%M:%S') (2) sector, input-output and current-account probes"
-caffeinate -dims zsh auspac/run_sector_probe.sh > $EV/sector_probe.log 2>&1
+caffeinate -ims zsh auspac/run_sector_probe.sh > $EV/sector_probe.log 2>&1
 python3 auspac/aux/check_sector_layer.py 2>&1 | tail -1 | cut -c1-240 >> $LOG; python3 auspac/aux/check_io_account.py 2>&1 | tail -1 | cut -c1-240 >> $LOG; python3 auspac/aux/check_ca_account.py 2>&1 | tail -1 | cut -c1-240 >> $LOG
 say "---- $(date '+%H:%M:%S') (3) comparator, trimmed (R417) | swap $(sysctl -n vm.swapusage)"
-caffeinate -dims zsh $HERE/run_t3_comparator.sh $TAG > $EV/comparator.log 2>&1
+caffeinate -ims zsh $HERE/run_t3_comparator.sh $TAG > $EV/comparator.log 2>&1
 grep -h "T3 SELECT\|T3 COMPARATOR\|T3 batch.*DONE=" $EV/comparator.log | cut -c1-220 >> $LOG
 ( cd $HERE && python3 overlay_irfs.py > $EV/overlays.log 2>&1 && python3 summarise_overlays.py > $EV/summary.log 2>&1 && cp $EV/summary.log SUMMARY_peaks.md && python3 glance_irfs.py > $EV/glance.log 2>&1 ); say "overlays/summary/glance exit $?"; tail -2 $EV/glance.log >> $LOG
 say "---- $(date '+%H:%M:%S') (4) guard sweep"

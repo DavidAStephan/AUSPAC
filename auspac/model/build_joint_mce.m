@@ -296,12 +296,20 @@ if pac_on
     % belief layer's AU_BS_PI_GAP(-1) (+ the no-shock wedge) as the expected inflation of each lagged real rate; under perfect foresight
     % the expectation formed at t-1 of quarter t's inflation is AU_PI_GAP itself. HY keeps the belief form (it keeps belief expectations).
     dwl = '(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1))';
-    dwn = '(au_dwei_on*AU_PI_GAP+(1-au_dwei_on)*AU_PI_GAP(-1))';
+    % ⭐ ROW DW2 (R454 item 2, register §1.-1190): the expectation is carried as a STATE, AU_PIE_DW = AU_PI_GAP(+1), and the laws read its lag.
+    % [superseded 2026-11-19, ROW DW2] the laws read AU_PI_GAP itself: right in every quarter but the one a surprise lands in, where the shock
+    % quarter's realised inflation was read as if expected the quarter before (register §1.-1188 read 3: a cost push gave a real rate of
+    % -1.87 pp nobody held and MCE dwellings ROSE). With the state the shock quarter reads the expectation held before the shock (its initial
+    % column: the launch quarter's realised gap, R0's own quarter-1 value, set in pf_solve_auspac); every later quarter is the old form.
+    dwn = '(au_dwei_on*AU_PIE_DW(-1)+(1-au_dwei_on)*AU_PI_GAP(-1))';
     ndw = sum(cellfun(@(l) numel(strfind(l, dwl)), lines));
     assert(ndw == 2, 'build_joint_mce R370: expected DW1''s lagged deflator in exactly 2 equations (AU_UC_TREND, AU_DLN_PH), found %d', ndw);
     lines = strrep(lines, dwl, dwn);
     kxw = find(strcmp(strtrim(lines), 'X_AU_PIWEDGE_L'));   % R370: its two readers are gone in MCE, and a declared, unused varexo is a Dynare error
     assert(numel(kxw) == 1, 'build_joint_mce R370: expected ONE X_AU_PIWEDGE_L declaration, found %d', numel(kxw)); lines(kxw) = [];
+    newvars = [newvars(:); {'AU_PIE_DW'}];   % ROW DW2: declared and defined with the PAC states below
+    neweqs  = [neweqs(:); {sprintf('\t[blockname='''',name=''AU_PIE_DW'']\n\tAU_PIE_DW =  AU_PI_GAP(+1);\n')}];
+    nrw     = numel(newvars);
     % ⭐ REVIEW ROW 4.1 (register §1.-1173): the consumption target's real rate, the same doctrine. apply_review_rows.m put the belief
     % layer's expected inflation (+ the no-shock wedge) in AU_HH_TARGET; under perfect foresight the expectation formed in quarter t of
     % next quarter's inflation is AU_PI_GAP(+1). HY keeps the belief form.

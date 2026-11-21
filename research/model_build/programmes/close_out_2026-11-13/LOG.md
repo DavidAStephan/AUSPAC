@@ -973,3 +973,442 @@ The principal: "Implement the decisions you recommend then continue working on a
   the MCE dwelling real rates to be corrected (dev tier first, a light battery to land); the trend-inflation arm left. Header, rulings index
   (pin 445), the 53 owner texts of `auspac/aux/lr_pin.txt`; guard sweep 44 PASS / 1 allowed. Disclosure line 83 keeps its text until the
   next landing tail (the eight EXAMPLE reports carry it as written).
+
+## Row DW2 landed on the light record DW2L1 (2026-11-19, 07:15 on; R454 item 2, register §1.-1190)
+
+- 07:15 to 08:50, design and workspace test (`tools/a3/apply_DW2.py`, `tools/a3/dw2_ws_test.sh`, evidence `evidence/a3/dw2/`; six predictions in
+  `specs/PROGRAMME_A3.md` before the test): one MCE-only state for the inflation expected next quarter, the two dwelling real rates read its
+  lag, its initial column set in the forward solve. R0 0 of the dev panel's cells; MCE 1 sign, 5 move, 1 peak-quarter of 403, all on the
+  cost push; forward walls as on the record.
+- 08:52: `apply_DW2.py` on the live tree, the two files byte-identical to the tested ones.
+- 08:53 to 10:03, light battery DW2L1: CONVERGES in R0, MCE and HY, 69 min; pilot PASS, the backward joint unchanged; Check RC PASS; D1
+  PASS; D2' NOT MET (R442's cell); D3 PASS, 14 standing, 5 regained; INSIDE 21 / 23 / 20 of 40; against A3F4 2 sign, 3 move of 624.
+- 10:04 to 10:12, the world-demand sign line read (`tools/a3/dw2_wdr_read.sh`): a tie, trough -0.03414 % at Q20 against peak +0.03413 % at Q49.
+- 10:14 to 10:38, forward walls alone on the live tree (`evidence/a3/dw2/DW2L1_pf_gates.txt`): W1 and W2 true, W3e open on the price host
+  only, witness 3.36e-03 against 6.32e-03; the largest change of a host's rho against A3F4 is 0.00045.
+- 10:48 to 11:00, the dwelling block with and without the row on one calibration (`tools/a3/dw2_old_new_read.sh`): the appreciation's lower
+  later peak is the old path's faster house-price recovery after a spurious first-quarter fall; with the row dwellings still rise 0.21 % in
+  the first year after a cost push, on a one-quarter real rate agents hold (the horizon question, read and not built).
+- 11:05 to 11:25: every class cell read against A3F4 (R0 and HY last-digit moves only; 23 MCE cells on four arms); the pilot log's one
+  fallback line (the 100-year commodity exercise, R0, walls as before); register §1.-1190 and the CURRENT STATE header (Check RH PASS);
+  disclosure line 84 and the note on line 83 (Check DN PASS); the allow row's wording (84 lines); KL, DD-DESC, TT and S10T regenerated
+  (DD-APP, Check I and Check U unchanged and PASS). No new ruling.
+- 11:27 to 11:58, the landing tail (`evidence/t3_close/landing_tail_DW2L1.log`; start 11:02:59 on 78f8eede4933): the eight EXAMPLE reports
+  carry all 84 disclosure lines; Check SEC PASS (adding-up 3.7e-13 $bn), IOA PASS (9.1e-13 $bn, 7 arms), CA PASS (1.4e-14 / 3.4e-14). The three
+  MCE policy-rate examples (plain, partial credibility, surprise) solve with every wall 1 and their GDP peak equal to the class table's
+  (-0.3029 at Q11); against the committed A3F4 reports their largest move is dwellings, 0.006 points; the R0 and HY examples move 2e-4 at
+  most (the fresh launch calibration). The tail's sweep: 43 PASS, Check W the one non-PASS (the re-freeze owed).
+- 11:59: Check W drift saved (`evidence/check_W_drift_before_refreeze_DW2L1.txt`: five reports differ, no verdict token changed; the
+  cutover package's comparator count is the pilot reading A3F4's forward monetary report, 7 of 8, already 7 of 8 since A3F4; the R0
+  monetary report's standing P3 peak quarter Q22 -> Q23) and the parity record re-frozen under §1.-1190 (Check W PASS). Guard sweep
+  `evidence/guard_sweep_after_DW2L1.txt`: 44 PASS / 0 non-PASS / 1 allowed (of 45), VERDICT PASS. Check G on a temporary index of
+  everything a commit would add: "added prose agrees with the live model".
+- 12:10, the principal (2026-11-19): the screen may turn off during runs. `caffeinate -dims` -> `caffeinate -ims` in 49 run scripts (133
+  calls; the keep-awake helper `auspac_keepawake` in `auspac/aux/auspac_env.sh` among them) and in CLAUDE.md; changed after the tail
+  finished, not while it ran. Records that quote `-dims` are history and are not rewritten. Guard sweep after it 44 PASS / 1 allowed; the
+  battery key unchanged (the scripts are not in its manifest).
+- CLOSE of the DW2L1 landing: the record is the light battery DW2L1 on top of the full battery A3F4, joint 78f8eede4933. NOT COMMITTED:
+  the last commit is 0f8cc97ce (A3F4 + R454, not pushed). With the principal: the horizon of the MCE dwelling real rate (the early 0.21 %
+  rise after a cost push), R444, R438, R436, R429 and the six long-run owners of §1.-1179.
+- 12:30, RULING R455 (the principal: "leasve as is then tell me next steps on modelling improvements"; register §1.-1191): the MCE
+  dwelling real rate's horizon is left as it is (the 0.21 % early rise after a cost push stands, disclosed in line 84); nothing queued.
+  Rulings index R455 (pin 446), CURRENT STATE header.
+
+## Row FQ (audit 2 finding C1), the next-steps list after R455 (2026-11-19 afternoon; the principal: "ok, get started")
+
+- 12:45 spec `specs/a3/FQ.md` (predictions and the weight rule before any run); `tools/a3/apply_FQ.py`; `tools/a3/fq_ws_test.sh`.
+- 13:21 to 13:41, first workspace run VOID: the reference set after `innov0`, so the baseline's reference pass read a stale reference and the
+  no-shock path drifted; class panel 0 of 403 regardless. `tools/a3/fq_check.sh` attributed it (switch-off path = the live tree's).
+- 13:56 to 14:14, second run with the reference set before `innov0`: no-shock path identical on and off (0.00e+00); panel 0 sign, 0 move,
+  0 peak-quarter of 403; mining-trend arm at weights 1 / 0.5 / 0.25 / 0, long-run net foreign assets -12.3 / -4.8 / -1.0 / +2.8, zero at
+  0.186 (run: -0.002). Weight CALIBRATED at 0.186 by the rule.
+- 14:20 `apply_FQ.py` at 0.186 on the live tree (the two files equal the tested ones but for the weight line); light battery FQL1 started.
+- Item 2 (G4): the audit already ran the switch-off test in November (`evidence/audit2/tierD_G4a.txt`); the fix is a block change, parked.
+- Item 3 (D4): spec `specs/a3/NI.md` in the principal's form (net interest lowers net lending, real part only); predicted size about -0.04 %
+  of consumption per sustained point in the long run, small; put to the principal before any build.
+
+## The household framework review (2026-11-19 afternoon; the principal: "let's spend some more time on the design of the consumption/income framework ...")
+
+- 14:25 to 15:00: three inventories (model equations and about 130 parameters, `evidence/a3/hh/INVENTORY_MODEL.md`; the ABS accounts,
+  `INVENTORY_DATA.md`; the reference models, MARTIN and Williams 2010, summarised in the note). Design note `specs/a3/HH_FRAMEWORK.md`:
+  the saving gap over-reads income (raw weights 1.315 against 0.826), two household balances that do not meet, no net lending, a wealth
+  stock that is not an accumulation identity, a debt block nothing reads, ONE estimated coefficient on the consumption host and target.
+  Row NI (`specs/a3/NI.md`) is parked inside this review.
+- 15:00, the principal: "you download everything you need". ABS June quarter 2026 releases to `data/abs_rba/hh_accounts_jun2026/` (5206
+  Table 20; 5232 Tables 3, 33 to 36, 51, 52; note `data/abs_rba/HH_ACCOUNTS_JUN2026_README.md`).
+- 15:10, STAGE 1 DONE: `tools/a3/hh_account.py` -> `evidence/a3/hh/account/` (`hh_account_q.csv`, 268 quarters; `HH_ACCOUNT_REPORT.txt`).
+  Fourteen identities, largest residual $2m (income, capital and financial accounts) and $0.4bn (liabilities across two tables).
+  Non-property income 77.4 % of disposable income, net property income 9.4 %, the dwelling surplus 13.2 %; net lending 4.4 % (latest four
+  quarters), about zero on average since 1988, errors and omissions 4.5 %; net liquid assets -0.83 times annual income, illiquid financial
+  assets 3.87, housing 6.70; net interest paid 3.4 % of income, of which about two thirds is inflation compensation [inferred].
+- 15:25 to 15:50, STAGE 2, first and second pass (`tools/a3/hh_stage2.py`, `hh_stage2_pass2.py`; `evidence/a3/hh/stage2/`): three candidate
+  consumption functions as single-equation error-correction regressions on the stage-1 account. First pass: NO form shows error correction
+  (the coefficient on lagged income less consumption is zero or negative in every form and sample); the quarterly income change is zero
+  (t under 1; against the model's 0.18, t -5; against ECB-BASE's 0.361, t -10); only the unemployment change is robust (-0.007 to -0.011
+  per point, t about -3). Second pass, with an expected-income-growth term (perfect-foresight proxy, 12 quarters): the term is significant
+  in every sample (t 2.2 to 4.2) and restores the sign; 1990-2007 speed 0.14 to 0.18 (t 2.5 to 3.0), 2000-2019 speed 0.03 to 0.05 (t 1).
+  The three wealth parts are never significant and change sign between the halves (net liquid assets -0.05 / +0.26). PRELIMINARY: no
+  credit-conditions term, no forecast-based permanent income, sample from 1990.
+- 14:36 to 16:05, light battery FQL1 (row FQ at weight 0.186; `evidence/a3/fq/FQL1_chain.log`): CONVERGES in R0, MCE and HY, 89 min; pilot
+  PASS, joint ee2f442d6f41; Check RC PASS (YUP -0.0341437916469); D1 PASS; D2' NOT MET (R442's cell); D3 PASS (14 standing, 5 regained);
+  INSIDE 21 / 23 / 20; CLASS DIFF3 0 sign, 0 move of 624 (last-digit moves on 9 / 7 / 10 cells); no fallback line in the pilot this time.
+- 15:35 to 16:00 (the principal: "yes, do those three in your recommended order"), items 2 and 1 while MATLAB was busy: design spec
+  `specs/a3/HH_STAGE3.md`; the RBA wealth-effect estimates read at source (housing elasticity 0.16, 3 cents; stock-market 0.12, 15 cents;
+  Bulletin March 2019), so the proposed propensities are 0.15 / 0.035 / 0.024, not the first draft's 0.15 / 0.02 / 0.012; third pass
+  (`tools/a3/hh_stage2_pass3.py`): with a forecast-based income term (R2 0.25) the pass-2 result does not survive (speed zero or negative).
+- 16:06 to 16:15, item 3, the short-run legs in the model's own frame (`tools/a3/hh_sr_t0.m`, `evidence/a3/hh/stage2/HH_SR_T0.txt`,
+  ex-2020-21): output gap +0.180 (t 3.2; 0.08 not rejected); labour-income change +0.099 (t 1.8; 0.18 borderline, t -1.5); transfers
+  change -0.022 (t -2.9; the imposed +0.031 REJECTED, t -6.9; no timing rescues it); an unemployment leg adds nothing beside the output
+  gap (t -1.2); speed free 0.056 (sizing). Proposed, not built: the transfers leg to zero by row CF0's rule.
+- 16:16: forward walls alone on the live tree started for FQL1.
+- 16:20 to 16:35, item 1 continued, fourth pass (`tools/a3/hh_stage2_pass4.py`, `HH_STAGE2_PASS4_REPORT.txt`): a shift in saving behaviour
+  allowed for (a step in 2007Q1 as in MARTIN, 2008Q4, or a smooth transition). 1990-2019: nothing identified (speed about zero). 1990-2025
+  (2020-21 dummied), step 2007Q1 with the unemployment change: speed +0.06 (t 2.0); long-run shift -0.12 (s.e. 0.04: consumption about 12 %
+  lower for given non-property income and wealth after 2007); liquid assets net of debt -0.04 (s.e. 0.05; the proposed 0.15 REJECTED,
+  t -3.8; t -2.4 to -3.3 in the other longer-sample variants); illiquid financial +0.006 (s.e. 0.05; 0.035 not rejected); housing +0.010
+  (s.e. 0.025; 0.024 not rejected). Reading: debt rose while saving fell before 2007, so without a credit-supply measure the debt term
+  picks up borrowing-to-consume; the proposed 0.15 cannot be imposed against this. Spec section 3 to be revised: one propensity on net
+  financial wealth (liquid and illiquid alike) unless the principal rules otherwise.
+- 16:12 to 16:36, forward walls alone for FQL1 (`evidence/a3/fq/FQL1_pf_gates.txt`): W1 and W2 true, W3e open on the price host only,
+  witness 3.36e-03 against 6.32e-03; every host as on DW2L1.
+- 16:40 to 16:55, row FQ's paperwork: register §1.-1192 and ruling R456 (agent-provisional; rulings index, pin 447), the CURRENT STATE
+  header (Check RH PASS), disclosure line 85 (Check DN PASS), the allow row's wording (85 lines), the shadowing pin (one pair, Check D
+  PASS), KL, DD-APP, DD-DESC, TT and S10T regenerated, Check I counts in four paper lines (450 equations unchanged; 229 exogenous, 835
+  parameters), Check U PASS.
+- 16:56: the landing tail started for FQL1 (`tools/co_landing_tail.sh`).
+- 16:30 to 16:50, the household review with the principal: where the interest effect lives. The net-lending route is small at the
+  propensity the data allow; the consumption target already carries a direct real-rate term, -0.0115 per %/q (about -0.29 % of consumption
+  per sustained point of the annual real rate; ported, not identified here). Australian evidence read at source: the cash-flow channel,
+  0.1 to 0.2 % of household spending a year per 100 bp (La Cava, Hughson and Kaplan, RBA RDP 2016-12, household panel); MARTIN's long-run
+  0.05 % per 100 bp (imposed). Put to the principal: the direct term as the deliberate home of the interest effect, sized on those two.
+- 16:33 to 17:53, the landing tail for FQL1 (`evidence/t3_close/landing_tail_FQL1.log`): the eight EXAMPLE reports carry 85 lines; Check SEC
+  PASS (adding-up 5.4e-13 $bn), IOA PASS (9.1e-13 $bn, 7 arms), CA PASS (1.4e-14 / 2.1e-14). The tail's sweep: 43 PASS, Check W the one
+  non-PASS.
+- 17:54: Check W drift saved (`evidence/check_W_drift_before_refreeze_FQL1.txt`: five reports differ in numbers) and the parity record
+  re-frozen under §1.-1192 (Check W PASS). ORDER NOTE: the record was re-frozen before the token comparison was read (the first comparison's
+  number mask did not work on this sed); the comparison run straight after shows every pass/fail token of the five reports identical to the
+  frozen record committed at A3F4 (31 / 38 / 14 / 9 / 68 tokens). Final guard sweep `evidence/guard_sweep_after_FQL1.txt`: 44 PASS / 0
+  non-PASS / 1 allowed. Check G on a temporary index: "added prose agrees with the live model".
+- CLOSE of the FQL1 landing: the record is the light battery FQL1, joint ee2f442d6f41, PROVISIONAL under R456. NOT COMMITTED.
+- 17:53: the consumption options sweep started (`tools/a3/hh_options_sweep.sh`; the principal: "why dont you test a bunch of different
+  consumption options?"): ten parameter and patch variants in the dev tier, R0 and MCE, against the record's panel.
+- 17:53 to 19:35, THE OPTIONS SWEEP (`tools/a3/hh_options_sweep.sh`, dev patch `hh_dev_patch_np.py`; `evidence/a3/hh/options/OPTIONS_TABLE.txt`,
+  one panel csv a variant): ten variants, R0 (T 200) and MCE (T 100), no pilot and no recalibration. The patch control reads 0 sign, 0 move
+  of 403 (its cells within 0.006 of the record's). R0 / MCE consumption per +100 bp: record -0.289 / -0.297; transfers leg zero -0.267 /
+  -0.278; short-run legs at estimates -0.508 / -0.489; direct rate term 0.20 -0.280 / -0.280 and 0.05 -0.263 / -0.255; wealth loading 0.232
+  -0.423 / -0.415; non-property income -0.258 / -0.245; the design approximated (non-property income, wealth 0.232, rate 0.20, transfers
+  zero) -0.364 / -0.324. Commodity-rise consumption (bar 0.72): record +0.889 / +0.755; non-property income +0.889 / +0.801; design +0.875 /
+  +0.757; short-run legs at estimates +1.470 / +0.983. READ: the wealth loading is the large lever; the direct rate term hardly moves a
+  temporary shock; non-property income does NOT lower the commodity arm's consumption (my earlier inference in `HH_FRAMEWORK.md` section 4
+  is refuted by this test); the output-gap leg at its OLS estimate amplifies everything and turns government spending into crowding IN.
+- 19:42 to 20:50, the slow checks on the two shortlisted options (the principal: "yes"; `tools/a3/hh_cand.sh`, `evidence/a3/hh/cand/`), dev
+  workspace, live launch calibration. TR0 (the transfers leg at zero): W1 and W2 true, W3e open on the price host only, the consumption
+  host 0.95799 / 0.96003, witness 3.34e-03 against 6.15e-03 INVARIANT; R0 long-run rows on eighteen arms: 17 failing (FAIL or MOVING), the
+  record's 17, no row changes status. DES (non-property income, wealth loading 0.232, rate term 0.20, transfers zero): W1 and W2 true, W3e
+  open on the price host only, the consumption host 0.96172 / 0.96270, witness 1.93e-03 against a bar of 2.74e-03 (the plant is smaller on
+  this model) INVARIANT; R0 long-run rows 27 failing against 17, twenty rows change status, most of them temporary-shock rows still moving
+  at 50 years. At 100 years (eight arms re-read, `DES_lr_R0_q400_report.txt`): 19 of the 21 re-read rows pass; two stay out, both the real
+  wage after a global efficiency rise (+1.072 against 1 +- 0.05; +1.050 on the record at 50 years).
+
+## Row TW0 and the tests of the other household options (2026-11-19 evening; the principal: "transfers first then test the others")
+
+- 20:55 to 21:10, row TW0 built (`tools/a3/apply_TW0.py`: the transfers leg joins the block's imposed-zero list) and tested in the workspace
+  in its landing form: pilot ALL PASS; the joint differs from the live one in ONE line, the loading at zero, and its hash is ccbcf240bb74,
+  the candidate the slow checks read. Applied to the live tree (the file byte-identical to the tested one); light battery TW0L1 started.
+- 21:10 to 21:50, while the battery runs: the interest pass-throughs ESTIMATED on the stage-1 account (effective rate on liabilities on the
+  mortgage rate 0.583, s.e. 0.033; on deposits on the cash rate 0.622, s.e. 0.061; 4-quarter changes, 1993-2024); the stock-flow design
+  written as a workspace prototype (`tools/a3/apply_HH3.py`: six account objects, three references, two switches, every share a data
+  moment of the stage-1 account) and its test script (`tools/a3/hh3_ws_test.sh`: the accounting-only path as a null, three sizes of the
+  stock propensities, the full design, the walls and long-run rows on the full design). To run after TW0's landing chain.
+- 21:17 to 23:09, light battery TW0L1 (`evidence/a3/hh/tw0/TW0L1_chain.log`): CONVERGES in R0, MCE and HY, 112 min (the pilot 26 min: five
+  of its long R0 parity runs needed the wrapper's second solver from period 119); pilot PASS, joint ccbcf240bb74; Check RC PASS (YUP
+  -0.0341714488623); D1 PASS; D2' NOT MET (R442's cell); D3 PASS, 16 standing, 5 regained, one lobe crossing pinned open (R50); INSIDE 21 /
+  22 / 19; CLASS DIFF3 4 sign (all near-ties between two lobes), 4 move of 624. Consumption per +100 bp -0.267 / -0.279 / -0.284 %.
+- 23:10 to 23:38, forward walls alone (`evidence/a3/hh/tw0/TW0L1_pf_gates.txt`): W1 and W2 true, W3e open on the price host only, the
+  consumption host 0.95488 / 0.97676, witness 3.24e-03 against 6.10e-03.
+- 23:40 to 23:58, row TW0's paperwork: register §1.-1193 and ruling R457 (the principal; rulings index, pin 448; the index's cue needs
+  "RULING Rn (" in a bullet, so one was added), the CURRENT STATE header (Check RH PASS), disclosure line 86 with a note on line 38 and line
+  11 re-quoted to the new table (Check DN PASS), the structure pin (S4, one new expected zero), the allow row's wording (86 lines), KL,
+  DD-APP (twice: the first pass stamped the old model), DD-DESC, TT, S10T, the build history's parity-1 business-investment quote 62.57 ->
+  62.25 % (Check U PASS), Check I and Check D PASS.
+- 23:59: the landing tail started for TW0L1.
+- 23:59 to 06:10 (2026-11-20), the landing tail and close (`evidence/t3_close/landing_tail_TW0L1.log`): 86 disclosure lines; Checks SEC, IOA
+  and CA PASS; the tail's sweep flagged Check W (re-freeze owed) and DD-DESC (regenerated, PASS). Check W drift saved
+  (`evidence/check_W_drift_before_refreeze_TW0L1.txt`, six reports differ in numbers); the verdict tokens compared BEFORE the re-freeze this
+  time: all six identical to the frozen record of commit 0f8cc97ce (31 / 44 / 38 / 14 / 9 / 68). Re-frozen under §1.-1193 (Check W PASS).
+  The first final sweep found DD-APP stale (parameter table); regenerated, PASS. Final guard sweep `evidence/guard_sweep_after_TW0L1.txt`:
+  44 PASS / 0 non-PASS / 1 allowed, VERDICT PASS. Check G on a temporary index: "added prose agrees with the live model".
+- CLOSE of the TW0L1 landing: the record is the light battery TW0L1, joint ccbcf240bb74, under R457 (the principal). NOT COMMITTED.
+- 06:10 to 08:02, THE STOCK-FLOW PROTOTYPE, v1 (`tools/a3/hh3_ws_test.sh`, `apply_HH3.py` now kept as `apply_HH3_v1.py`; `evidence/a3/hh/hh3/`), dev
+  workspace on the live joint ccbcf240bb74. Pilot ALL PASS; 73 joint lines. ACC (account carried, nothing reads it): 0 sign, 0 move of 403, the
+  null holds. Consumption per +100 bp R0 / MCE: record -0.267 / -0.279; S1 (1 cent a year on each stock) -0.277 / -0.285; S35 -0.480 / -0.426;
+  FULL -0.459 / -0.378; FULLR -0.449 / -0.359; MUE -0.491 / -0.407. Term premium +1 pt: -0.16 -> -0.53 (FULL, R0). Commodity-rise consumption
+  (bar 0.72): +0.865 / +0.621 (FULL). A 10 % appreciation: consumption -0.089 -> +0.356 (FULL, R0; sign flip). FULL walls: W1, W2 true, W3e open
+  on the price host and on MINING business investment (0.95341 / 0.99661); witness 3.83e-03 against 5.91e-03, INVARIANT. FULL R0 long-run rows:
+  32 failing against the record's 17; FOURTEEN super-neutrality rows fail on a permanent trend-inflation rise (consumption -0.457, real wage
+  +0.445, policy rate +0.945 against 1). The no-shock path with both switches on moves (relative 7e-2 on the exchange-rate gap) [inferred: from
+  the income switch, which has no reference].
+- 08:05 to 08:35, v1 DIAGNOSED (prototype errors, not design results): (a) the stocks' denominator read the inflation GAP (net of trend
+  inflation) while the interest flows read nominal rates, so trend inflation raised interest paid with no erosion of net debt [stated: the
+  equations; the rows' size not decomposed]; (b) the 4-quarter pass-throughs were applied as permanent levels; (c) illiquid assets were eroded
+  by inflation as nominal claims, which makes a lower price level raise real wealth (the appreciation flip) [inferred]. The term-premium size is
+  the design (illiquid assets 5.0 x income revalued by the ECB-MC weights, which carry the ABS asset shares, at 0.035 with no decay), not a bug.
+  Effective-rate SPEEDS estimated on the stage-1 account with the long-run pass-through imposed at one (`tools/a3/hh_rate_speed.py`,
+  `evidence/a3/hh/stage2/HH_RATE_SPEED.txt`; 1993-2024):
+  liabilities on the standard variable mortgage rate 0.155 (s.e. 0.023), deposits on the cash rate 0.121 (s.e. 0.026); freed, long runs
+  0.79 / 0.69 (2000-2024: 0.98 / 0.63).
+- 08:36: v2 (`apply_HH3.py`, docstring V2; `tools/a3/hh3v2_ws_test.sh`, `evidence/a3/hh/hh3v2/`) started: total inflation in the net-debt
+  denominator, the deposit rate in nominal form, two effective-rate states at the estimated speeds, illiquid assets as real assets; the no-shock
+  check with the stocks switch alone.
+- 08:36 to 09:50, v2 (`evidence/a3/hh/hh3v2/`, `HH3_TABLE.txt`): pilot ALL PASS; 81 joint lines. ACC 0 sign, 0 move of 403 (the null holds).
+  SUPER-NEUTRALITY REPAIRED: no permanent-trend-inflation row fails (fourteen on v1). Consumption per +100 bp R0 / MCE: S1 -0.293 / -0.298,
+  S35 -0.522 / -0.474, FULL -0.492 / -0.419, FULLR -0.485 / -0.402, MUE -0.538 / -0.464 (record -0.267 / -0.279); GDP FULL -0.384 / -0.345
+  (-0.295 / -0.300). Term premium +1 pt, consumption FULL -0.537 / -0.319 (-0.162 / -0.137). Commodity rise, consumption FULL +0.889 / +0.643
+  (bar 0.72; record +0.892 / +0.746). Government spending, consumption FULL -0.748 / -0.355 (-0.534 / -0.275). A 10 % appreciation,
+  consumption FULL +0.235 / +0.164 (-0.089 / -0.204) [inferred route, not decomposed: the policy easing that follows lowers the effective
+  rates on net debt and raises illiquid-asset values]. The no-shock path with the stocks switch ALONE still moves (relative 7.5e-2 on the
+  exchange-rate gap), so v1's inference (the income switch) is REFUTED; [inferred] the switch removes the record's wealth-gap term from the
+  target and nothing replaces its no-shock contribution. The panels are shock-minus-own-no-shock, so the sizes stand.
+  FULL FORWARD WALLS: W1, W2 true; W3e FAILS on THREE hosts: the price host (open by ruling), MINING business investment 0.95319 / 0.99661 (as
+  on v1) and NOW THE CONSUMPTION HOST 0.97902 / 0.99607 (record 0.95488 / 0.97676; bar 0.99288); witness 5.97e-03 against 9.89e-03 INVARIANT.
+  A WALL FAILURE: FULL cannot land in this form. The bar is a half-life of 97 quarters (R109); the consumption host's tail reads 0.99607, a
+  half-life near 176 quarters. [inferred, arithmetic] A wealth stock's own feedback root in this design is about one minus the quarterly
+  propensity (0.035 / 4) when r is close to g, about 0.991 (77 quarters): SLOWER tails than that are measured, so something else is slower
+  (the stocks' denominator decay 1/(1+g) = 0.987 alone is faster). NOT TRACED.
+  FULL R0 long-run rows: 29 failing against 17; 25 change status, none on the permanent trend-inflation arm; new FAILs include NFA after
+  government spending (-0.081) and after a term-premium rise (+0.102), imports and the real wage after a trend-inflation step.
+- 09:55 to 12:05, THE SLOW TAIL TRACED (the principal: "Go ahead"; `evidence/a3/hh/hh3v2/tail/`; tools `hh_tail_read.py`, `hh_w3e_read.py`,
+  `hh_target_decomp.py`). (i) R0, three temporary shocks, T 400, seven switch variants (`TAIL_R0.txt`): no switch stands out; the tails are
+  tiny and the fitted rates noisy. (ii) The class arm eps_tot_perm (the wall's kind of shock), T 260, R0 on six variants and MCE on the full
+  design (`tail_tot.csv`; the MCE variants cost an hour each, so the run was STOPPED after the first and the split below made from its solved
+  path). The wall's rule on the consumption target: R0 full 0.99277 / 0.96385 (design off 0.99438 / 0.97318); MCE full 0.98442 / 0.99598: the
+  wall's own 0.99607 REPRODUCED on the class arm. The mining target on this read 0.96466 / 0.98803 (the wall's 0.99661 NOT reproduced: T 260
+  against T* 320; not traced further). (iii) The MCE target split (`TARGET_DECOMP_MCE_full.txt`), mean quarterly change x 1e-6 in the wall's
+  three windows: liquid assets net of debt -11.0 / -10.2 / -6.4; illiquid assets +19.3 / +6.7 / +2.9; housing +15.2 / +7.7 / +2.5; income and
+  the rate term -19.3 / -4.7 / -0.4; the target +4.2 / -0.5 / -1.4. THE SLOW TERM IS LIQUID ASSETS NET OF DEBT; the target's change is a small
+  remainder of offsetting terms. (iv) Why [stated: the path; the reading is mine]: after the permanent commodity rise the household net flow
+  settles NEGATIVE, about -0.2 % of quarterly income (consumption x its share +0.70 % against non-property income +0.55 %; interest paid
+  +0.34 % against received +0.19 %, the lending rate being permanently +0.034 %/q higher, a property of the record: its long-run report prints
+  the policy rate +0.07 pp a year at 50 years on this arm), so the stock moves to a new level near -0.04 of annual income and is pulled there
+  only by nominal growth (1.3 % a quarter) and the propensity 0.035; its measured approach is 0.990 to 0.993 a quarter, slower than growth
+  alone (0.987), because the flow itself is still drifting (non-property income easing while consumption is flat).
+- 11:49 (the files' own times; this line first said 12:07, and the trace above therefore ended before 11:49, not 12:05): the forward walls
+  alone on two more variants started (`tools/a3/hh3v2_walls.sh`, `evidence/a3/hh/hh3v2/walls/`): MUE (0.15 on liquid
+  assets net of debt: does a stronger pull-back pass?) and S1 (the three stocks at 0.0095: does the structure pass at today's sensitivity?).
+- 11:49 to 12:51, MUE (`walls/MUE_pf_gates.txt`, run stamp 2026-11-20 11:49:07, fresh; 62 min, not the 32 expected): W1 and W2 true; W3e
+  open on the price host ONLY (0.99595 / 0.99842, open by ruling). The consumption host PASSES, rho1 / rho2 0.94882 / 0.99121 against the
+  bar 0.99288 (FULL 0.97902 / 0.99607), E(L2) 6.0e-07 (the record's size); mining investment PASSES, 0.94975 / 0.98075 (FULL 0.95319 /
+  0.99661). Witness 2.91e-03 against 5.07e-03, INVARIANT. So the stronger pull-back on liquid assets net of debt clears BOTH hosts FULL
+  failed on: the trace's reading is confirmed, and mining's failure was the same tail. The margin on consumption is thin (0.99121 against
+  0.99288). S1 started 12:51.
+- 12:51 to 13:15, S1 (`walls/S1_pf_gates.txt`, run stamp 2026-11-20 12:51:25, fresh; 24 min): W1 and W2 true; W3e open on the price host
+  ONLY (0.99726 / 0.99914). Consumption PASSES with room, 0.98107 / 0.96854 (the record 0.95488 / 0.97676); mining 0.95561 / 0.98363 (the
+  record 0.96036 / 0.96054); witness 6.67e-03 against 1.00e-02, INVARIANT. So the stock-flow STRUCTURE passes when the target reads the
+  stocks at today's sensitivity, and the failure sits in a middle band: 0.035 on liquid assets net of debt is large enough to carry the
+  slow term into the target and too small to pull the stock back. NOT TESTED: S1 has the income switch off; no wall run has the income
+  switch on with a low propensity. [inferred, not tested] At 0.15 the consumption host still reads 0.99121, close to the bar, so a slow
+  driver remains upstream of the stock; a candidate is the price host's open tail (0.998 to 0.999) arriving through nominal interest on
+  debt in the net flow. Two locating runs started 13:17 (same tool): NOINT (the full design with the two interest flows out of the net
+  flow, the loadings au_hh_dl and au_hh_dd both set to zero in the variant only: a diagnostic, not a design) and LOWN (the full design with 0.0095 on liquid assets net of debt only).
+- 13:15 to 13:52, NOINT (`walls/NOINT_pf_gates.txt`, run stamp 2026-11-20 13:15:51, fresh): W1 and W2 true; W3e FAILS on the same three
+  hosts as the full design: consumption 0.97473 / 0.99427 (FULL 0.97902 / 0.99607), mining 0.95558 / 0.99626 (FULL 0.95319 / 0.99661), the
+  price host 0.99852 / 0.99877. Witness 4.93e-03 against 7.38e-03, INVARIANT. MY GUESS ABOVE IS WRONG: taking the two interest flows out of
+  the net flow barely moves the readings, so nominal interest on debt is not the route of the slow driver. What remains in the net flow is
+  the gap between consumption (and dwelling investment) and non-property income. LOWN started 13:52.
+- 13:52 to 14:32, LOWN (`walls/LOWN_pf_gates.txt`, run stamp 2026-11-20 13:52:37, fresh): W1 and W2 true; W3e FAILS on FOUR hosts. The
+  consumption host now passes (0.98738 / 0.94809) but mining 0.95143 / 0.99808, non-mining investment 0.95211 / 0.99529 and employment
+  0.98776 / 0.99488 fail (the price host 0.99904 / 0.99942). Witness 4.93e-03 against 7.15e-03, INVARIANT. So lowering the propensity on
+  liquid assets net of debt alone takes the slow term out of the consumption TARGET and leaves a slow tail in the rest of the model: the
+  stock's term was where the tail showed, not its source. The five wall runs: S1 (income switch off, 0.0095 x 3) passes; FULL, NOINT and
+  LOWN (income switch on, 0.035 and 0.024 on illiquid assets and housing) fail; MUE (the same with 0.15 on net liquid assets) passes
+  thinly. NOT SEPARATED: the income switch from the two larger propensities. Two runs to complete the square started 14:35 (chain log
+  `walls/WALLS_chain3.log`): S35 (income switch off, the data's propensities) and NPLOW (income switch on, 0.0095 x 3).
+  [Correction: they started 14:32, not 14:35.]
+- 14:32 to 15:55, THE SQUARE COMPLETED (run stamps 14:32:46 and 15:17:22, fresh). S35 (income switch off, 0.035 / 0.035 / 0.024): W3e FAILS
+  on consumption 0.97770 / 0.99777 and mining 0.95479 / 0.99697 (price host open). NPLOW (income switch on, 0.0095 x 3): W3e open on the
+  price host ONLY; consumption 0.98047 / 0.96776, mining 0.95661 / 0.98044; witness 7.01e-03 against 8.96e-03, INVARIANT. SEPARATED: the
+  non-property income switch is NOT the cause (it passes with low propensities); the stock propensities at the data's values ARE (they fail
+  with the income switch off). With LOWN, the illiquid and housing propensities at 0.035 / 0.024 make a slow tail even when the
+  net-liquid-asset one is low; only a strong pull-back on net liquid assets (MUE, 0.15) offsets it.
+- 15:56 to 16:00, NPLOW's dev panel (`evidence/a3/hh/hh3v2/NPLOW.csv`, `HH3_TABLE_NPLOW.txt`): 6 sign, 29 move of 403 against the record.
+  R0 / MCE: consumption per +100 bp -0.263 / -0.246 (record -0.267 / -0.279); term premium consumption -0.168 / -0.130 (-0.162 / -0.137);
+  commodity-rise consumption +0.894 / +0.739 (+0.892 / +0.746; bar 0.72); government spending consumption -0.733 / -0.388 (-0.534 /
+  -0.275); 10 % appreciation consumption +0.141 / -0.149 (-0.089 / -0.204: the R0 SIGN FLIPS; S1, income switch off, keeps -0.100, so the
+  income switch carries it; route not decomposed). NOT RUN on NPLOW: the R0 long-run rows on eighteen arms. [Run next, below.]
+- 16:00 to 16:05, NPLOW's R0 long-run rows, eighteen arms (`evidence/a3/hh/hh3v2/NPLOW_lr_R0_report.txt`, `NPLOW_lr_mini.log`): R0 wall
+  rows failing 30 against the record's 17 (FULL 29); 24 rows change status, five of them toward PASS (eps_g: AU_K, AU_M, AU_X, AU_IB,
+  AU_KB_NM). New FAILs: real wage after a world-efficiency rise (+1.050 -> +1.070), imports after a trend-inflation step (+0.0079 ->
+  +0.0139), NFA after a term-premium rise (+0.090 -> +0.098). Most new MOVING rows are small at Q(T) (real wage and the real wage level
+  after government spending, a rate shock and a trend-inflation step, about 0.005; NFA after a rate shock +0.022 -> +0.026). A landing
+  would meet D0 on about thirteen new rows.
+
+## Row HH3 landing (2026-11-20; RULING R458, the principal: "Land the passing design provisionally (my recommendation")
+
+- Options put at 16:05: (1) land NPLOW provisionally (recommended), (2) 0.15 on liquid assets net of debt, (3) accounts only, (4) trace
+  further. The principal chose (1).
+- 16:06 to 16:19, the LANDING FORM written (`tools/a3/apply_HH3L.py`). The prototype switched its terms in levels, which moved the
+  no-shock path and would move the target's history (and so the estimates). The landing form is GAP FORM as rows CT / RY / DW: the
+  target keeps the wealth gap and adds au_hh3_on x (the three stock terms - au_c_w x (wealth gap(-1) - X_AU_HHWREF)); the income switch
+  reduces to ONE term on AU_YH_DIS_REP, au_hh_np x ((AU_HH_YNP - X_AU_HHYREF) - (D - X_AU_YHDREF)), because AU_YH_INC_AGG is read by
+  AU_YH_DIS_REP alone (asserted) and the prototype's switched disposable income is exactly AU_HH_YNP. In deviations from the own no-shock
+  path it is the tested design. Switches 1, propensities 0.0095 x 3. Account objects keep a zero history (deviation objects; disclosed).
+- 16:20: the workspace test of the landing form started (`tools/a3/hh3L_ws_test.sh`, `evidence/a3/hh/hh3L/`): checkcode, pilot, joint
+  diff; NULL (switches 0) against the record; the landing form against the record and against NPLOW; the no-shock path on against off;
+  the R0 long-run rows on eighteen arms.
+- 16:20 to 16:51, FIRST RUN (`evidence/a3/hh/hh3L/run1/`). Panels: NULL 0 sign, 0 move against the record; the landing form 0 sign, 0
+  move against NPLOW (largest cell 0.005) and 6 / 29 against the record, as NPLOW; R0 long-run rows 30 failing, no row differs from
+  NPLOW. TWO DEFECTS: (a) the pilot printed "PILOT GATE: FAIL" (WALL 1, the history replication, worst 0.80 on AU_IV_L against 1e-6),
+  which the script's summary line hid behind the battery's "ALL PASS" line; I read it as a pass at first. Cause: with the switches ON
+  the replication simulates the new objects from their laws while their references held zero histories. (b) The no-shock path moved,
+  switches on against off (NFA 5.4e-03 relative, the exchange-rate gap 2.1e-03). Measured by `tools/a3/hh3_term_probe.m`
+  (`run1/term_probe.txt`): every term is zero at Q1 and the stock terms at Q2, but the wealth gap differs from the reference pass by
+  1.953e-03 at Q2 (its value at Q1). Cause, a property of the RECORD: row CT's wealth law reads X_AU_YHREF(-1), whose launch-quarter value
+  is its history definition (disposable income less the income ratio), so the record's no-shock path carries a one-quarter wealth-gap term
+  at Q1 that the all-terms-off reference pass does not (au_rho_wlth = 0, so it lasts one quarter). Earlier gap rows read nothing downstream.
+- 16:51 to 16:58, FIXES in `apply_HH3L.py`: (a) HISTORY = THE LAW: each object's history is its own law evaluated on the data, recursively,
+  where its inputs are finite (0 before; several inputs start 1995Q2), each reference the object's history; (b) THE SECOND PASS: the row's
+  five references are filled last, from the record's own no-shock path (every other reference filled, only au_hh3_on and au_hh_np off),
+  so the terms are zero on the no-shock path by construction. A second workspace run started 16:55 was stopped before (a); the third
+  started 16:58 (`evidence/a3/hh/hh3L/ws_test.log`), with the term probe added.
+- 16:58 to 17:29, THIRD RUN (`evidence/a3/hh/hh3L/run3/`): pilot ALL PASS (WALL 1 replication worst 3.2e-10 on AU_U_GAP, wall 1e-6);
+  NULL 0 / 0; the landing form 0 / 0 against NPLOW; long-run rows as NPLOW. The terms are 1e-9 at Q1 to Q4, but the no-shock path still
+  moves (disposable income +9.3e-06 at Q2, then everything). Cause: the income term measured D against row DW's X_AU_YHDREF, which is
+  the ALL-OFF pass's disposable income, and the record's own D differs from it (the same Q1 wealth-gap term, through the household
+  account). Fix: the income term gets its own reference X_AU_HHDREF (history = realised disposable income; projection = the second
+  pass's). Fourth run started 17:30.
+- 17:30 to 18:02, FOURTH RUN (`evidence/a3/hh/hh3L/`, the landing evidence): pilot ALL PASS (replication worst 3.2e-10); candidate joint
+  d64eafbd8867 (82 changed lines); NULL 0 sign, 0 move against the record; the landing form 0 / 0 against NPLOW (largest cell 0.005),
+  6 / 29 against the record; the no-shock path, switches on against off, 1e-8 to 3e-5 relative at 50 years (was 5e-3; solver
+  tolerance, both runs take the wrapper's second solver from period 119); each switched term 1e-9 at Q1-Q4, at most 3e-7; R0 long-run
+  rows 30 failing (record 17), none differs from NPLOW. Disclosed, not this row's: row DW's own term is not zero on the record's
+  no-shock path (up to 2.7e-4 at Q18; its reference is the all-off pass's), a level property only.
+- 18:03: the landing chain started (`tools/a3/hh3_landing_chain.sh`, log `evidence/a3/hh/hh3L/HHL1_chain.log`): apply to the live tree,
+  the two files asserted byte-identical to the tested ones, light battery HHL1, then the forward walls alone.
+- 18:02 to 19:33, light battery HHL1 (`evidence/a3/hh/hh3L/HHL1_chain.log`): CONVERGES in R0, MCE and HY, 90 min; pilot PASS, joint
+  d64eafbd8867 (the workspace candidate); Check RC PASS (YUP -0.0342158790117); D1 PASS; D2' NOT MET (R442's cell); D3 PASS, 16 standing,
+  5 regained; INSIDE 21 / 23 / 20; CLASS DIFF3 11 sign (nine near-ties between two lobes; two are consumption after an appreciation in
+  R0 and HY, a real change), 21 move of 624. Consumption per +100 bp -0.263 / -0.246 / -0.273 %.
+- 19:33 to 19:51, forward walls alone (`evidence/a3/hh/hh3L/HHL1_pf_gates.txt`, stamp 19:33:35): W1 and W2 true; W3e open on the price
+  host only; consumption 0.97986 / 0.97195; mining 0.95637 / 0.98107; witness 6.94e-03 against 9.14e-03, INVARIANT.
+- 19:53 to 20:20, row HH3's paperwork. The sweep before it (`evidence/a3/hh/hh3L/sweep_before_paperwork.txt`) 31 PASS / 13 non-PASS.
+  Done: provenance (17 new parameters classified in `make_provenance_table.py`'s name sets: two estimated, ten data moments, six
+  calibrated; run with --check only, UNCLASSIFIED 41 against pin 43); Check D (three shadowing pairs of au_hh_g pinned EXPECTED);
+  disclosure line 87, line 11 re-quoted, a note on line 38 (Check DN PASS); the allow row's wording (87 lines); KL; the build
+  history's parity-1 quote 62.25 -> 62.19 % (Check U PASS); DD-DESC, DD-APP, TT, S10T regenerated; Check I counts in four paper files
+  (557 / 458 / 235 / 855); register 1.-1194 with RULING R458 (the principal) and the CURRENT STATE header (Check RH PASS; rulings index
+  449 against pin 448, not yet re-pinned). CORRECTION to what I told the principal: the long-run rows are NOT pinned at this landing; a
+  light battery does not run D0, so they are disclosed and owed at the next full battery. And the landing tail is about an hour, not
+  six (the six hours on TW0L1 were the tail plus an overnight gap).
+- 20:13: the landing tail started, stopped after its first report to correct three unverified phrases in line 87 (a lobe size, a
+  year, a unit), restarted 20:22 (`evidence/t3_close/landing_tail.log`).
+- 20:20 to 21:38, the landing tail (`evidence/t3_close/landing_tail_HHL1.log`, sweep `sweep_HHL1_tail.txt`): all eight EXAMPLE reports
+  carry the 87 disclosure lines; Checks SEC, IOA and CA PASS; the tail's sweep 43 PASS / 1 non-PASS (Check W, re-freeze owed) / 1 allowed.
+- 21:45, Check W. Drift saved (`evidence/check_W_drift_before_refreeze_HHL1.txt`: six reports differ); every verdict token compared with
+  the frozen record at HEAD and in the working tree before re-freezing (`evidence/check_W_tokens_HHL1.txt`). TWO tokens changed, both
+  read: (i) `monetary_irf_report.txt` "reverts by Q60" false -> true (consumption per +100 bp at Q60 2.67e-02 against 1.05e-01 on
+  TW0L1; peak quarter Q16 against Q26; wall P3's peak-quarter line prints false as before); (ii) `cutover_package_report.txt` the sign
+  count against the certified battery 47 -> 46 of 56: consumption after a 10 % appreciation, +0.142 at Q45 against the reference's
+  -0.295 at Q6. The report computes no wall from that count ("SIGN ONLY"), and its verdict line is unchanged (ALL WALLS PASS); the cell
+  is the one disclosure line 87 names. Re-frozen citing 1.-1194; Check W PASS.
+- 21:56, final guard sweep `evidence/guard_sweep_after_HHL1.txt`: 44 PASS / 0 non-PASS / 1 allowed (Check SCN, row TX1's allow row to
+  2026-11-28). Check G on a temporary index: one finding, on a line of this log (a diagnostic variant's zero written as an equation);
+  reworded.
+- 22:19 to 22:44, the At a Glance page's R0 lines (`run_glance_r0.sh`, log `evidence/a3/hh/hh3L/glance_r0_HHL1.log`): `GLANCE R0: DONE 0
+  failed rows`; `glance_irfs.py` 17 figures, 215 panels on d64eafbd8867; page regenerated and published as version 42 (equations and
+  responses both on d64eafbd8867).
+- CLOSE of the HHL1 landing: the record is the light battery HHL1 on TW0L1 on FQL1 on DW2L1 on the full battery A3F4, joint
+  d64eafbd8867. NOT COMMITTED (last commit 0f8cc97ce, not pushed). R458 is provisional, the principal's to confirm or reverse.
+
+## Full battery HHF1 (2026-11-20 night; the principal: "feel free to run full battery while i sleep")
+
+- 23:00: chain HHF1 started on the live tree (`tools/a3/a3_landing_chain.sh HHF1`, log `evidence/a3/landing/HHF1_chain.log`): pilot,
+  export, launch recalibration and Check RC, the forward walls alone, the R0 long-run mini, then the full battery with the pilot reused.
+  The long-run pin as it stands saved first (`evidence/a3/landing/HHF1_lr_pin_before.txt`, 61 OPEN lines by grep). PLAN, written before
+  the result: if the kill is D0 on long-run rows alone, read them to 100 years in R0, strip the row's switches to attribute them, and
+  pin them open with owners under an agent-provisional ruling (the R447 / R453 form); if a correctness wall breaks (D1, D4, D5, W1, W2,
+  a W3e host other than the opened price host), stop, pin nothing, report.
+- 23:00 to 03:15 (2026-11-21), chain HHF1 complete (`evidence/a3/landing/HHF1_chain.log`, scoreboard copy `HHF1_scoreboard.txt`). Pilot
+  PASS, joint d64eafbd8867; Check RC PASS (YUP -0.0342189200593, NADD -0.000403829278903); forward-wall pre-check holds (W1, W2 true;
+  five W3e hosts pass, consumption 0.97987 / 0.97195, the opened price host 0.99915; witness 6.94e-03 against 9.14e-03); battery 0 STALE
+  lines. SCOREBOARD: `KILL(S): D0; D5 (new wall failure: HY monetary exhibit TIER 1)`. D1 PASS, D2' NOT MET, D3 PASS, D4 PASS.
+  D0: 31 new long-run failures (16 HY, 4 MCE, 11 R0; real wage 18, NFA 6, imports 3, dwellings 2, exports 1, non-mining capital 1;
+  by shock: trend inflation 9, term premium 4, government 4, world efficiency 4, exchange rate 3, price 3, policy rate 3, consumption 1);
+  eight rows pinned open now pass. Guard sweep inside the battery 37 PASS / 7 non-PASS (U, W, KL, DD-DESC, TT, S10T stale after the
+  recalibrated class table; RP "1 grown or missing"; SCN allowed).
+- 03:20 to 03:35, THE D5 LINE IS AN ABORT, NOT A MEASUREMENT. `auspac/parity/hyb_monetary_irf_report.txt` is 36 lines (338 at HEAD) and
+  stops after the compile invariants; `auspac/ledger/logs/HHF1_pf.log` prints `PF BATTERY: ABORTED`: `auspac_baseline` line 1227 (ROW
+  HH3's second pass) called from `hyb_monetary_irf` line 188 with 800 quarters; every backward solver failed (default at period 119, the
+  known stall; solve_algo 9 at 718, 0 at 783, 2 at 446). The exhibit's five other legs (phase 0, phase 2, the MCE exhibit, E2/E3, the
+  forward walls) had finished and print their tokens.
+- 03:35 to 04:00, located in R0 (three probes, each a minute; `tools/a3/hh3_long_baseline_probe.m`, `hh3_long_scan_probe.m`,
+  `noshock_grid.m`; evidence `HHF1_long_baseline_probe.txt`, `HHF1_long_scan_T600.txt`, `HHF1_noshock_grid_margin.txt`):
+  (1) `auspac_baseline` returns at 400, 500 and 600 quarters and throws at 700 and 800. (2) On the 600-quarter no-shock path the levels
+  grow at one rate (0.5537 % a quarter) but the non-mining margin `AU_MARGIN_NM` is -1e-6 to Q400 and then rises 0.041 a quarter, exactly
+  from Q401 (9.19 at Q600); the path with the row's two switches off is the same to the digits printed. (3) The cause is row IOC2's share
+  path: `auspac/parity/sdn_share_path.txt` carries 400 quarters (T=400) and is still rising 0.000186 a quarter at Q400;
+  `auspac_baseline.m` line 1046 HOLDS the last value after it. So past Q400 the on-model no-shock path is not the balanced path, and by
+  about Q700 no solver follows it. This is NOT the household row's economics and it is in the model before the row (switches off = the
+  same path); the row's second pass is the first backward solve that any battery leg asks to run on-model past Q600. The hybrid exhibit
+  reads rows 1 to Tn <= 400 of the exogenous matrix only (`hyb_monetary_irf.m` lines 175-176, `pf_solve_auspac.m` line 131).
+  NOT ESTABLISHED: why the share path still trends at Q400 (row IOC2's object, before this row); not touched.
+- 04:00 to 04:10, FIX 1 to the landing form (`tools/a3/apply_HH3L.py`'s late block; `tools/a3/apply_HH3L_fix1.py` replaces the block in a
+  tree that carries the row; the block before in `evidence/a3/landing/HHF1_late_block_before_fix1.m.txt`): the full second pass is tried
+  first; only on a throw, and only when the share path is shorter than the horizon asked, the pass is solved to the share path's length
+  and the six references beyond it continue on the all-terms-off path, joined at that quarter, with a printed line. TESTED in the dev
+  workspace (synced from the live tree first): checkcode 0 parse-class; `tools/a3/baseline_hash.m` before and after
+  (`HHF1_baseline_hash_before.txt`, `HHF1_baseline_hash_fix1_ws.txt`): the exogenous matrix and the launch data are MD5-identical at 200,
+  400, 520 and 600 quarters; at 800 the baseline returns and prints the line. The joint is not touched (d64eafbd8867).
+- 04:10: the hybrid exhibit alone in the fixed workspace (`tools/a3/run_hyb_only.m`, log `HHF1_hyb_only_fix1_ws.log`), running.
+- 04:12 to 06:25, NOTE ON TIME: the workspace run of the hybrid exhibit did not start until 06:20 (the machine slept while no caffeinate
+  was held between two of my commands; `pmset -g log`). It ran 06:20:34 to 06:25:03.
+- 06:25, the hybrid exhibit alone in the fixed workspace (`HHF1_hyb_only_fix1_ws_report.txt`, 338 lines, stamp 06:20:38): `TIER 1
+  STRUCTURAL WALLS PASS; 7 of 8 TIER-3 COMPARATORS OUTSIDE BAND`; its 88 verdict tokens are those of the committed A3F4 report, one for
+  one (two `false` lines are the two un-armed re-pin lines, false at A3F4 too).
+- 06:28 to 06:33, FIX 1 applied to the LIVE tree (`apply_HH3L_fix1.py --root`; `auspac/parity/auspac_baseline.m` byte-identical to the
+  tested workspace copy; joint d64eafbd8867 unchanged). The aborted report kept (`HHF1_hyb_monetary_ABORTED.txt`). The hybrid exhibit
+  alone in the live tree (`HHF1_hyb_only_fix1_live.log`; stamp 06:28:49): 338 lines, TIER 1 PASS. The scoreboard re-read
+  (`HHF1_scoreboard_after_fix1.txt`): `D5: PASS (every open wall is ratcheted)`; `THREE-REGIME SCOREBOARD: KILL(S): D0`.
+  The battery's forward-wall report read line by line (`HHF1_pf_gates.txt`, stamp 01:46:29): W1 true, W2 true, W3e open on the price
+  host only, the five other hosts PASS at HHL1's values, witness 6.94e-03 against 9.14e-03 INVARIANT.
+- 06:34 to 06:53, the two reads owed after a D0 kill (`tools/a3/hh3_d0_reads.sh`, log `HHF1_d0_reads.log`; the battery's long-run report
+  put back, byte-identical). R0 WALL ROWS FAILING: battery (50 years) 30; the 100-year read (`HHF1_q400_R0_report.txt`) 7; strips at 50
+  years: null 30 (the control, = the battery), both switches off 17 (= the record before the row), the income switch off 24, the stocks
+  switch off 29. Of the 11 new R0 failures, 10 PASS at 100 years (real wage after government spending, the policy rate and trend
+  inflation; NFA after a price shock and a term-premium shock; imports after trend inflation; exports after the exchange rate): slower
+  settling, no level trace. The 7 failing at 100 years are five home-only non-mining capital rows (0.926 to 0.963; standing, pinned) and
+  the two world-efficiency real-wage rows. THE ONE LEVEL FINDING: after a 1 % rise in world efficiency the real wage ends +1.070 % in
+  R0 (+1.065 at 100 years), +1.068 MCE, +1.078 HY, against +1.046 with both switches off and +1.040 with the income switch off alone;
+  the row required 1.000 with tolerance 0.05, and the family was already pinned open (row DW's, R447; pinned values R0 efficiency-unit
+  wage 0.056, HY real wage 1.053). The income switch carries it. NOT READ: the 4 MCE and 16 HY new rows at 100 years (a forward read to
+  100 years costs hours).
+- 06:56: full battery HHF2 started on the fixed live tree (`auspac/run_step_fast.sh HHF2`, the pilot reused from `HHF1_pilot0.log` on
+  the same joint; log `evidence/a3/landing/HHF2_chain.log`). WHY a second battery: fix 1 changes a keyed file, so neither HHL1 nor HHF1
+  is a battery on the tree as it stands. Nothing is pinned until it ends.
+- 09:49: full battery HHF2 ended (2 h 55; `auspac/ledger/HHF2.done`, `evidence/a3/landing/HHF2_chain.log`). 0 `PF BATTERY: ABORTED`, 0 STALE lines.
+  Every report is HHF1's but for stamps and timings (the long-run report, the class table, the forward-wall report diff to those lines
+  only); the hybrid exhibit measured in the battery (338 lines, TIER 1 STRUCTURAL WALLS PASS). Forward walls read line by line: W1 true,
+  W2 true, W3a to W3c true, W3e open on the price host only, the witness 6.94e-03 against 9.14e-03 INVARIANT. Scoreboard before the pin:
+  `KILL(S): D0`, 31 new long-run failures, D1 PASS, D2' NOT MET, D3 PASS, D4 PASS, D5 PASS (`evidence/a3/landing/HHF2_scoreboard_before_pin.txt`,
+  `HHF2_d0_before_pin.txt`). The machine was on battery power from about 06:40; it was back on the charger when the battery ended.
+- 09:50 to 09:56: ruling R459 (agent-provisional): row HH3 stays landed, the rows pinned open. `check_lr_neutrality.py --repin` (94 open of
+  1,119; 58 before, `HHF1_lr_pin_before.txt`; 9 healed; 45 added = the 31 and 14 tipped siblings of R96's family; the bare-stub pin in
+  `HHF2_lr_pin_after_repin_stubs.txt`), owners by `tools/a3/hhf2_pin_owners.py` (4 level rows, 27 slower-settling rows, 14 family rows, a
+  note on the 4 world-efficiency rows pinned before); scoreboard `NO KILL. OPEN: D0 OPEN` (`HHF2_scoreboard_after_pin.txt`). The three-regime
+  pin is not re-pinned (one new beyond-2x cell, R0 CPI inflation after the permanent commodity rise, the lobe crossing of row TW0: a
+  disclosure). Disclosure line 88 (Check DN PASS); line 87's long-run sentence marked superseded; register §1.-1195 and the CURRENT STATE
+  header (Check RH PASS); rulings index R459 (Check RIDX PASS, pin 450); Check RP re-pinned (one row grown: the MCE government-consumption
+  relative price 50 years after the permanent commodity rise, 0.332 against a pin of 0.261; 0.290 on A3F4); the build history's live pin
+  quote (Check U PASS); KL and DD-DESC regenerated; TT and S10T regenerated (the class table is HHL1's to the printed digit: only the
+  stamp line changes); the allow row's wording (88 lines).
+- 09:56: the landing tail started (`tools/co_landing_tail.sh`, under caffeinate, on AC power).
+- 09:56 to 11:32, the landing tail (`evidence/t3_close/landing_tail_HHF2.log`): all eight EXAMPLE reports carry the 88 disclosure lines;
+  Checks SEC, IOA and CA PASS; the tail's sweep 43 PASS / 1 non-PASS (Check W, re-freeze owed) / 1 allowed.
+- The principal, on the morning report: "1.07 vs 1.04 seems ok unless you are worried by that change" (the world-efficiency real wage),
+  then "confirm all three" (R456, R458, R459), then "commit". RULING R460, register §1.-1196 (`tools/a3/r460_apply.py`, run once after
+  the tail: the entry, the CURRENT STATE header, and the 45 owner texts of the long-run pin written at HHF2 now read as confirmed);
+  rulings index 451 (Check RIDX PASS); Check RH PASS. Disclosure lines 85, 87 and 88 keep their wording until the next landing tail.
+- 11:33, Check W. Drift saved (`evidence/check_W_drift_before_refreeze_HHF2.txt`: nine reports differ in numbers); every verdict token
+  compared before re-freezing (`evidence/check_W_tokens_HHF2.txt`): against the freeze taken at HHL1, no token changed; against the
+  frozen record at HEAD, the two tokens read at §1.-1194 and no other. Re-frozen citing §1.-1195; Check W PASS.
+- 11:33, final guard sweep `evidence/guard_sweep_after_HHF2.txt`: 44 PASS / 0 non-PASS / 1 allowed (Check SCN, row TX1's allow row to
+  2026-11-28). One commit follows, on the principal's word; no push.

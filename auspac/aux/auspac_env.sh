@@ -12,5 +12,5 @@ export AUSPAC_DYNARE="${AUSPAC_DYNARE:-/Users/davidstephan/Applications/Dynare/7
 unset _here
 # portable helpers for the two macOS-only calls the runners used (DB7.1): keep the machine awake if the tool exists; a file's mtime.
 # ROW RV0.4 (2026-10-27): -dims, not -i: '-i' alone does not hold a lid-closed or display sleep (memory: lid-closed sleep, 10-26).
-auspac_keepawake() { command -v caffeinate >/dev/null 2>&1 && caffeinate -dims -w $$ & }
+auspac_keepawake() { command -v caffeinate >/dev/null 2>&1 && caffeinate -ims -w $$ & }
 auspac_mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }

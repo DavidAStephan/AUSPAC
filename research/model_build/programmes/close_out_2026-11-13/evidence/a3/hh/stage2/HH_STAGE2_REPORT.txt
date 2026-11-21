@@ -1,0 +1,62 @@
+STAGE 2 -- three candidate consumption functions on the stage-1 household account (Tier 0, outside the model). OLS, Newey-West(4).
+Dependent: change in log real consumption per head (HFCE chain volume over ERP). Anchors: (i) the model (speed 0.12, wealth 0.1, labour-income change 0.18);
+(ii) ECB-BASE Table D.1 (0.271 / 0.107 / 0.078; rule-of-thumb 0.361); (iii) Williams 2010 (speed 0.23; 0.20 / 0.01 / 0.06). Speed t-ratios are NOT standard-normal (no cointegration test applied here).
+
+A. 1993Q3-2019Q4 (before 2020)
+  (i) PRESENT 1993Q3-2019Q4  n 106 (0 dummied)  speed -0.038 (t -2.23)  sigma 0.549 %  R2 0.177  AR(4) p 0.26
+      long run: log net worth/income +0.196 (s.e. 0.189, t 1.04; against 0.1: t 0.51)
+      short run: income change +0.0018 (t 0.05; against 0.18: t -5.04) | unemployment change -0.0065 (t -2.94) | real cash rate(-1) +0.0000 (t 0.02) | speed against 0.12: t -9.22
+  (ii) ECB    1993Q3-2019Q4  n 106 (0 dummied)  speed -0.024 (t -0.90)  sigma 0.546 %  R2 0.202  AR(4) p 0.32
+      long run: transfers -0.350 (s.e. 0.548, t -0.64; against 0.271: t -1.13) | property +0.599 (s.e. 0.811, t 0.74; against 0.107: t 0.61) | wealth +0.257 (s.e. 0.332, t 0.77; against 0.078: t 0.54)
+      short run: income change +0.0181 (t 0.51; against 0.361: t -9.70) | unemployment change -0.0079 (t -3.30) | real cash rate(-1) -0.0003 (t -0.55)
+  (iii) MUELL 1993Q3-2019Q4  n 106 (0 dummied)  speed -0.038 (t -1.64)  sigma 0.550 %  R2 0.191  AR(4) p 0.26
+      long run: net liquid assets +0.097 (s.e. 0.108, t 0.90; against 0.2: t -0.95) | illiquid financial +0.162 (s.e. 0.096, t 1.69; against 0.01: t 1.59) | housing -0.024 (s.e. 0.062, t -0.39; against 0.06: t -1.36)
+      short run: income change +0.0004 (t 0.01) | unemployment change -0.0070 (t -3.14) | real cash rate(-1) -0.0001 (t -0.14) | speed against 0.23: t -11.58
+  (iiib) MUELL, one wealth 1993Q3-2019Q4  n 106 (0 dummied)  speed -0.018 (t -0.95)  sigma 0.553 %  R2 0.164  AR(4) p 0.30
+      long run: net worth/income +0.057 (s.e. 0.063, t 0.91)
+      short run: income change +0.0151 (t 0.43) | unemployment change -0.0070 (t -3.02) | real cash rate(-1) +0.0002 (t 0.23) | speed against 0.23: t -13.16
+
+B. 1993Q3-2025Q3 (2020-21 dummied)
+  (i) PRESENT 1993Q3-2025Q3  n 129 (8 dummied)  speed -0.004 (t -0.17)  sigma 0.559 %  R2 0.199  AR(4) p 0.20
+      long run: log net worth/income +1.651 (s.e. 9.939, t 0.17; against 0.1: t 0.16)
+      short run: income change +0.0117 (t 0.34; against 0.18: t -4.91) | unemployment change -0.0105 (t -3.16) | real cash rate(-1) +0.0001 (t 0.10) | speed against 0.12: t -5.46
+  (ii) ECB    1993Q3-2025Q3  n 129 (8 dummied)  speed 0.014 (t 0.45)  sigma 0.549 %  R2 0.240  AR(4) p 0.36
+      long run: transfers +0.941 (s.e. 2.467, t 0.38; against 0.271: t 0.27) | property -0.913 (s.e. 1.861, t -0.49; against 0.107: t -0.55) | wealth -0.202 (s.e. 0.666, t -0.30; against 0.078: t -0.42)
+      short run: income change +0.0272 (t 0.81; against 0.361: t -9.94) | unemployment change -0.0114 (t -3.70) | real cash rate(-1) -0.0004 (t -0.82)
+  (iii) MUELL 1993Q3-2025Q3  n 129 (8 dummied)  speed 0.012 (t 0.42)  sigma 0.556 %  R2 0.221  AR(4) p 0.20
+      long run: net liquid assets -0.014 (s.e. 0.273, t -0.05; against 0.2: t -0.78) | illiquid financial -0.293 (s.e. 0.876, t -0.33; against 0.01: t -0.35) | housing +0.076 (s.e. 0.257, t 0.30; against 0.06: t 0.06)
+      short run: income change +0.0217 (t 0.61) | unemployment change -0.0104 (t -3.40) | real cash rate(-1) -0.0000 (t -0.06) | speed against 0.23: t -7.32
+  (iiib) MUELL, one wealth 1993Q3-2025Q3  n 129 (8 dummied)  speed 0.017 (t 0.70)  sigma 0.556 %  R2 0.208  AR(4) p 0.19
+      long run: net worth/income -0.037 (s.e. 0.073, t -0.51)
+      short run: income change +0.0240 (t 0.72) | unemployment change -0.0110 (t -3.44) | real cash rate(-1) +0.0000 (t 0.03) | speed against 0.23: t -8.78
+
+C. 1993Q3-2007Q4 (early half; SHORT)
+  (i) PRESENT 1993Q3-2007Q4  n 58 (0 dummied)  speed 0.020 (t 0.57)  sigma 0.579 %  R2 0.100  AR(4) p 0.19
+      long run: log net worth/income +0.421 (s.e. 0.684, t 0.62; against 0.1: t 0.47)
+      short run: income change +0.0077 (t 0.15; against 0.18: t -3.32) | unemployment change -0.0083 (t -2.67) | real cash rate(-1) +0.0002 (t 0.36) | speed against 0.12: t -2.81
+  (ii) ECB    1993Q3-2007Q4  n 58 (0 dummied)  speed 0.036 (t 1.06)  sigma 0.582 %  R2 0.125  AR(4) p 0.10
+      long run: transfers -0.474 (s.e. 0.804, t -0.59; against 0.271: t -0.93) | property -0.504 (s.e. 0.674, t -0.75; against 0.107: t -0.91) | wealth +0.082 (s.e. 0.230, t 0.35; against 0.078: t 0.02)
+      short run: income change +0.0192 (t 0.35; against 0.361: t -6.24) | unemployment change -0.0072 (t -1.97) | real cash rate(-1) -0.0000 (t -0.05)
+  (iii) MUELL 1993Q3-2007Q4  n 58 (0 dummied)  speed 0.025 (t 0.72)  sigma 0.589 %  R2 0.104  AR(4) p 0.17
+      long run: net liquid assets -0.282 (s.e. 0.482, t -0.59; against 0.2: t -1.00) | illiquid financial -0.024 (s.e. 0.179, t -0.14; against 0.01: t -0.19) | housing -0.046 (s.e. 0.173, t -0.27; against 0.06: t -0.61)
+      short run: income change +0.0182 (t 0.32) | unemployment change -0.0094 (t -3.01) | real cash rate(-1) +0.0002 (t 0.43) | speed against 0.23: t -6.00
+  (iiib) MUELL, one wealth 1993Q3-2007Q4  n 58 (0 dummied)  speed 0.019 (t 0.61)  sigma 0.579 %  R2 0.100  AR(4) p 0.20
+      long run: net worth/income +0.052 (s.e. 0.087, t 0.59)
+      short run: income change +0.0092 (t 0.18) | unemployment change -0.0083 (t -2.65) | real cash rate(-1) +0.0002 (t 0.32) | speed against 0.23: t -6.58
+
+D. 2003Q1-2019Q4 (late half; SHORT)
+  (i) PRESENT 2003Q1-2019Q4  n 68 (0 dummied)  speed -0.059 (t -1.79)  sigma 0.558 %  R2 0.160  AR(4) p 0.51
+      long run: log net worth/income +0.270 (s.e. 0.162, t 1.67; against 0.1: t 1.05)
+      short run: income change +0.0265 (t 0.57; against 0.18: t -3.28) | unemployment change -0.0056 (t -1.62) | real cash rate(-1) -0.0004 (t -0.38) | speed against 0.12: t -5.42
+  (ii) ECB    2003Q1-2019Q4  n 68 (0 dummied)  speed -0.037 (t -0.99)  sigma 0.537 %  R2 0.248  AR(4) p 0.84
+      long run: transfers -1.156 (s.e. 1.248, t -0.93; against 0.271: t -1.14) | property +0.719 (s.e. 0.812, t 0.89; against 0.107: t 0.75) | wealth -0.445 (s.e. 0.677, t -0.66; against 0.078: t -0.77)
+      short run: income change +0.1116 (t 2.32; against 0.361: t -5.20) | unemployment change -0.0040 (t -1.11) | real cash rate(-1) -0.0014 (t -1.46)
+  (iii) MUELL 2003Q1-2019Q4  n 68 (0 dummied)  speed -0.056 (t -1.46)  sigma 0.558 %  R2 0.188  AR(4) p 0.46
+      long run: net liquid assets +0.054 (s.e. 0.257, t 0.21; against 0.2: t -0.57) | illiquid financial +0.157 (s.e. 0.119, t 1.32; against 0.01: t 1.24) | housing -0.046 (s.e. 0.077, t -0.60; against 0.06: t -1.38)
+      short run: income change +0.0174 (t 0.41) | unemployment change -0.0045 (t -1.52) | real cash rate(-1) -0.0004 (t -0.42) | speed against 0.23: t -7.51
+  (iiib) MUELL, one wealth 2003Q1-2019Q4  n 68 (0 dummied)  speed -0.047 (t -1.31)  sigma 0.563 %  R2 0.145  AR(4) p 0.46
+      long run: net worth/income +0.045 (s.e. 0.023, t 1.97)
+      short run: income change +0.0339 (t 0.70) | unemployment change -0.0064 (t -1.97) | real cash rate(-1) +0.0000 (t 0.03) | speed against 0.23: t -7.70
+
+DATA, means 1993Q3-2025Q3: consumption / total income 0.864 | consumption / non-property income 1.060 | net liquid assets / annual non-property income first -0.26 last -1.06 | illiquid 2.16 -> 4.79 | housing 3.65 -> 8.27
+HH STAGE 2: DONE

@@ -22,7 +22,7 @@ mkdir -p auspac/ledger/logs   # ROW DB7.6 (register §1.-760): runner logs live 
 set -u
 # ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
-#   and a Tier 2 run lost 43 min the same way. caffeinate -dims (auspac_keepawake, RV0.4) holds the sleep assertions for exactly as long as THIS script lives.
+#   and a Tier 2 run lost 43 min the same way. caffeinate -ims (auspac_keepawake, RV0.4) holds the sleep assertions for exactly as long as THIS script lives.
 auspac_keepawake
 cd "$(dirname "$0")/.."
 T=${1:-400}

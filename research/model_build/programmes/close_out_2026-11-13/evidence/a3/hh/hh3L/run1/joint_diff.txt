@@ -1,0 +1,90 @@
+5a6,13
+> 	AU_HH_YNP
+> 	AU_HH_IFT
+> 	AU_HH_RL
+> 	AU_HH_RD
+> 	AU_HH_NLF
+> 	AU_HH_NLA
+> 	AU_HH_IFA
+> 	AU_HH_HA
+463a472,491
+> 	au_hh3_on
+> 	au_hh_np
+> 	au_hh_gn
+> 	au_hh_gi
+> 	au_hh_gh
+> 	au_hh_sc
+> 	au_hh_sih
+> 	au_hh_sdiv
+> 	au_hh_simp
+> 	au_hh_sdw
+> 	au_hh_ssup
+> 	au_hh_dl
+> 	au_hh_dd
+> 	au_hh_kl
+> 	au_hh_kd
+> 	au_hh_nla0
+> 	au_hh_ifa0
+> 	au_hh_ha0
+> 	au_hh_g
+> 	au_hh_dep
+2076a2105,2109
+> 	X_AU_HHNREF
+> 	X_AU_HHIREF
+> 	X_AU_HHHREF
+> 	X_AU_HHYREF
+> 	X_AU_HHWREF
+2359a2393,2412
+> au_hh3_on = 1;   // ROW HH3 (R458): 1 = the consumption target reads the three household stocks in place of the wealth gap, gap form (0: the form before the row)
+> au_hh_np = 1;   // ROW HH3 (R458): 1 = disposable income is NON-PROPERTY income (property income and the dwelling surplus out), gap form (0: the form before the row)
+> au_hh_gn = 0.0095;   // ROW HH3: propensity on liquid assets net of debt over annual income (CALIBRATED at the wealth sensitivity before the row; the RBA state-panel values fail wall W3e)
+> au_hh_gi = 0.0095;   // ROW HH3: propensity on illiquid financial assets (CALIBRATED as au_hh_gn; the RBA state-panel 0.035 fails wall W3e)
+> au_hh_gh = 0.0095;   // ROW HH3: propensity on housing (CALIBRATED as au_hh_gn; the RBA state-panel 0.024 fails wall W3e)
+> au_hh_sc = 1.083;   // ROW HH3: consumption over non-property income (data share, latest eight quarters)
+> au_hh_sih = 0.168;   // ROW HH3: household capital formation over non-property income (data share, ABS 5232 Table 33)
+> au_hh_sdiv = 0.039;   // ROW HH3: dividends over non-property income (data share)
+> au_hh_simp = 0.124;   // ROW HH3: imputed interest over non-property income (data share); accrues to illiquid assets
+> au_hh_sdw = 0.171;   // ROW HH3: the dwelling surplus over non-property income (data share)
+> au_hh_ssup = 0.10;   // ROW HH3: employer contributions to illiquid assets over labour income (CALIBRATED, the statutory rate)
+> au_hh_dl = 2.501;   // ROW HH3: household liabilities over ANNUAL non-property income, 2026Q2 (ABS 5232 Table 35)
+> au_hh_dd = 1.429;   // ROW HH3: currency and deposits over annual non-property income, 2026Q2
+> au_hh_kl = 0.155;   // ROW HH3: ESTIMATED speed of the effective rate on liabilities toward the mortgage rate (s.e. 0.023; long run one imposed)
+> au_hh_kd = 0.121;   // ROW HH3: ESTIMATED speed of the effective rate on deposits toward the deposit rate (s.e. 0.026, on the cash rate; long run one imposed)
+> au_hh_nla0 = -1.072;   // ROW HH3: liquid assets net of debt over annual non-property income, 2026Q2
+> au_hh_ifa0 = 5.006;   // ROW HH3: illiquid financial assets over annual non-property income, 2026Q2
+> au_hh_ha0 = 8.654;   // ROW HH3: residential land and dwellings over annual non-property income, 2026Q2
+> au_hh_g = 0.013;   // ROW HH3: trend nominal income growth a quarter (CALIBRATED, the 2000-2019 mean)
+> au_hh_dep = 0.002;   // ROW HH3: depreciation of the housing stock a quarter (CALIBRATED)
+2398c2451
+< 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+(au_cei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_cei_on)*AU_PI_GAP)*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)-au_ctw_on*au_c_w*((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1)-AU_P_QNM_L(-1))/100-X_AU_PCREF);
+---
+> 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+(au_cei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_cei_on)*AU_PI_GAP)*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)+au_hh3_on*(au_hh_gn*(AU_HH_NLA(-1)-X_AU_HHNREF)+au_hh_gi*(AU_HH_IFA(-1)-X_AU_HHIREF)+au_hh_gh*(AU_HH_HA(-1)-X_AU_HHHREF)-au_c_w*(AU_WEALTH_GAP(-1)-X_AU_HHWREF))-au_ctw_on*au_c_w*((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1)-AU_P_QNM_L(-1))/100-X_AU_PCREF);
+3235c3288
+< 	AU_YH_DIS_REP =  log(exp(AU_YH_INC_AGG)+au_w_sav_t*(exp(AU_TR_H_REAL_GAP)-exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax + au_dwi_on*au_w_sav_d/(au_w_sav_p+au_w_sav_l+au_w_sav_t+au_w_sav_d)*((AU_DWH_REAL-X_AU_DWHREF)-(log(exp(AU_YH_INC_AGG)+au_w_sav_t*(exp(AU_TR_H_REAL_GAP)-exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax-X_AU_YHDREF));
+---
+> 	AU_YH_DIS_REP =  log(exp(AU_YH_INC_AGG)+au_w_sav_t*(exp(AU_TR_H_REAL_GAP)-exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax + au_dwi_on*au_w_sav_d/(au_w_sav_p+au_w_sav_l+au_w_sav_t+au_w_sav_d)*((AU_DWH_REAL-X_AU_DWHREF)-(log(exp(AU_YH_INC_AGG)+au_w_sav_t*(exp(AU_TR_H_REAL_GAP)-exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax-X_AU_YHDREF)) + au_hh_np*((AU_HH_YNP-X_AU_HHYREF)-(log(exp(AU_YH_INC_AGG)+au_w_sav_t*(exp(AU_TR_H_REAL_GAP)-exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax + au_dwi_on*au_w_sav_d/(au_w_sav_p+au_w_sav_l+au_w_sav_t+au_w_sav_d)*((AU_DWH_REAL-X_AU_DWHREF)-(log(exp(AU_YH_INC_AGG)+au_w_sav_t*(exp(AU_TR_H_REAL_GAP)-exp(AU_TR_H_REAL_GAP-AU_TR_H_FISC))/(au_w_sav_p+au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax-X_AU_YHDREF))-X_AU_YHDREF));
+3247a3301,3324
+> 
+> 	[blockname='',name='AU_HH_YNP']
+> 	AU_HH_YNP =  log((au_w_sav_l*exp(AU_WT_H_REAL_GAP)+au_w_sav_t*exp(AU_TR_H_REAL_GAP))/(au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax;
+> 
+> 	[blockname='',name='AU_HH_IFT']
+> 	AU_HH_IFT =  au_hh_ssup*AU_WT_H_REAL_GAP+au_hh_simp*AU_PROP_H_REAL_GAP;
+> 
+> 	[blockname='',name='AU_HH_RL']
+> 	AU_HH_RL =  AU_HH_RL(-1)+au_hh_kl*(AU_I_LH-AU_HH_RL(-1));
+> 
+> 	[blockname='',name='AU_HH_RD']
+> 	AU_HH_RD =  AU_HH_RD(-1)+au_hh_kd*(AU_I_DEP_GAP+AU_PITAR_EFF-AU_HH_RD(-1));
+> 
+> 	[blockname='',name='AU_HH_NLF']
+> 	AU_HH_NLF =  AU_HH_YNP+au_hh_sdiv*AU_PROP_H_REAL_GAP+au_hh_sdw*AU_DWH_REAL+4*au_hh_dd*AU_HH_RD/100-4*au_hh_dl*AU_HH_RL/100-au_hh_sc*(log(AU_HH_COR)-AU_ELS_L)-au_hh_sih*(log(AU_IH)-AU_ELS_L)-au_hh_ssup*AU_WT_H_REAL_GAP;
+> 
+> 	[blockname='',name='AU_HH_NLA']
+> 	AU_HH_NLA =  AU_HH_NLA(-1)/(1+au_hh_g)-au_hh_nla0*(AU_HH_YNP-AU_HH_YNP(-1)+diff(log(AU_PQ)))+AU_HH_NLF/4;
+> 
+> 	[blockname='',name='AU_HH_IFA']
+> 	AU_HH_IFA =  AU_HH_IFA(-1)/(1+au_hh_g)+au_hh_ifa0*(au_fw_ve*(AU_I_COE_GAP-AU_I_COE_GAP(-1))+au_fw_vb*(AU_I10Y_GAP-AU_I10Y_GAP(-1))-(AU_HH_YNP-AU_HH_YNP(-1)))+AU_HH_IFT/4;
+> 
+> 	[blockname='',name='AU_HH_HA']
+> 	AU_HH_HA =  AU_HH_HA(-1)*(1-au_hh_dep)/(1+au_hh_g)+au_hh_ha0*(AU_DLN_PH-(AU_HH_YNP-AU_HH_YNP(-1)))+au_hh_sih*(log(AU_IH)-AU_ELS_L)/4;

@@ -11,12 +11,12 @@ C=eps_i,eps_c,eps_g,eps_s,eps_pQ_nm,eps_eff_bar,eps_pop_bar,eps_tot_perm,eps_wdr
 LR=eps_pop_bar_B,eps_part_bar,eps_ustar_A,eps_eff_bar,eps_eff_wdr,eps_pibar_perm
 dev() {   # $1 label, rest: env assignments
   local L=$1; shift
-  env DEV_MCE=1 DEV_CERTS=$C DEV_LR_ARMS=$LR DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -dims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
+  env DEV_MCE=1 DEV_CERTS=$C DEV_LR_ARMS=$LR DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -ims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
   say "$L: $(grep 'DEV PANEL DIFF:\|STOP\|did not finish' $E/tierD_$L.txt | tail -1 | cut -c1-160) | $(grep 'LR NEUTRALITY PROBE' $E/tierD_$L.txt | tail -1 | cut -c1-120)"
 }
 iv() {   # $1 tag, rest: env for irf_vars; runs on the joint the last dev run left in the workspace
   local G=$1; shift
-  ( cd $WS/auspac/model && env "$@" IV_TAG=$G IV_OUT=$E/${G}.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); irf_vars" > $E/${G}.log 2>&1 )
+  ( cd $WS/auspac/model && env "$@" IV_TAG=$G IV_OUT=$E/${G}.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); irf_vars" > $E/${G}.log 2>&1 )
   say "irf_vars $G: $(tail -1 $E/${G}.txt 2>/dev/null | cut -c1-160)"
 }
 rw() {    # the real-wage paths on two permanent supply arms, on the joint in the workspace; $1 = tag

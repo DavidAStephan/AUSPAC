@@ -68,7 +68,7 @@ Dead dd experiments are in `archive/auspac_experiments/`; battery markers (`<TAG
 - **The published IRFs** are `auspac/probes/class_table_report.txt` (all three regimes, scored against
   `auspac/parity/class_bands.txt`); Check TT regenerates the paper's regime table from it.
 - MATLAB/Dynare runs are slow (a landing battery is 45–55 minutes, `auspac/BATTERY_TIERS.md` §1; a forward scenario 3–9 minutes). Use generous timeouts or run in the
-  background and poll the log. The Mac sleeps after a minute idle: wrap long runs in `caffeinate -dims` (`-i` alone does not hold a lid-closed sleep; keep the lid open).
+  background and poll the log. The Mac sleeps after a minute idle: wrap long runs in `caffeinate -ims` (the principal, 2026-11-19: the screen may turn off during a run, so no `-d`; `-s` holds system sleep only on AC power, and `-i` alone does not hold a lid-closed sleep: keep the charger in and the lid open).
 
 ## Where truth lives
 

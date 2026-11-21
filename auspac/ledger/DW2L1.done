@@ -1,0 +1,23 @@
+LIGHT DW2L1 START 2026-11-19 08:53:50 | joint before 78f8eede4933 | record table copied
+L1 pilot PASS -- joint 78f8eede4933cb42e362f067d3f4b17c3f9f7566 (6 min)
+L2 model_facts: FRESH  mod_sha1=78f8eede4933cb42e362f067d3f4b17c3f9f7566  generated=2026-11-19T08:59:56  head=0f8cc97
+L3 CHECK RC: PASS -- calibration fresh (model md5 c06795a3b221 = mod_sha1 78f8eede4933, 2026-11-19 09:04:00): YUP -0.0341918537385, NADD -0.000404187399555; terminal AU_Y_GAP -0.003954 %, AU_U_GAP -0.001 (34 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 5.618e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.044e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  23 /  40 banded scored ( 57.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 3 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 14 standing, 5 regained)
+L5   SIGN   eps_pQ_nm      dwelling_investment_pct        MCE   +0.4632 ->   -0.4584  (-0.9216)
+L5   SIGN   eps_wdr        dwelling_investment_pct        MCE   +0.0341 ->   -0.0341  (-0.0682)
+L5   MOVE   eps_pQ_nm      gdp_pct                        MCE   -0.1082 ->   -0.1270  (-0.0188)
+L5   MOVE   eps_pQ_nm      unemployment_gap_pp            MCE   +0.0745 ->   +0.0856  (+0.0111)
+L5   MOVE   eps_pQ_nm      unemployment_rate_pp           MCE   +0.0745 ->   +0.0856  (+0.0111)
+L5 CLASS DIFF3: 2 sign, 3 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 78f8eede4933 | 69 min
+BATTERY KEY 54bdf4b118e87f8974cb547620b9bb73ef5c9c76 (285 files; auspac/aux/battery_key.py; manifest auspac/ledger/DW2L1.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

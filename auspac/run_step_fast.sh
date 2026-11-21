@@ -30,7 +30,7 @@ M=$AUSPAC_MATLAB
 cd "$(dirname "$0")/.."
 # ⚠ KEEP THE MACHINE AWAKE (register §1.-505, 2026-09-21). This Mac's idle-sleep timer is ONE MINUTE (`pmset -g`: sleep 1). MEASURED: battery
 #   L111A logged 35 sleep events in 3 h and woke only when someone looked at it -- its '2.5 h PF phase' was mostly SUSPENSION (solver time 24 min),
-#   and a Tier 2 run lost 43 min the same way. caffeinate -dims (auspac_keepawake, RV0.4) holds the sleep assertions for exactly as long as THIS script lives.
+#   and a Tier 2 run lost 43 min the same way. caffeinate -ims (auspac_keepawake, RV0.4) holds the sleep assertions for exactly as long as THIS script lives.
 auspac_keepawake
 # ⚡ THE IDENTITY GATE (2026-10-07, lean-battery rule; auspac/BATTERY_TIERS.md §2; auspac/aux/battery_key.py). R97 says an identical
 #   model owes no battery, and IR4/IR6 each spent ~55 min on a byte-identical joint because nothing measured identity. The key hashes

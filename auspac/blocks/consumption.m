@@ -985,7 +985,11 @@ g8names   = {'au_c_dsr', 'au_c_dep', 'au_c_trwb'};
 % debt-service and deposit-income legs are IMPOSED 0. Production's loadings were impact values it marked insignificant; in this host's own frame on
 % AUSPAC's history both are unidentified and wrong-signed (debt service +0.004 per pp, t +1.0; deposits -0.002, t -0.2; ex-2020-21), as in the two
 % earlier reads, and no reference model carries either leg. The legs stay written in the host: remove a name from g8_imp0 to switch it back on.
-g8_imp0   = {'au_c_dsr', 'au_c_dep'};
+% ⭐ ROW TW0 (ruling R457, the principal 2026-11-19; research/model_build/programmes/close_out_2026-11-13/evidence/a3/hh/stage2/HH_SR_T0.txt): the
+% transfers leg is IMPOSED 0 as well. Its loading was the reference's wage-bill loading times an income ratio, never estimated; in this host's own
+% frame, ex-2020-21, the estimate is -0.022 (OLS t -2.9, Newey-West t -4.3) and the imposed +0.0309 is rejected (t -6.9): significant with the
+% opposite sign, so by row CF0's rule it is zero and disclosed.
+g8_imp0   = {'au_c_dsr', 'au_c_dep', 'au_c_trwb'};
 if g8_off
     if any(strcmpi(g8off_env, {'1','all','true'}))
         g8_zero = g8names;
@@ -1073,6 +1077,7 @@ else
         'STEP G2: a wired host cash-flow leg is EXACTLY zero -- the port did not land.');
     assert(all(cellfun(@(n) pval(n) == 0, g8_imp0)), 'ROW CF0: an imposed-zero cash-flow leg is not zero.');
     fprintf('ROW CF0: au_c_dsr and au_c_dep IMPOSED 0 (production %+.6g, %+.6g overridden; unidentified and wrong-signed on AUSPAC history)\n', port.au_c_dsr, port.au_c_dep);
+    fprintf('ROW TW0: au_c_trwb IMPOSED 0 (the ported %+.6g overridden; the host-frame estimate is significant with the opposite sign)\n', port.au_c_trwb);
     fprintf('STEP G2 host cash-flow legs LIVE: au_c_dsr %+.8g  au_c_dep %+.8g  au_c_trwb %+.8g\n', ...
             pval('au_c_dsr'), pval('au_c_dep'), pval('au_c_trwb'));
 end
@@ -1276,7 +1281,9 @@ fprintf(fid, 'HOST LEG, where neither Check J nor AUSPAC''s Check F looks.\n');
 g8prov = {'alpha_DSR/100', 'alpha_dep/100', 'alpha_c_wb*w_sav_T/w_sav_L'};
 for k = 1:numel(g8names)
     if ismember(g8names{k}, g8_imp0) && ~ismember(g8names{k}, g8_zero)   % ROW CF0
-        fprintf(fid, '  %-12s = %+.16g   <- IMPOSED 0 (ROW CF0): production %s = %+.6g overridden; unidentified and wrong-signed in this host''s frame on AUSPAC history\n', g8names{k}, pval(g8names{k}), g8prov{k}, port.(g8names{k}));
+        g8why = 'ROW CF0): production %s = %+.6g overridden; unidentified and wrong-signed in this host''s frame on AUSPAC history';
+        if strcmp(g8names{k}, 'au_c_trwb'), g8why = 'ROW TW0): production %s = %+.6g overridden; the host-frame estimate ex-2020-21 is -0.022 (t -2.9), the imposed value rejected (t -6.9)'; end
+        fprintf(fid, ['  %-12s = %+.16g   <- IMPOSED 0 (' g8why '\n'], g8names{k}, pval(g8names{k}), g8prov{k}, port.(g8names{k}));
         continue
     end
     fprintf(fid, '  %-12s = %+.16g   <- production %s%s\n', g8names{k}, pval(g8names{k}), ...

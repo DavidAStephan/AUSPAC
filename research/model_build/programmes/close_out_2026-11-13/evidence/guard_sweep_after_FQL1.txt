@@ -1,0 +1,48 @@
+check_belief_fidelity        CHECK B: PASS
+check_frozen_states          CHECK F: PASS
+check_coverage               CHECK C: PASS
+check_provenance             CHECK V: PASS
+check_claim_names            CHECK R: PASS
+check_auspac_claims          CHECK T: PASS
+check_cherrypick             CHECK S: PASS
+check_ledger_freshness       CHECK L: PASS
+check_auspac_structure       CHECK X: PASS (39 adjudicated EXPECTED)
+check_auspac_alignment       CHECK Y: PASS — no length-aligned artefact pairing found
+check_param_shadowing        CHECK D: PASS
+check_auspac_irf             [auspac-irf] Check U PASS.
+check_frozen_parity          [frozen-parity] Check W PASS.
+check_zero_lock              CHECK A: [32mGREEN[0m
+check_identity_histories     CHECK H: PASS
+check_workflow_status        CHECK O (workflow ledger): PASS -- 534/562 rows LANDED/RULED, 0 OPEN, 0 BLOCKED, 6 PARKED
+check_unit_bridges           CHECK BR: PASS
+check_provenance_table       CHECK PV-TAB (provenance table): PASS -- 835 parameters: ESTIMATED-AU 91 | PORTED 219 | PORTED-BY-VALUE (unverified) 61 | CALIBRATED 58 | LAUNCH/NORMALISATION 70 | MINTED 242 | TYPED/SWITCH 53 | UNCLASSIFIED 41; data-dependent 267 (audit control 109); UNCLASSIFIED pin 43
+check_host_roots             CHECK ROOTS (host roots): PASS -- 10 hosts against auspac/aux/host_roots_pin.txt
+check_paths_live             CHECK PATHS-LIVE: PASS -- 0 author-machine path literal(s) in live code (2 documented-default sites exempt)
+check_unread_params          CHECK UP: PASS -- 1 unread non-zero parameter(s), all pinned (0 OPEN); model ee2f442d6f41
+check_disclosure_numbers     CHECK DN: PASS -- 16 disclosure pointer(s) on 4 line(s) agree with the live class table (model ee2f442d6f41)
+check_register_header        CHECK RH: PASS -- the CURRENT STATE block names the live blob ee2f442d6f41
+check_rulings_index          CHECK RIDX (rulings index): PASS -- 447 of R3..R456 have an origin entry (pin 447); /Users/davidstephan/Documents/AUSPAC/research/RULINGS_INDEX.tsv
+check_known_limitations      CHECK KL (known limitations): PASS -- regenerates byte-identically
+check_dd_appendices          CHECK DD-APP (dd appendices B-D): PASS -- 450 equations in 15 blocks, 450 variables, 835 parameters (model ee2f442d6f41) regenerate byte-identically
+check_data_dictionary        CHECK DICT (data dictionary): PASS -- regenerates byte-identically
+check_readme_names           CHECK README-NAMES: PASS -- 150 backticked name(s) in the manual, 0 unknown
+check_dd_description         CHECK DD-DESC (model description): PASS -- regenerates byte-identically; every named endogenous, 450 equations and 835 parameters present
+check_paths                  CHECK PATHS (quoted paths exist): PASS -- 0 dead path(s) in the paper and the live markdown (0 allowed)
+check_minted_loadings        CHECK MJ: PASS (0 unexplained finding(s), 0 new zero, 0 un-zeroed)
+check_mce_form               CHECK MF (MCE form): PASS — on-disk form (Form-A) matches the declared form of record [S4 hybrid: PASS]
+check_pin_provenance         CHECK PP: PASS
+check_auspac_regime_table    CHECK TT (auspac regime table): PASS -- AUSPAC REGIME TABLE: PASS (regenerates byte-identically)
+check_paper_response_tables  CHECK S10T (paper response tables): PASS -- S10 14 rows and S11 10 rows regenerate byte-identically from the live class table
+check_paper_scoreboard       CHECK SB (paper scoreboard): PASS -- the S11 scoreboard regenerates from ISDL1.done, the newest landing record
+check_rdp_estimates_table    CHECK RDP-H (R89 estimates table): PASS (regenerates byte-identically) -- 5 rows
+check_scenario_tool          CHECK SCN (scenario tool): FAIL (10 finding(s))
+check_rebase_calibration     CHECK RC: PASS -- calibration fresh (model md5 49b193b9e5a7 = mod_sha1 ee2f442d6f41, 2026-11-19 14:47:59): YUP -0.0341437916469, NADD -0.000403983915746; terminal AU_Y_GAP -0.003952 %, AU_U_GAP -0.001370 pp
+check_io_account             CHECK IOA: PASS -- the market account closes to 9.1e-13 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+check_ca_account             CHECK CA: PASS -- NFA identity: levels 1.4e-14, deviations 2.1e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.04e-03 / 4.49e-02)
+check_relative_prices        CHECK RP: PASS -- 162 relative-price rows (54 arms x regimes x relp_dw/relp_g/relp_m); largest |dev@T| eps_tot_perm/R0/relp_m 9.403 %; eps_tot_perm/HY/relp_m 9.295 %; eps_tot_perm/MCE/relp_m 9.093 %
+check_sector_layer           CHECK SEC: PASS -- adding-up 5.400e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2864, a read); mining share +1.279 pp on a permanent terms-of-trade rise; leak farm Q1 other +0.1444 (pin +0.1436) (model md5 49b193b9e5a7 = mod_sha1 ee2f442d6f41)
+check_spiral_drift           CHECK SD (spiral drift): PASS
+check_frozen_reference       CHECK FZ: PASS -- 16 frozen files match the pin (frozen under §1.-732)
+----------------------------------------------------------------------------------------------------
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))   <- ALLOWED (row TX1 (register §1.-1175) , until 2026-11-28; S8 on the ten PHASE_* reports only (50 disclosure lines against 85 since FQL1, register §1.-1192): they are regenerated at a T3 phase close (BATTERY_TIERS.md §4), which the principal deferred to a settled model on 2026-11-14; the eight EXAMPLE_* landing reports are re-run at each landing (last on A3F4) and pass. Any other SCN finding is NOT covered: read the guard's own lines.)
+GUARD SWEEP: 44 PASS / 0 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT PASS   [2026-11-19 17:54]

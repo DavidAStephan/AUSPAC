@@ -6,7 +6,7 @@ REPO=/Users/davidstephan/Documents/AUSPAC; P=$REPO/research/model_build/programm
 cd $REPO
 run() {   # label, DEV_SET, DEV_PATCH (may be empty)
   pgrep -f MATLAB_R2026a > /dev/null && { echo "STOP: a MATLAB is running"; exit 1; }
-  DEV_SKIP_LR=1 DEV_SET="$2" DEV_PATCH="$3" caffeinate -dims zsh auspac/run_dev.sh $1 > $EV/tierD_$1.txt 2>&1
+  DEV_SKIP_LR=1 DEV_SET="$2" DEV_PATCH="$3" caffeinate -ims zsh auspac/run_dev.sh $1 > $EV/tierD_$1.txt 2>&1
   echo "[$(date '+%H:%M:%S')] $1 ($2 ${3:t}): $(grep 'R0 SCREEN DIFF' $EV/tierD_$1.txt)"
 }
 run F1a "au_alpha_bG_y=0" ""

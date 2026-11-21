@@ -19,7 +19,7 @@ done
 python3 $P/tools/apply_TR.py --root $WS "$@" > $EV/${L}_apply.txt 2>&1 || { say "STOP: apply failed"; tail -5 $EV/${L}_apply.txt; exit 1; }
 say "$(tail -1 $EV/${L}_apply.txt | cut -c1-220)"
 cd $WS; unset AUSPAC_ROOT; source auspac/aux/auspac_env.sh
-caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > $EV/${L}_pilot.log 2>&1
+caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > $EV/${L}_pilot.log 2>&1
 say "pilot: $(grep -E 'PILOT GATE|PILOT: ABORTED' $EV/${L}_pilot.log | tail -2 | tr '\n' ' ' | cut -c1-200)"
 grep -q "PILOT GATE: ALL PASS" $EV/${L}_pilot.log || { say "STOP: the workspace pilot did not pass"; grep -n "rror\|assert" $EV/${L}_pilot.log | tail -5 | cut -c1-300; exit 0; }
 grep -h "apply_review_rows ROW TR\|apply_review_rows ROW C\|auspac_baseline ROW TR" $EV/${L}_pilot.log | tail -4 | cut -c1-200
@@ -27,7 +27,7 @@ diff <(grep -v '^\s*//' $LIVE/auspac/model/consumption_joint.mod) <(grep -v '^\s
 NDV="AU_HH_COR,AU_YER,AU_HH_OCOR_L,AU_TR_H_REAL_GAP,AU_NFA_GDP,AU_INC_OUT_GAP,AU_TAU_G_GAP,AU_S_GAP,AU_PI_AU,AU_U_GAP"
 for g in on off; do
   if [ $g = on ]; then S=""; else S="au_trx_on=0,au_owd_on=0"; fi
-  ( cd $WS/auspac/model && env AUSPAC_ROOT=$WS ND_T=200 ND_VARS=$NDV ND_SET="$S" ND_OUT=$EV/${L}_noshock_$g.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); noshock_dump" > $EV/${L}_noshock_$g.log 2>&1 )
+  ( cd $WS/auspac/model && env AUSPAC_ROOT=$WS ND_T=200 ND_VARS=$NDV ND_SET="$S" ND_OUT=$EV/${L}_noshock_$g.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); noshock_dump" > $EV/${L}_noshock_$g.log 2>&1 )
 done
 say "no-shock path, gates on against off (one tree): $(python3 - <<PY
 a=[l.split() for l in open('$EV/${L}_noshock_on.txt') if l.strip() and not l.startswith('#')]; b=[l.split() for l in open('$EV/${L}_noshock_off.txt') if l.strip() and not l.startswith('#')]
@@ -42,16 +42,16 @@ print('; '.join(out))
 PY
 )"
 mkdir -p $EV/${L}_gsus
-( cd $WS/auspac/model && env AUSPAC_ROOT=$WS COMPARM_ONLY=fisc_1pct_sustained_endo COMPARM_REGIMES=R0 COMPARM_OUTDIR=$EV/${L}_gsus COMPARM_SUFFIX=ws caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); comparator_arms_probe_x" > $EV/${L}_gsus/run.log 2>&1 )
+( cd $WS/auspac/model && env AUSPAC_ROOT=$WS COMPARM_ONLY=fisc_1pct_sustained_endo COMPARM_REGIMES=R0 COMPARM_OUTDIR=$EV/${L}_gsus COMPARM_SUFFIX=ws caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); comparator_arms_probe_x" > $EV/${L}_gsus/run.log 2>&1 )
 say "control on this form: year-25 GDP $(python3 -c "
 import csv
 for r in csv.DictReader(open('$EV/${L}_gsus/auspac_ddform_ws.csv')):
     if r['h']=='99' and r['variable']=='gdp': print(r['value'])")"
 rm -f $EV/${L}_paths_R0_MCE.txt
 ( cd $WS/auspac/model && env PF_SETUP_CACHE=1 DEV_OUT=$EV/${L}_R0_MCE_panel.csv DEV_IMPULSES=$LIVE/auspac/probes/class_table_report.txt DEV_REGIMES=R0,MCE DEV_RT=200 DEV_MT=100 DEV_CERTS= \
-    DEV_PATHS=$EV/${L}_paths_R0_MCE.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('../probes'); dev_panel" > $EV/${L}_panel.log 2>&1 )
+    DEV_PATHS=$EV/${L}_paths_R0_MCE.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('../probes'); dev_panel" > $EV/${L}_panel.log 2>&1 )
 say "panel: $(grep -c 'DEV PANEL: DONE' $EV/${L}_panel.log) done"
 python3 $WS/auspac/aux/dev_panel_diff.py $WS/devcache/record_${REC}_R200_M100_R0MCE_all.csv $EV/${L}_R0_MCE_panel.csv > $EV/${L}_panel_diff.txt 2>&1; say "$(tail -1 $EV/${L}_panel_diff.txt)"
-caffeinate -dims zsh auspac/run_sector_probe.sh > $EV/${L}_sector_probe.log 2>&1
+caffeinate -ims zsh auspac/run_sector_probe.sh > $EV/${L}_sector_probe.log 2>&1
 say "$(python3 auspac/aux/check_sector_layer.py 2>&1 | tail -1 | cut -c1-220)"; say "$(python3 auspac/aux/check_io_account.py 2>&1 | tail -1 | cut -c1-220)"; say "$(python3 auspac/aux/check_ca_account.py 2>&1 | tail -1 | cut -c1-200)"
 say "WS TEST END ($L)"

@@ -20,7 +20,7 @@ t, k = re.subn(r'(?m)^(au_alpha_ph_r\s*=\s*)[^;]+;', lambda m: m.group(1) + v + 
 open(p, 'w', encoding='utf-8').write(t)
 PY
   say "loading $V on the live joint $(git -C $LIVE hash-object auspac/model/consumption_joint.mod | cut -c1-12): $(grep -n '^au_alpha_ph_r' $J | cut -c1-60)"
-  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
+  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
   say "forward walls (workspace, loading $V): $(grep -E 'WALL W1 |WALL W2 |WALL W3e|W3E-R WITNESS \(v2|^PF GATES' $EV/${L}_pf_gates_workspace.txt | tr '\n' '|' | cut -c1-420)"
   grep "PE_MCE_AU_PQ_NM  \|PE_MCE_AU_HH_COR  " $EV/${L}_pf_gates_workspace.txt | cut -c1-120
   say "W3e by host:"; grep -E "^    AU_[A-Z_]+ +ec [0-9.]+ rho1" $EV/${L}_pf_gates_workspace.txt | awk '{print "   ", $1, $4, $5, $6, $7, $NF}'

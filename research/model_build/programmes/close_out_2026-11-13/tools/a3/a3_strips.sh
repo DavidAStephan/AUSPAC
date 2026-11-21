@@ -8,7 +8,7 @@ ARMS=eps_c,eps_eff_bar,eps_eff_wdr,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_
 cd $LIVE
 one() {   # $1 = strip label, $2 = DEV_SET ('' = the null patch)
   pgrep -f 'MATLAB_R2026[a]' > /dev/null && { echo "STOP: a MATLAB is running"; exit 1; }
-  DEV_SET="$2" DEV_LR_ARMS=$ARMS caffeinate -dims zsh auspac/run_dev.sh ${TAG}S$1 > $L/${TAG}_strip_$1.log 2>&1
+  DEV_SET="$2" DEV_LR_ARMS=$ARMS caffeinate -ims zsh auspac/run_dev.sh ${TAG}S$1 > $L/${TAG}_strip_$1.log 2>&1
   cp $WS/auspac/probes/lr_neutrality_report.txt $L/${TAG}_strip_$1_lr.txt; cp $WS/auspac/probes/class_table_r0_screen.txt $L/${TAG}_strip_$1_ct.txt 2>/dev/null
   echo "[$(date '+%H:%M:%S')] strip $1 ($2): $(tail -1 $L/${TAG}_strip_$1.log | cut -c1-90) | $(sed -n 2p $L/${TAG}_strip_$1_lr.txt | cut -c1-80)"
 }

@@ -19,7 +19,7 @@ done
 : > $EV/${L}_apply.txt; for A in ${=OI_APPLY}; do python3 $P/tools/$A --root $WS >> $EV/${L}_apply.txt 2>&1 || { say "STOP: apply failed ($A)"; tail -5 $EV/${L}_apply.txt; exit 1; }; done
 say "$(tail -1 $EV/${L}_apply.txt | cut -c1-220)"
 cd $WS; unset AUSPAC_ROOT; source auspac/aux/auspac_env.sh
-caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > $EV/${L}_pilot.log 2>&1
+caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > $EV/${L}_pilot.log 2>&1
 say "pilot: $(grep -E 'PILOT GATE|PILOT: ABORTED' $EV/${L}_pilot.log | tail -2 | tr '\n' ' ' | cut -c1-200)"
 grep -q "PILOT GATE: ALL PASS" $EV/${L}_pilot.log || { say "STOP: the workspace pilot did not pass"; grep -n "rror\|assert" $EV/${L}_pilot.log | tail -5 | cut -c1-300; exit 0; }
 grep -h "apply_review_rows ROW \(RY\|DW\|IHR\)\|auspac_baseline ROW \(RY\|DW:\|IHR\)" $EV/${L}_pilot.log | tail -4 | cut -c1-200
@@ -27,7 +27,7 @@ diff <(grep -v '^\s*//' $LIVE/auspac/model/consumption_joint.mod) <(grep -v '^\s
 NDV="AU_HH_COR,AU_YER,AU_PROPN,AU_PROP_H_REAL_GAP,AU_OWN_N,AU_TR_H_REAL_GAP,AU_NFA_GDP,AU_INC_OUT_GAP,AU_TAU_G_GAP,AU_S_GAP,AU_PI_AU,AU_U_GAP"
 for g in on off; do
   if [ $g = on ]; then S=""; else S="$OI_GATES"; fi
-  ( cd $WS/auspac/model && env AUSPAC_ROOT=$WS ND_T=200 ND_VARS=$NDV ND_SET="$S" ND_OUT=$EV/${L}_noshock_$g.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); noshock_dump" > $EV/${L}_noshock_$g.log 2>&1 )
+  ( cd $WS/auspac/model && env AUSPAC_ROOT=$WS ND_T=200 ND_VARS=$NDV ND_SET="$S" ND_OUT=$EV/${L}_noshock_$g.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); noshock_dump" > $EV/${L}_noshock_$g.log 2>&1 )
 done
 say "no-shock path, gates on against off (one tree): $(python3 - <<PY
 a=[l.split() for l in open('$EV/${L}_noshock_on.txt') if l.strip() and not l.startswith('#')]; b=[l.split() for l in open('$EV/${L}_noshock_off.txt') if l.strip() and not l.startswith('#')]
@@ -42,23 +42,23 @@ print('; '.join(out))
 PY
 )"
 mkdir -p $EV/${L}_gsus
-( cd $WS/auspac/model && env AUSPAC_ROOT=$WS COMPARM_ONLY=fisc_1pct_sustained_endo COMPARM_REGIMES=R0 COMPARM_OUTDIR=$EV/${L}_gsus COMPARM_SUFFIX=ws caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); comparator_arms_probe_x" > $EV/${L}_gsus/run.log 2>&1 )
+( cd $WS/auspac/model && env AUSPAC_ROOT=$WS COMPARM_ONLY=fisc_1pct_sustained_endo COMPARM_REGIMES=R0 COMPARM_OUTDIR=$EV/${L}_gsus COMPARM_SUFFIX=ws caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); comparator_arms_probe_x" > $EV/${L}_gsus/run.log 2>&1 )
 say "control on this form: year-25 GDP $(python3 -c "
 import csv
 for r in csv.DictReader(open('$EV/${L}_gsus/auspac_ddform_ws.csv')):
     if r['h']=='99' and r['variable']=='gdp': print(r['value'])")"
 rm -f $EV/${L}_paths_R0_MCE.txt
 ( cd $WS/auspac/model && env PF_SETUP_CACHE=1 DEV_OUT=$EV/${L}_R0_MCE_panel.csv DEV_IMPULSES=$LIVE/auspac/probes/class_table_report.txt DEV_REGIMES=R0,MCE DEV_RT=200 DEV_MT=100 DEV_CERTS= \
-    DEV_PATHS=$EV/${L}_paths_R0_MCE.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('../probes'); dev_panel" > $EV/${L}_panel.log 2>&1 )
+    DEV_PATHS=$EV/${L}_paths_R0_MCE.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('../probes'); dev_panel" > $EV/${L}_panel.log 2>&1 )
 say "panel: $(grep -c 'DEV PANEL: DONE' $EV/${L}_panel.log) done"
 python3 $WS/auspac/aux/dev_panel_diff.py $WS/devcache/record_${REC}_R200_M100_R0MCE_all.csv $EV/${L}_R0_MCE_panel.csv > $EV/${L}_panel_diff.txt 2>&1; say "$(tail -1 $EV/${L}_panel_diff.txt)"
-caffeinate -dims zsh auspac/run_sector_probe.sh > $EV/${L}_sector_probe.log 2>&1
+caffeinate -ims zsh auspac/run_sector_probe.sh > $EV/${L}_sector_probe.log 2>&1
 say "$(python3 auspac/aux/check_sector_layer.py 2>&1 | tail -1 | cut -c1-220)"; say "$(python3 auspac/aux/check_io_account.py 2>&1 | tail -1 | cut -c1-220)"; say "$(python3 auspac/aux/check_ca_account.py 2>&1 | tail -1 | cut -c1-200)"
 V="AU_REV_RES_GAP,AU_OWN_N,AU_TR_H_REAL_GAP,AU_PROP_H_REAL_GAP,AU_YH_DIS_REP,AU_NFA_GDP,log:AU_VN_M,log:AU_GOS_M,log:AU_PROPN,log:AU_HH_COR,log:AU_YER,AU_DWH_REAL,AU_YH_INC_AGG,AU_S_H_GAP,log:AU_VN_DW"
-( cd $WS/auspac/model && env AUSPAC_ROOT=$WS IV_TAG=$L IV_T=120 IV_Q="1 4 8 20 40 80 120" IV_EXO="res_AU_PCOM_BAR:0.1,res_AU_PCOM_STEP:0.1" IV_VARS="$V" IV_OUT=$EV/${L}_pcom_arm.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); addpath('$P/tools'); irf_vars" > $EV/${L}_pcom_arm.log 2>&1 )
+( cd $WS/auspac/model && env AUSPAC_ROOT=$WS IV_TAG=$L IV_T=120 IV_Q="1 4 8 20 40 80 120" IV_EXO="res_AU_PCOM_BAR:0.1,res_AU_PCOM_STEP:0.1" IV_VARS="$V" IV_OUT=$EV/${L}_pcom_arm.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); addpath('$P/tools'); irf_vars" > $EV/${L}_pcom_arm.log 2>&1 )
 say "permanent commodity arm (+10 %, R0): consumption $(grep 'AU_HH_COR' $EV/${L}_pcom_arm.txt | cut -c27-110)"
 if [ "${OI_PFG:-0}" = 1 ]; then
-  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
+  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
   say "forward walls (workspace): $(grep -E 'WALL W1 |WALL W2 |WALL W3e|W3E-R WITNESS \(v2|^PF GATES' $EV/${L}_pf_gates_workspace.txt | tr '\n' '|' | cut -c1-420)"
   say "W3e by host (EVERY host; the ruling opens the price host only):"; grep -E "^    AU_[A-Z_]+ +ec [0-9.]+ rho1" $EV/${L}_pf_gates_workspace.txt | awk '{print "   ", $1, $4, $5, $6, $7, $NF}'
 fi

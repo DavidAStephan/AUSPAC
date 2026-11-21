@@ -16,15 +16,15 @@ done
 python3 $P/tools/apply_AU2.py --root $WS ${AU2_ROWS:+--rows $AU2_ROWS} > $EV/ws_apply_AU2.txt 2>&1 || { say "STOP: apply failed"; tail -5 $EV/ws_apply_AU2.txt; exit 1; }
 say "applied: $(grep -c -i 'applied\|edit' $EV/ws_apply_AU2.txt) lines"
 cd $WS; unset AUSPAC_ROOT; source auspac/aux/auspac_env.sh
-caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > $EV/ws_pilot_AU2.log 2>&1
+caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/run_pilot.m')" > $EV/ws_pilot_AU2.log 2>&1
 say "pilot: $(grep -E 'PILOT GATE|PILOT: ABORTED' $EV/ws_pilot_AU2.log | tail -2 | tr '\n' ' ' | cut -c1-200)"
 grep -q "PILOT GATE: ALL PASS" $EV/ws_pilot_AU2.log || { say "STOP: the workspace pilot did not pass"; exit 0; }
 diff <(grep -v '^\s*//' $LIVE/auspac/model/consumption_joint.mod) <(grep -v '^\s*//' $WS/auspac/model/consumption_joint.mod) > $EV/ws_joint_diff_AU2.txt; say "joint diff: $(grep -c '^[<>]' $EV/ws_joint_diff_AU2.txt) changed lines"
 rm -f $EV/paths_R0_MCE_AU2_landing_form.txt
 ( cd $WS/auspac/model && env PF_SETUP_CACHE=1 DEV_OUT=$EV/AU2_landing_form_R0_MCE_panel.csv DEV_IMPULSES=$LIVE/auspac/probes/class_table_report.txt DEV_REGIMES=R0,MCE DEV_RT=200 DEV_MT=100 DEV_CERTS= \
-    DEV_PATHS=$EV/paths_R0_MCE_AU2_landing_form.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('../probes'); dev_panel" > $EV/ws_panel_AU2.log 2>&1 )
+    DEV_PATHS=$EV/paths_R0_MCE_AU2_landing_form.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('../probes'); dev_panel" > $EV/ws_panel_AU2.log 2>&1 )
 say "panel: $(grep -c 'DEV PANEL: DONE' $EV/ws_panel_AU2.log) done"
 python3 $WS/auspac/aux/dev_panel_diff.py $WS/devcache/record_634281e35e8f_R200_M100_R0MCE_all.csv $EV/AU2_landing_form_R0_MCE_panel.csv > $EV/AU2_landing_form_panel_diff.txt 2>&1; say "$(tail -1 $EV/AU2_landing_form_panel_diff.txt)"
-caffeinate -dims zsh auspac/run_sector_probe.sh > $EV/ws_sector_probe_AU2.log 2>&1
+caffeinate -ims zsh auspac/run_sector_probe.sh > $EV/ws_sector_probe_AU2.log 2>&1
 say "$(python3 auspac/aux/check_sector_layer.py 2>&1 | tail -1 | cut -c1-220)"; say "$(python3 auspac/aux/check_io_account.py 2>&1 | tail -1 | cut -c1-220)"; say "$(python3 auspac/aux/check_ca_account.py 2>&1 | tail -1 | cut -c1-200)"
 say "WS TEST END"

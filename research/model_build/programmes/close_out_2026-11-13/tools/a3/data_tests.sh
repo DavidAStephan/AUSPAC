@@ -10,9 +10,9 @@ ALL=(fiscal_ig_t0 inv_stock_t0 cl_hours_rw_t0 cl_consumption_t0 pr_import_deflat
 for n in $ALL; do
   if [ $n = cl_consumption_t0 ]; then   # wants CWD = the dev workspace's auspac/model on the RECORD joint
     rsync -a --delete --exclude '*.log' --exclude 'ledger/' --exclude 'scenario/out/' $REPO/auspac/ $WS/auspac/
-    ( cd $WS/auspac/model && caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); addpath('$T'); $n" > $E/$n.log 2>&1 )
+    ( cd $WS/auspac/model && caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); addpath('$T'); $n" > $E/$n.log 2>&1 )
   else
-    ( cd auspac/blocks && caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$T'); $n" > $E/$n.log 2>&1 )
+    ( cd auspac/blocks && caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$T'); $n" > $E/$n.log 2>&1 )
   fi
   echo "[$(date '+%H:%M:%S')] $n: $(grep -v '^$' $E/$n.log | grep -v 'Abnormal\|MATLAB is exiting\|^ *$' | tail -1 | cut -c1-200)"
 done

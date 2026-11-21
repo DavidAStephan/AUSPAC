@@ -1,0 +1,640 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{ragged2e}
+\usepackage{tcolorbox}
+
+% ---------------------------------------------------------------- look
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{rule}{HTML}{B8C4D0}
+\definecolor{boxbg}{HTML}{F2F5F9}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.8ex}{0.8ex}
+
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.25em,topsep=0.3em,parsep=0.15em}
+\setlist[itemize]{label=\textcolor{accent}{\textbullet},leftmargin=1.4em}
+\setlist[itemize,2]{label=\textcolor{accent}{--},leftmargin=1.4em}
+\setlist[enumerate]{leftmargin=1.6em}
+
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}FR-BDF and the ECB's PAC models: a primer}
+\fancyhead[R]{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\color{gray}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newtcolorbox{keybox}{colback=boxbg,colframe=rule,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt}
+
+\newcommand{\pp}{\,pp}
+\newcommand{\Dy}{\Delta y}
+
+\hypersetup{pdftitle={FR-BDF and the ECB's PAC models: a primer},pdfauthor={David Stephan}}
+
+% ================================================================= document
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{accent} FR-BDF and the ECB's PAC models: a primer\par}
+\vspace{0.6em}
+{\large A guide to FR-BDF, ECB-BASE, ECB-MC and ECB-(RE)BASE\par}
+\vspace{0.8em}
+{\normalsize David Stephan \quad\textperiodcentered\quad 19 November 2026\par}
+\end{center}
+\vspace{0.4em}
+{\color{rule}\hrule}
+\vspace{0.6em}
+
+\begin{keybox}
+\textbf{In one paragraph.} The Banque de France's FR-BDF and the ECB's ECB-BASE and ECB-MC are semi-structural
+models in the tradition of the Federal Reserve's FRB/US. Each behavioural equation is the decision rule of an agent
+who wants to reach a theory-based target but pays a polynomial adjustment cost (PAC) for moving fast. Expectations of
+future target changes enter that rule directly. By default they come from small VARs; model-consistent and hybrid
+expectations are options. This note sets out the method, the expectations, each model, the main blocks, what the
+models are used for, and a reading order with page references. Page numbers are the printed ones in each paper.
+\end{keybox}
+
+{\setcounter{tocdepth}{1}\tableofcontents}
+\vspace{0.5em}
+
+% ----------------------------------------------------------------- 1
+\section{What these models are}
+
+FR-BDF (Banque de France) and ECB-BASE and ECB-MC (European Central Bank) are semi-structural models. Central banks
+use them for their projections and for policy scenarios, and all three descend from the Federal Reserve's FRB/US
+model. ECB-(RE)BASE is not a separate production model: it is ECB-BASE solved with model-consistent expectations.
+
+\begin{itemize}
+  \item \textbf{What they are for.} Conditional forecasts in the Eurosystem's projection exercises (BMPE),
+        counterfactual scenarios and policy simulations (FR-BDF 2019 p.~4; ECB-BASE p.~6; ECB-MC pp.~2, 5).
+  \item \textbf{Where they sit.} ``Halfway between the fully micro-founded DSGEs \ldots\ and the traditional
+        semi-structural models'' (FR-BDF 2019 p.~5). Theory sets each equation's long-run target; the short-run
+        dynamics are estimated to fit the data. ECB-BASE calls itself less stringent than a DSGE model (p.~6).
+  \item \textbf{What makes them one family.}
+  \begin{enumerate}
+    \item Every main behavioural equation is a PAC rule: error correction toward a target, plus expected changes in
+          that target (Section~\ref{sec:pac}).
+    \item By default, expectations come from small VARs, so the models simulate quickly and forecast well.
+          Model-consistent expectations are an option.
+    \item A balanced growth path, driven by technology and demography, pins down the long run.
+  \end{enumerate}
+  \item \textbf{Size.} FR-BDF has ``around 400 equations in total'' (2019 p.~4). The ECB papers give no count.
+  \item \textbf{Predecessors they replaced.} FR-BDF replaced Mascotte at the Banque de France; ECB-MC replaced the
+        New Multi-Country Model (NMCM) at the ECB (FR-BDF 2019 p.~4; ECB-MC p.~7).
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+{\textbf{Table 1.} The four models and their papers}\par\vspace{0.5em}
+\begin{tabularx}{\textwidth}{@{}L{2.75cm}L{2.3cm}YL{4.3cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Institution} & \textbf{Economy} & \textbf{Key paper}\\
+\midrule
+FR-BDF & Banque de France & France, inside the euro area; euro-area policy rate and exchange rate exogenous &
+  Lemoine et al.\ (2019), BdF WP 736; re-estimated in Dubois et al.\ (2026), BdF WP 1044\\
+ECB-BASE & ECB & Euro area as a whole & Angelini et al.\ (2019), ECB WP 2315\\
+ECB-MC & ECB & Germany, France, Italy, Spain and the Netherlands, each a block with ECB-BASE's structure &
+  Angelini et al.\ (2025), ECB WP 3119\\
+ECB-(RE)BASE & ECB & ECB-BASE with model-consistent and hybrid expectations & Adjemian et al.\ (2024), ECB WP 2965\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------- 2
+\section{The PAC equation}\label{sec:pac}
+
+Every behavioural equation in these models is the decision rule of an agent who wants to stay close to a target but
+pays a cost for moving fast. The rule has three parts: a pull toward the target, the agent's own momentum, and the
+expected path of the target itself. The notation follows ECB-(RE)BASE (Adjemian et al.\ 2024, \S2.3, pp.~13--15),
+which sets it out most compactly.
+
+\subsection{The agent's problem}
+
+The agent chooses $y$ (consumption, investment, employment, a price) to minimise a discounted loss. The loss counts
+squared distance from the target $y^*$ and squared changes of $y$ up to order $m$: the ``polynomial'' in polynomial
+adjustment costs (ECB-(RE)BASE eq.~22, p.~13).
+\begin{equation}
+  \Theta_t \;=\; E_{t-1} \sum_{i \ge 0} \beta^{i}
+  \Big[ \big(y_{t+i} - y^{*}_{t+i}\big)^{2} \;+\; \sum_{k=1}^{m} b_k \big( (1-L)^{k} y_{t+i} \big)^{2} \Big]
+  \label{eq:loss}
+\end{equation}
+The target $y^*$ is where the agent would be with no adjustment cost. It comes from theory and is usually a
+cointegrating relation: for consumption, permanent income and wealth; for business investment, a capital stock set by
+output and the user cost of capital.
+
+\subsection{The decision rule}
+
+Solving the problem gives an error-correction equation with an extra forward term (ECB-(RE)BASE eq.~23, p.~14).
+\begin{equation}
+  \Delta y_t \;=\; a_0 \big(y^{*}_{t-1} - y_{t-1}\big)
+  \;+\; \sum_{k=1}^{m-1} a_k\, \Delta y_{t-k}
+  \;+\; E_{t-1} \sum_{j \ge 0} d_j\, \Delta y^{*}_{t+j}
+  \label{eq:rule}
+\end{equation}
+\begin{itemize}
+  \item \textbf{Error correction, $a_0$.} Closes a share of last quarter's gap to the target each quarter.
+  \item \textbf{Own lags, $a_1$ to $a_{m-1}$.} Momentum: an agent that was moving keeps moving. The order $m$ sets
+        how many lags appear; FR-BDF finds $m=2$ ``particularly common'' (2019 p.~25), and ECB-BASE chooses $m$ so the
+        residuals are not serially correlated (p.~60).
+  \item \textbf{Expected target changes, the $d_j$.} If the target is expected to rise, the agent starts moving now,
+        before the gap opens. The weights $d_j$ are not free: they are fixed by $\beta$ and the $a_k$, so estimating
+        the speeds also pins how strongly the agent looks ahead. FR-BDF sets $\beta = 0.98$ in most blocks, following
+        FRB/US, and about $0.95$ for consumption (2019 pp.~29--30, 55).
+\end{itemize}
+Expectations are dated $t-1$, not $t$, so every right-hand term shares one information set (ECB-(RE)BASE fn.~8,
+p.~13).
+
+\subsection{Making the expectation term computable}
+
+Call the forward sum $Z_t$. The models compute it in one of two ways.
+
+\textbf{VAR-based.} A small auxiliary VAR, written in companion form $x_t = H x_{t-1}$, forecasts the target. The
+sum then collapses to a fixed linear combination of last quarter's VAR state (ECB-(RE)BASE eqs.~24--26, p.~14):
+\begin{equation}
+  Z_t \;=\; E_{t-1} \sum_{j \ge 0} d_j\, \Delta y^{*}_{t+j} \;=\; h' x_{t-1}
+  \label{eq:zvar}
+\end{equation}
+The vector $h$ is a nonlinear function of $H$, $\beta$ and the $a_k$. The equation looks backward-looking, but its
+$h$ coefficients come from the agent's problem.
+
+\textbf{Model-consistent (MCE).} The infinite sum is rewritten as a finite recursion in leads of $Z$ and of the
+target's growth (ECB-(RE)BASE eq.~27, p.~15), and the whole model is solved by perfect foresight. ECB-(RE)BASE keeps
+the speeds estimated under VAR expectations when it switches to MCE (p.~15).
+
+\subsection{Growth neutrality}
+
+When the target grows at rate $g$, the decision rule on its own settles with a standing gap between $y$ and $y^*$.
+ECB-BASE writes the steady state out (Angelini et al.\ 2019, eq.~A.7, p.~61):
+\begin{equation}
+  a_0 \big(y^{*} - y\big) \;=\; \Big[\, 1 - \sum_k a_k - \sum_k d_k \Big]\, g
+  \label{eq:gn}
+\end{equation}
+The gap is zero only if the coefficients sum to one or growth is zero. ECB-BASE rejects both assumptions. Instead it
+adds the bracket times expected long-run growth, $g_t$, as an extra term in the equation, so $y$ grows with its
+target and no gap remains (eqs.~A.8--A.9, pp.~61--62). For consumption, $g_t$ is the smoothed growth of potential
+output (fn.~45). FR-BDF uses the same correction (2019 eqs.~8--9, pp.~25--26). In Dynare it is an option of the PAC
+model declaration (ECB-(RE)BASE p.~16).
+
+\subsection{Estimation and code}
+
+\begin{itemize}
+  \item Estimation is always under VAR expectations. FR-BDF and ECB-BASE use FRB/US's iterative OLS: guess the
+        speeds, build the expectation term, re-estimate, repeat until the coefficients converge (FR-BDF 2019 pp.~14,
+        29; ECB-BASE pp.~60--61). ECB-MC and ECB-(RE)BASE prefer non-linear least squares (ECB-MC pp.~14--15;
+        ECB-(RE)BASE p.~16).
+  \item Dynare has native PAC support: \texttt{var\_model} or \texttt{trend\_component\_model} declares the auxiliary
+        model, \texttt{pac\_model} declares the equation, and \texttt{pac\_expectation} stands in for $Z$. Linked to
+        an auxiliary model it gives the VAR form; unlinked, the MCE form (ECB-(RE)BASE pp.~15--16).
+\end{itemize}
+
+\subsection{A worked example: consumption after news of higher future income}
+
+Take consumption, with the target set by permanent income. Suppose households learn that income will rise from next
+year.
+\begin{itemize}
+  \item \textbf{Error-correction term.} Today's target has not moved yet, so this term does nothing at first.
+  \item \textbf{Expectation term.} It sees the coming rise in the target, so consumption starts climbing now.
+  \item \textbf{Own lags.} Momentum then carries the rise forward.
+  \item \textbf{After the rise lands.} The error-correction term pulls consumption onto the new target.
+\end{itemize}
+How early and how far consumption moves before the rise depends on how far ahead the expectation term sees. A VAR
+sees only what its few variables forecast; under MCE agents see the whole announced path.
+
+% ----------------------------------------------------------------- 3
+\section{Expectations}\label{sec:exp}
+
+Each model can run with three kinds of expectations: VAR-based (the default, used for forecasting), fully
+model-consistent, or a hybrid of the two. The coefficients are always estimated under VAR expectations and kept
+unchanged in the other settings (FR-BDF 2019 p.~30; ECB-(RE)BASE p.~15).
+
+\subsection{VAR-based expectations: what is in each VAR}
+
+Agents forecast with a small VAR they hold in their heads, so expectations are a fixed linear function of last
+quarter's data.
+\begin{itemize}
+  \item \textbf{FR-BDF: E-SAT}, the ``Expectation SATellite'' (2019 pp.~16--21). Eight equations in the spirit of
+        Rudebusch--Svensson:
+  \begin{itemize}
+    \item French and euro-area IS curves and Phillips curves;
+    \item an inertial euro-area Taylor rule;
+    \item three slowly moving anchors, for the interest rate, French inflation and euro-area inflation.
+  \end{itemize}
+  It is estimated by Bayesian methods on 1999Q1--2017Q4. Each target gets an auxiliary equation added on top of this
+  core. Agents use it to forecast 11 variables, from the targets of the PAC equations to permanent income and the
+  short rates (p.~15, fn.~8).
+  \item \textbf{ECB-BASE: the Base VAR} (pp.~64--65): inflation, the interest rate and the output gap. Inflation and
+        the rate drift toward long-term attractors taken from Consensus forecasts and interest-rate swaps; the output
+        gap goes to zero. Each equation's ``Final VAR'' adds its own target and that target's long-run growth.
+  \item \textbf{ECB-MC} (pp.~14, 17--18, 55--58): one VAR per PAC equation. Its core is the euro-area policy rate plus
+        GDP deflators and output gaps for the euro area and the country. Country variables do not feed back on
+        euro-area ones. Estimated by Bayesian SUR on 1996Q1--2018Q4, with ECB-BASE's Base VAR as the prior.
+  \item \textbf{The caveat.} In the published ECB-BASE, only the wage, price and output-gap block (WAPRO) uses
+        model-consistent expectations; everything else uses the VARs (p.~11). VAR agents can make persistent errors
+        after a permanent policy change because they see only what their VAR sees (ECB-(RE)BASE p.~15).
+\end{itemize}
+
+\subsection{Model-consistent and hybrid settings}
+
+Under model-consistent expectations (MCE) the expected sums become forward recursions and the model is solved by
+perfect foresight. Hybrid settings make only some agents forward-looking. ECB-(RE)BASE defines four settings
+(Table~1, p.~17).
+
+\begin{table}[!htbp]
+\centering
+{\textbf{Table 2.} Expectation settings in ECB-(RE)BASE}\par\vspace{0.5em}
+\begin{tabularx}{\textwidth}{@{}L{4.4cm}YL{2.4cm}@{}}
+\toprule
+\textbf{Setting} & \textbf{Forward-looking (MCE) blocks} & \textbf{Everyone else}\\
+\midrule
+VAR-based & none & VAR\\
+Financial and UIP MCE (ECB-(RE)BASE's reference case) & exchange rate (UIP), long-term rates, equity prices & VAR\\
+Hybrid MCE & the financial blocks plus wages and the core price deflator & VAR\\
+Full MCE & all of the above plus permanent income, consumption, business and residential investment, employment,
+  property income, house prices & none\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+FR-BDF's hybrid is the second row: financial variables forward-looking, all other agents on E-SAT (2019
+Table~6.2.1, p.~119).
+
+\subsection{What the choice does to the dynamics}
+
+The direction depends on whether the shock is a surprise or announced. Forward-looking financial markets reprice
+faster; forward-looking households and firms smooth through a surprise.
+\begin{itemize}
+  \item \textbf{A surprise rate change.} Full MCE gives a smaller output response than VAR-based expectations.
+  \begin{itemize}
+    \item FR-BDF 2019, 100\,bp cut, peak GDP effect (text, p.~6): VAR-based about 0.2\,\%, hybrid about 0.3\,\%, full
+          MCE about 0.1\,\%. Figure~6.2.2 (p.~119) appears to put the MCE peak nearer 0.19\,\%, so check the PDF
+          before quoting this number.
+    \item ECB-(RE)BASE concludes MCE ``does not amplify'' unanticipated standard monetary shocks (p.~20). It gives
+          three reasons: consumption is not an Euler equation, rule-of-thumb consumers limit wealth effects, and the
+          VAR model already adjusts for income risk.
+  \end{itemize}
+  \item \textbf{An announced path.} Here MCE gives larger effects, because agents act on the whole announced path at
+        once. FR-BDF's 2026 update simulates the 2022--25 euro-area tightening (Table~6.4.1, p.~119): the GDP level
+        troughs at $-1.9$\,\% with VAR-based expectations, $-3.3$\,\% hybrid and $-3.5$\,\% full MCE.
+  \item \textbf{No forward-guidance puzzle.} In both FR-BDF (2019 p.~7) and ECB-(RE)BASE (p.~21), announced cuts
+        further out do not produce implausibly large effects. FR-BDF attributes this to heavy discounting in
+        consumption.
+  \item \textbf{No single direction.} ECB-(RE)BASE: dampening comes from agents ``looking through'' a shock,
+        amplification from front-loaded price and wage setting. Hybrid is ``not necessarily the `middle way' ''
+        (p.~31).
+\end{itemize}
+
+% ----------------------------------------------------------------- 4
+\section{The four models one by one}
+
+The four share the PAC-plus-VAR machinery. What differs is coverage (one country, the euro area, or five countries)
+and what each adds to the shared structure.
+
+\subsection{FR-BDF (Banque de France)}
+\begin{itemize}
+  \item \textbf{Scope.} France as a small open economy inside the euro area. The policy rate and the exchange rate are
+        exogenous in projections, because the Eurosystem sets the assumptions (2019 p.~ii). Its Taylor rule is
+        E-SAT's, reducing to an AR(1) when euro-area variables are held fixed (p.~84).
+  \item \textbf{What it added over Mascotte.} Richer financial channels, an explicit role for expectations, and a
+        supply block with a balanced growth path (p.~ii).
+  \item \textbf{Distinctive features.}
+  \begin{itemize}
+    \item A CES production function ($\sigma = 0.53$), calibrated so the model is consistent with the estimated
+          targets (Table~4.3.2, p.~39).
+    \item A cost of capital built from bank, bond and equity rates (p.~12).
+    \item A fiscal rule that moves social transfers to stabilise the government's net asset ratio (pp.~12--13).
+  \end{itemize}
+  \item \textbf{The 2026 re-estimation} (Dubois et al., WP 1044).
+  \begin{itemize}
+    \item National accounts on base 2020, full re-estimation with COVID dummies, and the code moved from TROLL to
+          Dynare (pp.~4--5).
+    \item A new credit block: a household debt-service ratio and corporate leverage that drives spreads, a financial
+          accelerator (pp.~9--10).
+    \item Gas in the energy price, and a hand-to-mouth consumption channel through wages and transfers.
+    \item A steeper price Phillips curve and a flatter wage Phillips curve.
+    \item ``Staggered'' expectations, which absorb news a quarter at a time (pp.~115--117).
+  \end{itemize}
+\end{itemize}
+
+\subsection{ECB-BASE (euro area)}
+\begin{itemize}
+  \item \textbf{Scope.} The euro area as one economy. It is the blueprint for ECB-MC, estimated on 1995Q1--2016Q4
+        (p.~6).
+  \item \textbf{Inspiration.} FRB/US and the Bank of Canada's LENS model (p.~6).
+  \item \textbf{Distinctive features.}
+  \begin{itemize}
+    \item A detailed financial sector: a term structure with a term premium and six lending rates, each a mix of short
+          and long rates plus a risk spread that moves with the expected output gap (pp.~37--39).
+    \item WAPRO, a two-country wage, price and output-gap block in Gal\'{\i}--Smets--Wouters style, estimated by
+          Bayesian methods; it is the only model-consistent part (pp.~32--34).
+    \item Rule-of-thumb consumers, a share of 0.361 (Table~D.1).
+  \end{itemize}
+  \item \textbf{Forecasting record.} On 2004--2017 it beats a na\"ive forecast and is competitive with a Bayesian VAR
+        at 12 quarters (p.~52).
+\end{itemize}
+
+\subsection{ECB-MC (five countries)}
+\begin{itemize}
+  \item \textbf{Scope.} Germany, France, Italy, Spain and the Netherlands, more than 80\,\% of euro-area GDP (p.~1).
+        The country blocks share ECB-BASE's structure and differ mainly in their estimated parameters (pp.~5, 68).
+  \item \textbf{New relative to ECB-BASE} (p.~16).
+  \begin{itemize}
+    \item Trade split into intra- and extra-euro-area flows.
+    \item Country risk premia that depend on the expected output gap and the fiscal position.
+    \item An expectations VAR that combines national and euro-area variables.
+  \end{itemize}
+  \item \textbf{Two versions} (pp.~8, 15).
+  \begin{itemize}
+    \item The single-country ``forecasting'' version holds monetary policy, the exchange rate and fiscal policy fixed,
+          with no spillovers between countries. Every result in the paper uses it.
+    \item A linked version solves all five countries with a common policy rule and a trade matrix; it is promised in a
+          later paper.
+  \end{itemize}
+  \item \textbf{For a learner.} Appendix~E prints the whole German block in code (pp.~68--80) and Appendix~F names
+        every variable (pp.~81--100); see Section~\ref{sec:read}.
+\end{itemize}
+
+\subsection{ECB-(RE)BASE (expectations variants)}
+\begin{itemize}
+  \item \textbf{What it is.} ECB-BASE with its parameters unchanged, re-solved under the four expectation settings of
+        Section~\ref{sec:exp} (p.~4). It is a teaching exposition: an empirical validation under the new expectations
+        is left for future work.
+  \item \textbf{Forward-looking financial markets.} A 10-year bond priced as a declining-coupon console, equities as
+        discounted dividends, and an exchange rate set by uncovered interest parity (pp.~6--9).
+  \item \textbf{What it shows.} How to write each block in Dynare's PAC tools (pp.~15--16), and scenario re-runs of
+        2020--24 (the pandemic, the inflation surge) under each setting (pp.~27--31).
+\end{itemize}
+
+% ----------------------------------------------------------------- 5
+\section{The main blocks}
+
+The expenditure and labour-demand blocks are PAC equations toward theory-based targets. Trade and most deflators use
+simpler error-correction equations, and wages and prices use New Keynesian Phillips curves. ECB-MC's country blocks
+follow ECB-BASE, so the two ECB models share a column; ECB-MC's differences are marked.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{2.4cm}YY@{}}
+\caption*{\normalsize\textbf{Table 3.} The main blocks compared}\\[0.3em]
+\toprule
+\textbf{Block} & \textbf{FR-BDF (2019, with 2026 changes)} & \textbf{ECB-BASE and ECB-MC}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Block} & \textbf{FR-BDF (2019, with 2026 changes)} & \textbf{ECB-BASE and ECB-MC}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Supply and potential output & CES production function, $\sigma = 0.53$, labour-augmenting progress; trend growth
+  1.05\,\% a year in 2019, 0.87\,\% in 2026 (2019 pp.~31--41; 2026 p.~21) & Cobb--Douglas; potential from trend hours,
+  participation, working-age population and the NAIRU (BASE pp.~29--30; MC eq.~33, p.~43)\\
+Consumption & PAC, first order; target = expected household income plus a real-rate term; a hand-to-mouth term;
+  wealth not significant (2019 pp.~54--55) & PAC; target = weighted permanent labour, transfer and property income plus
+  wealth, weights summing to one; rule-of-thumb consumers, 0.361 of households in BASE, 0.01--0.24 by country in MC
+  (BASE p.~15, Table~D.1; MC pp.~34--35, Table~1)\\
+Business investment & PAC, second order; target from output and the user cost of capital (cost of capital plus
+  depreciation less expected inflation) (2019 pp.~61--62) & PAC; Jorgenson user cost; target = (growth +
+  depreciation) $\times$ desired capital, desired capital = capital share $\times$ output / user cost; a cash-flow
+  term (BASE pp.~17--19; MC p.~36)\\
+Housing & Investment target on permanent income, the household user cost and the price of existing relative to new
+  housing (2019 p.~11) & Residential investment PAC on output, user cost and relative house prices; house prices a PAC
+  on inverted housing demand (BASE pp.~20, 43--44; MC pp.~37, 53)\\
+Trade & Error correction (not PAC) on the real exchange rate and import-weighted or world demand (2019 p.~11) &
+  Goldstein--Khan error correction; MC splits intra- and extra-euro-area flows (BASE pp.~24--26; MC pp.~38--40)\\
+Labour & Employment PAC, fourth order, plus an Okun term; New Keynesian wage Phillips curve on the expected
+  unemployment gap (2019 pp.~45--53) & Employees PAC; self-employment, participation and unemployment modelled
+  separately (BASE p.~31; MC pp.~43--44)\\
+Prices & Value-added price PAC toward the factor-price frontier, with an output-gap term; other deflators error
+  correction (2019 pp.~11, 42) & WAPRO New Keynesian price and wage Phillips curves with a slow inflation anchor;
+  demand deflators and the consumer price index (HICP) error-correct to domestic and import prices (BASE pp.~32--35;
+  MC pp.~44--48)\\
+Financial & 10-year rate = expected short rates + term premium; UIP for the euro; firms' cost of capital from bank,
+  bond and equity rates; credit block added in 2026 (2019 pp.~12, 85; 2026 pp.~9--10) & Long rate = expected short
+  rates + term premium; six lending rates; wealth, dividends, net foreign assets; MC adds country premia over the euro
+  swap rate (BASE pp.~37--45; MC pp.~16, 48--54)\\
+Fiscal & Effective tax rates on their bases; social transfers adjust to stabilise net government assets (2019
+  pp.~12--13) & Implicit tax rates around trends; spending a share of nominal potential; no debt-stabilising rule in
+  BASE; exogenous in MC forecasting (BASE pp.~21--23; MC pp.~37--38)\\
+Policy rate and exchange rate & E-SAT's euro-area Taylor rule; exogenous in projections (2019 p.~84) & BASE: Taylor
+  rule on 3-month Euribor (inflation response 1.9, output-gap change 0.5), exchange rate from purchasing-power parity
+  and UIP; MC: both exogenous in the single-country version (BASE pp.~28--29, 37, Table~D.15; MC p.~42)\\
+\end{xltabular}
+}
+
+In FR-BDF the long run is a balanced growth path. Efficiency and demography set trend growth, the ECB's target sets
+inflation, the real interest rate is exogenous, and the real exchange rate brings demand into line with long-run
+output. Its gaps take about 40 years to close (2019 pp.~13, 102). ECB-(RE)BASE builds its baseline growth path by
+running the backward model for a long time (pp.~16--17).
+
+% ----------------------------------------------------------------- 6
+\section{How they are used, and what a rate rise does}
+
+In production all three are run with VAR expectations, conditional on assumed paths for financial variables, fiscal
+policy and the world economy. Judgement enters through add-factors, the residuals of individual equations.
+
+\subsection{Uses}
+\begin{itemize}
+  \item \textbf{Projections.} Each is a core model in the Eurosystem's projection exercises (FR-BDF 2019 p.~4; ECB-MC
+        pp.~2, 5).
+  \begin{itemize}
+    \item ECB-BASE projects either with zero residuals or with persistent residuals from an unobserved-components
+          model (p.~51).
+    \item ECB-MC splits each projection revision into its sources: new assumptions, statistical carry-over, new
+          history, judgement (eqs.~2--4, pp.~25--27).
+  \end{itemize}
+  \item \textbf{Elasticities.} ECB-MC reports ``basic model elasticities'': shocks sustained for four years with
+        policy, exchange rate and fiscal rule held fixed (pp.~28--29). The Banque de France's reduced-form projection
+        tool, FR-BMEs, is built on FR-BDF's elasticities (2026 p.~5).
+  \item \textbf{Scenarios.} For announced policy paths the hybrid and model-consistent settings are used, as in
+        FR-BDF's 2022--25 tightening scenario (Section~\ref{sec:exp}) and ECB-(RE)BASE's 2020--24 scenarios. ECB-BASE
+        also runs stochastic simulations with bootstrapped residuals (p.~55).
+\end{itemize}
+
+\subsection{Monetary policy: the published +100\,bp simulations}
+
+The shock is defined differently in each paper, so the magnitudes are not directly comparable. ECB-MC's, held for four
+years with the exchange rate fixed, is far larger than FR-BDF's one-quarter rise. Values marked
+\emph{(chart)} were read off a figure by eye because the text gives no number.
+
+{\small
+\par\noindent\begin{minipage}{\textwidth}
+\centering
+{\normalsize\textbf{Table 4.} Published responses to a 100\,bp rise in the policy rate}\par\vspace{0.5em}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm}L{3.3cm}YYL{1.85cm}@{}}
+\toprule
+\textbf{Model} & \textbf{The shock} & \textbf{Real GDP} & \textbf{Inflation} & \textbf{Source}\\
+\midrule
+FR-BDF 2019 & Short rate +100\,bp for one quarter, persistence 0.92 through the rate anchor; VAR expectations &
+  $-0.15$\,\% at the peak; unemployment $+0.1$\pp & Value-added price inflation, year-ended, $-0.10$\pp\ after
+  12 quarters & p.~105\\
+FR-BDF 2026 & As above, persistence 0.89 & $-0.21$\,\% at 8 quarters; unemployment $+0.13$\pp & Consumer prices
+  $-0.05$\pp\ at 10 quarters & pp.~94--95\\
+ECB-BASE & +100\,bp on impact, then the Taylor rule & about $-0.5$\,\% near quarter 7 \emph{(chart)} & GDP-deflator
+  inflation about $-0.3$\pp\ at quarters 4--5 \emph{(chart)} & Fig.~D.3, p.~110\\
+ECB-MC & +100\,bp held four years; rule, exchange rate and fiscal policy fixed & cumulative loss of 0.6--0.8\,\%
+  after four years; investment responds most & consumer prices (HICP) about $-0.3$\,\% & p.~29\\
+ECB-(RE)BASE & +100\,bp, unanticipated & trough about $-0.55$\,\% with VAR expectations, about $-0.36$\,\% under full
+  MCE \emph{(chart)} & not stated in the text & Fig.~3, p.~34\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\par\medskip
+}
+
+The channels named are expectations, through the VAR, and financial intermediation, through lending rates and spreads
+(ECB-BASE pp.~47--48; ECB-MC p.~30). In ECB-BASE, shutting the financial spreads roughly halves the real responses
+(Fig.~D.5, p.~112).
+
+\subsection{Other standard shocks in FR-BDF (VAR expectations, stated in the text)}
+\begin{itemize}
+  \item \textbf{Term premium +100\,bp.} GDP $-0.05$\,\% (2019 p.~107); $-0.19$\,\% after the 2026 re-estimation
+        (p.~96).
+  \item \textbf{Foreign demand +1\,\%, persistence 0.9.} GDP $+0.14$\,\% after four quarters (2019 p.~108).
+  \item \textbf{Government spending +1\,\% of GDP, persistence 0.9.} GDP about $+1.2$\,\% on impact, below baseline
+        after 18 quarters (2019 p.~108); $+0.85$\,\% on impact in 2026 (p.~98).
+  \item \textbf{Oil.} Brent +10\,\% for eight quarters: GDP $-0.2$\,\% after 12 quarters (2019 p.~111); $-0.18$\,\% in
+        2026, with consumer prices $+0.19$\pp\ (p.~102).
+  \item \textbf{10\,\% euro appreciation for eight quarters.} GDP $-0.98$\,\% at 10 quarters (2026 pp.~97--98).
+\end{itemize}
+
+% ----------------------------------------------------------------- 7
+\section{Reading order}\label{sec:read}
+
+Start with the method in FR-BDF and ECB-BASE, then the expectations variants, then the blocks, and finish with ECB-MC's
+code. Page numbers are the printed ones. In the PDFs, add 3 for both FR-BDF papers and 1 for the three ECB papers.
+
+\begin{enumerate}
+  \item \textbf{FR-BDF 2019, the overview and the method.}
+  \begin{itemize}
+    \item Non-technical summary and \S\S1--2 (pp.~ii, 4--13): what the model is for and how it is laid out.
+    \item \S3.1, E-SAT (pp.~15--21): the expectations VAR.
+    \item \S\S3.2--3.3, PAC (pp.~23--30): the clearest derivation of the decision rule, growth neutrality and present
+          values.
+  \end{itemize}
+  \item \textbf{ECB-BASE, the method again in ECB notation.} Appendix~A.1 (pp.~59--65): PAC estimation, growth
+        neutrality and rule-of-thumb agents (pp.~61--62), the Base and Final VARs (pp.~64--65). Then \S2 (pp.~6--11)
+        for the architecture.
+  \item \textbf{ECB-(RE)BASE, expectations.} \S\S2.3--2.4 (pp.~13--16) for PAC under model-consistent expectations and
+        the Dynare commands; Table~1 (p.~17) for the four settings; \S3 (pp.~18--26) for what each setting does to the
+        shocks.
+  \item \textbf{The blocks.} FR-BDF 2019 \S4 (pp.~31--85) for one country in full detail; ECB-BASE \S3 (pp.~15--45)
+        for the euro-area version.
+  \item \textbf{Simulations.} FR-BDF 2019 \S5.2 (pp.~105--111) and \S6 (pp.~117--124); ECB-BASE \S4 (pp.~47--55);
+        ECB-MC \S3.5 (pp.~27--32).
+  \item \textbf{ECB-MC and its code.} Pages 5--18 for the multi-country set-up, pp.~34--54 for the country blocks.
+        Then pick one equation in Appendix~E and look up each name in Appendix~F: the consumption block on p.~71 is a
+        good first one. Naming conventions:
+  \begin{itemize}
+    \item \texttt{DE\_} marks a German variable and \texttt{U2\_} a euro-area one.
+    \item An \texttt{O} after the prefix marks a target (\texttt{DE\_HH\_OCOR}, target consumption).
+    \item \texttt{\_PE} is the PAC expectation term, \texttt{\_VE} a VAR expectation.
+    \item \texttt{res\_} is the add-factor.
+    \item \texttt{h1\_pac\_*} are the expectation weights.
+  \end{itemize}
+  \item \textbf{FR-BDF 2026 (WP 1044)} for what changed in the re-estimation and the 2022--25 tightening under each
+        expectation setting (\S6, pp.~106--119).
+\end{enumerate}
+
+\subsection{Traps in the papers}
+\begin{itemize}
+  \item FR-BDF 2019 eq.~2 (p.~24) prints a minus sign before the adjustment-cost sum. The decision rule that follows is
+        the standard one, with costs added.
+  \item ECB-MC eq.~1 (p.~13) prints $x_{t+1}$ in the error-correction term; the consumption and employment equations
+        (eqs.~7 and 34) show the intended $x_{t-1}$.
+  \item ECB-BASE uses $\theta$ for the rule-of-thumb share in eq.~7 (p.~15) but for the optimisers' share in eq.~A.10
+        (p.~62).
+  \item ECB-BASE reports the wage-gap coefficient as 0.5000 in Table~D.14 but 0.1030 in Table~D.16 (pp.~100--101).
+  \item FR-BDF 2019's text puts the MCE peak GDP effect at about 0.1\,\% (p.~6), and Figure~6.2.2 (p.~119) appears to
+        show about 0.19\,\%.
+  \item Some of ECB-MC's Appendix~F descriptions appear mislabelled: the country premium \texttt{DE\_CP\_10Y} is
+        described as a bond yield (pp.~82, 96).
+\end{itemize}
+
+% ----------------------------------------------------------------- 8
+\section{Glossary}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{4.2cm}Y@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Add-factor & A residual set by the forecaster to put judgement into an equation (\texttt{res\_} in ECB-MC's code)\\
+Anchor, attractor & A slow-moving long-run level (trend inflation, the neutral rate) that the expectations VAR drifts
+  toward\\
+BGP & Balanced growth path: the long run where every real quantity grows at the trend rate\\
+BMPE & (Broad) Macroeconomic Projection Exercise of the Eurosystem\\
+E-SAT & FR-BDF's Expectation SATellite: the eight-equation VAR that forms VAR-based expectations\\
+Error correction & The term $a_0 (y^* - y)$: the share of last quarter's gap to the target closed each quarter\\
+FPF & Factor-price frontier: the link between factor prices and the price level that sets FR-BDF's value-added price
+  target\\
+FRB/US & The Federal Reserve Board's US model, the template for this family\\
+Growth-neutrality term & $[1 - \sum a_k - \sum d_i]\, g$: added so $y$ grows with its target with no standing gap\\
+Hybrid & Some agents (usually financial markets) model-consistent, the rest VAR-based\\
+Hybrid SE & FR-BDF 2026's hybrid with staggered expectations, which absorb news a quarter at a time\\
+MCE & Model-consistent expectations: agents' expectations equal the model's own solution, solved by perfect
+  foresight\\
+NAWM & New Area-Wide Model, the ECB's DSGE model\\
+NMCM & New Multi-Country Model, ECB-MC's predecessor\\
+PAC & Polynomial adjustment costs: the cost function behind each behavioural equation\\
+PV($x$) & Present value of expected future $x$: the form expectations take in FR-BDF's equations\\
+Rule-of-thumb (hand-to-mouth) households & Households that spend current income rather than optimise\\
+Target, $y^*$ & The level $y$ would take with no adjustment costs; a long-run relation from theory\\
+UIP & Uncovered interest parity: the expected exchange-rate change equals the interest differential\\
+User cost of capital & The rental cost of capital: financing cost plus depreciation less expected price gains\\
+VAR-based expectations (VBE) & Expectations equal to a small VAR's forecasts, dated $t-1$\\
+WACC & Weighted average cost of capital across bank, bond and equity finance\\
+WAPRO & ECB-BASE and ECB-MC's wage, price and output-gap block\\
+\end{xltabular}
+}
+
+% ----------------------------------------------------------------- refs
+\section*{Sources}
+\addcontentsline{toc}{section}{Sources}
+
+\begin{itemize}[label={},leftmargin=1.2em,itemindent=-1.2em]
+  \item Adjemian, S., Bokan, N., Darracq Pari\`es, M., M\"uller, G.\ and Zimic, S.\ (2024), ``ECB-(RE)BASE:
+        Heterogeneity in expectation formation and macroeconomic dynamics'', ECB Working Paper 2965.
+  \item Angelini, E., Bokan, N., Christoffel, K., Ciccarelli, M.\ and Zimic, S.\ (2019), ``Introducing ECB-BASE: The
+        blueprint of the new ECB semi-structural model for the euro area'', ECB Working Paper 2315.
+  \item Angelini, E., Bokan, N., Ciccarelli, M., Lalik, M.\ and Zimic, S.\ (2025), ``The ECB-Multi Country Model. A
+        semi-structural model for forecasting and policy analysis for the largest euro area countries'', ECB Working
+        Paper 3119.
+  \item Dubois, U., Ducoudr\'e, B., Martin, R., Petronevich, A., Seghini, C., Thubin, C.\ and Turunen, H.\ (2026),
+        ``Re-estimated FR-BDF: New Features and an Assessment of Monetary Policy Tightening in France'', Banque de
+        France Working Paper 1044.
+  \item Lemoine, M., Turunen, H., Chahad, M., Lepetit, A., Zhutova, A., Aldama, P., Clerc, P.\ and Laffargue, J.-P.\
+        (2019), ``The FR-BDF Model and an Assessment of Monetary Policy Transmission in France'', Banque de France
+        Working Paper 736.
+\end{itemize}
+
+\end{document}

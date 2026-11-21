@@ -9,13 +9,13 @@ Q=$E/a3_queue3.log; : > $Q; say() { echo "[$(date '+%H:%M:%S')] $*" >> $Q; }
 pgrep -f 'MATLAB_R2026[a]' > /dev/null && { say "STOP: a MATLAB is running"; exit 1; }
 dev() {   # $1 label, rest: env assignments (DEV_CERTS, DEV_LR_ARMS, DEV_PATCH, ...)
   local L=$1; shift
-  env DEV_MCE=1 DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -dims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
+  env DEV_MCE=1 DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -ims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
   cp $WS/auspac/probes/lr_neutrality_report.txt $E/${L}_lr_R0_report.txt 2>/dev/null
   say "$L: $(grep 'DEV PANEL DIFF:\|STOP\|did not finish' $E/tierD_$L.txt | tail -1 | cut -c1-160) | $(grep 'LR NEUTRALITY PROBE' $E/tierD_$L.txt | tail -1 | cut -c1-120)"
 }
 iv() {
   local G=$1; shift
-  ( cd $WS/auspac/model && env "$@" IV_TAG=$G IV_OUT=$E/${G}.txt caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); irf_vars" > $E/${G}.log 2>&1 )
+  ( cd $WS/auspac/model && env "$@" IV_TAG=$G IV_OUT=$E/${G}.txt caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); irf_vars" > $E/${G}.log 2>&1 )
   say "irf_vars $G: $(tail -1 $E/${G}.txt 2>/dev/null | cut -c1-160)"
 }
 rw() {

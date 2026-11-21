@@ -237,7 +237,9 @@ def dwl_block(P, regime, alpha):
     ec, L1, hw = pv('au_ecm_pac_ih'), pv('au_ih_pac_L1'), pv('au_ih_hat_w'); bk = pv('au_ihk_on') * pv('au_ih_k'); rh = pv('au_ih_hat_rho')
     x = dlog(P, 'AU_IH'); kh = dlog(P, 'AU_KH'); els = dev(P, 'AU_ELS_L'); O = dev(P, 'AU_IH_O'); Y = dev(P, 'AU_Y_GAP'); I = dev(P, 'AU_I_GAP'); PI = dev(P, 'AU_PI_GAP')
     p = dev(P, 'AU_DLN_PH'); on = pv('au_dwei_on')
-    pistar = on * (lag(dev(P, 'AU_BS_PI_GAP')) if regime == 'R0' else PI) + (1 - on) * lag(PI)
+    # MCE: the realised quarter (R370) or, with ROW DW2, the lag of the carried expectation AU_PIE_DW (zero deviation in the shock quarter)
+    mce_e = lag(dev(P, 'AU_PIE_DW')) if 'AU_PIE_DW' in P else PI
+    pistar = on * (lag(dev(P, 'AU_BS_PI_GAP')) if regime == 'R0' else mce_e) + (1 - on) * lag(PI)
     lam, rph = pv('au_lambda_ph'), pv('au_rho_ph')
     f = {'output gap': pv('au_alpha_ph_y') * lag(Y), 'policy rate': alpha * lag(I) / 100, 'expected inflation': -alpha * pistar / 100,
          'equilibrium price': lam * lag(dev(P, 'AU_PH_EQ')), 'housing demand gap': pv('au_alpha_ph_hd') * lag(dev(P, 'AU_HD_GAP'))}

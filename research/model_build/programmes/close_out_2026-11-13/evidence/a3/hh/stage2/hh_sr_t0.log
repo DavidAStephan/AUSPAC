@@ -1,0 +1,54 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+HH SR T0 | consumption_joint.mod ee2f442d6f41020cc89b4a150c8b027bbb0d44f2 | 2026-11-19 16:11
+CONTROL C-H PASS: the host is the record's, term for term
+Note: 1 warning(s) encountered in the preprocessor
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+row CW's term on history (the lagged trend step less its reference): max |.| 0.00e+00 (zero by construction)
+record point: EC 0.1200, L1 0.0100 | sample 1997Q4..2026Q2 (115 q) | sd y 0.01726 | live legs: +0.08 +0.18 +0.0309375  | AU_U_GAP is PERCENT class (pp): a coefficient is per pp
+
+================ FULL SAMPLE ================
+S0 the three live legs free (T 115, SSR 2.8107e-02)
+    Y_GAP (b3_c)            +0.63668  OLS t  +4.33 | NW(4) t  +2.00 | imposed  +0.08000: t against it  +3.78 (NW  +1.75)
+    dWT(-1) (alpha_c_wb)    +0.14403  OLS t  +1.09 | NW(4) t  +0.90 | imposed  +0.18000: t against it  -0.27 (NW  -0.23)
+    dTR(-1) (au_c_trwb)     +0.02039  OLS t  +1.09 | NW(4) t  +0.79 | imposed  +0.03094: t against it  -0.56 (NW  -0.41)
+    the three legs AT their imposed values: SSR 3.1885e-02; BIC change against S0 +0.27 (positive = the imposed values fit worse; 3 fewer parameters)
+S1 + d(unemployment gap)               Y_GAP +0.39095 (t +2.82, NW +2.26) | dWT(-1) +0.07236 (t +0.61, NW +0.61) | dTR(-1) +0.05106 (t +2.91, NW +1.24) | dU -0.02960 (t -5.48, NW -1.60) | BIC against S0 -23.01
+S2 + d(unemployment gap)(-1)           Y_GAP +0.70957 (t +4.85, NW +2.06) | dWT(-1) +0.13477 (t +1.04, NW +0.96) | dTR(-1) +0.00320 (t +0.16, NW +0.12) | dU(-1) +0.01506 (t +2.59, NW +1.77) | BIC against S0 -2.05
+S3 dU in place of the output gap       dU -0.03454 (t -6.55, NW -1.76) | dWT(-1) +0.09639 (t +0.79, NW +0.86) | dTR(-1) +0.05361 (t +2.96, NW +1.25) | BIC against S0 -19.72
+S4 dU and dU(-1), no output gap        dU -0.03867 (t -7.51, NW -2.07) | dU(-1) +0.01858 (t +3.54, NW +2.13) | dWT(-1) +0.08066 (t +0.69, NW +0.80) | dTR(-1) +0.03627 (t +2.03, NW +1.01) | BIC against S0 -27.37
+S5 transfers leg dropped               Y_GAP +0.62741 (t +4.27, NW +2.02) | dWT(-1) +0.18810 (t +1.49, NW +1.14) | BIC against S0 -3.52
+S6 labour and transfers legs dropped   Y_GAP +0.64958 (t +4.42, NW +2.03) | BIC against S0 -6.02
+S7 dU only                             dU -0.02993 (t -5.74, NW -1.61) | BIC against S0 -17.18
+S9 transfers change CURRENT, not lagged Y_GAP +0.45755 (t +3.58, NW +2.78) | dWT(-1) +0.17130 (t +1.59, NW +1.22) | dTR(0) -0.10215 (t -6.58, NW -1.72) | BIC against S0 -36.67
+S10 transfers change current AND lagged Y_GAP +0.43337 (t +3.36, NW +2.86) | dWT(-1) +0.21887 (t +1.93, NW +1.36) | dTR(-1) -0.02265 (t -1.32, NW -0.82) | dTR(0) -0.11050 (t -6.61, NW -2.09) | BIC against S0 -33.72
+S11 labour change CURRENT, not lagged  Y_GAP +0.65906 (t +4.63, NW +2.11) | dWT(0) -0.33877 (t -2.74, NW -1.12) | dTR(-1) +0.02413 (t +1.39, NW +0.80) | BIC against S0 -6.32
+S12 both changes current               Y_GAP +0.48899 (t +3.81, NW +2.76) | dWT(0) -0.13735 (t -1.20, NW -0.96) | dTR(0) -0.09658 (t -5.89, NW -1.77) | BIC against S0 -35.56
+S8 speed free, with dU (sizing; not PAC-consistent): speed +0.0984 (t +2.87, NW +3.30; against 0.12: t -0.63) | Y_GAP +0.3807 (t +2.72) | dWT(-1) +0.0723 (t +0.61) | dTR(-1) +0.0533 (t +2.97) | dU -0.03007 (t -5.50)
+
+================ EX-2020Q1-2021Q4 (one dummy per quarter) -- GOVERNING ================
+S0 the three live legs free (T 115, SSR 2.9837e-03)
+    Y_GAP (b3_c)            +0.18005  OLS t  +3.17 | NW(4) t  +2.36 | imposed  +0.08000: t against it  +1.76 (NW  +1.31)
+    dWT(-1) (alpha_c_wb)    +0.09939  OLS t  +1.79 | NW(4) t  +2.47 | imposed  +0.18000: t against it  -1.45 (NW  -2.00)
+    dTR(-1) (au_c_trwb)     -0.02229  OLS t  -2.88 | NW(4) t  -4.30 | imposed  +0.03094: t against it  -6.88 (NW -10.26)
+    the three legs AT their imposed values: SSR 4.6108e-03; BIC change against S0 +35.82 (positive = the imposed values fit worse; 3 fewer parameters)
+S1 + d(unemployment gap)               Y_GAP +0.16258 (t +2.77, NW +2.18) | dWT(-1) +0.08749 (t +1.55, NW +2.00) | dTR(-1) -0.02026 (t -2.56, NW -3.64) | dU -0.00344 (t -1.19, NW -1.42) | BIC against S0 +3.17
+S2 + d(unemployment gap)(-1)           Y_GAP +0.18028 (t +3.06, NW +2.49) | dWT(-1) +0.09948 (t +1.77, NW +2.55) | dTR(-1) -0.02230 (t -2.86, NW -4.31) | dU(-1) +0.00004 (t +0.02, NW +0.01) | BIC against S0 +4.74
+S3 dU in place of the output gap       dU -0.00547 (t -1.88, NW -1.83) | dWT(-1) +0.10757 (t +1.87, NW +1.99) | dTR(-1) -0.02078 (t -2.55, NW -3.25) | BIC against S0 +6.78
+S4 dU and dU(-1), no output gap        dU -0.00526 (t -1.74, NW -2.09) | dU(-1) -0.00075 (t -0.25, NW -0.20) | dWT(-1) +0.10624 (t +1.83, NW +2.04) | dTR(-1) -0.02070 (t -2.52, NW -3.31) | BIC against S0 +11.46
+S5 transfers leg dropped               Y_GAP +0.19355 (t +3.30, NW +2.46) | dWT(-1) +0.08152 (t +1.43, NW +1.93) | BIC against S0 +4.16
+S6 labour and transfers legs dropped   Y_GAP +0.20817 (t +3.59, NW +2.50) | BIC against S0 +1.65
+S7 dU only                             dU -0.00799 (t -2.79, NW -2.55) | BIC against S0 +6.70
+S9 transfers change CURRENT, not lagged Y_GAP +0.19290 (t +3.27, NW +2.46) | dWT(-1) +0.08152 (t +1.42, NW +1.90) | dTR(0) -0.00236 (t -0.29, NW -0.32) | BIC against S0 +8.81
+S10 transfers change current AND lagged Y_GAP +0.16752 (t +2.99, NW +2.19) | dWT(-1) +0.10846 (t +1.99, NW +2.43) | dTR(-1) -0.03354 (t -3.70, NW -5.40) | dTR(0) -0.02086 (t -2.28, NW -3.27) | BIC against S0 -0.97
+S11 labour change CURRENT, not lagged  Y_GAP +0.19813 (t +3.51, NW +2.47) | dWT(0) +0.06311 (t +1.10, NW +1.22) | dTR(-1) -0.01868 (t -2.34, NW -3.75) | BIC against S0 +2.18
+S12 both changes current               Y_GAP +0.20484 (t +3.54, NW +2.47) | dWT(0) +0.09818 (t +1.70, NW +1.81) | dTR(0) -0.00413 (t -0.51, NW -0.61) | BIC against S0 +7.85
+S8 speed free, with dU (sizing; not PAC-consistent): speed +0.0559 (t +4.68, NW +5.55; against 0.12: t -5.37) | Y_GAP +0.1260 (t +2.40) | dWT(-1) +0.0631 (t +1.26) | dTR(-1) -0.0186 (t -2.65) | dU -0.00537 (t -2.07)
+
+reading: BIC = T*log(SSR/SSR_S0) + (k - 3)*log(T) on the same rows; negative favours the candidate. The output-gap and unemployment legs are
+contemporaneous, so OLS is biased toward finding them (both contain consumption's own shock): this test sizes, it does not set.
+
+HH SR T0: DONE

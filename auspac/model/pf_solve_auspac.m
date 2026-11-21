@@ -194,6 +194,15 @@ oo.endo_simul(a.e2p, 1:a.mlP) = a.Binit(:, end-a.mlP+1:end);
 if isfield(opt, 'auxinit') && opt.auxinit && isfield(a, 'auxIdx') && ~isempty(a.auxIdx)
     oo.endo_simul(a.auxIdx, 1:a.mlP) = a.auxVal(:, end-a.mlP+1:end);
 end
+% ROW DW2 (R454 item 2, register §1.-1190): AU_PIE_DW (the MCE dwelling real rates' expected inflation, = AU_PI_GAP(+1)) is an MCE-only STATE,
+% so the by-name map carries no history for it. Its initial column is the expectation held at launch of quarter 1's inflation gap: the
+% launch quarter's REALISED gap, the value R0's law reads in quarter 1 on its no-shock path (auspac_baseline ROW DW1). Set after the
+% guess and the mapped history, before PC1b's realised-path override (a surprise step reads the expectation formed the quarter before).
+ipd = find(strcmp(M_.endo_names, 'AU_PIE_DW'), 1);
+if ~isempty(ipd)
+    ipg = find(strcmp(M_.endo_names, 'AU_PI_GAP'), 1); assert(numel(ipg) == 1, 'pf_solve_auspac ROW DW2: AU_PI_GAP is not in the forward model');
+    oo.endo_simul(ipd, 1:a.mlP) = oo.endo_simul(ipg, 1:a.mlP);
+end
 % ROW PC1b (register §1.-783): a problem launched from a REALISED path (a surprise / partial-credibility step k >= 2) takes EVERY
 % forward-model variable's initial columns from that path (a.initAll, ny x mlP) -- the MCE-only variables and auxiliaries the e2p map
 % and auxVal do not carry would otherwise start from the guess (the launch-quarter no-shock path). Absent: byte-identical.

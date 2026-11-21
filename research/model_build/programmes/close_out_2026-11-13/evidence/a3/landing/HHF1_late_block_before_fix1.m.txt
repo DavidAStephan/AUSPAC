@@ -1,0 +1,14 @@
+        if ~isempty(jh3)   % ROW HH3 (R458): the record's own no-shock path (every other reference filled, only this row's two switches off)
+            ih3 = [find(strcmp(M_.param_names, 'au_hh3_on'), 1), find(strcmp(M_.param_names, 'au_hh_np'), 1)]; assert(numel(ih3) == 2, 'auspac_baseline ROW HH3: a switch is not compiled');
+            p0h = M_.params(ih3); M_.params(ih3) = 0;
+            try
+                sh3 = auspac_simul_bw(init, T, dseries(X0, last+1, exon));
+            catch errh3
+                M_.params(ih3) = p0h; rethrow(errh3);
+            end
+            M_.params(ih3) = p0h; ih3l = find(sh3.dates == last, 1); assert(~isempty(ih3l), 'auspac_baseline ROW HH3: the second pass does not carry the launch quarter');
+            h3s = {'AU_HH_NLA', 'X_AU_HHNREF'; 'AU_HH_IFA', 'X_AU_HHIREF'; 'AU_HH_HA', 'X_AU_HHHREF'; 'AU_WEALTH_GAP', 'X_AU_HHWREF'};
+            for h3k = 1:4, h3q = sh3.(h3s{h3k, 1}).data; X0(:, strcmp(exon, h3s{h3k, 2})) = h3q(ih3l + (0:T-1)); end
+            h3q = sh3.AU_HH_YNP.data; X0(:, strcmp(exon, 'X_AU_HHYREF')) = h3q(ih3l + (1:T)); h3q = sh3.AU_YH_DIS_REP.data; X0(:, strcmp(exon, 'X_AU_HHDREF')) = h3q(ih3l + (1:T));
+            fprintf('auspac_baseline ROW HH3: six references filled from the record''s own no-shock path, a second pass (wealth gap Q2 %.6f, non-property income Q%d %.6f)\n', X0(2, strcmp(exon, 'X_AU_HHWREF')), T, X0(T, strcmp(exon, 'X_AU_HHYREF')));
+        end

@@ -1049,6 +1049,7 @@ if ~isempty(jsn)
     fprintf('auspac_baseline ROW IOC2: AU_SDN_S from %s (launch %.5f)\n', srcS, sl);
 end
 
+jfq = find(strcmp(exon, 'X_AU_QMREF'), 1); if ~isempty(jfq), X0(:, jfq) = X0(:, strcmp(exon, 'AU_QM_TREND')); fprintf('auspac_baseline ROW FQ: X_AU_QMREF = the mining trend''s own projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jfq), T, X0(T, jfq)); end   % ROW FQ (audit 2 C1): before innov0, so the reference pass reads it
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);
@@ -1102,6 +1103,8 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     jkn = find(strcmp(exon, 'X_AU_KNMREF'), 1); if ~isempty(jkn), gnm{end+1} = 'au_inv_kn_on'; end   % ROW IKN (programme A3): the scale is trend efficiency labour alone on the reference pass
     jiq = find(strcmp(exon, 'X_AU_QREF'), 1); if ~isempty(jiq), gnm{end+1} = 'au_inv_k_on'; end   % ROW IQ (programme A3): a flow target on the reference pass
     jiy = find(strcmp(exon, 'X_AU_GNMREF'), 1); if ~isempty(jiy), gnm{end+1} = 'au_inv_y_on'; end   % ROW IY (programme A3): the companions read the demand-growth state alone on the reference pass
+    % ROW FQ (audit 2 C1): X_AU_QMREF is set BEFORE innov0 is built (above), so the reference pass sees it; it needs no gate
+    jh3 = find(strcmp(exon, 'X_AU_HHNREF'), 1); if ~isempty(jh3), gnm{end+1} = 'au_hh3_on'; gnm{end+1} = 'au_hh_np'; end   % ROW HH3 (R458): the target reads the wealth gap and disposable income keeps property income on the reference pass
     jci = find(strcmp(exon, 'X_AU_CITREF'), 1); if ~isempty(jci), gnm{end+1} = 'au_cti_on'; end   % ROW CT (register 1.-1181): company tax is paid by no account on the reference pass
     jpn = [];
     jag = find(strcmp(exon, 'X_AU_AGSREF'), 1); if ~isempty(jag), gnm{end+1} = 'au_ags_on'; end   % REVIEW ROW CO7: the in-transit farm stock is off on the reference pass
@@ -1197,6 +1200,8 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             gq = sref.AU_YHAT_NM_DEM.data/iyw - sref.AU_YHAT_NM.data; X0(:, jiy) = gq(ilast + (0:T-1));
             fprintf('auspac_baseline ROW IY: X_AU_GNMREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jiy), T, X0(T, jiy));
         end
+        % ROW FQ (audit 2 C1): X_AU_QMREF is the exogenous's own projection, set before innov0, not filled from the reference pass
+        % ROW HH3 (R458): its six references are filled LAST, from a second pass (below, before the final innov0)
         if ~isempty(jci)   % ROW CT (register 1.-1181): the company-tax gap, the same quarter
             cq = sref.AU_TAU_CIT_GAP.data; X0(:, jci) = cq(ilast + (1:T));
             fprintf('auspac_baseline ROW CT: X_AU_CITREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jci), T, X0(T, jci));
@@ -1214,6 +1219,34 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
         if ~isempty(jgm)   % REVIEW ROW GM
             gs = sref.AU_NSTAR_MKT_L.data - sref.AU_NSTAR_L.data; X0(:, jgm) = gs(ilast + (0:T-1));
             fprintf('auspac_baseline REVIEW ROW GM: X_AU_NMSREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jgm), T, X0(T, jgm));
+        end
+        if ~isempty(jh3)   % ROW HH3 (R458): the record's own no-shock path (every other reference filled, only this row's two switches off)
+            ih3 = [find(strcmp(M_.param_names, 'au_hh3_on'), 1), find(strcmp(M_.param_names, 'au_hh_np'), 1)]; assert(numel(ih3) == 2, 'auspac_baseline ROW HH3: a switch is not compiled');
+            p0h = M_.params(ih3); M_.params(ih3) = 0; h3T = T;
+            try
+                sh3 = auspac_simul_bw(init, T, dseries(X0, last+1, exon));
+            catch errh3   % FIX 1 (full battery HHF1, 2026-11-21): past the share path's length row IOC2 HOLDS AU_SDN_S, the on-model path leaves the balanced path and no solver reaches Q700
+                if ~(exist('n3', 'var') && strcmp(srcS, 'sdn_share_path.txt') && n3 < T), M_.params(ih3) = p0h; rethrow(errh3); end
+                h3T = n3;
+                try
+                    sh3 = auspac_simul_bw(init, h3T, dseries(X0(1:h3T, :), last+1, exon));
+                catch errh3b
+                    M_.params(ih3) = p0h; rethrow(errh3b);
+                end
+                fprintf('auspac_baseline ROW HH3: the second pass does NOT solve to Q%d; solved to Q%d (the share path''s length), and the six references beyond it continue on the all-terms-off path, joined at Q%d\n', T, h3T, h3T);
+            end
+            M_.params(ih3) = p0h; ih3l = find(sh3.dates == last, 1); assert(~isempty(ih3l), 'auspac_baseline ROW HH3: the second pass does not carry the launch quarter');
+            h3s = {'AU_HH_NLA', 'X_AU_HHNREF'; 'AU_HH_IFA', 'X_AU_HHIREF'; 'AU_HH_HA', 'X_AU_HHHREF'; 'AU_WEALTH_GAP', 'X_AU_HHWREF'};
+            for h3k = 1:4, h3q = sh3.(h3s{h3k, 1}).data; X0(1:h3T, strcmp(exon, h3s{h3k, 2})) = h3q(ih3l + (0:h3T-1)); end
+            h3q = sh3.AU_HH_YNP.data; X0(1:h3T, strcmp(exon, 'X_AU_HHYREF')) = h3q(ih3l + (1:h3T)); h3q = sh3.AU_YH_DIS_REP.data; X0(1:h3T, strcmp(exon, 'X_AU_HHDREF')) = h3q(ih3l + (1:h3T));
+            if h3T < T   % FIX 1, the continuation: the all-terms-off path's object, shifted to join the second pass at Q(h3T); a PF caller reads no row beyond its own horizon
+                h3c = [h3s, {0; 0; 0; 0}; {'AU_HH_YNP', 'X_AU_HHYREF', 1; 'AU_YH_DIS_REP', 'X_AU_HHDREF', 1}];
+                for h3k = 1:6
+                    h3q = sref.(h3c{h3k, 1}).data; h3j = strcmp(exon, h3c{h3k, 2}); h3o = ilast + h3c{h3k, 3};
+                    X0(h3T+1:T, h3j) = h3q(h3o + (h3T:T-1)) + (X0(h3T, h3j) - h3q(h3o + h3T - 1));
+                end
+            end
+            fprintf('auspac_baseline ROW HH3: six references filled from the record''s own no-shock path, a second pass (wealth gap Q2 %.6f, non-property income Q%d %.6f)\n', X0(2, strcmp(exon, 'X_AU_HHWREF')), T, X0(T, strcmp(exon, 'X_AU_HHYREF')));
         end
         innov0 = dseries(X0, last+1, exon);
     else

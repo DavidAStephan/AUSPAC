@@ -9,23 +9,23 @@ pgrep -f MATLAB_R2026a > /dev/null && { say "STOP: a MATLAB is running"; exit 1;
 REC=$WS/devcache/record_$(git hash-object auspac/model/consumption_joint.mod | cut -c1-12)_R200_M100_R0MCE_all.csv
 dev() {   # $1 label, rest: env assignments
   local L=$1; shift
-  env DEV_MCE=1 DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -dims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
+  env DEV_MCE=1 DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -ims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
   local V=$(ls -t $WS/auspac/ledger/logs/DEV_${L}_*_v1.csv 2>/dev/null | head -1)
   [ -n "$V" ] && cp $V $E/${L}_panel.csv
   say "$L: $(grep 'DEV PANEL DIFF:\|STOP\|did not finish' $E/tierD_$L.txt | tail -1 | cut -c1-160) | $(grep 'LR NEUTRALITY PROBE' $E/tierD_$L.txt | tail -1 | cut -c1-120)"
 }
 probe() {   # $1 label, rest: env assignments for cl_ws_run.sh
   local L=$1; shift
-  env "$@" caffeinate -dims zsh $T/cl_ws_run.sh $L > $E/CLW_$L.txt 2>&1; say "probe $L: $(tail -1 $E/CLW_$L.txt | cut -c1-140)"
+  env "$@" caffeinate -ims zsh $T/cl_ws_run.sh $L > $E/CLW_$L.txt 2>&1; say "probe $L: $(tail -1 $E/CLW_$L.txt | cut -c1-140)"
 }
 say "CL QUEUE START"
-( cd auspac/blocks && caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$T'); cl_hours_rw_t0" > $E/cl_hours_rw_t0.log 2>&1 ); say "hours data test: $(tail -1 $E/cl_hours_rw_t0.log | cut -c1-120)"
+( cd auspac/blocks && caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$T'); cl_hours_rw_t0" > $E/cl_hours_rw_t0.log 2>&1 ); say "hours data test: $(tail -1 $E/cl_hours_rw_t0.log | cut -c1-120)"
 LRT=eps_pop_bar_B,eps_part_bar,eps_hours_bar,eps_ustar_A,eps_eff_bar
 dev CLF7N DEV_LR_ARMS=$LRT CL_F7_WAGE=0 DEV_PATCH=$T/dev_patch_cl_f7.py
 python3 $T/cl_csv_exact.py $REC $E/CLF7N_panel.csv > $E/CLF7N_exact.txt 2>&1; say "CLF7N exact: $(tail -1 $E/CLF7N_exact.txt | cut -c1-160)"
 # the consumption data test wants the workspace on the RECORD joint: cl_ws_run leaves it there, run_dev does not; restore by hand
 cp auspac/model/consumption_joint.mod $WS/auspac/model/consumption_joint.mod
-( cd $WS/auspac/model && caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); addpath('$T'); cl_consumption_t0" > $E/cl_consumption_t0.log 2>&1 ); say "consumption data test: $(tail -1 $E/cl_consumption_t0.log | cut -c1-120)"
+( cd $WS/auspac/model && caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); addpath('$T'); cl_consumption_t0" > $E/cl_consumption_t0.log 2>&1 ); say "consumption data test: $(tail -1 $E/cl_consumption_t0.log | cut -c1-120)"
 dev CLF7W DEV_LR_ARMS=$LRT CL_F7_WAGE=1 DEV_PATCH=$T/dev_patch_cl_f7.py
 python3 $T/cl_csv_exact.py $REC $E/CLF7W_panel.csv > $E/CLF7W_exact.txt 2>&1; say "CLF7W exact: $(tail -1 $E/CLF7W_exact.txt | cut -c1-160)"
 dev CLF7WD DEV_LR_ARMS=$LRT CL_F7_GAP=diff DEV_PATCH=$T/dev_patch_cl_f7.py

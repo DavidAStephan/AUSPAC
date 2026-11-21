@@ -8,13 +8,13 @@ Q=$E/tr_queue.log; : > $Q; say() { echo "[$(date '+%H:%M:%S')] $*" >> $Q; }
 pgrep -f MATLAB_R2026a > /dev/null && { say "STOP: a MATLAB is running"; exit 1; }
 dev() {   # $1 label, rest: env assignments
   local L=$1; shift
-  env DEV_MCE=1 DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -dims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
+  env DEV_MCE=1 DEV_PATHS=$E/${L}_paths.txt "$@" caffeinate -ims zsh auspac/run_dev.sh $L > $E/tierD_$L.txt 2>&1
   local V=$(ls -t $WS/auspac/ledger/logs/DEV_${L}_*_v1.csv 2>/dev/null | head -1); [ -n "$V" ] && cp $V $E/${L}_panel.csv
   say "$L: $(grep 'DEV PANEL DIFF:\|STOP\|did not finish' $E/tierD_$L.txt | tail -1 | cut -c1-160) | $(grep 'LR NEUTRALITY PROBE' $E/tierD_$L.txt | tail -1 | cut -c1-120)"
 }
 probe() {   # $1 label, rest: env assignments for tr_ws_run.sh
   local L=$1; shift
-  env "$@" caffeinate -dims zsh $T/tr_ws_run.sh $L > $E/TRW_$L.txt 2>&1; say "probe $L: $(tail -1 $E/TRW_$L.txt | cut -c1-140)"
+  env "$@" caffeinate -ims zsh $T/tr_ws_run.sh $L > $E/TRW_$L.txt 2>&1; say "probe $L: $(tail -1 $E/TRW_$L.txt | cut -c1-140)"
 }
 REC=$WS/devcache/record_$(git hash-object auspac/model/consumption_joint.mod | cut -c1-12)_R200_M100_R0MCE_all.csv
 YUS='yus_pair:res_AU_YHAT_US=1/res+res_bs_yhat_us=1/res;yus_live:res_AU_YHAT_US=1/res'

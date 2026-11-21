@@ -1,0 +1,36 @@
+set au_c_trwb = 0
+[19:42:11] CAND TR0: joint ccbcf240bb74 (live ee2f442d6f41); set: au_c_trwb=0; non-property income: no
+[20:07:14] forward walls (run stamp 2026-11-19 19:42:17): WALL W1 : true|WALL W2 : true|  WALL W3e : false|PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED|
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 3.34e-03 (bar 6.15e-03 = min(1e-2, half the larger planted wedge), R452) -- INVARIANT
+    AU_HH_COR rho1 0.95799 rho2 0.96003 PASS
+    AU_IB_M rho1 0.96026 rho2 0.96006 PASS
+    AU_IB_NM rho1 0.95620 rho2 0.98504 PASS
+    AU_IH rho1 0.97749 rho2 0.97664 PASS
+    AU_L_MKT rho1 0.98107 rho2 0.97433 PASS
+    AU_PQ_NM rho1 0.99608 rho2 0.99910 FAIL
+[20:08:50] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 356 PASS, 17 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+  R0 rows: record 719 (8 FAIL), candidate 719 (8 FAIL) | newly failing 0 | no longer failing 0
+[20:08:50] CAND TR0 END
+set au_c_w = 0.232
+set au_c_tw_i = -0.008
+set au_c_tw_pi = 0.008
+set au_c_tw_i_live = -0.008
+set au_c_tw_pi_live = 0.008
+set au_c_trwb = 0
+hh_dev_patch_np: applied to /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+[20:08:51] CAND DES: joint efa14aa19dc0 (live ee2f442d6f41); set: au_c_w=0.232,au_c_tw_i=-0.008,au_c_tw_pi=0.008,au_c_tw_i_live=-0.008,au_c_tw_pi_live=0.008,au_c_trwb=0; non-property income: yes
+[20:44:09] forward walls (run stamp 2026-11-19 20:08:54): WALL W1 : true|WALL W2 : true|  WALL W3e : false|PF GATES (auspac, §6.5 PF half): WALLS MISS — MEASURED, ATTRIBUTED|
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.93e-03 (bar 2.74e-03 = min(1e-2, half the larger planted wedge), R452) -- INVARIANT
+    AU_HH_COR rho1 0.96172 rho2 0.96270 PASS
+    AU_IB_M rho1 0.96137 rho2 0.95643 PASS
+    AU_IB_NM rho1 0.95499 rho2 0.98778 PASS
+    AU_IH rho1 0.97773 rho2 0.97659 PASS
+    AU_L_MKT rho1 0.98053 rho2 0.97165 PASS
+    AU_PQ_NM rho1 0.99613 rho2 0.99921 FAIL
+[20:45:44] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 346 PASS, 27 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+  R0 rows: record 719 (8 FAIL), candidate 719 (10 FAIL) | newly failing 3 | no longer failing 1
+    NEW FAIL  LR2  eps_eff_wdr     real_wage              target +1.000000: record +1.049918 -> candidate +1.073240
+    NEW FAIL  LR3  eps_pibar_au    AU_M                   target +0.000000: record +0.007882 -> candidate +0.010021
+    NEW FAIL  LR3  eps_tp          AU_NFA_GDP             target +0.000000: record +0.089750 -> candidate +0.114192
+    healed    LR3  eps_g           AU_IB                  target +0.000000: record -0.010546 -> candidate -0.004941
+[20:45:44] CAND DES END

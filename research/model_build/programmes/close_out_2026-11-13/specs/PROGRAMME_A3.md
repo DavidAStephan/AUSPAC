@@ -717,3 +717,25 @@ none (their strips equal the null to 0.001 on every row above but the global rea
 long-run rows and put the rate responses back outside their bands. A middle course exists and is NOT tested: the house-price loading and
 row GA5 without the investment rows (the earlier model refused the loading at its W3e consumption host, so it would need the walls
 re-read).
+
+## ROW DW2: the MCE dwelling real rates are ex-ante (R454 item 2, 2026-11-19)
+
+**Defect** (register §1.-1188, read 3): full MCE's two dwelling real rates (the house-price law and the user-cost trend) read the current quarter's
+realised inflation as the inflation expected the quarter before (`build_joint_mce.m`, R370). True in every quarter but the one a surprise lands in.
+
+**Row** (`tools/a3/apply_DW2.py`; MCE only, R0 and HY untouched): one MCE-only state, the expectation formed in quarter t of next quarter's
+inflation gap (the lead of the inflation gap); the two laws read its lag. Its initial column is the launch quarter's realised gap, the value R0's
+law reads in quarter 1 on its no-shock path (`pf_solve_auspac.m`). After the shock quarter the form is the old one exactly.
+
+**Predictions, written before the workspace test** (`tools/a3/dw2_ws_test.sh`, evidence `evidence/a3/dw2/`):
+1. R0: no cell of the dev panel moves (the row does not touch the backward joint).
+2. MCE, cost push: dwellings' early rise falls from +0.46 % to about +0.2 % (partial calculation +0.217 %, other paths held) and the later fall
+   (about -0.47 %) is the largest move: the class sign is regained. House prices' early rise about halves.
+3. MCE, +100 bp: dwellings within 0.03 of the record's (inflation's shock-quarter move is -0.035 pp a year).
+4. MCE, believed trend inflation: the inflation gap falls a full point in the shock quarter (the belief rises, prices do not), so this arm's
+   dwelling and house-price cells can move visibly; direction: less of a fall in house prices early.
+5. Other MCE arms move only where quarter-1 inflation moves (the exchange rate, the commodity arms): small.
+6. Forward walls: W1 and W2 hold; W3e's dwelling and consumption hosts within 0.005 of the record's rho; the witness INVARIANT. KILL: a wall that
+   held on the record fails; or R0 moves; or the MCE no-shock path does not solve.
+**Not predicted / not seen by this test:** HY (not built here; the generator's hybrid mode does not enter the edited block); the 2T ramp and the
+class table's own MCE horizon (the dev panel solves 100 quarters with no ramp); the scenario tool's surprise steps.

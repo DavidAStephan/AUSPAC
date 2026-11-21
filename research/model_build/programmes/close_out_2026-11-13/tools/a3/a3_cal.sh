@@ -16,7 +16,7 @@ if [ $M = ga ]; then
   cp $B $J
   for TH in "$@"; do
     D=$EV/ga_$TH; mkdir -p $D
-    ( cd $WS/auspac/model && env AUSPAC_ROOT=$WS COMPARM_ONLY=fisc_1pct_sustained_endo COMPARM_REGIMES=R0 COMPARM_OUTDIR=$D COMPARM_SUFFIX=ws COMPARM_SET="au_ga_theta=$TH${A3_CAL_SET:+,$A3_CAL_SET}" caffeinate -dims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); comparator_arms_probe_x" > $D/run.log 2>&1 )
+    ( cd $WS/auspac/model && env AUSPAC_ROOT=$WS COMPARM_ONLY=fisc_1pct_sustained_endo COMPARM_REGIMES=R0 COMPARM_OUTDIR=$D COMPARM_SUFFIX=ws COMPARM_SET="au_ga_theta=$TH${A3_CAL_SET:+,$A3_CAL_SET}" caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$AUSPAC_DYNARE'); dynare_config; addpath('$P/tools'); comparator_arms_probe_x" > $D/run.log 2>&1 )
     say "au_ga_theta $TH: GDP at years 5 / 10 / 25 $(python3 -c "
 import csv
 d={r['h']:r['value'] for r in csv.DictReader(open('$D/auspac_ddform_ws.csv')) if r['variable']=='gdp'}
@@ -36,7 +36,7 @@ if th: t = setp(t, 'au_ga_theta', th)
 open(p, 'w', encoding='utf-8').write(t)
 PY
   grep -n "^au_alpha_ph_r\|^au_ga_theta" $J | cut -c1-60 | tr '\n' ' '; echo
-  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
+  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
   say "forward walls (workspace, loading $V): $(grep -E 'WALL W1 |WALL W2 |WALL W3e|W3E-R WITNESS \(v2|^PF GATES' $EV/${L}_pf_gates_workspace.txt | tr '\n' '|' | cut -c1-420)"
   say "W3e by host:"; grep -E "^    AU_[A-Z_]+ +ec [0-9.]+ rho1" $EV/${L}_pf_gates_workspace.txt | awk '{print "   ", $1, $4, $5, $6, $7, $NF}'
   cp $B $J
@@ -53,7 +53,7 @@ for kv in [x for x in s.split(',') if x.strip()]:
     print('set %s = %s' % (n.strip(), x.strip()))
 open(p, 'w', encoding='utf-8').write(t)
 PY
-  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -dims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
+  ( cd $WS && env PF_SETUP_CACHE=1 caffeinate -ims $AUSPAC_MATLAB -batch "run('auspac/probes/run_pf_gates_only.m')" > $EV/${L}_pfg.log 2>&1 ); cp $WS/auspac/gates/pf_gates_auspac_report.txt $EV/${L}_pf_gates_workspace.txt
   say "forward walls (workspace; $S): $(grep -E 'WALL W1 |WALL W2 |WALL W3e|W3E-R WITNESS \(v2|^PF GATES' $EV/${L}_pf_gates_workspace.txt | tr '\n' '|' | cut -c1-420)"
   grep "PE_MCE_AU_PQ_NM  \|PE_MCE_AU_HH_COR  " $EV/${L}_pf_gates_workspace.txt | cut -c1-120
   say "W3e by host:"; grep -E "^    AU_[A-Z_]+ +ec [0-9.]+ rho1" $EV/${L}_pf_gates_workspace.txt | awk '{print "   ", $1, $4, $5, $6, $7, $9, $11, $13, $NF}'
