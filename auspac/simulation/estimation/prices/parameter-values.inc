@@ -34,6 +34,7 @@ au_pc_sm = 0.02081578453589537;
 au_pc_wdw = 0.17655;
 au_pc_wl = 0.229063;
 au_pc_wn = 0.079612;
+au_pg_eff_on = 1;
 au_pib_wq = 0.678;
 au_pih_wq = 0.9626;
 au_piss_au = 0.625;

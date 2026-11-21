@@ -816,6 +816,7 @@ parameters
 	au_pc_wn
 	au_pcom_aud_norm
 	au_pcom_norm
+	au_pg_eff_on
 	au_phi_db
 	au_phi_df
 	au_phi_fo
@@ -1744,6 +1745,7 @@ au_pc_sm = 0.02081578453589537;
 au_pc_wdw = 0.17655;
 au_pc_wl = 0.229063;
 au_pc_wn = 0.079612;
+au_pg_eff_on = 1;
 au_pib_wq = 0.678;
 au_pih_wq = 0.9626;
 au_piss_au = 0.625;
@@ -2784,7 +2786,7 @@ model;
 	[blockname='',name='AU_PI_W_NMK']
 	AU_PI_W_NMK =  au_rho_wnmk*AU_PI_W_NMK(-1)+diff(log(AU_W))*100*(1-au_rho_wnmk)+res_AU_PI_W_NMK;
 	[blockname='',name='AU_PI_G']
-	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub-diff(AU_PROD_LAB)*100*au_pg_eff_on)+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
 	[blockname='',name='AU_P_QG_L']
 	AU_P_QG_L =  AU_PITAR_DEV+au_piss_au+AU_P_QG_L(-1)+AU_PI_G-AU_PIBAR;
 	[blockname='',name='AU_GN_L']

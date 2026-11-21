@@ -1,0 +1,8 @@
+806a807
+> 	au_pg_eff_on
+1735a1737
+> au_pg_eff_on = 1;
+2953c2955
+< 	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+---
+> 	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub-diff(AU_PROD_LAB)*100*au_pg_eff_on)+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;

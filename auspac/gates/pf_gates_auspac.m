@@ -24,6 +24,8 @@ report = fullfile(root, 'gates', 'pf_gates_auspac_report.txt');
 W3R_T = 320; W3R_TW = W3R_T + 60;                  % W3E-R verdict horizon and invariance witness (W3E-R (register 1.-641, R109))
 W3R_W = [96 105; 146 155; 196 205]; W3R_DW = 50;   % the fixed calendar windows M, L1, L2
 W3R_RHO = 0.99288;                               % R109: twice the slower control's (IH/N_MKT) half-life, cap 0.995 -- the probe's number
+W3R_FAIL = 0.999;                                 % ⚖ R462 (the principal, 2026-11-21; register §1.-1198): a host over R109's bar and under this reads WARN (slow decay,
+                                                  % disclosed) and does not fail the wall; at or over it FAIL. It is NC-R's own threshold: what a permanent growth change reads.
 
 p2 = fileread(fullfile(root, 'probes', 'pf_phase2_report.txt'));
 assert(contains(p2, 'PF PHASE-2 PROBE: PASS'), ...
@@ -721,8 +723,9 @@ for w3k = 1:w3n
     frep('    %-12s ec %.4f legacy speed ratio (REPORTED) T=%d %.3e | T*=%d %.3e\n', w3h{w3k}, w3ec(w3k), T, w3leg(1,w3k), W3R_T, w3leg(2,w3k));
 end
 frep('  W3E-R NEUTRALITY: dg of each PAC host''s TARGET, permanent minus control; windows M=Q%d-%d L1=Q%d-%d L2=Q%d-%d;\n', W3R_W');
-frep('  W3E-R T* %d, witness %d; PASS iff max(rho1,rho2) <= %.5f (half-life %.0f q; ruling R109)\n', W3R_T, W3R_TW, W3R_RHO, log(0.5)/log(W3R_RHO));
-w3e = w3ok; w3inv = 0; w3invok = true;
+frep('  W3E-R T* %d, witness %d; PASS iff max(rho1,rho2) <= %.5f (half-life %.0f q; ruling R109); over it and under %.3f WARN, which does not fail the wall; FAIL at or over %.3f (ruling R462)\n', ...
+     W3R_T, W3R_TW, W3R_RHO, log(0.5)/log(W3R_RHO), W3R_FAIL, W3R_FAIL);
+w3e = w3ok; w3inv = 0; w3invok = true; w3warn = {};
 for w3k = 1:w3n
     if w3dust(1,w3k) ~= w3dust(2,w3k), w3invok = false; end
     if ~w3dust(1,w3k) && ~w3dust(2,w3k)
@@ -734,8 +737,9 @@ for w3k = 1:w3n
     if w3dust(1,w3k)
         w3v = 'DUST (converged)';
     else
-        w3ok1 = max(w3rho(1,w3k,:)) <= W3R_RHO; w3e = w3e && w3ok1; w3v = char(string(w3ok1));
-        w3v = strrep(strrep(w3v, 'true', 'PASS'), 'false', 'FAIL');
+        % ⚖ R462: three-way. [superseded 2026-11-21, R462] w3ok1 = max(rho) <= W3R_RHO, PASS or FAIL: every host over R109's bar failed the wall.
+        w3mx = max(w3rho(1,w3k,:)); w3ok1 = w3mx < W3R_FAIL; w3e = w3e && w3ok1;   % a NaN rate is not < the threshold: FAIL
+        if w3mx <= W3R_RHO, w3v = 'PASS'; elseif w3ok1, w3v = 'WARN'; w3warn{end+1} = sprintf('%s %.5f', w3h{w3k}, w3mx); else, w3v = 'FAIL'; end
     end
     frep('    %-12s ec %.4f rho1 %.5f rho2 %.5f E(M) %.3e E(L1) %.3e E(L2) %.3e N2 c/E(L2) %-15s %s\n', ...
          w3h{w3k}, w3ec(w3k), w3rho(1,w3k,1), w3rho(1,w3k,2), w3E(1,w3k,1), w3E(1,w3k,2), w3E(1,w3k,3), w3n2, w3v);
@@ -781,6 +785,8 @@ w3pcok = max(w3pc, w3pcf) >= 3e-3;   % R371/R407: the plant's floor, UNCHANGED b
 % number taken on an earlier model. A row that makes a host settle sooner shrinks E(M) and raises witness and plant alike (programme A3: the witness's numerator
 % moved 5.5e-08 to 6.8e-08 while its reading went 2.88e-03 to 3.51e-03). The bar TIGHTENS when the plant is weak (a plant at its floor gives 1.5e-3) and cannot
 % pass R109's 1 %. The plant's floor above still has to hold on its own fixed number, so the control cannot pass by scaling.
+frep('  W3E-R WARN (R462: over R109''s bar %.5f and under %.3f -- decaying, with a half-life over %.0f quarters; DISCLOSED, does not fail the wall): %d host(s) %s\n', ...
+     W3R_RHO, W3R_FAIL, log(0.5)/log(W3R_RHO), numel(w3warn), strjoin(w3warn, ', '));
 w3bar = min(1e-2, max(w3pc, w3pcf) / 2);
 w3invok = w3invok && w3inv < w3bar;
 if w3pfs, w3pft = sprintf('v2 %.2e', w3pcf); else, w3pft = 'NOT SOLVED (relres >= 1e-10)'; end

@@ -608,6 +608,7 @@ au_rho_wnmk
 au_alpha_pg
 au_rho_pg
 au_prod_pub
+au_pg_eff_on   // ROW PG (2026-11-21): 1 = the non-market price law reads the efficient wage (FR-BDF wp736 eq. 92); set in prices.m
 // ⭑⭑⭑ PHASE C STEP 1: the import-price block's ten constants. ALL placeholders — prices.m
 // overwrites each from model_object.json via pprod() and asserts to 1e-12.
 // ⛔⛔ THE NAMES ARE NOT PRODUCTION'S, AND CHECK D IS WHY — PRODUCTION'S OWN NAMES COLLIDE.
@@ -2036,7 +2037,11 @@ model;
   // T13-C3 fires the day either moves.
   [name='AU_PI_G']
   AU_PI_G = au_rho_pg*AU_PI_G(-1)
-          + au_alpha_pg*(AU_PI_W_NMK - au_prod_pub)
+          // ⭐ ROW PG (the principal, 2026-11-21, re-opening R110; register §1.-1198): the EFFICIENT wage, public-wage inflation less trend productivity growth, as FR-BDF
+          // (wp736 eq. 92: pi_G = 0.54*(pi_W - d ebar) + 0.46*pibar). AU_PROD_LAB is the trend the wage law grows with; it is a FRACTION-class log level and this law
+          // PERCENT a quarter: the 100* is the visible bridge. With no offset the non-market price outran every other price for ever (§1.-638, §1.-1197).
+          // [superseded 2026-11-21, row PG] au_alpha_pg*(AU_PI_W_NMK - au_prod_pub): "a Baumol productivity term", au_prod_pub zero.
+          + au_alpha_pg*(AU_PI_W_NMK - au_prod_pub - au_pg_eff_on*100*diff(AU_PROD_LAB))
           // ⭐ ROW R426 (ruling R426, register §1.-1157): the anchor share reads MARKET VA INFLATION, so the non-market price follows the market price level one for one (row WP3
           // made that level drift; with the target here it followed only the wage share alpha). A cost, not a belief, so PT1's reason holds.
           // [superseded 2026-11-08, R426] (1 - au_rho_pg - au_alpha_pg)*(au_piss_au + AU_PITAR_DEV), ROW PT1 (R398, §1.-1105): the target path.

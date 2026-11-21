@@ -1,0 +1,33 @@
+ROW PG applied to /Users/davidstephan/Documents/AUSPAC: prices.mod (declaration, the law), prices.m (switch, history trend, 3 history copies, DF (2) fitted value and report)
+[11-21 13:02:45] applied; the two edited files are byte-identical to the tested ones
+[11-21 13:02:45] LIGHT PGL1 start
+LIGHT PGL1 START 2026-11-21 13:02:45 | joint before d64eafbd8867 | record table copied
+L1 pilot PASS -- joint a40e6e78b7e2baa369b53c057b1c02618e20f0d8 (9 min)
+L2 model_facts: FRESH  mod_sha1=a40e6e78b7e2baa369b53c057b1c02618e20f0d8  generated=2026-11-21T13:12:01  head=353358e
+L3 CHECK RC: PASS -- calibration fresh (model md5 4bf0ac71b0a1 = mod_sha1 a40e6e78b7e2, 2026-11-21 13:17:04): YUP -0.0355257257559, NADD -0.000406509224237; terminal AU_Y_GAP -0.004157 %, AU_U_GAP -0.001 (79 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 8.805e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 1.971e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  23 /  40 banded scored ( 57.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 3 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 15 standing, 5 regained)
+L5   SIGN   eps_eff_bar    cpi_inflation_qtr_pp           MCE   +0.0370 ->   -0.0387  (-0.0757)
+L5   SIGN   eps_eff_bar    cpi_inflation_yy_pp            R0    +0.1808 ->   -0.1822  (-0.3630)
+L5   SIGN   eps_g          govt_investment_pct            HY    +0.0284 ->   -0.0284  (-0.0568)
+L5 CLASS DIFF3: 3 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint a40e6e78b7e2 | 162 min
+[11-21 15:45:23] LIGHT OK; joint a40e6e78b7e2; the forward walls alone
+[11-21 16:01:53] walls (run stamp 2026-11-21 15:45:29): WALL W1 : true|WALL W2 : true|  WALL W3e : false|
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 4.91e-03 (bar 5.60e-03 = min(1e-2, half the larger planted wedge), R452) -- INVARIANT
+    AU_HH_COR rho1 0.98772 rho2 0.96037 PASS
+    AU_IB_M rho1 0.95836 rho2 0.96875 PASS
+    AU_IB_NM rho1 0.94980 rho2 0.99594 FAIL
+    AU_IH rho1 0.97984 rho2 0.97585 PASS
+    AU_L_MKT rho1 0.97272 rho2 0.95284 PASS
+    AU_PQ_NM rho1 0.99751 rho2 0.99942 FAIL
+[11-21 16:03:38] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 344 PASS, 29 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[11-21 16:03:38] the record's long-run report restored (the R0 read is in evidence)
+[11-21 16:03:38] PG LANDING CHAIN END

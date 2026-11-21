@@ -1,0 +1,13 @@
+DEV PG_eff START 11-21 11:52:34 | record d64eafbd8867 | sync 0s
+PG: done (form eff, switch 1); AU_PI_G now: AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub-pg_eff_on*100*diff(AU_PROD_LAB))+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+PG: written /Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint.mod
+edited joint 5964a68d40f4 (3 line(s) changed) | 0s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    cpi_inflation_yy_pp          record   +0.1808  screen   -0.1822  SIGN, MOVE
+R0 SCREEN DIFF: 1 sign, 0 band (0 in / 0 out), 1 move | 208 cells
+R0 panel: 151s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.918694    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913147    FAIL HDEP
+R0 LR: 200s
+DEV PG_eff: DONE (200s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PG_eff_20261121_115234.log

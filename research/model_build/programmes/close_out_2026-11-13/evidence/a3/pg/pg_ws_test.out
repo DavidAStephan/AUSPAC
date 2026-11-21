@@ -1,0 +1,53 @@
+[12:30:43] CHECKCODE: 15 messages, 0 parse-class
+[12:39:06] pilot:   Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and PILOT GATE: ALL PASS 
+    (2) ROW PG (the principal, 2026-11-21, re-opening R110): the law reads the EFFICIENT wage (au_pg_eff_on 1; FR-BDF wp736 eq. 92), IMPOSED so that the non-market price grows with the others. On history (130 quarters) the residual mean is +0.208 %/q (naive t 2.28); with no productivity offset -0.025 (t -0.32); trend productivity growth +0.280 %/q: the data carry a drift the law does not project, DISCLOSED
+prices ROW SP.H2b: non-market VA price (AU_PI_G) on DATA -- residual mean +0.193 sd 0.908 %/q
+[12:39:06] joint diff: 4 changed lines; candidate joint a40e6e78b7e2
+> 	au_pg_eff_on
+> au_pg_eff_on = 1;
+< 	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub)+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+> 	AU_PI_G =  au_rho_pg*AU_PI_G(-1)+au_alpha_pg*(AU_PI_W_NMK-au_prod_pub-diff(AU_PROD_LAB)*100*au_pg_eff_on)+diff(log(AU_PQ_NM))*100*(1-au_rho_pg-au_alpha_pg)+res_AU_PI_G;
+[12:48:40] NULL (switch 0): panel 1 done | vs record: DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+[12:59:17] LANDING FORM: panel 1 done | vs record: DEV PANEL DIFF: 2 sign, 3 move, 2 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+  MCE  eps_eff_bar      cpi_inflation_qtr_pp         record   +0.0370 @Q12  variant   -0.0387 @Q3   SIGN, MOVE, Q
+  MCE  eps_eff_bar      i10y_ann_pp                  record   +0.0510 @Q13  variant   +0.0569 @Q14  MOVE
+  R0   eps_eff_bar      cpi_inflation_yy_pp          record   +0.1808 @Q15  variant   -0.1822 @Q4   SIGN, MOVE, Q
+[12:59:17] LANDING FORM vs the Tier D prototype: DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+[13:00:22] share path on the landing form: 1 done, passes=5
+[13:00:56] deflator growth on the landing form: 1 done
+(1) SHARES OF NOMINAL GDP (AU_YEN)
+leg                           Q1       Q40      Q100      Q200      Q300      Q400  d/q last100
+AU_VN_M                  0.09047   0.09876   0.09455   0.09425   0.09417   0.09427    +0.000001
+AU_VN_NM_H               0.54372   0.56264   0.56036   0.55875   0.55869   0.55866    -0.000000
+AU_VN_NMK                0.18273   0.17339   0.17264   0.17415   0.17451   0.17454    +0.000000
+AU_VN_DW                 0.09160   0.08867   0.08452   0.08278   0.08247   0.08240    -0.000001
+AU_VN_AG                 0.02769   0.03007   0.02933   0.02895   0.02890   0.02889    -0.000000
+AU_TLS_N                 0.06511   0.06387   0.06450   0.06443   0.06442   0.06441    -0.000000
+production sum           1.00132   1.01740   1.00590   1.00332   1.00316   1.00317    +0.000000
+1 - sum (the share)     -0.00132  -0.01740  -0.00590  -0.00332  -0.00316  -0.00317    -0.000000
+AU_SDN_S (as read)      -0.00132  -0.01742  -0.00595  -0.00330  -0.00314  -0.00315    -0.000000
+(2) GROWTH, PER CENT A YEAR, Q300 TO Q400 (and Q100 to Q200 beside it)
+leg                       nominal     volume      price |    nominal     volume      price
+GDP                       +4.7124    +2.2161    +2.4963 |    +4.7526    +2.2528    +2.4998
+mining VA                 +4.7168    +2.2205    +2.4962 |    +4.7398    +2.2543    +2.4856
+non-mining VA (law)       +4.7122    +2.2159    +2.4963 |    +4.7411    +2.2557    +2.4855
+non-mining VA (closure)    +4.7122    +2.2159    +2.4963 |    +4.7406    +2.2557    +2.4850
+non-market VA             +4.7130    +2.2166    +2.4963 |    +4.7875    +2.2787    +2.5088
+dwelling VA               +4.7089    +2.2126    +2.4963 |    +4.6694    +2.1839    +2.4855
+farm VA                   +4.7110    +2.2147    +2.4963 |    +4.7003    +2.2147    +2.4856
+taxes less subsidies      +4.7120    +2.2157    +2.4963 |    +4.7482    +2.2544    +2.4938
+consumption               +4.7116    +2.2154    +2.4962 |    +4.7476    +2.2584    +2.4892
+business investment       +4.7113    +2.2147    +2.4966 |    +4.7296    +2.2140    +2.5156
+dwelling investment       +4.7110    +2.2147    +2.4963 |    +4.7096    +2.2236    +2.4860
+public consumption        +4.7132    +2.2169    +2.4963 |    +4.7938    +2.2850    +2.5088
+public investment         +4.7118    +2.2155    +2.4963 |    +4.7694    +2.2605    +2.5088
+exports                   +4.7139    +2.2181    +2.4958 |    +4.7205    +2.2359    +2.4846
+imports                   +4.7119    +2.2158    +2.4960 |    +4.7224    +2.2460    +2.4764
+[13:02:33] LANDING FORM R0 long-run rows: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 344 PASS, 29 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+  R0 wall rows failing: record (HHF2) 30, Tier D prototype 29, landing form 29
+  rows whose status differs from the record: 3
+   LR2  eps_eff_wdr    AU_RW_L                FAIL       -> PASS       | at Q(T): +0.075635 -> +0.027630
+   LR2  eps_eff_wdr    real_wage              FAIL       -> PASS       | at Q(T): +1.069795 -> +1.020513
+   LR3  eps_s          AU_NFA_GDP             CONVERGING -> MOVING     | at Q(T): -0.007006 -> +0.002648
+  rows whose status differs from the Tier D prototype: 0
+[13:02:33] PG WS TEST END
