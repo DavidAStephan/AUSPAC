@@ -1,0 +1,52 @@
+2a3,5
+> 	AU_SPR
+> 	AU_SEI_L
+> 	AU_NFD_L
+465a469,473
+> 	au_em_on
+> 	au_em_a
+> 	au_em_b
+> 	au_nfw_on
+> 	au_c_nfa
+1579c1587
+< au_theta_nfa = 0.025;
+---
+> au_theta_nfa = 0.0118;
+2109a2118,2119
+> 	X_AU_SPREF
+> 	X_AU_NFREF
+2371c2381
+< au_ga_theta = 1.8;   // REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)
+---
+> au_ga_theta = 0;   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the public-absorption arm (stages/S3E.md) [superseded] 1.8; REVIEW ROW GA: CALIBRATED (not identified on history); % of real appreciation per 1 % of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)
+2374c2384
+< au_pcib_theta = 0.211;   // REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciation per 1 of log commodity trend, the slower part
+---
+> au_pcib_theta = 0;   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the commodity arm (stages/S3E.md) [superseded] 0.211; REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciation per 1 of log commodity trend, the slower part
+2430a2441,2445
+> au_em_on = 1;   // ROW EM (R471): the spread integral in the equilibrium real exchange rate, gap form (auspac_baseline sets 0 for one no-shock simulation)
+> au_em_a = 1.0;   // ROW EM: CALIBRATED, EMMA's 0.25 per annual point of spread a quarter, in %/q units (% of real rate per %/q of spread)
+> au_em_b = 3.0;   // ROW EM: CALIBRATED, EMMA's 0.75 on the change of the spread, in %/q units
+> au_nfw_on = 1;   // ROW EM (R471): net foreign wealth in the consumption target, gap form (auspac_baseline sets 0 for one no-shock simulation)
+> au_c_nfa = 0.2;   // ROW EM: CALIBRATED, d log of the consumption target per unit of net foreign wealth over annual GDP (an MPC of 0.10 over a consumption share of 0.5)
+2461c2476
+< 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+(au_cei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_cei_on)*AU_PI_GAP)*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)+au_hh3_on*(au_hh_gn*(AU_HH_NLA(-1)-X_AU_HHNREF)+au_hh_gi*(AU_HH_IFA(-1)-X_AU_HHIREF)+au_hh_gh*(AU_HH_HA(-1)-X_AU_HHHREF)-au_c_w*(AU_WEALTH_GAP(-1)-X_AU_HHWREF))-au_ctw_on*au_c_w*((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1)-AU_P_QNM_L(-1))/100-X_AU_PCREF);
+---
+> 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+(au_cei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_cei_on)*AU_PI_GAP)*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)-au_nfw_on*au_c_nfa*AU_NFD_L/400+au_hh3_on*(au_hh_gn*(AU_HH_NLA(-1)-X_AU_HHNREF)+au_hh_gi*(AU_HH_IFA(-1)-X_AU_HHIREF)+au_hh_gh*(AU_HH_HA(-1)-X_AU_HHHREF)-au_c_w*(AU_WEALTH_GAP(-1)-X_AU_HHWREF))-au_ctw_on*au_c_w*((AU_P_C_L(-1)+AU_P_STAR_L(-1)+AU_PADJ_C(-1)-AU_P_QNM_L(-1))/100-X_AU_PCREF);
+2539c2554
+< 	pac_expectation_pac_mining =  h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100+au_theta_feer*AU_FEER_L(-1)+au_ga_on*au_ga_theta*AU_ABS_L(-1))) + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1) + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1) + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_mining_var_AU_S_GAP_lag_1*AU_S_GAP(-1);
+---
+> 	pac_expectation_pac_mining =  h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*(au_ibm_cf_load*(1-au_s_rent_m)*(AU_PCOM_L(-1)+(AU_S_GAP(-1)+AU_S_BAR(-1))/100+au_theta_feer*AU_FEER_L(-1)+au_ga_on*au_ga_theta*AU_ABS_L(-1)-au_em_on*AU_SEI_L(-1)/100)) + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1) + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1) + h_pac_mining_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_mining_var_AU_S_GAP_lag_1*AU_S_GAP(-1);
+2704c2719,2728
+< 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L;
+---
+> 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L;
+> 
+> 	[blockname='',name='AU_SPR']
+> 	AU_SPR =  AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;
+> 
+> 	[blockname='',name='AU_SEI_L']
+> 	AU_SEI_L =  AU_SEI_L(-1)-au_em_a*AU_SPR-au_em_b*(AU_SPR-AU_SPR(-1));
+> 
+> 	[blockname='',name='AU_NFD_L']
+> 	AU_NFD_L =  AU_NFA_BAR(-1)-AU_NFA_GDP(-1)-X_AU_NFREF;

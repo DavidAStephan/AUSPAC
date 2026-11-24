@@ -1,0 +1,29 @@
+22a23,24
+> 	AU_PCIB_L
+> 	AU_PCDV_L
+518a521,522
+> 	au_pcib_theta
+> 	au_pcib_rho
+1567,1569c1571,1573
+< au_s_mom = 0.2075772056780889;
+< au_s_nfa = 0.0001125;
+< au_s_pi = 0.2;
+---
+> au_s_mom = 0.2093239856032405;
+> au_s_nfa = 0;
+> au_s_pi = 0;
+2133a2138
+> 	res_AU_PCDV_L
+2368a2374,2375
+> au_pcib_theta = 0.211;   // REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciation per 1 of log commodity trend, the slower part
+> au_pcib_rho = 0.944;   // REVIEW ROW AB: CALIBRATED, the speed of the slower part (a three-year half-life)
+2697c2704,2710
+< 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L;
+---
+> 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L;
+> 
+> 	[blockname='',name='AU_PCIB_L']
+> 	AU_PCIB_L =  au_pcib_rho*AU_PCIB_L(-1)+(1-au_pcib_rho)*AU_PCDV_L;
+> 
+> 	[blockname='',name='AU_PCDV_L']
+> 	AU_PCDV_L =  AU_PCDV_L(-1)+AU_PCOM_BAR-AU_PCOM_BAR(-1)+res_AU_PCDV_L;

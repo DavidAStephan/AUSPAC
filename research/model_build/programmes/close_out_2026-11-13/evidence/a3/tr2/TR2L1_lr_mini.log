@@ -1,0 +1,58 @@
+==============================================================================
+MINI BATTERY 'TR2L1R0'  —  2026-11-22 11:04:39
+  arms : eps_c,eps_eff_bar,eps_eff_wdr,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_bar,eps_pibar_au,eps_pibar_perm,eps_pop_bar_B,eps_pop_wdr,eps_s,eps_tot_perm,eps_tp,eps_ustar_A,eps_ustar_B,eps_wdr_perm
+  regimes: R0   (fewer than three = tier T1a iteration check, NOT the mini)
+  T    : 200   (R70: 200 is the only SCOREABLE horizon; this is a diagnostic either way)
+  model: dcf03cf8483b (git blob hash, as the probe stamps it)
+  swap : total = 6144.00M  used = 5112.44M  free = 1031.56M  (encrypted)
+==============================================================================
+
+== MINI 'TR2L1R0': 109 s wall clock ==
+
+-- solve --
+R0 solved (99 s)
+MCE solved (99 s)
+HY solved (99 s)
+
+-- verdicts per regime (wall rows only) --
+  R0     25 CONVERGING HDEP    6 FAIL HDEP    2 FAIL MOVING HDEP    6 MOVING HDEP  233 PASS  101 PASS HDEP 
+  MCE  
+  HY   
+
+-- ⭐ MOVING rows (R70's settled leg: inside the band but still travelling = FAIL) --
+   R0    eps_i          AU_NFA_GDP              Q(T/2)   -0.291430  Q(T-40)   -0.006779  Q(T)   +0.050991    FAIL MOVING HDEP
+   R0    eps_g          AU_HH_COR               Q(T/2)   -0.113203  Q(T-40)   +0.018322  Q(T)   +0.007329    MOVING HDEP
+   R0    eps_g          real_wage               Q(T/2)   +0.117625  Q(T-40)   +0.008761  Q(T)   -0.002411    MOVING HDEP
+   R0    eps_s          AU_X                    Q(T/2)   +0.055051  Q(T-40)   +0.009675  Q(T)   -0.001705    MOVING HDEP
+   R0    eps_pibar_au   real_wage               Q(T/2)   +0.157179  Q(T-40)   +0.008271  Q(T)   -0.005684    MOVING HDEP
+   R0    eps_ustar_B    AU_X                    Q(T/2)   +0.107707  Q(T-40)   -0.015470  Q(T)   -0.003837    MOVING HDEP
+   R0    eps_ustar_B    AU_NFA_GDP              Q(T/2)   +0.808558  Q(T-40)   +0.184712  Q(T)   -0.008043    MOVING HDEP
+   R0    eps_tp         AU_NFA_GDP              Q(T/2)   +0.118048  Q(T-40)   +0.161183  Q(T)   +0.105582    FAIL MOVING HDEP
+
+-- FAIL rows --
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.927402    FAIL HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.926762    FAIL HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.926749    FAIL HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.959863    FAIL HDEP
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.925451    FAIL HDEP
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.050991    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -0.082046    FAIL HDEP
+   R0    eps_tp         AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.105582    FAIL MOVING HDEP
+
+-- token --
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 359 PASS, 14 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+
+==============================================================================
+⛔ THIS IS A DIAGNOSTIC, NOT D0. The scoreboard is run below to SHOW you that:
+==============================================================================
+D0 LONG-RUN NEUTRALITY (check_lr_neutrality.py; charter §4) -- KILL on a NEW failure only
+  report [11-22 11:06] auspac/probes/lr_neutrality_report.txt; pin present
+  ⚠ DIAGNOSTIC RUN -- the probe FINISHED and declared itself NOT SCOREABLE (719 row(s) parsed).
+     A reduced arm/regime set or a non-200 horizon is diagnosis, never D0 (R71, §1.-470). NOT MEASURED.
+   (exit 2 = cannot read / not measured, as intended)
+
+⚠ NOT MEASURED BY THIS RUN: the 10 LR arms outside 'eps_c,eps_eff_bar,eps_eff_wdr,eps_g,eps_hours_bar,eps_i,eps_pQ_nm,eps_part_bar,eps_pibar_au,eps_pibar_perm,eps_pop_bar_B,eps_pop_wdr,eps_s,eps_tot_perm,eps_tp,eps_ustar_A,eps_ustar_B,eps_wdr_perm'; and D1 solves, D2' plausibility,
+  D3 class sign, D4 anticipation, D5 harness walls — every one of run_step_fast.sh's other 8 legs.
+  BEFORE A LANDING OR A RE-PIN:  zsh auspac/run_step_fast.sh <TAG>
+
+log: auspac/ledger/logs/MINI_TR2L1R0_20261122_110439.log

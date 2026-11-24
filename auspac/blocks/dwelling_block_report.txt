@@ -1,5 +1,5 @@
 AUSPAC dwelling investment — COMPOSITE (Design II) target
-run stamp: 2026-11-21 13:04:20
+run stamp: 2026-11-25 07:26:11
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED)
 
 PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
@@ -10,7 +10,7 @@ PER-BLOCK PRECONDITION (§1.-72), read off the compiled model:
   built by analogy with consumption would have declared the wrong components.
 
 === estimated (ROW SP.L1, R259 -- PAC-consistent concentrated NLS, h re-minted per grid point, ex-2020/21; grid optimum) ===
-  au_ecm_pac_ih            = +0.0500000000   (95% LR interval 0.020..0.080; production b0_ih 0.5397 rejected, LR 236)
+  au_ecm_pac_ih            = +0.1500000000   (ROW IHT, R466: the profile with a linear target trend in the fit, 95% LR set 0.09..0.22; the no-trend speed 0.05 [superseded] rejected, LR 8.1; production b0_ih 0.5397 rejected, LR 236)
   au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 3.93; b2_ih = 0 asserted))
 === CALIBRATED (ROW SP.L1, R261) ===
   au_ih_ygap_sr            = +0.2179000000   <- b3_ih on diff(AU_Y_GAP), the ported value KEPT (R261): AU OLS 2.24 is mostly the mechanical part
@@ -38,11 +38,11 @@ imposed (disclosed):
        sum = 1.000000000000 (asserted EXACTLY 1: a_ih_y stays a UNIT long-run elasticity)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-ih) : true
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_ih native +0.0648679159   live +0.0500000000   ratio 0.77x
+  au_ecm_pac_ih native +0.0648679159   live +0.1500000000   ratio 2.31x
   au_ih_pac_L1  native +0.2214205868   live +0.2000000000
 CONDITIONAL NLS (ROW E1-ih) -- EC 0.5397 and dy 0 held: au_ih_pac_L1 +0.511735 (t 3.93)
   au_ih_dy      native +0.4384408934   retired 0
-  ANCHOR TEST au_ecm_pac_ih          native +0.064868  s.e. 0.040817  anchor +0.050000  t vs anchor  +0.36  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ecm_pac_ih          native +0.064868  s.e. 0.040817  anchor +0.150000  t vs anchor  -2.09  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
   ANCHOR TEST au_ih_pac_L1           native +0.221421  s.e. 0.069904  anchor +0.200000  t vs anchor  +0.31  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
   ANCHOR TEST au_ih_dy               native +0.438441  s.e. 0.280356  anchor +0.000000  t vs anchor  +1.56  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
   R367 (register §1.-1059): au_ih_uc, au_ih_ph, au_ih_pnew, a_ih_hd_w, au_c_eg_h DELETED with AU_UC_H_GAP, AU_TAU_PROP_GAP and AU_DLN_IH_L1;
@@ -94,8 +94,8 @@ standing claim that AUSPAC had none. §1.-74 built blocks/financial.mod — AU_R
 reads AU_I10Y_GAP at 0.6811 and AUSPAC HAS a term structure. Found by Check T.
 
 minted PAC expectation parameters:
-  h_pac_ih_component1_constant                         = +0.0045617877701314
-  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0023671585445430
+  h_pac_ih_component1_constant                         = +0.0054301507287252
+  h_pac_ih_component1_var_AUX_DIFF_10_lag_1            = +0.0070683928006102
   h_pac_ih_component1_var_AU_HD_GAP_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_IH_HAT_lag_1              = +0.0000000000000000
   h_pac_ih_component1_var_AU_YHAT_NM_lag_1             = +0.0000000000000000
@@ -113,29 +113,29 @@ minted PAC expectation parameters:
   h_pac_ih_component1_var_AU_DPCOM_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PIBAR_lag_1               = +0.0000000000000000
   h_pac_ih_component1_var_AU_PI_M_lag_1                = +0.0000000000000000
-  pac_ih_component1_pac_growth_neutrality_correction   = +0.1792870313460350
-  h_pac_ih_component2_constant                         = +0.0000122319842688
+  pac_ih_component1_pac_growth_neutrality_correction   = +0.0568800588668158
+  h_pac_ih_component2_constant                         = +0.0000351248367516
   h_pac_ih_component2_var_AUX_DIFF_10_lag_1            = +0.0000000000000000
   h_pac_ih_component2_var_AU_HD_GAP_lag_1              = +0.0000000000000000
-  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = -0.0425687247575173
-  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.0028918817510940
-  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0012463111309083
+  h_pac_ih_component2_var_AU_IH_HAT_lag_1              = -0.1043516425503389
+  h_pac_ih_component2_var_AU_YHAT_NM_lag_1             = +0.0287363269521095
+  h_pac_ih_component2_var_AU_I_GAP_lag_1               = -0.0045684320030279
   h_pac_ih_component2_var_AU_I_GAP_LAG_lag_1           = +0.0000000000000000
-  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0001799903091879
-  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0001905895848565
-  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0011762368145580
-  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0008830855337442
-  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0030840043012041
-  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000006266454937
-  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000022196868986
-  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0000468527464828
-  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000056191366573
-  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0001330650731773
-  h_pac_ih_component2_var_AU_PIBAR_lag_1               = -0.0000239158921837
-  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000043447173536
+  h_pac_ih_component2_var_AU_PI_GAP_lag_1              = +0.0012797508779286
+  h_pac_ih_component2_var_AU_U_GAP_lag_1               = +0.0004240190979481
+  h_pac_ih_component2_var_AU_QM_GAP_lag_1              = +0.0062821092860599
+  h_pac_ih_component2_var_AU_YHAT_NMK_GAP_lag_1        = +0.0055964321542087
+  h_pac_ih_component2_var_AU_YHAT_DW_GAP_lag_1         = +0.0101264901909715
+  h_pac_ih_component2_var_AU_S_GAP_lag_1               = +0.0000063954110994
+  h_pac_ih_component2_var_AU_S_GAP_LAG_lag_1           = -0.0000117231165485
+  h_pac_ih_component2_var_AU_G_GAP_lag_1               = +0.0013102724954695
+  h_pac_ih_component2_var_AU_YHAT_US_lag_1             = +0.0000220919772008
+  h_pac_ih_component2_var_AU_DPCOM_lag_1               = +0.0007807714038557
+  h_pac_ih_component2_var_AU_PIBAR_lag_1               = -0.0000826636390079
+  h_pac_ih_component2_var_AU_PI_M_lag_1                = +0.0000264639002054
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (21-Nov-2026 13:04:20).
+// This file has been generated by Dynare (25-Nov-2026 07:26:11).
 h_pac_ih_component1_constant+au_ih_hat_w*h_pac_ih_component2_constant + (h_pac_ih_component1_var_AUX_DIFF_10_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AUX_DIFF_10_lag_1)*diff(AU_IH_O(-1))
  + (h_pac_ih_component1_var_AU_HD_GAP_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_HD_GAP_lag_1)*AU_HD_GAP(-1)
  + (h_pac_ih_component1_var_AU_IH_HAT_lag_1+au_ih_hat_w*h_pac_ih_component2_var_AU_IH_HAT_lag_1)*AU_IH_HAT(-1)
@@ -194,21 +194,22 @@ auspac/ported/model_object.json, asserted to 1e-12, never typed:
   au_rho_uc_tr             = +0.9500000000
   au_theta_uc              = +4.0000000000
   au_theta_stamp           = +2.0000000000
-  au_rho_ph                = +0.5645399862
+  au_rho_ph                = +0.5049633886
   au_alpha_ph_y            = +0.0000000000
   au_alpha_ph_r            = -0.4700000000
-  au_lambda_ph             = +0.0303309216
-  au_alpha_ph_hd           = +0.1408904278
+  au_lambda_ph             = +0.1129261578
+  au_alpha_ph_hd           = +0.5245542775
   au_lh_anchor             = +1.6674000000
   worst |auspac - production| = 0.000e+00   (au_lh_anchor is DERIVED from
   production's own SS expression at au_pac.mod:3614, not typed)
   ⭐ REVIEW ROW 4.3 (register §1.-1173): the two speeds and the housing-demand and real-rate loadings are NO LONGER the reference's (ESTIMATED speeds, CALIBRATED loadings (long run held)).
     OLS of the house-price law as it ships, 1995Q1 on without 2020Q1-2021Q4, T 118:
-    persistence   +0.5645 (t 6.94)   reference 0.5114   shipped 0.5645  ESTIMATED
-    speed         +0.0303 (t 1.86)   reference 0.1840 (t against it -9.41)   shipped 0.0303  ESTIMATED
-    real rate     free estimate +0.0037 (t 0.02; not identified)   reference -0.8253 (t against it +3.40)   shipped -0.4700 (t against it +1.95)  CALIBRATED at -0.47 (ROW PHR, ruled in register 1.-1184, R446; landed in 1.-1187): the largest loading the block's acceptance test admits, near the estimate to 2019Q4; row CO4/E's long-run value was -0.1360 (AUSPAC_PHR=longrun restores it; AUSPAC_PHR=ported keeps the reference value)
-    housing demand -0.0506 (t -0.35)  reference 0.8547 (t against it -6.18)   shipped 0.1409  CALIBRATED: the reference's long-run loading (t of the fit against it -1.31)
-    law roots [0.92173 0.61248] (modulus 0.9217 / 0.6125)
+    ROW PHT: fitted with a constant, a linear trend and a trend that stops at 2003Q3 (regressors of the fit, not in the law)
+    persistence   +0.5050 (t 6.79)   reference 0.5114   shipped 0.5050  ESTIMATED
+    speed         +0.1129 (t 4.41)   reference 0.1840 (t against it -2.78)   shipped 0.1129  ESTIMATED
+    real rate     free estimate -0.3855 (t -1.51; not identified)   reference -0.8253 (t against it +1.72)   shipped -0.4700 (t against it +0.33)  CALIBRATED at -0.47 (ROW PHR, ruled in register 1.-1184, R446; landed in 1.-1187): the largest loading the block's acceptance test admits, near the estimate to 2019Q4; row CO4/E's long-run value was -0.5065 (AUSPAC_PHR=longrun restores it; AUSPAC_PHR=ported keeps the reference value)
+    housing demand +0.6335 (t 1.83)  reference 0.8547 (t against it -0.64)   shipped 0.5246  CALIBRATED: the reference's long-run loading (t of the fit against it +0.31)
+    law roots [0.69602+0.14325i 0.69602-0.14325i] (modulus 0.7106 / 0.7106)
   ⭐ SEVEN EQUATIONS, NOT TWELVE, AND THE REASON IS MEASURED: beta_phy,
   beta_phuc and beta_rent_ph are ALL EXACTLY ZERO in the compiled model, so
   ph_eq reduces to -theta_uc*uc_trend(-1) - theta_stamp*tau_stamp_gap(-1) and
@@ -231,7 +232,7 @@ auspac/ported/model_object.json, asserted to 1e-12, never typed:
   CONTROL C2 (on data, before the model runs): raw real drift +0.00902 log/q,
   de-trended drift -1.03e-19 log/q — the de-trend is load-bearing, not decoration.
   ⚠ DISCLOSED, NOT GATED: sd(AU_DLN_PH) = 0.02026. The ported law has effective
-  root 1-lambda_ph = 0.970 (half-life ~22.5 q) while the de-trended house-price
+  root 1-lambda_ph = 0.887 (half-life ~5.8 q) while the de-trended house-price
   gap has decade-long swings, so res_AU_DLN_PH is EXPECTED to be large. That is
   an honest statement about the object, not a failed port: production carries
   eps_ph precisely because production does not explain it either.

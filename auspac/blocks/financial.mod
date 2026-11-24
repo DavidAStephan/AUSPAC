@@ -945,7 +945,8 @@ model;
   [name='AU_NFA_GDP']
   AU_NFA_GDP = AU_NFA_GDP(-1) - au_theta_nfa*AU_NFA_GDP(-1)
              + AU_TB_GAP - AU_INC_OUT_GAP
-             + au_nfa_reval*(AU_S_GAP - AU_S_GAP(-1))
+             + au_nfa_reval*(AU_S_GAP - AU_S_GAP(-1) + AU_S_BAR - AU_S_BAR(-1))   // ROW NR (2026-11-22): the valuation leg reads the ACTUAL rate, gap plus equilibrium
+ 
              + res_AU_NFA_GDP;
 
   // ⭐ PHASE F (2026-09-22): production's ca_gap (au_pac.mod:2945) and gni_gap (:2948). SINKS -- read by nothing here or in production; residual-free.

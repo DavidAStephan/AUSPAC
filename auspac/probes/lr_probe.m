@@ -336,6 +336,7 @@ dynare('consumption_joint_hyb', 'nopreprocessoroutput', 'notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 a0h = pf_map_auspac(enames, xnamesB, initH, lastH, BinitH, XallH, ishkH, 0.25);
 opt = struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10);   % HY accept_relres (register 1.-650): rungs judged on the correctness wall (N1.2b/N1.6d)
+a0h = pf_emref_attach(a0h, T, opt);   % ROW EM (register §1.-1206): the integral's references from the HY EM-off no-shock path at this horizon (pf_emref_attach)
 [oo0h, d0h] = pf_solve_ramp(T, a0h, opt);
 okH = ~isfield(d0h, 'rampfail') && d0h.ok && d0h.relres < 1e-10;
 frep('HY NO-SHOCK REFERENCE at T=%d: ok %d relres %.3e : %s\n', T, d0h.ok, d0h.relres, string(okH));

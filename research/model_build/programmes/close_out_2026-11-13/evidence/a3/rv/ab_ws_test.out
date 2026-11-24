@@ -1,0 +1,47 @@
+apply_AB: auspac/model/apply_review_rows.m (3 edit(s))
+apply_AB: auspac/blocks/financial.m (2 edit(s))
+apply_AB: auspac/aux/unit_bridges_pin.txt (1 edit(s))
+CHECKCODE model/apply_review_rows: 46 message(s), 0 parse-class
+CHECKCODE blocks/financial: 5 message(s), 0 parse-class
+[10:34:10] pilot:   Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and PILOT GATE: ALL PASS 
+financial ROW 3.7: au_s_nfa = (1-rho_s)*alpha_s_nfa = 0.000000e+00 ; au_nfa_reval 0.4500 ; NFA gap on history = 0 (C-37c); AU_S_GAP OLS range 1995Q1..2026Q2 vs block 1995Q1..2026Q2 (C-37d)
+financial ROW RX1: au_s_mom OLS +0.209324 (rho at the ruled 0.775, N 132, Newey-West(4) t +2.85; bar |t| >= 1.96: true) -> shipped +0.209324
+[10:34:11] joint diff: 21 changed lines (17 not expectation weights); candidate joint d6723eef6c6a
+> 	AU_PCIB_L
+> 	AU_PCDV_L
+> 	au_pcib_theta
+> 	au_pcib_rho
+> au_s_mom = 0.2093239856032405;
+> au_s_nfa = 0;
+> au_s_pi = 0;
+> 	res_AU_PCDV_L
+> au_pcib_theta = 0.211;   // REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciati
+> au_pcib_rho = 0.944;   // REVIEW ROW AB: CALIBRATED, the speed of the slower part (a three-year half-life)
+> 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L;
+> 
+> 	[blockname='',name='AU_PCIB_L']
+> 	AU_PCIB_L =  au_pcib_rho*AU_PCIB_L(-1)+(1-au_pcib_rho)*AU_PCDV_L;
+> 
+> 	[blockname='',name='AU_PCDV_L']
+> 	AU_PCDV_L =  AU_PCDV_L(-1)+AU_PCOM_BAR-AU_PCOM_BAR(-1)+res_AU_PCDV_L;
+[10:35:58] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 362 PASS, 11 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+R0, 18 arms: not passing 46 (record) -> 42 (new)
+  eps_c          AU_NFA_GDP       tol 0.050000 | CONVERGING HDEP +0.041639 -> PASS HDEP +0.013337
+  eps_g          AU_IB            tol 0.010000 | PASS HDEP -0.008749 -> FAIL HDEP -0.010897
+  eps_g          AU_NFA_GDP       tol 0.050000 | MOVING HDEP -0.042465 -> FAIL MOVING HDEP -0.080850
+  eps_g          AU_RW_L          tol 0.010000 | MOVING HDEP -0.002044 -> PASS HDEP -0.001628
+  eps_g          AU_X             tol 0.010000 | PASS HDEP -0.002643 -> CONVERGING HDEP -0.001546
+  eps_i          AU_IB            tol 0.010000 | PASS HDEP +0.004145 -> CONVERGING HDEP +0.004869
+  eps_i          AU_K             tol 0.010000 | PASS HDEP -0.003111 -> CONVERGING HDEP -0.003197
+  eps_i          real_wage        tol 0.010000 | MOVING HDEP +0.000465 -> PASS HDEP -0.000618
+  eps_pQ_nm      AU_KB_NM         tol 0.010000 | CONVERGING HDEP +0.005240 -> PASS HDEP +0.000665
+  eps_pQ_nm      AU_NFA_GDP       tol 0.050000 | MOVING HDEP -0.037219 -> CONVERGING HDEP +0.125337
+  eps_pibar_au   AU_RW_L          tol 0.010000 | MOVING HDEP -0.002710 -> CONVERGING HDEP +0.000404
+  eps_s          AU_IB            tol 0.010000 | MOVING -0.000640 -> PASS -0.000248
+  eps_s          AU_X             tol 0.010000 | MOVING HDEP -0.000992 -> PASS -0.001683
+  eps_tp         AU_HH_COR        tol 0.010000 | PASS HDEP -0.004302 -> CONVERGING HDEP -0.005115
+  eps_ustar_B    AU_KB_NM         tol 0.010000 | CONVERGING HDEP +0.005184 -> PASS HDEP +0.003052
+  eps_ustar_B    AU_NFA_GDP       tol 0.050000 | MOVING HDEP -0.027571 -> CONVERGING HDEP +0.026955
+  eps_ustar_B    AU_RW_L          tol 0.010000 | CONVERGING HDEP +0.003049 -> PASS HDEP +0.003437
+  eps_ustar_B    real_wage        tol 0.010000 | CONVERGING HDEP +0.004450 -> PASS HDEP +0.004497
+[10:35:58] AB WS TEST END

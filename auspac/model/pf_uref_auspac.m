@@ -34,7 +34,11 @@ if ~isempty(cacheKey) && strcmp(cacheKey, key), u = cacheVal; return; end
 p0 = M_.params(ip);
 M_.params(ip) = 0;
 in2 = find(strcmp(M_.param_names, 'au_nlive'), 1); n20 = NaN; if ~isempty(in2), n20 = M_.params(in2); M_.params(in2) = 0; end   % ROW 10.2m: the live employment drive is OFF on the reference path too
-restorer = onCleanup(@() pf_uref_restore(ip, p0, in2, n20));
+% ROW EM (register §1.-1206): the exchange-rate integral and the NFA-wealth term are OFF on this path too. Its gap-form references come from
+% the R0 pass, so on a forward path they integrate the regime gap without bound (EML1: this reference reached AU_U_GAP -6.12 pp at Q400).
+% With them off it is the EM-off path pf_emref_attach makes exact for the EM-on model.
+iem = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on'})); em0 = M_.params(iem); M_.params(iem) = 0;
+restorer = onCleanup(@() pf_uref_restore(ip, p0, in2, n20, iem, em0));
 % ⭐⭐⭐ ROW N2.2e (2026-09-19, register §1.-479/§1.-480): DECOUPLE THE REFERENCE'S HORIZON FROM THE SOLVE'S.
 % MEASURED DEFECT: this reference is solved at N = size(a.Xbase,1) -- the SAME horizon as the main solve -- with
 % au_pvu_live = 0 AND au_nlive = 0, so it pins a DIFFERENT MODEL at the SAME terminal quarter. The two paths then
@@ -87,8 +91,9 @@ fprintf('pf_uref_auspac: reference AU_U_GAP over %d quarters, relres %.2e, Q1 %+
 cacheKey = key; cacheVal = u;
 end
 
-function pf_uref_restore(ip, p0, in2, n20)
+function pf_uref_restore(ip, p0, in2, n20, iem, em0)
 global M_
 M_.params(ip) = p0;
+if nargin >= 6 && ~isempty(iem), M_.params(iem) = em0; end   % ROW EM
 if ~isempty(in2), M_.params(in2) = n20; end   % ROW 10.2m: restored on EVERY exit path, success or assert
 end

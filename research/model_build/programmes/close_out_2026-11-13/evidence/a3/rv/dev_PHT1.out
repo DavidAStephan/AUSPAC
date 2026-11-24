@@ -1,0 +1,28 @@
+DEV PHT1 START 11-22 16:18:03 | record dcf03cf8483b | sync 1s
+DEV_SET au_lambda_ph: 0.03033092162816333 -> 0.1179
+DEV_SET au_rho_ph: 0.5645399861538045 -> 0.5949
+DEV_SET au_alpha_ph_hd: 0.1408904278021261 -> 0.5477
+edited joint 65bc10670d3c (3 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          dwelling_investment_pct      record   -0.3795  screen   -0.3180  MOVE
+  eps_g          consumption_pct              record   -0.7513  screen   -0.7467  BAND out->IN
+  eps_g          dwelling_investment_pct      record   -0.5125  screen   -0.4240  MOVE
+  eps_i          consumption_pct              record   -0.2595  screen   -0.2302  MOVE
+  eps_i          dwelling_investment_pct      record   -1.1087  screen   -0.9737  MOVE
+  eps_i          imports_pct                  record   -0.4056  screen   -0.3552  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.3098  screen   -0.2529  MOVE
+  eps_pop_barB   dwelling_investment_pct      record   +2.8452  screen   +3.2283  MOVE
+  eps_s          dwelling_investment_pct      record   +0.7028  screen   +0.5903  MOVE
+  eps_tot_perm   dwelling_investment_pct      record   -0.1407  screen   -0.1059  MOVE
+  eps_tp         dwelling_investment_pct      record   +0.1222  screen   +0.0931  MOVE
+  eps_wdr        dwelling_investment_pct      record   +0.0253  screen   +0.0175  MOVE
+R0 SCREEN DIFF: 0 sign, 1 band (1 in / 0 out), 11 move | 208 cells
+R0 panel: 135s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 106 PASS, 9 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.926254    FAIL HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   +0.282999  Q(T-40)   -0.042121  Q(T)   -0.100780    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -0.100780    FAIL MOVING HDEP
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.093802    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.927288    FAIL HDEP
+R0 LR: 191s
+DEV PHT1: DONE (191s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_PHT1_20261122_161803.log

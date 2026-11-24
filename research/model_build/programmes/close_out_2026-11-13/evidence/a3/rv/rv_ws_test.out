@@ -1,0 +1,29 @@
+ROW RK applied to /Users/davidstephan/AUSPAC_devws: auspac_baseline.m, the launch re-base of AU_RP_K in the user cost
+ROW WK applied to /Users/davidstephan/AUSPAC_devws: wages.m, the reference slope on the simulated regressor
+ROW PHT applied to /Users/davidstephan/AUSPAC_devws: dwelling.m REVIEW ROW 4.3, the fit with target trends
+ROW NR applied to /Users/davidstephan/AUSPAC_devws: financial.mod, the NFA valuation leg on d(AU_S_GAP + AU_S_BAR)
+CHECKCODE blocks/wages: 6 messages, 0 parse-class
+CHECKCODE blocks/dwelling: 5 messages, 0 parse-class
+CHECKCODE parity/auspac_baseline: 4 messages, 0 parse-class
+[16:51:08] pilot:   Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and PILOT GATE: ALL PASS 
+  au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
+  WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,
+   -au_w_kappa*(AU_PV_U/100)) : true
+  au_w_kappa estimate 1097.1132 (s.e. 560.8405, t 1.96; t against the reference's 289.8781: +1.44) = 0.2194 %/q of wage growth per pp of unemployment gap (the reference's: 0.0580)
+  au_w_kappa (shipped)     = +917.0283152663   <- NOT adopted; the reference's slope ships on the simulated regressor (ROW WK): kappa_w x 0.063269927274 / (1 - beta_w) = 917.0283, t of the estimate against it +0.32
+  ⭐ REVIEW ROW 4.3 (register §1.-1173): the two speeds and the housing-demand and real-rate loadings are NO LONGER the reference's (ESTIMATED speeds, CALIBRATED loadings (long run held)).
+    OLS of the house-price law as it ships, 1995Q1 on without 2020Q1-2021Q4, T 118:
+    ROW PHT: fitted with a constant, a linear trend and a trend that stops at 2003Q3 (regressors of the fit, not in the law)
+    persistence   +0.5050 (t 6.79)   reference 0.5114   shipped 0.5050  ESTIMATED
+    speed         +0.1129 (t 4.41)   reference 0.1840 (t against it -2.78)   shipped 0.1129  ESTIMATED
+    real rate     free estimate -0.3855 (t -1.51; not identified)   reference -0.8253 (t against it +1.72)   shipped -0.4700 (t against it +0.33)  CALIBRATED at -0.47 (ROW PHR, ruled in register 1.-1184, R446; landed in 1.-1187): the largest loading the block'
+    housing demand +0.6335 (t 1.83)  reference 0.8547 (t against it -0.64)   shipped 0.5246  CALIBRATED: the reference's long-run loading (t of the fit against it +0.31)
+    law roots [0.69602+0.14325i 0.69602-0.14325i] (modulus 0.7106 / 0.7106)
+[16:51:08] joint diff: 10 changed lines (5 not expectation weights); candidate joint 9d23c01c7b5d
+> au_alpha_ph_hd = 0.5245542774770174;
+> au_lambda_ph = 0.1129261577814101;
+> au_rho_ph = 0.5049633885873178;
+> au_w_kappa = 917.0283152662644;
+> 	AU_NFA_GDP =  AU_TB_EFF+AU_NFA_GDP(-1)-AU_NFA_GDP(-1)*au_theta_nfa-AU_INC_OUT_GAP+au_nfa_reval*(AU_S_BAR+AU_S_GAP-AU_S_GAP(-1)-AU_S_BAR(-1))+res_AU_NFA_GDP;
+[16:51:08] candidate joint kept at /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/rv_candidate_joint.mod
+[16:51:08] RV WS TEST END

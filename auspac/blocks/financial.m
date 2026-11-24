@@ -278,7 +278,9 @@ port_f = struct( ...
     ... % ⚠ THE BRIDGE IS NAMED, NOT A BARE 100: the two-class doctrine forbids an implicit rescale.
     ... % S_BRIDGE_PI is set from the same constant the FX block uses and control C-85 asserts they
     ... % agree to 1e-12, so the two copies cannot drift.
-    'au_s_pi',            0.002 * S_BRIDGE_PI);   % ⭐ ROW SP.P6b (R275, §1.-907): CALIBRATED 0.2 -- inside the F15 95 % interval -2.11..+0.23 and the
+    'au_s_pi',            0 * S_BRIDGE_PI);   % ⭐ ROW AB2 (R470, §1.-1205, 2026-11-24): ZERO -- the leg is removed: its own estimate on the real TWI has the
+    ... % opposite sign, it has no long-run role, and the two exchange-rate class signs it was kept for (efficiency, cost push) hold without it (dev loop RVAB5).
+    ... % [superseded 2026-11-24, row AB2] ROW SP.P6b (R275, §1.-907): CALIBRATED 0.2 [superseded] -- inside the F15 95 % interval -2.11..+0.23 and the
     ... % R0 window [0.1, 0.5] where the efficiency and cost-push RER class signs both hold; the real-rate-UIP stand-in. [superseded 2026-10-18, row SP.P6b] ROW SP.P6 (R273, §1.-902): ZERO -- on the actual REAL TWI (F15) the leg is -0.94 (t -1.57) and
     ... % the ported alpha_s_pi x 100 = +1 is rejected (t -3.25); a nominal-PPP differential has no place in a REAL-rate law. [superseded 2026-10-18,
     ... % row SP.P6] pprod('alpha_s_pi') * S_BRIDGE_PI, au_pac.mod:2877, the DIFFERENTIAL leg
@@ -891,6 +893,10 @@ for k = 1:size(h7map,1)
     if d > h7worst, h7worst = d; h7worstname = h7map{k,2}; end
 end
 assert(h7worst < 1e-12, 'financial STEP H: port failed, worst |diff| %.3e on %s', h7worst, h7worstname);
+set_param_value('au_theta_nfa', 0.0118);   % ⭐ ROW EM (R471, §1.-1206, 2026-11-24): the ACCOUNTING dilution of a ratio to nominal GDP, au_g_y + au_pi_ss =
+% 0.554 + 0.625 = 1.18 %/q. The ported value [superseded 2026-11-24, row EM] 0.025 (row N2.1, a stock error-correction) stood in for the wealth channel
+% row EM adds to the consumption target (programme SW stage EM2b: without it NFA runs 2.6-3 times further and does not settle). Set AFTER the port
+% assert, so the history below (h7_ero, l4_rho) reads the same value.
 % ⛔ ASSERTED, NOT ASSUMED. beta1_tp = 0 is CHECK J's FOUNDING CASE ("built, then never
 % estimated, shipped inert"). If production ever estimates it, tp gains a domestic-cycle leg and
 % this fires rather than AUSPAC carrying an untested channel.
@@ -981,7 +987,9 @@ for k = 1:size(r37map,1), set_param_value(r37map{k,2}, pprod(r37map{k,1})); end
 % (long-run loading 0.050, s.e. 0.050; §5.36, §1.-790); the port's 8.44e-4 (0.084) and zero are both inside that interval and the dd data
 % cannot identify it (the NFA gap is identically zero on history, R36). Zero was measured first and fails D0 (the NFA stock loses its
 % exchange-rate stabiliser); the point estimate shortens the RER's NFA-leg tail by about a third (Tier 0, evidence/ri_b).
-ri_j_alpha_s_nfa = 5.0e-4;
+ri_j_alpha_s_nfa = 0;   % ⭐ ROW AB2 (R470, §1.-1205, 2026-11-24): ZERO -- the foreign-asset leg is removed. It was never identified (the NFA gap is zero on
+% history), the RBA's small-model equations find no role for net foreign liabilities, the stock is stationary by dilution without it, and with it row AB
+% had to over-appreciate to offset it (0.273 against 0.211). [superseded 2026-11-24, row AB2] ROW RI.J: 5.0e-4 [superseded]
 set_param_value('au_s_nfa', (1 - pprod('rho_s'))*ri_j_alpha_s_nfa);   % (1-rho_s)*alpha, alpha CALIBRATED (ROW RI.J)
 r37worst = max([cellfun(@(p, t) abs(pval(t) - pprod(p)), r37map(:,1), r37map(:,2)); ...
                 abs(pval('au_s_nfa') - (1 - pprod('rho_s'))*ri_j_alpha_s_nfa)]);   % ROW RI.J

@@ -386,7 +386,7 @@ anchor_test(fid, 'au_w_pac_L1', bW, tW, lambda_w, numel(yW), sprintf('%s..%s', c
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
 fprintf(fid, '  %-24s = %+.10f   <- %s, on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)\n', 'au_w_index', pval('au_w_index'), gTag);   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));   % ROW E1-w (register 1.-605)
-fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)\n', 'au_w_kappa', pval('au_w_kappa'));
+fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100); the SHIPPED au_w_kappa is the last value line of this report (ROW WK)\n', 'kappa_w (the reference''s)', pval('au_w_kappa'));   % ROW WK: not a value line of au_w_kappa (Check V read it as the live value)
 fprintf(fid, '  %-24s = %+.10f   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)\n', 'au_pi_ss', pval('au_pi_ss'));
 fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (R423; lambda_rw 0.03 superseded)\n', 'au_w_rw_gap', pval('au_w_rw_gap'));
 fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 0 (R423: the price markup pins the real wage; the closed lambda_rw_lvl 0.055 cited; WP1 free estimate 0.125, t -3.4, overruled)\n', 'au_ecm_pac_w', pval('au_ecm_pac_w'));
@@ -536,14 +536,22 @@ r35_x = -(1 - r35_bw)*dbase.AU_U_GAP(r35_r-1).data/100/100;
 r35_k = isfinite(r35_y) & isfinite(r35_x) & ~r35_cv; r35_y = r35_y(r35_k); r35_x = r35_x(r35_k);
 r35_b = r35_x \ r35_y; r35_e = r35_y - r35_x*r35_b; r35_se = sqrt((r35_e'*r35_e)/(numel(r35_y) - 1)/(r35_x'*r35_x)); r35_t = r35_b/r35_se;
 r35_port = pval('au_w_kappa'); r35_ship = ~strcmp(getenv('AUSPAC_WK'), 'ported') && abs(r35_t) >= 1.96 && r35_b > 0;
-r35_tag = 'NOT adopted (the reference''s value ships)'; if r35_ship, set_param_value('au_w_kappa', r35_b); r35_tag = 'ESTIMATED, adopted (R89)'; end
+r35_tag = 'PORTED: the estimate is NOT adopted, the reference''s value ships'; if r35_ship, set_param_value('au_w_kappa', r35_b); r35_tag = 'ESTIMATED, adopted (R89)'; end
+% ⭐ ROW WK (2026-11-22, the review after batch TR2): when the estimate is not adopted, the REFERENCE'S SLOPE ships, re-expressed on the regressor the joint
+% model simulates. The reference's kappa_w multiplies a present value whose unemployment loading is pv_bu (parsed above); the joint model's regressor loads
+% (1 - beta_w), so the 1:1 carry made the slope pv_bu/(1 - beta_w) = 3.2 times flatter than the reference's own. Every Tier 0 variant of the estimate lies
+% above the carried value and none rejects the re-expressed one (programme close_out_2026-11-13, evidence/a3/rv/wk_t0.txt). AUSPAC_WK=ported restores the carry.
+r35_eq = r35_port*pv_bu/(1 - r35_bw);
+if ~r35_ship && ~strcmp(getenv('AUSPAC_WK'), 'ported')
+    set_param_value('au_w_kappa', r35_eq); r35_tag = sprintf('DERIVED from the reference''s slope, the estimate NOT adopted; it ships on the simulated regressor (ROW WK): kappa_w x %.12f / (1 - beta_w) = %.4f, t of the estimate against it %+.2f', pv_bu, r35_eq, (r35_b - r35_eq)/r35_se);
+end
 fprintf('wages REVIEW ROW 3.5: slope in the simulated form %.4f (s.e. %.4f, t %.2f, t against the reference''s %.4f %+.2f, T %d) = %.4f %%/q per pp of unemployment gap (the reference''s: %.4f) -> %s\n', ...
         r35_b, r35_se, r35_t, r35_port, (r35_b - r35_port)/r35_se, numel(r35_y), r35_b*(1 - r35_bw)/100, r35_port*(1 - r35_bw)/100, r35_tag);
 fprintf(fid, '\nREVIEW ROW 3.5 (register §1.-1173): THE SLOPE RE-ESTIMATED IN THE SIMULATED FORM (adopted only if it meets the rule of R89; the shipped line below says which).\n');
 fprintf(fid, '  OLS of the wage equation as it ships on -(1-beta_w)*AU_U_GAP(-1)/100/100, the other coefficients held, 1995Q1 on without 2020Q1-2021Q4, T %d:\n', numel(r35_y));
 fprintf(fid, '  au_w_kappa estimate %.4f (s.e. %.4f, t %.2f; t against the reference''s %.4f: %+.2f) = %.4f %%/q of wage growth per pp of unemployment gap (the reference''s: %.4f)\n', ...
         r35_b, r35_se, r35_t, r35_port, (r35_b - r35_port)/r35_se, r35_b*(1 - r35_bw)/100, r35_port*(1 - r35_bw)/100);
-fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_w_kappa (shipped)', pval('au_w_kappa'), r35_tag);
+fprintf(fid, '  %-24s = %+.10f   <- (shipped) %s\n', 'au_w_kappa', pval('au_w_kappa'), r35_tag);
 fprintf(fid, '  (every control and line above reports the REFERENCE''s value, which the block''s port tests use)\n');
 fprintf(fid, '\nWAGES BLOCK: PORTED\n');
 fclose(fid);

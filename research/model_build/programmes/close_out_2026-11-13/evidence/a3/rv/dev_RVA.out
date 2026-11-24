@@ -1,0 +1,45 @@
+DEV RVA START 11-22 16:52:08 | record dcf03cf8483b | sync 1s
+ROW RK applied to /Users/davidstephan/AUSPAC_devws: auspac_baseline.m, the launch re-base of AU_RP_K in the user cost
+rv_dev_patch: 5 lines differ (parameters and the NFA valuation leg); candidate joint in place
+edited joint 9d23c01c7b5d (5 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_c          dwelling_investment_pct      record   -0.3795  screen   -0.3088  MOVE
+  eps_eff_bar    cpi_inflation_yy_pp          record   +0.1834  screen   -0.1808  SIGN, MOVE
+  eps_g          consumption_pct              record   -0.7513  screen   -0.6854  BAND out->IN
+  eps_g          cpi_inflation_yy_pp          record   +0.4431  screen   +0.4688  BAND in->OUT
+  eps_g          dwelling_investment_pct      record   -0.5125  screen   -0.4163  MOVE
+  eps_i          dwelling_investment_pct      record   -1.1087  screen   -0.9412  MOVE
+  eps_i          imports_pct                  record   -0.4056  screen   -0.3612  MOVE
+  eps_pQ_nm      dwelling_investment_pct      record   -0.3098  screen   -0.2473  MOVE
+  eps_pop_barB   cpi_inflation_yy_pp          record   -0.2175  screen   -0.2545  MOVE
+  eps_s          consumption_pct              record   +0.1431  screen   -0.1180  SIGN, MOVE
+  eps_s          dwelling_investment_pct      record   +0.7028  screen   +0.5690  MOVE
+  eps_tot_perm   business_investment_pct      record   +2.3376  screen   +2.6202  MOVE
+  eps_tot_perm   consumption_pct              record   +0.8421  screen   +0.9387  MOVE
+  eps_tot_perm   i10y_ann_pp                  record   +0.0245  screen   +0.0347  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0782  screen   +0.1471  BAND out->IN, MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0195  screen   +0.0368  MOVE
+  eps_tp         dwelling_investment_pct      record   +0.1222  screen   +0.0900  MOVE
+  eps_tp         exports_pct                  record   +0.0359  screen   -0.0349  SIGN, MOVE
+  eps_ustarA     cpi_inflation_yy_pp          record   -0.2543  screen   -0.3007  MOVE
+  eps_ustarB     cpi_inflation_yy_pp          record   -0.2384  screen   -0.2840  MOVE
+  eps_wdr        business_investment_pct      record   -0.1234  screen   -0.1449  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0052  screen   -0.0044  MOVE
+  eps_wdr        cpi_inflation_yy_pp          record   -0.0205  screen   -0.0175  MOVE
+  eps_wdr        dwelling_investment_pct      record   +0.0253  screen   -0.0168  SIGN, MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0061  screen   -0.0076  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0057  screen   -0.0072  MOVE
+R0 SCREEN DIFF: 4 sign, 3 band (2 in / 1 out), 24 move | 208 cells
+R0 panel: 138s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 357 PASS, 16 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.917810    FAIL HDEP
+   R0    eps_g          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   +0.011339    FAIL HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.921702    FAIL HDEP
+   R0    eps_i          AU_NFA_GDP              Q(T/2)   -0.174769  Q(T-40)   +0.010345  Q(T)   +0.063193    FAIL MOVING HDEP
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.063193    FAIL MOVING HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.921748    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.922493    FAIL HDEP
+   R0    eps_tp         AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.095020    FAIL
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.942139    FAIL HDEP
+R0 LR: 241s
+DEV RVA: DONE (241s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVA_20261122_165208.log

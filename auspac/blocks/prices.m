@@ -2374,14 +2374,32 @@ df_est = @(nm, st, j, how) sprintf('  %-24s = %+.16g   <- ESTIMATED (ROW DF, R42
 df_set = @(nm, v) set_param_value(nm, v);
 % ---- (1a) non-energy imports, on the ported target (no weight cointegrates, Tier 0; FR-BDF's pass-through 0.21 is not the Australian number)
 df_y = df_g('AU_PI_M_NE'); df_pcm = df_g('AU_PCM_AUD_L'); df_gap = df_L(df_g('AU_P_M_NE_STAR_L') - df_psl - df_g('AU_P_M_NE_L'));
-st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, [NaN; diff(df_pcm)], df_gap, df_one], {'rho', 'alpha', 'sr', 'ecm', 'const'}, df_t);
+% ⭐ ROW PMT (BATCH TR2, ruling R466, register §1.-1202; ROW IBD's form): the FIT carries two deterministic trends in the target, a linear trend and a
+% trend that stops at 2011Q3 (FIXED where ROW IBD's kink is, the exchange rate's peak: non-energy import prices fell 2.6 % a year against the target
+% until then and have kept pace since). The speed is 0.12 to 0.18 for any kink from 2010 to 2017 and 0.16 with the kinked trend alone
+% (close_out_2026-11-13/evidence/a3/tr2/tr_ols_t0.txt). Like the constant the trends stay OUT of the law: the projection holds the target's level
+% where the launch leaves it (auspac_baseline ROW SP.LD2a). AUSPAC_PMT=notrend restores the fit before the row; its EC is kept in the report (pmt_st0).
+pmt_st0 = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, [NaN; diff(df_pcm)], df_gap, df_one], {'rho', 'alpha', 'sr', 'ecm', 'const'}, df_t);
+if strcmp(getenv('AUSPAC_PMT'), 'notrend')
+    st = pmt_st0; pmt_how = 'EC on the ported target (AUSPAC_PMT=notrend: the fit before ROW PMT, no target trend)';
+    pmt_line = sprintf('    (1a) constant %+.4f (t %.2f), out of the law; residual sd %.3f %%/q', st.b(5), st.t(5), st.sd);
+else
+    pmt_tr = (1:numel(df_T))'; pmt_kq = find(dbase.dates == dates('2011Q3'), 1); assert(~isempty(pmt_kq), 'prices ROW PMT: 2011Q3 is not in dbase');
+    st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, [NaN; diff(df_pcm)], df_gap, df_L(pmt_tr), df_L(min(pmt_tr, pmt_kq)), df_one], ...
+                {'rho', 'alpha', 'sr', 'ecm', 'trend', 'kink', 'const'}, df_t);
+    pmt_how = 'EC on the ported target with a linear and a kinked target trend in the fit (ROW PMT, R466)';
+    pmt_line = sprintf(['    (1a) ROW PMT: out of the law -- constant %+.4f (t %.2f), linear trend %+.5f (t %.2f), trend to 2011Q3 %+.5f (t %.2f): the target moves %+.2f %% a year ' ...
+        'before 2011Q3 and %+.2f after; residual sd %.3f %%/q; the fit with no trend: EC %+.4f (t %.2f), sd %.3f'], st.b(7), st.t(7), st.b(5), st.t(5), st.b(6), st.t(6), ...
+        4*(st.b(5) + st.b(6))/st.b(4), 4*st.b(5)/st.b(4), st.sd, pmt_st0.b(4), pmt_st0.t(4), pmt_st0.sd);
+end
 assert(st.b(4) > 0, 'prices ROW DF (1a): the non-energy import EC is wrong-signed (%+.4f)', st.b(4));
+assert(st.b(4) < 0.5, 'prices ROW PMT: the non-energy import EC %.4f is implausibly fast', st.b(4));
 df_set('au_pmne_rho', st.b(1)); df_set('au_pmne_alpha', st.b(2)); df_set('au_pmne_sr', st.b(3)); df_set('au_pmne_ecm', st.b(4));
 df_fit = pval('au_pmne_rho')*df_L(df_y) + pval('au_pmne_alpha')*df_dq + (1 - pval('au_pmne_rho') - pval('au_pmne_alpha'))*df_T + pval('au_pmne_sr')*[NaN; diff(df_pcm)] + pval('au_pmne_ecm')*df_gap;
 dbase.res_AU_PI_M_NE = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_M_NE');
 df_rep = [df_rep, {df_est('au_pmne_rho', st, 1, 'non-energy imports, own lag'), df_est('au_pmne_alpha', st, 2, 'market VA inflation'), ...
-    df_est('au_pmne_sr', st, 3, 'the A$ foreign price change'), df_est('au_pmne_ecm', st, 4, 'EC on the ported target'), ...
-    sprintf('    (1a) constant %+.4f (t %.2f), out of the law; residual sd %.3f %%/q', st.b(5), st.t(5), st.sd)}];
+    df_est('au_pmne_sr', st, 3, 'the A$ foreign price change'), df_est('au_pmne_ecm', st, 4, pmt_how), ...
+    pmt_line}];
 % ---- (1b) energy imports: the identity on the A$ fuel price
 df_y = df_g('AU_PI_M_E'); df_fuel = df_g('AU_P_FUEL_AUD_L');
 st = df_ols(df_y - df_T, [[NaN; diff(df_fuel)], df_one], {'slope', 'const'}, df_t);
@@ -2452,16 +2470,34 @@ df_rep = [df_rep, {df_est('au_pc_rho', st, 1, 'consumption deflator, own lag'), 
 % the target weight stays the PORTED 0.678 (the IO bridge's 1 - leak_ib is 0.705): financial.m's user-cost block reads the ported omega_pib for its
 % ECM-zero-at-launch offset (ROW 2.4b), so a re-weight would re-base that block too (DFL3 aborted there); Tier 0's EC was the same under both weights.
 df_gap = df_L(df_g('AU_P_IB_STAR_L') - pval('au_pib_wq')*df_psl - df_g('AU_P_IB_L')); df_y = df_g('AU_PI_IB');
-st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'beta_m', 'ecm', 'const'}, df_t);
+% ⭐ ROW IBD (ruling R465, register §1.-1202; FR-BDF 2026 update eq. 55, ECB-MC DE_BU_OITD): the FIT carries the target's two deterministic trends, a
+% linear trend and a trend that stops at 2011Q3 (FIXED: the kink that fits best on a half-yearly grid 2000 to 2019, the terms-of-trade peak; the speed is
+% 0.09 to 0.19 for any kink between 2007 and 2015, close_out_2026-11-13/evidence/a3/pg/defl_ib_tier0b.txt). Like the constant they stay OUT of the law:
+% the projection holds the target's level where the launch leaves it (auspac_baseline ROW SP.LD3a), so no price drifts (ruling R461).
+% AUSPAC_PIB=notrend restores the fit before the row. [superseded 2026-11-21, ROW IBD] the fit with no trend: its EC is kept in the report (ibd_st0).
+ibd_st0 = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'beta_m', 'ecm', 'const'}, df_t);
+if strcmp(getenv('AUSPAC_PIB'), 'notrend')
+    st = ibd_st0; ibd_how = 'EC on the ported target (AUSPAC_PIB=notrend: the fit before ROW IBD, no target trend)';
+    ibd_line = sprintf('    (3b) constant %+.4f (t %.2f), out of the law (the relative-price drift); residual sd %.3f %%/q', st.b(5), st.t(5), st.sd);
+else
+    ibd_tr = (1:numel(df_T))'; ibd_kq = find(dbase.dates == dates('2011Q3'), 1); assert(~isempty(ibd_kq), 'prices ROW IBD: 2011Q3 is not in dbase');
+    st = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_gap, df_L(ibd_tr), df_L(min(ibd_tr, ibd_kq)), df_one], ...
+                {'rho', 'alpha', 'beta_m', 'ecm', 'trend', 'kink', 'const'}, df_t);
+    ibd_how = 'EC on the ported target with FR-BDF''s two target trends in the fit (ROW IBD, R465)';
+    ibd_line = sprintf(['    (3b) ROW IBD: out of the law -- constant %+.4f (t %.2f), linear trend %+.5f (t %.2f), trend to 2011Q3 %+.5f (t %.2f): the target moves %+.2f %% a year ' ...
+        'before 2011Q3 and %+.2f after; residual sd %.3f %%/q; the fit with no trend: EC %+.4f (t %.2f), sd %.3f'], st.b(7), st.t(7), st.b(5), st.t(5), st.b(6), st.t(6), ...
+        4*(st.b(5) + st.b(6))/st.b(4), 4*st.b(5)/st.b(4), st.sd, ibd_st0.b(4), ibd_st0.t(4), ibd_st0.sd);
+end
 assert(st.b(4) > 0, 'prices ROW DF (3b): the business-investment EC is wrong-signed (%+.4f)', st.b(4));
+assert(st.b(4) < 0.5, 'prices ROW IBD: the business-investment EC %.4f is implausibly fast', st.b(4));
 df_set('au_rho_pib', st.b(1)); df_set('au_alpha_pib', st.b(2)); df_set('au_beta_pib_m', st.b(3)); df_set('au_b_ecm_pib', st.b(4));
 df_fit = pval('au_rho_pib')*df_L(df_y) + pval('au_alpha_pib')*df_dq + pval('au_beta_pib_m')*df_pim ...
        + (1 - pval('au_rho_pib') - pval('au_alpha_pib') - pval('au_beta_pib_m'))*df_T + pval('au_b_ecm_pib')*df_gap;
 dbase.res_AU_PI_IB = dseries(df_z(df_y - df_fit), dbase.dates(1), 'res_AU_PI_IB');
 df_rep = [df_rep, {df_est('au_rho_pib', st, 1, 'business investment deflator, own lag'), df_est('au_alpha_pib', st, 2, 'market VA inflation'), ...
-    df_est('au_beta_pib_m', st, 3, 'import inflation'), df_est('au_b_ecm_pib', st, 4, 'EC on the ported target'), ...
+    df_est('au_beta_pib_m', st, 3, 'import inflation'), df_est('au_b_ecm_pib', st, 4, ibd_how), ...
     sprintf('    (3b) au_pib_wq stays the PORTED %.4f (the IO bridge gives %.4f; financial.m ROW 2.4b reads the ported weight)', pval('au_pib_wq'), 1 - df_io('leak_ib')), ...
-    sprintf('    (3b) constant %+.4f (t %.2f), out of the law (the relative-price drift); residual sd %.3f %%/q', st.b(5), st.t(5), st.sd)}];
+    ibd_line}];
 % ---- (3c) dwelling investment: the EC CALIBRATED (unidentified on the history: Tier 0 +0.003, t 0.55), imports IMPOSED 0
 df_gap = df_L(df_g('AU_P_IH_STAR_L') - pval('au_pih_wq')*df_psl - df_g('AU_P_IH_L')); df_y = df_g('AU_PI_IH');
 stu = df_ols(df_y - df_T, [df_L(df_y) - df_T, df_dq - df_T, df_pim - df_T, df_gap, df_one], {'rho', 'alpha', 'beta_m', 'ecm', 'const'}, df_t);

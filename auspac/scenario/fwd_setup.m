@@ -33,6 +33,7 @@ switch regime
     F.a = pf_map_auspac(enB, xnB, initH, last, Binit, Xall, find(strcmp(exonH, 'res_AU_I_GAP')), 0.25);
     F.mlP = F.a.mlP; F.enames = M_.endo_names; F.xnames = xnB;
     opt = struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10);
+    F.a = pf_emref_attach(F.a, T, opt);   % ROW EM (register §1.-1206): the integral's references from the HY EM-off no-shock path at this horizon (pf_emref_attach)
     [oo0, d0] = pf_solve_ramp(T, F.a, opt);
     assert(~isfield(d0, 'rampfail') && d0.relres < 1e-10, 'fwd_setup: the HY no-shock reference failed its wall');
     F.solve = @(a) hy_solve(T, a, opt, oo0); fwdmod = 'consumption_joint_hyb.mod';

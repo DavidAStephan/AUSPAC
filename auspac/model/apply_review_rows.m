@@ -110,9 +110,31 @@ n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_ABS
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ga_on\n\tau_ga_theta\n\tau_ga_rho\n\tau_ga_sh\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GAREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_GAREF not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_ga_on = 1;   // REVIEW ROW GA: the equilibrium real exchange rate reads public absorption, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
-      'au_ga_theta = 1.8;   // REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)\n' ...
+      'au_ga_theta = 0;   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the public-absorption arm (stages/S3E.md) [superseded] 1.8; REVIEW ROW GA: CALIBRATED (not identified on history); %% of real appreciation per 1 %% of GDP of government consumption above target; ROW GA5 (programme A3, R448 and R452): re-calibrated under the same rule on the model with the investment rows IKN, IQ and IY [superseded] 1.7 (ROW GA4), 1.0 (ROW GA3), 1.2 (ROW GA2)\n' ...
       'au_ga_rho = 0.9;   // REVIEW ROW GA: CALIBRATED, the value of au_rho_wdrcap\n' ...
       'au_ga_sh = 0.2233;   // REVIEW ROW GA: the share of government consumption in GDP (0.228 in the launch quarter)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_ga_* not assigned');
+% ---- ROW AB (2026-11-24, register §1.-1205, ruling R470): THE EQUILIBRIUM REAL EXCHANGE RATE'S COMMODITY RESPONSE GETS A SECOND, SLOWER PART. After a
+% permanent commodity rise the model kept a standing unemployment gap (-0.064 pp at 100 years in R0 on RVL1) and the target-anchored wage law turned it into
+% standing inflation, which forward wall W3e reads (R468; research/model_build/programmes/close_out_2026-11-13/ROW_AB_EXCHANGE_RATE_REVIEW_2026-11-24.md).
+% The direct part au_theta_rer_com stays as ported, on impact; the second part reads the change of the commodity TREND since the launch, smoothed at
+% au_pcib_rho (a three-year half-life, CALIBRATED): AU_S_BAR ... - 100*au_pcib_theta*AU_PCIB_L. au_pcib_theta is CALIBRATED by a stated rule: the value at
+% which the R0 unemployment gap's deviation after a permanent +10 per cent commodity rise is zero over Q361-Q400 (tools/a3/solved_level_probe.m, the solved
+% long-run level; 0.211 with the foreign-asset leg off, row AB2). The trend is a random walk with no add-factor in the projection and no other shock moves
+% it, so both states are zero on history and on the no-shock path and no other shock's response changes through them. The mining slot is NOT netted:
+% mining reads the whole commodity part of the equilibrium rate, the direct part and this one.
+for ab_n = {'au_pcib_theta', 'au_pcib_rho', 'AU_PCIB_L', 'AU_PCDV_L', 'res_AU_PCDV_L'}
+    assert(isempty(regexp(txt, ['(?<![A-Za-z0-9_])' ab_n{1} '(?![A-Za-z0-9_])'], 'once')), 'apply_review_rows ROW AB: the name %s already exists in the joint', ab_n{1});
+end
+aab = '-au_ga_on*100*au_ga_theta*AU_ABS_L;';
+assert(numel(strfind(txt, aab)) == 1 && ~isempty(regexp(txt, 'AU_S_BAR =  [^\n]*-au_ga_on\*100\*au_ga_theta\*AU_ABS_L;', 'once')), 'apply_review_rows ROW AB: the AU_S_BAR equation');
+txt = strrep(txt, aab, ['-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L;' newline newline ...
+      sprintf('\t[blockname='''',name=''AU_PCIB_L'']') newline sprintf('\tAU_PCIB_L =  au_pcib_rho*AU_PCIB_L(-1)+(1-au_pcib_rho)*AU_PCDV_L;') newline newline ...
+      sprintf('\t[blockname='''',name=''AU_PCDV_L'']') newline sprintf('\tAU_PCDV_L =  AU_PCDV_L(-1)+AU_PCOM_BAR-AU_PCOM_BAR(-1)+res_AU_PCDV_L;')]);
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_PCIB_L\n\tAU_PCDV_L\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW AB: the two states not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_pcib_theta\n\tau_pcib_rho\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW AB: au_pcib_* not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tres_AU_PCDV_L\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW AB: res_AU_PCDV_L not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_pcib_theta = 0;   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the commodity arm (stages/S3E.md) [superseded] 0.211; REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemployment gap zero at 100 years after a permanent commodity rise); real appreciation per 1 of log commodity trend, the slower part\n' ...
+      'au_pcib_rho = 0.944;   // REVIEW ROW AB: CALIBRATED, the speed of the slower part (a three-year half-life)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW AB: au_pcib_* not assigned');
 % ---- ROW AU2.G3 (2026-11-15, audit 2: research/model_build/programmes/close_out_2026-11-13/evidence/audit2/FINDINGS.md): THE MINING EXPECTATION'S TARGET SLOT NETS THE PUBLIC-ABSORPTION PART OF AU_S_BAR. The slot of pac_expectation_pac_mining (mining.m, BGP1 patch) holds the A$ commodity component the
 % companion forecasts: AU_S_BAR(-1)/100 with the FEER part netted by +au_theta_feer*AU_FEER_L(-1) (row MF). Row GA then added -au_ga_on*100*au_ga_theta*AU_ABS_L to AU_S_BAR, a target driver the
 % companion does not carry, so the slot kept it: R0 and HY mining followed 57 % of that part of the target (government consumption +1 % of GDP: mining target -1.19 %, R0 and HY -0.68 %). The slot now
@@ -552,6 +574,47 @@ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_cyx_on = %d;   //
       'au_cyx_y2 = %.16g;   // ROW CO2: coefficient on AU_YHD(-2), -d0*w\n' ...
       'au_cyx_p1 = %.16g;   // ROW CO2: coefficient on AU_YHP(-1), d0*(1-w) + d1*w\n' ...
       'au_cyx_p2 = %.16g;   // ROW CO2: coefficient on AU_YHP(-2), -d0*(1-w)\n'], cx_on, cx_y1, cx_y2, cx_p1, cx_p2) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cyx_* not assigned');
+% ---- ROW EM (2026-11-24, register §1.-1206, ruling R471): THE EMMA / AUS-M CLOSURE (research/model_build/programmes/exchange_rate_closure_2026-11-24,
+% stages/S2N.md and S3E.md). The equilibrium real exchange rate was the model's only long-run clearing device and carried per-shock legs (rows GA, AB),
+% because UIP is weak here (au_s_uip 0.0185) and the rule cannot deliver a permanent real-rate change (long-run inflation coefficient 1.019; the wage law
+% anchors 0.72 on the target, a straight long-run trade-off of -0.234 %/q per pp). EMMA (Treasury) and AUS-M (Murphy) instead pin the real rate to the
+% world rate and close external balance through wealth in consumption. TWO PARTS:
+% (a) EMMA's backward exchange rate (references/emma/15.finblock.prg, dlog(rtwi) = 0.25*rnsp1y/100 + 0.75*d(rnsp1y)/100 + ...): AU_S_BAR gains AU_SEI_L, an
+%     integral of the policy-rate spread over the world rate. It keeps moving until the rate is back at its neutral, and by the rule's long run that
+%     closes the unemployment and inflation gaps on every permanent demand shock (EM1: TOT, WDR, GOV and the consumption target, no per-shock leg).
+%     au_em_a 1.0 and au_em_b 3.0 are EMMA's coefficients in %/q units (CALIBRATED: EMMA's). A positive spread appreciates (AU_S_BAR + = depreciation).
+% (b) AUS-M's wealth closure (private wealth VMZ nets foreign liabilities): the consumption target reads NFA's shortfall from its anchor, AU_NFD_L, at
+%     au_c_nfa 0.20 (an MPC of 0.10 out of wealth over a consumption share of 0.5; CALIBRATED). The visible /400 bridges % of QUARTERLY GDP to a fraction
+%     of ANNUAL GDP. It REOPENS the closed kappa_nfa = 0 (register §5) under the principal's word of 2026-11-24 (programme SW, EM2). financial.m sets
+%     au_theta_nfa to the accounting dilution 0.0118 in the same row.
+% GAP form, as row GA: X_AU_SPREF and X_AU_NFREF are the same-quarter spread and the previous quarter's NFA gap on the all-terms-off no-shock path
+% (auspac_baseline; gates au_em_on, au_nfw_on) and the realised values on history, so the three states are zero on history and on the no-shock path.
+% The mining slot nets AU_SEI_L (row AU2.G3's doctrine: the companion does not forecast it). Rows GA and AB keep their code at zero weight.
+for em_n = {'au_em_on', 'au_em_a', 'au_em_b', 'au_nfw_on', 'au_c_nfa', 'AU_SPR', 'AU_SEI_L', 'AU_NFD_L', 'X_AU_SPREF', 'X_AU_NFREF'}
+    assert(isempty(regexp(txt, ['(?<![A-Za-z0-9_])' em_n{1} '(?![A-Za-z0-9_])'], 'once')), 'apply_review_rows ROW EM: the name %s already exists in the joint', em_n{1});
+end
+aem = '-100*au_pcib_theta*AU_PCIB_L;';
+assert(numel(strfind(txt, aem)) == 1 && ~isempty(regexp(txt, 'AU_S_BAR =  [^\n]*-100\*au_pcib_theta\*AU_PCIB_L;', 'once')), 'apply_review_rows ROW EM: the AU_S_BAR equation');
+txt = strrep(txt, aem, ['-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L;' newline newline ...
+      sprintf('\t[blockname='''',name=''AU_SPR'']') newline sprintf('\tAU_SPR =  AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;') newline newline ...
+      sprintf('\t[blockname='''',name=''AU_SEI_L'']') newline sprintf('\tAU_SEI_L =  AU_SEI_L(-1)-au_em_a*AU_SPR-au_em_b*(AU_SPR-AU_SPR(-1));') newline newline ...
+      sprintf('\t[blockname='''',name=''AU_NFD_L'']') newline sprintf('\tAU_NFD_L =  AU_NFA_BAR(-1)-AU_NFA_GDP(-1)-X_AU_NFREF;')]);
+aew = '+au_c_w*AU_WEALTH_GAP(-1)+au_hh3_on*';
+assert(numel(strfind(txt, aew)) == 1 && ~isempty(regexp(txt, 'AU_HH_TARGET =  [^\n]*\+au_c_w\*AU_WEALTH_GAP\(-1\)\+au_hh3_on\*', 'once')), 'apply_review_rows ROW EM: the consumption target');
+txt = strrep(txt, aew, '+au_c_w*AU_WEALTH_GAP(-1)-au_nfw_on*au_c_nfa*AU_NFD_L/400+au_hh3_on*');
+aeg = '+au_ga_on*au_ga_theta*AU_ABS_L(-1)))';
+aeg_at = strfind(txt, aeg); assert(numel(aeg_at) == 1, 'apply_review_rows ROW EM: expected exactly one "%s" (row AU2.G3) in the joint, found %d', aeg, numel(aeg_at));
+aeg_nl = find(txt(1:aeg_at) == newline, 1, 'last'); if isempty(aeg_nl), aeg_nl = 0; end
+assert(~isempty(regexp(txt(aeg_nl+1:aeg_at-1), '^\s*pac_expectation_pac_mining\s*=', 'once')), 'apply_review_rows ROW EM: the netting anchor is not on the pac_expectation_pac_mining line');
+txt = strrep(txt, aeg, '+au_ga_on*au_ga_theta*AU_ABS_L(-1)-au_em_on*AU_SEI_L(-1)/100))');
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_SPR\n\tAU_SEI_L\n\tAU_NFD_L\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EM: the three states not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_em_on\n\tau_em_a\n\tau_em_b\n\tau_nfw_on\n\tau_c_nfa\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EM: au_em_*, au_nfw_on, au_c_nfa not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_SPREF\n\tX_AU_NFREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EM: the references not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_em_on = 1;   // ROW EM (R471): the spread integral in the equilibrium real exchange rate, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
+      'au_em_a = 1.0;   // ROW EM: CALIBRATED, EMMA''s 0.25 per annual point of spread a quarter, in %%/q units (%% of real rate per %%/q of spread)\n' ...
+      'au_em_b = 3.0;   // ROW EM: CALIBRATED, EMMA''s 0.75 on the change of the spread, in %%/q units\n' ...
+      'au_nfw_on = 1;   // ROW EM (R471): net foreign wealth in the consumption target, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
+      'au_c_nfa = 0.0197;   // ROW EM (2026-11-25, the principal: NFA in ONE private-net-worth aggregate, AUS-M VMZ): the household stocks'' common loading au_hh_gn 0.0095 (per unit of annual non-property income) x nominal GDP / non-property income 2.076 (ABS 5206 / hh_account_q.csv, 2026Q2: 743.7 / 358.2 $bn); [superseded] 0.2 (a separate MPC of 0.10 on NFA). Stated limit: the household-financed part of NFA is also in AU_HH_NLA (no sector split of the foreign position)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EM: the parameters not assigned');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -664,9 +727,17 @@ if nargin >= 2 && ~isempty(root)
     ox = on - og; ox(~isfinite(ox)) = 0;   % ROW CO8.E1: X_AU_OWNREF is the realised difference, so the term is zero on history
     db.AU_OWN_GAP = dseries(og, db.dates(1), 'AU_OWN_GAP'); db.AU_OWN_N = dseries(on, db.dates(1), 'AU_OWN_N'); db.X_AU_OWNREF = dseries(ox, db.dates(1), 'X_AU_OWNREF');
     fprintf('apply_review_rows ROW CO8.E1: owners'' histories written (gap object last %.4f, nominal layer last %.4f, reference last %.4f)\n', og(end), on(end), ox(end));
+    assert(all(ismember({'AU_I_GAP', 'AU_I_US', 'AU_IBAR_US', 'AU_NFA_BAR', 'AU_NFA_GDP'}, db.name)), 'apply_review_rows ROW EM: dbase_updated lacks the rate gap, the world rate or NFA');
+    spx = db.AU_I_GAP.data - (db.AU_I_US.data - db.AU_IBAR_US.data); spx(~isfinite(spx)) = 0;   % ROW EM: the realised spread, so AU_SPR is zero on history
+    nfx = [NaN; db.AU_NFA_BAR.data(1:end-1) - db.AU_NFA_GDP.data(1:end-1)]; nff = find(isfinite(nfx), 1); assert(~isempty(nff), 'apply_review_rows ROW EM: no finite NFA gap on history');
+    nfx(~isfinite(nfx)) = nfx(nff);   % ROW EM: the realised NFA gap a quarter earlier, so AU_NFD_L is zero on history (the first quarter has no lag and is never evaluated)
+    db.AU_SPR = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_SPR'); db.AU_SEI_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_SEI_L'); db.AU_NFD_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_NFD_L');
+    db.X_AU_SPREF = dseries(spx, db.dates(1), 'X_AU_SPREF'); db.X_AU_NFREF = dseries(nfx, db.dates(1), 'X_AU_NFREF');
+    fprintf('apply_review_rows ROW EM: zero state histories and reference histories written (spread last %.6f, NFA gap last %.6f)\n', spx(end), nfx(end));
+    db.AU_PCIB_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCDV_L');   % ROW AB: both states are zero on history
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));
 end
 fid = fopen(modpath, 'w'); assert(fid > 0, 'apply_review_rows: cannot write %s', modpath); fwrite(fid, txt); fclose(fid);
-fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, 2.3, 2.2 (check), 4.1, BW, TB, KD and CO2, CO7, CO8.E1 applied\n', modpath);
+fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, AB, EM, 2.3, 2.2 (check), 4.1, BW, TB, KD and CO2, CO7, CO8.E1 applied\n', modpath);
 end

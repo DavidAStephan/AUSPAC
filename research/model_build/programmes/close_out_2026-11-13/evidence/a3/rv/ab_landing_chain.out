@@ -1,0 +1,106 @@
+apply_AB: auspac/model/apply_review_rows.m (3 edit(s))
+apply_AB: auspac/blocks/financial.m (2 edit(s))
+apply_AB: auspac/aux/unit_bridges_pin.txt (1 edit(s))
+[11-24 10:36:10] applied: apply_review_rows.m (AB), financial.m (AB2), unit_bridges_pin.txt (AB2)
+[11-24 10:36:10] LIGHT ABL1 start
+LIGHT ABL1 START 2026-11-24 10:36:11 | joint before 9d23c01c7b5d | record table copied
+L1 pilot PASS -- joint d6723eef6c6a9686033baa162f24b3ec1385ffdc (4 min)
+L2 model_facts: FRESH  mod_sha1=d6723eef6c6a9686033baa162f24b3ec1385ffdc  generated=2026-11-24T10:40:33  head=33b76c4
+L3 CHECK RC: PASS -- calibration fresh (model md5 c9ed8d73e9e1 = mod_sha1 d6723eef6c6a, 2026-11-24 10:46:00): YUP -0.0305701077835, NADD -0.00046866675884; terminal AU_Y_GAP +0.003631 %, AU_U_GAP +0.0024 (43 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 9.704e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.234e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  21 /  40 banded scored ( 52.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 21 standing, 5 regained)
+L5   SIGN   eps_c          govt_consumption_pct           MCE   -0.0065 ->   +0.0062  (+0.0127)
+L5   SIGN   eps_c          real_exchange_rate_pct         R0    +0.1074 ->   -0.2061  (-0.3135)
+L5   SIGN   eps_pibar_au   real_exchange_rate_pct         HY    +0.2626 ->   -0.1622  (-0.4248)
+L5   SIGN   eps_pibar_au   real_exchange_rate_pct         R0    +0.2317 ->   -0.1003  (-0.3320)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            HY    +0.1509 ->   -0.1972  (-0.3481)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            MCE   +0.1613 ->   -0.1511  (-0.3124)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            R0    +0.1508 ->   -0.2239  (-0.3747)
+L5   SIGN   eps_tot_perm   dwelling_investment_pct        HY    -0.1098 ->   +0.1371  (+0.2469)
+L5   SIGN   eps_tot_perm   dwelling_investment_pct        R0    -0.1293 ->   +0.1689  (+0.2982)
+L5   SIGN   eps_tot_perm   i10y_ann_pp                    HY    +0.1587 ->   -0.0982  (-0.2569)
+L5   SIGN   eps_tot_perm   i10y_ann_pp                    MCE   +0.3056 ->   -0.0429  (-0.3485)
+L5   SIGN   eps_tot_perm   i10y_ann_pp                    R0    +0.0351 ->   -0.0360  (-0.0711)
+L5   SIGN   eps_tot_perm   policy_rate_ann_pp             HY    +0.1593 ->   -0.1440  (-0.3033)
+L5   SIGN   eps_tot_perm   policy_rate_ann_pp             MCE   +0.2995 ->   -0.0881  (-0.3876)
+L5   SIGN   eps_tot_perm   policy_rate_ann_pp             R0    +0.1493 ->   -0.0010  (-0.1503)
+L5   SIGN   eps_tot_perm   policy_rate_qtr_pp             HY    +0.0398 ->   -0.0360  (-0.0758)
+L5   SIGN   eps_tot_perm   policy_rate_qtr_pp             MCE   +0.0749 ->   -0.0220  (-0.0969)
+L5   SIGN   eps_tot_perm   policy_rate_qtr_pp             R0    +0.0373 ->   -0.0003  (-0.0376)
+L5   SIGN   eps_tot_perm   unemployment_gap_pp            MCE   -0.1294 ->   +0.0800  (+0.2094)
+L5   SIGN   eps_tot_perm   unemployment_gap_pp            R0    -0.0669 ->   +0.0998  (+0.1667)
+L5   SIGN   eps_tot_perm   unemployment_rate_pp           MCE   -0.1294 ->   +0.0800  (+0.2094)
+L5   SIGN   eps_tot_perm   unemployment_rate_pp           R0    -0.0669 ->   +0.0998  (+0.1667)
+L5   SIGN   eps_tp         exports_pct                    HY    -0.0442 ->   +0.0476  (+0.0918)
+L5   SIGN   eps_tp         exports_pct                    MCE   -0.0484 ->   +0.0416  (+0.0900)
+L5   SIGN   eps_tp         exports_pct                    R0    -0.0349 ->   +0.0412  (+0.0761)
+L5   ... 4 more SIGN rows
+L5   MOVE   eps_tot_perm   real_exchange_rate_pct         R0    -2.3597 ->   -4.2482  (-1.8885)
+L5   MOVE   eps_tot_perm   real_exchange_rate_pct         HY    -2.5891 ->   -4.2616  (-1.6725)
+L5   MOVE   eps_tot_perm   real_exchange_rate_pct         MCE   -2.8932 ->   -4.2413  (-1.3481)
+L5   MOVE   eps_tot_perm   imports_pct                    MCE   +1.7720 ->   +2.6729  (+0.9009)
+L5   MOVE   eps_tot_perm   exports_pct                    MCE   +1.7664 ->   +0.9291  (-0.8373)
+L5   MOVE   eps_tot_perm   exports_pct                    R0    +1.7193 ->   +0.9275  (-0.7918)
+L5   MOVE   eps_tot_perm   business_investment_pct        MCE   +1.6460 ->   +2.4057  (+0.7597)
+L5   MOVE   eps_tot_perm   imports_pct                    HY    +2.0050 ->   +2.7484  (+0.7434)
+L5   MOVE   eps_tot_perm   exports_pct                    HY    +1.8944 ->   +1.1691  (-0.7253)
+L5   MOVE   eps_tot_perm   imports_pct                    R0    +2.1019 ->   +2.7527  (+0.6508)
+L5   MOVE   eps_tot_perm   consumption_pct                MCE   +0.6047 ->   +1.0706  (+0.4659)
+L5   MOVE   eps_tot_perm   business_investment_pct        HY    +2.3218 ->   +2.7342  (+0.4124)
+L5   MOVE   eps_tot_perm   consumption_pct                HY    +0.8461 ->   +1.1038  (+0.2577)
+L5   MOVE   eps_tot_perm   gdp_pct                        R0    +0.7076 ->   +0.5074  (-0.2002)
+L5   MOVE   eps_tot_perm   govt_consumption_pct           MCE   +0.1831 ->   +0.3492  (+0.1661)
+L5   MOVE   eps_tot_perm   consumption_pct                R0    +0.9491 ->   +1.1009  (+0.1518)
+L5   MOVE   eps_tot_perm   govt_investment_pct            MCE   +0.2077 ->   +0.3516  (+0.1439)
+L5   MOVE   eps_g          real_exchange_rate_pct         R0    -1.0912 ->   -1.2293  (-0.1381)
+L5   MOVE   eps_g          real_exchange_rate_pct         HY    -1.1406 ->   -1.2555  (-0.1149)
+L5   MOVE   eps_c          real_exchange_rate_pct         MCE   -0.1412 ->   -0.2490  (-0.1078)
+L5   MOVE   eps_c          real_exchange_rate_pct         HY    -0.1288 ->   -0.2355  (-0.1067)
+L5   MOVE   eps_tot_perm   gdp_pct                        HY    +0.6548 ->   +0.5560  (-0.0988)
+L5   MOVE   eps_tot_perm   govt_consumption_pct           HY    +0.2817 ->   +0.3749  (+0.0932)
+L5   MOVE   eps_pibar_au   real_exchange_rate_pct         MCE   +0.2565 ->   +0.1637  (-0.0928)
+L5   MOVE   eps_tot_perm   govt_investment_pct            HY    +0.3083 ->   +0.3943  (+0.0860)
+L5   ... 34 more MOVE rows
+L5 CLASS DIFF3: 29 sign, 59 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint d6723eef6c6a | 92 min
+[11-24 12:08:59] LIGHT OK; joint d6723eef6c6a (compare the workspace test, ab_ws_test.out); the forward walls alone
+[11-24 12:22:09] walls (run stamp 2026-11-24 12:09:04): WALL W1 : true|WALL W2 : true|  WALL W3e : true|
+  W3E-R WARN (R462: over R109's bar 0.99288 and under 0.999 -- decaying, with a half-life over 97 quarters; DISCLOSED, does not fail the wall): 3 host(s) AU_HH_COR 0.99495, AU_IB_NM 0.99369, AU_PQ_NM 0.99672
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 7.37e-05 (bar 1.00e-02 = min(1e-2, half the larger planted wedge), R452) -- INVARIANT
+    AU_HH_COR rho1 0.99495 rho2 0.97676 WARN
+    AU_IB_M rho1 0.97602 rho2 0.98189 PASS
+    AU_IB_NM rho1 0.95705 rho2 0.99369 WARN
+    AU_IH rho1 0.96369 rho2 0.98561 PASS
+    AU_L_MKT rho1 0.96296 rho2 0.91742 PASS
+    AU_PQ_NM rho1 0.99672 rho2 0.99256 WARN
+[11-24 12:22:09] screen reader: S6 W3e: PASS -- ALL WALLS PASS | WARN (R462, over the bar 0.99288, does not stop): AU_HH_COR 0.99495 (record 0.98361); AU_IB_NM 0.99369 (record 0.97505); AU_PQ_NM 0.99672 (record 0.99961)
+[11-24 12:23:55] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 362 PASS, 11 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[11-24 12:26:58] the same at 400 quarters: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 368 PASS, 5 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[11-24 12:26:58] the record's long-run report restored (the R0 reads are in evidence)
+R0, 18 arms: not passing 46 (record) -> 42 (new)
+  eps_c          AU_NFA_GDP       tol 0.050000 | CONVERGING HDEP +0.041639 -> PASS HDEP +0.013337
+  eps_g          AU_IB            tol 0.010000 | PASS HDEP -0.008749 -> FAIL HDEP -0.010900
+  eps_g          AU_NFA_GDP       tol 0.050000 | MOVING HDEP -0.042465 -> FAIL MOVING HDEP -0.080571
+  eps_g          AU_RW_L          tol 0.010000 | MOVING HDEP -0.002044 -> PASS HDEP -0.001629
+  eps_g          AU_X             tol 0.010000 | PASS HDEP -0.002643 -> CONVERGING HDEP -0.001547
+  eps_i          AU_IB            tol 0.010000 | PASS HDEP +0.004145 -> CONVERGING HDEP +0.004867
+  eps_i          AU_K             tol 0.010000 | PASS HDEP -0.003111 -> CONVERGING HDEP -0.003199
+  eps_i          real_wage        tol 0.010000 | MOVING HDEP +0.000465 -> PASS HDEP -0.000622
+  eps_pQ_nm      AU_KB_NM         tol 0.010000 | CONVERGING HDEP +0.005240 -> PASS HDEP +0.000665
+  eps_pQ_nm      AU_NFA_GDP       tol 0.050000 | MOVING HDEP -0.037219 -> CONVERGING HDEP +0.125434
+  eps_pibar_au   AU_RW_L          tol 0.010000 | MOVING HDEP -0.002710 -> CONVERGING HDEP +0.000408
+  eps_s          AU_IB            tol 0.010000 | MOVING -0.000640 -> PASS -0.000249
+  eps_s          AU_X             tol 0.010000 | MOVING HDEP -0.000992 -> PASS -0.001694
+  eps_tp         AU_HH_COR        tol 0.010000 | PASS HDEP -0.004302 -> CONVERGING HDEP -0.005111
+  eps_ustar_B    AU_KB_NM         tol 0.010000 | CONVERGING HDEP +0.005184 -> PASS HDEP +0.003052
+  eps_ustar_B    AU_NFA_GDP       tol 0.050000 | MOVING HDEP -0.027571 -> CONVERGING HDEP +0.027013
+  eps_ustar_B    AU_RW_L          tol 0.010000 | CONVERGING HDEP +0.003049 -> PASS HDEP +0.003440
+  eps_ustar_B    real_wage        tol 0.010000 | CONVERGING HDEP +0.004450 -> PASS HDEP +0.004500
+[11-24 12:26:58] AB LANDING CHAIN END

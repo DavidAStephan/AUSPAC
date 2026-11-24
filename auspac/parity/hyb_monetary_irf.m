@@ -235,9 +235,10 @@ for r = 1:nruns
     if strcmp(runspec{r,3}, 'ar')
         opt.leadterm = 'ar'; opt.leadrho = runspec{r,4};
     end
-    [oo0, d0] = pf_solve_ramp(Tn, a, opt);
+    aR = pf_emref_attach(a, Tn, opt);   % ROW EM (register §1.-1206): the integral's references from the HY EM-off no-shock path at this horizon (pf_emref_attach) -- per run: horizon and lead term differ
+    [oo0, d0] = pf_solve_ramp(Tn, aR, opt);
     b1 = opt; b1.shock = true; if d0.ok, b1.guess = oo0.endo_simul; end
-    [oo1, d1] = pf_solve_ramp(Tn, a, b1);
+    [oo1, d1] = pf_solve_ramp(Tn, aR, b1);
     gv  = @(nm, oo) oo.endo_simul(find(strcmp(M_.endo_names, nm), 1), mlP+(1:Tn))';
     dg  = @(nm) gv(nm, oo1) - gv(nm, oo0);
     irfS = dg('AU_S_GAP');

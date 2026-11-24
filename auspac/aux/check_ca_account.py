@@ -39,6 +39,9 @@ LEGS  (levels, % of quarterly GDP; N = AU_NFA_GDP, chi_i = chi*(i_ss+tp_ss)/100,
       ROW CT (register §1.-1181): once au_cti_on is compiled the owners also pay their share of a change in company tax,
       OWN* -= 100 au_cti_on au_w_bG_cit (TAU_CIT_GAP - X_AU_CITREF) (1 - GOS_DIST/(GOS_DIST + phi GOS_M)); the dump then carries AU_TAU_CIT_GAP, X_AU_CITREF and a
       seventh arm, eps_cit (a company-tax impulse), the only arm on which the term moves. S6d: S2 without the term must FAIL.
+      ROW NR (register §1.-1203): the valuation leg reads the change of the WHOLE real exchange rate, v (d S_GAP + d S_BAR). The row has no switch, so E2 is
+      read from the compiled equation (the AU_NFA_GDP line of the joint model names AU_S_BAR) as well as from au_vb_on; S1 and S2 then carry the S_BAR leg.
+      The first run after the row failed S1 by 9.3e-04 and S2 by 9.2e-01 on the OLD formula: the guard, not the model. S6e: S2 without the leg must FAIL.
 STATED LIMIT: S2 proves the bookkeeping, not the shares' values (phi, cit, roy), and not the theta flow's economics (CO8 spec E5)."""
 import csv, collections, hashlib, json, math, os, re, subprocess, sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # auspac/aux/ -> auspac/ -> repo
@@ -84,8 +87,9 @@ lagv = lambda x: [None] + x[:-1]                      # value at q-1 for LEVELS 
 dev = lambda a, b: [u - w for u, w in zip(a, b)]
 
 
-def s1_levels_residual(NFA, TB_EFF, INC_OUT, S_GAP, res_NFA, P):
-    """N_q - [TB_EFF_q + (1-theta) N_{q-1} - INC_OUT_q + v (S_q - S_{q-1}) + res_q], q = 2..T (list of T-1 residuals)."""
+def s1_levels_residual(NFA, TB_EFF, INC_OUT, S_GAP, res_NFA, P, S_BAR=None):
+    """N_q - [TB_EFF_q + (1-theta) N_{q-1} - INC_OUT_q + v (S_q - S_{q-1}) + res_q], q = 2..T (list of T-1 residuals). S = S_GAP, plus S_BAR once E2 (row NR)."""
+    if P.get('e2') and S_BAR is not None: S_GAP = [g + s for g, s in zip(S_GAP, S_BAR)]
     return [NFA[q] - (TB_EFF[q] + (1 - P['theta']) * NFA[q - 1] - INC_OUT[q] + P['v'] * (S_GAP[q] - S_GAP[q - 1]) + res_NFA[q]) for q in range(1, len(NFA))]
 
 
@@ -119,14 +123,14 @@ def owner_part_model(x, P):
     nl = lag(x['AU_NFA_GDP']); return [x['AU_INC_OUT_GAP'][q] + P['chi_i'] * nl[q] - x['res_AU_INC_OUT_GAP'][q] for q in range(len(nl))]
 
 
-def s2_residual(x, b, P, e1, phi=None, v=None, owd=None, cti=None):
+def s2_residual(x, b, P, e1, phi=None, v=None, owd=None, cti=None, vb=True):
     """d(N_q) - rho d(N_{q-1}) - d(TBN*_q) + d(OWN_q) - v d(dS_GAP_q) [- v d(dS_BAR_q) if E2]. The q=1 lags are common to all arms (deviation 0)."""
     v = P['v'] if v is None else v
     dN = dev(x['AU_NFA_GDP'], b['AU_NFA_GDP']); dTB = dev(tbn_star(x), tbn_star(b))
     own = (lambda z: own_star(z, P, phi, owd, cti)) if e1 else (lambda z: owner_part_model(z, P)); dOWN = dev(own(x), own(b))
     dS = dev(x['AU_S_GAP'], b['AU_S_GAP']); ddS = [dS[q] - (dS[q - 1] if q else 0.0) for q in range(len(dS))]
     out = [dN[q] - P['rho'] * (dN[q - 1] if q else 0.0) - dTB[q] + dOWN[q] - v * ddS[q] for q in range(len(dN))]
-    if P['e2']:
+    if P['e2'] and vb:
         dB = dev(x['AU_S_BAR'], b['AU_S_BAR']); out = [o - v * (dB[q] - (dB[q - 1] if q else 0.0)) for q, o in enumerate(out)]
     return out
 
@@ -150,7 +154,7 @@ def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
     if miss: return 2, ['CHECK CA: NOT MEASURED -- the dump lacks %s' % miss[:6]]
     arms = [a for a in ARMS_ if a != 'base']; b = D['base']; T = len(b['AU_NFA_GDP'])
     # S1
-    s1 = max(abs(r) for a in ARMS_ for r in s1_levels_residual(D[a]['AU_NFA_GDP'], D[a]['AU_TB_EFF'], D[a]['AU_INC_OUT_GAP'], D[a]['AU_S_GAP'], D[a]['res_AU_NFA_GDP'], P))
+    s1 = max(abs(r) for a in ARMS_ for r in s1_levels_residual(D[a]['AU_NFA_GDP'], D[a]['AU_TB_EFF'], D[a]['AU_INC_OUT_GAP'], D[a]['AU_S_GAP'], D[a]['res_AU_NFA_GDP'], P, D[a]['AU_S_BAR']))
     sr = max(abs(u - w) for a in arms for c in ('res_AU_NFA_GDP', 'res_AU_INC_OUT_GAP') for u, w in zip(D[a][c], b[c]))
     if s1 > S1_WALL: F.append('S1 levels residual %.3e (wall %.0e)' % (s1, S1_WALL))
     if sr > RES_WALL: F.append('S1 a shock moved a residual by %.3e (wall %.0e)' % (sr, RES_WALL))
@@ -173,6 +177,10 @@ def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
     if P['e1'] and P.get('ct') and P.get('cti'):     # ROW CT: the owners' leg without their share of the company-tax change must not close
         S6d = max(abs(r) for a in arms for r in s2_residual(D[a], b, P, True, cti=0.0))
         if S6d <= S2_WALL: F.append('S6d the no-company-tax control reads %.3e, inside the S2 wall' % S6d)
+    S6e = None
+    if P['e2']:     # ROW NR: the valuation leg without the equilibrium rate's change must not close
+        S6e = max(abs(r) for a in arms for r in s2_residual(D[a], b, P, P['e1'], vb=False))
+        if S6e <= S2_WALL: F.append('S6e the no-S_BAR-valuation control reads %.3e, inside the S2 wall' % S6e)
     # S4
     s4 = {a: s4_residual(D[a], b, P) for a in ('eps_tot_perm', 'eps_pbulk')}; S4 = max(abs(r) for a in s4 for r in s4[a][0])
     if s4_wall and S4 > S4_WALL: F.append('S4 shares residual %.3e (wall %.0e)' % (S4, S4_WALL))
@@ -188,6 +196,7 @@ def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
         L.append('S3 decomposition of the one-quarter change of d(NFA) (REPORT): trade | owners | ss-interest | valuation | theta flow (NON-ACCOUNTING) | accounting dilution it stands for | E3 level dilution | E3 live interest')
         for a in arms:
             x = D[a]; tb = dev(tbn_star(x), tbn_star(b)); ow = dev(own_star(x, P), own_star(b, P)); dN = dev(x['AU_NFA_GDP'], b['AU_NFA_GDP']); dS = dev(x['AU_S_GAP'], b['AU_S_GAP'])
+            if P['e2']: dS = [u + w for u, w in zip(dS, dev(x['AU_S_BAR'], b['AU_S_BAR']))]     # ROW NR: the valuation column is on the whole rate
             for q in qs:
                 i = q - 1; nl = dN[i - 1]; lv = lambda z: (z['AU_NFA_GDP'][i - 1] + NFA_MU) * (math.exp(math.log(z['AU_YEN'][i - 1] / z['AU_YEN'][i]) + gn) - 1)
                 L.append('  %-12s Q%-3d %9.4f | %9.4f | %9.4f | %9.4f | %9.4f | %9.4f | %9.4f | NOT IN DUMP' % (a, q, tb[i], -ow[i], P['chi_i'] * nl, P['v'] * (dS[i] - dS[i - 1]), -P['theta'] * nl, -(1 - math.exp(-gn)) * nl, lv(x) - lv(b)))
@@ -197,7 +206,7 @@ def run(D, P, txt_by_regime=None, s4_wall=False, report=False):
         for a, (res, exc, dg) in s4.items():
             L.append('S4 %-12s identity residual %.2e (%s); gross resident booking claims the tax twice: max |excess| %.4f, max |d(100 GOS_M/YEN)| %.4f' % (a, max(abs(r) for r in res), 'WALL' if s4_wall else 'REPORT', max(abs(e) for e in exc), max(abs(g) for g in dg)))
         L.append('')
-    L.append('S6 control phi*1.01: %s; S6b control v*1.01: %.3e; S6c control without mining depreciation (row C2): %s; S6d control without the company-tax share of the owners (row CT): %s' % ('n/a before E1' if S6 is None else '%.3e' % S6, S6b, 'n/a' if S6c is None else '%.3e' % S6c, 'n/a' if S6d is None else '%.3e' % S6d))
+    L.append('S6 control phi*1.01: %s; S6b control v*1.01: %.3e; S6c control without mining depreciation (row C2): %s; S6d control without the company-tax share of the owners (row CT): %s; S6e control without the equilibrium rate in the valuation leg (row NR): %s' % ('n/a before E1' if S6 is None else '%.3e' % S6, S6b, 'n/a' if S6c is None else '%.3e' % S6c, 'n/a' if S6d is None else '%.3e' % S6d, 'n/a' if S6e is None else '%.3e' % S6e))
     if F: L.append('CHECK CA: FAIL -- ' + ' ; '.join(F)); return 1, L
     L.append('CHECK CA: PASS -- NFA identity: levels %.1e, deviations %.1e (wall %.0e), %d arms, T=%d; controls fire (%s / %.2e)%s' % (s1, S2, S2_WALL, len(arms), T, 'n/a' if S6 is None else '%.2e' % S6, S6b, '' if P['e1'] else '; owners leg NOT yet on the nominal layer (E1 absent)'))
     return 0, L
@@ -259,6 +268,7 @@ def main():
     mf = subprocess.run([sys.executable, os.path.join(root, 'auspac', 'aux', 'model_facts.py'), '--check'], capture_output=True, text=True)
     if mf.returncode != 0: print('CHECK CA: NOT MEASURED -- model_facts is not fresh: %s' % mf.stdout.strip()[:120]); return 2
     txt = [open(os.path.join(root, 'auspac', 'model', 'consumption_joint%s.mod' % s), encoding='utf-8').read() for s in ('', '_mce', '_hyb')]
+    P['e2'] = P['e2'] or bool(re.search(r'^\s*AU_NFA_GDP =.*AU_S_BAR', txt[0], re.M))     # ROW NR: no switch, the compiled equation says which valuation leg is live
     rc, L = run(D, P, txt, s4_wall='--s4-wall' in flags, report='--report' in flags)
     print('\n'.join(L if ('--report' in flags or rc != 0) else L[-2:])); return rc
 

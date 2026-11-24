@@ -300,8 +300,17 @@ ph4 = struct('rho', port_hp.au_rho_ph, 'lam', port_hp.au_lambda_ph, 'r', port_hp
 ph4_t = (find(dbase.dates == dates('1995Q1')):nT_hp)'; ph4_cv = dbase.dates(ph4_t) >= dates('2020Q1') & dbase.dates(ph4_t) <= dates('2021Q4'); ph4_t = ph4_t(~ph4_cv);
 ph4_hd = dbase.AU_HD_GAP.data;
 ph4_y = ph_dl(ph4_t); ph4_X = [ph_dl(ph4_t-1), uc_rr(ph4_t-1), -(ph_gp(ph4_t-1) - ph_eqh(ph4_t-1)), ph4_hd(ph4_t-1)];
+% ⭐ ROW PHT (2026-11-22, the review after batch TR2): target trends in the FIT only, batch TR2's method. The level gap carries the long price rise to 2003;
+% with no trend the fit reads it as slow adjustment (speed 0.030, t 1.9) and finds no rate effect (+0.004). A constant, a linear trend and one that stops
+% at 2003Q3 (the best-fitting kink, half-yearly grid 1999-2019) are regressors of the fit and stay out of the law. AUSPAC_PHT=notrend restores the fit before.
+ph4_how = 'no trend in the fit (AUSPAC_PHT=notrend)';
+if ~strcmp(getenv('AUSPAC_PHT'), 'notrend')
+    ph4_kq = find(dbase.dates == dates('2003Q3')); assert(isscalar(ph4_kq), 'dwelling ROW PHT: 2003Q3 is not on the data base');
+    ph4_X = [ph4_X, ones(numel(ph4_t), 1), ph4_t - 1, min(ph4_t - 1, ph4_kq)];
+    ph4_how = 'ROW PHT: fitted with a constant, a linear trend and a trend that stops at 2003Q3 (regressors of the fit, not in the law)';
+end
 ph4_k = isfinite(ph4_y) & all(isfinite(ph4_X), 2); ph4_y = ph4_y(ph4_k); ph4_X = ph4_X(ph4_k, :);
-ph4_b = ph4_X \ ph4_y; ph4_e = ph4_y - ph4_X*ph4_b; ph4_se = sqrt(diag((ph4_e'*ph4_e)/(numel(ph4_y) - 4) * inv(ph4_X'*ph4_X))); ph4_tv = ph4_b ./ ph4_se;
+ph4_b = ph4_X \ ph4_y; ph4_e = ph4_y - ph4_X*ph4_b; ph4_se = sqrt(diag((ph4_e'*ph4_e)/(numel(ph4_y) - size(ph4_X, 2)) * inv(ph4_X'*ph4_X))); ph4_tv = ph4_b ./ ph4_se;
 assert(numel(ph4_y) > 80 && all(isfinite(ph4_tv)), 'dwelling REVIEW ROW 4.3: the house-price OLS did not return');
 if ~strcmp(getenv('AUSPAC_PH'), 'ported')
     % the speed is adopted on the test AGAINST THE REFERENCE VALUE IT REPLACES (rejected at t about -9), not on its t against zero, which is
@@ -453,7 +462,16 @@ L1h_live = pprod('b1_ih'); L1h_tag = sprintf('b1_ih, ported (ROW E1-ih: conditio
 if abs(tL1h) >= 1.96, L1h_live = cL1h; L1h_tag = sprintf('ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t %.2f; b2_ih = 0 asserted)', tL1h); end
 % ⚠ RV1.7 (2026-10-27): the two speeds below are SET AS LITERALS, the SP.L1 profile's point values (R259/R262); L1h_live / L1h_tag above are computed
 % and NOT applied -- the conditional NLS of ROW E1-ih is reported, the literals are what the model runs.
-set_param_value('au_ecm_pac_ih', 0.05);   % ⭐ ROW SP.L1 (R259, §1.-877): ESTIMATED, PAC-consistent profile (interval 0.020..0.080; b0_ih 0.5397 rejected, LR 236)
+% ⭐ ROW IHT (BATCH TR2, ruling R466, register §1.-1202): the speed is the PAC-consistent profile's optimum WITH A LINEAR TREND IN THE TARGET in the fit
+% (ECB-MC carries a trend in its residential-investment target). The target outgrew dwelling investment by 1.1 % a year over 1996-2026, so the gap the
+% no-trend profile read was not stationary and its speed was biased to zero: the optimum is 0.07 (95 % set 0.03..0.11) with no trend and 0.15
+% (0.09..0.22) with it; the trend's t is -4.7 and the speed before the row is rejected (LR 8.1). The same with a dummy on each quarter of 2020-21 and
+% with the short-run legs held; a kink adds nothing (close_out_2026-11-13/tools/a3/tr_pac_t0.m, evidence/a3/tr2/tr_pac_t0_dwelling.txt). The trend
+% stays OUT of the law: the baseline re-bases the target at the launch ('T' mode). AUSPAC_IHT=notrend restores the speed before the row.
+% [superseded 2026-11-22, ROW IHT] set_param_value('au_ecm_pac_ih', 0.05): ROW SP.L1 (R259, §1.-877), the no-trend profile (interval 0.020..0.080).
+iht_ec = 0.15; iht_how = 'ROW IHT, R466: the profile with a linear target trend in the fit, 95% LR set 0.09..0.22; the no-trend speed 0.05 [superseded] rejected, LR 8.1';
+if strcmp(getenv('AUSPAC_IHT'), 'notrend'), iht_ec = 0.05; iht_how = 'AUSPAC_IHT=notrend, ROW SP.L1: the no-trend profile, 95% LR interval 0.020..0.080'; end
+set_param_value('au_ecm_pac_ih', iht_ec);   % ⭐ ROW IHT / ROW SP.L1: ESTIMATED, PAC-consistent profile (b0_ih 0.5397 rejected, LR 236)
 set_param_value('au_ih_pac_L1',  0.20);   % ⭐ ROW SP.L1 (R259): ESTIMATED jointly (set 0.05..0.30; the E1-ih value 0.5665 rejected)
 set_param_value('au_ih_dy',      0);
 % ---- S9 R1 PROBE SWITCH (default OFF, asserted inert; PREREG_S9_R1_SPEED_ADJUDICATION.md) ----
@@ -461,7 +479,7 @@ set_param_value('au_ih_dy',      0);
 % expectation re-mint below runs on the NATIVE fit and port_ok correctly goes FALSE (C-R1b).
 r1_probe = r1_native('dwelling', {'au_ecm_pac_ih', nat_ec_ih; 'au_ih_pac_L1', nat_L1_ih; 'au_ih_dy', nat_dy_ih});
 pac.update.expectation('pac_ih');
-port_ok = abs(pval('au_ecm_pac_ih') - 0.05) < 1e-12 && abs(pval('au_ih_pac_L1') - 0.20) < 1e-12 ...
+port_ok = abs(pval('au_ecm_pac_ih') - iht_ec) < 1e-12 && abs(pval('au_ih_pac_L1') - 0.20) < 1e-12 ...
        && pval('au_ih_dy') == 0 && abs(pval('au_ih_ygap_sr') - pprod('b3_ih')) < 1e-12 && abs(pval('au_ih_pop') - pprod('kappa_ih_pop')) < 1e-12;
 
 try
@@ -484,7 +502,7 @@ fprintf(fid, '  verdict: DESIGN II. The live content is entirely HOUSING-SPECIFI
 fprintf(fid, '  rate/inflation/slack legs consumption loads are all zero here, so a composite\n');
 fprintf(fid, '  built by analogy with consumption would have declared the wrong components.\n\n');
 fprintf(fid, '=== estimated (ROW SP.L1, R259 -- PAC-consistent concentrated NLS, h re-minted per grid point, ex-2020/21; grid optimum) ===\n');
-fprintf(fid, '  %-24s = %+.10f   (95%% LR interval 0.020..0.080; production b0_ih 0.5397 rejected, LR 236)\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'));
+fprintf(fid, '  %-24s = %+.10f   (%s; production b0_ih 0.5397 rejected, LR 236)\n', 'au_ecm_pac_ih', pval('au_ecm_pac_ih'), iht_how);
 fprintf(fid, '  %-24s = %+.10f   (95%% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: %s)\n', 'au_ih_pac_L1', pval('au_ih_pac_L1'), L1h_tag);
 fprintf(fid, '=== CALIBRATED (ROW SP.L1, R261) ===\n');
 fprintf(fid, '  %-24s = %+.10f   <- b3_ih on diff(AU_Y_GAP), the ported value KEPT (R261): AU OLS 2.24 is mostly the mechanical part\n', 'au_ih_ygap_sr', pval('au_ih_ygap_sr'));
@@ -639,6 +657,7 @@ fprintf(fid, '  worst |auspac - production| = %.3e   (au_lh_anchor is DERIVED fr
 fprintf(fid, '  production''s own SS expression at au_pac.mod:3614, not typed)\n');
 fprintf(fid, '  ⭐ REVIEW ROW 4.3 (register §1.-1173): %s (%s).\n', ph4_ntxt, ph4.tag);
 fprintf(fid, '    OLS of the house-price law as it ships, 1995Q1 on without 2020Q1-2021Q4, T %d:\n', numel(ph4_y));
+fprintf(fid, '    %s\n', ph4_how);
 fprintf(fid, '    persistence   %+.4f (t %.2f)   reference %.4f   shipped %.4f  ESTIMATED\n', ph4_b(1), ph4_tv(1), port_hp.au_rho_ph, pval('au_rho_ph'));
 fprintf(fid, '    speed         %+.4f (t %.2f)   reference %.4f (t against it %+.2f)   shipped %.4f  ESTIMATED\n', ph4_b(3), ph4_tv(3), port_hp.au_lambda_ph, (ph4_b(3) - port_hp.au_lambda_ph)/ph4_se(3), pval('au_lambda_ph'));
 fprintf(fid, '    real rate     free estimate %+.4f (t %.2f; not identified)   reference %.4f (t against it %+.2f)   shipped %.4f (t against it %+.2f)  %s\n', ph4_b(2), ph4_tv(2), port_hp.au_alpha_ph_r, (ph4_b(2) - port_hp.au_alpha_ph_r)/ph4_se(2), pval('au_alpha_ph_r'), (ph4_b(2) - pval('au_alpha_ph_r'))/ph4_se(2), ph4_rtxt);

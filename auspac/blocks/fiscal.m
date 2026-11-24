@@ -1200,9 +1200,15 @@ assert(all(ismember({'AU_IG', 'AU_QN_G_TARGET'}, dbase.name)), 'ROW IGE: the dba
 ige_g  = pval('au_g_g')/100;   % %/q -> fraction (the /100 bridge)
 ige_l  = log(dbase.AU_IG(rangeOLS).data); ige_l1 = log(dbase.AU_IG(rangeOLS-1).data); ige_l2 = log(dbase.AU_IG(rangeOLS-2).data);
 ige_t1 = dbase.AU_QN_G_TARGET(rangeOLS-1).data;
-ige_y  = (ige_l - ige_l1) - ige_g; ige_X = [ones(numel(ige_y), 1), (ige_l1 - ige_l2) - ige_g, ige_t1 - ige_l1];
-ige_k  = isfinite(ige_y) & all(isfinite(ige_X), 2); ige_b = ige_X(ige_k, :)\ige_y(ige_k);
-ige_e  = ige_y(ige_k) - ige_X(ige_k, :)*ige_b; ige_se = sqrt(diag(((ige_e'*ige_e)/(sum(ige_k) - 3))*inv(ige_X(ige_k, :)'*ige_X(ige_k, :)))); %#ok<MINV>
+% ⭐ ROW IGT (BATCH TR2, ruling R466, register §1.-1202): the FIT carries a LINEAR TREND in the target. Public investment outgrew AU_QN_G_TARGET by 2.2 % a
+% year over the sample (t -19 on the gap's trend), so the gap the fit above read was not stationary and its speed was biased to zero; with the trend the
+% gap is stationary (Dickey-Fuller t -6.5) and a kink adds nothing (close_out_2026-11-13/evidence/a3/tr2/tr_ols_t0.txt). Like the constant the trend
+% stays OUT of the law: the baseline holds the level where the launch leaves it ('H' mode). AUSPAC_IGT=notrend restores the fit before the row (ige_b0).
+ige_y  = (ige_l - ige_l1) - ige_g; ige_X0 = [ones(numel(ige_y), 1), (ige_l1 - ige_l2) - ige_g, ige_t1 - ige_l1];
+ige_k  = isfinite(ige_y) & all(isfinite(ige_X0), 2); ige_b0 = ige_X0(ige_k, :)\ige_y(ige_k);
+ige_trend = ~strcmp(getenv('AUSPAC_IGT'), 'notrend'); ige_X = ige_X0; if ige_trend, ige_X = [ige_X0, (1:numel(ige_y))']; end
+ige_b  = ige_X(ige_k, :)\ige_y(ige_k);
+ige_e  = ige_y(ige_k) - ige_X(ige_k, :)*ige_b; ige_se = sqrt(diag(((ige_e'*ige_e)/(sum(ige_k) - size(ige_X, 2)))*inv(ige_X(ige_k, :)'*ige_X(ige_k, :)))); %#ok<MINV>
 ige_port = [pval('au_rho_ig'), pval('au_b_ig')]; ige_T = sum(ige_k);
 ige_r = roots([1, -(1 + ige_b(2) - ige_b(3)), ige_b(2)]);
 assert(ige_T >= 100 && ige_b(3) > 0 && all(abs(imag(ige_r)) < 1e-12) && all(abs(ige_r) < 1), ...
@@ -1277,6 +1283,12 @@ fprintf(fid, 'estimated (ROW IGE, programme A3): the public-investment law, OLS 
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW IGE): t %+.2f; the ported momentum is rejected (t %+.2f against it)\n', 'au_rho_ig', pval('au_rho_ig'), ige_b(2)/ige_se(2), ige_tp(1));
 fprintf(fid, '  %-24s = %+.10f   <- ESTIMATED (ROW IGE): t %+.2f; t %+.2f against the ported value\n', 'au_b_ig', pval('au_b_ig'), ige_b(3)/ige_se(3), ige_tp(2));
 fprintf(fid, '    roots of the law %+.4f and %+.4f (the ported pair: complex, 0.9 +- 0.2i)\n', ige_r(1), ige_r(2));
+if ige_trend
+    fprintf(fid, '    ROW IGT (R466): a linear target trend in the fit, OUT of the law (t %+.2f: the target moves %+.2f %% a year); the fit with no trend: momentum %+.4f, error correction %+.4f\n', ...
+        ige_b(4)/ige_se(4), 400*ige_b(4)/ige_b(3), ige_b0(2), ige_b0(3));
+else
+    fprintf(fid, '    AUSPAC_IGT=notrend: the fit before ROW IGT, no target trend\n');
+end
 fprintf(fid, 'estimated:\n');
 if r1_probe
     fprintf(fid, ['%s S9 R1 PROBE ACTIVE — the port overwrite was DECLINED for this host, so the\n' ...

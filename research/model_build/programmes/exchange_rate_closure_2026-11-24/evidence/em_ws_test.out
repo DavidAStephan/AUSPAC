@@ -1,0 +1,65 @@
+apply_EM: auspac/model/apply_review_rows.m (5 edit(s))
+apply_EM: auspac/blocks/financial.m (1 edit(s))
+apply_EM: auspac/parity/auspac_baseline.m (3 edit(s))
+apply_EM: done (sources only; run the pilot)
+CHECKCODE model/apply_review_rows: 49 messages, 0 parse-class
+CHECKCODE blocks/financial: 5 messages, 0 parse-class
+CHECKCODE parity/auspac_baseline: 4 messages, 0 parse-class
+[21:12:50] pilot:   Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and PILOT GATE: ALL PASS 
+apply_review_rows ROW EM: zero state histories and reference histories written (spread last -0.302449, NFA gap last 19.263996)
+auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 -0.687200 / 19.2640, Q60 0.087359 / 23.8922)
+auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 -0.687200 / 19.2640, Q520 -0.012063 / 2.3681)
+auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 -0.687200 / 19.2640, Q398 -0.010427 / 4.3928)
+[21:12:50] joint diff: 36 changed lines (29 not expectation weights); candidate joint 6e93902e21b5
+> 	AU_SPR
+> 	AU_SEI_L
+> 	AU_NFD_L
+> 	au_em_on
+> 	au_em_a
+> 	au_em_b
+> 	au_nfw_on
+> 	au_c_nfa
+> au_theta_nfa = 0.0118;
+> 	X_AU_SPREF
+> 	X_AU_NFREF
+> au_ga_theta = 0;   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the public-absorption arm (stages/S3E.md) [superseded] 1.8; REVIEW ROW GA: CALIBRATED (not identified on history); %
+> au_pcib_theta = 0;   // ROW EM (R471, 2026-11-24): ZERO, the spread integral closes the commodity arm (stages/S3E.md) [superseded] 0.211; REVIEW ROW AB: CALIBRATED by the solved-level rule (R0 unemp
+> au_em_on = 1;   // ROW EM (R471): the spread integral in the equilibrium real exchange rate, gap form (auspac_baseline sets 0 for one no-shock simulation)
+> au_em_a = 1.0;   // ROW EM: CALIBRATED, EMMA's 0.25 per annual point of spread a quarter, in %/q units (% of real rate per %/q of spread)
+> au_em_b = 3.0;   // ROW EM: CALIBRATED, EMMA's 0.75 on the change of the spread, in %/q units
+> au_nfw_on = 1;   // ROW EM (R471): net foreign wealth in the consumption target, gap form (auspac_baseline sets 0 for one no-shock simulation)
+> au_c_nfa = 0.2;   // ROW EM: CALIBRATED, d log of the consumption target per unit of net foreign wealth over annual GDP (an MPC of 0.10 over a consumption share of 0.5)
+> 	AU_HH_TARGET =  AU_PV_YH+AU_HH_OCOR_L+AU_I_GAP*au_c_tw_i_live+(au_cei_on*(AU_BS_PI_GAP+X_AU_PIWEDGE)+(1-au_cei_on)*AU_PI_GAP)*au_c_tw_pi_live+AU_TAU_PAYG_GAP*au_c_pvtax+au_c_w*AU_WEALTH_GAP(-1)-au_
+> 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L;
+> 
+> 	[blockname='',name='AU_SPR']
+> 	AU_SPR =  AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;
+> 
+> 	[blockname='',name='AU_SEI_L']
+> 	AU_SEI_L =  AU_SEI_L(-1)-au_em_a*AU_SPR-au_em_b*(AU_SPR-AU_SPR(-1));
+> 
+> 	[blockname='',name='AU_NFD_L']
+> 	AU_NFD_L =  AU_NFA_BAR(-1)-AU_NFA_GDP(-1)-X_AU_NFREF;
+[21:15:02] panel DONE
+== [as built] eps_tot_perm (panel, no solve)
+   SCORE unsolved | u gap +0.00012 pp | NFA -8.9886 % of quarterly GDP (-2.2471 annual), Q380-Q400 move -0.0215 | real rate at T -3.3701 % (+ = depreciation)
+== [as built] perm:AU_WDR_L=0.01 (panel, no solve)
+   SCORE unsolved | u gap -0.00001 pp | NFA +0.9858 % of quarterly GDP (+0.2464 annual), Q380-Q400 move +0.0001 | real rate at T -0.5380 % (+ = depreciation)
+== [as built] perm:res_AU_G=0.0021861 (panel, no solve)
+   SCORE unsolved | u gap +0.00000 pp | NFA -12.9629 % of quarterly GDP (-3.2407 annual), Q380-Q400 move -0.0359 | real rate at T -1.4842 % (+ = depreciation)
+== [as built] perm:res_AU_HH_OCOR=0.01 (panel, no solve)
+   SCORE unsolved | u gap -0.00001 pp | NFA -15.7621 % of quarterly GDP (-3.9405 annual), Q380-Q400 move +0.0037 | real rate at T -0.3082 % (+ = depreciation)
+== [as built] perm:AU_EFF_L=0.01 (panel, no solve)
+   SCORE unsolved | u gap -0.00001 pp | NFA -0.0961 % of quarterly GDP (-0.0240 annual), Q380-Q400 move -0.0044 | real rate at T +0.5798 % (+ = depreciation)
+== [as built] perm:AU_UBAR=-1 (panel, no solve)
+   SCORE unsolved | u gap +0.00009 pp | NFA -0.0528 % of quarterly GDP (-0.0132 annual), Q380-Q400 move -0.0075 | real rate at T +0.6040 % (+ = depreciation)
+== [as built] eps_i (panel, no solve)
+   SCORE unsolved | u gap -0.00021 pp | NFA -0.0763 % of quarterly GDP (-0.0191 annual), Q380-Q400 move +0.0213 | real rate at T +0.0027 % (+ = depreciation)
+== [as built] eps_c (panel, no solve)
+   SCORE unsolved | u gap -0.00000 pp | NFA +0.0038 % of quarterly GDP (+0.0009 annual), Q380-Q400 move -0.0014 | real rate at T -0.0002 % (+ = depreciation)
+== [as built] eps_g (panel, no solve)
+   SCORE unsolved | u gap +0.00001 pp | NFA -0.0180 % of quarterly GDP (-0.0045 annual), Q380-Q400 move +0.0040 | real rate at T +0.0004 % (+ = depreciation)
+== [as built] eps_s (panel, no solve)
+   SCORE unsolved | u gap +0.00003 pp | NFA +0.0159 % of quarterly GDP (+0.0040 annual), Q380-Q400 move -0.0048 | real rate at T -0.0006 % (+ = depreciation)
+[21:16:57] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 286 PASS, 87 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[21:16:57] EM WS TEST END

@@ -1,0 +1,89 @@
+DEV RVAB1 START 11-23 21:29:50 | record 9d23c01c7b5d | sync 1s
+record dev panel CACHED: record_9d23c01c7b5d_R200_M100_R0MCE_all.csv
+---- variant 1: au_theta_rer_com=0.214
+DEV_SET au_theta_rer_com: 0.214 -> 0.214
+row AB candidate, third form: au_pcib_theta 0.273, au_pcib_rho 0.975
+edited joint 01e437d2086a (14 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_tot_perm     business_investment_pct      record   +1.6261 @Q24  variant   +2.2585 @Q30  MOVE, Q
+  MCE  eps_tot_perm     consumption_pct              record   +0.6317 @Q80  variant   +0.9721 @Q80  MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1958 @Q64  variant   -0.0987 @Q8   MOVE, Q
+  MCE  eps_tot_perm     exports_pct                  record   +1.7514 @Q80  variant   +1.0265 @Q75  MOVE, Q
+  MCE  eps_tot_perm     gdp_pct                      record   +0.4598 @Q65  variant   +0.4805 @Q73  Q
+  MCE  eps_tot_perm     govt_consumption_pct         record   +0.1781 @Q70  variant   +0.2920 @Q80  MOVE, Q
+  MCE  eps_tot_perm     govt_investment_pct          record   +0.2035 @Q53  variant   +0.3255 @Q80  MOVE, Q
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.3162 @Q70  variant   +0.0447 @Q33  MOVE, Q
+  MCE  eps_tot_perm     imports_pct                  record   +1.8152 @Q80  variant   +2.6095 @Q80  MOVE
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   +0.3195 @Q80  variant   -0.0540 @Q12  SIGN, MOVE, Q
+  MCE  eps_tot_perm     policy_rate_qtr_pp           record   +0.0799 @Q80  variant   -0.0135 @Q12  SIGN, MOVE, Q
+  MCE  eps_tot_perm     real_exchange_rate_pct       record   -2.7924 @Q80  variant   -4.1524 @Q80  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   -0.1409 @Q80  variant   +0.0654 @Q6   SIGN, MOVE, Q
+  MCE  eps_tot_perm     unemployment_rate_pp         record   -0.1409 @Q80  variant   +0.0654 @Q6   SIGN, MOVE, Q
+  R0   eps_tot_perm     consumption_pct              record   +0.9491 @Q109 variant   +1.0871 @Q125 MOVE, Q
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   +0.1508 @Q2   variant   -0.1922 @Q10  SIGN, MOVE, Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.1293 @Q60  variant   +0.1365 @Q22  SIGN, MOVE, Q
+  R0   eps_tot_perm     exports_pct                  record   +1.9674 @Q86  variant   +1.2000 @Q79  MOVE, Q
+  R0   eps_tot_perm     gdp_pct                      record   +0.7917 @Q84  variant   +0.5364 @Q88  MOVE
+  R0   eps_tot_perm     govt_consumption_pct         record   +0.3453 @Q97  variant   +0.3523 @Q110 Q
+  R0   eps_tot_perm     govt_investment_pct          record   +0.3672 @Q74  variant   +0.3673 @Q81  Q
+  R0   eps_tot_perm     imports_pct                  record   +2.1019 @Q106 variant   +2.7649 @Q126 MOVE, Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   +0.1700 @Q79  variant   -0.1392 @Q16  SIGN, MOVE, Q
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   +0.0425 @Q79  variant   -0.0348 @Q16  SIGN, MOVE, Q
+  R0   eps_tot_perm     real_exchange_rate_pct       record   -2.5490 @Q3   variant   -4.3174 @Q118 MOVE, Q
+  R0   eps_tot_perm     unemployment_gap_pp          record   -0.0669 @Q76  variant   +0.0856 @Q9   SIGN, MOVE, Q
+  R0   eps_tot_perm     unemployment_rate_pp         record   -0.0669 @Q76  variant   +0.0856 @Q9   SIGN, MOVE, Q
+DEV PANEL DIFF: 10 sign, 24 move, 23 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 685s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 88 PASS, 4 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.917920    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.922474    FAIL HDEP
+R0 LR: 736s
+---- variant 2: au_w_index=0.25,au_w_anchor=0.61
+DEV_SET au_w_index: 0.14 -> 0.25
+DEV_SET au_w_anchor: 0.72 -> 0.61
+row AB candidate, third form: au_pcib_theta 0.273, au_pcib_rho 0.975
+edited joint ece8fe9e03c0 (16 line(s) changed) | 736s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      policy_rate_ann_pp           record   -0.0846 @Q5   variant   +0.0876 @Q21  SIGN, MOVE, Q
+  MCE  eps_eff_bar      policy_rate_qtr_pp           record   -0.0211 @Q5   variant   +0.0219 @Q21  SIGN, MOVE, Q
+  MCE  eps_pibar_au     exports_pct                  record   -0.0815 @Q15  variant   +0.0823 @Q79  SIGN, MOVE, Q
+  MCE  eps_s            consumption_pct              record   -0.2166 @Q6   variant   -0.2477 @Q6   MOVE
+  MCE  eps_tot_perm     business_investment_pct      record   +1.6261 @Q24  variant   +2.2741 @Q30  MOVE, Q
+  MCE  eps_tot_perm     consumption_pct              record   +0.6317 @Q80  variant   +0.9716 @Q80  MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1958 @Q64  variant   -0.0999 @Q8   MOVE, Q
+  MCE  eps_tot_perm     exports_pct                  record   +1.7514 @Q80  variant   +1.0268 @Q75  MOVE, Q
+  MCE  eps_tot_perm     gdp_pct                      record   +0.4598 @Q65  variant   +0.4815 @Q73  Q
+  MCE  eps_tot_perm     govt_consumption_pct         record   +0.1781 @Q70  variant   +0.2933 @Q80  MOVE, Q
+  MCE  eps_tot_perm     govt_investment_pct          record   +0.2035 @Q53  variant   +0.3272 @Q80  MOVE, Q
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.3162 @Q70  variant   +0.0444 @Q33  MOVE, Q
+  MCE  eps_tot_perm     imports_pct                  record   +1.8152 @Q80  variant   +2.6098 @Q80  MOVE
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   +0.3195 @Q80  variant   -0.0555 @Q12  SIGN, MOVE, Q
+  MCE  eps_tot_perm     policy_rate_qtr_pp           record   +0.0799 @Q80  variant   -0.0139 @Q12  SIGN, MOVE, Q
+  MCE  eps_tot_perm     real_exchange_rate_pct       record   -2.7924 @Q80  variant   -4.1506 @Q80  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   -0.1409 @Q80  variant   +0.0656 @Q6   SIGN, MOVE, Q
+  MCE  eps_tot_perm     unemployment_rate_pp         record   -0.1409 @Q80  variant   +0.0656 @Q6   SIGN, MOVE, Q
+  MCE  eps_wdr          imports_pct                  record   +0.3192 @Q79  variant   +0.3200 @Q65  Q
+  R0   eps_s            consumption_pct              record   -0.1178 @Q7   variant   -0.1323 @Q7   MOVE
+  R0   eps_s            govt_consumption_pct         record   -0.0148 @Q20  variant   +0.0151 @Q80  SIGN, MOVE, Q
+  R0   eps_tot_perm     consumption_pct              record   +0.9491 @Q109 variant   +1.0860 @Q128 MOVE, Q
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   +0.1508 @Q2   variant   -0.1922 @Q10  SIGN, MOVE, Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   -0.1293 @Q60  variant   +0.1368 @Q22  SIGN, MOVE, Q
+  R0   eps_tot_perm     exports_pct                  record   +1.9674 @Q86  variant   +1.1999 @Q79  MOVE, Q
+  R0   eps_tot_perm     gdp_pct                      record   +0.7917 @Q84  variant   +0.5334 @Q89  MOVE, Q
+  R0   eps_tot_perm     govt_consumption_pct         record   +0.3453 @Q97  variant   +0.3538 @Q110 Q
+  R0   eps_tot_perm     govt_investment_pct          record   +0.3672 @Q74  variant   +0.3689 @Q81  Q
+  R0   eps_tot_perm     imports_pct                  record   +2.1019 @Q106 variant   +2.7650 @Q128 MOVE, Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   +0.1700 @Q79  variant   -0.1423 @Q17  SIGN, MOVE, Q
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   +0.0425 @Q79  variant   -0.0356 @Q17  SIGN, MOVE, Q
+  R0   eps_tot_perm     real_exchange_rate_pct       record   -2.5490 @Q3   variant   -4.3226 @Q117 MOVE, Q
+  R0   eps_tot_perm     unemployment_gap_pp          record   -0.0669 @Q76  variant   +0.0857 @Q9   SIGN, MOVE, Q
+  R0   eps_tot_perm     unemployment_rate_pp         record   -0.0669 @Q76  variant   +0.0857 @Q9   SIGN, MOVE, Q
+  R0   eps_ustar/A      imports_pct                  record   +0.7597 @Q33  variant   +0.7564 @Q41  Q
+  R0   eps_wdr          dwelling_investment_pct      record   -0.0167 @Q15  variant   +0.0171 @Q45  SIGN, MOVE, Q
+DEV PANEL DIFF: 15 sign, 31 move, 31 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 2 panel: 1390s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.918555    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.924091    FAIL HDEP
+R0 LR: 1439s
+DEV RVAB1: DONE (1439s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVAB1_20261123_212950.log

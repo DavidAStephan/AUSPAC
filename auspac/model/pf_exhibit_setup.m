@@ -145,6 +145,11 @@ S.mlP = S.a.mlP;
 % Binit / Xall / Xbase / x2p / e2p / ipe, T, and the bytes of consumption_joint.mod + consumption_joint_mce.mod -- so ANY model,
 % parameter, baseline or horizon change is a MISS. A HIT prints its key. Solves are deterministic, so a hit returns the bytes a
 % recompute would (the fast-battery equality control measures that against a full battery). Unset => byte-identical to before.
+% ROW EM (programme SW, register §1.-1206): the exchange-rate integral's references must be the MCE path's own (pf_emref_attach). Step 5
+% is solved with the two EM gates OFF; its 2T fixed-point path then fills X_AU_SPREF / X_AU_NFREF, and is an exact no-shock solution of
+% the EM-ON model under the same PESTAR. The wage-slack reference is fixed first (pf_uref_auspac keys on a.Xbase, which the attach changes).
+emOn = all(ismember({'X_AU_SPREF', 'X_AU_NFREF'}, M_.exo_names));
+if emOn && any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(S.a, 'uref') || isempty(S.a.uref)), S.a.uref = pf_uref_auspac(S.a); end
 cacheOn = strcmp(getenv('PF_SETUP_CACHE'), '1');
 if cacheOn
     md = java.security.MessageDigest.getInstance('SHA-1');
@@ -174,9 +179,15 @@ if cacheOn
         S.PESTAR = S.d2T0.termPE;
         S.fullb  = struct('tolmode','relative','auxinit',true,'termPE',S.PESTAR,'accept_relres',1e-10);   % fullb accept_relres (register 1.-652)
         fprintf('pf_exhibit_setup: CACHE HIT %s (T=%d) -- step 5 solves loaded, not recomputed\n', ckey(1:16), T);
+        if emOn, S.a = pf_emref_attach(S.a, 2*T, [], S.oo2T0.endo_simul); end   % ROW EM: the cached step 5 is the EM-off path
         return
     end
     fprintf('pf_exhibit_setup: CACHE MISS %s (T=%d) -- computing step 5\n', ckey(1:16), T);
+end
+if emOn   % ROW EM: step 5 with the EM gates OFF, restored on every exit path
+    iem = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on'})); em0 = M_.params(iem); M_.params(iem) = 0;
+    emC = onCleanup(@() pes_em_restore(iem, em0));
+    fprintf('pf_exhibit_setup ROW EM: step 5 solved with au_em_on = au_nfw_on = 0 (the forward reference path)\n');
 end
 % ⭐ ROW N1.6c (2026-09-20, register §1.-490): PF_SEED_ACCEPT_RELRES -- OPT-IN, the seed ramps judge a rung on the CORRECTNESS wall, exactly as
 % ROW N1.2b (§1.-458) already does for pf_uref_auspac's reference ramp. UNSET => this call is byte-identical to before. MEASURED NEED: under
@@ -205,6 +216,15 @@ if cacheOn
     save(cfile, 'ooT0', 'dT0', 'oo2T0', 'd2T0', 'fpPS', '-v7.3');
     fprintf('pf_exhibit_setup: CACHE STORED %s\n', ckey(1:16));
 end
+if emOn   % ROW EM: gates back on, references from the EM-off 2T path
+    clear emC
+    S.a = pf_emref_attach(S.a, 2*T, [], S.oo2T0.endo_simul);
+end
+end
+
+function pes_em_restore(iem, em0)
+global M_
+M_.params(iem) = em0;
 end
 
 function s = ternary_pes(c, a, b)

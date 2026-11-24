@@ -233,6 +233,7 @@ if ~p1_id_ok, allpass = false; end
 
 % ---- the SHARED no-shock reference: arm-independent, via pf_solve_ramp -------------
 opt = struct('tolmode', 'relative', 'auxinit', true);
+a0 = pf_emref_attach(a0, T, opt);   % ROW EM (register §1.-1206): the integral's references from the HY EM-off no-shock path at this horizon (pf_emref_attach)
 [oo0, d0] = pf_solve_ramp(T, a0, opt);
 okBase = d0.ok && d0.relres < 1e-10;
 frep('NO-SHOCK REFERENCE (shared across all %d arms, via pf_solve_ramp): converged %s,\n', nA, string(d0.ok));

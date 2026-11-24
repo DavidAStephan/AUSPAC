@@ -1,0 +1,291 @@
+
+######## VARIANT B0 (au_ga_on=0,au_pcib_theta=0)
+SW SOLVE | target ugap | R0 | launch 2026Q2 | T 400 | window last 40 quarters | speed au_slv_rho 0.944 | stamp 2026-11-24 16:21:02
+x = the long-run shift of the equilibrium real exchange rate, % (positive = appreciation); g = the target's deviation from the no-shock path, mean of the window (u gap pp | NFA % of quarterly GDP)
+pct = 100*log(shocked/base) for a variable positive on the base path; dif = shocked - base otherwise
+
+== [B0] eps_tot_perm
+   secant: x +0.0000 % -> g -0.06713 | x +2.8867 % -> g +0.02435 | x +2.1183 % -> g +0.00025 | x +2.1104 % -> g -0.00000 | 
+   SOLVED: x = +2.1104 % in 3 pass(es); the target without it -0.06713, with it -0.00000
+   SCORE unsolved | u gap -0.06713 pp | NFA +2.8145 % of quarterly GDP (+0.7036 annual), Q380-Q400 move +0.0091 | real rate at T -2.2786 % (+ = depreciation)
+   SCORE solved   | u gap -0.00000 pp | NFA -12.7268 % of quarterly GDP (-3.1817 annual), Q380-Q400 move -0.0045 | real rate at T -4.2504 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   +0.0142   +0.0682   -0.0348   -0.0515   -0.0660   -0.0672   -0.0671
+AU_U_GAP           solved    dif   +0.0205   +0.0967   +0.0177   +0.0116   +0.0015   +0.0001   -0.0000
+AU_Y_GAP           unsolved  dif   -0.0015   -0.0020   -0.0001   +0.0020   +0.0042   +0.0041   +0.0042
+AU_Y_GAP           solved    dif   -0.0018   -0.0029   -0.0018   -0.0003   +0.0016   +0.0015   +0.0016
+AU_PI_GAP_TAR      unsolved  dif   -0.0238   -0.0362   +0.0096   +0.0184   +0.0201   +0.0155   +0.0157
+AU_PI_GAP_TAR      solved    dif   -0.0341   -0.0569   -0.0207   -0.0064   +0.0018   -0.0003   +0.0000
+AU_I_GAP           unsolved  dif   +0.0093   -0.0065   -0.0106   +0.0252   +0.0417   +0.0388   +0.0389
+AU_I_GAP           solved    dif   +0.0077   -0.0132   -0.0418   -0.0190   -0.0013   -0.0003   +0.0000
+AU_S_BAR           unsolved  dif   -2.1400   -2.1400   -2.1400   -2.1400   -2.1400   -2.1400   -2.1400
+AU_S_BAR           solved    dif   -2.5745   -2.9195   -3.5839   -4.0399   -4.2294   -4.2504   -4.2504
+AU_S_GAP           unsolved  dif   -0.3558   -0.0893   +0.0572   -0.0763   -0.1470   -0.1384   -0.1386
+AU_S_GAP           solved    dif   -0.4180   -0.1589   +0.1016   +0.0631   +0.0063   +0.0008   -0.0000
+AU_NFA_GDP         unsolved  dif   -0.3771   -0.1575   -0.2123   -0.6474   +0.8204   +2.4341   +2.8236
+AU_NFA_GDP         solved    dif   -0.5102   -0.3572   -0.9010   -3.2676   -6.7854  -12.1053  -12.7319
+AU_TB_GAP          unsolved  dif   +0.8608   +0.6774   +0.6566   +0.6583   +0.6518   +0.6491   +0.6492
+AU_TB_GAP          solved    dif   +0.8867   +0.6762   +0.5689   +0.5111   +0.4804   +0.4748   +0.4749
+AU_INC_OUT_GAP     unsolved  dif   +0.4866   +0.5116   +0.5515   +0.5993   +0.6413   +0.6306   +0.6301
+AU_INC_OUT_GAP     solved    dif   +0.4559   +0.4573   +0.4566   +0.4865   +0.5383   +0.5682   +0.5740
+AU_YER             unsolved  pct   -0.1322   -0.1659   +0.1247   +0.4915   +0.7847   +0.7171   +0.7220
+AU_YER             solved    pct   -0.1624   -0.2538   -0.0543   +0.2479   +0.5311   +0.5077   +0.5142
+AU_HH_COR          unsolved  pct   -0.0326   -0.0360   +0.1445   +0.4643   +0.8825   +0.8644   +0.8689
+AU_HH_COR          solved    pct   -0.0330   -0.0434   +0.1311   +0.4553   +0.9765   +1.0578   +1.0657
+AU_IB              unsolved  pct   +0.8250   +1.2316   +2.2394   +2.5235   +1.5894   +1.4652   +1.4573
+AU_IB              solved    pct   +0.7759   +1.1230   +2.0614   +2.4589   +1.7116   +1.6329   +1.6222
+AU_X               unsolved  pct   -0.2884   -0.3543   -0.0249   +0.9717   +1.9356   +1.7579   +1.7709
+AU_X               solved    pct   -0.3297   -0.4537   -0.3015   +0.4470   +1.1362   +0.9280   +0.9393
+AU_M               unsolved  pct   +0.6272   +0.9523   +1.3104   +1.7921   +2.0704   +2.0350   +2.0368
+AU_M               solved    pct   +0.6662   +1.1033   +1.6746   +2.2949   +2.6968   +2.7396   +2.7435
+
+== [B0] perm:AU_WDR_L=0.01
+   secant: x +0.0000 % -> g +0.00421 | x -0.1810 % -> g -0.00130 | x -0.1383 % -> g +0.00000 | 
+   SOLVED: x = -0.1383 % in 2 pass(es); the target without it +0.00421, with it +0.00000
+   SCORE unsolved | u gap +0.00421 pp | NFA +0.3129 % of quarterly GDP (+0.0782 annual), Q380-Q400 move -0.0018 | real rate at T -0.5808 % (+ = depreciation)
+   SCORE solved   | u gap +0.00000 pp | NFA +1.3727 % of quarterly GDP (+0.3432 annual), Q380-Q400 move -0.0008 | real rate at T -0.4511 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   -0.0131   -0.0106   +0.0036   +0.0035   +0.0040   +0.0042   +0.0042
+AU_U_GAP           solved    dif   -0.0135   -0.0124   +0.0002   -0.0006   -0.0002   +0.0000   +0.0000
+AU_Y_GAP           unsolved  dif   +0.0004   +0.0003   +0.0000   -0.0000   -0.0002   -0.0002   -0.0002
+AU_Y_GAP           solved    dif   +0.0004   +0.0003   +0.0002   +0.0001   -0.0000   -0.0000   -0.0000
+AU_PI_GAP_TAR      unsolved  dif   +0.0029   +0.0016   -0.0037   -0.0018   -0.0012   -0.0010   -0.0010
+AU_PI_GAP_TAR      solved    dif   +0.0035   +0.0030   -0.0018   -0.0002   -0.0001   -0.0000   -0.0000
+AU_I_GAP           unsolved  dif   +0.0007   +0.0026   -0.0007   -0.0030   -0.0027   -0.0025   -0.0024
+AU_I_GAP           solved    dif   +0.0008   +0.0031   +0.0013   -0.0001   +0.0000   -0.0000   -0.0000
+AU_S_BAR           unsolved  dif   -0.2027   -0.3357   -0.5178   -0.5808   -0.5893   -0.5895   -0.5895
+AU_S_BAR           solved    dif   -0.1742   -0.2846   -0.4232   -0.4562   -0.4524   -0.4511   -0.4511
+AU_S_GAP           unsolved  dif   -0.0303   -0.0373   -0.0133   +0.0090   +0.0098   +0.0089   +0.0087
+AU_S_GAP           solved    dif   -0.0262   -0.0327   -0.0161   +0.0000   +0.0000   +0.0001   +0.0000
+AU_NFA_GDP         unsolved  dif   +0.0694   +0.2183   +0.6391   +0.9964   +0.8896   +0.4001   +0.3112
+AU_NFA_GDP         solved    dif   +0.0783   +0.2321   +0.6887   +1.1811   +1.4130   +1.3925   +1.3719
+AU_TB_GAP          unsolved  dif   -0.0270   -0.0233   -0.0395   -0.0476   -0.0488   -0.0487   -0.0487
+AU_TB_GAP          solved    dif   -0.0288   -0.0233   -0.0338   -0.0379   -0.0376   -0.0373   -0.0373
+AU_INC_OUT_GAP     unsolved  dif   -0.0148   -0.0238   -0.0377   -0.0448   -0.0491   -0.0467   -0.0463
+AU_INC_OUT_GAP     solved    dif   -0.0129   -0.0206   -0.0321   -0.0384   -0.0436   -0.0441   -0.0441
+AU_YER             unsolved  pct   +0.0381   +0.0261   +0.0000   -0.0186   -0.0343   -0.0247   -0.0244
+AU_YER             solved    pct   +0.0401   +0.0318   +0.0116   -0.0030   -0.0183   -0.0116   -0.0115
+AU_HH_COR          unsolved  pct   +0.0098   +0.0131   +0.0133   +0.0165   +0.0198   +0.0305   +0.0315
+AU_HH_COR          solved    pct   +0.0098   +0.0136   +0.0141   +0.0166   +0.0123   +0.0162   +0.0170
+AU_IB              unsolved  pct   +0.0167   -0.0057   -0.1082   -0.1352   -0.0685   -0.0409   -0.0414
+AU_IB              solved    pct   +0.0199   +0.0011   -0.0978   -0.1332   -0.0777   -0.0526   -0.0529
+AU_X               unsolved  pct   +0.1858   +0.2455   +0.2723   +0.2134   +0.1214   +0.1223   +0.1207
+AU_X               solved    pct   +0.1885   +0.2521   +0.2907   +0.2484   +0.1744   +0.1773   +0.1758
+AU_M               unsolved  pct   +0.0892   +0.1808   +0.2715   +0.2817   +0.2865   +0.2976   +0.2982
+AU_M               solved    pct   +0.0866   +0.1708   +0.2475   +0.2482   +0.2443   +0.2500   +0.2504
+
+== [B0] perm:res_AU_G=0.0021861
+   secant: x +0.0000 % -> g -0.07896 | x +3.3953 % -> g +0.01863 | x +2.7471 % -> g +0.00023 | x +2.7392 % -> g -0.00000 | 
+   SOLVED: x = +2.7392 % in 3 pass(es); the target without it -0.07896, with it -0.00000
+   SCORE unsolved | u gap -0.07896 pp | NFA +2.7378 % of quarterly GDP (+0.6844 annual), Q380-Q400 move +0.0080 | real rate at T -0.1629 % (+ = depreciation)
+   SCORE solved   | u gap -0.00000 pp | NFA -18.5501 % of quarterly GDP (-4.6375 annual), Q380-Q400 move -0.0108 | real rate at T -2.7392 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   -0.0693   -0.1204   -0.1165   -0.1102   -0.0876   -0.0782   -0.0790
+AU_U_GAP           solved    dif   -0.0612   -0.0840   -0.0501   -0.0321   -0.0066   +0.0009   -0.0000
+AU_Y_GAP           unsolved  dif   +0.0022   +0.0037   +0.0054   +0.0049   +0.0024   +0.0014   +0.0014
+AU_Y_GAP           solved    dif   +0.0018   +0.0027   +0.0033   +0.0020   -0.0008   -0.0017   -0.0017
+AU_PI_GAP_TAR      unsolved  dif   +0.0185   +0.0413   +0.0519   +0.0359   +0.0174   +0.0182   +0.0184
+AU_PI_GAP_TAR      solved    dif   +0.0052   +0.0148   +0.0133   +0.0050   -0.0044   -0.0004   -0.0000
+AU_I_GAP           unsolved  dif   +0.0038   +0.0202   +0.0669   +0.0787   +0.0540   +0.0450   +0.0457
+AU_I_GAP           solved    dif   +0.0019   +0.0116   +0.0270   +0.0231   +0.0019   -0.0010   -0.0000
+AU_S_BAR           unsolved  dif   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+AU_S_BAR           solved    dif   -0.5639   -1.0118   -1.8741   -2.4660   -2.7119   -2.7392   -2.7392
+AU_S_GAP           unsolved  dif   -0.0018   -0.0278   -0.2024   -0.2823   -0.1989   -0.1598   -0.1629
+AU_S_GAP           solved    dif   -0.0826   -0.1182   -0.1464   -0.1070   -0.0130   +0.0041   +0.0000
+AU_NFA_GDP         unsolved  dif   -0.0788   -0.3812   -2.2836   -5.1103   -4.5182   +2.0572   +2.7461
+AU_NFA_GDP         solved    dif   -0.2538   -0.6533   -3.2467   -8.7065  -14.8800  -17.8662  -18.5612
+AU_TB_GAP          unsolved  dif   +0.0162   +0.0245   +0.0214   +0.0048   -0.0027   +0.0001   +0.0000
+AU_TB_GAP          solved    dif   +0.0507   +0.0232   -0.0924   -0.1859   -0.2250   -0.2261   -0.2263
+AU_INC_OUT_GAP     unsolved  dif   -0.0054   -0.0061   +0.0007   +0.0226   +0.0288   -0.0134   -0.0183
+AU_INC_OUT_GAP     solved    dif   -0.0415   -0.0699   -0.1094   -0.1039   -0.0776   -0.0629   -0.0590
+AU_YER             unsolved  pct   +0.2238   +0.3801   +0.5526   +0.4595   +0.1379   +0.0629   +0.0628
+AU_YER             solved    pct   +0.1851   +0.2680   +0.3257   +0.1568   -0.1663   -0.1831   -0.1810
+AU_HH_COR          unsolved  pct   +0.0438   +0.1024   +0.1004   -0.4026   -1.5328   -1.8986   -1.8944
+AU_HH_COR          solved    pct   +0.0435   +0.0932   +0.0858   -0.3955   -1.3496   -1.5688   -1.5602
+AU_IB              unsolved  pct   +0.1457   +0.2422   -0.0118   -0.6222   -0.4912   -0.2868   -0.2950
+AU_IB              solved    pct   +0.0840   +0.1080   -0.2165   -0.6603   -0.3176   -0.0699   -0.0813
+AU_X               unsolved  pct   -0.0109   -0.0217   -0.0551   -0.0860   -0.0823   -0.0408   -0.0442
+AU_X               solved    pct   -0.0648   -0.1517   -0.4179   -0.7767   -1.1332   -1.1340   -1.1395
+AU_M               unsolved  pct   +0.1402   +0.3214   +0.6006   +0.4274   -0.1860   -0.4081   -0.4040
+AU_M               solved    pct   +0.1910   +0.5181   +1.0780   +1.0987   +0.6761   +0.5708   +0.5776
+
+== [B0] perm:res_AU_HH_OCOR=0.01
+   secant: x +0.0000 % -> g -0.05002 | x +2.1508 % -> g +0.01513 | x +1.6512 % -> g +0.00012 | x +1.6474 % -> g -0.00000 | 
+   SOLVED: x = +1.6474 % in 3 pass(es); the target without it -0.05002, with it -0.00000
+   SCORE unsolved | u gap -0.05002 pp | NFA -9.0479 % of quarterly GDP (-2.2620 annual), Q380-Q400 move +0.0029 | real rate at T -0.1032 % (+ = depreciation)
+   SCORE solved   | u gap -0.00000 pp | NFA -21.5234 % of quarterly GDP (-5.3809 annual), Q380-Q400 move -0.0081 | real rate at T -1.6473 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   -0.0480   -0.0935   -0.0563   -0.0599   -0.0550   -0.0505   -0.0500
+AU_U_GAP           solved    dif   -0.0431   -0.0716   -0.0162   -0.0121   -0.0044   -0.0004   +0.0000
+AU_Y_GAP           unsolved  dif   +0.0021   +0.0029   +0.0032   +0.0033   +0.0029   +0.0027   +0.0027
+AU_Y_GAP           solved    dif   +0.0019   +0.0023   +0.0019   +0.0015   +0.0009   +0.0007   +0.0007
+AU_PI_GAP_TAR      unsolved  dif   +0.0242   +0.0423   +0.0281   +0.0195   +0.0129   +0.0117   +0.0117
+AU_PI_GAP_TAR      solved    dif   +0.0162   +0.0264   +0.0048   +0.0006   -0.0008   -0.0001   -0.0000
+AU_I_GAP           unsolved  dif   +0.0027   +0.0187   +0.0459   +0.0425   +0.0340   +0.0291   +0.0290
+AU_I_GAP           solved    dif   +0.0015   +0.0136   +0.0219   +0.0088   +0.0016   -0.0000   -0.0000
+AU_S_BAR           unsolved  dif   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+AU_S_BAR           solved    dif   -0.3392   -0.6085   -1.1271   -1.4831   -1.6310   -1.6473   -1.6474
+AU_S_GAP           unsolved  dif   -0.0007   -0.0245   -0.1519   -0.1535   -0.1234   -0.1037   -0.1032
+AU_S_GAP           solved    dif   -0.0493   -0.0789   -0.1181   -0.0472   -0.0079   +0.0001   +0.0000
+AU_NFA_GDP         unsolved  dif   -0.1707   -0.6905   -2.9476   -5.8755   -8.5543   -9.1249   -9.0450
+AU_NFA_GDP         solved    dif   -0.2757   -0.8531   -3.5252   -8.0340  -14.6966  -20.8046  -21.5319
+AU_TB_GAP          unsolved  dif   +0.0187   +0.0164   +0.0058   +0.0003   -0.0010   -0.0000   -0.0000
+AU_TB_GAP          solved    dif   +0.0396   +0.0159   -0.0625   -0.1144   -0.1347   -0.1361   -0.1361
+AU_INC_OUT_GAP     unsolved  dif   -0.0040   +0.0000   +0.0125   +0.0325   +0.0530   +0.0579   +0.0573
+AU_INC_OUT_GAP     solved    dif   -0.0258   -0.0385   -0.0541   -0.0440   -0.0119   +0.0258   +0.0303
+AU_YER             unsolved  pct   +0.2163   +0.3002   +0.3270   +0.3100   +0.2422   +0.2200   +0.2189
+AU_YER             solved    pct   +0.1930   +0.2326   +0.1899   +0.1250   +0.0526   +0.0653   +0.0656
+AU_HH_COR          unsolved  pct   +0.4607   +0.7323   +1.0107   +1.0509   +0.8701   +0.7760   +0.7720
+AU_HH_COR          solved    pct   +0.4605   +0.7266   +1.0013   +1.0487   +0.9576   +0.9452   +0.9439
+AU_IB              unsolved  pct   +0.1696   +0.2389   -0.0457   -0.3271   -0.2520   -0.1745   -0.1742
+AU_IB              solved    pct   +0.1325   +0.1580   -0.1695   -0.3510   -0.1424   -0.0351   -0.0371
+AU_X               unsolved  pct   -0.0172   -0.0281   -0.0526   -0.0729   -0.0823   -0.0645   -0.0645
+AU_X               solved    pct   -0.0497   -0.1063   -0.2710   -0.4883   -0.7131   -0.7195   -0.7207
+AU_M               unsolved  pct   +0.3105   +0.5568   +0.7686   +0.7610   +0.6558   +0.5910   +0.5872
+AU_M               solved    pct   +0.3410   +0.6751   +1.0552   +1.1600   +1.1584   +1.1582   +1.1560
+
+######## VARIANT ABL1 ()
+SW SOLVE | target ugap | R0 | launch 2026Q2 | T 400 | window last 40 quarters | speed au_slv_rho 0.944 | stamp 2026-11-24 16:23:24
+x = the long-run shift of the equilibrium real exchange rate, % (positive = appreciation); g = the target's deviation from the no-shock path, mean of the window (u gap pp | NFA % of quarterly GDP)
+pct = 100*log(shocked/base) for a variable positive on the base path; dif = shocked - base otherwise
+
+== [ABL1] eps_tot_perm
+   secant: x +0.0000 % -> g -0.00001 | 
+   SOLVED: x = +0.0000 % in 0 pass(es); the target without it -0.00001, with it -0.00001
+   SCORE unsolved | u gap -0.00001 pp | NFA -12.7203 % of quarterly GDP (-3.1801 annual), Q380-Q400 move -0.0055 | real rate at T -4.2500 % (+ = depreciation)
+   SCORE solved   | u gap -0.00001 pp | NFA -12.7203 % of quarterly GDP (-3.1801 annual), Q380-Q400 move -0.0055 | real rate at T -4.2500 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   +0.0205   +0.0966   +0.0169   +0.0099   +0.0006   -0.0000   -0.0000
+AU_U_GAP           solved    dif   +0.0205   +0.0966   +0.0169   +0.0099   +0.0006   -0.0000   -0.0000
+AU_Y_GAP           unsolved  dif   -0.0018   -0.0029   -0.0017   -0.0002   +0.0016   +0.0015   +0.0016
+AU_Y_GAP           solved    dif   -0.0018   -0.0029   -0.0017   -0.0002   +0.0016   +0.0015   +0.0016
+AU_PI_GAP_TAR      unsolved  dif   -0.0341   -0.0568   -0.0202   -0.0056   +0.0018   -0.0003   +0.0000
+AU_PI_GAP_TAR      solved    dif   -0.0341   -0.0568   -0.0202   -0.0056   +0.0018   -0.0003   +0.0000
+AU_I_GAP           unsolved  dif   +0.0077   -0.0131   -0.0415   -0.0180   -0.0007   -0.0002   +0.0000
+AU_I_GAP           solved    dif   +0.0077   -0.0131   -0.0415   -0.0180   -0.0007   -0.0002   +0.0000
+AU_S_BAR           unsolved  dif   -2.5733   -2.9154   -3.5638   -3.9949   -4.2038   -4.2490   -4.2500
+AU_S_BAR           solved    dif   -2.5733   -2.9154   -3.5638   -3.9949   -4.2038   -4.2490   -4.2500
+AU_S_GAP           unsolved  dif   -0.4179   -0.1585   +0.1023   +0.0605   +0.0027   +0.0008   -0.0001
+AU_S_GAP           solved    dif   -0.4179   -0.1585   +0.1023   +0.0605   +0.0027   +0.0008   -0.0001
+AU_NFA_GDP         unsolved  dif   -0.5098   -0.3561   -0.8942   -3.2302   -6.6428  -12.0543  -12.7264
+AU_NFA_GDP         solved    dif   -0.5098   -0.3561   -0.8942   -3.2302   -6.6428  -12.0543  -12.7264
+AU_TB_GAP          unsolved  dif   +0.8866   +0.6760   +0.5694   +0.5143   +0.4831   +0.4749   +0.4750
+AU_TB_GAP          solved    dif   +0.8866   +0.6760   +0.5694   +0.5143   +0.4831   +0.4749   +0.4750
+AU_INC_OUT_GAP     unsolved  dif   +0.4560   +0.4576   +0.4579   +0.4892   +0.5395   +0.5679   +0.5740
+AU_INC_OUT_GAP     solved    dif   +0.4560   +0.4576   +0.4579   +0.4892   +0.5395   +0.5679   +0.5740
+AU_YER             unsolved  pct   -0.1624   -0.2535   -0.0519   +0.2541   +0.5355   +0.5075   +0.5143
+AU_YER             solved    pct   -0.1624   -0.2535   -0.0519   +0.2541   +0.5355   +0.5075   +0.5143
+AU_HH_COR          unsolved  pct   -0.0330   -0.0434   +0.1313   +0.4557   +0.9749   +1.0573   +1.0656
+AU_HH_COR          solved    pct   -0.0330   -0.0434   +0.1313   +0.4557   +0.9749   +1.0573   +1.0656
+AU_IB              unsolved  pct   +0.7760   +1.1235   +2.0648   +2.4662   +1.7090   +1.6338   +1.6222
+AU_IB              solved    pct   +0.7760   +1.1235   +2.0648   +2.4662   +1.7090   +1.6338   +1.6222
+AU_X               unsolved  pct   -0.3296   -0.4533   -0.2983   +0.4581   +1.1537   +0.9275   +0.9395
+AU_X               solved    pct   -0.3296   -0.4533   -0.2983   +0.4581   +1.1537   +0.9275   +0.9395
+AU_M               unsolved  pct   +0.6662   +1.1028   +1.6705   +2.2843   +2.6899   +2.7390   +2.7434
+AU_M               solved    pct   +0.6662   +1.1028   +1.6705   +2.2843   +2.6899   +2.7390   +2.7434
+
+== [ABL1] perm:AU_WDR_L=0.01
+   secant: x +0.0000 % -> g +0.00421 | x -0.1810 % -> g -0.00130 | x -0.1383 % -> g +0.00000 | 
+   SOLVED: x = -0.1383 % in 2 pass(es); the target without it +0.00421, with it +0.00000
+   SCORE unsolved | u gap +0.00421 pp | NFA +0.3134 % of quarterly GDP (+0.0783 annual), Q380-Q400 move -0.0019 | real rate at T -0.5808 % (+ = depreciation)
+   SCORE solved   | u gap +0.00000 pp | NFA +1.3729 % of quarterly GDP (+0.3432 annual), Q380-Q400 move -0.0009 | real rate at T -0.4511 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   -0.0131   -0.0106   +0.0036   +0.0035   +0.0041   +0.0042   +0.0042
+AU_U_GAP           solved    dif   -0.0135   -0.0124   +0.0002   -0.0005   -0.0002   +0.0000   +0.0000
+AU_Y_GAP           unsolved  dif   +0.0004   +0.0003   +0.0000   -0.0001   -0.0002   -0.0002   -0.0002
+AU_Y_GAP           solved    dif   +0.0004   +0.0003   +0.0002   +0.0001   -0.0000   -0.0000   -0.0000
+AU_PI_GAP_TAR      unsolved  dif   +0.0029   +0.0016   -0.0037   -0.0019   -0.0012   -0.0010   -0.0010
+AU_PI_GAP_TAR      solved    dif   +0.0035   +0.0030   -0.0018   -0.0003   -0.0001   -0.0000   -0.0000
+AU_I_GAP           unsolved  dif   +0.0007   +0.0026   -0.0007   -0.0030   -0.0027   -0.0025   -0.0024
+AU_I_GAP           solved    dif   +0.0008   +0.0031   +0.0013   -0.0002   -0.0000   -0.0000   -0.0000
+AU_S_BAR           unsolved  dif   -0.2027   -0.3357   -0.5184   -0.5832   -0.5905   -0.5892   -0.5895
+AU_S_BAR           solved    dif   -0.1742   -0.2846   -0.4236   -0.4585   -0.4538   -0.4509   -0.4511
+AU_S_GAP           unsolved  dif   -0.0303   -0.0373   -0.0133   +0.0091   +0.0100   +0.0088   +0.0087
+AU_S_GAP           solved    dif   -0.0262   -0.0327   -0.0162   +0.0001   +0.0003   +0.0001   +0.0000
+AU_NFA_GDP         unsolved  dif   +0.0694   +0.2183   +0.6389   +0.9948   +0.8823   +0.4015   +0.3115
+AU_NFA_GDP         solved    dif   +0.0783   +0.2322   +0.6886   +1.1797   +1.4058   +1.3925   +1.3720
+AU_TB_GAP          unsolved  dif   -0.0270   -0.0233   -0.0395   -0.0477   -0.0489   -0.0487   -0.0487
+AU_TB_GAP          solved    dif   -0.0288   -0.0233   -0.0338   -0.0381   -0.0377   -0.0372   -0.0373
+AU_INC_OUT_GAP     unsolved  dif   -0.0148   -0.0238   -0.0377   -0.0450   -0.0491   -0.0467   -0.0463
+AU_INC_OUT_GAP     solved    dif   -0.0129   -0.0206   -0.0321   -0.0385   -0.0437   -0.0440   -0.0441
+AU_YER             unsolved  pct   +0.0381   +0.0261   -0.0000   -0.0189   -0.0345   -0.0246   -0.0244
+AU_YER             solved    pct   +0.0401   +0.0318   +0.0115   -0.0033   -0.0186   -0.0116   -0.0115
+AU_HH_COR          unsolved  pct   +0.0098   +0.0131   +0.0133   +0.0165   +0.0198   +0.0305   +0.0315
+AU_HH_COR          solved    pct   +0.0098   +0.0136   +0.0141   +0.0166   +0.0123   +0.0162   +0.0170
+AU_IB              unsolved  pct   +0.0167   -0.0057   -0.1083   -0.1355   -0.0683   -0.0410   -0.0414
+AU_IB              solved    pct   +0.0199   +0.0011   -0.0978   -0.1336   -0.0776   -0.0527   -0.0529
+AU_X               unsolved  pct   +0.1858   +0.2455   +0.2722   +0.2129   +0.1205   +0.1226   +0.1207
+AU_X               solved    pct   +0.1885   +0.2521   +0.2906   +0.2479   +0.1735   +0.1775   +0.1758
+AU_M               unsolved  pct   +0.0892   +0.1808   +0.2716   +0.2823   +0.2868   +0.2975   +0.2982
+AU_M               solved    pct   +0.0866   +0.1708   +0.2475   +0.2487   +0.2446   +0.2499   +0.2504
+
+== [ABL1] perm:res_AU_G=0.0021861
+   secant: x +0.0000 % -> g -0.02172 | x +0.9338 % -> g +0.00491 | x +0.7615 % -> g +0.00002 | 
+   SOLVED: x = +0.7615 % in 2 pass(es); the target without it -0.02172, with it +0.00002
+   SCORE unsolved | u gap -0.02172 pp | NFA -11.4783 % of quarterly GDP (-2.8696 annual), Q380-Q400 move -0.0086 | real rate at T -1.8021 % (+ = depreciation)
+   SCORE solved   | u gap +0.00002 pp | NFA -17.3775 % of quarterly GDP (-4.3444 annual), Q380-Q400 move -0.0141 | real rate at T -2.5188 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   -0.0685   -0.1147   -0.0876   -0.0627   -0.0294   -0.0209   -0.0217
+AU_U_GAP           solved    dif   -0.0663   -0.1045   -0.0691   -0.0410   -0.0070   +0.0008   +0.0000
+AU_Y_GAP           unsolved  dif   +0.0022   +0.0035   +0.0046   +0.0033   +0.0001   -0.0009   -0.0009
+AU_Y_GAP           solved    dif   +0.0021   +0.0032   +0.0040   +0.0025   -0.0008   -0.0018   -0.0018
+AU_PI_GAP_TAR      unsolved  dif   +0.0166   +0.0356   +0.0339   +0.0140   +0.0003   +0.0047   +0.0051
+AU_PI_GAP_TAR      solved    dif   +0.0129   +0.0283   +0.0231   +0.0054   -0.0056   -0.0004   -0.0000
+AU_I_GAP           unsolved  dif   +0.0037   +0.0189   +0.0539   +0.0471   +0.0158   +0.0116   +0.0126
+AU_I_GAP           solved    dif   +0.0031   +0.0165   +0.0428   +0.0317   +0.0015   -0.0010   -0.0000
+AU_S_BAR           unsolved  dif   -0.0753   -0.2225   -0.7514   -1.3598   -1.7161   -1.7548   -1.7574
+AU_S_BAR           solved    dif   -0.2321   -0.5038   -1.2730   -2.0461   -2.4687   -2.5159   -2.5188
+AU_S_GAP           unsolved  dif   -0.0111   -0.0525   -0.2104   -0.2002   -0.0653   -0.0411   -0.0448
+AU_S_GAP           solved    dif   -0.0335   -0.0777   -0.1949   -0.1514   -0.0140   +0.0040   +0.0001
+AU_NFA_GDP         unsolved  dif   -0.1039   -0.4453   -2.5783   -6.5214  -10.0156  -10.9873  -11.4872
+AU_NFA_GDP         solved    dif   -0.1525   -0.5209   -2.8464   -7.5220  -12.8916  -16.5023  -17.3921
+AU_TB_GAP          unsolved  dif   +0.0217   +0.0309   -0.0095   -0.0923   -0.1426   -0.1447   -0.1452
+AU_TB_GAP          solved    dif   +0.0313   +0.0306   -0.0412   -0.1454   -0.2043   -0.2076   -0.2081
+AU_INC_OUT_GAP     unsolved  dif   -0.0101   -0.0205   -0.0454   -0.0511   -0.0486   -0.0509   -0.0484
+AU_INC_OUT_GAP     solved    dif   -0.0202   -0.0382   -0.0760   -0.0861   -0.0776   -0.0642   -0.0592
+AU_YER             unsolved  pct   +0.2198   +0.3599   +0.4609   +0.2782   -0.1090   -0.1504   -0.1487
+AU_YER             solved    pct   +0.2090   +0.3287   +0.3978   +0.1941   -0.1928   -0.2181   -0.2159
+AU_HH_COR          unsolved  pct   +0.0438   +0.1012   +0.0924   -0.4091   -1.4605   -1.7105   -1.7008
+AU_HH_COR          solved    pct   +0.0438   +0.0987   +0.0883   -0.4070   -1.4086   -1.6174   -1.6064
+AU_IB              unsolved  pct   +0.1378   +0.2122   -0.1353   -0.7986   -0.5626   -0.2448   -0.2571
+AU_IB              solved    pct   +0.1206   +0.1749   -0.1922   -0.8082   -0.5124   -0.1842   -0.1972
+AU_X               unsolved  pct   -0.0173   -0.0466   -0.1845   -0.4495   -0.8444   -0.9172   -0.9247
+AU_X               solved    pct   -0.0323   -0.0828   -0.2854   -0.6417   -1.1365   -1.2211   -1.2295
+AU_M               unsolved  pct   +0.1440   +0.3523   +0.7682   +0.7515   +0.2643   +0.1390   +0.1468
+AU_M               solved    pct   +0.1581   +0.4070   +0.9011   +0.9384   +0.5046   +0.4123   +0.4211
+
+== [ABL1] perm:res_AU_HH_OCOR=0.01
+   secant: x +0.0000 % -> g -0.05002 | x +2.1508 % -> g +0.01513 | x +1.6513 % -> g +0.00012 | x +1.6474 % -> g -0.00000 | 
+   SOLVED: x = +1.6474 % in 3 pass(es); the target without it -0.05002, with it -0.00000
+   SCORE unsolved | u gap -0.05002 pp | NFA -9.0479 % of quarterly GDP (-2.2620 annual), Q380-Q400 move +0.0029 | real rate at T -0.1032 % (+ = depreciation)
+   SCORE solved   | u gap -0.00000 pp | NFA -21.5218 % of quarterly GDP (-5.3805 annual), Q380-Q400 move -0.0086 | real rate at T -1.6473 % (+ = depreciation)
+variable           path                 Q4        Q8       Q20       Q40       Q80      Q200      Q400
+AU_U_GAP           unsolved  dif   -0.0480   -0.0935   -0.0564   -0.0598   -0.0548   -0.0505   -0.0500
+AU_U_GAP           solved    dif   -0.0431   -0.0716   -0.0162   -0.0119   -0.0043   -0.0004   +0.0000
+AU_Y_GAP           unsolved  dif   +0.0021   +0.0029   +0.0032   +0.0033   +0.0029   +0.0027   +0.0027
+AU_Y_GAP           solved    dif   +0.0019   +0.0023   +0.0019   +0.0015   +0.0009   +0.0007   +0.0007
+AU_PI_GAP_TAR      unsolved  dif   +0.0243   +0.0423   +0.0281   +0.0194   +0.0128   +0.0117   +0.0117
+AU_PI_GAP_TAR      solved    dif   +0.0162   +0.0264   +0.0048   +0.0005   -0.0008   -0.0001   -0.0000
+AU_I_GAP           unsolved  dif   +0.0027   +0.0188   +0.0459   +0.0425   +0.0338   +0.0291   +0.0290
+AU_I_GAP           solved    dif   +0.0015   +0.0136   +0.0219   +0.0087   +0.0015   -0.0000   -0.0000
+AU_S_BAR           unsolved  dif   +0.0001   +0.0006   +0.0019   -0.0034   -0.0063   +0.0003   +0.0000
+AU_S_BAR           solved    dif   -0.3391   -0.6080   -1.1266   -1.4881   -1.6345   -1.6461   -1.6474
+AU_S_GAP           unsolved  dif   -0.0007   -0.0244   -0.1519   -0.1538   -0.1226   -0.1037   -0.1032
+AU_S_GAP           solved    dif   -0.0493   -0.0789   -0.1182   -0.0473   -0.0073   +0.0000   +0.0000
+AU_NFA_GDP         unsolved  dif   -0.1706   -0.6903   -2.9469   -5.8748   -8.5674   -9.1351   -9.0449
+AU_NFA_GDP         solved    dif   -0.2757   -0.8530   -3.5249   -8.0354  -14.7119  -20.7984  -21.5307
+AU_TB_GAP          unsolved  dif   +0.0187   +0.0164   +0.0059   +0.0003   -0.0016   -0.0000   -0.0000
+AU_TB_GAP          solved    dif   +0.0396   +0.0158   -0.0624   -0.1146   -0.1351   -0.1360   -0.1361
+AU_INC_OUT_GAP     unsolved  dif   -0.0040   +0.0001   +0.0126   +0.0323   +0.0527   +0.0580   +0.0573
+AU_INC_OUT_GAP     solved    dif   -0.0258   -0.0384   -0.0541   -0.0443   -0.0121   +0.0259   +0.0303
+AU_YER             unsolved  pct   +0.2163   +0.3002   +0.3273   +0.3096   +0.2412   +0.2201   +0.2189
+AU_YER             solved    pct   +0.1930   +0.2326   +0.1900   +0.1244   +0.0520   +0.0655   +0.0656
+AU_HH_COR          unsolved  pct   +0.4607   +0.7323   +1.0107   +1.0509   +0.8701   +0.7761   +0.7720
+AU_HH_COR          solved    pct   +0.4605   +0.7266   +1.0014   +1.0487   +0.9578   +0.9451   +0.9439
+AU_IB              unsolved  pct   +0.1697   +0.2389   -0.0453   -0.3278   -0.2526   -0.1745   -0.1742
+AU_IB              solved    pct   +0.1325   +0.1581   -0.1694   -0.3520   -0.1422   -0.0355   -0.0371
+AU_X               unsolved  pct   -0.0172   -0.0280   -0.0523   -0.0732   -0.0849   -0.0642   -0.0645
+AU_X               solved    pct   -0.0497   -0.1062   -0.2709   -0.4892   -0.7153   -0.7184   -0.7207
+AU_M               unsolved  pct   +0.3105   +0.5568   +0.7681   +0.7617   +0.6573   +0.5910   +0.5872
+AU_M               solved    pct   +0.3410   +0.6751   +1.0550   +1.1612   +1.1594   +1.1578   +1.1560
+SW SOLVE: DONE

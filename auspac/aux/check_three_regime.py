@@ -263,6 +263,9 @@ def _knife():
 
 
 IMPLAUS_X = 3.0    # R58: |x| beyond 3x the band's FAR edge is implausible
+# R469 (the principal, 2026-11-24, register §1.-1203): a cell whose bar is an ABSOLUTE size, in place of 3x the far edge. Consumption after a permanent
+# 10 % commodity rise: its band has ONE edge, one comparator's five-year number (+0.24, still rising there), so 3x it (0.72) was never a measured bar.
+IMPLAUS_ABS = {('eps_tot_perm', 'consumption_pct'): 2.0}
 MATERIAL = 1.0     # R58b/R59: a wrong sign counts only at >= 1.0 x the band's NEARER edge (first pass used 25 %; revised, disclosed §1.-432)
 
 
@@ -653,6 +656,8 @@ def main(argv):
     p("D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')")
     p('   IMPLAUSIBLE = |x| > %.0fx the band\'s FAR edge, or a wrong sign vs an AGREE consensus with |x| >= %.0f %% of the NEARER edge.'
       % (IMPLAUS_X, 100 * MATERIAL))
+    for k in sorted(IMPLAUS_ABS):
+        p('   %s/%s: an ABSOLUTE bar, |x| > %.3g, in place of the multiple (R469).' % (k[0], k[1], IMPLAUS_ABS[k]))
     p('-' * 94)
     implaus = []
     d2p_ok = None
@@ -671,7 +676,10 @@ def main(argv):
                 if c['absent'][col] or val is None or fe is None:
                     continue
                 why = ''
-                if abs(val) > IMPLAUS_X * fe:
+                if (sh, leg) in IMPLAUS_ABS:
+                    if abs(val) > IMPLAUS_ABS[(sh, leg)]:
+                        why = 'magnitude over the absolute bar %.3g (R469)' % IMPLAUS_ABS[(sh, leg)]
+                elif abs(val) > IMPLAUS_X * fe:
                     why = 'magnitude %.2fx the far edge %.3g' % (abs(val) / fe, fe)
                 elif want in ('AGREE+', 'AGREE-'):
                     sv = _signval(c, col)

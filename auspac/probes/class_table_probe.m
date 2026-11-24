@@ -426,6 +426,7 @@ frep('HY SETUP (hyb_monetary_irf.m idiom): a0.ishk=%d, a0.shock=%.6f, a0.mlP=%d\
 mlP_hy = a0h.mlP;
 mk_dsH = @(oo) dseries(oo.endo_simul(:, mlP_hy+(1:T))', DATE0, M_.endo_names);
 opt = struct('tolmode', 'relative', 'auxinit', true, 'accept_relres', 1e-10);   % HY accept_relres (register 1.-650): rungs judged on the correctness wall (N1.2b/N1.6d)
+a0h = pf_emref_attach(a0h, T, opt);   % ROW EM (register §1.-1206): the integral's references from the HY EM-off no-shock path at this horizon (pf_emref_attach)
 [oo0hy, d0hy] = pf_solve_ramp(T, a0h, opt);
 okBaseHY = d0hy.ok && d0hy.relres < 1e-10;
 frep('HY NO-SHOCK REFERENCE: converged %s, relres %.3e : %s\n\n', string(d0hy.ok), d0hy.relres, string(okBaseHY));

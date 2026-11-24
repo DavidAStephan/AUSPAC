@@ -1,5 +1,5 @@
 AUSPAC wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-11-21 13:04:21
+run stamp: 2026-11-25 07:26:12
 estimation range: target/companion 1995Q1..2026Q2 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -14,7 +14,7 @@ this block's pibar indexation. The architecture kept here is production's own.
   au_w_anchor              = +0.7200000000   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%/q -> fraction]
   au_w_index               = +0.1400000000   <- CALIBRATED at ECB-BASE's 0.14 (ROW SP.W1, R276: the OLS +0.2338, t 1.91, is not adopted), on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)
   au_w_prod_sr             = +0.8600000000   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
-  au_w_kappa               = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100)
+  kappa_w (the reference's) = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100); the SHIPPED au_w_kappa is the last value line of this report (ROW WK)
   au_pi_ss                 = +0.6250000000   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)
   au_w_rw_gap              = +0.0000000000   <- IMPOSED 0 (R423; lambda_rw 0.03 superseded)
   au_ecm_pac_w             = +0.0000000000   <- IMPOSED 0 (R423: the price markup pins the real wage; the closed lambda_rw_lvl 0.055 cited; WP1 free estimate 0.125, t -3.4, overruled)
@@ -155,7 +155,7 @@ THE LOOP, and where it is pinned:
 REVIEW ROW 3.5 (register §1.-1173): THE SLOPE RE-ESTIMATED IN THE SIMULATED FORM (adopted only if it meets the rule of R89; the shipped line below says which).
   OLS of the wage equation as it ships on -(1-beta_w)*AU_U_GAP(-1)/100/100, the other coefficients held, 1995Q1 on without 2020Q1-2021Q4, T 118:
   au_w_kappa estimate 1097.1132 (s.e. 560.8405, t 1.96; t against the reference's 289.8781: +1.44) = 0.2194 %/q of wage growth per pp of unemployment gap (the reference's: 0.0580)
-  au_w_kappa (shipped)     = +289.8781000000   <- NOT adopted (the reference's value ships)
+  au_w_kappa               = +917.0283152663   <- (shipped) DERIVED from the reference's slope, the estimate NOT adopted; it ships on the simulated regressor (ROW WK): kappa_w x 0.063269927274 / (1 - beta_w) = 917.0283, t of the estimate against it +0.32
   (every control and line above reports the REFERENCE's value, which the block's port tests use)
 
 WAGES BLOCK: PORTED

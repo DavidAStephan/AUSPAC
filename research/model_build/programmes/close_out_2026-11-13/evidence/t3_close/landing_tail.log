@@ -1,22 +1,26 @@
-LANDING TAIL START 11-21 17:24:51 | model a40e6e78b7e2
+LANDING TAIL START 11-24 13:01:53 | model d6723eef6c6a
 ---- (1) landing example reports
-[17:25:36] EXAMPLE_commodity_price: C-DISC: report carries all 89 disclosure lines
-[17:26:15] EXAMPLE_policy_rate: C-DISC: report carries all 89 disclosure lines
-[17:42:06] EXAMPLE_policy_rate_HY: C-DISC: report carries all 89 disclosure lines
-[17:54:32] EXAMPLE_policy_rate_MCE: C-DISC: report carries all 89 disclosure lines
-[18:11:11] EXAMPLE_policy_rate_MCE_partial: C-DISC: report carries all 89 disclosure lines
-[18:27:10] EXAMPLE_policy_rate_MCE_surprise: C-DISC: report carries all 89 disclosure lines
-[18:27:41] EXAMPLE_world_demand: C-DISC: report carries all 89 disclosure lines
-[18:38:24] EXAMPLE_world_demand_MCE: C-DISC: report carries all 89 disclosure lines
-CHECK SCN (scenario tool): FAIL (12 finding(s))
----- 18:38:27 (2) sector, input-output and current-account probes
-CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2917, a read); mining share +1.345 pp on a permanent terms-of-trade rise; leak farm Q1 oth
-CHECK IOA: PASS -- the market account closes to 9.1e-13 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
-CHECK CA: PASS -- NFA identity: levels 1.4e-14, deviations 3.0e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.09e-03 / 4.49e-02)
----- 18:40:44 (3) guard sweep
+[13:02:42] EXAMPLE_commodity_price: C-DISC: report carries all 92 disclosure lines
+[13:03:30] EXAMPLE_policy_rate: C-DISC: report carries all 92 disclosure lines
+[13:19:06] EXAMPLE_policy_rate_HY: C-DISC: report carries all 92 disclosure lines
+[13:28:09] EXAMPLE_policy_rate_MCE: C-DISC: report carries all 92 disclosure lines
+[13:40:20] EXAMPLE_policy_rate_MCE_partial: C-DISC: report carries all 92 disclosure lines
+[13:52:19] EXAMPLE_policy_rate_MCE_surprise: C-DISC: report carries all 92 disclosure lines
+[13:52:50] EXAMPLE_world_demand: C-DISC: report carries all 92 disclosure lines
+[14:00:52] EXAMPLE_world_demand_MCE: C-DISC: report carries all 92 disclosure lines
+CHECK SCN (scenario tool): FAIL (13 finding(s))
+---- 14:00:55 (2) sector, input-output and current-account probes
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2958, a read); mining share +1.072 pp on a permanent terms-of-trade rise; leak farm Q1 oth
+CHECK IOA: PASS -- the market account closes to 5.8e-10 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+CHECK CA: PASS -- NFA identity: levels 1.4e-14, deviations 3.0e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.10e-03 / 4.46e-02)
+---- 14:03:25 (3) guard sweep
+  ! check_auspac_structure: CHECK X: 2 OPEN/FAIL item(s) — S4:au_s_nfa, S4:au_s_pi
   ! check_frozen_parity: [frozen-parity] Check W FAIL.
-  ! check_register_header: CHECK RH: FAIL -- the CURRENT STATE block names neither the live joint blob a40e6e78b7e2 nor the newest landing token PGL1; rewrite it
-  ! check_dd_appendices: CHECK DD-APP (dd appendices B-D): FAIL -- stale ddB_equations.tex, ddC_variables.tex, ddD_parameters.tex; run research/model_build/programmes/deployment_blockers_workflow_2026-10-07/tools/make_dd
-  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (12 finding(s))   <- ALLOWED (row TX1 (register §1.-1175) , until 2026-11-28; S8 on the ten PHASE_* reports only (50 disclosure lines against 89 since PGL1, regist
-GUARD SWEEP: 41 PASS / 3 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-21 18:41]
-LANDING TAIL END 11-21 18:41:11
+  ! check_register_header: CHECK RH: FAIL -- the CURRENT STATE block names neither the live joint blob d6723eef6c6a nor the newest landing token ABL1; rewrite it
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex, documentation/rdp/sections/S11_properties.tex differ(s) from a regeneration off the 
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (13 finding(s))   <- ALLOWED (row TX1 (register §1.-1175) , until 2026-11-28; S8 on the ten PHASE_* reports only (50 disclosure lines against 92 since ABL1, regist
+GUARD SWEEP: 37 PASS / 7 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-24 14:03]
+LANDING TAIL END 11-24 14:03:53

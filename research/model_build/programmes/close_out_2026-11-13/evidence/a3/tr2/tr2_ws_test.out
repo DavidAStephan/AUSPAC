@@ -1,0 +1,35 @@
+ROW IBD applied to /Users/davidstephan/AUSPAC_devws: prices.m (3b), the fit with two target trends
+BATCH TR2 applied to /Users/davidstephan/AUSPAC_devws: prices.m (1a) ROW PMT, fiscal.m ROW IGT, dwelling.m ROW IHT
+CHECKCODE prices: 15 messages, 0 parse-class
+CHECKCODE fiscal: 3 messages, 0 parse-class
+CHECKCODE dwelling: 5 messages, 0 parse-class
+[07:48:59] pilot:   Battery NBT1: PILOT GATE ALL PASS, 0 of 136 legs moved, every ratchet at pin, and PILOT GATE: ALL PASS 
+  au_pmne_ecm              = +0.1567377033308431   <- ESTIMATED (ROW DF, R427: EC on the ported target with a linear and a kinked target trend in the fit (ROW PMT, R466); NW t 3.66; n 130, 1994Q1..2026Q2)
+    (1a) ROW PMT: out of the law -- constant -0.0350 (t -0.08), linear trend +0.01175 (t 1.53), trend to 2011Q3 -0.11888 (t -3.86): the target moves -2.73 % a year before 2011Q3 and +0.30 after; residual sd 1.257 %/q; the fit with no trend: EC +0.0182 (t 2.33), sd 1.325
+  au_b_ecm_pib             = +0.1910187569352472   <- ESTIMATED (ROW DF, R427: EC on the ported target with FR-BDF's two target trends in the fit (ROW IBD, R465); NW t 4.29; n 130, 1994Q1..2026Q2)
+    (3b) ROW IBD: out of the law -- constant +0.0276 (t 0.13), linear trend -0.01570 (t -3.46), trend to 2011Q3 -0.05548 (t -3.63): the target moves -1.49 % a year before 2011Q3 and -0.33 after; residual sd 0.449 %/q; the fit with no trend: EC +0.0119 (t 3.30), sd 0.488
+  au_b_ecm_pib         = +0.1910187569352472   <- production b_ECM_pib
+  au_pmne_ecm              = +0.1567377033   PORTED from model_object.json via pprod (asserted 1e-12)
+  au_rho_ig                = -0.1368220165   <- ESTIMATED (ROW IGE): t -1.55; the ported momentum is rejected (t -11.16 against it)
+  au_b_ig                  = +0.4347943219   <- ESTIMATED (ROW IGE): t +4.97; t +4.39 against the ported value
+    roots of the law +0.6416 and -0.2132 (the ported pair: complex, 0.9 +- 0.2i)
+    ROW IGT (R466): a linear target trend in the fit, OUT of the law (t +4.53: the target moves +2.29 % a year); the fit with no trend: momentum -0.3152, error correction +0.0722
+  au_ecm_pac_ih            = +0.1500000000   (ROW IHT, R466: the profile with a linear target trend in the fit, 95% LR set 0.09..0.22; the no-trend speed 0.05 [superseded] rejected, LR 8.1; production b0_ih 0.5397 rejected, LR 236)
+  au_ih_pac_L1             = +0.2000000000   (95% LR set 0.05..0.30; the E1-ih value 0.5665 rejected; superseded E1-ih tag: ESTIMATED (ROW E1-ih, R89: NLS conditional on the fixed EC speed and dy, t 3.93; b2_ih = 0 asserted))
+  au_ecm_pac_ih native +0.0648679159   live +0.1500000000   ratio 2.31x
+  au_ih_pac_L1  native +0.2214205868   live +0.2000000000
+[07:48:59] joint diff: 60 changed lines (12 not expectation weights); candidate joint dcf03cf8483b
+> au_ecm_pac_ih = 0.15;
+> pac_ih_component1_pac_growth_neutrality_correction = 0.0568800588668158;
+> au_alpha_pib = 0.3009848206273227;
+> au_b_ecm_pib = 0.1910187569352472;
+> au_beta_pib_m = 0.1502686982860257;
+> au_pmne_alpha = 0.2062416673176697;
+> au_pmne_ecm = 0.1567377033308431;
+> au_pmne_rho = 0.1380038249850328;
+> au_pmne_sr = 0.6379251760554978;
+> au_rho_pib = 0.2322149442203117;
+> au_b_ig = 0.4347943218682883;
+> au_rho_ig = -0.1368220165027352;
+[07:48:59] candidate joint kept at /private/tmp/claude-501/-Users-davidstephan-Documents-AUSPAC/6dbfea0c-982e-4158-bed0-6b56dea61167/scratchpad/tr2_candidate_joint.mod
+[07:48:59] TR2 WS TEST END

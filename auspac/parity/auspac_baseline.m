@@ -508,6 +508,19 @@ if strcmp(res_carry, 'rebase')
             fprintf('  %-14s G = %+8.4f  the price-law star rebase (ROW SP.LD3a, launch quarter): add-factor %+.6f on %s\n', PL{kpl, 5}, Gpl, afpl, PL{kpl, 1});
         end
     end
+    % ⭐⭐ ROW RK (2026-11-22): THE RELATIVE PRICE OF CAPITAL GOODS IN THE USER COST IS RE-BASED AT THE LAUNCH -- the SP.LD2a / SP.LD3a rule. AU_RP_K is centred on the
+    % FIRST history quarter (financial.m, au_rpk_launch) and capital goods have cheapened since: at the launch it reads about -50 log points. The user-cost
+    % history is data and does not carry that level, so the law's history residual absorbs it. Zeroed at the launch, the term au_rkb_rpk*AU_RP_K/100 pulled
+    % AU_RKB_GAP from -0.07 to -1.17 within five years (steady-state user cost 2.47 % a quarter) and the business-investment target up 0.25 log points.
+    % The host carries the add-factor -au_rkb_rpk*AU_RP_K(launch)/100, so only the CHANGE of the relative price from the launch moves the user cost.
+    % OUTSIDE the demand loop. AUSPAC_REBASE_RPK=0 disables it.
+    jrk = find(strcmp(exon, 'res_AU_RKB_GAP'), 1);
+    if ~isempty(jrk) && ~strcmp(getenv('AUSPAC_REBASE_RPK'), '0')
+        Grk = dbase_full{'AU_RP_K'}(last).data;
+        assert(isfinite(Grk), 'auspac_baseline ROW RK: no finite launch-quarter AU_RP_K');
+        afrk = -M_.params(strcmp(M_.param_names, 'au_rkb_rpk')) * Grk/100; X0(:, jrk) = X0(:, jrk) + afrk;
+        fprintf('  %-14s G = %+8.4f  the relative price of capital goods re-based at the launch (ROW RK): add-factor %+.6f on res_AU_RKB_GAP\n', 'AU_RP_K', Grk, afrk);
+    end
     % ⭐⭐ ROW SP.LD5a (R346, register §1.-1031; PREREG_SP_LD5a.md): THE LAUNCH REAL EXCHANGE RATE IS HELD, DECAYING (v2, R347) -- the SP.LD2a/LD3a rule and the RBA's forecast
     % convention (the exchange rate unchanged). On the real-TWI history the gap is ~ -22.5 at the launch; zeroed at the launch it decayed at rho_s 0.775 and
     % the A$ fell ~17 % in six quarters (SP.LD4, §1.-1030). Two constant add-factors: (1-rho_s)*S_GAP_launch on res_AU_S_GAP (the gap holds its launch
@@ -1084,11 +1097,11 @@ end
 % X_AU_PIWEDGE_L(t) the same of t-1 (apply_dwelling_expected_inflation.m).
 jrp = find(strcmp(exon, 'X_AU_RPREF'), 1); jpw = find(strcmp(exon, 'X_AU_PIWEDGE'), 1); jpl = find(strcmp(exon, 'X_AU_PIWEDGE_L'), 1);
 jyh = find(strcmp(exon, 'X_AU_YHREF'), 1); jpc = find(strcmp(exon, 'X_AU_PCREF'), 1);   % ROW CT (R404)
-jgn = find(strcmp(exon, 'X_AU_NMKXREF'), 1); jgm = find(strcmp(exon, 'X_AU_NMSREF'), 1); jga = find(strcmp(exon, 'X_AU_GAREF'), 1);   % REVIEW ROW GM (register §1.-1170): the market share of trend heads, the reference of quarter t-1
+jgn = find(strcmp(exon, 'X_AU_NMKXREF'), 1); jgm = find(strcmp(exon, 'X_AU_NMSREF'), 1); jga = find(strcmp(exon, 'X_AU_GAREF'), 1); jse = find(strcmp(exon, 'X_AU_SPREF'), 1); jnr = find(strcmp(exon, 'X_AU_NFREF'), 1);   % REVIEW ROW GM (register §1.-1170): the market share of trend heads, the reference of quarter t-1
 if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LAGGED wedge, the one the joint still reads
     gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jgm), gnm{end+1} = 'au_gm_on'; end; if ~isempty(jgn), gnm{end+1} = 'au_gn_on'; end; if ~isempty(jga), gnm{end+1} = 'au_ga_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
     jbw = find(strcmp(exon, 'X_AU_PBWREF'), 1); if ~isempty(jbw), X0(:, jbw) = X0(:, strcmp(exon, 'AU_PBULK_W')); end   % REVIEW ROW BW (register 1.-1173): the reference is the bulk wedge's own projection, so its deviation is zero on the no-shock path
-    jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
+    jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end; assert(isempty(jse) == isempty(jnr), 'auspac_baseline ROW EM: one reference without the other'); if ~isempty(jse), gnm{end+1} = 'au_em_on'; gnm{end+1} = 'au_nfw_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
     jow = find(strcmp(exon, 'X_AU_OWNREF'), 1); if ~isempty(jow), gnm{end+1} = 'au_own_on'; end   % ROW CO8.E1: off on the reference pass
     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
@@ -1139,6 +1152,11 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
         if ~isempty(jga)   % REVIEW ROW GA (register §1.-1171): government consumption over its target, the same quarter
             gg = log(sref.AU_G.data) - sref.AU_G_O.data; X0(:, jga) = gg(ilast + (1:T));
             fprintf('auspac_baseline REVIEW ROW GA: X_AU_GAREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jga), T, X0(T, jga));
+        end
+        if ~isempty(jse)   % ROW EM (R471, register §1.-1206): the spread of quarter t and NFA's gap to its anchor of quarter t-1, on the all-terms-off no-shock path
+            spq = sref.AU_I_GAP.data - (sref.AU_I_US.data - sref.AU_IBAR_US.data); X0(:, jse) = spq(ilast + (1:T));
+            nfq = sref.AU_NFA_BAR.data - sref.AU_NFA_GDP.data; X0(:, jnr) = nfq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 %.6f / %.4f, Q%d %.6f / %.4f)\n', X0(1, jse), X0(1, jnr), T, X0(T, jse), X0(T, jnr));
         end
         if ~isempty(jtb)   % REVIEW ROW TB (register 1.-1173): the nominal trade balance less the target-distance object, the same quarter
             tq = sref.AU_TBN_GDP.data - sref.AU_TB_GAP.data; X0(:, jtb) = tq(ilast + (1:T));
