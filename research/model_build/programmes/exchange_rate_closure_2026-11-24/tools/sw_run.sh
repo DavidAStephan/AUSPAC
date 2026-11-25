@@ -16,7 +16,7 @@ for pt in ${=SW_PATCHES:-}; do python3 $pt $J || { echo "$LAB: patch $pt failed"
 cd $WS; unset AUSPAC_ROOT; source auspac/aux/auspac_env.sh; cd auspac/model
 export SL_IMP=$LIVE/auspac/probes/class_table_report.txt SL_OUT=$EV/$LAB.txt SL_SHOCKS=$SHK SL_SETS=$SETS SL_TARGET=$TGT SL_Q=${SL_Q:-4,8,20,40,80,200,400}
 export SL_VARS=${SL_VARS:-AU_U_GAP,AU_Y_GAP,AU_PI_GAP_TAR,AU_I_GAP,AU_S_BAR,AU_S_GAP,AU_NFA_GDP,AU_TB_GAP,AU_INC_OUT_GAP,AU_YER,AU_HH_COR,AU_IB,AU_X,AU_M}
-export SL_DIF=AU_U_GAP,AU_Y_GAP,AU_PI_GAP_TAR,AU_I_GAP,AU_S_BAR,AU_S_GAP,AU_NFA_GDP,AU_TB_GAP,AU_INC_OUT_GAP
+export SL_DIF=${SL_DIF:-AU_U_GAP,AU_Y_GAP,AU_PI_GAP_TAR,AU_I_GAP,AU_S_BAR,AU_S_GAP,AU_NFA_GDP,AU_TB_GAP,AU_INC_OUT_GAP}   # overridable since the 2026-11-25 deep read (stages/S4.md)
 caffeinate -ims $AUSPAC_MATLAB -batch "addpath('$WS/auspac'); addpath(auspac_paths('dynare')); addpath('$D/tools'); sw_solve" > $EV/$LAB.log 2>&1
 grep -q "SW SOLVE: DONE" $EV/$LAB.log || { echo "$LAB: NOT MEASURED"; grep -n "rror" $EV/$LAB.log | tail -4 | cut -c1-220; exit 1; }   # the token of THIS run's log
 echo "[$(date '+%H:%M:%S')] $LAB: DONE"; grep -E "^== |SOLVED:|UNSOLVED:|SCORE" $SL_OUT | cut -c1-230

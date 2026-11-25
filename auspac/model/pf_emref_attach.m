@@ -21,8 +21,8 @@ if numel(jx) < 2, return; end
 % value does not depend on the two columns)
 if any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(a, 'uref') || isempty(a.uref)), a.uref = pf_uref_auspac(a); end
 if nargin < 4 || isempty(Y)
-    ige = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on'}));
-    assert(numel(ige) == 2, 'pf_emref_attach: au_em_on / au_nfw_on not both in the compiled model');
+    ige = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on'}));
+    assert(numel(ige) >= 2, 'pf_emref_attach: au_em_on / au_nfw_on not both in the compiled model');   % ROW EU: au_ru_on too, when the row is built
     ge0 = M_.params(ige); M_.params(ige) = 0; restorer = onCleanup(@() emref_restore(ige, ge0));
     [oo, d] = pf_solve_ramp(Tn, a, opt);
     assert(~isfield(d, 'rampfail') && d.relres < 1e-10, 'pf_emref_attach: the EM-off no-shock solve failed its wall (relres %.3e)', d.relres);
@@ -35,6 +35,8 @@ assert(numel([iI iUS iBU iNB iNG]) == 5, 'pf_emref_attach: a spread or NFA varia
 assert(size(Y, 2) >= a.mlP + Tn, 'pf_emref_attach: the path has %d columns, %d needed', size(Y, 2), a.mlP + Tn);
 q = a.mlP + (1:Tn);
 spr = (Y(iI, q) - (Y(iUS, q) - Y(iBU, q))).';
+ieus = find(strcmp(M_.param_names, 'au_em_s'), 1);   % ROW EU (R475, register §1.-1208): the spread the row reads, the rule's rate AU_I_SYS at weight au_em_s
+if ~isempty(ieus), eus = M_.params(ieus); spr = (eus*Y(ix('AU_I_SYS'), q) + (1 - eus)*Y(iI, q) - (Y(iUS, q) - Y(iBU, q))).'; end
 nfd = (Y(iNB, q - 1) - Y(iNG, q - 1)).';   % AU_NFD_L reads NFA at t-1: column mlP is the launch state
 cS = find(a.x2p == jx(1)); cN = find(a.x2p == jx(2));
 assert(numel(cS) == 1 && numel(cN) == 1, 'pf_emref_attach: X_AU_SPREF / X_AU_NFREF are not mapped columns of the map');
@@ -44,6 +46,15 @@ for fld = {'Xall', 'Xbase'}
     X(1:m, cS) = spr(1:m); X(1:m, cN) = nfd(1:m);
     if n > Tn, X(Tn+1:n, cS) = spr(Tn); X(Tn+1:n, cN) = nfd(Tn); end
     a.(fld{1}) = X;
+end
+jru = find(strcmp(M_.exo_names, 'X_AU_RUREF'), 1);   % ROW EU: the UIP increment's reference from the same path (Y has au_ru_on off)
+if ~isempty(jru)
+    cR = find(a.x2p == jru); assert(numel(cR) == 1, 'pf_emref_attach ROW EU: X_AU_RUREF is not a mapped column of the map'); rux = Y(ix('AU_RUX'), q).';
+    for fld = {'Xall', 'Xbase'}
+        if ~isfield(a, fld{1}) || isempty(a.(fld{1})), continue; end
+        X = a.(fld{1}); n = size(X, 1); m = min(n, Tn); X(1:m, cR) = rux(1:m); if n > Tn, X(Tn+1:n, cR) = rux(Tn); end; a.(fld{1}) = X;
+    end
+    fprintf('pf_emref_attach ROW EU: X_AU_RUREF from the same path (Q1 %+.6f Q%d %+.6f)\n', rux(1), Tn, rux(Tn));
 end
 fprintf('pf_emref_attach ROW EM: X_AU_SPREF / X_AU_NFREF from the forward EM-off no-shock path over %d quarters (spread Q1 %+.4f Q%d %+.4f; NFA shortfall Q1 %+.4f Q%d %+.4f)\n', ...
         Tn, spr(1), Tn, spr(Tn), nfd(1), Tn, nfd(Tn));

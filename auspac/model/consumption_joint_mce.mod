@@ -9,6 +9,9 @@ var
 	AU_PIE_DW
 	AU_PV_ANCHOR_UIP
 	AU_PV_ANCHOR_U
+	AU_I_SYS
+	AU_PV_PID
+	AU_RUX
 	AU_SPR
 	AU_SEI_L
 	AU_NFD_L
@@ -478,6 +481,9 @@ parameters
 	au_l_ref_m
 	au_l_ref_t
 	au_pvu_live
+	au_em_s
+	au_ru_on
+	au_ru_k
 	au_em_on
 	au_em_a
 	au_em_b
@@ -2127,6 +2133,7 @@ varexo
 	X_AU_YGAPREF
 	X_AU_RWREF
 	X_AU_UREF
+	X_AU_RUREF
 	X_AU_SPREF
 	X_AU_NFREF
 	X_AU_AGSREF
@@ -2447,9 +2454,12 @@ au_cyx_p1 = 0.1106075317285467;   // ROW CO2: coefficient on AU_YHP(-1), d0*(1-w
 au_cyx_p2 = -0.05164341451884002;   // ROW CO2: coefficient on AU_YHP(-2), -d0*(1-w)
 au_em_on = 1;   // ROW EM (R471): the spread integral in the equilibrium real exchange rate, gap form (auspac_baseline sets 0 for one no-shock simulation)
 au_em_a = 1.0;   // ROW EM: CALIBRATED, EMMA's 0.25 per annual point of spread a quarter, in %/q units (% of real rate per %/q of spread)
-au_em_b = 3.0;   // ROW EM: CALIBRATED, EMMA's 0.75 on the change of the spread, in %/q units
+au_em_b = 0;   // ROW EU (R475): the hard-coded jump is replaced by the UIP expectation; [superseded] 3.0   //   // ROW EM: CALIBRATED, EMMA's 0.75 on the change of the spread, in %/q units
 au_nfw_on = 1;   // ROW EM (R471): net foreign wealth in the consumption target, gap form (auspac_baseline sets 0 for one no-shock simulation)
 au_c_nfa = 0.0197;   // ROW EM (2026-11-25, the principal: NFA in ONE private-net-worth aggregate, AUS-M VMZ): the household stocks' common loading au_hh_gn 0.0095 (per unit of annual non-property income) x nominal GDP / non-property income 2.076 (ABS 5206 / hh_account_q.csv, 2026Q2: 743.7 / 358.2 $bn); [superseded] 0.2 (a separate MPC of 0.10 on NFA). Stated limit: the household-financed part of NFA is also in AU_HH_NLA (no sector split of the foreign position)
+au_em_s = 1;   // ROW EU (R475): the closure reads the rule's rate AU_I_SYS (0: the realised rate, row EM as landed)
+au_ru_on = 1;   // ROW EU (R475): the real-rate UIP increment, gap form (auspac_baseline sets 0 for one no-shock simulation)
+au_ru_k = (1-au_s_rho)/(1-0.92)/100;   // ROW EU (R475): DERIVED, the gap law's UIP loading at 1.0 of the discounted (0.92) expected sum of the real rate-gap spread
 au_pvu_live = 1;   // ROW 10.2r: 1 = the wage-slack PV reads the referenced slack; 0 ONLY inside pf_uref_auspac
 au_l_ref_t = 2;   // R375: X_AU_YGAPREF carries ref_t - au_l_hat_rho*ref_(t-1) in column t (X_AU_RWREF unchanged)
 au_l_ref_m = 1;   // REVIEW ROW 3.1: X_AU_YGAPREF is built from AU_YHAT_NM_DEM (the market gap), not AU_Y_GAP
@@ -2616,7 +2626,7 @@ model;
 	[blockname='',name='AU_I10Y_GAP']
 	AU_I10Y_GAP =  (1/40)*(AU_I_GAP+AU_I_GAP(+1)+AU_I_GAP(+2)+AU_I_GAP(+3)+AU_I_GAP(+4)+AU_I_GAP(+5)+AU_I_GAP(+6)+AU_I_GAP(+7)+AU_I_GAP(+8)+AU_I_GAP(+9)+AU_I_GAP(+10)+AU_I_GAP(+11)+AU_I_GAP(+12)+AU_I_GAP(+13)+AU_I_GAP(+14)+AU_I_GAP(+15)+AU_I_GAP(+16)+AU_I_GAP(+17)+AU_I_GAP(+18)+AU_I_GAP(+19)+AU_I_GAP(+20)+AU_I_GAP(+21)+AU_I_GAP(+22)+AU_I_GAP(+23)+AU_I_GAP(+24)+AU_I_GAP(+25)+AU_I_GAP(+26)+AU_I_GAP(+27)+AU_I_GAP(+28)+AU_I_GAP(+29)+AU_I_GAP(+30)+AU_I_GAP(+31)+AU_I_GAP(+32)+AU_I_GAP(+33)+AU_I_GAP(+34)+AU_I_GAP(+35)+AU_I_GAP(+36)+AU_I_GAP(+37)+AU_I_GAP(+38)+AU_I_GAP(+39))+(1/40)*((AU_IBAR-au_iss_dom)+(AU_IBAR(+1)-au_iss_dom)+(AU_IBAR(+2)-au_iss_dom)+(AU_IBAR(+3)-au_iss_dom)+(AU_IBAR(+4)-au_iss_dom)+(AU_IBAR(+5)-au_iss_dom)+(AU_IBAR(+6)-au_iss_dom)+(AU_IBAR(+7)-au_iss_dom)+(AU_IBAR(+8)-au_iss_dom)+(AU_IBAR(+9)-au_iss_dom)+(AU_IBAR(+10)-au_iss_dom)+(AU_IBAR(+11)-au_iss_dom)+(AU_IBAR(+12)-au_iss_dom)+(AU_IBAR(+13)-au_iss_dom)+(AU_IBAR(+14)-au_iss_dom)+(AU_IBAR(+15)-au_iss_dom)+(AU_IBAR(+16)-au_iss_dom)+(AU_IBAR(+17)-au_iss_dom)+(AU_IBAR(+18)-au_iss_dom)+(AU_IBAR(+19)-au_iss_dom)+(AU_IBAR(+20)-au_iss_dom)+(AU_IBAR(+21)-au_iss_dom)+(AU_IBAR(+22)-au_iss_dom)+(AU_IBAR(+23)-au_iss_dom)+(AU_IBAR(+24)-au_iss_dom)+(AU_IBAR(+25)-au_iss_dom)+(AU_IBAR(+26)-au_iss_dom)+(AU_IBAR(+27)-au_iss_dom)+(AU_IBAR(+28)-au_iss_dom)+(AU_IBAR(+29)-au_iss_dom)+(AU_IBAR(+30)-au_iss_dom)+(AU_IBAR(+31)-au_iss_dom)+(AU_IBAR(+32)-au_iss_dom)+(AU_IBAR(+33)-au_iss_dom)+(AU_IBAR(+34)-au_iss_dom)+(AU_IBAR(+35)-au_iss_dom)+(AU_IBAR(+36)-au_iss_dom)+(AU_IBAR(+37)-au_iss_dom)+(AU_IBAR(+38)-au_iss_dom)+(AU_IBAR(+39)-au_iss_dom))+AU_TP_GAP+res_AU_I10Y;
 	[blockname='',name='AU_S_GAP']
-	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)+AU_S_GAP(-1)*au_s_mom-au_s_mom*AU_S_GAP_LAG(-1)+au_s_mom*AU_S_BAR(-1)-au_s_mom*AU_S_BAR(-2)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP-au_s_nfa*100*AU_NFA_GDP(-1)+au_s_nfa*100*AU_NFA_BAR(-1)+res_AU_S_GAP;
+	AU_S_GAP =  au_s_rho*AU_S_GAP(-1)+AU_S_GAP(-1)*au_s_mom-au_s_mom*AU_S_GAP_LAG(-1)+au_s_mom*AU_S_BAR(-1)-au_s_mom*AU_S_BAR(-2)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP-au_s_nfa*100*AU_NFA_GDP(-1)+au_s_nfa*100*AU_NFA_BAR(-1)-au_ru_on*100*(AU_RUX-X_AU_RUREF)+res_AU_S_GAP;
 	[blockname='',name='AU_S_GAP_LAG']
 	AU_S_GAP_LAG =  AU_S_GAP(-1);
 	[blockname='',name='AU_RKB_GAP']
@@ -2638,7 +2648,13 @@ model;
 	[blockname='',name='AU_S_BAR']
 	AU_S_BAR =  100*(-au_theta_rer_com)*(AU_PCOM_BAR-au_pcom_norm)-100*au_theta_feer*AU_FEER_L-au_ga_on*100*au_ga_theta*AU_ABS_L-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L;
 	[blockname='',name='AU_SPR']
-	AU_SPR =  AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;
+	AU_SPR =  au_em_s*AU_I_SYS+(1-au_em_s)*AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;
+	[blockname='',name='AU_I_SYS']
+	AU_I_SYS =  au_taylor_rho*AU_I_SYS(-1)+au_taylor_pi_r*AU_PI_GAP_TAR(-1)+au_taylor_u_r*AU_U_GAP(-1);
+	[blockname='',name='AU_PV_PID']
+	AU_PV_PID =  (1-0.92)*(AU_PI_GAP_TAR(+1)-AU_PI_US_GAP(+1))+0.92*AU_PV_PID(+1);
+	[blockname='',name='AU_RUX']
+	AU_RUX =  (au_ru_k-au_s_uip)*AU_PV_I_UIP-au_ru_k*AU_PV_PID;
 	[blockname='',name='AU_SEI_L']
 	AU_SEI_L =  AU_SEI_L(-1)-au_em_a*AU_SPR-au_em_b*(AU_SPR-AU_SPR(-1));
 	[blockname='',name='AU_NFD_L']

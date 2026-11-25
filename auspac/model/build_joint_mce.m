@@ -280,6 +280,11 @@ if opts.fin
     fin.uipeqs  = {sprintf(['\t[blockname='''',name=''AU_PV_ANCHOR_UIP'']\n\tAU_PV_ANCHOR_UIP =  %.16g*AU_PV_ANCHOR_UIP(-1)' ...
                             '+(1-%.16g)*%s;\n'], rho_pv_anchor, rho_pv_anchor, diffu)};
     fin.uipline = hitu;
+    % ROW EU (R475, register §1.-1208): the expected inflation-gap differential of the real-rate UIP term, EX-ANTE, by the same forward recursion
+    % (R0's belief literal is REPLACED, never summed with). The gap to the TARGET: AU_I_GAP is the rate net of the target, not of the trend belief.
+    hitp = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_PID\s*=.*;\s*$', 'once')));
+    assert(numel(hitp) <= 1, 'build_joint_mce ROW EU: expected at most one AU_PV_PID equation, found %d', numel(hitp));
+    if ~isempty(hitp), lines{hitp} = sprintf('\tAU_PV_PID =  (1-%.16g)*(AU_PI_GAP_TAR(+1)-AU_PI_US_GAP(+1))+%.16g*AU_PV_PID(+1);', beta_uip, beta_uip); end
     kxu = find(strcmp(strtrim(lines), 'X_AU_BSYUSREF'));   % ROW UIP (programme A3): the row's one reader is the R0 literal replaced above; a declared, unused varexo is a Dynare error
     assert(numel(kxu) <= 1, 'build_joint_mce ROW UIP: expected at most ONE X_AU_BSYUSREF declaration, found %d', numel(kxu)); lines(kxu) = [];
 end

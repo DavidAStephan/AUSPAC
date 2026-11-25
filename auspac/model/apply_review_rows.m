@@ -617,6 +617,51 @@ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_em_on = 1;   // R
       'au_em_b = 3.0;   // ROW EM: CALIBRATED, EMMA''s 0.75 on the change of the spread, in %%/q units\n' ...
       'au_nfw_on = 1;   // ROW EM (R471): net foreign wealth in the consumption target, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
       'au_c_nfa = 0.0197;   // ROW EM (2026-11-25, the principal: NFA in ONE private-net-worth aggregate, AUS-M VMZ): the household stocks'' common loading au_hh_gn 0.0095 (per unit of annual non-property income) x nominal GDP / non-property income 2.076 (ABS 5206 / hh_account_q.csv, 2026Q2: 743.7 / 358.2 $bn); [superseded] 0.2 (a separate MPC of 0.10 on NFA). Stated limit: the household-financed part of NFA is also in AU_HH_NLA (no sector split of the foreign position)\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EM: the parameters not assigned');
+% ---- ROW EU (2026-11-25, register §1.-1208, ruling R475, the principal: "1. use 1.0; 2. real spread for a real exchange rate ...; 3. once 1, 2 done
+% move onto landing"): THE EXCHANGE RATE's EXPECTATION IS EXPLICIT (programme SW, stages/S4.md sections 4 to 9). Row EM copied EMMA's backward equation,
+% whose jump coefficient (3 quarters of spread) is a hard-coded expectation for EMMA's own rule, and whose level term read the REALISED policy rate. An
+% integral returns to zero only when the cumulated sum of what it reads is zero, so a policy shock (the rule's residual) had to be repaid by an equal
+% cumulated easing: after +100 bp the real rate was still 1.1 % appreciated at ten years and the price level 1.27 % lower for good (register §1.-1207).
+% THREE PARTS, on top of row EM:
+% (a) THE CLOSURE READS THE RULE's RATE. AU_I_SYS is the policy rule's own equation without its residual (written FROM the rule's line, so it follows the
+%     rule); AU_SPR reads it at weight au_em_s = 1. For every shock that does not move the rule's residual AU_I_SYS and AU_I_GAP deviate alike.
+% (b) THE HARD-CODED JUMP GOES: au_em_b = 0.
+% (c) UIP WITH AN EXPLICIT EXPECTATION OF THE REAL RATE-GAP SPREAD, at 1.0 of the discounted (0.92) expected sum. The gap law keeps its ported nominal
+%     leg (-au_s_uip*100*AU_PV_I_UIP); the increment enters in GAP FORM, so history, the gap law's estimate and the no-shock path are unchanged:
+%         AU_RUX   = (au_ru_k - au_s_uip)*AU_PV_I_UIP - au_ru_k*AU_PV_PID,     au_ru_k = (1 - au_s_rho)/(1 - 0.92)/100   (DERIVED: 1.0 of the sum)
+%         AU_S_GAP = ... - au_ru_on*100*(AU_RUX - X_AU_RUREF)
+%     AU_PV_PID is the discounted expected inflation-gap differential, EX-ANTE (home less US, quarter t+j+1). R0: the belief layer's forecast, an
+%     h-vector from the reference's belief companion by build_pv_var.m's own construction (0.08 * e'(I - 0.92*Phi)^-1 * Phi^2 on the lagged states;
+%     scratch build of 2026-11-25, whose control reproduced the stored AU_PV_I_UIP literal to 12 digits; the same names and unit bridges as that
+%     literal, AU_I_GAP(-1) for the rate state as row 2.1). MCE and HY: build_joint_mce replaces the law by the forward recursion on
+%     AU_PI_GAP_TAR(+1) - AU_PI_US_GAP(+1) (the gap to the TARGET, the object AU_I_GAP is net of). Stated limit: the US inflation leg of the literal
+%     is the reference's (the correction of row UIP for the live US rule is not made on it).
+for eu_n = {'au_em_s', 'au_ru_on', 'au_ru_k', 'AU_I_SYS', 'AU_PV_PID', 'AU_RUX', 'X_AU_RUREF'}
+    assert(isempty(regexp(txt, ['(?<![A-Za-z0-9_])' eu_n{1} '(?![A-Za-z0-9_])'], 'once')), 'apply_review_rows ROW EU: the name %s already exists in the joint', eu_n{1});
+end
+eu_rule = sprintf('\tAU_I_GAP =  au_taylor_rho*AU_I_GAP(-1)+au_taylor_pi_r*AU_PI_GAP_TAR(-1)+au_taylor_u_r*AU_U_GAP(-1)+res_AU_I_GAP;');
+assert(numel(strfind(txt, eu_rule)) == 1, 'apply_review_rows ROW EU: the policy rule is not the line the shadow rate is written from');
+eu_sys = strrep(strrep(eu_rule, 'AU_I_GAP', 'AU_I_SYS'), '+res_AU_I_SYS;', ';'); assert(~contains(eu_sys, 'res_'), 'apply_review_rows ROW EU: the shadow rate kept a residual');
+eu_pid = [sprintf('\tAU_PV_PID =  0.071562680483*AU_BS_G_GAP(-1)+0.040101634678*AU_BS_S_GAP(-1)/100-0.143864614406*AU_BS_S_GAP_LAG(-1)/100+0.652924298682*AU_BS_YHAT_NM(-1)') ...
+          '+0.115550508608*AU_BS_QM_GAP(-1)+0.054426004609*AU_BS_YHAT_NMK_GAP(-1)+0.385315463554*AU_BS_YHAT_DW_GAP(-1)-0.023401214297*AU_I_GAP(-1)' ...
+          '+0.010569995831*AU_BS_PI_GAP(-1)+0.355721859695*AU_BS_U_GAP(-1)/100+0.095586534056*AU_BS_YHAT_US(-1)/100-0.085398297156*AU_PI_US_GAP(-1)' ...
+          '+0.001170092152*(AU_PI_M(-1)-au_pi_ss)+0.000453129969*100*AU_DPCOM(-1);'];
+eu_a = sprintf('\tAU_SPR =  AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;'); assert(numel(strfind(txt, eu_a)) == 1, 'apply_review_rows ROW EU: the spread of row EM');
+txt = strrep(txt, eu_a, [sprintf('\tAU_SPR =  au_em_s*AU_I_SYS+(1-au_em_s)*AU_I_GAP-(AU_I_US-AU_IBAR_US)-X_AU_SPREF;') newline newline ...
+      sprintf('\t[blockname='''',name=''AU_I_SYS'']') newline eu_sys newline newline ...
+      sprintf('\t[blockname='''',name=''AU_PV_PID'']') newline eu_pid newline newline ...
+      sprintf('\t[blockname='''',name=''AU_RUX'']') newline sprintf('\tAU_RUX =  (au_ru_k-au_s_uip)*AU_PV_I_UIP-au_ru_k*AU_PV_PID;')]);
+eu_g = '+au_s_nfa*100*AU_NFA_BAR(-1)+res_AU_S_GAP;';
+assert(numel(strfind(txt, eu_g)) == 1 && ~isempty(regexp(txt, 'AU_S_GAP =  [^\n]*-au_s_uip\*100\*AU_PV_I_UIP[^\n]*\+au_s_nfa\*100\*AU_NFA_BAR\(-1\)\+res_AU_S_GAP;', 'once')), 'apply_review_rows ROW EU: the gap law');
+txt = strrep(txt, eu_g, '+au_s_nfa*100*AU_NFA_BAR(-1)-au_ru_on*100*(AU_RUX-X_AU_RUREF)+res_AU_S_GAP;');
+eu_b = 'au_em_b = 3.0;'; assert(numel(strfind(txt, eu_b)) == 1, 'apply_review_rows ROW EU: au_em_b assignment');
+txt = strrep(txt, eu_b, 'au_em_b = 0;   // ROW EU (R475): the hard-coded jump is replaced by the UIP expectation; [superseded] 3.0   //');
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_I_SYS\n\tAU_PV_PID\n\tAU_RUX\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EU: the three variables not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_em_s\n\tau_ru_on\n\tau_ru_k\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EU: the parameters not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_RUREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EU: the reference not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_em_s = 1;   // ROW EU (R475): the closure reads the rule''s rate AU_I_SYS (0: the realised rate, row EM as landed)\n' ...
+      'au_ru_on = 1;   // ROW EU (R475): the real-rate UIP increment, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
+      'au_ru_k = (1-au_s_rho)/(1-0.92)/100;   // ROW EU (R475): DERIVED, the gap law''s UIP loading at 1.0 of the discounted (0.92) expected sum of the real rate-gap spread\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EU: the parameters not assigned');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -736,6 +781,34 @@ if nargin >= 2 && ~isempty(root)
     db.AU_SPR = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_SPR'); db.AU_SEI_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_SEI_L'); db.AU_NFD_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_NFD_L');
     db.X_AU_SPREF = dseries(spx, db.dates(1), 'X_AU_SPREF'); db.X_AU_NFREF = dseries(nfx, db.dates(1), 'X_AU_NFREF');
     fprintf('apply_review_rows ROW EM: zero state histories and reference histories written (spread last %.6f, NFA gap last %.6f)\n', spx(end), nfx(end));
+    % ROW EU: the shadow rate starts at the realised rate (so AU_SPR stays zero on history); AU_PV_PID by ITS OWN LAW on the histories (the same
+    % coefficients as the joint's line above), AU_RUX by its identity, and X_AU_RUREF = AU_RUX, so the increment is zero on history.
+    eu_h = {'AU_BS_G_GAP', 'AU_BS_S_GAP', 'AU_BS_S_GAP_LAG', 'AU_BS_YHAT_NM', 'AU_BS_QM_GAP', 'AU_BS_YHAT_NMK_GAP', 'AU_BS_YHAT_DW_GAP', 'AU_I_GAP', 'AU_BS_PI_GAP', 'AU_BS_U_GAP', 'AU_BS_YHAT_US', 'AU_PI_US_GAP', 'AU_PI_M', 'AU_DPCOM'};
+    eu_c = [0.071562680483, 0.040101634678/100, -0.143864614406/100, 0.652924298682, 0.115550508608, 0.054426004609, 0.385315463554, -0.023401214297, 0.010569995831, 0.355721859695/100, 0.095586534056/100, -0.085398297156, 0.001170092152, 0.000453129969*100];
+    assert(all(ismember([eu_h, {'AU_PV_I_UIP'}], db.name)), 'apply_review_rows ROW EU: dbase_updated lacks a regressor of AU_PV_PID or AU_PV_I_UIP');
+    eu_p = @(nm) str2double(regexp(txt, ['(?m)^' nm '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));
+    eu_pss = eu_p('au_pi_ss'); eu_rho = eu_p('au_s_rho'); eu_uip = eu_p('au_s_uip'); assert(all(isfinite([eu_pss eu_rho eu_uip])), 'apply_review_rows ROW EU: au_pi_ss / au_s_rho / au_s_uip are not numeric assignments in the joint');
+    eu_k = (1 - eu_rho)/(1 - 0.92)/100; pidh = zeros(db.nobs, 1);
+    for eu_j = 1:numel(eu_h)
+        eu_x = db.(eu_h{eu_j}).data; if strcmp(eu_h{eu_j}, 'AU_PI_M'), eu_x = eu_x - eu_pss; end
+        pidh = pidh + eu_c(eu_j)*[NaN; eu_x(1:end-1)];
+    end
+    ruxh = (eu_k - eu_uip)*db.AU_PV_I_UIP.data - eu_k*pidh; pidh(~isfinite(pidh)) = 0; ruxh(~isfinite(ruxh)) = 0;
+    % The shadow rate's history is ITS OWN LAW on the histories (the rule without its residual), started at the realised rate in the first quarter its
+    % inputs exist, and X_AU_SPREF is re-written as the SHADOW spread, so AU_SPR is zero on history. ⚠ MEASURED (pilot of 2026-11-25, 21:00): with the
+    % realised rate as the history the replication wall failed, 2.2 on AU_S_BAR -- the replication simulates AU_I_SYS by its law, the spread opened on
+    % history and the integral cumulated it.
+    assert(all(ismember({'AU_PI_GAP_TAR', 'AU_U_GAP'}, db.name)), 'apply_review_rows ROW EU: dbase_updated lacks the rule''s inputs');
+    eu_tr = [eu_p('au_taylor_rho'), eu_p('au_taylor_pi_r'), eu_p('au_taylor_u_r')]; assert(all(isfinite(eu_tr)), 'apply_review_rows ROW EU: the rule''s coefficients are not numeric assignments in the joint');
+    eu_ig = db.AU_I_GAP.data; eu_pg = db.AU_PI_GAP_TAR.data; eu_ug = db.AU_U_GAP.data; isys = eu_ig;
+    for eu_t = 2:db.nobs
+        if isfinite(isys(eu_t-1)) && isfinite(eu_pg(eu_t-1)) && isfinite(eu_ug(eu_t-1)), isys(eu_t) = eu_tr(1)*isys(eu_t-1) + eu_tr(2)*eu_pg(eu_t-1) + eu_tr(3)*eu_ug(eu_t-1); end
+    end
+    spx = isys - (db.AU_I_US.data - db.AU_IBAR_US.data); spx(~isfinite(spx)) = 0; db.X_AU_SPREF = dseries(spx, db.dates(1), 'X_AU_SPREF');
+    fprintf('apply_review_rows ROW EU: the shadow rate on history (last %.6f, the realised rate %.6f; max |gap| %.4f); X_AU_SPREF re-written on it (last %.6f)\n', isys(end), eu_ig(end), max(abs(isys - eu_ig), [], 'omitnan'), spx(end));
+    db.AU_I_SYS = dseries(isys, db.dates(1), 'AU_I_SYS'); db.AU_PV_PID = dseries(pidh, db.dates(1), 'AU_PV_PID');
+    db.AU_RUX = dseries(ruxh, db.dates(1), 'AU_RUX'); db.X_AU_RUREF = dseries(ruxh, db.dates(1), 'X_AU_RUREF');
+    fprintf('apply_review_rows ROW EU: histories written (au_ru_k %.6f; AU_PV_PID last %.6f, sd %.4f; AU_RUX last %.6f)\n', eu_k, pidh(end), std(pidh(isfinite(pidh))), ruxh(end));
     db.AU_PCIB_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCDV_L');   % ROW AB: both states are zero on history
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));

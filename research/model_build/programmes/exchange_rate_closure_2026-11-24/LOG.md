@@ -206,3 +206,38 @@ Nothing under `auspac/` is edited by this programme before S7.
   (`evidence/check_W_tokens_EML3.txt`; T2 mining-parks true -> false disclosed) and re-frozen, `tools/em_paperwork2.py` (register §1.-1206, header,
   §5 kappa_nfa note), rulings index (R474). Final guard sweep 44 PASS / 1 allowed, VERDICT PASS (`evidence/EML3_sweep_final.txt`). Glance v47.
 - NOT committed. Owed: a ruling on NFA after the permanent commodity rise (-24.4 % of quarterly GDP at Q400, moving); the full battery.
+
+## 2026-11-25 night -- stage S4, a deep read of the landed equation (the principal's request; no model change)
+- `stages/S4.md`. R0 panels in the dev workspace: `evidence/S4_coef_panel.txt`, `S4_nominal_null.txt`, `S4_nominal_panel.txt`,
+  `S4_rule_panel.txt`, `S4_gap_panel.txt`, `S4_shadow_panel.txt`; test patches `tools/sw_N_patch.py`, `tools/sw_S_patch.py` (workspace only;
+  both null controls reproduce the landed panel exactly). `tools/sw_run.sh`: the difference list is overridable.
+- Reads: the integral uses no expectations in any regime; EMMA's backward equation is on the NOMINAL TWI and the ONE-YEAR rate, under a
+  rule with smoothing 0.7 (ours 0.92), so per policy shock ours accumulates 5.8 times the spread; scaling the coefficients shrinks the peak
+  and stretches the tail (the final price level after +100 bp is -1.27 % at full, 0.65 and half size); the tail is the level term's.
+- Candidate (R0 only, not landed, not ruled): the level term reads the rule's rate without its residual. Identical to the landed model on
+  every non-policy shock; on the policy shock peak appreciation 1.13 %, GDP trough -0.32 %, imports fall, no tail.
+- Owed if the principal wants it: Tier D with MCE, the forward reference for the shadow rate, a light battery.
+- **Later, 2026-11-25** (the principal: an explicit expectations term is needed). `stages/S4.md` section 8. R0 panel `evidence/S5_uip_panel.txt`
+  (shadow closure, no hard-coded jump, the UIP leg at three loadings); Tier D R0 + MCE `evidence/td_U.out` (three variants, all converge;
+  the S patch now also writes the forward references in the workspace copy of `pf_emref_attach.m`). The expectations form at 1.0 of the
+  discounted expected sum: real rate -0.82 / -0.79 % per +100 bp (R0 / MCE), GDP -0.30 / -0.32 %, imports fall. HY, walls, LR rows not run.
+
+## 2026-11-25 night -- ROW EU (R475: "1. use 1.0; 2. real spread ...; 3. once 1, 2 done move onto landing")
+- Belief literal for the expected inflation differential built in a scratch copy of the reference satellite; control exact (S4.md section 9).
+- Tier D prototype `tools/sw_U_patch.py`: two prototype slips fixed (a reference without a history is read as a second residual; a
+  trailing comment cut a statement), one definitional (the forward recursion on the gap to target, not to the trend belief). Converges.
+- Row EU written LIVE (apply_review_rows.m, build_joint_mce.m, auspac_baseline.m, pf_emref_attach.m, pf_uref_auspac.m,
+  pf_exhibit_setup.m); checkcode clean. **Landing chain part A started** (`tools/eu_landing_chain.sh`, `evidence/EUL1_chain.out`).
+
+## 2026-11-26 00:45 -- ROW EU LANDED PROVISIONAL on EUL1 (register §1.-1208, R475, R476); NOT committed
+- First pilot: replication wall failed (2.2 on AU_S_BAR): the shadow rate's history must be its own law. Fixed; second pilot ALL PASS, cutover
+  package ALL WALLS PASS (read before the battery).
+- Light battery EUL1 (joint 23fbb13836c9): CONVERGES in R0, MCE, HY; D1, D2' PASS; D3 prints R472's two cost-push cells only (-0.92 / -1.05 %).
+  Forward walls W1, W2, W3e TRUE (run stamp 2026-11-25 22:59:15). R0 LR: 77 not passing at Q200 (87 EML3), 9 failing at Q400 (11).
+- Per +100 bp (R0 / MCE / HY): real rate -0.88 / -0.96 / -1.08 %; GDP -0.31 / -0.35 / -0.34 %; CPI y/y -0.18 / -0.23 / -0.20 pp; imports
+  -0.44 / -0.51 / -0.56 %.
+- Tail (`tools/eu_landing_tail.sh`): eight EXAMPLE reports with 94 lines; SEC, IOA, CA PASS. Paperwork `tools/eu_paperwork1.py`, `eu_paperwork2.py`;
+  Check W tokens compared (all changes improvements) and re-frozen; generators; final guard sweep 44 PASS / 1 allowed, VERDICT PASS
+  (`evidence/EUL1_sweep_final.txt`).
+- For the principal: R474 no longer binds (imports fall), kept; R472's cells larger; the D3 pin not re-pinned; external balance after a permanent
+  commodity rise unchanged (-24.4 % of quarterly GDP at Q400, moving); the full battery owed.

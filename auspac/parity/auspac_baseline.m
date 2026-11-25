@@ -1101,7 +1101,7 @@ jgn = find(strcmp(exon, 'X_AU_NMKXREF'), 1); jgm = find(strcmp(exon, 'X_AU_NMSRE
 if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LAGGED wedge, the one the joint still reads
     gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jgm), gnm{end+1} = 'au_gm_on'; end; if ~isempty(jgn), gnm{end+1} = 'au_gn_on'; end; if ~isempty(jga), gnm{end+1} = 'au_ga_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
     jbw = find(strcmp(exon, 'X_AU_PBWREF'), 1); if ~isempty(jbw), X0(:, jbw) = X0(:, strcmp(exon, 'AU_PBULK_W')); end   % REVIEW ROW BW (register 1.-1173): the reference is the bulk wedge's own projection, so its deviation is zero on the no-shock path
-    jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end; assert(isempty(jse) == isempty(jnr), 'auspac_baseline ROW EM: one reference without the other'); if ~isempty(jse), gnm{end+1} = 'au_em_on'; gnm{end+1} = 'au_nfw_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
+    jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end; assert(isempty(jse) == isempty(jnr), 'auspac_baseline ROW EM: one reference without the other'); if ~isempty(jse), gnm{end+1} = 'au_em_on'; gnm{end+1} = 'au_nfw_on'; end; jru = find(strcmp(exon, 'X_AU_RUREF'), 1); if ~isempty(jru), gnm{end+1} = 'au_ru_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
     jow = find(strcmp(exon, 'X_AU_OWNREF'), 1); if ~isempty(jow), gnm{end+1} = 'au_own_on'; end   % ROW CO8.E1: off on the reference pass
     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
@@ -1154,7 +1154,15 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             fprintf('auspac_baseline REVIEW ROW GA: X_AU_GAREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jga), T, X0(T, jga));
         end
         if ~isempty(jse)   % ROW EM (R471, register §1.-1206): the spread of quarter t and NFA's gap to its anchor of quarter t-1, on the all-terms-off no-shock path
-            spq = sref.AU_I_GAP.data - (sref.AU_I_US.data - sref.AU_IBAR_US.data); X0(:, jse) = spq(ilast + (1:T));
+            spq = sref.AU_I_GAP.data - (sref.AU_I_US.data - sref.AU_IBAR_US.data);
+            if any(strcmp(M_.param_names, 'au_em_s'))   % ROW EU (R475, register §1.-1208): the spread the row reads, the rule's rate AU_I_SYS at weight au_em_s
+                eus = M_.params(strcmp(M_.param_names, 'au_em_s')); spq = eus*sref.AU_I_SYS.data + (1 - eus)*sref.AU_I_GAP.data - (sref.AU_I_US.data - sref.AU_IBAR_US.data);
+            end
+            X0(:, jse) = spq(ilast + (1:T));
+            if ~isempty(jru)   % ROW EU: the UIP increment's driver on the all-terms-off no-shock path, so the increment is zero on that path
+                rux = sref.AU_RUX.data; X0(:, jru) = rux(ilast + (1:T));
+                fprintf('auspac_baseline ROW EU: X_AU_RUREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jru), T, X0(T, jru));
+            end
             nfq = sref.AU_NFA_BAR.data - sref.AU_NFA_GDP.data; X0(:, jnr) = nfq(ilast + (0:T-1));
             fprintf('auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 %.6f / %.4f, Q%d %.6f / %.4f)\n', X0(1, jse), X0(1, jnr), T, X0(T, jse), X0(T, jnr));
         end

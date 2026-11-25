@@ -1,0 +1,20 @@
+[11-25 23:22:42] LANDING TAIL START | model 23fbb13836c9 | disclosure lines 94
+[11-25 23:23:30] EXAMPLE_commodity_price: C-DISC: report carries all 94 disclosure lines
+[11-25 23:24:10] EXAMPLE_policy_rate: C-DISC: report carries all 94 disclosure lines
+[11-25 23:41:26] EXAMPLE_policy_rate_HY: C-DISC: report carries all 94 disclosure lines
+[11-25 23:54:57] EXAMPLE_policy_rate_MCE: C-DISC: report carries all 94 disclosure lines
+[11-26 00:11:20] EXAMPLE_policy_rate_MCE_partial: C-DISC: report carries all 94 disclosure lines
+[11-26 00:27:38] EXAMPLE_policy_rate_MCE_surprise: C-DISC: report carries all 94 disclosure lines
+[11-26 00:28:10] EXAMPLE_world_demand: C-DISC: report carries all 94 disclosure lines
+[11-26 00:40:38] EXAMPLE_world_demand_MCE: C-DISC: report carries all 94 disclosure lines
+[11-26 00:40:40] CHECK SCN (scenario tool): FAIL (12 finding(s))
+[11-26 00:40:40] ---- sector, input-output and current-account probes
+CHECK SEC: PASS -- adding-up 3.979e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.3036, a read); mining share +1.115 pp on a permanent terms-of-trade rise; leak farm Q1 oth
+CHECK IOA: PASS -- the market account closes to 6.2e-10 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+CHECK CA: PASS -- NFA identity: levels 2.8e-14, deviations 3.7e-14 (wall 1e-08), 7 arms, T=200; controls fire (7.07e-03 / 4.46e-02)
+[11-26 00:43:05] ---- guard sweep
+  ! check_register_header: CHECK RH: FAIL -- the CURRENT STATE block names neither the live joint blob 23fbb13836c9 nor the newest landing token EUL1; rewrite it
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (12 finding(s))   <- ALLOWED (row TX1 (register §1.-1175) , until 2026-11-28; S8 on the ten PHASE_* reports only (50 disclosure lines against 94 since EUL1, regist
+GUARD SWEEP: 42 PASS / 2 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-26 00:43]
+[11-26 00:43:33] LANDING TAIL END
