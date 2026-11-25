@@ -1,0 +1,38 @@
+== verdict tokens (true / false / PASS / FAIL / WARN, in order, with the line), frozen record against the live reports, EML3 (row EM)
+cutover_package_report.txt   frozen  67 live  68  DIFFER
+    @@ -6 +6 @@
+    @@ -32 +32 @@
+    @@ -61 +61 @@
+    @@ -67,0 +68 @@
+    - true  | imports_pct               -0.375136 @Q17    -0.947979 @Q10   true  (auspac/cert 0.396)
+    + false  | imports_pct               +0.256755 @Q60    -0.947979 @Q10   false (auspac/cert -0.271)
+    - false  | dwelling_investment_pct   +0.144287 @Q27    -0.476901 @Q8    false (auspac/cert -0.303)
+    + true  | dwelling_investment_pct   -0.085078 @Q56    -0.476901 @Q8    true  (auspac/cert 0.178)
+    - true  | imports                peak  -0.375136 % @Q17  falls : true
+    + false  | imports                peak  +0.256755 % @Q60  falls : false  (READ, not walled: R474, the class is split on its sign)
+    + PASS  | CUTOVER PACKAGE (§6 items 1, 4, part 5): ALL WALLS PASS
+govt_shock_report.txt        frozen   8 live   8  IDENTICAL
+monetary_irf_report.txt      frozen  36 live  37  DIFFER
+    @@ -17 +17 @@
+    @@ -23,0 +24 @@
+    @@ -26 +27 @@
+    - true  | NO FLAG since §1.-120: inside band = true, and that verdict blocks NOTHING
+    + false  | NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
+    + false  | FX_PHASE_PIN: BREACHED -- fxp_ratio = 0.219980 > pinned 0.000000 + tol 2.000e-02 (R49: DISCLOSURE, does NOT set fx_phase_ok false)
+    - false  | FX_Q1_POS_PIN breach = true ; FX_PHASE_PIN breach = false
+    + true  | FX_Q1_POS_PIN breach = true ; FX_PHASE_PIN breach = true
+pf_e2_e3_report.txt          frozen  20 live  20  IDENTICAL
+pf_gates_auspac_report.txt   frozen  33 live  33  DIFFER
+    @@ -18,0 +19 @@
+    @@ -21 +21,0 @@
+    + PASS  | AU_HH_COR    ec 0.1200 rho1 0.98425 rho2 0.95826 E(M) 2.400e-05 E(L1) 1.085e-05 E(L2) 1.287e-06 N2 c/E(L2) -11.458         PASS
+    - WARN  | AU_IB_NM     ec 0.0700 rho1 0.95705 rho2 0.99369 E(M) 3.270e-05 E(L1) 3.642e-06 E(L2) 2.654e-06 N2 c/E(L2) ill-conditioned WARN
+pf_monetary_irf_report.txt   frozen  35 live  35  IDENTICAL
+pf_phase0_report.txt         frozen   7 live   7  IDENTICAL
+pf_phase2_report.txt         frozen  15 live  15  IDENTICAL
+pilot_gate_report.txt        frozen  44 live  44  IDENTICAL
+rb3a_probe_report.txt        frozen  25 live  25  IDENTICAL
+tot_parking_report.txt       frozen  13 live  13  DIFFER
+    @@ -2 +2 @@
+    - true  | WALL T2 mining investment parks: |Q398 - Q378| = 4.120e-07 (wall 1e-6) : true
+    + false  | WALL T2 mining investment parks: |Q398 - Q378| = 3.817e-05 (wall 1e-6) : false

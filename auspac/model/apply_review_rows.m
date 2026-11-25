@@ -584,7 +584,9 @@ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_cyx_on = %d;   //
 %     closes the unemployment and inflation gaps on every permanent demand shock (EM1: TOT, WDR, GOV and the consumption target, no per-shock leg).
 %     au_em_a 1.0 and au_em_b 3.0 are EMMA's coefficients in %/q units (CALIBRATED: EMMA's). A positive spread appreciates (AU_S_BAR + = depreciation).
 % (b) AUS-M's wealth closure (private wealth VMZ nets foreign liabilities): the consumption target reads NFA's shortfall from its anchor, AU_NFD_L, at
-%     au_c_nfa 0.20 (an MPC of 0.10 out of wealth over a consumption share of 0.5; CALIBRATED). The visible /400 bridges % of QUARTERLY GDP to a fraction
+%     au_c_nfa 0.0197 (2026-11-25, the principal: NFA enters ONE private-net-worth aggregate, AUS-M VMZ, at the household stocks' common loading
+%     au_hh_gn 0.0095 rescaled from annual non-property income to GDP, x 2.076; CALIBRATED; [superseded] 0.20, a separate MPC of 0.10 on NFA, which
+%     left slow NFA cycles that failed walls W2 and W3e at EML2 and EMB1). The visible /400 bridges % of QUARTERLY GDP to a fraction
 %     of ANNUAL GDP. It REOPENS the closed kappa_nfa = 0 (register §5) under the principal's word of 2026-11-24 (programme SW, EM2). financial.m sets
 %     au_theta_nfa to the accounting dilution 0.0118 in the same row.
 % GAP form, as row GA: X_AU_SPREF and X_AU_NFREF are the same-quarter spread and the previous quarter's NFA gap on the all-terms-off no-shock path

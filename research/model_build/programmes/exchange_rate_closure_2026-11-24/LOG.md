@@ -165,3 +165,44 @@ Nothing under `auspac/` is edited by this programme before S7.
     (S_GAP + S_BAR, R368): the integral appreciates the RER over Q21-60, so the A$ commodity price falls back and the level is no longer
     flat. The control's premise (a level that stays put) is model-dependent [inferred]; the commodity component alone (w3cP, K5's own
     object) would stay flat. A control change is a verdict-machinery change: **for the principal**.
+- 11-25 ~08:50, the principal: "Ok. Commit then undertake the landing". **Checkpoint committed e560d7348** (not pushed): rows TR2/AB/AB2
+  (light ABL1) and programme SW with row EM applied, not landed. Three pre-commit blocks fixed, none bypassed: Check I (the paper's counts
+  to the live model, 562 / 463 / 238 / 863, after a re-export on 426d9158728e); Check TT (the record's ABL1 class table restored, the
+  candidate's kept as `evidence/EML2_class_table.txt`); Check U (`README_BUILD_HISTORY.md`'s parity-1 59.41 % marked [superseded] by the
+  candidate's 74.07 %). A Check G false positive in this LOG reworded.
+  **R473** (the principal's "Ok"): W3e's level-fed sanity control reads the US$ commodity component (`pf_gates_auspac.m`), checkcode clean.
+  **Landing chain EML3 started** (`tools/em_landing_chain3.sh`, `evidence/EML3_chain.out`).
+
+## 2026-11-25 midday -- EML3: walls W1/W2/W3e TRUE, but the cutover package's WALL C1 FAILS; landing STOPPED for the principal
+- Light battery EML3 (`auspac/ledger/logs/EML3.light.txt`): `CONVERGES in R0, MCE and HY` (joint 426d9158728e, Check RC PASS, D1 PASS,
+  D2' PASS). D3 KILL on exactly two cells, `eps_pQ_nm / real_exchange_rate_pct` in MCE (-0.5503) and HY (-0.6521): the cost-push RER
+  sign the principal ACCEPTED on 2026-11-25 (decision 1, to be ruled R472). Class table against ABL1: 46 sign, 126 move, 0 lost, 0 gained of 624.
+- Forward walls (run stamp 2026-11-25 10:00:57, `evidence/EML3_pf_gates.txt`): W1, W2, W3e TRUE. W3e WARN (R462) AU_IB_M 0.99752,
+  AU_PQ_NM 0.99762. K5 PASS; the level-fed control on the US$ commodity component (R473) FIRES at 1.00000.
+- R0 long-run rows, eighteen arms: 42 (ABL1) -> 87 not passing at T=200; at T=400 11 fail (5 the record's AU_KB_NM rows). The six new
+  Q400 rows: AU_NFA_GDP still decaying on eps_s/eps_ustar_B/eps_tp (half-life ~100 q; eps_i -2.92 % of quarterly GDP at Q400, -8.84 at
+  Q200); eps_i RER +0.017 % and imports -0.012 % SETTLED (a small permanent offset from the integral); eps_eff_wdr exports +1.050
+  (tolerance edge 0.05).
+- Landing tail: the eight EXAMPLE reports carry 92 lines; Check SCN only the allowed S8 rows; SEC, IOA, CA PASS.
+- ⛔ **Guard sweep: Check W's token compare shows the cutover package's verdict ALL WALLS PASS -> WALL FAILURE.** WALL C1 (§6.4, the
+  §11.1 ruled property of register §1.-56: on +100 bp the demand components fall and the 10-year rate rises): **imports +0.257 % at
+  Q60 and still rising** (the record fell, -0.948 % at Q10); consumption, business and dwelling investment fall, the 10-year rate
+  rises. The class table agrees in all three regimes: eps_i imports +0.261 / +0.241 / +0.292 (R0 / MCE / HY; -0.375 / -0.346 / -0.398
+  on ABL1). The report (`auspac/parity/cutover_package_report.txt`, 07:30, from the EMC1 pilot EML3 reused) was already in the
+  checkpoint commit e560d7348, which says row EM is not landed.
+- Mechanism [stated, EXAMPLE_policy_rate deviations, +100 bp held four quarters]: the spread integral holds the real exchange rate
+  appreciated long after the spread closes, -2.90 % at 2028Q3 and still -1.38 % at 2036Q2 (ABL1: -0.63 peak, -0.19 at 2036Q2);
+  expenditure switching outweighs the demand fall in imports; GDP -0.37 % after ten years (ABL1 -0.16); exports -0.71 % (-0.08).
+- Walls block, and a verdict change after a result is the principal's, so the landing is STOPPED: no register entry, no disclosure line
+  93, no Check W refreeze, no generators. Guard pins already written for row EM (uncommitted; revert them if the row is reverted):
+  Check T `auspac_claims_pin.txt` (SCOPED AU_NFD_L), Check X `auspac_structure_pin.txt` (S4 au_ga_theta, au_pcib_theta EXPECTED),
+  PV-TAB (`make_provenance_table.py` CALIB_NAMES + au_em_b, au_c_nfa; `provenance_table_pin.txt` 43 -> 42). Check DN's 11 re-quotes
+  are NOT written.
+
+## 2026-11-25 evening -- ROW EM LANDED PROVISIONAL on EML3 (§1.-1206, R471-R474)
+- R474 (the principal: "Do a)"): `cutover_package.m` wall C1 reads imports, does not wall them; re-run alone, ALL WALLS PASS (`evidence/EML3_cutover_R474.log`).
+- Paperwork: `tools/em_paperwork1.py` (Check DN re-quotes, notes on lines 70 and 92, line 93, allow row 93), the eight EXAMPLE reports re-run with 93
+  lines (`tools/em_examples_rerun.sh`, `evidence/EML3_examples93.out`), KL / DD-DESC / TT / S10T / dd appendices regenerated, Check W tokens compared
+  (`evidence/check_W_tokens_EML3.txt`; T2 mining-parks true -> false disclosed) and re-frozen, `tools/em_paperwork2.py` (register §1.-1206, header,
+  §5 kappa_nfa note), rulings index (R474). Final guard sweep 44 PASS / 1 allowed, VERDICT PASS (`evidence/EML3_sweep_final.txt`). Glance v47.
+- NOT committed. Owed: a ruling on NFA after the permanent commodity rise (-24.4 % of quarterly GDP at Q400, moving); the full battery.
