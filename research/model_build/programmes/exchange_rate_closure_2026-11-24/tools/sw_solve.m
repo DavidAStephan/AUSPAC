@@ -80,6 +80,11 @@ for c = 1:numel(shocks)
             fprintf(fid, '%-18s %-8s %4s', vars{v}, pn{j}, u); fprintf(fid, ' %+9.4f', d(Q)); fprintf(fid, '\n');
         end
     end
+    cumv = {}; if ~isempty(getenv('SL_CUM')), cumv = strsplit(getenv('SL_CUM'), ','); end   % 2026-11-26 (stage S6): the CUMULATED difference to each printed quarter
+    for v = 1:numel(cumv)
+        d = cumsum(sa{cumv{v}}(rs).data - s0{cumv{v}}(rs).data);
+        fprintf(fid, '%-18s %-8s %4s', ['SUM ' cumv{v}], pn{1}, 'cum'); fprintf(fid, ' %+9.4f', d(Q)); fprintf(fid, '\n');
+    end
 end
 end
 fprintf(fid, 'SW SOLVE: DONE\n'); disp('SW SOLVE: DONE');

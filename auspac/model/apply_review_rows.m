@@ -662,6 +662,120 @@ n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\t
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_em_s = 1;   // ROW EU (R475): the closure reads the rule''s rate AU_I_SYS (0: the realised rate, row EM as landed)\n' ...
       'au_ru_on = 1;   // ROW EU (R475): the real-rate UIP increment, gap form (auspac_baseline sets 0 for one no-shock simulation)\n' ...
       'au_ru_k = (1-au_s_rho)/(1-0.92)/100;   // ROW EU (R475): DERIVED, the gap law''s UIP loading at 1.0 of the discounted (0.92) expected sum of the real rate-gap spread\n']) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW EU: the parameters not assigned');
+% ---- ROW UF (2026-11-26, programme SW stage S11, register §1.-1210, rulings R478-R482 PROVISIONAL; the principal: "implement the entire
+% recommended workflow ... dont pause for review"): THE TWO-PART EXCHANGE-RATE CLOSURE (research/model_build/programmes/
+% exchange_rate_closure_2026-11-24, stages S6-S11). Rows EM and EU closed the long run with an integral of the spread. An integral returns to
+% zero only when the cumulated sum of what it reads is zero, so it pinned the PRICE LEVEL after every temporary shock (S6), which an inflation
+% targeter does not do. Every constant-equilibrium form (FR-BDF, ECB-BASE, the gap law alone) fails the permanent shocks in every regime (S9).
+% R0 HERE (the forward regimes in build_joint_mce ROW UF): FR-BDF's real exchange rate (wp736 eq. 105, FR-BDF 2026's t|t dating) around legs
+% in the permanent drivers, the integral off:
+% (a) AU_S_GAP = (1-au_frb_on)*[row EU's gap law] + au_frb_on*(au_fr_rho*AU_S_GAP(-1) - (1-au_fr_rho)*au_frs_on*(AU_PV_FRB - X_AU_FRBREF))
+%     + AU_S_PREM: PARTIAL ADJUSTMENT at the gap law's estimated persistence au_s_rho toward 1.0 of the sum (row EU's real-UIP structure;
+%     loading 1 with no adjustment failed forward walls W1 and W3e at chains UF3-UF6, stages/S11.md), GAP form (X_AU_FRBREF is
+%     the sum's realised value on history and its no-shock path's own on the projection, auspac_baseline), so history and the no-shock path
+%     carry no sum and the premium's history is AU_S_GAP - au_s_rho*AU_S_GAP(-1). AU_PV_FRB is the belief layer's expected real short-rate spread, DISCOUNTED at
+%     0.92 (below), on THIS quarter's states (uf_t: tools/gen_uf_pv.m, a scratch build of the reference companion by build_pv_var.m's
+%     construction with its three near-unit-root anchors removed; CONTROLS: the stored AU_PV_I_UIP and AU_PV_PID literals reproduced to 5e-13,
+%     and stage S9's undiscounted row at beta = 1 to 6e-13, evidence/UF_r0_literals_controls.txt). [superseded] this read "Loading 1, no
+%     partial adjustment (FR-BDF's form)": that is FR-BDF's own form, and the law now adjusts partially (au_fr_rho = au_s_rho, above; register §1.-1210).
+%     AU_S_PREM = au_frb_on*au_sp_rho*AU_S_PREM(-1) + res_AU_S_GAP is the risk premium, AR(1), so a residual persists in the premium beside the
+%     gap's own partial adjustment; au_sp_rho ESTIMATED on the premium's history (the root block). au_frb_on = 0 restores
+%     row EU's law exactly (AU_S_PREM is then res_AU_S_GAP).
+% (b) AU_S_BAR's legs, each zero on history and on the no-shock path, CALIBRATED on R0's OWN internal balance (S10 §6: legs copied from another
+%     closure's endpoints missed by 0.10-0.15 and left a permanent residual): public absorption au_ga_theta (row GA's leg); the commodity
+%     trend's slower part au_pcib_theta (row AB's; the ported direct part au_theta_rer_com and AU_S_BAR's history are untouched); NEW private
+%     demand, AU_PDS = the consumption target's own shift (the target less the rest of its equation) net of X_AU_PDREF (the realised shift on
+%     history, the residual's own projection on the no-shock path, auspac_baseline); NEW world demand, AU_FEERW_L = the FEER's world-demand
+%     part on the FEER's own smoothing (zero on history by its law, financial.m ROW N4.2), which corrects FEER's world-demand response (one
+%     coefficient cannot serve world demand and home supply, S10 §6).
+% (c) THE INTEGRAL LEAKY: AU_SEI_L = au_em_lk*AU_SEI_L(-1) - ..., au_em_lk 0.98, on row EU's spread (the rule's rate, au_em_s 1). MEASURED NEED
+%     (chains UF7, UF8, evidence/UF_diag_cons.txt): with fixed legs alone the level the economy needs drifts while mining capital and NFA
+%     adjust; the policy rate parks (+0.004) and NFA falls at a near-constant rate for a hundred quarters, which failed forward wall W3e on
+%     the consumption host. The leaky integral tracks that drift and leaks back to zero at balance, so the legs keep the long-run level and
+%     the price level is not pinned (a pure integral pins it, stages/S6.md).
+% (d) THE MINING SLOT nets the two new legs as it nets FEER, public absorption and the integral (rows MF, GA, EM).
+uf_ga = 2.15959; uf_pcib = 0.185552; uf_pd = 1.06434; uf_wd = 0.100268;   % ROW UF: the legs, CALIBRATED on R0's own internal balance at Q1000, two points per leg (tools/uf_legs.sh, evidence/UF_legs1_chain.out; stages/S11.md §3)
+% THE SUM IS DISCOUNTED at the model's UIP discount 0.92 (beta_uip, archive/au_pac.mod:1293; the 0.92 of the stored AU_PV_I_UIP and AU_PV_PID
+% literals): SUM(t) = sum_{j>=0} 0.92^j E_t[(i - i*)(t+j) - (pi - pi*)(t+j+1)]. MEASURED NEED (chain UF3, evidence/UF3_pf_gates.txt): FR-BDF's
+% UNDISCOUNTED sum, model-consistent in the forward regimes, failed forward walls W1 (the grown no-shock solve diverged) and W3e (the horizon
+% witness moved 0.78): it accumulates any spread not exactly zero over the whole horizon (+76.6 at Q1 on the forward no-shock path). With
+% the discount, R0's belief literal and build_joint_mce's recursion AU_PV_FRB = x + 0.92*AU_PV_FRB(+1) are the same object.
+uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_ss) | 'x100' = 100*NAME), loading of SUM on THIS quarter's state (evidence/UF_r0_literals.txt, tools/gen_uf_pv.m)
+    'AU_BS_G_GAP', 'lev', 2.094509348596; ...
+    'AU_BS_S_GAP', 'd100', -0.337781017609; ...
+    'AU_BS_S_GAP_LAG', 'd100', 1.211789400674; ...
+    'AU_BS_YHAT_NM', 'lev', 12.967013075982; ...
+    'AU_BS_QM_GAP', 'lev', -1.289191363060; ...
+    'AU_BS_YHAT_NMK_GAP', 'lev', -0.786599900937; ...
+    'AU_BS_YHAT_DW_GAP', 'lev', -3.593448582921; ...
+    'AU_I_GAP', 'lev', 6.240296825252; ...
+    'AU_BS_PI_GAP', 'lev', 0.012963261464; ...
+    'AU_BS_U_GAP', 'd100', -94.858752352689; ...
+    'AU_BS_YHAT_US', 'd100', -2.037272256055; ...
+    'AU_PI_US_GAP', 'lev', 0.483056704697; ...
+    'AU_PI_M', 'pim', -0.023992028999; ...
+    'AU_DPCOM', 'x100', -0.007332508113};
+uf_x = struct('lev', '%s', 'd100', '%s/100', 'pim', '(%s-au_pi_ss)', 'x100', '100*%s');   % the same transforms the root block applies to the histories
+uf_s = '';
+for uf_j = 1:size(uf_t, 1)
+    uf_s = [uf_s sprintf('%+.12f*', uf_t{uf_j, 3}) sprintf(uf_x.(uf_t{uf_j, 2}), uf_t{uf_j, 1})]; %#ok<AGROW>
+end
+if startsWith(uf_s, '+'), uf_s = uf_s(2:end); end
+for uf_n = {'au_frb_on', 'au_frs_on', 'au_fr_rho', 'au_em_lk', 'au_sp_rho', 'au_pd_on', 'au_pd_theta', 'au_wd_on', 'au_wd_theta', 'AU_S_PREM', 'AU_PV_FRB', 'AU_PDS', 'AU_FEERW_L', 'X_AU_PDREF', 'X_AU_FRBREF'}
+    assert(isempty(regexp(txt, ['(?<![A-Za-z0-9_])' uf_n{1} '(?![A-Za-z0-9_])'], 'once')), 'apply_review_rows ROW UF: the name %s already exists in the joint', uf_n{1});
+end
+uf_g = regexp(txt, '(?m)^\tAU_S_GAP =  ([^\n]*)\+res_AU_S_GAP;$', 'tokens');
+assert(numel(uf_g) == 1 && contains(uf_g{1}{1}, '-au_ru_on*100*(AU_RUX-X_AU_RUREF)'), 'apply_review_rows ROW UF: the gap law (row EU''s) is not the line this row wraps');
+uf_old = sprintf('\tAU_S_GAP =  %s+res_AU_S_GAP;', uf_g{1}{1}); assert(numel(strfind(txt, uf_old)) == 1, 'apply_review_rows ROW UF: the gap law occurs more than once');
+txt = strrep(txt, uf_old, [sprintf('\tAU_S_GAP =  (1-au_frb_on)*(%s)+au_frb_on*(au_fr_rho*AU_S_GAP(-1)-(1-au_fr_rho)*au_frs_on*(AU_PV_FRB-X_AU_FRBREF))+AU_S_PREM;', uf_g{1}{1}) newline newline ...
+      sprintf('\t[blockname='''',name=''AU_PV_FRB'']') newline sprintf('\tAU_PV_FRB =  %s-(AU_I_US-AU_IBAR_US);', uf_s) newline newline ...
+      sprintf('\t[blockname='''',name=''AU_S_PREM'']') newline sprintf('\tAU_S_PREM =  au_frb_on*au_sp_rho*AU_S_PREM(-1)+res_AU_S_GAP;')]);
+uf_oc = regexp(txt, '(?m)^\tAU_HH_OCOR_L =  res_AU_HH_OCOR\+([^\n]*);$', 'tokens');
+assert(numel(uf_oc) == 1 && ~contains(uf_oc{1}{1}, 'res_AU_HH_OCOR'), 'apply_review_rows ROW UF: the consumption target is not the line the private-demand leg reads');
+uf_b = '-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L;';
+assert(numel(strfind(txt, uf_b)) == 1 && ~isempty(regexp(txt, 'AU_S_BAR =  [^\n]*-100\*au_pcib_theta\*AU_PCIB_L\+au_em_on\*AU_SEI_L;', 'once')), 'apply_review_rows ROW UF: the AU_S_BAR equation');
+assert(~isempty(regexp(txt, 'AU_FEER_L =  au_rho_wdrcap\*AU_FEER_L\(-1\)\+\(1-au_rho_wdrcap\)\*\(AU_WDR_DD-AU_WDR_DD_BAR-', 'once')), 'apply_review_rows ROW UF: the FEER''s world-demand part is not AU_WDR_DD-AU_WDR_DD_BAR on its own smoothing');
+txt = strrep(txt, uf_b, ['-100*au_pcib_theta*AU_PCIB_L+au_em_on*AU_SEI_L-au_pd_on*100*au_pd_theta*AU_PDS+au_wd_on*100*au_wd_theta*AU_FEERW_L;' newline newline ...
+      sprintf('\t[blockname='''',name=''AU_PDS'']') newline sprintf('\tAU_PDS =  AU_HH_OCOR_L-(%s)-X_AU_PDREF;', uf_oc{1}{1}) newline newline ...
+      sprintf('\t[blockname='''',name=''AU_FEERW_L'']') newline sprintf('\tAU_FEERW_L =  au_rho_wdrcap*AU_FEERW_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR);')]);
+uf_m = '-au_em_on*AU_SEI_L(-1)/100))';
+uf_m_at = strfind(txt, uf_m); assert(numel(uf_m_at) == 1, 'apply_review_rows ROW UF: expected exactly one "%s" (row EM''s netting) in the joint, found %d', uf_m, numel(uf_m_at));
+uf_m_nl = find(txt(1:uf_m_at) == newline, 1, 'last'); assert(~isempty(regexp(txt(uf_m_nl+1:uf_m_at-1), '^\s*pac_expectation_pac_mining\s*=', 'once')), 'apply_review_rows ROW UF: the netting anchor is not on the pac_expectation_pac_mining line');
+txt = strrep(txt, uf_m, '-au_em_on*AU_SEI_L(-1)/100+au_pd_on*au_pd_theta*AU_PDS(-1)-au_wd_on*au_wd_theta*AU_FEERW_L(-1)))');
+uf_lk = sprintf('\tAU_SEI_L =  AU_SEI_L(-1)-au_em_a*AU_SPR-au_em_b*(AU_SPR-AU_SPR(-1));');
+assert(numel(strfind(txt, uf_lk)) == 1, 'apply_review_rows ROW UF: the integral''s line (rows EM, EU)');
+txt = strrep(txt, uf_lk, sprintf('\tAU_SEI_L =  au_em_lk*AU_SEI_L(-1)-au_em_a*AU_SPR-au_em_b*(AU_SPR-AU_SPR(-1));'));
+for uf_r = {            {'au_ga_theta = 0;', sprintf('au_ga_theta = %.6g;   // ROW UF (R479): CALIBRATED on R0''s own internal balance (stages/S11.md); [superseded] 0 (ROW EM)   //', uf_ga)}, ...
+            {'au_pcib_theta = 0;', sprintf('au_pcib_theta = %.6g;   // ROW UF (R479): CALIBRATED on R0''s own internal balance (stages/S11.md); [superseded] 0 (ROW EM)   //', uf_pcib)}}
+    assert(numel(strfind(txt, uf_r{1}{1})) == 1, 'apply_review_rows ROW UF: the assignment "%s" occurs %d times', uf_r{1}{1}, numel(strfind(txt, uf_r{1}{1})));
+    txt = strrep(txt, uf_r{1}{1}, uf_r{1}{2});
+end
+% ROW UF step 2 (R480 PROVISIONAL, stages/S11.md): THE HOUSEHOLD STOCKS' PROPENSITIES at the RBA state-panel values (register §1.-1194: row HH3
+% set them aside on 2026-11-20 because they failed forward wall W3e, before R473 re-pointed W3e's control), the foreign-wealth loading with
+% them (the 2026-11-25 one-aggregate ruling: au_c_nfa = au_hh_gn x 2.076). The lever on NFA's slow settling (stages/S10.md §3, §7). Kept only
+% if the forward walls pass; 'hh3' restores HH3's calibration.
+uf_w = 'hh3';   % R480 (2026-11-26, chain UF6): the RBA values FAILED W3e again, on three hosts (IB_NM, IH, PQ_NM rho 1.00000), as at row HH3
+if strcmp(uf_w, 'rba')
+    for uf_r = {{'au_hh_gn = 0.0095;', 'au_hh_gn = 0.035;   // ROW UF (R480): the RBA state-panel value (register §1.-1194); [superseded] 0.0095 (HH3)   //'}, ...
+                {'au_hh_gi = 0.0095;', 'au_hh_gi = 0.035;   // ROW UF (R480): the RBA state-panel value (register §1.-1194); [superseded] 0.0095 (HH3)   //'}, ...
+                {'au_hh_gh = 0.0095;', 'au_hh_gh = 0.024;   // ROW UF (R480): the RBA state-panel value (register §1.-1194); [superseded] 0.0095 (HH3)   //'}, ...
+                {'au_c_nfa = 0.0197;', 'au_c_nfa = 0.07266;   // ROW UF (R480): au_hh_gn 0.035 x 2.076, the one-aggregate ruling of 2026-11-25; [superseded] 0.0197   //'}}
+        assert(numel(strfind(txt, uf_r{1}{1})) == 1, 'apply_review_rows ROW UF: the assignment "%s" occurs %d times', uf_r{1}{1}, numel(strfind(txt, uf_r{1}{1})));
+        txt = strrep(txt, uf_r{1}{1}, uf_r{1}{2});
+    end
+end
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_S_PREM\n\tAU_PV_FRB\n\tAU_PDS\n\tAU_FEERW_L\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the four variables not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_frb_on\n\tau_frs_on\n\tau_fr_rho\n\tau_em_lk\n\tau_sp_rho\n\tau_pd_on\n\tau_pd_theta\n\tau_wd_on\n\tau_wd_theta\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the parameters not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_PDREF\n\tX_AU_FRBREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the references not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF''s undiscounted real-spread sum on this quarter''s beliefs (0: row EU''s gap law)\n') ...
+      sprintf('au_frs_on = 1;   // ROW UF (R478): the sum, GAP form (auspac_baseline sets 0 for one no-shock simulation)\n') ...
+      'au_em_lk = 0.98;   // ROW UF (R478): CALIBRATED, the integral''s LEAK (half-life 34 quarters, inside W3e''s bar 0.99288); 1 = the pure integral of rows EM/EU' newline ...
+      'au_fr_rho = au_s_rho;   // ROW UF (R478): PARTIAL ADJUSTMENT at the gap law''s ESTIMATED persistence (financial block); MEASURED NEED: loading 1 with none failed forward walls W1 and W3e (chains UF3-UF6)' newline ...
+      'au_sp_rho = __UF_SP_RHO__;   // ROW UF (R478): ESTIMATED, the risk premium''s AR(1) on its history (OLS through the origin; the root block)' newline ...
+      sprintf('au_pd_on = 1;   // ROW UF (R479): the private-demand leg, gap form\n') ...
+      sprintf('au_pd_theta = %.6g;   // ROW UF (R479): CALIBRATED on R0''s own internal balance (stages/S11.md), %% of real appreciation per 1 %% shift of the consumption target\n', uf_pd) ...
+      sprintf('au_wd_on = 1;   // ROW UF (R479): the world-demand correction of the FEER leg\n') ...
+      sprintf('au_wd_theta = %.6g;   // ROW UF (R479): CALIBRATED on R0''s own internal balance (stages/S11.md), %% of real depreciation per 1 %% of world demand, net of the FEER''s\n', uf_wd) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the parameters not assigned');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -809,10 +923,58 @@ if nargin >= 2 && ~isempty(root)
     db.AU_I_SYS = dseries(isys, db.dates(1), 'AU_I_SYS'); db.AU_PV_PID = dseries(pidh, db.dates(1), 'AU_PV_PID');
     db.AU_RUX = dseries(ruxh, db.dates(1), 'AU_RUX'); db.X_AU_RUREF = dseries(ruxh, db.dates(1), 'X_AU_RUREF');
     fprintf('apply_review_rows ROW EU: histories written (au_ru_k %.6f; AU_PV_PID last %.6f, sd %.4f; AU_RUX last %.6f)\n', eu_k, pidh(end), std(pidh(isfinite(pidh))), ruxh(end));
+    % ROW UF: the premium's history is AU_S_GAP + SUM on history (au_frb_on = 1; SUM from uf_t, the same table and transforms as the joint's
+    % line, THIS quarter's states), so AU_S_PREM's law inverts res_AU_S_GAP exactly and AU_S_GAP's line holds; au_sp_rho is ESTIMATED on it (OLS
+    % through the origin: the premium decays to zero on the projection). AU_PDS and AU_FEERW_L are zero on history; X_AU_PDREF is the consumption
+    % target's realised shift (the target less the rest of its equation, from the histories calibrateresiduals reads); X_AU_SPREF is re-written
+    % as the REALISED spread (au_em_s = 0), so AU_SPR stays zero on history.
+    uf_need = [uf_t(:, 1)', {'AU_S_GAP', 'AU_I_US', 'AU_IBAR_US', 'AU_HH_OCOR_L', 'AU_HH_YPOT', 'X_AU_TGXREF', 'AU_TGAIN', 'AU_FEER_L'}];
+    assert(all(ismember(uf_need, db.name)), 'apply_review_rows ROW UF: dbase_updated lacks %s', strjoin(uf_need(~ismember(uf_need, db.name)), ', '));
+    uf_pss = eu_p('au_pi_ss'); assert(isfinite(uf_pss), 'apply_review_rows ROW UF: au_pi_ss is not a numeric assignment');
+    uf_sum = -(db.AU_I_US.data - db.AU_IBAR_US.data);
+    for uf_j = 1:size(uf_t, 1)
+        uf_v = db.(uf_t{uf_j, 1}).data;
+        switch uf_t{uf_j, 2}
+            case 'd100', uf_v = uf_v/100;
+            case 'pim',  uf_v = uf_v - uf_pss;
+            case 'x100', uf_v = 100*uf_v;
+        end
+        uf_sum = uf_sum + uf_t{uf_j, 3}*uf_v;
+    end
+    % GAP FORM (the first pilot of 2026-11-26, UF1, MEASURED: in level form the premium's history had sd 13.0 and ended at -19.9 %, the belief
+    % sum's own launch value offset, and the no-shock path would have swung the exchange rate by 10-15 % as the two decayed at different speeds).
+    % X_AU_FRBREF is the sum's realised value, so the sum term is zero on history and the premium's history is AU_S_GAP itself.
+    db.AU_PV_FRB = dseries(uf_sum, db.dates(1), 'AU_PV_FRB');
+    uf_fx = uf_sum; uf_ff = find(isfinite(uf_fx), 1); assert(~isempty(uf_ff), 'apply_review_rows ROW UF: no finite belief sum on history'); uf_fx(~isfinite(uf_fx)) = uf_fx(uf_ff);   % never evaluated (as ROW EM's NFA gap)
+    db.X_AU_FRBREF = dseries(uf_fx, db.dates(1), 'X_AU_FRBREF');
+    fprintf('apply_review_rows ROW UF: the belief sum on history (AU_PV_FRB = X_AU_FRBREF): %d finite quarters, sd %.3f, last %.3f\n', sum(isfinite(uf_sum)), std(uf_sum(isfinite(uf_sum))), uf_sum(find(isfinite(uf_sum), 1, 'last')));
+    uf_rs = eu_p('au_s_rho'); assert(isfinite(uf_rs) && uf_rs > 0 && uf_rs < 1, 'apply_review_rows ROW UF: au_s_rho (au_fr_rho) is not a numeric assignment in (0, 1)');
+    uf_pr = db.AU_S_GAP.data - uf_rs*[NaN; db.AU_S_GAP.data(1:end-1)]; uf_pr(~isfinite(uf_sum)) = NaN;   % AU_S_GAP = au_fr_rho*AU_S_GAP(-1) - (1-au_fr_rho)*(AU_PV_FRB - X_AU_FRBREF) + AU_S_PREM, the bracket zero on history
+    uf_tt = find(isfinite(uf_pr(2:end)) & isfinite(uf_pr(1:end-1))) + 1; assert(numel(uf_tt) >= 40, 'apply_review_rows ROW UF: fewer than 40 premium pairs on history');
+    uf_xl = uf_pr(uf_tt - 1); uf_yl = uf_pr(uf_tt); uf_rho = (uf_xl'*uf_yl)/(uf_xl'*uf_xl);
+    uf_e = uf_yl - uf_rho*uf_xl; uf_se = sqrt((uf_e'*uf_e)/(numel(uf_e) - 1)/(uf_xl'*uf_xl));
+    assert(uf_rho > 0 && uf_rho < 1, 'apply_review_rows ROW UF: the premium''s AR(1) estimate %.4f is not in (0, 1)', uf_rho);
+    assert(numel(strfind(txt, '__UF_SP_RHO__')) == 1, 'apply_review_rows ROW UF: the au_sp_rho placeholder'); txt = strrep(txt, '__UF_SP_RHO__', sprintf('%.16g', uf_rho));
+    fprintf('apply_review_rows ROW UF: risk premium on history: au_sp_rho %.4f (se %.4f, %d pairs %s-%s), mean %.3f, sd %.3f, last %.3f\n', uf_rho, uf_se, numel(uf_tt), ...
+            char(db.dates(uf_tt(1))), char(db.dates(uf_tt(end))), mean(uf_pr(uf_tt)), std(uf_pr(uf_tt)), uf_pr(uf_tt(end)));
+    db.AU_S_PREM = dseries(uf_pr, db.dates(1), 'AU_S_PREM');
+    uf_tg = regexp(txt, '(?m)^\tAU_HH_OCOR_L =  res_AU_HH_OCOR\+au_consumption_tar_const\+au_hh_ypot\*log\(AU_HH_YPOT\(-1\)\)\+au_c_tg\*\(\(1-au_trx_on\)\*AU_TGAIN\+au_trx_on\*X_AU_TGXREF\)-au_tgm_on\*au_c_tgm\*log\(', 'once');
+    assert(~isempty(uf_tg), 'apply_review_rows ROW UF: the consumption target is not the form the X_AU_PDREF history is computed for');
+    uf_cp = [eu_p('au_consumption_tar_const') eu_p('au_hh_ypot') eu_p('au_c_tg') eu_p('au_trx_on') eu_p('au_tgm_on') eu_p('au_c_tgm')];
+    assert(all(isfinite(uf_cp)) && uf_cp(5)*uf_cp(6) == 0, 'apply_review_rows ROW UF: the target''s parameters are not numeric, or its import-mirror term is live (au_tgm_on*au_c_tgm ~= 0) and the history below omits it');
+    uf_yp = [NaN; log(db.AU_HH_YPOT.data(1:end-1))];
+    uf_xpd = db.AU_HH_OCOR_L.data - (uf_cp(1) + uf_cp(2)*uf_yp + uf_cp(3)*((1 - uf_cp(4))*db.AU_TGAIN.data + uf_cp(4)*db.X_AU_TGXREF.data));
+    uf_xf = find(isfinite(uf_xpd), 1); assert(~isempty(uf_xf), 'apply_review_rows ROW UF: no finite consumption-target shift on history');
+    fprintf('apply_review_rows ROW UF: the consumption target''s realised shift (X_AU_PDREF) on history: %d finite quarters, last %.6f, sd %.4f\n', sum(isfinite(uf_xpd)), uf_xpd(find(isfinite(uf_xpd), 1, 'last')), std(uf_xpd(isfinite(uf_xpd))));
+    uf_xpd(~isfinite(uf_xpd)) = uf_xpd(uf_xf);   % the quarters before the target exists are never evaluated (as ROW EM's NFA gap)
+    db.X_AU_PDREF = dseries(uf_xpd, db.dates(1), 'X_AU_PDREF'); db.AU_PDS = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PDS');
+    uf_fw = db.AU_FEER_L.data; uf_fw(isfinite(uf_fw)) = 0; db.AU_FEERW_L = dseries(uf_fw, db.dates(1), 'AU_FEERW_L');   % zero by its own law, on the FEER's NaN pattern
+    fprintf('apply_review_rows ROW UF: AU_PDS and AU_FEERW_L zero on history; X_AU_SPREF keeps row EU''s shadow spread (the leaky integral reads the rule''s rate)\n');
     db.AU_PCIB_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCDV_L');   % ROW AB: both states are zero on history
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));
 end
+assert(~contains(txt, '__UF_SP_RHO__'), 'apply_review_rows ROW UF: au_sp_rho is estimated in the root block; this call had no root (the joint would carry a placeholder)');
 fid = fopen(modpath, 'w'); assert(fid > 0, 'apply_review_rows: cannot write %s', modpath); fwrite(fid, txt); fclose(fid);
 fprintf('apply_review_rows: %s -- rows 2.1, 1.4, 4.4, GM, GN, GA, AB, EM, 2.3, 2.2 (check), 4.1, BW, TB, KD and CO2, CO7, CO8.E1 applied\n', modpath);
 end

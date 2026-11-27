@@ -1,0 +1,20 @@
+UFL1 LANDING TAIL, TRY 1 -- STOPPED BY HAND at 2026-11-27 07:01:41 during spec 3 of 8 (EXAMPLE_policy_rate_HY), started 05:43:34
+Reason: forward solves ~6x slower than at EUL1 (that spec took 17 min at EUL1: 23:24:10 -> 23:41:26 in EUL1_tail.out).
+Measured from the run's own MATLAB log (  532705 lines,  11M):
+  perfect_foresight_solver calls: 44266; full ramp solves started (rung-50 entry residual 455.153): 10
+  calls whose entry residual <= 1e-9 (already solved, no Newton step): 43048
+  longest runs of consecutive calls at one identical entry residual:
+    run of 549 x 3.63798e-12
+    run of 956 x 3.63798e-12
+    run of 1358 x 3.63798e-12
+    run of 1358 x 3.63798e-12
+    run of 673 x 3.63798e-12
+    run of 702 x 3.63798e-12
+    run of 766 x 3.63798e-12
+    run of 377 x 3.63798e-12
+    run of 432 x 3.63798e-12
+    run of 1226 x 3.63798e-12
+    run of 392 x 3.63798e-12
+Light battery, same model: class-table leg 9580 Dynare calls at EUL1 vs 77142 at UFL1 (ledger/logs/*_classtab.log);
+W1 fixed-point passes (A ramp / B chain): record before row UF 1 / 20; UF11 41 / 41; UFL1 16 / 41 (cap 41), last boundary move B 6.0e-13.
+Raw log kept in the session scratchpad only (not tracked).

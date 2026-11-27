@@ -220,27 +220,20 @@ frep('                Production offsets that with income channels AUSPAC has no
 frep('\n--- §6.4 THE §11.1 RULED PROPERTY ---------------------------------------\n');
 frep('RULED (§1.-56): on a 100bp tightening, the demand COMPONENTS fall and the 10-year\n');
 frep('rate RISES. The depth ranking across regimes was DEMOTED and is not tested.\n');
-frep('R474 (§1.-1206): imports are READ, not walled (the class is split on their sign).\n');
 ixi = find(ismember(exon, [{'res_AU_I_GAP'}, belief_partner('res_AU_I_GAP')]));   % ROW B1b: + the belief partner
 X1  = innov0.data; X1(1, ixi) = X1(1, ixi) + 0.25;
 simI = auspac_simul_bw(init, T, dseries(X1, last+1, exon));
-% ⚖ R474 (register §1.-1206, the principal 2026-11-25: "Do a)"): IMPORTS ARE A READ, NOT PART OF THE WALL. Row EM's spread integral
-% holds the real exchange rate appreciated, and expenditure switching then outweighs the demand fall (imports +0.257 % at Q60 on EML3,
-% -0.948 % at Q10 on ABL1). The class itself is SPLIT on the import sign (class_bands.txt: MARTIN's contribution has imports RISING,
-% DINGO's falling). Consumption, business and dwelling investment and the 10-year rate stay walled.
+% ⚖ R477 (register §1.-1209, 2026-11-26): IMPORTS ARE WALLED AGAIN. R474 (§1.-1206) had made them a read while row EM's spread integral
+% held the real exchange rate appreciated for a decade and imports ROSE (+0.257 % at Q60 on EML3). Row EU (§1.-1208) removed that tail
+% and imports fall (-0.44 % on EUL1), so the exclusion is withdrawn: the import rise was the wall doing its job.
 comp = {'AU_HH_COR', 'consumption'; 'AU_IB_NM', 'business investment'; ...
         'AU_IH', 'dwelling investment'; 'AU_M', 'imports'};
-walled = [true; true; true; false];   % R474: imports printed, not walled
 ok11 = true;
 for j = 1:size(comp,1)
     x = 100*(log(simI{comp{j,1}}(rs).data) - log(sim0{comp{j,1}}(rs).data));
     [~, q] = max(abs(x));
-    if walled(j)
-        frep('  %-22s peak %+10.6f %% @Q%-3d falls : %s\n', comp{j,2}, x(q), q, string(x(q) < 0));
-        if ~(x(q) < 0), ok11 = false; end
-    else
-        frep('  %-22s peak %+10.6f %% @Q%-3d falls : %s  (READ, not walled: R474, the class is split on its sign)\n', comp{j,2}, x(q), q, string(x(q) < 0));
-    end
+    frep('  %-22s peak %+10.6f %% @Q%-3d falls : %s\n', comp{j,2}, x(q), q, string(x(q) < 0));
+    if ~(x(q) < 0), ok11 = false; end
 end
 i10 = simI.AU_I10Y_GAP(rs).data - sim0.AU_I10Y_GAP(rs).data;
 [~, q10] = max(abs(i10));

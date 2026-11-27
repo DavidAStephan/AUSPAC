@@ -410,9 +410,26 @@ end
 q1pi   =  prm('au_s_pi')*q1of(dg('AU_PI_GAP'));
 q1pius = -prm('au_s_pi')*q1of(dg('AU_PI_US_GAP'));
 q1tot  = -prm('au_s_tot')*(q1of(dg('AU_PCOM_L')) - q1of(dg('AU_PCOM_BAR')));
-q1res  = irf.S(1) - (q1uip + q1pi + q1pius + q1tot);
+q1ru   = 0;   % ROW EU (register §1.-1208): the real-rate UIP increment; its reference is exogenous and common to both runs
+if any(strcmp(M_.endo_names, 'AU_RUX')), q1ru = -prm('au_ru_on')*100*q1of(dg('AU_RUX')); end
+% ROW UF (register §1.-1210): row EU's law is the (1-au_frb_on) branch, so its terms above are weighted by it; the FR-BDF branch adds the
+% discounted sum's term (its lag term is 0 at Q1, as above) and the premium (0 unless res_AU_S_GAP is shocked). Without the row: weight 1, no terms.
+q1w = 1; q1frb = 0; q1prem = 0;
+if any(strcmp(M_.endo_names, 'AU_PV_FRB'))
+    q1w    = 1 - prm('au_frb_on');
+    q1frb  = -prm('au_frb_on')*(1 - prm('au_fr_rho'))*prm('au_frs_on')*q1of(dg('AU_PV_FRB'));
+    q1prem = q1of(dg('AU_S_PREM'));
+end
+q1uip = q1w*q1uip; q1pi = q1w*q1pi; q1pius = q1w*q1pius; q1tot = q1w*q1tot; q1ru = q1w*q1ru;
+q1res  = irf.S(1) - (q1uip + q1pi + q1pius + q1tot + q1ru + q1frb + q1prem);
 frep('FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = %+.9e\n', irf.S(1));
+if any(strcmp(M_.endo_names, 'AU_PV_FRB'))
+    frep('   ROW UF: row EU''s terms below are weighted by (1-au_frb_on) = %g\n', q1w);
+    frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_frb_on*(1-au_fr_rho)*PV_FRB', q1frb, 100*q1frb/irf.S(1));
+    frep('   %-30s = %+.9e  (%8.4f %%)\n', 'AU_S_PREM', q1prem, 100*q1prem/irf.S(1));
+end
 frep('   %-30s = %+.9e  (%8.4f %% of irf.S(1)) ; au_s_uip = %.10f\n', q1lab, q1uip, 100*q1uip/irf.S(1), prm('au_s_uip'));
+frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_ru_on*100*(AU_RUX-ref)', q1ru, 100*q1ru/irf.S(1));
 frep('   %-30s = %+.9e  (%8.4f %%)\n', '+au_s_pi*AU_PI_GAP', q1pi, 100*q1pi/irf.S(1));
 frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_s_pi*AU_PI_US_GAP', q1pius, 100*q1pius/irf.S(1));
 frep('   %-30s = %+.9e  (%8.4f %%)\n', '-au_s_tot*(PCOM_L-PCOM_BAR)', q1tot, 100*q1tot/irf.S(1));

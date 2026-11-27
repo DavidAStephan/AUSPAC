@@ -1062,7 +1062,8 @@ if ~isempty(jsn)
     fprintf('auspac_baseline ROW IOC2: AU_SDN_S from %s (launch %.5f)\n', srcS, sl);
 end
 
-jfq = find(strcmp(exon, 'X_AU_QMREF'), 1); if ~isempty(jfq), X0(:, jfq) = X0(:, strcmp(exon, 'AU_QM_TREND')); fprintf('auspac_baseline ROW FQ: X_AU_QMREF = the mining trend''s own projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jfq), T, X0(T, jfq)); end   % ROW FQ (audit 2 C1): before innov0, so the reference pass reads it
+jfq = find(strcmp(exon, 'X_AU_QMREF'), 1); if ~isempty(jfq), X0(:, jfq) = X0(:, strcmp(exon, 'AU_QM_TREND')); fprintf('auspac_baseline ROW FQ: X_AU_QMREF = the mining trend''s own projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jfq), T, X0(T, jfq)); end
+jpd = find(strcmp(exon, 'X_AU_PDREF'), 1); if ~isempty(jpd), X0(:, jpd) = X0(:, strcmp(exon, 'res_AU_HH_OCOR')); fprintf('auspac_baseline ROW UF: X_AU_PDREF = the consumption target''s own residual projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jpd), T, X0(T, jpd)); end   % ROW UF (register §1.-1210): AU_PDS is the target's shift net of its no-shock path, so the reference is the residual's own projection (as ROW FQ); an exercise perturbs res_AU_HH_OCOR, never this column   % ROW FQ (audit 2 C1): before innov0, so the reference pass reads it
 innov0 = dseries(X0, last+1, exon);
 
 init = dbase_mod(firstobservedperiod(dbase_mod):last);
@@ -1102,6 +1103,7 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     gnm = {}; if ~isempty(jrp), gnm{end+1} = 'au_tgm_on'; end; if ~isempty(jgm), gnm{end+1} = 'au_gm_on'; end; if ~isempty(jgn), gnm{end+1} = 'au_gn_on'; end; if ~isempty(jga), gnm{end+1} = 'au_ga_on'; end; if ~isempty(jpl), gnm{end+1} = 'au_dwei_on'; end; if ~isempty(jyh), gnm{end+1} = 'au_cty_on'; gnm{end+1} = 'au_ctw_on'; end
     jbw = find(strcmp(exon, 'X_AU_PBWREF'), 1); if ~isempty(jbw), X0(:, jbw) = X0(:, strcmp(exon, 'AU_PBULK_W')); end   % REVIEW ROW BW (register 1.-1173): the reference is the bulk wedge's own projection, so its deviation is zero on the no-shock path
     jtb = find(strcmp(exon, 'X_AU_TBNREF'), 1); if ~isempty(jtb), gnm{end+1} = 'au_tbn_on'; end; assert(isempty(jse) == isempty(jnr), 'auspac_baseline ROW EM: one reference without the other'); if ~isempty(jse), gnm{end+1} = 'au_em_on'; gnm{end+1} = 'au_nfw_on'; end; jru = find(strcmp(exon, 'X_AU_RUREF'), 1); if ~isempty(jru), gnm{end+1} = 'au_ru_on'; end   % REVIEW ROW TB (register 1.-1173): off on the reference pass
+    jfr = find(strcmp(exon, 'X_AU_FRBREF'), 1); if ~isempty(jfr), gnm{end+1} = 'au_frs_on'; end   % ROW UF (register §1.-1210): the FR-BDF sum off on the reference pass
     jow = find(strcmp(exon, 'X_AU_OWNREF'), 1); if ~isempty(jow), gnm{end+1} = 'au_own_on'; end   % ROW CO8.E1: off on the reference pass
     if ~isempty(jpw), gnm{end+1} = 'au_cei_on'; end   % REVIEW ROW 4.1: the consumption target's expected-inflation deflator, off on the reference pass
     jkd = find(strcmp(exon, 'X_AU_KDREF'), 1); if ~isempty(jkd), gnm{end+1} = 'au_kd_on'; end   % REVIEW ROW KD: the capital-deepening term is off on the reference pass
@@ -1165,6 +1167,10 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
             end
             nfq = sref.AU_NFA_BAR.data - sref.AU_NFA_GDP.data; X0(:, jnr) = nfq(ilast + (0:T-1));
             fprintf('auspac_baseline ROW EM: X_AU_SPREF and X_AU_NFREF filled from the all-terms-off no-shock path (Q1 %.6f / %.4f, Q%d %.6f / %.4f)\n', X0(1, jse), X0(1, jnr), T, X0(T, jse), X0(T, jnr));
+            if ~isempty(jfr)   % ROW UF (register §1.-1210): the FR-BDF belief sum of quarter t on the all-terms-off no-shock path, so the sum term is zero on that path
+                frs = sref.AU_PV_FRB.data; X0(:, jfr) = frs(ilast + (1:T));
+                fprintf('auspac_baseline ROW UF: X_AU_FRBREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jfr), T, X0(T, jfr));
+            end
         end
         if ~isempty(jtb)   % REVIEW ROW TB (register 1.-1173): the nominal trade balance less the target-distance object, the same quarter
             tq = sref.AU_TBN_GDP.data - sref.AU_TB_GAP.data; X0(:, jtb) = tq(ilast + (1:T));

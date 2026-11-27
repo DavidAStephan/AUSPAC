@@ -229,7 +229,11 @@ end
 % geometric extrapolation and row 10.1's 2T seed exploded (AU_HH_COR 3e7). No lead => untouched (R0 literals, fin-OFF builds).
 if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
     uip0 = isfield(opt, 'uip_pin0') && ~isempty(opt.uip_pin0) && opt.uip_pin0;   % R365: the PLANTED control keeps the record's 0 pin
-    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & ~(strcmp(M_.endo_names(:), 'AU_PV_I_UIP') & ~uip0) & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead; ROW RV1.3: the UIP PV has its own fixed point below
+    % ROW UF (register §1.-1210): the expected real-spread sum AU_PV_FRB (the forward exchange-rate expectation; AU_PV_I_UIP is at zero weight)
+    % takes its OWN fixed point, the flat terminal of ROW CO-W1 below (a discounted sum of a settled flow d is d/(1-beta), so y(T+1) = y(T)),
+    % as ROW RV1.3 gave the UIP PV. MEASURED NEED (chain UF9): with the 0 pin the W3e horizon witness moved 3.95e-4 against a bar of 8.9e-5. And
+    % W3E-R's planted 0-pin control (opt.uip_pin0, R365) covers it too: the control plants on the sum that carries the expectation.
+    ipvf = find(startsWith(M_.endo_names(:), 'AU_PV_') & ~strcmp(M_.endo_names(:), 'AU_PV_U') & ~((strcmp(M_.endo_names(:), 'AU_PV_I_UIP') | strcmp(M_.endo_names(:), 'AU_PV_FRB')) & ~uip0) & M_.lead_lag_incidence(end, :)' > 0);   % last ROW = the lead; ROW RV1.3: the UIP PV has its own fixed point below
     oo.endo_simul(ipvf, end) = 0;
 end
 ilaux = []; ilsrc = [];                            % ROW 7.5(i): lead auxiliaries and their resolved roots ('fp' only)
@@ -338,6 +342,21 @@ if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && ~(isfield(opt, 'uip
     if ~isempty(iuT), iuD = [find(strcmp(M_.endo_names, 'AU_I_GAP'), 1), find(strcmp(M_.endo_names, 'AU_I_US'), 1), find(strcmp(M_.endo_names, 'AU_IBAR_US'), 1)];
         assert(numel(iuD) == 3, 'pf_solve_auspac ROW RV1.3: AU_I_GAP / AU_I_US / AU_IBAR_US not all endogenous'); end
 end
+% ROW UF (register §1.-1210): the expected real-spread sum AU_PV_FRB's OWN fixed point in CLOSED FORM, as RV1.3: for a settled flow
+% f = (AU_I_GAP - (AU_I_US - AU_IBAR_US)) - (AU_PI_GAP_TAR(+1) - AU_PI_US_GAP(+1)) - X_AU_FRBREF, AU_PV_FRB(T+1) = f(T)/(1 - beta_uip), beta_uip
+% the discount build_joint_mce writes into the recursion (auspac/ported/model_object.json). MEASURED NEED (chain UF10): the generic flat
+% terminal contracts only at beta a pass and hit the 41-pass cap (W1 failed, A-vs-B 6.3e-5). opt.uip_pin0 (W3E-R's planted control, R365)
+% restores the 0 pin for it as for the UIP PV.
+ifT = []; ifD = []; ifX = []; ifB = NaN;
+if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && ~(isfield(opt, 'uip_pin0') && ~isempty(opt.uip_pin0) && opt.uip_pin0)
+    ifT = find(strcmp(M_.endo_names(:), 'AU_PV_FRB') & M_.lead_lag_incidence(end, :)' > 0);
+    if ~isempty(ifT)
+        ifD = [find(strcmp(M_.endo_names, 'AU_I_GAP'), 1), find(strcmp(M_.endo_names, 'AU_I_US'), 1), find(strcmp(M_.endo_names, 'AU_IBAR_US'), 1), ...
+               find(strcmp(M_.endo_names, 'AU_PI_GAP_TAR'), 1), find(strcmp(M_.endo_names, 'AU_PI_US_GAP'), 1)];
+        ifX = find(strcmp(M_.exo_names, 'X_AU_FRBREF'), 1); ifB = frb_beta();
+        assert(numel(ifD) == 5 && numel(ifX) == 1 && ifB > 0 && ifB < 1, 'pf_solve_auspac ROW UF: the sum''s flow variables, X_AU_FRBREF or beta_uip');
+    end
+end
 if M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence) && any(strcmp(M_.exo_names, 'X_AU_UREF'))
     ipuT = find(strcmp(M_.endo_names(:), 'AU_PV_U') & M_.lead_lag_incidence(end, :)' > 0);
     if ~isempty(ipuT), ipuU = find(strcmp(M_.endo_names, 'AU_U_GAP'), 1); ipuA = find(strcmp(M_.endo_names, 'AU_PV_ANCHOR_U'), 1);
@@ -357,16 +376,26 @@ iflat = [];
 ltco = 'fp'; if isfield(opt, 'leadterm') && ~isempty(opt.leadterm), ltco = opt.leadterm; end
 if strcmp(ltco, 'fp') && M_.maximum_lead > 0 && ~isempty(M_.lead_lag_incidence)
     ilead = find(M_.lead_lag_incidence(end, :)' > 0);
-    itreated = [a.ipe(:); iyhT(:); iuT(:); ipuT(:); ilaux(:); ilroot(:)];
+    itreated = [a.ipe(:); iyhT(:); iuT(:); ifT(:); ipuT(:); ilaux(:); ilroot(:)];   % ROW UF: + ifT
     if exist('ipvf', 'var'), itreated = [itreated; ipvf(:)]; end
     iflat = setdiff(ilead, itreated);
 end
 nnewt = 0; nr1 = 0; r1last = ~strcmp(getenv('PF_R1_LAST'), '0');   % FB.5 LANDED ON (harness: path within 2.9e-11 abs / 1.2e-15 rel of the every-pass R1, R1 steps 15 -> 5); PF_R1_LAST=0 restores every-pass R1   % ROW FB.4/FB.5 (register 1.-617): every Newton step counted; FB.5 switch
 % ROW RV1.3 (R365): the UIP PV joins the fixed point (iuT). [apply_RV2A.py's form put this comment on the line below, commenting out pu_tau0/pu_g0]
-ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT) || ~isempty(iflat); pu_tau0 = NaN; fpmv = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
+ntermfp = 0; hasfp = ~isempty(iyhT) || ~isempty(ilaux) || ~isempty(ipuT) || ~isempty(iuT) || ~isempty(ifT) || ~isempty(iflat); pu_tau0 = NaN; fpmv = NaN; pu_g0 = NaN;   % ROW 7.5(i): the lead auxiliaries join the 10.0b fixed point
+% ROW UF COST (register §1.-1210; research/model_build/programmes/exchange_rate_closure_2026-11-24/evidence/UF_fp_probe.log): AU_PV_FRB's closed form
+% reads the inflation terminal (the T+1 columns of the flat set), so it is assigned AFTER that set, from this pass's values, and its move is judged
+% in FLOW units (frb_move). MEASURED NEED: assigned first, it carried the flat set's previous-pass move x 1/(1 - beta) = 12.5 one pass late, and every
+% R1 step's round-off x 12.5 too, so the 1e-14 test was met only by chance (a floor of 1e-14..3e-13; a burst at the converged path spun 1-41
+% passes): the UFL1 class table made 77142 Dynare calls against EUL1's 9580, and the HY scenario passed 4x EUL1's 17 minutes before it was stopped
+% (evidence/UFL1_tail_try1_stopped.txt). Neither moves the fixed point. PF_FRB_PLAIN=1 restores the UFL1 record's order and measure byte for byte.
+% A SECANT on the scalar (AU_PV_U's device below) was measured first and did not help (direct 45 s against 17 s, ramp 518 s against 514 s).
+fptr = zeros(0, 5); frbnew = ~strcmp(getenv('PF_FRB_PLAIN'), '1');   % ROW UF: the per-pass boundary trace (d.fptr); the order and measure above
 for kfp = 1:(1 + 40*hasfp)
+nr1p = nr1;
 if ~isempty(iyhT), oo.endo_simul(iyhT, end) = oo.endo_simul(iyhD, end-1); end
 if ~isempty(iuT), oo.endo_simul(iuT, end) = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); end   % ROW RV1.3
+if ~isempty(ifT) && ~frbnew, oo.endo_simul(ifT, end) = frb_fp(oo, ifD, ifX, ifB); end   % ROW UF, PF_FRB_PLAIN=1: the UFL1 record's place
 if ~isempty(ipuT)
     % the map tau -> g(tau) (terminal in -> own fixed point out) contracts only at ~beta_w, so plain iteration stalls (measured: W1 1.6e-4 at
     % the 20-pass cap). SECANT on the scalar boundary once two points exist; plain substitution on the first pass.
@@ -385,6 +414,7 @@ if ~isempty(ilaux)
     oo.endo_simul(ilaux, end)  = oo.endo_simul(ilsrc, end-1);           % each lead aux carries y_root(T+1+h) = y_root(T)
 end
 if ~isempty(iflat), oo.endo_simul(iflat, end) = oo.endo_simul(iflat, end-1); end   % ROW CO-W1: y(T+1) = SOLVED y(T), every untreated lead
+if ~isempty(ifT) && frbnew, oo.endo_simul(ifT, end) = frb_fp(oo, ifD, ifX, ifB); end    % ROW UF COST: after the flat set, from this pass's inflation terminal
 oo = perfect_foresight_solver(M_, options_, oo);
 if isfield(oo.deterministic_simulation, 'iterations'), nnewt = nnewt + oo.deterministic_simulation.iterations; end   % ROW FB.4/FB.5 (register 1.-617)
 
@@ -424,7 +454,7 @@ if ~hasfp || ~polish, break; end   % ⛔ NEGATIVE CONTROLS (opt.maxit, no opt.po
 % the boundary moved, so the LAST-PERIOD PV equation can sit below Dynare's absolute stopping rule yet above the relative wall (its scale
 % is ~5e-2): one explicit Newton step on the stacked system after the terminal update, the R1 device, for every non-control solve.
 % ROW FB.4/FB.5 (register 1.-617) FB.5: with PF_R1_LAST=1 the R1 step is skipped on a pass whose boundary is still moving (it is discarded by the next pass).
-fb5_skip = r1last && kfp < (1 + 40*hasfp) && fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA, iuT, iuD, iflat) > 1e-14;   % ROW CO-W1: + iuT, iflat
+fb5_skip = r1last && kfp < (1 + 40*hasfp) && fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA, iuT, iuD, iflat, ifT, ifD, ifX, ifB, frbnew) > 1e-14;   % ROW CO-W1: + iuT, iflat; ROW UF: + ifT (ROW UF COST: + frbnew)
 if ~fb5_skip && all(isfinite(oo.endo_simul(:)))
     yyp = oo.endo_simul(:, a.mlP+(1:Tn));
     [resp, Jp] = perfect_foresight_problem(yyp(:), oo.endo_simul(:, a.mlP), oo.endo_simul(:, a.mlP+Tn+1), ...
@@ -442,11 +472,15 @@ if ~isempty(ilaux)
 end
 if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, ipuX))/100 - oo.endo_simul(ipuA, end-1); fpmv = max(fpmv, abs(pt - oo.endo_simul(ipuT, end))/max(1, abs(pt))); end
 if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end   % ROW RV1.3
-if ~isempty(iflat), fpmv = max([fpmv; abs(oo.endo_simul(iflat, end-1) - oo.endo_simul(iflat, end)) ./ max(1, abs(oo.endo_simul(iflat, end-1)))]); end   % ROW CO-W1
+mvr = fpmv; mvf = 0; mvl = 0;                                           % ROW UF: the trace's parts (every other terminal, the sum's closed form, the flat set)
+if ~isempty(ifT), mvf = frb_move(oo, ifT, ifD, ifX, ifB, frbnew); fpmv = max(fpmv, mvf); end   % ROW UF (ROW UF COST: in flow units)
+if ~isempty(iflat), mvl = max(abs(oo.endo_simul(iflat, end-1) - oo.endo_simul(iflat, end)) ./ max(1, abs(oo.endo_simul(iflat, end-1)))); fpmv = max(fpmv, mvl); end   % ROW CO-W1
+fptr(end+1, :) = [kfp, mvr, mvf, mvl, nr1 - nr1p];                     %#ok<AGROW> ROW UF: one row a pass, R1 taken (1) or not (0)
 if fpmv <= 1e-14, break; end
 end
 d  = pf_resid_auspac(oo, Tn, a);
 d.termfp = ntermfp;
+d.fptr   = fptr;                                                        % ROW UF: [pass, other terminals' move, AU_PV_FRB's move, flat set's move, R1 taken]
 d.newton = nnewt; d.r1 = nr1;   % ROW FB.4/FB.5 (register 1.-617): every Newton step this call took; R1 steps alone
 d.nleadfp = numel(ilaux);                                               % ROW 7.5(i): lead auxiliaries on the fixed-point terminal (0 = no-op)
 d.nflatfp = numel(iflat);                                              % ROW CO-W1: variables on the generic flat terminal (0 = none)
@@ -462,7 +496,7 @@ if isfield(oo.deterministic_simulation, 'iterations')
 end
 end
 
-function fpmv = fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA, iuT, iuD, iflat)
+function fpmv = fb5_move(oo, iyhT, iyhD, ilaux, ilsrc, ipuT, ipuL, ipuU, ipuX, ipuA, iuT, iuD, iflat, ifT, ifD, ifX, ifB, frbnew)
 % ROW FB.4/FB.5 (register 1.-617): the worst terminal boundary move, VERBATIM from the loop body (so PF_R1_LAST can read it before R1).
 fpmv = 0;
 if ~isempty(iyhT), fpmv = abs(oo.endo_simul(iyhD, end-1) - oo.endo_simul(iyhT, end)) / max(1, abs(oo.endo_simul(iyhD, end-1))); end
@@ -473,5 +507,35 @@ if ~isempty(ipuT), pt = ipuL*(oo.endo_simul(ipuU, end-1) - oo.exo_simul(end-1, i
 % ROW CO-W1: the UIP terminal (ROW RV1.3) was in the loop's measure but not here, so a pass on which ONLY it moved took an R1 step the
 % next pass discards (cost, never correctness: the loop's own fpmv carried it). Now verbatim again, with the generic flat set.
 if ~isempty(iuT), pu3 = oo.endo_simul(iuD(1), end-1) - (oo.endo_simul(iuD(2), end-1) - oo.endo_simul(iuD(3), end-1)); fpmv = max(fpmv, abs(pu3 - oo.endo_simul(iuT, end))/max(1, abs(pu3))); end
+if ~isempty(ifT), fpmv = max(fpmv, frb_move(oo, ifT, ifD, ifX, ifB, frbnew)); end   % ROW UF, verbatim with the loop
 if ~isempty(iflat), fpmv = max([fpmv; abs(oo.endo_simul(iflat, end-1) - oo.endo_simul(iflat, end)) ./ max(1, abs(oo.endo_simul(iflat, end-1)))]); end
+end
+
+function fp = frb_fp(oo, ifD, ifX, ifB)
+% ROW UF: AU_PV_FRB's closed-form fixed point from the SOLVED path at T: the flow at T (inflation at T+1, the terminal column) over 1 - beta
+f = oo.endo_simul(ifD(1), end-1) - (oo.endo_simul(ifD(2), end-1) - oo.endo_simul(ifD(3), end-1)) - (oo.endo_simul(ifD(4), end) - oo.endo_simul(ifD(5), end)) ...
+    - oo.exo_simul(end-1, ifX);
+fp = f/(1 - ifB);
+end
+
+function mv = frb_move(oo, ifT, ifD, ifX, ifB, flowu)
+% ROW UF COST: AU_PV_FRB's boundary move. flowu (the default): in FLOW units, (1 - beta) x the move over max(1, |flow|) -- the closed form is the
+% flow over (1 - beta), so the plain measure carried the flow's round-off x 12.5; in flow units the test is the RV1.3 UIP terminal's own (that
+% terminal IS its flow). ~flowu (PF_FRB_PLAIN=1): the UFL1 record's measure.
+pf3 = frb_fp(oo, ifD, ifX, ifB);
+if flowu
+    mv = (1 - ifB)*abs(pf3 - oo.endo_simul(ifT, end))/max(1, (1 - ifB)*abs(pf3));
+else
+    mv = abs(pf3 - oo.endo_simul(ifT, end))/max(1, abs(pf3));
+end
+end
+
+function b = frb_beta()
+% ROW UF: beta_uip, the discount of build_joint_mce's AU_PV_FRB recursion, read once from the same source (auspac/ported/model_object.json)
+persistent bb
+if isempty(bb)
+    PJ = jsondecode(fileread(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'ported', 'model_object.json')));
+    bb = PJ.param(find(strcmp({PJ.param.name}, 'beta_uip'), 1)).value;
+end
+b = bb;
 end

@@ -37,7 +37,7 @@ in2 = find(strcmp(M_.param_names, 'au_nlive'), 1); n20 = NaN; if ~isempty(in2), 
 % ROW EM (register §1.-1206): the exchange-rate integral and the NFA-wealth term are OFF on this path too. Its gap-form references come from
 % the R0 pass, so on a forward path they integrate the regime gap without bound (EML1: this reference reached AU_U_GAP -6.12 pp at Q400).
 % With them off it is the EM-off path pf_emref_attach makes exact for the EM-on model.
-iem = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on'})); em0 = M_.params(iem); M_.params(iem) = 0;
+iem = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on', 'au_frs_on'})); em0 = M_.params(iem); M_.params(iem) = 0;
 restorer = onCleanup(@() pf_uref_restore(ip, p0, in2, n20, iem, em0));
 % ⭐⭐⭐ ROW N2.2e (2026-09-19, register §1.-479/§1.-480): DECOUPLE THE REFERENCE'S HORIZON FROM THE SOLVE'S.
 % MEASURED DEFECT: this reference is solved at N = size(a.Xbase,1) -- the SAME horizon as the main solve -- with

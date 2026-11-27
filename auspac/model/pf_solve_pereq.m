@@ -85,6 +85,7 @@ oo = []; d = struct('ok', false, 'relres', NaN, 'absres', NaN);
 prev_rel = Inf;
 nfloor = 0;   % ROW 10.2r: consecutive bursts at the floor
 itsum = 0; r1sum = 0;   % ROW FB.4/FB.5 (register 1.-617): the TRUE cumulative Newton count
+tfb = zeros(1, 0);      % ROW UF: the terminal fixed-point passes of every burst (the cost the 41-pass cap hides)
 for k = 1:outer_max
     if ~isempty(guess), o.guess = guess; end
     [oo, d] = pf_solve_auspac(Tn, a, o);
@@ -97,6 +98,7 @@ for k = 1:outer_max
     % ROW FB.4/FB.5 (register 1.-617) FB.4: k*inner under-reported (a burst also takes the R1 and polish steps; measured 2 per burst at inner = 1).
     itsum = itsum + d.newton; r1sum = r1sum + d.r1;
     d.iter       = itsum;  d.r1_total = r1sum;
+    tfb(end+1) = d.termfp; d.termfp_bursts = tfb;  %#ok<AGROW>
     if ~isfinite(d.relres)
         d.pereq_mode = 'DIVERGED'; d.outer = k; d.hist = hist; d.pereq = target; return
     end

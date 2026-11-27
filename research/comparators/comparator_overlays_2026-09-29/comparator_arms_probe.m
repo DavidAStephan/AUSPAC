@@ -97,6 +97,20 @@ if any(strcmp(M_.param_names, 'au_s_mom'))
     end
     SFIX = [SFIX, {'au_s_mom', 0}];
 end
+% ROW UF (register §1.-1210): the exogenising variants zeroed only row EU's law, which is the (1-au_frb_on) branch of AU_S_GAP since row UF
+% (au_frb_on 1), so the FR-BDF branch (au_fr_rho*S(-1), the discounted sum AU_PV_FRB) and the AR(1) premium stayed LIVE in every fxfix arm and
+% the '_neer' pins diverged (glance R0, 2026-11-27: period 134). They are zeroed with the rest, so AU_S_GAP = AU_S_PREM = res_AU_S_GAP again.
+% Row EU's real-rate increment au_ru_on*(AU_RUX-X_AU_RUREF) was missed the same way (EUL1's fxfix arms carried it); it is zeroed too.
+% A model without these names is untouched.
+ufx = {};
+if any(strcmp(M_.param_names, 'au_ru_on')), ufx = [ufx, {'au_ru_on', 0}]; end
+if any(strcmp(M_.param_names, 'au_frb_on')), ufx = [ufx, {'au_fr_rho', 0, 'au_frs_on', 0, 'au_sp_rho', 0}]; end
+if ~isempty(ufx)
+    for fv = VN'
+        kv = VARIANTS.(fv{1}); if any(strcmp(kv(1:2:end), 'au_s_rho')), VARIANTS.(fv{1}) = [kv, ufx]; end
+    end
+    SFIX = [SFIX, ufx];
+end
 [initB, innov0B, exonB, lastB, bdescB] = auspac_baseline(T);
 sim0B = auspac_simul_bw(initB, T, innov0B, [2 9 0]);   % ROW SB (programme A3, R449): the production wrapper, block-recursive fallback first
 rs0 = (lastB+1):(lastB+T);
@@ -108,8 +122,10 @@ sh.IBNM = sim0B.AU_IB_NM(L).data / sim0B.AU_YER(L).data;
 sh.XNR = sim0B.AU_X_NR(L).data / sim0B.AU_YER(L).data;
 sh.IH = sim0B.AU_IH(L).data / sim0B.AU_YER(L).data;   % Programme BC (BC0.3, §1.-1087): the dwelling arm's first-pass size
 frep('baseline res_carry %s; launch shares G %.4f C %.4f IB_NM %.4f X_NR %.4f\n', bdescB.res_carry, sh.G, sh.C, sh.IBNM, sh.XNR);
-rho_s = pval('au_s_rho'); rho_tp = pval('au_rho_tp'); ecm_g = pval('au_ecm_pac_g'); L1_g = pval('au_g_pac_L1');
-frep('params read: au_s_rho %.4f au_rho_tp %.4f au_ecm_pac_g %.4f au_g_pac_L1 %.4f\n\n', rho_s, rho_tp, ecm_g, L1_g);
+rho_s = [pval('au_s_rho'), 0];   % ROW UF (register §1.-1210): the live law's two AR roots; under row UF the law's partial adjustment and the premium's
+if any(strcmp(M_.param_names, 'au_frb_on')) && pval('au_frb_on') == 1, rho_s = [pval('au_fr_rho'), pval('au_sp_rho')]; end
+rho_tp = pval('au_rho_tp'); ecm_g = pval('au_ecm_pac_g'); L1_g = pval('au_g_pac_L1');
+frep('params read: exchange-rate roots %.4f %.4f au_rho_tp %.4f au_ecm_pac_g %.4f au_g_pac_L1 %.4f\n\n', rho_s(1), rho_s(2), rho_tp, ecm_g, L1_g);
 
 % IR5.1 (C8, R169): the belief rate's own AR coefficient, read from the joint model's text (self-asserting, never typed here)
 tok = regexp(fileread('consumption_joint.mod'), 'AU_BS_I_GAP\s*=\s*AU_BS_I_GAP\(-1\)\*([0-9.]+)', 'tokens', 'once');
@@ -471,7 +487,7 @@ sust = ones(T,1); sust20 = [zeros(19,1); ones(T-19,1)];
 q16 = [ones(16,1); zeros(T-16,1)]; q8then09 = [ones(8,1); 0.9.^((1:T-8)')];
 ar09 = 0.9.^(t-1);
 % open-loop residual paths for the auspac's own laws (feedback legs stay live unless the variant zeroes them):
-olS  = @(p) p - rho_s*[0; p(1:end-1)];                   % AU_S_GAP = rho_s*S(-1) + ... + res
+olS  = @(p) p - sum(rho_s)*[0; p(1:end-1)] + prod(rho_s)*[0; 0; p(1:end-2)];   % AU_S_GAP's two roots (ROW UF: law and premium; row EU: au_s_rho, 0)
 olTP = @(p) p - rho_tp*[0; p(1:end-1)];                  % AU_TP_GAP = rho_tp*TP(-1) + ... + res
 olRW = @(p) p - [0; p(1:end-1)];                         % random-walk level: res = dp
 olG  = @(p) ol_g(p, ecm_g, L1_g);                         % AU_G ECM: res = e + ecm*p(-1) - L1*e(-1), e = dp
@@ -678,6 +694,14 @@ if A.neer
     rho = M_.params(strcmp(M_.param_names, 'au_s_rho')); if isempty(rho), rho = 0; end
     mom = M_.params(strcmp(M_.param_names, 'au_s_mom')); if isempty(mom), mom = 0; end   % ROW RX1: the gap law's momentum leg (AR(2) in the gap)
     u(:, 1) = u(:, 1) - (rho + mom) * [0; u(1:end-1, 1)] + mom * [0; 0; u(1:end-2, 1)];
+    % ROW UF (register §1.-1210): with au_frb_on 1 the residual reaches the gap through the premium's AR(1) and the law's partial adjustment, so
+    % the filter is (1-au_fr_rho*L)(1-au_sp_rho*L) instead (identity under the exogenising variants, which zero both); row EU's is untouched.
+    frb = M_.params(strcmp(M_.param_names, 'au_frb_on'));
+    if ~isempty(frb) && frb == 1
+        u(:, 1) = neer_update(s1, s0, rs, A.neer_target, step);
+        r1 = M_.params(strcmp(M_.param_names, 'au_fr_rho')); r2 = M_.params(strcmp(M_.param_names, 'au_sp_rho'));
+        u(:, 1) = u(:, 1) - (r1 + r2) * [0; u(1:end-1, 1)] + r1*r2 * [0; 0; u(1:end-2, 1)];
+    end
     if isfinite(A.neer_win), u(A.neer_win+1:end, 1) = 0; end   % IR1.1: no pin after the window; the '_neer' arms (Inf) update all T as at L169A
 end
 if A.gpin

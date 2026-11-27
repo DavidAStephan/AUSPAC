@@ -185,7 +185,7 @@ if cacheOn
     fprintf('pf_exhibit_setup: CACHE MISS %s (T=%d) -- computing step 5\n', ckey(1:16), T);
 end
 if emOn   % ROW EM: step 5 with the EM gates OFF, restored on every exit path
-    iem = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on'})); em0 = M_.params(iem); M_.params(iem) = 0;
+    iem = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on', 'au_frs_on'})); em0 = M_.params(iem); M_.params(iem) = 0;
     emC = onCleanup(@() pes_em_restore(iem, em0));
     fprintf('pf_exhibit_setup ROW EM: step 5 solved with au_em_on = au_nfw_on = 0 (the forward reference path)\n');
 end

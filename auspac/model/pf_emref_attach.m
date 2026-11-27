@@ -21,7 +21,7 @@ if numel(jx) < 2, return; end
 % value does not depend on the two columns)
 if any(strcmp(M_.exo_names, 'X_AU_UREF')) && (~isfield(a, 'uref') || isempty(a.uref)), a.uref = pf_uref_auspac(a); end
 if nargin < 4 || isempty(Y)
-    ige = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on'}));
+    ige = find(ismember(M_.param_names, {'au_em_on', 'au_nfw_on', 'au_ru_on', 'au_frs_on'}));   % ROW UF: the FR-BDF sum's gate too
     assert(numel(ige) >= 2, 'pf_emref_attach: au_em_on / au_nfw_on not both in the compiled model');   % ROW EU: au_ru_on too, when the row is built
     ge0 = M_.params(ige); M_.params(ige) = 0; restorer = onCleanup(@() emref_restore(ige, ge0));
     [oo, d] = pf_solve_ramp(Tn, a, opt);
@@ -55,6 +55,20 @@ if ~isempty(jru)
         X = a.(fld{1}); n = size(X, 1); m = min(n, Tn); X(1:m, cR) = rux(1:m); if n > Tn, X(Tn+1:n, cR) = rux(Tn); end; a.(fld{1}) = X;
     end
     fprintf('pf_emref_attach ROW EU: X_AU_RUREF from the same path (Q1 %+.6f Q%d %+.6f)\n', rux(1), Tn, rux(Tn));
+end
+jfb = find(strcmp(M_.exo_names, 'X_AU_FRBREF'), 1);   % ROW UF (register §1.-1210): the sum's reference from the same path (Y has au_frs_on off)
+if ~isempty(jfb)
+    % The forward files net the reference inside the sum's FLOW (build_joint_mce ROW UF; netting the sum failed W1 and W3e at UF4), so this is
+    % the path's own flow x(t) = (i - i*)(t) - (pi - pi*)(t+1), with pi the inflation gap to the target: the sum is then exactly zero along Y
+    assert(any(strcmp(M_.param_names, 'au_frs_on')), 'pf_emref_attach ROW UF: X_AU_FRBREF without its gate au_frs_on');
+    assert(size(Y, 2) >= a.mlP + Tn + 1, 'pf_emref_attach ROW UF: the path has no column after Q%d for the flow''s inflation lead', Tn);
+    cB = find(a.x2p == jfb); assert(numel(cB) == 1, 'pf_emref_attach ROW UF: X_AU_FRBREF is not a mapped column of the map');
+    frb = (Y(iI, q) - (Y(iUS, q) - Y(iBU, q)) - (Y(ix('AU_PI_GAP_TAR'), q + 1) - Y(ix('AU_PI_US_GAP'), q + 1))).';
+    for fld = {'Xall', 'Xbase'}
+        if ~isfield(a, fld{1}) || isempty(a.(fld{1})), continue; end
+        X = a.(fld{1}); n = size(X, 1); m = min(n, Tn); X(1:m, cB) = frb(1:m); if n > Tn, X(Tn+1:n, cB) = frb(Tn); end; a.(fld{1}) = X;
+    end
+    fprintf('pf_emref_attach ROW UF: X_AU_FRBREF from the same path (Q1 %+.6f Q%d %+.6f)\n', frb(1), Tn, frb(Tn));
 end
 fprintf('pf_emref_attach ROW EM: X_AU_SPREF / X_AU_NFREF from the forward EM-off no-shock path over %d quarters (spread Q1 %+.4f Q%d %+.4f; NFA shortfall Q1 %+.4f Q%d %+.4f)\n', ...
         Tn, spr(1), Tn, spr(Tn), nfd(1), Tn, nfd(Tn));

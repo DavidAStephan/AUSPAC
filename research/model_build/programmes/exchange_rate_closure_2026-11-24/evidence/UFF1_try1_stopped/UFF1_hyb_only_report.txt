@@ -1,0 +1,31 @@
+AUSPAC PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
+Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
+run stamp: 2026-11-27 10:46:20
+
+PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
+
+C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
+   (i)   build_joint_mce() with NO ARGS: written file byte-identical to the entry copy
+         of consumption_joint_mce.mod : true
+   (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
+   (iii) sidecar reads the DECLARED form of record (FIN_DEFAULT) : true
+         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 662c5b76bc38 | ANCHOR off | built 2026-11-27T10:46:21
+   SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
+   equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
+   107186 bytes against the tracked 108115, no error at all.
+   ⛔ The var-declaration anchor (:202) is NOT an example of (i) firing: it is caught one
+   step EARLIER by the generator's own assert (:208), which aborts before ch8a is computed.
+   ⛔ And the au_omega_pibar anchor this line USED to name is INERT here -- it is inside
+   `if opts.anchor` and ANCHOR_DEFAULT = false, so the no-args path never reaches it.
+   C-H8 : true
+
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint_hyb.mod
+
+C-H11 (the newline): hyb file's last byte is newline (E1's fix) : true | mce file bytes
+   unchanged by this build : true | C-H11 : true
+   SEEN TO FAIL: the L36P artefact on disk before E1 did not end in \n (verifier note).
+
+H IS READ (never typed): info.fin.H = 40 (want 40) | 'H = 40 quarters' line present : true
+RUN D's opt.leadrho IS READ (never typed) from financial_block_report.txt's Taylor
+  own-lag persistence line ('au_taylor_rho = 0.920000...'): leadrho = 0.920000
+

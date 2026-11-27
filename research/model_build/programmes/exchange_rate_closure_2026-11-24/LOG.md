@@ -241,3 +241,118 @@ Nothing under `auspac/` is edited by this programme before S7.
   (`evidence/EUL1_sweep_final.txt`).
 - For the principal: R474 no longer binds (imports fall), kept; R472's cells larger; the D3 pin not re-pinned; external balance after a permanent
   commodity rise unchanged (-24.4 % of quarterly GDP at Q400, moving); the full battery owed.
+
+## 2026-11-26 morning -- the open items ("on those open items, implement your recommendations") and stage S6; the full battery HELD
+- Committed and pushed first: ba23de4b5 (row EU, §1.-1207 and §1.-1208).
+- **Imports walled again in the cutover package's wall C1** (`auspac/parity/cutover_package.m`; to be R477, register §1.-1209): R474's exclusion
+  withdrawn. NOT yet re-run (first leg of `tools/eu_full_chain.sh`).
+- **Scoreboard re-pinned by hand** (`python3 auspac/aux/check_three_regime.py --repin`; `evidence/S6_scoreboard_before_repin.txt`,
+  `S6_scoreboard_after_repin.txt`): `NO KILL. OPEN: D0 OPEN`. D3_OPEN gains R472's two cost-push cells and six cells the check's own rules
+  (R50, R59, R77) already scored as not kills, and drops six regained; the beyond-twice-the-edge set gains the commodity arm's real rate in
+  all three regimes and HY CPI and drops one; inside counts 20 / 22 / 22 of 40 (18 each); W3e's open flag dropped (it is true).
+- **External balance after a permanent commodity rise, read to 1,000 quarters** (`evidence/S6_nfa_tot_T1000.txt`): net foreign assets
+  settle at -30.5 % of quarterly GDP (-7.6 % annual) by about Q800. At rest: nominal trade balance +0.365 % of GDP, owners' payout +0.519,
+  the gap 0.154 diluted at 0.0118 - 0.5 x 1.35 % = 0.0051 a quarter. World-demand arm +3.4 %. Recommendation: accept, disclose; no model change.
+- **Hybrid exhibit alone in the workspace** (`evidence/S6_hyb_only_ws_report.txt`, run stamp 06:35:20): RETURNED, TIER 1 STRUCTURAL WALLS PASS.
+  Its Q1 decomposition printed "complete: false" (it did not list row EU's term, 44 % of HY's Q1 jump); line added to
+  `auspac/parity/hyb_monetary_irf.m`, NOT yet re-run.
+- **Stage S6** (`stages/S6.md`; the principal asked for the equation written out and every part checked): the UIP half is in the PAC family
+  (FR-BDF's real form at a loading of one); the equilibrium's integral has no counterpart in the PAC models, AUS-M or documented EMMA and
+  forces repayment after temporary shocks (price level and cumulated unemployment gap back to zero; small, in years 5 to 20) and closes
+  slowly after permanent ones. Evidence `S6_fx_components.txt`, `S6_fx_no_integral.txt`. `tools/sw_solve.m` gained SL_CUM (cumulated sums).
+- **The full battery is HELD** until the principal has read S6 (`tools/eu_full_chain.sh EUF1` is written, not run).
+- Live tree, uncommitted: `cutover_package.m`, `three_regime_pin.txt`, `hyb_monetary_irf.m`; register entry §1.-1209 not yet written.
+- **Stage S7** (`stages/S7.md`; the principal: "why doesn't a gap between r and r* close everything? is it interacting with other terms like
+  FEER?"). Six permanent arms x four closures to Q600 (`evidence/S7_closure_attrib.txt`). Integral off: the policy rate stays 0.10-0.18 pp a
+  year over neutral, inflation 0.04-0.07 pp a year over target, the price level drifts (commodity, public spending, private demand). The
+  integral = -1.019 x price level + 0.341 x cumulated u gap: a peg-like nominal anchor, hence repayment. Legs: substitutes in the long run
+  (endpoints within 0.2 with legs off); the integral grades them (commodity leg 56 % of the need; FEER 0.10 too strong on world demand,
+  right on supply). Recommendation for the principal: the integral as an offline SOLVER for the legs, then off or leaky. Battery still HELD.
+- **Stage S8** (`stages/S8.md`; the principal: "try experimenting with a simpler, stripped down, nominal equation ... just try a forward
+  looking nominal UIP"). Dev workspace only; nothing under `auspac/` changed. The generated forward model is edited after `build_joint_mce`
+  (`tools/nu_mce_patch.py`, run by `tools/nu_run.sh` hooks; driver `tools/nu_solve.m`): the nominal rate's CHANGE leads the spread
+  (`AU_DE_L(+1) = AU_SPR`, the policy-rate level over the US rate net of the no-shock path's own), no equilibrium real rate (`AU_S_BAR`
+  held), no legs, integral, momentum or commodity term. Terminal: the change pinned to zero at T+1, inside Newton (the generic flat terminal
+  hit its 41-pass cap at T = 100 and left the unstable root unpinned: `evidence/S8_nu_T100_probe.txt`, `S8_nu_T100_pin0.txt`).
+  MCE at T = 200, ten arms (`evidence/S8_nu_mce_T200.txt` against `S8_ab_mce_T200.txt`): every arm solved; internal balance restored in every
+  arm (window Q160-Q190 within 0.003); supply and world-demand arms land on the as-built level (within 0.05) at Q1 instead of over years;
+  temporary shocks leave inflation-targeting base drift (price level -0.38 / +0.14 / -0.15 / +0.44 for +100 bp / consumption / cost-push /
+  public spending; as built 0.00 / -0.01 / +0.01 / -0.03, forced back); +100 bp real rate -2.56 % on impact (as built -0.36 at Q1, -0.96
+  peak at Q4; class band -0.4 to -2.4; forward peers -1.48 FR-BDF 2026 MCE, -2.4 ECB-(RE)BASE MCE); permanent demand arms unsettled at
+  T = 200 in both (NFA still falling). Comparator correction: AUS-M's `RETWI` is the NOMINAL index (S6 §3 said real). HY pair and an R0
+  check of EMMA's backward nominal equation (`tools/nu_r0_emma_patch.py`, `tools/nu_r0_pair.sh`) running.
+- **Stage S8 completed** (`stages/S8.md` §3.3-§3.5, §6). HY at T = 200 (`evidence/S8_nu_hy_T200.txt` against `S8_ab_hy_T200.txt`): every arm
+  solved in both; the stripped HY keeps base drift (price level -0.24 / +0.14 / -0.17 / +0.30; as built within 0.02 of zero), lands with the
+  as-built model on commodity (-3.91 / -3.85) and within about 0.1 on supply and world demand, and jumps at once on permanent demand (public
+  spending -3.02 at Q1 against -0.92 at Q20 as built, which runs hot meanwhile: cumulated u gap -4.39). R0, EMMA's BACKWARD nominal equation
+  (`evidence/S8_r0_emma.txt` against `S8_r0_asbuilt.txt`, T = 600): forces the non-monetary temporary shocks back exactly like the as-built
+  integral, and after +100 bp leaves a permanent price level -0.88 % with cumulated u gap +3.77 because it integrates the shock's own rate
+  (identity exact: 1.019 x -0.88 - 0.341 x 3.77 + 3.125 = 0.94 against the nominal rate's -0.94); slow on permanent shocks (commodity
+  cumulated u gap -7.08). Verdict (§6): the forward nominal UIP works in both forward regimes; R0 has no forward counterpart and EMMA's
+  backward version is not one; bells and whistles listed for the principal to order (R0's level, risk premium, size of the monetary
+  response, commodity term, valuations, cost-push design). Nothing under `auspac/` changed; the full battery is still HELD.
+- **Stages S9 and S10 opened** (the principal: "build all options and test all options, we should also investigate this NFA still falling
+  issue"). Dev workspace only. Tools: `gen_s9_pv.m` (R0 belief forecasts from the reference companion, scratch run; CONTROL: the stored
+  AU_PV_I_UIP / AU_PV_PID literals to 4e-13, full and anchor-free companion; `evidence/S9_r0_literals*.txt`), `nu_r0_opt_patch.py`
+  (R0: F gap law alone, C FR-BDF last quarter, CTT FR-BDF this quarter, D ECB-BASE, G candidate), `nu_fwd_opt_patch.py` (MCE/HY: C, D,
+  E AUS-M = S8 + 40 x term-premium change, F), `nu_r0_opts.sh`, `nu_r0_table.py`, `s9_chain.sh`, `nu_run2.sh` (+NU_SET), `s10_chain.sh`.
+  R0 (`stages/S9.md` §2, T = 600): every constant-equilibrium form (C, CTT, D, F) keeps base drift on temporary shocks and FAILS every
+  permanent arm (policy rate parked 0.05-0.35 pp a year off neutral, price level drifting up to +22 % by Q600); FR-BDF on this quarter's
+  states moves R0 -2.41 % in the shock quarter per +100 bp (forward UIP: -2.56 MCE). G (CTT around legs at R0's own internal-balance
+  levels, integral off): internal balance within 0.011 pp on every permanent arm, base drift on temporary ones; costs: world demand 0.08
+  too strong (FEER), permanent demand arms hotter than the integral (cumulated u gap -6.15 / -4.76 against -4.52 / -1.97). First G attempt
+  read res_AU_HH_OCOR in the equilibrium: Dynare's calibrateresiduals refuses a residual in two equations (fixed: read through the target's
+  own equation). NFA (`stages/S10.md`, T = 1000; T = 1600 does not solve past ~Q650): it SETTLES by about Q800 (public spending -44.9,
+  private demand -54.4, commodity -30.5 % of quarterly GDP, trade deficit 0.36-0.38 % of GDP); pace = growth dilution (passive root
+  0.9949, yield 2.7 % < growth 4.7 % a year), wealth feedback (au_c_nfa 0.0197, about 1 cent per dollar) adds almost nothing; the R0 real
+  rate settles decades before NFA. Wealth x3 / x10: end-NFA -29 / -13 (public spending), settled by Q600 / Q200. Forward runs of C, D, E,
+  F (MCE, HY, T = 200) and the forward candidate at wealth x3 (S10) running.
+- **Stage S9 completed** (`stages/S9.md` §3-§4). Forward runs, MCE and HY at T = 200, every arm solved in all eight. C and D needed the gap
+  form (driver net of the no-shock path's own, gated for row EM's reference solve): the first C run failed at the no-shock seed (relres Inf,
+  RAMPFAIL; the undiscounted sum of the launch spread). C (FR-BDF, model-consistent undiscounted real-spread sum) behaves like B on temporary
+  shocks (+100 bp -2.43 MCE / -2.66 HY at Q1; cost-push real appreciation about half B's) and FAILS every permanent arm with a
+  horizon-dependent jump (window spread commodity +0.49 MCE / +0.30 HY pp a year). D (ECB-BASE, -16.8 x ten-year real rate): +100 bp
+  -1.02 / -1.09; term-premium shock -3.81 / -3.90 against ECB-BASE's published -4.0 (transcription check); FAILS every permanent arm
+  (commodity spread +0.68 / +0.33). E (AUS-M = B + 40 x term-premium change): equals B within 0.13 on the ten S8 arms; term premium -8.94 /
+  -9.27 on impact, GDP -0.86 / -0.82 % by Q4. F (the gap law alone): follows A in the first quarters without A's Q20 repayment
+  depreciation; FAILS every permanent arm by the widest margin (commodity spread +0.74 / +0.35, price level +12.8 / +6.7 in the window).
+  Verdict (§4): only forms that can move the long-run real rate pass the permanent arms (A's integral everywhere, EMMA's integral in R0,
+  B/E's forward jump, G's driver legs); every constant-equilibrium form (C, CTT, D, F) fails in every regime; only the predetermined
+  integrals force the price level back. Supported design (not built): B in MCE/HY (E's term at a smaller loading if a term-premium channel
+  is wanted), G in R0; open: tie G's legs to the forward model's long-run levels after the NFA adjustment, G's world-demand and demand-arm
+  costs, the response size past the class band, S8 §6's additions.
+- **Stage S10 completed** (`stages/S10.md` §5-§7). Forward candidate at wealth x3 (`evidence/S10_nu_{mce,hy}_T200_w3.txt`; the setting
+  reached both generated forward models): every arm solved; NFA in the window about a quarter smaller with 47-70 % of its remaining move
+  left; the demand arms need a smaller level (public spending window -2.66 -> -2.20 MCE, -2.94 -> -2.40 HY); internal balance in every arm;
+  temporary shocks unchanged (+100 bp -2.56 / -2.74). Candidate G to Q1000 (`S10_r0_G_T1000.txt`): its residual is PERMANENT, not NFA (it
+  holds after NFA settles); a steady state on the sloped long-run Phillips curve and the rule's long-run line, price level drifting 0.26-0.45
+  % a century, inside scorecard S1. Legs x1.05 (`S10_r0_G_T1000_x105.txt`): normal slope (u gap +0.029 to +0.034 per % of leg
+  appreciation); G's own balance needs public spending -2.207, private demand -1.201, commodity -3.953 (A's long run -2.108 / -1.069 /
+  -3.801), world demand -0.487 (A -0.49). G* (`S10_r0_Gstar_T1000.txt`: au_ga_theta 2.261, private-demand leg 1.2007, au_theta_rer_com
+  0.3953): exact internal balance on those three arms by Q800, bounded price levels, cumulated slack near the integral's; world demand
+  keeps FEER's 0.10 residual. NOT TRACED: why G* and A settle 0.10-0.15 apart on three arms (ruled out: NFA, belief states, G's parameters,
+  and on public spending the mining slot and the price level). NFA reads (§7): slow, not unstable; the lever is au_c_nfa (the principal's
+  calibration); scorecard S2 (within 2 % of quarterly GDP at Q400) is unreachable through the wealth channel at plausible strengths (about
+  x56-x98 by extrapolation), a ruling question. Tools: `s10b_chain.sh`, `s10c_legs.sh`, `s10d_legs.sh`; `nu_r0_opt_patch.py` gained
+  S9_G_PD; `nu_table.py` labels same-mode reports by file. CORRECTED: S9 §2 and S10 §2/§4 first attributed G's demand-arm cost to the level
+  drifting while NFA moves (withdrawn: a calibration miss). Nothing under `auspac/` changed; full battery still HELD; nothing committed.
+- **Stage S11 (2026-11-26 evening to 11-27; the principal: "implement the entire recommended workflow. dont pause for review, implement in
+  full"): ROW UF built LIVE and iterated against the forward walls** (`stages/S11.md` is the running log, evidence `UF1`-`UF11`,
+  `UF_legs1`, `UF_diag_cons`; UNCOMMITTED).
+  - Files: `auspac/model/apply_review_rows.m` (ROW UF), `build_joint_mce.m`, `pf_solve_auspac.m`, `pf_emref_attach.m`, `pf_exhibit_setup.m`,
+    `pf_uref_auspac.m`, `auspac/parity/auspac_baseline.m`. New tools: `gen_uf_pv.m`, `uf_chain1.sh`, `uf_legs.sh` / `.py`,
+    `uf_landing_chain.sh`, `uf_landing_tail.sh`, `uf_full_chain.sh`.
+  - **Forward walls, in order:**
+    - The forward nominal UIP failed W3e's horizon witness (UF2).
+    - FR-BDF's model-consistent UNDISCOUNTED sum failed W1 and W3e (UF3).
+    - The discounted sum (UF4) and the flow-netted sum (UF5) still failed W1 and W3e.
+    - The RBA wealth propensities failed W3e on three hosts (UF6): **R480, rejected**.
+    - Partial adjustment at au_s_rho passed W1 (UF7).
+    - Calibrated legs (UF8): the consumption host's tail was flat, traced in R0 to NFA falling at a constant 0.117 % a quarter for a hundred
+      quarters while the needed level drifted.
+    - A leaky integral (0.98) on top of the legs passed every host (UF9).
+    - AU_PV_FRB's closed-form fixed-point terminal made the witness invariant and passed W1 (UF11). W3e still VOID: its planted control
+      moved 2.54e-3, under R407's floor of 3e-3. **R481 PROVISIONAL**: disclosed, the floor not changed.
+  - **The closure-gap test** traces S10 §6's untraced gap: with every non-commodity leg netted out of the mining target, the integral and
+    this closure agree within 0.004 on public spending, private demand and world demand. Commodity keeps 0.19 by design.
+  - Light battery UFL1 running (`tools/uf_landing_chain.sh 662c5b76bc38`).

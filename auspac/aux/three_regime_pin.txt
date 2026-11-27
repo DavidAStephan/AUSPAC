@@ -30,199 +30,214 @@
 #   quarters (auspac-qN), not production's cert-q. ABSENT => R50 never exempts an R0 cell (fail closed).
 
 D3_VAL_R0_Q | auspac
-INSIDE | R0 | 18 | 40
-INSIDE | MCE | 18 | 40
-INSIDE | HY | 18 | 40
+INSIDE | R0 | 20 | 40
+INSIDE | MCE | 22 | 40
+INSIDE | HY | 22 | 40
+EDGE2X | HY | eps_s | imports_pct
+EDGE2X | HY | eps_s | policy_rate_ann_pp
+EDGE2X | HY | eps_tot_perm | cpi_inflation_yy_pp
+EDGE2X | HY | eps_tot_perm | real_exchange_rate_pct
 EDGE2X | MCE | eps_s | policy_rate_ann_pp
+EDGE2X | MCE | eps_s | unemployment_rate_pp
+EDGE2X | MCE | eps_tot_perm | real_exchange_rate_pct
+EDGE2X | R0 | eps_s | imports_pct
+EDGE2X | R0 | eps_s | policy_rate_ann_pp
+EDGE2X | R0 | eps_tot_perm | cpi_inflation_yy_pp
+EDGE2X | R0 | eps_tot_perm | real_exchange_rate_pct
 WALL_OPEN | PF wall W3e
+D3_OPEN | HY | eps_eff_bar | cpi_inflation_yy_pp
 D3_OPEN | HY | eps_eff_bar | i10y_ann_pp
+D3_OPEN | HY | eps_pQ_nm | real_exchange_rate_pct
+D3_OPEN | HY | eps_tot_perm | cpi_inflation_yy_pp
+D3_OPEN | HY | eps_tot_perm | dwelling_investment_pct
+D3_OPEN | HY | eps_tot_perm | policy_rate_ann_pp
 D3_OPEN | HY | eps_tp | dwelling_investment_pct
 D3_OPEN | HY | eps_wdr | business_investment_pct
-D3_OPEN | HY | eps_wdr | gdp_pct
-D3_OPEN | HY | eps_wdr | policy_rate_ann_pp
-D3_OPEN | HY | eps_wdr | unemployment_rate_pp
+D3_OPEN | MCE | eps_eff_bar | cpi_inflation_yy_pp
 D3_OPEN | MCE | eps_eff_bar | i10y_ann_pp
-D3_OPEN | MCE | eps_pQ_nm | dwelling_investment_pct
+D3_OPEN | MCE | eps_eff_bar | policy_rate_ann_pp
+D3_OPEN | MCE | eps_pQ_nm | real_exchange_rate_pct
+D3_OPEN | MCE | eps_tot_perm | policy_rate_ann_pp
 D3_OPEN | MCE | eps_tp | dwelling_investment_pct
 D3_OPEN | MCE | eps_wdr | business_investment_pct
-D3_OPEN | MCE | eps_wdr | policy_rate_ann_pp
+D3_OPEN | R0 | eps_eff_bar | cpi_inflation_yy_pp
 D3_OPEN | R0 | eps_pQ_nm | real_exchange_rate_pct
+D3_OPEN | R0 | eps_tot_perm | cpi_inflation_yy_pp
+D3_OPEN | R0 | eps_tot_perm | dwelling_investment_pct
 D3_OPEN | R0 | eps_tp | dwelling_investment_pct
 D3_OPEN | R0 | eps_wdr | business_investment_pct
 D3_OPEN | R0 | eps_wdr | gdp_pct
-D3_OPEN | R0 | eps_wdr | policy_rate_ann_pp
-D3_OPEN | R0 | eps_wdr | unemployment_rate_pp
-D3_VAL | HY | eps_c | gdp_pct | 0.894200 | 2
-D3_VAL | HY | eps_c | policy_rate_ann_pp | 0.248900 | 8
-D3_VAL | HY | eps_eff_bar | business_investment_pct | 1.455500 | 15
-D3_VAL | HY | eps_eff_bar | consumption_pct | 0.952000 | 160
-D3_VAL | HY | eps_eff_bar | cpi_inflation_yy_pp | -0.259100 | 5
-D3_VAL | HY | eps_eff_bar | dwelling_investment_pct | 1.013000 | 116
-D3_VAL | HY | eps_eff_bar | exports_pct | 1.019000 | 92
-D3_VAL | HY | eps_eff_bar | gdp_pct | 1.021900 | 160
-D3_VAL | HY | eps_eff_bar | i10y_ann_pp | 0.031700 | 19
-D3_VAL | HY | eps_eff_bar | imports_pct | 0.695000 | 160
-D3_VAL | HY | eps_eff_bar | policy_rate_ann_pp | -0.173000 | 7
-D3_VAL | HY | eps_eff_bar | real_exchange_rate_pct | 0.817000 | 15
-D3_VAL | HY | eps_g | cpi_inflation_yy_pp | 0.358800 | 6
-D3_VAL | HY | eps_g | exports_pct | -0.568600 | 36
-D3_VAL | HY | eps_g | gdp_pct | 1.203600 | 2
-D3_VAL | HY | eps_g | imports_pct | 1.317100 | 9
-D3_VAL | HY | eps_g | policy_rate_ann_pp | 0.286300 | 7
-D3_VAL | HY | eps_g | unemployment_gap_pp | -0.397500 | 3
-D3_VAL | HY | eps_g | unemployment_rate_pp | -0.397500 | 3
-D3_VAL | HY | eps_i | business_investment_pct | -0.896600 | 10
-D3_VAL | HY | eps_i | consumption_pct | -0.279500 | 11
-D3_VAL | HY | eps_i | cpi_inflation_yy_pp | -0.179300 | 10
-D3_VAL | HY | eps_i | dwelling_investment_pct | -0.775300 | 8
-D3_VAL | HY | eps_i | exports_pct | -0.091700 | 34
-D3_VAL | HY | eps_i | gdp_pct | -0.281800 | 9
-D3_VAL | HY | eps_i | i10y_ann_pp | 0.245000 | 1
-D3_VAL | HY | eps_i | real_exchange_rate_pct | -0.619300 | 5
-D3_VAL | HY | eps_i | unemployment_gap_pp | 0.081900 | 9
-D3_VAL | HY | eps_i | unemployment_rate_pp | 0.081900 | 9
-D3_VAL | HY | eps_pQ_nm | dwelling_investment_pct | -0.213400 | 10
-D3_VAL | HY | eps_pQ_nm | gdp_pct | -0.161200 | 8
-D3_VAL | HY | eps_pQ_nm | policy_rate_ann_pp | 0.303400 | 5
-D3_VAL | HY | eps_pQ_nm | real_exchange_rate_pct | 0.092100 | 23
-D3_VAL | HY | eps_s | cpi_inflation_yy_pp | -0.802500 | 4
-D3_VAL | HY | eps_s | exports_pct | -0.793700 | 1
-D3_VAL | HY | eps_s | gdp_pct | -0.864500 | 4
-D3_VAL | HY | eps_s | policy_rate_ann_pp | -0.462400 | 10
-D3_VAL | HY | eps_s | unemployment_rate_pp | 0.307900 | 6
-D3_VAL | HY | eps_tot_perm | business_investment_pct | 2.204100 | 29
-D3_VAL | HY | eps_tot_perm | consumption_pct | 0.328700 | 38
-D3_VAL | HY | eps_tot_perm | cpi_inflation_yy_pp | 0.152400 | 2
-D3_VAL | HY | eps_tot_perm | dwelling_investment_pct | -0.080200 | 7
-D3_VAL | HY | eps_tot_perm | gdp_pct | 0.492200 | 88
-D3_VAL | HY | eps_tot_perm | policy_rate_ann_pp | 0.047500 | 2
-D3_VAL | HY | eps_tot_perm | real_exchange_rate_pct | -2.574000 | 3
-D3_VAL | HY | eps_tp | business_investment_pct | -0.140800 | 13
-D3_VAL | HY | eps_tp | consumption_pct | -0.137500 | 10
-D3_VAL | HY | eps_tp | cpi_inflation_yy_pp | -0.034700 | 11
-D3_VAL | HY | eps_tp | dwelling_investment_pct | 0.022400 | 21
-D3_VAL | HY | eps_tp | gdp_pct | -0.063600 | 9
-D3_VAL | HY | eps_tp | imports_pct | -0.137400 | 12
-D3_VAL | HY | eps_tp | unemployment_rate_pp | 0.018800 | 9
-D3_VAL | HY | eps_wdr | business_investment_pct | -0.098400 | 55
-D3_VAL | HY | eps_wdr | exports_pct | 0.159900 | 24
-D3_VAL | HY | eps_wdr | gdp_pct | -0.043500 | 102
-D3_VAL | HY | eps_wdr | imports_pct | 0.265100 | 41
-D3_VAL | HY | eps_wdr | policy_rate_ann_pp | -0.021800 | 28
-D3_VAL | HY | eps_wdr | unemployment_rate_pp | 0.007500 | 14
-D3_VAL | MCE | eps_c | gdp_pct | 0.909400 | 2
-D3_VAL | MCE | eps_c | policy_rate_ann_pp | 0.279700 | 7
-D3_VAL | MCE | eps_eff_bar | business_investment_pct | 1.289600 | 23
-D3_VAL | MCE | eps_eff_bar | consumption_pct | 0.900600 | 160
-D3_VAL | MCE | eps_eff_bar | cpi_inflation_yy_pp | -0.240300 | 5
-D3_VAL | MCE | eps_eff_bar | dwelling_investment_pct | 1.012800 | 118
-D3_VAL | MCE | eps_eff_bar | exports_pct | 1.042400 | 93
-D3_VAL | MCE | eps_eff_bar | gdp_pct | 1.002800 | 160
-D3_VAL | MCE | eps_eff_bar | i10y_ann_pp | 0.032200 | 18
-D3_VAL | MCE | eps_eff_bar | imports_pct | 0.648300 | 160
-D3_VAL | MCE | eps_eff_bar | policy_rate_ann_pp | -0.167300 | 6
-D3_VAL | MCE | eps_eff_bar | real_exchange_rate_pct | 0.800600 | 16
-D3_VAL | MCE | eps_g | cpi_inflation_yy_pp | 0.355000 | 6
-D3_VAL | MCE | eps_g | exports_pct | -0.593500 | 42
-D3_VAL | MCE | eps_g | gdp_pct | 1.199900 | 2
-D3_VAL | MCE | eps_g | imports_pct | 1.248800 | 9
-D3_VAL | MCE | eps_g | policy_rate_ann_pp | 0.267200 | 6
-D3_VAL | MCE | eps_g | unemployment_gap_pp | -0.511900 | 2
-D3_VAL | MCE | eps_g | unemployment_rate_pp | -0.511900 | 2
-D3_VAL | MCE | eps_i | business_investment_pct | -0.398500 | 10
-D3_VAL | MCE | eps_i | consumption_pct | -0.244500 | 8
-D3_VAL | MCE | eps_i | cpi_inflation_yy_pp | -0.169300 | 9
-D3_VAL | MCE | eps_i | dwelling_investment_pct | -0.717500 | 7
-D3_VAL | MCE | eps_i | exports_pct | -0.083300 | 36
-D3_VAL | MCE | eps_i | gdp_pct | -0.220000 | 7
-D3_VAL | MCE | eps_i | i10y_ann_pp | 0.230000 | 1
-D3_VAL | MCE | eps_i | real_exchange_rate_pct | -0.583700 | 5
-D3_VAL | MCE | eps_i | unemployment_gap_pp | 0.138800 | 5
-D3_VAL | MCE | eps_i | unemployment_rate_pp | 0.138800 | 5
-D3_VAL | MCE | eps_pQ_nm | dwelling_investment_pct | 0.581000 | 4
-D3_VAL | MCE | eps_pQ_nm | gdp_pct | -0.138600 | 9
-D3_VAL | MCE | eps_pQ_nm | policy_rate_ann_pp | 0.288900 | 4
-D3_VAL | MCE | eps_pQ_nm | real_exchange_rate_pct | 0.098400 | 22
-D3_VAL | MCE | eps_s | cpi_inflation_yy_pp | -0.822700 | 4
-D3_VAL | MCE | eps_s | exports_pct | -0.791800 | 1
-D3_VAL | MCE | eps_s | gdp_pct | -0.839200 | 5
-D3_VAL | MCE | eps_s | policy_rate_ann_pp | -0.562300 | 8
-D3_VAL | MCE | eps_s | unemployment_rate_pp | 0.582100 | 4
-D3_VAL | MCE | eps_tot_perm | business_investment_pct | 1.867400 | 37
-D3_VAL | MCE | eps_tot_perm | consumption_pct | 0.409800 | 31
-D3_VAL | MCE | eps_tot_perm | cpi_inflation_yy_pp | 0.157800 | 2
-D3_VAL | MCE | eps_tot_perm | dwelling_investment_pct | -0.114100 | 9
-D3_VAL | MCE | eps_tot_perm | gdp_pct | 0.471400 | 89
-D3_VAL | MCE | eps_tot_perm | policy_rate_ann_pp | 0.068600 | 57
-D3_VAL | MCE | eps_tot_perm | real_exchange_rate_pct | -2.557000 | 3
-D3_VAL | MCE | eps_tp | business_investment_pct | -0.431700 | 14
-D3_VAL | MCE | eps_tp | consumption_pct | -0.101100 | 8
-D3_VAL | MCE | eps_tp | cpi_inflation_yy_pp | -0.036000 | 10
-D3_VAL | MCE | eps_tp | dwelling_investment_pct | 0.031800 | 22
-D3_VAL | MCE | eps_tp | gdp_pct | -0.068400 | 9
-D3_VAL | MCE | eps_tp | imports_pct | -0.182300 | 13
-D3_VAL | MCE | eps_tp | unemployment_rate_pp | 0.038600 | 5
-D3_VAL | MCE | eps_wdr | business_investment_pct | -0.080500 | 48
-D3_VAL | MCE | eps_wdr | exports_pct | 0.157800 | 24
-D3_VAL | MCE | eps_wdr | gdp_pct | 0.027700 | 3
-D3_VAL | MCE | eps_wdr | imports_pct | 0.312600 | 134
-D3_VAL | MCE | eps_wdr | policy_rate_ann_pp | -0.019400 | 28
-D3_VAL | MCE | eps_wdr | unemployment_rate_pp | -0.014900 | 3
-D3_VAL | R0 | eps_c | gdp_pct | 0.897600 | 2
-D3_VAL | R0 | eps_c | policy_rate_ann_pp | 0.257100 | 8
-D3_VAL | R0 | eps_eff_bar | business_investment_pct | 1.482000 | 15
-D3_VAL | R0 | eps_eff_bar | consumption_pct | 0.952500 | 160
-D3_VAL | R0 | eps_eff_bar | cpi_inflation_yy_pp | -0.266700 | 5
-D3_VAL | R0 | eps_eff_bar | dwelling_investment_pct | 1.013900 | 114
-D3_VAL | R0 | eps_eff_bar | exports_pct | 1.023700 | 89
-D3_VAL | R0 | eps_eff_bar | gdp_pct | 1.021700 | 160
-D3_VAL | R0 | eps_eff_bar | i10y_ann_pp | -0.036400 | 8
-D3_VAL | R0 | eps_eff_bar | imports_pct | 0.695400 | 160
-D3_VAL | R0 | eps_eff_bar | policy_rate_ann_pp | -0.176600 | 7
-D3_VAL | R0 | eps_eff_bar | real_exchange_rate_pct | 0.912300 | 15
-D3_VAL | R0 | eps_g | cpi_inflation_yy_pp | 0.372200 | 6
-D3_VAL | R0 | eps_g | exports_pct | -0.587700 | 36
-D3_VAL | R0 | eps_g | gdp_pct | 1.207100 | 2
-D3_VAL | R0 | eps_g | imports_pct | 1.290600 | 9
-D3_VAL | R0 | eps_g | policy_rate_ann_pp | 0.293300 | 8
-D3_VAL | R0 | eps_g | unemployment_gap_pp | -0.398700 | 3
-D3_VAL | R0 | eps_g | unemployment_rate_pp | -0.398700 | 3
-D3_VAL | R0 | eps_i | business_investment_pct | -0.886500 | 10
-D3_VAL | R0 | eps_i | consumption_pct | -0.268600 | 11
-D3_VAL | R0 | eps_i | cpi_inflation_yy_pp | -0.168500 | 10
-D3_VAL | R0 | eps_i | dwelling_investment_pct | -0.774900 | 8
-D3_VAL | R0 | eps_i | exports_pct | -0.064400 | 33
-D3_VAL | R0 | eps_i | gdp_pct | -0.269400 | 9
-D3_VAL | R0 | eps_i | i10y_ann_pp | 0.206200 | 2
-D3_VAL | R0 | eps_i | real_exchange_rate_pct | -0.566100 | 6
-D3_VAL | R0 | eps_i | unemployment_gap_pp | 0.076900 | 9
-D3_VAL | R0 | eps_i | unemployment_rate_pp | 0.076900 | 9
-D3_VAL | R0 | eps_pQ_nm | dwelling_investment_pct | -0.221900 | 10
-D3_VAL | R0 | eps_pQ_nm | gdp_pct | -0.171100 | 9
-D3_VAL | R0 | eps_pQ_nm | policy_rate_ann_pp | 0.305600 | 5
-D3_VAL | R0 | eps_pQ_nm | real_exchange_rate_pct | -0.246100 | 9
-D3_VAL | R0 | eps_s | cpi_inflation_yy_pp | -0.822000 | 4
-D3_VAL | R0 | eps_s | exports_pct | -0.800900 | 1
-D3_VAL | R0 | eps_s | gdp_pct | -0.892800 | 5
-D3_VAL | R0 | eps_s | policy_rate_ann_pp | -0.484200 | 10
-D3_VAL | R0 | eps_s | unemployment_rate_pp | 0.318200 | 6
-D3_VAL | R0 | eps_tot_perm | business_investment_pct | 2.231300 | 29
-D3_VAL | R0 | eps_tot_perm | consumption_pct | 0.341700 | 37
-D3_VAL | R0 | eps_tot_perm | cpi_inflation_yy_pp | 0.152700 | 2
-D3_VAL | R0 | eps_tot_perm | dwelling_investment_pct | -0.080900 | 7
-D3_VAL | R0 | eps_tot_perm | gdp_pct | 0.468700 | 200
-D3_VAL | R0 | eps_tot_perm | policy_rate_ann_pp | 0.015300 | 200
-D3_VAL | R0 | eps_tot_perm | real_exchange_rate_pct | -2.162300 | 200
-D3_VAL | R0 | eps_tp | business_investment_pct | -0.144000 | 13
-D3_VAL | R0 | eps_tp | consumption_pct | -0.139400 | 10
-D3_VAL | R0 | eps_tp | cpi_inflation_yy_pp | -0.037700 | 11
-D3_VAL | R0 | eps_tp | dwelling_investment_pct | 0.025000 | 21
-D3_VAL | R0 | eps_tp | gdp_pct | -0.066800 | 9
-D3_VAL | R0 | eps_tp | imports_pct | -0.132700 | 12
-D3_VAL | R0 | eps_tp | unemployment_rate_pp | 0.019700 | 9
-D3_VAL | R0 | eps_wdr | business_investment_pct | -0.104600 | 54
-D3_VAL | R0 | eps_wdr | exports_pct | 0.154300 | 23
-D3_VAL | R0 | eps_wdr | gdp_pct | -0.044200 | 200
-D3_VAL | R0 | eps_wdr | imports_pct | 0.261600 | 200
-D3_VAL | R0 | eps_wdr | policy_rate_ann_pp | -0.025500 | 26
-D3_VAL | R0 | eps_wdr | unemployment_rate_pp | 0.009000 | 14
+D3_VAL | HY | eps_c | gdp_pct | 0.900600 | 2
+D3_VAL | HY | eps_c | policy_rate_ann_pp | 0.260000 | 8
+D3_VAL | HY | eps_eff_bar | business_investment_pct | 1.555300 | 15
+D3_VAL | HY | eps_eff_bar | consumption_pct | 1.033300 | 47
+D3_VAL | HY | eps_eff_bar | cpi_inflation_yy_pp | 0.177000 | 14
+D3_VAL | HY | eps_eff_bar | dwelling_investment_pct | 2.250100 | 13
+D3_VAL | HY | eps_eff_bar | exports_pct | 0.891200 | 160
+D3_VAL | HY | eps_eff_bar | gdp_pct | 1.023900 | 111
+D3_VAL | HY | eps_eff_bar | i10y_ann_pp | 0.045500 | 13
+D3_VAL | HY | eps_eff_bar | imports_pct | 0.842900 | 43
+D3_VAL | HY | eps_eff_bar | policy_rate_ann_pp | -0.123900 | 7
+D3_VAL | HY | eps_eff_bar | real_exchange_rate_pct | 0.954700 | 11
+D3_VAL | HY | eps_g | cpi_inflation_yy_pp | 0.436600 | 6
+D3_VAL | HY | eps_g | exports_pct | -0.482300 | 26
+D3_VAL | HY | eps_g | gdp_pct | 1.219600 | 2
+D3_VAL | HY | eps_g | imports_pct | 1.127200 | 8
+D3_VAL | HY | eps_g | policy_rate_ann_pp | 0.345700 | 8
+D3_VAL | HY | eps_g | unemployment_gap_pp | -0.399200 | 3
+D3_VAL | HY | eps_g | unemployment_rate_pp | -0.399200 | 3
+D3_VAL | HY | eps_i | business_investment_pct | -1.412000 | 16
+D3_VAL | HY | eps_i | consumption_pct | -0.255100 | 13
+D3_VAL | HY | eps_i | cpi_inflation_yy_pp | -0.199200 | 11
+D3_VAL | HY | eps_i | dwelling_investment_pct | -0.950600 | 8
+D3_VAL | HY | eps_i | exports_pct | -0.100900 | 9
+D3_VAL | HY | eps_i | gdp_pct | -0.334100 | 10
+D3_VAL | HY | eps_i | i10y_ann_pp | 0.248100 | 1
+D3_VAL | HY | eps_i | real_exchange_rate_pct | -0.953300 | 5
+D3_VAL | HY | eps_i | unemployment_gap_pp | 0.111000 | 10
+D3_VAL | HY | eps_i | unemployment_rate_pp | 0.111000 | 10
+D3_VAL | HY | eps_pQ_nm | dwelling_investment_pct | -0.235400 | 11
+D3_VAL | HY | eps_pQ_nm | gdp_pct | -0.204500 | 8
+D3_VAL | HY | eps_pQ_nm | policy_rate_ann_pp | 0.291900 | 4
+D3_VAL | HY | eps_pQ_nm | real_exchange_rate_pct | -0.923000 | 8
+D3_VAL | HY | eps_s | cpi_inflation_yy_pp | -0.919800 | 4
+D3_VAL | HY | eps_s | exports_pct | -1.102300 | 5
+D3_VAL | HY | eps_s | gdp_pct | -1.244200 | 5
+D3_VAL | HY | eps_s | policy_rate_ann_pp | -0.662000 | 11
+D3_VAL | HY | eps_s | unemployment_rate_pp | 0.508800 | 7
+D3_VAL | HY | eps_tot_perm | business_investment_pct | 2.556900 | 34
+D3_VAL | HY | eps_tot_perm | consumption_pct | 1.010900 | 121
+D3_VAL | HY | eps_tot_perm | cpi_inflation_yy_pp | -0.205700 | 10
+D3_VAL | HY | eps_tot_perm | dwelling_investment_pct | 0.158000 | 22
+D3_VAL | HY | eps_tot_perm | gdp_pct | 0.571100 | 82
+D3_VAL | HY | eps_tot_perm | policy_rate_ann_pp | -0.151500 | 16
+D3_VAL | HY | eps_tot_perm | real_exchange_rate_pct | -4.093000 | 141
+D3_VAL | HY | eps_tp | business_investment_pct | -1.657000 | 17
+D3_VAL | HY | eps_tp | consumption_pct | -0.168800 | 11
+D3_VAL | HY | eps_tp | cpi_inflation_yy_pp | -0.084900 | 12
+D3_VAL | HY | eps_tp | dwelling_investment_pct | 0.086000 | 23
+D3_VAL | HY | eps_tp | gdp_pct | -0.185200 | 13
+D3_VAL | HY | eps_tp | imports_pct | -0.508200 | 18
+D3_VAL | HY | eps_tp | unemployment_rate_pp | 0.046700 | 11
+D3_VAL | HY | eps_wdr | business_investment_pct | -0.115000 | 44
+D3_VAL | HY | eps_wdr | exports_pct | 0.279800 | 18
+D3_VAL | HY | eps_wdr | gdp_pct | 0.040200 | 4
+D3_VAL | HY | eps_wdr | imports_pct | 0.273200 | 160
+D3_VAL | HY | eps_wdr | policy_rate_ann_pp | 0.014400 | 10
+D3_VAL | HY | eps_wdr | unemployment_rate_pp | -0.015700 | 6
+D3_VAL | MCE | eps_c | gdp_pct | 0.916100 | 2
+D3_VAL | MCE | eps_c | policy_rate_ann_pp | 0.282900 | 7
+D3_VAL | MCE | eps_eff_bar | business_investment_pct | 1.304900 | 15
+D3_VAL | MCE | eps_eff_bar | consumption_pct | 0.973000 | 102
+D3_VAL | MCE | eps_eff_bar | cpi_inflation_yy_pp | 0.173200 | 12
+D3_VAL | MCE | eps_eff_bar | dwelling_investment_pct | 2.111200 | 12
+D3_VAL | MCE | eps_eff_bar | exports_pct | 0.875400 | 130
+D3_VAL | MCE | eps_eff_bar | gdp_pct | 1.011600 | 127
+D3_VAL | MCE | eps_eff_bar | i10y_ann_pp | 0.045200 | 10
+D3_VAL | MCE | eps_eff_bar | imports_pct | 0.773900 | 52
+D3_VAL | MCE | eps_eff_bar | policy_rate_ann_pp | 0.104500 | 17
+D3_VAL | MCE | eps_eff_bar | real_exchange_rate_pct | 0.708100 | 10
+D3_VAL | MCE | eps_g | cpi_inflation_yy_pp | 0.405800 | 5
+D3_VAL | MCE | eps_g | exports_pct | -0.379700 | 23
+D3_VAL | MCE | eps_g | gdp_pct | 1.168600 | 2
+D3_VAL | MCE | eps_g | imports_pct | 0.893500 | 7
+D3_VAL | MCE | eps_g | policy_rate_ann_pp | 0.276900 | 7
+D3_VAL | MCE | eps_g | unemployment_gap_pp | -0.446600 | 2
+D3_VAL | MCE | eps_g | unemployment_rate_pp | -0.446600 | 2
+D3_VAL | MCE | eps_i | business_investment_pct | -1.296400 | 12
+D3_VAL | MCE | eps_i | consumption_pct | -0.275400 | 9
+D3_VAL | MCE | eps_i | cpi_inflation_yy_pp | -0.229700 | 9
+D3_VAL | MCE | eps_i | dwelling_investment_pct | -0.901800 | 7
+D3_VAL | MCE | eps_i | exports_pct | -0.075400 | 8
+D3_VAL | MCE | eps_i | gdp_pct | -0.325500 | 8
+D3_VAL | MCE | eps_i | i10y_ann_pp | 0.252600 | 1
+D3_VAL | MCE | eps_i | real_exchange_rate_pct | -0.846000 | 5
+D3_VAL | MCE | eps_i | unemployment_gap_pp | 0.197400 | 5
+D3_VAL | MCE | eps_i | unemployment_rate_pp | 0.197400 | 5
+D3_VAL | MCE | eps_pQ_nm | dwelling_investment_pct | -0.490600 | 11
+D3_VAL | MCE | eps_pQ_nm | gdp_pct | -0.220500 | 9
+D3_VAL | MCE | eps_pQ_nm | policy_rate_ann_pp | 0.269400 | 4
+D3_VAL | MCE | eps_pQ_nm | real_exchange_rate_pct | -0.805300 | 7
+D3_VAL | MCE | eps_s | cpi_inflation_yy_pp | -1.042900 | 4
+D3_VAL | MCE | eps_s | exports_pct | -1.065300 | 5
+D3_VAL | MCE | eps_s | gdp_pct | -1.334300 | 5
+D3_VAL | MCE | eps_s | policy_rate_ann_pp | -0.873700 | 9
+D3_VAL | MCE | eps_s | unemployment_rate_pp | 0.927600 | 4
+D3_VAL | MCE | eps_tot_perm | business_investment_pct | 2.375600 | 32
+D3_VAL | MCE | eps_tot_perm | consumption_pct | 0.969700 | 108
+D3_VAL | MCE | eps_tot_perm | cpi_inflation_yy_pp | 0.154700 | 2
+D3_VAL | MCE | eps_tot_perm | dwelling_investment_pct | -0.119100 | 9
+D3_VAL | MCE | eps_tot_perm | gdp_pct | 0.480400 | 76
+D3_VAL | MCE | eps_tot_perm | policy_rate_ann_pp | -0.089400 | 13
+D3_VAL | MCE | eps_tot_perm | real_exchange_rate_pct | -4.177200 | 81
+D3_VAL | MCE | eps_tp | business_investment_pct | -1.472300 | 14
+D3_VAL | MCE | eps_tp | consumption_pct | -0.149900 | 9
+D3_VAL | MCE | eps_tp | cpi_inflation_yy_pp | -0.068600 | 9
+D3_VAL | MCE | eps_tp | dwelling_investment_pct | 0.101500 | 19
+D3_VAL | MCE | eps_tp | gdp_pct | -0.150200 | 8
+D3_VAL | MCE | eps_tp | imports_pct | -0.463900 | 14
+D3_VAL | MCE | eps_tp | unemployment_rate_pp | 0.079600 | 5
+D3_VAL | MCE | eps_wdr | business_investment_pct | -0.131300 | 37
+D3_VAL | MCE | eps_wdr | exports_pct | 0.271200 | 16
+D3_VAL | MCE | eps_wdr | gdp_pct | 0.043800 | 4
+D3_VAL | MCE | eps_wdr | imports_pct | 0.275700 | 160
+D3_VAL | MCE | eps_wdr | policy_rate_ann_pp | 0.021900 | 9
+D3_VAL | MCE | eps_wdr | unemployment_rate_pp | -0.028900 | 4
+D3_VAL | R0 | eps_c | gdp_pct | 0.900700 | 2
+D3_VAL | R0 | eps_c | policy_rate_ann_pp | 0.262800 | 8
+D3_VAL | R0 | eps_eff_bar | business_investment_pct | 1.701000 | 17
+D3_VAL | R0 | eps_eff_bar | consumption_pct | 1.041200 | 46
+D3_VAL | R0 | eps_eff_bar | cpi_inflation_yy_pp | 0.177300 | 14
+D3_VAL | R0 | eps_eff_bar | dwelling_investment_pct | 2.256900 | 13
+D3_VAL | R0 | eps_eff_bar | exports_pct | 0.896700 | 106
+D3_VAL | R0 | eps_eff_bar | gdp_pct | 1.024700 | 98
+D3_VAL | R0 | eps_eff_bar | i10y_ann_pp | -0.026000 | 8
+D3_VAL | R0 | eps_eff_bar | imports_pct | 0.846200 | 39
+D3_VAL | R0 | eps_eff_bar | policy_rate_ann_pp | -0.127400 | 7
+D3_VAL | R0 | eps_eff_bar | real_exchange_rate_pct | 0.898300 | 12
+D3_VAL | R0 | eps_g | cpi_inflation_yy_pp | 0.442700 | 6
+D3_VAL | R0 | eps_g | exports_pct | -0.463100 | 26
+D3_VAL | R0 | eps_g | gdp_pct | 1.220300 | 2
+D3_VAL | R0 | eps_g | imports_pct | 1.118100 | 8
+D3_VAL | R0 | eps_g | policy_rate_ann_pp | 0.350100 | 9
+D3_VAL | R0 | eps_g | unemployment_gap_pp | -0.399600 | 3
+D3_VAL | R0 | eps_g | unemployment_rate_pp | -0.399600 | 3
+D3_VAL | R0 | eps_i | business_investment_pct | -1.232600 | 15
+D3_VAL | R0 | eps_i | consumption_pct | -0.235700 | 12
+D3_VAL | R0 | eps_i | cpi_inflation_yy_pp | -0.180800 | 11
+D3_VAL | R0 | eps_i | dwelling_investment_pct | -0.945100 | 8
+D3_VAL | R0 | eps_i | exports_pct | -0.088500 | 9
+D3_VAL | R0 | eps_i | gdp_pct | -0.303700 | 10
+D3_VAL | R0 | eps_i | i10y_ann_pp | 0.205700 | 2
+D3_VAL | R0 | eps_i | real_exchange_rate_pct | -0.853800 | 5
+D3_VAL | R0 | eps_i | unemployment_gap_pp | 0.101400 | 10
+D3_VAL | R0 | eps_i | unemployment_rate_pp | 0.101400 | 10
+D3_VAL | R0 | eps_pQ_nm | dwelling_investment_pct | -0.239900 | 12
+D3_VAL | R0 | eps_pQ_nm | gdp_pct | -0.189000 | 9
+D3_VAL | R0 | eps_pQ_nm | policy_rate_ann_pp | 0.294300 | 4
+D3_VAL | R0 | eps_pQ_nm | real_exchange_rate_pct | -0.684600 | 8
+D3_VAL | R0 | eps_s | cpi_inflation_yy_pp | -0.923300 | 4
+D3_VAL | R0 | eps_s | exports_pct | -1.108700 | 5
+D3_VAL | R0 | eps_s | gdp_pct | -1.260700 | 6
+D3_VAL | R0 | eps_s | policy_rate_ann_pp | -0.677300 | 11
+D3_VAL | R0 | eps_s | unemployment_rate_pp | 0.515000 | 7
+D3_VAL | R0 | eps_tot_perm | business_investment_pct | 2.502900 | 36
+D3_VAL | R0 | eps_tot_perm | consumption_pct | 1.016300 | 120
+D3_VAL | R0 | eps_tot_perm | cpi_inflation_yy_pp | -0.205000 | 11
+D3_VAL | R0 | eps_tot_perm | dwelling_investment_pct | 0.159700 | 22
+D3_VAL | R0 | eps_tot_perm | gdp_pct | 0.499900 | 200
+D3_VAL | R0 | eps_tot_perm | policy_rate_ann_pp | 0.001400 | 200
+D3_VAL | R0 | eps_tot_perm | real_exchange_rate_pct | -4.039200 | 200
+D3_VAL | R0 | eps_tp | business_investment_pct | -1.652600 | 17
+D3_VAL | R0 | eps_tp | consumption_pct | -0.169700 | 11
+D3_VAL | R0 | eps_tp | cpi_inflation_yy_pp | -0.085800 | 12
+D3_VAL | R0 | eps_tp | dwelling_investment_pct | 0.086900 | 23
+D3_VAL | R0 | eps_tp | gdp_pct | -0.184800 | 13
+D3_VAL | R0 | eps_tp | imports_pct | -0.495800 | 17
+D3_VAL | R0 | eps_tp | unemployment_rate_pp | 0.046600 | 11
+D3_VAL | R0 | eps_wdr | business_investment_pct | -0.121000 | 37
+D3_VAL | R0 | eps_wdr | exports_pct | 0.281500 | 18
+D3_VAL | R0 | eps_wdr | gdp_pct | -0.008600 | 200
+D3_VAL | R0 | eps_wdr | imports_pct | 0.275200 | 200
+D3_VAL | R0 | eps_wdr | policy_rate_ann_pp | 0.015100 | 11
+D3_VAL | R0 | eps_wdr | unemployment_rate_pp | -0.015900 | 6

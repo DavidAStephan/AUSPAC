@@ -1,0 +1,342 @@
+AUSPAC PARITY EXHIBIT §6.3 -- HYBRID monetary 100bp IRF, WALLED (ladder row 4c-H3).
+Register: STAGE_SPEC_4C_H3_HYBRID_EXHIBIT.md. Battery tag: see the .done token that lists this report (no tag is typed here -- verifier (b), L38C).
+run stamp: 2026-11-27 10:48:41
+
+PF PHASE-2 PROBE: PASS asserted (load-bearing precondition, E2.1).
+
+C-H8 (E1 is inert on the default path, MANDATORY, runs FIRST):
+   (i)   build_joint_mce() with NO ARGS: written file byte-identical to the entry copy
+         of consumption_joint_mce.mod : true
+   (ii)  info struct field NAMES+VALUES identical on a second no-arg call (isequaln) : true
+   (iii) sidecar reads the DECLARED form of record (FIN_DEFAULT) : true
+         sidecar: PRODUCER hyb_monetary_irf | FORM Form-A | SOURCE mod_sha1 662c5b76bc38 | ANCHOR off | built 2026-11-27T10:48:41
+   SEEN TO FAIL (EXECUTED at row 4c-H7, probes/h7_ch8_negative_report.txt): perturbing the
+   equation-append anchor (build_joint_mce.m:209) makes (i) report FALSE and SILENTLY --
+   107186 bytes against the tracked 108115, no error at all.
+   ⛔ The var-declaration anchor (:202) is NOT an example of (i) firing: it is caught one
+   step EARLIER by the generator's own assert (:208), which aborts before ch8a is computed.
+   ⛔ And the au_omega_pibar anchor this line USED to name is INERT here -- it is inside
+   `if opts.anchor` and ANCHOR_DEFAULT = false, so the no-args path never reaches it.
+   C-H8 : true
+
+HYBRID BUILD: mode=hybrid pac=0 fin.on=1 fin.H=40 file=/Users/davidstephan/AUSPAC_devws/auspac/model/consumption_joint_hyb.mod
+
+C-H11 (the newline): hyb file's last byte is newline (E1's fix) : true | mce file bytes
+   unchanged by this build : true | C-H11 : true
+   SEEN TO FAIL: the L36P artefact on disk before E1 did not end in \n (verifier note).
+
+H IS READ (never typed): info.fin.H = 40 (want 40) | 'H = 40 quarters' line present : true
+RUN D's opt.leadrho IS READ (never typed) from financial_block_report.txt's Taylor
+  own-lag persistence line ('au_taylor_rho = 0.920000...'): leadrho = 0.920000
+
+COMPILE INVARIANTS: maximum_lead = 1 (want 1) | orig_maximum_endo_lead = 39 (want H-1=39)
+   AUX_ENDO_LEAD count = 76 (want 76, READ: the lead chains AU_IBAR, AU_I_GAP, (L-1) each; R372) | maximum_lag = 1 | PE_MCE_* count = 0 : true
+   R372 negative control: one H-1 chain dropped from the expectation (38) is REJECTED : true
+   invariants : true
+
+BASELINE, READ from auspac_baseline: res_carry = 'rebase', res_window = 12, res_decay = 1,
+   trend true, eff_regime rba, rest_g bgp
+shock: +0.2500 %/q on res_AU_I_GAP at Q1 (pin convention, READ)
+
+a.ipe (PE_MCE_ index set) is EMPTY : true
+
+RUNS B/C (T = 300/400 flat): record tier only (HYB_TIER=landing; the horizon ladder exhibit and the §0 terminal
+  classification are re-solved by the RECORD tier). C-H6 is evaluated on the runs executed; every sign, phase and
+  ratchet wall reads run A, as always. Row DB0.6, register §1.-737.
+
+--- E2.5 THE §0 TERMINAL SWEEP (four runs, same model, same shock, same baseline) ---
+  RUN A: T=200 terminal=flat leadrho=n/a | no-shock relres 2.525e-14 shocked relres 1.948e-14 (wall 1e-10) : true
+    hump +0.002026% @Q150 | trough -0.975291% @Q6   | ratio 0.002078
+  RUN D: T=200 terminal=ar   leadrho=0.920000 | no-shock relres 1.941e-14 shocked relres 1.914e-14 (wall 1e-10) : true
+    hump -0.002651% @Q125 | trough -1.043458% @Q200 | ratio 0.000000
+
+C-H6 (SOLVE CORRECTNESS + NEGATIVE CONTROL): relres < 1e-10 on all 2 run(s) executed (A,D)' shocked and
+   no-shock solves (printed above) | COLD control (guess-free base options, maxit=3, off
+   run A's map): relres 2.876e-01 -- the wall FIRES (seen to fail by construction) : true
+   C-H6 : true
+
+THE RULE (§0 AS AMENDED under R19 option (b'), adopted §1.-338): RECORD TIER ONLY -- runs B/C are not solved under
+  HYB_TIER=landing, so the classification is not evaluated here; the pin logic below reads run A's full-path ratio as always.
+
+C-H12 (R19 b': the amended rule's floor IS the pin's own tolerance, not a second number):
+   FX_PHASE_TOL read from the pin header = 0.02 ; the live R0 row's own tol field = 2.000e-02
+   they agree to 1e-12 : true | equals production's ported 0.02 : true
+   SEEN TO FAIL: edit either the header constant or the R0 row's tol field and they diverge.
+   C-H12 : true
+
+THE HUMP, BY WINDOW AND BY OBJECT (R19 b' as completed at row 4c-H6; REPORTING ONLY --
+the HY pin row still carries the FULL-PATH ratio at the exhibit's own T, the same object
+as R0 and PF). The stationary quarter Q150 is DERIVED as the interior argmax of the longest
+run (T = 200), where the terminal excursion has decayed furthest; it is NOT typed and NOT
+a threshold, and it enters no verdict.
+  run |  T  | last-column window (T-2..T) | interior-window max (1..T-3) | STATIONARY OBJECT @Q150 | which window wins | full-path
+   A  | 200 | +0.000866% @Q198 r=0.000888 | +0.002026% @Q150 r=0.002078 | +0.002026% r=0.002078 | INTERIOR    | +0.002026% @Q150 r=0.002078
+   D  | 200 | -0.898774% @Q198 r=0.000000 | -0.002651% @Q125 r=0.000000 | -0.017309% r=0.000000 | INTERIOR    | -0.002651% @Q125 r=0.000000
+  READING IT: the middle column is a WINDOW maximum, not an object -- where the terminal
+  excursion is wider than three quarters it reports that excursion's own shoulder. The
+  STATIONARY OBJECT column is the object, at one fixed quarter, on every horizon.
+
+C-H5 (the terminal classification is SEEN TO FAIL / SEEN TO PASS on synthetics):
+   synthetic 1 (interior, stable hq=50 all T, ratios 0.30 >> tol) -> PHASE-PROPERTY (want PHASE-PROPERTY)
+   synthetic 2 (hq = T for A/B/C, rD<0.5*rA, trough near-unmoved) -> TERMINAL-ARTEFACT (want TERMINAL-ARTEFACT)
+   synthetic 3 (interior stable hump BELOW the floor, r ~ 0.010) -> UNDECIDED (want UNDECIDED; the
+     old rule called this PHASE-PROPERTY -- this is the DISCRIMINATING case)
+   C-H5 : true
+
+FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = -3.785323419e-01
+   ROW UF: row EU's terms below are weighted by (1-au_frb_on) = 0
+   -au_frb_on*(1-au_fr_rho)*PV_FRB = -3.785323419e-01  (100.0000 %)
+   AU_S_PREM                      = +0.000000000e+00  ( -0.0000 %)
+   -au_s_uip*(100*AU_PV_I_UIP)    = -0.000000000e+00  (  0.0000 % of irf.S(1)) ; au_s_uip = 0.0185000000
+   -au_ru_on*100*(AU_RUX-ref)     = -0.000000000e+00  (  0.0000 %)
+   +au_s_pi*AU_PI_GAP             = -0.000000000e+00  (  0.0000 %)
+   -au_s_pi*AU_PI_US_GAP          = -0.000000000e+00  (  0.0000 %)
+   -au_s_tot*(PCOM_L-PCOM_BAR)    = -0.000000000e+00  (  0.0000 %)
+   residual (a term not listed)   = -3.608e-15 : decomposition complete to 1e-10 : true
+
+--- E2.6 THE EIGHT LEGS (T=200, run A), pf_monetary_irf.m:215-224's exact construction.
+    R1 AND R2 columns READ from the two certified artefacts, never typed.
+  leg             hyb-PF peak    certified R1     rel-R1    sign   certified R2     rel-R2    sign  
+  consumption      -0.2551 %    @Q13   -0.5267 @Q8      0.5157 true    -0.7450         0.6576 true  
+  business inv     -1.4614 %    @Q16   -2.3207 @Q10     0.3703 true    -2.4469         0.4027 true  
+  dwelling inv     -0.9506 %    @Q8    -0.9703 @Q6      0.0203 true    -0.9288         0.0235 true  
+  prices (pi)      -0.0515 %/q  @Q9    -0.0951 @Q4      0.4585 true    -0.0750         0.3137 true  
+  unemployment     +0.1110 pp   @Q10   +0.2880 @Q10     0.6147 true    +0.3719         0.7016 true  
+  term structure   +0.2481 pp ann      +0.2753         0.0989 true    +0.2609         0.0492 true  
+  exchange rate    -0.9753 %    @Q6    -1.7500 @Q7      0.4427 true    -1.5670         0.3776 true  
+  GDP              -0.3341 %    @Q10   -0.5991 @Q8      0.4423 true    -0.7006         0.5231 true  
+
+employment (AU_N): peak -0.1435% @Q10 -- sign leg: employment FALLS : true
+
+WALL fx_ok (R10-P's five-term form, pf_monetary_irf.m:281-286): true   [path Q1/Q2/Q4/Q8/Q12 = -0.3785/-0.6401/-0.9159/-0.9068/-0.6072]
+  strict all(fx<=0) [diagnostic, not gating] : true ; fx(1) = -3.785e-01 ; pos quarters Q1..Q12 = []
+
+C-H4 (the SIGN walls are SEEN TO FAIL): negating the consumption leg's series in a
+   scratch copy of the leg table -> t1_ok(scratch) = false (want false; real t1_ok = true)
+   C-H4 : true
+
+C-H1 (independent recomputation, whole series): max(irf.S,0)/|min(irf.S)| recomputed
+   independently = 0.002077653065 vs script's fxp_ratio = 0.002077653065 | |diff| = 0.000e+00 (wall 1e-12) : true
+   SEEN TO FAIL on a SYNTHETIC path (row 11.10; hump 0.80 beyond W, 0.25 inside, trough -1.00):
+   whole-series ratio = 0.800000000000 vs W-only ratio = 0.250000000000, differ by 5.500e-01 (must exceed 1e-12) : true
+   and the whole-series form returns the FULL-path value (0.80), not the sub-path one (0.25) : true
+   [live path, PRINTED not walled] W=1:60 ratio = 0.000000000000 vs full-path 0.002077653065 -> this path is DISCRIMINATING
+   C-H1 : true
+
+C-H3 (the ratchet is SEEN TO FAIL): synthetic [-1 -0.5 1.05] -> ratio 1.050000 -- BREACHES
+   the HY pin's OWN 'holds' test (>0.002078+0.02) AND production's (>0.929477+0.02,
+   pf_monetary_irf.m:366-371's block) : true
+   C-H3 : true
+
+FX_Q1_POS_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
+   63 comment lines skipped, live rows found = 3, live HY rows = 1
+FX_Q1_POS_PIN: RE-PIN candidate -- irf.S(1) = -3.785323e-01 < pinned -3.455935e-02 (shrunk; not rewritten)
+
+   RE-PIN: NOT ARMED for fx_q1_pos_pin.txt -- pinned -3.455934765016e-02 held, measured -3.785323419237e-01. Arm with AUSPAC_REPIN="fx_q1_pos_pin.txt" to have THE RUN write it at full precision.
+
+C-H2 (fx_q1_pos_pin.txt): HY field 2 == printed measurement to 1e-12 : false
+
+FX_PHASE_PIN reader (per-line startsWith('HY '), never the PF substring regexp):
+   87 comment lines skipped, live rows found = 3, live HY rows = 1
+FX_PHASE_PIN: RE-PIN candidate -- ratio = 0.002078 < pinned 0.243354 (shrunk; not rewritten)
+
+   RE-PIN: NOT ARMED for fx_phase_pin.txt -- pinned 2.433542998504e-01 held, measured 2.077653064827e-03. Arm with AUSPAC_REPIN="fx_phase_pin.txt" to have THE RUN write it at full precision.
+
+  fx_phase hump = +0.002026% @Q150 | trough = -0.975291% @Q6 | ratio (GATES if written) = 0.002078
+  fx_phase_ok (HY) = true
+C-H2 (fx_phase_pin.txt): HY field 2 == printed measurement to 1e-12 (or vacuous under
+   UNDECIDED) : false
+
+
+⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):
+   FX_Q1_POS_PIN[HY] breach = false ; FX_PHASE_PIN[HY] breach = false
+C-H9 (nothing shipped moved): consumption_joint.mod hash entry=662c5b76bc38205a37187ff101d0d02d4f2f1196 exit=662c5b76bc38205a37187ff101d0d02d4f2f1196 : true
+   MODEL VINTAGE STAMP (PRINTED, NOT A WALL -- see the note above): 662c5b76bc38
+   mce file restored byte-identical to entry : true | new git-status lines beyond the
+   generated/gitignored set : (none)
+   consumption_joint_hyb.mod DELIBERATELY LEFT ON DISK (E2.9/E5) : true
+   C-H9 : true
+
+C-H7 (S4 cannot SKIP silently -- three invocations of check_mce_form.py):
+   (1) hyb present         : exit 0, [S4 hybrid: PASS]    found : true
+   (2) hyb moved aside     : exit 0, [S4 hybrid: SKIPPED] found : true
+   (3) PE_MCE_-contaminated: exit 1, [S4 hybrid: FAIL]    found : true (E5a promotion, seen to fail)
+   C-H7 : true
+
+C-H10 (pins re-printed VERBATIM after the run):
+--- auspac/aux/fx_q1_pos_pin.txt ---
+# fx_q1_pos_pin.txt -- R10-P (register §1.-319) ratchet on AUSPAC's Q1 FX positive
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: value|tol|production-comparator, written by the same three runs
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
+# dust. Guards monetary_irf.m's R0 leg and pf_monetary_irf.m's PF leg (fx_ok's Q1-only
+# relaxation to production's window form, check_bk_var.m:180 / commit 4d184af1); the
+# load-bearing auspac_s_peak<0 / irf.S(qs)<0 legs are UNCHANGED (production's 2026-08-10
+# predicate, commit 886c6c37).
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+# ⚖ SUPERSEDED 2026-09-08 (row 1.2b, §1.-374/-375, PRINCIPAL RULING 2): "re-pin BY HAND" above is
+# NO LONGER THE PROCEDURE and was never satisfiable -- check_stage S4 forbids a hand-edited pin row
+# ("written BY A RUN, never by a build"), so the header and the guard contradicted each other while
+# the code had no replace path at all. A re-pin is now performed BY THE RUN, at %.12e, via
+# auspac/parity/repin_hy_row.m, armed per-file and explicitly:
+#     AUSPAC_REPIN="<this file's basename>" matlab -batch "..."
+# UNARMED it is a no-op and this ratchet behaves exactly as before. ARMED it REFUSES a BREACH and
+# REFUSES any UPWARD move even inside tolerance (a pin nudged up each run is a slow leak, not a
+# ratchet), and the run PRINTS "RE-PIN WRITTEN BY THIS RUN ... <old> -> <new>" into its report,
+# which is the evidence check_stage S4 now VERIFIES. Controls: repin_hy_row_control.m.
+# tol = 2*options_.dynatol.f, read from the solver at run time by both scripts, never typed.
+#
+# Ground (M1 run 6, ADJUDICATION_M1_RUN6_AND_MEMO_R10.md, §(A)): production's own
+# s_gap(Q1) on eps_i, REGIME=0 = +3.735e-05 -- POSITIVE, which falsified AUSPAC's old
+# strict all(sw<=0) predicate against the very model it certifies against.
+#
+# Format: regime | auspac_q1_value | tol | production_q1_value
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+#
+# ⚖ ADJUDICATED, NOT RE-PINNED — 2026-09-08, ladder row 1.2b (battery L56B, register §1.-374).
+# Both forward regimes print a RE-PIN CANDIDATE: PF fx(1) = -4.151232e-02 against the pinned
+# -4.125805e-02, HY irf.S(1) = -3.455935e-02 against -3.452701e-02. Both are SHRINKS — a deeper
+# Q1 appreciation — and this ratchet forbids only GROWTH, so NEITHER IS A BREACH and the pinned
+# rows below still hold. R0 did NOT move: monetary_irf.m reports FX_Q1_POS_PIN: HOLDS at
+# -4.124619e-02 within tol 2.000e-09. That contrast is measured; a MECHANISM for it is not, and
+# none is asserted here.
+# ⛔ AND THE ROWS ARE DELIBERATELY LEFT AT THEIR PRIOR VALUES, WHICH IS THE FINDING. The header
+# above says a shrink is re-pinned BY HAND. But the only artefact carrying the new numbers prints
+# them at SEVEN significant figures (-4.151232e-02), i.e. ~1e-8 precision, against this file's own
+# tolerance of 1.594e-09 — an order of magnitude COARSER than the tolerance it would be checked
+# at. Hand-typing the row would fabricate five digits and could fail the next run on rounding
+# alone. ⇒ the re-pin is OWED and must be WRITTEN BY A RUN at full precision (the shape the header
+# already requires of R0/PF/HY), and the reporting precision is filed as an instrument gap:
+# A RATCHET WHOSE TOLERANCE IS FINER THAN ITS OWN ARTEFACT'S PRECISION CANNOT BE RE-PINNED FROM IT.
+R0 | -4.124619347179e-02 | 2.000e-09 | 3.735000e-05
+PF | -4.125805429825e-02 | 1.594e-09 | 3.735000e-05
+# RE-PIN 2026-09-08T13:40:39 by repin_hy_row.m (armed AUSPAC_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY -3.455934765016e-02 -> -3.455934765016e-02 | tol 1.594e-09 -> 1.594e-09
+# RE-PIN 2026-09-08T14:17:43 by repin_hy_row.m (armed AUSPAC_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY -3.455934765016e-02 -> -3.455934765016e-02 | tol 1.594e-09 -> 1.594e-09 | dir NO-GROW
+HY | -3.455934765016e-02 | 1.594e-09 | 3.735000e-05
+
+--- auspac/aux/fx_phase_pin.txt ---
+# fx_phase_pin.txt -- ladder row 4a-B8 (register §1.-326) ratchet on AUSPAC's
+# PIN-CLASS: MEASURED
+# PIN-CLASS-WHY: value|tol|production-comparator, written by monetary_irf/pf_monetary_irf/hyb_monetary_irf
+# ⭐ DECLARED 2026-09-08 (row PP1, register §1.-376) for CHECK PP, the POST-COMMIT pin-provenance
+# guard. MEASURED rows must be WRITTEN BY A RUN, so a commit changing one must also carry that
+# battery's token; ADJUDICATED rows are verdicts NO run can write, so a token would prove nothing
+# and they are exempt -- VISIBLY, printed by the check, never silently. MIXED files are governed
+# row by row on a MECHANICAL selector (does the row carry a numeric literal?), deliberately
+# over-inclusive per the Check M / J / T doctrine: a false positive is adjudicated ONCE into
+# pin_provenance_pin.txt rather than filtered by a heuristic.
+# ⛔ CHECK PP FAILS CLOSED on a pin file with no PIN-CLASS line. The class is a FACT ABOUT THE
+# FILE, declared here and read mechanically -- never inferred from the header prose, which is the
+# fail-open defect that cost design v4 of check_stage S4 (register §1.-375).
+# |hump|/|trough| FX PHASE ratio, ported from production's fx_phase_ok
+# (check_bk_var.m:173-181, check_bk.m:118-137). Guards monetary_irf.m's R0 leg and
+# pf_monetary_irf.m's PF leg. A SEPARATE file from fx_q1_pos_pin.txt on purpose: both
+# existing readers do `regexp(live_txt,'R0 \| ...','once')`, which takes the FIRST live
+# R0 row -- a second R0 row in the same file (a different object, a different tolerance,
+# a different ratchet ground) is a live-row ambiguity no assert would catch.
+#
+# Object: fx_ratio = max(hump,0) / max(|trough|,eps); hump = max and trough = min OVER
+# THE WHOLE path (NOT the Q1-12 window -- that window belongs to fx_ok, not this
+# ratchet). fx_ratio is dimensionless (a ratio of two `%` numbers) -- no unit-class
+# bridge needed, the one instrument in this ladder with no /100 question.
+#
+# Ratchet, not a threshold: the pinned value may not GROW past pinned+tol. A SHRINK is
+# printed as a RE-PIN candidate and never auto-rewritten -- adjudicate, then re-pin by hand.
+# ⚖ SUPERSEDED 2026-09-08 (row 1.2b, §1.-374/-375, PRINCIPAL RULING 2): "re-pin BY HAND" above is
+# NO LONGER THE PROCEDURE and was never satisfiable -- check_stage S4 forbids a hand-edited pin row
+# ("written BY A RUN, never by a build"), so the header and the guard contradicted each other while
+# the code had no replace path at all. A re-pin is now performed BY THE RUN, at %.12e, via
+# auspac/parity/repin_hy_row.m, armed per-file and explicitly:
+#     AUSPAC_REPIN="<this file's basename>" matlab -batch "..."
+# UNARMED it is a no-op and this ratchet behaves exactly as before. ARMED it REFUSES a BREACH and
+# REFUSES any UPWARD move even inside tolerance (a pin nudged up each run is a slow leak, not a
+# ratchet), and the run PRINTS "RE-PIN WRITTEN BY THIS RUN ... <old> -> <new>" into its report,
+# which is the evidence check_stage S4 now VERIFIES. Controls: repin_hy_row_control.m.
+#
+# FX_PHASE_TOL = 0.02 is a PORT, typed from check_bk_var.m:176 / check_bk.m:120 --
+# production's own tolerance, not derived and not tuned.
+#
+# Production's own three ratios, for comparator context ONLY (each is a WALL on its own
+# gate_ok, never a target for AUSPAC's pin -- AUSPAC's FEER leg is unported, so its
+# pin is EXPECTED to differ):
+#   R0 (check_bk_var.m:175, gate_ok at check_bk_var.m:198): 0.929477
+#   R2 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.769819
+#   R1 (check_bk.m:119,     gate_ok at check_bk.m:143):     0.371863
+#
+# Format: regime | auspac_ratio | tol | production_regime0_ratio (fixed context, not a per-regime map)
+# Field 4 carries production's REGIME=0 gate value (0.929477) on BOTH rows as fixed
+# context; AUSPAC's PF leg is a perfect-foresight solve, not production's R2/R1
+# expectation regime, so no per-regime counterpart is claimed for the PF row -- mapping
+# it to R2/R1 would need a ruling [adjudication ADJUDICATION_4A_B8_L36A.md (b), §1.-326].
+# Rows R0 / PF are written by monetary_irf.m / pf_monetary_irf.m on their OWN first run
+# after this apply -- never typed here.
+# ROW 4c-H3: a third live tag HY -- the HYBRID exhibit (auspac/parity/hyb_monetary_irf.m,
+# consumption_joint_hyb.mod, T = 200). SUBSTRING CHECK, BOTH WAYS: the live tags R0 / PF / HY
+# are pairwise non-containing, which matters because THIS file's PF reader is a SUBSTRING
+# regexp ('PF \| ...') over the joined live text, not a per-line match. The HY reader is
+# per-line startsWith('HY ') with an assert of at most ONE live HY row.
+# The HY row is written by hyb_monetary_irf.m on its own first run -- never typed here.
+# The HY row carries the FULL-PATH ratio at the exhibit's own T = 200, the same object as
+# R0/PF; §0's terminal classification is recorded beside it; a change of T re-poses this pin
+# and takes an adjudicated re-pin (the R17 class), never a widened tolerance.
+# ⚖ R19 OPTION (b') ADOPTED 2026-09-07 (§1.-338), on row 4c-H4's measurement (§1.-337).
+# THE HY ROW GUARDS THE PUBLISHED PEAK SIGN AT THIS EXHIBIT'S OWN T = 200, AND ONLY THERE.
+# Row 4c-H4 measured that the hybrid's FX path carries TWO objects whose max is what gets
+# reported: a LAST-COLUMN EXCURSION whose amplitude is NON-MONOTONE in T (+0.027816 % @Q200 at
+# T=200, below +0.000789 % at T=250, back up to +0.001470 % @Q300 at T=300, below again at
+# T=400 and T=600) and a STATIONARY INTERIOR FEATURE at Q135 (+0.000789 %, ratio 0.007421, the
+# same at T = 250/400/600). At T = 200 the last-column excursion wins and the full-path ratio
+# is 0.261725; at T = 400 the interior feature wins and it is 0.007421. THE TWO ARE DIFFERENT
+# OBJECTS AND THIS ROW PINS NEITHER OF THEM SEPARATELY -- it pins the full-path ratio, which is
+# what R0 and PF also pin, at the T the exhibit publishes. A change of T therefore re-poses this
+# pin in a way a tolerance cannot absorb: re-pin by adjudication (the R17 class).
+# The amended rule that classifies this object reads FX_PHASE_TOL from THIS FILE (never a typed
+# second copy) and is asserted against the R0 row's own tol field at C-H12.
+# WHAT THE EXHIBIT'S REPORT PRINTS BESIDE THIS PIN, and what it does not claim (narrowed at row
+# 4c-H6, §1.-341, after 4c-H5's own pre-registered test showed the first wording over-claimed):
+# per run, the LAST-COLUMN WINDOW max (T-2..T), the INTERIOR-WINDOW max (1..T-3), and the
+# STATIONARY OBJECT at a fixed quarter derived as the interior argmax of the longest run. The
+# first two are WINDOW maxima, not objects -- where the terminal excursion is wider than three
+# quarters the interior window reports that excursion's own shoulder, which is what it did at
+# three of four runs at 4c-H5. It is the STATIONARY OBJECT column, at one fixed quarter on every
+# horizon, that names the second object. None of the three enters the classification or this pin.
+R0 | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+PF | 0.000000000000e+00 | 2.000e-02 | 9.294770e-01
+# RE-PIN 2026-09-08T13:40:39 by repin_hy_row.m (armed AUSPAC_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY 2.433542998504e-01 -> 2.433542998504e-01 | tol 2.000e-02 -> 2.000e-02
+# RE-PIN 2026-09-08T14:17:43 by repin_hy_row.m (armed AUSPAC_REPIN=fx_q1_pos_pin.txt,fx_phase_pin.txt): HY 2.433542998504e-01 -> 2.433542998504e-01 | tol 2.000e-02 -> 2.000e-02 | dir NO-GROW
+HY | 2.433542998504e-01 | 2.000e-02 | 9.294770e-01
+
+   fx_q1_pos_pin.txt: 63 comment lines skipped, live rows found = 3
+   fx_phase_pin.txt : 87 comment lines skipped, live rows found = 3
+   numel(fields)==4 on every live row : fx_q1_pos_pin true | fx_phase_pin true
+   HY-tag substring test (R0/PF/HY pairwise non-containing, BOTH ways) : true
+   R0/PF ROWS unchanged BY THIS RUN (vs the pin text this run read before writing; byte-identical, IN-SCRIPT):
+     fx_q1_pos_pin.txt R0 : PASS | PF : PASS
+     fx_phase_pin.txt  R0 : PASS | PF : PASS
+   token diff against the last green .done -- a battery-DIGEST-level control, not
+   reproducible inside this script; disclosed, not fabricated.
+   C-H10 : true
+
+--- E2.10 THE TOKEN (rule P25 K3: never a bare pass) ---
+HYB PARITY (§6.3 monetary, hybrid-PF vs certified R1/R2): TIER 1 STRUCTURAL WALLS PASS;
+  7 of 8 TIER-3 COMPARATORS OUTSIDE BAND
+
+Q200-CLASSIFICATION FOR THE RECORD: RECORD TIER ONLY

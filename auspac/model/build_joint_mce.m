@@ -285,6 +285,31 @@ if opts.fin
     hitp = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_PID\s*=.*;\s*$', 'once')));
     assert(numel(hitp) <= 1, 'build_joint_mce ROW EU: expected at most one AU_PV_PID equation, found %d', numel(hitp));
     if ~isempty(hitp), lines{hitp} = sprintf('\tAU_PV_PID =  (1-%.16g)*(AU_PI_GAP_TAR(+1)-AU_PI_US_GAP(+1))+%.16g*AU_PV_PID(+1);', beta_uip, beta_uip); end
+    % ⭐ ROW UF (2026-11-26, register §1.-1210, R478 PROVISIONAL; programme SW stages S9-S11): FR-BDF's expected real short-rate spread,
+    % DISCOUNTED at beta_uip 0.92 (as R0's literal), MODEL-CONSISTENT, in both forward regimes. The R0 belief literal (apply_review_rows ROW UF) is
+    % REPLACED, never summed with, by its forward recursion AU_PV_FRB = (i - i*) - (pi(+1) - pi*(+1)) + beta_uip*AU_PV_FRB(+1), the inflation gap
+    % to the TARGET as row EU's AU_PV_PID. ⛔ [superseded 2026-11-26, the second build] the UNDISCOUNTED recursion: it failed W1 (the grown
+    % no-shock solve diverged) and W3e (horizon witness 0.78) at UF3, accumulating any non-zero spread over the whole horizon. The legs,
+    % the premium and the mining slot are R0's: the three regimes differ in the expectation only. The AU_PV_ name gives it pf_solve_auspac's zero
+    % pin at T+1 (the sum beyond the horizon is zero); X_AU_FRBREF is the forward model's own no-shock path's sum (pf_emref_attach, au_frs_on off
+    % on that path). ⛔ [superseded 2026-11-26, the first build of this row] the forward NOMINAL UIP (ECB-(RE)BASE eq. 10, AU_DE_L(+1) = AU_SPR -
+    % AU_S_PREM, the equilibrium held): it FAILED forward wall W3e at UF2. The horizon-invariance witness moved 5.48e-2 of the hosts' peak between
+    % T* 320 and 380, against a bar of 5.93e-5 (evidence/UF2_pf_gates.txt). With no level anchor the nominal rate is a unit root, and its impact
+    % jump prices a terminal that NFA's slow adjustment (stages/S10.md: settled by about Q800) has not reached at Q320-380.
+    hpv = find(~cellfun(@isempty, regexp(lines, '^\s*AU_PV_FRB\s*=.*;\s*$', 'once')));
+    assert(numel(hpv) <= 1, 'build_joint_mce ROW UF: expected at most one AU_PV_FRB equation, found %d', numel(hpv));
+    if ~isempty(hpv)
+        % THE REFERENCE NETS THE FLOW, not the sum (MEASURED, chain UF4: netting the sum, as R0 does, failed W1 and W3e). A forward sum's value
+        % depends on the path beyond any horizon, so a sum taken from the 2T reference path disagrees with a shorter solve's own T+1 pin, and a
+        % longer solve holding it past 2T kinks there (AU_IB_M's target growth peaked in the last window, rho2 1.00000). Netting the flow
+        % (stage S9's forward C, the device S8's UIP used) makes the sum exactly zero along the reference path at any horizon. X_AU_FRBREF is
+        % therefore the reference path's own FLOW in the forward files (pf_emref_attach) and its literal SUM in R0 (auspac_baseline).
+        lines{hpv} = sprintf('\tAU_PV_FRB =  ((AU_I_GAP-(AU_I_US-AU_IBAR_US))-(AU_PI_GAP_TAR(+1)-AU_PI_US_GAP(+1))-X_AU_FRBREF)+%.16g*AU_PV_FRB(+1);', beta_uip);
+        hsf = find(~cellfun(@isempty, regexp(lines, '^\s*AU_S_GAP\s*=.*;\s*$', 'once')));
+        assert(numel(hsf) == 1 && numel(strfind(lines{hsf}, '(AU_PV_FRB-X_AU_FRBREF)')) == 1, 'build_joint_mce ROW UF: the AU_S_GAP line does not read (AU_PV_FRB-X_AU_FRBREF) once');
+        lines{hsf} = strrep(lines{hsf}, '(AU_PV_FRB-X_AU_FRBREF)', 'AU_PV_FRB');
+        fprintf('build_joint_mce ROW UF: AU_PV_FRB (the expected real-spread sum) by its forward recursion, discounted at %.4g, its flow net of the reference path''s\n', beta_uip);
+    end
     kxu = find(strcmp(strtrim(lines), 'X_AU_BSYUSREF'));   % ROW UIP (programme A3): the row's one reader is the R0 literal replaced above; a declared, unused varexo is a Dynare error
     assert(numel(kxu) <= 1, 'build_joint_mce ROW UIP: expected at most ONE X_AU_BSYUSREF declaration, found %d', numel(kxu)); lines(kxu) = [];
 end
