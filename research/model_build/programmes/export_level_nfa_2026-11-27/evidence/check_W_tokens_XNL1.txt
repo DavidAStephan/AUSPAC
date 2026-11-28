@@ -1,0 +1,18 @@
+=== pf_gates_auspac_report.txt (frozen < , live >)
+=== monetary_irf_report.txt (frozen < , live >)
+=== tot_parking_report.txt (frozen < , live >)
+7c7
+<         declares 2 exogenous (AU_REST_DEM, AU_IB_AG). No component is unaccounted for : true
+---
+>         declares 3 exogenous (AU_REST_DEM, AU_IB_AG, AU_GSC). No component is unaccounted for : true
+=== govt_shock_report.txt (frozen < , live >)
+=== cutover_package_report.txt (frozen < , live >)
+8c8
+<         DELIVERED — PF PARITY (§# monetary, auspac-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 7 of 8
+---
+>         DELIVERED — PF PARITY (§# monetary, auspac-PF vs ll-R1): TIER 1 STRUCTURAL WALLS PASS; 8 of 8
+
+READ (2026-11-27, before the re-freeze): every verdict token of the five drifted reports is IDENTICAL to the frozen record's but two lines.
+(1) tot_parking T5 self-check: 3 declared exogenous components (AU_GSC added by ROW XN, zero on that arm), still true.
+(2) cutover package: its quote of the PF monetary report's comparator count, 7 of 8 -> 8 of 8; the PF monetary report itself (frozen at UFF1,
+    not re-run by a light battery) already read 8 of 8; a comparator count, no wall. No wall token changed.

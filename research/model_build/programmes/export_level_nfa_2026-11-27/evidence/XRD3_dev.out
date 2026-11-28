@@ -1,0 +1,26 @@
+DEV XRD3 START 11-28 13:26:48 | record 31ac6baf6509 | sync 1s
+DEV_SET au_ga_on: 1 -> 0
+DEV_SET au_pd_on: 1 -> 0
+edited joint f071b7f4d49c (2 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    cpi_inflation_yy_pp          record   +0.1733  screen   -0.1780  SIGN, MOVE
+  eps_eff_bar    real_exchange_rate_pct       record   +0.8142  screen   +0.6663  MOVE
+  eps_g          cpi_inflation_qtr_pp         record   +0.1204  screen   +0.1337  MOVE
+  eps_g          cpi_inflation_yy_pp          record   +0.4427  screen   +0.5017  BAND in->OUT, MOVE
+  eps_g          exports_pct                  record   -0.4631  screen   -0.2732  BAND in->OUT, MOVE
+  eps_g          i10y_ann_pp                  record   +0.0720  screen   +0.0815  MOVE
+  eps_g          imports_pct                  record   +1.1181  screen   +0.9620  MOVE
+  eps_g          policy_rate_ann_pp           record   +0.3501  screen   +0.3936  MOVE
+  eps_g          policy_rate_qtr_pp           record   +0.0875  screen   +0.0984  MOVE
+  eps_g          real_exchange_rate_pct       record   -2.2067  screen   -1.3571  MOVE
+  eps_pop_barB   real_exchange_rate_pct       record   +1.4291  screen   +1.2759  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0014  screen   +0.0012  MOVE
+R0 SCREEN DIFF: 1 sign, 2 band (0 in / 2 out), 12 move | 208 cells
+R0 panel: 145s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.936170    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.920697    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -3.515465  Q(T-40)   -2.375929  Q(T)   -1.853065    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -1.853065    FAIL MOVING HDEP
+R0 LR: 193s
+DEV XRD3: DONE (193s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_XRD3_20261128_132648.log

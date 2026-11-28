@@ -776,6 +776,58 @@ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_frb_on = 1;   // R
       sprintf('au_pd_theta = %.6g;   // ROW UF (R479): CALIBRATED on R0''s own internal balance (stages/S11.md), %% of real appreciation per 1 %% shift of the consumption target\n', uf_pd) ...
       sprintf('au_wd_on = 1;   // ROW UF (R479): the world-demand correction of the FEER leg\n') ...
       sprintf('au_wd_theta = %.6g;   // ROW UF (R479): CALIBRATED on R0''s own internal balance (stages/S11.md), %% of real depreciation per 1 %% of world demand, net of the FEER''s\n', uf_wd) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the parameters not assigned');
+% ---- ROW XN (programme XN, register §1.-1214; the principal 2026-11-27: "a3 then a2 then b1", and on A3's fix "Model fix";
+% research/model_build/programmes/export_level_nfa_2026-11-27/FINDINGS.md). Three parts, each behind its own switch:
+% (A3) THE THREE EXOGENOUS DEMAND LEVELS SCALE WITH EFFICIENCY AND LABOUR SUPPLY. AU_REST_DEM, AU_IB_AG and AU_IV_FARM are exogenous levels
+%   auspac_baseline projects at the efficiency-labour trend; a LEVEL shift of AU_EFF_L or AU_LSUP_L left them on that path, so after a global
+%   efficiency rise demand fell short (an unemployment gap of +0.003 pp with the exchange rate held) and the closure depreciated 0.09 %
+%   (evidence/XA1.txt, XA2.txt: with the three scaled and no closure the global arm ends exactly neutral). Every read in the model is now
+%   X*exp(AU_GSC), AU_GSC = au_gsc_on*(AU_EFF_L + AU_LSUP_L - X_AU_GSCREF), X_AU_GSCREF = the two exogenous' own sum (history here, projection
+%   in auspac_baseline, set before innov0 as row FQ's reference): zero on history, on every no-shock path and on every arm that leaves
+%   efficiency and labour supply alone. The NAIRU does not scale them (the baseline's own growth rule).
+% (A2) THE WORLD-DEMAND LEG READS WORLD DEMAND NET OF HOME SUPPLY, the FEER's own argument (au_wdn_on). Row UF's leg read world demand alone and
+%   depreciated 0.10 % on a global shock; with A3 the global arms then end exactly neutral and the home-supply arms' unemployment gap falls
+%   from -0.0019 to -0.00005 pp, the world-demand and demand arms unchanged (evidence/XA3.txt). au_wd_theta (R479) is unchanged.
+% (B1) FRB/US's NET-FOREIGN-ASSET TERM in AU_S_BAR: REMOVED with row LG (R489, the principal 2026-11-27: "stick to following ecb-base/ausm/emma.
+%   Neutral is fixed"). On at 0.02 it failed wall W3e (chain XN3; strip XS1 with it off passes); it landed switched off at XNL1 and its code
+%   went with row LG's build (register §1.-1215). The record of the term is FINDINGS.md and evidence/XB2.txt, XB3.txt, XN3_*, XS1_*.
+for xn_n = {'au_gsc_on', 'au_wdn_on', 'au_nfx_on', 'au_nfx_k', 'AU_GSC', 'X_AU_GSCREF'}   % the two B1 names stay in the list: they must not come back unseen
+    assert(isempty(regexp(txt, ['(?<![A-Za-z0-9_])' xn_n{1} '(?![A-Za-z0-9_])'], 'once')), 'apply_review_rows ROW XN: the name %s already exists in the joint', xn_n{1});
+end
+xn_m0 = regexp(txt, '(?m)^model;$', 'once'); xn_m1 = regexp(txt, '(?m)^end;$'); xn_m1 = xn_m1(end); assert(~isempty(xn_m0) && xn_m1 > xn_m0, 'apply_review_rows ROW XN: the model block');
+xn_mod = txt(xn_m0:xn_m1-1);
+for xn_v = {{'AU_REST_DEM', 2}, {'AU_IB_AG', 7}, {'AU_IV_FARM', 1}}
+    xn_re = ['(?<![A-Za-z0-9_])' xn_v{1}{1} '(?![A-Za-z0-9_\(])'];   % the ( ESCAPED: MATLAB's engine matches nothing with a bare ( in this class (the XN1 pilot's abort)
+    assert(numel(regexp(xn_mod, xn_re)) == xn_v{1}{2}, 'apply_review_rows ROW XN (A3): %s is read %d times in the model block, expected %d', xn_v{1}{1}, numel(regexp(xn_mod, xn_re)), xn_v{1}{2});
+    xn_mod = regexprep(xn_mod, xn_re, [xn_v{1}{1} '*exp(AU_GSC)']);
+end
+txt = [txt(1:xn_m0-1) xn_mod txt(xn_m1:end)];
+xn_f = regexp(txt, '(?m)^\tAU_FEER_L =  au_rho_wdrcap\*AU_FEER_L\(-1\)\+\(1-au_rho_wdrcap\)\*\(([^\n]*)\);$', 'tokens');
+assert(numel(xn_f) == 1 && startsWith(xn_f{1}{1}, 'AU_WDR_DD-AU_WDR_DD_BAR-'), 'apply_review_rows ROW XN (A2): the FEER''s argument is not world demand net of home supply');
+xn_w = sprintf('\tAU_FEERW_L =  au_rho_wdrcap*AU_FEERW_L(-1)+(1-au_rho_wdrcap)*(AU_WDR_DD-AU_WDR_DD_BAR);');
+assert(numel(strfind(txt, xn_w)) == 1, 'apply_review_rows ROW XN (A2): row UF''s world-demand leg');
+txt = strrep(txt, xn_w, sprintf('\tAU_FEERW_L =  au_rho_wdrcap*AU_FEERW_L(-1)+(1-au_rho_wdrcap)*((1-au_wdn_on)*(AU_WDR_DD-AU_WDR_DD_BAR)+au_wdn_on*(%s));', xn_f{1}{1}));
+xn_e = regexp(txt, '(?m)^end;$'); xn_e = xn_e(end);
+txt = [txt(1:xn_e-1) sprintf('\t[blockname='''',name=''AU_GSC'']\n\tAU_GSC =  au_gsc_on*(AU_EFF_L+AU_LSUP_L-X_AU_GSCREF);\n\n') txt(xn_e:end)];
+n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_GSC\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW XN: AU_GSC not declared');
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_GSCREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW XN: X_AU_GSCREF not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_gsc_on\n\tau_wdn_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW XN: the parameters not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_gsc_on = 1;   // ROW XN (A3): the exogenous demand levels scale with efficiency and labour supply (0: they stay on the baseline''s path)\n') ...
+      sprintf('au_wdn_on = 1;   // ROW XN (A2): the world-demand leg reads world demand net of home supply, the FEER''s argument (0: world demand alone, row UF)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW XN: the parameters not assigned');
+% ---- ROW LG (register §1.-1215; the principal 2026-11-28: "yes, step 1"). THE PUBLIC-ABSORPTION AND PRIVATE-DEMAND LEGS OF THE EQUILIBRIUM REAL
+% EXCHANGE RATE ARE SWITCHED OFF in all three regimes (au_ga_on, au_pd_on: 1 -> 0). The two legs were CALIBRATED at row UF (R479) so that a
+% PERMANENT shift of public or private demand returns unemployment to the NAIRU; no reference model carries such a term (FR-BDF, ECB-BASE,
+% ECB-(RE)BASE, the RBA small model: research/comparators/closure_ecb_frbdf_2026-11-27/). MEASURED in the dev workspace (programme XN,
+% evidence/XS3_*, XRD3_*, XR3.txt): forward walls W1, W2 and W3e all TRUE (the W3e witness invariant); R0 at Q1000 a standing unemployment gap
+% of -0.037 pp after a permanent 1 %-of-GDP public-spending shift and -0.019 pp after a permanent 1 % private-demand shift (zero with the legs);
+% commodity, world-demand and every temporary arm unchanged. The legs' equations, loadings and references stay built (switches, not deletions).
+% Both legs are in gap form (zero on every no-shock path), so no constant moves.
+for lg_n = {'au_ga_on', 'au_pd_on'}
+    lg_re = ['(?m)^' lg_n{1} ' = 1;   //'];
+    assert(numel(regexp(txt, lg_re)) == 1, 'apply_review_rows ROW LG: the assignment %s = 1 is not there exactly once', lg_n{1});
+    txt = regexprep(txt, lg_re, [lg_n{1} ' = 0;   // ROW LG (register 1.-1215): OFF, the leg has no reference-model counterpart; [superseded] 1   //'], 'once');
+end
+assert(isempty(regexp(txt, 'au_nfx|AU_NFX', 'once')), 'apply_review_rows ROW LG: the FRB/US net-foreign-asset term (B1) is still in the joint');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -970,6 +1022,10 @@ if nargin >= 2 && ~isempty(root)
     db.X_AU_PDREF = dseries(uf_xpd, db.dates(1), 'X_AU_PDREF'); db.AU_PDS = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PDS');
     uf_fw = db.AU_FEER_L.data; uf_fw(isfinite(uf_fw)) = 0; db.AU_FEERW_L = dseries(uf_fw, db.dates(1), 'AU_FEERW_L');   % zero by its own law, on the FEER's NaN pattern
     fprintf('apply_review_rows ROW UF: AU_PDS and AU_FEERW_L zero on history; X_AU_SPREF keeps row EU''s shadow spread (the leaky integral reads the rule''s rate)\n');
+    assert(all(ismember({'AU_EFF_L', 'AU_LSUP_L'}, db.name)), 'apply_review_rows ROW XN: dbase_updated lacks AU_EFF_L or AU_LSUP_L');
+    xn_gx = db.AU_EFF_L.data + db.AU_LSUP_L.data; xn_gx(~isfinite(xn_gx)) = 0;
+    db.X_AU_GSCREF = dseries(xn_gx, db.dates(1), 'X_AU_GSCREF'); db.AU_GSC = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_GSC');   % ROW XN (A3): the realised sum, so the scale is zero on history
+    fprintf('apply_review_rows ROW XN: X_AU_GSCREF (efficiency + labour supply, last %.6f) and AU_GSC (zero) histories written\n', xn_gx(end));
     db.AU_PCIB_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCDV_L');   % ROW AB: both states are zero on history
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));

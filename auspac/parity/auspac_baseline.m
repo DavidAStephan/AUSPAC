@@ -1063,6 +1063,7 @@ if ~isempty(jsn)
 end
 
 jfq = find(strcmp(exon, 'X_AU_QMREF'), 1); if ~isempty(jfq), X0(:, jfq) = X0(:, strcmp(exon, 'AU_QM_TREND')); fprintf('auspac_baseline ROW FQ: X_AU_QMREF = the mining trend''s own projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jfq), T, X0(T, jfq)); end
+jgs = find(strcmp(exon, 'X_AU_GSCREF'), 1); if ~isempty(jgs), X0(:, jgs) = X0(:, strcmp(exon, 'AU_EFF_L')) + X0(:, strcmp(exon, 'AU_LSUP_L')); fprintf('auspac_baseline ROW XN: X_AU_GSCREF = efficiency + labour supply on their own projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jgs), T, X0(T, jgs)); end   % ROW XN (A3, register §1.-1214): set BEFORE innov0, as row FQ's reference; it needs no gate
 jpd = find(strcmp(exon, 'X_AU_PDREF'), 1); if ~isempty(jpd), X0(:, jpd) = X0(:, strcmp(exon, 'res_AU_HH_OCOR')); fprintf('auspac_baseline ROW UF: X_AU_PDREF = the consumption target''s own residual projection (Q1 %.6f, Q%d %.6f)\n', X0(1, jpd), T, X0(T, jpd)); end   % ROW UF (register §1.-1210): AU_PDS is the target's shift net of its no-shock path, so the reference is the residual's own projection (as ROW FQ); an exercise perturbs res_AU_HH_OCOR, never this column   % ROW FQ (audit 2 C1): before innov0, so the reference pass reads it
 innov0 = dseries(X0, last+1, exon);
 

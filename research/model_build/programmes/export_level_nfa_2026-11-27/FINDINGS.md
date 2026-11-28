@@ -88,3 +88,72 @@ that is what the legs close today.
   most of the temporary-shock NFA return for a u-gap cost of about 0.01 pp [inferred, linear; not run].
 - **B2.** FRB/US's closure (a learning neutral rate in place of the legs): NOT recommended as built: slow, it makes temporary policy shocks
   near-permanent, and the efficiency arm drifts. Its value here is as a cross-check: at Q1000 its exchange rates are within about 0.1 % of the legs'.
+
+## After the principal's "Commit then a3 then a2 then b1" (2026-11-27 evening; commit e4561e003 holds everything above)
+
+**A3, traced: the probe's GLOBAL arm was not global** (`evidence/XA1.txt`, `XA2.txt`). With every leg and the integral off, every
+investment component the model determines ends at or above +1 % (non-mining +1.015, mining +1.009, dwellings +1.003); business
+investment ends 0.98 only because FARM investment `AU_IB_AG` does not move: it is an exogenous level that `auspac_baseline.m` projects at
+the efficiency-labour trend, and a level shift of `AU_EFF_L` leaves it on that path. So do `AU_REST_DEM` and `AU_IV_FARM`. Scaling the
+three by 1 % with the arm (`mult:`, a new form in `xn_solve.m`) and no closure: the unemployment gap +0.0000 pp, NFA -0.008 % of quarterly
+GDP, exports +1.0001, imports, investment, government spending all within 0.0007 of 1. **The model is neutral; the arm was incomplete.**
+Alone, rest-of-demand removes about a third of the slack, farm investment about 60 %, farm inventories almost none. The earlier sentence
+that R430's composition might be the cause is withdrawn; the investment shortfall is farm investment. **The principal chose the MODEL fix.**
+
+**A2, read before it was built** (`evidence/XA3.txt`; in R0 the leg on the FEER's argument is exactly the world-demand leg switched off with
+the FEER loading at 0.5894640 - 0.100268 = 0.4891960). With the three levels scaled: global efficiency u gap +0.00000 pp, NFA -0.003,
+exports 1.0000 at Q1000; global population the same (NFA +0.017); home efficiency and home hours alone: the u gap -0.00005 pp (-0.0019 as
+built); world demand alone, public spending and the commodity price IDENTICAL to as built. On the probe's arm as it stood (levels not
+scaled) A2 gives exports 1.027.
+
+**B1, measured** (`evidence/XB3.txt`, on A2; Q1000):
+
+| loading | u gap, permanent public / private / commodity | NFA, same arms | NFA after eps_s at Q200 |
+|---|---|---|---|
+| 0 | -0.00002 / -0.00009 / +0.00001 | -44.9 / -54.3 / -33.3 | -1.86 |
+| 0.02 | -0.0129 / -0.0162 / -0.0101 | -36.4 / -44.5 / -27.5 | -1.43 |
+| 0.03 | -0.0176 / -0.0223 / -0.0140 | -33.2 / -40.8 / -25.3 | -1.25 |
+| 0.05 | -0.0250 / -0.0318 / -0.0201 | -28.3 / -35.1 / -21.8 | -0.96 |
+
+The cost is concave in the loading, so the earlier inference ("about 0.01 pp at 0.02 to 0.03") UNDERSTATED it; withdrawn. No loading read
+returns the temporary-shock NFA inside the long-run probe's tolerance at Q200. Built at **0.02**, the smallest read, behind its own switch.
+
+**Row XN** (`auspac/model/apply_review_rows.m` ROW XN block and its history lines; `auspac/parity/auspac_baseline.m` the reference's
+projection and B1's reference-pass gate; `auspac/model/pf_emref_attach.m` B1's forward gate): A3 `au_gsc_on`, A2 `au_wdn_on`, B1
+`au_nfx_on`/`au_nfx_k`. Chain `tools/xn_chain1.sh` (pilot, R0 long-run rows at 200 and 400, forward walls alone).
+
+**Chain XN3** (`evidence/XN3_chain.out`; XN1 aborted on a regex of mine, a bare `(` in a lookahead class that MATLAB matches against
+nothing; XN2 on tot_parking's T5b, which enumerates GDP's components and met `AU_GSC`, now in its `REF_EXOG`, zero on that arm). Joint
+adce378ee0ca, pilot PASS, launch calibration NOT refreshed (a screen-grade read).
+- **Parity.** Cutover package ALL WALLS PASS. Parity 2 WALL FAILURE as on the record (T2, T3, T4 false there too); on its permanent
+  commodity arm the unemployment gap at Q398 is -0.0091 pp (record -0.0001) and the CPI level +0.0020 (record -0.0045): B1's measured
+  u-gap cost (XB3, -0.0101 at Q1000). [stated]
+- **R0 long-run rows** (`evidence/XN3_lr_R0_report.txt`, `XN3_q400_R0_report.txt`). At Q400: 367 PASS, 6 FAIL; the six are the record's
+  five `AU_KB_NM` rows and `eps_ustar_B` NFA (UFL1 Q400: the same plus exports on the global efficiency arm, 7 FAIL). **Exports after
+  global efficiency +1.0005 at Q400** (UFL1 +1.0506), after global population +0.9972; GDP, investment within 0.0003 of 1; real wage on
+  the population arms -0.002 (record -0.025). At Q200: 25 FAIL; new against the record's Q200 rows: `eps_s` RER +0.0179, `eps_pQ_nm` RER
+  -0.0187 and exports -0.0147 (B1 holds the rate while NFA returns); healed: global efficiency exports, `eps_pQ_nm` non-mining capital;
+  `eps_s` NFA -1.43 (record -1.85). [stated]
+- **Forward walls** (`evidence/XN3_pf_gates.txt`, run stamp 19:01:49): W1 and W2 TRUE. **W3e: two hosts FAIL** where the record's six
+  all PASS: consumption rho2 1.00000 (record 0.97296), the non-mining price host rho1 = rho2 = 1.00000 with E(M) = E(L1) = E(L2) =
+  3.12e-5 (record 0.98780 / 0.99207): a CONSTANT target-growth offset after the permanent shock, i.e. a permanent inflation offset; the
+  horizon witness NOT INVARIANT (6.33e-3 against a bar of 5.93e-3; record INVARIANT). [stated] That it is B1 (a permanent unemployment gap
+  under a rule without an integral term leaves inflation permanently off target) is [inferred]; strip `tools/xn_w3e_strip.sh`, XS1 (B1 off).
+
+**Strip XS1** (`evidence/XS1_chain.out`, `XS1_pf_gates.txt`, run stamp 19:56:29; dev workspace, the XN3 joint with `au_nfx_on = 0`):
+W1 and W2 TRUE; all six W3e hosts PASS at the record's roots to 1e-4 (consumption 0.97585 / 0.97230, the price host 0.98789 / 0.99217);
+the witness INVARIANT (6.96e-4 against 1.28e-3); the planted wedges, the truncation control and NC-R read as on the record. W3e prints
+false for the record's own reason (R481). **B1 is the cause of XN3's W3e failure** [stated]. B1 is switched OFF in row XN
+(`au_nfx_on = 0`, its code kept): a wall blocks it at 0.02, and the measured costs (XB3) say any loading that moves NFA leaves a
+permanent unemployment gap that the rule turns into a permanent inflation offset. Landing chain `tools/xn_landing_chain.sh`, light
+battery XNL1, with A3 and A2 on.
+
+## Row LG (2026-11-28): the public-absorption and private-demand legs off; register §1.-1215
+
+- The reads that led to it are in `evidence/`: XR1 and XR2 (the rule and the trade parameters are not what separates AUSPAC from ECB-BASE on
+  closure), XRD1 and XS2 (no closure at all fails wall W3e), XS3, XRD3 and XR3 (the two legs off: every wall tested passes; the standing gaps),
+  XF1 to XF3 (R0 without closure and ECB-(RE)BASE's forward nominal UIP: the horizon witness is not invariant). [stated: each file's token]
+- Landed on the light record LGL1 (`evidence/LGL1_chain.out`, `LGL1_pf_gates.txt`, `LGL1_lr_R0_report.txt`, `LGL1_q400_R0_report.txt`,
+  `LGL1_tail.out`, `LGL1_sweep3.txt`). The numbers are in the register entry and disclosure line 98; they are not repeated here.
+- Open: the integral-only variant; an RBA-style levels regression for the equilibrium rate; the forward anchor of the UIP variant.
+

@@ -1,0 +1,19 @@
+LIGHT XNL1 START 2026-11-27 20:19:20 | joint before adce378ee0ca | record table copied
+L1 pilot PASS -- joint 31ac6baf6509575595b99f20dc1c5442fd78db0c (5 min)
+L2 model_facts: FRESH  mod_sha1=31ac6baf6509575595b99f20dc1c5442fd78db0c  generated=2026-11-27T20:25:19  head=e4561e0
+L3 CHECK RC: PASS -- calibration fresh (model md5 78dfc4dab863 = mod_sha1 31ac6baf6509, 2026-11-27 20:30:24): YUP -0.030643146707, NADD -0.000397031194414; terminal AU_Y_GAP -0.001096 %, AU_U_GAP -0.0006 (40 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 8.270e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.158e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  22 /  40 banded scored ( 55.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 22 standing, 0 regained)
+L5   MOVE   eps_eff_bar    real_exchange_rate_pct         MCE   +0.7081 ->   +0.6298  (-0.0783)
+L5 CLASS DIFF3: 0 sign, 1 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 31ac6baf6509 | 88 min
+BATTERY KEY 2d88b552f414421bb157799134afda9351c0bc8a (286 files; auspac/aux/battery_key.py; manifest auspac/ledger/XNL1.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep

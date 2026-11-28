@@ -9,7 +9,7 @@
 % ENV: SL_IMP (a class table report with ARM lines), SL_OUT, SL_T (default 400), SL_WIN (default 40), SL_Q (quarters printed), SL_VARS, SL_DIF,
 %      SL_SHOCKS: a ';' list. Each item is  <cert>            a kind=res ARM of the class table (its impulse at Q1), or
 %                                           perm:<exo>=<v>    v added to that exogenous column in EVERY quarter (a permanent shift), or
-%                                           step:<exo>=<v>    v added at Q1 only.
+%                                           step:<exo>=<v>    v added at Q1 only;  mult:<exo>=<v>  the column times exp(v) in every quarter (a level scaled).
 %      SL_SETS (optional): a '|' list of parameter variants 'label:name=v,name=v'; each is applied after the compile (from the compiled values),
 %      the no-shock path is re-run under it, and every shock is solved again. Default: one variant 'as built' with no override.
 assert(isfile(fullfile(pwd,'consumption_joint.mod')), 'solved_level_probe: CWD must be auspac/model');
@@ -40,10 +40,10 @@ fprintf(fid, 'x = the long-run shift of the equilibrium real exchange rate, %% (
 fprintf(fid, 'pct = 100*log(shocked/base) for a variable positive on the base path; dif = shocked - base otherwise\n');
 for c = 1:numel(shocks)
     X1 = innov0.data; sp = strtrim(shocks{c});
-    if startsWith(sp, 'perm:') || startsWith(sp, 'step:')
+    if startsWith(sp, 'perm:') || startsWith(sp, 'step:') || startsWith(sp, 'mult:')
         for sub = strsplit(sp, '&')   % xn_solve (2026-11-27): 'perm:A=v&perm:B=w' applies both, the LR probe's joint 'level' arms (eps_eff_wdr)
             s1 = strtrim(sub{1}); nv = strsplit(s1(6:end), '='); ix = find(strcmp(exon, nv{1})); assert(numel(ix) == 1, 'xn_solve: no exogenous column %s', nv{1}); v = str2double(nv{2});
-            if startsWith(s1, 'perm:'), X1(:, ix) = X1(:, ix) + v; else, X1(1, ix) = X1(1, ix) + v; end
+            if startsWith(s1, 'perm:'), X1(:, ix) = X1(:, ix) + v; elseif startsWith(s1, 'mult:'), X1(:, ix) = X1(:, ix)*exp(v); else, X1(1, ix) = X1(1, ix) + v; end   % mult: (A3, 2026-11-27) an exogenous LEVEL scaled by exp(v) in every quarter
         end
     else
         k = find(cellfun(@(t) strcmp(t{1}, sp) && strcmp(t{3}, 'res'), tok), 1); assert(~isempty(k), 'solved_level_probe: no kind=res ARM line for %s', sp);
