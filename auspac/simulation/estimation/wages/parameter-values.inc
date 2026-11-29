@@ -1,5 +1,5 @@
 au_ecm_pac_w = 0;
-au_g_km = 0.5508253677238478;
+au_g_km = 0.5536810775594332;
 au_pi_ss = 0.625;
 au_w_anchor = 0.72;
 au_w_hom = 1;

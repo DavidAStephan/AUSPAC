@@ -741,7 +741,7 @@ e3dG   = e3dg(dbase.AU_G.data)    - e3gQ;
 e3dIG  = e3dg(dbase.AU_IG.data)   - e3gQ;
 e3dX   = e3dg(dbase.AU_X_NR.data) - e3gQ;   % ROW IS3 (programme IS, register §1.-1139)
 e3dM   = e3dg(dbase.AU_M.data)    - e3gQ;
-e3dIBM = e3dg(dbase.AU_IB_M.data);
+e3dIBM = e3dg(dbase.AU_IB_M.data) - e3gQ;   % ROW MC6b (2026-11-29, review finding F10 item 3): de-trended like every other leg, in lockstep with supply.mod and build_dbase.m
 e3dIV  = [NaN; diff(dbase.AU_IV_GAP.data)];   % ROW IS3 (programme IS, register §1.-1139): AU_IV_M left AU_YHAT_DOM (ROW FS3 retired AU_IV_AG)
 % verifier STOP 2: the HISTORY law (build_dbase.m) fin()s every leg (missing -> 0; e.g. AU_IB_M ends 2025Q4 while the
 % panel runs to 2026Q1), so the control applies the SAME convention -- never a looser mask.

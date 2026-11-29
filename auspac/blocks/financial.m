@@ -292,6 +292,14 @@ for k = 1:numel(fn_f)
     if d > fworst, fworst = d; fname = fn_f{k}; end
 end
 assert(fworst < 1e-12, 'financial: M6 STAGE 5 foreign port failed, worst |diff| %.3e on %s', fworst, fname);
+% ⭐ ROW MC2 (2026-11-29, review of the code against ECB-MC, finding F02; register 1.-1222): THE US RULE'S INFLATION LOADING IS IMPOSED AT 1.5, the Taylor principle.
+% AU_IBAR_US is the NOMINAL anchor and does not move with the inflation gap, so the loading is the whole nominal response: at the ported 0.5 the US real rate FELL
+% by half of a rise in US inflation. 0.5 is Taylor's (1993) coefficient with the one-for-one inflation term dropped: r* + pi + 0.5*(pi - pi*) = ibar + 1.5*(pi - pi*).
+% DISCLOSED: row USR's regression below gives -0.085 (NW t -0.78) on the inflation gap, which supports neither 0.5 nor 1.5; 1.5 is a theory target, not an estimate.
+% [superseded 2026-11-29, row MC2] the ported alpha_i_us 0.5 (au_pac.mod:3339). The port check above was taken on the ported value; the law history, the
+% residual history and the literals minted on the rule (apply_review_rows ROW MC2; AU_PV_I_UIP's lagged US inflation-gap loading below) all read 1.5.
+mc2_alpha_port = port_f.au_alpha_i_us; assert(abs(mc2_alpha_port - 0.5) < 1e-12, 'financial ROW MC2: the ported alpha_i_us is %.4f, not the 0.5 this row supersedes', mc2_alpha_port);
+port_f.au_alpha_i_us = 1.5; set_param_value('au_alpha_i_us', 1.5); assert(abs(pval('au_alpha_i_us') - 1.5) < 1e-15, 'financial ROW MC2: au_alpha_i_us did not land');
 
 % ⛔⛔ KILL-2, THE 100x GUARD, ASSERTED ON DATA BEFORE THE MODEL RUNS. production's yhat_us is
 % a FRACTION and AU_YHAT_US is AUSPAC's PERCENT copy, so kappa_pi_us and beta_i_us each
@@ -554,7 +562,7 @@ if abs((usr_b(2) - usr_port)/usr_se(2)) >= 1.96 && usr_b(2)/usr_se(2) >= 1.96
 else
     usr_tag = sprintf('PORTED (ROW USR: the estimate %+.4f, NW t %.2f, does not reject it, t %.2f, or is not positive and significant)', usr_b(2), usr_b(2)/usr_se(2), (usr_b(2) - usr_port)/usr_se(2));
 end
-fprintf('financial ROW USR: US rule on data -- inflation gap %+.4f (NW t %.2f; ported %.2f kept), output gap %+.4f (NW t %.2f; t against the ported %.2f: %.2f) -> au_beta_i_us %.4f\n', ...
+fprintf('financial ROW USR: US rule on data -- inflation gap %+.4f (NW t %.2f; not shipped: %.2f is IMPOSED, row MC2), output gap %+.4f (NW t %.2f; t against the ported %.2f: %.2f) -> au_beta_i_us %.4f\n', ...
     usr_b(1), usr_b(1)/usr_se(1), port_f.au_alpha_i_us, usr_b(2), usr_b(2)/usr_se(2), usr_port, (usr_b(2) - usr_port)/usr_se(2), pval('au_beta_i_us'));
 for t = i0+1:nT
     if fin(t-1)
@@ -589,9 +597,10 @@ r32_names  = {'AU_BS_G_GAP','AU_BS_S_GAP','AU_BS_S_GAP_LAG','AU_BS_YHAT_NM','AU_
               'AU_BS_YHAT_DW_GAP','AU_BS_I_GAP','AU_BS_PI_GAP','AU_BS_U_GAP','AU_BS_YHAT_US','AU_PI_US_GAP','AU_PI_M','AU_DPCOM'};   % ROW 3.2b
 r32_coef   = [ +0.253693928187; +0.010729372277; -0.038491623043; +2.049440936593; +0.055964094429; ...
                +0.068317768005; +0.114143322430; +0.432276770508; +0.034114627263; -7.892865301408; ...
-              -0.042706705601; -0.060167279357; +0.000762089630; +0.000232911872];
+              -0.042706705601; -0.180501838070; +0.000762089630; +0.000232911872];   % ROW MC2 (register 1.-1222): the AU_PI_US_GAP loading re-derived on au_alpha_i_us 1.5, -0.08*alpha*(1/(1-0.92*lambda_pi_us)-1); [superseded] -0.060167279357 at the ported 0.5 (asserted below)
 r32_bridge = {'none','div100','div100','none','none','none','none','none','none','div100','div100', ...
               'none','dev_piss','mul100'};
+assert(abs(r32_coef(12) - (-0.08*port_f.au_alpha_i_us*(1/(1 - 0.92*port_f.au_lambda_pi_us) - 1))) < 5e-13 && abs(-0.08*0.5*(1/(1 - 0.92*port_f.au_lambda_pi_us) - 1) + 0.060167279357) < 5e-13, 'financial ROW MC2: the AU_PI_US_GAP loading of AU_PV_I_UIP is not the closed form on au_alpha_i_us (or the form does not reproduce the ported literal at 0.5)');
 r32_c0 = -0.080000000000;   % the contemporaneous (AU_I_US - AU_IBAR_US) term, SS-exact (equal SS)
 r32_pi_ss = h24c_tp0('pi_ss_au');   % au_pac.mod pin; SAME source as au_pi_ss (financial.m, set later)
 
@@ -1469,6 +1478,7 @@ end
 fprintf(fid, '  worst |auspac - production| over the twelve = %.3e\n', fworst);
 fprintf(fid, '  (the list above prints the SHIPPED values; the port check was taken before ROW USR, which then set:)\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_beta_i_us', pval('au_beta_i_us'), usr_tag);
+fprintf(fid, '  %-24s = %+.10f   <- IMPOSED 1.5 (ROW MC2: the Taylor principle, 1 + the ported %.2f; row USR''s regression gives %+.4f, NW t %.2f, which supports neither)\n', 'au_alpha_i_us', pval('au_alpha_i_us'), mc2_alpha_port, usr_b(1), usr_b(1)/usr_se(1));
 fprintf(fid, '  ⭐ ROW RV2.2 (RVQ2): au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US (percent) with NO bridge -- [superseded] the reference''s /100.\n');
 fprintf(fid, '  production''s yhat_us is FRACTION, AUSPAC''s AU_YHAT_US is its PERCENT copy\n');
 fprintf(fid, '  (belief_core_decl.inc), and KILL-2 asserts the direction from the SERIES:\n');

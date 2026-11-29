@@ -1,4 +1,4 @@
-au_alpha_i_us = 0.5;
+au_alpha_i_us = 1.5;
 au_alpha_lev_y = 0.4971;
 au_beta1_tp = 0;
 au_beta2_tp = 0.3;
@@ -38,7 +38,7 @@ au_rkb_fisher = 0.1092588194328766;
 au_rkb_i10y = 0.1092588194328766;
 au_rkb_rpk = 0.2702962674655489;
 au_rpk_launch = -0.06072054804140609;
-au_s_mom = 0.2093239856032405;
+au_s_mom = 0.2215124613124704;
 au_s_nfa = 0;
 au_s_pi = 0;
 au_s_rho = 0.775;

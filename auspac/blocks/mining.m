@@ -37,7 +37,7 @@ for k = 4:16, set_param_value(sprintf('au_w_ttb%d', k), pprod(sprintf('w_ttb%d',
 % citation, §1.-221): the rate mining capex grows at on AUSPAC's OWN balanced path,
 % g_EFF(rba) + g_LSUP. Replaces production's au_g_y = 0.75 in the DLN_KM/KM_L chain and in
 % wages.mod's mspill de-drift (same constant in both blocks, guarded by Check D).
-g_km = 0.175 + 100*mean(diff(dbase.AU_LSUP_L.data(isfinite(dbase.AU_LSUP_L.data))));
+g_km = auspac_bgp_rate(dbase);   % ROW MC6a (2026-11-29, review finding F10 item 2, register 1.-1222): the SAME read of trend labour supply as auspac_bgp_rate (the 1994Q1-onward slice), so au_g_km = au_g_y and AU_DLN_KM rests at zero; [superseded] the whole-sample mean, 0.550825 against 0.553681 (the derivation seam register 1.-225 disclosed: AU_DLN_KM rested at +2.86e-5 a quarter and AU_QNM_CYC integrated it)
 assert(isfinite(g_km) && g_km > 0.3 && g_km < 0.8, 'BGP2: derived au_g_km = %.4f is implausible', g_km);
 set_param_value('au_g_km', g_km);
 % ⛔ THE .mod<->HISTORY SEAM, GUARDED MECHANICALLY: the DLN_KM chain is residual-free, so the

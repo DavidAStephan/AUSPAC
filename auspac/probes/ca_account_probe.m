@@ -11,6 +11,7 @@ Tca = 200; if ~isempty(getenv('CA_T')), Tca = str2double(getenv('CA_T')); end
 dynare('consumption_joint','stochastic','nopreprocessoroutput','notime');
 options_.dynatol.f = 1e-9; options_.dynatol.x = 1e-12; options_.simul.maxit = 200;
 [initB, innov0B, exonB, lastB] = auspac_baseline(Tca);
+options_.dynatol.f = 1e-11;   % 2026-11-30 (register 1.-1222): the backward solver's residual stop for THIS probe's simulations, TIGHTER than the 1e-9 auspac_baseline sets (which overrides the line above). At batch MC one quarter (Q148, eps_pibar_au) stopped with 6.8e-08 of GDP left on the trade-balance identity, over Check CA's S2 wall 1e-8: the solver's stop, not the bookkeeping (every other quarter and arm at 1e-14)
 rs = (lastB+1):(lastB+Tca); sim0 = auspac_simul_bw(initB, Tca, innov0B);
 % ROW C2 (register §1.-1179): the owners are paid net of mining depreciation, so Check CA also reads the business-investment price legs and the mining
 % capital stock one quarter earlier (AU_KM_L_LAG: q=1 carries the launch stock, which no arm moves).

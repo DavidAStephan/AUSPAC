@@ -55,7 +55,7 @@ det = struct();
 % assign them read THIS list rather than each keeping a copy, so the set cannot drift between them —
 % which is how `fiscal` came to assign `au_g_ih` from a site a 7-site map had missed.
 % ⛔ NOT here, and each for its own reason: `g_pop` (a different object, from supply_calib), `g_km`
-% (mining/wages' own BGP2 rate), `g_world`/`g_qnm`/`g_iad` (retired to varexos, S1/S2/S10).
+% (mining/wages' own name, assigned by mining.m, wages.m and build_dbase.m; since ROW MC6a, 2026-11-29, the SAME value, read from this function), `g_world`/`g_qnm`/`g_iad` (retired to varexos, S1/S2/S10).
 det.names  = {'g_y', 'g_c', 'g_ib', 'g_ih', 'g_g', 'g_x', 'g_m'};
 det.g_LSUP = drift('AU_LSUP_L');
 switch eff_regime

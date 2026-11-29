@@ -1,0 +1,42 @@
+DEV F06a START 11-29 21:16:48 | record 8340e96bf712 | sync 0s
+edited joint 8340e96bf712 (0 line(s) changed) | 0s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 362s
+---- variant 1: <DEV_PATCH only>
+F06: TIER D route -- the R0 joint is unchanged; workspace generator /Users/davidstephan/AUSPAC_devws/auspac/model/build_joint_mce.m patched for AU_HH_COR, AU_IB_M, AU_IB_NM, AU_IH, AU_L_MKT
+edited joint 8340e96bf712 (0 line(s) changed) | 362s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_g            business_investment_pct      record   +0.7125 @Q3   variant   -0.7163 @Q18  SIGN, MOVE, Q
+  MCE  eps_g            exports_pct                  record   -0.0839 @Q41  variant   -0.0861 @Q21  Q
+  MCE  eps_g            policy_rate_ann_pp           record   +0.3499 @Q8   variant   +0.3871 @Q8   MOVE
+  MCE  eps_g            policy_rate_qtr_pp           record   +0.0875 @Q8   variant   +0.0968 @Q8   MOVE
+  MCE  eps_g            unemployment_gap_pp          record   -0.4686 @Q2   variant   -0.5415 @Q3   MOVE
+  MCE  eps_g            unemployment_rate_pp         record   -0.4686 @Q2   variant   -0.5415 @Q3   MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_yy_pp          record   +0.1625 @Q11  variant   -0.1700 @Q5   SIGN, MOVE, Q
+  MCE  eps_pop_bar/B    i10y_ann_pp                  record   +0.0351 @Q12  variant   +0.0282 @Q13  MOVE
+  MCE  eps_pop_bar/B    imports_pct                  record   +0.7190 @Q58  variant   +0.7247 @Q28  Q
+  MCE  eps_pop_bar/B    policy_rate_ann_pp           record   -0.1917 @Q4   variant   -0.2529 @Q5   MOVE
+  MCE  eps_pop_bar/B    policy_rate_qtr_pp           record   -0.0479 @Q4   variant   -0.0632 @Q5   MOVE
+  MCE  eps_pop_bar/B    real_exchange_rate_pct       record   +0.5394 @Q80  variant   +0.5839 @Q9   Q
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.0396 @Q51  variant   +0.0451 @Q51  MOVE
+  MCE  eps_ustar/A      i10y_ann_pp                  record   +0.0454 @Q13  variant   +0.0362 @Q14  MOVE
+  MCE  eps_ustar/A      imports_pct                  record   +0.7375 @Q59  variant   +0.7538 @Q23  Q
+  MCE  eps_ustar/A      policy_rate_ann_pp           record   -0.2209 @Q4   variant   -0.2955 @Q5   MOVE
+  MCE  eps_ustar/A      policy_rate_qtr_pp           record   -0.0552 @Q4   variant   -0.0739 @Q5   MOVE
+  MCE  eps_ustar/A      real_exchange_rate_pct       record   +0.5898 @Q9   variant   +0.6591 @Q9   MOVE
+  MCE  eps_ustar/B      i10y_ann_pp                  record   -0.0249 @Q2   variant   -0.0340 @Q2   MOVE
+  MCE  eps_ustar/B      policy_rate_ann_pp           record   -0.2285 @Q4   variant   -0.3028 @Q5   MOVE
+  MCE  eps_ustar/B      policy_rate_qtr_pp           record   -0.0571 @Q4   variant   -0.0757 @Q5   MOVE
+  MCE  eps_wdr          i10y_ann_pp                  record   -0.0192 @Q76  variant   -0.0188 @Q71  Q
+  MCE  eps_wdr          policy_rate_ann_pp           record   -0.0193 @Q80  variant   +0.0193 @Q9   SIGN, MOVE, Q
+  MCE  eps_wdr          policy_rate_qtr_pp           record   -0.0048 @Q80  variant   +0.0048 @Q9   MOVE, Q
+DEV PANEL DIFF: 3 sign, 19 move, 9 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 840s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911421    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911015    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010861    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -7.070078  Q(T-40)   -5.000779  Q(T)   -3.978316    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.978316    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011749    FAIL HDEP
+R0 LR: 890s
+DEV F06a: DONE (890s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_F06a_20261129_211648.log

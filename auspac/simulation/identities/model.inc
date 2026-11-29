@@ -2,7 +2,7 @@
 AU_YER = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IB_AG + AU_IH + AU_X - AU_M + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_YER + AU_C_RDEV;   // + AU_IV_L at ladder row 1.2b (production's ln_Q carries iv_gap, au_pac.mod:2552)
 
 [name='AU_ABS', type='longrun']
-AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IB_AG + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS;   // stockbuilding is domestic absorption too (row 1.2b)
+AU_ABS = AU_HH_COR + AU_IB_M + AU_IB_NM + AU_IB_AG + AU_IH + AU_G + AU_IG + AU_IV_L + AU_REST_DEM + res_AU_ABS + AU_C_RDEV;   // stockbuilding is domestic absorption too (row 1.2b); ROW MC6c (2026-11-29, review finding F10 item 5, register 1.-1222): rent consumption of the dwelling shock is absorption (AU_YER carries it), so AU_ABS = AU_YER - AU_X + AU_M holds in a dwelling-shock arm. Reporting only: no equation reads AU_ABS; AU_C_RDEV is zero on history
 
 [name='AU_Y_GAP', type='longrun']
 AU_Y_GAP = log(AU_YER) - AU_YSTAR_L + res_AU_Y_GAP;

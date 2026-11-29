@@ -1,0 +1,35 @@
+DEV F07c START 11-29 22:09:48 | record 8340e96bf712 | sync 1s
+F07: wage anchor: (au_pi_ss+AU_PITAR_DEV)/100 -> AU_PIBAR/100
+F07: wage equation comment
+F07: done (F07_ECM=off, F07_ANCHOR=pibar)
+edited joint 7045b6495354 (1 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pQ_nm      exports_pct                  record   +0.0288  screen   -0.0293  SIGN, MOVE
+  eps_pibar_au   consumption_pct              record   +0.3043  screen   +1.0017  MOVE
+  eps_pibar_au   cpi_inflation_qtr_pp         record   +0.0417  screen   +0.1353  MOVE
+  eps_pibar_au   cpi_inflation_yy_pp          record   +0.1641  screen   +0.5374  MOVE
+  eps_pibar_au   dwelling_investment_pct      record   -0.2970  screen   -0.4366  MOVE
+  eps_pibar_au   exports_pct                  record   -0.1006  screen   -0.2242  MOVE
+  eps_pibar_au   gdp_pct                      record   +0.3394  screen   +0.3952  MOVE
+  eps_pibar_au   govt_consumption_pct         record   +0.1899  screen   +0.1573  MOVE
+  eps_pibar_au   govt_investment_pct          record   +0.2295  screen   +0.2004  MOVE
+  eps_pibar_au   i10y_ann_pp                  record   +0.0300  screen   +0.0901  MOVE
+  eps_pibar_au   imports_pct                  record   +0.8519  screen   +1.1618  MOVE
+  eps_pibar_au   policy_rate_ann_pp           record   +0.1470  screen   +0.4353  MOVE
+  eps_pibar_au   policy_rate_qtr_pp           record   +0.0367  screen   +0.1088  MOVE
+  eps_pibar_au   real_exchange_rate_pct       record   -0.2074  screen   -0.6495  MOVE
+  eps_pibar_au   unemployment_gap_pp          record   -0.0640  screen   -0.0781  MOVE
+  eps_pibar_au   unemployment_rate_pp         record   -0.0640  screen   -0.0781  MOVE
+  eps_s          govt_consumption_pct         record   -0.0242  screen   +0.0287  SIGN, MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0045  screen   +0.0072  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0011  screen   +0.0018  MOVE
+  eps_wdr        consumption_pct              record   +0.0348  screen   +0.0310  MOVE
+R0 SCREEN DIFF: 2 sign, 0 band (0 in / 0 out), 20 move | 208 cells
+R0 panel: 138s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911445    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911995    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.076867  Q(T-40)   -4.441049  Q(T)   -3.585718    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.585718    FAIL MOVING HDEP
+R0 LR: 186s
+DEV F07c: DONE (186s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_F07c_20261129_220948.log

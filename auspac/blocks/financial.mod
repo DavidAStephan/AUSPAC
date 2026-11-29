@@ -344,7 +344,7 @@ au_iss_us         = 0.625;
 au_rho_ustp        = 0.9;
 au_lambda_pi_us    = 0.6529;
 au_kappa_pi_us     = 0.0131;
-au_alpha_i_us      = 0.5;
+au_alpha_i_us      = 1.5;   // ROW MC2 (register 1.-1222): IMPOSED, the Taylor principle (financial.m sets it); [superseded] the ported 0.5
 au_beta_i_us       = 0.5;
 au_s_pi            = 0.01;
 
@@ -566,7 +566,7 @@ model;
               + 0.034114627263*AU_BS_PI_GAP(-1)
               - 7.892865301408*(AU_BS_U_GAP(-1)/100)
               - 0.042706705601*(AU_BS_YHAT_US(-1)/100)
-              - 0.060167279357*AU_PI_US_GAP(-1)
+              - 0.180501838070*AU_PI_US_GAP(-1)
               + 0.000762089630*(AU_PI_M(-1) - au_pi_ss)
               + 0.000232911872*(100*AU_DPCOM(-1));
 

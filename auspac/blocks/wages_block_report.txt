@@ -1,5 +1,5 @@
 AUSPAC wages — PRODUCTION'S PHILLIPS CURVE, term for term (rule P58, R3); NOT a PAC host
-run stamp: 2026-11-29 14:54:36
+run stamp: 2026-11-30 03:14:09
 estimation range: target/companion 1995Q1..2026Q2 (the only estimated objects)
 
 WHY NOT A PAC HOST (wages.mod header): production's wage equation (au_pac.mod:2707) is a
@@ -10,19 +10,19 @@ this block's pibar indexation. The architecture kept here is production's own.
 
 === PORTED (READ from auspac/ported/model_object.json — never typed) ====
   au_w_pac_L1              = +0.1400000000   <- CALIBRATED 0.14 (ROW SP.W1, R276; the ex-2020Q1-2021Q4 OLS +0.0317, t 0.38; full-sample +0.3875, t 4.67)
-  ANCHOR TEST au_w_pac_L1            native +0.031652  s.e. 0.083868  anchor +0.497900  t vs anchor  -5.56  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_w_pac_L1            native +0.031697  s.e. 0.083882  anchor +0.497900  t vs anchor  -5.56  T 118 (1995Q1..2026Q2; OLS under dynamic homogeneity; anchor: production lambda_w) -> DIFFERS from the anchor at 5 %
   au_w_anchor              = +0.7200000000   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%/q -> fraction]
-  au_w_index               = +0.1400000000   <- CALIBRATED at ECB-BASE's 0.14 (ROW SP.W1, R276: the OLS +0.2338, t 1.91, is not adopted), on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)
+  au_w_index               = +0.1400000000   <- CALIBRATED at ECB-BASE's 0.14 (ROW SP.W1, R276: the OLS +0.2334, t 1.90, is not adopted), on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)
   au_w_prod_sr             = +0.8600000000   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)
   kappa_w (the reference's) = +289.8781000000   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100); the SHIPPED au_w_kappa is the last value line of this report (ROW WK)
   au_pi_ss                 = +0.6250000000   <- LADDER ROW 4a-B3: deviation base for (AU_PI_M(-1)-au_pi_ss)
   au_w_rw_gap              = +0.0000000000   <- IMPOSED 0 (R423; lambda_rw 0.03 superseded)
   au_ecm_pac_w             = +0.0000000000   <- IMPOSED 0 (R423: the price markup pins the real wage; the closed lambda_rw_lvl 0.055 cited; WP1 free estimate 0.125, t -3.4, overruled)
   au_wage_mspill           = +0.007816   <- kappa_spill*share_n_m on (diff(log(AU_IB_M)) - au_g_km/100 - AU_DLN_KM)
-  au_g_km                  = +0.5508253677238478   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
-  au_g_km                  = +0.5508253677238478   <- BGP2: AUSPAC's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
+  au_g_km                  = +0.5536810775594332   <- BGP2: 0.175 (RBA) + derived g_LSUP, lockstep with mining.mod
+  au_g_km                  = +0.5536810775594332   <- BGP2: AUSPAC's mining-capital BGP rate, THE DE-DRIFT ONLY (mining.mod:329 idiom, lockstep)
   PORT LANDED (live values equal the port struct to 1e-12; the lag per ROW E1-w) : true
-OLS (ROW E1-w) -- under homogeneity, the level EC 0.0000 held (R423: 0): lag +0.031652 (t 0.38), T 118
+OLS (ROW E1-w) -- under homogeneity, the level EC 0.0000 held (R423: 0): lag +0.031697 (t 0.38), T 118
   WALL — KAPPA SIGN: au_w_kappa > 0 (the minus is now explicit in the equation,
    -au_w_kappa*(AU_PV_U/100)) : true
   gamma_w = 0 in production (asserted) -> no price-indexation leg.
@@ -40,14 +40,14 @@ OLS (ROW E1-w) -- under homogeneity, the level EC 0.0000 held (R423: 0): lag +0.
     kappa_spill*share_n_m UNRESCALED. A /100 here would be 100x wrong, a *100 10000x.
   ⭑ THE DE-DRIFT IS REQUIRED: production's dln_ib_m has SS 0 (:2401 puts the drift in the
     LEVEL); diff(log(AU_IB_M)) has SS au_g_km/100. Without the subtraction the leg would add
-    a CONSTANT +4.305e-05 to steady-state wage growth. mining.mod:329 de-drifts identically.
+    a CONSTANT +4.328e-05 to steady-state wage growth. mining.mod:329 de-drifts identically.
   C1 au_pac.mod:pi_w still carries kappa_spill*share_n_m (comments stripped) : true
      >> pi_w = lambda_w * pi_w(-1) + gamma_w * pi_c - kappa_w * @{WAGE_PV} + (1 - lambda_w - gamma_w) * pibar_au + (1 - lambda_w) * dln_prod + kappa_spill * share_n_m * (100 * (dln_ib_m - dln_k_m)) - lambda_rw * rw_gap(-1) - lambda_rw_lvl * ln_rw_level(-1) + eps_w;
   C2 BOTH production coefficients non-zero (else the leg does not exist)    : true
   C3 PIM IDENTITY on AUSPAC's own history: the ported bracket equals
-     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = 0.020908. max dev 1.3878e-16 : true
+     ((1-a)/a)*diff(AU_DLN_KM), a = delta_k_m + g_y/100 = 0.020937. max dev 1.8041e-16 : true
      (NC-1, RUN before this control was written: fed the UN-de-drifted growth the same
-      identity fails by 5.5083e-03 = exactly au_g_km/100, so C3 tests the OBJECT.)
+      identity fails by 5.5368e-03 = exactly au_g_km/100, so C3 tests the OBJECT.)
   C4 the bracket MOVES (a dead-channel guard): sd 0.081101 on history : true
      leg sd = au_wage_mspill x that = 0.000634 fraction/q = 0.0634 pp/q of wage inflation
   C5 STRUCTURAL DEBT GUARD: mining.mod:AU_DLN_KM de-drifts by au_g_km/100, lockstep both sides : true
@@ -95,7 +95,7 @@ production's own, READ (printed WITHOUT "=" — not auspac parameters):
     AU_YHAT_US, AU_DPCOM. Movable mass on those shocks is 94.975%, not the static
     97.110% Sec0 computed off coefficient magnitude alone. The sd(AU_PV_U) figure
     below is a HISTORY statistic (all quarters) and is a DIFFERENT object.
-  sd(AU_PV_U) = 0.000700   sd(AU_U_GAP) = 0.8095   sd(AU_YHAT_NM) = 0.010815
+  sd(AU_PV_U) = 0.000700   sd(AU_U_GAP) = 0.8095   sd(AU_YHAT_NM) = 0.010814
   C1 launch 1993Q2 (<= AU_U_GAP's own first-finite date + 4q)             : PASS
   C2 whole-series law sweep (13 lagged inputs, 1e-12, NaN pattern asserted) : PASS
   C3 sd(AU_PV_U) in (1e-8, 1) -- dead-channel / 100x-bridge guard         : true

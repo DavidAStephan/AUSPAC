@@ -260,7 +260,7 @@ dyn_ols(dbase, {}, {'AU_W_O'}, {}, {{'au_w_o_drift', 'au_w_o_ar_L1'}}, rangeOLS)
 for fn = fieldnames(port_w)', set_param_value(fn{1}, port_w.(fn{1})); end
 % BGP2 (2026-08-31, PREREG_BGP2_ONE_RATE.md): the mspill de-drift constant, IDENTICAL to
 % mining.m's derivation (0.175 RBA + derived g_LSUP); Check D guards the cross-block pair.
-set_param_value('au_g_km', 0.175 + 100*mean(diff(dbase.AU_LSUP_L.data(isfinite(dbase.AU_LSUP_L.data)))));
+set_param_value('au_g_km', auspac_bgp_rate(dbase));   % ROW MC6a (2026-11-29, review finding F10 item 2, register 1.-1222): the SAME read of trend labour supply as auspac_bgp_rate (the 1994Q1-onward slice), so au_g_km = au_g_y and AU_DLN_KM rests at zero; [superseded] the whole-sample mean, 0.550825 against 0.553681 (the derivation seam register 1.-225 disclosed: AU_DLN_KM rested at +2.86e-5 a quarter and AU_QNM_CYC integrated it)
 set_param_value('au_pi_ss', pprod('pi_ss_au'));   % LADDER ROW 4a-B3: the deviation base for AU_PV_U's (AU_PI_M(-1)-au_pi_ss) leg
 port_ok = true;
 for fn = fieldnames(port_w)'

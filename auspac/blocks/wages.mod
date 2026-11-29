@@ -21,6 +21,10 @@
 //   * §1.-145 (P56): the price host's -gamma_ulc*pibar netting is the complement of THIS
 //     block's (1-lambda_w)*pibar indexation; without it a +1pp target step LOWERS AUSPAC inflation.
 //
+// [superseded, noted 2026-11-29 (review of the code against ECB-MC, register 1.-1222)] the VALUES in the map below (0.4979, 0.5021, 0.03, 0.055) and the
+// placeholders further down (au_w_kappa 289.88, au_w_index 0) are the reference's, kept as the record of the port. Later rows (WT, WP1, R423) re-set them:
+// the compiled model carries au_w_pac_L1 0.14, au_w_anchor 0.72, au_w_index 0.14, au_w_prod_sr 0.86, au_w_rw_gap 0, au_ecm_pac_w 0 and au_w_kappa 917.03.
+// Read live values with `python3 auspac/aux/model_facts.py <name>`.
 // THE MAP, every value READ from model_object.json by wages.m (never typed):
 //   lambda_w      0.4979   -> au_w_pac_L1   (name kept: tot_parking/probes read it)  1:1
 //   (1-lambda_w)  0.5021   -> au_w_anchor   on AU_PIBAR/100   (%/q -> fraction, visible bridge)

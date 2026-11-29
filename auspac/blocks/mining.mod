@@ -480,6 +480,8 @@ model;
   // reading production's eps_tot_perm — and the control fires instead of the error propagating.
 
   // [B1e] au_pac.mod:2651  p_oil_usd_level = p_oil_usd_level(-1) + dln_pcom + eps_tot_perm.
+  // NOTE (2026-11-29, review finding F09, register 1.-1222): AU_P_OIL_USD_L reaches only AU_P_FOOD_STAR_L, at au_food_omega = 0, so this loading of 1 on the export commodity index moves nothing; the live
+  // fuel link is au_beta_fp (an estimate, re-measured 1.05, t 6.6: evidence/F09_probe.out).
   [name='AU_P_OIL_USD_L']
   AU_P_OIL_USD_L = AU_P_OIL_USD_L(-1)
   // REVIEW ROW 1.1 (2026-11-10, research/audits_reviews/dynamics_review_2026-11-10, finding A1): the OBSERVED price level change. [superseded] 100*AU_DPCOM + 100*dAU_PCOM_BAR,

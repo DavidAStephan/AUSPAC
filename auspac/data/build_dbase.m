@@ -1138,7 +1138,8 @@ delta_k_m = pprod('delta_k_m'); kappa_qk_m = pprod('kappa_qk_m');
 % mining-capital BGP rate au_g_km = 0.175 (RBA, §1.-221) + derived g_LSUP — NOT production's
 % g_y = 0.75. The .mod law (mining.mod AU_DLN_KM/AU_KM_L) carries the same constant; mining.m
 % re-runs this recursion against the compiled value and asserts < 1e-9 (the residual-free seam).
-g_km = 0.175 + 100*mean(diff(AU_LSUP_L(isfinite(AU_LSUP_L))));
+g_km_h = AU_LSUP_L(mk >= 1994*4); g_km_h = g_km_h(isfinite(g_km_h)); assert(numel(AU_LSUP_L) == numel(mk) && numel(g_km_h) > 8, 'build_dbase ROW MC6a: AU_LSUP_L is not on the panel''s quarters or has too little history from 1994Q1');
+g_km = 100*(0.175/100 + mean(diff(g_km_h)));   % ROW MC6a (2026-11-29, review finding F10 item 2, register 1.-1222): the SAME read of trend labour supply as auspac_bgp_rate (the 1994Q1-onward slice), so au_g_km = au_g_y and AU_DLN_KM rests at zero; [superseded] the whole-sample mean, 0.550825 against 0.553681 (the derivation seam register 1.-225 disclosed: AU_DLN_KM rested at +2.86e-5 a quarter and AU_QNM_CYC integrated it) -- auspac_bgp_rate's own arithmetic, 100*(G_PROD_RBA + drift)
 assert(isfinite(g_km) && g_km > 0.3 && g_km < 0.8, 'BGP2: derived g_km = %.4f is implausible', g_km);
 w_ttb = arrayfun(@(k) pprod(sprintf('w_ttb%d', k)), 4:16);
 dln_ibm = [NaN; diff(log(AU_IB_M))];
@@ -1467,7 +1468,7 @@ for t = k0+1:nT
             + e3.x  *fin(dXNR(t) - m5.g_x/100) ...
             - e3.m  *fin(dM(t)  - m5.g_m/100) ...
             + (IVG(t) - IVG(t-1));   % ROW IS3 (programme IS, register §1.-1139): non-resource non-farm exports; AU_IV_M out (it stays in AU_Q_DIV_L)
-    YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - e3.ibm*fin(dIBM(t)));   % ROW NL4-E3: launch shares, (1-d5.w_nm_g) and the m5.g_* de-drift KEPT
+    YNM(t)  = d5.rho_ynm*YNM(t-1) + (YDOM(t) - e3.ibm*fin(dIBM(t) - m5.g_qnm/100));   % ROW MC6b (2026-11-29, review finding F10 item 3, register 1.-1222): the mining-capex leg de-trended at AU_G_QNM's history value, as supply.mod's law and supply.m's CONTROL C-E3 (a missing quarter stays 0, the fin() convention); [superseded] fin(dIBM(t))   % ROW NL4-E3: launch shares, (1-d5.w_nm_g) and the m5.g_* de-drift KEPT
 end
 AU_IV_STOCK = IVS;  AU_IV_GAP = IVG;  AU_IV_M = IVM;
 % ---- LADDER ROW 1.2b: the $bn inventories flow, and the remainder netted by it -----------------

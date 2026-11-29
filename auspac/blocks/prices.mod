@@ -1701,6 +1701,7 @@ model;
   // ⚠ NOTE THE WEIGHT SITS ON THE OTHER SIDE: production writes (1-beta0_pm) for the
   // non-energy leg and beta0_pm_e for the energy one. That asymmetry is production's and is
   // reproduced verbatim, not tidied.
+  // NOTE (2026-11-29, review finding F09, register 1.-1222): REPORTING ONLY since row DF (R427) -- AU_PI_M_E follows the A$ fuel price one for one (the same ABS series) and no equation reads this target.
   [name='AU_P_M_E_STAR_L']
   AU_P_M_E_STAR_L = AU_P_QNM_L + au_pme_w*(AU_P_FUEL_AUD_L - AU_PQ_NM_CYC);
 

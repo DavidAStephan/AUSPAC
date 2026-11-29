@@ -1,0 +1,20 @@
+DEV F03b START 11-29 20:41:21 | record 8340e96bf712 | sync 1s
+F03 (variant b): three household stock laws edited (efficiency-labour dilution, flows on actual income)
+edited joint 0b050a96c6ac (3 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_pQ_nm      exports_pct                  record   +0.0288  screen   -0.0284  SIGN, MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0045  screen   -0.0069  SIGN, MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0011  screen   -0.0017  SIGN, MOVE
+  eps_ustarB     consumption_pct              record   +0.6097  screen   +0.5357  MOVE
+R0 SCREEN DIFF: 3 sign, 0 band (0 in / 0 out), 4 move | 208 cells
+R0 panel: 135s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 86 PASS, 6 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.912458    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.912086    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.012076    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.010790    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.906318  Q(T-40)   -4.823085  Q(T)   -3.819203    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.819203    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.013080    FAIL HDEP
+R0 LR: 182s
+DEV F03b: DONE (182s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_F03b_20261129_204121.log

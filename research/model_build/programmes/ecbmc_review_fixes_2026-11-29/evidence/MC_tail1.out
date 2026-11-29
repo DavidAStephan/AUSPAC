@@ -1,0 +1,29 @@
+[11-30 04:41:36] LANDING TAIL START | model c29a3ce1a288 | disclosure lines 99
+[11-30 04:42:20] EXAMPLE_commodity_price: C-DISC: report carries all 99 disclosure lines
+[11-30 04:42:58] EXAMPLE_policy_rate: C-DISC: report carries all 99 disclosure lines
+[11-30 05:07:59] EXAMPLE_policy_rate_HY: C-DISC: report carries all 99 disclosure lines
+[11-30 05:16:32] EXAMPLE_policy_rate_MCE: C-DISC: report carries all 99 disclosure lines
+[11-30 05:27:52] EXAMPLE_policy_rate_MCE_partial: C-DISC: report carries all 99 disclosure lines
+[11-30 05:39:03] EXAMPLE_policy_rate_MCE_surprise: C-DISC: report carries all 99 disclosure lines
+[11-30 05:39:35] EXAMPLE_world_demand: C-DISC: report carries all 99 disclosure lines
+[11-30 05:47:05] EXAMPLE_world_demand_MCE: C-DISC: report carries all 99 disclosure lines
+[11-30 05:47:08] CHECK SCN (scenario tool): FAIL (10 finding(s))
+[11-30 05:47:08] ---- sector, input-output and current-account probes
+CHECK SEC: PASS -- adding-up 3.979e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2922, a read); mining share +1.083 pp on a permanent terms-of-trade rise; leak farm Q1 oth
+CHECK IOA: PASS -- the market account closes to 5.9e-10 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+CHECK CA: FAIL -- S2 deviation residual 6.787e-08 (wall 1e-08) on eps_pibar_au
+[11-30 05:49:31] ---- guard sweep
+  ! check_auspac_claims: CHECK T: FAIL
+  ! check_param_shadowing: CHECK D: FAIL
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_provenance_table: CHECK PV-TAB (provenance table): FAIL -- 878 parameters: ESTIMATED-AU 95 | PORTED 217 | PORTED-BY-VALUE (unverified) 62 | CALIBRATED 72 | LAUNCH/NORMALISATION 80 | MINTED 242 | TYPED/SWITCH 67
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex, documentation/rdp/sections/S11_properties.tex differ(s) from a regeneration off the 
+  ! check_rdp_estimates_table: CHECK RDP-H (R89 estimates table): FAIL (STALE or missing) -- 5 rows
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))   <- ALLOWED (row TX1 (register §1.-1175; extended at §1.-1212) , until 2026-12-12; S8 on the ten PHASE_* reports only (50 disclosure lines against
+  ! check_ca_account: CHECK CA: FAIL -- S2 deviation residual 6.787e-08 (wall 1e-08) on eps_pibar_au
+GUARD SWEEP: 33 PASS / 11 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-11-30 05:50]
+[11-30 05:50:00] LANDING TAIL END

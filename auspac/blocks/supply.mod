@@ -1381,7 +1381,7 @@ model;
   // (D7): ONE shock, TWO loadings, as production has it.
   [name='AU_YHAT_NM']
   AU_YHAT_NM = au_rho_ynm*AU_YHAT_NM(-1)
-             + (AU_YHAT_DOM - au_ldsh_ibm*diff(log(AU_IB_M)) + AU_EPS_Q);   // ROW NL4-E3
+             + (AU_YHAT_DOM - au_ldsh_ibm*(diff(log(AU_IB_M)) - AU_G_QNM/100) + AU_EPS_Q);   // ROW NL4-E3; ROW MC6b (2026-11-29, review finding F10 item 3, register 1.-1222): the mining-capex leg nets the trend AU_G_QNM/100 (PERCENT to FRACTION) like every leg of AU_YHAT_DOM -- the reference netted DE-DRIFTED growth (archive/au_pac.mod:2278); [superseded] raw growth, which rested AU_YHAT_NM at -2.2e-4
 
   // [D8] ⛔⛔ THE SHOCK CARRIER, AND IT EXISTS BECAUSE THE CONTAINER REQUIRES IT.
   // Production's eps_q appears in TWO equations — yhat_nm (:2278) at 1 and yhat_nm_dem

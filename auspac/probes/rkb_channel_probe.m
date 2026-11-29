@@ -51,6 +51,7 @@ frep('run stamp: %s\n\n', char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')));
 % section cannot go stale the way the prose it replaces did.
 frep('§1 THE CHAIN, read from the live compiled model (pval, not typed):\n');
 % ⭑⭑⭑ LADDER ROW 3.1: the two EH-weight parameters this probe used to pval() are RETIRED --
+% [2026-11-30, ROW MC5, register 1.-1222] STALE DESCRIPTION BELOW: since row MC5 the joint's AU_PV_I reads THIS quarter's states, 0.03*AU_I_GAP + 0.97*(the ported loadings, 0.206162 on AU_I_GAP among them); the lag-1 literal is the block's (financial.mod), re-dated by apply_review_rows.m.
 % AU_PV_I's coefficient on AU_I_GAP(-1) is a LITERAL in the .mod (au_pac.mod:2825, PORT), not a
 % parameter, so it is READ here as the same substitution monetary_irf.m makes, not pval()'d.
 w_i10y = 0.206162049959;  % AU_PV_I's coefficient on AU_I_GAP(-1) (financial.mod, LADDER ROW 3.1)

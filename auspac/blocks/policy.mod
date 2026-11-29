@@ -54,6 +54,9 @@
 //     au_taylor_rho  = lambda_i                       (0.9576)
 //     au_taylor_pi_r = (1 - lambda_i)*alpha_i_live    (long-run alpha 0.3001)
 //     au_taylor_u_r  = -(1 - lambda_i)*beta_u         (long-run beta_u 0.644)
+// [superseded, noted 2026-11-29 (review of the code against ECB-MC, register 1.-1222)] the three ported values above are HISTORY: later rows re-set the rule,
+// and the compiled model carries au_taylor_rho 0.92, au_taylor_pi_r 0.0815 (long-run response 1.02) and au_taylor_u_r -0.0273. Read the live values
+// with `python3 auspac/aux/model_facts.py au_taylor_rho`, never from this header.
 // The values initialised below are OLS START VALUES ONLY — set_param_value overwrites
 // them after the fit and before cherrypick, so what SHIPS is production's. The native
 // fit is still re-run every cycle and printed as a COMPARATOR (never archived to a file

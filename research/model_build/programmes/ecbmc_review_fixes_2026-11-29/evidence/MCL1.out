@@ -1,0 +1,37 @@
+LIGHT MCL1 START 2026-11-29 23:58:48 | joint before 8340e96bf712 | record table copied
+L1 pilot PASS -- joint 97b244ad32c7550ffa195ea4f23079127e5cebf7 (6 min)
+L2 model_facts: FRESH  mod_sha1=97b244ad32c7550ffa195ea4f23079127e5cebf7  generated=2026-11-30T00:05:03  head=03d3019
+L3 CHECK RC: PASS -- calibration fresh (model md5 d94229599d41 = mod_sha1 97b244ad32c7, 2026-11-30 00:10:02): YUP -0.0304735761062, NADD -0.000401719382964; terminal AU_Y_GAP -0.001162 %, AU_U_GAP -0.000 (31 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 8.435e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.271e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 20 standing, 3 regained)
+L5   SIGN   eps_eff_bar    cpi_inflation_qtr_pp           MCE   +0.0393 ->   -0.0369  (-0.0762)
+L5   SIGN   eps_eff_bar    policy_rate_ann_pp             MCE   +0.0840 ->   -0.0860  (-0.1700)
+L5   SIGN   eps_eff_bar    policy_rate_qtr_pp             MCE   +0.0210 ->   -0.0215  (-0.0425)
+L5   SIGN   eps_pop_barB   cpi_inflation_yy_pp            MCE   +0.1624 ->   -0.1708  (-0.3332)
+L5   SIGN   eps_s          govt_consumption_pct           R0    -0.0242 ->   +0.0249  (+0.0491)
+L5   MOVE   eps_tot_perm   exports_pct                    R0    +1.0329 ->   +0.9193  (-0.1136)
+L5   MOVE   eps_ustarB     consumption_pct                R0    +0.6097 ->   +0.5317  (-0.0780)
+L5   MOVE   eps_ustarB     consumption_pct                HY    +0.5927 ->   +0.5152  (-0.0775)
+L5   MOVE   eps_ustarB     consumption_pct                MCE   +0.5209 ->   +0.4600  (-0.0609)
+L5   MOVE   eps_ustarB     imports_pct                    HY    +0.5745 ->   +0.5161  (-0.0584)
+L5   MOVE   eps_ustarB     imports_pct                    MCE   +0.4001 ->   +0.3520  (-0.0481)
+L5   MOVE   eps_tot_perm   i10y_ann_pp                    MCE   +0.0375 ->   +0.0636  (+0.0261)
+L5   MOVE   eps_i          i10y_ann_pp                    R0    +0.2057 ->   +0.2296  (+0.0239)
+L5   MOVE   eps_eff_bar    cpi_inflation_yy_pp            MCE   +0.1511 ->   +0.1318  (-0.0193)
+L5   MOVE   eps_ustarA     i10y_ann_pp                    MCE   +0.0452 ->   +0.0270  (-0.0182)
+L5   MOVE   eps_pop_barB   i10y_ann_pp                    MCE   +0.0350 ->   +0.0173  (-0.0177)
+L5   MOVE   eps_eff_bar    i10y_ann_pp                    MCE   +0.0542 ->   +0.0365  (-0.0177)
+L5   MOVE   eps_s          i10y_ann_pp                    R0    -0.1412 ->   -0.1580  (-0.0168)
+L5   MOVE   eps_eff_bar    i10y_ann_pp                    HY    +0.0436 ->   +0.0303  (-0.0133)
+L5   MOVE   eps_ustarA     i10y_ann_pp                    HY    -0.0876 ->   -0.0999  (-0.0123)
+L5   MOVE   eps_pop_barB   i10y_ann_pp                    HY    -0.0719 ->   -0.0837  (-0.0118)
+L5   MOVE   eps_ustarA     i10y_ann_pp                    R0    -0.0837 ->   -0.0938  (-0.0101)
+L5 CLASS DIFF3: 5 sign, 17 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint 97b244ad32c7 | 77 min

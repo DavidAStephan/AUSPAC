@@ -1,0 +1,48 @@
+DEV F06c START 11-29 21:50:42 | record 8340e96bf712 | sync 0s
+record dev panel CACHED: record_8340e96bf712_R200_M100_R0MCE_all.csv
+---- variant 1: <DEV_PATCH only>
+F06: TIER D route -- the R0 joint is unchanged; workspace generator /Users/davidstephan/AUSPAC_devws/auspac/model/build_joint_mce.m patched for AU_HH_COR, AU_IB_M, AU_IB_NM, AU_IH, AU_L_MKT [consumption net of alpha_c_wb], trend-growth window 1 q
+edited joint 8340e96bf712 (0 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      policy_rate_ann_pp           record   +0.0841 @Q18  variant   -0.0938 @Q6   SIGN, MOVE, Q
+  MCE  eps_eff_bar      policy_rate_qtr_pp           record   +0.0210 @Q18  variant   -0.0234 @Q6   SIGN, MOVE, Q
+  MCE  eps_g            business_investment_pct      record   +0.7125 @Q3   variant   -0.7179 @Q18  SIGN, MOVE, Q
+  MCE  eps_g            exports_pct                  record   -0.0839 @Q41  variant   -0.0868 @Q21  Q
+  MCE  eps_g            policy_rate_ann_pp           record   +0.3499 @Q8   variant   +0.3877 @Q8   MOVE
+  MCE  eps_g            policy_rate_qtr_pp           record   +0.0875 @Q8   variant   +0.0969 @Q8   MOVE
+  MCE  eps_g            unemployment_gap_pp          record   -0.4686 @Q2   variant   -0.5418 @Q3   MOVE
+  MCE  eps_g            unemployment_rate_pp         record   -0.4686 @Q2   variant   -0.5418 @Q3   MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_qtr_pp         record   -0.0524 @Q3   variant   -0.0600 @Q3   MOVE
+  MCE  eps_pop_bar/B    cpi_inflation_yy_pp          record   +0.1625 @Q11  variant   -0.1937 @Q5   SIGN, MOVE, Q
+  MCE  eps_pop_bar/B    i10y_ann_pp                  record   +0.0351 @Q12  variant   +0.0267 @Q14  MOVE
+  MCE  eps_pop_bar/B    imports_pct                  record   +0.7190 @Q58  variant   +0.7205 @Q31  Q
+  MCE  eps_pop_bar/B    policy_rate_ann_pp           record   -0.1917 @Q4   variant   -0.2662 @Q5   MOVE
+  MCE  eps_pop_bar/B    policy_rate_qtr_pp           record   -0.0479 @Q4   variant   -0.0666 @Q5   MOVE
+  MCE  eps_pop_bar/B    real_exchange_rate_pct       record   +0.5394 @Q80  variant   +0.6114 @Q9   MOVE, Q
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.0396 @Q51  variant   +0.0452 @Q50  MOVE
+  MCE  eps_ustar/A      cpi_inflation_qtr_pp         record   -0.0669 @Q3   variant   -0.0753 @Q3   MOVE
+  MCE  eps_ustar/A      cpi_inflation_yy_pp          record   -0.2128 @Q5   variant   -0.2552 @Q5   MOVE
+  MCE  eps_ustar/A      i10y_ann_pp                  record   +0.0454 @Q13  variant   +0.0351 @Q15  MOVE
+  MCE  eps_ustar/A      imports_pct                  record   +0.7375 @Q59  variant   +0.7449 @Q28  Q
+  MCE  eps_ustar/A      policy_rate_ann_pp           record   -0.2209 @Q4   variant   -0.3093 @Q5   MOVE
+  MCE  eps_ustar/A      policy_rate_qtr_pp           record   -0.0552 @Q4   variant   -0.0773 @Q5   MOVE
+  MCE  eps_ustar/A      real_exchange_rate_pct       record   +0.5898 @Q9   variant   +0.6873 @Q9   MOVE
+  MCE  eps_ustar/B      cpi_inflation_yy_pp          record   -0.2475 @Q5   variant   -0.2808 @Q5   MOVE
+  MCE  eps_ustar/B      i10y_ann_pp                  record   -0.0249 @Q2   variant   -0.0359 @Q1   MOVE
+  MCE  eps_ustar/B      policy_rate_ann_pp           record   -0.2285 @Q4   variant   -0.3156 @Q5   MOVE
+  MCE  eps_ustar/B      policy_rate_qtr_pp           record   -0.0571 @Q4   variant   -0.0789 @Q5   MOVE
+  MCE  eps_ustar/B      real_exchange_rate_pct       record   +0.5357 @Q9   variant   +0.6082 @Q9   MOVE
+  MCE  eps_wdr          i10y_ann_pp                  record   -0.0192 @Q76  variant   -0.0189 @Q71  Q
+  MCE  eps_wdr          policy_rate_ann_pp           record   -0.0193 @Q80  variant   +0.0194 @Q9   SIGN, MOVE, Q
+  MCE  eps_wdr          policy_rate_qtr_pp           record   -0.0048 @Q80  variant   +0.0049 @Q9   MOVE, Q
+DEV PANEL DIFF: 5 sign, 27 move, 11 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 421s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911421    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911015    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010861    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -7.070078  Q(T-40)   -5.000779  Q(T)   -3.978316    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.978316    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011749    FAIL HDEP
+R0 LR: 471s
+DEV F06c: DONE (471s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_F06c_20261129_215042.log

@@ -1,0 +1,22 @@
+DEV F09a START 11-29 23:04:03 | record 8340e96bf712 | sync 1s
+F09: declared au_pme_sr, au_pme_ecm, au_pme_c0
+F09: assigned au_pme_sr = 0.6379251760554978, au_pme_ecm = 0.1567377033308431, au_pme_c0 = -30.457110
+F09: AU_PI_M_E: partial pass-through + error correction on AU_P_M_E_STAR_L
+F09: DONE (mode a)
+edited joint f2b213238736 (7 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_s          cpi_inflation_qtr_pp         record   -0.3265  screen   -0.2436  MOVE
+  eps_tot_perm   cpi_inflation_qtr_pp         record   +0.1420  screen   +0.0840  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0045  screen   +0.0056  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0011  screen   +0.0014  MOVE
+R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 4 move | 208 cells
+R0 panel: 135s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913148    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.912757    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.011051    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -7.140104  Q(T-40)   -5.050859  Q(T)   -4.018065    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -4.018065    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011810    FAIL HDEP
+R0 LR: 182s
+DEV F09a: DONE (182s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_F09a_20261129_230403.log

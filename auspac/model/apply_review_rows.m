@@ -120,8 +120,9 @@ n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf(['au_ga_on = 1;   // R
 % au_pcib_rho (a three-year half-life, CALIBRATED): AU_S_BAR ... - 100*au_pcib_theta*AU_PCIB_L. au_pcib_theta is CALIBRATED by a stated rule: the value at
 % which the R0 unemployment gap's deviation after a permanent +10 per cent commodity rise is zero over Q361-Q400 (tools/a3/solved_level_probe.m, the solved
 % long-run level; 0.211 with the foreign-asset leg off, row AB2). The trend is a random walk with no add-factor in the projection and no other shock moves
-% it, so both states are zero on history and on the no-shock path and no other shock's response changes through them. The mining slot is NOT netted:
-% mining reads the whole commodity part of the equilibrium rate, the direct part and this one.
+% it, so both states are zero on history and on the no-shock path and no other shock's response changes through them. [superseded 2026-11-29, ROW MC1, register 1.-1222] "The mining slot is NOT netted:
+% mining reads the whole commodity part of the equilibrium rate, the direct part and this one": the mining companion does not forecast this part, so ROW MC1 nets it from the
+% expectation slot; mining still follows it through the error-correction term, which reads AU_IB_M_O.
 for ab_n = {'au_pcib_theta', 'au_pcib_rho', 'AU_PCIB_L', 'AU_PCDV_L', 'res_AU_PCDV_L'}
     assert(isempty(regexp(txt, ['(?<![A-Za-z0-9_])' ab_n{1} '(?![A-Za-z0-9_])'], 'once')), 'apply_review_rows ROW AB: the name %s already exists in the joint', ab_n{1});
 end
@@ -471,14 +472,31 @@ h3w = regexp(txt, '\n\tAU_WEALTH_GAP =  [^\n]*;', 'match'); assert(numel(h3w) ==
 for h3v = {'AU_WT_H_REAL_GAP', 'AU_TR_H_REAL_GAP', 'AU_PROP_H_REAL_GAP', 'AU_DWH_REAL', 'AU_I_DEP_GAP', 'AU_I_LH', 'AU_DLN_PH', 'AU_I_COE_GAP', 'AU_I10Y_GAP', 'AU_PQ', 'AU_PITAR_EFF', 'AU_ELS_L'}
     assert(~isempty(regexp(txt, ['\n\t' h3v{1} '\n'], 'once')), 'apply_review_rows ROW HH3: %s is not declared in the joint', h3v{1});
 end
-txt = strrep(txt, h3w{1}, [h3w{1} newline newline sprintf('\t[blockname='''',name=''AU_HH_YNP'']') newline sprintf('\t') 'AU_HH_YNP =  log((au_w_sav_l*exp(AU_WT_H_REAL_GAP)+au_w_sav_t*exp(AU_TR_H_REAL_GAP))/(au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax;' ...
+% ROW MC3 (2026-11-29, review of the code against ECB-MC, finding F03; register 1.-1222). THE THREE STOCK LAWS BELOW DILUTE BY THE GROWTH OF ACTUAL INCOME.
+% Each stock is a ratio to nominal non-property income, and real income is exp(AU_ELS_L + AU_HH_YNP) (AU_HH_YNP is per efficiency unit), so the dilution term
+% of each law carries (diff(AU_ELS_L) - au_g_y/100) beside the change of AU_HH_YNP: FRACTION, the /100 bridges au_g_y (PERCENT a quarter); the trend part is
+% already in au_hh_g. [superseded 2026-11-29] the change of AU_HH_YNP alone: a step in efficiency, population or the NAIRU never diluted a stock. Tier D F03a
+% (R0, T 200): no new long-run FAIL row, consumption at Q200 unchanged, NFA/GDP after a population step -1.34 -> -0.74. The inflation asymmetry (liquid
+% assets nominal, the other two real; apply_HH3.py v2) is intended and kept. The history builder below carries the same term.
+% ROW MC6 (the same review, finding F10 item 6). AU_HH_YNP's payable-tax leg reads au_dis_tax_np, row TX1's after-tax scale -0.70 (R229) re-derived on the
+% TWO-way weights of this aggregate (labour, transfers): sf_k - (w_l/(w_l+w_t))*au_alpha_wth_payg. DERIVED, not estimated. [superseded 2026-11-29] au_dis_tax,
+% derived for the three-way aggregate, which put the total loading at -0.738.
+assert(~isempty(regexp(txt, '(?m)^au_g_y = [-+0-9.eE]+;', 'once')), 'apply_review_rows ROW MC3: au_g_y is not a literal assignment in the joint');
+assert(isempty(regexp(txt, 'au_dis_tax_np', 'once')), 'apply_review_rows ROW MC6: au_dis_tax_np already exists in the joint');
+mc6_p = @(n) str2double(regexp(txt, ['(?m)^' n ' = ([-+0-9.eE]+);'], 'tokens', 'once')); mc6_v = cellfun(mc6_p, {'au_w_sav_l', 'au_w_sav_t', 'au_w_sav_p', 'au_alpha_wth_payg', 'au_dis_tax'});
+assert(all(isfinite(mc6_v)), 'apply_review_rows ROW MC6: a weight, au_alpha_wth_payg or au_dis_tax is not a literal in the joint');
+mc6_sf = mc6_v(5) + mc6_v(1)/sum(mc6_v(1:3))*mc6_v(4); assert(abs(mc6_sf - (-0.70)) < 1e-9, 'apply_review_rows ROW MC6: au_dis_tax does not carry the after-tax scale -0.70 on the three-way weights (%.9f)', mc6_sf);
+mc6_np = mc6_sf - mc6_v(1)/(mc6_v(1) + mc6_v(2))*mc6_v(4);
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_dis_tax_np\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW MC6: au_dis_tax_np not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_dis_tax_np = %.16g;   // ROW MC6 (register 1.-1222): DERIVED, the after-tax scale -0.70 less the two-way labour share %.6f x au_alpha_wth_payg\n', mc6_np, mc6_v(1)/(mc6_v(1) + mc6_v(2))) 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW MC6: au_dis_tax_np not assigned');
+txt = strrep(txt, h3w{1}, [h3w{1} newline newline sprintf('\t[blockname='''',name=''AU_HH_YNP'']') newline sprintf('\t') 'AU_HH_YNP =  log((au_w_sav_l*exp(AU_WT_H_REAL_GAP)+au_w_sav_t*exp(AU_TR_H_REAL_GAP))/(au_w_sav_l+au_w_sav_t))+AU_TAU_PAYG_GAP*au_dis_tax_np;' ...
        newline newline sprintf('\t[blockname='''',name=''AU_HH_IFT'']') newline sprintf('\t') 'AU_HH_IFT =  au_hh_ssup*AU_WT_H_REAL_GAP+au_hh_simp*AU_PROP_H_REAL_GAP;' ...
        newline newline sprintf('\t[blockname='''',name=''AU_HH_RL'']') newline sprintf('\t') 'AU_HH_RL =  AU_HH_RL(-1)+au_hh_kl*(AU_I_LH-AU_HH_RL(-1));' ...
        newline newline sprintf('\t[blockname='''',name=''AU_HH_RD'']') newline sprintf('\t') 'AU_HH_RD =  AU_HH_RD(-1)+au_hh_kd*(AU_I_DEP_GAP+AU_PITAR_EFF-AU_HH_RD(-1));' ...
        newline newline sprintf('\t[blockname='''',name=''AU_HH_NLF'']') newline sprintf('\t') 'AU_HH_NLF =  AU_HH_YNP+au_hh_sdiv*AU_PROP_H_REAL_GAP+au_hh_sdw*AU_DWH_REAL+4*au_hh_dd*AU_HH_RD/100-4*au_hh_dl*AU_HH_RL/100-au_hh_sc*(log(AU_HH_COR)-AU_ELS_L)-au_hh_sih*(log(AU_IH)-AU_ELS_L)-au_hh_ssup*AU_WT_H_REAL_GAP;' ...
-       newline newline sprintf('\t[blockname='''',name=''AU_HH_NLA'']') newline sprintf('\t') 'AU_HH_NLA =  AU_HH_NLA(-1)/(1+au_hh_g)-au_hh_nla0*(AU_HH_YNP-AU_HH_YNP(-1)+diff(log(AU_PQ)))+AU_HH_NLF/4;' ...
-       newline newline sprintf('\t[blockname='''',name=''AU_HH_IFA'']') newline sprintf('\t') 'AU_HH_IFA =  AU_HH_IFA(-1)/(1+au_hh_g)+au_hh_ifa0*(au_fw_ve*(AU_I_COE_GAP-AU_I_COE_GAP(-1))+au_fw_vb*(AU_I10Y_GAP-AU_I10Y_GAP(-1))-(AU_HH_YNP-AU_HH_YNP(-1)))+AU_HH_IFT/4;' ...
-       newline newline sprintf('\t[blockname='''',name=''AU_HH_HA'']') newline sprintf('\t') 'AU_HH_HA =  AU_HH_HA(-1)*(1-au_hh_dep)/(1+au_hh_g)+au_hh_ha0*(AU_DLN_PH-(AU_HH_YNP-AU_HH_YNP(-1)))+au_hh_sih*(log(AU_IH)-AU_ELS_L)/4;']);
+       newline newline sprintf('\t[blockname='''',name=''AU_HH_NLA'']') newline sprintf('\t') 'AU_HH_NLA =  AU_HH_NLA(-1)/(1+au_hh_g)-au_hh_nla0*(AU_HH_YNP-AU_HH_YNP(-1)+(diff(AU_ELS_L)-au_g_y/100)+diff(log(AU_PQ)))+AU_HH_NLF/4;' ...
+       newline newline sprintf('\t[blockname='''',name=''AU_HH_IFA'']') newline sprintf('\t') 'AU_HH_IFA =  AU_HH_IFA(-1)/(1+au_hh_g)+au_hh_ifa0*(au_fw_ve*(AU_I_COE_GAP-AU_I_COE_GAP(-1))+au_fw_vb*(AU_I10Y_GAP-AU_I10Y_GAP(-1))-(AU_HH_YNP-AU_HH_YNP(-1))-(diff(AU_ELS_L)-au_g_y/100))+AU_HH_IFT/4;' ...
+       newline newline sprintf('\t[blockname='''',name=''AU_HH_HA'']') newline sprintf('\t') 'AU_HH_HA =  AU_HH_HA(-1)*(1-au_hh_dep)/(1+au_hh_g)+au_hh_ha0*(AU_DLN_PH-(AU_HH_YNP-AU_HH_YNP(-1))-(diff(AU_ELS_L)-au_g_y/100))+au_hh_sih*(log(AU_IH)-AU_ELS_L)/4;']);
 n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_HH_YNP\n\tAU_HH_IFT\n\tAU_HH_RL\n\tAU_HH_RD\n\tAU_HH_NLF\n\tAU_HH_NLA\n\tAU_HH_IFA\n\tAU_HH_HA\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: AU_HH_YNP / AU_HH_IFT / AU_HH_RL / AU_HH_RD / AU_HH_NLF / AU_HH_NLA / AU_HH_IFA / AU_HH_HA not declared');
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_hh3_on\n\tau_hh_np\n\tau_hh_gn\n\tau_hh_gi\n\tau_hh_gh\n\tau_hh_sc\n\tau_hh_sih\n\tau_hh_sdiv\n\tau_hh_simp\n\tau_hh_sdw\n\tau_hh_ssup\n\tau_hh_dl\n\tau_hh_dd\n\tau_hh_kl\n\tau_hh_kd\n\tau_hh_nla0\n\tau_hh_ifa0\n\tau_hh_ha0\n\tau_hh_g\n\tau_hh_dep\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_hh3_on / au_hh_np / au_hh_gn / au_hh_gi / au_hh_gh / au_hh_sc / au_hh_sih / au_hh_sdiv / au_hh_simp / au_hh_sdw / au_hh_ssup / au_hh_dl / au_hh_dd / au_hh_kl / au_hh_kd / au_hh_nla0 / au_hh_ifa0 / au_hh_ha0 / au_hh_g / au_hh_dep not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_HHNREF\n\tX_AU_HHIREF\n\tX_AU_HHHREF\n\tX_AU_HHYREF\n\tX_AU_HHWREF\n\tX_AU_HHDREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_HHNREF / X_AU_HHIREF / X_AU_HHHREF / X_AU_HHYREF / X_AU_HHWREF / X_AU_HHDREF not declared');
@@ -700,6 +718,20 @@ uf_ga = 2.15959; uf_pcib = 0.185552; uf_pd = 1.06434; uf_wd = 0.100268;   % ROW 
 % UNDISCOUNTED sum, model-consistent in the forward regimes, failed forward walls W1 (the grown no-shock solve diverged) and W3e (the horizon
 % witness moved 0.78): it accumulates any spread not exactly zero over the whole horizon (+76.6 at Q1 on the forward no-shock path). With
 % the discount, R0's belief literal and build_joint_mce's recursion AU_PV_FRB = x + 0.92*AU_PV_FRB(+1) are the same object.
+% ROW MC2 (2026-11-29, review finding F02; register 1.-1222): THE TWO US LOADINGS FOLLOW THE US RULE'S INFLATION COEFFICIENT (financial.m imposes au_alpha_i_us 1.5,
+% the Taylor principle). Both were minted on the ported 0.5 (tools/gen_uf_pv.m); closed forms on the US block's own laws (beta 0.92, lambda = au_lambda_pi_us,
+% kappa = au_kappa_pi_us, the belief US-gap root 0.8954): AU_PI_US_GAP (lambda - 0.92*alpha)/(1 - 0.92*lambda); AU_BS_YHAT_US the stored loading plus
+% -100*(alpha - 0.5)*0.92^2*kappa/((1-0.92*lambda)*(1-0.92*0.8954)) (the *100 puts a per-PERCENT loading on the /100 form; the live rule reads the gap in percent,
+% row RV2.2). CONTROL: at alpha 0.5 the first formula reproduces the stored +0.483056704697 to 5e-13. NOT FIXED HERE: the stored US output-gap loading itself was
+% minted on the reference's fraction-gap rule and prices about a hundredth of the live rule's output-gap leg (open, register 1.-1222).
+mc2_p = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once')); mc2_al = mc2_p('au_alpha_i_us'); mc2_lam = mc2_p('au_lambda_pi_us'); mc2_kap = mc2_p('au_kappa_pi_us');
+assert(all(isfinite([mc2_al mc2_lam mc2_kap])), 'apply_review_rows ROW MC2: au_alpha_i_us, au_lambda_pi_us or au_kappa_pi_us is not a literal in the joint');
+assert(abs(mc2_lam - 0.6529) < 1e-12 && abs(mc2_kap - 0.0131) < 1e-12, 'apply_review_rows ROW MC2: the US inflation law is not the one the stored loadings were minted on');
+assert(numel(strfind(txt, sprintf('\tAU_BS_YHAT_US =  AU_BS_YHAT_US(-1)*0.8954+res_bs_yhat_us;'))) == 1, 'apply_review_rows ROW MC2: the belief US-gap law is not AR(0.8954)');
+assert(numel(strfind(txt, sprintf('\tAU_I_US =  AU_IBAR_US+AU_PI_US_GAP(-1)*au_alpha_i_us+AU_YHAT_US(-1)*au_beta_i_us+res_AU_I_US;'))) == 1, 'apply_review_rows ROW MC2: the US rule is not the form the loadings are derived on');
+mc2_fpi = @(a) (mc2_lam - 0.92*a)/(1 - 0.92*mc2_lam); mc2_fy = @(a) -100*(a - 0.5)*0.92^2*mc2_kap/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954));
+assert(abs(mc2_fpi(0.5) - 0.483056704697) < 5e-13, 'apply_review_rows ROW MC2: CONTROL failed, the closed form does not reproduce the stored loading at 0.5');
+if ~strcmp(getenv('AUSPAC_MC2'), 'record'), assert(abs(mc2_al - 1.5) < 1e-12, 'apply_review_rows ROW MC2: au_alpha_i_us is %.4f, the block was to impose 1.5', mc2_al); end
 uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_ss) | 'x100' = 100*NAME), loading of SUM on THIS quarter's state (evidence/UF_r0_literals.txt, tools/gen_uf_pv.m)
     'AU_BS_G_GAP', 'lev', 2.094509348596; ...
     'AU_BS_S_GAP', 'd100', -0.337781017609; ...
@@ -711,8 +743,8 @@ uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_
     'AU_I_GAP', 'lev', 6.240296825252; ...
     'AU_BS_PI_GAP', 'lev', 0.012963261464; ...
     'AU_BS_U_GAP', 'd100', -94.858752352689; ...
-    'AU_BS_YHAT_US', 'd100', -2.037272256055; ...
-    'AU_PI_US_GAP', 'lev', 0.483056704697; ...
+    'AU_BS_YHAT_US', 'd100', -2.037272256055 + mc2_fy(mc2_al); ...   % ROW MC2: -17.792622685325 at 1.5
+    'AU_PI_US_GAP', 'lev', mc2_fpi(mc2_al); ...   % ROW MC2: -1.820790720503 at 1.5; [superseded] +0.483056704697 at the ported 0.5
     'AU_PI_M', 'pim', -0.023992028999; ...
     'AU_DPCOM', 'x100', -0.007332508113};
 uf_x = struct('lev', '%s', 'd100', '%s/100', 'pim', '(%s-au_pi_ss)', 'x100', '100*%s');   % the same transforms the root block applies to the histories
@@ -847,6 +879,50 @@ for sd_k = 1:size(sd_set, 1)
     txt = regexprep(txt, sd_re, [sd_set{sd_k, 1} ' = 0;   // ROW SD (register 1.-1220): ' sd_set{sd_k, 3} '; [superseded] ' strrep(sd_set{sd_k, 2}, '\', '') '   //'], 'once');
 end
 assert(numel(regexp(txt, '(?m)^au_(wd_on|em_a) = 0;   // ROW SD')) == 2, 'apply_review_rows ROW SD: the two assignments did not land');
+% ---- ROWS MC1, MC4, MC5 (2026-11-29, register 1.-1222): three findings of the deep read of the code against ECB-MC's Appendix E, each Tier D tested
+% (research/model_build/programmes/ecbmc_review_fixes_2026-11-29/; rows MC2, MC3 and MC6 sit with the equations they change, above).
+% ROW MC1 (finding F01). THE MINING EXPECTATION SLOT NETS ROW AB'S SLOW COMMODITY PART. The slot forecasts the target the mining companion models,
+% theta_ibm*(PCOM + S_GAP/100 - au_theta_rer_com*(PCOM_BAR - norm)); rows MF, AU2.G3, EM and UF net every later leg of AU_S_BAR from it, row AB's leg
+% -100*au_pcib_theta*AU_PCIB_L was left in. AU_S_BAR(-1)/100 carries -au_pcib_theta*AU_PCIB_L(-1), so the term added is +au_pcib_theta*AU_PCIB_L(-1) (FRACTION,
+% no bridge). MEASURED (R0, permanent +10 % commodity rise, Q400, evidence/F01_probe_*.out): mining investment settled at 0.666 of the cash-flow shift
+% against a target of 0.600; with the term 0.602 against 0.603. The target and the error-correction term still read the whole commodity part.
+mc1_old = '-au_wd_on*au_wd_theta*AU_FEERW_L(-1)))'; mc1_at = strfind(txt, mc1_old);
+assert(numel(mc1_at) == 1, 'apply_review_rows ROW MC1: expected exactly one "%s" (row UF''s netting), found %d', mc1_old, numel(mc1_at));
+mc1_nl = find(txt(1:mc1_at) == newline, 1, 'last'); assert(~isempty(regexp(txt(mc1_nl+1:mc1_at-1), '^\s*pac_expectation_pac_mining\s*=', 'once')), 'apply_review_rows ROW MC1: the netting anchor is not on the pac_expectation_pac_mining line');
+assert(isempty(strfind(txt, 'au_pcib_theta*AU_PCIB_L(-1)')), 'apply_review_rows ROW MC1: the slot already nets the slow commodity part'); %#ok<STREMP>
+txt = strrep(txt, mc1_old, '-au_wd_on*au_wd_theta*AU_FEERW_L(-1)+au_pcib_theta*AU_PCIB_L(-1)))');
+% au_pcib_theta STAYS 0.185552 (row UF's value). Row AB's rule (the R0 unemployment gap zero over Q361-Q400 after a permanent +10 % commodity rise) would
+% re-set it to 0.16923 on the netted model (tools/mc_theta_probe.m, evidence/MC_theta_probe1.out and 2), and light battery MCL1 ran with that value: forward wall
+% W3e read FALSE there (its negative control did not fire, planted wedge 2.61e-3 under the floor 3e-3), and the strip with 0.185552 restored reads W3e TRUE
+% (evidence/MC_w3e_strips.out, strip THETA). DISCLOSED: at 0.185552 the rule's gap is +0.006 pp, not zero (measured on Tier D's launch calibration).
+assert(numel(regexp(txt, '(?m)^au_pcib_theta = 0\.185552;   //')) == 1, 'apply_review_rows ROW MC1: the au_pcib_theta assignment (row UF''s 0.185552) is not there exactly once');
+% ROW MC4 (finding F04). THE DWELLING HOST'S POPULATION LEG READS POPULATION GROWTH LESS ITS TREND, au_g_pop/100 (PERCENT a quarter to FRACTION), the zero-mean
+% form of the reference's leg (dln_pop_bar, archive/au_pac.mod:3333) and the convention AU_HD_GAP uses. [superseded 2026-11-29] raw diff(AU_POP_L): a constant
+% push of 0.0035 a quarter outside the growth-neutrality sum (the host NLS has no constant). MEASURED (R0, T 400, evidence/F04_probe_*.out): dwelling
+% investment over its target at Q400 +3.34 % -> +1.02 %. The loading au_ih_pop (1, ported) is unchanged. The no-shock path moves: the launch calibration is re-run.
+mc4_re = '\+au_ih_pop\*diff\(AU_POP_L\)\+au_ih_dy\*diff\(log\(AU_YER\)\)';
+assert(numel(regexp(txt, mc4_re)) == 1, 'apply_review_rows ROW MC4: the dwelling host''s population leg is not there exactly once');
+assert(~isempty(regexp(txt, '(?m)^au_g_pop = [-+0-9.eE]+;', 'once')), 'apply_review_rows ROW MC4: au_g_pop is not a literal assignment in the joint');
+txt = regexprep(txt, mc4_re, '+au_ih_pop*(diff(AU_POP_L)-au_g_pop/100)+au_ih_dy*diff(log(AU_YER))', 'once');
+% ROW MC5 (finding F05). THE R0 EXPECTED-POLICY-RATE SUM AU_PV_I ON THIS QUARTER'S STATES. The ported literal (ladder row 3.1; archive/aux/build_pv_var.m) is
+% h'z(t-1) + ibar(t-1) with h' = (1-k) e_i'(I - k*Phi)^-1 Phi, k = kappa_10 = 0.97: the sum from quarter t on, on LAST quarter's states, so the R0 ten-year yield
+% did not move in the quarter of a policy-rate move (MCE and HY move at once; ECB-MC's long-rate expectation loads current states). The current-dated sum is an
+% EXACT re-dating, no companion matrix needed: h0' = (1-k) e_i' + k h'. So AU_PV_I = 0.03*AU_I_GAP + 0.97*(the thirteen stored gap loadings on the states
+% at t) + (AU_IBAR - au_iss_dom): the neutral-rate anchor keeps loading 1 (the closed +1 PV restriction), every unit bridge stands. AU_I_GAP reads lags only,
+% so there is no new simultaneity with the rule. MEASURED (Tier D F05c/F05b): R0 ten-year impact +0.230 pp at Q1 (MCE +0.210 at Q1; the record peaked at Q2).
+% The history is rebuilt on the same law in the root block below. NOT RE-DERIVED: business_inv.m's belief user-cost literal 0.0442 (checked within 10 % here).
+mc5_k = 0.97; mc5_m = regexp(txt, '(?m)^\tAU_PV_I =  ([^\n]*);$', 'tokens'); assert(numel(mc5_m) == 1, 'apply_review_rows ROW MC5: expected exactly one AU_PV_I equation, found %d', numel(mc5_m));
+mc5_rhs = mc5_m{1}{1}; mc5_ib = '+1.000000000000*(AU_IBAR(-1)-au_iss_dom)';
+assert(~contains(mc5_rhs, '//') && ~contains(mc5_rhs, '(+'), 'apply_review_rows ROW MC5: the AU_PV_I line is not the plain backward literal');
+assert(numel(strfind(mc5_rhs, mc5_ib)) == 1 && numel(strfind(mc5_rhs, '+0.206162049959*AU_I_GAP(-1)')) == 1 && numel(strfind(mc5_rhs, '(-1)')) == 14, 'apply_review_rows ROW MC5: the AU_PV_I literal is not the fourteen lagged states of ladder row 3.1 (after ROW 2.1)');
+mc5_gap = strrep(strrep(mc5_rhs, mc5_ib, ''), '(-1)', ''); mc5_old = sprintf('\tAU_PV_I =  %s;', mc5_rhs); assert(numel(strfind(txt, mc5_old)) == 1, 'apply_review_rows ROW MC5: the AU_PV_I line occurs more than once');
+txt = strrep(txt, mc5_old, sprintf('\tAU_PV_I =  %.2f*AU_I_GAP+%.2f*(%s)+1.000000000000*(AU_IBAR-au_iss_dom);', 1 - mc5_k, mc5_k, mc5_gap));
+assert(numel(regexp(txt, '(?m)^\tAU_I10Y_GAP =  AU_PV_I\+AU_TP_GAP\+res_AU_I10Y;$')) == 1, 'apply_review_rows ROW MC5: the AU_I10Y_GAP reader has moved');
+mc5_w = (1 - mc5_k) + mc5_k*str2double(wk{1}); mc5_rf = str2double(tk{1})*(0.25 + 0.75*mc5_w);   % ROW 2.2's check on the re-dated weight
+if ~strcmp(getenv('AUSPAC_RKBR'), 'record') && isempty(getenv('AUSPAC_RKBB'))
+    assert(abs(mc5_rf - rkbb_ship) <= 0.10*rkbb_ship, 'apply_review_rows ROW MC5: the re-dated law''s reduced form is %.4f, business_inv.m ships %.4f (more than 10 %% apart): re-derive the literal', mc5_rf, rkbb_ship);
+end
+mc5_tm = regexp(mc5_gap, '([+-]?[0-9.]+)\*(100\*)?\(?(AU_[A-Z0-9_]+)(-au_pi_ss\))?(/100)?', 'tokens'); assert(numel(mc5_tm) == 13, 'apply_review_rows ROW MC5: parsed %d gap terms of AU_PV_I, expected 13', numel(mc5_tm));
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -906,7 +982,7 @@ if nargin >= 2 && ~isempty(root)
     fprintf('apply_review_rows ROW FQ: reference history written (the mining capacity trend, last %.6f)\n', db.AU_QM_TREND.data(end));
     h3need = {'AU_WEALTH_GAP', 'AU_WT_H_REAL_GAP', 'AU_TR_H_REAL_GAP', 'AU_TAU_PAYG_GAP', 'AU_PROP_H_REAL_GAP', 'AU_DWH_REAL', 'AU_I_LH', 'AU_I_DEP_GAP', 'AU_PITAR_EFF', 'AU_HH_COR', 'AU_ELS_L', 'AU_IH', 'AU_PQ', 'AU_I_COE_GAP', 'AU_I10Y_GAP', 'AU_DLN_PH', 'AU_YH_DIS_REP'};
     assert(all(ismember(h3need, db.name)), 'apply_review_rows ROW HH3: dbase_updated lacks %s', strjoin(h3need(~ismember(h3need, db.name)), ', '));
-    h3p = @(n) str2double(regexp(txt, ['(?m)^' n ' = ([^;]+);'], 'tokens', 'once')); h3c = cellfun(h3p, {'au_w_sav_l', 'au_w_sav_t', 'au_dis_tax', 'au_fw_ve', 'au_fw_vb'});
+    h3p = @(n) str2double(regexp(txt, ['(?m)^' n ' = ([^;]+);'], 'tokens', 'once')); h3c = cellfun(h3p, {'au_w_sav_l', 'au_w_sav_t', 'au_dis_tax_np', 'au_fw_ve', 'au_fw_vb'});   % ROW MC6: the two-way tax loading
     assert(all(isfinite(h3c)), 'apply_review_rows ROW HH3: a law parameter is not a literal in the joint');
     h3d = @(n) db.(n).data; h3n0 = db.nobs; h3l = @(x) [NaN; x(1:end-1)];
     h3y = log((h3c(1)*exp(h3d('AU_WT_H_REAL_GAP'))+h3c(2)*exp(h3d('AU_TR_H_REAL_GAP')))/(h3c(1)+h3c(2)))+h3d('AU_TAU_PAYG_GAP')*h3c(3); h3y(~isfinite(h3y)) = 0;
@@ -917,11 +993,12 @@ if nargin >= 2 && ~isempty(root)
     h3f = h3y + 0.039*h3d('AU_PROP_H_REAL_GAP') + 0.171*h3d('AU_DWH_REAL') + 4*1.429*h3rd/100 - 4*2.501*h3rl/100 ...
         - 1.083*(log(h3d('AU_HH_COR')) - h3d('AU_ELS_L')) - 0.168*(log(h3d('AU_IH')) - h3d('AU_ELS_L')) - 0.10*h3d('AU_WT_H_REAL_GAP'); h3f(~isfinite(h3f)) = 0;
     h3pq = [NaN; diff(log(h3d('AU_PQ')))]; h3ce = h3d('AU_I_COE_GAP'); h3tb = h3d('AU_I10Y_GAP'); h3ph = h3d('AU_DLN_PH'); h3ih = log(h3d('AU_IH')) - h3d('AU_ELS_L');
+    h3ge = h3p('au_g_y'); assert(isfinite(h3ge), 'apply_review_rows ROW MC3: au_g_y is not a literal in the joint'); h3de = [NaN; diff(h3d('AU_ELS_L'))] - h3ge/100;   % ROW MC3: efficiency-labour growth less its trend, as in the three laws
     for h3t = 2:h3n0
         h3dy = h3y(h3t) - h3y(h3t-1);
-        h3v = h3a(h3t-1)/(1+0.013) - (-1.072)*(h3dy + h3pq(h3t)) + h3f(h3t)/4; if isfinite(h3v), h3a(h3t) = h3v; end
-        h3v = h3b(h3t-1)/(1+0.013) + 5.006*(h3c(4)*(h3ce(h3t) - h3ce(h3t-1)) + h3c(5)*(h3tb(h3t) - h3tb(h3t-1)) - h3dy) + h3i(h3t)/4; if isfinite(h3v), h3b(h3t) = h3v; end
-        h3v = h3h(h3t-1)*(1-0.002)/(1+0.013) + 8.654*(h3ph(h3t) - h3dy) + 0.168*h3ih(h3t)/4; if isfinite(h3v), h3h(h3t) = h3v; end
+        h3v = h3a(h3t-1)/(1+0.013) - (-1.072)*(h3dy + h3de(h3t) + h3pq(h3t)) + h3f(h3t)/4; if isfinite(h3v), h3a(h3t) = h3v; end
+        h3v = h3b(h3t-1)/(1+0.013) + 5.006*(h3c(4)*(h3ce(h3t) - h3ce(h3t-1)) + h3c(5)*(h3tb(h3t) - h3tb(h3t-1)) - h3dy - h3de(h3t)) + h3i(h3t)/4; if isfinite(h3v), h3b(h3t) = h3v; end
+        h3v = h3h(h3t-1)*(1-0.002)/(1+0.013) + 8.654*(h3ph(h3t) - h3dy - h3de(h3t)) + 0.168*h3ih(h3t)/4; if isfinite(h3v), h3h(h3t) = h3v; end
     end
     h3o = {'AU_HH_YNP', h3y; 'AU_HH_IFT', h3i; 'AU_HH_RL', h3rl; 'AU_HH_RD', h3rd; 'AU_HH_NLF', h3f; 'AU_HH_NLA', h3a; 'AU_HH_IFA', h3b; 'AU_HH_HA', h3h; ...
            'X_AU_HHNREF', [0; h3a(1:end-1)]; 'X_AU_HHIREF', [0; h3b(1:end-1)]; 'X_AU_HHHREF', [0; h3h(1:end-1)]; 'X_AU_HHYREF', h3y; 'X_AU_HHDREF', h3yd};
@@ -1045,6 +1122,22 @@ if nargin >= 2 && ~isempty(root)
     xn_gx = db.AU_EFF_L.data + db.AU_LSUP_L.data; xn_gx(~isfinite(xn_gx)) = 0;
     db.X_AU_GSCREF = dseries(xn_gx, db.dates(1), 'X_AU_GSCREF'); db.AU_GSC = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_GSC');   % ROW XN (A3): the realised sum, so the scale is zero on history
     fprintf('apply_review_rows ROW XN: X_AU_GSCREF (efficiency + labour supply, last %.6f) and AU_GSC (zero) histories written\n', xn_gx(end));
+    % ROW MC5: AU_PV_I's history on the re-dated law (this quarter's states), from the terms parsed off the equation above, so history = law by construction.
+    mc5_nm = cellfun(@(c) c{3}, mc5_tm, 'UniformOutput', false); assert(all(ismember([mc5_nm, {'AU_I_GAP', 'AU_IBAR'}], db.name)), 'apply_review_rows ROW MC5: dbase_updated lacks a state of AU_PV_I');
+    mc5_iss = eu_p('au_iss_dom'); mc5_pss = eu_p('au_pi_ss'); assert(isfinite(mc5_iss) && isfinite(mc5_pss), 'apply_review_rows ROW MC5: au_iss_dom or au_pi_ss is not a numeric assignment');
+    mc5_g = zeros(db.nobs, 1);
+    for mc5_j = 1:numel(mc5_tm)
+        mc5_v = db.(mc5_tm{mc5_j}{3}).data;
+        if ~isempty(mc5_tm{mc5_j}{2}), mc5_v = 100*mc5_v; end
+        if ~isempty(mc5_tm{mc5_j}{4}), mc5_v = mc5_v - mc5_pss; end
+        if ~isempty(mc5_tm{mc5_j}{5}), mc5_v = mc5_v/100; end
+        mc5_g = mc5_g + str2double(mc5_tm{mc5_j}{1})*mc5_v;
+    end
+    mc5_h = (1 - mc5_k)*db.AU_I_GAP.data + mc5_k*mc5_g + (db.AU_IBAR.data - mc5_iss); mc5_o = db.AU_PV_I.data;
+    mc5_f = find(isfinite(mc5_h)); assert(numel(mc5_f) >= 80 && mc5_f(end) >= find(isfinite(mc5_o), 1, 'last'), 'apply_review_rows ROW MC5: the re-dated AU_PV_I history ends before the lagged one did (%d finite quarters)', numel(mc5_f));
+    mc5_c = isfinite(mc5_h) & isfinite(mc5_o); db.AU_PV_I = dseries(mc5_h, db.dates(1), 'AU_PV_I');
+    fprintf('apply_review_rows ROW MC5: AU_PV_I history re-dated to this quarter''s states: %d finite quarters (%s-%s), sd %.4f (lagged law %.4f), max |change| %.4f\n', numel(mc5_f), ...
+            char(db.dates(mc5_f(1))), char(db.dates(mc5_f(end))), std(mc5_h(mc5_f)), std(mc5_o(isfinite(mc5_o))), max(abs(mc5_h(mc5_c) - mc5_o(mc5_c))));
     db.AU_PCIB_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCDV_L');   % ROW AB: both states are zero on history
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));

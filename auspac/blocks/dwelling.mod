@@ -564,7 +564,7 @@ model;
             + res_AU_DLN_PH;
 
   // au_pac.mod:3210 — a clean RW accumulator; the -lambda_ph term in AU_DLN_PH supplies the
-  // reversion (effective root 1 - lambda_ph = 0.816).
+  // reversion (effective root 1 - au_lambda_ph = 0.887 at the compiled au_lambda_ph 0.1129; [superseded, corrected 2026-11-29, register 1.-1222] "0.816", the reference's value).
   // ⛔ IDENTITY, NO RESIDUAL. This is what forces AUSPAC's constructed history to satisfy
   // the accumulation exactly, and it is the reason AU_DLN_PH's history is built as
   // diff(AU_PH_GAP) rather than the two being constructed independently (§6 trap 2).
