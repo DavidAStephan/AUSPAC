@@ -1,0 +1,38 @@
+XT PROBE 4 | option 3: external balance and the forward solve, commodity +10 %, MCE, dev workspace | stamp 2026-11-29 07:32:33
+A SECANT T 320, 1 | x -3.872950 % | u gap, last 40 quarters -1.779e-06 pp
+
+(A) step -3.872950 % (solved at Q320), path solved to Q400 (relres 1.23e-14)
+quarter                                   100        150        200        250        280        300        320        340        360        380        400
+u gap (pp)                          -1.57e-03  +1.22e-05  -4.34e-04  -3.27e-04  -2.07e-04  -1.09e-04  +5.31e-05  +2.77e-04  +3.01e-04  +2.22e-04  +1.68e-03
+real exchange rate gap (%)          -3.00e-02  -1.43e-02  -1.22e-02  -4.53e-03  -4.22e-04  +1.75e-03  +3.45e-03  +4.34e-03  +3.60e-03  +1.85e-03  +0.00e+00
+NFA, % of quarterly GDP               -20.706    -24.724    -28.263    -30.931    -32.166    -32.870    -33.491    -34.036    -34.513    -34.933    -35.304
+NFA, change a quarter                 -0.0883    -0.0773    -0.0625    -0.0454    -0.0375    -0.0331    -0.0292    -0.0256    -0.0224    -0.0198    -0.0175
+u gap, 40-quarter means: Q241-280 -2.85e-04 | Q281-320 -9.48e-05 | Q321-360 +2.46e-04 | Q361-400 +4.96e-04 pp
+NFA change: decay rate a quarter between Q280 and Q380 0.99361 (half-life 108 quarters); implied further fall after Q400 -2.72
+W3E-R's statistic (a READ, not the wall: same formula, the Q400 solve) on the wall's windows and on later ones; rho1 rho2 per host
+host             M=Q96,L1=Q146,L2=Q196     M=Q196,L1=Q246,L2=Q296     M=Q246,L1=Q296,L2=Q346     M=Q290,L1=Q340,L2=Q390  
+AU_HH_COR        0.96736 1.00000 (E 7.6e-07)   0.99990 0.99542 (E 7.9e-07)   0.99542 0.99993 (E 7.9e-07)   1.00000 0.99990 (E 2.5e-06)
+AU_IB_M          0.96177 1.00000 (E 1.3e-06)   0.99920 0.99154 (E 1.0e-06)   0.99154 0.98917 (E 5.9e-07)   1.00000 1.00000 (E 2.0e-06)
+AU_IB_NM         0.96399 0.96546 (E 6.5e-07)   1.00000 1.00000 (E 8.7e-07)   1.00000 0.98109 (E 4.0e-07)   1.00000 1.00000 (E 1.6e-06)
+AU_IH            0.95763 0.95033 (E 4.4e-08)   1.00000 0.99088 (E 4.4e-08)   1.00000 1.00000 (E 1.3e-07)   1.00000 1.00000 (E 8.2e-07)
+AU_L_MKT         0.96252 0.94742 (E 1.1e-07)   0.99996 0.99927 (E 2.4e-07)   1.00000 1.00000 (E 5.8e-07)   1.00000 0.98908 (E 3.4e-07)
+AU_PQ_NM         0.98522 0.95375 (E 2.2e-07)   1.00000 0.98313 (E 2.0e-07)   0.99698 0.99935 (E 3.9e-07)   1.00000 1.00000 (E 2.9e-06)
+B SECANT T 400, 1 | x -3.872950 % | u gap, last 40 quarters +4.963e-04 pp
+B SECANT T 400, 2 | x -3.822950 % | u gap, last 40 quarters -2.739e-03 pp
+B SECANT T 400, 3 | x -3.865279 % | u gap, last 40 quarters +1.753e-07 pp
+(B) step solved at Q400 -3.865279 % against -3.872950 % at Q320: difference +7.67e-03 %
+
+(C) two conditions at Q320. F1 = u gap over the last 40 quarters (pp); F2 = the change of NFA over the last 40 quarters (% of quarterly GDP)
+C start      | step -3.87295 % premium residual +0.000000 | F1 -1.779e-06 F2 -1.3439
+C Jacobian   | dF1/dstep -6.7380e-02 dF1/dprem -2.5510e+00 | dF2/dstep +3.3754e+00 dF2/dprem -1.2663e+02 | condition number 9.36e+02
+C NEWTON 1   | step -3.67298 % premium residual -0.005283 | F1 +3.130e-06 F2 +0.0024
+C NEWTON 2   | step -3.67331 % premium residual -0.005273 | F1 -2.278e-10 F2 -0.0000
+quarter                                     1          4          8         20         40         80        160        240        300        320
+AU_S_PREM                          -5.273e-03 -9.324e-03 -9.741e-03 -9.761e-03 -9.761e-03 -9.761e-03 -9.761e-03 -9.761e-03 -9.761e-03 -9.761e-03
+AU_S_GAP                           -1.084e+00 -5.974e-01 +1.121e-01 -8.753e-02 -4.566e-01 -5.377e-01 -4.473e-01 -3.339e-01 -1.340e-01 +0.000e+00
+AU_E_L                             -4.792e+00 -4.811e+00 -4.981e+00 -5.757e+00 -6.312e+00 -6.708e+00 -7.175e+00 -7.455e+00 -7.287e+00 -7.058e+00
+AU_I_GAP                           +0.000e+00 -3.481e-02 -7.703e-02 -5.295e-02 -2.742e-02 -1.572e-02 -1.515e-02 -1.063e-02 -1.346e-03 +5.370e-03
+AU_U_GAP                           +7.626e-02 +2.983e-01 +1.598e-01 +3.748e-02 +2.539e-02 +2.311e-02 +2.590e-02 +1.864e-02 +1.303e-03 -1.230e-02
+AU_PI_AU                           -1.654e-01 -7.700e-02 -8.873e-02 -3.528e-03 -1.027e-02 -7.150e-03 -5.783e-03 -3.100e-03 +2.576e-03 +5.328e-03
+AU_NFA_GDP                         -1.746e+00 -8.987e-01 -1.221e+00 -5.282e+00 -1.293e+01 -2.266e+01 -3.202e+01 -3.763e+01 -3.891e+01 -3.878e+01
+XT PROBE 4: DONE

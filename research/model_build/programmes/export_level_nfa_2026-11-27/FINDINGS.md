@@ -157,3 +157,113 @@ battery XNL1, with A3 and A2 on.
   `LGL1_tail.out`, `LGL1_sweep3.txt`). The numbers are in the register entry and disclosure line 98; they are not repeated here.
 - Open: the integral-only variant; an RBA-style levels regression for the equilibrium rate; the forward anchor of the UIP variant.
 
+## Programme XT (2026-11-28/29): the simpler candidates, and the TRYM / AUS-M forward solve; register §1.-1217
+
+<!-- model-sha1: 1545608db3a9274c2e52474e8f61d981f8c2f802 | repo-head: cb4c9df | flags:  | written: 2026-11-29 -->
+
+All of this is READS in the dev workspace on row LG's joint 1545608db3a9. Nothing in `auspac/` changed. Forward results are MCE only.
+
+### 1. Four simpler equilibrium equations (XR5 in R0, XS6a to XS6d on the forward walls)
+
+Each candidate puts the whole long-run commodity loading of 0.40 on the commodity trend, and switches the slower commodity part and the
+world-demand leg off. They differ in what else stays. R0 unemployment gap at Q1000 (pp), `evidence/XR5.txt`:
+
+| candidate | commodity +10 % | world demand +1 % | efficiency +1 % | public spending +1 % of GDP (reported, R491) | forward walls |
+|---|---|---|---|---|---|
+| as landed (row LG) | +0.0000 | -0.0000 | -0.0001 | -0.037 | W1, W2, W3e true (LGL1) |
+| a: trade term + integral | +0.0015 | +0.0018 | -0.0018 | -0.040 | W3e FALSE (AU_PQ_NM rho2 0.99999; planted control does not fire) |
+| b: trade term only | +0.0031 | +0.0037 | -0.0038 | -0.081 | W3e FALSE (AU_HH_COR, AU_PQ_NM rho2 1.00000) |
+| c: integral only | +0.0015 | -0.0088 | +0.0087 | -0.040 | W3e FALSE, as a |
+| d: commodity trend only | +0.0031 | -0.0183 | +0.0181 | -0.081 | W3e FALSE, as b |
+
+W1 and W2 are true in all four. On the wall a is c and b is d: the trade term makes no difference there. XS5 (§1.-1216: the split commodity
+loading kept, world-demand leg off) passed, so the failure goes with moving the whole loading onto the trend. [inferred from the pair; the
+candidates are parameter switches, screen grade]
+
+### 2. The forward solve as built (tools `xt_mce_patch.py`, `xt_fwd_walls.sh`, `xt_probe*.m`)
+
+- The exchange rate follows forward nominal UIP on the change: the expected depreciation equals the short-rate spread less the premium. No
+  commodity, trade, world-demand or integral term in the forward model.
+- The equilibrium real rate takes one step at Q1 to a SOLVED value and is then constant. In the last quarter the UIP equation is replaced by
+  "the gap equals its no-shock value". This is TRYM's and AUS-M's method (note
+  `research/comparators/closure_ecb_frbdf_2026-11-27/AUSTRALIAN_MODELS_EXCHANGE_RATE_CLOSURE.md`).
+- The step is solved on the forward model itself: a secant until the unemployment gap's deviation over the last 40 quarters of a 320-quarter
+  solve is zero (internal balance). Three to five solves per shock. The value from R0's equation (-3.9955 % for commodity +10 %) is NOT the
+  forward model's (-3.873 %): using it gave a boundary layer (XT2).
+
+### 3. Shock by shock (`evidence/XT6_shocks.txt`; solved at Q320, checked at Q380)
+
+| permanent shock | solved step of the real rate | u gap, last 40 q at Q380 (pp) | largest change Q320 vs Q380 (share of peak) |
+|---|---|---|---|
+| commodity price +10 % | -3.873 % | -0.00002 | 2.5e-04 |
+| world demand +1 % | -0.480 % | -0.00014 | 1.0e-03 |
+| efficiency +1 % | +0.480 % | +0.00005 | 1.4e-04 |
+| public spending +1 % of GDP (reported) | -1.564 % | -0.0039 | 4.2e-03 |
+
+Without the solve (step 0) the unemployment gap ends at -0.032, +0.032 and -0.100 pp for the last three. A temporary +100 bp monetary shock
+needs no solve: the real rate jumps -2.55 % and returns to zero; the unemployment gap peaks at +0.278 pp in quarter 4 (landed MCE: +0.1975 at
+quarter 5, `auspac/probes/class_table_report.txt`), above the 0.11 to 0.22 comparator band (a warning).
+
+### 4. The forward walls (`evidence/XT4_pf_gates.txt`, reproduced exactly by `XT8_pf_gates.txt`)
+
+- W1 true, W2 true, W3e FALSE. Four hosts pass; AU_HH_COR (rho 0.96610 / 1.00000) and AU_IB_M (0.95987 / 1.00000) fail.
+- The horizon witness is 1.53e-03 (option 1's forward UIP without a solved terminal: 3.9e-02 to 6.9e-02; the landed record: 8.18e-04 against
+  a bar of 1.65e-03). The wall prints VOID because neither planted wedge fires under this closure (6.7e-10, 2.2e-04), so its bar falls to
+  1.10e-04. The planted control would have to be restated for this closure. That is a ruling, not taken here.
+- What the two hosts read (`evidence/XT9_dgpath.txt`): not a terminal artefact (the Q320 and Q380 solves agree to Q250). After the first
+  adjustment the path has a second, slow swing: the hosts' target growth changes sign near Q130 and Q175 and peaks again near Q230 (consumption
+  -9e-07, mining investment +1.5e-06 per quarter, against first peaks of 5e-06 and 9e-06); the unemployment gap is -0.0004 pp at Q205 and
+  back to zero by Q320; the real-rate gap sits at -0.015 % from Q135 to Q185 and then closes. W3e's windows (Q96 to Q205) fall on the rising
+  half of that swing.
+- Net foreign wealth in the consumption target is NOT the cause: with it off (XT7, terminal re-solved) the same two hosts fail (rho1 1.00000)
+  and AU_PQ_NM warns (0.99820). [stated]
+- Net foreign assets do not settle: -33.6 % of quarterly GDP at Q320 after the commodity shock and still falling 0.03 a quarter. The solve
+  imposes internal balance only. TRYM's steady state imposes external balance as well. [inferred: with nothing but the policy rule correcting
+  the real rate, the forward model keeps a slow mode that the landed equation's trade term and integral damp]
+
+### 5. What the technique does not cover
+
+- R0 has no terminal condition; it still needs an equation for the equilibrium rate. HY was not built (the patch is on the MCE model only).
+- Every permanent shock needs its own solve (3 to 5 forward solves at 320 quarters, about 10 minutes); the scenario and optimal-control
+  tools would need the solve as a step.
+- The gates' planted control and the comparator tools assume the landed closure.
+
+### 6. Option 3, external balance in the solve (2026-11-29, `evidence/XT10_option3.txt`, `tools/xt_probe4.m`; register §1.-1218)
+
+Commodity +10 %, MCE, dev workspace. The forward solve's data end at Q400, so the long horizon is Q400.
+
+- **(A) External balance arrives by itself, slowly.** With the step solved at Q320 and the path solved to Q400, the quarterly change of net
+  foreign assets decays at 0.99361 a quarter (half-life 108 quarters): -0.063 at Q200, -0.029 at Q320, -0.018 at Q400; the level is -35.3 %
+  of quarterly GDP at Q400 with about -2.7 still to come. [stated]
+- **(A) The slow swing does not die out. This corrects section 4's "zero by Q320".** On the Q400 solve the unemployment gap is -0.0004 pp at
+  Q200, crosses zero near Q315 and is +0.0003 pp at Q360; its 40-quarter means are -2.9e-04, -9.5e-05, +2.5e-04 and +5.0e-04 pp from
+  Q241-280 to Q361-400 (the last is partly the terminal: +0.0017 at Q400). W3E-R's statistic computed on later windows (a read, not the wall)
+  is at or near 1.00000 for every host. The Q320 solve's zero was the secant's own crossing.
+- **(B) The solved step depends on the horizon:** -3.872950 % at Q320, -3.865279 % at Q400, a difference of 0.0077 points.
+- **(C) Two conditions with two instruments** (unemployment gap zero and net foreign assets flat over Q281-320; the step and a permanent
+  premium). Newton converges in two steps (condition number 936): step -3.673 %, premium -0.0098 % a quarter. The cost is what a permanent
+  premium implies with a fixed neutral rate: the nominal exchange rate appreciates without end (-4.8 % at Q1, -7.5 % at Q240), the interest
+  gap stays at -0.015 and the unemployment gap at +0.02 to +0.03 pp from Q40 to Q240, and the "zero" at the end is a crossing (+0.0013 at
+  Q300, -0.0123 at Q320). Not a usable closure. [stated]
+- **Reading.** Under exact forward UIP the path of the real rate is the terminal value less the sum of future spreads, so no equation for the
+  equilibrium can damp a slow mode; only the policy rule can, and it leaves a swing with a period of about 300 quarters. TRYM pins the rate
+  to its equilibrium 40 quarters ahead, which is closer to the landed gap law (a discounted sum of spreads around a moving equilibrium) than
+  to this build. [inferred]
+
+### 7. Ruling R492 and the re-run (2026-11-29, register §1.-1219)
+
+- Wall W3e now has a materiality floor: a host at or over 0.999 fails only if its late target-growth deviation is at least 1e-4 of the shock
+  a quarter (9.5e-06 here). Under it the host reads SMALL.
+- The landed model: ALL WALLS PASS, unchanged rates, no host SMALL (`evidence/R492_live_pf_gates.txt`).
+- The forward solve (XT11, `evidence/XT11_pf_gates.txt`): W1, W2, W3e TRUE. AU_HH_COR and AU_IB_M SMALL (7.1e-07, 1.2e-06). The planted wedge
+  restated for this closure (the R0 equation's terminal in place of the solved one, workspace hook only, provisional) reads 9.13e-01 and fires;
+  witness 1.53e-03 against 1e-2.
+- Item 6's limits stand: horizon dependence of the solved terminal (0.0077 points), an undamped slow swing, MCE only, no R0 counterpart.
+
+### 8. Row SD landed (2026-11-29, register §1.-1221)
+
+- Battery SDL1 (three switches: the second commodity part immediate, the world-demand correction off, the integral's input zero): converges, all walls pass, D3 KILL. Year-ended CPI falls 0.34 pp after a permanent +10 % commodity rise in all three regimes (record +0.15 in MCE; band +0.01..+0.10). Not a landing. `evidence/SD_chain2.out`, `evidence/SDL1_*`.
+- Tier D SDD3 (the slow commodity part back): the record's sign returns. `evidence/SDD3_dev.out`.
+- Battery SDL2 (two switches; row AB's slower part kept): converges in R0, MCE and HY; D3 PASS; W1, W2, W3e true, the witness 1.44e-03 under its ordinary bar 2.33e-03; R0 long-run rows not passing 56 -> 40 at Q1000, 12 -> 12 at Q400. LANDED PROVISIONAL, joint 8340e96bf712. `evidence/SD_chain3.out`, `evidence/SDL2_*`.
+- Costs, R0 at Q1000: unemployment gap -0.0036 pp (efficiency +1 %), +0.0037 pp (world demand +1 %), -0.0022 pp (commodity +10 %); net foreign assets still moving after five temporary shocks (all pass at Q400).
+- Defects found: the landing chain's stop test matched "CONVERGES" inside a D3 KILL verdict (fixed in `tools/sd_chain.sh`); `auspac/aux/battery_key.py` does not hash `apply_review_rows.m` (open).

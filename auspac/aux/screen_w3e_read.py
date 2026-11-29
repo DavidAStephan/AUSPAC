@@ -13,7 +13,7 @@ FS3 .. M9a, preceded this rule). Usage: screen_w3e_read.py <screen report> <reco
 import re, sys
 
 BAR = 0.99288
-HOST = re.compile(r'^\s{4}(AU_[A-Z0-9_]+)\s+ec\s+\S+\s+rho1\s+([0-9.]+)\s+rho2\s+([0-9.]+).*\s(PASS|FAIL|WARN)\s*$', re.M)
+HOST = re.compile(r'^\s{4}(AU_[A-Z0-9_]+)\s+ec\s+\S+\s+rho1\s+([0-9.]+)\s+rho2\s+([0-9.]+).*\s(PASS|FAIL|WARN|SMALL)\s*$', re.M)
 HEALTH = [(r'W3E-R WITNESS-NEG .*: FIRES\s*$', 'the planted terminal wedges FIRE'),
           (r'W3E-R WITNESS \(v2.*-- INVARIANT\s*$', 'the witness is INVARIANT'),
           (r'W3E-R K5a target = reconstruction .* -- PASS \| K5a-neg .* FIRES \| K5a-idx .* FIRES\s*$', 'K5a and its negatives'),
@@ -31,7 +31,8 @@ def warns(scr, rec):
     mx = lambda t: {m.group(1): max(float(m.group(2)), float(m.group(3))) for m in HOST.finditer(t)}
     hs, a, b = hosts(scr), mx(scr), mx(rec)
     w = ['%s %.5f (record %s)' % (h, a[h], '%.5f' % b[h] if h in b else 'absent') for h in sorted(hs) if hs[h][1] == 'WARN']
-    return ' | WARN (R462, over the bar %.5f, does not stop): %s' % (BAR, '; '.join(w)) if w else ''
+    s = ['%s %.5f' % (h, a[h]) for h in sorted(hs) if hs[h][1] == 'SMALL']   # R492: at or over 0.999 with a late envelope under the materiality floor
+    return (' | WARN (R462, over the bar %.5f, does not stop): %s' % (BAR, '; '.join(w)) if w else '') + (' | SMALL (R492, under the materiality floor, does not stop): %s' % '; '.join(s) if s else '')
 
 
 def read(scr, rec, pin):

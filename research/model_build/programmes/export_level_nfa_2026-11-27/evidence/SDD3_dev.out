@@ -1,0 +1,36 @@
+DEV SDD3 START 11-29 14:39:35 | record 34d1e08807d4 | sync 1s
+edited joint 34d1e08807d4 (0 line(s) changed) | 1s
+record dev panel computed and cached (R0,MCE, R0 T=200, MCE T=100): 347s
+---- variant 1: au_pcib_rho=0.944
+DEV_SET au_pcib_rho: 0 -> 0.944
+edited joint 924b123e318a (1 line(s) changed) | 347s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_tot_perm     cpi_inflation_qtr_pp         record   -0.0866 @Q7   variant   +0.1411 @Q1   SIGN, MOVE, Q
+  MCE  eps_tot_perm     cpi_inflation_yy_pp          record   -0.3350 @Q9   variant   +0.1541 @Q2   SIGN, MOVE, Q
+  MCE  eps_tot_perm     dwelling_investment_pct      record   +0.3009 @Q20  variant   -0.1219 @Q9   SIGN, MOVE, Q
+  MCE  eps_tot_perm     i10y_ann_pp                  record   -0.1143 @Q4   variant   +0.0396 @Q51  SIGN, MOVE, Q
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   -0.2621 @Q12  variant   -0.0921 @Q14  MOVE
+  MCE  eps_tot_perm     policy_rate_qtr_pp           record   -0.0655 @Q12  variant   -0.0230 @Q14  MOVE
+  MCE  eps_tot_perm     real_exchange_rate_pct       record   -4.0649 @Q3   variant   -4.0691 @Q80  Q
+  MCE  eps_tot_perm     unemployment_gap_pp          record   +0.2177 @Q5   variant   +0.0775 @Q6   MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   +0.2177 @Q5   variant   +0.0775 @Q6   MOVE
+  R0   eps_tot_perm     cpi_inflation_qtr_pp         record   -0.0877 @Q8   variant   +0.1420 @Q1   SIGN, MOVE, Q
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   -0.3418 @Q10  variant   -0.2053 @Q11  MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2840 @Q21  variant   +0.1556 @Q23  MOVE
+  R0   eps_tot_perm     imports_pct                  record   +2.6412 @Q106 variant   +2.6336 @Q115 Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.2773 @Q15  variant   -0.1585 @Q18  MOVE
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0693 @Q15  variant   -0.0396 @Q18  MOVE
+  R0   eps_tot_perm     real_exchange_rate_pct       record   -4.0245 @Q111 variant   -4.0211 @Q122 Q
+  R0   eps_tot_perm     unemployment_gap_pp          record   +0.1647 @Q9   variant   +0.0876 @Q9   MOVE
+  R0   eps_tot_perm     unemployment_rate_pp         record   +0.1647 @Q9   variant   +0.0876 @Q9   MOVE
+DEV PANEL DIFF: 5 sign, 15 move, 8 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 685s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911418    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911014    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010858    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -7.071547  Q(T-40)   -5.002059  Q(T)   -3.979388    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.979388    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011745    FAIL
+R0 LR: 734s
+DEV SDD3: DONE (734s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_SDD3_20261129_143935.log

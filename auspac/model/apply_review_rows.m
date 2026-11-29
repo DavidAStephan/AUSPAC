@@ -828,6 +828,25 @@ for lg_n = {'au_ga_on', 'au_pd_on'}
     txt = regexprep(txt, lg_re, [lg_n{1} ' = 0;   // ROW LG (register 1.-1215): OFF, the leg has no reference-model counterpart; [superseded] 1   //'], 'once');
 end
 assert(isempty(regexp(txt, 'au_nfx|AU_NFX', 'once')), 'apply_review_rows ROW LG: the FRB/US net-foreign-asset term (B1) is still in the joint');
+% ---- ROW SD (register §1.-1220; the principal 2026-11-29: "implement candidate d", then, on the agent's Tier D read of the supply arms, "switch to b
+% if it passes"). THE EQUILIBRIUM REAL EXCHANGE RATE IS THE COMMODITY TREND AND THE TRADE TERM, in all three regimes: FR-BDF's gap law (row UF)
+% around an equilibrium with no world-demand leg and no integral. TWO parameters (row AB's slow second commodity part STAYS, au_pcib_rho 0.944:
+% with it immediate, battery SDL1 (register 1.-1221) lost the class sign of inflation after a permanent commodity rise, D3 KILL, CPI -0.34 pp
+% year-ended against a band of +0.01..+0.10 in all three regimes; Tier D SDD3 with it kept has the record's sign back):
+%   au_wd_on      1 -> 0     : the world-demand correction of the trade term off.
+%   au_em_a       1.0 -> 0   : the leaky integral of the spread gets no input (AU_SEI_L stays at zero).
+% The trade (FEER) term STAYS (au_theta_feer, derived, row N4.2): without it (candidate d, Tier D SDD1) a permanent +1 % efficiency or population
+% shift left GDP at +0.94 %, the output gap at -0.075 pp and the real wage at +1.20 % at Q200 in R0; with it (SDD2) those rows are inside tolerance.
+% Switches, not deletions: the equations stay built. KNOWN COST, MEASURED in the dev workspace (evidence/XR5.txt, R0 at Q1000): a standing
+% unemployment gap of +0.003 pp after commodity +10 %, +0.004 pp after world demand +1 %, -0.004 pp after home efficiency +1 %, -0.081 pp after a
+% permanent public-spending shift of 1 % of GDP (a reported property, R491).
+sd_set = {'au_wd_on', '1', 'OFF, the world-demand correction of the trade term'; 'au_em_a', '1\.0', 'ZERO, the integral gets no input'};
+for sd_k = 1:size(sd_set, 1)
+    sd_re = ['(?m)^' sd_set{sd_k, 1} ' = ' sd_set{sd_k, 2} ';   //'];
+    assert(numel(regexp(txt, sd_re)) == 1, 'apply_review_rows ROW SD: the assignment of %s is not there exactly once', sd_set{sd_k, 1});
+    txt = regexprep(txt, sd_re, [sd_set{sd_k, 1} ' = 0;   // ROW SD (register 1.-1220): ' sd_set{sd_k, 3} '; [superseded] ' strrep(sd_set{sd_k, 2}, '\', '') '   //'], 'once');
+end
+assert(numel(regexp(txt, '(?m)^au_(wd_on|em_a) = 0;   // ROW SD')) == 2, 'apply_review_rows ROW SD: the two assignments did not land');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;

@@ -26,6 +26,13 @@ W3R_W = [96 105; 146 155; 196 205]; W3R_DW = 50;   % the fixed calendar windows 
 W3R_RHO = 0.99288;                               % R109: twice the slower control's (IH/N_MKT) half-life, cap 0.995 -- the probe's number
 W3R_FAIL = 0.999;                                 % ⚖ R462 (the principal, 2026-11-21; register §1.-1198): a host over R109's bar and under this reads WARN (slow decay,
                                                   % disclosed) and does not fail the wall; at or over it FAIL. It is NC-R's own threshold: what a permanent growth change reads.
+W3R_FLOOR_REL = 1e-4;                             % ⚖ R492 (the principal, 2026-11-29; register §1.-1219): THE MATERIALITY FLOOR. A host at or over W3R_FAIL fails the wall only if
+                                                  % its late envelope E(L2) (the largest |dg| of its target over the last window) is at least this share of the SHOCK per quarter
+                                                  % (1e-4 x log(1.1) = 9.5e-06 a quarter, 0.004 % a year after a 10 % level shock). Under it the host reads SMALL: disclosed, does
+                                                  % not fail the wall. WHY: the rate is scale-free (its only size test was dust, 1e-6 of the host's own peak), so a slow cycle of
+                                                  % 1e-06 a quarter failed exactly as a permanent growth change does, while the passing record carries late movements of the same
+                                                  % size (LGL1: 7e-08 to 3.5e-06). NC-R must still FIRE on rate AND size. BLIND below the floor: a permanent growth change smaller
+                                                  % than 9.5e-06 a quarter (0.38 % of level per century). [superseded 2026-11-29, R492] FAIL on the rate alone.
 
 p2 = fileread(fullfile(root, 'probes', 'pf_phase2_report.txt'));
 assert(contains(p2, 'PF PHASE-2 PROBE: PASS'), ...
@@ -725,21 +732,28 @@ end
 frep('  W3E-R NEUTRALITY: dg of each PAC host''s TARGET, permanent minus control; windows M=Q%d-%d L1=Q%d-%d L2=Q%d-%d;\n', W3R_W');
 frep('  W3E-R T* %d, witness %d; PASS iff max(rho1,rho2) <= %.5f (half-life %.0f q; ruling R109); over it and under %.3f WARN, which does not fail the wall; FAIL at or over %.3f (ruling R462)\n', ...
      W3R_T, W3R_TW, W3R_RHO, log(0.5)/log(W3R_RHO), W3R_FAIL, W3R_FAIL);
-w3e = w3ok; w3inv = 0; w3invok = true; w3warn = {};
+w3floor = W3R_FLOOR_REL*pshk;
+frep('  W3E-R MATERIALITY FLOOR (ruling R492): a host at or over %.3f FAILS only if E(L2) >= %.3e a quarter (%.0e of the shock %.4f); under it SMALL, which does not fail the wall\n', W3R_FAIL, w3floor, W3R_FLOOR_REL, pshk);
+w3e = w3ok; w3inv = 0; w3invok = true; w3warn = {}; w3small = {}; w3abs = 0;   % R493: w3abs = the witness's largest ABSOLUTE move
 for w3k = 1:w3n
     if w3dust(1,w3k) ~= w3dust(2,w3k), w3invok = false; end
     if ~w3dust(1,w3k) && ~w3dust(2,w3k)
         % ⚖ R287 (register §1.-923): v2 -- the move as a fraction of the host's PEAK envelope E_T*(M). [superseded 2026-10-19, R287] v1:
         % max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:))) ./ squeeze(w3E(2,w3k,:))), each window against itself.
         w3inv = max(w3inv, max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:)))) / w3E(1,w3k,1));
+        w3abs = max(w3abs, max(abs(squeeze(w3E(2,w3k,:) - w3E(1,w3k,:)))));
     end
     if isnan(w3c(1,w3k)), w3n2 = 'ill-conditioned'; else, w3n2 = sprintf('%.3f', w3c(1,w3k)/w3E(1,w3k,3)); end
     if w3dust(1,w3k)
         w3v = 'DUST (converged)';
     else
         % ⚖ R462: three-way. [superseded 2026-11-21, R462] w3ok1 = max(rho) <= W3R_RHO, PASS or FAIL: every host over R109's bar failed the wall.
-        w3mx = max(w3rho(1,w3k,:)); w3ok1 = w3mx < W3R_FAIL; w3e = w3e && w3ok1;   % a NaN rate is not < the threshold: FAIL
-        if w3mx <= W3R_RHO, w3v = 'PASS'; elseif w3ok1, w3v = 'WARN'; w3warn{end+1} = sprintf('%s %.5f', w3h{w3k}, w3mx); else, w3v = 'FAIL'; end
+        % ⚖ R492: four-way. [superseded 2026-11-29, R492] w3ok1 = w3mx < W3R_FAIL: every host at or over 0.999 failed the wall, whatever its size.
+        w3mx = max(w3rho(1,w3k,:)); w3sm = w3mx >= W3R_FAIL && w3E(1,w3k,3) < w3floor;   % a NaN rate is neither < the threshold nor SMALL: FAIL
+        w3ok1 = w3mx < W3R_FAIL || w3sm; w3e = w3e && w3ok1;
+        if w3mx <= W3R_RHO, w3v = 'PASS'; elseif w3mx < W3R_FAIL, w3v = 'WARN'; w3warn{end+1} = sprintf('%s %.5f', w3h{w3k}, w3mx); %#ok<AGROW>
+        elseif w3sm, w3v = 'SMALL'; w3small{end+1} = sprintf('%s %.5f E(L2) %.2e', w3h{w3k}, w3mx, w3E(1,w3k,3)); %#ok<AGROW>
+        else, w3v = 'FAIL'; end
     end
     frep('    %-12s ec %.4f rho1 %.5f rho2 %.5f E(M) %.3e E(L1) %.3e E(L2) %.3e N2 c/E(L2) %-15s %s\n', ...
          w3h{w3k}, w3ec(w3k), w3rho(1,w3k,1), w3rho(1,w3k,2), w3E(1,w3k,1), w3E(1,w3k,2), w3E(1,w3k,3), w3n2, w3v);
@@ -787,12 +801,17 @@ w3pcok = max(w3pc, w3pcf) >= 3e-3;   % R371/R407: the plant's floor, UNCHANGED b
 % pass R109's 1 %. The plant's floor above still has to hold on its own fixed number, so the control cannot pass by scaling.
 frep('  W3E-R WARN (R462: over R109''s bar %.5f and under %.3f -- decaying, with a half-life over %.0f quarters; DISCLOSED, does not fail the wall): %d host(s) %s\n', ...
      W3R_RHO, W3R_FAIL, log(0.5)/log(W3R_RHO), numel(w3warn), strjoin(w3warn, ', '));
+frep('  W3E-R SMALL (R492: at or over %.3f with E(L2) under the floor %.3e a quarter; DISCLOSED, does not fail the wall): %d host(s) %s\n', W3R_FAIL, w3floor, numel(w3small), strjoin(w3small, ', '));
 w3bar = min(1e-2, max(w3pc, w3pcf) / 2);
-w3invok = w3invok && w3inv < w3bar;
+% ⚖ R493 (the principal, 2026-11-29, register §1.-1221: "yes, apply the floor to the witness"): the witness is also INVARIANT when its largest ABSOLUTE move, any host,
+% any window, is under R492's materiality floor, whatever its share of the host's peak envelope. [superseded 2026-11-29, R493] w3inv < w3bar alone. WHY: v2 is a share
+% of envelopes of the order of 1e-05 a quarter, so 2e-03 of one is a move of 1e-08; the floor is the size below which the wall does not read a host at all. The planted
+% wedge's own floor (3e-3, R371/R407) is unchanged, and a dust mismatch between the two horizons still fails.
+w3invok = w3invok && (w3inv < w3bar || w3abs < w3floor);
 if w3pfs, w3pft = sprintf('v2 %.2e', w3pcf); else, w3pft = 'NOT SOLVED (relres >= 1e-10)'; end
 frep('  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 %.2e | wedge 2 (R410: lead terminal ''flat'' seeded from the control) %s -- max >= 3e-3 (the plant''s floor, R371/R407): %s\n', w3pc, w3pft, strrep(strrep(char(string(w3pcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
 frep('  W3E-R truncation control (R287; REPORTED since R365) T* - 60 vs T*: v2 %.2e >= 2e-2 -- %s\n', w3tc, strrep(strrep(char(string(w3tcok)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
-frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar %.2e = min(1e-2, half the larger planted wedge), R452) -- %s\n', w3inv, w3bar, ...
+frep('  W3E-R WITNESS (v2, R287: the move as a fraction of each host''s PEAK envelope) T* vs T*+60: %.2e (bar %.2e = min(1e-2, half the larger planted wedge), R452); largest absolute move %.2e a quarter against the floor %.2e (R493) -- %s\n', w3inv, w3bar, w3abs, w3floor, ...
      strrep(strrep(char(string(w3invok)), 'true', 'INVARIANT'), 'false', 'NOT INVARIANT, VOID'));
 w3kb = find(strcmp(w3h, 'AU_IB_M'), 1); w3iel = find(strcmp(M_.endo_names, 'AU_ELS_L'), 1);
 w3del = max(abs(w3sol{1,3}(w3iel, S.mlP+(1:W3R_T)) - w3sol{1,2}(w3iel, S.mlP+(1:W3R_T))));
@@ -830,9 +849,9 @@ end
 w3nc4 = w3sc > 0 && w3nf == w3sc;
 frep('  W3E-R NC4 (arithmetic sanity) synthetic permanent component: %d of %d scored hosts FAIL -- %s\n', w3nf, w3sc, ...
      strrep(strrep(char(string(w3nc4)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'));
-w3ncr = max(w3rho(3,w3kb,:)) >= 0.999;
-frep('  W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho %.5f >= 0.999 -- %s; N2 c %.3e\n', ...
-     max(w3rho(3,w3kb,:)), strrep(strrep(char(string(w3ncr)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'), w3c(3,w3kb));
+w3ncr = max(w3rho(3,w3kb,:)) >= 0.999 && w3E(3,w3kb,3) >= w3floor;   % R492: on rate AND size, so the floor cannot swallow this growth change
+frep('  W3E-R NC-R (a real permanent commodity-trend growth change, +2.5e-4/q): AU_IB_M max rho %.5f >= 0.999 and E(L2) %.2e >= the floor (R492) -- %s; N2 c %.3e\n', ...
+     max(w3rho(3,w3kb,:)), w3E(3,w3kb,3), strrep(strrep(char(string(w3ncr)), 'true', 'FIRES'), 'false', 'DOES NOT FIRE'), w3c(3,w3kb));
 if ~(w3ok && w3invok && w3pcok && w3k5 && w3k5n && w3nc4 && w3ncr), void = true; w3e = false; end   % R287: + the truncation control
 frep('  WALL W3e : %s\n\n', string(w3e));
 if ~w3e, allpass = false; end

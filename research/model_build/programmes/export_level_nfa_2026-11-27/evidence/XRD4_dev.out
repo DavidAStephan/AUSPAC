@@ -1,0 +1,34 @@
+DEV XRD4 START 11-28 19:18:00 | record 1545608db3a9 | sync 1s
+DEV_SET au_wd_on: 1 -> 0
+DEV_SET au_pcib_theta: 0.185552 -> 0
+edited joint ac60f53ea3bf (2 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_tot_perm   cpi_inflation_yy_pp          record   -0.2056  screen   +0.1622  SIGN, MOVE
+  eps_tot_perm   dwelling_investment_pct      record   +0.1600  screen   +0.0962  MOVE
+  eps_tot_perm   exports_pct                  record   +1.0027  screen   +1.2816  MOVE
+  eps_tot_perm   gdp_pct                      record   +0.4998  screen   +0.5795  MOVE
+  eps_tot_perm   govt_consumption_pct         record   +0.3441  screen   +0.3084  MOVE
+  eps_tot_perm   govt_investment_pct          record   +0.3481  screen   +0.3118  MOVE
+  eps_tot_perm   i10y_ann_pp                  record   -0.0319  screen   +0.0200  SIGN, MOVE
+  eps_tot_perm   imports_pct                  record   +2.6355  screen   +2.3070  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   +0.0012  screen   +0.0709  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   +0.0003  screen   +0.0177  MOVE
+  eps_tot_perm   real_exchange_rate_pct       record   -4.0401  screen   -3.1570  MOVE
+  eps_tot_perm   unemployment_gap_pp          record   +0.0894  screen   +0.0631  MOVE
+  eps_tot_perm   unemployment_rate_pp         record   +0.0894  screen   +0.0631  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   +0.0044  screen   -0.0044  SIGN, MOVE
+  eps_wdr        cpi_inflation_yy_pp          record   +0.0164  screen   -0.0175  SIGN, MOVE
+  eps_wdr        gdp_pct                      record   -0.0086  screen   -0.0152  MOVE
+  eps_wdr        i10y_ann_pp                  record   +0.0030  screen   +0.0024  MOVE
+  eps_wdr        policy_rate_ann_pp           record   +0.0151  screen   +0.0122  MOVE
+  eps_wdr        policy_rate_qtr_pp           record   +0.0038  screen   +0.0030  MOVE
+  eps_wdr        real_exchange_rate_pct       record   -0.4897  screen   -0.5451  MOVE
+R0 SCREEN DIFF: 4 sign, 0 band (0 in / 0 out), 20 move | 208 cells
+R0 panel: 143s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 89 PASS, 3 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.922545    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.907075    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -3.515465  Q(T-40)   -2.375929  Q(T)   -1.853065    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -1.853065    FAIL MOVING HDEP
+R0 LR: 190s
+DEV XRD4: DONE (190s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_XRD4_20261128_191800.log
