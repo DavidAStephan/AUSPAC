@@ -984,7 +984,8 @@ g8names   = {'au_c_dsr', 'au_c_dep', 'au_c_trwb'};
 % ⭐ ROW CF0 (programme A3, audit 3 finding 12; ruling R448; research/model_build/programmes/close_out_2026-11-13/evidence/a3/cl_consumption_t0.txt): the
 % debt-service and deposit-income legs are IMPOSED 0. Production's loadings were impact values it marked insignificant; in this host's own frame on
 % AUSPAC's history both are unidentified and wrong-signed (debt service +0.004 per pp, t +1.0; deposits -0.002, t -0.2; ex-2020-21), as in the two
-% earlier reads, and no reference model carries either leg. The legs stay written in the host: remove a name from g8_imp0 to switch it back on.
+% earlier reads, and no reference model carries either leg AS A SEPARATE TERM IN THE CONSUMPTION EQUATION [corrected 2026-11-30: ECB-MC (DE_HH_B_IRN), ECB-BASE and
+% FR-BDF do carry rate-dependent household net interest inside the income consumption targets; AUSPACs income has no such leg (row GI)]. The legs stay written in the host: remove a name from g8_imp0 to switch it back on.
 % ⭐ ROW TW0 (ruling R457, the principal 2026-11-19; research/model_build/programmes/close_out_2026-11-13/evidence/a3/hh/stage2/HH_SR_T0.txt): the
 % transfers leg is IMPOSED 0 as well. Its loading was the reference's wage-bill loading times an income ratio, never estimated; in this host's own
 % frame, ex-2020-21, the estimate is -0.022 (OLS t -2.9, Newey-West t -4.3) and the imposed +0.0309 is rejected (t -6.9): significant with the

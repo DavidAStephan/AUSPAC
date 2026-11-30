@@ -664,7 +664,7 @@ model;
   [name='AU_S_BAR']
   AU_S_BAR = - au_theta_rer_com * 100 * (AU_PCOM_BAR - au_pcom_norm)
            - au_theta_feer * 100 * AU_FEER_L;
-  // The fundamental reaches the equilibrium rate SMOOTHED at production's own world-demand speed rho_wdrcap (supply.mod:583 smooths AU_WDR_DD
+  // The fundamental reaches the equilibrium rate SMOOTHED at production's own world-demand speed rho_wdrcap (supply.mod smooths the trend AU_WDR_DD_BAR, not AU_WDR_DD; corrected 2026-11-30: AU_WDR_DD
   // the same way for the capacity leg). MEASURED WHY: an unsmoothed leg makes AU_E_L jump 0.59 % at Q1 and kills the short-run transmission
   // (GDP peak +0.098 -> +0.017 %, exports +0.48 -> +0.25, below the class band); smoothed, GDP +0.082 at Q4, exports +0.37, the SAME long run.
   // RESIDUAL-FREE; identically zero on history because its input is.

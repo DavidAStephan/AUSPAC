@@ -364,6 +364,11 @@ if pac_on
     assert((ncw == 1 && numel(kxc) == 1) || (ncw == 0 && isempty(kxc)), 'build_joint_mce ROW 4.1: the contemporaneous expected-inflation deflator has %d reader(s) and %d X_AU_PIWEDGE declaration(s); expected 1 and 1, or 0 and 0', ncw, numel(kxc));
     if ncw == 1
         lines = strrep(lines, cwl, '(au_cei_on*AU_PI_GAP(+1)+(1-au_cei_on)*AU_PI_GAP)'); lines(kxc) = [];
+        % ROW MC11 (register 1.-1227): the R0 expectation term pe_pi_gap reads the same leg a quarter earlier (apply_review_rows.m). No MCE host reads that term (its recursion replaces it), and
+        % X_AU_PIWEDGE is no longer declared here, so the line goes back to the form before the row.
+        mc11l = '(au_cei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE(-1))+(1-au_cei_on)*AU_PI_GAP(-1))'; nmc11 = sum(cellfun(@(l) numel(strfind(l, mc11l)), lines));
+        assert(nmc11 <= 1, 'build_joint_mce ROW MC11: the lagged expected-inflation leg has %d readers, expected at most 1', nmc11);
+        lines = strrep(lines, mc11l, 'AU_PI_GAP(-1)');
     end
 end
 

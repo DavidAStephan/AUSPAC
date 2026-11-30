@@ -1393,7 +1393,7 @@ au_s_crent = 0.217552;
 au_wb_l_launch = -3.236860613906824;
 au_ypot_qk = 0.51;
 b3_c = 0.08;
-h_pac_consumption_component1_constant = 0.005824022095190649;
+h_pac_consumption_component1_constant = 0.0047367796366872;   // ROW MC14: DERIVED on model growth (minted 0.00582402209519065 on the historical drift)
 h_pac_consumption_component1_var_AUX_DIFF_10_lag_1 = 0.009442625571265659;
 h_pac_consumption_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_consumption_component1_var_AU_G_GAP_lag_1 = 0;
@@ -1535,7 +1535,7 @@ au_kappa_ib_y = 0.06;
 au_q_gap_launch = 0.8516215805261194;
 au_theta_kq = 0.8255384615384614;
 au_uc_k_ss = 2.473908;
-h_pac_binv_component1_constant = 0.004322166361573133;
+h_pac_binv_component1_constant = 0.00260120781449901;   // ROW MC14: DERIVED on model growth (minted 0.00432216636157313 on the historical drift)
 h_pac_binv_component1_var_AUX_DIFF_10_lag_1 = 0.002367129296983062;
 h_pac_binv_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_binv_component1_var_AU_G_GAP_lag_1 = 0;
@@ -1657,7 +1657,7 @@ bc_w_qn_dw = 0.09279999999999999;
 bc_w_qn_m = 0.118;
 bc_w_qn_nm = 0.583;
 bc_w_qn_nmk = 0.1849;
-h_pac_ih_component1_constant = 0.005430150728725202;
+h_pac_ih_component1_constant = 0.00407537814420069;   // ROW MC14: DERIVED on model growth (minted 0.0054301507287252 on the historical drift)
 h_pac_ih_component1_var_AUX_DIFF_10_lag_1 = 0.007068392800610153;
 h_pac_ih_component1_var_AU_DPCOM_lag_1 = 0;
 h_pac_ih_component1_var_AU_G_GAP_lag_1 = 0;
@@ -2485,7 +2485,7 @@ au_c_nfa = 0.0197;   // ROW EM (2026-11-25, the principal: NFA in ONE private-ne
 au_em_s = 1;   // ROW EU (R475): the closure reads the rule's rate AU_I_SYS (0: the realised rate, row EM as landed)
 au_ru_on = 1;   // ROW EU (R475): the real-rate UIP increment, gap form (auspac_baseline sets 0 for one no-shock simulation)
 au_ru_k = (1-au_s_rho)/(1-0.92)/100;   // ROW EU (R475): DERIVED, the gap law's UIP loading at 1.0 of the discounted (0.92) expected sum of the real rate-gap spread
-au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF's undiscounted real-spread sum on this quarter's beliefs (0: row EU's gap law)
+au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF's real-spread sum (discounted at 0.92) on this quarter's beliefs (0: row EU's gap law)
 au_frs_on = 1;   // ROW UF (R478): the sum, GAP form (auspac_baseline sets 0 for one no-shock simulation)
 au_em_lk = 0.98;   // ROW UF (R478): CALIBRATED, the integral's LEAK (half-life 34 quarters, inside W3e's bar 0.99288); 1 = the pure integral of rows EM/EU
 au_fr_rho = au_s_rho;   // ROW UF (R478): PARTIAL ADJUSTMENT at the gap law's ESTIMATED persistence (financial block); MEASURED NEED: loading 1 with none failed forward walls W1 and W3e (chains UF3-UF6)
@@ -2642,7 +2642,7 @@ model;
 	[blockname='',name='pe_ibnm_o']
 	pe_ibnm_o =  h_pac_binv_component1_constant + h_pac_binv_component1_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component1_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component1_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_binv_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_binv_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_binv_component1_var_AU_PI_M_lag_1*AU_PI_M(-1);
 	[blockname='',name='pe_ibhat']
-	pe_ibhat =  h_pac_binv_component2_constant + h_pac_binv_component2_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component2_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component2_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_binv_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_binv_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
+	pe_ibhat =  h_pac_binv_component2_constant + h_pac_binv_component2_var_AUX_DIFF_10_lag_1*diff(AU_IB_NM_O(-1)) + h_pac_binv_component2_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1) + h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1) + h_pac_binv_component2_var_AU_YHAT_NM_lag_1*(AU_YHAT_NM(-1)+au_inv_y_on*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF)) + h_pac_binv_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_binv_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_binv_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_binv_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_binv_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_binv_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_binv_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_binv_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_binv_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_binv_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_binv_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
 	[blockname='',name='AU_IB_NM']
 	diff(log(AU_IB_NM)) =  au_ecm_pac_binv*(AU_IB_NM_TARGET(-1)-log(AU_IB_NM(-1)))+diff(log(AU_IB_NM(-1)))*au_ib_nm_pac_L1+au_ib_nm_pac_L2*AU_DLN_IB1(-1)+AU_DF_G*au_binv_df+au_binv_kacc*AU_Q_GAP(-1)+PE_MCE_AU_IB_NM+au_gn_mce_ib_nm*diff(AU_IB_NM_O(-1))+res_AU_IB_NM;
 	[blockname='',name='AU_IB_NM_O', rename='AU_IB_NM_tmp->AU_IB_NM_O']
@@ -2786,7 +2786,7 @@ model;
 	[blockname='',name='pe_l_o']
 	pe_l_o =  h_pac_l_component1_constant + h_pac_l_component1_var_AUX_DIFF_10_lag_1*diff(AU_L_O(-1)) + h_pac_l_component1_var_AU_L_HAT_lag_1*AU_L_HAT(-1) + h_pac_l_component1_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_l_component1_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_l_component1_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_l_component1_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_l_component1_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_l_component1_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_l_component1_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_l_component1_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_l_component1_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_l_component1_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_l_component1_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_l_component1_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_l_component1_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_l_component1_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_l_component1_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_l_component1_var_AU_PI_M_lag_1*AU_PI_M(-1);
 	[blockname='',name='pe_l_hat']
-	pe_l_hat =  h_pac_l_component2_constant + h_pac_l_component2_var_AUX_DIFF_10_lag_1*diff(AU_L_O(-1)) + h_pac_l_component2_var_AU_L_HAT_lag_1*AU_L_HAT(-1) + h_pac_l_component2_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_l_component2_var_AU_YHAT_NM_lag_1*AU_YHAT_NM(-1) + h_pac_l_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_l_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_l_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_l_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_l_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_l_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_l_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_l_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_l_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_l_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_l_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_l_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_l_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_l_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
+	pe_l_hat =  h_pac_l_component2_constant + h_pac_l_component2_var_AUX_DIFF_10_lag_1*diff(AU_L_O(-1)) + h_pac_l_component2_var_AU_L_HAT_lag_1*AU_L_HAT(-1) + h_pac_l_component2_var_AU_DPOP_BAR_lag_1*AU_DPOP_BAR(-1) + h_pac_l_component2_var_AU_YHAT_NM_lag_1*(AU_YHAT_NM(-1)+au_nlive*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF)) + h_pac_l_component2_var_AU_I_GAP_lag_1*AU_I_GAP(-1) + h_pac_l_component2_var_AU_I_GAP_LAG_lag_1*AU_I_GAP_LAG(-1) + h_pac_l_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1) + h_pac_l_component2_var_AU_U_GAP_lag_1*AU_U_GAP(-1) + h_pac_l_component2_var_AU_QM_GAP_lag_1*AU_QM_GAP(-1) + h_pac_l_component2_var_AU_YHAT_NMK_GAP_lag_1*AU_YHAT_NMK_GAP(-1) + h_pac_l_component2_var_AU_YHAT_DW_GAP_lag_1*AU_YHAT_DW_GAP(-1) + h_pac_l_component2_var_AU_S_GAP_lag_1*AU_S_GAP(-1) + h_pac_l_component2_var_AU_S_GAP_LAG_lag_1*AU_S_GAP_LAG(-1) + h_pac_l_component2_var_AU_G_GAP_lag_1*AU_G_GAP(-1) + h_pac_l_component2_var_AU_YHAT_US_lag_1*AU_YHAT_US(-1) + h_pac_l_component2_var_AU_DPCOM_lag_1*AU_DPCOM(-1) + h_pac_l_component2_var_AU_PIBAR_lag_1*AU_PIBAR(-1) + h_pac_l_component2_var_AU_PI_M_lag_1*AU_PI_M(-1);
 	[blockname='',name='AU_L_MKT']
 	diff(log(AU_L_MKT)) =  au_ecm_pac_l*(AU_L_TARGET(-1)-log(AU_L_MKT(-1)))+diff(log(AU_L_MKT(-1)))*au_l_pac_L1+AU_DLN_L2*au_l_pac_L2+AU_DLN_L2(-1)*au_l_pac_L3+au_l_ygap_sr*AU_YHAT_NM_DEM+au_l_dy*diff(AU_YHAT_NM_DEM)+PE_MCE_AU_L_MKT+res_AU_L_MKT;
 	[blockname='',name='AU_L_O', rename='AU_L_tmp->AU_L_O']

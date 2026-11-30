@@ -164,6 +164,11 @@
 %       dirty -- so the probe body's own footprint is undone regardless of what it finds on entry.
 
 assert(isfile(fullfile(pwd, 'consumption_joint.mod')), 'pf_gn_wedge_probe: CWD must be auspac/model');
+% ROW MC7 (2026-11-30, register 1.-1225): THIS PROBE's PREMISE NO LONGER HOLDS. It measures the wedge left by a forward model with NO growth-neutrality term (ruling R57); since row MC7
+% build_joint_mce writes au_gn_mce_<host> terms into four hosts. The probe refuses to run on such a generator instead of printing '0 (absent)' labels that are false; its report on disk is a
+% historical record of the model before row MC7. To use it again, re-derive G1 to G3 for a forward host that carries the term.
+assert(~contains(fileread('build_joint_mce.m'), 'au_gn_mce_'), ['pf_gn_wedge_probe: SUPERSEDED by row MC7 (register 1.-1225) -- the forward hosts carry a growth-neutrality term, ' ...
+    'so this probe''s premise (the term is absent under perfect foresight) is false; its report is a historical record']);
 global M_ options_ oo_ %#ok<NUSED>
 root   = fileparts(pwd);
 report = fullfile(root, 'probes', 'pf_gn_wedge_probe_report.txt');

@@ -53,7 +53,7 @@ PATTERNS = [
     'auspac/parity/class_bands.txt', 'auspac/belief_partner.m', 'auspac/auspac_cut.m', 'auspac/auspac_data_end.m',
     'auspac/*.m',
     # builders and solvers
-    'auspac/model/build_joint.m', 'auspac/model/build_joint_mce.m', 'auspac/model/build_joint_pf.m', 'auspac/model/pf_*.m',
+    'auspac/model/build_joint.m', 'auspac/model/build_joint_mce.m', 'auspac/model/build_joint_pf.m', 'auspac/model/pf_*.m', 'auspac/model/apply_*.m',
     'auspac/run_pilot.m', 'auspac/run_design2_mint.m',
     # ported reference inputs
     'auspac/ported/model_object.json', 'auspac/ported/CURRENT_IRF_PINS.txt',

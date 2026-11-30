@@ -69,6 +69,7 @@
 // AUSPAC's host is a FRACTION-class log difference, so a PERCENT regressor carries /100):
 //   b0_pQ        0.2577   -> au_ecm_pac_pq   1:1   (both EC gaps are own-unit)
 //   b1_pQ        0.3037   -> au_pq_pac_L1    1:1   (lagged own inflation)
+//   [noted 2026-11-30] HISTORY, here and where this formula recurs below: the compiled au_pq_ygap_sr is 0.09/w_qn_nm = 0.1544 with NO /100 (prices.m), fraction on fraction.
 //   b2_pQ       -0.076    -> au_pq_ygap_sr   = b2_pQ/w_qn_nm/100, the SAME two bridges
 //                                              a_pQ_y_w already carries
 //   gamma_ulc_nm 0.3488   -> au_pq_ulc_sr    1:1, ON A CORRECTED REGRESSOR (below)

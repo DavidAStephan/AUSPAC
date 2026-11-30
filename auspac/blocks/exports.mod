@@ -21,6 +21,7 @@
 //   b1_x  0.0979  -> au_x_pac_L1   on (dlog X(-1) - au_g_x/100)     1:1
 //   b2_x  0.0220  -> au_x_us       on AU_YHAT_US/100  [AUSPAC gap PERCENT -> fraction]
 //   b3_x  0.10    -> au_x_fx       on AU_S_GAP/100    [AUSPAC gap PERCENT -> fraction]
+//   [noted 2026-11-30] the two lines above are the PORT MAP: the compiled au_x_us and au_x_fx are both 0 (model_facts).
 //   g_x   0.75    -> au_g_x        drift, %/q -> /100 everywhere it appears  [RV1.7: au_g_x is set by exports.m from auspac_bgp_rate() (R69), not 0.75]
 //   chi_xsup*w_x_res*eta_xm -> au_x_qm_sr on diff(AU_QM_GAP)  [both FRACTION, no bridge]
 //   chi_xdd/(mn_xres_c*w_x) -> au_x_xdd  on AU_XDD            [both FRACTION, no bridge]

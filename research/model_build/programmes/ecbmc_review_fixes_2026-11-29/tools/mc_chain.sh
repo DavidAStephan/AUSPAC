@@ -5,7 +5,7 @@
 # apply_review_rows.m), the three-regime read, the forward walls and the R0 long-run rows on the battery's fresh launch calibration, diffed against SDL2.
 # STOPS before the walls on: a pilot abort, no CONVERGES token, or D3 KILL. The landing tail is part B (mc_tail.sh). One MATLAB at a time; tokens, never exit codes.
 set -u
-REPO=/Users/davidstephan/Documents/AUSPAC; D=$REPO/research/model_build/programmes/ecbmc_review_fixes_2026-11-29; EV=$D/evidence; TAG=MCL4
+REPO=/Users/davidstephan/Documents/AUSPAC; D=$REPO/research/model_build/programmes/ecbmc_review_fixes_2026-11-29; EV=$D/evidence; TAG=MDL1
 U=$REPO/research/model_build/programmes/export_level_nfa_2026-11-27/evidence
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 cd $REPO; unset AUSPAC_ROOT; source auspac/aux/auspac_env.sh
@@ -35,6 +35,6 @@ say "R0 long-run rows, eighteen arms: $(grep -h 'LR NEUTRALITY PROBE' $EV/${TAG}
 MINI_REGIMES=R0 MINI_ARMS=$ARMS MINI_T=400 caffeinate -ims zsh auspac/run_mini.sh ${TAG}Q400 > $EV/${TAG}_q400_R0.log 2>&1; cp auspac/probes/lr_neutrality_report.txt $EV/${TAG}_q400_R0_report.txt
 say "the same at 400 quarters: $(grep -h 'LR NEUTRALITY PROBE' $EV/${TAG}_q400_R0_report.txt | tail -1 | cut -c1-170)"
 cp $EV/${TAG}_lr_report_keep.txt auspac/probes/lr_neutrality_report.txt
-python3 $REPO/research/model_build/programmes/close_out_2026-11-13/tools/a3/lr_diff.py $EV/MCL2_lr_R0_report.txt $EV/${TAG}_lr_R0_report.txt | head -1
-python3 $REPO/research/model_build/programmes/close_out_2026-11-13/tools/a3/lr_diff.py $EV/MCL2_q400_R0_report.txt $EV/${TAG}_q400_R0_report.txt | head -1
+python3 $REPO/research/model_build/programmes/close_out_2026-11-13/tools/a3/lr_diff.py $EV/MCL7_lr_R0_report.txt $EV/${TAG}_lr_R0_report.txt | head -1
+python3 $REPO/research/model_build/programmes/close_out_2026-11-13/tools/a3/lr_diff.py $EV/MCL7_q400_R0_report.txt $EV/${TAG}_q400_R0_report.txt | head -1
 say "MC LANDING CHAIN A END"

@@ -211,6 +211,14 @@ n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline spr
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_cei_on = 1;   // REVIEW ROW 4.1: the consumption target''s real rate reads EXPECTED inflation, gap form (auspac_baseline sets 0 for one no-shock pass)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: au_cei_on not assigned');
 assert(isempty(regexp(txt, '^\tX_AU_PIWEDGE\n', 'once', 'lineanchors')), 'apply_review_rows ROW 4.1: X_AU_PIWEDGE is already declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_PIWEDGE\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows: X_AU_PIWEDGE not declared');
+% ROW MC11 (2026-11-30, register 1.-1227; review finding F11, the consumption leg). THE INFLATION EXPECTATION TERM READS THE LEG THE TARGET READS. pe_pi_gap forecasts the CHANGES of the target's
+% inflation leg from the companion's states (kind dl); since row 4.1 that leg is expected inflation, AU_BS_PI_GAP + X_AU_PIWEDGE, but the term's OWN-STATE loading still read measured inflation
+% AU_PI_GAP(-1). The own state is re-pointed at the same gated leg, a quarter earlier. The loading's value is unchanged: the companion's inflation law carries the belief law's own root
+% (lambda_pi 0.2578, blocks/consumption_design2.mod). On history and on the no-shock path the wedge makes the two objects equal, so the residual's history and the baseline do not change.
+% MCE replaces the term by its recursion and does not read this line; R0 and HY do. Tier D: evidence/F13_dev.out (ecbmc_review_fixes_2026-11-29).
+mc11_old = 'h_pac_consumption_component3_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1)'; mc11_at = strfind(txt, mc11_old); assert(numel(mc11_at) == 1, 'apply_review_rows ROW MC11: the own-state loading occurs %d times', numel(mc11_at));
+mc11_nl = find(txt(1:mc11_at) == newline, 1, 'last'); assert(~isempty(regexp(txt(mc11_nl+1:mc11_at-1), '^\s*pe_pi_gap\s*=', 'once')), 'apply_review_rows ROW MC11: the loading is not on the pe_pi_gap line');
+txt = strrep(txt, mc11_old, 'h_pac_consumption_component3_var_AU_PI_GAP_lag_1*(au_cei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE(-1))+(1-au_cei_on)*AU_PI_GAP(-1))');
 % ---- ROW BW (found by the bulk-price arm of row 0.3; register 1.-1173). The resource export deflator reads the world bulk price wedge
 % AU_PBULK_W (programme XD) and the mining VA price did not, so a rise in the wedge raised export receipts with no mining income behind
 % them and the whole gain landed in residual MARKET gross operating surplus (+3.0 % for a 10 % wedge), then in household income. The mining
@@ -732,6 +740,15 @@ assert(numel(strfind(txt, sprintf('\tAU_I_US =  AU_IBAR_US+AU_PI_US_GAP(-1)*au_a
 mc2_fpi = @(a) (mc2_lam - 0.92*a)/(1 - 0.92*mc2_lam); mc2_fy = @(a) -100*(a - 0.5)*0.92^2*mc2_kap/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954));
 assert(abs(mc2_fpi(0.5) - 0.483056704697) < 5e-13, 'apply_review_rows ROW MC2: CONTROL failed, the closed form does not reproduce the stored loading at 0.5');
 if ~strcmp(getenv('AUSPAC_MC2'), 'record'), assert(abs(mc2_al - 1.5) < 1e-12, 'apply_review_rows ROW MC2: au_alpha_i_us is %.4f, the block was to impose 1.5', mc2_al); end
+% ROW MC9 (2026-11-30, register 1.-1226): THE US OUTPUT-GAP LOADING IS RE-DERIVED ON THE LIVE US LAWS. The stored -2.037272256055 was minted on the reference's US rule (0.5 on a FRACTION gap,
+% archive/aux/build_pv_var.m) and priced a small part of the live rule's output-gap leg (au_beta_i_us on the gap in PERCENT, row RV2.2). Closed form per percent of the belief US gap y (root 0.8954),
+% on SUM's timing (this quarter's states; the current US rate is the explicit term): the rule's gap leg -0.92*beta/(1-0.92*0.8954), plus US inflation's response to the gap net of the rule's response
+% to that inflation, kappa*(1-0.92^2*alpha)/((1-0.92*lambda)*(1-0.92*0.8954)); *100 puts it on the /100 form. Its alpha derivative is mc2_fy's (asserted). No standard shock moves the belief US gap,
+% so the class panel does not change (Tier D, evidence/F12_dev.out); the history of the sum (X_AU_FRBREF) is rebuilt from this table, so the term stays zero on history.
+mc9_be = mc2_p('au_beta_i_us'); assert(isfinite(mc9_be), 'apply_review_rows ROW MC9: au_beta_i_us is not a literal in the joint');
+mc9_fy = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*mc2_al)/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954)));
+mc9_f5 = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*0.5)/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954)));
+assert(abs((mc9_fy - mc9_f5) - mc2_fy(mc2_al)) < 1e-10, 'apply_review_rows ROW MC9: CONTROL failed, the closed form''s response to the rule''s inflation coefficient is not ROW MC2''s');
 uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_ss) | 'x100' = 100*NAME), loading of SUM on THIS quarter's state (evidence/UF_r0_literals.txt, tools/gen_uf_pv.m)
     'AU_BS_G_GAP', 'lev', 2.094509348596; ...
     'AU_BS_S_GAP', 'd100', -0.337781017609; ...
@@ -743,7 +760,7 @@ uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_
     'AU_I_GAP', 'lev', 6.240296825252; ...
     'AU_BS_PI_GAP', 'lev', 0.012963261464; ...
     'AU_BS_U_GAP', 'd100', -94.858752352689; ...
-    'AU_BS_YHAT_US', 'd100', -2.037272256055 + mc2_fy(mc2_al); ...   % ROW MC2: -17.792622685325 at 1.5
+    'AU_BS_YHAT_US', 'd100', mc9_fy; ...   % ROW MC9: -115.088559310983 on the live US laws; [superseded] -17.792622685325 (ROW MC2: the stored -2.037272256055 + mc2_fy)
     'AU_PI_US_GAP', 'lev', mc2_fpi(mc2_al); ...   % ROW MC2: -1.820790720503 at 1.5; [superseded] +0.483056704697 at the ported 0.5
     'AU_PI_M', 'pim', -0.023992028999; ...
     'AU_DPCOM', 'x100', -0.007332508113};
@@ -799,7 +816,7 @@ end
 n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_S_PREM\n\tAU_PV_FRB\n\tAU_PDS\n\tAU_FEERW_L\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the four variables not declared');
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_frb_on\n\tau_frs_on\n\tau_fr_rho\n\tau_em_lk\n\tau_sp_rho\n\tau_pd_on\n\tau_pd_theta\n\tau_wd_on\n\tau_wd_theta\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the parameters not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_PDREF\n\tX_AU_FRBREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the references not declared');
-n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF''s undiscounted real-spread sum on this quarter''s beliefs (0: row EU''s gap law)\n') ...
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF''s real-spread sum (discounted at 0.92) on this quarter''s beliefs (0: row EU''s gap law)\n') ...
       sprintf('au_frs_on = 1;   // ROW UF (R478): the sum, GAP form (auspac_baseline sets 0 for one no-shock simulation)\n') ...
       'au_em_lk = 0.98;   // ROW UF (R478): CALIBRATED, the integral''s LEAK (half-life 34 quarters, inside W3e''s bar 0.99288); 1 = the pure integral of rows EM/EU' newline ...
       'au_fr_rho = au_s_rho;   // ROW UF (R478): PARTIAL ADJUSTMENT at the gap law''s ESTIMATED persistence (financial block); MEASURED NEED: loading 1 with none failed forward walls W1 and W3e (chains UF3-UF6)' newline ...
@@ -923,6 +940,40 @@ if ~strcmp(getenv('AUSPAC_RKBR'), 'record') && isempty(getenv('AUSPAC_RKBB'))
     assert(abs(mc5_rf - rkbb_ship) <= 0.10*rkbb_ship, 'apply_review_rows ROW MC5: the re-dated law''s reduced form is %.4f, business_inv.m ships %.4f (more than 10 %% apart): re-derive the literal', mc5_rf, rkbb_ship);
 end
 mc5_tm = regexp(mc5_gap, '([+-]?[0-9.]+)\*(100\*)?\(?(AU_[A-Z0-9_]+)(-au_pi_ss\))?(/100)?', 'tokens'); assert(numel(mc5_tm) == 13, 'apply_review_rows ROW MC5: parsed %d gap terms of AU_PV_I, expected 13', numel(mc5_tm));
+% ---- ROWS MC12, MC13, MC14 (2026-11-30, register 1.-1228): three items of the deep read against ECB-MC's Appendix E, each Tier D tested (programme
+%      research/model_build/programmes/ecbmc_review_fixes_2026-11-29: evidence/F11e.out, F15a.out, MDcombo.out, MDconst.out, MD_host_target_read.txt).
+% ROW MC12 (finding F11, the business-investment leg). pe_ibhat's driver loading reads the driver its companion law reads since ROW IY: the LEVEL market gap
+%      in gap form (zero on the reference pass), not AU_YHAT_NM, which cancels out of AU_IB_NM_HAT. The loading's VALUE is unchanged: a pilot re-mint returns
+%      the same number (the block's companion does not know ROW IY), and the companion's gap law is the belief IS law (the pinning doctrine). R0 and HY.
+% ROW MC13 (the hours analogue). pe_l_hat's driver loading reads the level market gap AU_L_HAT reads, the same gap form. Value unchanged. R0 and HY.
+mc12_law = '+au_inv_y_on*(1-rho_ib_aux_w)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF);';
+assert(numel(strfind(txt, mc12_law)) == 1, 'apply_review_rows ROW MC12: the AU_IB_NM_HAT law is not ROW IY''s form');
+assert(numel(strfind(txt, 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM-au_l_hat_rho*AU_YHAT_NM_DEM(-1))/au_w_qn_nm')) == 1, 'apply_review_rows ROW MC13: AU_L_HAT is not the level-gap form');
+mc12_t = {'h_pac_binv_component2_var_AU_YHAT_NM_lag_1', 'pe_ibhat', 'au_inv_y_on', 'MC12'; 'h_pac_l_component2_var_AU_YHAT_NM_lag_1', 'pe_l_hat', 'au_nlive', 'MC13'};
+for mc12_k = 1:2
+    mc12_old = [mc12_t{mc12_k, 1} '*AU_YHAT_NM(-1)']; mc12_at = strfind(txt, mc12_old);
+    assert(numel(mc12_at) == 1, 'apply_review_rows ROW %s: the driver loading occurs %d times', mc12_t{mc12_k, 4}, numel(mc12_at));
+    mc12_nl = find(txt(1:mc12_at) == newline, 1, 'last'); mc12_hd = strtrim(txt(mc12_nl+1:min(mc12_nl+12, numel(txt))));
+    assert(strncmp(mc12_hd, [mc12_t{mc12_k, 2} ' ='], numel(mc12_t{mc12_k, 2}) + 2), 'apply_review_rows ROW %s: the loading is not on the %s line', mc12_t{mc12_k, 4}, mc12_t{mc12_k, 2});
+    mc12_h = mc2_p(mc12_t{mc12_k, 1}); assert(isfinite(mc12_h) && mc12_h > 0 && mc12_h < 0.05, 'apply_review_rows ROW %s: the driver loading %.6f is not a small positive literal', mc12_t{mc12_k, 4}, mc12_h);
+    txt = strrep(txt, mc12_old, [mc12_t{mc12_k, 1} '*(AU_YHAT_NM(-1)+' mc12_t{mc12_k, 3} '*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF))']);
+end
+% ROW MC14 (the expectation constants). Each trending component's constant was minted on the HISTORICAL drift of its target (0.68 to 0.75 % a quarter)
+%      while the model grows at au_g_y, so on the no-shock path the host stood above its target for good: consumption 0.93 %, dwelling investment 1.00 %,
+%      non-mining business investment 3.27 % (R0, quarter 400; evidence/MD_host_target_read.txt). DERIVED: the constant that makes the host grow at the
+%      model's rate with a zero gap, (1 - own lags - own-growth loading - growth-neutrality loading)*au_g_y/100. Business investment counts au_ib_nm_pac_L2,
+%      which sits on AU_DLN_IB1 outside the PAC polynomial. Deviations from the no-shock path do not move (Tier D MDconst: 0 of 208 cells).
+mc14_g = mc2_p('au_g_y')/100; assert(isfinite(mc14_g) && mc14_g > 0.003 && mc14_g < 0.01, 'apply_review_rows ROW MC14: au_g_y is not a literal in the joint');
+mc14_t = {'consumption', {'au_hh_cor_pac_L1'}; 'ih', {'au_ih_pac_L1'}; 'binv', {'au_ib_nm_pac_L1', 'au_ib_nm_pac_L2'}};
+for mc14_k = 1:3
+    mc14_n = ['h_pac_' mc14_t{mc14_k, 1} '_component1_constant']; mc14_c0 = mc2_p(mc14_n);
+    mc14_w = 1 - sum(cellfun(mc2_p, mc14_t{mc14_k, 2})) - mc2_p(['h_pac_' mc14_t{mc14_k, 1} '_component1_var_AUX_DIFF_10_lag_1']) - mc2_p(['pac_' mc14_t{mc14_k, 1} '_component1_pac_growth_neutrality_correction']);
+    mc14_c1 = mc14_w*mc14_g;
+    assert(all(isfinite([mc14_c0 mc14_c1])) && mc14_c1 > 0.4*mc14_c0 && mc14_c1 < mc14_c0, 'apply_review_rows ROW MC14: %s %.6f -> %.6f is not a modest cut of a minted constant', mc14_n, mc14_c0, mc14_c1);
+    mc14_ln = regexp(txt, ['(?m)^' mc14_n ' = [-+0-9.eE]+;'], 'match'); assert(numel(mc14_ln) == 1, 'apply_review_rows ROW MC14: %s is assigned %d times', mc14_n, numel(mc14_ln));
+    txt = strrep(txt, mc14_ln{1}, sprintf('%s = %.15g;   // ROW MC14: DERIVED on model growth (minted %.15g on the historical drift)', mc14_n, mc14_c1, mc14_c0));
+    fprintf('apply_review_rows ROW MC14: %s %.9f -> %.9f\n', mc14_n, mc14_c0, mc14_c1);
+end
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;

@@ -1,0 +1,35 @@
+DEV F14KD START 11-30 18:43:45 | record 9dea7f2b9706 | sync 0s
+DEV_SET au_kd_on: 1 -> 0
+edited joint 9201b8c9536b (1 line(s) changed) | 0s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_eff_bar    consumption_pct              record   +0.9842  screen   +1.0839  MOVE
+  eps_eff_bar    cpi_inflation_yy_pp          record   -0.1791  screen   -0.2321  MOVE
+  eps_eff_bar    i10y_ann_pp                  record   -0.0300  screen   -0.0351  MOVE
+  eps_eff_bar    policy_rate_ann_pp           record   -0.1309  screen   -0.1524  MOVE
+  eps_eff_bar    policy_rate_qtr_pp           record   -0.0327  screen   -0.0381  MOVE
+  eps_pibar_au   consumption_pct              record   +0.3050  screen   +0.2672  MOVE
+  eps_pop_barB   cpi_inflation_qtr_pp         record   -0.0690  screen   -0.0847  MOVE
+  eps_pop_barB   cpi_inflation_yy_pp          record   -0.2467  screen   -0.2997  MOVE
+  eps_s          consumption_pct              record   -0.1685  screen   +0.1703  SIGN, MOVE
+  eps_tot_perm   consumption_pct              record   +0.9986  screen   +0.7703  MOVE
+  eps_tot_perm   gdp_pct                      record   +0.4468  screen   +0.3889  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   -0.0114  screen   -0.0419  MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   -0.0028  screen   -0.0105  MOVE
+  eps_ustarA     cpi_inflation_qtr_pp         record   -0.0821  screen   -0.1005  MOVE
+  eps_ustarA     cpi_inflation_yy_pp          record   -0.3003  screen   -0.3559  MOVE
+  eps_ustarB     cpi_inflation_qtr_pp         record   -0.0792  screen   -0.0947  MOVE
+  eps_ustarB     cpi_inflation_yy_pp          record   -0.2836  screen   -0.3378  MOVE
+  eps_wdr        consumption_pct              record   +0.0350  screen   +0.0410  MOVE
+R0 SCREEN DIFF: 1 sign, 0 band (0 in / 0 out), 18 move | 208 cells
+R0 panel: 136s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911691    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.913526    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.014814    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.013213    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -7.083967  Q(T-40)   -4.841189  Q(T)   -3.784155    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.784155    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.015061    FAIL HDEP
+   R0    eps_s          real_wage               req  +0.000000  tol 0.010000   Q(T)   +0.015061    FAIL HDEP
+R0 LR: 183s
+DEV F14KD: DONE (183s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_F14KD_20261130_184345.log

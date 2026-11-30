@@ -1,0 +1,59 @@
+[11-30 22:28:09] LIGHT MDL1 start | joint before abfa172f7723 |  -InternalBattery-0 (id=22675555)	36%; discharging; 2:30 rem
+LIGHT MDL1 START 2026-11-30 22:28:09 | joint before abfa172f7723 | record table copied
+L1 pilot PASS -- joint d6e35fa9e652be15746e42d2981373addbf4152f (5 min)
+L2 model_facts: FRESH  mod_sha1=d6e35fa9e652be15746e42d2981373addbf4152f  generated=2026-11-30T22:33:52  head=204017d
+L3 CHECK RC: PASS -- calibration fresh (model md5 0d72dc3ad298 = mod_sha1 d6e35fa9e652, 2026-11-30 22:38:35): YUP -0.0240563520869, NADD -0.000473736765211; terminal AU_Y_GAP +0.004426 %, AU_U_GAP +0.003 (30 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 6.614e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.121e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  19 /  40 banded scored ( 47.5 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 21 standing, 3 regained)
+L5   SIGN   eps_pQ_nm      exports_pct                    R0    -0.0297 ->   +0.0312  (+0.0609)
+L5   SIGN   eps_s          govt_consumption_pct           R0    +0.0248 ->   -0.0264  (-0.0512)
+L5 CLASS DIFF3: 2 sign, 0 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint d6e35fa9e652 | 77 min
+[11-30 23:45:10] joint d6e35fa9e652; au_g_km = 0.5536810775594332; au_alpha_i_us = 1.5; au_pcib_theta = 0.185552;   // ROW au_dis_tax_np = -0.358666666666666 
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:
+  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+    printed band matches the live file. D2/D3 are readable.
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.144 / u-gap -0.001 pp / rate +0.001 | MCE Y-gap +0.107 / u-gap -0.003 pp / rate +0.005 | HY Y-gap +0.143 / u-gap -0.001 pp
+  D0: OPEN -- 87 standing failure(s), each with its owner; no new failure
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+  D2 (R88): one inside count per regime over ALL banded cells; production a COMPARATOR; not an exit test
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+     ⛔ MCE  eps_s/policy_rate_ann_pp = -0.9368 : magnitude 3.35x the far edge 0.28
+  D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 21 standing, 3 regained)
+D4 REGIME ORDERING -- the fan on eps_i.
+   D4: ordering DISCLOSED; anticipation PASS
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+  D5: PASS (every open wall is ratcheted)
+  D0 long-run neutral    OPEN
+  D1 solves              PASS
+[12-01 00:00:23] walls (run stamp 2026-11-30 23:45:15): WALL W1 : true|WALL W2 : true|  WALL W3e : true|
+  W3E-R WARN (R462: over R109's bar 0.99288 and under 0.999 -- decaying, with a half-life over 97 quarters; DISCLOSED, does not fail the wall): 1 host(s) AU_PQ_NM 0.99578
+  W3E-R SMALL (R492: at or over 0.999 with E(L2) under the floor 9.531e-06 a quarter; DISCLOSED, does not fail the wall): 0 host(s) 
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 3.68e-03 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 6.80e-04 -- max >= 3e-3 (the plant's floor, R371
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.73e-03 (bar 1.84e-03 = min(1e-2, half the larger planted wedge), R452); largest absolute move 6.92e-08 a quarter against the 
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+    AU_HH_COR rho1 0.98278 rho2 0.96342 PASS
+    AU_IB_M rho1 0.96882 rho2 0.99058 PASS
+    AU_IB_NM rho1 0.96728 rho2 0.97116 PASS
+    AU_IH rho1 0.94444 rho2 0.96807 PASS
+    AU_L_MKT rho1 0.96327 rho2 0.98111 PASS
+    AU_PQ_NM rho1 0.99501 rho2 0.99578 WARN
+[12-01 00:02:09] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 358 PASS, 15 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[12-01 00:05:13] the same at 400 quarters: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 368 PASS, 5 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+R0, 18 arms: not passing 45 (record) -> 45 (new)
+R0, 18 arms: not passing 11 (record) -> 12 (new)
+[12-01 00:05:13] MC LANDING CHAIN A END
