@@ -182,6 +182,7 @@ assert(numel(hosts) >= 5, ...
 % means it writes nothing: no host line is touched, no PE_MCE_ variable is declared.
 nrw = numel(hosts); if ~pac_on, nrw = 0; end
 newvars = cell(nrw,1);
+gnF06 = cell(0,2);   % ROW MC7: the MCE growth-neutrality parameters (name, assignment)
 neweqs  = cell(nrw,1);
 for k = 1:nrw
     h  = hosts(k);
@@ -193,7 +194,20 @@ for k = 1:nrw
         L = strrep(L, strtrim(h.pe{j}), '');
     end
     L = regexprep(L, '\+\s*\+', '+');
-    L = strrep(L, ['+res_' h.name], ['+' pv '+res_' h.name]);
+    % ROW MC7 (register 1.-1223; review 2026-11-29 finding F06; reverses R57 in part): the forward host keeps a growth-neutrality term, c = 1 - own lags - ec/(1 - beta*(1-ec)), on the trend the
+    % backward host's own term reads (h.trend); the price host has row WP3's term on AU_PITAR_DEV instead.
+    gnt = '';
+    % AU_L_MKT is LEFT OUT (the principal, 2026-11-30, register 1.-1225): its trend AU_L_O nets non-market employment off trend employment, so the term read a cyclical movement (register 1.-1224).
+    mc7only = getenv('AUSPAC_MC7_ONLY');   % DIAGNOSTIC (register 1.-1224): a comma list of hosts that keep the term ('none' = no host); unset = all four
+    if ismember(h.name, {'AU_HH_COR', 'AU_IB_M', 'AU_IB_NM', 'AU_IH'}) && (isempty(mc7only) || ismember(h.name, strsplit(mc7only, ',')))
+        lg = unique(regexp(L, '\w+_pac_L\d+', 'match'), 'stable');
+        assert(~isempty(lg), 'build_joint_mce F06: host %s carries no own-lag coefficient', h.name);
+        gp = ['au_gn_mce_' lower(h.name(4:end))]; ex = '';
+        if strcmp(h.name, 'AU_HH_COR'), ex = ' - alpha_c_wb*au_cwg_on'; end
+        gnF06(end+1, :) = {gp, sprintf('%s = 1 - (%s) - %s/(1 - %.17g*(1 - %s))%s;   // ROW MC7 (register 1.-1223): MCE growth neutrality of %s', gp, strjoin(lg, ' + '), h.ec, beta, h.ec, ex, h.name)}; %#ok<AGROW>
+        gnt = sprintf('+%s*diff(%s(-1))', gp, h.trend);
+    end
+    L = strrep(L, ['+res_' h.name], ['+' pv gnt '+res_' h.name]);
     assert(contains(L, pv), 'build_joint_mce: could not splice %s into its host', pv);
     lines{h.line} = L;
     newvars{k} = pv;
@@ -544,6 +558,11 @@ if pac_on && contains(txt2, 'AU_PITAR_DEV*au_pq_pitar/100')
     txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\tau_pq_pitar_mce\n')], 'once', 'lineanchors');
     assert(numel(regexp(txt2, '^model;', 'lineanchors')) == 1, 'build_joint_mce ROW WP3: model; is not unique');
     txt2 = regexprep(txt2, '^model;', sprintf('au_pq_pitar_mce = 1 - au_pq_pac_L1 - au_ecm_pac_pq/(1 - %.17g*(1 - au_ecm_pac_pq));   // ROW WP3: MCE homogeneity\nmodel;', beta), 'once', 'lineanchors');
+end
+for kF06 = 1:size(gnF06, 1)   % ROW MC7: declare and set the MCE growth-neutrality parameters (read by no R0 equation, as au_pq_pitar_mce)
+    assert(numel(regexp(txt2, '^parameters\n', 'lineanchors')) == 1 && numel(regexp(txt2, '^model;', 'lineanchors')) == 1, 'build_joint_mce F06: parameters / model; not unique');
+    txt2 = regexprep(txt2, '^parameters\n', ['parameters' newline sprintf('\t%s\n', gnF06{kF06, 1})], 'once', 'lineanchors');
+    txt2 = regexprep(txt2, '^model;', [gnF06{kF06, 2} '\nmodel;'], 'once', 'lineanchors');
 end
 if ~endsWith(txt2, newline), txt2 = [txt2 newline]; end
 fh = fopen(dst, 'w'); fwrite(fh, txt2); fclose(fh);

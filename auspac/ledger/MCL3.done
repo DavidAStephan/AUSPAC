@@ -1,0 +1,40 @@
+LIGHT MCL3 START 2026-11-30 08:55:10 | joint before c29a3ce1a288 | record table copied
+L1 pilot PASS -- joint c29a3ce1a288ead7431454900fb72254062dbd0d (6 min)
+L2 model_facts: FRESH  mod_sha1=c29a3ce1a288ead7431454900fb72254062dbd0d  generated=2026-11-30T09:01:18  head=4a60884
+L3 CHECK RC: PASS -- calibration fresh (model md5 df4a0f6acbc0 = mod_sha1 c29a3ce1a288, 2026-11-30 09:05:57): YUP -0.0304806231668, NADD -0.000401721701446; terminal AU_Y_GAP -0.001162 %, AU_U_GAP -0.000 (32 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 7.164e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.143e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  18 /  40 banded scored ( 45.0 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  40 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+L5   D2': NOT MET -- 1 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 20 standing, 3 regained)
+L5   SIGN   eps_g          business_investment_pct        MCE   +0.7127 ->   -0.7189  (-1.4316)
+L5   SIGN   eps_pop_barB   i10y_ann_pp                    MCE   +0.0173 ->   -0.0371  (-0.0544)
+L5   SIGN   eps_ustarA     i10y_ann_pp                    MCE   +0.0270 ->   -0.0406  (-0.0676)
+L5   SIGN   eps_wdr        policy_rate_ann_pp             MCE   -0.0197 ->   +0.0195  (+0.0392)
+L5   SIGN   eps_wdr        policy_rate_qtr_pp             MCE   -0.0049 ->   +0.0049  (+0.0098)
+L5   MOVE   eps_ustarA     real_exchange_rate_pct         MCE   +0.6068 ->   +0.7026  (+0.0958)
+L5   MOVE   eps_ustarA     policy_rate_ann_pp             MCE   -0.2259 ->   -0.3172  (-0.0913)
+L5   MOVE   eps_ustarB     policy_rate_ann_pp             MCE   -0.2344 ->   -0.3221  (-0.0877)
+L5   MOVE   eps_pop_barB   policy_rate_ann_pp             MCE   -0.1966 ->   -0.2741  (-0.0775)
+L5   MOVE   eps_g          unemployment_gap_pp            MCE   -0.4690 ->   -0.5424  (-0.0734)
+L5   MOVE   eps_g          unemployment_rate_pp           MCE   -0.4690 ->   -0.5424  (-0.0734)
+L5   MOVE   eps_ustarB     real_exchange_rate_pct         MCE   +0.5503 ->   +0.6230  (+0.0727)
+L5   MOVE   eps_pop_barB   real_exchange_rate_pct         MCE   +0.5680 ->   +0.6267  (+0.0587)
+L5   MOVE   eps_ustarA     cpi_inflation_yy_pp            MCE   -0.2293 ->   -0.2718  (-0.0425)
+L5   MOVE   eps_pop_barB   cpi_inflation_yy_pp            MCE   -0.1708 ->   -0.2101  (-0.0393)
+L5   MOVE   eps_g          policy_rate_ann_pp             MCE   +0.3506 ->   +0.3884  (+0.0378)
+L5   MOVE   eps_ustarB     cpi_inflation_yy_pp            MCE   -0.2599 ->   -0.2933  (-0.0334)
+L5   MOVE   eps_ustarA     policy_rate_qtr_pp             MCE   -0.0565 ->   -0.0793  (-0.0228)
+L5   MOVE   eps_ustarB     policy_rate_qtr_pp             MCE   -0.0586 ->   -0.0805  (-0.0219)
+L5   MOVE   eps_pop_barB   policy_rate_qtr_pp             MCE   -0.0492 ->   -0.0685  (-0.0193)
+L5   MOVE   eps_eff_bar    policy_rate_ann_pp             MCE   -0.0860 ->   -0.1043  (-0.0183)
+L5   MOVE   eps_ustarB     i10y_ann_pp                    MCE   -0.0338 ->   -0.0448  (-0.0110)
+L5 CLASS DIFF3: 5 sign, 17 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint c29a3ce1a288 | 83 min
+BATTERY KEY 03c2a0335ee25daa40a7a5ba96965237ae271e6d (286 files; auspac/aux/battery_key.py; manifest auspac/ledger/MCL3.keyfiles)
+BATTERY TIER light
+NOT RUN (R418): the PF gates (W3e, LEG C, W1-W3), the LR probe (D0), the sensitivity leg, the examples, the comparator, the guard sweep
