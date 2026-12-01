@@ -1,0 +1,29 @@
+DEV XC1 START 12-01 19:11:16 | record cae916264bbe | sync 0s
+record dev panel CACHED: record_cae916264bbe_R200_M100_R0MCE_all.csv
+---- variant 1: <DEV_PATCH only>
+C1: workspace MCE builder count 2 -> 4
+C1: AU_IH_HAT and pe_ih_hat read the expected-inflation deflator (2 lines)
+edited joint 17154d48f7f8 (2 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_pQ_nm        dwelling_investment_pct      record   -0.4856 @Q12  variant   -0.5404 @Q11  MOVE
+  MCE  eps_pQ_nm        imports_pct                  record   -0.1230 @Q6   variant   -0.1363 @Q6   MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1213 @Q9   variant   -0.1470 @Q8   MOVE
+  R0   eps_c            dwelling_investment_pct      record   -0.3315 @Q13  variant   -0.4036 @Q12  MOVE
+  R0   eps_g            dwelling_investment_pct      record   -0.4790 @Q15  variant   -0.5959 @Q13  MOVE
+  R0   eps_pQ_nm        dwelling_investment_pct      record   -0.2546 @Q12  variant   -0.2921 @Q9   MOVE
+  R0   eps_pibar_au     dwelling_investment_pct      record   -0.2924 @Q10  variant   -0.1731 @Q24  MOVE, Q
+  R0   eps_s            dwelling_investment_pct      record   +0.9726 @Q16  variant   +1.1579 @Q14  MOVE
+  R0   eps_s            govt_consumption_pct         record   -0.0265 @Q21  variant   +0.0250 @Q87  SIGN, MOVE, Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.1711 @Q23  variant   +0.2213 @Q21  MOVE
+  R0   eps_tp           dwelling_investment_pct      record   +0.0939 @Q24  variant   +0.1093 @Q22  MOVE
+DEV PANEL DIFF: 1 sign, 11 move, 2 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 357s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 87 PASS, 5 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.910328    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.910093    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010609    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.820377  Q(T-40)   -4.804827  Q(T)   -3.818127    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.818127    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011181    FAIL HDEP
+R0 LR: 406s
+DEV XC1: DONE (406s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_XC1_20261201_191116.log

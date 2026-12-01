@@ -347,7 +347,7 @@ if pac_on
     % column: the launch quarter's realised gap, R0's own quarter-1 value, set in pf_solve_auspac); every later quarter is the old form.
     dwn = '(au_dwei_on*AU_PIE_DW(-1)+(1-au_dwei_on)*AU_PI_GAP(-1))';
     ndw = sum(cellfun(@(l) numel(strfind(l, dwl)), lines));
-    assert(ndw == 2, 'build_joint_mce R370: expected DW1''s lagged deflator in exactly 2 equations (AU_UC_TREND, AU_DLN_PH), found %d', ndw);
+    assert(ndw == 4, 'build_joint_mce R370: expected DW1''s lagged deflator in exactly 4 equations (AU_UC_TREND, AU_DLN_PH; AU_IH_HAT and pe_ih_hat since ROW IHE, register 1.-1234), found %d', ndw);
     lines = strrep(lines, dwl, dwn);
     kxw = find(strcmp(strtrim(lines), 'X_AU_PIWEDGE_L'));   % R370: its two readers are gone in MCE, and a declared, unused varexo is a Dynare error
     assert(numel(kxw) == 1, 'build_joint_mce R370: expected ONE X_AU_PIWEDGE_L declaration, found %d', numel(kxw)); lines(kxw) = [];
@@ -366,7 +366,7 @@ if pac_on
         lines = strrep(lines, cwl, '(au_cei_on*AU_PI_GAP(+1)+(1-au_cei_on)*AU_PI_GAP)'); lines(kxc) = [];
         % ROW MC11 (register 1.-1227): the R0 expectation term pe_pi_gap reads the same leg a quarter earlier (apply_review_rows.m). No MCE host reads that term (its recursion replaces it), and
         % X_AU_PIWEDGE is no longer declared here, so the line goes back to the form before the row.
-        mc11l = '(au_cei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE(-1))+(1-au_cei_on)*AU_PI_GAP(-1))'; nmc11 = sum(cellfun(@(l) numel(strfind(l, mc11l)), lines));
+        mc11l = '(au_cei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_cei_on)*AU_PI_GAP(-1))'; nmc11 = sum(cellfun(@(l) numel(strfind(l, mc11l)), lines));
         assert(nmc11 <= 1, 'build_joint_mce ROW MC11: the lagged expected-inflation leg has %d readers, expected at most 1', nmc11);
         lines = strrep(lines, mc11l, 'AU_PI_GAP(-1)');
     end

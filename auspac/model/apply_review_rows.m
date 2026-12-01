@@ -218,7 +218,7 @@ n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\t
 % MCE replaces the term by its recursion and does not read this line; R0 and HY do. Tier D: evidence/F13_dev.out (ecbmc_review_fixes_2026-11-29).
 mc11_old = 'h_pac_consumption_component3_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1)'; mc11_at = strfind(txt, mc11_old); assert(numel(mc11_at) == 1, 'apply_review_rows ROW MC11: the own-state loading occurs %d times', numel(mc11_at));
 mc11_nl = find(txt(1:mc11_at) == newline, 1, 'last'); assert(~isempty(regexp(txt(mc11_nl+1:mc11_at-1), '^\s*pe_pi_gap\s*=', 'once')), 'apply_review_rows ROW MC11: the loading is not on the pe_pi_gap line');
-txt = strrep(txt, mc11_old, 'h_pac_consumption_component3_var_AU_PI_GAP_lag_1*(au_cei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE(-1))+(1-au_cei_on)*AU_PI_GAP(-1))');
+txt = strrep(txt, mc11_old, 'h_pac_consumption_component3_var_AU_PI_GAP_lag_1*(au_cei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_cei_on)*AU_PI_GAP(-1))');
 % ---- ROW BW (found by the bulk-price arm of row 0.3; register 1.-1173). The resource export deflator reads the world bulk price wedge
 % AU_PBULK_W (programme XD) and the mining VA price did not, so a rise in the wedge raised export receipts with no mining income behind
 % them and the whole gain landed in residual MARKET gross operating surplus (+3.0 % for a 10 % wedge), then in household income. The mining
@@ -748,7 +748,9 @@ if ~strcmp(getenv('AUSPAC_MC2'), 'record'), assert(abs(mc2_al - 1.5) < 1e-12, 'a
 mc9_be = mc2_p('au_beta_i_us'); assert(isfinite(mc9_be), 'apply_review_rows ROW MC9: au_beta_i_us is not a literal in the joint');
 mc9_fy = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*mc2_al)/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954)));
 mc9_f5 = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*0.5)/((1 - 0.92*mc2_lam)*(1 - 0.92*0.8954)));
-assert(abs((mc9_fy - mc9_f5) - mc2_fy(mc2_al)) < 1e-10, 'apply_review_rows ROW MC9: CONTROL failed, the closed form''s response to the rule''s inflation coefficient is not ROW MC2''s');
+mc9_y = 1; mc9_p = 0; mc9_i = 0; mc9_s = 0;   % CONTROL (2026-12-01, review finding 3: the earlier control compared the formula with itself): the discounted sum by brute force
+for mc9_j = 0:4000, mc9_pn = mc2_lam*mc9_p + mc2_kap*mc9_y; mc9_s = mc9_s + 0.92^mc9_j*(mc9_pn - mc9_i); mc9_i = mc9_be*mc9_y + mc2_al*mc9_p; mc9_y = 0.8954*mc9_y; mc9_p = mc9_pn; end
+assert(abs(100*mc9_s - mc9_fy) < 1e-8, 'apply_review_rows ROW MC9: CONTROL failed, the closed form %.9f is not the brute-force discounted sum %.9f', mc9_fy, 100*mc9_s);
 uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_ss) | 'x100' = 100*NAME), loading of SUM on THIS quarter's state (evidence/UF_r0_literals.txt, tools/gen_uf_pv.m)
     'AU_BS_G_GAP', 'lev', 2.094509348596; ...
     'AU_BS_S_GAP', 'd100', -0.337781017609; ...
@@ -954,11 +956,14 @@ mc5_tm = regexp(mc5_gap, '([+-]?[0-9.]+)\*(100\*)?\(?(AU_[A-Z0-9_]+)(-au_pi_ss\)
 % ROW MC12 (finding F11, the business-investment leg). pe_ibhat's driver loading reads the driver its companion law reads since ROW IY: the LEVEL market gap
 %      in gap form (zero on the reference pass), not AU_YHAT_NM, which cancels out of AU_IB_NM_HAT. The loading's VALUE is unchanged: a pilot re-mint returns
 %      the same number (the block's companion does not know ROW IY), and the companion's gap law is the belief IS law (the pinning doctrine). R0 and HY.
-% ROW MC13 (the hours analogue). pe_l_hat's driver loading reads the level market gap AU_L_HAT reads, the same gap form. Value unchanged. R0 and HY.
+% ROW MC13 (the hours analogue). pe_l_hat's driver loading reads the level market gap AU_L_HAT reads. Value unchanged. R0 and HY.
+%      ROW MC13b (2026-12-01, register 1.-1232; review finding 1): the term is gated by au_inv_y_on, the switch auspac_baseline turns OFF on the reference pass that
+%      fills X_AU_GNMREF. [superseded] it was gated by au_nlive, which stays on there, so the term was live on the reference pass against the reference's launch
+%      value and the final no-shock path was not the path the references were filled from. (AU_L_HAT itself reads the level gap with no reference.)
 mc12_law = '+au_inv_y_on*(1-rho_ib_aux_w)*(AU_YHAT_NM_DEM(-1)/au_w_qn_nm-AU_YHAT_NM(-1)-X_AU_GNMREF);';
 assert(numel(strfind(txt, mc12_law)) == 1, 'apply_review_rows ROW MC12: the AU_IB_NM_HAT law is not ROW IY''s form');
 assert(numel(strfind(txt, 'au_nlive*au_n_mkt_w*((AU_YHAT_NM_DEM-au_l_hat_rho*AU_YHAT_NM_DEM(-1))/au_w_qn_nm')) == 1, 'apply_review_rows ROW MC13: AU_L_HAT is not the level-gap form');
-mc12_t = {'h_pac_binv_component2_var_AU_YHAT_NM_lag_1', 'pe_ibhat', 'au_inv_y_on', 'MC12'; 'h_pac_l_component2_var_AU_YHAT_NM_lag_1', 'pe_l_hat', 'au_nlive', 'MC13'};
+mc12_t = {'h_pac_binv_component2_var_AU_YHAT_NM_lag_1', 'pe_ibhat', 'au_inv_y_on', 'MC12'; 'h_pac_l_component2_var_AU_YHAT_NM_lag_1', 'pe_l_hat', 'au_inv_y_on', 'MC13'};
 for mc12_k = 1:2
     mc12_old = [mc12_t{mc12_k, 1} '*AU_YHAT_NM(-1)']; mc12_at = strfind(txt, mc12_old);
     assert(numel(mc12_at) == 1, 'apply_review_rows ROW %s: the driver loading occurs %d times', mc12_t{mc12_k, 4}, numel(mc12_at));
@@ -969,7 +974,7 @@ for mc12_k = 1:2
 end
 % ROW MC14 (the expectation constants). Each trending component's constant was minted on the HISTORICAL drift of its target (0.68 to 0.75 % a quarter)
 %      while the model grows at au_g_y, so on the no-shock path the host stood above its target for good: consumption 0.93 %, dwelling investment 1.00 %,
-%      non-mining business investment 3.27 % (R0, quarter 400; evidence/MD_host_target_read.txt). DERIVED: the constant that makes the host grow at the
+%      non-mining business investment 3.27 % (R0, quarter 400; evidence/MD_host_target_read.txt). DERIVED: the constant that removes the minted-drift part of the gap (NOT every balanced-path term: -0.81 % stands for business investment, -0.10 % for dwellings, register 1.-1232), so the host grows at the
 %      model's rate with a zero gap, (1 - own lags - own-growth loading - growth-neutrality loading)*au_g_y/100. Business investment counts au_ib_nm_pac_L2,
 %      which sits on AU_DLN_IB1 outside the PAC polynomial. Deviations from the no-shock path do not move (Tier D MDconst: 0 of 208 cells).
 mc14_g = mc2_p('au_g_y')/100; assert(isfinite(mc14_g) && mc14_g > 0.003 && mc14_g < 0.01, 'apply_review_rows ROW MC14: au_g_y is not a literal in the joint');
@@ -994,6 +999,37 @@ assert(all(isfinite([mc15_c0 mc15_add])) && mc15_add > 0.001 && mc15_add < 0.005
 mc15_ln = regexp(txt, '(?m)^h_pac_mining_constant = [-+0-9.eE]+;', 'match'); assert(numel(mc15_ln) == 1, 'apply_review_rows ROW MC15: h_pac_mining_constant is assigned %d times', numel(mc15_ln));
 txt = strrep(txt, mc15_ln{1}, sprintf('h_pac_mining_constant = %.15g;   // ROW MC15: the minted %.15g plus the trend-growth share %.15g (DERIVED)', mc15_c0 + mc15_add, mc15_c0, mc15_add));
 fprintf('apply_review_rows ROW MC15: h_pac_mining_constant %.9f -> %.9f\n', mc15_c0, mc15_c0 + mc15_add);
+% ROW IHE (2026-12-01, register 1.-1234, ruling R498; research/comparators/cross_model_scope_2026-12-01, issue C; Tier D evidence/C1_dev.out). THE DWELLING
+%     COMPANION READS EXPECTED INFLATION. AU_IH_HAT and the own-state loading of pe_ih_hat read REALISED inflation AU_PI_GAP(-1), while the dwelling real rates
+%     (row DW1) read expected inflation; after a cost push the realised jump lowered a real rate nobody held and R0 dwellings ROSE (+0.13 % at Q4). Both reads
+%     take row DW1's lagged deflator under its gate au_dwei_on. No coefficient changes. In MCE build_joint_mce turns the string into AU_PIE_DW(-1) (row DW2).
+ihe_dw = '(au_dwei_on*(AU_BS_PI_GAP(-1)+X_AU_PIWEDGE_L)+(1-au_dwei_on)*AU_PI_GAP(-1))';
+ihe_old = {'+AU_PI_GAP(-1)*au_ih_hat_pi+res_b_ihhat;', 'h_pac_ih_component2_var_AU_PI_GAP_lag_1*AU_PI_GAP(-1)'};
+ihe_new = {['+' ihe_dw '*au_ih_hat_pi+res_b_ihhat;'], ['h_pac_ih_component2_var_AU_PI_GAP_lag_1*' ihe_dw]};
+assert(numel(strfind(txt, ihe_dw)) == 2, 'apply_review_rows ROW IHE: row DW1''s lagged deflator occurs %d times, expected 2 (AU_UC_TREND, AU_DLN_PH)', numel(strfind(txt, ihe_dw)));
+for ihe_k = 1:2
+    assert(numel(strfind(txt, ihe_old{ihe_k})) == 1, 'apply_review_rows ROW IHE: anchor %d occurs %d times', ihe_k, numel(strfind(txt, ihe_old{ihe_k})));
+    txt = strrep(txt, ihe_old{ihe_k}, ihe_new{ihe_k});
+end
+assert(numel(strfind(txt, ihe_dw)) == 4, 'apply_review_rows ROW IHE: the deflator is not in four equations after the row');
+fprintf('apply_review_rows ROW IHE: AU_IH_HAT and pe_ih_hat read row DW1''s expected-inflation deflator (2 equations)\n');
+% ROW IBR (2026-12-01, register 1.-1234, ruling R500; the same programme, issue E; evidence/E_terms.txt, E1_base.txt, E1_ref.txt). THE BUSINESS-INVESTMENT
+%     EXPECTATION READS ITS TWO LEVEL STATES AGAINST THE NO-SHOCK PATH. pe_ibhat loads the LEVELS of the user-cost gap and of the companion AU_IB_NM_HAT, so it
+%     forecasts their return to zero. On the no-shock path they do not return (the relative price of capital goods settles 3.6 points over its launch value
+%     against a held residual: AU_RKB_GAP +0.086, the companion -1.86 % at Q400), so the term added +0.057 % a quarter to investment growth for ever and
+%     investment stood 0.81 % over its own target. The two reads are taken less references (X_AU_RKBREF, X_AU_IBHREF: the two states a quarter earlier on the
+%     all-terms-off no-shock path, auspac_baseline; ZERO on history, so the estimated term and the residual history are untouched; gate au_ibr_on, off on the
+%     reference pass). The level of the user cost and the target are not changed: the relative price is real. Deviations from the no-shock path are unchanged.
+ibr_old = {'h_pac_binv_component2_var_AU_RKB_GAP_lag_1*AU_RKB_GAP(-1)', 'h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1*AU_IB_NM_HAT(-1)'};
+ibr_new = {'h_pac_binv_component2_var_AU_RKB_GAP_lag_1*(AU_RKB_GAP(-1)-au_ibr_on*X_AU_RKBREF)', 'h_pac_binv_component2_var_AU_IB_NM_HAT_lag_1*(AU_IB_NM_HAT(-1)-au_ibr_on*X_AU_IBHREF)'};
+for ibr_k = 1:2
+    assert(numel(strfind(txt, ibr_old{ibr_k})) == 1, 'apply_review_rows ROW IBR: anchor %d occurs %d times', ibr_k, numel(strfind(txt, ibr_old{ibr_k})));
+    txt = strrep(txt, ibr_old{ibr_k}, ibr_new{ibr_k});
+end
+n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_RKBREF\n\tX_AU_IBHREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW IBR: the references are not declared');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ibr_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW IBR: au_ibr_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_ibr_on = 1;   // ROW IBR: pe_ibhat reads the user-cost gap and the companion less their no-shock-path references (0: the raw levels)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW IBR: au_ibr_on not assigned');
+fprintf('apply_review_rows ROW IBR: pe_ibhat reads AU_RKB_GAP and AU_IB_NM_HAT less X_AU_RKBREF and X_AU_IBHREF (gate au_ibr_on)\n');
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -1048,6 +1084,8 @@ if nargin >= 2 && ~isempty(root)
     iyx = db.AU_YHAT_NM_DEM.data/iyw - db.AU_YHAT_NM.data; iyx = [NaN; iyx(1:end-1)]; iyx(~isfinite(iyx)) = 0;
     db.X_AU_GNMREF = dseries(iyx, db.dates(1), 'X_AU_GNMREF');   % ROW IY: the realised difference of the two gap objects a quarter earlier, so the row's terms are zero on history
     fprintf('apply_review_rows ROW IY: reference history written (the level market gap less the demand-growth state a quarter earlier, last %.6f)\n', iyx(end));
+    ibrz = zeros(numel(db.AU_YER.data), 1); db.X_AU_RKBREF = dseries(ibrz, db.dates(1), 'X_AU_RKBREF'); db.X_AU_IBHREF = dseries(ibrz, db.dates(1), 'X_AU_IBHREF');   % ROW IBR: ZERO on history, so the estimated expectation term and the host's residual history are untouched
+    fprintf('apply_review_rows ROW IBR: reference history written (zeros, %d quarters)\n', numel(ibrz));
     assert(any(strcmp(db.name, 'AU_QM_TREND')), 'apply_review_rows ROW FQ: dbase_updated lacks the mining capacity trend');
     db.X_AU_QMREF = dseries(db.AU_QM_TREND.data, db.dates(1), 'X_AU_QMREF');   % ROW FQ: the mining trend's own history, so the row's term is zero there
     fprintf('apply_review_rows ROW FQ: reference history written (the mining capacity trend, last %.6f)\n', db.AU_QM_TREND.data(end));

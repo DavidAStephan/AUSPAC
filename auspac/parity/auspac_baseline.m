@@ -1118,6 +1118,7 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
     jup = find(strcmp(exon, 'X_AU_BSYUSREF'), 1); if ~isempty(jup), gnm{end+1} = 'au_uipus_on'; end   % ROW UIP (programme A3): the literal alone on the reference pass
     jkn = find(strcmp(exon, 'X_AU_KNMREF'), 1); if ~isempty(jkn), gnm{end+1} = 'au_inv_kn_on'; end   % ROW IKN (programme A3): the scale is trend efficiency labour alone on the reference pass
     jiq = find(strcmp(exon, 'X_AU_QREF'), 1); if ~isempty(jiq), gnm{end+1} = 'au_inv_k_on'; end   % ROW IQ (programme A3): a flow target on the reference pass
+    jbr = find(strcmp(exon, 'X_AU_RKBREF'), 1); jbh = find(strcmp(exon, 'X_AU_IBHREF'), 1); assert(isempty(jbr) == isempty(jbh), 'auspac_baseline ROW IBR: one reference without the other'); if ~isempty(jbr), gnm{end+1} = 'au_ibr_on'; end   % ROW IBR (register 1.-1234): pe_ibhat reads the raw levels on the reference pass
     jiy = find(strcmp(exon, 'X_AU_GNMREF'), 1); if ~isempty(jiy), gnm{end+1} = 'au_inv_y_on'; end   % ROW IY (programme A3): the companions read the demand-growth state alone on the reference pass
     % ROW FQ (audit 2 C1): X_AU_QMREF is set BEFORE innov0 is built (above), so the reference pass sees it; it needs no gate
     jh3 = find(strcmp(exon, 'X_AU_HHNREF'), 1); if ~isempty(jh3), gnm{end+1} = 'au_hh3_on'; gnm{end+1} = 'au_hh_np'; end   % ROW HH3 (R458): the target reads the wealth gap and disposable income keeps property income on the reference pass
@@ -1227,6 +1228,10 @@ if ~isempty(jrp) || ~isempty(jpl)   % R367 (register §1.-1059): keyed on the LA
         if ~isempty(jiq)   % ROW IQ (programme A3): the q gap a quarter earlier
             qq = sref.AU_Q_GAP.data; X0(:, jiq) = qq(ilast + (0:T-1));
             fprintf('auspac_baseline ROW IQ: X_AU_QREF filled from the all-terms-off no-shock path (Q1 %.6f, Q%d %.6f)\n', X0(1, jiq), T, X0(T, jiq));
+        end
+        if ~isempty(jbr)   % ROW IBR (register 1.-1234): the user-cost gap and the investment companion a quarter earlier
+            bq = sref.AU_RKB_GAP.data; X0(:, jbr) = bq(ilast + (0:T-1)); bq = sref.AU_IB_NM_HAT.data; X0(:, jbh) = bq(ilast + (0:T-1));
+            fprintf('auspac_baseline ROW IBR: X_AU_RKBREF and X_AU_IBHREF filled from the all-terms-off no-shock path (Q1 %.6f %.6f, Q%d %.6f %.6f)\n', X0(1, jbr), X0(1, jbh), T, X0(T, jbr), X0(T, jbh));
         end
         if ~isempty(jiy)   % ROW IY (programme A3): the level market gap less the demand-growth state, a quarter earlier
             iyw = M_.params(strcmp(M_.param_names, 'au_w_qn_nm')); assert(numel(iyw) == 1, 'auspac_baseline ROW IY: au_w_qn_nm not found');

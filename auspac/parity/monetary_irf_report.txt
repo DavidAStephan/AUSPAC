@@ -1,7 +1,7 @@
 AUSPAC PARITY EXERCISE 1 — monetary IRF, EIGHT legs (auspac-R0 vs certified ll R0):
   consumption | business investment | dwelling investment | prices | employment |
   term structure | exchange rate | unemployment
-run stamp: 2026-12-01 10:08:31
+run stamp: 2026-12-01 19:26:01
 certified side READ from auspac/ported/CURRENT_IRF_PINS.txt (read-only, mtime 2026-10-07 10:24:02)
 
 CERTIFIED ll R0, TWO independent artefacts, both READ:
@@ -26,37 +26,37 @@ AUSPAC R0 (backward simulation, 60 quarters from 2026Q3; baseline res_carry = 'r
   res_window = 12, res_decay = 1, trend true — READ from auspac_baseline, never typed;
   only the shock column differs between the two runs, so the carry cancels here):
   policy-rate impulse Q1            = +0.2500 %/q  (decays at the estimated rule persistence)
-  AU_HH_COR peak                    = -0.268895 % @Q13
-  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = -0.000536 / -0.023151 / -0.095841 / -0.216346 / -0.220397 %
-  reverts by Q60                     : true (|Q60| = 2.46e-02 vs peak 2.69e-01)
+  AU_HH_COR peak                    = -0.267965 % @Q13
+  AU_HH_COR path Q1/Q2/Q4/Q8/Q20    = -0.000536 / -0.023146 / -0.095797 / -0.216031 / -0.219728 %
+  reverts by Q60                     : true (|Q60| = 2.47e-02 vs peak 2.68e-01)
 
 --- §6 PROVISIONAL WALLS (auspac-R0 vs ll-R0: 1e-2 relative on peak, sign and peak
     quarter exact). NEVER tuned toward; every miss disclosed. ---
 WALL P1 sign of the consumption peak matches the certified ll answer : true
-COMPARATOR P2 relative peak miss = 0.6304  (reference band 1e-02, 63x it) — TIER 3,
+COMPARATOR P2 relative peak miss = 0.6317  (reference band 1e-02, 63x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
 WALL P3 (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q13 vs certified Q10 : false
 
 AUSPAC R0 business investment (AU_IB_M + AU_IB_NM):
-  peak -1.395635 % @Q15 against a certified ln_IB peak of -2.1568 %
+  peak -1.392899 % @Q15 against a certified ln_IB peak of -2.1568 %
 WALL P4 sign of the business-investment peak matches : true
-COMPARATOR P5 relative peak miss = 0.3529  (reference band 1e-02, 35x it) — TIER 3,
+COMPARATOR P5 relative peak miss = 0.3542  (reference band 1e-02, 35x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
 WALL P5q (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q15 vs certified Q11 : false
 
 AUSPAC R0 dwelling investment (AU_IH):
-  peak -0.948212 % @Q8 against a certified ln_IH peak of -0.9053 %
-  path Q1/Q2/Q4/Q8/Q20              = -0.001460 / -0.124930 / -0.551119 / -0.948212 / -0.028162 %
+  peak -0.925083 % @Q8 against a certified ln_IH peak of -0.9053 %
+  path Q1/Q2/Q4/Q8/Q20              = -0.001461 / -0.123573 / -0.545571 / -0.925083 / +0.001565 %
 WALL P6 sign of the dwelling-investment peak matches : true
-COMPARATOR P7 relative peak miss = 0.0474  (reference band 1e-02, 5x it) — TIER 3,
+COMPARATOR P7 relative peak miss = 0.0219  (reference band 1e-02, 2x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
 WALL P7q (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q8 vs certified Q7 : false
 
 AUSPAC R0 prices (AU_PQ, a CPI host — object mismatch vs production's VA deflator):
-  inflation peak -0.050534 %/q @Q9 against a certified pi_au peak of -0.0748 %/q @Q5
-  price LEVEL Q4/Q8/Q20             = -0.065683 / -0.230278 / -0.571721 %
+  inflation peak -0.050297 %/q @Q9 against a certified pi_au peak of -0.0748 %/q @Q5
+  price LEVEL Q4/Q8/Q20             = -0.065634 / -0.229771 / -0.567959 %
 WALL P8 sign of the inflation peak matches : true
-COMPARATOR P9 relative peak miss = 0.3244  (reference band 1e-02, 32x it) — TIER 3,
+COMPARATOR P9 relative peak miss = 0.3276  (reference band 1e-02, 33x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
 WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q9 vs certified Q5 : false
 
@@ -71,7 +71,7 @@ WALL P10 (TIER 2, PHASE — BLOCKS) peak quarter: auspac Q9 vs certified Q5 : fa
         and the sign flipped. §1.-76 replaced that trend with a STRUCTURAL one — the
         production function's own Y*/N* — and the sign HELD, which is the load-bearing
         result of this pass: the fix was not an artefact of the particular filter.
-        The magnitude is 67.6% of certified and the peak is late, both attributed below.
+        The magnitude is 67.2% of certified and the peak is late, both attributed below.
 
 AUSPAC R0 term structure (AU_I10Y_GAP, percent/quarter):
   peak +0.057390 %/q @Q1 = +0.2296 pp annualised, against a certified +0.0520 %/q @Q2
@@ -88,8 +88,8 @@ COMPARATOR P14 relative peak miss = 0.1036  (reference band 1e-02, 10x it) — T
         ratio is 1.10. Nothing structural is missing; a belief law is.
 
 AUSPAC R0 exchange rate (AU_S_GAP; NEGATIVE = APPRECIATION, production's convention):
-  peak -0.866373 % @Q6 against a certified -1.3200 % @Q8
-  path Q1/Q2/Q4/Q8/Q12              = -0.352279 / -0.590380 / -0.828239 / -0.793656 / -0.517981 %
+  peak -0.866400 % @Q6 against a certified -1.3200 % @Q8
+  path Q1/Q2/Q4/Q8/Q12              = -0.352279 / -0.590380 / -0.828242 / -0.793758 / -0.518514 %
 WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 throughout,
         peak negative). This is production's own gate leg, ported the day the block
         existed rather than after a wrong sign survived a re-pin cycle : true
@@ -101,12 +101,12 @@ WALL P15 fx_ok — the AUD APPRECIATES on a tightening over Q1-Q12 (s_gap <= 0 t
   pos quarters in Q1..Q12 = []
 FX_Q1_POS_PIN reader: 63 comment lines skipped, live rows found = 3
 FX_Q1_POS_PIN: RE-PIN candidate -- irf_s(1) = -3.522788e-01 < pinned -4.124619e-02 (shrunk; not rewritten)
-  fx_phase full path irf_s(1:60) = [-3.522788e-01 -5.903805e-01 -7.418925e-01 -8.282386e-01 -8.656396e-01 -8.663734e-01 -8.398895e-01 -7.936562e-01 -7.337387e-01 -6.651572e-01 -5.920899e-01 -5.179808e-01 -4.456007e-01 -3.770927e-01 -3.140201e-01 -2.574234e-01 -2.078863e-01 -1.656091e-01 -1.304826e-01 -1.021605e-01 -8.012619e-02 -6.375069e-02 -5.234281e-02 -4.518926e-02 -4.158629e-02 -4.086317e-02 -4.239884e-02 -4.563251e-02 -5.006961e-02 -5.528377e-02 -6.091603e-02 -6.667177e-02 -7.231616e-02 -7.766869e-02 -8.259697e-02 -8.701053e-02 -9.085445e-02 -9.410334e-02 -9.675568e-02 -9.882860e-02 -1.003532e-01 -1.013705e-01 -1.019278e-01 -1.020757e-01 -1.018657e-01 -1.013484e-01 -1.005717e-01 -9.958009e-02 -9.841350e-02 -9.710729e-02 -9.569193e-02 -9.419308e-02 -9.263178e-02 -9.102488e-02 -8.938539e-02 -8.772298e-02 -8.604454e-02 -8.435460e-02 -8.265588e-02 -8.094971e-02 ]
+  fx_phase full path irf_s(1:60) = [-3.522788e-01 -5.903804e-01 -7.418929e-01 -8.282416e-01 -8.656501e-01 -8.664000e-01 -8.399449e-01 -7.937575e-01 -7.339076e-01 -6.654194e-01 -5.924735e-01 -5.185145e-01 -4.463108e-01 -3.779999e-01 -3.151367e-01 -2.587503e-01 -2.094116e-01 -1.673074e-01 -1.323155e-01 -1.040784e-01 -8.207073e-02 -6.565827e-02 -5.414809e-02 -4.682891e-02 -4.300238e-02 -4.200621e-02 -4.323000e-02 -4.612519e-02 -5.021016e-02 -5.507150e-02 -6.036247e-02 -6.579941e-02 -7.115678e-02 -7.626135e-02 -8.098597e-02 -8.524323e-02 -8.897929e-02 -9.216807e-02 -9.480573e-02 -9.690583e-02 -9.849489e-02 -9.960866e-02 -1.002888e-01 -1.005802e-01 -1.005286e-01 -1.001793e-01 -9.957512e-02 -9.875609e-02 -9.775840e-02 -9.661417e-02 -9.535133e-02 -9.399358e-02 -9.256069e-02 -9.106869e-02 -8.953031e-02 -8.795536e-02 -8.635120e-02 -8.472310e-02 -8.307473e-02 -8.140853e-02 ]
   C5 self-test [-1 -0.5 1.05] -> ratio 1.050000 ; vs 0-pin: false ; vs 0.929477-pin: false
 FX_PHASE_PIN reader: 87 comment lines skipped, live rows found = 3
 FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.000000 within pinned 0.000000 +/- tol 2.000e-02
-  fx_phase hump    = -0.040863 % @Q26
-  fx_phase trough  = -0.866373 % @Q6
+  fx_phase hump    = -0.042006 % @Q26
+  fx_phase trough  = -0.866400 % @Q6
   fx_phase ratio   = 0.000000
   fx_phase pin     = 0.000000 (tol 2.000e-02)
   fx_phase verdict = true
@@ -114,22 +114,22 @@ FX_PHASE_PIN: HOLDS -- fxp_ratio = 0.000000 within pinned 0.000000 +/- tol 2.000
 
 ⚖ R49 DISCLOSURE RATCHETS (computed and printed exactly as before; NEVER gating):
    FX_Q1_POS_PIN breach = false ; FX_PHASE_PIN breach = false
-COMPARATOR P16 relative peak miss = 0.3437  (reference band 1e-02, 34x it) — TIER 3,
+COMPARATOR P16 relative peak miss = 0.3436  (reference band 1e-02, 34x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
         OBJECT MISMATCH, disclosed: AUSPAC's is a NOMINAL TWI gap, production's a REAL
         exchange rate gap. The sign and phase legs are unaffected by that; the magnitude
         leg is not strictly comparable and is reported rather than leaned on.
 
 AUSPAC R0 employment (AU_N):
-  peak -0.150346 % @Q11
+  peak -0.149408 % @Q11
 WALL P11 employment MAGNITUDE : still UNAVAILABLE — ln_N under a 100bp eps_i is absent
         from both certified artefacts. But the leg is no longer BLIND: §1.-75's supply
         block gives AUSPAC an unemployment rate, and unemployment IS certified.
 
 AUSPAC R0 unemployment gap (AU_U_GAP, pp — NEW at §1.-75):
-  peak +0.116317 pp @Q10 against a certified +0.3334 pp @Q11
+  peak +0.115629 pp @Q10 against a certified +0.3334 pp @Q11
 WALL P17 unemployment RISES on a tightening : true
-COMPARATOR P18 relative peak miss = 0.6511  (reference band 1e-02, 65x it) — TIER 3,
+COMPARATOR P18 relative peak miss = 0.6532  (reference band 1e-02, 65x it) — TIER 3,
   NO FLAG since §1.-120: inside band = false, and that verdict blocks NOTHING
         The unemployment response inherits the whole magnitude gap of the output
         response it is derived from, so this leg carries no independent information
@@ -139,7 +139,7 @@ COMPARATOR P18 relative peak miss = 0.6511  (reference band 1e-02, 65x it) — T
 WALL P12 sign: the certified u_gap peak is +0.3334 pp @Q11, so employment must FALL : true
 
 --- ATTRIBUTION OF THE MISS: which part is missing blocks, which is form change ---
-auspac -0.268895 % vs certified -0.7276 % — AUSPAC delivers 36.96% of the certified magnitude.
+auspac -0.267965 % vs certified -0.7276 % — AUSPAC delivers 36.83% of the certified magnitude.
 
 The auspac has EXACTLY ONE monetary channel into consumption: the kind-ll component of
 the composite PAC target. The rate gap does not enter the error-correction term at all —
@@ -148,7 +148,7 @@ through au_c_tw_i * pe_i_gap, the forward-expectation leg Design II exists to pr
 Effective loading on AU_I_GAP(-1) in the host = h1_igap + au_c_tw_i*h2_igap = +5.670532e-04.
 
 The business-investment leg is where AUSPAC's remaining monetary gap lives. The peak
-is -1.395635% against a certified -2.1568% — 64.71% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
+is -1.392899% against a certified -2.1568% — 64.58% of it. ⚠ THE ATTRIBUTION THAT STOOD HERE
 UNTIL §1.-97 WAS STALE AND IS CORRECTED AGAINST A MEASUREMENT. It read "NONE of that
 response comes from a rate channel ... THERE IS STILL NO TERM STRUCTURE IN THE AUSPAC"
 [superseded] — true when written at §1.-72/-73, false since §1.-74 built the financial
@@ -251,10 +251,10 @@ or against the dd form, and it is NOT conformance evidence for production (R6).
   SIGN passes on ALL EIGHT legs — consumption, both investment legs, PRICES (§1.-75),
   employment, unemployment, the term structure and the exchange rate (fx_ok).
   MAGNITUDE, recomputed every run rather than asserted (auspac as %% of certified):
-    consumption       36.96%%
-    business inv      64.71%%
-    dwelling         104.74%%
+    consumption       36.83%%
+    business inv      64.58%%
+    dwelling         102.19%%
     term struct      110.36%%
-    exchange rate     65.63%%
-    unemployment      34.89%%
+    exchange rate     65.64%%
+    unemployment      34.68%%
 PARITY 1 (monetary): TIER 1 STRUCTURAL PASS; TIER 2 PHASE MISS; 7 of 7 TIER-3 COMPARATORS OUTSIDE BAND

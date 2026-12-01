@@ -421,6 +421,7 @@ if any(strcmp(M_.endo_names, 'AU_PV_FRB'))
     q1prem = q1of(dg('AU_S_PREM'));
 end
 q1uip = q1w*q1uip; q1pi = q1w*q1pi; q1pius = q1w*q1pius; q1tot = q1w*q1tot; q1ru = q1w*q1ru;
+if any(strcmp(M_.param_names, 'au_stc_on')), q1tot = q1tot - prm('au_frb_on')*prm('au_stc_on')*prm('au_s_tot')*(q1of(dg('AU_PCOM_L')) - q1of(dg('AU_PCOM_BAR'))); end   % ROW ST (register 1.-1229): the commodity-cycle leg inside the FR-BDF branch
 q1res  = irf.S(1) - (q1uip + q1pi + q1pius + q1tot + q1ru + q1frb + q1prem);
 frep('FX Q1 DECOMPOSITION (HY, run A; printed, never gating): irf.S(1) = %+.9e\n', irf.S(1));
 if any(strcmp(M_.endo_names, 'AU_PV_FRB'))
