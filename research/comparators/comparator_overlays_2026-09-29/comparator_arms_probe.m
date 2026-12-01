@@ -105,6 +105,7 @@ end
 ufx = {};
 if any(strcmp(M_.param_names, 'au_ru_on')), ufx = [ufx, {'au_ru_on', 0}]; end
 if any(strcmp(M_.param_names, 'au_frb_on')), ufx = [ufx, {'au_fr_rho', 0, 'au_frs_on', 0, 'au_sp_rho', 0}]; end
+if any(strcmp(M_.param_names, 'au_stc_on')), ufx = [ufx, {'au_stc_on', 0}]; end   % ROW ST (register 1.-1229): the commodity-cycle leg sits in the FR-BDF branch
 if ~isempty(ufx)
     for fv = VN'
         kv = VARIANTS.(fv{1}); if any(strcmp(kv(1:2:end), 'au_s_rho')), VARIANTS.(fv{1}) = [kv, ufx]; end

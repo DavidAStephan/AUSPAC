@@ -2,7 +2,7 @@
 # mc_tail.sh -- BATCH MC LANDING, part B (register 1.-1222, light record MCL1): the eight EXAMPLE reports, Check SCN, the sector / IO / CA probes and checks,
 # the guard sweep. Run only after mc_chain.sh ended with converged regimes, passing walls and no D3 KILL. One MATLAB at a time; each leg judged by its own token.
 set -u
-REPO=/Users/davidstephan/Documents/AUSPAC; EV=$REPO/research/model_build/programmes/ecbmc_review_fixes_2026-11-29/evidence; TAG=MDL1
+REPO=/Users/davidstephan/Documents/AUSPAC; EV=$REPO/research/model_build/programmes/ecbmc_review_fixes_2026-11-29/evidence; TAG=MEL1
 cd $REPO; unset AUSPAC_ROOT; source auspac/aux/auspac_env.sh
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 pgrep -f 'MATLAB_R2026[a]' > /dev/null && { say "STOP: a MATLAB is running"; exit 1; }

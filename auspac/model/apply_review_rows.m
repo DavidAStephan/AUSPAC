@@ -776,7 +776,7 @@ end
 uf_g = regexp(txt, '(?m)^\tAU_S_GAP =  ([^\n]*)\+res_AU_S_GAP;$', 'tokens');
 assert(numel(uf_g) == 1 && contains(uf_g{1}{1}, '-au_ru_on*100*(AU_RUX-X_AU_RUREF)'), 'apply_review_rows ROW UF: the gap law (row EU''s) is not the line this row wraps');
 uf_old = sprintf('\tAU_S_GAP =  %s+res_AU_S_GAP;', uf_g{1}{1}); assert(numel(strfind(txt, uf_old)) == 1, 'apply_review_rows ROW UF: the gap law occurs more than once');
-txt = strrep(txt, uf_old, [sprintf('\tAU_S_GAP =  (1-au_frb_on)*(%s)+au_frb_on*(au_fr_rho*AU_S_GAP(-1)-(1-au_fr_rho)*au_frs_on*(AU_PV_FRB-X_AU_FRBREF))+AU_S_PREM;', uf_g{1}{1}) newline newline ...
+txt = strrep(txt, uf_old, [sprintf('\tAU_S_GAP =  (1-au_frb_on)*(%s)+au_frb_on*(au_fr_rho*AU_S_GAP(-1)-(1-au_fr_rho)*au_frs_on*(AU_PV_FRB-X_AU_FRBREF)-au_stc_on*au_s_tot*(AU_PCOM_L-AU_PCOM_BAR))+AU_S_PREM;', uf_g{1}{1}) newline newline ...
       sprintf('\t[blockname='''',name=''AU_PV_FRB'']') newline sprintf('\tAU_PV_FRB =  %s-(AU_I_US-AU_IBAR_US);', uf_s) newline newline ...
       sprintf('\t[blockname='''',name=''AU_S_PREM'']') newline sprintf('\tAU_S_PREM =  au_frb_on*au_sp_rho*AU_S_PREM(-1)+res_AU_S_GAP;')]);
 uf_oc = regexp(txt, '(?m)^\tAU_HH_OCOR_L =  res_AU_HH_OCOR\+([^\n]*);$', 'tokens');
@@ -816,6 +816,15 @@ end
 n0 = numel(txt); txt = regexprep(txt, '^var\n', ['var' newline sprintf('\tAU_S_PREM\n\tAU_PV_FRB\n\tAU_PDS\n\tAU_FEERW_L\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the four variables not declared');
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_frb_on\n\tau_frs_on\n\tau_fr_rho\n\tau_em_lk\n\tau_sp_rho\n\tau_pd_on\n\tau_pd_theta\n\tau_wd_on\n\tau_wd_theta\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the parameters not declared');
 n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\tX_AU_PDREF\n\tX_AU_FRBREF\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW UF: the references not declared');
+% ROW ST (2026-12-01, register 1.-1229; the principal: "add your recommendation of putting the comm price term back to the workflow"). THE COMMODITY-CYCLE LEG
+%     OF THE GAP LAW, -au_s_tot*(AU_PCOM_L-AU_PCOM_BAR), sat only in row EU's branch, so row UF (au_frb_on 1) took it to zero weight without a ruling on it:
+%     after a +10 % commodity price held eight quarters the real exchange rate appreciated 0.16 % at most (1.51 % before row UF). It is restored INSIDE row
+%     UF's branch (the line above), at the ported value (au_s_tot = beta_s_tot x 100 x 100 = 3, the reference's closed value), under the switch au_stc_on.
+%     The premium's history carries the leg (the root block), so the equation holds on history; au_sp_rho is re-estimated on that history. No standard
+%     shock moves the commodity gap (Tier D evidence/F17a.out: 0 of 403 cells, R0 and MCE). The MCE generator's edit of this line is unchanged.
+assert(numel(regexp(txt, '(?m)^au_s_tot\s*=\s*[-+0-9.eE]+\s*;')) == 1, 'apply_review_rows ROW ST: au_s_tot is not a literal assignment in the joint');
+n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_stc_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW ST: au_stc_on not declared');
+n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_stc_on = 1;   // ROW ST: the commodity-cycle leg of the exchange-rate gap law inside row UF''s branch (0: off, as from row UF to batch MD)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW ST: au_stc_on not assigned');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF''s real-spread sum (discounted at 0.92) on this quarter''s beliefs (0: row EU''s gap law)\n') ...
       sprintf('au_frs_on = 1;   // ROW UF (R478): the sum, GAP form (auspac_baseline sets 0 for one no-shock simulation)\n') ...
       'au_em_lk = 0.98;   // ROW UF (R478): CALIBRATED, the integral''s LEAK (half-life 34 quarters, inside W3e''s bar 0.99288); 1 = the pure integral of rows EM/EU' newline ...
@@ -974,6 +983,17 @@ for mc14_k = 1:3
     txt = strrep(txt, mc14_ln{1}, sprintf('%s = %.15g;   // ROW MC14: DERIVED on model growth (minted %.15g on the historical drift)', mc14_n, mc14_c1, mc14_c0));
     fprintf('apply_review_rows ROW MC14: %s %.9f -> %.9f\n', mc14_n, mc14_c0, mc14_c1);
 end
+% ROW MC15 (2026-12-01, register 1.-1230; evidence/MD_mining_gap_read.txt, MDminA.out). THE MINING EXPECTATION SUPPLIES TREND GROWTH. Its constant was minted
+%      to cancel the LEVELS its slot loads (commodity prices, the exchange rate), so the term is zero on the balanced path, while the host's growth-neutrality
+%      loading leaves (1 - own lag - loading) of trend growth to it: the error correction made that up, 3.5 points of the 17.5 % by which mining investment
+%      stood under its target at 100 years on the R0 no-shock path. DERIVED: the constant gains (1 - au_ib_m_pac_L1 - growth-neutrality loading)*au_g_y/100.
+%      NOT changed: au_km_tgap_c, the history mean of target less capital (the other 14 points): on the capital law's balanced-path ratio it moved five class
+%      signs and added two long-run failures (Tier D MDminB), so it is the principal's to rule on.
+mc15_c0 = mc2_p('h_pac_mining_constant'); mc15_add = (1 - mc2_p('au_ib_m_pac_L1') - mc2_p('pac_mining_pac_growth_neutrality_correction'))*mc14_g;
+assert(all(isfinite([mc15_c0 mc15_add])) && mc15_add > 0.001 && mc15_add < 0.005, 'apply_review_rows ROW MC15: the trend-growth share %.6f is not in (0.001, 0.005)', mc15_add);
+mc15_ln = regexp(txt, '(?m)^h_pac_mining_constant = [-+0-9.eE]+;', 'match'); assert(numel(mc15_ln) == 1, 'apply_review_rows ROW MC15: h_pac_mining_constant is assigned %d times', numel(mc15_ln));
+txt = strrep(txt, mc15_ln{1}, sprintf('h_pac_mining_constant = %.15g;   // ROW MC15: the minted %.15g plus the trend-growth share %.15g (DERIVED)', mc15_c0 + mc15_add, mc15_c0, mc15_add));
+fprintf('apply_review_rows ROW MC15: h_pac_mining_constant %.9f -> %.9f\n', mc15_c0, mc15_c0 + mc15_add);
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -1148,7 +1168,10 @@ if nargin >= 2 && ~isempty(root)
     db.X_AU_FRBREF = dseries(uf_fx, db.dates(1), 'X_AU_FRBREF');
     fprintf('apply_review_rows ROW UF: the belief sum on history (AU_PV_FRB = X_AU_FRBREF): %d finite quarters, sd %.3f, last %.3f\n', sum(isfinite(uf_sum)), std(uf_sum(isfinite(uf_sum))), uf_sum(find(isfinite(uf_sum), 1, 'last')));
     uf_rs = eu_p('au_s_rho'); assert(isfinite(uf_rs) && uf_rs > 0 && uf_rs < 1, 'apply_review_rows ROW UF: au_s_rho (au_fr_rho) is not a numeric assignment in (0, 1)');
-    uf_pr = db.AU_S_GAP.data - uf_rs*[NaN; db.AU_S_GAP.data(1:end-1)]; uf_pr(~isfinite(uf_sum)) = NaN;   % AU_S_GAP = au_fr_rho*AU_S_GAP(-1) - (1-au_fr_rho)*(AU_PV_FRB - X_AU_FRBREF) + AU_S_PREM, the bracket zero on history
+    st_tot = eu_p('au_s_tot')*eu_p('au_stc_on'); assert(isfinite(st_tot) && all(ismember({'AU_PCOM_L', 'AU_PCOM_BAR'}, db.name)), 'apply_review_rows ROW ST: au_s_tot, au_stc_on or the commodity history is missing');
+    st_gap = db.AU_PCOM_L.data - db.AU_PCOM_BAR.data; assert(sum(isfinite(st_gap)) >= 40, 'apply_review_rows ROW ST: fewer than 40 quarters of commodity gap on history');
+    fprintf('apply_review_rows ROW ST: the commodity gap on history: sd %.4f, last %.4f; the leg at the last quarter %.3f (percent of real appreciation)\n', std(st_gap(isfinite(st_gap))), st_gap(find(isfinite(st_gap), 1, 'last')), -st_tot*st_gap(find(isfinite(st_gap), 1, 'last')));
+    uf_pr = db.AU_S_GAP.data - uf_rs*[NaN; db.AU_S_GAP.data(1:end-1)] + st_tot*st_gap; uf_pr(~isfinite(uf_sum)) = NaN;   % ROW ST: the premium's history carries the commodity-cycle leg   % AU_S_GAP = au_fr_rho*AU_S_GAP(-1) - (1-au_fr_rho)*(AU_PV_FRB - X_AU_FRBREF) + AU_S_PREM, the bracket zero on history
     uf_tt = find(isfinite(uf_pr(2:end)) & isfinite(uf_pr(1:end-1))) + 1; assert(numel(uf_tt) >= 40, 'apply_review_rows ROW UF: fewer than 40 premium pairs on history');
     uf_xl = uf_pr(uf_tt - 1); uf_yl = uf_pr(uf_tt); uf_rho = (uf_xl'*uf_yl)/(uf_xl'*uf_xl);
     uf_e = uf_yl - uf_rho*uf_xl; uf_se = sqrt((uf_e'*uf_e)/(numel(uf_e) - 1)/(uf_xl'*uf_xl));

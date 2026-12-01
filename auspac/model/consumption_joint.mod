@@ -477,6 +477,7 @@ var
 parameters
 	au_gsc_on
 	au_wdn_on
+	au_stc_on
 	au_frb_on
 	au_frs_on
 	au_fr_rho
@@ -1500,7 +1501,7 @@ au_w_ttb6 = 0.130844;
 au_w_ttb7 = 0.112481;
 au_w_ttb8 = 0.095147;
 au_w_ttb9 = 0.079667;
-h_pac_mining_constant = -0.007939280409511546;
+h_pac_mining_constant = -0.0049819222648891;   // ROW MC15: the minted -0.00793928040951155 plus the trend-growth share 0.00295735814462245 (DERIVED)
 h_pac_mining_var_AU_DPCOM_lag_1 = 0.01677370682147886;
 h_pac_mining_var_AU_IB_M_O_lag_1 = -0.0299999999999998;
 h_pac_mining_var_AU_PCOM_BAR_lag_1 = 0.02345974199999985;
@@ -2475,6 +2476,7 @@ au_c_nfa = 0.0197;   // ROW EM (2026-11-25, the principal: NFA in ONE private-ne
 au_em_s = 1;   // ROW EU (R475): the closure reads the rule's rate AU_I_SYS (0: the realised rate, row EM as landed)
 au_ru_on = 1;   // ROW EU (R475): the real-rate UIP increment, gap form (auspac_baseline sets 0 for one no-shock simulation)
 au_ru_k = (1-au_s_rho)/(1-0.92)/100;   // ROW EU (R475): DERIVED, the gap law's UIP loading at 1.0 of the discounted (0.92) expected sum of the real rate-gap spread
+au_stc_on = 1;   // ROW ST: the commodity-cycle leg of the exchange-rate gap law inside row UF's branch (0: off, as from row UF to batch MD)
 au_frb_on = 1;   // ROW UF (R478): 1 = FR-BDF's real-spread sum (discounted at 0.92) on this quarter's beliefs (0: row EU's gap law)
 au_frs_on = 1;   // ROW UF (R478): the sum, GAP form (auspac_baseline sets 0 for one no-shock simulation)
 au_em_lk = 0.98;   // ROW UF (R478): CALIBRATED, the integral's LEAK (half-life 34 quarters, inside W3e's bar 0.99288); 1 = the pure integral of rows EM/EU
@@ -2729,7 +2731,7 @@ model;
 	AU_I10Y_GAP =  AU_PV_I+AU_TP_GAP+res_AU_I10Y;
 
 	[blockname='',name='AU_S_GAP']
-	AU_S_GAP =  (1-au_frb_on)*(au_s_rho*AU_S_GAP(-1)+AU_S_GAP(-1)*au_s_mom-au_s_mom*AU_S_GAP_LAG(-1)+au_s_mom*AU_S_BAR(-1)-au_s_mom*AU_S_BAR(-2)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP-au_s_nfa*100*AU_NFA_GDP(-1)+au_s_nfa*100*AU_NFA_BAR(-1)-au_ru_on*100*(AU_RUX-X_AU_RUREF))+au_frb_on*(au_fr_rho*AU_S_GAP(-1)-(1-au_fr_rho)*au_frs_on*(AU_PV_FRB-X_AU_FRBREF))+AU_S_PREM;
+	AU_S_GAP =  (1-au_frb_on)*(au_s_rho*AU_S_GAP(-1)+AU_S_GAP(-1)*au_s_mom-au_s_mom*AU_S_GAP_LAG(-1)+au_s_mom*AU_S_BAR(-1)-au_s_mom*AU_S_BAR(-2)-au_s_uip*100*AU_PV_I_UIP-au_s_tot*(AU_PCOM_L-AU_PCOM_BAR)+au_s_pi*AU_PI_GAP-au_s_pi*AU_PI_US_GAP-au_s_nfa*100*AU_NFA_GDP(-1)+au_s_nfa*100*AU_NFA_BAR(-1)-au_ru_on*100*(AU_RUX-X_AU_RUREF))+au_frb_on*(au_fr_rho*AU_S_GAP(-1)-(1-au_fr_rho)*au_frs_on*(AU_PV_FRB-X_AU_FRBREF)-au_stc_on*au_s_tot*(AU_PCOM_L-AU_PCOM_BAR))+AU_S_PREM;
 
 	[blockname='',name='AU_PV_FRB']
 	AU_PV_FRB =  2.094509348596*AU_BS_G_GAP-0.337781017609*AU_BS_S_GAP/100+1.211789400674*AU_BS_S_GAP_LAG/100+12.967013075982*AU_BS_YHAT_NM-1.289191363060*AU_BS_QM_GAP-0.786599900937*AU_BS_YHAT_NMK_GAP-3.593448582921*AU_BS_YHAT_DW_GAP+6.240296825252*AU_I_GAP+0.012963261464*AU_BS_PI_GAP-94.858752352689*AU_BS_U_GAP/100-115.088559310983*AU_BS_YHAT_US/100-1.820790720503*AU_PI_US_GAP-0.023992028999*(AU_PI_M-au_pi_ss)-0.007332508113*100*AU_DPCOM-(AU_I_US-AU_IBAR_US);

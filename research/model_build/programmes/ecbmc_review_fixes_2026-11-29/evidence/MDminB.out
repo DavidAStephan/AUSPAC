@@ -1,0 +1,29 @@
+DEV MDminB START 12-01 08:28:43 | record d6e35fa9e652 | sync 1s
+DEV_SET au_km_tgap_c: -3.672111189239795 -> -3.86624638811924
+edited joint 97a3ff12894d (1 line(s) changed) | 1s
+R0 CRITICAL-RESPONSE PANEL (screen vs record, R0 only; a REPORT, not a wall):
+  eps_tot_perm   business_investment_pct      record   +2.3496  screen   +2.6383  MOVE
+  eps_tot_perm   policy_rate_ann_pp           record   -0.0097  screen   +0.0178  SIGN, MOVE
+  eps_tot_perm   policy_rate_qtr_pp           record   -0.0024  screen   +0.0045  SIGN, MOVE
+  eps_wdr        business_investment_pct      record   -0.1327  screen   -0.1583  MOVE
+  eps_wdr        consumption_pct              record   +0.0339  screen   +0.0288  MOVE
+  eps_wdr        cpi_inflation_qtr_pp         record   -0.0040  screen   -0.0044  MOVE
+  eps_wdr        gdp_pct                      record   -0.0225  screen   -0.0277  MOVE
+  eps_wdr        govt_consumption_pct         record   -0.0091  screen   -0.0108  MOVE
+  eps_wdr        govt_investment_pct          record   -0.0085  screen   -0.0101  MOVE
+  eps_wdr        i10y_ann_pp                  record   +0.0030  screen   -0.0032  SIGN, MOVE
+  eps_wdr        policy_rate_ann_pp           record   +0.0136  screen   -0.0141  SIGN, MOVE
+  eps_wdr        policy_rate_qtr_pp           record   +0.0034  screen   -0.0035  SIGN, MOVE
+R0 SCREEN DIFF: 5 sign, 0 band (0 in / 0 out), 12 move | 208 cells
+R0 panel: 144s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 85 PASS, 7 FAIL, 8 ABSENT arm-regimes over 4 arms x 3 regimes
+   R0    eps_eff_bar    AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.054546    FAIL HDEP
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.905161    FAIL HDEP
+   R0    eps_pop_bar_B   AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.052309    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.905116    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010589    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.845690  Q(T-40)   -4.800498  Q(T)   -3.812289    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.812289    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011223    FAIL HDEP
+R0 LR: 193s
+DEV MDminB: DONE (193s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_MDminB_20261201_082843.log
