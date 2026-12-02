@@ -1,0 +1,30 @@
+[12-02 21:55:25] LANDING TAIL START | model b7e77fdc54fb | disclosure lines 108
+[12-02 21:56:12] EXAMPLE_commodity_price: C-DISC: report carries all 108 disclosure lines
+[12-02 21:56:52] EXAMPLE_policy_rate: C-DISC: report carries all 108 disclosure lines
+[12-02 22:18:41] EXAMPLE_policy_rate_HY: C-DISC: report carries all 108 disclosure lines
+[12-02 22:25:09] EXAMPLE_policy_rate_MCE: C-DISC: report carries all 108 disclosure lines
+[12-02 22:33:37] EXAMPLE_policy_rate_MCE_partial: C-DISC: report carries all 108 disclosure lines
+[12-02 22:42:04] EXAMPLE_policy_rate_MCE_surprise: C-DISC: report carries all 108 disclosure lines
+[12-02 22:42:38] EXAMPLE_world_demand: C-DISC: report carries all 108 disclosure lines
+[12-02 22:48:20] EXAMPLE_world_demand_MCE: C-DISC: report carries all 108 disclosure lines
+[12-02 22:48:24] CHECK SCN (scenario tool): FAIL (10 finding(s))
+[12-02 22:48:24] ---- sector, input-output and current-account probes
+CHECK SEC: PASS -- adding-up 3.695e-13 $bn; shares sum to one on three paths; every sector scales on a GLOBAL productivity shock (home-only mining +1.2917, a read); mining share +1.035 pp on a permanent terms-of-trade rise; leak farm Q1 oth
+CHECK IOA: PASS -- the market account closes to 7.2e-10 $bn on 7 arms (wall 1e-08); 11 identities the same in R0, MCE, HY; au_ags_cx = the launch-quarter farm export content 0.512049 (rel gap 0.0e+00, wall 1e-06); control fires at 0.008 $bn
+CHECK CA: PASS -- NFA identity: levels 2.8e-14, deviations 3.3e-14 (wall 1e-08), 7 arms, T=200; controls fire (6.67e-03 / 4.48e-02)
+[12-02 22:50:58] ---- guard sweep
+  ! check_auspac_irf: [auspac-irf] Check U FAIL.
+  ! check_frozen_parity: [frozen-parity] Check W FAIL.
+  ! check_disclosure_numbers: CHECK DN: FAIL -- 15 of 27 disclosure pointer(s) disagree with the live class table
+  ! check_known_limitations: CHECK KL (known limitations): FAIL -- auspac/KNOWN_LIMITATIONS.md is STALE: regenerate with make_known_limitations.py
+  ! check_dd_description: CHECK DD-DESC (model description): FAIL -- documentation/AUSPAC_MODEL_DESCRIPTION.md is STALE or incomplete: regenerate
+  ! check_pin_provenance: CHECK PP: FAIL (1 finding(s))
+  ! check_auspac_regime_table: CHECK TT (auspac regime table): FAIL -- AUSPAC REGIME TABLE: STALE -- documentation/rdp/tables/tab_s11_auspac_three_regime.tex differs from a regeneration off the live class table
+  ! check_paper_response_tables: CHECK S10T (paper response tables): FAIL -- STALE: documentation/rdp/sections/S10_fiscal_monetary.tex, documentation/rdp/sections/S11_properties.tex differ(s) from a regeneration off the 
+  ! check_rdp_estimates_table: CHECK RDP-H (R89 estimates table): FAIL (STALE or missing) -- 5 rows
+  ! check_scenario_tool: CHECK SCN (scenario tool): FAIL (10 finding(s))   <- ALLOWED (row TX1 (register §1.-1175; extended at §1.-1212) , until 2026-12-12; S8 on the ten PHASE_* reports only (50 disclosure lines against
+GUARD SWEEP: 35 PASS / 9 non-PASS / 0 empty / 1 allowed (of 45) -- VERDICT FAIL   [2026-12-02 22:51]
+[12-02 22:51:29] LANDING TAIL (examples, probes, sweep) DONE
+[12-02 22:51:29] ---- Tier D null control on the landed record
+[12-02 22:55:50] R0 SCREEN DIFF: 0 sign, 0 band (0 in / 0 out), 0 move | 208 cells|LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 361 PASS, 12 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes|DEV NULL_RDRL1: DONE (261s) -- NOT SCOREABLE: no pilot, no recalibration, R0 only, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_N|
+[12-02 22:55:50] RV TAIL END

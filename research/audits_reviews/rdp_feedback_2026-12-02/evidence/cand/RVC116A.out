@@ -1,0 +1,33 @@
+CAND RVC116A START 12-02 18:04:10 | Now drawing from 'Battery Power' 86% | DEV_SET= DEV_PATCH=/Users/davidstephan/Documents/AUSPAC/research/audits_reviews/rdp_feedback_2026-12-02/patches/cand_116a_onestep_target.py DEV_MCE=1 DEV_REGIMES=R0 DEV_CERTS= DEV_LR_ARMS=eps_pop_bar_B,eps_part_bar,eps_hours_bar,eps_ustar_A,eps_eff_bar,eps_pop_wdr,eps_eff_wdr,eps_c,eps_i,eps_g,eps_s,eps_pibar_au,eps_ustar_B,eps_tp,eps_pQ_nm,eps_pibar_perm,eps_wdr_perm,eps_tot_perm DEV_SKIP_LR=0
+DEV RVC116A START 12-02 18:04:11 | record 547db798bba7 | sync 1s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0_all.csv
+---- variant 1: <DEV_PATCH only>
+PATCH cand_116a_onestep_target: 1 anchor replaced (AU_HH_TARGET reads the belief one-step projection of inflation)
+edited joint 628234597c31 (1 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  no cell changed sign, moved by more than 10 %, or shifted its peak by more than 4 quarters
+DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 1 panel: 85s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 358 PASS, 15 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.909885    FAIL HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   +1.083779  Q(T-40)   +1.183979  Q(T)   +0.870769    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.870769    FAIL MOVING HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.909292    FAIL
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.101857    FAIL HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              Q(T/2)   +2.353300  Q(T-40)   +1.624634  Q(T)   +1.241355    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +1.241355    FAIL MOVING HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.909250    FAIL
+   R0    eps_pibar_au   AU_NFA_GDP              Q(T/2)   -3.468109  Q(T-40)   -2.625464  Q(T)   -2.207803    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.207803    FAIL MOVING HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.909692    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010583    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.814874  Q(T-40)   -4.799218  Q(T)   -3.813027    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.813027    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011221    FAIL HDEP
+   R0    eps_tp         AU_NFA_GDP              Q(T/2)   +1.077676  Q(T-40)   +0.851856  Q(T)   +0.742867    FAIL MOVING HDEP
+   R0    eps_tp         AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.742867    FAIL MOVING HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.958847    FAIL
+R0 LR: 190s
+DEV RVC116A: DONE (190s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVC116A_20261202_180411.log
+LR report copied: run stamp: 2026-12-02 18:05:39 | consumption_joint.mod 628234597c31 | T=200, half-horizon 
+CAND RVC116A END 12-02 18:07:20

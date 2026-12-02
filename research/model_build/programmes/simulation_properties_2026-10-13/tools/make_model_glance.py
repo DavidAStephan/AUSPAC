@@ -73,7 +73,8 @@ def params_in(text):
 
 CLS = {'ESTIMATED-AU': ('est', 'estimated (AU data)'), 'PORTED': ('port', 'ported'), 'PORTED-BY-VALUE (unverified)': ('port', 'ported (by value)'),
        'CALIBRATED': ('cal', 'calibrated'), 'LAUNCH/NORMALISATION': ('launch', 'launch constant'), 'MINTED': ('mint', 'minted'),
-       'TYPED/SWITCH': ('switch', 'switch / 0 or 1'), 'UNCLASSIFIED': ('uncl', 'unclassified')}
+       'TYPED/SWITCH': ('switch', 'switch / 0 or 1'), 'UNCLASSIFIED': ('uncl', 'unclassified'),
+       'RESTRICTION': ('cal', 'theory restriction'), 'DERIVED-FROM-ESTIMATE': ('est', 'derived from an estimate')}   # RDP review D20 (register 1.-1236): the classifier's two new classes
 def chip(c):
     k, lab = CLS.get(c, ('uncl', c.lower())); return '<span class="chip %s">%s</span>' % (k, html.escape(lab))
 

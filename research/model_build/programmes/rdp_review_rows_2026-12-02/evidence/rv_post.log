@@ -1,0 +1,40 @@
+RV17 applied to auspac/probes/class_table_probe.m
+RV19 applied
+   efficiency, LR3 temporary shocks leave no level trace, LR4 permanent target shift. KILL on a NEW failure.
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+   no cell beyond 2x the nearer band edge AND implausible (KILL, clause 6 as narrowed by R58); every OUTSIDE has
+   a CAUSE. ⛔ NEVER a per-leg wall: CLAUDE.md's 2026-08-18 ruling stands per leg. Production is a COMPARATOR (R88).
+  R0   INSIDE  22 /  38 banded scored ( 57.9 %)   [0 cell(s) not scorable]
+  MCE  INSIDE  19 /  38 banded scored ( 50.0 %)   [0 cell(s) not scorable]
+  HY   INSIDE  21 /  38 banded scored ( 55.3 %)   [0 cell(s) not scorable]
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+   (KILL: clause 3', which REPLACES the production sign-flip kill). SPLIT/NA: reported.
+     ~ R0   eps_tot_perm/policy_rate_ann_pp: class AGREE+, auspac -0.1463 @Q20  (was +0.0014 @Q200)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.1463| < 100 % of the nearer band edge
+     ~ R0   eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0138 @Q160  (was +0.0151 @Q11)  [band]  ⚖ R59 IMMATERIAL, NOT A KILL: |-0.0138| < 100 % of the nearer band edge
+     ~ MCE  eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0230 @Q160  (was +0.0219 @Q9)  [band]  ⚖ R50 LOBE-CROSSING, NOT A KILL: |0.0219| vs |-0.0230| within KNIFE 0.95 (ratio 0.9522) and the argmax moved Q9 -> Q1
+     ~ HY   eps_wdr/policy_rate_ann_pp: class AGREE+, auspac -0.0146 @Q160  (was +0.0144 @Q10)  [band]  ⚖ R50 LOBE-CROSSING, NOT A KILL: |0.0144| vs |-0.0146| within KNIFE 0.95 (ratio 0.9863) and the argmax moved Q10 -> 
+     ✅ REGAINED: HY   eps_eff_bar/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: HY   eps_tot_perm/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: MCE  eps_eff_bar/policy_rate_ann_pp now agrees with the class
+     ✅ REGAINED: R0   eps_eff_bar/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: R0   eps_tot_perm/cpi_inflation_yy_pp now agrees with the class
+     ✅ REGAINED: R0   eps_wdr/gdp_pct now agrees with the class
+  D3: PASS (every disagreement is ratcheted; 20 standing, 6 regained)
+   ⛔⛔ THE ORDERING CLAUSE IS A DISCLOSURE, NOT A KILL, AND THE GROUND IS MEASURED:
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+THREE-REGIME SCOREBOARD: NO KILL. OPEN: D0 OPEN; D2 INSIDE fell -3 in MCE; D2 INSIDE fell -1 in HY
+  SIGN   eps_wdr        gdp_pct                        R0    -0.0275 ->   +0.0397  (+0.0672)
+  MOVE   eps_tot_perm   exports_pct                    R0    +0.8582 ->   +1.1153  (+0.2571)
+  MOVE   eps_tot_perm   policy_rate_ann_pp             R0    -0.0169 ->   -0.1463  (-0.1294)
+  MOVE   eps_tot_perm   policy_rate_qtr_pp             R0    -0.0042 ->   -0.0366  (-0.0324)
+  MOVE   eps_wdr        govt_investment_pct            R0    -0.0069 ->   -0.0186  (-0.0117)
+CLASS DIFF3: 1 sign, 4 move, 0 lost, 0 gained | 624 cells compared
+[12-02 23:35:58] P1 DONE
+[12-02 23:46:28] MCE null on RDRL1: DEV PANEL DIFF: 0 sign, 0 move, 0 peak-quarter, 0 one-sided | 403 cells (MCE+R0)|DEV NULLM_RDRL1: DONE (630s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no |
+D12 workspace edits applied
+[12-02 23:47:15] D12 STOP: the workspace pilot ABORTED: PILOT: ABORTED
+Error using assert
+prices ROW AU2.B1: au_pq_rer = 0.0006524663, want theta_rer x au_ecm_pac_pq /
+b0_pQ = 0.0013 (0.0067 x 0.05 / 0.2577)

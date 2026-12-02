@@ -44,6 +44,9 @@ for item in kv.split(','):
     print(f'DEV_SET {n}: {hits[0][1].strip()} -> {v}'); t = rx.sub(lambda m: m.group(1) + v + m.group(3), t)
 open(p, 'w').write(t)
 PY
+    # ⚠ (2026-12-02, RDP review D22) `|| return 1` above tests tee, not python: a failed DEV_SET assertion (a misspelled name) ran the NULL
+    # silently and reported 0 cells moved (RVCG1R / RVCG2R). Test python's own status, as the DEV_PATCH branch does.
+    [ ${pipestatus[1]} -eq 0 ] || { echo "DEV_SET FAILED (see the assertion above)" | tee -a $OUT; return 1; }
   fi
   if [ -n "${DEV_PATCH:-}" ] && [ "${2:-}" != record ]; then python3 "$DEV_PATCH" "$J" 2>&1 | tee -a $OUT; [ ${pipestatus[1]} -eq 0 ] || return 1; fi
   if [ "${2:-}" = record ] && ! cmp -s $LIVE/auspac/model/consumption_joint.mod $J; then say "DEV ${L}: STOP -- the record panel's joint is not the live joint"; return 1; fi

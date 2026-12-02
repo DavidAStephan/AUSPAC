@@ -1,0 +1,63 @@
+DEV RVT4 START 12-02 19:53:39 | record 547db798bba7 | sync 0s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0MCE_all.csv
+---- variant 1: au_theta_feer=0.674773791065510,au_feer_qm=0.2881
+DEV_SET au_theta_feer: 0.5894640047284505 -> 0.674773791065510
+DEV_SET au_feer_qm: 0.186 -> 0.2881
+edited joint 76f2b43b4696 (2 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_eff_bar      business_investment_pct      record   +1.3053 @Q34  variant   +1.2680 @Q19  Q
+  MCE  eps_eff_bar      i10y_ann_pp                  record   +0.0418 @Q13  variant   +0.0517 @Q14  MOVE
+  MCE  eps_eff_bar      real_exchange_rate_pct       record   +0.5418 @Q80  variant   +0.5995 @Q80  MOVE
+  MCE  eps_pop_bar/B    i10y_ann_pp                  record   +0.0225 @Q13  variant   +0.0326 @Q14  MOVE
+  MCE  eps_pop_bar/B    real_exchange_rate_pct       record   +0.5538 @Q80  variant   +0.6118 @Q72  MOVE, Q
+  MCE  eps_ustar/A      i10y_ann_pp                  record   +0.0329 @Q14  variant   +0.0431 @Q15  MOVE
+  MCE  eps_wdr          business_investment_pct      record   -0.0935 @Q33  variant   +0.0747 @Q80  SIGN, MOVE, Q
+  MCE  eps_wdr          consumption_pct              record   +0.0398 @Q80  variant   +0.0546 @Q80  MOVE
+  MCE  eps_wdr          cpi_inflation_qtr_pp         record   +0.0053 @Q5   variant   -0.0062 @Q17  SIGN, MOVE, Q
+  MCE  eps_wdr          cpi_inflation_yy_pp          record   +0.0192 @Q7   variant   -0.0243 @Q19  SIGN, MOVE, Q
+  MCE  eps_wdr          govt_consumption_pct         record   -0.0092 @Q71  variant   -0.0046 @Q57  Q
+  MCE  eps_wdr          govt_investment_pct          record   -0.0110 @Q56  variant   -0.0060 @Q45  Q
+  MCE  eps_wdr          i10y_ann_pp                  record   -0.0199 @Q76  variant   -0.0342 @Q74  MOVE
+  MCE  eps_wdr          imports_pct                  record   +0.3086 @Q80  variant   +0.3449 @Q41  MOVE, Q
+  MCE  eps_wdr          policy_rate_ann_pp           record   -0.0200 @Q80  variant   -0.0345 @Q80  MOVE
+  MCE  eps_wdr          real_exchange_rate_pct       record   -0.5653 @Q42  variant   -0.6309 @Q40  MOVE
+  R0   eps_eff_bar      govt_investment_pct          record   +1.0102 @Q130 variant   +1.0096 @Q125 Q
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.5870 @Q92  variant   +0.6593 @Q93  MOVE
+  R0   eps_wdr          cpi_inflation_yy_pp          record   -0.0159 @Q21  variant   -0.0221 @Q20  MOVE
+  R0   eps_wdr          dwelling_investment_pct      record   -0.0209 @Q14  variant   +0.0248 @Q34  SIGN, MOVE, Q
+  R0   eps_wdr          gdp_pct                      record   +0.0390 @Q4   variant   -0.0457 @Q86  SIGN, MOVE, Q
+  R0   eps_wdr          policy_rate_ann_pp           record   +0.0135 @Q10  variant   -0.0198 @Q158 SIGN, MOVE, Q
+  R0   eps_wdr          policy_rate_qtr_pp           record   +0.0034 @Q10  variant   -0.0050 @Q158 MOVE, Q
+  R0   eps_wdr          real_exchange_rate_pct       record   -0.5729 @Q88  variant   -0.6453 @Q90  MOVE
+DEV PANEL DIFF: 6 sign, 20 move, 13 peak-quarter, 0 one-sided | 403 cells (MCE+R0)
+variant 1 panel: 333s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 349 PASS, 24 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.886003    FAIL HDEP
+   R0    eps_eff_bar    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.067920    FAIL HDEP
+   R0    eps_eff_bar    real_wage               req  +1.000000  tol 0.050000   Q(T)   +0.939769    FAIL HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   +1.069534  Q(T-40)   +1.173193  Q(T)   +0.862742    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.862742    FAIL MOVING HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.885412    FAIL HDEP
+   R0    eps_hours_bar   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.070800    FAIL HDEP
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.102335    FAIL HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              Q(T/2)   +2.350929  Q(T-40)   +1.623160  Q(T)   +1.240307    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +1.240307    FAIL MOVING HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.885369    FAIL HDEP
+   R0    eps_part_bar   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.070873    FAIL HDEP
+   R0    eps_part_bar   real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.063470    FAIL
+   R0    eps_pibar_au   AU_NFA_GDP              Q(T/2)   -3.469126  Q(T-40)   -2.628616  Q(T)   -2.210985    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.210985    FAIL MOVING HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.885811    FAIL HDEP
+   R0    eps_pop_bar_B   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.070399    FAIL HDEP
+   R0    eps_pop_bar_B   real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.062906    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010583    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.818486  Q(T-40)   -4.802437  Q(T)   -3.815842    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.815842    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011208    FAIL HDEP
+   R0    eps_tp         AU_NFA_GDP              Q(T/2)   +1.078703  Q(T-40)   +0.853513  Q(T)   +0.744379    FAIL MOVING HDEP
+   R0    eps_tp         AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.744379    FAIL MOVING HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.934239    FAIL
+   R0    eps_ustar_A    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.055555    FAIL
+   R0    eps_ustar_A    real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.052190    FAIL
+R0 LR: 441s
+DEV RVT4: DONE (441s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVT4_20261202_195339.log

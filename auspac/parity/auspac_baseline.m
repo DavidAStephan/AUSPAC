@@ -945,6 +945,12 @@ if opts.trend
                 'RULES OUT. The constants are set at BUILD time by the block builders, so re-run ' ...
                 'the pilot rather than patching M_.params here: a runtime mutation is wiped by ' ...
                 'the next dynare() call.'], r69par, r69proj);
+        % ROW RV202 (RDP review 2026-12-02, comment 202; register 1.-1236): au_g_g, the public-capital chain's trend growth, is the same rate by value only;
+        % assert it, so a change to one constant that leaves the other stops here instead of opening kappa*(g_g - g_qn) in non-market potential growth.
+        r69gg = M_.params(strcmp(M_.param_names, 'au_g_g'));
+        if ~isempty(r69gg)
+            assert(abs(r69gg - r69proj) < 1e-10, 'auspac_baseline (R69, RV202): the COMPILED au_g_g is %.9f %%/q but the projection extends the trends at %.9f %%/q; re-run the pilot', r69gg, r69proj);
+        end
     end
     if strcmp(wdrded, 'bgp')
         % The de-drift RATE series (see the wdr_dedrift_mode block above). A RATE, not a

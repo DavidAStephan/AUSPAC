@@ -608,8 +608,9 @@ fprintf(fid, '  %-24s = %+.10f   (unit elasticity on AU_ELS_L — production wri
 fprintf(fid, '                              ib_m_hat at EXACTLY 1, au_pac.mod:2389; §1.-77. It reached the joint\n');
 fprintf(fid, '                              model with no tag until Check V (§1.-102) — a SILENT PORT for 12 sessions)\n');
 fprintf(fid, '  au_pcom_drift REMOVED — AU_PCOM_L is a DRIFTLESS RW (§1.-82, production''s\n');
-fprintf(fid, '  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate was +0.010012/q and\n');
-fprintf(fid, '  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price cannot grow\n');
+fprintf(fid, '  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate +0.010012/q was on the\n');
+fprintf(fid, '  NOMINAL A$ series [superseded: SIGNIFICANT]; on the real US$ series the drift is +0.00333/q, t 0.59\n');
+fprintf(fid, '  (RDP review E6, comment 221a, register 1.-1236). A THEORY TARGET either way (a relative price cannot grow\n');
 fprintf(fid, '  without bound on a BGP; the history rides res_AU_PCOM as permanent shocks to\n');
 fprintf(fid, '  a driftless trend). Full argument beside the equation in mining.mod. It was\n');
 fprintf(fid, '  100%% of the mining target''s +0.9961%%/q projection drift (§1.-81).\n');

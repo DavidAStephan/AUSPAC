@@ -1,0 +1,16 @@
+# uf_belief_rows_pin.txt -- ROW RV104 (RDP review 2026-12-02, comment 104; register 1.-1236). The belief-VAR laws the twelve typed AU_PV_FRB loadings in
+# apply_review_rows.m (table uf_t) were minted on (research/model_build/programmes/exchange_rate_closure_2026-11-24/tools/gen_uf_pv.m, discount 0.92).
+# apply_review_rows ASSERTS the joint carries exactly these lines; if a belief law changes, RE-MINT the loadings with gen_uf_pv.m and re-cut this pin.
+# Written from joint 547db798bba7.
+# PIN-CLASS: ADJUDICATED
+# PIN-CLASS-WHY: verbatim belief laws the AU_PV_FRB loadings were minted on; a hand record, re-cut only with a re-mint (gen_uf_pv.m); no run writes it
+AU_BS_G_GAP =  AU_BS_G_GAP(-1)*0.7399+res_bs_g_gap;
+AU_BS_S_GAP =  0.775*AU_BS_S_GAP(-1)+res_bs_s_gap;
+AU_BS_S_GAP_LAG =  AU_BS_S_GAP(-1)+res_bs_s_gap_lag;
+AU_BS_YHAT_NM =  0.6769*AU_BS_YHAT_NM(-1)-0.0042*(AU_BS_I_GAP(-1)-AU_BS_PI_GAP(-1))+0.0033*AU_BS_YHAT_US(-1)/100+0.0284*AU_BS_G_GAP(-1)+res_bs_yhat_nm;
+AU_BS_QM_GAP =  0.6301*AU_BS_QM_GAP(-1)+AU_BS_YHAT_US(-1)/100*0.0467+res_bs_qm_gap;
+AU_BS_YHAT_NMK_GAP =  0.2134*AU_BS_YHAT_NMK_GAP(-1)+AU_BS_YHAT_US(-1)/100*0.08+AU_BS_YHAT_NM(-1)*0.12+res_bs_yhat_nmk_gap;
+AU_BS_YHAT_DW_GAP =  0.945*AU_BS_YHAT_DW_GAP(-1)+res_bs_yhat_dw_gap;
+AU_BS_PI_GAP =  AU_BS_PI_GAP(-1)*0.2578+5.1182*(AU_BS_QM_GAP(-1)*0.118+AU_BS_YHAT_NM(-1)*0.6042999999999999+AU_BS_YHAT_NMK_GAP(-1)*0.1849+AU_BS_YHAT_DW_GAP(-1)*0.0928)+(AU_PI_M(-1)-AU_PIBAR(-1))*0.0193+100*AU_DPCOM(-1)*0.0048+res_bs_pi_gap;
+AU_BS_U_GAP =  0.8261*AU_BS_U_GAP(-1)+(-11.43)*(AU_BS_QM_GAP*0.006637+AU_BS_YHAT_NM*0.885216+AU_BS_YHAT_NMK_GAP*0.108147)+res_bs_u_gap;
+AU_BS_YHAT_US =  AU_BS_YHAT_US(-1)*0.8954+res_bs_yhat_us;

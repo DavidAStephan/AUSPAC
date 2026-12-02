@@ -1,0 +1,56 @@
+CAND RVC47R START 12-02 18:16:22 | Now drawing from 'Battery Power' 83% | DEV_SET=au_kd_on=0 DEV_PATCH= DEV_MCE=1 DEV_REGIMES=R0 DEV_CERTS= DEV_LR_ARMS=eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_tot_perm,eps_c DEV_SKIP_LR=0
+DEV RVC47R START 12-02 18:16:23 | record 547db798bba7 | sync 1s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0_all.csv
+---- variant 1: au_kd_on=0
+DEV_SET au_kd_on: 1 -> 0
+edited joint 720f293446ba (1 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_eff_bar      consumption_pct              record   +0.9776 @Q54  variant   +1.0849 @Q52  MOVE
+  R0   eps_eff_bar      cpi_inflation_qtr_pp         record   -0.0605 @Q2   variant   -0.0669 @Q3   MOVE
+  R0   eps_eff_bar      cpi_inflation_yy_pp          record   -0.1818 @Q5   variant   -0.2354 @Q5   MOVE
+  R0   eps_eff_bar      gdp_pct                      record   +1.0324 @Q91  variant   +1.0437 @Q70  Q
+  R0   eps_eff_bar      govt_investment_pct          record   +1.0102 @Q130 variant   +1.0075 @Q160 Q
+  R0   eps_eff_bar      imports_pct                  record   +0.7781 @Q36  variant   +0.8558 @Q41  Q
+  R0   eps_eff_bar      policy_rate_ann_pp           record   -0.1388 @Q7   variant   -0.1604 @Q7   MOVE
+  R0   eps_eff_bar      policy_rate_qtr_pp           record   -0.0347 @Q7   variant   -0.0401 @Q7   MOVE
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.5870 @Q92  variant   +0.6026 @Q13  Q
+  R0   eps_pibar_au     consumption_pct              record   +0.2699 @Q43  variant   +0.2222 @Q37  MOVE, Q
+  R0   eps_pop_bar/B    consumption_pct              record   +0.9731 @Q134 variant   +0.9998 @Q62  Q
+  R0   eps_pop_bar/B    cpi_inflation_qtr_pp         record   -0.0695 @Q3   variant   -0.0858 @Q4   MOVE
+  R0   eps_pop_bar/B    cpi_inflation_yy_pp          record   -0.2502 @Q5   variant   -0.3033 @Q5   MOVE
+  R0   eps_pop_bar/B    gdp_pct                      record   +1.0405 @Q91  variant   +1.0444 @Q76  Q
+  R0   eps_pop_bar/B    govt_consumption_pct         record   +1.0133 @Q137 variant   +1.0097 @Q160 Q
+  R0   eps_pop_bar/B    imports_pct                  record   +0.7050 @Q27  variant   +0.7645 @Q32  Q
+  R0   eps_s            govt_consumption_pct         record   +0.0250 @Q87  variant   -0.0244 @Q20  SIGN, MOVE, Q
+  R0   eps_tot_perm     consumption_pct              record   +1.0147 @Q117 variant   +0.7689 @Q110 MOVE, Q
+  R0   eps_tot_perm     gdp_pct                      record   +0.5135 @Q90  variant   +0.4469 @Q86  MOVE
+  R0   eps_tot_perm     govt_consumption_pct         record   +0.3453 @Q110 variant   +0.3468 @Q120 Q
+  R0   eps_tot_perm     imports_pct                  record   +2.5592 @Q117 variant   +2.3779 @Q96  Q
+  R0   eps_tot_perm     real_exchange_rate_pct       record   -4.0112 @Q126 variant   -3.9550 @Q102 Q
+  R0   eps_ustar/A      consumption_pct              record   +1.0172 @Q129 variant   +1.0550 @Q60  Q
+  R0   eps_ustar/A      cpi_inflation_qtr_pp         record   -0.0827 @Q3   variant   -0.1018 @Q4   MOVE
+  R0   eps_ustar/A      cpi_inflation_yy_pp          record   -0.3043 @Q5   variant   -0.3600 @Q5   MOVE
+  R0   eps_ustar/A      gdp_pct                      record   +1.0767 @Q89  variant   +1.0824 @Q74  Q
+  R0   eps_ustar/A      govt_consumption_pct         record   +1.0481 @Q135 variant   +1.0437 @Q154 Q
+  R0   eps_ustar/B      cpi_inflation_qtr_pp         record   -0.0797 @Q3   variant   -0.0960 @Q4   MOVE
+  R0   eps_ustar/B      cpi_inflation_yy_pp          record   -0.2875 @Q5   variant   -0.3418 @Q5   MOVE
+  R0   eps_wdr          consumption_pct              record   +0.0294 @Q160 variant   +0.0392 @Q160 MOVE
+  R0   eps_wdr          imports_pct                  record   +0.2949 @Q160 variant   +0.3028 @Q141 Q
+  R0   eps_wdr          real_exchange_rate_pct       record   -0.5729 @Q88  variant   -0.5755 @Q117 Q
+DEV PANEL DIFF: 1 sign, 16 move, 19 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 1 panel: 86s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 106 PASS, 9 FAIL, 12 ABSENT arm-regimes over 6 arms x 3 regimes
+   R0    eps_eff_bar    AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.053162    FAIL HDEP
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.909151    FAIL HDEP
+   R0    eps_pop_bar_B   AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.050444    FAIL
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.911345    FAIL HDEP
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.014859    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.013501    FAIL
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.822810  Q(T-40)   -4.614742  Q(T)   -3.589370    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.589370    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.014600    FAIL HDEP
+   R0    eps_s          real_wage               req  +0.000000  tol 0.010000   Q(T)   +0.014600    FAIL HDEP
+R0 LR: 142s
+DEV RVC47R: DONE (142s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVC47R_20261202_181623.log
+LR report copied: run stamp: 2026-12-02 18:17:52 | consumption_joint.mod 720f293446ba | T=200, half-horizon 
+CAND RVC47R END 12-02 18:18:44

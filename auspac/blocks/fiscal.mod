@@ -753,22 +753,24 @@ model;
   // ⚠ yf_G's only driver is AU_I_G_GAP; yf_N reduces to -AU_TAU_N_GAP because w_N_ss = 0,
   // and AU_TAU_N_GAP is itself identically zero ([S6]) — so AU_YF_N is a THIRD asserted
   // zero. Written in production's form, asserted in fiscal.m.
+  // ROW RV15 (RDP review 2026-12-02, comment 41, D15): the percent rate gaps AU_I_*_GAP carry a VISIBLE /100 into these fraction-of-GDP flows, as AU_B_F/H/N
+  // already do [superseded: no /100, a 100x unit seam in four reporting-only series]. No dynamic equation reads them (R367), so no response moves.
   // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_F is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_F']
-  AU_YF_F = AU_I_F_GAP*au_w_F_ss - AU_TAU_F_GAP;
+  AU_YF_F = AU_I_F_GAP/100*au_w_F_ss - AU_TAU_F_GAP;
 
   // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_G is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_G']
-  AU_YF_G = AU_I_G_GAP*au_w_G_ss;
+  AU_YF_G = AU_I_G_GAP/100*au_w_G_ss;
 
   // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_H is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_H']
-  AU_YF_H = AU_I_H_GAP*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss))
+  AU_YF_H = AU_I_H_GAP/100*(-(au_w_F_ss + au_w_G_ss + au_w_N_ss))
           + AU_TAU_F_GAP + AU_TAU_N_GAP + AU_TAU_G_GAP;
 
   // ⚠ R367 (register §1.-1059): REPORTING-ONLY -- AU_YF_N is read by no dynamic equation of the joint model (the financial-account layer, kept for a later programme).
   [name='AU_YF_N']
-  AU_YF_N = AU_I_N_GAP*au_w_N_ss - AU_TAU_N_GAP;
+  AU_YF_N = AU_I_N_GAP/100*au_w_N_ss - AU_TAU_N_GAP;
 
 
   // ======================================================================

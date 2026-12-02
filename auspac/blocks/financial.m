@@ -765,7 +765,9 @@ dbase.AU_FEER_L = dseries(n42_fz, dbase.dates(1), 'AU_FEER_L');
 assert(max(abs(n42_wdd(n42_ok))) < 1, 'financial ROW N4.2: AU_WDR_DD max|.| = %.3f -- expected a FRACTION log level (< 1); the 100* bridge would be a 100x error', max(abs(n42_wdd(n42_ok))));
 fprintf('financial ROW N4.2 (FEER): theta_feer = %.6f = w_x*x_wdr_eff/(w_x*gamma_x - w_m*(g_m_ne_w*(1-beta0_pm) + g_m_e_w*beta0_pm_e)) = %.4f*%.6f/%.6f; leg identically zero on history (reference = fundamental); AU_WDR_DD at launch %.6f\n', ...
         n42_theta, pprod('w_x'), n42_parts.x_wdr_eff, n42_parts.den, n42_wdd(find(n42_ok, 1, 'last')));
-dbase.AU_S_BAR = dseries(-port_sb.au_theta_rer_com * 100 * (sb_pcb - sb_norm), ...
+% ROW RV2 (RDP review 2026-12-02, D2; register 1.-1236): the two-part law's history (sbar_two_part.m, the one copy). [superseded: the immediate part alone,
+% -port_sb.au_theta_rer_com * 100 * (sb_pcb - sb_norm)]. SB-N1 / SB-N2 below test the NORM on the immediate part, as before.
+dbase.AU_S_BAR = dseries(sbar_two_part(sb_pcb, sb_norm, port_sb.au_theta_rer_com), ...
                          dbase.dates(1), 'AU_S_BAR');
 % ⭐ LADDER ROW 2.4b CONTROL C2b: AU_S_BAR was ALREADY built at PILOT 4b by financial_anchors.m (prices reads it at
 % 7c, before this block). The construction above is kept verbatim and must reproduce it to 1e-12 with the same
@@ -1669,7 +1671,7 @@ for k33 = 1:numel(r33_names)
     hitsB = sum(cellfun(@(p) contains(nmA, p) && ~strcmp(p, nmA), M_.param_names));
     fprintf(fid, '  C16: %-10s resolves forward to %d name(s) (itself); %d OTHER name(s) are its substring\n', nmA, hitsA, hitsB);
 end
-fprintf(fid, '\nestimated (dyn_ols):\n');
+fprintf(fid, '\nthe dyn_ols fit''s coefficients, SUPERSEDED by the imposed values below (RDP review comment 256, register 1.-1236: they are CALIBRATED, au_rkb_i10y = 1 - au_rkb_ar_L1) [superseded label: ''estimated (dyn_ols)'']:\n');
 for nm = {'au_rkb_i10y','au_rkb_ar_L1'}
     fprintf(fid, '  %-24s = %+.10f\n', nm{1}, pval(nm{1}));
 end

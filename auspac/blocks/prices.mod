@@ -830,7 +830,7 @@ au_xd_lvl     = 0;        // ROW XP (register §1.-1169): SET by prices.m (100 l
 //   bridge is /w_qn_nm then /100 — bit for bit a_pQ_y_w's. ⚠ b2_pQ is wrong-signed and
 //   insignificant in production (au_pac.mod:3920 says so); FULL FIDELITY FIRST ports the
 //   live value anyway, and re-estimation is the later phase.
-au_pq_ygap_sr = 0.154374;  // placeholder; ROW DH4.3 (register 1.-673): = 0.09/w_qn_nm (FR-BDF beta2, CALIBRATED), derived in prices.m
+au_pq_ygap_sr = 0.09;  // placeholder; ROW RV1 (RDP review D1, register 1.-1236): FR-BDF beta2 0.09 on the market gap's CONTRIBUTION, CALIBRATED, set in prices.m [superseded: 0.154374 = 0.09/w_qn_nm, row DH4.3]
 au_pq_rer     = 0.0013;     // placeholder; = theta_rer x au_ecm_pac_pq / b0_pQ, SET in prices.m (ROW AU2.B1, 2026-11-15; prices.m asserts it within 1e-3 relative of the port value). [superseded 2026-11-15, row AU2.B1] = theta_rer 0.0067, 1:1 (ladder row 2.1)
 //   au_pq_uck_sr = gamma_uck_nm/100. dln_uc_k and diff(AU_RKB_GAP) are both changes in a
 //   real rate in %/q, so the only bridge is percent -> fraction.

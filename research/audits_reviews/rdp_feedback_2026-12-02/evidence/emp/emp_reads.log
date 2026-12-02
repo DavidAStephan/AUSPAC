@@ -1,0 +1,115 @@
+
+	Home License -- for personal use only.  Not for government,
+	academic, research, commercial, or other organizational use.
+
+CHECKCODE 0 other messages
+emp_reads   run 02-Dec-2026 18:39:01
+model_facts --stamp (status 0): <!-- model-sha1: 547db798bba715a568f42edc3f393555f5fa09b0 | repo-head: 39a2efe | flags:  | written: 2026-12-02 -->
+dbase_updated.mat mtime 01-Dec-2026 19:25:52, 1993Q1..2026Q2 (134 quarters), 647 series
+
+=== CRITICAL VALUES (Monte Carlo, 20000 draws, the tests exactly as run here; 5 % / 10 %) ===
+  c       T 126 ADF(4): 5 % -2.85   10 % -2.56
+  c       T 118 ADF(4): 5 % -2.85   10 % -2.57
+  c       T 126 ADF(1): 5 % -2.86   10 % -2.57
+  c       T 100 ADF(4): 5 % -2.85   10 % -2.54
+  c       T 100 ADF(1): 5 % -2.88   10 % -2.58
+  c       T 134 ADF(1): 5 % -2.87   10 % -2.58
+  eg_ct1  T 126 ADF(4): 5 % -3.68   10 % -3.39
+  eg_ct1  T 118 ADF(4): 5 % -3.68   10 % -3.38
+  eg_ct1  T 100 ADF(4): 5 % -3.66   10 % -3.36
+  eg_c1   T 118 ADF(4): 5 % -3.26   10 % -2.96
+  ct      T 126 ADF(1): 5 % -3.43   10 % -3.13
+  ct      T 126 ADF(4): 5 % -3.40   10 % -3.10
+  (c = ADF with a constant on a series with no estimated slope; eg_ct1 = Engle-Granger, one estimated stochastic slope, constant and trend in the
+   levels regression, ADF with a constant on its residual; eg_c1 = the same without the trend)
+
+=== E1 (comment 175): THE NON-RESOURCE EXPORT TARGET, the block's levels regression (exports.m:102-108) ===
+  block range 1995Q1..2026Q2 (126 q); au_xnr_wdr 1.000000; shipped au_xnr_gamma 0.535739, au_xnr_tau -0.441308, au_exp_tar_const 3.245915
+  block (8 dummies 2020-21)  gamma +0.5357 (NW8 t 5.82) trend -0.4413 (t -6.80) | resid sd 0.0943 AR1 0.892
+    ADF all q: (4) -3.41 (1) -2.91 (n 121) | rows in 2020-21 dropped (WP1 mask): (4) -5.81 (n 113) | 2020-21 LEVELS missing (no row reads them): (4) -4.46 (n 108) (1) -5.10 (n 114) (AIC p=1) -5.10
+    SELF-CHECK: gamma 0.5357392081 vs shipped 0.5357392081 (diff 0.0e+00); tau diff 5.6e-17
+  no dummies                 gamma +0.4580 (NW8 t 4.01) trend -0.5057 (t -5.88) | resid sd 0.0925 AR1 0.890
+    ADF all q: (4) -3.68 (1) -3.05 (n 121) | rows in 2020-21 dropped (WP1 mask): (4) -5.43 (n 113) | 2020-21 LEVELS missing (no row reads them): (4) -3.90 (n 108) (1) -4.53 (n 114) (AIC p=1) -4.53
+  to 2019Q4                  gamma +0.6179 (NW8 t 11.38) trend -0.3747 (t -6.88) | resid sd 0.0609 AR1 0.769
+    ADF all q: (4) -3.21 (1) -3.89 (n 95) | rows in 2020-21 dropped (WP1 mask): (4) -3.21 (n 95) | 2020-21 LEVELS missing (no row reads them): (4) -3.21 (n 95) (1) -3.89 (n 98) (AIC p=1) -3.89
+  the dbase gap AU_X_NR_GAP (= AU_X_NR_O - log AU_X_NR): sd 0.0943, ADF(4) all q -3.41 (n 121), 2020-21 levels missing -4.46 (n 108)
+  5 % critical (eg_ct1, ADF(4)): T 126 -3.68, T 118 -3.68, T 100 -3.66
+
+=== E2 (comments 206, 254): THE IMPORT TARGET GAP AND THE IMPORT ECM (imports.m:207-213) ===
+  block range 1995Q1..2026Q2 (126 q); au_g_m/100 0.005537; shipped au_ecm_pac_m 0.151506, au_m_pac_L1 0.145484
+  gap AU_M_O - log AU_M, block range           : sd 0.0521 AR1 0.895 mean +0.0000 | ADF(1) -2.52 (n 123) ADF(4) -2.27 (n 120) ADF(AIC p=1) -2.52
+  gap AU_M_O - log AU_M, 2020-21 rows dropped  : sd 0.0525 AR1 0.906 mean -0.0025 | ADF(1) -2.23 (n 115) ADF(4) -1.87 (n 112) ADF(AIC p=4) -1.87
+  gap AU_M_O - log AU_M, 2020-21 levels missing: sd 0.0525 AR1 0.906 mean -0.0025 | ADF(1) -2.23 (n 113) ADF(4) -1.86 (n 107) ADF(AIC p=0) -2.08
+  gap AU_M_O - log AU_M, to 2019Q4             : sd 0.0396 AR1 0.827 mean +0.0133 | ADF(1) -3.34 (n 97) ADF(4) -2.93 (n 94) ADF(AIC p=1) -3.34
+  gap with a TREND in the ADF (the target's share trend left free), block range           : ADF-ct(1) -3.43 ADF-ct(4) -3.02
+  gap with a TREND in the ADF (the target's share trend left free), 2020-21 levels missing: ADF-ct(1) -3.28 ADF-ct(4) -2.45
+  gap with a TREND in the ADF (the target's share trend left free), to 2019Q4             : ADF-ct(1) -3.65 ADF-ct(4) -3.01
+  5 % critical (ct, T 126): ADF(1) -3.43, ADF(4) -3.40
+  gap at the last quarter 2026Q2: -0.1184; 5 % critical (c, ADF(1)/ADF(4), T 126) -2.86 / -2.85, T 100 -2.88 / -2.85
+  ECM the block (no constant)          speed 0.1515 (t 3.59, NW4 t 2.42) lag +0.1455 (t 2.21, NW4 t 2.03) | n 124, sd 0.02304
+    SELF-CHECK: speed diff 2.8e-17, lag diff 0.0e+00 against the shipped values
+  ECM ex 2020Q1-2021Q4                 speed 0.1464 (t 3.40, NW4 t 2.36) lag +0.1992 (t 2.62, NW4 t 2.85) | n 116, sd 0.02261
+  ECM one dummy per quarter 2020-21    speed 0.1464 (t 3.40, NW4 t 2.36) lag +0.1992 (t 2.62, NW4 t 2.85) | n 124, sd 0.02192
+  ECM with an intercept                speed 0.1515 (t 3.70, NW4 t 2.72) lag +0.0981 (t 1.49, NW4 t 1.32) | intercept +0.00631 (t 2.94) | n 124, sd 0.02299
+  ECM ex 2020-21 + intercept           speed 0.1563 (t 3.77, NW4 t 2.91) lag +0.1115 (t 1.44, NW4 t 1.18) | intercept +0.00739 (t 3.30) | n 116, sd 0.02248
+  ECM to 2019Q4                        speed 0.3278 (t 6.08, NW4 t 4.37) lag +0.0971 (t 1.25, NW4 t 1.30) | n 98, sd 0.02054
+  ECM to 2019Q4 + intercept            speed 0.3124 (t 5.63, NW4 t 3.84) lag +0.0775 (t 0.98, NW4 t 0.96) | intercept +0.00258 (t 1.14) | n 98, sd 0.02052
+  ECM 2003Q1 on, ex 2020-21            speed 0.1366 (t 2.59, NW4 t 1.66) lag +0.2107 (t 2.41, NW4 t 2.62) | n 86, sd 0.02359
+  history means on the block range: dlog M 0.01461 against au_g_m/100 0.00554; dlog IAD 0.00837 against AU_G_IAD mean 0.00750
+
+=== E3 (comments 111, 85): THE HISTORICAL EXCHANGE-RATE GAP AND ITS LAW (joint :2738, :2744; apply_review_rows.m:1200-1215) ===
+  au_fr_rho 0.7750, au_s_tot*au_stc_on 3.000, au_frs_on 1; shipped au_sp_rho 0.4598265416
+  on history: max|AU_PV_FRB - X_AU_FRBREF| 0.00e+00 (finite PV quarters 133); max|AU_PCOM_L - AU_PCOM_BAR| 0.00e+00
+  SELF-CHECK premium AR(1) through the origin: 0.4598265416 (se 0.0778, n 132) vs shipped au_sp_rho (diff -5.6e-17)
+  AU_S_GAP 1993Q1..2026Q2 sd 10.79 AR1 0.944 last -18.64 | ADF(1) -2.35 (n 132) ADF(4) -1.48 (n 129) ADF(AIC p=4) -1.48
+  AU_S_GAP 1995Q1 on      sd 10.16 AR1 0.936 last -18.64 | ADF(1) -2.37 (n 126) ADF(4) -1.59 (n 126) ADF(AIC p=4) -1.59
+  AU_S_GAP to 2019Q4      sd 11.32 AR1 0.943 last -0.50 | ADF(1) -2.45 (n 106) ADF(4) -1.67 (n 103) ADF(AIC p=4) -1.67
+  5 % critical (c): T 134 ADF(1) -2.87; T 126 ADF(1)/ADF(4) -2.86 / -2.85
+  the norm: mean of the finite AU_PCOM_BAR -1.242987 (financial_anchors.m:29; joint au_pcom_norm -1.242987)
+  history gap with commodity loading 0.2140: sd 10.79 AR1 0.944 | ADF(1) -2.35 ADF(4) -1.48 | gap at the last quarter -18.64 (relative to the record's gap -18.64) | premium AR(1) 0.460
+  history gap with commodity loading 0.3000: sd 9.20 AR1 0.918 | ADF(1) -2.93 ADF(4) -1.85 | gap at the last quarter -17.10 (relative to the record's gap -18.64) | premium AR(1) 0.406
+  history gap with commodity loading 0.3996: sd 8.43 AR1 0.892 | ADF(1) -3.56 ADF(4) -2.35 | gap at the last quarter -15.32 (relative to the record's gap -18.64) | premium AR(1) 0.389
+  AU_S_GAP on 100*AU_PCOM_BAR (OLS, all q): loading -0.1897 (the gap still carries 0.190 of commodity level)
+  LEVEL-FORM gap law, n 133 (NW8): beta -0.320 (se 0.623; t vs 1 -2.12, vs 0 -0.51)
+    + the lagged quasi-difference: beta -0.152 (se 0.423; t vs 1 -2.72); lag +0.457
+    free: S = c + rho*S(-1) - load*(PV - mean): rho 0.947 (se 0.032), load +0.0001 (se 0.1243) against the law's 0.225 (t -1.81)
+
+=== E4 (comment 264): THE MARKUP GAP AU_RW_L = AU_PQ_O - log AU_PQ_NM (joint :3164), WP1's rule (constant, 4 lags, 1995Q1.. ex 2020-21) ===
+  SELF-CHECK: max|AU_RW_L - (AU_PQ_O - log AU_PQ_NM)| 0.00e+00 on 134 quarters
+  WP1 sample (ex 2020-21)  sd 0.0187 AR1 0.888 | ADF(0..4): -3.11 -3.15 -3.07 -3.18 -2.88  | ADF(AIC p=0) -3.11 | n(4) 118
+  2020-21 levels missing   sd 0.0187 AR1 0.888 | ADF(0..4): -3.10 -3.12 -2.70 -2.63 -2.44  | ADF(AIC p=0) -3.10 | n(4) 113
+  1995Q1 on, all q         sd 0.0212 AR1 0.845 | ADF(0..4): -3.22 -3.14 -2.61 -2.61 -2.18  | ADF(AIC p=0) -3.22 | n(4) 126
+  to 2019Q4                sd 0.0187 AR1 0.888 | ADF(0..4): -2.38 -2.33 -2.18 -2.27 -1.91  | ADF(AIC p=0) -2.38 | n(4) 100
+  free vector (Engle-Granger, constant): log PQ_NM on AU_PQ_O: slope 0.9676; ADF(4) on the residual -2.45 (n 108)
+  5 % critical: c T 118 ADF(4) -2.85; eg_c1 T 118 ADF(4) -3.26
+
+=== E5 (comment 70): QUARTER EFFECTS IN THE CPI INPUTS; THE ENERGY LAW AND THE CONSUMPTION-DEFLATOR ENERGY LEG WITH QUARTER DUMMIES ===
+  100*dlog of ABS 6401 ORIGINAL (abs_cpi_components_q.csv, read through h2a_pick as prices.m:394); F(3,.) for quarter dummies, 5 % critical about 2.68
+                         1994Q1 on: F  p  share  Q1..Q4 effect  ex 2000Q3, 2020Q2-Q3: F  p  Q1..Q4    
+  cpi                    F  1.62 p 0.187  3.7 %  +0.02 -0.06 +0.17 -0.13  | F  1.02 p 0.387  +0.03 +0.03 +0.06 -0.12 
+  food                   F  0.91 p 0.440  2.1 %  +0.17 -0.22 -0.03 +0.08  | F  0.88 p 0.452  +0.17 -0.22 -0.03 +0.08 
+  elec                   F  4.86 p 0.003 10.4 %  +1.46 -1.43 +1.23 -1.27  | F  4.46 p 0.005  +1.49 -1.33 +1.09 -1.24 
+  fuel                   F  1.28 p 0.285  3.0 %  -0.34 +1.51 +0.03 -1.21  | F  2.69 p 0.049  -0.38 +2.21 -0.58 -1.25 
+  gas                    F 18.40 p 0.000 30.5 %  +1.03 -1.14 +2.00 -1.88  | F 18.55 p 0.000  +1.06 -1.08 +1.88 -1.85 
+  energy (0.50/0.35/0.15) F  2.40 p 0.071  5.4 %  +0.50 +0.08 +0.75 -1.33  | F  2.63 p 0.053  +0.49 +0.48 +0.37 -1.34 
+  SELF-CHECK: the energy history AU_PI_AU_EN vs the 0.50/0.35/0.15 blend: 1 of 133 q differ (1993Q2), max|diff| 2.33e-01
+  energy law: ported au_en_rho 0.1518, au_en_ecm 0.0317, au_en_omega 0.3656; psl vs AU_P_STAR_L max|diff| 9.99e-16
+  SELF-CHECK: the law's residual vs res_AU_PI_AU_EN: max|diff| 8.88e-16 on 132 q
+  the law's residual at the PORTED coefficients on quarter dummies: F 7.67 p 0.000 share 15.4 % effects +1.85 -1.15 +0.37 -1.07 
+  energy law free, no constant (the law's form)     rho 0.2048 (NW4 t 3.54) ecm 0.0260 (t 1.32) | n 130
+  energy law + constant                             rho 0.2019 (NW4 t 3.48) ecm 0.0382 (t 1.74) | n 130
+  energy law + constant + quarter dummies           rho 0.2057 (NW4 t 4.30) ecm 0.0319 (t 1.57) | Wald/3 on the dummies 7.14 | n 130
+  energy law no constant + quarter dummies          rho 0.2082 (NW4 t 4.37) ecm 0.0216 (t 1.16) | Wald/3 on the dummies 7.11 | n 130
+  consumption deflator: au_pc_lvl0 -2.390142 vs shipped -2.390142; gst impact 0.399442 vs shipped au_gstpt_sr 0.399442 (10 passes)
+  SELF-CHECK au_pc_en 0.0464701453 (NW4 t 4.50, n 130) vs shipped 0.0464701453 (diff 0.0e+00); au_pc_rho diff 0.0e+00
+  + quarter dummies (gst impact held):         au_pc_en 0.0476 (t 4.61), rho 0.0862, food 0.0989, ecm 0.0633 | dummies -0.038 +0.053 -0.029  Wald/3 1.44
+  energy leg seasonally adjusted (dummy means): au_pc_en 0.0475 (t 4.71), rho 0.0867 | the leg's own quarter effects +0.50 +0.08 +0.75 -1.33 
+  the HFCE deflator inflation AU_PI_C (ABS 5206, SA) on quarter dummies: F 0.23 p 0.873; the fit's residual: F 0.84 p 0.475
+
+=== E6 (comment 221): THE COMMODITY DRIFT IN THE MINING BLOCK'S FORM (AU_PCOM_BAR = AU_PCOM_BAR(-1) + drift; = AU_PCOM_L on history) ===
+  history: max|AU_PCOM_BAR - AU_PCOM_L| 0.00e+00; sd of dlog AU_PCOM_L 0.0623 (FRACTION class); AU_PCOM_AUD_L sd of its change 0.066
+  1995Q1 on (the mining range rule)  real (AU_PCOM_BAR) drift +0.00333 /q (t 0.59, NW4 t 0.41, n 126) | in A$ (AU_PCOM_AUD_L = PCOM_L + real TWI/100 + XUSD_W, joint :3674) +0.00341 /q (NW4 t 0.48)
+  1993Q2 on                          real (AU_PCOM_BAR) drift +0.00333 /q (t 0.62, NW4 t 0.43, n 133) | in A$ (AU_PCOM_AUD_L = PCOM_L + real TWI/100 + XUSD_W, joint :3674) +0.00277 /q (NW4 t 0.41)
+  2003Q1 on                          real (AU_PCOM_BAR) drift +0.00709 /q (t 0.95, NW4 t 0.67, n 94) | in A$ (AU_PCOM_AUD_L = PCOM_L + real TWI/100 + XUSD_W, joint :3674) +0.00418 /q (NW4 t 0.45)
+
+EMP READS: DONE

@@ -1,0 +1,31 @@
+DEV RFS5 START 12-02 16:38:29 | record 547db798bba7 | sync 1s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0_all.csv
+---- variant 1: au_binv_k=0.75
+DEV_SET au_binv_k: 0.75 -> 0.75
+PATCH sens_8_oil_fuel_decouple: 2 anchors replaced (oil and fuel follow the commodity index net of the permanent step)
+edited joint 70c052890744 (2 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_tot_perm     consumption_pct              record   +1.0147 @Q117 variant   +1.2245 @Q119 MOVE
+  R0   eps_tot_perm     cpi_inflation_qtr_pp         record   +0.1420 @Q1   variant   -0.0695 @Q1   SIGN, MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2211 @Q21  variant   +0.2445 @Q20  MOVE
+  R0   eps_tot_perm     gdp_pct                      record   +0.5135 @Q90  variant   +0.5679 @Q92  MOVE
+  R0   eps_tot_perm     imports_pct                  record   +2.5592 @Q117 variant   +2.8550 @Q122 MOVE, Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1689 @Q18  variant   -0.1933 @Q17  MOVE
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0422 @Q18  variant   -0.0483 @Q17  MOVE
+DEV PANEL DIFF: 1 sign, 7 move, 1 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 1 panel: 89s
+---- variant 2: au_beta_pcmf_com=0
+DEV_SET au_beta_pcmf_com: 0.1 -> 0
+PATCH sens_8_oil_fuel_decouple: 2 anchors replaced (oil and fuel follow the commodity index net of the permanent step)
+edited joint cf32cd6d222b (3 line(s) changed) | 89s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_tot_perm     consumption_pct              record   +1.0147 @Q117 variant   +1.2245 @Q119 MOVE
+  R0   eps_tot_perm     cpi_inflation_qtr_pp         record   +0.1420 @Q1   variant   -0.0695 @Q1   SIGN, MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2211 @Q21  variant   +0.2445 @Q20  MOVE
+  R0   eps_tot_perm     gdp_pct                      record   +0.5135 @Q90  variant   +0.5679 @Q92  MOVE
+  R0   eps_tot_perm     imports_pct                  record   +2.5592 @Q117 variant   +2.8550 @Q122 MOVE, Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1689 @Q18  variant   -0.1933 @Q17  MOVE
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0422 @Q18  variant   -0.0483 @Q17  MOVE
+DEV PANEL DIFF: 1 sign, 7 move, 1 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 2 panel: 178s
+DEV RFS5: DONE (178s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RFS5_20261202_163829.log

@@ -1,0 +1,42 @@
+==== 141 POLICY RULE (policy.m:109-117 replicated: OLS of I_GAP - u_r*U_GAP(-1) on I_GAP(-1), PI_GAP_TAR(-1), 1995Q1..2026Q2)
+  control: dbase U_GAP == U_OBS - UBAR: max|d| 0.00e+00
+  control: two-sided HP(1e5) on the dbase U_OBS sample vs AU_UBAR: max|d| 1.327 pp (AU_UBAR is filtered on the longer raw series)
+  one-sided gap minus the record gap: mean +0.371 sd 0.685 max|.| 1.607 pp (1995Q1..2026Q2)
+  record gap, conditional (reproduces 0.960038 / 0.040731)   n 126 rho 0.9600 (se 0.0162) pi_r 0.0407 (se 0.0133)  LR pi 1.019 LR u -0.683
+  record gap, conditional, on the one-sided sample (1996Q1 on) n 122 rho 0.9565 (se 0.0160) pi_r 0.0395 (se 0.0131)  LR pi 0.909 LR u -0.628
+  record gap, u_r free (my OLS; the block prints 0.960045/0.041934/-0.021843 by dyn_ols, NOT reproduced) n 126 rho 0.9674 (se 0.0181) pi_r 0.0458 (se 0.0144) u_r -0.0145 (se 0.0142, t vs -0.0273 +0.90)  LR pi 1.406 LR u -0.444
+  record gap, u_r free, on the one-sided sample              n 122 rho 0.9600 (se 0.0186) pi_r 0.0420 (se 0.0147) u_r -0.0218 (se 0.0146, t vs -0.0273 +0.38)  LR pi 1.050 LR u -0.546
+  two-sided HP on the dbase sample, u_r free                 n 126 rho 0.9604 (se 0.0192) pi_r 0.0421 (se 0.0147) u_r -0.0242 (se 0.0166, t vs -0.0273 +0.19)  LR pi 1.062 LR u -0.611
+  ONE-SIDED HP(1e5) gap, conditional                         n 122 rho 0.9734 (se 0.0156) pi_r 0.0407 (se 0.0128)  LR pi 1.530 LR u -1.025
+  ONE-SIDED HP(1e5) gap, u_r free                            n 122 rho 0.9733 (se 0.0157) pi_r 0.0398 (se 0.0136) u_r -0.0297 (se 0.0105, t vs -0.0273 -0.23)  LR pi 1.489 LR u -1.114
+  record gap, u_r free, ex floor 2020Q2-2022Q1 (+lag)        n 117 rho 0.9502 (se 0.0215) pi_r 0.0607 (se 0.0166) u_r -0.0135 (se 0.0160, t vs -0.0273 +0.86)  LR pi 1.218 LR u -0.272
+  ONE-SIDED gap, u_r free, ex floor                          n 113 rho 0.9523 (se 0.0194) pi_r 0.0539 (se 0.0154) u_r -0.0334 (se 0.0112, t vs -0.0273 -0.54)  LR pi 1.130 LR u -0.700
+
+==== 211 NOMINAL GDP: AU_YEN (build_sector_layer.m:163-164) vs ABS current-price GDP (data/rba_h1_gdp_2026q1.csv, $m)
+  quarters matched 132 (1993 Q2 .. 2026 Q1)
+  100*log(AU_YEN / ABS nominal GDP): mean +1.230 sd 1.564 min -0.867 max +5.288 last -0.165
+    1995Q2 +4.026
+    2000Q2 +1.542
+    2005Q2 +1.210
+    2010Q2 +0.610
+    2015Q2 +0.100
+    2020Q2 +0.010
+    2024Q2 -0.006
+    2025Q2 +0.195
+  quarterly growth difference (pp): sd 0.412 max|.| 1.944
+
+==== 284/239 HOUSE PRICES (dwelling.m:247-273 gap, :299-313 fit; OLS, 1995Q1 on without 2020Q1-2021Q4)
+  control: rebuilt AU_PH_GAP vs dbase: max|d| 9.99e-16
+  record: const + linear + trend stopping 2003Q3 (reproduce 0.5050 / 0.1129) T 118 persistence 0.4979 (t 6.68) speed 0.1090 (t 4.39; vs 0.184 -3.02) rate -0.371 (t -1.45)
+  no trend (reproduce the pre-PHT 0.030)                         T 118 persistence 0.5645 (t 6.94) speed 0.0303 (t 1.86; vs 0.184 -9.41) rate +0.004 (t 0.02)
+  const + linear only                                            T 118 persistence 0.5523 (t 6.97) speed 0.0221 (t 1.37; vs 0.184 -9.98) rate -0.401 (t -1.46)
+  const + linear + kink 2001Q3                                   T 118 persistence 0.4828 (t 6.21) speed 0.0688 (t 3.43; vs 0.184 -5.73) rate -0.298 (t -1.13)
+  const + linear + kink 2005Q3                                   T 118 persistence 0.5553 (t 7.51) speed 0.1297 (t 4.38; vs 0.184 -1.83) rate -0.449 (t -1.75)
+  const + linear + kink 2008Q3                                   T 118 persistence 0.5941 (t 7.66) speed 0.1212 (t 3.41; vs 0.184 -1.77) rate -0.394 (t -1.49)
+  sample from 2003Q4 (ABS index only), const + linear            T  83 persistence 0.5814 (t 6.49) speed 0.1678 (t 3.90; vs 0.184 -0.38) rate -0.231 (t -0.70)
+  sample to 2019Q4, record trends                                T 100 persistence 0.5318 (t 6.58) speed 0.0973 (t 3.68; vs 0.184 -3.28) rate -0.693 (t -2.29)
+  sample to 2021Q4 (no ABS 6432 extension), record trends        T 100 persistence 0.5318 (t 6.58) speed 0.0973 (t 3.68; vs 0.184 -3.28) rate -0.693 (t -2.29)
+  post-2021 on BIS growth instead of ABS 6432, record trends     T 118 persistence 0.5464 (t 7.65) speed 0.1109 (t 4.59; vs 0.184 -3.02) rate -0.371 (t -1.50)
+  launch 2026Q2 record (6432 mean price after 2021Q4)    PH_GAP -0.1090  DLN_PH -0.0224  (DLN_PH(-1) -0.0087)
+  launch 2026Q2 alternative (BIS index after 2021Q4)     PH_GAP -0.0993  DLN_PH -0.0163  (DLN_PH(-1) +0.0008)
+  cumulative log growth 2021Q4->2026Q2: 6432-extended 0.0203, BIS 0.0325

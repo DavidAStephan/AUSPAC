@@ -1,0 +1,35 @@
+DEV RVC105R START 12-02 17:38:59 | record 547db798bba7 | sync 1s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0_all.csv
+---- variant 1: <DEV_PATCH only>
+PATCH cand_105_real_dilution: 2 anchors replaced (illiquid financial and housing stock deviations carried over at 1/(1+g_real))
+edited joint 757cf0648759 (2 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_eff_bar      gdp_pct                      record   +1.0324 @Q91  variant   +1.0243 @Q96  Q
+  R0   eps_pop_bar/B    consumption_pct              record   +0.9731 @Q134 variant   +0.9478 @Q151 Q
+  R0   eps_ustar/A      consumption_pct              record   +1.0172 @Q129 variant   +0.9918 @Q141 Q
+DEV PANEL DIFF: 0 sign, 0 move, 3 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 1 panel: 93s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 356 PASS, 17 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+   R0    eps_eff_bar    AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.051726    FAIL HDEP
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915641    FAIL HDEP
+   R0    eps_g          AU_NFA_GDP              Q(T/2)   +0.920800  Q(T-40)   +1.049002  Q(T)   +0.790070    FAIL MOVING HDEP
+   R0    eps_g          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.790070    FAIL MOVING HDEP
+   R0    eps_hours_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915150    FAIL
+   R0    eps_i          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.190190    FAIL HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              Q(T/2)   +2.260356  Q(T-40)   +1.572307  Q(T)   +1.222416    FAIL MOVING HDEP
+   R0    eps_pQ_nm      AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +1.222416    FAIL MOVING HDEP
+   R0    eps_part_bar   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915117    FAIL
+   R0    eps_pibar_au   AU_NFA_GDP              Q(T/2)   -3.405851  Q(T-40)   -2.629614  Q(T)   -2.261079    FAIL MOVING HDEP
+   R0    eps_pibar_au   AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -2.261079    FAIL MOVING HDEP
+   R0    eps_pop_bar_B   AU_IB                   req  +1.000000  tol 0.050000   Q(T)   +1.050281    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.915775    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.011151    FAIL
+   R0    eps_s          AU_M                    req  +0.000000  tol 0.010000   Q(T)   -0.010160    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.828445  Q(T-40)   -4.778008  Q(T)   -3.787364    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.787364    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011822    FAIL HDEP
+   R0    eps_tp         AU_NFA_GDP              Q(T/2)   +1.196194  Q(T-40)   +0.937581  Q(T)   +0.807182    FAIL MOVING HDEP
+   R0    eps_tp         AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   +0.807182    FAIL MOVING HDEP
+   R0    eps_ustar_A    AU_KB_NM                req  +1.038283  tol 0.050000   Q(T)   +0.965294    FAIL
+R0 LR: 201s
+DEV RVC105R: DONE (201s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVC105R_20261202_173859.log

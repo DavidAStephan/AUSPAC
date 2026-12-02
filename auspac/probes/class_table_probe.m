@@ -249,20 +249,25 @@ for k = 1:nA
             C = CTAB{k}; cv = C.(cname); HC = height(C);
             [~, cq] = max(abs(cv)); cp = cv(cq); clr = cv(end);
             ph_un = (cq >= PHQ*HC);
-            if ph_un, cref = clr; tref = x(end); qused = HC;
-            else,     cref = cp;  [~, tq] = max(abs(x)); tref = x(tq); qused = cq;
+            % ROW RV17 (RDP review 2026-12-02, comment 215, D17; register 1.-1237): R0 is scored on ITS OWN extremum over the window W, as MCE and HY are, whatever
+            % the certificate's peak quarter; the Q200 level is kept as 'lr' (a long-run read, the D0 probe's business). [superseded: when the certificate peaked
+            % late (ph_un) R0 was scored at x(end), its Q200 LEVEL, so D3 compared a long-run level with the other regimes' peaks: the pinned R0 eps_wdr GDP
+            % disagreement was that artefact and R0 eps_tot_perm's policy-rate disagreement was hidden by it]
+            [~, tq] = max(abs(x(1:W))); tref = x(tq);
+            if ph_un, cref = clr; qused = tq;
+            else,     cref = cp;  qused = cq;
             end
             % ROW 11.16: AUSPAC's OWN argmax quarter (tq) is carried beside the cert quarter, because
             % R50's lobe rule (§1.-409) asks whether THE AUSPAC's argmax moved, and qused is production's.
-            if ph_un, tqq = NaN; else, tqq = tq; end
+            tqq = tq;   % ROW RV17: AUSPAC's own argmax in every case [superseded: NaN when ph_un]
             [lv0, lq0] = lead_lobe(x, W);   % R58b: the LEAD lobe
             R0.(field_key(sh)).(cname) = struct('val', tref, 'q', qused, 'ph_un', ph_un, ...
-                'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', false, 'tq', tqq, 'lead', lv0, 'leadq', lq0);
+                'cert', cref, 'certq', cq, 'has_csv', true, 'boundary', (tq==W), 'tq', tqq, 'lead', lv0, 'leadq', lq0, 'lr', x(end));
         else
             [~, tq] = max(abs(x(1:W)));
             [lv0, lq0] = lead_lobe(x, W);   % R58b: the LEAD lobe
             R0.(field_key(sh)).(cname) = struct('val', x(tq), 'q', tq, 'ph_un', false, ...
-                'cert', NaN, 'certq', NaN, 'has_csv', false, 'boundary', (tq==W), 'tq', tq, 'lead', lv0, 'leadq', lq0);
+                'cert', NaN, 'certq', NaN, 'has_csv', false, 'boundary', (tq==W), 'tq', tq, 'lead', lv0, 'leadq', lq0, 'lr', x(end));
         end
     end
 end

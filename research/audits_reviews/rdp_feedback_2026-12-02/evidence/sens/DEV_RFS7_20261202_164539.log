@@ -1,0 +1,23 @@
+DEV RFS7 START 12-02 16:45:39 | record 547db798bba7 | sync 0s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0_all.csv
+---- variant 1: au_pcib_theta=0
+DEV_SET au_pcib_theta: 0.185552 -> 0
+PATCH sens_7a_sbar_immediate: 1 anchor replaced (the immediate commodity part of AU_S_BAR reads AU_PCOM_BAR net of the permanent step)
+edited joint 61c7b0584f1d (2 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_tot_perm     cpi_inflation_qtr_pp         record   +0.1420 @Q1   variant   +0.2157 @Q1   MOVE
+  R0   eps_tot_perm     cpi_inflation_yy_pp          record   -0.2084 @Q11  variant   +0.3142 @Q4   SIGN, MOVE, Q
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2211 @Q21  variant   -0.2815 @Q48  SIGN, MOVE, Q
+  R0   eps_tot_perm     exports_pct                  record   +1.0924 @Q80  variant   +2.7135 @Q87  MOVE, Q
+  R0   eps_tot_perm     gdp_pct                      record   +0.5135 @Q90  variant   +1.0588 @Q87  MOVE
+  R0   eps_tot_perm     govt_consumption_pct         record   +0.3453 @Q110 variant   +0.3401 @Q92  Q
+  R0   eps_tot_perm     govt_investment_pct          record   +0.3601 @Q82  variant   +0.3641 @Q71  Q
+  R0   eps_tot_perm     imports_pct                  record   +2.5592 @Q117 variant   +1.6130 @Q127 MOVE, Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1689 @Q18  variant   +0.3951 @Q132 SIGN, MOVE, Q
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0422 @Q18  variant   +0.0988 @Q132 SIGN, MOVE, Q
+  R0   eps_tot_perm     real_exchange_rate_pct       record   -4.0112 @Q126 variant   -0.6155 @Q135 MOVE, Q
+  R0   eps_tot_perm     unemployment_gap_pp          record   +0.0975 @Q10  variant   -0.1673 @Q160 SIGN, MOVE, Q
+  R0   eps_tot_perm     unemployment_rate_pp         record   +0.0975 @Q10  variant   -0.1673 @Q160 SIGN, MOVE, Q
+DEV PANEL DIFF: 6 sign, 11 move, 11 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 1 panel: 91s
+DEV RFS7: DONE (91s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RFS7_20261202_164539.log

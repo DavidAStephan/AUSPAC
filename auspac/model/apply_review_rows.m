@@ -751,6 +751,13 @@ mc9_f5 = 100*(-0.92*mc9_be/(1 - 0.92*0.8954) + mc2_kap*(1 - 0.92^2*0.5)/((1 - 0.
 mc9_y = 1; mc9_p = 0; mc9_i = 0; mc9_s = 0;   % CONTROL (2026-12-01, review finding 3: the earlier control compared the formula with itself): the discounted sum by brute force
 for mc9_j = 0:4000, mc9_pn = mc2_lam*mc9_p + mc2_kap*mc9_y; mc9_s = mc9_s + 0.92^mc9_j*(mc9_pn - mc9_i); mc9_i = mc9_be*mc9_y + mc2_al*mc9_p; mc9_y = 0.8954*mc9_y; mc9_p = mc9_pn; end
 assert(abs(100*mc9_s - mc9_fy) < 1e-8, 'apply_review_rows ROW MC9: CONTROL failed, the closed form %.9f is not the brute-force discounted sum %.9f', mc9_fy, 100*mc9_s);
+% ROW RV104 (RDP review 2026-12-02, comment 104; register 1.-1236): the twelve TYPED loadings below were minted (gen_uf_pv.m) on the belief-VAR laws pinned in
+% aux/uf_belief_rows_pin.txt; nothing re-minted them if a law changed. ASSERTED here: the joint carries exactly those lines.
+rv104_pin = regexp(fileread(fullfile(fileparts(fileparts(modpath)), 'aux', 'uf_belief_rows_pin.txt')), '(?m)^AU_BS_\w+ =  [^\n]*;$', 'match');
+assert(numel(rv104_pin) == 10, 'apply_review_rows ROW RV104: the belief-row pin carries %d laws, expected 10', numel(rv104_pin));
+for rv104_k = 1:numel(rv104_pin)
+    assert(numel(strfind(txt, [sprintf('\t') rv104_pin{rv104_k}])) == 1, 'apply_review_rows ROW RV104: the belief law %s is not the one the AU_PV_FRB loadings were minted on -- re-mint them (gen_uf_pv.m) and re-cut aux/uf_belief_rows_pin.txt', strtok(rv104_pin{rv104_k}));
+end
 uf_t = { ...   % name, kind ('lev' | 'd100' = NAME/100 | 'pim' = (AU_PI_M-au_pi_ss) | 'x100' = 100*NAME), loading of SUM on THIS quarter's state (evidence/UF_r0_literals.txt, tools/gen_uf_pv.m)
     'AU_BS_G_GAP', 'lev', 2.094509348596; ...
     'AU_BS_S_GAP', 'd100', -0.337781017609; ...
@@ -1030,6 +1037,36 @@ n0 = numel(txt); txt = regexprep(txt, '^varexo\n', ['varexo' newline sprintf('\t
 n0 = numel(txt); txt = regexprep(txt, '^parameters\n', ['parameters' newline sprintf('\tau_ibr_on\n')], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW IBR: au_ibr_on not declared');
 n0 = numel(txt); txt = regexprep(txt, '^model;', [sprintf('au_ibr_on = 1;   // ROW IBR: pe_ibhat reads the user-cost gap and the companion less their no-shock-path references (0: the raw levels)\n') 'model;'], 'once', 'lineanchors'); assert(numel(txt) > n0, 'apply_review_rows ROW IBR: au_ibr_on not assigned');
 fprintf('apply_review_rows ROW IBR: pe_ibhat reads AU_RKB_GAP and AU_IB_NM_HAT less X_AU_RKBREF and X_AU_IBHREF (gate au_ibr_on)\n');
+% ROW RV3 (RDP review 2026-12-02, comment 105, D3; register 1.-1236; research/audits_reviews/rdp_feedback_2026-12-02 RULINGS_MEMO D3, Tier D RVC105R/M).
+%     THE REAL-REVALUED HOUSEHOLD STOCKS CARRY A DEVIATION OVER AT REAL TREND GROWTH. AU_HH_IFA (illiquid financial) and AU_HH_HA (housing) are revalued by
+%     REAL price changes (yield changes and the real house-price change, each net of income growth) but were diluted at au_hh_g, trend NOMINAL income growth
+%     (0.013 a quarter), so a deviation decayed at the nominal rate and a real shock's wealth effect faded too fast. The carry-over of the deviation from the
+%     no-shock stock is now 1/(1+au_g_y/100): the term (1/(1+au_g_y/100) - 1/(1+au_hh_g))*(stock(-1) - its reference), the references row HH3's consumption
+%     target already reads (X_AU_HHIREF, X_AU_HHHREF: the stock a quarter earlier on history, so the term is ZERO there; the reference pass's no-shock stock on
+%     the projection). Gate au_hh3_on, which auspac_baseline turns OFF on that reference pass, so the references come from the laws before the row. The liquid
+%     stock AU_HH_NLA is nominal and keeps the nominal dilution. [superseded: the deviation decayed at 1/(1+au_hh_g)]
+rv3_old = {'+AU_HH_IFT/4;', '+au_hh_sih*(log(AU_IH)-AU_ELS_L)/4;'};
+rv3_new = {'+AU_HH_IFT/4+au_hh3_on*(1/(1+au_g_y/100)-1/(1+au_hh_g))*(AU_HH_IFA(-1)-X_AU_HHIREF);', ...
+           '+au_hh_sih*(log(AU_IH)-AU_ELS_L)/4+au_hh3_on*(1-au_hh_dep)*(1/(1+au_g_y/100)-1/(1+au_hh_g))*(AU_HH_HA(-1)-X_AU_HHHREF);'};
+assert(~isempty(regexp(txt, 'AU_HH_IFA =  AU_HH_IFA\(-1\)/\(1\+au_hh_g\)[^\n]*\+AU_HH_IFT/4;', 'once')) && ~isempty(regexp(txt, 'AU_HH_HA =  AU_HH_HA\(-1\)\*\(1-au_hh_dep\)/\(1\+au_hh_g\)[^\n]*/4;', 'once')), 'apply_review_rows ROW RV3: the two stock laws are not row HH''s form');
+for rv3_k = 1:2
+    assert(numel(strfind(txt, rv3_old{rv3_k})) == 1, 'apply_review_rows ROW RV3: anchor %d occurs %d times', rv3_k, numel(strfind(txt, rv3_old{rv3_k})));
+    txt = strrep(txt, rv3_old{rv3_k}, rv3_new{rv3_k});
+end
+fprintf('apply_review_rows ROW RV3: AU_HH_IFA and AU_HH_HA carry a deviation over at real trend growth (gap form, gate au_hh3_on)\n');
+% ROW RV4 (RDP review 2026-12-02, comment 145, D4; register 1.-1236). au_theta_feer IS A CALIBRATION, NOT A DERIVATION ON THE LIVE MODEL. Row N4.2 (register
+%     1.-518) called it "derived from the twin's own trade elasticities"; blocks/feer_theta.m computes it from the FROZEN reference's (pprod): 0.5895. The same
+%     Marshall-Lerner formula on the LIVE estimates (au_xnr_gamma on the non-resource share, au_gamma_m_ne_w / au_gamma_m_e_w, au_w_x_ag_val) gives 0.6748.
+%     Read at Tier D with au_feer_qm recalibrated by row FQ's rule at that theta (0.2881; research/model_build/programmes/rdp_review_rows_2026-12-02/
+%     evidence/FQ_*.txt, RVT4.out): long-run net foreign assets shrink on the world-demand and efficiency arms (+1.44 -> +0.46, -1.72 -> -0.75 at Q200) but the
+%     unemployment gaps on the supply and world-demand arms double (0.004 -> 0.008) and NINE long-run rows newly fail (the real wage and AU_RW_L on every
+%     supply arm, 0.01 to 0.02 beyond the 0.05 tolerance; R0 15 -> 24 FAIL). By the memo's own condition (worse on balance) and R491 (judge on the supply
+%     arms), the value stays 0.5895 and is RECORDED AS A CALIBRATION at the reference's elasticities; au_feer_qm stays 0.186. This block asserts the value
+%     and tags the joint line so the provenance table reads CALIBRATED. [superseded: "DERIVED from the twin's own trade elasticities"]
+rv4_p = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));   % a fresh reader (mc2_p holds the text of ROW MC2's time)
+rv4_ln = regexp(txt, '(?m)^au_theta_feer = [-+0-9.eE]+;', 'match'); assert(numel(rv4_ln) == 1, 'apply_review_rows ROW RV4: au_theta_feer is assigned %d times', numel(rv4_ln));
+assert(abs(rv4_p('au_theta_feer') - 0.5894640047284505) < 1e-9, 'apply_review_rows ROW RV4: au_theta_feer is %.10f, not the calibrated 0.5894640047 -- a change to feer_theta.m or its inputs needs a ruling (D4)', rv4_p('au_theta_feer'));
+txt = strrep(txt, rv4_ln{1}, [rv4_ln{1} '   // ROW RV4 (register 1.-1236): CALIBRATED, Marshall-Lerner at the frozen reference''s trade elasticities (blocks/feer_theta.m); the live elasticities give 0.6748, read and not adopted (D4)']);
 if nargin >= 2 && ~isempty(root)
     dbp = fullfile(root, 'data', 'dbase_updated.mat'); db = dseries(dbp);
     gax = log(db.AU_G.data) - db.AU_G_O.data; gax(~isfinite(gax)) = 0;
@@ -1250,7 +1287,17 @@ if nargin >= 2 && ~isempty(root)
     mc5_c = isfinite(mc5_h) & isfinite(mc5_o); db.AU_PV_I = dseries(mc5_h, db.dates(1), 'AU_PV_I');
     fprintf('apply_review_rows ROW MC5: AU_PV_I history re-dated to this quarter''s states: %d finite quarters (%s-%s), sd %.4f (lagged law %.4f), max |change| %.4f\n', numel(mc5_f), ...
             char(db.dates(mc5_f(1))), char(db.dates(mc5_f(end))), std(mc5_h(mc5_f)), std(mc5_o(isfinite(mc5_o))), max(abs(mc5_h(mc5_c) - mc5_o(mc5_c))));
-    db.AU_PCIB_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_PCDV_L');   % ROW AB: both states are zero on history
+    % ROW RV2 (RDP review 2026-12-02, comment 85, D2; register 1.-1236): the two commodity states carry the two-part law's history (blocks/sbar_two_part.m,
+    % the copy build_dbase.m / financial_anchors.m / financial.m built AU_S_BAR and AU_S_GAP from), so AU_S_BAR's line holds on history with the slower part in it.
+    % [superseded, ROW AB: both states zero on history, the immediate part alone]
+    % ⚠ a FRESH literal reader: mc2_p captured txt when it was defined (ROW MC2), BEFORE row UF set au_pcib_theta, so it reads the old 0 (the first pilot of this row stopped on it)
+    rv2_p = @(n) str2double(regexp(txt, ['(?m)^' n '\s*=\s*([-+0-9.eE]+)\s*;'], 'tokens', 'once'));
+    addpath(fullfile(root, 'blocks')); [rv2_sb, rv2_dv, rv2_ib, rv2_K] = sbar_two_part(db.AU_PCOM_BAR.data, rv2_p('au_pcom_norm'), rv2_p('au_theta_rer_com'));
+    assert(abs(rv2_p('au_pcib_theta') - rv2_K.theta) < 1e-12 && abs(rv2_p('au_pcib_rho') - rv2_K.rho) < 1e-12, 'apply_review_rows ROW RV2: the joint''s au_pcib_theta %.9g / au_pcib_rho %.9g are not sbar_two_part''s %.9g / %.9g -- recalibrate BOTH places', rv2_p('au_pcib_theta'), rv2_p('au_pcib_rho'), rv2_K.theta, rv2_K.rho);
+    rv2_k = isfinite(rv2_sb) & isfinite(db.AU_S_BAR.data); assert(sum(rv2_k) > 100 && max(abs(rv2_sb(rv2_k) - db.AU_S_BAR.data(rv2_k))) < 1e-9, 'apply_review_rows ROW RV2: dbase AU_S_BAR is not the two-part law''s history (max %.3e)', max(abs(rv2_sb(rv2_k) - db.AU_S_BAR.data(rv2_k))));
+    rv2_dv(~isfinite(rv2_dv)) = 0; rv2_ib(~isfinite(rv2_ib)) = 0;   % the quarters before the trend exists are never evaluated
+    db.AU_PCIB_L = dseries(rv2_ib, db.dates(1), 'AU_PCIB_L'); db.AU_PCDV_L = dseries(rv2_dv, db.dates(1), 'AU_PCDV_L');
+    fprintf('apply_review_rows ROW RV2: AU_PCDV_L / AU_PCIB_L histories from the two-part law (launch %.6f / %.6f; the slower part at launch %+.3f pp of AU_S_BAR)\n', rv2_dv(end), rv2_ib(end), -100*rv2_K.theta*rv2_ib(end));
     db.AU_ABS_L = dseries(zeros(db.nobs, 1), db.dates(1), 'AU_ABS_L'); db.X_AU_GAREF = dseries(gax, db.dates(1), 'X_AU_GAREF'); db.save(fullfile(root, 'data', 'dbase_updated'), 'mat');
     fprintf('apply_review_rows ROW GA: AU_ABS_L (zero) and X_AU_GAREF histories written to dbase_updated (last %.6f)\n', gax(end));
 end

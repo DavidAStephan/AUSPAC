@@ -101,16 +101,16 @@ AU_TAU_CIT_GAP = au_rho_tau_CIT*AU_TAU_CIT_GAP(-1)+au_cit_ygap*AU_Y_GAP(-1)+res_
 AU_CP_GAP = au_rho_cp*AU_CP_GAP(-1)-AU_W_G_GAP(-1)*au_phi_db-au_phi_df*AU_B_G(-1);
 
 [name='AU_YF_F']
-AU_YF_F = AU_I_F_GAP*au_w_F_ss-AU_TAU_F_GAP;
+AU_YF_F = au_w_F_ss*AU_I_F_GAP/100-AU_TAU_F_GAP;
 
 [name='AU_YF_G']
-AU_YF_G = AU_I_G_GAP*au_w_G_ss;
+AU_YF_G = au_w_G_ss*AU_I_G_GAP/100;
 
 [name='AU_YF_H']
-AU_YF_H = AU_TAU_G_GAP+AU_TAU_N_GAP+AU_TAU_F_GAP+AU_I_H_GAP*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));
+AU_YF_H = AU_TAU_G_GAP+AU_TAU_N_GAP+AU_TAU_F_GAP+AU_I_H_GAP/100*(-(au_w_G_ss+au_w_F_ss+au_w_N_ss));
 
 [name='AU_YF_N']
-AU_YF_N = AU_I_N_GAP*au_w_N_ss-AU_TAU_N_GAP;
+AU_YF_N = au_w_N_ss*AU_I_N_GAP/100-AU_TAU_N_GAP;
 
 [name='AU_I_DEP_GAP']
 AU_I_DEP_GAP = au_rho_idep*AU_I_DEP_GAP(-1)+(1-au_rho_idep)*(au_omega_dep*(AU_I_AU-au_i_ss-AU_PITAR_EFF)+AU_I10Y_GAP*(1-au_omega_dep))+res_AU_I_DEP;

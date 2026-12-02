@@ -75,14 +75,14 @@
 #
 # shock        | leg                      | lo      | hi      | SIGN   | source (D §1/§2)
 eps_i          | gdp_pct                  | -0.68   | -0.147  | AGREE- | 2.1: FR-BDF 2019 -0.147 / 2026 -0.211 ... ECB-(RE)BASE bwd -0.68; MARTIN -0.45, DINGO -0.40/-0.50, RSH -0.60, ECB-BASE -0.535
-eps_i          | consumption_pct          | -0.30   | -0.12   | AGREE- | 2.1: ECB, FR-BDF -0.152/-0.171, RSH -0.29, MARTIN contrib -0.145
+eps_i          | consumption_pct          | -0.36   | -0.12   | AGREE- | RV19 (RDP review D19, register 1.-1237): ECB families from the 2026-09-29 overlay (ECB-(RE)BASE bwd -0.36, UIP-MCE -0.30, full MCE -0.12, hybrid -0.25; ECB-BASE -0.27/-0.28), FR-BDF -0.152/-0.171, RSH -0.29, MARTIN contrib -0.145 [superseded: -0.30 .. -0.12 from the 2026-09-02 reads]
 eps_i          | business_investment_pct  | -3.3    | -0.67   | AGREE- | 2.1: FR-BDF -0.667/-0.712 ... ECB-(RE)BASE -3.3; ECB-BASE -2.13, RSH -2.9
 eps_i          | dwelling_investment_pct  | -2.5    | -0.64   | AGREE- | 2.1: FR-BDF -0.641/-0.813; MARTIN ~-2, DINGO -2.5 [stated]
 eps_i          | exports_pct              | -0.95   | -0.16   | AGREE- | 2.1: FR-BDF -0.163/-0.273; ECB-BASE -0.39 (ECB-MC and RSH opposite-signed, excluded). ⚠ SIGN CAVEAT: ECB-MC's +0.08..+0.21 is excluded on the frozen rule (D §0.4) and RSH's +0.4 is an IMPACT lobe of a path that is -0.3 by Q20, the horizon the band is quoted at; every non-frozen source is negative AT THE BAND'S HORIZON
 eps_i          | imports_pct              | -1.52   | -0.25   | SPLIT  | 2.1: FR-BDF -0.247/-0.278; ECB -0.74...-1.52. ⚠ SPLIT: MARTIN's -0.19 is a CONTRIBUTION, i.e. imports RISE, against DINGO's +0.09 contribution, i.e. imports FALL -- D §1.1's notes call this the two models' headline disagreement. The band is the FR-BDF/ECB range; the SIGN is not the class's to agree on
 eps_i          | unemployment_rate_pp     | 0.11    | 0.22    | AGREE+ | 2.1: FR-BDF only for the LEVEL (AU peers publish no unemployment IRF), but the SIGN is agreed across families through employment: ECB-BASE empl -0.255, ECB-(RE)BASE empl -0.15, ECB-MC empl -0.27..-0.88 all fall
-eps_i          | unemployment_gap_pp      | 0.11    | 0.22    | AGREE+ | 2.1: as unemployment_rate_pp (same object off the NAIRU)
-eps_i          | cpi_inflation_yy_pp      | -0.157  | -0.054  | AGREE- | 2.1: FR-BDF -0.054/-0.082, MARTIN -0.105, ECB -0.10...-0.15, DINGO -0.157
+#SIGN eps_i | unemployment_gap_pp | AGREE+ | RV18 (RDP review 2026-12-02, comment 185, D18; register 1.-1236): SIGN ONLY -- the same object as unemployment_rate_pp (eps_i does not move the NAIRU), so D2 scores the band once. [superseded: banded 0.11..0.22, counted twice in D2]
+eps_i          | cpi_inflation_yy_pp      | -0.22   | -0.054  | AGREE- | RV19 (RDP review D19, register 1.-1237): ECB-(RE)BASE from the 2026-09-29 overlay (bwd -0.10, UIP-MCE -0.17, full MCE -0.18, hybrid MCE -0.22; ECB-BASE's -0.34 is annualised quarterly, excluded), FR-BDF -0.054/-0.082, MARTIN -0.105, DINGO -0.157 [superseded: -0.157 .. -0.054 from the 2026-09-02 reads]
 eps_i          | cpi_inflation_yy_pp@RBA  | -0.25   | -0.10   | AGREE- | 2.1: the RBA comparator band, year-ended CPI per +100 bp (CLAUDE.md)
 eps_i          | real_exchange_rate_pct   | -2.4    | -0.40   | AGREE- | 2.1: appreciation 0.40...2.4 % (FR-BDF bwd +0.399/+0.722, fwd +1.477; ECB-BASE -1.73; ECB-(RE)BASE -0.85...-2.4; RSH +1.05); NEGATIVE = appreciation in the certified sign convention, and every source appreciates
 eps_g          | gdp_pct                  | 0.855   | 1.24    | AGREE+ | 2.2: peak multiplier, FR-BDF 1.151/0.855 transitory; ECB-(RE)BASE 1.15-1.24 sustained
@@ -93,7 +93,7 @@ eps_g          | exports_pct              | -0.83   | -0.28   | AGREE- | 2.2: FR
 eps_g          | cpi_inflation_yy_pp      | 0.147   | 0.445   | AGREE+ | 2.2: ECB +0.147...+0.19, FR-BDF +0.190/+0.445
 eps_g          | policy_rate_ann_pp       | 0.22    | 0.28    | AGREE+ | 2.2: ECB only, n=1 family (FR-BDF is 0 BY CONSTRUCTION, a monetary union -- excluded from the AGREE test, not counted as a disagreement)
 eps_g          | unemployment_rate_pp     | -0.44   | -0.19   | AGREE- | 2.2: FR-BDF, n=1 family
-eps_g          | unemployment_gap_pp      | -0.44   | -0.19   | AGREE- | 2.2: as unemployment_rate_pp
+#SIGN eps_g | unemployment_gap_pp | AGREE- | RV18 (RDP review 2026-12-02, comment 185, D18; register 1.-1236): SIGN ONLY -- the same object as unemployment_rate_pp (eps_g does not move the NAIRU), so D2 scores the band once. [superseded: banded -0.44..-0.19, counted twice in D2]
 eps_s          | gdp_pct                  | -1.42   | -0.30   | AGREE- | 2.3: RSH -0.3, DINGO -0.5, FR-BDF -0.977, ECB-MC -0.72...-1.42
 eps_s          | consumption_pct          | -0.90   | 0.30    | SPLIT  | 2.3: the class is SPLIT on sign (RSH +0.30 rises; FR-BDF -0.68; ECB-MC -0.13...-0.90)
 eps_s          | business_investment_pct  | -2.60   | 1.7     | SPLIT  | 2.3: SPLIT on sign (RSH +1.7; FR-BDF -0.72; ECB-MC -0.62...-2.60)

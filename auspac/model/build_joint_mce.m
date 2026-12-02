@@ -372,6 +372,25 @@ if pac_on
     end
 end
 
+% ⭐ ROW RV5 (RDP review 2026-12-02, comment 30, D5; register 1.-1236). FULL MCE's consumption labour-income leg reads the growth of effective labour
+% with NO reference. Row MC7's growth-neutrality coefficient subtracts alpha_c_wb (au_gn_mce_hh_cor = 1 - lags - b0/(1-0.98(1-b0)) - alpha_c_wb*au_cwg_on),
+% which is right on a trend step only if the labour leg supplies alpha_c_wb of the trend's growth; with the leg read against X_AU_DELSREF (the no-shock
+% path's own lagged change) it supplied NOTHING on the no-shock path, so the host's growth terms supplied 0.82 of the target's trend growth there and the
+% error-correction term had to close a standing gap. Without the reference the leg supplies alpha_c_wb x the growth of effective labour on EVERY path, so
+% the coefficient is right on the no-shock path and on the trend steps alike. R0 and HY keep the gap form (their hosts carry no MC7 term).
+% [superseded: the MCE leg read au_cwg_on*(diff(AU_ELS_L(-1))-X_AU_DELSREF), as R0's]
+if pac_on
+    rv5o = 'au_cwg_on*(diff(AU_ELS_L(-1))-X_AU_DELSREF)';
+    nrv5 = sum(cellfun(@(l) numel(strfind(l, rv5o)), lines));
+    kxd = find(strcmp(strtrim(lines), 'X_AU_DELSREF'));
+    assert((nrv5 == 1 && numel(kxd) == 1) || (nrv5 == 0 && isempty(kxd)), 'build_joint_mce ROW RV5: the labour leg has %d reader(s) of X_AU_DELSREF and %d declaration(s); expected 1 and 1 (or 0 and 0, a joint built before row CW)', nrv5, numel(kxd));
+    if nrv5 == 1
+        assert(sum(cellfun(@(l) numel(regexp(l, '(?<![A-Za-z0-9_])X_AU_DELSREF(?![A-Za-z0-9_])')), lines)) == 2, 'build_joint_mce ROW RV5: X_AU_DELSREF has a reader other than the consumption host');
+        lines = strrep(lines, rv5o, 'au_cwg_on*diff(AU_ELS_L(-1))'); lines(kxd) = [];
+        fprintf('build_joint_mce ROW RV5: the MCE consumption labour leg reads diff(AU_ELS_L(-1)) with no reference (X_AU_DELSREF dropped)\n');
+    end
+end
+
 % ---- 3. declare the new endogenous and append the equations ---------------------
 % ROW 9.2: the forward-UIP anchor state joins the PAC newvars (it exists in EVERY FIN-ON build, including 'hybrid' where nrw = 0).
 if fin.on && isfield(fin, 'uipvars')

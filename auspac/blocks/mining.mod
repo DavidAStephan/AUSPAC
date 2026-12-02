@@ -291,11 +291,19 @@ model;
   // "driftless RW; SS=0"). Endogenous so a PERMANENT innovation stays permanent —
   // the parity exercise for this block is ToT parking.
   //
-  // ⚠⚠⚠ THE DRIFT IS IMPOSED AT ZERO OVER A SIGNIFICANT ESTIMATE, AND HERE IS THE
-  // ARGUMENT (§1.-82) — do not re-estimate it without meeting the argument, and the
-  // standing rule "never impose a stylised fact against a significant estimate"
-  // (2026-06-14) is exactly why it has to be made properly. Estimated by dyn_ols the
-  // drift is +0.010012/q and SIGNIFICANT: Australia's terms of trade genuinely rose
+  // ⚠⚠⚠ THE DRIFT IS IMPOSED AT ZERO, AND HERE IS THE ARGUMENT (§1.-82) — do not
+  // re-estimate it without meeting the argument and the standing rule "never impose a
+  // stylised fact against a significant estimate" (2026-06-14).
+  // ON THE CURRENT SERIES THE DRIFT IS NOT SIGNIFICANT (RDP review 2026-12-02, read E6,
+  // research/audits_reviews/rdp_feedback_2026-12-02/evidence/EMPIRICAL.md and emp/emp_reads.txt):
+  // AU_PCOM_L is the REAL US$ price since row SP.H5 (AU_PCOM_BAR = AU_PCOM_L on history), and
+  // this form, AU_PCOM_BAR = AU_PCOM_BAR(-1) + drift, gives +0.00333/q, t 0.59 (NW4 t 0.41),
+  // 1995Q1 on, n 126; +0.00333 (t 0.62) from 1993Q2, +0.00709 (t 0.95) from 2003Q1; the real
+  // A$ price +0.0028..+0.0042/q (NW4 t 0.41..0.48). So zero is NOT imposed against a
+  // significant estimate on this series; the theory argument below stands on its own.
+  // [superseded: the drift figures below, +0.010012/q and §1.-81's +0.9961 %/q, measured the
+  // NOMINAL A$ series of §1.-81/-82, before row SP.H5.] Estimated by dyn_ols the drift was
+  // +0.010012/q and SIGNIFICANT: Australia's terms of trade genuinely rose
   // over 1993-2011, and the claim is NOT that the in-sample drift is zero. The claim
   // is that a RELATIVE PRICE cannot grow without bound on a balanced growth path —
   // a THEORY TARGET, and the coefficient policy is impose theory targets, estimate

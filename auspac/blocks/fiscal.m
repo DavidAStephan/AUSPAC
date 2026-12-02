@@ -428,10 +428,10 @@ for t = e7t0:e7t1
               *(tG(t-1) - tGr(t-1))/pval('au_tau_G_ss');
     bROW(t) = -(bF(t) + bG(t) + bH(t) + bN(t));
     cp(t)   = pval('au_rho_cp')*cp(t-1) - pval('au_phi_db')*wG(t-1) - pval('au_phi_df')*bG(t-1);
-    yfF(t) = iF(t)*wFss - tF(t);
-    yfG(t) = iG(t)*wGss;
-    yfH(t) = iH(t)*(-(wFss + wGss + wNss)) + tF(t) + tN(t) + tG(t);
-    yfN(t) = iN(t)*wNss - tN(t);
+    yfF(t) = iF(t)/100*wFss - tF(t);   % ROW RV15 (RDP review D15): the visible /100 bridge, as fiscal.mod
+    yfG(t) = iG(t)/100*wGss;
+    yfH(t) = iH(t)/100*(-(wFss + wGss + wNss)) + tF(t) + tN(t) + tG(t);
+    yfN(t) = iN(t)/100*wNss - tN(t);
 end
 
 % ⭐⭐ CONTROL C7 (D1 liveness, ROW NL5-D1): the OLD (pre-D1) debt law replayed ALONGSIDE the NEW

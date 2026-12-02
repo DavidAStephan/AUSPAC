@@ -1,0 +1,32 @@
+CAND RVC145R START 12-02 18:01:28 | Now drawing from 'Battery Power' 87% | DEV_SET=au_theta_feer=0.6748 DEV_PATCH= DEV_MCE=1 DEV_REGIMES=R0 DEV_CERTS= DEV_LR_ARMS=eps_pop_bar_B,eps_eff_bar,eps_s,eps_pibar_perm,eps_wdr_perm,eps_pop_wdr,eps_eff_wdr DEV_SKIP_LR=0
+DEV RVC145R START 12-02 18:01:29 | record 547db798bba7 | sync 1s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0_all.csv
+---- variant 1: au_theta_feer=0.6748
+DEV_SET au_theta_feer: 0.5894640047284505 -> 0.6748
+edited joint c0b20dfd53f9 (1 line(s) changed) | 1s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  R0   eps_eff_bar      govt_investment_pct          record   +1.0102 @Q130 variant   +1.0096 @Q125 Q
+  R0   eps_eff_bar      real_exchange_rate_pct       record   +0.5870 @Q92  variant   +0.6593 @Q93  MOVE
+  R0   eps_wdr          cpi_inflation_yy_pp          record   -0.0159 @Q21  variant   -0.0221 @Q20  MOVE
+  R0   eps_wdr          dwelling_investment_pct      record   -0.0209 @Q14  variant   +0.0249 @Q34  SIGN, MOVE, Q
+  R0   eps_wdr          gdp_pct                      record   +0.0390 @Q4   variant   -0.0457 @Q86  SIGN, MOVE, Q
+  R0   eps_wdr          policy_rate_ann_pp           record   +0.0135 @Q10  variant   -0.0198 @Q158 SIGN, MOVE, Q
+  R0   eps_wdr          policy_rate_qtr_pp           record   +0.0034 @Q10  variant   -0.0050 @Q158 MOVE, Q
+  R0   eps_wdr          real_exchange_rate_pct       record   -0.5729 @Q88  variant   -0.6453 @Q90  MOVE
+DEV PANEL DIFF: 3 sign, 7 move, 5 peak-quarter, 0 one-sided | 195 cells (R0)
+variant 1 panel: 87s
+LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 135 PASS, 9 FAIL, 14 ABSENT arm-regimes over 7 arms x 3 regimes
+   R0    eps_eff_bar    AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.885996    FAIL HDEP
+   R0    eps_eff_bar    AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.067930    FAIL HDEP
+   R0    eps_eff_bar    real_wage               req  +1.000000  tol 0.050000   Q(T)   +0.939759    FAIL HDEP
+   R0    eps_pop_bar_B   AU_KB_NM                req  +1.000000  tol 0.050000   Q(T)   +0.885804    FAIL HDEP
+   R0    eps_pop_bar_B   AU_RW_L                 req  +0.000000  tol 0.050000   Q(T)   -0.070409    FAIL HDEP
+   R0    eps_pop_bar_B   real_wage               req  +0.000000  tol 0.050000   Q(T)   -0.062916    FAIL
+   R0    eps_s          AU_HH_COR               req  +0.000000  tol 0.010000   Q(T)   -0.010583    FAIL HDEP
+   R0    eps_s          AU_NFA_GDP              Q(T/2)   -6.818486  Q(T-40)   -4.802437  Q(T)   -3.815842    FAIL MOVING HDEP
+   R0    eps_s          AU_NFA_GDP              req  +0.000000  tol 0.050000   Q(T)   -3.815842    FAIL MOVING HDEP
+   R0    eps_s          AU_RW_L                 req  +0.000000  tol 0.010000   Q(T)   +0.011208    FAIL HDEP
+R0 LR: 148s
+DEV RVC145R: DONE (148s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVC145R_20261202_180129.log
+LR report copied: run stamp: 2026-12-02 18:02:59 | consumption_joint.mod c0b20dfd53f9 | T=200, half-horizon 
+CAND RVC145R END 12-02 18:03:56

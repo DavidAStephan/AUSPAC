@@ -1,0 +1,27 @@
+CAND RVC98M START 12-02 18:11:58 | Now drawing from 'Battery Power' 85% | DEV_SET=au_beta_fp=0 DEV_PATCH= DEV_MCE=1 DEV_REGIMES= DEV_CERTS=eps_i,eps_s,eps_tot_perm,eps_tp,eps_pibar_au DEV_LR_ARMS= DEV_SKIP_LR=1
+DEV RVC98M START 12-02 18:11:58 | record 547db798bba7 | sync 0s
+record dev panel CACHED: record_547db798bba7_R200_M100_R0MCE_eps_i-eps_s-eps_tot_perm-eps_tp-eps_pibar_au.csv
+---- variant 1: au_beta_fp=0
+DEV_SET au_beta_fp: 0.9253 -> 0
+edited joint 8a83b253659f (1 line(s) changed) | 0s
+DEV PANEL DIFF (variant vs record, the same dev_panel settings; a REPORT, not a wall):
+  MCE  eps_tot_perm     consumption_pct              record   +0.9597 @Q80  variant   +1.1396 @Q80  MOVE
+  MCE  eps_tot_perm     cpi_inflation_qtr_pp         record   +0.1411 @Q1   variant   -0.0695 @Q1   SIGN, MOVE
+  MCE  eps_tot_perm     cpi_inflation_yy_pp          record   +0.1540 @Q2   variant   -0.1331 @Q4   SIGN, MOVE
+  MCE  eps_tot_perm     dwelling_investment_pct      record   -0.1470 @Q8   variant   +0.1047 @Q21  SIGN, MOVE, Q
+  MCE  eps_tot_perm     i10y_ann_pp                  record   +0.0441 @Q51  variant   +0.0602 @Q53  MOVE
+  MCE  eps_tot_perm     imports_pct                  record   +2.5755 @Q65  variant   +2.8348 @Q70  MOVE, Q
+  MCE  eps_tot_perm     policy_rate_ann_pp           record   -0.0913 @Q14  variant   -0.1015 @Q13  MOVE
+  MCE  eps_tot_perm     unemployment_gap_pp          record   +0.0779 @Q6   variant   +0.0617 @Q7   MOVE
+  MCE  eps_tot_perm     unemployment_rate_pp         record   +0.0779 @Q6   variant   +0.0617 @Q7   MOVE
+  R0   eps_tot_perm     consumption_pct              record   +1.0147 @Q117 variant   +1.2244 @Q119 MOVE
+  R0   eps_tot_perm     cpi_inflation_qtr_pp         record   +0.1420 @Q1   variant   -0.0695 @Q1   SIGN, MOVE
+  R0   eps_tot_perm     dwelling_investment_pct      record   +0.2211 @Q21  variant   +0.2446 @Q20  MOVE
+  R0   eps_tot_perm     gdp_pct                      record   +0.5135 @Q90  variant   +0.5679 @Q92  MOVE
+  R0   eps_tot_perm     imports_pct                  record   +2.5592 @Q117 variant   +2.8550 @Q122 MOVE, Q
+  R0   eps_tot_perm     policy_rate_ann_pp           record   -0.1689 @Q18  variant   -0.1934 @Q17  MOVE
+  R0   eps_tot_perm     policy_rate_qtr_pp           record   -0.0422 @Q18  variant   -0.0483 @Q17  MOVE
+DEV PANEL DIFF: 4 sign, 16 move, 3 peak-quarter, 0 one-sided | 155 cells (MCE+R0)
+variant 1 panel: 252s
+DEV RVC98M: DONE (252s) -- NOT SCOREABLE: no pilot, no recalibration, R0 (T=200) + MCE (T=100, no 2T ramp, no fallbacks), no HY, no PF walls, no examples; log /Users/davidstephan/AUSPAC_devws/auspac/ledger/logs/DEV_RVC98M_20261202_181158.log
+CAND RVC98M END 12-02 18:16:10

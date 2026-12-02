@@ -1,5 +1,7 @@
 function [theta, parts] = feer_theta(pp)
 % feer_theta -- ROW N4.2 (2026-09-22, register 1.-518): the FEER coefficient, DERIVED from production's long-run trade elasticities.
+%   ⚖ RDP review D4 (register 1.-1236): the result is a CALIBRATION at the frozen reference's elasticities, not a derivation on the live model: the live
+%   estimates give 0.6748, read at Tier D with au_feer_qm recalibrated and NOT adopted (nine long-run real-wage rows fail on the supply arms; apply_review_rows ROW RV4).
 %   pp : a lookup handle into production's compiled model object (pprod / h24b_pp), so the SAME formula runs at PILOT 4b (financial_anchors.m)
 %        and 7c-ii (financial.m) off the SAME numbers -- two copies of a formula are a drift hazard (row 12.7's lesson).
 % MARSHALL-LERNER AT INTERNAL BALANCE. A permanent +1 % of world demand raises the export target by x_wdr_eff; the real appreciation q (FRACTION,

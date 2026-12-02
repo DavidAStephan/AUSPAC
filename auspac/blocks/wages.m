@@ -383,7 +383,7 @@ fprintf(fid, 'this block''s pibar indexation. The architecture kept here is prod
 fprintf(fid, '=== PORTED (READ from auspac/ported/model_object.json — never typed) ====\n');
 fprintf(fid, '  %-24s = %+.10f   <- %s\n', 'au_w_pac_L1', pval('au_w_pac_L1'), wTag);   % ROW E1-w (register 1.-605)
 anchor_test(fid, 'au_w_pac_L1', bW, tW, lambda_w, numel(yW), sprintf('%s..%s', char(rangeOLS(1)), char(rangeOLS(end))), 'OLS under dynamic homogeneity; anchor: production lambda_w');   % ROW DB2.2
-fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on AU_PIBAR/100  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
+fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 - au_w_index (dynamic homogeneity) on (au_pi_ss + AU_PITAR_DEV)/100, the target path since ROW WT, not the belief AU_PIBAR  [%%/q -> fraction]\n', 'au_w_anchor', pval('au_w_anchor'));
 fprintf(fid, '  %-24s = %+.10f   <- %s, on diff(log(AU_PQ(-1))) = pi_CPI(-1)/100 (FR-BDF 0.25, ECB-BASE 0.14)\n', 'au_w_index', pval('au_w_index'), gTag);   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- derived: 1 - au_w_pac_L1 on diff(AU_PROD_LAB) = dln_prod (ROW 11.26: labour-augmenting trend)\n', 'au_w_prod_sr', pval('au_w_prod_sr'));   % ROW E1-w (register 1.-605)
 fprintf(fid, '  %-24s = %+.10f   <- kappa_w 1:1; the /100 bridge is VISIBLE in the equation (AU_PV_U/100); the SHIPPED au_w_kappa is the last value line of this report (ROW WK)\n', 'kappa_w (the reference''s)', pval('au_w_kappa'));   % ROW WK: not a value line of au_w_kappa (Check V read it as the live value)

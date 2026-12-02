@@ -27,10 +27,15 @@ h24b_db.AU_PIBAR_US = dseries(repmat(h24b_piss_us, h24b_nT, 1), h24b_db.dates(1)
 h24b_theta = h24b_pp('theta_rer_com');
 h24b_pcb   = h24b_db.AU_PCOM_BAR.data;
 h24b_norm  = mean(h24b_pcb(isfinite(h24b_pcb)));
-h24b_sbar  = -h24b_theta * 100 * (h24b_pcb - h24b_norm);
+h24b_sbar  = -h24b_theta * 100 * (h24b_pcb - h24b_norm);   % the IMMEDIATE part: SB-N1 tests the norm on it
 assert(abs(mean(h24b_sbar(isfinite(h24b_sbar)))) < 1e-10, ...
     'financial_anchors (SB-N1): AU_S_BAR mean is %.3e, not 0 -- the norm is off the wrong series', ...
     mean(h24b_sbar(isfinite(h24b_sbar))));
+% ROW RV2 (RDP review 2026-12-02, D2; register 1.-1236): the history is the model's two-part law (sbar_two_part.m, the one copy, which build_dbase.m used
+% for AU_S_GAP, so RX-C1 below still closes). [superseded: the immediate part alone]
+h24b_imm = h24b_sbar; h24b_sbar = sbar_two_part(h24b_pcb, h24b_norm, h24b_theta);
+assert(max(abs(h24b_sbar(isfinite(h24b_imm)) - h24b_imm(isfinite(h24b_imm)))) > 0.1, 'financial_anchors ROW RV2: the slower part does not move the history (it is the row''s whole point)');
+clear h24b_imm
 % ROW N4.2: the FEER leg -au_theta_feer*100*(AU_WDR_DD - AU_WDR_DD_BAR) is IDENTICALLY ZERO on history (the reference equals the fundamental
 % there, build_dbase.m), so AU_S_BAR's history is the commodity leg alone, unchanged. theta is printed for the record (feer_theta.m).
 h24b_thf = feer_theta(h24b_pp);

@@ -1,5 +1,5 @@
 AUSPAC mining block — mining business investment, SIMPLE kind=dl PAC target
-run stamp: 2026-12-01 19:25:10
+run stamp: 2026-12-02 20:29:16
 estimation range: target/companion 1995Q1..2026Q2, host 1996Q2..2026Q2 (DERIVED from the data)
 
 declared kind = dl   (§1.-46: dl can NEVER be inferred; Dynare would have said dd)
@@ -7,12 +7,12 @@ declared kind = dl   (§1.-46: dl can NEVER be inferred; Dynare would have said 
 === PORTED (READ from auspac/ported/model_object.json — never typed; rule P63 under R3) ====
   REVIEW ROW 1.5 (register 1.-1169), the HOST ships the set AUSPAC_MK = 0.03 -- NOT the port, unless that reads 'ported':
   au_ecm_pac_mining        = +0.0300000000   <- the flow error-correction speed: HELD (CALIBRATED) when AUSPAC_MK is a number; production b0_ibm = +0.1269
-  au_ib_m_pac_L1           = +0.1970299673   <- ESTIMATED conditional on the held speed (NLS); production b1_ibm = +0.0742
-  au_ib_m_pcom_sr          = +0.3146040316   <- ESTIMATED conditional on the held speed (NLS), on diff(AU_PCOM_AUD_L); production b3_ibm = +0.0986
-  au_ib_m_kgap             = +0.0544039152   <- ESTIMATED conditional on the held speed (NLS): the loading on the capital-stock gap AU_KM_TGAP(-1); native joint fit +0.094483
+  au_ib_m_pac_L1           = +0.1969039487   <- ESTIMATED conditional on the held speed (NLS); production b1_ibm = +0.0742
+  au_ib_m_pcom_sr          = +0.3152772322   <- ESTIMATED conditional on the held speed (NLS), on diff(AU_PCOM_AUD_L); production b3_ibm = +0.0986
+  au_ib_m_kgap             = +0.0549747669   <- ESTIMATED conditional on the held speed (NLS): the loading on the capital-stock gap AU_KM_TGAP(-1); native joint fit +0.094483
     last NLS t: au_ib_m_pac_L1       +0.90
     last NLS t: au_ib_m_pcom_sr      +1.49
-    last NLS t: au_ib_m_kgap         +0.75
+    last NLS t: au_ib_m_kgap         +0.76
   au_km_tgap_c             = -3.6721111892   <- the sample mean of AU_IB_M_O - AU_KM_L (DERIVED), so the gap is zero on average over the target range
   au_lambda_pcom           = +0.1000000000   <- lambda_pcom (level-to-trend EC, au_pac.mod:2376)
   au_rho_pcom              = +0.3839000000   <- rho_pcom (:3085)
@@ -23,12 +23,12 @@ declared kind = dl   (§1.-46: dl can NEVER be inferred; Dynare would have said 
   au_w_ttb4..16 <- w_ttb4..16 (time-to-build weights), sum 1.000000
   PORT LANDED (live values equal production's to 1e-12) : false
 NATIVE FIT — comparator only, re-derived from data this cycle (no "="):
-  au_ecm_pac_mining native +0.0000000000   ported +0.0300000000   ratio 4170398560.63x
-  au_ib_m_pac_L1    native +0.0711454666   ported +0.1970299673
-  au_ib_m_pcom_sr   native +0.2595807856   ported +0.3146040316
-  ANCHOR TEST au_ecm_pac_mining      native +0.000000  s.e. 0.001737  anchor +0.030000  t vs anchor -17.28  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
-  ANCHOR TEST au_ib_m_pac_L1         native +0.071145  s.e. 0.071961  anchor +0.197030  t vs anchor  -1.75  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
-  ANCHOR TEST au_ib_m_pcom_sr        native +0.259581  s.e. 0.096872  anchor +0.314604  t vs anchor  -0.57  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  au_ecm_pac_mining native +0.0000000001   ported +0.0300000000   ratio 579570072.84x
+  au_ib_m_pac_L1    native +0.0711454606   ported +0.1969039487
+  au_ib_m_pcom_sr   native +0.2595807986   ported +0.3152772322
+  ANCHOR TEST au_ecm_pac_mining      native +0.000000  s.e. 0.001737  anchor +0.030000  t vs anchor -17.27  T 121 (1996Q2..2026Q2; NLS native fit) -> DIFFERS from the anchor at 5 %
+  ANCHOR TEST au_ib_m_pac_L1         native +0.071145  s.e. 0.071963  anchor +0.196904  t vs anchor  -1.75  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
+  ANCHOR TEST au_ib_m_pcom_sr        native +0.259581  s.e. 0.096876  anchor +0.315277  t vs anchor  -0.57  T 121 (1996Q2..2026Q2; NLS native fit) -> not distinguishable from the anchor
 NOT PORTED, S-3: b_cn_pcom +1.0014 on the China gap (no series). rho_ibm_aux +0.6940 is DEAD in
   BOTH files and is deliberately NOT written -- it would re-destroy the -b0 slot (M2).
 M2 TARGET-LAW PORT: var_ib_m as an EQUATION (aux_business_inv_m.mod:189). The companion goes
@@ -57,8 +57,9 @@ imposed (disclosed):
                               ib_m_hat at EXACTLY 1, au_pac.mod:2389; §1.-77. It reached the joint
                               model with no tag until Check V (§1.-102) — a SILENT PORT for 12 sessions)
   au_pcom_drift REMOVED — AU_PCOM_L is a DRIFTLESS RW (§1.-82, production's
-  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate was +0.010012/q and
-  SIGNIFICANT; imposed away on a THEORY TARGET (a relative price cannot grow
+  pcom_bar form, au_pac.mod:2374). The dyn_ols estimate +0.010012/q was on the
+  NOMINAL A$ series [superseded: SIGNIFICANT]; on the real US$ series the drift is +0.00333/q, t 0.59
+  (RDP review E6, comment 221a, register 1.-1236). A THEORY TARGET either way (a relative price cannot grow
   without bound on a BGP; the history rides res_AU_PCOM as permanent shocks to
   a driftless trend). Full argument beside the equation in mining.mod. It was
   100% of the mining target's +0.9961%/q projection drift (§1.-81).
@@ -71,16 +72,16 @@ NOT declared: any kind-ll gap component. Production's sigma_ibm = 0, so mining's
 target carries no stationary content and a component would be zero-loaded (Check J).
 
 minted PAC expectation parameters:
-  pac_mining_pac_growth_neutrality_correction          = +0.2688433910791345
-  h_pac_mining_constant                                = -0.0079392804095115
-  h_pac_mining_var_AU_IB_M_O_lag_1                     = -0.0299999999999998
-  h_pac_mining_var_AU_PCOM_GAP_lag_1                   = +0.0109651970021001
-  h_pac_mining_var_AU_PCOM_BAR_lag_1                   = +0.0234597419999998
-  h_pac_mining_var_AU_DPCOM_lag_1                      = +0.0167737068214789
-  h_pac_mining_var_AU_S_GAP_lag_1                      = +0.0000597978711084
+  pac_mining_pac_growth_neutrality_correction          = +0.2689186512909237
+  h_pac_mining_constant                                = -0.0079392804095116
+  h_pac_mining_var_AU_IB_M_O_lag_1                     = -0.0299999999999999
+  h_pac_mining_var_AU_PCOM_GAP_lag_1                   = +0.0109646315840989
+  h_pac_mining_var_AU_PCOM_BAR_lag_1                   = +0.0234597419999999
+  h_pac_mining_var_AU_DPCOM_lag_1                      = +0.0167725933098769
+  h_pac_mining_var_AU_S_GAP_lag_1                      = +0.0000597950589802
 
 unrolled PAC expectation:
-// This file has been generated by Dynare (01-Dec-2026 19:25:10).
+// This file has been generated by Dynare (02-Dec-2026 20:29:16).
 h_pac_mining_constant + h_pac_mining_var_AU_IB_M_O_lag_1*AU_IB_M_O(-1)
  + h_pac_mining_var_AU_PCOM_GAP_lag_1*AU_PCOM_GAP(-1)
  + h_pac_mining_var_AU_PCOM_BAR_lag_1*AU_PCOM_BAR(-1)
@@ -149,6 +150,6 @@ BGP1 F1b PATCH (2026-08-31): the h own-target slot in the cherrypicked
   count==1, post-image count==1, bridge identity < 1e-12.
   ROW MF (2026-11-10): the slot reads AU_S_BAR NET OF its FEER part (+au_theta_feer*AU_FEER_L(-1)),
   the A$ conversion the companion forecasts; FEER_L reaches mining through the EC.
-  ROW AU2.G2 (2026-11-15): the growth-neutrality term is 0.2688434*diff(AU_ELS_L(-1)), the trend part of the target, not the whole target (au_ibm_leff = 1, asserted 1).
+  ROW AU2.G2 (2026-11-15): the growth-neutrality term is 0.2689187*diff(AU_ELS_L(-1)), the trend part of the target, not the whole target (au_ibm_leff = 1, asserted 1).
 
 MINING BLOCK: PORTED

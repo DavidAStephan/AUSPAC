@@ -1,0 +1,113 @@
+[12-02 20:22:27] RV CHAIN start | joint before 547db798bba7 |  -InternalBattery-0 (id=22675555)	100%; charged; 0:00 remain
+[12-02 20:22:30] A0 checkcode: no parse error in 12 files
+  ⭐ ROW RV2.2 (RVQ2): au_kappa_pi_us and au_beta_i_us multiply AU_YHAT_US (percent) with NO bridge -- [superseded] the reference's /100.
+apply_review_rows ROW RV2: AU_PCDV_L / AU_PCIB_L histories from the two-part law (launch 0.236452 / 0.248940; the slower part at launch -4.619 pp of AU_S_BAR)
+apply_review_rows ROW RV3: AU_HH_IFA and AU_HH_HA carry a deviation over at real trend growth (gap form, gate au_hh3_on)
+apply_review_rows ROW UF: risk premium on history: au_sp_rho 0.3544 (se 0.0819, 132 pairs 1993Q3-2026Q2), mean -0.210, sd 3.648, last -5.369
+build_dbase ROW RX1 + RV2: AU_S_GAP = real TWI net of the two-part AU_S_BAR (theta 0.214 + the slower part): sd 8.009 (whole rate 16.633), launch -14.023 (whole -22.476)
+financial_anchors ROW RX1 (RX-C1): AU_S_GAP + AU_S_BAR = the real TWI on 134 quarters (max 1.8e-15): PASS
+[12-02 20:28:59] A1 workspace pilot PASS -- workspace joint b7e77fdc54fb
+[12-02 20:28:59] A1 joint diff against the record: 144 changed lines
+[12-02 20:28:59] LIGHT RDRL1 start
+LIGHT RDRL1 START 2026-12-02 20:29:00 | joint before 547db798bba7 | record table copied
+L1 pilot PASS -- joint b7e77fdc54fb9b326ed715d153d72bcaef8b8f2a (6 min)
+L2 model_facts: FRESH  mod_sha1=b7e77fdc54fb9b326ed715d153d72bcaef8b8f2a  generated=2026-12-02T20:35:09  head=bf1ff92
+L3 CHECK RC: PASS -- calibration fresh (model md5 5beaf5aea226 = mod_sha1 b7e77fdc54fb, 2026-12-02 20:39:59): YUP -0.0122036666777, NADD -0.000448717841888; terminal AU_Y_GAP +0.001077 %, AU_U_GAP +0.000 (28 min)
+L4 PF NO-SHOCK REFERENCE: converged true, relres 5.039e-15 : true
+L4 HY NO-SHOCK REFERENCE: converged true, relres 2.989e-14 : true
+L4 D1: PASS
+L5 the IRFs (READ, not walled; R418):
+L5   R0   INSIDE  21 /  38 banded scored ( 55.3 %)   [0 cell(s) not scorable]
+L5   MCE  INSIDE  17 /  38 banded scored ( 44.7 %)   [0 cell(s) not scorable]
+L5   HY   INSIDE  20 /  38 banded scored ( 52.6 %)   [0 cell(s) not scorable]
+L5   D2': PASS -- 0 implausible (cell, regime) instance(s)
+L5   D3: PASS (every disagreement is ratcheted; 21 standing, 5 regained)
+L5   SIGN   eps_eff_bar    cpi_inflation_qtr_pp           MCE   -0.0388 ->   +0.0236  (+0.0624)
+L5   SIGN   eps_g          business_investment_pct        MCE   +0.7023 ->   -0.7718  (-1.4741)
+L5   SIGN   eps_g          business_investment_pct        R0    -0.8791 ->   +0.8363  (+1.7154)
+L5   SIGN   eps_pop_barB   i10y_ann_pp                    MCE   +0.0224 ->   -0.0148  (-0.0372)
+L5   SIGN   eps_s          govt_consumption_pct           HY    -0.0211 ->   +0.0312  (+0.0523)
+L5   SIGN   eps_s          govt_consumption_pct           MCE   -0.0228 ->   +0.0311  (+0.0539)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            HY    -0.2070 ->   +0.1522  (+0.3592)
+L5   SIGN   eps_tot_perm   cpi_inflation_yy_pp            R0    -0.2084 ->   +0.1545  (+0.3629)
+L5   SIGN   eps_tot_perm   i10y_ann_pp                    MCE   +0.0418 ->   -0.0356  (-0.0774)
+L5   SIGN   eps_ustarA     i10y_ann_pp                    MCE   +0.0328 ->   -0.0187  (-0.0515)
+L5   SIGN   eps_wdr        cpi_inflation_qtr_pp           MCE   +0.0053 ->   -0.0032  (-0.0085)
+L5   SIGN   eps_wdr        cpi_inflation_yy_pp            MCE   +0.0192 ->   -0.0128  (-0.0320)
+L5   SIGN   eps_wdr        govt_consumption_pct           MCE   -0.0095 ->   +0.0103  (+0.0198)
+L5   SIGN   eps_wdr        govt_investment_pct            MCE   -0.0113 ->   +0.0132  (+0.0245)
+L5   SIGN   eps_wdr        i10y_ann_pp                    R0    +0.0030 ->   -0.0032  (-0.0062)
+L5   SIGN   eps_wdr        policy_rate_ann_pp             HY    +0.0128 ->   -0.0146  (-0.0274)
+L5   SIGN   eps_wdr        policy_rate_ann_pp             R0    +0.0135 ->   -0.0138  (-0.0273)
+L5   SIGN   eps_wdr        policy_rate_qtr_pp             HY    +0.0032 ->   -0.0036  (-0.0068)
+L5   SIGN   eps_wdr        policy_rate_qtr_pp             R0    +0.0034 ->   -0.0034  (-0.0068)
+L5   MOVE   eps_s          dwelling_investment_pct        MCE   +1.3614 ->   +0.9441  (-0.4173)
+L5   MOVE   eps_s          imports_pct                    MCE   +2.3548 ->   +1.9841  (-0.3707)
+L5   MOVE   eps_s          imports_pct                    HY    +2.4593 ->   +2.1022  (-0.3571)
+L5   MOVE   eps_s          imports_pct                    R0    +2.4341 ->   +2.1011  (-0.3330)
+L5   MOVE   eps_s          dwelling_investment_pct        HY    +1.1440 ->   +0.8490  (-0.2950)
+L5   MOVE   eps_s          dwelling_investment_pct        R0    +1.1577 ->   +0.8658  (-0.2919)
+L5   MOVE   eps_s          cpi_inflation_yy_pp            MCE   -1.0898 ->   -0.8444  (+0.2454)
+L5   MOVE   eps_s          policy_rate_ann_pp             MCE   -0.9331 ->   -0.7040  (+0.2291)
+L5   MOVE   eps_s          cpi_inflation_yy_pp            HY    -0.9354 ->   -0.7069  (+0.2285)
+L5   MOVE   eps_s          cpi_inflation_yy_pp            R0    -0.9369 ->   -0.7127  (+0.2242)
+L5   MOVE   eps_s          policy_rate_ann_pp             R0    -0.7503 ->   -0.5270  (+0.2233)
+L5   MOVE   eps_s          policy_rate_ann_pp             HY    -0.7329 ->   -0.5117  (+0.2212)
+L5   MOVE   eps_g          cpi_inflation_yy_pp            HY    +0.5169 ->   +0.3169  (-0.2000)
+L5   MOVE   eps_g          cpi_inflation_yy_pp            R0    +0.5211 ->   +0.3222  (-0.1989)
+L5   MOVE   eps_c          cpi_inflation_yy_pp            R0    +0.4202 ->   +0.2509  (-0.1693)
+L5   MOVE   eps_c          cpi_inflation_yy_pp            HY    +0.4171 ->   +0.2483  (-0.1688)
+L5   MOVE   eps_s          business_investment_pct        MCE   -1.3373 ->   -1.1706  (+0.1667)
+L5   MOVE   eps_c          cpi_inflation_yy_pp            MCE   +0.4713 ->   +0.3060  (-0.1653)
+L5   MOVE   eps_s          exports_pct                    HY    -1.1190 ->   -0.9578  (+0.1612)
+L5   MOVE   eps_s          business_investment_pct        HY    -1.2491 ->   -1.0881  (+0.1610)
+L5   MOVE   eps_g          cpi_inflation_yy_pp            MCE   +0.5336 ->   +0.3728  (-0.1608)
+L5   MOVE   eps_s          business_investment_pct        R0    -1.2856 ->   -1.1268  (+0.1588)
+L5   MOVE   eps_s          gdp_pct                        R0    -1.3230 ->   -1.1660  (+0.1570)
+L5   MOVE   eps_s          gdp_pct                        HY    -1.2991 ->   -1.1423  (+0.1568)
+L5   MOVE   eps_s          exports_pct                    R0    -1.1219 ->   -0.9666  (+0.1553)
+L5   ... 129 more MOVE rows
+L5 CLASS DIFF3: 19 sign, 154 move, 0 lost, 0 gained | 624 cells compared
+LIGHT VERDICT: CONVERGES in R0, MCE and HY (the no-shock references and every standard shock solve) | joint b7e77fdc54fb | 70 min
+[12-02 21:39:47] joint b7e77fdc54fb; au_theta_feer = 0.5894640047284505;   // au_pq_ygap_sr = 0.09; au_feer_qm = 0.186;   // ROW FQ: the FEE au_sp_rho = 0.3544026772756249;   // ROW 
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-76: this bullet used to read "no income,
+  - ⚠ ALSO STALE AND CORRECTED AT §1.-97: this bullet used to read "the Taylor rule:
+  - ⚠ THIS BULLET IS STALE AND IS CORRECTED AT §1.-76: the loop from prices and
+AUSPAC THREE-REGIME SCOREBOARD -- driver §1 (ledger row 7.2). READS ONLY; RUNS NOTHING.
+FRESHNESS (stated limit 2) -- can D2/D3 be read off this table at all?
+    printed band matches the live file. D2/D3 are readable.
+D0 LONG-RUN NEUTRALITY -- the EXACT tier (dd-form charter §4): LR1 population, LR2 participation/hours/NAIRU/
+  ⚖ LD1 DISCLOSURE (no wall): commodity-price trend +10 % PERMANENT leaves at Q200 -- R0 Y-gap +0.144 / u-gap -0.001 pp / rate +0.001 | MCE Y-gap +0.107 / u-gap -0.003 pp / rate +0.005 | HY Y-gap +0.143 / u-gap -0.001 pp
+  D0: OPEN -- 87 standing failure(s), each with its owner; no new failure
+D1 SOLVES -- every regime solves the standard shock set (KILL: driver §2 clause 1)
+  D1: PASS
+D2 CLASS CONFORMANCE -- the INSIDE count over ALL banded cells per regime (R88; a DISCLOSURE RATCHET, not an exit test);
+  D2 (R88): one inside count per regime over ALL banded cells; production a COMPARATOR; not an exit test
+D2' ECONOMIC PLAUSIBILITY (R58, 2026-09-14; the principal: 'economically sensible and not crazy magnitudes')
+  D2': PASS -- 0 implausible (cell, regime) instance(s)
+  D3: PASS (every disagreement is ratcheted; 21 standing, 5 regained)
+D4 REGIME ORDERING -- the fan on eps_i.
+   D4: ordering DISCLOSED; anticipation PASS
+D5 CORRECTNESS WALLS -- the existing gate tokens (KILL: driver §2 clause 1, unchanged)
+  D5: PASS (every open wall is ratcheted)
+  D0 long-run neutral    OPEN
+  D1 solves              PASS
+  D2' plausibility       PASS
+[12-02 21:48:38] walls (run stamp 2026-12-02 21:39:53): WALL W1 : true|WALL W2 : true|  WALL W3e : true|
+  W3E-R WARN (R462: over R109's bar 0.99288 and under 0.999 -- decaying, with a half-life over 97 quarters; DISCLOSED, does not fail the wall): 0 host(s) 
+  W3E-R SMALL (R492: at or over 0.999 with E(L2) under the floor 9.531e-06 a quarter; DISCLOSED, does not fail the wall): 2 host(s) AU_HH_COR 1.00000 E(L2) 1.32e-06, AU_PQ_NM 1.00000 E(L2) 8.21e-06
+  W3E-R WITNESS-NEG (R365) PLANTED terminal wedge 1 (UIP-PV 0 pin in the T* permanent) vs T*: v2 1.16e-02 | wedge 2 (R410: lead terminal 'flat' seeded from the control) v2 3.95e-04 -- max >= 3e-3 (the plant's floor, R371
+  W3E-R WITNESS (v2, R287: the move as a fraction of each host's PEAK envelope) T* vs T*+60: 1.63e-03 (bar 5.78e-03 = min(1e-2, half the larger planted wedge), R452); largest absolute move 1.32e-08 a quarter against the 
+PF GATES (auspac, §6.5 PF half): ALL WALLS PASS
+    AU_HH_COR rho1 1.00000 rho2 0.98524 SMALL
+    AU_IB_M rho1 0.96349 rho2 0.96983 PASS
+    AU_IB_NM rho1 0.96370 rho2 0.96775 PASS
+    AU_IH rho1 0.94923 rho2 0.98750 PASS
+    AU_L_MKT rho1 0.96397 rho2 0.97354 PASS
+    AU_PQ_NM rho1 1.00000 rho2 0.99961 SMALL
+[12-02 21:50:31] R0 long-run rows, eighteen arms: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 361 PASS, 12 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+[12-02 21:53:43] the same at 400 quarters: LR NEUTRALITY PROBE (DIAGNOSTIC -- NOT SCOREABLE): WALLS OPEN -- 367 PASS, 6 FAIL, 36 ABSENT arm-regimes over 18 arms x 3 regimes
+R0, 18 arms: not passing 45 (record) -> 37 (new)
+R0, 18 arms: not passing 11 (record) -> 13 (new)
+[12-02 21:54:18] A4 mining trend +5 %, landed joint:  AU_S_BAR -0.05482 -0.10416 -0.18853 -0.31222 -0.39337 -0.48155 -0.54010 -0.54808 -0.54820 -0.54820| AU_NFA_GDP +0.10296 +0.26990 +0.54133 +0.99430 +1.45783 +2.34534 +3.48074 +3.71458 +3.73925 +3.99173|
+[12-02 21:54:18] RV LANDING CHAIN A END
