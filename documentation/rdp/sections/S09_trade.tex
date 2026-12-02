@@ -1,10 +1,16 @@
 %% S09_trade.tex -- Section 9: Trade and the Open Economy (the model of record, the dd-form joint model in auspac/)
-%% Written 2026-10-09 for row DB6.2 (ruling R193, register §1.-777) under the shared brief
-%% research/model_build/programmes/deployment_blockers_workflow_2026-10-07/DB6_2_SECTION_BRIEF.md.
-%% Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md §1.4, §1.8, §1.9, §1.11, §1.13, §1.14 (model 77c2f1ad9268);
-%%          auspac/blocks/{exports,imports,financial}_block_report.txt; evidence/db2/{provenance.tsv,anchor_tests.md};
-%%          auspac/probes/class_table_report.txt (responses); auspac/probes/lr_neutrality_report.txt (NFA rows);
-%%          auspac/scenario/DISCLOSURES.txt; auspac/KNOWN_LIMITATIONS.md. Parameter values checked with auspac/aux/model_facts.py.
+%% Rewritten 2026-12-02 against the compiled model 547db798bba7 (commit 9694741ec); first written 2026-10-09 on 77c2f1ad9268.
+%% Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md §1.4, §1.7, §1.8, §1.9, §1.11, §1.14 and §3 (model 547db798bba7);
+%%          auspac/model/consumption_joint_{mce,hyb}.mod (the forward AU_PV_FRB recursion);
+%%          auspac/blocks/{exports,imports,financial}_block_report.txt (run stamp 2026-12-01);
+%%          auspac/probes/class_table_report.txt (run stamp 2026-12-01 19:57, responses; R0 quarters are R0's own peak, auspac-q);
+%%          auspac/scenario/DISCLOSURES.txt (lines 12, 14, 24, 52, 54, 62, 63, 85, 92, 95, 98, 101, 104);
+%%          auspac/KNOWN_LIMITATIONS.md §2 (readiness matrix). Parameter values checked with auspac/aux/model_facts.py.
+%% Provenance (register "research/open project issues.md"): the gap law and premium §1.-1210 (R478) and §1.-1229 (row ST);
+%%   the equilibrium rate §1.-1205 (rows AB/AB2), §1.-1192 (row FQ), §1.-1161 (row XC), §1.-1215 (row LG), §1.-1221 (row SD);
+%%   NFA dilution and the consumption channel §1.-1206 (row EM); the export target §1.-1185 (row XT); MC9 §1.-1226;
+%%   commodity-to-AUD data range §1.-749, §1.-781. Switched-off legs: au_ga_on = au_pd_on = au_wd_on = 0, au_em_a = au_em_b = 0
+%%   (AU_SEI_L identically zero), au_s_pi = au_s_nfa = 0, au_frb_on = 1 (the RBA-type branch with au_s_mom and the UIP leg at zero weight).
 %% The archived section on the feature reference is appendix/reference/R09_trade.tex.
 
 \section{Trade and the Open Economy}
@@ -12,12 +18,12 @@
 
 Australia is a small open economy whose exports are dominated by resources sold at world prices and whose exchange rate moves
 with those prices. The open-economy side of AUSPAC has five parts: three export equations, for resource, non-resource and farm
-exports; an import equation on an import-content-weighted demand index; an error-correction law for the real exchange rate, after the
-Reserve Bank's models, with an equilibrium rate that reads commodity prices, world demand relative to home supply and public
-absorption; a net-foreign-asset (NFA) stock that accumulates the nominal trade balance less the income paid abroad; and a trend--cycle
-model of world commodity prices. No trade equation is a PAC host. All are growth-form
+exports; an import equation on an import-content-weighted demand index; a law for the real exchange rate that adjusts partially
+towards FR-BDF's discounted sum of expected real interest-rate differentials, around an equilibrium real rate set by the commodity-price
+trend and by world demand relative to home supply; a net-foreign-asset (NFA) stock that accumulates the nominal trade balance less the
+income paid abroad; and a trend--cycle model of world commodity prices. No trade equation is a PAC host. All are growth-form
 error-correction models (ECMs) without a forward expectation term, as in the feature reference, so in every regime they respond to
-the paths of their drivers alone. The exchange rate is where expectations enter the block, through a present value of expected
+the paths of their drivers alone. The exchange rate is where expectations enter the block, through the present value of expected real
 interest differentials (Section~\ref{sec:dd_trade_fx}).
 
 Throughout, $\gap{s}_t$ (\texttt{AU\_S\_GAP}) is measured in per cent and a \emph{negative} value is an \emph{appreciation} of the
@@ -28,32 +34,35 @@ equation the $/100$ is written out, as it is in the model.
 \subsection{Exports}
 \label{sec:dd_trade_exports}
 
-The exports block (thirteen equations) splits total export volume $X_t$ (\texttt{AU\_X}) into resource exports $X^{r}_t$
+The exports block (sixteen equations) splits total export volume $X_t$ (\texttt{AU\_X}) into resource exports $X^{r}_t$
 (\texttt{AU\_X\_RES}), non-resource exports $X^{nr}_t$ (\texttt{AU\_X\_NR}) and farm exports $X^{ag}_t$ (\texttt{AU\_X\_AG}), with
-$X_t = X^{r}_t + X^{nr}_t + X^{ag}_t$. The resource split was
-built after a measurement showed that a single aggregate export equation cannot carry the two at different input--output contents
-and loadings. A permanent rise in mining capacity was then delivered only approximately, and permanent arms left a permanent
-inventory flow (register \S1.-544; the split was ruled at \S1.-545). Farm exports were split out later (disclosure 52).
+$X_t = X^{r}_t + X^{nr}_t + X^{ag}_t$. The three carry different input--output contents and respond to different drivers: resource
+exports to mining capacity, farm exports to farm output and non-resource exports to world demand and competitiveness. A single
+aggregate equation cannot carry them at once, and would export a permanent rise in mining capacity only approximately.
 
 \paragraph{Non-resource exports.}
 Writing $x^{nr}_t = \ln X^{nr}_t$, the target is
 %
 \begin{equation}
-x^{nr*}_t = c_x + \beta^{nr}_{wdr}\, wdr_t + \gamma^{nr}_x\, rer^{pq}_t
+x^{nr*}_t = c_x + \beta^{nr}_{wdr}\, wdr_t + \gamma^{nr}_x\, rer^{pq}_t + \tau_x\, tr^{x}_t
   + \varepsilon^{x*}_t,
 \qquad
 rer^{pq}_t = \frac{p^{cm,aud}_t - p^{nm,cyc}_t}{100},
 \label{eq:dd_trade_xnr_target}
 \end{equation}
 %
-where $wdr_t$ (\texttt{AU\_WDR\_L}, exogenous) is the log level of world demand for Australian exports and $rer^{pq}_t$
-(\texttt{AU\_RER\_PQ\_GAP}) is the price-deflated real exchange rate. Non-resource exports therefore ride world demand and
-competitiveness alone, FR-BDF's form; an earlier leg that scaled them one for one with domestic effective labour, so that a home
-productivity rise raised trade like GDP at an unchanged real exchange rate, was removed (disclosure 62). The real rate is the
-Australian-dollar price of foreign competitors' goods, $p^{cm,aud}_t$ (\texttt{AU\_PCM\_AUD\_L}), relative to the non-mining
-value-added price measured against the inflation-target path, $p^{nm,cyc}_t$ (\texttt{AU\_PQ\_NM\_CYC}), both in per-cent log units.
-The non-resource exports gap is $x^{nr*}_t - x^{nr}_t$ (\texttt{AU\_X\_NR\_GAP}), and growth follows the reference's
-growth-form ECM:
+where $wdr_t$ (\texttt{AU\_WDR\_L}, exogenous) is the log level of world demand for Australian exports, $rer^{pq}_t$
+(\texttt{AU\_RER\_PQ\_GAP}) is the price-deflated real exchange rate and $tr^{x}_t$ (\texttt{AU\_XNR\_TR}, exogenous) is a share trend.
+The real rate is the Australian-dollar price of foreign competitors' goods, $p^{cm,aud}_t$ (\texttt{AU\_PCM\_AUD\_L}), relative to the
+non-mining value-added price measured against the inflation-target path, $p^{nm,cyc}_t$ (\texttt{AU\_PQ\_NM\_CYC}), both in per-cent
+log units. Non-resource exports therefore ride world demand and competitiveness, FR-BDF's form, with no leg on domestic supply: a
+home productivity rise reaches them only through the real exchange rate (disclosure~62). The world-demand loading
+$\beta^{nr}_{wdr}$ (\texttt{au\_xnr\_wdr} $= 1$) is a unit elasticity, the reference's total-basis loading re-expressed on the
+non-resource share. The competitiveness elasticity and the trend are estimated together with the constant by OLS over 1995Q1--2026Q2,
+with one dummy per quarter from 2020Q1 to 2021Q4 and Newey--West errors: \texttt{au\_xnr\_gamma} $= 0.5357$ ($t = 5.82$, 126
+observations), against the reference's re-expressed $0.8112$, and \texttt{au\_xnr\_tau} $= -0.4413$ per 100 quarters on the trend
+($t = -6.80$), a fall in the share of about 1.8 per cent a year that is frozen on the projection. The non-resource exports gap is
+$x^{nr*}_t - x^{nr}_t$ (\texttt{AU\_X\_NR\_GAP}), and growth follows the reference's growth-form ECM:
 %
 \begin{equation}
 \Delta x^{nr}_t = \frac{g_x}{100} + \beta^{x}_{ec}\bigl(x^{nr*}_{t-1} - x^{nr}_{t-1}\bigr)
@@ -62,30 +71,30 @@ growth-form ECM:
 \label{eq:dd_trade_xnr}
 \end{equation}
 %
-Here $\gap{y}^{us}_t$ (\texttt{AU\_YHAT\_US}, per cent) is the US output gap, which stands in for the foreign cycle. The reference's
-equation was written for total exports. Each of its short-run legs moved $\ln X$ by the non-resource share times an elasticity, so in
-the split those legs are divided by $1-w^{res}_x$ with the parameters unchanged. The non-resource exports target's loadings come from
-the same re-expression: the reference's total-basis world-demand loading equals $1-w^{res}_x$ by construction, so once divided it
-becomes a unit elasticity. The competitiveness loading becomes $\gamma^{nr}_x = \gamma_x/(1-w^{res}_x)$, where $\gamma_x = 0.3928$
-is the reference's total-basis elasticity on its competitiveness level.
+Here $\gap{y}^{us}_t$ (\texttt{AU\_YHAT\_US}, per cent) is the US output gap, which stands in for the foreign cycle, and
+$w^{res}_x$ (\texttt{au\_w\_x\_res} $= 0.5158$) is the resource share of exports. The reference's equation was written for total
+exports, so its short-run legs are divided by $1-w^{res}_x$ to act on the non-resource slice. Both legs are zero: the foreign-cycle
+leg \texttt{au\_x\_us} is imposed at zero because its estimate is not significant ($t = 1.86$), and the short-run exchange-rate leg
+\texttt{au\_x\_fx} is zero, so the exchange rate reaches non-resource exports through the target alone.
 
 The error-correction speed $\beta^{x}_{ec}$, the momentum lag $\beta^{x}_{1}$ and the coefficient $\beta^{x}_{\Delta}$ on the
 same-quarter change of the target are estimated on Australian data by ordinary least squares without a constant, in the host's own
-form, on the sample without 2020Q1--2021Q4; the reference's speed is rejected on every sample. The speed is not stable across samples:
-the shipped sample is the only one of three that identifies it, and the disclosure says so (disclosure 69). The short-run
-exchange-rate leg $\beta^{x}_{s}$ is set to zero, and the foreign-cycle leg is the reference's. The drift $g_x$ is the common
-balanced-growth rate, and it moves with the data vintage; the target's constant is estimated by OLS as a level normalisation. The
-target-change term lets world demand reach exports in the quarter it moves: without it a world-demand rise lowered GDP in the first
-year.
+form, on the sample without 2020Q1--2021Q4 (117 observations): \texttt{au\_ecm\_pac\_x} $= 0.1853$ (s.e.\ $0.0347$, $t = 5.33$),
+\texttt{au\_x\_pac\_L1} $= -0.2213$ ($t = -2.74$) and \texttt{au\_x\_do} $= 0.3007$ ($t = 2.91$). The speed is significant on each
+of the three samples the block report prints (0.1090 on the full range and 0.2025 to 2019Q4), and the reference's 0.3749 is rejected on
+the shipped one ($t = -5.46$). The drift $g_x$ (\texttt{au\_g\_x} $= 0.5537$ per cent a quarter) is the common balanced-growth rate
+and moves with the data vintage. The target-change term lets world demand reach exports in the quarter it moves.
 
 \paragraph{Farm exports.}
 Farm exports are the input--output-consistent bundle of unprocessed farm goods and have their own host: a growth-neutral ECM of the
 form of equation~\eqref{eq:dd_trade_xres} below on a target that is farm output, $x^{ag*}_t = \ln Q^{ag}_t + c_{ag}$
-(\texttt{AU\_X\_AG\_O}), with the long-run elasticity imposed at one and the impact and error-correction speeds estimated
-(disclosure 52). Farm exports therefore do not respond directly to the exchange rate or to world demand. Because they follow farm output
-with a lag, the part of a harvest that is not yet shipped is held in a farm stock (\texttt{AU\_S\_AGS}), the farm value added of the
-harvest less that of farm exports, which runs down at a fixed rate and enters inventory investment; a harvest therefore raises GDP in its
-quarter instead of displacing market output, and the stock is drawn down as exports catch up.
+(\texttt{AU\_X\_AG\_O}), with the long-run elasticity imposed at one and the two speeds estimated by OLS without a constant: the impact
+pass-through \texttt{au\_xag\_a} $= 0.3751$ ($t = 4.12$) and the error-correction speed \texttt{au\_ecm\_xag} $= 0.1018$ ($t = 2.66$);
+the constant is the sample mean of the log ratio of farm exports to farm output (disclosure~52). Farm exports therefore do not respond
+directly to the exchange rate or to world demand. Because they follow farm output with a lag, the part of a harvest that is not yet
+shipped is held in a farm stock (\texttt{AU\_S\_AGS}), the farm value added of the harvest less that of farm exports, which runs down at
+\texttt{au\_ags\_d} $= 0.4805$ a quarter and enters inventory investment; a harvest therefore raises GDP in its quarter instead of
+displacing market output, and the stock is drawn down as exports catch up.
 
 \paragraph{Resource exports.}
 Resource exports are set by capacity. Their target is an input--output identity, not a behavioural loading:
@@ -98,11 +107,11 @@ D^{\secm}_t = \sum_{k} mn^{io}_{k}\, Z^{k}_t ,
 \end{equation}
 %
 where $Q^{\secm}_t$ (\texttt{AU\_Q\_M}) is mining output; $D^{\secm}_t$ (\texttt{AU\_MN\_DOM}) is the mining value added embodied in
-domestic final demand and in non-resource exports, summed over the components $Z^k$ (household consumption, business, dwelling
-and public investment, government consumption, non-resource exports) at contents $mn^{io}_k$ (\texttt{au\_mnio\_*}, derived from the
-ABS input--output bridge rows); $mn_{xres}$ (\texttt{au\_mn\_xres\_c} $= 0.735062$, ported) is the mining content of a dollar of
-resource exports; and $\xi^{\secm}_t$ (\texttt{AU\_XR\_M}) is an exogenous ratio that equates target and actual at launch. The
-equation is a growth-neutral ECM:
+domestic final demand and in non-resource and farm exports, summed over the components $Z^k$ (household consumption, business,
+dwelling and public investment, government consumption, non-resource and farm exports) at contents $mn^{io}_k$ (\texttt{au\_mnio\_*},
+derived from the ABS input--output bridge rows); $mn_{xres}$ (\texttt{au\_mn\_xres\_c} $= 0.735062$, ported) is the mining content of a
+dollar of resource exports; and $\xi^{\secm}_t$ (\texttt{AU\_XR\_M}) is an exogenous ratio that equates target and actual at launch.
+The equation is a growth-neutral ECM:
 %
 \begin{equation}
 \Delta x^{r}_t = \Delta x^{r*}_{t-1} + a_{xr}\bigl(\Delta x^{r*}_t - \Delta x^{r*}_{t-1}\bigr)
@@ -110,20 +119,21 @@ equation is a growth-neutral ECM:
 \label{eq:dd_trade_xres}
 \end{equation}
 %
-Its two speeds are estimated on Australian data. Estimated by OLS without a
-constant on 126 quarterly observations, the impact pass-through is \texttt{au\_xres\_a} $= 0.9838$ ($t = 11.78$) and the
-error-correction speed is \texttt{au\_ecm\_xres} $= 1.1911$ ($t = 13.48$). The identity makes the block homogeneous: a permanent rise in mining capacity is exported in full, and domestic use
-of mining output crowds resource exports out one-for-one. Mining output not taken up by final demand or exports
-(\texttt{AU\_BUF\_M}) is booked as inventory investment, and it vanishes in the long run as $x^r_t$ reaches its target.
+Its two speeds are estimated on Australian data by OLS without a constant on 126 quarterly observations: the impact pass-through is
+\texttt{au\_xres\_a} $= 0.8822$ ($t = 16.57$) and the error-correction speed is \texttt{au\_ecm\_xres} $= 0.7222$ ($t = 7.76$). The
+identity makes the block homogeneous: a permanent rise in mining capacity is exported in full, and domestic use of mining output
+crowds resource exports out one-for-one. Mining output not taken up by final demand or exports (\texttt{AU\_BUF\_M}) is booked as
+inventory investment, and it vanishes in the long run as $x^r_t$ reaches its target.
 
-Mining output itself, and the mining output gap $\gap{q}^{\secm}_t$ (\texttt{AU\_QM\_GAP}) it contains, are built in the supply and
-mining blocks (Sections~\ref{sec:dd_supply} and~\ref{sec:dd_investment}). The gap follows the reference's law
-$\gap{q}^{\secm}_t = \rho_{qm}\gap{q}^{\secm}_{t-1} + \psi_{qm}(p^{com}_t - \trend{p}^{com}_t) + \psi^{wd}_{qm}\gap{y}^{us}_{t-1}/100$,
-with \texttt{au\_rho\_qm} $= 0.6352$ and \texttt{au\_psi\_qm\_wd} $= 0.1987$ ported and the commodity-gap loading
-\texttt{au\_psi\_qm} $= 0$, which is zero in the reference too and is carried rather than dropped. Because resource exports follow
-capacity rather than world demand, the model's world-demand multiplier is about half the class's
-(Section~\ref{sec:dd_trade_responses}). This departure from ECB-MC's export equation, which reads world demand one-for-one with
-no domestic-supply term \citep{angelini2025ecbmc}, was ratified and is disclosed (ruling R74, register \S1.-495; disclosure~12).
+Mining output itself is built in the supply and mining blocks (Sections~\ref{sec:dd_supply} and~\ref{sec:dd_investment}); the
+mining output gap $\gap{q}^{\secm}_t$ (\texttt{AU\_QM\_GAP}) it contains is one of this block's sixteen equations. The gap follows the
+reference's law
+$\gap{q}^{\secm}_t = \rho_{qm}\gap{q}^{\secm}_{t-1} + \psi_{qm}(p^{com}_t - \trend{p}^{com}_t) + \psi^{wd}_{qm}\gap{y}^{us}_{t-1}/100
++ \varepsilon^{qm}_t$, with \texttt{au\_rho\_qm} $= 0.6352$ and \texttt{au\_psi\_qm\_wd} $= 0.1987$ ported, the commodity-gap
+loading \texttt{au\_psi\_qm} $= 0$, which is zero in the reference too and is carried rather than dropped, and a residual that carries
+the measured mining cycle on history and is zero in projection. Because resource exports follow capacity rather than world demand, the
+model's world-demand multiplier is well below the class's (Section~\ref{sec:dd_trade_responses}). This departure from ECB-MC's export
+equation, which reads world demand one-for-one with no domestic-supply term \citep{angelini2025ecbmc}, is disclosed (disclosure~12).
 
 %% =========================================================================
 \subsection{Imports}
@@ -138,11 +148,11 @@ iad_t = \sum_{k} w^{iad}_{k}\,\ln Z^{k}_t + \varepsilon^{iad}_t,
 \end{equation}
 %
 (\texttt{AU\_IAD\_L}) with weights equal to each final-demand component's import content times its share: household consumption
-$0.5146$, non-mining business investment $0.1400$, mining investment $0.0372$, dwelling investment $0.0475$, government consumption
-$0.0833$, exports $0.1316$ and public investment $0.0457$ (\texttt{w\_iad\_*}). The export weight is split across resource,
-non-resource and farm exports at the input--output bridge's within-leg value shares and import contents, so a dollar of resource
-exports carries less import content than a dollar of the others (disclosure 54). Public investment carries its own weight; until a
-later correction it had been folded into business investment. The target and the equation are
+$0.5146$, non-mining business investment (which includes farm investment) $0.1400$, mining investment $0.0372$, dwelling investment
+$0.0475$, government consumption $0.0833$, exports $0.1316$ and public investment $0.0457$ (\texttt{w\_iad\_*}). The export weight is
+split across resource, non-resource and farm exports at the input--output bridge's within-leg value shares and import contents,
+$0.0429$, $0.0825$ and $0.0062$, so a dollar of resource exports carries less import content than a dollar of the others
+(disclosure~54). The target and the equation are
 %
 \begin{align}
 \tgt{m}_t &= c_m + \beta_{m}\, iad_t + \gamma^{ne}_m\, rpm^{ne}_t + \gamma^{e}_m\, rpm^{e}_t
@@ -159,22 +169,20 @@ non-energy and energy import prices relative to the non-mining value-added price
 growth. Demand growth therefore passes into imports one-for-one in the short run, measured as a deviation from its trend.
 
 The unit long-run elasticity on the index, \texttt{au\_m\_abs} $= 1$, is imposed as a theory target. A free levels regression on
-the weighted index returns about $1.59$, but the block report notes that this regression of one integrated log series on another
+the weighted index returns about $1.10$, but the block report notes that this regression of one integrated log series on another
 gives a scale, not a test. The relative-price loadings are derived from the reference's import-price elasticities and the
-energy/non-energy weights: \texttt{au\_gamma\_m\_ne\_w} $= -0.818425$ and \texttt{au\_gamma\_m\_e\_w} $= -0.0095$. A dearer import
+energy/non-energy weights: \texttt{au\_gamma\_m\_ne\_w} $= -0.7935$ and \texttt{au\_gamma\_m\_e\_w} $= -0.0150$. A dearer import
 lowers desired imports. The cyclical loading \texttt{chi\_m\_cyc\_w} $= 0.857633$ is the reference's cyclical import coefficient
-divided by the non-mining output weight, so that it applies to the non-mining demand gap. The speed \texttt{au\_ecm\_pac\_m} $= 0.128$ and the lag \texttt{au\_m\_pac\_L1} $= 0.146$
-are estimated by OLS in the equation's form over 1995Q1--2026Q2 ($T = 124$) and adopted under the project's rule ($|t| \ge 1.96$ against
-zero): the speed at $t = 3.51$ (s.e.\ $0.036$) and the lag at $t = 2.20$, on the import-price data history (row SP.H2aR5; on the earlier
-law history the speed was a knife-edge $0.0249$, $t = 1.96$). Neither can be distinguished from the
-carried values $0.048$ and $0.0804$ ($t = -1.82$ and $+0.93$ against them). The speed crossed the rule when the capital stocks were
-anchored to their own sector stocks (row SP.M8; it was $t = 1.85$ before) and is now the slowest of the ten PAC
-error-correction speeds (disclosure~28). The target constant is estimated by OLS as a normalisation. Two
+divided by the non-mining output weight, so that it applies to the non-mining demand gap. The speed \texttt{au\_ecm\_pac\_m} $= 0.1515$
+and the lag \texttt{au\_m\_pac\_L1} $= 0.1455$ are estimated jointly by OLS in the equation's form over 1995Q1--2026Q2 ($T = 124$)
+and adopted under the project's rule ($|t| \ge 1.96$ against zero): the speed at $t = 3.59$ (s.e.\ $0.042$) and the lag at
+$t = 2.21$. The speed differs from the reference's $0.048$ at the five per cent level ($t = 2.45$ against it); the lag cannot be
+distinguished from the reference's $0.0804$ ($t = 0.99$). The target constant is estimated by OLS as a normalisation. Two
 simplifications are disclosed: the energy import \emph{volume} is folded into one aggregate series, though energy and non-energy
-import \emph{prices} are separate and combine at the ABS import shares (Section~\ref{sec:dd_prices});
-and there are no within-component import intensities. The import price also enters household income: the consumption target reads
-actual real after-tax income, deflated by a consumption deflator that carries import prices, so a change in the terms of trade reaches
-households through real income (Section~\ref{sec:dd_households}; disclosure~49).
+import \emph{prices} are separate and combine at the ABS import shares (Section~\ref{sec:dd_prices}); and there are no
+within-component import intensities. The import price also enters household income: the consumption target reads actual real
+after-tax income, deflated by a consumption deflator that carries import prices, so a change in the terms of trade reaches households
+through real income (Section~\ref{sec:dd_households}; disclosure~49).
 
 %% =========================================================================
 \subsection{The external position}
@@ -204,159 +212,174 @@ tb^{e}_t = tb_t + \bigl(tbn_t - tb_t - tbn^{ref}_t\bigr),
 \label{eq:dd_trade_tbeff}
 \end{equation}
 %
-(\texttt{AU\_TB\_EFF}), so that a consumption boom that lowers the nominal trade balance lowers net foreign assets, which the
-target-relative gap did not do. The primary-income outflow gap (\texttt{AU\_INC\_OUT\_GAP}) is the income of the foreign owners of
-mining plus net interest on the stock:
+(\texttt{AU\_TB\_EFF}), so that a consumption boom that lowers the nominal trade balance lowers net foreign assets. The primary-income
+outflow gap (\texttt{AU\_INC\_OUT\_GAP}) is the income of the foreign owners of mining plus net interest on the stock:
 %
 \begin{equation}
 \begin{aligned}
 io_t &= o_t + \bigl(o^{n}_t - o_t - o^{ref}_t\bigr) - \frac{(i_{ss} + tp_{ss})\,\chi_{nfa}}{100}\, f_{t-1} + \varepsilon^{io}_t, \\
 o_t &= \phi_{fo}\, w^{qn}_{\secm}\Bigl[100\bigl(p^{com,aud}_t - \bar p^{com,aud}_{norm}\bigr) + 100\,\mathit{bw}_t + 100\,\gap{q}^{\secm}_t\Bigr], \\
-o^{n}_t &= 100\,\phi_{fo}\Bigl[(1-\chi_{cit})\,\frac{GOS^{\secm}_t}{Y^{n}_t} - \chi_{roy}\,\frac{V^{\secm}_{t-1}}{Y^{n}_{t-1}}\Bigr],
+o^{n}_t &= 100\,\phi_{fo}\Bigl[(1-\chi_{cit})\,\frac{GOS^{\secm}_t - \delta_{\secm}\,P^{k}_t K^{\secm}_{t-1}}{Y^{n}_t}
+  - \chi_{roy}\,\frac{V^{\secm}_{t-1}}{Y^{n}_{t-1}}\Bigr] - \mathit{ct}_t,
 \end{aligned}
 \label{eq:dd_trade_inc}
 \end{equation}
 %
-where $p^{com,aud}_t$ (\texttt{AU\_PCOM\_AUD\_EQ}) is the commodity price converted at the equilibrium real exchange rate and
-$\trend{p}^{com,aud}_t$ in equation~\eqref{eq:dd_trade_tb} its trend, $\mathit{bw}_t$ the deviation of the world bulk-price
-wedge from its reference (\texttt{AU\_PBW\_DEV}), and $o^{n}_t$ (\texttt{AU\_OWN\_N}) the foreign owners' share of the sector layer's
-mining gross operating surplus net of company tax and royalties, as a share of nominal GDP. The term in brackets, again in deviations
-from a reference path that is zero on history and on the no-shock path, makes the outflow follow the owners' income as the nominal
-sector accounts measure it; the commodity-price form $o_t$ is kept for the receipts in $tb_t$ and on history. The current-account gap is
-$ca_t = tb^{e}_t - io_t$ (\texttt{AU\_CA\_GAP}). The NFA ratio $f_t$ (\texttt{AU\_NFA\_GDP}) accumulates it,
-error-corrects at its own rate and revalues with the exchange rate:
+where $p^{com,aud}_t$ (\texttt{AU\_PCOM\_AUD\_EQ}) is the US-dollar commodity price converted at the equilibrium real exchange rate
+and the US-dollar cross-rate wedge, $\trend{p}^{com,aud}_t$ (\texttt{AU\_PCOM\_AUD\_BAR}) in equation~\eqref{eq:dd_trade_tb} the same
+conversion of its trend, and $\bar p^{com,aud}_{norm}$ (\texttt{au\_pcom\_aud\_norm}) a launch normalisation; $\mathit{bw}_t$ is the
+deviation of the world bulk-price wedge from its reference (\texttt{AU\_PBW\_DEV}); and $o^{n}_t$ (\texttt{AU\_OWN\_N}) is the foreign
+owners' share of the sector layer's mining gross operating surplus, net of depreciation of the mining capital stock $K^{\secm}$ at
+\texttt{au\_delta\_k\_m} $= 0.0154$ a quarter valued at the investment price $P^{k}_t$, of company tax and of royalties, as a share of
+nominal GDP. The last term $\mathit{ct}_t$ is the foreign owners' share of a change in the company-tax rate, which the owners of capital
+pay (disclosure~78). The term in brackets, in deviations from a reference path that is zero on history and on the no-shock path, makes
+the outflow follow the owners' income as the nominal sector accounts measure it; the commodity-price form $o_t$ is kept for the
+receipts in $tb_t$ and on history. The current-account gap is $ca_t = tb^{e}_t - io_t$ (\texttt{AU\_CA\_GAP}). The NFA ratio $f_t$
+(\texttt{AU\_NFA\_GDP}, per cent of quarterly GDP) accumulates it, is diluted by nominal growth and revalues with the total real
+exchange rate:
 %
 \begin{equation}
-f_t = (1-\theta_{nfa})\, f_{t-1} + tb^{e}_t - io_t + \kappa_{rev}\bigl(\gap{s}_t - \gap{s}_{t-1}\bigr) + \varepsilon^{f}_t .
+f_t = (1-\theta_{nfa})\, f_{t-1} + tb^{e}_t - io_t + \kappa_{rev}\bigl(\gap{s}_t + \trend{s}_t - \gap{s}_{t-1} - \trend{s}_{t-1}\bigr)
+  + \varepsilon^{f}_t .
 \label{eq:dd_trade_nfa}
 \end{equation}
 %
-On history (row SP.L4) the external accounts are ABS balance-of-payments data in per cent of quarterly GDP: $f_t$ is net foreign
-assets less their sample mean, its anchor their HP trend, and the trade and primary-income gaps the seasonally adjusted balances less
-their HP trends, so the exchange rate reads the cyclical deviation of net foreign assets from their trend (at launch about $-19$ per
-cent of quarterly GDP; before the row the gap was zero on history). Its anchor (\texttt{AU\_NFA\_BAR}) decays at its own rate, with a
-residual that carries the data's trend on history and is zero in simulation:
+On history the external accounts are ABS balance-of-payments data in per cent of quarterly GDP: $f_t$ is net foreign assets less their
+sample mean, its anchor their HP trend, and the trade and primary-income gaps the seasonally adjusted balances less their HP trends.
+The anchor (\texttt{AU\_NFA\_BAR}) decays at its own rate, with a residual that carries the data's trend on history and is zero in
+simulation:
 %
 \begin{equation}
 \trend{f}_t = \trend{f}_{t-1}\Bigl(1 - \theta_{nfa} + \frac{\chi_{nfa}(i_{ss}+tp_{ss})}{100}\Bigr) + \varepsilon^{\bar f}_t.
 \label{eq:dd_trade_nfabar}
 \end{equation}
 %
-The anchor used to fall with the commodity-price trend through the owners' share of mining income while the trade balance counted none
-of the export receipts that pay them, so residents in effect spent the owners' share and a permanent commodity rise drove net foreign
-assets far down. Since the receipts are counted in $tb_t$ and the anchor's commodity leg is gone, a permanent move in the
-Australian-dollar commodity price leaves the current account and net foreign assets close to unchanged (disclosure 63).
+Because the export receipts that pay the foreign owners are counted in $tb_t$ and the anchor carries no commodity leg, residents spend
+only their own share of a commodity windfall, and a move in the Australian-dollar commodity price does not by itself drive net foreign
+assets down (disclosure~63).
 %
-All of these coefficients are ported from the reference: \texttt{au\_theta\_nfa} $= 0.025$, \texttt{au\_chi\_nfa\_i} $= 0.5$,
-\texttt{au\_phi\_fo} $= 0.7$ (the foreign-owned share of mining), \texttt{au\_wqn\_m} $= 0.118$, \texttt{au\_nfa\_reval} $= 0.45$,
-$i_{ss} = 1.0491$ and $tp_{ss} = 0.3$ per cent a quarter. The normalisation $\bar p^{com}_{norm}$ (\texttt{au\_pcom\_norm}) is the
-sample mean of the log commodity price, re-computed with each vintage. Stationarity comes mainly from the stock's own error correction
-$\theta_{nfa}$; the exchange-rate law adds a small NFA leg ($\alpha^{nfa}_s = 1.9\times10^{-4}$, equation~\ref{eq:dd_trade_sgap}),
-and a design scoping of the dd model confirmed that the reference stabilises the stock this way (register \S1.-472). The
-reference's NFA weight in the household wealth gap is a closed item at zero and is not carried. The company-tax and royalty rates
-$\chi_{cit}$ and $\chi_{roy}$ in equation~\eqref{eq:dd_trade_inc} are the fiscal block's resource-revenue rates, the same ones that put the
+The dilution \texttt{au\_theta\_nfa} $= 0.0118$ a quarter is the accounting dilution of a ratio to nominal GDP. The other coefficients
+are ported from the reference: \texttt{au\_chi\_nfa\_i} $= 0.5$, \texttt{au\_phi\_fo} $= 0.7$ (the foreign-owned share of mining),
+\texttt{au\_wqn\_m} $= 0.118$, \texttt{au\_nfa\_reval} $= 0.45$, $i_{ss} = 1.0491$ and $tp_{ss} = 0.3$ per cent a quarter. The
+company-tax and royalty rates $\chi_{cit} = 0.1208$ and $\chi_{roy} = 0.0988$ in equation~\eqref{eq:dd_trade_inc}
+(\texttt{au\_chi\_cit\_gos}, \texttt{au\_chi\_roy\_vn}) are the fiscal block's resource-revenue rates, the same ones that put the
 public share of a commodity gain into government revenue. A gross-national-income gap (\texttt{AU\_GNI\_GAP}) is reported alongside.
 
-The long-run probe reports the NFA rows; for the permanent arms they are reports, not walls. After a transitory shock the ratio
-returns slowly: on a 10 per cent appreciation it is $-0.25$ per cent of GDP at $T/2$ and $-0.03$ at $T = 200$ in R0, which passes
-the probe's tolerance (disclosure~13 gives a half-life of about 30 quarters for these rows); on the policy-rate arm it is inside the
-tolerance at $T = 200$ in R0 and MCE and converging in HY ($-0.05$). After a temporary inflation-target shock the ratio is
-$+0.08$ per cent of GDP at $T = 200$ in R0 and about $+0.19$ to $+0.20$ in MCE and HY, converging (it was $+0.75$ to $+0.79$
-when the import speed was $0.0249$, ruling R315; row SP.H2aR5 restored the faster speed on data). By
-equation~\eqref{eq:dd_trade_nfa}, the stock settles where $\theta_{nfa} f$ balances the trade and income gaps. On a permanent commodity
-rise the trade gain and the owners' income nearly offset, so net foreign assets stay close to their no-shock path; after a consumption
-boom the nominal trade balance falls, net foreign assets fall and return, and the real exchange rate depreciates in the tail. Because
-the nominal trade balance cycles slowly, some NFA rows after temporary shocks are still returning at $T = 200$ and pass only on a
-longer horizon. Because the baseline's nominal ratios drift, debt and NFA paths
-beyond about ten years are listed as not fit for use (disclosure~5; \texttt{KNOWN\_LIMITATIONS}).
+Two forces pull the stock back. The first is the dilution $\theta_{nfa}$, the slow root of the external accounts. The second runs
+through households: the shortfall of net foreign assets from their anchor enters the consumption target inside one private net-worth
+aggregate, at the stock propensity \texttt{au\_c\_nfa} $= 0.0197$, as in AUS-M (Section~\ref{sec:dd_households}; disclosure~93). The
+exchange-rate law carries no external-position leg: it was not identified on Australian data and the Reserve Bank's small-model
+exchange-rate equations carry none (disclosure~92). External balance is therefore slow. After a permanent commodity rise net foreign
+assets fall well below their no-shock path, because the equilibrium real exchange rate is calibrated on internal balance and external
+balance is the residual (Section~\ref{sec:dd_trade_fx}). After several temporary shocks the stock is still moving at 250 years in R0:
+$+0.95$ per cent of quarterly GDP after the government-spending shock, $-2.39$ after the inflation-target shock and $+0.78$ after the
+term-premium shock (disclosure~98). Fiscal-sustainability and NFA paths beyond about ten years are listed as not fit for use
+(\texttt{KNOWN\_LIMITATIONS}).
 
 %% =========================================================================
 \subsection{The exchange rate}
 \label{sec:dd_trade_fx}
 
 \paragraph{The real gap.}
-The exchange-rate law is an error-correction model of the real rate of the form the Reserve Bank estimates (Hambur et al., RBA RDP
-2015-12; Chapman et al., RBA Bulletin, December 2018), carrying the reference's modified uncovered-interest-parity (UIP) leg, the
-Australian analogue of FR-BDF's \citep{lemoine2019frbdf}. The total real rate is $q_t = \gap{s}_t + \trend{s}_t$; the law is written
-for the gap $\gap{s}_t$ in per cent:
-%
-\begin{equation}
-\gap{s}_t = \rho_s\,\gap{s}_{t-1} + \mu_s\,\Delta q_{t-1} - \alpha^{uip}_s\, 100\,\PV^{uip}_t - \beta^{tot}_s\bigl(p^{com}_t - \trend{p}^{com}_t\bigr)
-  + \alpha^{\pi}_s\bigl(\gap{\pi}_t - \gap{\pi}^{us}_t\bigr)
-  - \alpha^{nfa}_s\, 100\,\bigl(f_{t-1} - \trend{f}_{t-1}\bigr) + \varepsilon^{s}_t ,
-\label{eq:dd_trade_sgap}
-\end{equation}
-%
-so the real rate error-corrects to its equilibrium $\trend{s}_t$ at $1-\rho_s$ a quarter, with the momentum term $\mu_s$ on its own
-lagged change (\texttt{au\_s\_mom}), estimated with Newey--West errors and $\rho_s$ imposed; an impact term on the equilibrium's change
-is not identified and is not carried (disclosure 51). Here $\gap{\pi}_t$ and $\gap{\pi}^{us}_t$ (\texttt{AU\_PI\_GAP},
-\texttt{AU\_PI\_US\_GAP}) are the domestic and US inflation gaps.
-Higher expected domestic rates and a commodity price above trend appreciate the currency. A positive inflation differential
-depreciates it, the model's stand-in for the real-rate channel (higher inflation lowers the real rate), and an external position above
-its anchor appreciates it. The persistence
-\texttt{au\_s\_rho} $= 0.775$ is set by ruling and equals the Reserve Bank's estimated speed; the free estimate on the gap history is
-slower. The UIP
-loading \texttt{au\_s\_uip} $= 0.0185$ is the reference's calibrated value, disclosed as calibrated there and here, with no
-Australian identification (disclosures~18 and~32). The commodity loading \texttt{au\_s\_tot} $= 3$ is the reference's closed
-coefficient carried through the unit bridges between the fraction-class commodity gap and the per-cent-class exchange-rate gap. The
-inflation-differential loading \texttt{au\_s\_pi} $= 0.2$ is CALIBRATED (row SP.P6b, ruling R275): on the real trade-weighted
-index the leg estimates at $-0.94$ ($t = -1.57$) and the reference's $+1$ is rejected; $0.2$ lies inside the estimate's 95 per cent
-interval and in the range where the exchange rate's responses to a productivity gain and to a cost-push shock both take the class's
-sign. The reference's $+1$ made a productivity gain appreciate the real rate. The NFA loading \texttt{au\_s\_nfa} $= 1.125\times10^{-4}$ is $1-\rho_s$ times $5.0\times10^{-4}$, the point estimate of
-the reference's direct comparator (a long-run loading of 0.050, standard error 0.050), CALIBRATED: the NFA gap was identically zero on the
-model's history when the loading was set (row RI.J), so its own data could not identify the coefficient; since row SP.L4 the gap's history
-is data and the loading is kept. The comparator's interval holds the reference's 0.084 and zero
-as well; zero was measured and fails the long-run neutrality rows (register \S1.-801, row RI.J). The law has no long-rate leg: the reference's real long-rate differential was ported and reverted on two walls
-(register \S1.-417), so term-premium shocks barely move the currency (disclosure~24).
-
-\paragraph{Expectations: the UIP present value and the belief partner.}
-$\PV^{uip}_t$ (\texttt{AU\_PV\_I\_UIP}) is the present value of expected domestic-minus-foreign interest-rate gaps. In R0 it is a
-fixed linear combination of lagged states, whose coefficients are
-the reference's belief-VAR solution at a discount factor of 0.92, written into the equation as literals. One realised term is
-added, $-0.08\,(i^{us}_t - \bar\imath^{us}_t)$, for the contemporaneous foreign rate. The policy-rate gap enters as its live lagged
-value, so R0's exchange rate responds to the path the policy rule actually takes; the other states are the insulated belief VAR's
-shadows (the \texttt{AU\_BS\_*} states), and the belief VAR itself stays insulated from the live model (disclosure 67). The ten-year
-yield's present value is built the same way (Section~\ref{sec:dd_fiscal_monetary_tenyear}). In MCE and HY, where financial markets are forward-looking, the same object is replaced by
-the forward recursion
-$\PV^{uip}_t = (1-0.92)\bigl[\gap{\imath}_t - (i^{us}_t - \bar\imath^{us}_t) - \PV^{anchor}\bigr] + 0.92\,\PV^{uip}_{t+1}$
-(Appendix~\ref{app:solution}). The exchange rate has a belief partner, $b^{s}_t = 0.775\, b^{s}_{t-1} + \varepsilon^{bs}_t$
-(\texttt{AU\_BS\_S\_GAP}), which an exchange-rate shock fires together with $\varepsilon^s_t$. Beliefs are partnered on the policy
-rate and the exchange rate only (disclosure~8). The partner's loadings in the PAC hosts' expectation vectors are of order $10^{-4}$
-or smaller (Section~\ref{sec:dd_expectations}).
-
-\paragraph{The equilibrium rate and the nominal rate.}
-The equilibrium real exchange rate $\trend{s}_t$ (\texttt{AU\_S\_BAR}) reads three fundamentals: the commodity-price trend, world
-demand relative to home supply, and public absorption.
+The real exchange rate takes FR-BDF's form \citep{lemoine2019frbdf}: its level is set by the discounted sum of expected real
+interest-rate differentials. We write that relation as a partial adjustment at the persistence of the Reserve Bank's error-correction
+model of the real rate (Hambur et al., RBA RDP 2015-12; Chapman et al., RBA Bulletin, December 2018), together with a short-run
+commodity-cycle leg and a persistent premium. The total real rate is $q_t = \gap{s}_t + \trend{s}_t$; the law is written for the gap
+$\gap{s}_t$ in per cent, in all three regimes:
 %
 \begin{align}
-\trend{s}_t &= -100\,\theta_{rer,com}\bigl(\trend{p}^{com}_t - \bar p^{com}_{norm}\bigr) - 100\,\theta_{feer}\, feer_t
-  - 100\,\theta_{ga}\, a^{g}_t,
-\label{eq:dd_trade_sbar}\\
-feer_t &= \rho_{wd}\, feer_{t-1} + (1-\rho_{wd})\Bigl[\bigl(wdr^{dd}_t - \trend{wdr}^{dd}_t\bigr)
-  - \bigl(\ell^{e}_t - q^{\secm,tr}_t - \trend{\ell}^{e}_t\bigr)\Bigr],
-\label{eq:dd_trade_feer}\\
-a^{g}_t &= \rho_{ga}\, a^{g}_{t-1} + (1-\rho_{ga})\, s_{g}\bigl(\ln G_t - \tgt{g}_t - g^{ref}_t\bigr),
-\label{eq:dd_trade_absorption}
+\gap{s}_t &= \rho_s\,\gap{s}_{t-1} - (1-\rho_s)\,\widetilde{\PV}^{r}_t - \beta^{tot}_s\bigl(p^{com}_t - \trend{p}^{com}_t\bigr) + u^{s}_t ,
+\label{eq:dd_trade_sgap}\\
+u^{s}_t &= \rho_{u}\, u^{s}_{t-1} + \varepsilon^{s}_t ,
+\label{eq:dd_trade_sprem}
 \end{align}
 %
-where $wdr^{dd}_t$ (\texttt{AU\_WDR\_DD}) is world demand de-drifted by world trend growth, $\ell^{e}_t$ (\texttt{AU\_ELS\_L}) domestic
-effective labour net of the exogenous mining-output trend $q^{\secm,tr}_t$, and their references $\trend{wdr}^{dd}_t$
-(\texttt{AU\_WDR\_DD\_BAR}) and $\trend{\ell}^{e}_t$ (\texttt{AU\_ELSQ\_BAR}), exogenous, equal them on history and are held at their
-launch values on the projection; $a^{g}_t$ (\texttt{AU\_ABS\_L}) is the smoothed excess of government consumption over its target
-times its share of GDP, net of a reference that is realised on history and taken from the no-shock path in projection. The world-demand
-and absorption legs are therefore identically zero on history and on the no-shock path, and are live only when shocked. The commodity
-elasticity \texttt{au\_theta\_rer\_com} $= 0.214$ and the smoothing \texttt{au\_rho\_wdrcap} $= 0.9$ are
-ported. The world-demand coefficient \texttt{au\_theta\_feer} $= 0.5895$ is \emph{derived}: it is the Marshall--Lerner condition at
-internal balance, computed from the trade elasticities the model carries from the reference, and gives a 0.59 per cent appreciation per 1 per cent of world
-demand. This fundamental-equilibrium (FEER) leg was added after a permanent world-demand shock was found to leave a permanent
-output gap, unemployment gap and policy-rate gap (register \S1.-516, \S1.-518). It reads world demand relative to home supply,
-provisionally, so that a global productivity rise leaves the real rate unchanged and a home-only one depreciates it (disclosure 62).
-The absorption leg makes room for sustained public demand: before it, the rule being proportional and inflation anchored, a sustained
-rise in government consumption left the output gap open; with it the real rate appreciates and exports are crowded out, and GDP
-returns to its no-shock path. Its coefficient $\theta_{ga}$ (\texttt{au\_ga\_theta}) is calibrated, not estimated, at the value that
-closes that experiment, because the excess is small and trendless on history (disclosure 70). These legs depart from the class:
-ECB-MC has no exchange rate of its own, and ECB-BASE's equilibrium real rate is a constant \citep{angelini2019ecbbase}.
+where $\widetilde{\PV}^{r}_t$ (\texttt{AU\_PV\_FRB}) is the expected real interest differential, discounted and in gap form, and
+$u^s_t$ (\texttt{AU\_S\_PREM}) is the premium. The persistence \texttt{au\_s\_rho} $=$ \texttt{au\_fr\_rho} $= 0.775$ is set by ruling
+to match the Reserve Bank's estimated speed of adjustment; the free estimate on the gap history is slower. A higher expected domestic real rate
+appreciates the currency, and so does a commodity price above its trend. The commodity-cycle loading \texttt{au\_s\_tot} $= 3$ is the
+reference's coefficient carried through the unit bridges between the fraction-class commodity gap and the per-cent-class exchange-rate
+gap: a 10 per cent cyclical commodity gap appreciates the real rate 0.3 per cent in the quarter. On history the commodity price and its
+trend are the same series, so the leg is zero there and moves only in scenarios: a 10 per cent rise held for eight quarters appreciates
+the real rate 0.28 per cent at Q1 and 1.28 per cent at Q9 in R0 (disclosure~104). The premium's persistence \texttt{au\_sp\_rho}
+$= 0.4598$ (s.e.\ $0.078$) is estimated by OLS on the law's history residual (disclosure~95). The law has no inflation-differential
+leg, whose estimate on the real trade-weighted index has the opposite sign to the reference's, no external-position leg
+(Section~\ref{sec:dd_trade_external}) and no long-rate leg: the reference's real long-rate differential is not significant in the law
+on Australian data, so term-premium shocks barely move the currency (disclosures~24 and~92).
 
+\paragraph{Expectations: the real interest differential and the belief partner.}
+In MCE and HY, where financial markets are forward-looking, the sum is the model-consistent recursion
+%
+\begin{equation}
+\widetilde{\PV}^{r}_t = \Bigl[\bigl(\gap{\imath}_t - \gap{\imath}^{us}_t\bigr) - \bigl(\gap{\pi}^{tar}_{t+1} - \gap{\pi}^{us}_{t+1}\bigr)
+  - r^{ref}_t\Bigr] + 0.92\,\widetilde{\PV}^{r}_{t+1},
+\label{eq:dd_trade_pvfrb}
+\end{equation}
+%
+where $\gap{\imath}_t$ (\texttt{AU\_I\_GAP}) is the policy-rate gap, $\gap{\imath}^{us}_t = i^{us}_t - \bar\imath^{us}_t$ the US rate's
+gap, $\gap{\pi}^{tar}_t$ (\texttt{AU\_PI\_GAP\_TAR}) domestic inflation against the target path and $\gap{\pi}^{us}_t$
+(\texttt{AU\_PI\_US\_GAP}) the US inflation gap, all in per cent a quarter, so the sum is in per cent. The reference flow $r^{ref}_t$
+(\texttt{X\_AU\_FRBREF}) makes the sum zero on history and on the regime's own no-shock path, so the recursion is in gap form; its
+terminal condition is the closed form of a flat flow, the flow's terminal value divided by $1-0.92$
+(Appendix~\ref{app:solution}). The discount 0.92 is the
+reference's. In R0 the same object is a fixed linear combination of this quarter's states, whose coefficients are the discounted
+forecasts of the reference's belief companion, written into the equation as literals, less the US rate's gap and the sum's reference
+path. Four states enter as their live values: the policy-rate gap, with a loading of 6.24, so R0's exchange rate responds to the path
+the policy rule actually takes, the US inflation gap, import-price inflation and the cyclical growth of commodity prices. The remaining
+states are the insulated belief VAR's shadows (the \texttt{AU\_BS\_*} states), among them the US output gap, whose loading is derived in
+closed form from the model's own US rule and inflation law (disclosure~101). Section~\ref{sec:dd_expectations} sets the
+recursion beside the model's other expectation terms. The exchange rate has a belief partner,
+$b^{s}_t = 0.775\, b^{s}_{t-1} + \varepsilon^{bs}_t$ (\texttt{AU\_BS\_S\_GAP}), which an exchange-rate shock fires together with
+$\varepsilon^s_t$; it enters the R0 sum and the other belief present values, among them the ten-year yield's
+(Section~\ref{sec:dd_fiscal_monetary_tenyear}). Beliefs are partnered on the policy rate and the
+exchange rate only (disclosure~8).
+
+\paragraph{The equilibrium rate.}
+The equilibrium real exchange rate $\trend{s}_t$ (\texttt{AU\_S\_BAR}) is the commodity-price trend, in two parts, plus a trade term,
+world demand relative to home supply:
+%
+\begin{align}
+\trend{s}_t &= -100\,\theta_{rer,com}\bigl(\trend{p}^{com}_t - \bar p^{com}_{norm}\bigr) - 100\,\theta_{pc}\, pc_t
+  - 100\,\theta_{feer}\, feer_t,
+\label{eq:dd_trade_sbar}\\
+pc_t &= \rho_{pc}\, pc_{t-1} + (1-\rho_{pc})\, d^{com}_t, \qquad d^{com}_t = d^{com}_{t-1} + \Delta\trend{p}^{com}_t + \varepsilon^{d}_t,
+\label{eq:dd_trade_pcib}\\
+feer_t &= \rho_{wd}\, feer_{t-1} + (1-\rho_{wd})\Bigl[\bigl(wdr^{dd}_t - \trend{wdr}^{dd}_t\bigr)
+  - \bigl(\ell^{e}_t - q^{\secm,tr}_t - \trend{\ell}^{e}_t\bigr) - (1-\omega_{qm})\bigl(q^{\secm,tr}_t - q^{\secm,ref}_t\bigr)\Bigr].
+\label{eq:dd_trade_feer}
+\end{align}
+%
+The first part, $\theta_{rer,com}$ (\texttt{au\_theta\_rer\_com} $= 0.214$, ported) on the log commodity trend less its sample mean
+$\bar p^{com}_{norm}$ (\texttt{au\_pcom\_norm}), moves at once. The second, $pc_t$ (\texttt{AU\_PCIB\_L}), smooths the change of the
+commodity trend since the launch, $d^{com}_t$ (\texttt{AU\_PCDV\_L}, zero on history), at \texttt{au\_pcib\_rho} $= 0.944$, a
+three-year half-life, with loading \texttt{au\_pcib\_theta} $= 0.1856$. Both are calibrated: the speed because the forward-solution
+checks fail at a seven-year half-life, the loading at the value that returns R0's unemployment gap to zero in the long run after a
+permanent commodity rise. The long-run commodity elasticity of the real rate is therefore about 0.40, equal to a levels regression of
+the real trade-weighted index on commodity prices and below the Reserve Bank's published estimates of 0.60 to 0.98 (disclosure~92). The
+policy rule is proportional and the neutral rate is not modelled, so this calibration makes the equilibrium real rate the model's
+long-run clearing device for non-mining demand after a terms-of-trade shift.
+
+The trade term $feer_t$ (\texttt{AU\_FEER\_L}) is a fundamental-equilibrium (FEER) leg. It reads world demand de-drifted by world trend
+growth, $wdr^{dd}_t$ (\texttt{AU\_WDR\_DD}), relative to domestic effective labour net of the exogenous mining-output trend,
+$\ell^{e}_t - q^{\secm,tr}_t$ (\texttt{AU\_ELS\_L}, \texttt{AU\_QM\_TREND}); their references $\trend{wdr}^{dd}_t$
+(\texttt{AU\_WDR\_DD\_BAR}) and $\trend{\ell}^{e}_t$ (\texttt{AU\_ELSQ\_BAR}), exogenous, equal them on history and are held at their
+launch values on the projection, so the leg is zero on history and on the no-shock path. The coefficient \texttt{au\_theta\_feer}
+$= 0.5895$ is \emph{derived}: it is the Marshall--Lerner condition at internal balance, computed from the trade elasticities the model
+carries from the reference, and gives a 0.59 per cent appreciation per one per cent of world demand; the smoothing
+\texttt{au\_rho\_wdrcap} $= 0.9$ is ported. Because the leg reads relative supply, a global productivity rise leaves the real rate
+unchanged and a home-only one depreciates it (disclosure~62). The last term reads a step in mining capacity at a weight of
+$\omega_{qm}$ (\texttt{au\_feer\_qm} $= 0.186$), not one for one, because mining capacity is not the whole economy's supply; the
+weight is calibrated as the value at which long-run net foreign assets do not move after such a step, and the term is zero on every
+standard shock (disclosure~85).
+
+Four further legs are coded in $\trend{s}_t$ with zero weight: public absorption, private demand, a separate world-demand term and a
+leaky integral of the policy-rate spread. With non-zero weights they would also restore internal balance after permanent shifts in
+public and private demand; FR-BDF, ECB-BASE, ECB-(RE)BASE and the Reserve Bank's small model pose no such shift to their exchange rates, and
+the model follows them. The cost is a small standing unemployment gap, with inflation slightly off target, after a permanent shift in
+public or private demand (disclosure~98). These equilibrium legs depart from the class in a further way: ECB-MC has no exchange rate of its
+own, and ECB-BASE's equilibrium real rate is a constant \citep{angelini2019ecbbase}.
+
+\paragraph{The nominal rate.}
 The nominal effective exchange rate $e_t$ (\texttt{AU\_E\_L}, a rise is a depreciation) is the level at which the price-deflated real
 rate equals the real rate of equation~\eqref{eq:dd_trade_sgap}:
 %
@@ -368,12 +391,11 @@ rate equals the real rate of equation~\eqref{eq:dd_trade_sgap}:
 %
 with $p^{cm,f}_t$ (\texttt{AU\_PCM\_F\_L}) the foreign-currency competitor price, so that $\Delta rer^{pq}_t = \Delta q_t/100$: the
 price-deflated real rate and the real rate of the exchange-rate law are one object, up to a launch constant, and $\trend{s}_t$ is the
-level towards which it converges through the law's own error correction. The reference's separate purchasing-power-parity correction
-of the nominal rate, which tied the two real rates together only slowly, is gone (disclosure 51). Two consequences are disclosed. First,
-a scenario that conditions the exchange rate conditions the real gap state $\gap{s}_t$, and with it the price-deflated real rate; the
-nominal path follows from domestic and foreign prices (disclosure~14). Second, on history $\gap{s}_t$ is the demeaned
-\emph{real} trade-weighted index the Reserve Bank publishes (table F15), since row SP.P6; until then it was the nominal index, an object
-mismatch the block report disclosed.
+level towards which it converges. The nominal rate carries no separate purchasing-power-parity correction (disclosure~51). Two
+consequences are disclosed. First, a scenario that conditions the exchange rate conditions the real gap state $\gap{s}_t$, and with it
+the price-deflated real rate; the nominal path follows from domestic and foreign prices (disclosure~14). Second, on history
+$\gap{s}_t$ is the real trade-weighted index the Reserve Bank publishes (table F15) net of $\trend{s}_t$, and $e_t$ is the nominal
+trade-weighted index.
 
 %% =========================================================================
 \subsection{Commodity prices}
@@ -387,41 +409,37 @@ and its cyclical growth $\Delta p^{com,c}_t$ (\texttt{AU\_DPCOM}) reads the US c
 \begin{equation}
 \begin{aligned}
 \trend{p}^{com}_t &= \trend{p}^{com}_{t-1} + \varepsilon^{\bar p}_t, \qquad
-p^{com}_t = p^{com}_{t-1} + \Delta p^{com,c}_t - \lambda_{com}\bigl(p^{com}_{t-1} - \trend{p}^{com}_{t-1}\bigr),\\
+p^{com}_t = p^{com}_{t-1} + \Delta p^{com,c}_t - \lambda_{com}\bigl(p^{com}_{t-1} - \trend{p}^{com}_{t-1}\bigr) + \varepsilon^{step}_t,\\
 \Delta p^{com,c}_t &= \rho_{com}\,\Delta p^{com,c}_{t-1} + b_{us}\frac{\gap{y}^{us}_t}{100} + b_{cn}\frac{\gap{c}^{cn}_{t-1}}{100} + \varepsilon^{com}_t,
 \qquad \gap{c}^{cn}_t = \rho_{cn}\,\gap{c}^{cn}_{t-1} + \varepsilon^{cn}_t .
 \end{aligned}
 \label{eq:dd_trade_pcom}
 \end{equation}
 %
-All six coefficients are ported from the reference: \texttt{au\_lambda\_pcom} $= 0.1$, \texttt{au\_rho\_pcom} $= 0.3839$,
-\texttt{au\_b\_us\_pcom} $= 0.2895$, \texttt{au\_b\_cn\_pcom} $= 1.0014$ and \texttt{au\_rho\_cn} $= 0.365$, together with the US gap's
-own persistence \texttt{au\_lambda\_q\_us} $= 0.8057$. Of these, $\rho_{com}$, $b_{cn}$ and $\rho_{cn}$ were estimated in the
-reference; the others are recorded there without a stated source. Commodity prices reach the rest of the model through several
-channels. The cycle and trend move the exchange rate (equations~\ref{eq:dd_trade_sgap} and~\ref{eq:dd_trade_sbar}). The level
-drives mining investment's cash-flow target (Section~\ref{sec:dd_investment}). The level also sets the mining VA price and the export
-deflators (Section~\ref{sec:dd_prices}), and through them nominal mining value added, whose surplus pays the foreign owners
-(equation~\ref{eq:dd_trade_inc}) and, through company tax and royalties, the government; the public share of the gain reaches household
-income (disclosure~67), and the fuel and import-price chain carries the rest (Section~\ref{sec:dd_prices}).
+The step $\varepsilon^{step}_t$ lets a permanent shock move the realised price with its trend in the same quarter, as the class
+table's permanent arm does. All six coefficients are ported from the reference: \texttt{au\_lambda\_pcom} $= 0.1$,
+\texttt{au\_rho\_pcom} $= 0.3839$, \texttt{au\_b\_us\_pcom} $= 0.2895$, \texttt{au\_b\_cn\_pcom} $= 1.0014$ and \texttt{au\_rho\_cn}
+$= 0.365$, together with the US gap's own persistence \texttt{au\_lambda\_q\_us} $= 0.8057$. Of these, $\rho_{com}$, $b_{cn}$ and
+$\rho_{cn}$ were estimated in the reference; the others are recorded there without a stated source. Commodity prices reach the rest of
+the model through several channels. The trend moves the equilibrium real rate in its two parts, and the cycle moves the gap law
+(equations~\ref{eq:dd_trade_sgap} and~\ref{eq:dd_trade_sbar}). The level drives mining investment's cash-flow target, whose
+expectation reads the equilibrium rate's parts (Section~\ref{sec:dd_investment}). The level also sets the mining value-added price and
+the export deflators (Section~\ref{sec:dd_prices}), and through them nominal mining value added, whose surplus pays the foreign owners
+(equation~\ref{eq:dd_trade_inc}) and, through company tax and royalties, the government; the public share of the gain reaches
+households through the budget (disclosure~77), and the fuel and import-price chain carries the rest (Section~\ref{sec:dd_prices}).
 
-\paragraph{The commodity-to-AUD channel is weak on impact.}
-On the permanent commodity-price arm the nominal rate appreciates $1.74$ per cent in the first quarter for a 10 per cent rise of the
-commodity trend, an impact elasticity of $0.174$; when the realised price itself rises 10 per cent and stays there, as in the data, the
-elasticity is $0.19$. The data elasticity is $0.22$--$0.27$, so the model undershoots by about 15--35 per cent.
-The long-run move, $2.1$--$2.3$ per cent, lies inside the data range (register \S1.-749). The equilibrium rate jumps at once, but the
-level reaches it only over several quarters, because the gap law closes at its own speed. What the model lacks is the impact share
-of the move, not the size of the anchor.\footnote{Ruling R199 allowed a remedy only as an impact term estimated and significant in the
-model's own exchange-rate law. Estimated on the US-dollar commodity index, that term is zero ($t=-0.36$), so the gap is disclosed
-(ruling R204, register \S1.-781). The undershoot comes from two simulation-only mechanisms: the realised commodity price follows
-a trend shock with a lag, which opens the closed terms-of-trade gap term, and the fuel component lifts headline inflation on impact.
-This undershoot was measured when the model's commodity history was the Australian-dollar index; since row SP.H5 the history is the
-real US-dollar index the simulation treats it as, and the commodity income it generates is converted to Australian dollars (disclosure 4).} The episode replications show the same weakness on
-history (register \S1.-765). With commodity prices and world demand imposed from 2003Q4, the record under-predicts the mining
-investment surge by 62 per cent, and the dollar appreciates too little: the bias is $+3.6$ percentage points on the nominal index
-and $+6.4$ on the real gap over 40 quarters. Over the 2012Q2 unwind, by contrast, the decline in mining investment is reproduced
-(RMSE $22.5$ per cent against $54$ for no change), and the nominal rate is tracked within $6.5$ percentage points against 17 for no
-change. These replications were run on the record version that preceded the import-price income channel (ruling R203). That
-channel works through consumption and does not enter the exchange-rate law.
+\paragraph{The commodity-to-AUD channel.}
+After a permanent 10 per cent rise in commodity prices the real exchange rate appreciates 2.25 per cent in the first quarter in R0
+(2.28 in MCE, 2.29 in HY), an impact elasticity of about 0.22. Most of the impact is the first part of the equilibrium rate, which moves
+at once; the slower part then adds nearly as much again over the following years, and the real rate settles about 4.0 per cent stronger. The
+impact sits at the lower edge of the 0.22--0.27 range that reduced-form regressions of the index on commodity prices give on Australian data for the trade-weighted
+index; that range is for the nominal index, and the model's nominal and real impacts differ by the quarter's relative inflation. The
+long-run appreciation lies well outside the class band of 1.0 to 1.5 per cent, by about 2.5 percentage points beyond its far edge, and
+beyond the reference's own long-run response of about 2.1 per cent. It is the size that the internal-balance calibration of the slower
+part requires, and it matches the levels regression on Australian data while sitting below the Reserve Bank's published long-run
+elasticities. We therefore disclose it rather than tune it back into the band.\footnote{The class band for this response comes from
+temporary terms-of-trade shocks, so it is a weak comparator for a permanent one; the Reserve Bank's estimates of the long-run elasticity
+lie further from the band than the model does.}
 
 %% =========================================================================
 \subsection{Key responses}
@@ -440,86 +458,94 @@ are comparisons, not requirements.
 \toprule
 Variable & R0 & MCE & HY & Class band \\
 \midrule
-\multicolumn{5}{l}{\emph{Exchange rate: 10\% appreciation}} \\
-Exports (\%)            & $-3.02$ (Q4)   & $-3.00$ (Q3)   & $-3.01$ (Q3)   & $[-3.55,\,-2.25]$ \\
-Imports (\%)            & $-0.28$ (Q14)  & $-0.23$ (Q2)   & $-0.28$ (Q2)   & $[-2.05,\,1.2]$ \\
-GDP (\%)                & $-0.99$ (Q4)   & $-0.97$ (Q4)   & $-0.98$ (Q4)   & $[-1.42,\,-0.30]$ \\
+\multicolumn{5}{l}{\emph{Exchange rate: 10\% appreciation on impact}} \\
+Exports (\%)            & $-1.12$ (Q5)    & $-1.10$ (Q5)    & $-1.12$ (Q5)    & $[-3.55,\,-2.25]$ \\
+Imports (\%)            & $+2.43$ (Q6)    & $+2.35$ (Q6)    & $+2.46$ (Q6)    & $[-2.05,\,1.2]$ \\
+GDP (\%)                & $-1.32$ (Q6)    & $-1.32$ (Q5)    & $-1.30$ (Q6)    & $[-1.42,\,-0.30]$ \\
+Real exchange rate (\%) & $-12.28$ (Q2)   & $-12.20$ (Q2)   & $-12.26$ (Q2)   & --- \\
 \addlinespace
 \multicolumn{5}{l}{\emph{World demand: $+1$\%, permanent}} \\
-Exports (\%)            & $+0.35$ (Q14)  & $+0.34$ (Q6)   & $+0.35$ (Q7)   & $[0.34,\,0.95]$ \\
-Imports (\%)            & $+0.19$ (Q200) & $+0.21$ (Q66)  & $+0.21$ (Q61)  & $[0.43,\,0.565]$ \\
-GDP (\%)                & $+0.01$ (Q200) & $+0.10$ (Q6)   & $+0.10$ (Q6)   & $[0.105,\,0.21]$ \\
-Real exchange rate (\%) & $-0.61$ (Q11)  & $-0.63$ (Q56)  & $-0.63$ (Q58)  & --- \\
+Exports (\%)            & $+0.27$ (Q17)   & $+0.26$ (Q16)   & $+0.27$ (Q17)   & $[0.34,\,0.95]$ \\
+Imports (\%)            & $+0.30$ (Q200)  & $+0.33$ (Q140)  & $+0.31$ (Q160)  & $[0.43,\,0.565]$ \\
+GDP (\%)                & $-0.02$ (Q200)  & $+0.04$ (Q4)    & $+0.04$ (Q4)    & $[0.105,\,0.21]$ \\
+Real exchange rate (\%) & $-0.57$ (Q88)   & $-0.57$ (Q43)   & $-0.57$ (Q55)   & --- \\
 \addlinespace
 \multicolumn{5}{l}{\emph{Commodity prices: $+10$\%, permanent}} \\
-Exports (\%)            & $+2.35$ (Q200) & $+2.11$ (Q160) & $+2.17$ (Q160) & --- \\
-Imports (\%)            & $+2.01$ (Q114) & $+2.03$ (Q160) & $+1.94$ (Q160) & --- \\
-GDP (\%)                & $+0.83$ (Q200) & $+0.78$ (Q160) & $+0.76$ (Q160) & $[0.33,\,0.35]$ \\
-Real exchange rate (\%) & $-2.14$ (Q200) & $-2.49$ (Q154) & $-2.33$ (Q153)  & $[-1.5,\,-1.0]$ \\
+Exports (\%)            & $+0.86$ (Q200)  & $+1.01$ (Q83)   & $+1.10$ (Q80)   & --- \\
+Imports (\%)            & $+2.56$ (Q117)  & $+2.57$ (Q63)   & $+2.55$ (Q125)  & --- \\
+GDP (\%)                & $+0.46$ (Q200)  & $+0.49$ (Q75)   & $+0.53$ (Q87)   & $[0.33,\,0.35]$ \\
+Real exchange rate (\%) & $-3.99$ (Q200)  & $-4.07$ (Q81)   & $-4.01$ (Q145)  & $[-1.5,\,-1.0]$ \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{0.95\linewidth}{\footnotesize Source: \texttt{auspac/probes/class\_table\_report.txt}. MCE is the table's PF column. Where
-the R0 quarter is Q200, the table reads R0 at the reference certificate's quarter, the horizon; Q160 in MCE and HY is the forward
-window's boundary. A negative real exchange rate is an appreciation.}
+\parbox{0.95\linewidth}{\footnotesize Source: \texttt{auspac/probes/class\_table\_report.txt}. MCE is the table's PF column. Q200 is
+the R0 horizon; Q160 in MCE and HY is the forward window's boundary. A negative real exchange rate is an appreciation.}
 \end{table}
 
-\emph{Exchange-rate appreciation.} A 10 per cent appreciation of the gap lowers exports by about 3.0 per cent at the trough in every
-regime, inside the class band. GDP falls about 1.0 per cent at Q4, also inside. Imports fall about 0.2 to 0.3 per cent, inside a
-band that is split on sign; before row SP.H5, which made an appreciation lower mining cash flow and mining investment in Australian
-dollars, they rose about 0.3 per cent. Year-ended CPI inflation falls about 0.85 to 0.87 percentage points, just past the band
-(disclosure~3). Dwelling investment (R0 and HY) and unemployment (all three regimes) lie outside their bands (disclosure~16 for
-the two-lobed unemployment path). Consumption moves little ($+0.10$ per cent in R0 and HY, $-0.07$ per cent in MCE), since household income carries the real-income
-gain from cheaper imports (disclosure~11).
+\emph{Exchange-rate appreciation.} The class table sets the shock to a 10 per cent appreciation on impact; the premium's persistence
+deepens it to about 12.3 per cent in the second quarter in every regime. Exports fall about 1.1 per cent, outside the class band and
+about 1.1 percentage points short of its near edge, because only non-resource exports respond to the exchange rate, through the
+competitiveness term of their target at the estimated elasticity and speed; resource exports follow capacity and farm exports follow
+farm output. GDP falls about 1.3 per cent, inside its band. Imports rise about 2.4 per cent, above a band that is split on sign by
+about 1.2 percentage points: the relative-price terms of the import target respond to cheaper imports by more than import-weighted
+demand falls. Year-ended CPI inflation falls 0.94 percentage points in R0 and HY and 1.09 in MCE, past the band's edge of $-0.80$;
+unemployment rises 0.57 to 0.94 percentage points, above the class value of 0.35; and the policy rate is cut by 0.73 to 0.93
+percentage points, beyond the band's floor of $-0.28$. Consumption ($-0.28$ to $-0.31$ per cent) and business investment ($-1.25$ to
+$-1.34$ per cent) lie inside their bands.
 
-\emph{World demand.} A permanent 1 per cent rise in world demand raises exports by about 0.34 to 0.35 per cent, at the lower edge of the
-class band. GDP peaks at about 0.10 per cent at Q6 in MCE and HY, about half of ECB-BASE's $+0.18$ per cent and below the class band
-of $0.105$--$0.21$ (disclosure~12). In R0 the table reads GDP at the horizon, where it is about $+0.01$ per cent; R0's first lobe is
-about $+0.03$ per cent at quarter 2. The FEER leg appreciates the real exchange rate by about 0.6 per cent. Imports
-rise about 0.2 per cent, below the band, as they do in the reference. Business investment rises slightly in R0 and HY ($+0.07$ per cent)
-and falls slightly in MCE ($-0.09$ per cent), short of a positive band in every regime.
-The register traces this to the accelerator reading a demand gap that does not rise, a consequence of capacity-set resource exports;
-it is disclosed, and nothing was built for it (register \S1.-749).
+\emph{World demand.} A permanent one per cent rise in world demand raises exports by about 0.27 per cent, below the class band's lower
+edge of 0.34. The FEER leg appreciates the real exchange rate by about 0.57 per cent, so the rise is a demand shock that the exchange
+rate partly offsets, and resource exports, set by capacity, do not take part. GDP peaks at about 0.04 per cent at Q4 in MCE and HY,
+less than half the band's lower edge of 0.105 (disclosure~12). In R0 GDP rises about 0.02 per cent in the first quarter and ends about
+$-0.02$ per cent at the horizon, which the table reports as the larger move. Imports rise about 0.3 per cent, below the band.
+Business investment falls slightly ($-0.10$ to $-0.14$ per cent), short of a positive band in every regime.
 
-\emph{Commodity prices.} A permanent 10 per cent rise in the commodity-price trend appreciates the nominal exchange rate by $1.74$
-per cent on impact and the real exchange rate by about $2.1$--$2.3$ per cent in the long run, beyond the class band of $[-1.5,\,-1.0]$ on the same side as the
-reference's certified $-2.13$. Exports first fall, by about 0.54 per cent around Q14--Q16, as the appreciation crowds out
-non-resource exports. They then rise by about 2.2 per cent as mining capacity builds and is exported in full. The GDP rise is about twice the
-upper edge of the class band, but the band comes from temporary shocks, a weak comparator, and the reference sits on the same side. The long-run
-output-gap trace is read as an upper bound (disclosure~4).
+\emph{Commodity prices.} A permanent 10 per cent rise in commodity prices appreciates the real exchange rate by about 2.25 per cent
+on impact and about 4.0 per cent in the long run, outside the class band of $[-1.5,\,-1.0]$ (Section~\ref{sec:dd_trade_commodity}).
+Exports first fall, by about 0.25 to 0.29 per cent around Q3--Q4, as the appreciation crowds out non-resource exports; they then rise by
+about 0.9 to 1.1 per cent as mining capacity builds and is exported in full. GDP first falls in R0 and HY (about $-0.17$ per cent at
+Q5) and then rises to about 0.5 per cent, beyond the upper edge of the class band; unemployment rises by up to 0.10 percentage points
+before it closes. Quarterly CPI inflation rises 0.14 percentage points in the first quarter in every regime; year-ended inflation then
+falls to about $-0.21$ percentage points around Q11 in R0 and HY, while MCE's largest move is the early rise of 0.15, outside the
+band of 0.01 to 0.10 in all three. The policy rate falls slightly in MCE and HY, against a band that has it rising. Consumption (about
+$+1.0$ per cent) and business investment ($+2.4$ to $+2.7$ per cent) lie inside their bands.
 
 %% =========================================================================
 \subsection{Disclosed limitations}
 \label{sec:dd_trade_limits}
 
-The model's readiness matrix lists exchange-rate, terms-of-trade, world-demand and import-price scenarios as \emph{not fit}. The reasons are the commodity-to-AUD impact undershoot, the opposed unemployment sign on an appreciation, and the
-world-demand effect at half the class (\texttt{auspac/KNOWN\_LIMITATIONS.md}). The disclosures that bear on this section are:
-world demand at about half the class GDP effect, from capacity-set resource exports (12); the non-resource export speed identified on
-one sample of three (69); the calibrated absorption leg of the equilibrium real rate (70); the exchange-rate leg of a scenario conditioning the real gap state, not a nominal path (14); the forward regimes'
-smaller impact jump, set by the calibrated UIP loading (18); the missing long-rate leg (24); the slow decay of NFA rows (13);
-drift of nominal ratios (5); the terms-of-trade income channel and its long-run upper bound (4); and the sensitivity of the
-calibrated UIP loading, among the five calibrated legs (32). The trade block's error-correction speeds are now estimated on
-Australian data: the resource-export speeds on an identity-targeted equation the reference did not have, the farm-export speeds on their
-own host, and the non-resource and import speeds in the reference's form; the exchange rate's speed is set by ruling at the Reserve
-Bank's estimate.
+The model's readiness matrix lists exchange-rate, terms-of-trade, world-demand and import-price scenarios as \emph{not fit}: after a
+permanent commodity rise GDP and the real exchange rate lie outside their bands, and world demand delivers well under the class's GDP
+effect (\texttt{auspac/KNOWN\_LIMITATIONS.md}). The disclosures that bear on this section are: world demand below the class GDP
+effect, from capacity-set resource exports and the FEER appreciation (12); the exchange-rate leg of a scenario conditioning the real gap
+state, not a nominal path (14); the missing long-rate leg (24); farm exports on farm output (52); the import index's export leg (54);
+the export closure on relative supply (62); the commodity windfall and net foreign assets (63); the mining-capacity weight in the
+equilibrium rate (85); the slower commodity part and the legs removed from the gap law (92); net foreign assets in the consumption
+target (93); FR-BDF's form of the exchange rate and its estimated premium (95); the equilibrium legs that carry zero weight and their
+cost (98); the US output gap's loading in the backward sum (101); and the commodity-cycle leg (104). The trade block's error-correction
+speeds are estimated on Australian data: the resource-export speeds on an identity-targeted equation the reference did not have, the
+farm-export speeds on their own host, and the non-resource and import speeds in the reference's form. The exchange rate's persistence is
+set by ruling at the Reserve Bank's estimate and its premium's persistence is estimated; the slower commodity part, its speed and the
+mining-capacity weight are calibrated.
 
 %% =========================================================================
 \subsection{Relation to the feature reference}
 \label{sec:dd_trade_reference}
 
 The dd model keeps the reference's open-economy architecture, described in Appendix~\ref{app:reference}. It keeps growth-form
-export and import ECMs; the import-content-weighted demand index with an imposed unit
-elasticity; the modified UIP leg for the real gap, with its present value, calibrated loading and belief partner; the
-commodity trend--cycle laws; and the trade-balance, income-outflow and NFA accounts with stock error correction. It changes these
-things. The single export equation is split into a resource equation, whose target is an input--output identity on mining output
-and whose speeds are estimated, a farm equation on farm output, and a non-resource equation re-expressed from the reference's, with its
-speeds re-estimated and no domestic-supply leg. Non-resource competitiveness is read
-from the price-deflated real exchange rate, not from the sum of the reference's trend and gap. Public investment and the three export
-types enter the import index with their own weights. The real rate error-corrects to its equilibrium with the Reserve Bank's speed and
-momentum, and the nominal rate carries no separate parity correction. The equilibrium real rate gains a world-demand (FEER) leg, read
-relative to home supply, with a derived coefficient, and a public-absorption leg with a calibrated one. Net foreign assets accumulate the
-nominal trade balance, the receipts that pay the foreign owners of mining are counted, the owners are paid from the mining surplus net of
-company tax and royalties, and the anchor's commodity leg is gone. It drops the
-reference's real long-rate leg in the exchange-rate law, whose port was reverted, and the reference's aggregate export
-equation, with its domestic-absorption crowd-out, which the resource identity now delivers exactly.
+export and import ECMs; the import-content-weighted demand index with an imposed unit elasticity; the exchange-rate belief partner;
+the commodity trend--cycle laws and the commodity-cycle loading of the exchange rate; non-resource competitiveness measured as the
+price-deflated real exchange rate; and the trade-balance, income-outflow and NFA
+accounts with stock error correction. It changes these things. The single export equation is split into a resource equation, whose
+target is an input--output identity on mining output and whose speeds are estimated, a farm equation on farm output, and a non-resource
+equation whose competitiveness elasticity, share trend and speeds are estimated, with no domestic-supply leg and no foreign-cycle leg.
+Public investment and the three export types enter the import index with their own weights. The real exchange rate adjusts partially,
+at the Reserve Bank's persistence, towards FR-BDF's discounted expected real interest differential, with an estimated premium; the
+reference's modified uncovered-interest-parity loading, its inflation-differential leg and its NFA leg carry no weight, and the nominal
+rate carries no separate parity correction. The equilibrium real rate gains a slower commodity part with a calibrated loading and a
+world-demand (FEER) leg read relative to home supply, with a derived coefficient. Net foreign assets accumulate the nominal trade balance
+and are diluted at the accounting rate; the receipts that pay the foreign owners of mining are counted; the owners are paid from the
+mining surplus net of depreciation, company tax and royalties; the anchor's commodity leg is gone; and households read the external
+position in their net worth. It drops the reference's real long-rate leg in the exchange-rate law and the reference's aggregate export
+equation, with its domestic-absorption crowd-out, which the resource identity delivers exactly.

@@ -1,11 +1,15 @@
 %% A_pac.tex — Appendix A: The PAC Framework
-%% Source facts: paper_sections/03-methodology.md (§3.4, §3.5);
-%%               paper_sections/23-appendix-D-hvectors.md (§D.1–D.5);
-%%               paper_sections/26-appendix-G-businv-pac-rejection.md (§G.1–G.7);
-%%               dynare/au_pac.mod (parameter assignments, live equations);
-%%               documentation/rdp/tables/tab_hvectors.tex;
-%%               documentation/rdp/tables/tab_pac_blocks.tex.
-%% Numbers verified against au_pac.mod and pinned sources.
+%% Revised 2026-12-02 against the compiled model of record 547db798bba7 (commit 9694741ec): the general PAC theory is kept;
+%% every statement about the model of record was re-checked, and the material that describes the archived feature reference
+%% (archive/au_pac.mod, frozen) is labelled as such.
+%% Model-of-record sources: documentation/AUSPAC_MODEL_DESCRIPTION.md (sections 1.1-1.7, 1.15, 4); auspac/blocks/*.mod
+%%   (pac_target_info, pac_model discount); auspac/blocks/*_block_report.txt; auspac/blocks/step5_belief_layer_report.txt;
+%%   auspac/model/build_joint_mce.m and consumption_joint_{mce,hyb}.mod (PE_MCE_*, au_gn_mce_*, au_pq_pitar_mce);
+%%   auspac/scenario/DISCLOSURES.txt lines 9, 42, 100. Values checked with model_facts.py.
+%% Reference sources (unchanged facts): paper_sections/03-methodology.md (§3.4, §3.5); 23-appendix-D-hvectors.md;
+%%   26-appendix-G-businv-pac-rejection.md; archive/au_pac.mod; archive/gates/check_bk_report_regime{1,2}.txt (BK counts);
+%%   auspac/ported/CURRENT_IRF_PINS.txt (2026-08-20 vintage; byte-identical to archive/pins/); tables/tab_hvectors.tex,
+%%   tables/tab_pac_blocks.tex (generated, describe the reference).
 
 \section{The PAC Framework}
 \label{app:pac}
@@ -17,28 +21,30 @@ first-order condition.
 Section~\ref{sec:pac_weights} derives the closed-form present-value weights and
 states the $+1$ coefficient restriction.
 Section~\ref{sec:pac_gn} documents the growth-neutrality correction.
-Section~\ref{sec:pac_itols} describes the iterative OLS algorithm.
+Section~\ref{sec:pac_itols} describes the iterative OLS algorithm of the archived reference.
 Section~\ref{sec:pac_mce} derives the $m=1$ model-consistent-expectations
-recursion used in the HYBRID and full-MCE regimes.
-Section~\ref{sec:pac_hvec} documents the $h$-vector construction and the
-production-model frozen policy-function literals.
+recursion used in the full-MCE regime.
+Section~\ref{sec:pac_hvec} documents the $h$-vector construction, in the reference and in the
+model of record.
 Section~\ref{sec:pac_busrej} records the business-investment PAC rejection on
-Australian data and the Option-1 calibration adopted in production.
+Australian data, the calibration the reference adopted and the form the model of record carries.
 The notation follows the FR-BDF convention of \citet{lemoine2019frbdf} and
 \citet{dubois2026frbdf}, which this appendix cites for any claim about the
 French reference specification; AU-specific departures are stated explicitly.
 
 The cost function, the present-value weights, the $+1$ restriction, the growth-neutrality
 correction and the $m=1$ recursion (Sections~\ref{sec:pac_cost}--\ref{sec:pac_gn} and the first
-part of Section~\ref{sec:pac_mce}) apply to both models in this paper.  The implementation
+part of Section~\ref{sec:pac_mce}) apply to both models in this paper. The implementation
 details that follow them --- the preprocessor regimes, the frozen $h$-vector literals of
 \texttt{au\_pac.mod}, the analytical $\kappa$ form of the investment blocks, the iterative OLS
 estimates, the Blanchard--Kahn counts and the business-investment calibration --- describe the
-archived feature reference.  The model of record's PAC hosts, their belief companions and its
-regime builder are described in Section~\ref{sec:dd_expectations} and
-Appendix~\ref{app:solution}: each host's backward expectation is built by Dynare's PAC tools
-from that host's own companion, and its MCE regime replaces each host's expectation by the recursion of
-Section~\ref{sec:pac_mce} on the live target.
+archived feature reference, and each subsection says where the model of record differs. The
+model of record's six PAC hosts, their belief companions and its regime builder are described in
+Section~\ref{sec:dd_expectations} and Appendix~\ref{app:solution}: each host's backward
+expectation is minted by Dynare's PAC tools from that host's own companion, the hybrid regime
+keeps those backward expectations, and the full-MCE regime replaces each host's expectation by
+the recursion of Section~\ref{sec:pac_mce} on the live target, with a growth-neutrality loading
+of its own in four hosts.
 
 %% ============================================================
 \subsection{Cost function and first-order condition}
@@ -74,7 +80,8 @@ inertia in the adjustment; and the infinite forward sum captures the
 anticipation effect: agents accelerate adjustment when they expect the target
 to move.
 This is the specification of \citet{lemoine2019frbdf} (Section 3) and
-\citet{dubois2026frbdf} (Section 3.2), adapted to the AU notation.
+\citet{dubois2026frbdf} (Section 3.2), adapted to the AU notation. Every PAC host of the model
+of record uses the discount factor $\beta=0.98$.
 
 %% ============================================================
 \subsection{Present-value weights and the imposed \texorpdfstring{$+1$}{+1}
@@ -95,7 +102,7 @@ cost~\eqref{eq:pac_cost}.\footnote{
   $\lambda^2 - (1 + a_0 + \omega)\lambda + a_0 = 0$, where
   $\omega \equiv \sum_{i \ge 0} d_i = c_y/(c_y+c_\Delta)\cdot(1-\chi)^{-1}$.
   The stable root $\chi$ is the smaller root of this quadratic.
-  For $m=2$ the polynomial is degree 3, and for employment ($m=4$) it is
+  For $m=2$ the polynomial is degree 3, and for $m=4$ it is
   degree 5; in each case $\chi$ is the unique real root in $(0,1)$.
 }
 Writing $\omega \equiv \sum_{i \ge 0} d_i$, the geometric-series formula gives
@@ -122,16 +129,20 @@ the PAC short-run equation~\eqref{eq:pac_foc} can be written compactly as
 where the growth-neutrality correction $\mathrm{GN}\cdot\Delta\bar{y}^{*}$
 is defined in Section~\ref{sec:pac_gn}.
 AUSPAC \emph{imposes} the $+1$ coefficient as a maintained structural
-restriction across all five PAC blocks, following the FR-BDF convention
+restriction, following the FR-BDF convention
 \citep{lemoine2019frbdf,dubois2026frbdf} and the ECB-BASE / ECB-MC family
-\citep{adjemian2024ecbrebase,angelini2025ecbmc}.
+\citep{adjemian2024ecbrebase,angelini2025ecbmc}. The archived reference imposed it across its
+five PAC blocks. In the model of record it holds in all six hosts in composite form: the
+expectation of the target's trend component enters with coefficient one, and each gap
+component's expectation enters at that component's weight in the composite target, so that the
+expectation of the whole target carries a unit coefficient.
 Imposing rather than freely estimating the restriction preserves the
 expectation-channel IRFs, which are the primary object of policy interest:
 a freely fitted forward weight is neither theory-consistent, policy-invariant,
 nor growth-neutral.
 
-Under \emph{VAR-based expectations} (production regime, REGIME$=0$), the
-conditional forecast of the state vector $X_{t+i}$ is $\Phi^i X_{t-1}$,
+Under \emph{VAR-based expectations} (the reference's REGIME$=0$ and the model of record's R0),
+the conditional forecast of the state vector $X_{t+i}$ is $\Phi^i X_{t-1}$,
 where $\Phi$ is the companion matrix of the insulated belief VAR.
 Substituting into~\eqref{eq:pac_pvop} and summing the geometric series gives
 \begin{equation}
@@ -139,22 +150,26 @@ Substituting into~\eqref{eq:pac_pvop} and summing the geometric series gives
 \PV_t(\Delta y^{*}) = \sum_{i \ge 0} d_i\,e_{y^*}^{\prime}\,\Phi^i\,X_{t-1}
   = e_{y^*}^{\prime}\,\underbrace{(I - \chi\Phi)^{-1}\chi\Phi}_{\displaystyle\equiv PV_z}\,X_{t-1},
 \end{equation}
-convergent when $\chi\cdot\max|\mathrm{eig}(\Phi)| < 1$, a condition verified
-for all five production-model blocks (see Table~\ref{tab:chi_pv}).
+convergent when $\chi\cdot\max|\mathrm{eig}(\Phi)| < 1$.
 The operator $PV_z = (I-\chi\Phi)^{-1}\chi\Phi$ is the present-value resolvent
 of the companion; its rows give the discounted-sum projection of each state.
 Pre-multiplying by the target-state selector $e_{y^*}^{\prime}$ and evaluating
-at the estimated companion yields the frozen $h$-vector documented in
-Section~\ref{sec:pac_hvec}.
+at the estimated companion yields the $h$-vector documented in Section~\ref{sec:pac_hvec}. In
+the reference the vector was evaluated once and frozen as a literal; in the model of record
+Dynare evaluates the same object for each component of each host's composite target, with the
+form of the sum set by the component's kind (Section~\ref{sec:dd_expectations_pac}).
 
-Table~\ref{tab:chi_pv} records the $\chi$ values and operator convergence
-checks for all five fitting blocks, reproduced from the independent
+Table~\ref{tab:chi_pv} records the reference's $\chi$ values and operator convergence
+checks for its five fitting blocks, reproduced from the independent
 MATLAB verification (\texttt{verify\_pac\_chi\_pv.m}).
 The operator matches the truncated geometric sum $\sum_{h \ge 1}(\chi\Phi)^h$
-to machine precision (worst case $9.4 \times 10^{-16}$) in every block.
+to machine precision (worst case $9.4 \times 10^{-16}$) in every block. The model of record's
+counterpart is the mint reproduction test: its six minting units reproduce the reference's
+frozen loadings bit for bit on the reference's own companions, worst absolute difference below
+$10^{-16}$ (\texttt{auspac/blocks/step5\_belief\_layer\_report.txt}).
 
 \begin{table}[htbp]
-\caption{$\chi$ / present-value operator reproduction
+\caption{$\chi$ / present-value operator reproduction in the archived reference
   (\texttt{verify\_pac\_chi\_pv.m}; $\beta_{pac}=0.98$;
   source: \citealt{lemoine2019frbdf} / \citealt{dubois2026frbdf} Section 3.3).}
 \label{tab:chi_pv}
@@ -175,8 +190,8 @@ Business inv. & 0.5921 & 0.5542 & 8.4e-15 & 0.5921 & $-0.0029$ on $\hat{q}$ \\
 \bottomrule
 \end{tabular}
 \medskip\par
-\noindent\textit{Notes:} All values from estimation-side companion vintage
-(\texttt{results\_*.mat}); the production $h$-vector literals in
+\noindent\textit{Notes:} Archived reference. All values from its estimation-side companion
+vintage (\texttt{results\_*.mat}); its production $h$-vector literals in
 \texttt{au\_pac.mod} were subsequently regenerated from a later belief companion
 (Section~\ref{sec:pac_hvec}), so the individual loadings differ from those in
 this table while the operator-faithfulness result carries over structurally.
@@ -222,10 +237,17 @@ In practice the correction term multiplies the trend growth rate of the target
 so it adds no free parameter and does not alter the adjustment dynamics
 around the BGP.
 
-For the two investment blocks (housing investment and non-mining business
-investment), where the VAR-side expectation uses the growth-neutral analytical
-$\kappa$ form rather than a frozen literal, the growth-neutrality condition is
-enforced through the computed gain:
+In the model of record Dynare mints the correction with the loadings and attaches it to the
+lagged growth of each host's trend component (kind \texttt{dd}); the mining host, whose single
+target is a level of kind \texttt{dl}, attaches it to the lagged growth of effective labour,
+the target's own trend. The compiled corrections are listed in
+Table~\ref{tab:dd_expectations_hosts}. The full-MCE regime carries its own correction, derived
+in Section~\ref{sec:pac_mce}.
+
+In the archived reference the two investment blocks (housing investment and non-mining business
+investment) used the growth-neutral analytical $\kappa$ form rather than a frozen literal for
+their VAR-side expectation, and the growth-neutrality condition was enforced through the
+computed gain:
 \begin{equation}
 \label{eq:pac_kappa}
 \kappa_{pac} = \frac{b_0(1-\rho_{aux})}{1-(1-b_0)\beta_{pac}\rho_{aux}},
@@ -240,6 +262,8 @@ $\beta_{pac}=0.98$ give $\kappa_{pac,ib} = 0.0763$ (as computed in
 \texttt{au\_pac.mod}).
 For housing investment, $b_0=0.5397$, $\rho_{ih,aux}=0.699$, and
 $\beta_{pac}=0.98$ give $\kappa_{pac,ih} = 0.2373$.
+The model of record has no $\kappa$ form: both investment hosts carry minted expectations of
+their composite targets.
 
 %% ============================================================
 \subsection{Iterative OLS algorithm}
@@ -251,7 +275,7 @@ $\PV_t(\Delta y^{*})$ as a generated regressor: it is a function of $\chi$,
 which is itself a function of the estimated coefficients $a_0, a_k$.
 This creates a dependence between the regressors and the parameters that
 rules out a single-step OLS estimation.
-The iterative OLS algorithm resolves this loop:
+The archived reference resolved this loop by iterative OLS:
 
 \begin{enumerate}
 \item For the block in question, construct a block-specific auxiliary VAR(1)
@@ -275,30 +299,38 @@ The iterative OLS algorithm resolves this loop:
 \end{enumerate}
 
 \noindent
-All four AU-identified fitting blocks (VA price, consumption, housing
+In the reference all four AU-identified fitting blocks (VA price, consumption, housing
 investment, employment) converged in 3--22 iterations.
 The business investment block converged onto its parameter clamps, a deeper
 rejection signal documented in Section~\ref{sec:pac_busrej}.
 
-The committed per-block artefacts under \texttt{data/pac\_blocks/results\_*.txt}
-are the source of truth for every coefficient quoted in the block chapters.
-As a robustness check, three estimation-side variants accompany the iterative
+The reference's per-block artefacts under \texttt{data/pac\_blocks/results\_*.txt}
+are the source of truth for every reference coefficient quoted in this paper.
+As a robustness check, three estimation-side variants accompanied the iterative
 OLS results. First, Dynare's native \texttt{pac.estimate.nls} routine
 \citep{adjemian2024dynare} was applied to the same block auxiliary VARs and
-data for the three core PAC blocks; NLS lands on the production values to
-three decimal places ($|\Delta b_0| \le 0.006$) and keeps the ECM speeds in
-$(0,1)$ without the production clamps (\texttt{data/pac\_blocks/nls/}).
+data for the three core PAC blocks; NLS landed on the reference values to
+three decimal places ($|\Delta b_0| \le 0.006$) and kept the ECM speeds in
+$(0,1)$ without the clamps (\texttt{data/pac\_blocks/nls/}).
 Second, Newey--West HAC $t$-statistics (Bartlett kernel,
-$L = \lfloor 4(N/100)^{2/9} \rfloor$) change no significance classification
+$L = \lfloor 4(N/100)^{2/9} \rfloor$) changed no significance classification
 from heteroskedasticity-robust standard errors, with the largest widening in
 the export speed ($t$: 4.6 to 3.6, still strongly significant;
 \texttt{results\_hac\_tstats.txt}).
-Third, pre-COVID (to 2019:Q4) re-runs show all parameters stable within
+Third, pre-COVID (to 2019:Q4) re-runs showed all parameters stable within
 0.4 standard errors, with the one disclosed instability in the export ECM
-speed (rises from 0.37 to 0.56, 2.3 standard errors, when border-closure
+speed (rising from 0.37 to 0.56, 2.3 standard errors, when border-closure
 quarters are excluded; \texttt{results\_precovid\_robustness.txt}).
 
-Table~\ref{tab:pac_blocks} summarises the five PAC blocks.
+The model of record does not use iterative OLS. A block that estimates its host does so by
+nonlinear least squares in Dynare's PAC form (\texttt{pac.estimate.nls}), with the expectation
+computed from the block's own companion, and prints the native fit beside the carried value
+(the consumption block carries no native fit); most speeds are calibrated against those native
+fits, and the block reports
+(\texttt{auspac/blocks/<block>\_block\_report.txt}) are the source of every coefficient of the
+model of record (Table~\ref{tab:dd_expectations_hosts}).
+
+Table~\ref{tab:pac_blocks} summarises the reference's five PAC blocks.
 
 \input{tables/tab_pac_blocks}
 
@@ -308,12 +340,9 @@ Table~\ref{tab:pac_blocks} summarises the five PAC blocks.
 \label{sec:pac_mce}
 %% ============================================================
 
-Under the HYBRID (REGIME$=2$) and full-MCE (REGIME$=1$) regimes, the
-VAR-branch closed-form expansion~\eqref{eq:pac_pv_closeform} is replaced by
-a genuine forward recursion.
-For depth $m=1$ --- the order used by the VA-price, consumption, and, in the
-forward branch, both investment blocks --- the infinite discounted sum
-$\PV_t(\Delta y^{*})$ satisfies the recursion
+Under full model-consistent expectations the VAR-branch closed-form
+expansion~\eqref{eq:pac_pv_closeform} is replaced by a genuine forward recursion.
+For depth $m=1$ the infinite discounted sum $\PV_t(\Delta y^{*})$ satisfies the recursion
 \begin{equation}
 \label{eq:pac_mce_rec}
 \mathrm{pac}^{y}_t = (1-b_0)\,\beta_{pac}\,\mathrm{pac}^{y}_{t+1}
@@ -327,8 +356,7 @@ estimated.\footnote{
   PAC recursion reduces to an AR(1) in the forward present value.
   The coefficient $(1-b_0)\beta_{pac}$ is the product of $(1-a_0)$, the
   fraction of the gap not corrected this period, and $\beta_{pac}$, the
-  discount factor; it must lie in $(0,1)$ for Blanchard--Kahn
-  stability, a condition satisfied by all five blocks at their estimated $b_0$.
+  discount factor; it lies in $(0,1)$ for any speed in $(0,1)$.
 }
 Equation~\eqref{eq:pac_mce_rec} is the condition that the optimally chosen
 present value of expected target growth satisfies at each date when agents can
@@ -337,42 +365,72 @@ It is not derived as an approximation; it is the exact first-order condition of
 the depth-$m=1$ cost-minimisation problem under perfect foresight (or its
 model-consistent-expectations analogue).
 
-The same recursion structure applies to each of the five blocks, with the
+\paragraph{Growth neutrality of the recursion.}
+Under a permanent rise $g$ in target growth, (\ref{eq:pac_mce_rec}) settles at
+$\mathrm{pac}^{y} = b_0 g/[1-\beta_{pac}(1-b_0)]$, so a host with momentum lags $a_k$ passes
+through $\sum_k a_k + b_0/[1-\beta_{pac}(1-b_0)]$ of $g$. Homogeneity therefore requires a
+correction on the lagged trend growth of
+\begin{equation}
+\label{eq:pac_mce_gn}
+\mathrm{GN}^{mce} \;=\; 1 - \sum_{k=1}^{m-1} a_k - \frac{b_0}{1-\beta_{pac}(1-b_0)},
+\end{equation}
+the forward counterpart of~\eqref{eq:pac_gn_term}.
+
+\paragraph{In the model of record.}
+The generated full-MCE model carries one recursion of the form~\eqref{eq:pac_mce_rec} for each of
+the six PAC hosts (\texttt{PE\_MCE\_*}), on the change of the host's \emph{live} composite
+target and at $\beta_{pac}=0.98$; it replaces the host's whole backward expectation block,
+minted growth-neutrality term included. The four spending hosts --- consumption, non-mining
+business investment, dwelling investment and mining investment --- add the
+correction~\eqref{eq:pac_mce_gn} on the lagged growth of the trend their backward equation's
+own correction reads (consumption's also nets the weight of its wage-bill growth leg), and the
+hours host carries none (disclosure~100); in the price host the same condition sets the
+coefficient of the target-path inflation term in place of the backward value. The hybrid regime
+keeps the hosts' backward belief expectations and makes only the financial present values
+forward. Because the shipped hosts have between one and three momentum lags, the recursion
+is a shortcut to Dynare's native order-$m$ MCE form on the mint's components; the difference is
+measured by substitution along the solved MCE paths and carried as a caveat
+(Section~\ref{sec:dd_expectations_regimes}; disclosure~9).
+
+\paragraph{In the archived reference.}
+The order $m=1$ was used by the VA-price and consumption blocks and, in the forward branch, both
+investment blocks; the same recursion structure applied to each of the five blocks, with the
 appropriate target gap $\Delta\hat{y}^{*}$ substituted.
 For non-mining business investment and housing investment, the MCE recursion
-takes $\hat{y}^* = \ln\ell^{eff,cyc} - \sigma_{nm}\,\widehat{rKB}$
+took $\hat{y}^* = \ln\ell^{eff,cyc} - \sigma_{nm}\,\widehat{rKB}$
 (the user-cost-adjusted effective-labour target) and
 $\hat{y}^* = \ln\ell^{eff,cyc}$ respectively, each going to zero in the long
 run so investment converges.
-The recursion is \emph{hand-rolled} --- written as an explicit Dynare
+The recursion was \emph{hand-rolled} --- written as an explicit Dynare
 forward-looking equation rather than as a native \texttt{pac\_expectation()}
 block --- because a contemporaneous $\Delta\ln y^*$ trend target is
 architecturally disallowed in the native Dynare PAC-trend treatment:
 the native block requires the trend component to be declared separately,
-whereas the AUSPAC target conflates cyclical and trend contributions into a
+whereas the reference's target conflated cyclical and trend contributions into a
 single exogenous state.
 
-Under the full-MCE regime (REGIME$=1$) all five recursions are live jumpers;
-Blanchard--Kahn requires $n_{\exp}=11$ forward-looking variables and is
-satisfied with $\max|\mathrm{eig}|=2.217$.
-Under HYBRID (REGIME$=2$) only the three financial PV objects ($pv_i$,
-$pv_{i,uip}$, $pv_{r,lh,gap}$) are forward; the PAC recursions and the
-income/unemployment PVs remain VAR-based, requiring $n_{\exp}=3$ forward
-variables, $\max|\mathrm{eig}|=1.088$.
-Both configurations pass their respective Blanchard--Kahn gates (Appendix~F).
-The qualitative consequence of the forward PAC terms is visible in the IRF
-regime comparison: the financial forward jumpers amplify monetary transmission,
-deepening the output-gap trough from $-0.369\%$ (VAR, Q8) to $-0.410\%$
-(full-MCE, Q7) to $-0.415\%$ (HYBRID, Q8) for a 100 basis-point tightening
-(production IRF pins, \texttt{CURRENT\_IRF\_PINS.txt}, 2026-07-25 vintage).
+Under the reference's full-MCE regime (REGIME$=1$) all five recursions were live jumpers;
+the Blanchard--Kahn condition counted eleven explosive roots against eleven forward-looking
+variables, with $\max|\mathrm{eig}|=2.22$.
+Under its HYBRID (REGIME$=2$) only the three financial PV objects ($pv_i$,
+$pv_{i,uip}$, $pv_{r,lh,gap}$) were forward; the PAC recursions and the
+income/unemployment PVs remained VAR-based, with three explosive roots against three
+forward-looking variables, $\max|\mathrm{eig}|=1.09$
+(\texttt{archive/gates/check\_bk\_report\_regime\{1,2\}.txt}).
+The qualitative consequence of the forward terms is visible in the reference's IRF
+regime comparison for a 100 basis-point tightening: the output-gap trough is
+$-0.58$ per cent in the VAR regime (Q9), $-0.54$ per cent under full MCE (Q7) and
+$-0.64$ per cent under HYBRID (Q8) (\texttt{auspac/ported/CURRENT\_IRF\_PINS.txt}).
+The model of record makes no Blanchard--Kahn claim: its forward regimes are solved by perfect
+foresight in levels (Appendix~\ref{app:solution}).
 
 %% ============================================================
 \subsection{\texorpdfstring{$h$}{h}-vector construction}
 \label{sec:pac_hvec}
 %% ============================================================
 
-In the production (VAR) regime the closed-form
-expression~\eqref{eq:pac_pv_closeform} is evaluated once at the frozen
+In the archived reference's production (VAR) regime the closed-form
+expression~\eqref{eq:pac_pv_closeform} was evaluated once at the frozen
 belief companion $\Phi$ and written verbatim into \texttt{au\_pac.mod} as a
 linear combination of lagged belief states.
 The resulting coefficient row vectors are the \emph{$h$-vectors}:
@@ -381,62 +439,76 @@ The resulting coefficient row vectors are the \emph{$h$-vectors}:
 \mathrm{pac\_expectation}_t
   = h_0 + \mathbf{h}^{\prime}\,z_{t-1},
 \end{equation}
-where $z_{t-1}$ is the vector of lagged belief states and $h_0$ is a constant
-(numerically negligible at all estimation vintages).
-Six $h$-vectors are live in the production model: for consumption (\texttt{h\_pac\_c}),
+where $z_{t-1}$ is the vector of lagged belief states and $h_0$ is a constant.
+Six $h$-vectors were live in the reference: for consumption (\texttt{h\_pac\_c}),
 housing investment (\texttt{h\_pac\_ih}), non-mining VA price (\texttt{h\_pac\_pQ\_nm}),
 non-mining employment (\texttt{h\_pac\_n\_nm}), non-mining business investment
 (\texttt{h\_pac\_ib\_nm}), and mining business investment (\texttt{h\_pac\_ib\_m}).
-Each loads between 20 and 23 lagged states, spanning the four cyclical sector gaps
+Each loaded between 20 and 23 lagged states, spanning the four cyclical sector gaps
 ($\hat{y}^{nm}$, $\hat{q}^m$, $\hat{y}^{nmk}$, $\hat{y}^{dw}$), the belief policy-rate,
 inflation, unemployment, US-gap and FX states, the price legs ($\pi^Q$, $\pi^m$,
 $\Delta\ln p^{com}$), and each block's own realised target-projection state.
 
-The $h$-vectors are \emph{not} hand-set and not separately estimated.
-They are machine-generated by the regeneration pipeline described in
+The reference's $h$-vectors were \emph{not} hand-set and not separately estimated.
+They were machine-generated by the regeneration pipeline described in
 \citet{adjemian2024dynare} and adapted for AUSPAC: Dynare's
-\texttt{pac.print()} is run on a per-block auxiliary model file to expand
+\texttt{pac.print()} was run on a per-block auxiliary model file to expand
 the \texttt{pac\_expectation()} call as a linear combination of state
-variables; \texttt{cherrypick()} extracts simulation-ready equations; and
-\texttt{aggregate()} composes them with the structural identities into the
-production \texttt{au\_pac.mod}.
-The pipeline is re-run whenever the belief companion changes; each regeneration
-is followed by a \texttt{check\_belief\_sync} pass confirming that the live
-and belief rows agree on the intended structure.
+variables; \texttt{cherrypick()} extracted simulation-ready equations; and
+\texttt{aggregate()} composed them with the structural identities into
+\texttt{au\_pac.mod}.
+The pipeline was re-run whenever the belief companion changed; each regeneration
+was followed by a \texttt{check\_belief\_sync} pass confirming that the live
+and belief rows agreed on the intended structure.
 The five VAR-branch PV literals ($pv_{yh}$, $pv_{u,gap}$, $pv_i$,
-$pv_{i,uip}$, $pv_{r,lh,gap}$) are patched from the same belief-companion
-vintage, so the two devices are mutually consistent.
+$pv_{i,uip}$, $pv_{r,lh,gap}$) were patched from the same belief-companion
+vintage, so the two devices were mutually consistent.
 
-Two implementation notes apply.
-First, the housing investment and non-mining business investment blocks carry
+Two implementation notes applied to the reference.
+First, its housing investment and non-mining business investment blocks carried
 the \emph{frozen belief-vintage record} in \texttt{tab\_hvectors.tex} for
 documentation, but the \emph{live} REGIME$=0$ expectation for these blocks
-uses the analytical $\kappa$ growth-neutral form \eqref{eq:pac_kappa}
-rather than the frozen literal; the frozen literal is bypassed in production.
-Second, the consumption $h$-vector is evaluated net of the persistent
+used the analytical $\kappa$ growth-neutral form \eqref{eq:pac_kappa}
+rather than the frozen literal.
+Second, its consumption $h$-vector was evaluated net of the persistent
 potential-output anchor
 $(\ln Q^N_{cyc} - \ln Q^N_g - \phi_{fo}\,w^m_{qn}\ln Q^N_{m,cyc})/s^{inc}_{dom}$
 (a growth-neutrality fix applied after the regeneration step; the divisor is the
-domestic-income normalisation of Section~\ref{sec:c_target}, carried here so that
-the netting matches the $\hat{c}$ base term for term).  The netting is textual
-only in the deployed model: the own-target-lag loading $h^{c}_{\hat{c},1}$ is
+domestic-income normalisation of Section~\ref{sec:c_target}, carried so that
+the netting matches the $\hat{c}$ base term for term). The netting was textual
+only: the own-target-lag loading $h^{c}_{\hat{c},1}$ was
 exactly zero after the pure-cointegration target of Section~\ref{sec:c_target}, so
-the term is multiplied by zero and no $h$-vector regeneration is triggered when the
-base changes.
-
-Table~\ref{tab:hvectors} reproduces the full coefficient matrix from
+the term was multiplied by zero.
+Table~\ref{tab:hvectors} reproduces the reference's full coefficient matrix from
 \texttt{au\_pac.mod}.
 
 \input{tables/tab_hvectors}
+
+\paragraph{In the model of record.}
+The model of record keeps the form~\eqref{eq:hvec_def} but not the pipeline. Each host's
+expectation is declared per component in the block's \texttt{pac\_target\_info}, and Dynare's
+\texttt{pac.update.expectation} mints the loadings from the block's own companion, speed, lags
+and discount in the session that estimates the block; the builder carries them into the joint
+model, so there is no stored literal to synchronise. Every companion but the mining host's is the
+shared belief core plus the host's own target laws, so each gap component's vector can load any
+state of the core and of the host's own laws. Most load many of them, though some loadings are
+exactly zero (those on the lagged rate-gap copy, for example), and the consumption income-ratio
+component loads only its own lagged ratio. The trend components load only a constant and their
+own lagged growth, and the mining vector loads its target and the commodity and exchange-rate
+states. The constants of
+the consumption, dwelling, business-investment and mining expectations are derived so that each
+expectation supplies its share of balanced-path growth. The selected loadings are in
+Table~\ref{tab:dd_expectations_hvec} and the full vectors in section~4 of the model description
+(\texttt{documentation/AUSPAC\_MODEL\_DESCRIPTION.md}).
 
 %% ============================================================
 \subsection{Business-investment PAC rejection on Australian data}
 \label{sec:pac_busrej}
 %% ============================================================
 
-Four of the five PAC blocks estimate cleanly on Australian data under the
+Four of the reference's five PAC blocks estimated cleanly on Australian data under the
 imposed $+1$ restriction.
-Business investment alone rejects the structural PAC form --- on both the
+Business investment alone rejected the structural PAC form --- on both the
 aggregate non-dwelling GFCF series and on the cleaner ex-mining
 (non-mining-market) reconstruction introduced by the industry split.
 
@@ -451,7 +523,7 @@ terms with \emph{structural} (i.e.\ algebraically fixed) coefficients:
   - \sigma_{nm}\,\PV(\Delta\ln\hat{r}_{KB})
   - \sigma_{nm}\,\PV(\Delta\ln\bar{r}_{KB}),
 \end{equation}
-where $\sigma_{nm}=0.5366$ is the non-mining CES substitution elasticity
+where $\sigma_{nm}=0.5366$ is the reference's non-mining CES substitution elasticity
 (estimated; \texttt{au\_pac.mod} line~1050).\footnote{
   The user-cost PV coefficient is fixed at the CES elasticity by the
   firm's first-order condition; it is not a free parameter.
@@ -487,11 +559,11 @@ rate sensitivity (the rate-term OLS coefficient is insignificant, $t=0.90$,
 and wrong-signed), and the non-mining leg because the forward-looking
 first-order condition is itself not supported by the data.
 
-\paragraph{Option-1 calibration.}
-The adopted remedy is the standard small-open-economy convention:
+\paragraph{The reference's Option-1 calibration.}
+The reference adopted the standard small-open-economy convention:
 import the deep parameters from the better-identified French specification and
 let AU-specific dynamics enter through the surrounding model.
-The production block carries the wp1044 Table~3.5.13 values:
+Its block carried the wp1044 Table~3.5.13 values:
 \begin{equation}
 \label{eq:ib_option1}
 b_{0,ib} = 0.096,\quad b_{1,ib} = 0.33,\quad
@@ -499,27 +571,35 @@ b_{2,ib} = 0.11,\quad b_{3,ib} = 0.69,\quad
 \omega_{ib} = 0.35,\quad \sigma_{nm} = 0.5366.
 \end{equation}
 The PAC \emph{form} --- coefficient $+1$ on the VA-growth PV terms,
-coefficient $-\sigma_{nm}$ on the user-cost PV terms --- is preserved
-verbatim in the simulation; only the deep parameters are imported.
-AU-specific dynamics enter through the AU-estimated belief VAR propagating
+coefficient $-\sigma_{nm}$ on the user-cost PV terms --- was preserved
+verbatim in the simulation; only the deep parameters were imported.
+AU-specific dynamics entered through the AU-estimated belief VAR propagating
 into the block's PAC expectation, the separately estimated rate-insensitive
 mining ECM ($b_{0,ibm}=0.1269$, $t=-2.51$; capacity ratchet
 $\kappa^m_{qk}=0.51$), the AU-sized shock ($\varepsilon^{ib,nm}$ standard
 deviation $0.0272$), and the AU commodity and FX channels entering via
 the GDP identity and the real-WACC user cost.
-
-The desired-investment target was re-anchored to the exogenous
+Its desired-investment target was re-anchored to the exogenous
 effective-labour trend $\ell^{eff,cyc}$, pinning $k^*=0$ and keeping
-TFP/labour-to-GDP at exactly $1{:}1$.
-A Tobin's-Q capital-stock accelerator,
+TFP/labour-to-GDP at exactly $1{:}1$, and a Tobin's-Q capital-stock accelerator,
 $\lambda_{kacc}[(\ln N^{eff} + \ln\lambda^N) - \ln K^{nm}]$
-with $\lambda_{kacc}=0.05$ (calibrated small, same identification weakness
-that drove the PAC rejection), shortens the non-mining capital-gap half-life
+with $\lambda_{kacc}=0.05$ (calibrated small, the same identification weakness
+that drove the PAC rejection), shortened the non-mining capital-gap half-life
 from approximately 7.2 to 5.2 years.
+Under a 100 basis-point policy tightening in its VAR regime the reference's output gap
+troughs at $-0.58$ per cent at Q9 (\texttt{auspac/ported/CURRENT\_IRF\_PINS.txt}). The muted
+rate channel is a direct consequence of the rejection: the forward-looking investment
+first-order condition that would sharpen it is not identified on AU data and is therefore not
+imposed.
 
-Under a 100 basis-point policy tightening (VAR regime), aggregate
-business-investment growth troughs at $\Delta\ln i^b = -0.265\%$ at Q4,
-contributing to the headline output-gap trough of $-0.369\%$ at Q8.
-This muted rate channel is a direct consequence of the rejection: the
-forward-looking investment first-order condition that would sharpen the rate
-channel is not identified on AU data and is therefore not imposed.
+\paragraph{In the model of record.}
+The model of record re-estimates the non-mining host in its own PAC form, against a composite
+target --- a capital-consistent trend plus a belief component that carries the non-mining demand
+gap and the user-cost gap --- with the expectation minted at each candidate speed. On that
+specification the Australian PAC-consistent interval for the speed is $0.002$--$0.070$ and
+FR-BDF's $0.096$ is rejected, so the speed is calibrated at $0.07$, the interval's top, with
+FR-BDF's lags $0.33$ and $0.11$ (disclosure~42). The short-run accelerator reads the growth of
+final demand excluding business investment at $0.7762$; the Tobin's-Q pull in the short-run
+equation is carried at zero, and a calibrated capital-gap term enters the target instead
+(Section~\ref{sec:dd_investment_nm}). The mining host is a separate PAC host with a single
+cash-flow target of kind \texttt{dl} (Section~\ref{sec:dd_investment_m}).

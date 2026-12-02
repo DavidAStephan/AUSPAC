@@ -1,10 +1,14 @@
 %% S07_labour.tex — Section 7: Labour Market and Wages (the model of record, auspac/model/consumption_joint.mod)
-%% Written 2026-10-09 for row DB6.2 (ruling R193). Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md §1.5, §1.6, §1.13 (generated from
-%% the compiled model 77c2f1ad9268); auspac/blocks/employment_block_report.txt and wages_block_report.txt (run 2026-10-09);
-%% research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db2/{provenance.tsv,anchor_tests.md,
-%% ec_profile_employment.txt}; auspac/probes/class_table_report.txt (run 2026-10-09 11:03); auspac/scenario/DISCLOSURES.txt.
-%% Parameter values checked against auspac/aux/model_facts.py. The archived section on the feature reference is
-%% appendix/reference/R07_labour.tex.
+%% Model 547db798bba7 (commit 9694741ec); written 2026-12-02 (RDP update workflow). Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md
+%% §1.5, §1.6, §1.13, §1.14 (generated from the compiled model 547db798bba7); auspac/blocks/employment_block_report.txt,
+%% wages_block_report.txt and supply_block_report.txt (run 2026-12-01 19:25); auspac/probes/class_table_report.txt (run 2026-12-01
+%% 19:57); auspac/scenario/DISCLOSURES.txt items 2, 6, 9, 15, 16, 30, 31, 35, 60, 68, 91, 100, 103; auspac/aux/host_roots_pin.txt;
+%% auspac/parity/auspac_baseline.m (launch add-factor). Rulings behind the text (register, "research/open project issues.md"):
+%% R212/R214 (hours host), R353 (hours-per-worker slope), R375 and review row 3.1 (target reads the market gap), R379 (lag 0.40),
+%% review row 3.4 (EC 0.30, §1.-1169), row LDY (growth leg on the market gap), rows MC7/MC13 (§1.-1225, §1.-1228), R276 (wage lag and
+%% indexation), R401 (wage anchor on the target path), R421-R425 (markup pricing, no wage-side correction; the principal's
+%% one-Phillips-curve ruling), row WK under R467/R468 (wage slope, §1.-1203). Parameter values checked against
+%% auspac/aux/model_facts.py. The archived section on the feature reference is appendix/reference/R07_labour.tex.
 
 \section{Labour Market and Wages}
 \label{sec:dd_labour}
@@ -12,17 +16,16 @@
 The labour block of the model of record has two behavioural cores and an accounting shell around them. Firms choose total hours,
 their actual margin: market total hours is a polynomial adjustment cost (PAC) host that error-corrects towards a desired level built
 from trend market hours and a cyclical labour requirement, hours per worker follow the output gap, and market heads are the residual,
-total hours divided by hours per worker (row SP.C of the development record, ruling R212). Employment in the non-market, mining and
-agricultural industries follows those industries' output. The
-nominal wage is set by a backward-looking Phillips curve in the slack form of ECB-MC \citep{angelini2025ecbmc}, anchored to the
-inflation-target path and trend productivity; the real wage is pinned on the price side, where the market value-added price is a
-markup over trend unit labour cost (Section~\ref{sec:dd_prices}), so the wage equation carries no real-wage correction of its own. The shell turns employment into unemployment
-through an exact labour-accounting identity against the NAIRU and a cyclical participation margin, so the unemployment gap that
-drives wages and the policy rule is the residual of the employment block, as in FR-BDF \citep{dubois2026frbdf}. Trend labour
-supply, the NAIRU path and potential output belong to the supply block (Section~\ref{sec:dd_supply}); this section takes them as
-given. The employment block compiles to ten equations and the wage block to four; the unemployment identities sit in the supply
-block. Every equation is listed in Dynare form in Appendix~\ref{app:equations}, and every parameter with its provenance class in
-Appendix~\ref{app:parameters}.
+total hours divided by hours per worker. Employment in the non-market, mining and agricultural industries follows those industries'
+output. The nominal wage is set by a backward-looking Phillips curve in the slack form of ECB-MC \citep{angelini2025ecbmc}, anchored
+to the inflation-target path and trend productivity. The model has one Phillips curve: the real wage is pinned on the price side,
+where the market value-added price is a markup over trend unit labour cost (Section~\ref{sec:dd_prices}), so the wage equation
+carries no real-wage correction of its own. The shell turns employment into unemployment through an exact labour-accounting identity
+against the NAIRU and a cyclical participation margin, so the unemployment gap that drives wages and the policy rule is the residual
+of the employment block, as in FR-BDF \citep{dubois2026frbdf}. Trend labour supply, the NAIRU path and potential output belong to the
+supply block (Section~\ref{sec:dd_supply}); this section takes them as given. The employment block compiles to ten equations and the
+wage block to four; the unemployment identities sit in the supply block. Every equation is listed in Dynare form in
+Appendix~\ref{app:equations}, and every parameter with its provenance class in Appendix~\ref{app:parameters}.
 
 \begin{table}[t]
 \centering
@@ -71,8 +74,8 @@ n^{O}_t = c_n + s_n\,\bigl(\trend{n}^{mkt}_{t-1} + h^{tr}_{t-1} + h^{rel}_{t-1}\
 with $\omega$ (\texttt{au\_l\_hat\_w}) $= 1$ by construction. The trend component $n^{O}$ scales one-for-one with trend
 market hours (\texttt{AU\_LSTAR\_MKT\_L}), trend market employment times trend and relative hours per worker, read at a lag
 so that the block stays recursive against the demand side: the elasticity $s_n$
-(\texttt{au\_hrs\_scale}) is imposed at 1, as every other trend target in the model is. Trend market employment is trend
-employment net of the three
+(\texttt{au\_hrs\_scale}) is imposed at 1, as every other trend target in the model is. Trend hours per worker are trend labour
+supply in hours less trend labour supply in persons. Trend market employment is trend employment net of the three
 industries whose employment is modelled separately below,
 $\trend{n}^{mkt}_t = \ln\!\bigl(e^{\trend{n}_t} - N^{\secm}_t - N^{\secnmk}_t - N^{\secag}_t\bigr)$, and trend employment is
 labour supply at the NAIRU, $\trend{n}_t = \ell^{s}_t + \ln(1-\trend{u}_t/100)$ (Section~\ref{sec:dd_supply}). The constant
@@ -87,76 +90,78 @@ The cyclical component is an autoregressive labour-demand state. Its live law in
 \label{eq:dd_labour_hat}
 \end{equation}
 so desired hours move one for one with the market sector's output gap in the quarter it opens. The gap is the non-mining
-demand gap, a contribution in GDP-share units, divided by the market sector's value-added weight $w^{QN}_\secnm$ (Section~\ref{sec:dd_supply}),
-so the hours target reads the output of the sector whose hours it governs rather than the aggregate gap, which also carries the
-government output whose hiring the non-market leaf already counts. (Until ruling R375 the output gap entered as
-$a_y\,\gap{y}_{t-1}$ with $a_y = 1-\rho_n$, which put the hours target four to six quarters behind output and
-left employment flat for six quarters after a rate rise in R0.) The hours target carries the full cyclical labour requirement;
-the split between hours per worker and heads is made by the hours-per-worker law below, and the earlier device of letting
-heads load only a share of the gap is retired with the hours host. The real-wage leg $a_{rw}$ (\texttt{au\_n\_rw}) is carried
-at zero. It once gave the target the long-run real-wage elasticity of the model's CES technology, but since the market
-value-added price became a markup over trend unit labour cost (Section~\ref{sec:dd_prices}) $\mathit{rw}$ is minus the markup
-gap, so the leg hired into a cost push; a relative factor-price leg, the wage against marginal cost, was tested in its place and
-made unemployment fall after a tightening, and is not carried. The population leg carries perceived population growth, itself an AR(1) with
-persistence \texttt{au\_l\_dpop\_rho} $= 0.5579$ ported from the reference's demeaned estimate; on history the state is
-measured by actual rather than trend population growth, an inherited substitution the block report discloses.
+demand gap, a contribution in GDP-share units, divided by the market sector's value-added weight $w^{QN}_\secnm$
+(\texttt{au\_w\_qn\_nm} $= 0.583$, Section~\ref{sec:dd_supply}), so the hours target reads the output of the sector whose hours it
+governs rather than the aggregate gap, which also carries the government output whose hiring the non-market leaf already counts.
+Reading the gap in the current quarter matters for the timing of the monetary response: a target that smoothed a lagged gap would
+put desired hours several quarters behind output (disclosure 46). The hours target carries the full cyclical labour requirement;
+the split between hours per worker and heads is made by the hours-per-worker law below. The real-wage leg $a_{rw}$
+(\texttt{au\_n\_rw}) is carried at zero. With the market value-added price a markup over trend unit labour cost
+(Section~\ref{sec:dd_prices}) $\mathit{rw}$ is minus the markup gap, so a non-zero leg would hire into a cost push; a relative
+factor-price leg, the wage against marginal cost, makes unemployment fall after a tightening, and is not carried either. The
+population leg carries perceived population growth, itself an AR(1) with persistence \texttt{au\_l\_dpop\_rho} $= 0.5579$ ported
+from the reference's demeaned estimate; on history the state is measured by actual rather than trend population growth, an
+inherited substitution the block report discloses.
 
-The expectation term is not formed on equation~\eqref{eq:dd_labour_hat}. The block's belief VAR (\texttt{var\_model esat\_n},
+The expectation terms are not formed on equation~\eqref{eq:dd_labour_hat}. The block's belief VAR (\texttt{var\_model esat\_l},
 Section~\ref{sec:dd_expectations}) carries a companion law,
 $\gap{n}_t = \rho_n\gap{n}_{t-1} + a_y\,\kappa_{u}\,\tilde{u}_{t-1}/100 + a_{pop}\,d^{pop}_{t-1}$, with $\rho_n + a_y = 1$
 exactly. A VAR equation may read only that VAR's members, and the output gap is not one, so the companion's forcing is the
-unemployment gap mapped into an output gap by an Okun projection $\kappa_u$ estimated on history (excluding 2020--21). Since
+unemployment gap mapped into an output gap by an Okun projection $\kappa_u$ estimated on history (excluding 2020--21). Because
 the live target reads the market sector's gap, that projection is divided by the market sector's value-added weight, so the
-companion's target moves as far as the target the error correction closes on; without that bridge the backward regimes
-expected the hours target to move about half as far as it does, one source of their smaller unemployment responses. The
-market gap itself is live-only: it shapes the target the host error-corrects to, not the belief agents use to forecast it.
+companion's target moves as far as the target the error correction closes on. The loadings minted on the companion are then
+applied to the live economy: in the hat's expectation term the loading on the belief VAR's non-mining gap state is applied to the
+market sector's demand gap, $\gap{y}^{\secnm,dem}_{t-1}/w^{QN}_\secnm$, measured from its no-shock path, the driver the live target
+reads (disclosure 103). The term is zero on the no-shock path by construction.
 
 \paragraph{The host.}
-Market employment follows
+Market hours follow
 \begin{equation}
 \begin{aligned}
 \Delta\ln L^{mkt}_t = {} & b_0\bigl(\tgt{n}_{t-1} - \ln L^{mkt}_{t-1}\bigr)
   + b_1\,\Delta\ln L^{mkt}_{t-1} + b_2\,\Delta\ln L^{mkt}_{t-2} + b_3\,\Delta\ln L^{mkt}_{t-3} \\
 & + \PV^{O}_t + \gamma^{GN}\,\Delta n^{O}_{t-1} + \omega\,\PV^{\gap{n}}_t
-  + b_y\,\gap{y}^{\secnm,dem}_t + b_q\,\Delta\gap{y}_t + \varepsilon^{L}_t ,
+  + b_y\,\gap{y}^{\secnm,dem}_t + b_q\,\Delta\gap{y}^{\secnm,dem}_t + \varepsilon^{L}_t ,
 \end{aligned}
 \label{eq:dd_labour_host}
 \end{equation}
-where $\Delta\gap{y}_t$ is the change of the aggregate output gap (the growth leg read market GVA growth before row SP.C; on a
-permanent efficiency gain that leg took supply-driven growth for a labour requirement, so it now reads the gap) and $\gamma^{GN}$
-the minted growth-neutrality correction. Hours per worker follow $h_t = \rho_h h_{t-1} + a_h\,\gap{y}_t - \lambda_h(h_{t-1} - h^{*}_{t-1})$
-and market heads are the identity residual $N^{mkt}_t = L^{mkt}_t / e^{h^{tr}_t + h_t + h^{rel}_t}$, so hours per worker move first and heads
-follow on every class shock, and GDP per hour is procyclical on impact. The history of market hours is the ABS Labour Account's hours actually
-worked in the market industries (all industries less agriculture, mining, public administration, education and health; 6150.0.55.003): $h^{rel}_t$, the
-log ratio of market to all-industry hours per worker, averages $+0.027$ and is $+0.035$ at launch (part-time growth in health and education lowers
-the all-industry average); it also enters trend market hours, so it cancels in the target distance, and it is held at its launch value forward. The
-error correction acts on the full target. The two expectation terms (\texttt{pe\_n\_o}, \texttt{pe\_n\_hat}) are, in regime R0,
-fixed linear combinations $h'z_{t-1}$ of the lagged belief-VAR states with loadings minted by Dynare's PAC machinery
+where $\Delta\gap{y}^{\secnm,dem}_t$ is the change of the non-mining demand gap, so the short-run growth leg reads the market
+sector's cyclical output rather than its output growth, which on a permanent efficiency gain would take supply-driven growth for a
+labour requirement, and $\gamma^{GN}$ is the minted growth-neutrality correction. Hours per worker follow
+$h_t = \rho_h h_{t-1} + a_h\,\gap{y}_t - \lambda_h(h_{t-1} - h^{*}_{t-1})$, where $h^{*}$ is the trend-hours deviation, an AR(1)
+with persistence 0.9, and market heads are the identity residual $N^{mkt}_t = L^{mkt}_t / e^{h^{tr}_t + h_t + h^{rel}_t}$, so
+hours per worker move first and heads follow on every class shock, and GDP per hour is procyclical on impact (disclosure 2). The
+history of market hours is the ABS Labour Account's hours actually worked in the market industries (all industries less
+agriculture, mining, public administration, education and health; 6150.0.55.003): $h^{rel}_t$, the log ratio of market to
+all-industry hours per worker, averages $+0.027$ and is $+0.035$ at launch (part-time growth in health and education lowers the
+all-industry average); it also enters trend market hours, so it cancels in the target distance, and it is held at its launch value
+forward. The error correction acts on the full target. The two expectation terms (\texttt{pe\_l\_o}, \texttt{pe\_l\_hat}) are, in
+regime R0, fixed linear combinations $h'z_{t-1}$ of the lagged belief-VAR states with loadings minted by Dynare's PAC machinery
 (Appendix~\ref{app:pac}) at the block's discount factor 0.98. The trend component is of kind \emph{dd}: agents forecast the
-growth of $n^{O}$. The cyclical component is of kind \emph{dl}: agents forecast the \emph{changes} of the hat, not
-its level, so the expectation term no longer pulls in the same direction as the error correction on a level the latter already
-closes. Under the earlier kind \emph{ll} that double count was confirmed in four hosts.\footnote{Row DB1.4, register §1.-754.}
-The deep lags $b_2, b_3$
-enter as separate regressors on declared lag states; a third lag state \texttt{AU\_DLN\_N3} is carried but read by nothing, as in
-the reference.
+growth of $n^{O}$. The cyclical component is of kind \emph{dl}: agents forecast the \emph{changes} of the hat, not its level, so
+the expectation term does not pull in the same direction as the error correction on a level the latter already closes. The deep
+lags $b_2, b_3$ enter as separate regressors on declared lag states; a third lag state \texttt{AU\_DLN\_L3} is carried but read by
+nothing, as in the reference.
 
 In the MCE regime the two belief terms are replaced by the m=1 forward recursion on the live target,
 $\PV_t = (1-b_0)\,0.98\,\PV_{t+1} + b_0\,\Delta\tgt{n}_t$ (Appendix~\ref{app:solution}), and the hat's live leg reads the market
-output gap as a deviation from the regime's own no-shock path; the growth-neutrality term is not carried there. The
-hybrid regime makes only financial markets forward-looking and keeps the employment host's belief expectation.
+output gap as a deviation from the regime's own no-shock path. The growth-neutrality term is not carried there. The other spending
+hosts' forward equations carry one, but on the hours host it would read the cyclical movement of non-market employment, which
+trend market hours net off, as trend growth, and it deepens the fall in unemployment after a government-spending shock
+(disclosure 100). The hybrid regime makes only financial markets forward-looking and keeps the employment host's belief
+expectation.
 
 \paragraph{Provenance.}
-Table~\ref{tab:dd_labour_coef} lists the coefficients that matter. The two deep lags are the reference's, the
-reference's contemporaneous gap loading is carried to the non-mining demand gap by its value-added weight, and the target's
-autoregression and gap loading are the reference's companion values. The hours host's own speeds are not identified as a set on
-market total hours excluding 2020Q1--2021Q4, so by the set rule (ruling R214) the growth leg is carried over from the heads
-host; the error-correction speed is calibrated inside the hours data's 95 per cent interval (below), and the momentum lag is
-calibrated at 0.40 (ruling R379, disclosure 35). An earlier build that
-adopted an identified set on market GVA growth overshot after demand shocks and reversed the policy-rate sign of a permanent
-efficiency gain. The hours-per-worker slope is estimated on Australian data excluding 2020--21 ($t = 1.98$) and replaces the
-reference's hand-calibrated 0.50, which the same data reject (disclosure 2). The mechanical classifier behind
-Appendix~\ref{app:parameters} leaves the carried speeds and the derived real-wage loading unclassified; the classes in the table
-are the block reports'.
+Table~\ref{tab:dd_labour_coef} lists the coefficients that matter. The two deep lags are the reference's, the reference's
+contemporaneous gap loading is carried to the non-mining demand gap by its value-added weight, and the target's autoregression and
+companion gap loading are the reference's values. No error-correction speed of the hours host is identified on Australian data in
+this form: the hours data reject the reference's speed, and the host's own speed is calibrated inside the 95 per cent interval of
+the hours fit's estimate (below). The momentum lag is calibrated at 0.40 (disclosure 35), and the growth leg is calibrated at
+0.231. Conditional on the calibrated speed, the hours data give the lag 0.445 ($t = 3.74$) and the
+growth leg 0.327 ($t = 1.96$), excluding 2020--21. The hours-per-worker slope is calibrated at the Australian point estimate,
+excluding 2020--21 ($t = 1.93$), just short of the adoption threshold; the reference's hand-calibrated 0.50 is rejected by the same
+data. The mechanical classifier behind Appendix~\ref{app:parameters} leaves some carried speeds unclassified; the classes in the
+table are the block reports'.
 
 \begin{table}[t]
 \centering
@@ -167,19 +172,19 @@ are the block reports'.
 \toprule
 Coefficient & Model name & Value & Provenance and evidence \\
 \midrule
-$b_0$ & \texttt{au\_ecm\_pac\_l} & 0.5034 & CARRIED from the heads host by the set rule (R214); the hours fit's own 0.050 (ex-2020--21) has $t = 1.76$ \\
-$b_1$ & \texttt{au\_l\_pac\_L1} & 0.40 & CALIBRATED (R379; the carried 0.798 made the host oscillate); hours fit 0.285 ex-2020--21, $t = 2.56$ \\
+$b_0$ & \texttt{au\_ecm\_pac\_l} & 0.30 & CALIBRATED inside the native 95 per cent interval; native 0.157 (s.e.\ 0.102); the reference's 0.5034 rejected, $t = -3.39$ \\
+$b_1$ & \texttt{au\_l\_pac\_L1} & 0.40 & CALIBRATED (a lag of 0.798 makes the host oscillate); native 0.308, $t = 2.46$ \\
 $b_2$ & \texttt{au\_l\_pac\_L2} & $-0.0048$ & PORTED \\
 $b_3$ & \texttt{au\_l\_pac\_L3} & $0.0201$ & PORTED \\
 $b_y$ & \texttt{au\_l\_ygap\_sr} & $-0.0396$ & PORTED, divided by the non-mining value-added weight \\
-$b_q$ & \texttt{au\_l\_dy} & 0.231 & CARRIED, now on the change of the output gap; hours fit 0.382 ex-2020--21 ($t = 2.06$), 1.46 on the full sample \\
+$b_q$ & \texttt{au\_l\_dy} & 0.231 & CALIBRATED, on the change of the non-mining demand gap; 0.327 ($t = 1.96$) conditional on $b_0$ \\
 $\rho_n$ & \texttt{au\_l\_hat\_rho} & 0.743 & PORTED (companion own lag) \\
-$a_y$ & \texttt{au\_l\_hat\_y} & 0.257 & PORTED (the belief companion's gap loading; since R375 the live law reads no $a_y$) \\
-$a_h$ & \texttt{au\_alpha\_h\_y} & 0.090 & ESTIMATED on hours per worker ex-2020--21, $t = 1.98$ (the retired 0.50 at $t = -9.0$) \\
-$\rho_h$ & \texttt{au\_rho\_h} & 0.821 & ESTIMATED (own lag 0.7215, $t = 11.9$, plus the ported $\lambda_h = 0.1$) \\
-$a_{rw}$ & \texttt{au\_n\_rw} & $-0.138$ & DERIVED, $-\sigma(1-\rho_n)$ \\
+$a_y$ & \texttt{au\_l\_hat\_y} & 0.257 & PORTED (the belief companion's gap loading; the live law reads the gap with unit long-run weight) \\
+$a_h$ & \texttt{au\_alpha\_h\_y} & 0.091 & CALIBRATED at the point estimate on hours per worker ex-2020--21, $t = 1.93$ (the reference's 0.50 rejected) \\
+$\rho_h$ & \texttt{au\_rho\_h} & 0.823 & ESTIMATED (own lag 0.7228, $t = 11.93$, plus the ported $\lambda_h = 0.1$) \\
+$a_{rw}$ & \texttt{au\_n\_rw} & 0 & IMPOSED (the real-wage leg is off) \\
 $a_{pop}$ & \texttt{au\_l\_hat\_pop} & 1 & PORTED (unit loading) \\
-$s_n$ & \texttt{au\_hrs\_scale} & 1 & IMPOSED (unit trend elasticity; free estimate 0.988) \\
+$s_n$ & \texttt{au\_hrs\_scale} & 1 & IMPOSED (unit trend elasticity; free estimate 0.977) \\
 $\omega$ & \texttt{au\_l\_hat\_w} & 1 & IMPOSED (component weight) \\
 \bottomrule
 \end{tabular}
@@ -187,36 +192,34 @@ $\omega$ & \texttt{au\_l\_hat\_w} & 1 & IMPOSED (component weight) \\
 \smallskip
 \begin{minipage}{0.92\textwidth}\footnotesize
 \textit{Note:} host sample 1996Q2--2026Q2 ($T = 121$), target and companion 1995Q1--2026Q2. ``Native'' is the block's
-unconstrained NLS fit; its $t$ is against the carried value, not against zero (\texttt{employment\_block\_report.txt},
-ANCHOR TEST lines).
+unconstrained NLS fit on the full host sample; the $t$ of a rejected value is against that value, not against zero
+(\texttt{employment\_block\_report.txt}, ANCHOR TEST lines). The conditional fit holds $b_0$ at 0.30 and excludes 2020Q1--2021Q4
+with one free dummy per quarter.
 \end{minipage}
 \end{table}
 
 \paragraph{The error-correction speed.}
-The speed ported from the reference is the coefficient the Australian data disputed most clearly. On the heads host the block's
-own unconstrained fit put the speed at 0.047, about a tenth of the port, and the anchor test rejected the port with $t = -19.7$;
-profiling the NLS objective over the speed, with the other host coefficients re-estimated at each point, gave a 95 per cent
-likelihood set of $[0.047, 0.095]$ that excluded the port by a wide margin. The port was first kept and disclosed as a class
-value.\footnote{Ruling R201.} It is no longer carried. The port's speed was estimated for non-mining employment, almost all of
-employment, while the model's host is market total hours, about two-thirds of it, and the hours data reject the port as well.
-The speed is now CALIBRATED inside the 95 per cent interval of the hours host's own estimate. At the ported speed the model
-converged but MCE unemployment after a 10 per cent appreciation was about three times the comparator; at the calibrated speed,
-with the expectation weights re-minted, no unemployment response changes sign. A read of a lower speed without re-minting the
-weights had turned R0's monetary unemployment response negative, and is void because the weights are a function of the speed.
-With the carried lag of 0.798 the host's own dynamics had a complex root pair of modulus 0.89 and period 8.4 quarters, and
-unemployment oscillated after every shock; ruling R379 calibrates the lag at 0.40, which leaves a pair of modulus 0.64 that damps
-within one cycle. Two alternatives were tested and not adopted: a zero lag shrank every unemployment response two- to threefold, and
-the hours fit's own set (speed 0.050) let the host accumulate its level terms, so that unemployment fell after a tightening
-(disclosure 35).
+The speed ported from the reference is the coefficient the Australian data dispute most clearly. The reference's speed was
+estimated for non-mining employment, almost all of employment, while the model's host is market total hours, about two-thirds of
+it. On market total hours the block's own unconstrained fit puts the speed at 0.157 with a standard error of 0.102, and the anchor
+test rejects the reference's 0.5034 ($t = -3.39$). The speed is CALIBRATED at 0.30, inside the 95 per cent interval of that
+estimate (disclosures 30 and 68). At the reference's speed the model converges, but MCE unemployment after a 10 per cent
+appreciation is about three times the comparator; at 0.30, with the expectation weights re-minted, no unemployment response changes
+sign. Reading a lower speed without re-minting the weights turns R0's monetary unemployment response negative, and such a read is
+void because the weights are a function of the speed. With a momentum lag of 0.798 the host's own dynamics have a complex root
+pair of modulus 0.89, and unemployment oscillates after every shock; at the calibrated lag of 0.40 and speed of 0.30
+the pair has modulus 0.66 and a period of about 13 quarters (disclosure 31), so a response can overshoot once. Two alternatives were
+tested and not adopted: a zero lag shrank every unemployment response two- to threefold, and the hours fit's own set, with its very
+slow speed, let the host accumulate its level terms, so that unemployment fell after a tightening (disclosure 35).
 
 \paragraph{The launch add-factor.}
-In the forecasting mode the baseline gives the trend component a launch add-factor:\footnote{Ruling R184.} the launch distance
-$D_n = \tgt{n} - \ln N^{mkt}$ in the launch quarter is offset on the target's residual and decays at 0.9 per quarter, so the host
+In the forecasting mode the baseline gives the trend component a launch add-factor: the launch distance
+$D_n = \tgt{n} - \ln L^{mkt}$ in the launch quarter is offset on the target's residual and decays at 0.9 per quarter, so the host
 starts at its target and the first-year unemployment path is driven by the forecast rather than by closing $D_n$ at the host's
-speed. The no-shock projection nevertheless carries a launch swing in the unemployment gap, which an exact term-by-term trace at
-five historical launches attributes to the host's momentum term, then 0.80 times the launch quarter's observed employment growth (0.40 since R379); the
-add-factor is an order of magnitude smaller (disclosure 6); the switch of the hat to kind \emph{dl} halved the swing (disclosure 36). Scenarios publish
-deviations from the no-shock path, so the swing does not enter them.
+speed. The no-shock projection nevertheless carries a launch swing in the unemployment gap, which an exact term-by-term trace at five
+historical launches attributes to the host's momentum term, which carries the launch quarter's observed growth of hours forward at
+the lag coefficient; the add-factor is an order of magnitude smaller, and the hat's kind \emph{dl} halves the swing (disclosures 6
+and 36). Scenarios publish deviations from the no-shock path, so the swing does not enter them.
 
 %---------------------------------------------------------------------------
 \subsection{Other Employment, Unemployment, Participation and the NAIRU}
@@ -234,17 +237,17 @@ where $x^{\secnmk}_t = \ln Q^{\secnmk}_t - els_t - \varsigma^{\secnmk}_t$ is non
 supply $els_t$, net of a non-market adjustment state $\varsigma^{\secnmk}$ (\texttt{AU\_NMKS}), and
 $\bar{x}^{\secnmk}_t = \rho_{gn}\bar{x}^{\secnmk}_{t-1} + (1-\rho_{gn})x^{\secnmk}_t$ (\texttt{AU\_NMK\_XS}) its smoothed value,
 read as a deviation from its reference path $\bar{x}^{ref}$ so that the term is zero on history and on the baseline. Heads
-follow a four-quarter average of trend employment, so a step in the trend labour input reaches them over a year. The short-run
-elasticity $\eta_{\secnmk}$ is the reference's; the smoothed term carries the rest of a unit long-run elasticity, so non-market
-heads end up moving one for one with non-market output per unit of labour, which they did not before (single-equation evidence
-on the heads' history puts the elasticity near one at five years). The smoothing $\rho_{gn}$ is estimated on a grid with the
-long-run elasticity imposed. The mining leaf reads mining output
-and mining investment relative to the mining capital stock, the agricultural leaf agricultural output. The shares
+follow a four-quarter average of trend employment, so a step in the trend labour input reaches them over a year rather than moving
+about a third of all heads at once. The short-run elasticity $\eta_{\secnmk}$ is the reference's; the smoothed term carries the
+rest of a unit long-run elasticity, so non-market heads end up moving one for one with non-market output per unit of labour
+(single-equation evidence on the heads' history puts the elasticity near one at five years). The smoothing
+$\rho_{gn}$ (\texttt{au\_gn\_rho} $= 0.95$) is estimated on a grid with the long-run elasticity imposed. The mining leaf reads
+mining output and mining investment relative to the mining capital stock, the agricultural leaf agricultural output. The shares
 (\texttt{au\_share\_n\_nmk} 0.307, \texttt{au\_share\_n\_m} 0.015, \texttt{au\_share\_n\_ag} 0.029) are re-computed at each vintage;
 the short-run output elasticities (\texttt{au\_n\_q\_nmk} 0.2538, \texttt{au\_n\_q\_m} 0.2414, \texttt{au\_n\_q\_ag} 0.25) and the mining
 investment loading (\texttt{au\_a3\_nem} 0.1762) are ported. Government employment therefore follows non-market output, which
-follows government demand: a government-consumption shock hires public-sector staff in the quarter it lands. That channel accounts
-for about half of the model's fiscal unemployment impact and has no counterpart in the comparator models' government shocks
+follows government demand: a government-consumption shock hires public-sector staff in the quarter it lands. That channel carries
+a large part of the model's fiscal unemployment impact and has no counterpart in the comparator models' government shocks
 (disclosure 15).
 
 \paragraph{Unemployment.}
@@ -261,18 +264,17 @@ $\gap{l}_t = \rho_{l}\,\gap{l}_{t-1} + \alpha_{l,u}\,\tilde{u}_{t-1}/100 + \vare
 written in the equation, and $\phi_{lfp}$ (\texttt{au\_phi\_lfp}) $= 0.5$, $\rho_l$ (\texttt{au\_rho\_lfp}) $= 0.85$ and
 $\alpha_{l,u}$ (\texttt{au\_alpha\_lfp\_u}) $= -0.15$ all ported. Because the participation law reads the lagged gap, the
 participation margin does not move in the impact quarter of a shock. The unemployment gap, not the rate, is what the rest of the
-model reads: the wage Phillips curve, the policy rule (Section~\ref{sec:dd_fiscal_monetary}), household transfers, the household
-income ratio and the price host's cyclical target state.
+model reads: the wage Phillips curve, the policy rule (Section~\ref{sec:dd_fiscal_monetary}), household transfers, the price host's cyclical target state and the belief expectations.
 
 \paragraph{The NAIRU, participation and hours trends.}
 The effective NAIRU is an exogenous path plus a persistent deviation, $\trend{u}_t = \bar{u}^{x}_t + u^{*,gap}_t$ with
 $u^{*,gap}_t = \rho_{u^*} u^{*,gap}_{t-1} + \varepsilon^{u^*}_t$ and \texttt{au\_rho\_ustar} $= 0.97$ ported; a reported NAIRU adds
 the deviation to the steady-state value \texttt{au\_u\_star\_ss} $= 4.5$ per cent \citep{cusbert2017nairu}. The trend levels of
 labour supply that enter $\trend{n}_t$ are exogenous paths of the supply block. The model also carries the reference's trend
-participation and trend hours deviations (persistences 0.97 and 0.9). The cyclical hours gap is live since row SP.C: it is the
-hours-per-worker equation of the market employment subsection, and market heads are total hours divided by trend hours and it.
-The trend market employment the market potential reads (Section~\ref{sec:dd_supply_sectors}) is the same object as the one in
-the hours target, so labour that the other sectors take lowers market potential and the market hours target together.
+participation and trend hours deviations (persistences 0.97 and 0.9); the second is the $h^{*}$ that the hours-per-worker equation
+of the market employment subsection reverts to. The trend market employment the market potential reads
+(Section~\ref{sec:dd_supply_sectors}) is the same object as the one in the hours target, so labour that the other sectors take
+lowers market potential and the market hours target together.
 
 %---------------------------------------------------------------------------
 \subsection{Wages}
@@ -280,9 +282,9 @@ the hours target, so labour that the other sectors take lowers market potential 
 
 \paragraph{The wage Phillips curve.}
 The wage block is not a PAC host. The reference's wage equation is a backward Phillips curve with no forward expectation and no
-growth-neutrality term, and the model keeps that architecture term for term: a PAC encoding of it diverged the perfect-foresight
-seed at the reference's lag, and the price block's anchor netting needs this block's indexation to the inflation-target path. Nominal
-wage growth is
+growth-neutrality term, and the model keeps that architecture: a PAC encoding of it diverges the perfect-foresight seed at the
+reference's lag, and the price block's anchor netting needs this block's indexation to the inflation-target path. Nominal wage
+growth is
 \begin{equation}
 \begin{aligned}
 \Delta\ln W_t = {} & \lambda_w\,\Delta\ln W_{t-1} + \gamma_w\,\frac{\pi^{C}_{t-1}}{100} + (1-\lambda_w-\gamma_w)\,\frac{\pi^{ss}+\pi^{tar}_t}{100} + (1-\lambda_w)\,\Delta\mathit{prod}_t
@@ -295,60 +297,68 @@ wage growth is
 \mathit{rw}_t = \underbrace{c_0 + \ln W_t - \mathit{prod}_t - \kappa^{d}_{t-1}}_{\text{price target } p^{O}_t} - \ln P^{Q,\secnm}_t .
 \label{eq:dd_labour_rw}
 \end{equation}
-The anchor leg reads the target path, not perceived trend inflation $\trend{\pi}_t$, since row WT (ruling R401): a shock to the belief has no cost behind it, so it no longer moves wages, and a rise in the target reaches wages at once (disclosure 26). The history does not choose between the two readings: on $\trend{\pi}_t$ the wage loads $+1.24$ (s.e.\ 1.69), and the Reserve Bank's survey measures of expectations load no better (\S1.-1109 of the register). In the Dynare text the slack enters as $\kappa_w\,\texttt{AU\_PV\_U}/100$ with $\texttt{AU\_PV\_U} = (1-\beta_w)\,\tilde{u}_{t-1}/100$;
-both bridges are visible, since the left-hand side is a fraction and the gap is in percentage points. Here $\pi^{C}_{t-1} = 100\,\Delta\ln P^{C}_{t-1}$ is last quarter's
-consumer-price inflation (the CPI, ABS 6401). The price weights $\lambda_w$, $\gamma_w$ and $1-\lambda_w-\gamma_w$ sum to one and the weight on trend
-productivity is $1-\lambda_w$ (dynamic homogeneity). The indexation leg is ECB-BASE's ($\delta = 0.14$ on consumer prices) and FR-BDF 2026's
-($\beta_1 = 0.25$ on lagged consumption-price inflation); the reference, where the CPI weight is estimated at its zero bound, had none. The real-wage
-measure~\eqref{eq:dd_labour_rw} is the price host's target, trend unit labour cost plus the mean markup $c_0$ with capital
-deepening $\kappa^{d}$ netted (Section~\ref{sec:dd_prices}), less the non-mining value-added price $P^{Q,\secnm}$: it is minus the
-markup gap, and with compensation per employee over output per person employed it is the log of the adjusted wage share, as in
-ECB-BASE, measured from its mean. The wage's history is compensation of employees over the number of people it pays (the
-national-accounts employee share of employed persons, by sector, from the Labour Force survey: 0.83 in 1993, 0.91 at launch); per employed person
-it would carry a compositional drift of $-0.07$ as self-employment declined, and the adjusted share trends far less than the unadjusted one
-($+4$ against $+12$ percentage points over 1995--2026, half-life 8 against 26 quarters). The wage equation carries no real-wage
-correction: its error corrections on the change and on the level of the real wage are removed
-(\texttt{au\_w\_rw\_gap} $= 0$, \texttt{au\_ecm\_pac\_w} $= 0$), and the one real-wage relation is enforced once, on the price
-side, where the market value-added price error-corrects to a markup over trend unit labour cost, as in FR-BDF and EMMA. The data
-do support a wage-side correction, and the price-side relation is not cointegrated on Australian data; the form is imposed by
-ruling and disclosed (disclosure 60). The mining-investment spill-over
-reads mining investment growth relative to the growth of the mining capital stock, de-drifted so that it adds nothing to
-steady-state wage growth. The wage-inflation gap net of productivity, $100(\Delta\ln W_t - \Delta\mathit{prod}_t) -
-\trend{\pi}_t$, is what the price block reads (Section~\ref{sec:dd_prices}).
+The anchor leg reads the inflation-target path, not perceived trend inflation $\trend{\pi}_t$: a shock to the belief has no cost
+behind it, so it does not move wages, while a change in the target reaches wages at once. The history does not choose between the
+two readings, and survey measures of inflation expectations fit no better. In the Dynare text the slack enters as
+$\kappa_w\,\texttt{AU\_PV\_U}/100$ with $\texttt{AU\_PV\_U} = (1-\beta_w)\,\tilde{u}_{t-1}/100$; both bridges are visible, since
+the left-hand side is a fraction and the gap is in percentage points. Here $\pi^{C}_{t-1} = 100\,\Delta\ln P^{C}_{t-1}$ is last
+quarter's consumer-price inflation (the CPI, ABS 6401). The price weights $\lambda_w$, $\gamma_w$ and $1-\lambda_w-\gamma_w$ sum
+to one and the weight on trend productivity is $1-\lambda_w$ (dynamic homogeneity). The indexation leg is ECB-BASE's ($\delta = 0.14$
+on consumer prices) and FR-BDF 2026's ($\beta_1 = 0.25$ on lagged consumption-price inflation); the reference, where the CPI weight
+is estimated at its zero bound, had none. The real-wage measure~\eqref{eq:dd_labour_rw} is the price host's target, trend unit
+labour cost plus the mean markup $c_0$ with capital deepening $\kappa^{d}$ netted (Section~\ref{sec:dd_prices}), less the
+non-mining value-added price $P^{Q,\secnm}$: it is minus the markup gap, and with compensation per employee over output per person
+employed it is the log of the adjusted wage share, as in ECB-BASE, measured from its mean. The wage's history is compensation of
+employees over the number of people it pays (the national-accounts employee share of employed persons, by sector, from the Labour
+Force Survey, which rises from about 0.85 to 0.92 over the sample); per employed person it would carry a compositional drift of
+about $-0.07$ as self-employment declined, and the adjusted share trends far less than the unadjusted one ($+4$ against $+12$
+percentage points over 1995--2026, half-life 8 against 26 quarters).
+
+The wage equation carries no real-wage correction: its error corrections on the change and on the level of the real wage are
+removed (\texttt{au\_w\_rw\_gap} $= 0$, \texttt{au\_ecm\_pac\_w} $= 0$). The model has one Phillips curve, this one, and the
+other side of the wage--price system is a markup: the one real-wage relation is enforced once, on the price side, where the market
+value-added price error-corrects to a markup over trend unit labour cost, as in FR-BDF and EMMA. The data do support a wage-side
+correction, and the price-side relation is not cointegrated on Australian data; the form is imposed and disclosed
+(disclosure 60). The mining-investment spill-over reads mining investment growth relative to the growth of the mining capital
+stock, de-drifted so that it adds nothing to steady-state wage growth. The wage-inflation gap net of trend productivity,
+$100(\Delta\ln W_t - \Delta\mathit{prod}_t) - (\pi^{ss} + \pi^{tar}_t)$, measured against the same target path, is what the
+price block reads (Section~\ref{sec:dd_prices}).
 
 \paragraph{The slack form.}
 The slack term is ECB-MC's: a current, lagged unemployment gap rather than a belief-discounted present value of expected gaps.
 The reference's wage curve applies $\kappa_w$ to the belief VAR's present value of the unemployment gap. Carried into this model,
-that present value loads the policy rate directly, so wage inflation fell on a rate shock before unemployment had moved and, with
-prices error-correcting to their own path rather than to unit labour cost, the real product wage fell for twenty quarters. The slack form
-of ECB-MC removes that channel. It became first the MCE default and then the default of the backward and hybrid regimes,\footnote{Rows N2.2g and N1.15,
-register §1.-496 and §1.-514.} so all three regimes now carry the same wage equation, and it is backward-looking in each. The form keeps $\kappa_w$ and
-writes the present value's current term only, $(1-\beta_w)\tilde{u}_{t-1}$, with the reference's wage discount $\beta_w = 0.98$.
-The direct slope $\kappa_w(1-\beta_w)/100 \approx 0.058$ per cent per quarter per percentage point of the unemployment gap is
-therefore the impact-preserving value of the reference's present-value form. It is derived, not fitted. ECB-MC's own slack
-coefficient sits on a wage-gap left-hand side and does not transfer in units, so its similar order of magnitude corroborates the
-value but is not its source. Re-estimated in the simulated form the slope comes out about four times larger, but short of
-significance by the adoption rule, so the derived value is kept (disclosure 72).
+that present value would load the policy rate directly, so wage inflation would fall on a rate shock before unemployment had
+moved. ECB-MC's slack form removes that channel, and all three regimes carry the same wage equation, backward-looking in each.
+The form writes the present value's current term only, $(1-\beta_w)\tilde{u}_{t-1}$, with the reference's wage discount
+$\beta_w = 0.98$, and re-expresses the reference's slope on that regressor: the reference's present value loads the current gap
+at 0.0633, against 0.02, the weight $1-\beta_w$, here, so \texttt{au\_w\_kappa} $= 917.03$ is the reference's coefficient
+times $0.0633/0.02$. The direct slope $\kappa_w(1-\beta_w)/100 \approx 0.183$ per cent per quarter of wage growth per percentage point
+of the unemployment gap therefore reproduces the reference's own wage response to unemployment. It is derived, not fitted.
+Estimated in the simulated form, with the other coefficients held, on 1995Q1--2026Q2 excluding 2020Q1--2021Q4, the slope is
+0.219 per cent ($t = 1.96$), just short of the adoption threshold and 0.32 standard errors above the derived value; twelve
+variants of the fit give 0.12 to 0.37 and none rejects it (disclosure 91).
 
 \paragraph{Provenance.}
-The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.14$ is CALIBRATED at ECB-BASE's value (row SP.W1, ruling R276). Estimated on Australian data
-by OLS in the equation's own form under dynamic homogeneity, with the level error correction held at its ported value, on 1995Q1--2026Q2
-excluding 2020Q1--2021Q4 (one free dummy per quarter; $T = 118$), it is 0.062 ($t = 0.77$) on compensation per employee (0.142, $t = 1.72$,
-per employed person, measured before row WT), short of the R89 rule's threshold ($|t| \geq 1.96$), and it rejects the reference's 0.498 ($t = -5.33$). The indexation weight
-$\gamma_w$ (\texttt{au\_w\_index}) is estimated in the same frame with $\lambda_w$ held, at 0.20 ($t = 1.70$); by the rule fixed before the run it is CALIBRATED at ECB-BASE's 0.14, which the estimate
-does not reject. The anchor weight \texttt{au\_w\_anchor} $= 0.72$ and the productivity weight \texttt{au\_w\_prod\_sr} $= 0.86$ are derived from them.
-With the leg the wage host's dominant root is 0.94 (0.87 before). The slack coefficient
-\texttt{au\_w\_kappa} $= 289.8781$ is ported; in the reference it is itself a calibrated, disclosed transform of a slope the
-Australian national-accounts wage data do not identify (Appendix~\ref{app:reference}). The reference's real-wage error
-corrections on the change and on the level, the second a closed item, are re-specified rather than re-opened: the one
-real-wage relation they enforced is now enforced on the price side. The spill-over loading \texttt{au\_wage\_mspill} $= 0.007816$ is the product of the reference's spill-over
-coefficient and its mining employment share, unrescaled because the reference's explicit $\times 100$ and this host's fractional
-left-hand side cancel. The wage norm's constant and its drift are the block's own estimates.
+The own lag $\lambda_w$ (\texttt{au\_w\_pac\_L1}) $= 0.14$ is CALIBRATED at ECB-BASE's value. Estimated on Australian data by OLS
+in the equation's own form under dynamic homogeneity on 1995Q1--2026Q2 excluding 2020Q1--2021Q4 (one free dummy per quarter;
+$T = 118$), it is 0.032 ($t = 0.38$), short of the adoption threshold ($|t| \geq 1.96$), and it rejects the reference's 0.498
+($t = -5.56$); on the full sample it is 0.388 ($t = 4.67$), so the pandemic quarters dominate any estimate that includes them. The
+indexation weight $\gamma_w$ (\texttt{au\_w\_index}) is estimated in the same frame with $\lambda_w$ held, at 0.233 ($t = 1.90$);
+by the rule fixed before the estimate it is CALIBRATED at ECB-BASE's 0.14, which the estimate does not reject. The anchor weight
+\texttt{au\_w\_anchor} $= 0.72$ and the productivity weight \texttt{au\_w\_prod\_sr} $= 0.86$ are derived from them. The
+reference's slack coefficient, 289.88, is itself a calibrated, disclosed transform of a slope the Australian national-accounts wage
+data do not identify (Appendix~\ref{app:reference}). The reference's real-wage error corrections on the change and on the level,
+the second a closed item, are re-specified rather than re-opened: the one real-wage relation they enforced is enforced on the price
+side. The spill-over loading \texttt{au\_wage\_mspill} $= 0.007816$ is the product of the reference's spill-over coefficient and its
+mining employment share, unrescaled because the reference's explicit $\times 100$ and this host's fractional left-hand side cancel.
+The block also carries a wage norm, the log wage level implied by last quarter's non-mining value-added price and trend
+productivity with unit loadings and a constant the block estimates; no equation reads it, and it serves for reporting only.
 
 \paragraph{The anchors.}
-The real wage is anchored once, by the error correction of the price host to its markup target. With no level correction the
-wage equation is a growth equation, and the nominal wage level is not anchored by this block: it carries a unit root, as the
-reference's anchor law does, and the nominal anchor is the price block's (Section~\ref{sec:dd_prices}). The launch re-base of the real-wage level that the earlier wage correction needed is retired.
+The real wage is anchored once, by the error correction of the price host to its markup target: with no wage-level correction and
+the price speed at 0.05, the real-wage gap is an AR(1) with root 0.95. The wage equation itself is a growth equation, and the
+nominal wage level is not anchored by this block: it carries a unit root, as the reference's anchor law does, and the nominal
+anchor is the price block's (Section~\ref{sec:dd_prices}).
 
 %---------------------------------------------------------------------------
 \subsection{Key Responses}
@@ -356,43 +366,45 @@ reference's anchor law does, and the nominal anchor is the price block's (Sectio
 
 The class table (Section~\ref{sec:properties}) scores the unemployment rate on the standard shocks in the three regimes, each
 response a difference from the regime's own no-shock path. A one-quarter 100 basis point tightening raises unemployment by about
-0.07 percentage points at its peak in R0 (quarter 6), 0.13 in MCE (quarter 5) and 0.09 in the hybrid regime (quarter 6). The class
-band is $+0.11$ to $+0.22$: MCE lies inside it, while R0 and the hybrid regime lie below it. The feature reference was outside the
-same band on the other side. A monetary unemployment path from the backward or hybrid regime should be read as a lower bound
-(disclosure 1). A government-consumption shock worth 1 per cent of GDP lowers unemployment by about 0.32 percentage points on
-impact in R0 and by about 0.39 at the peak in quarter 2; the peaks are about $-0.31$ in MCE and $-0.39$ in the hybrid regime, all
-three inside the class band of $-0.44$ to $-0.19$, with about half of the impact coming from public-sector hiring (disclosure 15).
+0.12 percentage points at its peak in R0 (quarter 10), 0.20 in MCE (quarter 6) and 0.12 in the hybrid regime (quarter 10). The
+class band is $+0.11$ to $+0.22$, and all three regimes lie inside it, R0 close to its lower edge. The feature reference was outside
+the same band on the other side. The forward regime's larger and earlier response traces to the hours host's calibrated speed
+acting on model-consistent expectations of the target. A government-consumption shock worth 1 per cent of GDP lowers unemployment
+by about 0.43 percentage points at the peak in quarter 4 in R0 and the hybrid regime, inside the class band of $-0.44$ to $-0.19$
+but at its edge; in MCE the peak is $-0.47$ in quarter 2, 0.03 percentage points beyond the band. Much of the impact comes from
+public-sector hiring, a channel the comparators' government shocks lack (disclosure 15).
 
-A one-percentage-point cost-push shock to the non-mining value-added deflator lowers GDP slightly and now raises unemployment
-slightly in all three regimes. While the hiring target read the real wage, the real-wage cut raised desired market employment
-and the same shock lowered unemployment (disclosure 15); with that leg carried at zero the response follows output. A 10 per cent appreciation raises unemployment by about 0.14 percentage points at
-quarter 10 in R0 and the hybrid regime (0.30 at quarter 4 in MCE), against a single-valued comparator of 0.35 (disclosure 16 on the
-two-lobed paths). On the permanent NAIRU arm, a cut of
-one percentage point, the unemployment gap opens by about 0.72 percentage points on impact in R0 because employment adjusts to
-its higher trend only gradually, and the unemployment rate's largest fall, about 1.53 percentage points at quarter 6 in R0 (1.38
-in MCE), exceeds the NAIRU move, so the rate overshoots before settling.
+A one-percentage-point cost-push shock to the non-mining value-added deflator lowers GDP by about 0.15 per cent at the trough in
+R0 and raises unemployment by about 0.05 percentage points (quarter 9), 0.12 in MCE (quarter 5) and 0.06 in the hybrid regime;
+with the hiring target's real-wage leg at zero the response follows output. A 10 per cent appreciation raises unemployment by about
+0.58 percentage points at quarter 7 in R0 and 0.57 in the hybrid regime, and by 0.94 at quarter 5 in MCE, against a single-valued
+comparator of 0.35. All three sit outside it, R0 and the hybrid regime by about 0.2 percentage points and MCE by about 0.6, or 2.7
+times the comparator, on a GDP fall of about 1.3 per cent that is inside its own band. The model's labour adjustment to an
+exchange-rate shock is therefore larger than the comparator's, most of all in MCE. On the permanent NAIRU arm, a cut of one
+percentage point, the unemployment gap opens by about 1.04 percentage points by quarter 2 in R0 (0.94 on impact in MCE) because
+employment adjusts to its higher trend only gradually, and the unemployment rate's largest fall, about 1.19 percentage points at
+quarter 10 in R0 (1.21 at quarter 7 in MCE), exceeds the NAIRU move, so the rate overshoots before settling.
 
 %---------------------------------------------------------------------------
 \subsection{Disclosed Limitations}
 \label{sec:dd_labour_limits}
 
-Unemployment paths are two-lobed on many shocks (disclosure 16). On an earlier record, a decomposition of the appreciation
-shock that switched the legs off in turn\footnote{Row DB5.1, register §1.-749.} attributed the opposed lobe first to the hiring
-target's real-wage leg, then to the momentum lag, then to the growth leg; a test of the class form of that leg, a contemporaneous
-level term, stopped at its first tier.\footnote{Rulings R198 and R198a set the test; row DB5.6,
-register §1.-756; ruling R198b accepted the stop.} The real-wage leg is now carried at zero, and the lobes have not been
-decomposed again on the current model. Unemployment beyond two years should be read with this in mind.
+Unemployment paths are two-lobed on many shocks: a smaller second lobe of the opposite sign follows the first, about a quarter to
+a third of its size on the appreciation, government-spending and consumption arms in R0 where it was last measured
+(disclosure 16). Its source has not been decomposed on the current model; the host's own complex roots are one candidate.
+Unemployment beyond two years should be read with this in mind.
 
 The other limitations are measurement and provenance. No error-correction speed in the labour block is identified on Australian
-data in this form: the hours speed is calibrated inside the interval of the hours data's own estimate, and the port it replaced
-was rejected (disclosure 30). The growth leg is
-held at a value the re-minted regressor no longer reproduces exactly, and the momentum lag is calibrated at 0.40 (disclosure 35).
-The monetary unemployment response sits below its class band in R0 and the hybrid regime (disclosure 1), while public-sector hiring
-gives the fiscal response a channel the comparators lack (disclosure 15). The no-shock projection carries the launch swing
-discussed above (disclosures 6 and 36). In MCE the hand-rolled m=1 recursion differs slightly from Dynare's native order-$m$
-form; disclosure 9 records the size of that difference for the employment host. In the wage block, the slack coefficient is
-carried from the reference without an Australian estimate behind it, and the nominal wage level is unanchored, so no level of the
-nominal wage should be read as returning to a pre-shock path.
+data in this form: the hours speed is calibrated inside the interval of the hours data's own estimate, and the reference's speed it
+replaces is rejected (disclosures 30 and 68). The growth leg is calibrated at 0.231 and the momentum lag at
+0.40 (disclosure 35). The unemployment response to an appreciation sits well above its single comparator, most of all in MCE, and
+the MCE fiscal response just beyond its band, while public-sector hiring gives the fiscal response a channel the comparators lack
+(disclosure 15). The no-shock projection carries the launch swing discussed above (disclosures 6 and 36). In MCE the hand-rolled
+m=1 recursion differs slightly from Dynare's native order-$m$ form; disclosure 9 records the size of that difference for the
+employment host, and the hours host carries no growth-neutrality term there (disclosure 100). In the wage block, the slack
+coefficient is the reference's re-expressed on the simulated regressor rather than an Australian estimate adopted by the rule, the
+wage--price form with no wage-side correction is imposed against the data (disclosure 60), and the nominal wage level is
+unanchored, so no level of the nominal wage should be read as returning to a pre-shock path.
 
 %---------------------------------------------------------------------------
 \subsection{Relation to the Feature Reference}
@@ -403,14 +415,15 @@ contemporaneous demand-gap leg, the cyclical target's autoregression and populat
 identity with the discouraged-worker term, its participation and NAIRU laws, and its wage Phillips curve's slack coefficient and
 mining spill-over. It changes the host from non-mining employment to market total hours, with hours per worker following the
 output gap, market heads the residual, and non-market, mining and agricultural employment following their own output; it reads
-the market sector's output gap in the hours target and forces the belief companion by an estimated Okun map; it calibrates the
-error-correction speed and the momentum lag; it writes the unemployment identity in exact rather than linear
-form; it moves the target's cyclical component from kind \emph{ll} to kind \emph{dl}; it carries the real-wage loading at zero;
-it re-points the short-run growth leg to the change of the output gap; it removes the wage equation's real-wage error
-corrections, enforcing the real-wage relation on the price side; it calibrates the wage lag at ECB-BASE's 0.14 (the Australian estimate, 0.06, is not
-significant and rejects the reference's 0.498) and adds ECB-BASE's consumer-price indexation leg (0.14) where the reference had none; and it replaces the present-value wage slack with ECB-MC's
-current-gap form. It drops the reference's four-margin labour-input accumulation, whose trend paths now enter from the supply block
-as exogenous levels, and the feedback of the hours and trend-participation states into supply, which survive only as reporting
-states. The reference's own section is reproduced in Appendix~\ref{app:reference}.
+the market sector's output gap in the hours target, in its short-run growth leg and in the hat's expectation term, and forces the
+belief companion by an estimated Okun map; it calibrates the error-correction speed at 0.30 and the momentum lag at 0.40; it writes
+the unemployment identity in exact rather than linear form; it moves the target's cyclical component from kind \emph{ll} to kind
+\emph{dl}; it carries the real-wage loading at zero; it removes the wage equation's real-wage error corrections, enforcing the
+real-wage relation on the price side; it calibrates the wage lag at ECB-BASE's 0.14 (the Australian estimate, 0.03, is not
+significant and rejects the reference's 0.498) and adds ECB-BASE's consumer-price indexation leg (0.14) where the reference had
+none; it anchors wages on the inflation-target path; and it replaces the present-value wage slack with ECB-MC's current-gap form,
+re-expressing the reference's slope on that regressor. It drops the reference's four-margin labour-input accumulation, whose trend
+paths enter from the supply block as exogenous levels, and the feedback of the trend-participation state into supply,
+which survives only as a reporting state; the trend-hours deviation feeds only the hours-per-worker equation. The reference's own section is reproduced in Appendix~\ref{app:reference}.
 
 \FloatBarrier

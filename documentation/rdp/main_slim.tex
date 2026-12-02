@@ -1,0 +1,111 @@
+%% main_slim.tex — AUSPAC RDP, ABRIDGED (about 100,000 words in markdown). Same section and appendix files as main.tex, so it stays
+%% current with the paper; it omits Appendix R (the archived levels model's block economics, ~81,000 words) and the generated variable
+%% glossary (Appendix C, ~5,600 words). Stub appendices keep their labels so every cross-reference resolves. Build: tectonic main_slim.tex.
+%% Was: main.tex — AUSPAC RDP document shell
+%% DESIGN §2: \input each section; compile with tectonic main.tex
+\input{preamble}
+
+\begin{document}
+
+%% =========================================================================
+%% FRONT MATTER
+%% =========================================================================
+\maketitle
+\thispagestyle{empty}
+
+%% --- Abstract (DESIGN §1: ~100 words, 5 sentences, third person) ---------
+%% Written 2026-12-02 against the model of record, compiled joint 547db798bba7 (commit 9694741ec).  Dimensions from
+%% auspac/aux/auspac_model_object.json (Check I); responses from auspac/probes/class_table_report.txt (run 2026-12-01 19:57:36):
+%% eps_i GDP -0.3235 / -0.3143 / -0.3426 (class band -0.68..-0.147), CPI y/y -0.1961 / -0.2502 / -0.2098 (class band -0.157..-0.054;
+%% RBA comparator -0.10..-0.25); eps_tot_perm real exchange rate -2.25 at Q1 and -3.99 / -4.07 / -4.01 long run (band -1.5..-1.0),
+%% GDP +0.4619 / +0.4864 / +0.5271 (band 0.33..0.35).  Speeds (model_facts): only the dwelling host's 0.15 is estimated; consumption
+%% 0.12, business 0.07, mining 0.03, hours 0.30, VA price 0.05 calibrated.  Tightened toward DESIGN's ~100 words: the dimensions clause
+%% (570/244/880, Check I, carried in S02) and the frozen-reference sentence (S01) were dropped from the abstract.
+\begin{abstract}
+\noindent
+We document AUSPAC, a quarterly semi-structural model of the Australian economy in the FR-BDF
+and ECB-MC tradition.  Six polynomial-adjustment-cost equations, estimated or calibrated block by
+block on Australian data, with most adjustment speeds calibrated, sit on a five-way industry
+partition that separates mining, non-mining market output, non-market services, dwellings and
+agriculture, and are solved under backward, hybrid and fully model-consistent expectations.
+A 100 basis-point tightening lowers GDP by 0.31 to 0.34 per cent at its trough, inside the range
+of comparable models, and year-ended inflation by 0.20 to 0.25 percentage points, more than that
+range.  The real exchange rate adjusts toward the discounted expected real-interest differential
+around an equilibrium that follows the commodity-price trend.  A permanent 10 per cent rise in
+commodity prices therefore appreciates it by about 4 per cent and raises GDP by about half a per
+cent in the long run, both more than comparable models.
+\end{abstract}
+
+\vspace{1em}
+\noindent
+\textbf{JEL Classification:} C51, C53, E17, E32, E37, E52, F41, Q33\\[0.3em]
+{\sloppy\noindent
+\textbf{Keywords:} semi-structural model; polynomial adjustment costs; industry disaggregation;
+model-consistent expectations; commodity currency; monetary policy transmission; Australian
+economy\par}
+
+\vspace{0.6em}
+\noindent\emph{Abridged version.} This version omits the appendix that reproduces the block economics of the archived levels
+model and the generated glossary of the model's variables; both are in the full paper.
+
+\clearpage
+
+%% --- Table of contents ---------------------------------------------------
+\tableofcontents
+\clearpage
+
+%% =========================================================================
+%% MAIN TEXT SECTIONS
+%% =========================================================================
+\input{sections/S01_intro}
+\input{sections/S02_overview}
+\input{sections/S03_expectations}
+\input{sections/S04_supply}
+\input{sections/S05_households}
+\input{sections/S06_investment}
+\input{sections/S07_labour}
+\input{sections/S08_prices}
+\input{sections/S09_trade}
+\input{sections/S10_fiscal_monetary}
+\input{sections/S11_properties}
+\input{sections/S12_conclusion}
+
+%% =========================================================================
+%% APPENDICES
+%% =========================================================================
+\appendix
+%% Equation numbering resets automatically per section via \numberwithin (DESIGN §7)
+
+\input{appendix/A_pac}
+\input{appendix/B_dd_equations}
+\section{Variables of the Model of Record}
+\label{app:variables}
+
+\noindent
+The glossary of every endogenous variable of the model of record, with its unit class and defining equation, is generated from the
+compiled model and is omitted from this abridged version; it is Appendix~C of the full paper. Percent-class objects (rates, inflations)
+are in percent per quarter; fraction-class objects (log deviations, gaps) are fractions, $0.01$ being one per cent
+(Appendix~\ref{app:solution:units}).
+\input{appendix/D_dd_parameters}
+\input{appendix/E_data}
+\input{appendix/F_solution}
+\input{appendix/G_oos}
+\input{appendix/H_record}
+\section{The Feature Reference}
+\label{app:reference}\label{app:ref_equations}\label{sec:c_target}
+
+\noindent
+The model of record was ported from a levels-form model of the same family, \texttt{archive/au\_pac.mod}, which is frozen as the
+\emph{feature reference}. The full paper reproduces, as its Appendix~R, the main-text description of the reference's blocks (including
+its consumption target), its properties and its equation, variable and parameter appendices, verbatim as they stood before the model of
+record replaced it. That material is omitted from this abridged version. Every number in it is the reference's, not the record's.
+
+
+%% =========================================================================
+%% REFERENCES
+%% =========================================================================
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

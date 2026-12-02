@@ -11,32 +11,26 @@
 \thispagestyle{empty}
 
 %% --- Abstract (DESIGN §1: ~100 words, 5 sentences, third person) ---------
+%% Written 2026-12-02 against the model of record, compiled joint 547db798bba7 (commit 9694741ec).  Dimensions from
+%% auspac/aux/auspac_model_object.json (Check I); responses from auspac/probes/class_table_report.txt (run 2026-12-01 19:57:36):
+%% eps_i GDP -0.3235 / -0.3143 / -0.3426 (class band -0.68..-0.147), CPI y/y -0.1961 / -0.2502 / -0.2098 (class band -0.157..-0.054;
+%% RBA comparator -0.10..-0.25); eps_tot_perm real exchange rate -2.25 at Q1 and -3.99 / -4.07 / -4.01 long run (band -1.5..-1.0),
+%% GDP +0.4619 / +0.4864 / +0.5271 (band 0.33..0.35).  Speeds (model_facts): only the dwelling host's 0.15 is estimated; consumption
+%% 0.12, business 0.07, mining 0.03, hours 0.30, VA price 0.05 calibrated.  Tightened toward DESIGN's ~100 words: the dimensions clause
+%% (570/244/880, Check I, carried in S02) and the frozen-reference sentence (S01) were dropped from the abstract.
 \begin{abstract}
 \noindent
-We document AUSPAC, a semi-structural macroeconometric model of the Australian economy
-built in the FR-BDF/ECB-MC tradition.  Its model of record is the difference-form (dd) counterpart of
-the original levels model, with 570 endogenous variables, 244 shocks and 880 parameters, solved
-under backward, hybrid and fully model-consistent expectations and declared production-ready
-against three tiers: exact long-run neutrality, class-plausible responses and a complete
-feature set.  The levels model it was ported from, with 430 endogenous variables, 92 shocks, and
-735 parameters, is kept as the feature reference and documents the block-level economics.
-A five-way gross-value-added partition separates mining, non-mining market, non-market
-services, dwellings, and agriculture; the non-mining-market branch carries the polynomial
-adjustment cost (PAC) engine, estimated on 55 years of Australian national-accounts data.
-Three expectation regimes --- backward VAR, hybrid financial-forward, and full
-model-consistent --- are each verified stable from the same model file: the two
-forward regimes by the Blanchard--Kahn conditions, and the backward VAR regime,
-which has no forward-looking variables and hence no Blanchard--Kahn condition in the
-conventional sense, by a bounded-transition-matrix and IRF-magnitude criterion.
-A commodity trend/cycle decomposition with a permanent Dutch-disease exchange-rate trend
-delivers sign-correct commodity transmission: a 10 per cent commodity boom lifts the
-output gap by 0.246 per cent at Q39 and appreciates the Australian dollar, with the
-magnitude of the medium-horizon appreciation reported as an open calibration question
-rather than as a ratified property.
-In the levels reference a 100 basis-point monetary tightening contracts the output gap by
-0.369 per cent at Q8, broadly consistent with published MARTIN and RBA-DSGE responses; in the
-model of record the same tightening lowers GDP by between 0.42 and 0.63 per cent at the trough
-across the three expectation regimes, inside the band spanned by the comparator models.
+We document AUSPAC, a quarterly semi-structural model of the Australian economy in the FR-BDF
+and ECB-MC tradition.  Six polynomial-adjustment-cost equations, estimated or calibrated block by
+block on Australian data, with most adjustment speeds calibrated, sit on a five-way industry
+partition that separates mining, non-mining market output, non-market services, dwellings and
+agriculture, and are solved under backward, hybrid and fully model-consistent expectations.
+A 100 basis-point tightening lowers GDP by 0.31 to 0.34 per cent at its trough, inside the range
+of comparable models, and year-ended inflation by 0.20 to 0.25 percentage points, more than that
+range.  The real exchange rate adjusts toward the discounted expected real-interest differential
+around an equilibrium that follows the commodity-price trend.  A permanent 10 per cent rise in
+commodity prices therefore appreciates it by about 4 per cent and raises GDP by about half a per
+cent in the long run, both more than comparable models.
 \end{abstract}
 
 \vspace{1em}

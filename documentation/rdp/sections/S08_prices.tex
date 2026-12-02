@@ -1,28 +1,43 @@
 %% S08_prices.tex — Section 8: Prices and Deflators (the model of record, the dd-form model in auspac/)
-%% Written 2026-10-09 for row DB6.2 (ruling R193). Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md §1.7 (compiled model 77c2f1ad9268);
-%% auspac/blocks/prices_block_report.txt; research/.../evidence/db2/{provenance.tsv,anchor_tests.md}; auspac/probes/class_table_report.txt;
-%% auspac/scenario/DISCLOSURES.txt; auspac/KNOWN_LIMITATIONS.md. Parameter values checked with auspac/aux/model_facts.py.
+%% Written 2026-12-02 against the compiled model 547db798bba7 (commit 9694741ec). Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md
+%% §1.7 (equations), §3 (parameter values and provenance); auspac/blocks/prices_block_report.txt (run stamp 2026-12-01 19:25:38:
+%% estimates, t-statistics, native fit, anchor tests, export DOLS, rows PMT/IBD trend fits, row PG residual, row CO5 elasticity);
+%% auspac/probes/class_table_report.txt (run stamp 2026-12-01 19:57:36); auspac/scenario/DISCLOSURES.txt (lines cited by number:
+%% 3, 5, 9, 14, 17, 26, 28, 32, 56, 57, 58, 60, 61, 65, 66, 89, 90); auspac/KNOWN_LIMITATIONS.md (model 547db798bba7).
+%% Parameter values checked with auspac/aux/model_facts.py. Provenance of the specification (rulings, rows) is in the register:
+%% markup target R421-R425 (§1.-1151..-1156), dwelling VA price relative to the market price R426 (§1.-1157), programme DF R427
+%% (§1.-1158/-1159), export deflators by type (programme XD, §1.-1166), real-exchange-rate leg from equilibrium R433 (§1.-1165),
+%% public deflator on the efficient wage R461 (§1.-1198, supersedes R110), trend-gap fits R465/R466 (§1.-1202), fuel at the real
+%% rate M9b (§1.-1147), mining VA elasticity CO5 (§1.-1174).
+%% The long-run probe (auspac/probes/lr_neutrality_report.txt) was last run on joint 662c5b76bc38 (2026-11-27), not 547db798bba7,
+%% so the text states the inflation-target homogeneity only as a property of the derivation, not as a probe result.
+%% res_AU_PQ_O is zero on history (prices.m) and is not re-based by auspac/parity/auspac_baseline.m.
+%% Kink-date and import-price-speed sensitivity: DISCLOSURES.txt item 90; FR-BDF's 2008Q3 kink: register line 1036.
 %% The archived section on the feature reference is appendix/reference/R08_prices.tex.
 
 \section{Prices and Deflators}
 \label{sec:dd_prices}
 
 The price block determines the nominal side of the model. One behavioural host, the non-mining value-added (VA) price, carries the
-polynomial-adjustment-cost (PAC) dynamics of Appendix~\ref{app:pac}; every other deflator --- imports, exports, business and dwelling
-investment, household consumption, government and the components of the consumer price index (CPI) --- is an error-correction law that
-reads the VA price, import prices or world prices in Australian dollars, and is accumulated into a price level. Headline CPI inflation is a
+polynomial-adjustment-cost (PAC) dynamics of Appendix~\ref{app:pac}. Most other deflators --- non-energy imports, exports, business and
+dwelling investment, household consumption and the energy and food components of the consumer price index (CPI) --- are error-correction
+laws that read the VA price, import prices or world prices in Australian dollars, and are accumulated into price levels. Four carry no
+error correction: the government deflator is a cascade from wages, energy import prices are an identity on the Australian-dollar fuel
+price, the mining VA deflator follows the Australian-dollar commodity price, and rents follow the target path and the dwelling VA
+price. Headline CPI inflation is a
 fixed-weight aggregate of food, energy, rents and a core component, and it is the inflation the policy rule and the adaptive inflation
-anchor read (Section~\ref{sec:dd_fiscal_monetary}). The block has fifty-six equations.
+anchor read (Section~\ref{sec:dd_fiscal_monetary}). The block has sixty-eight equations.
 
 Two features organise the section. First, the VA price is a markup over trend unit labour cost, the form of FR-BDF and EMMA
 \citep{lemoine2019frbdf}: its error-correction target is compensation per employee over trend labour productivity, net of capital
 deepening, plus a constant markup. The price level is not anchored to a path; after a cost shock that reaches wages it drifts, as it does
-in FR-BDF, and nominal stability rests on the perceived inflation target and the policy rule. Second, the demand and VA deflators follow
-FR-BDF's template with coefficients estimated on Australian data, while the VA host's own long-run form is imposed against the data and its
-speed is FR-BDF's. Both features are disclosed and discussed below.
+in FR-BDF, and nominal stability rests on the inflation target, FR-BDF's inflation-anchor term and the policy rule. Second, the demand
+and trade deflators follow FR-BDF's templates with coefficients estimated on Australian data, and the public deflator follows FR-BDF's
+wage cascade with its wage elasticity calibrated to the Australian non-market wage share, while the VA host's long-run form is imposed
+against the data and its speed is FR-BDF's. Both features are disclosed and discussed below.
 
-Notation follows Section~\ref{sec:dd_overview}. Inflation rates and the anchors are percent per quarter; $\Delta\ln$ of a price index
-is a fraction; the deflator levels written $P_{j}$ are $100\times$ log levels (percent); every change of unit class appears as a
+Notation follows Section~\ref{sec:dd_overview}. Inflation rates and the anchors are per cent per quarter; $\Delta\ln$ of a price index
+is a fraction; the deflator levels written $P_{j}$ are $100\times$ log levels (per cent); every change of unit class appears as a
 visible factor $1/100$ or $100$ in the equations, as it does in the model.
 
 %---------------------------------------------------------------------------
@@ -32,11 +47,10 @@ visible factor $1/100$ or $100$ in the equations, as it does in the model.
 \paragraph{The observable.}
 The host is the non-mining market VA price, $P^{Q}_{nm}$ (\texttt{AU\_PQ\_NM}). The Australian Bureau of Statistics publishes quarterly
 industry value added in chain volumes only, so the model builds its own: annual current-price industry value added (ABS 5204) is
-benchmarked to the quarterly chain volumes (ABS 5206) by Denton's method with the GDP deflator as the within-year indicator, and the
-market-sector deflator is current-price over chain-volume value added for GVA less mining, agriculture, the non-market industries and
-ownership of dwellings (\texttt{data/au\_industry\_deflators\_q.csv}; the last four quarters are extrapolated until the annual
-accounts catch up). Until rows SP.P3 and SP.P6 the series was the domestic-final-demand deflator, an expenditure price that carries the
-import-price wedge; the model now uses the value-added price it describes (ruling R272: history is the actual data). Write $p_t \equiv \ln P^{Q}_{nm,t}$ and $\pi^{Q}_t \equiv 100\,\Delta p_t$.
+benchmarked to the quarterly chain volumes (ABS 5206) by Denton's method, with the domestic-final-demand deflator as the within-year
+indicator, and the market-sector deflator is current-price over chain-volume value added for GVA less mining, agriculture, the
+non-market industries and ownership of dwellings (\texttt{data/au\_industry\_deflators\_q.csv}; the last four quarters are extrapolated
+until the annual accounts catch up). Write $p_t \equiv \ln P^{Q}_{nm,t}$ and $\pi^{Q}_t \equiv 100\,\Delta p_t$.
 
 \paragraph{The target: a markup over trend unit labour cost.}
 Let $\pi^{ss}$ (\texttt{au\_piss\_au}, $0.625$ per cent a
@@ -47,19 +61,19 @@ target from it, zero in history. The model carries
   o_t &= c_0 + \ln W_t - \mathit{prod}_t - \kappa_{t-1} + \varepsilon^{o}_t, \label{eq:dd_prices_o}\\
   \tgt{p}_t &= o_t + 0.01\,h_t, \label{eq:dd_prices_target}
 \end{align}
-where $c_t$ (\texttt{AU\_PQ\_NM\_CYC}) is the cumulated excess of VA-price inflation over the target, in percent, which the real
+where $c_t$ (\texttt{AU\_PQ\_NM\_CYC}) is the cumulated excess of VA-price inflation over the target, in per cent, which the real
 exchange rate and the deflator chain read as the de-drifted VA price; $o_t$ (\texttt{AU\_PQ\_O}) is the long-run price: compensation per
-employee $W_t$ over trend labour productivity $\mathit{prod}_t$ (\texttt{AU\_PROD\_LAB}), in the current quarter, net of capital
-deepening $\kappa_t$ (\texttt{AU\_KDEEP}, potential output per efficiency unit of labour as a deviation from its reference path, zero on
-history and on the no-shock path), with $c_0$ (\texttt{au\_pq\_c0}) the mean markup over the estimation range and a launch add-factor
-$\varepsilon^{o}_t$ (\texttt{res\_AU\_PQ\_O}, Section~\ref{sec:dd_prices_launch}); and
-$\tgt{p}_t$ (\texttt{AU\_PQ\_TARGET}) adds a stationary belief component $h_t$ (\texttt{AU\_PQ\_HAT}, percent) through an imposed unit
-bridge of exactly $1/100$ (\texttt{au\_pq\_hat\_tw}). The same markup gap, $o_t - p_t$, is the real-wage leg of labour demand
-(\texttt{AU\_RW\_L}, Section~\ref{sec:dd_labour}), so one real-wage relation is enforced once, on the price side, as in FR-BDF and EMMA;
-the wage equation carries no real-wage level correction. In the PAC taxonomy of Appendix~\ref{app:pac} the markup target is a trend
-component of kind dd and the belief component is of kind dl.
+employee $W_t$ over trend labour productivity $\mathit{prod}_t$ (\texttt{AU\_PROD\_LAB}), in the current quarter, net of last quarter's
+capital deepening $\kappa_{t-1}$ (\texttt{AU\_KDEEP}, potential output per efficiency unit of labour as a deviation from its reference
+path), with $c_0$ (\texttt{au\_pq\_c0}) the mean markup over the estimation range and $\varepsilon^{o}_t$
+(\texttt{res\_AU\_PQ\_O}) the target's residual, which is zero on history and is not re-based at launch; and
+$\tgt{p}_t$ (\texttt{AU\_PQ\_TARGET}) adds a stationary belief component $h_t$ (\texttt{AU\_PQ\_HAT}, per cent) through an imposed unit
+bridge of exactly $1/100$ (\texttt{au\_pq\_hat\_tw}). The same markup gap, $o_t - p_t$, is the real-wage gap \texttt{AU\_RW\_L} of
+Section~\ref{sec:dd_labour}, so one real-wage relation is enforced once, on the price side, as in FR-BDF and EMMA; the wage equation
+carries no real-wage level correction. In the PAC taxonomy of Appendix~\ref{app:pac} the markup target is a trend component of kind dd
+and the belief component is of kind dl.
 
-The belief component is the reference's auxiliary equation for desired VA-price inflation, ported as an equation:
+The belief component is the reference's auxiliary equation for desired VA-price inflation, carried as an equation:
 \begin{equation}
   h_t = \phi_h\,h_{t-1} + a_{y}\,\gap{y}_{nm,t-1} + a_{i}\,\gap{\imath}_{t-1} + a_{\pi}\,\gap{\pi}_{t-1}
         + a_{u}\,\gap{u}_{t-1}/100 + a_{w}\,\gap{\pi}^{w}_{t-1} + a_{\tau}\,\gap{\tau}^{gst}_{t-1} + \varepsilon^{h}_t,
@@ -73,9 +87,10 @@ at trend productivity (\texttt{AU\_PIW\_GAP}),
   \label{eq:dd_prices_piw}
 \end{equation}
 where $W$ is the wage (Section~\ref{sec:dd_labour}), $\mathit{prod}$ trend labour productivity and $\pi^{ss}+\pi^{dev}_t$
-the inflation-target path, on history as in simulation (since row WT, ruling R401; it was the adaptive anchor $\trend{\pi}_t$). The coefficients are $\phi_h = 0.334$, $a_{w} = 0.4367$, $a_{y} = 0.043$, $a_{i} = -0.021$,
-$a_{\pi} = 0.007$, $a_{u} = -0.021$ and $a_{\tau} = 0.05$ (\texttt{au\_pq\_hat\_*}). The wage-inflation gap dominates: firms' desired
-prices respond to cost far more than to slack, and the demand response of desired prices runs mainly through wages.
+the inflation-target path, on history as in simulation. The coefficients are $\phi_h = 0.334$, $a_{w} = 0.4367$, $a_{y} = 0.043$,
+$a_{i} = -0.021$, $a_{\pi} = 0.007$ and $a_{u} = -0.021$ (\texttt{au\_pq\_hat\_*}); the GST loading $a_{\tau}$ is imposed at zero,
+because a value-added price at basic prices carries no GST. The wage-inflation gap dominates: firms' desired prices respond to cost far
+more than to slack, and the demand response of desired prices runs mainly through wages.
 
 \paragraph{The adjustment equation.}
 The host is
@@ -89,49 +104,54 @@ The host is
 \label{eq:dd_prices_host}
 \end{equation}
 where $b_0$ (\texttt{au\_ecm\_pac\_pq}) is the error-correction speed, $b_1$ (\texttt{au\_pq\_pac\_L1}) the momentum lag, $g_o$ the
-minted growth-neutrality correction on the trend component, and $\PV^{o}_t$ and $\PV^{h}_t$ (\texttt{pe\_pq\_o}, \texttt{pe\_pq\_hat})
-the PAC expectations of the two target components. The term in $\pi^{dev}_t$ is FR-BDF's inflation-anchor term \citep[eq.~44]{lemoine2019frbdf}:
-its coefficient $a_{tar}$ (\texttt{au\_pq\_pitar}) is derived, not estimated, as one less the lag, the growth-neutrality correction and the
-expectation's loadings on target growth and the anchor, so that the host is exactly homogeneous in a permanent change of the inflation
-target. In MCE, where the expectation is the forward recursion, the same derivation gives a negative coefficient. The short-run legs are:
-unit labour cost, through the wage-inflation gap of equation~\eqref{eq:dd_prices_piw}, a leg imposed at zero because FR-BDF carries none
-and the native estimate is insignificant; the real exchange rate's gap from its equilibrium,
+minted growth-neutrality correction on the trend component ($0.034$), and $\PV^{o}_t$ and $\PV^{h}_t$ (\texttt{pe\_pq\_o},
+\texttt{pe\_pq\_hat}) the PAC expectations of the two target components. The term in $\pi^{dev}_t$ is FR-BDF's inflation-anchor term
+\citep[eq.~44]{lemoine2019frbdf}: its coefficient $a_{tar}$ (\texttt{au\_pq\_pitar}, $0.382$) is derived, not estimated, as one less the
+lag, the growth-neutrality correction and the expectation's loadings on target growth and the anchor, so that the host is exactly
+homogeneous in a permanent change of the inflation target. In MCE, where the expectation is the forward recursion, the same derivation
+gives a negative coefficient. The short-run legs are: unit labour cost, through the wage-inflation gap of
+equation~\eqref{eq:dd_prices_piw}, a leg imposed at zero because FR-BDF carries none and the native estimate is insignificant; the real
+exchange rate's gap from its equilibrium,
 \begin{equation}
   q_t = \left(pcm^{aud}_t - c_t\right)/100 , \qquad q^{eq}_t = q_t - \left(\trend{s}_t - \trend{s}^{ref}_t\right)/100 , \label{eq:dd_prices_rer}
 \end{equation}
-the competitors' import price in Australian dollars (\texttt{AU\_PCM\_AUD\_L}, percent) against the de-drifted VA price
+the competitors' import price in Australian dollars (\texttt{AU\_PCM\_AUD\_L}, per cent) against the de-drifted VA price
 (\texttt{AU\_RER\_PQ\_GAP}), net of the move of the equilibrium real rate $\trend{s}_t$ from a reference $\trend{s}^{ref}_t$ that equals it
 on history and is held at its launch value on the projection (\texttt{AU\_RER\_PQ\_EQ}), so that a permanent move of the equilibrium rate
-leaves no permanent constant in this growth law; the share-weighted non-mining demand gap $\gap{y}^{dem}_{nm}$ (\texttt{AU\_YHAT\_NM\_DEM}, the non-mining
-output gap multiplied by the non-mining share $0.583$); and the change in the real long-rate gap $\gap{r}^{K}$ (\texttt{AU\_RKB\_GAP},
-percent), the model's carrier for the user cost of capital.
+leaves no permanent constant in this growth law (disclosure 65); the share-weighted non-mining demand gap
+$\gap{y}^{dem}_{nm,t} = 0.583\left(\ln Q_{nm,t} - Q^{N}_{nm,t} - q^{adj}_{nm,t}\right)$ (\texttt{AU\_YHAT\_NM\_DEM}), log non-mining
+market output against its CES potential $Q^{N}_{nm}$ (\texttt{AU\_QN\_NM\_L}, in logs), net of an exogenous adjustment term
+$q^{adj}_{nm}$ (\texttt{AU\_QADJ\_NM}), weighted by the non-mining share $0.583$ --- a different object from the gap $\gap{y}_{nm}$ of the
+belief equation~\eqref{eq:dd_prices_hat}, which follows its own autoregressive law; and the change in the real long-rate
+gap $\gap{r}^{K}$ (\texttt{AU\_RKB\_GAP}, per cent), the model's carrier for the user cost of capital.
 
 \paragraph{Expectations.}
 In regime R0 each PAC expectation is a fixed linear combination of the lagged states of the block's auxiliary belief VAR,
 $\PV^{k}_t = h_{k}'z_{t-1}$, with loadings minted once by Dynare's PAC machinery (Section~\ref{sec:dd_expectations}). The companion
-carries the growth of the path $o_t$, the belief state $h_t$, the wage-inflation gap, the sectoral output gaps, the rate and inflation
-gaps, the unemployment gap, the exchange-rate gap and its lag, commodity-price growth, the anchor, import-price inflation and the GST
-gap. The growth of the markup target is forecast by a perceived law estimated on the history (an autoregression with drift), so its
-expectation $\PV^{o}$ loads on the companion's states as well as on a constant. The
-expectation of the belief component is the forecast of its future \emph{changes} (kind dl); its largest loadings are on the lagged belief
-state ($-0.224$), the non-mining output gap ($0.079$), the wage-inflation gap ($0.053$) and the inflation gap ($0.021$), each scaled by
-the $1/100$ bridge. The error correction on the full target supplies the level pull; the kind-dl form avoids counting the belief
-level twice, once in the error correction and once in its forecast.\footnote{The belief component was of kind ll until row DB1.4
-(ruling R195).} In regime MCE the belief expectation
-is replaced by the model-consistent $m = 1$ forward recursion on the live target (Appendix~\ref{app:solution}); on a monetary shock the
-two forms of the price expectation differ by at most about $8\times10^{-6}$ a quarter (disclosure 9). In regime HY, in which only
-financial markets are forward-looking, the price host keeps its belief-VAR expectation.
+carries the growth of the path $o_t$, the belief state $h_t$, the wage-inflation gap, the sectoral output gaps, the government-spending
+gap, the rate and inflation gaps, the unemployment gap, the US output gap, the exchange-rate gap and its lag, commodity-price growth, the
+anchor, import-price inflation and the GST gap. The growth of the markup target is forecast by a perceived law estimated on the history,
+an autoregression with drift, so its expectation $\PV^{o}$ loads only on a constant and on the lagged growth of the target. The
+expectation of the belief component is the forecast of its future \emph{changes} (kind dl). Per percentage point of each state, its
+largest loadings are on the lagged belief state ($-0.048$) and the wage-inflation gap ($0.003$); the non-mining and dwelling output gaps,
+which are log fractions, load $0.014$ and $0.006$ per unit of the log gap, that is about $0.00014$ and $0.00006$ per per cent of the
+gap. Each loading is then scaled by the $1/100$ bridge. The error correction on the full target supplies the level pull; the kind-dl form avoids counting the belief
+level twice, once in the error correction and once in its forecast. Because the minted loadings scale with the error-correction speed,
+the calibrated speed of $0.05$ makes the expectation terms small. In regime MCE the belief expectation is replaced by the
+model-consistent $m = 1$ forward recursion on the live target (Appendix~\ref{app:solution}); on a monetary shock that recursion and
+Dynare's native model-consistent PAC expectation differ in the price host by at most about $5\times10^{-5}$ a quarter (disclosure 9). In
+regime HY, in which only financial markets are forward-looking, the price host keeps its belief-VAR expectation.
 
 \paragraph{Provenance.}
 Table~\ref{tab:dd_prices_host} lists the host's coefficients. The error-correction speed is calibrated at the value of FR-BDF's 2026
-update, which the block's native fit does not reject; the momentum lag is estimated by non-linear least squares conditional on the speed
-and the unit-labour-cost leg; the unit-labour-cost leg is imposed at zero; the anchor term is derived as above; the real-exchange-rate
-leg is the reference's value; the user-cost leg is the
-reference's long-run user-cost pass-through divided by 100, the unit bridge from a percent rate to a log-fraction price change; and the
-belief-equation coefficients are the reference's auxiliary-equation values. The demand leg is calibrated: the Australian estimate is wrong-signed and not significant, in the
-reference's estimation and in the dd block's own fit, so the leg takes FR-BDF's output-gap coefficient of $0.09$ in its VA-price
-equation \citep[Table 4.4.3]{lemoine2019frbdf}, divided by the non-mining share because the model's demand gap is share-weighted
-(disclosure 3).\footnote{Row DH4 (register §1.-673).}
+update \citep{dubois2026frbdf}; the momentum lag is estimated by non-linear least squares conditional on the speed and the
+unit-labour-cost leg, excluding 2020Q1--2021Q4; the unit-labour-cost leg is imposed at zero; the anchor term is derived as above; the
+real-exchange-rate leg keeps the reference's long-run loading, rescaled by the ratio of the calibrated speed to the reference's; the
+user-cost leg is the reference's long-run user-cost pass-through divided by 100, the unit bridge from a per cent rate to a log-fraction
+price change; and the belief-equation coefficients are the reference's auxiliary-equation values. The demand leg is calibrated: the
+Australian estimate is wrong-signed and not significant, in the reference's estimation and in the block's own fit, so the leg takes
+FR-BDF's output-gap coefficient of $0.09$ in its VA-price equation \citep[Table 4.4.3]{lemoine2019frbdf}, divided by the non-mining
+share because the model's demand gap is share-weighted (disclosure 3).
 
 \begin{table}[t]
 \centering
@@ -142,15 +162,16 @@ equation \citep[Table 4.4.3]{lemoine2019frbdf}, divided by the non-mining share 
 \toprule
 & Model name & Value & Provenance & Native fit (s.e.) \\
 \midrule
-Speed $b_0$ & \texttt{au\_ecm\_pac\_pq} & 0.2577 & ported & 0.000 (0.012), rejected \\
-Lag $b_1$ & \texttt{au\_pq\_pac\_L1} & 0.3037 & ported & 0.781 (0.274), not rejected \\
-ULC leg $\gamma_{ulc}$ & \texttt{au\_pq\_ulc\_sr} & 0.3488 & ported & $-0.121$ (0.111), rejected \\
-User cost $\gamma_{uck}$ & \texttt{au\_pq\_uck\_sr} & 0.001878 & ported ($/100$) & --- \\
-RER leg $\theta_{rer}$ & \texttt{au\_pq\_rer} & 0.0067 & ported & --- \\
-Demand $\beta_y$ & \texttt{au\_pq\_ygap\_sr} & 0.154 & calibrated & wrong-signed, n.s. \\
+Speed $b_0$ & \texttt{au\_ecm\_pac\_pq} & 0.05 & calibrated (FR-BDF) & 0.025 (0.010), rejected \\
+Lag $b_1$ & \texttt{au\_pq\_pac\_L1} & 0.585 & estimated & 0.615 (0.056), not rejected \\
+ULC leg $\gamma_{ulc}$ & \texttt{au\_pq\_ulc\_sr} & 0 & imposed & 0.018 (0.023), not rejected \\
+Anchor term $a_{tar}$ & \texttt{au\_pq\_pitar} & 0.382 & derived & --- \\
+User cost $\gamma_{uck}$ & \texttt{au\_pq\_uck\_sr} & 0.001878 & reference ($/100$) & --- \\
+RER leg $\theta_{rer}$ & \texttt{au\_pq\_rer} & 0.0013 & reference, rescaled & --- \\
+Demand $\beta_y$ & \texttt{au\_pq\_ygap\_sr} & 0.154 & calibrated (FR-BDF) & wrong-signed, n.s. \\
 Belief bridge & \texttt{au\_pq\_hat\_tw} & 0.01 & imposed (units) & --- \\
-Belief $\phi_h$ & \texttt{au\_pq\_hat\_rho} & 0.334 & ported & --- \\
-Belief $a_w$ & \texttt{au\_pq\_hat\_w} & 0.4367 & ported & --- \\
+Belief $\phi_h$ & \texttt{au\_pq\_hat\_rho} & 0.334 & reference & --- \\
+Belief $a_w$ & \texttt{au\_pq\_hat\_w} & 0.4367 & reference & --- \\
 \bottomrule
 \end{tabular}
 
@@ -158,25 +179,24 @@ Belief $a_w$ & \texttt{au\_pq\_hat\_w} & 0.4367 & ported & --- \\
 \begin{minipage}{0.95\textwidth}
 \footnotesize\textit{Notes:} Native fit is the block's non-linear least squares fit of equation~\eqref{eq:dd_prices_host}, 121
 observations, 1996Q2--2026Q2; it is a comparator and is not adopted. `Rejected' means the native estimate differs from the carried
-value at the 5 per cent level ($t$ against the carried value $-20.91$ for $b_0$, $-4.23$ for $\gamma_{ulc}$; $+1.74$ for $b_1$). A
-conditional fit of $b_1$ with $b_0$ and $\gamma_{ulc}$ held at their carried values gives 0.935 ($t = 0.98$), below the adoption
-threshold of $|t| \geq 1.96$. Source: \texttt{auspac/blocks/prices\_block\_report.txt}.
+value at the 5 per cent level ($t$ against the carried value $-2.46$ for $b_0$; $+0.55$ for $b_1$ and $+0.79$ for $\gamma_{ulc}$). The
+carried lag is the non-linear least squares estimate with $b_0$ and $\gamma_{ulc}$ held at their carried values and the pandemic quarters
+excluded ($t = 7.30$); on the full sample the same conditional fit gives 0.603 ($t = 9.33$). Source:
+\texttt{auspac/blocks/prices\_block\_report.txt}.
 \end{minipage}
 \end{table}
 
 \paragraph{What the data say about the target and the speed.}
 The markup form is imposed against the Australian data, and disclosed (disclosure 60). On the value-added price history the price and
 trend unit labour cost are not cointegrated, with the unit vector imposed or for the pure markup; the markup swings over decades with the
-non-mining labour share; and the single-equation error-correction speed is about zero under a trend, a break, the GST, COVID dummies or a
-later start. The speed is therefore calibrated at FR-BDF's value, and the block's native fit cannot distinguish it from that value. The
+non-mining labour share; and the single-equation error-correction speed is small under a trend, a break, the GST, COVID dummies or a
+later start. The speed is therefore calibrated at FR-BDF's value. The block's native fit, at about half that value, differs from it at
+the 5 per cent level, so the calibration makes prices adjust faster to the markup target than the Australian data alone would. The
 wage-side real-wage correction, which the data do support, is dropped, so that the real wage is corrected once, through prices, as in
-FR-BDF and EMMA. The earlier form, an error correction of the de-drifted price level toward the inflation-target path, made the model
-price-level-targeting by construction; it was replaced by the markup form, and with it the ported speed and unit-labour-cost leg,
-which the data rejected, were retired.\footnote{Rulings R421--R425 (register \S1.-1151 to \S1.-1156). The anchor tests are printed by
-every block run.} With no level correction on the wage, the wage equation is a growth equation with a unit own root; the price
-host's own roots stay inside the unit circle (disclosure 60). The host's history residual is one-signed over
-the sample: without it the equation implies more VA inflation than the data, which cancels in impulse responses but not in a forecast
-run without add-factors.\footnote{Register item 4.10, open.}
+FR-BDF and EMMA. With no level correction on the wage, the wage equation is a growth equation with a unit own root; the price host's own
+roots stay inside the unit circle (disclosure 60). Inflation still returns to the target after any shock, through the target path the
+deflator laws read and the inflation-anchor term, even with the policy rule switched off; the price \emph{level} keeps the shift a shock
+leaves (disclosure 17).
 
 %---------------------------------------------------------------------------
 \subsection{The deflator chain}
@@ -184,7 +204,8 @@ run without add-factors.\footnote{Register item 4.10, open.}
 
 \paragraph{The common form.}
 Most other deflators follow FR-BDF's template for a demand deflator \citep[\S4.7]{lemoine2019frbdf}: a partial-adjustment law in
-percent with an error correction on an import-content-weighted mix of the market VA price and import prices, of the general form
+per cent with an error correction on an import-content-weighted mix of the market VA price and import or world prices, of the general
+form
 \begin{equation}
   \pi^{j}_t = \rho_j\,\pi^{j}_{t-1} + \alpha_j\,\pi^{Q}_t + \beta_j\,\pi^{M}_t + (1-\rho_j-\alpha_j-\beta_j)\,(\pi^{ss}+\pi^{dev}_t)
     + b^{sr}_j\,\Delta x^{j}_t + b^{ec}_j\left(\tgt{P}_{j,t-1} - \omega_j P^{\star}_{t-1} - P_{j,t-1}\right) + \varepsilon^{j}_t ,
@@ -195,19 +216,28 @@ with a level accumulator net of the anchor and a single anchor-drift level,
   P_{j,t} &= P_{j,t-1} + \pi^{j}_t - \trend{\pi}_t + \pi^{ss} + \pi^{dev}_t, \label{eq:dd_prices_level}\\
   P^{\star}_t &= P^{\star}_{t-1} + \trend{\pi}_t - \pi^{ss} - \pi^{dev}_t . \label{eq:dd_prices_pstar}
 \end{align}
-The intercept weight on the target path makes each law homogeneous: if every inflation rate equals the target the law reproduces it. The weight reads the target rather than the perceived anchor $\trend{\pi}_t$ because a shock to the belief has no cost behind it (row PT1, ruling R398; disclosure 26); the ported laws read the anchor until then, and history does not separate the two.
-$P^{\star}$ (\texttt{AU\_P\_STAR\_L}) cumulates the drift of the adaptive anchor away from the target, so $P_{j} + P^{\star}$ is the
-actual level of deflator $j$; this is the convention under which the error-correction terms compare levels net of the anchor. The VA
-side of each target reads the cumulated VA price $P^{Q}_t = P^{Q}_{t-1} + \pi^{Q}_t$ (\texttt{AU\_P\_QNM\_L}). Each deflator level that enters an error correction is
-seeded so that its gap is exactly zero in the launch quarter (the consumption deflator instead carries a launch constant, below); no
-constant is invented. Nominal
-expenditure levels are formed from the volume and the deflator level with a visible bridge, for example
-$\ln X^{N}_t = \ln X_t + P_{X,t}/100$ (\texttt{AU\_XN\_L}); likewise for imports, business and dwelling investment, consumption and
-government consumption. The coefficients of the import, consumption, business-investment, dwelling-investment and export deflators
-are estimated in the pilot on the model's own history (least squares with Newey--West errors; the export deflators' long-run weights
-by dynamic least squares), with a constant that is
-estimated and kept out of the law because it measures the relative-price drift of the sample; a leg that is wrong-signed or not
-identified is imposed or calibrated and disclosed (disclosure 61). Table~\ref{tab:dd_prices_deflators} lists the coefficients.
+The intercept weight on the target path makes each law homogeneous: if every inflation rate equals the target the law reproduces it. The
+weight reads the target rather than the perceived anchor $\trend{\pi}_t$, because a shock to the belief has no cost behind it
+(disclosure 26). $P^{\star}$ (\texttt{AU\_P\_STAR\_L}) cumulates the drift of the adaptive anchor away from the target, so
+$P_{j} + P^{\star}$ is the actual level of deflator $j$; this is the convention under which the error-correction terms compare levels net
+of the anchor, and $\omega_j$ is the share of the target that is written in actual rather than anchor-net levels. The VA side of each
+target reads the cumulated VA price $P^{Q}_t = P^{Q}_{t-1} + \pi^{Q}_t$ (\texttt{AU\_P\_QNM\_L}). Nominal expenditure levels are formed
+from the volume and the deflator level with a visible bridge, for example $\ln M^{N}_t = \ln M_t + P_{M,t}/100$ (\texttt{AU\_MN\_L});
+likewise for business and dwelling investment, consumption and government consumption, while the aggregate export deflator is nominal over
+real exports. The coefficients of the import, consumption, business-investment, dwelling-investment and export deflators are estimated in
+the pilot on the model's own history (least squares with Newey--West errors, 1994Q1--2026Q2; the export deflators' long-run weights by
+dynamic least squares), with a constant that is estimated and kept out of the law because it measures the relative-price drift of the
+sample; a leg that is wrong-signed or not identified is imposed or calibrated and disclosed (disclosure 61).
+Table~\ref{tab:dd_prices_deflators} lists the coefficients.
+
+Where a target less its deflator trended over the sample, a fit without a trend reads the trend as slow adjustment and biases the speed
+towards zero. The fits of the business-investment and non-energy import deflators therefore carry, as regressors like the constant, a
+linear trend and a trend that stops at a break date in the target gap. The form is that of FR-BDF's 2026 update
+\citep{dubois2026frbdf}, but the break date is Australian: 2011Q3, the end of the first rise in mining prices, where FR-BDF's second trend
+stops in 2008Q3. With the trends the error-correction speeds are $0.191$ ($t = 4.29$) and $0.157$ ($t = 3.66$); without them they are
+$0.012$ and $0.018$. The import-price speed depends on the kinked form: with a linear trend alone it is $0.008$ ($t = 0.5$), with the
+break at FR-BDF's date it is $0.087$, and with a break anywhere from 2010 to 2017 it lies between $0.12$ and $0.18$. The trends stay out
+of the model's laws, so the projection holds both relative prices at their launch trend (disclosure 90).
 
 \paragraph{Import prices and pass-through at the border.}
 Non-energy import prices follow equation~\eqref{eq:dd_prices_family} with the change in competitors' prices in Australian dollars,
@@ -217,84 +247,101 @@ $\Delta pcm^{aud}$, as the short-run driver and the target
   \label{eq:dd_prices_mne}
 \end{equation}
 so that in the long run the import price is a blend of the domestic VA price and the de-drifted foreign competitor price; no target weight
-cointegrates on Australian data, so the target keeps the reference's weight while the speeds and short-run legs are estimated. Energy
-import prices are an identity on the price of fuel in Australian dollars: both histories are the same ABS index, so
-$\pi^{M^{e}}_t = \pi^{ss} + \pi^{dev}_t + \Delta p^{fuel,aud}_t$ and the reference's placeholder law is gone. Composite
-import-price inflation weights the two by the ABS import shares, $\pi^{M}_t = w^{M}_{ne}\,\pi^{M^{ne}}_t + w^{M}_{e}\,\pi^{M^{e}}_t$
-(Section~\ref{sec:dd_trade}). Border pass-through is fast: most of a change in competitors' Australian-dollar prices reaches non-energy
-import inflation within the quarter, and a change in fuel prices reaches energy import prices in full.
+cointegrates on Australian data, so the target keeps the reference's weight while the speed and short-run legs are estimated. Border
+pass-through is fast: $0.638$ of a change in competitors' Australian-dollar prices reaches non-energy import inflation within the quarter
+($t = 17.5$). Energy import prices are an identity on the price of fuel in Australian dollars, because both histories are the same ABS
+index (slope $1.014$, $t = 177$ on history):
+$\pi^{M^{e}}_t = \pi^{ss} + \pi^{dev}_t + \Delta p^{fuel,aud}_t$, where $p^{fuel,aud}$ is the de-drifted Australian-dollar fuel price of
+Section~\ref{sec:dd_prices_fx}, so a change in fuel prices reaches energy import prices in full. Composite import-price inflation weights
+the two by the ABS import shares, $\pi^{M}_t = w^{M}_{ne}\,\pi^{M^{ne}}_t + w^{M}_{e}\,\pi^{M^{e}}_t$ with $w^{M}_{e} = 0.079$
+(Section~\ref{sec:dd_trade}).
 
-\paragraph{Export, investment and mining deflators.}
-Each export volume has its own deflator, resource, farm and non-resource, of the form of equation~\eqref{eq:dd_prices_family}
-with world prices in Australian dollars as drivers: the resource deflator reads the bulk-commodity price (the commodity price with
-the world bulk-price wedge), the farm deflator the farm and competitors' prices, and the non-resource deflator the competitors',
-commodity and farm prices. Each error-corrects toward a mix of the market VA price and its world prices, with long-run weights
-estimated. The drivers convert foreign prices at the market VA price level plus a launch constant (\texttt{au\_xd\_lvl}), not at the
-CPI level, so that a permanent change of the inflation target, which moves the CPI level against the VA price, is not read as a real
-export-price gain. The aggregate export deflator is nominal over real exports. The business-investment deflator reads VA and import
-inflation (the market VA leg FR-BDF's 2026 update carries) and error-corrects toward a blend of the VA and import price levels with VA
-weight $0.678$; the dwelling-investment deflator reads VA inflation, with its import loading imposed at zero because the estimate is
-wrong-signed and insignificant and its speed calibrated because none is identified, and a VA weight of
-$0.9626$. The dwelling, export, business-investment (row SP.H2aR4) and import (row SP.H2aR5; non-fuel net of fuel, fuel the 6457 SITC-3 index) deflators'
-histories are ABS data: the laws carry the part of the data their estimated form does not explain in residuals on history, which
-average $+1.45$ and $-3.0$ per cent a quarter
-(dwelling prices outran, export prices trailed, the anchor path the laws error-correct to) and are zero in simulation. On the
-business-investment deflator's data the user cost's rate leg estimates wrong-signed, so its long-run gain on the rate is imposed at one
-(Section~\ref{sec:dd_fiscal_monetary_usercost}), and on the import
-deflators' data the import speed re-estimates at 0.128 (disclosure 28);
-in nominal GDP they are valued at the ABS deflators through time-varying price add-factors on history (row SP.H3). The mining VA deflator
-reads the real Australian-dollar commodity price, the real US-dollar index at the total real exchange rate plus the cross-rate and
-bulk-price wedges, together with domestic cyclical inflation; it carries no error correction and enters the model only through nominal
-mining value added. Its long-run elasticity to the Australian-dollar commodity price is imposed at its accounting value, the export-price
-pass-through times commodity-priced mining sales over mining value added in the ABS input--output table, which the annual industry
-accounts do not reject; the unrestricted estimate is larger, and at it a commodity rise lowered market-sector profits by more. Its history, like the
-dwelling, non-market and farm VA prices', is the industry accounts' deflator (rows SP.H2b, SP.H2b2).
+\paragraph{Export deflators.}
+Each export volume has its own deflator --- resource, farm and non-resource --- of the form of equation~\eqref{eq:dd_prices_family},
+with the growth of world prices in Australian dollars in place of the VA and import legs and inside the homogeneity weight. The resource
+deflator reads the bulk-commodity price (the commodity price with the world bulk-price wedge), the farm deflator the farm and
+competitors' prices, and the non-resource deflator the competitors', commodity and farm prices, each with its current and, where
+estimated, lagged change. Each error-corrects toward a mix of the market VA price and its world prices, with long-run weights estimated by
+dynamic least squares: $0.902$ on the bulk price for resources; $0.559$ on farm and $0.373$ on competitors' prices for farm exports; and
+$0.280$, $0.103$ and $0.135$ on competitors', commodity and farm prices for non-resource exports, the market VA price taking the rest. The
+resource and farm relations pass the Engle--Granger test at the 5 per cent level; the non-resource relation does not, and its
+error-correction speed is weakly identified ($t = 1.46$), which is disclosed. The world-price drivers convert foreign prices at the total
+real exchange rate onto the market VA price level, plus a launch constant (\texttt{au\_xd\_lvl}), not onto the CPI level, so that a
+permanent change of the inflation target, which moves the CPI level against the VA price, is not read as a real export-price gain.
+
+\paragraph{Investment and mining deflators.}
+The business-investment deflator reads VA and import inflation (the market VA leg FR-BDF's 2026 update carries) and error-corrects
+toward a blend of the VA and import price levels with VA weight $0.678$. The dwelling-investment deflator reads VA inflation, with its
+import loading imposed at zero because the estimate is wrong-signed and insignificant, a VA weight of $0.9626$ and its speed calibrated
+at $0.07$ because none is identified ($-0.005$, $t = -0.71$, in the unrestricted fit). FR-BDF and ECB-MC carry a time trend in this
+target; the model carries the same trend in the law's residual on history. The histories of the dwelling, export, business-investment
+and import deflators are ABS data (the imports net of fuel, fuel the ABS SITC~3 index); each law carries the part of its data its
+estimated form does not explain in a residual on history that is zero in simulation, and in nominal GDP the expenditure components are
+valued at their own ABS deflators through price add-factors on history that are held at their launch values on the projection
+(disclosure 28).
+
+The mining VA deflator reads the real Australian-dollar commodity price,
+\begin{equation}
+  \pi^{Q,m}_t = \rho_{m}\,\pi^{Q,m}_{t-1} + \alpha_{0}\,\Delta p^{com,aud}_t + \alpha_{1}\,\Delta p^{com,aud}_{t-1}
+     + (1-\rho_{m}-\alpha_{0}-\alpha_{1})\,\Delta c_t + \varepsilon^{Q,m}_t ,
+  \label{eq:dd_prices_mining}
+\end{equation}
+where $p^{com,aud}_t = \trend{s}_t + s_t + c_t + 100\,(pcom_t + x^{usd}_t + \tilde{p}^{bw}_t)$ is the US-dollar commodity index converted
+at the total real exchange rate, with the US-dollar cross-rate wedge $x^{usd}$ and the deviation of the world bulk-price wedge
+$\tilde{p}^{bw}$ (\texttt{AU\_PBW\_DEV}), re-expressed on the de-drifted domestic price; mining VA inflation is measured in excess of the
+target path, and the law carries no error correction (disclosure 56). Its long-run elasticity to the Australian-dollar commodity price,
+$(\alpha_0+\alpha_1)/(1-\rho_m) = 1.288$, is imposed at its accounting value: the resource export deflator's long-run weight on the bulk
+price times commodity-priced mining sales over mining value added in the ABS input--output table. The annual industry accounts do not
+reject it ($t = 1.29$); the unrestricted estimate is $1.366$. The deflator enters the model through nominal mining value added and the
+income it pays. Its history, like the dwelling, non-market and farm VA prices', is the industry accounts' deflator.
 
 \paragraph{The government deflator.}
-The government consumption deflator, which is also the non-market VA deflator, is a cascade from wages:
+The government consumption deflator, which is also the non-market VA deflator, is a cascade from wages, in FR-BDF's form
+\citep[eq.~92]{lemoine2019frbdf}:
 \begin{align}
   \pi^{w,nmk}_t &= \rho_{wnmk}\,\pi^{w,nmk}_{t-1} + (1-\rho_{wnmk})\,100\,\Delta\ln W_t + \varepsilon^{wnmk}_t, \label{eq:dd_prices_wnmk}\\
-  \pi^{G}_t &= \rho_{pg}\,\pi^{G}_{t-1} + \alpha_{pg}\left(\pi^{w,nmk}_t - \mathit{prod}^{pub}\right)
+  \pi^{G}_t &= \rho_{pg}\,\pi^{G}_{t-1} + \alpha_{pg}\left(\pi^{w,nmk}_t - \mathit{prod}^{pub} - 100\,\Delta\mathit{prod}_t\right)
      + (1-\rho_{pg}-\alpha_{pg})\,\pi^{Q}_t + \varepsilon^{G}_t, \label{eq:dd_prices_gov}
 \end{align}
-with the wage elasticity $\alpha_{pg}$ calibrated to the non-market value-added wage share (compensation over current-price value added
-in public administration, education and health, ABS 5204) in place of FR-BDF's wage share of French government spending, the rest of
-the deflator following the market VA price, and, as in the reference, $\rho_{pg} = 0$ and public-sector productivity growth
-$\mathit{prod}^{pub} = 0$. The same object deflates Australian government spending, whose input--output non-market content is smaller
-than one; the difference is disclosed, not split (disclosure 61). Its history is the non-market value-added deflator of the industry
-accounts (row SP.H2b); in nominal GDP,
-government consumption and public investment are valued at their own ABS deflators (row SP.H3). Wage inflation runs above the target by trend productivity growth, and with no public productivity offset and
-no level error correction the wage-share fraction of that excess passes into the government deflator for ever. The government deflator therefore runs
-about $0.09$ percentage points a quarter above the target in the no-shock projection --- a Baumol effect --- and every nominal ratio
-with nominal GDP in the denominator drifts over long horizons (disclosure 5). The specification is kept by ruling and
-disclosed.\footnote{Ruling R110 (register §1.-638). The budget carries government consumption in volumes, so the fiscal block never
-pays the relative-price cost.}
+so the price reads the \emph{efficient} public wage: wage inflation less the growth of the same trend labour productivity the wage
+equation grows with. The wage elasticity $\alpha_{pg} = 0.831$ is calibrated to the non-market value-added wage share (compensation over
+current-price value added in public administration, education and health, ABS 5204) in place of FR-BDF's wage share of French government
+spending; the rest of the deflator follows the market VA price; and, as in the reference, $\rho_{pg} = 0$ and the additional
+public-sector productivity term $\mathit{prod}^{pub} = 0$. With the productivity offset, every deflator grows at the target rate on the
+no-shock path once the launch transition is over, and the nominal shares of GDP settle (disclosure 5). The offset is imposed against the
+history: over the block's 130 quarters the non-market price outran the market price, and the law's residual averages $+0.21$ per cent a
+quarter (naive $t = 2.28$), so a projection starts from a law that under-predicts the public deflator's recent growth by that margin
+(disclosure 89). The same object deflates Australian government spending, whose input--output non-market content is smaller than one;
+the difference is disclosed, not split (disclosure 61). Its history is the non-market value-added deflator of the industry accounts; in
+nominal GDP, government consumption and public investment are valued at their own ABS deflators.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
 \caption{Deflator laws: principal coefficients}
 \label{tab:dd_prices_deflators}
-\begin{tabular}{lrrrrrl}
+\begin{tabular}{lrrrp{3.4cm}rp{3.4cm}}
 \toprule
-Deflator & $\rho_j$ & $\alpha_j$ (VA) & $\beta_j$ (imports) & $b^{sr}_j$ & $b^{ec}_j$ & Target weight \\
+Deflator & $\rho_j$ & $\alpha_j$ (VA) & $\beta_j$ (imports) & Other short-run legs & $b^{ec}_j$ & Long-run target weights \\
 \midrule
-Non-energy imports & 0.223 & 0.0568 & --- & 0.5494 & 0.0255 & $w_{ne} = 0.44$ \\
-Energy imports & 0.1 & 0.05 & --- & 0.8 & 0.1 & $w_{e} = 0.8$ \\
-Exports & 0.0379 & 0.593 & --- & 0.5565 & 0.0347 & $w_{va} = 0.32$ \\
-Business investment & 0.4659 & 0 & 0.0927 & --- & 0.07 & VA $0.678$ \\
-Dwelling investment & 0.356 & 0.256 & $-0.0318$ & --- & 0.07 & VA $0.9626$ \\
-Core consumption & 0.6609 & see text & 0.2162 & --- & 0.03 & import $0.2162$ \\
-Government & 0 & --- & --- & --- & --- & wages $0.54$ \\
+Non-energy imports & 0.138 & 0.206 & --- & competitors (A\$) 0.638 & 0.157 & VA 0.44; competitors (real) 0.56 \\
+Business investment & 0.232 & 0.301 & 0.150 & --- & 0.191 & VA 0.678; imports 0.322 \\
+Dwelling investment & 0.318 & 0.422 & 0 & --- & 0.07 & VA 0.9626; imports 0.0374 \\
+Consumption & 0.095 & 0.318 & 0.021 & energy 0.046; food 0.095; GST & 0.063 & input--output content (text) \\
+Resource exports & 0.358 & --- & --- & bulk 0.624, lag $-0.223$ & 0.076 & bulk 0.902 \\
+Farm exports & 0.273 & --- & --- & farm 0.194; competitors 0.545, lag $-0.274$ & 0.406 & farm 0.559; competitors 0.373 \\
+Non-resource exports & 0.056 & --- & --- & competitors 0.218; commodities 0.100; farm 0.032 & 0.075 & competitors 0.280; commodities 0.103; farm 0.135 \\
+Government & 0 & 0.169 & --- & efficient public wage 0.831 & --- & --- \\
 \bottomrule
 \end{tabular}
 
 \medskip
 \begin{minipage}{0.95\textwidth}
-\footnotesize\textit{Notes:} Coefficients of equation~\eqref{eq:dd_prices_family}, estimated in the pilot except where the text
-says a leg is imposed, calibrated or kept from the reference (disclosure 61); the block report prints each value with its provenance.
-$b^{sr}_j$ multiplies the change in competitors' Australian-dollar import prices (non-energy imports). Energy import prices are an
-identity on the Australian-dollar fuel price, and the three export deflators are described in the text.
+\footnotesize\textit{Notes:} Coefficients of equations~\eqref{eq:dd_prices_family}, \eqref{eq:dd_prices_core} and
+\eqref{eq:dd_prices_gov}, estimated in the pilot except where the text says a leg is imposed, calibrated or kept from the reference
+(disclosure 61); the block report prints each value with its provenance and $t$-statistic. The export laws' world-price legs enter the
+homogeneity weight; in each target the market VA price takes the weight the listed prices leave. Energy import prices are an identity on
+the Australian-dollar fuel price. Source: \texttt{auspac/blocks/prices\_block\_report.txt}.
 \end{minipage}
 \end{table}
 
@@ -308,70 +355,82 @@ input--output sector content of a dollar of consumption:
 \begin{equation}
 \begin{aligned}
   \pi^{C}_t = {} & \rho_c\,\pi^{C}_{t-1} + \alpha_c\,\pi^{Q}_t + \beta_c\,\pi^{M}_t + (1-\rho_c-\alpha_c-\beta_c)(\pi^{ss}+\pi^{dev}_t)
-    + a_{gst}\,\gap{\tau}^{gst}_t \\
-  & + b^{ec}_{c}\left[\left(1-v_{n}-v_{dw}-v_{m}\right)P^{Q}_{t-1} + v_{n}\,P_{G,t-1} + v_{dw}\,P_{dw,t-1} + v_{m}\,P_{M,t-1}
-    - P_{C,t-1} - \kappa_c\right] \\
-  & + \sum_{k \in \{en,\,food\}} a_{k}\left(\pi^{k}_t - \trend{\pi}_t\right) + \varepsilon^{C}_t ,
+    + 100\,a^{sr}_{gst}\left(\Delta\gap{\tau}^{gst}_t - \rho_c\,\Delta\gap{\tau}^{gst}_{t-1}\right) \\
+  & + b^{ec}_{c}\Big[\left(1-v_{n}-v_{dw}-v_{m}\right)P^{Q}_{t-1} + v_{n}\left(P_{G,t-1} + P^{\star}_{t-1}\right)
+    + v_{dw}\left(P^{dw}_{t-1} + P^{tar}_{t-1}\right) + v_{m}\left(P_{M,t-1} + P^{\star}_{t-1}\right) \\
+  & \qquad - P_{C,t-1} - P^{\star}_{t-1} - \kappa_c + 100\,a^{lr}_{gst}\,\gap{\tau}^{gst}_{t-1}\Big]
+    + \sum_{k \in \{en,\,food\}} a_{k}\left(\pi^{k}_t - \trend{\pi}_t\right) + \varepsilon^{C}_t ,
 \end{aligned}
 \label{eq:dd_prices_core}
 \end{equation}
-where the levels are net of the anchor drift as in equation~\eqref{eq:dd_prices_family}, and $v_n$, $v_{dw}$ and $v_m$ are the
-non-market, dwelling and imports-plus-taxes content of a dollar of consumption from the input--output bridge, the market VA price
-taking the rest. The speed, the own lag, the VA and import legs and the energy and food legs are estimated on the household
-consumption deflator's history; the GST leg is the reference's. The constant $\kappa_c$ (\texttt{au\_pc\_lvl0}) is the consumer-price
+where $v_n = 0.080$, $v_{dw} = 0.177$ and $v_m = 0.229$ are the non-market, dwelling and imports-plus-taxes content of a dollar of
+consumption from the input--output bridge, the market VA price taking the rest; the non-market and import levels are written net of the
+anchor and $P^{\star}$ restores their actual levels; and the dwelling level is the cumulated dwelling VA price gap $P^{dw}$
+(\texttt{AU\_P\_QDW\_LEVEL}) on the target-path level $P^{tar}$ (\texttt{AU\_PTREND\_L}). The own lag ($0.095$), the VA leg ($0.318$),
+the import leg ($0.021$), the speed ($0.063$, $t = 4.06$) and the energy and food legs ($0.046$ and $0.095$) are estimated on the
+household consumption deflator's history. The GST enters twice: its short-run pass-through $a^{sr}_{gst} = 0.399$ is estimated on the
+GST rate with the 2000Q3 step ($t = 3.58$), quasi-differenced at the own lag, and its long-run pass-through $a^{lr}_{gst}$ is imposed at
+one, because the budget books the whole gap on nominal consumption. The constant $\kappa_c$ (\texttt{au\_pc\_lvl0}) is the consumer-price
 level gap in the launch quarter, re-computed from the data each vintage, so the error correction starts at zero. The energy and food
-legs make $\pi^{C}$ the household consumption deflator its history already is (the ABS HFCE deflator, which contains fuel and
-food).\footnote{Ruling R381 (register §1.-1079) added them; programme DF (disclosure 61) re-estimated them in levels.
-Before them the law carried neither, so households' real income, deflated by the consumption deflator (ruling §1.-557(3)), did not fall
-when fuel or food prices rose.} Core inflation in the CPI aggregate is $\pi^{C}$ less these two legs, up to a residual, so the CPI,
-which carries its own energy and food components, does not count them twice.
+legs make $\pi^{C}$ the household consumption deflator its history already is (the ABS household final consumption deflator, which
+contains fuel and food), so households' real income, deflated by the consumption deflator, falls when fuel or food prices rise. Core
+inflation in the CPI aggregate is $\pi^{C}$ less these two legs, up to a residual, so the CPI, which carries its own energy and food
+components, does not count them twice.
 
 \paragraph{Headline.}
 Headline CPI inflation is a fixed-weight aggregate,
 \begin{equation}
-  \pi^{au}_t = 0.17\,\pi^{food}_t + 0.07\,\pi^{en}_t + 0.065\left(\trend{\pi}_t + \pi^{Q,dw}_t\right)
-    + 0.695\,\pi^{core}_t ,
+  \pi^{au}_t = 0.17\,\pi^{food}_t + 0.07\,\pi^{en}_t + 0.065\,\pi^{rent}_t + 0.695\,\pi^{core}_t ,
+  \qquad \pi^{rent}_t = \pi^{ss} + \pi^{dev}_t + \pi^{Q,dw}_t + \varepsilon^{rent}_t ,
   \label{eq:dd_prices_headline}
 \end{equation}
 and the CPI index accumulates it, $\Delta\ln P^{cpi}_t = \pi^{au}_t/100 + \varepsilon^{cpi}_t$ (\texttt{AU\_PQ}). The rent component
-is the anchor plus the dwelling VA-price gap $\pi^{Q,dw}$ (\texttt{AU\_PI\_Q\_DW}), which follows the market VA price's excess inflation
-$\Delta c_t$ with an estimated persistence, so the dwelling VA price is written relative to the market VA price; its wage loading is
-imposed at zero, and it has no level anchor to the market price, which the data do not identify (disclosure 57). Its history is the
-dwelling VA deflator of the industry accounts. Energy
-and food each adjust toward a target level,
+is the target path plus the dwelling VA-price gap $\pi^{Q,dw}$ (\texttt{AU\_PI\_Q\_DW}), which follows the market VA price's excess
+inflation $\Delta c_t$ with an estimated persistence of its own deviation,
+\begin{equation}
+  \pi^{Q,dw}_t - \Delta c_t = \rho_{dw}\left(\pi^{Q,dw}_{t-1} - \Delta c_{t-1}\right) + \phi_{dw}\,\gap{\pi}^{w}_t + \varepsilon^{dw}_t ,
+  \label{eq:dd_prices_qdw}
+\end{equation}
+so the dwelling VA price is written relative to the market VA price: $\rho_{dw} = 0.591$ is estimated on that relative series, and the
+wage loading $\phi_{dw}$ is imposed at zero. A shock to the market price level therefore leaves the dwelling relative price unchanged,
+but there is no level anchor to the market price, which the data do not identify, so a shock to the dwelling price itself leaves a
+permanent relative-price change (disclosure 57). The histories of rents and core inflation are the ABS CPI components, and that of the
+dwelling VA price is the dwelling VA deflator of the industry accounts. Energy and food each adjust toward a target level,
 \begin{align}
   \pi^{en}_t &= \trend{\pi}_t + \rho_{en}\left(\pi^{en}_{t-1} - \trend{\pi}_t\right)
      + (1-\rho_{en})\left(\Delta\tgt{P}_{en,t} + \omega_{en}\,\Delta P^{\star}_t - \trend{\pi}_t\right) \nonumber\\
-     &\quad + b^{ec}_{en}\left(\tgt{P}_{en,t-1} - (1-\omega_{en})P^{\star}_{t-1} - P_{en,t-1}\right), \label{eq:dd_prices_energy}\\
+     &\quad + b^{ec}_{en}\left(\tgt{P}_{en,t-1} - (1-\omega_{en})P^{\star}_{t-1} - P_{en,t-1}\right) + \varepsilon^{en}_t, \label{eq:dd_prices_energy}\\
   \pi^{food}_t &= \trend{\pi}_t + \rho_{f}\left(\pi^{food}_{t-1} - \trend{\pi}_t\right)
      + (1-\rho_{f})\left(\Delta\tgt{P}_{f,t} - \trend{\pi}_t\right)
-     + b^{ec}_{f}\left(\tgt{P}_{f,t-1} - P^{\star}_{t-1} - P_{f,t-1}\right), \label{eq:dd_prices_food}
+     + b^{ec}_{f}\left(\tgt{P}_{f,t-1} - P^{\star}_{t-1} - P_{f,t-1}\right) + \varepsilon^{food}_t, \label{eq:dd_prices_food}
 \end{align}
 with $\tgt{P}_{en} = (1-\omega_{en})P^{Q} + \omega_{en}P_{M^{e}}$, $\omega_{en} = 0.3656$, $\rho_{en} = 0.1518$, $b^{ec}_{en} = 0.0317$;
 and $\tgt{P}_{f} = P^{Q} + \omega_{f}(p^{oil,aud} - c)$, $\rho_f = 0.3667$, $b^{ec}_f = 0.0695$. The food target's oil weight
-$\omega_{f}$ is imposed at zero: the reference's oil-into-food leg is removed by ruling, so food prices follow the domestic VA price
-level.\footnote{Ruling R140 (register §1.-682). The reference's commodity-price legs in the food and energy laws are structural zeros
-in the reference and are written out.} The histories of food and energy inflation are the ABS CPI components (energy at the
-reference's estimation weights: automotive fuel $0.50$, electricity $0.35$, gas $0.15$), and the history of core inflation --- the
-consumption deflator --- is the household consumption deflator; each law carries the gap to the data in a residual on history that is
-zero in simulation (row SP.H2c). Two reporting equations complete the block: a tradables and non-tradables split of headline
-inflation, and the reference's report-only deflator Phillips curve; nothing in the model reads either.
+$\omega_{f}$ is imposed at zero, so food prices follow the domestic VA price level.\footnote{The reference's commodity-price legs in the
+food and energy laws are structural zeros in the reference and are written out.} The histories of food and energy inflation are the ABS
+CPI components (energy at the reference's estimation weights: automotive fuel $0.50$, electricity $0.35$, gas $0.15$), and the history of
+the consumption deflator is the household consumption deflator; each law carries the gap to the data in a residual on history that is
+zero in simulation. Four reporting equations complete the block: tradables and non-tradables inflation, which split headline inflation,
+the reference's report-only deflator Phillips curve and mining-sector wage inflation; nothing else in the model reads any of them. The
+energy-import target level, a blend of the VA price and the Australian-dollar fuel price, is also computed but read by no equation,
+because energy import prices are an identity on the fuel price.
 
 \paragraph{Where CPI inflation comes from.}
 The weights in equations~\eqref{eq:dd_prices_core} and \eqref{eq:dd_prices_headline} fix the transmission. A change in VA-price inflation
-reaches core inflation with weight $\alpha_c$ on impact and builds over time through the core law's persistence and
-error correction, and reaches energy and food through their targets. The exchange rate reaches the CPI through import prices --- core
-through its import leg and the import content of its target, energy through fuel --- and, more slowly, through the real-exchange-rate
-leg of the VA host. Demand reaches it through the VA host's calibrated demand leg, through wages, which move the markup target and the
-belief state, and through rents.
+reaches the consumption deflator with weight $\alpha_c$ on impact and builds over time through its error correction, which carries the
+market VA price directly and, through the non-market and dwelling contents, the government deflator and the dwelling VA price, both of
+which follow the market price; it reaches energy and food through their targets and rents through the dwelling VA price. The exchange rate
+reaches the CPI through import prices --- core through its import leg and the import content of its target, energy through fuel --- and,
+more slowly, through the real-exchange-rate leg of the VA host. Demand reaches it through the VA host's calibrated demand leg, through
+wages, which move the markup target and the belief state, and through rents.
 
 %---------------------------------------------------------------------------
 \subsection{The nominal exchange rate}
 \label{sec:dd_prices_fx}
 
-The financial block determines the real exchange-rate gap $s_t$ (\texttt{AU\_S\_GAP}, percent, negative an appreciation)
-around an equilibrium $\bar{s}_t$ (\texttt{AU\_S\_BAR}) set by the commodity-price trend, world demand relative to home supply and
-public absorption (Section~\ref{sec:dd_trade_fx}). The price block converts it to a nominal effective level $e_t$ (\texttt{AU\_E\_L}, percent):
+The financial block determines the real exchange-rate gap $s_t$ (\texttt{AU\_S\_GAP}, per cent, negative an appreciation)
+around an equilibrium $\bar{s}_t$ (\texttt{AU\_S\_BAR}) led by the commodity-price trend (Section~\ref{sec:dd_trade_fx}). The price block
+converts it to a nominal effective level $e_t$ (\texttt{AU\_E\_L}, per cent):
 \begin{equation}
   e_t = e_{t-1} + \Delta\left(\bar{s}_t + s_t\right) + \Delta c_t - \Delta pcm^{f}_t + \varepsilon^{e}_t ,
   \qquad pcm^{aud}_t = pcm^{f}_t + e_t ,
@@ -380,8 +439,16 @@ public absorption (Section~\ref{sec:dd_trade_fx}). The price block converts it t
 so the price-deflated real rate $pcm^{aud}_t - c_t$ moves one for one with $\bar{s}_t + s_t$: the nominal rate is whatever level
 makes the real rate the financial block determines hold against competitors' prices and the de-drifted domestic VA price, up to a
 launch constant. There is no separate purchasing-power-parity correction; the real rate error-corrects to its equilibrium in the
-exchange-rate law itself (Section~\ref{sec:dd_trade_fx}). The fuel and oil prices in Australian dollars are the corresponding US-dollar
-levels plus $e_t$. A scenario that conditions the exchange rate conditions the real gap $s_t$, and the nominal path follows from it and
+exchange-rate law itself (Section~\ref{sec:dd_trade_fx}). The fuel and oil prices in Australian dollars are converted in the same real
+terms,
+\begin{equation}
+  p^{fuel,aud}_t = p^{fuel,usd}_t + \bar{s}_t + s_t + 100\,x^{usd}_t + c_t + k_{fuel} ,
+  \label{eq:dd_prices_fuel}
+\end{equation}
+the US-dollar level at the total real exchange rate with the US-dollar cross-rate wedge, re-expressed on the de-drifted domestic price,
+with a launch constant $k_{fuel}$ (\texttt{au\_m9b\_lvl}); the oil price is converted identically. A rise in the foreign price level,
+which the nominal rate absorbs, therefore leaves the Australian-dollar fuel price, and with it GDP and consumption, unchanged
+(disclosure 58). A scenario that conditions the exchange rate conditions the real gap $s_t$, and the nominal path follows from it and
 from domestic and foreign prices (disclosure 14).
 
 %---------------------------------------------------------------------------
@@ -392,34 +459,35 @@ A forecast launched from data inherits whatever distance separates each price fr
 history that distance is absorbed by the law's residual; in the projection the error correction would close it at the law's speed
 and inject a burst of inflation unrelated to any forecast. The data-launched baseline therefore re-bases the deflator laws: for the
 non-fuel import, business-investment, dwelling-investment, the three export and the food deflators, the launch-quarter error-correction
-gap is carried by an add-factor on the law, so each starts with no pull from history. The re-base of the VA price target and of the
-real-wage anchor that the price-level form required is not run under the markup target, whose real-wage anchor is retired.%
-\footnote{Rows RW1c, SP.LD2a and SP.LD3a. The adjustment is a forecasting-mode convention of the baseline
-(\texttt{auspac/parity/auspac\_baseline.m}); it does not enter impulse responses, which are deviations from the no-shock path.} The
-same logic explains why the deflator levels are seeded at a zero error-correction gap rather than at zero, and why the CPI error
-correction carries the launch constant $\kappa_c$.
+gap is carried by an add-factor on the law, so each starts with no pull from history.\footnote{The adjustment is a forecasting-mode
+convention of the baseline (\texttt{auspac/parity/auspac\_baseline.m}); it does not enter impulse responses, which are deviations from
+the no-shock path.} The same logic explains why the CPI error correction carries the launch constant $\kappa_c$. The markup target of
+the VA host is not re-based at launch.
 
 %---------------------------------------------------------------------------
 \subsection{Key responses}
 \label{sec:dd_prices_responses}
 
 Table~\ref{tab:dd_prices_responses} reports year-ended CPI inflation on the standard shocks in the three regimes, scored against the
-class bands. The bands are comparators, not requirements. On a 100 basis point one-quarter tightening, CPI inflation troughs at about
-$-0.12$ percentage points in R0, $-0.16$ in MCE and $-0.16$ in HY, all after about seven quarters. All three lie inside the Reserve
-Bank comparator band of $-0.10$ to $-0.25$ percentage points per 100 basis points; R0 and MCE lie inside the class band and HY sits
-just beyond its far edge. Because the demand leg is calibrated, this response is partly calibrated: at half and twice the leg the
-monetary CPI trough ranges from about $-0.08$ to $-0.21$ percentage points (disclosure 32). A 10 per cent appreciation lowers year-ended
-CPI inflation by about $0.84$ percentage points in each regime, a little beyond the class band's edge of $-0.80$; the reference
-model misses the same band on the same side. Government spending of 1 per cent of GDP raises it by about $0.17$ to $0.19$ percentage
-points, inside the class band, and a permanent 10 per cent rise in commodity prices by about $0.11$, just above the band's upper edge
-of $0.10$ in every regime (disclosure 4).
+class bands. The bands are comparators, not requirements. On a 100 basis point one-quarter tightening, CPI inflation troughs at
+$-0.20$ percentage points in R0 and $-0.21$ in HY, both at the eleventh quarter, and $-0.25$ in MCE at the ninth. All three lie beyond
+the far edge of the class band ($-0.157$), by $0.04$ to $0.09$ percentage points. R0 and HY lie inside the Reserve Bank comparator band
+of $-0.10$ to $-0.25$ percentage points per 100 basis points, and MCE sits on its far edge. Because the demand leg is calibrated, this
+response is partly calibrated: the monetary CPI trough moves nearly in proportion to the leg, while the real responses barely move
+(disclosure 32). A 10 per cent appreciation lowers year-ended CPI inflation by about $0.94$ percentage points in R0 and HY and $1.09$ in
+MCE, beyond the class band's edge of $-0.80$ by $0.14$ to $0.29$; the reference model misses the same band on the same side. Government
+spending of 1 per cent of GDP raises it by about $0.52$ to $0.53$ percentage points, above the class band's upper edge of $0.445$ in every
+regime. A permanent 10 per cent rise in commodity prices raises quarterly CPI inflation by about $0.14$ percentage points on impact; as
+the real exchange rate appreciates, year-ended inflation then falls below baseline, troughing at about $-0.21$ percentage points at the
+eleventh quarter in R0 and HY. That later fall is the larger excursion in those two regimes and has the opposite sign to the class band;
+in MCE the early rise, $0.15$ at the second quarter, is the larger, just above the band's upper edge of $0.10$.
 
-A 1 percentage point cost-push shock to the VA price raises quarterly CPI inflation by about $0.32$ percentage points on impact and
-year-ended inflation by about $0.60$ at the third quarter in all three regimes. The policy rate rises by about $0.09$ percentage
-points (annualised) in R0 and $0.12$ in MCE, and GDP falls by about $0.05$ per cent in R0 and HY and $0.06$ per cent in MCE after
-about two and a half years. Unemployment falls, by about $0.18$ percentage points (disclosure 15). The shock feeds wages, and wages
-move the markup target, so the price level does not return to a path: a cost-push shock leaves the price level permanently higher, the
-base drift of FR-BDF and EMMA (disclosure 60).
+A 1 percentage point cost-push shock to the VA price raises quarterly CPI inflation by about $0.47$ percentage points on impact and
+year-ended inflation by about $1.10$ at the fourth quarter in R0 ($1.06$ in MCE, $1.09$ in HY). The policy rate rises by about $0.30$
+percentage points (annualised) in R0 and HY and $0.27$ in MCE, GDP falls by about $0.15$ per cent in R0, $0.18$ in MCE and $0.16$ in HY
+after two to two and a half years, and unemployment rises, by $0.05$ percentage points in R0, $0.12$ in MCE and $0.06$ in HY. The shock
+feeds wages, and wages move the markup target, so the price level does not return to a path: a cost-push shock leaves the price level
+permanently higher, the base drift of FR-BDF and EMMA (disclosures 17 and 60).
 
 \begin{table}[t]
 \centering
@@ -430,19 +498,20 @@ base drift of FR-BDF and EMMA (disclosure 60).
 \toprule
 Shock & R0 & MCE & HY & Class band \\
 \midrule
-Policy rate $+100$ bp (one quarter) & $-0.124$ & $-0.157$ & $-0.163$ & $-0.157$ to $-0.054$\textsuperscript{a} \\
-Exchange rate 10\% appreciation & $-0.844$ & $-0.841$ & $-0.837$ & $-0.80$ to $-0.386$ \\
-Government consumption $+1$\% of GDP & $+0.191$ & $+0.168$ & $+0.176$ & $0.147$ to $0.445$ \\
-Commodity prices $+10$\% permanent & $+0.106$ & $+0.115$ & $+0.105$ & $0.01$ to $0.10$ \\
-VA-price cost push $+1$ pp & $+0.601$ & $+0.604$ & $+0.598$ & --- \\
+Policy rate $+100$ bp (one quarter) & $-0.196$ & $-0.250$ & $-0.210$ & $-0.157$ to $-0.054$\textsuperscript{a} \\
+Exchange rate 10\% appreciation & $-0.937$ & $-1.090$ & $-0.935$ & $-0.80$ to $-0.386$ \\
+Government consumption $+1$\% of GDP & $+0.521$ & $+0.534$ & $+0.517$ & $0.147$ to $0.445$ \\
+Commodity prices $+10$\% permanent\textsuperscript{b} & $-0.208$ & $+0.154$ & $-0.207$ & $0.01$ to $0.10$ \\
+VA-price cost push $+1$ pp & $+1.104$ & $+1.061$ & $+1.093$ & --- \\
 \bottomrule
 \end{tabular}
 
 \medskip
 \begin{minipage}{0.95\textwidth}
-\footnotesize\textit{Notes:} Percentage points, extremum over the response. R0 is the backward regime; MCE and HY are deviations
-from each regime's own no-shock path. (a) The Reserve Bank comparator band for this response is $-0.25$ to
-$-0.10$. Source: \texttt{auspac/probes/class\_table\_report.txt}; bands
+\footnotesize\textit{Notes:} Percentage points, the largest excursion over the response. R0 is the backward regime; MCE and HY are
+deviations from each regime's own no-shock path. (a) The Reserve Bank comparator band for this response is $-0.25$ to
+$-0.10$. (b) Year-ended inflation first rises (quarterly inflation $+0.14$ on impact in each regime) and then falls below baseline; the
+table reports whichever excursion is larger. Source: \texttt{auspac/probes/class\_table\_report.txt}; bands
 \texttt{auspac/parity/class\_bands.txt}. See Section~\ref{sec:properties} for the full table.
 \end{minipage}
 \end{table}
@@ -451,35 +520,37 @@ $-0.10$. Source: \texttt{auspac/probes/class\_table\_report.txt}; bands
 \subsection{Disclosed limitations}
 \label{sec:dd_prices_limits}
 
-Five standing properties bear on this block. First, the VA price's markup over trend unit labour cost is imposed although the
-Australian price and trend unit labour cost are not cointegrated, and its speed is FR-BDF's, not an Australian estimate (disclosure 60).
-The price level is not anchored: after a cost shock it drifts, as in FR-BDF and EMMA. The earlier price-level anchor (ruling R196) was
-replaced by this form, and the inflation-anchor term keeps the host homogeneous in a change of the target, so the long-run test of a
-permanent change in the inflation target passes in all three regimes.\footnote{Rulings R423 and R424 (register §1.-1153, §1.-1154).} Second, the demand leg is calibrated, as
-above (disclosure 3). Third, the government deflator's Baumol trend makes nominal ratios drift
-(disclosure 5). Fourth, the exchange-rate leg of a scenario conditions the real gap, and the nominal rate follows from it and from
-prices (disclosure 14). Fifth, on the nominal layer, a VA-price rise passes about $0.27$ of itself to the GDP deflator on impact and $0.41$
-after, the rest showing as a market-sector margin (disclosure 26), and the nominal layer's mining and export price levels
-drift far from any plausible history over long horizons, so nominal shares are reliable only near the launch (disclosure 28). The
-known-limitations note accordingly lists deflator and nominal paths beyond about ten years among the uses the model is not fit for. In
-the recursive forecast evaluation, the price block's re-estimation fails at every origin from 2019Q2 to 2024Q2, which is why that
-evaluation covers pre-COVID origins only (Appendix~\ref{app:oos}).
+Six standing properties bear on this block. First, the VA price's markup over trend unit labour cost is imposed although the
+Australian price and trend unit labour cost are not cointegrated, and its speed is FR-BDF's, which the block's native fit rejects
+(disclosure 60). The price level is not anchored: after a cost shock it drifts, as in FR-BDF and EMMA, and the model is not used for
+questions about price-level drift after a cost shock (disclosure 17). The inflation-anchor term is derived so that the host is exactly
+homogeneous in a permanent change of the inflation target. Second, the
+demand leg is calibrated, as above (disclosure 3). Third, the government deflator's productivity offset is imposed against a significant
+drift in its history (disclosure 89). Fourth, the exchange-rate leg of a scenario conditions the real gap, and the nominal rate follows
+from it and from prices (disclosure 14). Fifth, on the nominal layer, a VA-price rise passes about $0.27$ of itself to the GDP deflator
+on impact and $0.41$ after, the rest showing as a market-sector margin (disclosure 26). Sixth, the projection carries none of the
+relative-price trends the history shows: the deflator trends of the fits stay out of the laws (disclosure 90), and the dwelling and
+public deflators' history residuals are not projected. Although every deflator grows at the target rate in the long run, the
+known-limitations note keeps nominal, fiscal-sustainability and deflator paths beyond about ten years among the uses the model is not fit
+for (disclosure 5). In the recursive forecast evaluation, the price block's re-estimation fails at every origin from 2019Q2 to 2024Q2,
+which is why that evaluation covers pre-COVID origins only (Appendix~\ref{app:oos}).
 
 %---------------------------------------------------------------------------
 \subsection{Relation to the feature reference}
 \label{sec:dd_prices_reference}
 
-The archived levels model (Appendix~\ref{app:reference}) hosted the same non-mining VA price on the same substitute series, with a PAC
+The archived levels model (Appendix~\ref{app:reference}) hosted the same non-mining VA price on a substitute series, with a PAC
 error correction of its de-drifted price level toward a belief target for VA-price inflation, the CES cost-push legs on unit labour
 cost and the user cost, a real-exchange-rate error correction and a direct output-gap leg; its deflators, CPI composition and
-exchange-rate level are the laws this block started from. The dd block keeps the reference's auxiliary belief equation as the
-stationary component of a composite target, and its real-exchange-rate and user-cost legs. It replaces the reference's error
-correction toward a price-level path by FR-BDF's markup over trend unit labour cost, net of capital deepening, with FR-BDF's speed and
-inflation-anchor term and no short-run unit-labour-cost leg; it reads the real exchange rate as a gap from its moving equilibrium; and it
-replaces the reference's wrong-signed output-gap leg by FR-BDF's calibrated value. The reference's user-cost object also carries
-corporate spreads, depreciation, capital gains and company tax, of which the dd block's carrier, the real long-rate gap, carries only
-part. The deflator chain keeps the reference's template and the CPI weights, but its coefficients are re-estimated on Australian data in
-FR-BDF's form: the consumption deflator error-corrects on the input--output content of consumption, energy import prices are an identity
-on the fuel price, exports have three deflators by type, the government deflator's wage elasticity is the Australian non-market wage
-share, the dwelling VA price follows the market VA price, the oil-into-food leg is removed, and the reference's purchasing-power-parity
-correction of the nominal rate is gone.
+exchange-rate level are the laws this block started from. The dd block keeps the reference's auxiliary belief equation, without its GST
+loading, as the stationary component of a composite target, and the long-run loadings of its real-exchange-rate and user-cost legs. It
+replaces the reference's error correction toward a price-level path by FR-BDF's markup over trend unit labour cost, net of capital
+deepening, with FR-BDF's speed and inflation-anchor term and no short-run unit-labour-cost leg; it reads the real exchange rate as a gap
+from its moving equilibrium; and it replaces the reference's wrong-signed output-gap leg by FR-BDF's calibrated value. The reference's
+user-cost object also carries corporate spreads, depreciation, capital gains and company tax, of which the dd block's carrier, the real
+long-rate gap, carries only part. The deflator chain keeps the reference's template and the CPI weights, but its coefficients are
+re-estimated on Australian data in FR-BDF's form: the consumption deflator error-corrects on the input--output content of consumption,
+energy import prices are an identity on the fuel price, exports have three deflators by type, the mining VA deflator's commodity
+elasticity is its accounting value, the government deflator reads the efficient wage with the Australian non-market wage share as its
+elasticity, the dwelling VA price follows the market VA price, the oil-into-food leg is removed, imported fuel and oil are converted at
+the real exchange rate, and the reference's purchasing-power-parity correction of the nominal rate is gone.

@@ -1,10 +1,17 @@
 %% E_data.tex --- Appendix E: Data Sources
 %% DESIGN §3 / App E spec: series, ABS/RBA catalogue numbers, transformations.
-%% RE-TARGETED 2026-10-09 (row DB6.2 E, register §1.-771): the sample, the 2026Q2 vintage and its constructed inputs describe the model of
-%% record; sources auspac/QUARTERLY_UPDATE_PROCEDURE.md steps 4-6, data/DATA_DICTIONARY.md (GENERATED, row DB7.5), the block reports' anchor
-%% tests (evidence/db2/anchor_tests.md, row DB2.2). The audit flags and the series table below are the 2026-06-22 audit of the pipeline's
-%% inputs (research/audits_reviews/DATA_DICTIONARY_2026-06-22_snapshot.md) and are kept as that record.
-%% Table fragment: tables/tab_data_series.tex
+%% Describes the model of record: the dd-form model in auspac/, compiled joint 547db798bba7 (model_facts FRESH), written 2026-12-02.
+%% Sources: data/DATA_DICTIONARY.md (GENERATED: 158 consolidated ids, 47 named by a model-side file or builder; 45 derived files read
+%% directly); auspac/QUARTERLY_UPDATE_PROCEDURE.md (the seven inputs, the manual file's columns, the builders); the block reports
+%% auspac/blocks/*_block_report.txt (estimation ranges, observation counts, the 2020Q1-2021Q4 treatment); auspac/gates/pilot_gate_report.txt
+%% (inversion sample 1996Q4..2026Q2; WALL 7: capital stocks = ABS 5204 at 29 June benchmarks); the data builders' own headers
+%% (data/build_house_price_q.py: the BIS back-chain before 2003Q3; data/build_cpi_components_q.py: Original CPI components, the
+%% discontinued quarterly CPI spliced on the complete monthly CPI's quarterly series; data/build_us_ygap.py; data/build_labour_macro_series.py;
+%% data/build_mining_investment_quarterly.m; data/build_industry_deflators_q.py: the within-year indicators, DFD IPD for market,
+%% GGFCE IPD for non-market, CPI rents for dwellings, RBA I02 non-rural / rural A$ sub-indices for mining / agriculture). Histories on data: the register's standing rule that history is the actual data for the
+%% model's concept (research/RULINGS_INDEX.tsv R272) and the entries that implemented it (register 1.-914, 1.-915, 1.-918, 1.-1041,
+%% 1.-1047, 1.-1140, 1.-1194). The US-gap vintage difference (0.07 and 0.20 pp) is register 1.-769's measurement.
+%% The table tables/tab_data_series.tex (not edited here) is the June 2026 audit of the estimation inputs and keeps its own notes.
 
 \section{Data Sources}
 \label{app:data}
@@ -26,63 +33,78 @@ used for monetary and financial series --- interest rates, exchange rates,
 credit aggregates and commodity prices --- where the RBA is the publishing
 body, and the BIS effective-exchange-rate series \citep{bis2024reer} is used
 as the external cross-check on the real trade-weighted index.
-Foreign-block series (US output gap, US inflation) are drawn from the US
-Federal Reserve (FRED) / OECD Main Economic Indicators.  The principle,
-followed throughout estimation, is to prefer ABS for any series for which
-ABS publishes an official seasonally adjusted (SA) quarterly series, and to
-use FRED or OECD-MEI only where no ABS equivalent exists or where the series
-is inherently foreign.  Where only Original (unadjusted) data are published
---- for example, export price indices (ABS 6457), residential property prices
-(ABS 6416), capital stocks (ABS 5204) and balance-of-payments stocks (ABS
-5302) --- we use Original data and adopt the appropriate estimation strategy
-(year-ended growth forms, Hodrick--Prescott filtering, or level cointegration)
-to limit the influence of residual seasonality.
+Foreign series (the US output gap, US inflation and interest rates, world demand) are drawn from
+US official sources (the Congressional Budget Office, the Bureau of Economic Analysis and the Bureau of
+Labor Statistics, through FRED where it is reachable) and from OECD national accounts and trade statistics.
+The principle is to prefer ABS for any series for which ABS publishes an official seasonally adjusted (SA)
+quarterly series, and to use another source only where no ABS equivalent exists or where the series is
+inherently foreign.  The one Australian exception is the house-price level before 2003, described below.
+Where only Original (unadjusted) data are published --- for example, the consumer price index components
+(ABS 6401), export price indices (ABS 6457), residential property prices (ABS 6416), capital stocks (ABS
+5204) and balance-of-payments stocks (ABS 5302) --- we use Original data and adopt the appropriate
+estimation strategy (year-ended growth forms, Hodrick--Prescott filtering, or level cointegration) to limit
+the influence of residual seasonality.
+
+A second principle governs the histories the model is launched from: each variable's history is the
+published data for the concept the model uses, not a proxy for it.  Where the model's concept has no
+published series, the history is constructed from published series and the construction is stated in
+Section~\ref{app:data:vintage}.  Where the model fails to fit the actual data, we recalibrate a coefficient
+or re-specify the equation (with dummies or trends in the estimating regression) rather than substitute a
+smoother series.
 
 \subsection{Sample coverage}
 \label{app:data:sample}
 
-The model of record is estimated block by block on the 2026Q2 data vintage.  The PAC hosts'
-nonlinear least-squares fits use 1996:Q2--2026:Q2 (121 quarterly observations after the lags
-the expectation terms need); the OLS and SUR blocks (fiscal, imports, the policy rule, wages)
-use 1995:Q1--2026:Q2 (124 to 126 observations).  Each block report prints its sample beside
-every estimate and, since row DB2.2, the native estimate against each carried value with its
-$t$-statistic (\texttt{evidence/db2/anchor\_tests.md} under the deployment-blockers programme).
-Equations estimated on hours per worker exclude 2020--21, where the full-sample fit is not
-identified (ruling R138).  Several other equations are estimated either without 2020:Q1--2021:Q4 or with one free dummy
-per quarter of it: the wage host's lag, the hours host's momentum, the non-resource export host and the house-price law.  The demand and value-added deflators are estimated by OLS with Newey--West standard errors on the full sample.
-The baseline is launched at the last observed quarter, 2026:Q2.  Capital-stock accumulation
-equations use annual data from ABS 5204 (Net Capital Stock, Table~63;
-GFCF by Industry, Table~64), disaggregated to quarterly frequency by the
-proportional Denton method using ABS 5625 (Private New Capital Expenditure)
-as the quarterly indicator series.  Industry input--output bridge weights are
-calibrated from the 2021--22 ABS 5209 Input--Output tables (the latest
+The model is estimated block by block on the 2026Q2 data vintage.  The PAC hosts' nonlinear
+least-squares fits use 1996:Q2--2026:Q2 (121 quarterly observations after the lags the expectation
+terms need), with their targets and belief companions estimated from 1995:Q1.  The OLS and SUR blocks
+(fiscal, imports, the policy rule, the financial block and the supply side) use samples ending in
+2026:Q2 and beginning in 1995:Q1 (124 to 126 observations); the price block's deflator laws are
+estimated by OLS with Newey--West standard errors on 1994:Q1--2026:Q2 (130 observations).  Each block
+report prints its sample beside every estimate and, for each coefficient carried from the feature
+reference that the block can estimate, the native estimate against the carried value with its
+$t$-statistic.
+
+The pandemic quarters are treated explicitly.  The wage equation, the house-price law, the
+non-resource export host and the Okun map that links the unemployment gap to the output gap are
+estimated without 2020:Q1--2021:Q4 (117 or 118 observations), and the employment host and the
+non-resource export target are estimated with one free dummy for each quarter of that period.  The
+hours-per-worker response to output is calibrated at its point estimate on the sample without those
+quarters.  The policy rule's smoothing coefficient is calibrated, and its
+block report prints the estimate on the sample without the quarters at the effective lower bound beside
+it.
+
+The residuals are inverted on 1996:Q4--2026:Q2, the longest span on which every model variable is
+observed, and the baseline is launched at the last observed quarter, 2026:Q2.  Quarterly mining and
+non-mining business investment are temporal disaggregations of ABS 5204's annual investment by
+industry (GFCF by Industry, Table~64), by the proportional Denton method with ABS 5625 (Private New
+Capital Expenditure) as the quarterly indicator.  The capital stocks are perpetual inventories of
+quarterly investment that equal ABS 5204's published net capital stocks (Table~63) at every June
+benchmark, 29 in all, the adjustment within each year being a constant depreciation wedge.  Industry
+input--output bridge weights are calibrated from the 2021--22 ABS 5209 Input--Output tables (the latest
 reference year available at estimation).
 
-House-price data are spliced: the ABS 6416 Residential Property Price
-Index for the weighted average of eight capital cities
-(series~\texttt{A83728455L}) provides the level from 2003:Q3 to 2021:Q4,
-when the ABS discontinued the quarterly RPPI.  Pre-2003 observations use
-growth rates from a long historical index (\texttt{house\_price\_history\_long.csv},
-1959:Q3--2018:Q2), which provides only the growth scaffold; post-2021 the
-series is extended via the ABS 6432 mean price of residential dwellings
-(\texttt{A83728647F}).  The provenance of the pre-2003 scaffold series is
-not recorded in the committed codebase.\footnote{%
-  The pre-2003 growth scaffold (\texttt{house\_price\_history\_long.csv})
-  carries no series identifier or institutional source. Only q/q growth
-  rates from that file enter the spliced series; the level is discarded by
-  the chain-link at 2003:Q3. The live cyclical gap and all estimated
-  house-price coefficients therefore rest on ABS-sourced levels from 2003
-  onwards.}
+House-price data are spliced: the ABS 6416 Residential Property Price Index for the weighted average of
+eight capital cities (series~\texttt{A83728455L}) provides the level from 2003:Q3 to 2021:Q4, when the
+ABS discontinued the quarterly RPPI.  After 2021 the series is extended on the growth of the ABS 6432 mean
+price of residential dwellings (\texttt{A83728647F}).  Before 2003:Q3 the level is back-chained on the
+quarterly growth of the BIS residential property price index for Australia (nominal, from 1970:Q1), the
+one Australian series not taken from the ABS or the RBA, because neither publishes a quarterly
+national house-price index over that span.\footnote{%
+  Only quarter-on-quarter growth rates of the BIS index enter the spliced series; its level is
+  discarded by the chain-link at 2003:Q3. The house-price gap the dwelling block reads is formed in the
+  block from the spliced level deflated by the CPI.}
 
 \subsection{The 2026Q2 vintage and its constructed inputs}
 \label{app:data:vintage}
 
 The blocks read the raw ABS and RBA workbooks through one consolidated file per frequency
 (\texttt{data/model\_data\_quarterly.csv} and \texttt{model\_data\_annual.csv}, written by
-\texttt{build\_model\_data.m} from a manifest that names each series' source) and a short list
-of derived files written by named builders; \texttt{data/DATA\_DICTIONARY.md} lists both and is
+\texttt{build\_model\_data.m} from a manifest that names each series' source) and through a list of
+derived files written by named builders; \texttt{data/DATA\_DICTIONARY.md} lists both and is
 generated from the tree, so it cannot drift from what the model reads.  Seven inputs must
-advance at each vintage (\texttt{auspac/QUARTERLY\_UPDATE\_PROCEDURE.md}).  Four of them are
+advance at each vintage (\texttt{auspac/QUARTERLY\_UPDATE\_PROCEDURE.md}); three of them may end one
+quarter before the launch, because the user-cost window they feed may.  Four inputs are
 constructed rather than downloaded, and each construction is stated here because it is part of
 the data:
 \begin{itemize}
@@ -92,40 +114,62 @@ the data:
   capital stock less agriculture, annual (June) values interpolated linearly and continued at
   the last annual step.  Built by \texttt{data/build\_labour\_macro\_series.py}, which
   reproduces every committed cell.
-\item \emph{The US output gap}: CBO potential against real GDP while the FRED and CBO services
-  were reachable (to 2025:Q4); since then, carried forward with BEA real GDP growth (NIPA
-  series \texttt{A191RX}) and potential growing at the mean of its last four implied quarterly
+\item \emph{The US output gap}: Congressional Budget Office potential against real GDP while
+  that source was reachable (to 2025:Q4); thereafter, carried forward with BEA real GDP growth
+  (NIPA series \texttt{A191RX}) and potential growing at the mean of its last four implied quarterly
   growth rates (\texttt{data/build\_us\_ygap.py}).  BEA revises recent quarters at every release:
-  rebuilt on the October 2026 release the two carried quarters are 0.07 and 0.20 percentage
-  points higher than the values the model was estimated on, a vintage difference that is
-  disclosed rather than overwritten (a changed input is a model change).
+  rebuilt on a later release, the two carried quarters are 0.07 and 0.20 percentage points higher
+  than the values the model was estimated on, a vintage difference that is disclosed rather than
+  overwritten, because a changed input is a change to the model.  At each vintage the CBO route is
+  tried first.
 \item \emph{World demand}: the trade-weighted import volumes of Australia's partners, rebuilt from
-  OECD national accounts and trade statistics and BEA where FRED is unreachable, with overlap
-  checks (\texttt{data/refresh\_wdr\_raw.py}, \texttt{data/build\_wdr\_observable.py}).
+  OECD national accounts and trade statistics and BEA, with overlap checks
+  (\texttt{data/refresh\_wdr\_raw.py}, \texttt{data/build\_wdr\_observable.py}).
 \item \emph{The manual launch file} (\texttt{data/manual\_data\_quarterly.csv}): each column equals a
   named ABS, RBA or BLS series exactly (GDP, consumption and compensation of employees from
-  ABS~5206; the cash rate and ten-year yield as quarterly means of RBA F1.1 and F2.1; US CPI
-  inflation from BLS \texttt{CUSR0000SA0}) or is growth-spliced onto its stored history
-  (employment, non-mining investment).
+  ABS~5206; the cash rate and ten-year yield as quarterly means of RBA F1.1 and F2.1; headline CPI
+  from RBA G1 on the old base; US CPI inflation from BLS \texttt{CUSR0000SA0}) or is growth-spliced
+  onto its stored history (employment, non-mining investment).
 \end{itemize}
-The Australian output gap and the trend-growth deviation are filter constructs, not
-downloads, as in the feature reference.
+The Australian output gap and the trend-growth deviation are filter constructs, not downloads, and the
+NAIRU is a two-sided Hodrick--Prescott trend ($\lambda=10^{5}$) of the unemployment rate; the history of
+the unemployment gap is the observed rate less that trend.
 
-Several histories the model of record estimates on are also constructed by the pipeline rather
-than read as published:
+Several histories are constructed by the pipeline so that they measure the model's own concept:
 \begin{itemize}
 \item \emph{Sector prices and nominal value added.}  The market sector's value-added deflator is
   ABS~5204's annual current-price value added, benchmarked by the Denton method on ABS~5206
-  quarterly volumes.  Within each published financial year the quarterly path of each sector
-  deflator is interpolated on a domestic indicator (the domestic final demand deflator for the
-  market sector, the government consumption deflator for the non-market sector, CPI rents for
-  dwellings) rather than on the GDP deflator, whose within-year path carries the mining terms of
-  trade.  The sector price indices are re-based to the ABS reference year found from the
+  quarterly volumes.  Within each published financial year the quarterly path of the market,
+  non-market and dwelling deflators is interpolated on a domestic indicator (the domestic final
+  demand deflator for the market sector, the government consumption deflator for the non-market
+  sector, CPI rents for dwellings) rather than on the GDP deflator, whose within-year path carries
+  the mining terms of trade; the mining and agricultural deflators are interpolated on the RBA's
+  non-rural and rural commodity price indices in Australian dollars.  The sector price indices are re-based to the ABS reference year found from the
   published implicit price deflators, so each sector's nominal value added equals ABS
   current-price value added on history.
-\item \emph{Household wealth}, the consumption target's wealth leg: residential land and
-  dwellings plus financial assets less liabilities from ABS~5232, over disposable income from
-  ABS~5206, as ECB-BASE defines household wealth.
+\item \emph{Expenditure and consumer prices.}  The business-investment, dwelling-investment, import and
+  public-spending deflators are the ABS~5206 implicit price deflators, and the fuel import price is the
+  ABS~6457 import price index for mineral fuels.  The three export prices (resource, farm and other
+  exports) are the implicit price indexes of the corresponding balance-of-payments credits.  The CPI components the consumption
+  deflator reads (food, electricity, automotive fuel, gas) and CPI rents are the ABS~6401 indices for the
+  eight capital cities; non-market wages are the public-sector wage price index.
+\item \emph{Wages and hours.}  The wage is compensation per employee: ABS~5206 compensation of employees
+  over employees and incorporated owner-managers, with each sector's employee share of employed persons
+  taken from the Labour Force Survey's detailed quarterly tables.  Market-sector hours are the ABS Labour
+  Account's hours actually worked.
+\item \emph{The exchange rate.}  The nominal exchange rate is the RBA nominal trade-weighted index, and the
+  foreign competitor price is the trading-partner price level that, with it, makes up the RBA real
+  trade-weighted index.
+\item \emph{Household balance sheets.}  The consumption target reads non-property income and three
+  household stocks as ratios to annual non-property income: liquid assets net of debt, illiquid financial
+  assets and housing.  Their flows are built from the ABS~5206 household income account (Table~20) and
+  the ABS~5232 household balance sheet and financial accounts (Tables~33 to 35); each stock's history is
+  its own accumulation law run on those flows from 1995:Q2, so its level is not the published balance
+  sheet and only its deviations are read.  Housing turnover is built from the ABS~6432 dwelling transfers.
+\item \emph{Gaps and belief states.}  The sector output gaps carry the measured cycle of each sector's
+  output less its capacity (a Hodrick--Prescott filter with $\lambda=1600$), and the belief layer's
+  states carry the data histories of the gaps they forecast, so the launch quarter's expectations are
+  formed on measured, not zero, states.
 \item \emph{Farm exports}: the unprocessed bundle of the balance-of-payments goods credits
   (cereals, wool, live animals, fruit and vegetables, oil-seeds and textile fibres), seasonally
   adjusted by the model's own two-pass filter rather than X-13, so its last two years revise.
@@ -138,77 +182,44 @@ than read as published:
 \subsection{Known data quality flags}
 \label{app:data:flags}
 
-The data audit conducted in June~2026 identified several series where the
-production pipeline reads a series type other than the intended one.  We
-document the most consequential here; fuller detail appears in the audit's snapshot,
-\texttt{research/audits\_reviews/DATA\_DICTIONARY\_2026-06-22\_snapshot.md}.
+Four properties of the inputs bear on how the estimates and the launch should be read.
 
-First, the dwelling-investment series used as an absorption-demand weight in
-the imports error-correction equation previously read ABS column~12 of
-\texttt{abs\_5206\_vol.xlsx}, which contains the Henderson-trend series for
-Ownership Transfer Costs (\texttt{A2304223T}), not the intended SA
-Dwellings-Total series (\texttt{A2304098T}, column~91).  This wrong-series
-and wrong-type read has been \textbf{fixed and promoted} (fix-fleet A1, 2026-07-24):
-the corrected estimator reads \texttt{A2304098T} by series-ID lookup rather than
-hardcoded column index.  The correction reduces \(b_{0}^{m,ne}\) by 22\%
-(\(0.0618 \to 0.0480\)) and \(b_{1}^{m,ne}\) by 65\% (\(0.2320 \to 0.0804\)); the
-pre-COVID subsample ($N=103$) gives \(b_{1}^{m,ne}=0.2003\) ($t=2.23$), supporting
-a nonzero lag consistent with the low full-sample estimate.  The correction is
-incorporated in the 2026-07-24 promoted vintage.
+First, the consumer price index components enter as Original series, the only form in which ABS 6401
+publishes them at this level of disaggregation.  The quarterly CPI was discontinued after 2025:Q3; from
+then the components, like headline CPI, are extended on the quarter-on-quarter growth of the quarterly
+series of the complete monthly CPI, which agrees with the old series' growth on their overlap up to the
+rounding of its re-referencing.
 
-Second, the saving-ratio estimation (\texttt{estimate\_sfc\_saving\_lite.m})
-originally used \texttt{A2302898C} (total gross income, Trend) as the
-denominator of the household saving ratio, mislabelling it as gross
-disposable income.  Total gross income exceeds GDI by approximately 26 per
-cent on average (it does not net income taxes or secondary income payable).
-This was corrected in the 2026-07-10 data audit (commit cdaf997): the
-denominator is now \texttt{A2302939L} (Gross Disposable Income, Seasonally
-Adjusted), and the three numerator income legs were simultaneously switched
-from Trend to SA variants to achieve a fully SA-consistent identity.  The
-corrected shares are: \(w_{sav}^{L}=0.896\), \(w_{sav}^{T}=0.154\),
-\(w_{sav}^{P}=0.132\), \(c_{sav}=0.826\) (full sample 1959:Q3--2025:Q4,
-\(n=266\)).  The saving-ratio gap AR(1) root falls from approximately 0.73
-(Trend-contaminated) to 0.535 (SA), confirming that the reversion-safety
-gate for the wealth accumulator (\(\omega_{sav}=0.10\)) holds under the
-corrected data.
+Second, the source files do not all end in the same quarter.  The launch files reach 2026:Q2, but the
+mining and dwelling investment, labour and price inputs that feed the business user cost end a quarter
+earlier, so the user-cost regression ends a quarter before the other blocks' samples; no quarter is
+filled by assumption.  The household
+balance-sheet accounts (ABS 5232) also end at 2025:Q4.
 
-Third, the CPI energy sub-components (automotive fuel, electricity, gas)
-enter the piQ domestic deflator equation as Original (not seasonally
-adjusted) series, which is the only granularity ABS 6401 publishes at this
-level of disaggregation.  The original flag hypothesised that residual
-seasonality would attenuate the estimated energy pass-through coefficients.
-Fix-fleet A4 (2026-07-24) tested this by adding quarterly seasonal dummies:
-the dummies are mostly insignificant, pass-through coefficients move by less
-than 7\%, and the attenuation hypothesis is not supported.  The flag is
-retained as a documented negative result; the production estimates are
-unchanged.
+Third, the household stocks and the US output gap are constructions, not published series, as described
+in Section~\ref{app:data:vintage}: the stocks' levels are not the ABS balance sheets, and the last two
+quarters of the US output gap are a carry-forward that BEA's revisions have since moved.
 
-Fourth, the original flag noted that Average Weekly Earnings (ABS 6302)
-would inject Henderson-smoothed wage growth into the pre-WPI portion of the
-sample if the AWE file contained only Trend variants.  Fix-fleet A3
-(2026-07-24) refuted the premise: the ABS 6302 AWE series starts 2012:Q2
-and never fills any pre-1997 observation; the wage Phillips estimation uses
-AENA (ABS 5206 \texttt{A2302915V}) throughout the full sample
-(1993:Q1--2024:Q4).  There is no AWE-Henderson contamination.  This flag is
-retired; it is retained here as a record of the refutation.
-
-Flags 1 and 4 have been resolved (promoted 2026-07-24 and refuted respectively);
-flags 2 and 3 are documented negative results (flag 2 corrected 2026-07-10; flag 3
-tested and attenuation hypothesis not supported).  None of these flags affects the
-sign or broad magnitude of the principal IRF results reported in
-Section~\ref{sec:properties}.
+Fourth, the series inventory in Table~\ref{tab:data_series} reproduces an audit of the estimation and
+calibration inputs made for the feature reference, and its notes keep that audit's flags (trend series
+where seasonally adjusted series were intended, a mislabelled income denominator, files of unrecorded
+provenance).  Those flags describe the reference's estimators.  The series the model of record reads,
+with their sources, spans and readers, are those of the generated data dictionary.  In particular, the
+table's note on the long house-price history does not apply to the model of record, whose house prices
+before 2003 follow the BIS residential property price index described in Section~\ref{app:data:sample}.
 
 \subsection{Series inventory}
 \label{app:data:inventory}
 
 Table~\ref{tab:data_series} lists the 118 series of the June~2026 audit of the estimation and
-calibration pipeline, organised by domain; the model of record reads a subset of them through the
-consolidated files, and the generated \texttt{data/DATA\_DICTIONARY.md} lists exactly which, with
-each series' first and last observation and its readers.  Columns report the ABS or RBA
-series identifier, description, source file and catalogue reference,
-the transformation applied before estimation, and the published series type
-(Seasonally Adjusted, Original, or Trend).  Footnotes flag the instances
-where the audited type differs from the intended type, as described in
-Section~\ref{app:data:flags} above.
+calibration inputs, organised by domain.  The model reads a subset of them, and series the audit did
+not cover, through the consolidated files and 45 derived files; the generated
+\texttt{data/DATA\_DICTIONARY.md} lists exactly which, with each consolidated series' first and last
+observation and its readers (158 consolidated series identifiers, of which 47 are named by a model-side
+file or builder, and the rest reach the model through the consolidated files or a derived file).
+The table's columns report the ABS or RBA series identifier, description, source file and catalogue
+reference, the transformation applied before estimation, and the published series type (Seasonally
+Adjusted, Original, or Trend).  Its notes flag the instances where the audited type differs from the
+intended type, as described in Section~\ref{app:data:flags} above.
 
 \input{tables/tab_data_series}

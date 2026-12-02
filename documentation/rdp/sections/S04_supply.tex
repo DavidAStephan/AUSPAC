@@ -1,10 +1,20 @@
 %% S04_supply.tex — Section 4: Supply Side and Potential Output (the MODEL OF RECORD, auspac/)
-%% Written 2026-10-09 for row DB6.2 (ruling R193). Describes the dd-form joint model auspac/model/consumption_joint.mod
-%% (compiled blob 77c2f1ad9268). Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md §1.4, §1.13, §1.14 (equations);
-%% auspac/blocks/supply_block_report.txt, mining_block_report.txt (provenance); research/.../evidence/db2/provenance.tsv;
-%% research/model_build/programmes/dd_form_deployment_hardening_2026-09-28/evidence/dh3/theta_h_fit.txt (theta_h);
-%% auspac/probes/lr_neutrality_report.txt (run 2026-10-09 11:14, model 77c2f1ad9268), sector_layer_report.txt,
-%% class_table_report.txt; auspac/scenario/DISCLOSURES.txt. Parameter values checked with auspac/aux/model_facts.py.
+%% Written 2026-12-02 against the dd-form joint model auspac/model/consumption_joint.mod, compiled blob 547db798bba7
+%% (commit 9694741ec). Sources: documentation/AUSPAC_MODEL_DESCRIPTION.md §1.4, §1.13, §1.14 (equations, generated from
+%% 547db798bba7); parameter values from auspac/aux/model_facts.py (FRESH, mod_sha1 547db798bba7);
+%% auspac/blocks/supply_block_report.txt and mining_block_report.txt (run 2026-12-01 19:25; provenance, the non-market gap
+%% estimates, the u-gap residual, the NAIRU constructions); auspac/probes/sector_layer_report.txt (2026-12-01 22:31, model
+%% md5 ddd85a52441f = 547db798bba7: shares, adding-up, discrepancy, productivity arms, nominal shares);
+%% auspac/probes/class_table_report.txt (2026-12-01 19:57, light record IHEL1 on 547db798bba7: the supply-shock responses and
+%% the permanent world-demand and commodity cells with their comparator bands).
+%% LONG-RUN NUMBERS: the R0 statements are the diagnostic R0 runs of the probe on 547db798bba7 at T=200 and T=400
+%% (auspac/ledger/logs/MINI_IHEL1R0_20261201_210113.log, MINI_IHEL1Q400_20261201_210302.log: failing-row lists only).
+%% The forward-regime statements read auspac/probes/lr_neutrality_report.txt, the last THREE-REGIME run, stamped
+%% 2026-11-27 on joint 662c5b76bc38 (full battery UFF1), which predates rows XN, LG, SD, MC*, ST, IHE/IBR; only its
+%% qualitative pattern (the AU_KB_NM row, LR4) is used. Cause of the AU_KB_NM rows: register §1.-1228 (au_rkb_rpk=0 read)
+%% and ruling R496 (§1.-1231: pinned open, LR_OPEN under R430). Disclosures cited by number from auspac/scenario/DISCLOSURES.txt:
+%% 5 (nominal use limit), 7 (permanent demand class), 10, 12, 13, 22, 26, 27, 28 (u-gap history, capital stocks on ABS),
+%% 98 (equilibrium RER legs off; standing gaps after permanent demand shifts; NFA slow return).
 %% The archived section on the feature reference is appendix/reference/R04_supply.tex.
 
 \section{Supply Side and Potential Output}
@@ -16,9 +26,9 @@ and a five-way industry partition of value added, which ties the production side
 demand blocks, the supply block contains no polynomial-adjustment-cost host. Its equations are trend definitions, a
 production function, capital accumulation laws, stationary gap processes and accounting identities. Expectations reach
 potential output only indirectly, through the capital stock that the PAC investment hosts of Section~\ref{sec:dd_investment}
-accumulate; the supply block itself is identical in the three expectation regimes. The compiled model lists sixty-five
-equations under the supply block; the national-accounts identities that aggregate value added, which the model description lists as a separate
-group, are set out in Section~\ref{sec:dd_supply_identities}.
+accumulate; the supply block itself is identical in the three expectation regimes. The compiled model lists sixty-four
+equations under the supply block; the national-accounts identities that aggregate value added, which the model description
+lists as a separate group, are set out in Section~\ref{sec:dd_supply_identities}.
 
 Potential output is a constant-elasticity-of-substitution (CES) production function in the total capital stock and trend
 effective labour, in the FR-BDF tradition \citep{lemoine2019frbdf,dubois2026frbdf}. Capital accumulates the model's own
@@ -41,9 +51,9 @@ effective NAIRU in per cent, trend effective labour $\ell_t$ (\texttt{AU\_ELS\_L
 n^*_t = n^s_t + \ln\!\bigl(1 - \trend{u}^{e}_t/100\bigr),
 \label{eq:dd_supply_els}
 \end{equation}
-and trend labour productivity per head is $e_t + l^s_t - n^s_t$ (\texttt{AU\_PROD\_LAB}), the object the wage block's
-productivity term reads (Section~\ref{sec:dd_labour}). The employment-rate margin is the exact logarithm, not its
-linearisation.
+and trend labour productivity per head is $e_t + l^s_t - n^s_t$ (\texttt{AU\_PROD\_LAB}), the object that the wage block's
+productivity term and the value-added price target read (Sections~\ref{sec:dd_labour} and~\ref{sec:dd_prices}). The
+employment-rate margin is the exact logarithm, not its linearisation.
 
 The effective NAIRU is the sum of a data trend and a stationary gap:
 \begin{equation}
@@ -53,13 +63,13 @@ The effective NAIRU is the sum of a data trend and a stationary gap:
 \end{equation}
 where $\trend{u}_t$ (\texttt{AU\_UBAR}) is the full-history two-sided Hodrick--Prescott trend of the unemployment rate
 ($\lambda = 10^5$) and $\tilde u^*_t$ (\texttt{AU\_USTAR\_GAP}) is the reference's AR process with $\rho_{u^*} = 0.97$,
-zero on history. The NAIRU is therefore a trend of the unemployment rate, not a structural object, and is
-presented as such. Two structural constructions were built and measured before this choice: a wage-Phillips-curve NAIRU estimated as an
+zero on history. The NAIRU is therefore a trend of the unemployment rate, not a structural object, and is presented as such.
+We built and measured two structural constructions before making this choice. A wage-Phillips-curve NAIRU estimated as an
 unobserved state by maximum likelihood piled up at a near-zero signal-to-noise ratio and returned a constant, the flatness
-of the Australian wage Phillips curve reappearing from another direction; and an Okun-identified NAIRU was
-degenerate, because the NAIRU re-enters potential through the employment-rate margin in \eqref{eq:dd_supply_els}, so a NAIRU
-identified from the output gap has no independent content. The two-sided trend replaced a one-sided trailing mean that carried
-a measured end-of-sample bias of 0.68 percentage points.
+of the Australian wage Phillips curve reappearing from another direction. An Okun-identified NAIRU was degenerate, because
+the NAIRU re-enters potential through the employment-rate margin in \eqref{eq:dd_supply_els}, so a NAIRU identified from the
+output gap has no independent content. A two-sided trend avoids the end-of-sample bias of a one-sided trailing mean, which we
+measured at 0.68 percentage points.
 
 The unemployment gap is an accounting identity rather than an estimated Okun law. With $N_t$ (\texttt{AU\_N}) total employment
 and $\widehat{lfp}_t$ (\texttt{AU\_LFP\_GAP}) the cyclical participation gap,
@@ -72,19 +82,21 @@ and $\widehat{lfp}_t$ (\texttt{AU\_LFP\_GAP}) the cyclical participation gap,
 To first order \eqref{eq:dd_supply_ugap} is $(1-\trend{u}^e/100)$ times the reference's linear form
 $\phi_{lfp}\widehat{lfp} - (\ln N - n^*)$ in percentage points; the dd model takes the exact form. Participation responds to
 lagged slack as a discouraged-worker effect ($\rho_{lfp} = 0.85$, $\alpha_{lfp,u} = -0.15$, $\phi_{lfp} = 0.5$, all ported;
-$\phi_{lfp}$ was estimated in the reference). Since row SP.M9 the unemployment rate's history is the ABS rate: $\gap{u}$'s history is the observed rate less the NAIRU, and the
-identity carries a residual on history for what employment and participation do not account for (up to 0.87 points, standard
-deviation 0.35; zero in simulation, where the identity determines the gap). The CES base quarter stays chosen on the identity's gap. The unemployment gap is read by the policy rule (Section~\ref{sec:dd_fiscal_monetary}), by the
-participation law \eqref{eq:dd_supply_lfp} and by the belief states behind the PAC expectations; a NAIRU shock is therefore
+$\phi_{lfp}$ was estimated in the reference). The history of the unemployment rate is the ABS rate, so the history of
+$\gap{u}$ is the observed rate less the NAIRU, and the identity carries a residual on history for what employment and
+participation do not account for (at most 0.87 points, standard deviation 0.35; zero in simulation, where the identity
+determines the gap; disclosure 28). The CES base quarter is chosen on the identity's gap. The unemployment gap is read by
+the policy rule (Section~\ref{sec:dd_fiscal_monetary}), the price block's belief state, household transfers, the
+participation law \eqref{eq:dd_supply_lfp} and the belief states behind the PAC expectations; a NAIRU shock is therefore
 transmitted both through the employment-rate margin of potential and through the gap.
 
-The cyclical split of labour input between heads and hours enters through the employment block. Its host is market total
-hours, whose target carries the full cyclical labour requirement; hours per worker (\texttt{AU\_H\_GAP}) follow the output gap
-by their own estimated law, and market heads are total hours divided by hours per worker (Section~\ref{sec:dd_labour}). An
-earlier build gave the heads target only a share of the gap, the rest being met by hours per worker; that share is retired
-with the hours host, and the hours-per-worker law now does its work. The reference's trend-participation and trend-hours gaps
-are ported as equations but deliberately not wired into $\ell_t$: $l^s_t$ already carries trend hours, and wiring them would
-count hours twice.
+The cyclical split of labour input between heads and hours enters through the employment block
+(Section~\ref{sec:dd_labour}). Its host is market total hours, whose target carries the full cyclical labour requirement.
+Hours per worker (\texttt{AU\_H\_GAP}) follow the output gap of the same quarter by their own law, whose persistence is
+estimated and whose slope is calibrated at the data's point estimate. Market heads are total market hours divided by trend
+hours per head, the hours-per-worker gap and the market sector's relative hours per worker. The reference's
+trend-participation and trend-hours gaps are ported as equations but deliberately not wired into $\ell_t$: $l^s_t$ already
+carries trend hours, and wiring them would count hours twice.
 
 % ---------------------------------------------------------------------------
 \subsection{Capital Stocks}
@@ -95,7 +107,7 @@ Capital is held in billions of chained dollars, as are the investment flows, so 
 bridge:
 \begin{align}
 K^{B,\secnm}_t &= I^{B,\secnm}_t + (1-\delta_k)\,K^{B,\secnm}_{t-1} + \varepsilon^{KBnm}_t, &
-K^{B,\secag}_t &= I^{B,\secag}_t + (1-\delta_k)\,K^{B,\secag}_{t-1} + \varepsilon^{KBag}_t, \nonumber\\
+K^{B,\secag}_t &= e^{g^{sc}_t}I^{B,\secag}_t + (1-\delta_k)\,K^{B,\secag}_{t-1} + \varepsilon^{KBag}_t, \nonumber\\
 K^B_t &= K^{B,\secnm}_t + e^{k^\secm_t} + K^{B,\secag}_t + \varepsilon^{KB}_t, &
 K^H_t &= I^H_t + (1-\delta_h)\,K^H_{t-1} + \varepsilon^{KH}_t, \qquad K_t = K^B_t + K^H_t,
 \label{eq:dd_supply_capital}
@@ -103,20 +115,26 @@ K^H_t &= I^H_t + (1-\delta_h)\,K^H_{t-1} + \varepsilon^{KH}_t, \qquad K_t = K^B_
 where $I^{B,\secnm}$ (\texttt{AU\_IB\_NM}) and $I^{B,\secm}$ (\texttt{AU\_IB\_M}) are non-mining and mining business
 investment and $I^H$ (\texttt{AU\_IH}) dwelling investment, each a PAC host of Section~\ref{sec:dd_investment}, and
 $I^{B,\secag}$ (\texttt{AU\_IB\_AG}) is farm business investment, an exogenous path whose stock is the farm slice of market
-capital. The business stock is the sum of the non-mining, mining and farm stocks, with mining capital $k^\secm_t$
-(\texttt{AU\_KM\_L}) the log level accumulated from the growth law below. The quarterly
-depreciation rates $\delta_k = 0.0134$ and $\delta_h = 0.00718$ are the reference's values. The total stock $K_t$
-(\texttt{AU\_K}) enters aggregate potential; the non-mining business stock $K^{B,\secnm}_t$ (\texttt{AU\_KB\_NM}) enters the
-non-mining-market sector's potential (Section~\ref{sec:dd_supply_sectors}). Mining capital is carried in growth form for
-the capacity chain: the de-drifted growth rate $\Delta\tilde k^\secm_t$ (\texttt{AU\_DLN\_KM}) is the perpetual-inventory law
-linearised around the mining balanced-growth path,
+capital. The farm flow is scaled by $e^{g^{sc}_t}$, the scale factor of \eqref{eq:dd_supply_gsc} below, so that it grows with
+the economy's effective labour after a supply shock. The business stock is the sum of the non-mining, mining and farm stocks,
+with mining capital $k^\secm_t$ (\texttt{AU\_KM\_L}) the log level accumulated from the growth law below. The quarterly
+depreciation rates $\delta_k = 0.0134$ and $\delta_h = 0.00718$ are the reference's values. On history the business,
+dwelling and non-mining stocks equal the published ABS sector capital stocks at every June benchmark (disclosure 28); the
+residuals of \eqref{eq:dd_supply_capital} are zero in simulation. The total stock $K_t$ (\texttt{AU\_K}) enters aggregate potential; the non-mining business stock
+$K^{B,\secnm}_t$ (\texttt{AU\_KB\_NM}) enters the non-mining-market sector's potential (Section~\ref{sec:dd_supply_sectors})
+and the non-mining investment target. Mining capital is carried in growth form for the capacity chain: the de-drifted growth
+rate $\Delta\tilde k^\secm_t$ (\texttt{AU\_DLN\_KM}) is the perpetual-inventory law linearised around the mining
+balanced-growth path,
 \begin{equation}
 \Delta\tilde k^\secm_t = \bigl(1-\delta_\secm - g_{km}/100\bigr)\Delta\tilde k^\secm_{t-1}
-  + \bigl(g_{km}/100 + \delta_\secm\bigr)\bigl(\Delta\ln I^{B,\secm}_t - g_{km}/100\bigr),
+  + \bigl(g_{km}/100 + \delta_\secm\bigr)\bigl(\Delta\ln I^{B,\secm}_t - g_{km}/100\bigr) + \varepsilon^{km}_t, \qquad
+k^\secm_t = k^\secm_{t-1} + g_{km}/100 + \Delta\tilde k^\secm_t ,
 \label{eq:dd_supply_km}
 \end{equation}
-with $\delta_\secm = 0.0154$ (ported) and $g_{km}$ the mining-capital balanced-growth rate, set from the RBA's labour-efficiency
-growth assumption plus the derived growth of trend labour supply (0.5508 per cent per quarter at this vintage).
+with $\delta_\secm = 0.0154$ (ported) and $g_{km}$ the model's balanced-growth rate, the RBA's labour-efficiency growth
+assumption plus the derived growth of trend labour supply (0.5537 per cent per quarter at this vintage). The residual lets
+mining capital follow the ABS mining stock on history and is zero in simulation. Mining capital feeds back on mining
+investment through a capital-stock gap in the host (Section~\ref{sec:dd_investment}).
 
 % ---------------------------------------------------------------------------
 \subsection{The CES Technology and Potential Output}
@@ -137,7 +155,7 @@ one-for-one once capital has adjusted, with no capital-deepening overshoot. The 
 $\sigma = 0.5366$ (\texttt{au\_ces\_sigma}) and the capital share $\alpha = 0.35$ (\texttt{au\_ces\_alpha}) are the reference's
 non-mining-market pair, imposed; the reference's estimation of $\sigma$ on a domestic-demand deflator is documented in
 Appendix~\ref{app:reference}. They are not re-estimated in the dd model, and the separate aggregate labour first-order-condition
-estimate is kept only as a comparator. The level constant $\gamma_\ell$ (\texttt{au\_ces\_gamma\_l} $= -2.4006$ at this vintage)
+estimate is kept only as a comparator. The level constant $\gamma_\ell$ (\texttt{au\_ces\_gamma\_l} $= -2.4698$ at this vintage)
 is a normalisation: it sets capital equal to effective labour, in the CES units, at a base quarter chosen as the quarter closest
 to potential, and it is re-derived from the data at every vintage. The base quarter is chosen structurally rather than to centre
 the gap, so the gate's wall that the output gap be mean-zero and driftless on history is a genuine test. The CES identity is
@@ -146,8 +164,9 @@ that \eqref{eq:dd_supply_ces} holds end to end through the simulation.
 
 Trend productivity per worker is $y^*_t - n^*_t$ (\texttt{AU\_PROD\_TR}), a reporting object. Potential output is read by
 the household block's potential-income measure, the government consumption and investment targets and the non-market sector's
-potential, the inventory identity, and the output gap. The gap itself is read widely: by consumption and dwelling investment,
-the employment block's hours-per-worker law and growth leg, the fiscal block's tax and balance gaps and the inventory stock; the house-price law and
+potential, the inventory identity, the capital-deepening term of the value-added price target (potential per unit of
+effective labour) and the output gap. The gap itself is read widely: by consumption and dwelling investment, the hours-per-worker
+law, the inventory stock, the fiscal block's tax gaps and balances, and household financial wealth; the house-price law and
 the term premium carry it at a zero loading.
 
 % ---------------------------------------------------------------------------
@@ -158,14 +177,16 @@ the term premium carry it at a zero loading.
 Real gross value added is partitioned into mining ($\secm$), the non-mining market sector ($\secnm$), the non-market sector
 ($\secnmk$), ownership of dwellings ($\secdw$) and agriculture ($\secag$). Each sector output $Q^j_t$ is a level in billions of
 dollars; four are built from a capacity and a stationary gap, and the non-mining market sector is the residual that makes the
-partition add up to expenditure GDP exactly. Each carries an exogenous add-factor $a^j_t$ (\texttt{AU\_QADJ\_*}) that holds history.
+partition add up to expenditure GDP exactly. Each carries an exogenous add-factor $a^j_t$ (\texttt{AU\_QADJ\_*}) that holds
+history. The sector gaps carry the measured sector cycle on history, the Hodrick--Prescott cycle of sector output less its
+capacity, through residuals that are zero in simulation (disclosure 28).
 
 \paragraph{Mining.} Mining value added is capacity plus a utilisation gap:
 \begin{align}
 \ln Q^\secm_t &= \gap{q}^\secm_t + c^\secm_t + (1-\chi_\secm)\,\trend{q}^\secm_t + \chi_\secm\,\ell_t + a^\secm_t, \qquad
 c^\secm_t = c^\secm_{t-1} + \kappa^{qk}_\secm \sum_{j=4}^{16} w_j\,\Delta\tilde k^\secm_{t-j}, \label{eq:dd_supply_mining}\\
 \gap{q}^\secm_t &= \rho_{qm}\,\gap{q}^\secm_{t-1} + \psi_{qm}\,\bigl(p^{com}_t - \trend{p}^{com}_t\bigr)
-  + \psi_{qm,wd}\,\gap{y}^{us}_{t-1}/100 . \label{eq:dd_supply_qmgap}
+  + \psi_{qm,wd}\,\gap{y}^{us}_{t-1}/100 + \varepsilon^{qm}_t . \label{eq:dd_supply_qmgap}
 \end{align}
 The capacity cycle $c^\secm_t$ (\texttt{AU\_QNM\_CYC}) cumulates lagged de-drifted mining capital growth through a
 time-to-build distribution with weights $w_4,\dots,w_{16}$ summing to one (peak at lag four, mean lag about 7.8 quarters), at
@@ -176,12 +197,12 @@ the exogenous trend of mining output. Utilisation does not respond to the commod
 ($\psi_{qm} = 0$, supply-constrained) but is rationed by world activity ($\psi_{qm,wd} = 0.1987$, $\rho_{qm} = 0.6352$). Every
 coefficient in \eqref{eq:dd_supply_mining}--\eqref{eq:dd_supply_qmgap} is ported from the reference, where the capacity
 elasticity, the time-to-build weights and the world-demand loading were estimated (Appendix~\ref{app:reference}); none is
-re-estimated here. Mining investment is driven by the commodity price in Australian dollars, the world level $p^{com}_t$
-(\texttt{AU\_PCOM\_L}) converted at the real exchange rate; the world level
-error-corrects at $\lambda_{pcom} = 0.1$ to a driftless random-walk trend $\trend{p}^{com}_t$ (\texttt{AU\_PCOM\_BAR}), moved
-only by the permanent terms-of-trade shock, with AR growth driven by the US and China activity gaps. Mining investment, the PAC
-host that feeds \eqref{eq:dd_supply_km}, is described in Section~\ref{sec:dd_investment}; mining capacity also sets resource
-export volumes (Section~\ref{sec:dd_trade}).
+re-estimated here. Mining investment, the PAC host that feeds \eqref{eq:dd_supply_km}, is driven by the commodity price in
+Australian dollars: the world commodity price $p^{com}_t$ (\texttt{AU\_PCOM\_L}) converted at the real exchange rate. The
+world price error-corrects at $\lambda_{pcom} = 0.1$ to a driftless random-walk trend $\trend{p}^{com}_t$
+(\texttt{AU\_PCOM\_BAR}), around which its growth follows an AR process driven by the US and China activity gaps; the
+permanent terms-of-trade shock moves the trend and the observed level together. Mining investment is described in
+Section~\ref{sec:dd_investment}; mining capacity also sets resource export volumes (Section~\ref{sec:dd_trade}).
 
 \paragraph{Ownership of dwellings and agriculture.}
 \begin{align}
@@ -191,16 +212,19 @@ export volumes (Section~\ref{sec:dd_trade}).
 \gap{y}^\secag_t &= \rho_{ag}\,\gap{y}^\secag_{t-1} + \varepsilon^{ag}_t .
 \label{eq:dd_supply_dwag}
 \end{align}
-Dwelling services are produced by the dwelling stock alone: $\kappa_{qh} = 1$ is IMPOSED, on the argument that ownership of
+Dwelling services are produced by the dwelling stock alone: $\kappa_{qh} = 1$ is imposed, on the argument that ownership of
 dwellings is pure capital with no labour input (the reference used 0.95). The utilisation gap is near-acyclical
 ($\rho_{dw} = 0.945$, $\beta_{dw,c} = 0.053$, ported). Agriculture trends with effective labour and carries an acyclical
 weather gap ($\rho_{ag} = 0.6766$, ported).
 
 \paragraph{The non-market sector.} Non-market output is its potential plus a demand gap scaled to sector units; its potential
-reads lagged aggregate potential and public capital, and its demand is the non-market content of the expenditure components.
-Because the demand gap is measured against the same potential, the potential level cancels, so non-market output equals its
-demand content; non-market potential matters through the anchor of government consumption.
-Both belong to the fiscal block (Section~\ref{sec:dd_fiscal_monetary}).
+reads lagged aggregate potential and public capital, and its demand is the non-market content of the expenditure components,
+farm investment and farm exports included. Because the demand gap is measured against the same potential, the potential
+level cancels, so non-market output equals its demand content; non-market potential matters through the anchor of government
+consumption. Both belong to the fiscal block (Section~\ref{sec:dd_fiscal_monetary}). The supply block carries a separate
+stationary non-market gap state, read by the PAC expectations, whose law is estimated on Australian data: persistence
+$\rho_{nmk} = 0.136$, a loading of $-0.256$ on the lagged market demand gap, and the reference's loading of 0.08 on the US
+activity gap.
 
 \paragraph{The non-mining market sector.} Non-mining market value added $Q^\secnm_t$ (\texttt{AU\_Q\_NM}) is the residual of
 expenditure GDP after net taxes on products $TLS_t$, the statistical discrepancy $SD_t$ and the four other sectors. Its
@@ -217,15 +241,16 @@ The market sector's effective labour $\ell^{mkt}_t$ adds to trend effective labo
 the market sector once mining, non-market and farm heads are taken (the trend market employment $n^{*,mkt}$ of
 \eqref{eq:dd_supply_emp} below), measured from a reference path $\bar{s}^{mkt}_t$ that equals the realised share on history and
 the no-shock share on a projection. The term is therefore zero on history and on the baseline, and labour drawn into the other
-sectors by a shock lowers market potential. The constant $k_0 = -0.8570$ (\texttt{au\_ces\_kl0\_nm}) is the log ratio of the non-mining business stock to the total stock at the
-CES base quarter, derived from the data, so the sector and aggregate production functions share one normalisation. The
-world-demand leg reads a smoothed, de-drifted world-demand level $w^{cap}_t = \rho_w w^{cap}_{t-1} + (1-\rho_w)\bar{w}^{dd}_t$, where
-$\bar{w}^{dd}_t$ (\texttt{AU\_WDR\_DD\_BAR}) is the world-demand level net of its sample-mean growth (about 1.27 per cent per quarter, a declared
-normalisation) on history and its no-shock path on a projection, at $\kappa_{xq} = 0.24$ and $\rho_w = 0.9$ (ported); the unsmoothed form of the leg is carried but switched off by a ported
-weight of one on the smoothed form. The leg holds history, but a world-demand shock no longer moves the sector's capacity:
-world demand is a demand shock in the model, and its long-run effect runs through the equilibrium real exchange rate, which
-reads world demand relative to domestic effective labour (Section~\ref{sec:dd_trade}).
-Aggregate potential \eqref{eq:dd_supply_ces} carries no world-demand term either. The non-mining demand gap $\gap{y}^{\secnm,dem}_t$ (\texttt{AU\_YHAT\_NM\_DEM}) is expressed in
+sectors by a shock lowers market potential. The constant $k_0 = -0.8506$ (\texttt{au\_ces\_kl0\_nm}) is the log ratio of the
+non-mining business stock to the total stock at the CES base quarter, derived from the data, so the sector and aggregate
+production functions share one normalisation. The world-demand leg reads a smoothed, de-drifted world-demand level
+$w^{cap}_t = \rho_w w^{cap}_{t-1} + (1-\rho_w)\bar{w}^{dd}_t$, where $\bar{w}^{dd}_t$ (\texttt{AU\_WDR\_DD\_BAR}) is the
+world-demand level net of its sample-mean growth (about 1.27 per cent per quarter, a declared normalisation) on history and its
+no-shock path on a projection, at $\kappa_{xq} = 0.24$ and $\rho_w = 0.9$ (ported); the unsmoothed form of the leg is carried
+but switched off by a ported weight of one on the smoothed form. The leg holds history, but a world-demand shock does not move
+the sector's capacity: world demand is a demand shock in the model, and its long-run effect runs through exports and the
+equilibrium real exchange rate (Section~\ref{sec:dd_trade}). Aggregate potential \eqref{eq:dd_supply_ces} carries no
+world-demand term either. The non-mining demand gap $\gap{y}^{\secnm,dem}_t$ (\texttt{AU\_YHAT\_NM\_DEM}) is expressed in
 GDP-share units through the ported weight $w^{QN}_\secnm = 0.583$; it is the slack measure read by the business-investment,
 employment and price hosts, the import target and the dwelling and non-market gaps.
 
@@ -251,72 +276,91 @@ four sectors' heads.
 \label{sec:dd_supply_identities}
 % ---------------------------------------------------------------------------
 
-Expenditure GDP is the sum of household consumption (with a dwelling-rent correction), the three private investment flows,
-public consumption and investment, exports less imports, the inventory change and a small residual demand item. The inventory change is
-$IV_t = B^\secm_t + e^{y^*_t}\iota_t - e^{y^*_{t-1}}\iota_{t-1} + IV^{\secag}_t + (S^{\secag}_t - S^{\secag}_{t-1})$, where the inventory stock relative to potential, $\iota_t$
-(\texttt{AU\_IV\_STOCK}), follows $\iota_t = (1-\lambda_{iv})\iota_{t-1} + \psi_{iv}\gap{y}_{t-1}$ ($\lambda_{iv} = 0.2553$,
-$\psi_{iv} = 0.1978$, ported), $B^\secm_t$ is the mining buffer, mining output less its domestic and export uses, and
-$IV^{\secag}_t$ (\texttt{AU\_IV\_FARM}) is the ABS series of farm-held inventories, an exogenous path. The last term holds the
-harvest that farm exports have not yet shipped. The in-transit stock (\texttt{AU\_S\_AGS})
+Expenditure GDP is the sum of household consumption (with a dwelling-rent correction), the three private business investment
+flows (non-mining, mining and farm), dwelling investment, public consumption and investment, exports less imports, the
+inventory change and a small residual demand item. Three of these terms are exogenous levels that the baseline projects on
+the trend of effective labour: farm investment, farm-held inventories and the residual demand item. Each is multiplied by a
+common scale factor
+\begin{equation}
+e^{g^{sc}_t}, \qquad g^{sc}_t = \bigl(e_t + l^s_t\bigr) - \bigl(e_t + l^s_t\bigr)^{ref},
+\label{eq:dd_supply_gsc}
+\end{equation}
+where the reference is the no-shock path of efficiency plus trend labour supply, so the factor is one on the no-shock path,
+is untouched by every other shock and moves these levels one-for-one with a permanent supply shock. Without it a permanent rise in efficiency or
+labour supply would leave three components of demand behind, and the external closure would have to buy internal balance with
+a real depreciation. The inventory change is
+$IV_t = B^\secm_t + e^{y^*_t}\iota_t - e^{y^*_{t-1}}\iota_{t-1} + e^{g^{sc}_t}IV^{\secag}_t + (S^{\secag}_t - S^{\secag}_{t-1})$,
+where the inventory stock relative to potential, $\iota_t$ (\texttt{AU\_IV\_STOCK}), follows
+$\iota_t = (1-\lambda_{iv})\iota_{t-1} + \psi_{iv}\gap{y}_{t-1}$ ($\lambda_{iv} = 0.2553$, $\psi_{iv} = 0.1978$, ported),
+$B^\secm_t$ is the mining buffer, mining output less its domestic and export uses, and $IV^{\secag}_t$ (\texttt{AU\_IV\_FARM})
+is the ABS series of farm-held inventories, an exogenous path. The last term holds the harvest that farm exports have not yet
+shipped. The in-transit stock (\texttt{AU\_S\_AGS})
 \begin{equation}
 S^{\secag}_t = (1-\delta_{ags})\,S^{\secag}_{t-1} + Q^\secag_t - c_{x}\,X^{\secag}_t - e^{\ell_t}\bar{s}^{\secag}_t
 \label{eq:dd_supply_ags}
 \end{equation}
 takes farm output less the farm value added that farm exports $X^{\secag}_t$ carry ($c_x$ is that content per dollar of farm
 exports, from the input--output account), measured from a reference path $\bar{s}^{\secag}_t$ that makes it zero on history and
-on the baseline, and runs down at the calibrated rate $\delta_{ags}$. Without it a harvest that was not exported in its quarter
-was absorbed by the residual market sector, which lowered market output in the harvest quarter; with it the harvest raises
-GDP by the farm sector's share and the stock's run-down spreads the adjustment over the following quarters. The run-down has no
-use of its own, so the stock moves the timing of the market sector's adjustment to a harvest, not its total.
-The partition closes through the wedge
+on the baseline, and runs down at the calibrated rate $\delta_{ags} = 0.48$ a quarter. The stock exists because the residual
+market sector would otherwise absorb a harvest that is not exported in its quarter, lowering market output in the harvest
+quarter; with the stock the harvest raises GDP by the farm sector's share and the run-down spreads the adjustment over the
+following quarters. The run-down has no use of its own, so the stock moves the timing of the market sector's adjustment to a
+harvest, not its total. The partition closes through the wedge
 \begin{equation}
 Q^{wedge}_t \equiv Y_t - \sum_{j} Q^j_t = TLS_t + SD_t, \qquad
 TLS_t = \xi_t \sum_{k} \tau_k D^k_t,
 \label{eq:dd_supply_wedge}
 \end{equation}
 where net taxes on products are input--output-weighted shares $\tau_k$ of the expenditure components $D^k_t$, scaled by an
-exogenous ratio $\xi_t$. The statistical discrepancy $SD_t$ is exogenous and zero on every projection by design, so the
-production and expenditure sides agree exactly in any simulation. The nominal layer mirrors this. Sector
+exogenous ratio $\xi_t$; household consumption enters at two rates, split at the rent line, because rents carry far less
+product tax than other consumption. The statistical discrepancy $SD_t$ is exogenous and zero on every projection by design, so
+the production and expenditure sides agree exactly in any simulation. The nominal layer mirrors this. Sector
 nominal value added is $V^j_t = Q^j_t\exp(p^j_t/100)$ with $p^j_t$ the sector's price level in per cent log units (the price
-block, Section~\ref{sec:dd_prices}). The sector price indices are referenced to the ABS reference year found from the data, the
-year in which the ABS expenditure deflators average 100, so that sector nominal value added reproduces ABS current-price value
-added on history, and the input--output bridge converts each expenditure component's non-market content from basic to
-purchasers' prices component by component. Nominal GDP is real GDP times the expenditure-weighted deflator; and non-mining market
-value added is the residual of nominal GDP, as its real counterpart is of real GDP,
-$V^{NM}_t = Y^N_t(1-s^N_t) - \sum_{j\neq NM} V^j_t - TLS^N_t$. The discrepancy share $s^N_t$ is exogenous: data on history and, on
-a projection, the path that reproduces the no-shock discrepancy, so it does not respond to a shock. The market sector's output
-at its price level stays in the model as the host value added, and the margin between the two,
-$100(V^{NM}_t/(Q^{NM}_t\exp(p^{NM}_t/100))-1)$, takes the gap between the value-added price and the expenditure deflators.
-Nominal GVA is $\sum_j V^j_t$ and the GVA deflator is nominal GVA over real GDP net of the wedge. On the income side, sector
-compensation is the wage times sector heads, gross operating surplus is value added less compensation, and income GDP is their
-sum plus net taxes, so the income account holds by construction. The mining sector's gross operating surplus, net of company tax
-and royalties, is also the base of the income paid to the foreign owners of mining (Section~\ref{sec:dd_trade}).
+block, Section~\ref{sec:dd_prices}); the farm price is a weighted average of the farm export price and the market price. The
+sector price indices are referenced to the ABS reference year found from the data, the year in which the ABS expenditure
+deflators average 100, so that sector nominal value added reproduces ABS current-price value added on history, and the
+input--output bridge converts each expenditure component's non-market content from basic to purchasers' prices component by
+component. Nominal GDP is real GDP times the expenditure-weighted deflator; and non-mining market value added is the residual
+of nominal GDP, as its real counterpart is of real GDP, $V^{NM}_t = Y^N_t(1-s^N_t) - \sum_{j\neq NM} V^j_t - TLS^N_t$, where
+nominal net taxes carry, in addition, the goods-and-services tax gap on nominal consumption. The discrepancy share $s^N_t$ is
+exogenous: data on history and, on a projection, the path that reproduces the no-shock discrepancy, so it does not respond to a
+shock. The market sector's output at its price level stays in the model as the host value added, and the margin between the two,
+$100(V^{NM}_t/(Q^{NM}_t\exp(p^{NM}_t/100))-1)$, takes the gap between the value-added price and the expenditure deflators
+(disclosure 26). Nominal GVA is $\sum_j V^j_t$ and the GVA deflator is nominal GVA over real GDP net of the wedge. On the income
+side, sector compensation is compensation per employee times the sector's employees (its heads times an exogenous employee
+share), gross operating surplus is value added less compensation, and income GDP is their sum plus net taxes, so the income
+account holds by construction. The mining sector's gross operating surplus, net of company tax and royalties, is also the base
+of the income paid to the foreign owners of mining (Section~\ref{sec:dd_trade}).
 
 The sector probe measures these properties on the model of record. On the no-shock path the real shares of GDP at the first
-projection quarter are 10.6 per cent mining, 54.3 non-mining market, 17.8 non-market, 8.6 dwellings and 2.2 agriculture, with
-the wedge at 6.4 per cent; every sector grows at about 0.55 per cent per quarter over the last 40 quarters of a 200-quarter
-projection, the rate of GDP. The adding-up residual is $3.4\times10^{-13}$ billion dollars, the real and nominal shares sum
-to one to machine precision, and the discrepancy is zero to $3\times10^{-16}$ of GDP on the no-shock path and on every sector
-leak arm, against an enforced wall of $10^{-12}$. The wedge share drifts by $-0.17$ percentage points of GDP over the 200
-quarters, all of it in net taxes. Nominal sector shares, by contrast, depend on relative price levels that the projection does
-not discipline far from launch (disclosure 28).
+projection quarter are 10.6 per cent mining, 54.3 non-mining market, 17.8 non-market, 8.7 dwellings and 2.2 agriculture, with
+the wedge at 6.4 per cent. Over the last 40 quarters of a 200-quarter projection GDP grows at 0.55 per cent per quarter and the
+sectors at between 0.54 and 0.56 per cent. The adding-up residual is $3.4\times10^{-13}$ billion dollars, the real and nominal
+shares sum to one to machine precision, and the discrepancy is at most $3\times10^{-16}$ of GDP on the no-shock path and
+$4.5\times10^{-16}$ on the sector leak arms, against an enforced wall of $10^{-12}$. The wedge share drifts by $-0.14$ percentage points of GDP over
+the 200 quarters, all of it in net taxes. Nominal sector shares of GVA stay within about 1.3 percentage points of their launch
+values over the 200 quarters (mining 9.4 per cent at launch and 10.7 at quarter 200, dwellings 9.8 and 8.5); nominal paths
+beyond about ten years remain outside the model's intended use (disclosure 5).
 
 % ---------------------------------------------------------------------------
 \subsection{Provenance of the Supply Coefficients}
 \label{sec:dd_supply_provenance}
 % ---------------------------------------------------------------------------
 
-Table~\ref{tab:dd_supply_params} lists the coefficients that shape potential output and the partition. No behavioural coefficient
-of the supply block is estimated on Australian data in the dd form: the reduced-form Okun law the block once estimated was
-retired when the unemployment gap became the identity \eqref{eq:dd_supply_ugap}, and the technology, capacity and gap-process
-coefficients are imposed or ported, with the reference's estimation history in Appendix~\ref{app:reference}. Two coefficients
-of the sector layer rest on Australian data: the smoothing of non-market heads, estimated on the heads' history with the unit
-long-run elasticity imposed, and the run-down rate of the in-transit farm stock, calibrated within the range the data allow but
-do not pin. The split of the cyclical labour requirement between heads and hours belongs to the employment block's
-hours-per-worker law (Section~\ref{sec:dd_labour}). The normalisation constants
-are recomputed from the data at every vintage. Under the project's coefficient policy the theory restrictions (constant returns
-in mining capacity, labour-augmenting technology, $\kappa_{qh} = 1$) are imposed, and the unidentified levels are
-calibrated and disclosed; Appendix~\ref{app:parameters} gives every value with its provenance class.
+Table~\ref{tab:dd_supply_params} lists the coefficients that shape potential output and the partition. No coefficient of
+potential output itself is estimated on Australian data in the dd form: the unemployment gap is the identity
+\eqref{eq:dd_supply_ugap} rather than an estimated Okun law, and the technology, capacity and gap-process coefficients are
+imposed or ported, with the reference's estimation history in Appendix~\ref{app:reference}. Three laws of the sector layer
+rest on Australian data. The non-market gap law is estimated by ordinary least squares with Newey--West standard errors on
+126 quarters: its persistence is 0.136 ($t = 1.06$) and its loading on the lagged market demand gap $-0.256$, which rejects
+the reference's $+0.12$ ($t = -2.89$) but is not significant against zero ($t = -1.97$); we adopt it under a rule fixed
+before the estimate. The smoothing of non-market heads is estimated on the heads' history with the unit long-run elasticity
+imposed. The run-down rate of the in-transit farm stock is calibrated within the range the data allow but do not pin. The
+split of the cyclical labour requirement between heads and hours belongs to the employment block's hours-per-worker law
+(Section~\ref{sec:dd_labour}). The normalisation constants are recomputed from the data at every vintage. Under the
+project's coefficient policy the theory restrictions (constant returns in mining capacity, labour-augmenting technology,
+$\kappa_{qh} = 1$) are imposed, and the unidentified levels are calibrated and disclosed; Appendix~\ref{app:parameters}
+gives every value with its provenance class.
 
 \begin{table}[htbp]
 \centering
@@ -329,10 +373,11 @@ Coefficient & Name & Value & Provenance \\
 \midrule
 CES substitution elasticity $\sigma$ & \texttt{au\_ces\_sigma} & 0.5366 & imposed; reference non-mining value \\
 CES capital share $\alpha$ & \texttt{au\_ces\_alpha} & 0.35 & imposed; reference non-mining value \\
-CES level normalisation $\gamma_\ell$ & \texttt{au\_ces\_gamma\_l} & $-2.4006$ & normalisation, from data each vintage \\
-Sector capital ratio at base $k_0$ & \texttt{au\_ces\_kl0\_nm} & $-0.8570$ & normalisation, from data each vintage \\
+CES level normalisation $\gamma_\ell$ & \texttt{au\_ces\_gamma\_l} & $-2.4698$ & normalisation, from data each vintage \\
+Sector capital ratio at base $k_0$ & \texttt{au\_ces\_kl0\_nm} & $-0.8506$ & normalisation, from data each vintage \\
 Business depreciation $\delta_k$ & \texttt{au\_delta\_k} & 0.0134 & ported \\
 Dwelling depreciation $\delta_h$ & \texttt{au\_delta\_h} & 0.00718 & ported \\
+Balanced-growth rate $g_{km}$ (\% per quarter) & \texttt{au\_g\_km} & 0.5537 & derived from trend assumptions \\
 World-demand capacity leg $\kappa_{xq}$ & \texttt{au\_kappa\_xq} & 0.24 & ported \\
 Mining capacity elasticity $\kappa^{qk}_\secm$ & \texttt{au\_kappa\_qk\_m} & 0.51 & ported (estimated in reference) \\
 Mining labour leg $\chi_\secm$ & \texttt{au\_x\_qm\_leff} & 0.49 & imposed, $1-\kappa^{qk}_\secm$ \\
@@ -342,6 +387,9 @@ Mining gap on world activity $\psi_{qm,wd}$ & \texttt{au\_psi\_qm\_wd} & 0.1987 
 Dwelling capital elasticity $\kappa_{qh}$ & \texttt{au\_kappa\_qh} & 1 & imposed (reference 0.95) \\
 Dwelling gap $\rho_{dw}$, $\beta_{dw,c}$ & \texttt{au\_rho\_dw}, \texttt{au\_beta\_dw\_c} & 0.945, 0.053 & ported \\
 Farm weather gap $\rho_{ag}$ & \texttt{au\_rho\_ag} & 0.6766 & ported \\
+Non-market gap $\rho_{nmk}$, market-gap loading & \texttt{au\_rho\_nmk}, \texttt{au\_beta\_nmk\_c} & 0.136, $-0.256$ & estimated (OLS) \\
+Non-market heads smoothing & \texttt{au\_gn\_rho} & 0.95 & estimated \\
+In-transit farm stock run-down $\delta_{ags}$ & \texttt{au\_ags\_d} & 0.48 & calibrated \\
 NAIRU gap persistence $\rho_{u^*}$ & \texttt{au\_rho\_ustar} & 0.97 & ported \\
 Participation $\phi_{lfp}$, $\rho_{lfp}$, $\alpha_{lfp,u}$ & \texttt{au\_phi\_lfp} etc. & 0.5, 0.85, $-0.15$ & ported \\
 Non-mining VA weight $w^{QN}_\secnm$ & \texttt{au\_w\_qn\_nm} & 0.583 & ported \\
@@ -351,8 +399,8 @@ Inventory $\lambda_{iv}$, $\psi_{iv}$ & \texttt{au\_lambda\_iv}, \texttt{au\_psi
 
 \smallskip
 {\footnotesize\textit{Notes:} values are the compiled model's. ``Ported'' means the archived reference's value under the same
-name; ``imposed'' a theory restriction or the reference's value adopted as a restriction. The non-market heads smoothing and the
-farm stock's run-down rate are listed with their values in Appendix~\ref{app:parameters}.}
+name; ``imposed'' a theory restriction or the reference's value adopted as a restriction; ``derived'' computed from the data
+layer's trend projections. Appendix~\ref{app:parameters} lists every parameter with its value and provenance class.}
 \end{table}
 
 % ---------------------------------------------------------------------------
@@ -360,63 +408,82 @@ farm stock's run-down rate are listed with their values in Appendix~\ref{app:par
 \label{sec:dd_supply_lr}
 % ---------------------------------------------------------------------------
 
-The long-run properties are measured by a neutrality probe that shocks the model in all three regimes and reads every
-object at $T = 200$, the only horizon at which a row is scored, requiring that it be inside tolerance and settled (unchanged to
-tolerance over the last 40 quarters). Four classes of wall are scored. LR1 (population) and LR2 (participation, trend hours, a
-permanent one-point fall in the NAIRU, labour-augmenting efficiency) require permanent supply shocks to scale the real economy:
-output, capital, consumption, investment and employment move by the size of the shock and the gaps, inflation and the real wage
-return to zero, at a tolerance of 0.05. LR3 requires temporary shocks to leave no long-run effect, at a tolerance of 0.01; LR4
-requires a permanent rise in the inflation target to leave real variables unchanged, at 0.05.
+The long-run properties are measured by a neutrality probe that runs eighteen shocks and reads every object at $T = 200$, the
+only horizon at which a row is scored, requiring that it be inside tolerance and settled (unchanged to tolerance over the last
+40 quarters). Four classes of wall are scored and a fifth class is reported. LR1 (population, alone and together with world
+demand) and LR2 (participation, trend hours, a permanent one-point fall in the NAIRU, and labour-augmenting efficiency, alone
+and together with world demand) require permanent supply shocks to scale the real economy, at a tolerance of 0.05. Output,
+potential output, the capital stocks and investment move by the size of the shock. Employment moves with the population,
+participation and NAIRU shocks and is unchanged after the trend-hours and efficiency shocks. The real wage is unchanged after
+the population, participation and NAIRU shocks and rises one for one after an efficiency shock. The gaps and inflation return
+to zero. Consumption and imports are walled when world demand rises with home supply and only reported after a home-only
+shock, which also moves the real exchange rate. LR3 requires temporary shocks to leave no long-run effect, at a tolerance of 0.01 (0.05 for the
+net-foreign-asset ratio); LR4 requires a permanent rise in the inflation target to leave real variables unchanged, at 0.05.
+LR5 reports permanent shifts in world demand and the commodity price without a wall.
 
-On the model of record every LR1 and LR2 row passes in every regime. A permanent one per cent rise in labour efficiency raises
-GDP by 0.983 per cent in R0 at $T = 200$ (0.984 in MCE and HY) and potential by 0.988 per cent (0.991 MCE, 0.989 HY), with
-employment and the unemployment rate unchanged; the total capital stock is still converging (0.965 per cent in R0), which is why
-the rows carry the probe's horizon-dependence flag, being outside tolerance at $T/2$. A one per cent rise in population, heads and
-hours together raises GDP by 0.983 per cent in R0 (0.985 MCE and HY) and employment by 0.999. A permanent one-point fall in
-the NAIRU raises employment by the exact employment-rate margin, 1.038 per cent, and GDP by 1.021 per cent in R0 (1.018 MCE,
-1.022 HY). The sector probe shows the same scaling sector by sector: after a permanent one per cent productivity rise, sector
-output at quarter 200 is up 0.99 per cent in mining, the non-mining market sector and the non-market sector, 0.91 in dwellings
-(whose output follows the slowly accumulating dwelling stock) and exactly one in agriculture, with GDP up 0.98.
+In R0 one object fails the LR1 and LR2 walls: the non-mining business capital stock, on each of the five home-only arms.
+After a one per cent permanent rise in population, participation, trend hours or efficiency it is about 0.91 per cent above
+its no-shock path at $T = 200$, and after a one-point fall in the NAIRU it is 0.96 per cent against the 1.04 per cent
+required. When world demand rises together with home population or efficiency, the stock passes. GDP, potential output, the
+total capital stock, investment and employment meet their requirements on every arm, and the gaps return to zero. The shortfall comes from the user cost's relative price of capital goods. A permanent rise in home supply
+depreciates the real exchange rate (by about 0.6 per cent after a one per cent rise in efficiency), which raises the
+price of capital goods relative to the market value-added price, and with it the user cost of non-mining capital; with that
+leg of the user cost switched off, the rows pass. We keep the leg, which is the reference's, and report the rows as failing.
+They do not close with a longer horizon: at quarter 400 the stock is still 0.90 per cent above its no-shock path on the four
+one per cent arms. The forward regimes, on the probe's most recent three-regime run, show the same failing row, with the
+stock at 0.90 to 0.93 per cent on the one per cent arms. The sector probe shows the same scaling sector by sector. After a
+permanent one per cent rise in home efficiency, sector output at quarter 200 is up 1.00 per cent in the non-mining market
+sector and agriculture, 1.01 in dwellings and 0.97 in the non-market sector, and GDP is up 1.02 per cent; mining output is up
+1.29 per cent, because the depreciation raises the Australian-dollar commodity price that drives mining investment. When the
+rise in efficiency is global, so that world demand rises with it, the equilibrium real exchange rate does not move, and every
+sector and GDP rise by one per cent to within 0.002.
 
-The LR4 rows pass in R0 and HY; in MCE one row, the non-mining business capital stock, is $+0.088$ per cent from its
-no-shock path at $T = 200$ against the 0.05 tolerance and still moving. It is the same slow capital mode as the transitory
-inflation-target rows below and is disclosed as a member of that family rather than counted as a failure.\footnote{Rulings
-R143 and R203.} The LR3 rows are where the model's slow modes show. Seventeen rows are outside the 0.01 tolerance at
-$T = 200$ or not yet settled: on the temporary inflation-target shock, the capital stocks and the capital--potential ratio in
-every regime, export volumes in the forward regimes and, in MCE, potential output, consumption and public investment
-(deviations of at most 0.07 per cent); and on the 100 basis-point monetary shock in the forward regimes, the
-net-foreign-asset ratio and export volumes. These are close to zero and converging: the capital and
-net-foreign-asset traces decay with a half-life of about 30 quarters (disclosure 13), and the temporary inflation-target
-shock's capital rows converge more slowly (disclosure 10). The model's declaration reads the LR3 requirement as met when the
-open rows are close to zero and converging.\footnote{Ruling R100; R70 fixes $T = 200$ as the scoring horizon.}
+On the temporary shocks the failing R0 rows are of three kinds. The net-foreign-asset ratio is outside its tolerance at
+$T = 200$ after six of the eight temporary shocks (the policy rate, government spending, the exchange rate, the
+inflation belief, the term premium and the cost push) and still moving after five of them; the largest deviation, 3.8 points
+of the ratio, follows a ten per cent appreciation. Consumption and the real wage end 0.011 per cent from their no-shock paths
+after the exchange-rate shock, just outside the 0.01 tolerance. After the government-spending shock the non-mining business
+capital stock and the real wage are inside the 0.01 tolerance at $T = 200$ but have moved by more than the tolerance over
+the last 40 quarters, so the probe counts them as failing because they have not settled. All of these rows return inside their tolerance by quarter 400,
+where the only failing rows are the five capital rows above. The slow return of net foreign assets is the cost of an
+equilibrium real exchange rate with neither a net-foreign-asset term nor an interest-spread integral (disclosure 98);
+transitory shocks also leave slow capital traces (disclosure 13), and the temporary inflation-target shock's capital rows
+converge more slowly (disclosure 10). The LR4 rows pass in R0, and in all three regimes on the three-regime run.
 
 Two permanent shocks are reported rather than walled, because a permanent change in demand composition need not be neutral
-for the output gap. A permanent one per cent rise in world demand leaves aggregate potential unchanged and the output gap
-about $0.01$ percentage points higher at $T = 200$ in each regime. A permanent ten per cent rise in the commodity-price trend
-raises potential by 0.39 per cent in R0 (0.26 MCE, 0.32 HY) and GDP by 0.66 per cent (0.63 MCE, 0.60 HY), leaving an output
-gap of about $+0.27$ percentage points at $T = 200$ in R0 (the long-run probe's shock is $\ln 1.1$; the class table's is
-$0.10$ in logs, hence its GDP response of $+0.70$ per cent in R0). An attribution on an earlier record assigned about half of that
-gap to mining capacity in potential and half to non-mining capital crowd-out; the long-run terms-of-trade gap should be read
-as an upper bound (disclosures 4 and 7).
+for the output gap. A permanent one per cent rise in world demand leaves GDP 0.02 per cent below its no-shock path at quarter
+200 in R0, and the unemployment gap stands at $+0.004$ percentage points at 250 years (disclosure 98); world demand is a
+demand shock, and the equilibrium real exchange rate appreciates with it (disclosure 12). Its GDP response sits below the comparator band
+of 0.105 to 0.21 per cent in all three regimes, by between 0.06 and 0.13 percentage points (R0 at the horizon, the forward
+regimes at their early peak of about $+0.04$ per cent). A permanent ten per cent rise in the commodity price raises GDP by 0.46
+per cent at quarter 200 in R0, with peaks of 0.49 per cent in MCE and 0.53 per cent in HY, above the comparator band of 0.33 to
+0.35 per cent by between 0.11 and 0.18 percentage points; the unemployment gap is still closing at 250 years, at $-0.002$
+percentage points (disclosure 98). The response runs through mining investment and capacity, the resource export volumes
+that capacity sets, and the residents' share of the trading gain in household income (Sections~\ref{sec:dd_investment}
+and~\ref{sec:dd_trade}).
 
 % ---------------------------------------------------------------------------
 \subsection{Responses to Supply Shocks}
 \label{sec:dd_supply_irf}
 % ---------------------------------------------------------------------------
 
-The class table carries two supply shocks, neither with an empirical comparator band. A permanent one-point fall in the NAIRU
-raises GDP gradually to about $+1.02$ per cent in R0 by quarter 200 (about $+1.01$ in MCE and HY at the forward solution's
-reporting boundary); business and dwelling investment overshoot on the way (about $+1.7$ and $+1.6$ per cent at their R0 peaks)
-as capital catches up with the larger labour input. Because employment adjusts more slowly than the NAIRU moves, the
-unemployment gap opens at about $+0.72$ percentage points in R0, and the unemployment rate then overshoots its new level, falling
-by about 1.53 points at quarter 6 in R0 (1.38 at quarter 4 in MCE, 1.54 at quarter 6 in HY) before settling one point lower.
-Year-ended CPI inflation rises by about 0.19 points in R0 and HY and falls by about 0.12 in MCE, where the anticipated
-expansion lowers the price path; the policy rate falls by about 0.20 points (annualised) in R0. A permanent one per cent rise in
-population, with heads and hours, raises GDP by about 0.98 per cent by quarter 200 in R0; the new entrants arrive before the
-jobs, so unemployment rises by about 0.68 points on impact in R0 and HY (0.51 in MCE) and then returns, and dwelling investment
-peaks at about $+2.6$ per cent within six quarters. A transitory demand shock lowers potential slightly for a while through
-capital crowd-out by the higher policy rate: a consumption shock of one per cent of GDP lowers potential by about 0.02 per cent
-at quarter 21 in R0 (disclosure 22).
+The class table carries three supply shocks, none with an empirical comparator band. A permanent one-point fall in the NAIRU
+raises GDP gradually to a peak of about $+1.08$ per cent around quarter 90 in R0 ($+1.03$ in MCE and $+1.09$ in HY); business
+and dwelling investment overshoot on the way (about $+2.1$ and $+2.6$ per cent at their R0 peaks) as capital catches up with
+the larger labour input. Because employment adjusts more slowly than the NAIRU moves, the unemployment gap opens at about
+$+1.04$ percentage points in R0 ($+0.94$ in MCE, $+1.04$ in HY), and the unemployment rate then overshoots its new level,
+falling by about 1.19 points at quarter 10 in R0 (1.21 at quarter 7 in MCE, 1.20 at quarter 10 in HY) before settling one
+point lower. The initial slack lowers year-ended CPI inflation by about 0.30 points in R0 and HY and 0.24 in MCE, and the
+policy rate falls by about 0.41 points (annualised) in R0 and HY and 0.23 in MCE. A permanent one per cent rise in
+population, with heads and hours, raises GDP by about 1.02 per cent by quarter 200 in R0 (peaks of $+1.00$ in MCE and $+1.05$
+in HY); the new entrants arrive before the jobs, so unemployment rises by about 0.98 points within two quarters in R0 and HY
+(0.87 in MCE) and then returns, and dwelling investment peaks at about $+3.1$ per cent within seven quarters. A permanent one
+per cent rise in labour efficiency raises GDP to a peak of about $+1.03$ per cent around quarter 90 in R0 ($+1.00$ in MCE,
+$+1.03$ in HY). Unemployment first rises by about 0.19 points in all three regimes before returning, year-ended CPI inflation
+falls by about 0.18 points in R0 and HY but rises by about 0.14 points in MCE, and the real exchange rate depreciates by about
+0.6 per cent. A transitory demand shock lowers potential slightly for
+a while through capital crowd-out by the higher policy rate: a consumption shock of one per cent of GDP lowers potential by
+about 0.02 per cent at quarter 21 in R0 (disclosure 22).
 
 % ---------------------------------------------------------------------------
 \subsection{Disclosed Limitations}
@@ -424,21 +491,24 @@ at quarter 21 in R0 (disclosure 22).
 % ---------------------------------------------------------------------------
 
 The NAIRU is a statistical trend of the unemployment rate with a stationary process added, not a structural object; both
-structural constructions tried were degenerate on Australian data, and the paper records this as an open debt. Long-run
-convergence of the capital stocks is slow: transitory shocks leave capital and net-foreign-asset
-traces with a half-life of about 30 quarters (disclosure 13), the temporary and permanent inflation-target shocks' capital rows
-converge more slowly still (disclosures 2 and 10), and permanent demand-composition shocks can leave small permanent gaps
-because the policy rule carries no neutral-rate term (disclosure 7). For sustained government spending the equilibrium real
-exchange rate now reads public absorption, so exports make room for the extra public demand and GDP returns to its no-shock
-path; that coefficient is calibrated, not identified on history (disclosure 70). World demand is a pure demand shock: it does not
-raise the market sector's capacity on a projection and the equilibrium real exchange rate appreciates with it, so its GDP
-effect is small (disclosure 12). A farm harvest is held in the in-transit stock and run down, which moves the market sector's
-adjustment to the harvest into the following quarters without removing it, and a sustained farm output gap is still absorbed
-by the other sectors. The
-market sector's margin takes the gap between the value-added price and the expenditure deflators (disclosure 26), the nominal shares are
-reliable near launch only (disclosure 28), and a launch at a non-positive residual demand item cannot be built
-(disclosure 27). The sector shares of trend employment and the ported value-added weight are constants, so structural change
-in the industry mix appears in a long projection as sector add-factors rather than as share drift.
+structural constructions tried were degenerate on Australian data, and the paper records this as an open debt. The
+non-mining business capital stock under-scales after permanent supply shocks, by about nine per cent of the shock, through the
+relative price of capital goods in the user cost; the requirement that would replace one-for-one scaling for this stock has
+not been stated, so the rows are reported as failing. Long-run convergence is slow in places: the net-foreign-asset ratio after
+several temporary shocks is still moving at quarter 200 and inside tolerance only by quarter 400 (disclosure 98), transitory
+shocks leave slow capital traces (disclosure 13), and the temporary inflation-target shock's capital rows converge more slowly
+still (disclosure 10). Permanent demand-composition shocks can leave small standing gaps, because the policy rule carries no
+neutral-rate term and the equilibrium real exchange rate reads neither public absorption nor private demand: after a permanent
+rise in public or private demand the unemployment gap stays slightly negative and inflation slightly above target
+(disclosures 7 and 98). World demand is a pure demand shock: it does not raise the market sector's capacity on a projection and
+the equilibrium real exchange rate appreciates with it, so its GDP effect is small and below the comparator band
+(disclosure 12); the permanent commodity-price response is above its band. A farm harvest is held in the in-transit stock and
+run down, which moves the market sector's adjustment to the harvest into the following quarters without removing it, and a
+sustained farm output gap is still absorbed by the other sectors. The market sector's margin takes the gap between the
+value-added price and the expenditure deflators (disclosure 26), nominal paths beyond about ten years are outside the model's
+intended use (disclosure 5), and a launch at a non-positive residual demand item cannot be built (disclosure 27). The sector
+shares of trend employment and the ported value-added weight are constants, so structural change in the industry mix appears
+in a long projection as sector add-factors rather than as share drift.
 
 % ---------------------------------------------------------------------------
 \subsection{Relation to the Feature Reference}
@@ -450,10 +520,10 @@ five branch potential growth rates, and defined the output gap as the residual o
 keeps the reference's economics but changes the architecture. It keeps the non-mining CES pair $(\sigma,\alpha)$, labour-augmenting
 technology, the mining capacity ratchet with its time-to-build weights and constant-returns labour leg, the mining
 utilisation gap, the farm weather gap, the near-acyclical dwelling gap, the AR process for the NAIRU gap and the accounting
-identity for the unemployment gap, now in its exact rather than linearised form. It changes three things. Aggregate potential
-is one CES in the total capital stock, which reads the model's own investment, and the output gap is simply GDP less potential.
-Sector outputs are levels in dollars whose sum with net taxes equals expenditure GDP exactly, with the non-mining market sector
-as the residual and the statistical discrepancy zero on every path, so the production and expenditure sides cannot drift apart.
-And the dwelling capital elasticity is set to one. It drops the random-walk technology state, the global-productivity composite
-shock and the exogenous reconciliation diagnostic: efficiency is a data trend, and reconciliation is an identity rather than
-a check.
+identity for the unemployment gap, in its exact rather than the reference's linearised form. It changes three things. Aggregate
+potential is one CES in the total capital stock, which reads the model's own investment, and the output gap is simply GDP less
+potential. Sector outputs are levels in dollars whose sum with net taxes equals expenditure GDP exactly, with the non-mining
+market sector as the residual and the statistical discrepancy zero on every path, so the production and expenditure sides
+cannot drift apart. And the dwelling capital elasticity is set to one. It drops the random-walk technology state, the
+global-productivity composite shock and the exogenous reconciliation diagnostic: efficiency is a data trend, and reconciliation
+is an identity rather than a check.

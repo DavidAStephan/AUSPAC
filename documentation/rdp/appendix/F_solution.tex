@@ -1,21 +1,28 @@
 %% F_solution.tex — Appendix F: Solution and Diagnostics (the dd model of record, auspac/)
-%% RE-TARGETED 2026-10-09 (row DB6.2 F, register §1.-770) from the feature reference's text to the model of record. Sources, all
-%% pointers to artefacts that regenerate: research/model_build/programmes/deployment_blockers_workflow_2026-10-07/evidence/db4/stability_statement.md
-%% (DB4.8, "in these words"); auspac/probes/{scale_ladder_report.txt, lr_neutrality_report.txt, pf_phase2_report.txt, mce_wedge_report.txt,
-%% class_table_report.txt}; auspac/parity/equivalence_battery.m; auspac/BATTERY_TIERS.md. The reference's own diagnostics (REGIME flags,
-%% Blanchard--Kahn gates, eigenvalue bounds) are frozen with it (archive/, register §1.-695) and summarised in one subsection below; the
-%% previous text of this appendix is in the git history of this file.
+%% Describes the model of record: compiled joint 547db798bba7 (model_facts FRESH), written 2026-12-02. Sources, all artefacts that regenerate:
+%% auspac/gates/pf_gates_auspac_report.txt (run stamp 2026-12-01 20:46, on 547db798bba7: W1-W3, W3E-R, the controls);
+%% auspac/gates/pilot_gate_report.txt (run stamp 2026-12-01 19:25; its header says "11 walls" but it asserts WALLs 1-13, plus 5b, all true);
+%% auspac/probes/scale_ladder_report.txt (model 3ccc44b8f675, 2026-10-08: the VALIDITY RANGES (R0) line that C-RANGE reads);
+%% auspac/probes/mce_wedge_report.txt (model 9bb1eb6492e2, 2026-11-15, before the MCE growth-neutrality terms: S1 the main share);
+%% auspac/ledger/IHEL1.done (the light
+%% battery that certified 547db798bba7: convergence in R0/MCE/HY, class table read; the LR probe and pf_phase2 NOT run);
+%% auspac/probes/pf_phase2_report.txt and lr_neutrality_report.txt (the last full battery, UFF1, joint 662c5b76bc38: LEG B/C, the terminal
+%% fixed point, 1,032 PASS / 87 FAIL of 1,119 LR wall rows); auspac/probes/system_roots_report.txt and extra_arms_report.txt (reads, 2026-11-13);
+%% auspac/parity/auspac_baseline.m and parity/rebase_calibration.txt (the launch rebase, YUP/NADD/MUP); auspac/model/build_joint_mce.m and the
+%% generated consumption_joint_mce.mod / consumption_joint_hyb.mod (the PE_MCE recursions, the MCE growth-neutrality terms, the forward
+%% objects of each regime); auspac/scenario/scenario_run.m (C-EQ, C-CT, C-RANGE); auspac/BATTERY_TIERS.md. The reference's own diagnostics
+%% (REGIME flags, Blanchard--Kahn gates, eigenvalue bounds) are frozen with it in archive/ and summarised in one subsection below.
 
 \section{Solution and Diagnostics}
 \label{app:solution}
 
 This appendix states how the model of record is solved in each of its three expectation
-regimes, what is tested about each solution on every battery, and what those tests do not
-establish.  It is written as a stability \emph{statement} rather than a stability
-\emph{proof}: the model is nonlinear and is never linearised around a steady state, so the
-eigenvalue and Blanchard--Kahn apparatus of the feature reference (Section~\ref{app:solution:reference})
-does not apply to it, and the evidence is instead the measured behaviour of solved paths under
-walls that are asserted on every run.
+regimes, what is tested about each solution, and what those tests do not establish.  It is
+written as a stability \emph{statement} rather than a stability \emph{proof}: the model is
+nonlinear and is never linearised around a steady state, so the eigenvalue and Blanchard--Kahn
+apparatus of the feature reference (Section~\ref{app:solution:reference}) does not apply to it, and
+the evidence is instead the measured behaviour of solved paths under walls that are asserted on
+every run.
 
 \subsection{Solution method by regime}
 \label{app:solution:method}
@@ -23,54 +30,95 @@ walls that are asserted on every run.
 \paragraph{R0 (backward; the forecasting and scenario mode).}
 The joint model \texttt{auspac/model/consumption\_joint.mod} is simulated with Dynare's
 \texttt{simul\_backward\_model} (Dynare~7.0 \citep{adjemian2024dynare}, MATLAB~R2026a) from
-the data-launched baseline \texttt{auspac/parity/auspac\_baseline.m}: the last observed
-quarter supplies the initial conditions, the behavioural residuals are inverted on history and
-carried forward on the hosts (add-factored, as in ECB-MC's operational mode), exogenous trend
-drivers extrapolate at their measured drifts, and each quarter is solved as a system of
-nonlinear equations given the past.  Expectations are the belief layer's own forecasts, formed
-by the insulated belief VAR and the PAC expectation vectors, so the model has no forward
-variables and there is no terminal condition.  Where an expectation stands for a live
-equation it reads that equation's own variables: the ten-year and uncovered-interest-parity
-present values read the live policy-rate gap, and the companions behind the business user
-cost, permanent income and the hiring target carry the live laws' coefficients, so that R0 and
-MCE differ in how expectations are formed and not in what they are expectations of.  Every scenario and every forecast in this paper
-is produced in this mode unless its regime is named.
+the data-launched baseline \texttt{auspac/parity/auspac\_baseline.m}.  Every equation's residual is
+inverted on history, so the model reproduces the data exactly to the launch quarter, 2026:Q2, and
+the projection starts in 2026:Q3.  The residuals are carried forward as add-factors re-based at the
+launch (as in ECB-MC's operational mode), exogenous trend drivers (population, labour supply,
+efficiency and world demand) extrapolate at their measured drifts, and each quarter is solved as a
+system of nonlinear equations given the past.  Expectations are the belief layer's own forecasts,
+formed by the insulated belief VAR and the PAC expectation vectors, so R0 has no forward variables and
+no terminal condition.  Where an expectation stands for a live equation it reads that equation's own
+variables (the ten-year and uncovered-interest-parity present values read the live policy-rate gap),
+so that R0 and MCE differ in how expectations are formed and not in what they are expectations of.
+
+The baseline closes the distances the data leave at the launch rather than letting the first
+quarters of a projection absorb them.  The price laws whose histories are published deflators
+(business and dwelling investment, the three export prices, CPI food and non-fuel imports) are
+re-based so that each starts at its own target; the fuel price is not, because its launch quarter
+carries a genuine spike that the law should reverse.  The real exchange-rate gap is held at its launch
+value with the hold decaying at 0.92 a quarter, the employment target carries a launch add-factor
+decaying at 0.9 a quarter, and the relative price of capital goods in the user cost is measured from
+its launch level.  Three steady-state scalars are then calibrated, at every change to the model, so
+that the no-shock path ends at a zero output gap, a zero unemployment gap and a zero non-mining demand
+gap at $T=200$.  Every scenario and every forecast in this paper is produced in this mode unless its
+regime is named.
 
 \paragraph{MCE and HY (perfect foresight).}
-The full model-consistent regime (MCE) and the hybrid regime (HY; financial markets forward,
-behavioural hosts backward) are generated from the same joint model by
-\texttt{auspac/model/build\_joint\_mce.m} and solved as perfect-foresight problems over
+The full model-consistent regime (MCE) and the hybrid regime (HY) are generated from the same joint
+model by \texttt{auspac/model/build\_joint\_mce.m} and solved as perfect-foresight problems over
 $T=200$ quarters: Dynare's stacked Newton solver on the whole path, called through
-\texttt{pf\_solve\_auspac.m} (MCE) and the ramp solver \texttt{pf\_solve\_ramp.m} (HY), each
-with a per-equation fallback.  The terminal condition is derived once at $2T=400$ as a fixed
-point of the model's own drift and held fixed; the no-shock path of each regime is solved on
-its own baseline and every published forward result is a deviation from it (the forward
-no-shock level is not a forecast, ruling R9-P).  A conditioned path is imposed either as
-announced at launch and fully believed, or as a sequence of one-quarter surprises
-(\texttt{auspac/scenario/condition\_path\_fwd.m}, \texttt{condition\_path\_surprise.m}; row DB8).
+\texttt{pf\_solve\_auspac.m} (MCE) and the ramp solver \texttt{pf\_solve\_ramp.m} (HY), each with a
+per-equation fallback.  In HY the forward-looking objects are those of the financial markets: the
+ten-year yield gap is the average of the policy-rate and neutral-rate paths over 40 quarters from the current one,
+and the exchange rate's present values (of the policy-rate differential with the United States, of the
+real-rate differential and of the inflation differential) are forward recursions; the behavioural hosts
+keep their belief expectations.  MCE makes these forward as well and, in addition, each PAC host's
+expectation, the income present value and the expected inflation in the household and dwelling targets.
+
+The terminal condition is derived once at $2T=400$ as a fixed point of the model's own drift (two
+iterations, the last moving it by $4\times10^{-7}$) and held fixed in every shocked and unshocked
+run.  A flat initial guess diverges under the model's trend growth, so the no-shock path is reached by
+a 50-quarter ramp.  The no-shock path of each regime is solved on its own baseline and every published
+forward result is a deviation from it: the forward no-shock level is not a forecast.  A conditioned path
+is imposed either as announced at launch and fully believed, or as a sequence of one-quarter surprises
+(\texttt{auspac/scenario/condition\_path\_fwd.m}, \texttt{condition\_path\_surprise.m}).
 
 \paragraph{The expectation term under perfect foresight.}
 In the MCE regime each PAC host's belief expectation is replaced by a one-lead recursion
-on the host's live target ($\mathrm{PE}_t=(1-\mathrm{ec})\,\beta\,\mathrm{PE}_{t+1}+\mathrm{ec}\,\Delta
-\tgt{y}_t$), a closed design choice, in place of Dynare's native order-$m$ PAC/MCE form on the
-mint's components.  (The hybrid regime keeps the hosts' belief expectations and makes only the financial-market present values forward-looking.)  The two
-forms are the same at $m=1$ exactly and differ at the shipped lags:
-on the 100\,bp policy-rate response the difference in the expectation term is of the same
-order as the native term itself for dwellings, business investment and employment, a fifth of it
-for consumption and a third for prices, and nil for mining
-(\texttt{auspac/probes/mce\_wedge\_report.txt}, row DB2.6).  The regime table of
-Section~\ref{sec:properties} carries that number in its footnote, read from the report.  The
-hand form also omits the growth-neutrality correction the backward hosts carry, so the MCE no-shock
-drift is its own; this is one reason R9-P publishes deviations only.
+on the host's live target, $\mathrm{PE}_t=(1-\mathrm{ec})\,\beta\,\mathrm{PE}_{t+1}+\mathrm{ec}\,\Delta
+\tgt{y}_t$ with $\beta=0.98$, in place of Dynare's native order-$m$ PAC/MCE form on the mint's
+components.  The two forms are the same at $m=1$ exactly and differ at the shipped lag orders, through
+the autoregressive roots and through the recursion forecasting the live target rather than the mint's
+composite.  The difference was measured on the monetary shock on an earlier version of the model, before the
+forward hosts carried the growth-neutrality term described next (\texttt{auspac/probes/mce\_wedge\_report.txt}).
+In that measurement the wedge was not small for every host, and its main source, for every host but
+employment, was the growth-neutrality term, absent from the forward form in that version; for employment it was the
+autoregressive roots.  The measurement has not been repeated on the model of record, so the regime table
+of Section~\ref{sec:properties} may compare regimes that differ in this respect as well as in what is
+forward-looking.  The forward host carries its own
+growth-neutrality term, $g = 1 - \sum_j a_j - \mathrm{ec}/\left(1-\beta(1-\mathrm{ec})\right)$ times the
+lagged growth of the trend the backward host's own term reads (for consumption, less the loading of its
+wage-bill growth leg), so that it grows with its anchor on a balanced path.  Consumption, mining investment, non-mining business investment and dwelling investment
+carry it; the price host carries the same coefficient on the deviation of the inflation target, which
+makes it homogeneous in the target; the employment host carries none, because its trend nets non-market
+employment off trend employment and the term would read a cyclical movement.  The hybrid regime keeps
+the hosts' belief expectations.
 
-\subsection{What is tested on every landing battery}
+\subsection{What is tested}
 \label{app:solution:walls}
 
-The walls below are those of the landing battery that certifies a record.  Between landing
-batteries a single change may be landed on a light battery, whose one wall is that the
-no-shock path and every standard shock converge in R0, MCE and HY; it regenerates and reads the
-class table but runs neither the forward-regime walls nor the long-run probe, and the next
-landing battery owes them.
+Every change to the model is certified on a battery.  The full battery runs every wall below; a light
+battery, used for single changes between full batteries, asserts that the estimation-side walls hold and
+that the no-shock path and every standard shock solve in R0, MCE and HY, and regenerates and reads the
+class table, but does not re-run the long-run probe or the horizon test.  The model of record was
+certified on a light battery with the forward-regime walls W1 to W3e run on it as well, so the figures
+below for those walls are its own; the long-run and horizon figures are those of the most recent full
+battery, a few changes earlier.  Three reads cited below come from earlier versions of the model still:
+the roots of the backward map and the seven further R0 arms were measured some weeks before the most
+recent full battery, and the shock-scale ladder some weeks before that.
+
+\paragraph{Estimation-side walls.}
+The pilot that estimates the blocks and builds the joint model asserts thirteen walls before anything is
+simulated, most of them with a negative control showing that they can fail.  The model with its inverted residuals
+must replicate the data on 1996:Q4--2026:Q2 to $10^{-6}$ in log levels (the worst variable, unemployment, is at $3\times10^{-10}$); the GDP identity's residual must be at rounding; a
+zero-residual counterfactual must depart from the data; the minted expectation loadings must be finite
+and the loadings carried from the feature reference must equal its values bit for bit; no declared
+expectation component may be loaded at zero; the capital stocks must equal ABS 5204's published stocks
+at every June benchmark; simulated potential output must equal the CES production function of the
+simulated capital stock and effective labour supply; the output gap must be centred and driftless; the
+weighted demand index, the nominal anchor and the dwellings-per-capita scarcity gap must agree between
+the data bridge and the compiled model; and the eight purchasers'-price tax contents must reach the
+compiled model unchanged.
 
 \paragraph{R0: reversion and long-run neutrality.}
 There is no eigenvalue or Blanchard--Kahn test anywhere in the model of record (no
@@ -78,48 +126,82 @@ There is no eigenvalue or Blanchard--Kahn test anywhere in the model of record (
 end of the no-shock baseline are read, not walled
 (\texttt{auspac/probes/system\_roots\_report.txt}): every root above one belongs to a level that
 grows on the baseline (nominal GDP, the price level, the capital stock, a nominal non-market
-account), and none loads on a gap or a rate.  The stability evidence for R0 is measured
-reversion: on every arm of the shock-scale ladder (the policy rate at $\pm50$ to $\pm300$\,bp,
-commodity prices at $\pm5$ to $\pm40$ per cent, world demand at $\pm1$ to $\pm4$ per cent,
-government consumption at 1 to 4 per cent of GDP) GDP at $T=200$ is reported beside its peak
-(\texttt{auspac/probes/scale\_ladder\_report.txt}, row DB4.6), and the long-run probe's eighteen
-arms test exact neutrality at $T=200$: a permanent change in population, participation, hours,
-labour efficiency (alone, and together with world demand), the NAIRU or the inflation target
-moves every level one-for-one with no residual drift (classes LR1, LR2 and LR4 exact; the LR3
-class, temporary shocks, carries disclosed slow-mode rows under ruling R100;
-\texttt{auspac/probes/lr\_neutrality\_report.txt}).  A rise in the trend growth rate is not an
-arm of the probe; read separately, it leaves a small drift in the unemployment gap (disclosure~72).
-Seven further R0 arms that the class table does not carry (a transitory commodity-price rise, a
-farm harvest, the mining gap and trend, the bulk-price wedge, the world farm price and a
-trend-growth ramp) are read, not walled (\texttt{auspac/probes/extra\_arms\_report.txt}).  Linearity
-is stated as the ladder's validity range, outside which a scenario leg prints a warning.
+account), the unit roots are accumulators that feed nothing back (reporting levels and a residual
+debt account), and none loads on a gap or a rate.  The stability evidence for R0 is measured
+reversion and long-run neutrality.  The long-run probe solves eighteen arms in each of the three
+regimes to $T=200$ and scores each variable's level at $T$ against its required value and against its
+level 40 quarters earlier (a row inside tolerance but still moving fails).  A permanent change in
+population or labour efficiency (each alone, and each together with world demand), participation, hours or the NAIRU
+should move every real level one-for-one, and a permanent rise in the inflation target should move every
+nominal level and leave every real one unchanged.  Of the 1,119 scored rows, 1,032 pass.  The target arm
+passes in all three regimes.  In the permanent supply arms every level passes except two.  The
+non-mining business capital stock falls short of its required move in every regime in the population,
+participation, hours, efficiency and NAIRU arms, by 7 to 11 per cent of that move (it ends 0.90 to 0.93
+per cent higher after a 1 per cent shock, against a tolerance of 0.05 percentage points), and settles
+within tolerance when world demand moves with the supply shock.  Exports after the joint efficiency and
+world-demand arm end 1.06 per cent higher in R0 and HY.  The remaining failures are rows after temporary shocks, 19
+in R0, 19 in MCE and 32 in HY.  Each failing row is pinned and disclosed, and a
+new failure stops the battery.  Seven further R0 arms that the class table does not carry (a transitory
+commodity-price rise, a farm harvest, the mining gap and trend, the bulk-price wedge, the world farm
+price and a trend-growth ramp) are read, not walled (\texttt{auspac/probes/extra\_arms\_report.txt}).
+Linearity is stated as the validity range of a shock-scale ladder in R0, the range of shock sizes over
+which the peak GDP response per unit of shock stays within 10 per cent of the unit shock's: the policy
+rate up to $\pm300$\,bp, a permanent commodity-price change from $-10$ to $+20$ per cent, a permanent
+world-demand change up to $\pm4$ per cent, and government consumption from 1 to 4 per cent of GDP.  The
+ladder's commodity-price falls of 20 and 40 per cent lie outside it.  A scenario leg outside these ranges prints
+a warning.  The ladder was run on an earlier version of the model (\texttt{auspac/probes/scale\_ladder\_report.txt}).
 
-\paragraph{MCE and HY: residual, terminal, horizon, negative control.}
+\paragraph{MCE and HY: residual, terminal, horizon, guess independence.}
 Uniqueness is not tested: a perfect-foresight solve finds a path, not the set of paths.  What
-is tested, on every landing battery: (i) the relative residual of the solved path on every equation,
-wall $10^{-10}$ (\texttt{pf\_phase2\_probe} leg~B, \texttt{pf\_monetary\_irf},
-\texttt{hyb\_monetary\_irf}); (ii) the terminal condition's fixed-point line in
-\texttt{pf\_phase2\_report.txt}; (iii) horizon insensitivity, leg~C ($T=200$ against $2T=400$,
-wall $10^{-3}$ on the reported window) and the re-solve of the published forward examples at
-$T=300$ and $400$ (row DB4.7); (iv) the cold negative controls: a guess-free solve must
-\emph{fail} the wall, so the wall is seen to fail.  The HY horizon ladder is a record-tier
-exhibit (\texttt{auspac/BATTERY\_TIERS.md}).
+is tested: (i) the relative residual of the solved path on every equation, wall $10^{-10}$ (the
+forward model solved from its own history reaches $9\times10^{-15}$); (ii) the terminal condition's
+fixed point; (iii) horizon insensitivity, the consumption response at $T=200$ against $2T=400$, wall
+$10^{-3}$ relative on the reported window (measured $6\times10^{-6}$); (iv) guess independence (wall
+W1): two solves of the no-shock path from independent starting paths agree to $7\times10^{-13}$
+against a wall of $10^{-8}$; (v) reversion of the forward expectation states (W2): after the transitory
+policy-rate shock each of the six PAC hosts' forward expectations falls late in the horizon to less than a
+hundredth of its peak (the slowest to $3\times10^{-3}$ of it); (vi) permanence (W3): a permanent 10 per cent
+rise in the commodity-price trend stays in the level, flat and undiminished.
+
+\paragraph{Growth neutrality of the forward targets (W3e).}
+A permanent shock to a level must not change a growth rate permanently.  The wall solves the permanent
+commodity-price arm and its control at $T=320$, measures the deviation of each PAC host's target
+growth in three late windows (around quarters 100, 150 and 200), and estimates the rate at which it
+decays.  A host passes at a rate up to 0.99288 (a half-life of 97 quarters); between that and 0.999 it
+is a warning, printed and disclosed; at or above 0.999 it fails, unless its late deviation is below a
+materiality floor of $10^{-4}$ of the shock a quarter.  On the model of record four hosts pass (mining
+investment, non-mining business investment, dwelling investment and market hours, at rates of 0.973 to
+0.992); the market price host is a warning, decaying at 0.996 a quarter; and the consumption host's
+deviation does not decay between the windows around quarters 100 and 150 (a measured rate of one), so
+the wall scores it at or above 0.999, but its late deviation is about 35 times smaller than the floor.  The wall's power is shown on every
+run: planted terminal defects and a real permanent change in commodity-trend growth must make it fire,
+and they do.  The same arm reports, without a wall, that the long-run elasticity of mining investment
+to the commodity price is about 0.59 at quarter 190, against an imposed elasticity close to one: its
+error correction is slow, and the transition is incomplete at that horizon by construction.
+
+\paragraph{Negative controls.}
+Every forward wall is seen to fail somewhere on each run: a permanent commodity-price shift fails the
+reversion criterion, a transitory one fails the permanence criterion, and a solve cut off after three
+Newton iterations fails the residual wall.
 
 \paragraph{Identities.}
-The expenditure and production measures of GDP are tied by construction: the statistical
-discrepancy is identically zero on every simulated path, and the nominal identities (the
-household and government accounts, the current account and net foreign assets) are exact
-accounting, asserted as identity-residual walls by the gate scripts rather than printed as
-diagnostics.  The five-way value-added partition (mining, non-mining market, non-market,
-dwellings, agriculture) aggregates exactly by its weights, and each sector's nominal value added
-equals the ABS current-price value added on history.  Market-sector output is the residual of the
-expenditure measure of GDP; a guard decomposes it, on every arm and quarter, into the market
-sector's input--output content of each demand component and the terms that have no input--output
-column (imports away from their input--output content, inventories, the farm harvest not yet
-shipped), so that the residual is an account and not a plug.  Net foreign assets accumulate the
-nominal trade balance less the income paid abroad, chiefly to the foreign owners of mining out of
-the sector layer's mining surplus net of company tax and royalties.  A failure of any identity wall is
-a stop, never a comparator (the register's ruling on bands against walls).
+The expenditure and production measures of GDP are tied by construction.  The real statistical
+discrepancy is exogenous and zero on the projection.  The nominal discrepancy's share of nominal GDP is
+exogenous and holds its no-shock path, so nominal market value added is the residual of nominal GDP and
+the discrepancy absorbs nothing of a shock; the difference between the market value-added price and the
+expenditure deflators shows instead as a market margin that reaches household income through the
+distributable surplus.  The nominal identities (the household and government accounts, the current
+account and net foreign assets) are exact accounting, asserted as identity-residual walls by the gate
+scripts rather than printed as diagnostics.  Value added in the five sectors (mining, non-mining market,
+non-market, dwellings, agriculture) plus taxes less subsidies on products adds exactly to GDP, and each
+sector's nominal value added equals the ABS current-price value added on history.  Market-sector output is
+the residual of the expenditure measure of GDP; a guard decomposes it, on every arm and quarter, into the
+market sector's input--output content of each demand component and the terms that have no input--output
+column (imports away from their input--output content, inventories, the farm harvest not yet shipped), so
+that the residual is an account and not a plug.  The ratio of net foreign assets to GDP accumulates the
+nominal trade balance less the income paid abroad, chiefly to the foreign owners of mining out of the
+sector layer's mining surplus net of company tax and royalties; it is diluted by nominal growth and
+revalued when the exchange rate moves.  A failure of any identity wall is a stop, never a comparator.
 
 \paragraph{Ties between the tools and the published responses.}
 Every scenario is tied to the fired shock and the fired shock to the published class table:
@@ -127,30 +209,31 @@ a conditioned one-quarter $+100$\,bp policy-rate path must equal the directly fi
 \texttt{eps\_i} arm to $10^{-9}$ (wall C-EQ), and that arm's GDP peak must equal the published
 class-table cell to its printed precision (C-CT); in a surprise sequence the one-quarter
 surprise must equal the announced one-quarter path (C-EQ-S).  The class table
-(\texttt{auspac/probes/class\_table\_report.txt}) is itself regenerated by every battery and
+(\texttt{auspac/probes/class\_table\_report.txt}) is regenerated by every battery and
 scored against the class bands, and the regime table of Section~\ref{sec:properties} is
-generated from it (Check~TT), so no response number in this paper is typed.
+generated from it, so no response number in this paper is typed.
 
 \subsection{The units doctrine}
 \label{app:solution:units}
 
-Estimation and simulation work in two unit classes.  \emph{Percent-class} objects (inflation,
-nominal interest rates, spreads, the percent-level price indices) are measured in percent per
-quarter and enter the equations as they are.  \emph{Fraction-class} objects (log-deviations,
-growth gaps, the unemployment gap, expenditure shares) are measured as fractions --- a 1 per
-cent deviation is the number $0.01$ --- and are displayed at $\times100$ for readability.  A
-cross-class coupling carries a \emph{visible} $\times100$ or $\div100$ bridge in the equation
-(the transfers leg of the household income equation and the slack term of the policy rule are
-two such bridges); an implicit rescaling inside a coefficient is the seam that produced
-repeated factor-of-100 errors in this project's history and is not permitted.  Estimated
-residual standard deviations entering fraction-class equations are divided by 100 so that
-shock standard deviations are in fraction units.
+Estimation and simulation work in two unit classes.  \emph{Percent-class} objects are measured in
+percent: inflation and nominal interest rates in percent per quarter, the unemployment gap in
+percentage points, the real exchange-rate gap in per cent, and several price indices and the nominal
+exchange rate carried as 100 times their logarithm.  \emph{Fraction-class} objects (most log levels of volumes,
+the output gaps, the change in commodity prices) are measured as fractions --- a 1 per cent deviation is
+the number $0.01$ --- and are displayed at $\times100$ for readability.  The class is a property of each
+variable, stated in Appendix~\ref{app:variables}, and is not read from its name.  A cross-class coupling
+carries a \emph{visible} $\times100$ or $\div100$ bridge in the equation: the wage equation divides the
+unemployment present value and the inflation anchor by 100, the non-resource export equation divides the
+exchange-rate gap by 100, and the unemployment gap is 100 times a fraction-class employment gap.  An
+implicit rescaling inside a coefficient is the seam that produced repeated factor-of-100 errors in this
+project's history and is not permitted.
 
 \subsection{The feature reference's diagnostics (frozen)}
 \label{app:solution:reference}
 
-The levels model this model was ported from, \texttt{archive/au\_pac.mod}, is frozen (register
-§1.-695) and its diagnostics are not re-run.  It was compiled under three regimes selected by a
+The levels model this model was ported from, \texttt{archive/au\_pac.mod}, is frozen and its
+diagnostics are not re-run.  It was compiled under three regimes selected by a
 preprocessor flag, linearised around an analytic steady state, and gated by eigenvalue
 conditions: a bounded backward transition in its VAR regime and Blanchard--Kahn order in its
 hybrid and full-MCE regimes, with a monetary-IRF sanity bound on each.  Its gate reports,
@@ -162,15 +245,18 @@ model of record.
 \label{app:solution:notchecked}
 
 The walls above verify that each solution is \emph{internally consistent and well behaved}:
-residuals at the wall, exact identities, reversion and exact long-run neutrality, horizon
-insensitivity, and the ties between tools and published responses.  They are silent on three
-distinct questions.  First, uniqueness of the perfect-foresight paths is not tested; no
-determinacy or saddle-path count is claimed, and no stochastic simulation is run.  Second,
-whether the model's parameters are identified by the data: the behavioural coefficients are
+residuals at the wall, exact identities, reversion, long-run neutrality up to the pinned rows, horizon
+insensitivity, growth neutrality of the forward targets, and the ties between tools and published
+responses.  They are silent on three distinct questions.  First, uniqueness of the perfect-foresight paths
+is not tested; no determinacy or saddle-path count is claimed, and no stochastic simulation is run.
+Second, whether the model's parameters are identified by the data: the behavioural coefficients are
 estimated block by block (nonlinear least squares for the PAC hosts, OLS and SUR for the rest),
 not by a system likelihood, so the rank and order conditions of \citet{iskrev2010identification}
 and \citet{komunjer2011dynamic} are not the conditions under which the estimates were obtained;
 identification is handled at the level of the equation and disclosed parameter by parameter
 (estimated, imposed or calibrated; Appendix~\ref{app:parameters}), and every block report prints
-the native estimate against each carried value with its $t$-statistic (row DB2.2).  Third,
-forecast accuracy: Appendix~\ref{app:oos} reports it, and it is not favourable.
+the native estimate against each carried value with its $t$-statistic.  Third, forecast accuracy:
+Appendix~\ref{app:oos} reports it, and it is not favourable.  Two limits of the walls themselves should
+also be read with them: the growth-neutrality wall scores the targets of the PAC hosts after one permanent
+shock, not every equation after every shock, and a change certified on a light battery has not been
+re-scored on the long-run probe until the next full battery.
